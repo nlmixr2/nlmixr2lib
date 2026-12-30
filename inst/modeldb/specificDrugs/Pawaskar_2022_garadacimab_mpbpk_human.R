@@ -19,12 +19,7 @@ Pawaskar_2022_garadacimab_mpbpk_human <- function() {
   # `depot` / `central`.
   dosing <- c("plasma", "depot")
 
-  paper_specific_parameters <- c(
-    "alpha_kal",
-    "aptt_int",
-    "aptt_slope",
-    "q_lymph_total"
-  )
+  paper_specific_parameters <- c("alpha_kal", "aptt_int", "aptt_slope", "q_lymph_total", "vlymph")
 
   compartmentData <- list(
     plasma = list(

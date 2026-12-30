@@ -10,7 +10,14 @@ DoldanMartelli_2013_EGF_IFN_chimera <- function() {
     "kon_egf",
     "koff_ifn",
     "kon_ifn",
-    "conc_ligand"
+    "conc_ligand",
+    "diff_egfr",
+    "ke2",
+    "diff_ifnr",
+    "area_cell",
+    "dist_linker",
+    "r1_0",
+    "r2_0"
   )
 
   units <- list(

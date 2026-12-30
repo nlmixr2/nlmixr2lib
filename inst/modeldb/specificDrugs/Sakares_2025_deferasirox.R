@@ -154,6 +154,8 @@ Sakares_2025_deferasirox <- function() {
     )
   )
 
+  paper_specific_parameters <- c("k_cfe_uptake", "hep_a", "hep_b", "hep_c", "sfe_per_lic", "keli", "cfe0")
+
   ini({
     # Iron turnover (Table 1, PD parameters). kin and kout are zero-order
     # rates into / out of the chelatable-iron compartment (umol/L/h).

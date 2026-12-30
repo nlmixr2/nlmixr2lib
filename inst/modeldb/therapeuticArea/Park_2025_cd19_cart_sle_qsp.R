@@ -89,7 +89,26 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     "lrm2",
     "lrm3",
     "pct_cd4",
-    "pct_cd8"
+    "pct_cd8",
+    "lcart_rev_min",
+    "lcd19b_pb_max",
+    "cd19b_bm_0",
+    "ratio_kexp",
+    "kprol_cd4pre",
+    "kprol_cd8pre",
+    "n_pdc",
+    "dose_cart",
+    "pct_tn",
+    "pct_tcm",
+    "pct_tem",
+    "pct_tef",
+    "dose_ldc",
+    "sledai_c3_int",
+    "sledai_c3_slope",
+    "sledai_ifna_int",
+    "sledai_ifna_slope",
+    "sledai_aab_int",
+    "sledai_aab_slope"
   )
 
   compartmentData <- list(

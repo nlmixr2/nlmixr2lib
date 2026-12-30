@@ -56,7 +56,7 @@ deCastroSuarez_2020_nimotuzumab <- function() {
     notes = "All 422 serum nimotuzumab concentrations were quantifiable (none below LOQ). Concentrations measured by ELISA capturing nimotuzumab via recombinant EGFR extracellular domain. Covariate search (body weight, height, age, BSA, CrCL, serum creatinine, total kidney volume, total cyst volume, sex, race) found no covariate statistically significant on any PK parameter; the model is therefore reported without covariate effects."
   )
 
-  paper_specific_parameters <- c("lperipheral1_receptor_total")
+  paper_specific_parameters <- c("lperipheral1_receptor_total", "ls50")
 
   ini({
     # Structural PK parameters - Castro-Suarez 2020 Table 2 (final model). Reference body weight 65 kg.

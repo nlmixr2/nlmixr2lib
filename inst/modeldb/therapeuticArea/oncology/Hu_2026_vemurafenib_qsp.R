@@ -106,7 +106,8 @@ Hu_2026_vemurafenib_qsp <- function() {
     "ks1",
     "maxcell",
     "n2",
-    "nf1_i"
+    "nf1_i",
+    "km1"
   )
 
   compartmentData <- list(

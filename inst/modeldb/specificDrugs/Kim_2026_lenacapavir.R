@@ -62,7 +62,31 @@ Kim_2026_lenacapavir <- function() {
     "macro_infected",
     "virus_noninfectious"
   )
-  paper_specific_parameters <- c("delta_m", "delta_t", "k_tcell_early_tcell_infected", "k_macro_early_macro_infected")
+  paper_specific_parameters <- c(
+    "delta_m",
+    "delta_t",
+    "k_tcell_early_tcell_infected",
+    "k_macro_early_macro_infected",
+    "pkvar_lower",
+    "pkvar_upper",
+    "n_t_total",
+    "n_m_total",
+    "rna_per_virion",
+    "fc_q67h",
+    "fit_q67h",
+    "fc_n74d",
+    "fit_n74d",
+    "fc_q67h_n74d",
+    "fit_q67h_n74d",
+    "fc_q67h_t107n",
+    "fit_q67h_t107n",
+    "fc_m66i_t107a",
+    "fit_m66i_t107a",
+    "fc_q67h_k70r",
+    "fit_q67h_k70r",
+    "fc_q67h_k70r_t107n",
+    "fit_q67h_k70r_t107n"
+  )
 
   covariateData <- list(
     DOSE_LENACAPAVIR_PO_MG = list(

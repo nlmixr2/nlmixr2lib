@@ -111,6 +111,8 @@ Aguiar_2021_ustekinumab <- function() {
     notes = "Prospective observational study (Aguiar 2021). The PK assay is for unbound (free) ustekinumab via ImmunoGuide ELISA (LOQ 0.35 ug/mL); the modelled observation Cc is therefore free drug in nmol/L. Antidrug antibodies were not detected in any sample. Baseline demographics from Aguiar 2021 Table 1."
   )
 
+  paper_specific_parameters <- c("lfc0", "lc50_pd")
+
   ini({
     # ----- Drug PK structure -----
     # Ustekinumab two-compartment disposition with first-order SC absorption.

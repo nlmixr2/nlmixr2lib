@@ -77,7 +77,8 @@ Santurio_2025_cart_crs_qsp <- function() {
     "lsigmam",
     "ltn0",
     "ltp0",
-    "lk_cp_ce"
+    "lk_cp_ce",
+    "lk_memory_formation"
   )
 
   compartmentData <- list(

@@ -58,7 +58,7 @@ Xu_2020_clopidogrel_pbpk <- function() {
     "wall_colon_h4",
     "aggregation"
   )
-  paper_specific_parameters <- c("pbsf")
+  paper_specific_parameters <- c("pbsf", "kef_duodenum", "kef_jejunum", "kef_ileum", "abund_cyp2b6", "kirre")
 
   covariateData <- list(
     CYP2C19_UM = list(

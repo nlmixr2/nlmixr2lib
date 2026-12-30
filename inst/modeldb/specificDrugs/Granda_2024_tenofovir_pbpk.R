@@ -175,7 +175,7 @@ Granda_2024_tenofovir_pbpk <- function() {
     )
   )
 
-  paper_specific_parameters <- c("f_unionized_invitro")
+  paper_specific_parameters <- c("f_unionized_invitro", "lclintsec", "secscalar", "clreabs_api", "clreabs_bsl")
 
   ini({
     ## ---- The one fitted parameter -------------------------------------

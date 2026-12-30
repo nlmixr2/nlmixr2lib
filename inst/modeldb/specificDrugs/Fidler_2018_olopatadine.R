@@ -81,6 +81,8 @@ Fidler_2018_olopatadine <- function() {
     notes = "Pooled ITT data from trials C-10-126 (NCT01479374) and C-12-053 (NCT01743027): 547 patients with 10,759 itching observations (3269 baseline; vehicle 117 patients, 0.1% 99, 0.2% 167, 0.7% 164). Itching scored 0-4 in 0.5-unit steps by each eye at 3, 5 and 7 min after each challenge. NONMEM 7.3, Laplacian estimation."
   )
 
+  paper_specific_parameters <- c("cov_dose_high_ocular_itch_bl_ocular_itch")
+
   ini({
     # Baseline cumulative log-odds (Table 5, column 'alpha_s'). The paper
     # models logit P(Y >= s), s = 0.5..4; the library convention is

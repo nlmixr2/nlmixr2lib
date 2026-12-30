@@ -118,7 +118,7 @@ Lindauer_2025_risperidone_panss <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lhaz_base", "lwtscale_placebo", "shape_placebo")
+  paper_specific_parameters <- c("lhaz_base", "lwtscale_placebo", "shape_placebo", "lkthl")
 
   compartmentData <- list(
     cumhaz = list(

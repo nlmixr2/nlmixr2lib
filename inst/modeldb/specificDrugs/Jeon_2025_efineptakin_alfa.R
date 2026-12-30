@@ -9,11 +9,7 @@ Jeon_2025_efineptakin_alfa <- function() {
   )
   dosing <- "abs_site"
 
-  paper_specific_parameters <- c(
-    "lc_il7r_t",
-    "lk_recycling_fcrn",
-    "lkup"
-  )
+  paper_specific_parameters <- c("lc_il7r_t", "lk_recycling_fcrn", "lkup", "lvabs_im", "lvabs_sc", "c_fcrn_t")
 
   compartmentData <- list(
     abs_site = list(

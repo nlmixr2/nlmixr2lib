@@ -10,7 +10,17 @@ Khan_2015_ciprofloxacin <- function() {
   )
   vignette <- "Khan_2015_ciprofloxacin"
   paper_specific_compartments <- c("bact_s", "bact_r", "bact_spe", "bact_np", "bact_rpe", "bact_nppe")
-  paper_specific_parameters <- c("lgam")
+  paper_specific_parameters <- c(
+    "lgam",
+    "lkgs2",
+    "lec502",
+    "lmut_raw",
+    "lksnc_max",
+    "lknc_factor",
+    "lgam_nc",
+    "lratio50_ec50",
+    "ltmtime"
+  )
 
   units <- list(time = "h", dosing = "mg/L", concentration = "log CFU/mL")
   ddmore_id <- "DDMODEL00000225"

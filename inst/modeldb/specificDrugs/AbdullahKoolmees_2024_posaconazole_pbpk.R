@@ -136,6 +136,8 @@ AbdullahKoolmees_2024_posaconazole_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lclpop")
+
   ini({
     # ---- Physiology: 73-kg reference adult -------------------------------
     # Identical to the companion voriconazole model; supplement Appendix I

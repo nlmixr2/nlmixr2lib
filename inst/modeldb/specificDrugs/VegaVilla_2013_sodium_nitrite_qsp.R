@@ -54,6 +54,30 @@ VegaVilla_2013_sodium_nitrite_qsp <- function() {
     notes = "Phase I dose-escalation cohort (Pluta et al. 2011 PLoS ONE 6:e14504; clinical protocol). Twelve subjects each receiving one of 4.2, 8.3, 16.7, 33.4, 66.8, 133.4, 266.9 (n=3, maximal-tolerated dose), 445.7 (n=2), or 533.8 (n=1) ug/kg/h IV for 48 h. Methods section cites Pluta 2011 for the demographics and study design. 333 plasma + 147 RBC nitrite/nitrate observations and 333 methemoglobin observations used for model development."
   )
 
+  paper_specific_parameters <- c(
+    "lkpt_no2",
+    "lktp_no2",
+    "lkpt_no3",
+    "lktp_no3",
+    "lkno2_rdt",
+    "lkt_rdt",
+    "lkmyo",
+    "lcl0_no2",
+    "ls_no2",
+    "lvno2_p",
+    "lcl0_no3",
+    "ls_no3",
+    "lvno3_p",
+    "lkpr_no2",
+    "lkrp_no3",
+    "lkno3_r",
+    "lkno_r",
+    "lkhbno1",
+    "lkhbno2",
+    "lsmethb",
+    "kno3_p"
+  )
+
   ini({
     # Structural rate constants (final estimates, Vega-Villa 2013 Table 1).
     # All times in minutes; concentrations in umol/L; second-order rate constants

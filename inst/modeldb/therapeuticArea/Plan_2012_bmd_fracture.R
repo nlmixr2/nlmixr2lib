@@ -175,6 +175,8 @@ Plan_2012_bmd_fracture <- function() {
     n_fractures_total = 204L
   )
 
+  paper_specific_parameters <- c("b_bmd", "s_tr", "s_po", "s_fi", "theta_h", "theta_bmd", "bmd_ref")
+
   ini({
     # =====================================================================
     # BMD piecewise-linear structural parameters (Plan 2012, Results,

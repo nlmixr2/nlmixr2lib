@@ -194,6 +194,8 @@ Cerou_2024_amcenestrant <- function() {
     )
   )
 
+  paper_specific_parameters <- c("logitre")
+
   ini({
     # Tumor size at baseline and its covariates (Table 3, AMEERA-1-2-3 column)
     lrbase <- log(43.17); label("Baseline target-lesion tumor size TS0 (mm)") # Table 3: TS0 = 43.17 mm

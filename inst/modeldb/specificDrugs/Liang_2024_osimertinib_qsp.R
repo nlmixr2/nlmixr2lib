@@ -156,6 +156,8 @@ Liang_2024_osimertinib_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkturnover")
+
   ini({
     # ---- Association rate constants, one per EGFR mutant ------------------
     # Liang 2024 Section 2.3: "The kon values of 0.91 (binding to T790M) and

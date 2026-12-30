@@ -115,6 +115,8 @@ Dasti_2025_bnt162b2_molecular_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c("kesc", "kdmrna", "kdag", "kpept", "kamhc", "kdmhc", "mrnae0", "mhcunpm0")
+
   ini({
     kesc     <- fixed(8.3333e-06); label("mRNA endosomal escape rate (L/min)")                              # Table S6 (8.3333e-06 L/min); ref 21
     kdmrna   <- fixed(log(2) / (10 * 60)); label("mRNA degradation rate in cytosol; 10-h half-life (1/min)") # Table S6 prints 0.0012/min, a 4-dp rounding of log(2)/(10*60) = 0.00115525; the exact form is used here and in the published code (ref 3)

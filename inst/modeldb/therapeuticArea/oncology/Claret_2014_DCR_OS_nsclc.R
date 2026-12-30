@@ -179,6 +179,8 @@ Claret_2014_DCR_OS_nsclc <- function() {
     )
   )
 
+  paper_specific_parameters <- c("mu_os_int", "lsigma_os")
+
   ini({
     # ------------------------------------------------------------------
     # Accelerated failure time (AFT) log-normal survival regression,

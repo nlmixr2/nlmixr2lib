@@ -78,6 +78,8 @@ Minocha_2019_placebo_sbp <- function() {
     notes = "Minocha 2019 Results 'Data sources and baseline demographics' and Table 1 (systolic and diastolic blood pressure column). Blood pressure was recorded from 3 days before the first placebo dose to 12 weeks after it. Studies were conducted 2007-2014."
   )
 
+  paper_specific_parameters <- c("drift_max", "lkdrift")
+
   ini({
     # Baseline at midnight for a 70-kg White male (Eq. 11, Table 2).
     rbase <- 123; label("Typical midnight baseline systolic pressure for a 70-kg White male (mmHg)") # Table 2, 'Baseline for males' = 123 (95% CI 122, 125)

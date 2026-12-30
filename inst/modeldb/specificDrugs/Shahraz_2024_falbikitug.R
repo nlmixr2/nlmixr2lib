@@ -105,6 +105,8 @@ Shahraz_2024_falbikitug <- function() {
     )
   )
 
+  paper_specific_parameters <- c("llifr_ss", "gp130_ss", "gamma_qlif", "mu_qlif")
+
   ini({
     # --- Fitted AZD0171 PK and LIF / LIFR parameters (medians of individual fits) ---
     lcl <- log(0.0135); label("AZD0171 clearance from the central compartment (L/h)") # Table 1 'AZD0171 clearance' 0.0135 [0.00877-0.0173]; Table S4 CL_AZD0171

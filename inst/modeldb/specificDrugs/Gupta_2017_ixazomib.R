@@ -53,6 +53,8 @@ Gupta_2017_ixazomib <- function() {
     notes = "Demographics from Gupta 2017 Table 2. Patients receiving fixed-dose oral ixazomib (the approved 4 mg once-weekly regimen) made up the majority of the pooled dataset; BSA-based dosing was used in the early phase I studies before the switch to fixed dosing supported by Gupta 2015 (Br J Clin Pharmacol 79:789-800). Severe renal impairment and moderate/severe hepatic impairment were studied separately (label dose 3 mg) and are not represented in this analysis dataset."
   )
 
+  paper_specific_parameters <- c("sd0", "sd1", "ksd")
+
   ini({
     # ------------------------------------------------------------------
     # Structural PK parameters - three-compartment model with first-order

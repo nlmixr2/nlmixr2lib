@@ -60,7 +60,12 @@ Quinney_2013_midazolam_ketoconazole_ddi_pbpk <- function() {
     "central_ketoconazole",
     "peripheral1_ketoconazole"
   )
-  paper_specific_parameters <- c("lk_gut_wall_portal_vein")
+  paper_specific_parameters <- c(
+    "lk_gut_wall_portal_vein",
+    "k_enzyme_ketoconazole",
+    "tmax_enzyme_ketoconazole",
+    "keff_enzyme_ketoconazole"
+  )
 
   compartmentData <- list(
     depot = list(analyte = "midazolam", units = "mg", specimen = "administration site", verified = TRUE),

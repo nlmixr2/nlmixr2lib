@@ -191,7 +191,7 @@ Mulder_2025_ribavirin <- function() {
     )
   )
 
-  paper_specific_parameters <- c("f_infected_baseline")
+  paper_specific_parameters <- c("f_infected_baseline", "ltdeg", "lfactor", "lelim")
 
   ini({
     # ================================================================

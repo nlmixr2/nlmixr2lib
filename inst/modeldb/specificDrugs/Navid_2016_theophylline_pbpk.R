@@ -249,6 +249,19 @@ Navid_2016_theophylline_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "bodyfat_ref_male",
+    "bodyfat_ref_female",
+    "eren_thp",
+    "eren_caf",
+    "eren_px",
+    "eren_cip",
+    "fabs_cip",
+    "tge",
+    "tsi",
+    "nsi"
+  )
+
   ini({
     # ==================================================================
     # Physiological parameters -- Supplementary Table 1 (file

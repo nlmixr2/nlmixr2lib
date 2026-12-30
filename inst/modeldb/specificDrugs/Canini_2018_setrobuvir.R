@@ -61,6 +61,8 @@ Canini_2018_setrobuvir <- function() {
     notes = "Population sourced from Canini 2018 Methods, Table 1 (PK study designs), and Table 2 (baseline characteristics of the 27 treated patients: 5 GT1A + 6 GT1B in arm 1 200 mg; 3 GT1A + 5 GT1B in arm 2 400 mg; 4 GT1A + 4 GT1B in arm 3 800 mg). Median initial viral load ranged from 5.71 to 6.89 log10 IU/mL across dose arms (Table 2). Baseline viral load was not significantly associated with dose group (P = 0.35, Spearman). Baseline demographics beyond genotype and viral load are not tabulated in the main paper; the Additional file 1 supplement was not available when this model was built."
   )
 
+  paper_specific_parameters <- c("lc_1a", "lc_1b")
+
   ini({
     # =========================================================================
     # Setrobuvir PK - two-compartment with first-order absorption and lag time.

@@ -136,6 +136,20 @@ Goulooze_2022_finerenone_egfr <- function() {
     notes = "78,132 eGFR observations from 5,674 patients (full analysis set). 528 patients used an SGLT2 inhibitor at some point during the treatment period. Baseline demographics from Goulooze 2022 Table 1; the four columns of that table are placebo without SGLT2i (N = 2553), placebo with SGLT2i (N = 288), finerenone without SGLT2i (N = 2593) and finerenone with SGLT2i (N = 240), and the ranges quoted here span those four groups. The final eGFR model was estimated with SAEM followed by an importance-sampling expectation-only step, rather than FOCE, to avoid rounding errors."
   )
 
+  paper_specific_parameters <- c(
+    "pdecline",
+    "lpint",
+    "pslope",
+    "ldslope",
+    "dpow",
+    "prog_uacr",
+    "cslope1_uacr",
+    "cslope2_uacr",
+    "eslope_uacr",
+    "epow_uacr",
+    "eslope2_uacr"
+  )
+
   ini({
     # -------------------------------------------------------------------------
     # Upstream PK (van den Berg 2022 popPK fit on FIDELIO-DKD; reference [10])

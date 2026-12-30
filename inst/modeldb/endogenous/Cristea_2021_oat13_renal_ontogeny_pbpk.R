@@ -101,7 +101,7 @@ Cristea_2021_oat13_renal_ontogeny_pbpk <- function() {
     )
   )
 
-  paper_specific_parameters <- c("ptcpgk")
+  paper_specific_parameters <- c("ptcpgk", "lfcorr_gfr", "prot_hek", "raf_oat3", "aaf_pip", "aaf_cef", "age_adult_ref")
 
   population <- list(
     species = "human",

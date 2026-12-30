@@ -67,6 +67,18 @@ Marcantonio_2022_omalizumab <- function() {
     notes = "See sibling Marcantonio 2022 anti-ligand models for shared methodology."
   )
 
+  paper_specific_parameters <- c(
+    "lkclear_ab",
+    "valency",
+    "l1_conc",
+    "r1_conc",
+    "s1_conc",
+    "lkclear_l1",
+    "lkclear_r1",
+    "lkclear_s1",
+    "v"
+  )
+
   ini({
     lka       <- fixed(log(log(2) / 2.5));           label("First-order SC absorption rate constant; from t1/2 = 2.5 days (1/day)")            # Assess default
     lkclear_ab <- fixed(log(log(2) / 26));            label("First-order omalizumab elimination rate constant; from t1/2 = 26 days (1/day)")    # Marcantonio 2022 Table S6 Drug Half Life (Xolair USPI)

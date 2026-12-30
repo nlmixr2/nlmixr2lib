@@ -104,6 +104,8 @@ Oggianu_2020_atomoxetine <- function() {
     )
   )
 
+  paper_specific_parameters <- c("sdlcl_em", "sdlcl_pm")
+
   ini({
     # Every value is fixed: nothing was estimated for this reduction.
     # Values are Oggianu 2020 Table 2 inputs, or the physiological

@@ -56,6 +56,8 @@ Laouenan_2015_ribavirin <- function() {
     notes = "Population n = 15 and treatment-arm split (9 TVR + 6 BOC) confirmed via the Laouenan 2015 publication (PMID 26225222, doi:10.1002/psp4.8) abstract in PubMed. The DDMORE bundle's `Simulated_Laouenant_2015_CPTPSP_hb_RBV.txt` simulated dataset reproduces 15 subject identifiers from the same study. Demographic detail (age range, weight range, sex distribution, race) is reported in the publication's Table 1 but the publication PDF / PMC full text was not available when this model was built, so the corresponding fields are recorded as NA. The bundle's CAT column (BOC / TVR) records the protease-inhibitor arm but does not enter the PD model equations; the treatment effect on PK is absorbed into the per-subject CSS_RBV / K_RBV upstream-PK regressors."
   )
 
+  paper_specific_parameters <- c("lhb0")
+
   ini({
     # Final population estimates from the DDMORE bundle's Output_real_Laouenant_2015_CPTPSP_hb_RBV
     # listing (Monolix mlxtran fit; "Estimation of the population parameters" block,

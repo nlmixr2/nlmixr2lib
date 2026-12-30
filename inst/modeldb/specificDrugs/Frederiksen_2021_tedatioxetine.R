@@ -139,6 +139,8 @@ Frederiksen_2021_tedatioxetine <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lk_precursor_luaa37208_form", "lk_luaa37208_form", "tvcl_luaa37208")
+
   ini({
     # ---- Tedatioxetine absorption and competing pre-systemic first-pass ----
     # Control stream $DES eq 1: dA(1)/dt = -(KA + KGMET) * A(1). The

@@ -52,7 +52,7 @@ Lacy_2018_cabozantinib_tumor <- function() {
     notes = "Baseline cohort characteristics for the dose-modification analysis (n=317 with at least one dose record) are in Lacy 2018 ER Supplemental Table 2. The tumor-model cohort (n=319) is the largest analysis subset (one fewer than the dose-modification subset because two patients had no evaluable post-baseline tumor diameter)."
   )
 
-  paper_specific_parameters <- c("lkdmax_attenuating")
+  paper_specific_parameters <- c("lkdmax_attenuating", "lkdmax")
 
   ini({
     # ---- Structural parameters (Lacy 2018 ER Supplemental Table 3, "Longitudinal Tumor Growth" rows) ----

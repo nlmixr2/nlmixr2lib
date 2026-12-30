@@ -131,6 +131,21 @@ PillaReddy_2013_paliperidone_panss_subscales <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "basl_pos",
+    "td_pos",
+    "pow_pos",
+    "basl_neg",
+    "td_neg",
+    "pow_neg",
+    "basl_gen",
+    "td_gen",
+    "pow_gen",
+    "kt_pos",
+    "kt_neg",
+    "kt_gen"
+  )
+
   ini({
     # =============== Pharmacokinetic structural parameters ===================
     lka <- fixed(log(0.57));  label("Log first-order absorption rate constant (1/h)")              # Part I Table 2: Ka paliperidone ER = 0.57 1/h (NONMEM final estimate; *flag indicates separately fit)

@@ -24,7 +24,14 @@ Vasalou_2024_trastuzumabDeruxtecan_mouse_qsp <- function() {
   )
   paper_specific_parameters <- c(
     "lk_diffusion_dxd",
-    "lkup"
+    "lkup",
+    "tumor_vol_mm3",
+    "d_tab",
+    "d_dxd",
+    "rpc_n87",
+    "rpc_capan1",
+    "rpc_jimt1",
+    "rpc_mdamb468"
   )
 
   compartmentData <- list(

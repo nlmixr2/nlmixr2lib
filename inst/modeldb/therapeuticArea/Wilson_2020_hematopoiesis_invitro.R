@@ -581,6 +581,47 @@ Wilson_2020_hematopoiesis_invitro <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "kpro0_hsc",
+    "kpro0_mpp",
+    "kpro0_gmp",
+    "kpro0_mono_prog",
+    "kpro0_mono",
+    "kpro0_gran_prog",
+    "kpro0_gran",
+    "kpro0_neut",
+    "kpro0_eryth1",
+    "kpro0_eryth2",
+    "kpro0_mk",
+    "kpro0_bcell",
+    "renew_hsc",
+    "renew_mpp",
+    "renew_gmp",
+    "renew_mono_prog",
+    "renew_gran_prog",
+    "renew_gran",
+    "renew_eryth1",
+    "kbranch_gmp",
+    "kbranch_eryth",
+    "kbranch_mk",
+    "kbranch_mono",
+    "kdiff_lym",
+    "qf_neut",
+    "emaxt_hsc",
+    "emaxt_mpp",
+    "emaxt_gmp",
+    "emaxt_mono_prog",
+    "emaxt_mono",
+    "emaxt_gran_prog",
+    "emaxt_gran",
+    "emaxt_neut",
+    "emaxt_lym_prog",
+    "emaxt_bcell",
+    "emaxt_mk",
+    "emaxt_eryth1",
+    "emaxt_eryth2"
+  )
+
   ini({
     # ---- System parameters: S1 Text, 'Parameters (Model Scoped)' --------
     # Basal proliferation rates kpro_<cell>_0 (1/day). S3 Text maps them to

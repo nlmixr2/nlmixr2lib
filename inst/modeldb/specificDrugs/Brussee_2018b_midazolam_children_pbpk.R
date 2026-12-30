@@ -133,6 +133,8 @@ Brussee_2018b_midazolam_children_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ratio_cl_int_g_1ohm")
+
   ini({
     # ---- Absorption -------------------------------------------------------
     # ka could not be estimated from these data and was fixed; Fa was assumed

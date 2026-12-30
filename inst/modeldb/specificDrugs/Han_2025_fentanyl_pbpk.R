@@ -199,6 +199,8 @@ Han_2025_fentanyl_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lpbsf")
+
   ini({
     # ================= FENTANYL drug-specific parameters =================
     # All from Han 2025 Table S1, fentanyl column. The Kt:p values of fentanyl,

@@ -118,6 +118,16 @@ Krippendorff_2012_zalutumumab_cyno <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "krecy_target",
+    "f_recy_cyno",
+    "f_kint_cyno",
+    "sfiviv",
+    "f_kint_drug",
+    "fold_ksyn_tumor",
+    "fold_kint_tumor"
+  )
+
   ini({
     # ---- PK backbone (Table 1; Lammerts van Bueren 2006 monkey model) ----
     lvc <- fixed(log(70)); label("Plasma volume Vpla (mL/kg)") # Table 1: V pla = 70 ml/kg

@@ -99,6 +99,8 @@ Karlsson_2010_acute_stroke_nihss <- function() {
     )
   )
 
+  paper_specific_parameters <- c("logitimpr_dlt14", "logitimpr_dge14", "logitdecl")
+
   ini({
     # ==================================================================
     # Every value below is the FINAL estimate from Karlsson 2010

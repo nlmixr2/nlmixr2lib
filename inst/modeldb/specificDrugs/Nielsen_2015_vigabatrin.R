@@ -192,6 +192,8 @@ Nielsen_2015_vigabatrin <- function() {
 
   paper_specific_compartments <- c("seizure_count")
 
+  paper_specific_parameters <- c("astime", "lktime", "laquad", "lblin", "lsd_rbase")
+
   ini({
     # ------------------------------------------------------------------
     # All values are final estimates from Nielsen 2015 Table 3 'Final Model

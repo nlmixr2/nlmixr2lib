@@ -27,6 +27,8 @@ Cheng_2021_paclitaxel_solution_mouse <- function() {
     notes = "Destructive sampling, n = 3 mice per time point at 2 h and 1, 2, 5 and 12 days (Methods 2.1.1); PTX measured by LC/MS/MS in blood/plasma and lung (tumor-bearing site); tissue ng/g converted to ng/mL assuming 1 g/mL. Concentrations recorded as 0 were excluded."
   )
 
+  paper_specific_parameters <- c("lperm", "ldif", "lrtumor")
+
   ini({
     # Estimated, Table 1 (PTX solution data)
     lcl <- log(0.909); label("Clearance of free PTX CLPTX (mL/h)") # Table 1: 0.909 (23%)

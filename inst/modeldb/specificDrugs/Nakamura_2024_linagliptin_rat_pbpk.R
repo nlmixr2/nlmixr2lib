@@ -136,7 +136,28 @@ Nakamura_2024_linagliptin_rat_pbpk <- function() {
     "Xurine",
     "Xfeces"
   )
-  paper_specific_parameters <- c("ar")
+  paper_specific_parameters <- c(
+    "ar",
+    "f_vsalv",
+    "lkmpgp",
+    "gi_motility_factor",
+    "gammaent",
+    "lrgl",
+    "fsdpp4",
+    "ftdpp4",
+    "fdpp4_skin",
+    "fdpp4_lung",
+    "fdpp4_liver",
+    "fdpp4_kidney",
+    "fdpp4_spleen",
+    "fdpp4_saliva",
+    "fdpp4_thymus",
+    "fdpp4_reprod",
+    "ladpp4",
+    "flumen_kidney",
+    "flumen_gut",
+    "llr"
+  )
 
   compartmentData <- list(
     Aehc = list(analyte = "linagliptin", units = "nmol", specimen = "tissue", verified = FALSE),

@@ -81,6 +81,8 @@ Sherer_2012_AAA <- function() {
 
   paper_specific_compartments <- c("aaa", "aaa_size")
 
+  paper_specific_parameters <- c("b1_int", "b2_int")
+
   ini({
     # ============================================================
     # Final model: 'First derivative of AAA growth rate with size is

@@ -98,6 +98,8 @@ Yoshida_2021_ipatasertib <- function() {
     notes = "Mild and moderate renal impairment, mild hepatic impairment, and race were tested but not identified as significant covariates in the final reduced models per Yoshida 2021 Discussion. Ipatasertib was fitted in NONMEM 7.4.3 with FOCE-I (run230 reported MINIMIZATION SUCCESSFUL; the standard 'however, problems occurred with the minimization' caveat appeared but the covariance step ran successfully). The M1 model was fitted in a separate NONMEM run; the control stream is reproduced in Supplementary Text S2 and the final estimates come from paper Table 4."
   )
 
+  paper_specific_parameters <- c("ldurdepot", "ldurdepot_m1")
+
   ini({
     # ------------------------------------------------------------------
     # PARENT (ipatasertib) STRUCTURAL PARAMETERS

@@ -81,6 +81,8 @@ Cao_2017_dha_ring_mid <- function() {
     )
   )
 
+  paper_specific_parameters <- c("k_stress_accumulation", "cstar", "kdrug_pulse", "kreset", "tend_pulse")
+
   ini({
     # =====================================================================
     # Stage-specific NLME estimates -- MID RING stage (Cao 2017 Table 1).

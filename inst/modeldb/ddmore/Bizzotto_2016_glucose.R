@@ -13,7 +13,15 @@ Bizzotto_2016_glucose <- function() {
   paper_specific_compartments <- c("X1", "X", "Z1", "Z", "xHL1", "xHL2", "xPER1", "xPER2", "xPER3", "xPER4")
   paper_specific_parameters <- c(
     "lkm",
-    "logitfq_channel1"
+    "logitfq_channel1",
+    "lvmax0",
+    "lkmi",
+    "lt12i",
+    "lt12g",
+    "lflambda3",
+    "lflambda2",
+    "lfw2",
+    "lpflow"
   )
 
   units <- list(time = "min", dosing = "umol/m^2", concentration = "mmol/L")

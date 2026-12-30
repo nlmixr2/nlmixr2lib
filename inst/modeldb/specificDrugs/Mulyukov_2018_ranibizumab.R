@@ -13,10 +13,7 @@ Mulyukov_2018_ranibizumab <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c(
-    "ldemax0",
-    "lgss"
-  )
+  paper_specific_parameters <- c("ldemax0", "lgss", "lvvit", "lemaxss", "lkemax", "g0res")
 
   compartmentData <- list(
     central = list(analyte = "ranibizumab", units = "mg", specimen = "plasma", verified = FALSE),

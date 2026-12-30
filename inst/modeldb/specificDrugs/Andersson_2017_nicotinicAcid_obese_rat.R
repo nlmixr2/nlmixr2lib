@@ -46,7 +46,20 @@ Andersson_2017_nicotinicAcid_obese_rat <- function() {
     "niac_action_insulin",
     "niac_action_nefa"
   )
-  paper_specific_parameters <- c("lsynt")
+  paper_specific_parameters <- c(
+    "lsynt",
+    "tidle_pump",
+    "lkoutr_insulin",
+    "lkn_insulin",
+    "ln50_insulin",
+    "lgam_insulin",
+    "sloss_insulin",
+    "lkoutr_nefa",
+    "lkn_nefa",
+    "ln50_nefa",
+    "lgam_nefa",
+    "sloss_nefa"
+  )
 
   compartmentData <- list(
     pump = list(

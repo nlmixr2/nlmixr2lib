@@ -16,7 +16,7 @@ ParraGuillen_2013_cyaaE7 <- function() {
   )
   vignette <- "ParraGuillen_2013_tumor_immunotherapy"
   paper_specific_compartments <- c("vac", "tran", "svac", "reg", "tumor_size")
-  paper_specific_parameters <- c("lkkill", "ltumor_lin_growth", "lk_turnover_reg")
+  paper_specific_parameters <- c("lkkill", "ltumor_lin_growth", "lk_turnover_reg", "lreg50")
 
   units <- list(
     time = "day",

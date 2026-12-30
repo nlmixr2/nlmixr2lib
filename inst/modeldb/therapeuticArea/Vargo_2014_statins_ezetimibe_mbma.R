@@ -150,6 +150,8 @@ Vargo_2014_statins_ezetimibe_mbma <- function() {
     notes = "MBMA at the study-arm level: each data point is the mean LDL-C response in a group of patients at a particular time point in a single trial arm, with the associated normally distributed variance weighted by arm sample size. The model is intended for simulating study-arm-mean percent change in LDL-C and is NOT suitable for individual-subject simulation. Between-trial variances on Emax and ED50 were estimated and found non-significant; the paper fixed them to zero. Steady-state effect was confirmed after at least 4 weeks of treatment so the model has no time component (time did not significantly modify Emax). See Vargo 2014 Methods and Table 2 for the cohort breakdown by treatment."
   )
 
+  paper_specific_parameters <- c("ratio_red_flv", "ratio_red_lov", "gamma_se")
+
   ini({
     # ============================================================
     # Statin Emax intercept and covariate coefficients (Vargo 2014 Eq 4,

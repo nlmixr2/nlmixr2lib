@@ -250,6 +250,8 @@ Dings_2026_cafedrine_theodrenaline_ephedrine <- function() {
     notes = "HYPOTENS study (Eberhart 2018, Curr Med Res Opin 34:953-961; primary results Kranke 2021, Eur J Anaesthesiol 38:1067-1076), a prospective, open-label, two-armed, non-interventional study conducted July 2016 - February 2018. Of 283 per-protocol patients, 40 (14.1%) were excluded for blood loss > 1000 mL, colloid / blood-product administration, conversion to general anaesthesia, or a local anaesthetic other than bupivacaine, leaving 243 analysed: 135 (55.6%) cafedrine/theodrenaline and 108 (44.4%) ephedrine. Haemodynamics were recorded immediately before the first bolus and at 1-10, 12, 15, 20, 25 and 30 min after it. Demographics from Dings 2026 Tables 1 and 2. NOTE: no pharmacokinetic samples were obtained, so every kinetic parameter here is a functional descriptor of the response time course, NOT a systemic pharmacokinetic quantity."
   )
 
+  paper_specific_parameters <- c("eff_anaes_bp", "eff_event_hr", "eff_event_pp")
+
   ini({
     # ---- K/PD kinetics (Dings 2026 Table A1, Eq. A1) --------------------
     # No PK data exist for cafedrine, theodrenaline or ephedrine, so

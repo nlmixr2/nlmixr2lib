@@ -27,7 +27,7 @@ Netterberg_2017_docetaxel <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lsl")
+  paper_specific_parameters <- c("lsl", "lba", "lmt", "lpo")
 
   compartmentData <- list(
     circ = list(analyte = "neutrophils", units = "mg", specimen = "whole blood", verified = FALSE),

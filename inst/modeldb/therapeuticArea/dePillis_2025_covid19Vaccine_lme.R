@@ -44,7 +44,13 @@ dePillis_2025_covid19Vaccine_lme <- function() {
     )
   )
 
-  paper_specific_parameters <- c("logite0_nab", "slope_time_logit_nab", "curv_time_logit_nab", "cubic_time_logit_nab")
+  paper_specific_parameters <- c(
+    "logite0_nab",
+    "slope_time_logit_nab",
+    "curv_time_logit_nab",
+    "cubic_time_logit_nab",
+    "tbar"
+  )
 
   population <- list(
     species = "human",

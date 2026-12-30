@@ -67,6 +67,8 @@ Brendel_2021_irinotecan_liposomal_diarrhea_sn38 <- function() {
     )
   )
 
+  paper_specific_parameters <- c("cov_log10cav")
+
   ini({
     # Provenance. The slope is the printed odds ratio per log10 unit of
     # Cavg,ss (Results: OR 7.30, p = 0.013 (Figure 4b: 0.0129)). No intercept is printed; it

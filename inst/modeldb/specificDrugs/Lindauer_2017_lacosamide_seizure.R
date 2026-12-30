@@ -113,6 +113,8 @@ Lindauer_2017_lacosamide_seizure <- function() {
 
   paper_specific_compartments <- c("cumhaz_1st", "cumhaz_2nd")
 
+  paper_specific_parameters <- c("llam_1st", "llam_2nd")
+
   ini({
     # ----------------------------------------------------------------------
     # Final estimates from Lindauer 2017 Table 3 'Parameter estimates of

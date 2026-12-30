@@ -232,6 +232,8 @@ Yamamoto_2023_tominersen <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lqcsf2", "lvcns2")
+
   ini({
     # ------------------------------------------------------------------
     # CSF subsystem structural parameters.

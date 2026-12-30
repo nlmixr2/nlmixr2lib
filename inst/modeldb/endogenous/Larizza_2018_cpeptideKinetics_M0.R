@@ -124,6 +124,8 @@ Larizza_2018_cpeptideKinetics_M0 <- function() {
     )
   )
 
+  paper_specific_parameters <- c("famp_normal", "famp_obese", "famp_diab")
+
   ini({
     # ---- Short half-life ts, per health-status stratum (Larizza 2018 Table 1, M0 column) ----
     # Natural scale, NOT log-transformed: the source regression is additive-normal on the

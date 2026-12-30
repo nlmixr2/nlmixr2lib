@@ -9,7 +9,7 @@ deJonge_2005_paclitaxel <- function() {
   )
   vignette <- "deJonge_2005_paclitaxel"
   paper_specific_compartments <- c("bound", "cremophor")
-  paper_specific_parameters <- c("lk_exchange_depot_bound")
+  paper_specific_parameters <- c("lk_exchange_depot_bound", "lkcrem")
 
   units <- list(
     time = "h",

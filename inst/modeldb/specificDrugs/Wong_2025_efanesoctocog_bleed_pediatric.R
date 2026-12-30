@@ -57,7 +57,7 @@ Wong_2025_efanesoctocog_bleed_pediatric <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lgam_haz")
+  paper_specific_parameters <- c("lgam_haz", "beta_fviii")
 
   compartmentData <- list(
     central = list(analyte = "efanesoctocog alfa (FVIII activity)", units = "IU", specimen = "plasma", verified = TRUE),

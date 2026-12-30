@@ -109,6 +109,8 @@ HerediaOrtiz_2014_benzopyrene <- function() {
     )
   )
 
+  paper_specific_parameters <- c("falpha_inh", "falpha_der")
+
   ini({
     # ---- Route-specific first-order absorption rate constants (Results) -------
     # 'the absorption rate (ka) of BaP by the different routes-of-entry

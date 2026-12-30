@@ -117,6 +117,8 @@ Hodson_2023_radiotherapy_antipdl1_olaparib_azd0156_mouse <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkexh", "kcap_rim", "kptq", "rt_dose", "rt_end")
+
   ini({
     # --- Estimated structural parameters (Table 2, model 4) ---
     lrbase_core <- log(3.83); label("Initial quiescent-core depth Q0 (mm)") # Table 2 Q0 = 3.83 (RSE 2%)

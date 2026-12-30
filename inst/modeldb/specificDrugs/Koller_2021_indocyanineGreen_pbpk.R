@@ -52,7 +52,23 @@ Koller_2021_indocyanineGreen_pbpk <- function() {
     "hepatic_vein",
     "bile"
   )
-  paper_specific_parameters <- c("covbw")
+  paper_specific_parameters <- c(
+    "covbw",
+    "f_cardiac_output",
+    "f_bloodflow",
+    "fvbi",
+    "mr_icg",
+    "ti_icg",
+    "icgim_vmax",
+    "icgim_km",
+    "icgim_ki_bil",
+    "bil_ext",
+    "f_oatp1b3",
+    "icgli2ca_vmax",
+    "icgli2ca_km",
+    "icgli2bi_k",
+    "resection_rate"
+  )
 
   covariateData <- list(
     WT = list(

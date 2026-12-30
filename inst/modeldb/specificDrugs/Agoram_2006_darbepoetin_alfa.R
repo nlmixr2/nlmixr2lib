@@ -114,6 +114,8 @@ Agoram_2006_darbepoetin_alfa <- function() {
     )
   )
 
+  paper_specific_parameters <- c("leepo", "f0depot", "p1depot")
+
   ini({
     # Structural PK parameters (Agoram 2006 Table 3 'Final population covariate
     # model parameter estimates'). TVP values evaluated at the reference

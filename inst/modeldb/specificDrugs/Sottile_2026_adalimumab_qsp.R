@@ -134,7 +134,8 @@ Sottile_2026_adalimumab_qsp <- function() {
     "rps",
     "sprob",
     "v_adalimumab",
-    "k_maturation_apc"
+    "k_maturation_apc",
+    "scale_supply_breg"
   )
 
   compartmentData <- list(

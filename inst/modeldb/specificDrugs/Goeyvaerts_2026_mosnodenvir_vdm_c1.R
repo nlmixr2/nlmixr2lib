@@ -99,6 +99,8 @@ Goeyvaerts_2026_mosnodenvir_vdm_c1 <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lphi_immune")
+
   ini({
     lrbase_target <- fixed(log(1e7))
     label("Baseline target cell density T0 (cells/mL)") # Table 2: T0 = Fixed 10^7 cells/mL (from Clapham 2014)

@@ -89,7 +89,7 @@ Bilous_2019_nsclc_bm_dormancy_patient2 <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lk_formation_metastases")
+  paper_specific_parameters <- c("lk_formation_metastases", "tdouble", "diam_vis")
 
   ini({
     # Gompertz calibration of the untreated primary tumor (Materials and

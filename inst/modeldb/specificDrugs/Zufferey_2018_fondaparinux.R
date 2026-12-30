@@ -74,6 +74,8 @@ Zufferey_2018_fondaparinux <- function() {
     notes = "64 adjudicated major-bleeding events (4.6% of pooled cohort; 5.2% by day 11). LBM mean 44 kg (range 26-93). Cockcroft-Gault CrCl with lean body weight (CrCl_LBW) mean 41 mL/min (range 10-173). Surgical mix in pooled cohort: 38% hip arthroplasty, 27% knee arthroplasty, 35% hip fracture. See Tables 1-2 of the source for full baseline demographics and event tallies. Source: Zufferey et al. 2018 (POP-A-RIX NCT01063543; PROPICE NCT00555438)."
   )
 
+  paper_specific_parameters <- c("base_haz1", "base_haz2")
+
   ini({
     # Pharmacokinetic clearance (page 5, equation for CL):
     #   CL = 0.34 * (CrCl_LBW / 60)^0.485 * exp(b),  b ~ N(0, omega2)

@@ -68,6 +68,27 @@ Yamamoto_2017_risperidone_rat_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "permeability_transmembrane",
+    "daq",
+    "afin1",
+    "afin2",
+    "afin3",
+    "afout1",
+    "afout2",
+    "afout3",
+    "phf1",
+    "phf2",
+    "phf3",
+    "phf4",
+    "phf5",
+    "phf6",
+    "phf7",
+    "bf",
+    "sa_bcsfb1",
+    "sa_bcsfb2"
+  )
+
   ini({
     # ---- Empirical plasma pharmacokinetics (Table 2) ----
     lcl <- log(886); label("Plasma clearance (mL/min)")  # Table 2 CL_PL

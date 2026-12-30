@@ -73,7 +73,7 @@ Martin_2018_zorifertinib_brainmet_h12_mouse <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lk_tumor_sensitive_tumor_resistant")
+  paper_specific_parameters <- c("lk_tumor_sensitive_tumor_resistant", "logitfsens")
 
   ini({
     lkgrow_sens <- log(0.0992)

@@ -86,7 +86,15 @@ Landersdorfer_2012_vildagliptin_qsp <- function() {
     "glucose",
     "insulin"
   )
-  paper_specific_parameters <- c("lslope_glc_gut_glp1", "lslope_glucose_insulin", "lk_depot_transit1")
+  paper_specific_parameters <- c(
+    "lslope_glc_gut_glp1",
+    "lslope_glucose_insulin",
+    "lk_depot_transit1",
+    "lrmaxc",
+    "lrmaxp",
+    "lcf1",
+    "lcf2"
+  )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. The four glucose_gut_* states hold GRAMS of glucose

@@ -32,7 +32,18 @@ Sharma_2023_nitrofurantoin_human_pbpk <- function() {
   )
   dosing <- c("a_plasma", "a_gut_lumen")
 
-  paper_specific_parameters <- c("tmc")
+  paper_specific_parameters <- c(
+    "tmc",
+    "ffiltrate",
+    "bwrabbit",
+    "bwrat",
+    "scaling",
+    "qurinec",
+    "trc",
+    "vehrc",
+    "kehr",
+    "kgutabs"
+  )
 
   compartmentData <- list(
     a_gut_lumen = list(analyte = "nitrofurantoin", units = "mg", specimen = "administration site", verified = TRUE),

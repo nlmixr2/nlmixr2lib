@@ -13,7 +13,7 @@ Salem_2014_efavirenz <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("age50_cl")
+  paper_specific_parameters <- c("age50_cl", "ltvf_liq", "tm50_f")
 
   compartmentData <- list(
     depot = list(analyte = "efavirenz", units = "mg", specimen = "administration site", verified = FALSE),

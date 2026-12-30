@@ -143,6 +143,8 @@ Wang_2024_ionizableLipid_hela_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkee_le", "lkle_ly", "lkeg")
+
   ini({
     # ================================================================
     # Cell-physiological trafficking rates, shared across formulations

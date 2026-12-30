@@ -232,6 +232,51 @@ Meid_2024_spironolactone_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lnain",
+    "lmr",
+    "hyperaldo",
+    "tkelvin",
+    "kinfusion",
+    "norm_na_intake",
+    "norm_aldo",
+    "norm_plasma_k",
+    "nom_intracellular_k_conc",
+    "principal_cell_intracellular_na",
+    "nephrons_ref",
+    "cnt_diameter",
+    "cnt_length",
+    "dct_diameter",
+    "dct_length",
+    "ccd_diameter",
+    "ccd_length",
+    "sv_cnt",
+    "sv_dct",
+    "sv_ccd",
+    "principal_fraction_cnt",
+    "principal_fraction_ccd",
+    "dct_volume",
+    "cnt_volume",
+    "ccd_volume",
+    "cnt_water_reabs_fraction",
+    "ccd_water_reabs_fraction",
+    "norm_na_reabsorption_mcd",
+    "k_reabsorption_mcd_rate0",
+    "baseline_k_luminal_permeability",
+    "k_basolateral_permeability",
+    "j_na_active_max",
+    "luminal_potential_difference",
+    "basolateral_potential_difference",
+    "m_k_aldo",
+    "m_na_aldo",
+    "aldo_ksec_scale",
+    "m_plasmak_mcd",
+    "m_na_mcd",
+    "v1_spiro",
+    "v2_canrenone",
+    "spiro_fmetabolized"
+  )
+
   ini({
     # ===================================================================
     # ESTIMATED / INDIVIDUALISED PARAMETERS

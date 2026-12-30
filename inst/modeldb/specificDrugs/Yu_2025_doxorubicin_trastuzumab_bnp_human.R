@@ -45,6 +45,8 @@ Yu_2025_doxorubicin_trastuzumab_bnp_human <- function() {
     notes = "Development data: mean NT-proBNP digitised from 11 breast cancer patients treated with trastuzumab for two cycles (Advani 2017, ref 32), sampled at baseline and on Days 1, 2, 3 and 7 of each cycle, converted to BNP with the Taki 2018 linear relationship (ref 33) and normalised to baseline. External qualification: mean LVEF over 12 months of adjuvant trastuzumab and 6 months of follow-up in 163 HER2-positive early breast cancer patients (Jacquinot 2018, ref 35), converted to relative BNP through an NT-proBNP-LVEF regression (Krittayaphong 2008, ref 36). No individual-level data, so no IIV."
   )
 
+  paper_specific_parameters <- c("lkbnp", "lsbnp1", "lsbnp2", "lfsct")
+
   ini({
     lkbnp <- fixed(log(0.202)); label("BNP turnover rate constant kbnp (1/h)") # Table 1 'k bnp (h-1)' 0.20 (fix); Supplement human-model code Kbnp = 0.202
     lsbnp1 <- fixed(log(0.086)); label("Slope for DOX stimulation of BNP release Sbnp1 (1/nM)") # Table 1 'Sbnp1 (nM-1)' 0.086, fixed from the in vitro fit (Supplement: 'Parameters from the in vitro BNP model are fixed')

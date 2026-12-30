@@ -90,6 +90,8 @@ Walsh_2024_buprenorphine_cows <- function() {
     notes = "Baseline demographics from Supplementary Table S1; observation counts from Supplementary Table S2 (COWS: 598 PD records, 284 + 314 across the 24 mg and 32 mg arms). Study NCT02611752. No covariate analysis is reported for this endpoint. Estimation used Monte Carlo importance sampling (IMP) in NONMEM 7.5 with MATRIX=R standard errors."
   )
 
+  paper_specific_parameters <- c("probitbase_low", "lec90")
+
   ini({
     # =====================================================================
     # Structural parameters. Walsh 2024 Supplementary Table S4 ("Parameter

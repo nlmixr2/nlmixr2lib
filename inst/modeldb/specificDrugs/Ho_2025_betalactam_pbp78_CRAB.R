@@ -115,6 +115,18 @@ Ho_2025_betalactam_pbp78_CRAB <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "log10mutr",
+    "mgts",
+    "mgtr",
+    "lkdiv",
+    "kc50_mer",
+    "kc50_imi",
+    "kc50_atm",
+    "kc50_cef",
+    "kc50_pmb"
+  )
+
   ini({
     # ---- Bacterial growth and subpopulation structure (Table 1) ------------
     log10_cfumax <- 8.20; label("Maximum carrying-capacity population size (log10 CFU/mL)")                 # Table 1: LOGCFUmax = 8.20 (0.91%)

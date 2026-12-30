@@ -74,6 +74,8 @@ Asimus_2007_artemisinin <- function() {
     )
   )
 
+  paper_specific_parameters <- c("s_ind")
+
   ini({
     # ---------------------------------------------------------------------
     # Structural parameters. Asimus 2007 Table 2 reports CL_int_0 = 1760 L/h

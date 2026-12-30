@@ -58,6 +58,8 @@ Chen_2019_cinacalcet <- function() {
     notes = "Chen 2019 Table 1: paediatric studies 20070208 (n = 43, 6-18 y), 20110100 (n = 17, 28 days-6 y), 20030227 (n = 12, 6-17 y), 20090005 (n = 12, 28 days-6 y); adult SHPT studies 20000172 (phase 3, n = 403), 20000187 (n = 22), 980126 (n = 60); healthy-volunteer study 970241 (n = 79). Paediatric subjects contributed <15% of samples (Discussion). No baseline demographics table is printed. 34.7% of PK samples were below the 0.1 ng/mL LLOQ and excluded."
   )
 
+  paper_specific_parameters <- c("f_ionized_ca", "lratio_patient", "lambda_ro_patient", "lratio_hv", "lambda_ro_hv")
+
   ini({
     # Pharmacokinetics -- Chen 2019 Table 3 (final population PK model), reference WT 70 kg (assumed)
     lka <- log(0.80); label("First-order absorption rate constant Ka (1/h)") # Table 3 'Ka' = 0.80 (printed unit 'L h-1' is a typo for h-1)

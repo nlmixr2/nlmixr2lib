@@ -47,7 +47,13 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     "llambda_dec",
     "lslp2",
     "lslp3",
-    "pbtk_base"
+    "pbtk_base",
+    "lleuknrm_tn",
+    "lleuknrm_rr",
+    "lspdnrm",
+    "logit_flymphocyte",
+    "logitf_slow_detaching",
+    "logit_f2"
   )
 
   units <- list(

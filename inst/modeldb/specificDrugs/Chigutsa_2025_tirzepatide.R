@@ -158,6 +158,8 @@ Chigutsa_2025_tirzepatide <- function() {
     )
   )
 
+  paper_specific_parameters <- c("plac_ffm", "plac_fat", "lthalfwane")
+
   ini({
     # ================================================================
     # PK layer -- tirzepatide two-compartment model with first-order

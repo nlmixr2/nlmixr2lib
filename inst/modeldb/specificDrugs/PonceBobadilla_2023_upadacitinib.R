@@ -194,6 +194,8 @@ PonceBobadilla_2023_upadacitinib <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ruv_early")
+
   ini({
     # All values are OSM Table 6 ('Summary Statistics of Pharmacokinetic
     # Parameter Estimates (Upadacitinib Population PK Final Model)'); each row

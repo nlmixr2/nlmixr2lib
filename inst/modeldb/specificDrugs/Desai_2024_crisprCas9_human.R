@@ -157,7 +157,7 @@ Desai_2024_crisprCas9_human <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lldlr_total")
+  paper_specific_parameters <- c("lldlr_total", "lk_deopsonization", "lk_opsonization", "krelease")
 
   ini({
     # ---------------------------------------------------------------

@@ -153,6 +153,8 @@ Friedrich_2014_evacetrapib_hdl <- function() {
 
   paper_specific_compartments <- c("hdlcfb")
 
+  paper_specific_parameters <- c("lkhdl")
+
   ini({
     # Supplementary Data 'Friedrich_HDL_model_code_and_output' (NONMEM 7.2
     # $PRED, FOCE-I) carries the final estimates; Table 2 prints the same

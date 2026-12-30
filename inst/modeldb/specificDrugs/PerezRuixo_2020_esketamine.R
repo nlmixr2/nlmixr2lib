@@ -134,6 +134,17 @@ PerezRuixo_2020_esketamine <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "logitfrn",
+    "dose_frn_effect",
+    "ldsw",
+    "ldpo",
+    "logitf_gut_availability",
+    "lvcn",
+    "lcln",
+    "lvpn"
+  )
+
   ini({
     # ------------------- Esketamine absorption -------------------------------
     # Three parallel absorption routes:

@@ -100,6 +100,8 @@ Olafuyi_2025_propyleneGlycol_neonate <- function() {
     )
   )
 
+  paper_specific_parameters <- c("beta_vmax", "t50_vmax")
+
   ini({
     # ---------------------------------------------------------------------
     # Compound layer. Every value is a fixed model INPUT or a fixed quantity

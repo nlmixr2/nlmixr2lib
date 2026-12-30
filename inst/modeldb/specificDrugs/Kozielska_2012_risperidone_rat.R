@@ -115,7 +115,7 @@ Kozielska_2012_risperidone_rat <- function() {
     "brain_striatum_9oh",
     "brain_cortex_9oh"
   )
-  paper_specific_parameters <- c("lfip")
+  paper_specific_parameters <- c("lfip", "lfpm_9oh", "lvstr", "lvcor")
 
   population <- list(
     species = "rat (Sprague-Dawley or Wistar, male)",

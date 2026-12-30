@@ -292,6 +292,8 @@ Guo_2025_mucus_spatial_pk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("r_hyd", "kboltz", "visc_slope", "visc_int", "thick_mucus", "mucin")
+
   ini({
     # Plasma PK (Eq. 3). The paper gives the half-life (3 h, Fig. 4 reference)
     # but not the volume; V = 15 L and CL = 0.05775 L/min come from the authors'

@@ -52,6 +52,8 @@ FiedlerKelly_2020_fremanezumab_em <- function() {
     notes = "Demographics from Supplementary Table S1 of Fiedler-Kelly 2020. Concomitant analgesic-medication use 6.7% and concomitant migraine-preventive medication use 21.4% across the pooled EM cohort. Observation unit is one 28-day month."
   )
 
+  paper_specific_parameters <- c("exp_plc")
+
   ini({
     # ----------------------------------------------------------------------
     # Final exposure-response parameters for monthly migraine days in

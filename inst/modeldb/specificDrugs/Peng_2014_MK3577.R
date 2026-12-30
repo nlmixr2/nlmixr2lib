@@ -44,7 +44,14 @@ Peng_2014_MK3577 <- function() {
     "lgss",
     "liprg",
     "liss",
-    "lvi"
+    "lvi",
+    "gprg1",
+    "gprg3",
+    "lclgn",
+    "lvgn",
+    "lgnss",
+    "lclsand",
+    "lvsand"
   )
 
   units <- list(

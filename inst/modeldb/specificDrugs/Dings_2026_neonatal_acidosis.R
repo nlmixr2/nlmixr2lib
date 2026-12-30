@@ -133,7 +133,10 @@ Dings_2026_neonatal_acidosis <- function() {
 
   paper_specific_parameters <- c(
     "cov_dur_mean_arterial_pressure_below_presurg_be",
-    "cov_dur_mean_arterial_pressure_below_presurg_ph"
+    "cov_dur_mean_arterial_pressure_below_presurg_ph",
+    "ph_ua_int",
+    "be_ua_int",
+    "lactate_ua_int"
   )
 
   population <- list(

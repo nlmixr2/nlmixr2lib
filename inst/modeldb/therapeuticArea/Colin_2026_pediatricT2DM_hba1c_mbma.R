@@ -181,6 +181,8 @@ Colin_2026_pediatricT2DM_hba1c_mbma <- function() {
     )
   )
 
+  paper_specific_parameters <- c("logitpbo")
+
   ini({
     # Final estimates from the NONMEM output (Text S1, 'FINAL PARAMETER
     # ESTIMATE'); Table 2 prints the same values back-transformed.

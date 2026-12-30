@@ -78,6 +78,8 @@ Mody_2023_doxorubicin_dexrazoxane_clinical_mdamb468 <- function() {
     notes = "Population simulation of 500 subjects with an arbitrary 10% inter-individual variability on the PD parameters and on the tumour:plasma ratios (paper Methods). Efficacy was summarised as the area under the percent-cell-viability effect curve (AUEC) over the three cycles for DOX alone and for DOX + DEX at kp_tumor_dexrazoxane of 0.1, 1 and 10. The clinical plasma PK parameters are typical values for a 1.8 m^2 subject and carry no covariates."
   )
 
+  paper_specific_parameters <- c("lconv_dox", "lconv_dexrazoxane", "lkmax_dox", "lkmax_dexrazoxane")
+
   ini({
     # ================================================================
     # DOXORUBICIN CLINICAL PLASMA PK -- 3-compartment, IV

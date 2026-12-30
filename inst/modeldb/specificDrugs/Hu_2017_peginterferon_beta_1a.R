@@ -42,6 +42,8 @@ Hu_2017_peginterferon_beta_1a <- function() {
     notes = "Hu 2017 Table 1 final PK population: 239 males and 570 females, predominantly White (n=668) and Asian (n=96). 1512 patients were randomized 1:1:1 to placebo, peginterferon beta-1a 125 ug SC Q2W, or peginterferon beta-1a 125 ug SC Q4W in ADVANCE; the final PK analysis excluded BLQ data (62%), concentrations beyond 10 days postdose due to missing dose information (4%), three sparse PK subjects with positive baseline measurement, one outlier concentration (14700 pg/mL), and concentrations with positive anti-IFN antibodies (0.8%). Intensive PK sampling was performed in 25 subjects (12 on Q2W, 13 on Q4W); the remainder had sparse sampling."
   )
 
+  paper_specific_parameters <- c("ltheta_diff")
+
   ini({
     # Structural parameters at typical BMI = 23.71 kg/m^2 (Hu 2017 Table 3 final model)
     lcl         <- log(3.28);  label("Typical clearance at BMI 23.71 kg/m^2 (L/h)")          # Hu 2017 Table 3 theta_1

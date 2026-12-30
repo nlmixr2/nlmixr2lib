@@ -96,6 +96,8 @@ LlanosPaez_2017_gentamicin <- function() {
     )
   )
 
+  paper_specific_parameters <- c("pma50_gfr", "lkreabs_rc", "arc50", "erf50", "f_gfrmax")
+
   ini({
     # ===== Structural PK (Llanos-Paez 2017 AAC Table 2, final model) =====
     # Reference subject: 70 kg fat-free mass at full GFR maturation with Scr = Scr_mean_ref.

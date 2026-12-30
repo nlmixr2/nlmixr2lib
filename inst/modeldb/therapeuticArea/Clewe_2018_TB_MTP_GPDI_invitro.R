@@ -145,6 +145,26 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lknd_rif",
+    "lkar_fd_inh",
+    "lkar_sd_inh",
+    "lksd_emb",
+    "int_fd_rif_inh",
+    "int_fd_inh_rif",
+    "int_fd_emb_inh",
+    "int_fd_inh_emb",
+    "int_fd_rif_emb",
+    "int_fd_emb_rif",
+    "int_sd_rif_inh",
+    "int_sd_inh_rif",
+    "int_sd_emb_inh",
+    "int_sd_inh_emb",
+    "int_sd_rif_emb",
+    "int_sd_emb_rif",
+    "int_sd_rif_inh_emb"
+  )
+
   ini({
     # ------------------------------------------------------------------
     # NATURAL GROWTH (Clewe 2018 Table 1). Parameters not wrapped in fixed()

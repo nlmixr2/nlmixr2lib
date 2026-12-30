@@ -118,7 +118,26 @@ Asaumi_2022_talinolol_rifampicin_pbpk <- function() {
     "fu_blood",
     "fu_enterocyte",
     "fu_hepatocyte",
-    "gamma_ent"
+    "gamma_ent",
+    "fsa_duo",
+    "fsa_jej",
+    "fsa_ile",
+    "gamma_ent_rif",
+    "ki_pgp_rif",
+    "lkstomach",
+    "lkstomach_tubic2006",
+    "frenal",
+    "gamma_liver",
+    "fpgp_liver",
+    "fpgp_ent",
+    "fpgp_kidney",
+    "sf_renal",
+    "gamma_inf_pc",
+    "gamma_inf_dc",
+    "gamma_inf_cc",
+    "gamma_eff_pc",
+    "gamma_eff_dc",
+    "gamma_eff_cc"
   )
 
   # Every state is an AMOUNT in ug (talinolol and rifampicin) or a unitless

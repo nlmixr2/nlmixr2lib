@@ -226,6 +226,8 @@ Li_2025_amikacin <- function() {
     )
   )
 
+  paper_specific_parameters <- c("clcr_ref")
+
   ini({
     # ===== Structural PK (Li 2025 Table 4, final model; Eqs. 6 and 7) =====
     # Both typical values are standardised to a 70 kg adult, so they are the

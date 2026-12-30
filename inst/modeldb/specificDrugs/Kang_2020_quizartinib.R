@@ -183,6 +183,8 @@ Kang_2020_quizartinib <- function() {
     notes = "Demographics from Kang 2020 Table 2; study inventory from Table 1. Fitted in NONMEM 7.3 with FOCE. The AC886 model was fitted sequentially with individual quizartinib parameters fixed to their post hoc estimates; this file expresses both moieties as one joint model so they can be simulated together."
   )
 
+  paper_specific_parameters <- c("fmet")
+
   ini({
     # ------------------------------------------------------------------
     # QUIZARTINIB structural parameters -- Kang 2020 Table 3 and eqs 1-7

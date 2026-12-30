@@ -19,7 +19,31 @@ Jones_2019_mab_human_pbpk <- function() {
   # concentration is recovered as amount / volume. This is an exact
   # re-arrangement, not a re-parameterisation.
 
-  paper_specific_parameters <- c("fsc", "lclup", "f_recycling_vascular")
+  paper_specific_parameters <- c(
+    "fsc",
+    "lclup",
+    "f_recycling_vascular",
+    "lendoscale",
+    "lkdratio",
+    "lkonratio",
+    "lpsa",
+    "lcmem",
+    "lkintps",
+    "lkd6",
+    "lpinotime",
+    "lnendomouse",
+    "lkdegfcrnab",
+    "lkon6",
+    "lkon7",
+    "probdeg",
+    "frecycle",
+    "e6apct",
+    "tauvm",
+    "tauism",
+    "cigg0",
+    "mwmab",
+    "psscore"
+  )
 
   compartmentData <- list(
     vp_lung = list(analyte = "monoclonal antibody", units = "umol", specimen = "tissue", verified = TRUE),

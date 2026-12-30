@@ -92,6 +92,8 @@ Wang_2026_oseltamivir <- function() {
     notes = "CASG 114 (Kimberlin 2013). 373 oseltamivir and 382 OC plasma samples from 78 infants sampled at steady state on treatment Day 3 (predose, 1 h, 2-3 h, 5-7 h, 10-12 h); 239 viral-load measurements from 62 infants over 12 days. Sex and race are not reported in this paper (see Kimberlin 2013). Methods and Results, Wang 2026."
   )
 
+  paper_specific_parameters <- c("lvirus_max")
+
   ini({
     # Oseltamivir (parent), Table 1. ADAPT reports micro-constants.
     lka <- log(0.878); label("Oseltamivir absorption rate constant Ka (1/h)") # Table 1 Ka = 0.878 1/h (RSE 26.5%)

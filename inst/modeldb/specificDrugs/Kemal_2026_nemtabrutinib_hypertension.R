@@ -106,6 +106,8 @@ Kemal_2026_nemtabrutinib_hypertension <- function() {
     notes = "Hypertension is a recognised class effect of BTK inhibitors and was one of the treatment-related events leading to discontinuation in BELLWAVE-001 (1.5%). Kemal 2026 found a significant exposure trend for any-grade hypertension but explicitly NO trend for Grade 3+ hypertension, so only the any-grade endpoint has a published curve and only it is packaged here."
   )
 
+  paper_specific_parameters <- c("logithtn")
+
   ini({
     # BOTH values below are DIGITIZED from the fitted curve in the RIGHT
     # panel of Figure 4 (600 dpi trace, 1091 points, tick-mark axis

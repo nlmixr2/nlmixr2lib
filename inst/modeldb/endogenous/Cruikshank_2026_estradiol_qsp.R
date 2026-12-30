@@ -186,6 +186,56 @@ Cruikshank_2026_estradiol_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "vol_cytosol",
+    "vol_mitochondria",
+    "metin",
+    "cysin",
+    "cglu",
+    "cgly",
+    "cnadph",
+    "mnadph",
+    "e2_ref",
+    "p4_ref",
+    "ss_cgsh",
+    "ss_ch2o2",
+    "ss_hcy",
+    "f_cbs",
+    "ve2_cbs",
+    "ke2_cbs",
+    "ki_gcl_cgsh",
+    "ke_gcl",
+    "ve2_gcl",
+    "ke2_gcl",
+    "ke_gs",
+    "ve2_gpx",
+    "ke2_gpx",
+    "vp4_gpx",
+    "kp4_gpx",
+    "ki_gpx_cyto_hcy",
+    "h2o2prod_cyto",
+    "h2o2prod_mito",
+    "k_h2o2_transport",
+    "k_gsh_tocyto",
+    "k_cys_toblood",
+    "k_hcy_removal",
+    "k_ccys_removal",
+    "k_cgsh_removal",
+    "k_cgssg_removal",
+    "k_mgssg_removal",
+    "k_bgsh_breakdown",
+    "k_bgssg_breakdown",
+    "k_bgsh_removal",
+    "k_bgssg_removal",
+    "k_bcys_removal",
+    "trxred_prod_cyto",
+    "trxred_prod_mito",
+    "k_trxred_removal_cyto",
+    "k_trxox_removal_cyto",
+    "k_trxred_removal_mito",
+    "k_trxox_removal_mito"
+  )
+
   ini({
     # All values are the nominal parameters of the authors' SBML export
     # (Data S2, model H2O2Dynamics); the SBML parameter name is quoted after

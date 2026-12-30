@@ -53,7 +53,7 @@ Fan_2025_ibalizumab_human <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lkgrow_infected")
+  paper_specific_parameters <- c("lkgrow_infected", "lkcv", "llambda_virus")
 
   compartmentData <- list(
     depot_ip = list(analyte = "ibalizumab", units = "mg", specimen = "administration site", verified = TRUE),

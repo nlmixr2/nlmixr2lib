@@ -109,6 +109,8 @@ Sokolov_2023_dapagliflozin <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ins_glu_eff", "pbo_glu_rate")
+
   ini({
     # ---- Step 1: basal daily insulin dose ratio (Supplementary Equation 1; Table 3 step 1) ----
     # Imax_ins carries logit-scale IIV (Supplementary Equation 6), so the

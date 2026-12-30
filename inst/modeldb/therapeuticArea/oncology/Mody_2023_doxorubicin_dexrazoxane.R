@@ -54,6 +54,8 @@ Mody_2023_doxorubicin_dexrazoxane <- function() {
     notes = "Simulation cohort of n=500 subjects with an arbitrary 10% CV IIV on TD parameters (Methods: 'introducing an arbitrary inter-individual variability (IIV) of 10% on the TD parameters'). No demographic covariates modelled; the clinical PK parameters are per 1.8 m^2 typical body-surface-area subject. Table 1 (TD parameters, in vitro AC16 data) is the paper's core deliverable; Table 2 (clinical PK parameters) is plumbing to drive the in vivo TD simulation. Third author (Sihem Ait-Oudhia) affiliation is Merck & Co Quantitative Pharmacology and Pharmacometrics (QP2); first two authors (Hardik Mody and Tanaya R. Vaidya) contributed equally."
   )
 
+  paper_specific_parameters <- c("lsdex", "lsdox", "lconv_dox", "lconv_dex")
+
   ini({
     # ===================================================================
     # DOXORUBICIN CLINICAL PHARMACOKINETICS (3-compartment IV)

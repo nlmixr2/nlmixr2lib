@@ -213,6 +213,17 @@ Gallo_2021_remdesivir_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lk_gs704277_form",
+    "lk_gs441524_form",
+    "lk_rdva_pbmc",
+    "lk_amp_pbmc",
+    "lk_mpn_pbmc",
+    "lk_nmp_pbmc",
+    "lk_mptn_pbmc",
+    "lk_tn_pbmc"
+  )
+
   ini({
     # =================================================================
     # FORCING FUNCTION -- Table S1. Fitted by maximum likelihood with an

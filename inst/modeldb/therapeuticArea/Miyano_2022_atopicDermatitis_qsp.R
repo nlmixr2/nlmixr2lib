@@ -59,7 +59,18 @@ Miyano_2022_atopicDermatitis_qsp <- function() {
     "lk_pathogen_th22_differentiation",
     "lslope_ifng_th1_differentiation",
     "lk_pathogen_th2_differentiation",
-    "lk_recovery_barrier"
+    "lk_recovery_barrier",
+    "lk_pathogen_th1_differentiation",
+    "r_placebo",
+    "r_il4",
+    "r_il13",
+    "r_il17",
+    "r_il22",
+    "r_il31",
+    "r_tslp",
+    "r_ox40l",
+    "c_rifng",
+    "e_a2"
   )
 
   units <- list(

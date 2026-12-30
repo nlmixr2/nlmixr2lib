@@ -89,6 +89,8 @@ Miyazaki_2020_insulin_IRGT_rat <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ltab", "ltba")
+
   ini({
     # Pharmacokinetics -- Supplementary Table S3 lists these as FIX: they
     # were estimated from the bolus insulin profiles (Table S1) and held

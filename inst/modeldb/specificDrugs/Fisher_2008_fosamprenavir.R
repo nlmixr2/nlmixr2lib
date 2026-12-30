@@ -108,6 +108,8 @@ Fisher_2008_fosamprenavir <- function() {
     notes = "Pooled analysis from three multinational pediatric studies sponsored by GlaxoSmithKline. Fosamprenavir (FPV) is a prodrug of amprenavir (APV); APV is the measured species (plasma assay, units ug/mL). APV is ~90% protein-bound, primarily to alpha-1-acid glycoprotein (AAG). APV is metabolized primarily by CYP3A4. RTV is a potent CYP3A4 inhibitor and is co-administered at low 'booster' doses to increase APV exposure. The poster was used to support FDA approval of pediatric FPV dosing recommendations for children 2-18 years (FPV) and 6-18 years (FPV/RTV)."
   )
 
+  paper_specific_parameters <- c("lffoodsus")
+
   ini({
     # Structural parameters (Fisher 2008 Table 3 final-model column).
     # Reference subject for the typical-value structural parameters:

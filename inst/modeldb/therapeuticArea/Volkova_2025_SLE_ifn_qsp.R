@@ -180,6 +180,15 @@ Volkova_2025_SLE_ifn_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "ifna_fraction",
+    "ifngs_ll",
+    "logitfbio_anifrolumab",
+    "fsc_anifrolumab",
+    "lvm_anifrolumab",
+    "lvm_litifilimab"
+  )
+
   ini({
     # ---- Systemic IFN1 / IFNGS parameters (Table S2, first block) ----------
     bl_ifna <- fixed(6.35); label("Baseline plasma IFN-alpha (pg/mL)") # Table S3 typical IFNa_BL = 6.35 pg/mL; Table S2 lists it as an individual per-subject covariate (code: log-normal individual parameter, variance not reported)

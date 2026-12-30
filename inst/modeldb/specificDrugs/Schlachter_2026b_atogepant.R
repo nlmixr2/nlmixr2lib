@@ -204,6 +204,8 @@ Schlachter_2026b_atogepant <- function() {
     )
   )
 
+  paper_specific_parameters <- c("pbo")
+
   ini({
     # Final exposure-response estimates: Schlachter 2026 Table 4 (compressed
     # normal distribution, first-order estimation); structure from Data S1.

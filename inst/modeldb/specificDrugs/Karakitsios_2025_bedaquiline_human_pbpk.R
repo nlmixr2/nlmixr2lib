@@ -38,7 +38,18 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
   # infected lung"). `caseum<n>` is a canonical chain prefix -- see
   # data-raw/registers/compartments/.
 
-  paper_specific_parameters <- c("ph_ew")
+  paper_specific_parameters <- c(
+    "ph_ew",
+    "ph_lysosome",
+    "ph_lesion_iw",
+    "lrate_macrophage",
+    "lrate_foamy",
+    "lkcas",
+    "fni_iw_macrophage",
+    "flys_cell",
+    "ratio_cas1",
+    "ratio_inner"
+  )
 
   compartmentData <- list(
     depot = list(analyte = "bedaquiline", units = "mg", specimen = "administration site", verified = TRUE),

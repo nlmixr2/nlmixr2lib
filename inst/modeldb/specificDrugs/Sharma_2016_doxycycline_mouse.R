@@ -76,6 +76,8 @@ Sharma_2016_doxycycline_mouse <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lveff_ratio")
+
   ini({
     # ---- PK (Methods eq. 1a/1b; Table 2, Doxycycline column) ----------------
     lka <- log(2.53)

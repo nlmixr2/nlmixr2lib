@@ -93,7 +93,33 @@ Nemitz_2026_dapagliflozin_pbpk <- function() {
   )
   paper_specific_parameters <- c(
     "covbw",
-    "fvpo"
+    "fvpo",
+    "mr_dap",
+    "mr_glc",
+    "cf_mg_g",
+    "cf_ml_l",
+    "ftissue_dap",
+    "dapabs_k",
+    "f_dap_abs",
+    "dapim_vmax",
+    "dapim_km_dap",
+    "d3gex_vmax",
+    "d3gex_km_d3og",
+    "d3gim_vmax",
+    "d3gim_km_d3og",
+    "dap2d3g_vmax",
+    "dap2d3g_km_dap",
+    "f_dap2d3g_ki",
+    "f_ugt1a9",
+    "dapex_k",
+    "d3gex_k",
+    "fpg_healthy",
+    "rtg_base",
+    "rtg_m_fpg",
+    "rtg_e50",
+    "rtg_gamma",
+    "rtg_max_inhib",
+    "ti_dap"
   )
 
   covariateData <- list(

@@ -104,6 +104,8 @@ Larizza_2018_insulinMinimalModel <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lk01")
+
   ini({
     # ================= C-peptide disposition micro rate constants =================
     # Fixed, not estimated: Larizza 2018 approaches 1 and 3 hold k01, k12 and k21 at the

@@ -20,10 +20,7 @@ Ande_2018_paclitaxel_everolimus_dasatinib <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c(
-    "lkgrow",
-    "ltumor_lin_growth"
-  )
+  paper_specific_parameters <- c("lkgrow", "ltumor_lin_growth", "lspac", "lsde", "lpac_mw")
 
   compartmentData <- list(
     central = list(analyte = "PAC", units = NA_character_, specimen = "plasma", verified = FALSE),

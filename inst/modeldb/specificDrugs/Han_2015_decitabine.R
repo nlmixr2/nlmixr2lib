@@ -138,6 +138,8 @@ Han_2015_decitabine <- function() {
     )
   )
 
+  paper_specific_parameters <- c("limp", "limk")
+
   ini({
     # ---------------------------------------------------------------------
     # PK structural parameters - Han 2015 Table 3, "Pharmacokinetic

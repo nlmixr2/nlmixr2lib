@@ -43,7 +43,24 @@ Zhao_2024_ciprofloxacin_colistin_invitro <- function() {
     "cst_unbound",
     "cst_bound"
   )
-  paper_specific_parameters <- c("ic50_binding_colistin_bound", "c50_fu")
+  paper_specific_parameters <- c(
+    "ic50_binding_colistin_bound",
+    "c50_fu",
+    "cip_nominal",
+    "cst_nominal",
+    "fmut_cip",
+    "fmut_prc47",
+    "ksnc_max",
+    "ksnc50",
+    "kncs",
+    "tnc",
+    "fmut_cst",
+    "int_cstc47",
+    "int_cst347",
+    "int_cip",
+    "kbin_max",
+    "kunb"
+  )
 
   # Every state is a concentration (CFU/mL or mg/L) in the 2 mL time-kill
   # tube, so no state carries a separate distribution volume. `specimen` is

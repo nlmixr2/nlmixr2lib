@@ -27,7 +27,18 @@ Landersdorfer_2013_nisin_amikacin <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lkkill_nisin_resistant")
+  paper_specific_parameters <- c(
+    "lkkill_nisin_resistant",
+    "mgt_base",
+    "log10mf_is",
+    "log10mf_rs",
+    "log10mf_sr",
+    "log10mf_ir",
+    "log10mf_rr",
+    "fk12_rs_sr",
+    "fk12_ir",
+    "fk12_rr"
+  )
 
   compartmentData <- list(
     bact_susceptible_susceptible1 = list(

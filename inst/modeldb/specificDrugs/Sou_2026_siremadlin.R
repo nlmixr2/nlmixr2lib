@@ -94,6 +94,8 @@ Sou_2026_siremadlin <- function() {
     notes = "First-in-human phase I study CHDM201X2101 (NCT02143635). Patients who received any blood-product transfusion were excluded from the analysis. The 153 subjects are those contributing platelet observations; the PK subset is not counted separately in the source. External validation used 8 post-allogeneic-HSCT AML patients in remission from study CHDM201K12201 (NCT05447663), whose observations were not used in fitting. No baseline-demographics table is published."
   )
 
+  paper_specific_parameters <- c("lk_sensitive_nonresponsive")
+
   ini({
     # PK (Table 1, 'PK' block). Monolix reports V/F in 'L/h', a typo for L.
     lktr <- log(6.69); label("Transit absorption rate constant Ktr (1/h)") # Table 1 'Ktr' = 6.69 1/h

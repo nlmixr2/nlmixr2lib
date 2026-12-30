@@ -97,6 +97,18 @@ Marcantonio_2022_adalimumab <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lkclear_ab",
+    "valency",
+    "l1_conc",
+    "r1_conc",
+    "s1_conc",
+    "lkclear_l1",
+    "lkclear_r1",
+    "lkclear_s1",
+    "v"
+  )
+
   ini({
     # -------------------------------------------------------------------------
     # Drug-specific parameters (adalimumab). All FIXED (no fitting; the paper

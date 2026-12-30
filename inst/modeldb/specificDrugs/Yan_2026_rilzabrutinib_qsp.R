@@ -102,6 +102,8 @@ Yan_2026_rilzabrutinib_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c("btk0")
+
   ini({
     mw_ril <- fixed(665.77)
     label("Molecular weight of rilzabrutinib (g/mol)")

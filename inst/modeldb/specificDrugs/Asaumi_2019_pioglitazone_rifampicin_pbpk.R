@@ -235,6 +235,8 @@ Asaumi_2019_pioglitazone_rifampicin_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("fg_rif")
+
   ini({
     # ------------------------------------------------------------------
     # Physiological constants -- Supplementary Table S1A (per kg body

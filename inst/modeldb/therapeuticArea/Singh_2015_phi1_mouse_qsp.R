@@ -40,7 +40,16 @@ Singh_2015_phi1_mouse_qsp <- function() {
   paper_specific_parameters <- c(
     "hill",
     "power_hif1_ksyn_mrna",
-    "sl"
+    "sl",
+    "kephd2",
+    "hif1o",
+    "epo_mrna0",
+    "epo_plasma0",
+    "retic0",
+    "tr",
+    "rbc0",
+    "mch_average",
+    "nkin"
   )
 
   compartmentData <- list(

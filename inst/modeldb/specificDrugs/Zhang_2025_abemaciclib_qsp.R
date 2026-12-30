@@ -81,7 +81,24 @@ Zhang_2025_abemaciclib_qsp <- function() {
     "prb",
     "topo2a"
   )
-  paper_specific_parameters <- c("k_precursor_prb")
+  paper_specific_parameters <- c(
+    "k_precursor_prb",
+    "kcsf_abe",
+    "kcsf_m2",
+    "kcsf_m18",
+    "kcsf_m20",
+    "kd4_abe",
+    "kd6_abe",
+    "kd4_m2",
+    "kd6_m2",
+    "kd4_m18",
+    "kd6_m18",
+    "kd4_m20",
+    "kd6_m20",
+    "kto",
+    "khh",
+    "prb0"
+  )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. The occupancy states are molar concentrations of the

@@ -23,7 +23,16 @@ Srimani_2022_ixazomib_rash <- function() {
     "b11",
     "b12",
     "b21",
-    "b22"
+    "b22",
+    "b03",
+    "b13",
+    "b23",
+    "b31",
+    "b32",
+    "b33",
+    "lk_time_g10",
+    "lk_transient_g0",
+    "slp_aucwk_g0"
   )
 
   compartmentData <- list(

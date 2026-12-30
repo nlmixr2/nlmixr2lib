@@ -43,7 +43,7 @@ Lakshminarayana_2015_spiroindolone6_doseresponse <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lpmin")
+  paper_specific_parameters <- c("lpmin", "led90")
 
   compartmentData <- list(
     parasites = list(

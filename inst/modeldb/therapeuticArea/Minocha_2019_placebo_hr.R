@@ -77,6 +77,8 @@ Minocha_2019_placebo_hr <- function() {
     notes = "Minocha 2019 Results 'Data sources and baseline demographics' and Table 1 (heart rate and QT interval column). Heart rate was recorded as the mean of high-precision triplicate ECG measurements per time point, from 3 days before the first placebo dose to about 21 days after it. Studies were conducted 2007-2014."
   )
 
+  paper_specific_parameters <- c("acrophase_12h", "acrophase_6h")
+
   ini({
     # Baseline at midnight for a male (Minocha 2019 Table 2 and Eq. 9).
     rbase <- 60.7; label("Typical midnight baseline heart rate for a male (beats/min)") # Table 2, 'Baseline for males' = 60.7 (95% CI 60.1, 61.2)

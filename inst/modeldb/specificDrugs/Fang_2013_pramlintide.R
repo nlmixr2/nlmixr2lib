@@ -186,6 +186,8 @@ Fang_2013_pramlintide <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ltin", "lfglucose")
+
   ini({
     # -----------------------------------------------------------------
     # Pramlintide pharmacokinetics. Fang 2013 Table II, Estimate column.

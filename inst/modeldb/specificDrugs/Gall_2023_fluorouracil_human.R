@@ -53,7 +53,10 @@ Gall_2023_fluorouracil_human <- function() {
     "kfluorouridine_monophosphate",
     "kfluorouridine_diphosphate",
     "kfluorouridine_triphosphate",
-    "kefluorouridine_triphosphate"
+    "kefluorouridine_triphosphate",
+    "citss",
+    "clcitru",
+    "loss50"
   )
 
   units <- list(

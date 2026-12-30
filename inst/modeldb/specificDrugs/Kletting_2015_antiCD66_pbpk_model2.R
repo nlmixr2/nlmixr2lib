@@ -79,7 +79,23 @@ Kletting_2015_antiCD66_pbpk_model2 <- function() {
 
   paper_specific_parameters <- c(
     "lambda_db",
-    "lambda_du"
+    "lambda_du",
+    "ex_liver",
+    "ex_spleen",
+    "crm",
+    "rim",
+    "ratio_vol_liver",
+    "ratio_vol_spleen",
+    "enhancement",
+    "n_cell_rm_per_kg",
+    "ag_ratio_rm_blood",
+    "ag_blood_organ_frac",
+    "k_central_isf",
+    "k_isf_central",
+    "int_liver",
+    "int_spleen",
+    "k_ref_height",
+    "k_ref_fraction"
   )
 
   compartmentData <- list(

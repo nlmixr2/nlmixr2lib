@@ -128,6 +128,19 @@ Lazarou_2020_pembrolizumab_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "kv1",
+    "pcc50_kill",
+    "kexh_pd1",
+    "ptum50_pd1",
+    "leuk_frac",
+    "tc_frac",
+    "apc_frac",
+    "apc_syn_scale",
+    "apc_ln0",
+    "tc_ln0"
+  )
+
   ini({
     # ------------------------------------------------------------------
     # Pembrolizumab PK (Parameters.csv; the authors fitted these to a

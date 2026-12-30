@@ -64,6 +64,8 @@ Aksenov_2018_uricAcid <- function() {
     notes = "Estimation dataset D1: 278 subjects from 9 Phase I lesinurad studies (Studies 101, 102, 103, 105, 109, 110, 111, 117, 125) with 4455 serum-UA samples and 3058 urine-UA samples in 18 treatment groups (Aksenov 2018 Table 4). Mean baseline values per treatment group given in Aksenov 2018 Table 5; GFR range 108-151 mL/min in healthy cohorts and 22-164 mL/min when including renal-impaired qualification cohorts (Studies 104 and 120). Qualification datasets D3 (renal impairment, Studies 104 and 120, n = 39) and D4 (Phase III gout patients, Studies 301-304, n = 647 in active arms) used to qualify the final model under reduced GFR and in hyperuricemic patients (Aksenov 2018 Methods p. 4-6, Appendix 3). Reference subject characteristics for typical-value parameter estimates: 75 kg, BMI 22, male, GFR 130 mL/min (Appendix 2 Table 2)."
   )
 
+  paper_specific_parameters <- c("kp0", "fe0", "rmax_oxy", "p50_oxy", "rmax_fbx", "p50_fbx", "fmax_lsn", "p50_lsn")
+
   ini({
     # ----- UA disposition (mechanistic) -----
     cl_intestine <- 0.27;   label("Intestinal clearance of UA (L/h)")           # Aksenov 2018 Table 1

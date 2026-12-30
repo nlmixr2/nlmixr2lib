@@ -88,6 +88,8 @@ Choi_2024_cd123nkce_nhp <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ltada", "nkp46_receptors", "cd123_receptors", "ltarget_scale", "ltarget_exp")
+
   ini({
     # Linear PK, per kg body weight (Table 1, in vivo NHP column; estimated)
     lcl <- log(0.32)

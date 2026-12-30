@@ -51,7 +51,7 @@ Fan_2025_nb457trimer_human <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lkgrow_infected")
+  paper_specific_parameters <- c("lkgrow_infected", "lkcv", "llambda_virus")
 
   compartmentData <- list(
     depot_ip = list(analyte = "Nb457-NbHSA-Nb457", units = "mg", specimen = "administration site", verified = TRUE),

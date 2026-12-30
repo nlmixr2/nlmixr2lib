@@ -134,6 +134,8 @@ Bjornsson_2011_naproxcinod <- function() {
     )
   )
 
+  paper_specific_parameters <- c("llambda_haz")
+
   ini({
     # ============================================================
     # Pharmacokinetic model (Bjornsson 2011 Table 2 final estimates).

@@ -50,6 +50,8 @@ Choi_2018_metformin <- function() {
     notes = "IRB approval KC14MDSF0913. Sampling at 0 (predose), 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 12, and 24 h post-dose. Plasma metformin assayed by LC-MS/MS. The Table 1 printed in the original article is incorrect (the values listed against 'Weight (kg)' are the height values and those against 'Height (cm)' are the age values); the erratum (Transl Clin Pharmacol 2018;26(3):143, doi:10.12793/tcp.2018.26.3.143) replaces it, and the demographics above follow the erratum. The erratum revises no parameter, equation or unit. Covariates of age, weight, height, serum creatinine, and creatinine clearance were screened in stepwise selection but none was retained at p < 0.05; only formulation was retained as a final-model covariate (Choi 2018 Results 'Covariate Analysis and Formulation Difference')."
   )
 
+  paper_specific_parameters <- c("lalag2")
+
   ini({
     # ====================================================================
     # Final population PK parameter estimates -- Choi 2018 Table 3

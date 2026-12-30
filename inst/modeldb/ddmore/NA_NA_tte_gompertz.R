@@ -65,6 +65,8 @@ NA_NA_tte_gompertz <- function() {
     notes = "200 simulated patients with four timed event types (Event 1, Event 2, Competing Event 1, Competing Event 2) and six baseline covariates (AGE, NEUT, PRE_TRE, MAX_LEG, AUC, CMAX). This file extracts only the Event 1 final hazard model (runEV1_201). For the other three events see NA_NA_tte_gompertz_ev2.R, NA_NA_tte_lognormal.R, and NA_NA_tte_loglogistic.R. Source: BAST Inc Limited, 'BAST approach to parametric time-to-event (PTTE) modelling', 12 July 2017 (BAST_PTTE_modelling.pdf in the DDMORE bundle); guiding document Section  2.2.1, Table 2-1; covariate selection result Table 2-2; final-fit listing Output_simulated_runEV1_201.res."
   )
 
+  paper_specific_parameters <- c("llam_ev1")
+
   ini({
     # Final estimates from Output_simulated_runEV1_201.res FINAL PARAMETER
     # ESTIMATE block (LAPLACIAN CONDITIONAL ESTIMATION, MIN SUCCESSFUL,

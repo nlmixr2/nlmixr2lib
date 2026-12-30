@@ -60,7 +60,17 @@ Wang_2024_evorpacept_qsp <- function() {
     "koff_pd1_apd1",
     "koff_pdl1_apdl1",
     "vol_v_c",
-    "vol_v_p"
+    "vol_v_p",
+    "vol_v_endo",
+    "d_syn",
+    "k_cl_acd47",
+    "gamma_c_acd47",
+    "gamma_p_acd47",
+    "gamma_t_acd47",
+    "gamma_ln_acd47",
+    "rbc_cd47",
+    "krec_acd47",
+    "chi_cd47_acd47_3d"
   )
 
   population <- list(

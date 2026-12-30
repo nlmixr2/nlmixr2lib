@@ -46,7 +46,29 @@ Riggs_2014_empagliflozin <- function() {
   paper_specific_parameters <- c(
     "ratio_c50star_auc50_fpg",
     "lkfpgout",
-    "lkhba1cout"
+    "lkhba1cout",
+    "luge_base",
+    "lf_uge_base_b",
+    "lf_uge_base_c",
+    "lf_gamma_base_c",
+    "lf_umax_c",
+    "lustim50",
+    "lf_ustim50_c",
+    "gamma_fpg",
+    "lc50star",
+    "lf_c50star_c",
+    "lf_c50star_e",
+    "fpg_base_a",
+    "fpg_base_b",
+    "fpg_base_c",
+    "fpg_base_d",
+    "fpg_base_e",
+    "lkhba1cin",
+    "eta_share",
+    "lhba1c_base",
+    "lhba1c_base_c",
+    "lhba1c_base_d",
+    "lhba1c_base_e"
   )
 
   # Issue #482: what each ODE state holds, in what amount units, in what

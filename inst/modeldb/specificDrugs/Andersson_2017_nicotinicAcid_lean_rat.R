@@ -44,7 +44,16 @@ Andersson_2017_nicotinicAcid_lean_rat <- function() {
     "regulator_nefa",
     "niac_action_nefa"
   )
-  paper_specific_parameters <- c("lsynt")
+  paper_specific_parameters <- c(
+    "lsynt",
+    "tidle_pump",
+    "lkoutr_insulin",
+    "lkoutr_nefa",
+    "lkn_nefa",
+    "ln50_nefa",
+    "lgam_nefa",
+    "sloss_nefa"
+  )
 
   compartmentData <- list(
     pump = list(

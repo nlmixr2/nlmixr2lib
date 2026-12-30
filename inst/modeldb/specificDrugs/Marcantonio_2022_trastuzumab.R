@@ -158,6 +158,20 @@ Marcantonio_2022_trastuzumab <- function() {
     notes = "See Marcantonio 2022 anti-ligand siblings for shared bottom-up target-expression methodology. Soluble HER2 (shed) concentration is 7 nM per Baselga 2001 (patient plasma levels)."
   )
 
+  paper_specific_parameters <- c(
+    "lkclear_ab",
+    "valency",
+    "r1_conc_c",
+    "r1_conc_p",
+    "s1_conc_c",
+    "s1_conc_p",
+    "lkclear_r1",
+    "lkclear_s1",
+    "tdist_ab_hr",
+    "pdist_ab",
+    "tdist_s1_hr"
+  )
+
   ini({
     lka       <- fixed(log(log(2) / 2.5));         label("First-order SC absorption placeholder rate constant; unused for IV dosing (1/day)")   # Assess default
     lkclear_ab <- fixed(log(log(2) / 25));          label("First-order trastuzumab elimination rate constant; from t1/2 = 25 days (1/day)")     # Marcantonio 2022 Table S7 Drug Half Life (Quartino 2019 popPK)

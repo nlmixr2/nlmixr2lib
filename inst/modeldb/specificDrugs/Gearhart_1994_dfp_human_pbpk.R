@@ -53,7 +53,7 @@ Gearhart_1994_dfp_human_pbpk <- function() {
     "ache_inh_plasma",
     "ache_aged_plasma"
   )
-  paper_specific_parameters <- c("k_inhibition_ache")
+  paper_specific_parameters <- c("k_inhibition_ache", "kreg", "kage")
 
   units <- list(
     time = "h",

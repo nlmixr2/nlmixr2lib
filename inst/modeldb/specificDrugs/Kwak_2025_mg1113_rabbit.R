@@ -9,7 +9,12 @@ Kwak_2025_mg1113_rabbit <- function() {
     "kdegs",
     "k_loss_depot",
     "mtfpi_b",
-    "stfpi_b"
+    "stfpi_b",
+    "k_depot_transit1",
+    "k_depot_central",
+    "k_transit1_central",
+    "kints",
+    "kintm"
   )
 
   units <- list(time = "day", dosing = "nmol", concentration = "nM")

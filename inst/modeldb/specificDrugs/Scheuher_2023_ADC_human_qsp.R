@@ -19,7 +19,40 @@ Scheuher_2023_ADC_human_qsp <- function() {
   # means NOT checked against the source paper.
   paper_specific_parameters <- c(
     "leps_ab",
-    "lkcleave"
+    "lkcleave",
+    "lkonab",
+    "lkdab",
+    "lkendoher2",
+    "lkrecher2",
+    "lkdegher2",
+    "lkonpl",
+    "lkdpl",
+    "lkinpl",
+    "lkoutpl",
+    "lpcpl",
+    "lrpcher2",
+    "lrpcnormal",
+    "ltpercell",
+    "lvcentral",
+    "lvperipheral",
+    "lncell_central",
+    "lncell_peri",
+    "lcsher2_c",
+    "lchi_shed_ab",
+    "lmwsher2",
+    "ltdist12_sher2",
+    "lpdist12_sher2",
+    "ltdist13_sher2",
+    "ltdist12_ab",
+    "lpdist12_ab",
+    "ltdist12_pl",
+    "lpdist12_pl",
+    "lpab",
+    "ldab",
+    "lppl",
+    "ldpl",
+    "ltdouble",
+    "lklin"
   )
 
   compartmentData <- list(

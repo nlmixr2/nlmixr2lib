@@ -293,6 +293,8 @@ Chen_2024_combinedOralContraceptives_btb_mbma <- function() {
     )
   )
 
+  paper_specific_parameters <- c("la_btb", "lb_btb")
+
   ini({
     # ================================================================
     # Chen 2024 Eq. 3, the final bi-exponential ("2-compartment") BTB

@@ -143,6 +143,8 @@ Westra_2019_vancomycin <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ledia")
+
   ini({
     # ---------------------------------------------------------------------
     # Table 2 'Population parameters for vancomycin during online HDF

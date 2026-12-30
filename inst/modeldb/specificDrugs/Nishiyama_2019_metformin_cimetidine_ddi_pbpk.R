@@ -157,7 +157,26 @@ Nishiyama_2019_metformin_cimetidine_ddi_pbpk <- function() {
     "ph_urine_cd_cim",
     "volt_urine_pt",
     "volt_urine_dt",
-    "volt_urine_cd"
+    "volt_urine_cd",
+    "lktrans_met",
+    "r_oct1_met",
+    "volt_h",
+    "pd_met",
+    "r_oct2_met",
+    "beta_kidney_met",
+    "lr_mate_dif_met",
+    "sa_r_pt",
+    "sa_r_dt",
+    "sa_r_cd",
+    "volt_vpt",
+    "volt_vdt",
+    "volt_vcd",
+    "lam_cim",
+    "rb_cim",
+    "pd_cim",
+    "r_oct2_cim",
+    "ph_b_cim",
+    "ph_c_cim"
   )
 
   compartmentData <- list(

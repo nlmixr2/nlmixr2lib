@@ -37,7 +37,22 @@ Ma_2022_fluorouracil_ls174t_sensitive_mouse_qsp <- function() {
     "coef_saturation_salvage_effect",
     "coef_attenuation_salvage_effect",
     "k50_ts_perturbation_salvage",
-    "kprod_max_salvage"
+    "kprod_max_salvage",
+    "gamma_rna",
+    "gamma_dna",
+    "td_rna",
+    "td_dna",
+    "g0_dump",
+    "alpha_ts",
+    "kb_dntp",
+    "gamma_dntp",
+    "ki_hr",
+    "gamma_dsb",
+    "td_dsb",
+    "td_tv",
+    "lambda_g",
+    "lambda_d",
+    "gamma_tv"
   )
 
   units <- list(

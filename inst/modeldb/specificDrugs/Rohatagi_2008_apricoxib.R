@@ -417,6 +417,25 @@ Rohatagi_2008_apricoxib <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "b1_pr",
+    "b2b1_pr",
+    "b3b2_pr",
+    "b4b3_pr",
+    "eplac_pr",
+    "lkplac_pr",
+    "lh0_remd",
+    "lambda_remd",
+    "logitp0_mpr",
+    "ld50_pmpr",
+    "logitpmpr_noremd",
+    "ltr0_mpr",
+    "ltrmax_mpr",
+    "ld50_ltr",
+    "lt0_mpr",
+    "tslope_mpr"
+  )
+
   ini({
     # ==================================================================
     # PHARMACOKINETIC LAYER -- Kastrissios 2006 Table IV, "Final

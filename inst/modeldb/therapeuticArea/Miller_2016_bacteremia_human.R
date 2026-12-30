@@ -77,6 +77,8 @@ Miller_2016_bacteremia_human <- function() {
     )
   )
 
+  paper_specific_parameters <- c("fsep", "bact0_lung", "bact0_spleen", "bact0_liver", "bact0_blood")
+
   ini({
     # Net bacterial growth rates, 1/h: A. baumannii, immunocompromised +
     # colistin. No human-specific values are printed; the rodent values ran.

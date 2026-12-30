@@ -50,6 +50,8 @@ Netterberg_2018_breast_cancer_FN_tte_prechemo <- function() {
     notes = "11 patients developed FN; 12 FN episodes overall (6 in cycle 1, 6 in cycle 4). One patient developed FN in both cycles 1 and 4. All cycle-1 FN events occurred during FEC; all cycle-4 FN events occurred during docetaxel. Only one event per cycle was allowed per patient (Netterberg 2018 Methods 'TTE model for development of FN'). Hazard delayed: h(t) = 0 for t < 84 h (3.5 days), reflecting that no patient had grade 3 neutropenia before that time."
   )
 
+  paper_specific_parameters <- c("lh0")
+
   ini({
     # ----- Baseline hazard (Eq. 3a; Table 2 prior-to-chemotherapy column) -----
     lh0   <- log(5.70e-3); label("Log baseline FN hazard h0 (1/h)")               # Netterberg 2018 Table 2 prior-to-chemo h0 = 5.70e-3 (RSE 31%)

@@ -15,7 +15,7 @@ Cheng_2021_paclitaxel_nanoMSC_mouse <- function() {
     "tumor_ptx_np",
     "tumor_ptx"
   )
-  paper_specific_parameters <- c("lkct")
+  paper_specific_parameters <- c("lkct", "lkexo", "lperm_np", "ldif_np", "lperm", "ldif", "lrtumor")
 
   compartmentData <- list(
     central_msc = list(

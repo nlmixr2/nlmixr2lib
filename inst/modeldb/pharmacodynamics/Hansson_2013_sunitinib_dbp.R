@@ -69,6 +69,8 @@ Hansson_2013_sunitinib_dbp <- function() {
     notes = "n_subjects = 303 reported in Hansson 2013 e85 Methods. The dBP model was fit with Methods-specified blood pressure observations assumed to occur in the morning ('The actual times of the day for blood pressure measurements were not available and were therefore assumed to occur in the morning for all observations')."
   )
 
+  paper_specific_parameters <- c("ldbp0", "lmrt", "ldbp_slope")
+
   ini({
     # ------------------------------------------------------------------
     # Structural PD parameters from Hansson 2013 e85 Table 2 'Blood pressure

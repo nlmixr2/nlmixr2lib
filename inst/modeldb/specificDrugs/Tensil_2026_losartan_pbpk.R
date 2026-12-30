@@ -109,7 +109,41 @@ Tensil_2026_losartan_pbpk <- function() {
   )
   paper_specific_parameters <- c(
     "covbw",
-    "fvpo"
+    "fvpo",
+    "mr_los",
+    "mr_e3174",
+    "ftissue_los",
+    "losabs_k",
+    "f_losefl_k",
+    "f_los_abs",
+    "metexc_k",
+    "f_oatp2b1",
+    "f_abcb1",
+    "losim_k",
+    "los2e3174_vmax",
+    "los2e3174_km",
+    "e3174l158_k",
+    "li_e3174ex_k",
+    "li_l158ex_k",
+    "mbiex_k",
+    "ki_losex_k",
+    "ki_e3174ex_k",
+    "ki_l158ex_k",
+    "anggen2ang1_k",
+    "e50_e3174",
+    "aldsec_k",
+    "bp_ald_fe",
+    "rensec_k",
+    "rensec_fa_e3174",
+    "ren_ref",
+    "ang1_ref",
+    "ang2_ref",
+    "ald_ref",
+    "anggen_ref",
+    "sbp_ref",
+    "dbp_ref",
+    "ti_los",
+    "ti_e3174"
   )
 
   covariateData <- list(

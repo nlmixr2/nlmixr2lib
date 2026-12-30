@@ -73,6 +73,17 @@ vanLieshout_2026_bedaquiline <- function() {
     notes = "The model was not fitted to these trials: it is a forward prediction that combines the Svensson 2016 popPK model (335 patients with MDR-TB in the C208 and C209 trials) with a zebrafish-larva (Danio rerio, M. marinum infection, up to 5 days post-fertilization, 0-50 uM waterborne bedaquiline) exposure-response relationship. Only the baseline bacterial loads were estimated from the clinical data. The paper does not tabulate demographics of either trial; it used the study-mean covariates (7-day study) or individual covariates (14-day study)."
   )
 
+  paper_specific_parameters <- c(
+    "lalb0",
+    "lalb_ss",
+    "lkrep_alb",
+    "bc_alb0",
+    "bc_alb_ss",
+    "f_emax_kg",
+    "f_emax_kg_late",
+    "t_emax_switch"
+  )
+
   ini({
     # Every value is a $THETA / $OMEGA / $SIGMA entry of the Supplementary
     # Materials NONMEM model code. All $THETA are FIX in that code, which is a

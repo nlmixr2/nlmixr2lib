@@ -64,6 +64,8 @@ Ouerdani_2015_pazopanib_mouse <- function() {
     notes = "8 mice per dose group (4 dose groups, including vehicle) = 32 mice. Tumour volumes measured twice weekly by handheld caliper; calculated as (length * width^2) / 2. The paper's preclinical Methods state that 8 observations of each type (tumour volume and body weight) were collected per mouse; the model fits the tumour-volume time course only. Drug exposure (AUC_PAZO) is reported per dose group (not per animal) from a separate preclinical PK study cited as FDA NDA 022465 Pharmacology Review."
   )
 
+  paper_specific_parameters <- c("lk_tumor", "lk_aa0", "lk_cyto0", "lk_res")
+
   ini({
     # Structural parameters -- preclinical column of Ouerdani 2015 Table 1.
     # Note that the values are from the November 2015 corrected version of

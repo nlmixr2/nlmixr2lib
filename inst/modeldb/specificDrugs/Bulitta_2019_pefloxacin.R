@@ -93,6 +93,8 @@ Bulitta_2019_pefloxacin <- function() {
     )
   )
 
+  paper_specific_parameters <- c("fcyf_clr", "fcyf_clnr", "ffm_std")
+
   ini({
     # ========================================================================
     # Reference subject: HEALTHY VOLUNTEER with FFM = FFM_STD = 53 kg.

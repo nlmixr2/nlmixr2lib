@@ -117,6 +117,8 @@ Wang_2024_ionizableLipid_mouse_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("creceptor_liver", "lscale_receptor")
+
   ini({
     # ================================================================
     # Endothelial permeability P (Figures 5A-5C, "P to <organ>" rows),

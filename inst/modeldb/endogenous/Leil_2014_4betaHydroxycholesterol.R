@@ -16,7 +16,11 @@ Leil_2014_4betaHydroxycholesterol <- function() {
 
   paper_specific_parameters <- c(
     "lki_ketoconazole_unbound",
-    "duration_induction"
+    "duration_induction",
+    "lfpe",
+    "lki_hydroxycholesterol_4beta",
+    "lfoldind_liver",
+    "lfoldind_gut"
   )
 
   compartmentData <- list(

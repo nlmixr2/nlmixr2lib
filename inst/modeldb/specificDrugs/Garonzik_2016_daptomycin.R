@@ -110,6 +110,18 @@ Garonzik_2016_daptomycin <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lfact_hs10",
+    "lfact_hs30",
+    "lfact_hs50",
+    "lfact_hs70",
+    "cfu0_log10",
+    "fri_log10",
+    "frr_log10",
+    "beta_lag",
+    "cfum_log10"
+  )
+
   ini({
     # ---- Active daptomycin fraction at each HS level (Garonzik 2016 Table 2) ----
     # Each factive is bounded in (0, 1); log-transform keeps positivity and is

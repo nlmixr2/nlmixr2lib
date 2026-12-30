@@ -118,6 +118,8 @@ LeJouan_2005_quinine <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lbfu")
+
   ini({
     # Structural population parameters are anchored at the paper's typical
     # 15-kg child at reference time t_ref = 36 h, where the literature

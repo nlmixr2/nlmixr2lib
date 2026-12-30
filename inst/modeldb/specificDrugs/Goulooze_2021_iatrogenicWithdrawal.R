@@ -98,6 +98,16 @@ Goulooze_2021_iatrogenicWithdrawal <- function() {
 
   paper_specific_compartments <- c("nrs_withdrawal")
 
+  paper_specific_parameters <- c(
+    "delta_gp",
+    "logitpin00",
+    "logitpin0x",
+    "logitpin12",
+    "kmax_bde_morphine",
+    "khal_bde_morphine",
+    "lfdepot2_morphine"
+  )
+
   ini({
     # Baseline expected NRSwithdrawal (Eq. 3), estimated on the log scale
     # (stream: BASE = EXP(MU_2 + ETA(2))).

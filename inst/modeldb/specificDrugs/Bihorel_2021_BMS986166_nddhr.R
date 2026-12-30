@@ -31,6 +31,8 @@ Bihorel_2021_BMS986166_nddhr <- function() {
 
   paper_specific_compartments <- c("nadir_hr_change")
 
+  paper_specific_parameters <- c("nadir_max")
+
   ini({
     # Bihorel 2021 Table 2, nDDHR block, and the display equation in the
     # Results section 'Exposure-Response Analysis: HR'. Both nDDHRplacebo

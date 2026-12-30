@@ -39,6 +39,8 @@ Sheng_2016_quinine_rat <- function() {
     notes = "5,400 lick-count records total (Table 1: water n=1,080; each quinine concentration n=718-722). The observed maximum lick number across all trials was 61, which fixes the right-truncation upper bound used by the second (high-count) generalized-Poisson distribution. Lick counts followed a bimodal distribution (Figure 1b) with one peak in 0-20 and a second peak in 40-60; the proportion in the low-count peak increased monotonically with quinine concentration (Figure 2b). The Sheng 2016 publication does not report rat strain, sex, or age, and no supplementary methods document was available when this model was built."
   )
 
+  paper_specific_parameters <- c("lric50")
+
   ini({
     # ------------------------------------------------------------------
     # All fixed-effect values are the final estimates from Sheng 2016

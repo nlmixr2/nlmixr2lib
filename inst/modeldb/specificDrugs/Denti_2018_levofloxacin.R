@@ -159,6 +159,8 @@ Denti_2018_levofloxacin <- function() {
     )
   )
 
+  paper_specific_parameters <- c("pmage50", "gamma_mat")
+
   ini({
     # Structural parameters. Reference weight 12 kg and reference postmenstrual age
     # 33 months (= 2 yr postnatal + 9 mo assumed term gestation): Denti 2018 Table 2

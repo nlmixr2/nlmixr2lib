@@ -55,6 +55,8 @@ Nielsen_2011_benzylpenicillin <- function() {
     notes = "Parameters are typical values from the simultaneous static + dynamic estimation (Table 3 'Static and dynamic' column). Random effects (eta) are NOT included: the source NONMEM run estimated only inter-experiment variability in the resting fraction at t=0 via a two-component mixture model, plus replicate and common additive residual error on the natural-log viable count. The packaged file folds the mixture into a typical starting fraction (E[f_resting] = (1 - fmix1) * fpers) and combines the replicate and common residual SDs into a single additive SD."
   )
 
+  paper_specific_parameters <- c("lcfu0")
+
   ini({
     # =============================================================
     # Bacterial life-cycle parameters (shared across the five drugs)

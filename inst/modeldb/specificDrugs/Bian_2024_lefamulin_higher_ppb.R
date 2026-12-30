@@ -180,6 +180,8 @@ Bian_2024_lefamulin_higher_ppb <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lpenratio_elf", "pwr_penratio_elf")
+
   ini({
     # ================================================================
     # Structural fixed effects -- Bian 2024 Supplementary Table S2

@@ -99,6 +99,8 @@ Luu_2001_d4_rat <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkso", "lkwi", "lkwo", "lvweak", "lvstrong", "lqf2qf1", "lvf2vf1", "fwb0", "DOSE")
+
   ini({
     # -------------------------------------------------------------------
     # Calibrated D4 parameters, female SD rat. Source: Luu and Hutter

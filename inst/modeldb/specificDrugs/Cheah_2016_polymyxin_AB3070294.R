@@ -19,7 +19,13 @@ Cheah_2016_polymyxin_AB3070294 <- function() {
   paper_specific_parameters <- c(
     "kill_max",
     "mgt_r",
-    "mgt_s"
+    "mgt_s",
+    "k_sd",
+    "k_ds",
+    "killc50",
+    "k_adapt",
+    "g_inhib_max",
+    "c_cations"
   )
 
   # Issue #482: what each ODE state holds, in what amount units, in what

@@ -107,6 +107,8 @@ You_2026_moxifloxacin_ttp14d <- function() {
     notes = "You 2026 Results 'Clinical Data': 1821 patients in the analysis dataset (scenario A); TTP data from days 0-14 for this model. Demographics are those of the REMoxTB per-protocol population (N = 1548, Gillespie 2014 Table 1) because You 2026 prints no demographics table. Cavitation 71%, current smokers 31%, HIV-positive 7% in that population."
   )
 
+  paper_specific_parameters <- c("a_bi", "b_bi", "b_bi_moxi")
+
   ini({
     # Supplementary Table S2. Time in days, TTP in hours. A_bi and B_bi
     # are on the log scale: each term of TTP is exp(A_bi) or exp(B_bi).

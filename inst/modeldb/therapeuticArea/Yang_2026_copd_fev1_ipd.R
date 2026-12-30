@@ -91,6 +91,8 @@ Yang_2026_copd_fev1_ipd <- function() {
     notes = "Demographics are from Supporting Information Table S1. sex_female_pct computed as 1 - 1563/2241 = 30.3% from the reported male counts (681 + 882 = 1563 of 2241). The two studies are also among the 298 studies of the aggregated-data set, but were REMOVED from the aggregated data when building the combined ADIPD model so that no observation is used twice (Section 2.1). The drug-interaction term between fluticasone furoate and vilanterol was tested and NOT retained (dOFV < 0.1; Section 3.3), so the two drug effects are purely additive here."
   )
 
+  paper_specific_parameters <- c("dps", "pmx", "effref_vi", "effref_ff", "powSd_fev1")
+
   ini({
     # ==================================================================
     # Structural model (Supporting Information IPD control stream $PRED;

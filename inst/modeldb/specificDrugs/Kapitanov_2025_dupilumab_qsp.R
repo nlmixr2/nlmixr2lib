@@ -49,7 +49,7 @@ Kapitanov_2025_dupilumab_qsp <- function() {
     "target_peripheral1",
     "complex_peripheral1"
   )
-  paper_specific_parameters <- c("lkp_peripheral1")
+  paper_specific_parameters <- c("lkp_peripheral1", "ltdist", "lc_r_c", "lc_r_p")
 
   units <- list(
     time = "h",

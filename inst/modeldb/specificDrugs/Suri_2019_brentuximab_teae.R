@@ -62,6 +62,8 @@ Suri_2019_brentuximab_teae <- function() {
     notes = "MMAE AUC/time was a significant predictor of grade 3 or worse TEAEs (P = 0.016); ADC AUC/time was not (Figure S1b), so no ADC-driven model exists for this endpoint."
   )
 
+  paper_specific_parameters <- c("b0_teae")
+
   ini({
     # ==================================================================
     # Provenance: DIGITISED FROM FIGURE 4f (red = no G-CSF, blue = G-CSF),

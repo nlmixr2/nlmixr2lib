@@ -89,6 +89,8 @@ Choi_2011_remifentanil <- function() {
     notes = "Choi 2011 reused the blood-concentration and raw-EEG data from Noh 2006 Anesthesiology 104:921-32 [Choi 2011 ref 2]. The PK was not re-estimated in Choi 2011; per-subject individual PK estimates from the upstream Kang 2007 BJCP 64:3-13 popPK fit [Choi 2011 ref 3] were used as input data columns IV1, IK10, IK12, IK13, IK21, IK31 in the NONMEM data files (Choi 2011 Appendix 3 control streams). EEG was recorded on parietal montage P4 (right-handed cohort); TLMC and ApEn were derived from 10 s epochs and each normalised to per-subject baseline (Choi 2011 Methods 'Electroencephalographic analysis'), so the PD effect is dimensionless with baseline E0 = 1 by construction. The total observation window was up to 240 min after discontinuation of the infusion."
   )
 
+  paper_specific_parameters <- c("lk10_int", "lct50", "lkt0")
+
   ini({
     # ====================================================================
     # PK PARAMETERS (FIXED FROM KANG 2007 BJCP TABLE 2 'Estimate' column).

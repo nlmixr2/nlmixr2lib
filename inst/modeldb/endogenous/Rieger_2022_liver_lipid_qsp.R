@@ -92,6 +92,29 @@ Rieger_2022_liver_lipid_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lklipase_clear",
+    "lkuptake_liver_tg",
+    "sens_nefa_uptake",
+    "sens_betaox_dnl",
+    "lkuptake_er",
+    "lksynth_cy_tg",
+    "lklipo_cy_tg",
+    "lksynth_er_tg",
+    "lkbetaox",
+    "lchylo_basal_flux",
+    "ldnl_basal_flux",
+    "lnefa_uptake_flux",
+    "scale_chylo",
+    "scale_dnl",
+    "scale_nefa_uptake",
+    "scale_tg_ester",
+    "scale_vldl_prod",
+    "ltg_cy_basal",
+    "ltg_er_basal",
+    "ltg_p_basal"
+  )
+
   ini({
     # All parameters are calibrated, not estimated: the values below are the
     # basal (typical-value, TV) column of parameters_pluto.csv in the

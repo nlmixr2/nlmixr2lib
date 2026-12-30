@@ -46,7 +46,7 @@ Landersdorfer_2012_vildagliptin <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lk_depot_transit1")
+  paper_specific_parameters <- c("lk_depot_transit1", "lrmaxc", "lrmaxp", "lcf1")
 
   ini({
     # Structural PK parameters (typical values, log-transformed)

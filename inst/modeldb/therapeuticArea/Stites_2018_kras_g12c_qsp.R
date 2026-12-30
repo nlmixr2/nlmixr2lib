@@ -147,7 +147,31 @@ Stites_2018_kras_g12c_qsp <- function() {
     notes = "No subjects were studied. This is a purely mechanistic model: the paper fits nothing and estimates nothing, and every constant is a biochemical rate taken from the literature or from the authors' earlier Ras network model (Stites 2007 Science). The default cellular composition is the one used throughout the paper: 50 percent of total Ras is KRAS and one of the two KRAS alleles is mutated (Table 1, Percent_KRAS = 50 and Percent_Mut = 50), giving 25 percent of total Ras as KRAS G12C and 75 percent as wild-type Ras. Validation targets are the reported cell-culture potencies of ARS-853: roughly 50 percent inhibition of Ras signal near 1 micromolar and roughly 95 percent inhibition at 10 micromolar (Lito 2016 Science; Patricelli 2016 Cancer Discov reports IC50 of 1 to 2 micromolar)."
   )
 
-  paper_specific_parameters <- c("g_total", "eff_total")
+  paper_specific_parameters <- c(
+    "g_total",
+    "eff_total",
+    "npi0",
+    "siipi0",
+    "mut_frac",
+    "wt_frac",
+    "gefload",
+    "rtkfact",
+    "fold_gtpase_impair",
+    "fold_cycling",
+    "gef",
+    "gap",
+    "gtp",
+    "gdp",
+    "volscale",
+    "kgtpase",
+    "kdiss_gdp",
+    "kdiss_gtp",
+    "kass_gdp",
+    "kass_gtp",
+    "kass_eff",
+    "scale_gtpase_g12c",
+    "scale_kd_eff_g12c"
+  )
 
   ini({
     # =====================================================================

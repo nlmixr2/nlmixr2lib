@@ -59,7 +59,17 @@ Salem_2023_CART_CAT19_qsp <- function() {
     "tumor_pb",
     "tumor_bm"
   )
-  paper_specific_parameters <- c("lrm")
+  paper_specific_parameters <- c(
+    "lrm",
+    "int_transgene",
+    "kexp_ratio_cd8_cd4",
+    "lpct_cd8",
+    "lpct_cd4",
+    "dt_tumor",
+    "kmig",
+    "tumor_bm0",
+    "tumor_pb0"
+  )
 
   units <- list(
     time = "day",

@@ -26,7 +26,7 @@ Frohlich_2018_mRNA_translation <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("ltlag_mrna")
+  paper_specific_parameters <- c("ltlag_mrna", "loffset", "lfracr0_m0")
 
   compartmentData <- list(
     mrna = list(analyte = "mRNA", units = NA_character_, specimen = "not applicable", verified = FALSE),

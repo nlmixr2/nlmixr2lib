@@ -188,6 +188,8 @@ Zingmark_2003_clomethiazole <- function() {
     )
   )
 
+  paper_specific_parameters <- c("wt50")
+
   ini({
     # ------------------------------------------------------------
     # Structural PK parameters at the typical 75 kg patient not on

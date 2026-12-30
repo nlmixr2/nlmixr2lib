@@ -88,6 +88,8 @@ Wang_2021_kukoamineB <- function() {
     notes = "Wang 2021 Data Source and Results: phase IIa NCT03237728, a pre-trial of 8 patients randomized 3:1 to 0.06 mg/kg or placebo, then a formal trial of 36 patients randomized 1:1:1 to 0.12 mg/kg, 0.24 mg/kg or placebo; 10 patients excluded or withdrawn. SOFA scored pre-dose and daily for 8 days. Age, weight and sex are not reported in the paper; no covariates were tested."
   )
 
+  paper_specific_parameters <- c("kpbo")
+
   ini({
     # Wang 2021 Table 1 (final exposure-response model, NONMEM 7.3 FOCEI;
     # OFV 526.34). Table 1's footnote letters b and c are swapped relative to

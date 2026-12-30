@@ -153,6 +153,8 @@ PerezRuixo_2008_epoetinAlfa <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lret0", "ltr")
+
   ini({
     # =================================================================
     # PK STRUCTURAL PARAMETERS

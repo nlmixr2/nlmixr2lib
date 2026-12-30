@@ -48,7 +48,7 @@ Dias_2024_quetiapine_rat <- function() {
     "modulator",
     "nano"
   )
-  paper_specific_parameters <- c("lknp")
+  paper_specific_parameters <- c("lknp", "leqtp", "lkmod", "lnp0")
 
   covariateData <- list(
     CONC_QTP_BRAIN_UNBOUND = list(

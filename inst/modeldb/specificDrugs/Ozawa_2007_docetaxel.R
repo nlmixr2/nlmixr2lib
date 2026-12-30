@@ -71,6 +71,8 @@ Ozawa_2007_docetaxel <- function() {
     notes = "Baseline characteristics from Ozawa 2007 Table 1. Median (range) baseline laboratory values: albumin 3.7 (2.6-4.5) g/dL, total bilirubin 0.6 (0.2-1.2) mg/dL, AST 24 (11-310) IU/L, ALT 20 (6-140) IU/L, alkaline phosphatase 249 (93-1382) IU/L, creatinine 0.6 (0.4-1.3) mg/dL, AGP 90 (51-241) mg/dL. Forty-six subjects had < 3 prior chemotherapy regimens, 16 had >= 3. Body weight range and median are not reported in Table 1 (dose is given as mg/m^2 only). 395 ANC observations across 62 subjects fed the PD analysis. The PK and PD parameters were estimated in two sequential steps (popPK first using FOCEI, then PD using FO with individual posthoc PK parameters as input columns) but the `ini()` block below encodes the joint typical-value model so simulation reproduces both layers in one rxode2 solve."
   )
 
+  paper_specific_parameters <- c("lgamma1", "lmit", "lip0")
+
   ini({
     # ---- Three-compartment IV PK (Ozawa 2007 Table 2; ADVAN11 TRANS4) -------
     # Parameter values are population means (theta) reported in Table 2.

@@ -162,6 +162,8 @@ Riggs_2012_albinterferon_svr_gt23 <- function() {
     notes = "The exposure-response analysis set is the 1869 interferon-naive patients that remain after excluding phase 2 trial NCT00097435 (which enrolled prior interferon non-responders) from the 1984-patient population PK data set; the paper does not report how those 1869 split between the genotype 1 and genotype 2/3 analyses, so n_subjects is left NA rather than guessed. The 5 patients with genotype 4 are not part of either stratum. Reference individual for the Table II estimates, verbatim from footnote a and the Figure 2 caption: treatment duration 24 weeks; Cavg 75 ng/mL; baseline HCV RNA at or above 400,000 and below 800,000 IU/mL; white or other race; weight below 75 kg; and no dose reduction."
   )
 
+  paper_specific_parameters <- c("logitsvr")
+
   ini({
     # Every value below is recovered from the GENOTYPE 2/3 column of
     # Riggs 2012 Table II by the logit inversion described in the

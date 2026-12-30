@@ -145,6 +145,8 @@ Johnston_2019_empagliflozin <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lhba1c0")
+
   ini({
     # ---- Structural parameters (Johnston 2019 Table 2 'Estimate' column;
     #      reference patient: male, MDI, 0.660 U/kg, 8.14 % HbA1c,

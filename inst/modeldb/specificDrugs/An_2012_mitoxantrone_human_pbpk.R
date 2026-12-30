@@ -115,6 +115,24 @@ An_2012_mitoxantrone_human_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lt_dna_lung",
+    "lt_dna_heart",
+    "lt_dna_spleen",
+    "lt_dna_liver",
+    "lt_dna_kidney",
+    "lt_dna_brain",
+    "lt_dna_rem",
+    "lt_macro_lung",
+    "lt_macro_heart",
+    "lt_macro_spleen",
+    "lt_macro_liver",
+    "lt_macro_kidney",
+    "lt_macro_rem",
+    "lk_dna",
+    "lk_macro"
+  )
+
   ini({
     # All parameters in the human-scaled model are FIXED. Either inherited
     # from the An and Morris 2012 mouse fit (K_DNA, K_macro, per-organ

@@ -58,7 +58,23 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
     "coef_activation_exponent_deg4",
     "coef_activation_exponent_deg0",
     "coef_activation_exponent_deg1",
-    "coef_activation_exponent_deg3"
+    "coef_activation_exponent_deg3",
+    "vol_syn_t1_c1",
+    "vol_syn_t1_apc",
+    "apd1",
+    "k_cl_atezolizumab",
+    "gamma_c_atezolizumab",
+    "gamma_p_atezolizumab",
+    "gamma_t_atezolizumab",
+    "gamma_ln_atezolizumab",
+    "chi_pd1",
+    "chi_pdl1",
+    "c_pdl1_total",
+    "r_pdl2c",
+    "dt_syn",
+    "chi_cea_cibis",
+    "k_pd1_pdlx",
+    "delta_pdl2"
   )
 
   compartmentData <- list(

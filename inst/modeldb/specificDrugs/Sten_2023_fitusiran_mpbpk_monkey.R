@@ -36,7 +36,21 @@ Sten_2023_fitusiran_mpbpk_monkey <- function() {
     "risc",
     "protein"
   )
-  paper_specific_parameters <- c("k_recycling_asgpr", "risc_total")
+  paper_specific_parameters <- c(
+    "k_recycling_asgpr",
+    "risc_total",
+    "kcle",
+    "kassk",
+    "kdisk",
+    "kassl",
+    "kdisl",
+    "fesc",
+    "kdegc",
+    "gamma_prot",
+    "mrna0",
+    "protein0",
+    "vk"
+  )
 
   compartmentData <- list(
     depot = list(analyte = "GalNAc-conjugated siRNA", units = "mg", specimen = "administration site", verified = TRUE),

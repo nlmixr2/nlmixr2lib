@@ -47,7 +47,20 @@ MangasSanjuan_2016_axomadol <- function() {
   )
   paper_specific_parameters <- c(
     "lslp2",
-    "lslp3"
+    "lslp3",
+    "lkgl_r",
+    "lklp_r",
+    "lkpl_r",
+    "lkp0_r",
+    "lklm_r",
+    "lkgl_s",
+    "lklp_s",
+    "lkpl_s",
+    "lkp0_s",
+    "lklm_s",
+    "lpd0",
+    "laucbase",
+    "lslp4"
   )
 
   # Paper-mechanistic etas whose typical-value parameter is shared

@@ -493,6 +493,37 @@ Campbell_2023_manganese_monkey_pbpk <- function() {
 
   paper_specific_compartments <- c("nasal_respiratory", "gut_lumen_lower")
 
+  paper_specific_parameters <- c(
+    "f_globus_pallidus",
+    "f_cerebellum",
+    "f_olfactory_bulb",
+    "f_pituitary",
+    "sa_nasal_olfactory",
+    "sa_nasal_respiratory",
+    "th_nasal",
+    "f_dep_lung",
+    "f_dep_nasal_olfactory",
+    "f_dep_nasal_respiratory",
+    "kdep_lung_deep",
+    "kdep_lung_shallow",
+    "kdep_nasal",
+    "knose_to_bulb",
+    "f_diet_uptake",
+    "kgi",
+    "f_enterocyte",
+    "kent",
+    "f_intake_diet",
+    "ksc",
+    "kip",
+    "dose_mn54",
+    "diet_mn_mgd",
+    "diet_mn_ppm",
+    "diet_on",
+    "expo_hours_per_day",
+    "expo_days_per_week",
+    "expo_duration_days"
+  )
+
   ini({
     # =====================================================================
     # Physiological parameters -- Table 1, monkey column

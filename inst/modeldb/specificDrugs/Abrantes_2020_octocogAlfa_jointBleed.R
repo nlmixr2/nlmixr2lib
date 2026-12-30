@@ -138,6 +138,8 @@ Abrantes_2020_octocogAlfa_jointBleed <- function() {
     notes = "LEOPOLD I (NCT01029340; 62 patients) and LEOPOLD II (NCT01233258; 59 patients) with PK and bleeding data (Abrantes 2020 Table 1); race percentages are the two-study pooled counts of Table 1 (85 White, 5 Black, 23 Asian, 7 Hispanic, 1 Unknown). Median bleeding observation period about 12 months. The final all-bleeds RTTCE model was re-estimated on joint spontaneous bleeds only to describe the joint bleeding pattern in patients aged 12 years or older (Abrantes 2020 Methods); no covariate model was reported for this re-estimation."
   )
 
+  paper_specific_parameters <- c("llam05_haz", "llam20_haz")
+
   ini({
     # ------------------------------------------------------------------
     # PK (Abrantes 2020 Table 2; Abrantes 2019 Supplemental Text eq. 1-7).

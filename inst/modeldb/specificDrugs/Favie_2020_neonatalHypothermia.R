@@ -144,6 +144,21 @@ Favie_2020_neonatalHypothermia <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "ga_tm50",
+    "ga_hill",
+    "sd_ratio_cl",
+    "sd_ratio_cl_midazolam",
+    "sd_ratio_cl_1ohm",
+    "sd_ratio_cl_m3g",
+    "sd_ratio_cl_m6g",
+    "sd_ratio_cl_hmg",
+    "sd_ratio_cl_amoxicillin",
+    "sd_ratio_cl_benzylpenicillin",
+    "sd_ratio_cl_gentamicin",
+    "sd_ratio_e_pna_cl_int"
+  )
+
   ini({
     # ---- Typical clearances (Table 3 and Table S1) ------------------------
     # All values are for a neonate of birth weight 3.5 kg, GA 40 weeks

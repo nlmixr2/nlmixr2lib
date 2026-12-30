@@ -232,6 +232,8 @@ Checchio_2017_psoriasis_pasi_landmark_mbma <- function() {
     notes = "MBMA at the STUDY-ARM level: each modelled observation is one trial arm's responder rate for one PASI endpoint at the landmark time, so the random effects are BETWEEN-STUDY and this model must not be used to simulate individual patients. n_subjects is NA because the source reports patient counts only graphically (Figure 3 circle areas are proportional to arm N) and never tabulates a pooled total. The literature search yielded 912 abstracts, of which 151 studies were screened in; 71 studies survived into this landmark analysis and 57 into the companion longitudinal analysis (Figure 1 and Results 'Available data'). Between-study heterogeneity in the placebo response is substantial: the source reports an I-squared statistic of 82% for the study-specific placebo effects and states that the 71 fitted placebo effects 'were shown to be normally distributed around a single value (data not shown)' -- that single value is not printed, and the typical intercept used in this file is back-solved from Table 2 (see ini()). Fitted with a nonlinear mixed-effects routine in S-PLUS 8.0.4, NOT in NONMEM; the companion longitudinal model was fitted in NONMEM 7.3."
   )
 
+  paper_specific_parameters <- c("i_pbo_pasi50", "i_pbo_pasi90", "i_pbo_pasi100", "em_bio", "em_dmard", "em_vitamina")
+
   ini({
     # ========================================================================
     # PROVENANCE FOR THE WHOLE ini() BLOCK

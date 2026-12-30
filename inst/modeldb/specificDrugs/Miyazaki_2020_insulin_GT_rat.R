@@ -90,6 +90,8 @@ Miyazaki_2020_insulin_GT_rat <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ltab", "ltba")
+
   ini({
     # Pharmacokinetics -- Supplementary Table S1, estimated from the bolus
     # insulin profiles and then held fixed while the pharmacodynamics were

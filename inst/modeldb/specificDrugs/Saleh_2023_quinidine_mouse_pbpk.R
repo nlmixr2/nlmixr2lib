@@ -70,6 +70,8 @@ Saleh_2023_quinidine_mouse_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("dur_depot", "af_in")
+
   ini({
     # ---- Empirical plasma PK model (forcing function): Table IV ----
     lcl <- log(46.99); label("Central clearance (mL/min)")  # Table IV

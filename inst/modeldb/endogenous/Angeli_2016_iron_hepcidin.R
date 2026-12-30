@@ -92,6 +92,8 @@ Angeli_2016_iron_hepcidin <- function() {
     notes = "Multicenter observational HEPMEN study (Methods p. 491). 514 paired iron + hepcidin measurements across six fasting morning blood samples per subject spaced over a single menstrual cycle. Sixty-one percent took daily oral contraceptives. Baseline demographics in Angeli 2016 Table I; baseline biological covariates measured at the last cycle visit (end-of-cycle) and used as per-subject reference values in the covariate model."
   )
 
+  paper_specific_parameters <- c("lkloss", "ldrel")
+
   ini({
     # ----- Iron turnover parameters (Table III, 'Model with covariates' column) -----
     lksyn_iron  <- log(7.57);       label("Iron zero-order synthesis rate constant (umol/L/day)")  # Angeli 2016 Table III (with covariates); paper symbol ksynI

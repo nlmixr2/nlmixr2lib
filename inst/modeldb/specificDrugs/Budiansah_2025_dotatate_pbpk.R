@@ -234,7 +234,15 @@ Budiansah_2025_dotatate_pbpk <- function() {
     "lrdens_liver",
     "lrdens_spleen",
     "lrdens_tumor",
-    "rratio_gi"
+    "rratio_gi",
+    "lrdens_rest",
+    "lkpr",
+    "f_ex_frac",
+    "rratio_prost",
+    "rratio_uterus",
+    "rratio_adren",
+    "rratio_muscle",
+    "rratio_rm"
   )
 
   compartmentData <- list(

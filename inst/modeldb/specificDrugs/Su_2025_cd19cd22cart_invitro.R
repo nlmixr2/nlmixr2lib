@@ -48,7 +48,15 @@ Su_2025_cd19cd22cart_invitro <- function() {
     "complex_cd22",
     "complex_cd19_cd22"
   )
-  paper_specific_parameters <- c("mv")
+  paper_specific_parameters <- c(
+    "mv",
+    "lkmax_kill",
+    "ldt_cart",
+    "dens_cd19_car",
+    "dens_cd22_car",
+    "dens_cd19_tumor",
+    "dens_cd22_tumor"
+  )
 
   units <- list(
     time = "day",

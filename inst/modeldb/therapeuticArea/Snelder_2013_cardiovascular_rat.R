@@ -114,6 +114,8 @@ Snelder_2013_cardiovascular_rat <- function() {
     notes = "The total number of animals was 12 (10 in Study 1, 2 in Study 2); the per-drug n = 5 of Table 2 therefore reflects reuse of the Study 1 animals across compounds. TPR was never measured directly: in the experiments it was derived from measured MAP and CO, and in the modelling BSL_MAP and BSL_TPR were the estimated parameters with BSL_CO derived from them 'for reasons of model stability' (Data analysis). CO was measured only in Study 2, and among the two CO-acting compounds only hydrochlorothiazide had CO measured -- which is why kout_TPR and FB2 remain strongly correlated (-0.984) in the final fit."
   )
 
+  paper_specific_parameters <- c("hor_map")
+
   ini({
     # ==================================================================
     # SYSTEM-SPECIFIC PARAMETERS -- Snelder 2013 Table 5.

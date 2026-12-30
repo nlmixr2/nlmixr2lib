@@ -22,7 +22,7 @@ Kado_2023_benzathine_benzylpenicillin_g <- function() {
   # equivalent (bootstrap ratio 0.990, 95% CI 0.897-1.08), so the DBS fit is
   # interchangeable with a plasma fit. `depot` and `depot2` are the bolus and
   # zero-order halves of the single subcutaneous depot of Figure 2.
-  paper_specific_parameters <- c("ldur")
+  paper_specific_parameters <- c("ldur", "lrat_bolus")
 
   compartmentData <- list(
     depot = list(

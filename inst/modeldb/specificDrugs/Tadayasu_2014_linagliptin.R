@@ -46,6 +46,8 @@ Tadayasu_2014_linagliptin <- function() {
     notes = "Demographics summarised in Tadayasu 2014 Methods (Patient population); modelled population includes only the 2.5 mg and 10 mg arms. The model structure (TMDD-QE with binding in both compartments) was carried over from the prior non-Japanese analysis of Friedrich 2011 [ref 18 in Tadayasu 2014]; all parameter values were re-estimated in the Japanese cohort."
   )
 
+  paper_specific_parameters <- c("lamax2")
+
   ini({
     # ---- Structural PK parameters (Tadayasu 2014 Table 3) ----
     # F1 = 1 is set as the structural reference (Table 3 row F1, footnote a / paper Methods);

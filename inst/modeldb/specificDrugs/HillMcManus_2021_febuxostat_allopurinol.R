@@ -46,10 +46,7 @@ HillMcManus_2021_febuxostat_allopurinol <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "bx",
-    "vx"
-  )
+  paper_specific_parameters <- c("bx", "vx", "lvua", "bua_ref")
 
   compartmentData <- list(
     depot_febx = list(analyte = "febuxostat", units = "mg", specimen = "administration site", verified = TRUE),

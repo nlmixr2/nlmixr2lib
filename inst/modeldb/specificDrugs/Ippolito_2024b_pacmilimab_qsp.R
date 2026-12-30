@@ -294,7 +294,11 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     "koff_pd1_apd1",
     "koff_pdl1_apdl1",
     "vol_v_c",
-    "vol_v_p"
+    "vol_v_p",
+    "vol_nonsyn_c1_t",
+    "area_nonsynapse_apc_lymph_node",
+    "k_fac",
+    "lig_fac"
   )
 
   units <- list(

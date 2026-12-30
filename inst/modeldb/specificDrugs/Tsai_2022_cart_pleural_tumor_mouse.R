@@ -39,7 +39,19 @@ Tsai_2022_cart_pleural_tumor_mouse <- function() {
   # and Supplementary 'Model Equations', Compartment 6) with no registered
   # canonical; every other state uses a registered PBPK name.
   paper_specific_compartments <- c("pleural_space")
-  paper_specific_parameters <- c("l_lymph", "lki_proliferation_cart", "lk_proliferation_cart")
+  paper_specific_parameters <- c(
+    "l_lymph",
+    "lki_proliferation_cart",
+    "lk_proliferation_cart",
+    "lj_pleural",
+    "lr_pleural",
+    "r_taa",
+    "f_isf_tumor",
+    "tb0",
+    "s_bli_cart",
+    "s_bli_tumor",
+    "b_bli_tumor"
+  )
 
   compartmentData <- list(
     a_arterial = list(analyte = "CAR T cells", units = "cells", specimen = "whole blood", verified = TRUE),

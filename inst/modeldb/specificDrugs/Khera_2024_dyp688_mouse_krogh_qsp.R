@@ -15,7 +15,7 @@ Khera_2024_dyp688_mouse_krogh_qsp <- function() {
   )
   dosing <- c("dar0_central", "dar1_central", "dar2_central")
 
-  paper_specific_parameters <- c("d_ab", "f_inactive_adc")
+  paper_specific_parameters <- c("d_ab", "f_inactive_adc", "xfr", "ke_ag", "d_pl", "part_pl", "gq0")
 
   compartmentData <- list(
     dar2_central = list(

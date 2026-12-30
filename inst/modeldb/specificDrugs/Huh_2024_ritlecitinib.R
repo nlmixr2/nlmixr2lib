@@ -240,6 +240,8 @@ Huh_2024_ritlecitinib <- function() {
     notes = "Inclusion required >= 50% scalp hair loss in B7931005 and B7981015 and >= 25% in B7981032 -- the difference the STUDY_B7981032 effect on BASE absorbs. B7981015 and B7981032 enrolled participants aged >= 12 years; B7931005 enrolled adults only. B7981032 was ongoing at the time of the analysis, so only the available data cut was included. Boundary SALT records were common: 5.39% of observations at SALT = 0 and 24.9% at SALT = 100, and they are handled by the paper's censored likelihood rather than by the structural model encoded here."
   )
 
+  paper_specific_parameters <- c("lthalfrec_pbo")
+
   ini({
     # ================================================================
     # Structural model -- Huh 2024 Equations 1-4 and Section 3.2.

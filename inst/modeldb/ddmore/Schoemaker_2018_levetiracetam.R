@@ -76,6 +76,8 @@ Schoemaker_2018_levetiracetam <- function() {
     notes = "Population field detail is intentionally sparse: the DDMORE bundle for DDMODEL00000239 ships the .ctl, the .res, and the simulated dataset (39065 rows; 6107 adult monthly-count records and 32958 pediatric daily-count records by the bundle's own PED column), but not a baseline-demographics table. The Schoemaker 2018 publication PDF was not available when this model was built, so subject counts, study counts, and demographic distributions are not populated. The publication abstract (reproduced verbatim in the bundle's DDMODEL00000239.rdf model-has-description block) confirms the model fit is to a combined adult + pediatric (4-16 years) LEV cohort and reports 33.5% as the mixture-responder fraction. Update population fields when the publication PDF becomes available."
   )
 
+  paper_specific_parameters <- c("es50", "lbase_ped")
+
   ini({
     # ------------------------------------------------------------------
     # Final estimates from Output_real_P241.res FINAL PARAMETER ESTIMATE

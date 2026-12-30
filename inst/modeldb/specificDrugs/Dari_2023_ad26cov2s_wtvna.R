@@ -26,12 +26,7 @@ Dari_2023_ad26cov2s_wtvna <- function() {
     "antibody",
     "antibody_periph"
   )
-  paper_specific_parameters <- c(
-    "k_ag",
-    "kdiff_plasma_cell",
-    "ke_s",
-    "lkab_s"
-  )
+  paper_specific_parameters <- c("k_ag", "kdiff_plasma_cell", "ke_s", "lkab_s", "r_kp_s_l")
 
   compartmentData <- list(
     antigen = list(

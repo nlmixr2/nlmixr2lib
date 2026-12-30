@@ -51,6 +51,8 @@ Jelliffe_2014_digoxin <- function() {
     notes = "The structural parameters (Vc, Knr, Kr, Kcp, Kpc) are carried from the three normal-renal-function studies pooled by Reuning, Sams, and Notari (J Clin Pharmacol 1973;13:127-141, Table 1, p 129; Vc = 110 L for a 70 kg adult, total elimination rate 0.0747 1/h split 39% nonrenal / 61% renal). The absorption rate Ka and oral bioavailability F = 0.65 are stated by Jelliffe 2014 (Methods, p2). Per-parameter variability was assumed at 20% CV (Methods, p3). Jelliffe 2014 then converted the continuous parameter distributions into a 64-point discrete distribution via the maximum-entropy method of Milman, Jiang, and Jelliffe (Comput Biol Med 2001;31:197-214) for use in the BestDose / USC RightDose adaptive-control software."
   )
 
+  paper_specific_parameters <- c("lknr")
+
   ini({
     # Mean parameter values from Table 2 (corroborated by the Methods narrative on p2-3 and the
     # discrete support points of Table 1). Per-kg / per-CRCL forms are reproduced verbatim;

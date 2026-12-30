@@ -142,6 +142,20 @@ vandeKreeke_2026_antibiotic_immune_bacteremia <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lknp_max",
+    "lbn50_phag",
+    "lknd_max",
+    "lbn50_dig",
+    "lkmp_max",
+    "lm50_phag",
+    "lbm50_phag",
+    "lkmd_max",
+    "lm50_dig",
+    "lbm50_dig",
+    "kgmin"
+  )
+
   ini({
     # ---- Bacteria (Table 1) --------------------------------------------------
     lkgrow <- fixed(log(0.9)); label("Net bacterial growth rate without antibiotic, kgrw (1/h)") # Table 1: kgrw = 0.9 /h (clinical value, footnote a; mouse calibration used 0.5885)

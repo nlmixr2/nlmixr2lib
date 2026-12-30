@@ -116,6 +116,19 @@ Luu_1998_toluenediamine_human <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lvmmax",
+    "lkmm",
+    "sel",
+    "lratio_urine_kidney",
+    "lratio_urine_kidney_aat",
+    "lratio_feces_gut",
+    "lratio_feces_gut_aat",
+    "iv_dose",
+    "oral_dose",
+    "mi"
+  )
+
   ini({
     # -------------------------------------------------------------------
     # Calibrated 2,4-TDA / 4-AAT parameters, female F-344 rat. Source:

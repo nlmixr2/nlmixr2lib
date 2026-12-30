@@ -191,6 +191,8 @@ Hughes_2025_ervogastat_clesacostat_liverfat <- function() {
     )
   )
 
+  paper_specific_parameters <- c("alpha_pdff", "alpha_cap", "s_pdff", "s_cap_neg", "etrt_ervogastat")
+
   ini({
     # Transformed-scale baselines and transform coefficients, fixed from the
     # unstructured longitudinal model (Methods; Table 2 'Fixed')

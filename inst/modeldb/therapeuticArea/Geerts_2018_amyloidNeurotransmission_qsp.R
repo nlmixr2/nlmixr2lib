@@ -179,6 +179,25 @@ Geerts_2018_amyloidNeurotransmission_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "x0_ab40",
+    "delta_g",
+    "alpha_ab40",
+    "alpha_ab42",
+    "beta_a7",
+    "abeta_cutoff",
+    "kdep40",
+    "kdep42",
+    "kloss_neuron",
+    "kloss_synapse",
+    "sw_mci",
+    "dens_loss_mci",
+    "chol_defad",
+    "chol_inc_mci",
+    "abeta40_bl",
+    "abeta42_bl"
+  )
+
   ini({
     # =================================================================
     # Every value is from the MAIN TEXT of Geerts 2018 (the paper has no

@@ -69,6 +69,8 @@ Maringwa_2025_venlafaxine_fluoxetine_mbma <- function() {
     notes = "Summary-level MBMA: each modelled observation is a study-ARM mean change from baseline in HAMD, not an individual patient value. The model is intended for simulating study-arm-mean HAMD change and is NOT suitable for individual-subject simulation. There is no PK layer and no time course. The paper's primary subject is the use of partial residual plots (PRPs) as an MBMA diagnostic; the antidepressant MBMA is its worked example, and it is a complete, original, fully parameterised model. The paper additionally reports an INTENTIONALLY MISSPECIFIED variant in which venlafaxine's Emax dose-response is replaced by a constant shift (Figures S1-S2), used solely to demonstrate that PRPs can reveal misspecification; per the replicate-author-structure policy that deliberate straw-man variant is NOT extracted, only the final model."
   )
 
+  paper_specific_parameters <- c("shift_fluoxetine")
+
   ini({
     # ========================================================================
     # Maringwa 2025 Equations 1 and 2 (Methods, Model formulation):

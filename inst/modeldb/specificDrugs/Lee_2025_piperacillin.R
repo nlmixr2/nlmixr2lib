@@ -109,6 +109,8 @@ Lee_2025_piperacillin <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lbm_ref")
+
   ini({
     # ===== Structural PK (Lee 2025 Table 2, final piperacillin model) =====
     # Reference subject: CE = 108.25 mL/min, LBM = 50.08 kg, WT = 61.7 kg

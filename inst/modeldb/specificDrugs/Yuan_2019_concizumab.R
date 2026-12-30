@@ -47,7 +47,12 @@ Yuan_2019_concizumab <- function() {
     "mtfpi_b",
     "stfpi_b",
     "ve1",
-    "ve2"
+    "ve2",
+    "keon_per_nm_day",
+    "keoff_per_day",
+    "cle",
+    "k1on_per_nm_day",
+    "k1off_per_day"
   )
 
   units <- list(time = "day", dosing = "nmol", concentration = "nM")

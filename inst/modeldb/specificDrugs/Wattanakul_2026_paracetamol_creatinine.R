@@ -72,6 +72,8 @@ Wattanakul_2026_paracetamol_creatinine <- function() {
 
   paper_specific_compartments <- c("crcfb")
 
+  paper_specific_parameters <- c("kcr", "plateau_cr")
+
   ini({
     # Wattanakul 2026 Table 3. Random effects in Table 3 are on the
     # arithmetic scale (footnote c) and are reported as standard deviations:

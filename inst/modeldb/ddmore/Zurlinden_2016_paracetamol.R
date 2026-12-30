@@ -153,6 +153,27 @@ Zurlinden_2016_paracetamol <- function() {
     notes = "Population demographic detail (n, age range, sex distribution, race) is NOT exposed by the DDMORE bundle (Forward_APAP1.in fixes BW=70 kg and reports only the 21 Bayesian posterior-mean parameter values). The original Zurlinden & Reisfeld 2016 publication was not available when this model was built, so no cross-check against the publication's Methods is possible. The model is intended for typical-value adult simulation under the Scenario-4 dosing regimen; downstream users wishing to characterise variability must consult the publication directly to obtain the Bayesian posterior distributions for each parameter (these are summarised in the paper but are not exposed by the dpastoor scrape of DDMODEL00000237)."
   )
 
+  paper_specific_parameters <- c(
+    "cyp_vmaxc",
+    "cyp_km",
+    "sult_vmaxc",
+    "sult_km_apap",
+    "sult_km_paps",
+    "sult_ki",
+    "ugt_vmaxc",
+    "ugt_km",
+    "ugt_km_ga",
+    "ugt_ki",
+    "kpaps_syn",
+    "kga_syn",
+    "tg",
+    "tp",
+    "alpha_apap",
+    "alpha_as",
+    "alpha_ag",
+    "oral_dose_apap_mg"
+  )
+
   ini({
     # ---------------------------------------------------------------------
     # 21 Bayesian posterior-mean parameter estimates from Forward_APAP1.in

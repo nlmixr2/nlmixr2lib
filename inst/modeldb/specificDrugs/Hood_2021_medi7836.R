@@ -48,6 +48,8 @@ Hood_2021_medi7836 <- function() {
     notes = "Demographics from Hood 2021 Table 1. 13.9 PK samples per individual on average across 24 active subjects; 14.9 PD (IL13) samples per individual across all 32 subjects. Two subjects whose PD profiles appeared swapped (one placebo, one 600 mg) were excluded from the PD analysis dataset. Follow-up extended to Day 281 because of the YTE half-life-extension expectation."
   )
 
+  paper_specific_parameters <- c("lcxfr")
+
   ini({
     # Structural PK parameters -- apparent (no IV data, F not estimated separately).
     # All values from Hood 2021 Table 2, "Estimate" column; CIs are 5-95% bootstrap.

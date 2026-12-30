@@ -75,6 +75,8 @@ Sharma_2016_minocycline_mouse <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lveff_ratio")
+
   ini({
     # ---- PK (Methods eq. 1a/1b; Table 2, Minocycline column) ----------------
     lka <- log(3.62)

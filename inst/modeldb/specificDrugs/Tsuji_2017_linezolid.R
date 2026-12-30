@@ -162,6 +162,8 @@ Tsuji_2017_linezolid <- function() {
     )
   )
 
+  paper_specific_parameters <- c("gamma_pd", "lpltzero")
+
   ini({
     # PK structural parameters - reference 70 kg, age 69 years (cohort median),
     # CrCl 100 mL/min/70 kg. All values from Tsuji 2017 Table 2 (final model column).

@@ -237,6 +237,46 @@ Hendriks_2012_doxorubicin_liposomal_human_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "ke_fluidphase",
+    "doxperliposome",
+    "tvf_in_tumor_dox",
+    "tvf_out_tumor_dox",
+    "tvf_in_tumor_lipo",
+    "tvf_out_tumor_lipo",
+    "kf_ol",
+    "kflippase_in",
+    "kflippase_out",
+    "frxnvol_ol",
+    "frxnvol_il",
+    "kr_dna",
+    "nucleotides_per_cell",
+    "sites_per_nucleotide",
+    "tissuedensity",
+    "tumorweight",
+    "mvd_tumor",
+    "capradius3_tumor",
+    "capradius5_tumor",
+    "capradius7_tumor",
+    "capradius23_tumor",
+    "radfrxn3_tumor",
+    "radfrxn5_tumor",
+    "radfrxn7_tumor",
+    "radfrxn23_tumor",
+    "cellfrxn_tumor",
+    "cellradius_tumor",
+    "heartweight",
+    "mvd_heart",
+    "capradius_heart",
+    "cellfrxn_heart",
+    "cellradius_heart",
+    "tvf_in_heart_dox",
+    "tvf_out_heart_dox",
+    "tvf_in_heart_lipo",
+    "tvf_out_heart_lipo",
+    "residual_blood_frxn"
+  )
+
   ini({
     # ==================================================================
     # Free doxorubicin plasma PK (two-compartment; central = blood volume).

@@ -208,6 +208,27 @@ Hoefman_2021_asp8232 <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "ltvegfr",
+    "egfrt",
+    "acute",
+    "chronic",
+    "ltvaer",
+    "aerfilt",
+    "ltvscr",
+    "scrfilt",
+    "ltvuvol",
+    "ltvucr",
+    "vol_slp",
+    "uacr_sc",
+    "aer_prog",
+    "sex_scr",
+    "age_scr",
+    "alb_aer",
+    "sex_egfr",
+    "ampli"
+  )
+
   ini({
     # --- Structural PD parameters (Table 1) ---
     # All population baseline values on log scale where log-normal IIV is used.

@@ -20,12 +20,7 @@ Frobel_2013_ciclosporin <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c(
-    "lh1",
-    "lh2",
-    "lh3",
-    "lh4"
-  )
+  paper_specific_parameters <- c("lh1", "lh2", "lh3", "lh4", "lh5")
 
   compartmentData <- list(
     cumhaz = list(

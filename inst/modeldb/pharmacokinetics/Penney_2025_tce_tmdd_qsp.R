@@ -71,6 +71,8 @@ Penney_2025_tce_tmdd_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c("tcell_blood")
+
   ini({
     # ---- Generic linear (intrinsic) disposition -------------------------------
     # Body-weight-normalised throughout; the paper quotes mL/kg, encoded as L/kg.

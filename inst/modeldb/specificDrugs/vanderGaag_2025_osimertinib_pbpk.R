@@ -131,6 +131,22 @@ vanderGaag_2025_osimertinib_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "logd",
+    "logpv",
+    "kabc",
+    "legfr_adipose",
+    "legfr_gut",
+    "legfr_heart",
+    "legfr_kidney",
+    "legfr_liver",
+    "legfr_lung",
+    "legfr_tumor",
+    "legfr_pancreas",
+    "legfr_muscle",
+    "legfr_skin"
+  )
+
   ini({
     # =================================================================
     # All parameters are fixed(). This is a bottom-up PBPK model: the

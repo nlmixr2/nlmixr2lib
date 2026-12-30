@@ -69,6 +69,8 @@ Saleh_2023_topotecan_mouse_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("af_in")
+
   ini({
     # ---- Empirical plasma PK model (forcing function): Table IV ----
     lcl <- log(1.41); label("Central clearance (mL/min)")  # Table IV

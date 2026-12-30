@@ -123,6 +123,8 @@ Hu_2026_pemetrexed_osimertinib_mouse_qsp <- function() {
     notes = "Five arms of n = 5 (control, PEM, OSI, PEM + OSI, PEM -> OSI); tumour volume V = (pi/6) * a * b^2 measured by caliper every 3 days to day 18 (Hu 2026 Figure 6B, replotted from the authors' earlier report, Hu 2025, Pharmaceutics 17:1044, doi:10.3390/pharmaceutics17081044). The PK sub-models were fitted separately in WinNonlin to pooled mean plasma profiles from PC9-bearing BALB/c nude mice dosed pemetrexed 100 mg/kg i.p. and osimertinib 5 mg/kg p.o. (Hu 2026 Figures 5D and S4A,B). Between-subject variability is the 30% CV log-normal spread applied to every PD and tumour-growth parameter in the Monte Carlo analysis of Hu 2026 Supplementary Method S1.7."
   )
 
+  paper_specific_parameters <- c("lkfeedback_egfr_signal", "ldamage_rate", "lkbim", "tumor_vol0")
+
   ini({
     # ------------------------------------------------------------------
     # Fixed-versus-estimated follows the "Source" column of Hu 2026

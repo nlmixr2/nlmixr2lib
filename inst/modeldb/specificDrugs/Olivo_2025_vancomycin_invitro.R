@@ -73,6 +73,8 @@ Olivo_2025_vancomycin_invitro <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkda", "bact0")
+
   ini({
     # ---------------------------------------------------------------------
     # SCALE OF THE BACTERIAL STATES -- load-bearing, read before editing.

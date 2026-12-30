@@ -82,6 +82,8 @@ Lacroix_2025_polymyxinB_AB122D12 <- function() {
     )
   )
 
+  paper_specific_parameters <- c("log10_inoc", "log10_fmut")
+
   ini({
     # ===============================================================
     # PMB binding to mucin -- sigmoidal Emax unbound-fraction model

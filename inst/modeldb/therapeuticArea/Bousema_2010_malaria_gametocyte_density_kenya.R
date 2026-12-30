@@ -102,6 +102,8 @@ Bousema_2010_malaria_gametocyte_density_kenya <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lmst", "lmct_nonact", "lmct_act", "lg3_nonact", "lg3_act", "ls3_nonact", "ls3_act")
+
   ini({
     lmst <- fixed(log(11)); label("Mean sequestration time per gametocyte, 1/rho (day)") # Table 2 '1/rho' = 1/11 for both trials; Methods: sequestration time fixed to 11 days (best fit within 4-12 days)
 

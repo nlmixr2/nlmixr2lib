@@ -195,6 +195,8 @@ Han_2025_midazolam_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lpbsf")
+
   ini({
     # ================= MIDAZOLAM drug-specific parameters =================
     # All from Han 2025 Table S1, midazolam column. Kt:p values were taken

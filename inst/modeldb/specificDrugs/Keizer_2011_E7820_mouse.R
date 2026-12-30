@@ -66,6 +66,8 @@ Keizer_2011_E7820_mouse <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lii50")
+
   ini({
     # ------------------------------------------------------------------
     # Stage 1: E7820 PK (preclinical column, Keizer 2011 Table II).

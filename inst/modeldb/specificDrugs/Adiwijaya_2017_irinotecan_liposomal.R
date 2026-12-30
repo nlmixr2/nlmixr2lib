@@ -277,6 +277,8 @@ Adiwijaya_2017_irinotecan_liposomal <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lfsn38")
+
   ini({
     # --- Total irinotecan (tIRI): structural, Table S 6 'Estimated values (final model)'
     lvc <- log(4.60)

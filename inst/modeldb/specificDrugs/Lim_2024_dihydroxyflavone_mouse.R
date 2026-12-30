@@ -105,6 +105,8 @@ Lim_2024_dihydroxyflavone_mouse <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lrkp")
+
   ini({
     # Plasma PK (Table 1, 'Plasma PK'; apparent, weight-normalised values)
     lcl <- log(270.1)

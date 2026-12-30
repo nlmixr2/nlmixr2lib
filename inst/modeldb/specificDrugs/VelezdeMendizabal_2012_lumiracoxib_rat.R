@@ -98,6 +98,8 @@ VelezdeMendizabal_2012_lumiracoxib_rat <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ltheta_cox2_local", "ltheta_cox2_cns", "lpn10", "lkpn1", "lnc")
+
   ini({
     # ---------------------------------------------------------------------
     # Lumiracoxib virtual-compartment decay rates. Drug concentrations

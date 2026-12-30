@@ -104,6 +104,35 @@ Tseng_2025_SR9009_qsp <- function() {
     notes = "Theoretical systems-pharmacology model built in CellDesigner 4.4.2 and simulated with SOSlib; no subject data were fitted. mRNA degradation rates were taken from experimental data or published models and the remaining parameters and initial conditions were tuned by hand so that the clock has a 24 h period and the mRNA phases fall inside the experimental windows of Figure 2b. The infection layer was qualitatively matched to the BMAL1 / ACE2 / ISG findings in Calu-3 lung epithelial cells (Zhuang 2021, the paper's ref. 9). SR9009 has no PK model: its exposure is the on/off level of a transcription term."
   )
 
+  paper_specific_parameters <- c(
+    "ktx_cb",
+    "ktx_dbp",
+    "ktx_pc",
+    "ktx_rev",
+    "ktx_ror",
+    "ktl_cb",
+    "ktl_dbp",
+    "ktl_pc",
+    "ktl_rev",
+    "kf_cbc",
+    "kf_pcc",
+    "ki_cb_rev",
+    "ki_dbp_pcc",
+    "ki_pc_pcc",
+    "ki_pc_rev",
+    "ki_rev_pcc",
+    "ktl_ace2",
+    "k_isg",
+    "k_vendo",
+    "k_vrep",
+    "ki_ace2_pcc",
+    "ki_isg_cbc",
+    "ki_vrep_isg",
+    "ace2_mrna",
+    "isg_pre",
+    "krep_rev_cortisol"
+  )
+
   ini({
     # ==================================================================
     # Clock transcription (steps 1-5) -- Data S1 Eqs. 1-5, Table S1.

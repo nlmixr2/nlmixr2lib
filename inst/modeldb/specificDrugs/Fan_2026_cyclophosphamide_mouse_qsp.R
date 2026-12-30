@@ -48,7 +48,40 @@ Fan_2026_cyclophosphamide_mouse_qsp <- function() {
     "th_lung",
     "treg_lung"
   )
-  paper_specific_parameters <- c("lv_brain_ecf")
+  paper_specific_parameters <- c(
+    "lv_brain_ecf",
+    "lk_blood_spleen",
+    "lk_spleen_blood",
+    "lk_blood_lnode",
+    "lk_lnode_blood",
+    "lk_blood_liver",
+    "lk_liver_blood",
+    "lk_blood_gut",
+    "lk_gut_blood",
+    "lk_blood_lung",
+    "lk_lung_blood",
+    "lkprol_tc",
+    "lkprol_th",
+    "lkprol_treg",
+    "lh50_tc",
+    "lh50_th",
+    "lh50_treg",
+    "llambda_b",
+    "llambda_r",
+    "llambda0_tc",
+    "llambda0_treg",
+    "cap_spleen_tc",
+    "cap_spleen_th",
+    "cap_spleen_treg",
+    "cap_lnode_tc",
+    "cap_lnode_th",
+    "cap_lnode_treg",
+    "cap_liver_tc",
+    "cap_liver_th",
+    "cap_liver_treg",
+    "graft_splenocytes",
+    "ratio_cd4_cd8"
+  )
 
   compartmentData <- list(
     central = list(analyte = "cyclophosphamide", units = "umol", specimen = "plasma", verified = TRUE),

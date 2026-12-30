@@ -47,6 +47,8 @@ VasquezBahena_2009_lumiracoxib_rat <- function() {
     notes = "Methods, Animals + Study design. Experiment I: 60 female Wistar rats randomly allocated to six groups (I = saline; II = carrageenan only; III-VI = carrageenan + lumiracoxib 1/3/10/30 mg/kg co-administered with carrageenan). Experiment II: 20 female rats randomly allocated to three groups (VII = carrageenan + vehicle; VIII = carrageenan + 10 mg/kg lumiracoxib at 4 h post-carrageenan; IX = carrageenan + 30 mg/kg lumiracoxib at 4 h post-carrageenan). PK sampling was performed only in experiment I (13 nominal time points between 0.083 and 10 h after lumiracoxib). Latency-time PD measurements were collected in both experiments (9 time points in experiment I covering 1-10 h, 16 time points in experiment II covering 1-24 h after carrageenan)."
   )
 
+  paper_specific_parameters <- c("la_cox2", "llt0")
+
   ini({
     # ------------------------------------------------------------------
     # PK structural parameters -- final population estimates from Table 1

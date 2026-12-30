@@ -26,7 +26,15 @@ FehlingKaschek_2019_trastuzumab_skbr3 <- function() {
     "nia_f",
     "nita_f"
   )
-  paper_specific_parameters <- c("koff_trastuzumab")
+  paper_specific_parameters <- c(
+    "koff_trastuzumab",
+    "nf0",
+    "scale_fluorescence",
+    "drug_start_min",
+    "drug_stop_min",
+    "affib_start_min",
+    "affib_stop_min"
+  )
 
   units <- list(
     time = "min",

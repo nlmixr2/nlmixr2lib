@@ -74,7 +74,25 @@ Kolodkin_2013_cortisol_qsp <- function() {
     "tatgene_grcort",
     "tatgene_grdex"
   )
-  paper_specific_parameters <- c("koff_alb")
+  paper_specific_parameters <- c(
+    "koff_alb",
+    "ktx_cyp",
+    "ktl_cyp",
+    "ktx_pxr",
+    "ktl_pxr",
+    "ktx_gr",
+    "ktl_gr",
+    "ktx_tat",
+    "ktl_tat",
+    "ktx_cyp_act",
+    "ktx_pxr_act",
+    "ktx_gr_act",
+    "ktx_tat_act",
+    "cortisone",
+    "kf_cort_syn",
+    "kb_cort_syn",
+    "vratio_blood"
+  )
 
   units <- list(
     time = "min",

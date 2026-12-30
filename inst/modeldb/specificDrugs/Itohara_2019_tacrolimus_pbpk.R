@@ -97,7 +97,7 @@ Itohara_2019_tacrolimus_pbpk <- function() {
     )
   )
 
-  paper_specific_parameters <- c("f_liver_graft")
+  paper_specific_parameters <- c("f_liver_graft", "abund_cyp3a5_liver", "abund_cyp3a5_gut")
 
   compartmentData <- list(
     depot = list(analyte = "tacrolimus", units = "mg", specimen = "administration site", verified = TRUE),

@@ -86,6 +86,8 @@ Srimani_2022_ixazomib_platelets <- function() {
     notes = "Safety population: all 720 treated patients (361 ixazomib, 359 placebo). Platelets were measured through the first six treatment cycles. Demographics from Srimani 2022 Supplementary Table 4."
   )
 
+  paper_specific_parameters <- c("lkprp", "slp_ixa", "k_ixa", "slp_len")
+
   ini({
     # Ixazomib PK -- Gupta 2017 Table 3, fixed (Srimani 2022 Methods).
     lka <- fixed(log(0.34)); label("Ixazomib first-order absorption rate constant (1/h)") # Gupta 2017 Table 3: Ka = 0.34/h

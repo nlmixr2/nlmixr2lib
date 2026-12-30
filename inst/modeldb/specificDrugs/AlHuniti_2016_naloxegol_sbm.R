@@ -91,6 +91,27 @@ AlHuniti_2016_naloxegol_sbm <- function() {
 
   paper_specific_compartments <- c("sbm")
 
+  paper_specific_parameters <- c(
+    "b1_post_pdv0",
+    "b1_post_pdv1",
+    "b1_base_pdv0",
+    "b1_base_pdv1",
+    "lb2_post_pdv0",
+    "lb2_post_pdv1",
+    "lb2_base_pdv0",
+    "lb2_base_pdv1",
+    "lb3_post_pdv0",
+    "lb3_post_pdv1",
+    "lb3_base_pdv0",
+    "lb3_base_pdv1",
+    "lb4_post_pdv0",
+    "lb4_post_pdv1",
+    "lb5_post_pdv0",
+    "lb5_post_pdv1",
+    "lb6_post_pdv0",
+    "lb6_post_pdv1"
+  )
+
   ini({
     # Threshold logits, Supplementary Table S4 and the final control stream.
     # The model is written for P(SBM >= m): b1 is the logit of P(SBM >= 1) and

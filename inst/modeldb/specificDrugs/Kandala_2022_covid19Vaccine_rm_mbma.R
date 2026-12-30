@@ -118,6 +118,8 @@ Kandala_2022_covid19Vaccine_rm_mbma <- function() {
   # further log-transformed here. Reported 95% confidence intervals are
   # carried in the trailing comments.
   # ==========================================================================
+  paper_specific_parameters <- c("log10_viral_load_max", "vlmin")
+
   ini({
     log10_viral_load_max <- 4.86
     label("Maximum log10 post-challenge peak viral load; VLmax (log10 copies)")  # Kandala 2022 Table 2, row 'VLmax': 4.86, 95% CI [4.13, 5.60]

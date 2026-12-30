@@ -75,6 +75,8 @@ Han_2015_sibutramine <- function() {
     notes = "120 abdominally obese adults with metabolic syndrome were enrolled (60 sibutramine, 57 placebo, 3 excluded from PK; Table 1). To address the sparseness of patient PK samples (sparse 4-point sampling at predose, week 4 single sample, week 8 single sample, and week 24 predose), data from a separate full-PK study in 16 healthy young Korean male subjects (208 observations per metabolite) were merged into the PK dataset, giving 422 patient + 416 healthy = 838 PK observations total. A patient-vs-healthy indicator (ISP) was tested as a covariate and was not significant on any PK or PD parameter; ISP is therefore not included in this model file. Body-weight measurements (the PD endpoint) come from the patient cohort only (every 4 weeks for 24 weeks, n = 120 subjects). All subjects maintained their usual exercise and physical activity; dietary guidelines of 500-600 kcal/day deficit were provided and dietary intake was recorded by 24-hour recall. Cohort details per Han 2015 Table 1 and Study procedures section."
   )
 
+  paper_specific_parameters <- c("lfwc", "bex")
+
   ini({
     # PK structural parameters. Time unit = day. Paper reports per-hour values
     # for rates and clearances; converted to per-day here by multiplying by 24.

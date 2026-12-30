@@ -45,7 +45,7 @@ Osborne_2025_lidocaine <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lkaag")
+  paper_specific_parameters <- c("lkaag", "ltm50_kin_aag", "lt50_pain")
 
   compartmentData <- list(
     depot_ip = list(analyte = "lidocaine", units = "mg", specimen = "administration site", verified = TRUE),

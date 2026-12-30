@@ -65,6 +65,17 @@ Chan_2008_maraviroc <- function() {
     notes = "Meta-analysis of 17 Pfizer studies (Chan 2008 Table 1: A4001003 through A4001043). 690 concentration-time profiles; 46 (6.7%) profiles obtained under fed conditions. HIV-infected subjects contributed 929 of the 8951 plasma observations. Demographic summaries from Chan 2008 Tables 2-3."
   )
 
+  paper_specific_parameters <- c(
+    "qka",
+    "thetaka1",
+    "theta_abs_emax",
+    "theta_ed50",
+    "absemax",
+    "tmax_res",
+    "k_res",
+    "base_res"
+  )
+
   ini({
     # Structural parameters at the reference covariate set:
     #   AGE = 30 y, RACE_ASIAN = 0 (non-Asian), FED = 0 (fasted), DOSE = 100 mg.

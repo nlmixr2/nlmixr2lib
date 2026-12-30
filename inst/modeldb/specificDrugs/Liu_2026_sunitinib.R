@@ -127,6 +127,8 @@ Liu_2026_sunitinib <- function() {
     )
   )
 
+  paper_specific_parameters <- c("scale_etacl_time_hyp_su12662", "scale_etav_time_hyp_su12662")
+
   ini({
     # Absorption: fixed to literature values (Methods; Table S2).
     lka <- fixed(log(0.224))

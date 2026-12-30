@@ -45,7 +45,10 @@ Pin_2026_lazertinib_human <- function() {
     "gam",
     "hillarrest",
     "hillkill",
-    "karrest"
+    "karrest",
+    "r_inj",
+    "inj50_0",
+    "inj50_2"
   )
 
   units <- list(

@@ -44,7 +44,19 @@ Khot_2019_tcell_mouse <- function() {
   # (left inguinal = non-draining, right inguinal = tumor-draining); the
   # whole-body lymph node keeps the registered `lnode` name.
   paper_specific_compartments <- c("lnode_inguinal", "lnode_tumor_draining")
-  paper_specific_parameters <- c("f_plasma_blood")
+  paper_specific_parameters <- c(
+    "f_plasma_blood",
+    "j_heart",
+    "j_muscle",
+    "j_bone",
+    "j_skin",
+    "j_adipose",
+    "j_small_intestine",
+    "j_large_intestine",
+    "j_pancreas",
+    "r_kidney",
+    "f_recirc"
+  )
 
   compartmentData <- list(
     blood = list(analyte = "T cells", units = "cells", specimen = "whole blood", verified = TRUE),

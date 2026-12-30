@@ -142,6 +142,8 @@ Agoram_2006_darbepoetin_alfa_cia <- function() {
     )
   )
 
+  paper_specific_parameters <- c("leepo")
+
   ini({
     # Structural PK parameters (Agoram 2006 Table 3, "Full Pharmacokinetic
     # Model Parameter Estimates"). Reported in mL and mL/day; converted to L

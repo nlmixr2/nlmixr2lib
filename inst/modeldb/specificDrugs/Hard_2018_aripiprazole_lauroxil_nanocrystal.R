@@ -113,6 +113,8 @@ Hard_2018_aripiprazole_lauroxil_nanocrystal <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lwa1", "wb1", "lwa2", "wb2")
+
   ini({
     # ---- Disposition (Supplementary Table S3) --------------------------------
     lcl <- log(1.98)

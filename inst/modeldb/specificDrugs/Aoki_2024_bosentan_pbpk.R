@@ -130,6 +130,8 @@ Aoki_2024_bosentan_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("gamma_dif")
+
   ini({
     # -----------------------------------------------------------------
     # Estimated parameters -- Aoki 2024 Supporting Information Table S2,

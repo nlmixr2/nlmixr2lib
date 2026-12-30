@@ -14,7 +14,7 @@ Takita_2021_coproporphyrin_I_bloodSynthesis_pbpk <- function() {
   vignette <- "Takita_2021_coproporphyrin_I"
   units <- list(time = "h", dosing = "none", concentration = "nmol/L")
 
-  paper_specific_parameters <- c("lki_oatp1b_rifampicin")
+  paper_specific_parameters <- c("lki_oatp1b_rifampicin", "frax_slco1b1", "fl_syn")
 
   compartmentData <- list(
     central = list(analyte = "coproporphyrin I", units = "nmol", specimen = "whole blood", verified = TRUE),

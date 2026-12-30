@@ -144,7 +144,12 @@ Lebedeva_2012_ErbB23signaling_qsp <- function() {
     "k_phosphorylation_shc_reverse",
     "k_reassociation_shcp_gs",
     "k_pi3k_activation_reverse",
-    "k_e2_per_c_e2_per"
+    "k_e2_per_c_e2_per",
+    "keq_transphosphorylation",
+    "e_raf",
+    "k_pi3k_activation",
+    "bpv",
+    "ly"
   )
 
   compartmentData <- list(

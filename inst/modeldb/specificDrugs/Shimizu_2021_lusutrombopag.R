@@ -56,7 +56,7 @@ Shimizu_2021_lusutrombopag <- function() {
   # Cao_2025_ferricCarboxymaltose_rat; the three thrombopoietin states are
   # specific to the Jin & Krzyzanski 2004 TPO binding model.
   paper_specific_compartments <- c("tpo", "tpo_ns", "tpo_complex")
-  paper_specific_parameters <- c("k_tpo_tpo_ns")
+  paper_specific_parameters <- c("k_tpo_tpo_ns", "knf", "rp0", "lpp", "sps_healthy")
 
   paper_specific_compartment_pattern <- "^(mk|plt)[0-9]+$"
   # The two baseline etas act on a population-selected typical value

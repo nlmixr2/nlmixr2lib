@@ -117,6 +117,8 @@ Vellinga_2025_remimazolam_tots <- function() {
 
   paper_specific_compartments <- c("tots")
 
+  paper_specific_parameters <- c("wt50_cl_remifentanil")
+
   ini({
     # ---------------------------------------------------------------------
     # Pharmacokinetic layer, identical to modellib('Vellinga_2025_remimazolam')

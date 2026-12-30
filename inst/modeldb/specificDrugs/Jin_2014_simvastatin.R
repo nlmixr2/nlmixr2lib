@@ -54,6 +54,8 @@ Jin_2014_simvastatin <- function() {
     notes = "Baseline demographics reproduced from Jin 2014 Table I (subject characteristics by study). No female subjects; all subjects of Korean ancestry. The final model carries no significant demographic covariates (Results, parent and metabolite sections)."
   )
 
+  paper_specific_parameters <- c("lba1", "lba2", "llag2", "llag3d", "ldur1", "ldur3", "lq64")
+
   ini({
     # Notes on parameter values:
     # * Point estimates and CIs come from Jin 2014 Table III ('Final

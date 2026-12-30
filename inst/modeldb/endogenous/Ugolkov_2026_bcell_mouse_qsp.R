@@ -72,7 +72,10 @@ Ugolkov_2026_bcell_mouse_qsp <- function() {
     "k_asc_blood_asc_ln",
     "k_asc_peripheral_asc_blood",
     "lk_asc_bone_asc_blood",
-    "lk_asc_blood_asc_peripheral"
+    "lk_asc_blood_asc_peripheral",
+    "ksin_igg",
+    "khalf",
+    "lkmat_3"
   )
 
   units <- list(

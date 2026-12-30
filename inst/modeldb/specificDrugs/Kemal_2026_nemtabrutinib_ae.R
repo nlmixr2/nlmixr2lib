@@ -110,6 +110,8 @@ Kemal_2026_nemtabrutinib_ae <- function() {
     notes = "Kemal 2026 found a significant exposure trend for this endpoint and for any-grade hypertension only. No trend was found between exposure and Grade 3+ drug-related AEs, Grade 3+ hypertension, any-grade or Grade 3+ neutropenia, thrombocytopenia, anemia, infection, arrhythmia, diarrhea, rash or hemorrhage, nor between exposure and any tolerability endpoint (dose interruption, reduction, discontinuation, dose-limiting toxicity). Those negative endpoints have no fitted curve published and so are not packaged."
   )
 
+  paper_specific_parameters <- c("logitae")
+
   ini({
     # BOTH values below are DIGITIZED from the fitted curve in the LEFT
     # panel of Figure 4 (600 dpi trace, 1042 points, tick-mark axis

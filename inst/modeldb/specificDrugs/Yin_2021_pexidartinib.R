@@ -51,7 +51,7 @@ Yin_2021_pexidartinib <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lslope_exposure")
+  paper_specific_parameters <- c("lslope_exposure", "growth_pd")
 
   population <- list(
     species = "human",

@@ -90,11 +90,7 @@ Dai_2021_covid19_qsp <- function() {
     "AT1_postclear",
     "AT2_postclear"
   )
-  paper_specific_parameters <- c(
-    "b_n",
-    "emax_activation_infected",
-    "emax_activation_virus"
-  )
+  paper_specific_parameters <- c("b_n", "emax_activation_infected", "emax_activation_virus", "f_int", "k_v_innate")
 
   units <- list(
     time = "h",

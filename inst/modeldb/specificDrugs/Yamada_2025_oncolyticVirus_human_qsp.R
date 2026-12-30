@@ -949,7 +949,17 @@ Yamada_2025_oncolyticVirus_human_qsp <- function() {
     "lagp",
     "n_treg_ctla4",
     "vol_v_c",
-    "vol_v_p"
+    "vol_v_p",
+    "k_cl_pembro",
+    "gamma_c_pembro",
+    "gamma_p_pembro",
+    "gamma_t_pembro",
+    "gamma_ln_pembro",
+    "chi_pd1_pembro",
+    "beta_infect",
+    "virus_burst_size",
+    "il12_max",
+    "il7_max"
   )
 
   ini({

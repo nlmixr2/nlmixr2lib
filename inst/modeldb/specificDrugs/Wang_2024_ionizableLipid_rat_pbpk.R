@@ -107,7 +107,13 @@ Wang_2024_ionizableLipid_rat_pbpk <- function() {
   paper_specific_parameters <- c(
     "lk_disassembly_lnp",
     "lscale_k_disassembly_lnp_sm102",
-    "lscale_k_disassembly_lnp_lipid5"
+    "lscale_k_disassembly_lnp_lipid5",
+    "lscale_kin_sm102",
+    "lscale_kin_lipid5",
+    "lscale_kel_sm102",
+    "lscale_kel_lipid5",
+    "creceptor_liver",
+    "lscale_receptor"
   )
 
   ini({

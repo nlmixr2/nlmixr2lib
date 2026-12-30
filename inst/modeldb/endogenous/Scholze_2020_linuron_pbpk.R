@@ -328,6 +328,27 @@ Scholze_2020_linuron_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "n_concepti",
+    "qf_liver",
+    "qf_kidney",
+    "qf_wellp",
+    "qf_fat",
+    "qf_poorp",
+    "k_as",
+    "k_biliary",
+    "k_metab",
+    "k_trans1_yolk",
+    "k_trans1_chorio",
+    "k_trans2",
+    "k_change_m1",
+    "k_metab_m1",
+    "k_urine_m1",
+    "k_change_m2",
+    "k_metab_m2",
+    "k_urine_m2"
+  )
+
   ini({
     # =====================================================================
     # Physiological constants (Methods; Table S2). N_Concepti and RPlasma

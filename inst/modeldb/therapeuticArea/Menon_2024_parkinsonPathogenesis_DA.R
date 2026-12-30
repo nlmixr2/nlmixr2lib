@@ -43,7 +43,15 @@ Menon_2024_parkinsonPathogenesis_DA <- function() {
   paper_specific_compartments <- c("alpha_syn", "ros", "da_ves", "da_cyto")
   paper_specific_parameters <- c(
     "ksyn_ros_alpha_syn",
-    "kdeg_alpha_syn"
+    "kdeg_alpha_syn",
+    "d_asyn",
+    "k_asyn",
+    "tr1",
+    "tr2",
+    "tr3",
+    "d_ex",
+    "k_synth",
+    "kda"
   )
 
   units <- list(

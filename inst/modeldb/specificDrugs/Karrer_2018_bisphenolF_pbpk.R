@@ -99,6 +99,24 @@ Karrer_2018_bisphenolF_pbpk <- function() {
 
   paper_specific_compartments <- c("depot_td_thermalpaper", "depot_td_personalcare")
 
+  paper_specific_parameters <- c(
+    "ge_c",
+    "kgiing_c",
+    "kgiins_c",
+    "ehrrate_c",
+    "kenterobpag_c",
+    "kenterobpas_c",
+    "met1g",
+    "met1s",
+    "enterocytes",
+    "eoa_tp",
+    "eoa_pcp",
+    "ahl_tp",
+    "ahl_pcp",
+    "period_oral",
+    "period_dermal"
+  )
+
   ini({
     # =====================================================================
     # Reference physiology -- adult female, 60 kg (Table 4; fractions Table

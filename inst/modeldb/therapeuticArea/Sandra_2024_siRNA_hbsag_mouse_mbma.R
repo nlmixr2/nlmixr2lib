@@ -220,6 +220,22 @@ Sandra_2024_siRNA_hbsag_mouse_mbma <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lid50_olx703a",
+    "lid50_ab729",
+    "lid50_alg125755",
+    "lid50_alg125819",
+    "lid50_vir2218",
+    "lid50_arb1740",
+    "lid50_arb1467",
+    "lid50_sihbv74_77",
+    "lid50_arc520",
+    "lid50_sihbv74",
+    "lid50_sihbv75",
+    "lid50_sihbv77",
+    "lid50_sihbv76"
+  )
+
   ini({
     # ================================================================
     # System parameter (Sandra 2024 Eq 6, Table 3 'Fixed effects').

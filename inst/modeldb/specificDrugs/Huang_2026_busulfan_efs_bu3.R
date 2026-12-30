@@ -57,6 +57,8 @@ Huang_2026_busulfan_efs_bu3 <- function() {
     notes = "57 EFS events (Table S2b). 166 patients had cAUC3 days >= 54 mg*h/L (22 events) and 160 had < 54 mg*h/L (35 events). Kaplan-Meier 2-year EFS 86.4% vs 77.7% (Figure 4B)."
   )
 
+  paper_specific_parameters <- c("cauc_cut")
+
   ini({
     # Cut point read off the restricted cubic spline (Figure 3B), chosen
     # rather than estimated with uncertainty.

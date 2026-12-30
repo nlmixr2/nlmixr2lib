@@ -72,6 +72,8 @@ Panetta_2024_palbociclib_plt <- function() {
     notes = "Estimated in Monolix 2023R1 by SAEM with the palbociclib pharmacokinetics fixed to each individual's post hoc estimates (section 2.4.2). Observed thrombocytopenia was mild: only three of 31 patients reached grade 1 or worse, and the median (5th-95th percentile) nadir from the individual model estimates was 169 (59, 240) x 10^9/L. Unlike the neutrophil model, the courses 3 and 4 platelet predictions were biased, over-predicting depletion by a median of 8.0% (p = 4 x 10^-4)."
   )
 
+  paper_specific_parameters <- c("logitfktr")
+
   ini({
     # =========================================================================
     # PALBOCICLIB PK LAYER. Panetta 2024 Table 2, AST column (the final model),

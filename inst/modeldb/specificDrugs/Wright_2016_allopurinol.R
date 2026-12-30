@@ -68,6 +68,8 @@ Wright_2016_allopurinol <- function() {
     notes = "Allopurinol (parent) is NOT modelled because (a) the allopurinol-parent model was found to be unstable in prior work (Wright 2013 [21]), (b) allopurinol has a short half-life and most clinical samples are below the assay limit of quantitation, and (c) allopurinol does not contribute meaningfully to the urate-lowering effect compared with oxypurinol (Wright 2016 PK models section). Final model selection used IPP-framework PKPD; bootstrap n=1000 (5% nonconvergence retained); base/final/PPPD/simultaneous parameter estimates agreed within ~10% (Wright 2016 Supplementary Table S3)."
   )
 
+  paper_specific_parameters <- c("f_v_oxy")
+
   ini({
     # ----- Structural PK parameters (Wright 2016 Table 3 'Final model'). -----
     # All structural PK parameters are APPARENT (CL/F_oxy, V/F_oxy):

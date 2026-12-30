@@ -72,7 +72,8 @@ DeVito_2026_tmmProbiotic_qsp <- function() {
     "k_gastric_emptying",
     "vol_co1",
     "vol_co2",
-    "vol_co3"
+    "vol_co3",
+    "k_small_intestine_transit"
   )
 
   compartmentData <- list(

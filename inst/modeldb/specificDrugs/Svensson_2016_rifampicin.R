@@ -69,6 +69,8 @@ Svensson_2016_rifampicin <- function() {
     notes = "Baseline demographics from Svensson 2016 Methods 'Patients and study design'. Sputum CFU sampled every 2 days during the 12-hour overnight window 8 PM-8 AM, including two baseline measurements before the first rifampicin dose. The original trial pre-dated formal IRB review; data reuse was approved by the UK National Research Ethics Service via the PreDiCT-TB consortium. The PD model also performs external validation against three retrospective rifampicin-monotherapy trials (Sirgel 2005 n=14-16 per arm at 300 / 600 mg / 20 mg/kg in South Africa; Diacon 2007 n=13 at 20 mg/kg in South Africa; Rustomjee 2008 n=15 at 600 mg in South Africa; Svensson 2016 Table 1)."
   )
 
+  paper_specific_parameters <- c("fg_on_off")
+
   ini({
     # =========================================================================
     # Rifampicin PK-enzyme turnover model (structure: Smythe 2012 model 3,

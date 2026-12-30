@@ -199,6 +199,8 @@ deKock_2017_sulfadoxinePyrimethamine <- function() {
     )
   )
 
+  paper_specific_parameters <- c("hrbcpl", "hrbcpl_pyra", "t50_tpp", "gamma_tpp")
+
   ini({
     # ============================================================
     # Sulfadoxine structural parameters

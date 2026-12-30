@@ -39,6 +39,8 @@ Koele_2024_TB_drugC <- function() {
     notes = "Koele 2024 Methods 'Pharmacokinetic model', 'Exposure-response relationship' and 'Clinical trial simulations'. No real patients: the PK constants and the drug-specific Emax values are author-chosen; the remaining PD values are the HIGHRIF1 estimates. No covariate relationships."
   )
 
+  paper_specific_parameters <- c("lemax1_cfu", "lemax1_ttp", "lemax2_cfu", "lemax2_ttp")
+
   ini({
     # -----------------------------------------------------------------------
     # PK: author-chosen constants, never estimated (the PD analysis model

@@ -157,7 +157,17 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
   paper_specific_parameters <- c(
     "ar",
     "fu_blood",
-    "fu_hepatocyte"
+    "fu_hepatocyte",
+    "lr_met_ces",
+    "lr_met_cyp3a",
+    "inv_beta_sn38",
+    "inv_fglu_sn38",
+    "lr_ugt_h_ent_sn38",
+    "inv_beta_sn38g",
+    "inv_beta_npc",
+    "inv_fbile_npc",
+    "inv_beta_apc",
+    "tinf"
   )
 
   # Time in hours. Every volume, flow and clearance in Supplementary Tables 1

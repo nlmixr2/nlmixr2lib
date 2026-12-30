@@ -63,7 +63,7 @@ Khera_2024_dyp688_fcrnmut_mouse <- function() {
     notes = "Khera 2024 Results 'PK-TGI modeling of mouse tumors' and Supplementary Figure S6 / Supplementary Table 2. The number of animals in the FcRn-mut PK fit is not reported."
   )
 
-  paper_specific_parameters <- c("f_inactive_adc")
+  paper_specific_parameters <- c("f_inactive_adc", "xfr", "pinact", "pinact2")
 
   ini({
     # Supplementary Table 2 'FcRn-mut PK fitting parameters'. Values printed

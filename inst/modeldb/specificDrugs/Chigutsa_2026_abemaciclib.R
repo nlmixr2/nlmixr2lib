@@ -160,7 +160,7 @@ Chigutsa_2026_abemaciclib <- function() {
     )
   )
 
-  paper_specific_parameters <- c("ltumor_lin_growth")
+  paper_specific_parameters <- c("ltumor_lin_growth", "ltdelay_res")
 
   compartmentData <- list(
     depot = list(analyte = "abemaciclib", units = "umol", specimen = "administration site", verified = TRUE),

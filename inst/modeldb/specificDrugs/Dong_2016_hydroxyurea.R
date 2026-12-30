@@ -243,6 +243,8 @@ Dong_2016_hydroxyurea <- function() {
     )
   )
 
+  paper_specific_parameters <- c("allo_vmax")
+
   ini({
     # =========================================================================
     # Structural disposition (Dong 2016 Table 2 'Estimates' column).

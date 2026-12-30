@@ -64,7 +64,20 @@ Spinosa_2026_tumor_targeted_bsab_mpbpk <- function() {
     "trimer_tight",
     "trimer_tumor"
   )
-  paper_specific_parameters <- c("lvleaky")
+  paper_specific_parameters <- c(
+    "lvleaky",
+    "lvtight",
+    "flymph_leaky",
+    "flymph_tight",
+    "flymph_tumor",
+    "sigma_tumor",
+    "chi_ther",
+    "chi_tgt",
+    "cells_per_ml",
+    "rpc_ther",
+    "rpc_tgt",
+    "rpc_tgt_tumor"
+  )
 
   compartmentData <- list(
     central = list(analyte = "bispecific antibody (free)", units = "nM", specimen = "plasma", verified = TRUE),

@@ -85,6 +85,18 @@ Sadouki_2025_meropenem_gentamicin_ciprofloxacin <- function() {
     notes = "In-vitro pharmacodynamic study; no human or animal subjects. Random effects (eta) in the structural model represent variability *between experimental replicates*, not between-subject IIV. CFU were enumerated on Mueller-Hinton agar (and on 2x and 8x MIC supplemented agar at 24 h to detect resistant subpopulations). See Sadouki 2025 Methods (page 2) and Figure 1 for the experimental design."
   )
 
+  paper_specific_parameters <- c(
+    "cat_b0_lowinoc",
+    "cat_bmax_lowinoc",
+    "beta_mer",
+    "coef_taumer_mer",
+    "beta_gen",
+    "beta_cip",
+    "combo_beta",
+    "mer_on_ic50cip",
+    "gen_on_ic50cip"
+  )
+
   ini({
     # ---- Growth model (logistic with carrying capacity) ----
     lknet <- log(1.35)

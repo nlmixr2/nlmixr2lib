@@ -106,6 +106,8 @@ Karlsson_2010_acute_stroke_bi <- function() {
     )
   )
 
+  paper_specific_parameters <- c("logitimpr", "logitdecl")
+
   ini({
     # ==================================================================
     # Every value below is the FINAL estimate from Karlsson 2010

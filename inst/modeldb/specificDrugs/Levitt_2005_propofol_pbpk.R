@@ -185,6 +185,8 @@ Levitt_2005_propofol_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkseq")
+
   ini({
     # ---- Structural parameters (all FIXED at paper's averaged values) ----
 

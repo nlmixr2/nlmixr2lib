@@ -25,7 +25,18 @@ Yu_2025_doxorubicin_trastuzumab_ac16 <- function() {
     "tr1",
     "tr2"
   )
-  paper_specific_parameters <- c("pow_trastuzumab_cas9", "pow_cas9_cas3", "hill_cas3", "lkd2", "pow_doxorubicin_cas9")
+  paper_specific_parameters <- c(
+    "pow_trastuzumab_cas9",
+    "pow_cas9_cas3",
+    "hill_cas3",
+    "lkd2",
+    "pow_doxorubicin_cas9",
+    "lsc1",
+    "lkcas9s",
+    "lsc2",
+    "lkcas9",
+    "lkcas3"
+  )
 
   compartmentData <- list(
     conc_dox = list(analyte = "doxorubicin", units = "nM", specimen = "administration site", verified = TRUE),

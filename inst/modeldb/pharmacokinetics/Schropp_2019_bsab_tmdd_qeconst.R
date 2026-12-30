@@ -23,7 +23,7 @@ Schropp_2019_bsab_tmdd_qeconst <- function() {
   # peripheral compartment was neglected'. The paper's s.c.-plus-peripheral
   # example (Figure 5d-f) is simulated with the FULL model instead, which is
   # available as Schropp_2019_bsab_tmdd_full.
-  paper_specific_parameters <- c("lkd_target_a", "lkd_target_b", "ltarget_a_total", "ltarget_b_total")
+  paper_specific_parameters <- c("lkd_target_a", "lkd_target_b", "ltarget_a_total", "ltarget_b_total", "kdum")
 
   compartmentData <- list(
     depot_iv = list(

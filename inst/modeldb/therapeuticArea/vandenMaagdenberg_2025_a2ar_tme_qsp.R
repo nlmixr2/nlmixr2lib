@@ -158,6 +158,8 @@ vandenMaagdenberg_2025_a2ar_tme_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c("tvado", "tsr", "r_tumor", "ttvin", "sl_cov", "sr_cov", "vado_cov", "tvin_cov")
+
   ini({
     # ------------------------------------------------------------------
     # Compound-specific inputs. Table S5 lists these four as "-": they are

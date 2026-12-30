@@ -61,6 +61,8 @@ Standing_2012_oseltamivir <- function() {
     notes = "Demographics and dosing summary from Standing 2012 Table 1. Three subjects had necrotizing enterocolitis and three were receiving total parenteral nutrition without enteral feeding; none showed compromised carboxylate exposure relative to the cohort."
   )
 
+  paper_specific_parameters <- c("lkam", "pma50_hce1", "pma50_renal")
+
   ini({
     # Estimated structural parameters (Standing 2012 Table 2, "Estimate" column).
     # Adult typical reference: 70 kg body weight, infinite PMA (fully mature renal

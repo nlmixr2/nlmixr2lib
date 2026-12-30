@@ -145,6 +145,8 @@ Royer_2011_cisplatin <- function() {
     notes = "Peritoneal and blood samples at 1, 30, 59 min after the start of each 1-h bath (5, 25, 44 min for the shortened 45-min bath). Additional blood samples at 4, 6, 8, 16, 24 h after IPC; the 16-h samples were discarded for the last n=11 patients because they were inconvenient (0300 h) and not informative. Concomitant IV fluid (Ca-glucuronate, Mg, KCl, NaCl in normal saline) administered for renal-toxicity prevention. Platinum assayed by flameless atomic absorption spectrophotometry (Varian SpectrAA 220Z Zeeman graphite furnace) on ultrafiltered and total plasma fractions. NONMEM VI.2 double precision, FOCE with INTERACTION. 500-resampling nonparametric bootstrap confirmed parameter stability (Royer 2011 Table 2 bootstrap columns)."
   )
 
+  paper_specific_parameters <- c("lipv")
+
   ini({
     # Structural parameters -- Royer 2011 Table 2 'Original data set estimate'
     # column, final model. Typical values hold at CONMED_EPI = 0 (no

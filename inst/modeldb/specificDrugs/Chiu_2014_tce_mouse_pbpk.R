@@ -199,7 +199,44 @@ Chiu_2014_tce_mouse_pbpk <- function() {
     "AMetTCAprod",
     "AMetDCAprod"
   )
-  paper_specific_parameters <- c("lka_duodenum")
+  paper_specific_parameters <- c(
+    "lka_duodenum",
+    "fvc_rap",
+    "fvc_perf",
+    "lktsd",
+    "lkas",
+    "lnqcc",
+    "lnvprc",
+    "lnvmaxc",
+    "lnkmc",
+    "ln_frac_other_c",
+    "ln_frac_tcac",
+    "lnvmaxdcvgc",
+    "lncldcvgc",
+    "lnvmaxtcohc",
+    "lnkmtcoh",
+    "lnvmax_gluc_c",
+    "lnkmgluc",
+    "lnk_met_tcohc",
+    "lnk_urn_tcac",
+    "lnk_met_tcac",
+    "ln_prbc_plas_tcac",
+    "lnk_dissoc_c",
+    "lnbmaxkdc",
+    "lnk_bile_c",
+    "lnk_ehrc",
+    "lnk_urn_tcogc",
+    "lnk_dcvgc",
+    "lnk_elimdcvcc",
+    "lnk_clear_dcac",
+    "lnk_dcacen_perc",
+    "lnk_dcaper_cenc",
+    "ln_peff_dcvg",
+    "ln_peff_dcvc",
+    "ln_peff_dca",
+    "vmaxkid0",
+    "frackiddcvc"
+  )
 
   population <- list(
     species = "mouse (B6C3F1/J; one hybrid plus 16 inbred strains in the full analysis)",

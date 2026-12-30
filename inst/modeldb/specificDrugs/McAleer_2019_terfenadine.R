@@ -77,7 +77,9 @@ McAleer_2019_terfenadine <- function() {
     "k_media_liver",
     "k_liver_media",
     "k_media_pdms",
-    "k_pdms_media"
+    "k_pdms_media",
+    "kfl",
+    "kfc"
   )
 
   population <- list(

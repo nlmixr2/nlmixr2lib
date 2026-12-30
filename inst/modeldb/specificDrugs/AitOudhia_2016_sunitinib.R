@@ -78,6 +78,8 @@ AitOudhia_2016_sunitinib <- function() {
     notes = "Single-arm open-label phase II pilot (n = 16 total; n = 8 had repeated DCE-MRI). PK / sVEGFR2 sampling at 24 h post-dose on Days 8, 10, and 35. Tumor volume measured by DCE-MRI on Days 0, 8, 10, and 35. Median observed TTP 7 months (8 months per Discussion). PK model parameters ka_D, Q_D, V2_D, ka_M, Q_M, V2_M and their IIVs (where reported as fixed) were inherited from the Houk 2009 sunitinib popPK meta-analysis (Ref 30 of the paper) under a MAP-Bayesian framework, and kout was inherited from the Lindauer 2010 sVEGFR2 popPD model (Ref 33). Detailed baseline demographics (age, weight, sex, race) are in Supplementary Table S1, which was not available when this model was built; populate when the supplement becomes available."
   )
 
+  paper_specific_parameters <- c("lr0_svegfr2", "ldic50")
+
   ini({
     # ----------------------------------------------------------------------
     # Sunitinib (parent) PK -- Table 1.

@@ -89,9 +89,7 @@ Franck_2021_amoxicillin_mpla_mouse <- function() {
     "log_cfu_spleen",
     "t_above_mic"
   )
-  paper_specific_parameters <- c(
-    "lgam_haz"
-  )
+  paper_specific_parameters <- c("lgam_haz", "lkmpla_spleen", "lkamx_spleen", "lsa_haz", "lsw_haz", "lpt_haz")
 
   population <- list(
     species = "mouse (RjOrl:Swiss / CD-1 and Balb/cJRj, female, S. pneumoniae serotype 1 pneumonia model)",

@@ -59,7 +59,7 @@ Singh_2021_idecabtageneVicleucel_human <- function() {
     "cartm_t",
     "sbcma"
   )
-  paper_specific_parameters <- c("lk_carte_cartm")
+  paper_specific_parameters <- c("lk_carte_cartm", "lgam_mprotein", "lgam_sbcma", "transc")
 
   units <- list(
     time = "day",

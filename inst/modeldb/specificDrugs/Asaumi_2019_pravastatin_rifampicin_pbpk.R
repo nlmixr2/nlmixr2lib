@@ -75,10 +75,7 @@ Asaumi_2019_pravastatin_rifampicin_pbpk <- function() {
     "oatp1b_liver4",
     "oatp1b_liver5"
   )
-  paper_specific_parameters <- c(
-    "fu_blood",
-    "fu_hepatocyte"
-  )
+  paper_specific_parameters <- c("fu_blood", "fu_hepatocyte", "fg_rif", "f_oatp1b")
 
   # Rifampicin: doses in umol (MW 822.94 g/mol, 600 mg = 729 umol), states
   # in umol/L. Pravastatin: doses in ug, states in ug/L = ng/mL.

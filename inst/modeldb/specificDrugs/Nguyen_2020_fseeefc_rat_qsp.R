@@ -150,6 +150,20 @@ Nguyen_2020_fseeefc_rat_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "vpituitary",
+    "lf_muscle",
+    "lf_pituitary",
+    "lf_other",
+    "kcleave_ppmyo_muscle",
+    "kcleave_ppmyo_plasma",
+    "sigma_is_myo",
+    "kcleave_ppact",
+    "sigma_is_act",
+    "sigma_is_drug",
+    "ro50_fsh"
+  )
+
   ini({
     # ---- System physiology (Table S3 rat) --------------------------------------
     v_plasma <- fixed(0.00906); label("Plasma volume (L)") # Table S3 rat: 0.00906

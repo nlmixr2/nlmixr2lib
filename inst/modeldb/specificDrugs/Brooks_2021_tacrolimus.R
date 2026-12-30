@@ -134,6 +134,8 @@ Brooks_2021_tacrolimus <- function() {
     )
   )
 
+  paper_specific_parameters <- c("fact_q_vp")
+
   ini({
     # ----- Structural PK (Brooks 2021 Table 2 final-model column) -----
     # Two-compartment IV continuous-infusion disposition. CL and V are the

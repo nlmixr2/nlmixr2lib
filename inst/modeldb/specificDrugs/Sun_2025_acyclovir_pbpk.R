@@ -70,6 +70,8 @@ Sun_2025_acyclovir_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("pz_bbb", "pz_bbb_ref")
+
   ini({
     # ---- Plasma PK: Table S3 posterior means ----
     lcl <- log(567); label("Acyclovir clearance CLe (mL/min)")  # Table S3: CLe mean 567 mL/min

@@ -21,7 +21,19 @@ Apgar_2018_ALXN1540_human_qsp <- function() {
     "dgt",
     "bil_surge"
   )
-  paper_specific_parameters <- c("lk_lnp_endosome_mrna_cyto", "lk_lnp_attached_lnp_endosome")
+  paper_specific_parameters <- c(
+    "lk_lnp_endosome_mrna_cyto",
+    "lk_lnp_attached_lnp_endosome",
+    "ldmrna",
+    "ldugt",
+    "ktbg",
+    "lkclearbil",
+    "lkclearmgt",
+    "lkcleardgt",
+    "ksynhigh",
+    "kelsurge",
+    "dose_scale"
+  )
 
   units <- list(time = "h", dosing = "mg/kg", concentration = "nM")
   dosing <- "lnp_central"

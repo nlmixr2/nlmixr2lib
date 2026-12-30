@@ -60,6 +60,8 @@ Oosten_2016_fentanyl <- function() {
     notes = "Three patients participated in the study twice. Covariate analysis beyond a priori allometric weight scaling was not pursued due to limited sample size (Discussion). Trial registration NTR4369 (Dutch Trial Register)."
   )
 
+  paper_specific_parameters <- c("llag_td")
+
   ini({
     # Structural PK parameters reported at the reference 70 kg adult subject
     # (Oosten 2016 Table 2). Bootstrap mean and 95% CI given alongside the

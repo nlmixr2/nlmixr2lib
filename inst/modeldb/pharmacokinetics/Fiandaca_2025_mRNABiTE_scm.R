@@ -34,7 +34,7 @@ Fiandaca_2025_mRNABiTE_scm <- function() {
   # rates ("we refrain from discussing the estimated values of rates").
   # These states therefore do not map onto a canonical compartment role.
   paper_specific_compartments <- c("mrna_plasma", "mrna_liver1", "mrna_liver2")
-  paper_specific_parameters <- c("lclup")
+  paper_specific_parameters <- c("lclup", "lkbl2lv", "lks12")
 
   # What each ODE state holds, in what amount units, in what biological
   # matrix. All states are amounts in ug; concentrations are formed in

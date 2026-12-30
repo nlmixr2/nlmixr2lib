@@ -113,7 +113,25 @@ Edwards_2016_obeticholicAcid_pbpk <- function() {
     notes = "Sex percentage is derived from the two model-development cohorts, which were 59% and 72% male. The 22 structural parameters were estimated on the healthy-volunteer data and then held fixed while only the hepatic-impairment parameters were estimated. Population fit in Phoenix NLME v1.3 with Lindstrom-Bates FOCE. BLQ samples (38.2% / 9.4% / 24.4% for OCA / glyco-OCA / tauro-OCA in Study 1) were imputed to LLOQ/2."
   )
 
-  paper_specific_parameters <- c("lf_bileduct_gb", "lf_bileduct_gut", "lt_liv_bileduct_goca", "lt_liv_bileduct_toca")
+  paper_specific_parameters <- c(
+    "lf_bileduct_gb",
+    "lf_bileduct_gut",
+    "lt_liv_bileduct_goca",
+    "lt_liv_bileduct_toca",
+    "lk_gb_gut",
+    "lt_sin_liv_oca",
+    "lt_sin_liv_goca",
+    "lt_sin_liv_toca",
+    "lt_liv_sin_oca",
+    "lt_liv_sin_conj",
+    "lt_gut_por_oca",
+    "lt_gut_por_goca",
+    "lt_gut_por_toca",
+    "lb_conj_gly",
+    "lb_conj_tau",
+    "lb_deconj_goca",
+    "lb_deconj_toca"
+  )
 
   ini({
     # ---- Blood, bile and gastrointestinal flows (L/h) --------------------

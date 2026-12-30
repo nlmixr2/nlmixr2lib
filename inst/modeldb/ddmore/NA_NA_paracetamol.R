@@ -66,7 +66,31 @@ NA_NA_paracetamol <- function() {
   ddmore_id <- "DDMODEL00000228"
   replicate_of <- NULL
   paper_specific_compartments <- c("effect_glu_prod", "effect_ins", "cumloss_apap")
-  paper_specific_parameters <- c("lgam", "lvg", "lt50_lag_gastric_emptying")
+  paper_specific_parameters <- c(
+    "lgam",
+    "lvg",
+    "lt50_lag_gastric_emptying",
+    "lapapbl",
+    "lgss_h",
+    "lgss_d",
+    "lclg_h",
+    "lkge1",
+    "lclg_d",
+    "fpg_h",
+    "fpg_d",
+    "lramax_d",
+    "lramax_j",
+    "lramax_i",
+    "glumax",
+    "ligd50",
+    "lemglp1_d",
+    "lemglp1_i",
+    "le50glp1",
+    "lemgip",
+    "le50gip",
+    "lbglp1",
+    "lbgip"
+  )
 
   units <- list(
     time = "min",

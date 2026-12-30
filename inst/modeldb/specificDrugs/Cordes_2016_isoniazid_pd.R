@@ -114,6 +114,8 @@ Cordes_2016_isoniazid_pd <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkimm")
+
   ini({
     # =====================================================================
     # Cordes 2016 equation 3, as printed:

@@ -62,7 +62,9 @@ Ulaszek_2026_tafamidis_qsp <- function() {
     "koff_complex_ttr2",
     "koff_alb",
     "kon_complex_ttr1",
-    "kon_complex_ttr2"
+    "kon_complex_ttr2",
+    "kreassoc",
+    "f_kdeg_bound"
   )
 
   compartmentData <- list(

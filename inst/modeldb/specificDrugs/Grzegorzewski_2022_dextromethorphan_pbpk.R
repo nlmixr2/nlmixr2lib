@@ -331,6 +331,29 @@ Grzegorzewski_2022_dextromethorphan_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "cobw",
+    "f_shunting_forearm",
+    "mr_dxm",
+    "ftissue_dxm",
+    "ftissue_dxo",
+    "ftissue_dxoglu",
+    "f_dxm_abs",
+    "gu_cyp3a4_vmax",
+    "gu_cyp3a4_km",
+    "lvmax2d6",
+    "lkm2d6",
+    "cyp2d6_lambda1",
+    "lvmax3a4",
+    "lkm3a4",
+    "li_ugt_vmax",
+    "li_ugt_km",
+    "kex_dxm",
+    "kex_dxo",
+    "kex_dxoglu",
+    "ti_dxm"
+  )
+
   ini({
     # ============ Reference physiology (Table 2; SBML archive) ============
     # The whole-body circulation ODEs are not printed in the paper; they and

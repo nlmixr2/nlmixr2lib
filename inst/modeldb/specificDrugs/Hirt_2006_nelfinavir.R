@@ -83,6 +83,8 @@ Hirt_2006_nelfinavir <- function() {
     notes = "Demographics from Hirt 2006 Table 1 and the Results 'Demographic data' paragraph. Therapeutic drug monitoring data; ethics committee approval not required under French TDM regulations at the time of the study. Concentrations < LOQ were set to half the LOQ (0.1 ug/mL). NONMEM v V level 1.1 with FOCE+I. Bootstrap validation: 1000 resamples (Table 2)."
   )
 
+  paper_specific_parameters <- c("lfmt_m8")
+
   ini({
     # Structural PK parameters. All clearance and volume terms are per
     # kg body weight; the per-kg values multiply by WT inside model() to

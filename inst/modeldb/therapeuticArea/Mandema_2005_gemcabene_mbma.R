@@ -141,6 +141,8 @@ Mandema_2005_gemcabene_mbma <- function() {
     notes = "Summary-level MBMA: each modelled observation is a study-arm mean percentage change in LDL-C from pretreatment baseline, not an individual patient value. The model is intended for simulating study-arm-mean percentage change in LDL-C and is NOT suitable for individual-subject simulation. There is no PK layer and no time course. Only the LDL-C endpoint is parameterised here: the paper's Introduction and Abstract also describe models for HDL-C, persistent alanine aminotransferase elevation, myalgia, headache and coronary-artery-disease risk reduction, but states that 'the LDL-C effect ... is the main focus of this article' and reports parameter estimates for the LDL-C dose-response only (Table 2). No parameter values are published for those other endpoints anywhere in the paper, so they cannot be extracted. Gemcabene development was stopped on the strength of this analysis."
   )
 
+  paper_specific_parameters <- c("gamma_ezt", "gamma_gem")
+
   ini({
     # ========================================================================
     # Mandema 2005 Equation 1 (Materials and Methods, Statistical Analysis):

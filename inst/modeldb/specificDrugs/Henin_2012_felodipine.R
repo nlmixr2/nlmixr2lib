@@ -38,7 +38,12 @@ Henin_2012_felodipine <- function() {
     "lk_antrum_proximal_si_fasted",
     "lk_antrum_proximal_si_fed",
     "lk_small_intestine_liver",
-    "lk_colon_liver"
+    "lk_colon_liver",
+    "ld_fundus",
+    "ld_antrum_psi",
+    "ld_dsi_colon",
+    "k_si_bump",
+    "qh_per_kg075"
   )
 
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")

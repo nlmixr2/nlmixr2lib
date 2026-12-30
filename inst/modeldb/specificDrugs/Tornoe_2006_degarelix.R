@@ -36,7 +36,15 @@ Tornoe_2006_degarelix <- function() {
     "lkappa",
     "lkef",
     "lgamma_feedback",
-    "logitfburst"
+    "logitfburst",
+    "logitfdeg",
+    "lkelh",
+    "ldeltapd",
+    "lketet",
+    "llmax",
+    "ll50",
+    "lhbase",
+    "ltbase"
   )
 
   paper_specific_etas <- c(

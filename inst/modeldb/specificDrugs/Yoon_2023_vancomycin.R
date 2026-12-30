@@ -153,6 +153,8 @@ Yoon_2023_vancomycin <- function() {
     notes = "Retrospective analysis of electronic medical records; 1,526 vancomycin concentrations from 542 patients for PK (22 aged under 4 years, 18 aged 4-19 years, 502 adults) and 845 CRP measurements from 128 of those patients for PD. Demographics are Yoon 2023 Tables 1 (PK) and 2 (PD). The PD subset has median age 63 years, median weight 57.15 kg, 38.3% female and median CRP 73 mg/L. Mean length of stay 20 days (range 2-113 days). Vancomycin assayed by a KIMS immunoassay on a Roche Cobas c702 with a lower limit of quantitation of 4.0 mg/L; the cohort is Korean, so race is recorded as Asian although the paper does not tabulate it."
   )
 
+  paper_specific_parameters <- c("kcr_agege30", "kcr_agelt30", "ktox", "scrp")
+
   ini({
     # ------------------------------------------------------------------
     # Structural PK parameters. Reference subject is 70 kg, 30 years old

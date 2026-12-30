@@ -210,7 +210,8 @@ Herrgardh_2023_insulinResistance_qsp <- function() {
     "t50_intake_adaptation",
     "tat",
     "threshold_renal_extraction",
-    "u_ii"
+    "u_ii",
+    "pf"
   )
 
   compartmentData <- list(

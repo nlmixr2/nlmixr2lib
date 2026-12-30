@@ -23,7 +23,7 @@ Desmee_2015_PSA_mCRPC <- function() {
   )
   vignette <- "Desmee_2015_PSA_mCRPC"
   paper_specific_compartments <- c("cells", "psa")
-  paper_specific_parameters <- c("lpsa0")
+  paper_specific_parameters <- c("lpsa0", "ltesc", "ld_fix")
 
   units <- list(
     time = "day",

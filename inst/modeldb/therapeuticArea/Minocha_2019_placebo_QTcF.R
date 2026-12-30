@@ -77,6 +77,8 @@ Minocha_2019_placebo_QTcF <- function() {
     notes = "Minocha 2019 Results 'Data sources and baseline demographics' and Table 1 (heart rate and QT interval column). QT was corrected for heart rate with Fridericia's formula, QTcF = QT / (RR / 1000)^(1/3) (Eq. 1), each observation the mean of high-precision triplicate ECG measurements, from 3 days before the first placebo dose to about 21 days after it. Studies were conducted 2007-2014."
   )
 
+  paper_specific_parameters <- c("acrophase_12h", "acrophase_6h", "drift_max", "lkdrift")
+
   ini({
     # Baseline at midnight for a 30-year-old White male (Eq. 10, Table 2).
     rbase <- 400; label("Typical midnight baseline QTcF for a 30-year-old White male (ms)") # Table 2, 'Baseline for males' = 400 (95% CI 398, 402)

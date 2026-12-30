@@ -14,7 +14,7 @@ Mao_2021_linezolid_fosfomycin_strain1 <- function() {
   # concentration in mg/L.
   dosing <- c("central", "lzd")
 
-  paper_specific_parameters <- c("inter")
+  paper_specific_parameters <- c("inter", "lfadapt_lzd", "lkadapt_lzd", "lfadapt_fof", "lkadapt_fof")
 
   compartmentData <- list(
     central = list(analyte = "fosfomycin", units = "mg", specimen = "plasma", verified = TRUE),

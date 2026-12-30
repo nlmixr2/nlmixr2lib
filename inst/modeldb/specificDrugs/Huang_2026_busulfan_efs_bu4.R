@@ -57,6 +57,8 @@ Huang_2026_busulfan_efs_bu4 <- function() {
     notes = "31 EFS events (Table S2c). cAUC4 days 70-90 mg*h/L: 45 patients (5 events); < 70: 60 (18 events); > 90: 24 (8 events). Kaplan-Meier 2-year EFS 88.9%, 71.0% and 66.1% (Figure 4C)."
   )
 
+  paper_specific_parameters <- c("cauc_lo", "cauc_hi")
+
   ini({
     # Window edges read off the restricted cubic spline (Figure 3C), chosen
     # rather than estimated with uncertainty.

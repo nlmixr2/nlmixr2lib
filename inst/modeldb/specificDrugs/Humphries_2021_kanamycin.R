@@ -116,6 +116,8 @@ Humphries_2021_kanamycin <- function() {
     )
   )
 
+  paper_specific_parameters <- c("henry")
+
   ini({
     # All lung-physiology values below are those of the Gaohua 2015 lung
     # model, which Humphries 2021 reuses ("constructed using a previously

@@ -17,7 +17,44 @@ Clewe_2018_rifampicin <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("k_fbugs_nbugs")
+  paper_specific_parameters <- c(
+    "k_fbugs_nbugs",
+    "ksf",
+    "ksn",
+    "hfdemax",
+    "hfdec50",
+    "hfdgam",
+    "hsdemax",
+    "hsdec50",
+    "hsdgam",
+    "arlinfd",
+    "arlinsd",
+    "rfdemax",
+    "rfdec50",
+    "rfgemax",
+    "rfgec50",
+    "rfggam",
+    "rsdemax",
+    "rsdec50",
+    "rndk",
+    "efdemax",
+    "efdec50",
+    "efdgam",
+    "esdk",
+    "fdirh",
+    "fdihr",
+    "sdirh",
+    "sdihr",
+    "fdieh",
+    "fdihe",
+    "sdieh",
+    "sdihe",
+    "fdier",
+    "fdire",
+    "sdier",
+    "sdire",
+    "sdierh"
+  )
 
   compartmentData <- list(
     Fbugs = list(

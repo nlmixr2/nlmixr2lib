@@ -131,6 +131,27 @@ Ibrahim_2026_paclitaxel_rodent <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "bslope_crel",
+    "fcrel",
+    "kpuucell_drg",
+    "lclout_drg",
+    "wt_drg",
+    "fecf_drg",
+    "ficf_drg",
+    "kpuucell_pn",
+    "lclout_pn",
+    "slp_bmax_pn",
+    "wt_pn",
+    "fecf_pn",
+    "ficf_pn",
+    "kpuucell_brain",
+    "wt_brain_rat",
+    "wt_brain_mouse",
+    "fiw_brain",
+    "lslp_nfl"
+  )
+
   ini({
     # ---- Paclitaxel plasma PK (not bound to CrEL); reference rat 0.300 kg ----
     lcl <- log(1.07323); label("Clearance of paclitaxel not bound to CrEL, CL_PTX,c (L/h)") # Table III CL_PTX,c = 1.07; Supplement 1 $THETA(1) = 1.07323

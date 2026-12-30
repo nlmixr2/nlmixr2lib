@@ -63,6 +63,8 @@ Wang_2024_patisiran_human_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("creceptor_liver")
+
   ini({
     # ================================================================
     # The only three parameters fitted to the human data (Figure 7),

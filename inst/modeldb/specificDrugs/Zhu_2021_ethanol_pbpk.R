@@ -177,6 +177,29 @@ Zhu_2021_ethanol_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "fstomach",
+    "drink_frac",
+    "kstom_c2",
+    "kstom_c1",
+    "kstom_c0",
+    "kstomsi_c2",
+    "kstomsi_c1",
+    "kstomsi_c0",
+    "ksi_c2",
+    "ksi_c1",
+    "ksi_c0",
+    "f_acald",
+    "fexpr_liver",
+    "f_aldh2",
+    "c_disulfiram",
+    "dsf_c2",
+    "dsf_c1",
+    "f_urine_wbm",
+    "f_sweat_wbm",
+    "f_breath_wbm"
+  )
+
   ini({
     # ---- Physicochemical properties (Table 1; organPartition.m) -------------
     logp_etoh <- fixed(-0.31); label("Ethanol lipophilicity log10 P (unitless)") # Table 1, 'Lipophilicity' ethanol

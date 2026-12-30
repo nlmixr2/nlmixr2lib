@@ -83,6 +83,8 @@ Mukai_2019_mogamulizumab <- function() {
     notes = "Pooled from 6 phase 1-3 clinical trials. Dosing regimens varied: once weekly × 4-8 weeks, then every 2 weeks until progression for studies 0761-009 and 0761-010. ECOG PS 0-2. Concomitant mLSG15 chemotherapy in 29 patients (6.5%). Renal impairment: normal 46.2%, mild 35.4%, moderate 18.0%, severe 0.5%. Hepatic impairment: normal 81.3%, mild/moderate 18.7%, severe 0%."
   )
 
+  paper_specific_parameters <- c("cov_hepimp", "cov_sexf")
+
   ini({
     # Structural PK parameters (log-transformed)
     lcl <- log(0.0138); label("Clearance at reference covariates (L/h)") # Table 5

@@ -43,7 +43,7 @@ Bois_1996_benzene <- function() {
     "AmetBM",
     "Ainh"
   )
-  paper_specific_parameters <- c("texp")
+  paper_specific_parameters <- c("texp", "lvpr", "lscvmaxl", "lscvmaxbm", "lrkml", "lrkmbm", "lfp", "cexp")
 
   compartmentData <- list(
     Cpp = list(analyte = "benzene", units = "mg/L", specimen = "tissue", verified = TRUE),

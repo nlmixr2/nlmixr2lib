@@ -105,6 +105,40 @@ Wickramasinghe_2025_abemaciclib_cns_pbpk <- function() {
 
   paper_specific_compartments <- c("tumor_rim", "tumor_bulk", "tumor_core", "brain_csf_ventricular")
 
+  paper_specific_parameters <- c(
+    "lqcsink",
+    "lqssink",
+    "lpsb1",
+    "lpsb2",
+    "lpst1",
+    "lpst2",
+    "lpst3",
+    "lpsv",
+    "lpse1",
+    "lpse2",
+    "lpsb1b2",
+    "lpsb2t1",
+    "lpst1t2",
+    "lpst2t3",
+    "lcleffbbb1",
+    "clupbbb1",
+    "lcleffbbb2",
+    "clupbbb2",
+    "clupt1",
+    "clupt2",
+    "clupt3",
+    "llambb",
+    "llambm1",
+    "llambm2",
+    "llam_t1",
+    "llam_t2",
+    "llam_t3",
+    "llamvcsf",
+    "llamccsf",
+    "lqglyccsf",
+    "lqglyscsf"
+  )
+
   ini({
     # ---------------------------------------------------------------------
     # All 85 parameters are FIXED to the published values: the 9-CNS model is

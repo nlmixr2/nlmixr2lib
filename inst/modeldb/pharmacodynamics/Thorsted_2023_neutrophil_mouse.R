@@ -62,10 +62,7 @@ Thorsted_2023_neutrophil_mouse <- function() {
     "log_anc",
     "log_neut_lung"
   )
-  paper_specific_parameters <- c(
-    "lnamp",
-    "lnsw"
-  )
+  paper_specific_parameters <- c("lnamp", "lnsw", "kn_loss", "lung_weight")
 
   compartmentData <- list(
     depot = list(analyte = "cyclophosphamide", units = "mg", specimen = "administration site", verified = TRUE),

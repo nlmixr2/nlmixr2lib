@@ -60,6 +60,8 @@ Cheng_2026_immunoglobulin <- function() {
     notes = "Retrospective electronic-health-record analysis of children treated with intravenous Ig at a tertiary paediatric hospital between April 2019 and April 2024 (Cheng 2026 Table 2). 444 plasma IgG samples, predominantly trough; lower limit of quantification 0.07 g/L. PID patients received 0.3 g/kg every 3 weeks; SAD patients received 0.5 g/kg every 4 weeks. The IVIG products were Privigen (n = 53), Octagam (n = 9), and Gamunex (n = 2) — Cheng 2026 Table 3."
   )
 
+  paper_specific_parameters <- c("lcbas")
+
   ini({
     # Structural parameters — typical values for a 70 kg PID patient at the
     # population median IgM = 0.21 g/L. Cheng 2026 Table 4 (page 7).

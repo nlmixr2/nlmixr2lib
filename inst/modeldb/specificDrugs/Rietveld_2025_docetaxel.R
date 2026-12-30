@@ -125,6 +125,21 @@ Rietveld_2025_docetaxel <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lvcpc",
+    "lvpcpc",
+    "lqcpc",
+    "lclcpc",
+    "lk_release_1",
+    "lk_release_2",
+    "lk_release_3",
+    "lk_release_4",
+    "lk_release_5",
+    "lk_release_terminal",
+    "lkbtn",
+    "lkbt_dtx"
+  )
+
   ini({
     # ================================================================
     # Released / conventional DTX -- three-compartment IV plasma model

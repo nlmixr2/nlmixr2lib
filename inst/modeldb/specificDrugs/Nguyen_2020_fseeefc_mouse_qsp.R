@@ -156,6 +156,20 @@ Nguyen_2020_fseeefc_mouse_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "vpituitary",
+    "lf_muscle",
+    "lf_pituitary",
+    "lf_other",
+    "kcleave_ppmyo_muscle",
+    "kcleave_ppmyo_plasma",
+    "sigma_is_myo",
+    "kcleave_ppact",
+    "sigma_is_act",
+    "sigma_is_drug",
+    "ro50_muscle"
+  )
+
   ini({
     # ---- System physiology (Table S3 mouse) --------------------------------------
     v_plasma <- fixed(0.00094); label("Plasma volume (L)") # Table S3 mouse: 0.00094

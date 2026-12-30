@@ -44,7 +44,14 @@ Schropp_2019_bsab_tmdd_full <- function() {
     "lkoff_target_a",
     "lkoff_target_b",
     "lkon_target_a",
-    "lkon_target_b"
+    "lkon_target_b",
+    "lksyna",
+    "lkdega",
+    "lksynb",
+    "lkdegb",
+    "lkinta",
+    "lkintb",
+    "lkintab"
   )
 
   compartmentData <- list(

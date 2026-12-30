@@ -84,6 +84,20 @@ Radulescu_2019_lead_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "pb_intake",
+    "ca_intake",
+    "amax_rate",
+    "bsens",
+    "theta_sig",
+    "agate",
+    "zresorp",
+    "k_renal_sens",
+    "bbb_eff",
+    "sbbb_sens",
+    "init_content"
+  )
+
   ini({
     # All values are the baseline scenario fixed throughout Radulescu 2019
     # (Methods and the Fig. 3-5 captions). Nothing is estimated: this is a

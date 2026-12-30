@@ -94,6 +94,8 @@ Yang_2024_axatilimab <- function() {
 
   paper_specific_compartments <- c("ncmc")
 
+  paper_specific_parameters <- c("lnh")
+
   ini({
     # === Structural PK parameters (all on log scale) ===
     # Yang 2024 Table 1 - reference covariate values: WT 73.6 kg, baseline CSF-1 549 pg/mL,

@@ -72,6 +72,8 @@ Feldmuller_2025_zabedosertib <- function() {
     notes = "PopPK data set (Supplementary Section 1.5, Table S3): 45 SAD participants (1065 samples) and 32 MAD participants (1435 samples), 2500 concentrations in total. SAD data after the liquid formulation or in the fed state were excluded. Demographics from main Table 1 (no body weight reported; BMI only). No covariate analysis was performed."
   )
 
+  paper_specific_parameters <- c("fmin_fdepot")
+
   ini({
     # Structural PK parameters (Supplementary Table S4)
     lka <- log(1.2); label("Absorption rate constant, depot -> transit1 and transit1 -> central (1/h)") # Table S4 'ka' = 1.2 1/h (RSE 9.17%)

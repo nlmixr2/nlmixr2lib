@@ -84,7 +84,42 @@ AsinPrieto_2021_hepatitisB_qsp <- function() {
     "PB5_LN",
     "PC_LN"
   )
-  paper_specific_parameters <- c("k_infection_hepatocyte", "n_pb", "k_recruitment_ctl", "hep_total")
+  paper_specific_parameters <- c(
+    "k_infection_hepatocyte",
+    "n_pb",
+    "k_recruitment_ctl",
+    "hep_total",
+    "kprol_ctl",
+    "kprod_anti_hbs",
+    "kprod_anti_hbc",
+    "kexh_ctla",
+    "pdc_ratio",
+    "ctla_ratio",
+    "nk_ratio",
+    "ctla_max_lv",
+    "treg_max_lv",
+    "ctla_max_ln",
+    "kpl_lv_hbv",
+    "klv_pl_hbsag",
+    "kpl_lv_hbsag",
+    "klv_ln_dca",
+    "kpl_lv_ctla",
+    "klv_pl_alt",
+    "kln_pl_ctla",
+    "kln_pl_pc",
+    "klytic_ctl",
+    "ifna50_hbv",
+    "ifng50_hbv",
+    "hbv50_dc",
+    "hbsag50_ifna",
+    "slp_ifna_nk",
+    "hbv50_ctl_prol",
+    "gamma_ctl",
+    "treg50_ctl_exh",
+    "ctl50_treg_prol",
+    "dc50_ctl_prol",
+    "dc50_bcell_prol"
+  )
 
   # What each ODE state holds, in what units, in what matrix. Transcribed
   # from Table S2 (Model Species: compartment, definition, units).

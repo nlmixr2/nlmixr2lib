@@ -22,12 +22,7 @@ Mohamed_2020_upadacitinib_clinrem <- function() {
   # Markov state-occupancy probabilities (s_<state> namespace), not drug
   # compartments.
   paper_specific_compartments <- c("s_noresp", "s_resp", "s_dropout")
-  paper_specific_parameters <- c(
-    "llambda01",
-    "llambda0d",
-    "llambda10",
-    "llambda1d"
-  )
+  paper_specific_parameters <- c("llambda01", "llambda0d", "llambda10", "llambda1d", "lscale_lambda")
 
   units <- list(
     time = "h",

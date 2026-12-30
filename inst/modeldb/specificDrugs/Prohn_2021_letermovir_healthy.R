@@ -169,6 +169,8 @@ Prohn_2021_letermovir_healthy <- function() {
     )
   )
 
+  paper_specific_parameters <- c("imag")
+
   ini({
     # ------------------------------------------------------------------
     # Structural parameters -- Prohn 2021 Table 2, "Estimate" column.

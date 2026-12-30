@@ -200,6 +200,8 @@ Kim_2026_zolpidem_dsst <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lt50_learn")
+
   ini({
     # ====================================================================
     # PHARMACOKINETIC LAYER -- FIXED FROM THE FINAL PK MODEL

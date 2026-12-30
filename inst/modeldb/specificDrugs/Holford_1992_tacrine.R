@@ -98,6 +98,8 @@ Holford_1992_tacrine <- function() {
     notes = "Pooled analysis of two clinical trials of identical design conducted under Parke-Davis sponsorship (US trial 970-01 led by Davis / Thal and the Tacrine Collaborative Study group; French trial 970-04 led by Forette and the French Tacrine Study group). Outcome was ADAS-cog (cognitive subscale of Alzheimer's Disease Assessment Scale, 0-70). The model accommodates titration sequences (placebo / 40 / 80 mg/day in three orderings labeled tacseq114, tacseq214, tacseq314) and does not require all patients to complete all phases; the full tacalll4 analysis dataset pools all phases and protocols. Observation period up to 5 months per subject."
   )
 
+  paper_specific_parameters <- c("lt12eqa", "lt12eqp", "lt12elp", "lt12tolp")
+
   ini({
     # Disease-progression structural parameters
     # Source: Holford 1992 Table 2 'Full data set parameter estimates'

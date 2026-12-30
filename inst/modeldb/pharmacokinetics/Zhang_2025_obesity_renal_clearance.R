@@ -118,10 +118,7 @@ Zhang_2025_obesity_renal_clearance <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "heart_rate",
-    "ptcpgk"
-  )
+  paper_specific_parameters <- c("heart_rate", "ptcpgk", "bmi_nw", "bind_aag", "rta")
 
   population <- list(
     species = "human",

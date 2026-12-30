@@ -76,7 +76,7 @@ Rognas_2025_bitopertin <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lfb")
+  paper_specific_parameters <- c("lfb", "mech_mch", "mech_kinpre", "mech_ktrpre", "mech_fb")
 
   compartmentData <- list(
     precursor1 = list(

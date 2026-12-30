@@ -48,7 +48,15 @@ Lin_2024_TB_multistate <- function() {
   )
   paper_specific_parameters <- c(
     "llambda23",
-    "llambda32"
+    "llambda32",
+    "lsa12",
+    "lpt12",
+    "lsw12",
+    "llambda14",
+    "llambda24",
+    "llambda25",
+    "lscale15",
+    "lshape15"
   )
 
   units <- list(

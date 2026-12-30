@@ -89,6 +89,8 @@ Vorontsova_2022_misoprostol <- function() {
     notes = "PK substudy nested within the IMPROVE randomized triple-masked placebo-controlled noninferiority trial of buccal vs vaginal misoprostol for labor induction at term. Fifty women initially enrolled; three excluded (two vaginal-arm subjects expulsed the tablet shortly after placement; one subject was withdrawn shortly after the first dose at provider request); 47 analyzed (24 buccal, 23 vaginal). MPA quantified by LC-MS/MS at the IU Simon Cancer Center CPAC Laboratory (LOQ = 0.3 pg/mL; three BLQ observations after the initial dose excluded); 469 plasma MPA observations retained. NONMEM 7.5 FOCEI, PsN, Pirana 3.0.0; R 3.5.3 for data management and diagnostics. Bootstrap resampling n = 200 for parameter precision; VPC n = 200 stratified by route."
   )
 
+  paper_specific_parameters <- c("lfvb")
+
   ini({
     # Structural PK parameters -- Vorontsova 2022 Table 2 "Population parameter
     # estimates" NONMEM final Estimate column. Table caption unit conventions

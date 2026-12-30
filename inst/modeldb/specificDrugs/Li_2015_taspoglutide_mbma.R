@@ -168,6 +168,8 @@ Li_2015_taspoglutide_mbma <- function() {
   # ============================================================================
   paper_specific_compartments <- c("fpg_drug")
 
+  paper_specific_parameters <- c("dmax_f", "lkdrug_f", "dmax_hb", "lkdrug_hb")
+
   ini({
     # ----- FPG endpoint: placebo structural parameters (fixed in final model) -----
     pmax_f <- fixed(-0.371)

@@ -77,6 +77,8 @@ Harrold_2020_radiation_neutropenia <- function() {
     notes = "Two pivotal NHP studies: filgrastim pivotal (n = 22 placebo + n = 24 drug = 46; reference 14) and pegfilgrastim pivotal (n = 23 placebo + n = 23 drug = 46; reference 13). Median baseline ANC differs between studies (filgrastim 4.78, pegfilgrastim 1.77 x 10^9 cells/L; Table I and Results). Only the filgrastim pivotal study had female subjects (n = 4 per cohort). The ANC response model was fit to the combined 1346 placebo measurements; the OS model was fit separately per study (5000 bootstrap draws for the OS model)."
   )
 
+  paper_specific_parameters <- c("lambda_bc_filg", "lambda_bc_peg")
+
   ini({
     # ----------------------------------------------------------------------
     # ANC response model (Table II of Harrold 2020).

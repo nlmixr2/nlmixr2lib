@@ -63,7 +63,7 @@ Khera_2024_dyp688_human <- function() {
     notes = "No human data were used to build this model: every parameter is scaled from the cynomolgus monkey fit (Khera 2024 Table 5). The authors overlaid the projection on interim clinical PK from 12 patients at 8 mg/kg (data cut-off 8 Sept 2023; Figure 6)."
   )
 
-  paper_specific_parameters <- c("f_inactive_adc")
+  paper_specific_parameters <- c("f_inactive_adc", "xfr")
 
   ini({
     # Khera 2024 Table 5 'Predicted Human PK Median', from the cynomolgus

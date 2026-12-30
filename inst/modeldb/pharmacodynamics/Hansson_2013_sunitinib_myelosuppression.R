@@ -117,6 +117,8 @@ Hansson_2013_sunitinib_myelosuppression <- function() {
     notes = "n_subjects = 303 reported in Hansson 2013 e85 Methods ('analyzed data were from four clinical trials in phases I-III, which comprised patients with imatinib-resistant malignant GIST treated with sunitinib... totaling 303 patients'). Per-cohort baseline demographics (age, weight, sex, race) are not transcribed in the paper; the cohort breakdown by study is from Table 1."
   )
 
+  paper_specific_parameters <- c("lanc0", "lanc_emax", "lanc_ec50")
+
   ini({
     # ------------------------------------------------------------------
     # Structural PD parameters from Hansson 2013 e85 Table 2 'Myelosuppression

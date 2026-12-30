@@ -121,6 +121,39 @@ Wu_2009_vegf_svegfr1_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "vol_calf",
+    "kav_norm",
+    "kav_calf",
+    "kav_blood",
+    "esav_norm",
+    "esav_calf",
+    "kc_r1_n1_norm",
+    "kc_r1_n1_calf",
+    "kdissoc_r1_n1",
+    "kc_n1_vr2_norm",
+    "kc_n1_vr2_calf",
+    "kc_r2_vn1_norm",
+    "kc_r2_vn1_calf",
+    "r1tot_norm",
+    "r1tot_calf",
+    "r2tot_norm",
+    "r2tot_calf",
+    "n1tot_norm",
+    "n1tot_calf",
+    "ecmtot_norm",
+    "ecmtot_calf",
+    "ebmtot_norm",
+    "ebmtot_calf",
+    "pbmtot_norm",
+    "pbmtot_calf",
+    "kcl_v",
+    "kcl_sr1",
+    "kcl_v_sr1",
+    "gamma_norm",
+    "gamma_calf"
+  )
+
   ini({
     # All values are literature-derived or calibrated (Wu 2009 Methods
     # section 3, Tables 1-11); none was estimated from individual data, so

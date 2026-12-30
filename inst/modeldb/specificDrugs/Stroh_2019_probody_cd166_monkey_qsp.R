@@ -42,7 +42,11 @@ Stroh_2019_probody_cd166_monkey_qsp <- function() {
     "lk_cleavage_mask",
     "lkoff_cd166",
     "lkon_cd166",
-    "lkon_cd166_bivalent"
+    "lkon_cd166_bivalent",
+    "ksynr_central",
+    "lksynr_peripheral",
+    "lkopen",
+    "lkmask"
   )
 
   compartmentData <- list(

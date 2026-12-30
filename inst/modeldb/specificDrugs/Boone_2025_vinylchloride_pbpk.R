@@ -91,6 +91,16 @@ Boone_2025_vinylchloride_pbpk <- function() {
 
   paper_specific_compartments <- c("a_dermal_eliminated")
 
+  paper_specific_parameters <- c(
+    "f_alveolar",
+    "dose_oral",
+    "drink_time",
+    "drink_interval",
+    "conc_water",
+    "skin_time",
+    "skin_interval"
+  )
+
   ini({
     # =====================================================================
     # Physiological parameters -- Supplementary Berkeley Madonna listing.

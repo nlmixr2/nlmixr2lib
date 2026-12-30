@@ -7,7 +7,7 @@ Laffont_2024_nalmefene <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("lalag1")
+  paper_specific_parameters <- c("lalag1", "linka", "linfk0")
 
   compartmentData <- list(
     depot = list(analyte = "nalmefene", units = "mg", specimen = "administration site", verified = FALSE),

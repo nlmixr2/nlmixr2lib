@@ -81,7 +81,7 @@ Zitzmann_2026_bemnifosbuvir <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lkappa", "lk_assembly_secretion")
+  paper_specific_parameters <- c("lkappa", "lk_assembly_secretion", "gamma_rc")
 
   population <- list(
     species = "human",

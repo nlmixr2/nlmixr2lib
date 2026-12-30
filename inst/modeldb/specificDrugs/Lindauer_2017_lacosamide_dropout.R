@@ -59,6 +59,8 @@ Lindauer_2017_lacosamide_dropout <- function() {
     notes = "Randomised 883 patients (LCM 443, CBZ-CR 440) analysed for dropout. 205 dropped out for reasons other than lack of efficacy (LCM 111, CBZ-CR 94). Baseline demographics from Lindauer 2017 Table 1. Dropout model was originally developed on the historic N01061 dataset (comparing levetiracetam and CBZ-CR; NCT00150735) and re-estimated on SP0993 as described in Lindauer 2017 Section 2.2 'Modeling Strategy and Software'."
   )
 
+  paper_specific_parameters <- c("bp1_drop", "dbp2_drop", "dbp3_drop", "dbp4_drop", "lk3_drop", "lk4_drop", "lk5_drop")
+
   ini({
     # ----------------------------------------------------------------------
     # Final estimates from Lindauer 2017 Table 2 'Parameter estimates for

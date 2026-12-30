@@ -245,6 +245,8 @@ Wojciechowski_2025_fidanacogeneElaparvovec <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lktau")
+
   ini({
     # FIX disposition (nonacog alfa stage; Table 2). Volumes and clearances in L
     # as reported; converted to dL in model() as in run57.mod (10 * THETA).

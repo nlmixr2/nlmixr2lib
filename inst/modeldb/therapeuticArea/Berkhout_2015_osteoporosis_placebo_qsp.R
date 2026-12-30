@@ -193,6 +193,26 @@ Berkhout_2015_osteoporosis_placebo_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "zs",
+    "k_estrogen",
+    "d_a",
+    "b_baseline",
+    "k_ca_onset",
+    "k_ca_offset",
+    "ntx_0",
+    "bsap_0",
+    "k_bsap0",
+    "bmd_ls_0",
+    "bmd_th_0",
+    "k_in_ls",
+    "k_in_th",
+    "bmi_frac_ls",
+    "bmi_frac_th",
+    "d_aob",
+    "d_aoc"
+  )
+
   ini({
     # =====================================================================
     # SYSTEM-RELATED PARAMETERS (all fixed to the tibolone-study estimates;

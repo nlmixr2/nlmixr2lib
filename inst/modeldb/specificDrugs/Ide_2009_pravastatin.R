@@ -97,6 +97,8 @@ Ide_2009_pravastatin <- function() {
   #   similar reasons).
   # * `tg` parameter. Encoded as `ltg` (log-transformed gallbladder-emptying
   #   time). Not in the canonical PK-parameter register; paper-named.
+  paper_specific_parameters <- c("ltg")
+
   ini({
     # Erlang absorption (Ide 2009 Table II, Final Model).
     # Mean transit time MTT and number of transit compartments N_depot = 8

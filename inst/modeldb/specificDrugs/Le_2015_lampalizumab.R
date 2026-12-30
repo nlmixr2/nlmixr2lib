@@ -55,6 +55,8 @@ Le_2015_lampalizumab <- function() {
     notes = "Detailed baseline demographics (weight, race, exact age distribution) reside in Supplemental Table 1 of the source paper, which was not available when this model was built. The systemic PK dataset spans all 117 subjects; the ocular subset has 21 subjects with aqueous humor samples."
   )
 
+  paper_specific_parameters <- c("lkoutc", "lfactor_assay_correction", "lkoutt")
+
   ini({
     # ------------------------------------------------------------------
     # Ocular structural parameters (typical values for 80-yr-old male).

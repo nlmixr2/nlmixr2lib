@@ -251,6 +251,8 @@ Bhagunde_2026_lecanemab_gfap <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lprog")
+
   ini({
     # ---------------------------------------------------------------- #
     # Layer 1 -- lecanemab population PK (two-compartment, zero-order   #

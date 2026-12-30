@@ -66,6 +66,8 @@ Chang_2021_natalizumab_cel_count <- function() {
     notes = "Fitted to RESTORE weeks 4, 8, 12 and 16 (Chang 2021 Methods). External validation against REFINE (NCT01405820) every-4-week (n = 51) and every-12-week (n = 45) arms through week 24 (Chang 2021 Table 1)."
   )
 
+  paper_specific_parameters <- c("lcel_ro0")
+
   ini({
     # Chang 2021 Results, Modeling Results: 'The estimates (+/- SE) for the
     # model parameter were beta0 = 1.22 +/- 0.36 and beta1 = -0.13 +/- 0.02

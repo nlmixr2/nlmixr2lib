@@ -45,6 +45,8 @@ Kretsos_2014_olokizumab <- function() {
     notes = "Trial NCT01009242. Sponsor UCB Pharma. Cohort 1 (n=27 randomized = 18 active + 9 placebo across two i.v. doses + one s.c. dose plus three additional subjects); Cohort 2 (n=12 = 9 active 3 mg/kg s.c. + 3 placebo s.c.). 18 Cohort-1 patients with at least 4 weeks postdose data fed the first interim analysis. All available Cohort-1 and Cohort-2 data fed the second interim and final analyses. Drug development codename: CDP6038."
   )
 
+  paper_specific_parameters <- c("lendo")
+
   ini({
     # === Structural PK parameters (Kretsos 2014 Table 1, Final column) ===
     lcl      <- log(0.168);    label("Linear clearance CL (L/day)")                                  # Kretsos 2014 Table 1 Final: CL = 0.168 L/day (%RSE 3.85)

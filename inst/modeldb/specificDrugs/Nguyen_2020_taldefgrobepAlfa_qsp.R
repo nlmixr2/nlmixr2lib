@@ -219,6 +219,21 @@ Nguyen_2020_taldefgrobepAlfa_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "vpituitary",
+    "lf_muscle",
+    "lf_pituitary",
+    "lf_other",
+    "kcleave_ppmyo_muscle",
+    "kcleave_ppmyo_plasma",
+    "sigma_is_myo",
+    "kcleave_ppact",
+    "sigma_is_act",
+    "sigma_is_drug",
+    "ro50_muscle",
+    "ro50_fsh"
+  )
+
   ini({
     # ---- System physiology (Table 1) --------------------------------------
     v_plasma <- fixed(3.126); label("Plasma volume (L)") # Table 1 V_plasma = 3.126 L (Shah 2012)

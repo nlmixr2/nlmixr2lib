@@ -9,7 +9,16 @@ Han_2018_methionineMetabolismCycle <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lkhc", "lk_hcyhep_hcy", "lk_methep_sam", "lk_sah_hcyhep", "lk_met_methep")
+  paper_specific_parameters <- c(
+    "lkhc",
+    "lk_hcyhep_hcy",
+    "lk_methep_sam",
+    "lk_sah_hcyhep",
+    "lk_met_methep",
+    "lkmc",
+    "lkhm",
+    "lk_homocysteine_plasma_liver"
+  )
 
   compartmentData <- list(
     met = list(analyte = "methionine", units = NA_character_, specimen = "plasma", verified = FALSE),

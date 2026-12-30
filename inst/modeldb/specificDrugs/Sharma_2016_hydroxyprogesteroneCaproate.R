@@ -13,10 +13,7 @@ Sharma_2016_hydroxyprogesteroneCaproate <- function() {
   units <- list(time = "day", dosing = "mg", concentration = "ng/mL")
 
   paper_specific_compartments <- c("fetal")
-  paper_specific_parameters <- c(
-    "lk_fetal_central",
-    "scale_etalvc"
-  )
+  paper_specific_parameters <- c("lk_fetal_central", "scale_etalvc", "lkmf")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the

@@ -91,6 +91,13 @@ Kang_2023_artesunate_hamster_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lk_trachea_lung",
+    "lk_lung_trachea",
+    "lk_trachea_lung_dihydroart",
+    "lk_lung_trachea_dihydroart"
+  )
+
   ini({
     # Fitted biochemical parameters of Kang 2023 Table 2, "Artesunate and
     # dihydroartemisinin" block. The paper reports point estimates only;

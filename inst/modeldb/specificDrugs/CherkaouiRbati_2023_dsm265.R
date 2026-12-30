@@ -102,7 +102,7 @@ CherkaouiRbati_2023_dsm265 <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lt50_release_liver")
+  paper_specific_parameters <- c("lt50_release_liver", "lsigtliver", "lrhogr", "lrhoec50")
 
   ini({
     # -----------------------------------------------------------------------

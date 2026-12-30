@@ -59,6 +59,8 @@ Zhang_2011_nutlin3a <- function() {
 
   paper_specific_compartments <- c("res_vasc")
 
+  paper_specific_parameters <- c("lpa_res")
+
   ini({
     # Estimated structural PBPK parameters (Table 2). Units are not stated in
     # the paper; the values are encoded in mass-based units (mg, mg/L, L/h)

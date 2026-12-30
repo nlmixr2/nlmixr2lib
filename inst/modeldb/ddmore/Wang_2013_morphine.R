@@ -86,6 +86,8 @@ Wang_2013_morphine <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkmin", "lkhal")
+
   ini({
     # ----- Bodyweight-dependent exponent (BDE) on CL -----
     # KBDE = (KDEC + (KMAX - KDEC)) - KDEC * WT^GAMMA / (KHAL^GAMMA + WT^GAMMA).

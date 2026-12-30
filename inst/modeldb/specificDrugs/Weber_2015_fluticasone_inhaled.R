@@ -27,7 +27,7 @@ Weber_2015_fluticasone_inhaled <- function() {
   )
   vignette <- "Weber_2015_fluticasone_inhaled"
   paper_specific_compartments <- c("LC1", "LC2", "LP1", "LP2")
-  paper_specific_parameters <- c("lk_dissolution_lung")
+  paper_specific_parameters <- c("lk_dissolution_lung", "logitflung", "logitfc", "lkmuc", "lkpulc", "lkpulp")
 
   dosing <- c("LC1", "LP1")
 

@@ -71,6 +71,37 @@ Chauzy_2019_aztreonam_avibactam <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "fmut_s1",
+    "fmut_s12",
+    "fmut_s15",
+    "fmut_s16",
+    "ec50a_atm_s1",
+    "ec50a_atm_s12",
+    "ec50a_atm_s15",
+    "ec50a_atm_s16",
+    "ec50b_atm_s1",
+    "ec50b_atm_s12",
+    "ec50b_atm_s15",
+    "ec50b_atm_s16",
+    "alpha_s1",
+    "alpha_s12",
+    "alpha_s15",
+    "alpha_s16",
+    "beta_s1",
+    "beta_s12",
+    "beta_s15",
+    "beta_s16",
+    "resfac_s1",
+    "resfac_s12",
+    "resfac_s15",
+    "resfac_s16",
+    "degmin_s1",
+    "degmin_s12",
+    "degmin_s15",
+    "degmin_s16"
+  )
+
   ini({
     # --- Parameters shared by the four strains (Table 2; Code $THETA 5-6) ---
     log10_cfumax <- 8.44; label("Maximum bacterial population size supported by the system (log10 CFU/mL)") # Table 2: Nmax 8.44 (RSE 0.27%), all strains; Code THETA(5) LGNMAX

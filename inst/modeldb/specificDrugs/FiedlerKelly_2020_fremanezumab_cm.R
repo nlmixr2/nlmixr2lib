@@ -54,6 +54,8 @@ FiedlerKelly_2020_fremanezumab_cm <- function() {
 
   paper_specific_compartments <- c("ms_headache_days")
 
+  paper_specific_parameters <- c("max_plc_cm", "t50_plc", "logitdrug_int", "ldrug_exp")
+
   ini({
     # ----------------------------------------------------------------------
     # Final exposure-response parameters for monthly moderate-to-severe

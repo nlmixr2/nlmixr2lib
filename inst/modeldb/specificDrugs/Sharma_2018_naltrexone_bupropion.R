@@ -72,7 +72,7 @@ Sharma_2018_naltrexone_bupropion <- function() {
     notes = "Baseline characteristics per Sharma 2018 Table 1 (pooled across all six trials and stratified per trial). For model development only 5 trials (1, 2, 4, 5, 6) were used; trial NB-301 (study 3) was held out as the external evaluation dataset and is reported only as a validation cohort (Sharma 2018 Methods -- 'For model development only 5 studies were used, and BW data from study NB-301 were kept aside as external model evaluation data set'). 21,488 observed BW measurements over 20-65 weeks. All subjects received lifestyle intervention (hypocaloric diet -500 to -1500 kcal/day plus increased physical activity >= 30-min walk x 3/week). The original analysis was run in Monolix 4.3.3 (SAEM)."
   )
 
-  paper_specific_parameters <- c("lk_loss_lsi")
+  paper_specific_parameters <- c("lk_loss_lsi", "ldstim")
 
   ini({
     # ----- Structural parameters (Sharma 2018 Table 2, "DTPD Model" column, nondiabetic / White-Asian reference) -----

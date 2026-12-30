@@ -11,10 +11,7 @@ Kaushal_2024_mRNA0184_cyno <- function() {
   )
   vignette <- "Kaushal_2024_mRNA0184"
   paper_specific_compartments <- c("rel2vlk", "rel2vlk_p")
-  paper_specific_parameters <- c(
-    "lcl20",
-    "lcl_rel2vlk"
-  )
+  paper_specific_parameters <- c("lcl20", "lcl_rel2vlk", "lcl12", "lcl23", "lkprot")
 
   units <- list(
     time = "h",

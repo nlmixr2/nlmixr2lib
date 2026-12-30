@@ -7,7 +7,7 @@ Nanga_2019_tacrolimus_metaanalysis <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("pod50_cl")
+  paper_specific_parameters <- c("pod50_cl", "sigm_cl")
 
   compartmentData <- list(
     depot = list(analyte = "tacrolimus metaanalysis", units = "mg", specimen = "administration site", verified = FALSE),

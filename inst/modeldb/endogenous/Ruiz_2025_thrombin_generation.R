@@ -89,6 +89,8 @@ Ruiz_2025_thrombin_generation <- function() {
     notes = "Thrombin generation and coagulation-factor data from Menezes et al. (Ruiz 2025 Methods 'Research data'); baseline factors in Table 1. No age, weight or sex data are reported."
   )
 
+  paper_specific_parameters <- c("tf0")
+
   ini({
     # Assay input. Methods: 'a final concentration of 5 pM of recombinant tissue
     # factor', i.e. 0.005 nM in the model's nM concentration units.

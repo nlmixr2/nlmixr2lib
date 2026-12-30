@@ -76,7 +76,24 @@ Bosch_2022_liraglutide_qsp <- function() {
     "lvcglp",
     "lvcins",
     "lvpgip",
-    "lvpglc"
+    "lvpglc",
+    "lclglc_t2dm",
+    "lclglci_t2dm",
+    "lvmglp",
+    "lkmglp",
+    "fdglp",
+    "fdglp_2",
+    "fdgip",
+    "fdglg",
+    "glcins_s",
+    "pow_2h",
+    "pow_2l",
+    "pow_3",
+    "pow_4",
+    "lkadrug",
+    "lcldrug_kg",
+    "lvcdrug_kg",
+    "lbslglc"
   )
 
   units <- list(

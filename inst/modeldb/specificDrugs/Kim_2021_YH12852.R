@@ -137,6 +137,8 @@ Kim_2021_YH12852 <- function() {
     notes = "Randomized, double-blind, placebo-controlled phase I/IIa trial NCT02538367. The multiple-dose (MD) cohort received 0.3-3 mg and the multiple-low-dose (MLD) cohort 0.05 or 0.1 mg. The GEBT was done in the MLD cohort at baseline and on Day 7, with breath samples 45-240 min after the meal. Baseline demographics are in Kim 2021 Table 2. The plasma LLOQ was 30 pg/mL."
   )
 
+  paper_specific_parameters <- c("lf13c", "lk13c", "lslp_kge")
+
   ini({
     # ---- PK (Kim 2021 Table 1, final PK-PD model) ---------------------------
     lcl <- log(88.8)

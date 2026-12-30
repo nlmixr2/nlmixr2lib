@@ -64,6 +64,8 @@ Pelligand_2020_torasemide_dog <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkres_on", "lkres_off", "lres_thres")
+
   ini({
     # ---- PK (Table 2) --------------------------------------------------------
     lfdepot <- fixed(log(0.98))

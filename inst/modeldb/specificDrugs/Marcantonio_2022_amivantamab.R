@@ -83,6 +83,22 @@ Marcantonio_2022_amivantamab <- function() {
     notes = "See Marcantonio 2022 trastuzumab and panitumumab siblings for shared 2-cpt anti-receptor structure."
   )
 
+  paper_specific_parameters <- c(
+    "lkclear_ab",
+    "r1_conc_c",
+    "r1_conc_p",
+    "r2_conc_c",
+    "r2_conc_p",
+    "s2_conc_c",
+    "s2_conc_p",
+    "lkclear_r1",
+    "lkclear_r2",
+    "lkclear_s2",
+    "tdist_ab_hr",
+    "pdist_ab",
+    "tdist_s2_hr"
+  )
+
   ini({
     lka       <- fixed(log(log(2) / 2.5));         label("First-order SC absorption placeholder rate constant; unused for IV dosing (1/day)")     # Assess default
     lkclear_ab <- fixed(log(log(2) / 11));          label("First-order amivantamab elimination rate constant; from t1/2 = 11 days (1/day)")        # Marcantonio 2022 Table 4 Amivantamab Half-Life (Rybrevant USPI)

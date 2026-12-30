@@ -164,6 +164,8 @@ Jung_2024_clopidogrel <- function() {
     notes = "Prospective phase I trial, IRB 4-2019-0740, NCT04171687. Estimation in MonolixSuite 2021R2 with the SAEM algorithm; simulations in Simulx 2021R2. Assay LLOQs 0.09 ng/mL (clopidogrel), 0.3 ng/mL (H4) and 50 ng/mL (carboxylic acid); calibration ranges 0.09-10, 0.3-50 and 50-5000 ng/mL respectively. PRU by the VerifyNow P2Y12 assay (Accumetrics) on citrated whole blood analysed within 4 h of collection. Baseline PRU was 207.41 +/- 23.60 (EM), 199.83 +/- 28.60 (IM) and 207.50 +/- 33.48 (PM). Covariates screened and rejected are recorded in `covariatesDataExcluded`."
   )
 
+  paper_specific_parameters <- c("logitfm1", "logitfm2")
+
   ini({
     # ==================================================================
     # CLOPIDOGREL (PARENT) STRUCTURAL PARAMETERS

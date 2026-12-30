@@ -105,6 +105,8 @@ Kandala_2022_covid19Vaccine_calibrated_mbma <- function() {
   # the paper propagates uncertainty by sampling the variance-covariance
   # matrix rather than through model-level variability.
   # ==========================================================================
+  paper_specific_parameters <- c("log10_viral_load_max", "vlmin", "fc")
+
   ini({
     log10_viral_load_max <- 4.86
     label("Maximum log10 post-challenge peak viral load from the RM MBMA; VLmax (log10 copies)")  # Kandala 2022 Table 2, row 'VLmax': 4.86

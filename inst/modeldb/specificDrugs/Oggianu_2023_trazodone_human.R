@@ -123,6 +123,8 @@ Oggianu_2023_trazodone_human <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lstim")
+
   ini({
     # --- Trazodone PK in humans (Oggianu 2023 Supplementary Table S2) ----
     lcl <- log(9.86); label("Apparent clearance CL/F (L/h)") # Table S2 CL/F = 9.86 L/h

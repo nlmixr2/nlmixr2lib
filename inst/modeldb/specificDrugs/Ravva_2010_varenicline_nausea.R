@@ -110,7 +110,7 @@ Ravva_2010_varenicline_nausea <- function() {
     )
   )
 
-  paper_specific_parameters <- c("base_logit")
+  paper_specific_parameters <- c("base_logit", "logit_week_amp", "logit_week_kdes")
 
   population <- list(
     species = "human",

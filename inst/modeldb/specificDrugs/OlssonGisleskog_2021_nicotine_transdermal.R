@@ -112,6 +112,8 @@ OlssonGisleskog_2021_nicotine_transdermal <- function() {
     notes = "Olsson Gisleskog 2021 Table 1 (transdermal patch row) and Table 2 (Transdermal column)."
   )
 
+  paper_specific_parameters <- c("logitfrdur_nicorette", "logitfrdur_invisipatch")
+
   ini({
     # Disposition fixed to the IV model (ESM transdermal control stream
     # $THETA ... FIX; Table 3).

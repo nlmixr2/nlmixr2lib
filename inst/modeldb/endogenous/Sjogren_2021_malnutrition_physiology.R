@@ -136,6 +136,57 @@ Sjogren_2021_malnutrition_physiology <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "psp_bone_mild",
+    "psp_bone_mod",
+    "psp_bone_sev",
+    "psp_brain_mild",
+    "psp_brain_mod",
+    "psp_brain_sev",
+    "psp_fat_mild",
+    "psp_fat_mod",
+    "psp_fat_sev",
+    "psp_lean_organ_mild",
+    "psp_lean_organ_mod",
+    "psp_lean_organ_sev",
+    "psp_heart_mild",
+    "psp_heart_mod",
+    "psp_heart_sev",
+    "psp_kidney_mild",
+    "psp_kidney_mod",
+    "psp_kidney_sev",
+    "psp_liver_mild",
+    "psp_liver_mod",
+    "psp_liver_sev",
+    "psp_muscle_mild",
+    "psp_muscle_mod",
+    "psp_muscle_sev",
+    "psp_pancreas_mild",
+    "psp_pancreas_mod",
+    "psp_pancreas_sev",
+    "psp_skin_mild",
+    "psp_skin_mod",
+    "psp_skin_sev",
+    "psp_spleen_mild",
+    "psp_spleen_mod",
+    "psp_spleen_sev",
+    "psp_blood_arterial_mild",
+    "psp_blood_arterial_mod",
+    "psp_blood_arterial_sev",
+    "psp_blood_venous_mild",
+    "psp_blood_venous_mod",
+    "psp_blood_venous_sev",
+    "psp_blood_portal_mild",
+    "psp_blood_portal_mod",
+    "psp_blood_portal_sev",
+    "psp_plasma_protein_mild",
+    "psp_plasma_protein_mod",
+    "psp_plasma_protein_sev",
+    "psp_hct_mild",
+    "psp_hct_mod",
+    "psp_hct_sev"
+  )
+
   ini({
     # -----------------------------------------------------------------
     # Sjogren 2021 Table 2 ('Derived physiological scaling parameters

@@ -85,6 +85,8 @@ Walsh_2024_buprenorphine_desireToUse <- function() {
 
   paper_specific_compartments <- c("desiretousevas")
 
+  paper_specific_parameters <- c("lambda_base")
+
   ini({
     # =====================================================================
     # Structural parameters. Walsh 2024 Supplementary Table S3 ("Parameter

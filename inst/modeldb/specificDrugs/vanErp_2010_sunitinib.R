@@ -81,6 +81,8 @@ vanErp_2010_sunitinib <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ldeltaf")
+
   ini({
     # -----------------------------------------------------------------------
     # Sunitinib disposition -- van Erp 2011 Table 2 final-model estimates.

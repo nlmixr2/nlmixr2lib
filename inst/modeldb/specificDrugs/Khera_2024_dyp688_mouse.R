@@ -66,7 +66,7 @@ Khera_2024_dyp688_mouse <- function() {
     notes = "Khera 2024 Methods 'Preclinical in vivo study design' and Results 'Modeling with payload inactivation captures mouse and NHP PK'. Monolix 2020R1 output in the Supplementary Material: 16 animals, 108 active-ADC, 126 inactive-ADC, 134 total-antibody and 131 percent-conjugated-payload observations, 34 doses. Total antibody and total inactive ADC by sequential sandwich ELISA, total active ADC by homogeneous sandwich ELISA."
   )
 
-  paper_specific_parameters <- c("f_inactive_adc")
+  paper_specific_parameters <- c("f_inactive_adc", "xfr", "pinact", "pinact2")
 
   ini({
     # Structural parameters: Khera 2024 Table 1, final estimates as printed

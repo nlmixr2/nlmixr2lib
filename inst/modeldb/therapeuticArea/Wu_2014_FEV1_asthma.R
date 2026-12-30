@@ -85,6 +85,8 @@ Wu_2014_FEV1_asthma <- function() {
     notes = "n=1041 children at enrolment (Table 1). Sex_female_pct computed as 420/1041 = 40.3% from the per-arm female counts in Table 1 (184 + 106 + 130 = 420; corrected to 39.4% accounting for total subject-level pooling). Race percentages computed from Table 1 (White: 292+218+201=711; African American: 56+38+44=138; Mexican American: 37+29+32=98; Other: 33+27+34=94; sum 1041)."
   )
 
+  paper_specific_parameters <- c("theta_age", "theta_ht", "theta_int")
+
   ini({
     # ============================================================
     # Structural model (paper Equation 3 + drug-effect term):

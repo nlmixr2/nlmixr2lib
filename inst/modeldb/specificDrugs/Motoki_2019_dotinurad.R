@@ -57,6 +57,8 @@ Motoki_2019_dotinurad <- function() {
     notes = "Model building used the single ascending dose study (54 subjects, 6 active + 3 placebo per dose level; NCT02348307). The multiple ascending dose study (18 subjects, 6 active + 3 placebo per dose; NCT02348333) was held out for external validation of the SUA prediction (Motoki 2019 Figure 4). PK parameters were estimated with Phoenix WinNonlin; VdUA was the mean of individual calculations in 35 dotinurad-treated subjects (Eq. 4), freabs the mean in 18 placebo subjects (Eq. 9), and Emax / EC50 a WinNonlin simple Emax fit of interval-wise effect on CLRUA versus mean Cp."
   )
 
+  paper_specific_parameters <- c("f_reab_urate")
+
   ini({
     # Dotinurad PK (Motoki 2019 Table 3; fasted single-dose data)
     lka <- log(0.770); label("Dotinurad absorption rate constant Ka (1/h)") # Table 3: Ka 0.770 /h (14.2% CV)

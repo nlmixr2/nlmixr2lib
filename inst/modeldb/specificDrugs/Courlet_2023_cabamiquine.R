@@ -169,7 +169,7 @@ Courlet_2023_cabamiquine <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lt50_release_liver")
+  paper_specific_parameters <- c("lt50_release_liver", "lsigma_lb", "linoculum")
 
   ini({
     # =========================================================================

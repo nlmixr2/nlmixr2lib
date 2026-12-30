@@ -104,6 +104,8 @@ vanOs_2024_temocillin_isolmic4 <- function() {
     )
   )
 
+  paper_specific_parameters <- c("klin_res", "log10cfu0_s", "log10cfu0_ls", "log10cfu0_res", "log10cfu0_total")
+
   ini({
     # ---- Population pharmacokinetics, critically ill patients ---------------
     # Table 2, reproduced from Laterre et al. 2015. Not estimated in this paper,

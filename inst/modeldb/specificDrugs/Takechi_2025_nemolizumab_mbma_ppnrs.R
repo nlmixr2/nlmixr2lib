@@ -190,6 +190,8 @@ Takechi_2025_nemolizumab_mbma_ppnrs <- function() {
     )
   )
 
+  paper_specific_parameters <- c("edrug_nemolizumab", "edrug_dupilumab", "lkdrug_nemolizumab", "lkdrug_dupilumab")
+
   ini({
     # ========================================================================
     # All values are Takechi 2025 Table 4, 'PP-NRS' column.

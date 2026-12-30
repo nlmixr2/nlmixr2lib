@@ -44,7 +44,24 @@ vandenBerg_2021_uprifosbuvir_pbpk <- function() {
     "transit_gut_par",
     "pseudo_m4_gut"
   )
-  paper_specific_parameters <- c("lktr1")
+  paper_specific_parameters <- c(
+    "lktr1",
+    "fdos1_logit",
+    "frm5_logit",
+    "frm4_logit",
+    "lkm4g",
+    "lkm6g",
+    "lk2m5g",
+    "lkelm6g_50000",
+    "e_pow_kelm6g",
+    "lkunuc1",
+    "lkucxp",
+    "lkeluxp_50000",
+    "e_pow_keluxp",
+    "lkcnuc",
+    "lkcnuc2",
+    "lkelm6g_50000_cap"
+  )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the

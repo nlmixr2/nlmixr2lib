@@ -538,6 +538,35 @@ Guo_2025_imipenem_mucus <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "r_hyd",
+    "kboltz",
+    "visc_slope",
+    "visc_int",
+    "thick_mucus",
+    "mucin",
+    "dlog10b0_slab1",
+    "dlog10b0_slab2",
+    "dlog10b0_slab3",
+    "dlog10b0_slab4",
+    "dlog10b0_slab5",
+    "dlog10b0_slab6",
+    "dlog10b0_slab7",
+    "dlog10b0_slab8",
+    "dlog10b0_slab9",
+    "dlog10b0_slab10",
+    "dlog10b0_slab11",
+    "dlog10b0_slab12",
+    "dlog10b0_slab13",
+    "dlog10b0_slab14",
+    "dlog10b0_slab15",
+    "dlog10b0_slab16",
+    "dlog10b0_slab17",
+    "dlog10b0_slab18",
+    "dlog10b0_slab19",
+    "dlog10b0_slab20"
+  )
+
   ini({
     # Plasma PK of imipenem (Table S2, from van Hasselt 2016); converted from L/min to L/h
     lcl <- fixed(log(11.52)); label("Imipenem plasma clearance (L/h)") # Table S2 CL = 0.192 L/min x 60

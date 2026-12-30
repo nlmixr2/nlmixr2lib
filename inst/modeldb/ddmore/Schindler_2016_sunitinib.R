@@ -13,7 +13,13 @@ Schindler_2016_sunitinib <- function() {
   paper_specific_compartments <- c("suv1", "suv2", "suv3", "suv4", "suv5")
   paper_specific_parameters <- c(
     "lkkill",
-    "lk_resistance_on"
+    "lk_resistance_on",
+    "ldrug",
+    "llambh",
+    "alphh",
+    "llambd",
+    "alphd",
+    "theta_pred"
   )
 
   units <- list(time = "h", dosing = "mg", concentration = "n/a (non-PK outputs only: SUVmax unitless and SLD in mm)")

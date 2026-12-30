@@ -189,6 +189,15 @@ Storset_2024_risperidone <- function() {
     notes = "No body size or organ function data were available (Discussion)."
   )
 
+  paper_specific_parameters <- c(
+    "f_cyp2d6_star2g",
+    "f_cyp2d6_star35",
+    "f_cyp2d6_star2a",
+    "f_cyp2d6_star9",
+    "f_cyp2d6_star10",
+    "f_cyp2d6_star41"
+  )
+
   ini({
     lka <- fixed(log(2.01)); label("Absorption rate constant ka (1/h)") # Table 2: ka = 2.01 h-1 (fix), from literature [31]
     lvc <- log(333); label("Apparent volume of distribution of risperidone V/F (L)") # Table 2: V/F = 333 L (bootstrap 95% CI 177, 586)

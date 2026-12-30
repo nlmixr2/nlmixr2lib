@@ -39,7 +39,15 @@ Pandey_2023_hydroxyurea <- function() {
   paper_specific_compartments <- c("mcv", "hbf_intermediate", "hbf_mc")
   paper_specific_parameters <- c(
     "lkdeg_hbf",
-    "lkdeg_hbf_intermediate"
+    "lkdeg_hbf_intermediate",
+    "lkdsemax",
+    "lkdse50",
+    "lkte",
+    "lkdemax",
+    "lkde50",
+    "lkmmet",
+    "lkaf",
+    "lkaf50"
   )
 
   compartmentData <- list(

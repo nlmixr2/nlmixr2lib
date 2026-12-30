@@ -228,6 +228,17 @@ vanderGaag_2026_piflufolastat_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "phi_kid",
+    "fraex",
+    "aspec",
+    "fdens_tumor1",
+    "fdens_tumor2",
+    "xf_tumorrest",
+    "xr_tumorrest",
+    "rdens_parotid"
+  )
+
   ini({
     # ---- Drug-specific binding and renal handling (Table 1, piflufolastat) ----
     kon <- fixed(0.046); label("PSMA association rate constant (L/nmol/min)") # Table 1, k on = 0.046 L/nmol/min

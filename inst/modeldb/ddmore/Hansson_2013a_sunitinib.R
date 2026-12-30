@@ -19,7 +19,7 @@ Hansson_2013a_sunitinib <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("ldp_slope")
+  paper_specific_parameters <- c("ldp_slope", "lmrt_skit")
 
   compartmentData <- list(
     vegf = list(analyte = "VEGF", units = "mg", specimen = "plasma", verified = FALSE),

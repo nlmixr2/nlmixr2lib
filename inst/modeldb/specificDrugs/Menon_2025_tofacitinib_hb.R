@@ -69,6 +69,8 @@ Menon_2025_tofacitinib_hb <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lcprime")
+
   ini({
     lrbase <- log(13.8); label("Baseline hemoglobin R0 (g/dL)")  # Table 3, 'R0 (g/dL)' = 13.8 (%RSE 0.343)
     lkout <- log(0.014); label("First-order loss rate constant of hemoglobin (1/day)")  # Table 3, 'k out (day-1)' = 0.014 (%RSE 0.52)

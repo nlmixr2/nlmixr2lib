@@ -134,6 +134,8 @@ Muthukrishnan_2025_clazakizumab <- function() {
     )
   )
 
+  paper_specific_parameters <- c("manly_ic50")
+
   ini({
     # =====================================================================
     # PK structural parameters. Muthukrishnan 2025 Table 1 final serum

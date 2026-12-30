@@ -62,6 +62,20 @@ Feng_2019_ipilimumab <- function() {
     notes = "Analysis population is the 688 of the CA184-169 randomised patients for whom tumor burden data were available. Baseline LDH ratio to ULN median 1.0 (range 0.4-40.5). The paper's final tumor-dynamics model is TGD-Model 11 (mixture with three subpopulations, Cavg1 effect on TG, LDH effect on TG and TB0; BIC 6032.321, the reference model in Table S1), and it is the model encoded here. The companion overall-survival analysis is a semiparametric Cox proportional-hazards model (OS-Model 1 / S3) that is NOT encoded in this file because its nonparametric baseline hazard is not reported."
   )
 
+  paper_specific_parameters <- c(
+    "ltb0_fast",
+    "ltg_fast",
+    "lts_fast",
+    "ltb0_nogrow",
+    "lts_nogrow",
+    "ltbss_nogrow",
+    "ltb0_inter",
+    "ltg_inter",
+    "lts_inter",
+    "tp1",
+    "tp2"
+  )
+
   ini({
     # ---------------------------------------------------------------------
     # Structural typical values, Feng 2019 Table 2 "Estimate" column.

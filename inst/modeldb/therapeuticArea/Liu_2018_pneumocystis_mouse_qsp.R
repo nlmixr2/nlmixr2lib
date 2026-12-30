@@ -34,7 +34,7 @@ Liu_2018_pneumocystis_mouse_qsp <- function() {
   # are NOT bacterial MTP subpopulations (`fbugs` / `sbugs` / `nbugs`), which
   # partition one organism by growth rate rather than by life-cycle stage.
   paper_specific_compartments <- c("trophic", "asci")
-  paper_specific_parameters <- c("k_asci_trophic")
+  paper_specific_parameters <- c("k_asci_trophic", "kstro", "kdtro", "kta", "kdasci", "trophic0", "asci0")
 
   units <- list(
     time = "day",

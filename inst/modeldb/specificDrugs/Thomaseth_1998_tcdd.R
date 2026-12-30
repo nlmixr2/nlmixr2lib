@@ -111,6 +111,19 @@ Thomaseth_1998_tcdd <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "input",
+    "alpha_bmi",
+    "beta_bmi",
+    "kadipose1",
+    "kadipose0",
+    "fliverlean",
+    "flipadipose",
+    "flipliver",
+    "flipother",
+    "ladj0"
+  )
+
   ini({
     # -------------------------------------------------------------------
     # Estimated kinetic parameters (nonlinear mixed-effects, log-transformed

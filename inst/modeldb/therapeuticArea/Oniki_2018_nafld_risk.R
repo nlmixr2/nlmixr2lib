@@ -97,7 +97,7 @@ Oniki_2018_nafld_risk <- function() {
     )
   )
 
-  paper_specific_parameters <- c("base_logit")
+  paper_specific_parameters <- c("base_logit", "bmi50_m17", "logit_max_base")
 
   population <- list(
     species = "human",

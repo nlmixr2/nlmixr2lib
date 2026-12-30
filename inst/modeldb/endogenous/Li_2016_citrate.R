@@ -5,7 +5,7 @@ Li_2016_citrate <- function() {
   dosing <- c("depot", "central")
   units <- list(time = "min", dosing = "mmol/kg", concentration = "mmol/L")
 
-  paper_specific_parameters <- c("f_plasma_blood")
+  paper_specific_parameters <- c("f_plasma_blood", "f_nact")
 
   compartmentData <- list(
     depot = list(analyte = "citrate", units = "mmol/kg", specimen = "administration site", verified = TRUE),

@@ -72,6 +72,8 @@ Budha_2015_rg7652 <- function() {
     notes = "Sequential modelling: individual post-hoc PK parameters from the PK fit were used to drive the PD model. PK fit n = 60 (RG7652-treated subjects only); PD fit n = 80 (all subjects including placebo). The Table II PD parameter set tabulated here is the model in which the statin covariate acts on the screening-LDLc / Ksyn anchor (the main-text published estimates). A sensitivity 'statin model' that adds a second statin effect directly on Emax is described in the paper's Discussion and supplemental material but is not coded here."
   )
 
+  paper_specific_parameters <- c("lldlc")
+
   ini({
     # ----- PK structural parameters (Budha 2015 Table I final-model typical values) -----
     # Reference covariates: AGE = 47 years (median rounded from 46.5), WT = 80 kg

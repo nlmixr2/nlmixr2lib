@@ -137,6 +137,8 @@ Abrantes_2020_octocogAlfa <- function() {
     notes = "Post-hoc pooled analysis of LEOPOLD I (NCT01029340), LEOPOLD II (NCT01233258) and LEOPOLD kids (NCT01311648) (Abrantes 2020 Table 1, Table S1). Median bleeding observation period 12.0 months (range 3.08-13.1); 6 months in LEOPOLD kids. Eleven patients contributed PK only. PK and RTTCE components estimated simultaneously (IMPMAP, NONMEM 7.4.3); covariates added afterwards by FREM with the fixed effects fixed. The Abrantes 2019 forecasting study used the same 172 patients (51 aged < 12 years, 121 aged >= 12 years)."
   )
 
+  paper_specific_parameters <- c("llam05_haz", "llam20_haz")
+
   ini({
     # ------------------------------------------------------------------
     # PK (Abrantes 2020 Table 2; Abrantes 2019 Supplemental Text eq. 1-7).

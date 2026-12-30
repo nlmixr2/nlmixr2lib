@@ -71,6 +71,8 @@ oncology_sdm_lobo_2002 <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkng")
+
   ini({
     # Transit compartment model, Ehrlich ascites cells: Lobo 2002 Table 2 (page 9)
     # and Results text (page 7).

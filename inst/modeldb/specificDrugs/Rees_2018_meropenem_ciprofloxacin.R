@@ -71,6 +71,8 @@ Rees_2018_meropenem_ciprofloxacin <- function() {
     )
   )
 
+  paper_specific_parameters <- c("log10mf_mem", "kc50_ss_cip", "kc50_ri_cip", "kc50_ir_cip")
+
   ini({
     # --- Bacterial growth and subpopulations (Table 2, HFIM) ---
     log10_cfu0   <- 7.37;  label("Initial inoculum (log10 CFU/mL)")                                  # Table 2: Log10CFU0 = 7.37 (SE 2.53%)

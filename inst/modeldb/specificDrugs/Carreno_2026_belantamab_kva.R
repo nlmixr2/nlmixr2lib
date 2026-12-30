@@ -33,7 +33,14 @@ Carreno_2026_belantamab_kva <- function() {
   paper_specific_parameters <- c(
     "llambda10",
     "llambda21",
-    "llambda32"
+    "llambda32",
+    "lgnu",
+    "gmu",
+    "lgnd",
+    "gmd",
+    "cref_kva",
+    "gnu12_dreamm6",
+    "gmu12_dreamm6"
   )
 
   compartmentData <- list(

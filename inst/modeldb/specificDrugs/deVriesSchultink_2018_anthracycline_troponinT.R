@@ -69,6 +69,8 @@ deVriesSchultink_2018_anthracycline_troponinT <- function() {
     notes = "Cohort and patient characteristics from de Vries Schultink 2018 Table 1 (the 'troponin T measurements available' subset, n = 190 of 206). 4.6% of the 1230 troponin T observations were below the assay LLOQ (3 ng/L for the Roche Modular E hs-TnT assay); BLQ values were imputed as LLOQ/2 in the source dataset per Methods."
   )
 
+  paper_specific_parameters <- c("ltrp0")
+
   ini({
     # Structural parameters (de Vries Schultink 2018 Table 2, anthracycline-
     # troponin T model rows). The K-PD body amount compartment is named

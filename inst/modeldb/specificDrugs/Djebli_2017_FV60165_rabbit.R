@@ -37,6 +37,13 @@ Djebli_2017_FV60165_rabbit <- function() {
 
   paper_specific_compartments <- c("nasolacrimal_duct")
 
+  paper_specific_parameters <- c(
+    "lk_tear_nasolacrimal_duct_soln",
+    "lk_tear_nasolacrimal_duct_nanosusp",
+    "lk_tear_cornea",
+    "f_cl_cornea"
+  )
+
   ini({
     lfdepot <- log(0.300); label("Relative bioavailability into the tears F1; fraction of the dosed amount (fraction)") # Table 1 row 'F1' = 0.300
     lk_tear_nasolacrimal_duct_soln <- log(0.299); label("Tear-to-naso-lacrimal-duct rate constant k12, solution (1/h)") # Table 1 row 'k12 (h-1) solution' = 0.299

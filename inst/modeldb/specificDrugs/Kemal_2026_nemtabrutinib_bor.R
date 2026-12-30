@@ -104,6 +104,8 @@ Kemal_2026_nemtabrutinib_bor <- function() {
     notes = "The exposure-efficacy analysis set is the largest single-indication subset of the population PK analysis population: patients with a primary CLL/SLL diagnosis, available response data and available PK, who completed at least one treatment cycle. Patients who dropped out were retained, scored on whether they had attained PR or CR, with exposure computed over the time they remained in the study. Fitted by multivariate logistic regression in R v4.3.3 with a final AIC of 262.34."
   )
 
+  paper_specific_parameters <- c("logitbor")
+
   ini({
     # Every value below is printed in Table S4 of the Kemal 2026
     # supplement. No random effects and no residual-error parameter: the

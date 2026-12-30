@@ -86,6 +86,8 @@ Hansson_2013_sunitinib_os <- function() {
     notes = "Hansson 2013 e85 Methods: 'The underlying distribution of the observed survival data was evaluated by exponential, Weibull, log-logistic, extreme value, and Gompertz probability density functions.' The Weibull was selected as the baseline-hazard form. Censoring was described by a separate Weibull (lambdacens = 0.0019/week, alphacens = 1.27 per Table 2) applied in simulations. n_events = 163 reported in the paper text ('The median number of simulated events (n = 151, range: 126-176) was in accordance with the number of observed events (n = 163)')."
   )
 
+  paper_specific_parameters <- c("llamcens_haz", "lalfacens_haz")
+
   ini({
     # ----------------------------------------------------------------------
     # Final estimates from Hansson 2013 e85 Table 2 'Survival model' block.

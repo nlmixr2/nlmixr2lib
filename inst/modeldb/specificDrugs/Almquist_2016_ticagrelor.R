@@ -56,6 +56,8 @@ Almquist_2016_ticagrelor <- function() {
     notes = "Naive-pooled estimation in MATLAB (fminsearch) with maximum-likelihood multiplicative log-normal residual error; bootstrapping (N = 300) for parameter uncertainty. Final parameter values from Table 1 'Estimated value' column (refined model)."
   )
 
+  paper_specific_parameters <- c("f_unbound")
+
   ini({
     # Plasma and tissue volumes (body-weight-normalised, L/kg).
     # V (plasma) is fixed to the standard mouse plasma volume per Table 1.

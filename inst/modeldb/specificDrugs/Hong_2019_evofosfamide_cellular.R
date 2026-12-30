@@ -178,6 +178,26 @@ Hong_2019_evofosfamide_cellular <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "kmet0",
+    "kmemin_th302",
+    "kmemout_th302",
+    "kmemin_bripm",
+    "kmemout_bripm",
+    "kmemin_ipm",
+    "kmemout_ipm",
+    "kmemin_intm",
+    "kmemout_intm",
+    "rec_th302",
+    "rec_bripm",
+    "rec_intm",
+    "rec_ipm",
+    "ric_bripm",
+    "ric_intm",
+    "ric_ipm",
+    "auc10_th302"
+  )
+
   ini({
     # =====================================================================
     # Hong 2019 Supplementary Table S1 lists every parameter. The source

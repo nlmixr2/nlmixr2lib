@@ -63,7 +63,7 @@ Spinosa_2026_BITS7201A_mpbpk <- function() {
     "trimer_tight",
     "trimer_lymph"
   )
-  paper_specific_parameters <- c("lvleaky")
+  paper_specific_parameters <- c("lvleaky", "lvtight", "flymph_leaky", "flymph_tight")
 
   compartmentData <- list(
     depot = list(analyte = "BITS7201A", units = "mg", specimen = "administration site", verified = TRUE),

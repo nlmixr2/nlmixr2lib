@@ -134,6 +134,33 @@ Mohamed_2016_colistin_meropenem <- function() {
     notes = "In vitro pharmacodynamic model fit to time-kill experiments against Pseudomonas aeruginosa wild-type ATCC 27853 (BACT=2) and meropenem-resistant clinical isolate ARU552 (BACT=1). Static and dynamic cultures, with replicate-specific residual error. Final estimates from Output_real_ColistinMeropenem_interaction.lst (NONMEM7 LAPLACIAN evaluation, OBJV = 1997.721)."
   )
 
+  paper_specific_parameters <- c(
+    "kgp",
+    "slop1_col_aru",
+    "ec51_col_atcc",
+    "gamc_col",
+    "slopam_mero_atcc",
+    "ec53_mero_aru",
+    "gama_mero_atcc",
+    "gamp_mero_aru",
+    "kon51_col_atcc",
+    "kon52_col_aru",
+    "koffc_col",
+    "konca_col_atcc",
+    "koncp_col_aru",
+    "gam3c_col",
+    "koffm_mero",
+    "konma_mero_atcc",
+    "konmp_mero_aru",
+    "inter_atcc",
+    "inter_aru",
+    "neg_log10_mutf_atcc",
+    "concshift_mut",
+    "kg_decrease_atcc",
+    "kg_decrease_aru",
+    "kg_dyn_increase"
+  )
+
   ini({
     # Final estimates from Output_real_ColistinMeropenem_interaction.lst
     # FINAL PARAMETER ESTIMATE block (lines 855-857). All values match the

@@ -48,7 +48,12 @@ Gall_2023_doxorubicin_mouse <- function() {
     "slope_diarrhea_logistic",
     "gam",
     "scale_dose_central",
-    "k12"
+    "k12",
+    "kedoxo",
+    "kfromper",
+    "citss",
+    "kcitru",
+    "loss50"
   )
 
   units <- list(

@@ -113,6 +113,8 @@ VargasChristensen_2019_rfviii_rat <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lmax_cps", "lcps50")
+
   ini({
     # Structural PK. Table 1 reports CL = 28.7 mL/h and V = 9.9 mL for the
     # unbound rFVIII disposition; these are converted to L internally so

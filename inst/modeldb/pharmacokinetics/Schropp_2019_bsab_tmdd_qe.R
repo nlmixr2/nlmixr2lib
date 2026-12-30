@@ -21,7 +21,15 @@ Schropp_2019_bsab_tmdd_qe <- function() {
 
   paper_specific_parameters <- c(
     "lkd_target_a",
-    "lkd_target_b"
+    "lkd_target_b",
+    "lksyna",
+    "lkdega",
+    "lksynb",
+    "lkdegb",
+    "lkinta",
+    "lkintb",
+    "lkintab",
+    "kdum"
   )
 
   compartmentData <- list(

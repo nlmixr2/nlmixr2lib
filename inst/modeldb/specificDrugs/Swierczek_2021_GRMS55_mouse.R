@@ -127,6 +127,8 @@ Swierczek_2021_GRMS55_mouse <- function() {
     )
   )
 
+  paper_specific_parameters <- c("pow_tnf_alt", "pow_ifng_alt")
+
   ini({
     # PK -- Table 1(a). ADAPT 5 WLS on naive-pooled 50 + 100 mg/kg IP data.
     lka <- log(1.49)

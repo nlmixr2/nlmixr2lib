@@ -218,6 +218,15 @@ Elhefnawy_2023_recurrent_ischemic_stroke <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lh0_early_ris",
+    "lh0_late_ris",
+    "shape_early_ris",
+    "shape_late_ris",
+    "tbreak_scale_ris",
+    "tbreak_shape_ris"
+  )
+
   ini({
     # ==================================================================
     # All values are Elhefnawy 2023 Table 3, "Parameters of the final

@@ -52,6 +52,8 @@ Wang_2012_propofol <- function() {
     notes = "4,396 propofol plasma concentration observations contributed across the seven cohorts (Table I 'Samples c' column gives per-subject sample counts 4-21). Cohort sizes after exclusions (Table I): neonates 25, infants 20, toddlers 12, children 53, adolescents 14, female adults 24, healthy adult volunteers 24. Concentrations were logarithmically transformed and fitted simultaneously in NONMEM VI (FOCEI) because the concentration range across cohorts spanned more than 1,000 fold (Methods, 'Pharmacokinetic Modeling')."
   )
 
+  paper_specific_parameters <- c("k0_cl", "kmax_cl")
+
   ini({
     # Final PK model estimates (Wang 2012 Table IV). Time in minutes, dose in
     # mg, central-compartment concentration in mg/L (= ug/mL). The paper

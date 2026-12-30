@@ -141,6 +141,8 @@ Colin_2025_remimazolam_umss <- function() {
     notes = "Fitted in NONMEM 7.4 with the Laplacian method using the individual pharmacokinetic parameter approach (individual remimazolam / CNS 7054 parameters fixed from the PK step). Fentanyl was not measured; its concentrations were predicted from the Ginsberg 1996 model and the individual dosing history. A model with competitive antagonism by CNS 7054 gave the same objective function value with an IC50 more than 10-fold above the highest observed CNS 7054 concentration and was not retained. Estimates from Table 5."
   )
 
+  paper_specific_parameters <- c("ldec50_umss2", "ldec50_umss3", "ldec50_umss2_fentanyl", "ldec50_umss3_fentanyl")
+
   ini({
     # ---------------------------------------------------------------------
     # Remimazolam / CNS 7054 pharmacokinetic layer. The UMSS control stream

@@ -50,6 +50,8 @@ Chen_2021_luspatercept_hb_change <- function() {
 
   paper_specific_compartments <- c("d_hb")
 
+  paper_specific_parameters <- c("d_hb_ref")
+
   ini({
     # Chen 2021 Figure 2A: ordinary linear regression of the average weekly
     # hemoglobin change from baseline in cycle 1 on AUCss,

@@ -114,7 +114,27 @@ Liu_2022_dioxin_mixture_pbpk <- function() {
     )
   )
 
-  paper_specific_parameters <- c("ahr_total")
+  paper_specific_parameters <- c(
+    "ahr_total",
+    "mstot_tcdd",
+    "mstot_pecdf",
+    "kdahr_tcdd",
+    "kelim_tcdd",
+    "kdahr_pecdf",
+    "kelim_pecdf",
+    "pa_fat",
+    "pa_rest",
+    "kbahr",
+    "kd1a2",
+    "kb1a2",
+    "cluri",
+    "cyp1a2_1basal",
+    "cyp1a2_mrna_1basal",
+    "cyp1a2_1ec50",
+    "cyp1a2_1emax",
+    "ktranscription_1a2",
+    "ktranslation_1a2"
+  )
 
   ini({
     # -------------------------------------------------------------------

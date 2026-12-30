@@ -121,6 +121,22 @@ Li_2014_oseltamivir_amantadine_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lk_ifn_ctl",
+    "lk_protect",
+    "lk_revert",
+    "lk_nk",
+    "lk_ctl_act",
+    "lk_ctl_kill",
+    "lk_apc_mig",
+    "lk_ifn_inf",
+    "lk_apc_inf",
+    "lk_ifn_apc",
+    "lk_apc_turn",
+    "f_ctl_lung",
+    "apc0"
+  )
+
   ini({
     # ==================================================================
     # PK modules -- Li 2014 Supplementary Table S2 (shared by the +IM and

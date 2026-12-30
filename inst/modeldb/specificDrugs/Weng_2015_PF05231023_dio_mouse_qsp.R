@@ -98,6 +98,18 @@ Weng_2015_PF05231023_dio_mouse_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "energy_expenditure_per_fat",
+    "rmr",
+    "tat_slope",
+    "tat_int",
+    "ed_fat",
+    "ed_lean",
+    "bwc_0",
+    "bwc_inf",
+    "kbwc"
+  )
+
   ini({
     # PK (Methods, 'PK/PD modeling for BW loss in DIO mouse'; all fixed, none fitted)
     lka <- fixed(log(log(2) / 48)); label("First-order SC absorption rate constant (1/h)") # Methods: 'transfers to the central compartment with a characteristic time (i.e., half-life) of 48 hours'

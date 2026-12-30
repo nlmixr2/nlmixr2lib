@@ -47,6 +47,8 @@ Przybylowski_2015_propofol <- function() {
     notes = "Plasma propofol assayed by HPLC-fluorescence within 8 weeks; LLOQ 0.01 mg/L. AAI measured with the AEP/2 Monitor (Danmeter, software 1.6); AAI scaled per Vereecke et al. with a hard upper limit of 60. AAI values above 60 were handled in NONMEM using the Beal M3 method with the F-FLAG option (Methods 'Handling the AAI index measurements with upper limit')."
   )
 
+  paper_specific_parameters <- c("laai0")
+
   ini({
     # Final PK estimates (Przybylowski 2015 Table 2). The paper uses NONMEM
     # ADVAN6 with volumes and clearances; CL and Q in L/min, volumes in L,

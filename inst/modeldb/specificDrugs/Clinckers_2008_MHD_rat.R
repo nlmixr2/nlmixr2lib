@@ -29,7 +29,7 @@ Clinckers_2008_MHD_rat <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lk_effect_central")
+  paper_specific_parameters <- c("lk_effect_central", "lv3a", "lv3b", "lv3c")
 
   compartmentData <- list(
     depot = list(

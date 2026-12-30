@@ -75,6 +75,8 @@ Germovsek_2018_meropenem <- function() {
     notes = "Demographics from Germovsek 2018 Table 1. Five infants switched from NeoMero-1 to NeoMero-2 on later meningitis diagnosis. Eleven peak plasma samples below 10 mg/L were excluded as suspected data-entry errors and one biologically implausible CSF protein concentration (102 g/L) was excluded. Median raw SCR 32 umol/L (range 3.54-197.4); median CSF protein 1.2 g/L; median CSF lactate 1.8 mmol/L."
   )
 
+  paper_specific_parameters <- c("logituptake")
+
   ini({
     # Structural plasma parameters (Germovsek 2018 Table 2 final-model column).
     lcl  <- log(16.7); label("Plasma clearance standardised to 70 kg (L/h)")            # Germovsek 2018 Table 2: CL = 16.7 L/h/70 kg

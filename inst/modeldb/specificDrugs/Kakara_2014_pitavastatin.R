@@ -134,6 +134,8 @@ Kakara_2014_pitavastatin <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lid50")
+
   ini({
     # ---------------------------------------------------------------
     # Structural parameters from Kakara 2014 Table 2 (Fixed effects).

@@ -100,6 +100,8 @@ Rebello_2026_fluticasone <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lfdepot2_f1", "ltlag3_f1", "lfdepot2_f2", "ltlag3_f2")
+
   ini({
     # All parameters were ln-normally distributed in the ADAPT 5 MLEM fit
     # (Methods). Typical values are the 'Population predicted' geometric

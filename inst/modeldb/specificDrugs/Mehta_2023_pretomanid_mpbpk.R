@@ -103,6 +103,8 @@ Mehta_2023_pretomanid_mpbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lk_peripheral1", "lk_peripheral2", "lk_lesion", "lk_lung", "lvlef")
+
   ini({
     # ---------------------------------------------------------------------
     # Absorption and saturable bioavailability.

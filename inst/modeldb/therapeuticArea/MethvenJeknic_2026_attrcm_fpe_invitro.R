@@ -15,7 +15,18 @@ MethvenJeknic_2026_attrcm_fpe_invitro <- function() {
     "albumin",
     "complex_albumin"
   )
-  paper_specific_parameters <- c("lk_ttr_tetramer_ttr_tetramer_probe")
+  paper_specific_parameters <- c(
+    "lk_ttr_tetramer_ttr_tetramer_probe",
+    "lkd1_acoramidis",
+    "lkd2_acoramidis",
+    "lkd1_tafamidis",
+    "lkd2_tafamidis",
+    "s_fl",
+    "b_fl",
+    "tet0",
+    "alb0",
+    "probe0"
+  )
 
   units <- list(time = "h", dosing = "nM", concentration = "nM")
 

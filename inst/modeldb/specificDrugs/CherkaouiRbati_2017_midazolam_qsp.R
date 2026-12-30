@@ -463,6 +463,33 @@ CherkaouiRbati_2017_midazolam_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "e0liv",
+    "e0gut",
+    "rbp_mdz",
+    "perm_mdz",
+    "km2_mdz",
+    "rkm1_mdz",
+    "cli3a4mdz",
+    "vmax2_mdz",
+    "vmax2gmdz",
+    "rki_mdz",
+    "rkii_mdz",
+    "fimax_mdz",
+    "rec50_mdz",
+    "rbp_perp",
+    "perm_perp",
+    "km2_perp",
+    "rkm1_perp",
+    "cli3a4perp",
+    "vmax2_perp",
+    "vmax2gperp",
+    "rki_perp",
+    "rkii_perp",
+    "fimax_perp",
+    "rec50_perp"
+  )
+
   ini({
     # ---- Physiology: S1 Table, average 70 kg man (flows L/min -> L/h) ----
     v_arterial <- fixed(1.73); label("Arterial blood volume (L)")  # S1 Table, arterial blood

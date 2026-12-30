@@ -86,6 +86,8 @@ Bienczak_2016_nevirapine <- function() {
     notes = "Pooled cohort from two CHAPAS trials (CHAPAS-1: 84 children with intensive sampling at pre-dose and 1, 2, 4, 6, 8, 12 h after the morning dose; CHAPAS-3: 336 children with sparse sampling at clinic visits, two samples per visit at least 2 h apart). Six patients rolled over from CHAPAS-1 to CHAPAS-3 (414 = 84 + 336 - 6). Final analysis dataset had 3305 plasma nevirapine concentration measurements after exclusion of 246 samples (111 unclear dosage history, 87 visual outliers with |CWRESI| > 3, and 48 below-the-limit-of-quantification samples confirmed by undetectable companion-drug concentrations). Genotypes were available for 324 children (78.3%); the mixture-model imputation for the remaining 96 children (40.7% EM / 49.0% IM / 9.4% SM) is not encoded in this nlmixr2lib model -- this file assumes known genotype and the user supplies the metabolizer indicators directly. Baseline demographics from Bienczak 2016 Table 1; metabolizer-group prevalences from Bienczak 2016 Table 2 row 1."
   )
 
+  paper_specific_parameters <- c("lfpreh_old", "fpreh_birth", "t_half_fpreh", "shift_peak_diurnal")
+
   ini({
     # =========================================================================
     # Structural disposition (Bienczak 2016 Table 3 'Final parameter estimates').

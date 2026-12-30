@@ -3,7 +3,7 @@ Matsumoto_2005_TF_505 <- function() {
   reference <- "Matsumoto Y, Fujita T, Ishida Y, Shimizu M, Kakuo H, Yamashita K, Majima M, Kumagai Y. Population Pharmacokinetic-Pharmacodynamic Modeling of TF-505 Using Extension of Indirect Response Model by Incorporating a Circadian Rhythm in Healthy Volunteers. Biol Pharm Bull. 2005;28(8):1455-1461. doi:10.1248/bpb.28.1455"
   vignette <- "Matsumoto_2005_TF_505"
   paper_specific_compartments <- c("dht")
-  paper_specific_parameters <- c("lksyn_dht")
+  paper_specific_parameters <- c("lksyn_dht", "lramp")
 
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
 

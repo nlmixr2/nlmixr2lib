@@ -9,10 +9,7 @@ Luu_2022_antiVegf_mbma <- function() {
     response = "SCORE_BCVA (arm-mean ETDRS letters, 0-100), output bcva"
   )
 
-  paper_specific_parameters <- c(
-    "ldemax0",
-    "lgss"
-  )
+  paper_specific_parameters <- c("ldemax0", "lgss", "logitemaxss")
 
   compartmentData <- list(
     central = list(

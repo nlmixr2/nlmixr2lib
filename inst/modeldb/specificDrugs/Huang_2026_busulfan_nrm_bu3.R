@@ -62,6 +62,8 @@ Huang_2026_busulfan_nrm_bu3 <- function() {
     notes = "26 NRM events (Table S6). cAUC3 days >= 54 mg*h/L: 166 patients (8 events); < 54: 160 (18 events). Age 0-3 years: 33 (7 events); 3-6: 73 (7); 6-12: 148 (6); > 12: 72 (6)."
   )
 
+  paper_specific_parameters <- c("cauc_cut")
+
   ini({
     # Cut point shared with the 3-day EFS analysis (Figure 3B), chosen rather
     # than estimated with uncertainty.

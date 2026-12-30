@@ -109,6 +109,8 @@ Jayachandran_2021_tenofovir <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lfrectal")
+
   ini({
     # ------------------------------------------------------------------
     # Plasma tenofovir -- two-compartment disposition with first-order

@@ -339,7 +339,16 @@ Mandema_2011_anticoagulants_mbma <- function() {
     "ratio_ed50_vte_total_bthr",
     "ratio_ed50_vte_total_mixed",
     "ratio_ed50_vte_total_heparin",
-    "ratio_ed50_vte_total_warfarin"
+    "ratio_ed50_vte_total_warfarin",
+    "ratio_ed50_ximelagatran_presurg",
+    "ratio_edbld_enox",
+    "ratio_edbld_lmwh",
+    "ratio_edbld_dfxa",
+    "ratio_edbld_ifxa",
+    "ratio_edbld_uthr",
+    "ratio_edbld_bthr",
+    "ratio_edbld_mixed",
+    "ratio_edbld_heparin"
   )
 
   ini({

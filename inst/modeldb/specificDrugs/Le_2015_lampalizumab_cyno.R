@@ -54,6 +54,8 @@ Le_2015_lampalizumab_cyno <- function() {
     trial_ids = "Genentech internal: 08-1021, 08-0782, 08-0783."
   )
 
+  paper_specific_parameters <- c("lkoutc", "lkoutt", "kinc", "llambda_va", "llambda_vr", "lksv", "lkt12")
+
   ini({
     # ------------------------------------------------------------------
     # Ocular structural parameters. Le 2015 Table 2 ("Ocular parameters"

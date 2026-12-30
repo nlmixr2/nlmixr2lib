@@ -19,7 +19,33 @@ Scheuher_2023_ADC_mouse_qsp <- function() {
   # means NOT checked against the source paper.
   paper_specific_parameters <- c(
     "leps_ab",
-    "lkcleave"
+    "lkcleave",
+    "lkonab",
+    "lkdab",
+    "lkendoher2",
+    "lkrecher2",
+    "lkdegher2",
+    "lkonpl",
+    "lkdpl",
+    "lkinpl",
+    "lkoutpl",
+    "lrpcher2",
+    "ltpercell",
+    "lmwadc",
+    "lmwab",
+    "lmwpl",
+    "lvcentral",
+    "lvperipheral",
+    "ltdist12_ab",
+    "lpdist12_ab",
+    "ltdist12_pl",
+    "lpdist12_pl",
+    "lpab",
+    "ldab",
+    "lppl",
+    "ldpl",
+    "ltdouble",
+    "lklin"
   )
 
   compartmentData <- list(

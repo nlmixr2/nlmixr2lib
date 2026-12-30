@@ -45,7 +45,14 @@ Fu_2022_atenolol_qsp <- function() {
   paper_specific_compartments <- c("hr", "edv", "tpr", "ctr")
   paper_specific_parameters <- c(
     "hor_tpr",
-    "lfb"
+    "lfb",
+    "ltic",
+    "lv0_s1",
+    "lv0_s2",
+    "hor_hr_s1",
+    "hor_hr_s2",
+    "hor_ctr_s1",
+    "hor_ctr_s2"
   )
 
   units <- list(

@@ -14,7 +14,14 @@ Wilbaux_2015_prostate <- function() {
   paper_specific_compartments <- c("chemo", "hormo", "latent_tumor", "ctc", "chemo_d", "hormo_d", "latent_tumor_d")
   paper_specific_parameters <- c(
     "lpsa0",
-    "lsd_log_psa"
+    "lsd_log_psa",
+    "lq501",
+    "lq502",
+    "lkoutts",
+    "lsflv",
+    "lkinpsa",
+    "lkoutpsa",
+    "lag5"
   )
 
   units <- list(

@@ -62,6 +62,8 @@ Ahmed_2015_topiramate <- function() {
     notes = "Pooled across three randomized crossover studies (Ahmed 2015 Table 1). Study I: n=12, two PK / PD visits with rich PK sampling (15 timepoints over 120 h, three COWA timepoints 0.25/2.5/6 h post-dose). Study II: n=11 (placebo-controlled), one sparse PK sample and one COWA test 2-3 h post-dose. Study III: n=9, single sparse PK / single COWA timepoint (third-period 2 mg lorazepam arm excluded from the modelling dataset). External validation cohort (n=9, single 200 mg oral dose) referenced but not used for model fitting."
   )
 
+  paper_specific_parameters <- c("lke_cowa")
+
   ini({
     # ------------------------------------------------------------------
     # Structural PK parameters at the 70 kg reference weight, full

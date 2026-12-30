@@ -62,6 +62,8 @@ Suri_2019_brentuximab_fn_mmae <- function() {
     notes = "MMAE AUC/time was a significant predictor of febrile neutropenia (P < 0.001). Observed febrile neutropenia incidence in the A+AVD arm was 19% overall, 21% without and 11% with primary G-CSF prophylaxis."
   )
 
+  paper_specific_parameters <- c("b0_fn")
+
   ini({
     # ==================================================================
     # Provenance: DIGITISED FROM FIGURE 4d (red = no G-CSF, blue = G-CSF),

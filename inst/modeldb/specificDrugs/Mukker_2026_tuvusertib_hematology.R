@@ -31,12 +31,7 @@ Mukker_2026_tuvusertib_hematology <- function() {
 
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
-  paper_specific_parameters <- c(
-    "lkcl",
-    "lktr1",
-    "lktr2",
-    "slp"
-  )
+  paper_specific_parameters <- c("lkcl", "lktr1", "lktr2", "slp", "lretbl", "lkcir", "lshb", "lemaxpd", "lec50pd")
 
   compartmentData <- list(
     depot = list(analyte = "tuvusertib", units = "mg", specimen = "administration site", verified = TRUE),

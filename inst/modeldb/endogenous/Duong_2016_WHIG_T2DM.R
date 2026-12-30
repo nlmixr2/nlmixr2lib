@@ -226,6 +226,19 @@ Duong_2016_WHIG_T2DM <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lwgt_bl",
+    "lwgt_thalf",
+    "efpl",
+    "efloss",
+    "lscale_efs",
+    "b0_s1",
+    "b0_s23",
+    "efbt",
+    "hba1c_kin",
+    "scale_ppg"
+  )
+
   ini({
     # -------------------------------------------------------------------
     # Weight turnover (Duong 2017 Eq 2, Table 4 'Weight' block).

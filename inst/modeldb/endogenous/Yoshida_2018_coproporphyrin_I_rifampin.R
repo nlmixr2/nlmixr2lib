@@ -50,6 +50,8 @@ Yoshida_2018_coproporphyrin_I_rifampin <- function() {
     notes = "Demographics inferred from Yoshida 2018 Methods and the cited source clinical study Lai et al. 2016. Yoshida 2018 reports kinetic profiles of CPI 'in the presence of rifampin' as the input data for the model-based analysis; the rifampin-CPI fit (Table 2 left column) does not report IIV, consistent with a typical-value fit of the n=12 cohort."
   )
 
+  paper_specific_parameters <- c("logitfnh", "lkiu")
+
   ini({
     # Structural parameters -- Table 2, RIF-CPI interaction column.
     # The one-compartment CPI model has only four structural parameters

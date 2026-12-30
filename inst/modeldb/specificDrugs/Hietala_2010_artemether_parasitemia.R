@@ -169,6 +169,8 @@ Hietala_2010_artemether_parasitemia <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lvpt", "repl", "lkspleen", "s_armdha")
+
   ini({
     # === PK parameters (Hietala 2010 Table 1) -- identical to Hietala_2010_artemether ===
     lka      <- fixed(log(1))    ; label("Absorption rate constant ka (1/h)")                  # Hietala 2010 Table 1: ka = 1 (fixed)

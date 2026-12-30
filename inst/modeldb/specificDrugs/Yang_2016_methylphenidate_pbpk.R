@@ -435,6 +435,52 @@ Yang_2016_methylphenidate_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "ph_stomach",
+    "ph_stomach_fed",
+    "ph_duodenum",
+    "ph_duodenum_fed",
+    "ph_jejunum1",
+    "ph_jejunum1_fed",
+    "ph_jejunum2",
+    "ph_jejunum2_fed",
+    "ph_ileum1",
+    "ph_ileum2",
+    "ph_ileum3",
+    "ph_cecum",
+    "ph_colon",
+    "esa_duodenum",
+    "esa_jejunum1",
+    "esa_jejunum2",
+    "esa_ileum1",
+    "esa_ileum2",
+    "esa_ileum3",
+    "esa_cecum",
+    "esa_colon",
+    "bile_duodenum",
+    "bile_duodenum_fed",
+    "bile_jejunum1",
+    "bile_jejunum1_fed",
+    "bile_jejunum2",
+    "bile_jejunum2_fed",
+    "bile_ileum1",
+    "bile_ileum1_fed",
+    "bile_ileum2",
+    "bile_ileum2_fed",
+    "bile_ileum3",
+    "bile_ileum3_fed",
+    "sol_ref",
+    "ph_sol_ref",
+    "hpeff",
+    "diffcoeff",
+    "rparticle",
+    "dlt",
+    "wb_a",
+    "wb_b",
+    "wb_a_mlr",
+    "wb_b_mlr"
+  )
+
   ini({
     # All values are fixed: Yang 2016 is a PBPK model run by simulation, and
     # the three optimized constants (k5_dc, k5_lc, hpeff) and the visually

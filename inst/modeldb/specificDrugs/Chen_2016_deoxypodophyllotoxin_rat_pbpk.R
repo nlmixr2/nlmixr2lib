@@ -40,7 +40,7 @@ Chen_2016_deoxypodophyllotoxin_rat_pbpk <- function() {
   # Issue #482: what each ODE state holds. Every state is an AMOUNT of DPT in
   # ug; the model() block divides by the Table 1 volume to obtain the tissue
   # concentration.
-  paper_specific_parameters <- c("pbsf")
+  paper_specific_parameters <- c("pbsf", "rbp", "km1_m2", "vmax1_m2", "km2_m2", "vmax2_m2")
 
   compartmentData <- list(
     venous = list(analyte = "deoxypodophyllotoxin", units = "ug", specimen = "whole blood", verified = TRUE),

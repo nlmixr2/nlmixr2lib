@@ -98,6 +98,8 @@ Luu_2001_d4_human <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkwi", "lkwo", "lvweak", "lqf2qf1", "lvf2vf1", "fwb0", "DOSE")
+
   ini({
     # -------------------------------------------------------------------
     # Human D4 parameters. Source: Luu and Hutter 2001 Table 3 (human

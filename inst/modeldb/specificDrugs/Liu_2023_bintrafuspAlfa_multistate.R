@@ -45,7 +45,8 @@ Liu_2023_bintrafuspAlfa_multistate <- function() {
     "lk_s_response_s_progression",
     "lk_s_response_s_unknown",
     "lk_s_stable_s_response",
-    "lk_s_stable_s_unknown"
+    "lk_s_stable_s_unknown",
+    "lkdrop"
   )
 
   units <- list(

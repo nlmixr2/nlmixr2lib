@@ -69,6 +69,8 @@ Phee_2019_colistin_fusidicAcid <- function() {
     )
   )
 
+  paper_specific_parameters <- c("tlag50", "beta_col", "beta_fus", "beta_comb")
+
   ini({
     # --- Drug-free growth (Table 2; Eqs 3-4) ---
     kgrow <- 1.87; label("Net bacterial growth rate constant, theta_net (1/h)") # Table 2: theta_net 1.87 1/h (RSE 4.5%)

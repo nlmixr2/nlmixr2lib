@@ -23,7 +23,14 @@ Wicha_2017_linezolid_meropenem_vancomycin <- function() {
   # means NOT checked against the source paper.
   paper_specific_parameters <- c(
     "log10_cfu0",
-    "lkrep"
+    "lkrep",
+    "lkdoub",
+    "lb_mer",
+    "ls_mer",
+    "lkper_mer",
+    "lb_van",
+    "ls_van",
+    "lkper_van"
   )
 
   compartmentData <- list(

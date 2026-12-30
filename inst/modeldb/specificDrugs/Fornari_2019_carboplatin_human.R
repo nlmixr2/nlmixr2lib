@@ -57,7 +57,24 @@ Fornari_2019_carboplatin_human <- function() {
     "circ_ret",
     "circ_rbc"
   )
-  paper_specific_parameters <- c("lkrep")
+  paper_specific_parameters <- c(
+    "lkrep",
+    "lkcirc_anc",
+    "lkcirc_mono",
+    "lkcirc_plt",
+    "lkcirc_rbc",
+    "lambda_t2t1_ret",
+    "lambda_t2t1_plt",
+    "lambda_cmp",
+    "lambda_mep",
+    "lambda_mpp",
+    "gamma_stem",
+    "gamma_mat_cmp",
+    "gamma_mat_mep",
+    "gamma_prol_trans",
+    "delta_ret",
+    "delta_plt"
+  )
 
   compartmentData <- list(
     central = list(analyte = "carboplatin (free, ultrafilterable)", units = "mg", specimen = "plasma", verified = TRUE),

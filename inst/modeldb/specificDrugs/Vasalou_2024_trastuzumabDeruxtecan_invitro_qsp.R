@@ -21,10 +21,7 @@ Vasalou_2024_trastuzumabDeruxtecan_invitro_qsp <- function() {
     "media_dxd",
     "dar"
   )
-  paper_specific_parameters <- c(
-    "lk_diffusion_dxd",
-    "mv"
-  )
+  paper_specific_parameters <- c("lk_diffusion_dxd", "mv", "ncell", "ag_cell")
 
   compartmentData <- list(
     media_adc = list(analyte = "trastuzumab deruxtecan", units = "nmol", specimen = "not applicable", verified = TRUE),

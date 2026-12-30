@@ -44,7 +44,22 @@ Samant_2017_desipramine_pbpk <- function() {
   # and YellowMarrow are separate perfusion-limited tissues in the
   # deposited physiology, each with its own volume, flow and Kp.
   paper_specific_compartments <- c("reproductive_organs", "red_marrow", "yellow_marrow")
-  paper_specific_parameters <- c("wt")
+  paper_specific_parameters <- c(
+    "wt",
+    "perf_hepatic_artery",
+    "perf_gut",
+    "perf_adipose",
+    "perf_muscle",
+    "perf_spleen",
+    "perf_heart",
+    "perf_brain",
+    "perf_kidney",
+    "perf_skin",
+    "perf_reproductive_organs",
+    "perf_red_marrow",
+    "perf_yellow_marrow",
+    "perf_other"
+  )
 
   compartmentData <- list(
     arterial = list(analyte = "desipramine", units = "mg", specimen = "whole blood", verified = TRUE),

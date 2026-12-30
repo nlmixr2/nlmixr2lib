@@ -71,6 +71,8 @@ Landersdorfer_2018_meropenem_tobramycin_PAOmutS <- function() {
     )
   )
 
+  paper_specific_parameters <- c("log10prb_ri", "log10prb_ir")
+
   ini({
     # --- Bacterial growth and subpopulations (Table S3) ---
     log10_cfu0    <- 7.72;  label("Initial inoculum (log10 CFU/mL)")                                # Table S3: Log10CFU0 = 7.72 (SE 1.0%); shared between strains

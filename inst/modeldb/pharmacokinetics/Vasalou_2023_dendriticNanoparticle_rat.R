@@ -13,11 +13,7 @@ Vasalou_2023_dendriticNanoparticle_rat <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c(
-    "kds",
-    "kns_liver",
-    "ps"
-  )
+  paper_specific_parameters <- c("kds", "kns_liver", "ps", "bmaxl", "bmaxs", "vnb", "nbl", "nbs", "nbr")
 
   compartmentData <- list(
     blood_np = list(

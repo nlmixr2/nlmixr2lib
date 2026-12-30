@@ -100,6 +100,16 @@ Melillo_2023_gadoxetate_rat_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "ki_oatp_asv",
+    "ki_mrp2_asv",
+    "ki_oatp_ciclosporin",
+    "ki_mrp2_ciclosporin",
+    "ki_oatp_pioglitazone",
+    "ki_mrp2_pioglitazone",
+    "ki_oatp_bosentan"
+  )
+
   ini({
     # Gadoxetate: control-phase top-down fit of Scotcher 2021 Table 3, the
     # values Melillo 2023 Table S11 (CLuptake 2.17, CLbiliary 0.07 L/h) and

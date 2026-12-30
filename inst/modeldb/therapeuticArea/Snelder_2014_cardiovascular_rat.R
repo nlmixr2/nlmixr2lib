@@ -24,10 +24,7 @@ Snelder_2014_cardiovascular_rat <- function() {
   # 3 h); `effect` is the canonical effect compartment of Equation 8,
   # used only by enalapril.
   paper_specific_compartments <- c("hr", "svt", "tpr", "handling")
-  paper_specific_parameters <- c(
-    "hor_hr",
-    "hor_tpr"
-  )
+  paper_specific_parameters <- c("hor_hr", "hor_tpr", "lkhd", "lphd_hr", "lphd_tpr", "pow_prazosin")
 
   units <- list(
     time = "h",

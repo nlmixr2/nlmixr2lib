@@ -201,6 +201,56 @@ Derippe_2024_venetoclax_apoptosis_qsp <- function() {
     notes = "n_subjects = 100 refers to the number of virtual cells per calibrated virtual tumor (arbitrarily fixed at 100 by the authors), not to animals or patients. Cell viability data were digitized from Phillips DC et al., Blood Cancer J. 2015;5:e368 (80 calibration points per cell line: 40 venetoclax +/- A-1210477 and 40 A-1155463 +/- A-1210477). Mouse tumor growth inhibition data were digitized from Phillips DC et al., Leukemia. 2020;34(6):1646-1657. Mouse venetoclax PK was fit to data digitized from Eisenmann 2020 (J Chromatogr B 1152:122176) and Salem 2021 (Mol Cancer Ther 20(6):999-1008); see modellib('Derippe_2024_venetoclax_mouse'). 7,703,029 virtual cells were generated in total, of which ~2.4 million showed spontaneous apoptosis and were discarded. The default per-cell protein levels shipped below are virtual cell 4272, the modal cell of BOTH published three-drug calibrated virtual tumors (11/100 cells in SU-DHL-4, 9/100 in KARPAS-422)."
   )
 
+  paper_specific_parameters <- c(
+    "bcl20",
+    "bclxl0",
+    "mcl10",
+    "bim0",
+    "puma0",
+    "noxa0",
+    "bak0",
+    "baxc0",
+    "bcl2_i0",
+    "bclxl_i0",
+    "mcl1_i0",
+    "ke_bcl2_i",
+    "ke_bclxl_i",
+    "ke_mcl1_i",
+    "switche",
+    "pore_threshold",
+    "kelim_baxbak",
+    "kforward_bcl2_bim",
+    "kforward_bclxl_bim",
+    "kforward_mcl1_bim",
+    "kforward_bcl2_tbid",
+    "kforward_bclxl_tbid",
+    "kforward_mcl1_tbid",
+    "kforward_bcl2_puma",
+    "kforward_bclxl_puma",
+    "kforward_mcl1_puma",
+    "kforward_bcl2_noxa",
+    "kforward_bclxl_noxa",
+    "kforward_mcl1_noxa",
+    "kforward_bcl2_baka",
+    "kforward_bcl2_baxma",
+    "kforward_bclxl_baka",
+    "kforward_bclxl_baxma",
+    "kforward_mcl1_baka",
+    "kforward_mcl1_baxma",
+    "kbackward_bcl2",
+    "kbackward_bclxl",
+    "kbackward_mcl1",
+    "kforward_act",
+    "kbackward_act",
+    "k_activation",
+    "kforward_bak_vdac2",
+    "kbackward_bak_vdac2",
+    "kforward_olig",
+    "kbackward_olig",
+    "ratio_tumor",
+    "ec50a15"
+  )
+
   ini({
     # =====================================================================
     # 1. Per-cell protein levels -- the eight "parameters of interest".

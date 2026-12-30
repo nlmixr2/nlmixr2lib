@@ -40,7 +40,17 @@ SheikhGhadzi_2017_T2DM_IGI_OGTT <- function() {
     "liprg",
     "liss",
     "lvg",
-    "lvi"
+    "lvi",
+    "lkabs",
+    "lincrmax",
+    "lincr50",
+    "moa_incr",
+    "moa_bins",
+    "moa_clg",
+    "moa_clgi",
+    "moa_egp",
+    "moa_gabs",
+    "moa_gsen"
   )
 
   compartmentData <- list(

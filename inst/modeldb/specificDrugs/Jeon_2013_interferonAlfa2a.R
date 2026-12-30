@@ -81,7 +81,7 @@ Jeon_2013_interferonAlfa2a <- function() {
     notes = "Randomized, double-blind, active-controlled, dose-escalation Phase I clinical study; PK sampling at pre-dose and 0.75, 1.5, 3, 6, 8, 10, 12, 18, 24, 30, 36, 48, 60, 72, 96, 120, 144, 168, 192 h post-injection; PD (neopterin) sampling at pre-dose and 3, 8, 12, 18, 24, 36, 48, 72, 96, 120, 144, 168, 192, 264 h post-injection. Demographics summarised in Jeon 2013 Table 1; only the four SR-IFN-alpha groups (n = 24) contributed to the PK-PD model."
   )
 
-  paper_specific_parameters <- c("lk_ec50_increase")
+  paper_specific_parameters <- c("lk_ec50_increase", "lrf", "lga", "lca", "lecb")
 
   ini({
     # ---------------------------------------------------------------

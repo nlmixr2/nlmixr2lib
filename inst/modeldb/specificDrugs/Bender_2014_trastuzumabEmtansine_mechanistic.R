@@ -180,7 +180,7 @@ Bender_2014_trastuzumabEmtansine_mechanistic <- function() {
     notes = "NONMEM 7.2, FOCE-INTER; residual error additive on log-transformed concentrations. CL_TT is a fit parameter composed of CL_in_vivo (in vivo antibody clearance) and k_plasma * V1 (plasma degradation, constrained by in vitro plasma stability data). In the in vivo ODE the sum CL_in_vivo/V1 + k_plasma reduces to CL_TT/V1, so this model uses CL_TT directly; k_plasma is retained as a reported parameter because it is needed to simulate the in vitro plasma-stability experiments (set CL_in_vivo = CL_TT - k_plasma * V1 and zero the distributional clearances)."
   )
 
-  paper_specific_parameters <- c("lkdec1", "lkdec2")
+  paper_specific_parameters <- c("lkdec1", "lkdec2", "lkplasma", "lkhi")
 
   ini({
     # Structural parameters - cynomolgus monkey (default ini values)

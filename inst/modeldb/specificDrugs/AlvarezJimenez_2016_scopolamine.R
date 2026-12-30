@@ -156,6 +156,17 @@ AlvarezJimenez_2016_scopolamine <- function() {
     notes = "Pooled analysis of four clinical studies. Three earlier studies enrolled only male subjects (drug teratogenicity constraints for parallel study arms). Study 4 (older-subject cohort, 65-78 y, n=36) enrolled 13 females (36% female in that cohort). See Table 1 of the source paper. Older subjects (>=65 y) received the 0.3 mg dose; younger subjects the 0.5 mg dose. Body weight and age summarised in Table 1."
   )
 
+  paper_specific_parameters <- c(
+    "cac",
+    "cwc",
+    "cwv",
+    "cab_nbrt",
+    "cae_sac_pv",
+    "cab_eeg_dfc",
+    "cab_eeg_dpo",
+    "cab_eeg_tfc"
+  )
+
   ini({
     # ------------------------------------------------------------------
     # Pharmacokinetics -- 2-cmt linear model (Supplemental Eq A.1-A.5)

@@ -123,7 +123,17 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
     "gamma_ent",
     "sa_urine_cd",
     "sa_urine_dt",
-    "sa_urine_pt"
+    "sa_urine_pt",
+    "llr_renal",
+    "lr_ent",
+    "ar_ent",
+    "k_dose",
+    "sa_v_pt",
+    "sa_v_dt",
+    "sa_v_cd",
+    "k_feces_duodenum",
+    "k_feces_jejunum",
+    "k_feces_ileum"
   )
 
   # Issue #482: what each ODE state holds, in what amount units, in what

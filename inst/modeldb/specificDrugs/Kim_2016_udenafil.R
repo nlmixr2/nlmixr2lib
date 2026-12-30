@@ -58,6 +58,8 @@ Kim_2016_udenafil <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lclp")
+
   ini({
     # Structural PK parameters from Kim 2016 Table 2, "Estimate" column.
     # Parameters are reported as apparent (oral) values; Kim 2016 assumed

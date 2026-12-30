@@ -80,6 +80,8 @@ Langdon_2010_PF00821385_dog <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lpeak")
+
   ini({
     # =====================================================================
     # PK structural parameters -- Langdon 2010 Table 1 (canine final NONMEM

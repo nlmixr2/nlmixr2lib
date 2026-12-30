@@ -102,6 +102,8 @@ Hansson_2013_sunitinib_svegfr3_os <- function() {
     notes = "n_subjects = 303 reported in Hansson 2013 Methods. Figure 4 caption reports median baseline tumor size = 195 mm and median steady-state decrease in sVEGFR-3_REL = -0.32 -- these are useful anchors for verifying typical-value simulations against the published Kaplan-Meier plot. Detailed baseline demographics (age, weight, sex, race) at the cohort level are not transcribed because the paper does not provide them at the per-study or pooled level."
   )
 
+  paper_specific_parameters <- c("llam_cens", "lalfa_cens")
+
   ini({
     # ----------------------------------------------------------------------
     # Overall-survival Weibull model parameter estimates from Hansson 2013

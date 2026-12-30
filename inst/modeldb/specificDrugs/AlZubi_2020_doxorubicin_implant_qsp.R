@@ -20,7 +20,28 @@ AlZubi_2020_doxorubicin_implant_qsp <- function() {
     "d_normal_unbound",
     "d_ablated_bound",
     "d_tumor_bound",
-    "d_normal_bound"
+    "d_normal_bound",
+    "fabl",
+    "kbind_alb",
+    "kunbind_alb",
+    "sv_tum",
+    "sv_nor",
+    "lsv_nor",
+    "khyd_tum",
+    "khyd_nor",
+    "pv",
+    "pi_vas",
+    "pi_tum",
+    "pi_nor",
+    "sigma_tum",
+    "sigma_nor",
+    "plym",
+    "pinf",
+    "ke_cell",
+    "kc_cell",
+    "phie",
+    "dc0",
+    "kcrowd"
   )
 
   compartmentData <- list(

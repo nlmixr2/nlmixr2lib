@@ -31,7 +31,7 @@ Agyeman_2022_covid19_tcle_neant <- function() {
   vignette <- "Agyeman_2022_covid19_viral_dynamics"
 
   paper_specific_compartments <- c("eclipse")
-  paper_specific_parameters <- c("leclipse0", "ltarget0", "lvirus0", "lk_production_virus")
+  paper_specific_parameters <- c("leclipse0", "ltarget0", "lvirus0", "lk_production_virus", "tinc")
 
   units <- list(
     time = "day",

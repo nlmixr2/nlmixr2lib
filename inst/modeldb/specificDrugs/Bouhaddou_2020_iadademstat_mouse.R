@@ -15,7 +15,19 @@ Bouhaddou_2020_iadademstat_mouse <- function() {
   # GRP mRNA biomarker, and the proliferating / quiescent tumour-cell pools of
   # the epigenetic switch (named as in Mazzocco_2015_temozolomide.R).
   paper_specific_compartments <- c("lsd1b", "grp", "prolif", "quiesc")
-  paper_specific_parameters <- c("ki_inact_lsd1")
+  paper_specific_parameters <- c(
+    "ki_inact_lsd1",
+    "llsd1tot",
+    "lte50",
+    "b_grp",
+    "lk50p",
+    "lkmaxpq",
+    "lkmaxqp",
+    "k50pq",
+    "k50qp",
+    "bs",
+    "prolif0"
+  )
 
   dosing <- "depot"
 

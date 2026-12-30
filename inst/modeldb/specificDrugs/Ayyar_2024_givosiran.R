@@ -3,7 +3,20 @@ Ayyar_2024_givosiran <- function() {
   reference <- "Ayyar VS, Song D. Mechanistic Pharmacokinetics and Pharmacodynamics of GalNAc-siRNA: Translational Model Involving Competitive Receptor-Mediated Disposition and RISC-Dependent Gene Silencing Applied to Givosiran. J Pharm Sci. 2024;113(1):176-190. doi:10.1016/j.xphs.2023.10.026"
   vignette <- "Ayyar_2024_givosiran"
   paper_specific_compartments <- c("cyto", "cyto_asn1", "risc")
-  paper_specific_parameters <- c("lcl_formation_elimination_asn1", "lrisc_total")
+  paper_specific_parameters <- c(
+    "lcl_formation_elimination_asn1",
+    "lrisc_total",
+    "lkassk",
+    "lkdisk",
+    "lkassl",
+    "lkdisl",
+    "lfesc",
+    "lkdege",
+    "lkcle",
+    "lkonapp",
+    "lkcomplx",
+    "lkdegc"
+  )
 
   units <- list(
     time = "h",

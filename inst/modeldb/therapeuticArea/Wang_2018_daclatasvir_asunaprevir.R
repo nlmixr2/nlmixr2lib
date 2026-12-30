@@ -88,6 +88,22 @@ Wang_2018_daclatasvir_asunaprevir <- function() {
     notes = "Population sourced from a model-based meta-analysis (MBMA) of 26 published or registered clinical trials covering DCV monotherapy, ASV monotherapy, and DCV+ASV combination therapy. The packaged model is parameterised at the study-arm level (inter-arm variability replaces between-subject variability for PK); the VD layer has genuine inter-individual variability because the underlying viral-load fits used individual patient data from 4 trials (AI444002, AI444004, AI447002, AI447004). Suitable simulation scope: study-arm-mean PK profiles and individual viral-load trajectories. Per Wang 2018 Materials and methods, all viral-load measurements were either supplied directly or back-derived by adding the per-arm mean baseline viral load to a published change-from-baseline value. See Wang 2018 Table 1 for the per-trial breakdown and Table 2 for baseline demographics."
   )
 
+  paper_specific_parameters <- c(
+    "ld_asv",
+    "logit_fk_cap_asv",
+    "logit_fk_sol_asv",
+    "lhepatocyte_max",
+    "lkce_dcv",
+    "lkce_asv",
+    "scl_ic50_dcv",
+    "gamma_dcv",
+    "lkr_dcv_gt1a",
+    "lkr_dcv_gt1b",
+    "scl_ic50_asv",
+    "gamma_asv",
+    "lkr_asv"
+  )
+
   ini({
     # =========================================================================
     # DCV PK (Wang 2018 Table 3 left columns; rates reported in /h, converted

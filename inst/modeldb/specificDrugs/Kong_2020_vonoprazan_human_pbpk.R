@@ -45,10 +45,7 @@ Kong_2020_vonoprazan_human_pbpk <- function() {
     "gw_colon",
     "inhibition"
   )
-  paper_specific_parameters <- c(
-    "ki_atpase",
-    "pbsf"
-  )
+  paper_specific_parameters <- c("ki_atpase", "pbsf", "ph_basal")
 
   compartmentData <- list(
     stomach = list(analyte = "vonoprazan", units = "mg", specimen = "administration site", verified = TRUE),

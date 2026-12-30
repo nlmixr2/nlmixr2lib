@@ -32,7 +32,16 @@ Pin_2026_osimertinib_organoid <- function() {
     "k_nonprolif_dead",
     "hillarrest",
     "hillkill",
-    "karrest"
+    "karrest",
+    "delta_pn",
+    "kwaste",
+    "kkillwaste",
+    "c50waste",
+    "pref",
+    "nref",
+    "n_proliferative_day0",
+    "n_dead_day0",
+    "waste_day0"
   )
 
   units <- list(

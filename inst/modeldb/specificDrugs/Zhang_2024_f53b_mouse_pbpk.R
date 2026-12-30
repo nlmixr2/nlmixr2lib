@@ -63,10 +63,7 @@ Zhang_2024_f53b_mouse_pbpk <- function() {
     "trans_mf",
     "trans_fm"
   )
-  paper_specific_parameters <- c(
-    "lk_ptc_plasma",
-    "lkunabs"
-  )
+  paper_specific_parameters <- c("lk_ptc_plasma", "lkunabs", "n_fetus")
 
   compartmentData <- list(
     stomach = list(analyte = "F-53B", units = "mg", specimen = "administration site", verified = TRUE),

@@ -26,7 +26,7 @@ Sharma_2023_nitrofurantoin_rabbit_pbpk <- function() {
 
   # Every state is an AMOUNT in mg (the MCSim `States` block). Concentrations are
   # derived algebraically in model() as amount / organ volume.
-  paper_specific_parameters <- c("tmc")
+  paper_specific_parameters <- c("tmc", "ffiltrate", "qfiltrate", "qurinec", "trc", "vehrc", "kehr", "kgutabs")
 
   compartmentData <- list(
     a_gut_lumen = list(analyte = "nitrofurantoin", units = "mg", specimen = "administration site", verified = TRUE),

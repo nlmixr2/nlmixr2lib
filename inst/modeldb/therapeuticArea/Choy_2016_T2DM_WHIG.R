@@ -114,6 +114,19 @@ Choy_2016_T2DM_WHIG <- function() {
   #     0.0688, 0.0241) are log-scale residual SDs (not variances), with
   #     correlated log-normal IIV on FSI and FPG residual SDs (BLOCK(2)) and
   #     independent log-normal IIV on HbA1c residual SD.
+  paper_specific_parameters <- c(
+    "t_half_wgt",
+    "is0",
+    "lscaleefs",
+    "lefbmax",
+    "sefbi",
+    "sefbd",
+    "lefb50",
+    "efp",
+    "efup",
+    "scaleppg"
+  )
+
   ini({
     # ----- Weight model (Choy 2016 Eq. 1-4; Table 1) -----
     t_half_wgt <- 96.9     ; label("Half-life of the weight compartment (day)")  # Choy 2016 Table 1

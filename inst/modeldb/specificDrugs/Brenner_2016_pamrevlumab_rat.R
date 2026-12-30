@@ -108,6 +108,22 @@ Brenner_2016_pamrevlumab_rat <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "vwt",
+    "clwt",
+    "cldw",
+    "vnt",
+    "cldn",
+    "kdw",
+    "kdn",
+    "koffw",
+    "koffn",
+    "clab",
+    "vabt",
+    "cldab",
+    "cldabw"
+  )
+
   ini({
     # ---------------------------------------------------------------------
     # Plasma compartment shared by Ab, W, N, AbW and AbN (Supplement, text

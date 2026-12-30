@@ -172,6 +172,8 @@ Yu_2026_dexamethasone_horse_poppkpd <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lfconv_iso", "lfconv_pho", "lfia")
+
   ini({
     # Structure: Yu 2026 Eqs. 1-14 and the NONMEM control streams in the
     # Supplementary Materials (DEXPKC3 for PK, DEXPDC8 for PD). Values:

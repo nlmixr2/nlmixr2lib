@@ -164,7 +164,48 @@ Li_2026_levonorgestrel_pbpk <- function() {
     )
   )
 
-  paper_specific_parameters <- c("f_unionised_lumen", "f_unionised_tissue")
+  paper_specific_parameters <- c(
+    "f_unionised_lumen",
+    "f_unionised_tissue",
+    "bwfrac_cervix",
+    "bwfrac_cervical_fluid",
+    "bwfrac_vaginal_lumen",
+    "bwfrac_vaginal_epithelium",
+    "bwfrac_vaginal_stroma",
+    "sol_lumen",
+    "k_vl_ve",
+    "k_ve_vl",
+    "k_ve_vs",
+    "k_ve_vs_active",
+    "k_vs_ve",
+    "k_vs_pb_active",
+    "k_vs_pb",
+    "k_pb_vs",
+    "k_vl_cf",
+    "k_cf_vl",
+    "k_ve_ce",
+    "k_ce_ve",
+    "k_vs_cm",
+    "k_cm_vs",
+    "k_cf_ce",
+    "k_ce_cf",
+    "k_ce_cm",
+    "k_cm_ce",
+    "k_cm_pb",
+    "k_pb_cm",
+    "k_cf_uf",
+    "k_uf_cf",
+    "k_ce_ue",
+    "k_ue_ce",
+    "k_cm_um",
+    "k_um_cm",
+    "k_uf_ue",
+    "k_ue_uf",
+    "k_ue_um",
+    "k_um_ue",
+    "k_um_pb",
+    "k_pb_um"
+  )
 
   ini({
     # ---- Blood flows (Supplemental Table S1; mrgsolve code S2 $MAIN) --------

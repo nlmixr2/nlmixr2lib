@@ -96,7 +96,7 @@ AbdullahKoolmees_2024_voriconazole_pbpk <- function() {
     )
   )
 
-  paper_specific_parameters <- c("tstart_induction")
+  paper_specific_parameters <- c("tstart_induction", "finf_cyp2c19", "finf_cyp3a4", "finf_cyp2c9")
 
   compartmentData <- list(
     depot = list(analyte = "voriconazole", units = "mg", specimen = "administration site", verified = TRUE),

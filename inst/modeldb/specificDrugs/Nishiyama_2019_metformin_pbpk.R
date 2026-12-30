@@ -141,7 +141,19 @@ Nishiyama_2019_metformin_pbpk <- function() {
     "sa_urine_pt",
     "volt_urine_pt",
     "volt_urine_dt",
-    "volt_urine_cd"
+    "volt_urine_cd",
+    "r_oct1",
+    "volt_h",
+    "pd",
+    "r_oct2",
+    "beta_kidney",
+    "lr_mate_dif",
+    "sa_r_pt",
+    "sa_r_dt",
+    "sa_r_cd",
+    "volt_vpt",
+    "volt_vdt",
+    "volt_vcd"
   )
 
   compartmentData <- list(

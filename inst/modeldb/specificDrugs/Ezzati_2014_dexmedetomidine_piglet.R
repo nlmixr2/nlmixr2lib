@@ -55,6 +55,8 @@ Ezzati_2014_dexmedetomidine_piglet <- function() {
     notes = "Population is a small preclinical cohort (Ezzati 2014 Table 1 + Methods). All piglets male. 1000-replicate bootstrap and prediction-corrected VPC used for evaluation (Methods). Estimation in NONMEM VII (ADVAN1 TRANS2, FOCE-I; Globomax LLC)."
   )
 
+  paper_specific_parameters <- c("ftemp", "lfaed")
+
   ini({
     # Structural PK parameters - reference subject: 70 kg pig, 37 degC, no HI insult.
     lcl   <- log(3.52); label("Standardised clearance CLstd at 70 kg (L/h)")              # Ezzati 2014 Table 2: CLstd = 3.52 L/h/70 kg (95% CI 1.35-9.01); typical 1.76 kg piglet -> 0.126 L/kg/h (Abstract)

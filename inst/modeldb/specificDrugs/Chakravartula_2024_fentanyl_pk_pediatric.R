@@ -129,6 +129,8 @@ Chakravartula_2024_fentanyl_pk_pediatric <- function() {
     upstream_model = "Mann J et al. Clin Pharmacol Ther. 2022;112(5):1020-1032 (Mann_2022_fentanyl_iv), importing Algera MH et al. Clin Pharmacol Ther. 2021;109(3):637-645."
   )
 
+  paper_specific_parameters <- c("ffm_ref")
+
   ini({
     # Adult structural PK (Mann 2022 Supplement 1 Table S1, IV fentanyl;
     # rate constants converted from per-second to per-minute by *60).

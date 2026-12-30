@@ -105,6 +105,8 @@ Kim_2022_SCR430_rat_repeatedDosing_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("sf_ps")
+
   ini({
     # ------------------------------------------------------------------
     # Systemic and single-adjustment compartments (Table 3, 'Fitted from

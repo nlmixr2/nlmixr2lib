@@ -398,6 +398,21 @@ Sexton_2024_lanadelumab_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "aa_fold_max",
+    "aa_duration",
+    "bk_threshold",
+    "circ_rate",
+    "bk_exchange_ratio",
+    "init_fxii",
+    "init_prekal",
+    "init_hmwk",
+    "init_c1inh",
+    "init_gc1qr",
+    "init_bdkrb2",
+    "pct_chmwk_basal"
+  )
+
   ini({
     # ==================================================================
     # Lanadelumab popPK -- one-compartment SC, apparent (CL/F, V/F).

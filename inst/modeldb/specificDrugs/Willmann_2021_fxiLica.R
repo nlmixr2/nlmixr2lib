@@ -78,6 +78,8 @@ Willmann_2021_fxiLica <- function() {
     notes = "Baseline demographics from Willmann 2021 Supplementary Information Table S1. Only active-drug subjects contribute to the FXI-LICA PK fit (48 active). Placebo subjects (18) contributed FXI-activity data to inform baseline and residual variability. The paper's Discussion notes limited FXI-LICA phase I data and that a full covariate analysis is deferred pending the phase IIb ESRD study."
   )
 
+  paper_specific_parameters <- c("lcov_esrd_effect")
+
   ini({
     # ---------------------------------------------------------------------
     # PK STRUCTURAL PARAMETERS -- Willmann 2021 Supplementary Table S3

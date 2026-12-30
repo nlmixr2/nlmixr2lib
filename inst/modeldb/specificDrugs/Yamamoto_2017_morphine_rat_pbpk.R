@@ -103,6 +103,31 @@ Yamamoto_2017_morphine_rat_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "permeability_transmembrane",
+    "daq",
+    "afin1",
+    "afin2",
+    "afin3",
+    "afout1",
+    "afout2",
+    "afout3",
+    "afout1_highdose",
+    "afout2_highdose",
+    "afout3_highdose",
+    "phf1",
+    "phf2",
+    "phf3",
+    "phf4",
+    "phf5",
+    "phf6",
+    "phf7",
+    "bf",
+    "bf_highdose",
+    "sa_bcsfb1",
+    "sa_bcsfb2"
+  )
+
   ini({
     # ---- Empirical plasma pharmacokinetics (Table 2) ----
     lcl <- log(22.6); label("Plasma clearance (mL/min)")  # Table 2 CL_PL

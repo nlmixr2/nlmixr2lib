@@ -105,7 +105,16 @@ Rao_2023_covid19_qsp <- function() {
   paper_specific_parameters <- c(
     "b_n",
     "slope_logsense_infected",
-    "slope_logsense_virus"
+    "slope_logsense_virus",
+    "lb_dc",
+    "mtr",
+    "pb_m1",
+    "a_il1b_dc",
+    "hvi",
+    "t_vpeak_arm",
+    "imaxbnab",
+    "nhillab",
+    "k_prod_igx"
   )
 
   units <- list(

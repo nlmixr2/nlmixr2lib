@@ -41,7 +41,12 @@ Ibrahim_2023_ibrutinib_leukocyte_spd <- function() {
     "llambda_dec",
     "lslp2",
     "lslp3",
-    "pbtk_base"
+    "pbtk_base",
+    "lnrmbld_tn",
+    "lnrmbld_rr",
+    "lnrmln",
+    "logit_frc1",
+    "logit_frc2"
   )
 
   units <- list(

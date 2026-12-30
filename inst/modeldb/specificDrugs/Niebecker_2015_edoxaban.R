@@ -88,7 +88,7 @@ Niebecker_2015_edoxaban <- function() {
     notes = "Pooled population PK analysis. Demographics from Niebecker 2015 Table 2; race distribution computed from the pooled cohort percentages (Hokusai-VTE: 71.0% White, 3.23% Black, 20.1% Asian, 5.48% Other, 0.244% Missing; phase 1: 43.6% White, 51.7% Black, 2.03% Asian-non-Japanese, 2.48% Other; pooled fractions weighted by subject count). Missing race in 9 Hokusai-VTE patients imputed as White. Final analysis dataset: 17,406 plasma concentrations from 4,130 individuals after exclusion of 633 phase 1 and 144 Hokusai-VTE below-LLOQ samples (LLOQ 0.764 ng/mL by the Advion LC-MS/MS assay; 1 ng/mL by the BioDynamics LC-MS/MS assay used for the renal-impairment phase 1 study)."
   )
 
-  paper_specific_parameters <- c("lsd_scale_residual")
+  paper_specific_parameters <- c("lsd_scale_residual", "theta_scale_cl_vc", "theta_scale_vp_q")
 
   ini({
     # Structural PK parameters -- Niebecker 2015 Table 3 final-model column.

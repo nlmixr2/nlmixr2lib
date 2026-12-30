@@ -55,7 +55,21 @@ Hardiansyah_2019_CART_upn1_qsp <- function() {
   )
   paper_specific_parameters <- c(
     "lam",
-    "lrm"
+    "lrm",
+    "ldil6",
+    "ldil10",
+    "ldifng",
+    "ag",
+    "lbg",
+    "ldcartm",
+    "ldb",
+    "lpil6",
+    "lpil10",
+    "lpifng",
+    "lre",
+    "ldcarte",
+    "lae",
+    "lkbc"
   )
 
   units <- list(

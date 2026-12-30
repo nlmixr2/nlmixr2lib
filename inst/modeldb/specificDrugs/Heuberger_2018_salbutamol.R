@@ -23,7 +23,7 @@ Heuberger_2018_salbutamol <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("ratio_cl_renal_hepatic")
+  paper_specific_parameters <- c("ratio_cl_renal_hepatic", "lco_coef")
 
   compartmentData <- list(
     depot = list(analyte = "salbutamol", units = "ug", specimen = "administration site", verified = FALSE),

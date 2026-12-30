@@ -182,7 +182,23 @@ McBride_2025_radamts13_qsp <- function() {
     "ve_hb_platelet_coag",
     "radam"
   )
-  paper_specific_parameters <- c("k_ag")
+  paper_specific_parameters <- c(
+    "k_ag",
+    "radam_ag_ec50",
+    "n_pl",
+    "f_cat_platelet",
+    "vwf_ss_ref",
+    "vwf_pct",
+    "adam_pct",
+    "hb_ss",
+    "tsp1_ss",
+    "adam_act_iu_ug",
+    "ve_frac_base",
+    "spike_amount",
+    "spike_day",
+    "spike_duration",
+    "spike_steep"
+  )
 
   ini({
     # ------------------------------------------------------------------

@@ -87,6 +87,8 @@ Kyhl_2016_nalmefene <- function() {
   # * V2 and V3 were renamed to vc and vp to align with modeling used in
   #   `nlmixr2lib`
   # * All values are from Table 3
+  paper_specific_parameters <- c("lf_oral")
+
   ini({
     lka_tablet <- log(0.751); label("Absorption rate for oral tablet (1/h)")
     etalka_tablet ~ sqrt(log((69.9/100)^2 + 1))

@@ -99,6 +99,8 @@ Freriksen_2020_dolutegravir_pregnancy_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("sf_liver", "clapp_cot_mf", "clapp_cot_fm", "ncot", "sf_amniotic")
+
   ini({
     # Every value is a fixed input of the deposited Berkeley Madonna script
     # (Supplementary File S2); nothing was estimated except SF and A_SF,

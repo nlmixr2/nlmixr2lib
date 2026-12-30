@@ -75,6 +75,8 @@ Hu_2019_coptisine_rat <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lk_tnf_lung", "lk_inos_lp")
+
   ini({
     # Hu 2019 Table 1 is the only parameter table. Its 'CV%' column is the
     # relative standard error of each estimate, not between-animal

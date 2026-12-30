@@ -80,6 +80,8 @@ Mody_2023_doxorubicin_dexrazoxane_mdamb468 <- function() {
     notes = "No between-well or between-experiment random effects were estimated; Table 2 reports point estimates with %RSE only. Experiments were run in at least triplicate against matched vehicle controls. The paper introduces an arbitrary 10% CV IIV on the PD parameters only at the clinical-simulation stage (see Mody_2023_doxorubicin_dexrazoxane_clinical_mdamb468)."
   )
 
+  paper_specific_parameters <- c("lkmax_dox", "lkmax_dexrazoxane")
+
   ini({
     # ================================================================
     # MEDIUM DEGRADATION (Mody 2023 Sci Rep Eqs 1-2; rate constants

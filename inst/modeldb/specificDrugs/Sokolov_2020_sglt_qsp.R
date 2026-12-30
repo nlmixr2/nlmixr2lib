@@ -269,6 +269,17 @@ Sokolov_2020_sglt_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "reabs_base",
+    "ratio_sglt1_dapagliflozin",
+    "ratio_sglt1_empagliflozin",
+    "ratio_sglt1_canagliflozin",
+    "lki_sglt2_dapagliflozin",
+    "lki_sglt2_empagliflozin",
+    "lki_sglt2_canagliflozin",
+    "f_ki_t2dm"
+  )
+
   ini({
     # All values are from the Sokolov 2020 deposited model code
     # (Supplementary SGLT_model_code.txt, 'MODEL PARAMETERS' section), cited

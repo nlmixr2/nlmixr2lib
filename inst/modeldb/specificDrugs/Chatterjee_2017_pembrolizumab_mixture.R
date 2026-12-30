@@ -243,7 +243,7 @@ Chatterjee_2017_pembrolizumab_mixture <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lsd_scale_residual")
+  paper_specific_parameters <- c("lsd_scale_residual", "lgt_mono_slow", "lgt_biphasic", "lgt_mono_fast")
 
   ini({
     # ---------------------------------------------------------------------

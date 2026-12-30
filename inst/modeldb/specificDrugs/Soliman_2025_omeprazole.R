@@ -49,7 +49,7 @@ Soliman_2025_omeprazole <- function() {
   # relative proton-pump activity, the secreted intragastric H+ concentration
   # and the dimensionless meal-dilution factor.
   paper_specific_compartments <- c("pump", "hplus", "gastric_volume")
-  paper_specific_parameters <- c("lkst")
+  paper_specific_parameters <- c("lkst", "lwidth_night", "ltpeak_night")
 
   compartmentData <- list(
     pump = list(

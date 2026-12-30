@@ -91,6 +91,8 @@ Brain_2008_ifosfamide <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lfovv_ohif", "lfovv_decloro3", "lfovv_decloro2")
+
   ini({
     # =========================================================================
     # Ifosfamide one-compartment PK with Kerbusch 2000-style autoinduction

@@ -41,7 +41,15 @@ Kong_2025_piperacillin_tazobactam <- function() {
   vignette <- "Kong_2025_piperacillin_tazobactam"
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
 
-  paper_specific_parameters <- c("ltdec50")
+  paper_specific_parameters <- c(
+    "ltdec50",
+    "lf_eskd",
+    "lf_eskd_diur",
+    "logitedia",
+    "logitedia_taz",
+    "logitedia_taz_avf1n",
+    "logitedia_taz_avf2n"
+  )
 
   compartmentData <- list(
     central = list(analyte = "piperacillin", units = "mg", specimen = "plasma", verified = TRUE),

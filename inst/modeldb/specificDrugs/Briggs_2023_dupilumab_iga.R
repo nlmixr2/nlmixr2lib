@@ -135,6 +135,8 @@ Briggs_2023_dupilumab_iga <- function() {
 
   paper_specific_compartments <- c("latent_iga")
 
+  paper_specific_parameters <- c("lgap_iga2", "lgap_iga1", "lgap_iga0")
+
   ini({
     # Briggs 2023 Table III (final IGA model) and Online Resource equations:
     #   probit P(IGA <= m) = Q_m + Pmax * t / (ET50 + t) + DSLP * R

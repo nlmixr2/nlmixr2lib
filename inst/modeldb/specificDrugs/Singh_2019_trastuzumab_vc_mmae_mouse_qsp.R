@@ -195,7 +195,17 @@ Singh_2019_trastuzumab_vc_mmae_mouse_qsp <- function() {
     "tumor4"
   )
 
-  paper_specific_parameters <- c("tub_total")
+  paper_specific_parameters <- c(
+    "tub_total",
+    "perm",
+    "perm_mmae",
+    "dif",
+    "dif_mmae",
+    "lag_n87",
+    "lag_mcf7",
+    "ldt_n87",
+    "ldt_mcf7"
+  )
 
   ini({
     # ---- Plasma PK of T-vc-MMAE (Table 1; per kg body weight) ----

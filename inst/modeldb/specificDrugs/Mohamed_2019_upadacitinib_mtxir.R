@@ -38,7 +38,9 @@ Mohamed_2019_upadacitinib_mtxir <- function() {
     "llambda1d",
     "llambda21",
     "llambda23",
-    "llambda32"
+    "llambda32",
+    "llambda2d",
+    "llambda3d"
   )
 
   compartmentData <- list(

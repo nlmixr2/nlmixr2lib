@@ -79,7 +79,27 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
     "lrdens_liver",
     "lrdens_spleen",
     "lrdens_tumor",
-    "rratio_gi"
+    "rratio_gi",
+    "lrdens_lung",
+    "lrdens_pancreas",
+    "lfperf_tumor",
+    "lksort",
+    "lam_pb",
+    "f_diss",
+    "lam_bib",
+    "lam_bia",
+    "lam_tl",
+    "rratio_adrenal",
+    "kass_rbc",
+    "kdiss_rbc",
+    "kass_hwpp",
+    "kdiss_hwpp",
+    "theta_p",
+    "fexc_p",
+    "theta_f",
+    "fexc_f",
+    "kendo_kidney",
+    "vfrac_tumor_int"
   )
 
   compartmentData <- local({

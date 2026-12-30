@@ -10,7 +10,13 @@ Valenzuela_2025_nipocalimab <- function() {
   # means NOT checked against the source paper.
   paper_specific_parameters <- c(
     "lfcrn0",
-    "ligg0"
+    "ligg0",
+    "frigg0_m281_004",
+    "sigg",
+    "eigg",
+    "idecplacebo",
+    "eadl",
+    "splacebo"
   )
 
   compartmentData <- list(

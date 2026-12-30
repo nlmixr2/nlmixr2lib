@@ -28,7 +28,7 @@ Landersdorfer_2013_nisin_linezolid <- function() {
   # the pool then raises Inh_Rep (Eq 7) and reduces successful
   # replication for the Lin-S populations.
   paper_specific_compartments <- c("prot_pool")
-  paper_specific_parameters <- c("lkkill_nisin_resistant")
+  paper_specific_parameters <- c("lkkill_nisin_resistant", "mgt_base", "log10mf_is", "log10mf_ri", "fk12_r", "lk_prot")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the

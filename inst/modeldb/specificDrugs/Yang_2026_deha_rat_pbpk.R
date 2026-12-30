@@ -140,6 +140,57 @@ Yang_2026_deha_rat_pbpk <- function() {
     notes = "Per-cohort n = 3 (DEHA IV, MEHA IV, DEHA oral); MEHA after DEHA IV n = 6. DEHA was dosed as a 1:1 mix of unlabelled and deuterated (DEHA-d8) material and reported as DEHA equivalents. Physiological constants are a 250 g rat from the Simcyp V23 rat module and Supplementary Tables S1-S2."
   )
 
+  paper_specific_parameters <- c(
+    "ppampa_deha",
+    "fabs_deha",
+    "rbp_deha",
+    "kplasma_deha",
+    "kmic_deha",
+    "klymph_deha",
+    "kb_deha",
+    "kg_deha",
+    "kh_deha",
+    "kk_deha",
+    "klg_deha",
+    "ksp_deha",
+    "fbnpp_a_deha",
+    "fbnpp_b_deha",
+    "fbnpp_g_deha",
+    "fbnpp_h_deha",
+    "fbnpp_k_deha",
+    "fbnpp_lg_deha",
+    "fbnpp_m_deha",
+    "fbnpp_sp_deha",
+    "rbp_meha",
+    "ppampa_meha",
+    "kplasma_meha",
+    "kmic_meha",
+    "klymph_meha",
+    "kb_meha",
+    "kg_meha",
+    "kh_meha",
+    "kk_meha",
+    "klg_meha",
+    "ksp_meha",
+    "vmic",
+    "seffc_adipose",
+    "seffc_bone",
+    "seffc_brain",
+    "seffc_gut",
+    "seffc_heart",
+    "seffc_kidney",
+    "seffc_liver",
+    "seffc_lung",
+    "seffc_muscle",
+    "seffc_skin",
+    "seffc_spleen",
+    "radius_intestine",
+    "k_du",
+    "k_je",
+    "k_il",
+    "k_co"
+  )
+
   ini({
     # ----------------------------------------------------------------
     # Fitted parameters (ADAPT 5 maximum likelihood; Table 4, CV% in text).

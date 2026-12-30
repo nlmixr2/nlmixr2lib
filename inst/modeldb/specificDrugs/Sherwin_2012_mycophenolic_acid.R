@@ -164,6 +164,8 @@ Sherwin_2012_mycophenolic_acid <- function() {
     notes = "Baseline serum chemistries assessed at study screening (visit 1) only, not at the PK sampling visit, and therefore were NOT included in the model: serum albumin 3.5 +/- 0.26 g/dL (n=17), AST 47 +/- 59 U/L (n=13), ALT 28 +/- 29 U/L (n=13), serum creatinine 0.69 +/- 0.17 mg/dL (n=17), urine protein:creatinine 0.33 +/- 0.34 (n=13). Renal function was a stable-renal-function inclusion criterion."
   )
 
+  paper_specific_parameters <- c("e_fm", "e_fmpag", "e_ehc")
+
   ini({
     # Final parameter estimates from Sherwin 2012 Table 3 ('Summary of
     # parameter estimates for the final enterohepatic recycling

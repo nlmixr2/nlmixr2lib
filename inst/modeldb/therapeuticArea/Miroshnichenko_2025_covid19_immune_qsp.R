@@ -174,7 +174,13 @@ Miroshnichenko_2025_covid19_immune_qsp <- function() {
     "t_ctl_l",
     "t_ctl_ua",
     "t_idc_lnl",
-    "v0_ua"
+    "v0_ua",
+    "e_EPi_CTL_l",
+    "e_V_IgA_l",
+    "e_V_IgG_l",
+    "e_V_IgM_l",
+    "e_EPi_CTL_ua",
+    "e_V_Ig_ua"
   )
 
   units <- list(

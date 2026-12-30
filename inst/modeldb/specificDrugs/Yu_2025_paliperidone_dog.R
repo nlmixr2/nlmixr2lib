@@ -81,6 +81,46 @@ Yu_2025_paliperidone_dog <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lvregion",
+    "rad_bin1",
+    "rad_bin2",
+    "rad_bin3",
+    "rad_bin4",
+    "rad_bin5",
+    "rad_bin6",
+    "rad_bin7",
+    "rad_bin8",
+    "rad_bin9",
+    "rad_bin10",
+    "rad_bin11",
+    "rad_bin12",
+    "rad_t1_bin1",
+    "rad_t1_bin2",
+    "rad_t1_bin3",
+    "rad_t1_bin4",
+    "rad_t1_bin5",
+    "rad_t1_bin6",
+    "rad_t1_bin7",
+    "rad_t1_bin8",
+    "rad_t1_bin9",
+    "rad_t1_bin10",
+    "rad_t1_bin11",
+    "rad_t1_bin12",
+    "rad_t2_bin1",
+    "rad_t2_bin2",
+    "rad_t2_bin3",
+    "rad_t2_bin4",
+    "rad_t2_bin5",
+    "rad_t2_bin6",
+    "rad_t2_bin7",
+    "rad_t2_bin8",
+    "rad_t2_bin9",
+    "rad_t2_bin10",
+    "rad_t2_bin11",
+    "rad_t2_bin12"
+  )
+
   ini({
     # ---- Disposition (Table 1, Sections 3.1.2 and 3.4) ----
     # ke = ln(2) / 7.6 h. Table 1 prints 0.0693 /h, which is ln(2) / 10 h and

@@ -145,7 +145,7 @@ Desai_2024_crisprCas9_mouse <- function() {
     )
   )
 
-  paper_specific_parameters <- c("ldlr_total")
+  paper_specific_parameters <- c("ldlr_total", "k_deopsonization", "k_opsonization", "krelease")
 
   ini({
     # ---------------------------------------------------------------

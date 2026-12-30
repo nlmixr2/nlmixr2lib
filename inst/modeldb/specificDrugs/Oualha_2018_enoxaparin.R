@@ -54,6 +54,8 @@ Oualha_2018_enoxaparin <- function() {
     notes = "Per Table 1 of Oualha 2018. 19 of 22 patients required perioperative vasopressor support (norepinephrine). Acute renal dysfunction (transient) in 7 patients (31.8%); baseline creatinine 25 umol/L (range 13-100); baseline creatinine clearance 143.3 mL/min/1.73 m^2 (range 79-308). Median perioperative fluid administration 2634 mL (range 1008-6520 mL). 136 anti-Xa activity samples collected within 10-156 h after enoxaparin initiation; 37 samples below the 0.1 IU/mL limit of quantification (Monolix M3 censored handling). Target therapeutic anti-Xa activity 0.2-0.4 IU/mL was reached in only 23 of 74 steady-state samples (31%); all 22 children experienced at least one sub-therapeutic exposure during the first post-operative week."
   )
 
+  paper_specific_parameters <- c("lfbw", "ltbw50")
+
   ini({
     # ---- Structural PK parameters (Table 3 of Oualha 2018) -----------------
     # Apparent ka, CL/F and V/F at the 70 kg adult allometric reference.

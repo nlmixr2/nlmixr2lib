@@ -163,6 +163,8 @@ Ramakrishnan_2019_bortezomib_ncih929 <- function() {
     notes = "Data from Ramakrishnan and Mager 2018 (J Pharmacol Exp Ther 365:734-751). Protein data truncated at 24 h for model development; cell proliferation followed to 96 h and fitted without holding any protein at its 24 h value."
   )
 
+  paper_specific_parameters <- c("gamma_cas8", "gamma_pbad", "gamma_bcl2")
+
   ini({
     # Bortezomib loss from the medium -- main text Methods: 'mono-exponential
     # decay with a half-life of 144 hours'; Data S2 code KDEG = 0.0048135208.

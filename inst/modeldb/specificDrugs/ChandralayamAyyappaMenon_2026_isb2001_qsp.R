@@ -88,7 +88,32 @@ ChandralayamAyyappaMenon_2026_isb2001_qsp <- function() {
     "complex_cd3cd4_sbcma_cd38_bonemarrow",
     "complex_cd3cd8_sbcma_cd38_bonemarrow"
   )
-  paper_specific_parameters <- c("vtight", "fold_kon_avidity")
+  paper_specific_parameters <- c(
+    "vtight",
+    "fold_kon_avidity",
+    "vleaky_wo_bm",
+    "lflow1",
+    "lflow2",
+    "ba",
+    "cd3_per_cell",
+    "cd38_per_cell",
+    "cd38_per_monocyte",
+    "cd38_per_nk",
+    "cd38_per_neutrophil",
+    "sbcma_plasma",
+    "scd38_plasma",
+    "sbcma_bonemarrow",
+    "scd38_bonemarrow",
+    "n_cd4_plasma",
+    "n_cd8_plasma",
+    "n_nk_plasma",
+    "n_monocyte_plasma",
+    "n_neutrophil_plasma",
+    "n_tumor_plasma",
+    "n_tumor_bonemarrow",
+    "n_cd4_bonemarrow",
+    "n_cd8_bonemarrow"
+  )
 
   # Issue #482 state map. The Data S1 symbol for each state is given in the
   # analyte string so the ODE listing can be audited line by line. `verified`

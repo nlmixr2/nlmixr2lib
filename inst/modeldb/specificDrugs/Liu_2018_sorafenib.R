@@ -53,10 +53,7 @@ Liu_2018_sorafenib <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "f_central_gallbladder",
-    "ltprime"
-  )
+  paper_specific_parameters <- c("f_central_gallbladder", "ltprime", "pot_noxsora")
 
   compartmentData <- list(
     depot = list(analyte = "sorafenib", units = "mg", specimen = "administration site", verified = TRUE),

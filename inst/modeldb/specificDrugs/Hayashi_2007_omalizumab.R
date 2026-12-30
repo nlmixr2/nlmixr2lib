@@ -61,6 +61,8 @@ Hayashi_2007_omalizumab <- function() {
     notes = "Model-building dataset from two Japanese clinical studies (1101 and 1305). The published external validation against 531 White patients from studies 007/008/009 is not part of the model-building cohort and is referenced only for predictive evaluation (Hayashi 2007 Table 1)."
   )
 
+  paper_specific_parameters <- c("ldcl_complex")
+
   ini({
     # Structural parameters - reference 61.1 kg body weight, 482.4 ng/mL baseline IgE.
     # All CL and V are reported as apparent (divided by SC bioavailability f).

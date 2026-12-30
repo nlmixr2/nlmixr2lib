@@ -80,6 +80,8 @@ Panetta_2024_palbociclib_anc <- function() {
     notes = "Estimated in Monolix 2023R1 by SAEM with the palbociclib pharmacokinetics fixed to each individual's post hoc estimates (section 2.4.2). Observed outcomes from the individual model estimates over courses 1 and 2: median (5th-95th percentile) time below 1.5, 1.0 and 0.5 x 10^3/uL was 15 (0, 35), 4 (0, 21) and 0 (0, 11) days per course, and the median nadir was 1.0 (0.4, 3.3) x 10^3/uL. Courses 3 and 4 were predicted without bias (median residual -6.1%, p = 0.22), i.e. the neutropenia was reversible and not cumulative."
   )
 
+  paper_specific_parameters <- c("logitfktr")
+
   ini({
     # =========================================================================
     # PALBOCICLIB PK LAYER. Panetta 2024 Table 2, AST column (the final model).

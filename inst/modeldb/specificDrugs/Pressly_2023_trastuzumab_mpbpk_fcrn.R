@@ -35,7 +35,7 @@ Pressly_2023_trastuzumab_mpbpk_fcrn <- function() {
 
   covariateData <- list()
 
-  paper_specific_parameters <- c("lc_fcrn_t", "lk_recycling_fcrn", "lkup", "f_recycling_vascular")
+  paper_specific_parameters <- c("lc_fcrn_t", "lk_recycling_fcrn", "lkup", "f_recycling_vascular", "delta_kup")
 
   compartmentData <- list(
     central = list(analyte = "trastuzumab (free)", units = "nmol", specimen = "plasma", verified = TRUE),

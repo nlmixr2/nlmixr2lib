@@ -33,7 +33,25 @@ Yamaguchi_2026_s531011_human <- function() {
   )
   paper_specific_parameters <- c(
     "ul_per_mm3_tissue",
-    "lkp_tumor"
+    "lkp_tumor",
+    "lfint",
+    "fadj",
+    "exp_treg_cen",
+    "exp_tconv_cen",
+    "exp_cd8_cen",
+    "exp_treg_per",
+    "exp_tconv_per",
+    "exp_cd8_per",
+    "exp_treg_tum",
+    "exp_tconv_tum",
+    "exp_cd8_tum",
+    "n_cd4_cen",
+    "n_cd8_cen",
+    "f_treg_cd4_cen",
+    "n_treg_tum",
+    "f_treg_cd4_tum",
+    "r_cd4_cd8_tum",
+    "funit"
   )
 
   compartmentData <- list(

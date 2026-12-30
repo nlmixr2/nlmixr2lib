@@ -52,6 +52,8 @@ AitOudhia_2012_canakinumab <- function() {
     notes = "Demographics from Ait-Oudhia 2012 Results, 'Data were obtained...' paragraph (page 2). Body-weight, age, gender, and methotrexate were tested as covariates; only body weight was retained (page 2-3). Per-study breakdown is described in Supplementary Table S1 (not available when this model was built). Other covariate-effect coefficients (age, gender, methotrexate) were tested and dropped during model building and are not encoded here."
   )
 
+  paper_specific_parameters <- c("lcrp0", "acrshift")
+
   ini({
     # ------------------------------------------------------------------
     # Structural parameters -- typical 70 kg RA patient. All values from

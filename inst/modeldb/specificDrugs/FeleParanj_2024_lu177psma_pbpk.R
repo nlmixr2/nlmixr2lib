@@ -153,7 +153,9 @@ FeleParanj_2024_lu177psma_pbpk <- function() {
     "kpsalb_tumor1",
     "kpsalb_tumor2",
     "kpsalb_tumorrest",
-    "r0_tumorrest"
+    "r0_tumorrest",
+    "kps_muscle",
+    "kps_prostate"
   )
 
   compartmentData <- list(

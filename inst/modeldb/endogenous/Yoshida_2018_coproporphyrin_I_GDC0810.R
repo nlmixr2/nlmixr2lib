@@ -49,6 +49,8 @@ Yoshida_2018_coproporphyrin_I_GDC0810 <- function() {
     notes = "Demographics inferred from Yoshida 2018 Methods and the cited source clinical study Liu et al. 2018. Yoshida 2018 reports that 'both the central trend and variability were described with the estimated parameters including interindividual variability (IIV)' for the GDC-0810-CPI fit, consistent with the IIV estimates on Baseline and Ki,u in Table 2 right column."
   )
 
+  paper_specific_parameters <- c("logitfnh", "lkiu")
+
   ini({
     # Structural parameters -- Table 2, GDC-0810-CPI interaction column.
     # Same one-compartment turnover structure as the rifampin sibling

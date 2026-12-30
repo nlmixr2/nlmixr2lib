@@ -225,6 +225,8 @@ Sime_2019_posaconazole <- function() {
     )
   )
 
+  paper_specific_parameters <- c("nalb")
+
   ini({
     # ------------------------------------------------------------------------
     # Structural parameters. All six values are the MEAN of the NPAG

@@ -115,6 +115,8 @@ Zake_2021_metformin_human_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("f_surface", "f_intestine", "f_kidney")
+
   ini({
     # ---- Physiology (S2 Table; SBML 'PBPK model of metformin in humans') ----
     mw <- fixed(129.16); label("Molecular weight of metformin base (g/mol)") # SBML mg-amount rules: 129.16 * amount / 1e6

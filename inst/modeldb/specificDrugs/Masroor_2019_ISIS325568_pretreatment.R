@@ -37,7 +37,7 @@ Masroor_2019_ISIS325568_pretreatment <- function() {
     "target_gcgr_liver",
     "complex_gcgr_liver"
   )
-  paper_specific_parameters <- c("lk_recycling_gcgr")
+  paper_specific_parameters <- c("lk_recycling_gcgr", "lhgp_base", "lre50_hgp")
 
   # The three challenge infusions (Table 3) are dosed into these states.
   dosing <- c("glucose", "insulin", "glucagon")

@@ -75,7 +75,11 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     "vol_v_2",
     "vol_v_3",
     "vol_v_c",
-    "vol_v_p"
+    "vol_v_p",
+    "r_carb",
+    "k_c_carb",
+    "kc_carb",
+    "v1_carb"
   )
 
   population <- list(

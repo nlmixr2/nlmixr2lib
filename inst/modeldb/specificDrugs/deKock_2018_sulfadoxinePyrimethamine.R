@@ -362,6 +362,8 @@ deKock_2018_sulfadoxinePyrimethamine <- function() {
     )
   )
 
+  paper_specific_parameters <- c("pma50_cl_pyra")
+
   ini({
     # =====================================================================
     # Sulfadoxine structural parameters. de Kock 2018 Table 2, "Sulfadoxine"

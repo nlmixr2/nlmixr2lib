@@ -35,6 +35,8 @@ igg_kim_2006 <- function() {
     notes = "No new subjects were studied. Jmax (0.98 umol/d/kg) and kint (0.18 1/d) were taken from Waldmann and Strober 1969 (ref 2), V1 (42.0 mL/kg) from Wani et al. 2006 (ref 16), and Km was fitted by nonlinear least squares to the kcat vs Css data of Fig. 2 (Kim 2007 Methods, p. 4). Body-weight normalised parameters (per kg); Fig. 3 converts them to a 70 kg human. The paper also reports albumin and myotonic dystrophy (DM) parameter sets in Table 1; only the normal-IgG set is encoded here."
   )
 
+  paper_specific_parameters <- c("ljmax", "css")
+
   ini({
     # Kim 2007 Table 1 (p. 18), 'Normal IgG' column. Jmax and kint are
     # literature values (asterisked in Table 1); Km is the paper's fit.

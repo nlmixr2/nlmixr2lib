@@ -44,7 +44,12 @@ Chakravartula_2024_fentanyl_pediatric <- function() {
     concentration = "L/min (primary output Venti is minute ventilation; the model has no plasma-concentration analyte and the canonical Cc observation is not used)"
   )
 
-  paper_specific_parameters <- c("pow_wakefulness_metabolism", "rbase_wakefulness_drive")
+  paper_specific_parameters <- c(
+    "pow_wakefulness_metabolism",
+    "rbase_wakefulness_drive",
+    "brain_weight_g",
+    "c1o2_child"
+  )
 
   compartmentData <- list(
     palv_co2 = list(

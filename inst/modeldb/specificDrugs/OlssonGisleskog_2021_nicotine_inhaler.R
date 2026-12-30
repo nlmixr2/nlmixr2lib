@@ -94,6 +94,8 @@ OlssonGisleskog_2021_nicotine_inhaler <- function() {
     notes = "Olsson Gisleskog 2021 Table 1 (inhaler row) and Table 2 (Inhaler column)."
   )
 
+  paper_specific_parameters <- c("logitfsw")
+
   ini({
     # Disposition fixed to the IV model (ESM inhaler control stream
     # $THETA ... FIX; Table 3).

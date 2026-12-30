@@ -27,7 +27,7 @@ Ibrahim_2023_ibrutinib_competing_risk <- function() {
   )
   vignette <- "Ibrahim_2023_ibrutinib"
   paper_specific_compartments <- c("s_alive", "s_dropout", "s_death")
-  paper_specific_parameters <- c("llambda12")
+  paper_specific_parameters <- c("llambda12", "llambda13")
 
   units <- list(
     time = "month",

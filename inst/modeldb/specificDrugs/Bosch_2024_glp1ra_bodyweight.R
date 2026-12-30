@@ -191,6 +191,22 @@ Bosch_2024_glp1ra_bodyweight <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "ltvglp50",
+    "lssec50",
+    "lemaxact",
+    "ewc50act",
+    "lkdiet",
+    "lkred",
+    "lec50lira",
+    "lec50sema",
+    "lkalira",
+    "lvclira_ref",
+    "lkasema",
+    "lvcsema_ref",
+    "lclsema_ref"
+  )
+
   ini({
     # ===== GLP-1R agonist drug effect (Bosch 2024 Table 3 Model D) =====
     ltvglp50  <- log(48.1)

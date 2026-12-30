@@ -108,6 +108,8 @@ Brussee_2016_arginine <- function() {
     )
   )
 
+  paper_specific_parameters <- c("theta_t1", "theta_t2", "lsl_no", "lsl_ef")
+
   ini({
     # =====================================================================
     # PK MODEL (exogenous L-arginine)

@@ -205,6 +205,8 @@ Odongo_2015_sulfadoxinePyrimethamine <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lalag_pyra")
+
   ini({
     # ============================================================
     # Sulfadoxine structural parameters (parent drug)

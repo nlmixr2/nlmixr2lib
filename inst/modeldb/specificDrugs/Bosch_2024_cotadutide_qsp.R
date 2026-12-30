@@ -82,7 +82,23 @@ Bosch_2024_cotadutide_qsp <- function() {
     "lvcglp",
     "lvcins",
     "lvpgip",
-    "lvpglc"
+    "lvpglc",
+    "lclglc",
+    "logitfglc",
+    "lfdglp",
+    "lfdglp_2",
+    "lfdgip",
+    "lfdglg",
+    "lglcins_s",
+    "lglcglg_powh",
+    "lpow_4",
+    "lecmglp",
+    "lecmglg",
+    "lecglp",
+    "lecglg",
+    "llsci",
+    "lklsc",
+    "lkred"
   )
 
   units <- list(

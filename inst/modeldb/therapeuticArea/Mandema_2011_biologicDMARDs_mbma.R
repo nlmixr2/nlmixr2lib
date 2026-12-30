@@ -247,6 +247,18 @@ Mandema_2011_biologicDMARDs_mbma <- function() {
     notes = "Summary-level MBMA: the modelled observations were per-arm ACR responder COUNTS out of the arm sample size, assumed binomial, with a separate placebo-response fixed effect estimated for EACH of the 50 trials and a trial-level random effect on the ACR 20 and ACR 70 placebo responses relative to ACR 50. Because of those per-trial intercepts the identified response variable is the log odds ratio between the active and control arms, not the absolute responder rate; the source reports none of the 50 intercepts and none of the random-effect variances. Between-trial random effects on Emax and ED50 were tested and rejected ('the absence of significant between-trial heterogeneity with respect to Emax and ED50'), so the model carries NO random effects and NO between-subject variability. Within-arm correlation across the three ACR end points measured in the same arm was handled by a compound-symmetry structure that is a property of the estimation, not of the predictive model, and is therefore not encoded. Only 1 of the 50 trials directly compared two biologics (infliximab vs. abatacept), so the comparisons this model supports are indirect ones anchored on the shared placebo and methotrexate arms."
   )
 
+  paper_specific_parameters <- c(
+    "theta_acr20",
+    "theta_acr70",
+    "theta_acr20_naive",
+    "theta_acr70_naive",
+    "scale_acr20",
+    "scale_acr70",
+    "cov_mtx",
+    "gamma_mtx",
+    "beta_eastasia"
+  )
+
   ini({
     # ========================================================================
     # PROVENANCE FOR THE WHOLE ini() BLOCK

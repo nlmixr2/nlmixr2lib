@@ -63,11 +63,7 @@ Kim_2019_sildenafil_dog <- function() {
 
   dosing <- "depot"
 
-  paper_specific_parameters <- c(
-    "lam50",
-    "lk_gut_lumen_gut",
-    "lt50_gastric_emptying"
-  )
+  paper_specific_parameters <- c("lam50", "lk_gut_lumen_gut", "lt50_gastric_emptying", "ltitt", "ltctt", "ldissmax")
 
   compartmentData <- list(
     depot = list(

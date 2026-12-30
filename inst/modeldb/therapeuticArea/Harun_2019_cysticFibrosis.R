@@ -52,6 +52,8 @@ Harun_2019_cysticFibrosis <- function() {
     notes = "n=79 from the ACFBAL longitudinal sub-cohort; 2651 FEV1% predicted observations (median 33 per child) collected over a median of 8.0 years of follow-up. The age-5-years baseline FEV1% measurements were obtained from the ACFBAL study; subsequent FEV1% measurements at ages 6-14 years were obtained from the Australian Cystic Fibrosis Data Registry. Population characteristics from Table 1 of the source paper (n=79 column) and Table 2."
   )
 
+  paper_specific_parameters <- c("lfev1pp_baseline", "ldmax")
+
   ini({
     # Structural parameters -- final non-linear progression model, Table E3 of the
     # Harun 2019 supplementary material (PDF page 12 of supplementary-material-1).

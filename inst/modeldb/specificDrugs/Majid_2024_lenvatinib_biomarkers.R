@@ -15,7 +15,7 @@ Majid_2024_lenvatinib_biomarkers <- function() {
   )
   vignette <- "Majid_2024_lenvatinib"
   paper_specific_compartments <- c("tie2", "fgf23")
-  paper_specific_parameters <- c("ldp_slope")
+  paper_specific_parameters <- c("ldp_slope", "lmrt_tie2", "lmrt_ang2", "lmrt_fgf23")
 
   units <- list(
     time = "h",

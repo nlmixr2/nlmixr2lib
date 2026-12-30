@@ -18,10 +18,7 @@ Jager_2011_gemtuzumab <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c(
-    "lkint",
-    "lrbase_cells"
-  )
+  paper_specific_parameters <- c("lkint", "lrbase_cells", "lalph")
 
   compartmentData <- list(
     central = list(analyte = "gemtuzumab ozogamicin", units = "mg", specimen = "plasma", verified = FALSE),

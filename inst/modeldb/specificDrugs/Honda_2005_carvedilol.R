@@ -31,10 +31,7 @@ Honda_2005_carvedilol <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c(
-    "lclf",
-    "lvf"
-  )
+  paper_specific_parameters <- c("lclf", "lvf", "lratiocl", "lratiov")
 
   compartmentData <- list(
     central_r = list(analyte = "R-enantiomer of carvedilol", units = "mg", specimen = "plasma", verified = FALSE),

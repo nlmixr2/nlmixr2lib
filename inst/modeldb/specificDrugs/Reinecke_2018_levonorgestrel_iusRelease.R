@@ -127,6 +127,17 @@ Reinecke_2018_levonorgestrel_iusRelease <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lc12_ius20",
+    "lc12_ius12",
+    "lc12_ius8",
+    "lc13_ius20",
+    "lc13_ius12",
+    "lc13_ius8",
+    "lfc1",
+    "lfc2"
+  )
+
   ini({
     # ------------------------------------------------------------------
     # Release process 1. For LNG-IUS 20 this is a FIRST-ORDER rate

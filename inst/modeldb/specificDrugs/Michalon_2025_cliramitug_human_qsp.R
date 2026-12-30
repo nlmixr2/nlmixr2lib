@@ -48,6 +48,8 @@ Michalon_2025_cliramitug_human_qsp <- function() {
     notes = "Forward projection, not a fit to patient data. Human PK scaled from the rat (Michalon_2025_cliramitug_rat) with exponents 1 on V1 and V2, 0.75 on Cl and 2/3 on Q (0.3 kg rat, 70 kg human). Cardiac interstitial volume, biodistribution coefficient and heart exchange clearance from Shah and Betts (2012, 2013). ATTR elimination rate at full occupancy from a 14-day ex vivo patient-myocardium phagocytosis assay; KD from surface plasmon resonance. Disease progression (ATTR formation and spontaneous elimination) fitted by least squares to published LVWT data from untreated ATTR-CM patients (Arvidsson 2015) and the patisiran APOLLO trial (Solomon 2018). Predictions were later compared without recalibration to the NI006-101 phase Ib imaging results (Figure 6)."
   )
 
+  paper_specific_parameters <- c("lkelmax", "lvwt_healthy", "lvwt0", "attr0")
+
   ini({
     # ---- Serum PK (Table S1 / Table 1 'Human value scaled from rat') ----
     lcl <- log(0.146); label("NI006 serum clearance, Cl (L/day)") # Table S1, 0.146 L/day (scaled rat PK parameter)

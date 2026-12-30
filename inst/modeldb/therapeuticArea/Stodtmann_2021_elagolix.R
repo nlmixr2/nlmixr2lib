@@ -82,7 +82,21 @@ Stodtmann_2021_elagolix <- function() {
     "BMDls",
     "urineCa"
   )
-  paper_specific_parameters <- c("kon_rank_rankl", "koff_rank_rankl")
+  paper_specific_parameters <- c(
+    "kon_rank_rankl",
+    "koff_rank_rankl",
+    "e2slope",
+    "le2max",
+    "le2min",
+    "e2ref",
+    "e2frac50",
+    "e2gam",
+    "tgfb_gam",
+    "tgfbact_gam",
+    "rob_gam",
+    "e2_scale_pic_b1",
+    "max_tmestkid"
+  )
 
   # There is no drug compartment: the dose-E2 model is a steady-state
   # function of the total daily elagolix dose, supplied as the time-varying

@@ -78,6 +78,8 @@ Langdon_2010_PF00821385_human <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lpeak")
+
   ini({
     # =====================================================================
     # PK structural parameters -- Langdon 2010 Table 2 (human final NONMEM

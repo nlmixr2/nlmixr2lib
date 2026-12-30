@@ -17,7 +17,22 @@ Scheuher_2023_ADC_invitro_qsp <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lkcleave")
+  paper_specific_parameters <- c(
+    "lkcleave",
+    "lkonab",
+    "lkdab",
+    "lkendoher2",
+    "lkrecher2",
+    "lkdegher2",
+    "lkonpl",
+    "lkdpl",
+    "ltpercell",
+    "lkinpl",
+    "lkoutpl",
+    "lvmedia",
+    "lncell",
+    "lrpcher2"
+  )
 
   compartmentData <- list(
     adc_ext = list(analyte = "ADC", units = "nmol", specimen = "plasma", verified = FALSE),

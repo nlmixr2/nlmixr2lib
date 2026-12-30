@@ -23,7 +23,7 @@ Stevens_2012_remoxipride <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lk_release", "lf_total")
+  paper_specific_parameters <- c("lk_release", "lf_total", "lfk40", "f_systemic", "lstdm", "gamma_prl")
 
   compartmentData <- list(
     depot = list(analyte = "remoxipride", units = "mg", specimen = "administration site", verified = FALSE),

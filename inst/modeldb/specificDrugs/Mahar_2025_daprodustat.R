@@ -303,6 +303,8 @@ Mahar_2025_daprodustat <- function() {
     )
   )
 
+  paper_specific_parameters <- c("gamma_slope_ratio")
+
   ini({
     # Apparent hemoglobin baseline at study start (control stream tvBL,
     # THETA(1)-THETA(6)). For ESA users this is the ESA-elevated value before

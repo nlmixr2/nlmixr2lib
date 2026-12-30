@@ -52,10 +52,7 @@ Tapani_2014_nicotinicAcid_rat <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "lgam",
-    "lsynt"
-  )
+  paper_specific_parameters <- c("lgam", "lsynt", "lsynt_obese", "lgam_obese")
 
   compartmentData <- list(
     depot = list(analyte = "nicotinic acid", units = "umol/kg", specimen = "administration site", verified = TRUE),

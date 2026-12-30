@@ -92,6 +92,24 @@ Olsson_2024_polymyxinB_minocycline_ARU705 <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "slope1_mino",
+    "fslope1_mino",
+    "slope2_mino",
+    "fslope2_mino",
+    "gamma1_mino",
+    "slope3_mino",
+    "slope1_pmb",
+    "fslope1_pmb",
+    "slope2_pmb",
+    "fslope2_pmb",
+    "gamma1_pmb",
+    "slope3_pmb",
+    "fec50_int",
+    "slope4_int",
+    "gamma4_int"
+  )
+
   ini({
     # --- Bacteria-related parameters (Table 3; shared by both strains) -------
     kgrow <- 1.37; label("Rate constant of bacterial growth (1/h)") # Table 3: kgrowth = 1.37 h-1

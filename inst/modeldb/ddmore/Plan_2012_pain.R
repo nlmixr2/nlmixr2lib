@@ -39,6 +39,20 @@ Plan_2012_pain <- function() {
     notes = "Pooled placebo arm of three Phase III neuropathic-pain trials. Daily 11-point Likert pain measurements over 18 weeks; 22,492 measurements total. Demographic detail (age, weight, sex split) not derivable from the DDMORE bundle; the linked Plan 2012 publication (doi:10.1038/clpt.2011.301) was not available for cross-check when this model was built. n_subjects (231) is taken from the DDMORE RDF model-has-description-long field."
   )
 
+  paper_specific_parameters <- c(
+    "logitbas",
+    "logitpef",
+    "lpha",
+    "logitpi00",
+    "logitpi09",
+    "logitpi10",
+    "logitpi1",
+    "logitpi2",
+    "logitpi3",
+    "logitdis",
+    "lte0"
+  )
+
   ini({
     # All values are taken from the .mod $THETA / $OMEGA blocks, which equal
     # the FINAL PARAMETER ESTIMATE in Output_real_likert_pain_count.lst because

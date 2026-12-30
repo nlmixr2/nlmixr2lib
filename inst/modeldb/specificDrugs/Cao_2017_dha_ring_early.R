@@ -77,6 +77,8 @@ Cao_2017_dha_ring_early <- function() {
     )
   )
 
+  paper_specific_parameters <- c("k_stress_accumulation", "cstar", "kdrug_pulse", "kreset", "tend_pulse")
+
   ini({
     # =====================================================================
     # Stage-specific NLME estimates -- EARLY RING stage (Cao 2017 Table 1).

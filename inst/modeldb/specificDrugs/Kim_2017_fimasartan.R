@@ -60,6 +60,8 @@ Kim_2017_fimasartan <- function() {
     notes = "Open-label, single-dose, parallel-group study. Plasma fimasartan sampled at 0, 0.25, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 10, 12, 16, 24, 32, 48 h post-dose. SBP and DBP sampled at 0, 1, 2, 3, 4, 8, 12, 24, 32, 48 h post-dose, each measurement preceded by a >= 5-minute seated rest. Covariates of age, weight, albumin, bilirubin, AST, ALT, gamma-GT, creatinine, and prothrombin time (INR) were screened but not retained in the final structural PK model (Kim 2017 Discussion); the only covariate effect retained is the hepatic-impairment indicator on relative bioavailability."
   )
 
+  paper_specific_parameters <- c("fhealthy", "il1", "il2", "lbase_sbp", "lbase_dbp")
+
   ini({
     # ====================================================================
     # Population PK model -- Kim 2017 Table 2 (final estimates)

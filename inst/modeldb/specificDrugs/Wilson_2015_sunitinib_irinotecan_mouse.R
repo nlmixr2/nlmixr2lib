@@ -71,6 +71,8 @@ Wilson_2015_sunitinib_irinotecan_mouse <- function() {
     notes = "1,371 longitudinal tumor-diameter observations across 105 mice in two model-building experiments (sunitinib monotherapy and combined sunitinib+irinotecan; see Supplemental Tables S1-S3). Wilson 2015 Table 1 (interaction-model parameters used here) are typical-value estimates from experiment #2 fit to the median tumor size per group via nonlinear least-squares; no IIV or residual-error structure is reported for this fit. Tumor diameter measured every 2-3 days by handheld caliper as the geometric mean of length, width, and height (l*w*h)^(1/3) in mm."
   )
 
+  paper_specific_parameters <- c("lb_cap", "alpha_logistic")
+
   ini({
     # Estimated structural parameters (Wilson 2015 Table 1, interaction model).
     # Log-transformed in ini() so re-fits stay on the positive real line; the

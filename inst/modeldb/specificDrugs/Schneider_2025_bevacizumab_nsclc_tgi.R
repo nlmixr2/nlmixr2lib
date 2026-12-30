@@ -61,7 +61,27 @@ Schneider_2025_bevacizumab_nsclc_tgi <- function() {
   )
   paper_specific_parameters <- c(
     "lkinj",
-    "lres_docetaxel"
+    "lres_docetaxel",
+    "lw_cisplatin_rel",
+    "lw_carboplatin",
+    "lw_pemetrexed",
+    "lw_drozitumab",
+    "lw_erlotinib",
+    "lw_gemcitabine",
+    "lw_paclitaxel_rel",
+    "lw_docetaxel",
+    "lw_bevacizumab",
+    "lres_cisplatin_rel",
+    "lres_carboplatin",
+    "lres_pemetrexed",
+    "lres_drozitumab",
+    "lres_erlotinib",
+    "lres_gemcitabine",
+    "lres_paclitaxel_rel",
+    "lres_bevacizumab",
+    "lw_bevacizumab_gamma",
+    "lw_bevacizumab_rho",
+    "logitfrepair"
   )
 
   covariateData <- list(

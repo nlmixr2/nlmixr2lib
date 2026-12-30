@@ -49,7 +49,29 @@ Decrane_2023_oxyfluorfen_rat <- function() {
   paper_specific_parameters <- c(
     "gamma_feedback_tsh_production",
     "gamma_feedback_tsh_turnover",
-    "gamma_stimulation_t4_production"
+    "gamma_stimulation_t4_production",
+    "clr_coef",
+    "inhib_amp",
+    "inhib_rate",
+    "inhib_floor",
+    "prod_t4_coef",
+    "prod_t3_coef",
+    "met_t4thy",
+    "met_t3thy",
+    "t4_bl_thy",
+    "t3_bl_thy",
+    "tsh_bl",
+    "t4_bl_srm",
+    "t3_bl_srm",
+    "k_tsh",
+    "f_t4srm_coef",
+    "f_t3srm_coef",
+    "met_t4srm",
+    "met_t3srm",
+    "loss_srm",
+    "f_vd_t4",
+    "f_vd_t3",
+    "f_vd_tsh"
   )
 
   compartmentData <- list(

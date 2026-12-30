@@ -407,7 +407,49 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
     notes = "n_subjects is the sum of the 250,543 aggregated patients and the 2,241 individual patients; because the two individual-patient studies are also among the 298 aggregated studies (and were excluded from the aggregated side to avoid duplication), this total counts each patient once. sex_female_pct is 1 - 0.671, using the pooled male fraction 0.671 that the source uses as its sex centring constant; the current-smoker fraction is correspondingly 0.463 and the mean GOLD stage 3. Study durations run from short trials to 19 studies longer than 52 weeks (Supporting Information Figure S4C). The paper reports a between-study shrinkage of 43.4% on the disease-progression slope random effect, so study-level disease-progression draws are weakly informed."
   )
 
-  paper_specific_parameters <- c("isv_cv_bronchodilator")
+  paper_specific_parameters <- c(
+    "isv_cv_bronchodilator",
+    "dps",
+    "pmx",
+    "lonset_ai",
+    "onset_qdba",
+    "onset_qdac",
+    "effref_acli_qd",
+    "effref_acli_bid",
+    "eff_beclo",
+    "effref_bud",
+    "eff_cil",
+    "eff_flutiprop",
+    "effref_form",
+    "effref_indac",
+    "eff_mome_qd",
+    "effref_glyco",
+    "effref_roflu",
+    "eff_salm",
+    "effref_tio_dpi",
+    "effref_tio_smi",
+    "eff_ume",
+    "eff_azd9668",
+    "eff_gsk233705",
+    "effref_vil",
+    "eff_bea2180",
+    "eff_ph797804",
+    "effref_rev",
+    "effref_olo_qd",
+    "eff_olo_bid",
+    "effref_bat_qd",
+    "eff_bat_bid",
+    "effref_ff",
+    "rel_mome_bid",
+    "rel_tio_ol",
+    "rel_postbd",
+    "postbd_recon",
+    "int_labd",
+    "powSd_fev1",
+    "cv_base",
+    "lisv_cv_dps",
+    "isv_cv_ai"
+  )
 
   ini({
     # ==================================================================

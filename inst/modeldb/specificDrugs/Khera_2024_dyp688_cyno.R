@@ -65,7 +65,7 @@ Khera_2024_dyp688_cyno <- function() {
     notes = "Khera 2024 Methods 'Preclinical in vivo study design' (the text describes male animals and also compares males and females). Intensive sampling after the first (Day 1) and sixth (Day 71) doses: pre-dose and 1, 6, 24, 72, 168 and 336 h. Monolix 2020R1 output in the Supplementary Material: 20 animals, 280 observations each of conjugated active payload, conjugated inactive payload and total antibody, 120 doses. Total antibody by sequential sandwich ELISA in serum (LLOQ 0.144 ug/mL); conjugated active and inactive payload by papain-release LC-MS/MS assay in plasma."
   )
 
-  paper_specific_parameters <- c("f_inactive_adc")
+  paper_specific_parameters <- c("f_inactive_adc", "xfr")
 
   ini({
     # Structural parameters: Khera 2024 Table 2, as printed to full

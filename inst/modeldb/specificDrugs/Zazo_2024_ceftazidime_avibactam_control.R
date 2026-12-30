@@ -77,7 +77,16 @@ Zazo_2024_ceftazidime_avibactam_control <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lk_kill_delay")
+  paper_specific_parameters <- c(
+    "lk_kill_delay",
+    "lcli_caz",
+    "lcli_avi",
+    "lcls_caz",
+    "lcls_avi",
+    "llog10nmax",
+    "lk_growth_delay",
+    "ldegmax"
+  )
 
   ini({
     # ---------------------------------------------------------------

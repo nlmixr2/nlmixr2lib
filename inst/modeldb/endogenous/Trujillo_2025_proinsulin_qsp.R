@@ -160,6 +160,23 @@ Trujillo_2025_proinsulin_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lk_absorp",
+    "lbasal_gk",
+    "lnormal_glu",
+    "lnormal_ins",
+    "lnormal_ggn",
+    "lk_mins",
+    "lk_mpro",
+    "ltmg",
+    "lbasal_glp",
+    "lnormal_vggn",
+    "lnormal_bggn",
+    "ldefect_bggn",
+    "afx",
+    "lk_cpro"
+  )
+
   ini({
     # =====================================================================
     # ALL parameters are FIXED. Trujillo 2025 is a hand-built SimBiology QSP

@@ -91,6 +91,24 @@ Jo_2021_ugt1a9_ontogeny <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "ugt1a9_s1_max",
+    "ugt1a9_s1_birth",
+    "ugt1a9_s1_t50",
+    "ugt1a9_s1_hill",
+    "ugt1a9_s1_agecap",
+    "ugt1a9_s2_max",
+    "ugt1a9_s2_birth",
+    "ugt1a9_s2_t50",
+    "ugt1a9_s2_hill",
+    "ugt1a9_s2_agecap",
+    "ugt1a9_s2_c0",
+    "ugt1a9_s2_c1",
+    "ugt1a9_s2_c2",
+    "ugt1a9_s2_c3",
+    "ugt1a9_s2_agecap2"
+  )
+
   ini({
     # -----------------------------------------------------------------
     # Jo 2021 Eq. 1 (sigmoidal):

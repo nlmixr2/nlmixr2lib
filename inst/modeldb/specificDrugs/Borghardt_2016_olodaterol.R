@@ -87,6 +87,8 @@ Borghardt_2016_olodaterol <- function() {
     )
   )
 
+  paper_specific_parameters <- c("logitpbio", "logitff1", "logitff2")
+
   ini({
     # ============================================================
     # Systemic disposition model parameters (Borghardt 2016 Table 2).

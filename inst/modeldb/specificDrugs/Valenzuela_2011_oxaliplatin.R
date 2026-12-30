@@ -143,6 +143,8 @@ Valenzuela_2011_oxaliplatin <- function() {
     notes = "Single-arm Phase 1-2 safety / tolerability / PK / PD study; baseline characteristics in Table I. Peritoneal cancer index (Sugarbaker): mean 8.6, range 0.0-39.0. Complete cytoreduction (CC0) achieved in 66.7%. Cockcroft-Gault creatinine clearance: mean 85.3 mL/min (SD 32.9, range 23.2-150.0; values >150 truncated to 150). Liver metastases present in 16.7%."
   )
 
+  paper_specific_parameters <- c("kcirc")
+
   ini({
     # ------------------------------------------------------------------
     # Pharmacokinetic parameters - Valenzuela 2011 Table II (page 76),

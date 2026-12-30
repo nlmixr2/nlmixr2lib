@@ -78,7 +78,13 @@ Salem_2023_CART_CAT19_immunophenotype_qsp <- function() {
     "lrm2",
     "lrm3",
     "pct_cd4",
-    "pct_cd8"
+    "pct_cd8",
+    "kexp_ratio_cd8_cd4",
+    "dt_tumor",
+    "kmig",
+    "tumor_bm0",
+    "tumor_pb0",
+    "int_transgene"
   )
 
   units <- list(

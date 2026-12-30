@@ -118,7 +118,17 @@ Gaohua_2023_permeabilityLimited_pbpk <- function() {
     )
   )
 
-  paper_specific_parameters <- c("fold_ps_plasma_ew", "fold_ps_ew_iw", "fold_efflux")
+  paper_specific_parameters <- c(
+    "fold_ps_plasma_ew",
+    "fold_ps_ew_iw",
+    "fold_efflux",
+    "fven_blood",
+    "fi_bc",
+    "fi_plasma",
+    "fi_ew",
+    "fi_iw",
+    "cguard"
+  )
 
   ini({
     # ================== System-specific parameters ==================

@@ -122,6 +122,25 @@ Clegg_2024_sodiumZirconiumCyclosilicate <- function() {
     notes = "Virtual population of the 820 subjects with accepted per-subject fits (652 of 753 in ZS-003, 168 of 258 in ZS-004); Clegg 2024 Table S2. Each subject was fitted separately by least squares with physiological penalties; Table 1 reports the median (IQR) of the per-subject estimates. Applications: emergency treatment of severe hyperkalaemia (ENERGIZE design) and hemodialysis (DIALIZE design)."
   )
 
+  paper_specific_parameters <- c(
+    "lr_gb",
+    "lr_bg",
+    "lr_eb",
+    "r_be_eb",
+    "lr_ei",
+    "lr_ie",
+    "lr_cl_k",
+    "lr_cl_szc",
+    "lr_renal",
+    "lr_on",
+    "lr_off",
+    "f_ve",
+    "f_vi",
+    "k_intake",
+    "lr_d",
+    "k_dialysate"
+  )
+
   ini({
     # Per-subject rate constants: Clegg 2024 Table 1, median of the 820
     # individual estimates (IQR in the trailing comment). The paper uses r

@@ -49,6 +49,23 @@ Pan_2019_fentanyl_lumped_b <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "kloss_lumped1",
+    "k_arterial_lumped1",
+    "k_lumped3_lumped1",
+    "k_lumped2_lumped1",
+    "k_lumped1_arterial",
+    "kloss_arterial",
+    "k_lumped1_lumped3",
+    "k_arterial_lumped3",
+    "kloss_lumped3",
+    "k_lumped2_lumped3",
+    "k_lumped1_lumped2",
+    "k_arterial_lumped2",
+    "k_lumped3_lumped2",
+    "kloss_lumped2"
+  )
+
   ini({
     # Pan 2019 Eq 2, K_hat = M K M+, with K the Section 1B / Model_parameter_values.m
     # 16 x 16 matrix (see Pan_2019_fentanyl_pbpk) and M the Figure 4b lumping

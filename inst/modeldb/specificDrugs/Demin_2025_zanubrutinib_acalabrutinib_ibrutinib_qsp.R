@@ -228,6 +228,22 @@ Demin_2025_zanubrutinib_acalabrutinib_ibrutinib_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "c_adj_pbmc",
+    "coef_kdeg_ln",
+    "coef_kdeg_bm",
+    "mr_zan",
+    "mr_aca",
+    "mr_acp",
+    "mr_ibr",
+    "mr_pci",
+    "f1_zan",
+    "lf1_aca",
+    "alag_ibr",
+    "f1_ibr",
+    "lclmet_ibr"
+  )
+
   ini({
     # ---- Systemic / physiological parameters (Table S1 "Systemic parameters") ----
     q_lymph_node <- fixed(151.776); label("Blood plasma flow to lymph nodes (L/day)")  # Table S1 Q_ln = 152 L/day; model code Const Q_ln = 151.776 (cardiac output x LN fraction, ICRP 89)

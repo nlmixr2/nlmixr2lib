@@ -279,6 +279,8 @@ Pei_2023_tacrolimus_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ki_vori")
+
   ini({
     # ---- Absorption (Eq 2) -------------------------------------------------
     # Ka for the heart-transplant model-building dataset. Table 3 also

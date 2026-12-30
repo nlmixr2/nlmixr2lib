@@ -85,6 +85,24 @@ Xie_2019_agomelatine <- function() {
     notes = "Four-period crossover design (occasions OOC1..OOC4) with IOV on multiple PK parameters. TODO: fill exact demographics from Table 1 of Xie 2019."
   )
 
+  paper_specific_parameters <- c(
+    "ltvk13",
+    "ltvv4",
+    "ltvclint",
+    "lba3",
+    "lba4",
+    "ltvcl3oh",
+    "ltvcl7dm",
+    "ltvalag",
+    "ltvk23",
+    "ltvalag2",
+    "fpop",
+    "lvq7dm",
+    "lvv7dm",
+    "lvqalmt",
+    "lvvalmt"
+  )
+
   ini({
     ltvk13 <- log(4.54); label("K13 (1/h)")
     ltvv4 <- log(64.6); label("V4 (L)")

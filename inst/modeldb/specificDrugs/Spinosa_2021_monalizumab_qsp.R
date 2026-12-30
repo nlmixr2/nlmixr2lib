@@ -146,6 +146,28 @@ Spinosa_2021_monalizumab_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "tdist12",
+    "tdist13",
+    "pdist12",
+    "n_nk_central",
+    "n_nk_peripheral1",
+    "n_nk_tumor",
+    "f_nk_central",
+    "f_nk_peripheral1",
+    "f_nk_tumor",
+    "n_t_central",
+    "n_t_peripheral1",
+    "n_t_tumor",
+    "f_t_central",
+    "f_t_peripheral1",
+    "f_t_tumor",
+    "rpc_nk_systemic",
+    "rpc_t_systemic",
+    "rpc_nk_tumor",
+    "rpc_t_tumor"
+  )
+
   ini({
     # ---- Volumes (Table S2) ----------------------------------------------
     lvc <- fixed(log(2.5)); label("Volume of central compartment, V_cen,L (L)") # Table S2 V_cen,L = 2.50 L

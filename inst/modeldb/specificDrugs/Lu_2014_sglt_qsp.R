@@ -53,7 +53,7 @@ Lu_2014_sglt_qsp <- function() {
     "drug_bladder",
     "drug_urine"
   )
-  paper_specific_parameters <- c("lvmax_sglt1", "lki_sglt1", "lki_sglt2")
+  paper_specific_parameters <- c("lvmax_sglt1", "lki_sglt1", "lki_sglt2", "lkx")
 
   units <- list(
     time = "h",

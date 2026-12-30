@@ -15,7 +15,7 @@ Majid_2024_lenvatinib_tumor_asdeposited <- function() {
   )
   vignette <- "Majid_2024_lenvatinib"
   paper_specific_compartments <- c("tie2", "ang2")
-  paper_specific_parameters <- c("ldp_slope")
+  paper_specific_parameters <- c("ldp_slope", "ktie2_pop", "kang2_pop", "lmrt_tie2", "lmrt_ang2")
 
   paper_specific_etas <- c("etaibase_prop", "etaibase_add")
   units <- list(

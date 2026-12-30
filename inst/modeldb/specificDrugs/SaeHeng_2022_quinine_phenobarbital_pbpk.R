@@ -40,7 +40,28 @@ SaeHeng_2022_quinine_phenobarbital_pbpk <- function() {
     "urine_pb",
     "venous_pb"
   )
-  paper_specific_parameters <- c("k_depot_iv_venous", "ph_physiological", "k_depot_iv_venous_pb")
+  paper_specific_parameters <- c(
+    "k_depot_iv_venous",
+    "ph_physiological",
+    "k_depot_iv_venous_pb",
+    "kpc_pb",
+    "ec503a4_pb",
+    "ecmax_ugt1a1",
+    "ec50ugt1a1",
+    "ecmax_2c19",
+    "ec502c19",
+    "sub_area",
+    "im_area",
+    "novarsw",
+    "varsw",
+    "ec502b6_pb",
+    "ec502c8_pb",
+    "hbd",
+    "ki2b6",
+    "ki2c8",
+    "psa",
+    "f_ind_2c19_1_total"
+  )
 
   compartmentData <- list(
     a_metabolized = list(

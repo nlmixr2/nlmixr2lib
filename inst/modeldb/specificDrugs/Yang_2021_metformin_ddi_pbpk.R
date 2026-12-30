@@ -432,6 +432,32 @@ Yang_2021_metformin_ddi_pbpk <- function() {
     stringsAsFactors = FALSE
   )
 
+  paper_specific_parameters <- c(
+    "kt0",
+    "kt1",
+    "kt2",
+    "kt3",
+    "kt4",
+    "kt5",
+    "pbsf_duodenum",
+    "pbsf_jejunum",
+    "pbsf_ileum",
+    "tex_duodenum",
+    "tex_jejunum",
+    "tex_ileum",
+    "tph_oct3_duodenum",
+    "tph_oct3_jejunum",
+    "tph_oct3_ileum",
+    "tph_pmat_duodenum",
+    "tph_pmat_jejunum",
+    "tph_pmat_ileum",
+    "rbp_met",
+    "raf",
+    "ki_oct3_um",
+    "tissopt",
+    "cellopt"
+  )
+
   ini({
     # ================= Physiology: 70-kg human (Table S1) ================
     # Gastrointestinal transit rate constants (1/min), Table S1.

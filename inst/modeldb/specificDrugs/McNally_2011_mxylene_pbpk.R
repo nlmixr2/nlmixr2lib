@@ -120,6 +120,8 @@ McNally_2011_mxylene_pbpk <- function() {
   # volume, specific to this paper's empirical metabolite submodel.
   paper_specific_compartments <- c("a_mha_blood", "a_mha_bladder")
 
+  paper_specific_parameters <- c("c_creat_urine", "inhale_start")
+
   ini({
     # =====================================================================
     # Every value is a literature constant or a Table 1 point value, so

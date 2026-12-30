@@ -67,7 +67,25 @@ Guiastrennec_2016_gastric_emptying <- function() {
   )
   paper_specific_parameters <- c(
     "lkst",
-    "sig"
+    "sig",
+    "lhl_ka",
+    "lslpcal_mag",
+    "lpool_cckf",
+    "lpool_cckl",
+    "lkoutf",
+    "lkoutl",
+    "ls50_cckf",
+    "slp_cckl",
+    "lkdj",
+    "lkji",
+    "potfatc",
+    "potprotc",
+    "potcarbc",
+    "lkrb",
+    "ls50_bile",
+    "potfatb",
+    "potprotb",
+    "potcarbb"
   )
 
   units <- list(

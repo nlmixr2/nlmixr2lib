@@ -113,6 +113,21 @@ Kir_2025_atenolol_rat_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "dose_po",
+    "t_abs1",
+    "t_abs2",
+    "t_abs3_control",
+    "t_abs3_malnourished",
+    "fd_rapidly_perfused",
+    "k01_control",
+    "k01_malnourished",
+    "k02_control",
+    "k02_malnourished",
+    "k03_control",
+    "k03_malnourished"
+  )
+
   ini({
     # ------------------------------------------------------------------
     # Rat physiological system parameters, per kg body weight.

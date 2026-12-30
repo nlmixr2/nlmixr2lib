@@ -215,7 +215,7 @@ Ivaturi_2017_RBP_7000 <- function() {
     )
   )
 
-  paper_specific_parameters <- c("shape_placebo")
+  paper_specific_parameters <- c("shape_placebo", "t63_placebo")
 
   ini({
     # ------------------- Pharmacokinetic structural parameters --------------

@@ -3,7 +3,7 @@ Noe_1996_factor_viii <- function() {
   reference <- "Noe DA. A mathematical model of coagulation factor VIII kinetics. Haemostasis. 1996;26(6):289-303. doi:10.1159/000217222. PMID: 8979143."
   vignette <- "Noe_1996_factor_viii"
   paper_specific_compartments <- c("viii", "vwf")
-  paper_specific_parameters <- c("bl_vwf", "lk_viii_unbound", "lk_viii_bound", "lsvmk_viii_unbound")
+  paper_specific_parameters <- c("bl_vwf", "lk_viii_unbound", "lk_viii_bound", "lsvmk_viii_unbound", "lnvwf")
 
   units <- list(
     time = "h",

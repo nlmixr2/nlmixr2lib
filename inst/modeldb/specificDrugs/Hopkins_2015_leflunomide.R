@@ -21,12 +21,7 @@ Hopkins_2015_leflunomide <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c(
-    "lh1",
-    "lh2",
-    "lh3",
-    "lh4"
-  )
+  paper_specific_parameters <- c("lh1", "lh2", "lh3", "lh4", "lhran1", "lhran2", "lhran3", "lhran4", "lhran5")
 
   compartmentData <- list(
     cumhaz = list(

@@ -98,6 +98,44 @@ Hasegawa_2018_denosumab_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "ob_fast0",
+    "ob_slow0",
+    "oc0",
+    "rob0",
+    "lumped20",
+    "tgfb_act0",
+    "rank_rankl0",
+    "lumped10",
+    "lr_lumped1",
+    "lk_ob_lumped1",
+    "lk_lumped2_lumped1",
+    "lk_cmx_l",
+    "ld_lumped1",
+    "lr_lumped2",
+    "lk_ob_rankl",
+    "ld_lumped2",
+    "ld_rankl",
+    "lk_lumped2_cmx",
+    "lr_oc",
+    "ld_oc",
+    "frho_tgf_oc",
+    "gam_tgf_oc",
+    "a_cmx_oc",
+    "rho_cmx_oc",
+    "gam_cmx_oc",
+    "ld_tgf",
+    "lr_rob",
+    "frho_tgf_rob",
+    "gam_tgf_rob",
+    "lk_rob_ob",
+    "f_sob",
+    "ld_fob",
+    "ld_sob",
+    "gam_ob_bmd",
+    "gam_oc_bmd"
+  )
+
   ini({
     # ---- Denosumab PK (fixed; Sutjandra 2011 as coded by the authors) ----
     # NONMEM stream $THETA 22-27 (per-hour values; the stream multiplies by

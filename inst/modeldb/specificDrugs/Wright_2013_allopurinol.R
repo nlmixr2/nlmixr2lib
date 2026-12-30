@@ -62,6 +62,8 @@ Wright_2013_allopurinol <- function() {
     notes = "Pooled patient-level data from five studies. Christchurch (n = 92 gout patients): dose-escalation study (n = 74, 442 obs), furosemide-interaction study (n = 10, 111 obs), vitamin-C interaction study (n = 16, 141 obs). Digitally-extracted intravenous cohorts (n = 12 healthy volunteers). Median CLcr 4.3 L/h (range 1.0 - 8.5); median FFM 70 kg (range 35 - 99). 29 of 104 subjects on concomitant diuretic therapy. 40 of 104 on ACE inhibitors, 43 on beta blockers, 18 on NSAIDs, 24 on urate-lowering therapy (Wright 2013 Table 1); of these concomitant categories only diuretic use was retained in the final model."
   )
 
+  paper_specific_parameters <- c("fmet_oxy")
+
   ini({
     # --- Allopurinol structural parameters (all FIXED in the sequential
     #     parent-metabolite step from Wright 2013's step-2 allopurinol-only

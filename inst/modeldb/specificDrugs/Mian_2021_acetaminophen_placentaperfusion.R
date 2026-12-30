@@ -38,7 +38,17 @@ Mian_2021_acetaminophen_placentaperfusion <- function() {
   )
   paper_specific_parameters <- c(
     "lfin",
-    "lfout"
+    "lfout",
+    "fvas_mcot",
+    "fvas_fcot",
+    "fint_mcot",
+    "fint_fcot",
+    "fwater_int",
+    "fwater_perf",
+    "fprot_int_perf",
+    "sa_villi_placenta",
+    "n_cotyledon",
+    "k_sa_endo"
   )
 
   # The reservoirs and the cotyledon perfusate compartments hold the perfusion

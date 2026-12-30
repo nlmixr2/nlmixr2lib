@@ -15,7 +15,7 @@ Yang_2016_dilmapimod <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lkin_crp_injury")
+  paper_specific_parameters <- c("lkin_crp_injury", "lkdecline")
 
   compartmentData <- list(
     central = list(analyte = "dilmapimod", units = "mg", specimen = "plasma", verified = FALSE),

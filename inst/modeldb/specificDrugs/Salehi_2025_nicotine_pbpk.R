@@ -57,7 +57,15 @@ Salehi_2025_nicotine_pbpk <- function() {
     "mwcot",
     "mwglu",
     "spd",
-    "vgdc"
+    "vgdc",
+    "dbuc",
+    "lbuc",
+    "tuse",
+    "ftism",
+    "ftise",
+    "fswal",
+    "bmlurc",
+    "bmhrc"
   )
 
   compartmentData <- list(

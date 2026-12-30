@@ -113,6 +113,14 @@ Jiang_2016_harmaline_meodmt_mouse <- function() {
     notes = "Telemetric core body temperature (Physiotel TA10TA-F20) sampled 10 times per minute and averaged over 5 or 10 min for modelling; ambient temperature 20 +/- 2 degC, 12 h light/dark cycle, observation window 10:30 a.m. to 3:30 p.m. Fitted in ADAPT V by naive-pooled maximum likelihood, so the model carries typical values only and no inter-individual variability."
   )
 
+  paper_specific_parameters <- c(
+    "fcyp2d6_odm_meodmt",
+    "lki_mao_harmaline",
+    "lki_odm_harmaline",
+    "drift_rbase",
+    "s0_stress"
+  )
+
   ini({
     # ---------------------------------------------------------------------
     # Harmaline PK. Every value is fixed: Methods p.494 states 'All PK

@@ -190,6 +190,8 @@ Boak_2014_linezolid <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lfini_pre", "lfini_pl")
+
   ini({
     # ---- PK structural parameters (Boak 2014 Table 2) ----
     # Absorption chain: dose -> lat1 -> lat2 -> lat3 -> depot -> central.

@@ -38,6 +38,8 @@ Pfister_2003_nelfinavir <- function() {
     notes = "Pfister 2003 Methods. Demographics of the nelfinavir subset are not reported (Table 1 describes the 139 efavirenz patients). 25 implausible nelfinavir concentrations removed before fitting; too few samples to study covariates. Fitted with NONMEM FO."
   )
 
+  paper_specific_parameters <- c("fq")
+
   ini({
     lka <- log(0.4); label("Absorption rate constant Ka (1/h)") # Table 2, NFV 'Ka (h-1)' 0.4 (310% SE)
     lclint <- log(41); label("Intrinsic hepatic clearance CLint, equal to CL/F (L/h)") # Table 2, NFV 'CL/F (liters/h)' 41 (29% SE); CL/F = CLint when Fgut = 1 (Methods p. 132)

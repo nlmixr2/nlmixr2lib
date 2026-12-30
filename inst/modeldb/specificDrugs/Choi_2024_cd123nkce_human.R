@@ -26,7 +26,7 @@ Choi_2024_cd123nkce_human <- function() {
     "nkcell_central",
     "cd123cell_central"
   )
-  paper_specific_parameters <- c("popmax")
+  paper_specific_parameters <- c("popmax", "nkp46_receptors", "cd123_receptors", "ltarget_scale", "ltarget_exp")
 
   compartmentData <- list(
     central = list(analyte = "CD123-NKCE", units = "nmol/kg", specimen = "plasma", verified = TRUE),

@@ -78,6 +78,8 @@ Gibiansky_2005_fospropofol <- function() {
     notes = "Randomized, open-label, dose-ranging, adaptive-dose Phase II trial. Source: ASCPT 2005 Annual Meeting poster (PII-87) authored by Gibiansky, Gibiansky, and Enriquez of Guilford Pharmaceuticals and Metrum Research Group. The poster is the only published account of the model; no peer-reviewed journal article expands on the results. Detailed demographic breakdowns (race/ethnicity stratification, weight medians, regional distribution) are not in the poster."
   )
 
+  paper_specific_parameters <- c("lk10_ppf")
+
   ini({
     # ---------------- GPI 15715 (parent prodrug) structural parameters --------
     # Final estimates from Gibiansky 2005 Table 1 (Fixed-Effect Parameters of

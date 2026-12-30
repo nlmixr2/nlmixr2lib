@@ -88,6 +88,8 @@ Schmidt_2009_rwj416457 <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ldgs", "ldks", "kps", "lninit")
+
   ini({
     # =================================================================
     # Bacterial growth, death, and subpopulation transfer (Schmidt 2009

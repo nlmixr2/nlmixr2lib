@@ -9,7 +9,7 @@ Shoji_2017_fosdagrocorat_oc <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("slp", "lt50_rebound")
+  paper_specific_parameters <- c("slp", "lt50_rebound", "dlkel_pred", "dledk50_pred", "lrbmax")
 
   compartmentData <- list(
     depot_kpd = list(analyte = "fosdagrocorat", units = "mg", specimen = "administration site", verified = FALSE),

@@ -228,6 +228,53 @@ Hopkins_2024_amisulpride <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lkamax1_sol",
+    "lkamax1_tab",
+    "lkamax1_cap",
+    "lkamax2_sol",
+    "lkamax2_tab",
+    "lkamax2_cap",
+    "lkamax3_sol",
+    "lkamax3_tab",
+    "lkamax3_cap",
+    "lf1_cr10",
+    "lf1_cr25",
+    "lf1_ir",
+    "lf1_solution",
+    "lf1_cr15",
+    "lf1_cr25fed",
+    "lf1_mups30",
+    "lf1_mups225",
+    "lf1_cr20",
+    "lf1_cr40",
+    "lf2_cr10",
+    "lf2_cr25",
+    "lf2_ir",
+    "lf2_solution",
+    "lf2_cr15",
+    "lf2_cr25fed",
+    "lf2_mups30",
+    "lf2_mups225",
+    "lf2_cr20",
+    "lf2_cr40",
+    "lf3_cr10",
+    "lf3_cr25",
+    "lf3_ir",
+    "lf3_solution",
+    "lf3_cr15",
+    "lf3_cr25fed",
+    "lf3_mups30",
+    "lf3_mups225",
+    "lf3_cr20",
+    "lf3_cr40",
+    "lkinf_effect1",
+    "lkeff_effect1",
+    "lkinf_effect2",
+    "lkeff_effect2",
+    "f_esamisulpride"
+  )
+
   ini({
     # ---------------------------------------------------------------------
     # Plasma disposition. Values are the $THETA ... FIX entries of the PK

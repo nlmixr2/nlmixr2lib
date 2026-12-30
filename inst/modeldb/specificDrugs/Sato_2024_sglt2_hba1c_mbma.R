@@ -345,6 +345,8 @@ Sato_2024_sglt2_hba1c_mbma <- function() {
     )
   )
 
+  paper_specific_parameters <- c("dref_cana", "dref_dapa", "dref_empa", "dref_ipra", "dref_luseo", "dref_tofo")
+
   ini({
     # ========================================================================
     # Sato 2024 Eq. 6 (sigmoid Emax on the UGE-normalized dose):

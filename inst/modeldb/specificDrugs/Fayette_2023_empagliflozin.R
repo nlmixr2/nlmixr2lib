@@ -179,6 +179,8 @@ Fayette_2023_empagliflozin <- function() {
     notes = "Demographics from Appendix S2 Table S2. The model was then used to simulate the phase III target trial (Roden 2013; drug-naive adults, placebo or 10 / 25 mg once daily for 24 weeks)."
   )
 
+  paper_specific_parameters <- c("lhba1c_ratio", "gamma_hba1c", "pbo_hba1c", "lkpbo_hba1c")
+
   ini({
     # ---- Structural PK (Table S4 point estimates; reported on the log scale) ----
     # Reference subject: 50-year-old non-Asian male former smoker, BMI 25

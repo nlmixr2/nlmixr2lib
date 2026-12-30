@@ -114,6 +114,8 @@ Hornik_2019_methylprednisolone_il10 <- function() {
     notes = "Prospective randomized trial NCT00934843 (Methods). 290 methylprednisolone concentrations (1.07-12,700 ng/mL, none below the 1 ng/mL LLOQ); median IL-10 baseline 1.3 pg/mL (0.1-9.5). PK and PD were fit sequentially: individual PK estimates were fixed when the PD parameters were estimated."
   )
 
+  paper_specific_parameters <- c("lcpbe")
+
   ini({
     # --- Population PK (Table 2; Data S3 control stream) -------------------
     # Typical values for a 3.2 kg neonate. The paper labels them CL/F, Vc/F,

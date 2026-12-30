@@ -112,6 +112,8 @@ Tan_2025_adomeglivant_ffh <- function() {
     )
   )
 
+  paper_specific_parameters <- c("dp_bcf", "dp_bcf_drug", "dp_is")
+
   ini({
     # ---- PK (Table S2) ----
     lka <- log(0.385); label("First-order absorption rate constant KA (1/h)") # Table S2 KA = 0.385

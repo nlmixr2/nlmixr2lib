@@ -104,6 +104,8 @@ Chen_2016_tenofovir_emtricitabine <- function() {
     notes = "Demographics from Chen 2016 Results 'Study demographics' (page 6 of the PLOS ONE PDF). Sampling on day 1 and day 30 at 1, 2, 4, 8, 24 hours post-dose; on days 3, 7, 20 pre-dose and 2, 8 hours post-dose; single samples on days 35, 45, 60. dNTP pool components (dATP, dGTP, dCTP, TTP) measured in PBMC at baseline, 1, 2, 4, 8, 24 hours post-dose on day 1, and 8 hours post-dose on subsequent visits. 34 of 40 subjects completed all visits. Below-limit-of-quantitation (BLQ) samples were treated as missing during NONMEM estimation."
   )
 
+  paper_specific_parameters <- c("r_tfvdp", "r_ftctp", "lr0_datp", "lr0_dgtp", "gamma_dgtp", "lr0_dctp", "lr0_ttp")
+
   ini({
     # ============================================================
     # Tenofovir (TFV) plasma 2-compartment popPK. Chen 2016 Table 1A

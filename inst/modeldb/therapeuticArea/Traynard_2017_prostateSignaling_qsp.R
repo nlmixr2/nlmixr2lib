@@ -414,6 +414,34 @@ Traynard_2017_prostateSignaling_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "k_egf_egfr",
+    "k_igf1_igf1r",
+    "k_il6_il6r",
+    "k_tnfa_tnfr",
+    "k_akt_ar",
+    "k_dht_ar",
+    "k_ar_pi3k",
+    "k_egfr_pi3k",
+    "k_igf1r_pi3k",
+    "k_pi3k_akt",
+    "k_akt_mtor",
+    "k_mtor_rps6",
+    "k_akt_gsk3a",
+    "k_il6r_jak",
+    "k_jak_stat3",
+    "k_jak_ras",
+    "k_egfr_ras",
+    "k_ras_mek",
+    "k_mek_erk1_2",
+    "k_ras_rac",
+    "k_rac_p38",
+    "k_p38_hsp27",
+    "k_tnfr_jnk",
+    "k_rac_jnk",
+    "k_tnfr_ikka"
+  )
+
   ini({
     # =====================================================================
     # Logic-based ODE model in the formalism of Wittmann 2009, as

@@ -85,6 +85,8 @@ Teng_2018_rrmm_pfs_vgpr_mbma <- function() {
 
   paper_specific_compartments <- c("mpfs")
 
+  paper_specific_parameters <- c("int_mpfs")
+
   ini({
     # Teng 2018 Results 'Relationship between response rates and PFS':
     # 'PFS (months) = 2.62 + 0.34*>=VGPR' (also printed in the Figure 1b

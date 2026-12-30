@@ -146,6 +146,19 @@ Yu_2026_dexamethasone_horse_mpbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lfconv_pho",
+    "lfconv_iso",
+    "lfgi_solid",
+    "lfgi_liquid",
+    "lfia",
+    "lfia_inflamed",
+    "ffrac_sf1",
+    "ffrac_sf2",
+    "ffrac_sf3",
+    "lvsf"
+  )
+
   ini({
     # Structure: Yu 2026 Eqs. 1-17 and the ADAPT 5 code in Supplementary
     # Materials sections 1-3. Values: Table II (PK) and Table III (PD), except

@@ -78,6 +78,8 @@ Tortorici_2017_a1pi <- function() {
     notes = "Population is the combined RAPID and RAPID Extension exposure-response analysis set: 164 subjects in RAPID (78 placebo, 86 active) and 134 subjects in RAPID & RAPID Extension (61 placebo, 73 active; Rogers 2016 Table 1) who had at least one post-baseline CT lung-density measurement. The dose-exposure analysis set comprised 170 subjects in RAPID (81 placebo, 89 active) and 138 in RAPID & RAPID Extension (64 placebo, 74 active; 308 subject-phases total). Trial NCT identifiers: NCT00261833 (RAPID-RCT), NCT00670007 (RAPID-OLE). Baseline demographics are from Tortorici 2017 Table 1 (RAPID-RCT ITT n=180) and Rogers 2016 Table 1."
   )
 
+  paper_specific_parameters <- c("lc_pbo", "lcslope", "bld", "dpr_pbo", "dpr_phase2")
+
   ini({
     # ============================================================
     # Dose-exposure layer (Tortorici 2017 Equation 6; Rogers 2016 Methods

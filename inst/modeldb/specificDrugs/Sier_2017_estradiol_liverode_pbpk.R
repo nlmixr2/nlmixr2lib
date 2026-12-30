@@ -193,6 +193,29 @@ Sier_2017_estradiol_liverode_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "kiv",
+    "kcleh",
+    "kperm_in_liver",
+    "kperm_out_liver",
+    "kperm_in_gonads",
+    "kperm_out_gonads",
+    "f_protein_expression",
+    "abund_comt",
+    "abund_hsd17b1",
+    "abund_hsd17b2",
+    "abund_sult1e1",
+    "abund_sult2a1",
+    "abund_ugt1a1",
+    "abund_ugt1a3",
+    "abund_ugt2b7",
+    "abund_abcg2",
+    "abund_mdr1",
+    "abund_mrp2",
+    "abund_mrp3",
+    "abund_mrp4"
+  )
+
   ini({
     # All values are point values from the paper / Additional file 1 / the
     # authors' BioModels deposit MODEL1711210002; nothing was estimated.

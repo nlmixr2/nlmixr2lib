@@ -131,6 +131,8 @@ Wattanakul_2021_piperaquine <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ninoc", "fsur", "ltpc", "tsq_delay", "fsq", "krup", "lpmr")
+
   ini({
     # ---- Piperaquine PK (Table 2; typical values at 69.3 kg) ----
     lmtt <- log(3.05)

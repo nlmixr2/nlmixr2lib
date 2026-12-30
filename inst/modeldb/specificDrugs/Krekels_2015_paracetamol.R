@@ -113,6 +113,8 @@ Krekels_2015_paracetamol <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lmf")
+
   ini({
     # Structural parameter values are the 'Model fit' column of Krekels
     # 2015 Table 1. Per-kg parameterization: each value is the typical

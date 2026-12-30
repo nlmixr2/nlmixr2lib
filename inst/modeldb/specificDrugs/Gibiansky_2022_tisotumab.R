@@ -146,6 +146,8 @@ Gibiansky_2022_tisotumab <- function() {
     notes = "Pooled phase I/II innovaTV 201 (NCT02001623, n = 195), innovaTV 202 (NCT02552121, n = 33), innovaTV 204 (NCT03438396, n = 101, cervical cancer) and innovaTV 207 (NCT03485209, n = 70). 4847 ADC and 5145 MMAE concentrations; BLQ records handled by the M3 method. Antidrug antibodies in 13 patients (3.3%) had no detectable effect. Categorical demographics from Gibiansky 2022 Table 1; continuous covariates from FDA BLA 761208 review Table 45."
   )
 
+  paper_specific_parameters <- c("mwratio")
+
   ini({
     # ADC structural parameters (Gibiansky 2022 Table 2; reference patient
     # 75 kg, albumin 40 g/L, female).

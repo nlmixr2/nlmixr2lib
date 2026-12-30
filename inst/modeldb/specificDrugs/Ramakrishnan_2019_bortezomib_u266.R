@@ -218,7 +218,7 @@ Ramakrishnan_2019_bortezomib_u266 <- function() {
     notes = "Data from Ramakrishnan and Mager 2018 (J Pharmacol Exp Ther 365:734-751). Protein data truncated at 24 h for model development (complete cell death by 24-30 h); cell proliferation followed to 96 h."
   )
 
-  paper_specific_parameters <- c("gamma_p21_pp53")
+  paper_specific_parameters <- c("gamma_p21_pp53", "gamma_bcl2", "gamma_cas9")
 
   ini({
     # Bortezomib loss from the medium -- main text Methods: 'mono-exponential

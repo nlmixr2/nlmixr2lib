@@ -51,7 +51,15 @@ Gurski_2026_cabotegravir <- function() {
     "k_early_productive",
     "sigma_cellfree",
     "s_cellfree",
-    "trait_cellfree0"
+    "trait_cellfree0",
+    "lcinj",
+    "delta_c2c",
+    "delta_burst",
+    "omega_c2c",
+    "sigma_c2c",
+    "s_c2c",
+    "trait_c2c0",
+    "tcell_infected0"
   )
 
   covariateData <- list()

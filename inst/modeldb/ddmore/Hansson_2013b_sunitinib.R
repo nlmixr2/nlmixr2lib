@@ -23,10 +23,7 @@ Hansson_2013b_sunitinib <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c(
-    "lkkill",
-    "lk_resistance_on"
-  )
+  paper_specific_parameters <- c("lkkill", "lk_resistance_on", "lksk", "lkv3")
 
   compartmentData <- list(
     skit_drug = list(analyte = "soluble KIT", units = "mg", specimen = "plasma", verified = FALSE),

@@ -117,6 +117,8 @@ Rachedi_2025_avalglucosidaseAlfa_gmfm88 <- function() {
     notes = "Visits at weeks 13, 25, 37, 49, (61,) 73 and 97 (Table 1). One Mini-COMET patient without post-baseline motor data was excluded."
   )
 
+  paper_specific_parameters <- c("lrate", "int_iopd", "lmax_iopd", "int_lopd", "lmax_lopd")
+
   ini({
     # Shared between IOPD and LOPD (Table 2 / Table S3 footnote a)
     lrate <- -0.97

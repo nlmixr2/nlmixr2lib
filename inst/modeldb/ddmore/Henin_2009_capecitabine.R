@@ -31,7 +31,10 @@ Henin_2009_capecitabine <- function() {
     "logite0_pdv1",
     "logite0_pdv2",
     "lemax1",
-    "lemax2"
+    "lemax2",
+    "lemax0",
+    "lb11",
+    "lb21"
   )
 
   compartmentData <- list(

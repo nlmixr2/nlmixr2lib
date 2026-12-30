@@ -205,6 +205,8 @@ Cheng_2026_levamisole_mpbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("qco_ref")
+
   ini({
     # ---------------------------------------------------------------------
     # Distribution parameters (Table 3). Perfusion-limited: the assumption of

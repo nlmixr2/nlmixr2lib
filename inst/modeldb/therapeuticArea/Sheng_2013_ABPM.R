@@ -96,6 +96,8 @@ Sheng_2013_ABPM <- function() {
     nonmem_method = "FOCE-I (NONMEM 7.2 via Wings for NONMEM WFN720; Perl-speaks-NONMEM 3.5.3 for bootstrap)"
   )
 
+  paper_specific_parameters <- c("phs1", "phs2")
+
   ini({
     # =====================================================================
     # Final cyclic-fluctuation model (Sheng 2013 Results, page 1045):

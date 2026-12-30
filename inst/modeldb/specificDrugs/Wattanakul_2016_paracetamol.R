@@ -84,6 +84,8 @@ Wattanakul_2016_paracetamol <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ldur_im")
+
   ini({
     # Structural parameters: Wattanakul 2016 Table 2, "Population estimate" column.
 

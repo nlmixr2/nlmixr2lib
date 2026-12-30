@@ -175,6 +175,15 @@ Sier_2017_estradiol_pbpk <- function() {
     "complex_er_gonads"
   )
 
+  paper_specific_parameters <- c(
+    "kiv",
+    "kcleh",
+    "kperm_in_liver",
+    "kperm_out_liver",
+    "kperm_in_gonads",
+    "kperm_out_gonads"
+  )
+
   ini({
     # All values are fixed point values from the paper / Additional file 1 /
     # the authors' BioModels deposit (MODEL1711210001). Nothing was estimated

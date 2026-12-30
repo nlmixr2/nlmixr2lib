@@ -96,6 +96,16 @@ Mehta_2023_bedaquiline_mpbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lk_peripheral1",
+    "lk_peripheral1_m2",
+    "lk_lesion",
+    "lk_lung",
+    "lk_lesion_m2",
+    "lk_lung_m2",
+    "lvlef"
+  )
+
   ini({
     # ---------------------------------------------------------------------
     # Absorption -- two parallel first-order depots. The full dose is placed

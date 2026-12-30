@@ -68,7 +68,16 @@ Verner_2015_pfos_pbpk <- function() {
   paper_specific_parameters <- c(
     "half_life_yr",
     "shift_mammary_growth",
-    "tm_per_kg"
+    "tm_per_kg",
+    "htc_fet",
+    "wt_fet_ref",
+    "ktrans1_per_kg",
+    "ktrans2_per_kg",
+    "ktrans3_per_kg",
+    "ktrans4_per_kg",
+    "cvinit",
+    "dose_interval",
+    "ln2_recip"
   )
 
   compartmentData <- list(

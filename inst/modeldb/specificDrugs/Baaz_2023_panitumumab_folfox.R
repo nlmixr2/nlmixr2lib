@@ -121,7 +121,7 @@ Baaz_2023_panitumumab_folfox <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lk_resistance_on")
+  paper_specific_parameters <- c("lk_resistance_on", "lkdrug_folfox", "lkdrug_panitumumab", "lbase_haz")
 
   compartmentData <- list(
     tumor_size = list(

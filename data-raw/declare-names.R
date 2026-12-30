@@ -4,6 +4,7 @@
 #   Rscript data-raw/declare-names.R [--check] <model> [<model> ...]
 #   Rscript data-raw/declare-names.R [--check] [--prune] --changed
 #   Rscript data-raw/declare-names.R [--check] --compartments <pairs.tsv>
+#   Rscript data-raw/declare-names.R [--check] --retire
 #
 # Run from the package root after data-raw/rename-names.R. `--changed` takes
 # the model files that differ from HEAD. `--check` reports and writes nothing.
@@ -20,6 +21,12 @@
 # `--compartments` takes a tab-separated file with columns `model` and `name`
 # and adds each name to that model's `paper_specific_compartments`: the states
 # and outputs one paper alone uses, which have no register entry.
+#
+# `--retire` moves names off the grandfathered list into the models: a listed
+# name that one paper alone uses, and that is neither a registered name spelled
+# differently nor an abbreviated place, is declared in each model that uses it
+# and leaves the list. What stays on the list is what still has to be renamed
+# or registered.
 
 modelFile <- function(model, root = ".") {
   hit <- list.files(
@@ -163,8 +170,38 @@ classifyModel <- function(file, ns, conv, stems, grandfathered) {
   list(need = need, collide = collide, thetas = thetas, redundant = redundant)
 }
 
+# Of `names`, those every use of which is in one paper. `ini` has one row per
+# (model, name); `paperOf` maps a model name to its paper.
+singlePaperNames <- function(names, ini, paperOf) {
+  ini <- ini[ini$name %in% names, , drop = FALSE]
+  if (!nrow(ini)) {
+    return(character())
+  }
+  papers <- tapply(vapply(ini$model, paperOf, ""), ini$name, function(p) length(unique(p)))
+  names(papers)[papers == 1L]
+}
+
+# The listed names `--retire` moves into the models, with the models that use
+# them.
+retiringNames <- function(grandfathered, ns, conv, stems, root) {
+  ini <- ns$.iniAssignedNames(ns$.parseModelFiles(file.path(root, "inst", "modeldb")))
+  plain <- grandfathered[vapply(
+    grandfathered,
+    function(nm) {
+      is.na(ns$.spelledOutParameterName(nm, stems)) &&
+        !ns$.isRegisteredParameterName(nm, conv, stems) &&
+        is.na(ns$.parameterNearMiss(nm, conv, stems))
+    },
+    logical(1)
+  )]
+  names <- singlePaperNames(plain, ini, ns$.paperOfModel)
+  list(names = names, models = unique(ini$model[ini$name %in% names]))
+}
+
 # `prune` also takes out of a declaration the names the register holds.
-declareNames <- function(models, write = TRUE, root = ".", prune = FALSE) {
+# `retire` declares the single-paper names of the grandfathered list in every
+# model that uses them, whatever `models` is.
+declareNames <- function(models, write = TRUE, root = ".", prune = FALSE, retire = FALSE) {
   suppressMessages(pkgload::load_all(root, quiet = TRUE, export_all = TRUE, helpers = FALSE))
   ns <- asNamespace("nlmixr2lib")
   conv <- ns$.nlmixr2libConventions()
@@ -172,6 +209,13 @@ declareNames <- function(models, write = TRUE, root = ".", prune = FALSE) {
   listFile <- file.path(root, "inst", "references", "unregistered-parameter-names.txt")
   listLines <- readLines(listFile, warn = FALSE)
   grandfathered <- ns$.readUnregisteredParameterNames(listFile)
+  retired <- character()
+  if (retire) {
+    retiring <- retiringNames(grandfathered, ns, conv, stems, root)
+    retired <- retiring$names
+    models <- retiring$models
+    grandfathered <- setdiff(grandfathered, retired)
+  }
   collisions <- list()
   declaredIn <- character()
   for (m in models) {
@@ -189,7 +233,7 @@ declareNames <- function(models, write = TRUE, root = ".", prune = FALSE) {
         writeLines(out, file, useBytes = TRUE)
       }
       declaredIn <- c(declaredIn, m)
-      if (length(res$need)) {
+      if (length(res$need) && !retire) {
         message(m, ": declared ", paste(res$need, collapse = ", "))
       }
       if (length(res$redundant)) {
@@ -202,7 +246,10 @@ declareNames <- function(models, write = TRUE, root = ".", prune = FALSE) {
   }
   # A grandfathered name that no model's ini() uses any more leaves the list.
   used <- unique(ns$.iniAssignedNames(ns$.parseModelFiles(file.path(root, "inst", "modeldb")))$name)
-  stale <- setdiff(grandfathered, used)
+  stale <- c(setdiff(grandfathered, used), retired)
+  if (length(retired)) {
+    message(length(retired), " listed name(s) declared in ", length(declaredIn), " model(s)")
+  }
   if (length(stale)) {
     keep <- !(trimws(sub("#.*$", "", listLines)) %in% stale)
     if (write) {
@@ -242,15 +289,16 @@ if (sys.nframe() == 0L) {
     declareCompartments(utils::read.delim(pairsFile, stringsAsFactors = FALSE), write = write)
     quit(status = 0L)
   }
-  models <- setdiff(args, c("--check", "--changed", "--prune"))
+  retire <- "--retire" %in% args
+  models <- setdiff(args, c("--check", "--changed", "--prune", "--retire"))
   if ("--changed" %in% args) {
     changed <- system2("git", c("diff", "--name-only", "HEAD", "--", "inst/modeldb"), stdout = TRUE)
     models <- c(models, sub("[.]R$", "", basename(changed[endsWith(changed, ".R")])))
   }
-  if (!length(models)) {
-    stop("usage: Rscript data-raw/declare-names.R [--check] [--prune] --changed | <model> ...")
+  if (!length(models) && !retire) {
+    stop("usage: Rscript data-raw/declare-names.R [--check] [--prune] --changed | --retire | <model> ...")
   }
-  res <- declareNames(unique(models), write = write, prune = "--prune" %in% args)
+  res <- declareNames(unique(models), write = write, prune = "--prune" %in% args, retire = retire)
   message(length(res$declared), " model(s) declared, ", length(res$collisions), " with a collision")
   if (length(res$collisions)) {
     quit(status = 1L)

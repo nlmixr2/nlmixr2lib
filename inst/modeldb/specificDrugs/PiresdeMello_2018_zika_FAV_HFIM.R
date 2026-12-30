@@ -173,6 +173,8 @@ PiresdeMello_2018_zika_FAV_HFIM <- function() {
     )
   )
 
+  paper_specific_parameters <- c("log10kinfect", "lmstvirus", "log10_u0", "log10hostmax", "ltrepl", "lvirusload")
+
   ini({
     # ---------------------------------------------------------------------
     # Host-cell dynamics (Pires de Mello 2018 Table 1 HFIM column, Eq 1).

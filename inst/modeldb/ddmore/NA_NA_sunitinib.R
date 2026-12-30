@@ -24,7 +24,22 @@ NA_NA_sunitinib <- function() {
     "parent_integ",
     "lam_feedback"
   )
-  paper_specific_parameters <- c("lrbase_lam_feedback")
+  paper_specific_parameters <- c(
+    "lrbase_lam_feedback",
+    "lpd1",
+    "lpd2",
+    "lpd3",
+    "lpd4",
+    "lst1",
+    "lst2",
+    "lst3",
+    "lst4",
+    "lx0",
+    "lpdm",
+    "llam0",
+    "lalphres",
+    "lpdr"
+  )
 
   paper_specific_residual_sds <- c("propSd_Cc_metab")
 

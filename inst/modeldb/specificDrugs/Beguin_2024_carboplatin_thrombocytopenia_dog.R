@@ -133,6 +133,8 @@ Beguin_2024_carboplatin_thrombocytopenia_dog <- function() {
     )
   )
 
+  paper_specific_parameters <- c("leauc50")
+
   ini({
     # --- PK layer, reproduced verbatim from Beguin 2024 Table 1 so that this
     # model generates its own exposure. Identical to the companion model

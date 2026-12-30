@@ -18,7 +18,7 @@ Bisaso_2014_albumin <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("lksyn_baseline")
+  paper_specific_parameters <- c("lksyn_baseline", "lqss", "lk_baseline_steady_state")
 
   compartmentData <- list(
     central = list(analyte = "albumin", units = "g", specimen = "plasma", verified = FALSE)

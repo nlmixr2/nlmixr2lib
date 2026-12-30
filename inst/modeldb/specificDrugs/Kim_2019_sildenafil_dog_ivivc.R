@@ -70,7 +70,12 @@ Kim_2019_sildenafil_dog_ivivc <- function() {
   paper_specific_parameters <- c(
     "lam50",
     "lk_gut_lumen_gut",
-    "lt50_gastric_emptying"
+    "lt50_gastric_emptying",
+    "ltitt",
+    "ltctt",
+    "ldissmax",
+    "ivivc_coef",
+    "ivivc_exp"
   )
 
   compartmentData <- list(

@@ -90,6 +90,8 @@ Abbiati_2021_avadomide_dlbcl <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lratio_reserv")
+
   ini({
     # -----------------------------------------------------------------------
     # Avadomide PK -- Supplementary Materials 'Avadomide PK' parameter table

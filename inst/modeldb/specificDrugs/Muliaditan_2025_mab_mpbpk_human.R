@@ -49,7 +49,15 @@ Muliaditan_2025_mab_mpbpk_human <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lk_transcytosis", "ltfr0_bbb_unbound", "ltfr0_bcsfb_unbound", "ltfr_neuron_total")
+  paper_specific_parameters <- c(
+    "lk_transcytosis",
+    "ltfr0_bbb_unbound",
+    "ltfr0_bcsfb_unbound",
+    "ltfr_neuron_total",
+    "ltfrpt",
+    "lfacq_becf",
+    "lfacbr"
+  )
 
   compartmentData <- list(
     central = list(analyte = "mab", units = NA_character_, specimen = "plasma", verified = FALSE),

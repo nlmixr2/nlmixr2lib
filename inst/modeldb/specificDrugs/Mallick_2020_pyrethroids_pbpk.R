@@ -42,7 +42,14 @@ Mallick_2020_pyrethroids_pbpk <- function() {
     )
   )
 
-  paper_specific_parameters <- c("f_vascular_tissue")
+  paper_specific_parameters <- c(
+    "f_vascular_tissue",
+    "cardiac_output",
+    "pa_fat_coef",
+    "pa_brain_coef",
+    "pa_slowly_perfused_coef",
+    "kmf"
+  )
 
   compartmentData <- list(
     gut_lumen = list(analyte = "Deltamethrin", units = "umol", specimen = "not applicable", verified = TRUE),

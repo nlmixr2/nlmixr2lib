@@ -61,7 +61,34 @@ Verner_2008_persistentOrganicPollutants_pbpk <- function() {
     "a_elim",
     "auc_blood"
   )
-  paper_specific_parameters <- c("half_life_yr")
+  paper_specific_parameters <- c(
+    "half_life_yr",
+    "lkow",
+    "fw_blood",
+    "fl_fat_c",
+    "fw_fat_c",
+    "fl_fat_a",
+    "fw_fat_a",
+    "fl_musc_c",
+    "fl_musc_a",
+    "fw_musc",
+    "fw_rich",
+    "fl_milk_0",
+    "fl_milk_slp",
+    "fp_milk_0",
+    "fp_milk_slp",
+    "vmilk_0",
+    "vmilk_slp",
+    "cmilk",
+    "bf_infant_mo",
+    "age_preg_yr",
+    "gest_wk",
+    "lact_mo",
+    "wt_14",
+    "wt_peak",
+    "wt_final",
+    "ht_adult"
+  )
 
   compartmentData <- list(
     liver = list(analyte = "POP", units = "ug", specimen = "tissue", verified = TRUE),

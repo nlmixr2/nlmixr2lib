@@ -32,7 +32,13 @@ Harrold_2020_filgrastim <- function() {
     "lbsld",
     "lfsc",
     "lkel_circ",
-    "lka"
+    "lka",
+    "stm1",
+    "stm2",
+    "lkpde",
+    "lkpdkill",
+    "ltgamma",
+    "ldr"
   )
 
   compartmentData <- list(

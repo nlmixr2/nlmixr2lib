@@ -122,6 +122,19 @@ Johnston_2021_empagliflozin_MEASE1 <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "ltdid_t0",
+    "sexf_tdid_t0",
+    "lmdg_t0",
+    "ins_mdg_eff",
+    "pbo_mdg_val",
+    "sexf_emax_mdg",
+    "insdt_emax_mdg",
+    "lhba1c_t0",
+    "sexf_hba1c_t0",
+    "gamma_mdgeff"
+  )
+
   ini({
     # ---- TDID model (Table S3 M-EASE-1 TDID block; reference patient at ----
     # ---- baseline TDID = 0.657 IU/kg for male, WT 82 kg, eGFR 99, HbA1c 8.1) ----

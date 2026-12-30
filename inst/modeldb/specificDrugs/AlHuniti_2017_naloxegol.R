@@ -39,6 +39,8 @@ AlHuniti_2017_naloxegol <- function() {
     notes = "Modified intention-to-treat population of the randomized, double-blind, placebo-controlled, dose-escalation phase II study 07-IN-NX003 (Table 1: 95 placebo, 31 at 5 mg, 29 at 25 mg, 30 at 50 mg). The planned 100 mg cohort was not run after the 50 mg cohort's safety review. Demographics from the Results text."
   )
 
+  paper_specific_parameters <- c("ltmed_drop", "lalfa_drop")
+
   ini({
     # Table 2 'Final model parameter estimates' (joint NONMEM 7.2 Laplace fit).
     logite0 <- -0.51

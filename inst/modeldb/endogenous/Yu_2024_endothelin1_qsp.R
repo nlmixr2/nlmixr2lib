@@ -921,7 +921,8 @@ Yu_2024_endothelin1_qsp <- function() {
     "vm1",
     "vm2",
     "receptor_cent_total",
-    "receptor_peri_total"
+    "receptor_peri_total",
+    "e_ece_biget"
   )
 
   ini({

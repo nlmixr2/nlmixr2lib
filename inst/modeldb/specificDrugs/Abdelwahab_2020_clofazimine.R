@@ -173,6 +173,8 @@ Abdelwahab_2020_clofazimine <- function() {
     )
   )
 
+  paper_specific_parameters <- c("t_half_fdepot")
+
   ini({
     # --- Structural parameters, Table 2 typical values at the median
     # weight 55 kg, FFM 42 kg and fat mass 13 kg (Table 2 footnote b).

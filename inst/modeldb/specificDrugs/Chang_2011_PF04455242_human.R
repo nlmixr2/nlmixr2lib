@@ -15,11 +15,7 @@ Chang_2011_PF04455242_human <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c(
-    "lkappa",
-    "lki_kor",
-    "lwtscale_placebo"
-  )
+  paper_specific_parameters <- c("lkappa", "lki_kor", "lwtscale_placebo", "x_scale")
 
   compartmentData <- list(
     central = list(analyte = "PF04455242", units = "mg", specimen = "plasma", verified = FALSE),

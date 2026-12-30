@@ -80,6 +80,8 @@ Jones_2011_PF04878691_viralLoad <- function() {
     notes = "Chain assumes 'no PK or biomarker difference between the healthy volunteer and HCV patient populations' and 'the subsequent intracellular signalling pathways are similar after binding of both TLR7 and TLR9 agonists to their receptors; thus the magnitude of OAS and IFN response required for an antiviral effect by each of the pathways would be comparable' (Jones 2011 Discussion). These are explicit paper assumptions and were the basis for the Figure 10 simulations that recommended discontinuation of PF-04878691."
   )
 
+  paper_specific_parameters <- c("lvo50_vl")
+
   ini({
     # ----------------------------------------------------------------------
     # PK structural parameters from Jones_2011_PF04878691.R (Table 1). All

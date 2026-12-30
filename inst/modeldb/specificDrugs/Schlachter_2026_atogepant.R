@@ -480,6 +480,8 @@ Schlachter_2026_atogepant <- function() {
     )
   )
 
+  paper_specific_parameters <- c("fzo")
+
   ini({
     # ---- Structural disposition parameters (Schlachter 2026 Table 2,
     #      'Phase 3 Model' Estimate column). Volumes and clearances are

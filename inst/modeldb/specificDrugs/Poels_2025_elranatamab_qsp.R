@@ -43,7 +43,29 @@ Poels_2025_elranatamab_qsp <- function() {
     "cytokine_transit4",
     "cytokine_transit5"
   )
-  paper_specific_parameters <- c("ltumor_exp_growth")
+  paper_specific_parameters <- c(
+    "ltumor_exp_growth",
+    "lktc_c_bm",
+    "lktc_bm_c",
+    "lmm_max",
+    "lbcma_density",
+    "lcd3_density",
+    "cr_imax",
+    "cr_n_ih",
+    "cr_ic50",
+    "cr_emax",
+    "cr_ec50",
+    "cr_n",
+    "lksat_tc",
+    "lksat_trimer_tc",
+    "lsbcma0_central",
+    "ltcell0_central",
+    "lmm0",
+    "lmprotein0",
+    "lflc0",
+    "cytokine0_central",
+    "sbcma_pm_per_ngml"
+  )
 
   compartmentData <- list(
     depot = list(analyte = "elranatamab", units = "pmol", specimen = "administration site", verified = TRUE),

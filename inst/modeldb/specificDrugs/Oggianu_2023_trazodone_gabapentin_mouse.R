@@ -134,6 +134,8 @@ Oggianu_2023_trazodone_gabapentin_mouse <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lstim")
+
   ini({
     # --- Trazodone PK in mice (Oggianu 2023 Table 1a; oral) -------------
     lkel <- log(1.25); label("Trazodone elimination rate constant k (1/h)") # Table 1a k = 1.25 1/h

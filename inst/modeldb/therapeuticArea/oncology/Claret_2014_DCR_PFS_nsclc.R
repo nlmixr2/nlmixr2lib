@@ -179,6 +179,8 @@ Claret_2014_DCR_PFS_nsclc <- function() {
     )
   )
 
+  paper_specific_parameters <- c("mu_pfs_int")
+
   ini({
     # ------------------------------------------------------------------
     # Accelerated failure time (AFT) log-normal survival regression,

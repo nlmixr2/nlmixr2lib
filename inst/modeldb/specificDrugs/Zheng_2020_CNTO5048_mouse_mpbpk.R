@@ -95,6 +95,8 @@ Zheng_2020_CNTO5048_mouse_mpbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("sigma_colon_healthy", "sigma_colon_ibd", "ratio_isf", "ratio_serum", "lr0_colon")
+
   ini({
     # ---- Physiological constants (Table 2, footnote a: from Cao 2013, Chen 2018, Shah 2012) ----
     lvc <- fixed(log(0.85)); label("Serum volume Vs (mL)") # Table 2: Vs = 0.85 mL (fixed)

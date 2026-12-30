@@ -96,6 +96,8 @@ Gulave_2025_morphine_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("c50_kpuu")
+
   ini({
     # ---- Plasma PK: Oosten 2017 one-compartment model (Table 1) ----
     lcl <- log(91.9 * 1000 / 60); label("Morphine clearance (mL/min)")  # Table 1: 91.9 L/hr (= 1531.67 mL/min, Gulave 2023 Table 1)

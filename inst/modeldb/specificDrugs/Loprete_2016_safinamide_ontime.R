@@ -180,6 +180,8 @@ Loprete_2016_safinamide_ontime <- function() {
     )
   )
 
+  paper_specific_parameters <- c("intplac", "inttreat", "slopplac")
+
   ini({
     # Population-mean structural parameters from Loprete 2016 Table 4 (final
     # model 915). All three are signed linear-scale parameters on the ON-time

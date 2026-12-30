@@ -47,6 +47,8 @@ Talke_2018_dexmedetomidine <- function() {
     notes = "BMI 20-27 kg/m^2 (mean 23, SD 2), height 160-183 cm (mean 174, SD 9). Sympathetic fibres of the left arm were blocked with axillary perivascular brachial plexus block (30 mL 1% mepivacaine) prior to dexmedetomidine infusion to isolate the direct peripheral vasoconstrictive effect (Talke 2018 Methods)."
   )
 
+  paper_specific_parameters <- c("lt12keo")
+
   ini({
     # Structural PK parameters - reference weight 70 kg (Talke 2018 Methods + Table 3A)
     lcl  <- log(0.751); label("Clearance CL at 70 kg (L/min)")                          # Talke 2018 Table 3A: CL = 0.751 L/min/70kg (SE 4.6%; bootstrap 0.712, 95% CI 0.107-0.872)

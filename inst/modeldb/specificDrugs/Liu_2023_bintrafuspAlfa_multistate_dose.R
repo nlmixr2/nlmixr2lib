@@ -187,7 +187,9 @@ Liu_2023_bintrafuspAlfa_multistate_dose <- function() {
     "lshape_s_progression_s_death_500mg",
     "lshape_s_progression_s_death_1200mg",
     "lk_s_unknown_s_death_500mg",
-    "lk_s_unknown_s_death_1200mg"
+    "lk_s_unknown_s_death_1200mg",
+    "lkdrop_500mg",
+    "lkdrop_1200mg"
   )
 
   ini({

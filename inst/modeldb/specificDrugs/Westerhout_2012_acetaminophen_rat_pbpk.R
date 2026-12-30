@@ -155,6 +155,8 @@ Westerhout_2012_acetaminophen_rat_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lcl10", "lq12", "lfabs")
+
   ini({
     # =========================================================================
     # Westerhout 2012 Table I, rat column. Reported estimate +/- standard

@@ -112,6 +112,14 @@ Kim_2020_CKD_519 <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "alpha_fdepot",
+    "alpha_fdepot_high",
+    "lpbo_emax_cetp",
+    "lpbo_t50_cetp",
+    "lpbo_slope_ldl"
+  )
+
   ini({
     # ---- PK (Kim 2020 Table 2) ----
     lcl <- log(6.4); label("Apparent clearance CL/F (L/h)") # Table 2: CL/F = 6.4 L/h (RSE 10.3%)

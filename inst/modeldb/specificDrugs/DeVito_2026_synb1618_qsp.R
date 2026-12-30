@@ -82,7 +82,8 @@ DeVito_2026_synb1618_qsp <- function() {
     "vol_co2",
     "vol_co3",
     "k_uptake_ap",
-    "k_uptake_bl"
+    "k_uptake_bl",
+    "k_small_intestine_transit"
   )
 
   compartmentData <- list(

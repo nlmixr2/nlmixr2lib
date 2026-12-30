@@ -121,6 +121,8 @@ Yip_2021_carbamazepine <- function() {
     notes = "Baseline demographics in Yip 2021 Table 3; SNP distribution in Table 4. Model fit in NONMEM 7.3 (FOCE-I) using closed-form analytical solutions with DOWHILE dose superposition; maintenance-group subjects were modelled as 8 weeks of BID dosing to approximate steady state. Twenty SNPs in 11 genes (ABCB1, ABCC2, UGT2B7, EPHX1, CYP2C8, CYP2C19, CYP2B6, CYP3A4, CYP3A5, MPO, POR; Table 2) and 15 comedications were screened; only EPHX1 rs2234922 416G/G (on CBZE clearance) and phenytoin and total daily dose (on CLTOT) were retained. Interoccasion variability was tested but failed to produce acceptable fits."
   )
 
+  paper_specific_parameters <- c("lkastar", "lfm1")
+
   ini({
     # Structural PK -- parent carbamazepine (CBZ), 1-compartment with
     # first-order absorption. Point estimates from Yip 2021 Table 5.

@@ -118,6 +118,16 @@ Guo_2016_taurocholate_schh <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lclbl",
+    "lkflux",
+    "vcells_per_protein",
+    "vbuffer",
+    "protein_per_liver",
+    "kwash",
+    "f_ntcp"
+  )
+
   ini({
     # ---- Estimated system parameters -------------------------------------
     # Table 2: mean of the best-fit estimates from n = 3 independent SCHH

@@ -64,7 +64,7 @@ Liu_2023_inflammation_cyp3a4_gfr <- function() {
     )
   )
 
-  paper_specific_parameters <- c("dn")
+  paper_specific_parameters <- c("dn", "fcl_h")
 
   compartmentData <- list(
     depot = list(

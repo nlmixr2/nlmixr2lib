@@ -105,6 +105,23 @@ Taddio_2018_am7_mouse_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "kbh1",
+    "kh1b",
+    "kh1h2",
+    "kh2g",
+    "kgh1",
+    "kbg",
+    "kbr1",
+    "kr1b",
+    "kr1r2",
+    "kr2r1",
+    "kr1u",
+    "fbt1",
+    "kt1b",
+    "kt2b"
+  )
+
   ini({
     # ---- Hepatobiliary mass-transfer rate constants (1/min) --------------
     # Suppl. Table 1, row 'AM7 Control / Fig. 6A'. Unlike the [11C]MT107 scans,

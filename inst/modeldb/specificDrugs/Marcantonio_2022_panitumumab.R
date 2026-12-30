@@ -162,6 +162,20 @@ Marcantonio_2022_panitumumab <- function() {
     notes = "See Marcantonio 2022 trastuzumab sibling for shared 2-cpt anti-receptor structure and Case Study 2 methodology."
   )
 
+  paper_specific_parameters <- c(
+    "lkclear_ab",
+    "valency",
+    "r1_conc_c",
+    "r1_conc_p",
+    "s1_conc_c",
+    "s1_conc_p",
+    "lkclear_r1",
+    "lkclear_s1",
+    "tdist_ab_hr",
+    "pdist_ab",
+    "tdist_s1_hr"
+  )
+
   ini({
     lka       <- fixed(log(log(2) / 2.5));         label("First-order SC absorption placeholder rate constant; unused for IV dosing (1/day)")     # Assess default
     lkclear_ab <- fixed(log(log(2) / 16));          label("First-order panitumumab elimination rate constant; from t1/2 = 16 days (1/day)")        # Marcantonio 2022 Table 4 Panitumumab Half-Life (Yang 2001, Ma 2009)

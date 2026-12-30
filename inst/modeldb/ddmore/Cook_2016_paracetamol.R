@@ -76,6 +76,8 @@ Cook_2016_paracetamol <- function() {
     notes = "N=54 subjects taken from the .lst FINAL ETABAR / shrinkage block ('N: 54 54 54 54'). Full demographics, study design, and inclusion criteria could not be cross-checked because the Cook 2016 publication PDF was not available when this model was built. The DDMORE Model_Accommodations.txt note states only that the publication reported additive errors on urine recoveries while the deposited code uses (correct) proportional errors."
   )
 
+  paper_specific_parameters <- c("kratio_urine")
+
   ini({
     # Structural typical values come from the Output_real_ParacetamolInNewborns.lst
     # FINAL PARAMETER ESTIMATE block (after MINIMIZATION SUCCESSFUL, OBJV 2175.556).

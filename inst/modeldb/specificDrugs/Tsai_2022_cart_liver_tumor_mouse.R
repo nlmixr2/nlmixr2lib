@@ -40,7 +40,14 @@ Tsai_2022_cart_liver_tumor_mouse <- function() {
   # entry (vp_small_intestine / vp_large_intestine resolve the two segments,
   # which Tsai 2022 lumps); its interstitium uses the registered is_gut form.
   paper_specific_compartments <- c("vp_gut")
-  paper_specific_parameters <- c("ki_proliferation_cart", "l_lymph", "k_proliferation_cart")
+  paper_specific_parameters <- c(
+    "ki_proliferation_cart",
+    "l_lymph",
+    "k_proliferation_cart",
+    "f_isf_tumor",
+    "tb0",
+    "r_taa"
+  )
 
   compartmentData <- list(
     a_arterial = list(analyte = "CAR T cells", units = "cells", specimen = "whole blood", verified = TRUE),

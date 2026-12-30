@@ -116,7 +116,7 @@ Gaohua_2012_pregnancy_pbpk_metoprolol <- function() {
     )
   )
 
-  paper_specific_parameters <- c("f_gut_wall")
+  paper_specific_parameters <- c("f_gut_wall", "a_cyp1a2", "a_cyp2d6", "a_cyp3a4")
 
   ini({
     # All structural parameters are FIXED at the Gaohua 2012 paper values

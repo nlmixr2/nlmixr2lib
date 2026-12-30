@@ -41,7 +41,21 @@ Guiastrennec_2018_bile_acids <- function() {
     "lower_si2",
     "lower_si3"
   )
-  paper_specific_parameters <- c("lkst")
+  paper_specific_parameters <- c(
+    "lkst",
+    "lslpcal",
+    "steep",
+    "lhldj",
+    "lhlrb",
+    "potency_fat",
+    "pcarb",
+    "pprot",
+    "ltrefill_onset",
+    "ltrefill_dur",
+    "gb_cc",
+    "lhltul",
+    "logitfau"
+  )
 
   paper_specific_etas <- c("etatrefill_off")
 

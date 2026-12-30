@@ -33,7 +33,11 @@ Wicha_2018_rifampicin <- function() {
     "lfg_k",
     "lkelf",
     "lsd_ec50",
-    "lsd_emax"
+    "lsd_emax",
+    "lke_in",
+    "lke_out_max",
+    "lke_out_50",
+    "lnd_k"
   )
 
   compartmentData <- list(

@@ -56,10 +56,7 @@ Ding_2024_ivermectin <- function() {
     "ns1_transit9",
     "ns1"
   )
-  paper_specific_parameters <- c(
-    "ltarget0",
-    "lvirus0"
-  )
+  paper_specific_parameters <- c("ltarget0", "lvirus0", "lkab", "lgam_ns1", "lkbase_ns1")
 
   covariateData <- list(
     WT = list(

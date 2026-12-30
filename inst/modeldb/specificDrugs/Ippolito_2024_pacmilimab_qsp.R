@@ -64,7 +64,10 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     "koff_pd1_apd1",
     "koff_pdl1_apdl1",
     "vol_v_c",
-    "vol_v_p"
+    "vol_v_p",
+    "kc_nabp",
+    "k_o",
+    "f_cvg_out"
   )
 
   population <- list(

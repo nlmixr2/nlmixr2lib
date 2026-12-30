@@ -78,6 +78,8 @@ Biesdorf_2026_cofetuzumabPelidotin_orr <- function() {
     )
   )
 
+  paper_specific_parameters <- c("cov_ptk7_high_nonsquamous_egfr_wt_cav_logit")
+
   ini({
     # ==================================================================
     # Biesdorf 2026 Table S4, 'Logistic Regression Analysis of

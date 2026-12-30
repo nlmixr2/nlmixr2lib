@@ -148,6 +148,8 @@ Iida_2008_nicorandil <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lsss")
+
   ini({
     # ====================================================================
     # PK structural parameters -- Iida 2008 Table 2 final-model (model 10)

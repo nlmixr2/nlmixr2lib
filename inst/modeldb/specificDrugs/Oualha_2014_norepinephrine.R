@@ -26,7 +26,7 @@ Oualha_2014_norepinephrine <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("lksyn")
+  paper_specific_parameters <- c("lksyn", "lmap0", "ldmap")
 
   compartmentData <- list(
     central = list(analyte = "norepinephrine", units = "ug", specimen = "plasma", verified = FALSE)

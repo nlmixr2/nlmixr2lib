@@ -105,7 +105,24 @@ Elias_2025_glimepiride_pbpk <- function() {
   )
   paper_specific_parameters <- c(
     "covbw",
-    "fvpo"
+    "fvpo",
+    "mr_gli",
+    "mr_m1",
+    "mr_m2",
+    "ftissue_gli",
+    "gliabs_k",
+    "f_absorption",
+    "mreabs_k",
+    "mexc_k",
+    "gliim_k",
+    "gli2m1_vmax",
+    "gli2m1_km_gli",
+    "m1ex_li_k",
+    "m12m2_k",
+    "m2ex_li_k",
+    "m1ex_ki_k",
+    "m2ex_ki_k",
+    "ti_iv"
   )
 
   covariateData <- list(

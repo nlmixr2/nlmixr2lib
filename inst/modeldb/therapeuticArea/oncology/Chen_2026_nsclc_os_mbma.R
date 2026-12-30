@@ -226,6 +226,8 @@ Chen_2026_nsclc_os_mbma <- function() {
     )
   )
 
+  paper_specific_parameters <- c("dlgtsurv_42", "dlgtsurv_48", "cov_ecog1", "cov_ecog23", "cov_ipsosctl")
+
   ini({
     # =========================================================================
     # NON-PARAMETRIC REFERENCE SURVIVAL CURVE (Chen 2026 Table S8, rows 1-29).

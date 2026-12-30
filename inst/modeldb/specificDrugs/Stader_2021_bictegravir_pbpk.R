@@ -258,6 +258,8 @@ Stader_2021_bictegravir_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("jin_all", "jin_liver")
+
   ini({
     # ---------------------------------------------------------------------
     # Drug parameters. Values are the deposited bictegravir drug file

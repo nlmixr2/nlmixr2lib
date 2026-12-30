@@ -98,6 +98,8 @@ Miller_2016_bacteremia_mouse <- function() {
     )
   )
 
+  paper_specific_parameters <- c("fsep", "bact0_lung", "bact0_spleen", "bact0_liver", "bact0_blood")
+
   ini({
     # Net bacterial growth rates (proliferation minus immune clearance), 1/h.
     # Default: A. baumannii, immunocompromised + colistin (Table 12).

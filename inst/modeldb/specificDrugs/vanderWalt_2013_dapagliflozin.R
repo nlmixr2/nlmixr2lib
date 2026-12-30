@@ -234,6 +234,8 @@ vanderWalt_2013_dapagliflozin <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lth_cl_renal", "lth_cl_d3og")
+
   ini({
     # ============================================================
     # Parent dapagliflozin structural parameters -- van der Walt

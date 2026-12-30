@@ -213,6 +213,8 @@ Wiebe_2020_midazolam <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lk_1ohm_form")
+
   ini({
     # =================================================================
     # SOURCING NOTE. Every value below is from the deposited final

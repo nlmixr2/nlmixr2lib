@@ -52,7 +52,19 @@ Parmar_2023_spectinamide_1599_mouse_pbpk <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lfdepot2")
+  paper_specific_parameters <- c(
+    "lfdepot2",
+    "lkic_lung",
+    "lkci_lung",
+    "lkic_spleen",
+    "lkci_spleen",
+    "lkic_liver",
+    "lkci_liver",
+    "lkic_kidney",
+    "lkci_kidney",
+    "lkic_other",
+    "lkci_other"
+  )
 
   compartmentData <- list(
     venous = list(analyte = "Spectinamide 1599", units = NA_character_, specimen = "blood cell", verified = FALSE),

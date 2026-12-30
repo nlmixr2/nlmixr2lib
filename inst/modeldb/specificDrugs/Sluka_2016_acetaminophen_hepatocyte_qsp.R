@@ -71,6 +71,8 @@ Sluka_2016_acetaminophen_hepatocyte_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c("k_napqi_gsh", "gsh0", "gshmax")
+
   ini({
     v_hepatocyte <- fixed(1); label("Volume of the hepatocyte reaction compartment (L)") # deposited SBML compartment 'Hepatocyte' size = 1 litre
 

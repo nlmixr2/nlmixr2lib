@@ -43,10 +43,7 @@ Gall_2023_doxorubicin_human <- function() {
     "vapo",
     "citr"
   )
-  paper_specific_parameters <- c(
-    "slope_diarrhea",
-    "gam"
-  )
+  paper_specific_parameters <- c("slope_diarrhea", "gam", "citss", "clcitru", "loss50")
 
   units <- list(
     time = "h",

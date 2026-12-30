@@ -33,7 +33,15 @@ Liu_2018_anidulafungin_mouse_qsp <- function() {
   paper_specific_compartments <- c("trophic", "asci")
   paper_specific_parameters <- c(
     "k_asci_trophic",
-    "lkel_peripheral1"
+    "lkel_peripheral1",
+    "rap",
+    "rtp",
+    "kstro",
+    "kdtro",
+    "kta",
+    "kdasci",
+    "trophic0",
+    "asci0"
   )
 
   units <- list(

@@ -46,7 +46,27 @@ Gupta_2025_erenumab_rat <- function() {
   )
   paper_specific_parameters <- c(
     "beta_md",
-    "emax_activation_nd"
+    "emax_activation_nd",
+    "sn_cutoff",
+    "sn_cutoff_s2",
+    "beta_nd",
+    "nd0",
+    "nthlp0",
+    "beta_nthlp",
+    "delta_nthlp",
+    "ntreg0",
+    "beta_atreg",
+    "beta_ntreg",
+    "delta_ntreg",
+    "alpha_ada",
+    "rho_athlp",
+    "beta_athlp",
+    "kadaprop",
+    "nada",
+    "lrho_atreg",
+    "latreg50",
+    "f_tacrolimus",
+    "f_methotrexate"
   )
 
   # Study-specific variance terms: Gupta 2025 estimated IIV on Vd/F and the

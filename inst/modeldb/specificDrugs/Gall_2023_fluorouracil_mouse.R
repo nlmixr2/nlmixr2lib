@@ -59,7 +59,27 @@ Gall_2023_fluorouracil_mouse <- function() {
     "kfluorouridine_monophosphate",
     "kfluorouridine_diphosphate",
     "kfluorouridine_triphosphate",
-    "kefluorouridine_triphosphate"
+    "kefluorouridine_triphosphate",
+    "ke_fuplasma",
+    "kfromper",
+    "kfdump",
+    "kfdutp",
+    "c50_fdutp",
+    "citss",
+    "kcitru",
+    "loss50",
+    "zss_p53",
+    "k_p53",
+    "zss_p21",
+    "k_p21",
+    "zss_mdm2",
+    "k_mdm2",
+    "zss_bax",
+    "k_bax",
+    "zss_pidd1",
+    "k_pidd1",
+    "zss_sesn2",
+    "k_sesn2"
   )
 
   units <- list(

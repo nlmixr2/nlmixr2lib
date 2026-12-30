@@ -128,6 +128,8 @@ Back_2018_fenofibrate <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkma", "lkgp", "mtime2")
+
   ini({
     # ============================================================
     # Structural parameters. Estimated values from Back 2018 Table 3

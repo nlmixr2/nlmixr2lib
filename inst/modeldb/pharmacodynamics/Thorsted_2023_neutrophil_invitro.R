@@ -109,6 +109,8 @@ Thorsted_2023_neutrophil_invitro <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkn_loss")
+
   ini({
     # ---- Bacterial dynamics, in vitro (Table 2, Final model) ---------------
     lkgrow <- log(1.84); label("Bacterial first-order growth rate constant, in vitro (1/h)") # Table 2: kgrowth (in vitro) = 1.84 1/h, RSE 15%

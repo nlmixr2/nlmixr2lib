@@ -106,6 +106,24 @@ Verner_2009_persistentOrganicPollutants_infant <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "fl_liver0",
+    "fl_liver1",
+    "fl_fat0",
+    "fl_fat05",
+    "fl_fat9",
+    "fl_slow",
+    "fl_brain0",
+    "fl_brain15",
+    "qmilk_slp",
+    "qmilk_int",
+    "flmilk_slp",
+    "flmilk_int",
+    "flmilk_birth",
+    "cmat_la",
+    "bf_mo"
+  )
+
   ini({
     # =====================================================================
     # Every value here is a recoded literature constant: nothing was

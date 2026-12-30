@@ -43,7 +43,7 @@ VelezdeMendizabal_2013_multipleSclerosis <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lrbase")
+  paper_specific_parameters <- c("lrbase", "ltheta_pdv", "ltheta_pdv_s", "ltheta_ppdv")
 
   population <- list(
     species = "human",

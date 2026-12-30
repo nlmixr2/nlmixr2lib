@@ -190,7 +190,16 @@ deBruijn_2022_bileacid_bosentan_pbpk <- function() {
   )
   paper_specific_parameters <- c(
     "kmbsep",
-    "mwbsep"
+    "mwbsep",
+    "ksperh",
+    "kibos",
+    "kides",
+    "kabos",
+    "kbilebos",
+    "kmoh",
+    "kmdes",
+    "clohc",
+    "cldesc"
   )
 
   # Bosentan enters the stomach (absorption site) as an oral dose; the

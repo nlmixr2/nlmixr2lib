@@ -180,6 +180,17 @@ Okumura_2025_ergothioneine_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lrdiet",
+    "lk_rbc_diff",
+    "lk_rbc_deg",
+    "lr_muscle",
+    "lr_skin",
+    "lr_adipose",
+    "cp0",
+    "crbc0"
+  )
+
   ini({
     # -----------------------------------------------------------------
     # Estimated parameters -- Supplementary Table S5, the paper's final

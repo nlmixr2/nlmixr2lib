@@ -47,7 +47,13 @@ Pouzin_2023_tusamitamab <- function() {
     "lkdec5",
     "lkdec6",
     "lvdm4",
-    "lvmedm4"
+    "lvmedm4",
+    "cyp0_3a4",
+    "cyp0_1a2",
+    "cyp0_2b6",
+    "rmax_3a4",
+    "rmax_1a2",
+    "rmax_2b6"
   )
 
   compartmentData <- list(

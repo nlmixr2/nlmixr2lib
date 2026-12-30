@@ -54,6 +54,8 @@ Paule_2011_hydroxyurea <- function() {
     notes = "Two pooled datasets: a 30-month sparse-sampling observational PK/PD study (n=81, up to 9 samples/patient, baseline + every 15 days or month) and a 24-hour bioequivalence rich-sampling PK study (n=16, 10 samples/patient). Females 57/81 (sparse) and 11/16 (rich); combined 68/97 (70.1%). Baseline demographics from Paule 2011 Table 1. HbF/MCV summary statistics from Table 3."
   )
 
+  paper_specific_parameters <- c("lb_mcv", "gamma_mcv")
+
   ini({
     # ---------------------------------------------------------------------
     # PK structural parameters (reference 70 kg adult; Paule 2011 Table 2).

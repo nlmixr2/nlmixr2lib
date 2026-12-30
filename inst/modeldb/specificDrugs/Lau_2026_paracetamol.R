@@ -23,7 +23,17 @@ Lau_2026_paracetamol <- function() {
     "lcle_cysmer",
     "lcle_gluc",
     "lcle_sulf",
-    "ldgb"
+    "ldgb",
+    "fclint_gut",
+    "lclperm",
+    "fgb",
+    "lkgg",
+    "ltgb1_papaya",
+    "ltgb2_papaya",
+    "ltgb1_chen",
+    "ltgb2_chen",
+    "ltgb1_vanrongen",
+    "ltgb2_vanrongen"
   )
 
   compartmentData <- list(

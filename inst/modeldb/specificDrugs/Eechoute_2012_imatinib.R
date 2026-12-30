@@ -134,6 +134,8 @@ Eechoute_2012_imatinib <- function() {
     )
   )
 
+  paper_specific_parameters <- c("k_tfirstdose")
+
   ini({
     # ----- Disposition (Yang 2025 Table 1, Eechoute row) -----
     # These are TRUE clearances and volumes, not apparent ones: this is the

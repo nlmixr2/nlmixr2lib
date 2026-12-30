@@ -65,6 +65,8 @@ Ouerdani_2015_pazopanib <- function() {
     notes = "Eligibility per Ouerdani 2015 Methods clinical-data section: ECOG PS 0 or 1, adequate haematologic / hepatic / renal function, treatment-naive or single prior systemic immunotherapy with cytokines and/or prior surgery (nephrectomy) and/or radiotherapy. Disease assessments via CT or MRI scheduled at baseline, weeks 8 and 12, then every 8 weeks until progression by RECIST 1.1. No dose interruptions were reported within the analyzed dataset despite the dose-reduction protocol."
   )
 
+  paper_specific_parameters <- c("lk_tumor", "lk_aa0", "lk_cyto0", "lk_res")
+
   ini({
     # Structural parameters -- clinical column of Ouerdani 2015 Table 1
     # (corrected November 2015 version).

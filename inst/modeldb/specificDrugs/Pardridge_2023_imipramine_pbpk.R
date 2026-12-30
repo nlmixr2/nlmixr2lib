@@ -46,7 +46,15 @@ Pardridge_2023_imipramine_pbpk <- function() {
     "brain_extravascular_drug_prot", # PL  - drug bound to brain cytoplasmic protein
     "brain_extravascular_prot_unbound" # PF  - free brain cytoplasmic binding protein
   )
-  paper_specific_parameters <- c("lkefflux_bbb")
+  paper_specific_parameters <- c(
+    "lkefflux_bbb",
+    "lkinflux_bbb",
+    "lkflow_brain",
+    "lc_alb",
+    "lc_agp",
+    "lc_brainprot",
+    "c_plasma_ss"
+  )
 
   # No covariates: every parameter is a fixed literature constant and the
   # paper simulates a single typical subject rather than a population.

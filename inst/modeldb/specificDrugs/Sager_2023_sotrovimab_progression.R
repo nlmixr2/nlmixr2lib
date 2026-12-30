@@ -171,6 +171,8 @@ Sager_2023_sotrovimab_progression <- function() {
     )
   )
 
+  paper_specific_parameters <- c("logitprog")
+
   ini({
     # ==================================================================
     # All three values are the FINAL exposure-response estimates in

@@ -38,6 +38,8 @@ Pfister_2003_indinavir <- function() {
     notes = "Pfister 2003 Methods. Demographics of the indinavir subset are not reported (Table 1 describes the 139 efavirenz patients). Too few samples to study covariates. Fitted with NONMEM FO."
   )
 
+  paper_specific_parameters <- c("fq")
+
   ini({
     lka <- log(1.5); label("Absorption rate constant Ka (1/h)") # Table 2, IDV 'Ka (h-1)' 1.5 (8.5% SE)
     lclint <- log(123); label("Intrinsic hepatic clearance CLint, equal to CL/F (L/h)") # Table 2, IDV 'CL/F (liters/h)' 123 (17% SE); CL/F = CLint when Fgut = 1 (Methods p. 132)

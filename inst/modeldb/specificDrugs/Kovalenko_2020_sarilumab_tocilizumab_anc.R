@@ -87,6 +87,8 @@ Kovalenko_2020_sarilumab_tocilizumab_anc <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkmarg")
+
   ini({
     # Final covariate MT model, Kovalenko 2020 Table 2 (reference subject:
     # sarilumab, baseline ANC 4.75 x 10^9/L).

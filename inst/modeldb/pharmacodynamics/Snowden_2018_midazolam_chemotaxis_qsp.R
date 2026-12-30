@@ -69,7 +69,18 @@ Snowden_2018_midazolam_chemotaxis_qsp <- function() {
     "koff_chea_chey",
     "k_chea_cheap",
     "k_dephosphorylation_chebp",
-    "k_chea_chey_cheap_chey"
+    "k_chea_chey_cheap_chey",
+    "chea0",
+    "cheap0",
+    "cheap_chey0",
+    "chea_cheyp0",
+    "chea_chey0",
+    "cheyp_chez0",
+    "chey0",
+    "cheyp0",
+    "chez0",
+    "cheb0",
+    "chebp0"
   )
 
   compartmentData <- list(

@@ -142,6 +142,20 @@ Volkova_2023_lipidLowering_mace_mbma <- function() {
     notes = "Study-level (aggregate) meta-analytic data only -- no individual patient data. Each observation is a trial-level risk ratio computed from the per-arm event and subject counts, and the model predicts trial-level mean treatment effects. The composite MACE endpoint itself was DROPPED from the modelling after the Egger test showed significant publication bias (p < 0.001) for it alone; all downstream work is on the stand-alone components. Per-trial characteristics are tabulated in Volkova 2023 Supplementary Table 2."
   )
 
+  paper_specific_parameters <- c(
+    "int_cr",
+    "int_cvm",
+    "int_hf",
+    "int_ist",
+    "int_mi",
+    "int_st",
+    "int_tm",
+    "int_cm",
+    "int_fst",
+    "int_nfmi",
+    "z975"
+  )
+
   ini({
     # =========================================================================
     # Volkova 2023 Table 1 -- final random-effects meta-regression per endpoint.

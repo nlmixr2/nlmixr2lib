@@ -36,7 +36,12 @@ Ibarra_2021_enterogastric_drugC <- function() {
     "lkel_liver",
     "lkhc",
     "lk_int_stomach_central",
-    "lk_int_stomach_liver"
+    "lk_int_stomach_liver",
+    "lkch",
+    "lkcg",
+    "lkgh",
+    "ltmeal",
+    "ldurrel"
   )
 
   compartmentData <- list(

@@ -374,6 +374,8 @@ Ooi_2026_elafibranor <- function() {
     paste0("etaiov_d1_", 1:10)
   )
 
+  paper_specific_parameters <- c("gamma_dose_fdepot")
+
   ini({
     # ==================================================================
     # DISPOSITION -- Table S3, elafibranor column

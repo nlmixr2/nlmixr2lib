@@ -68,6 +68,8 @@ Chen_2014_nab_paclitaxel <- function() {
     notes = "Pharmacokinetic analysis used 1418 paclitaxel concentration records from 150 patients (Results, Population PK Model). The pharmacodynamic analysis subset comprised 558 ANC records from 125 patients in the first treatment cycle (Results, Population PD Model). The PK analysis pooled whole-blood (WB) and plasma concentration data with an estimated WB / plasma ratio of 1.00 (95% CI 0.93-1.10); the model below produces plasma concentrations directly and omits the WB / plasma bridging multiplier (see vignette Assumptions and deviations). The original residual error model used a two-subpopulation NONMEM MIXEST mixture with fractions 0.341 / 0.659 and proportional CV 38.0% / 17.9%; this implementation collapses the mixture to a single variance-weighted lognormal residual (see vignette Assumptions and deviations)."
   )
 
+  paper_specific_parameters <- c("lkmel")
+
   ini({
     # ---- Population PK structural parameters (Chen 2014 Table 2 'PK parameter' block) ----
     # Three-compartment IV PK: central exchanges with peripheral1 via saturable Michaelis-Menten

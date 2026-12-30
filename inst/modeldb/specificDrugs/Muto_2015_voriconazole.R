@@ -60,6 +60,8 @@ Muto_2015_voriconazole <- function() {
     notes = "Population from Table 2 (demographics) and Table 1 (dosing regimens). The current popPK analysis applies normal-inverse-Wishart Bayesian priors derived from the earlier non-Japanese pediatric + adult model of Friberg 2012 (Antimicrob Agents Chemother 56:3032-3042) to stabilize estimation in the small Japanese cohort (n = 21). Of the 21 subjects, 18 contributed oral-period concentrations (3 subjects discontinued at the i.v.-to-oral switch); 152 i.v. and 124 oral concentration records contributed to the final model fit."
   )
 
+  paper_specific_parameters <- c("logitvmaxinh", "lvmaxscale", "lbcflambda")
+
   ini({
     # Structural parameters - Muto 2015 Table 3 'Estimate for theta' column.
     # Reference body weight is 70 kg (Appendix equations); typical-value tables

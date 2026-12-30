@@ -75,6 +75,8 @@ Pillai_2004_ibandronate <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lvit", "lkvit")
+
   ini({
     # ---------------------------------------------------------------
     # Structural parameters (Pillai 2004 Table 4, p. 627)

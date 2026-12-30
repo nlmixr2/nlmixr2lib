@@ -119,10 +119,7 @@ Majekodunmi_2017_HIV_HCV_CD4_recovery <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "e0_cd4",
-    "k_recovery_cd4"
-  )
+  paper_specific_parameters <- c("e0_cd4", "k_recovery_cd4", "asy")
 
   population <- list(
     species = "human",

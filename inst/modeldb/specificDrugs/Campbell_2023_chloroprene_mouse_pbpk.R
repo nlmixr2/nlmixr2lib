@@ -181,7 +181,28 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
   # compartment set; declare them so checkModelConventions() does not flag them.
   paper_specific_compartment_pattern <- "^(a_|c_rp_|c_gsh_|auc_)"
 
-  paper_specific_parameters <- c("vmaxc_lung", "vmaxc_lung_ceo1")
+  paper_specific_parameters <- c(
+    "vmaxc_lung",
+    "vmaxc_lung_ceo1",
+    "mwceo",
+    "kmlu",
+    "alphal",
+    "alphalu",
+    "vmaxc1",
+    "kmlu1",
+    "vmaxc1o",
+    "km1o",
+    "lloxact",
+    "pa_tissue_1",
+    "kgshlc",
+    "kgshluc",
+    "kfeec",
+    "lleeact",
+    "gso",
+    "gsolu",
+    "exp_hours_per_day",
+    "exp_days_per_week"
+  )
 
   ini({
     # =====================================================================

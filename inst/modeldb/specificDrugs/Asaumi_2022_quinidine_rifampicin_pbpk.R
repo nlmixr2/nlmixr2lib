@@ -105,7 +105,29 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
   paper_specific_parameters <- c(
     "fu_blood",
     "fu_enterocyte",
-    "gamma_ent"
+    "gamma_ent",
+    "fsa_duo",
+    "fsa_jej",
+    "fsa_ile",
+    "fcyp_duo",
+    "fcyp_jej",
+    "fcyp_ile",
+    "gamma_ent_rif",
+    "ki_pgp_rif",
+    "lkstomach",
+    "frenal",
+    "fbclint_twiv",
+    "fbclint_twpo",
+    "fbclint_dam",
+    "fpgp_ent",
+    "fpgp_kidney",
+    "sf_renal",
+    "gamma_inf_pc",
+    "gamma_inf_dc",
+    "gamma_inf_cc",
+    "gamma_eff_pc",
+    "gamma_eff_dc",
+    "gamma_eff_cc"
   )
 
   units <- list(time = "h", dosing = "ug", concentration = "ng/mL")

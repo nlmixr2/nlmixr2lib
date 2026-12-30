@@ -47,7 +47,19 @@ MuellerSchoell_2021_axicabtageneCiloleucel_qsp <- function() {
   paper_specific_compartments <- c("tn", "tcm", "tem", "teff")
   paper_specific_parameters <- c(
     "kp1",
-    "kp2"
+    "kp2",
+    "lvmax1_base_ref",
+    "lvmax1_base_low",
+    "lkm1",
+    "lk_tem_effector",
+    "lke4",
+    "kp3",
+    "lvmax5_2",
+    "vmax5_1",
+    "vmax5_3",
+    "vmax5_4",
+    "lkm5",
+    "init_cart"
   )
 
   units <- list(

@@ -32,7 +32,7 @@ Thorsted_2016_somatropin_rat <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lfdepot2")
+  paper_specific_parameters <- c("lfdepot2", "lkcplag", "lsld", "lwtbase")
 
   compartmentData <- list(
     depot = list(analyte = "somatropin", units = "ug", specimen = "administration site", verified = FALSE),

@@ -45,6 +45,8 @@ Cheng_2021_paclitaxel_plgaNP_mouse <- function() {
     notes = "Destructive sampling, n = 3 mice per time point at 2 h and 1, 2, 5 and 12 days (Methods 2.1.1); total PTX measured by LC/MS/MS in blood/plasma and lung (tumor-bearing site); tissue ng/g converted to ng/mL assuming 1 g/mL. Concentrations recorded as 0 were excluded."
   )
 
+  paper_specific_parameters <- c("lperm_np", "ldif_np", "lperm", "ldif", "lrtumor")
+
   ini({
     # NP-encapsulated PTX layer, estimated (Table 1, PTX-PLGA NP data)
     lcl_np <- log(0.241); label("Clearance of NP-encapsulated PTX CLNP (mL/h)") # Table 1: 0.241 (17%)

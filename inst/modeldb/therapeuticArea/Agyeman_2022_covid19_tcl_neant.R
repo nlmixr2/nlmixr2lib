@@ -35,7 +35,7 @@ Agyeman_2022_covid19_tcl_neant <- function() {
 
   covariateData <- list()
 
-  paper_specific_parameters <- c("ltarget0", "lvirus0", "lk_production_virus")
+  paper_specific_parameters <- c("ltarget0", "lvirus0", "lk_production_virus", "tinc")
 
   compartmentData <- list(
     target = list(

@@ -56,6 +56,18 @@ Marcantonio_2022_ustekinumab <- function() {
     notes = "See sibling Marcantonio 2022 anti-ligand models for shared methodology."
   )
 
+  paper_specific_parameters <- c(
+    "lkclear_ab",
+    "valency",
+    "l1_conc",
+    "r1_conc",
+    "s1_conc",
+    "lkclear_l1",
+    "lkclear_r1",
+    "lkclear_s1",
+    "v"
+  )
+
   ini({
     lka       <- fixed(log(log(2) / 2.5));         label("First-order SC absorption rate constant; from t1/2 = 2.5 days (1/day)")             # Marcantonio 2022 Assess default; typical mAb SC t1/2 (Kagan 2014)
     lkclear_ab <- fixed(log(log(2) / 21.6));        label("First-order ustekinumab elimination rate constant; from t1/2 = 21.6 days (1/day)") # Marcantonio 2022 Table S3 Drug Half Life (Zhu 2009)

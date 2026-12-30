@@ -88,6 +88,8 @@ Hibma_2023_DMD_NSAA <- function() {
     notes = "Baseline demographics in Hibma 2023 Tables S1-S4. NSAA values of zero (29 below the LLOQ of 1) were excluded from the NSAA fit and treated as LOA events; NSAA observations above the ULOQ of 33 were handled with the M3 method. B5161002 participants were assumed to be on stable corticosteroids from 6 months before study start."
   )
 
+  paper_specific_parameters <- c("ltmed_loa", "sdlogt_loa")
+
   ini({
     # Hibma 2023 Table 1 (final joint NSAA-LOA model). NONMEM 7.4.3.
     lkin <- log(8.757)

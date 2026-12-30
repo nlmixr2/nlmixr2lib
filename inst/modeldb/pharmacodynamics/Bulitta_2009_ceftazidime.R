@@ -91,6 +91,8 @@ Bulitta_2009_ceftazidime <- function() {
     notes = "In-vitro pharmacodynamic study; no human or animal subjects. Final NONMEM fit reports the additive residual SD on log10(CFU/mL) only (sigma = 0.224); IIV / between-replicate etas were not estimated because the duplicate-run variability was small. An S-ADAPT confirmation run with BSV on every parameter is reported in Table 2 but those BSV variances are not packaged. Parameters here reproduce the PAO1 NONMEM column of Table 2."
   )
 
+  paper_specific_parameters <- c("log10_cfuo", "log10_frr", "lmtt12", "ratio_kout_k12", "log10_c50sig")
+
   ini({
     # ---- Initial inoculum and carrying capacity ------------------------------
     # Default log10 CFUo set to the middle of the studied range (10^7.37); the

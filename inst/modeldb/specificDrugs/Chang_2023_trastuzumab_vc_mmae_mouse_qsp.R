@@ -158,7 +158,23 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
   paper_specific_parameters <- c(
     "leps_ab",
     "lfsc",
-    "ltumor_lin_growth"
+    "ltumor_lin_growth",
+    "lclmab",
+    "lcldmab",
+    "lv1mab",
+    "lv2mab",
+    "lclpl",
+    "lcldpl",
+    "lv1pl",
+    "lv2pl",
+    "lkdecadc",
+    "lkdecpl",
+    "ld_ab",
+    "ld_mmae",
+    "lantigen",
+    "ltubulin",
+    "lfdec",
+    "lfit"
   )
 
   ini({

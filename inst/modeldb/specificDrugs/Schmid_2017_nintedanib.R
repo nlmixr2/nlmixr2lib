@@ -213,6 +213,8 @@ Schmid_2017_nintedanib <- function() {
   #   which in nlmixr2 maps to the lognormal lnorm() residual with the
   #   canonical `expSd` parameter for the parent and `expSd_bibf` for
   #   the metabolite.
+  paper_specific_parameters <- c("lffm")
+
   ini({
     # ----- Nintedanib structural parameters (Schmid 2017 Table 3) -----
     lka      <- log(0.0376); label("Log nintedanib absorption rate constant ka (1/h)")    # Schmid 2017 Table 3: theta_ka = 0.0376 (RSE 7.77%; 95% CI 0.0323-0.0439); reference is LUME-Lung 1 + LUME-Lung 2 phase III cohorts (theta_Trial = 1.00)

@@ -167,6 +167,26 @@ Takita_2020_creatinine_bidirectionalOCT2 <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "f_qr_g3",
+    "f_qr_g4",
+    "f_reab_water",
+    "rsyn_c0_male",
+    "rsyn_c1_male",
+    "rsyn_c0_female",
+    "rsyn_c1_female",
+    "fx_oat2_slope",
+    "fx_oat2_int",
+    "coeff_ckd_tp",
+    "mate_ic_filtrate",
+    "clr_slope_trimethoprim",
+    "clr_int_trimethoprim",
+    "clr_slope_cimetidine",
+    "clr_int_cimetidine",
+    "clr_slope_famotidine",
+    "clr_int_famotidine"
+  )
+
   ini({
     # ---------------------------------------------------------------
     # Creatinine system parameters, healthy reference values carried from the

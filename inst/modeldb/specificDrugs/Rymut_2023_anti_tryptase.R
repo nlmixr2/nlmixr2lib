@@ -59,6 +59,8 @@ Rymut_2023_anti_tryptase <- function() {
 
   paper_specific_compartments <- c("mab_isf", "monomer_isf")
 
+  paper_specific_parameters <- c("refl_lymph", "klf_tissue", "kdiss_tet_isf", "sum_kel_isf", "f_tet_isf", "kbreak_tet")
+
   ini({
     # === Systemic PK structural parameters (Rymut 2023 Table 1) ==============
     lka     <- log(0.239);  label("First-order SC absorption rate (1/day)")                                  # Table 1 row "First order absorption rate (ka)" 0.239 1/day

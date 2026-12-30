@@ -27,7 +27,24 @@ Baron_2016_empagliflozin <- function() {
   paper_specific_parameters <- c(
     "lemax_fpg",
     "lkfpgout",
-    "lkhba1cout"
+    "lkhba1cout",
+    "libfpg",
+    "bfpg_female",
+    "bfpg_black",
+    "bfpg_asian",
+    "bfpg_met",
+    "bfpg_su",
+    "bfpg_pio",
+    "gmax_female",
+    "gmax_black",
+    "gmax_asian",
+    "gmax_met",
+    "gmax_su",
+    "gmax_pio",
+    "hba1c_ratio",
+    "khba1cout_female",
+    "khba1cout_asian",
+    "khba1cout_met"
   )
 
   # Issue #482: what each ODE state holds, in what amount units, in what

@@ -152,6 +152,8 @@ Wojciechowski_2015_rheumatoidArthritis <- function() {
     notes = "Total of 2080 DAS28 observations across 263 patients (median 8 observations per patient, range 1-15). Visits typically occurred every 3-6 weeks until disease was stable, then every 3 months. Follow-up median 52 weeks (range 0-60); the model was fit over the 0-60-week window. Missing continuous covariate values were imputed with the median and missing categorical values with the mode prior to population modelling (paper Methods 'Patient data')."
   )
 
+  paper_specific_parameters <- c("ex1", "lex2")
+
   ini({
     # ============================================================
     # Structural model (paper Equations 7 and 8):

@@ -28,7 +28,7 @@ Karakitsios_2024_rifampicin_rabbit_pbpk <- function() {
   vignette <- "Karakitsios_2024_antitubercular_lung_pbpk"
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
 
-  paper_specific_parameters <- c("ph_ew")
+  paper_specific_parameters <- c("ph_ew", "lfnifu_lesion")
 
   compartmentData <- list(
     central = list(analyte = "rifampicin", units = "mg", specimen = "plasma", verified = TRUE),

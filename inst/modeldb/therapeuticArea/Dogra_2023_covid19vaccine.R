@@ -31,7 +31,31 @@ Dogra_2023_covid19vaccine <- function() {
   paper_specific_parameters <- c(
     "kdeath_plasma_b",
     "delta_t",
-    "km_activation_apc"
+    "km_activation_apc",
+    "t_np",
+    "ab_escape",
+    "delta_ic",
+    "delta_c",
+    "k_ifn1",
+    "k_apc",
+    "k_ab",
+    "gamma_apc",
+    "t_apc",
+    "k_ifn2",
+    "apc_bar",
+    "delta_apc",
+    "gamma_cd4",
+    "cd4_bar",
+    "k_il6",
+    "t_cd4",
+    "gamma_cd8",
+    "cd8_bar",
+    "t_cd8",
+    "gamma_b",
+    "t_b",
+    "bcell_bar",
+    "t_bc",
+    "delta_cyt"
   )
 
   units <- list(

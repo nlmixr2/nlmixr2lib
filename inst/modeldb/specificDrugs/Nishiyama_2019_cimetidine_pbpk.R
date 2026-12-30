@@ -104,7 +104,18 @@ Nishiyama_2019_cimetidine_pbpk <- function() {
     "ph_urine_cd",
     "volt_urine_pt",
     "volt_urine_dt",
-    "volt_urine_cd"
+    "volt_urine_cd",
+    "pd",
+    "r_oct2",
+    "sa_r_pt",
+    "sa_r_dt",
+    "sa_r_cd",
+    "volt_h",
+    "volt_vpt",
+    "volt_vdt",
+    "volt_vcd",
+    "ph_b",
+    "ph_c"
   )
 
   compartmentData <- list(

@@ -100,6 +100,8 @@ Chen_2017_TB_MTP_rifampicin_mouse <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lf0_untreated", "gamma_fd_r", "lksd_rif")
+
   ini({
     # ---- Rifampicin PK: all FIXED from the upstream mouse popPK (S2 $THETA 1-6) ----
     lcl <- fixed(log(79.321))

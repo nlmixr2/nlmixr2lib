@@ -182,6 +182,8 @@ Chan_2020_fenebrutinib <- function() {
     notes = "Chan 2020 Results 'Population Pharmacokinetic (popPK) Modeling' and supplementary Tables S1-S2. Estimation FOCE-I in NONMEM 7.3."
   )
 
+  paper_specific_parameters <- c("lkruv_hv", "logitfruv_hv")
+
   ini({
     # Structural parameters. Chan 2020 Table I prints every log-transformed
     # THETA back-transformed (footnote: 'Log-transformed parameters have been

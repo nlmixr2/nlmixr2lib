@@ -48,6 +48,8 @@ Hennig_2015_phenytoin <- function() {
     notes = "Hennig 2015 Table 1 baseline demographics. 11 patients aged <2 years, 11 patients 2-11 years, 10 patients >11 years (boys/girls 21/11). Albumin range 11.0-48.0 g/L (mean 35.0, SD 9.3); 70 percent of patients had a change in serum albumin during the study with mean (range) absolute change of 26 percent (2-54). Total of 292 paired phenytoin concentrations: 146 protein-unbound + 146 protein-bound. Fosphenytoin not used in the study (not registered in Australia at the time)."
   )
 
+  paper_specific_parameters <- c("lpub", "lteq")
+
   ini({
     # Structural PK parameters - Hennig 2015 Table 2 final-model column.
     # Reference body weight 70 kg; concentration in mg/L, time in hours.

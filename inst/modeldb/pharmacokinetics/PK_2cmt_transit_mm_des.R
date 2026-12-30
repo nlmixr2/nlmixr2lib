@@ -9,7 +9,15 @@ PK_2cmt_transit_mm_des <- function() {
   # means NOT checked against the source paper.
   paper_specific_parameters <- c(
     "lktr1",
-    "lktr2"
+    "lktr2",
+    "lktr3",
+    "lktr4",
+    "lktr5",
+    "lktr6",
+    "lktr7",
+    "lktr8",
+    "lktr9",
+    "lktr10"
   )
 
   compartmentData <- list(

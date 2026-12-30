@@ -84,6 +84,19 @@ test_that("states and outputs are declared in paper_specific_compartments, besid
   expect_error(tool$declareCompartments(data.frame(model = "m")), "columns `model` and `name`")
 })
 
+test_that("only a name that one paper alone uses is retired from the grandfathered list", {
+  tool <- .declareTool()
+  ini <- data.frame(
+    model = c("Smith_2020_drug", "Smith_2020_drug_iv", "Smith_2020_drug", "Jones_2021_drug", "Jones_2021_drug"),
+    name = c("zz_one", "zz_one", "zz_two", "zz_two", "zz_unlisted"),
+    stringsAsFactors = FALSE
+  )
+  paperOf <- function(m) sub("^([^_]+_[0-9]+).*$", "\\1", m)
+  # `zz_one` is in two models of one paper; `zz_two` is in two papers.
+  expect_identical(tool$singlePaperNames(c("zz_one", "zz_two", "zz_unused"), ini, paperOf), "zz_one")
+  expect_identical(tool$singlePaperNames(character(), ini, paperOf), character())
+})
+
 test_that("a long declaration is written one name to a line", {
   tool <- .declareTool()
   add <- paste0("lk_compartment_number_", 1:6, "_to_compartment_number_", 2:7)

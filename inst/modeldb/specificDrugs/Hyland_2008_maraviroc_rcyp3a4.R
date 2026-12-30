@@ -64,6 +64,8 @@ Hyland_2008_maraviroc_rcyp3a4 <- function() {
     )
   )
 
+  paper_specific_parameters <- c("cyp3a4_content")
+
   ini({
     # --- Michaelis-Menten characterisation of UK-408,027 formation ---
     # Estimated by Grafit (version 4) from four determinations across 1-1000 uM.

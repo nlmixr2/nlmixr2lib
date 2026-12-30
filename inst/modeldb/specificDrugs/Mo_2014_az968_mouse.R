@@ -19,7 +19,7 @@ Mo_2014_az968_mouse <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lkin_tumor")
+  paper_specific_parameters <- c("lkin_tumor", "ltd_div", "ltd_apo", "lpwth")
 
   compartmentData <- list(
     depot = list(analyte = "AZ968", units = "mg/kg", specimen = "administration site", verified = TRUE),

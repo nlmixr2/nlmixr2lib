@@ -48,10 +48,7 @@ Mi_2024_aditoprim_pbpkpd <- function() {
   # canonical susceptible / resistant bacterial subpopulations and need
   # no declaration.
   paper_specific_compartments <- c("metabolized")
-  paper_specific_parameters <- c(
-    "lfb",
-    "lk_depot2_depot"
-  )
+  paper_specific_parameters <- c("lfb", "lk_depot2_depot", "mf")
 
   # Time in hours, doses in mg, concentrations in ug/mL. Drug states hold
   # amounts in mg and volumes are in L, so amount/volume is mg/L == ug/mL.

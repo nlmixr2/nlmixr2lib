@@ -62,6 +62,8 @@ Toffoletto_2023_dexamethasone_rabbit <- function() {
     )
   )
 
+  paper_specific_parameters <- c("f_aqueous_humour", "a_globe", "a_palpebral", "a_bulbar")
+
   ini({
     # Lens release (Eqs. 12-13): f = M_Released * (1 - exp(-t/T)), so the
     # release rate R = M_Released / T * exp(-t/T) is first-order release of a

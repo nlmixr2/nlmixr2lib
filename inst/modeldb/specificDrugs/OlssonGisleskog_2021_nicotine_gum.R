@@ -126,6 +126,8 @@ OlssonGisleskog_2021_nicotine_gum <- function() {
     notes = "Olsson Gisleskog 2021 Table 1 (chewing gum row) and Table 2 (Gum column)."
   )
 
+  paper_specific_parameters <- c("logitfsw")
+
   ini({
     # Disposition fixed to the IV model (ESM gum control stream
     # $THETA ... FIX; Table 3).

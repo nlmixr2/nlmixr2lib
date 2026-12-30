@@ -100,6 +100,8 @@ Landersdorfer_2018_imipenem_tobramycin <- function() {
     notes = "In-vitro pharmacodynamic study; no human or animal subjects. The MBM was fit in S-ADAPT to viable-count data; the coefficient of correlation for observed vs individual (population) fitted log10 viable counts was 0.995 (0.968). Random effects (eta) are NOT estimated in the source: the paper reports population mean parameter estimates with relative standard errors only, on a single bacterial isolate; consequently the packaged model contains no etas and is intended for typical-value simulation only. See Landersdorfer 2018 Methods (page 632 = e02053-17 p. 2) and Table 1."
   )
 
+  paper_specific_parameters <- c("log10_mut_tob", "tob_cut")
+
   ini({
     # =============================================================
     # Bacterial life-cycle (Bulitta two-state LCGM)

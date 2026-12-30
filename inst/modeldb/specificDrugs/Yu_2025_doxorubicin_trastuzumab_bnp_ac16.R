@@ -56,6 +56,8 @@ Yu_2025_doxorubicin_trastuzumab_bnp_ac16 <- function() {
     notes = "BNP measured by ELISA in the culture supernatant and normalised to baseline. Fitted in Monolix 2021R1."
   )
 
+  paper_specific_parameters <- c("lkbnp", "lsbnp1", "lsbnp2")
+
   ini({
     lkdeg_dox <- fixed(log(0.022)); label("First-order degradation rate constant of DOX in medium kdeg (1/h)") # Table 1 'k deg' 0.022 (fix), from Vaidya 2021 (ref 27); Supplement code Kdeg = 0.022
     lks <- log(1); label("First-order decay rate constant of the TmAb stimulus of BNP release ks (1/h)") # Table 1 'k s (h-1)' 1 (RSE 0.1%)

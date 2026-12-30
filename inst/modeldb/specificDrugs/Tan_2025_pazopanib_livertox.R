@@ -114,6 +114,8 @@ Tan_2025_pazopanib_livertox <- function() {
     )
   )
 
+  paper_specific_parameters <- c("shape_haz")
+
   ini({
     lhaz_base <- log(0.0021); label("Gompertz baseline hazard at treatment start, lambda (1/day)") # Table 3 row 'Lamda (1/day)' 0.0021 (RSE 33%); control stream THETA(1)
     shape_haz <- -0.012; label("Gompertz shape, the exponential time trend of the hazard (1/day)") # Table 3 row 'SHAPE (1/day)' -0.012 (RSE 28%); control stream THETA(2)

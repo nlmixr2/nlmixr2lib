@@ -196,7 +196,7 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lk_decay_surgery")
+  paper_specific_parameters <- c("lk_decay_surgery", "lplt0", "lspmax", "lphi_splen")
 
   ini({
     # ------------------------------------------------------------------

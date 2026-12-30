@@ -181,7 +181,47 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp <- function() {
     notes = "No subject-level data were fitted: every value is taken from an independent study. The paper simulates groups of 300 virtual patients sharing an adherence level (10-100%), a probability of taking a dose after a missed dose (PIM, 5-100% in 5% steps, weighted per adherence level by Table S1) and an infection phase (acute or chronic; 90% chronic assumed for the clinical comparison), with 1,200-12,000 virtual patients per adherence level. Setpoint viral loads follow the Rosenbloom 2012 Suppl. Fig. 2a distribution."
   )
 
-  paper_specific_parameters <- c("a_total")
+  paper_specific_parameters <- c(
+    "a_total",
+    "kl_efv",
+    "kl_tfv",
+    "kl_ftc",
+    "di_efv_tfv",
+    "di_efv_ftc",
+    "di_tfv_ftc",
+    "s_k103n",
+    "u_k103n",
+    "rho_k103n_efv",
+    "sigma_k103n_efv",
+    "s_y181c",
+    "u_y181c",
+    "rho_y181c_efv",
+    "sigma_y181c_efv",
+    "s_g190s",
+    "u_g190s",
+    "rho_g190s_efv",
+    "sigma_g190s_efv",
+    "s_m184v",
+    "u_m184v",
+    "rho_m184v_ftc",
+    "sigma_m184v_ftc",
+    "rho_m184v_tfv",
+    "sigma_m184v_tfv",
+    "s_k65r",
+    "u_k65r",
+    "rho_k65r_ftc",
+    "sigma_k65r_ftc",
+    "rho_k65r_tfv",
+    "sigma_k65r_tfv",
+    "lr_chronic",
+    "lrsd_chronic",
+    "lr_acute",
+    "lrsd_acute",
+    "acute_phase",
+    "dy",
+    "cells_per_copy",
+    "start_suppressed"
+  )
 
   ini({
     # ---- Efavirenz PK: one-compartment, first-order absorption (Sanchez 2011 base model) ----

@@ -89,6 +89,8 @@ GarrazaObaldia_2024_propofol_remifentanil <- function() {
     notes = "Final model fitted to the 56-patient training group, who underwent hysteroscopy; the 21-patient test group (other procedures) was used for external validation (Section 2.2, Results, Table 1). MAP measured non-invasively every 1 min; HR from continuous ECG."
   )
 
+  paper_specific_parameters <- c("lkstim")
+
   ini({
     # ---- Propofol effect on MAP production (Equation 3; gamma removed) ----
     lec50_propofol <- log(8.79); label("Plasma propofol concentration giving half of Emax on MAP production, C50Propo (ug/mL)") # Table 2, C50Propo = 8.79 ug/mL

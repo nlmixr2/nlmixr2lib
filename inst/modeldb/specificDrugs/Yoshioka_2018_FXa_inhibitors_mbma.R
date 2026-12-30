@@ -47,7 +47,7 @@ Yoshioka_2018_FXa_inhibitors_mbma <- function() {
     notes = "Summary-level MBMA: per-arm event counts and exposure-time were the modelled observations (no individual-patient data). The model predicts per-arm population-mean outcomes (probability of an event per patient-year of exposure), NOT individual concentrations or individual events. The only random effect is a between-STUDY variance on the placebo log-odds of ischemic stroke/SE (variance 0.00529; Table 2); no between-subject variability is estimated. Per-trial demographics and outcome rates are in Yoshioka 2018 Table 1."
   )
 
-  paper_specific_parameters <- c("curvature_ptr_stroke")
+  paper_specific_parameters <- c("curvature_ptr_stroke", "w_isse", "w_mb")
 
   ini({
     # Placebo (no-anticoagulation) log-odds intercepts on the logit scale

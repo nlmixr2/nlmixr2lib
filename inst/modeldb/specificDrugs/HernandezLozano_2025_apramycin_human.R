@@ -42,7 +42,27 @@ HernandezLozano_2025_apramycin_human <- function() {
     "bact_s2b",
     "bact_d2b"
   )
-  paper_specific_parameters <- c("gam")
+  paper_specific_parameters <- c(
+    "gam",
+    "lkg1ken591",
+    "lkg1k_atcc",
+    "redukgk_en591",
+    "redukgk_atcc",
+    "lkdk_en591",
+    "lkdk_atcc",
+    "kadak",
+    "lbmaxk",
+    "linock",
+    "lkg1ben591",
+    "lkg1batcc",
+    "redukgb_en591",
+    "redukgb_atcc",
+    "lkdb_en591",
+    "lkdb_atcc",
+    "kadab",
+    "lbmaxb",
+    "linocb"
+  )
 
   compartmentData <- list(
     central = list(analyte = "apramycin", units = "mg", specimen = "plasma", verified = TRUE),

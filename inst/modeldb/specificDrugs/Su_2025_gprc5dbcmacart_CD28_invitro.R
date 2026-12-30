@@ -43,7 +43,15 @@ Su_2025_gprc5dbcmacart_CD28_invitro <- function() {
     "complex_gprc5d",
     "complex_bcma_gprc5d"
   )
-  paper_specific_parameters <- c("mv")
+  paper_specific_parameters <- c(
+    "mv",
+    "lkmax_kill",
+    "ldt_cart",
+    "dens_bcma_car",
+    "dens_gprc5d_car",
+    "dens_bcma_tumor",
+    "dens_gprc5d_tumor"
+  )
 
   units <- list(
     time = "day",

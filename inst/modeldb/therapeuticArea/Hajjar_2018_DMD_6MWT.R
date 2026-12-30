@@ -80,6 +80,8 @@ Hajjar_2018_DMD_6MWT <- function() {
     notes = "All individual-level data were digitised from the published figures of the six contributing studies using GraphClick version 3.0.3 (source poster Methods step 1a) rather than obtained as raw subject records. The model was first fit to the healthy-subject data and then refit to the pooled (healthy + DMD) dataset with the healthy parameters held fixed during the DMD parameter estimation step (source poster Results bullet 2). MTIME and KIN were estimated using the (small) healthy-subject dataset, so the corresponding RSEs reported in source Table 2 are large (323% on MTIME, 138% on KIN) relative to the precise DMD-only parameters."
   )
 
+  paper_specific_parameters <- c("lkcov")
+
   ini({
     # ============================================================
     # Final model parameter estimates from Hajjar 2018 Table 2

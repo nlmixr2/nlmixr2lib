@@ -75,6 +75,8 @@ Saporta_2026_meropenem <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ir_neu", "ir_int", "ir_com")
+
   ini({
     # ---- Plasma PK (Table 1) ---------------------------------------------
     lcl <- log(5.33); label("Log apparent meropenem clearance (L/h/kg)")                                       # Table 1: CL = 5.33 L/(h.kg), RSE 11%

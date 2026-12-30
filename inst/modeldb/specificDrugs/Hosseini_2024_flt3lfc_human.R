@@ -30,7 +30,10 @@ Hosseini_2024_flt3lfc_human <- function() {
     "kd_complex_sb",
     "kd_complex_db",
     "kon_complex_sb",
-    "kon_complex_db"
+    "kon_complex_db",
+    "kdeg2_dc",
+    "f_cdc1",
+    "fcflag"
   )
 
   units <- list(time = "h", dosing = "ug", concentration = "ug/mL")

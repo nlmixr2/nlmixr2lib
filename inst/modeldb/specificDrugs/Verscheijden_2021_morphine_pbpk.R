@@ -189,6 +189,26 @@ Verscheijden_2021_morphine_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "kmax_bde",
+    "khal",
+    "fmneo_m6g",
+    "logpvo_m6g",
+    "pkb_m6g",
+    "kpscalar_m6g",
+    "er_pgp",
+    "sa_transwell_filter",
+    "prot_cell",
+    "abund_vivo",
+    "abund_vitro",
+    "bmvpgb",
+    "brain_wt_pgp",
+    "f_pgp_term",
+    "age_pgp_mature",
+    "br50",
+    "br50_m6g"
+  )
+
   ini({
     # ---- Morphine clearance from venous blood (Table 1). The paediatric
     # form is the Wang 2013 bodyweight-dependent-exponent model: 1.62 L/min

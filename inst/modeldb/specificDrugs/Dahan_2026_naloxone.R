@@ -71,6 +71,8 @@ Dahan_2026_naloxone <- function() {
     )
   )
 
+  paper_specific_parameters <- c("wd_thres", "wd_weight")
+
   ini({
     # Naloxone pharmacokinetics (Table 1, 'Naloxone pharmacokinetic and antagonism model parameters')
     lvc <- fixed(log(128))

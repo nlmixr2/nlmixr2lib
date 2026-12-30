@@ -83,7 +83,7 @@ Bilous_2019_nsclc_bm_probability_squamous <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lk_formation_metastases")
+  paper_specific_parameters <- c("lk_formation_metastases", "tdouble", "diam_ref")
 
   ini({
     ltsmax <- fixed(log(1e12))

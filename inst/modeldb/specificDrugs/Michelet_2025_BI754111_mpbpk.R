@@ -77,7 +77,16 @@ Michelet_2025_BI754111_mpbpk <- function() {
   paper_specific_parameters <- c(
     "alpha_l",
     "alpha_s",
-    "delta_pressure_osmotic"
+    "delta_pressure_osmotic",
+    "lclsat",
+    "r_pore_l",
+    "r_pore_s",
+    "sigma_alb_l",
+    "sigma_alb_s",
+    "st_force",
+    "n_lag3_tc",
+    "krec_lag3",
+    "lw0_sld"
   )
 
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")

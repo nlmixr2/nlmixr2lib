@@ -62,7 +62,18 @@ Su_2025_cd19cd22cart_ALL <- function() {
     "tumor_pb",
     "tumor_bm"
   )
-  paper_specific_parameters <- c("lk_carte_cartm")
+  paper_specific_parameters <- c(
+    "lk_carte_cartm",
+    "lkmax_exp",
+    "lkmax_kill",
+    "lkcarry",
+    "ldt_tumor",
+    "lkmigration",
+    "dens_cd19_car",
+    "dens_cd22_car",
+    "dens_cd19_tumor",
+    "dens_cd22_tumor"
+  )
 
   units <- list(
     time = "day",

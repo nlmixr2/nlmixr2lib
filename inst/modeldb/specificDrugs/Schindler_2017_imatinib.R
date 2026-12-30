@@ -207,6 +207,28 @@ Schindler_2017_imatinib <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "ls0_mtd_pop1_l1",
+    "ls0_mtd_pop1_l2",
+    "ls0_mtd_pop2_l1",
+    "ls0_mtd_pop2_l2",
+    "lk_mtd",
+    "lkdrug_mtd",
+    "ls0_vact_pop1_l1",
+    "ls0_vact_pop1_l2",
+    "ls0_vact_pop2_l1",
+    "ls0_vact_pop2_l2",
+    "lk_vact",
+    "lkdrug_vact",
+    "ls0_vell_pop1_l1",
+    "ls0_vell_pop1_l2",
+    "ls0_vell_pop2_l1",
+    "ls0_vell_pop2_l2",
+    "lk_vell",
+    "lkdrug_vell",
+    "lkdrug_dens"
+  )
+
   ini({
     # =====================================================================
     # MTD (maximum transaxial diameter, mm) -- Schindler 2017 Table 2

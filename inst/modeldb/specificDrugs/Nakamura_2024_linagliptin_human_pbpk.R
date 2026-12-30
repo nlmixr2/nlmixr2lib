@@ -186,7 +186,33 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
     "Xurine",
     "Xfeces"
   )
-  paper_specific_parameters <- c("ar")
+  paper_specific_parameters <- c(
+    "ar",
+    "f_vsalv",
+    "lkmpgp",
+    "lcdpp4_skin",
+    "lcdpp4_lung",
+    "lcdpp4_liver",
+    "lcdpp4_kidney",
+    "lcdpp4_spleen",
+    "lcdpp4_salivarygland",
+    "lcdpp4_thymus",
+    "lcdpp4_reproductiveorgans",
+    "fdif_duodenum",
+    "fdif_jejunum",
+    "fdif_ileum",
+    "fpgp_duodenum",
+    "fpgp_jejunum",
+    "fpgp_ileum",
+    "gammaent",
+    "lasdpp4",
+    "latdpp4",
+    "flumen_kidney",
+    "llr",
+    "gi_motility_factor_inhibited",
+    "flumen_gut",
+    "lrgl"
+  )
 
   compartmentData <- list(
     Aehc_1 = list(analyte = "linagliptin", units = "nmol", specimen = "tissue", verified = FALSE),

@@ -76,6 +76,8 @@ Pfister_2003_efavirenz <- function() {
     notes = "Pfister 2003 Table 1 and Methods. Samples from a 12-h PK study (46 subjects, week 2; 0-12 h after a supervised dose), a 6-h PK study (10 subjects, week 24) and a sparse population-PK study (weeks 16, 24, 48; one sample per visit after an unobserved dose); 19 implausible concentrations removed before fitting. Fitted with NONMEM FO."
   )
 
+  paper_specific_parameters <- c("fq")
+
   ini({
     lka <- log(1.39); label("Absorption rate constant Ka (1/h)") # Table 2, EFV 'Ka (h-1)' 1.39 (10% SE)
     lclint <- log(9.0); label("Intrinsic hepatic clearance CLint, African American / Hispanic reference (L/h)") # Table 2, EFV 'CLint (liters/h)' 9.0 (5.9% SE); reference group per Results p. 132 (9.0 * (38/133 + 1.28 * 95/133) = 10.8 = Table 2 CL/F)

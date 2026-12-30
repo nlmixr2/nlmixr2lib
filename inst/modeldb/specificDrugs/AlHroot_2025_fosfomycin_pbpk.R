@@ -64,6 +64,8 @@ AlHroot_2025_fosfomycin_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lk_elf_alveolar_macrophage", "lk_alveolar_macrophage_elf")
+
   ini({
     # Fixed physiology for a 70 kg human (Table 1).
     qc <- fixed(336); label("Cardiac output, QC (L/h)") # Table 1 QC = 336 L/hr

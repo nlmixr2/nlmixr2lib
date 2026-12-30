@@ -166,6 +166,8 @@ DAgate_2020_bph_ipss_mbma <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ldisp")
+
   ini({
     # ================================================================
     # Disease progression and placebo effect (Table 2). The authors

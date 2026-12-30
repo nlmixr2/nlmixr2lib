@@ -227,6 +227,8 @@ Litjens_2023_linezolid_cns_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("raf_bcrp", "raf_pgp")
+
   ini({
     # =========================================================================
     # All parameters are FIXED. Litjens 2023 is a forward-simulation PBPK

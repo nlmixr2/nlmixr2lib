@@ -43,7 +43,7 @@ HernandezLozano_2025_apramycin_invitro <- function() {
     "bact_s2",
     "bact_d2"
   )
-  paper_specific_parameters <- c("gam")
+  paper_specific_parameters <- c("gam", "redukg", "kada_en591_ph6", "kada_en591_ph74", "kada_atcc")
 
   compartmentData <- list(
     apramycin = list(analyte = "apramycin", units = "mg/L", specimen = "administration site", verified = TRUE),

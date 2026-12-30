@@ -50,7 +50,11 @@ Menon_2024_parkinsonPathogenesis <- function() {
     "ksyn_ros_alpha_syn",
     "kdeg_alpha_syn",
     "nu",
-    "ksyn_proteasome"
+    "ksyn_proteasome",
+    "kagg",
+    "krem",
+    "d_asyn",
+    "k_asyn"
   )
 
   units <- list(

@@ -120,6 +120,8 @@ Brekkan_2018_pegfilgrastim <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lmmt")
+
   ini({
     # Structural PK -- Brekkan 2018 Table I (page 5), the combined PKPD model
     # before covariate inclusion. Frel is fixed to 1 because no intravenous

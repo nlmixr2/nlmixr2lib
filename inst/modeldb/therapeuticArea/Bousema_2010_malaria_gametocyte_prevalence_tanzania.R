@@ -117,6 +117,8 @@ Bousema_2010_malaria_gametocyte_prevalence_tanzania <- function() {
 
   paper_specific_compartments <- c("s_gametocyteneg", "s_gametocytepos", "gametocyte_status")
 
+  paper_specific_parameters <- c("lmtpos", "lmdur_act", "lmdur_actpq")
+
   ini({
     lmtpos <- fixed(log(5.60)); label("Mean time until a gametocyte-negative patient becomes gametocyte-positive, 1/f (day)") # Table 2 '1/f' Tanzania column 5.60 (1.06-29.4); footnote: estimated from the Kenya trial data, so carried into this fit
 

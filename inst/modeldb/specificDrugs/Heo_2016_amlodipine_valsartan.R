@@ -143,6 +143,8 @@ Heo_2016_amlodipine_valsartan <- function() {
     )
   )
 
+  paper_specific_parameters <- c("alpha_sbp", "alpha_dbp")
+
   ini({
     # ==================================================================
     # AMLODIPINE (parent, unsuffixed) POPULATION PK

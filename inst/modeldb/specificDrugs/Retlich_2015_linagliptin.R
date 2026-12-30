@@ -155,6 +155,8 @@ Retlich_2015_linagliptin <- function() {
     notes = "Demographics summarised in Retlich 2015 Table 3."
   )
 
+  paper_specific_parameters <- c("lbmaxc", "lamax_p")
+
   ini({
     # ---- Structural PK parameters (Retlich 2015 Table 4) ----
     # The popPK structural parameters carried forward unchanged from the upstream

@@ -41,7 +41,7 @@ Singh_2020_idecabtageneVicleucel_mouse_pbpk <- function() {
   # model lumps); its extravascular space uses the registered is_gut form.
   # Same choice as Tsai_2022_cart_liver_tumor_mouse.R.
   paper_specific_compartments <- c("vp_gut")
-  paper_specific_parameters <- c("l_lymph")
+  paper_specific_parameters <- c("l_lymph", "vi_gi", "vi_other", "tumor_cell_density", "gam_kill", "gam_exp")
 
   units <- list(
     time = "h",

@@ -7,7 +7,7 @@ Yoshida_2024_fazpilodemab <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("lslp_ae")
+  paper_specific_parameters <- c("lslp_ae", "tef_g0_ae", "b_dc_g0", "b_dc_g1", "b_dc_g2")
 
   compartmentData <- list(
     depot = list(analyte = "fazpilodemab", units = "mg", specimen = "administration site", verified = FALSE),

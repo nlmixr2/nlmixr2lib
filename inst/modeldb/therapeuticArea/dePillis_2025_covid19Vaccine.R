@@ -97,6 +97,8 @@ dePillis_2025_covid19Vaccine <- function() {
     )
   )
 
+  paper_specific_parameters <- c("logitr2", "logitr3", "logitr4", "logitnab0")
+
   ini({
     # Fixed vaccine-cell kinetics. The paper states k1 and k2 are fixed for
     # the whole population; the values are in the deposited Monolix model

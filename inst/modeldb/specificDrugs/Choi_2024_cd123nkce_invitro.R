@@ -73,6 +73,8 @@ Choi_2024_cd123nkce_invitro <- function() {
     )
   )
 
+  paper_specific_parameters <- c("nkp46_receptors", "cd123_receptors")
+
   ini({
     # Synapse-driven killing (Table 1, in vitro column; estimated)
     lkkill <- log(0.332)

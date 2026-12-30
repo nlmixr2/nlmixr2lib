@@ -380,6 +380,23 @@ Thakre_2025_venetoclax <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lkprol_stem",
+    "lkmat_plt",
+    "lkmat_anc",
+    "lkmat_rbc",
+    "lfp_mds",
+    "laza_stem",
+    "laza_prol",
+    "gamma_anc",
+    "fdiff",
+    "fnorm",
+    "n_bm",
+    "hb_plt",
+    "hb_anc",
+    "hb_rbc"
+  )
+
   ini({
     # ---- Venetoclax PK (Table S1; time in day, dose in mg, conc in mg/L) ----
     lka <- log(3.71); label("First-order absorption rate constant ka (1/day)") # Table S1 'Ka (1/day)' = 3.71

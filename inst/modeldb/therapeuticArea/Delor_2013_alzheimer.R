@@ -103,6 +103,8 @@ Delor_2013_alzheimer <- function() {
 
   paper_specific_compartments <- c("a_fast", "cdr_mix")
 
+  paper_specific_parameters <- c("lrate_fast", "lrate_slow", "ldot", "blc", "lpl", "logit_p_slow")
+
   ini({
     # Final-model parameter estimates from Delor 2013 Table 2 (right column,
     # 'Final model with covariates on $MIX'). Where the same parameter has a

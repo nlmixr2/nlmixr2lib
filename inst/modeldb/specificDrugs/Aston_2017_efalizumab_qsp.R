@@ -97,7 +97,7 @@ Aston_2017_efalizumab_qsp <- function() {
     )
   )
 
-  paper_specific_parameters <- c("kmax_target_total")
+  paper_specific_parameters <- c("kmax_target_total", "kinmax")
 
   ini({
     # ---- PK disposition (the dX_sc, dX_1, dX_2 equations of Sect. 7.2) --------

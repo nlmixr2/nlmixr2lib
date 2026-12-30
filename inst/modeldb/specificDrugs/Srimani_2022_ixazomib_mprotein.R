@@ -14,7 +14,22 @@ Srimani_2022_ixazomib_mprotein <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL", mprotein = "g/L")
 
   paper_specific_compartments <- c("mprotein_rel", "cumhaz_relapse")
-  paper_specific_parameters <- c("lkgrow_resistant", "lk_response_mprotein")
+  paper_specific_parameters <- c(
+    "lkgrow_resistant",
+    "lk_response_mprotein",
+    "lyss",
+    "llambda0_drop",
+    "lambda_rss_drop",
+    "lt0_drop",
+    "llambda_mprot_drop",
+    "llambda0_relapse",
+    "probit_tnadir0",
+    "alpha_ixa_relapse",
+    "alpha_kr_relapse",
+    "alpha_kr0_relapse",
+    "llambda0_pfs",
+    "lambda_ixa_pfs"
+  )
 
   compartmentData <- list(
     depot = list(analyte = "ixazomib", units = "mg", specimen = "administration site", verified = TRUE),

@@ -66,6 +66,8 @@ Cirincione_2017_exenatide <- function() {
     notes = "Demographics from Cirincione 2017 Table 1. 195 subjects across 8 clinical trials; concentrations quantified by 2 immunoassays (Studies 1 and 5 had distinct residual error magnitudes)."
   )
 
+  paper_specific_parameters <- c("lkmka", "ttau")
+
   ini({
     # Structural parameters — Cirincione 2017 Table 2 (reference CRCL = 80 mL/min/1.73 m^2, reference WT = 84.8 kg)
     lcl       <- log(4.58);  label("Linear clearance at reference CRCL (L/h)")                      # Table 2: Cl_int = 4.58 L/h

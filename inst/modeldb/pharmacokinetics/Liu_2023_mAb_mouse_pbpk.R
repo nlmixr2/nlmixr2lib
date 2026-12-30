@@ -9,7 +9,7 @@ Liu_2023_mAb_mouse_pbpk <- function() {
   )
   dosing <- "plasma"
 
-  paper_specific_parameters <- c("lclup")
+  paper_specific_parameters <- c("lclup", "lclup_scale_min", "lclup_scale_max", "lrt50_clup_scale", "llymph_scale")
 
   compartmentData <- list(
     # Tissue vascular (plasma) space: mAb amount

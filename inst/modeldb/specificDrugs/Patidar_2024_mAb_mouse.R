@@ -66,7 +66,35 @@ Patidar_2024_mAb_mouse <- function() {
     "a_l",
     "atc_l"
   )
-  paper_specific_parameters <- c("alpha_l", "q_lymph_total", "ve1", "ve2", "x_j", "f_recycling_vascular")
+  paper_specific_parameters <- c(
+    "alpha_l",
+    "q_lymph_total",
+    "ve1",
+    "ve2",
+    "x_j",
+    "f_recycling_vascular",
+    "charge",
+    "vv1",
+    "vv2",
+    "vis1",
+    "vis2",
+    "clcat",
+    "k1on_per_nm_h",
+    "k1off_per_h",
+    "keon_per_nm_h",
+    "keoff_per_h",
+    "kpt_per_h",
+    "kptm_per_h",
+    "rm_total",
+    "icc_t",
+    "icc_tm",
+    "spino_p",
+    "spino1",
+    "spino2",
+    "r_large",
+    "r_small",
+    "xp_nm3"
+  )
 
   units <- list(time = "h", dosing = "nmol", concentration = "nM")
   dosing <- "a_p"

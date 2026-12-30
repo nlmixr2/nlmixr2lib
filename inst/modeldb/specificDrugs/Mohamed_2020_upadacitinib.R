@@ -111,6 +111,8 @@ Mohamed_2020_upadacitinib <- function() {
     notes = "Table S2 lists 824 subjects, including the 71 of the ER formulation study M14-680; the IR control stream excludes that study (IGNORE=(STDY.EQ.14680)), so the counts and percentages here are Table S2 totals minus the 'Study 4' column. CELEST (NCT02365649) PK samples at weeks 2, 4, 8, 12 and 16. NONMEM 7.3, FOCEI then SAEM with an importance-sampling objective function. The ER branch comes from the separate M14-680 fit (Table S4; packaged on its own as Mohamed_2020_upadacitinib_hv_er), in which all disposition parameters were fixed to Table S3."
   )
 
+  paper_specific_parameters <- c("bc_tlag")
+
   ini({
     # ---- Disposition (Table S3, IR formulation, healthy male reference) -----
     lcl <- log(39.6)

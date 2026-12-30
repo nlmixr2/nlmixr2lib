@@ -32,7 +32,15 @@ Tornoe_2006_triptorelin <- function() {
     "lkappa",
     "lkef",
     "lgamma_feedback",
-    "logitfburst"
+    "logitfburst",
+    "lksc1",
+    "lksc2",
+    "lkelh",
+    "lketet",
+    "llmax",
+    "ll50",
+    "lhbase",
+    "ltbase"
   )
 
   paper_specific_etas <- c(

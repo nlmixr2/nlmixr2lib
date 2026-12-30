@@ -9,7 +9,7 @@ Mo_2014_paclitaxel_mouse <- function() {
   vignette <- "Mo_2014_lifespan_tgi"
   units <- list(time = "day", dosing = "mg/kg", concentration = "ng/mL")
 
-  paper_specific_parameters <- c("lkin_tumor", "ldivision_efficiency")
+  paper_specific_parameters <- c("lkin_tumor", "ldivision_efficiency", "ltd_div", "ltd_apo", "lwth")
 
   compartmentData <- list(
     central = list(analyte = "paclitaxel", units = "mg/kg", specimen = "plasma", verified = TRUE),

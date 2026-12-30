@@ -118,6 +118,8 @@ Chen_2017_TB_MTP_GPDI_mouse <- function() {
     )
   )
 
+  paper_specific_parameters <- c("f0_init", "s0_init", "loo_f_r", "lkn_r", "lkn_h", "int_s_rh", "int_n_rh", "int_n_re")
+
   ini({
     # ------------------------------------------------------------------
     # All structural values from Chen 2017 Table 1 (popPK) and Table 2

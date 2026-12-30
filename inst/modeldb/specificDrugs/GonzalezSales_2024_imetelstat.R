@@ -150,6 +150,8 @@ GonzalezSales_2024_imetelstat <- function() {
     notes = "Baseline-covariate summary statistics quoted from Gonzalez-Sales 2024 main-paper Results (Table S1 referenced but not available when this model was built). Mean baseline body weight 77.2 kg, range 44.0-161 kg; 247 of 424 patients (58.3%) were male, so 41.7% female. Baseline spleen volume was available only from MF patients (Study MYF2001); MF-cohort median spleen volume 3010 cm^3 (Figure 4 caption). ADA status was categorised as negative / positive / missing (ADA data available from MYF2001 and MDS3001, contributing 65.6% of the analysis dataset). 374 of 4375 plasma observations (8.55%) were below the limit of quantification and modelled by the M3 method (Beal 2001)."
   )
 
+  paper_specific_parameters <- c("lkback")
+
   ini({
     # Structural parameters -- typical values for a 70 kg reference patient with male sex,
     # solid-tumor reference disease, reference dose 108 umol, time = 0.

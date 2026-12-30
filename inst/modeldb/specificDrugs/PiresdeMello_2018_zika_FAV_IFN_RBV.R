@@ -149,6 +149,8 @@ PiresdeMello_2018_zika_FAV_IFN_RBV <- function() {
     )
   )
 
+  paper_specific_parameters <- c("log10kinfect", "log10_u0", "log10_i0")
+
   ini({
     # ---------------------------------------------------------------------
     # Host-cell dynamics (Pires de Mello 2018 Table 1, Eqs 1-2).

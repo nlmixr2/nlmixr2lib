@@ -148,6 +148,49 @@ Moein_2026_crohns_sescd <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "probitbase_ileum_ulcersize",
+    "probitbase_ileum_ulcerated",
+    "probitbase_ileum_affected",
+    "probitbase_ileum_narrowing",
+    "lsd_ileum_ulcersize",
+    "lsd_ileum_ulcerated",
+    "lsd_ileum_affected",
+    "lsd_ileum_narrowing",
+    "probitbase_rcolon_ulcersize",
+    "probitbase_rcolon_ulcerated",
+    "probitbase_rcolon_affected",
+    "probitbase_rcolon_narrowing",
+    "lsd_rcolon_ulcersize",
+    "lsd_rcolon_ulcerated",
+    "lsd_rcolon_affected",
+    "lsd_rcolon_narrowing",
+    "probitbase_tcolon_ulcersize",
+    "probitbase_tcolon_ulcerated",
+    "probitbase_tcolon_affected",
+    "probitbase_tcolon_narrowing",
+    "lsd_tcolon_ulcersize",
+    "lsd_tcolon_ulcerated",
+    "lsd_tcolon_affected",
+    "lsd_tcolon_narrowing",
+    "probitbase_lcolon_ulcersize",
+    "probitbase_lcolon_ulcerated",
+    "probitbase_lcolon_affected",
+    "probitbase_lcolon_narrowing",
+    "lsd_lcolon_ulcersize",
+    "lsd_lcolon_ulcerated",
+    "lsd_lcolon_affected",
+    "lsd_lcolon_narrowing",
+    "probitbase_rectum_ulcersize",
+    "probitbase_rectum_ulcerated",
+    "probitbase_rectum_affected",
+    "probitbase_rectum_narrowing",
+    "lsd_rectum_ulcersize",
+    "lsd_rectum_ulcerated",
+    "lsd_rectum_affected",
+    "lsd_rectum_narrowing"
+  )
+
   ini({
     # ==================================================================
     # All values are the final estimates of Moein 2026 Table 1 ('Value'

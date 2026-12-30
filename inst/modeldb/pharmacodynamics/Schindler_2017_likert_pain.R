@@ -40,7 +40,11 @@ Schindler_2017_likert_pain <- function() {
     "logitstep_ge6",
     "logitstep_ge7",
     "logitstep_ge8",
-    "logitstep_ge9"
+    "logitstep_ge9",
+    "lmet0",
+    "slopemet",
+    "theta_time",
+    "theta_ace"
   )
 
   units <- list(

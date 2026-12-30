@@ -391,6 +391,17 @@ Goteti_2024_SLE_mbma <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "theta_wk4_sri",
+    "delta_wk24_sri",
+    "theta_wk4_bicla",
+    "delta_wk24_bicla",
+    "beta_sledai_mu",
+    "beta_sledai_delta",
+    "c_sri5",
+    "c_sri6"
+  )
+
   ini({
     # ============================================================
     # Disease-trajectory model (Goteti 2024 Eq 1, Eq 8):

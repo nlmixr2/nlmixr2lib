@@ -172,6 +172,8 @@ Hughes_2025_clesacostat <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkruv")
+
   ini({
     # Structural parameters (Supplement Code S2 $THETA final estimates;
     # Table S4 prints the same values rounded). Reference: 70 kg, tablet

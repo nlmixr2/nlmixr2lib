@@ -58,6 +58,16 @@ Dodds_2005_rfxiii_cyno <- function() {
     notes = "Subject counts derived from Dodds 2005 Study Design section. Weight range and per-subject ages / sex are not reported in the paper; the 3.5 kg figure is the paper's own typical-monkey reference used to compare model volumes against blood volume."
   )
 
+  paper_specific_parameters <- c(
+    "linf_dimer",
+    "linf_monomer",
+    "lvt_dimer",
+    "lke_dimer",
+    "lke_tetramer",
+    "lke_monomer",
+    "lk_assoc"
+  )
+
   ini({
     # Structural parameters -- Table 1 of Dodds 2005 ("PK parameter (theta)" block).
     # Each value is the published point estimate; %RSEs from the same table.

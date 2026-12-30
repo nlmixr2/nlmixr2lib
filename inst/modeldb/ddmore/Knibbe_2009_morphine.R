@@ -87,6 +87,8 @@ Knibbe_2009_morphine <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lfvm")
+
   ini({
     # All structural-parameter values come from the FINAL PARAMETER ESTIMATE
     # block of the DDMORE-shipped Output_real_run4.lst (status:

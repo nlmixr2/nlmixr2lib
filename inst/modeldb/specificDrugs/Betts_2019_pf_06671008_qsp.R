@@ -17,7 +17,17 @@ Betts_2019_pf_06671008_qsp <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("ltumor_exp_growth")
+  paper_specific_parameters <- c(
+    "ltumor_exp_growth",
+    "lv1_perkg",
+    "lv2_perkg",
+    "lcld_perkg",
+    "d_diff",
+    "mpcad",
+    "tumor_cells_g",
+    "tcellst_tumor",
+    "lmmax"
+  )
 
   compartmentData <- list(
     central = list(analyte = "PF-06671008", units = NA_character_, specimen = "plasma", verified = FALSE),

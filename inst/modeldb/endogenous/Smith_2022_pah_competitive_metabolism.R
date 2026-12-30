@@ -81,6 +81,8 @@ Smith_2022_pah_competitive_metabolism <- function() {
     )
   )
 
+  paper_specific_parameters <- c("clint2_bap", "clint2_dbc", "ki_dbc_bap", "ki_bap_dbc")
+
   ini({
     # ---- In vitro Michaelis-Menten-clearance parameters (Table 3) ---------
     # Fit to the 'Michaelis-Menten clearance' model (Eq. 2), the BIC-best

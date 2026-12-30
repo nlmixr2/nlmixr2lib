@@ -53,7 +53,17 @@ Spinosa_2026_bivalent_mab_mpbpk <- function() {
     "drug2_ther_tight",
     "drug2_ther_tumor"
   )
-  paper_specific_parameters <- c("lvleaky")
+  paper_specific_parameters <- c(
+    "lvleaky",
+    "lvtight",
+    "flymph_leaky",
+    "flymph_tight",
+    "flymph_tumor",
+    "sigma_tumor",
+    "chi_ther",
+    "cells_per_ml",
+    "rpc_ther"
+  )
 
   compartmentData <- list(
     central = list(analyte = "bivalent antibody (free)", units = "nM", specimen = "plasma", verified = TRUE),

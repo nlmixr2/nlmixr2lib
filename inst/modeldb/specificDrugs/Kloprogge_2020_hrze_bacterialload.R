@@ -62,7 +62,7 @@ Kloprogge_2020_hrze_bacterialload <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lkkill")
+  paper_specific_parameters <- c("lkkill", "lt12")
 
   compartmentData <- list(
     cfu = list(analyte = "Mycobacterium tuberculosis", units = "CFU/mL", specimen = "not applicable", verified = TRUE)

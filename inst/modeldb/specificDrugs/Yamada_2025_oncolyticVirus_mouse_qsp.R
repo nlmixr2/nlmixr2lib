@@ -139,7 +139,13 @@ Yamada_2025_oncolyticVirus_mouse_qsp <- function() {
     "kab",
     "sl",
     "ec50_immunosuppressive_cell",
-    "k_proliferation_nteff"
+    "k_proliferation_nteff",
+    "k_pdl",
+    "k_tcd",
+    "kil7",
+    "kil12",
+    "k_il7",
+    "k_il12"
   )
 
   ini({

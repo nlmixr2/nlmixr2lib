@@ -115,6 +115,18 @@ Kir_2025_metoprolol_rat_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "dose_po",
+    "t_abs1",
+    "t_abs2_control",
+    "t_abs2_malnourished",
+    "fd_rapidly_perfused",
+    "k01_control",
+    "k01_malnourished",
+    "k02_control",
+    "k02_malnourished"
+  )
+
   ini({
     # ------------------------------------------------------------------
     # Rat physiological system parameters, per kg body weight.

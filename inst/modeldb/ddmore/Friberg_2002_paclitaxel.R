@@ -65,6 +65,8 @@ Friberg_2002_paclitaxel <- function() {
     notes = "Population demographic detail (age, weight, sex, race) is not reproduced in the DDMORE bundle for DDMODEL00000186, and the original Friberg 2002 publication was not available when this model was built. n_subjects = 46 is the count of distinct IDs in the bundle's simulated dataset (`Simulated_WBC_pacl_ddmore.csv`); the bundle's NMTRAN re-fit on those data reports 45 individuals contributing to the eta shrinkage statistics, consistent with one subject having no usable observations after EVID filtering. The Friberg 2002 paper itself characterises the model on six drugs for both neutrophils and leukocytes; this DDMORE entry implements only the paclitaxel + leukocyte fit. See the validation vignette's Errata section for the full list of bundle-versus-publication caveats."
   )
 
+  paper_specific_parameters <- c("lslopu")
+
   ini({
     # Structural PD parameters - Executable_Myelosuppression.{mdl,xml} STRUCTURAL block
     # mirrored as the rendered NMTRAN $THETA in Output_simulated_SEE_NONMEM.lst lines 99-104.

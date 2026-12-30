@@ -39,6 +39,8 @@ Sampson_2014_azithromycin <- function() {
     notes = "Single-dose study; 269 blood, 227 PBMC, and 239 PMN observations collected predose and at 1, 2, 3, 4, 6, 9, 12, 16, 24, 48, 96, 144, 240, 336, and 504 h postdose (PBMC/PMN measured at all timepoints except 3 h and 240 h). Baseline demographics from Results section paragraph 1; sampling schedule from Methods (Study design). No covariates were retained in the final model."
   )
 
+  paper_specific_parameters <- c("lvpmn", "lqpbmc", "lqpmn", "lclpmn", "a_blood", "b_blood")
+
   ini({
     # Structural parameters - Sampson 2014 Table 1 (model estimate column).
     # Central compartment (Comp1): plasma. Whole-blood observations are

@@ -99,6 +99,8 @@ Liesenfeld_2006_dabigatran_aPTT <- function() {
     notes = "Baseline demographics from Liesenfeld 2006 Table 1. Of 289 patients enrolled in BISTRO I, 287 contributed to the aPTT analysis (two were excluded for missing plasma concentration data). 4854 paired PK-PD observations were available. Sampling per protocol: predose + 4 h on the day of surgery; predose + 2 h on each subsequent dosing day; frequent sampling at steady state (typically day 4) with predose + 0.5, 1, 2, 4, 8, 12 h in a 21-patient subset. Concentration assay: LC-MS/MS; lower limit of quantification 1.0 ng/mL. Covariates screened (gender, age, height, body mass index, serum creatinine clearance, standard clinical laboratory parameters, comedications including diuretics, opioids, NSAIDs, GI-transit accelerators, acetaminophen, CYP3A4 inhibitors) -- none retained in the final model."
   )
 
+  paper_specific_parameters <- c("emba", "emmx")
+
   ini({
     # =================================================================
     # Embedded Liesenfeld 2013 dabigatran PK (two-compartment with

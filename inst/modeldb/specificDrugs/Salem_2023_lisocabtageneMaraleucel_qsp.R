@@ -64,7 +64,16 @@ Salem_2023_lisocabtageneMaraleucel_qsp <- function() {
   paper_specific_parameters <- c(
     "lk_carte_cartm",
     "pct_cd4",
-    "pct_cd8"
+    "pct_cd8",
+    "ag_tumor_all",
+    "dt_tumor",
+    "dt_tumor_all",
+    "kmig",
+    "tumor_bm0",
+    "tumor_bm0_all",
+    "tumor_pb0",
+    "tumor_pb0_all",
+    "int_transgene"
   )
 
   units <- list(

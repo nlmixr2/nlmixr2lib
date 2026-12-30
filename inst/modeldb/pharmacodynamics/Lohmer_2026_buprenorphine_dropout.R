@@ -88,6 +88,8 @@ Lohmer_2026_buprenorphine_dropout <- function() {
     notes = "Dropout dataset of 1,071 participants (489 Study 1, 582 Study 2 including participants who discontinued before the week-6 randomisation), Results 'Dropout model'. Demographics in Table 1 are for the 989-participant efficacy population."
   )
 
+  paper_specific_parameters <- c("lhaz0_drug", "lhaz0_placebo", "lkhaz_drug", "lkhaz_placebo")
+
   ini({
     # Baseline hazard and its exponential decline (Gompertz), by treatment
     lhaz0_drug <- log(0.00332); label("Baseline dropout hazard beta0 with BUP-XR (1/day)") # Table 4 'beta0 BUP-XR' = 0.00332 (RSE 12%)

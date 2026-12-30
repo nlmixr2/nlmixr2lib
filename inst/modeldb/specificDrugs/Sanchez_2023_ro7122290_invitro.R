@@ -29,7 +29,22 @@ Sanchez_2023_ro7122290_invitro <- function() {
   paper_specific_parameters <- c(
     "kill_max",
     "koff_41bb",
-    "koff_fap"
+    "koff_fap",
+    "lsignal2",
+    "lt_stop",
+    "cibi_signal2",
+    "vol_well",
+    "n_fib",
+    "fap_per_fib",
+    "fap_pos_pct",
+    "n_tumor",
+    "tcell_pct",
+    "cd8_frac",
+    "trimer50",
+    "kill_base",
+    "kill_nofap",
+    "kill_maxdec",
+    "logit_fap50"
   )
 
   covariateData <- list(

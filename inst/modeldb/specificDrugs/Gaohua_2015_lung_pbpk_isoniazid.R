@@ -129,6 +129,8 @@ Gaohua_2015_lung_pbpk_isoniazid <- function() {
     )
   )
 
+  paper_specific_parameters <- c("kaf")
+
   ini({
     # ================= System: reference physiology =================
     # Cardiac output and the total lung / blood volumes come from the upstream

@@ -37,10 +37,7 @@ CatalanLatorre_2018_taurine_rat <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c(
-    "lkm_secretion",
-    "lkin"
-  )
+  paper_specific_parameters <- c("lkm_secretion", "lkin", "lvms", "lvmr", "lkmr")
 
   compartmentData <- list(
     depot = list(analyte = "taurine", units = "mg", specimen = "administration site", verified = FALSE),

@@ -110,6 +110,8 @@ OlssonGisleskog_2021_nicotine_lozenge <- function() {
     notes = "Olsson Gisleskog 2021 Table 1 (lozenge row) and Table 2 (Lozenge column)."
   )
 
+  paper_specific_parameters <- c("logitfsw")
+
   ini({
     # Disposition fixed to the IV model (ESM lozenge control stream
     # $THETA ... FIX; Table 3).

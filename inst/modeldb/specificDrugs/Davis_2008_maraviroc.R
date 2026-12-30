@@ -57,6 +57,8 @@ Davis_2008_maraviroc <- function() {
     notes = "Demographics from Davis 2008 Results (page 71). 30 men (1 Asian, 29 White) mean 175 cm / 72 kg; 31 women (1 Asian, 1 Black, 29 White) mean 165 cm / 61 kg. 61 subjects enrolled; one defaulted and three discontinued for non-treatment-related AEs (miscarriage, tonsil abscess, pyelonephritis). Per-treatment n in the QT analysis: maraviroc 100 mg n=59, 300 mg n=58, 900 mg n=58, moxifloxacin 400 mg n=58, placebo n=58 (manually-read QTcI; Table 2)."
   )
 
+  paper_specific_parameters <- c("slpqt")
+
   ini({
     # =========================================================================
     # Concentration-QT mixed-effects regression - Davis 2008 'Concentration-QT

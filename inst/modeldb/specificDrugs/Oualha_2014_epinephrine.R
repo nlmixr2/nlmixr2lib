@@ -19,7 +19,17 @@ Oualha_2014_epinephrine <- function() {
   # means NOT checked against the source paper.
   paper_specific_parameters <- c(
     "lemax_glucose_production",
-    "lksyn"
+    "lksyn",
+    "lhr0",
+    "lhrmax",
+    "lc50hr",
+    "lsvsvr0",
+    "lsvsvrmax",
+    "lc50svsvr",
+    "lgly0",
+    "lrgly",
+    "lc50gly",
+    "llac0"
   )
 
   compartmentData <- list(

@@ -46,6 +46,8 @@ Teuscher_2015_methylphenidate <- function() {
     notes = "Pediatric PK structure inherited from a separately developed adult PK model (Methods, Population PK modeling); the pediatric fit added body weight as a covariate on CL (Eq 4). Source dataset described in Methods, Data sources."
   )
 
+  paper_specific_parameters <- c("logitfir")
+
   ini({
     # Structural parameters - Table 1, final pediatric population PK model.
     # CL is reported as the typical value CL_TV in the unnormalized power

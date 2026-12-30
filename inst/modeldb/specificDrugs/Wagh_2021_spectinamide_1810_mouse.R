@@ -71,6 +71,8 @@ Wagh_2021_spectinamide_1810_mouse <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkillmax", "lkpae")
+
   ini({
     # =========================================================================
     # Plasma PK (Wagh 2021 Table 1, Infected column). Time = hours; volumes

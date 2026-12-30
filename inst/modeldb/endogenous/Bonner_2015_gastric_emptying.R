@@ -120,6 +120,19 @@ Bonner_2015_gastric_emptying <- function() {
     notes = "Model-development set: n = 1457 subjects across 49 studies. Independent validation set: n = 468 subjects across 17 studies (marked '*' in supplementary Table 1). Sampling times 20 - 300 min after meal ingestion; time-points-per-study ranged 1 - 19 (many single-time-point neonatal studies); subjects-per-study ranged 6 - 186. GE measurement methods pooled across scintigraphy (Tc-99m or In-111 -- residual-error weight T = 2), dilution (phenol red or polyethylene glycol), ultrasound, MRI, and applied potential tomography (T = 1). PR is estimated on a logit-transformed scale to keep the parameter in (0, 100). Fit in NONMEM 7.2 with FOCE-I."
   )
 
+  paper_specific_parameters <- c(
+    "llogit_pr",
+    "lshape_weibull_fast",
+    "lshape_weibull_slow",
+    "lscale_weibull_fast",
+    "lscale_weibull_slow",
+    "ltheta_aq",
+    "ltheta_bm",
+    "ltheta_fm",
+    "ltheta_ss",
+    "ltheta_sol"
+  )
+
   ini({
     # ---------------------------------------------------------------------
     # Double Weibull structural parameters. Bonner 2015 Table 3 (p. 251).

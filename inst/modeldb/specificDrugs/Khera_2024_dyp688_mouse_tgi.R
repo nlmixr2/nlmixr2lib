@@ -96,7 +96,7 @@ Khera_2024_dyp688_mouse_tgi <- function() {
     notes = "Khera 2024 Methods 'Preclinical in vivo study design' and Results 'PK-TGI modeling of mouse tumors'. Groups of 4-6 animals randomised at mean tumour volumes of approximately 150-400 mm^3. Vehicle-only Gompertz fit: 13 animals, 110 tumour-volume observations; PK-TGI fit: 24 animals, 616 observations, 71 doses (Supplementary Material Monolix output). Flat, unmeasurable tumours at 3 and 6 mg/kg were censored as BLOQ."
   )
 
-  paper_specific_parameters <- c("f_inactive_adc")
+  paper_specific_parameters <- c("f_inactive_adc", "xfr")
 
   ini({
     # PK layer: values held constant in the PK-TGI Monolix run (Supplement

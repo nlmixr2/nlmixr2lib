@@ -92,6 +92,8 @@ Ma_2020_sarilumab_das28crp <- function() {
     notes = "Baseline demographics from Ma 2020 Table 2 (DAS28-CRP final dataset, n=2082 across NCT01061736 Part A/B [MOBILITY phase II/III] and NCT01709578 [TARGET phase III]). Baseline mean DAS28-CRP was not reported in Table 2 for the DAS28-CRP dataset itself (the ANC dataset reported 6.03, consistent with the modelled BASE of 6.06 in Table 3). Sources pooled 17,229 DAS28-CRP observations through week 24."
   )
 
+  paper_specific_parameters <- c("lplb")
+
   ini({
     # --------------------------------------------------------------------------
     # PK backbone (Xu 2019 Table 3) - fixed at typical reference-covariate values.

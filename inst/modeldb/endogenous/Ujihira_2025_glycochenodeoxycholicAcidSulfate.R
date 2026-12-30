@@ -80,6 +80,8 @@ Ujihira_2025_glycochenodeoxycholicAcidSulfate <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkiu_oatp1b3", "lkiu_oat3")
+
   ini({
     # ---------------------------------------------------------------
     # GCDCA-S biomarker -- Ujihira 2025 Table 2, GCDCA-S block.

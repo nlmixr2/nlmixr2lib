@@ -50,6 +50,8 @@ Lin_2024_pozelimab <- function() {
     notes = "Pooled phase 1 first-in-human (NCT03115996, n=42), phase 1 PK comparability (NCT04491838, n=40), phase 2 PNH (NCT03946748, n=24), and phase 2/3 CHAPLE (NCT04209634, n=10) trials. 2795 concentration samples (1640 total pozelimab, 1155 total C5). 100 (3.6%) post-dose BLQ samples excluded per Beal M1. Pozelimab MW assumed 150 kDa (typical IgG4); C5 MW 190 kDa (matches the paper's footnote conversion ksyn = 0.04922 uM/day = 9.352 mg/L/day and kD = 0.000189 uM = 0.03591 mg/L)."
   )
 
+  paper_specific_parameters <- c("lkint1", "lkint2", "theta_r0")
+
   ini({
     # ---------------------------------------------------------------------------
     # Structural PK parameters (Lin 2024 Table 2 final TMDD PopPK model)

@@ -79,6 +79,8 @@ Mehta_2023_pyrazinamide_mpbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lk_lesion", "lk_lung", "lvlef")
+
   ini({
     # ---------------------------------------------------------------------
     # Absorption and disposition -- HUMAN column of Table 1. The mouse

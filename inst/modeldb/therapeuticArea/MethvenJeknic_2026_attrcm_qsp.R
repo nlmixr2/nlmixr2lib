@@ -132,6 +132,33 @@ MethvenJeknic_2026_attrcm_qsp <- function() {
     notes = "Not a fit to individual patient data. Physiological parameters were calibrated by least squares (LMFIT, Powell, 50 random starts) to cohort-mean serum TTR in ATTRwt / ATTRv / p.Thr139Met cohorts (Alexander 2025, Tess 2023, Hanson 2018, Arvanitis 2017, Greve 2021), TTR turnover and half-life, tetramer dissociation and folding thermodynamics (Hurshman Babbes 2008, Yee 2019), and treatment-induced changes in serum TTR in ATTRibute-CM, ATTR-ACT and HELIOS-B (Table S4). Stabiliser binding constants come from a separate fit of the in vitro FPE model (MethvenJeknic_2026_attrcm_fpe_invitro) adjusted from 25 to 37 C with the van 't Hoff equation."
   )
 
+  paper_specific_parameters <- c(
+    "lkat_attrwt",
+    "lkat_attrv",
+    "lkat_t139m",
+    "lkdt_attrwt",
+    "lkdt_attrv",
+    "lkdt_t139m",
+    "ky",
+    "lkoff1_acoramidis",
+    "lkoff1_tafamidis",
+    "lkoff2_acoramidis",
+    "lkoff2_tafamidis",
+    "lkdtd1",
+    "lkdtd2",
+    "tet0_attrwt",
+    "tet0_attrv",
+    "tet0_t139m",
+    "mon0",
+    "alb0",
+    "s0_heliosb",
+    "lksil_heliosb",
+    "tsil_heliosb",
+    "s0_heliosa",
+    "lksil_heliosa",
+    "tsil_heliosa"
+  )
+
   ini({
     # ---- TTR turnover (Table S6) ----
     lkin_tet <- log(5.849e-8); label("Tetramer production rate, kP (M/h)") # Table S6 kP = 5.849e-8 M/h (Fit)

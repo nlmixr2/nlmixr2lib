@@ -98,6 +98,8 @@ Stringer_2015_pioglitazone <- function() {
     notes = "Baseline demographics from Stringer 2015 Table 1. No PK data collected. The primary safety / tolerability results of the parent cardiovascular-outcome study are reported in the companion publications (Stringer 2015 refs 21, 22)."
   )
 
+  paper_specific_parameters <- c("lkinz", "c_exp", "fpgdp", "dpind", "sex_effect_fpg")
+
   ini({
     # ---- FPG structural parameters (Stringer 2015 Table 2) ----
     # Baseline FPG typical value is reported for females; males are +5% higher via sex_effect_fpg.

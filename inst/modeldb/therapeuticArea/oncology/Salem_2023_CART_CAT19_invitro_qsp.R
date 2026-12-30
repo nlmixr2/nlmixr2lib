@@ -75,6 +75,8 @@ Salem_2023_CART_CAT19_invitro_qsp <- function() {
     )
   )
 
+  paper_specific_parameters <- c("dt_tumor", "dt_cart")
+
   ini({
     lkkill_max <- log(0.22)
     label("Maximum first-order tumour-cell killing rate constant, KKillMax (1/h)") # Table 2 in vitro: KKillMax CAT19 = 0.22 (4.5% RSE)
