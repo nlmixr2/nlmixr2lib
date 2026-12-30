@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Jain 2014 carboplatin + ABT-737 ([doi:10.1371/journal.pone.0081582](https://doi.org/10.1371/journal.pone.0081582)) — IGROV-1 ovarian-carcinoma mouse xenograft QSP (age-structured arrested-cell PDE).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
