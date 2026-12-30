@@ -4846,6 +4846,8 @@ navbar:
         href: articles/McCarthy_2017_dsm265.html
       - text: "Dulaglutide cyno (Zheng 2023)"
         href: articles/Zheng_2023_gdf15_obesity.html
+      - text: "Duloxetine (FDA 2012)"
+        href: articles/FDA_2012_duloxetine.html
       - text: "Dupilumab (FDA 2022)"
         href: articles/FDA_2022_dupilumab.html
       - text: "Dupilumab (Kovalenko 2016)"
@@ -18099,6 +18101,7 @@ articles:
   - articles/FDA_2009_ziprasidone
   - articles/FDA_2010_alfuzosin
   - articles/FDA_2011_eculizumab
+  - articles/FDA_2012_duloxetine
   - articles/FDA_2012_eszopiclone
   - articles/FDA_2012_fosamprenavir
   - articles/FDA_2012_perampanel
