@@ -1,0 +1,598 @@
+---
+title: "Lutetium-177-PSMA-617, enzalutamide, cabazitaxel and docetaxel tumor dynamics in mCRPC (Pourzanjani 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Lutetium-177-PSMA-617, enzalutamide, cabazitaxel and docetaxel tumor dynamics in mCRPC (Pourzanjani 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+```{r helpers, include = FALSE}
+# RECIST forward simulation of one arm, following the posterior-predictive
+# block ('generated quantities') of the authors' Stan model (Data S3). `sim`
+# holds the model solved at the scan times for each subject; the baseline
+# (first) record is taken as measured without error. At each later scan:
+# (1) dropout before the scan (probability `q_drop[j - 1]`), which ends
+# follow-up at the previous scan without progression; (2) an SLD measurement
+# with log-normal error `sigma`; (3) response (SLD below 70% of baseline,
+# baseline >= 10 mm) and complete response (SLD below 2 mm, baseline >= 10
+# mm); (4) progression, either target (SLD at least 20% and 5 mm above the
+# running minimum) or nontarget (a uniform draw above the nontarget survival).
+recistArm <- function(sim, sigma, q_drop = NULL) {
+  ids <- unique(sim$id)
+  out <- data.frame(id = ids, T = NA_real_, E = 0L, resp = 0L, cr = 0L, R0 = NA_real_)
+  for (k in seq_along(ids)) {
+    d <- sim[sim$id == ids[k], ]
+    d <- d[order(d$time), ]
+    R0 <- d$sld[1]
+    rmin <- R0
+    u_nt <- stats::runif(1)
+    out$R0[k] <- R0
+    out$T[k] <- d$time[nrow(d)]
+    for (j in 2:nrow(d)) {
+      if (!is.null(q_drop) && stats::runif(1) < q_drop[j - 1]) {
+        out$T[k] <- d$time[j - 1]
+        break
+      }
+      robs <- d$sld[j] * exp(stats::rnorm(1, 0, sigma))
+      if (R0 >= 10 && robs / R0 < 0.7) out$resp[k] <- 1L
+      if (R0 >= 10 && robs < 2) out$cr[k] <- 1L
+      progressed <- (robs > 1.2 * rmin && robs > rmin + 5) ||
+        (u_nt > d$sur_nontarget[j])
+      if (progressed) {
+        out$T[k] <- d$time[j]
+        out$E[k] <- 1L
+        break
+      }
+      rmin <- min(rmin, robs)
+    }
+  }
+  out
+}
+
+# Kaplan-Meier PFS at the scan times (patients progress or are censored only
+# at scans, so the product-limit estimate is a step at each scan).
+kmAtScans <- function(rec, scans) {
+  S <- numeric(length(scans))
+  S[1] <- 1
+  for (j in seq_along(scans)[-1]) {
+    atrisk <- sum(rec$T >= scans[j])
+    events <- sum(rec$T == scans[j] & rec$E == 1)
+    S[j] <- if (atrisk > 0) S[j - 1] * (1 - events / atrisk) else S[j - 1]
+  }
+  S
+}
+
+# Median PFS (months) as the first scan with KM PFS <= 0.5; NA when not reached.
+medianAtScans <- function(S, scans) {
+  i <- which(S <= 0.5)
+  if (length(i) == 0) NA_real_ else scans[min(i)] / 28
+}
+
+# Event table: every subject observed at every scan, on the ODE state.
+scanEvents <- function(n, scans, trt, id0 = 0) {
+  data.frame(
+    id = id0 + rep(seq_len(n), each = length(scans)),
+    time = rep(scans, n),
+    evid = 0L,
+    cmt = "sensitive_cells",
+    TRT = trt
+  )
+}
+
+# Simulate one arm and summarise it against the published values.
+summariseArm <- function(mod, trt, n, scans, sigma, q_drop = NULL) {
+  ev <- scanEvents(n, scans, trt)
+  sim <- as.data.frame(rxode2::rxSolve(mod, events = ev))
+  stopifnot(!anyNA(sim$sld), !anyNA(sim$sur_nontarget))
+  stopifnot(all(sim$sld >= -1e-6 * max(sim$sld)))
+  rec <- recistArm(sim, sigma, q_drop)
+  S <- kmAtScans(rec, scans)
+  list(rec = rec, S = S, median = medianAtScans(S, scans))
+}
+
+iniValue <- function(mod, name) {
+  df <- mod$iniDf
+  df$est[!is.na(df$name) & df$name == name]
+}
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Pourzanjani_2024_enzalutamide_tgi"))$reference`
+* Article: <https://doi.org/10.1002/psp4.13163> (open access, PMC11330188)
+
+Pourzanjani 2024 is a methods paper: it estimates the parameters of a
+population tumor growth inhibition (TGI) model from what trials publish, the
+Kaplan-Meier progression-free survival (PFS) curve with its risk table and the
+number of responders, rather than from individual tumor measurements. The
+latent individual sum of longest diameters (SLD) trajectories are sampled by
+MCMC in Stan, constrained by the RECIST rules that turn them into progression
+and response. The method is applied to three phase 3 trials in metastatic
+castration-resistant prostate cancer (mCRPC), each fit separately with its
+own population parameters and one pair of kill rates per arm. The three fits
+are packaged as three model files that share one structure:
+
+| Model file | Trial | Arms (`TRT`) |
+|---|---|---|
+| `Pourzanjani_2024_lu177psma617_tgi` | VISION (post-chemotherapy) | 1 = standard of care (SOC), 2 = lutetium-177-PSMA-617 + SOC |
+| `Pourzanjani_2024_enzalutamide_tgi` | PREVAIL (chemotherapy-naive) | 1 = placebo, 2 = enzalutamide |
+| `Pourzanjani_2024_cabazitaxel_docetaxel_tgi` | FIRSTANA (chemotherapy-naive) | 1 = cabazitaxel 20 mg/m^2, 2 = cabazitaxel 25 mg/m^2, 3 = docetaxel 75 mg/m^2 |
+
+Individual tumor dynamics are biexponential, a drug-sensitive fraction `f`
+and a more resistant fraction `1 - f` that grow at the same rate `kg` and are
+killed at the arm's rates `kkill` and `kkillr`:
+
+`SLD(t) = R0 * (f * exp((kg - kkill) * t) + (1 - f) * exp((kg - kkillr) * t))`
+
+with `R0` log-normal (median 10 mm, fixed), `kg` regularized log-normal
+(log-normal with an upper bound of 0.02/day), and `f` logit-normal. The kill
+rates carry no between-patient variability. Nontarget progression (a
+progressing nontarget lesion, a new lesion, or death) has the hazard
+
+`h(t) = exp(lambda0 + lambda1 * SLD(t) + lambda2 * dSLD/dt)`.
+
+The measurement error `sigma` and the hazard coefficients `lambda` cannot be
+identified from summary data; the authors fixed them to values fitted to an
+individual-level prostate cancer dataset they had access to (not published).
+In the packaged models the two fractions are the ODE states
+`sensitive_cells` and `resistant_cells` (each in mm of SLD), the cumulative
+nontarget hazard is `cumhaz`, and the outputs are `sld` (with log-normal
+measurement error) and `sur_nontarget = exp(-cumhaz)`. Time is in days from
+randomization.
+
+```{r load-models}
+mod_vision <- rxode2::rxode2(readModelDb("Pourzanjani_2024_lu177psma617_tgi"))
+mod_prevail <- rxode2::rxode2(readModelDb("Pourzanjani_2024_enzalutamide_tgi"))
+mod_firstana <- rxode2::rxode2(readModelDb("Pourzanjani_2024_cabazitaxel_docetaxel_tgi"))
+sigma <- iniValue(mod_prevail, "expSd")
+```
+
+# Population
+
+No individual patient data were used. Each fit is conditioned on the summary
+data of one published trial (Pourzanjani 2024 Table 1):
+
+| Trial | Year | Setting | Arm | N | Median PFS (months) | PR + CR | CR |
+|---|---|---|---|---|---|---|---|
+| VISION | 2021 | post-chemotherapy | SOC | 196 | 8.7 | 64 | 0 |
+| VISION | 2021 | post-chemotherapy | Lu177 + SOC | 385 | 3.4 | 184 | 17 |
+| PREVAIL | 2014 | chemotherapy-naive | placebo | 801 | 3.9 | 19 | 4 |
+| PREVAIL | 2014 | chemotherapy-naive | enzalutamide | 832 | not reached | 233 | 78 |
+| FIRSTANA | 2017 | chemotherapy-naive | cabazitaxel 20 | 389 | 4.4 | 61 | 1 |
+| FIRSTANA | 2017 | chemotherapy-naive | cabazitaxel 25 | 388 | 5.1 | 72 | 2 |
+| FIRSTANA | 2017 | chemotherapy-naive | docetaxel 75 | 391 | 5.3 | 54 | 1 |
+
+The authors' R driver for the PREVAIL fit (Data S2) also gives the risk table
+used and the number of patients with measurable disease (381 placebo, 396
+enzalutamide).
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Biexponential SLD model `R(t)` | equation | Methods, 'Bayesian generative model'; Data S3 functions `R()` |
+| Nontarget hazard `h(t)` | equation | Methods; Data S3 `ode_rhs()` (R and R' scaled by R0, so in mm and mm/day) |
+| `R0 ~ LogNormal`, median 10 mm, `tau_R0 = 0.5` | `lrbase_sld = log(10)`, `etalrbase_sld = 0.25` (fixed) | Supplement 'Details on Priors for Population-Level TGI Dynamics Parameters'; Data S2 `TVR0 = 10, omega_R0 = 0.5` |
+| `kg ~ RegLogNormal(mu, tau, c)`, `c = 0.02`/day | `p_max = 0.02` (fixed); `kg = c * v / (c + v)` | Supplement 'Choice of Population Distributions'; Data S3 `reg_tails()` |
+| `f ~ LogitNormal(mu, tau)` | `fsen = expit(logitfsen + etalogitfsen)` | Supplement; Data S3 |
+| `mu_kg`, `tau_kg`, `mu_f`, `tau_f` | per trial | Table 1 (posterior medians) |
+| `kkill`, `kkillr` | per arm | Table 1 (posterior medians) |
+| No IIV on the kill rates | -- | Supplement; Data S3 `omega_kkill = 0` |
+| `sigma = 0.1` | `expSd` (fixed) | Supplement 'Details on Priors for Observational Noise and Nontarget Hazard Parameters'; Data S2 |
+| `lambda0 = -6.4`, `lambda1 = 0.014`, `lambda2 = 2.6` | `lhaz_base`, `e_sld_haz`, `e_dsld_haz` (fixed) | Supplement (same section); Data S3 `transformed data` |
+| RECIST rules (20% and 5 mm progression, 30% response, 2 mm complete response, 10 mm measurable) | used in this article's simulation | Methods; Supplement; Data S3 `generated quantities` |
+
+Table 1 prints `mu_kg` on the natural scale (0.007 to 0.02/day) and `mu_f` on
+the logit scale (negative for PREVAIL); this is the parameterization of the
+authors' Stan code, `kg = reg_tails(TVkg * exp(omega_kg * eta), 0.02)` and
+`f = inv_logit(TVf + omega_f * eta)`, so `lp = log(mu_kg)` and
+`logitfsen = mu_f`. The `tau` values are standard deviations of a standard
+normal random effect, so the packaged variances are `tau^2`.
+
+```{r param-table}
+rows <- list(
+  list("VISION", mod_vision, c("lkkill_soc", "lkkill_lu177psma617")),
+  list("PREVAIL", mod_prevail, c("lkkill_placebo", "lkkill_enzalutamide")),
+  list("FIRSTANA", mod_firstana, c("lkkill_cabazitaxel20", "lkkill_cabazitaxel25", "lkkill_docetaxel75"))
+)
+param_tab <- bind_rows(lapply(rows, function(r) {
+  m <- r[[2]]
+  om <- m$omega
+  bind_rows(lapply(r[[3]], function(k) {
+    data.frame(
+      trial = r[[1]],
+      arm = sub("^lkkill_", "", k),
+      mu_kg = exp(iniValue(m, "lp")),
+      tau_kg = sqrt(om["etalp", "etalp"]),
+      mu_f = iniValue(m, "logitfsen"),
+      tau_f = sqrt(om["etalogitfsen", "etalogitfsen"]),
+      kkill = exp(iniValue(m, k)),
+      kkillr = exp(iniValue(m, sub("^lkkill_", "lkkill_resist_", k)))
+    )
+  }))
+}))
+knitr::kable(param_tab, digits = 4,
+  caption = "Packaged posterior medians, back-transformed to the Table 1 scale.")
+```
+
+# Structure check against the closed form
+
+The ODE states must reproduce the paper's closed-form `R(t)` exactly, and the
+cumulative hazard must equal the integral of `h(t)` evaluated on that closed
+form. Both sides use the same typical parameters, so the difference is pure
+numerical error and the bound is tight.
+
+```{r closed-form}
+closedForm <- function(mod, trt, kk, kkr, times) {
+  c_reg <- iniValue(mod, "p_max")
+  v <- exp(iniValue(mod, "lp"))
+  kg <- c_reg * v / (c_reg + v)
+  f <- plogis(iniValue(mod, "logitfsen"))
+  R0 <- exp(iniValue(mod, "lrbase_sld"))
+  l0 <- iniValue(mod, "lhaz_base")
+  l1 <- iniValue(mod, "e_sld_haz")
+  l2 <- iniValue(mod, "e_dsld_haz")
+  R <- function(t) R0 * (f * exp((kg - kk) * t) + (1 - f) * exp((kg - kkr) * t))
+  Rp <- function(t) R0 * (f * (kg - kk) * exp((kg - kk) * t) + (1 - f) * (kg - kkr) * exp((kg - kkr) * t))
+  h <- function(t) exp(pmin(l0 + l1 * R(t) + l2 * Rp(t), 10))
+  H <- vapply(times, function(tt) if (tt == 0) 0 else integrate(h, 0, tt, rel.tol = 1e-10)$value, numeric(1))
+  data.frame(time = times, sld_cf = R(times), cumhaz_cf = H)
+}
+times <- seq(0, 720, by = 30)
+chk <- bind_rows(lapply(rows, function(r) {
+  m <- r[[2]]
+  bind_rows(lapply(seq_along(r[[3]]), function(i) {
+    k <- r[[3]][i]
+    ev <- scanEvents(1, times, i)
+    s <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(m), events = ev,
+      atol = 1e-10, rtol = 1e-10))
+    cf <- closedForm(m, i, exp(iniValue(m, k)),
+      exp(iniValue(m, sub("^lkkill_", "lkkill_resist_", k))), times)
+    data.frame(trial = r[[1]], arm = sub("^lkkill_", "", k), time = times,
+      sld = s$sld, sld_cf = cf$sld_cf, cumhaz = s$cumhaz, cumhaz_cf = cf$cumhaz_cf)
+  }))
+}))
+stopifnot(
+  !anyNA(chk$sld), !anyNA(chk$cumhaz),
+  all(abs(chk$sld / chk$sld_cf - 1) < 1e-6),
+  all(abs(chk$cumhaz - chk$cumhaz_cf) <= 1e-6 * pmax(1, chk$cumhaz_cf))
+)
+chk |>
+  group_by(trial, arm) |>
+  summarise(
+    "max rel. error SLD" = max(abs(sld / sld_cf - 1)),
+    "max rel. error cumulative hazard" = max(abs(cumhaz - cumhaz_cf) / pmax(1, cumhaz_cf)),
+    .groups = "drop"
+  ) |>
+  knitr::kable(digits = 10)
+```
+
+```{r typical-sld, fig.width = 7, fig.height = 4}
+ggplot(chk, aes(time / 28, sld, colour = arm)) +
+  geom_line() +
+  facet_wrap(~trial) +
+  labs(x = "Time (months of 28 days)", y = "Typical SLD (mm)", colour = "Arm",
+    title = "Typical-patient SLD trajectories (median R0, kg, f)")
+```
+
+# Posterior predictive simulation of the published endpoints
+
+The paper's posterior predictive checks (Figure 5) re-simulate each trial
+from the posterior draws of the population and arm parameters; here each arm
+is simulated once from the packaged posterior medians, `r 200` virtual
+patients per arm, with new individual `R0`, `kg` and `f`, log-normal SLD
+measurement error, nontarget progression and the RECIST rules of the authors'
+Stan code. A point-estimate simulation does not carry the posterior
+uncertainty, so it is a check on the structure and the transcription, not a
+reproduction of Figure 5's intervals.
+
+## PREVAIL, with the published risk table
+
+The authors' R driver (Data S2) holds the PREVAIL risk table (number at risk
+and PFS every 3 months to 18 months, months of 28 days). It gives the number
+of patients censored after each scan, from which the probability of dropping
+out before the next scan is computed and applied in the simulation; this
+stands in for the arm-specific dropout hazard `d0` that the paper estimated
+but did not print.
+
+```{r prevail-risk-table}
+risk_prevail <- tibble::tribble(
+  ~arm,      ~t, ~atrisk, ~S,
+  "Enza",    0,  832,     1.0,
+  "Enza",    3,  514,     0.94,
+  "Enza",    6,  256,     0.84,
+  "Enza",    9,  128,     0.77,
+  "Enza",    12, 34,      0.65,
+  "Enza",    15, 5,       0.52,
+  "Enza",    18, 1,       0.52,
+  "Placebo", 0,  801,     1.0,
+  "Placebo", 3,  305,     0.67,
+  "Placebo", 6,  79,      0.36,
+  "Placebo", 9,  20,      0.23,
+  "Placebo", 12, 5,       0.14,
+  "Placebo", 15, 0,       0.14,
+  "Placebo", 18, 0,       0.14
+) |>
+  group_by(arm) |>
+  mutate(
+    p = S / lag(S),
+    n = if_else(p > 0, atrisk / p, lag(atrisk)),
+    event = if_else(t > 0, round((1 - p) * n), 0),
+    censored = atrisk - lead(atrisk + event, default = 0),
+    q_drop = if_else(atrisk > 0, censored / atrisk, 1)
+  ) |>
+  ungroup()
+knitr::kable(select(risk_prevail, arm, t, atrisk, S, event, censored, q_drop), digits = 3)
+```
+
+```{r prevail-sim}
+scans_prevail <- seq(0, 18 * 28, by = 3 * 28)
+rxode2::rxSetSeed(20240522)
+set.seed(20240522)
+n_arm <- 200
+q_pl <- risk_prevail$q_drop[risk_prevail$arm == "Placebo"]
+q_en <- risk_prevail$q_drop[risk_prevail$arm == "Enza"]
+prev_pl <- summariseArm(mod_prevail, 1, n_arm, scans_prevail, sigma, q_pl)
+prev_en <- summariseArm(mod_prevail, 2, n_arm, scans_prevail, sigma, q_en)
+
+pfs_prevail <- bind_rows(
+  data.frame(arm = "Placebo", month = scans_prevail / 28, source = "simulated", S = prev_pl$S),
+  data.frame(arm = "Enza", month = scans_prevail / 28, source = "simulated", S = prev_en$S),
+  data.frame(arm = risk_prevail$arm, month = risk_prevail$t, source = "published (Data S2)", S = risk_prevail$S)
+)
+```
+
+```{r prevail-fig, fig.width = 7, fig.height = 4}
+ggplot(pfs_prevail, aes(month, S, colour = source)) +
+  geom_step() +
+  facet_wrap(~arm) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(x = "Time (months of 28 days)", y = "Progression-free survival", colour = NULL,
+    title = "PREVAIL PFS: simulated from the posterior medians vs published")
+```
+
+Replicates the PFS panel of Figure 5 of Pourzanjani 2024 for PREVAIL (one
+simulation at the posterior medians in place of the posterior predictive
+band).
+
+```{r prevail-check}
+s_pl <- setNames(prev_pl$S, scans_prevail / 28)
+s_en <- setNames(prev_en$S, scans_prevail / 28)
+data.frame(
+  month = scans_prevail / 28,
+  placebo_sim = prev_pl$S, placebo_pub = risk_prevail$S[risk_prevail$arm == "Placebo"],
+  enza_sim = prev_en$S, enza_pub = risk_prevail$S[risk_prevail$arm == "Enza"]
+) |>
+  knitr::kable(digits = 2)
+stopifnot(
+  # Enzalutamide's kill rates are 3 (sensitive) and 10 (resistant) times
+  # placebo's; the separation at 6 months is about 0.5 in the published curves
+  # and survives any cohort draw.
+  s_en["6"] - s_pl["6"] > 0.25,
+  # The published placebo median PFS (3.9 months) falls between the 3- and
+  # 6-month scans.
+  s_pl["3"] > 0.4, s_pl["6"] < 0.6,
+  # The placebo curve tracks the published one at every scan (sampling SD of
+  # a 200-patient KM estimate is about 0.035).
+  max(abs(prev_pl$S - risk_prevail$S[risk_prevail$arm == "Placebo"])) < 0.15
+)
+```
+
+The simulated placebo curve stays within
+`r round(max(abs(prev_pl$S - risk_prevail$S[risk_prevail$arm == "Placebo"])), 2)`
+of the published curve at every scan. The simulated enzalutamide curve
+falls below the published one from 6 months on
+(`r round(s_en["12"], 2)` against 0.65 at 12 months), where few patients
+remain at risk in the trial (34 at 12 months).
+
+## VISION and FIRSTANA
+
+No risk tables for VISION or FIRSTANA are on disk, so these arms are
+simulated without dropout, with scans every 2 months to 24 months (the scan
+interval the paper calls typical). Without dropout every patient is followed
+to progression or the last scan, so the simulated responder counts are upper
+bounds on what the trials could report.
+
+```{r vision-firstana-sim}
+scans_2m <- seq(0, 24 * 28, by = 2 * 28)
+vis_soc <- summariseArm(mod_vision, 1, n_arm, scans_2m, sigma)
+vis_lu <- summariseArm(mod_vision, 2, n_arm, scans_2m, sigma)
+fa <- lapply(1:3, function(i) summariseArm(mod_firstana, i, n_arm, scans_2m, sigma))
+
+pub <- data.frame(
+  trial = c("PREVAIL", "PREVAIL", "VISION", "VISION", "FIRSTANA", "FIRSTANA", "FIRSTANA"),
+  arm = c("placebo", "enzalutamide", "SOC", "Lu177 + SOC", "cabazitaxel 20", "cabazitaxel 25", "docetaxel 75"),
+  N = c(801, 832, 196, 385, 389, 388, 391),
+  pub_median = c(3.9, NA, 8.7, 3.4, 4.4, 5.1, 5.3),
+  pub_resp = c(19, 233, 64, 184, 61, 72, 54),
+  pub_cr = c(4, 78, 0, 17, 1, 2, 1)
+)
+sims <- list(prev_pl, prev_en, vis_soc, vis_lu, fa[[1]], fa[[2]], fa[[3]])
+pub$sim_median <- vapply(sims, function(s) s$median, numeric(1))
+pub$sim_measurable <- vapply(seq_along(sims), function(i) mean(sims[[i]]$rec$R0 >= 10) * pub$N[i], numeric(1))
+pub$sim_resp <- vapply(seq_along(sims), function(i) mean(sims[[i]]$rec$resp) * pub$N[i], numeric(1))
+pub$sim_cr <- vapply(seq_along(sims), function(i) mean(sims[[i]]$rec$cr) * pub$N[i], numeric(1))
+pub |>
+  rename(
+    "Trial" = trial, "Arm" = arm,
+    "Median PFS, published (months)" = pub_median,
+    "Median PFS, simulated (months)" = sim_median,
+    "PR + CR, published" = pub_resp, "PR + CR, simulated" = sim_resp,
+    "CR, published" = pub_cr, "CR, simulated" = sim_cr,
+    "Measurable, simulated" = sim_measurable
+  ) |>
+  knitr::kable(digits = 1,
+    caption = "Published Table 1 summary data against one simulation at the posterior medians (counts scaled to the arm size; PREVAIL with the Data S2 dropout, VISION and FIRSTANA without dropout).")
+```
+
+```{r vision-firstana-fig, fig.width = 7, fig.height = 4}
+pfs_2m <- bind_rows(
+  data.frame(trial = "VISION", arm = "SOC", month = scans_2m / 28, S = vis_soc$S),
+  data.frame(trial = "VISION", arm = "Lu177 + SOC", month = scans_2m / 28, S = vis_lu$S),
+  data.frame(trial = "FIRSTANA", arm = "cabazitaxel 20", month = scans_2m / 28, S = fa[[1]]$S),
+  data.frame(trial = "FIRSTANA", arm = "cabazitaxel 25", month = scans_2m / 28, S = fa[[2]]$S),
+  data.frame(trial = "FIRSTANA", arm = "docetaxel 75", month = scans_2m / 28, S = fa[[3]]$S)
+)
+ggplot(pfs_2m, aes(month, S, colour = arm)) +
+  geom_step() +
+  facet_wrap(~trial) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(x = "Time (months of 28 days)", y = "Progression-free survival", colour = "Arm",
+    title = "Simulated PFS at the posterior medians, scans every 2 months")
+```
+
+```{r vision-check}
+stopifnot(
+  # Lu177's kill rates (0.020 and 0.005/day) are 3 and 5 times SOC's, so its
+  # PFS is longer; see 'Assumptions and deviations' on the Table 1 ordering.
+  vis_lu$median > vis_soc$median,
+  vis_lu$S[scans_2m == 6 * 28] - vis_soc$S[scans_2m == 6 * 28] > 0.2,
+  # About half the patients are measurable (R0 median 10 mm, the threshold).
+  abs(mean(vis_lu$rec$R0 >= 10) - 0.5) < 0.15
+)
+```
+
+Simulated medians are read at the scan resolution (the first scan at which
+PFS is at or below 0.5), so they are multiples of the scan interval. The
+simulated responder counts depart from the printed ones in several arms (for
+PREVAIL enzalutamide `r round(pub$sim_resp[2])` simulated against 233
+printed). One simulation at posterior medians taken one parameter at a time
+stands in here for the paper's posterior predictive distribution, which
+carries the correlation between the parameters; Figure 5 of the paper shows
+the printed values inside that distribution. The VISION rows of Table 1 are
+discussed under 'Assumptions and deviations'.
+
+# In silico trial (Figure 6)
+
+The paper combines the PREVAIL population parameters (chemotherapy-naive
+setting) with the kill rates of four arms: placebo and enzalutamide from the
+PREVAIL fit, lutetium-177-PSMA-617 from the VISION fit, and a combination arm
+whose kill rates are the sums of the enzalutamide and lutetium-177 kill
+rates. The arms are built here by setting the PREVAIL model's kill rates with
+`ini()`; scans follow the PREVAIL schedule and there is no dropout.
+
+```{r insilico}
+k_lu <- exp(iniValue(mod_vision, "lkkill_lu177psma617"))
+kr_lu <- exp(iniValue(mod_vision, "lkkill_resist_lu177psma617"))
+k_en <- exp(iniValue(mod_prevail, "lkkill_enzalutamide"))
+kr_en <- exp(iniValue(mod_prevail, "lkkill_resist_enzalutamide"))
+mod_lu <- mod_prevail |> rxode2::ini(lkkill_placebo = log(k_lu), lkkill_resist_placebo = log(kr_lu))
+mod_combo <- mod_prevail |>
+  rxode2::ini(lkkill_enzalutamide = log(k_en + k_lu), lkkill_resist_enzalutamide = log(kr_en + kr_lu))
+arms6 <- list(
+  "Placebo" = summariseArm(mod_prevail, 1, n_arm, scans_prevail, sigma),
+  "Enza" = summariseArm(mod_prevail, 2, n_arm, scans_prevail, sigma),
+  "Lu177" = summariseArm(mod_lu, 1, n_arm, scans_prevail, sigma),
+  "Enza + Lu177" = summariseArm(mod_combo, 2, n_arm, scans_prevail, sigma)
+)
+fig6 <- data.frame(
+  arm = names(arms6),
+  resp_pct = vapply(arms6, function(a) 100 * mean(a$rec$resp), numeric(1)),
+  cr_pct = vapply(arms6, function(a) 100 * mean(a$rec$cr), numeric(1)),
+  pfs12 = vapply(arms6, function(a) a$S[scans_prevail == 12 * 28], numeric(1)),
+  median_pfs = vapply(arms6, function(a) a$median, numeric(1))
+)
+fig6 |>
+  rename("Arm" = arm, "PR + CR (%)" = resp_pct, "CR (%)" = cr_pct,
+    "PFS at 12 months" = pfs12, "Median PFS (months)" = median_pfs) |>
+  knitr::kable(digits = 2, row.names = FALSE)
+stopifnot(
+  # Paper: enzalutamide outperforms Lu177 in PR + CR and CR with
+  # probabilities 0.997 and 0.999, and the combination outperforms
+  # enzalutamide in CR with probability 0.995; at 200 per arm these
+  # differences are many standard errors wide.
+  fig6$resp_pct[fig6$arm == "Enza"] - fig6$resp_pct[fig6$arm == "Lu177"] > 10,
+  fig6$cr_pct[fig6$arm == "Enza"] - fig6$cr_pct[fig6$arm == "Lu177"] > 10,
+  fig6$cr_pct[fig6$arm == "Enza + Lu177"] - fig6$cr_pct[fig6$arm == "Enza"] > 5
+)
+```
+
+```{r insilico-fig, fig.width = 7, fig.height = 4}
+bind_rows(lapply(names(arms6), function(a) {
+  data.frame(arm = a, month = scans_prevail / 28, S = arms6[[a]]$S)
+})) |>
+  ggplot(aes(month, S, colour = arm)) +
+  geom_step() +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(x = "Time (months of 28 days)", y = "Progression-free survival", colour = "Arm",
+    title = "In silico chemotherapy-naive trial at the posterior medians")
+```
+
+Replicates the PFS panel of Figure 6 of Pourzanjani 2024 (one simulation at
+the posterior medians in place of the paper's per-draw simulations). As in
+the paper, the enzalutamide arm does better than the lutetium-177 arm on
+response, complete response and PFS, and the combination improves mainly on
+complete response.
+
+# NCA
+
+PKNCA is not used: the models have no drug concentrations and no dosing
+events. The treatment arm enters only through the arm-specific kill rates,
+and the outputs are tumor size and nontarget survival, validated above
+against the closed form and the published PFS and response summaries.
+
+# Assumptions and deviations
+
+* **Posterior medians as point estimates.** Table 1 prints the posterior
+  median and 90% credible interval of each parameter, not a joint posterior.
+  The packaged values are those medians taken one at a time; simulations from
+  them carry no parameter uncertainty and can differ from the paper's
+  posterior predictive checks, which re-simulate every posterior draw.
+* **Table 1 VISION rows.** Table 1 prints a median PFS of 8.7 months for SOC
+  and 3.4 months for lutetium-177-PSMA-617, while the same table gives the
+  lutetium-177 arm 3-fold (sensitive) and 5-fold (resistant) larger kill rates
+  than SOC. Simulated at the posterior medians, the lutetium-177 arm has the
+  longer PFS (`r vis_lu$median` against `r vis_soc$median` months), so the
+  two median-PFS entries appear to be transposed. The printed SOC count of 64
+  responders (PR + CR) out of 196 is also far from the simulated
+  `r round(pub$sim_resp[3])`: the SOC kill rate of the sensitive fraction
+  (0.006/day) is below the typical growth rate (0.01/day after
+  regularization of 0.02/day), so the typical SOC tumor grows from baseline.
+  The kill rates are packaged as printed; the summary entries are reported
+  as printed and not used to adjust anything.
+* **Undisclosed data behind `sigma` and `lambda`.** The measurement error and
+  the nontarget-hazard coefficients were fitted by the authors to a private
+  prostate cancer dataset and held fixed in every fit; they are `fixed()`
+  here, as are `R0`'s median (10 mm) and SD (0.5) and the growth-rate bound
+  (0.02/day).
+* **Dropout.** The arm-specific dropout hazards `d0` were estimated but not
+  printed. They are a censoring process of the trial, not part of the tumor
+  model, and are not packaged. The PREVAIL simulation applies the dropout
+  probabilities implied by the published risk table (Data S2); the VISION,
+  FIRSTANA and in silico simulations have no dropout.
+* **Scan schedules.** Data S2 gives the PREVAIL schedule (every 3 months of
+  28 days to 18 months). The VISION and FIRSTANA schedules are not given;
+  scans every 2 months to 24 months are assumed.
+* **Hazard bound.** The authors' Stan code integrates the cumulative hazard
+  with a custom explicit integrator and stops once it exceeds 100. Fast-growing
+  tumors drive `lambda2 * dSLD/dt` high enough to overflow `exp()` within a
+  single solver step, which the Stan integrator survives (an infinite
+  cumulative hazard is a progression) but an ODE solver does not. The
+  packaged model bounds the log hazard at 10 (22000/day, which takes the
+  cumulative hazard from 0 to 100 within 0.005 day) and omits the stop at
+  100, which has no effect once survival is zero. The closed-form check above
+  applies the same bound.
+* **Response and complete response.** The thresholds (70% of baseline, 2 mm,
+  baseline at least 10 mm for measurable disease) and the order of the checks
+  at each scan (dropout, then measurement, then response, then progression)
+  follow the posterior-predictive block of the authors' Stan code. The
+  baseline SLD is taken as measured without error, as in that code.
+* **Months.** The authors' code converts months to days with 28 days per
+  month; the same convention is used throughout this article.
+* **Arm coding.** The treatment arm is the covariate `TRT` with the levels in
+  the table at the top; any other value gives zero kill rates (untreated
+  growth).
+* **Feasibility example.** The simulated two-arm example of the Results
+  (ground-truth `mu_kg = 0.01`, `tau_kg = 0.8`, ...) is a method check with
+  author-chosen values, not a fit, and is not packaged.
