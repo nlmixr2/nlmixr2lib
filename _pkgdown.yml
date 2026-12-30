@@ -15956,6 +15956,8 @@ navbar:
         href: articles/Dorajoo_2019_vancomycin.html
       - text: "Vancomycin (Downes 2020)"
         href: articles/Downes_2020_vancomycin.html
+      - text: "Vancomycin (Farkas 2022)"
+        href: articles/Farkas_2022_vancomycin.html
       - text: "Vancomycin (Fu 2021)"
         href: articles/Fu_2021_vancomycin.html
       - text: "Vancomycin (Garreau 2021)"
@@ -18158,6 +18160,7 @@ articles:
   - articles/Faraj_2022_marzeptacogAlfa
   - articles/Faraj_2023_dalcinonacogAlfa
   - articles/Farinre_2025_siv_viralDecay_monkey
+  - articles/Farkas_2022_vancomycin
   - articles/Farrell_2012_farletuzumab
   - articles/Farrell_2013_conestatAlfa
   - articles/Farrell_2014_eltrombopag
