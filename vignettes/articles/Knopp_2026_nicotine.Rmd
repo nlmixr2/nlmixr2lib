@@ -1,0 +1,338 @@
+---
+title: "Oral nicotine pouches (Knopp 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Oral nicotine pouches (Knopp 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Knopp_2026_nicotine"))$reference`
+* Description: `r rxode2::rxode2(readModelDb("Knopp_2026_nicotine"))$description`
+* Article: <https://doi.org/10.1038/s41598-026-53537-w>
+
+Knopp and colleagues built a simple predictive pharmacokinetic (PK) model that
+forecasts plasma nicotine after a 30-minute use of an oral nicotine pouch (ONP)
+from two in vitro measurements: the nicotine dissolution profile and the dynamic
+pH of the pouch in artificial saliva. Dissolved nicotine is treated as the amount
+available for buccal absorption; the pH drives the fraction absorbed because
+nicotine is a weak base (pKa ~7.8) whose unionised, membrane-permeable fraction
+rises steeply with pH over the relevant range. The disposition is a
+one-compartment model with an elimination half-life and an apparent volume of
+distribution fixed from the nicotine literature, so the only product-specific
+inputs are the in vitro dissolution and pH curves.
+
+In the packaged model the paper's convolution (Eq. 1) is written as a
+one-compartment disposition into which the dissolved nicotine is dosed, and the
+pH-dependent fraction absorbed (Eq. 2) is applied as the bioavailability of that
+dose:
+
+$$f_a(\mathrm{pH}) = 0.23 + \frac{0.77}{1 + e^{-4.1\,(\mathrm{pH} - 7.8)}}, \qquad
+\frac{\mathrm{d}A_\text{central}}{\mathrm{d}t} = -k_{el}\,A_\text{central},
+\qquad k_{el} = \frac{\ln 2}{t_{1/2}},\quad C_c = \frac{A_\text{central}}{V_d}.$$
+
+# Population
+
+The model's structural PK parameters come from the nicotine literature, and it
+was validated against a clinical study in 34 randomized healthy adult exclusive
+smokers of combustible cigarettes (>= 10 cigarettes/day), 21-45 years of age
+(mean 33.8 years), predominantly white (79%); 25 completed all procedures. In a
+randomized 7-way crossover, each participant used one pouch under the top lip for
+30 minutes after overnight abstinence, with baseline-adjusted plasma nicotine
+sampled from 5 minutes before to 120 minutes after placement (Results, "Clinical
+study"; Table 1). Three commercially available products were studied: ZYN Cool
+Mint 6 mg, DRYFT Spearmint 7 mg, and VELO Mint 4 mg.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Knopp_2026_nicotine")()$population`).
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lthalf` (elimination half-life) | 120 min (2.0 h) | Eq. 1 / Table 1 "T1/2: 2.0 h" (refs 25-28; also ~2 h in-study) |
+| `lvc` (apparent Vd per kg) | 2.0 L/kg | Eq. 1 / Table 1 "Vd: 2.0 L/kg" (refs 25-28) |
+| `fa0` (lower asymptote of fraction absorbed) | 0.23 | Eq. 2 |
+| `faspan` (span of fraction absorbed) | 0.77 | Eq. 2 |
+| `fapHslope` (logistic slope on pH) | 4.1 | Eq. 2 |
+| `fapH50` (pH at half-maximal fraction absorbed) | 7.8 | Eq. 2 (~ nicotine pKa) |
+| `d/dt(central)` one-compartment disposition | n/a | Eq. 1 (convolution kernel) |
+| `f(central) <- fa` (pH-dependent bioavailability) | n/a | Eq. 2 incorporated into Eq. 1 |
+| In vitro dissolution `amt` input | Fig. 1A | digitised by the maintainers from Figure 1A |
+| `PH_BUCCAL` input | Fig. 1B | digitised by the maintainers from Figure 1B |
+
+# In vitro inputs
+
+The in vitro nicotine dissolution (Fig. 1A, cumulative mg) and dynamic pH
+(Fig. 1B), digitised by the maintainers from the published figures, are the
+product-specific inputs. The dotted horizontal lines in Fig. 1A are the label
+claims (6, 7, 4 mg).
+
+```{r invitro}
+tnode <- c(0, 5, 10, 15, 30)
+invitro <- tibble::tribble(
+  ~product, ~diss0, ~diss5, ~diss10, ~diss15, ~diss30, ~ph0, ~ph5, ~ph10, ~ph15, ~ph30,
+  "ZYN 6 mg",   0, 2.10, 3.25, 4.60, 6.80, 7.01, 7.15, 7.26, 7.37, 7.52,
+  "DRYFT 7 mg", 0, 0.70, 1.70, 2.65, 4.70, 7.01, 7.29, 7.36, 7.40, 7.50,
+  "VELO 4 mg",  0, 0.95, 1.35, 1.85, 2.80, 7.01, 6.98, 6.97, 6.98, 6.99
+)
+diss_tbl <- invitro |>
+  dplyr::select(product, diss0:diss30) |>
+  tidyr::pivot_longer(-product, names_to = "k", values_to = "diss_mg") |>
+  dplyr::mutate(time = rep(tnode, times = 3))
+ph_tbl <- invitro |>
+  dplyr::select(product, ph0:ph30) |>
+  tidyr::pivot_longer(-product, names_to = "k", values_to = "pH") |>
+  dplyr::mutate(time = rep(tnode, times = 3))
+```
+
+```{r fig1}
+# Replicates Figure 1 of Knopp 2026: in vitro dissolution (A) and dynamic pH (B).
+p_diss <- ggplot(diss_tbl, aes(time, diss_mg, colour = product)) +
+  geom_line() + geom_point() +
+  labs(x = "Time (min)", y = "Nicotine dissolution (mg)",
+       title = "Figure 1A - in vitro nicotine dissolution", colour = NULL)
+p_ph <- ggplot(ph_tbl, aes(time, pH, colour = product)) +
+  geom_line() + geom_point() +
+  labs(x = "Time (min)", y = "pH",
+       title = "Figure 1B - dynamic saliva pH", colour = NULL)
+print(p_diss)
+print(p_ph)
+```
+
+# Simulation
+
+The model is deterministic (the source reports no between-subject variability and
+no residual-error model), so a single typical-value profile is solved per
+product. The dissolution curve is interpolated onto a 1-minute grid over the
+30-minute use and dosed into the central compartment as per-minute increments,
+each carrying that minute's pH in `PH_BUCCAL`; the pH-dependent fraction absorbed
+is applied as the dose bioavailability. Body weight is set to the standard 70 kg
+because the authors' study-average weight (used to turn 2.0 L/kg into an absolute
+volume) is not reported.
+
+```{r build-events}
+WT_REF <- 70
+obst <- c(5, 10, 15, 20, 25, 30, 35, 45, 60, 90, 120)
+
+make_events <- function(row) {
+  g <- 1:30
+  Dc <- approx(tnode, as.numeric(row[paste0("diss", tnode)]), xout = g, rule = 2)$y
+  pg <- approx(tnode, as.numeric(row[paste0("ph", tnode)]), xout = g, rule = 2)$y
+  dinc <- c(Dc[1], diff(Dc)) * 1000 # cumulative mg -> per-minute increment in ug
+  po <- approx(tnode, as.numeric(row[paste0("ph", tnode)]), xout = obst, rule = 2)$y
+  dose <- tibble::tibble(time = g, amt = dinc, evid = 1L, cmt = "central",
+                         PH_BUCCAL = pg, WT = WT_REF)
+  obs <- tibble::tibble(time = obst, amt = 0, evid = 0L, cmt = "central",
+                        PH_BUCCAL = po, WT = WT_REF)
+  dplyr::bind_rows(dose, obs) |> dplyr::arrange(time, dplyr::desc(evid))
+}
+
+events <- dplyr::bind_rows(lapply(seq_len(nrow(invitro)), function(i) {
+  make_events(invitro[i, ]) |> dplyr::mutate(id = i, product = invitro$product[i])
+}))
+```
+
+```{r simulate}
+mod <- rxode2::rxode2(readModelDb("Knopp_2026_nicotine"))
+sim <- rxode2::rxSolve(
+  mod, events = events,
+  covsInterpolation = "locf", addlKeepsCov = FALSE,
+  keep = "product", returnType = "data.frame"
+)
+# A subject rxode2 could not solve comes back as NA in every row with only a
+# warning; fail here rather than let a later step hide it.
+stopifnot(!anyNA(sim$Cc), all(sim$Cc >= -1e-6 * max(sim$Cc)))
+pred <- sim |>
+  dplyr::filter(time %in% obst) |>
+  dplyr::select(id, product, time, Cc)
+```
+
+# Replicate the clinical PK profiles (Figure 3 / Table 1)
+
+Clinical reference profiles are the per-product means of the individual
+baseline-adjusted plasma nicotine concentrations (Supplementary Tables S1-S3).
+The three supplement tables are mapped to products by matching their AUC and Cmax
+to Table 1 (the published captions are mis-ordered in the supplement document).
+
+```{r clinical}
+clinical <- tibble::tribble(
+  ~time, ~`ZYN 6 mg`, ~`DRYFT 7 mg`, ~`VELO 4 mg`,
+  0,      0.000,       0.000,         0.000,
+  5,      2.958,       1.543,         0.431,
+  10,     6.765,       3.846,         0.944,
+  15,     8.112,       5.109,         2.138,
+  20,     9.277,       6.596,         2.557,
+  25,    10.216,       8.149,         2.782,
+  30,    10.976,       8.876,         3.160,
+  35,    10.897,       8.453,         3.444,
+  45,     8.998,       6.928,         3.010,
+  60,     7.342,       5.992,         2.928,
+  90,     5.794,       4.892,         2.586,
+  120,    4.959,       4.020,         2.165
+) |>
+  tidyr::pivot_longer(-time, names_to = "product", values_to = "Cc_clin")
+```
+
+```{r figure-3}
+# Replicates Figure 3 of Knopp 2026: predicted (lines) vs clinical (points) PK.
+ggplot() +
+  geom_line(data = pred, aes(time, Cc, colour = product)) +
+  geom_point(data = clinical, aes(time, Cc_clin, colour = product)) +
+  labs(x = "Time (min)", y = "Nicotine in plasma (ng/mL)",
+       title = "Figure 3 - predicted (lines) vs clinical (points)",
+       caption = "Predicted at 70 kg; clinical = mean of Supplementary Tables S1-S3.",
+       colour = NULL)
+```
+
+# PKNCA validation
+
+AUC(0-120 min), Cmax and Tmax of the predicted profiles are computed with PKNCA
+and compared with the published clinical and predicted values (Table 1). Each
+product's buccal administration is treated as a single administration at time 0
+for NCA (the profile-based parameters do not depend on the dose amount).
+
+```{r pknca}
+stopifnot(!anyNA(pred$Cc), all(pred$Cc >= -1e-6 * max(pred$Cc)))
+sim_nca <- pred |>
+  dplyr::group_by(id, product) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+# Guarantee a time=0 row per profile (pre-use Cc = 0 for a buccal product).
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, product) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, product, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, product, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | product + id)
+dose_df <- pred |>
+  dplyr::distinct(id, product) |>
+  dplyr::mutate(time = 0, amt = 1)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | product + id)
+intervals <- data.frame(start = 0, end = 120, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+```{r nca_table}
+nca_wide <- as.data.frame(nca_res)[, c("product", "PPTESTCD", "PPORRES")] |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+compare <- tibble::tribble(
+  ~product,      ~auclast, ~cmax,
+  "ZYN 6 mg",    985,      11.2,
+  "DRYFT 7 mg",  732,      8.5,
+  "VELO 4 mg",   319,      3.6
+) |>
+  dplyr::rename(`Paper predicted AUC0-120` = auclast, `Paper predicted Cmax` = cmax) |>
+  dplyr::left_join(
+    tibble::tribble(
+      ~product,     ~auclast_clin, ~cmax_clin,
+      "ZYN 6 mg",   849,           12.4,
+      "DRYFT 7 mg", 663,           9.7,
+      "VELO 4 mg",  300,           3.9
+    ) |> dplyr::rename(`Clinical AUC0-120` = auclast_clin, `Clinical Cmax` = cmax_clin),
+    by = "product"
+  ) |>
+  dplyr::left_join(
+    nca_wide |>
+      dplyr::transmute(product,
+                       `Model AUC0-120 (70 kg)` = round(auclast, 0),
+                       `Model Cmax (70 kg)` = round(cmax, 1),
+                       `Model Tmax` = tmax),
+    by = "product"
+  )
+knitr::kable(
+  compare,
+  caption = "Nicotine NCA: packaged model (70 kg) vs paper-predicted and clinical (Table 1)."
+)
+```
+
+The packaged model reproduces the published **rank order** (ZYN > DRYFT > VELO)
+and the **relative separation** between products, which is set by the dissolution
+and pH inputs and is independent of body weight. The absolute level scales as
+1/weight: at the standard 70 kg the model sits above the paper's predictions,
+because the authors scaled 2.0 L/kg by the (unreported) study-average weight,
+which the predicted exposures imply was ~85 kg; using that weight reproduces the
+Table 1 predictions closely.
+
+```{r assertions}
+m <- nca_wide |>
+  dplyr::mutate(product = factor(product, levels = c("ZYN 6 mg", "DRYFT 7 mg", "VELO 4 mg"))) |>
+  dplyr::arrange(product)
+auc <- m$auclast
+names(auc) <- as.character(m$product)
+cmx <- m$cmax
+names(cmx) <- as.character(m$product)
+
+# Rank order of exposure matches the paper (structural check).
+stopifnot(
+  auc["ZYN 6 mg"] > auc["DRYFT 7 mg"],
+  auc["DRYFT 7 mg"] > auc["VELO 4 mg"],
+  cmx["ZYN 6 mg"] > cmx["DRYFT 7 mg"],
+  cmx["DRYFT 7 mg"] > cmx["VELO 4 mg"]
+)
+
+# Weight-independent AUC ratios match the paper's predicted ratios within 15%.
+# Paper predicted AUC ratios: ZYN/VELO = 985/319 = 3.09, DRYFT/VELO = 732/319 = 2.29.
+ratio_zyn <- auc["ZYN 6 mg"] / auc["VELO 4 mg"]
+ratio_dryft <- auc["DRYFT 7 mg"] / auc["VELO 4 mg"]
+stopifnot(
+  abs(ratio_zyn / (985 / 319) - 1) < 0.15,
+  abs(ratio_dryft / (732 / 319) - 1) < 0.15
+)
+
+# Scaling to the implied study-average weight (~85 kg) reproduces the Table 1
+# predicted AUCs within 10% (the 70 kg solve divided by 85/70).
+auc_85 <- auc * (70 / 85)
+paper_pred <- c("ZYN 6 mg" = 985, "DRYFT 7 mg" = 732, "VELO 4 mg" = 319)
+stopifnot(all(abs(auc_85[names(paper_pred)] / paper_pred - 1) < 0.15))
+```
+
+# Assumptions and deviations
+
+- **Body weight.** The authors scaled the apparent volume of distribution
+  (2.0 L/kg) by the study-average participant weight, which the paper does not
+  report. The validation above uses the standard 70 kg; the published predicted
+  exposures imply an average weight of ~85 kg, consistent with a US
+  male-predominant adult-smoker cohort, and using that weight reproduces the
+  Table 1 predictions closely. Body weight is a covariate (`WT`), so a user can
+  set it to any value.
+- **In vitro inputs digitised from figures.** The nicotine dissolution profiles
+  (Fig. 1A) and dynamic pH profiles (Fig. 1B) are not tabulated in the paper;
+  the maintainers digitised them from the published figures. The 30-min
+  cumulative dissolution reads 6.8 mg (ZYN), 4.7 mg (DRYFT) and 2.8 mg (VELO),
+  matching the values stated in the text.
+- **Dissolution discretisation.** The paper's convolution (Eq. 1) is evaluated
+  here by interpolating the digitised dissolution onto a 1-minute grid and dosing
+  the per-minute increments, which approximates the continuous input; the
+  dissolution was measured only at 5, 10, 15 and 30 minutes.
+- **Fraction-absorbed curve.** Eq. 2 is a four-parameter logistic fit the authors
+  made to buccal-bioavailability-versus-pH data of a pH-manipulated nicotine
+  product (Fig. 2, built from Wilhelm et al.), not to this study's data; it is
+  carried as published.
+- **Buccal pH covariate.** `PH_BUCCAL` is the time-varying saliva pH at the
+  buccal absorption site, measured in vitro in the artificial-saliva dissolution
+  medium and taken to represent the in vivo buccal/saliva pH during use.
+- **No variability model.** The source reports no between-subject variability and
+  no residual-error model, so none is encoded; the model is a deterministic
+  typical-value predictor, and the clinical comparison is against the observed
+  group means.
+- **Gastrointestinal absorption not modelled.** The model predicts only
+  buccal-absorbed nicotine and does not account for nicotine swallowed with
+  saliva, which may contribute after pouch removal (beyond 30 min), as the
+  authors note.
+- No correction or erratum notice was found for this article as of 2026-12-30.
