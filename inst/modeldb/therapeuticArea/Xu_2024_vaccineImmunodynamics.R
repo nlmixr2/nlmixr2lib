@@ -20,9 +20,12 @@ Xu_2024_vaccineImmunodynamics <- function() {
     "authors fit k1, k2, k3, k16 - plus k18, k19 for mRNA - per individual by",
     "least squares on log-transformed IgG) and are fixed at zero. Solved with",
     "the MATLAB ode15s stiff solver in the source; use a stiff method with a",
-    "large maxsteps here. Reproduces Figure 2 (inactivated), and the clinical",
-    "IgG fits of Figure 3 (adenovirus COVID-19 vaccine) and Figure 4 (BNT162b2)",
-    "with the Table 5 / Table 6 parameter sets shown in the vignette."
+    "large maxsteps here. The parameters are the printed Table 2 values. The",
+    "paper's own simulation figures were not generated with them: Figures 2,",
+    "4, 5 and 10 reproduce within a few percent only with k4 = 0.001 (Table 2",
+    "prints 0.005), plus k18 = k19 = 0.05 for Figure 4 and k14 = 0.2 for",
+    "Figure 5; the clinical fit of Figure 3 is not reproducible from the",
+    "printed Table 5 values. See the vignette."
   )
   reference <- paste(
     "Xu Z, Song J, Zhang H, Wei Z, Wei D, Yang G, Demongeot J, Zeng Q. (2024).",
@@ -189,7 +192,7 @@ Xu_2024_vaccineImmunodynamics <- function() {
     k3 <- fixed(2)
     label("Activation constant of IgM-antigen complex on IgM regeneration k3 (1/day)") # Table 2, k3
     k4 <- fixed(0.005)
-    label("Transformation rate of IgG from IgM k4 (1/day)") # Table 2, k4
+    label("Transformation rate of IgG from IgM k4 (1/day)") # Table 2, k4; Figures 2, 4, 5, 10 were run with 0.001
     k5 <- fixed(1e-8)
     label("IgM-self-antigen binding constant k5 (1/molecule/day)") # Table 2, k5
     km5 <- fixed(1e-14)
@@ -215,7 +218,7 @@ Xu_2024_vaccineImmunodynamics <- function() {
     k13 <- fixed(2)
     label("Activation constant of IgG-self-antigen complex on IgG regeneration k13 (1/day)") # Table 2, k13
     k14 <- fixed(0)
-    label("Replication rate of viral antigens k14, 0 for inactivated/mRNA or 0.3 for attenuated live virus (1/day)") # Table 2, k14
+    label("Replication rate of viral antigens k14, 0 for inactivated/mRNA or 0.3 for attenuated live virus (1/day)") # Table 2, k14; Figure 5 was run with 0.2
     k15 <- fixed(0.1)
     label("Degradation rate of IgM k15 (1/day)") # Table 2, k15
     k16 <- fixed(0.02)
@@ -223,9 +226,9 @@ Xu_2024_vaccineImmunodynamics <- function() {
     k17 <- fixed(0.02)
     label("Degradation rate of antigen k17 (1/day)") # Table 2, k17
     k18 <- fixed(0.1)
-    label("Translation rate of mRNA to antigen k18 (1/day)") # Table 2, k18
+    label("Translation rate of mRNA to antigen k18 (1/day)") # Table 2, k18; Figure 4 was run with 0.05
     k19 <- fixed(0.1)
-    label("Degradation rate of mRNA k19 (1/day)") # Table 2, k19
+    label("Degradation rate of mRNA k19 (1/day)") # Table 2, k19; Figure 4 was run with 0.05
 
     # State initial values: Table 3 'Time-dependent variables'. IgM and
     # self-antigen start at their baselines; antigen and mRNA start at 0 and
