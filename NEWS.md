@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Meigel 2026 gentamicin, amikacin and tobramycin ([doi:10.1007/s00467-026-07420-5](https://doi.org/10.1007/s00467-026-07420-5)) — in silico term-born pediatric aminoglycoside PK models with GFR-maturation-driven clearance.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
