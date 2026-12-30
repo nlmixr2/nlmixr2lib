@@ -3102,6 +3102,8 @@ navbar:
         href: articles/Marianski_2026_ceftriaxone.html
       - text: "Ceftriaxone (Nel 2026)"
         href: articles/Nel_2026_ceftriaxone.html
+      - text: "Ceftriaxone (Neves 2027)"
+        href: articles/Neves_2027_ceftriaxone.html
       - text: "Ceftriaxone (RoubaudBaudron 2025)"
         href: articles/RoubaudBaudron_2025_ceftriaxone.html
       - text: "Ceftriaxone (Shrivastava 2025)"
@@ -20039,6 +20041,7 @@ articles:
   - articles/Netterberg_2019_atezolizumab
   - articles/Netterberg_2020_atezolizumab_os
   - articles/Neve_2024_ziritaxestat
+  - articles/Neves_2027_ceftriaxone
   - articles/Ng_2018_exendin939
   - articles/Ngaimisi_2013_efavirenz
   - articles/Ngamprasertwong_2016_propofol_sheep
