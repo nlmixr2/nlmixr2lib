@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Zhao 2025 naturally acquired measles antibody waning model ([doi:10.3390/vaccines13060555](https://doi.org/10.3390/vaccines13060555)) -- unvaccinated Chinese adults aged 54-84 years.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
