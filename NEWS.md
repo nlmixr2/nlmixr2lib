@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Hodgson 2025 COVID-19 vaccine humoral-immunity models, ancestral spike and RBD fits ([doi:10.3389/fimmu.2025.1487066](https://doi.org/10.3389/fimmu.2025.1487066)) -- infection-naive adult health care workers given BNT162b2 or ChAdOx1.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
