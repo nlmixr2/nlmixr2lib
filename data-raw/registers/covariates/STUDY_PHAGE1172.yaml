@@ -1,0 +1,23 @@
+names:
+- STUDY_PHAGE1172
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary bacteriophage strain study-arm indicator: 1 = phage strain 1172;
+  0 = another phage strain (reference = phage strain 1304a when STUDY_PHAGE1787 is
+  also 0). Time-fixed per experiment.'
+reference_category: 0 (phage strain 1304a when STUDY_PHAGE1787 = 0).
+source_aliases:
+- alias: '1172'
+  note: '`1172` -- phage strain label in Chae 2022 PAGE 30 Abstr 10022 poster Tables
+    1 and 2.'
+  from: bullet
+example_models:
+- Chae_2022_phage_infection_invitro.R
+- Chae_2022_phage_adsorption_invitro.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family (cf. `STUDY_PAML31`
+  for bacteriophage PAML-31-1 in Echterhof 2026). Selects the strain-specific adsorption
+  rate constant, resistant-subpopulation growth rate, and reversible dissociation
+  rate constant for phage 1172 in Chae 2022.
+gloss: canonical for bacteriophage strain 1172 study-arm indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

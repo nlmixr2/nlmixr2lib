@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Chae 2022 bacteriophage infection and adsorption models ([PAGE 30 Abstr 10022](https://www.page-meeting.org/?abstract=10022)) -- in vitro carbapenem-resistant *Pseudomonas aeruginosa* strain 15-4 with phage strains 1304a, 1172, and 1787 (registers `STUDY_EXP2`, `STUDY_PHAGE1172`, and `STUDY_PHAGE1787`).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
