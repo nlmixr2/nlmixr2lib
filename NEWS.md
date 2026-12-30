@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Good 2023 dimethyltryptamine ([doi:10.1007/s13318-023-00822-y](https://doi.org/10.1007/s13318-023-00822-y)) -- healthy adults, one model per intravenous dose level.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
