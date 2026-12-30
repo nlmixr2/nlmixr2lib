@@ -2,6 +2,7 @@
 
 # development version
 
+- Add Kareva 2024 checkpoint-inhibitor T-cell-exhaustion QSP model and its antigen-driven variant ([doi:10.1038/s41540-024-00336-6](https://doi.org/10.1038/s41540-024-00336-6)) — conceptual mouse model of non-genetic resistance to immune checkpoint inhibition.
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
