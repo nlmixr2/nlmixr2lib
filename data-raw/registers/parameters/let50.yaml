@@ -8,5 +8,7 @@ example_models:
 - Boucher_2018_naproxen_mbma.R
 - Briggs_2023_dupilumab_easi.R
 - Chen_2025_methotrexate_acr20_mbma.R
+- FDA_2016_reslizumab_fev1.R
+- FDA_2016_reslizumab_acq7.R
 gloss: canonical time to half-maximal time-dependent effect, log-transformed and bare
 section: Paper-named mechanistic parameters

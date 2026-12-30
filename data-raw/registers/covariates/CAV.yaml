@@ -316,6 +316,9 @@ example_models:
 - Yin_2021b_trastuzumabDeruxtecan_orr.R
 - Yin_2021b_trastuzumabDeruxtecan_anemia.R
 - Yin_2021b_trastuzumabDeruxtecan_anemia_grade3.R
+- FDA_2016_reslizumab_fev1.R
+- FDA_2016_reslizumab_acq7.R
+- FDA_2016_reslizumab_muscle_cav.R
 notes: 'Reference: used in Emax/EC50 (e.g., `Emax * CAV / (EC50 + CAV)`) or power
   (e.g., `(CAV / CavMedian)^exponent`) drug-effect terms. Set to 0 for placebo periods.
   Specific scope because the value is intrinsically tied to the modelled drug -- there

@@ -15,6 +15,8 @@
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
 
+- Add FDA 2016 (BLA 761033 ORIG-1) reslizumab population PK, blood eosinophil, FEV1 and ACQ-7 exposure-response, and muscle-disorder logistic models (`FDA_2016_reslizumab`, `_eos`, `_fev1`, `_acq7`, `_muscle_cav`, `_muscle_ctrough`; [Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/761033%20reslizumab%20clinpharm%20prea.pdf)) -- healthy volunteers and adolescents and adults with asthma.
+
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
