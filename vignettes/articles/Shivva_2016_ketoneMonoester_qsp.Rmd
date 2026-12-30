@@ -1,0 +1,333 @@
+---
+title: "Ketone monoester gut-absorption systems model (Shivva 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ketone monoester gut-absorption systems model (Shivva 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-model}
+mod_fun <- readModelDb("Shivva_2016_ketoneMonoester_qsp")
+mod <- rxode2::zeroRe(rxode2::rxode2(mod_fun))
+```
+
+* Citation: `r mod_fun()$reference`
+* Article: [PLoS One 11(9):e0163795 (2016)](https://doi.org/10.1371/journal.pone.0163795)
+* Open-access full text: [PMC5042539](https://pmc.ncbi.nlm.nih.gov/articles/PMC5042539/)
+
+> **Important -- this packaged model is a faithful transcription that does NOT
+> reproduce the paper's calibration figure.** See the "Known limitation"
+> section below. It is shipped, as transcribed, as a structurally complete QSP
+> reference; it under-predicts the published blood-BHB magnitude (Figure 2) by
+> roughly 2.5-fold at 192 mg/kg and 4.3-fold at 573 mg/kg, and peaks about one
+> hour too early at the high dose.
+
+# Population and biological context
+
+Shivva et al. (2016) built a bottom-up quantitative systems-pharmacology (QSP)
+model of the gastrointestinal absorption and whole-body catabolism of an orally
+administered ketone monoester ((R)-3-hydroxybutyl (R)-3-hydroxybutyrate). The
+ester is hydrolysed to butane-1,3-diol (butanediol) and
+D-beta-hydroxybutyrate (BHB), and BHB is further metabolised to acetoacetate
+(AcAc) and acetone. The model tracks all five species through four gut regions
+(upper and lower proximal gut, upper and lower distal gut/colon), the portal
+vein, the liver, systemic blood, a lumped "other tissues" pool, and
+urinary/faecal/breath excretion sinks -- 40 states and 173 fixed parameters in
+total. Apical BHB uptake uses MCT1 and SMCT1 carriers, basolateral exit uses
+MCT4, and blood/tissue/liver exchange uses competitive MCT1/MCT2. Endogenous
+hepatic ketogenesis is suppressed by a saturable dual negative feedback from
+circulating ketones (blood BHB + AcAc) and from a lumped "Other" (glucose/
+insulin) blood pool.
+
+The model is **deterministic**: there is no between-subject variability and no
+residual-error model. Most physiological rate constants and transporter km
+values are taken from the literature; transporter Vmax values were scaled from
+in vitro / preclinical data; a subset of sensitive parameters was estimated by
+extended least squares (fmincon, MATLAB R2014a) against the **mean** blood-BHB
+data at two dose levels. Those two doses (192 and 573 mg/kg of the ester) are
+the extreme doses of the clinical study the authors calibrated against (their
+reference 30). The authors state explicitly that the full parameter set is
+"generally not identifiable" and that the model is a fit-for-purpose,
+exploratory tool rather than a validated predictive PK model.
+
+```{r population}
+mod_fun()$population
+```
+
+# Source trace
+
+Every fixed parameter in
+`inst/modeldb/endogenous/Shivva_2016_ketoneMonoester_qsp.R` carries an inline
+comment naming its S2 Table (supplement 5) row number and whether it was
+estimated or taken from the literature. The ODEs were transcribed from the
+equation images in S1 Methods (supplement 3); the 11 non-zero initial
+conditions from S1 Table (supplement 4). The table below records the provenance
+of the model's structural anchors and the handful of highest-impact estimated
+constants; the model file is the authoritative line-by-line trace.
+
+```{r source-trace, echo = FALSE}
+trace <- tibble::tribble(
+  ~Element, ~Value, ~Units, ~Source,
+  "ODE system (40 states)", "-", "-", "S1 Methods (supplement 3), equation images",
+  "Parameter values (173)", "-", "-", "S2 Table (supplement 5); verified vs S3 Table step-17 fit",
+  "Initial conditions (11 non-zero)", "-", "mmol", "S1 Table (supplement 4)",
+  "Model schematic", "-", "-", "Figure 1",
+  "Calibration target", "-", "mmol/L", "Figure 2 (mean +/- SEM blood BHB, 192 & 573 mg/kg)",
+  "Jb1 (ester absorption, UPG)", "49.99", "1/h", "S2 Table #3 (estimated)",
+  "Vmax_MCT1_Liver", "999.7", "mmol/h", "S2 Table #89 (estimated)",
+  "f24a (blood BHB -> tissue fraction)", "0.415", "fraction", "S2 Table #113 (estimated)",
+  "Rate_in (endogenous AcAc production)", "14", "mmol/h", "S1 Methods ODE constant",
+  "lvc (blood volume, BHB observation)", "log(5.2)", "L", "S2 Table #162 (V24), Davies 1993"
+)
+trace |>
+  knitr::kable(caption = "Source trace for the structure and key parameters of Shivva_2016_ketoneMonoester_qsp. See the model file for the full 173-parameter trace.")
+```
+
+## Units and dimensional convention
+
+All amounts are in mmol, all first-order rate constants (`J*`) in 1/h, all
+Michaelis-Menten `Vmax` in mmol/h and all `km` in mmol. The saturable transport
+laws (S1 Methods Eqs 2-3) act on state **amounts**, not concentrations, so each
+flux variable `Jb*`/`Jw*` has units of 1/h and multiplies a state amount (mmol)
+to give a rate (mmol/h). The `f*` constants are dimensionless fractional molar
+splits of a state across its competing processes. The single observed output
+converts the blood-BHB **amount** (mmol) to the measured **concentration**
+(mmol/L) by dividing by the blood volume `vc = 5.2 L`; no other volume enters
+the observed output.
+
+# The model solves cleanly and is dose-dependent
+
+A single deterministic oral dose of the ester is given as a bolus into
+`ester_upg` (upper proximal gut). The mg/kg dose converts to mmol with the ester
+molar mass (176.21 g/mol) and body weight (70 kg assumed). We confirm the 40-state
+system integrates without failure, stays non-negative, and produces a
+dose-ordered blood-BHB peak.
+
+```{r dose-solves}
+mm_ester <- 176.21 # g/mol, (R)-3-hydroxybutyl (R)-3-hydroxybutyrate
+bw <- 70 # kg, assumed adult body weight (not stated in the paper)
+
+solve_dose <- function(mgkg) {
+  dose_mmol <- mgkg * bw / mm_ester
+  ev <- rxode2::et(amt = dose_mmol, cmt = "ester_upg") |>
+    rxode2::et(seq(0, 8, by = 0.02))
+  s <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  s$mgkg <- mgkg
+  s$dose_mmol <- dose_mmol
+  s
+}
+
+sim <- dplyr::bind_rows(solve_dose(192), solve_dose(573))
+
+# The solver must not fail any subject (no NA) and BHB must stay non-negative.
+stopifnot(!anyNA(sim$Cc))
+stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc)))
+
+peaks <- sim |>
+  dplyr::group_by(mgkg) |>
+  dplyr::summarise(
+    dose_mmol = dose_mmol[1],
+    peak_bhb = max(Cc),
+    tmax = time[which.max(Cc)],
+    .groups = "drop"
+  )
+
+# Higher dose gives a higher blood-BHB peak (dose-dependent ketosis).
+stopifnot(peaks$peak_bhb[peaks$mgkg == 573] > peaks$peak_bhb[peaks$mgkg == 192])
+
+peaks |>
+  dplyr::rename(
+    "Dose (mg/kg)" = mgkg,
+    "Dose (mmol)" = dose_mmol,
+    "Simulated peak blood BHB (mmol/L)" = peak_bhb,
+    "Simulated Tmax (h)" = tmax
+  ) |>
+  knitr::kable(digits = 3, caption = "Simulated blood-BHB peak from the packaged model at the two calibration doses.")
+```
+
+# Baseline behaviour (imputed initial conditions are approximate)
+
+With no dose, the model is released from the authors' imputed baseline amounts
+(S1 Table). These were chosen to place baseline blood BHB and AcAc near their
+reported fasting values (~0.1 mmol/L), not to be an exact fixed point of the
+40-state system. Released undosed, blood BHB therefore relaxes slowly downward
+rather than holding flat. We document this and assert only that the undosed
+trajectory stays bounded and positive -- it is not a steady-state hold.
+
+```{r baseline}
+ev0 <- rxode2::et(seq(0, 24, by = 0.25))
+s0 <- rxode2::rxSolve(mod, ev0, returnType = "data.frame")
+
+stopifnot(!anyNA(s0$Cc))
+# Baseline is approximate: BHB stays in a physiologically small, positive band.
+stopifnot(all(s0$Cc > 0), max(s0$Cc) < 0.2)
+# It decays from the imputed start rather than holding (documented deviation).
+stopifnot(s0$Cc[1] > tail(s0$Cc, 1))
+
+cat(sprintf(
+  "Undosed blood BHB: start = %.3f mmol/L, 24 h = %.3f mmol/L\n",
+  s0$Cc[1], tail(s0$Cc, 1)
+))
+```
+
+# Replicate Figure 2 -- and quantify the mismatch
+
+Figure 2 of Shivva 2016 overlays the authors' own deterministic simulation
+(blue) on the mean +/- SEM clinical data (red) at 192 and 573 mg/kg. In the
+**paper**, the blue simulation tracks the data: blood BHB peaks near
+**1.9 mmol/L at ~0.4 h** at 192 mg/kg and near **5.3 mmol/L at ~1.3 h** at
+573 mg/kg (read from Figure 2).
+
+The packaged transcription reproduces the paper's **qualitative** behaviour
+(dose-dependent ketosis, a fast early peak at the low dose, a return toward
+baseline) but **not** the magnitude or the high-dose peak timing. We plot the
+simulated profiles against the published peak markers so the gap is explicit.
+
+```{r figure-2, fig.width = 8, fig.height = 4}
+published <- tibble::tibble(
+  mgkg = c(192, 573),
+  pub_peak = c(1.9, 5.3), # mmol/L, read from Figure 2
+  pub_tmax = c(0.4, 1.3) # h, read from Figure 2
+)
+
+sim_fig <- sim |>
+  dplyr::mutate(dose = factor(
+    mgkg,
+    levels = c(192, 573),
+    labels = c("192 mg/kg", "573 mg/kg")
+  ))
+pub_fig <- published |>
+  dplyr::mutate(dose = factor(
+    mgkg,
+    levels = c(192, 573),
+    labels = c("192 mg/kg", "573 mg/kg")
+  ))
+
+ggplot(sim_fig, aes(x = time, y = Cc)) +
+  geom_line(color = "blue", linewidth = 1) +
+  geom_point(
+    data = pub_fig,
+    aes(x = pub_tmax, y = pub_peak),
+    color = "red", shape = 4, size = 3, stroke = 1.2
+  ) +
+  facet_wrap(~dose, scales = "free_y") +
+  labs(
+    x = "Time (h)",
+    y = "Blood BHB (mmol/L)",
+    title = "Figure 2 replication: packaged simulation (blue line) vs. published peak (red x)",
+    caption = "Red x marks the Figure 2 published peak (Shivva 2016). The packaged model under-predicts it."
+  ) +
+  theme_bw()
+```
+
+```{r figure-2-comparison}
+compare <- peaks |>
+  dplyr::left_join(published, by = "mgkg") |>
+  dplyr::mutate(
+    fold_under = pub_peak / peak_bhb,
+    tmax_shift = tmax - pub_tmax
+  )
+
+# Encode the KNOWN, VERIFIED mismatch as a regression gate: these bands pin the
+# current transcription behaviour so any future solver/parameter drift is caught.
+# They are NOT a claim that the model matches the paper -- it does not.
+stopifnot(
+  abs(compare$peak_bhb[compare$mgkg == 192] - 0.759) < 0.05,
+  abs(compare$peak_bhb[compare$mgkg == 573] - 1.230) < 0.08,
+  compare$fold_under[compare$mgkg == 192] > 2.0,
+  compare$fold_under[compare$mgkg == 192] < 3.0,
+  compare$fold_under[compare$mgkg == 573] > 3.5,
+  compare$fold_under[compare$mgkg == 573] < 5.0
+)
+
+compare |>
+  dplyr::transmute(
+    `Dose (mg/kg)` = mgkg,
+    `Published peak (mmol/L)` = pub_peak,
+    `Simulated peak (mmol/L)` = round(peak_bhb, 3),
+    `Under-prediction (fold)` = round(fold_under, 2),
+    `Published Tmax (h)` = pub_tmax,
+    `Simulated Tmax (h)` = round(tmax, 2)
+  ) |>
+  knitr::kable(caption = "Published Figure 2 peaks vs. the packaged transcription. The model under-predicts blood BHB by 2.5- to 4.3-fold and peaks early at the high dose.")
+```
+
+# Known limitation and errata
+
+**This packaged model is a verified faithful transcription of the published
+equations and parameter values, but it does not quantitatively reproduce the
+paper's own calibration figure (Figure 2).** The mismatch is documented loudly
+here, per the maintainers' decision to ship structurally complete,
+mechanistically faithful QSP transcriptions with the discrepancy quantified
+rather than to omit the model or tune its parameters.
+
+* **What was verified.** All 40 ODEs were transcribed from the S1 Methods
+  equation images (the equations are published only as embedded MathType/WMF
+  images, converted to raster and read). All 173 parameter values come from the
+  S2 Table (supplement 5) and were checked against the S3 Table step-17 final
+  fitted estimates (S2 Table is the rounded form of step 17); representative
+  anchors match exactly, e.g. `Vmax_MCT1_Liver = 999.7959`, `f24a = 0.4149686`,
+  `Vmax_MCT1_OT = 703.2612`, `f25a = 49.73017`. The 11 non-zero initial
+  conditions come from the S1 Table. The highest-impact equations (portal,
+  liver ester/butanediol/BHB, blood BHB, and the MCT1 fluxes Jb16/Jb19/Jb24a)
+  were re-read letter-for-letter against high-resolution renders.
+
+* **The mismatch.** At 192 mg/kg the simulated blood-BHB peak is
+  ~0.76 mmol/L at ~0.4 h versus the published ~1.9 mmol/L at ~0.4 h (a ~2.5-fold
+  under-prediction, timing correct). At 573 mg/kg the simulated peak is
+  ~1.23 mmol/L at ~0.3 h versus the published ~5.3 mmol/L at ~1.3 h (a ~4.3-fold
+  under-prediction and a peak that is ~1 h too early). A dose scan shows that no
+  plausible dose/body-weight/molar-mass rescaling closes the gap: reaching a
+  5.3 mmol/L peak would need roughly 9-fold the 573 mg/kg molar dose, and even
+  then the peak stays near 0.4 h rather than shifting to the paper's ~1.3 h. The
+  discrepancy is therefore **structural**, not a dosing-scale error.
+
+* **Likely cause.** In this implementation the fast first-order ester absorption
+  (`Jb1 = 49.99 /h`) floods the liver while the saturable liver-to-blood MCT1
+  efflux caps the blood-BHB appearance. The authors' MATLAB implementation
+  (R2014a, fmincon) is not deposited with the paper, and the supplements give the
+  ODEs only as images. The published equations and tables do not disambiguate an
+  implementation detail -- most plausibly how the fractional `f` coefficients
+  combine with the rate constants in each balance term, or a compartment-volume /
+  amount-vs-concentration convention in the saturable laws -- that the authors'
+  running code resolves and the printed form does not. Resolving the gap would
+  require the authors' code; it is **not** closed here by tuning, which the
+  extraction policy forbids.
+
+* **Baseline initial conditions are approximate.** The imputed baseline amounts
+  (S1 Table) place baseline blood BHB near its fasting value but are not an exact
+  fixed point of the 40-state system; released undosed, blood BHB relaxes slowly
+  downward (0.14 -> 0.01 mmol/L over 24 h). This does not affect the dosed-peak
+  behaviour on the 8 h horizon used above.
+
+* **Assumptions made because the paper does not state them.**
+  * Body weight of 70 kg to convert the mg/kg doses to mmol (the paper reports
+    only mg/kg).
+  * Ester molar mass 176.21 g/mol for the same conversion.
+  * The single observed output is blood BHB concentration, obtained by dividing
+    the blood-BHB amount by the blood volume (5.2 L); all other states are kept
+    as amounts, as published.
+
+* **No stochastic variability.** The systems model is deterministic; no `eta` or
+  residual-error terms are encoded, consistent with the paper.
+
+* **Errata check.** No erratum, corrigendum, or correction notice appears in the
+  PMC full-text record (PMC5042539). An external publisher-site check was not
+  available in this offline verification environment.
