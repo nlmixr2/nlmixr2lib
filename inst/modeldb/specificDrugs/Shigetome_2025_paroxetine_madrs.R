@@ -26,7 +26,7 @@ Shigetome_2025_paroxetine_madrs <- function() {
       units = "ng*h/mL",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed per patient. Not measured directly: predicted for each patient from the companion popPK model (Shigetome_2025_paroxetine) using that patient's dosing history over week 1, then carried into this model as a covariate. Enters Emax as the subtracted power term (AUC_PAROX / 2610.43)^e_auc_parox_emax with the normalizing constant 2610.43 ng*h/mL, which is the population value in this 50-patient cohort (observed means 2764.9 in the remission group and 2472.2 in the non-remission group, Table S5). Because the exponent is negative, the subtracted term shrinks as exposure rises, so Emax increases with first-week exposure. The term is steep: it reaches Emax = 0 near AUC_PAROX = 1541 ng*h/mL and is essentially saturated above the normalizing value, so simulations outside the observed 1642-5814 ng*h/mL range extrapolate badly. Among the eight paroxetine exposure indices screened (measured trough, popPK-predicted trough, Cmax, single-dose AUC, and cumulative AUC to weeks 1, 2, 4 and 6), only AUC 0-1 week was retained (Table S3).",
+      notes = "Time-fixed per patient. Not measured directly: predicted for each patient from the companion popPK model (Shigetome_2025_paroxetine) using that patient's dosing history over week 1, then carried into this model as a covariate. Enters Emax as the subtracted power term (AUC_PAROX / 2610.43)^cov_auc_parox_emax with the normalizing constant 2610.43 ng*h/mL, which is the population value in this 50-patient cohort (observed means 2764.9 in the remission group and 2472.2 in the non-remission group, Table S5). Because the exponent is negative, the subtracted term shrinks as exposure rises, so Emax increases with first-week exposure. The term is steep: it reaches Emax = 0 near AUC_PAROX = 1541 ng*h/mL and is essentially saturated above the normalizing value, so simulations outside the observed 1642-5814 ng*h/mL range extrapolate badly. Among the eight paroxetine exposure indices screened (measured trough, popPK-predicted trough, Cmax, single-dose AUC, and cumulative AUC to weeks 1, 2, 4 and 6), only AUC 0-1 week was retained (Table S3).",
       source_name = "AUC_W1"
     ),
     SCORE_MADRS = list(
@@ -34,7 +34,7 @@ Shigetome_2025_paroxetine_madrs <- function() {
       units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "This model uses the week-1 value (the MADRS score one week after starting paroxetine, mean 28.6, SD 11.3, range 4-56; Shigetome 2025 Table 2). Time-fixed once week 1 has passed. Enters ET50 as the added power term (SCORE_MADRS / 28.64)^e_score_madrs_et50 with the normalizing constant 28.64 (the cohort value), so a lower week-1 score shortens ET50 and brings the improvement forward. The baseline MADRS score is NOT this covariate: it defines the endpoint instead, since the enhancement rate is the percentage reduction from baseline. Baseline MADRS was screened on both Emax and ET50 and was not retained (Table S3). Units: SCORE_MADRS units, 0-60 score.",
+      notes = "This model uses the week-1 value (the MADRS score one week after starting paroxetine, mean 28.6, SD 11.3, range 4-56; Shigetome 2025 Table 2). Time-fixed once week 1 has passed. Enters ET50 as the added power term (SCORE_MADRS / 28.64)^cov_score_madrs_et50 with the normalizing constant 28.64 (the cohort value), so a lower week-1 score shortens ET50 and brings the improvement forward. The baseline MADRS score is NOT this covariate: it defines the endpoint instead, since the enhancement rate is the percentage reduction from baseline. Baseline MADRS was screened on both Emax and ET50 and was not retained (Table S3). Units: SCORE_MADRS units, 0-60 score.",
       source_name = "MADRS_W1"
     )
   )
@@ -97,13 +97,13 @@ Shigetome_2025_paroxetine_madrs <- function() {
     emax <- 90.9
     label("Maximum enhancement rate in depression severity at the reference first-week exposure; percentage reduction in MADRS from baseline (%)")  # Shigetome 2025 Table S4, Emax = 90.9 (RSE 9.3%, bootstrap median 91.5, 95% CI 74.7-111)
 
-    e_auc_parox_emax <- -8.56
+    cov_auc_parox_emax <- -8.56
     label("Power exponent on (AUC_PAROX / 2610.43) in the term subtracted from Emax (unitless)")  # Shigetome 2025 Table S4, effect of AUC 0-1 week on Emax = -8.56 (RSE 3.36%, bootstrap 95% CI -12.7 to -2.20)
 
     et50 <- 0.984
     label("Treatment duration reaching half of Emax at zero week-1 MADRS, the intercept of ET50 (week)")  # Shigetome 2025 Table S4, ET50 = 0.984 (RSE 45.5%, bootstrap median 0.931, 95% CI 0.101-1.98)
 
-    e_score_madrs_et50 <- 2.38
+    cov_score_madrs_et50 <- 2.38
     label("Power exponent on (SCORE_MADRS / 28.64) in the term added to ET50 (unitless)")  # Shigetome 2025 Table S4, effect of MADRS score at week 1 on ET50 = 2.38 (RSE 43.3%, bootstrap 95% CI 0.666-6.66)
 
     # ================================================================
@@ -146,12 +146,12 @@ Shigetome_2025_paroxetine_madrs <- function() {
     # Individual maximum enhancement rate: the reference Emax reduced by
     # a steep power term in cumulative first-week paroxetine exposure,
     # then scaled by the proportional eta.
-    emax_ind <- (emax - (AUC_PAROX / 2610.43)^e_auc_parox_emax) * (1 + etaemax)
+    emax_ind <- (emax - (AUC_PAROX / 2610.43)^cov_auc_parox_emax) * (1 + etaemax)
 
     # Individual time to half-maximal enhancement: the intercept plus a
     # power term in the week-1 MADRS score, scaled by the proportional
     # eta. Units are weeks, matching the model time unit.
-    et50_ind <- (et50 + (SCORE_MADRS / 28.64)^e_score_madrs_et50) * (1 + etaet50)
+    et50_ind <- (et50 + (SCORE_MADRS / 28.64)^cov_score_madrs_et50) * (1 + etaet50)
 
     # Enhancement rate in depression severity, i.e. the percentage
     # reduction in MADRS from baseline. At time 0 the fraction is 0 so

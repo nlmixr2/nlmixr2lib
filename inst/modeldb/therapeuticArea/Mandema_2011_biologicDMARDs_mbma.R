@@ -479,7 +479,7 @@ Mandema_2011_biologicDMARDs_mbma <- function() {
     # times the ACR 50 effect, matching scale_acr20 and scale_acr70 above to
     # three decimal places without being constrained to.
     # ------------------------------------------------------------------------
-    e_mtx <- fixed(1.585319)
+    cov_mtx <- fixed(1.585319)
     label("ACR 50 treatment effect of randomized methotrexate monotherapy; logit scale (unitless)")
     # Recovered together with e0_acr50_naive from Mandema 2011 Table 3 and the
     # printed 32/24/12 percentage-point methotrexate statement (p. 833):
@@ -588,7 +588,7 @@ Mandema_2011_biologicDMARDs_mbma <- function() {
     # response. Background (non-randomized) methotrexate is absorbed into the
     # placebo response and contributes nothing here.
     mtx_randomized <- (CONMED_MTX_DOSE > 0)
-    g_mtx          <- e_mtx * mtx_randomized
+    g_mtx          <- cov_mtx * mtx_randomized
 
     # ---- End-point-specific component effects ------------------------------
     # The end-point scaling acts on Emax, so it applies to each COMPONENT of

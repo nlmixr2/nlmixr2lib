@@ -213,7 +213,7 @@ Munana_2018_levetiracetam_dog <- function() {
     # one coefficient per level. Treatment group was the ONLY covariate retained,
     # and it acts on V alone.
 
-    e_conmed_pb_vc <- log(0.39 / 0.151)
+    cov_conmed_pb_vc <- log(0.39 / 0.151)
     label("Effect of concomitant phenobarbital on log apparent volume of distribution (unitless)")
     # Table 1, row 'theta V', 'LEV-XR + phenobarbital' Value = 0.39 L/kg against
     # the 0.151 L/kg reference, so the coefficient is log(0.39 / 0.151) = 0.949
@@ -222,7 +222,7 @@ Munana_2018_levetiracetam_dog <- function() {
     # covariate must scale as 1/V: the Cmax ratio is 33.01 / 13.38 = 2.47 and the
     # AUC ratio is 352.95 / 134.86 = 2.62, bracketing 2.58.
 
-    e_conmed_zns_vc <- 0
+    cov_conmed_zns_vc <- 0
     label("Effect of concomitant zonisamide on log apparent volume of distribution (unitless)")
     # Table 1, row 'theta V', 'LEV-XR + Zonisamide' Value = 0.15 L/kg, the same
     # as the 'LEV-XR alone' column, so the zonisamide contrast is
@@ -261,7 +261,7 @@ Munana_2018_levetiracetam_dog <- function() {
     kel <- exp(lkel + etalkel)
     # Equation 4: the treatment factor is multiplicative on V, i.e. additive on
     # log V, with the LEV-XR-alone group as reference.
-    vc <- exp(lvc + e_conmed_pb_vc * CONMED_PB + e_conmed_zns_vc * CONMED_ZNS + etalvc)
+    vc <- exp(lvc + cov_conmed_pb_vc * CONMED_PB + cov_conmed_zns_vc * CONMED_ZNS + etalvc)
 
     # ---- ODE system ----------------------------------------------------------
     # One compartment with first-order absorption and first-order elimination;

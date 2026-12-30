@@ -84,9 +84,9 @@ deCastroSuarez_2020_nimotuzumab <- function() {
     etalrtotp ~ log(1 + 1.35^2)  # Castro-Suarez 2020 Table 2: Rtotp IIV 135% CV (eta-shrinkage 14%)
     etalkout  ~ 1.5853  # Castro-Suarez 2020 Table 2: Kout  IIV 197% CV (eta-shrinkage 21%)
 
-    # Residual error - paper reports an additive RUV on the log-transformed observations of 48% (4),
-    # which maps to proportional error in nlmixr2's linear-space concentration parameterization.
-    propSd <- 0.48; label("Proportional residual error; reported by paper as additive on log scale = 48% (fraction)") # Castro-Suarez 2020 Table 2: 48%
+    # Residual error: additive on the log-transformed observations, reported
+    # as 48% (RSE 4%), used as the SD on the log scale.
+    expSd <- 0.48; label("Residual SD on the log scale (unitless)") # Castro-Suarez 2020 Table 2: additive residual on log scale, 48%
   })
 
   model({
@@ -149,6 +149,6 @@ deCastroSuarez_2020_nimotuzumab <- function() {
     # Observation: total nimotuzumab concentration in serum (free + EGFR-bound), measured by the
     # receptor-binding ELISA. Total = ctot1 by construction of the QSS solution.
     Cc <- ctot1
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

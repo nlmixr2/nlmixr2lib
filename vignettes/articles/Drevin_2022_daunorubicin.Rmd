@@ -77,12 +77,12 @@ values are in supplementary Table S3 and are used directly below.
 | `lq2` (Q2) | 135 L/h | Table 2 |
 | `lq_dol` (Q3) | 573 L/h | Table 2 |
 | `lvp_dol` (V5 intercept) | 79.2 L | Table 2; Results equation for ln(V5i) |
-| `e_bsa_vp_dol` | 0.98 per m^2 | Table 2; Results equation for ln(V5i) |
+| `cov_bsa_vp_dol` | 0.98 per m^2 | Table 2; Results equation for ln(V5i) |
 | `lk_dol_form` (kp1m) | 3.9 1/h | Table 2 |
 | `lk_peripheral1_dol_form` (kp3m) | 0.26 1/h | Table 2 |
 | `lcl_dol` (Clm intercept) | 35.8 L/h | Table 2; Results equation for ln(Clmi) |
-| `e_creat_cl_dol` | -0.027 per umol/L | Table 2; Results equation for ln(Clmi) |
-| `e_bsa_cl_dol` | 1.04 per m^2 | Table 2; Results equation for ln(Clmi) |
+| `cov_creat_cl_dol` | -0.027 per umol/L | Table 2; Results equation for ln(Clmi) |
+| `cov_bsa_cl_dol` | 1.04 per m^2 | Table 2; Results equation for ln(Clmi) |
 | `etalvc` | 0.36^2 | Table 2 omega V1 = 36% |
 | `etalvp2` | 0.53^2 | Table 2 omega V3 = 53% |
 | `etalq` | 0.33^2 | Table 2 omega Q1 = 33% |

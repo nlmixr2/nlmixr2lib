@@ -67,8 +67,8 @@ carries an in-file comment naming its source. They are collected here.
 | `ltlag` (TLAG) | 0.247 h | Table 2, row `TLAG (h)` (RSE 0.7%) |
 | `lcl` (CL/F at 45 kg) | 170 L/h | Table 2, row `CL/F (L/h)` (RSE 3.3%) |
 | `lvc` (V/F at 45 kg) | 685 L | Table 2, row `V/F (L)` (RSE 4.5%) |
-| `e_wt_cl` | 0.638 | Table 2, row `Exponent CL-WT` (RSE 11.1%) |
-| `e_wt_vc` | 0.847 | Table 2, row `Exponent V-WT` (RSE 10.2%) |
+| `cov_wt_cl` | 0.638 | Table 2, row `Exponent CL-WT` (RSE 11.1%) |
+| `cov_wt_vc` | 0.847 | Table 2, row `Exponent V-WT` (RSE 10.2%) |
 | `etalcl` variance | 0.048 | Table 2, row `IIV CL/F (omega^2)` (RSE 32.1%) |
 | `etalvc` variance | 0.024 | Table 2, row `IIV V/F (omega^2)` (RSE 61.5%) |
 | `etalka` variance | 1.99 | Table 2, row `IIV Ka (omega^2)` (RSE 32.2%) |

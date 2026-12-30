@@ -112,7 +112,7 @@ Franck_2021_amoxicillin_mouse <- function() {
     label("Oral bioavailability F (fraction)") # Table S1 abbreviations: 'F: Bioavailability of AMX fixed to 1'
 
     # MPLA pharmacokinetic interaction (Supplementary Eq. 1, P = theta1 + theta2 * DOSE)
-    e_dose_mpla_cl <- -0.145
+    cov_dose_mpla_cl <- -0.145
     label("Additive change in CL/F per ug amoxicillin dose when MPLA is coadministered (mL/h/ug)") # Table S1: FC_AMX+MPLA = -0.145 mL/h/ug (RSE 18.1%)
 
     # Interindividual variability -- Table S1 reports %CV; omega^2 = log(CV^2 + 1)
@@ -130,7 +130,7 @@ Franck_2021_amoxicillin_mouse <- function() {
     vc <- exp(lvc)
     vp <- exp(lvp)
     q <- exp(lq + etalq)
-    cl <- (exp(lcl) + e_dose_mpla_cl * DOSE_AMOXICILLIN_UG * CONMED_MPLA) * exp(etalcl)
+    cl <- (exp(lcl) + cov_dose_mpla_cl * DOSE_AMOXICILLIN_UG * CONMED_MPLA) * exp(etalcl)
 
     kel <- cl / vc
     k12 <- q / vc

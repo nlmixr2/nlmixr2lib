@@ -236,10 +236,10 @@ Chen_2022_tacrolimus <- function() {
     lcl <- log(19.8); label("Apparent oral clearance CL/F at 70 kg without posaconazole (L/h)")  # Table 2 CL/F = 19.8 L/h, SE 7.0%; equation 6
     lvc <- log(11300); label("Apparent volume of distribution V/F at 70 kg (L)")  # Table 2 V/F = 113 (x10^2 L), SE 13.9%; equation 7 prints 11300
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)")  # Methods equation 3: power = 0.75 for CL/F (fixed)
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)")  # Methods equation 3: power = 1 for V/F (fixed)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)")  # Methods equation 3: power = 0.75 for CL/F (fixed)
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)")  # Methods equation 3: power = 1 for V/F (fixed)
 
-    e_conmed_posaconazole_cl <- -0.57; label("Fractional change in CL/F with posaconazole (unitless)")  # Table 2 theta POS = -0.57, SE 12.1%; equation 6
+    cov_conmed_posaconazole_cl <- -0.57; label("Fractional change in CL/F with posaconazole (unitless)")  # Table 2 theta POS = -0.57, SE 12.1%; equation 6
 
     # Table 2 omega rows are the SD of eta (variance = omega^2). Their SEs
     # (15.8% and 14.7%) are below the sqrt(2/51) = 19.8% floor that any
@@ -255,9 +255,9 @@ Chen_2022_tacrolimus <- function() {
 
   model({
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl *
-      (1 + e_conmed_posaconazole_cl * CONMED_POSACONAZOLE)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl *
+      (1 + cov_conmed_posaconazole_cl * CONMED_POSACONAZOLE)
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
 

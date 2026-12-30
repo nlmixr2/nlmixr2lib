@@ -106,14 +106,14 @@ Yapa_2016_belimumab <- function() {
     ltlag <- log(0.177); label("SC absorption lag time (day)") # Supp. Table 1S THETA(7) reduced: LAG 0.177 day
 
     # Fixed allometric exponents, reference 70 kg (Supp. Table 1S; Supplementary Methods)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Supp. Table 1S THETA(8) 0.75 FIX
-    e_wt_vc <- fixed(1.00); label("Allometric exponent of body weight on Vc (unitless)") # Supp. Table 1S THETA(9) 1.00 FIX
-    e_wt_q <- fixed(0.75); label("Allometric exponent of body weight on Q (unitless)") # Supp. Table 1S Q row 0.75 FIX; Supplementary Methods 'BBWT on CL and Q'
-    e_wt_vp <- fixed(1.00); label("Allometric exponent of body weight on Vp (unitless)") # Supp. Table 1S THETA(9) 1.00 FIX
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Supp. Table 1S THETA(8) 0.75 FIX
+    cov_wt_vc <- fixed(1.00); label("Allometric exponent of body weight on Vc (unitless)") # Supp. Table 1S THETA(9) 1.00 FIX
+    cov_wt_q <- fixed(0.75); label("Allometric exponent of body weight on Q (unitless)") # Supp. Table 1S Q row 0.75 FIX; Supplementary Methods 'BBWT on CL and Q'
+    cov_wt_vp <- fixed(1.00); label("Allometric exponent of body weight on Vp (unitless)") # Supp. Table 1S THETA(9) 1.00 FIX
 
     # Estimated covariate effects (Supp. Table 1S reduced model)
-    e_alb_cl <- -1.09; label("Power exponent of baseline albumin on CL, reference 42 g/L (unitless)") # Supp. Table 1S THETA(12) reduced: -1.09
-    e_bmi_vc <- -0.447; label("Power exponent of baseline BMI on Vc and Vp, reference 25.6 kg/m^2 (unitless)") # Supp. Table 1S THETA(16) reduced: -0.447
+    cov_alb_cl <- -1.09; label("Power exponent of baseline albumin on CL, reference 42 g/L (unitless)") # Supp. Table 1S THETA(12) reduced: -1.09
+    cov_bmi_vc <- -0.447; label("Power exponent of baseline BMI on Vc and Vp, reference 25.6 kg/m^2 (unitless)") # Supp. Table 1S THETA(16) reduced: -0.447
 
     # Inter-individual variability (exponential; variances), Supp. Table 1S reduced model
     etalcl + etalvc ~ c(0.0995,
@@ -129,10 +129,10 @@ Yapa_2016_belimumab <- function() {
 
   model({
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (ALB / 42)^e_alb_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc * (BMI / 25.6)^e_bmi_vc
-    q <- exp(lq + etalq) * (WT / 70)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vp * (BMI / 25.6)^e_bmi_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (ALB / 42)^cov_alb_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc * (BMI / 25.6)^cov_bmi_vc
+    q <- exp(lq + etalq) * (WT / 70)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vp * (BMI / 25.6)^cov_bmi_vc
 
     kel <- cl / vc
     k12 <- q / vc

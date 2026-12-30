@@ -78,8 +78,8 @@ collects them for review.
 | `lvc` -- typical V/F | `fixed(log(132.6 * 70 / 71))` | Pooled V/F = CL / kel = 8.47 / (ln 2 / mean(11.7, 10.0)) = 132.6 L at pooled ref WT 71 kg; rescaled to WT 70 kg |
 | `int_ddqtcf` -- Japanese intercept | `1.71` ms | Morganroth 2015 Table 4 "Intercept" row: 1.71 (SE 1.29) |
 | `slope_ddqtcf` -- Japanese slope | `2.58` ms per ug/mL | Morganroth 2015 Table 4 "Moxifloxacin plasma concentration" row: 2.58 (SE 0.62, P < 0.0001) |
-| `e_race_white_int_ddqtcf` -- Caucasian intercept shift | `fixed(2.58)` ms | Morganroth 2015 Table 4 "Country" row: 2.58 (SE 1.82); Caucasian intercept = 1.71 + 2.58 = 4.29 |
-| `e_race_white_slope_ddqtcf` -- Caucasian slope shift | `fixed(-0.24)` ms per ug/mL | Morganroth 2015 Table 4 "Concentration-by-country interaction" row: -0.24 (SE 0.89); Caucasian slope = 2.58 - 0.24 = 2.34 |
+| `cov_race_white_int_ddqtcf` -- Caucasian intercept shift | `fixed(2.58)` ms | Morganroth 2015 Table 4 "Country" row: 2.58 (SE 1.82); Caucasian intercept = 1.71 + 2.58 = 4.29 |
+| `cov_race_white_slope_ddqtcf` -- Caucasian slope shift | `fixed(-0.24)` ms per ug/mL | Morganroth 2015 Table 4 "Concentration-by-country interaction" row: -0.24 (SE 0.89); Caucasian slope = 2.58 - 0.24 = 2.34 |
 | `addSd` -- residual SD | `fixed(1)` ms | Placeholder; Morganroth 2015 does not numerically report sigma (see Assumptions and deviations) |
 | `d/dt(depot)` / `d/dt(central)` -- 1-cmt oral PK | -- | Approximation; Morganroth 2015 does not fit a popPK model. PK driver is NCA-derived (Table 1). |
 | `DDQTcF = intercept + slope * Cc` | -- | Morganroth 2015 Equation 1 (fixed-effect part; random-effect terms omitted per maintainer decision) |

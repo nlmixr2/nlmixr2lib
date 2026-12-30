@@ -87,11 +87,11 @@ comment naming its source location. They are collected here for review.
 | `lvp` | `log(138)` | Table 2, Vp 138.00 L (RSE 18.6%, bootstrap 95% CI 107.88-183.39) |
 | `lq` | `log(52.8)` | Table 2, Q 52.80 L/h (RSE 15.9%, bootstrap 95% CI 41.34-70.24) |
 | `lfdepot` | `log(0.835)` | Table 2, F 0.835 (RSE 5.8%, bootstrap 95% CI 0.75-0.93) |
-| `e_crp_cl` | `-0.142` | Section 2.2 equation (sign); Table 2 theta qCRP_CL 0.142 (magnitude) |
-| `e_crcl_cl` | `0.218` | Section 2.2 equation (sign); Table 2 theta CLCR_CL 0.218 (magnitude) |
-| `e_crrt_cl` | `log(1.46)` | Section 2.2 equation `1.46^CRRT`; Table 2 theta CRRT_CL 1.46 |
-| `e_plt_cl` | `0.166` | Section 2.2 equation (sign); Table 2 theta PLT_CL 0.166 (magnitude) |
-| `e_ptsec_cl` | `-0.875` | Section 2.2 equation (sign); Table 2 theta PT_CL 0.875 (magnitude) |
+| `cov_crp_cl` | `-0.142` | Section 2.2 equation (sign); Table 2 theta qCRP_CL 0.142 (magnitude) |
+| `cov_crcl_cl` | `0.218` | Section 2.2 equation (sign); Table 2 theta CLCR_CL 0.218 (magnitude) |
+| `cov_crrt_cl` | `log(1.46)` | Section 2.2 equation `1.46^CRRT`; Table 2 theta CRRT_CL 1.46 |
+| `cov_plt_cl` | `0.166` | Section 2.2 equation (sign); Table 2 theta PLT_CL 0.166 (magnitude) |
+| `cov_ptsec_cl` | `-0.875` | Section 2.2 equation (sign); Table 2 theta PT_CL 0.875 (magnitude) |
 | `etalcl` | `0.498^2` | Table 2, IIV CL 49.80 %CV |
 | `etalvc` | `0.667^2` | Table 2, IIV Vc 66.70 %CV |
 | `etalvp` | `0.817^2` | Table 2, IIV Vp 81.70 %CV |

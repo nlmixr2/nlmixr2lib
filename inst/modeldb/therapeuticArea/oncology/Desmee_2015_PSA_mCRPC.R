@@ -110,7 +110,7 @@ Desmee_2015_PSA_mCRPC <- function() {
     # ---------------------------------------------------------------
     ltime_haz  <- log(2150) ; label("Weibull baseline-hazard scale parameter lambda; 'High link' scenario (day)")  # Table II: lambda = 2150 ('High link')
     lalfa_haz    <- log(1.5)  ; label("Weibull baseline-hazard shape parameter k (unitless)")                          # Table II: k = 1.5 (all scenarios)
-    e_psa_haz <- 0.02      ; label("Hazard log-linear coefficient on current PSA, beta - 'High link' scenario (1/(ng/mL))")  # Table II: beta = 0.02 ('High link')
+    cov_psa_haz <- 0.02      ; label("Hazard log-linear coefficient on current PSA, beta - 'High link' scenario (1/(ng/mL))")  # Table II: beta = 0.02 ('High link')
 
     # ---------------------------------------------------------------
     # Inter-individual variability. The paper reports SDs (Table I,
@@ -177,7 +177,7 @@ Desmee_2015_PSA_mCRPC <- function() {
     del_t    <- 1e-6
     hazard   <- (alfa_haz / time_haz) *
                 ((t + del_t) / time_haz)^(alfa_haz - 1) *
-                exp(e_psa_haz * psa)
+                exp(cov_psa_haz * psa)
     d/dt(cumhaz) <- hazard
     cumhaz(0)    <- 0
     sur          <- exp(-cumhaz)

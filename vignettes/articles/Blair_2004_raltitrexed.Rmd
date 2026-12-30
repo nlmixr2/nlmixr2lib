@@ -502,10 +502,10 @@ population mean of 2.17 L/h, confirming dose / V / k-rate consistency.
   2004 uses linear-additive covariate regressions (`CL = 0.54 +
   0.02 * CRCL`; `V = 6.64 + 0.08 * WT - 0.16 * ALB`) on the un-transformed
   scale. The nlmixr2lib canonical convention is multiplicative power-form
-  effects (e.g., `cl <- exp(lcl) * (CRCL / ref)^e_crcl_cl`). To preserve
+  effects (e.g., `cl <- exp(lcl) * (CRCL / ref)^cov_crcl_cl`). To preserve
   the paper's regression coefficients exactly, the model applies the
   linear-additive form inside `model()`:
-  `cl <- (exp(lcl) + e_crcl_cl * CRCL) * exp(etalcl)`. The
+  `cl <- (exp(lcl) + cov_crcl_cl * CRCL) * exp(etalcl)`. The
   `exp(lcl)` and `exp(lvc)` are interpreted as the regression intercepts
   (CL at CRCL = 0, Vc at WT = 0 and ALB = 0); these are not biologically
   meaningful values in isolation but reproduce the paper's q1 and q3

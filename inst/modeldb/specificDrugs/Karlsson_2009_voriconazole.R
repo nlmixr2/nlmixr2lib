@@ -78,7 +78,7 @@ Karlsson_2009_voriconazole <- function() {
         "HEMs/PMs'). The model file reproduces the pooling by attaching the",
         "identical coefficient (-0.355) to both CYP2C19_IM and CYP2C19_PM.",
         "The same pooled HEM/PM indicator also stratifies the residual",
-        "error (propSd_em = 0.573 vs propSd_pmim = 0.299, Table 1",
+        "error (expSd_em = 0.573 vs expSd_pmim = 0.299, Table 1",
         "final-model rows 'Residual error (EMs)' and 'Residual error",
         "(HEMs/PMs)')."
       ),
@@ -163,14 +163,14 @@ Karlsson_2009_voriconazole <- function() {
     # 3 PMs in the dataset and merged them with the 21 HEMs into a single
     # 'HEM/PM' group; the model file reproduces the pooling by setting the
     # IM and PM coefficients equal.
-    e_cyp2c19_im_cl <- fixed(-0.355); label("CL fractional change for CYP2C19 IM, pooled with PM by Karlsson (unitless)")   # Karlsson 2009 Table 1 final-model: Decrease in CL for HEMs/PMs = 35.5%
-    e_cyp2c19_pm_cl <- fixed(-0.355); label("CL fractional change for CYP2C19 PM, pooled with IM by Karlsson (unitless)")   # Karlsson 2009 Table 1 final-model: same coefficient as HEM (pooled)
+    cov_cyp2c19_im_cl <- fixed(-0.355); label("CL fractional change for CYP2C19 IM, pooled with PM by Karlsson (unitless)")   # Karlsson 2009 Table 1 final-model: Decrease in CL for HEMs/PMs = 35.5%
+    cov_cyp2c19_pm_cl <- fixed(-0.355); label("CL fractional change for CYP2C19 PM, pooled with IM by Karlsson (unitless)")   # Karlsson 2009 Table 1 final-model: same coefficient as HEM (pooled)
     # ALT power effect: CL = TVCL * (ALT / 26.5)^(-0.0931). Reference 26.5
     # IU/L is the population median from Table 2 footnote 'a': "Typical
     # subject characteristics were as follows: EM, 26.5 IU/liter ALT, not
     # taking CYP2C9 inhibitors." Coefficient is reported in Table 1 as
     # 'fractional change per unit change of log(ALT)'.
-    e_alt_cl <- fixed(-0.0931); label("Power exponent of (ALT / 26.5) on CL (unitless)")               # Karlsson 2009 Table 1 final-model: Log(ALT) on CL = -0.0931
+    cov_alt_cl <- fixed(-0.0931); label("Power exponent of (ALT / 26.5) on CL (unitless)")               # Karlsson 2009 Table 1 final-model: Log(ALT) on CL = -0.0931
 
     # IIV. Karlsson 2009 reports correlated IIV on CL, Km, and F (Table 1
     # final-model column 'CV(...)' and 'cor(...)' rows). CVs are converted
@@ -196,10 +196,9 @@ Karlsson_2009_voriconazole <- function() {
     )                                                                                                  # Karlsson 2009 Table 1 final-model: CV(CL)=52.8, CV(Km)=131, CV(F)=69.7; cor(CL,Km)=-0.685, cor(CL,F)=0.66, cor(Km,F)=-0.646
 
     # Residual error stratified by CYP2C19 metabolizer status. Karlsson
-    # 2009 reports as 'additive on log-concentration', equivalent to
-    # proportional on linear scale.
-    propSd_em   <- 0.573; label("Proportional residual SD for CYP2C19 EMs (fraction)")                  # Karlsson 2009 Table 1 final-model: Residual error (EMs) = 57.3
-    propSd_pmim <- 0.299; label("Proportional residual SD for CYP2C19 HEM/PM (fraction)")               # Karlsson 2009 Table 1 final-model: Residual error (HEMs/PMs) = 29.9
+    # 2009 reports it as 'additive on log-concentration'.
+    expSd_em   <- 0.573; label("Residual SD on the log scale, CYP2C19 EMs (unitless)")                  # Karlsson 2009 Table 1 final-model: Residual error (EMs) = 57.3
+    expSd_pmim <- 0.299; label("Residual SD on the log scale, CYP2C19 HEM/PM (unitless)")               # Karlsson 2009 Table 1 final-model: Residual error (HEMs/PMs) = 29.9
   })
 
   model({
@@ -213,9 +212,9 @@ Karlsson_2009_voriconazole <- function() {
     # disposition parameters scale linearly with body weight (no reference
     # weight normalization, no allometric exponent).
     ka  <- exp(lka)
-    cl_em_per_kg <- exp(lcl + etalcl) * (ALT / 26.5)^e_alt_cl
+    cl_em_per_kg <- exp(lcl + etalcl) * (ALT / 26.5)^cov_alt_cl
     cl_per_kg    <- cl_em_per_kg *
-      (1 + e_cyp2c19_im_cl * CYP2C19_IM + e_cyp2c19_pm_cl * CYP2C19_PM)
+      (1 + cov_cyp2c19_im_cl * CYP2C19_IM + cov_cyp2c19_pm_cl * CYP2C19_PM)
     cl  <- cl_per_kg * WT
     vc  <- exp(lvc) * WT
     q   <- exp(lq)  * WT
@@ -245,9 +244,9 @@ Karlsson_2009_voriconazole <- function() {
     # matching the Karlsson 2009 Km reported in ng/mL.
     Cc <- central / vc
 
-    # CYP2C19-stratified proportional residual error: EMs use propSd_em,
-    # HEM/PM cohort uses propSd_pmim.
-    prop_strat <- propSd_em * (1 - cyp2c19_pmim) + propSd_pmim * cyp2c19_pmim
-    Cc ~ prop(prop_strat)
+    # CYP2C19-stratified log-scale residual SD: EMs use expSd_em,
+    # HEM/PM cohort uses expSd_pmim.
+    expSd_strat <- expSd_em * (1 - cyp2c19_pmim) + expSd_pmim * cyp2c19_pmim
+    Cc ~ lnorm(expSd_strat)
   })
 }

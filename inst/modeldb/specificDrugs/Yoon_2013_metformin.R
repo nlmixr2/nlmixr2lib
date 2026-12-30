@@ -72,9 +72,9 @@ Yoon_2013_metformin <- function() {
     # because variant carriers have LOWER CL/F than wild-type).
     #   V/F = TV(V/F) * (1 + theta_WT * (WT - 70)) * exp(etalvc)
     # with theta_WT = 0.0183.
-    e_snp_oct2_cl  <- -0.248;  label("Fractional shift in CL/F for OCT2-808G>T variant carriers (unitless)")  # Yoon 2013 Table III theta_OCT2 = -0.248 (RSE 15.8%)
-    e_snp_octn1_cl <- -0.234;  label("Fractional shift in CL/F for OCTN1-917C>T variant carriers (unitless)") # Yoon 2013 Table III theta_OCTN1 = -0.234 (RSE 61.1%)
-    e_wt_vc        <-  0.0183; label("Linear slope of V/F on (WT - 70 kg) (1/kg)")                             # Yoon 2013 Table III theta_BW = 0.0183 (RSE 42.8%)
+    cov_snp_oct2_cl  <- -0.248;  label("Fractional shift in CL/F for OCT2-808G>T variant carriers (unitless)")  # Yoon 2013 Table III theta_OCT2 = -0.248 (RSE 15.8%)
+    cov_snp_octn1_cl <- -0.234;  label("Fractional shift in CL/F for OCTN1-917C>T variant carriers (unitless)") # Yoon 2013 Table III theta_OCTN1 = -0.234 (RSE 61.1%)
+    cov_wt_vc        <-  0.0183; label("Linear slope of V/F on (WT - 70 kg) (1/kg)")                             # Yoon 2013 Table III theta_BW = 0.0183 (RSE 42.8%)
 
     # IIV - exponential log-normal between-subject variability on all four
     # structural parameters (Yoon 2013 Methods 'Population Pharmacokinetic
@@ -104,9 +104,9 @@ Yoon_2013_metformin <- function() {
     # effect on V/F is linear-in-deviation centred on 70 kg (see the
     # vignette Assumptions and deviations for the reference-weight choice).
     ka   <- exp(lka   + etalka)
-    cl   <- exp(lcl   + etalcl)   * (1 + e_snp_oct2_cl  * SNP_SLC22A2_808GT) *
-                                    (1 + e_snp_octn1_cl * SNP_SLC22A4_917CT)
-    vc   <- exp(lvc   + etalvc)   * (1 + e_wt_vc * (WT - ref_wt))
+    cl   <- exp(lcl   + etalcl)   * (1 + cov_snp_oct2_cl  * SNP_SLC22A2_808GT) *
+                                    (1 + cov_snp_octn1_cl * SNP_SLC22A4_917CT)
+    vc   <- exp(lvc   + etalvc)   * (1 + cov_wt_vc * (WT - ref_wt))
     tlag <- exp(ltlag + etaltlag)
 
     # 3. Micro-constant

@@ -94,12 +94,12 @@ $$V = \theta_V\frac{WT}{70},\qquad V2 = \theta_{V2}\frac{WT}{70},\qquad Q = \the
 | Structure M2 | two compartments, IV infusion (ADVAN3 TRANS4) | Methods; S1 'Estimation of Pre-specified 2-cmt model' |
 | CL covariate model | equation above | Methods TVCL equation; S1 `$PK` |
 | V, V2, Q scaling | linear on WT/70 for volumes, 0.75 for Q | Methods TVV / TVV2 / TVQ equations; S1 `$PK` |
-| `e_wt_cl`, `e_wt_q` | 0.75, fixed | Methods equations; S1 |
-| `e_wt_vc`, `e_wt_vp` | 1, fixed | Methods equations; S1 |
+| `cov_wt_cl`, `cov_wt_q` | 0.75, fixed | Methods equations; S1 |
+| `cov_wt_vc`, `cov_wt_vp` | 1, fixed | Methods equations; S1 |
 | `tmat50`, `hill_mat` | 55.4 weeks, 3.33, fixed | Methods equation (cited to Rhodin 2009); S1 `HILL = 3.33`, `TM50 = 55.4` |
 | `lcl`, `lvc` | per fit | Tables 3 (M1) and 4 (M2), rows thetaCL, thetaV |
 | `lvp`, `lq` | per fit | Table 4, rows thetaV2, thetaQ |
-| `e_creat_cl`, `e_age_cl` | per fit | Tables 3 and 4, rows thetaSCR, thetaAGE |
+| `cov_creat_cl`, `cov_age_cl` | per fit | Tables 3 and 4, rows thetaSCR, thetaAGE |
 | IIV | SD^2 on the diagonal, r * SD * SD off-diagonal | Tables 3 and 4, rows etaCL, etaCL~etaV, etaV, etaV2, etaQ (see Assumptions) |
 | `IIV structure` | CL-V block; V2 and Q diagonal (M2) | Methods; S1 `$OMEGA BLOCK(2)` then `$OMEGA` |
 | `addSd`, `propSd` | per fit | Tables 3 and 4, rows Add., Prop. |
@@ -141,8 +141,8 @@ from_model <- function(ui) {
     NA_real_
   }
   tibble::tibble(
-    cl = exp(get_th("lcl")), v = exp(get_th("lvc")), scr = get_th("e_creat_cl"),
-    age = get_th("e_age_cl"), v2 = exp(get_th("lvp")), q = exp(get_th("lq")),
+    cl = exp(get_th("lcl")), v = exp(get_th("lvc")), scr = get_th("cov_creat_cl"),
+    age = get_th("cov_age_cl"), v2 = exp(get_th("lvp")), q = exp(get_th("lq")),
     prop = get_th("propSd"), add = get_th("addSd"),
     ecl = sd_eta("etalcl"), corr = corr, ev = sd_eta("etalvc"),
     ev2 = sd_eta("etalvp"), eq = sd_eta("etalq")

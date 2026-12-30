@@ -137,8 +137,8 @@ Arrieta_2021_isavuconazole <- function() {
     # Allometric exponents. Arrieta 2021 Methods writes
     # P_pediatric = P_adults * (WT/70)^x without printing x; Table S2 lists no
     # exponent among the estimates, so the conventional fixed values are used.
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent of (WT/70) on CL, Q3 and Q4 (unitless)") # Methods 'Population PK model' allometric equation; value not printed, conventional 0.75 assumed
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent of (WT/70) on V2, V3 and V4 (unitless)") # Methods 'Population PK model' allometric equation; value not printed, conventional 1 assumed
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent of (WT/70) on CL, Q3 and Q4 (unitless)") # Methods 'Population PK model' allometric equation; value not printed, conventional 0.75 assumed
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent of (WT/70) on V2, V3 and V4 (unitless)") # Methods 'Population PK model' allometric equation; value not printed, conventional 1 assumed
 
     # Inter-individual variability. Table S2 'Variability (%)' reports each
     # IIV as a CV%. Its SE column is on the variance scale and matches
@@ -152,16 +152,16 @@ Arrieta_2021_isavuconazole <- function() {
 
     # Residual error. Table S2 reports 'Residual error sigma^2' = 40.86 under
     # the Variability (%) heading, with SE 0.00934 and 6% RSE: 0.00934 /
-    # 0.4086^2 = 5.6%, so 40.86 is the SD in percent. Figure S2 goodness-of-fit
-    # plots are on log concentration (log-transform-both-sides), i.e. an
-    # additive error on the log scale, encoded as proportional in linear space.
+    # 0.4086^2 = 5.6%, so 40.86 is the SD in percent. Neither the paper nor the
+    # supplement states an error model or a data transform (Figure S2 has log
+    # axes). Encoded as proportional.
     propSd <- 0.4086; label("Proportional residual error (fraction)") # Table S2: Residual error = 40.86%
   })
 
   model({
     # Allometric size scaling, reference 70 kg (Methods, allometric equation).
-    wt_cl_q <- (WT / 70)^e_wt_cl_q
-    wt_vc_vp <- (WT / 70)^e_wt_vc_vp
+    wt_cl_q <- (WT / 70)^cov_wt_cl_q
+    wt_vc_vp <- (WT / 70)^cov_wt_vc_vp
 
     cl <- exp(lcl + etalcl) * wt_cl_q
     vc <- exp(lvc) * wt_vc_vp

@@ -77,10 +77,10 @@ printed digit and supplies additional significant figures.
 | `lmtt` | `log(1.07437)` h | Table 2 "Mean transit time, MTT (h)" 1.07 (95% CI 0.771-1.32); control stream `$THETA 7` |
 | `lntr` (N transit) | `fixed(log(20))` | Table 2 "Number of transit compartments, NN" 20 (fixed); control stream `$THETA 13 = 20 FIX` |
 | `lfdepot` (F) | `fixed(log(1))` | Table 2 "Bioavailability, F" 1 (fixed); control stream `$THETA 4 = 1 FIX` |
-| `e_ffm_cl` | `fixed(0.75)` | Methods, "allometric scaling of clearance (with a fixed exponent of 0.75)"; control stream `ALLMCL_FFM = (FFM/39.4)**0.75` |
-| `e_ffm_vc` | `fixed(1)` | Methods, "volume of distribution (with a fixed exponent of 1)"; control stream `ALLMV_FFM = (FFM/39.4)` |
-| `e_preg_cl` | `0.380866` | Table 2 "Effect of pregnancy on CL (%)" +38.1 (95% CI +23.4 to +57.1); control stream `IF (PREGNANT.EQ.1) preg_CL = 1 + THETA(12)`, `$THETA 12` |
-| `e_creat_cl` | `-0.366504` | Table 2 "Effect of serum creatinine on CL (power exponent)" -0.367 (95% CI -0.493 to -0.104); Methods equation (supplementary inline equation `m001`); control stream `$THETA 15` |
+| `cov_ffm_cl` | `fixed(0.75)` | Methods, "allometric scaling of clearance (with a fixed exponent of 0.75)"; control stream `ALLMCL_FFM = (FFM/39.4)**0.75` |
+| `cov_ffm_vc` | `fixed(1)` | Methods, "volume of distribution (with a fixed exponent of 1)"; control stream `ALLMV_FFM = (FFM/39.4)` |
+| `cov_preg_cl` | `0.380866` | Table 2 "Effect of pregnancy on CL (%)" +38.1 (95% CI +23.4 to +57.1); control stream `IF (PREGNANT.EQ.1) preg_CL = 1 + THETA(12)`, `$THETA 12` |
+| `cov_creat_cl` | `-0.366504` | Table 2 "Effect of serum creatinine on CL (power exponent)" -0.367 (95% CI -0.493 to -0.104); Methods equation (supplementary inline equation `m001`); control stream `$THETA 15` |
 | `etalcl` | `0.0489868` | Table 2 "Between-subject variability, CL" 22.1% (95% CI 17.1-28.3); control stream `$OMEGA 1` |
 | `etaiov_mtt_1..4` | `0.211291` | Table 2 "Between-occasion variability, MTT" 45.9% (95% CI 30.5-70.3); control stream `$OMEGA 21` + 3x `SAME` |
 | `etaiov_ka_1..4` | `0.732947` | Table 2 "Between-occasion variability, Ka" 85.6% (95% CI 61.7-119); control stream `$OMEGA 17` + 3x `SAME` |
@@ -90,7 +90,7 @@ printed digit and supplies additional significant figures.
 | `propSd` | `0.0733236` | Table 2 "Proportional error (%)" 7.33 (95% CI 6.49-8.10); control stream `$THETA 5` |
 | Transit input rate | `transit(ntr, mtt, fbio)` | Control stream `PIZZA`/`TRANSIT` block with `KTR = (NN+1)/MTT`, citing Savic 2007; supplementary Fig. S1 |
 | Dose enters via transit only | no `f(depot)` line | Control stream `F1 = 0`; under rxUi the bolus is not separately added, so no explicit suppression is needed (see Errata) |
-| CL covariate model | `(FFM/39.4)^0.75 * (1 + e_preg_cl*PREG) * (CREAT/56.2)^e_creat_cl` | Control stream `TVCL = THETA(1)*ALLMCL_FFM*preg_CL*CR_CL` |
+| CL covariate model | `(FFM/39.4)^0.75 * (1 + cov_preg_cl*PREG) * (CREAT/56.2)^cov_creat_cl` | Control stream `TVCL = THETA(1)*ALLMCL_FFM*preg_CL*CR_CL` |
 | Residual error | `add(addSd) + prop(propSd)` | Control stream `W = SQRT(ADD**2 + PROP**2)` |
 | Reference FFM / creatinine | 39.4 kg / 56.2 umol/L | Table 2 footnote *b*; control stream `TVFFM = 39.4`, `MEDCREAT = 56.2` |
 
@@ -341,7 +341,7 @@ stopifnot(max(abs(id_check$pct_diff)) < 0.5)
 By 14 h after the dose the transit chain and the depot are empty (`ktr` =
 21/1.07 = 19.6 /h; depot half-life ln2/1.59 = 0.44 h), so the decline is
 mono-exponential with rate `kel = CL/Vc`. Regressing `log(Cc)` on time over
-14-24 h post-dose therefore tests `lvc` and the volume exponent `e_ffm_vc`,
+14-24 h post-dose therefore tests `lvc` and the volume exponent `cov_ffm_vc`,
 which the AUC identity above cannot see.
 
 ```{r terminal-slope}

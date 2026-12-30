@@ -108,15 +108,15 @@ FDA_2004_clofarabine_sponsor <- function() {
     lvp <- log(94.5)
     label("Peripheral volume V2 for a 40 kg patient (L)") # Table PM2 (p. 83): V2 = 94.5 +/- 9.80 x (Weight/40 kg)^1.00
 
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of (WT/40) on CL (unitless)") # Table PM2 (p. 83): exponent 0.75, no SE (weight included a priori, Results I)
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of (WT/40) on V1 (unitless)") # Table PM2 (p. 83): exponent 1.00, no SE
-    e_wt_q <- fixed(0.75)
+    cov_wt_q <- fixed(0.75)
     label("Allometric exponent of (WT/40) on Q2 (unitless)") # Table PM2 (p. 83): exponent 0.75, no SE
-    e_wt_vp <- fixed(1)
+    cov_wt_vp <- fixed(1)
     label("Allometric exponent of (WT/40) on V2 (unitless)") # Table PM2 (p. 83): exponent 1.00, no SE
-    e_wbc_vc <- 0.128
+    cov_wbc_vc <- 0.128
     label("Power exponent of (WBC/10) on V1 (unitless)") # Table PM2 (p. 83): exponent 0.128 +/- 0.0316
 
     # Log-normal IIV; Table PM2 prints the variability as a percentage. The
@@ -134,10 +134,10 @@ FDA_2004_clofarabine_sponsor <- function() {
     label("Additive residual error SD (ng/mL)") # Table PM2 footnote (p. 83): 'Additive, 0.00001 Fixed'; sqrt(0.00001)
   })
   model({
-    cl <- exp(lcl + etalcl) * (WT / 40)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 40)^e_wt_vc * (WBC / 10)^e_wbc_vc
-    q <- exp(lq + etalq) * (WT / 40)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT / 40)^e_wt_vp
+    cl <- exp(lcl + etalcl) * (WT / 40)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 40)^cov_wt_vc * (WBC / 10)^cov_wbc_vc
+    q <- exp(lq + etalq) * (WT / 40)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT / 40)^cov_wt_vp
 
     kel <- cl / vc
     k12 <- q / vc

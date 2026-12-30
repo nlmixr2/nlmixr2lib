@@ -19,7 +19,7 @@ MarquezMegias_2023_adalimumab <- function() {
       units = "g/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect on CL/F using mean-normalization (ALB/3.77)^e_alb_cl per Marquez-Megias 2023 Equation (3) and supplementary Figure S1. Reference 3.77 g/dL is the mean albumin in the studied population (paper text following Equation (3); Table 1 reports the median 3.86 g/dL). Time-varying per Methods (missing values imputed with the patient's own mean).",
+      notes = "Power effect on CL/F using mean-normalization (ALB/3.77)^cov_alb_cl per Marquez-Megias 2023 Equation (3) and supplementary Figure S1. Reference 3.77 g/dL is the mean albumin in the studied population (paper text following Equation (3); Table 1 reports the median 3.86 g/dL). Time-varying per Methods (missing values imputed with the patient's own mean).",
       source_name = "ALB"
     ),
     ADA_POS = list(
@@ -27,7 +27,7 @@ MarquezMegias_2023_adalimumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (AAA-negative)",
-      notes = "Categorical effect on CL/F: CL/F = CL/F_pop * (1 + ADA_POS * e_ada_cl). e_ada_cl = 4.5 was fixed to the reference (Ternant 2015) value because only 9/54 patients (16.7%) were AAA-positive (paper Section 3.2). A patient is AAA-positive if titres exceed 10 ng/mL on at least one occasion (Methods Section 2.2). Source paper labels this covariate 'AAA'; renamed to canonical ADA_POS per inst/references/covariate-columns.md.",
+      notes = "Categorical effect on CL/F: CL/F = CL/F_pop * (1 + ADA_POS * cov_ada_cl). cov_ada_cl = 4.5 was fixed to the reference (Ternant 2015) value because only 9/54 patients (16.7%) were AAA-positive (paper Section 3.2). A patient is AAA-positive if titres exceed 10 ng/mL on at least one occasion (Methods Section 2.2). Source paper labels this covariate 'AAA'; renamed to canonical ADA_POS per inst/references/covariate-columns.md.",
       source_name = "AAA"
     )
   )
@@ -62,11 +62,11 @@ MarquezMegias_2023_adalimumab <- function() {
     lvc <- log(7.76);           label("Apparent volume of distribution V/F (L)")                                                  # Marquez-Megias 2023 Table 3 (Final model)
 
     # Covariate effects on CL/F - Equation (3) of Marquez-Megias 2023:
-    #   CL/F = CL/F_pop * (1 + AAA * e_ada_cl) * (ALB / 3.77)^e_alb_cl
+    #   CL/F = CL/F_pop * (1 + AAA * cov_ada_cl) * (ALB / 3.77)^cov_alb_cl
     # AAA effect (multiplier in 1 + AAA*coef) was fixed to the reference
     # model value because only 9/54 patients were AAA-positive.
-    e_ada_cl <- fixed(4.5);     label("AAA multiplicative effect on CL/F, applied as 1 + ADA_POS * e_ada_cl; Ternant 2015 reference value (fraction)") # Marquez-Megias 2023 Section 3.2 (text), Table 3 (Reference Model column reports 4.5)
-    e_alb_cl <- -2.33;          label("Power exponent of albumin on CL/F; (ALB/3.77)^e_alb_cl, ALB in g/dL (unitless)")                          # Marquez-Megias 2023 Table 3 (Final model)
+    cov_ada_cl <- fixed(4.5);     label("AAA multiplicative effect on CL/F, applied as 1 + ADA_POS * cov_ada_cl; Ternant 2015 reference value (fraction)") # Marquez-Megias 2023 Section 3.2 (text), Table 3 (Reference Model column reports 4.5)
+    cov_alb_cl <- -2.33;          label("Power exponent of albumin on CL/F; (ALB/3.77)^cov_alb_cl, ALB in g/dL (unitless)")                          # Marquez-Megias 2023 Table 3 (Final model)
 
     # Inter-individual variability. Table 3 reports IIV_CL/F = 0.667 and
     # IIV_V/F = 0.477. Monolix's default population-parameter table prints
@@ -91,13 +91,13 @@ MarquezMegias_2023_adalimumab <- function() {
     # Individual PK parameters for the reference patient (mean albumin
     # 3.77 g/dL, AAA-negative). Covariate forms per Equation (3) of
     # Marquez-Megias 2023 / supplementary Figure S1 Monolix code:
-    #   CL/F = CL/F_pop * (1 + AAA * e_ada_cl) * (alb_gdL / 3.77)^e_alb_cl
+    #   CL/F = CL/F_pop * (1 + AAA * cov_ada_cl) * (alb_gdL / 3.77)^cov_alb_cl
     #   V/F  = V/F_pop
     #   ka   = ka_pop
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) *
-      (1 + ADA_POS * e_ada_cl) *
-      (alb_gdL / 3.77)^e_alb_cl
+      (1 + ADA_POS * cov_ada_cl) *
+      (alb_gdL / 3.77)^cov_alb_cl
     vc <- exp(lvc + etalvc)
 
     kel <- cl / vc

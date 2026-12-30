@@ -52,8 +52,8 @@ place.
 | `lvc` (V1)                      | log(17.6) L       | Martial 2017 Table 2 (V1 = 17.6 [RSE 14%])   |
 | `lq`  (Q)                       | log(0.363) L/h    | Martial 2017 Table 2 (Q = 0.363 [RSE 20%])   |
 | `lvp` (V2)                      | log(3.63) L       | Martial 2017 Table 2 (V2 = 3.63 [RSE 8%])    |
-| `e_wt_cl` / `e_wt_q`            | 0.75 (fixed)      | Martial 2017 Section 2.4 (Methods)           |
-| `e_wt_vc` / `e_wt_vp`           | 1 (fixed)         | Martial 2017 Section 2.4 (Methods)           |
+| `cov_wt_cl` / `cov_wt_q`            | 0.75 (fixed)      | Martial 2017 Section 2.4 (Methods)           |
+| `cov_wt_vc` / `cov_wt_vp`           | 1 (fixed)         | Martial 2017 Section 2.4 (Methods)           |
 | Reference weight                | 70 kg             | Martial 2017 Section 2.4 (Methods)           |
 | `etalcl` (IIV CL)               | 40.1% CV          | Martial 2017 Table 2 (IIV CL = 40.1% CV)     |
 | `etalvc` (IIV V1)               | 73.2% CV          | Martial 2017 Table 2 (IIV V1 = 73.2% CV)     |

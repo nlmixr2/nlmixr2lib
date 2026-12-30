@@ -72,16 +72,16 @@ naming its origin. They are collected here for review.
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `lvc` | 2.459 | Table 3, `theta_V1` (SE 0.0189); untransformed 11.70 L |
-| `e_tbw_vc` | 0.931 | Table 3, `theta_V2` (SE 0.0233, p < 0.001) |
-| `e_tinf_vc` | 0.226 | Table 3, `theta_V3` (SE 0.0356, p < 0.001) |
+| `cov_tbw_vc` | 0.931 | Table 3, `theta_V2` (SE 0.0233, p < 0.001) |
+| `cov_tinf_vc` | 0.226 | Table 3, `theta_V3` (SE 0.0356, p < 0.001) |
 | `lkel` | -1.007 | Table 3, `theta_k1` (SE 0.0329); untransformed 0.365 1/h |
-| `e_tbw_kel` | -0.189 | Table 3, `theta_k2` (SE 0.0411, p < 0.001) |
-| `e_fmat_kel` | 0.697 | Table 3, `theta_k3` (SE 0.2001, p < 0.001) |
-| `e_alb_kel` | 0.331 | Table 3, `theta_k4` (SE 0.1073, p = 0.001) |
-| `e_all_kel` | -0.210 | Table 3, `theta_k5` (SE 0.0592, p < 0.001) |
-| `e_tinf_kel` | -0.161 | Table 3, `theta_k6` (SE 0.0420, p < 0.001) |
+| `cov_tbw_kel` | -0.189 | Table 3, `theta_k2` (SE 0.0411, p < 0.001) |
+| `cov_fmat_kel` | 0.697 | Table 3, `theta_k3` (SE 0.2001, p < 0.001) |
+| `cov_alb_kel` | 0.331 | Table 3, `theta_k4` (SE 0.1073, p = 0.001) |
+| `cov_all_kel` | -0.210 | Table 3, `theta_k5` (SE 0.0592, p < 0.001) |
+| `cov_tinf_kel` | -0.161 | Table 3, `theta_k6` (SE 0.0420, p < 0.001) |
 | `kel_exp_famp` | -0.167 | Table 3, `theta_dk1` (SE 0.0191) |
-| `e_hlhxlp_kel_exp_famp` | -0.145 | Table 3, `theta_dk2` (SE 0.0540, p = 0.0035) |
+| `cov_hlhxlp_kel_exp_famp` | -0.145 | Table 3, `theta_dk2` (SE 0.0540, p = 0.0035) |
 | `lkel_exp_kdes` | -2.965 | Table 3, `theta_kappa_k` (SE 0.1094); untransformed 0.0516 1/h |
 | `etalvc` | 0.029 | Table 3, IIV block, Omega^2 of ln(V) (Omega 0.169, shrinkage 5.5%) |
 | `etalkel` | 0.033 | Table 3, IIV block, Omega^2 of ln(k) (Omega 0.182, shrinkage 12.5%) |

@@ -54,9 +54,9 @@ Takechi_2018_propranolol <- function() {
     lka <- fixed(log(1.03)); label("First-order oral absorption rate (1/h)")                     # Table 2 ka  = 1.03 fixed (calculated from tmax equation using upstream parameters)
 
     # ---- Fixed structural covariate exponents (Takechi 2018 Table 2) ----
-    e_wt_cl  <- fixed(0.75); label("Allometric exponent of body weight on apparent oral clearance (unitless)") # Table 2 Power_WT for CL/F = 0.75 fixed (theoretical allometric)
-    e_wt_vc  <- fixed(1);    label("Allometric exponent of body weight on apparent volume of distribution (unitless)") # Table 2 Power_WT for V/F = 1 fixed (theoretical allometric)
-    e_pna_cl <- fixed(1);    label("Postnatal-age power exponent on apparent oral clearance (unitless)") # Table 2 Power_AGE for CL/F = 1 fixed via backward elimination
+    cov_wt_cl  <- fixed(0.75); label("Allometric exponent of body weight on apparent oral clearance (unitless)") # Table 2 Power_WT for CL/F = 0.75 fixed (theoretical allometric)
+    cov_wt_vc  <- fixed(1);    label("Allometric exponent of body weight on apparent volume of distribution (unitless)") # Table 2 Power_WT for V/F = 1 fixed (theoretical allometric)
+    cov_pna_cl <- fixed(1);    label("Postnatal-age power exponent on apparent oral clearance (unitless)") # Table 2 Power_AGE for CL/F = 1 fixed via backward elimination
 
     # ---- IIV (Takechi 2018 Table 2, "IIV CL/F (%) = 76.9 (29.3)") ----
     # NONMEM exponential variance: omega^2 = log(CV^2 + 1) for lognormal CV%
@@ -72,8 +72,8 @@ Takechi_2018_propranolol <- function() {
     # CL/F (L/h) = 9.34 * (body weight / 6.115)^0.75 * (postnatal age / 113) * exp(eta_CL)
     # V/F  (L)   = 146  * (body weight / 6.115)
     # ka   (1/h) = 1.03
-    cl <- exp(lcl + etalcl) * (WT / 6.115)^e_wt_cl * (PNA / 113)^e_pna_cl
-    vc <- exp(lvc)          * (WT / 6.115)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 6.115)^cov_wt_cl * (PNA / 113)^cov_pna_cl
+    vc <- exp(lvc)          * (WT / 6.115)^cov_wt_vc
     ka <- exp(lka)
 
     # ---- Micro-constants ----

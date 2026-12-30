@@ -56,14 +56,14 @@ The same information is available programmatically via
 | `lvp` | log(58.6) L | Table 3 'V2/F' |
 | `ld1` | log(2.17) h | Table 3 'Td' |
 | `lfdepot` | fixed(log(1)) | Table 3 'F' = 1 (fixed); Eq. 3 theta_F |
-| `e_dose_fdepot` | fixed(0.129) | Table 3 'Alpha' (fixed); Eq. 3 |
-| `e_meal_predose_4h_ka` | -1.71 | Table 3 'Ka ~ Food1' |
-| `e_fed_highfat_ka` | -2.40 | Table 3 'Ka ~ Food2' |
-| `e_meal_predose_4h_fdepot` | -0.341 | Table 3 'F ~ Food1' |
-| `e_fed_highfat_fdepot` | -0.485 | Table 3 'F ~ Food2' |
-| `e_sexf_cl` | -0.251 | Table 3 'CL/F ~ Female' |
-| `e_alt_cl` | -0.0950 | Table 3 'CL/F ~ ALT'; median 31.6 IU/L from Table 2 and Results |
-| `e_hcv_pos_d1` | -0.416 | Table 3 'Td ~ Patient' |
+| `cov_dose_fdepot` | fixed(0.129) | Table 3 'Alpha' (fixed); Eq. 3 |
+| `cov_meal_predose_4h_ka` | -1.71 | Table 3 'Ka ~ Food1' |
+| `cov_fed_highfat_ka` | -2.40 | Table 3 'Ka ~ Food2' |
+| `cov_meal_predose_4h_fdepot` | -0.341 | Table 3 'F ~ Food1' |
+| `cov_fed_highfat_fdepot` | -0.485 | Table 3 'F ~ Food2' |
+| `cov_sexf_cl` | -0.251 | Table 3 'CL/F ~ Female' |
+| `cov_alt_cl` | -0.0950 | Table 3 'CL/F ~ ALT'; median 31.6 IU/L from Table 2 and Results |
+| `cov_hcv_pos_d1` | -0.416 | Table 3 'Td ~ Patient' |
 | `etalcl`, `etalvc` block | SD 0.485, 0.736; correlation 0.565 | Table 3 'Random effect'; see 'IIV scale' below |
 | `propSd` | 0.305 | Table 3 'sigma' |
 | Covariate forms | exponential categorical, median-normalised power | Eq. 4, Eq. 5 |

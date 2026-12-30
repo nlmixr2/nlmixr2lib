@@ -121,11 +121,11 @@ vanIersel_2018_posaconazole <- function() {
     # respective typical-value parameters. The NONMEM .lst file was not
     # available; the (1 + theta * cov) form is the convention used here
     # and is documented in the vignette Assumptions and deviations.
-    e_wt_fdepot          <- -1.03;   label("Allometric power exponent of body weight on relative bioavailability F1; F1 ~ (WT/74.9)^e_wt_fdepot (unitless)")  # van Iersel 2018 Table 2: 'Body wt on F1' = -1.03, RSE 8.91%
-    e_md_cl              <-  0.750;  label("Multiplicative effect of MULTI_DOSE_PT on apparent clearance CL/F; CL ~ (1 + e_md_cl * MULTI_DOSE_PT) (unitless)")  # van Iersel 2018 Table 2: 'Dosing regimen on CL' = 0.750, RSE 5.87%
-    e_formposaab_fdepot  <-  0.247;  label("Multiplicative effect of FORM_POSA_AB on relative bioavailability F1; F1 ~ (1 + e_formposaab_fdepot * FORM_POSA_AB) (unitless)")  # van Iersel 2018 Table 2: 'Tablet formulation A/B on F1' = 0.247, RSE 21.5%
-    e_fed_ka             <-  0.530;  label("Multiplicative effect of FED on first-order absorption rate ka; ka ~ (1 + e_fed_ka * FED) (unitless)")  # van Iersel 2018 Table 2: 'Food intake on ka' = 0.530, RSE 17.3%
-    e_dis_mds_aml_fdepot <- -0.165;  label("Multiplicative effect of DIS_MDS_AML on relative bioavailability F1; F1 ~ (1 + e_dis_mds_aml_fdepot * DIS_MDS_AML) (unitless)")  # van Iersel 2018 Table 2: 'AML/MDS on F1' = -0.165, RSE 25.8%
+    cov_wt_fdepot          <- -1.03;   label("Allometric power exponent of body weight on relative bioavailability F1; F1 ~ (WT/74.9)^cov_wt_fdepot (unitless)")  # van Iersel 2018 Table 2: 'Body wt on F1' = -1.03, RSE 8.91%
+    cov_md_cl              <-  0.750;  label("Multiplicative effect of MULTI_DOSE_PT on apparent clearance CL/F; CL ~ (1 + cov_md_cl * MULTI_DOSE_PT) (unitless)")  # van Iersel 2018 Table 2: 'Dosing regimen on CL' = 0.750, RSE 5.87%
+    cov_formposaab_fdepot  <-  0.247;  label("Multiplicative effect of FORM_POSA_AB on relative bioavailability F1; F1 ~ (1 + cov_formposaab_fdepot * FORM_POSA_AB) (unitless)")  # van Iersel 2018 Table 2: 'Tablet formulation A/B on F1' = 0.247, RSE 21.5%
+    cov_fed_ka             <-  0.530;  label("Multiplicative effect of FED on first-order absorption rate ka; ka ~ (1 + cov_fed_ka * FED) (unitless)")  # van Iersel 2018 Table 2: 'Food intake on ka' = 0.530, RSE 17.3%
+    cov_dis_mds_aml_fdepot <- -0.165;  label("Multiplicative effect of DIS_MDS_AML on relative bioavailability F1; F1 ~ (1 + cov_dis_mds_aml_fdepot * DIS_MDS_AML) (unitless)")  # van Iersel 2018 Table 2: 'AML/MDS on F1' = -0.165, RSE 25.8%
 
     # Inter-individual variability. van Iersel 2018 Table 2 reports IIV
     # as CV%; convert to log-scale variance via omega^2 = log(1 + CV^2)
@@ -162,9 +162,9 @@ vanIersel_2018_posaconazole <- function() {
     # ====================================================================
     # 2. Individual PK parameters
     # ====================================================================
-    cl <- exp(lcl + etalcl) * (1 + e_md_cl * MULTI_DOSE_PT)
+    cl <- exp(lcl + etalcl) * (1 + cov_md_cl * MULTI_DOSE_PT)
     vc <- exp(lvc)
-    ka <- exp(lka + etalka) * (1 + e_fed_ka * FED)
+    ka <- exp(lka + etalka) * (1 + cov_fed_ka * FED)
 
     # D1 borrows its individual-level deviation from etalka via
     # cor_kad1 (van Iersel 2018 Methods 'Covariate model').
@@ -174,9 +174,9 @@ vanIersel_2018_posaconazole <- function() {
     # effects (allometric on WT, additive shifts on FORM_POSA_AB and
     # DIS_MDS_AML).
     fdepot <- exp(lfdepot + etalfdepot) *
-              wt_ratio^e_wt_fdepot *
-              (1 + e_formposaab_fdepot * FORM_POSA_AB) *
-              (1 + e_dis_mds_aml_fdepot * DIS_MDS_AML)
+              wt_ratio^cov_wt_fdepot *
+              (1 + cov_formposaab_fdepot * FORM_POSA_AB) *
+              (1 + cov_dis_mds_aml_fdepot * DIS_MDS_AML)
 
     # ====================================================================
     # 3. Micro-constants

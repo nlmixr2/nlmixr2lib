@@ -134,11 +134,11 @@ FDA_2022_upadacitinib <- function() {
     ld2 <- log(4.90)
     label("Duration of the zero-order input into the central compartment (h)") # Table 91 'Zero-Order Infusion Duration (h)' = 4.90 (95% CI 4.66-5.16)
 
-    e_crcl_cl <- 0.249
+    cov_crcl_cl <- 0.249
     label("Power exponent of creatinine clearance on CL/F (unitless)") # Table 91 'Creatinine Clearance on CL/F' = 0.249 (95% CI 0.140-0.358)
-    e_sexf_cl <- -0.181
+    cov_sexf_cl <- -0.181
     label("Log-scale effect of female sex on CL/F (unitless)") # Table 91 'Sex on CL/F' = -0.181 (95% CI -0.252 to -0.110)
-    e_dis_atopic_dermatitis_cl <- -0.160
+    cov_dis_atopic_dermatitis_cl <- -0.160
     label("Log-scale effect of atopic dermatitis on CL/F (unitless)") # Table 91 'AD on CL/F' = -0.160 (95% CI -0.282 to -0.0379)
 
     # Table 91 footnote ***: '%ISV was calculated as SQRT(omega^2) x 100', so
@@ -163,9 +163,9 @@ FDA_2022_upadacitinib <- function() {
 
     cl <- exp(
       lcl + etalcl +
-        e_crcl_cl * log(CRCL / ref_crcl) +
-        e_sexf_cl * SEXF +
-        e_dis_atopic_dermatitis_cl * DIS_ATOPIC_DERMATITIS
+        cov_crcl_cl * log(CRCL / ref_crcl) +
+        cov_sexf_cl * SEXF +
+        cov_dis_atopic_dermatitis_cl * DIS_ATOPIC_DERMATITIS
     )
     vc <- exp(lvc + etalvc)
     q <- exp(lq)

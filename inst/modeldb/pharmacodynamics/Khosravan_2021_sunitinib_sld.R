@@ -127,15 +127,15 @@ Khosravan_2021_sunitinib_sld <- function() {
     lvc <- fixed(log(3160)); label("Sunitinib apparent central volume Vc/F, typical value (L)") # Table 2 sunitinib 'Vc/F' = 3160 (2952-3367); Eq. 3
     lvp <- fixed(log(348)); label("Sunitinib apparent peripheral volume Vp/F (L)") # Table 2 sunitinib 'Vp/F' = 348 (274-422)
     lq <- fixed(log(1.05)); label("Sunitinib apparent intercompartmental clearance Q/F (L/h)") # Table 2 sunitinib 'Q/F' = 1.05 (0.678-1.42)
-    e_age_cl <- fixed(-0.00578); label("Linear coefficient of (AGE - 55) on sunitinib CL/F (1/year)") # Eq. 2: 1 - 0.00578 x (AGE - 55) - ...
-    e_age2_cl <- fixed(-0.000269); label("Quadratic coefficient of (AGE - 55)^2 on sunitinib CL/F (1/year^2)") # Eq. 2: ... - 0.000269 x (AGE - 55)^2
-    e_ecog0_cl <- fixed(-0.0973); label("Fractional change in sunitinib CL/F for baseline ECOG PS 0 (unitless)") # Eq. 2: (1 - 0.0973 x BEC0)
-    e_race_asian_cl <- fixed(-0.185); label("Fractional change in sunitinib CL/F for Asian race (unitless)") # Eq. 2: (1 - 0.185 x RAC_Asian)
-    e_sexf_cl <- fixed(-0.169); label("Fractional change in sunitinib CL/F for females (unitless)") # Eq. 2: (1 - 0.169 x SEX_F)
-    e_tum_solid_cl <- fixed(-0.274); label("Fractional change in sunitinib CL/F for non-GIST solid tumours (unitless)") # Eq. 2: (1 - 0.274 x TUM_Solid)
-    e_age_vc <- fixed(0.295); label("Power exponent of AGE/55 on sunitinib Vc/F (unitless)") # Eq. 3: (AGE/55)^0.295
-    e_bsa_vc <- fixed(1.05); label("Power exponent of BSA/1.81 on sunitinib Vc/F (unitless)") # Eq. 3: (BBSA/1.81)^1.05
-    e_tum_solid_vc <- fixed(-0.299); label("Fractional change in sunitinib Vc/F for non-GIST solid tumours (unitless)") # Eq. 3: (1 - 0.299 x TUM_Solid)
+    cov_age_cl <- fixed(-0.00578); label("Linear coefficient of (AGE - 55) on sunitinib CL/F (1/year)") # Eq. 2: 1 - 0.00578 x (AGE - 55) - ...
+    cov_age2_cl <- fixed(-0.000269); label("Quadratic coefficient of (AGE - 55)^2 on sunitinib CL/F (1/year^2)") # Eq. 2: ... - 0.000269 x (AGE - 55)^2
+    cov_ecog0_cl <- fixed(-0.0973); label("Fractional change in sunitinib CL/F for baseline ECOG PS 0 (unitless)") # Eq. 2: (1 - 0.0973 x BEC0)
+    cov_race_asian_cl <- fixed(-0.185); label("Fractional change in sunitinib CL/F for Asian race (unitless)") # Eq. 2: (1 - 0.185 x RAC_Asian)
+    cov_sexf_cl <- fixed(-0.169); label("Fractional change in sunitinib CL/F for females (unitless)") # Eq. 2: (1 - 0.169 x SEX_F)
+    cov_tum_solid_cl <- fixed(-0.274); label("Fractional change in sunitinib CL/F for non-GIST solid tumours (unitless)") # Eq. 2: (1 - 0.274 x TUM_Solid)
+    cov_age_vc <- fixed(0.295); label("Power exponent of AGE/55 on sunitinib Vc/F (unitless)") # Eq. 3: (AGE/55)^0.295
+    cov_bsa_vc <- fixed(1.05); label("Power exponent of BSA/1.81 on sunitinib Vc/F (unitless)") # Eq. 3: (BBSA/1.81)^1.05
+    cov_tum_solid_vc <- fixed(-0.299); label("Fractional change in sunitinib Vc/F for non-GIST solid tumours (unitless)") # Eq. 3: (1 - 0.299 x TUM_Solid)
 
     # IIV: Table 2 reports intersubject variability as CV%; omega^2 = log(1 + CV^2)
     etalcl ~ fixed(0.12766) # Table 2 sunitinib intersubject variability 'CL/F' = 36.9%
@@ -148,10 +148,10 @@ Khosravan_2021_sunitinib_sld <- function() {
     lemax <- fixed(log(1)); label("Maximum fractional inhibition of the SLD input kin Emax (unitless)") # Table 3 SLD 'Emax (theta3)' = 1 (FIXED)
     lec50 <- log(162); label("Sunitinib concentration at half-maximal inhibition EC50 (ng/mL)") # Table 3 SLD 'EC50 (theta4), ng/mL' = 162 (69.7, 254)
     lktol <- log(0.0000447); label("Tolerance rate constant ktol on kout (1/h)") # Table 3 SLD 'ktol (theta5), h-1' = 0.0000447 (0.0000226, 0.0000668)
-    e_ecog0_rbase <- 0.306; label("Fractional change in baseline SLD for ECOG PS 0 (unitless)") # Table 3 'thetaBEC(BASE)' = 0.306; Eq. 6: (1 + 0.306 x BEC0)
-    e_regi_cdd_rbase <- -0.403; label("Fractional change in baseline SLD for continuous daily dosing (unitless)") # Table 3 'thetaSCH(BASE)' = -0.403; Eq. 6: (1 - 0.403 x SCH_CDD)
-    e_wt_rbase <- 0.513; label("Power exponent of WT/71.2 on baseline SLD (unitless)") # Table 3 'thetaBWT(BASE)' = 0.513; Eq. 6: (BWT/71.2)^0.513
-    e_tum_sld_kout <- -0.509; label("Power exponent of baseline SLD/20.4 cm on kout (unitless)") # Table 3 'thetaBSLD(kout)' = -0.509; Eq. 7: (BSLD/20.4)^-0.509
+    cov_ecog0_rbase <- 0.306; label("Fractional change in baseline SLD for ECOG PS 0 (unitless)") # Table 3 'thetaBEC(BASE)' = 0.306; Eq. 6: (1 + 0.306 x BEC0)
+    cov_regi_cdd_rbase <- -0.403; label("Fractional change in baseline SLD for continuous daily dosing (unitless)") # Table 3 'thetaSCH(BASE)' = -0.403; Eq. 6: (1 - 0.403 x SCH_CDD)
+    cov_wt_rbase <- 0.513; label("Power exponent of WT/71.2 on baseline SLD (unitless)") # Table 3 'thetaBWT(BASE)' = 0.513; Eq. 6: (BWT/71.2)^0.513
+    cov_tum_sld_kout <- -0.509; label("Power exponent of baseline SLD/20.4 cm on kout (unitless)") # Table 3 'thetaBSLD(kout)' = -0.509; Eq. 7: (BSLD/20.4)^-0.509
 
     # IIV: Table 3 reports intersubject variability as CV%; omega^2 = log(1 + CV^2)
     etalrbase ~ 0.33516 # Table 3 SLD 'BASE' intersubject variability = 63.1%
@@ -168,13 +168,13 @@ Khosravan_2021_sunitinib_sld <- function() {
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag)
     cl <- exp(lcl + etalcl) *
-      (1 + e_age_cl * (AGE - 55) + e_age2_cl * (AGE - 55)^2) *
-      (1 + e_ecog0_cl * (1 - ECOG_GE1)) *
-      (1 + e_race_asian_cl * RACE_ASIAN) *
-      (1 + e_sexf_cl * SEXF) *
-      (1 + e_tum_solid_cl * (1 - TUMTP_GIST))
-    vc <- exp(lvc + etalvc) * (AGE / 55)^e_age_vc * (BSA / 1.81)^e_bsa_vc *
-      (1 + e_tum_solid_vc * (1 - TUMTP_GIST))
+      (1 + cov_age_cl * (AGE - 55) + cov_age2_cl * (AGE - 55)^2) *
+      (1 + cov_ecog0_cl * (1 - ECOG_GE1)) *
+      (1 + cov_race_asian_cl * RACE_ASIAN) *
+      (1 + cov_sexf_cl * SEXF) *
+      (1 + cov_tum_solid_cl * (1 - TUMTP_GIST))
+    vc <- exp(lvc + etalvc) * (AGE / 55)^cov_age_vc * (BSA / 1.81)^cov_bsa_vc *
+      (1 + cov_tum_solid_vc * (1 - TUMTP_GIST))
     vp <- exp(lvp)
     q <- exp(lq)
     kel <- cl / vc
@@ -191,9 +191,9 @@ Khosravan_2021_sunitinib_sld <- function() {
 
     # ---- PD: indirect response with tolerance (Khosravan 2016 Figure 5B) ----
     # Paper indicator BEC0 = 1 - ECOG_GE1; baseline SLD covariate in cm = TUM_SLD / 10.
-    rbase <- exp(lrbase + etalrbase) * (1 + e_ecog0_rbase * (1 - ECOG_GE1)) *
-      (1 + e_regi_cdd_rbase * REGI_CDD) * (WT / 71.2)^e_wt_rbase
-    kout <- exp(lkout + etalkout) * ((TUM_SLD / 10) / 20.4)^e_tum_sld_kout
+    rbase <- exp(lrbase + etalrbase) * (1 + cov_ecog0_rbase * (1 - ECOG_GE1)) *
+      (1 + cov_regi_cdd_rbase * REGI_CDD) * (WT / 71.2)^cov_wt_rbase
+    kout <- exp(lkout + etalkout) * ((TUM_SLD / 10) / 20.4)^cov_tum_sld_kout
     kin <- rbase * kout
     emax <- exp(lemax)
     ec50 <- exp(lec50 + etalec50)

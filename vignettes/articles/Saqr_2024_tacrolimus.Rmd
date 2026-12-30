@@ -70,17 +70,17 @@ str(rxode2::rxode2(readModelDb("Saqr_2024_tacrolimus"))$population)
 | Random effects on CL/F | CL/F = TVCL x exp(eta_IIV + eta_ISV) | Equation 3; NONMEM `$LEVEL UNIT=(2[1])` |
 | Residual error | C = Cpred (1 + eps_prop) + eps_add | Equation 4; NONMEM `Y=F*(1+ERR(1))+ERR(2)` |
 | `lcl` | log(27.2) L/h | Table 3, typical value of CL/F |
-| `e_lof0_cl`, `e_lof0_steroid_cl` | 2.37, 2.65 | Table 3, 0-LOF without / with steroids |
-| `e_lof1_cl`, `e_lof1_steroid_cl` | 1.78, 1.87 | Table 3, 1-LOF without / with steroids |
+| `cov_lof0_cl`, `cov_lof0_steroid_cl` | 2.37, 2.65 | Table 3, 0-LOF without / with steroids |
+| `cov_lof1_cl`, `cov_lof1_steroid_cl` | 1.78, 1.87 | Table 3, 1-LOF without / with steroids |
 | 2-LOF without steroids (reference) | 1 | Table 3 |
-| `e_lof2_steroid_cl` | 1.03 | Table 3, 2-LOF with steroids |
-| `e_lof34_cl`, `e_lof34_steroid_cl` | 0.68, 0.75 | Table 3, 3/4-LOF without / with steroids |
-| `e_diab_cl` | 0.90 | Table 3, diabetes at time of transplant |
-| `e_pod_lt9_cl` | 1.21 | Table 3, before Day 9 post-transplant; NONMEM `DAYSPL` |
-| `e_ccb_cl` | 0.93 | Table 3, CCB use |
-| `e_antiviral_cl` | 0.96 | Table 3, antiviral use |
-| `e_acei_cl` | 1.04 | Table 3, ACE inhibitor use |
-| `e_age_cl` | -0.35 | Table 3, (Age/51.41)^-0.35; NONMEM `CLAGE` |
+| `cov_lof2_steroid_cl` | 1.03 | Table 3, 2-LOF with steroids |
+| `cov_lof34_cl`, `cov_lof34_steroid_cl` | 0.68, 0.75 | Table 3, 3/4-LOF without / with steroids |
+| `cov_diab_cl` | 0.90 | Table 3, diabetes at time of transplant |
+| `cov_pod_lt9_cl` | 1.21 | Table 3, before Day 9 post-transplant; NONMEM `DAYSPL` |
+| `cov_ccb_cl` | 0.93 | Table 3, CCB use |
+| `cov_antiviral_cl` | 0.96 | Table 3, antiviral use |
+| `cov_acei_cl` | 1.04 | Table 3, ACE inhibitor use |
+| `cov_age_cl` | -0.35 | Table 3, (Age/51.41)^-0.35; NONMEM `CLAGE` |
 | `etalcl` | log(1 + 0.449^2) | Table 3, interindividual variability 44.9% CV |
 | `etalcl_site` | log(1 + 0.189^2), nested on `SITEN` | Table 3, inter-site variability 18.9% CV |
 | `propSd` | 0.272 | Table 3, proportional residual variability 27.2% |

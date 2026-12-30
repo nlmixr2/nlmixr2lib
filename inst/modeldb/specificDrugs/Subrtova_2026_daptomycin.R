@@ -54,7 +54,7 @@ Subrtova_2026_daptomycin <- function() {
       reference_category = NULL,
       notes = paste(
         "Reference value 90 mL/min, described in the Results as 'normal",
-        "renal function status'; the model applies (CRCL/90)^e_crcl_cl to",
+        "renal function status'; the model applies (CRCL/90)^cov_crcl_cl to",
         "clearance (Subrtova 2026 Table 2, Fixed effects block).",
         "SIZE NORMALISATION: the paper labels this column 'mL/min' in both",
         "Table 1 and the Table 2 footnote, but the CKD-EPI 2021 equation",
@@ -231,9 +231,9 @@ Subrtova_2026_daptomycin <- function() {
 
     # Power exponent on (eGFR / 90) for CL. Log-transformed here (a) so the
     # exponent stays positive and (b) so its log-normal IIV is mu-referenced;
-    # the untransformed canonical covariate-effect name e_crcl_cl is recovered
-    # in model(). Precedent for the `le_` form: Kong_2025_piperacillin_tazobactam.R.
-    le_crcl_cl <- log(0.40)
+    # the untransformed canonical covariate-effect name cov_crcl_cl is recovered
+    # in model(). Precedent for the `lcov_` form: Kong_2025_piperacillin_tazobactam.R.
+    lcov_crcl_cl <- log(0.40)
     label("Log power exponent on (CRCL/90) for CL (unitless)")                      # Table 2: beta_CL_eGFR = 0.40 (R.S.E. 32.40%; bootstrap 0.41, 0.39-0.43)
 
     # ---- Inter-individual variability (Subrtova 2026 Table 2, "Between
@@ -273,7 +273,7 @@ Subrtova_2026_daptomycin <- function() {
     # reproduces every other Table S1 row exactly (base 1-cmt p = 5: AIC
     # 1211.98, BIC 1219.15; 2-cmt and split renal/non-renal CL both p = 9),
     # which confirms the AIC/BIC convention being solved against.
-    etale_crcl_cl ~ log(1 + 0.39^2)
+    etalcov_crcl_cl ~ log(1 + 0.39^2)
     # Table 2: BSV beta_CL_eGFR = 39.0% (R.S.E. 29.8%); omega^2 = log(1 + 0.39^2) = 0.14159
 
     # ---- Residual variability ----
@@ -288,14 +288,14 @@ Subrtova_2026_daptomycin <- function() {
   model({
     # 1. Covariate effect. Recover the canonical untransformed covariate-effect
     #    parameter from its log-scale, mu-referenced counterpart.
-    e_crcl_cl <- exp(le_crcl_cl + etale_crcl_cl)
+    cov_crcl_cl <- exp(lcov_crcl_cl + etalcov_crcl_cl)
 
     # 2. Individual parameters. Subrtova 2026 Table 2, Fixed effects block:
     #      Vd = Vd_pop
     #      CL = CL_pop * (eGFR / 90)^beta_CL_eGFR
     #    CRCL is time-varying, so cl is re-evaluated at every record.
     vc <- exp(lvc + etalvc)
-    cl <- exp(lcl + etalcl) * (CRCL / 90)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 90)^cov_crcl_cl
 
     # 3. Micro-constant. Written out rather than using linCmt() because a
     #    time-varying regressor on CL makes kel time-varying, which the

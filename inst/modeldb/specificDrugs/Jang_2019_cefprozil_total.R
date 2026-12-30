@@ -19,7 +19,7 @@ Jang_2019_cefprozil_total <- function() {
       reference_category = NULL,
       notes = paste(
         "Jang 2019 Methods 2.3: 'CrCl was estimated using the Cockcroft-Gault formula'.",
-        "Enters CL as the linear centred multiplier (1 + e_crcl_cl * (CRCL - 124.41)),",
+        "Enters CL as the linear centred multiplier (1 + cov_crcl_cl * (CRCL - 124.41)),",
         "per the Total cefprozil final-model equation on p. 7.",
         "The centring constant 124.41 mL/min is the cohort MEDIAN CrCl from Table 1;",
         "the cohort range is 86.57-159.05 mL/min, so this model is only informed over",
@@ -163,7 +163,7 @@ Jang_2019_cefprozil_total <- function() {
     # equation on p. 7 reads Cl = Cltv * (1 + (CrCl - 124.41) * dCldCrCl) * exp(etaCl).
     # Table 4 prints this coefficient rounded to 0.003; Table 5 prints the same
     # final-model estimate to three significant figures as 2.87e-3, which is used here.
-    e_crcl_cl <- 2.87e-3; label("Linear effect of creatinine clearance on CL/F; centred at 124.41 mL/min (1/(mL/min))") # Table 5, Total cefprozil: dCldCrCl = 2.87 x 10^-3 (95% CI 3.00e-4 to 6.04e-3); Table 4 rounds to 0.003, RSE 56.16%
+    cov_crcl_cl <- 2.87e-3; label("Linear effect of creatinine clearance on CL/F; centred at 124.41 mL/min (1/(mL/min))") # Table 5, Total cefprozil: dCldCrCl = 2.87 x 10^-3 (95% CI 3.00e-4 to 6.04e-3); Table 4 rounds to 0.003, RSE 56.16%
 
     # IIV. Jang 2019 reports omega^2 (variances) directly, so these are entered
     # as variances without transformation. No IIV was estimated on Ka for total
@@ -183,7 +183,7 @@ Jang_2019_cefprozil_total <- function() {
     # Individual parameters
     ka <- exp(lka)
     vc <- exp(lvc + etalvc)
-    cl <- exp(lcl + etalcl) * (1 + e_crcl_cl * (CRCL - 124.41))
+    cl <- exp(lcl + etalcl) * (1 + cov_crcl_cl * (CRCL - 124.41))
     tlag <- exp(ltlag + etaltlag)
 
     kel <- cl / vc

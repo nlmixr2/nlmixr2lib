@@ -15,7 +15,7 @@ source_aliases:
     orientation, no value transformation.'
   from: bullet
 example_models: Hansson_2013_sunitinib_os.R
-notes: 'Reference: enters a log-linear hazard term `exp(e_dbprel_haz * DBP_REL)`.
+notes: 'Reference: enters a log-linear hazard term `exp(cov_dbprel_haz * DBP_REL)`.
   Specific scope because the value semantics are tied to the upstream Hansson 2013
   indirect-response dBP model''s relative-change definition; a future model needing
   the same relative-dBP-change driver should add itself to the Example models list

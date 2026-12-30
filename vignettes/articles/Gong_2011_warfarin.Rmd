@@ -87,20 +87,20 @@ here for review.
 | `lka` | `fixed(log(28.56))` /day | Methods: "ka were fixed (28.56 day-1)" |
 | `lvc` (V per kg) | `fixed(log(0.14))` L/kg | Methods: "a set volume of distribution (V; 0.14 L/kg)" |
 | `cl_sqrt_int` | `fixed(3.105)` | Table 1 intercept (95% CI 2.966, 3.248) |
-| `e_cyp2c9s3_clsqrt` | `fixed(-0.812)` | Table 1 (95% CI -1.093, -0.510) |
-| `e_crcl_clsqrt` | `fixed(-0.278)` | Table 1 (95% CI -0.417, -0.145) |
-| `e_sexf_clsqrt` | `fixed(-0.357)` | Table 1 (95% CI -0.511, -0.186) |
-| `e_cyp2c9s2_clsqrt` | `fixed(-0.274)` | Table 1 (95% CI -0.427, -0.113) |
+| `cov_cyp2c9s3_clsqrt` | `fixed(-0.812)` | Table 1 (95% CI -1.093, -0.510) |
+| `cov_crcl_clsqrt` | `fixed(-0.278)` | Table 1 (95% CI -0.417, -0.145) |
+| `cov_sexf_clsqrt` | `fixed(-0.357)` | Table 1 (95% CI -0.511, -0.186) |
+| `cov_cyp2c9s2_clsqrt` | `fixed(-0.274)` | Table 1 (95% CI -0.427, -0.113) |
 | CL(S) equation | `(3.105 - 0.812*CYP2C9*3 - 0.278*eGFRcat - 0.357*female - 0.274*CYP2C9*2)^2` | Table 1 (square-root scale) |
 | eGFR category coding | `>=90->0, 60-89->1, 30-59->2, 15-29->3, <15->4` | Table 1 footnote a |
 | `lkin` (R), `lkout` | `fixed(log(1))` each | Methods: "Rmax and kout values ... were both fixed at 1" |
 | `lic50` | `fixed(log(1.5))` mg/L | Methods: "IC50 ... fixed at 1500 ng/mL" |
 | `imax_sqrt_int` | `fixed(1.383)` | Table 2 intercept (95% CI 1.156, 1.570) |
-| `e_vkorc1a_imaxsqrt` | `fixed(0.211)` | Table 2 (95% CI 0.148, 0.267) |
-| `e_disvte_imaxsqrt` | `fixed(-0.281)` | Table 2 (95% CI -0.380, -0.190) |
-| `e_pivka_imaxsqrt` | `fixed(0.017)` | Table 2 (95% CI 0.005, 0.033) |
-| `e_cyp4f2_imaxsqrt` | `fixed(-0.072)` | Table 2 (95% CI -0.133, -0.009) |
-| `e_wt_imaxsqrt` | `fixed(0.002)` | Table 2 (95% CI 0.000, 0.004) |
+| `cov_vkorc1a_imaxsqrt` | `fixed(0.211)` | Table 2 (95% CI 0.148, 0.267) |
+| `cov_disvte_imaxsqrt` | `fixed(-0.281)` | Table 2 (95% CI -0.380, -0.190) |
+| `cov_pivka_imaxsqrt` | `fixed(0.017)` | Table 2 (95% CI 0.005, 0.033) |
+| `cov_cyp4f2_imaxsqrt` | `fixed(-0.072)` | Table 2 (95% CI -0.133, -0.009) |
+| `cov_wt_imaxsqrt` | `fixed(0.002)` | Table 2 (95% CI 0.000, 0.004) |
 | Imax equation | `(1.383 + 0.211*(2-VKORC1G) - 0.281*VTE + 0.017*PIVKA + ... )^2` | Table 2 (square-root scale) |
 | `propSd`, `propSd_INR` | `fixed(0)` | Not reported (deterministic two-stage fit) |
 

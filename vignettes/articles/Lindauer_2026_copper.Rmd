@@ -250,7 +250,7 @@ the figure was evidently simulated without it.
 ```{r fig5a}
 mod_resp <- mod_ui |>
   rxode2::ini(
-    e_wilson_k_liver_livpre = 0, e_wilson_k_tis_pl = 0, e_wilson_k_tis2_pl = 0,
+    cov_wilson_k_liver_livpre = 0, cov_wilson_k_tis_pl = 0, cov_wilson_k_tis2_pl = 0,
     lk_livpre_liver = log(1e-12)
   )
 af_grid <- seq(0, 1, by = 0.1)
@@ -424,7 +424,7 @@ Table 1 values it settles near 0.62 umol/L.
 ```{r zinc-table1}
 zinc_ev <- ev_s8 |> filter(id == 4)
 zinc_t1 <- rxSolve(
-  rxode2::zeroRe(mod_ui) |> rxode2::ini(e_zinc_k_abs_liver = -0.401, e_zinc_k_pl_tis = 1.2),
+  rxode2::zeroRe(mod_ui) |> rxode2::ini(cov_zinc_k_abs_liver = -0.401, cov_zinc_k_pl_tis = 1.2),
   zinc_ev,
   returnType = "data.frame"
 )

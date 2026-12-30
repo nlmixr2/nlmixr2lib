@@ -57,11 +57,11 @@ table below collects them in one place.
 | `lvc` (Vc/F, apparent central volume of distribution)               | log(12.9 L)      | Table 3 final-model |
 | `lkgp` (kg', stomach-to-duodenum calorie transit)                   | log(0.00971 1/h) | Table 3 final-model |
 | `lkout` (kout, duodenum calorie elimination)                        | log(0.00972 1/h) | Table 3 final-model |
-| `e_food_kg` (E_food on kg, fed-state boost)                         | 0.617            | Table 3 final-model |
-| `e_cal_kma` (E_bile per-calorie boost on km&a)                      | 0.0239 1/kcal    | Table 3 final-model |
+| `cov_food_kg` (E_food on kg, fed-state boost)                         | 0.617            | Table 3 final-model |
+| `cov_cal_kma` (E_bile per-calorie boost on km&a)                      | 0.0239 1/kcal    | Table 3 final-model |
 | `mtime2` (duration of the kg boost; fixed in simulation)            | 6.94 h           | Table 3 final-model |
-| `e_fed_vc_std` (E_Vc1, standard-meal Vc/F offset)                   | -0.394           | Table 3 final-model |
-| `e_fed_vc_hf`  (E_Vc2, high-fat-meal Vc/F offset)                   | -0.461           | Table 3 final-model |
+| `cov_fed_vc_std` (E_Vc1, standard-meal Vc/F offset)                   | -0.394           | Table 3 final-model |
+| `cov_fed_vc_hf`  (E_Vc2, high-fat-meal Vc/F offset)                   | -0.461           | Table 3 final-model |
 | IIV kg (shared with kg')                                            | 31.7% CV         | Table 3 IIV column |
 | IIV kel                                                             | 86.3% CV         | Table 3 IIV column |
 | IIV Vc/F                                                            | 93.0% CV         | Table 3 IIV column |

@@ -268,13 +268,13 @@ below plots the model's instantaneous rates for a typical BVd patient.
 conc <- c(0, exp(seq(log(0.01), log(40), length.out = 200)))
 pars <- as.list(rxode2::rxode2(mod_kva)$theta)
 cn <- conc / pars$cref_kva
-gnu <- exp(pars$lgnu) * pars$e_combo_gnu * (40 / 50)^pars$e_sbcma_gnu
-gmu <- pars$gmu * pars$e_bor_gmu
-gnd <- exp(pars$lgnd) * pars$e_bor_gnd
+gnu <- exp(pars$lgnu) * pars$cov_combo_gnu * (40 / 50)^pars$cov_sbcma_gnu
+gmu <- pars$gmu * pars$cov_bor_gmu
+gnd <- exp(pars$lgnd) * pars$cov_bor_gnd
 rates <- tibble::tibble(
   conc = conc,
   `up (0->1, 1->2, 2->3/4)` = gnu * cn^gmu,
-  `down 1->0` = exp(pars$llambda10) * pars$e_bor_lambda10 * gnd / (1 + gnd * cn^pars$gmd),
+  `down 1->0` = exp(pars$llambda10) * pars$cov_bor_lambda10 * gnd / (1 + gnd * cn^pars$gmd),
   `down 2->1` = exp(pars$llambda21) * gnd / (1 + gnd * cn^pars$gmd),
   `down 3/4->2` = exp(pars$llambda32) * gnd / (1 + gnd * cn^pars$gmd)
 )

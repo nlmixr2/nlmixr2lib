@@ -79,14 +79,14 @@ Vezina_2014_valganciclovir <- function() {
     # V2/F, Q/F and V3/F was described by a fixed exponent power function
     # using standard allometric scaling values of 0.75 and 1.0 on clearance
     # and volume of distribution terms, respectively."
-    e_wt_cl_q  <- fixed(0.75) ; label("Shared allometric exponent of (WT/70 kg) on CL/F and Q/F (unitless)")  # Vezina 2014 Methods: 0.75 on clearance terms
-    e_wt_vc_vp <- fixed(1.0)  ; label("Shared allometric exponent of (WT/70 kg) on V2/F and V3/F (unitless)") # Vezina 2014 Methods: 1.0 on volume terms
+    cov_wt_cl_q  <- fixed(0.75) ; label("Shared allometric exponent of (WT/70 kg) on CL/F and Q/F (unitless)")  # Vezina 2014 Methods: 0.75 on clearance terms
+    cov_wt_vc_vp <- fixed(1.0)  ; label("Shared allometric exponent of (WT/70 kg) on V2/F and V3/F (unitless)") # Vezina 2014 Methods: 1.0 on volume terms
 
     # Covariate effect on CL/F -- Vezina 2014 Results final-model equation:
     # CL/F (L/h) = 14.5 * ((CRCL/60))^0.492 * (WT/70)^0.75. The CRCL
     # exponent is the only freely estimated covariate exponent in the final
     # model.
-    e_crcl_cl <- 0.492 ; label("Power exponent of (CRCL / 60 mL/min) on CL/F (unitless)")  # Vezina 2014 Table 2: CRCL exponent = 0.492
+    cov_crcl_cl <- 0.492 ; label("Power exponent of (CRCL / 60 mL/min) on CL/F (unitless)")  # Vezina 2014 Table 2: CRCL exponent = 0.492
 
     # Inter-individual variability -- Vezina 2014 Table 2 reports IIV on
     # CL/F as a CV%. Convert to log-scale variance via omega^2 = log(CV^2 + 1):
@@ -105,10 +105,10 @@ Vezina_2014_valganciclovir <- function() {
   model({
     # Individual PK parameters with Vezina 2014 covariate equations.
     # Reference subject: WT 70 kg, CRCL 60 mL/min.
-    cl <- exp(lcl + etalcl) * (CRCL / 60)^e_crcl_cl * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc)          * (WT / 70)^e_wt_vc_vp
-    q  <- exp(lq)           * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp)          * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (CRCL / 60)^cov_crcl_cl * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc)          * (WT / 70)^cov_wt_vc_vp
+    q  <- exp(lq)           * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp)          * (WT / 70)^cov_wt_vc_vp
 
     ka   <- exp(lka)
     tlag <- exp(ltlag)

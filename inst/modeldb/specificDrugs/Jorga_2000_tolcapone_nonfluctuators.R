@@ -45,7 +45,7 @@ Jorga_2000_tolcapone_nonfluctuators <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (fasted)",
-      notes = "Paper indicator I_Food. Multiplicative effect (1 + e_food_f * FED) applied on F1; e_food_f = -0.17 corresponds to a ~17% reduction in relative bioavailability in the fed state for the nonfluctuator cohort (Jorga 2000 Table 3 theta_Food = 0.83; Discussion: 15-20% reduction in nonfluctuators). Reference fasted F1 fixed at 0.6.",
+      notes = "Paper indicator I_Food. Multiplicative effect (1 + cov_food_f * FED) applied on F1; cov_food_f = -0.17 corresponds to a ~17% reduction in relative bioavailability in the fed state for the nonfluctuator cohort (Jorga 2000 Table 3 theta_Food = 0.83; Discussion: 15-20% reduction in nonfluctuators). Reference fasted F1 fixed at 0.6.",
       source_name = "Food"
     )
   )
@@ -88,15 +88,15 @@ Jorga_2000_tolcapone_nonfluctuators <- function() {
     # dose study (Jorga et al. 1998, Eur J Clin Pharmacol 54:443-447; ref [22]).
     lfdepot  <- fixed(log(0.6)); label("Fasted absolute bioavailability (fraction)")     # Methods: F1 fixed to 0.6 [ref 22]
 
-    # Covariate effects on CL: power-form (CRCL/68)^e_crcl_cl
-    e_crcl_cl   <-  1.19; label("Creatinine clearance power exponent on CL (unitless)")    # Table 3 (theta_CLCr(CL) = 1.19)
+    # Covariate effects on CL: power-form (CRCL/68)^cov_crcl_cl
+    cov_crcl_cl   <-  1.19; label("Creatinine clearance power exponent on CL (unitless)")    # Table 3 (theta_CLCr(CL) = 1.19)
 
-    # Covariate effects on Vc: power-form (TPRO/72)^e_tpro_vc
-    e_tpro_vc   <- -7.34; label("Total serum protein power exponent on Vc (unitless)")     # Table 3 (theta_Protein(Vc) = -7.34)
+    # Covariate effects on Vc: power-form (TPRO/72)^cov_tpro_vc
+    cov_tpro_vc   <- -7.34; label("Total serum protein power exponent on Vc (unitless)")     # Table 3 (theta_Protein(Vc) = -7.34)
 
-    # Food effect on F1: (1 + e_food_f * FED) multiplier on fasted F1 = 0.6.
-    # Paper theta_Food = 0.83 -> e_food_f = -0.17.
-    e_food_f    <- -0.17; label("Relative change in F1 for fed vs fasted dosing (fraction)")  # Table 3 (theta_Food(F) = 0.83 -> 0.83 - 1)
+    # Food effect on F1: (1 + cov_food_f * FED) multiplier on fasted F1 = 0.6.
+    # Paper theta_Food = 0.83 -> cov_food_f = -0.17.
+    cov_food_f    <- -0.17; label("Relative change in F1 for fed vs fasted dosing (fraction)")  # Table 3 (theta_Food(F) = 0.83 -> 0.83 - 1)
 
     # Inter-individual variability (paper reports omega^2 on the log-normal
     # internal scale; sqrt(exp(omega^2) - 1) reproduces the parenthetical CV%).
@@ -119,9 +119,9 @@ Jorga_2000_tolcapone_nonfluctuators <- function() {
     # Individual PK parameters with covariate effects.
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) *
-          (CRCL / 68)^e_crcl_cl
+          (CRCL / 68)^cov_crcl_cl
     vc <- exp(lvc + etalvc) *
-          (TPRO / 72)^e_tpro_vc
+          (TPRO / 72)^cov_tpro_vc
     vp <- exp(lvp)
     q  <- exp(lq)
 
@@ -138,7 +138,7 @@ Jorga_2000_tolcapone_nonfluctuators <- function() {
 
     # Fasted bioavailability with multiplicative food effect; applied to the
     # depot compartment (oral dosing). Absorption lag time.
-    f(depot)    <- exp(lfdepot) * (1 + e_food_f * FED)
+    f(depot)    <- exp(lfdepot) * (1 + cov_food_f * FED)
     alag(depot) <- exp(ltlag)
 
     Cc <- central / vc

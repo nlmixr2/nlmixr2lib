@@ -149,7 +149,7 @@ Li_2024_rituximab <- function() {
     hill <- 6.65; label("Hill sigmoidicity coefficient gamma (unitless)") # Table 2: gamma = 6.65 (RSE 21.8%); estimated on natural scale
 
     # Covariate effect (Section 2.5.2 Eq 3, Table 2)
-    e_immunoglobulin_a_ed50 <- 1.39; label("Power exponent of baseline serum IgA on ED50 (unitless)") # Table 2: IgA on ED50 = 1.39 (RSE 17.2%)
+    cov_immunoglobulin_a_ed50 <- 1.39; label("Power exponent of baseline serum IgA on ED50 (unitless)") # Table 2: IgA on ED50 = 1.39 (RSE 17.2%)
 
     # Inter-individual variability (Table 2; exponential IIV, omega^2 = log(CV^2 + 1))
     etalkel ~ 0.017797 # Table 2: omega_Ke = 13.4% (RSE 15.2%, shrinkage 44.2%); log(0.134^2 + 1) = 0.017797
@@ -169,7 +169,7 @@ Li_2024_rituximab <- function() {
     kin <- exp(lkin + etalkin)
     kout <- exp(lkout + etalkout)
     emax <- exp(lemax + etalemax)
-    ed50 <- exp(led50 + etaled50) * (IMMUNOGLOBULIN_A / 1.15)^e_immunoglobulin_a_ed50
+    ed50 <- exp(led50 + etaled50) * (IMMUNOGLOBULIN_A / 1.15)^cov_immunoglobulin_a_ed50
 
     # 2. K-PD ODE system (Eqs 1-2; doses enter depot_kpd in mg)
     d/dt(depot_kpd) <- -kel * depot_kpd

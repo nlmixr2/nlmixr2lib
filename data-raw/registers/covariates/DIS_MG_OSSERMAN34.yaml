@@ -18,7 +18,7 @@ example_models: Chen_2023_tacrolimus.R
 notes: The III + IV pooling is the founding paper's (only four class-III patients).
   Osserman class V (muscle atrophy) has no indicator because no founding-paper patient
   had it; register `DIS_MG_OSSERMAN5` if a paper needs it. The covariate-effect parameter
-  form is `e_osserman34_<param>`; a separately estimated stratum value takes the `_osserman34`
+  form is `cov_osserman34_<param>`; a separately estimated stratum value takes the `_osserman34`
   stratum suffix (`lrbase_osserman34`).
 gloss: canonical for Osserman class III or IV myasthenia-gravis indicator
 section: 'Ophthalmology: geographic atrophy lesion characteristics'

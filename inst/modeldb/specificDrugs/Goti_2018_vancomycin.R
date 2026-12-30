@@ -69,9 +69,9 @@ Goti_2018_vancomycin <- function() {
     # Covariate effects (Goti 2018 Table 2; covariate-relationship row):
     #   TVCL = theta1 * (CRCL/120)^theta2 * theta3^DIAL
     #   TVVc = theta4 * (WT/70)        * theta5^DIAL
-    e_crcl_cl     <- 0.8; label("Power exponent on (CRCL/120) for CL (unitless)")           # Goti 2018 Table 2: CrCL on CL = 0.8
-    e_hemodial_cl <- 0.7; label("Multiplicative factor on CL when RRT_HEMODIAL_STATUS = 1 (unitless)") # Goti 2018 Table 2: DIAL on CL = 0.7
-    e_hemodial_vc <- 0.5; label("Multiplicative factor on Vc when RRT_HEMODIAL_STATUS = 1 (unitless)") # Goti 2018 Table 2: DIAL on Vc = 0.5
+    cov_crcl_cl     <- 0.8; label("Power exponent on (CRCL/120) for CL (unitless)")           # Goti 2018 Table 2: CrCL on CL = 0.8
+    cov_hemodial_cl <- 0.7; label("Multiplicative factor on CL when RRT_HEMODIAL_STATUS = 1 (unitless)") # Goti 2018 Table 2: DIAL on CL = 0.7
+    cov_hemodial_vc <- 0.5; label("Multiplicative factor on Vc when RRT_HEMODIAL_STATUS = 1 (unitless)") # Goti 2018 Table 2: DIAL on Vc = 0.5
 
     # Inter-individual variability (Goti 2018 Table 2 final-model %CV rows);
     # omega^2 = log(CV^2 + 1) for log-normal etas.
@@ -88,8 +88,8 @@ Goti_2018_vancomycin <- function() {
     # Vc scales by (WT/70) and by 0.5^RRT_HEMODIAL_STATUS; Vp scales by (WT/70) per the
     # Methods statement that volume parameters were normalized to a 70-kg
     # individual; Q has no covariates.
-    cl <- exp(lcl + etalcl) * (CRCL / 120)^e_crcl_cl * e_hemodial_cl^RRT_HEMODIAL_STATUS
-    vc <- exp(lvc + etalvc) * (WT / 70) * e_hemodial_vc^RRT_HEMODIAL_STATUS
+    cl <- exp(lcl + etalcl) * (CRCL / 120)^cov_crcl_cl * cov_hemodial_cl^RRT_HEMODIAL_STATUS
+    vc <- exp(lvc + etalvc) * (WT / 70) * cov_hemodial_vc^RRT_HEMODIAL_STATUS
     vp <- exp(lvp + etalvp) * (WT / 70)
     q  <- exp(lq)
 

@@ -43,8 +43,8 @@ Li_2021_vancomycin_arc <- function() {
     lcl <- log(0.756); label("Typical CL at WT = 4.6 kg (L/h)") # Li 2021 Table 6: theta1 = 0.756 (RSE 5.2%)
     lvc <- log(4.89); label("Typical V at WT = 4.6 kg (L)") # Li 2021 Table 6: theta2 = 4.89 (RSE 8.8%)
 
-    e_wt_cl <- 1.03; label("Power exponent of WT/4.6 on CL (unitless)") # Li 2021 Table 6: theta3 = 1.03 (RSE 13.1%)
-    e_wt_vc <- 0.918; label("Power exponent of WT/4.6 on V (unitless)") # Li 2021 Table 6: theta4 = 0.918 (RSE 17.8%)
+    cov_wt_cl <- 1.03; label("Power exponent of WT/4.6 on CL (unitless)") # Li 2021 Table 6: theta3 = 1.03 (RSE 13.1%)
+    cov_wt_vc <- 0.918; label("Power exponent of WT/4.6 on V (unitless)") # Li 2021 Table 6: theta4 = 0.918 (RSE 17.8%)
 
     # IIV on CL. Table 6 'BSV_CL' = 0.312 is read as the SD of eta (omega), so
     # the variance is 0.312^2 = 0.097344. See the vignette for why the
@@ -55,8 +55,8 @@ Li_2021_vancomycin_arc <- function() {
     propSd <- 0.319; label("Proportional residual error (fraction)") # Li 2021 Table 6: PROP_RV = 0.319 (RSE 16.5%)
   })
   model({
-    cl <- exp(lcl + etalcl) * (WT / 4.6)^e_wt_cl
-    vc <- exp(lvc) * (WT / 4.6)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 4.6)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 4.6)^cov_wt_vc
 
     kel <- cl / vc
 

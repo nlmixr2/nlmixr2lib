@@ -118,11 +118,11 @@ Delor_2013_alzheimer <- function() {
     ldot <- log(16.1); label("Log typical disease onset time; global disease-time axis (year)")
     # Delor 2013 Table 2 final 'DOT, year' = 16.1.
 
-    e_cdr_sob_dot <- -0.072; label("Power exponent for baseline CDR-SOB on DOT; DOT scales as (SCORE_CDR_SOB/2)^e_cdr_sob_dot (unitless)")
+    cov_cdr_sob_dot <- -0.072; label("Power exponent for baseline CDR-SOB on DOT; DOT scales as (SCORE_CDR_SOB/2)^cov_cdr_sob_dot (unitless)")
     # Delor 2013 Table 2 final 'COV CDR-SOB on DOT' = -0.072. Centring 2 per
     # Table 1 Part I Start-model row.
 
-    e_adas_cog_dot <- -0.0439; label("Power exponent for baseline ADAS-cog on DOT; DOT scales as (SCORE_ADAS_COG/12.67)^e_adas_cog_dot (unitless)")
+    cov_adas_cog_dot <- -0.0439; label("Power exponent for baseline ADAS-cog on DOT; DOT scales as (SCORE_ADAS_COG/12.67)^cov_adas_cog_dot (unitless)")
     # Delor 2013 Table 2 final 'COV ADAS on DOT' = -0.0439. Centring 12.67
     # per Table 1 Part I 'Base' row.
 
@@ -131,7 +131,7 @@ Delor_2013_alzheimer <- function() {
     lalpha <- log(0.0499); label("Log of typical multiplicative disease-progression acceleration alpha; fast branch only (1/year)")
     # Delor 2013 Table 2 final 'Multiplicative term (alpha)' = 0.0499.
 
-    e_mmse_alpha <- -2.01; label("Power exponent for baseline SCORE_MMSE on alpha; alpha scales as (SCORE_MMSE/26)^e_mmse_alpha (unitless)")
+    cov_mmse_alpha <- -2.01; label("Power exponent for baseline SCORE_MMSE on alpha; alpha scales as (SCORE_MMSE/26)^cov_mmse_alpha (unitless)")
     # Delor 2013 Table 2 final 'COV SCORE_MMSE on alpha' = -2.01. Centring 26 per
     # Table 1 Part III 'Final' row. (The estimated effect was tested last by
     # the source authors via GAM-selected covariates; numerically unstable
@@ -171,13 +171,13 @@ Delor_2013_alzheimer <- function() {
     # MCI slow fraction (44/3 per Table 2 final 'MCI/AD slow (alpha = 0)' row).
     # See vignette Assumptions and deviations / Errata.
 
-    e_cdr_sob_slow <- -1.27; label("Logit-additive effect of (SCORE_CDR_SOB - 1) on slow-subpopulation probability (unitless)")
+    cov_cdr_sob_slow <- -1.27; label("Logit-additive effect of (SCORE_CDR_SOB - 1) on slow-subpopulation probability (unitless)")
     # Delor 2013 Table 2 final 'COV CDR-SOB on $MIX' = -1.27.
 
-    e_faq_slow <- -0.341; label("Logit-additive effect of (SCORE_FAQ - 1) on slow-subpopulation probability (unitless)")
+    cov_faq_slow <- -0.341; label("Logit-additive effect of (SCORE_FAQ - 1) on slow-subpopulation probability (unitless)")
     # Delor 2013 Table 2 final 'COV SCORE_FAQ on $MIX' = -0.341.
 
-    e_rhpnm_slow <- 7.5; label("Logit-additive effect of (SCORE_RHPNM - 1) on slow-subpopulation probability (unitless)")
+    cov_rhpnm_slow <- 7.5; label("Logit-additive effect of (SCORE_RHPNM - 1) on slow-subpopulation probability (unitless)")
     # Delor 2013 Table 2 final 'COV SCORE_RHPNM on $MIX' = 7.5.
 
     # Inter-individual variability. The source paper reports IIV as a percent
@@ -220,10 +220,10 @@ Delor_2013_alzheimer <- function() {
     # source paper's Table 1 covariate relationships verbatim, with the
     # canonical covariate column names from inst/references/covariate-columns.md.
     dot_indiv <- exp(ldot + etaldot) *
-                 (SCORE_CDR_SOB / 2)^e_cdr_sob_dot *
-                 (SCORE_ADAS_COG / 12.67)^e_adas_cog_dot
+                 (SCORE_CDR_SOB / 2)^cov_cdr_sob_dot *
+                 (SCORE_ADAS_COG / 12.67)^cov_adas_cog_dot
     alpha_indiv <- exp(lalpha + etalalpha) *
-                   (SCORE_MMSE / 26)^e_mmse_alpha
+                   (SCORE_MMSE / 26)^cov_mmse_alpha
     pl_indiv  <- exp(lpl + etalpl)
     kpl_indiv <- exp(lkplacebo)
     rate_fast <- exp(lrate_fast)
@@ -236,9 +236,9 @@ Delor_2013_alzheimer <- function() {
     # user can simulate from both branches and combine the predictions with
     # the source-paper weights (see vignette).
     logit_p_slow_indiv <- logit_p_slow +
-                          e_cdr_sob_slow * (SCORE_CDR_SOB - 1) +
-                          e_faq_slow     * (SCORE_FAQ     - 1) +
-                          e_rhpnm_slow   * (SCORE_RHPNM   - 1)
+                          cov_cdr_sob_slow * (SCORE_CDR_SOB - 1) +
+                          cov_faq_slow     * (SCORE_FAQ     - 1) +
+                          cov_rhpnm_slow   * (SCORE_RHPNM   - 1)
     p_slow_indiv <- expit(logit_p_slow_indiv)
     p_fast_indiv <- 1 - p_slow_indiv
 

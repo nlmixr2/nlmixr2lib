@@ -63,12 +63,12 @@ collects them in one place for review.
 |----------------------|-------|-----------------|
 | `lcl` (CL at CLCR = 56.28 mL/min) | `log(2.45)` L/h | Table 3, row `theta_1CL`, "Final model" column (RSE 6.9%); bootstrap median 2.43, 95% CI (2.09, 2.81) in Table 4 |
 | `lvc` (volume of distribution) | `log(154)` L | Table 3, row `theta_2Vd` (RSE 9.2%); bootstrap median 154, 95% CI (117, 191) in Table 4 |
-| `e_crcl_cl` (power exponent on CLCR) | `0.542` | Table 3, row `theta_3CLCR (mL/min) on CL` (RSE 35.1%); bootstrap median 0.538, 95% CI (0.206, 0.878) in Table 4; also the exponent in Eq. (9) |
+| `cov_crcl_cl` (power exponent on CLCR) | `0.542` | Table 3, row `theta_3CLCR (mL/min) on CL` (RSE 35.1%); bootstrap median 0.538, 95% CI (0.206, 0.878) in Table 4; also the exponent in Eq. (9) |
 | `etalcl` (IIV variance on CL) | `0.174` | Table 3, row `omega CL` (RSE 21.2%); bootstrap median 0.162, 95% CI (0.092, 0.256) in Table 4 |
 | `etalvc` (IIV variance on Vd) | `0.339` | Table 3, row `omega V` (RSE 37.8%); bootstrap median 0.289, 95% CI (0.121, 0.557) in Table 4 |
 | `propSd` (proportional residual SD) | `0.2563` = `sqrt(0.0657)` | Table 3, row `sigma_1` = 0.0657 (RSE 34.2%), a NONMEM `$SIGMA` variance |
 | `addSd` (additive residual SD) | `fixed(0)` | Table 3, row `sigma_2` = "0 FIX" |
-| CL covariate model | `cl <- exp(lcl + etalcl) * (CRCL/56.28)^e_crcl_cl` | Eq. (9): `CL (L/h) = 2.45 * (CLCR/56.28)^0.542`, combined with the exponential IIV of Eq. (1) and the power covariate form of Eq. (6) |
+| CL covariate model | `cl <- exp(lcl + etalcl) * (CRCL/56.28)^cov_crcl_cl` | Eq. (9): `CL (L/h) = 2.45 * (CLCR/56.28)^0.542`, combined with the exponential IIV of Eq. (1) and the power covariate form of Eq. (6) |
 | Vd covariate model | `vc <- exp(lvc + etalvc)` | Eq. (10): `Vd (L) = 154` (no retained covariate), with the exponential IIV of Eq. (2) |
 | Structure (one compartment, first-order elimination) | n/a | Section 3.3: "we established a one-compartment model that with first-order elimination (ADVAN1 TRANS2)" |
 | Residual error (combined, additive term zero) | n/a | Eq. (3): `C_i,obs = C_i,pre * (1 + eps1) + eps2` |

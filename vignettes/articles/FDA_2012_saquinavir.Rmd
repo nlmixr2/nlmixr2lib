@@ -85,18 +85,18 @@ numbers are the review's own page footers.
 | Parameter | Value | Source location |
 |-----------|-------|-----------------|
 | `lcl` | log(42.5) L/h | Table 13, 'Typical CL (Clearance)' |
-| `e_wt_cl` | 0.69 | Table 13, 'Normalized bodyweight (40 kg) on clearance' |
-| `e_rtv_auc_12h_cl` | -0.89 | Table 13, 'Normalized RTV AUC on clearance' |
+| `cov_wt_cl` | 0.69 | Table 13, 'Normalized bodyweight (40 kg) on clearance' |
+| `cov_rtv_auc_12h_cl` | -0.89 | Table 13, 'Normalized RTV AUC on clearance' |
 | CL equation | `CL = TVCL*(WT/40)^0.69*(RTV AUC/8.9)^-0.89` | Table 13, printed equation |
 | `lvc` | log(106) L | Table 13, 'V (Central volume)' |
-| `e_wt_vc` | 0.46 | Table 13, 'Normalized bodyweight (40 kg) on volume' |
-| `e_rtv_auc_12h_vc` | -0.72 | Table 13, 'Normalized RTV AUC on volume' |
+| `cov_wt_vc` | 0.46 | Table 13, 'Normalized bodyweight (40 kg) on volume' |
+| `cov_rtv_auc_12h_vc` | -0.72 | Table 13, 'Normalized RTV AUC on volume' |
 | V equation | `V = TVV*(WT/40)^0.46*(RTV AUC/8.9)^-0.72` | Table 13, printed equation |
 | `lka` | log(0.24) 1/h | Table 13, 'KA (Oral Absorption)' |
 | `ltlag` | log(0.84) h | Table 13, 'ALAG1 (Time Delay)' |
 | `lfdepot` | fixed(log(1)) | Table 13, 'F1 (Bioavailability for low or medium meal)' = 1 |
-| `e_highfat_fdepot` | 1.28 | Table 13, 'Meal with fat (relative to low fat meal)' |
-| `e_fast_fdepot` | -0.19 | Table 13, 'Fasting (relative to low fat meal)' |
+| `cov_highfat_fdepot` | 1.28 | Table 13, 'Meal with fat (relative to low fat meal)' |
+| `cov_fast_fdepot` | -0.19 | Table 13, 'Fasting (relative to low fat meal)' |
 | `etalcl`, `etalvc` | 46% CV, 34% CV, correlation 0.8 | Table 13, IIV rows; omega^2 = log(1 + CV^2), covariance = 0.8 * sqrt(omega^2_CL * omega^2_V) |
 | `etalka` | 17% CV | Table 13, IIV 'KA' |
 | `etaiov_lcl_<k>` | 54% CV | Table 13, 'Interoccasion variability - CL' |
@@ -112,7 +112,7 @@ numbers are the review's own page footers.
 | `lcl` | log(18.9) L/h | Table 8, 'CL/F (L/h)' |
 | `lvc` | log(169) L | Table 8, 'V/F (L)' |
 | `lka` | log(2.35) 1/h | Table 8, 'ka (h-1)' |
-| `e_rtv_auc_12h_cl` | -0.0509 | Table 8, 'theta_RTVAUC on CL/F'; power law per Section 3.2.3 |
+| `cov_rtv_auc_12h_cl` | -0.0509 | Table 8, 'theta_RTVAUC on CL/F'; power law per Section 3.2.3 |
 | Normalising ritonavir AUC | 8.84 mg*h/L | not printed; paediatric median from Table 7 (see Assumptions) |
 | `etalcl` | 50.1% CV | Table 8, CL/F 'IIV (%)' |
 | `etaiov_lcl_<k>` | 21.4% CV | Table 8, CL/F 'IOV (%)' |
@@ -152,8 +152,8 @@ doses are predicted to range between 31.5 and 40.0 ug*h/mL (observed mean
 ```{r typical-auc}
 rev_ini <- rxode2::rxode(readModelDb("FDA_2012_saquinavir_reviewer"))$theta
 typ_cl <- function(wt, rtv) {
-  exp(rev_ini[["lcl"]]) * (wt / 40)^rev_ini[["e_wt_cl"]] *
-    (rtv / 8.9)^rev_ini[["e_rtv_auc_12h_cl"]]
+  exp(rev_ini[["lcl"]]) * (wt / 40)^rev_ini[["cov_wt_cl"]] *
+    (rtv / 8.9)^rev_ini[["cov_rtv_auc_12h_cl"]]
 }
 typ <- tibble(
   group = c("Adult 70 kg", "Child 11 kg", "Child 15 kg", "Child 21 kg"),
@@ -362,8 +362,8 @@ food <- tibble(
   condition = c("Low or medium-fat meal", "High-fat meal (66 g)", "Fasting"),
   FED = c(1, 1, 0), FED_HIGHFAT = c(0, 1, 0)
 ) |>
-  mutate(F1 = (1 + rev_ini[["e_highfat_fdepot"]] * FED_HIGHFAT) *
-           (1 + rev_ini[["e_fast_fdepot"]] * (1 - FED)))
+  mutate(F1 = (1 + rev_ini[["cov_highfat_fdepot"]] * FED_HIGHFAT) *
+           (1 + rev_ini[["cov_fast_fdepot"]] * (1 - FED)))
 knitr::kable(food, digits = 2)
 ```
 

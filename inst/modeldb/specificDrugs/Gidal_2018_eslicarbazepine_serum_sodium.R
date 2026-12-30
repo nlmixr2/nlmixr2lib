@@ -129,7 +129,7 @@ Gidal_2018_eslicarbazepine_serum_sodium <- function() {
     # ==================================================================
 
     # ----- Exposure slope -----
-    e_auc_esl_dsod <- -0.0000041 ; label("Change in serum sodium per 1 ng*h/mL of eslicarbazepine AUC0-24 ((mmol/L)/(ng*h/mL))")  # Table S-6, 'Slope [(mmol/L)/(ng x h/mL)]' -0.0000041, 8.7% SEM; Eq. E-6. Check: 165,000 ng*h/mL x 0.0000041 = 0.68 mmol/L, the main-text worked example for a 400 mg dose increase
+    cov_auc_esl_dsod <- -0.0000041 ; label("Change in serum sodium per 1 ng*h/mL of eslicarbazepine AUC0-24 ((mmol/L)/(ng*h/mL))")  # Table S-6, 'Slope [(mmol/L)/(ng x h/mL)]' -0.0000041, 8.7% SEM; Eq. E-6. Check: 165,000 ng*h/mL x 0.0000041 = 0.68 mmol/L, the main-text worked example for a 400 mg dose increase
 
     # ----- Interindividual variability on the slope -----
     # Table S-6 reports IIV as 134.54 %CV; the variance on the log scale
@@ -138,7 +138,7 @@ Gidal_2018_eslicarbazepine_serum_sodium <- function() {
     # effect is preserved for every simulated subject, which matches the
     # source's exponential-IIV parameterisation and keeps the direction
     # of the sodium change physiologically consistent.
-    etae_auc_esl_dsod ~ log(1 + 1.3454^2)  # Table S-6, slope IIV 134.54 %CV, 8.9% SEM. Very large, which is how the model accommodates the outlier patients described in the Results
+    etacov_auc_esl_dsod ~ log(1 + 1.3454^2)  # Table S-6, slope IIV 134.54 %CV, 8.9% SEM. Very large, which is how the model accommodates the outlier patients described in the Results
 
     # ----- Residual error -----
     addSd_dsod <- 2.08 ; label("Additive residual SD on serum sodium (mmol/L)")  # Table S-6, 'Residual error (SD in mmol/L)' 2.08, 5.2% SEM
@@ -149,7 +149,7 @@ Gidal_2018_eslicarbazepine_serum_sodium <- function() {
     # The slope is negative, so the exponential IIV is applied to its
     # magnitude and the sign is reattached; every subject therefore has a
     # non-positive slope, as the source's structural model requires.
-    slope_dsod <- e_auc_esl_dsod * exp(etae_auc_esl_dsod)
+    slope_dsod <- cov_auc_esl_dsod * exp(etacov_auc_esl_dsod)
 
     # ----- Predicted change from baseline -----
     dsod <- slope_dsod * AUC_ESL

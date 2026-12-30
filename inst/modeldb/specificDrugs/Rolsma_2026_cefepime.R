@@ -358,7 +358,7 @@ Rolsma_2026_cefepime <- function() {
     # 80% CV and wide interval on its interindividual variability below and
     # with the sparse opportunistic sampling. Carried as published.
 
-    e_crcl_cl <- 0.67
+    cov_crcl_cl <- 0.67
     label("Power exponent on (CRCL / 90.7) for CL (unitless)")
     # theta_2. Supplemental Table 3: 0.67 (0.04) [0.60, 0.75]. Estimated,
     # not fixed -- it is the only exponent in the model that Supplemental
@@ -366,7 +366,7 @@ Rolsma_2026_cefepime <- function() {
     # adding it to the weight model dropped Obj from 2207.18 to 2159.81
     # (Supplemental Table 4).
 
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric exponent on (WT / 70) shared by CL and Q (unitless)")
     # Supplemental Table 4 writes "CLi = Clpop (wt/70)0.75" and
     # "Qi = Qpop (wt/70)0.75" for every one of the 14 candidate models,
@@ -386,12 +386,12 @@ Rolsma_2026_cefepime <- function() {
     # cohort median, 3% at the 3.5 kg minimum). See the vignette Assumptions
     # and deviations.
 
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent on (WT / 70) shared by V1 and V2 (unitless)")
     # Supplemental Table 4: "V1i = V1pop (wt/70)1" and
     # "V2i = V2pop (wt/70)1" for every candidate model; the main-text
     # equation block agrees, printing the exponent 1 on both volumes. Fixed
-    # for the same reason as e_wt_cl_q -- no uncertainty is reported for it.
+    # for the same reason as cov_wt_cl_q -- no uncertainty is reported for it.
 
     # ---------------------------------------------------------------------
     # Interindividual variability. Supplemental Table 3 reports these as
@@ -449,16 +449,16 @@ Rolsma_2026_cefepime <- function() {
     crcl_ref <- 90.7 # mL/min
 
     # CL_i = theta_1 * (wt_i/70)^0.75 * (CrCl_i/90.7)^theta_2 * exp(eta_CL_i)
-    cl <- exp(lcl + etalcl) * (WT / wt_ref)^e_wt_cl_q * (CRCL / crcl_ref)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (WT / wt_ref)^cov_wt_cl_q * (CRCL / crcl_ref)^cov_crcl_cl
 
     # V1_i = theta_3 * (wt_i/70)^1 * exp(eta_V1_i)
-    vc <- exp(lvc + etalvc) * (WT / wt_ref)^e_wt_vc_vp
+    vc <- exp(lvc + etalvc) * (WT / wt_ref)^cov_wt_vc_vp
 
     # Q_i = theta_4 * (wt_i/70)^0.75    -- no random effect, see ini()
-    q <- exp(lq) * (WT / wt_ref)^e_wt_cl_q
+    q <- exp(lq) * (WT / wt_ref)^cov_wt_cl_q
 
     # V2_i = theta_5 * (wt_i/70)^1 * exp(eta_V2_i)
-    vp <- exp(lvp + etalvp) * (WT / wt_ref)^e_wt_vc_vp
+    vp <- exp(lvp + etalvp) * (WT / wt_ref)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q / vc

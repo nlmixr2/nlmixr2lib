@@ -104,7 +104,7 @@ Singley_2026_gepotidacin_Kpneumoniae_1286210 <- function() {
     label("Clearance CL (L/h)") # Table S1 'CLpop (L/h)' = 0.101
     lvc <- log(0.018)
     label("Central volume of distribution V (L)") # Table S1 'Vpop (L)' = 0.018
-    e_dose_ka <- -0.437
+    cov_dose_ka <- -0.437
     label("Power exponent of dose per administration (DOSE/2.7 mg) on ka (unitless)") # Table S1 'Dose effect on Kapop' = -0.437
 
     # Isolate MIC, a measured input to the index.
@@ -132,7 +132,7 @@ Singley_2026_gepotidacin_Kpneumoniae_1286210 <- function() {
   })
 
   model({
-    ka <- exp(lka) * (DOSE / 2.7)^e_dose_ka
+    ka <- exp(lka) * (DOSE / 2.7)^cov_dose_ka
     cl <- exp(lcl)
     vc <- exp(lvc)
     kel <- cl / vc

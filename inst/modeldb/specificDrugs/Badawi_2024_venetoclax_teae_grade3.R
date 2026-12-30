@@ -80,9 +80,9 @@ Badawi_2024_venetoclax_teae_grade3 <- function() {
 
   ini({
     # Badawi 2024 Supplementary Table S4, 'AUCss Grade >=3 TEAEs' block. Uncentred model:
-    #   logit(p) = logit_ref + e_auc_logit * AUC_VENETOCLAX_SS
+    #   logit(p) = logit_ref + cov_auc_logit * AUC_VENETOCLAX_SS
     logit_ref <- 1.1542; label("Logit of the probability of any grade >= 3 treatment-emergent adverse event at zero venetoclax exposure (Kd control) (unitless)") # Table S4 'AUCss Grade >=3 TEAEs' Intercept = 1.1542
-    e_auc_logit <- 0.5004; label("Log-odds of any grade >= 3 treatment-emergent adverse event per 1 ug*day/mL of venetoclax AUCss (mL/(ug*day))") # Table S4 'AUCss Grade >=3 TEAEs' AUCss = 0.5004, p = 0.2172
+    cov_auc_logit <- 0.5004; label("Log-odds of any grade >= 3 treatment-emergent adverse event per 1 ug*day/mL of venetoclax AUCss (mL/(ug*day))") # Table S4 'AUCss Grade >=3 TEAEs' AUCss = 0.5004, p = 0.2172
 
     # Logistic regression: Bernoulli likelihood, no random effects and no
     # residual error. The tiny additive residual exists only so rxode2 has
@@ -92,7 +92,7 @@ Badawi_2024_venetoclax_teae_grade3 <- function() {
   })
 
   model({
-    logit_teae_grade3 <- logit_ref + e_auc_logit * AUC_VENETOCLAX_SS
+    logit_teae_grade3 <- logit_ref + cov_auc_logit * AUC_VENETOCLAX_SS
     prob_teae_grade3 <- expit(logit_teae_grade3)
 
     prob_teae_grade3 ~ add(addSd_prob_teae_grade3)

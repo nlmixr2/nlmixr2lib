@@ -50,9 +50,9 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 | nlmixr2 parameter | Source value | Source location |
 |---|---|---|
 | `lec50` -> typical C50 0.37 vol % (intact) | log(0.37) | Table 2, Final / Intact row; RSE 3.5%; bootstrap 0.34-0.39 |
-| `e_ment_disabled_ec50` -> typical C50 0.19 vol % (disabled) | log(0.19/0.37) = -0.666 | Table 2, Final / Disabled row; RSE 12.5%; bootstrap 0.14-0.24 |
+| `cov_ment_disabled_ec50` -> typical C50 0.19 vol % (disabled) | log(0.19/0.37) = -0.666 | Table 2, Final / Disabled row; RSE 12.5%; bootstrap 0.14-0.24 |
 | `lhill` -> typical gamma 16.4 (intact) | log(16.4) | Table 2, Final / Intact row; RSE 19.0%; bootstrap 13.7-23.7 |
-| `e_ment_disabled_hill` -> typical gamma 4.53 (disabled) | log(4.53/16.4) = -1.286 | Table 2, Final / Disabled row; RSE 22.3%; bootstrap median 4.56, 3.0-8.1 |
+| `cov_ment_disabled_hill` -> typical gamma 4.53 (disabled) | log(4.53/16.4) = -1.286 | Table 2, Final / Disabled row; RSE 22.3%; bootstrap median 4.56, 3.0-8.1 |
 | `etalec50` (variance on log C50) | 0.01497 = log(1 + 0.1228^2) | Table 2, Final row CV(%) = 12.28 on C50 |
 | `addSd_prob_roc` (placeholder additive residual) | 0.05 (not from source) | n/a -- see "Assumptions and deviations" |
 | Sigmoid Emax equation | `P(ROC) = C50^gamma / (C50^gamma + C^gamma)` | Methods, displayed equation immediately above "Statistical analysis"; Appendix 1 `$PRED` `PROB = 1 - DOSE**GAM / (CE50**GAM + DOSE**GAM)` (equivalent rearrangement) |

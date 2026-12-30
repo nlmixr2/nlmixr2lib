@@ -605,9 +605,8 @@ stopifnot(
 * **`fm = 0.18` is treated as a molar fraction**, consistent with the authors
   fitting in umole/L and with the fraction being derived from urinary recovery.
   The molecular weights used for the correction are standard chemical constants.
-* **The residual error is encoded as proportional** in linear concentration
-  space, which is the equivalent of the paper's additive-on-log-transformed-data
-  model; the paper states this equivalence explicitly.
+* **The residual error is lognormal** (`lnorm()`), the paper's additive model
+  on log-transformed data.
 * **The final model is covariate-free.** Body weight (allometric, exponents fixed
   at 0.75 and 1.0), age, sex, parasite clearance time and fever clearance time
   were screened and dropped; they are recorded in the model file's

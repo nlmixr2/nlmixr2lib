@@ -109,14 +109,14 @@ Rantanen_2026_methylprednisolone <- function() {
     lvc <- log(27.1); label("Volume of distribution at 5.7 kg, neonatal cohort (L)") # Table 2 THETA(2) = 27.1 L (RSE 7.90%)
 
     # Fixed allometric exponents
-    e_wt_cl <- fixed(0.75); label("Allometric body-weight exponent on CL (unitless)") # Table 2 'Fixed scaling parameters', 0.750 (fixed)
-    e_wt_vc <- fixed(1); label("Allometric body-weight exponent on V (unitless)") # Table 2 'Fixed scaling parameters', 1.00 (fixed)
+    cov_wt_cl <- fixed(0.75); label("Allometric body-weight exponent on CL (unitless)") # Table 2 'Fixed scaling parameters', 0.750 (fixed)
+    cov_wt_vc <- fixed(1); label("Allometric body-weight exponent on V (unitless)") # Table 2 'Fixed scaling parameters', 1.00 (fixed)
 
     # Covariate effects
-    e_page_cl <- 0.503; label("Power exponent of postmenstrual age on CL (unitless)") # Table 2 THETA(3) = 0.503 (RSE 45.0%)
-    e_study_2008_007413_76_tof_vc <- -0.404; label("Log-scale effect of the tetralogy of Fallot cohort on V (unitless)") # Table 2 THETA(4) = -0.404 (V ratio 0.668)
-    e_study_2008_007413_76_vsd_avsd_vc <- -0.475; label("Log-scale effect of the VSD/AVSD cohort on V (unitless)") # Table 2 THETA(5) = -0.475 (V ratio 0.622)
-    e_study_2008_007413_76_glenn_vc <- -0.884; label("Log-scale effect of the Glenn cohort on V (unitless)") # Table 2 THETA(6) = -0.884 (V ratio 0.413)
+    cov_page_cl <- 0.503; label("Power exponent of postmenstrual age on CL (unitless)") # Table 2 THETA(3) = 0.503 (RSE 45.0%)
+    cov_study_2008_007413_76_tof_vc <- -0.404; label("Log-scale effect of the tetralogy of Fallot cohort on V (unitless)") # Table 2 THETA(4) = -0.404 (V ratio 0.668)
+    cov_study_2008_007413_76_vsd_avsd_vc <- -0.475; label("Log-scale effect of the VSD/AVSD cohort on V (unitless)") # Table 2 THETA(5) = -0.475 (V ratio 0.622)
+    cov_study_2008_007413_76_glenn_vc <- -0.884; label("Log-scale effect of the Glenn cohort on V (unitless)") # Table 2 THETA(6) = -0.884 (V ratio 0.413)
 
     # Interindividual variability (variances; Table 2 footnote 2 gives
     # CV% = 100 * sqrt(exp(omega^2) - 1))
@@ -135,15 +135,15 @@ Rantanen_2026_methylprednisolone <- function() {
     # Postmenstrual age in days (canonical PAGE is in months)
     pma_days <- PAGE * 30.4375
 
-    cl <- exp(lcl + etalcl) * (WT / 5.7)^e_wt_cl * (pma_days / 424)^e_page_cl
+    cl <- exp(lcl + etalcl) * (WT / 5.7)^cov_wt_cl * (pma_days / 424)^cov_page_cl
     vc <- exp(
       lvc +
         etalvc +
-        e_study_2008_007413_76_tof_vc * STUDY_2008_007413_76_TOF +
-        e_study_2008_007413_76_vsd_avsd_vc * STUDY_2008_007413_76_VSD_AVSD +
-        e_study_2008_007413_76_glenn_vc * STUDY_2008_007413_76_GLENN
+        cov_study_2008_007413_76_tof_vc * STUDY_2008_007413_76_TOF +
+        cov_study_2008_007413_76_vsd_avsd_vc * STUDY_2008_007413_76_VSD_AVSD +
+        cov_study_2008_007413_76_glenn_vc * STUDY_2008_007413_76_GLENN
     ) *
-      (WT / 5.7)^e_wt_vc
+      (WT / 5.7)^cov_wt_vc
 
     kel <- cl / vc
 

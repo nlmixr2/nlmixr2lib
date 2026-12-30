@@ -81,11 +81,11 @@ collects them in one place; THETA / OMEGA / SIGMA values come from the
 | `lvp2` (TVV3)                                     | log(148)   | `.lst` THETA TH 6 (typical V3, L) |
 | `t50_pma` (FIXED)                                 | 55.4 wk    | `.lst` THETA TH 7 (PMA maturation T50 in weeks; FIXED in `.mod`) |
 | `hill_pma` (FIXED)                                | 3.33       | `.lst` THETA TH 8 (PMA maturation Hill exponent; FIXED in `.mod`) |
-| `e_creat_cl`                                      | -0.130     | `.lst` THETA TH 9 (creatinine power exponent on CL) |
+| `cov_creat_cl`                                      | -0.130     | `.lst` THETA TH 9 (creatinine power exponent on CL) |
 | `p50_pna`                                         | 1.70 d     | `.lst` THETA TH 10 (PNA half-saturation in days) |
-| `e_wt_cl` (FIXED)                                 | 0.632      | `.mod` `$PK` `TVCL = THETA(1)*MF*(WTKG/70)**(0.632)` |
-| `e_wt_q`  (FIXED)                                 | 0.75       | `.mod` `$PK` `TVQ  = THETA(3)*(WTKG/70)**(0.75)` and `TVQ2` |
-| `e_wt_vc` (FIXED)                                 | 1          | `.mod` `$PK` `TVV1 / TVV2 / TVV3 = THETA(*)*(WTKG/70)` |
+| `cov_wt_cl` (FIXED)                                 | 0.632      | `.mod` `$PK` `TVCL = THETA(1)*MF*(WTKG/70)**(0.632)` |
+| `cov_wt_q`  (FIXED)                                 | 0.75       | `.mod` `$PK` `TVQ  = THETA(3)*(WTKG/70)**(0.75)` and `TVQ2` |
+| `cov_wt_vc` (FIXED)                                 | 1          | `.mod` `$PK` `TVV1 / TVV2 / TVV3 = THETA(*)*(WTKG/70)` |
 | `etalcl + etalvc ~ c(0.175, 0.116, 0.112)`        | block(2)   | `.lst` OMEGA(1,1)=0.175; OMEGA(2,1)=0.116; OMEGA(2,2)=0.112 |
 | `etalvp ~ 0.132`                                  | 0.132      | `.lst` OMEGA(4,4) (V2) |
 | `etalvp2 ~ 0.177`                                 | 0.177      | `.lst` OMEGA(6,6) (V3) |
@@ -94,7 +94,7 @@ collects them in one place; THETA / OMEGA / SIGMA values come from the
 | `mf <- pma_w^h / (pma_w^h + t50^h)`               | n/a        | `.mod` `$PK` `MF = PMA**HILL/(PMA**HILL+T50**HILL)` |
 | `pnaf <- pna_d / (p50 + pna_d)`                   | n/a        | `.mod` `$DES` `PNAF = TCOV1/(P50+TCOV1)` |
 | `tcrea <- -2.8488 * pma_w + 166.48`               | n/a        | `.mod` `;TCREA = typical (for PMA) SCr` (Cuzzolin 2006, Rudd 1983) |
-| `of <- (CREAT / tcrea)^e_creat_cl`                | n/a        | `.mod` `$DES` `OF = (TCOV2/TCREA)**CRPWR` |
+| `of <- (CREAT / tcrea)^cov_creat_cl`                | n/a        | `.mod` `$DES` `OF = (TCOV2/TCREA)**CRPWR` |
 | `cl <- exp(lcl + etalcl) * mf * (WT/70)^0.632 * pnaf * of` | n/a | `.mod` `$PK` `CL = TVCL*EXP(ETA(1)+BOVC)`; PNAF / OF folded in via `K*PNAF*OF` in `$DES` |
 | `d/dt(central) ... d/dt(peripheral1) ... d/dt(peripheral2)` | n/a | `.mod` `$DES` `DADT(1) / DADT(2) / DADT(3)` (3-compartment IV) |
 | `Cc ~ add(addSd) + prop(propSd)`                  | n/a        | `.mod` `$ERROR` `Y = IPRED*(1+EPS(1)) + EPS(2)` |
@@ -480,7 +480,7 @@ the model's own expressions:
 
 ```{r paper-covariate-functions}
 p50 <- unname(mod_typical$theta["p50_pna"])
-e_creat <- unname(mod_typical$theta["e_creat_cl"])
+e_creat <- unname(mod_typical$theta["cov_creat_cl"])
 fn_cmp <- tibble::tibble(
   statement = c("PNA function, day 1 (%)",
                 "PNA function, day 31 (%)",

@@ -74,8 +74,8 @@ Alshehri_2023_ivermectin <- function() {
         "i.e. the source column is an SEXM-style indicator. The canonical ",
         "column is SEXF (1 = female), so the model file re-expresses the ",
         "effect against the male indicator SEXM = 1 - SEXF and keeps the ",
-        "paper's coefficient sign unchanged: Vp/F = tvVp * exp(e_sexf_vp * (1 ",
-        "- SEXF)) with e_sexf_vp = -0.74325 (S1 Text PML dV2dSex1). The ",
+        "paper's coefficient sign unchanged: Vp/F = tvVp * exp(cov_sexf_vp * (1 ",
+        "- SEXF)) with cov_sexf_vp = -0.74325 (S1 Text PML dV2dSex1). The ",
         "structural typical value `lvp` is therefore the WOMEN's value. ",
         "Arithmetic check against the paper's own reported endpoints: women ",
         "424.33 L (exponent term = 0) and men 424.334 * exp(-0.743251) = ",
@@ -270,19 +270,19 @@ Alshehri_2023_ivermectin <- function() {
     # carry bounds or standard errors for these four terms; Table 2 reports no
     # CV% for any of them.
     # ========================================================================
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL/F (unitless)")
     # S1 Text PML: fixef(dCldWeight = 0.75).
 
-    e_wt_q <- fixed(0.75)
+    cov_wt_q <- fixed(0.75)
     label("Allometric exponent of body weight on Q/F (unitless)")
     # S1 Text PML: fixef(dQdWeight = 0.75).
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on Vc/F (unitless)")
     # S1 Text PML: fixef(dVdWeight = 1).
 
-    e_wt_vp <- fixed(1)
+    cov_wt_vp <- fixed(1)
     label("Allometric exponent of body weight on Vp/F (unitless)")
     # S1 Text PML: fixef(dV2dWeight = 1).
 
@@ -290,13 +290,13 @@ Alshehri_2023_ivermectin <- function() {
     # Sex effect on Vp/F -- the only covariate retained by the stepwise
     # forward-addition / backward-elimination procedure.
     # ========================================================================
-    e_sexf_vp <- -0.74325100598213
+    cov_sexf_vp <- -0.74325100598213
     label("Log-ratio of Vp/F for men vs women; multiplies the male indicator (1 - SEXF) (unitless)")
     # S1 Text PML: fixef(dV2dSex1 = -0.74325100598213), entering as
     # exp(dV2dSex1 * (Sex == 1)) where the paper's Sex == 1 denotes MALE.
     # Table 2: "Sex (male) on Vp/F" = -0.74 (CV 12.4%); bootstrap median -0.77.
     # Re-expressed onto the canonical SEXF orientation (1 = female) as
-    # exp(e_sexf_vp * (1 - SEXF)); the coefficient sign is unchanged because
+    # exp(cov_sexf_vp * (1 - SEXF)); the coefficient sign is unchanged because
     # (1 - SEXF) is exactly the paper's male indicator. Fold change in men
     # = exp(-0.743251) = 0.4756, i.e. Vp/F is 52.4% lower in men, matching the
     # Abstract's "53% lower in men than in women".
@@ -389,14 +389,14 @@ Alshehri_2023_ivermectin <- function() {
     d1   <- exp(ld1 + etald1)
     tlag <- exp(ltlag + etaltlag)
 
-    cl <- exp(lcl + etalcl) * (WT / wtref)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / wtref)^e_wt_vc
-    q  <- exp(lq  + etalq)  * (WT / wtref)^e_wt_q
+    cl <- exp(lcl + etalcl) * (WT / wtref)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / wtref)^cov_wt_vc
+    q  <- exp(lq  + etalq)  * (WT / wtref)^cov_wt_q
 
     # Sex enters only Vp/F. (1 - SEXF) is the paper's male indicator, so the
     # PML coefficient dV2dSex1 carries over unchanged; lvp is the women's
     # typical value.
-    vp <- exp(lvp + etalvp) * (WT / wtref)^e_wt_vp * exp(e_sexf_vp * (1 - SEXF))
+    vp <- exp(lvp + etalvp) * (WT / wtref)^cov_wt_vp * exp(cov_sexf_vp * (1 - SEXF))
 
     # ----------------------------------------------------------------------
     # 3. Micro-constants. The S1 Text PML uses

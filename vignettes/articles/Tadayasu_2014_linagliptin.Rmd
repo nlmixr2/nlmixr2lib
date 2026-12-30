@@ -79,7 +79,7 @@ numeric values are reproduced verbatim from Tadayasu 2014 Table 3.
 | IIV CL (CV 68.8 %)               | omega^2 = 0.38753 | Table 3 row 'IIV in CL'                                    |
 | IIV BMAX (CV 14.2 %)             | omega^2 = 0.01996 | Table 3 row 'IIV in BMAX'                                  |
 | OMEGA matrix                     | diagonal      | Tadayasu 2014 Results, Pharmacokinetic model (BMAX-CL block tested but not retained) |
-| PK proportional residual (CV 27.0 %) | propSd = 0.270 | Table 3 row 'Proportional residual variability PK'         |
+| PK log-scale residual (CV 27.0 %)    | expSd = 0.270 | Table 3 row 'Proportional residual variability PK'         |
 | PD residual Y = Y_hat + (100 - Y_hat) * eps | propSd_Dpp4Act = 0.201 | Table 3 row 'Proportional residual variability PD' |
 
 # Virtual cohort

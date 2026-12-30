@@ -138,8 +138,8 @@ Simons_2022_s_ketamine <- function() {
     lq_shnk <- log(1.70); label("S-hydroxynorketamine intercompartmental clearance CLH2 at 70 kg (L/min)") # Table 4: CLH2 = 1.70 L/min, SEE 0.25
 
     # Allometric exponents: Table 4 values are '@ 70 kg'; the exponents are not printed
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent of (WT/70) on all clearances (unitless)") # not printed; standard allometric value (vignette Assumptions)
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent of (WT/70) on all volumes (unitless)") # not printed; standard allometric value (vignette Assumptions)
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent of (WT/70) on all clearances (unitless)") # not printed; standard allometric value (vignette Assumptions)
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent of (WT/70) on all volumes (unitless)") # not printed; standard allometric value (vignette Assumptions)
 
     # Inter-subject variability, omega^2 (Simons 2022 Table 4)
     etalvc ~ 0.057 # Table 4 VK1 (and VN1, shared) omega^2 = 0.057, SEE 0.019
@@ -202,8 +202,8 @@ Simons_2022_s_ketamine <- function() {
     iov_cl_shnk <- oc1 * etaiov_cl_shnk_1 + oc2 * etaiov_cl_shnk_2
 
     # Allometric multipliers (reference 70 kg)
-    wt_cl <- (WT / 70)^e_wt_cl_q
-    wt_v <- (WT / 70)^e_wt_vc_vp
+    wt_cl <- (WT / 70)^cov_wt_cl_q
+    wt_v <- (WT / 70)^cov_wt_vc_vp
 
     # Absorption
     fdepot <- exp(lfdepot + iov_fdepot)

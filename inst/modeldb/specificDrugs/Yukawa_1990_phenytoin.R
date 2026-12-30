@@ -88,11 +88,11 @@ Yukawa_1990_phenytoin <- function() {
     # Covariate effects - Yukawa 1990 Table III Model 2; all fixed since the paper
     # reports point estimates that fully specify the covariate model without IIV
     # on the effect coefficients themselves.
-    e_wt_vmax         <- fixed(0.737); label("Power exponent of (WT/60) on Vmax (unitless)")  # Table III Model 2: theta_pw = 0.737 (SEM 0.036)
-    e_child_km        <- fixed(0.752); label("Multiplicative factor on Km when CHILD = 1 (unitless)")  # Table III Model 2: theta_AGE = 0.752 (SEM 0.073)
-    e_conmed_aed_vmax <- fixed(1.08);  label("Multiplicative factor on Vmax when CONMED_AED = 1 (unitless)")  # Table III Model 2: theta_coVm = 1.08 (SEM 0.039)
-    e_conmed_aed_km   <- fixed(1.32);  label("Multiplicative factor on Km when CONMED_AED = 1 (unitless)")  # Table III Model 2: theta_coKm = 1.32 (SEM 0.165)
-    e_form_powder_f   <- fixed(9.92);  label("Powder bioavailability parameter (F_powder = 1 - exp(-theta/DOSE_PHT_MGKGD)) (mg/kg/day)")  # Table III Model 2: theta_BA2 = 9.92 (SEM 0.52)
+    cov_wt_vmax         <- fixed(0.737); label("Power exponent of (WT/60) on Vmax (unitless)")  # Table III Model 2: theta_pw = 0.737 (SEM 0.036)
+    cov_child_km        <- fixed(0.752); label("Multiplicative factor on Km when CHILD = 1 (unitless)")  # Table III Model 2: theta_AGE = 0.752 (SEM 0.073)
+    cov_conmed_aed_vmax <- fixed(1.08);  label("Multiplicative factor on Vmax when CONMED_AED = 1 (unitless)")  # Table III Model 2: theta_coVm = 1.08 (SEM 0.039)
+    cov_conmed_aed_km   <- fixed(1.32);  label("Multiplicative factor on Km when CONMED_AED = 1 (unitless)")  # Table III Model 2: theta_coKm = 1.32 (SEM 0.165)
+    cov_form_powder_f   <- fixed(9.92);  label("Powder bioavailability parameter (F_powder = 1 - exp(-theta/DOSE_PHT_MGKGD)) (mg/kg/day)")  # Table III Model 2: theta_BA2 = 9.92 (SEM 0.52)
 
     # IIV - Yukawa 1990 Table III Model 2 reports CV percent for inter-individual
     # variability on Vm and Km. Following the squared-fractional-CV approximation
@@ -114,12 +114,12 @@ Yukawa_1990_phenytoin <- function() {
     # Individual M-M parameters with covariate effects (reference 60 kg adult, PHT alone, tablet).
     # Multiplicative ^CONMED_AED form: 1 when CONMED_AED = 0 (reference, PHT alone), 1.08 or 1.32
     # when CONMED_AED = 1; mirrors the indicator-as-multiplier formulation in Yukawa 1990 Eqs. 2-3.
-    vmax <- exp(lvmax + etalvmax) * (WT / 60)^e_wt_vmax * e_conmed_aed_vmax^CONMED_AED
-    km   <- exp(lkm + etalkm) * e_child_km^CHILD * e_conmed_aed_km^CONMED_AED
+    vmax <- exp(lvmax + etalvmax) * (WT / 60)^cov_wt_vmax * cov_conmed_aed_vmax^CONMED_AED
+    km   <- exp(lkm + etalkm) * cov_child_km^CHILD * cov_conmed_aed_km^CONMED_AED
 
     # Bioavailability: F = 1 for tablet (FORM_POWDER = 0), F = 1 - exp(-9.92 / DOSE_PHT_MGKGD)
     # for powder (FORM_POWDER = 1). Yukawa 1990 Methods page 1974 Eq. 4 (Model 2).
-    fdepot_powder <- 1 - exp(-e_form_powder_f / DOSE_PHT_MGKGD)
+    fdepot_powder <- 1 - exp(-cov_form_powder_f / DOSE_PHT_MGKGD)
     fdepot        <- (1 - FORM_POWDER) + FORM_POWDER * fdepot_powder
 
     # Volume of distribution and absorption rate (literature constants; not from Yukawa 1990).

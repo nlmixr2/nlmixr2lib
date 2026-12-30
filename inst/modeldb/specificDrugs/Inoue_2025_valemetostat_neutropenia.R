@@ -255,98 +255,98 @@ Inoue_2025_valemetostat_neutropenia <- function() {
     # Inoue 2025 Table S6, 'ED50' 39.7 (7.89, 84.8); Rhat 1.00, ESS-bulk 6172
 
     # ----- Covariate effects on the logit intercept (b1) -----
-    e_age_logit <- log(1.26)
+    cov_age_logit <- log(1.26)
     label("Log-odds shift on the CTCAE grade >= 3 neutropenia logit for a 11.85 years increase in age (unitless)")
     # Inoue 2025 Table S6 main effect, 'Age, years' OR 1.26 (0.802, 2.12); Rhat 1.00, ESS-bulk 10,914
-    e_wt_logit <- log(0.989)
+    cov_wt_logit <- log(0.989)
     label("Log-odds shift on the CTCAE grade >= 3 neutropenia logit for a 15.57 kg increase in body weight (unitless)")
     # Inoue 2025 Table S6 main effect, 'Weight, kg' OR 0.989 (0.626, 1.59); Rhat 1.00, ESS-bulk 13,106
-    e_neut_logit <- log(0.538)
+    cov_neut_logit <- log(0.538)
     label("Log-odds shift on the CTCAE grade >= 3 neutropenia logit for a 3.104 10^9 cells/L increase in baseline neutrophils (unitless)")
     # Inoue 2025 Table S6 main effect, 'Baseline neutrophils, 109 cells/L' OR 0.538 (0.297, 1.07); Rhat 1.00, ESS-bulk 10,835
-    e_aag_logit <- log(1.40)
+    cov_aag_logit <- log(1.40)
     label("Log-odds shift on the CTCAE grade >= 3 neutropenia logit for a 62.16 mg/dL increase in AAG (unitless)")
     # Inoue 2025 Table S6 main effect, 'AAG, mg/dL' OR 1.40 (0.854, 2.33); Rhat 1.00, ESS-bulk 13,802
-    e_ldh_logit <- log(1.07)
+    cov_ldh_logit <- log(1.07)
     label("Log-odds shift on the CTCAE grade >= 3 neutropenia logit for a 0.5803 log-unit increase in log baseline LDH (unitless)")
     # Inoue 2025 Table S6 main effect, 'log baseline LDH, log U/L' OR 1.07 (0.683, 1.70); Rhat 1.00, ESS-bulk 13,879
-    e_sexf_logit <- log(0.987)
+    cov_sexf_logit <- log(0.987)
     label("Log-odds shift on the CTCAE grade >= 3 neutropenia logit for female sex vs male reference (unitless)")
     # Inoue 2025 Table S6 main effect, 'Sex: Female' OR 0.987 (0.496, 1.87); Rhat 1.00, ESS-bulk 15,830
-    e_race_asian_oth_logit <- log(1.25)
+    cov_race_asian_oth_logit <- log(1.25)
     label("Log-odds shift on the CTCAE grade >= 3 neutropenia logit for Asian non-Japanese vs Asian Japanese reference (unitless)")
     # Inoue 2025 Table S6 main effect, 'Race/Country: Asian non-Japanese' OR 1.25 (0.572, 2.83); Rhat 1.00, ESS-bulk 17,902
-    e_race_white_logit <- log(0.572)
+    cov_race_white_logit <- log(0.572)
     label("Log-odds shift on the CTCAE grade >= 3 neutropenia logit for White vs Asian Japanese reference (unitless)")
     # Inoue 2025 Table S6 main effect, 'Race/Country: White' OR 0.572 (0.256, 1.18); Rhat 1.00, ESS-bulk 14,804
-    e_race_other_logit <- log(0.788)
+    cov_race_other_logit <- log(0.788)
     label("Log-odds shift on the CTCAE grade >= 3 neutropenia logit for other race/country vs Asian Japanese reference (unitless)")
     # Inoue 2025 Table S6 main effect, 'Race/Country: Other' OR 0.788 (0.354, 1.67); Rhat 1.00, ESS-bulk 16,901
-    e_hepimp_logit <- log(1.36)
+    cov_hepimp_logit <- log(1.36)
     label("Log-odds shift on the CTCAE grade >= 3 neutropenia logit for mild or moderate hepatic impairment vs normal reference (unitless)")
     # Inoue 2025 Table S6 main effect, 'NCI-ODWG hepatic function: Mild or Moderate impairment' OR 1.36 (0.696, 2.68); Rhat 1.00, ESS-bulk 19,188
-    e_ecog_ge1_logit <- log(0.841)
+    cov_ecog_ge1_logit <- log(0.841)
     label("Log-odds shift on the CTCAE grade >= 3 neutropenia logit for ECOG PS 1+ vs ECOG PS 0 reference (unitless)")
     # Inoue 2025 Table S6 main effect, 'ECOG PS: 1+' OR 0.841 (0.452, 1.55); Rhat 1.00, ESS-bulk 17,412
-    e_tumtp_ptcl_logit <- log(0.977)
+    cov_tumtp_ptcl_logit <- log(0.977)
     label("Log-odds shift on the CTCAE grade >= 3 neutropenia logit for PTCL vs ATLL reference (unitless)")
     # Inoue 2025 Table S6 main effect, 'Patient type: PTCL' OR 0.977 (0.493, 1.94); Rhat 1.00, ESS-bulk 16,986
-    e_tx_hct_logit <- log(1.02)
+    cov_tx_hct_logit <- log(1.02)
     label("Log-odds shift on the CTCAE grade >= 3 neutropenia logit for prior transplant vs none (unitless)")
     # Inoue 2025 Table S6 main effect, 'Prior transplants: Yes' OR 1.02 (0.516, 1.99); Rhat 1.00, ESS-bulk 18,901
-    e_line_3l_logit <- log(1.09)
+    cov_line_3l_logit <- log(1.09)
     label("Log-odds shift on the CTCAE grade >= 3 neutropenia logit for two prior regimens (third line) vs one prior regimen reference (unitless)")
     # Inoue 2025 Table S6 main effect, 'Number of prior regimens: 2' OR 1.09 (0.551, 2.21); Rhat 1.00, ESS-bulk 17,116
-    e_line_4l_plus_logit <- log(1.22)
+    cov_line_4l_plus_logit <- log(1.22)
     label("Log-odds shift on the CTCAE grade >= 3 neutropenia logit for more than two prior regimens (fourth line or later) vs one prior regimen reference (unitless)")
     # Inoue 2025 Table S6 main effect, 'Number of prior regimens: >2' OR 1.22 (0.641, 2.29); Rhat 1.00, ESS-bulk 15,251
 
     # ----- Covariate effects on the exposure slope (b2) -----
     # These are printed on the logit scale already (null value 0), so
     # they are NOT wrapped in log().
-    e_age_slope <- -0.298
+    cov_age_slope <- -0.298
     label("Shift in the unbound-exposure slope for a 11.85 years increase in age; logit scale (unitless)")
     # Inoue 2025 Table S6 interaction effect, 'Age, years' -0.298 (-1.88, 0.638); Rhat 1.00, ESS-bulk 9548
-    e_wt_slope <- -0.0697
+    cov_wt_slope <- -0.0697
     label("Shift in the unbound-exposure slope for a 15.57 kg increase in body weight; logit scale (unitless)")
     # Inoue 2025 Table S6 interaction effect, 'Weight, kg' -0.0697 (-1.19, 0.962); Rhat 1.00, ESS-bulk 12,668
-    e_neut_slope <- -0.485
+    cov_neut_slope <- -0.485
     label("Shift in the unbound-exposure slope for a 3.104 10^9 cells/L increase in baseline neutrophils; logit scale (unitless)")
     # Inoue 2025 Table S6 interaction effect, 'Baseline neutrophils, 109 cells/L' -0.485 (-2.98, 0.550); Rhat 1.00, ESS-bulk 6630
-    e_aag_slope <- -0.154
+    cov_aag_slope <- -0.154
     label("Shift in the unbound-exposure slope for a 62.16 mg/dL increase in AAG; logit scale (unitless)")
     # Inoue 2025 Table S6 interaction effect, 'Alpha-1-acid glycoprotein, mg/dL' -0.154 (-1.35, 0.784); Rhat 1.00, ESS-bulk 12,377
-    e_ldh_slope <- -0.166
+    cov_ldh_slope <- -0.166
     label("Shift in the unbound-exposure slope for a 0.5803 log-unit increase in log baseline LDH; logit scale (unitless)")
     # Inoue 2025 Table S6 interaction effect, 'log baseline LDH, log U/L' -0.166 (-1.35, 0.794); Rhat 1.00, ESS-bulk 12,839
-    e_sexf_slope <- 0.255
+    cov_sexf_slope <- 0.255
     label("Shift in the unbound-exposure slope for female sex vs male reference; logit scale (unitless)")
     # Inoue 2025 Table S6 interaction effect, 'Sex: Female' 0.255 (-0.800, 2.09); Rhat 1.00, ESS-bulk 11,304
-    e_race_asian_oth_slope <- -0.0250
+    cov_race_asian_oth_slope <- -0.0250
     label("Shift in the unbound-exposure slope for Asian non-Japanese vs Asian Japanese reference; logit scale (unitless)")
     # Inoue 2025 Table S6 interaction effect, 'Race/Country: Asian non-Japanese' -0.0250 (-1.44, 1.23); Rhat 1.00, ESS-bulk 17,167
-    e_race_white_slope <- -0.215
+    cov_race_white_slope <- -0.215
     label("Shift in the unbound-exposure slope for White vs Asian Japanese reference; logit scale (unitless)")
     # Inoue 2025 Table S6 interaction effect, 'Race/Country: White' -0.215 (-2.02, 0.874); Rhat 1.00, ESS-bulk 12,102
-    e_race_other_slope <- 0.00547
+    cov_race_other_slope <- 0.00547
     label("Shift in the unbound-exposure slope for other race/country vs Asian Japanese reference; logit scale (unitless)")
     # Inoue 2025 Table S6 interaction effect, 'Race/Country: Other' 0.00547 (-1.26, 1.29); Rhat 1.00, ESS-bulk 14,934
-    e_hepimp_slope <- -0.103
+    cov_hepimp_slope <- -0.103
     label("Shift in the unbound-exposure slope for mild or moderate hepatic impairment vs normal reference; logit scale (unitless)")
     # Inoue 2025 Table S6 interaction effect, 'NCI-ODWG hepatic function: Mild or Moderate impairment' -0.103 (-1.62, 1.00); Rhat 1.00, ESS-bulk 14,583
-    e_ecog_ge1_slope <- -0.104
+    cov_ecog_ge1_slope <- -0.104
     label("Shift in the unbound-exposure slope for ECOG PS 1+ vs ECOG PS 0 reference; logit scale (unitless)")
     # Inoue 2025 Table S6 interaction effect, 'ECOG PS: 1+' -0.104 (-1.47, 1.00); Rhat 1.00, ESS-bulk 15,093
-    e_tumtp_ptcl_slope <- -0.00689
+    cov_tumtp_ptcl_slope <- -0.00689
     label("Shift in the unbound-exposure slope for PTCL vs ATLL reference; logit scale (unitless)")
     # Inoue 2025 Table S6 interaction effect, 'Patient type: PTCL' -0.00689 (-1.23, 1.16); Rhat 1.00, ESS-bulk 18,022
-    e_tx_hct_slope <- -0.0214
+    cov_tx_hct_slope <- -0.0214
     label("Shift in the unbound-exposure slope for prior transplant vs none; logit scale (unitless)")
     # Inoue 2025 Table S6 interaction effect, 'Prior transplants: Yes' -0.0214 (-1.31, 1.15); Rhat 1.00, ESS-bulk 15,897
-    e_line_3l_slope <- -0.137
+    cov_line_3l_slope <- -0.137
     label("Shift in the unbound-exposure slope for two prior regimens (third line) vs one prior regimen reference; logit scale (unitless)")
     # Inoue 2025 Table S6 interaction effect, 'Number of prior regimens: 2' -0.137 (-1.81, 0.953); Rhat 1.00, ESS-bulk 14,495
-    e_line_4l_plus_slope <- 0.141
+    cov_line_4l_plus_slope <- 0.141
     label("Shift in the unbound-exposure slope for more than two prior regimens (fourth line or later) vs one prior regimen reference; logit scale (unitless)")
     # Inoue 2025 Table S6 interaction effect, 'Number of prior regimens: >2' 0.141 (-0.928, 1.60); Rhat 1.00, ESS-bulk 15,039
 
@@ -369,38 +369,38 @@ Inoue_2025_valemetostat_neutropenia <- function() {
     zldh <- (log(LDH) - 5.56) / 0.5803
 
     # ----- Covariate effect on the logit intercept (x' b1) -----
-    cov_logit <- e_age_logit * zage +
-                 e_wt_logit * zwt +
-                 e_neut_logit * zneut +
-                 e_aag_logit * zaag +
-                 e_ldh_logit * zldh +
-                 e_sexf_logit * SEXF +
-                 e_race_asian_oth_logit * RACE_ASIAN_OTH +
-                 e_race_white_logit * RACE_WHITE +
-                 e_race_other_logit * RACE_OTHER +
-                 e_hepimp_logit * HEPIMP +
-                 e_ecog_ge1_logit * ECOG_GE1 +
-                 e_tumtp_ptcl_logit * TUMTP_PTCL +
-                 e_tx_hct_logit * TX_HCT +
-                 e_line_3l_logit * LINE_3L +
-                 e_line_4l_plus_logit * LINE_4L_PLUS
+    cov_logit <- cov_age_logit * zage +
+                 cov_wt_logit * zwt +
+                 cov_neut_logit * zneut +
+                 cov_aag_logit * zaag +
+                 cov_ldh_logit * zldh +
+                 cov_sexf_logit * SEXF +
+                 cov_race_asian_oth_logit * RACE_ASIAN_OTH +
+                 cov_race_white_logit * RACE_WHITE +
+                 cov_race_other_logit * RACE_OTHER +
+                 cov_hepimp_logit * HEPIMP +
+                 cov_ecog_ge1_logit * ECOG_GE1 +
+                 cov_tumtp_ptcl_logit * TUMTP_PTCL +
+                 cov_tx_hct_logit * TX_HCT +
+                 cov_line_3l_logit * LINE_3L +
+                 cov_line_4l_plus_logit * LINE_4L_PLUS
 
     # ----- Covariate effect on the exposure slope (x' b2) -----
-    cov_slope <- e_age_slope * zage +
-                 e_wt_slope * zwt +
-                 e_neut_slope * zneut +
-                 e_aag_slope * zaag +
-                 e_ldh_slope * zldh +
-                 e_sexf_slope * SEXF +
-                 e_race_asian_oth_slope * RACE_ASIAN_OTH +
-                 e_race_white_slope * RACE_WHITE +
-                 e_race_other_slope * RACE_OTHER +
-                 e_hepimp_slope * HEPIMP +
-                 e_ecog_ge1_slope * ECOG_GE1 +
-                 e_tumtp_ptcl_slope * TUMTP_PTCL +
-                 e_tx_hct_slope * TX_HCT +
-                 e_line_3l_slope * LINE_3L +
-                 e_line_4l_plus_slope * LINE_4L_PLUS
+    cov_slope <- cov_age_slope * zage +
+                 cov_wt_slope * zwt +
+                 cov_neut_slope * zneut +
+                 cov_aag_slope * zaag +
+                 cov_ldh_slope * zldh +
+                 cov_sexf_slope * SEXF +
+                 cov_race_asian_oth_slope * RACE_ASIAN_OTH +
+                 cov_race_white_slope * RACE_WHITE +
+                 cov_race_other_slope * RACE_OTHER +
+                 cov_hepimp_slope * HEPIMP +
+                 cov_ecog_ge1_slope * ECOG_GE1 +
+                 cov_tumtp_ptcl_slope * TUMTP_PTCL +
+                 cov_tx_hct_slope * TX_HCT +
+                 cov_line_3l_slope * LINE_3L +
+                 cov_line_4l_plus_slope * LINE_4L_PLUS
 
     # ----- Saturating exposure variable -----
     # E rises from 0 at zero exposure to 1 at saturating exposure and

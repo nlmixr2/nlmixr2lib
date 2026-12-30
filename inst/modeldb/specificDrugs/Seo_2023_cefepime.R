@@ -85,7 +85,7 @@ Seo_2023_cefepime <- function() {
     # The table prints total clearance as CL = theta_1 * (CG / 77.21)^theta_2,
     # where CG is the Cockcroft-Gault creatinine clearance in mL/min.
     lcl <- log(6.60);  label("Typical CL at CRCL = 77.21 mL/min (L/h)")            # Seo 2023 Table 2: theta_1 = 6.60 L/h, RSE 7.91% (bootstrap 6.63 [5.55-7.64])
-    e_crcl_cl <- 0.656; label("Power exponent on (CRCL / 77.21 mL/min) for CL (unitless)") # Seo 2023 Table 2: theta_2 = 0.656, RSE 10.7% (bootstrap 0.650 [0.438-0.796])
+    cov_crcl_cl <- 0.656; label("Power exponent on (CRCL / 77.21 mL/min) for CL (unitless)") # Seo 2023 Table 2: theta_2 = 0.656, RSE 10.7% (bootstrap 0.650 [0.438-0.796])
     lvc <- log(13.3);  label("Central volume of distribution, V1 (L)")             # Seo 2023 Table 2: V1 = 13.3 L, RSE 9.79% (bootstrap 13.4 [10.8-16.5])
     lq  <- log(16.5);  label("Intercompartmental clearance between V1 and V2, Q (L/h)") # Seo 2023 Table 2: Q = 16.5 L/h, RSE 18.7% (bootstrap 16.2 [9.59-23.7])
     lvp <- log(13.0);  label("Peripheral volume of distribution, V2 (L)")          # Seo 2023 Table 2: V2 = 13.0 L, RSE 10.6% (bootstrap 12.8 [9.87-16.3])
@@ -136,7 +136,7 @@ Seo_2023_cefepime <- function() {
     # ----- Individual PK parameters -----
     # CL = theta_1 * (CG / 77.21)^theta_2 (Seo 2023 Table 2). V1, Q and V2
     # carry no covariate; only CL does.
-    cl <- exp(lcl + etalcl) * (CRCL / crcl_ref)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / crcl_ref)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
     q  <- exp(lq  + etalq)
     vp <- exp(lvp + etalvp)

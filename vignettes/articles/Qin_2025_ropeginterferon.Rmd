@@ -206,7 +206,7 @@ trace <- tibble::tribble(
   "PK: linear elimination on free drug", "CL/Vc", "Figure 1A schematic",
   "PK: quasi-equilibrium binding, complex internalised", "KD, kint, kdeg, ksyn", "Figure 1A schematic",
   "PK: ksyn = kdeg * Rtot, Rtot decays Rtot0 -> Rtot,SS after TSTART in patients", "kdec", "Methods 2.4.1 (prose)",
-  "PK: continuous covariate model P_i = P_TV*(COV/COV_med)^theta", "e_bmi_cl", "Equation (1)",
+  "PK: continuous covariate model P_i = P_TV*(COV/COV_med)^theta", "cov_bmi_cl", "Equation (1)",
   "Ka (1/day)", "0.18 (RSE 1.04%)", "Table 2",
   "Absorption lag (day)", "0.62 (RSE 0.421%)", "Table 2",
   "CL (L/day)", "0.753 (RSE 0.846%)", "Table 2",

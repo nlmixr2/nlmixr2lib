@@ -1,5 +1,5 @@
 Gupta_2015_ixazomib <- function() {
-  description <- "Three-compartment population pharmacokinetic model for the oral proteasome inhibitor ixazomib (MLN9708) developed from pooled data of 226 adult patients with advanced multiple myeloma, lymphoma, or solid tumours across four phase I dose-escalation studies (Gupta 2015). Combined intravenous and oral data are described by a three-compartment model with first-order absorption and linear elimination; IV and oral data share the same disposition kinetics. Inter-individual variability is estimated on clearance, central volume V2, the second peripheral volume V4, absorption rate constant Ka, and bioavailability F; IIV on Q3, V3, and Q4 was fixed to zero. Body surface area on V4 (reference 1.90 m^2, exponent 2.3) is the only retained covariate; weight, age, gender, race, creatinine clearance, ALT, AST, albumin, and bilirubin had no clinically relevant effect on ixazomib pharmacokinetics. Residual error is additive on log-transformed concentration (NONMEM Y = LOG(F) + EPS(1)) which maps to a proportional error in linear concentration space. This analysis supported the switch from BSA-based to fixed (4 mg) dosing in subsequent ixazomib clinical studies."
+  description <- "Three-compartment population pharmacokinetic model for the oral proteasome inhibitor ixazomib (MLN9708) developed from pooled data of 226 adult patients with advanced multiple myeloma, lymphoma, or solid tumours across four phase I dose-escalation studies (Gupta 2015). Combined intravenous and oral data are described by a three-compartment model with first-order absorption and linear elimination; IV and oral data share the same disposition kinetics. Inter-individual variability is estimated on clearance, central volume V2, the second peripheral volume V4, absorption rate constant Ka, and bioavailability F; IIV on Q3, V3, and Q4 was fixed to zero. Body surface area on V4 (reference 1.90 m^2, exponent 2.3) is the only retained covariate; weight, age, gender, race, creatinine clearance, ALT, AST, albumin, and bilirubin had no clinically relevant effect on ixazomib pharmacokinetics. Residual error is additive on log-transformed concentration (NONMEM Y = LOG(F) + EPS(1)) which is encoded as a lognormal residual. This analysis supported the switch from BSA-based to fixed (4 mg) dosing in subsequent ixazomib clinical studies."
   reference <- paste(
     "Gupta N, Zhao Y, Hui A-M, Esseltine D-L, Venkatakrishnan K. (2015).",
     "Switching from body surface area-based to fixed dosing for the",
@@ -28,7 +28,7 @@ Gupta_2015_ixazomib <- function() {
       units = "m^2",
       type = "continuous",
       reference_category = NULL,
-      notes = "Used as a power covariate on the second peripheral volume V4 (canonical name `lvp2`) with reference BSA = 1.90 m^2 and exponent 2.3 (Gupta 2015 Table 3 BSA-on-V4 entry; Appendix 1 NONMEM control stream V0 = (BSAC/1.90)**THETA(9); V4 = (THETA(6)*V0)*EXP(ETA(6))). The paper does not state the BSA formula (DuBois / Mosteller / Haycock); recorded as unspecified. The covariate-effect coefficient is encoded as `e_bsa_vp2` consistent with the e_<cov>_<param> convention. BSA was retained on V4 in preference to body weight because BSA and weight gave the same drop in OFV (35 points each), they are collinear, and BSA matched the BSA-based dosing convention used in the source phase I studies (Gupta 2015 Results, BSA versus weight comparison).",
+      notes = "Used as a power covariate on the second peripheral volume V4 (canonical name `lvp2`) with reference BSA = 1.90 m^2 and exponent 2.3 (Gupta 2015 Table 3 BSA-on-V4 entry; Appendix 1 NONMEM control stream V0 = (BSAC/1.90)**THETA(9); V4 = (THETA(6)*V0)*EXP(ETA(6))). The paper does not state the BSA formula (DuBois / Mosteller / Haycock); recorded as unspecified. The covariate-effect coefficient is encoded as `cov_bsa_vp2` consistent with the cov_<cov>_<param> convention. BSA was retained on V4 in preference to body weight because BSA and weight gave the same drop in OFV (35 points each), they are collinear, and BSA matched the BSA-based dosing convention used in the source phase I studies (Gupta 2015 Results, BSA versus weight comparison).",
       source_name = "BSAC"
     )
   )
@@ -138,9 +138,9 @@ Gupta_2015_ixazomib <- function() {
     # 1.90 m^2. NONMEM Appendix 1:
     #   V0 = (BSAC/1.90)**THETA(9)
     #   V4 = (THETA(6) * V0) * EXP(ETA(6))
-    # i.e. V4_i = lvp2_typical * (BSA_i / 1.90)^e_bsa_vp2 * exp(etalvp2_i)
+    # i.e. V4_i = lvp2_typical * (BSA_i / 1.90)^cov_bsa_vp2 * exp(etalvp2_i)
     # ------------------------------------------------------------------
-    e_bsa_vp2 <- 2.3       ; label("Power exponent for BSA effect on V4 (unitless)")        # Gupta 2015 Table 3 BSA-on-V4 = 2.3 (RSE 18.9%); Appendix 1 THETA(9)
+    cov_bsa_vp2 <- 2.3       ; label("Power exponent for BSA effect on V4 (unitless)")        # Gupta 2015 Table 3 BSA-on-V4 = 2.3 (RSE 18.9%); Appendix 1 THETA(9)
 
     # ------------------------------------------------------------------
     # Inter-individual variability. The paper uses an exponential
@@ -159,15 +159,9 @@ Gupta_2015_ixazomib <- function() {
     # ------------------------------------------------------------------
     # Residual error: additive on log-transformed concentration
     # (NONMEM $ERROR Y = LOG(F) + ERR(1); $SIGMA 0.61 was the initial
-    # value, final variance from Table 3 = 0.3). Per the NONMEM
-    # default convention, the value 0.3 in Table 3 row "Additive
-    # (Mean)" is interpreted as the variance of EPS(1) on the
-    # log-concentration scale; the corresponding SD is sqrt(0.3)
-    # which is passed to nlmixr2 `prop()` (additive-on-log maps to
-    # proportional in linear space; see the Assumptions section of the
-    # validation vignette for the variance-vs-SD reading).
-    # ------------------------------------------------------------------
-    propSd     <- sqrt(0.3); label("Proportional residual error SD; additive on log-concentration; ~CV in linear space (fraction)") # Gupta 2015 Table 3 Additive variance = 0.3 (RSE 6.1%) -> SD = sqrt(0.3) ~ 0.5477
+    # estimate). The value 0.3 in Table 3 row "Additive (Mean)" is
+    # interpreted as the variance of EPS(1) on the log scale.
+    expSd     <- sqrt(0.3); label("Residual SD on the log scale (unitless)") # Gupta 2015 Table 3 Additive variance = 0.3 (RSE 6.1%) -> SD = sqrt(0.3) ~ 0.5477
   })
 
   model({
@@ -184,7 +178,7 @@ Gupta_2015_ixazomib <- function() {
     q      <- exp(lq)
     vp     <- exp(lvp)
     q2     <- exp(lq2)
-    vp2    <- exp(lvp2 + etalvp2) * (BSA / 1.90) ^ e_bsa_vp2
+    vp2    <- exp(lvp2 + etalvp2) * (BSA / 1.90) ^ cov_bsa_vp2
     fdepot <- exp(lfdepot + etalfdepot)
 
     # ------------------------------------------------------------------
@@ -219,10 +213,8 @@ Gupta_2015_ixazomib <- function() {
     Cc <- (central / vc) * 1000
 
     # ------------------------------------------------------------------
-    # 5. Proportional residual error. NONMEM additive-on-log-scale
-    # error (Y = LOG(F) + ERR(1)) maps to nlmixr2 prop() in linear
-    # concentration space.
-    # ------------------------------------------------------------------
-    Cc ~ prop(propSd)
+    # 5. Additive residual error on log-transformed concentration
+    # (NONMEM Y = LOG(F) + ERR(1)).
+    Cc ~ lnorm(expSd)
   })
 }

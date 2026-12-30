@@ -73,14 +73,14 @@ Gupta_2017b_ixazomib_pfs <- function() {
     # 1 ng*h/mL/day. A Cox model leaves h0(t) unspecified, so only the
     # relative hazard is encoded; there is no IIV, no residual error and no
     # observation endpoint.
-    e_auc_haz <- log(1.002); label("Log hazard ratio for progression or death per 1 ng*h/mL/day increase in AUC_IXAZ_EVT (1/(ng*h/mL/day))") # Gupta 2017 Results: HR 1.002 (95 percent CI 0.998-1.006; p = 0.2569)
+    cov_auc_haz <- log(1.002); label("Log hazard ratio for progression or death per 1 ng*h/mL/day increase in AUC_IXAZ_EVT (1/(ng*h/mL/day))") # Gupta 2017 Results: HR 1.002 (95 percent CI 0.998-1.006; p = 0.2569)
   })
 
   model({
     # Relative hazard against a hypothetical zero-exposure patient. Under
     # proportional hazards h(t) = h0(t) * hr for any baseline the user
     # supplies; only ratios of hr between two exposures are meaningful.
-    lhr <- e_auc_haz * AUC_IXAZ_EVT
+    lhr <- cov_auc_haz * AUC_IXAZ_EVT
 
     hr <- exp(lhr)
   })

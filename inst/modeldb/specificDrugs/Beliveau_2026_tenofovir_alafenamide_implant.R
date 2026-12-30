@@ -197,7 +197,7 @@ Beliveau_2026_tenofovir_alafenamide_implant <- function() {
     # The two parameters Beliveau 2026 actually fitted (Table 4, both marked
     # 'Model fit'). Neither is wrapped in fixed().
     # ---------------------------------------------------------------------
-    e_dose_taf_mg_vc <- 0.618
+    cov_dose_taf_mg_vc <- 0.618
     label("Power of total delivered TAF dose on (V/F)TAF, centred on 17.3 mg (unitless)")
     # Table 4, row 'Dose effect on TAF volume' = (V/F)TAF x (Dose/17.3)^0.618;
     # the exponent is also quoted in Results ('The exponent for the dose effect
@@ -224,7 +224,7 @@ Beliveau_2026_tenofovir_alafenamide_implant <- function() {
     label("TFV apparent central volume of distribution (V/F)TFV at 70.8 kg, literature value (L)")
     # Table 3, row '( V/F ) TFV' = 1360 x (Weight/70.8)^1.
 
-    e_wt_vc_tfv <- fixed(1)
+    cov_wt_vc_tfv <- fixed(1)
     label("Power of body weight on (V/F)TFV, centred on 70.8 kg (unitless)")
     # Table 3, row '( V/F ) TFV' exponent = 1.
 
@@ -232,7 +232,7 @@ Beliveau_2026_tenofovir_alafenamide_implant <- function() {
     label("TFV central-to-peripheral transfer rate constant K12 at 70.8 kg, literature value (1/h)")
     # Table 3, row 'K 12' = 0.2257 x (Weight/70.8)^-0.25.
 
-    e_wt_k12_tfv <- fixed(-0.25)
+    cov_wt_k12_tfv <- fixed(-0.25)
     label("Power of body weight on K12, centred on 70.8 kg (unitless)")
     # Table 3, row 'K 12' exponent = -0.25.
 
@@ -240,7 +240,7 @@ Beliveau_2026_tenofovir_alafenamide_implant <- function() {
     label("TFV peripheral-to-central transfer rate constant K21 at 70.8 kg, literature value (1/h)")
     # Table 3, row 'K 21' = 0.2981 x (Weight/70.8)^-0.25.
 
-    e_wt_k21_tfv <- fixed(-0.25)
+    cov_wt_k21_tfv <- fixed(-0.25)
     label("Power of body weight on K21, centred on 70.8 kg (unitless)")
     # Table 3, row 'K 21' exponent = -0.25.
 
@@ -248,7 +248,7 @@ Beliveau_2026_tenofovir_alafenamide_implant <- function() {
     label("TFV elimination rate constant Ke(TFV) at 70.8 kg, literature value (1/h)")
     # Table 3, row 'K e (TFV)' = 0.039 x (Weight/70.8)^-0.25.
 
-    e_wt_kel_tfv <- fixed(-0.25)
+    cov_wt_kel_tfv <- fixed(-0.25)
     label("Power of body weight on Ke(TFV), centred on 70.8 kg (unitless)")
     # Table 3, row 'K e (TFV)' exponent = -0.25.
 
@@ -302,15 +302,15 @@ Beliveau_2026_tenofovir_alafenamide_implant <- function() {
     # authors retained: a power function of the total TAF mass the implant(s)
     # released in vivo, centred on the cohort median 17.3 mg.
     kel <- exp(lkel)
-    vc <- exp(lvc) * (DOSE_TAF_MG / 17.3)^e_dose_taf_mg_vc
+    vc <- exp(lvc) * (DOSE_TAF_MG / 17.3)^cov_dose_taf_mg_vc
 
     # Plasma TFV. Every disposition parameter is allometrically scaled on body
     # weight centred at the literature model's 70.8 kg reference.
     wtNorm <- WT / 70.8
-    vc_tfv <- exp(lvc_tfv) * wtNorm^e_wt_vc_tfv
-    k12_tfv <- exp(lk12_tfv) * wtNorm^e_wt_k12_tfv
-    k21_tfv <- exp(lk21_tfv) * wtNorm^e_wt_k21_tfv
-    kel_tfv <- exp(lkel_tfv) * wtNorm^e_wt_kel_tfv
+    vc_tfv <- exp(lvc_tfv) * wtNorm^cov_wt_vc_tfv
+    k12_tfv <- exp(lk12_tfv) * wtNorm^cov_wt_k12_tfv
+    k21_tfv <- exp(lk21_tfv) * wtNorm^cov_wt_k21_tfv
+    kel_tfv <- exp(lkel_tfv) * wtNorm^cov_wt_kel_tfv
 
     kel_tfvdp <- exp(lkel_tfvdp)
     vmax_tfvdp <- exp(lvmax_tfvdp)

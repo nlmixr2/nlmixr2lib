@@ -68,8 +68,8 @@ Gupta_2016_amatuximab <- function() {
     lkm   <- log(0.790);  label("Michaelis-Menten constant Km (mg/L)")                      # Gupta 2016 Table 2 (790 ng/mL converted)
 
     # Covariate effects
-    e_wt_vc  <- 0.597; label("Power exponent for body weight on Vc (unitless)")                     # Gupta 2016 Table 2 (ThetaWGT)
-    e_ada_cl <- 1.49;  label("Multiplicative effect on CL for ADA titer > 64 (unitless)")    # Gupta 2016 Table 2 (ThetaADA)
+    cov_wt_vc  <- 0.597; label("Power exponent for body weight on Vc (unitless)")                     # Gupta 2016 Table 2 (ThetaWGT)
+    cov_ada_cl <- 1.49;  label("Multiplicative effect on CL for ADA titer > 64 (unitless)")    # Gupta 2016 Table 2 (ThetaADA)
 
     # Inter-individual variability. Paper reports CV% (Table 2 column header
     # "Inter-individual variability (CV %)"), converted to log-normal variance
@@ -91,8 +91,8 @@ Gupta_2016_amatuximab <- function() {
 
   model({
     # Individual PK parameters
-    cl   <- exp(lcl + etalcl) * e_ada_cl^ADA_POS          # CL = ThetaCL * ThetaADA^ADA (Gupta 2016 Table 2)
-    vc   <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc         # Vc = ThetaVc * (WGT/70)^ThetaWGT (Gupta 2016 Table 2)
+    cl   <- exp(lcl + etalcl) * cov_ada_cl^ADA_POS          # CL = ThetaCL * ThetaADA^ADA (Gupta 2016 Table 2)
+    vc   <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc         # Vc = ThetaVc * (WGT/70)^ThetaWGT (Gupta 2016 Table 2)
     q    <- exp(lq)
     vp   <- exp(lvp)
     vmax <- exp(lvmax + etalvmax)

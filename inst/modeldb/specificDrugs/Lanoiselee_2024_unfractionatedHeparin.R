@@ -90,15 +90,15 @@ Lanoiselee_2024_unfractionatedHeparin <- function() {
     lvc <- log(8.65)
     label("Volume at WT 80 kg, CRP 110 mg/L, medical indication (L)") # Table 2: theta4 = 8.65 L (RSE 15.7%)
 
-    e_creat_cl <- -0.237
+    cov_creat_cl <- -0.237
     label("Power exponent of serum creatinine on CL (unitless)") # Table 2: theta2 = -0.237 (RSE 0.18%)
-    e_crp_cl <- 0.258
+    cov_crp_cl <- 0.258
     label("Power exponent of CRP on CL (unitless)") # Table 2: theta3 = 0.258 (RSE 0.66%)
-    e_ecmo_ind_postcardiotomy_vc <- 0.647
+    cov_ecmo_ind_postcardiotomy_vc <- 0.647
     label("Exponential effect of post-cardiotomy ECMO indication on V (unitless)") # Table 2: theta5 = 0.647 (no RSE printed)
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Power exponent of body weight on V (unitless)") # Table 2: theta6 = 1 (fixed)
-    e_crp_vc <- 0.191
+    cov_crp_vc <- 0.191
     label("Power exponent of CRP on V (unitless)") # Table 2: theta7 = 0.191 (RSE 0.45%)
 
     # Table 2 reports the IIV as SDs of the log-normal random effects, so the
@@ -116,9 +116,9 @@ Lanoiselee_2024_unfractionatedHeparin <- function() {
     # exp(theta5 * Indic), as in the Section 3.3 loading-dose equation; Table 2
     # prints it as theta4^(Indic x theta5), which would give a 1 L volume for
     # every medical patient.
-    cl <- exp(lcl + etalcl) * (CREAT / 115)^e_creat_cl * (CRP / 100)^e_crp_cl
-    vc <- exp(lvc + etalvc + e_ecmo_ind_postcardiotomy_vc * ECMO_IND_POSTCARDIOTOMY) *
-      (WT / 80)^e_wt_vc * (CRP / 110)^e_crp_vc
+    cl <- exp(lcl + etalcl) * (CREAT / 115)^cov_creat_cl * (CRP / 100)^cov_crp_cl
+    vc <- exp(lvc + etalvc + cov_ecmo_ind_postcardiotomy_vc * ECMO_IND_POSTCARDIOTOMY) *
+      (WT / 80)^cov_wt_vc * (CRP / 110)^cov_crp_vc
 
     kel <- cl / vc
     d/dt(central) <- -kel * central

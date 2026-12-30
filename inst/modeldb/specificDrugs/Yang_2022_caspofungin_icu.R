@@ -103,7 +103,7 @@ Yang_2022_caspofungin_icu <- function() {
     #   V  = theta2 * exp(eta2)
     lcl <- log(0.42); label("Clearance for weight < 70 kg (L/h)") # Table 3, theta1 = 0.42 L/h; the Abstract's 0.40 L/h is the bootstrap mean
     lvc <- log(10.20); label("Volume of distribution (L)") # Table 3, theta2 = 10.20 L (bootstrap 95% CI 7.70-19.00)
-    e_wt_cl <- 0.34; label("Fractional change in CL for weight >= 70 kg (unitless)") # Table 3, theta3 = 0.34 (bootstrap 95% CI 0.11-0.70)
+    cov_wt_cl <- 0.34; label("Fractional change in CL for weight >= 70 kg (unitless)") # Table 3, theta3 = 0.34 (bootstrap 95% CI 0.11-0.70)
 
     # IIV: Table 3 'Inter-individual variability (%)' read as CV%, omega^2 = log(CV^2 + 1)
     etalcl ~ 0.018061 # Table 3, IIV CL 13.5 -> log(0.135^2 + 1)
@@ -115,7 +115,7 @@ Yang_2022_caspofungin_icu <- function() {
     # Dichotomised weight (Table 3 footnotes c and d)
     wt_high <- (WT >= 70)
 
-    cl <- exp(lcl + etalcl) * (1 + e_wt_cl * wt_high)
+    cl <- exp(lcl + etalcl) * (1 + cov_wt_cl * wt_high)
     vc <- exp(lvc + etalvc)
 
     kel <- cl / vc

@@ -86,8 +86,8 @@ Johnson_2024_osimertinib_lvef_osimertinib <- function() {
     # log(p / (1 - p)) = alpha + beta_0 * C_i + beta_j * Z_j,i with C_i the
     # natural log of the AUCss in nM*h and Z the baseline LVEF in percent.
     logit_ref                 <- -6.36;  label("Logit of the LVEF-decrease probability at AUC_OSIMERTINIB = 1 nmol*h/L and LVEF_BL = 0% (unitless)")  # Johnson 2024 Table 2, osimertinib final model: Intercept -6.36 (95% CI -13.6, 1.01)
-    e_auc_lvef_decrease       <- 0.921;  label("Log-odds of an LVEF decrease per e-fold increase in osimertinib AUCss (unitless)")                        # Johnson 2024 Table 2, osimertinib final model: Slope 0.921 (95% CI 0.209, 1.61)
-    e_lvef_bl_lvef_decrease   <- -0.087; label("Log-odds of an LVEF decrease per percentage point of baseline LVEF (1/%)")                    # Johnson 2024 Table 2, osimertinib final model: Baseline LVEF -0.087 (95% CI -0.134, -0.042)
+    cov_auc_lvef_decrease       <- 0.921;  label("Log-odds of an LVEF decrease per e-fold increase in osimertinib AUCss (unitless)")                        # Johnson 2024 Table 2, osimertinib final model: Slope 0.921 (95% CI 0.209, 1.61)
+    cov_lvef_bl_lvef_decrease   <- -0.087; label("Log-odds of an LVEF decrease per percentage point of baseline LVEF (1/%)")                    # Johnson 2024 Table 2, osimertinib final model: Baseline LVEF -0.087 (95% CI -0.134, -0.042)
 
     # Binary landmark endpoint with a penalized Bernoulli likelihood and no
     # random effect. The placeholder additive residual exists only so that
@@ -99,8 +99,8 @@ Johnson_2024_osimertinib_lvef_osimertinib <- function() {
     # Natural-log AUCss and baseline LVEF, both uncentred, so logit_ref is
     # an extrapolation far outside the data and not a typical-patient
     # value.
-    logit_lvef_decrease <- logit_ref + e_auc_lvef_decrease * log(AUC_OSIMERTINIB) +
-      e_lvef_bl_lvef_decrease * LVEF_BL
+    logit_lvef_decrease <- logit_ref + cov_auc_lvef_decrease * log(AUC_OSIMERTINIB) +
+      cov_lvef_bl_lvef_decrease * LVEF_BL
     prob_lvef_decrease <- expit(logit_lvef_decrease)
 
     prob_lvef_decrease ~ add(addSd_prob_lvef_decrease)

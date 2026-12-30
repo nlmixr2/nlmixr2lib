@@ -150,11 +150,11 @@ Bienczak_2016_efavirenz <- function() {
     # 1: 'Allometric scaling was added to the model at an early development
     # stage as previously suggested [43].'
     # =========================================================================
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent on CL/F and Q/F with body weight (unitless)")
     # Bienczak 2016 Methods 'Covariates' paragraph 1 (Anderson and Holford 2008, ref [43])
 
-    e_wt_vc <- fixed(1.0)
+    cov_wt_vc <- fixed(1.0)
     label("Allometric exponent on Vc/F and Vp/F with body weight (unitless)")
     # Bienczak 2016 Methods 'Covariates' paragraph 1 (Anderson and Holford 2008, ref [43])
 
@@ -166,28 +166,28 @@ Bienczak_2016_efavirenz <- function() {
     # mutually-exclusive indicator products built in model() from the two
     # SNP allele-count covariate columns. The paper's reported per-group
     # CL/F typical values are reproduced exactly: e.g. for 516GT|983TT the
-    # encoded log-effect e_GT_TT_cl = log(4.90/6.94) = -0.3478 gives the
+    # encoded log-effect cov_GT_TT_cl = log(4.90/6.94) = -0.3478 gives the
     # 29.4% lower CL/F reported in Bienczak 2016 Table 2 / Discussion
     # paragraph 2 ('presence of one variant allele in 516G>T causes
     # clearance to drop by 34%').
     # =========================================================================
-    e_GG_TC_cl <- log(3.93 / 6.94)
+    cov_GG_TC_cl <- log(3.93 / 6.94)
     label("Log-ratio of 516GG|983TC CL/F vs the 516GG|983TT EM reference (unitless)")
     # Bienczak 2016 Table 2 row 'CL 516GG|983TC = 3.93 (2.61-5.65)'; log(3.93/6.94) = -0.5689
 
-    e_GG_CC_cl <- log(0.74 / 6.94)
+    cov_GG_CC_cl <- log(0.74 / 6.94)
     label("Log-ratio of 516GG|983CC CL/F vs the 516GG|983TT EM reference (unitless)")
     # Bienczak 2016 Table 2 row 'CL 516GG|983CC = 0.74 (0.72-0.75)'; log(0.74/6.94) = -2.2384
 
-    e_GT_TT_cl <- log(4.90 / 6.94)
+    cov_GT_TT_cl <- log(4.90 / 6.94)
     label("Log-ratio of 516GT|983TT CL/F vs the 516GG|983TT EM reference (unitless)")
     # Bienczak 2016 Table 2 row 'CL 516GT|983TT = 4.90 (4.40-5.46)'; log(4.90/6.94) = -0.3478
 
-    e_GT_TC_cl <- log(1.36 / 6.94)
+    cov_GT_TC_cl <- log(1.36 / 6.94)
     label("Log-ratio of 516GT|983TC CL/F vs the 516GG|983TT EM reference (unitless)")
     # Bienczak 2016 Table 2 row 'CL 516GT|983TC = 1.36 (0.97-1.76)'; log(1.36/6.94) = -1.6296
 
-    e_TT_TT_cl <- log(1.92 / 6.94)
+    cov_TT_TT_cl <- log(1.92 / 6.94)
     label("Log-ratio of 516TT|983TT CL/F vs the 516GG|983TT EM reference (unitless)")
     # Bienczak 2016 Table 2 row 'CL 516TT|983TT = 1.92 (1.52-2.33)'; log(1.92/6.94) = -1.2854
 
@@ -250,26 +250,26 @@ Bienczak_2016_efavirenz <- function() {
 
     # Log-additive composite genotype effect on log-CL/F (516GG|983TT is
     # the reference; all five terms are zero for the reference subject).
-    log_cl_geno <- e_GG_TC_cl * is_GG_TC +
-                   e_GG_CC_cl * is_GG_CC +
-                   e_GT_TT_cl * is_GT_TT +
-                   e_GT_TC_cl * is_GT_TC +
-                   e_TT_TT_cl * is_TT_TT
+    log_cl_geno <- cov_GG_TC_cl * is_GG_TC +
+                   cov_GG_CC_cl * is_GG_CC +
+                   cov_GT_TT_cl * is_GT_TT +
+                   cov_GT_TC_cl * is_GT_TC +
+                   cov_TT_TT_cl * is_TT_TT
 
     # --- 2. Individual PK parameters ---------------------------------------
     # Apparent oral clearance: 516GG|983TT typical CL/F times the
     # log-additive genotype factor, allometrically scaled to body weight
     # (reference 15.4 kg), with BSV on the log scale.
-    cl <- exp(lcl_GG_TT + log_cl_geno + etalcl) * (WT / 15.4)^e_wt_cl
+    cl <- exp(lcl_GG_TT + log_cl_geno + etalcl) * (WT / 15.4)^cov_wt_cl
 
     # Central volume of distribution: allometric on body weight; no IIV
     # reported in Bienczak 2016 Table 2.
-    vc <- exp(lvc) * (WT / 15.4)^e_wt_vc
+    vc <- exp(lvc) * (WT / 15.4)^cov_wt_vc
 
     # Inter-compartmental clearance and peripheral volume, allometric on
     # body weight; no IIV reported in Bienczak 2016 Table 2.
-    q  <- exp(lq)  * (WT / 15.4)^e_wt_cl
-    vp <- exp(lvp) * (WT / 15.4)^e_wt_vc
+    q  <- exp(lq)  * (WT / 15.4)^cov_wt_cl
+    vp <- exp(lvp) * (WT / 15.4)^cov_wt_vc
 
     # --- 3. Absorption parameters ------------------------------------------
     # MTT and ka use the CHAPAS-3 reference typical values; BOV folded as

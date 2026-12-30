@@ -81,8 +81,8 @@ collects them in one place for review.
 | `lvc` | `log(13.52)` | Table 3, Vc median (mean 16.64, SD 12.74 L) |
 | `lq` | `log(2.34)` | Table 3, Q median (mean 3.04, SD 2.27 L/h) |
 | `lvp` | `log(76.53)` | Table 3, Vp median (mean 66.20, SD 36.25 L) |
-| `e_alb_cl` | `fixed(-0.95)` | Table 2, model 6: `CL0*(ALB/31.45)^(-0.95)` |
-| `e_age_vc` | `fixed(0.95)` | Table 2, model 6: `V0*(age/68)^0.95` |
+| `cov_alb_cl` | `fixed(-0.95)` | Table 2, model 6: `CL0*(ALB/31.45)^(-0.95)` |
+| `cov_age_vc` | `fixed(0.95)` | Table 2, model 6: `V0*(age/68)^0.95` |
 | ALB reference 31.45 g/L | n/a | Table 1, median baseline ALB |
 | AGE reference 68 years | n/a | Table 1, median age |
 | `etalcl` | `0.088837` | Table 3, CL between-subject variability 30.48 %CV |

@@ -50,8 +50,8 @@ table below collects them for review.
 | `lcl`                | `log(0.094)` L/h            | Bi 2017 Table 2 (CL row, final model) |
 | `lvc`                | `log(15.6)` L               | Bi 2017 Table 2 (V row,  final model) |
 | `lka`                | `log(0.028)` 1/h            | Bi 2017 Table 2 (Ka row, final model) |
-| `e_crcl_cl`          | `0.31`                      | Bi 2017 Table 2 (CCR-CL coefficient); Equation 4 |
-| `e_bmi_vc`           | `1.81`                      | Bi 2017 Table 2 (BMI-V  coefficient); Equation 5 |
+| `cov_crcl_cl`          | `0.31`                      | Bi 2017 Table 2 (CCR-CL coefficient); Equation 4 |
+| `cov_bmi_vc`           | `1.81`                      | Bi 2017 Table 2 (BMI-V  coefficient); Equation 5 |
 | `etalcl` IIV         | `0.08344` (CV 29.5%)        | Bi 2017 Table 2 (CL IIV CV%) -> `omega^2 = log(0.295^2 + 1)` |
 | `etalvc` IIV         | `0.70315` (CV 101%)         | Bi 2017 Table 2 (V  IIV CV%) -> `omega^2 = log(1.010^2 + 1)` |
 | `etalka` IIV         | `0.34331` (CV 64.0%)        | Bi 2017 Table 2 (Ka IIV CV%) -> `omega^2 = log(0.640^2 + 1)` |

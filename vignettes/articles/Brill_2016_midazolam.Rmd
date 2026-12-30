@@ -89,12 +89,12 @@ molecular-weight conversion.
 | `lclint_hepatic_postsurg` -- CLint,H after surgery | log(25.5) L/min | Table 3; S3 THETA(23) |
 | `lclint_gut` -- CLint,G | log(0.0199) L/min | Table 3; S3 THETA(9) |
 | `lvc` -- Vc at 127 kg before surgery, Vc after surgery | log(66.9) L | Table 3; S3 THETA(1) |
-| `e_wt_vc` -- linear WT slope on Vc before surgery | 0.0435 1/kg, fixed | Table 3 X; S3 THETA(21), centred at 127 kg |
+| `cov_wt_vc` -- linear WT slope on Vc before surgery | 0.0435 1/kg, fixed | Table 3 X; S3 THETA(21), centred at 127 kg |
 | `lvp` -- Vp at 127 kg before surgery, Vp after surgery | log(31.0) L | Table 3; S3 THETA(3) |
-| `e_wt_vp` -- power WT exponent on Vp before surgery | 3.93, fixed | Table 3 Y; S3 THETA(20), centred at 127 kg |
+| `cov_wt_vp` -- power WT exponent on Vp before surgery | 3.93, fixed | Table 3 Y; S3 THETA(20), centred at 127 kg |
 | `lvp2` -- Vp2 = Z * Vp | log(10.8 * 31.0) L | Table 3 Z; S3 `V12=THETA(17)*V6` |
 | `lq` -- Q before surgery | log(1.41) L/min | Table 3 Q1; S3 THETA(2) |
-| `e_prior_bariatric_q` -- factor on Q after surgery | 3.22, fixed | Table 3 A; S3 THETA(24) 'fQ BA' |
+| `cov_prior_bariatric_q` -- factor on Q after surgery | 3.22, fixed | Table 3 A; S3 THETA(24) 'fQ BA' |
 | `lq2` -- second inter-compartmental clearance | log(0.5) L/min, fixed | **S3 initial estimate of THETA(18); final value unreported** |
 | `lvc_1ohm` | log(41.7) L | Table 3; S3 THETA(10) |
 | `lvp_1ohm` | log(16.4) L | Table 3; S3 THETA(15) |

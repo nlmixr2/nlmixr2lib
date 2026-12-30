@@ -16,9 +16,8 @@ Hoglund_2018_mefloquine <- function() {
     "atp6, pfk13) were tested in a step-wise covariate search but did",
     "not significantly improve the model. Relative bioavailability F is",
     "implicitly 1 (the paper tested adding an estimated F with IIV and",
-    "excluded it from the final model). NONMEM additive residual error",
-    "on the log-transformed observation is encoded here as a",
-    "proportional residual in the linear concentration space.",
+    "excluded it from the final model). Additive residual error on the",
+    "log-transformed observation (lognormal).",
     sep = " "
   )
   reference <- paste(
@@ -158,14 +157,10 @@ Hoglund_2018_mefloquine <- function() {
 
     # Residual error. Methods, Pharmacokinetic analysis: "The natural
     # logarithm of quantified mefloquine concentrations was analysed".
-    # The NONMEM additive-on-log-scale residual maps to a nlmixr2
-    # proportional residual in linear concentration space (see
-    # the matching comment in Hoglund_2012_piperaquine.R / Hoglund_2017_piperaquine.R).
     # Table 2 reports the log-scale variance sigma^2 = 0.0902; the SD
-    # is sqrt(0.0902) = 0.300333, which equals the proportional CV to
-    # first order.
-    propSd <- sqrt(0.0902)
-    label("Proportional residual SD for mefloquine whole-blood concentration; SD on log scale (unitless)")
+    # is sqrt(0.0902) = 0.300333.
+    expSd <- sqrt(0.0902)
+    label("Residual SD on the log scale, mefloquine whole blood (unitless)")
     # Hoglund 2018 Table 2: sigma^2 = 0.0902 (variance on log scale, RSE 18.7%; 95% CI 0.0591-0.124; shrinkage 17.9%)
   })
 
@@ -208,9 +203,7 @@ Hoglund_2018_mefloquine <- function() {
     # blood (Methods, Drug quantification).
     Cc <- 1000 * central / vc
 
-    # Proportional residual error on the linear-concentration scale
-    # (NONMEM additive-on-log-scale -> nlmixr2 proportional; see
-    # ini() comment on propSd).
-    Cc ~ prop(propSd)
+    # Lognormal residual (additive on log-transformed data).
+    Cc ~ lnorm(expSd)
   })
 }

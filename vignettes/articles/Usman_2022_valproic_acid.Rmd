@@ -51,9 +51,9 @@ The same information is available programmatically via
 | Structure: one compartment, IV input, first-order elimination | n/a | Results, 'Population PK modelling' (ADVAN1 TRANS2, FOCE-I) |
 | `lcl` (CL, South Korean, 67 kg) | log(0.931) L/h | Table 2; Eqs 1 and 3 |
 | `lvc` (Vd, 67 kg) | log(16.6) L | Table 2; Eq 4 |
-| `e_nonkorean_cl` (CL-CENT) | 0.386 | Table 2; Eqs 1-2; S1 Table 'CLCENT-2' |
-| `e_wt_cl` (CL-WT) | 0.0143 per kg | Table 2; Eq 3; S1 Table 'CLWT-2' |
-| `e_wt_vc` (Vd-WT) | 0.009 per kg | Table 2; Eq 4; S1 Table 'VWT-2' |
+| `cov_nonkorean_cl` (CL-CENT) | 0.386 | Table 2; Eqs 1-2; S1 Table 'CLCENT-2' |
+| `cov_wt_cl` (CL-WT) | 0.0143 per kg | Table 2; Eq 3; S1 Table 'CLWT-2' |
+| `cov_wt_vc` (Vd-WT) | 0.009 per kg | Table 2; Eq 4; S1 Table 'VWT-2' |
 | Centring weight | 67 kg | Eqs 3-4 ('67 is median body weight of pooled population'); Table 1 |
 | `etalcl` | 0.434^2 = 0.188356 | Table 2, 'IIV CL (%)' = 43.4 |
 | `etalvc` | 0.223^2 = 0.049729 | Table 2, 'IIV Vd (%)' = 22.3 |

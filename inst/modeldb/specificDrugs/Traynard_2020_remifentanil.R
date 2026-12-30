@@ -40,7 +40,7 @@ Traynard_2020_remifentanil <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (female) is the paper's reference; see notes",
-      notes = "The tutorial data set codes SEX as 1 = male, 0 = female (Supinfo 1, 'Data set'), and Monolix estimates beta_V3_SEX_1 for SEX = 1 with SEX = 0 (female) as the reference. Under the canonical SEXF (1 = female) the effect is applied in model() as exp(e_sex_vp2 * (1 - SEXF)), so a female keeps the typical V3 and a male has V3 x exp(0.271) (about 1.31-fold).",
+      notes = "The tutorial data set codes SEX as 1 = male, 0 = female (Supinfo 1, 'Data set'), and Monolix estimates beta_V3_SEX_1 for SEX = 1 with SEX = 0 (female) as the reference. Under the canonical SEXF (1 = female) the effect is applied in model() as exp(cov_sex_vp2 * (1 - SEXF)), so a female keeps the typical V3 and a male has V3 x exp(0.271) (about 1.31-fold).",
       source_name = "SEX"
     )
   )
@@ -79,13 +79,13 @@ Traynard_2020_remifentanil <- function() {
 
     # Covariate coefficients on the log-transformed parameter (Monolix
     # 'coefficient'); for logtAGE / logtLBM these are power exponents.
-    e_age_cl <- -0.320405; label("Power exponent of AGE/36.6299 on CL (unitless)") # PK_16 beta_Cl_logtAGE = -0.320405
-    e_lbm_cl <- 0.410657; label("Power exponent of LBM/55.1554 on CL (unitless)") # PK_16 beta_Cl_logtLBM = 0.410657
-    e_lbm_vc <- 1.26150; label("Power exponent of LBM/55.1554 on V1 (unitless)") # PK_16 beta_V1_logtLBM = 1.26150
-    e_age_q <- -0.950579; label("Power exponent of AGE/36.6299 on Q2 (unitless)") # PK_16 beta_Q2_logtAGE = -0.950579
-    e_age_q2 <- -0.869000; label("Power exponent of AGE/36.6299 on Q3 (unitless)") # PK_16 beta_Q3_logtAGE = -0.869000
-    e_age_vp2 <- -0.462430; label("Power exponent of AGE/36.6299 on V3 (unitless)") # PK_16 beta_V3_logtAGE = -0.462430
-    e_sex_vp2 <- 0.271176; label("Log-scale effect of male sex on V3; applied as exp(e_sex_vp2 * (1 - SEXF)) (unitless)") # PK_16 beta_V3_SEX_1 = 0.271176
+    cov_age_cl <- -0.320405; label("Power exponent of AGE/36.6299 on CL (unitless)") # PK_16 beta_Cl_logtAGE = -0.320405
+    cov_lbm_cl <- 0.410657; label("Power exponent of LBM/55.1554 on CL (unitless)") # PK_16 beta_Cl_logtLBM = 0.410657
+    cov_lbm_vc <- 1.26150; label("Power exponent of LBM/55.1554 on V1 (unitless)") # PK_16 beta_V1_logtLBM = 1.26150
+    cov_age_q <- -0.950579; label("Power exponent of AGE/36.6299 on Q2 (unitless)") # PK_16 beta_Q2_logtAGE = -0.950579
+    cov_age_q2 <- -0.869000; label("Power exponent of AGE/36.6299 on Q3 (unitless)") # PK_16 beta_Q3_logtAGE = -0.869000
+    cov_age_vp2 <- -0.462430; label("Power exponent of AGE/36.6299 on V3 (unitless)") # PK_16 beta_V3_logtAGE = -0.462430
+    cov_sex_vp2 <- 0.271176; label("Log-scale effect of male sex on V3; applied as exp(cov_sex_vp2 * (1 - SEXF)) (unitless)") # PK_16 beta_V3_SEX_1 = 0.271176
 
     # IIV: Monolix omega is the SD of the normal random effect on the log
     # scale; variances are omega^2 and covariances r * omega_i * omega_j.
@@ -110,12 +110,12 @@ Traynard_2020_remifentanil <- function() {
   model({
     sex_male <- 1 - SEXF
 
-    cl <- exp(lcl + etalcl) * (AGE / 36.6299)^e_age_cl * (LBM / 55.1554)^e_lbm_cl
-    vc <- exp(lvc + etalvc) * (LBM / 55.1554)^e_lbm_vc
-    q <- exp(lq + etalq) * (AGE / 36.6299)^e_age_q
+    cl <- exp(lcl + etalcl) * (AGE / 36.6299)^cov_age_cl * (LBM / 55.1554)^cov_lbm_cl
+    vc <- exp(lvc + etalvc) * (LBM / 55.1554)^cov_lbm_vc
+    q <- exp(lq + etalq) * (AGE / 36.6299)^cov_age_q
     vp <- exp(lvp + etalvp)
-    q2 <- exp(lq2 + etalq2) * (AGE / 36.6299)^e_age_q2
-    vp2 <- exp(lvp2 + etalvp2) * (AGE / 36.6299)^e_age_vp2 * exp(e_sex_vp2 * sex_male)
+    q2 <- exp(lq2 + etalq2) * (AGE / 36.6299)^cov_age_q2
+    vp2 <- exp(lvp2 + etalvp2) * (AGE / 36.6299)^cov_age_vp2 * exp(cov_sex_vp2 * sex_male)
 
     kel <- cl / vc
     k12 <- q / vc

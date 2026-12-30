@@ -21,7 +21,7 @@ source_aliases:
   from: bullet
 example_models: Perlstein_2025_risperidone_tv46000.R
 notes: 'Reference: enters as a median-normalized power term on the fast direct-release
-  rate constant, `ka1 * (DOSE_TV46000_ML / ref)^e_dose_ka1` (Perlstein 2025 Methods,
+  rate constant, `ka1 * (DOSE_TV46000_ML / ref)^cov_dose_ka1` (Perlstein 2025 Methods,
   continuous-covariate equation `Pi = P * (COVi / COVmedian)^theta_i`). Reference
   values observed: Perlstein 2025 reports the pooled cohort **mean** injection volume
   as 0.303 mL (Table 2, Overall column, 3287 injections) but never prints the median

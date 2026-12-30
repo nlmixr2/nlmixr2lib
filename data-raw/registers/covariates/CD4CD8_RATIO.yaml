@@ -19,7 +19,7 @@ example_models:
 - MuellerSchoell_2021_axicabtageneCiloleucel_qsp.R
 - Bian_2026_cd19cart_il6kd.R
 notes: 'Reference: enters as a continuous term. In the founding example it is a power
-  term `CD4CD8_RATIO^exponent` referenced to a ratio value of 1 (`e_cd4cd8_vmax1 =
+  term `CD4CD8_RATIO^exponent` referenced to a ratio value of 1 (`cov_cd4cd8_vmax1 =
   -0.385`). Document the form and reference value in each model''s notes. Distinct
   from the absolute-count family (`CD4_ABS`, `CD8_*`), which carry cells/uL rather
   than a ratio -- a ratio of 1 is uninformative about whether both counts are high

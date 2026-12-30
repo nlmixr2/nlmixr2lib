@@ -75,15 +75,15 @@ str(mod_fun()$population)
 |---|---|---|
 | CMS1 -> CMS2 -> colistin hydrolysis chain, shared V1/V2, CMS renal clearance from both central compartments | structure | Data S1 `human_model_bian.cpp` `$ODE` |
 | `lcl_nonrenal` (CLH) | 5.49185 L/h | Data S1 `human_model_bian.cpp` `TVCLH` |
-| `e_crcl_cl_renal` (renal CMS CL per CrCl, L/h per L/h) | 0.338272 | Data S1 `CRCLCL` |
+| `cov_crcl_cl_renal` (renal CMS CL per CrCl, L/h per L/h) | 0.338272 | Data S1 `CRCLCL` |
 | `lvc`, `lvp` (V1, V2) | 1.52234 L, 12.9877 L | Data S1 `TVV1`, `TVV2` |
 | `lq`, `lq_cms2` (Q, Q2) | 603.98 L/h, 7.27948 L/h | Data S1 `TVQ`, `TVQ2` |
-| `lcl_col`, `e_crcl_cl_col` | 3.03556 L/h; 0.181772 per L/h | Data S1 `TVCLCO`, `CRCLPOW`; `CLCO = TVCLCO * (1 + (CLCR - 80) * 0.06 * CRCLPOW)` |
+| `lcl_col`, `cov_crcl_cl_col` | 3.03556 L/h; 0.181772 per L/h | Data S1 `TVCLCO`, `CRCLPOW`; `CLCO = TVCLCO * (1 + (CLCR - 80) * 0.06 * CRCLPOW)` |
 | `lvc_col` | 81.1823 L | Data S1 `TVVCO` |
 | `crcl_slope_above130` | 0.542839 | Data S1 `CRCLLIN` (CrCl above 130 mL/min damped) |
 | Colistin molar mass | 1.163 mg/umol | Data S1 `Ccol = (CST/VCO) * 1.163 * 0.34` |
 | `lcl_mero`, `lvc_mero`, `lq_mero`, `lvp_mero` | 14.6 L/h, 10.8 L, 18.6 L/h, 12.6 L | Data S1 `POP_CL`, `POP_V1`, `POP_Q`, `POP_V2` (Li 2006) |
-| `e_age_cl_mero`, `e_crcl_cl_mero`, `e_wt_vc_mero` | -0.34, 0.62, 0.99 | Data S1 `COV_CL_AGE`, `COV_CL_CLCR`, `COV_V1_WT` (references 35 years, 83 mL/min, 70 kg) |
+| `cov_age_cl_mero`, `cov_crcl_cl_mero`, `cov_wt_vc_mero` | -0.34, 0.62, 0.99 | Data S1 `COV_CL_AGE`, `COV_CL_CLCR`, `COV_V1_WT` (references 35 years, 83 mL/min, 70 kg) |
 | `fu_col`, `fu_mero` | 0.34, 0.98 | Methods, PD predictions |
 | Growth and kill model | Eq. 1-6 | Methods, Drug interaction model; Data S1 `run173.mod` / `run174.mod` `$DES` |
 | MIC scaling of EC50 | Eq. 8 | Methods, PD predictions |

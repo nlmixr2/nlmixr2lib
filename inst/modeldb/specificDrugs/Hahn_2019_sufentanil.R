@@ -54,8 +54,8 @@ Hahn_2019_sufentanil <- function() {
         "value or a per-record value. Hahn 2019 cohort median (range) 36.9",
         "(33-38.7) degC (Table 1). Applied as an exponential effect on",
         "systemic clearance centered at the cohort median:",
-        "CL = 37.8 * exp(e_bodytemp_cl * (BODYTEMP - 36.9)) L/h with",
-        "e_bodytemp_cl = 0.207 per degC (Results 'Population PK model",
+        "CL = 37.8 * exp(cov_bodytemp_cl * (BODYTEMP - 36.9)) L/h with",
+        "cov_bodytemp_cl = 0.207 per degC (Results 'Population PK model",
         "building' final-model equation; Table 2 row Theta Temp). Clearance",
         "rises about 23.0% per degC, i.e. it falls in hypothermia. The",
         "Discussion attributes the direction to reduced total hepatic blood",
@@ -81,7 +81,7 @@ Hahn_2019_sufentanil <- function() {
         "(total plasma protein/4.5) in g/dL exactly and no inline unit",
         "conversion is needed. Applied as a power effect on the peripheral",
         "volume of distribution:",
-        "V2 = 1640 * (TPRO/45)^e_tpro_vp L with e_tpro_vp = 2.46 (Results",
+        "V2 = 1640 * (TPRO/45)^cov_tpro_vp L with cov_tpro_vp = 2.46 (Results",
         "'Population PK model building' final-model equation; Table 2 row",
         "Theta T.Prot). The positive exponent means higher total protein",
         "predicts a larger peripheral volume -- the opposite direction to",
@@ -191,8 +191,8 @@ Hahn_2019_sufentanil <- function() {
     lvp <- log(1640); label("Peripheral volume of distribution V2 (L)")            # Hahn 2019 Table 2, Theta V2 row: 1640 (RSE 9%)
 
     # Covariate effects -- Hahn 2019 Table 2 and the final-model equations.
-    e_bodytemp_cl <- 0.207; label("Exponential coefficient of (BODYTEMP - 36.9) on CL (1/degC)") # Hahn 2019 Table 2, Theta Temp row: 0.207 (RSE 5%)
-    e_tpro_vp <- 2.46; label("Power exponent of TPRO/45 on Vp (unitless)")         # Hahn 2019 Table 2, Theta T.Prot row: 2.46 (RSE 7%)
+    cov_bodytemp_cl <- 0.207; label("Exponential coefficient of (BODYTEMP - 36.9) on CL (1/degC)") # Hahn 2019 Table 2, Theta Temp row: 0.207 (RSE 5%)
+    cov_tpro_vp <- 2.46; label("Power exponent of TPRO/45 on Vp (unitless)")         # Hahn 2019 Table 2, Theta T.Prot row: 2.46 (RSE 7%)
 
     # Inter-individual variability -- Hahn 2019 Table 2, 'Inter-individual
     # variability' section. IIV was retained on CL and V2 only (Results:
@@ -218,10 +218,10 @@ Hahn_2019_sufentanil <- function() {
     #   Q  = 41 L/h
     # TPRO is carried in SI g/L, so the reference 45 g/L is the paper's
     # 4.5 g/dL; the ratio is identical in either unit.
-    cl <- exp(lcl + etalcl) * exp(e_bodytemp_cl * (BODYTEMP - 36.9))
+    cl <- exp(lcl + etalcl) * exp(cov_bodytemp_cl * (BODYTEMP - 36.9))
     vc <- exp(lvc)
     q <- exp(lq)
-    vp <- exp(lvp + etalvp) * (TPRO / 45)^e_tpro_vp
+    vp <- exp(lvp + etalvp) * (TPRO / 45)^cov_tpro_vp
 
     # 2. Micro-constants (1/h with cl, q in L/h and vc, vp in L).
     kel <- cl / vc

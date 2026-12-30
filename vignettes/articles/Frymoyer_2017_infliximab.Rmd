@@ -50,7 +50,7 @@ and per-kilogram volumes (reference 65 kg); the packaged model carries
 those as total clearance and total volumes. Multiplying a per-kg
 parameter by WT adds 1 to its weight exponent, so `ini()` writes each
 weight exponent as `1 + (printed per-kg exponent)`, e.g.
-`e_wt_cl <- 1 + (-0.313)`, and `e_wt_cl` is the exponent on total CL.
+`cov_wt_cl <- 1 + (-0.313)`, and `cov_wt_cl` is the exponent on total CL.
 The in-file `ini()` comments record the per-kg-to-total conversion
 arithmetic for every structural parameter. The three body-weight
 exponents are negative in the published equations; see *Errata*.
@@ -101,9 +101,9 @@ below collects them in one place for review.
 | Vc (typ) at WT=65 | derived from Methods | `52.4 * 65 / 1000 = 3.406` L |
 | Vp (typ) at WT=65 | derived from Methods | `19.6 * 65 / 1000 = 1.274` L |
 | Q  (typ) at WT=65 | derived from Methods | `2.26 * 65 / 1000 = 0.1469` L/day |
-| WT on CL  | Methods, p. 640 | Power, per-kg exponent -0.313; `e_wt_cl = 1 + (-0.313) = 0.687` on total CL |
-| WT on Vc  | Methods, p. 640 | Power, per-kg exponent -0.233; `e_wt_vc = 1 + (-0.233) = 0.767` on total Vc |
-| WT on Vp  | Methods, p. 640 | Power, per-kg exponent -0.588; `e_wt_vp = 1 + (-0.588) = 0.412` on total Vp |
+| WT on CL  | Methods, p. 640 | Power, per-kg exponent -0.313; `cov_wt_cl = 1 + (-0.313) = 0.687` on total CL |
+| WT on Vc  | Methods, p. 640 | Power, per-kg exponent -0.233; `cov_wt_vc = 1 + (-0.233) = 0.767` on total Vc |
+| WT on Vp  | Methods, p. 640 | Power, per-kg exponent -0.588; `cov_wt_vp = 1 + (-0.588) = 0.412` on total Vp |
 | WT on Q   | Methods | Constant per kg; total-Q exponent 1.0 |
 | ALB on CL | Methods | Power, `(ALB/4.1)^(-0.855)` |
 | IMM on CL | Methods | Power-of-coefficient, `0.863^IMM` (-13.7% when on immunomodulator) |
@@ -440,9 +440,9 @@ reproducing a published NCA table.
   carries the totals at WT = 65 kg by multiplying each per-kg value by
   65 kg and converting mL to L. Multiplying by WT adds 1 to each per-kg
   WT exponent, and `ini()` writes that sum with the printed value
-  visible (`e_wt_cl <- 1 + (-0.313)`, `e_wt_vc <- 1 + (-0.233)`,
-  `e_wt_vp <- 1 + (-0.588)`), so each `e_wt_*` is the exponent on the
-  total parameter and `model()` applies it directly as `(WT / 65)^e_wt_cl`.
+  visible (`cov_wt_cl <- 1 + (-0.313)`, `cov_wt_vc <- 1 + (-0.233)`,
+  `cov_wt_vp <- 1 + (-0.588)`), so each `cov_wt_*` is the exponent on the
+  total parameter and `model()` applies it directly as `(WT / 65)^cov_wt_cl`.
 * **ATI / IMM effect signs.** The PDF text layer does not carry the
   equations, so a text extraction loses the minus signs of all four
   power exponents (WT on CL, Vc and Vp, and ALB on CL). The rendered

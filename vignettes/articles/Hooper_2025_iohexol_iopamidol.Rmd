@@ -59,24 +59,24 @@ The per-parameter provenance is documented as in-file comments in `inst/modeldb/
 | Iohexol final (Model 16) | `lvc` (`V1_pop`) | `log(5920.612)` mL (RSE 7.727%) | Table 2; Supplement Table S13 |
 | Iohexol final (Model 16) | `lq` (`Q_pop`) | `log(167.913)` mL/min (RSE 16.912%) | Table 2; Supplement Table S13 |
 | Iohexol final (Model 16) | `lvp` (`V2_pop`) | `log(6021.421)` mL (RSE 5.816%) | Table 2; Supplement Table S13 |
-| Iohexol final (Model 16) | `e_crcl_cl` (`beta_Cl_logtEGFR_comb`) | `0.685` (RSE 11.175%) | Table 2; Supplement Table S13 |
-| Iohexol final (Model 16) | `e_sexf_cl` (`beta_Cl_Sex_1`) | `0.152` (RSE 43.329%; male CL 81.12 mL/min) | Table 2; Supplement Table S13 |
-| Iohexol final (Model 16) | `e_sexf_vc` (`beta_V1_Sex_1`) | `0.425` (RSE 31.457%; male V1 9059.099 mL) | Table 2; Supplement Table S13 |
-| Iohexol final (Model 16) | `e_wt_vp` (`beta_V2_logtWeight`) | `0.883` (RSE 32.757%) | Table 2; Supplement Table S13 |
+| Iohexol final (Model 16) | `cov_crcl_cl` (`beta_Cl_logtEGFR_comb`) | `0.685` (RSE 11.175%) | Table 2; Supplement Table S13 |
+| Iohexol final (Model 16) | `cov_sexf_cl` (`beta_Cl_Sex_1`) | `0.152` (RSE 43.329%; male CL 81.12 mL/min) | Table 2; Supplement Table S13 |
+| Iohexol final (Model 16) | `cov_sexf_vc` (`beta_V1_Sex_1`) | `0.425` (RSE 31.457%; male V1 9059.099 mL) | Table 2; Supplement Table S13 |
+| Iohexol final (Model 16) | `cov_wt_vp` (`beta_V2_logtWeight`) | `0.883` (RSE 32.757%) | Table 2; Supplement Table S13 |
 | Iohexol final (Model 16) | `etalcl`, `etalvp`, `corr_V2_Cl` | `var = 0.021025`, `0.044944`, `cov = 0.02314722` (`omega = 0.145, 0.212; r = 0.753`) | Supplement Table S13 (see Assumptions for Table 2 SE typo) |
 | Iohexol final (Model 16) | `etalvc`, `etalq` | `var = 0.060025`, `0.275625` (`omega = 0.245, 0.525`) | Table 2; Supplement Table S13 |
 | Iohexol final (Model 16) | Combined2 residual error `addSd`, `propSd` | `0.00122` mg/mL, `0.054` fraction | Supplement Tables S3 and S13 |
 | Iohexol pragmatic (Model 20) | `lcl`, `lvc`, `lq`, `lvp` | `log(75.057)`, `log(6083.555)`, `log(158.796)`, `log(5937.716)` | Table 2; Supplement Table S14 |
-| Iohexol pragmatic (Model 20) | `e_crcl_cl`, `e_sexf_vc`, `e_wt_vp` | `0.705`, `0.393`, `0.865` | Table 2; Supplement Table S14 |
+| Iohexol pragmatic (Model 20) | `cov_crcl_cl`, `cov_sexf_vc`, `cov_wt_vp` | `0.705`, `0.393`, `0.865` | Table 2; Supplement Table S14 |
 | Iohexol pragmatic (Model 20) | `etalcl`, `etalvp`, `corr_V2_Cl` | `var = 0.038025`, `0.054289`, `cov = 0.02953275` (`omega = 0.195, 0.233; r = 0.65`) | Supplement Table S14 (see Assumptions for Table 2 SE typo) |
 | Iohexol pragmatic (Model 20) | `etalvc`, `etalq` | `var = 0.064009`, `0.25` (`omega = 0.253, 0.5`) | Table 2; Supplement Table S14 |
 | Iohexol pragmatic (Model 20) | Combined2 residual error `addSd`, `propSd` | `0.0011` mg/mL, `0.055` fraction | Supplement Tables S3 and S14 |
 | Iopamidol final (Model 16) | `lcl`, `lvc`, `lq`, `lvp` | `log(61.731)`, `log(6034.139)`, `log(118.57)`, `log(4154.603)` | Table 3; Supplement Table S15 |
-| Iopamidol final (Model 16) | `e_crcl_cl`, `e_bsa_cl`, `e_bsa_vc`, `e_sexf_vp` | `0.732`, `0.589`, `1.86`, `0.325` | Table 3; Supplement Table S15 (Table 3 mislabelled `V1_beta_BSA`) |
+| Iopamidol final (Model 16) | `cov_crcl_cl`, `cov_bsa_cl`, `cov_bsa_vc`, `cov_sexf_vp` | `0.732`, `0.589`, `1.86`, `0.325` | Table 3; Supplement Table S15 (Table 3 mislabelled `V1_beta_BSA`) |
 | Iopamidol final (Model 16) | `etalcl`, `etalvc`, `etalq`, `etalvp` | `var = 0.00659344`, `0.028561`, `0.061009`, `0.040804` (`omega = 0.0812, 0.169, 0.247, 0.202`) | Table 3; Supplement Table S15 |
 | Iopamidol final (Model 16) | Proportional residual error `propSd` | `0.086` fraction | Supplement Tables S4 and S15 |
 | Iopamidol pragmatic (Model 18) | `lcl`, `lvc`, `lq`, `lvp` | `log(59.762)`, `log(5928.735)`, `log(125.532)`, `log(4274.181)` | Table 3; Supplement Table S16 |
-| Iopamidol pragmatic (Model 18) | `e_crcl_cl`, `e_bsa_vc`, `e_sexf_vp` | `0.733`, `1.994`, `0.313` | Table 3; Supplement Table S16 (Table 3 mislabelled `V1_beta_BSA`) |
+| Iopamidol pragmatic (Model 18) | `cov_crcl_cl`, `cov_bsa_vc`, `cov_sexf_vp` | `0.733`, `1.994`, `0.313` | Table 3; Supplement Table S16 (Table 3 mislabelled `V1_beta_BSA`) |
 | Iopamidol pragmatic (Model 18) | `etalcl`, `etalvc`, `etalq`, `etalvp` | `var = 0.019881`, `0.024649`, `0.104329`, `0.04` (`omega = 0.141, 0.157, 0.323, 0.2`) | Table 3; Supplement Table S16 |
 | Iopamidol pragmatic (Model 18) | Proportional residual error `propSd` | `0.0857` fraction | Supplement Tables S4 and S16 |
 

@@ -58,7 +58,7 @@ collects them in one place for review.
 | `lvc` (V1, L) | `log(7.3)` | Obrink-Hansen 2015 Table 2: V1 7.3 L (RSE 11.8%) |
 | `lq` (Q, L/h) | `log(6.58)` | Obrink-Hansen 2015 Table 2: Q 6.58 L/h (RSE 16.4%) |
 | `lvp` (V2, L) | `log(3.9)` | Obrink-Hansen 2015 Table 2: V2 3.9 L (RSE 9.7%) |
-| `e_creat_cl` (beta_Pcrea on CL, (L/h)/(umol/L)) | `-0.011` | Obrink-Hansen 2015 Table 2: beta_Pcrea -0.011 (RSE 11.9%) |
+| `cov_creat_cl` (beta_Pcrea on CL, (L/h)/(umol/L)) | `-0.011` | Obrink-Hansen 2015 Table 2: beta_Pcrea -0.011 (RSE 11.9%) |
 | `creat_ref` (cohort median CREAT, umol/L) | `170` | Obrink-Hansen 2015 Table 1 cohort median; Table 2 footnote |
 | `etalcl` (omega^2 on CL) | `0.41008` (71.2% CV) | Obrink-Hansen 2015 Table 2: IIV CL 71.2% CV; omega^2 = log(1 + CV^2) |
 | `etalvc` (omega^2 on V1) | `0.28824` (57.8% CV) | Obrink-Hansen 2015 Table 2: IIV V1 57.8% CV; omega^2 = log(1 + CV^2) |
@@ -396,7 +396,7 @@ with the paper's emphasis on the renal-function-driven exposure variability.
   form and inconsistent with the dimensionless multiplicative form. The
   model file encodes the additive linear form and applies the multiplicative
   log-normal IIV on top:
-  `cl <- (exp(lcl) + e_creat_cl * (CREAT - 170)) * exp(etalcl)`.
+  `cl <- (exp(lcl) + cov_creat_cl * (CREAT - 170)) * exp(etalcl)`.
 
 - **Per-patient absorption phase not modelled.** In two of the fifteen
   patients the authors observed an absorption phase extending beyond the

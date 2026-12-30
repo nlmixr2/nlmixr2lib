@@ -81,18 +81,18 @@ Bienczak_2025_ligelizumab <- function() {
 
     # Allometric exponents (shared between CL+Q and Vc+Vp)
     # Footnote d of Table S6: "Fixed to the values estimated in the final structural model."
-    e_wt_cl_q  <- fixed(0.993); label("Shared allometric exponent on CL/F and Q/F (unitless)")  # Table S6 weight on CL/F and Q/F, footnote d (fixed)
-    e_wt_vc_vp <- fixed(0.597); label("Shared allometric exponent on Vc/F and Vp/F (unitless)") # Table S6 weight on Vc/F and Vp/F, footnote d (fixed)
+    cov_wt_cl_q  <- fixed(0.993); label("Shared allometric exponent on CL/F and Q/F (unitless)")  # Table S6 weight on CL/F and Q/F, footnote d (fixed)
+    cov_wt_vc_vp <- fixed(0.597); label("Shared allometric exponent on Vc/F and Vp/F (unitless)") # Table S6 weight on Vc/F and Vp/F, footnote d (fixed)
 
     # Power covariate effects on continuous IgE (centered at 90 IU/mL per Table S6 footnote a)
-    e_ige_cl <-  0.106;   label("Power exponent of baseline IgE on CL/F (unitless)")  # Table S6 IgE on CL/F
-    e_ige_vp <- -0.0816;  label("Power exponent of baseline IgE on Vp/F (unitless)")  # Table S6 IgE on Vp/F
+    cov_ige_cl <-  0.106;   label("Power exponent of baseline IgE on CL/F (unitless)")  # Table S6 IgE on CL/F
+    cov_ige_vp <- -0.0816;  label("Power exponent of baseline IgE on Vp/F (unitless)")  # Table S6 IgE on Vp/F
 
     # Categorical / binary covariate effects (log-additive on the structural parameter)
-    e_ada_pos_cl     <-  0.243;  label("Effect of ever-positive ADA on CL/F, log-additive (unitless)")          # Table S6 ADA-positive on CL/F
-    e_ada_pos_vp     <- -0.526;  label("Effect of ever-positive ADA on Vp/F, log-additive (unitless)")          # Table S6 ADA-positive on Vp/F
-    e_dis_healthy_cl <- -0.087;  label("Effect of healthy-volunteer status on CL/F, log-additive (unitless)")   # Table S6 healthy-volunteer status on CL/F
-    e_study_c2201_cl <-  0.176;  label("Effect of study C2201 enrollment on CL/F, log-additive (unitless)")     # Table S6 study C2201 on CL/F
+    cov_ada_pos_cl     <-  0.243;  label("Effect of ever-positive ADA on CL/F, log-additive (unitless)")          # Table S6 ADA-positive on CL/F
+    cov_ada_pos_vp     <- -0.526;  label("Effect of ever-positive ADA on Vp/F, log-additive (unitless)")          # Table S6 ADA-positive on Vp/F
+    cov_dis_healthy_cl <- -0.087;  label("Effect of healthy-volunteer status on CL/F, log-additive (unitless)")   # Table S6 healthy-volunteer status on CL/F
+    cov_study_c2201_cl <-  0.176;  label("Effect of study C2201 enrollment on CL/F, log-additive (unitless)")     # Table S6 study C2201 on CL/F
 
     # IIV: variances on the log-scale eta of each structural parameter
     # CL/F and Vp/F are correlated (r = 0.484) per Table S6
@@ -112,14 +112,14 @@ Bienczak_2025_ligelizumab <- function() {
   model({
     # Covariate multipliers
     # Power form for body weight (centered 70 kg) and baseline IgE (centered 90 IU/mL)
-    wt_cl_q  <- (WT  / 70)^e_wt_cl_q
-    wt_vc_vp <- (WT  / 70)^e_wt_vc_vp
-    ige_cl   <- (IGE / 90)^e_ige_cl
-    ige_vp   <- (IGE / 90)^e_ige_vp
+    wt_cl_q  <- (WT  / 70)^cov_wt_cl_q
+    wt_vc_vp <- (WT  / 70)^cov_wt_vc_vp
+    ige_cl   <- (IGE / 90)^cov_ige_cl
+    ige_vp   <- (IGE / 90)^cov_ige_vp
 
     # Log-additive form for ADA-positive, healthy-volunteer, and study C2201 indicators
-    cov_cl <- exp(e_ada_pos_cl * ADA_POS + e_dis_healthy_cl * DIS_HEALTHY + e_study_c2201_cl * STUDY_C2201)
-    cov_vp <- exp(e_ada_pos_vp * ADA_POS)
+    cov_cl <- exp(cov_ada_pos_cl * ADA_POS + cov_dis_healthy_cl * DIS_HEALTHY + cov_study_c2201_cl * STUDY_C2201)
+    cov_vp <- exp(cov_ada_pos_vp * ADA_POS)
 
     # Individual PK parameters
     ka <- exp(lka + etalka)

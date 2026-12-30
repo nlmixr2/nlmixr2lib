@@ -91,7 +91,7 @@ metadata of either model.
 | `propSd` | 0.1905 | Table 2 proportional error 19.05%; simulation stream `$SIGMA 0.0363` = 0.1905^2 |
 | Logistic model | `p = 1 / (1 + exp(3.767 - 0.481 * Cmin))` | Results, Linezolid Therapeutic Target Analyses |
 | `logit_ref` | -3.767 | same equation |
-| `e_ctrough_logit` | 0.481 per mg/L | same equation |
+| `cov_ctrough_logit` | 0.481 per mg/L | same equation |
 | 50% threshold | 7.8 mg/L | Results; reproduced below as 3.767/0.481 |
 | AUC-Cmin regression | `AUC0-24 = 26.354 * Cmin + 91.607` | Results (used as a validation target below) |
 

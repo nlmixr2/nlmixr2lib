@@ -68,12 +68,12 @@ str(readModelDb("Maciel_2024_quinine_mouse")()$population)
 | Rat `lvp_free`, `lvp_ncp80`, `lvp_nceud` | 0.066, 0.204, 0.099 L/kg | Table 1 (V2_pop, V2_NCP80, V2_NCEUD) |
 | Rat IIV CL, V1, Q, V2 | 8.5, 1.3, 89.8, 184.4 % CV | Table 1, IIV column |
 | Rat `propSd` | 0.436 | Table 1, proportional model 43.6 |
-| Mouse allometry `lcl`, `e_wt_cl` | 0.0112, -1.43 | Table 2, CL_SPECIE |
-| Mouse allometry `lvc`, `e_wt_vc` | 0.00227, -2.06 | Table 2, V1_SPECIE |
-| Mouse allometry `lvp`, `e_wt_vp` | 0.031, -1.22 | Table 2, V2_SPECIE |
-| Mouse allometry `lq`, `e_wt_q` | 0.0136, -1.93 | Table 2, Q_SPECIE |
-| Mouse `e_form_nc_cl`, `e_form_nc_vc` | -1.353, -3.695 | Table 2, influence of nanostructures in mice |
-| Mouse `e_form_ncp80_vp`, `e_form_nceud_vp` | +4.494, +0.274 | Table 2, influence of nanostructures in mice |
+| Mouse allometry `lcl`, `cov_wt_cl` | 0.0112, -1.43 | Table 2, CL_SPECIE |
+| Mouse allometry `lvc`, `cov_wt_vc` | 0.00227, -2.06 | Table 2, V1_SPECIE |
+| Mouse allometry `lvp`, `cov_wt_vp` | 0.031, -1.22 | Table 2, V2_SPECIE |
+| Mouse allometry `lq`, `cov_wt_q` | 0.0136, -1.93 | Table 2, Q_SPECIE |
+| Mouse `cov_form_nc_cl`, `cov_form_nc_vc` | -1.353, -3.695 | Table 2, influence of nanostructures in mice |
+| Mouse `cov_form_ncp80_vp`, `cov_form_nceud_vp` | +4.494, +0.274 | Table 2, influence of nanostructures in mice |
 | Mouse PD ODE | n/a | Equation 5 |
 | Mouse `lkgrow` | 0.012 1/h | Table 3, kg_pop |
 | Mouse `lpopmax` | 9.2 % (fixed) | Table 3, Nmax |

@@ -67,7 +67,7 @@ The same information is available programmatically via
 | `lic50` | log(0.52) ug/mL | Table 2 |
 | `lpmax` | log(0.429) | Table 2 (PLBmax) |
 | `kplacebo` | 0 (fixed) | Table 2; Discussion |
-| `e_bsa_affected_pct_kout` | -0.572 | Table 2 (thetaBSA) |
+| `cov_bsa_affected_pct_kout` | -0.572 | Table 2 (thetaBSA) |
 | IIV Ka, CL, V | 50.1%, 42.2%, 46.4% -> omega^2 = (IIV/100)^2 | Table 2 |
 | IIV Kin, Kout, IC50, PLBmax | 16.0%, 23.3%, 161.2%, 98.7% -> omega^2 = (IIV/100)^2 | Table 2 |
 | `propSd` | sqrt(0.0144) = 0.12 | Table 2 (sigma prop, a variance) |

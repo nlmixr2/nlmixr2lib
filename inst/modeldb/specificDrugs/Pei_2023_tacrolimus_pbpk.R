@@ -369,7 +369,7 @@ Pei_2023_tacrolimus_pbpk <- function() {
     # four fitted parameters and their standard errors, despite its caption
     # promising "corresponding residual error"). Fixed at 0 rather than
     # invented; see the vignette Errata.
-    propSd <- fixed(0); label("Proportional residual error; magnitude not reported by Pei 2023 (fraction)")  # Pei 2023 Results 3.2 - error model stated (exponential) but no SD reported
+    expSd <- fixed(0); label("Residual SD on the log scale; magnitude not reported by Pei 2023 (unitless)")  # Pei 2023 Results 3.2 - exponential error model stated but no SD reported
   })
 
   model({
@@ -611,6 +611,6 @@ Pei_2023_tacrolimus_pbpk <- function() {
     #    sampling site of the CMIA assay used throughout Pei 2023.
     # ======================================================================
     Cc <- c_venous
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

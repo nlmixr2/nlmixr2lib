@@ -54,8 +54,8 @@ Horita_2018_pyrazinamide <- function() {
     # The Table 4 IIV column lists 'Fixed' for these rows, which means no IIV is
     # estimated on the exponent (typical for allometric exponents) -- not that the
     # exponent value itself is held fixed during fitting.
-    e_wt_cl <- 0.735; label("Allometric exponent on CL/F (unitless)")    # Table 4: Exponent (BW on CL/F) = 0.735 (RSE 10%)
-    e_wt_vc <- 0.677; label("Allometric exponent on V/F (unitless)")    # Table 4: Exponent (BW on V/F)  = 0.677 (RSE 11%)
+    cov_wt_cl <- 0.735; label("Allometric exponent on CL/F (unitless)")    # Table 4: Exponent (BW on CL/F) = 0.735 (RSE 10%)
+    cov_wt_vc <- 0.677; label("Allometric exponent on V/F (unitless)")    # Table 4: Exponent (BW on V/F)  = 0.677 (RSE 11%)
 
     # Inter-individual variability. Table 4 IIV column reports 'omega (CV%)' on the
     # log scale (variance = omega^2). The paper additionally reports an MTT IIV
@@ -75,8 +75,8 @@ Horita_2018_pyrazinamide <- function() {
     # Individual PK parameters with allometric weight scaling (reference 14.3 kg).
     ktr <- exp(lktr + etalktr)
     ka  <- exp(lka  + etalka)
-    cl  <- exp(lcl  + etalcl) * (WT / 14.3)^e_wt_cl
-    vc  <- exp(lvc  + etalvc) * (WT / 14.3)^e_wt_vc
+    cl  <- exp(lcl  + etalcl) * (WT / 14.3)^cov_wt_cl
+    vc  <- exp(lvc  + etalvc) * (WT / 14.3)^cov_wt_vc
 
     kel <- cl / vc
 

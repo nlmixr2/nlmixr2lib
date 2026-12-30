@@ -207,8 +207,8 @@ Watt_2026_methadone <- function() {
     # scaling - WT^1.0) in the base model"; both are structural
     # assumptions carried into the final model with no RSE or CI, so
     # both are fixed.
-    e_wt_cl <- fixed(0.75); label("Total-body-weight exponent on CL (unitless)")  # Watt 2026 Methods, Population Pharmacokinetic Analysis; Equation 5
-    e_wt_vc <- fixed(1.0);  label("Total-body-weight exponent on V (unitless)")   # Watt 2026 Methods, Population Pharmacokinetic Analysis; Equation 4
+    cov_wt_cl <- fixed(0.75); label("Total-body-weight exponent on CL (unitless)")  # Watt 2026 Methods, Population Pharmacokinetic Analysis; Equation 5
+    cov_wt_vc <- fixed(1.0);  label("Total-body-weight exponent on V (unitless)")   # Watt 2026 Methods, Population Pharmacokinetic Analysis; Equation 4
 
     # ------------------------------------------------------------------
     # Correlated interindividual variability on CL and V.
@@ -243,8 +243,8 @@ Watt_2026_methadone <- function() {
   model({
     # 1. Individual parameters. Raw body weight in kg, no reference-weight
     # normalization (Watt 2026 Equations 4-5).
-    cl <- exp(lcl + etalcl) * WT^e_wt_cl
-    vc <- exp(lvc + etalvc) * WT^e_wt_vc
+    cl <- exp(lcl + etalcl) * WT^cov_wt_cl
+    vc <- exp(lvc + etalvc) * WT^cov_wt_vc
     ka <- exp(lka)
     fdepot <- exp(lfdepot)
 

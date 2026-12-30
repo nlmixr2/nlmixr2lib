@@ -38,10 +38,10 @@ This is an in vitro pharmacodynamic model of artesunate effect on Plasmodium fal
 | `emax` (fixed)           | 0.98            | Table 3 footnote `#Emax fixed to 0.98` |
 | `lec50` (EC50 2.3 nM)    | log(2.3)        | Table 3, Artesunate Genotype 1 (WT reference) row, Estimated value (nM): 2.3 (95% CI 2.1, 2.6) |
 | `lgamma` (gamma 5.86)    | log(5.86)       | Table 1, NLME row artesunate, slope estimate 5.86 (95% reference range 1.70-20.10) |
-| `e_pfmdr1_86y_ec50`      | -0.17           | Table 3, Artesunate Genotype 2 percent change -17 (95% CI -39, 6) |
-| `e_pfmdr1_1042d_ec50`    |  0.38           | Table 3, Artesunate Genotype 3 percent change 38 (95% CI -27, 102) |
-| `e_pfmdr1_cn2_ec50`      |  0.63           | Table 3, Artesunate Genotype 4 percent change 63 (95% CI 35, 92) |
-| `e_pfmdr1_cn3plus_ec50`  |  1.27           | Table 3, Artesunate Genotype 5 percent change 127 (95% CI 74, 169) |
+| `cov_pfmdr1_86y_ec50`      | -0.17           | Table 3, Artesunate Genotype 2 percent change -17 (95% CI -39, 6) |
+| `cov_pfmdr1_1042d_ec50`    |  0.38           | Table 3, Artesunate Genotype 3 percent change 38 (95% CI -27, 102) |
+| `cov_pfmdr1_cn2_ec50`      |  0.63           | Table 3, Artesunate Genotype 4 percent change 63 (95% CI 35, 92) |
+| `cov_pfmdr1_cn3plus_ec50`  |  1.27           | Table 3, Artesunate Genotype 5 percent change 127 (95% CI 74, 169) |
 | `etalec50` variance      | 0.67            | Table 3 footnote: between-isolate variance for EC50 = 0.67 (SE 0.048) artesunate |
 | `etalgamma` variance     | 0.63^2 = 0.3969 | Table 1 NLME artesunate slope SD (log_e units) = 0.63 |
 | `propSd` (proportional)  | sqrt(0.025)     | Table 3 footnote: proportional variance 0.025 (SE 0.0037) artesunate |

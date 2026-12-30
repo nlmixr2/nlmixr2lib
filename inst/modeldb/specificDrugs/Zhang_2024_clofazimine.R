@@ -116,9 +116,9 @@ Zhang_2024_clofazimine <- function() {
     label("Apparent peripheral volume V2/F (L)") # Table 3 final 'V2/F (L)' = 3434 (RSE 8.07%)
 
     # Covariate effects on log F (Equation 6).
-    e_diarrhea_max_grade_1_fdepot <- -1.80
+    cov_diarrhea_max_grade_1_fdepot <- -1.80
     label("Shift in log F for overall maximum diarrhea grade 1 (unitless)") # Table 3 'Overall max diarrhea grade = 1' = -1.80 (RSE 11.2%); Results: Frel 0.165
-    e_diarrhea_max_grade_2_fdepot <- -3.08
+    cov_diarrhea_max_grade_2_fdepot <- -3.08
     label("Shift in log F for overall maximum diarrhea grade 2 (unitless)") # Table 3 'Overall max diarrhea grade = 2' = -3.08 (RSE 3.55%); Results: Frel 0.0460
 
     # Inter-individual variability. Table 3 reports %CV; variances are
@@ -164,8 +164,8 @@ Zhang_2024_clofazimine <- function() {
 
     # Equation 6: F = 1 x exp(eta_F + theta1 (grade = 1) + theta2 (grade = 2)).
     fdepot <- exp(lfdepot + etalfdepot + iov_fdepot +
-      e_diarrhea_max_grade_1_fdepot * DIARRHEA_MAX_GRADE_1 +
-      e_diarrhea_max_grade_2_fdepot * DIARRHEA_MAX_GRADE_2)
+      cov_diarrhea_max_grade_1_fdepot * DIARRHEA_MAX_GRADE_1 +
+      cov_diarrhea_max_grade_2_fdepot * DIARRHEA_MAX_GRADE_2)
 
     kel <- cl / vc
     k12 <- q / vc

@@ -6,7 +6,7 @@ role: Log of the unitless fraction of the drug eliminated from the central compa
   <- fhair * kel * central`. The deposited fraction does not reduce plasma elimination
   (the hair term is a side branch of the elimination flux, not a separate clearance),
   so mass in `hair` is a running record of exposure. The bare counterpart inside `model`
-  is `fhair`; covariate effects follow the standard `e_<cov>_fhair` shape.
+  is `fhair`; covariate effects follow the standard `cov_<cov>_fhair` shape.
 source_aliases:
 - alias: Frac
   note: '`Frac` -- Ngara 2020 Equation 3 and Tables 3 / 5 (''amount of drug cleared

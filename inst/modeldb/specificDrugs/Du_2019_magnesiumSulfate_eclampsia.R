@@ -146,9 +146,9 @@ Du_2019_magnesiumSulfate_eclampsia <- function() {
     # ==================================================================
     lcl <- fixed(log(3.72))
     label("Typical magnesium clearance at 85 kg and 0.8 mg/dL serum creatinine (L/h)")
-    e_creat_cl <- fixed(-0.731)
+    cov_creat_cl <- fixed(-0.731)
     label("Power exponent on (CREAT / 0.8 mg/dL) for clearance (unitless)")
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Power exponent on (WT / 85 kg) for clearance (unitless)")
     lfdepot <- fixed(log(0.862))
     label("Absolute bioavailability of intramuscular magnesium sulfate (fraction)")
@@ -181,11 +181,11 @@ Du_2019_magnesiumSulfate_eclampsia <- function() {
     label("Intercept of the eclampsia logit for women aged 22 years or younger (unitless)")
     logit_ref_agegt22 <- -4.72
     label("Intercept of the eclampsia logit for women older than 22 years (unitless)")
-    e_auc_eclampsia <- -0.00164
+    cov_auc_eclampsia <- -0.00164
     label("Change in the eclampsia logit per 1 mg*h/L of change-from-baseline magnesium AUC (1/(mg*h/L))")
-    e_age_eclampsia_agele22 <- 0.154
+    cov_age_eclampsia_agele22 <- 0.154
     label("Change in the eclampsia logit per year of age for women aged 22 years or younger (1/year)")
-    e_age_eclampsia_agegt22 <- 0.010
+    cov_age_eclampsia_agegt22 <- 0.010
     label("Change in the eclampsia logit per year of age for women older than 22 years (1/year)")
     age_knot_eclampsia <- fixed(22)
     label("Knot point of the piece-wise linear age effect on the eclampsia logit (year)")
@@ -207,7 +207,7 @@ Du_2019_magnesiumSulfate_eclampsia <- function() {
     # Individual magnesium clearance. Written as (CREAT / 0.8)^-0.731 to
     # match Supplemental Table S1's signed exponent; algebraically
     # identical to the Methods form (0.8 / CREAT)^0.731.
-    cl <- exp(lcl) * (CREAT / 0.8)^e_creat_cl * (WT / 85)^e_wt_cl
+    cl <- exp(lcl) * (CREAT / 0.8)^cov_creat_cl * (WT / 85)^cov_wt_cl
 
     # Elemental-magnesium content of the administered salt. Table 1
     # footnote: 'Dosage form in simulated dosing regimen was MgSO4-7H2O,
@@ -230,9 +230,9 @@ Du_2019_magnesiumSulfate_eclampsia <- function() {
     # Piece-wise linear in age about the 22-year knot; see the ini
     # comments for why the two branches are encoded as printed.
     if (AGE <= age_knot_eclampsia) {
-      logit_eclampsia <- logit_ref_agele22 + e_age_eclampsia_agele22 * AGE + e_auc_eclampsia * auc_mg
+      logit_eclampsia <- logit_ref_agele22 + cov_age_eclampsia_agele22 * AGE + cov_auc_eclampsia * auc_mg
     } else {
-      logit_eclampsia <- logit_ref_agegt22 + e_age_eclampsia_agegt22 * AGE + e_auc_eclampsia * auc_mg
+      logit_eclampsia <- logit_ref_agegt22 + cov_age_eclampsia_agegt22 * AGE + cov_auc_eclampsia * auc_mg
     }
     prob_eclampsia <- expit(logit_eclampsia)
 

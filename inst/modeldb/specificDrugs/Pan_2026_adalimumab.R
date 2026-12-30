@@ -328,25 +328,25 @@ Pan_2026_adalimumab <- function() {
     #        * (WAIST/101)^THETA(7)
     # TVV  = THETA(3) * (WEIGHT/70)^1
 
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL/F (unitless)")
     # Table 2 "coeff weight on CL" = 0.75 [fix], footnote b "Fixed a
     # priori using allometric scaling [25]". Hardcoded as 0.75 in the
     # Code S1 TVCL line rather than carried as a THETA.
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on V/F (unitless)")
     # Table 2 "coeff weight on V" = 1 [fix], footnote b. Hardcoded as
     # the exponent 1 in the Code S1 TVV line.
 
-    e_conc_ada_cl <- 0.368
+    cov_conc_ada_cl <- 0.368
     label("Power exponent of ADA level on CL/F, CONC_ADA_AUML/76.03 scaling (unitless)")
     # Table 2 "coeff ADA on CL" = 0.368 (RSE 6.6%). Code S1 THETA(4),
     # CLARIA = (ARIA/76.03)**THETA(4). Table S3 confirms 0.368 for the
     # final model, against 0.366 and 0.382 for the two two-compartment
     # sensitivity fits.
 
-    e_sexf_cl <- 0.216
+    cov_sexf_cl <- 0.216
     label("Proportional increase in CL/F for female sex (fraction)")
     # Table 2 "coeff female on CL" = 0.216 (RSE 25.1%). Code S1
     # THETA(5), CLGENDER = (1 + THETA(5)) when GENDER == 0 (female);
@@ -354,12 +354,12 @@ Pan_2026_adalimumab <- function() {
     # this model uses SEXF = 1 - GENDER, so the coefficient multiplies
     # SEXF directly with no sign change.
 
-    e_waist_cl <- 0.888
+    cov_waist_cl <- 0.888
     label("Power exponent of waist circumference on CL/F, WAIST/101 scaling (unitless)")
     # Table 2 "coeff waist on CL" = 0.888 (RSE 18.2%). Code S1 THETA(7),
     # CLWAIST = (WAIST/101)**THETA(7).
 
-    e_dis_hypert_cl <- 0.177
+    cov_dis_hypert_cl <- 0.177
     label("Proportional increase in CL/F for hypertension (fraction)")
     # Table 2 "coeff hypertension on CL" = 0.177 (RSE 35.1%). Code S1
     # THETA(6), CLHYPE = (1 + THETA(6)) when HYPE == 1.
@@ -457,13 +457,13 @@ Pan_2026_adalimumab <- function() {
     ka <- exp(lka)
 
     cl <- exp(lcl + etalcl) *
-      (WT / 70)^e_wt_cl *
-      (CONC_ADA_AUML / 76.03)^e_conc_ada_cl *
-      (1 + e_sexf_cl * SEXF) *
-      (1 + e_dis_hypert_cl * DIS_HYPERT) *
-      (WAIST / 101)^e_waist_cl
+      (WT / 70)^cov_wt_cl *
+      (CONC_ADA_AUML / 76.03)^cov_conc_ada_cl *
+      (1 + cov_sexf_cl * SEXF) *
+      (1 + cov_dis_hypert_cl * DIS_HYPERT) *
+      (WAIST / 101)^cov_waist_cl
 
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     # 2. Micro-constant. Code S2 KE = CL/V.
     kel <- cl / vc

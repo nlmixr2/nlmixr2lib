@@ -79,16 +79,16 @@ TerAvest_2024_pegcetacoplan <- function() {
     lfdepot <- log(0.766); label("Subcutaneous bioavailability (fraction)") # Supplement $THETA 2 '0.766 F1 SOLUTION FORMULATION TABLE 3 EMA REPORT'
     lcl <- log(0.015); label("Clearance in a 70 kg patient (L/h)") # Supplement $THETA 3 '0.015 CL L/H PNH FROM EMA SPC'; main text Methods 0.015 L/h
     lvc <- log(3.9); label("Volume of distribution in a 70 kg patient (L)") # Supplement $THETA 4 '3.9 L PNH VOLUME FROM EMA SPC'; main text Methods 3.9 L
-    e_wt_cl <- fixed(0.536); label("Body-weight power exponent on clearance (unitless)") # Supplement $PK CL=THETA(3)*((WT/70)**0.536)*EXP(ETA(2)); hard-coded constant
-    e_wt_vc <- fixed(0.875); label("Body-weight power exponent on volume (unitless)") # Supplement $PK V3=THETA(4)*((WT/70)**0.875)*EXP(ETA(3)); hard-coded constant
+    cov_wt_cl <- fixed(0.536); label("Body-weight power exponent on clearance (unitless)") # Supplement $PK CL=THETA(3)*((WT/70)**0.536)*EXP(ETA(2)); hard-coded constant
+    cov_wt_vc <- fixed(0.875); label("Body-weight power exponent on volume (unitless)") # Supplement $PK V3=THETA(4)*((WT/70)**0.875)*EXP(ETA(3)); hard-coded constant
 
     # -----------------------------------------------------------------
     # Hemoglobin. Supplement $ERROR 'PD HB STEADY STATE' and $THETA 5-8.
     lrbase_hb <- log(8.59); label("Baseline hemoglobin (g/dL)") # Supplement $THETA 5 '8.59 HBBASE G/DL'
     lemax_hb <- fixed(log(16.129)); label("Scale of the power trendline of baseline hemoglobin on the maximal hemoglobin increase (fraction)") # Supplement HBEMAX=16.129*(HBBASE**(-1.764)); hard-coded trendline fitted to the FDA review (Hb 6.2 -> 0.611, 8.59 -> 0.386, 10.6 -> 0.251)
-    e_rbase_hb_emax_hb <- fixed(-1.764); label("Power exponent of baseline hemoglobin on the maximal hemoglobin increase (unitless)") # Supplement HBEMAX=16.129*(HBBASE**(-1.764)); hard-coded
+    cov_rbase_hb_emax_hb <- fixed(-1.764); label("Power exponent of baseline hemoglobin on the maximal hemoglobin increase (unitless)") # Supplement HBEMAX=16.129*(HBBASE**(-1.764)); hard-coded
     emax_hb_int <- fixed(0.8107); label("Intercept of the creatinine-clearance factor on the maximal hemoglobin increase (unitless)") # Supplement CRCLEMAX=(0.0014*CRCL)+0.8107; hard-coded trendline fitted to the FDA review (CrCl 50 -> 0.872, 120 -> 1, 221 -> 1.12)
-    e_crcl_emax_hb <- fixed(0.0014); label("Slope of the creatinine-clearance factor on the maximal hemoglobin increase (1/(mL/min))") # Supplement CRCLEMAX=(0.0014*CRCL)+0.8107; hard-coded
+    cov_crcl_emax_hb <- fixed(0.0014); label("Slope of the creatinine-clearance factor on the maximal hemoglobin increase (1/(mL/min))") # Supplement CRCLEMAX=(0.0014*CRCL)+0.8107; hard-coded
     lec50_hb <- log(272); label("Pegcetacoplan concentration producing half the maximal hemoglobin increase (ug/mL)") # Supplement $THETA 7 '272 EC50 HB'; EC90 = 396 and EC99 = 597 ug/mL in the main text Methods
     hill_hb <- 5.85; label("Hill coefficient of the hemoglobin response (unitless)") # Supplement $THETA 8 '5.85 HILL HB'
 
@@ -127,8 +127,8 @@ TerAvest_2024_pegcetacoplan <- function() {
     # PK: Supplement $MODEL COMP=(SUBCUT), (TRANS), (CENTRAL); ADVAN5 with
     # K12 = K23 = KA and K30 = CL/V3.
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     kel <- cl / vc
 
     d/dt(depot) <- -ka * depot
@@ -146,8 +146,8 @@ TerAvest_2024_pegcetacoplan <- function() {
     #   EMAXHB   = HBEMAX * CRCLEMAX * EXP(ETA(6))
     #   HB = HBBASE * (1 + EMAXHB * C**HILL / (EC50**HILL + C**HILL))
     rbase_hb <- exp(lrbase_hb + etalrbase_hb)
-    emax_hb <- exp(lemax_hb) * rbase_hb^e_rbase_hb_emax_hb *
-      (emax_hb_int + e_crcl_emax_hb * CRCL) * exp(etalemax_hb)
+    emax_hb <- exp(lemax_hb) * rbase_hb^cov_rbase_hb_emax_hb *
+      (emax_hb_int + cov_crcl_emax_hb * CRCL) * exp(etalemax_hb)
     ec50_hb <- exp(lec50_hb + etalec50_hb)
     hb <- rbase_hb *
       (1 + emax_hb * Cc^hill_hb / (ec50_hb^hill_hb + Cc^hill_hb))

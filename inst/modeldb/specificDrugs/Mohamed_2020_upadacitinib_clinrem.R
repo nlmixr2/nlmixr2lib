@@ -104,7 +104,7 @@ Mohamed_2020_upadacitinib_clinrem <- function() {
     label("Steady-state trough upadacitinib concentration giving half of Emax (ng/mL)") # Table S5 'EC50 (ng/mL)' clinical remission = 6.11
     lhill <- fixed(log(1))
     label("Hill coefficient of the concentration-effect relationship (unitless)") # Table S7 control stream 'HILL=THETA(9)' with THETA(9) = 1 FIX
-    e_early_lambda01 <- 1.57
+    cov_early_lambda01 <- 1.57
     label("Constant added to the K01 drug-effect factor during the first two weeks (unitless)") # Table S5 'Increase parameter for K01 in first 2 weeks' = 1.57; footnote d: (1 + Emax model + theta2) x K01
 
     # Placeholder residual: the Markov likelihood is categorical (observed state
@@ -128,7 +128,7 @@ Mohamed_2020_upadacitinib_clinrem <- function() {
     early <- 0
     if (t <= 336) early <- 1
     scale_lambda <- exp(lscale_lambda)
-    lambda01 <- exp(llambda01) * (eff + e_early_lambda01 * early) * scale_lambda
+    lambda01 <- exp(llambda01) * (eff + cov_early_lambda01 * early) * scale_lambda
     lambda10 <- exp(llambda10) * scale_lambda
     lambda0d <- exp(llambda0d)
     lambda1d <- exp(llambda1d)

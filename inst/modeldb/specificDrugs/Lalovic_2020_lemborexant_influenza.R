@@ -90,7 +90,7 @@ Lalovic_2020_lemborexant_influenza <- function() {
   ini({
     # Lalovic 2020 Table 4, column 'Influenza'.
     #
-    #   logit(p) = logit_active + e_cav_logit * CAV     (lemborexant-treated)
+    #   logit(p) = logit_active + cov_cav_logit * CAV     (lemborexant-treated)
     #   logit(p) = logit_placebo                        (placebo)
     #
     # The source prints predicted probabilities, not coefficients. The two
@@ -100,7 +100,7 @@ Lalovic_2020_lemborexant_influenza <- function() {
     # row to within 0.4 percentage points, the rounding of the printed Cav,ss.
     # The validation vignette re-derives both values from the table.
     logit_active <- -3.0689; label("Logit of the flu / influenza probability at Cav,ss = 0 on the active-treatment line, 75-year-old White woman (unitless)") # back-solved by the maintainers from Table 4 'Influenza', 5 mg and 10 mg rows (not a printed value)
-    e_cav_logit <- -0.02646; label("Change in the logit of the flu / influenza probability per ng/mL of Cav,ss (1/(ng/mL))") # back-solved by the maintainers from Table 4 'Influenza', 5 mg and 10 mg rows (not a printed value)
+    cov_cav_logit <- -0.02646; label("Change in the logit of the flu / influenza probability per ng/mL of Cav,ss (1/(ng/mL))") # back-solved by the maintainers from Table 4 'Influenza', 5 mg and 10 mg rows (not a printed value)
     logit_placebo <- -3.1781; label("Logit of the flu / influenza probability on placebo, 75-year-old White woman (unitless)") # Table 4 'Influenza', Placebo row = 4.0%; qlogis(4.0 / 100)
 
     # The source is a logistic regression (Bernoulli likelihood, no sigma, no
@@ -111,7 +111,7 @@ Lalovic_2020_lemborexant_influenza <- function() {
   })
 
   model({
-    logit_influenza <- (1 - PLACEBO) * (logit_active + e_cav_logit * CAV) +
+    logit_influenza <- (1 - PLACEBO) * (logit_active + cov_cav_logit * CAV) +
       PLACEBO * logit_placebo
     prob_influenza <- expit(logit_influenza)
     prob_influenza ~ add(addSd_prob_influenza)

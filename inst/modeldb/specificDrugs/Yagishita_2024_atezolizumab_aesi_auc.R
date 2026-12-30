@@ -112,7 +112,7 @@ Yagishita_2024_atezolizumab_aesi_auc <- function() {
     # Fisher information is about 0.32 against the printed 0.3284.
     # ==================================================================
     logit_ref <- -2.963; label("Logit of the probability of an any-grade adverse event of special interest at AUC_ATEZO = 0 ug*day/mL (unitless)")  # digitised from Figure 3D (pixel trace of the fitted curve; see comment block above)
-    e_auc_atezo_logit <- 0.3009; label("Log-odds of an any-grade adverse event of special interest per 1000 ug*day/mL increase in Cycle-1 AUC (unitless)")  # digitised from Figure 3D; printed P = 0.3284 (not significant)
+    cov_auc_atezo_logit <- 0.3009; label("Log-odds of an any-grade adverse event of special interest per 1000 ug*day/mL increase in Cycle-1 AUC (unitless)")  # digitised from Figure 3D; printed P = 0.3284 (not significant)
 
     # No between-subject variability and no residual error: the source is
     # a Bernoulli-likelihood logistic regression. The placeholder additive
@@ -125,7 +125,7 @@ Yagishita_2024_atezolizumab_aesi_auc <- function() {
     # Linear predictor, linear and uncentred in AUC. The divisor 1000
     # converts the ug*day/mL data column into the per-1000 unit of the
     # slope.
-    logit_aesi <- logit_ref + e_auc_atezo_logit * (AUC_ATEZO / 1000)
+    logit_aesi <- logit_ref + cov_auc_atezo_logit * (AUC_ATEZO / 1000)
 
     prob_aesi <- expit(logit_aesi)
 

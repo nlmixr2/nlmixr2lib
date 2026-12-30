@@ -135,8 +135,8 @@ Vicente_2026_infliximab <- function() {
     lvc <- log(9.14); label("Volume of distribution (L)") # Table 3 V = 9.14 L
     logitfdepot <- log(0.750 / (1 - 0.750)); label("Logit of SC bioavailability (unitless)") # Table 3 F_SC = 0.750 (estimated on the logit scale, Methods 2.3)
 
-    e_wt_cl <- 0.00888; label("Linear effect of total body weight on CL per kg from 73 kg (1/kg)") # Table 3 CLTBW = 0.00888; Eq. 1
-    e_ada_suspected_cl <- 0.700; label("Fractional increase in CL with suspected immunogenicity (unitless)") # Table 3 CLSUSP = 0.700; Eq. 1
+    cov_wt_cl <- 0.00888; label("Linear effect of total body weight on CL per kg from 73 kg (1/kg)") # Table 3 CLTBW = 0.00888; Eq. 1
+    cov_ada_suspected_cl <- 0.700; label("Fractional increase in CL with suspected immunogenicity (unitless)") # Table 3 CLSUSP = 0.700; Eq. 1
 
     # IIV: exponential (log-normal). The 25.7% is converted as a CV,
     # omega^2 = log(1 + 0.257^2) = 0.06393.
@@ -149,7 +149,7 @@ Vicente_2026_infliximab <- function() {
   model({
     # Vicente 2026 Eq. 1: CL = 0.017 * (1 + 0.70 * SUSP) * (1 + 0.00888 * (TBW - 73))
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (1 + e_ada_suspected_cl * ADA_SUSPECTED) * (1 + e_wt_cl * (WT - 73))
+    cl <- exp(lcl + etalcl) * (1 + cov_ada_suspected_cl * ADA_SUSPECTED) * (1 + cov_wt_cl * (WT - 73))
     vc <- exp(lvc + etalvc)
     kel <- cl / vc
 

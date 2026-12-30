@@ -44,7 +44,7 @@ Gatault_2015_eculizumab <- function() {
     lkm <- log(1.1); label("Michaelis-Menten constant Km (ug/mL)") # Results: Km = 1.1 mg/L (RSE 33%)
 
     # Body-weight effect on CL (Results: beta_WT = 2.5, p < 0.0001)
-    e_wt_cl <- 2.5; label("Power exponent of body weight on CL, reference 63 kg (unitless)") # Results: beta_WT = 2.5
+    cov_wt_cl <- 2.5; label("Power exponent of body weight on CL, reference 63 kg (unitless)") # Results: beta_WT = 2.5
 
     # Inter-individual variability, exponential model; Monolix reports omega
     # as a standard deviation (Results: 15.0% for V, 14.6% for CL).
@@ -68,7 +68,7 @@ Gatault_2015_eculizumab <- function() {
     WT_ref <- 63
 
     vc <- exp(lvc + etalvc)
-    cl <- exp(lcl + etalcl) * (WT / WT_ref)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (WT / WT_ref)^cov_wt_cl
     vmax <- exp(lvmax)
     km <- exp(lkm)
     kel <- cl / vc

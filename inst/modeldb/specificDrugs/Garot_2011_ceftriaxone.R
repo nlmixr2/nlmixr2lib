@@ -56,7 +56,7 @@ Garot_2011_ceftriaxone <- function() {
     # The CL slope is interpreted as L/h gained per unit of (CRCL / 71 mL/min);
     # at the median patient (CRCL = 71 mL/min) CL = 0.56 + 0.32 = 0.88 L/h, which
     # matches the population-mean CL of 0.88 L/h reported in the Results.
-    e_crcl_cl <- 0.32; label("Renal CL slope per (CRCL / 71 mL/min) (L/h)") # Garot 2011 Table 3: theta2 = 0.32 L/h
+    cov_crcl_cl <- 0.32; label("Renal CL slope per (CRCL / 71 mL/min) (L/h)") # Garot 2011 Table 3: theta2 = 0.32 L/h
 
     # Inter-individual variability (Garot 2011 Table 3 final-model BSV omega^2
     # column). The paper reports variance values 0.24, 0.23, 0.42 with the
@@ -82,7 +82,7 @@ Garot_2011_ceftriaxone <- function() {
     # with divisive normalization (TVCL = intercept + slope * CRCL / 71 mL/min),
     # wrapped in exp(etalcl) to give log-normal IIV. V1, V2 follow the standard
     # exp(lparam + etalparam) form. No IIV on Q.
-    cl <- (exp(lcl) + e_crcl_cl * (CRCL / 71)) * exp(etalcl)
+    cl <- (exp(lcl) + cov_crcl_cl * (CRCL / 71)) * exp(etalcl)
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp + etalvp)
     q  <- exp(lq)

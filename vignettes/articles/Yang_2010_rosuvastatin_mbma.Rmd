@@ -78,7 +78,7 @@ $\varepsilon \sim N(0, 3.1^2)$ on the unsigned percent-reduction scale.
 | `lemax` (max LDL-C reduction Emax) | 57.0 % | Yang 2010 Table 4, Emax row (RSE 3.86%) |
 | `led50` (ED50 for Western reference) | 1.74 mg/day | Yang 2010 Table 4, ED50 row (RSE 21.8%) |
 | `lhill` (sigmoidicity gamma; FIXED to 1) | 1 | Yang 2010 Table 4 + Results paragraph 2 |
-| `e_asian_ed50` (Asian-race multiplicative effect on ED50) | 0.564 | Yang 2010 Table 4, theta (race on ED50) row (RSE 28.55%) |
+| `cov_asian_ed50` (Asian-race multiplicative effect on ED50) | 0.564 | Yang 2010 Table 4, theta (race on ED50) row (RSE 28.55%) |
 | `eta_study_e0` (inter-trial random effect; variance) | 9.0 (SD 3.0) | Yang 2010 Table 4, "Inter-trial variability" row + footnote (SD = sqrt(eta)) |
 | `addSd` (residual error SD) | 3.1 | Yang 2010 Table 4, "Residual error (SD)" row |
 | Baseline LDL-C covariate (screened, not retained) | n/a | Yang 2010 Methods + Results paragraph 2 (only race-on-ED50 reduced OFV) |

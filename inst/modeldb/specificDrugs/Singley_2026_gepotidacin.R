@@ -92,7 +92,7 @@ Singley_2026_gepotidacin <- function() {
     label("Central volume of distribution V (L)") # Table S1 'Vpop (L)' = 0.018 (RSE 13%)
 
     # Figure S1: Individual Ka = Kapop * (Dose/2.7)^Deff * e^eta.
-    e_dose_ka <- -0.437
+    cov_dose_ka <- -0.437
     label("Power exponent of dose per administration (DOSE/2.7 mg) on ka (unitless)") # Table S1 'Dose effect on Kapop' = -0.437 (RSE 8%); Figure S1 'Deff = -0.437'
 
     # Exponential between-subject variability. Table S1 gives %CV with
@@ -105,7 +105,7 @@ Singley_2026_gepotidacin <- function() {
   })
 
   model({
-    ka <- exp(lka + etalka) * (DOSE / 2.7)^e_dose_ka
+    ka <- exp(lka + etalka) * (DOSE / 2.7)^cov_dose_ka
     cl <- exp(lcl + etalcl)
     vc <- exp(lvc)
 

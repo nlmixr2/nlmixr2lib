@@ -68,18 +68,18 @@ in supplement section 2.3; each one rounds to Table 2.
 | `lvc` (V1) | 9.74448 L | Supplement 2.3 `THETA(4)`; Table 2 9.74 (17.8 %) |
 | `lvp` (V2) | 9.62601 L | Supplement 2.3 `THETA(5)`; Table 2 9.63 (5.6 %) |
 | `lq` (Q) | 15.5533 L/h | Supplement 2.3 `THETA(6)`; Table 2 15.6 (20.4 %) |
-| `e_ibw_cl` | 0.75 (fixed) | Supplement 2.3 `THETA(8)` 0.75 FIX; supplement 1.2 |
-| `e_ibw_vc` | 1 (fixed) | Supplement 2.3 `THETA(7)` 1 FIX; supplement 1.2 |
-| `e_crcl_cl` | 0.637238 | Supplement 2.3 `THETA(9)`; Table 2 'COV_CL_CG' 0.64 |
-| `e_procalcitonin_cl` | -0.178393 | Supplement 2.3 `THETA(10)`; Table 2 'COV_CL_PCT' -0.18 |
-| `e_alb_cl` | 0.617027 | Supplement 2.3 `THETA(11)`; Table 2 'COV_CL_ALB' 0.62 |
+| `cov_ibw_cl` | 0.75 (fixed) | Supplement 2.3 `THETA(8)` 0.75 FIX; supplement 1.2 |
+| `cov_ibw_vc` | 1 (fixed) | Supplement 2.3 `THETA(7)` 1 FIX; supplement 1.2 |
+| `cov_crcl_cl` | 0.637238 | Supplement 2.3 `THETA(9)`; Table 2 'COV_CL_CG' 0.64 |
+| `cov_procalcitonin_cl` | -0.178393 | Supplement 2.3 `THETA(10)`; Table 2 'COV_CL_PCT' -0.18 |
+| `cov_alb_cl` | 0.617027 | Supplement 2.3 `THETA(11)`; Table 2 'COV_CL_ALB' 0.62 |
 | `etalcl` | 0.131646 (SD 0.36) | Supplement 2.3 `$OMEGA` ETA(1); Results 'final model: CL 37.6' % CV |
 | `etalvc` | 0.156794 (SD 0.40) | Supplement 2.3 `$OMEGA` ETA(2); Results 'V1: 41.2' % CV |
 | `etaiov_cl_1..10` | 0.0107501 (SD 0.10) | Supplement 2.3 `$OMEGA BLOCK(1)` and nine `SAME` blocks; Table 2 IOV CL SD 0.10 |
 | `propSd` | 0.24633 | Supplement 2.3 `THETA(1)`; Table 2 'Proportional' 0.25 |
 | `addSd` | 0.0001 mg/L (fixed) | Supplement 2.3 `THETA(2)` 0.0001 FIX |
 | Reference values 56.45 kg, 60.35 mL/min, 2.05 ng/mL, 2.5 g/dL | n/a | Results equation (equation image); supplement 2.3 `$PK` |
-| `cl <- exp(lcl + etalcl + iov_cl) * (IBW/56.45)^0.75 * (CRCL/60.35)^e_crcl_cl * (PROCALCITONIN/2.05)^e_procalcitonin_cl * (alb_gdL/2.5)^e_alb_cl` | n/a | Results equation; supplement 2.3 `TVCL`, `CL = TVCL * EXP(ETA(1) + IOVCL)` |
+| `cl <- exp(lcl + etalcl + iov_cl) * (IBW/56.45)^0.75 * (CRCL/60.35)^cov_crcl_cl * (PROCALCITONIN/2.05)^cov_procalcitonin_cl * (alb_gdL/2.5)^cov_alb_cl` | n/a | Results equation; supplement 2.3 `TVCL`, `CL = TVCL * EXP(ETA(1) + IOVCL)` |
 | `vc <- exp(lvc + etalvc) * (IBW/56.45)^1`; `vp`, `q` without IIV | n/a | Results equation; supplement 2.3 `TVV1`, `V1`, `V2`, `Q` |
 | Two-compartment linear model, doses into central | n/a | Results; supplement 2.3 `$SUBROUTINE ADVAN3 TRANS4` |
 | `Cc ~ add(addSd) + prop(propSd) + combined2()` | n/a | Supplement 2.3 `$ERROR`: `W = SQRT((THETA(1)*IPRED)**2 + THETA(2)**2)`, `$SIGMA 1 FIX` |

@@ -75,14 +75,14 @@ Papachristos_2020_bevacizumab_pkpd <- function() {
     lic50  <- log(29.1);  label("Bevacizumab concentration producing 50% Imax (mg/L)")           # Table 3 row IC50pop
 
     # Allometric / SNP covariate effects on log-CL
-    e_wt_cl <- 0.78;  label("Allometric exponent on CL for log(WT/70) (unitless)")  # Table 3 row "log(weight/70) on CL"
-    e_icam1_rs1799969_cl <- -0.423; label("ICAM-1 rs1799969 mutant effect on log-CL (unitless)")  # Table 3 row "ICAM-1 rs1799969 mutant on CL"
+    cov_wt_cl <- 0.78;  label("Allometric exponent on CL for log(WT/70) (unitless)")  # Table 3 row "log(weight/70) on CL"
+    cov_icam1_rs1799969_cl <- -0.423; label("ICAM-1 rs1799969 mutant effect on log-CL (unitless)")  # Table 3 row "ICAM-1 rs1799969 mutant on CL"
 
     # SNP effect on Q (Table 3 value; the section-2.4 text gives "exp(0.378)" but that is a
     # copy-paste typo from the PK model — Table 3 reports -0.414 and the narrative confirms
     # the direction: "Inter-compartmental clearance (Q) was lower in patients with mutant
     # type gene VEGF-A rs699947".)
-    e_vegfa_rs699947_q <- -0.414; label("VEGF-A rs699947 mutant effect on log-Q (unitless)")  # Table 3 row "VEGF-A rs699947 mutant on Q"
+    cov_vegfa_rs699947_q <- -0.414; label("VEGF-A rs699947 mutant effect on log-Q (unitless)")  # Table 3 row "VEGF-A rs699947 mutant on Q"
 
     # IIV (exponential model; correlation rho(CL,Q) = -0.979 -> cov = -0.979 * 0.338 * 0.601 = -0.19891)
     etalcl + etalq ~ c(0.11424,
@@ -97,9 +97,9 @@ Papachristos_2020_bevacizumab_pkpd <- function() {
   })
   model({
     # Individual PK parameters (paper formulas, sec. 2.4)
-    cl  <- exp(lcl + e_wt_cl * log(WT / 70) + e_icam1_rs1799969_cl * SNP_ICAM1_RS1799969 + etalcl)
+    cl  <- exp(lcl + cov_wt_cl * log(WT / 70) + cov_icam1_rs1799969_cl * SNP_ICAM1_RS1799969 + etalcl)
     vc  <- exp(lvc + etalvc)
-    q   <- exp(lq + e_vegfa_rs699947_q * SNP_VEGFA_RS699947 + etalq)
+    q   <- exp(lq + cov_vegfa_rs699947_q * SNP_VEGFA_RS699947 + etalq)
     vp  <- exp(lvp + etalvp)
 
     # Individual PD parameters

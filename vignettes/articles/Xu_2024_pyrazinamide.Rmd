@@ -78,9 +78,9 @@ str(ui$pk$population)
 | PK | `lvc` (Vc/F) | log(33.4 L) | Table 2 |
 | PK | `lmtt` (MTT, fed, non-Asian) | log(1.31 h) | Table 2 |
 | PK | `f_dose1500`, `f_dose2000` | 0.80, 0.70 | Table 2 (DOSEF, 1000 mg = 1) |
-| PK | `e_sexf_fdepot` | 0.163 | Table 2 (% increase in FEMALEF 16.3) |
-| PK | `e_race_asian_mtt` | -0.418 | Table 2 (% decrease in RACEMTT 41.8) |
-| PK | `e_fasted_mtt` | -0.519 | Table 2 (% decrease in FOODMTT 51.9); Results |
+| PK | `cov_sexf_fdepot` | 0.163 | Table 2 (% increase in FEMALEF 16.3) |
+| PK | `cov_race_asian_mtt` | -0.418 | Table 2 (% decrease in RACEMTT 41.8) |
+| PK | `cov_fasted_mtt` | -0.519 | Table 2 (% decrease in FOODMTT 51.9); Results |
 | PK | MTT and F covariate equations | n/a | Table 2 footnote |
 | PK | `etalcl` | 0.061096 | Table 2 (25.1 %CV; omega^2 = log(1 + CV^2)) |
 | PK | `etalmtt` | 0.651160 | Table 2 (95.8 %CV) |
@@ -88,14 +88,14 @@ str(ui$pk$population)
 | TTE | Hazard h = lambda beta (lambda t)^(beta - 1), S = exp(-H) | n/a | Supplement EQ1, EQ2 |
 | TTE | `llam_haz` | log(10^-3.29 1/day) | Table E2 (baseline hazard) |
 | TTE | `lalfa_haz` | log(2.46) | Table E2 (shape) |
-| TTE | `e_auc_haz` (power, centre 323 mg*h/L) | -0.87 | Table E2; centre Table E4 / E3 |
-| TTE | `e_ct_xpert_haz` (exponential, centre 17.1) | -0.083 | Table E2; centre Table E4 / E3 |
-| TTE | `e_age_haz` (linear, centre 30 years) | 0.028 | Table E2; centre from Table E3 |
+| TTE | `cov_auc_haz` (power, centre 323 mg*h/L) | -0.87 | Table E2; centre Table E4 / E3 |
+| TTE | `cov_ct_xpert_haz` (exponential, centre 17.1) | -0.083 | Table E2; centre Table E4 / E3 |
+| TTE | `cov_age_haz` (linear, centre 30 years) | 0.028 | Table E2; centre from Table E3 |
 | AE control | `logit_ref` (at 355 mg*h/L) | logit(0.18) | Results (therapeutic window); Figure 5A |
-| AE control | `e_auc_logit` | log(1.39) per 100 mg*h/L | Table E6 (adjusted OR) |
+| AE control | `cov_auc_logit` | log(1.39) per 100 mg*h/L | Table E6 (adjusted OR) |
 | AE RPT-MOX | `logit_ref` (at 349 mg*h/L, age 31) | logit(0.18) | Results (therapeutic window) |
-| AE RPT-MOX | `e_auc_logit` | log(1.22) per 100 mg*h/L | Table E5 (multivariable OR) |
-| AE RPT-MOX | `e_age_logit` | log(1.19) per 10 years | Table E5 (multivariable OR) |
+| AE RPT-MOX | `cov_auc_logit` | log(1.22) per 100 mg*h/L | Table E5 (multivariable OR) |
+| AE RPT-MOX | `cov_age_logit` | log(1.19) per 10 years | Table E5 (multivariable OR) |
 | AE (both) | `addSd_prob_teae_grade3` | fixed 0.001 | Placeholder, not from source |
 
 # Population PK
@@ -396,9 +396,9 @@ coefficients and the centring values.
 ```{r table-e3}
 tt <- ui$tte$theta
 lam_ratio <- function(AUC = 323, CT = 17.1, AGE = 30) {
-  (AUC / 323)^tt[["e_auc_haz"]] *
-    exp(tt[["e_ct_xpert_haz"]] * (CT - 17.1)) *
-    (1 + tt[["e_age_haz"]] * (AGE - 30))
+  (AUC / 323)^tt[["cov_auc_haz"]] *
+    exp(tt[["cov_ct_xpert_haz"]] * (CT - 17.1)) *
+    (1 + tt[["cov_age_haz"]] * (AGE - 30))
 }
 e3 <- tibble::tribble(
   ~risk_factor, ~published_pct, ~AUC, ~CT, ~AGE,
@@ -511,7 +511,7 @@ ggplot(ae_all, aes(AUC_PYRAZINAMIDE, prob_teae_grade3)) +
 chk_a <- fig5_red_digitised |>
   filter(arm == "A: 6-month control") |>
   mutate(model = plogis(ui$ae_ctl$theta[["logit_ref"]] +
-    ui$ae_ctl$theta[["e_auc_logit"]] * (AUC_PYRAZINAMIDE - 355) / 100))
+    ui$ae_ctl$theta[["cov_auc_logit"]] * (AUC_PYRAZINAMIDE - 355) / 100))
 stopifnot(max(abs(chk_a$model - chk_a$fig_prob)) < 0.01)
 ```
 

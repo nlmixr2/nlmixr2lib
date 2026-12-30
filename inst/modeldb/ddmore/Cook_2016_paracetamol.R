@@ -83,7 +83,7 @@ Cook_2016_paracetamol <- function() {
     # log() arguments below carry that /1000 so the bare values reappear in
     # mechanistic units (L/min/kg). The per-kg parameterisation matches the
     # source: vc, cl_apapg, cl all scale linearly with BWS, while cl_apaps
-    # scales as BWS^e_wt_cl_apaps with the exponent estimated.
+    # scales as BWS^cov_wt_cl_apaps with the exponent estimated.
     lvc       <- log(1.06)         ; label("V1 plasma APAP per kg (L/kg)")  # .lst FINAL TH1
     lcl_apapg <- log(0.266 / 1000) ; label("Formation clearance to APAP-G per kg (L/min/kg)")  # .lst FINAL TH2 with /1000 scale per .mod
     lcl_apaps <- log(1.46  / 1000) ; label("Formation clearance to APAP-S coefficient; at BWS=1 kg (L/min)")  # .lst FINAL TH3 with /1000 scale per .mod
@@ -92,7 +92,7 @@ Cook_2016_paracetamol <- function() {
     # Allometric exponent estimated only on cl_apaps (the only fitted exponent
     # on BWS in the .mod $PK; the other clearances and V1 use exponent fixed
     # at 1.0 implicitly via direct multiplication by BWS).
-    e_wt_cl_apaps <- 1.40 ; label("Power exponent on BWS for cl_apaps (unitless)")  # .lst FINAL TH6
+    cov_wt_cl_apaps <- 1.40 ; label("Power exponent on BWS for cl_apaps (unitless)")  # .lst FINAL TH6
 
     # Ratio relating the metabolite-to-urine elimination rates K24 = K36 to
     # the parent unchanged-renal rate K15 = cl/vc. Paper-named, dimensionless;
@@ -124,7 +124,7 @@ Cook_2016_paracetamol <- function() {
     # vc, cl_apapg, cl scale linearly with BWS; cl_apaps scales with BWS^1.40.
     vc       <- exp(lvc       + etalvc)       * WT
     cl_apapg <- exp(lcl_apapg + etalcl_apapg) * WT
-    cl_apaps <- exp(lcl_apaps + etalcl_apaps) * WT^e_wt_cl_apaps
+    cl_apaps <- exp(lcl_apaps + etalcl_apaps) * WT^cov_wt_cl_apaps
     cl       <- exp(lcl       + etalcl)       * WT
 
     # Volume of metabolite distribution: V2 = V3 = 0.18 * V1 per .mod $PK.

@@ -59,7 +59,7 @@ review. Table 2 (final-model estimates) and the printed final-model equations
 | `lka` (ka, fixed) | 0.75 1/h | Eq. 7; Table 2 (RSE column reads "Fixed"); Methods / Base Model |
 | `lcl` (CL/F at HCT 38%) | 7.09 L/h | Eq. 8; Table 2 (RSE 4%) |
 | `lvc` (Vc/F) | 496 L | Eq. 9; Table 2 (RSE 15%) |
-| `e_hct_cl` | -0.901 | Eq. 8; Table 2 row "HCT on CL/F" (RSE 17%) |
+| `cov_hct_cl` | -0.901 | Eq. 8; Table 2 row "HCT on CL/F" (RSE 17%) |
 | HCT reference value | 38% | Eq. 8 denominator; Table 1 median hematocrit 38.0% |
 | `etalcl` variance | 0.324^2^ = 0.104976 | Table 2 row "omega CL/F (%)" = 32.4 |
 | `etalvc` variance | 0.427^2^ = 0.182329 | Table 2 row "omega V/F (%)" = 42.7 |

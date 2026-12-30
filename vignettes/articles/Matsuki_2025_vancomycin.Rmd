@@ -79,9 +79,9 @@ str(readModelDb("Matsuki_2025_vancomycin_aki_all"))
 | Element | Value | Source location |
 |---|---|---|
 | Logistic link | `p = 1 / (1 + exp(-(b0 + b1 * AUCss)))` | Methods (equation image Equ1) |
-| High-risk `logit_ref` / `e_auc_logit` | -3.248 (SE 1.028) / 0.004 (SE 0.002) | Results, "Results of the logistic regression analysis" |
-| Low-risk `logit_ref` / `e_auc_logit` | -7.11 (SE 1.587) / 0.008 (SE 0.002) | Results |
-| All-cases `logit_ref` / `e_auc_logit` | -4.60 (SE 0.834) / 0.005 (SE 0.001) | Results; Table 3 univariate OR 1.005 |
+| High-risk `logit_ref` / `cov_auc_logit` | -3.248 (SE 1.028) / 0.004 (SE 0.002) | Results, "Results of the logistic regression analysis" |
+| Low-risk `logit_ref` / `cov_auc_logit` | -7.11 (SE 1.587) / 0.008 (SE 0.002) | Results |
+| All-cases `logit_ref` / `cov_auc_logit` | -4.60 (SE 0.834) / 0.005 (SE 0.001) | Results; Table 3 univariate OR 1.005 |
 | `AUC_VANCOMYCIN_SS` | daily dose / Bayesian individual CL | Methods ("PK analysis"); Table 1 |
 | PK `lcl` | CL (mL/min) = 0.797 * CLcr (CLcr <= 120) | Table 1 |
 | PK `lvss` / `lk12` / `lk21` | 60.7 L / 0.525 /h / 0.213 /h | Table 1 |

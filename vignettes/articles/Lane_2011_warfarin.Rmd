@@ -88,15 +88,15 @@ collect them.
 | `lcl`                        | log(0.144) L/h | Lane 2011 Table 3 final S-warfarin model (typical CL for 70 kg woman, 69.8 y, *1/*1) |
 | `lvc`                        | log(16.6) L    | Lane 2011 Table 3 final S-warfarin model                                         |
 | `lka`                        | log(1.66) 1/h  | Lane 2011 Table 3 (fixed); Methods 'Base models' (literature value)              |
-| `e_wt_cl`                    | 0.321          | Lane 2011 Table 3 (power exponent on WT, reference 70 kg)                        |
-| `e_age_cl`                   | -0.00816 /y    | Lane 2011 Table 3 (linear age effect, reference 69.8 y)                          |
-| `e_male_cl`                  | 1.12           | Lane 2011 Table 3 (male vs female multiplier on CL)                              |
-| `e_cyp2c9_12_cl`             | 0.855          | Lane 2011 Table 3 (CYP2C9 *1/*2 multiplier on CL)                                |
-| `e_cyp2c9_22_cl`             | 0.672          | Lane 2011 Table 3                                                                |
-| `e_cyp2c9_13_cl`             | 0.454          | Lane 2011 Table 3                                                                |
-| `e_cyp2c9_23_cl`             | 0.496          | Lane 2011 Table 3                                                                |
-| `e_cyp2c9_33_cl`             | 0.286          | Lane 2011 Table 3                                                                |
-| `e_cyp2c9_missing_cl`        | 0.782          | Lane 2011 Table 3 (Missing-genotype subgroup)                                    |
+| `cov_wt_cl`                    | 0.321          | Lane 2011 Table 3 (power exponent on WT, reference 70 kg)                        |
+| `cov_age_cl`                   | -0.00816 /y    | Lane 2011 Table 3 (linear age effect, reference 69.8 y)                          |
+| `cov_male_cl`                  | 1.12           | Lane 2011 Table 3 (male vs female multiplier on CL)                              |
+| `cov_cyp2c9_12_cl`             | 0.855          | Lane 2011 Table 3 (CYP2C9 *1/*2 multiplier on CL)                                |
+| `cov_cyp2c9_22_cl`             | 0.672          | Lane 2011 Table 3                                                                |
+| `cov_cyp2c9_13_cl`             | 0.454          | Lane 2011 Table 3                                                                |
+| `cov_cyp2c9_23_cl`             | 0.496          | Lane 2011 Table 3                                                                |
+| `cov_cyp2c9_33_cl`             | 0.286          | Lane 2011 Table 3                                                                |
+| `cov_cyp2c9_missing_cl`        | 0.782          | Lane 2011 Table 3 (Missing-genotype subgroup)                                    |
 | `etalcl + etalvc` block      | 0.174724 / 0.063150 / 0.128164 | Lane 2011 Table 3 (IIV CL 41.8%, IIV V 35.8% = omega x 100; correlation 0.422) |
 | `propSd`                     | 0.316          | Lane 2011 Table 3 (proportional residual SD)                                     |
 | `addSd`                      | 0.001 mg/L     | Lane 2011 Table 3 (additive residual fixed at 1 ng/mL = 0.001 mg/L)              |
@@ -109,14 +109,14 @@ collect them.
 | `lcl`                        | log(0.125) L/h | Lane 2011 Table 3 final R-warfarin model (typical CL for 70 kg, 69.8 y, wild-wild) |
 | `lvc`                        | log(10.9) L    | Lane 2011 Table 3 final R-warfarin model                                         |
 | `lka`                        | log(1.66) 1/h  | Lane 2011 Table 3 (fixed); same Ka used in both enantiomer models                |
-| `e_wt_cl`                    | 0.650          | Lane 2011 Table 3 (power exponent on WT, reference 70 kg)                        |
-| `e_age_cl`                   | -0.00657 /y    | Lane 2011 Table 3 (linear age effect, reference 69.8 y)                          |
-| `e_cyp2c19_het_cl`           | 0.761          | Lane 2011 Table 3 (CYP2C19 rs3814637 heterozygote multiplier)                    |
-| `e_cyp2c19_varhom_cl`        | 0.494          | Lane 2011 Table 3                                                                |
-| `e_cyp2c19_missing_cl`       | 0.804          | Lane 2011 Table 3                                                                |
-| `e_cyp3a4_het_cl`            | 1.32           | Lane 2011 Table 3 (CYP3A4 rs2242480 heterozygote multiplier)                     |
-| `e_cyp3a4_varhom_cl`         | 1.06           | Lane 2011 Table 3                                                                |
-| `e_cyp3a4_missing_cl`        | 0.937          | Lane 2011 Table 3                                                                |
+| `cov_wt_cl`                    | 0.650          | Lane 2011 Table 3 (power exponent on WT, reference 70 kg)                        |
+| `cov_age_cl`                   | -0.00657 /y    | Lane 2011 Table 3 (linear age effect, reference 69.8 y)                          |
+| `cov_cyp2c19_het_cl`           | 0.761          | Lane 2011 Table 3 (CYP2C19 rs3814637 heterozygote multiplier)                    |
+| `cov_cyp2c19_varhom_cl`        | 0.494          | Lane 2011 Table 3                                                                |
+| `cov_cyp2c19_missing_cl`       | 0.804          | Lane 2011 Table 3                                                                |
+| `cov_cyp3a4_het_cl`            | 1.32           | Lane 2011 Table 3 (CYP3A4 rs2242480 heterozygote multiplier)                     |
+| `cov_cyp3a4_varhom_cl`         | 1.06           | Lane 2011 Table 3                                                                |
+| `cov_cyp3a4_missing_cl`        | 0.937          | Lane 2011 Table 3                                                                |
 | `etalcl + etalvc` block      | 0.184900 / 0.057971 / 0.146689 | Lane 2011 Table 3 (IIV CL 43.0%, IIV V 38.3% = omega x 100; correlation 0.352) |
 | `propSd`                     | 0.319          | Lane 2011 Table 3                                                                |
 | `addSd`                      | 0.001 mg/L     | Lane 2011 Table 3 (additive residual fixed at 1 ng/mL)                           |
@@ -423,15 +423,15 @@ text-cited values.
 # S-warfarin typical CL evaluated at the model parameters.
 cl_s_typical <- function(WT, AGE, SEXF,
                          S1_COUNT, S2_COUNT, S3_COUNT, MISSING = 0L) {
-  e_male_cl <- 1.12
-  e_wt_cl   <- 0.321
-  e_age_cl  <- -0.00816
-  e_cyp2c9_12_cl      <- 0.855
-  e_cyp2c9_22_cl      <- 0.672
-  e_cyp2c9_13_cl      <- 0.454
-  e_cyp2c9_23_cl      <- 0.496
-  e_cyp2c9_33_cl      <- 0.286
-  e_cyp2c9_missing_cl <- 0.782
+  cov_male_cl <- 1.12
+  cov_wt_cl   <- 0.321
+  cov_age_cl  <- -0.00816
+  cov_cyp2c9_12_cl      <- 0.855
+  cov_cyp2c9_22_cl      <- 0.672
+  cov_cyp2c9_13_cl      <- 0.454
+  cov_cyp2c9_23_cl      <- 0.496
+  cov_cyp2c9_33_cl      <- 0.286
+  cov_cyp2c9_missing_cl <- 0.782
   not_missing  <- 1 - MISSING
   is_11 <- (S1_COUNT == 2) * not_missing
   is_12 <- (S1_COUNT == 1) * (S2_COUNT == 1) * (S3_COUNT == 0) * not_missing
@@ -441,15 +441,15 @@ cl_s_typical <- function(WT, AGE, SEXF,
   is_33 <- (S3_COUNT == 2) * not_missing
   is_missing <- MISSING
   cyp2c9_mult <- is_11 +
-    e_cyp2c9_12_cl      * is_12 +
-    e_cyp2c9_13_cl      * is_13 +
-    e_cyp2c9_22_cl      * is_22 +
-    e_cyp2c9_23_cl      * is_23 +
-    e_cyp2c9_33_cl      * is_33 +
-    e_cyp2c9_missing_cl * is_missing
-  gender_mult <- SEXF + e_male_cl * (1 - SEXF)
-  0.144 * (WT / 70)^e_wt_cl *
-    (1 + e_age_cl * (AGE - 69.8)) *
+    cov_cyp2c9_12_cl      * is_12 +
+    cov_cyp2c9_13_cl      * is_13 +
+    cov_cyp2c9_22_cl      * is_22 +
+    cov_cyp2c9_23_cl      * is_23 +
+    cov_cyp2c9_33_cl      * is_33 +
+    cov_cyp2c9_missing_cl * is_missing
+  gender_mult <- SEXF + cov_male_cl * (1 - SEXF)
+  0.144 * (WT / 70)^cov_wt_cl *
+    (1 + cov_age_cl * (AGE - 69.8)) *
     cyp2c9_mult * gender_mult
 }
 
@@ -457,26 +457,26 @@ cl_s_typical <- function(WT, AGE, SEXF,
 cl_r_typical <- function(WT, AGE,
                          C19_VAR, C19_MISSING = 0L,
                          A4_VAR,  A4_MISSING  = 0L) {
-  e_wt_cl  <- 0.650
-  e_age_cl <- -0.00657
-  e_cyp2c19_het_cl     <- 0.761
-  e_cyp2c19_varhom_cl  <- 0.494
-  e_cyp2c19_missing_cl <- 0.804
-  e_cyp3a4_het_cl      <- 1.32
-  e_cyp3a4_varhom_cl   <- 1.06
-  e_cyp3a4_missing_cl  <- 0.937
+  cov_wt_cl  <- 0.650
+  cov_age_cl <- -0.00657
+  cov_cyp2c19_het_cl     <- 0.761
+  cov_cyp2c19_varhom_cl  <- 0.494
+  cov_cyp2c19_missing_cl <- 0.804
+  cov_cyp3a4_het_cl      <- 1.32
+  cov_cyp3a4_varhom_cl   <- 1.06
+  cov_cyp3a4_missing_cl  <- 0.937
   not_c19 <- 1 - C19_MISSING
   cyp2c19_mult <- (C19_VAR == 0) * not_c19 +
-    e_cyp2c19_het_cl     * ((C19_VAR == 1) * not_c19) +
-    e_cyp2c19_varhom_cl  * ((C19_VAR == 2) * not_c19) +
-    e_cyp2c19_missing_cl * C19_MISSING
+    cov_cyp2c19_het_cl     * ((C19_VAR == 1) * not_c19) +
+    cov_cyp2c19_varhom_cl  * ((C19_VAR == 2) * not_c19) +
+    cov_cyp2c19_missing_cl * C19_MISSING
   not_a4 <- 1 - A4_MISSING
   cyp3a4_mult <- (A4_VAR == 0) * not_a4 +
-    e_cyp3a4_het_cl     * ((A4_VAR == 1) * not_a4) +
-    e_cyp3a4_varhom_cl  * ((A4_VAR == 2) * not_a4) +
-    e_cyp3a4_missing_cl * A4_MISSING
-  0.125 * (WT / 70)^e_wt_cl *
-    (1 + e_age_cl * (AGE - 69.8)) *
+    cov_cyp3a4_het_cl     * ((A4_VAR == 1) * not_a4) +
+    cov_cyp3a4_varhom_cl  * ((A4_VAR == 2) * not_a4) +
+    cov_cyp3a4_missing_cl * A4_MISSING
+  0.125 * (WT / 70)^cov_wt_cl *
+    (1 + cov_age_cl * (AGE - 69.8)) *
     cyp2c19_mult * cyp3a4_mult
 }
 ```
@@ -669,8 +669,8 @@ exposure identity `CL_ss = Dose / AUC0-tau`.
   for women (Methods 'Covariate selection and models'). The canonical
   nlmixr2lib covariate `SEXF` is 1 for females (the inverse). The
   S-warfarin model translates: the female reference category carries a
-  multiplier of 1.00 and the male multiplier is `e_male_cl = 1.12`,
-  applied in `model()` as `SEXF + e_male_cl * (1 - SEXF)`. Users
+  multiplier of 1.00 and the male multiplier is `cov_male_cl = 1.12`,
+  applied in `model()` as `SEXF + cov_male_cl * (1 - SEXF)`. Users
   preparing a simulation cohort should provide SEXF values consistent
   with the canonical convention (1 = female).
 * **Missing-genotype encoding**. Lane 2011 fits a separate categorical

@@ -83,7 +83,7 @@ Wang_2009_nsclc_os_excluded_1l <- function() {
     # Wang 2009 Table 3, row 'Excluded population / First-line' (p. 169); Eq. 2 (p. 169).
     mu_os_int_logdays <- 5.42
     label("Intercept alpha0 of log(time to death) at ECOG 0; log scale (day)") # Table 3, Excluded First-line: alpha0 = 5.42 (SE 0.091)
-    e_ecog1_mu_os <- -0.51
+    cov_ecog1_mu_os <- -0.51
     label("Additive effect alpha1 of ECOG 1 vs ECOG 0 on log(time to death) (unitless)") # Table 3, Excluded First-line: alpha1 (ECOG1 - ECOG0) = -0.51 (SE 0.12)
     sigma_os <- 1.40
     label("Scale SD sigma_TD of log(time to death) for the log-normal AFT distribution (unitless)") # Table 3, Excluded First-line: sigma_TD = 1.40 (SE 0.048); SD of log(T) per SAS LIFEREG
@@ -91,7 +91,7 @@ Wang_2009_nsclc_os_excluded_1l <- function() {
 
   model({
     # Eq. 2 (p. 169): log(T) = alpha0 + alpha1 * ECOG + eps_TD
-    mu_os_logdays <- mu_os_int_logdays + e_ecog1_mu_os * (WHO_PS == 1)
+    mu_os_logdays <- mu_os_int_logdays + cov_ecog1_mu_os * (WHO_PS == 1)
 
     # Log-normal survivor function S(t) = 1 - Phi((log(t) - mu) / sigma), density, hazard, and cumulative hazard.
     del_t <- 1e-6

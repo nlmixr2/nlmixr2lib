@@ -78,16 +78,16 @@ Aoyama_2012_sepantronium <- function() {
     lvc <- log(319);  label("Central volume of distribution (L)")          # Aoyama 2012 Table 3 final model: V = 319 L
 
     # Continuous covariate effects on CL - power-form on (cov / ref).
-    e_crcl_cl <- 0.425; label("Power exponent of CRCL on CL (unitless)")   # Aoyama 2012 Table 3 final model: CLCR (power) = 0.425
-    e_alt_cl  <- 0.124; label("Power exponent of ALT on CL (unitless)")    # Aoyama 2012 Table 3 final model: ALT (power) = 0.124
+    cov_crcl_cl <- 0.425; label("Power exponent of CRCL on CL (unitless)")   # Aoyama 2012 Table 3 final model: CLCR (power) = 0.425
+    cov_alt_cl  <- 0.124; label("Power exponent of ALT on CL (unitless)")    # Aoyama 2012 Table 3 final model: ALT (power) = 0.124
 
     # Categorical covariate effects on CL - proportional-change form
     # (1 + e * I). The paper uses the power form THETA^I; for a binary
     # indicator this is mathematically equivalent to a proportional change
     # with coefficient (THETA - 1). NSCLC is the implicit reference when
     # both TUMTP_HRPC and TUMTP_MEL are 0.
-    e_hrpc_cl <- -0.045; label("Proportional change of HRPC vs NSCLC on CL (unitless)") # Aoyama 2012 Table 3 final model: HRPC ratio = 0.955; proportional = (0.955 - 1) = -0.045
-    e_mel_cl  <-  0.24;  label("Proportional change of melanoma vs NSCLC on CL (unitless)") # Aoyama 2012 Table 3 final model: MM (melanoma) ratio = 1.24; proportional = (1.24 - 1) = +0.24
+    cov_hrpc_cl <- -0.045; label("Proportional change of HRPC vs NSCLC on CL (unitless)") # Aoyama 2012 Table 3 final model: HRPC ratio = 0.955; proportional = (0.955 - 1) = -0.045
+    cov_mel_cl  <-  0.24;  label("Proportional change of melanoma vs NSCLC on CL (unitless)") # Aoyama 2012 Table 3 final model: MM (melanoma) ratio = 1.24; proportional = (1.24 - 1) = +0.24
 
     # Inter-individual variability on CL only. The paper reports the variance
     # of an exponential IIV (CL_i = TVCL * exp(eta_CL)) as omega^2 = 0.0385,
@@ -117,10 +117,10 @@ Aoyama_2012_sepantronium <- function() {
     # categorical covariates apply as proportional changes (1 + e * I).
     # NSCLC is the implicit reference category for cancer type.
     cl <- exp(lcl + etalcl) *
-      (CRCL / 79)^e_crcl_cl *
-      (ALT  / 20)^e_alt_cl *
-      (1 + e_hrpc_cl * TUMTP_HRPC) *
-      (1 + e_mel_cl  * TUMTP_MEL)
+      (CRCL / 79)^cov_crcl_cl *
+      (ALT  / 20)^cov_alt_cl *
+      (1 + cov_hrpc_cl * TUMTP_HRPC) *
+      (1 + cov_mel_cl  * TUMTP_MEL)
 
     vc <- exp(lvc)
 

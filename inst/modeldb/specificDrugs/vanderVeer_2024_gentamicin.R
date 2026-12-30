@@ -98,11 +98,11 @@ vanderVeer_2024_gentamicin <- function() {
 
     # Allometric exponents, fixed (Table 2 footnote: TVCL = CL x (BW/70)^0.75,
     # TVVc = Vc x (BW/70)^1, TVQ = Q x (BW/70)^0.75, TVVp = Vp x (BW/70)^1).
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)") # Table 2 footnote: (BW/70)^0.75
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent on Vc and Vp (unitless)") # Table 2 footnote: (BW/70)^1
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)") # Table 2 footnote: (BW/70)^0.75
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent on Vc and Vp (unitless)") # Table 2 footnote: (BW/70)^1
 
-    e_ga_cl <- 2.76; label("Power exponent of (GA/40 wk) on CL (unitless)") # Table 2 refit merged: theta_CLGA = 2.76 (CV 15%)
-    e_sd5_cl <- 1.36; label("Multiplicative CL factor when PNA > 96 h (unitless)") # Table 2 refit merged: theta_SD5 = 1.36 (CV 4%)
+    cov_ga_cl <- 2.76; label("Power exponent of (GA/40 wk) on CL (unitless)") # Table 2 refit merged: theta_CLGA = 2.76 (CV 15%)
+    cov_sd5_cl <- 1.36; label("Multiplicative CL factor when PNA > 96 h (unitless)") # Table 2 refit merged: theta_SD5 = 1.36 (CV 4%)
 
     # IIV reported as %CV; omega^2 = log(1 + CV^2).
     #   CL 24.5% -> 0.0582925; Vc 30.1% -> 0.0867289; Vp 56.4% -> 0.276188.
@@ -129,10 +129,10 @@ vanderVeer_2024_gentamicin <- function() {
     pna_hours <- PNA * 24 * 30.4375
     sd5_ind <- (pna_hours > 96) * 1.0
 
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q * e_sd5_cl^sd5_ind * (GA / 40)^e_ga_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q <- exp(lq) * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q * cov_sd5_cl^sd5_ind * (GA / 40)^cov_ga_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q / vc

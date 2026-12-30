@@ -195,21 +195,21 @@ Kim_2019_voriconazole <- function() {
     label("Rate constant into the inhibition compartment, KIC (1/h)") # Kim 2019 Table 2: KIC = 0.002 1/h (RSE 14.9%)
 
     # ----- Covariate effects (Kim 2019 Table 3) -----
-    e_wt_cl <- 0.595
+    cov_wt_cl <- 0.595
     label("Body-weight power exponent on CL0 (unitless)") # Kim 2019 Table 3: body weight exponent for CL = 0.595 (RSE 31.8%)
-    e_wt_vp <- 2.2
+    cov_wt_vp <- 2.2
     label("Body-weight power exponent on V3 (unitless)") # Kim 2019 Table 3: body weight exponent for V3 = 2.2 (RSE 20.0%)
-    e_wt_q <- 2.56
+    cov_wt_q <- 2.56
     label("Body-weight power exponent on Q2 (unitless)") # Kim 2019 Table 3: body weight exponent for Q2 = 2.56 (RSE 18.1%)
-    e_cyp2c19_im_cl <- -0.186
+    cov_cyp2c19_im_cl <- -0.186
     label("Exponential CYP2C19 intermediate-metabolizer effect on CL0 (unitless)") # Kim 2019 Table 3: IM effect for CL = -0.186 (RSE 29.5%); 45.3 * exp(-0.186) = 37.6 L/h
-    e_cyp2c19_pm_cl <- -0.746
+    cov_cyp2c19_pm_cl <- -0.746
     label("Exponential CYP2C19 poor-metabolizer effect on CL0 (unitless)") # Kim 2019 Table 3: PM effect for CL = -0.746 (RSE 10.9%); 45.3 * exp(-0.746) = 21.5 L/h
-    e_hepimp_sev_cl <- -0.75
+    cov_hepimp_sev_cl <- -0.75
     label("Exponential CTCAE grade >= 3 liver function abnormality effect on CL0 (unitless)") # Kim 2019 Table 3: liver function grade >= 3 effect for CL = -0.75 (RSE 49.3%); exp(-0.75) = 0.472
-    e_cyp2c19_im_fcl_noinh <- -0.51
+    cov_cyp2c19_im_fcl_noinh <- -0.51
     label("Exponential CYP2C19 intermediate-metabolizer effect on RCLF (unitless)") # Kim 2019 Table 3, 'Effect on RCLF': IM = -0.51 (RSE 27.5%); 0.162 * exp(-0.51) = 0.0973
-    e_cyp2c19_pm_fcl_noinh <- -0.44
+    cov_cyp2c19_pm_fcl_noinh <- -0.44
     label("Exponential CYP2C19 poor-metabolizer effect on RCLF (unitless)") # Kim 2019 Table 3, 'Effect on RCLF': PM = -0.44 (RSE 42.3%); 0.162 * exp(-0.44) = 0.1043
 
     # ----- Inter-individual variability (Kim 2019 Table 2) -----
@@ -246,8 +246,8 @@ Kim_2019_voriconazole <- function() {
     fdepot <- expit(logitfdepot + etalogitfdepot)
 
     vc <- exp(lvc + etalvc)
-    vp <- exp(lvp + etalvp) * (WT / ref_wt)^e_wt_vp
-    q <- exp(lq + etalq) * (WT / ref_wt)^e_wt_q
+    vp <- exp(lvp + etalvp) * (WT / ref_wt)^cov_wt_vp
+    q <- exp(lq + etalq) * (WT / ref_wt)^cov_wt_q
     vp2 <- exp(lvp2)
     q2 <- exp(lq2)
 
@@ -256,11 +256,11 @@ Kim_2019_voriconazole <- function() {
     # of a CTCAE grade >= 3 liver function abnormality.
     cl0 <-
       exp(lcl + etalcl) *
-      (WT / ref_wt)^e_wt_cl *
+      (WT / ref_wt)^cov_wt_cl *
       exp(
-        e_cyp2c19_im_cl * CYP2C19_IM +
-          e_cyp2c19_pm_cl * CYP2C19_PM +
-          e_hepimp_sev_cl * HEPIMP_SEV
+        cov_cyp2c19_im_cl * CYP2C19_IM +
+          cov_cyp2c19_pm_cl * CYP2C19_PM +
+          cov_hepimp_sev_cl * HEPIMP_SEV
       )
 
     # Non-inhibitable clearance fraction RCLF: exponential CYP2C19
@@ -268,8 +268,8 @@ Kim_2019_voriconazole <- function() {
     fcl_noinh <-
       exp(lfcl_noinh + etalfcl_noinh) *
       exp(
-        e_cyp2c19_im_fcl_noinh * CYP2C19_IM +
-          e_cyp2c19_pm_fcl_noinh * CYP2C19_PM
+        cov_cyp2c19_im_fcl_noinh * CYP2C19_IM +
+          cov_cyp2c19_pm_fcl_noinh * CYP2C19_PM
       )
     ic50 <- exp(lic50)
     ke0 <- exp(lke0)

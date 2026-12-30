@@ -148,8 +148,8 @@ entry in both model files. The table below collects them in one place.
 | `lvp` | Vd2 = 2.9 x 10^4 (SE 5.1 x 10^5) | `log(2.9e4)` mL | Table 1 |
 | `lcl` | theta Cl1 = 254.3 (SE 31.8, CV% 12.49) | `log(254.3)` mL/h | Table 1 |
 | `lq` | Cl2 = 132.1 (SE 27.4, CV% 20.71) | `log(132.1)` mL/h | Table 1 |
-| `e_wt_vc` | effect 1.63, SE 0.19 (Table 1 prints 1.6) | `1.63` | Abstract, Results; Table 1 `dVd1weight` |
-| `e_wt_cl` | effect 1.63, SE 0.27 (Table 1 prints 1.6) | `1.63` | Abstract, Results; Table 1 `dCl1weight` |
+| `cov_wt_vc` | effect 1.63, SE 0.19 (Table 1 prints 1.6) | `1.63` | Abstract, Results; Table 1 `dVd1weight` |
+| `cov_wt_cl` | effect 1.63, SE 0.27 (Table 1 prints 1.6) | `1.63` | Abstract, Results; Table 1 `dCl1weight` |
 | weight centring | "body weight was centered around the mean population body weight, 3.8 kg" | `(WT / 3.8)^e` | Results 3.2 |
 | all `eta*` | exponential IIV stated; no variances published | `fixed(0)` | Methods para. 7; Figures 2 and 3 plot the etas |
 | `propSd` | multiplicative residual model selected on AIC; no sigma published | `fixed(0)` | Methods para. 7; Results 3.1 |
@@ -164,8 +164,8 @@ entry in both model files. The table below collects them in one place.
 | `lcl_met` | metabolism of enrofloxacin to ciprofloxacin = 0.13 (SE 0.03, CV% 22.9) | `log(0.13)` mL/h | Table 2; Table 3 prints the same parameter rounded to 0.1 |
 | `lvc_cipro` | Vd ciprofloxacin = 22.6 (SE 4.2, CV% 18.7) | `log(22.6)` mL | Table 3 (Table 2 gives 22.7) |
 | `lcl_cipro` | clearance of ciprofloxacin into urine = 4.6 (SE 0.8, CV% 16.9) | `log(4.6)` mL/h | Table 3 (Table 2 identical) |
-| `e_wt_vc` | dVd Enrofloxacin-Weight = 0.7 (SE 0.15, CV% 20.0) | `0.7` | Table 3 |
-| `e_bun_cl_met` | effect 0.51, SE 0.08 (Table 3 prints 0.5) | `0.51` | Abstract; Table 3 `dCl ... BUN` |
+| `cov_wt_vc` | dVd Enrofloxacin-Weight = 0.7 (SE 0.15, CV% 20.0) | `0.7` | Table 3 |
+| `cov_bun_cl_met` | effect 0.51, SE 0.08 (Table 3 prints 0.5) | `0.51` | Abstract; Table 3 `dCl ... BUN` |
 | BUN centring | not stated by the paper; cohort mean used | `(BUN / 137.6)^e` | Results section 3 (cohort mean BUN); see Errata |
 | all `eta*` | exponential IIV stated; no variances published | `fixed(0)` | Methods para. 7; Figure 5 plots all five etas |
 | `propSd`, `propSd_cipro` | multiplicative residual model; no sigma published | `fixed(0)` | Methods para. 7 |
@@ -669,7 +669,7 @@ Vd2 as the one parameter its bootstrap could not pin down.
 
 * **Covariate functional form.** Foster 2023 does not print its covariate
   equations. Both covariates are encoded as powers of the ratio to a centring
-  value, `(WT / 3.8)^e_wt_vc` and `(BUN / 137.6)^e_bun_cl_met`, which is
+  value, `(WT / 3.8)^cov_wt_vc` and `(BUN / 137.6)^cov_bun_cl_met`, which is
   Phoenix NLME's standard continuous-covariate model and the only form
   consistent with the reported estimates. The centred-exponential alternative
   is arithmetically impossible for all three effects: `exp(1.63 * (8.8 - 3.8))`

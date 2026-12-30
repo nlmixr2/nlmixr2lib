@@ -126,7 +126,7 @@ Saito_2020_ipragliflozin_hba1c <- function() {
     label("Effective delta UGE24h giving half-maximal HbA1c reduction, EC50 (g/24 h)") # ESM Table S2 'EC50 (g/24h)' = 24.1 (RSE 11.9%)
     lemax <- log(1.56)
     label("Maximum HbA1c reduction Emax at reference baseline HbA1c 7.9% (%)") # ESM Table S2 'Emax (%)' = 1.56 (RSE 9.40%)
-    e_hba1c_emax <- 3.36
+    cov_hba1c_emax <- 3.36
     label("Power exponent of baseline HbA1c (ref 7.9%) on Emax (unitless)") # ESM Table S2 'HBA1CB effect on Emax' = 3.36 (RSE 13.8%)
 
     # Bare linear scale because DP carries an additive eta (DP_i = DP + eta_DP)
@@ -149,9 +149,9 @@ Saito_2020_ipragliflozin_hba1c <- function() {
     label("Constant maximal delta UGE24h when FAC > 18000, from Saito 2019 (g/24 h)") # ESM p. 3 NONMEM $PRED UMAX = 107000 mg/24 h -> 107 g/24 h
     luec50 <- fixed(log(1590))
     label("Ipragliflozin AUC24h giving half-maximal delta UGE24h, from Saito 2019 (ng*h/mL)") # ESM p. 3 NONMEM $PRED UEC50 = 1590
-    e_fpg_umax <- fixed(1.37)
+    cov_fpg_umax <- fixed(1.37)
     label("Power exponent of baseline FPG (ref 100 mg/dL) on UGE Emax, from Saito 2019 (unitless)") # ESM p. 3 NONMEM $PRED (FPGB/100)**1.37
-    e_crcl_umax <- fixed(0.623)
+    cov_crcl_umax <- fixed(0.623)
     label("Power exponent of baseline GFR (ref 90 mL/min) on UGE Emax, from Saito 2019 (unitless)") # ESM p. 3 NONMEM $PRED (GFR/90)**0.623
 
     # -------------------------------------------------------------------------
@@ -181,7 +181,7 @@ Saito_2020_ipragliflozin_hba1c <- function() {
     # Fixed Saito 2019 UGE exposure-response submodel (ESM p. 3 NONMEM $PRED).
     # Evaluated in g/24 h directly (equivalent to NONMEM UGED / 1000).
     fac <- FPG * CRCL
-    umax <- exp(lumax) * (FPG / 100)^e_fpg_umax * (CRCL / 90)^e_crcl_umax
+    umax <- exp(lumax) * (FPG / 100)^cov_fpg_umax * (CRCL / 90)^cov_crcl_umax
     if (fac > 18000) {
       umax <- exp(lumax_hifac)
     }
@@ -194,7 +194,7 @@ Saito_2020_ipragliflozin_hba1c <- function() {
 
     # Individual drug-effect and disease-progression parameters.
     ec50 <- exp(lec50 + etalec50)
-    emax <- exp(lemax) * (HBA1C / 7.9)^e_hba1c_emax
+    emax <- exp(lemax) * (HBA1C / 7.9)^cov_hba1c_emax
     de <- emax * ce / (ce + ec50)
 
     dp <- pmax + etapmax

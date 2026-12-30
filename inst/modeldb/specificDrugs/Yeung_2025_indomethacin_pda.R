@@ -102,12 +102,12 @@ Yeung_2025_indomethacin_pda <- function() {
 
   ini({
     logit_ref <- 2.79; label("Logit of PDA treatment failure at zero covariate values (unitless)") # Table 2, PDA block 'Intercept' = 2.79 (95% CI -8.77, 14.35)
-    e_auc_course_pda <- -0.0065; label("Change in logit per ug*h/mL of course AUC (1/(ug*h/mL))") # Table 2, PDA block 'AUCcourse' = -0.0065 (95% CI -0.029, 0.016), p = 0.58
-    e_ga_pda <- -0.23; label("Change in logit per week of gestational age (1/week)") # Table 2, PDA block 'Gestational age (weeks)' = -0.23 (95% CI -0.67, 0.22)
-    e_pna_pda <- 0.009; label("Change in logit per hour of postnatal age (1/h)") # Table 2, PDA block 'Postnatal age (hours)' = 0.009 (95% CI -0.0015, 0.02)
-    e_prior_indo_pda <- 0.24; label("Change in logit for prior IVH prophylaxis vs PDA only (unitless)") # Table 2, PDA block 'Condition' = 0.24 (95% CI -1.94, 2.42)
-    e_sexf_pda <- 2.35; label("Change in logit for female vs male (unitless)") # Table 2, PDA block 'Sex' = 2.35 (95% CI -0.46, 5.16)
-    e_race_nonblack_pda <- 0.99; label("Change in logit for non-Black vs Black (unitless)") # Table 2, PDA block 'Race' = 0.99 (95% CI -1.34, 3.34)
+    cov_auc_course_pda <- -0.0065; label("Change in logit per ug*h/mL of course AUC (1/(ug*h/mL))") # Table 2, PDA block 'AUCcourse' = -0.0065 (95% CI -0.029, 0.016), p = 0.58
+    cov_ga_pda <- -0.23; label("Change in logit per week of gestational age (1/week)") # Table 2, PDA block 'Gestational age (weeks)' = -0.23 (95% CI -0.67, 0.22)
+    cov_pna_pda <- 0.009; label("Change in logit per hour of postnatal age (1/h)") # Table 2, PDA block 'Postnatal age (hours)' = 0.009 (95% CI -0.0015, 0.02)
+    cov_prior_indo_pda <- 0.24; label("Change in logit for prior IVH prophylaxis vs PDA only (unitless)") # Table 2, PDA block 'Condition' = 0.24 (95% CI -1.94, 2.42)
+    cov_sexf_pda <- 2.35; label("Change in logit for female vs male (unitless)") # Table 2, PDA block 'Sex' = 2.35 (95% CI -0.46, 5.16)
+    cov_race_nonblack_pda <- 0.99; label("Change in logit for non-Black vs Black (unitless)") # Table 2, PDA block 'Race' = 0.99 (95% CI -1.34, 3.34)
 
     etalogit_ref ~ fixed(0) # subject random intercept (Methods); variance not reported
 
@@ -117,12 +117,12 @@ Yeung_2025_indomethacin_pda <- function() {
   model({
     pna_h <- PNA * 730.5
     logit_pda <- logit_ref + etalogit_ref +
-      e_auc_course_pda * AUC_INDO_COURSE +
-      e_ga_pda * GA +
-      e_pna_pda * pna_h +
-      e_prior_indo_pda * PRIOR_INDO +
-      e_sexf_pda * SEXF +
-      e_race_nonblack_pda * (1 - RACE_BLACK)
+      cov_auc_course_pda * AUC_INDO_COURSE +
+      cov_ga_pda * GA +
+      cov_pna_pda * pna_h +
+      cov_prior_indo_pda * PRIOR_INDO +
+      cov_sexf_pda * SEXF +
+      cov_race_nonblack_pda * (1 - RACE_BLACK)
     prob_pda_failure <- expit(logit_pda)
     prob_pda_failure ~ add(addSd_prob_pda_failure)
   })

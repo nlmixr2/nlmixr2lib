@@ -87,26 +87,26 @@ every row of Table 1 (checked in the next section).
 | `lvc` (V1) | log(2.72 L) | Table S5 |
 | `lvp` (V2) | log(1.23 L) | Table S5 |
 | `lq` (Q) | log(1.32 L/day) | Table S5 |
-| `e_wt_cl_exp_inf`, `e_wt_vc`, `e_wt_vp` | 0.639, 0.378, 1.08 | Table S5; `(WT/75)^theta` (Table 1) |
-| `e_alb_cl_exp_inf` | -0.682 | Table S5; `(ALB/40)^theta` (Table 1) |
-| `e_age_cl_exp_inf` | -0.241 | Table S5; `(AGE/65)^theta` (Table 1) |
-| `e_tumsz_cl_exp_inf`, `e_tumsz_cl_exp_component` | 0.09, 0.351 | Table S5; `(BSIZ/3000)^theta` (Table 1) |
-| `e_sex_cl_exp_inf`, `e_sex_cl_exp_component`, `e_sex_vc` | 1.18, 1.45, 1.19 | Table S5; male vs female reference (Table 1) |
-| `e_tumtp_cll_cl_exp_inf`, `e_tumtp_sll_cl_exp_inf`, `e_tumtp_mcl_cl_exp_inf` | 1.47, 1.38, 2.07 | Table S5; vs FL or DLBCL (Table 1) |
-| `e_tumtp_cll_cl_exp_component`, `e_tumtp_mcl_cl_exp_component` | 2.25, 2.80 | Table S5; vs FL or DLBCL (Table 1) |
-| `e_conmed_chop_cl_exp_kdes`, `e_conmed_bendamustine_cl_exp_kdes`, `e_conmed_fc_cl_exp_kdes` | 0.309, 0.591, 2.64 | Table S5; Table 1 |
-| `e_tumtp_mzl_cl_exp_kdes` | 0.299 | Table S5; Table 1 |
+| `cov_wt_cl_exp_inf`, `cov_wt_vc`, `cov_wt_vp` | 0.639, 0.378, 1.08 | Table S5; `(WT/75)^theta` (Table 1) |
+| `cov_alb_cl_exp_inf` | -0.682 | Table S5; `(ALB/40)^theta` (Table 1) |
+| `cov_age_cl_exp_inf` | -0.241 | Table S5; `(AGE/65)^theta` (Table 1) |
+| `cov_tumsz_cl_exp_inf`, `cov_tumsz_cl_exp_component` | 0.09, 0.351 | Table S5; `(BSIZ/3000)^theta` (Table 1) |
+| `cov_sex_cl_exp_inf`, `cov_sex_cl_exp_component`, `cov_sex_vc` | 1.18, 1.45, 1.19 | Table S5; male vs female reference (Table 1) |
+| `cov_tumtp_cll_cl_exp_inf`, `cov_tumtp_sll_cl_exp_inf`, `cov_tumtp_mcl_cl_exp_inf` | 1.47, 1.38, 2.07 | Table S5; vs FL or DLBCL (Table 1) |
+| `cov_tumtp_cll_cl_exp_component`, `cov_tumtp_mcl_cl_exp_component` | 2.25, 2.80 | Table S5; vs FL or DLBCL (Table 1) |
+| `cov_conmed_chop_cl_exp_kdes`, `cov_conmed_bendamustine_cl_exp_kdes`, `cov_conmed_fc_cl_exp_kdes` | 0.309, 0.591, 2.64 | Table S5; Table 1 |
+| `cov_tumtp_mzl_cl_exp_kdes` | 0.299 | Table S5; Table 1 |
 | `sdL`, `sdH`, `sd50` | 1.77, 0.111, 8.26 ug/mL | Table S5 and its footnote |
 | `etalcl_exp_kdes` ... `etalq` | 0.82, 1.21, 0.199, 0.0341, 0.23, 0.956 | Table S5 omega^2 |
 | `etaRUV` | 0.224 | Table S5 omega^2 EPS, IIV on the residual SD |
 | `cl <- cl_exp_component * exp(-cl_exp_kdes * time) + cl_exp_inf` | n/a | Methods, "Population PK analysis" |
 | `d/dt(central)`, `d/dt(peripheral1)` | n/a | Methods ("2-compartment model") |
 | `w <- (sdL - (sdL - sdH) * Cc / (sd50 + Cc)) * exp(etaRUV)`; `Cc ~ lnorm(w)` | n/a | Table S5 footnote (exponential residual error; SD = (sdH + sdL)/2 at sd50) |
-| `_pfs`: `e_cav_haz`, `e_bone_marrow_involvement_haz` | -0.0027, 0.5244 | Table 2, PFS with continuous `Cmean` |
-| `_pfs_tertile`: `e_cav_low_haz`, `e_cav_mid_haz`, `e_cav_high_haz` | -0.9956, -0.8062, -1.194 | Table 2, PFS with `Cmean` tertiles; Figure 3 |
+| `_pfs`: `cov_cav_haz`, `cov_bone_marrow_involvement_haz` | -0.0027, 0.5244 | Table 2, PFS with continuous `Cmean` |
+| `_pfs_tertile`: `cov_cav_low_haz`, `cov_cav_mid_haz`, `cov_cav_high_haz` | -0.9956, -0.8062, -1.194 | Table 2, PFS with `Cmean` tertiles; Figure 3 |
 | `_pfs_tertile`: tertile boundaries 313 and 400 ug/mL | n/a | Table 2 footnote |
-| `_pfs_tertile`: `e_bone_marrow_involvement_haz` | 0.564 | Table 2, PFS tertile model |
-| `_os`: `e_log_cav_haz`, `e_age_haz`, `e_bone_marrow_involvement_haz` | -0.1645, 0.05785, 0.8759 | Table 2, OS |
+| `_pfs_tertile`: `cov_bone_marrow_involvement_haz` | 0.564 | Table 2, PFS tertile model |
+| `_os`: `cov_log_cav_haz`, `cov_age_haz`, `cov_bone_marrow_involvement_haz` | -0.1645, 0.05785, 0.8759 | Table 2, OS |
 | `lhr` (linear predictor), `hr <- exp(lhr)` | n/a | Supplementary Methods, Cox model `lambda(t) = lambda0(t) exp(beta X)` |
 
 # Deterministic checks of the model file
@@ -198,10 +198,10 @@ theta <- rxode2::rxode(mod)$theta
 half_lives <- tibble::tribble(
   ~group, ~factor, ~published,
   "Reference (FL or DLBCL, no partner chemotherapy)", 1, 6.3,
-  "Marginal zone lymphoma", theta[["e_tumtp_mzl_cl_exp_kdes"]], 21.1,
-  "CLL treated with chlorambucil (Results) = CHOP factor (Table S5)", theta[["e_conmed_chop_cl_exp_kdes"]], 20.4,
-  "iNHL treated with bendamustine", theta[["e_conmed_bendamustine_cl_exp_kdes"]], 10.7,
-  "FL treated with fludarabine + cyclophosphamide", theta[["e_conmed_fc_cl_exp_kdes"]], 2.4
+  "Marginal zone lymphoma", theta[["cov_tumtp_mzl_cl_exp_kdes"]], 21.1,
+  "CLL treated with chlorambucil (Results) = CHOP factor (Table S5)", theta[["cov_conmed_chop_cl_exp_kdes"]], 20.4,
+  "iNHL treated with bendamustine", theta[["cov_conmed_bendamustine_cl_exp_kdes"]], 10.7,
+  "FL treated with fludarabine + cyclophosphamide", theta[["cov_conmed_fc_cl_exp_kdes"]], 2.4
 ) |>
   dplyr::mutate(model = log(2) / (kdes_ref * factor))
 

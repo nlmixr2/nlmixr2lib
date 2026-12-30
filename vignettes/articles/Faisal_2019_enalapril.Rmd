@@ -313,7 +313,7 @@ packaged, so both can be reproduced.
 thetaOf <- function(nm) rxode2::rxode2(readModelDb(nm))$theta
 
 mttPooledRef <- exp(thetaOf("Faisal_2019_enalapril")[["lmtt"]])
-formEffect <- thetaOf("Faisal_2019_enalapril")[["e_form_odmt_mtt"]]
+formEffect <- thetaOf("Faisal_2019_enalapril")[["cov_form_odmt_mtt"]]
 mttSepRef <- exp(thetaOf("Faisal_2019_enalapril_reference")[["lmtt"]])
 mttSepOdmt <- exp(thetaOf("Faisal_2019_enalapril_odmt")[["lmtt"]])
 
@@ -569,8 +569,8 @@ independent lines of evidence resolve this in favour of `theta_12`:
    are single-formulation fits and therefore cannot carry a formulation effect --
    but which would still need a weight exponent if one had been estimated.
 
-The model file therefore encodes `e_wt_vc <- fixed(1)` and
-`e_form_odmt_mtt <- 0.730`. No value is invented under this reading; the
+The model file therefore encodes `cov_wt_vc <- fixed(1)` and
+`cov_form_odmt_mtt <- 0.730`. No value is invented under this reading; the
 alternative reading would leave `theta_12` unreported and require one.
 
 **Dose basis: labelled enalapril maleate, not free base.** Neither Faisal 2019

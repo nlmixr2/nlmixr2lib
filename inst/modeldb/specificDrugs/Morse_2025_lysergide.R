@@ -73,8 +73,8 @@ Morse_2025_lysergide <- function() {
     lthalf_abs <- log(0.47); label("First-order absorption half-life T1/2 ABS (h)") # Table 1: T_ABS = 0.47 h (95% CI 0.36, 0.57); Methods defines T1/2 ABS
 
     # Theory-based allometric exponents (Methods Eq. 1)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F (unitless)") # Methods Eq. 1: theory-based exponent fixed at 3/4
-    e_wt_vc <- fixed(1); label("Allometric exponent on V1/F (unitless)") # Methods Eq. 1: theory-based exponent fixed at 1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F (unitless)") # Methods Eq. 1: theory-based exponent fixed at 3/4
+    cov_wt_vc <- fixed(1); label("Allometric exponent on V1/F (unitless)") # Methods Eq. 1: theory-based exponent fixed at 1
 
     # Population parameter variability (Table 1; Methods: PPV = sqrt(omega^2), so omega^2 = PPV^2)
     etalcl ~ 0.1369 # Table 1: CL PPV = 0.37 -> 0.37^2 = 0.1369
@@ -89,8 +89,8 @@ Morse_2025_lysergide <- function() {
 
   model({
     # 1. Allometric size scaling (Eq. 1; standard weight 70 kg)
-    fsize_cl <- (WT / 70)^e_wt_cl
-    fsize_vc <- (WT / 70)^e_wt_vc
+    fsize_cl <- (WT / 70)^cov_wt_cl
+    fsize_vc <- (WT / 70)^cov_wt_vc
 
     # 2. Individual PK parameters (Eq. 5)
     cl <- exp(lcl + etalcl) * fsize_cl

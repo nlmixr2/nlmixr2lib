@@ -86,14 +86,14 @@ collects them in one place for review.
 | Allometric exponents: 0.75 on CL, 1.0 on Vc (both species), FIXED | 0.75 / 1.0 | Results p.444 ("body weight was used as a fixed allometric function on all elimination clearance (power of 0.75) and apparent volume of distribution (power of 1) parameters") |
 | Reference body weight | 10.9 kg | Table 2 footnote a |
 | Reference hemoglobin | 7.1 g/dL | Table 2 footnote a |
-| `e_hgb_cl_dihydroart` -> -10.2% on DHA CL per g/dL increase in HGB | -0.102 | Table 2 ("Negative effect of hemoglobin on CL/F DHA (%) 10.2", %RSE 14.9); Results p.445 ("DHA clearance increased 10.2% per unit (g/dl) of decrease of hemoglobin") |
+| `cov_hgb_cl_dihydroart` -> -10.2% on DHA CL per g/dL increase in HGB | -0.102 | Table 2 ("Negative effect of hemoglobin on CL/F DHA (%) 10.2", %RSE 14.9); Results p.445 ("DHA clearance increased 10.2% per unit (g/dl) of decrease of hemoglobin") |
 | IIV `var(etalcl)` | 0.415 | Table 2 (eta CL/F ARS, %RSE 45.3) |
 | IIV `var(etalvc)` | 0.680 | Table 2 (eta V/F ARS, %RSE 54.6) |
 | Correlation `corr(etalcl, etalvc)` | 0.497 | Table 2 (eta CL/F ARS ~ eta V/F ARS, %RSE 52.3; footnote: "correlation of random effects on CL/F and V/F") |
 | Resulting covariance `cov(etalcl, etalvc)` | 0.2640 | derived: 0.497 * sqrt(0.415 * 0.680) |
 | IIV `var(etalcl_dihydroart)` | 0.306 | Table 2 (eta CL/F DHA, %RSE 37.9) |
-| Residual `propSd` (ARS) | sqrt(0.0942) = 0.307 | Table 2 (sigma ARS = 0.0942 variance on log scale, %RSE 29.2; concentrations modeled as natural logarithms per Methods p.447) |
-| Residual `propSd_dihydroart` | sqrt(0.211) = 0.459 | Table 2 (sigma DHA = 0.211 variance on log scale, %RSE 12.5) |
+| Residual `expSd` (ARS) | sqrt(0.0942) = 0.307 | Table 2 (sigma ARS = 0.0942 variance on log scale, %RSE 29.2; concentrations modeled as natural logarithms per Methods p.447) |
+| Residual `expSd_dihydroart` | sqrt(0.211) = 0.459 | Table 2 (sigma DHA = 0.211 variance on log scale, %RSE 12.5) |
 
 # Virtual cohort
 
@@ -469,13 +469,8 @@ itself (rounding in the published estimates and the use of the band midpoint
 * **Residual-error mapping.** Hendriksen 2013 fits ARS and DHA plasma
   concentrations as natural logarithms of molar concentration with additive
   residual on the log scale; the reported `sigma_ARS = 0.0942` and `sigma_DHA =
-  0.211` are variances on that log scale. By the package's standing
-  convention, NONMEM additive-on-log-scale residual
-  maps to nlmixr2 proportional residual in linear space, with
-  `propSd = sqrt(omega^2)` (the SD on the log scale equals the CV in linear
-  space to first order). The slight bias relative to the more accurate
-  `propSd = sqrt(exp(omega^2) - 1)` mapping is < 1.5% for both species and is
-  smaller than the published Table 2 RSE on sigma.
+  0.211` are variances on that log scale. The model uses `lnorm()` for both
+  species, with `expSd = sqrt(variance)` as the SD on the log scale.
 
 * **Unit choice.** The packaged model carries dose in mg, volume in L, and
   concentration in mg/L (numerically equal to ug/mL). The paper modeled both

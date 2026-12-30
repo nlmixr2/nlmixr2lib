@@ -98,7 +98,7 @@ scale. $g > 1$ means *less* than independent.
 | Combination structure (Eq 1) | n/a | Methods, Statistical Analysis, p. E514 |
 | Sigmoid Emax dose-response (Eq 2) | n/a | Methods, Statistical Analysis, p. E514 |
 | `e0` (placebo effect, North American trials) | 0.802 % | Table 2, E0 [0.0598 to 1.54] |
-| `e_region_europe_e0` (extra European placebo reduction) | -4 % | Results, LDL-C section (prose only; no Table 2 row, no CI) |
+| `cov_region_europe_e0` (extra European placebo reduction) | -4 % | Results, LDL-C section (prose only; no Table 2 row, no CI) |
 | `emax_statin` (shared across all five statins) | -78.7 % | Table 2, Emax, statin (%) [-90.7 to -66.7] |
 | `led50_atorvastatin` | 13.1 mg/day | Table 2, ED50, Atorvastatin (mg) [6.57 to 26.2] |
 | `led50_rsv` | 4.35 mg/day | Table 2, ED50, Rosuvastatin (mg) [2.19 to 8.62] |

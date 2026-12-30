@@ -78,11 +78,11 @@ Pharmacology Review), page 8 of 13 (PDF page 37), unless stated.
 | Structure: lag, zero-order input of duration D1 into a depot, first-order KA to central, 2 compartments, IV into central | -- | Section 3, Figure 4 (p. 5) |
 | `CL = theta * (WT/70)^e * AGE^g / (AGE50^g + AGE^g)`, same form for Vc | -- | Equations above Table 4 (p. 8) |
 | `lcl` | 15.5 L/h | Table 4, theta10 |
-| `e_wt_cl` | 0.353 | Table 4, theta15 |
+| `cov_wt_cl` | 0.353 | Table 4, theta15 |
 | `ltm50_cl` | 0.283 years (fixed) | Table 4, theta12 |
 | `lhill_cl` | 1.62 | Table 4, theta11 |
 | `lvc` | 15.3 L | Table 4, theta7 |
-| `e_wt_vc` | 0.370 | Table 4, theta16 |
+| `cov_wt_vc` | 0.370 | Table 4, theta16 |
 | `ltm50_vc` | 0.310 years | Table 4, theta14 |
 | `lhill_vc` | 1.01 | Table 4, theta13 |
 | `lq` | 3.09 L/h | Table 4, theta8 |
@@ -92,12 +92,12 @@ Pharmacology Review), page 8 of 13 (PDF page 37), unless stated.
 | `ltlag_tablet` | 2.00 h | Table 4, theta2 |
 | `ltlag` (Phase 1 and Phase 3 granules) | 0.467 h | Table 4, theta3 |
 | `ltlag_tbm` | 0.633 h | Table 4, theta4 |
-| `e_route_ngt_tlag` | 1.31 | Table 4, theta18 |
+| `cov_route_ngt_tlag` | 1.31 | Table 4, theta18 |
 | `ld1` | 1.36 h | Table 4, theta5 (unit printed as h-1) |
-| `e_form_tablet_d1` | 0.576 | Table 4, theta21 |
+| `cov_form_tablet_d1` | 0.576 | Table 4, theta21 |
 | `lka` | 1.72 1/h | Table 4, theta6 |
-| `e_fed_ka` | 0.344 (fixed) | Table 4, theta17 |
-| `e_form_tablet_ka` | 1.38 | Table 4, theta20 |
+| `cov_fed_ka` | 0.344 (fixed) | Table 4, theta17 |
+| `cov_form_tablet_ka` | 1.38 | Table 4, theta20 |
 | BSV (% CV) CL, Vc, Q, Vp, F, lag, D1, KA | 41.2, 14.2, 39.2, 103, 45.9, 48.8, 42.5, 39.1 | Table 4, BSV column |
 | BOV (% CV) F, lag, D1, KA | 109, 37.9, 52.3, 36.5 | Table 4, BOV column |
 | `propSd_Cc_oral` | 32.4% CV | Table 4, sigma1 |
@@ -121,8 +121,8 @@ typical_cl_vc <- function(AGE, WT) {
   fcl <- AGE^exp(p[["lhill_cl"]]) / (exp(p[["ltm50_cl"]])^exp(p[["lhill_cl"]]) + AGE^exp(p[["lhill_cl"]]))
   fvc <- AGE^exp(p[["lhill_vc"]]) / (exp(p[["ltm50_vc"]])^exp(p[["lhill_vc"]]) + AGE^exp(p[["lhill_vc"]]))
   data.frame(
-    CL = exp(p[["lcl"]]) * (WT / 70)^p[["e_wt_cl"]] * fcl,
-    Vc = exp(p[["lvc"]]) * (WT / 70)^p[["e_wt_vc"]] * fvc
+    CL = exp(p[["lcl"]]) * (WT / 70)^p[["cov_wt_cl"]] * fcl,
+    Vc = exp(p[["lvc"]]) * (WT / 70)^p[["cov_wt_vc"]] * fvc
   )
 }
 

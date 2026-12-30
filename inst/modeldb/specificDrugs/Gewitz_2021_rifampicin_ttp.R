@@ -126,11 +126,11 @@ Gewitz_2021_rifampicin_ttp <- function() {
     lt50 <- log(8.26); label("Time on treatment at half of the TTP rise, reference covariates (week)") # Table 2 final rifampin 'Time shift 8.26 (5)'
 
     # Covariate effects, multiplicative factors relative to the reference level.
-    e_chest_xray_extent_limited_rmax <- 1.725; label("Limited chest-radiograph extent on the maximum TTP (unitless)") # Table 2 'Maximum: radiographic extent, 1 = 1.725 (61)'
-    e_chest_xray_extent_extensive_rmax <- 0.666; label("Extensive chest-radiograph extent on the maximum TTP (unitless)") # Table 2 'Maximum: radiographic extent, 3 = 0.666 (21)'
-    e_smear_low_rmax <- 1.801; label("Smear grade 1+ or negative on the maximum TTP (unitless)") # Table 2 'Maximum: smear grade, 1+ or 0 = 1.801 (37)'
-    e_cough_nonproductive_t50 <- 0.784; label("Non-productive cough on the time to half-maximum (unitless)") # Table 2 'Time shift: productive cough, Nonproductive cough = 0.784 (35)'
-    e_cough_none_t50 <- 0.560; label("No cough on the time to half-maximum (unitless)") # Table 2 'Time shift: productive cough, No cough = 0.560 (16)'
+    cov_chest_xray_extent_limited_rmax <- 1.725; label("Limited chest-radiograph extent on the maximum TTP (unitless)") # Table 2 'Maximum: radiographic extent, 1 = 1.725 (61)'
+    cov_chest_xray_extent_extensive_rmax <- 0.666; label("Extensive chest-radiograph extent on the maximum TTP (unitless)") # Table 2 'Maximum: radiographic extent, 3 = 0.666 (21)'
+    cov_smear_low_rmax <- 1.801; label("Smear grade 1+ or negative on the maximum TTP (unitless)") # Table 2 'Maximum: smear grade, 1+ or 0 = 1.801 (37)'
+    cov_cough_nonproductive_t50 <- 0.784; label("Non-productive cough on the time to half-maximum (unitless)") # Table 2 'Time shift: productive cough, Nonproductive cough = 0.784 (35)'
+    cov_cough_none_t50 <- 0.560; label("No cough on the time to half-maximum (unitless)") # Table 2 'Time shift: productive cough, No cough = 0.560 (16)'
 
     # IIV printed as %CV (Table 2 footnote c); omega^2 = log(1 + CV^2).
     etalalpha ~ 0.11061 # Table 2 final rifampin 'Time effect' IIV 34.2% CV: log(1 + 0.342^2)
@@ -142,13 +142,13 @@ Gewitz_2021_rifampicin_ttp <- function() {
   model({
     rbase <- exp(lrbase)
     rmax <- exp(lrmax) *
-      e_chest_xray_extent_limited_rmax^CHEST_XRAY_EXTENT_LIMITED *
-      e_chest_xray_extent_extensive_rmax^CHEST_XRAY_EXTENT_EXTENSIVE *
-      e_smear_low_rmax^SPUTUM_SMEAR_LOW
+      cov_chest_xray_extent_limited_rmax^CHEST_XRAY_EXTENT_LIMITED *
+      cov_chest_xray_extent_extensive_rmax^CHEST_XRAY_EXTENT_EXTENSIVE *
+      cov_smear_low_rmax^SPUTUM_SMEAR_LOW
     alpha <- exp(lalpha + etalalpha)
     t50 <- exp(lt50 + etalt50) *
-      e_cough_nonproductive_t50^COUGH_NONPRODUCTIVE *
-      e_cough_none_t50^COUGH_NONE
+      cov_cough_nonproductive_t50^COUGH_NONPRODUCTIVE *
+      cov_cough_none_t50^COUGH_NONE
 
     # Supplementary Table 1, shifted logistic: t_assay = t_base +
     # (t_max - t_base) / (1 + exp(-alpha * (t_treatment - t_shift))).

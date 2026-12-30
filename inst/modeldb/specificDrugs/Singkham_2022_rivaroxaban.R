@@ -137,9 +137,9 @@ Singkham_2022_rivaroxaban <- function() {
     # Covariate effects -- Table 2 footnotes c and d give the power forms
     # CL/F = 4.19 x (CrCl/57.5)^0.277 and V/F = 37.5 x (WT/63)^0.412.
     # ------------------------------------------------------------------------
-    e_crcl_cl <- 0.277
+    cov_crcl_cl <- 0.277
     label("Power exponent on (CRCL / 57.5) for CL/F (unitless)") # Table 2 'CrCl on CL/F' = 0.277 [RSE 29%] and footnote c; Results text quotes 0.278
-    e_wt_vc <- 0.412
+    cov_wt_vc <- 0.412
     label("Power exponent on (WT / 63) for V/F (unitless)") # Table 2 'WT on V/F' = 0.412 [RSE 35.7%] and footnote d
 
     # ------------------------------------------------------------------------
@@ -168,8 +168,8 @@ Singkham_2022_rivaroxaban <- function() {
     # Individual PK parameters. Normalising constants 57.5 mL/min and 63 kg
     # are those printed in Table 2 footnotes c and d.
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (CRCL / 57.5)^e_crcl_cl
-    vc <- exp(lvc) * (WT / 63)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (CRCL / 57.5)^cov_crcl_cl
+    vc <- exp(lvc) * (WT / 63)^cov_wt_vc
 
     kel <- cl / vc
 

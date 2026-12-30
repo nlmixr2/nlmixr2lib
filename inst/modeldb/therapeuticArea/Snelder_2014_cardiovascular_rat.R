@@ -204,7 +204,7 @@ Snelder_2014_cardiovascular_rat <- function() {
     # SHR typical value of 155 mmHg (Equation 9), so a low-BSL_MAP
     # animal has stronger feedback. The exponent is negative.
     lfb0        <- log(0.00290) ; label("Negative feedback of MAP on HR, SV and TPR production for a typical SHR, FB0 (1/mmHg)")   # Snelder 2014 Table 5 (0.00290, RSE 5.93%, 95% CI 0.00256-0.00324)
-    e_bslmap_fb <- -1.98        ; label("Power exponent of the individual baseline MAP (normalised to 155 mmHg) on FB, FB0_MAP (unitless)")  # Snelder 2014 Table 5 (-1.98, RSE 10.6%, 95% CI -2.39 to -1.57) and Equation 9
+    cov_bslmap_fb <- -1.98        ; label("Power exponent of the individual baseline MAP (normalised to 155 mmHg) on FB, FB0_MAP (unitless)")  # Snelder 2014 Table 5 (-1.98, RSE 10.6%, 95% CI -2.39 to -1.57) and Equation 9
 
     # ---- Direct HR-on-SV coupling ------------------------------------
     # Log-linear: SV = SVT * (1 - HR_SV * ln(HR / BSL_HR)) (Equation 2).
@@ -384,7 +384,7 @@ Snelder_2014_cardiovascular_rat <- function() {
     phd_TPR  <- exp(lphd_tpr)
     ke0_enalapril <- exp(lke0_enalapril)
 
-    fb <- exp(lfb0) * (bsl_MAP / 155)^e_bslmap_fb
+    fb <- exp(lfb0) * (bsl_MAP / 155)^cov_bslmap_fb
 
     # ==================================================================
     # 3. Steady-state production rate constants -- Snelder 2014

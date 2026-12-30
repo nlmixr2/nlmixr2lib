@@ -70,8 +70,8 @@ collects them in one place for review.
 | `lvc`                | `log(3870)`      | Table 3: V/F = 3870 L                               |
 | `ltlag`              | `log(0.342)`     | Table 3: LAG = 0.342 h                              |
 | `lc0`                | `log(12.6)`      | Table 3: endogenous BH4 baseline C0 = 12.6 ug/L     |
-| `e_wt_cl`            | `0.839`          | Table 3: 'Coefficient describing effect of weight on CL/F' = 0.839 |
-| `e_wt_vc`            | `0.573`          | Table 3: 'Coefficient describing effect of weight on V/F' = 0.573 |
+| `cov_wt_cl`            | `0.839`          | Table 3: 'Coefficient describing effect of weight on CL/F' = 0.839 |
+| `cov_wt_vc`            | `0.573`          | Table 3: 'Coefficient describing effect of weight on V/F' = 0.573 |
 | IIV CL/F (omega^2)   | `log(1+0.2298^2)` = 0.0515 | Table 3: IIV_CL %CV = 22.98              |
 | IIV V/F  (omega^2)   | `log(1+0.3256^2)` = 0.1008 | Table 3: IIV_V2 %CV = 32.56              |
 | cov(CL,V) on log     | `0.134 * sqrt(0.0515 * 0.1008)` = 0.0097 | Table 3: Corr(CL,V) = 0.134 |
@@ -535,7 +535,7 @@ expected behavior the paper explicitly describes.
   implicit and not separately identifiable.
 - **Reference weight.** Table 4 footnote 'a Reference weight (adult
   male patient)' identifies 70 kg as the reference for the power-form
-  normalization. The packaged model uses `(WT / 70)^e_wt_*` for both
+  normalization. The packaged model uses `(WT / 70)^cov_wt_*` for both
   CL/F and V/F.
 
 # Reference

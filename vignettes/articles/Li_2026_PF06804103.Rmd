@@ -57,8 +57,8 @@ str(readModelDb("Li_2026_PF06804103")()$population)
 | `lvc` | log(1.681 L) | Table 1, ThetaVc |
 | `lvp` | log(3.005 L) | Table 1, ThetaVp |
 | `lq` | log(24.86 L/h) | Table 1, ThetaQ |
-| `e_male_vc` | -0.3186 | Table 1, ThetaMale-V1 (linear categorical effect, Methods) |
-| `e_wt_vc` | -0.6198 | Table 1, ThetaSex-BWT (power effect, Methods; see deviations) |
+| `cov_male_vc` | -0.3186 | Table 1, ThetaMale-V1 (linear categorical effect, Methods) |
+| `cov_wt_vc` | -0.6198 | Table 1, ThetaSex-BWT (power effect, Methods; see deviations) |
 | `etalcl`, `etalvc`, `etalvp`, `etalq` | 0.06063, 0.01875, 0.009123, 0.07759 | Table 1, omega2 |
 | `expSd` | 0.3589 | Table 1, ThetaRes. Error (SD on the log scale, table footnote) |
 | `lktr` | -7.47 | Table 2, Thetalog(KTR) |
@@ -68,8 +68,8 @@ str(readModelDb("Li_2026_PF06804103")()$population)
 | `lp` | log(1.958e-5 1/h) | Table 3, ThetaKG |
 | `lkkill` | log(4.079e-5 1/h per ug/mL) | Table 3, ThetaKD |
 | `lres` | log(0.0015 1/h) | Table 3, Thetalambda |
-| `e_wt_p` | 5.097 | Table 3, ThetaKG-BWT |
-| `e_tum_sld_p` | 4.536 | Table 3, ThetaKG-BSLD |
+| `cov_wt_p` | 5.097 | Table 3, ThetaKG-BWT |
+| `cov_tum_sld_p` | 4.536 | Table 3, ThetaKG-BSLD |
 | `etalp`, `etalkkill`, `etalres` | 2.04, 0.894, 1.31 | Table 3, omega2 |
 | `expSd_tumor_size` | 0.132 | Table 3, ThetaRes. Err (SD on the log scale) |
 | Two-compartment PK ODEs | n/a | Supporting Information S1, `$DES` DADT(1), DADT(2) |

@@ -100,7 +100,7 @@ Hibma_2023_DMD_NSAA <- function() {
     label("Log-normal LOA hazard location mu: log of the median age at LOA for a subject at the median kout (year)") # Table 1: theta mu location = 3.216 (RSE 4.271%)
     sdlogt_loa <- 0.3551
     label("Log-normal LOA hazard scale sigma: SD of log age at LOA (unitless)") # Table 1: theta sigma scale = 0.3551 (RSE 13.04%)
-    e_kout_haz <- 2.476
+    cov_kout_haz <- 2.476
     label("Power exponent of (kout / median kout) on the LOA hazard (unitless)") # Table 1: theta koutHAZ = 2.476 (RSE 19.04%); Equations 9-10
 
     # Table 1 prints IIV as 100*sqrt(omega^2): its 95% CIs are the square
@@ -125,7 +125,7 @@ Hibma_2023_DMD_NSAA <- function() {
     # Equations 9-10: h(t) = h0(t) * (kout / median(kout))^theta. With
     # log-normal IIV the population median of kout is its typical value
     # exp(lkout), so the ratio reduces to exp(etalkout).
-    cov_kout_haz <- (kout / exp(lkout))^e_kout_haz
+    mult_kout_haz <- (kout / exp(lkout))^cov_kout_haz
 
     # Equation 8: log-normal hazard on age. h0 is 0 at age 0 (its limit);
     # the branch keeps log(t) out of the t = 0 evaluation.
@@ -135,7 +135,7 @@ Hibma_2023_DMD_NSAA <- function() {
     } else {
       h0_loa <- 0
     }
-    hazard <- h0_loa * cov_kout_haz
+    hazard <- h0_loa * mult_kout_haz
 
     d/dt(cumhaz) <- hazard
     cumhaz(0) <- 0

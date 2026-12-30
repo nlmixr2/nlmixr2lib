@@ -70,7 +70,7 @@ Ousey_2026_plozasiran <- function() {
       notes = paste(
         "Time-fixed per subject (the pre-dose measurement), used as an",
         "a-priori continuous covariate on the estimated APOC3 baseline:",
-        "(APOC3 / 34)^e_apoc3_rbase_apoc3. Ousey 2026 Methods: 'The",
+        "(APOC3 / 34)^cov_apoc3_rbase_apoc3. Ousey 2026 Methods: 'The",
         "subject-specific baselines of APOC3 and triglycerides seen in the",
         "study were incorporated a priori as continuous covariates on",
         "BASE_APOC3 and BASE_TG, respectively.' The centring value printed in",
@@ -89,7 +89,7 @@ Ousey_2026_plozasiran <- function() {
       reference_category = NULL,
       notes = paste(
         "Time-fixed per subject, used as an a-priori continuous covariate on",
-        "the estimated triglyceride baseline: (TRIG / 2048)^e_trig_rbase_tg.",
+        "the estimated triglyceride baseline: (TRIG / 2048)^cov_trig_rbase_tg.",
         "The centring value printed in Table 2 is 2048 mg/dL versus a Table 1",
         "cohort median of 2044 mg/dL; the printed 2048 is used here (see",
         "vignette Errata). Cohort median 2044 mg/dL [747, 6597] (Table 1).",
@@ -298,11 +298,11 @@ Ousey_2026_plozasiran <- function() {
     # Table 1 cohort medians (34 vs 35.4 mg/dL; 2048 vs 2044 mg/dL) -- see
     # vignette Errata.
     # --------------------------------------------------------------------
-    e_apoc3_rbase_apoc3      <- 0.888; label("Power exponent on (APOC3 / 34) for baseline serum APOC3 (unitless)")                    # Table 2: Baseline APOC3 on BASE_APOC3, (baseline APOC3/34)^theta, theta = 0.888, RSE 7.25%, 95% CI 0.762-1.01
-    e_trig_rbase_tg          <- 1.05;  label("Power exponent on (TRIG / 2048) for baseline serum triglycerides (unitless)")           # Table 2: Baseline TG on BASE_TG, (baseline TG/2048)^theta, theta = 1.05, RSE 9.15%, 95% CI 0.864-1.24
-    e_bmi_kel                <- 1.39;  label("Power exponent on (BMI / 25) for the biophase elimination rate constant (unitless)")    # Table 2: BMI on ke, (BMI/25)^theta, theta = 1.39, RSE 29.8%, 95% CI 0.579-2.20
-    e_bmi_ki50_apoc3         <- -7.17; label("Power exponent on (BMI / 25) for the APOC3-on-triglyceride half-maximal level (unitless)") # Table 2: BMI on IC50,APOC3, (BMI/25)^theta, theta = -7.17, RSE 33.8%, 95% CI -11.9 - -2.42
-    e_conmed_tglower_ki50_apoc3 <- -1.79; label("Log-scale effect of background triglyceride-lowering therapy on the APOC3-on-triglyceride half-maximal level (unitless)") # Table 2: TG-lowering therapy on IC50,APOC3, exp(theta), theta = -1.79, RSE 35.6%, 95% CI -3.05 - -0.542; 17.4 * exp(-1.79) = 2.905, matching the paper's stated 2.91 mg/dL on-therapy value
+    cov_apoc3_rbase_apoc3      <- 0.888; label("Power exponent on (APOC3 / 34) for baseline serum APOC3 (unitless)")                    # Table 2: Baseline APOC3 on BASE_APOC3, (baseline APOC3/34)^theta, theta = 0.888, RSE 7.25%, 95% CI 0.762-1.01
+    cov_trig_rbase_tg          <- 1.05;  label("Power exponent on (TRIG / 2048) for baseline serum triglycerides (unitless)")           # Table 2: Baseline TG on BASE_TG, (baseline TG/2048)^theta, theta = 1.05, RSE 9.15%, 95% CI 0.864-1.24
+    cov_bmi_kel                <- 1.39;  label("Power exponent on (BMI / 25) for the biophase elimination rate constant (unitless)")    # Table 2: BMI on ke, (BMI/25)^theta, theta = 1.39, RSE 29.8%, 95% CI 0.579-2.20
+    cov_bmi_ki50_apoc3         <- -7.17; label("Power exponent on (BMI / 25) for the APOC3-on-triglyceride half-maximal level (unitless)") # Table 2: BMI on IC50,APOC3, (BMI/25)^theta, theta = -7.17, RSE 33.8%, 95% CI -11.9 - -2.42
+    cov_conmed_tglower_ki50_apoc3 <- -1.79; label("Log-scale effect of background triglyceride-lowering therapy on the APOC3-on-triglyceride half-maximal level (unitless)") # Table 2: TG-lowering therapy on IC50,APOC3, exp(theta), theta = -1.79, RSE 35.6%, 95% CI -3.05 - -0.542; 17.4 * exp(-1.79) = 2.905, matching the paper's stated 2.91 mg/dL on-therapy value
 
     # --------------------------------------------------------------------
     # Inter-individual variability (Ousey 2026 Table 2, "Between subject
@@ -352,21 +352,21 @@ Ousey_2026_plozasiran <- function() {
     #    functions of the centred covariate, except the categorical
     #    triglyceride-lowering-therapy effect which is exp(theta * indicator).
     # ------------------------------------------------------------------
-    kel <- exp(lkel + etalkel) * (BMI / 25)^e_bmi_kel
+    kel <- exp(lkel + etalkel) * (BMI / 25)^cov_bmi_kel
 
     rbase_apoc3 <- exp(lrbase_apoc3 + etalrbase_apoc3) *
-      (APOC3 / 34)^e_apoc3_rbase_apoc3
+      (APOC3 / 34)^cov_apoc3_rbase_apoc3
     ksyn_apoc3 <- exp(lksyn_apoc3) * hPerDay          # mg/dL/day
     imax_ploz  <- exp(limax_ploz)
     ic50_ploz  <- exp(lic50_ploz + etalic50_ploz)
 
     rbase_tg <- exp(lrbase_tg + etalrbase_tg) *
-      (TRIG / 2048)^e_trig_rbase_tg
+      (TRIG / 2048)^cov_trig_rbase_tg
     kdeg_tg     <- exp(lkdeg_tg) * hPerDay            # 1/day
     imax_apoc3  <- exp(limax_apoc3)
     ki50_apoc3  <- exp(lki50_apoc3 + etalki50_apoc3) *
-      (BMI / 25)^e_bmi_ki50_apoc3 *
-      exp(e_conmed_tglower_ki50_apoc3 * CONMED_TGLOWER)
+      (BMI / 25)^cov_bmi_ki50_apoc3 *
+      exp(cov_conmed_tglower_ki50_apoc3 * CONMED_TGLOWER)
 
     # ------------------------------------------------------------------
     # 2. Turnover reparameterisation. Table 2 estimates the two BASELINES and

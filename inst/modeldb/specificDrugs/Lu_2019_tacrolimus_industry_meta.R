@@ -53,7 +53,7 @@ Lu_2019_tacrolimus_industry_meta <- function() {
         "408; Table 2) is heterogeneous - Japanese, Chinese and ",
         "other Far East groups pooled into a single indicator. ",
         "Effects: CL/F linear (1 + 0.59 * RACE_ASIAN), F1 linear ",
-        "(1 + 0.25 * RACE_ASIAN + e_race_black_f * RACE_BLACK)."
+        "(1 + 0.25 * RACE_ASIAN + cov_race_black_f * RACE_BLACK)."
       ),
       source_name = "RACE (Asian level)"
     ),
@@ -226,25 +226,25 @@ Lu_2019_tacrolimus_industry_meta <- function() {
 
     # --- Covariate effects (Lu 2019 Table 3) ---
     # CL/F covariate effects.
-    e_race_asian_cl <- 0.59    ; label("Linear effect of Asian race on CL/F: CL_typical * (1 + 0.59 * RACE_ASIAN) (unitless)")            # Lu 2019 Table 3 'Asian race on CL/F' = 0.59 (+59% vs Whites). Black race on CL/F was dropped during backward elimination.
-    e_ast_cl        <- -0.318  ; label("Power exponent of log-AST on CL/F: CL_typical * exp(-0.318 * (log(AST) - 3.15)) (unitless)")     # Lu 2019 Table 3 'AST on CL/F' = -0.318. Centring point LAST = 3.15 -> AST_ref = exp(3.15) ~= 23.3 IU/L.
+    cov_race_asian_cl <- 0.59    ; label("Linear effect of Asian race on CL/F: CL_typical * (1 + 0.59 * RACE_ASIAN) (unitless)")            # Lu 2019 Table 3 'Asian race on CL/F' = 0.59 (+59% vs Whites). Black race on CL/F was dropped during backward elimination.
+    cov_ast_cl        <- -0.318  ; label("Power exponent of log-AST on CL/F: CL_typical * exp(-0.318 * (log(AST) - 3.15)) (unitless)")     # Lu 2019 Table 3 'AST on CL/F' = -0.318. Centring point LAST = 3.15 -> AST_ref = exp(3.15) ~= 23.3 IU/L.
 
     # Vc/F covariate effects.
-    e_sex_vc <- -0.446 ; label("Linear effect of female sex on Vc/F: Vc_typical * (1 - 0.446 * SEXF) (unitless)")                          # Lu 2019 Table 3 'Sex on Vc/F' = -0.446 (-44.6% vs males). Abstract '55% lower' is a rounded narrative; the structural parameter is -0.446.
-    e_ast_vc <- 1.73   ; label("Power exponent of log-AST on Vc/F: Vc_typical * exp(1.73 * (log(AST) - 3.15)) (unitless)")                 # Lu 2019 Table 3 'AST on Vc/F' = 1.73.
-    e_alb_vc <- 1.03   ; label("Power exponent of ALB on Vc/F: Vc_typical * (ALB / 39)^1.03 (unitless)")                                   # Lu 2019 Table 3 'ALB on Vc/F' = 1.03 with ALB_ref = 39 g/L.
+    cov_sex_vc <- -0.446 ; label("Linear effect of female sex on Vc/F: Vc_typical * (1 - 0.446 * SEXF) (unitless)")                          # Lu 2019 Table 3 'Sex on Vc/F' = -0.446 (-44.6% vs males). Abstract '55% lower' is a rounded narrative; the structural parameter is -0.446.
+    cov_ast_vc <- 1.73   ; label("Power exponent of log-AST on Vc/F: Vc_typical * exp(1.73 * (log(AST) - 3.15)) (unitless)")                 # Lu 2019 Table 3 'AST on Vc/F' = 1.73.
+    cov_alb_vc <- 1.03   ; label("Power exponent of ALB on Vc/F: Vc_typical * (ALB / 39)^1.03 (unitless)")                                   # Lu 2019 Table 3 'ALB on Vc/F' = 1.03 with ALB_ref = 39 g/L.
 
     # Vp/F covariate effects.
-    e_ast_vp <- -0.945 ; label("Power exponent of log-AST on Vp/F: Vp_typical * exp(-0.945 * (log(AST) - 3.15)) (unitless)")               # Lu 2019 Table 3 'AST on Vp/F' = -0.945.
+    cov_ast_vp <- -0.945 ; label("Power exponent of log-AST on Vp/F: Vp_typical * exp(-0.945 * (log(AST) - 3.15)) (unitless)")               # Lu 2019 Table 3 'AST on Vp/F' = -0.945.
 
     # Ka covariate effects.
-    e_form_ka_pr <- 0.499 ; label("Multiplicative effect of prolonged-release formulation on Ka: Ka(PR-T) / Ka(IR-T) = 0.499 (unitless)")  # Lu 2019 Table 3 'Prolonged-release tacrolimus on Ka' = 0.499 (PR-T ~50% slower than IR-T). Applied to form_pr = 1 - FORM_TAC_IR.
+    cov_form_ka_pr <- 0.499 ; label("Multiplicative effect of prolonged-release formulation on Ka: Ka(PR-T) / Ka(IR-T) = 0.499 (unitless)")  # Lu 2019 Table 3 'Prolonged-release tacrolimus on Ka' = 0.499 (PR-T ~50% slower than IR-T). Applied to form_pr = 1 - FORM_TAC_IR.
 
     # F1 covariate effects.
-    e_race_asian_f <- 0.25   ; label("Linear effect of Asian race on F1: F_typical * (1 + 0.25 * RACE_ASIAN + e_race_black_f * RACE_BLACK) (unitless)") # Lu 2019 Table 3 'Asian race on F1' = 0.25.
-    e_race_black_f <- -0.433 ; label("Linear effect of Black race on F1; combined with Asian effect in race_f (unitless)")                              # Lu 2019 Table 3 'Black race on F1' = -0.433 (-43.3% vs Whites).
-    e_ast_f        <- 0.74   ; label("Power exponent of log-AST on F1: F_typical * exp(0.74 * (log(AST) - 3.15)) (unitless)")                            # Lu 2019 Table 3 'AST on F1' = 0.74.
-    e_alb_f        <- 1.04   ; label("Power exponent of ALB on F1: F_typical * (ALB / 39)^1.04 (unitless)")                                              # Lu 2019 Table 3 'ALB on F1' = 1.04 with ALB_ref = 39 g/L.
+    cov_race_asian_f <- 0.25   ; label("Linear effect of Asian race on F1: F_typical * (1 + 0.25 * RACE_ASIAN + cov_race_black_f * RACE_BLACK) (unitless)") # Lu 2019 Table 3 'Asian race on F1' = 0.25.
+    cov_race_black_f <- -0.433 ; label("Linear effect of Black race on F1; combined with Asian effect in race_f (unitless)")                              # Lu 2019 Table 3 'Black race on F1' = -0.433 (-43.3% vs Whites).
+    cov_ast_f        <- 0.74   ; label("Power exponent of log-AST on F1: F_typical * exp(0.74 * (log(AST) - 3.15)) (unitless)")                            # Lu 2019 Table 3 'AST on F1' = 0.74.
+    cov_alb_f        <- 1.04   ; label("Power exponent of ALB on F1: F_typical * (ALB / 39)^1.04 (unitless)")                                              # Lu 2019 Table 3 'ALB on F1' = 1.04 with ALB_ref = 39 g/L.
 
     # --- Inter-individual variability (Lu 2019 Table 3 IPV columns) ---
     # IPV reported as CV%; map to log-scale variance via omega^2 = log(CV^2 + 1)
@@ -286,17 +286,17 @@ Lu_2019_tacrolimus_industry_meta <- function() {
     form_pr <- 1 - FORM_TAC_IR
 
     # --- Derived covariate factors ---
-    ast_cl <- exp(e_ast_cl * (log(AST) - 3.15))
-    ast_vc <- exp(e_ast_vc * (log(AST) - 3.15))
-    ast_vp <- exp(e_ast_vp * (log(AST) - 3.15))
-    ast_f  <- exp(e_ast_f  * (log(AST) - 3.15))
-    alb_vc <- (ALB / 39) ^ e_alb_vc
-    alb_f  <- (ALB / 39) ^ e_alb_f
+    ast_cl <- exp(cov_ast_cl * (log(AST) - 3.15))
+    ast_vc <- exp(cov_ast_vc * (log(AST) - 3.15))
+    ast_vp <- exp(cov_ast_vp * (log(AST) - 3.15))
+    ast_f  <- exp(cov_ast_f  * (log(AST) - 3.15))
+    alb_vc <- (ALB / 39) ^ cov_alb_vc
+    alb_f  <- (ALB / 39) ^ cov_alb_f
 
-    race_cl <- 1 + e_race_asian_cl * RACE_ASIAN
-    race_f  <- 1 + e_race_asian_f * RACE_ASIAN + e_race_black_f * RACE_BLACK
-    sex_vc  <- 1 + e_sex_vc * SEXF
-    ka_form <- 1 - (1 - e_form_ka_pr) * form_pr
+    race_cl <- 1 + cov_race_asian_cl * RACE_ASIAN
+    race_f  <- 1 + cov_race_asian_f * RACE_ASIAN + cov_race_black_f * RACE_BLACK
+    sex_vc  <- 1 + cov_sex_vc * SEXF
+    ka_form <- 1 - (1 - cov_form_ka_pr) * form_pr
 
     # --- Individual PK parameters ---
     cl   <- exp(lcl + etalcl) * race_cl * ast_cl

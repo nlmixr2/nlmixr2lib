@@ -223,8 +223,8 @@ Francis_2021_medroxyprogesterone <- function() {
     lvc <- log(8910); label("Apparent volume of distribution V/F (L)") # Table 2: V = 8910 L (95% CI 7240-10500); NONMEM THETA(2) 8910
 
     # ---- Allometric exponents (fixed; Methods) ----------------------------
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on clearance (unitless)") # Methods: exponent fixed to 0.75 for clearance
-    e_wt_vc <- fixed(1); label("Allometric exponent on volume (unitless)") # Methods: exponent fixed to 1 for volumes of distribution
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on clearance (unitless)") # Methods: exponent fixed to 0.75 for clearance
+    cov_wt_vc <- fixed(1); label("Allometric exponent on volume (unitless)") # Methods: exponent fixed to 1 for volumes of distribution
 
     # ---- Absorption / release from the injection site ---------------------
     lka <- log(0.578 / 24); label("First-order absorption rate constant ka (1/h)") # Table 2: Ka = 0.578 1/day (95% CI 0.358-0.871); /24 to 1/h
@@ -234,11 +234,11 @@ Francis_2021_medroxyprogesterone <- function() {
     lkrel <- log(0.0193 / 24); label("Final release rate constant Krelease (1/h)") # Table 2: Krelease = 0.0193 1/day (95% CI 0.0168-0.0223); /24 to 1/h
 
     # ---- Drug-drug interactions (fractional effects; Table 2) -------------
-    e_conmed_nelfinavir_cl <- -0.158; label("Fractional effect of nelfinavir-based ART on CL/F (unitless)") # Table 2: Nelfinavir on CL = -15.8%; NONMEM THETA(9) -0.158
-    e_conmed_efv_cl <- 0.247; label("Fractional effect of efavirenz-based ART on CL/F (unitless)") # Table 2: Efavirenz on CL = +24.7% (95% CI 9.78-43.2); NONMEM THETA(10) 0.247
-    e_conmed_lpv_cl <- -0.287; label("Fractional effect of lopinavir/ritonavir-based ART on CL/F (unitless)") # Table 2: Lopinavir/r on CL = -28.7%; NONMEM THETA(12) -0.287
-    e_conmed_rif_efv_cl <- 0.524; label("Fractional effect of rifampicin/isoniazid antituberculosis treatment plus efavirenz on CL/F (unitless)") # Table 2: Anti-TB treatment + Efavirenz on CL = +52.4%; NONMEM THETA(13) 0.524
-    e_conmed_lpv_krel <- 1.07; label("Fractional effect of lopinavir/ritonavir-based ART on Krelease (unitless)") # Table 2: Lopinavir/r on Krelease = +107% (95% CI 54.5-184.2); NONMEM THETA(18) 1.07
+    cov_conmed_nelfinavir_cl <- -0.158; label("Fractional effect of nelfinavir-based ART on CL/F (unitless)") # Table 2: Nelfinavir on CL = -15.8%; NONMEM THETA(9) -0.158
+    cov_conmed_efv_cl <- 0.247; label("Fractional effect of efavirenz-based ART on CL/F (unitless)") # Table 2: Efavirenz on CL = +24.7% (95% CI 9.78-43.2); NONMEM THETA(10) 0.247
+    cov_conmed_lpv_cl <- -0.287; label("Fractional effect of lopinavir/ritonavir-based ART on CL/F (unitless)") # Table 2: Lopinavir/r on CL = -28.7%; NONMEM THETA(12) -0.287
+    cov_conmed_rif_efv_cl <- 0.524; label("Fractional effect of rifampicin/isoniazid antituberculosis treatment plus efavirenz on CL/F (unitless)") # Table 2: Anti-TB treatment + Efavirenz on CL = +52.4%; NONMEM THETA(13) 0.524
+    cov_conmed_lpv_krel <- 1.07; label("Fractional effect of lopinavir/ritonavir-based ART on Krelease (unitless)") # Table 2: Lopinavir/r on Krelease = +107% (95% CI 54.5-184.2); NONMEM THETA(18) 1.07
 
     # ---- Residual error ---------------------------------------------------
     propSd <- 0.177; label("Proportional residual error (fraction)") # Table 2: proportional error 17.7% (95% CI 16.5-18.9); NONMEM THETA(7) 0.177
@@ -320,12 +320,12 @@ Francis_2021_medroxyprogesterone <- function() {
     # arms).
     efv_only <- CONMED_EFV * (1 - CONMED_RIF)
     rif_efv <- CONMED_EFV * CONMED_RIF
-    cl <- exp(lcl + etalcl) * (WT / 62.5)^e_wt_cl *
-      (1 + e_conmed_nelfinavir_cl * CONMED_NELFINAVIR) *
-      (1 + e_conmed_efv_cl * efv_only) *
-      (1 + e_conmed_rif_efv_cl * rif_efv) *
-      (1 + e_conmed_lpv_cl * CONMED_LPV)
-    vc <- exp(lvc) * (WT / 62.5)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 62.5)^cov_wt_cl *
+      (1 + cov_conmed_nelfinavir_cl * CONMED_NELFINAVIR) *
+      (1 + cov_conmed_efv_cl * efv_only) *
+      (1 + cov_conmed_rif_efv_cl * rif_efv) *
+      (1 + cov_conmed_lpv_cl * CONMED_LPV)
+    vc <- exp(lvc) * (WT / 62.5)^cov_wt_vc
     kel <- cl / vc
 
     # Release from the injection site. The fast fraction frel enters the
@@ -338,7 +338,7 @@ Francis_2021_medroxyprogesterone <- function() {
     mtt <- exp(lmtt + iov_mtt)
     ntr <- exp(lntr)
     ktr <- (ntr + 1) / mtt
-    krel <- exp(lkrel + iov_krel) * (1 + e_conmed_lpv_krel * CONMED_LPV)
+    krel <- exp(lkrel + iov_krel) * (1 + cov_conmed_lpv_krel * CONMED_LPV)
 
     # podo(depot) is the un-scaled amount of the most recent injection and
     # tad(depot) the time since it; the input of earlier injections is not

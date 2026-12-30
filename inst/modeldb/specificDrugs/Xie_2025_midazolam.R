@@ -287,13 +287,13 @@ Xie_2025_midazolam <- function() {
     # The exponential alternative for the genotype effect is excluded:
     # 22.6 * exp(-0.405) = 15.07 L/h, not the reported 13.4 L/h.
     # ==================================================================
-    e_ast_cl <- -0.397
+    cov_ast_cl <- -0.397
     label("AST power exponent on midazolam CL (unitless)")                          # Table 2 Final Model: 'ASTon CL MDZ' = -0.397 (RSE 47%; bootstrap median -0.385, 95% CI -0.783 to -0.0151)
 
-    e_nr1i2_hom_cl <- -0.405
+    cov_nr1i2_hom_cl <- -0.405
     label("Fractional shift in midazolam CL for rs2461817 homozygous mutants (unitless)")  # Table 2 Final Model: 'rs2461817 on CL MDZ' = -0.405 (RSE 29%; bootstrap median -0.389, 95% CI -0.591 to -0.0659)
 
-    e_wt_cl_1ohm <- 1.58
+    cov_wt_cl_1ohm <- 1.58
     label("Body-weight power exponent on 1-OH-midazolam CL (unitless)")             # Table 2 Final Model: 'BWon CL 1-OH-MDZ' = 1.58 (RSE 30%; bootstrap median 1.54, 95% CI 0.52-2.58)
 
     # ==================================================================
@@ -362,13 +362,13 @@ Xie_2025_midazolam <- function() {
     # Midazolam CL carries a power AST term and a fractional genotype
     # shift; neither volume carries IIV or a covariate.
     # ------------------------------------------------------------------
-    ast_factor   <- (AST / ast_ref)^e_ast_cl
-    nr1i2_factor <- 1 + e_nr1i2_hom_cl * SNP_NR1I2_RS2461817_HOM
+    ast_factor   <- (AST / ast_ref)^cov_ast_cl
+    nr1i2_factor <- 1 + cov_nr1i2_hom_cl * SNP_NR1I2_RS2461817_HOM
 
     cl <- exp(lcl + etalcl) * ast_factor * nr1i2_factor
     vc <- exp(lvc)
 
-    cl_1ohm <- exp(lcl_1ohm + etalcl_1ohm) * (WT / wt_ref)^e_wt_cl_1ohm
+    cl_1ohm <- exp(lcl_1ohm + etalcl_1ohm) * (WT / wt_ref)^cov_wt_cl_1ohm
     vc_1ohm <- exp(lvc_1ohm)
 
     # Mass-unit formation fraction (see the molecular-weight note above).

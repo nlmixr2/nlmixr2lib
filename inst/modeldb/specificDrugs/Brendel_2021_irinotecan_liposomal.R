@@ -273,29 +273,29 @@ Brendel_2021_irinotecan_liposomal <- function() {
     # --- Covariate effects. The control stream codes every categorical effect
     #     as a factor (1 + THETA); Table 2 prints that factor, so each value
     #     below is the printed factor minus 1.
-    e_race_asian_cl <- 0.204
+    cov_race_asian_cl <- 0.204
     label("Fractional change in irinotecan clearance for Asian patients (unitless)") # Table 2, CL 'Asian race' = 1.204 (THETA(15))
-    e_form_naliri_prevsite_cl <- 0.515
+    cov_form_naliri_prevsite_cl <- 0.515
     label("Fractional change in irinotecan clearance for previous-site drug product (unitless)") # Table 2, CL 'Manufacturing site' = 1.515 (THETA(16))
-    e_sexf_cl <- -0.201
+    cov_sexf_cl <- -0.201
     label("Fractional change in irinotecan clearance for women (unitless)") # Table 2, CL 'Gender' = 0.799 (THETA(17))
-    e_conmed_oxaliplatin_cl <- 0.339
+    cov_conmed_oxaliplatin_cl <- 0.339
     label("Fractional change in irinotecan clearance with oxaliplatin (unitless)") # Table 2, CL 'Oxaliplatin administration' = 1.339 (THETA(18))
-    e_bsa_vc <- 0.573
+    cov_bsa_vc <- 0.573
     label("Power exponent of BSA/1.71 on irinotecan central volume (unitless)") # Table 2, V 'Body surface area' = (BSA/1.71)^0.573 (THETA(20))
-    e_form_naliri_prevsite_vc <- -0.128
+    cov_form_naliri_prevsite_vc <- -0.128
     label("Fractional change in irinotecan central volume for previous-site drug product (unitless)") # Table 2, V 'Manufacturing site' = 0.872 (THETA(21))
-    e_sexf_vc <- -0.114
+    cov_sexf_vc <- -0.114
     label("Fractional change in irinotecan central volume for women (unitless)") # Table 2, V 'Gender' = 0.886 (THETA(22))
-    e_form_naliri_prevsite_clrat_sn38_delayed <- 0.376
+    cov_form_naliri_prevsite_clrat_sn38_delayed <- 0.376
     label("Fractional change in the delayed-pathway ratio FR2 for previous-site drug product (unitless)") # Table 2, delayed fraction 'Manufacturing site' = 1.376 (THETA(19))
-    e_tbili_cl_sn38 <- -0.266
+    cov_tbili_cl_sn38 <- -0.266
     label("Power exponent of bilirubin/0.41 mg/dL on SN-38 clearance (unitless)") # Table 2, SN-38 CL 'Bilirubin' = (BIL/0.41)^-0.266 (THETA(11))
-    e_crcl_cl_sn38 <- 0.25
+    cov_crcl_cl_sn38 <- 0.25
     label("Power exponent of CrCL/85.04 mL/min on SN-38 clearance (unitless)") # Table 2, SN-38 CL 'Creatinine clearance' = (CrCL/85.04)^0.25 (THETA(12))
-    e_sexf_cl_sn38 <- -0.198
+    cov_sexf_cl_sn38 <- -0.198
     label("Fractional change in SN-38 clearance for women (unitless)") # Table 2, SN-38 CL 'Gender' = 0.802 (THETA(13))
-    e_conmed_oxaliplatin_cl_sn38 <- -0.344
+    cov_conmed_oxaliplatin_cl_sn38 <- -0.344
     label("Fractional change in SN-38 clearance with oxaliplatin (unitless)") # Table 2, SN-38 CL 'Oxaliplatin administration' = 0.656 (THETA(14))
 
     # --- Inter-individual variability (variances; Table 2 'IIV (% CV)' column,
@@ -324,25 +324,25 @@ Brendel_2021_irinotecan_liposomal <- function() {
 
     # 2. Individual parameters (control stream $PK)
     cl <- exp(lcl + etalcl) *
-      (1 + e_race_asian_cl * RACE_ASIAN) *
-      (1 + e_form_naliri_prevsite_cl * FORM_NALIRI_PREVSITE) *
-      (1 + e_sexf_cl * SEXF) *
-      (1 + e_conmed_oxaliplatin_cl * CONMED_OXALIPLATIN)
+      (1 + cov_race_asian_cl * RACE_ASIAN) *
+      (1 + cov_form_naliri_prevsite_cl * FORM_NALIRI_PREVSITE) *
+      (1 + cov_sexf_cl * SEXF) *
+      (1 + cov_conmed_oxaliplatin_cl * CONMED_OXALIPLATIN)
     vc <- exp(lvc + etalvc) *
-      (BSA / 1.71)^e_bsa_vc *
-      (1 + e_form_naliri_prevsite_vc * FORM_NALIRI_PREVSITE) *
-      (1 + e_sexf_vc * SEXF)
+      (BSA / 1.71)^cov_bsa_vc *
+      (1 + cov_form_naliri_prevsite_vc * FORM_NALIRI_PREVSITE) *
+      (1 + cov_sexf_vc * SEXF)
     q <- exp(lq)
     vp <- exp(lvp)
     clrat_sn38_direct <- exp(lclrat_sn38_direct + etalclrat_sn38_direct)
     clrat_sn38_delayed <- exp(lclrat_sn38_delayed + etalclrat_sn38_delayed) *
-      (1 + e_form_naliri_prevsite_clrat_sn38_delayed * FORM_NALIRI_PREVSITE)
+      (1 + cov_form_naliri_prevsite_clrat_sn38_delayed * FORM_NALIRI_PREVSITE)
     ktr <- exp(lktr + etalktr)
     cl_sn38 <- exp(lcl_sn38 + etalcl_sn38) *
-      (tbili_mgdl / 0.41)^e_tbili_cl_sn38 *
-      (CRCL / 85.04)^e_crcl_cl_sn38 *
-      (1 + e_sexf_cl_sn38 * SEXF) *
-      (1 + e_conmed_oxaliplatin_cl_sn38 * CONMED_OXALIPLATIN)
+      (tbili_mgdl / 0.41)^cov_tbili_cl_sn38 *
+      (CRCL / 85.04)^cov_crcl_cl_sn38 *
+      (1 + cov_sexf_cl_sn38 * SEXF) *
+      (1 + cov_conmed_oxaliplatin_cl_sn38 * CONMED_OXALIPLATIN)
 
     # SN-38 shares the irinotecan central volume ('VCM = VCP'); the Methods
     # state this was needed to prevent identifiability issues.

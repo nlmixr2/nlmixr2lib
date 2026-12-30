@@ -73,8 +73,8 @@ The per-parameter origin is also recorded as an in-file comment in
 | `V3/F = 916 L` (fixed) | `lvp <- fixed(log(916))` | Table 2 final-model column (asterisk = fixed; Methods text: "V3/F was fixed as the estimate from the healthy Chinese volunteer group") |
 | `Ka = 0.419 1/h` | `lka <- log(0.419)` | Table 2 final-model column |
 | `ALAG1 = 0.404 h` | `ltlag <- log(0.404)` | Table 2 final-model column |
-| `CL_SubPop = theta7 = 0.562` (multiplicative ratio patient/healthy) | `e_dis_healthy_cl <- 1 / 0.562 = 1.78` | Table 2 final-model column; re-expressed as healthy/patient ratio for the canonical DIS_HEALTHY = 1 orientation |
-| `CL_ALT = theta8 = -0.0237` (ALT exponent in patient CL/F) | `e_alt_cl <- -0.0237` | Table 2 final-model column |
+| `CL_SubPop = theta7 = 0.562` (multiplicative ratio patient/healthy) | `cov_dis_healthy_cl <- 1 / 0.562 = 1.78` | Table 2 final-model column; re-expressed as healthy/patient ratio for the canonical DIS_HEALTHY = 1 orientation |
+| `CL_ALT = theta8 = -0.0237` (ALT exponent in patient CL/F) | `cov_alt_cl <- -0.0237` | Table 2 final-model column |
 | `Eq. 10`: `CL/F = theta1 * theta7^SubPop * Exp(ALT/40 * theta8)^SubPop * eta` | re-expressed with SubPop = 1 - DIS_HEALTHY | Paper p.284 Eq. 10 (final-model regression) |
 | `Eq. 11 - 15`: `V2/F`, `Q/F`, `V3/F`, `Ka`, `ALAG1` with multiplicative eta | identity-mapped to `exp(l<param> + etal<param>)` | Paper p.284 Eqs. 11 - 15 |
 | `CL-IIV = 46.6% CV` | `etalcl ~ 0.1965` (= log(0.466^2 + 1)) | Table 2 final-model column (Methods: IIV expressed exponentially) |
@@ -329,8 +329,8 @@ and the simulated steady-state troughs at 1.5 mg q12h fall within that range.
   model file re-parameterises the typical CL/F as the patient typical
   (`lcl = log(32.8 * 0.562) = log(18.4)`, i.e. the paper's reported
   "patient CL/F = 18.4 L/h" at ALT = 0) and introduces the multiplicative
-  factor `e_dis_healthy_cl = 1 / 0.562 = 1.78` for the healthy direction.
-  The ALT exponent `e_alt_cl = -0.0237` is gated on `(1 - DIS_HEALTHY)` so it
+  factor `cov_dis_healthy_cl = 1 / 0.562 = 1.78` for the healthy direction.
+  The ALT exponent `cov_alt_cl = -0.0237` is gated on `(1 - DIS_HEALTHY)` so it
   contributes only in the transplant cohort. This is mathematically identical
   to Lu 2015 Eq. 10; only the orientation of the typical-vs-deviation parameters
   changes.

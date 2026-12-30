@@ -87,14 +87,14 @@ same location.
 | `lfdepot_tab2` | 0.857 (fixed) | Table 2; Methods |
 | `lfdepot_tab3` | 0.843 | Table 2 |
 | `lfdepot_mix25`, `lfdepot_mix30` | 0.831, 0.813 (fixed) | Table 2 |
-| `e_wt_cl`, `e_wt_vc`, `e_wt_vp` | 0.75, 1, 1 (fixed) | Table 2; footnote equations (WT/64.0) |
-| `e_sexf_cl` | log(0.874) | Table 2, 'Effect of sex'; footnote (1 = female) |
-| `e_race_japanese_cl` | log(0.868) | Table 2, 'Effect of ethnicity'; footnote (1 = Japanese) |
-| `e_cld_cl`, `e_cld_vc` | log(0.870), log(1.46) | Table 2, 'Effect of subject population'; footnote (1 = CLD patient) |
+| `cov_wt_cl`, `cov_wt_vc`, `cov_wt_vp` | 0.75, 1, 1 (fixed) | Table 2; footnote equations (WT/64.0) |
+| `cov_sexf_cl` | log(0.874) | Table 2, 'Effect of sex'; footnote (1 = female) |
+| `cov_race_japanese_cl` | log(0.868) | Table 2, 'Effect of ethnicity'; footnote (1 = Japanese) |
+| `cov_cld_cl`, `cov_cld_vc` | log(0.870), log(1.46) | Table 2, 'Effect of subject population'; footnote (1 = CLD patient) |
 | `lktr` (KM) | 0.0320 /h | Table 2 |
 | `lkout` (KL) | 0.00863 /h | Table 2 |
 | `lslope` (SLOP) | 9.08 mL/ug | Table 2 |
-| `e_cps_ge9_slope` | log(1.69) | Table 2, 'Effect of CPS >= 9'; footnote (CPS2) |
+| `cov_cps_ge9_slope` | log(1.69) | Table 2, 'Effect of CPS >= 9'; footnote (CPS2) |
 | `lrbase` (PLT0) | 3.92 x 10^4/uL | Table 2 |
 | `etalcl`, `etalvc`, `etalka` | 0.0880, 0.104, 0.169 | Table 2, PK variances |
 | `etalktr`, `etalkout`, `etalslope`, `etalrbase` | 0.109, 0.423, 0.287, 0.0703 | Table 2, PD variances |

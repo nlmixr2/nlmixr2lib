@@ -103,8 +103,8 @@ naming its source location. They are collected here for review.
 | `ld1` (absorption duration D1) | 0.0624 h | Table 4 (RSE 28.6%) |
 | `lktr` (transit rate TR) | 13.0 1/h | Table 4 (RSE 6.4%) |
 | `lcl` (`CL/F`, extensive metabolizer) | 958 L/h | Table 4 `CL/F_EM` (RSE 10.3%) |
-| `e_cyp2c9im_as15_lcl` | `log(531/958) = -0.5901` | Table 4 `CL/F_IM_1.5` = 531 L/h (RSE 23.0%) |
-| `e_cyp2c9pmim_as10_lcl` | `log(343/958) = -1.0271` | Table 4 `CL/F_PM_IM_1.0` = 343 L/h (RSE 24.8%) |
+| `cov_cyp2c9im_as15_lcl` | `log(531/958) = -0.5901` | Table 4 `CL/F_IM_1.5` = 531 L/h (RSE 23.0%) |
+| `cov_cyp2c9pmim_as10_lcl` | `log(343/958) = -1.0271` | Table 4 `CL/F_PM_IM_1.0` = 343 L/h (RSE 24.8%) |
 | `lvc` (`Vc/F`) | 49.7 L | Table 4 (RSE 5.9%) |
 | `lq` (`Qp1/F`) | 18.9 L/h | Table 4 (RSE 4.0%) |
 | `lvp` (`Vp1/F`) | 243 L | Table 4 (RSE 3.6%) |
@@ -113,8 +113,8 @@ naming its source location. They are collected here for review.
 | `lf1` (test-formulation relative F) | 82.8% | Table 4 `F1` (RSE 5.4%) |
 | `lq_liver` (liver plasma flow) | 55 L/h, **fixed** | Fig. 1 caption; Sect. 3.3.3 |
 | `lv_liver` (liver volume) | 1.5 L, **fixed** | Fig. 1 caption; Sect. 3.3.3 |
-| `e_wt_cl` (TBW exponent on `CL/F`) | 1.34 | Table 4 (RSE 35.1%) |
-| `e_age_q` (age exponent on `Qp1/F`) | 0.348 | Table 4 (RSE 32.3%) |
+| `cov_wt_cl` (TBW exponent on `CL/F`) | 1.34 | Table 4 (RSE 35.1%) |
+| `cov_age_q` (age exponent on `Qp1/F`) | 0.348 | Table 4 (RSE 32.3%) |
 | TBW centring value | 77.3 kg (cohort **mean**) | Sect. 3.3.2 equation; Table 1 |
 | Age centring value | 29.0 years (cohort **median**) | Sect. 3.3.2 equation; Table 1 |
 | IIV `D1` / `CL/F` / `Vc/F` / `F1` | 226 / 57.3 / 28.5 / 34.1 CV% | Table 4, footnote a |

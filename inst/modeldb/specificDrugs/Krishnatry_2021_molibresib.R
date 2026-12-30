@@ -194,9 +194,9 @@ Krishnatry_2021_molibresib <- function() {
     # ------------------------------------------------------------------
     # Covariate effects. Table 3; reference values from Text S2.
     # ------------------------------------------------------------------
-    e_wt_vc <- 0.717
+    cov_wt_vc <- 0.717
     label("Power exponent of body weight on V1/F and mV1/F, normalised at 70 kg (unitless)") # Table 3 'WT on V1/F and mV1/F' 0.717 (RSE 5.70%, 95% CI 0.637-0.796)
-    e_ast_cl_gsk3529246 <- -0.194
+    cov_ast_cl_gsk3529246 <- -0.194
     label("Power exponent of AST on GSK3529246 clearance, normalised at 28 U/L (unitless)") # Table 3 'AST on mCL/F' -0.194 (RSE 34.3%, 95% CI -0.324 to -0.0635)
 
     # ------------------------------------------------------------------
@@ -228,13 +228,13 @@ Krishnatry_2021_molibresib <- function() {
 
   model({
     # Covariate terms (Text S2 $PK)
-    cov_wt_vc <- (WT / 70)^e_wt_vc
-    cov_ast_cl_gsk3529246 <- (AST / 28)^e_ast_cl_gsk3529246
+    mult_wt_vc <- (WT / 70)^cov_wt_vc
+    mult_ast_cl_gsk3529246 <- (AST / 28)^cov_ast_cl_gsk3529246
 
     # Molibresib individual parameters
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl)
-    vc <- exp(lvc + etalvc) * cov_wt_vc
+    vc <- exp(lvc + etalvc) * mult_wt_vc
     q_liver <- exp(lq_liver)
     v_liver <- exp(lv_liver)
     q <- exp(lq)
@@ -247,8 +247,8 @@ Krishnatry_2021_molibresib <- function() {
 
     # GSK3529246 individual parameters
     ktr_gsk3529246 <- exp(lktr_gsk3529246 + etalktr_gsk3529246)
-    cl_gsk3529246 <- exp(lcl_gsk3529246 + etalcl_gsk3529246) * cov_ast_cl_gsk3529246
-    vc_gsk3529246 <- exp(lvc_gsk3529246 + etalvc_gsk3529246) * cov_wt_vc
+    cl_gsk3529246 <- exp(lcl_gsk3529246 + etalcl_gsk3529246) * mult_ast_cl_gsk3529246
+    vc_gsk3529246 <- exp(lvc_gsk3529246 + etalvc_gsk3529246) * mult_wt_vc
     q_gsk3529246 <- exp(lq_gsk3529246)
     vp_gsk3529246 <- exp(lvp_gsk3529246)
 

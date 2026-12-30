@@ -55,7 +55,7 @@ Yu_2022_crohns_cdai150_mbma <- function() {
       units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "TRIAL-ARM-LEVEL, not subject-level. Enters as (SCORE_CDAI / 303.19)^e_score_cdai_emax on every drug effect (DataSheet 2 Equation 12). 303.19 is the mean of the arm baseline CDAI over the 'CDAI150' sheet of the deposited analysis dataset, with missing arm values replaced by the median arm value as Methods 'Available Data' describes (the model code normalises by mean(<sheet>$CDAI)). The paper's typical simulated trial has a baseline CDAI of 306.75 (Results 'Model Simulation'; Table 1 'Total' row). Units: 0-600.",
+      notes = "TRIAL-ARM-LEVEL, not subject-level. Enters as (SCORE_CDAI / 303.19)^cov_score_cdai_emax on every drug effect (DataSheet 2 Equation 12). 303.19 is the mean of the arm baseline CDAI over the 'CDAI150' sheet of the deposited analysis dataset, with missing arm values replaced by the median arm value as Methods 'Available Data' describes (the model code normalises by mean(<sheet>$CDAI)). The paper's typical simulated trial has a baseline CDAI of 306.75 (Results 'Model Simulation'; Table 1 'Total' row). Units: 0-600.",
       source_name = "CDAI (DataSheet 1 column; DataSheet 2 model code)"
     ),
     CRP = list(
@@ -63,7 +63,7 @@ Yu_2022_crohns_cdai150_mbma <- function() {
       units = "mg/dL",
       type = "continuous",
       reference_category = NULL,
-      notes = "TRIAL-ARM-LEVEL, baseline only. Enters as (CRP / 1.688)^e_crp_emax on every drug effect (DataSheet 2 Equation 12); 1.688 is the mean arm baseline CRP over the 'CDAI150' sheet of the deposited analysis dataset with missing arm values replaced by the median arm value. UNITS: Methods 'Data Development' states CRP was standardised to mg/L, but every value in Table 1 (arm means 0.67-2.98) and in the dataset is on the mg/dL scale typical of moderate-to-severe Crohn's disease trials; supply CRP in the same unit as the reference value. The power form is scale-free only when column and reference share a unit. The paper's typical simulated trial has a baseline CRP of 1.67.",
+      notes = "TRIAL-ARM-LEVEL, baseline only. Enters as (CRP / 1.688)^cov_crp_emax on every drug effect (DataSheet 2 Equation 12); 1.688 is the mean arm baseline CRP over the 'CDAI150' sheet of the deposited analysis dataset with missing arm values replaced by the median arm value. UNITS: Methods 'Data Development' states CRP was standardised to mg/L, but every value in Table 1 (arm means 0.67-2.98) and in the dataset is on the mg/dL scale typical of moderate-to-severe Crohn's disease trials; supply CRP in the same unit as the reference value. The power form is scale-free only when column and reference share a unit. The paper's typical simulated trial has a baseline CRP of 1.67.",
       source_name = "CRP (DataSheet 1 column; DataSheet 2 model code)"
     ),
     N_ARM = list(
@@ -332,11 +332,11 @@ Yu_2022_crohns_cdai150_mbma <- function() {
     # exp(k), so the printed 0.11 is the rate itself.
 
     # ---- Covariate effects (power form, Equation 12) -----------------------
-    e_score_cdai_emax <- -5.22
+    cov_score_cdai_emax <- -5.22
     label("Power exponent on baseline CDAI over its dataset mean, on every drug effect (unitless)")
     # Supplementary Table 2 and main-text Table 2 row 'Covariate: Baseline
     # CDAI' = -5.22 (95% CI -7.90, -2.54).
-    e_crp_emax <- 0.51
+    cov_crp_emax <- 0.51
     label("Power exponent on baseline CRP over its dataset mean, on every drug effect (unitless)")
     # Supplementary Table 2 and main-text Table 2 row 'Covariate: Baseline
     # CRP' = 0.51 (95% CI 0.20, 0.83).
@@ -426,8 +426,8 @@ Yu_2022_crohns_cdai150_mbma <- function() {
 
   model({
     # Equation 12: every drug effect is scaled by the arm's covariates.
-    covEff <- (SCORE_CDAI / 303.19)^e_score_cdai_emax *
-      (CRP / 1.688)^e_crp_emax
+    covEff <- (SCORE_CDAI / 303.19)^cov_score_cdai_emax *
+      (CRP / 1.688)^cov_crp_emax
 
     # Equation 3, JAK inhibitors only (CLASS == 5 in the model code).
     onsetJak <- 1 - exp(-exp(lkdrug_jak) * time)

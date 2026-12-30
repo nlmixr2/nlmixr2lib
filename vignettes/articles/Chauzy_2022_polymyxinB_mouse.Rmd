@@ -72,14 +72,14 @@ str(mod$population)
 | `lknet` (knet) | 0.594 1/h | Table 2 |
 | `log10_cfumax` (Bmax) | 8.00 log10 CFU/thigh | Table 2 |
 | `slope` (kslope,med) | 1.00 | Table 2 |
-| `e_inoc_slope` (kinoc) | -0.194 | Table 2 |
+| `cov_inoc_slope` (kinoc) | -0.194 | Table 2 |
 | `lgamma` (gamma) | 0.162 | Table 2 |
 | `addSd_log_cfu` | sqrt(1.63) = 1.277 log10 CFU/thigh | Table 2 (sigma = 1.63, read as a variance; see Assumptions) |
 | Saturable SC absorption, 2 compartments, linear elimination | n/a | Results, "Polymyxin B Pharmacokinetics Study"; Figure 1 |
 | `Cu <- fu * Cc` | n/a | Results: binding concentration independent, fu used for unbound fitting |
 | `d/dt(bact) <- knet * (1 - bact/bmax) * bact - kpmb * bact` | n/a | Equations 1-2 |
 | `kpmb <- kslope * Cu^gamma` | n/a | Equation 5 |
-| `kslope <- slope + e_inoc_slope * (INOC_NOMINAL_LOG10CFU_THIGH - 6)` | n/a | Equation 6 |
+| `kslope <- slope + cov_inoc_slope * (INOC_NOMINAL_LOG10CFU_THIGH - 6)` | n/a | Equation 6 |
 | `bact(0) <- 10^INOC_LOG10CFU_THIGH` at infection | n/a | not printed; see Assumptions and the Figure 3 check below |
 
 # Virtual cohort
@@ -307,7 +307,7 @@ here from the packaged parameter values:
 th <- mod$theta
 conc <- c(0.5, 1, 2, 3, 4)
 ikhl <- t(sapply(5:7, function(inoc) {
-  kslope <- th[["slope"]] + th[["e_inoc_slope"]] * (inoc - 6)
+  kslope <- th[["slope"]] + th[["cov_inoc_slope"]] * (inoc - 6)
   log(2) / (kslope * conc^exp(th[["lgamma"]])) * 60
 }))
 dimnames(ikhl) <- list(c("1e5", "1e6", "1e7"), paste(conc, "mg/L"))
@@ -317,8 +317,8 @@ knitr::kable(round(ikhl), caption = "Initial killing half-lives (min), model")
 stopifnot(all(round(ikhl) == table3))
 # Results: kslope falls from 1.19 to 0.81 between 5 and 7 log10 CFU/thigh.
 stopifnot(
-  round(th[["slope"]] - th[["e_inoc_slope"]], 2) == 1.19,
-  round(th[["slope"]] + th[["e_inoc_slope"]], 2) == 0.81
+  round(th[["slope"]] - th[["cov_inoc_slope"]], 2) == 1.19,
+  round(th[["slope"]] + th[["cov_inoc_slope"]], 2) == 0.81
 )
 # Discussion: kPMB = 1.25 1/h at 1e6 CFU/thigh and 4 mg/L.
 stopifnot(round(th[["slope"]] * 4^exp(th[["lgamma"]]), 2) == 1.25)

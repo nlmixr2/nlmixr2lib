@@ -95,7 +95,7 @@ Wang_2019_oral1cmt_covariate <- function() {
         "THETA(1) = 15 L/h is the typical clearance of a 70 kg WOMAN. To keep",
         "the canonical 1 = female orientation while preserving the published",
         "coefficient verbatim, the effect is applied as",
-        "(1 + e_sexf_cl * (1 - SEXF)). This is the ratified construction used",
+        "(1 + cov_sexf_cl * (1 - SEXF)). This is the ratified construction used",
         "by Bajaj_2017_nivolumab.R and Wada_2023_sparsentan.R for",
         "male-indicator sources with a female reference subject. Men clear the",
         "drug 30% more slowly than women in this simulation.",
@@ -156,11 +156,11 @@ Wang_2019_oral1cmt_covariate <- function() {
     lcl <- fixed(log(15)); label("Clearance of a 70 kg woman (L/h)") # Table 1 set A CL = 15 L/h; control stream $THETA 15 ;[CL, L/h]. Female reference: TVCL reduces to THETA(1) when SEX = 0 and WT = 70.
     lvc <- fixed(log(100)); label("Central volume of distribution of a 70 kg subject (L)") # Table 1 V = 100 L, shared by all five sets; control stream $THETA 100 ;[V, L]
 
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Power of body weight on clearance (unitless)") # Table 1 beta1 'Weight influence on CL' = 0.75; control stream $THETA 0.75 ;[CLWT], applied as CLWT=(WT/70)**THETA(4)
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Power of body weight on central volume (unitless)") # Table 1 beta2 'Weight influence on V' = 1; control stream $THETA 1.0 ;[VWT], applied as VWT=(WT/70)**THETA(6)
-    e_sexf_cl <- fixed(-0.3)
+    cov_sexf_cl <- fixed(-0.3)
     label("Fractional change in clearance in MEN relative to women (unitless)") # Table 1 alpha 'Sex influence on CL', 'Male: -0.3, female: 0'; control stream $THETA -0.3 ;[CLSEX], applied as (1 + CLSEX*SEX) with SEX = 1 for men
 
     # Table 1 gives the BSV variances directly as 0.04 (annotated '20% CV'),
@@ -185,9 +185,9 @@ Wang_2019_oral1cmt_covariate <- function() {
     # with CLWT=(WT/70)**THETA(4) and SEX the MALE indicator. SEXF is the
     # canonical female indicator, so the male indicator is (1 - SEXF) and the
     # published -0.3 coefficient is preserved verbatim.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (1 + e_sexf_cl * (1 - SEXF))
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (1 + cov_sexf_cl * (1 - SEXF))
     # Control stream: TVV=THETA(2)*VWT, V=TVV*EXP(ETA(2)), VWT=(WT/70)**THETA(6).
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     kel <- cl / vc
 
     # NONMEM ADVAN2 TRANS2: depot is compartment 1, central is compartment 2.

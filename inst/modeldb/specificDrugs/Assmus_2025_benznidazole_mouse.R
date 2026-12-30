@@ -64,7 +64,7 @@ Assmus_2025_benznidazole_mouse <- function() {
       notes = paste(
         "Carried on every record (not only dose rows) so the power",
         "covariate function on KA can be evaluated at observation times.",
-        "Enters as (DOSE_BZN_MGKG / 30)^e_dose_ka with the reference set to",
+        "Enters as (DOSE_BZN_MGKG / 30)^cov_dose_ka with the reference set to",
         "the 30 mg/kg median dose of the satellite PK study (Methods,",
         "'Population pharmacokinetic analysis'). Dose levels studied:",
         "10, 30 and 100 mg/kg in the satellite PK study; 10, 20, 30, 50 and",
@@ -154,8 +154,8 @@ Assmus_2025_benznidazole_mouse <- function() {
     # (exponent 0.75) and volume of distribution (exponent 1), centered on
     # the median weight of mice in the satellite PK study (19.4 g)."
     # -------------------------------------------------------------------
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F (unitless)")   # Methods, 'Population pharmacokinetic analysis'; S1 Code TVCL exponent 0.75
-    e_wt_vc <- fixed(1.0);  label("Allometric exponent on Vc/F (unitless)")   # Methods, 'Population pharmacokinetic analysis'; S1 Code TVV2 exponent 1.00
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F (unitless)")   # Methods, 'Population pharmacokinetic analysis'; S1 Code TVCL exponent 0.75
+    cov_wt_vc <- fixed(1.0);  label("Allometric exponent on Vc/F (unitless)")   # Methods, 'Population pharmacokinetic analysis'; S1 Code TVV2 exponent 1.00
 
     # -------------------------------------------------------------------
     # Dose effect on absorption (the only covariate retained in the final
@@ -165,7 +165,7 @@ Assmus_2025_benznidazole_mouse <- function() {
     # and 100 mg/kg respectively (Results, 'Pharmacokinetics of
     # benznidazole'). A dose effect on CL/F was screened but NOT retained.
     # -------------------------------------------------------------------
-    e_dose_ka <- -0.775; label("Power exponent of (dose / 30 mg/kg) on the absorption rate constant (unitless)")  # Table 2: theta_Dose = -0.775 (RSE 13.3 pct, 95 pct CI -0.977 to -0.583); S1 Code $THETA 5
+    cov_dose_ka <- -0.775; label("Power exponent of (dose / 30 mg/kg) on the absorption rate constant (unitless)")  # Table 2: theta_Dose = -0.775 (RSE 13.3 pct, 95 pct CI -0.977 to -0.583); S1 Code $THETA 5
 
     # -------------------------------------------------------------------
     # Inter-individual variability. S1 Code $OMEGA gives the variances
@@ -218,18 +218,18 @@ Assmus_2025_benznidazole_mouse <- function() {
     # coefficients.
     # -------------------------------------------------------------------
     logite0_cure_auc <- -2.170;  label("Logit of the cure probability at zero cumulative AUC (unitless)")            # Table 4, AUCinf column: Intercept = -2.170 (SE 0.566)
-    e_auc_cure       <- 0.0033;  label("Log-odds of parasitological cure per cumulative plasma AUC (1/(ug*h/mL))")      # Table 4, AUCinf column: LogOdds = 0.0033 (SE 0.0006); odds increase 0.33 pct per unit
+    cov_auc_cure       <- 0.0033;  label("Log-odds of parasitological cure per cumulative plasma AUC (1/(ug*h/mL))")      # Table 4, AUCinf column: LogOdds = 0.0033 (SE 0.0006); odds increase 0.33 pct per unit
     logite0_cure_tmic <- -1.859; label("Logit of the cure probability at zero time above IC90 (unitless)")           # Table 4, T>IC90 column: Intercept = -1.859 (SE 0.521)
-    e_tmic_cure      <- 1.497;   label("Log-odds of parasitological cure per day above the plasma IC90 (1/day)")             # Table 4, T>IC90 column: LogOdds = 1.497 (SE 0.289); odds increase 347 pct per day
+    cov_tmic_cure      <- 1.497;   label("Log-odds of parasitological cure per day above the plasma IC90 (1/day)")             # Table 4, T>IC90 column: LogOdds = 1.497 (SE 0.289); odds increase 347 pct per day
   })
 
   model({
     # 1. Individual parameters. Allometry is centred on the 19.4 g median
     #    satellite-PK mouse; the dose effect on KA is centred on the
     #    30 mg/kg median satellite-PK dose.
-    ka <- exp(lka) * (DOSE_BZN_MGKG / 30)^e_dose_ka
-    cl <- exp(lcl + etalcl) * (WT / 0.0194)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 0.0194)^e_wt_vc
+    ka <- exp(lka) * (DOSE_BZN_MGKG / 30)^cov_dose_ka
+    cl <- exp(lcl + etalcl) * (WT / 0.0194)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 0.0194)^cov_wt_vc
 
     # 2. Micro-constant
     kel <- cl / vc
@@ -256,8 +256,8 @@ Assmus_2025_benznidazole_mouse <- function() {
 
     # 7. Exposure-response (Equation 1). Two parallel univariate logistic
     #    models for the probability of sterile parasitological cure.
-    pcure_auc  <- expit(logite0_cure_auc  + e_auc_cure  * auc_total)
-    pcure_tmic <- expit(logite0_cure_tmic + e_tmic_cure * t_above_mic)
+    pcure_auc  <- expit(logite0_cure_auc  + cov_auc_cure  * auc_total)
+    pcure_tmic <- expit(logite0_cure_tmic + cov_tmic_cure * t_above_mic)
 
     # 8. Residual error: additive on the natural-log concentration scale.
     Cc ~ lnorm(expSd)

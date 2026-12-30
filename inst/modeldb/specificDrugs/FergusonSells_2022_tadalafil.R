@@ -158,18 +158,18 @@ FergusonSells_2022_tadalafil <- function() {
     # CL = 3.23 * (1 - 0.418) = 1.88 L/h, the value Table 2 prints as
     # 'Not taking bosentan (calculated)'.
     lcl <- log(3.23); label("Apparent clearance CL/F in patients taking bosentan (L/h)") # Table 2: 'Patients taking bosentan' 3.23 L/h (%SEE 4.03)
-    e_conmed_bosentan_cl <- -0.418; label("Fractional change in CL/F in patients NOT taking bosentan (unitless)") # Table 2: 'Effect of non-bosentan' -0.418 (%SEE 7.87)
+    cov_conmed_bosentan_cl <- -0.418; label("Fractional change in CL/F in patients NOT taking bosentan (unitless)") # Table 2: 'Effect of non-bosentan' -0.418 (%SEE 7.87)
 
     # Apparent volume, linear in weight with a 70 kg reference (Table 2
     # footnote d).
     lvc <- log(88.1); label("Apparent volume of distribution V/F for a 70 kg patient (L)") # Table 2: 'V/F 70 kg patient' 88.1 L (%SEE 4.97)
-    e_wt_vc <- fixed(1); label("Power exponent of body weight (/70 kg) on V/F (unitless)") # Table 2: 'Effect of weight' 1 fixed
+    cov_wt_vc <- fixed(1); label("Power exponent of body weight (/70 kg) on V/F (unitless)") # Table 2: 'Effect of weight' 1 fixed
 
     # Bioavailability: F = TVF * (DOSE/16.27)^EffDoseF * (AGEE/52.4)^EffAgeF
     # with TVF fixed to 1 (Table 2 footnote e).
     lfdepot <- fixed(log(1)); label("Typical relative bioavailability F at 16.27 mg and 52.4 years (fraction)") # Table 2: 'F' 1 fixed
-    e_dose_fdepot <- -0.227; label("Power exponent of dose (/16.27 mg) on F (unitless)") # Table 2: 'Effect of dose (continuous) on F' -0.227 (%SEE 12.6)
-    e_age_fdepot <- 0.100; label("Power exponent of age (/52.4 years) on F (unitless)") # Table 2: 'Effect of age on F' 0.100 (%SEE 45.6)
+    cov_dose_fdepot <- -0.227; label("Power exponent of dose (/16.27 mg) on F (unitless)") # Table 2: 'Effect of dose (continuous) on F' -0.227 (%SEE 12.6)
+    cov_age_fdepot <- 0.100; label("Power exponent of age (/52.4 years) on F (unitless)") # Table 2: 'Effect of age on F' 0.100 (%SEE 45.6)
 
     # IIV. Table 2 footnote b reports IIV as the log-normal CV,
     # 100% * sqrt(exp(omega^2) - 1), so omega^2 = log(1 + CV^2). The CL/F-V/F
@@ -189,14 +189,14 @@ FergusonSells_2022_tadalafil <- function() {
   model({
     # 1. Derived covariate terms
     # Relative bioavailability (Table 2 footnote e)
-    fdepot <- exp(lfdepot) * (DOSE / 16.27)^e_dose_fdepot * (AGE / 52.4)^e_age_fdepot
+    fdepot <- exp(lfdepot) * (DOSE / 16.27)^cov_dose_fdepot * (AGE / 52.4)^cov_age_fdepot
 
     # 2. Individual PK parameters
     ka <- exp(lka + etalka)
     # CL = TVCL * BOS + TVCL * (1 + EffNoBos) * (1 - BOS) (Table 2 footnote c)
-    cl <- exp(lcl + etalcl) * (1 + e_conmed_bosentan_cl * (1 - CONMED_BOSENTAN))
+    cl <- exp(lcl + etalcl) * (1 + cov_conmed_bosentan_cl * (1 - CONMED_BOSENTAN))
     # V = TVV * (WT / 70)^EffWt (Table 2 footnote d)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     # 3. Micro-constants
     kel <- cl / vc

@@ -129,13 +129,13 @@ Altcheh_2014_benznidazole <- function() {
     # V/F = b0 + b1 * WT with a NEGATIVE intercept, so b0 is the signed
     # bare vc_int (l<param> cannot carry a negative value).
     vc_int <- -5.73; label("Intercept b0 of the linear V/F-weight relationship; signed (L)") # Altcheh 2014 Table 2: b0 = -5.73 [95% CI -8.106; -2.999]
-    e_wt_vc <- 0.707; label("Linear additive effect of WT on V/F; per kg body weight (L/kg)") # Altcheh 2014 Table 2: b1 = 0.707 [95% CI 0.632; 0.802]
+    cov_wt_vc <- 0.707; label("Linear additive effect of WT on V/F; per kg body weight (L/kg)") # Altcheh 2014 Table 2: b1 = 0.707 [95% CI 0.632; 0.802]
 
     # CL/F = b0 + b1 * AGE + (WT/70)^b2. The intercept is positive, so it
     # takes the log form lcl per the additive-intercept rule.
     lcl <- log(0.418); label("Intercept b0 of the additive CL/F expression (L/h)") # Altcheh 2014 Table 2: b0 = 0.418 [95% CI 0; 1.654]
-    e_age_cl <- 0.0049; label("Linear additive effect of AGE on CL/F (L/h/year)") # Altcheh 2014 Table 2: b1 = 0.0049 [95% CI 0; 0.0186]
-    e_wt_cl <- 0.0743; label("Exponent b2 of the additive (WT/70)^b2 term of CL/F (unitless)") # Altcheh 2014 Table 2: b2 = 0.0743 [95% CI 0; 3.497]
+    cov_age_cl <- 0.0049; label("Linear additive effect of AGE on CL/F (L/h/year)") # Altcheh 2014 Table 2: b1 = 0.0049 [95% CI 0; 0.0186]
+    cov_wt_cl <- 0.0743; label("Exponent b2 of the additive (WT/70)^b2 term of CL/F (unitless)") # Altcheh 2014 Table 2: b2 = 0.0743 [95% CI 0; 3.497]
 
     # ---------------------------------------------------------------
     # Inter-individual variability: 'exponential error models' (Methods,
@@ -154,8 +154,8 @@ Altcheh_2014_benznidazole <- function() {
 
     # Natural-scale covariate expressions (Altcheh 2014 displayed equations),
     # each multiplied by its exponential random effect.
-    vc <- (vc_int + e_wt_vc * WT) * exp(etavc)
-    cl <- (exp(lcl) + e_age_cl * AGE + (WT / 70)^e_wt_cl) * exp(etalcl)
+    vc <- (vc_int + cov_wt_vc * WT) * exp(etavc)
+    cl <- (exp(lcl) + cov_age_cl * AGE + (WT / 70)^cov_wt_cl) * exp(etalcl)
 
     kel <- cl / vc
 

@@ -9,7 +9,7 @@ description: 'Per-subject (time-fixed within an evaluated regimen) ritonavir AUC
   in popPK models that account for ritonavir''s CYP3A4-inhibition effect. In Dickinson
   2009 the value is computed by non-compartmental methods on the observed ritonavir
   concentration-time profile (WinNonlin 5.2) and feeds the atazanavir CL/F power form
-  `cl = exp(lcl) * (CONMED_RTV_AUC / 7.52)^e_aucrtv_cl`. Units: document per-model
+  `cl = exp(lcl) * (CONMED_RTV_AUC / 7.52)^cov_aucrtv_cl`. Units: document per-model
   via `covariateData[[CONMED_RTV_AUC]]$units` if a different exposure unit is reported.'
 source_aliases:
 - alias: RTVAUC

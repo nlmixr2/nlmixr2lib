@@ -392,27 +392,27 @@ Schouwenburg_2026_cefuroxime <- function() {
     # exponents inline in the parameter equations with no RSE and no SIR
     # confidence interval. One exponent serves both clearances and one
     # serves both volumes, exactly as the single Methods sentence states.
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric exponent of body weight on CL and Q (unitless)")
     # Schouwenburg 2026 Table 3 equations:
     #   CLcefu = TVCL * (BW/70)^0.75 * (CRCL/81.3)^theta_CRCL * (PNA/391)^theta_PNA
     #   Qcefu  = TVQ  * (BW/70)^0.75
 
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent of body weight on V1 and V2 (unitless)")
     # Schouwenburg 2026 Table 3 equations:
     #   V1cefu = TVV1 * (BW/70)^1.00
     #   V2cefu = TVV2 * (BW/70)^1.00
 
     # --- Estimated covariate effects on clearance ---
-    e_crcl_cl <- 0.754
+    cov_crcl_cl <- 0.754
     label("Creatinine-clearance power exponent on clearance; reference 81.3 mL/min/1.73 m2 (unitless)")
     # Schouwenburg 2026 Table 3, 'theta_CLCR' (under 'Covariate
     # relationships'): 0.754 (RSE 22%); SIR 0.766 (95% CI 0.49-1.02)
     # [RSE 21.6%]. Retained by stepwise forward inclusion (P < 0.05) and
     # backward elimination (P < 0.01).
 
-    e_pna_cl <- 0.0869
+    cov_pna_cl <- 0.0869
     label("Postnatal-age power exponent on clearance; reference 391 days (unitless)")
     # Schouwenburg 2026 Table 3, 'theta_PNA' (under 'Covariate
     # relationships'): 0.0869 (RSE 30.9%); SIR 0.084 (95% CI 0.043-0.130)
@@ -467,10 +467,10 @@ Schouwenburg_2026_cefuroxime <- function() {
     #    column is in MONTHS, so the reference is converted once here.
     #    The ratio is unit-invariant, so the exponent transfers unchanged.
     pna_ref_months <- 391 / 30.4375
-    f_pna <- (PNA / pna_ref_months)^e_pna_cl
-    f_crcl <- (CRCL / 81.3)^e_crcl_cl
-    allom_cl <- (WT / 70)^e_wt_cl_q
-    allom_v <- (WT / 70)^e_wt_vc_vp
+    f_pna <- (PNA / pna_ref_months)^cov_pna_cl
+    f_crcl <- (CRCL / 81.3)^cov_crcl_cl
+    allom_cl <- (WT / 70)^cov_wt_cl_q
+    allom_v <- (WT / 70)^cov_wt_vc_vp
 
     # 2. Individual parameters
     cl <- exp(lcl + etalcl) * allom_cl * f_crcl * f_pna

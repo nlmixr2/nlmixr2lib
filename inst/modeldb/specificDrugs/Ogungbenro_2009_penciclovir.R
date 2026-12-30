@@ -42,7 +42,7 @@ Ogungbenro_2009_penciclovir <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Ogungbenro 2009 Methods computes individual creatinine clearance using the Cockcroft-Gault equation; values are raw mL/min and NOT BSA-normalized to mL/min/1.73 m^2. The covariate-columns register permits raw Cockcroft-Gault under the canonical CRCL name when the per-model description records the assay form (Delattre 2010 amikacin precedent). The covariate effect is a power function `(CRCL/100)^e_crcl_cl` with reference 100 mL/min (Methods, creatinine-clearance paragraph). Cohort range 27.6-175.6 mL/min (Table 2 Combined column: mean 87.9, SD 34.5; children 58.2 +/- 19.9, adults 102.8 +/- 30.4).",
+      notes = "Ogungbenro 2009 Methods computes individual creatinine clearance using the Cockcroft-Gault equation; values are raw mL/min and NOT BSA-normalized to mL/min/1.73 m^2. The covariate-columns register permits raw Cockcroft-Gault under the canonical CRCL name when the per-model description records the assay form (Delattre 2010 amikacin precedent). The covariate effect is a power function `(CRCL/100)^cov_crcl_cl` with reference 100 mL/min (Methods, creatinine-clearance paragraph). Cohort range 27.6-175.6 mL/min (Table 2 Combined column: mean 87.9, SD 34.5; children 58.2 +/- 19.9, adults 102.8 +/- 30.4).",
       source_name = "CLCR"
     )
   )
@@ -81,10 +81,10 @@ Ogungbenro_2009_penciclovir <- function() {
     # size scaling. Ogungbenro 2009 Methods writes the allometric model as
     # F_WT_CL = (WT/WTSTD)^(3/4) (applied to CL AND Q -- both clearance terms)
     # and F_WT_V = (WT/WTSTD)^1 (applied to V1 AND V2 -- both volume terms).
-    # The shared-exponent form e_<cov>_<param1>_<param2> matches the
+    # The shared-exponent form cov_<cov>_<param1>_<param2> matches the
     # three-token covariate-effect convention.
-    e_wt_cl_q  <- fixed(0.75); label("Shared allometric WT exponent on CL and Q (unitless)")  # Methods, allometric paragraph (clearance terms, 0.75)
-    e_wt_vc_vp <- fixed(1.00); label("Shared allometric WT exponent on V1 and V2 (unitless)") # Methods, allometric paragraph (volume terms, 1.0)
+    cov_wt_cl_q  <- fixed(0.75); label("Shared allometric WT exponent on CL and Q (unitless)")  # Methods, allometric paragraph (clearance terms, 0.75)
+    cov_wt_vc_vp <- fixed(1.00); label("Shared allometric WT exponent on V1 and V2 (unitless)") # Methods, allometric paragraph (volume terms, 1.0)
 
     # Piecewise empirical age effect on CL -- Ogungbenro 2009 Methods,
     # age-model paragraph; Table 4. The empirical fractional effect is
@@ -94,13 +94,13 @@ Ogungbenro_2009_penciclovir <- function() {
     # AGE >= 40 (declining-with-elderly limb; F_AGE_CL = 0.73 at AGE = 60).
     # Both limbs equal 1 at the reference AGE = 40, so the covariate is
     # continuous at the boundary.
-    e_age_young_cl <- 159;  label("K_AGE for AGE < 40 in F_AGE = (K - AGE)/(K - 40) (year)")    # Table 4: K_AGE<40 = 159 (CV% 37.4)
-    e_age_old_cl   <- 113;  label("K_AGE for AGE >= 40 in F_AGE = (K - AGE)/(K - 40) (year)")    # Table 4: K_AGE>=40 = 113 (CV% 24.4)
+    cov_age_young_cl <- 159;  label("K_AGE for AGE < 40 in F_AGE = (K - AGE)/(K - 40) (year)")    # Table 4: K_AGE<40 = 159 (CV% 37.4)
+    cov_age_old_cl   <- 113;  label("K_AGE for AGE >= 40 in F_AGE = (K - AGE)/(K - 40) (year)")    # Table 4: K_AGE>=40 = 113 (CV% 24.4)
 
     # Power-function effect of creatinine clearance on CL -- Ogungbenro 2009
     # Methods, creatinine-clearance paragraph; Table 4 'Exponent of FCL_CR'.
     # Reference CRCL = 100 mL/min (raw Cockcroft-Gault).
-    e_crcl_cl <- 0.28;  label("Power exponent of CRCL on CL via (CRCL/100)^e_crcl_cl (unitless)")  # Table 4: F_CL_CR exponent = 0.28 (CV% 45.7)
+    cov_crcl_cl <- 0.28;  label("Power exponent of CRCL on CL via (CRCL/100)^cov_crcl_cl (unitless)")  # Table 4: F_CL_CR exponent = 0.28 (CV% 45.7)
 
     # Inter-individual variability. Ogungbenro 2009 fits BSV terms in
     # NONMEM VI with the standard log-normal individual-PK form
@@ -131,27 +131,27 @@ Ogungbenro_2009_penciclovir <- function() {
   model({
     # Piecewise empirical age effect on CL (Ogungbenro 2009 Methods,
     # age-model paragraph; Table 5 final-model equations). The K parameters
-    # in ini() are e_age_young_cl (= 159 in the rising-with-youth limb) and
-    # e_age_old_cl (= 113 in the declining-with-elderly limb).
+    # in ini() are cov_age_young_cl (= 159 in the rising-with-youth limb) and
+    # cov_age_old_cl (= 113 in the declining-with-elderly limb).
     f_age_cl <- ifelse(
       AGE < 40,
-      (e_age_young_cl - AGE) / (e_age_young_cl - 40),
-      (e_age_old_cl   - AGE) / (e_age_old_cl   - 40)
+      (cov_age_young_cl - AGE) / (cov_age_young_cl - 40),
+      (cov_age_old_cl   - AGE) / (cov_age_old_cl   - 40)
     )
 
     # Power-function creatinine-clearance effect on CL (Methods,
     # creatinine-clearance paragraph). Reference 100 mL/min Cockcroft-Gault.
-    f_crcl_cl <- (CRCL / 100)^e_crcl_cl
+    f_crcl_cl <- (CRCL / 100)^cov_crcl_cl
 
     # Individual PK parameters. Allometric body-weight scaling with
     # reference 70 kg; shared 0.75 exponent on the two clearance terms
     # (CL and Q) and shared 1.0 exponent on the two volume terms (V1 and
     # V2). Age and CRCL covariates multiply CL only (Table 5 row for CL).
     ka     <- exp(lka  + etalka)
-    cl     <- exp(lcl  + etalcl) * (WT / 70)^e_wt_cl_q  * f_age_cl * f_crcl_cl
-    vc     <- exp(lvc  + etalvc) * (WT / 70)^e_wt_vc_vp
-    vp     <- exp(lvp  + etalvp) * (WT / 70)^e_wt_vc_vp
-    q      <- exp(lq   + etalq)  * (WT / 70)^e_wt_cl_q
+    cl     <- exp(lcl  + etalcl) * (WT / 70)^cov_wt_cl_q  * f_age_cl * f_crcl_cl
+    vc     <- exp(lvc  + etalvc) * (WT / 70)^cov_wt_vc_vp
+    vp     <- exp(lvp  + etalvp) * (WT / 70)^cov_wt_vc_vp
+    q      <- exp(lq   + etalq)  * (WT / 70)^cov_wt_cl_q
     fdepot <- exp(lfdepot)
     tlag   <- exp(ltlag)
 

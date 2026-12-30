@@ -26,12 +26,12 @@ nonmem_model <-
       TH08_ADD = "addSd",
       TH09_CLBETA_CL = "emax_cl_age",
       TH10_CLT50 = "et50_cl_age",
-      TH11_CLAL = "e_cl_wt",
-      TH12_V2AL = "e_vc_wt",
-      TH13_CLADACAT1 = "e_cl_ada",
-      TH14_CLRACEN1 = "e_cl_black",
-      TH15_CLRACEN2 = "e_cl_asian_amind_mult",
-      TH16_V2RACEN3 = "e_vc_asian_amind_mult",
-      TH17_CLSEASON2 = "e_cl_season2"
+      TH11_CLAL = "cov_cl_wt",
+      TH12_V2AL = "cov_vc_wt",
+      TH13_CLADACAT1 = "cov_cl_ada",
+      TH14_CLRACEN1 = "cov_cl_black",
+      TH15_CLRACEN2 = "cov_cl_asian_amind_mult",
+      TH16_V2RACEN3 = "cov_vc_asian_amind_mult",
+      TH17_CLSEASON2 = "cov_cl_season2"
     )
   )

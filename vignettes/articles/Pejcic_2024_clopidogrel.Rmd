@@ -142,8 +142,8 @@ collects them in one place for review.
 | `lvc_cloca` (Vc,iaM) | 23.7 L/70 kg | Table 2 `V_c,iaM` (95% CI 19.7-27.7) |
 | `lq_cloca` (QiaM) | 10.8 L/h/70 kg | Table 2 `Q_iaM` (95% CI 8.02-13.6) |
 | `lvp_cloca` (Vp,iaM) | 61.3 L/70 kg | Table 2 `V_p,iaM` (95% CI 50.3-72.3) |
-| `e_wt_cl` | 0.75, fixed | Methods 2.2 final paragraph |
-| `e_wt_vc` | 1, fixed | Methods 2.2 final paragraph |
+| `cov_wt_cl` | 0.75, fixed | Methods 2.2 final paragraph |
+| `cov_wt_vc` | 1, fixed | Methods 2.2 final paragraph |
 | `etalvc` | 45.82% CV | Table 2 IIV(V_c,P); omega^2 = log(1 + CV^2) |
 | `etalvc_cloca` | 25.06% CV | Table 2 IIV(V_c,iaM) |
 | `etalfdepotStudy1` / `Study2` | 42.66% / 25.88% CV | Table 2 IIV(F_st1), IIV(F_st2) |

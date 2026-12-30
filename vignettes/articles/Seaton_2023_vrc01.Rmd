@@ -70,16 +70,16 @@ structure is in the main-text Methods, "Population PK (popPK) modelling".
 | `lvc` (Vc) | log(3.532) L | Suppl. Fig. S4 |
 | `lq` (Q) | log(0.676) L/day | Suppl. Fig. S4 |
 | `lvp` (Vp) | log(4.749) L | Suppl. Fig. S4 |
-| `e_wt_cl` (body weight on CL) | 0.331 | Suppl. Fig. S4, "Body weight influence on CL" |
-| `e_study_hvtn704_cl` (study on CL) | 0.111 | Suppl. Fig. S4, "Study influence on CL" |
-| `e_study_hvtn704_vp` (study on Vp) | 0.165 | Suppl. Fig. S4, "Study influence on Vp" |
+| `cov_wt_cl` (body weight on CL) | 0.331 | Suppl. Fig. S4, "Body weight influence on CL" |
+| `cov_study_hvtn704_cl` (study on CL) | 0.111 | Suppl. Fig. S4, "Study influence on CL" |
+| `cov_study_hvtn704_vp` (study on Vp) | 0.165 | Suppl. Fig. S4, "Study influence on Vp" |
 | `etalcl` | 0.172^2 = 0.029584 | Suppl. Fig. S4, SD of random effect (CV 17.19%) |
 | `etalvc` | 0.248^2 = 0.061504 | Suppl. Fig. S4, SD of random effect (CV 24.77%) |
 | `etalq` | 0.064^2 = 0.004096 | Suppl. Fig. S4, SD of random effect (CV 6.38%) |
 | `etalvp` | 0.145^2 = 0.021025 | Suppl. Fig. S4, SD of random effect (CV 14.55%) |
 | `propSd` | 0.188 | Suppl. Fig. S4, "Residual error (proportional)" |
-| `cl = exp(lcl + etalcl + e_study_hvtn704_cl * STUDY_HVTN704) * (WT / 70)^e_wt_cl` | n/a | Methods (weight and study on CL); Results (study on CL and Vp, higher in HVTN 704/HPTN 085); Monolix log-scale covariate model |
-| `vp = exp(lvp + etalvp + e_study_hvtn704_vp * STUDY_HVTN704)` | n/a | Results, "Serum concentration and popPK model" |
+| `cl = exp(lcl + etalcl + cov_study_hvtn704_cl * STUDY_HVTN704) * (WT / 70)^cov_wt_cl` | n/a | Methods (weight and study on CL); Results (study on CL and Vp, higher in HVTN 704/HPTN 085); Monolix log-scale covariate model |
+| `vp = exp(lvp + etalvp + cov_study_hvtn704_vp * STUDY_HVTN704)` | n/a | Results, "Serum concentration and popPK model" |
 
 # Virtual cohort
 

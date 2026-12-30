@@ -98,13 +98,13 @@ Jansen_2022_posaconazole <- function() {
     # Severe intestinal mucositis (CITRULLINE < 10 umol/L) multiplies F:
     # $PK F3 = THETA(6) * (THETA(9)**FLAG). 0.676 * 0.761 = 0.514, the 51.4%
     # quoted in the Abstract and Results.
-    e_citrulline_lt10_fdepot <- 0.761; label("Multiplicative factor on oral bioavailability during severe intestinal mucositis, citrulline below 10 umol/L (unitless)") # Table 2 final: 'Mucositis impact on F' 0.761 (%RSE 56.5); $THETA 0.761
+    cov_citrulline_lt10_fdepot <- 0.761; label("Multiplicative factor on oral bioavailability during severe intestinal mucositis, citrulline below 10 umol/L (unitless)") # Table 2 final: 'Mucositis impact on F' 0.761 (%RSE 56.5); $THETA 0.761
 
     # A priori allometric exponents (Methods, Pharmacokinetic model: 0.75 for
     # flow parameters, 1 for volumes, -0.25 for rate parameters; $PK).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CLint, Q and hepatic blood flow (unitless)") # Methods; $PK (WT/70)**0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent on V1 and V2 (unitless)") # Methods; $PK (WT/70)**1
-    e_wt_ka <- fixed(-0.25); label("Allometric exponent on ka (unitless)") # Methods; $PK (WT/70)**(-0.25)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CLint, Q and hepatic blood flow (unitless)") # Methods; $PK (WT/70)**0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent on V1 and V2 (unitless)") # Methods; $PK (WT/70)**1
+    cov_wt_ka <- fixed(-0.25); label("Allometric exponent on ka (unitless)") # Methods; $PK (WT/70)**(-0.25)
 
     # IIV: log-normal variances from the supplementary $OMEGA block. Table 2
     # reports them as %CV = sqrt(exp(omega^2) - 1):
@@ -140,21 +140,21 @@ Jansen_2022_posaconazole <- function() {
     # Hepatic blood flow fixed at 90 L/h for 70 kg (Methods) and hepatic
     # plasma flow from haematocrit (Eq. 1). HCT is in percent; the source
     # HEMA column is a fraction.
-    qh <- 90 * (WT / ref_wt)^e_wt_cl
+    qh <- 90 * (WT / ref_wt)^cov_wt_cl
     fq <- qh * (1 - HCT / 100)
 
     # Individual parameters ($PK).
-    clint <- exp(lclint + etalclint) * (WT / ref_wt)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / ref_wt)^e_wt_vc
-    q <- exp(lq) * (WT / ref_wt)^e_wt_cl
-    vp <- exp(lvp) * (WT / ref_wt)^e_wt_vc
-    ka <- exp(lka + etalka) * (WT / ref_wt)^e_wt_ka
+    clint <- exp(lclint + etalclint) * (WT / ref_wt)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / ref_wt)^cov_wt_vc
+    q <- exp(lq) * (WT / ref_wt)^cov_wt_cl
+    vp <- exp(lvp) * (WT / ref_wt)^cov_wt_vc
+    ka <- exp(lka + etalka) * (WT / ref_wt)^cov_wt_ka
     d1 <- exp(ld1)
 
     # Severe intestinal mucositis: plasma citrulline below 10 umol/L.
     mucositis <- 0
     if (CITRULLINE < 10) mucositis <- 1
-    fdepot <- exp(lfdepot + etalfdepot) * e_citrulline_lt10_fdepot^mucositis
+    fdepot <- exp(lfdepot + etalfdepot) * cov_citrulline_lt10_fdepot^mucositis
 
     # Well-stirred liver (Eqs. 2 and 3): extraction from unbound intrinsic
     # clearance against hepatic plasma flow.

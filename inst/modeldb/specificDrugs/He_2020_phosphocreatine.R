@@ -109,9 +109,9 @@ He_2020_phosphocreatine <- function() {
     # ---------------------------------------------------------------------
     # Covariate effects
     # ---------------------------------------------------------------------
-    e_wt_cl_q  <- fixed(0.75); label("Allometric exponent shared by all clearances (unitless)")   # Methods: power exponents fixed at 0.75 for clearances (Eq. 3)
-    e_wt_vc_vp <- fixed(1);    label("Allometric exponent shared by all volumes (unitless)")      # Methods: power exponents fixed at 1.0 for volumes (Eq. 4)
-    e_crcl_cl_creatine <- 0.311; label("Exponent of (eGFR/127.78) on Cr clearance (unitless)")    # Table 2: GFR on CLCr = 0.311 (RSE 30%); Eq. 17
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric exponent shared by all clearances (unitless)")   # Methods: power exponents fixed at 0.75 for clearances (Eq. 3)
+    cov_wt_vc_vp <- fixed(1);    label("Allometric exponent shared by all volumes (unitless)")      # Methods: power exponents fixed at 1.0 for volumes (Eq. 4)
+    cov_crcl_cl_creatine <- 0.311; label("Exponent of (eGFR/127.78) on Cr clearance (unitless)")    # Table 2: GFR on CLCr = 0.311 (RSE 30%); Eq. 17
 
     # ---------------------------------------------------------------------
     # Inter-individual variability -- Table 2, omega^2 (log-normal,
@@ -138,8 +138,8 @@ He_2020_phosphocreatine <- function() {
     ref_wt   <- 20      # kg; Methods Eqs. 3-4 and Eq. 17
     ref_crcl <- 127.78  # mL/min/1.73 m^2; Eq. 17 (cohort median, Table 1)
 
-    allom_cl <- (WT / ref_wt)^e_wt_cl_q
-    allom_v  <- (WT / ref_wt)^e_wt_vc_vp
+    allom_cl <- (WT / ref_wt)^cov_wt_cl_q
+    allom_v  <- (WT / ref_wt)^cov_wt_vc_vp
 
     # ----- Individual parameters: phosphocreatine (parent)
     cl <- exp(lcl + etalcl) * allom_cl
@@ -150,7 +150,7 @@ He_2020_phosphocreatine <- function() {
     # ----- Individual parameters: creatine (metabolite)
     # Eq. 17: CL_Cr = 0.0825 x (BW/20)^0.75 x (GFR/127.78)^0.311
     cl_creatine <- exp(lcl_creatine + etalcl_creatine) * allom_cl *
-      (CRCL / ref_crcl)^e_crcl_cl_creatine
+      (CRCL / ref_crcl)^cov_crcl_cl_creatine
     vc_creatine <- exp(lvc_creatine + etalvc_creatine) * allom_v
     q_creatine  <- exp(lq_creatine) * allom_cl
     vp_creatine <- exp(lvp_creatine + etalvp_creatine) * allom_v

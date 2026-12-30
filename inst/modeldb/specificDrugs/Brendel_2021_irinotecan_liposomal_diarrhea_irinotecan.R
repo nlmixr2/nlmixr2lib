@@ -77,7 +77,7 @@ Brendel_2021_irinotecan_liposomal_diarrhea_irinotecan <- function() {
     # 6/78, 12/80, 19/79 and 19/79 (overall 17.7%).
     logit_ref <- -2.663
     label("Logit of the event probability at CAV = 1 ug/mL (unitless)") # digitised from Brendel 2021 Figure 4a; no printed value exists
-    e_log10cav <- log(8.70)
+    cov_log10cav <- log(8.70)
     label("Log-odds of the event per unit increase in log10 CAV (unitless)") # Brendel 2021 Results, odds ratio 8.70 per log10 unit of irinotecan Cavg,ss
 
     # Binomial logistic regression (R glm): no random effect and no residual
@@ -90,7 +90,7 @@ Brendel_2021_irinotecan_liposomal_diarrhea_irinotecan <- function() {
   model({
     # CAV is uncentred, so logit_ref is the logit at CAV = 1 ug/mL
     # (log10 CAV = 0); it is not a reference-patient probability.
-    logit_diarrhea_grade3 <- logit_ref + e_log10cav * log10(CAV)
+    logit_diarrhea_grade3 <- logit_ref + cov_log10cav * log10(CAV)
     prob_diarrhea_grade3 <- expit(logit_diarrhea_grade3)
 
     prob_diarrhea_grade3 ~ add(addSd_prob_diarrhea_grade3)

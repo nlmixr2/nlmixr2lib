@@ -110,9 +110,9 @@ Chitnis_2016_metformin <- function() {
     lvp <- log(106); label("Apparent peripheral volume of distribution (L)") # Table 4, p. 45: V3 = 106 L (RSE 5%)
 
     # Covariate effects (Table 4, p. 45)
-    e_wt_cl <- 0.51; label("Power exponent of body weight on apparent clearance (unitless)") # Table 4, p. 45: Effect of weight on CL = 0.51 (RSE 12%)
-    e_wt_vc <- 0.497; label("Power exponent of body weight on central volume (unitless)") # Table 4, p. 45: Effect of weight on V2 = 0.497 (RSE 19%)
-    e_age_vc <- -0.2; label("Power exponent of age on central volume (unitless)") # Table 4, p. 45: Effect of age on V2 = -0.2 (RSE 22%)
+    cov_wt_cl <- 0.51; label("Power exponent of body weight on apparent clearance (unitless)") # Table 4, p. 45: Effect of weight on CL = 0.51 (RSE 12%)
+    cov_wt_vc <- 0.497; label("Power exponent of body weight on central volume (unitless)") # Table 4, p. 45: Effect of weight on V2 = 0.497 (RSE 19%)
+    cov_age_vc <- -0.2; label("Power exponent of age on central volume (unitless)") # Table 4, p. 45: Effect of age on V2 = -0.2 (RSE 22%)
 
     # Inter-individual variability: Eq. 1 (p. 44) exponential random effects; omega^2 = log(CV^2 + 1)
     etalcl ~ 0.049385 # Table 4, p. 45: 'Intersubject variance for Cl' = 22.5% CV (RSE 3%); log(0.225^2 + 1)
@@ -130,8 +130,8 @@ Chitnis_2016_metformin <- function() {
 
   model({
     # 1. Individual PK parameters (Eq. 1, p. 44; Table 4, p. 45)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc * (AGE / 25)^e_age_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc * (AGE / 25)^cov_age_vc
     ka <- exp(lka + etalka)
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)

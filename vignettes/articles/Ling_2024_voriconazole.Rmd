@@ -74,13 +74,13 @@ naming its source location. They are collected here for review.
 | `lcl` | 3.83 L/h | Table 2, final model "CL (L/h)" (RSE 9.5%) |
 | `lvc` | 134 L | Table 2, final model "V (L)" (RSE 12.0%) |
 | `lfdepot` | 0.965 | Table 2, final model "F (%)" (RSE 7.4%) |
-| `e_crp_cl` | -0.155 | Table 2, final model "CRP on CL" (RSE 25.2%) |
-| `e_cyp2c19_im_cl` | 0.794 | Table 2, final model "IM on CL" (RSE 8.0%) |
-| `e_cyp2c19_pm_cl` | 0.635 | Table 2, final model "PM on CL" (RSE 12.0%) |
-| `e_alb_cl` | 0.644 | Table 2, final model "ALB on CL" (RSE 26.4%) |
-| `e_sexf_cl` | 1.410 | Table 2, final model "Gender on CL" (RSE 7.2%) |
-| `e_age_cl` | -0.582 | Table 2, final model "Age on CL" (RSE 25.3%) |
-| `e_wt_vc` | 2.210 | Table 2, final model "WT on V" (RSE 28.3%) |
+| `cov_crp_cl` | -0.155 | Table 2, final model "CRP on CL" (RSE 25.2%) |
+| `cov_cyp2c19_im_cl` | 0.794 | Table 2, final model "IM on CL" (RSE 8.0%) |
+| `cov_cyp2c19_pm_cl` | 0.635 | Table 2, final model "PM on CL" (RSE 12.0%) |
+| `cov_alb_cl` | 0.644 | Table 2, final model "ALB on CL" (RSE 26.4%) |
+| `cov_sexf_cl` | 1.410 | Table 2, final model "Gender on CL" (RSE 7.2%) |
+| `cov_age_cl` | -0.582 | Table 2, final model "Age on CL" (RSE 25.3%) |
+| `cov_wt_vc` | 2.210 | Table 2, final model "WT on V" (RSE 28.3%) |
 | `etalcl` | 38.9% CV -> var 0.151321 | Table 2, final model "Inter-individual variability, CL (%)" |
 | `etalvc` | 45.2% CV -> var 0.204304 | Table 2, final model "Inter-individual variability, V (%)" |
 | `propSd` | 0.147 | Table 2, final model "Prop (%)" |

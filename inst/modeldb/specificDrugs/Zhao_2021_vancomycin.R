@@ -86,7 +86,7 @@ Zhao_2021_vancomycin <- function() {
     # two printed typical values are recovered exactly.
     lvc <- log(8.02)
     label("Central volume of distribution in non-ICU patients (L)") # Table 2, 'V c non-ICU (L)' = 8.02 (RSE 12%)
-    e_dis_critill_vc <- log(35.7 / 8.02)
+    cov_dis_critill_vc <- log(35.7 / 8.02)
     label("Log ratio of ICU to non-ICU central volume (unitless)") # Table 2, 'V c ICU (L)' = 35.7 (RSE 13%) vs 'V c non-ICU (L)' = 8.02
 
     lq <- log(2.66)
@@ -116,7 +116,7 @@ Zhao_2021_vancomycin <- function() {
     crcl50 <- exp(lcrcl50)
     hill <- exp(lhill)
     cl <- exp(lclmax + etalclmax) * CRCL^hill / (crcl50^hill + CRCL^hill)
-    vc <- exp(lvc + e_dis_critill_vc * DIS_CRITILL + etalvc)
+    vc <- exp(lvc + cov_dis_critill_vc * DIS_CRITILL + etalvc)
     q <- exp(lq)
     vp <- exp(lvp)
 

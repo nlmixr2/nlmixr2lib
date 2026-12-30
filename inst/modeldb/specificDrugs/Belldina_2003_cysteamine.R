@@ -64,8 +64,8 @@ Belldina_2003_cysteamine <- function() {
 
     # Allometric exponents -- fixed at 1.0 on all clearances and volumes
     # to reflect the paper's per-kg parameterisation (linear weight effect).
-    e_wt_cl_q  <- fixed(1.0); label("Shared allometric exponent on CL and Q (paper per-kg = linear) (unitless)")    # Table 2 per-kg parameterisation
-    e_wt_vc_vp <- fixed(1.0); label("Shared allometric exponent on Vc and Vp (paper per-kg = linear) (unitless)")   # Table 2 per-kg parameterisation
+    cov_wt_cl_q  <- fixed(1.0); label("Shared allometric exponent on CL and Q (paper per-kg = linear) (unitless)")    # Table 2 per-kg parameterisation
+    cov_wt_vc_vp <- fixed(1.0); label("Shared allometric exponent on Vc and Vp (paper per-kg = linear) (unitless)")   # Table 2 per-kg parameterisation
 
     # ----------------------------------------------------------------
     # PD -- Table 3 arithmetic means; effect-site (Ce) drives a
@@ -116,10 +116,10 @@ Belldina_2003_cysteamine <- function() {
 
     # Individual PK parameters with linear (per-kg) weight scaling.
     ka   <- exp(lka   + etalka)
-    cl   <- exp(lcl   + etalcl)   * (WT / 36.5)^e_wt_cl_q
-    vc   <- exp(lvc   + etalvc)   * (WT / 36.5)^e_wt_vc_vp
-    q    <- exp(lq    + etalq)    * (WT / 36.5)^e_wt_cl_q
-    vp   <- exp(lvp   + etalvp)   * (WT / 36.5)^e_wt_vc_vp
+    cl   <- exp(lcl   + etalcl)   * (WT / 36.5)^cov_wt_cl_q
+    vc   <- exp(lvc   + etalvc)   * (WT / 36.5)^cov_wt_vc_vp
+    q    <- exp(lq    + etalq)    * (WT / 36.5)^cov_wt_cl_q
+    vp   <- exp(lvp   + etalvp)   * (WT / 36.5)^cov_wt_vc_vp
     tlag <- exp(ltlag + etaltlag)
 
     # Effect-site parameters (no body-size scaling; concentrations and rates).

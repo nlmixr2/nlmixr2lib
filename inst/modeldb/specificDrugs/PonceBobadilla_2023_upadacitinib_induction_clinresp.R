@@ -142,17 +142,17 @@ PonceBobadilla_2023_upadacitinib_induction_clinresp <- function() {
     # p-values are as printed.
     logite0 <- -1.41
     label("Logit of the probability of clinical response per Adapted Mayo score at Week 8 for a reference placebo patient (unitless)") # OSM Table 7 Intercept = -1.41 (95% CI -1.83, -1)
-    e_cav_clinresp <- 0.598
+    cov_cav_clinresp <- 0.598
     label("Log-odds shift per unit of log(1 + CAV), CAV in ng/mL (unitless)") # OSM Table 7 log(1+CAVG) = 0.598 (95% CI 0.517, 0.678), p < 0.05
-    e_biologic_ir_clinresp <- -1.04
+    cov_biologic_ir_clinresp <- -1.04
     label("Log-odds shift for biologic-intolerant or inadequate responders (unitless)") # OSM Table 7 Bio-IR (yes versus no) = -1.04 (95% CI -1.32, -0.764), p < 0.05
-    e_conmed_steroid_clinresp <- 0.176
+    cov_conmed_steroid_clinresp <- 0.176
     label("Log-odds shift for baseline corticosteroid use (unitless)") # OSM Table 7 corticosteroid use (yes versus no) = 0.176 (95% CI -0.0918, 0.444), p not significant
-    e_score_amayo_clinresp <- 0.387
+    cov_score_amayo_clinresp <- 0.387
     label("Log-odds shift for a baseline Adapted Mayo score above 7 (unitless)") # OSM Table 7 Baseline Adapted Mayo Score (>7 versus <=7) = 0.387 (95% CI 0.12, 0.653), p < 0.05
-    e_study_upa_uc_s2_clinresp <- 0.539
+    cov_study_upa_uc_s2_clinresp <- 0.539
     label("Log-odds shift for Study 2 versus Study 1 (unitless)") # OSM Table 7 Study 2 = 0.539 (95% CI 0.189, 0.889), p < 0.05
-    e_study_upa_uc_s4_clinresp <- 0.581
+    cov_study_upa_uc_s4_clinresp <- 0.581
     label("Log-odds shift for Study 4 versus Study 1 (unitless)") # OSM Table 7 Study 4 = 0.581 (95% CI 0.235, 0.927), p < 0.05
 
     # The source maximises a Bernoulli likelihood on a 0/1 outcome; this
@@ -166,12 +166,12 @@ PonceBobadilla_2023_upadacitinib_induction_clinresp <- function() {
     amayo_gt7 <- 0
     if (SCORE_AMAYO > 7) amayo_gt7 <- 1
     logit_clinresp <- logite0 +
-      e_cav_clinresp * log(1 + CAV) +
-      e_biologic_ir_clinresp * BIOLOGIC_IR +
-      e_conmed_steroid_clinresp * CONMED_STEROID +
-      e_score_amayo_clinresp * amayo_gt7 +
-      e_study_upa_uc_s2_clinresp * STUDY_UPA_UC_S2 +
-      e_study_upa_uc_s4_clinresp * STUDY_UPA_UC_S4
+      cov_cav_clinresp * log(1 + CAV) +
+      cov_biologic_ir_clinresp * BIOLOGIC_IR +
+      cov_conmed_steroid_clinresp * CONMED_STEROID +
+      cov_score_amayo_clinresp * amayo_gt7 +
+      cov_study_upa_uc_s2_clinresp * STUDY_UPA_UC_S2 +
+      cov_study_upa_uc_s4_clinresp * STUDY_UPA_UC_S4
     prob_clinresp <- expit(logit_clinresp)
     prob_clinresp ~ add(addSd_prob_clinresp)
   })

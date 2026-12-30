@@ -114,8 +114,8 @@ Jun_2020_phenytoin_singleSite <- function() {
     lbmax   <- log(94.1);         label("Maximum protein-binding capacity Bmax at albumin 2.7 g/dL (mg/L)") # Table 4: Bmax = 94.1 mg/L (RSE 8.23%); Eq. S6 intercept 4.54 = log(94.1)
     lkd     <- log(11.1);         label("Equilibrium dissociation constant KD of the binding site (mg/L)")  # Table 4: KD = 11.1 mg/L (RSE 10.5%)
 
-    e_wt_vmax <- 1.21;  label("Power exponent of (WT/70) on Vmax (unitless)")               # Table 4: beta_weight_Vmax = 1.21 (RSE 33.8%); supplement Eq. S5
-    e_alb_bmax <- 0.823; label("Power exponent of (albumin/2.7 g/dL) on Bmax (unitless)")   # Table 4: beta_albumin_Bmax = 0.823 (RSE 20.0%); supplement Eq. S6
+    cov_wt_vmax <- 1.21;  label("Power exponent of (WT/70) on Vmax (unitless)")               # Table 4: beta_weight_Vmax = 1.21 (RSE 33.8%); supplement Eq. S5
+    cov_alb_bmax <- 0.823; label("Power exponent of (albumin/2.7 g/dL) on Bmax (unitless)")   # Table 4: beta_albumin_Bmax = 0.823 (RSE 20.0%); supplement Eq. S6
 
     # IIV -- Monolix omega is the SD of the log-normal random effect; squared.
     etalvc   ~ 0.366025  # Table 4: omega_Vd = 0.605 (RSE 17.7%); 0.605^2
@@ -133,9 +133,9 @@ Jun_2020_phenytoin_singleSite <- function() {
 
     ka   <- exp(lka)
     vc   <- exp(lvc + etalvc)
-    vmax <- exp(lvmax + etalvmax) * (WT / 70)^e_wt_vmax
+    vmax <- exp(lvmax + etalvmax) * (WT / 70)^cov_wt_vmax
     km   <- exp(lkm + etalkm)
-    bmax <- exp(lbmax + etalbmax) * (alb_gdL / 2.7)^e_alb_bmax
+    bmax <- exp(lbmax + etalbmax) * (alb_gdL / 2.7)^cov_alb_bmax
     kd   <- exp(lkd + etalkd)
 
     # Unbound concentration (central / Vd; see Jun_2020_phenytoin).

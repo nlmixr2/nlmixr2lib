@@ -71,7 +71,7 @@ Masters_2026_sasanlimab_irae_grade3 <- function() {
     # over the whole plotted curve is -3.51 (logit residual SD 0.06; -3.59
     # over the 5th-95th percentile exposure range alone).
     logit_ref <- -3.51; label("Logit of the probability of grade >= 3 irAE at Cmax,sd = 0 ug/mL, at the Figure S2 reference stratum (unitless)") # figure-derived: digitised from Supporting Figure S2 with the slope held at the Table 4 value; not printed in the paper
-    e_cmax_logit <- 0.00713; label("Log-odds of grade >= 3 irAE per 1 ug/mL increase in Cmax,sd (unitless)") # Table 4: Cmax sd (ug/mL) = 0.00713 (95% CI -0.00762, 0.0185), P = 0.27, odds ratio 1.01
+    cov_cmax_logit <- 0.00713; label("Log-odds of grade >= 3 irAE per 1 ug/mL increase in Cmax,sd (unitless)") # Table 4: Cmax sd (ug/mL) = 0.00713 (95% CI -0.00762, 0.0185), P = 0.27, odds ratio 1.01
 
     # Bernoulli likelihood in the source; the additive residual below is a
     # placeholder so rxode2 has an error model to attach to the probability.
@@ -79,7 +79,7 @@ Masters_2026_sasanlimab_irae_grade3 <- function() {
   })
 
   model({
-    logit_irae_grade3 <- logit_ref + e_cmax_logit * CMAX
+    logit_irae_grade3 <- logit_ref + cov_cmax_logit * CMAX
     prob_irae_grade3 <- expit(logit_irae_grade3)
     prob_irae_grade3 ~ add(addSd_prob_irae_grade3)
   })

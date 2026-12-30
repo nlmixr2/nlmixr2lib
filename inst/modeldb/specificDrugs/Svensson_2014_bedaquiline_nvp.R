@@ -41,7 +41,7 @@ Svensson_2014_bedaquiline_nvp <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (not on NVP or pre-induction window)",
-      notes = "Subject- and time-varying indicator of concomitant NVP co-administration at full induction. Study C117 (n = 16 HIV-1-positive ART-naive adult volunteers) was a single-sequence study with two 400 mg bedaquiline doses; NVP at standard doses (200 mg once daily for 2 weeks, followed by 200 mg twice daily) was started before the second bedaquiline dose, and participants received at least 4 weeks of the twice-daily NVP dosing before the second bedaquiline dose was administered. Svensson 2014 Materials and Methods state 'the impacts of NVP (induction) were assumed to start after 2 weeks of twice-daily administration.' Multiplicative factor on apparent CL during co-administration: cl_bdq_eff = cl_bdq_base * e_nvp_cl ^ CONMED_NVP with e_nvp_cl = 0.915 (RSE 5.9%) for bedaquiline (BDQ CL falls to 91.5% of the no-NVP value) and cl_m2_eff = cl_m2_base * e_nvp_cl_m2 ^ CONMED_NVP with e_nvp_cl_m2 = 1.05 (RSE 10.3%) for M2 (M2 CL rises to 105% of the no-NVP value). Svensson 2014 Supplementary Table S1b 'EFF NVP on BDQ CL = 0.915' and 'EFF NVP on M2 CL = 1.05'. For simulation, set CONMED_NVP = 1 on observation rows >= 2 weeks after the start of NVP 200 mg twice-daily dosing and 0 otherwise.",
+      notes = "Subject- and time-varying indicator of concomitant NVP co-administration at full induction. Study C117 (n = 16 HIV-1-positive ART-naive adult volunteers) was a single-sequence study with two 400 mg bedaquiline doses; NVP at standard doses (200 mg once daily for 2 weeks, followed by 200 mg twice daily) was started before the second bedaquiline dose, and participants received at least 4 weeks of the twice-daily NVP dosing before the second bedaquiline dose was administered. Svensson 2014 Materials and Methods state 'the impacts of NVP (induction) were assumed to start after 2 weeks of twice-daily administration.' Multiplicative factor on apparent CL during co-administration: cl_bdq_eff = cl_bdq_base * cov_nvp_cl ^ CONMED_NVP with cov_nvp_cl = 0.915 (RSE 5.9%) for bedaquiline (BDQ CL falls to 91.5% of the no-NVP value) and cl_m2_eff = cl_m2_base * cov_nvp_cl_m2 ^ CONMED_NVP with cov_nvp_cl_m2 = 1.05 (RSE 10.3%) for M2 (M2 CL rises to 105% of the no-NVP value). Svensson 2014 Supplementary Table S1b 'EFF NVP on BDQ CL = 0.915' and 'EFF NVP on M2 CL = 1.05'. For simulation, set CONMED_NVP = 1 on observation rows >= 2 weeks after the start of NVP 200 mg twice-daily dosing and 0 otherwise.",
       source_name = "NVP"
     )
   )
@@ -101,8 +101,8 @@ Svensson_2014_bedaquiline_nvp <- function() {
     # Allometric scaling (theory-based, fixed): exponent 0.75 on apparent
     # clearances and 1 on apparent volumes around 70 kg (Svensson 2014
     # Supplementary Table S1b footnote b).
-    e_wt_cl_q  <- fixed(0.75) ; label("Allometric exponent on apparent CL and Q; Q2/F, CL_M2, Q_M2 (unitless)")  # Svensson 2014 Methods (fixed)
-    e_wt_vc_vp <- fixed(1)    ; label("Allometric exponent on apparent Vc and Vp; VP2/F, V_M2, VP_M2 (unitless)") # Svensson 2014 Methods (fixed)
+    cov_wt_cl_q  <- fixed(0.75) ; label("Allometric exponent on apparent CL and Q; Q2/F, CL_M2, Q_M2 (unitless)")  # Svensson 2014 Methods (fixed)
+    cov_wt_vc_vp <- fixed(1)    ; label("Allometric exponent on apparent Vc and Vp; VP2/F, V_M2, VP_M2 (unitless)") # Svensson 2014 Methods (fixed)
 
     # Drug-drug-interaction multiplicative factors on the bedaquiline and M2
     # apparent clearances during nevirapine (NVP) co-administration at full
@@ -115,8 +115,8 @@ Svensson_2014_bedaquiline_nvp <- function() {
     # was NOT estimated (Supplementary Table S1b leaves BSV columns blank
     # for EFF NVP on BDQ CL and EFF NVP on M2 CL), so the factors apply
     # as fixed-effects-only structural multipliers.
-    e_nvp_cl    <- 0.915 ; label("Multiplicative factor on bedaquiline apparent CL during NVP co-administration (unitless)") # Svensson 2014 Supplementary Table S1b 'EFF NVP on BDQ CL = 0.915' (RSE 5.9%)
-    e_nvp_cl_m2 <- 1.05  ; label("Multiplicative factor on M2 apparent CL during NVP co-administration (unitless)")          # Svensson 2014 Supplementary Table S1b 'EFF NVP on M2 CL = 1.05' (RSE 10.3%)
+    cov_nvp_cl    <- 0.915 ; label("Multiplicative factor on bedaquiline apparent CL during NVP co-administration (unitless)") # Svensson 2014 Supplementary Table S1b 'EFF NVP on BDQ CL = 0.915' (RSE 5.9%)
+    cov_nvp_cl_m2 <- 1.05  ; label("Multiplicative factor on M2 apparent CL during NVP co-administration (unitless)")          # Svensson 2014 Supplementary Table S1b 'EFF NVP on M2 CL = 1.05' (RSE 10.3%)
 
     # Inter-individual variability (between-subject, BSV). Final estimates
     # converted from the paper's CV% notation via omega^2 = log(1 + CV^2)
@@ -156,16 +156,16 @@ Svensson_2014_bedaquiline_nvp <- function() {
     # 1. Allometric scaling on apparent clearances (CL/F, Q1/F, Q2/F,
     #    CL_M2, Q_M2) and apparent volumes (V/F, VP1/F, VP2/F, V_M2,
     #    VP_M2) around a 70 kg reference adult.
-    allcl <- (WT / 70)^e_wt_cl_q
-    allv  <- (WT / 70)^e_wt_vc_vp
+    allcl <- (WT / 70)^cov_wt_cl_q
+    allv  <- (WT / 70)^cov_wt_vc_vp
 
     # 2. Drug-drug-interaction multiplicative factors on bedaquiline and
     #    M2 apparent CL. CONMED_NVP is a time- and subject-varying binary
     #    indicator that the subject has reached full NVP induction. When
     #    CONMED_NVP = 0 (no co-administration), both factors collapse to
     #    1.
-    ddi_bdq <- e_nvp_cl    ^ CONMED_NVP
-    ddi_m2  <- e_nvp_cl_m2 ^ CONMED_NVP
+    ddi_bdq <- cov_nvp_cl    ^ CONMED_NVP
+    ddi_m2  <- cov_nvp_cl_m2 ^ CONMED_NVP
 
     # 3. Individual PK parameters (etas applied multiplicatively on the
     #    log scale around the typical-value log-transformed structural

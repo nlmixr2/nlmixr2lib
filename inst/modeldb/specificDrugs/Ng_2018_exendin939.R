@@ -61,8 +61,8 @@ Ng_2018_exendin939 <- function() {
     # Methods ("theta_a was ... fixed to 0.75 for clearance and 1 for volumes
     # based on physiologic consideration of the impact of size on metabolic
     # rate") and Table 2 ("fixed" annotation on both rows).
-    e_wt_cl_q  <- fixed(0.75); label("Allometric WT exponent shared across CL and Q (unitless)") # Ng 2018 Table 2: fixed
-    e_wt_vc_vp <- fixed(1.00); label("Allometric WT exponent shared across Vc and Vp (unitless)") # Ng 2018 Table 2: fixed
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric WT exponent shared across CL and Q (unitless)") # Ng 2018 Table 2: fixed
+    cov_wt_vc_vp <- fixed(1.00); label("Allometric WT exponent shared across Vc and Vp (unitless)") # Ng 2018 Table 2: fixed
 
     # Inter-individual variability. Ng 2018 retained IIV only on CL: V1, Q, and
     # V2 IIVs failed convergence or yielded %CV > 50% and were dropped from the
@@ -88,10 +88,10 @@ Ng_2018_exendin939 <- function() {
     # Two-compartment IV-infusion PK with allometric scaling on all four
     # structural parameters (Ng 2018 Equations 6-9: CL = CL_TV * (WT/70)^0.75,
     # V1 = V1_TV * (WT/70)^1, Q = Q_TV * (WT/70)^0.75, V2 = V2_TV * (WT/70)^1).
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc)          * (WT / 70)^e_wt_vc_vp
-    q  <- exp(lq)           * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp)          * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc)          * (WT / 70)^cov_wt_vc_vp
+    q  <- exp(lq)           * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp)          * (WT / 70)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q  / vc

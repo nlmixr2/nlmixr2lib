@@ -67,7 +67,7 @@ Lyauk_2021_degarelix_ipss_bi_giiv_drift <- function() {
     label("Half-life to reach the maximal placebo effect, Tprog (day)") # Table I IPSS-C 'Progression half-life' = 17.8 (RSE 18.5%); Supplement 3.1 $THETA 4 = 17.8
     slope_placebo <- fixed(0)
     label("Typical linear drift of the latent value; z-score per day (1/day)") # Supplement 3.1 code 'SLPREL=ETA(3)': drift carries no THETA
-    e_on_treatment_ipssprobit <- -0.13
+    cov_on_treatment_ipssprobit <- -0.13
     label("Offset degarelix effect on the latent probit scale from day 0; z-score (unitless)") # Table I IPSS-C 'Drug effect' = -0.13 (RSE 19.8%); Supplement 3.1 $THETA 5 = -0.13
     addSd_ipssprobit <- 0.163
     label("Typical BI scaling SD g() on the latent probit scale; z-score (unitless)") # Table I IPSS-C 'Standard deviation BI (g())' = 0.163 (RSE 5.9%); Supplement 3.1 $THETA 2 = 0.163
@@ -93,7 +93,7 @@ Lyauk_2021_degarelix_ipss_bi_giiv_drift <- function() {
 
     # Offset drug effect for every post-dose record of a degarelix-arm subject
     drug <- 0
-    if (ON_TREATMENT == 1 && t > 0) drug <- e_on_treatment_ipssprobit
+    if (ON_TREATMENT == 1 && t > 0) drug <- cov_on_treatment_ipssprobit
 
     # Latent value (Supplement 3.1 IPRED); time in days since the dose
     ipssprobit <- rbase_i + pmax_i * (1 - exp(-log(2) / thalfrec * t)) + drift * t + drug

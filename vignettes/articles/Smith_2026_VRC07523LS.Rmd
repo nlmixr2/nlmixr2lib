@@ -70,7 +70,7 @@ str(rxode2::rxode(readModelDb("Smith_2026_VRC07523LS"))$population)
 | `lvc` (V1) | 2080 mL | Table 1 `V1` |
 | `lvp` (V2) | 2760 mL | Table 1 `V2` |
 | `lq` (CLD) | 518 mL/day | Table 1 `CLD` |
-| `le_vload_cl` (Emax, maximal fractional CL increase) | 5.46 | Table 1 `CLmax`; Results "increase to 5.46-fold higher (i.e., CL = 641 mL/day)" |
+| `lcov_vload_cl` (Emax, maximal fractional CL increase) | 5.46 | Table 1 `CLmax`; Results "increase to 5.46-fold higher (i.e., CL = 641 mL/day)" |
 | `lvload50_cl` (EC50) | 10^4.22 = 16,596 copies/mL | Table 1 `EC50` (log10 copy/mL); Results "16,595 copies/mL" |
 | `hill` (gamma) | 1 (fixed) | Table 1 `gamma` |
 | `etalka` | 0.481^2 | Table 1 `omega Tabs` (SD) |
@@ -78,7 +78,7 @@ str(rxode2::rxode(readModelDb("Smith_2026_VRC07523LS"))$population)
 | `etalcl`, `etalvp` and their covariance | 0.296^2, 0.390^2, 0.819 x 0.296 x 0.390 | Table 1 `omega CL`, `omega V2`, `rho CL ~ V2` |
 | `etalvc` | 0.382^2 | Table 1 `omega V1` |
 | `etalq` | 0.611^2 | Table 1 `omega CLD` |
-| `etale_vload_cl` | 0.448^2 | Table 1 `omega CLMAX` |
+| `etalcov_vload_cl` | 0.448^2 | Table 1 `omega CLMAX` |
 | `addSd` | 0.523 mg/L | Table 1 `sigma a` |
 | `propSd` | 0.204 | Table 1 `sigma p` |
 
@@ -91,7 +91,7 @@ against numbers the paper quotes in the text.
 mod <- rxode2::rxode(readModelDb("Smith_2026_VRC07523LS"))
 th <- mod$theta
 cl0 <- exp(th[["lcl"]]) * 1000 # mL/day
-cl_max <- cl0 * (1 + exp(th[["le_vload_cl"]])) # mL/day, HIV(t) >> EC50
+cl_max <- cl0 * (1 + exp(th[["lcov_vload_cl"]])) # mL/day, HIV(t) >> EC50
 ec50 <- exp(th[["lvload50_cl"]]) # copies/mL
 
 # Terminal (beta) half-life of the two-compartment system without viremia.

@@ -77,7 +77,7 @@ cohort's sex split, hepatic function or enrollment region.
 |---|---|---|
 | Three-compartment IV disposition, first-order elimination from central | n/a | Morcos 2023 CPT:PSP Results, "PopPK meta-analyses"; Figure S1 |
 | BSA power scaling on CL, V1, Q2, V2, Q3, V3, centred on 1.88 m^2 | n/a | Morcos 2023 CTS Methods, "Population PK modeling" |
-| `e_bsa_cl`, `e_bsa_vc`, `e_bsa_q`, `e_bsa_vp`, `e_bsa_q2`, `e_bsa_vp2` | 1 (fixed) | Morcos 2023 CTS Methods: "an exponent of 1 on all rate (including clearance) and volume parameters"; Results: alternatives "did not offer significant improvement" |
+| `cov_bsa_cl`, `cov_bsa_vc`, `cov_bsa_q`, `cov_bsa_vp`, `cov_bsa_q2`, `cov_bsa_vp2` | 1 (fixed) | Morcos 2023 CTS Methods: "an exponent of 1 on all rate (including clearance) and volume parameters"; Results: alternatives "did not offer significant improvement" |
 | No re-estimation of adult parameters | n/a | Morcos 2023 CTS Methods: "used without further modification or any parameter re-estimation" |
 | `lcl` (CL) | 22.2 L/h | Morcos 2023 CPT:PSP Table 2, `CL pop` |
 | `lvc` (V1) | 92.1 L | Morcos 2023 CPT:PSP Table 2, `V1 pop` |
@@ -85,12 +85,12 @@ cohort's sex split, hepatic function or enrollment region.
 | `lvp` (V2) | 508 L | Morcos 2023 CPT:PSP Table 2, `V2` |
 | `lq2` (Q3) | 7.34 L/h | Morcos 2023 CPT:PSP Table 2, `Q3` |
 | `lvp2` (V3) | 522 L | Morcos 2023 CPT:PSP Table 2, `V3` |
-| `e_conmed_rifampicin_cl` / `e_conmed_rifampicin_vc` | 1.91 / 1.08 | Morcos 2023 CPT:PSP Table 2 `Theta RIFCL` / `Theta RIFV1` |
-| `e_conmed_itraconazole_cl` | -0.361 | Morcos 2023 CPT:PSP Table 2 `Theta ITRACL` |
-| `e_study_chronos3_cl` | -0.184 | Morcos 2023 CPT:PSP Table 2 `Theta 17067CL` |
-| `e_sexf_cl` / `e_sexf_vc` | -0.167 / -0.429 | Morcos 2023 CPT:PSP Table 2 `Theta SEXCL` / `Theta SEXV1` |
-| `e_hepimp_cl` | -0.192 | Morcos 2023 CPT:PSP Table 2 `Theta NCICL` |
-| `e_region_japan_cl` | -0.204 | Morcos 2023 CPT:PSP Table 2 `Theta JAPCL` |
+| `cov_conmed_rifampicin_cl` / `cov_conmed_rifampicin_vc` | 1.91 / 1.08 | Morcos 2023 CPT:PSP Table 2 `Theta RIFCL` / `Theta RIFV1` |
+| `cov_conmed_itraconazole_cl` | -0.361 | Morcos 2023 CPT:PSP Table 2 `Theta ITRACL` |
+| `cov_study_chronos3_cl` | -0.184 | Morcos 2023 CPT:PSP Table 2 `Theta 17067CL` |
+| `cov_sexf_cl` / `cov_sexf_vc` | -0.167 / -0.429 | Morcos 2023 CPT:PSP Table 2 `Theta SEXCL` / `Theta SEXV1` |
+| `cov_hepimp_cl` | -0.192 | Morcos 2023 CPT:PSP Table 2 `Theta NCICL` |
+| `cov_region_japan_cl` | -0.204 | Morcos 2023 CPT:PSP Table 2 `Theta JAPCL` |
 | `etalcl` / `etalvc` variances | 0.124 / 0.846 | Morcos 2023 CPT:PSP Table 2 OMEGA (CV 36.3% / 115%) |
 | `expSd_Cc_early` / `expSd_Cc_phase12` / `expSd_Cc_phase3` | sqrt(5.10) / sqrt(0.176) / sqrt(0.632) | Morcos 2023 CPT:PSP Table 2 SIGMA and footnote g (log-additive) |
 

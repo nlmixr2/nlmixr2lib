@@ -137,8 +137,8 @@ FDA_2004_leflunomide_jra <- function() {
     lcl <- log(0.02); label("Apparent clearance CL/F of M1 at WT = 40 kg (L/h)") # Table 1: 'theta1 = 0.02 (0.00127)'; Table 3 row '1037+3503' CL/F 0.020
     lvc <- log(5.8); label("Apparent volume V/F of M1 at WT = 40 kg (L)") # Table 1: 'theta2 = 5.8 (0.23)'; Table 3 V/F 5.80
     lka <- log(1.13); label("First-order absorption rate constant ka (1/h)") # Table 1: 'theta3 = 1.13 (0.455)'
-    e_wt_cl <- 0.43; label("Power exponent of (WT/40) on CL/F (unitless)") # Table 1: 'theta4 = 0.43 (0.192)'
-    e_wt_vc <- 0.769; label("Power exponent of (WT/40) on V/F (unitless)") # Table 1: 'theta5 = 0.769 (0.0989)'
+    cov_wt_cl <- 0.43; label("Power exponent of (WT/40) on CL/F (unitless)") # Table 1: 'theta4 = 0.43 (0.192)'
+    cov_wt_vc <- 0.769; label("Power exponent of (WT/40) on V/F (unitless)") # Table 1: 'theta5 = 0.769 (0.0989)'
 
     # IIV printed as %CV (Table 1, footnote b); variance = (CV/100)^2, the
     # sqrt(omega^2)*100 convention the same sponsor analysis uses for its
@@ -150,8 +150,8 @@ FDA_2004_leflunomide_jra <- function() {
     propSd <- 0.182; label("Proportional residual error (fraction)") # Table 1: 'Residual Variability (SE), %' = 18.2 (6.3), footnote c: %CV of M1 concentration
   })
   model({
-    cl <- exp(lcl + etalcl) * (WT / 40)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 40)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 40)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 40)^cov_wt_vc
     ka <- exp(lka + etalka)
 
     kel <- cl / vc

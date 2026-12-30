@@ -125,8 +125,8 @@ fig2 <- data.frame(conc = c(0, 50, 200, 600)) |> mutate(shrinkage = shrink(conc)
 knitr::kable(fig2, digits = 4, caption = "Typical tumor damage rate (1/week) vs abemaciclib concentration (ng/mL).")
 
 # Hazard statements in the Results text.
-thaz_low <- th[["e_cfb_haz"]]
-thaz_high <- th[["e_cfb_haz"]] * (1 + th[["e_mix_high_ts_hazard_cfb"]])
+thaz_low <- th[["cov_cfb_haz"]]
+thaz_high <- th[["cov_cfb_haz"]] * (1 + th[["cov_mix_high_ts_hazard_cfb"]])
 checks <- data.frame(
   statement = c(
     "Intercept of Figure 2 (fulvestrant alone, 1/week)",
@@ -140,7 +140,7 @@ checks <- data.frame(
   value = c(
     shrink(0), shrink(200) / shrink(50), log(2) / thaz_high, log(2) / thaz_low,
     1 - exp(th[["lhaz_base_nonmeasurable"]]) / exp(th[["lhaz_base_measurable"]]),
-    1 + th[["e_lmet_haz"]], 1 + th[["e_ecog_ge1_haz"]]
+    1 + th[["cov_lmet_haz"]], 1 + th[["cov_ecog_ge1_haz"]]
   )
 )
 knitr::kable(checks, digits = 3)

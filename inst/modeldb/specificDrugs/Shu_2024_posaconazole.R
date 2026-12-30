@@ -284,20 +284,20 @@ Shu_2024_posaconazole <- function() {
     # CL/F = 11.5 * (CCR / 103.81)^0.68, centred on the Table 1 cohort
     # median CCR. Table 2 labels this row 'CLccr, magnitude of the effect
     # of creatinine clearance on CL'.
-    e_crcl_cl <- 0.68;  label("Power exponent of creatinine clearance on apparent clearance; CL/F ~ (CRCL/103.81)^e_crcl_cl (unitless)")  # Shu 2024 Table 2: CLccr = 0.68, RSE 32.1 percent, bootstrap median 0.88 (95% CI 0.4-3.21)
+    cov_crcl_cl <- 0.68;  label("Power exponent of creatinine clearance on apparent clearance; CL/F ~ (CRCL/103.81)^cov_crcl_cl (unitless)")  # Shu 2024 Table 2: CLccr = 0.68, RSE 32.1 percent, bootstrap median 0.88 (95% CI 0.4-3.21)
 
     # V/F proportional to (WT / 45.85)^1.78, centred on the Table 1 cohort
     # median weight. Table 2 labels this row 'Vwt, magnitude of the effect
     # of bodyweight on V'.
-    e_wt_vc   <- 1.78;  label("Power exponent of body weight on apparent volume of distribution; V/F ~ (WT/45.85)^e_wt_vc (unitless)")  # Shu 2024 Table 2: Vwt = 1.78, RSE 16.2 percent, bootstrap median 1.58 (95% CI 0.82-2.39)
+    cov_wt_vc   <- 1.78;  label("Power exponent of body weight on apparent volume of distribution; V/F ~ (WT/45.85)^cov_wt_vc (unitless)")  # Shu 2024 Table 2: Vwt = 1.78, RSE 16.2 percent, bootstrap median 1.58 (95% CI 0.82-2.39)
 
     # PPI effect on V/F, expressed as the ratio of the two printed Vppi
     # level values because PPI = 0 is the reference category and its value
     # (3.34) has been folded into lvc above:
     #     12.8 / 3.34 = 3.832335...
-    # Applied as e_conmed_ppi_vc^CONMED_PPI so that PPI = 0 contributes a
+    # Applied as cov_conmed_ppi_vc^CONMED_PPI so that PPI = 0 contributes a
     # factor of 1 and PPI = 1 multiplies V/F by 3.83.
-    e_conmed_ppi_vc <- 3.832335; label("Fold-change in apparent volume of distribution with concomitant PPI versus no PPI (unitless)")  # Shu 2024 Table 2: Vppi = 12.8 (PPI=1, RSE 20.0%) / 3.34 (PPI=0, RSE 8.7%)
+    cov_conmed_ppi_vc <- 3.832335; label("Fold-change in apparent volume of distribution with concomitant PPI versus no PPI (unitless)")  # Shu 2024 Table 2: Vppi = 12.8 (PPI=1, RSE 20.0%) / 3.34 (PPI=0, RSE 8.7%)
 
     # ====================================================================
     # Inter-individual variability (Shu 2024 Table 2, rows IIVCL and IIVV).
@@ -345,8 +345,8 @@ Shu_2024_posaconazole <- function() {
     # with the PPI = 0 level of Vppi folded into lvc (see ini()).
     # ====================================================================
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (CRCL / 103.81)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (WT / 45.85)^e_wt_vc * e_conmed_ppi_vc^CONMED_PPI
+    cl <- exp(lcl + etalcl) * (CRCL / 103.81)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 45.85)^cov_wt_vc * cov_conmed_ppi_vc^CONMED_PPI
 
     # ====================================================================
     # 2. Micro-constants

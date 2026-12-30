@@ -133,11 +133,11 @@ chk_typ <- sim_typ |>
   filter(time == 72) |>
   mutate(
     lambda01_cf = exp(th[["llambda01"]]) *
-      (1 + th[["e_ada_pos_base_lambda01"]] * ADA_POS_BASE) *
-      (1 + th[["e_tumtp_gastric_lambda01"]] * TUMTP_GASTRIC) *
-      (1 + th[["e_tumtp_bladder_lambda01"]] * TUMTP_BLADDER) *
-      (1 + th[["e_tumtp_mcc_lambda01"]] * TUMTP_MCC) *
-      (1 + th[["e_tumtp_other_lambda01"]] * TUMTP_OTHER),
+      (1 + th[["cov_ada_pos_base_lambda01"]] * ADA_POS_BASE) *
+      (1 + th[["cov_tumtp_gastric_lambda01"]] * TUMTP_GASTRIC) *
+      (1 + th[["cov_tumtp_bladder_lambda01"]] * TUMTP_BLADDER) *
+      (1 + th[["cov_tumtp_mcc_lambda01"]] * TUMTP_MCC) *
+      (1 + th[["cov_tumtp_other_lambda01"]] * TUMTP_OTHER),
     p_cf = lambda01_cf / (lambda01_cf + lambda10)
   )
 

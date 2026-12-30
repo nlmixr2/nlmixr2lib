@@ -80,11 +80,11 @@ Xu_2009_golimumab <- function() {
     lvc <- log(24.9);  label("Apparent volume of distribution V/F at 70 kg (L)") # Table II, row 'V/F, L' = 24.9 (SE 1.04, Results p. 1062; bootstrap 95% CI 22.7-26.9)
 
     # Covariate effects -- Xu 2009 Table II and footnotes d and e (p. 1062)
-    e_wt_cl      <- 0.778;  label("Power exponent of body weight (WT/70) on CL/F (unitless)") # Table II, row 'WGT on CL/F' = 0.778 (bootstrap 95% CI 0.538-1.030)
-    e_crp_cl     <- 0.0575; label("Power exponent of baseline CRP (CRP/0.6) on CL/F (unitless)") # Table II, row 'CRP on CL/F' = 0.0575 (bootstrap 95% CI 0.0300-0.0859)
-    e_ada_pos_cl <- 1.10;   label("Multiplicative factor on CL/F for anti-golimumab antibody-positive patients (unitless)") # Table II, row 'IRP on CL/F' = 1.10 (bootstrap 95% CI 0.91-1.37)
-    e_smoke_cl   <- 1.13;   label("Multiplicative factor on CL/F for current smokers (unitless)") # Table II, row 'SMOK on CL/F' = 1.13 (bootstrap 95% CI 1.06-1.20)
-    e_wt_vc      <- 0.805;  label("Power exponent of body weight (WT/70) on V/F (unitless)") # Table II, row 'WGT on V/F' = 0.805 (bootstrap 95% CI 0.451-1.160)
+    cov_wt_cl      <- 0.778;  label("Power exponent of body weight (WT/70) on CL/F (unitless)") # Table II, row 'WGT on CL/F' = 0.778 (bootstrap 95% CI 0.538-1.030)
+    cov_crp_cl     <- 0.0575; label("Power exponent of baseline CRP (CRP/0.6) on CL/F (unitless)") # Table II, row 'CRP on CL/F' = 0.0575 (bootstrap 95% CI 0.0300-0.0859)
+    cov_ada_pos_cl <- 1.10;   label("Multiplicative factor on CL/F for anti-golimumab antibody-positive patients (unitless)") # Table II, row 'IRP on CL/F' = 1.10 (bootstrap 95% CI 0.91-1.37)
+    cov_smoke_cl   <- 1.13;   label("Multiplicative factor on CL/F for current smokers (unitless)") # Table II, row 'SMOK on CL/F' = 1.13 (bootstrap 95% CI 1.06-1.20)
+    cov_wt_vc      <- 0.805;  label("Power exponent of body weight (WT/70) on V/F (unitless)") # Table II, row 'WGT on V/F' = 0.805 (bootstrap 95% CI 0.451-1.160)
 
     # Inter-individual variability -- Xu 2009 Table II and footnote c (p. 1062)
     # Footnote c defines BSV CV% = sqrt(variance) * 100%, so omega^2 = (CV%/100)^2:
@@ -102,11 +102,11 @@ Xu_2009_golimumab <- function() {
 
   model({
     # 1. Covariate effects (Xu 2009 Table II footnotes d and e, p. 1062)
-    wt_cl    <- (WT / 70)^e_wt_cl
-    crp_cl   <- (CRP / 0.6)^e_crp_cl
-    ada_cl   <- e_ada_pos_cl^ADA_POS
-    smoke_cl <- e_smoke_cl^SMOKE
-    wt_vc    <- (WT / 70)^e_wt_vc
+    wt_cl    <- (WT / 70)^cov_wt_cl
+    crp_cl   <- (CRP / 0.6)^cov_crp_cl
+    ada_cl   <- cov_ada_pos_cl^ADA_POS
+    smoke_cl <- cov_smoke_cl^SMOKE
+    wt_vc    <- (WT / 70)^cov_wt_vc
 
     # 2. Individual PK parameters
     ka <- exp(lka)

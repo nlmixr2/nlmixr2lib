@@ -64,15 +64,15 @@ metadata (`readModelDb("Liu_2024_ciprofol")()$population`).
 | `lvp` | log(51.9 L) | Table 2 'V2'; Eq. 3 intercept 3.95 |
 | `lq2` | log(28.6 L/h) | Table 2 'Q3'; Eq. 3 intercept 3.35 |
 | `lvp2` | log(419 L) | Table 2 'V3'; Eq. 3 intercept 6.04 |
-| `e_wt_cl` | 0.578, power of WT / 62 kg | Table 2; Eq. 3; control stream `LOG(WT/62)` |
-| `e_age_vc` | 0.496, power of AGE / 33 years | Table 2; Eq. 3; control stream `LOG(AGE/33)` |
-| `e_sexf_cl` | 0.089 | Eq. 3; Table 2 factor 1.09; Figure 1 sex panel |
-| `e_venous_cl` | -0.195 | Eq. 3; Table 2 factor 0.823 |
-| `e_noncritill_cl` | -0.237 | Eq. 3; Table 2 factor 0.789 |
-| `e_shortinf_cl` | 0.229 | Eq. 3; Table 2 factor 1.26 |
-| `e_shortinf_vp` | -2.08 | Eq. 3; Table 2 factor 0.125 |
-| `e_shortinf_q2` | 0.802 | Eq. 3; Table 2 factor 2.23 |
-| `e_shortinf_vp2` | -1.62 | Eq. 3; Table 2 factor 0.198 |
+| `cov_wt_cl` | 0.578, power of WT / 62 kg | Table 2; Eq. 3; control stream `LOG(WT/62)` |
+| `cov_age_vc` | 0.496, power of AGE / 33 years | Table 2; Eq. 3; control stream `LOG(AGE/33)` |
+| `cov_sexf_cl` | 0.089 | Eq. 3; Table 2 factor 1.09; Figure 1 sex panel |
+| `cov_venous_cl` | -0.195 | Eq. 3; Table 2 factor 0.823 |
+| `cov_noncritill_cl` | -0.237 | Eq. 3; Table 2 factor 0.789 |
+| `cov_shortinf_cl` | 0.229 | Eq. 3; Table 2 factor 1.26 |
+| `cov_shortinf_vp` | -2.08 | Eq. 3; Table 2 factor 0.125 |
+| `cov_shortinf_q2` | 0.802 | Eq. 3; Table 2 factor 2.23 |
+| `cov_shortinf_vp2` | -1.62 | Eq. 3; Table 2 factor 0.198 |
 | `etalcl` ... `etalvp2` | (19.1, 75.0, 50.9, 44.9, 25.8, 29.0%)^2 | Table 2 'Interindividual variability'; diagonal `$OMEGA` |
 | `expSd_venous` | 0.319 | Table 2 'Proportional residual of sampling from vein' |
 | `expSd_arterial` | 0.218 | Table 2 'Proportional residual of sampling from arterial' |

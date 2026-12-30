@@ -82,14 +82,14 @@ Papathanasiou_2026_belantamab_time_oef_bcva_grade3 <- function() {
     # h(t | X) = h0(t) * exp(sum(bk * Xk)) (Supplementary Methods).
     # Hazard ratios are exp(b * delta) with the Supplementary Methods
     # deltas (2 ug/mL for Cavg, 50 U/L for LDH; 1 otherwise).
-    e_regi_split_q3w_haz <- log(0.285); label("Log hazard ratio shift for the split Q3W schedule vs standard Q3W (unitless)") # Supplementary Table 7 'Time to first grade >=3 BCVA event (KVA scale)' 'Split dosing schedule' HR 0.285 (0.138, 0.586)
-    e_regi_q6w_haz <- log(0.574); label("Log hazard ratio shift for the Q6W stretch schedule vs standard Q3W (unitless)") # Supplementary Table 7 'Time to first grade >=3 BCVA event (KVA scale)' 'Stretch dosing schedule' HR 0.574 (0.326, 1.01)
-    e_regi_q6w_stepdown_haz <- log(0.286); label("Log hazard ratio shift for the Q6W step-down schedule vs standard Q3W (unitless)") # Supplementary Table 7 'Time to first grade >=3 BCVA event (KVA scale)' 'Stepdown stretch dosing schedule' HR 0.286 (0.117, 0.696)
+    cov_regi_split_q3w_haz <- log(0.285); label("Log hazard ratio shift for the split Q3W schedule vs standard Q3W (unitless)") # Supplementary Table 7 'Time to first grade >=3 BCVA event (KVA scale)' 'Split dosing schedule' HR 0.285 (0.138, 0.586)
+    cov_regi_q6w_haz <- log(0.574); label("Log hazard ratio shift for the Q6W stretch schedule vs standard Q3W (unitless)") # Supplementary Table 7 'Time to first grade >=3 BCVA event (KVA scale)' 'Stretch dosing schedule' HR 0.574 (0.326, 1.01)
+    cov_regi_q6w_stepdown_haz <- log(0.286); label("Log hazard ratio shift for the Q6W step-down schedule vs standard Q3W (unitless)") # Supplementary Table 7 'Time to first grade >=3 BCVA event (KVA scale)' 'Stepdown stretch dosing schedule' HR 0.286 (0.117, 0.696)
   })
   model({
-    lhr <- e_regi_split_q3w_haz * REGI_SPLIT_Q3W +
-      e_regi_q6w_haz * REGI_Q6W +
-      e_regi_q6w_stepdown_haz * REGI_Q6W_STEPDOWN
+    lhr <- cov_regi_split_q3w_haz * REGI_SPLIT_Q3W +
+      cov_regi_q6w_haz * REGI_Q6W +
+      cov_regi_q6w_stepdown_haz * REGI_Q6W_STEPDOWN
     hr <- exp(lhr)
   })
 }

@@ -80,11 +80,11 @@ Thakre_2026_glecaprevir <- function() {
     lkaratio <- log(3.65); label("Log ratio of absorption rate ka to elimination rate CL/V2 (unitless)") # Thakre 2026 Table 2: Absorption factor = 3.65 (SEE 0.438), footnote b ka estimated via a factor on ke = CL/V2; derived typical ka 18.6 1/day
 
     # Allometric body-weight exponents (estimated), reference 70 kg
-    e_wt_cl <- 1.04; label("Allometric exponent of body weight on CL/F (unitless)") # Thakre 2026 Table 2: Body weight on CL/F = 1.04 (SEE 0.211)
-    e_wt_vc <- 1.19; label("Allometric exponent of body weight on V2/F (unitless)") # Thakre 2026 Table 2: Body weight on V2/F = 1.19 (SEE 0.246)
+    cov_wt_cl <- 1.04; label("Allometric exponent of body weight on CL/F (unitless)") # Thakre 2026 Table 2: Body weight on CL/F = 1.04 (SEE 0.211)
+    cov_wt_vc <- 1.19; label("Allometric exponent of body weight on V2/F (unitless)") # Thakre 2026 Table 2: Body weight on V2/F = 1.19 (SEE 0.246)
 
     # Relative bioavailability of the pediatric granules vs the adult tablet
-    e_form_granule_fdepot <- fixed(0.8); label("Relative bioavailability F1 of the pediatric granule formulation vs the adult tablet (unitless)") # Thakre 2026 Table 2: Formulation (Part 2) on F1 = 0.800 FIX; Methods: from an adult phase 1 bioavailability study
+    cov_form_granule_fdepot <- fixed(0.8); label("Relative bioavailability F1 of the pediatric granule formulation vs the adult tablet (unitless)") # Thakre 2026 Table 2: Formulation (Part 2) on F1 = 0.800 FIX; Methods: from an adult phase 1 bioavailability study
 
     # IIV (variances). The paper states CL/F and V2/F carry correlated random
     # effects but prints no covariance, so the block is encoded as diagonal.
@@ -97,8 +97,8 @@ Thakre_2026_glecaprevir <- function() {
 
   model({
     # Individual parameters; body weight power-scaled at 70 kg
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
     # Absorption rate constant is a fixed multiple of the subject's own
@@ -111,7 +111,7 @@ Thakre_2026_glecaprevir <- function() {
     d / dt(central) <- ka * depot - kel * central
 
     # F1 = 1 for the adult tablet; the pediatric granules carry the fixed ratio
-    f(depot) <- 1 + (e_form_granule_fdepot - 1) * FORM_GRANULE
+    f(depot) <- 1 + (cov_form_granule_fdepot - 1) * FORM_GRANULE
 
     # mg / L = ug/mL; x 1000 for ng/mL
     Cc <- 1000 * central / vc

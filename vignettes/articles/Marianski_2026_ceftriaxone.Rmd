@@ -344,8 +344,8 @@ f_cl <- lm(log(cl1) ~ log(ex_cov$WT / 27.4) + log(ex_cov$CRCL / 120))
 f_vc <- lm(log(vc1) ~ log(ex_cov$WT / 27.4))
 
 recovered <- tibble::tibble(
-  Quantity  = c("e_wt_cl", "eGFR exponent on CL", "CL_pop (L/h)",
-                "e_wt_vc", "V1_pop (L)"),
+  Quantity  = c("cov_wt_cl", "eGFR exponent on CL", "CL_pop (L/h)",
+                "cov_wt_vc", "V1_pop (L)"),
   Published = c(0.75, 1, 0.91, 1, 8.22),
   Recovered = c(coef(f_cl)[2], coef(f_cl)[3], exp(coef(f_cl)[1]),
                 coef(f_vc)[2], exp(coef(f_vc)[1]))

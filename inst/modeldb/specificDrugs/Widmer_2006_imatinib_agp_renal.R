@@ -153,10 +153,10 @@ Widmer_2006_imatinib_agp_renal <- function() {
     lkd <- log(0.0897); label("In vivo AGP-imatinib equilibrium dissociation constant Kd (mg/L)")  # Results p. 105: Kd = 8.97e-2 mg/L (Table 2 rounded to 0.090 mg/L, SE 14.3%)
 
     # ----- Covariate slopes (Appendix IV, p. 109) -----
-    e_wt_cl <- 1000; label("Linear body-weight slope on CLu/F per relative deviation from 70 kg (L/h)")  # Appendix IV n = 51 row 'Does BW influence CLu?': theta_1 = 1000
-    e_tumtp_gist_cl <- -120; label("Diagnosis half-difference on CLu/F, +GIST / -CML (L/h)")  # Appendix IV n = 51 row 'Does BW + pathology diagnosis influence CLu?': -120
-    e_crcl_cl <- 336; label("Linear Cockcroft-Gault CRCL slope on CLu/F per relative deviation from 75 mL/min (L/h)")  # Appendix IV n = 47 row 'Does CLCRT influence CLu?': theta_3 = 336 (Delta OF = -5.7)
-    e_crcl_vc <- 168; label("Linear Cockcroft-Gault CRCL slope on Vd/F per relative deviation from 75 mL/min (L)")  # Appendix IV n = 47 row 'Vd?': theta_4 = 168 (Delta OF = -7.0)
+    cov_wt_cl <- 1000; label("Linear body-weight slope on CLu/F per relative deviation from 70 kg (L/h)")  # Appendix IV n = 51 row 'Does BW influence CLu?': theta_1 = 1000
+    cov_tumtp_gist_cl <- -120; label("Diagnosis half-difference on CLu/F, +GIST / -CML (L/h)")  # Appendix IV n = 51 row 'Does BW + pathology diagnosis influence CLu?': -120
+    cov_crcl_cl <- 336; label("Linear Cockcroft-Gault CRCL slope on CLu/F per relative deviation from 75 mL/min (L/h)")  # Appendix IV n = 47 row 'Does CLCRT influence CLu?': theta_3 = 336 (Delta OF = -5.7)
+    cov_crcl_vc <- 168; label("Linear Cockcroft-Gault CRCL slope on Vd/F per relative deviation from 75 mL/min (L)")  # Appendix IV n = 47 row 'Vd?': theta_4 = 168 (Delta OF = -7.0)
 
     # ----- Inter-individual variability (Table 2, p. 103, AGP; Eq. 14 log-normal) -----
     etalcl ~ 0.028490  # Table 2, AGP: IIV CLu 17% CV (SE 40.7%) -> log(0.17^2 + 1)
@@ -171,11 +171,11 @@ Widmer_2006_imatinib_agp_renal <- function() {
     ka <- exp(lka)
     cl <- (
       exp(lcl) +
-        e_wt_cl * (WT - 70) / 70 +
-        e_tumtp_gist_cl * TUMTP_GIST - e_tumtp_gist_cl * (1 - TUMTP_GIST) +
-        e_crcl_cl * (CRCL - 75) / 75
+        cov_wt_cl * (WT - 70) / 70 +
+        cov_tumtp_gist_cl * TUMTP_GIST - cov_tumtp_gist_cl * (1 - TUMTP_GIST) +
+        cov_crcl_cl * (CRCL - 75) / 75
     ) * exp(etalcl)
-    vc <- (exp(lvc) + e_crcl_vc * (CRCL - 75) / 75) * exp(etalvc)
+    vc <- (exp(lvc) + cov_crcl_vc * (CRCL - 75) / 75) * exp(etalvc)
     kd <- exp(lkd)
 
     # ----- 2. Saturable 1:1 AGP binding (Eq. 11, p. 100; 2010 Erratum PMC2911563) -----

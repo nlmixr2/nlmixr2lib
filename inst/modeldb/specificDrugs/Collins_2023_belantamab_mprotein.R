@@ -116,7 +116,7 @@ Collins_2023_belantamab_mprotein <- function() {
         "nine-fold slower plasma-to-effect-site equilibration in patients with",
         "extramedullary disease (Collins 2023 Table 1 row 'Effect of MEDFL on",
         "KEO', 95% CI 0.0617-0.187, excludes 1). Encoded as",
-        "e_emd_ke0^DIS_EMD so that DIS_EMD = 0 contributes a factor of 1.",
+        "cov_emd_ke0^DIS_EMD so that DIS_EMD = 0 contributes a factor of 1.",
         "Source column MEDFL maps to canonical DIS_EMD.",
         sep = " "
       ),
@@ -303,10 +303,10 @@ Collins_2023_belantamab_mprotein <- function() {
     # encoded here as factor^indicator so that a patient in the reference
     # category contributes a factor of exactly 1.
     # ------------------------------------------------------------------
-    e_b2m_kgrow     <-  0.219;  label("Power exponent of baseline beta-2-microglobulin on KGR, B2M/350 scaling (unitless)")           # Collins 2023 Table 1: Effect of bB2M on KGR = 0.219 (95% CI 0.011, 0.427)
-    e_mcprot_kd  <-  1.41;   label("Multiplicative factor on KD when baseline M-protein is below 20 g/L (unitless)")     # Collins 2023 Table 1: Effect of bMPROT < 20 on KD = 1.41 (95% CI 1.08, 1.85)
-    e_emd_ke0    <-  0.108;  label("Multiplicative factor on KEO for extramedullary disease, power form on DIS_EMD (unitless)")          # Collins 2023 Table 1: Effect of MEDFL on KEO = 0.108 (95% CI 0.0617, 0.187)
-    e_sbcma_ke0  <- -0.414;  label("Power exponent of baseline soluble BCMA on KEO, SBCMA/100 scaling (unitless)")                   # Collins 2023 Table 1: Effect of baseline sBCMA on KEO = -0.414 (95% CI -0.561, -0.267)
+    cov_b2m_kgrow     <-  0.219;  label("Power exponent of baseline beta-2-microglobulin on KGR, B2M/350 scaling (unitless)")           # Collins 2023 Table 1: Effect of bB2M on KGR = 0.219 (95% CI 0.011, 0.427)
+    cov_mcprot_kd  <-  1.41;   label("Multiplicative factor on KD when baseline M-protein is below 20 g/L (unitless)")     # Collins 2023 Table 1: Effect of bMPROT < 20 on KD = 1.41 (95% CI 1.08, 1.85)
+    cov_emd_ke0    <-  0.108;  label("Multiplicative factor on KEO for extramedullary disease, power form on DIS_EMD (unitless)")          # Collins 2023 Table 1: Effect of MEDFL on KEO = 0.108 (95% CI 0.0617, 0.187)
+    cov_sbcma_ke0  <- -0.414;  label("Power exponent of baseline soluble BCMA on KEO, SBCMA/100 scaling (unitless)")                   # Collins 2023 Table 1: Effect of baseline sBCMA on KEO = -0.414 (95% CI -0.561, -0.267)
 
     # ------------------------------------------------------------------
     # Inter-individual variability (Collins 2023 Table 1, "M-protein
@@ -340,9 +340,7 @@ Collins_2023_belantamab_mprotein <- function() {
     # proportional term of 0.0633 (a fraction, i.e. 6.33%).
     #
     # ADC concentration: Collins 2023 Table S1 reports "RES ERR, additive
-    # sigma on log scale" = 0.026. Additive on the natural-log scale is
-    # equivalent to proportional in linear space for small errors, so it
-    # is encoded as a proportional SD of 0.026. (Note that Table S1
+    # sigma on log scale" = 0.026, a lognormal residual. (Note that Table S1
     # reports sigma directly rather than sigma^2; the companion
     # Papathanasiou 2025 model reports the variance 0.0633 for the same
     # log-additive form, i.e. an SD of 0.252, so the two publications
@@ -350,7 +348,7 @@ Collins_2023_belantamab_mprotein <- function() {
     # The Collins 2023 value is used here because it is the value published
     # with this paper. See vignette Errata.)
     # ------------------------------------------------------------------
-    propSd       <- 0.026;  label("ADC proportional residual error; additive on the log scale (fraction)")  # Collins 2023 Table S1: RES ERR, additive sigma on log scale = 0.026
+    expSd        <- 0.026;  label("Residual SD on the log scale, ADC (unitless)")  # Collins 2023 Table S1: RES ERR, additive sigma on log scale = 0.026
     propSd_tumor <- 0.0633; label("M-protein proportional residual error (fraction)")                  # Collins 2023 Table 1: %RES ERR, proportional = 0.0633 (%RSE 6.2)
     addSd_tumor  <- 0.832;  label("M-protein additive residual error (g/L)")                           # Collins 2023 Table 1: %RES ERR, additive SD = 0.832 (%RSE 3.8)
   })
@@ -385,10 +383,10 @@ Collins_2023_belantamab_mprotein <- function() {
     # ------------------------------------------------------------------
     mcprot_low <- (MCPROT < 20)   # binary indicator "bMPROT < 20" (g/L) per Collins 2023 Table 1
 
-    kgrow     <- exp(lkgrow + etalkgrow) * (B2M / 350)^e_b2m_kgrow
-    kd     <- exp(lkd + etalkd) * e_mcprot_kd^mcprot_low
+    kgrow     <- exp(lkgrow + etalkgrow) * (B2M / 350)^cov_b2m_kgrow
+    kd     <- exp(lkd + etalkd) * cov_mcprot_kd^mcprot_low
     lambda <- exp(llambda + etallambda)
-    ke0    <- exp(lke0 + etalke0) * e_emd_ke0^DIS_EMD * (SBCMA / 100)^e_sbcma_ke0
+    ke0    <- exp(lke0 + etalke0) * cov_emd_ke0^DIS_EMD * (SBCMA / 100)^cov_sbcma_ke0
     slope  <- exp(lslope + etalslope)
     a50    <- exp(la50 + etala50)
     tsmax  <- exp(ltsmax)
@@ -436,7 +434,7 @@ Collins_2023_belantamab_mprotein <- function() {
     # ------------------------------------------------------------------
     # 5. Observations and residual error.
     # ------------------------------------------------------------------
-    Cc    ~ prop(propSd)
+    Cc    ~ lnorm(expSd)
     tumor ~ prop(propSd_tumor) + add(addSd_tumor)
   })
 }

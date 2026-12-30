@@ -97,13 +97,13 @@ Xu_2026_sarilumab <- function() {
     lvp <- log(12.7)
     label("Apparent peripheral volume Vp/F (L)") # Table 1, theta7 (Vp/F, L) = 12.7
 
-    e_wt_vmax <- 0.617
+    cov_wt_vmax <- 0.617
     label("Power exponent of WT/70 on Vm (unitless)") # Table 1, theta9 (WT effect on Vm) = 0.617
-    e_wt_vc <- 0.672
+    cov_wt_vc <- 0.672
     label("Power exponent of WT/70 on Vc/F (unitless)") # Table 1, theta10 (WT effect on Vc) = 0.672
-    e_wt_cl <- 0.975
+    cov_wt_cl <- 0.975
     label("Power exponent of WT/70 on CL0/F (unitless)") # Table 1, theta11 (WT effect on CL0/F) = 0.975
-    e_crcl_vmax <- 0.284
+    cov_crcl_vmax <- 0.284
     label("Power exponent of CRCL/100 on Vm (unitless)") # Table 1, theta12 (CLCR effect on Vm) = 0.284
 
     # IIV reported as CV%; omega^2 = log(1 + CV^2).
@@ -122,10 +122,10 @@ Xu_2026_sarilumab <- function() {
     label("Additive residual SD on log-transformed sarilumab concentration (unitless)") # Table 1, residual variability sigma2 = 0.460
   })
   model({
-    vmax <- exp(lvmax + etalvmax) * (WT / 70)^e_wt_vmax * (CRCL / 100)^e_crcl_vmax
+    vmax <- exp(lvmax + etalvmax) * (WT / 70)^cov_wt_vmax * (CRCL / 100)^cov_crcl_vmax
     km <- exp(lkm)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
     ka <- exp(lka + etalka)
     q <- exp(lq)
     vp <- exp(lvp)

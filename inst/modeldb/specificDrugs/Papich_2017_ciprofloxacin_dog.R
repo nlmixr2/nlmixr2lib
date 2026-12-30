@@ -149,7 +149,7 @@ Papich_2017_ciprofloxacin_dog <- function() {
     # 1.71 L/kg/h; Tmax = log(0.39/0.16)/(0.39-0.16) = 3.874 h vs printed 3.88 h.
 
     # ---- Covariate effect on V/F (Equation 4, Table 2) ----------------------
-    e_wt_vc <- 0.55
+    cov_wt_vc <- 0.55
     label("Power exponent of (WT / 22.95 kg) on apparent volume V/F (unitless)")
     # Table 2, row 'dVdWeight' = 0.55 (Std Err 0.13, RSE 23.08%); Eq. 4.
 
@@ -180,7 +180,7 @@ Papich_2017_ciprofloxacin_dog <- function() {
     # Individual parameters (Eq. 2 and Eq. 4).
     ka <- exp(lka + etalka)
     kel <- exp(lkel + etalkel)
-    vc <- exp(lvc + etalvc) * (WT / ref_wt)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / ref_wt)^cov_wt_vc
 
     # One-compartment oral PK with first-order absorption and elimination
     # (analytic solution is Eq. 1). Bioavailability F is unidentifiable without

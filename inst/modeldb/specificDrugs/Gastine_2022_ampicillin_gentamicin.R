@@ -98,7 +98,7 @@ Gastine_2022_ampicillin_gentamicin <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Enters the filtration clearance as (CREAT / TSCR)^e_creat_cl_renal",
+        "Enters the filtration clearance as (CREAT / TSCR)^cov_creat_cl_renal",
         "(Eq. 2), where TSCR is the age-expected typical serum creatinine",
         "computed inside the model from postnatal age with the Ceriotti 2008",
         "polynomial printed as Eq. 3: TSCR = -2.37330 - 12.91367 *",
@@ -174,11 +174,11 @@ Gastine_2022_ampicillin_gentamicin <- function() {
     # Table 2 'Peripheral VdGent (L)' = 6.69 (RSE 36%)
 
     # Allometric exponents, fixed a priori
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric exponent of body weight on clearances and Q (unitless)")
     # Methods 'PK model building': 'fixed exponent of 0.75 on clearance terms'
 
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent of body weight on volumes (unitless)")
     # Methods 'PK model building': 'linear scaling on volume terms'; Results: exponent 1 for volume
 
@@ -203,7 +203,7 @@ Gastine_2022_ampicillin_gentamicin <- function() {
     # Table 2 'PNAcoeff' = 0.117 FIX; per-day unit from Kane 2021 Table 2 'thetaN (/day) 0.117'
 
     # Serum creatinine relative to the Ceriotti age-expected value, Eq. 2
-    e_creat_cl_renal <- -0.423
+    cov_creat_cl_renal <- -0.423
     label("Exponent of (CREAT / age-expected typical creatinine) on CLGFR (unitless)")
     # Table 2 'Creatinine on CLGFR' = -0.423 (RSE 53%)
 
@@ -242,23 +242,23 @@ Gastine_2022_ampicillin_gentamicin <- function() {
 
     # Eq. 3 (Ceriotti age-expected creatinine, umol/L) and Eq. 2
     creat_typ <- -2.37330 - 12.91367 * log(pna_years) + 23.93581 * pna_years^0.5
-    f_creat <- (CREAT / creat_typ)^e_creat_cl_renal
+    f_creat <- (CREAT / creat_typ)^cov_creat_cl_renal
 
     # 2. Individual parameters. Maturation and creatinine act on the
     # filtration clearance only (Discussion: 'added as a covariate on the
     # filtration-related clearance term only').
-    cl_renal <- exp(lcl_renal + etalcl_renal) * (WT / 70)^e_wt_cl_q * f_pma * f_pna * f_creat
-    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal) * (WT / 70)^e_wt_cl_q
+    cl_renal <- exp(lcl_renal + etalcl_renal) * (WT / 70)^cov_wt_cl_q * f_pma * f_pna * f_creat
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal) * (WT / 70)^cov_wt_cl_q
 
     # Ampicillin: total CL = filtration + non-filtration
     cl <- cl_renal + cl_nonrenal
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc_vp
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc_vp
 
     # Gentamicin: CL = filtration clearance alone
     cl_gentamicin <- cl_renal
-    vc_gentamicin <- exp(lvc_gentamicin + etalvc_gentamicin) * (WT / 70)^e_wt_vc_vp
-    q_gentamicin <- exp(lq_gentamicin) * (WT / 70)^e_wt_cl_q
-    vp_gentamicin <- exp(lvp_gentamicin) * (WT / 70)^e_wt_vc_vp
+    vc_gentamicin <- exp(lvc_gentamicin + etalvc_gentamicin) * (WT / 70)^cov_wt_vc_vp
+    q_gentamicin <- exp(lq_gentamicin) * (WT / 70)^cov_wt_cl_q
+    vp_gentamicin <- exp(lvp_gentamicin) * (WT / 70)^cov_wt_vc_vp
 
     # 3. Micro-constants
     kel <- cl / vc

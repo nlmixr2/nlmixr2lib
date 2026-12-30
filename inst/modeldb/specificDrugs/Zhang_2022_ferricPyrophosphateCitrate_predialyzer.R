@@ -54,9 +54,9 @@ Zhang_2022_ferricPyrophosphateCitrate_predialyzer <- function() {
     lvc <- log(3.57)
     label("Apparent volume of distribution Vd/F at LBM 55.85 kg (L)") # Table 2, M3 'Vd/F, L' = 3.57 (RSE 3.8%)
 
-    e_iron_bl_cl <- -0.000702
+    cov_iron_bl_cl <- -0.000702
     label("Linear slope of (Fe baseline - 660.8) on CL/F (1/(ng/mL))") # Table 2, M3 'Fe baseline on CL/F (x10^-4)' = -7.02 (RSE 23.6%); footnote c prints 1 - 0.000702
-    e_lbm_vc <- 1.14
+    cov_lbm_vc <- 1.14
     label("Power exponent of LBM/55.85 on Vd/F (unitless)") # Table 2, M3 'LBM on Vd/F' = 1.14 (RSE 28.2%); footnote c
 
     # IIV: Table 2 'omega (CL, %)' and 'omega (Vd, %)' read as 100 x the SD of
@@ -75,8 +75,8 @@ Zhang_2022_ferricPyrophosphateCitrate_predialyzer <- function() {
     # Table 2 footnote c:
     # CLind = CLTV x (1 - 0.000702 x [Fe baseline - 660.80])
     # Vind  = VTV x (LBM/55.85)^1.14
-    cl <- exp(lcl + etalcl) * (1 + e_iron_bl_cl * (IRON_BL - 660.8))
-    vc <- exp(lvc + etalvc) * (LBM / 55.85)^e_lbm_vc
+    cl <- exp(lcl + etalcl) * (1 + cov_iron_bl_cl * (IRON_BL - 660.8))
+    vc <- exp(lvc + etalvc) * (LBM / 55.85)^cov_lbm_vc
 
     kel <- cl / vc
     d / dt(central) <- -kel * central

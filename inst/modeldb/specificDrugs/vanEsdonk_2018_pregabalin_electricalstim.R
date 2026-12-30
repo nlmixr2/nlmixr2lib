@@ -84,11 +84,11 @@ vanEsdonk_2018_pregabalin_electricalstim <- function() {
     label("Log of apparent clearance CL/F at 70 kg (L/h)")
     # Table 2: 'CL/70 kg (L/hour)' = 4.5
 
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric body-weight exponent on apparent clearance (unitless)")
     # Covariate analysis: 'clearance (CL; exponent = 0.75)'
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric body-weight exponent on apparent volume of distribution (unitless)")
     # Covariate analysis: 'volume of distribution (V d ; exponent = 1)'
 
@@ -165,8 +165,8 @@ vanEsdonk_2018_pregabalin_electricalstim <- function() {
     # ------------------------------------------------------------------
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag + etaltlag)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     kel <- cl / vc
 
     d/dt(depot) <- -ka * depot

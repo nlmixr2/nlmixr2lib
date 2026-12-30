@@ -45,6 +45,6 @@ notes: '**Two composition rules exist, and the value means different things unde
   dialysate flow rate, and a hemodialyzer mass-transfer-area coefficient) as a derived
   `cl_dialysis` expression in `model()` rather than a primary `ini()` parameter, so
   its file does not include `lcl_hemodialysis`. Covariate-effect names on this arm
-  follow the standard shape `e_<cov>_cl_hemodialysis`.'
+  follow the standard shape `cov_<cov>_cl_hemodialysis`.'
 gloss: canonical log-transformed dialysis-active clearance arm
 section: Log-transformed structural PK parameters

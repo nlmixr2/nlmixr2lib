@@ -96,10 +96,10 @@ Tannenbaum_2020_solifenacin_ndo_under5 <- function() {
     ltlag <- log(0.688); label("Absorption lag time ALAG (h)") # Table 3C 'ALAG (h)' = 0.688
 
     # Covariate effects (power-model exponents, Table 3C footnote b)
-    e_aag_cl <- -0.382; label("Power exponent of AGP on CL/F (unitless)") # Table 3C 'AGP on CL/F' = -0.382
-    e_ffm_cl <- 0.933; label("Power exponent of FFM on CL/F (unitless)") # Table 3C 'FFM on CL/F' = 0.933
-    e_aag_vc <- -0.337; label("Power exponent of AGP on V/F (unitless)") # Table 3C 'AGP on V/F' = -0.337
-    e_ffm_vc <- 0.957; label("Power exponent of FFM on V/F (unitless)") # Table 3C 'FFM on V/F' = 0.957
+    cov_aag_cl <- -0.382; label("Power exponent of AGP on CL/F (unitless)") # Table 3C 'AGP on CL/F' = -0.382
+    cov_ffm_cl <- 0.933; label("Power exponent of FFM on CL/F (unitless)") # Table 3C 'FFM on CL/F' = 0.933
+    cov_aag_vc <- -0.337; label("Power exponent of AGP on V/F (unitless)") # Table 3C 'AGP on V/F' = -0.337
+    cov_ffm_vc <- 0.957; label("Power exponent of FFM on V/F (unitless)") # Table 3C 'FFM on V/F' = 0.957
 
     # IIV: Table 3C prints NONMEM OMEGA variances.
     etalcl ~ 0.118 # Table 3C IIV 'CL/F' = 0.118
@@ -114,8 +114,8 @@ Tannenbaum_2020_solifenacin_ndo_under5 <- function() {
   model({
     # Individual parameters (Table 3C; power covariate models, footnote b).
     # No CYP3A4 ontogeny factor: its form is not published (see population).
-    cl <- exp(lcl + etalcl) * (FFM / 11.8)^e_ffm_cl * (AAG / 0.70)^e_aag_cl
-    vc <- exp(lvc + etalvc) * (FFM / 11.8)^e_ffm_vc * (AAG / 0.70)^e_aag_vc
+    cl <- exp(lcl + etalcl) * (FFM / 11.8)^cov_ffm_cl * (AAG / 0.70)^cov_aag_cl
+    vc <- exp(lvc + etalvc) * (FFM / 11.8)^cov_ffm_vc * (AAG / 0.70)^cov_aag_vc
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag)
 

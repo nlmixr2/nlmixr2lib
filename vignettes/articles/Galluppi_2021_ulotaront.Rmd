@@ -77,12 +77,12 @@ table below collects them in one place for review.
 | `lvc` (Vc/F)             | log(232) (L)                     | Galluppi 2021 Table 1: Vc/F = 232 (95% CI 223-241) L |
 | `lq` (Q/F)               | log(0.790) (L/h)                 | Galluppi 2021 Table 1: Q/F = 0.790 (95% CI 0.651-0.959) L/h |
 | `lvp` (Vp/F)             | log(19.3) (L)                    | Galluppi 2021 Table 1: Vp/F = 19.3 (95% CI 16.3-22.9) L |
-| `e_wt_cl_q` (weight power on CL, Q) | 0.821                     | Galluppi 2021 Table 1: Weight CL = 0.821 (95% CI 0.543-1.10) |
-| `e_wt_vc_vp` (weight power on Vc, Vp) | 0.610                   | Galluppi 2021 Table 1: Weight V = 0.610 (95% CI 0.475-0.745) |
-| `e_age_cl` (age power on CL, ref 35 y) | -0.154                 | Galluppi 2021 Table 1: Age CL = -0.154 (95% CI -0.322 to 0.0147) |
-| `e_dis_healthy_cl` (log-CL shift when DIS_HEALTHY = 1) | -log(0.809) = 0.2119 | Galluppi 2021 Table 1: Patient CL = 0.809 (95% CI 0.720-0.908), re-oriented for DIS_HEALTHY = 1 - PATIENT |
-| `e_race_asian_cl` (log-CL shift when RACE_ASIAN = 1) | log(0.987) = -0.01309 | Galluppi 2021 Table 1: Asian CL = 0.987 (95% CI 0.874-1.12) |
-| `e_sexf_cl` (log-CL shift when SEXF = 1) | log(0.938) = -0.06402  | Galluppi 2021 Table 1: Female CL = 0.938 (95% CI 0.843-1.04) |
+| `cov_wt_cl_q` (weight power on CL, Q) | 0.821                     | Galluppi 2021 Table 1: Weight CL = 0.821 (95% CI 0.543-1.10) |
+| `cov_wt_vc_vp` (weight power on Vc, Vp) | 0.610                   | Galluppi 2021 Table 1: Weight V = 0.610 (95% CI 0.475-0.745) |
+| `cov_age_cl` (age power on CL, ref 35 y) | -0.154                 | Galluppi 2021 Table 1: Age CL = -0.154 (95% CI -0.322 to 0.0147) |
+| `cov_dis_healthy_cl` (log-CL shift when DIS_HEALTHY = 1) | -log(0.809) = 0.2119 | Galluppi 2021 Table 1: Patient CL = 0.809 (95% CI 0.720-0.908), re-oriented for DIS_HEALTHY = 1 - PATIENT |
+| `cov_race_asian_cl` (log-CL shift when RACE_ASIAN = 1) | log(0.987) = -0.01309 | Galluppi 2021 Table 1: Asian CL = 0.987 (95% CI 0.874-1.12) |
+| `cov_sexf_cl` (log-CL shift when SEXF = 1) | log(0.938) = -0.06402  | Galluppi 2021 Table 1: Female CL = 0.938 (95% CI 0.843-1.04) |
 | Full BLOCK(4) IIV variance-covariance (CL, Vc, ka, Vp) | See Table 1 | Galluppi 2021 Table 1: variances 0.151 / 0.0187 / 0.450 / 0.155; six off-diagonal covariances |
 | `propSd` (proportional residual SD) | sqrt(0.104) = 0.322 | Galluppi 2021 Table 1: Residual (proportional) sigma^2 = 0.104 |
 | Reference body weight | 70 kg | Rounded standard (paper base model uses fixed 0.75 / 1.0 allometric exponents anchored at 70 kg) |
@@ -377,7 +377,7 @@ higher than 1.10 across all dose groups.
   reference; the canonical `DIS_HEALTHY` register uses 0 = patient as the
   reference. The model file sets `lcl = log(32.5 * 0.809) = log(26.29)`
   and negates the covariate coefficient
-  (`e_dis_healthy_cl = -log(0.809)`), so at DIS_HEALTHY = 1 (healthy)
+  (`cov_dis_healthy_cl = -log(0.809)`), so at DIS_HEALTHY = 1 (healthy)
   the model recovers the paper's 32.5 L/h HV-typical, and at
   DIS_HEALTHY = 0 (patient) it evaluates to 26.29 L/h. The physical model
   is identical; only the parameter-storage orientation differs.

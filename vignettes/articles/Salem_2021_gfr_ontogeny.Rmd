@@ -180,10 +180,10 @@ differs only by floating-point error, and a tight bound is right here.
 ```{r identity}
 th <- setNames(ui$iniDf$est, ui$iniDf$name)
 P <- c(
-  P1 = th[["gfrbirth_base"]], P2 = th[["e_ga_gfrbirth"]], P3 = th[["e_wt_gfrbirth"]],
+  P1 = th[["gfrbirth_base"]], P2 = th[["cov_ga_gfrbirth"]], P3 = th[["cov_wt_gfrbirth"]],
   P4 = th[["gfrmax"]], P5 = exp(th[["lhill"]]), P6 = exp(th[["lpna50"]]),
   P7 = th[["gfrlate_amp"]], P8 = th[["gfrlate_rate"]], P9 = th[["pna_gfrlate"]],
-  P10 = th[["e_wt_gfr"]]
+  P10 = th[["cov_wt_gfr"]]
 )
 P
 

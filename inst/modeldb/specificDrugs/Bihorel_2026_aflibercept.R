@@ -101,19 +101,19 @@ Bihorel_2026_aflibercept <- function() {
     # Ocular disposition (Table 1, stage 4 estimates)
     lf_vitreous <- log(0.701); label("Bioavailability of an intravitreal dose in either eye, F_IVT (fraction)") # Table 1 'F IVT' = 0.701
     lq_vitreous <- log(0.000608); label("Ocular clearance QE between each eye and central, AFL-2 (L/day)") # Table 1 'QE for AFL-2' = 0.608 mL/day
-    e_form_afl_hd_q_vitreous <- 0.606; label("Proportional effect of AFL-HD drug product on QE; 0.606^HD (unitless)") # Table 1 = 0.606
-    e_age_q_vitreous <- -1.36; label("Power exponent of age on QE; reference 71 years (unitless)") # Table 1 = -1.36; Section 3.1 equation
+    cov_form_afl_hd_q_vitreous <- 0.606; label("Proportional effect of AFL-HD drug product on QE; 0.606^HD (unitless)") # Table 1 = 0.606
+    cov_age_q_vitreous <- -1.36; label("Power exponent of age on QE; reference 71 years (unitless)") # Table 1 = -1.36; Section 3.1 equation
     lv_vitreous <- fixed(log(0.004)); label("Volume of study eye V1 and fellow eye V5 (L)") # Table 1 'V1 and V5' = 4 mL, fixed
 
     # Free aflibercept systemic disposition (Table 1, stage 1 or stage 3 estimates)
     lkel <- log(0.0807); label("First-order elimination rate constant of free aflibercept K20 (1/day)") # Table 1 'K20' = 0.0807
-    e_wt_kel <- -0.192; label("Power exponent of body weight on K20; reference 76 kg (unitless)") # Table 1 = -0.192
+    cov_wt_kel <- -0.192; label("Power exponent of body weight on K20; reference 76 kg (unitless)") # Table 1 = -0.192
     lvc <- log(4.99); label("Central volume V2 (= bound-aflibercept volume V4) (L)") # Table 1 'V2' = 4.99 (V4 set equal)
-    e_wt_vc <- 0.872; label("Power exponent of body weight on V2 and V4 (unitless)") # Table 1 = 0.872
+    cov_wt_vc <- 0.872; label("Power exponent of body weight on V2 and V4 (unitless)") # Table 1 = 0.872
     lvp <- log(1.08); label("First peripheral volume V3 (L)") # Table 1 'V3' = 1.08
-    e_wt_vp <- 1.08; label("Power exponent of body weight on V3 (unitless)") # Table 1 = 1.08
+    cov_wt_vp <- 1.08; label("Power exponent of body weight on V3 (unitless)") # Table 1 = 1.08
     lvp2 <- log(1.18); label("Second peripheral volume V8 (L)") # Table 1 'V8' = 1.18
-    e_wt_vp2 <- 1.16; label("Power exponent of body weight on V8 (unitless)") # Table 1 = 1.16
+    cov_wt_vp2 <- 1.16; label("Power exponent of body weight on V8 (unitless)") # Table 1 = 1.16
     lq <- log(0.849); label("First distribution clearance QF1 (L/day)") # Table 1 'QF1' = 0.849
     lq2 <- log(0.0763); label("Second distribution clearance QF2 (L/day)") # Table 1 'QF2' = 0.0763
 
@@ -128,12 +128,12 @@ Bihorel_2026_aflibercept <- function() {
 
     # VEGF binding and bound aflibercept
     lvmax <- log(0.224); label("Maximum binding rate to VEGF in nAMD or DME, Vmax (mg/day/L)") # Table 1 'Vmax' = 0.224 (95% CI 0.213, 0.227); the Section 3.1 equation prints 0.0224, see vignette
-    e_dis_healthy_vmax <- 0.613; label("Proportional effect of healthy participant on Vmax; 0.613^HV (unitless)") # Table 1 = 0.613
-    e_dis_cancer_vmax <- 1.24; label("Proportional effect of tumor participant on Vmax; 1.24^ONCO (unitless)") # Table 1 = 1.24
+    cov_dis_healthy_vmax <- 0.613; label("Proportional effect of healthy participant on Vmax; 0.613^HV (unitless)") # Table 1 = 0.613
+    cov_dis_cancer_vmax <- 1.24; label("Proportional effect of tumor participant on Vmax; 1.24^ONCO (unitless)") # Table 1 = 1.24
     lkm <- log(0.411); label("Free aflibercept concentration at half Vmax, Km (mg/L)") # Table 1 'Km' = 0.411
     lkint <- log(0.0350); label("First-order elimination rate constant of bound aflibercept K40 (1/day)") # Table 1 'K40' = 0.0350
-    e_wt_kint <- -0.153; label("Power exponent of body weight on K40 (unitless)") # Table 1 = -0.153
-    e_alb_kint <- -0.767; label("Power exponent of serum albumin on K40; reference 4.3 g/dL (unitless)") # Table 1 = -0.767
+    cov_wt_kint <- -0.153; label("Power exponent of body weight on K40 (unitless)") # Table 1 = -0.153
+    cov_alb_kint <- -0.767; label("Power exponent of serum albumin on K40; reference 4.3 g/dL (unitless)") # Table 1 = -0.767
 
     # IIV: variances on the log scale (logit scale for F_SC), Table 1 note
     etalq_vitreous ~ 0.597 # Table 1 'omega2 in QE' = 0.597 (CV 90.4%)
@@ -163,13 +163,13 @@ Bihorel_2026_aflibercept <- function() {
     # Individual parameters
     f_vitreous <- exp(lf_vitreous)
     q_vitreous <- exp(lq_vitreous + etalq_vitreous) *
-      e_form_afl_hd_q_vitreous^FORM_AFL_HD *
-      (AGE / 71)^e_age_q_vitreous
+      cov_form_afl_hd_q_vitreous^FORM_AFL_HD *
+      (AGE / 71)^cov_age_q_vitreous
     v_vitreous <- exp(lv_vitreous)
-    kel <- exp(lkel + etalkel) * wt_ratio^e_wt_kel
-    vc <- exp(lvc + etalvc) * wt_ratio^e_wt_vc
-    vp <- exp(lvp) * wt_ratio^e_wt_vp
-    vp2 <- exp(lvp2) * wt_ratio^e_wt_vp2
+    kel <- exp(lkel + etalkel) * wt_ratio^cov_wt_kel
+    vc <- exp(lvc + etalvc) * wt_ratio^cov_wt_vc
+    vp <- exp(lvp) * wt_ratio^cov_wt_vp
+    vp2 <- exp(lvp2) * wt_ratio^cov_wt_vp2
     q <- exp(lq)
     q2 <- exp(lq2)
     vmax_plt <- exp(lvmax_plt)
@@ -179,10 +179,10 @@ Bihorel_2026_aflibercept <- function() {
     fdepot <- expit(logit_fdepot)
     ka <- exp(lka + etalka)
     vmax <- exp(lvmax + etalvmax) *
-      e_dis_healthy_vmax^DIS_HEALTHY *
-      e_dis_cancer_vmax^DIS_CANCER
+      cov_dis_healthy_vmax^DIS_HEALTHY *
+      cov_dis_cancer_vmax^DIS_CANCER
     km <- exp(lkm)
-    kint <- exp(lkint + etalkint) * wt_ratio^e_wt_kint * (alb_gdL / 4.3)^e_alb_kint
+    kint <- exp(lkint + etalkint) * wt_ratio^cov_wt_kint * (alb_gdL / 4.3)^cov_alb_kint
     v_complex <- vc # V4 = V2 (Figure 1 caption)
 
     # Saturable processes (Figure 1 ODEs). VEGF binding is Michaelis-Menten

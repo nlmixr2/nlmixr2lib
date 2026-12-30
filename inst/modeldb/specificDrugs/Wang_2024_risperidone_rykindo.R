@@ -97,12 +97,12 @@ Wang_2024_risperidone_rykindo <- function() {
 
     # --- Disposition -------------------------------------------------
     lcl <- log(186.7); label("Apparent clearance CL/F of the active moiety in males in trial CT-1S01 (L/day)")  # Wang 2024 Table 2 Rykindo: CL_male_CT-1S01 = 186.7 L/day (%RSE 6.30)
-    e_sexf_cl <- log(153.4 / 186.7); label("Log-multiplicative effect of female sex on apparent clearance (unitless)")  # Derived from Wang 2024 Table 2 Rykindo: CL_female_CT-1S01 / CL_male_CT-1S01 = 153.4 / 186.7 = 0.822 (female %RSE 6.96)
-    e_studyctusa_cl <- log(0.675); label("Log-multiplicative effect of the CT-USA-104 / CT-USA-102 trials on apparent clearance (unitless)")  # Wang 2024 Table 2 Rykindo: 'CL ratio for CT-USA-104 and 102 to CT-1S01' = 0.675 (%RSE 6.03)
+    cov_sexf_cl <- log(153.4 / 186.7); label("Log-multiplicative effect of female sex on apparent clearance (unitless)")  # Derived from Wang 2024 Table 2 Rykindo: CL_female_CT-1S01 / CL_male_CT-1S01 = 153.4 / 186.7 = 0.822 (female %RSE 6.96)
+    cov_studyctusa_cl <- log(0.675); label("Log-multiplicative effect of the CT-USA-104 / CT-USA-102 trials on apparent clearance (unitless)")  # Wang 2024 Table 2 Rykindo: 'CL ratio for CT-USA-104 and 102 to CT-1S01' = 0.675 (%RSE 6.03)
 
     # --- Main (third) release ----------------------------------------
     lka <- log(0.288); label("First-order absorption rate constant KA of the main release in trials CT-1S01 and CT-USA-104 (1/day)")  # Wang 2024 Table 2 Rykindo: KA_CT-1S01 and CT-USA-104 = 0.288 /day (%RSE 6.61)
-    e_study102_ka <- log(0.380 / 0.288); label("Log-multiplicative effect of trial CT-USA-102 on the main-release absorption rate constant (unitless)")  # Derived from Wang 2024 Table 2 Rykindo: KA_CT-USA-102 / KA_CT-1S01 and CT-USA-104 = 0.380 / 0.288 = 1.319 (%RSE 3.66 on the 0.380 estimate)
+    cov_study102_ka <- log(0.380 / 0.288); label("Log-multiplicative effect of trial CT-USA-102 on the main-release absorption rate constant (unitless)")  # Derived from Wang 2024 Table 2 Rykindo: KA_CT-USA-102 / KA_CT-1S01 and CT-USA-104 = 0.380 / 0.288 = 1.319 (%RSE 3.66 on the 0.380 estimate)
     ltlag_main <- log(13.3); label("Lag time ALAG1 of the main release (day)")  # Wang 2024 Table 2 Rykindo: ALAG1 = 13.3 day (%RSE 0.571)
 
     # --- Immediate release -------------------------------------------
@@ -154,8 +154,8 @@ Wang_2024_risperidone_rykindo <- function() {
     # ==================================================================
     # 1. Individual parameters
     # ==================================================================
-    cl <- exp(lcl + etalcl + e_sexf_cl * SEXF + e_studyctusa_cl * STUDY_CT_USA)
-    ka <- exp(lka + etalka + e_study102_ka * STUDY_CT_USA_102)
+    cl <- exp(lcl + etalcl + cov_sexf_cl * SEXF + cov_studyctusa_cl * STUDY_CT_USA)
+    ka <- exp(lka + etalka + cov_study102_ka * STUDY_CT_USA_102)
     ka_mid <- exp(lka_mid + etalka_mid)
     d2 <- exp(ld2 + etald2)
     d3 <- exp(ld3 + etald3)

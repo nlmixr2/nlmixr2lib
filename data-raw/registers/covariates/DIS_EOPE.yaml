@@ -10,7 +10,7 @@ description: Binary indicator of early-onset pre-eclampsia (eoPE); `1` = eoPE di
 reference_category: '0 (no eoPE). Effect form in Schoenmakers 2025 is multiplicative
   on CL: `CL_eoPE = CL * ThetaPE^DIS_EOPE` with `ThetaPE = 0.617` (38% reduction in
   betamethasone CL when eoPE is present); encoded in nlmixr2 as the log-additive shift
-  `cl <- exp(lcl + etalcl + e_eope_cl * DIS_EOPE)` with `e_eope_cl = log(0.617)`.'
+  `cl <- exp(lcl + etalcl + cov_eope_cl * DIS_EOPE)` with `cov_eope_cl = log(0.617)`.'
 source_aliases:
 - alias: PE
   note: '`PE` -- common abbreviation in obstetric pharmacology papers when the cohort

@@ -108,7 +108,7 @@ Valade_2014_emtricitabine <- function() {
     # (population median across all 179 women, Valade 2014 Table 1). The final
     # covariate equation in the paper is CL/F = 22.3 * (CLcr / 135)^0.33
     # (Valade 2014 Results, formula immediately following Table 2 description).
-    e_crcl_cl <- 0.33; label("Power-scaling exponent of CRCL on CL/F (unitless)")    # Valade 2014 Table 2: beta_CLcr on CL/F = 0.33 (RSE 16%)
+    cov_crcl_cl <- 0.33; label("Power-scaling exponent of CRCL on CL/F (unitless)")    # Valade 2014 Table 2: beta_CLcr on CL/F = 0.33 (RSE 16%)
 
     # Inter-individual variability. The paper uses Monolix 4.1.3 with an
     # exponential IIV model (P_i = TVP * exp(eta_i), eta_i ~ N(0, omega^2))
@@ -136,7 +136,7 @@ Valade_2014_emtricitabine <- function() {
   model({
     # Individual PK parameters
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (CRCL / 135)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 135)^cov_crcl_cl
     vc <- exp(lvc)
     q  <- exp(lq)
     vp <- exp(lvp)

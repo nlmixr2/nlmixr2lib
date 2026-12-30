@@ -83,8 +83,8 @@ Pfister_2003_efavirenz <- function() {
     fq <- fixed(50); label("Hepatic plasma flow Q (L/h)") # Methods p. 132: 'Q was equal to 50 liters/h' (fixed for identifiability)
     egut <- fixed(0); label("Gut-wall extraction ratio, 1 - Fgut (fraction)") # Methods p. 132: 'Fgut was arbitrarily fixed to unity'
 
-    e_race_white_clint <- 0.28; label("Fractional increase in CLint for White non-Hispanic patients (fraction)") # Results p. 132 and Abstract: CLint '28% higher for white non-Hispanics than African Americans and Hispanics'; linear covariate model (Methods p. 132)
-    e_adherence_mems_fdepot <- 0.043 / 0.14; label("Fractional change in Fgut per unit MEMS adherence fraction, unobserved doses only (1/fraction)") # Results p. 132: 'a 16% increment in the time-specific MEMS value from the population average value of 0.86 to 1.0 ... associated with ... a 4.3% increase in the apparent Fgut'
+    cov_race_white_clint <- 0.28; label("Fractional increase in CLint for White non-Hispanic patients (fraction)") # Results p. 132 and Abstract: CLint '28% higher for white non-Hispanics than African Americans and Hispanics'; linear covariate model (Methods p. 132)
+    cov_adherence_mems_fdepot <- 0.043 / 0.14; label("Fractional change in Fgut per unit MEMS adherence fraction, unobserved doses only (1/fraction)") # Results p. 132: 'a 16% increment in the time-specific MEMS value from the population average value of 0.86 to 1.0 ... associated with ... a 4.3% increase in the apparent Fgut'
 
     etalka ~ 0.6232 # Table 2, EFV 'CVKa (%)' 93: log(1 + 0.93^2)
     etalclint ~ 0.1625 # Table 2, EFV 'CVCL/F (%)' 42: log(1 + 0.42^2); CL/F = CLint when Fgut = 1
@@ -97,7 +97,7 @@ Pfister_2003_efavirenz <- function() {
   model({
     ka <- exp(lka + etalka)
     # Linear covariate model on the typical value, exponential IIV (Methods p. 132)
-    clint <- exp(lclint + etalclint) * (1 + e_race_white_clint * RACE_WHITE)
+    clint <- exp(lclint + etalclint) * (1 + cov_race_white_clint * RACE_WHITE)
     vc <- exp(lvc + etalvc)
 
     # Well-stirred liver (Methods p. 132): CL = Q*CLint/(Q + CLint),
@@ -105,7 +105,7 @@ Pfister_2003_efavirenz <- function() {
     cl <- fq * clint / (fq + clint)
     fhep <- fq / (fq + clint)
     fgut <- (1 - egut) *
-      (1 + e_adherence_mems_fdepot * (ADHERENCE_MEMS - 0.86) * SELFADMIN)
+      (1 + cov_adherence_mems_fdepot * (ADHERENCE_MEMS - 0.86) * SELFADMIN)
     kel <- cl / vc
 
     d/dt(depot) <- -ka * depot

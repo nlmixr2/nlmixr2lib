@@ -44,7 +44,7 @@ Okubo_2021_apremilast <- function() {
       notes = paste(
         "Okubo 2021 Appendix S2 codes sex as male = 1, female = 0 and Table 4",
         "prints 'Sex: male 1.25' (CL/F = 1.25 * 9.25 L/h for males, footnote b).",
-        "Encoded on the canonical SEXF as a factor e_sexm_cl^(1 - SEXF), so the",
+        "Encoded on the canonical SEXF as a factor cov_sexm_cl^(1 - SEXF), so the",
         "typical value 9.25 L/h is the female value."
       ),
       source_name = "sex (male = 1, female = 0)"
@@ -115,11 +115,11 @@ Okubo_2021_apremilast <- function() {
     ltlag <- log(0.290); label("Absorption lag time (h)") # Table 4: Lag 0.290 h (RSE 11.7%)
 
     # Covariate effects -- Okubo 2021 Table 4 and Results 3.2
-    e_dis_psoriasis_cl <- 0.834; label("Multiplicative factor on CL/F for psoriasis patients vs healthy (unitless)") # Table 4: Disease status psoriasis 0.834 (RSE 4.0%)
-    e_sexm_cl <- 1.25; label("Multiplicative factor on CL/F for males vs females (unitless)") # Table 4: Sex male 1.25 (RSE 2.9%)
-    e_race_japanese_cl <- 1.17; label("Multiplicative factor on CL/F for Japanese vs non-Japanese (unitless)") # Table 4: Race Japanese 1.17 (RSE 4.3%)
-    e_age_cl <- -0.148; label("Power exponent of age (normalised to 45 years) on CL/F (unitless)") # Table 4: Age (age/45)^-0.148 (RSE 26.9%)
-    e_wt_vc <- 0.591; label("Power exponent of body weight (normalised to 82 kg) on Vc/F (unitless)") # Table 4: Bodyweight (weight/82)^0.591 (RSE 13.7%)
+    cov_dis_psoriasis_cl <- 0.834; label("Multiplicative factor on CL/F for psoriasis patients vs healthy (unitless)") # Table 4: Disease status psoriasis 0.834 (RSE 4.0%)
+    cov_sexm_cl <- 1.25; label("Multiplicative factor on CL/F for males vs females (unitless)") # Table 4: Sex male 1.25 (RSE 2.9%)
+    cov_race_japanese_cl <- 1.17; label("Multiplicative factor on CL/F for Japanese vs non-Japanese (unitless)") # Table 4: Race Japanese 1.17 (RSE 4.3%)
+    cov_age_cl <- -0.148; label("Power exponent of age (normalised to 45 years) on CL/F (unitless)") # Table 4: Age (age/45)^-0.148 (RSE 26.9%)
+    cov_wt_vc <- 0.591; label("Power exponent of body weight (normalised to 82 kg) on Vc/F (unitless)") # Table 4: Bodyweight (weight/82)^0.591 (RSE 13.7%)
 
     # Between-subject variability -- Okubo 2021 Table 4 prints CV%; converted
     # with omega^2 = log(1 + CV^2). The paper estimated a CL/F-Vc/F block but
@@ -138,11 +138,11 @@ Okubo_2021_apremilast <- function() {
     # Individual parameters (Okubo 2021 Table 4 footnotes a-e)
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl) *
-      e_dis_psoriasis_cl^DIS_PSORIASIS *
-      e_sexm_cl^(1 - SEXF) *
-      e_race_japanese_cl^RACE_JAPANESE *
-      (AGE / 45)^e_age_cl
-    vc <- exp(lvc + etalvc) * (WT / 82)^e_wt_vc
+      cov_dis_psoriasis_cl^DIS_PSORIASIS *
+      cov_sexm_cl^(1 - SEXF) *
+      cov_race_japanese_cl^RACE_JAPANESE *
+      (AGE / 45)^cov_age_cl
+    vc <- exp(lvc + etalvc) * (WT / 82)^cov_wt_vc
     tlag <- exp(ltlag)
 
     kel <- cl / vc

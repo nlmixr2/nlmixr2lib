@@ -11,8 +11,8 @@ notes: 'Reference: continuous; the reference is read from the model equations So
   in inst/references/covariate-columns.md) by the maintainers'' decision (2026-06-07):
   treated as a paper-specific column inside this single model only. checkModelConventions()
   will note the absence of a canonical entry, which is expected. Used as an additive
-  linear effect on CL: TVCL = exp(lcl) * (CRCL / 132) + e_dai_cl * DAY_AFTER_INJURY
-  with e_dai_cl = -0.0874 L/h per day (CL decreases as the hypermetabolic phase resolves).
+  linear effect on CL: TVCL = exp(lcl) * (CRCL / 132) + cov_dai_cl * DAY_AFTER_INJURY
+  with cov_dai_cl = -0.0874 L/h per day (CL decreases as the hypermetabolic phase resolves).
   A future continuous-days-since-burn covariate canonical (suggested name POSTBURN_DAYS,
   proposed for the Han 2013 fluconazole model) may motivate promoting this concept
   when a second burn-cohort extraction reuses it.'

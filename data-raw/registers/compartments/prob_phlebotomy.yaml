@@ -2,7 +2,7 @@ names:
 - prob_phlebotomy
 role: 'Probability in `[0, 1]` that a clinician performs a phlebotomy before the next
   blood sample, given the current hematocrit of a polycythemia vera patient. Algebraic
-  in the hematocrit: `prob_phlebotomy <- expit(logit_ref + e_hct_logit * HCT%)` at
+  in the hematocrit: `prob_phlebotomy <- expit(logit_ref + cov_hct_logit * HCT%)` at
   or above the 45% threshold and 0 below it.'
 source_aliases:
 - alias: p_HCT

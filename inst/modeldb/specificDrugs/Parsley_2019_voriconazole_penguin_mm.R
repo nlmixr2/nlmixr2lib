@@ -90,7 +90,7 @@ Parsley_2019_voriconazole_penguin_mm <- function() {
     lvmax <- log(384.32);   label("Apparent maximal elimination rate (ug/h)")                            # Table 4 Final model: tvVmax = 384.32 ug/hr (CV% 16.36)
 
     # Body-weight power exponent on apparent central volume (Equation 10).
-    e_wt_vc <- 1.25; label("Power exponent of body weight on apparent central volume (unitless)")        # Table 4 Final model & Eq 10: dVdweight = 1.25 (CV% 18.04)
+    cov_wt_vc <- 1.25; label("Power exponent of body weight on apparent central volume (unitless)")        # Table 4 Final model & Eq 10: dVdweight = 1.25 (CV% 18.04)
 
     # Inter-individual variability (Table 4 Final model: variance of etas).
     etalka   ~ 3.20e-5 # Table 4 Final model: IIV tvka variance = 3.20e-5
@@ -107,7 +107,7 @@ Parsley_2019_voriconazole_penguin_mm <- function() {
   model({
     # 1. Individual parameters (Equations 7-10)
     ka   <- exp(lka + etalka)
-    vc   <- exp(lvc + etalvc) * (WT / 4.69)^e_wt_vc
+    vc   <- exp(lvc + etalvc) * (WT / 4.69)^cov_wt_vc
     km   <- exp(lkm + etalkm)
     vmax <- exp(lvmax + etalvmax)
 

@@ -64,9 +64,9 @@ Mu_2022_equecabtageneAutoleucel_comedication <- function() {
     label("Maximal peripheral transgene level, Cmax, per ug of genomic DNA (copies/ug)") # Table S3 'C max' = 60330 Copies/ug
     ltmax <- log(8.354)
     label("Time of maximal expansion, Tmax (day)") # Table S3 'T max' = 8.354 Days
-    e_tocilizumab_rho <- 0.9663
+    cov_tocilizumab_rho <- 0.9663
     label("Multiplicative factor on the expansion rate from the first tocilizumab dose, F1 (unitless)") # Table S3 'F1' = 0.9663
-    e_corticosteroid_rho <- 0.9435
+    cov_corticosteroid_rho <- 0.9435
     label("Multiplicative factor on the expansion rate from the first corticosteroid dose, F2 (unitless)") # Table S3 'F2' = 0.9435
 
     # IIV: Table S3's random-effect column is 100*sqrt(omega^2), the same
@@ -102,11 +102,11 @@ Mu_2022_equecabtageneAutoleucel_comedication <- function() {
     if (T_TOCILIZUMAB <= T_CORTICOSTEROID) {
       tsw1 <- T_TOCILIZUMAB
       tsw2 <- T_CORTICOSTEROID
-      fsw1 <- e_tocilizumab_rho
+      fsw1 <- cov_tocilizumab_rho
     } else {
       tsw1 <- T_CORTICOSTEROID
       tsw2 <- T_TOCILIZUMAB
-      fsw1 <- e_corticosteroid_rho
+      fsw1 <- cov_corticosteroid_rho
     }
     if (t < tsw1) {
       texp <- t
@@ -114,7 +114,7 @@ Mu_2022_equecabtageneAutoleucel_comedication <- function() {
       texp <- tsw1 + fsw1 * (t - tsw1)
     } else {
       texp <- tsw1 + fsw1 * (tsw2 - tsw1) +
-        e_tocilizumab_rho * e_corticosteroid_rho * (t - tsw2)
+        cov_tocilizumab_rho * cov_corticosteroid_rho * (t - tsw2)
     }
 
     # Eq. 3: after Tmax the contraction starts from Cmax itself, so with a

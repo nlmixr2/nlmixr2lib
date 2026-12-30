@@ -144,8 +144,8 @@ Nguyen_2023_tecovirimat_mpox_human <- function() {
     lvc <- log(217.44); label("Apparent central volume Vc/F at WT = 78.4 kg (L)") # S2 Table human 'Vc/F (liters)' = 217.44 x (wt/78.4)^1
     lq <- log(36.79); label("Apparent intercompartmental clearance Q/F at WT = 78.4 kg (L/h)") # S2 Table human 'Q/F (liters/hour)' = 36.79 x (wt/78.4)^0.75
     lvp <- log(413.53); label("Apparent peripheral volume Vp/F at WT = 78.4 kg (L)") # S2 Table human 'Vp/F (liters)' = 413.53 x (wt/78.4)^1
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent on CL/F and Q/F (unitless)") # S2 Table human CL/F and Q/F formulae, exponent 0.75
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent on Vc/F and Vp/F (unitless)") # S2 Table human Vc/F and Vp/F formulae, exponent 1
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent on CL/F and Q/F (unitless)") # S2 Table human CL/F and Q/F formulae, exponent 0.75
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent on Vc/F and Vp/F (unitless)") # S2 Table human Vc/F and Vp/F formulae, exponent 1
 
     # Concentration-effect relationship, estimated in mpox-infected
     # cynomolgus macaques and transposed to humans (Table 1, NHP block).
@@ -190,10 +190,10 @@ Nguyen_2023_tecovirimat_mpox_human <- function() {
     # Tecovirimat PK; per-hour rates and the lag time converted to days.
     ka <- 24 * exp(lka + etalka)
     tlag <- exp(ltlag + etaltlag) / 24
-    cl <- 24 * exp(lcl + etalcl) * (WT / 78.4)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 78.4)^e_wt_vc_vp
-    q <- 24 * exp(lq + etalq) * (WT / 78.4)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 78.4)^e_wt_vc_vp
+    cl <- 24 * exp(lcl + etalcl) * (WT / 78.4)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 78.4)^cov_wt_vc_vp
+    q <- 24 * exp(lq + etalq) * (WT / 78.4)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 78.4)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q / vc

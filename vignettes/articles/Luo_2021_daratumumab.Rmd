@@ -461,7 +461,7 @@ stopifnot(
   and its footnote defines SEXV1 as '1 for female and 1 [-] 0.105 for male'
   (the minus sign is garbled to 'to' in the supplement), so males have a 10.5%
   smaller V1 than females at equal weight. The model follows the printed
-  source (female reference, `1 + e_male_vc * (1 - SEXF)`). This direction is
+  source (female reference, `1 + cov_male_vc * (1 - SEXF)`). This direction is
   opposite to the intravenous daratumumab model of Xu 2020
   (`Xu_2020_daratumumab`, females 20.5% smaller V1), and no other open source
   (the FDA review reprints the table without the footnote) states it, so the

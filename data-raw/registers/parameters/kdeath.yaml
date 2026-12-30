@@ -3,8 +3,8 @@ names:
 type: paper-named-param
 role: 'Constitutive, drug-independent first-order death / loss rate of a cell or bacterial
   population (1 / time): a tumour state, an immune-cell pool, or bacteria dying naturally
-  in a pathogen-kill model. Covariate effects on it are ordinary `e_<cov>_kdeath`
-  terms, as the adjuvant `e_conmed_mpla_kdeath_lung` in `Franck_2021_amoxicillin_mpla_mouse.R`.
+  in a pathogen-kill model. Covariate effects on it are ordinary `cov_<cov>_kdeath`
+  terms, as the adjuvant `cov_conmed_mpla_kdeath_lung` in `Franck_2021_amoxicillin_mpla_mouse.R`.
   Founding use: the `- kd * V` loss term of the von Bertalanffy growth law `dV/dt
   = p * V^(2/3) - kdeath * V`, which is what makes an untreated tumor plateau at the
   finite carrying volume `(p / kdeath)^3`. Inside `model` the bare name is `kdeath`;
