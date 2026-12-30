@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Zhu 2026 thrombopoiesis QSP model ([doi:10.1016/j.isci.2026.118191](https://doi.org/10.1016/j.isci.2026.118191)) -- adult patients undergoing autologous hematopoietic stem cell transplantation (ASCT).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
