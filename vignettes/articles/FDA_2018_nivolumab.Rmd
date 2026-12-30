@@ -305,10 +305,14 @@ intervals <- dplyr::bind_rows(lapply(seq_len(nrow(regimens)), function(i) {
 nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
   PKNCA::PKNCAconc(conc, Cc ~ time | regimen + id),
   PKNCA::PKNCAdose(dose_df, amt ~ time | regimen + id),
-  intervals = intervals[, c("regimen", "start", "end", "cmax", "cav")]
+  intervals = dplyr::distinct(intervals[, c("regimen", "start", "end", "cmax", "cav")])
 ))
 nca <- as.data.frame(nca_res$result) |>
-  dplyr::left_join(intervals[, c("regimen", "start", "end", "period")], by = c("regimen", "start", "end")) |>
+  # For 480 mg Q4W the first dosing interval is the first 28 days, so one
+  # PKNCA interval supplies both the "1st" and the "28" metrics.
+  dplyr::left_join(intervals[, c("regimen", "start", "end", "period")],
+    by = c("regimen", "start", "end"), relationship = "many-to-many"
+  ) |>
   dplyr::filter(PPTESTCD %in% c("cmax", "cav")) |>
   dplyr::mutate(metric = paste0(ifelse(PPTESTCD == "cmax", "Cmax", "Cavg"), period)) |>
   dplyr::select(id, regimen, metric, value = PPORRES)
@@ -355,13 +359,13 @@ ratio <- gm_sim |>
 
 # Centre and envelope on the cohort geometric means: a mis-transcribed
 # clearance, volume, T50 or unit moves whole metrics by tens of percent. The
-# cohort covariates are assumed, so the envelope is 20%.
+# cohort covariates are assumed, so the envelope is 15%.
 stopifnot(
   abs(median(cmp$pct_diff)) < 10,
-  quantile(abs(cmp$pct_diff), 0.9) < 20,
+  quantile(abs(cmp$pct_diff), 0.9) < 15,
   # The 480 mg Q4W versus 3 mg/kg Q2W differences depend on the dosing
   # schedule and the time-varying clearance, not on the cohort.
-  median(abs(ratio$sim_pct_diff_480 - ratio$pct_diff_480)) < 8
+  median(abs(ratio$sim_pct_diff_480 - ratio$pct_diff_480)) < 5
 )
 cmp |>
   dplyr::mutate(dplyr::across(c(table1, sim, pct_diff), function(x) signif(x, 3))) |>
@@ -375,9 +379,10 @@ ratio |>
 ```
 
 The Table 1 exposures come from each patient's own post hoc parameters and
-covariates, so agreement within roughly 10-20% of the geometric means is the
-expected level for an assumed cohort. The regimen comparison is the quantity
-the review relies on: 480 mg Q4W gives a similar steady-state Cavg, a
+covariates, whereas this cohort is assumed; even so, every simulated
+geometric mean is within about 10% of Table 1, and the differences between
+480 mg Q4W and 3 mg/kg Q2W agree within a few percentage points. The
+regimen comparison is the quantity the review relies on: 480 mg Q4W gives a similar steady-state Cavg, a
 Cminss about 16% lower and a Cmaxss about 44% higher than 3 mg/kg Q2W.
 
 # Exposure-response models
@@ -449,8 +454,9 @@ The review states that the Cmin-based UC model predicts an ORR of 19.9% for
 below applies `FDA_2018_nivolumab_orr_uc_cmin` to the day-28 troughs (Cmin28)
 of the simulated cohort, averaging over PD-L1 status with the CheckMate 275
 prevalence of 46% PD-L1 >= 1% printed in the review's labeling section (PDF
-p. 76). The natural log reproduces the review's predictions; a base-10 log
-would put the intercept far outside the observed response range.
+p. 76). The natural log reproduces the review's predictions; reading the same
+coefficients with a base-10 log predicts an ORR of about 4% for 3 mg/kg
+Q2W, far below the response rate the model was fitted to.
 
 ```{r uc-orr}
 uc_mod <- mods$FDA_2018_nivolumab_orr_uc_cmin
@@ -531,7 +537,8 @@ first_dose <- data.frame(
   regimen = c("3 mg/kg Q2W", "480 mg Q4W"),
   CTROUGH = c(18.03, 22.61), CAV = c(27.99, 44.78), CMAX = c(58.72, 123.9)
 )
-saf_names <- grep("_(ctrough|cavg|cmax)$", er_names, value = TRUE)
+saf_names <- grep("^FDA_2018_nivolumab_(ae_dcd|ae_grade3|imae_grade2)_", er_names, value = TRUE)
+stopifnot(length(saf_names) == 9)
 saf_cov <- ref_cov[c(1, 1), setdiff(names(ref_cov), c("CTROUGH", "CAV", "CMAX"))]
 saf_cov$LINE_1L <- 0
 saf_ev <- cbind(data.frame(id = 1L, time = 1:2, amt = 0, evid = 0L), first_dose[, -1], saf_cov)
@@ -548,8 +555,9 @@ knitr::kable(saf_tab |>
 
 The exposure coefficients of the safety models are small (odds ratios of
 1.001-1.01 per ug/mL), so the higher first-dose Cmax of 480 mg Q4W changes
-the predicted probabilities by a few percentage points at most, as the
-review concluded.
+the predicted probabilities by a few percentage points at most, consistent
+with the review's conclusion that no safety liability is expected with
+480 mg Q4W.
 
 # Assumptions and deviations
 
