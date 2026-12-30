@@ -7838,6 +7838,8 @@ navbar:
         href: articles/Hatzl_2026_isavuconazole.html
       - text: "Isavuconazole (Kovanda 2017)"
         href: articles/Kovanda_2017_isavuconazole.html
+      - text: "Isavuconazole (Kovanda 2017b)"
+        href: articles/Kovanda_2017b_isavuconazole.html
       - text: "Isavuconazole (MartinCerezuela 2024)"
         href: articles/MartinCerezuela_2024_isavuconazole.html
       - text: "Isavuconazole anidulafungin (Caballero 2023)"
@@ -19234,6 +19236,7 @@ articles:
   - articles/Kovalenko_2021_dupilumab
   - articles/Kovalenko_2025_alirocumab
   - articles/Kovanda_2017_isavuconazole
+  - articles/Kovanda_2017b_isavuconazole
   - articles/Kovanda_2018_micafungin
   - articles/Kovanda_2019_isavuconazole_rabbit
   - articles/Kovar_2020_buprenorphine
