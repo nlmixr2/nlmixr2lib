@@ -14720,6 +14720,10 @@ navbar:
         href: articles/Morris_2011_telapristone.html
       - text: "Telavancin (VanWart 2025)"
         href: articles/VanWart_2025_telavancin.html
+      - text: "Telbivudine (Leung 2014)"
+        href: articles/Leung_2014_telbivudine_tenofovir.html
+      - text: "Telbivudine tenofovir (Leung 2014)"
+        href: articles/Leung_2014_telbivudine_tenofovir.html
       - text: "Telisotuzumab (Babel 2026)"
         href: articles/Babel_2026_telisotuzumab.html
       - text: "Telisotuzumab corneal (Babel 2026)"
@@ -14776,6 +14780,8 @@ navbar:
         href: articles/Jayachandran_2021_tenofovir.html
       - text: "Tenofovir (Kawuma 2023)"
         href: articles/Kawuma_2023_tenofovir.html
+      - text: "Tenofovir (Leung 2014)"
+        href: articles/Leung_2014_telbivudine_tenofovir.html
       - text: "Tenofovir (Leung 2023)"
         href: articles/Leung_2023_tenofovir_emtricitabine.html
       - text: "Tenofovir (Scott 2023)"
@@ -19429,6 +19435,7 @@ articles:
   - articles/Leshinsky_2017_caspofungin_cat
   - articles/Lestini_2015_tgfbinhibitor
   - articles/Lestner_2017_amphotericinB_liposomal
+  - articles/Leung_2014_telbivudine_tenofovir
   - articles/Leung_2023_tenofovir_emtricitabine
   - articles/LeuppiTaegtmeyer_2019_colistin
   - articles/Leven_2020_roscovitine
