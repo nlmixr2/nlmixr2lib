@@ -139,7 +139,7 @@ Pourzanjani_2024_cabazitaxel_docetaxel_tgi <- function() {
 
     # Random effects are standard normal scaled by tau (Data S3), so the
     # variance is tau^2. Kill rates carry no IIV (Data S3 omega_kkill = 0).
-    etalrbase_sld ~ fixed(0.25) # Supplement: tau_R0 = 0.5 (fixed); 0.5^2 = 0.25
+    etalrbase_sld ~ fixed(0.25) # Supplement: tau_R0 = 0.5 for all studies; 0.5^2 = 0.25
     etalp ~ 3.9204 # Table 1 FIRSTANA tau_kg = 1.98 (1.77-2.21); 1.98^2 = 3.9204
     etalogitfsen ~ 0.0256 # Table 1 FIRSTANA tau_f = 0.16 (0.02-0.38); 0.16^2 = 0.0256
 

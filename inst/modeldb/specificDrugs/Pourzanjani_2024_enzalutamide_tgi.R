@@ -135,7 +135,7 @@ Pourzanjani_2024_enzalutamide_tgi <- function() {
 
     # Random effects are standard normal scaled by tau (Data S3), so the
     # variance is tau^2. Kill rates carry no IIV (Data S3 omega_kkill = 0).
-    etalrbase_sld ~ fixed(0.25) # Supplement: tau_R0 = 0.5 (fixed); 0.5^2 = 0.25
+    etalrbase_sld ~ fixed(0.25) # Supplement: tau_R0 = 0.5 for all studies; 0.5^2 = 0.25
     etalp ~ 0.4624 # Table 1 PREVAIL tau_kg = 0.68 (0.44-0.99); 0.68^2 = 0.4624
     etalogitfsen ~ 4.5796 # Table 1 PREVAIL tau_f = 2.14 (1.53-3.02); 2.14^2 = 4.5796
 

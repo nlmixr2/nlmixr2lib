@@ -135,7 +135,7 @@ Pourzanjani_2024_lu177psma617_tgi <- function() {
 
     # Random effects are standard normal scaled by tau (Data S3), so the
     # variance is tau^2. Kill rates carry no IIV (Data S3 omega_kkill = 0).
-    etalrbase_sld ~ fixed(0.25) # Supplement: tau_R0 = 0.5 (fixed); 0.5^2 = 0.25
+    etalrbase_sld ~ fixed(0.25) # Supplement: tau_R0 = 0.5 for all studies; 0.5^2 = 0.25
     etalp ~ 0.6084 # Table 1 VISION tau_kg = 0.78 (0.52-1.01); 0.78^2 = 0.6084
     etalogitfsen ~ 3.3124 # Table 1 VISION tau_f = 1.82 (1.22-2.43); 1.82^2 = 3.3124
 
