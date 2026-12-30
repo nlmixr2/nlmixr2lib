@@ -103,6 +103,8 @@ Wickramasinghe_2025_abemaciclib_cns_pbpk <- function() {
     )
   )
 
+  paper_specific_compartments <- c("tumor_rim", "tumor_bulk", "tumor_core", "brain_csf_ventricular")
+
   ini({
     # ---------------------------------------------------------------------
     # All 85 parameters are FIXED to the published values: the 9-CNS model is

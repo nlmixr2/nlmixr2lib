@@ -86,6 +86,8 @@ IrurzunArana_2020_interferon_alfa_2b_s100b <- function() {
     notes = "Retrospective single-centre cohort (Table 1; demographics are for all 48 patients). NONMEM 7.3, FOCE-I; each biomarker was fitted separately."
   )
 
+  paper_specific_compartments <- c("lns100b")
+
   ini({
     # ---- S100B model: Table 3, 'Model for biomarker response', S100B block ----
     # Results: 'For S100B tumor marker the population estimate and BSV of

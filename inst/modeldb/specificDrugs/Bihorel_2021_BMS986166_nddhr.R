@@ -29,6 +29,8 @@ Bihorel_2021_BMS986166_nddhr <- function() {
     notes = "61 nDDHR values (one per subject, 13 of them from placebo recipients) pooled from Studies IM018001 and IM018003 (Bihorel 2021 Results). One placebo subject with an nDDHR of -40.6 bpm was excluded as an outlier. Demographics for the 62 enrolled participants: 96.8% male, mean age 34.7 years, mean weight 84.2 kg. Heart rate came from continuous cardiac monitoring summarised as hourly averages; DDHR is the hourly average on day 1 minus the time-matched hourly average on day -1, when every subject received placebo."
   )
 
+  paper_specific_compartments <- c("nadir_hr_change")
+
   ini({
     # Bihorel 2021 Table 2, nDDHR block, and the display equation in the
     # Results section 'Exposure-Response Analysis: HR'. Both nDDHRplacebo

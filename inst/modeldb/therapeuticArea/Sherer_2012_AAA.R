@@ -79,6 +79,8 @@ Sherer_2012_AAA <- function() {
     notes = "Subset of 875 men diagnosed with small AAA during the Western Australia HIMS screening study who had both serial diameter measurements and a D-dimer measurement (Sherer 2012 Results). Demographics, medical conditions, and blood biochemistry summarised in Sherer 2012 Table 1; the model file's covariate set keeps the three covariates retained in the final model (AAA_DIAM, DDIMER, DIS_DIAB)."
   )
 
+  paper_specific_compartments <- c("aaa", "aaa_size")
+
   ini({
     # ============================================================
     # Final model: 'First derivative of AAA growth rate with size is

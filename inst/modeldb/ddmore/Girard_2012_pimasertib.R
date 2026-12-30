@@ -97,6 +97,8 @@ Girard_2012_pimasertib <- function() {
     notes = "n_subjects = 199 and n_observations = 3655 (DVID == 2 ocular-AE-grade rows after IGNORE(DVID.EQ.3)) read from Output_real_Pimasertib_AeDropout.lst run header; the listing reports ESTIMATION-EVALUATION (MAXEVALS=0) on the original-data fit, so the THETA / OMEGA values in the .lst FINAL PARAMETER ESTIMATE block equal the .mod $THETA / $OMEGA initials and are the publication's reported final estimates. Demographic detail (age, weight, sex split, race) is not derivable from the DDMORE bundle; the linked PAGE 21 (2012) abstract (URL www.page-meeting.org/?abstract=2458) is a conference abstract not available as a downloadable PDF and could not be cross-checked."
   )
 
+  paper_specific_compartments <- c("aescore")
+
   ini({
     # All values are taken from Output_real_Pimasertib_AeDropout.lst FINAL PARAMETER
     # ESTIMATE block (THETA TH 1..18; OMEGA ETA1 / ETA2). The .lst reports an

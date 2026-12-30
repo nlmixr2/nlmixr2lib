@@ -128,6 +128,8 @@ Valitalo_2017_morphine <- function() {
     )
   )
 
+  paper_specific_compartments <- c("vas_pred")
+
   ini({
     # --------------------------------------------------------------
     # IRT graded-response sub-model parameters (FIX'd in source).

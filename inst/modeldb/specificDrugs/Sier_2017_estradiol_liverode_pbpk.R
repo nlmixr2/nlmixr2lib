@@ -47,7 +47,19 @@ Sier_2017_estradiol_liverode_pbpk <- function() {
     "e13s_liver",
     "e217bg_liver",
     "nsb_liver",
-    "complex_nsb_liver"
+    "complex_nsb_liver",
+    "shbg_venous",
+    "complex_shbg_venous",
+    "albumin_venous",
+    "complex_albumin_venous",
+    "shbg_arterial",
+    "complex_shbg_arterial",
+    "albumin_arterial",
+    "complex_albumin_arterial",
+    "target_er_liver",
+    "complex_er_liver",
+    "target_er_gonads",
+    "complex_er_gonads"
   )
 
   covariateData <- list(

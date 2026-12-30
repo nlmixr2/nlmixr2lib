@@ -42,6 +42,8 @@ Mohamed_2020_upadacitinib_pstat5 <- function() {
     notes = "Ex vivo whole-blood samples before and 1, 6 and 12 h after dosing on day 1 and day 14 (healthy) or days 3 and 28 (RA) (Mohamed 2020 Methods and Table 1). Covariates screened on placebo effect and EC50: RA population, age, weight, BMI, BSA, baseline IL-6-induced pSTAT3, sex and race; none was retained in the IL-7 model (Results)."
   )
 
+  paper_specific_compartments <- c("phospho_stat5_il7")
+
   ini({
     # Upadacitinib PK layer (typical values; the PD fit used individual Bayes
     # PK estimates, and no PK variability is printed).

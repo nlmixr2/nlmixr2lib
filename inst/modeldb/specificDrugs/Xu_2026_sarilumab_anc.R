@@ -50,6 +50,8 @@ Xu_2026_sarilumab_anc <- function() {
     notes = "Patients who completed the 12-week core treatment phase of the phase 2 dose-finding portion of NCT02776735 (N = 36, Table 3); dropouts counted as non-responders. Demographics are for the 42 enrolled patients (Supplemental Tables S5 and S6)."
   )
 
+  paper_specific_compartments <- c("anccfb")
+
   ini({
     # Supplemental Table S7, 'ANC % change from baseline' block; footnote d:
     # Neutrophils percentage change = b0 + b1*Baseline ANC + b2*ln(exposure) +

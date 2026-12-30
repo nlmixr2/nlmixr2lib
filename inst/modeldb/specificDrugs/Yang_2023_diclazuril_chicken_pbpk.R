@@ -46,6 +46,8 @@ Yang_2023_diclazuril_chicken_pbpk <- function() {
     notes = "Model built by digitising / tabulating published plasma and tissue concentration-time data from five datasets in four source studies (Yang 2023 Table 1): three sets for parameter optimisation (refs [1,19] single 1 mg/kg BW gavage plus 7-day medicated feed at 1 mg/kg; ref [21] single 80 ug/kg BW gavage) and two for external validation (ref [20] medicated water 3 mg/L for 9 days; ref [22] medicated feed 730 ug/kg for 10 days). Physiological parameters are population means for broilers from the Wang et al. 2020 review (Yang 2023 ref [24]); no individual-level data were fitted, so the model carries no inter-individual random effects. Yang 2023 propagated parameter uncertainty instead through a 1000-iteration Monte Carlo analysis over the normal distributions in Yang 2023 Table 4. Light regime governs daily exposure duration because chickens stop eating and drinking in the dark: 12/12 h (refs [1,19,20]), 21/3 h (ref [22]) and 18/6 h (ref [21]). Daily intake was assumed to be 1.1 kg feed and 0.5 L water per bird, evenly spread over the light hours (Yang 2023 Section 2.2)."
   )
 
+  paper_specific_compartments <- c("skin_fat")
+
   ini({
     # ---------------------------------------------------------------------
     # Tissue:plasma partition coefficients (Pxx, unitless), log-transformed

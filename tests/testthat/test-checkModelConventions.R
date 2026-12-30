@@ -4693,3 +4693,45 @@ test_that("checkModelConventions() accepts a covariate only this model uses", {
   res <- suppressWarnings(checkModelConventions(one, verbose = FALSE))
   expect_identical(nrow(res[res$category == "covariates" & res$name == "ZZ_ONLY_THIS_MODEL", ]), 0L)
 })
+
+test_that("an output the model declares as its own is not a finding", {
+  skip_on_cran()
+  one <- function() {
+    description <- "A"
+    reference <- "R"
+    units <- list(time = "day", dosing = "mg", concentration = "mg/L")
+    ini({
+      lcl <- 1; label("Clearance (L/day)")
+      lvc <- 1; label("Volume (L)")
+      propSd <- 0.1; label("Proportional error (fraction)")
+    })
+    model({
+      cl <- exp(lcl)
+      vc <- exp(lvc)
+      kel <- cl / vc
+      d/dt(central) <- -kel * central
+      zz_score_only_here <- central / vc
+      zz_score_only_here ~ prop(propSd)
+    })
+  }
+  res <- suppressWarnings(checkModelConventions(one, verbose = FALSE))
+  expect_identical(sum(res$category == "observation" & res$name == "zz_score_only_here"), 1L)
+  declared <- one
+  body(declared) <- as.call(append(
+    as.list(body(one)),
+    list(quote(paper_specific_compartments <- "zz_score_only_here")),
+    after = 1L
+  ))
+  res <- suppressWarnings(checkModelConventions(declared, verbose = FALSE))
+  expect_identical(sum(res$category == "observation"), 0L)
+  # By pattern too, and a state is declared the same way.
+  expect_true(nlmixr2lib:::.isPaperSpecificCompartment(
+    "zz_state",
+    list(meta = list(paper_specific_compartment_pattern = "^zz_"))
+  ))
+  expect_true(nlmixr2lib:::.isPaperSpecificCompartment(
+    "zz_state",
+    list(meta = list(paper_specific_compartments = c("a", "zz_state")))
+  ))
+  expect_false(nlmixr2lib:::.isPaperSpecificCompartment("zz_state", list(meta = list())))
+})

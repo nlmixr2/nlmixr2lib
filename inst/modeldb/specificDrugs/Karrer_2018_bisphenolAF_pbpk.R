@@ -98,6 +98,8 @@ Karrer_2018_bisphenolAF_pbpk <- function() {
     )
   )
 
+  paper_specific_compartments <- c("depot_td_thermalpaper", "depot_td_personalcare")
+
   ini({
     # =====================================================================
     # Reference physiology -- adult female, 60 kg (Table 4; fractions Table

@@ -112,6 +112,8 @@ Pasquiers_2025_rituximab <- function() {
     )
   )
 
+  paper_specific_compartments <- c("anca_production", "anca_blood")
+
   ini({
     # --- Rituximab PK: two-compartment, linear elimination from central ---
     # Reference covariate values (52 years, 68 kg) are the population weighted

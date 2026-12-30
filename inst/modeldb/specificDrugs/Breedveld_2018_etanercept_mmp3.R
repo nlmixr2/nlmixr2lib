@@ -109,6 +109,8 @@ Breedveld_2018_etanercept_mmp3 <- function() {
     )
   )
 
+  paper_specific_compartments <- c("mmp3cfb")
+
   ini({
     # Sigmoid Emax fitted to shifted data (Methods 'Data analysis'; Table 4
     # footnote d: 'Values were scaled prior to analysis by adding 30 to

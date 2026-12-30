@@ -91,6 +91,8 @@ Ooi_2023_bevurogant_pasi <- function() {
     notes = "Phase II study 1407-0030 (Table 1); PASI assessed on days 1, 8, 15, 29, 57 and 85 within the 12-week analysis window. 69.3% men (Results). Prior biologic and IL-17 inhibitor use and baseline sPGA proportions are not reported."
   )
 
+  paper_specific_compartments <- c("pasiprobit")
+
   ini({
     # Baseline on the logit scale, with a Box-Cox transformed random effect
     logitrbase <- -0.780; label("Logit of the baseline disease state, sPGA 3 (unitless)") # Table 3 'Baseline' = -0.780

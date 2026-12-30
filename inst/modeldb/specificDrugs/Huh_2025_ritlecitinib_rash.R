@@ -106,6 +106,8 @@ Huh_2025_ritlecitinib_rash <- function() {
     notes = "Huh 2025 Results: 1744 subjects (121 healthy volunteers, 1259 alopecia areata and 364 vitiligo patients) from phase 1 studies B7981001, B7981003, B7981008, B7981022 and B7981036, phase 2/3 alopecia areata studies B7931005, B7981015 and B7981032 and phase 2b vitiligo study B7981019 (Table 1); 434 subjects had at least one rash event (rash/dermatitis, drug eruption, urticaria, acne and other skin terms; MedDRA preferred terms in Table S1). Only the first event per subject was analysed. Fitted with glm(family = poisson) in R (Supplement 2)."
   )
 
+  paper_specific_compartments <- c("rash_count")
+
   ini({
     lrbase <- -6.02; label("Log baseline rash rate at CAV = 0 for a 34-year-old male healthy volunteer outside Asia (events/day)") # Table 2 Rash ER model: Intercept (theta 0) = -6.02 (95% CI -6.41, -5.63)
     cov_alopecia_areata_lrbase <- -2.86; label("Log-scale effect of alopecia areata (versus healthy volunteer) on the baseline rate (unitless)") # Table 2: Effect of AA patients on theta 0 = -2.86 (95% CI -3.27, -2.46)

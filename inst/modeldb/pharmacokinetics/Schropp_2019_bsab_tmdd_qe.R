@@ -69,6 +69,8 @@ Schropp_2019_bsab_tmdd_qe <- function() {
     )
   )
 
+  paper_specific_compartments <- c("target_a", "target_b")
+
   ini({
     lvc <- fixed(log(3)); label("Central volume of distribution (L)")                    # Table 2 simulation block, V = 3 L
     lka <- fixed(log(0.2)); label("First-order s.c. absorption rate constant (1/day)")   # Table 2 simulation block, k_a = 0.2 1/day

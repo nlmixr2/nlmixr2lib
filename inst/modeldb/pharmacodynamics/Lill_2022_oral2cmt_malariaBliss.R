@@ -165,6 +165,8 @@ Lill_2022_oral2cmt_malariaBliss <- function() {
     )
   )
 
+  paper_specific_compartments <- c("log_parasites")
+
   ini({
     # All values come from the Text S2 parameter table, identical to the
     # 'estimates' sheet of the deposited Parameters.xlsx. The authors

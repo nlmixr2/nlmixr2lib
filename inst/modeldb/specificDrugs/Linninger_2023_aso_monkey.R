@@ -287,6 +287,8 @@ Linninger_2023_aso_monkey <- function() {
     )
   )
 
+  paper_specific_compartments <- c("infusate_volume")
+
   ini({
     # Anatomy (Supplementary Table S1; literature-derived, not calibrated)
     lv_csf_spinal <- fixed(log(8)); label("Spinal CSF volume, V1 (mL)") # Table S1 V1 = 8 cm3

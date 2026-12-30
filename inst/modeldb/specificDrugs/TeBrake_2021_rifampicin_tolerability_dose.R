@@ -61,6 +61,8 @@ TeBrake_2021_rifampicin_tolerability_dose <- function() {
     notes = "Table 1 of te Brake 2021 (all seven HIGHRIF1 cohorts). The endpoint is the number of tolerability-related adverse events during monotherapy (days 1-7), grouped as 0, 1, 2, or 3 or more, counting every event in the system organ classes that contained at least one tolerability-related event (gastrointestinal, skin and subcutaneous tissue, nervous system, musculoskeletal, eye, general disorders, respiratory; supplementary Table E2). Laboratory abnormalities and related disorders (investigations, hepatobiliary) were excluded. The number of patients in the fit is not printed; 100 is the safety population of Table 1."
   )
 
+  paper_specific_compartments <- c("tolae")
+
   ini({
     # te Brake 2021 prints no parameter estimates for the ordered
     # categorical model. Its Results text states the model is 'a linear

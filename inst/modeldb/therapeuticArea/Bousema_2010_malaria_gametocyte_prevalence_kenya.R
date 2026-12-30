@@ -114,6 +114,8 @@ Bousema_2010_malaria_gametocyte_prevalence_kenya <- function() {
     )
   )
 
+  paper_specific_compartments <- c("s_gametocyteneg", "s_gametocytepos", "gametocyte_status")
+
   ini({
     lmtpos <- log(5.60); label("Mean time until a gametocyte-negative patient becomes gametocyte-positive, 1/f (day)") # Table 2 '1/f' = 5.60 days (95% CI 1.06-29.4), estimated from the Kenya trial (footnote)
 

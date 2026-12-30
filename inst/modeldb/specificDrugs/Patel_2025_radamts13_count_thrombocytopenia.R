@@ -51,6 +51,8 @@ Patel_2025_radamts13_count_thrombocytopenia <- function() {
     notes = "The exposure-response analyses use only the pivotal phase III study, Periods 1 and 2, giving N = 41 (Table S5 and Table S7 headers). Two patients included in the exploratory data analysis and the repeated time-to-event modeling were not counted as part of the prophylaxis cohort in the count exposure-response analysis (Figure 1 footnote a), which is why the count-model N (41) is smaller than the RTTE cohort and much smaller than the 65-patient PK analysis set."
   )
 
+  paper_specific_compartments <- c("thrombocytopenia_count")
+
   ini({
     # ---- Baseline count ----
     # Table S5 reports B1 on the log scale (estimate 1.40) alongside its

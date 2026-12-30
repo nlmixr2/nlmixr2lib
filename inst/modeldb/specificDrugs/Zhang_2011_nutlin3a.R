@@ -57,6 +57,8 @@ Zhang_2011_nutlin3a <- function() {
     notes = "Study 1: 145 mice (128 male + 17 female) split into oral 100 mg/kg, oral 200 mg/kg, and IV 10 mg/kg arms with destructive sampling for tissue distribution. Study 2: 210 adult male mice in oral 50, 100 mg/kg and IV 10, 20 mg/kg arms with serial plasma sampling. Tissues sampled: plasma, liver, spleen, intestine, muscle, lung, adipose, bone marrow, adrenal gland, brain, retina, vitreous (the union across the two studies)."
   )
 
+  paper_specific_compartments <- c("res_vasc")
+
   ini({
     # Estimated structural PBPK parameters (Table 2). Units are not stated in
     # the paper; the values are encoded in mass-based units (mg, mg/L, L/h)

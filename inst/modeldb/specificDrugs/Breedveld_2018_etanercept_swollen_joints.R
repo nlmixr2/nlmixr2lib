@@ -100,6 +100,8 @@ Breedveld_2018_etanercept_swollen_joints <- function() {
     )
   )
 
+  paper_specific_compartments <- c("swollen_jointscfb")
+
   ini({
     # Sigmoid Emax, no intercept (Methods 'Data analysis'; Figure 2a curve
     # starts at the origin):

@@ -174,6 +174,8 @@ Friedrich_2014_evacetrapib_ldl <- function() {
     )
   )
 
+  paper_specific_compartments <- c("ldlcfb")
+
   ini({
     # Supplementary Data 'Friedrich_LDL_model_code_and_output' (NONMEM 7.2
     # $PRED, FOCE-I) carries the final estimates; Table 3 prints the same

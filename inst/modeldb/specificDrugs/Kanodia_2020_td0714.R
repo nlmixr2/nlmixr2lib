@@ -51,6 +51,8 @@ Kanodia_2020_td0714 <- function() {
     notes = "Kanodia 2020 multiple-ascending-dose study (Supplementary Table S2): 5 cohorts of 10 subjects randomized 4:1 (40 TD-0714, 10 placebo); baseline BMI 19.3-31.9 kg/m^2. Plasma cGMP was sampled on day -1, day 1 and day 14 at 0, 2, 4, 8, 12 and 24 h post dose, reported as change from the time-matched day -1 value, and integrated to AUEC0-24 per subject. The companion single-ascending-dose study (50-600 mg) and the rat PK-PD study are not part of this model."
   )
 
+  paper_specific_compartments <- c("cgmpavgcfb")
+
   ini({
     e0 <- -0.46
     label("Predicted time-averaged cGMP change from baseline at dose 0 (placebo), E0 (not stated)") # Not printed: back-solved by least squares from the five model-predicted points of Figure 3c (red 'Predicted Fit', digitized -0.45, 2.18, 3.49, 3.76, 3.85 at 0, 10, 50, 100, 200 mg) with ED50 fixed at the printed 6.7 mg

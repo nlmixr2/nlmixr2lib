@@ -68,6 +68,8 @@ Wang_2018_alzheimer_progression <- function() {
     notes = "Section 2.1: 225 confirmed mutation carriers from the DIAN observational study; demographics are reported in the cited DIAN publications (Bateman 2012), not in this paper. EYO = age at assessment minus the estimated age of onset for the carrier's mutation (Section 2.2)."
   )
 
+  paper_specific_compartments <- c("cog_comp")
+
   ini({
     # Table 1: posterior mean (SD) of the mean cognitive decline alpha_EYO at
     # each integer EYO, from the monotone model fit to the DIAN observational

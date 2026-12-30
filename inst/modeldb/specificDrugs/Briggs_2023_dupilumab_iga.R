@@ -133,6 +133,8 @@ Briggs_2023_dupilumab_iga <- function() {
     notes = "Demographics from Briggs 2023 Table S3; 29,420 IGA observations. 66.2% received dupilumab, 33.8% placebo. Estimated with the Laplacian method in NONMEM 7.3."
   )
 
+  paper_specific_compartments <- c("latent_iga")
+
   ini({
     # Briggs 2023 Table III (final IGA model) and Online Resource equations:
     #   probit P(IGA <= m) = Q_m + Pmax * t / (ET50 + t) + DSLP * R

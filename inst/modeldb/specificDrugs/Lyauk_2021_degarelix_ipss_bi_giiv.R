@@ -57,6 +57,8 @@ Lyauk_2021_degarelix_ipss_bi_giiv <- function() {
     notes = "Ferring phase II trial CS36 (NCT00947882): placebo n = 98, 10 mg n = 101, 20 mg n = 99, 30 mg n = 105. IPSS recorded at baseline and days 14, 30, 61, 91, 121, 152 and 182. Demographics are from Lyauk 2020 (AAPS J 22:115, Table I), which analysed the same data set."
   )
 
+  paper_specific_compartments <- c("ipssprobit")
+
   ini({
     probitrbase <- 0.109
     label("Baseline IPSS on the latent probit scale; z-score (unitless)") # Table I IPSS-D 'Baseline' = 0.109 (RSE 3%)

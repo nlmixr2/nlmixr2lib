@@ -54,7 +54,8 @@ Minucci_2024_CART_qsp <- function() {
     "t_cd4_inf",
     "t_cd4_eff",
     "t_cd4_mem",
-    "endo"
+    "endo",
+    "log_car"
   )
   units <- list(
     time = "day",

@@ -122,6 +122,8 @@ Teng_2018_rrmm_pfs_orr_mbma <- function() {
     )
   )
 
+  paper_specific_compartments <- c("mpfs")
+
   ini({
     # Teng 2018 Results 'Relationship between response rates and PFS':
     # 'PFS (months) = -23.46 + 0.56*ORR' (also printed in the Figure 1a panel).

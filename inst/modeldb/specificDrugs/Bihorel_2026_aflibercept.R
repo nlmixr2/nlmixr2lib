@@ -97,6 +97,8 @@ Bihorel_2026_aflibercept <- function() {
     notes = "31,326 plasma samples (15,657 free aflibercept, 62.9% BLQ; 15,669 adjusted bound aflibercept, 19.6% BLQ) analysed with Beal's M3 method in NONMEM 7.5. Baseline demographics are in Table S5 (supplement not on file); the age and weight medians above are the Figure 4 reference patient. Adjusted bound aflibercept = measured VEGF:aflibercept complex x 0.717 (aflibercept mass fraction of the hVEGF165:aflibercept complex)."
   )
 
+  paper_specific_compartments <- c("plt_afl")
+
   ini({
     # Ocular disposition (Table 1, stage 4 estimates)
     lf_vitreous <- log(0.701); label("Bioavailability of an intravitreal dose in either eye, F_IVT (fraction)") # Table 1 'F IVT' = 0.701

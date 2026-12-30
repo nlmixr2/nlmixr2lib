@@ -166,6 +166,8 @@ Li_2015_taspoglutide_mbma <- function() {
   # were fixed in finally combined PD model'). They are wrapped in fixed()
   # together with their ITV.
   # ============================================================================
+  paper_specific_compartments <- c("fpg_drug")
+
   ini({
     # ----- FPG endpoint: placebo structural parameters (fixed in final model) -----
     pmax_f <- fixed(-0.371)

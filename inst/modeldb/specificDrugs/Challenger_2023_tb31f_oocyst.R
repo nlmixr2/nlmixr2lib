@@ -42,6 +42,8 @@ Challenger_2023_tb31f_oocyst <- function() {
     )
   )
 
+  paper_specific_compartments <- c("oocyst_count")
+
   ini({
     # Final estimates: Supplementary control stream for the final PD model, which
     # match Supplementary Table 1 'Pharmacodynamic' rows.

@@ -113,6 +113,8 @@ MarcoArino_2022_remifentanil_pupil <- function() {
     notes = "Table 1 demographics. 1082 pupil observations under propofol alone (Stimulus 1) and 2775 under propofol plus remifentanil (Stimuli 2-4) used for model development; Stimulus 5 held out for internal validation (Methods). Pupil diameter recorded at 67 Hz for 13 s per stimulus (2 s pre-stimulus, 5 s tetanus, 6 s post-stimulus) and analyzed at 1 s intervals in NONMEM 7.4 FOCE-I."
   )
 
+  paper_specific_compartments <- c("nociceptor_activation")
+
   ini({
     # ---- Nociceptor activation and pupil turnover (Table 2; SM 2) ----
     lkout_nociceptor_activation <- log(0.0726)

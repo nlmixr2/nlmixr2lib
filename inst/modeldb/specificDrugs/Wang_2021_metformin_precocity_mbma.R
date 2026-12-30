@@ -72,6 +72,8 @@ Wang_2021_metformin_precocity_mbma <- function() {
     notes = "Arm-level MBMA. n_subjects sums the metformin and placebo arms of the two Ibanez 2006 trials in Wang 2021 Table 1. Both trials enrolled girls only, per their titles in the Wang 2021 supplementary reference list; Wang 2021 itself has no sex column. The modelled quantity is the metformin-arm change minus the placebo-arm change (Equation 2); no placebo model was estimated."
   )
 
+  paper_specific_compartments <- c("bmicfb")
+
   ini({
     # Wang 2021 Table 2, model (D) 'patients with precocity'; Equation 14.
     # Emax is negative and not log-transformed.

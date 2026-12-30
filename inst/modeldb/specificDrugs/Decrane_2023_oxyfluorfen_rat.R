@@ -98,6 +98,8 @@ Decrane_2023_oxyfluorfen_rat <- function() {
     )
   )
 
+  paper_specific_compartments <- c("a_thyroid_blood", "a_thyroid_tissue", "t4_thyroid", "t3_thyroid")
+
   ini({
     # =====================================================================
     # Rat physiological parameters -- Table 1 (all from Brown et al. 1997).

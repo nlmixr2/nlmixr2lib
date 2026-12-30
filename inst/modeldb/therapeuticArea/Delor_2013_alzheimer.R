@@ -101,6 +101,8 @@ Delor_2013_alzheimer <- function() {
     notes = "Subject counts and disease-state breakdown come directly from the source paper's Results section ('The final analysis dataset consisted of 2,700 CDR-SOB values collected from 380 MCI and 180 AD patients for up to 4 years'). Age range and regions come from the Methods 'ADNI data extraction and assembly' section. Sex distribution, ethnicity / race breakdown, and median ages are not reported in the publication tables and were not extracted. Biomarker covariates investigated in the source paper that are NOT included in the final model -- and therefore not in this file's covariateData list -- are: APOE-epsilon-4 carrier status, age (as a covariate on the model parameters), sex (as a covariate on the model parameters), serum cholesterol, Trail B test, MCI-to-AD conversion indicator, anticholinesterase co-medication, CSF tau / p-tau-181P / A-beta-1-42, plasma A-beta-1-42 / A-beta-1-40, ventricular volume, and unnormalised hippocampal volume; all were tested but did not enter the final model in Table 2. ADNI download date: 1 August 2011. Source paper acknowledges that CSF biomarkers (p-tau-181P, A-beta-1-42, tau) were only available in about half of the patients so their impact could not be fully explored."
   )
 
+  paper_specific_compartments <- c("a_fast", "cdr_mix")
+
   ini({
     # Final-model parameter estimates from Delor 2013 Table 2 (right column,
     # 'Final model with covariates on $MIX'). Where the same parameter has a

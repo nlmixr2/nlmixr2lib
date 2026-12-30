@@ -108,6 +108,8 @@ Jauslin_2011_glucose_insulin <- function() {
     notes = "59 patients (14 female, 45 male); 38 glucose and insulin samples per patient (every 0.5 h for 16 h, then every 2 h to 24 h). External validation (not used for estimation): 18 placebo-treated type 2 diabetic patients, 14-hour meal test with three meals of 90.7-92.7 g carbohydrate at 8 a.m., 1 p.m. and 6 p.m."
   )
 
+  paper_specific_compartments <- c("effect_glucose")
+
   ini({
     # ---------------------------------------------------------------------
     # Glucose submodel (Jauslin 2011 Table I). Typical values not in bold

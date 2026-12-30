@@ -83,6 +83,8 @@ Walsh_2024_buprenorphine_desireToUse <- function() {
     notes = "Baseline demographics from Supplementary Table S1; observation counts from Supplementary Table S2 (desire to use: 692 PD records, 328 + 364 across the 24 mg and 32 mg arms). Study NCT02611752. No covariate analysis is reported for this endpoint (the Methods covariate screen applies to the drug liking IC50 only). Estimation used FOCEI in NONMEM 7.5."
   )
 
+  paper_specific_compartments <- c("desiretousevas")
+
   ini({
     # =====================================================================
     # Structural parameters. Walsh 2024 Supplementary Table S3 ("Parameter

@@ -129,6 +129,8 @@ Oniki_2018_nafld_risk <- function() {
     )
   )
 
+  paper_specific_compartments <- c("p_nafld")
+
   ini({
     # ============================================================
     # Structural-parameter values are from the s011 NONMEM control

@@ -77,6 +77,8 @@ Gupta_1999_oxybutynin_uui <- function() {
     )
   )
 
+  paper_specific_compartments <- c("uui_count")
+
   ini({
     # Gupta 1999 Eq. 2-5 / Appendix A model 6 (final model A, Table II).
     lrbase <- 2.91

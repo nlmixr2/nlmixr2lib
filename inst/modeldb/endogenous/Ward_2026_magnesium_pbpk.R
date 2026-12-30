@@ -98,6 +98,8 @@ Ward_2026_magnesium_pbpk <- function() {
     )
   )
 
+  paper_specific_compartments <- c("implant_zone")
+
   ini({
     # ---- Compartment volumes (Table 1) ------------------------------------
     # Serum / RBC / bone volumes are the wet weights of Supporting Information

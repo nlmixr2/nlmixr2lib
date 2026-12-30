@@ -141,6 +141,8 @@ Howden_2025_antisecretory_mbma <- function() {
     )
   )
 
+  paper_specific_compartments <- c("logit_ee_healing")
+
   ini({
     # Supplementary 'Final Model Code' (NONMEM $PRED) and Table S2. Values
     # are the Table S2 final estimates; the $THETA block of the printed code

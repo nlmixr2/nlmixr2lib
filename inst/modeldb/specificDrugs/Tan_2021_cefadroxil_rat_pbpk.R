@@ -82,6 +82,8 @@ Tan_2021_cefadroxil_rat_pbpk <- function() {
     )
   )
 
+  paper_specific_compartments <- c("reproductive_organ")
+
   ini({
     # Tissue volumes (mL) -- Table 1, 'Rat' 'Volume (ml)' column.
     v_lung <- fixed(2.604); label("Volume of lung (mL)") # Table 1 row 'Lung'

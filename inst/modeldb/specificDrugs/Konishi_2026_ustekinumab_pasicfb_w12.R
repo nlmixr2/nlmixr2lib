@@ -58,6 +58,8 @@ Konishi_2026_ustekinumab_pasicfb_w12 <- function() {
     notes = "Intention-to-treat participants of DMB-3115-2 with evaluable Cmax and PASI data (Table 1): DMB-3115 n = 289, Stelara n = 292. Participants without PASI-50 by Week 12 discontinued."
   )
 
+  paper_specific_compartments <- c("pasicfb")
+
   ini({
     # pasicfb = intercept + slope * Cmax (Methods: linear regression with
     # Cmax as the only explanatory variable). Digitised by the maintainers

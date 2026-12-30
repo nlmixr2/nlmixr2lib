@@ -71,6 +71,8 @@ Wang_2021_metformin_nafld_mbma <- function() {
     notes = "Arm-level MBMA. n_subjects sums the metformin and placebo arms of Lavine 2011 (TONIC) and Nadeau 2009 in Wang 2021 Table 1. The modelled quantity is the metformin-arm change minus the placebo-arm change (Equation 2); no placebo model was estimated."
   )
 
+  paper_specific_compartments <- c("bmicfb")
+
   ini({
     # Wang 2021 Table 2, model (C) 'patients with nonalcoholic fatty
     # liver'; Equation 13. Emax is negative and not log-transformed.

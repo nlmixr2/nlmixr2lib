@@ -498,6 +498,8 @@ Campbell_2023_manganese_human_pbpk <- function() {
     )
   )
 
+  paper_specific_compartments <- c("nasal_respiratory", "gut_lumen_lower")
+
   ini({
     # =====================================================================
     # Physiological parameters -- Table 1, monkey column

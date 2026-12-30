@@ -65,6 +65,8 @@ FDA_1995_saquinavir <- function() {
     )
   )
 
+  paper_specific_compartments <- c("cd4cfb")
+
   ini({
     int_max <- 84.3
     label("Asymptotic magnitude A of the time-dependent intercept, Int = -A at t -> infinity (cells/uL)") # Review p. 39: 'A = 84.3'

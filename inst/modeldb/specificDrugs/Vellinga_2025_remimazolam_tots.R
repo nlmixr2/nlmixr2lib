@@ -115,6 +115,8 @@ Vellinga_2025_remimazolam_tots <- function() {
     notes = "Three-period crossover dose-ranging trial (NCT04670471). The remimazolam / CNS 7054 model of the period-1 analysis was refitted to all three periods; remifentanil concentrations were described by the Eleveld 2017 model with only the residual error re-estimated. Below-quantification samples were excluded in the final analysis (Supplement 5). Final estimates from Supplement 5 Table 2 and the 'Model (All + interaction)' column of Supplement 5 Table 1."
   )
 
+  paper_specific_compartments <- c("tots")
+
   ini({
     # ---------------------------------------------------------------------
     # Pharmacokinetic layer, identical to modellib('Vellinga_2025_remimazolam')

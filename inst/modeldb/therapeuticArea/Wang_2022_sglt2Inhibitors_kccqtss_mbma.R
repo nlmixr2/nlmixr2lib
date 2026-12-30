@@ -56,6 +56,8 @@ Wang_2022_sglt2Inhibitors_kccqtss_mbma <- function() {
     notes = "Arm-level MBMA. n_subjects sums the drug and placebo arms of the TSS trials in Wang 2022 Table 1; Abraham 2021 contributes two drug-placebo pairs (EMPERIAL-Reduced and EMPERIAL-Preserved), giving four arm pairs from three publications. The modelled quantity is the drug-arm percentage change from baseline minus the placebo-arm one (Equations 1-2); no placebo model was estimated. The whole analysis pooled 14,674 patients from five trials over three KCCQ scores. Drug identity was screened as a covariate on Emax and ET50 and not retained."
   )
 
+  paper_specific_compartments <- c("kccq_tss_pctcfb")
+
   ini({
     # Wang 2022 Table 2 (TSS) and Abstract. Equation 12 prints a leading
     # minus sign, but the Abstract, Results and Figure 3B give a positive

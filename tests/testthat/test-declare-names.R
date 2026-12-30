@@ -63,6 +63,27 @@ test_that("a name leaves the declaration, and an emptied declaration leaves the 
   expect_identical(tool$addDeclarations(.declareFixture(), character(), drop = "inter"), plain)
 })
 
+test_that("states and outputs are declared in paper_specific_compartments, beside the parameters", {
+  tool <- .declareTool()
+  one <- .declareFixture("  paper_specific_parameters <- \"inter\"")
+  out <- tool$addDeclarations(one, c("zz_state", "zz_score"), target = "paper_specific_compartments")
+  expect_identical(
+    out[3:5],
+    c("  paper_specific_parameters <- \"inter\"", "  paper_specific_compartments <- c(\"zz_state\", \"zz_score\")", "")
+  )
+  # An existing declaration gains the name; the parameters are untouched.
+  both <- .declareFixture(c(
+    "  paper_specific_compartments <- c(\"zz_state\")",
+    "  paper_specific_parameters <- \"inter\""
+  ))
+  out <- tool$addDeclarations(both, "zz_score", target = "paper_specific_compartments")
+  expect_identical(
+    out[3:4],
+    c("  paper_specific_compartments <- c(\"zz_state\", \"zz_score\")", "  paper_specific_parameters <- \"inter\"")
+  )
+  expect_error(tool$declareCompartments(data.frame(model = "m")), "columns `model` and `name`")
+})
+
 test_that("a long declaration is written one name to a line", {
   tool <- .declareTool()
   add <- paste0("lk_compartment_number_", 1:6, "_to_compartment_number_", 2:7)

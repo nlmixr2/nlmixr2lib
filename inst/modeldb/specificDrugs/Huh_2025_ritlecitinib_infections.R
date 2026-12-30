@@ -80,6 +80,8 @@ Huh_2025_ritlecitinib_infections <- function() {
     notes = "Huh 2025 Results: 1744 subjects (121 healthy volunteers, 1259 alopecia areata and 364 vitiligo patients) from phase 1 studies B7981001, B7981003, B7981008, B7981022 and B7981036, phase 2/3 alopecia areata studies B7931005, B7981015 and B7981032 and phase 2b vitiligo study B7981019 (Table 1); 241 subjects had at least one infection event. Infection = moderate or severe infections and those leading to discontinuation (MedDRA preferred terms in Table S1). Only the first event per subject was analysed. Fitted with glm(family = poisson) in R (Supplement 2)."
   )
 
+  paper_specific_compartments <- c("infection_count")
+
   ini({
     lrbase <- -9.00; label("Log baseline infection rate at CAV = 0 for a male subject outside Asia (events/day)") # Table 2 Infections ER model: Intercept (theta 0) = -9.00 (95% CI -9.34, -8.67)
     cov_region_asia_lrbase <- -1.31; label("Log-scale effect of Asia geographical location on the baseline rate (unitless)") # Table 2: Effect of Asia (geographical location) on theta 0 = -1.31 (95% CI -1.90, -0.733)

@@ -102,6 +102,8 @@ Schropp_2019_bsab_tmdd_full <- function() {
     )
   )
 
+  paper_specific_compartments <- c("target_a", "target_b", "complex_a", "complex_b")
+
   ini({
     # ---- Disposition (Table 2, left-hand 'Simulation' block) ------------------
     lvc <- fixed(log(3)); label("Central volume of distribution (L)")                    # Table 2 simulation block, V = 3 L

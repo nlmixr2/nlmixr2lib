@@ -235,6 +235,8 @@ Jin_2025_benralizumab_aaer <- function() {
     )
   )
 
+  paper_specific_compartments <- c("cumhaz_exac", "exac_count")
+
   ini({
     # ------------------------------------------------------------------------
     # PK layer, reproduced from Jin 2025 Resource 10 so this model is

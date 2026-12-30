@@ -80,6 +80,8 @@ Iwaki_2021_guselkumab <- function() {
     notes = "Iwaki 2021 Methods 'Clinical Study Designs' and Results 'Exploratory Assessments of the Observed Data': 207 patients, 160 women (77%), 125 smokers (60%), 1813 PK and 2718 PPPASI observations; efficacy data through week 24 (phase 2) and week 52 (phase 3). Age is not reported. The PK parameters come from the Yao 2018 psoriasis population (median weight 87.1 kg, 71% White, 84% men)."
   )
 
+  paper_specific_compartments <- c("latent_pppasi")
+
   ini({
     # PK: Yao 2018 Table 4, final reduced model. Iwaki 2021 Methods 'Population
     # PK Modeling' applies this model unchanged and states its structure and

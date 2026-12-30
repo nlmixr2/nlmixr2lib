@@ -106,6 +106,8 @@ Mehta_2025_burosumab_fracture <- function() {
     )
   )
 
+  paper_specific_compartments <- c("fracture_count")
+
   ini({
     # ---- Poisson mean, Mehta 2025 Table 4 ----
     lrbase <- log(1.87)

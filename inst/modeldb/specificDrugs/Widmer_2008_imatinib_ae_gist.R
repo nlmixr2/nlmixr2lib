@@ -57,6 +57,8 @@ Widmer_2008_imatinib_ae_gist <- function() {
     notes = "Widmer 2008 Table 1: 38 GIST patients (24 men, 14 women) contributing 227 samples, of which 193 had an unbound-exposure estimate (Table 2 'Free exposure' n). Side-effect score at the sampling visit counted the number of distinct side effects (0, 1, 2, 3 or more), since NCI-CTC grading was not systematically available; Table 1 per-sample counts 52 / 62 / 68 / 45 over the 227 samples, and the 193 dots of Figure 1 (lower left) split 43 / 50 / 60 / 40."
   )
 
+  paper_specific_compartments <- c("ae_count")
+
   ini({
     # Widmer 2008 fitted P(score >= k) = expit(alpha_k + beta * log2(AUCu)),
     # k = 1..3 (four-level ordered logistic regression, Stata ologit).

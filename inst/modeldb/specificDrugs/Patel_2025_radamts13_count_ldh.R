@@ -51,6 +51,8 @@ Patel_2025_radamts13_count_ldh <- function() {
     notes = "Same 41-patient cohort, periods and exposure metric as modellib('Patel_2025_radamts13_count_thrombocytopenia'); only the endpoint and the retained drug-effect form differ. Baseline LDH in the parent PK analysis set was a median of 178 U/L (range 106-1,030) (Table 2)."
   )
 
+  paper_specific_compartments <- c("ldh_elevation_count")
+
   ini({
     # ---- Baseline count ----
     # Table S5 reports B1 on the log scale (estimate -0.886) alongside its

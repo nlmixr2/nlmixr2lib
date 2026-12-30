@@ -126,6 +126,8 @@ Bigonne_2025_bisphenolF_pbpk <- function() {
     )
   )
 
+  paper_specific_compartments <- c("a_thyroid", "a_breast")
+
   ini({
     # =====================================================================
     # Reference physiology -- adult man, 73 kg (Table S2 / deposited

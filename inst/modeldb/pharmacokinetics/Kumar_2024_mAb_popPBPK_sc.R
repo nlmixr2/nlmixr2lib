@@ -218,6 +218,8 @@ Kumar_2024_mAb_popPBPK_sc <- function() {
     )
   )
 
+  paper_specific_compartments <- c("vp_subcutaneous")
+
   ini({
     # --- Re-estimated by Kumar 2024 (Supplementary Table S2; RSE% in comments) ---
     lclup <- log(0.32)

@@ -72,6 +72,8 @@ Rubinson_2017_anthrax_protective_antigen <- function() {
     )
   )
 
+  paper_specific_compartments <- c("protective_antigen")
+
   ini({
     # Human extrapolated typical PA kinetic parameters (Rubinson 2017 Table A3,
     # Human Median column). All marked fixed() as extrapolated/inherited rather

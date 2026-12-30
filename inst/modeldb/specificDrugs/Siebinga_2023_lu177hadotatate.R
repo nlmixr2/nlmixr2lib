@@ -146,6 +146,8 @@ Siebinga_2023_lu177hadotatate <- function() {
     )
   )
 
+  paper_specific_compartments <- c("sstr")
+
   ini({
     # ------------------------------------------------------------------------
     # Structural rate constants -- Table 2, column "[177Lu]Lu-HA-DOTATATE". The

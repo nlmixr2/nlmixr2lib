@@ -71,6 +71,8 @@ Gupta_1999_oxybutynin_drymouth_study2 <- function() {
     )
   )
 
+  paper_specific_compartments <- c("dry_mouth")
+
   ini({
     # Gupta 1999 Eq. 6-10: logit P(Y <= m) = sum_{L=1..m} mu_L + nu_i * Dose + eta,
     # the library's cumulative logit P(Y <= m) orientation, so no sign flip.

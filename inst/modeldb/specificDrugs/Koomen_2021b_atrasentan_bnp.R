@@ -100,6 +100,8 @@ Koomen_2021b_atrasentan_bnp <- function() {
     )
   )
 
+  paper_specific_compartments <- c("bnpcfb")
+
   ini({
     emax <- 22.4; label("Maximal percent change from baseline in BNP (%)") # Table S1 'B-type natriuretic peptide | Emax (%)' = 22.4 (RSE 39.3%); Results 95% CI 5.2% to 39.6%
     lauc50 <- log(73.7); label("Steady-state AUC0-24 giving half the maximal BNP change (ng*h/mL)") # Table S1 'AUC50 (ng.h/mL)' = 73.7 (RSE 17.5%); Figure 1 'AUC50 = 73.7 ng.h/mL'

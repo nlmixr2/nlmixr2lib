@@ -96,6 +96,8 @@ Kosinsky_2026_olokizumab_cdai <- function() {
     notes = "CREDO 1 (NCT02760368, n = 258) and CREDO 2 (NCT02760407, n = 1056); analysis set 227 olokizumab q2w, 249 olokizumab q4w, 378 placebo, 460 adalimumab (Kosinsky 2026 Tables 1-2, Supplement Tables S1-S2). Median baseline CRP 12.5 mg/L, albumin 42 g/L, HDL cholesterol 54.83 mg/dL, ALT 17 U/L. The PK sub-model was estimated on a larger pooled phase I-III dataset (N = 1115, healthy volunteers and RA) and held fixed for the PK/PD fit."
   )
 
+  paper_specific_compartments <- c("sqrt_cdai_ra")
+
   ini({
     # --- Olokizumab PK (Kosinsky 2026 Supplement Table S6, reparameterized final popPK) ---
     lka <- log(0.22); label("SC absorption rate constant ka (1/day)") # Table S6 ka = 0.22 1/d

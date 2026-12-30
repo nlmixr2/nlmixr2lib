@@ -93,6 +93,8 @@ Johannesen_2014_ranolazine_TpeakTend <- function() {
     )
   )
 
+  paper_specific_compartments <- c("tpeaktend")
+
   ini({
     # ==================================================================
     # Linear concentration-Tpeak-Tend model (Johannesen 2014, Results

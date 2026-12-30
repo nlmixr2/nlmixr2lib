@@ -57,6 +57,8 @@ Rymut_2023_anti_tryptase <- function() {
     notes = "Population TMDD PK/PD model fit by SAEM in NONMEM 7.4.3 (Text S1; OFV = 7593.39; stochastic + reduced stochastic portions completed). The asthma observational cohort (n = 15) supplied the elevated baseline-tryptase constants used in prospective simulations but did not contribute parameter estimates (Methods)."
   )
 
+  paper_specific_compartments <- c("mab_isf", "monomer_isf")
+
   ini({
     # === Systemic PK structural parameters (Rymut 2023 Table 1) ==============
     lka     <- log(0.239);  label("First-order SC absorption rate (1/day)")                                  # Table 1 row "First order absorption rate (ka)" 0.239 1/day

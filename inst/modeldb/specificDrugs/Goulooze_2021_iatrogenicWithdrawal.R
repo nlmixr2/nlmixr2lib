@@ -96,6 +96,8 @@ Goulooze_2021_iatrogenicWithdrawal <- function() {
     notes = "Secondary analysis of the prospective observational study of Ista et al. (154 children); infants younger than 1 month and children on ECMO were excluded. 1782 NRSwithdrawal scores, 198 (11.1%) above 3; median PICU stay 16 days (IQR 10-34). Table I."
   )
 
+  paper_specific_compartments <- c("nrs_withdrawal")
+
   ini({
     # Baseline expected NRSwithdrawal (Eq. 3), estimated on the log scale
     # (stream: BASE = EXP(MU_2 + ETA(2))).

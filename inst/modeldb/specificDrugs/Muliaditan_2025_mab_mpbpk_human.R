@@ -134,6 +134,18 @@ Muliaditan_2025_mab_mpbpk_human <- function() {
     )
   )
 
+  paper_specific_compartments <- c(
+    "delta_tfr_bbb_unbound",
+    "complex_bbb_lum",
+    "complex_bbb_abl",
+    "tfr_bbb_abl_unbound",
+    "delta_tfr_bcsfb_unbound",
+    "complex_bcsfb_lum",
+    "complex_bcsfb_abl",
+    "tfr_bcsfb_abl_unbound",
+    "complex_neuron"
+  )
+
   ini({
     # ============================================================
     # Population structural parameters: TfRpt, uTFR0_BBB, FACQ_BECF

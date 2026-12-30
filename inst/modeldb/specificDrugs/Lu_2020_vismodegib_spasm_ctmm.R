@@ -118,6 +118,8 @@ Lu_2020_vismodegib_spasm_ctmm <- function() {
     notes = "Muscle-spasm incidence 72-79% across cohorts; 2 of 74 patients discontinued for muscle spasm (Methods, Clinical study design). PK covariates were each patient's age and weight with AAG fixed at the typical 30 uM."
   )
 
+  paper_specific_compartments <- c("s_muscle_spasm_g0", "s_muscle_spasm_g1", "s_muscle_spasm_g23", "muscle_spasm_grade")
+
   ini({
     # PK layer: Lu 2015 population PK at typical values, all FIXED in the
     # Lu 2020 control stream (Model S1 $THETA 1-10, identical in the PO, DTMM

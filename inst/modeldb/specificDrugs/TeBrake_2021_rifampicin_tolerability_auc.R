@@ -57,6 +57,8 @@ TeBrake_2021_rifampicin_tolerability_auc <- function() {
     notes = "Demographics are Table 1 of te Brake 2021 for all 100 HIGHRIF1 patients; 93 had pharmacokinetic results (Figure 2 caption), which is the presumed size of the exposure-tolerability fit (not printed). The endpoint is the number of tolerability-related adverse events during monotherapy (days 1-7), grouped as 0, 1, 2, or 3 or more, counting every event in the system organ classes that contained at least one tolerability-related event (supplementary Table E2); laboratory abnormalities and related disorders were excluded."
   )
 
+  paper_specific_compartments <- c("tolae")
+
   ini({
     # te Brake 2021 prints no parameter estimates for the ordered
     # categorical model ('a linear relation on a logit scale described

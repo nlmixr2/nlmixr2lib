@@ -66,6 +66,8 @@ Parhiz_2024_mRNALNP <- function() {
     scope_note = "Mechanistic platform model: no IIV, no residual error - intended for typical-value simulation. See vignette for blood-PK and tissue-biodistribution replication checks against paper Figure 2 (bare LNP, homogenate assay)."
   )
 
+  paper_specific_compartments <- c("bldeg", "vp_portal")
+
   ini({
     # === Estimated PK parameters (Parhiz 2024 Table 1, Bare LNPs column) ===
     # mL/h tissue-specific non-specific uptake clearances and blood elimination

@@ -111,6 +111,8 @@ Lindauer_2017_lacosamide_seizure <- function() {
     notes = "Randomised 883 patients (LCM 443, CBZ-CR 440) analysed for seizures. Seizure model was originally developed on the historic N01061 dataset (comparing levetiracetam and CBZ-CR; NCT00150735) using the two-Weibull-sub-model approach of Abrantes et al. and re-estimated on SP0993 as described in Lindauer 2017 Section 2.2 'Modeling Strategy and Software'."
   )
 
+  paper_specific_compartments <- c("cumhaz_1st", "cumhaz_2nd")
+
   ini({
     # ----------------------------------------------------------------------
     # Final estimates from Lindauer 2017 Table 3 'Parameter estimates of

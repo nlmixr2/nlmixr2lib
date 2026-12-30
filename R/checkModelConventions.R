@@ -1484,20 +1484,8 @@ checkModelConventions <- function(model, verbose = TRUE) {
   #   paper_specific_compartment_pattern <- "^bact_"
   #     a single regex pattern matched against compartment names; if
   #     any element matches, the name is skipped
-  meta <- as.list(ui$meta)
-  paper_specific <- meta$paper_specific_compartments %||% character()
-  paper_specific_re <- meta$paper_specific_compartment_pattern %||% character()
   for (cm in cmts) {
-    if (.matchesCompartment(cm, conv)) {
-      next
-    }
-    if (length(paper_specific) > 0L && cm %in% paper_specific) {
-      next
-    }
-    if (
-      length(paper_specific_re) > 0L &&
-        any(sapply(paper_specific_re, function(p) grepl(p, cm)))
-    ) {
+    if (.matchesCompartment(cm, conv) || .isPaperSpecificCompartment(cm, ui)) {
       next
     }
     # Tailor the message: a capital-prefixed name is almost never
@@ -1551,6 +1539,19 @@ checkModelConventions <- function(model, verbose = TRUE) {
   issues
 }
 
+# TRUE when the model declares `name` as a state or output of its own, by name
+# in `paper_specific_compartments` or by a regex in
+# `paper_specific_compartment_pattern`.
+.isPaperSpecificCompartment <- function(name, ui) {
+  meta <- as.list(ui$meta)
+  declared <- meta$paper_specific_compartments %||% character()
+  patterns <- meta$paper_specific_compartment_pattern %||% character()
+  if (is.character(declared) && name %in% declared) {
+    return(TRUE)
+  }
+  is.character(patterns) && any(vapply(patterns, function(p) grepl(p, name), logical(1)))
+}
+
 .checkObservation <- function(ui, conv) {
   issues <- .emptyIssues()
   pred <- ui$predDf
@@ -1577,8 +1578,11 @@ checkModelConventions <- function(model, verbose = TRUE) {
     # register nor the Cc/C<cmt> concentration aliases can cover them; per
     # the 2026-09-11 maintainer ruling the shape itself is canonical rather
     # than each endpoint needing a hand-added register entry.
+    # An output the model declares as its own needs no register entry, as a
+    # state does not.
     is_canon_pd <- .matchesCompartment(obs, conv) ||
       .matchesProbOutput(obs, conv) ||
+      .isPaperSpecificCompartment(obs, ui) ||
       startsWith(obs, "Cc_") ||
       (startsWith(obs, "C") && nchar(obs) > 1 && .matchesCompartment(substr(obs, 2, nchar(obs)), conv))
     if (!is_canon_pd) {
@@ -1600,10 +1604,11 @@ checkModelConventions <- function(model, verbose = TRUE) {
             paste0(
               "Rename to '%s' for plasma-drug-concentration outputs; use ",
               "'prob_<endpoint>' (lowercase, e.g. prob_orr_central) for a ",
-              "landmark exposure-response event probability in [0, 1]; or ",
-              "register the PD output name as a canonical compartment in ",
-              "data-raw/registers/compartments/ if it is a recurring ",
-              "paper-mechanistic endpoint."
+              "landmark exposure-response event probability in [0, 1]; ",
+              "declare an output only this paper uses in ",
+              "`paper_specific_compartments`; or register the PD output name ",
+              "as a canonical compartment in data-raw/registers/compartments/ ",
+              "if another paper uses it too."
             ),
             conv$observationVar
           )

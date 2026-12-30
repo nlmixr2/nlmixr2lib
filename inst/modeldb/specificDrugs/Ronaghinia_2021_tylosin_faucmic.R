@@ -68,6 +68,8 @@ Ronaghinia_2021_tylosin_faucmic <- function() {
     notes = "Table 3 reports the mean (SE) of four fits, one per MIC level. Bacteriostatic and bactericidal targets (no change and a one-log10 reduction of the initial load at 24 h) are 48.91 and 98.72 h (Table 4), i.e. 2.04 and 4.11 after dividing by 24 h."
   )
 
+  paper_specific_compartments <- c("log10_auc_cfu")
+
   ini({
     le0 <- log(10.47)
     label("Log10 AUC0-24 of total bacteria at zero exposure E0 (log10 CFU*h/mL)") # Table 3: E0 mean = 10.47 (SE 0.02)

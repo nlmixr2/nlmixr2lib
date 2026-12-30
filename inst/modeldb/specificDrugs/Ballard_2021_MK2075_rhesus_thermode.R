@@ -60,6 +60,8 @@ Ballard_2021_MK2075_rhesus_thermode <- function() {
     )
   )
 
+  paper_specific_compartments <- c("heat_response_score")
+
   ini({
     # Ballard 2021 Eq. 4, Results text, Table 2, and Figure 4
     le0 <- log(0.80)

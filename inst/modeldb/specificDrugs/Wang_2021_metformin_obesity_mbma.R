@@ -70,6 +70,8 @@ Wang_2021_metformin_obesity_mbma <- function() {
     notes = "Arm-level MBMA. n_subjects sums the metformin and placebo arms of the 11 obesity trials in Wang 2021 Table 1 (Pastor-Villaescusa 2017 prepubertal and pubertal strata, Garibay-Nieto 2017, van der Aa 2016, Kendall 2013, Gomez-Diaz 2012, Yanovski 2011, Wilson 2010, Clarson 2009, Burgert 2008, Atabek 2008, Love-Osborne 2008). The modelled quantity is the metformin-arm change minus the placebo-arm change (Equation 2); no placebo model was estimated."
   )
 
+  paper_specific_compartments <- c("bmicfb")
+
   ini({
     # Wang 2021 Table 2, model (A) 'patients with obesity'; Equation 11.
     # Emax is negative (BMI falls) and is not log-transformed.

@@ -91,6 +91,8 @@ IrurzunArana_2020_interferon_alfa_2b_mia <- function() {
     notes = "Retrospective single-centre cohort (Table 1; demographics are for all 48 patients). NONMEM 7.3, FOCE-I; each biomarker was fitted separately."
   )
 
+  paper_specific_compartments <- c("melanoma_inhibitory_activity", "lnmelanoma_inhibitory_activity")
+
   ini({
     # ---- MIA model: Table 3, 'Model for biomarker response', MIA block ----
     lmtt <- log(33.1); label("MTT: mean transit time of the interferon signal (week)") # Table 3 MIA: MTT = 33.1 weeks (90% CI 28.04-36.9)

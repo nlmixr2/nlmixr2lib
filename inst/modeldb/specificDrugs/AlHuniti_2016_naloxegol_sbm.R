@@ -89,6 +89,8 @@ AlHuniti_2016_naloxegol_sbm <- function() {
     notes = "Intention-to-treat population of the two identical phase III studies KODIAC 4 (NCT01309841) and KODIAC 5 (NCT01323790). 108,051 daily diary entries from day -13 to day 84; 55.1% recorded 0 and 40.1% recorded 1 SBM. About two thirds of patients took strong opioids at baseline."
   )
 
+  paper_specific_compartments <- c("sbm")
+
   ini({
     # Threshold logits, Supplementary Table S4 and the final control stream.
     # The model is written for P(SBM >= m): b1 is the logit of P(SBM >= 1) and

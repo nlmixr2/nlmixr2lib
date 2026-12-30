@@ -195,6 +195,8 @@ Chakravartula_2024_fentanyl_pediatric <- function() {
     )
   )
 
+  paper_specific_compartments <- c("y_child_o2")
+
   ini({
     # ===== Pharmacodynamic sensitivity exponents (unchanged from Mann 2022,
     # FDA fentanyl_pars.txt + simulateToGetOD_IM.R; Chakravartula 2024 keeps

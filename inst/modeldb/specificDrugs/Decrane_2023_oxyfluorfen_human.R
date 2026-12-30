@@ -104,6 +104,8 @@ Decrane_2023_oxyfluorfen_human <- function() {
     )
   )
 
+  paper_specific_compartments <- c("a_thyroid_blood", "a_thyroid_tissue", "t4_thyroid", "t3_thyroid")
+
   ini({
     # =====================================================================
     # Human physiological parameters -- Table 2 (all from Brown et al. 1997).

@@ -65,6 +65,8 @@ Kenmotsu_2017_docetaxel_anc <- function() {
     notes = "49 of the 51 PK patients were evaluable for neutropenia (33 aged < 75 years and 16 aged >= 75 years); two were excluded for prophylactic G-CSF (Results). Percent decrease in ANC at nadir = (pretreatment ANC - nadir ANC) / pretreatment ANC * 100 (Equation 3) over the first 3-week course. Age and sex were tested on Emax and EC50 and not retained (Table S2)."
   )
 
+  paper_specific_compartments <- c("nadir_anc_pct_decrease")
+
   ini({
     # Pharmacokinetics -- identical to modellib('Kenmotsu_2017_docetaxel').
     lcl <- log(14.5)

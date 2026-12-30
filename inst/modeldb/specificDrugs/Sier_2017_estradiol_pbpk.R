@@ -160,6 +160,21 @@ Sier_2017_estradiol_pbpk <- function() {
     )
   )
 
+  paper_specific_compartments <- c(
+    "shbg_venous",
+    "complex_shbg_venous",
+    "albumin_venous",
+    "complex_albumin_venous",
+    "shbg_arterial",
+    "complex_shbg_arterial",
+    "albumin_arterial",
+    "complex_albumin_arterial",
+    "target_er_liver",
+    "complex_er_liver",
+    "target_er_gonads",
+    "complex_er_gonads"
+  )
+
   ini({
     # All values are fixed point values from the paper / Additional file 1 /
     # the authors' BioModels deposit (MODEL1711210001). Nothing was estimated

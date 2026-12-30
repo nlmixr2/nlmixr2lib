@@ -85,6 +85,8 @@ Yeung_2025_indomethacin_uop <- function() {
     )
   )
 
+  paper_specific_compartments <- c("urine_output_nadir")
+
   ini({
     lurine_output_nadir <- 1.23; label("ln UOP rate nadir at Cmax = 0 and median fluid intake (ln mL/kg/h)") # Table 2, UOP block 'Intercept' = 1.23 (95% CI 1.09, 1.37)
     cov_cmax_urine_output_nadir <- -0.088; label("Change in ln UOP nadir per ug/mL of Cmax (mL/ug)") # Table 2, UOP block 'Cmax (ug/mL)' = -0.088 (95% CI -0.17, -0.00027), p = 0.044

@@ -117,6 +117,8 @@ Gidal_2018_eslicarbazepine_serum_sodium <- function() {
     )
   )
 
+  paper_specific_compartments <- c("dsod")
+
   ini({
     # ==================================================================
     # Gidal 2018 Appendix S1 Table S-6 and Equation E-6:

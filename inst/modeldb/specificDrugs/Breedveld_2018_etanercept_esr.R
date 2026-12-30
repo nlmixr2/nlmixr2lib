@@ -102,6 +102,8 @@ Breedveld_2018_etanercept_esr <- function() {
     )
   )
 
+  paper_specific_compartments <- c("esrcfb")
+
   ini({
     # Sigmoid Emax, no intercept (Methods 'Data analysis'):
     #   esrcfb = emax * C^hill / (ec50^hill + C^hill)

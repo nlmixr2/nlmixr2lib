@@ -133,6 +133,8 @@ Hansson_2013b_sunitinib <- function() {
     notes = "n_subjects = 303 reported in Hansson 2013 e84 Methods (`pooled four clinical studies, comprising a total of 303 patients with imatinib-resistant GIST`) and confirmed by the .lst header (`TOT. NO. OF INDIVIDUALS: 303`). The .lst also reports `TOT. NO. OF OBS RECS: 973` (tumor SLD observations only; FLAG=4 records). Detailed baseline demographics (age, weight, sex, race) at the cohort level are not in the available paper text; populating those keys requires reading the original paper's full PDF or its supplement."
   )
 
+  paper_specific_compartments <- c("skit_drug")
+
   ini({
     # ----------------------------------------------------------------------
     # Final estimates from Output_real_TGI_GIST.lst FINAL PARAMETER ESTIMATE

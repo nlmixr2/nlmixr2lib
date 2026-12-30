@@ -124,6 +124,8 @@ Mukker_2026_tuvusertib_hematology <- function() {
     )
   )
 
+  paper_specific_compartments <- c("clearance_capacity")
+
   ini({
     # ---------------------------------------------------------------------
     # PK parameters -- FIXED. Mukker 2026 Table 1 (final POPPK model). The

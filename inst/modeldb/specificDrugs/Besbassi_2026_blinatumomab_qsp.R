@@ -124,6 +124,8 @@ Besbassi_2026_blinatumomab_qsp <- function() {
     )
   )
 
+  paper_specific_compartments <- c("tcell_resting", "tcell_activated", "tcell_producing", "tcell_exhausted")
+
   ini({
     # ---------------------------------------------------------------
     # Drug-specific PK (Table 1, column 'Blinatumomab'; footnote a).

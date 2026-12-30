@@ -91,6 +91,8 @@ Saito_2019_ipragliflozin_uge <- function() {
     notes = "Table 1 counts (84 healthy, 53 T2DM incl. placebo) describe the enrolled cohorts; 111 subjects contributed to the PK/PD fit. Female percentage computed over the 137 enrolled subjects."
   )
 
+  paper_specific_compartments <- c("ugecfb")
+
   ini({
     lec50 <- log(1590)
     label("AUC24h giving half-maximal delta UGE24h, EC50 (ng*h/mL)") # Table 2 'EC50 (ng.h/mL)' = 1590

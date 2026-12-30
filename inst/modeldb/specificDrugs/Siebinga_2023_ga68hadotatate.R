@@ -138,6 +138,8 @@ Siebinga_2023_ga68hadotatate <- function() {
     )
   )
 
+  paper_specific_compartments <- c("sstr")
+
   ini({
     # ------------------------------------------------------------------------
     # Structural rate constants -- Table 2, column "[68Ga]Ga-HA-DOTATATE". The

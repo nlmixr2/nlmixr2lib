@@ -100,6 +100,8 @@ Breedveld_2018_etanercept_painful_joints <- function() {
     )
   )
 
+  paper_specific_compartments <- c("painful_jointscfb")
+
   ini({
     # Sigmoid Emax, no intercept (Methods 'Data analysis'):
     #   painful_jointscfb = emax * C^hill / (ec50^hill + C^hill)

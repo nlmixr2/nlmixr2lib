@@ -31,7 +31,18 @@ Poels_2025_elranatamab_qsp <- function() {
   # deliberately kept in the generic `cytokine_*` namespace rather than `il6_*`,
   # because the paper models a generic pro-inflammatory cytokine and IL-6 is
   # only the calibration data.
-  paper_specific_compartments <- c("cauc")
+  paper_specific_compartments <- c(
+    "cauc",
+    "tcell_central",
+    "cytokine_central",
+    "tcell_bonemarrow",
+    "cytokine_bonemarrow",
+    "cytokine_transit1",
+    "cytokine_transit2",
+    "cytokine_transit3",
+    "cytokine_transit4",
+    "cytokine_transit5"
+  )
   paper_specific_parameters <- c("ltumor_exp_growth")
 
   compartmentData <- list(

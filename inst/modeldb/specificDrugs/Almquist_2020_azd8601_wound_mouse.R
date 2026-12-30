@@ -56,6 +56,8 @@ Almquist_2020_azd8601_wound_mouse <- function() {
     notes = "Almquist 2020 Methods 'Wound healing studies' and Figure 1b; 584 open wound area measurements (ImageJ tracing of the region lacking an epithelial layer). Study 1 (n = 32): vehicle or 100 ug on day 0 or days 0 and 3, imaged days 0-18. Study 2 (n = 71): vehicle, 30, 100 or 200 ug on day 0 (imaged days 0-3) or days 0 and 3 (imaged days 0-13). Study 3 (n = 28): vehicle or 100 ug on day 3 or days 0 and 3, imaged days 0-17. Group sizes from the Supplementary Data. The model does not distinguish single from double vehicle injections."
   )
 
+  paper_specific_compartments <- c("dose_cum", "area_healed")
+
   ini({
     # One typical value per study for A0, r and Emax (Almquist 2020 Table 2,
     # 'Accumulated dose model' columns, with the three-decimal estimates of

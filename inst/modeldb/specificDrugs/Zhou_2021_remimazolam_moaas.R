@@ -177,6 +177,8 @@ Zhou_2021_remimazolam_moaas <- function() {
     notes = "Studies ONO-2745-01, -02, -IVU007, CNS7056-001, -017 (healthy volunteers), CNS7056-002, -004 (phase II) and CNS7056-006, -008, -015 (phase III) (Table S1). The text counts 1071 subjects; Table S3 summarises covariates for 918 (sex 488:430, race White/Black/Asian/Other 671:161:71:15). Remimazolam Cp came from post hoc PK parameters for 319 subjects and from parameters simulated from the PopPK model for the rest. Fitted with NONMEM 7.3, Laplacian with the LIKELIHOOD option (Figure S1). Final estimates from Table 1."
   )
 
+  paper_specific_compartments <- c("rcmoaa")
+
   ini({
     # ---------------------------------------------------------------------
     # Remimazolam PK layer, carried fixed from modellib('Zhou_2021_remimazolam')

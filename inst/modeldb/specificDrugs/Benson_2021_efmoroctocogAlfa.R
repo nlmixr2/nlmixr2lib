@@ -115,6 +115,8 @@ Benson_2021_efmoroctocogAlfa <- function() {
     )
   )
 
+  paper_specific_compartments <- c("cumhaz_bleed", "cumhaz_bleed_spont", "cumhaz_bleed_trauma")
+
   ini({
     # PK layer: product SmPC values used as fixed inputs to the decision
     # model (Benson 2021 Table 1), not estimated in this paper.

@@ -57,6 +57,8 @@ Widmer_2008_imatinib_ae_cml <- function() {
     notes = "Widmer 2008 Table 1: 20 CML patients (9 men, 11 women) contributing 53 samples, of which 44 had an unbound-exposure estimate (Table 2 'Free exposure' n). Side-effect score at the sampling visit counted the number of distinct side effects (0, 1, 2, 3 or more), since NCI-CTC grading was not systematically available; Table 1 per-sample counts 19 / 15 / 10 / 9 over the 53 samples."
   )
 
+  paper_specific_compartments <- c("ae_count")
+
   ini({
     # Widmer 2008 fitted P(score >= k) = expit(alpha_k + beta * log2(AUCu)),
     # k = 1..3 (four-level ordered logistic regression, Stata ologit).

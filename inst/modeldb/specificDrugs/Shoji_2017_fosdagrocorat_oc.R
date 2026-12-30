@@ -53,6 +53,8 @@ Shoji_2017_fosdagrocorat_oc <- function() {
     notes = "Baseline demographics from Shoji 2017 Table 1 (full intent-to-treat n = 323; n = 321 used in this K-PD analysis after exclusion of 2 patients with missing baseline biomarker concentrations). Race breakdown is the all-treatments column (white/black/Asian/other = 281/7/24/9). Background therapy: methotrexate in all arms. The total observation count (4837) is across both biomarkers; OSTCALC was modelled on the same set of subjects as P1NP using the developed P1NP structural model."
   )
 
+  paper_specific_compartments <- c("OSTCALC")
+
   ini({
     # ===================================================================
     # Drug PK (virtual K-PD depot) -- Shoji 2017 Table 2 (OSTCALC).

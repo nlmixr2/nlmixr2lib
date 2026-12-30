@@ -70,6 +70,8 @@ Wattanakul_2026_paracetamol_creatinine <- function() {
     notes = "PACKNOW trial (NCT03056391), both arms. Five patients who underwent renal replacement therapy and one with incomplete data were excluded (Results 3). Demographics from Wattanakul 2026 Table 1; the female percentage is (23 + 35) / 372."
   )
 
+  paper_specific_compartments <- c("crcfb")
+
   ini({
     # Wattanakul 2026 Table 3. Random effects in Table 3 are on the
     # arithmetic scale (footnote c) and are reported as standard deviations:

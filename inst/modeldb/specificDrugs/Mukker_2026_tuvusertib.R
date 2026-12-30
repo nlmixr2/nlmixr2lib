@@ -111,6 +111,8 @@ Mukker_2026_tuvusertib <- function() {
     )
   )
 
+  paper_specific_compartments <- c("clearance_capacity")
+
   ini({
     # --- Structural parameters: Mukker 2026 Table 1 (final POPPK model) -------
     # Log-transformed in ini() so re-fits stay on the positive real line; the

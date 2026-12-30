@@ -60,6 +60,8 @@ Hermes_2025_aflibercept_ranibizumab <- function() {
     notes = "Model calibrated on near-daily home OCT scans (Notal Vision device; 5.7 +/- 0.9 scans per week). Of 29 scanned eyes, 5 early or mild-disease eyes, the single bevacizumab- and single brolucizumab-treated participants, and 1 eye converting from intermediate to neovascular AMD were excluded, leaving 20 eyes (17 under active treatment, 3 untreated) and 1628 CST measurements. Fitted in NONMEM 7.4.3 (FOCEI)."
   )
 
+  paper_specific_compartments <- c("cst")
+
   ini({
     # Hermes 2025 Table 'Best-Fit Parameters and Standard Errors'. Every
     # parameter except sigma was estimated on the natural-log scale (Methods:

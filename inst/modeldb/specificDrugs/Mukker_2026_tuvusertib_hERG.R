@@ -83,6 +83,8 @@ Mukker_2026_tuvusertib_hERG <- function() {
     )
   )
 
+  paper_specific_compartments <- c("herg_inh")
+
   ini({
     # ==================================================================
     # Sigmoidal Hill inhibition model for hERG tail-current block.

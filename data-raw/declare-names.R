@@ -3,6 +3,7 @@
 #
 #   Rscript data-raw/declare-names.R [--check] <model> [<model> ...]
 #   Rscript data-raw/declare-names.R [--check] [--prune] --changed
+#   Rscript data-raw/declare-names.R [--check] --compartments <pairs.tsv>
 #
 # Run from the package root after data-raw/rename-names.R. `--changed` takes
 # the model files that differ from HEAD. `--check` reports and writes nothing.
@@ -15,6 +16,10 @@
 # `paper_specific_parameters`, so this adds it there. A name that reads as a
 # registered concept spelled differently cannot be declared away; those are
 # reported and stop the run, because the name itself has to change.
+#
+# `--compartments` takes a tab-separated file with columns `model` and `name`
+# and adds each name to that model's `paper_specific_compartments`: the states
+# and outputs one paper alone uses, which have no register entry.
 
 modelFile <- function(model, root = ".") {
   hit <- list.files(
@@ -40,15 +45,17 @@ bodyStatements <- function(exprs) {
   stop("no model function found")
 }
 
-isDeclaration <- function(st) {
+# `target` is the declaration a function reads or writes:
+# `paper_specific_parameters` or `paper_specific_compartments`.
+isDeclaration <- function(st, target = "paper_specific_parameters") {
   is.call(st) &&
     length(st) == 3L &&
     as.character(st[[1L]])[[1L]] %in% c("<-", "=") &&
-    identical(st[[2L]], as.name("paper_specific_parameters"))
+    identical(st[[2L]], as.name(target))
 }
 
-declaredNames <- function(statements) {
-  decl <- Filter(isDeclaration, statements)
+declaredNames <- function(statements, target = "paper_specific_parameters") {
+  decl <- Filter(function(st) isDeclaration(st, target), statements)
   if (!length(decl)) {
     return(character())
   }
@@ -56,19 +63,19 @@ declaredNames <- function(statements) {
   literal <- is.character(value) ||
     (is.call(value) && identical(value[[1L]], as.name("c")) && all(vapply(as.list(value)[-1L], is.character, NA)))
   if (!literal) {
-    stop("`paper_specific_parameters` is not a literal character vector")
+    stop("`", target, "` is not a literal character vector")
   }
   as.character(eval(value, baseenv()))
 }
 
-declarationText <- function(names, indent, width = 120L) {
+declarationText <- function(names, indent, width = 120L, target = "paper_specific_parameters") {
   quoted <- paste0("\"", names, "\"")
-  one <- paste0(indent, "paper_specific_parameters <- c(", paste(quoted, collapse = ", "), ")")
+  one <- paste0(indent, target, " <- c(", paste(quoted, collapse = ", "), ")")
   if (nchar(one) <= width) {
     return(one)
   }
   c(
-    paste0(indent, "paper_specific_parameters <- c("),
+    paste0(indent, target, " <- c("),
     paste0(indent, "  ", quoted, c(rep(",", length(quoted) - 1L), "")),
     paste0(indent, ")")
   )
@@ -77,17 +84,17 @@ declarationText <- function(names, indent, width = 120L) {
 # The lines of `file` with `add` declared and `drop` no longer declared. An
 # existing declaration is rewritten in place, or removed when no name is left;
 # a new one goes on the line before `ini(`.
-addDeclarations <- function(file, add, drop = character()) {
+addDeclarations <- function(file, add, drop = character(), target = "paper_specific_parameters") {
   lines <- readLines(file, warn = FALSE, encoding = "UTF-8")
   exprs <- parse(text = lines, keep.source = TRUE)
   statements <- bodyStatements(exprs)
-  old <- declaredNames(statements)
+  old <- declaredNames(statements, target)
   all <- setdiff(unique(c(old, add)), drop)
   pd <- utils::getParseData(exprs)
-  start <- pd$line1[pd$token == "SYMBOL" & pd$text == "paper_specific_parameters"]
+  start <- pd$line1[pd$token == "SYMBOL" & pd$text == target]
   if (length(old) || length(start)) {
     if (length(start) != 1L) {
-      stop(file, ": `paper_specific_parameters` appears ", length(start), " times")
+      stop(file, ": `", target, "` appears ", length(start), " times")
     }
     # The assignment is the smallest expression that starts on that line and
     # holds the whole right-hand side.
@@ -101,7 +108,7 @@ addDeclarations <- function(file, add, drop = character()) {
     if (!length(all) && length(rest) && !nzchar(trimws(rest[[1L]]))) {
       rest <- rest[-1L]
     }
-    out <- c(lines[seq_len(start - 1L)], if (length(all)) declarationText(all, indent), rest)
+    out <- c(lines[seq_len(start - 1L)], if (length(all)) declarationText(all, indent, target = target), rest)
   } else if (!length(all)) {
     out <- lines
   } else {
@@ -110,15 +117,16 @@ addDeclarations <- function(file, add, drop = character()) {
       stop(file, ": expected one `ini(` line, found ", length(ini))
     }
     indent <- sub("^([ \t]*).*$", "\\1", lines[[ini]])
-    out <- c(lines[seq_len(ini - 1L)], declarationText(all, indent), "", lines[-seq_len(ini - 1L)])
+    out <- c(lines[seq_len(ini - 1L)], declarationText(all, indent, target = target), "", lines[-seq_len(ini - 1L)])
   }
   # Nothing but the declaration may differ.
   after <- bodyStatements(parse(text = out, keep.source = FALSE))
   before <- bodyStatements(parse(text = lines, keep.source = FALSE))
-  if (!identical(Filter(Negate(isDeclaration), after), Filter(Negate(isDeclaration), before))) {
+  others <- function(st) !isDeclaration(st, target)
+  if (!identical(Filter(others, after), Filter(others, before))) {
     stop(file, ": adding the declaration changed another statement")
   }
-  if (!setequal(declaredNames(after), all)) {
+  if (!setequal(declaredNames(after, target), all)) {
     stop(file, ": the rewritten declaration does not hold the expected names")
   }
   out
@@ -210,9 +218,30 @@ declareNames <- function(models, write = TRUE, root = ".", prune = FALSE) {
   invisible(list(declared = declaredIn, collisions = collisions, stale = stale))
 }
 
+# Add each `name` of `pairs` to its model's `paper_specific_compartments`.
+declareCompartments <- function(pairs, write = TRUE, root = ".") {
+  if (!all(c("model", "name") %in% names(pairs))) {
+    stop("the pairs need the columns `model` and `name`")
+  }
+  for (m in unique(pairs$model)) {
+    file <- modelFile(m, root)
+    out <- addDeclarations(file, pairs$name[pairs$model == m], target = "paper_specific_compartments")
+    if (write) {
+      writeLines(out, file, useBytes = TRUE)
+    }
+  }
+  message(length(unique(pairs$model)), " model(s), ", nrow(pairs), " state or output name(s) declared")
+  invisible(unique(pairs$model))
+}
+
 if (sys.nframe() == 0L) {
   args <- commandArgs(TRUE)
   write <- !"--check" %in% args
+  if ("--compartments" %in% args) {
+    pairsFile <- args[[match("--compartments", args) + 1L]]
+    declareCompartments(utils::read.delim(pairsFile, stringsAsFactors = FALSE), write = write)
+    quit(status = 0L)
+  }
   models <- setdiff(args, c("--check", "--changed", "--prune"))
   if ("--changed" %in% args) {
     changed <- system2("git", c("diff", "--name-only", "HEAD", "--", "inst/modeldb"), stdout = TRUE)

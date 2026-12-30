@@ -135,6 +135,8 @@ Zhang_2025_bietti_crystalline_dystrophy_mbma <- function() {
     )
   )
 
+  paper_specific_compartments <- c("bcvacfb")
+
   ini({
     # Structural model (Zhang 2025 supplement, "Data analysis", equation 1):
     #   Effect = K * Time

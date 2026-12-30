@@ -93,6 +93,8 @@ IrurzunArana_2020_interferon_alfa_2b_ldh_os <- function() {
     notes = "Retrospective single-centre cohort (Table 1). 30 patients (62%) completed induction and 21 (43%) completed maintenance; 17 had a dose reduction and 25 a dose delay. Median observed overall survival 270 weeks. NONMEM 7.3, FOCE-I for LDH and Laplacian for OS; the LDH parameters were fixed when the OS link was estimated (PPP&D)."
   )
 
+  paper_specific_compartments <- c("lnldh")
+
   ini({
     # ---- LDH model: Table 3, 'Model for biomarker response', LDH block ----
     lmtt <- log(22.3); label("MTT: mean transit time of the interferon signal (week)") # Table 3 LDH: MTT = 22.3 weeks (90% CI 12.49-37.318)

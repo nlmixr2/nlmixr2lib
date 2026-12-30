@@ -80,6 +80,8 @@ Betts_2019_pf_06671008_qsp <- function() {
     notes = "Primary fit parameters (kmax, kc50, tau, kg0, kg, Mmax; Table II p6-7) are from HCT-116 T cell engrafted model (footnote a in Table II). Companion cell-line fits reported by the paper: HCT-116 adoptive transfer (kmax 1.32 /day, kc50 6.9e-5 nM, tau 3.99 d, TSC 0.011 pM) and SUM-149 adoptive transfer (kmax 0.74 /day, kc50 1.0e-4 nM, tau 4.78 d, TSC 0.0092 pM); see vignette narrative."
   )
 
+  paper_specific_compartments <- c("drug_cd3_tumor", "drug_pcad_tumor")
+
   ini({
     # Structural PK, per-kg values (Betts 2019 Table II p6, mouse HCT-116 engrafted PK fit; Monolix v4.3.3)
     lv1_perkg  <- log(49.6);  label("Central volume of distribution per kg body weight (mL/kg)")           # Table II p6: V1 = 49.6 (9% CV)

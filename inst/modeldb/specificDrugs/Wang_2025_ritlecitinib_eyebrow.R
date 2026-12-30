@@ -118,6 +118,8 @@ Wang_2025_ritlecitinib_eyebrow <- function() {
     notes = "Participants with a normal EBA score (= 3) at baseline were excluded from the analysis. EBA was assessed at pre-dose and weeks 4, 8, 12, 18, 24, 28, 34, 40 and 48 (Table S1)."
   )
 
+  paper_specific_compartments <- c("eyebrow_assessment")
+
   ini({
     # ================================================================
     # Cumulative-probit ordinal regression -- Wang 2025 Eq 1-5 and the
