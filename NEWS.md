@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Na 2022 omeprazole ([PAGE 30 Abstr 10026](https://www.page-meeting.org/?abstract=10026)) -- healthy elderly subjects stratified by CYP2C19 phenotype.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
