@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Szafranska-Leczycka 2025 CAR-T cell therapy for glioblastoma ([doi:10.3389/fimmu.2025.1563829](https://doi.org/10.3389/fimmu.2025.1563829)) — mechanistic tumour - CAR-T models (acquired resistance; intravenous activation delay) for a sample glioblastoma patient.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
