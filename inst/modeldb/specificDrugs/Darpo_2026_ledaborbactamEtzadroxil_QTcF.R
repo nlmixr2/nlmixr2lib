@@ -58,7 +58,7 @@ Darpo_2026_ledaborbactamEtzadroxil_QTcF <- function() {
         "profile'); an effect > 10 ms was excluded across the observed",
         "range, up to 2.6 ug/mL (2600 ng/mL)."
       ),
-      source_name = "CONC2 (ledaborbactam etzadroxil plasma concentration)"
+      source_name = "CONC (ledaborbactam etzadroxil plasma concentration)"
     )
   )
 

@@ -56,7 +56,7 @@ Darpo_2026_transCeftibuten_QTcF <- function() {
         "and 1200 mg (Results 'PK profile'); an effect > 10 ms was excluded",
         "up to about 2.2 ug/mL (2200 ng/mL)."
       ),
-      source_name = "CONC2 (trans-ceftibuten plasma concentration)"
+      source_name = "CONC (trans-ceftibuten plasma concentration)"
     )
   )
 

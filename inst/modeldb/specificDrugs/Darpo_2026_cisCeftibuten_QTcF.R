@@ -55,7 +55,7 @@ Darpo_2026_cisCeftibuten_QTcF <- function() {
         "16.9, 27.5 and 35.8 mg/L after 400, 800 and 1200 mg (Results 'PK",
         "profile'); an effect > 10 ms was excluded up to about 44 mg/L."
       ),
-      source_name = "CONC1 (cis-ceftibuten plasma concentration)"
+      source_name = "CONC (cis-ceftibuten plasma concentration)"
     )
   )
 

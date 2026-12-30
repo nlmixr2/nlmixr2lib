@@ -57,7 +57,7 @@ Darpo_2026_ledaborbactam_QTcF <- function() {
         "an effect > 10 ms was excluded across the observed range, up to",
         "30.3 ug/mL (30300 ng/mL)."
       ),
-      source_name = "CONC1 (ledaborbactam plasma concentration)"
+      source_name = "CONC (ledaborbactam plasma concentration)"
     )
   )
 
