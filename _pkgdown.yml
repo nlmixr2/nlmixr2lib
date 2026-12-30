@@ -2350,6 +2350,10 @@ navbar:
         href: articles/Gal_2025_cabamiquine_ganaplacide_invitro.html
       - text: "Cabamiquine pk (Courlet 2023)"
         href: articles/Courlet_2023_cabamiquine.html
+      - text: "Cabamiquine pyronaridine zebrafish (Kim 2026)"
+        href: articles/Kim_2026_cabamiquine_pyronaridine.html
+      - text: "Cabamiquine rat (Kim 2026)"
+        href: articles/Kim_2026_cabamiquine_pyronaridine.html
       - text: "Cabazitaxel (Ferron 2013)"
         href: articles/Ferron_2013_cabazitaxel.html
       - text: "Cabazitaxel (Janssen 2017)"
@@ -12386,6 +12390,8 @@ navbar:
         href: articles/Kang_2024_pyronaridine_artesunate_interspecies.html
       - text: "Pyronaridine rat (Kang 2024)"
         href: articles/Kang_2024_pyronaridine_artesunate_interspecies.html
+      - text: "Pyronaridine rat (Kim 2026)"
+        href: articles/Kim_2026_cabamiquine_pyronaridine.html
       - text: "Pyrotinib (Zhu 2024)"
         href: articles/Zhu_2024_pyrotinib.html
       - text: "Quabodepistat rabbit (Ernest 2026)"
@@ -19133,6 +19139,7 @@ articles:
   - articles/Kim_2025_evogliptin
   - articles/Kim_2025_infliximab
   - articles/Kim_2026_bevacizumab
+  - articles/Kim_2026_cabamiquine_pyronaridine
   - articles/Kim_2026_lenacapavir
   - articles/Kim_2026_lenalidomide
   - articles/Kim_2026_midazolam

@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Kim 2026 cabamiquine + pyronaridine ([doi:10.1002/bdr2.70105](https://doi.org/10.1002/bdr2.70105)) — pregnant-rat toxicokinetics and a zebrafish-embryo exposure-toxicity model for developmental safety of the antimalarial combination.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

@@ -1,0 +1,29 @@
+names:
+- AUC_CABAMIQUINE
+type: continuous
+scope: specific
+units: uM*h
+description: >
+  Cabamiquine internal exposure in a zebrafish (Danio rerio) embryo/larvae,
+  expressed as the area under the internal concentration-time profile from 0 to
+  120 h post-fertilisation (AUC0-120h). In Kim 2026 it is the perpetrator
+  exposure of a general pharmacodynamic interaction (GPDI) that potentiates
+  pyronaridine developmental toxicity: cabamiquine is inactive on its own but
+  lowers pyronaridine's IC50 as this exposure rises. Supplied directly as a
+  covariate to the exposure-toxicity model
+  Kim_2026_cabamiquine_pyronaridine_zebrafish, which has no structural PK layer;
+  a user generates it from a cabamiquine PK model (e.g. the companion rat model
+  Kim_2026_cabamiquine_rat, or the published human model of Courlet 2023).
+  Document per-model via covariateData[[AUC_CABAMIQUINE]]$units if a different
+  exposure window or unit is reported.
+example_models:
+- Kim_2026_cabamiquine_pyronaridine_zebrafish.R
+notes: >
+  Reference: set to 0 for a cabamiquine-free arm so the GPDI term vanishes and
+  pyronaridine's IC50 stays at its monotherapy value. Specific scope --
+  cabamiquine-specific and tied to the 0-120 h zebrafish-embryo window. uM*h is
+  micromolar-hours (umol*h/L). Closest analogues: AUC_CIPARGAMIN and
+  AUC_NEMONOXACIN. Name added by the maintainers alongside the Kim 2026
+  extraction, following the AUC_<drug> family.
+gloss: canonical for cabamiquine zebrafish-embryo AUC0-120h exposure index
+section: Drug exposure metrics
