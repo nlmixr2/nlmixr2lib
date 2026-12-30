@@ -78,13 +78,13 @@ summarises the trace.
 | Equation / parameter           | Value         | Source location                                |
 |--------------------------------|---------------|-------------------------------------------------|
 | `lcl_adol` (CL_104.7 kg)       | 0.71 L/min    | Table 2 Final model                              |
-| `e_wt_cl_adol` (W)             | 1.2           | Table 2 Final model                              |
+| `cov_wt_cl_adol` (W)             | 1.2           | Table 2 Final model                              |
 | `lcl_adult` (CL adults)        | 0.44 L/min    | Table 2 Final model                              |
 | `lfdepot` (F)                  | 0.562         | Table 2 Final model                              |
 | `lka` (K_a = K_tr)             | 0.115 1/min   | Table 2 Final model; Methods 2.4                 |
 | `lvc` (V_central)              | 55.2 L        | Table 2 Final model                              |
 | `lvp` (V_peripheral at 141.8 kg) | 172 L       | Table 2 Final model (same value both cohorts)    |
-| `e_wt_vp_adult` (X)            | 3.3           | Table 2 Final model                              |
+| `cov_wt_vp_adult` (X)            | 3.3           | Table 2 Final model                              |
 | `lq` (Q)                       | 1.14 L/min    | Table 2 Final model                              |
 | IIV CL                         | 21.0%         | Table 2 Final model IIV row                      |
 | IIV F                          | 39.2%         | Table 2 Final model IIV row                      |

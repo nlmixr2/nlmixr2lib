@@ -82,16 +82,16 @@ Tables S1 and S2 only.
 | General: CL and V equations, ALB\* and WT\* definitions | -- | Table 3, footnote c |
 | General `lcl` (theta1) | 0.32 L/h | Table 3, final model |
 | General `lvc` (theta2) | 13.31 L | Table 3 |
-| General `e_alb_cl` (theta3) | 0.46 | Table 3 |
-| General `e_alb_vc` (theta4) | 0.49 | Table 3 |
-| General `e_wt_cl` (theta5) | 0.98 | Table 3 (see [Weight coefficients](#weight-coefficients)) |
-| General `e_wt_vc` (theta6) | 0.24 | Table 3 |
+| General `cov_alb_cl` (theta3) | 0.46 | Table 3 |
+| General `cov_alb_vc` (theta4) | 0.49 | Table 3 |
+| General `cov_wt_cl` (theta5) | 0.98 | Table 3 (see [Weight coefficients](#weight-coefficients)) |
+| General `cov_wt_vc` (theta6) | 0.24 | Table 3 |
 | General `etalcl`, `etalvc` | 29.2%, 59.2% | Table 3, 'Inter-individual variability (%)' |
 | General `propSd` | 0.193 | Table 3, 'Proportional (%)' 19.3 |
 | ICU: CL and V equations | -- | Table 3, footnote d |
 | ICU `lcl` (theta1) | 0.42 L/h | Table 3, final model |
 | ICU `lvc` (theta2) | 10.20 L | Table 3 |
-| ICU `e_wt_cl` (theta3) | 0.34 | Table 3 |
+| ICU `cov_wt_cl` (theta3) | 0.34 | Table 3 |
 | ICU `etalcl`, `etalvc` | 13.5%, 19.6% | Table 3 |
 | ICU `propSd` | 0.243 | Table 3, 'Proportional (%)' 24.3 |
 | AUC24 = Dose / CL; fAUC24/MIC targets; 97% binding | -- | Methods 2.6 |
@@ -376,10 +376,10 @@ and the bootstrap means (1.02 and 0.23) agree. Three outputs in the same paper
 instead fit 0.24 on clearance, as if theta5 and theta6 were swapped. The
 volume coefficient cannot be checked, because AUC24 = Dose / CL does not
 depend on V. Below, "printed" is the model as shipped and "swapped" is the
-same model with `e_wt_cl = 0.24` and `e_wt_vc = 0.98`.
+same model with `cov_wt_cl = 0.24` and `cov_wt_vc = 0.98`.
 
 ```{r swapped}
-mod_swap <- rxode2::rxode2(mod_gen) |> rxode2::ini(e_wt_cl = 0.24, e_wt_vc = 0.98)
+mod_swap <- rxode2::rxode2(mod_gen) |> rxode2::ini(cov_wt_cl = 0.24, cov_wt_vc = 0.98)
 typ_swap <- typical_values(mod_swap, combos)
 omega_cl <- function(model) sqrt(rxode2::rxode2(model)$omega["etalcl", "etalcl"])
 
@@ -644,14 +644,14 @@ CL in Table 4 (0.71 L/h).
 
 The model keeps the printed values because no erratum or control stream on
 record changes them. Users who want to reproduce the paper's dosing
-simulations can set `e_wt_cl = 0.24` and `e_wt_vc = 0.98` with `ini()`, as
+simulations can set `cov_wt_cl = 0.24` and `cov_wt_vc = 0.98` with `ini()`, as
 above; the 0.98 on volume in that reading is inferred by symmetry and cannot be
 checked against any published output.
 
 # Assumptions and deviations
 
 * **Weight coefficients (general model).** Table 3 is encoded as printed
-  (`e_wt_cl = 0.98`, `e_wt_vc = 0.24`). Figure 5A, Table S1 and Table 4 fit the
+  (`cov_wt_cl = 0.98`, `cov_wt_vc = 0.24`). Figure 5A, Table S1 and Table 4 fit the
   swapped assignment; see [Weight coefficients](#weight-coefficients). No
   erratum had been published when this model was added (checked 2026-10).
 * **Dichotomised covariates.** Albumin and weight enter only as indicators

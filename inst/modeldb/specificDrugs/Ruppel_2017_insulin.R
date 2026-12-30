@@ -81,7 +81,7 @@ Ruppel_2017_insulin <- function() {
     lka_sc <- log(0.34); label("First s.c. absorption rate constant of RHI, depot to transit, ka,sc1 (1/h)") # Table S1: ka sc1 = 0.34 (0.22-0.47) 1/h
     lktr <- log(0.86); label("Second s.c. absorption rate constant of RHI, transit to central, ka,sc2 (1/h)") # Table S1: ka sc2 = 0.86 (0.55-1.17) 1/h
     lka_lung <- log(1.64); label("TI absorption rate constant at 70 kg, ka,TI,0 (1/h)") # Table S1: ka TI,0 = 1.64 (1.49-1.78) 1/h
-    e_wt_ka_lung <- -1.7; label("Power exponent of (WT/70) on the TI absorption rate constant, gamma_WT (unitless)") # Table S1: WT = -1.7 (-2.2 to -1.3)
+    cov_wt_ka_lung <- -1.7; label("Power exponent of (WT/70) on the TI absorption rate constant, gamma_WT (unitless)") # Table S1: WT = -1.7 (-2.2 to -1.3)
     lfdepot_lung <- log(0.25); label("Bioavailability of TI relative to s.c. RHI, F_TI (fraction)") # Table S1: F TI = 0.25 (0.21-0.28)
 
     # Disposition, apparent (relative to RHI bioavailability; Table S1 footnote)
@@ -142,7 +142,7 @@ Ruppel_2017_insulin <- function() {
     # PK
     ka_sc <- exp(lka_sc + etalka_sc)
     ktr <- exp(lktr)
-    ka_lung <- exp(lka_lung + etalka_lung) * (WT / 70)^e_wt_ka_lung
+    ka_lung <- exp(lka_lung + etalka_lung) * (WT / 70)^cov_wt_ka_lung
     fdepot_lung <- exp(lfdepot_lung + etalfdepot_lung + iov_fdepot_lung)
     kel <- exp(lkel)
     vc <- exp(lvc + etalvc)

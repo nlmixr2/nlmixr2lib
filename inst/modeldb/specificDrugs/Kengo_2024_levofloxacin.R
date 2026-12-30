@@ -80,8 +80,8 @@ Kengo_2024_levofloxacin <- function() {
         "and started after PK visit 1, so CONMED_CLOFAZIMINE = 0 at visit 1",
         "(occasions 1-2) and 1 at visit 2 (occasions 3-4, 21 days after",
         "clofazimine was started). Fractional effect on CL, 1 +",
-        "e_conmed_clofazimine_cl * CONMED_CLOFAZIMINE, with",
-        "e_conmed_clofazimine_cl = -0.148 (95% CI -0.232 to -0.0588; dOFV",
+        "cov_conmed_clofazimine_cl * CONMED_CLOFAZIMINE, with",
+        "cov_conmed_clofazimine_cl = -0.148 (95% CI -0.232 to -0.0588; dOFV",
         "-10.7, 1 df, P = 0.001), raising the median AUC from 140 to 166",
         "mg*h/L. The study was not a cross-over, so the paper cannot exclude",
         "that some of the visit-2 change reflects other factors such as",
@@ -163,16 +163,16 @@ Kengo_2024_levofloxacin <- function() {
     lfdepot <- fixed(log(1))
     label("Oral bioavailability (fraction)")                                              # Table 2 'Bioavailability, F' 1 (fixed), footnote b
 
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent of fat-free mass on clearance (unitless)")                 # Methods 'fixed exponents of 0.75 and 1'
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of fat-free mass on volume (unitless)")                    # Methods 'fixed exponents of 0.75 and 1'
 
     # Linear creatinine-clearance effect: +4.70% per +10 mL/min, i.e.
     # 0.00470 per mL/min, centred on the 81.8 mL/min median.
-    e_crcl_cl <- 0.00470
+    cov_crcl_cl <- 0.00470
     label("Fractional change in CL per mL/min of creatinine clearance from 81.8 mL/min (1/(mL/min))")  # Table 2 'Effect of CLCR (+10 mL/min change) on CL (%)' +4.70 (+1.58 to +7.77)
-    e_conmed_clofazimine_cl <- -0.148
+    cov_conmed_clofazimine_cl <- -0.148
     label("Fractional change in CL with clofazimine co-administration (unitless)")        # Table 2 'Effect of clofazimine on clearance (%)' -14.8 (-23.2 to -5.88)
 
     # Table 2 footnote g: %CV = sqrt(omega^2) * 100, so each variance below
@@ -221,11 +221,11 @@ Kengo_2024_levofloxacin <- function() {
     iov_fdepot <- oc1 * etaiov_fdepot_1 + oc2 * etaiov_fdepot_2 + oc3 * etaiov_fdepot_3 + oc4 * etaiov_fdepot_4
     bvv_cl <- (oc1 + oc2) * etabvv_cl_1 + (oc3 + oc4) * etabvv_cl_2
 
-    crcl_cl <- 1 + e_crcl_cl * (CRCL - 81.8)
-    cfz_cl <- 1 + e_conmed_clofazimine_cl * CONMED_CLOFAZIMINE
+    crcl_cl <- 1 + cov_crcl_cl * (CRCL - 81.8)
+    cfz_cl <- 1 + cov_conmed_clofazimine_cl * CONMED_CLOFAZIMINE
 
-    cl <- exp(lcl + etalcl + bvv_cl) * (FFM / 42)^e_ffm_cl * crcl_cl * cfz_cl
-    vc <- exp(lvc) * (FFM / 42)^e_ffm_vc
+    cl <- exp(lcl + etalcl + bvv_cl) * (FFM / 42)^cov_ffm_cl * crcl_cl * cfz_cl
+    vc <- exp(lvc) * (FFM / 42)^cov_ffm_vc
     ka <- exp(lka + iov_ka)
     mtt <- exp(lmtt + iov_mtt)
     ntr <- exp(lntr)

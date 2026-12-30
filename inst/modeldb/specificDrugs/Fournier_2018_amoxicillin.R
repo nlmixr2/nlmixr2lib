@@ -42,7 +42,7 @@ Fournier_2018_amoxicillin <- function() {
         "normalization; document the assay form per model). Reference value",
         "110 mL/min (population average CRCL, Fournier 2018 Table 3",
         "footnote). The effect is applied to CL as a divisively-centered",
-        "(median-normalized) term: TV_CL = exp(lcl) * (1 + e_crcl_cl *",
+        "(median-normalized) term: TV_CL = exp(lcl) * (1 + cov_crcl_cl *",
         "(CRCL/110 - 1)). The literal Table 3 footnote",
         "TV_CL = CL * [1 + theta * (CRCL - 110)] with theta = 0.57 yields",
         "physically absurd CL across the simulated CRCL range (negative",
@@ -209,7 +209,7 @@ Fournier_2018_amoxicillin <- function() {
 
     # Fractional covariate effect of Cockcroft-Gault CRCL on CL, centered
     # at the population average CRCL of 110 mL/min:
-    #   TV_CL = exp(lcl) * (1 + e_crcl_cl * (CRCL/110 - 1))
+    #   TV_CL = exp(lcl) * (1 + cov_crcl_cl * (CRCL/110 - 1))
     # Source: Fournier 2018 Table 3 row "theta_CLCR_CL" (covariate model
     # column) and Table 3 footnote. NOTE: The literal Table 3 footnote
     # equation TVCL = CL * [1 + theta * (CRCL - 110)] yields negative or
@@ -224,7 +224,7 @@ Fournier_2018_amoxicillin <- function() {
     # (inst/modeldb/specificDrugs/Delattre_2010_amikacin.R), where the same
     # absurd-as-printed centered-linear equation was resolved by the maintainers to
     # the divisively-centered form.
-    e_crcl_cl <- 0.57; label("Fractional CL slope per (CRCL/110 - 1) (unitless)")                     # Table 3 row theta_CLCR_CL
+    cov_crcl_cl <- 0.57; label("Fractional CL slope per (CRCL/110 - 1) (unitless)")                     # Table 3 row theta_CLCR_CL
 
     # Inter-individual variability on CL only. Fournier 2018 Table 3 row
     # "Random effect omega CL (% CV)" reports omega_CL = 37.3% CV under
@@ -244,8 +244,8 @@ Fournier_2018_amoxicillin <- function() {
   model({
     # Individual CL: typical value with the divisively-centered
     # (median-normalized) CRCL effect, then multiplied by lognormal IIV.
-    # See ini() comment on e_crcl_cl for the interpretation rationale.
-    cl <- exp(lcl + etalcl) * (1 + e_crcl_cl * (CRCL / 110 - 1))
+    # See ini() comment on cov_crcl_cl for the interpretation rationale.
+    cl <- exp(lcl + etalcl) * (1 + cov_crcl_cl * (CRCL / 110 - 1))
 
     # Individual V1: typical value with linear (allometric exponent 1)
     # body-weight scaling, no IIV.

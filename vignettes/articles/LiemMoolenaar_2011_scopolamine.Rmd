@@ -69,7 +69,7 @@ below collects them in one place.
 | `etalcl` (CV 15.4%)             | 0.023568       | Table 2 IIVar |
 | `etalvc` (CV 36.6%)             | 0.125855       | Table 2 IIVar |
 | `etalq` (CV 8.9%)               | 0.007885       | Table 2 IIVar |
-| `propSd` (PK residual)          | 0.102          | Table 2 (SD/mean) |
+| `expSd` (PK residual, log scale) | 0.102          | Table 2 (SD/mean) |
 | Effect-compartment ODE          | dCe/dt = ke0 (Cc - Ce) | Methods (Results: PK-PD relationships) |
 | Linear PD relationship          | E = intercept + slope * Ce | Methods (Results: PK-PD relationships) |
 | HR intercept                    | 55.2 beats/min | Table 3 |

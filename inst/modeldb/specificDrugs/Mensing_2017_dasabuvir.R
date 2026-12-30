@@ -28,7 +28,7 @@ Mensing_2017_dasabuvir <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power function (CRCL / 104)^e_crcl_cl on CL/F per Mensing 2017 Methods (p. 531) and Table 3 (p. 535). Exponent e_crcl_cl = 0.2354 (+/-0.014 rounding band) is back-solved from the Figure 2 (p. 536) printed AUC24,ss ratio of 1.08 (95% CI 1.06-1.10) at CrCL = 75 mL/min relative to the DAA-dataset median reference of 104 mL/min (Table 2 median 104.0, range 37.0-281.4 mL/min; Table 2 misprints the unit as mg/dL). Not printed in Table 3 or Supporting Information; see vignette Errata.",
+      notes = "Power function (CRCL / 104)^cov_crcl_cl on CL/F per Mensing 2017 Methods (p. 531) and Table 3 (p. 535). Exponent cov_crcl_cl = 0.2354 (+/-0.014 rounding band) is back-solved from the Figure 2 (p. 536) printed AUC24,ss ratio of 1.08 (95% CI 1.06-1.10) at CrCL = 75 mL/min relative to the DAA-dataset median reference of 104 mL/min (Table 2 median 104.0, range 37.0-281.4 mL/min; Table 2 misprints the unit as mg/dL). Not printed in Table 3 or Supporting Information; see vignette Errata.",
       source_name = "CrCL"
     )
   )
@@ -101,7 +101,7 @@ Mensing_2017_dasabuvir <- function() {
     # maintainers from Figure 2 (p. 536) AUC24,ss ratio 1.08 (95% CI 1.06-1.10)
     # at CrCL = 75 vs ref 104 mL/min: log(1.08) / log(104 / 75) = 0.2354
     # (+/-0.014 rounding band).
-    e_crcl_cl <- 0.2354 ; label("Power exponent of baseline creatinine clearance on CL/F (unitless)") # Mensing 2017 Figure 2 (back-solved from AUC24,ss ratio 1.08 at CrCL = 75 vs ref 104 mL/min; not printed in Table 3; see vignette Errata)
+    cov_crcl_cl <- 0.2354 ; label("Power exponent of baseline creatinine clearance on CL/F (unitless)") # Mensing 2017 Figure 2 (back-solved from AUC24,ss ratio 1.08 at CrCL = 75 vs ref 104 mL/min; not printed in Table 3; see vignette Errata)
 
     # Inter-individual variability -- Mensing 2017 Table 3 reports IIV on CL/F
     # only (variance on the log scale = 0.263). No IIV reported on ka, Vc/F,
@@ -123,7 +123,7 @@ Mensing_2017_dasabuvir <- function() {
     # normalized to the DAA-dataset median of 104 mL/min (Methods p. 531,
     # Table 3 p. 535, Figure 2 p. 536).
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (CRCL / 104)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 104)^cov_crcl_cl
     vc <- exp(lvc)
     q  <- exp(lq)
     vp <- exp(lvp)

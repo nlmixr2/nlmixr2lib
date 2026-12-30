@@ -82,8 +82,8 @@ below collects them for review.
 | `lcl` (CL) | `log(1.55)` L/h | Table 2 final model: theta_CL = 1.55 L/h |
 | `lvc` (Vd) | `log(7.91)` L | Table 2 final model: theta_Vd = 7.91 L |
 | `lkeo` (Ke / ke0) | `log(0.0015)` 1/h | Table 2 final model: theta_Ke = 0.0015 /h |
-| `e_wt_keo` | -0.0080 (1/kg) | Table 2 final model: theta_weight = -0.0080 |
-| `e_ht_keo` | -0.0162 (1/cm) | Table 2 final model: theta_height = -0.0162 |
+| `cov_wt_keo` | -0.0080 (1/kg) | Table 2 final model: theta_weight = -0.0080 |
+| `cov_ht_keo` | -0.0162 (1/cm) | Table 2 final model: theta_height = -0.0162 |
 | `etalcl`  IIV variance | 0.5216 | omega_CL = 82.75% (Table 2) -> omega^2 = log(1 + 0.8275^2) |
 | `etalvc`  IIV variance | 0.00789 | omega_Vd = 8.90% (Table 2) -> omega^2 = log(1 + 0.089^2) |
 | `etalkeo` IIV variance | 0.000484 | omega_Ke = 2.20% (Table 2) -> omega^2 = log(1 + 0.022^2) |

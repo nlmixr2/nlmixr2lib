@@ -117,10 +117,10 @@ FDA_2017_daptomycin <- function() {
     # 'The estimated allometric scaling exponent, 0.635, was still close to the
     # typically fixed value of 0.75'); the others are the conventional values the
     # table prints without estimation.
-    e_wt_cl <- 0.635; label("Allometric exponent of WT/70 on CL (unitless)") # Table 2, row 'CL (L/h)' exponent 0.635; p. 70 'estimated allometric scaling exponent, 0.635'
-    e_wt_vc <- fixed(1); label("Allometric exponent of WT/70 on Vc (unitless)") # Table 2, row 'Vc (L)' = 16.7 x (WT/70)
-    e_wt_vp <- fixed(1); label("Allometric exponent of WT/70 on V2 (unitless)") # Table 2, row 'V2 (L)' = 3.53 x (WT/70)
-    e_wt_q <- fixed(0.75); label("Allometric exponent of WT/70 on CL2 (unitless)") # Table 2, row 'CL2 (L/h)' = 2.36 x (WT/70)^0.75
+    cov_wt_cl <- 0.635; label("Allometric exponent of WT/70 on CL (unitless)") # Table 2, row 'CL (L/h)' exponent 0.635; p. 70 'estimated allometric scaling exponent, 0.635'
+    cov_wt_vc <- fixed(1); label("Allometric exponent of WT/70 on Vc (unitless)") # Table 2, row 'Vc (L)' = 16.7 x (WT/70)
+    cov_wt_vp <- fixed(1); label("Allometric exponent of WT/70 on V2 (unitless)") # Table 2, row 'V2 (L)' = 3.53 x (WT/70)
+    cov_wt_q <- fixed(0.75); label("Allometric exponent of WT/70 on CL2 (unitless)") # Table 2, row 'CL2 (L/h)' = 2.36 x (WT/70)^0.75
 
     # Renal / non-renal split of CL. Table 2 note: 'the fractions of CLr and
     # CLnr were fixed at 0.6 and 0.4 of systemic clearance, respectively'
@@ -167,10 +167,10 @@ FDA_2017_daptomycin <- function() {
     # CL = CLnr + CLr = 0.4 x CL + 0.6 x CL x fmat_cl (Table 2 rows 'CLnr' and
     # 'CLr'; previous-model form on p. 67: CL = 0.871 x (WT/70)^0.75 x (0.40 +
     # 0.60 x PMA^3.4/(47^3.4 + PMA^3.4))).
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * ((1 - fe) + fe * fmat_cl)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc * fmat_vc
-    vp <- exp(lvp) * (WT / 70)^e_wt_vp
-    q <- exp(lq) * (WT / 70)^e_wt_q
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * ((1 - fe) + fe * fmat_cl)
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc * fmat_vc
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vp
+    q <- exp(lq) * (WT / 70)^cov_wt_q
 
     kel <- cl / vc
     k12 <- q / vc

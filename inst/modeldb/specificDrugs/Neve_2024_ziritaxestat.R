@@ -107,7 +107,7 @@ Neve_2024_ziritaxestat <- function() {
     label("Intercept B0 of the predicted baseline mRSS, B0 + B1 * SCORE_MRSS, in mRSS points (unitless)")
     # Table S2 row 'B0 (theta1)' = -1.69 (57.2%).
 
-    e_score_mrss_rbase <- 1.09
+    cov_score_mrss_rbase <- 1.09
     label("Slope B1 of the predicted baseline mRSS on the observed baseline mRSS (unitless)")
     # Table S2 row 'B1 (theta2)' = 1.09 (3.4%).
 
@@ -144,7 +144,7 @@ Neve_2024_ziritaxestat <- function() {
 
     # Predicted baseline informed by the observed baseline (Supplementary
     # Material 'Equations for models').
-    base <- rbase + e_score_mrss_rbase * SCORE_MRSS
+    base <- rbase + cov_score_mrss_rbase * SCORE_MRSS
 
     # Monoexponential decline toward the plateau; the drug effect is binary
     # and symptomatic (multiplies the placebo time course).

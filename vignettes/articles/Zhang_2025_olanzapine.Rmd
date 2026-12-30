@@ -71,9 +71,9 @@ collects them in one place.
 | `lcl` (CL/F at 70 kg, no paroxetine) | 19.6 L/h | Table 3 (SE 7.1%; bootstrap median 19.4 [17.0, 21.9]); also printed in Equation (6) |
 | `lvc` (V/F at 70 kg) | 197 L | Table 3 (SE 15.3%; bootstrap median 194 [154, 277]); also printed in Equation (7) |
 | `lka` (ka, fixed) | 0.861 1/h | Table 3, "0.861 (fixed)"; Methods, Modeling: "absorption rate constants [Ka, fixed at 0.861/h (26)]". Reference 26 is Sun 2021, J Clin Pharmacol 61(11):1430-1441 |
-| `e_wt_cl` (allometric exponent on CL/F, fixed) | 0.75 | Methods, Equation (3): "F is the allometric coefficient: 0.75 for the CL/F and 1 for the V/F", citing Anderson & Holford 2008; the exponent is printed again in Equation (6) |
-| `e_wt_vc` (allometric exponent on V/F, fixed) | 1 | Methods, Equation (3); printed again in Equation (7) |
-| `e_par_cl` (concomitant paroxetine on CL/F) | -0.289 | Table 3, theta_PAR (SE 30.5%; bootstrap median -0.283 [-0.420, -0.078]); assembled in Equation (6) as `(1 - 0.289 * PAR)` |
+| `cov_wt_cl` (allometric exponent on CL/F, fixed) | 0.75 | Methods, Equation (3): "F is the allometric coefficient: 0.75 for the CL/F and 1 for the V/F", citing Anderson & Holford 2008; the exponent is printed again in Equation (6) |
+| `cov_wt_vc` (allometric exponent on V/F, fixed) | 1 | Methods, Equation (3); printed again in Equation (7) |
+| `cov_par_cl` (concomitant paroxetine on CL/F) | -0.289 | Table 3, theta_PAR (SE 30.5%; bootstrap median -0.283 [-0.420, -0.078]); assembled in Equation (6) as `(1 - 0.289 * PAR)` |
 | `etalcl` (IIV on CL/F) | omega = 0.434, so variance 0.434^2 | Table 3, row `omega_CL/F` (SE 11.1%; bootstrap median 0.429 [0.336, 0.535]). Read as a standard deviation -- see Assumptions below |
 | `propSd` (proportional residual error) | 0.153 | Table 3, row `sigma_1`, "residual variability, proportional error" (SE 16.6%) |
 | `addSd` (additive residual error) | 1.005 ng/mL | Table 3, row `sigma_2`, "residual variability, additive error" (SE 45.0%) |

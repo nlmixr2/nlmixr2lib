@@ -198,7 +198,7 @@ Turk_2023_metformin <- function() {
     # ---- Absorption ----
     lka <- log(0.280)
     label("First-order absorption rate constant, fasted (1/h)") # ESM Table 7 ka = 0.280 1/h (RSE 4%)
-    e_fed_ka <- 0.631
+    cov_fed_ka <- 0.631
     label("Multiplicative factor on ka when fed (unitless)") # ESM Table 7 Factor_ka_fed = 0.631 (RSE 5%); ESM 2.2 '0.63-fold lower absorption rate constant'
     ld1_timmins2005 <- log(5.12)
     label("ER zero-order release duration, study I (Timmins 2005) (h)") # ESM Table 7 D1_bioequivalence = 5.12 h (RSE 3%)
@@ -208,7 +208,7 @@ Turk_2023_metformin <- function() {
     # D1_bioequivalence row above it; ESM Section 2.2 states '5.10-fold
     # increased release duration' and quotes every other factor at its table
     # value (1.09, 0.63), so the prose value is used.
-    e_fed_d1 <- 5.10
+    cov_fed_d1 <- 5.10
     label("Multiplicative factor on the studies IV/V ER release duration when fed (unitless)") # ESM 2.2 '5.10-fold increased release duration'; main text '5.1-fold'; ESM Table 7 Factor_D1_fed printed 5.12 (3%)
 
     # ---- Relative bioavailability ----
@@ -217,11 +217,11 @@ Turk_2023_metformin <- function() {
     # Factor_F1_fed is not a row of ESM Table 7; the value is printed in ESM
     # Section 2.2 ('1.91-fold higher bioavailability') and the main text
     # ('1.9-fold higher relative bioavailability').
-    e_fed_fdepot <- 1.91
+    cov_fed_fdepot <- 1.91
     label("Multiplicative factor on bioavailability when fed (unitless)") # ESM 2.2 '1.91-fold higher bioavailability'
-    e_form_metformin_er_fdepot <- 1.09
+    cov_form_metformin_er_fdepot <- 1.09
     label("Multiplicative factor on bioavailability for the ER tablet (unitless)") # ESM Table 7 Factor_F1_ER = 1.09 (RSE 3%)
-    e_dose_fdepot <- -0.117
+    cov_dose_fdepot <- -0.117
     label("Power exponent of (DOSE/1000) on bioavailability (unitless)") # ESM Table 7 Exponent_F1_dose = -0.117 (RSE 17%); ESM Equation 3
 
     # ---- Inter-individual variability ----
@@ -248,7 +248,7 @@ Turk_2023_metformin <- function() {
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp)
     q <- exp(lq)
-    ka <- exp(lka) * e_fed_ka^FED
+    ka <- exp(lka) * cov_fed_ka^FED
     tacro <- exp(ltacro)
 
     # 24-hour rhythm on clearance (Equation 1); tod = wall-clock hours.
@@ -267,11 +267,11 @@ Turk_2023_metformin <- function() {
 
     # ER doses (rate = -2) release over d1; IR doses are a bolus.
     d1 <- STUDY_TIMMINS2005 * exp(ld1_timmins2005) +
-      (1 - STUDY_TIMMINS2005) * exp(ld1_phase1) * e_fed_d1^FED
+      (1 - STUDY_TIMMINS2005) * exp(ld1_phase1) * cov_fed_d1^FED
     dur(depot) <- d1
 
-    fdepot <- exp(lfdepot + etalfdepot) * e_fed_fdepot^FED *
-      e_form_metformin_er_fdepot^FORM_METFORMIN_ER * (DOSE / 1000)^e_dose_fdepot
+    fdepot <- exp(lfdepot + etalfdepot) * cov_fed_fdepot^FED *
+      cov_form_metformin_er_fdepot^FORM_METFORMIN_ER * (DOSE / 1000)^cov_dose_fdepot
     f(depot) <- fdepot
 
     # mg / L -> umol / L and mg -> umol of metformin.

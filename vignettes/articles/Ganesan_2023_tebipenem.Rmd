@@ -80,22 +80,22 @@ carries an in-file comment naming its origin. The table below collects them.
 |----------------------|-------|-----------------|
 | Structure (depot + 2 transit + 2-compartment + urine) | n/a | Supplemental Figure S3; Results "Population PK model development" |
 | `lka` (fasted) | 3.04 1/h | Eq. 6 coefficient on `FAST`; Table 2 row labelled "Ka (fed)" (see Errata) |
-| `e_fed_ka` | 1.23 / 3.04 - 1 | Eq. 6 coefficient on `(1 - FAST)` = 1.23 1/h; Table 2 row labelled "Ka (fasted)" |
-| `e_healthy_ka` | 0.368 | Table 2 "Ka:Infection status"; Eq. 6 |
-| `e_dose_ka` | -0.478 | Table 2 "Ka:Dose effect"; Eq. 6 |
+| `cov_fed_ka` | 1.23 / 3.04 - 1 | Eq. 6 coefficient on `(1 - FAST)` = 1.23 1/h; Table 2 row labelled "Ka (fasted)" |
+| `cov_healthy_ka` | 0.368 | Table 2 "Ka:Infection status"; Eq. 6 |
+| `cov_dose_ka` | -0.478 | Table 2 "Ka:Dose effect"; Eq. 6 |
 | `lcl_nonrenal` | 15.6 L/h | Table 2 "CL NR" (Eq. 1 prints 10.2; see Errata) |
-| `e_crcl_cl_nonrenal` | 0.722 | Table 2 "CL NR, CLcr power"; Eq. 1 |
+| `cov_crcl_cl_nonrenal` | 0.722 | Table 2 "CL NR, CLcr power"; Eq. 1 |
 | `lcl_renal` | 21.1 L/h | Table 2 "CL R, MAX"; Eq. 2 |
 | `crcl50_cl_renal` | 44.7 mL/min/1.73 m^2 | Table 2 "CL R, CLcr 50"; Eq. 2 |
 | `hill_cl_renal` | 2.13 | Table 2 "CL R, Hill"; Eq. 2 |
-| `e_bsa_cl` | 0.479 per m^2 | Table 2 "CL/F:BSA (slope)"; Eq. 3 |
+| `cov_bsa_cl` | 0.479 per m^2 | Table 2 "CL/F:BSA (slope)"; Eq. 3 |
 | `lvc` | 38.5 L | Table 2 "Vc/F"; Eq. 4 |
-| `e_ht_vc` | 2.09 | Table 2 "Vc/F:HTCM (power)"; Eq. 4 |
-| `e_healthy_vc` | -0.290 | Table 2 "Vc/F:Infection status"; Eq. 4 |
+| `cov_ht_vc` | 2.09 | Table 2 "Vc/F:HTCM (power)"; Eq. 4 |
+| `cov_healthy_vc` | -0.290 | Table 2 "Vc/F:Infection status"; Eq. 4 |
 | `lq` | 2.23 L/h | Table 2 "CLd/F" |
 | `lvp` | 4.84 L | Table 2 "Vp/F"; Eq. 5 |
-| `e_bsa_vp` | 0.491 per m^2 | Table 2 "Vp/F:BSA (slope)"; Eq. 5 |
-| `e_healthy_vp` | -0.245 | Table 2 "Vp/F:Infection status"; Eq. 5 |
+| `cov_bsa_vp` | 0.491 per m^2 | Table 2 "Vp/F:BSA (slope)"; Eq. 5 |
+| `cov_healthy_vp` | -0.245 | Table 2 "Vp/F:Infection status"; Eq. 5 |
 | `etalcl_healthy` | 0.0614 | Table 2 "IIV CL (phase 1)" |
 | `etalcl_patient` | 0.328 | Table 2 "IIV CL (phase 3)" |
 | `etalvc` | 0.197 | Table 2 "IIV Vc/F" |

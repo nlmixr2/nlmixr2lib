@@ -118,15 +118,15 @@ Hsin_2020_digoxin <- function() {
     # exponents and reference weight are not tabulated separately, so standard
     # theoretical exponents (0.75 for clearances, 1.0 for volumes) centered at
     # 70 kg are assumed.
-    e_wt_cl_q  <- fixed(0.75); label("Allometric body-weight exponent on clearances; assumed standard theoretical value (unitless)") # Methods 'Digoxin empirical model' (allometric scaling; assumed 0.75)
-    e_wt_vc_vp <- fixed(1);    label("Allometric body-weight exponent on volumes; assumed standard theoretical value (unitless)")    # Methods 'Digoxin empirical model' (allometric scaling; assumed 1.0)
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric body-weight exponent on clearances; assumed standard theoretical value (unitless)") # Methods 'Digoxin empirical model' (allometric scaling; assumed 0.75)
+    cov_wt_vc_vp <- fixed(1);    label("Allometric body-weight exponent on volumes; assumed standard theoretical value (unitless)")    # Methods 'Digoxin empirical model' (allometric scaling; assumed 1.0)
 
     # Trial, period, and ABCB1 SNP-combination covariate effects -- Table 3.
-    e_study_nct02515526_fdepot <- -0.303; label("Relative difference in apparent bioavailability in Trial I versus Trial II (fraction)")              # Table 3 'BIO' = -0.303 (bootstrap median -0.304, 95% CI -0.392 to -0.218)
-    e_snp_abcb1_cgc_cgt_fdepot <-  0.350; label("Relative difference in apparent bioavailability for ABCB1 CGC/CGT versus CGC/CGC (fraction)")        # Table 3 'BIOH2' = 0.350 (bootstrap median 0.339, 95% CI 0.131 to 0.672)
-    e_snp_abcb1_cgc_ttt_fdepot <-  0.0613; label("Relative difference in apparent bioavailability for ABCB1 CGC/TTT versus CGC/CGC (fraction)")       # Table 3 'BIOH3' = 0.0613 (bootstrap median 0.0421, 95% CI -0.0757 to 0.203)
-    e_snp_abcb1_ttt_ttt_fdepot <-  0.348; label("Relative difference in apparent bioavailability for ABCB1 TTT/TTT versus CGC/CGC (fraction)")        # Table 3 'BIOH4' = 0.348 (bootstrap median 0.320, 95% CI 0.167 to 0.490)
-    e_study_nct02743260_test_ka <- 0.201 / 0.636 - 1; label("Fractional change in Ka during Trial II test period versus reference (fraction)")        # Table 3 'KAT' = 0.201 1/h (bootstrap median 0.197, 95% CI 0.155 to 0.263) vs 'Ka' = 0.636 1/h
+    cov_study_nct02515526_fdepot <- -0.303; label("Relative difference in apparent bioavailability in Trial I versus Trial II (fraction)")              # Table 3 'BIO' = -0.303 (bootstrap median -0.304, 95% CI -0.392 to -0.218)
+    cov_snp_abcb1_cgc_cgt_fdepot <-  0.350; label("Relative difference in apparent bioavailability for ABCB1 CGC/CGT versus CGC/CGC (fraction)")        # Table 3 'BIOH2' = 0.350 (bootstrap median 0.339, 95% CI 0.131 to 0.672)
+    cov_snp_abcb1_cgc_ttt_fdepot <-  0.0613; label("Relative difference in apparent bioavailability for ABCB1 CGC/TTT versus CGC/CGC (fraction)")       # Table 3 'BIOH3' = 0.0613 (bootstrap median 0.0421, 95% CI -0.0757 to 0.203)
+    cov_snp_abcb1_ttt_ttt_fdepot <-  0.348; label("Relative difference in apparent bioavailability for ABCB1 TTT/TTT versus CGC/CGC (fraction)")        # Table 3 'BIOH4' = 0.348 (bootstrap median 0.320, 95% CI 0.167 to 0.490)
+    cov_study_nct02743260_test_ka <- 0.201 / 0.636 - 1; label("Fractional change in Ka during Trial II test period versus reference (fraction)")        # Table 3 'KAT' = 0.201 1/h (bootstrap median 0.197, 95% CI 0.155 to 0.263) vs 'Ka' = 0.636 1/h
 
     # Inter-individual variability -- Table 3 'IIV CV%' converted via
     # omega^2 = log(1 + CV^2). CLNR had no IIV estimated (Table 3 '-').
@@ -156,8 +156,8 @@ Hsin_2020_digoxin <- function() {
   model({
     # 1. Derived covariate terms: allometric size scaling and unphased ABCB1
     #    1236/2677/3435 SNP-combination indicators (Table 1).
-    wt_cl <- (WT / 70)^e_wt_cl_q
-    wt_v  <- (WT / 70)^e_wt_vc_vp
+    wt_cl <- (WT / 70)^cov_wt_cl_q
+    wt_v  <- (WT / 70)^cov_wt_vc_vp
 
     is_cgc_cgt <- (SNP_ABCB1_RS1128503_T_COUNT == 0) *
       (SNP_ABCB1_RS2032582_T_COUNT == 0) *
@@ -178,15 +178,15 @@ Hsin_2020_digoxin <- function() {
 
     d2    <- exp(ld2 + etald2)
     tlag2 <- exp(ltlag2 + etaltlag2)
-    ka    <- exp(lka + etalka) * (1 + e_study_nct02743260_test_ka * STUDY_NCT02743260_TEST)
+    ka    <- exp(lka + etalka) * (1 + cov_study_nct02743260_test_ka * STUDY_NCT02743260_TEST)
     tlag  <- exp(ltlag + etaltlag)
     ffo   <- min(exp(lffo + etalffo), 1)
 
     fdepot <- exp(lfdepot + etalfdepot) *
-      (1 + e_study_nct02515526_fdepot * STUDY_NCT02515526) *
-      (1 + e_snp_abcb1_cgc_cgt_fdepot * is_cgc_cgt +
-        e_snp_abcb1_cgc_ttt_fdepot * is_cgc_ttt +
-        e_snp_abcb1_ttt_ttt_fdepot * is_ttt_ttt)
+      (1 + cov_study_nct02515526_fdepot * STUDY_NCT02515526) *
+      (1 + cov_snp_abcb1_cgc_cgt_fdepot * is_cgc_cgt +
+        cov_snp_abcb1_cgc_ttt_fdepot * is_cgc_ttt +
+        cov_snp_abcb1_ttt_ttt_fdepot * is_ttt_ttt)
 
     # 3. Micro-constants.
     kel_r  <- cl_renal / vc

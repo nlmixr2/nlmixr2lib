@@ -463,9 +463,9 @@ knitr::kable(ip_wide,
   IPCL (0.531/4.66) and 3.8% increase in V (0.805/21.4), which are
   inconsistent with the paper's stated percentages. The model encodes the
   multiplicative interpretation
-  `IPCL = exp(lipcl + etalipcl) * (1 + e_epi_ipcl * CONMED_EPI)` and
-  `V = exp(lvc + etalvc) * (1 + e_epi_vc * CONMED_EPI)` (with
-  `e_epi_ipcl = y2 = -0.531` and `e_epi_vc = y4 = +0.805` as unitless
+  `IPCL = exp(lipcl + etalipcl) * (1 + cov_epi_ipcl * CONMED_EPI)` and
+  `V = exp(lvc + etalvc) * (1 + cov_epi_vc * CONMED_EPI)` (with
+  `cov_epi_ipcl = y2 = -0.531` and `cov_epi_vc = y4 = +0.805` as unitless
   fractional effects), which reproduces both the paper's stated
   percentages and the sign / magnitude of the point estimates.
 - **Rate-constant vs. clearance parameterisation of the central-peripheral

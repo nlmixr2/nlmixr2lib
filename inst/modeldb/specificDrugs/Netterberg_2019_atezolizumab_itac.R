@@ -89,14 +89,15 @@ Netterberg_2019_atezolizumab_itac <- function() {
     etalkin_itac ~ 0.207339 # Table 1: IIV Rin (ITAC) 48% -> log(1 + 0.48^2)
     etalrbase_itac_pool ~ 0.842643 # Table 1: IIV Pool0 (ITAC) 115% -> log(1 + 1.15^2)
 
-    # Residual error (log-transformed data; additive and proportional error for
-    # ITAC, proportional for the PK)
+    # Residual error. The ITAC data were log-transformed with an additive plus
+    # proportional error on the log scale (Methods, 'Model development'), so the
+    # log-scale SD is sqrt(b^2 + (a/itac)^2). The source states no
+    # transformation for the atezolizumab PK residual.
     propSd <- 0.187
     label("Proportional residual error, atezolizumab serum concentration (fraction)") # Supplementary Table S3: residual error 18.7% (RSE 6.6%)
-    propSd_itac <- 0.283
-    label("Proportional residual error, plasma ITAC (fraction)") # Table 1: ITAC proportional residual error 28.3% (RSE 3.9%)
-    addSd_itac <- 51.8
-    label("Additive residual error, plasma ITAC (pg/mL)") # Table 1: ITAC additive residual error 51.8 pg/mL (RSE 15%)
+    expSd_itac <- 0.283; label("Residual SD on the log scale, ITAC (unitless)") # Table 1: ITAC proportional residual error 28.3% (RSE 3.9%)
+    addSd_itac <- 51.8; label("Additive arm of the log-scale residual SD, ITAC (pg/mL)") # Table 1: ITAC additive residual error 51.8 pg/mL (RSE 15%)
+    powExp_itac <- fixed(-1); label("Exponent of the additive arm of the log-scale residual SD (unitless)")
   })
   model({
     # Individual PK parameters
@@ -131,6 +132,6 @@ Netterberg_2019_atezolizumab_itac <- function() {
     itac(0) <- bl_itac
 
     Cc ~ prop(propSd)
-    itac ~ add(addSd_itac) + prop(propSd_itac)
+    itac ~ lnorm(expSd_itac) + pow(addSd_itac, powExp_itac)
   })
 }

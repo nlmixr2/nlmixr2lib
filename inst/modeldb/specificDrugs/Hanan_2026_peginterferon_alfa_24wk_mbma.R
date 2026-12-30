@@ -151,7 +151,7 @@ Hanan_2026_peginterferon_alfa_24wk_mbma <- function() {
         "d. It is a treatment-arm definition, NOT an additive",
         "covariate effect, which is why the model file carries two",
         "intercepts (logitp_mono, logitp_comb) rather than one",
-        "intercept plus an e_conmed_nuc_* coefficient - that is the",
+        "intercept plus a cov_conmed_nuc_* coefficient - that is the",
         "form the paper estimated and reports in Table 2.",
         "",
         "The class token NUC is used rather than the paper's",
@@ -395,7 +395,7 @@ Hanan_2026_peginterferon_alfa_24wk_mbma <- function() {
     # where the row is the Peg-IFNalpha + NA arm - are cosmetic and do
     # not affect any estimate; see the vignette Errata.)
 
-    e_t_pegifn_logitp <- 0.0303
+    cov_t_pegifn_logitp <- 0.0303
     label("Peg-IFNalpha treatment-duration effect on the logit-scale 24-week post-treatment HBsAg-loss probability (per week above the 48-week reference); OR 1.03 per week (1/week)")
     # Table 2, 24-week post-treatment model, "Peg-IFNalpha treatment
     # duration (per week, ref.=48 weeks)": estimate (logit) 0.0303,
@@ -403,7 +403,7 @@ Hanan_2026_peginterferon_alfa_24wk_mbma <- function() {
     # p < 0.001 (Results Section 3.3 gives the same term as
     # p = 0.0002).
 
-    e_hbsag_bl_log10_logitp <- -1.58
+    cov_hbsag_bl_log10_logitp <- -1.58
     label("Baseline HBsAg effect on the logit-scale 24-week post-treatment HBsAg-loss probability (per log10 IU/mL above the 3 log10 IU/mL reference); OR 0.21 per log10 IU/mL (unitless)")
     # Table 2, 24-week post-treatment model, "Baseline HBsAg (per log10
     # IU/mL, ref.=3)": estimate (logit) -1.58, transformed estimate
@@ -470,8 +470,8 @@ Hanan_2026_peginterferon_alfa_24wk_mbma <- function() {
     # No HBeAg term: baseline HBeAg status was screened in this model
     # and not retained (Results Section 3.3).
     logit_p <- drug_eff +
-               e_t_pegifn_logitp       * dur_dev   +
-               e_hbsag_bl_log10_logitp * hbsag_dev +
+               cov_t_pegifn_logitp       * dur_dev   +
+               cov_hbsag_bl_log10_logitp * hbsag_dev +
                eta_study
 
     # -------- Study-arm HBsAg-loss probability ----------------------

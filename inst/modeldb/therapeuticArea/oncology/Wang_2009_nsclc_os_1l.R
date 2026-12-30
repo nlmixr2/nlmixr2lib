@@ -134,11 +134,11 @@ Wang_2009_nsclc_os_1l <- function() {
     # Fitted in SAS 9.1 as a parametric log-normal survival model (Methods, p. 173).
     mu_os_int_logdays <- 5.75
     label("Intercept alpha0 of log(time to death) at ECOG 0, baseline tumor size 8.5 cm, PTR_wk8 0; log scale (day)") # Table 3, Included First-line: alpha0 = 5.75 (SE 0.033)
-    e_ecog1_mu_os <- -0.21
+    cov_ecog1_mu_os <- -0.21
     label("Additive effect alpha1 of ECOG 1 vs ECOG 0 on log(time to death) (unitless)") # Table 3, Included First-line: alpha1 (ECOG1 - ECOG0) = -0.21 (SE 0.038)
-    e_tsb_mu_os <- -0.029
+    cov_tsb_mu_os <- -0.029
     label("Slope alpha2 of baseline tumor size centered at 8.5 cm on log(time to death) (1/cm)") # Table 3, Included First-line: alpha2 = -0.029 (SE 0.0035)
-    e_rcfb8_mu_os <- 1.07
+    cov_rcfb8_mu_os <- 1.07
     label("Slope alpha3 of week-8 fractional tumor reduction PTR_wk8 on log(time to death) (unitless)") # Table 3, Included First-line: alpha3 = 1.07 (SE 0.080)
     sigma_os <- 0.71
     label("Scale SD sigma_TD of log(time to death) for the log-normal AFT distribution (unitless)") # Table 3, Included First-line: sigma_TD = 0.71 (SE 0.015); SD of log(T) per SAS LIFEREG
@@ -149,9 +149,9 @@ Wang_2009_nsclc_os_1l <- function() {
     # Convert canonical RCFB8_SLD = (TS(8) - BASE) / BASE to Wang 2009's PTR_wk8 = (BASE - TS(8)) / BASE.
     ptr_wk8 <- -RCFB8_SLD
     mu_os_logdays <- mu_os_int_logdays +
-      e_ecog1_mu_os * (WHO_PS == 1) +
-      e_tsb_mu_os * (TUMSZ - 8.5) +
-      e_rcfb8_mu_os * ptr_wk8
+      cov_ecog1_mu_os * (WHO_PS == 1) +
+      cov_tsb_mu_os * (TUMSZ - 8.5) +
+      cov_rcfb8_mu_os * ptr_wk8
 
     # Log-normal survivor function S(t) = 1 - Phi((log(t) - mu) / sigma), density, hazard, and cumulative hazard.
     del_t <- 1e-6

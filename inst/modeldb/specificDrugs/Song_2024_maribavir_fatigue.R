@@ -91,7 +91,7 @@ Song_2024_maribavir_fatigue <- function() {
 
     logit_ref <- -3.713; label("Logit of the fatigue probability at zero maribavir Cmax (unitless)")  # Figure S1.4 fitted curve, digitised; intercept -3.71285 (not printed)
 
-    e_cmax_logit <- 0.08244; label("Log-odds of fatigue per 1 ug/mL increase in maribavir steady-state Cmax (1/(ug/mL))")  # Figure S1.4 fitted curve, digitised; slope 0.0824396 per ug/mL (not printed; p = 0.000592 printed in the panel)
+    cov_cmax_logit <- 0.08244; label("Log-odds of fatigue per 1 ug/mL increase in maribavir steady-state Cmax (1/(ug/mL))")  # Figure S1.4 fitted curve, digitised; slope 0.0824396 per ug/mL (not printed; p = 0.000592 printed in the panel)
 
     # Bernoulli likelihood in the source; the fixed additive residual is a
     # placeholder so rxode2 has an error model, not a published quantity.
@@ -99,7 +99,7 @@ Song_2024_maribavir_fatigue <- function() {
   })
 
   model({
-    logit_fatigue <- logit_ref + e_cmax_logit * CMAX
+    logit_fatigue <- logit_ref + cov_cmax_logit * CMAX
 
     prob_fatigue <- expit(logit_fatigue)
 

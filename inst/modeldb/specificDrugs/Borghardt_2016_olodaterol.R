@@ -154,8 +154,8 @@ Borghardt_2016_olodaterol <- function() {
     # constants (Borghardt 2016 Table 2 and Results, Covariate model
     # paragraph). Modelled multiplicatively on the linear (back-
     # transformed) rate constant:
-    #   ka_slow_smoker = ka_slow * (1 + e_smoke_ka_slow * SMOKE)
-    #   ka_fast_smoker = ka_fast * (1 + e_smoke_ka_fast * SMOKE)
+    #   ka_slow_smoker = ka_slow * (1 + cov_smoke_ka_slow * SMOKE)
+    #   ka_fast_smoker = ka_fast * (1 + cov_smoke_ka_fast * SMOKE)
     # The reported smoker-modified values in Table 3 (ka_slow_smoker
     # = 0.0197 1/h; ka_fast_smoker = 5.39 1/h) reproduce the paper's
     # numbers under this parameterisation:
@@ -163,8 +163,8 @@ Borghardt_2016_olodaterol <- function() {
     #   2.59   * (1 + ( 1.08 )) = 5.387
     # Ex-smokers and never-smokers are pooled (SMOKE = 0) per Results.
     # ============================================================
-    e_smoke_ka_slow <- -0.380;  label("Smoking effect on slow absorption rate constant; relative change (unitless)")  # Borghardt 2016 Table 2 (Impact of active smoking on ka_slow = -0.380, 10.2% RSE)
-    e_smoke_ka_fast <-  1.08;   label("Smoking effect on fast absorption rate constant; relative change (unitless)")  # Borghardt 2016 Table 2 (Impact of active smoking on ka_fast =  1.08,  18.0% RSE)
+    cov_smoke_ka_slow <- -0.380;  label("Smoking effect on slow absorption rate constant; relative change (unitless)")  # Borghardt 2016 Table 2 (Impact of active smoking on ka_slow = -0.380, 10.2% RSE)
+    cov_smoke_ka_fast <-  1.08;   label("Smoking effect on fast absorption rate constant; relative change (unitless)")  # Borghardt 2016 Table 2 (Impact of active smoking on ka_fast =  1.08,  18.0% RSE)
 
     # ============================================================
     # Between-subject variability (BSV; Borghardt 2016 Table 2,
@@ -230,9 +230,9 @@ Borghardt_2016_olodaterol <- function() {
 
     # Smoker-modified absorption rate constants. SMOKE = 1 selects the
     # smoker rate; SMOKE = 0 leaves the rate at the typical value.
-    ka_slow <- exp(lka_slow) * (1 + e_smoke_ka_slow * SMOKE)
+    ka_slow <- exp(lka_slow) * (1 + cov_smoke_ka_slow * SMOKE)
     ka_int  <- exp(lka_int)
-    ka_fast <- exp(lka_fast) * (1 + e_smoke_ka_fast * SMOKE)
+    ka_fast <- exp(lka_fast) * (1 + cov_smoke_ka_fast * SMOKE)
 
     # Logit back-transform for pulmonary bioavailable fraction and the
     # two proportionality parameters. Per-subject etas are added on the

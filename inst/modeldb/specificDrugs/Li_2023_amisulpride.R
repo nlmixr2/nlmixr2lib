@@ -75,7 +75,7 @@ Li_2023_amisulpride <- function() {
 
     # Covariate exponent; centring value 113.84 from the Table 2 equation and
     # Supplementary Figure S6 (TVCL = THETA(1)*(GFR_CKD/113.84)**THETA(6)).
-    e_crcl_cl <- 0.817; label("Power exponent of CKD-EPI eGFR on CL/F (unitless)")  # Li 2023 Table 2: 'eGFR on CL/F RCL' = 0.817 (RSE 10%); bootstrap 0.821 [0.7030-0.9319]
+    cov_crcl_cl <- 0.817; label("Power exponent of CKD-EPI eGFR on CL/F (unitless)")  # Li 2023 Table 2: 'eGFR on CL/F RCL' = 0.817 (RSE 10%); bootstrap 0.821 [0.7030-0.9319]
 
     # IIV is exponential (Methods Eq. 1; Supplementary Figure S6
     # CL = TVCL*EXP(ETA(1)), V = THETA(2)*EXP(ETA(2))). Table 2 prints %CV only;
@@ -96,7 +96,7 @@ Li_2023_amisulpride <- function() {
   model({
     # Li 2023 Table 2 equation: CL/F = 60.5 * (eGFR/113.84)^0.817; V/F = 645; ka = 0.106
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (CRCL / 113.84)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 113.84)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
 
     kel <- cl / vc

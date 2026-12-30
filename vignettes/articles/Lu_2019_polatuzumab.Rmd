@@ -128,29 +128,29 @@ Table S3. The table below collates them.
 | `lfrac_mm`             | FRAC_MM                    | 2.72            | Table 1, theta19 |
 | `lalph_mo`             | alpha (1/month)            | 0.167 1/month   | Table 1, theta20 |
 | `frac_t`               | FRAC_T                     | 0.139           | Table 1, theta21 |
-| `e_wt_cl`           | WT on CL_SS                | 0.73            | Table 2, theta22 |
-| `e_wt_vc`              | WT on Vc, Vp, Q (shared)   | 0.50            | Table 2, theta23 |
-| `e_sexf_vc`            | sex on Vc (1/1.20)         | 0.8333          | Table 2, theta24 (inverted) |
-| `e_asian_vc`           | Asian on Vc                | 0.929           | Table 2, theta25 |
-| `e_line1l_vc`          | Treatment-naive on Vc      | 1.20            | Table 2, theta26 |
-| `e_sexf_cl`         | sex on CL_SS (1/1.10)      | 0.9091          | Table 2, theta27 (inverted) |
-| `e_alb_cl`          | ALB on CL_SS (power)       | -0.247          | Table 2, theta28 |
-| `e_combo_rg_cl`     | R/G combo on CL_SS         | 0.844           | Table 2, theta29 |
-| `e_blbcell_cl`      | B-cell on CL_SS (power)    | 0.0212          | Table 2, theta30 |
-| `e_tumsz_cl`        | TUMSZ on CL_SS (linear)    | 0.0521          | Table 2, theta31 |
-| `e_line1l_kdes`        | Treatment-naive on kdes    | 3.38            | Table 2, theta32 |
-| `e_combo_rg_kdes`      | R/G combo on kdes          | 0.932           | Table 2, theta33 |
-| `e_line1l_cl_time`     | Treatment-naive on CL_TIME | 3.53            | Table 2, theta34 |
+| `cov_wt_cl`           | WT on CL_SS                | 0.73            | Table 2, theta22 |
+| `cov_wt_vc`              | WT on Vc, Vp, Q (shared)   | 0.50            | Table 2, theta23 |
+| `cov_sexf_vc`            | sex on Vc (1/1.20)         | 0.8333          | Table 2, theta24 (inverted) |
+| `cov_asian_vc`           | Asian on Vc                | 0.929           | Table 2, theta25 |
+| `cov_line1l_vc`          | Treatment-naive on Vc      | 1.20            | Table 2, theta26 |
+| `cov_sexf_cl`         | sex on CL_SS (1/1.10)      | 0.9091          | Table 2, theta27 (inverted) |
+| `cov_alb_cl`          | ALB on CL_SS (power)       | -0.247          | Table 2, theta28 |
+| `cov_combo_rg_cl`     | R/G combo on CL_SS         | 0.844           | Table 2, theta29 |
+| `cov_blbcell_cl`      | B-cell on CL_SS (power)    | 0.0212          | Table 2, theta30 |
+| `cov_tumsz_cl`        | TUMSZ on CL_SS (linear)    | 0.0521          | Table 2, theta31 |
+| `cov_line1l_kdes`        | Treatment-naive on kdes    | 3.38            | Table 2, theta32 |
+| `cov_combo_rg_kdes`      | R/G combo on kdes          | 0.932           | Table 2, theta33 |
+| `cov_line1l_cl_time`     | Treatment-naive on CL_TIME | 3.53            | Table 2, theta34 |
 | `tmbd50_cl_time`       | TUMSZ50 on CL_TIME         | 1150 mm^2       | Table 2, theta35 |
 | `bcell_thr_cl_time`    | B-cell threshold on CL_TIME | 121 cells/uL   | Table 2, theta36 |
-| `e_blbcell_cl_time`    | B-cell power on CL_TIME    | 0.578           | Table 2, theta37 |
-| `e_wt_frac_mmae`       | WT on FRAC_NS (power)      | -0.467          | Table 2, theta38 |
-| `e_sexf_frac_mmae`     | sex on FRAC_NS (1/0.911)   | 1.0977          | Table 2, theta39 (inverted) |
-| `e_line1l_frac_mmae`   | Treatment-naive on FRAC_NS | 0.756           | Table 2, theta40 |
-| `e_combo_rg_frac_mmae` | R/G combo on FRAC_NS       | 0.709           | Table 2, theta41 |
-| `e_hepimp_frac_mmae`   | NCI ODWG hep. impairment on FRAC_NS | 1.19   | Table 2, theta42 |
-| `e_ecog_ge1_frac_mmae` | ECOG_GE1 on FRAC_NS (1/0.905) | 1.1050       | Table 2, theta43 (inverted) |
-| `e_alb_frac_mmae`      | ALB on FRAC_NS (power)     | -0.613          | Table 2, theta44 |
+| `cov_blbcell_cl_time`    | B-cell power on CL_TIME    | 0.578           | Table 2, theta37 |
+| `cov_wt_frac_mmae`       | WT on FRAC_NS (power)      | -0.467          | Table 2, theta38 |
+| `cov_sexf_frac_mmae`     | sex on FRAC_NS (1/0.911)   | 1.0977          | Table 2, theta39 (inverted) |
+| `cov_line1l_frac_mmae`   | Treatment-naive on FRAC_NS | 0.756           | Table 2, theta40 |
+| `cov_combo_rg_frac_mmae` | R/G combo on FRAC_NS       | 0.709           | Table 2, theta41 |
+| `cov_hepimp_frac_mmae`   | NCI ODWG hep. impairment on FRAC_NS | 1.19   | Table 2, theta42 |
+| `cov_ecog_ge1_frac_mmae` | ECOG_GE1 on FRAC_NS (1/0.905) | 1.1050       | Table 2, theta43 (inverted) |
+| `cov_alb_frac_mmae`      | ALB on FRAC_NS (power)     | -0.613          | Table 2, theta44 |
 | `propSd`             | sqrt(sigma1^2)             | 0.1594          | Table S3, Sigma11 = 0.0254 |
 | `propSd_mmae`          | sqrt(sigma2^2)             | 0.2694          | Table S3, Sigma22 = 0.0726 |
 | ODE system (4 states)  | Lu 2019 Eq. 1 + supplement |                 | Supplement $DES + Equations |
@@ -593,16 +593,16 @@ expected to be reproduced.
   `SEX = SEXN - 1` so the source `SEX` indicator is 1 for males. The
   canonical SEXF reverses the value coding (`SEXF = 1 - source_SEX`).
   Multiplicative-ratio effects therefore invert: the paper's `theta24 =
-  1.20` (V1 male:female) becomes `e_sexf_vc = 1/1.20 = 0.8333`;
-  `theta27 = 1.10` becomes `e_sexf_cl = 1/1.10 = 0.9091`; `theta39 =
-  0.911` becomes `e_sexf_frac_mmae = 1/0.911 = 1.0977`. Effect magnitude
+  1.20` (V1 male:female) becomes `cov_sexf_vc = 1/1.20 = 0.8333`;
+  `theta27 = 1.10` becomes `cov_sexf_cl = 1/1.10 = 0.9091`; `theta39 =
+  0.911` becomes `cov_sexf_frac_mmae = 1/0.911 = 1.0977`. Effect magnitude
   and reference subject (male, SEXF = 0) are preserved.
 
 - **ECOG_GE1 reference flip.** Lu 2019 NONMEM defines `ECOG0 = 1 if
   BECOG == 0`; the canonical ECOG_GE1 is the complement
   (`ECOG_GE1 = 1 - source_ECOG0`). The paper's `theta43 = 0.905`
   (FRAC_NS_ECOG=0 / FRAC_NS_ECOG>=1) becomes
-  `e_ecog_ge1_frac_mmae = 1/0.905 = 1.1050`. The reference subject is
+  `cov_ecog_ge1_frac_mmae = 1/0.905 = 1.1050`. The reference subject is
   ECOG_GE1 = 1 (i.e., ECOG >= 1) -- consistent with the package's
   ECOG_GE1 canonical (reference 0 = "ECOG = 0").
 

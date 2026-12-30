@@ -134,9 +134,9 @@ Thorsted_2016_somatropin_rat <- function() {
     # Methods ("with fixed exponents of 0.75 and -0.25") and Results
     # ("scaled according to bodyweight with fixed exponents of 0.75 and
     # 1.0 for clearance processes and distribution volumes").
-    e_wt_cl   <- fixed(0.75);  label("Allometric exponent on CL, Q, Vmax (unitless)")      # Methods / Results
-    e_wt_vc   <- fixed(1.0);   label("Allometric exponent on Vc, Vp; rat (unitless)")     # Methods / Results
-    e_wt_ka   <- fixed(-0.25); label("Allometric exponent on ka1, ka2 (unitless)")         # Methods
+    cov_wt_cl   <- fixed(0.75);  label("Allometric exponent on CL, Q, Vmax (unitless)")      # Methods / Results
+    cov_wt_vc   <- fixed(1.0);   label("Allometric exponent on Vc, Vp; rat (unitless)")     # Methods / Results
+    cov_wt_ka   <- fixed(-0.25); label("Allometric exponent on ka1, ka2 (unitless)")         # Methods
 
     # IIV - Thorsted 2016 Table 2. CV% converted to omega^2 via
     # log(CV^2 + 1). The CL-Vp block is correlated with rho = -0.568
@@ -160,14 +160,14 @@ Thorsted_2016_somatropin_rat <- function() {
     wt_norm <- WT / 0.1
 
     # 2. Individual PK parameters
-    cl   <- exp(lcl   + etalcl) * wt_norm^e_wt_cl
-    vmax <- exp(lvmax)          * wt_norm^e_wt_cl
+    cl   <- exp(lcl   + etalcl) * wt_norm^cov_wt_cl
+    vmax <- exp(lvmax)          * wt_norm^cov_wt_cl
     km   <- exp(lkm)
-    vc   <- exp(lvc)            * wt_norm^e_wt_vc
-    q    <- exp(lq)             * wt_norm^e_wt_cl
-    vp   <- exp(lvp   + etalvp) * wt_norm^e_wt_vc
-    ka1  <- exp(lka1)           * wt_norm^e_wt_ka
-    ka2  <- exp(lka2  + etalka2)* wt_norm^e_wt_ka
+    vc   <- exp(lvc)            * wt_norm^cov_wt_vc
+    q    <- exp(lq)             * wt_norm^cov_wt_cl
+    vp   <- exp(lvp   + etalvp) * wt_norm^cov_wt_vc
+    ka1  <- exp(lka1)           * wt_norm^cov_wt_ka
+    ka2  <- exp(lka2  + etalka2)* wt_norm^cov_wt_ka
     fdepot  <- exp(lfdepot)
     fdepot2 <- exp(lfdepot2)
 

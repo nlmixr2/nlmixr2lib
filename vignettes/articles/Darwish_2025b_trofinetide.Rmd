@@ -89,24 +89,24 @@ footnote equations; their coefficients do not (see above).
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl` (CL) | 11.7 L/h | Table 2, "CL (L/h)" |
-| `e_wt_cl` | 0.486 | Table 2, "Covariate exponent of weight on CL" |
-| `e_crcl_cl` | 0.272 | Table 2, "Covariate exponent of GFR on CL" |
-| `e_rett_cl` | -0.146 | Table 2, "Shift in CL for RTT = 1" |
-| `e_tbi_cl` | 0.229 | Table 2, "Shift in CL for TBI = 1" |
+| `cov_wt_cl` | 0.486 | Table 2, "Covariate exponent of weight on CL" |
+| `cov_crcl_cl` | 0.272 | Table 2, "Covariate exponent of GFR on CL" |
+| `cov_rett_cl` | -0.146 | Table 2, "Shift in CL for RTT = 1" |
+| `cov_tbi_cl` | 0.229 | Table 2, "Shift in CL for TBI = 1" |
 | `lvc` (Vc) | 25.0 L | Table 2, "Vc (L)" |
-| `e_age_vc` | 0.556 | Table 2, "Covariate exponent of age on Vc" |
-| `e_fxs_vc` | 1.16 | Table 2, "Shift in Vc for FXS = 1" |
+| `cov_age_vc` | 0.556 | Table 2, "Covariate exponent of age on Vc" |
+| `cov_fxs_vc` | 1.16 | Table 2, "Shift in Vc for FXS = 1" |
 | `lq` (Q) | 1.42 L/h | Table 2, "Q (L/h)" |
 | `lvp` (Vp) | 35.4 L | Table 2, "Vp (L)" |
-| `e_rett_vp` | 0.805 | Table 2, "Shift in Vp for RTT = 1" |
-| `e_tbi_vp` | -0.753 | Table 2, "Shift in Vp for TBI = 1" |
+| `cov_rett_vp` | 0.805 | Table 2, "Shift in Vp for RTT = 1" |
+| `cov_tbi_vp` | -0.753 | Table 2, "Shift in Vp for TBI = 1" |
 | `lka` (ka) | 0.394 1/h | Table 2, "ka (1/h)" |
-| `e_fed_ka` | -0.0969 | Table 2, "Shift in ka for FED" |
+| `cov_fed_ka` | -0.0969 | Table 2, "Shift in ka for FED" |
 | `lfdepot` (F1) | 0.832 | Table 2, "F1" |
-| `e_fed_f` | -0.133 | Table 2, "Shift in F1 for FED" |
-| `e_dose18g_f` | -0.132 | Table 2, "Shift in F1 for 18 g dose" |
-| `e_dose24g_f` | -0.284 | Table 2, "Shift in F1 for 24 g dose" |
-| `e_diarrhea_f` | -0.157 | Table 2, "Shift in F1 for diarrhea" |
+| `cov_fed_f` | -0.133 | Table 2, "Shift in F1 for FED" |
+| `cov_dose18g_f` | -0.132 | Table 2, "Shift in F1 for 18 g dose" |
+| `cov_dose24g_f` | -0.284 | Table 2, "Shift in F1 for 24 g dose" |
+| `cov_diarrhea_f` | -0.157 | Table 2, "Shift in F1 for diarrhea" |
 | `etalcl` | 0.0182 | Table 2, "Interindividual variability / CL"; printed as 13.6 %CV |
 | `etalvc` | 0.0906 | Table 2, "Interindividual variability / Vc"; printed as 30.8 %CV |
 | `etalq` | 0.355 | Table 2, "Interindividual variability / Q"; printed as 65.3 %CV |
@@ -192,9 +192,9 @@ pct_change <- function(nm, backtransform = FALSE) {
 }
 
 primary <- c(CL = "lcl", Q = "lq", Vc = "lvc", Vp = "lvp", ka = "lka", F1 = "lfdepot")
-cov_eff <- c("e_wt_cl", "e_crcl_cl", "e_rett_cl", "e_tbi_cl", "e_age_vc",
-             "e_fxs_vc", "e_rett_vp", "e_tbi_vp", "e_fed_ka", "e_fed_f",
-             "e_dose18g_f", "e_dose24g_f", "e_diarrhea_f")
+cov_eff <- c("cov_wt_cl", "cov_crcl_cl", "cov_rett_cl", "cov_tbi_cl", "cov_age_vc",
+             "cov_fxs_vc", "cov_rett_vp", "cov_tbi_vp", "cov_fed_ka", "cov_fed_f",
+             "cov_dose18g_f", "cov_dose24g_f", "cov_diarrhea_f")
 
 primary_tbl <- tibble::tibble(
   Parameter = names(primary),
@@ -224,16 +224,16 @@ stopifnot(all(abs(primary_tbl$`% change`) < 1.5))
 # Claim 2: exactly two covariate effects exceed 10%, and they are the RTT
 # shifts on CL and Vp.
 exceptions <- cov_tbl$`Covariate effect`[abs(cov_tbl$`% change`) >= 10]
-stopifnot(identical(sort(exceptions), c("e_rett_cl", "e_rett_vp")))
+stopifnot(identical(sort(exceptions), c("cov_rett_cl", "cov_rett_vp")))
 
 # Claim 2, quantitative: those two increased by 13.6% and 30.7%.
 delta <- setNames(cov_tbl$`% change`, cov_tbl$`Covariate effect`)
-stopifnot(abs(delta[["e_rett_cl"]] - 13.6) < 0.1)
-stopifnot(abs(delta[["e_rett_vp"]] - 30.7) < 0.1)
+stopifnot(abs(delta[["cov_rett_cl"]] - 13.6) < 0.1)
+stopifnot(abs(delta[["cov_rett_vp"]] - 30.7) < 0.1)
 
 cat(sprintf(
   "Reproduced: RTT shift on CL %+.1f%% (paper: +13.6%%); RTT shift on Vp %+.1f%% (paper: +30.7%%).\n",
-  delta[["e_rett_cl"]], delta[["e_rett_vp"]]
+  delta[["cov_rett_cl"]], delta[["cov_rett_vp"]]
 ))
 ```
 
@@ -434,8 +434,8 @@ simulated AUC converges on the typical-value closed form.
 th <- setNames(ui$iniDf$est, ui$iniDf$name)
 
 cl_typical <- function(WT, CRCL, DIS_RETT = 1, DIS_TBI = 0) {
-  exp(th[["lcl"]]) * (WT / 58)^th[["e_wt_cl"]] * (CRCL / 124)^th[["e_crcl_cl"]] *
-    (1 + th[["e_tbi_cl"]] * DIS_TBI) * (1 + th[["e_rett_cl"]] * DIS_RETT)
+  exp(th[["lcl"]]) * (WT / 58)^th[["cov_wt_cl"]] * (CRCL / 124)^th[["cov_crcl_cl"]] *
+    (1 + th[["cov_tbi_cl"]] * DIS_TBI) * (1 + th[["cov_rett_cl"]] * DIS_RETT)
 }
 
 gate <- sim |>
@@ -609,15 +609,15 @@ FXS scales the central volume alone, so it moves Cmax without touching AUC.
 ```{r covariate-ratios}
 gmr <- tibble::tribble(
   ~Covariate,                            ~`Exposure ratio (AUC0-12)`,
-  "Rett syndrome vs. healthy",           1 / (1 + th[["e_rett_cl"]]),
-  "TBI vs. healthy",                     1 / (1 + th[["e_tbi_cl"]]),
+  "Rett syndrome vs. healthy",           1 / (1 + th[["cov_rett_cl"]]),
+  "TBI vs. healthy",                     1 / (1 + th[["cov_tbi_cl"]]),
   "Fragile X syndrome vs. healthy",      1,
-  "Diarrhea vs. none",                   1 + th[["e_diarrhea_f"]],
-  "Fed vs. fasted",                      1 + th[["e_fed_f"]],
-  "18 g vs. therapeutic dose",           1 + th[["e_dose18g_f"]],
-  "24 g vs. therapeutic dose",           1 + th[["e_dose24g_f"]],
-  "WT 13.4 vs. 58 kg",                   (13.4 / 58)^-th[["e_wt_cl"]],
-  "GFR 150 vs. 124 mL/min/1.73 m^2",     (150 / 124)^-th[["e_crcl_cl"]]
+  "Diarrhea vs. none",                   1 + th[["cov_diarrhea_f"]],
+  "Fed vs. fasted",                      1 + th[["cov_fed_f"]],
+  "18 g vs. therapeutic dose",           1 + th[["cov_dose18g_f"]],
+  "24 g vs. therapeutic dose",           1 + th[["cov_dose24g_f"]],
+  "WT 13.4 vs. 58 kg",                   (13.4 / 58)^-th[["cov_wt_cl"]],
+  "GFR 150 vs. 124 mL/min/1.73 m^2",     (150 / 124)^-th[["cov_crcl_cl"]]
 )
 
 knitr::kable(gmr, digits = 3,

@@ -26,8 +26,8 @@ Cojutti_2023_ceftobiprole <- function() {
         "(<30, 30-50, 51-80, 81-130, >130 mL/min/1.73 m^2). Stored under the canonical CRCL column per",
         "inst/references/covariate-columns.md, which accepts a BSA-normalized CKD-EPI eGFR.",
         "IMPORTANT - the effect is applied UNCENTERED and EXPONENTIALLY,",
-        "cl = exp(lcl) * exp(e_crcl_cl * CRCL), so exp(lcl) = 1.7 L/h is the CL intercept extrapolated",
-        "to CRCL = 0 and not a CL at any physiological reference value. See the e_crcl_cl comment in",
+        "cl = exp(lcl) * exp(cov_crcl_cl * CRCL), so exp(lcl) = 1.7 L/h is the CL intercept extrapolated",
+        "to CRCL = 0 and not a CL at any physiological reference value. See the cov_crcl_cl comment in",
         "ini() for the arithmetic that establishes this functional form against the paper's own",
         "reported median individual CL. eGFR is a repeated clinical-chemistry measurement over the TDM",
         "course, so it is time-varying within subject."
@@ -49,7 +49,7 @@ Cojutti_2023_ceftobiprole <- function() {
         "opposite assignment (male as reference) predicts 14.77 L, which is 25% BELOW the reported",
         "value. The larger male V1 is also the physiologically expected direction. To preserve the",
         "paper's published V1 = 14.77 L verbatim while storing sex under the canonical SEXF (1 =",
-        "female) convention, the effect is applied in model() as exp(e_sex_vc * (1 - SEXF)), following",
+        "female) convention, the effect is applied in model() as exp(cov_sex_vc * (1 - SEXF)), following",
         "the Bajaj_2017_nivolumab.R precedent in this registry."
       ),
       source_name = "Gender"
@@ -133,7 +133,7 @@ Cojutti_2023_ceftobiprole <- function() {
     # ---------------------------------------------------------------------
 
     # CL intercept. Because the eGFR effect is uncentered and exponential
-    # (see e_crcl_cl below), exp(lcl) is the clearance extrapolated to
+    # (see cov_crcl_cl below), exp(lcl) is the clearance extrapolated to
     # CRCL = 0 and is NOT a typical clearance at any physiological eGFR.
     # This is exactly why the reported CL falls from 3.43 L/h in the base
     # model to 1.7 L/h once the uncentered covariate enters.
@@ -173,13 +173,13 @@ Cojutti_2023_ceftobiprole <- function() {
     # exponential form back-solves to a median-over-records eGFR of 78.7 vs
     # the Table 1 baseline median of 83.7). Trusting the numbers over the
     # prose follows the standing policy for text-vs-value conflicts.
-    e_crcl_cl <- 0.011; label("Exponential coefficient of CRCL on CL; uncentered (1/(mL/min/1.73 m^2))") # Cojutti 2023 Table 2 covariate model: eGFR on CL = 0.011 (12.6% RSE); bootstrap median 0.01 (95% CI 0.010-0.012)
+    cov_crcl_cl <- 0.011; label("Exponential coefficient of CRCL on CL; uncentered (1/(mL/min/1.73 m^2))") # Cojutti 2023 Table 2 covariate model: eGFR on CL = 0.011 (12.6% RSE); bootstrap median 0.01 (95% CI 0.010-0.012)
 
-    # Applied as exp(e_sex_vc * (1 - SEXF)) so that SEXF = 1 (female, the
+    # Applied as exp(cov_sex_vc * (1 - SEXF)) so that SEXF = 1 (female, the
     # source reference category) recovers V1 = 14.77 L verbatim and SEXF = 0
     # (male) gives 14.77 * exp(0.39) = 21.8 L. See covariateData$SEXF for the
     # back-solve that identifies female as the reference.
-    e_sex_vc  <- 0.39;  label("Exponential coefficient of male sex on V1; applied as (1 - SEXF) (unitless)") # Cojutti 2023 Table 2 covariate model: Gender on V1 = 0.39 (54.8% RSE); bootstrap median 0.38 (95% CI 0.29-0.49)
+    cov_sex_vc  <- 0.39;  label("Exponential coefficient of male sex on V1; applied as (1 - SEXF) (unitless)") # Cojutti 2023 Table 2 covariate model: Gender on V1 = 0.39 (54.8% RSE); bootstrap median 0.38 (95% CI 0.29-0.49)
 
     # ---------------------------------------------------------------------
     # Inter-individual variability. Cojutti 2023 Table 2 reports IIV as %CV
@@ -224,10 +224,10 @@ Cojutti_2023_ceftobiprole <- function() {
     sex_male <- 1 - SEXF
 
     # Individual PK parameters. The eGFR effect on CL is exponential and
-    # UNCENTERED (see the e_crcl_cl comment in ini()); the sex effect on V1
+    # UNCENTERED (see the cov_crcl_cl comment in ini()); the sex effect on V1
     # is exponential with female as the reference.
-    cl  <- exp(lcl  + etalcl)  * exp(e_crcl_cl * CRCL)
-    vc  <- exp(lvc  + etalvc)  * exp(e_sex_vc  * sex_male)
+    cl  <- exp(lcl  + etalcl)  * exp(cov_crcl_cl * CRCL)
+    vc  <- exp(lvc  + etalvc)  * exp(cov_sex_vc  * sex_male)
     q   <- exp(lq   + etalq)
     vp  <- exp(lvp  + etalvp)
     q2  <- exp(lq2  + etalq2)

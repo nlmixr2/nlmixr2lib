@@ -84,9 +84,9 @@ collects them here for review.
 | `lcl` | `log(3.41)` L/h | Table 2, "CL/F, L/h" = 3.41 (RSE 4.00%; bootstrap 3.36, 3.16-3.92) |
 | `lvc` | `fixed(log(39))` L | Table 2, "V/F, L" = 39.00 (fixed); Results: "The V/F and Ka values were set at 39 L and 0.8 h-1" |
 | `lka` | `fixed(log(0.8))` 1/h | Table 2, "Ka, h-1" = 0.80 (fixed); same Results sentence |
-| `e_wt_cl` | `fixed(0.75)` | Methods, Model Development: "clearance terms multiplied by (WT/70)^0.75"; Discussion restates it |
-| `e_wt_vc` | `fixed(1)` | Methods, Model Development: "volume terms multiplied by (WT/70)"; Discussion restates it |
-| `e_crcl_cl` | 0.429 | Table 2, "Effect of CrCl on CL/F" = 0.429 (RSE 28.00%; bootstrap 0.40, 0.21-0.81) |
+| `cov_wt_cl` | `fixed(0.75)` | Methods, Model Development: "clearance terms multiplied by (WT/70)^0.75"; Discussion restates it |
+| `cov_wt_vc` | `fixed(1)` | Methods, Model Development: "volume terms multiplied by (WT/70)"; Discussion restates it |
+| `cov_crcl_cl` | 0.429 | Table 2, "Effect of CrCl on CL/F" = 0.429 (RSE 28.00%; bootstrap 0.40, 0.21-0.81) |
 | CrCl reference 52.9 mL/min | 52.9 | Results equation `(CRCL/52.9)^theta`; equals the Table 1 cohort median creatinine clearance |
 | Weight reference 70 kg | 70 | Methods, Model Development ("(WT/70)"); Results equation |
 | `etalcl` | 0.241792 (= `log(0.523^2 + 1)`) | Table 2, "Interindividual variability, CV%" / "CL/F, L/h" = 52.30; text: "reduced the IIV from 58.9% to 52.3%" |

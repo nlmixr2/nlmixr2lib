@@ -76,7 +76,7 @@ structural values are the **mean** of the NPAG marginal distribution in Table 3.
 | `lq_*` (Q) | 7.3 L/h | 2.66 L/h | Table 3 'Q(L/h)', mean |
 | `lvp_*` (Vp at WT = 56 kg) | 348.6 L | 343.3 L | Table 3 'Vp (L)', mean |
 | `eta*_*` | from CV% | from CV% | Table 3 %CV, as `log(CV^2 + 1)` |
-| `e_wt_vc_vp` | `fixed(0.25)` | (shared) | Results 2.2: WT normalised to 56 kg, allometric scaler 'raised to the 25th power' on Vc and Vp |
+| `cov_wt_vc_vp` | `fixed(0.25)` | (shared) | Results 2.2: WT normalised to 56 kg, allometric scaler 'raised to the 25th power' on Vc and Vp |
 | `CL * (CRCL / 101)` | | (shared) | Results 2.2: 'creatinine clearance normalized to 101 mL/min on clearance' |
 | `propSd`, `addSd` | `fixed(0)` | `fixed(0)` | Not reported (Methods 4.4 names the Pmetrics error model but not its coefficients) |
 | Two compartments, first-order absorption, linear elimination | | | Results 2.2 |

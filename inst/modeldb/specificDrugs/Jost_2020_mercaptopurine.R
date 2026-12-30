@@ -101,7 +101,7 @@ Jost_2020_mercaptopurine <- function() {
     label("V6tgn: 6-TGN apparent volume; 1 L (not identifiable) (L)")              # ADVAN6 convention of the Hawwa 2008 PK model (see vignette Errata)
     lcl_tgn <- fixed(log(0.219))
     label("CL6tgn: 6-TGN apparent clearance at BSA = 1 m^2 (L/day)")               # Jost 2020 Table 2 / Equation 2: CL6tgn = 0.219 * BSA^1.16 L/day (= 0.00914 * 24)
-    e_bsa_cl_tgn <- fixed(1.16)
+    cov_bsa_cl_tgn <- fixed(1.16)
     label("Power-law BSA exponent on 6-TGN apparent clearance (unitless)")         # Jost 2020 Equation 2: CL6tgn = 0.219 * BSA^1.16
 
     # Circulating-neutrophil elimination rate, FIXED (Jost 2020 Table 2: kma =
@@ -148,7 +148,7 @@ Jost_2020_mercaptopurine <- function() {
     fmet   <- e_fmet
     fm3    <- exp(lfm3)
     vc_tgn <- exp(lvc_tgn)
-    cl_tgn <- exp(lcl_tgn) * BSA^e_bsa_cl_tgn
+    cl_tgn <- exp(lcl_tgn) * BSA^cov_bsa_cl_tgn
 
     # ---- 2. PD individual parameters (estimated, log-normal IIV) ----
     rbase_anc <- exp(lrbase_anc + etalrbase_anc)

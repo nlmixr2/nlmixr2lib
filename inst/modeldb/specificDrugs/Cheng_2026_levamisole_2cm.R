@@ -196,11 +196,11 @@ Cheng_2026_levamisole_2cm <- function() {
     # distributional clearance CLd is `q`.
     # ---------------------------------------------------------------------
     lvc     <- log(0.339) ; label("Central volume Vp at 1 kg body weight (L)")                # Table 2 a1 = 0.339 (CV% 12.68)
-    e_wt_vc <- 1.309      ; label("Allometric exponent on the central volume Vp (unitless)")  # Table 2 b1 = 1.309 (CV% 3.33)
+    cov_wt_vc <- 1.309      ; label("Allometric exponent on the central volume Vp (unitless)")  # Table 2 b1 = 1.309 (CV% 3.33)
     lvp     <- log(0.937) ; label("Peripheral volume Vt at 1 kg body weight (L)")             # Table 2 a2 = 0.937 (CV% 21.13)
-    e_wt_vp <- 0.885      ; label("Allometric exponent on the peripheral volume Vt (unitless)") # Table 2 b2 = 0.885 (CV% 8.33)
+    cov_wt_vp <- 0.885      ; label("Allometric exponent on the peripheral volume Vt (unitless)") # Table 2 b2 = 0.885 (CV% 8.33)
     lq      <- log(0.352) ; label("Distributional clearance CLd at 1 kg body weight (L/h)")   # Table 2 a3 = 0.352 (CV% 28.20)
-    e_wt_q  <- 0.920      ; label("Allometric exponent on the distributional clearance CLd (unitless)") # Table 2 b3 = 0.920 (CV% 10.89)
+    cov_wt_q  <- 0.920      ; label("Allometric exponent on the distributional clearance CLd (unitless)") # Table 2 b3 = 0.920 (CV% 10.89)
 
     # ---------------------------------------------------------------------
     # Species-specific elimination clearance, Table 1 "Joint 2CM" column, in
@@ -261,9 +261,9 @@ Cheng_2026_levamisole_2cm <- function() {
     # 2. Individual parameters. Distribution is allometric and shared;
     #    elimination clearance is species-specific and weight-normalised.
     # -------------------------------------------------------------------
-    vc <- exp(lvc) * WT^e_wt_vc   # Table 2: Vp = a1 * BW^b1
-    vp <- exp(lvp) * WT^e_wt_vp   # Table 2: Vt = a2 * BW^b2
-    q  <- exp(lq)  * WT^e_wt_q    # Table 2: CLd = a3 * BW^b3
+    vc <- exp(lvc) * WT^cov_wt_vc   # Table 2: Vp = a1 * BW^b1
+    vp <- exp(lvp) * WT^cov_wt_vp   # Table 2: Vt = a2 * BW^b2
+    q  <- exp(lq)  * WT^cov_wt_q    # Table 2: CLd = a3 * BW^b3
 
     clPerKg <-
       isDuck    * exp(lcl_duck) +

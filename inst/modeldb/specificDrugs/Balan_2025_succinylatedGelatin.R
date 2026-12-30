@@ -138,15 +138,15 @@ Balan_2025_succinylatedGelatin <- function() {
     label("Elimination rate constant k10 (1/min)") # Table 3 tvk10 = 5.97 x 10^-3 min^-1
 
     # Covariate effects, Balan 2025 Table 3 (linear model for noradrenaline, power model for weight)
-    e_dose_norepinephrine_ugmin_kel <- 0.33
+    cov_dose_norepinephrine_ugmin_kel <- 0.33
     label("Linear slope of noradrenaline rate on k10 (min/ug)") # Table 3 k10 / NA rate = 0.33
-    e_dose_norepinephrine_ugmin_k12 <- 1.23
+    cov_dose_norepinephrine_ugmin_k12 <- 1.23
     label("Linear slope of noradrenaline rate on k12 (min/ug)") # Table 3 k12 / NA rate = 1.23
-    e_dose_norepinephrine_ugmin_k21 <- 5.80
+    cov_dose_norepinephrine_ugmin_k21 <- 5.80
     label("Linear slope of noradrenaline rate on k21 (min/ug)") # Table 3 k21 / NA rate = 5.80
-    e_dose_norepinephrine_ugmin_vc <- -0.027
+    cov_dose_norepinephrine_ugmin_vc <- -0.027
     label("Linear slope of noradrenaline rate on Vc (min/ug)") # Table 3 Vc / NA rate = -0.027
-    e_wt_vc <- 0.55
+    cov_wt_vc <- 0.55
     label("Power exponent of body weight on Vc (unitless)") # Table 3 Vc / Body weight = 0.55
 
     # Residual error: not reported in the source (Phoenix NLME residual model not published)
@@ -157,11 +157,11 @@ Balan_2025_succinylatedGelatin <- function() {
     # Covariate-modified individual parameters (Table 3 footnote: linear covariate model
     # for the noradrenaline rate centred on its median 0 ug/min; power model for body
     # weight centred on its median 80 kg)
-    vc <- exp(lvc) * (WT / 80)^e_wt_vc *
-      (1 + e_dose_norepinephrine_ugmin_vc * DOSE_NOREPINEPHRINE_UGMIN)
-    k12 <- exp(lk12) * (1 + e_dose_norepinephrine_ugmin_k12 * DOSE_NOREPINEPHRINE_UGMIN)
-    k21 <- exp(lk21) * (1 + e_dose_norepinephrine_ugmin_k21 * DOSE_NOREPINEPHRINE_UGMIN)
-    kel <- exp(lkel) * (1 + e_dose_norepinephrine_ugmin_kel * DOSE_NOREPINEPHRINE_UGMIN)
+    vc <- exp(lvc) * (WT / 80)^cov_wt_vc *
+      (1 + cov_dose_norepinephrine_ugmin_vc * DOSE_NOREPINEPHRINE_UGMIN)
+    k12 <- exp(lk12) * (1 + cov_dose_norepinephrine_ugmin_k12 * DOSE_NOREPINEPHRINE_UGMIN)
+    k21 <- exp(lk21) * (1 + cov_dose_norepinephrine_ugmin_k21 * DOSE_NOREPINEPHRINE_UGMIN)
+    kel <- exp(lkel) * (1 + cov_dose_norepinephrine_ugmin_kel * DOSE_NOREPINEPHRINE_UGMIN)
 
     # Baseline extravascular volume implied by steady state (k12 * Vc = k21 * Vt);
     # reported only for reference (64.2 mL/kg at 80 kg, Results), it does not enter the ODEs

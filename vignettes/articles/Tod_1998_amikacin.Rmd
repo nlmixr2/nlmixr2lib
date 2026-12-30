@@ -58,7 +58,7 @@ collects them in one place.
 |------------------------------|----------------------|----------------------------------------------|
 | `cl_renal_male` (theta_1)    | 0.797                | Tod 1998 Table 4 (SE 0.181)                  |
 | `cl_renal_female` (theta_2)  | 0.640                | Tod 1998 Table 4 (SE 0.162)                  |
-| `e_age_cl_renal` (theta_3)   | 0.985                | Tod 1998 Table 4 (SE 0.106)                  |
+| `cov_age_cl_renal` (theta_3)   | 0.985                | Tod 1998 Table 4 (SE 0.106)                  |
 | `lcl` = log(theta_4)         | log(1.66) L/h        | Tod 1998 Table 4 (theta_4 = 1.66, SE 0.34)   |
 | `lvc` = log(V1)              | log(8.92) L          | Tod 1998 Table 4 (V1 = 8.92, SE 1.17)        |
 | `lq`  = log(CL_D)            | log(4.43) L/h        | Tod 1998 Table 4 (CL_D = 4.43, SE 0.76)      |

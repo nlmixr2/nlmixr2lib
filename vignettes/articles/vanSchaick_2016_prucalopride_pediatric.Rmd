@@ -76,8 +76,8 @@ metadata (`readModelDb("vanSchaick_2016_prucalopride_pediatric")()$population`).
 | `lka_late` | 3.87 1/h, fixed | Table 3, `Ka2`; ditto |
 | `tkacut` | 0.734 h, fixed | Table 3, `MTIME`; Table 3 legend "cut-off time between first and second absorption rate" |
 | `lfdepot` | 0.858, fixed | Table 3, `F1`; Methods "the relative bioavailability (85.8%, data on file)" |
-| `e_wt_cl_q` | 0.75, fixed | Equation 2, `(WT/70)^(3/4)` on CL and Q |
-| `e_wt_vc_vp` | 1.00, fixed | Equation 3, `(WT/70)^1` on V2 and V3 |
+| `cov_wt_cl_q` | 0.75, fixed | Equation 2, `(WT/70)^(3/4)` on CL and Q |
+| `cov_wt_vc_vp` | 1.00, fixed | Equation 3, `(WT/70)^1` on V2 and V3 |
 | `tmat50` | 47.7 weeks, fixed | Equation 4 (Rhodin et al. 2009) |
 | `hill_mat` | 3.4, fixed | Equation 4 (Rhodin et al. 2009) |
 | `etalcl_pru` | 0.0151 | Table 3, IIV `CL_PRU-USA-12` (12%), RSE 28%, eta-shrinkage 6% |

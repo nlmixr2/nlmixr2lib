@@ -111,10 +111,10 @@ Delavenne_2020_simoctocogAlfa <- function() {
     lvp <- fixed(log(4.51)); label("Peripheral volume at 70 kg, taken from Delavenne 2019 (dL)")               # Delavenne 2020 Table 2 'V2' = 451 F (misprinted L); Delavenne 2019 Table 2 ChS = 451 mL (RSE 9%) = 4.51 dL
     lq  <- fixed(log(0.802)); label("Inter-compartmental clearance, taken from Delavenne 2019 (dL/h)")         # Delavenne 2020 Table 2 'Q' = 80.2 F (misprinted L/h); Delavenne 2019 Table 2 ChS = 80.2 mL/h (RSE 15%) = 0.802 dL/h
 
-    e_wt_cl  <- fixed(0.75); label("Allometric exponent of (WT / 70) on CL, taken from Delavenne 2019 (unitless)")    # Delavenne 2020 Table 2 'beta_BW,Cl' = 0.75 F; Delavenne 2019 Table 2 = 0.75 FIX
-    e_age_cl <- fixed(-0.00805); label("Exponential coefficient of (AGE - 30) on CL, taken from Delavenne 2019 (1/year)") # Delavenne 2020 Table 2 'beta_Age,Cl' = -0.00805 F; Delavenne 2019 Table 2 ChS = -0.00805 (RSE 26%)
-    e_wt_vc  <- fixed(1); label("Allometric exponent of (WT / 70) on V1, taken from Delavenne 2019 (unitless)")       # Delavenne 2020 Table 2 'beta_BW,V1' = 1 F; Delavenne 2019 Table 2 = 1 FIX
-    e_wt_vp  <- fixed(0.546); label("Allometric exponent of (WT / 70) on V2, taken from Delavenne 2019 (unitless)")   # Delavenne 2019 Table 2 ChS 'bWTVp' = 0.546 (RSE 22%); Delavenne 2020 Table 2 misprints transposed digits '0.564 F'
+    cov_wt_cl  <- fixed(0.75); label("Allometric exponent of (WT / 70) on CL, taken from Delavenne 2019 (unitless)")    # Delavenne 2020 Table 2 'beta_BW,Cl' = 0.75 F; Delavenne 2019 Table 2 = 0.75 FIX
+    cov_age_cl <- fixed(-0.00805); label("Exponential coefficient of (AGE - 30) on CL, taken from Delavenne 2019 (1/year)") # Delavenne 2020 Table 2 'beta_Age,Cl' = -0.00805 F; Delavenne 2019 Table 2 ChS = -0.00805 (RSE 26%)
+    cov_wt_vc  <- fixed(1); label("Allometric exponent of (WT / 70) on V1, taken from Delavenne 2019 (unitless)")       # Delavenne 2020 Table 2 'beta_BW,V1' = 1 F; Delavenne 2019 Table 2 = 1 FIX
+    cov_wt_vp  <- fixed(0.546); label("Allometric exponent of (WT / 70) on V2, taken from Delavenne 2019 (unitless)")   # Delavenne 2019 Table 2 ChS 'bWTVp' = 0.546 (RSE 22%); Delavenne 2020 Table 2 misprints transposed digits '0.564 F'
 
     # ------------------------------------------------------------------
     # PD layer -- ETP direct Emax model (Delavenne 2020 Table 2 & Results)
@@ -131,7 +131,7 @@ Delavenne_2020_simoctocogAlfa <- function() {
     # described in Results as 'approximately 0.4'), so lambda_0 = 1 / Te.
     # ------------------------------------------------------------------
     llam_haz  <- log(1 / 6390); label("Baseline spontaneous bleeding hazard rate, 1/Te (1/h)")                 # Delavenne 2020 Table 2 'Te, h' = 6390 -> lambda_0 = 1/6390 = 1.5649e-4 /h
-    e_etp_haz <- -0.00313; label("Log-linear effect of ETP on spontaneous bleeding hazard (1/((nmol/L)*min))") # Delavenne 2020 Table 2 'Cov_PK/PD_TTE' = -0.00313; Figure 1: h(B) = lambda_0 * exp(beta * ETP)
+    cov_etp_haz <- -0.00313; label("Log-linear effect of ETP on spontaneous bleeding hazard (1/((nmol/L)*min))") # Delavenne 2020 Table 2 'Cov_PK/PD_TTE' = -0.00313; Figure 1: h(B) = lambda_0 * exp(beta * ETP)
 
     # ------------------------------------------------------------------
     # Inter-individual variability -- Monolix reports omega (SD on the
@@ -164,9 +164,9 @@ Delavenne_2020_simoctocogAlfa <- function() {
 
   model({
     # 1. Embedded two-compartment PK (Delavenne 2019 Section 3.2 & Table 2 ChS)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * exp(e_age_cl * (AGE - 30))
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * exp(cov_age_cl * (AGE - 30))
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vp
     q  <- exp(lq)
 
     kel <- cl / vc
@@ -193,7 +193,7 @@ Delavenne_2020_simoctocogAlfa <- function() {
     # Delavenne 2020 Figure 1: h(t) = (1/Te) * exp(beta * ETP(t))
     # (correcting Appendix 1 linear typo 1 + beta*ETP which goes negative for ETP > 319.5)
     lam_haz <- exp(llam_haz + etallam_haz)
-    hazard  <- lam_haz * exp(e_etp_haz * thrombinPotential)
+    hazard  <- lam_haz * exp(cov_etp_haz * thrombinPotential)
 
     d/dt(cumhaz) <- hazard
     cumhaz(0)    <- 0

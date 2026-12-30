@@ -66,7 +66,7 @@ Jin_2025_benralizumab <- function() {
         "CL (2.14-fold) in ADA-positive participants (Jin 2025 Resource 10 row 'RCLADA', transformed",
         "value +114% under the footnote a convention). Carries its own small NORMALLY distributed",
         "(additive, not lognormal) inter-individual random effect on the coefficient, omega 0.036 fixed",
-        "-- see the etae_ada_cl comment in ini(). Time-varying in the source dataset (ADA is assessed",
+        "-- see the etacov_ada_cl comment in ini(). Time-varying in the source dataset (ADA is assessed",
         "at each predesignated visit). Jin 2025 Resource 1 defines the column as",
         "'ADA Anti-drug antibody status (0: no ADA, 1: positive ADA titer)'. The sibling",
         "modellib('Wang_2017_benralizumab') uses a HIGH-TITER (>=400) ADA definition instead;",
@@ -122,7 +122,7 @@ Jin_2025_benralizumab <- function() {
         "2-200 mg subcutaneously -- so DOSE_HIGH = 1 identifies the 200 mg arms only and every other",
         "cohort (2-100 mg SC, and the 0.0003-3 mg/kg intravenous phase I/II cohorts) sits in the",
         "reference group. Carries a small NORMALLY distributed (additive) random effect on the",
-        "coefficient, omega 0.029 fixed -- see the etae_dosehigh_fdepot comment in ini(). Same",
+        "coefficient, omega 0.029 fixed -- see the etacov_dosehigh_fdepot comment in ini(). Same",
         "step-at-the-top-of-the-dose-range semantics on bioavailability as",
         "modellib('Maleki_2024_brepocitinib') and modellib('Hughes_2022_brepocitinib'), except that",
         "the step here is downward. Time-fixed per subject. Derived from the assigned dose level."
@@ -402,13 +402,13 @@ Jin_2025_benralizumab <- function() {
     # exp(beta * indicator), per the covariate-model equations printed in
     # Jin 2025 Resource 2 ("Covariate modeling approach").
     # ------------------------------------------------------------------------
-    e_wt_cl    <- 0.849;   label("Power exponent of WT/70 on CL (unitless)")                                   # Jin 2025 Resource 10, "Beta_CL, BWGT (kg)" = 0.849 (RSE 4.03%)
-    e_wt_vc    <- 0.799;   label("Power exponent of WT/70 on V2 (unitless)")                                   # Jin 2025 Resource 10, "Beta_V2, BWGT (kg)" = 0.799 (RSE 13.2%)
-    e_wt_vp    <- 0.639;   label("Power exponent of WT/70 on V3 (unitless)")                                   # Jin 2025 Resource 10, "Beta_V3, BWGT (kg)" = 0.639 (RSE 15.4%)
-    e_asian_cl <- 0.0952;  label("Log-scale effect of Asian race on CL; +9.99% on CL (unitless)")              # Jin 2025 Resource 10, "Beta_CL, ASIAN_1" = 0.0952 (RSE 18.2%), Tvalue +9.99%
-    e_ada_cl   <- 0.762;   label("Log-scale effect of ADA positivity on CL; +114% on CL (unitless)")           # Jin 2025 Resource 10, "RCLADA" = 0.762 (RSE 1.7%), Tvalue +114%
+    cov_wt_cl    <- 0.849;   label("Power exponent of WT/70 on CL (unitless)")                                   # Jin 2025 Resource 10, "Beta_CL, BWGT (kg)" = 0.849 (RSE 4.03%)
+    cov_wt_vc    <- 0.799;   label("Power exponent of WT/70 on V2 (unitless)")                                   # Jin 2025 Resource 10, "Beta_V2, BWGT (kg)" = 0.799 (RSE 13.2%)
+    cov_wt_vp    <- 0.639;   label("Power exponent of WT/70 on V3 (unitless)")                                   # Jin 2025 Resource 10, "Beta_V3, BWGT (kg)" = 0.639 (RSE 15.4%)
+    cov_asian_cl <- 0.0952;  label("Log-scale effect of Asian race on CL; +9.99% on CL (unitless)")              # Jin 2025 Resource 10, "Beta_CL, ASIAN_1" = 0.0952 (RSE 18.2%), Tvalue +9.99%
+    cov_ada_cl   <- 0.762;   label("Log-scale effect of ADA positivity on CL; +114% on CL (unitless)")           # Jin 2025 Resource 10, "RCLADA" = 0.762 (RSE 1.7%), Tvalue +114%
 
-    e_dosehigh_fdepot <- -0.554;  label("Log-scale effect of the 200 mg dose on Fa1; 42.5% on Fa1 (unitless)")  # Jin 2025 Resource 10, "Rfa1Dose" = -0.554 (RSE 5.74%), Tvalue -42.5%
+    cov_dosehigh_fdepot <- -0.554;  label("Log-scale effect of the 200 mg dose on Fa1; 42.5% on Fa1 (unitless)")  # Jin 2025 Resource 10, "Rfa1Dose" = -0.554 (RSE 5.74%), Tvalue -42.5%
 
     # ------------------------------------------------------------------------
     # Inter-individual variability. Jin 2025 Resource 10 footnote c: "Omega
@@ -431,8 +431,8 @@ Jin_2025_benralizumab <- function() {
 
     # Additive (normal) random effects on two covariate coefficients, both held
     # fixed by the authors and both essentially degenerate (shrinkage 99.3%).
-    etae_dosehigh_fdepot ~ fixed(0.000841)  # Jin 2025 Resource 10: omega(Rfa1Dose) SD 0.029, held constant by the authors (shrinkage 99.3%) -> 0.029^2; normal, not lognormal (footnote b)
-    etae_ada_cl          ~ fixed(0.001296)  # omega(RCLADA) SD 0.036, held constant by the authors -> 0.036^2; normal, not lognormal (footnote b). Jin 2025 Resource 8 and Resource 11 both report 0.036 (FIX) in every model column; Resource 10 prints 0.029 for this row, which duplicates the Rfa1Dose row directly above it and is treated as a transcription slip -- see the vignette Errata.
+    etacov_dosehigh_fdepot ~ fixed(0.000841)  # Jin 2025 Resource 10: omega(Rfa1Dose) SD 0.029, held constant by the authors (shrinkage 99.3%) -> 0.029^2; normal, not lognormal (footnote b)
+    etacov_ada_cl          ~ fixed(0.001296)  # omega(RCLADA) SD 0.036, held constant by the authors -> 0.036^2; normal, not lognormal (footnote b). Jin 2025 Resource 8 and Resource 11 both report 0.036 (FIX) in every model column; Resource 10 prints 0.029 for this row, which duplicates the Rfa1Dose row directly above it and is treated as a transcription slip -- see the vignette Errata.
 
     # ------------------------------------------------------------------------
     # Residual error. Jin 2025 reports three ADDITIVE-ON-THE-LOG-SCALE residual
@@ -458,11 +458,11 @@ Jin_2025_benralizumab <- function() {
     # as (COV/REF)^beta and categorical covariates as exp(beta * indicator),
     # multiplied together. Reference subject: 70 kg, non-Asian, ADA-negative.
     cl <- exp(lcl + etalcl) *
-          (WT / 70)^e_wt_cl *
-          exp(e_asian_cl * RACE_ASIAN) *
-          exp((e_ada_cl + etae_ada_cl) * ADA_POS)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vp
+          (WT / 70)^cov_wt_cl *
+          exp(cov_asian_cl * RACE_ASIAN) *
+          exp((cov_ada_cl + etacov_ada_cl) * ADA_POS)
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vp
     q  <- exp(lq  + etalq)
     ka <- exp(lka + etalka)
 
@@ -478,7 +478,7 @@ Jin_2025_benralizumab <- function() {
     fdepotstudy   <- fdepotref * (1 - STUDY_MICP220) * (1 - STUDY_AMES) +
                      fdepotmicp220 * STUDY_MICP220 +
                      fdepotames * STUDY_AMES
-    fdepot <- fdepotstudy * exp((e_dosehigh_fdepot + etae_dosehigh_fdepot) * DOSE_HIGH)
+    fdepot <- fdepotstudy * exp((cov_dosehigh_fdepot + etacov_dosehigh_fdepot) * DOSE_HIGH)
 
     # --- 3. Micro-constants ------------------------------------------------
     kel <- cl / vc

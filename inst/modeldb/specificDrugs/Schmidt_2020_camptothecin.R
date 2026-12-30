@@ -119,8 +119,8 @@ Schmidt_2020_camptothecin <- function() {
 
     # Allometric exponents fixed to standard values (Table 2 formulas; Results
     # 'Covariate model': estimated exponents were ~1.00 and reverted).
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent on Q1, CL_B, Q3, CL3 (unitless)")        # Table 2 formulas '(BW/70kg)^0.75'
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent on V1, V2, V3, V4 (unitless)")               # Table 2 formulas '(BW/70kg)^1'
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent on Q1, CL_B, Q3, CL3 (unitless)")        # Table 2 formulas '(BW/70kg)^0.75'
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent on V1, V2, V3, V4 (unitless)")               # Table 2 formulas '(BW/70kg)^1'
 
     # IIV: omega^2 = log(CV^2 + 1); covariance = r * sqrt(omega1^2 * omega2^2).
     # V1 CV 18.1% -> 0.0322358; CL_B CV 33.5% -> 0.106363; r = 0.918 -> 0.0537534
@@ -138,8 +138,8 @@ Schmidt_2020_camptothecin <- function() {
 
   model({
     # Allometric size terms (reference 70 kg)
-    wt_cl <- (WT / 70)^e_wt_cl_q
-    wt_v <- (WT / 70)^e_wt_vc_vp
+    wt_cl <- (WT / 70)^cov_wt_cl_q
+    wt_v <- (WT / 70)^cov_wt_vc_vp
 
     # Conjugated CPT
     vc_np <- exp(lvc_np + etalvc_np) * wt_v

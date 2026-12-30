@@ -81,14 +81,14 @@ Every value is also traced by an in-file comment in the four model files.
 | AVI, RRT | `etalcl` / `etalvc` | 0.196 / 0.0814 (variance) | Table 2, RRT IIV CL / IIV V |
 | AVI, RRT | `propSd` | sqrt(0.0857) | Table 2, RRT RV (proportional) |
 | CAZ, no RRT | `lcl` / `lvc` | 3.36 L/h / 20.5 L | Table 2, non-RRT CLPOP / VPOP |
-| CAZ, no RRT | `e_crcl_cl` | 0.792 | Table 2, non-RRT alpha; Results covariate equation |
+| CAZ, no RRT | `cov_crcl_cl` | 0.792 | Table 2, non-RRT alpha; Results covariate equation |
 | CAZ, no RRT | `etalcl` / `etalvc` | 0.0415 / 0.368 (variance) | Table 2, non-RRT IIV CL / IIV V |
 | CAZ, no RRT | `propSd` | sqrt(0.0559) | Table 2, non-RRT RV (proportional) |
 | AVI, no RRT | `lcl` / `lvc` | 4.27 L/h / 16 L | Table 2, non-RRT CLPOP / VPOP |
-| AVI, no RRT | `e_crcl_cl` | 0.906 | Table 2, non-RRT alpha; Results covariate equation |
+| AVI, no RRT | `cov_crcl_cl` | 0.906 | Table 2, non-RRT alpha; Results covariate equation |
 | AVI, no RRT | `etalcl` / `etalvc` | 0.0223 / 0.293 (variance) | Table 2, non-RRT IIV CL / IIV V |
 | AVI, no RRT | `propSd` | sqrt(0.0909) | Table 2, non-RRT RV (proportional) |
-| No RRT | `cl <- exp(lcl + etalcl) * (CRCL / 100.45)^e_crcl_cl` | n/a | Results: CL = CLPOP x (CrCL/100.45)^alpha |
+| No RRT | `cl <- exp(lcl + etalcl) * (CRCL / 100.45)^cov_crcl_cl` | n/a | Results: CL = CLPOP x (CrCL/100.45)^alpha |
 | All | One compartment, first-order elimination | n/a | Results, PPK analysis (lower AIC than two compartments) |
 | All | `Pij = Ppop x exp(eta)` | n/a | Methods Eq. 1 |
 | All | `Cc ~ prop(propSd)` | n/a | Methods Eq. 3; Table 2 'RV (proportional)' |

@@ -76,8 +76,8 @@ table below collects the equation and parameter provenance in one place.
 | `Vc` (central volume)                    | 3.18 L                               | -                                 | Table 2                      |
 | `Vp` (peripheral volume)                 | 1.64 L                               | -                                 | Table 2                      |
 | `Q` (intercompartmental clearance)       | 0.344 L/day                          | -                                 | Table 2                      |
-| `e_ada_cl` (ADA factor on CL)            | 2.15                                 | -                                 | Table 2 (ADA-CL)             |
-| `e_alb_cl` (ALB power on CL)             | -1.13                                | -                                 | Table 2 (Alb-CL)             |
+| `cov_ada_cl` (ADA factor on CL)            | 2.15                                 | -                                 | Table 2 (ADA-CL)             |
+| `cov_alb_cl` (ALB power on CL)             | -1.13                                | -                                 | Table 2 (Alb-CL)             |
 | Reference albumin (denominator)          | 38 g/L                               | -                                 | Table 1 (cohort median)      |
 | `Bmax` (baseline TNF)                    | 0.38 pM (= 19.8 pg/mL)               | 5.662e-5 ug/mL (IFX-equiv)        | Table 2                      |
 | `Kss` (QSS dissociation constant)        | 13.6 nM                              | 2.0264 ug/mL (IFX-equiv)          | Results "Final model" + Abstract; Table 2 displays integer-rounded "14"; bootstrap median 13.7 nM |

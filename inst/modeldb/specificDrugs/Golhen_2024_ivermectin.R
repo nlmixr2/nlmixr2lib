@@ -113,13 +113,13 @@ Golhen_2024_ivermectin <- function() {
     label("Bioavailability of STROMECTOL, reference formulation (fraction)") # Section 2.6 and 3.4 'F fixed to 1'; Supplement S10 code 'F1 = 1' for TREATMENT == 1
 
     # Allometric exponents, fixed (Section 2.3)
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL/F (unitless)") # Section 2.3 'coefficients fixed to 0.75 for clearance'
-    e_wt_q <- fixed(0.75)
+    cov_wt_q <- fixed(0.75)
     label("Allometric exponent of body weight on Q/F (unitless)") # Table 2 'Q ... x (WT/18)^0.75'
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on Vc/F (unitless)") # Section 2.3 'and 1 for volume'; Table 2 'Vc ... x (WT/18)'
-    e_wt_vp <- fixed(1)
+    cov_wt_vp <- fixed(1)
     label("Allometric exponent of body weight on Vp/F (unitless)") # Table 2 'Vp ... x (WT/18)'
 
     # IIV: Monolix omega (SD of the log-normal random effect), squared here.
@@ -150,10 +150,10 @@ Golhen_2024_ivermectin <- function() {
     ktr <- ka
 
     # Allometrically scaled disposition
-    cl <- exp(lcl + etalcl) * (WT / 18)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 18)^e_wt_vc
-    vp <- exp(lvp + etalvp) * (WT / 18)^e_wt_vp
-    q <- exp(lq) * (WT / 18)^e_wt_q
+    cl <- exp(lcl + etalcl) * (WT / 18)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 18)^cov_wt_vc
+    vp <- exp(lvp + etalvp) * (WT / 18)^cov_wt_vp
+    q <- exp(lq) * (WT / 18)^cov_wt_q
 
     # Relative bioavailability; IIV applies to CHILD-IVITAB only
     fdepot_odt <- exp(lfdepot_odt + etalfdepot_odt)

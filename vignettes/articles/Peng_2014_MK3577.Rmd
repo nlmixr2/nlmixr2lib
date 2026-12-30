@@ -82,9 +82,9 @@ The per-parameter origin is recorded in the in-file comments of each `inst/model
 | `IC50,S1`            | 5.50 (ng/mL)               | 10   | --        | Table III, Glucagon                |
 | `CL_S` (Sandostatin) | 0.121 (L/kg/h, literature) | --   | --        | Results p. 1265                    |
 | `V_S` (Sandostatin)  | 0.194 (L/kg, literature)   | --   | --        | Results p. 1265                    |
-| `RESG`               | 7.54% (proportional, log-transformed) | 8.1 | -- | Table III, residual           |
+| `RESG`               | 7.54% (additive on log-transformed data) | 8.1 | -- | Table III, residual           |
 | `RESI`               | 1.38 uU/mL (additive)      | 7.4  | --        | Table III, residual                |
-| `RESGN`              | 30.3% (proportional, log-transformed) | 5.0 | -- | Table III, residual           |
+| `RESGN`              | 30.3% (additive on log-transformed data) | 5.0 | -- | Table III, residual           |
 | `theta` (T2DM)       | 1.0 (FIX; 2-fold baseline) | --   | 51 FIX    | Methods p. 1264                    |
 
 ## Dimensional analysis

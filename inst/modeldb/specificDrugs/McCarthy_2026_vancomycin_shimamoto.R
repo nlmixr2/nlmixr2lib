@@ -139,11 +139,11 @@ McCarthy_2026_vancomycin_shimamoto <- function() {
     lvp <- log(26.7204); label("Peripheral volume at WT 70 kg (L)")
     # Table 6 refit thetaVD2 26.72 (SE 0.08); control stream $THETA(4) 26.7204
 
-    e_wt_cl <- 0.559713; label("Allometric exponent on WT/70 for CL (unitless)")
+    cov_wt_cl <- 0.559713; label("Allometric exponent on WT/70 for CL (unitless)")
     # Table 6 refit thetaWT 0.56 (SE 0.05); control stream $THETA(10) 0.559713
-    e_wt_q <- fixed(0.75); label("Allometric exponent on WT/70 for Q (unitless)")
+    cov_wt_q <- fixed(0.75); label("Allometric exponent on WT/70 for Q (unitless)")
     # control stream 'Q = TVQ * (WT/70)**0.75'; Table S2
-    e_crcl_cl <- 0.630524; label("Exponent on CRCL/120 for CL (unitless)")
+    cov_crcl_cl <- 0.630524; label("Exponent on CRCL/120 for CL (unitless)")
     # Table 6 refit thetaCRCL 0.63 (SE 0.07); control stream $THETA(5) 0.630524
     hill_mat <- fixed(1.73); label("Hill coefficient of clearance maturation (unitless)")
     # Table 6 thetaHILL 1.73 (refit blank = fixed to published); control stream $THETA(6) 1.73 FIX
@@ -175,9 +175,9 @@ McCarthy_2026_vancomycin_shimamoto <- function() {
 
     fmat <- PAGE^hill_mat / (PAGE^hill_mat + tmat50^hill_mat)
 
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (crcl / 120)^e_crcl_cl * fmat
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (crcl / 120)^cov_crcl_cl * fmat
     vc <- exp(lvc) * (WT / 70)
-    q <- exp(lq) * (WT / 70)^e_wt_q
+    q <- exp(lq) * (WT / 70)^cov_wt_q
     vp <- exp(lvp + etalvp) * (WT / 70)
 
     kel <- cl / vc

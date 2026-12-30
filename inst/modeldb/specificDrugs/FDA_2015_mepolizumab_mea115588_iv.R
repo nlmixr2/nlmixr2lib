@@ -110,13 +110,13 @@ FDA_2015_mepolizumab_mea115588_iv <- function() {
     lvp <- log(1.65);  label("Peripheral volume of distribution V2 for a 70 kg subject (L)")                  # Table 1 'V2 [L]' Final Estimate 1.65 (95% CI 1.29-2.33; Theta 0.502 [L], SE 0.153)
 
     # Allometric body-weight exponents (fixed in NONMEM)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Table 1 'CL~WT' 0.75 FIX
-    e_wt_vc <- fixed(1);    label("Allometric exponent of body weight on V1 (unitless)") # Table 1 'V1~WT' 1.0 FIX
-    e_wt_vp <- fixed(1);    label("Allometric exponent of body weight on V2 (unitless)") # Table 1 'V2~WT' 1.0 FIX
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Table 1 'CL~WT' 0.75 FIX
+    cov_wt_vc <- fixed(1);    label("Allometric exponent of body weight on V1 (unitless)") # Table 1 'V1~WT' 1.0 FIX
+    cov_wt_vp <- fixed(1);    label("Allometric exponent of body weight on V2 (unitless)") # Table 1 'V2~WT' 1.0 FIX
 
     # Estimated covariate power exponents on CL
-    e_alb_cl  <- -0.733; label("Power exponent of serum albumin on CL (unitless)")         # Table 1 'CL~ALB' Theta Estimate -0.733 (SE 0.213, %RSE 29.1; exp(theta) 0.480, 95% CI 0.317-0.729)
-    e_crcl_cl <-  0.161; label("Power exponent of creatinine clearance on CL (unitless)")  # Table 1 'CL~CRCL' Theta Estimate 0.161 (SE 0.0533, %RSE 33.1; exp(theta) 1.17, 95% CI 1.06-1.30)
+    cov_alb_cl  <- -0.733; label("Power exponent of serum albumin on CL (unitless)")         # Table 1 'CL~ALB' Theta Estimate -0.733 (SE 0.213, %RSE 29.1; exp(theta) 0.480, 95% CI 0.317-0.729)
+    cov_crcl_cl <-  0.161; label("Power exponent of creatinine clearance on CL (unitless)")  # Table 1 'CL~CRCL' Theta Estimate 0.161 (SE 0.0533, %RSE 33.1; exp(theta) 1.17, 95% CI 1.06-1.30)
 
     # Inter-individual variability (only omega^2_CL estimated in final model MEA588IV032.res)
     etalcl ~ 0.0431 # Table 1 'omega^2_CL' 0.0431 (SE 0.00552, %RSE 12.8, 95% CI 0.0323-0.0539, CV 20.8%)
@@ -126,10 +126,10 @@ FDA_2015_mepolizumab_mea115588_iv <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (ALB / 45)^e_alb_cl * (CRCL / 108)^e_crcl_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (ALB / 45)^cov_alb_cl * (CRCL / 108)^cov_crcl_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
     q  <- exp(lq)
-    vp <- exp(lvp) * (WT / 70)^e_wt_vp
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vp
 
     kel <- cl / vc
     k12 <- q / vc

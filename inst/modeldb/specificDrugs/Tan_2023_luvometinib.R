@@ -232,14 +232,14 @@ Tan_2023_luvometinib <- function() {
     lvp <- log(314); label("Apparent peripheral volume Vp/F (L)") # Table 2 'VP/F (L) = 314' (RSE 6.10%)
 
     # Power exponents on (BSA/1.66), all estimated (Table 1 theta8-theta11).
-    e_bsa_cl <- 1.11; label("Power exponent of BSA on CL/F (unitless)") # Table 2 'CL/F - BSA = 1.11' (RSE 26.70%)
-    e_bsa_vc <- 2.41; label("Power exponent of BSA on Vc/F (unitless)") # Table 2 'VC/F - BSA = 2.41' (RSE 43.60%)
-    e_bsa_q <- 2.20; label("Power exponent of BSA on Q/F (unitless)") # Table 2 'Q/F - BSA = 2.20' (RSE 22.10%)
-    e_bsa_vp <- 3.84; label("Power exponent of BSA on Vp/F (unitless)") # Table 2 'VP/F - BSA = 3.84' (RSE 13.30%)
+    cov_bsa_cl <- 1.11; label("Power exponent of BSA on CL/F (unitless)") # Table 2 'CL/F - BSA = 1.11' (RSE 26.70%)
+    cov_bsa_vc <- 2.41; label("Power exponent of BSA on Vc/F (unitless)") # Table 2 'VC/F - BSA = 2.41' (RSE 43.60%)
+    cov_bsa_q <- 2.20; label("Power exponent of BSA on Q/F (unitless)") # Table 2 'Q/F - BSA = 2.20' (RSE 22.10%)
+    cov_bsa_vp <- 3.84; label("Power exponent of BSA on Vp/F (unitless)") # Table 2 'VP/F - BSA = 3.84' (RSE 13.30%)
 
-    e_tpro_vc <- -3.1; label("Power exponent of total protein (TP/68.95) on Vc/F (unitless)") # Table 2 'VC/F - TP = -3.1' (RSE 30.60%); Table 1 theta12
-    e_sexf_vp <- 0.751; label("Fractional change in Vp/F for females (unitless)") # Table 2 'VP/F - SEX = 0.751' (RSE 24.80%); Table 1 theta13
-    e_tumtp_nf1_fdepot <- 1.29; label("Relative bioavailability in NF1 vs melanoma (unitless)") # Table 2 'F1* = 1.29' (RSE 6.50%); footnote: F1 is 1 for melanoma
+    cov_tpro_vc <- -3.1; label("Power exponent of total protein (TP/68.95) on Vc/F (unitless)") # Table 2 'VC/F - TP = -3.1' (RSE 30.60%); Table 1 theta12
+    cov_sexf_vp <- 0.751; label("Fractional change in Vp/F for females (unitless)") # Table 2 'VP/F - SEX = 0.751' (RSE 24.80%); Table 1 theta13
+    cov_tumtp_nf1_fdepot <- 1.29; label("Relative bioavailability in NF1 vs melanoma (unitless)") # Table 2 'F1* = 1.29' (RSE 6.50%); footnote: F1 is 1 for melanoma
 
     # IIV is reported as %CV of a log-normal eta (Methods 2.4.1); variances
     # are omega^2 = log(1 + CV^2). No covariance was reported, so the etas
@@ -258,13 +258,13 @@ Tan_2023_luvometinib <- function() {
     # Individual parameters (Tan 2023 Table 1).
     ka <- exp(lka)
     tlag <- exp(ltlag)
-    cl <- exp(lcl + etalcl) * (BSA / 1.66)^e_bsa_cl
-    vc <- exp(lvc + etalvc) * (BSA / 1.66)^e_bsa_vc * (TPRO / 68.95)^e_tpro_vc
-    q <- exp(lq + etalq) * (BSA / 1.66)^e_bsa_q
-    vp <- exp(lvp + etalvp) * (BSA / 1.66)^e_bsa_vp * (1 + e_sexf_vp * SEXF)
+    cl <- exp(lcl + etalcl) * (BSA / 1.66)^cov_bsa_cl
+    vc <- exp(lvc + etalvc) * (BSA / 1.66)^cov_bsa_vc * (TPRO / 68.95)^cov_tpro_vc
+    q <- exp(lq + etalq) * (BSA / 1.66)^cov_bsa_q
+    vp <- exp(lvp + etalvp) * (BSA / 1.66)^cov_bsa_vp * (1 + cov_sexf_vp * SEXF)
 
     # F1 = 1 for melanoma and theta7 for NF1.
-    fdepot <- 1 * (1 - TUMTP_NF1) + e_tumtp_nf1_fdepot * TUMTP_NF1
+    fdepot <- 1 * (1 - TUMTP_NF1) + cov_tumtp_nf1_fdepot * TUMTP_NF1
 
     kel <- cl / vc
     k12 <- q / vc

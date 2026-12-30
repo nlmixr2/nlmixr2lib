@@ -177,27 +177,27 @@ Ueshima_2018_apixaban <- function() {
     # Power exponent on (CCR / 70) for the renal arm CLR/F = theta1 *
     # (CCR/70)^theta4. theta4 = 0.700 (95% CI 0.471-0.929; bootstrap
     # median 0.714).
-    e_crcl_cl_renal <- 0.700; label("Power exponent on (CRCL / 70) for the renal arm of CL/F (unitless)")  # Ueshima 2018 Table 4 theta4 = 0.700
+    cov_crcl_cl_renal <- 0.700; label("Power exponent on (CRCL / 70) for the renal arm of CL/F (unitless)")  # Ueshima 2018 Table 4 theta4 = 0.700
 
     # Multiplicative factor on the non-renal arm for CYP3A5 *3 carriers
     # (genotype *1/*3 or *3/*3 -- i.e., NOT CYP3A5*1/*1). Paper Table 4
     # theta5 = 0.312 (95% CI 0.273-0.351; bootstrap median 0.342). Encoded
     # as the log of the multiplicative factor so the model() block can
-    # apply it via exp(e_cyp3a5_star1_hom_cl_nonren * (1 -
+    # apply it via exp(cov_cyp3a5_star1_hom_cl_nonren * (1 -
     # CYP3A5_STAR1_HOM)): when the subject is *1/*1 (CYP3A5_STAR1_HOM = 1)
     # the exponent (1 - 1) = 0 collapses the factor to 1, and when the
     # subject is a *3 carrier (CYP3A5_STAR1_HOM = 0) the exponent is 1 and
     # the factor reduces to exp(log(0.312)) = 0.312.
-    e_cyp3a5_star1_hom_cl_nonren <- log(0.312); label("Log of CL/F non-renal arm multiplicative factor for CYP3A5 *3 carriers (genotype *1/*3 or *3/*3) relative to *1/*1 reference (unitless)")  # Ueshima 2018 Table 4 theta5 = 0.312
+    cov_cyp3a5_star1_hom_cl_nonren <- log(0.312); label("Log of CL/F non-renal arm multiplicative factor for CYP3A5 *3 carriers (genotype *1/*3 or *3/*3) relative to *1/*1 reference (unitless)")  # Ueshima 2018 Table 4 theta5 = 0.312
 
     # Multiplicative factor on the non-renal arm for ABCG2 421A/A
     # homozygotes (rs2231142 homozygous variant). Paper Table 4 theta6 =
     # 0.341 (95% CI 0.160-0.522; bootstrap median 0.478). Encoded as the
     # log of the multiplicative factor; in model() applied via
-    # exp(e_snp_abcg2_rs2231142_hom_cl_nonren * SNP_ABCG2_RS2231142_HOM):
+    # exp(cov_snp_abcg2_rs2231142_hom_cl_nonren * SNP_ABCG2_RS2231142_HOM):
     # when SNP_ABCG2_RS2231142_HOM = 1 (421A/A) the factor reduces to
     # exp(log(0.341)) = 0.341; otherwise the factor is 1.
-    e_snp_abcg2_rs2231142_hom_cl_nonren <- log(0.341); label("Log of CL/F non-renal arm multiplicative factor for ABCG2 421A/A homozygous variant relative to 421C/C or 421C/A reference (unitless)")  # Ueshima 2018 Table 4 theta6 = 0.341
+    cov_snp_abcg2_rs2231142_hom_cl_nonren <- log(0.341); label("Log of CL/F non-renal arm multiplicative factor for ABCG2 421A/A homozygous variant relative to 421C/C or 421C/A reference (unitless)")  # Ueshima 2018 Table 4 theta6 = 0.341
 
     # Inter-individual variability - Ueshima 2018 Table 4.
     # IIV is expressed in the paper as %CV (square root of omega^2 on the
@@ -238,7 +238,7 @@ Ueshima_2018_apixaban <- function() {
     # does not include the (small) renal clearance of unbound apixaban via
     # alternative pathways; the simulation should be restricted to the
     # CCR range of the fitting cohort (30.6-145.5 mL/min).
-    cl_renal_typ <- exp(lcl) * (CRCL / 70)^e_crcl_cl_renal
+    cl_renal_typ <- exp(lcl) * (CRCL / 70)^cov_crcl_cl_renal
 
     # Non-renal arm: theta1 * theta5^CYP3A5 * theta6^ABCG2. The factor is
     # the product of two power-of-binary-indicator multipliers,
@@ -246,8 +246,8 @@ Ueshima_2018_apixaban <- function() {
     # parameter can be applied both in the reference and in the perturbed
     # state.
     cl_nonren_typ <- exp(lcl) *
-      exp(e_cyp3a5_star1_hom_cl_nonren * cyp3a5_star3_carrier) *
-      exp(e_snp_abcg2_rs2231142_hom_cl_nonren * SNP_ABCG2_RS2231142_HOM)
+      exp(cov_cyp3a5_star1_hom_cl_nonren * cyp3a5_star3_carrier) *
+      exp(cov_snp_abcg2_rs2231142_hom_cl_nonren * SNP_ABCG2_RS2231142_HOM)
 
     # 3. Individual CL/F and Vd/F with correlated exponential IIV.
     # IIV is applied multiplicatively to the TOTAL CL/F (not to each arm

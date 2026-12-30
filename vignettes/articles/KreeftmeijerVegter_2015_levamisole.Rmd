@@ -57,7 +57,7 @@ table below collects them in one place.
 | `lvc`                | log(236)                | Table 2: V/F 236 L per 70 kg (RSE 13.3%) |
 | `allo_cl` (fixed)    | 0.75                    | Results paragraph: "Allometric scaling of CL/F (power value of 0.75) to standard body weight (70 kg)" |
 | `allo_vc` (fixed)    | 1                       | Table 3 row 2: "Allometric scaling of CL/F and V/F to BW (70 kg)" (V/F scales linearly) |
-| `e_age_cl`           | -0.101                  | Table 2: -10.1% per life year (RSE 25%) |
+| `cov_age_cl`           | -0.101                  | Table 2: -10.1% per life year (RSE 25%) |
 | `age_ref` (fixed)    | 6.28 y                  | Table 2 caption: population median age 6.28 y (centring) |
 | IIV CL/F  (CV 31.6%) | omega^2 = log(1+0.316^2) = 0.0953 | Table 2 |
 | IIV V/F   (CV 41.7%) | omega^2 = log(1+0.417^2) = 0.1603 | Table 2 |
@@ -195,9 +195,9 @@ body weight. Negative AGE values are unphysical; the function is
 plotted over the in-cohort 2.35-13.10 y range.
 
 ```{r age-effect, fig.width = 7, fig.height = 4}
-e_age_cl <- -0.101
+cov_age_cl <- -0.101
 age_grid <- seq(age_min, age_max, by = 0.1)
-cl_ratio <- 1 + e_age_cl * (age_grid - ref_age)
+cl_ratio <- 1 + cov_age_cl * (age_grid - ref_age)
 
 ggplot(data.frame(age = age_grid, cl = cl_ratio), aes(age, cl)) +
   geom_line(linewidth = 0.8, colour = "steelblue") +

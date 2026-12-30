@@ -64,10 +64,10 @@ The per-parameter origin is recorded as an in-file comment next to each
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl` (CLp, L/h) | log(0.044) | Table S5, model-building dataset |
-| `e_wt_birth_cl` (m) | 1.34 | Table S5 |
-| `e_pna_cl` (n) | 0.597 | Table S5 |
+| `cov_wt_birth_cl` (m) | 1.34 | Table S5 |
+| `cov_pna_cl` (n) | 0.597 | Table S5 |
 | `lvc` (Vp, L) | log(0.794) | Table S5 |
-| `e_wt_vc` (p) | 0.903 | Table S5 |
+| `cov_wt_vc` (p) | 0.903 | Table S5 |
 | `qclratio` (r) | 0.468 | Table S5 (`Q = r x CL`) |
 | `etalcl` | 0.0856 | Table S5, IIV on CL (variance) |
 | `etalvc` | fixed(0.09) | Table S5 and Results: IIV on V1 fixed at 30% |

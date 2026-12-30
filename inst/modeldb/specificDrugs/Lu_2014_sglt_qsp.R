@@ -238,7 +238,7 @@ Lu_2014_sglt_qsp <- function() {
     # is 110/93.5 - 1 = 0.176 applied to the healthy reference.
     # =====================================================================
 
-    e_t2dm_vmax2 <- 0.176 ; label("Multiplicative fractional shift on Vmax2 for T2DM = 1 (unitless)")  # Lu 2014 Table 2: Vmax2_T2DM = 110 mmol/h vs Vmax2_healthy = 93.5 mmol/h; ratio - 1 = 0.176
+    cov_t2dm_vmax2 <- 0.176 ; label("Multiplicative fractional shift on Vmax2 for T2DM = 1 (unitless)")  # Lu 2014 Table 2: Vmax2_T2DM = 110 mmol/h vs Vmax2_healthy = 93.5 mmol/h; ratio - 1 = 0.176
 
     # =====================================================================
     # Drug-specific parameters (Lu 2014 Table 3). Defaults below are for
@@ -303,7 +303,7 @@ Lu_2014_sglt_qsp <- function() {
     # ---------------------------------------------------------------------
     vmax1     <- exp(lvmax1)
     vmax2_typ <- exp(lvmax2)
-    vmax2     <- vmax2_typ * (1 + e_t2dm_vmax2 * DIS_DIAB)
+    vmax2     <- vmax2_typ * (1 + cov_t2dm_vmax2 * DIS_DIAB)
     km1       <- exp(lkm1)
     km_sglt2       <- exp(lkm_sglt2)
     ki1       <- exp(lki1)

@@ -130,14 +130,14 @@ Zahr_2021_hydroxychloroquine <- function() {
     # Table 2 'Population parameter estimates', Monolix 2019R2. Eq. 1:
     # CL/F (L/h) = 19.6 x (WT/70)^0.75 x (PLAT/250,000)^-0.648.
     lcl <- log(19.6); label("Apparent whole-blood clearance CL/F for a 70 kg patient with 250 x 10^9/L platelets (L/h)") # Table 2 'Blood Clearance CL/FPOP' = 19.6 L/h (RSE 5.35%)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Table 2 'Weight effect on CL/F' = 0.75 fixed
-    e_plt_cl <- -0.648; label("Power exponent of platelet count on CL/F (unitless)") # Table 2 'Platelet effect on CL/F' = -0.648 (RSE 25%)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Table 2 'Weight effect on CL/F' = 0.75 fixed
+    cov_plt_cl <- -0.648; label("Power exponent of platelet count on CL/F (unitless)") # Table 2 'Platelet effect on CL/F' = -0.648 (RSE 25%)
 
     # Eq. 2 and Table 2 footnote ##: logit(P(active disease)) = intercept +
     # bHCQ * log10(CHCQ, ng/mL), with CHCQ the individual predicted
     # concentration (Section 4.2).
     logit_ref <- 5.55; label("Logit of the probability of active disease (SLEDAI > 6) at a blood concentration of 1 ng/mL (unitless)") # Table 2 'intercept' = 5.55 (RSE 30%)
-    e_log10cc_logit <- -2.41; label("Change in the logit of active disease per unit log10 of the blood concentration in ng/mL (unitless)") # Table 2 'bHCQ, slope for log10(HCQ concentration) effect' = -2.41 (RSE 24%)
+    cov_log10cc_logit <- -2.41; label("Change in the logit of active disease per unit log10 of the blood concentration in ng/mL (unitless)") # Table 2 'bHCQ, slope for log10(HCQ concentration) effect' = -2.41 (RSE 24%)
 
     # Monolix reports omega as a standard deviation. omega_CL = 0.263 is
     # confirmed as an SD by the Figure 4 plateau (vignette); the intercept is
@@ -154,7 +154,7 @@ Zahr_2021_hydroxychloroquine <- function() {
 
   model({
     # Eq. 1 / Table 2 footnote #: individual CL/F.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (PLT / 250)^e_plt_cl
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (PLT / 250)^cov_plt_cl
 
     # Eq. 3: C x CL/F = Rate, Rate = daily dose / 24 h. mg/h divided by L/h
     # gives mg/L; x 1000 gives ng/mL, the unit of the logistic model.
@@ -162,7 +162,7 @@ Zahr_2021_hydroxychloroquine <- function() {
 
     # Eq. 2: logit(P(SLEDAI > 6)) = 5.55 - 2.41 x log10(CHCQ). Cc here is the
     # individual prediction without residual error, as in Section 4.2.
-    logit_active_sle <- logit_ref + etalogit_ref + e_log10cc_logit * log10(Cc)
+    logit_active_sle <- logit_ref + etalogit_ref + cov_log10cc_logit * log10(Cc)
     prob_active_sle <- expit(logit_active_sle)
 
     Cc ~ prop(propSd)

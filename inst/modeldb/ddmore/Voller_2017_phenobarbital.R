@@ -164,9 +164,9 @@ Voller_2017_phenobarbital <- function() {
     # estimates carry across without rescaling. The model converts the
     # canonical PNA (months) back to days at use site so the 0.0533/day
     # slope and the 4.50-day reference offset apply unchanged.
-    e_pna_cl       <- 0.0533;  label("PNA slope on CL; linear-deviation about 4.50 d (1/day)")  # .lst TH 4 = 5.33E-02
-    e_wtbirth_cl   <- 0.369;   label("WT_BIRTH slope on CL; linear-deviation about 2.59 kg (1/kg)")  # .lst TH 5 = 3.69E-01
-    e_wt_vc        <- 0.309;   label("WT slope on V; linear-deviation about 2.70 kg (1/kg)")  # .lst TH 6 = 3.09E-01
+    cov_pna_cl       <- 0.0533;  label("PNA slope on CL; linear-deviation about 4.50 d (1/day)")  # .lst TH 4 = 5.33E-02
+    cov_wtbirth_cl   <- 0.369;   label("WT_BIRTH slope on CL; linear-deviation about 2.59 kg (1/kg)")  # .lst TH 5 = 3.69E-01
+    cov_wt_vc        <- 0.309;   label("WT slope on V; linear-deviation about 2.70 kg (1/kg)")  # .lst TH 6 = 3.09E-01
 
     # Inter-individual variability. NONMEM $OMEGA is a diagonal matrix in
     # this model (no BLOCK); ETA1 acts on CL, ETA2 acts on V.
@@ -188,9 +188,9 @@ Voller_2017_phenobarbital <- function() {
 
     # 2. Linear-deviation covariate factors (.mod $PK; CLAGE / CLBW on CL,
     #    VWEIGHT on V). Centred at the source-paper reference values.
-    clage <- 1 + e_pna_cl     * (pna_days - 4.50)
-    clbw  <- 1 + e_wtbirth_cl * (WT_BIRTH - 2.59)
-    vwt   <- 1 + e_wt_vc      * (WT       - 2.70)
+    clage <- 1 + cov_pna_cl     * (pna_days - 4.50)
+    clbw  <- 1 + cov_wtbirth_cl * (WT_BIRTH - 2.59)
+    vwt   <- 1 + cov_wt_vc      * (WT       - 2.70)
 
     # 3. Individual PK parameters with covariate effects and IIV
     cl <- exp(lcl + etalcl) * clage * clbw

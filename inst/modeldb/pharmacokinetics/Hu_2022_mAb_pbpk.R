@@ -530,11 +530,11 @@ Hu_2022_mAb_pbpk <- function() {
 
     # ---- In vitro to model-parameter regressions --------------------------
     spino_int <- fixed(0.53); label("Spino regression intercept (unitless)") # Figure 4a: Spino = 0.75*Hep_RT + 0.53
-    e_heprt_spino <- fixed(0.75); label("Spino regression slope on Hep_RT (unitless)") # Figure 4a
+    cov_heprt_spino <- fixed(0.75); label("Spino regression slope on Hep_RT (unitless)") # Figure 4a
     sdiffconv_int <- fixed(0.35); label("Sdiff-conv regression intercept (unitless)") # Figure 4b: Sdiff-conv = 0.73*Hep_RT + 0.35
-    e_heprt_sdiffconv <- fixed(0.73); label("Sdiff-conv regression slope on Hep_RT (unitless)") # Figure 4b
+    cov_heprt_sdiffconv <- fixed(0.73); label("Sdiff-conv regression slope on Hep_RT (unitless)") # Figure 4b
     kd60_0 <- fixed(1136); label("Kd6.0 at hFcRn_RT = 0 (nM)") # Results and Figure 2: Kd6.0 = 1136*exp(-0.52*hFcRn_RT)
-    e_fcrnrt_kd60 <- fixed(0.52); label("Exponential decay of Kd6.0 with hFcRn_RT (unitless)") # Results and Figure 2
+    cov_fcrnrt_kd60 <- fixed(0.52); label("Exponential decay of Kd6.0 with hFcRn_RT (unitless)") # Results and Figure 2
 
     # Standard error of a regression prediction, s*sqrt(1 + 1/n + (x - xbar)^2/Sxx),
     # used by the paper as the SD of Spino and Sdiff-conv in its population
@@ -661,8 +661,8 @@ Hu_2022_mAb_pbpk <- function() {
 
   model({
     # ---- Antibody-specific parameters from the in vitro assays -----------
-    spino_mean <- spino_int + e_heprt_spino * hep_rt
-    sdiffconv_mean <- sdiffconv_int + e_heprt_sdiffconv * hep_rt
+    spino_mean <- spino_int + cov_heprt_spino * hep_rt
+    sdiffconv_mean <- sdiffconv_int + cov_heprt_sdiffconv * hep_rt
     lev_heprt <- 1 + 1 / n_mab_reg + (hep_rt - heprt_mean)^2 / heprt_sxx
     se_spino <- rse_spino * sqrt(lev_heprt)
     se_sdiffconv <- rse_sdiffconv * sqrt(lev_heprt)
@@ -672,7 +672,7 @@ Hu_2022_mAb_pbpk <- function() {
     sdlog_sdiffconv <- sqrt(log(1 + (se_sdiffconv / sdiffconv_mean)^2))
     spino <- spino_mean * exp(sdlog_spino * etaspino - sdlog_spino^2 / 2)
     sdiffconv <- sdiffconv_mean * exp(sdlog_sdiffconv * etasdiffconv - sdlog_sdiffconv^2 / 2)
-    kd60_mab <- kd60_0 * exp(-e_fcrnrt_kd60 * fcrn_rt)
+    kd60_mab <- kd60_0 * exp(-cov_fcrnrt_kd60 * fcrn_rt)
     kon60_mab <- koff60 / kd60_mab
 
     # ---- Two-pore terms (Hu & D'Argenio 2020 Eqs. 29-34, MW in g/mol) ----

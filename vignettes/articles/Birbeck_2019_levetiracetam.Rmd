@@ -65,10 +65,10 @@ The table below collects the full parameter and structural-equation provenance.
 | `lcl` (`CL/F`) | `log(0.169)` (0.169 L/h/kg^0.75; SE 0.015; BS 95% CI 0.145-0.206) | Table 2 ("CL (L/h/kg^0.75)") |
 | `lvc` (`V/F`) | `log(0.711)` (0.711 L/kg; SE 0.06; BS 95% CI 0.562-0.825) | Table 2 ("V (L/kg)") |
 | `ltlag` (`Lag time`) | `log(1.96)` (1.96 h; SE 0.038; BS 95% CI 0.258-3.97) | Table 2 ("Lag time (h)") |
-| `e_wt_cl` | `fixed(0.75)` | Methods ("PK studies", standard allometric scaling, ref 16) and Table 2 CL units |
-| `e_wt_vc` | `fixed(1)` | Methods ("PK studies", standard allometric scaling, ref 16) and Table 2 V units |
-| `e_creat_cl` (`SCR factor`) | `-1.37` (SE 0.343; BS 95% CI -2.06 to -0.631) | Table 2 ("SCR factor") |
-| `CREAT` reference (`0.58 mg/dL`) | `0.58` mg/dL in `(CREAT / 0.58)^e_creat_cl` | Results ("PK"): typical 12 kg child with SCr = 0.58 has CL/F = 0.091 L/h/kg (`0.169 * 12^0.75 / 12 = 0.0908`), and SCr 0.33-1.84 gives 10.5-fold ("10 fold") change |
+| `cov_wt_cl` | `fixed(0.75)` | Methods ("PK studies", standard allometric scaling, ref 16) and Table 2 CL units |
+| `cov_wt_vc` | `fixed(1)` | Methods ("PK studies", standard allometric scaling, ref 16) and Table 2 V units |
+| `cov_creat_cl` (`SCR factor`) | `-1.37` (SE 0.343; BS 95% CI -2.06 to -0.631) | Table 2 ("SCR factor") |
+| `CREAT` reference (`0.58 mg/dL`) | `0.58` mg/dL in `(CREAT / 0.58)^cov_creat_cl` | Results ("PK"): typical 12 kg child with SCr = 0.58 has CL/F = 0.091 L/h/kg (`0.169 * 12^0.75 / 12 = 0.0908`), and SCr 0.33-1.84 gives 10.5-fold ("10 fold") change |
 | `etalcl` (`BSV-CL`) | `0.169658` (`log(0.43^2 + 1)`, 43% CV; SE 6%; BS 95% CI 28-56%) | Table 2 ("BSV-CL") |
 | `etalvc` (`BSV-V`) | `0.060625` (`log(0.25^2 + 1)`, 25% CV; SE 5%; BS 95% CI 5-39%) | Table 2 ("BSV-V") |
 | `propSd` | `fixed(0)` | Not reported in Birbeck 2019 (Table 2, text, or Additional files 1-6); held at 0 |
@@ -739,7 +739,7 @@ had admission SCr near 0.45-0.55 mg/dL, where CL/F is higher).
   noise.
 - **Serum creatinine covariate functional form:** Table 2 tabulates
   `SCR factor = -1.37` without printing the explicit clearance equation. The
-  power form `(CREAT / 0.58)^e_creat_cl` is uniquely identified by two
+  power form `(CREAT / 0.58)^cov_creat_cl` is uniquely identified by two
   quantitative statements in Results ("PK"): (1) for a typical 3.5-year-old
   child weighing 12 kg with `SCr = 0.58 mg/dL`, the model predicts
   `CL/F = 0.091 L/h/kg` (`0.169 * 12^0.75 / 12 = 0.0908 L/h/kg`, requiring the

@@ -78,22 +78,22 @@ Hennig_2013_tobra <- function() {
     # CREAT = CREAT_REF (Hennig 2013 Table 2, "Final model" column). The
     # paper reports separate female / male point estimates for CL and V1;
     # here female is the reference, with a log-scale male multiplicative
-    # effect e_male_cl / e_male_vc that recovers the published male values
-    # (CL_male = exp(lcl + e_male_cl) = 9.4; V1_male = exp(lvc + e_male_vc) = 25.1).
+    # effect cov_male_cl / cov_male_vc that recovers the published male values
+    # (CL_male = exp(lcl + cov_male_cl) = 9.4; V1_male = exp(lvc + cov_male_vc) = 25.1).
     lcl <- log(8.1);  label("Typical CL for a 70 kg-FFM female adult at 18 y (L/h)")  # Hennig 2013 Table 2: theta_CL,female = 8.1 L/h/70 kg
     lvc <- log(20.1); label("Typical V1 for a 70 kg-FFM female adult (L)")            # Hennig 2013 Table 2: theta_V1,female = 20.1 L/70 kg
     lq  <- log(1.5);  label("Typical inter-compartmental clearance Q for a 70 kg-FFM adult (L/h)") # Hennig 2013 Table 2: theta_Q2 = 1.5 L/h/70 kg
     lvp <- log(10.0); label("Typical peripheral volume V2 for a 70 kg-FFM adult (L)") # Hennig 2013 Table 2: theta_V2 = 10.0 L/70 kg
 
     # Sex effects (male relative to the female reference; applied via (1 - SEXF))
-    e_male_cl <- log(9.4 / 8.1);   label("Log-scale male sex effect on CL; applied as (1 - SEXF) (unitless)")  # derived from Hennig 2013 Table 2: log(theta_CL,male / theta_CL,female) = log(9.4 / 8.1)
-    e_male_vc <- log(25.1 / 20.1); label("Log-scale male sex effect on V1; applied as (1 - SEXF) (unitless)")  # derived from Hennig 2013 Table 2: log(theta_V1,male / theta_V1,female) = log(25.1 / 20.1)
+    cov_male_cl <- log(9.4 / 8.1);   label("Log-scale male sex effect on CL; applied as (1 - SEXF) (unitless)")  # derived from Hennig 2013 Table 2: log(theta_CL,male / theta_CL,female) = log(9.4 / 8.1)
+    cov_male_vc <- log(25.1 / 20.1); label("Log-scale male sex effect on V1; applied as (1 - SEXF) (unitless)")  # derived from Hennig 2013 Table 2: log(theta_V1,male / theta_V1,female) = log(25.1 / 20.1)
 
     # Allometric / covariate parameters
-    e_ffm_cl_q <- 0.952;  label("Allometric exponent of FFM/70 on CL and Q (unitless)")          # Hennig 2013 Table 2: theta_FFM = 0.952
-    e_age_le18 <- -0.021; label("Slope of (AGE - 18) on f_age for AGE <= 18 (1/year)")         # Hennig 2013 Table 2: theta_AGE (<18 years) = -0.021
-    e_age_gt18 <- -0.010; label("Slope of (AGE - 18) on f_age for AGE >  18 (1/year)")         # Hennig 2013 Table 2: theta_AGE (>18 years) = -0.010
-    e_scr_cl   <- 0.222;  label("Power exponent of (CREAT_REF / CREAT) on CL (unitless)")        # Hennig 2013 Table 2: theta_SCR = 0.222
+    cov_ffm_cl_q <- 0.952;  label("Allometric exponent of FFM/70 on CL and Q (unitless)")          # Hennig 2013 Table 2: theta_FFM = 0.952
+    cov_age_le18 <- -0.021; label("Slope of (AGE - 18) on f_age for AGE <= 18 (1/year)")         # Hennig 2013 Table 2: theta_AGE (<18 years) = -0.021
+    cov_age_gt18 <- -0.010; label("Slope of (AGE - 18) on f_age for AGE >  18 (1/year)")         # Hennig 2013 Table 2: theta_AGE (>18 years) = -0.010
+    cov_scr_cl   <- 0.222;  label("Power exponent of (CREAT_REF / CREAT) on CL (unitless)")        # Hennig 2013 Table 2: theta_SCR = 0.222
 
     # Inter-individual variability. Hennig 2013 Table 2 reports BSV CV% on
     # CL = 25.9 %, V1 = 15.2 %, Q2 = 41.8 %, V2 = 58.5 % with correlations
@@ -129,17 +129,17 @@ Hennig_2013_tobra <- function() {
     # AGE = 2  -> f_age = 1 + (-0.021)*(-16)         = 1.336
     # AGE = 18 -> f_age = 1
     # AGE = 70 -> f_age = 1 + (-0.010)*( 52)         = 0.480
-    f_age <- 1 + e_age_le18 * min(0, AGE - 18) + e_age_gt18 * max(0, AGE - 18)
+    f_age <- 1 + cov_age_le18 * min(0, AGE - 18) + cov_age_gt18 * max(0, AGE - 18)
 
     # Renal-function factor on CL (Hennig 2013 Eq. 5).
-    f_scr <- (CREAT_REF / CREAT)^e_scr_cl
+    f_scr <- (CREAT_REF / CREAT)^cov_scr_cl
 
     # Individual PK parameters (Hennig 2013 Eqs. 6-9). Female is the
     # reference for CL and V1; male values are recovered via the
-    # exp(e_male_*) multiplier on (1 - SEXF).
-    cl <- exp(lcl + (1 - SEXF) * e_male_cl + etalcl) * (FFM / 70)^e_ffm_cl_q * f_age * f_scr
-    vc <- exp(lvc + (1 - SEXF) * e_male_vc + etalvc) * (FFM / 70)
-    q  <- exp(lq  + etalq)                           * (FFM / 70)^e_ffm_cl_q
+    # exp(cov_male_*) multiplier on (1 - SEXF).
+    cl <- exp(lcl + (1 - SEXF) * cov_male_cl + etalcl) * (FFM / 70)^cov_ffm_cl_q * f_age * f_scr
+    vc <- exp(lvc + (1 - SEXF) * cov_male_vc + etalvc) * (FFM / 70)
+    q  <- exp(lq  + etalq)                           * (FFM / 70)^cov_ffm_cl_q
     vp <- exp(lvp + etalvp)                          * (FFM / 70)
 
     # Two-compartment IV micro-constants.

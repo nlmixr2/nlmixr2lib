@@ -119,8 +119,8 @@ Alsultan_2023_vancomycin <- function() {
     # for the effect of weight on V and Cl were fixed at 1 and 0.75"; Methods
     # "Covariates" cites Anderson & Holford. Neither appears in Table 3, which
     # lists only estimated parameters with an RSE.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on (WT / 0.93 kg) for CL (unitless)")  # Alsultan 2023 Methods "Covariates" and Results (fixed)
-    e_wt_vc <- fixed(1);    label("Allometric exponent on (WT / 0.93 kg) for V (unitless)")   # Alsultan 2023 Methods "Covariates" and Results (fixed)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on (WT / 0.93 kg) for CL (unitless)")  # Alsultan 2023 Methods "Covariates" and Results (fixed)
+    cov_wt_vc <- fixed(1);    label("Allometric exponent on (WT / 0.93 kg) for V (unitless)")   # Alsultan 2023 Methods "Covariates" and Results (fixed)
 
     # Sigmoidal Hill maturation of clearance with postmenstrual age, in WEEKS.
     # Methods "Covariates" gives the form F_PMA = PMA^hill / (PMA^hill + TMA50^hill).
@@ -130,7 +130,7 @@ Alsultan_2023_vancomycin <- function() {
     # Serum-creatinine effect on clearance. The printed Results equation uses the
     # RECIPROCAL ratio (0.6 / Scr)^0.48, so a POSITIVE exponent means clearance
     # falls as creatinine rises; this is identical to (CREAT / 0.6)^(-0.48).
-    e_creat_cl <- 0.48; label("Power exponent on (0.6 mg/dL / CREAT) for CL (unitless)")  # Alsultan 2023 Table 3 (Exponent of Scr on Cl = 0.48, RSE 19%) and Results Cl equation
+    cov_creat_cl <- 0.48; label("Power exponent on (0.6 mg/dL / CREAT) for CL (unitless)")  # Alsultan 2023 Table 3 (Exponent of Scr on Cl = 0.48, RSE 19%) and Results Cl equation
 
     # IIV. Table 3 reports "IIV V 24%" and "IIV Cl 28%" as percentages, taken as
     # the coefficient of variation of the log-normal random effect declared in
@@ -154,11 +154,11 @@ Alsultan_2023_vancomycin <- function() {
     #    creatinine 0.6 mg/dL. PAGE is in weeks for this model (see
     #    covariateData$PAGE$notes).
     maturation_cl <- PAGE^pma_hill / (PAGE^pma_hill + tmat50^pma_hill)
-    creat_cl      <- (0.6 / CREAT)^e_creat_cl
+    creat_cl      <- (0.6 / CREAT)^cov_creat_cl
 
     # 2. Individual parameters
-    cl <- exp(lcl + etalcl) * (WT / 0.93)^e_wt_cl * creat_cl * maturation_cl
-    vc <- exp(lvc + etalvc) * (WT / 0.93)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 0.93)^cov_wt_cl * creat_cl * maturation_cl
+    vc <- exp(lvc + etalvc) * (WT / 0.93)^cov_wt_vc
 
     # 3. Micro-constants
     kel <- cl / vc

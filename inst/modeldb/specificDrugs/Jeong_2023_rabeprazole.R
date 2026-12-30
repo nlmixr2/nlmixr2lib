@@ -186,8 +186,8 @@ Jeong_2023_rabeprazole <- function() {
     # Note the two forms differ: BSA is a power effect on the median-normalised
     # covariate, while sex is a LINEAR fractional effect. Writing the sex term
     # as exp(0.73 * SEXF) would give a female Tlag of 3.24 h instead of 2.70 h.
-    e_bsa_ka3   <- -1.11; label("Power exponent on (BSA / 1.75 m^2) for Ka3 (unitless)")           # Jeong 2023 Table 5: dKa3dBSA = -1.11 (SE 0.48, CV 43.24%; bootstrap median -0.95, 95% CI -1.89 to -0.01)
-    e_sexf_tlag <-  0.73; label("Fractional increase in Tlag for women, applied as 1 + e * SEXF (unitless)")  # Jeong 2023 Table 5: dTlagdGender = 0.73 (SE 0.25, CV 34.57%; bootstrap median 0.67, 95% CI 0.32-1.24)
+    cov_bsa_ka3   <- -1.11; label("Power exponent on (BSA / 1.75 m^2) for Ka3 (unitless)")           # Jeong 2023 Table 5: dKa3dBSA = -1.11 (SE 0.48, CV 43.24%; bootstrap median -0.95, 95% CI -1.89 to -0.01)
+    cov_sexf_tlag <-  0.73; label("Fractional increase in Tlag for women, applied as 1 + e * SEXF (unitless)")  # Jeong 2023 Table 5: dTlagdGender = 0.73 (SE 0.25, CV 34.57%; bootstrap median 0.67, 95% CI 0.32-1.24)
 
     # ========================================================================
     # PD. Direct-response sigmoid Emax model with baseline for intragastric pH
@@ -241,8 +241,8 @@ Jeong_2023_rabeprazole <- function() {
     # the BSA effect is a power model and the sex effect is linear.
     ka1  <- exp(lka1 + etalka1)
     ka2  <- exp(lka2 + etalka2)
-    ka3  <- exp(lka3 + etalka3) * (BSA / 1.75)^e_bsa_ka3
-    tlag <- exp(ltlag + etaltlag) * (1 + e_sexf_tlag * SEXF)
+    ka3  <- exp(lka3 + etalka3) * (BSA / 1.75)^cov_bsa_ka3
+    tlag <- exp(ltlag + etaltlag) * (1 + cov_sexf_tlag * SEXF)
     vc   <- exp(lvc + etalvc)
     cl   <- exp(lcl + etalcl)
     vp   <- exp(lvp)

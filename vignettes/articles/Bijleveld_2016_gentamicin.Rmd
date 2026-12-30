@@ -77,10 +77,10 @@ below collects them in one place for review.
 | `lvc` (log Vc per 70 kg)            | log(32.5)              | Bijleveld 2016 Table 2 Final Model column                                  |
 | `lq`  (log Q per 70 kg)             | log(2.01)              | Bijleveld 2016 Table 2 Final Model column                                  |
 | `lvp` (log Vp per 70 kg)            | log(30.3)              | Bijleveld 2016 Table 2 Final Model column                                  |
-| `e_wt_cl_q`  (allometric exp on CL, Q)  | 0.75 (fixed)       | Bijleveld 2016 Methods 'Structural model' (3/4 power, West allometry)      |
-| `e_wt_vc_vp` (allometric exp on Vc, Vp) | 1.00 (fixed)       | Bijleveld 2016 Methods 'Structural model'                                  |
-| `e_ga_cl` (power exp of GA/40 on CL)    | 3.00 (theta_CLGA)  | Bijleveld 2016 Table 2 Final Model footer                                  |
-| `e_sd5_cl` (CL multiplier for PNA > 96 h) | 1.29 (theta_SD5)  | Bijleveld 2016 Table 2 Final Model footer; Results "Pharmacokinetic model building" |
+| `cov_wt_cl_q`  (allometric exp on CL, Q)  | 0.75 (fixed)       | Bijleveld 2016 Methods 'Structural model' (3/4 power, West allometry)      |
+| `cov_wt_vc_vp` (allometric exp on Vc, Vp) | 1.00 (fixed)       | Bijleveld 2016 Methods 'Structural model'                                  |
+| `cov_ga_cl` (power exp of GA/40 on CL)    | 3.00 (theta_CLGA)  | Bijleveld 2016 Table 2 Final Model footer                                  |
+| `cov_sd5_cl` (CL multiplier for PNA > 96 h) | 1.29 (theta_SD5)  | Bijleveld 2016 Table 2 Final Model footer; Results "Pharmacokinetic model building" |
 | IIV CL (omega^2 = log(1 + 0.266^2))     | 0.06836 (26.6% CV) | Bijleveld 2016 Table 2 Final Model column                                  |
 | IIV Vc (omega^2 = log(1 + 0.408^2))     | 0.15398 (40.8% CV) | Bijleveld 2016 Table 2 Final Model column                                  |
 | IIV Vp (omega^2 = log(1 + 0.533^2))     | 0.25005 (53.3% CV) | Bijleveld 2016 Table 2 Final Model column                                  |

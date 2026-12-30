@@ -92,13 +92,13 @@ Franke_2015_oxycodone <- function() {
     # allometric value rather than estimated. V/F carries an exponent of 1,
     # written in the equation as a bare (WT/73.45) ratio and therefore coded
     # directly in model() rather than as a parameter.
-    e_wt_cl <- fixed(0.75); label("Body-weight power exponent on CL/F (unitless)")  # printed CL/F equation, '((WT/73.45)**0.75)'
+    cov_wt_cl <- fixed(0.75); label("Body-weight power exponent on CL/F (unitless)")  # printed CL/F equation, '((WT/73.45)**0.75)'
 
     # Race effect. The authors wrote theta^RACE over the 0/1/2 integer race code
     # of the Figure 4 note (White = 0, Black = 1, Asian = 2), so these are the
     # per-unit-RACE-code multipliers relative to the White reference.
-    e_race_black_cl <- 0.831; label("Multiplicative race factor per unit RACE code on CL/F (unitless)")  # Table 3 final model, 'CL/F ~ race'; same value in the printed CL/F equation
-    e_race_black_vc <- 0.827; label("Multiplicative race factor per unit RACE code on V/F (unitless)")  # Table 3 final model, 'V/F ~ race'; same value in the printed V/F equation
+    cov_race_black_cl <- 0.831; label("Multiplicative race factor per unit RACE code on CL/F (unitless)")  # Table 3 final model, 'CL/F ~ race'; same value in the printed CL/F equation
+    cov_race_black_vc <- 0.827; label("Multiplicative race factor per unit RACE code on V/F (unitless)")  # Table 3 final model, 'V/F ~ race'; same value in the printed V/F equation
 
     # IIV. Table 3 prints the variance and, in parentheses, 100*sqrt(variance),
     # which the table header labels 'CV %'. The printed pairs self-pin the
@@ -124,8 +124,8 @@ Franke_2015_oxycodone <- function() {
     raceCode <- RACE_BLACK + 2 * RACE_ASIAN
 
     # 2. Individual parameters
-    cl <- exp(lcl + etalcl) * (WT / 73.45)^e_wt_cl * e_race_black_cl^raceCode
-    vc <- exp(lvc + etalvc) * (WT / 73.45) * e_race_black_vc^raceCode
+    cl <- exp(lcl + etalcl) * (WT / 73.45)^cov_wt_cl * cov_race_black_cl^raceCode
+    vc <- exp(lvc + etalvc) * (WT / 73.45) * cov_race_black_vc^raceCode
     ka <- exp(lka + etalka)
 
     # 3. Micro-constants

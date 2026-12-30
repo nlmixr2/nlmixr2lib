@@ -71,12 +71,12 @@ Abuhelwa_2022_ketamine_madrs <- function() {
     lvp_nk <- fixed(log(339)); label("Norketamine apparent peripheral volume V2/fm at 70 kg (L)") # Table 2 'V2 norketamine/fm' = 339 L (RSE 34.2%)
 
     # Allometric exponents, fixed (Methods 'General modeling approach').
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent of WT on ketamine CL and Q (unitless)") # Methods: 'clearances scaled to the exponent of 0.75'
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent of WT on ketamine V1 and V2 (unitless)") # Methods: 'volume to 1'
-    e_wt_cl_nk <- fixed(0.75); label("Allometric exponent of WT on norketamine CL/fm (unitless)") # Methods: 'clearances scaled to the exponent of 0.75'
-    e_wt_q_nk <- fixed(0.75); label("Allometric exponent of WT on norketamine Q/fm (unitless)") # Methods: 'clearances scaled to the exponent of 0.75'
-    e_wt_vc_nk <- fixed(1); label("Allometric exponent of WT on norketamine V1/fm (unitless)") # Methods: 'volume to 1'
-    e_wt_vp_nk <- fixed(1); label("Allometric exponent of WT on norketamine V2/fm (unitless)") # Methods: 'volume to 1'
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent of WT on ketamine CL and Q (unitless)") # Methods: 'clearances scaled to the exponent of 0.75'
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent of WT on ketamine V1 and V2 (unitless)") # Methods: 'volume to 1'
+    cov_wt_cl_nk <- fixed(0.75); label("Allometric exponent of WT on norketamine CL/fm (unitless)") # Methods: 'clearances scaled to the exponent of 0.75'
+    cov_wt_q_nk <- fixed(0.75); label("Allometric exponent of WT on norketamine Q/fm (unitless)") # Methods: 'clearances scaled to the exponent of 0.75'
+    cov_wt_vc_nk <- fixed(1); label("Allometric exponent of WT on norketamine V1/fm (unitless)") # Methods: 'volume to 1'
+    cov_wt_vp_nk <- fixed(1); label("Allometric exponent of WT on norketamine V2/fm (unitless)") # Methods: 'volume to 1'
 
     # IIV: Table 2 BSV %CV = sqrt(omega2) x 100, confirmed by the supplementary
     # $OMEGA values (e.g. sqrt(0.0341) = 0.185).
@@ -114,15 +114,15 @@ Abuhelwa_2022_ketamine_madrs <- function() {
   model({
     # Individual parameters with allometric scaling to 70 kg (supplementary $PK).
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q <- exp(lq) * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
 
-    cl_nk <- exp(lcl_nk + etalcl_nk) * (WT / 70)^e_wt_cl_nk
-    vc_nk <- exp(lvc_nk + etalvc_nk) * (WT / 70)^e_wt_vc_nk
-    q_nk <- exp(lq_nk) * (WT / 70)^e_wt_q_nk
-    vp_nk <- exp(lvp_nk) * (WT / 70)^e_wt_vp_nk
+    cl_nk <- exp(lcl_nk + etalcl_nk) * (WT / 70)^cov_wt_cl_nk
+    vc_nk <- exp(lvc_nk + etalvc_nk) * (WT / 70)^cov_wt_vc_nk
+    q_nk <- exp(lq_nk) * (WT / 70)^cov_wt_q_nk
+    vp_nk <- exp(lvp_nk) * (WT / 70)^cov_wt_vp_nk
 
     kel <- cl / vc
     k12 <- q / vc

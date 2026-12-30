@@ -153,7 +153,7 @@ Wang_2026_ciprofol <- function() {
     # paper and is recovered exactly from the two V1 values that are -- see
     # covariateData$BUN$notes for the algebra -- and is corroborated by the
     # Table 4 simulation levels of 3, 5 and 7 mmol/L.
-    e_bun_vc <- -0.821;  label("Exponent of (BUN / 5 mmol/L) on the central volume V1 (unitless)")       # Wang 2026 Table 3: 'Covariate thetaBUN on V1' = -0.821 (RSE 28.6%; bootstrap median -0.834, -1.357 to -0.242)
+    cov_bun_vc <- -0.821;  label("Exponent of (BUN / 5 mmol/L) on the central volume V1 (unitless)")       # Wang 2026 Table 3: 'Covariate thetaBUN on V1' = -0.821 (RSE 28.6%; bootstrap median -0.834, -1.357 to -0.242)
 
     # Inter-individual variability (log-normal eta on the log-scale
     # parameters). Wang 2026 Table 3 reports IIV as a percentage under the
@@ -197,7 +197,7 @@ Wang_2026_ciprofol <- function() {
     # central volume only (Results, 'Population covariant analysis'); CL and
     # V3 were independent of every covariate tested.
     cl  <- exp(lcl  + etalcl) * WT
-    vc  <- exp(lvc  + etalvc) * WT * (BUN / 5)^e_bun_vc
+    vc  <- exp(lvc  + etalvc) * WT * (BUN / 5)^cov_bun_vc
     q   <- exp(lq)            * WT
     vp  <- exp(lvp)           * WT
     q2  <- exp(lq2  + etalq2) * WT

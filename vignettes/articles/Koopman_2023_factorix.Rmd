@@ -83,7 +83,7 @@ them in one place for review.
 | `lvp` (typical V2, dL)             | log(80.1)              | Koopman 2023 Table 2 (New): V2 = 80.1 dL                            |
 | Allometric exponent on CL, Q       | 0.75 (fixed)           | Koopman 2023 Table 2 (New): bodyweight exponent on CL and Q2 = 0.75 |
 | Allometric exponent on V1, V2      | 1.00 (fixed)           | Koopman 2023 Table 2 (New): bodyweight exponent on V1 and V2 = 1.00 |
-| `e_age_cl` (linear age slope, 1/y) | 0.0047                 | Koopman 2023 Table 2 (New): age exponent on CL = 0.0047             |
+| `cov_age_cl` (linear age slope, 1/y) | 0.0047                 | Koopman 2023 Table 2 (New): age exponent on CL = 0.0047             |
 | Reference body weight              | 73 kg                  | Koopman 2023 Table 2 footnote                                       |
 | Reference age                      | 15.8 years             | Koopman 2023 equations on p. 226: `(AGE - 15.8)`                    |
 | IIV block `etalcl + etalvc`        | c(0.05570, 0.03281, 0.09986) | Koopman 2023 Table 2: IIV CL = 23.6%, IIV V1 = 31.6%, corr CL:V1 = 44.0% |

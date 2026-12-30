@@ -68,11 +68,11 @@ Yin_2021b_trastuzumabDeruxtecan_ild_grade3 <- function() {
     # Yin 2021b Supplementary Table S5 footnote c (Cox model):
     # h_ILD3(t) = h_ILD3,0(t) * exp(0.0205 * Cmax intact,SS).
     # The baseline hazard h_ILD3,0(t) is nonparametric and is not encoded.
-    e_cmax_haz <- 0.0205; label("Log hazard ratio of grade 3 or worse ILD per unit of intact T-DXd steady-state Cmax (1/(ug/mL))") # Table S5 'Grade >= 3 ILD, Exposure slope' = 0.0205 (SE 0.0065)
+    cov_cmax_haz <- 0.0205; label("Log hazard ratio of grade 3 or worse ILD per unit of intact T-DXd steady-state Cmax (1/(ug/mL))") # Table S5 'Grade >= 3 ILD, Exposure slope' = 0.0205 (SE 0.0065)
   })
 
   model({
-    lhr <- e_cmax_haz * CMAX
+    lhr <- cov_cmax_haz * CMAX
     hr <- exp(lhr)
   })
 }

@@ -174,23 +174,23 @@ Kamp_2020_ketamine <- function() {
     fm_hnk <- fixed(0.70); label("Fraction of metabolised norketamine forming HNK (fraction)") # Results: fixed 30%:70% DHNK:HNK split
 
     # --- R-enantiomer covariate effects (linear, theta_i = theta_ref * (1 + theta_cov); Table 1) ---
-    e_r_cl <- 0.115; label("Fractional decrease in ketamine CL for the R-enantiomer (fraction)") # Table 1: ketamine CL 11.5% lower when R, SEE 0.58
-    e_r_cl_snk <- 0.269; label("Fractional decrease in norketamine CL for the R-enantiomer (fraction)") # Table 1: norketamine CL 26.9% lower when R, SEE 2.15
-    e_r_q_snk <- 0.221; label("Fractional decrease in norketamine Q for the R-enantiomer (fraction)") # Table 1: norketamine Q 22.1% lower when R, SEE 2.43
-    e_r_cl_sdhnk <- 0.493; label("Fractional decrease in DHNK CL for the R-enantiomer (fraction)") # Table 1: DHNK CL 49.3% lower when R, SEE 3.94
-    e_r_mtt_sdhnk <- 0.161; label("Fractional decrease in DHNK MTT for the R-enantiomer (fraction)") # Table 1: DHNK MTT 16.1% lower when R, SEE 13.36
+    cov_r_cl <- 0.115; label("Fractional decrease in ketamine CL for the R-enantiomer (fraction)") # Table 1: ketamine CL 11.5% lower when R, SEE 0.58
+    cov_r_cl_snk <- 0.269; label("Fractional decrease in norketamine CL for the R-enantiomer (fraction)") # Table 1: norketamine CL 26.9% lower when R, SEE 2.15
+    cov_r_q_snk <- 0.221; label("Fractional decrease in norketamine Q for the R-enantiomer (fraction)") # Table 1: norketamine Q 22.1% lower when R, SEE 2.43
+    cov_r_cl_sdhnk <- 0.493; label("Fractional decrease in DHNK CL for the R-enantiomer (fraction)") # Table 1: DHNK CL 49.3% lower when R, SEE 3.94
+    cov_r_mtt_sdhnk <- 0.161; label("Fractional decrease in DHNK MTT for the R-enantiomer (fraction)") # Table 1: DHNK MTT 16.1% lower when R, SEE 13.36
 
     # --- Sodium nitroprusside (SNP) covariate effects on ketamine (Table 1) ---
-    e_snp_cl <- 0.092; label("Fractional increase in ketamine CL with SNP co-infusion (fraction)") # Table 1: ketamine CL 9.2% higher with SNP, SEE 2.22
-    e_snp_q <- 0.216; label("Fractional increase in ketamine Q with SNP co-infusion (fraction)") # Table 1: ketamine Q 21.6% higher with SNP, SEE 5.18
+    cov_snp_cl <- 0.092; label("Fractional increase in ketamine CL with SNP co-infusion (fraction)") # Table 1: ketamine CL 9.2% higher with SNP, SEE 2.22
+    cov_snp_q <- 0.216; label("Fractional increase in ketamine Q with SNP co-infusion (fraction)") # Table 1: ketamine Q 21.6% higher with SNP, SEE 5.18
 
     # --- Racemic-formulation covariate effects (Table 1) ---
-    e_racemic_mtt_sdhnk <- 0.20; label("Fractional increase in DHNK MTT for racemic ketamine (fraction)") # Table 1: DHNK MTT 20% higher when racemic, SEE 12.2
-    e_racemic_q_hnk <- 1.14; label("Fractional increase in HNK Q for racemic ketamine (fraction)") # Table 1: HNK Q 114% higher when racemic, SEE 39.9
+    cov_racemic_mtt_sdhnk <- 0.20; label("Fractional increase in DHNK MTT for racemic ketamine (fraction)") # Table 1: DHNK MTT 20% higher when racemic, SEE 12.2
+    cov_racemic_q_hnk <- 1.14; label("Fractional increase in HNK Q for racemic ketamine (fraction)") # Table 1: HNK Q 114% higher when racemic, SEE 39.9
 
     # --- Allometric exponents (fixed; Methods 'Model development') ---
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent of (WT/70) on all clearances (unitless)") # Methods: CL = (WT/70)^0.75
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent of (WT/70) on all volumes (unitless)") # Methods: V = WT/70
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent of (WT/70) on all clearances (unitless)") # Methods: CL = (WT/70)^0.75
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent of (WT/70) on all volumes (unitless)") # Methods: V = WT/70
 
     # --- Inter-individual variability, omega^2 = log(1 + CV^2) from the Table 1 IIV CV% (see vignette Assumptions) ---
     etalvc ~ 0.0400 # Table 1 ketamine V1 IIV 20.2% CV
@@ -275,17 +275,17 @@ Kamp_2020_ketamine <- function() {
     iov_q_shnk <- oc1 * etaiov_q_shnk_1 + oc2 * etaiov_q_shnk_2 + oc3 * etaiov_q_shnk_3 + oc4 * etaiov_q_shnk_4
 
     # Allometric multipliers (reference 70 kg)
-    wt_cl <- (WT / 70)^e_wt_cl_q
-    wt_v <- (WT / 70)^e_wt_vc_vp
+    wt_cl <- (WT / 70)^cov_wt_cl_q
+    wt_v <- (WT / 70)^cov_wt_vc_vp
 
     # Ketamine volumes (shared by both enantiomers; no enantiomer effect on volumes)
     vc <- exp(lvc + etalvc + iov_vc) * wt_v
     vp <- exp(lvp + etalvp) * wt_v
 
     # Ketamine clearances: S = reference; SNP raises CL and Q; R lowers CL only
-    cl_s <- exp(lcl + etalcl + iov_cl) * wt_cl * (1 + e_snp_cl * CONMED_NITROPRUSSIDE)
-    cl_r <- cl_s * (1 - e_r_cl)
-    q_s <- exp(lq + etalq) * wt_cl * (1 + e_snp_q * CONMED_NITROPRUSSIDE)
+    cl_s <- exp(lcl + etalcl + iov_cl) * wt_cl * (1 + cov_snp_cl * CONMED_NITROPRUSSIDE)
+    cl_r <- cl_s * (1 - cov_r_cl)
+    q_s <- exp(lq + etalq) * wt_cl * (1 + cov_snp_q * CONMED_NITROPRUSSIDE)
     q_r <- q_s
 
     kel_s <- cl_s / vc
@@ -297,9 +297,9 @@ Kamp_2020_ketamine <- function() {
 
     # Norketamine: central volume = ketamine V1 (vc); S = reference, R lowers CL and Q
     cl_snk <- exp(lcl_snk) * wt_cl
-    cl_rnk <- cl_snk * (1 - e_r_cl_snk)
+    cl_rnk <- cl_snk * (1 - cov_r_cl_snk)
     q_snk <- exp(lq_snk + etalq_snk + iov_q_snk) * wt_cl
-    q_rnk <- q_snk * (1 - e_r_q_snk)
+    q_rnk <- q_snk * (1 - cov_r_q_snk)
     vp_snk <- exp(lvp_snk + etalvp_snk + iov_vp_snk) * wt_v
 
     kel_snk <- cl_snk / vc
@@ -317,12 +317,12 @@ Kamp_2020_ketamine <- function() {
     # DHNK: central volume = ketamine V1 (vc); S = reference, R lowers CL and MTT.
     # Racemic formulation raises MTT (both enantiomers of a racemic infusion).
     cl_sdhnk <- exp(lcl_sdhnk + etalcl_sdhnk + iov_cl_sdhnk) * wt_cl
-    cl_rdhnk <- cl_sdhnk * (1 - e_r_cl_sdhnk)
+    cl_rdhnk <- cl_sdhnk * (1 - cov_r_cl_sdhnk)
     kel_sdhnk <- cl_sdhnk / vc
     kel_rdhnk <- cl_rdhnk / vc
 
-    mtt_sdhnk <- exp(lmtt_sdhnk + etalmtt_sdhnk) * (1 + e_racemic_mtt_sdhnk * FORM_KETAMINE_RACEMIC) / 60
-    mtt_rdhnk <- mtt_sdhnk * (1 - e_r_mtt_sdhnk)
+    mtt_sdhnk <- exp(lmtt_sdhnk + etalmtt_sdhnk) * (1 + cov_racemic_mtt_sdhnk * FORM_KETAMINE_RACEMIC) / 60
+    mtt_rdhnk <- mtt_sdhnk * (1 - cov_r_mtt_sdhnk)
     # DHNK metabolic delay: one compartment, ktr = (N + 1) / MTT = 2 / MTT
     ktr_sdhnk <- 2 / mtt_sdhnk
     ktr_rdhnk <- 2 / mtt_rdhnk
@@ -330,7 +330,7 @@ Kamp_2020_ketamine <- function() {
     # HNK: central volume = ketamine V1 (vc); identical disposition for S and R
     # (only total HNK was assayed). Racemic formulation raises HNK Q.
     cl_hnk <- exp(lcl_shnk + etalcl_shnk + iov_cl_shnk) * wt_cl
-    q_hnk <- exp(lq_shnk + etalq_shnk + iov_q_shnk) * wt_cl * (1 + e_racemic_q_hnk * FORM_KETAMINE_RACEMIC)
+    q_hnk <- exp(lq_shnk + etalq_shnk + iov_q_shnk) * wt_cl * (1 + cov_racemic_q_hnk * FORM_KETAMINE_RACEMIC)
     vp_hnk <- exp(lvp_shnk) * wt_v
     kel_hnk <- cl_hnk / vc
     k12_hnk <- q_hnk / vc

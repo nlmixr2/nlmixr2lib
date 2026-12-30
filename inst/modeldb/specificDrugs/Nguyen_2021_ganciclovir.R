@@ -160,10 +160,10 @@ Nguyen_2021_ganciclovir <- function() {
     # Covariate effects. The eGFR exponent 0.763 is a non-canonical estimated
     # value; the body-weight exponents 0.75 (CL, Q) and 1 (Vc, Vp) are the
     # canonical allometric values imposed by the authors and are encoded as fixed.
-    e_crcl_cl        <- 0.763    ; label("Power exponent of eGFR on CL; reference 167 mL/min/1.73 m^2 (unitless)")   # Yang 2023 Table 3 (Nguyen 2021): (eGFR/167)^0.763
-    e_wt_cl_q        <- fixed(0.75); label("Allometric exponent of WT on CL and Q; reference 11.7 kg (unitless)")    # Yang 2023 Table 3 (Nguyen 2021): (BW/11.7)^0.75 on CL and Q
-    e_wt_vc_vp       <- fixed(1)   ; label("Allometric exponent of WT on Vc and Vp; linear, reference 11.7 kg (unitless)") # Yang 2023 Table 3 (Nguyen 2021): (BW/11.7) on Vc and Vp
-    e_dis_critill_cl <- 0.806    ; label("Multiplicative critical-illness factor on CL; non-critically-ill reference (unitless)") # Yang 2023 Table 3 (Nguyen 2021): 0.806^critically ill
+    cov_crcl_cl        <- 0.763    ; label("Power exponent of eGFR on CL; reference 167 mL/min/1.73 m^2 (unitless)")   # Yang 2023 Table 3 (Nguyen 2021): (eGFR/167)^0.763
+    cov_wt_cl_q        <- fixed(0.75); label("Allometric exponent of WT on CL and Q; reference 11.7 kg (unitless)")    # Yang 2023 Table 3 (Nguyen 2021): (BW/11.7)^0.75 on CL and Q
+    cov_wt_vc_vp       <- fixed(1)   ; label("Allometric exponent of WT on Vc and Vp; linear, reference 11.7 kg (unitless)") # Yang 2023 Table 3 (Nguyen 2021): (BW/11.7) on Vc and Vp
+    cov_dis_critill_cl <- 0.806    ; label("Multiplicative critical-illness factor on CL; non-critically-ill reference (unitless)") # Yang 2023 Table 3 (Nguyen 2021): 0.806^critically ill
 
     # Between-subject variability. Yang 2023 Methods define the reported
     # percentage as %CV = sqrt(omega^2) * 100%, i.e. omega equals the tabulated
@@ -179,11 +179,11 @@ Nguyen_2021_ganciclovir <- function() {
   model({
     # The critical-illness effect is a multiplicative power factor on the base
     # (indicator-free) clearance, so DIS_CRITILL = 0 recovers the reference value.
-    cl <- exp(lcl + etalcl) * (WT / 11.7)^e_wt_cl_q * (CRCL / 167)^e_crcl_cl *
-      e_dis_critill_cl^DIS_CRITILL
-    vc <- exp(lvc + etalvc) * (WT / 11.7)^e_wt_vc_vp
-    q  <- exp(lq)           * (WT / 11.7)^e_wt_cl_q
-    vp <- exp(lvp)          * (WT / 11.7)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 11.7)^cov_wt_cl_q * (CRCL / 167)^cov_crcl_cl *
+      cov_dis_critill_cl^DIS_CRITILL
+    vc <- exp(lvc + etalvc) * (WT / 11.7)^cov_wt_vc_vp
+    q  <- exp(lq)           * (WT / 11.7)^cov_wt_cl_q
+    vp <- exp(lvp)          * (WT / 11.7)^cov_wt_vc_vp
     ka <- exp(lka)
     fdepot <- exp(lfdepot)
 

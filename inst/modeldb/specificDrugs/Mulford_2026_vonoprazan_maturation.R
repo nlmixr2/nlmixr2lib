@@ -198,14 +198,14 @@ Mulford_2026_vonoprazan_maturation <- function() {
     lq   <- log(49.8);  label("Typical apparent distribution clearance (L/h)")                         # Table 1 Children, Q TV, RSE 4.8
     lvp  <- log(271);   label("Typical apparent peripheral volume of distribution (L)")                # Table 1 Children, Vp TV, RSE 2.2
 
-    e_dose_fdepot <- 0.290;  label("Power exponent on DOSE_VONOPRAZAN_MG/20 for relative bioavailability (unitless)") # Table 1 Children, Frel dose-effect, RSE 4.8
-    e_sexf_fdepot <- 0.351;  label("Fractional change in relative bioavailability for females (unitless)")            # Table 1 Children, Frel female-effect 35.1, RSE 10.8
-    e_sexf_ka     <- -0.490; label("Fractional change in absorption rate constant for females (unitless)")            # Table 1 Children, ka female-effect -49.0, RSE 12.9
-    e_age_ka      <- -0.693; label("Power exponent on AGE/28 for the absorption rate constant (unitless)")            # Table 1 Children, ka age-effect, RSE 10.6
-    e_day2_ka     <- -0.208; label("Fractional change in absorption rate constant on study day 2 and later (unitless)") # Table 1 Children, ka Day >1-effect -20.8, RSE 9.9
-    e_day2_cl     <- -0.115; label("Fractional change in elimination clearance on study day 2 and later (unitless)")    # Table 1 Children, CL Day >1-effect -11.5, RSE 3.5
-    e_wt_vc       <- 0.668;  label("Power exponent on WT/70 for the central volume of distribution (unitless)")       # Table 1 Children, Vc weight-effect, RSE 6.6
-    e_day2_vc     <- -0.116; label("Fractional change in central volume on study day 2 and later (unitless)")         # Table 1 Children, Vc Day >1-effect -11.6, RSE 11.4
+    cov_dose_fdepot <- 0.290;  label("Power exponent on DOSE_VONOPRAZAN_MG/20 for relative bioavailability (unitless)") # Table 1 Children, Frel dose-effect, RSE 4.8
+    cov_sexf_fdepot <- 0.351;  label("Fractional change in relative bioavailability for females (unitless)")            # Table 1 Children, Frel female-effect 35.1, RSE 10.8
+    cov_sexf_ka     <- -0.490; label("Fractional change in absorption rate constant for females (unitless)")            # Table 1 Children, ka female-effect -49.0, RSE 12.9
+    cov_age_ka      <- -0.693; label("Power exponent on AGE/28 for the absorption rate constant (unitless)")            # Table 1 Children, ka age-effect, RSE 10.6
+    cov_day2_ka     <- -0.208; label("Fractional change in absorption rate constant on study day 2 and later (unitless)") # Table 1 Children, ka Day >1-effect -20.8, RSE 9.9
+    cov_day2_cl     <- -0.115; label("Fractional change in elimination clearance on study day 2 and later (unitless)")    # Table 1 Children, CL Day >1-effect -11.5, RSE 3.5
+    cov_wt_vc       <- 0.668;  label("Power exponent on WT/70 for the central volume of distribution (unitless)")       # Table 1 Children, Vc weight-effect, RSE 6.6
+    cov_day2_vc     <- -0.116; label("Fractional change in central volume on study day 2 and later (unitless)")         # Table 1 Children, Vc Day >1-effect -11.6, RSE 11.4
 
     # Organ-maturation constants. Mulford 2026 Methods 2.4.2 takes these from
     # a generic maturation function in the cited literature (references 22 and
@@ -228,9 +228,9 @@ Mulford_2026_vonoprazan_maturation <- function() {
 
   model({
     # 1. Derived covariate terms.
-    dose_fdepot <- (DOSE_VONOPRAZAN_MG / 20)^e_dose_fdepot
-    age_ka      <- (AGE / 28)^e_age_ka
-    wt_vc       <- (WT / 70)^e_wt_vc
+    dose_fdepot <- (DOSE_VONOPRAZAN_MG / 20)^cov_dose_fdepot
+    age_ka      <- (AGE / 28)^cov_age_ka
+    wt_vc       <- (WT / 70)^cov_wt_vc
 
     #    Organ-maturation factor on clearance (Mulford 2026 Methods 2.4.2).
     #    Postmenstrual age in weeks is derived from chronological age in years
@@ -239,11 +239,11 @@ Mulford_2026_vonoprazan_maturation <- function() {
     maturation_cl <- pma_wk^pma_hill / (tmat50^pma_hill + pma_wk^pma_hill)
 
     # 2. Individual parameters. CLmat = Fmat * CL (Methods 2.4.2).
-    frel <- exp(lfdepot) * dose_fdepot * (1 + e_sexf_fdepot * SEXF)
+    frel <- exp(lfdepot) * dose_fdepot * (1 + cov_sexf_fdepot * SEXF)
     mtt  <- exp(lmtt + etalmtt)
-    ka   <- exp(lka + etalka) * (1 + e_sexf_ka * SEXF) * age_ka * (1 + e_day2_ka * DAY2)
-    cl   <- exp(lcl + etalcl) * (1 + e_day2_cl * DAY2) * maturation_cl
-    vc   <- exp(lvc + etalvc) * wt_vc * (1 + e_day2_vc * DAY2)
+    ka   <- exp(lka + etalka) * (1 + cov_sexf_ka * SEXF) * age_ka * (1 + cov_day2_ka * DAY2)
+    cl   <- exp(lcl + etalcl) * (1 + cov_day2_cl * DAY2) * maturation_cl
+    vc   <- exp(lvc + etalvc) * wt_vc * (1 + cov_day2_vc * DAY2)
     q    <- exp(lq)
     vp   <- exp(lvp)
 

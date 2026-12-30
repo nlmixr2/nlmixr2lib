@@ -34,7 +34,7 @@ PerezRuixo_2020_esketamine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (non-Asian)",
-      notes = "Multiplicative factor e_asian_kel = 0.36 on the esketamine hepatic elimination rate constant kel (Table 3: 'Asian on kel = 0.36'; 64.0% decrease in kel for Asian subjects), and a separate multiplicative factor e_asian_CLn = 0.81 on the noresketamine apparent clearance CLn/F (Table 3: 'Asian on CLn/F = 0.81'; 19.4% decrease). Both effects are multiplicative on the linear parameter scale. Per Table 2, 112 of 820 subjects (13.7%) were Asian (72 Japanese + 40 non-Japanese Asian).",
+      notes = "Multiplicative factor cov_asian_kel = 0.36 on the esketamine hepatic elimination rate constant kel (Table 3: 'Asian on kel = 0.36'; 64.0% decrease in kel for Asian subjects), and a separate multiplicative factor cov_asian_CLn = 0.81 on the noresketamine apparent clearance CLn/F (Table 3: 'Asian on CLn/F = 0.81'; 19.4% decrease). Both effects are multiplicative on the linear parameter scale. Per Table 2, 112 of 820 subjects (13.7%) were Asian (72 Japanese + 40 non-Japanese Asian).",
       source_name = "RACE_ASIAN"
     ),
     RACE_JAPANESE = list(
@@ -42,7 +42,7 @@ PerezRuixo_2020_esketamine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (non-Japanese, including Asian non-Japanese)",
-      notes = "Multiplicative factor e_japanese_FRn = 1.34 on the per-spray fraction of nasal dose absorbed via the nasal cavity (Table 3: 'Japanese on FRn = 1.34'; 34% increase). Applied on the linear FRn scale per the abstract text and Results Section. Per Table 2, 72 of 820 subjects (8.8%) were Japanese (out of 112 Asian subjects). Distinct from RACE_ASIAN: a Japanese subject has both RACE_ASIAN = 1 AND RACE_JAPANESE = 1.",
+      notes = "Multiplicative factor cov_japanese_FRn = 1.34 on the per-spray fraction of nasal dose absorbed via the nasal cavity (Table 3: 'Japanese on FRn = 1.34'; 34% increase). Applied on the linear FRn scale per the abstract text and Results Section. Per Table 2, 72 of 820 subjects (8.8%) were Japanese (out of 112 Asian subjects). Distinct from RACE_ASIAN: a Japanese subject has both RACE_ASIAN = 1 AND RACE_JAPANESE = 1.",
       source_name = "RACE_JAPANESE"
     ),
     AGE = list(
@@ -50,7 +50,7 @@ PerezRuixo_2020_esketamine <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Piecewise-linear additive effect on hepatic blood flow Qh: Qh decreases by 2.19 L/h per year of age above 60 (Table 3: 'Age on Qh = -2.19 L/year'; equivalent to 21.9 L/h per decade). For AGE <= 60 the effect is zero. Encoded as Qh = exp(lqh + etalqh) - e_age_qh * max(0, AGE - 60). Per Table 2, AGE range 18-86 years, median 45.",
+      notes = "Piecewise-linear additive effect on hepatic blood flow Qh: Qh decreases by 2.19 L/h per year of age above 60 (Table 3: 'Age on Qh = -2.19 L/year'; equivalent to 21.9 L/h per decade). For AGE <= 60 the effect is zero. Encoded as Qh = exp(lqh + etalqh) - cov_age_qh * max(0, AGE - 60). Per Table 2, AGE range 18-86 years, median 45.",
       source_name = "AGE"
     )
   )
@@ -146,7 +146,7 @@ PerezRuixo_2020_esketamine <- function() {
     #       order with duration Dpo and rate ka_po and bioavailability Fgut).
     # Section 2.3 of Perez-Ruixo 2020 and Fig. 1 describe the structure.
     logitfrn       <- log(0.54 / (1 - 0.54));  label("Logit-transformed per-spray fraction of nasal dose absorbed via nasal cavity; FRn = 0.54 (unitless)")  # Table 3: FRn = 0.54
-    e_japanese_FRn <- 1.34;                    label("Multiplicative factor on FRn for Japanese race (unitless)")                                              # Table 3: Japanese on FRn = 1.34
+    cov_japanese_FRn <- 1.34;                    label("Multiplicative factor on FRn for Japanese race (unitless)")                                              # Table 3: Japanese on FRn = 1.34
     dose_frn_effect <- 0.62;                   label("Per-spray FRn reduction factor for the second and subsequent 28-mg sprays of a single nasal dose (unitless)") # Table 3: Dose on FRn = 0.62 (38% decrease for subsequent 28-mg sprays). NOT applied dynamically in this model() block; consumers simulating multi-spray doses (56, 84, 112 mg) must compute the per-dose effective FRn externally and either set N sequential single-spray events or override logitFRn via params (see vignette).
     lka_n          <- log(2.93);               label("Esketamine nasal-cavity first-order absorption rate constant ka_n (1/h)")     # Table 3: ka_n = 2.93 L/h (table units typo; rate constants have units 1/h)
     ldsw           <- log(0.53);               label("Zero-order absorption duration of the swallowed nasal portion Dsw (h)")        # Table 3: Dsw = 0.53 h
@@ -168,10 +168,10 @@ PerezRuixo_2020_esketamine <- function() {
     lq2            <- log(37.6);               label("Esketamine inter-compartmental clearance Q2 to peripheral2 (L/h)")  # Table 3: Q2 = 37.6 L/h
     lvp2           <- log(417);                label("Esketamine deep peripheral volume of distribution Vp2 (L)")       # Table 3: Vp2 = 417 L
     lq_liver            <- log(151);                label("Esketamine hepatic blood flow Qh (L/h)")                          # Table 3: Qh = 151 L/h
-    e_age_qh       <- 2.19;                    label("Linear decrement of Qh per year of age above 60 (L/h/year)")      # Table 3: Age on Qh = -2.19 L/year (applied only for AGE > 60)
+    cov_age_qh       <- 2.19;                    label("Linear decrement of Qh per year of age above 60 (L/h/year)")      # Table 3: Age on Qh = -2.19 L/year (applied only for AGE > 60)
     lv_hepatoportal            <- log(101);                label("Esketamine hepato-portal volume of distribution Vh (L)")          # Table 3: Vh = 101 L
     lkel           <- log(1.11);               label("Esketamine hepatic elimination rate constant kel to other metabolites (1/h)")  # Table 3: kel = 1.11 L/h (table units typo; rate constants have units 1/h)
-    e_asian_kel    <- 0.36;                    label("Multiplicative factor on kel for Asian race (unitless)")                          # Table 3: Asian on kel = 0.36 (64.0% decrease)
+    cov_asian_kel    <- 0.36;                    label("Multiplicative factor on kel for Asian race (unitless)")                          # Table 3: Asian on kel = 0.36 (64.0% decrease)
     lkmet          <- log(2.77);               label("Esketamine hepatic rate constant of metabolism to noresketamine kmet (1/h)")     # Table 3: kmet = 2.77 L/h (table units typo; rate constants have units 1/h)
 
     # ------------------- Noresketamine (apparent) ----------------------------
@@ -187,7 +187,7 @@ PerezRuixo_2020_esketamine <- function() {
     # constants). See Methods Section 2.3 of Perez-Ruixo 2020 for derivation.
     lvcn           <- log(70.0);               label("Noresketamine apparent central volume of distribution Vcn/F (L)")       # Table 3: Vcn/F = 70.0 L
     lcln           <- log(38.0);               label("Noresketamine apparent clearance CLn/F (L/h)")                          # Table 3: CLn/F = 38.0 L/h
-    e_asian_CLn    <- 0.81;                    label("Multiplicative factor on CLn/F for Asian race (unitless)")              # Table 3: Asian on CLn/F = 0.81 (19.4% decrease)
+    cov_asian_CLn    <- 0.81;                    label("Multiplicative factor on CLn/F for Asian race (unitless)")              # Table 3: Asian on CLn/F = 0.81 (19.4% decrease)
     lvpn           <- log(115);                label("Noresketamine apparent peripheral volume of distribution Vpn/F (L)")    # Table 3: Vpn/F = 115 L
     lq3            <- log(26.1);               label("Noresketamine apparent inter-compartmental clearance Q3/F (L/h)")       # Table 3: Q3/F = 26.1 L/h
 
@@ -246,7 +246,7 @@ PerezRuixo_2020_esketamine <- function() {
     #   FRn_effective = FRn * (1 + (N_sprays - 1) * dose_FRn_effect) / N_sprays
     FRn_logit <- logitfrn + etalogitfrn
     FRn_per_spray <- expit(FRn_logit)
-    FRn <- FRn_per_spray * (e_japanese_FRn ^ RACE_JAPANESE)
+    FRn <- FRn_per_spray * (cov_japanese_FRn ^ RACE_JAPANESE)
     dose_FRn_effect_export <- dose_frn_effect  # documented in ini(); not applied dynamically
 
     # -------- Individual structural parameters -------------------------------
@@ -261,12 +261,12 @@ PerezRuixo_2020_esketamine <- function() {
     Vp     <- exp(lvp     + etalvp)
     Q2     <- exp(lq2)
     Vp2    <- exp(lvp2)
-    Qh     <- (exp(lq_liver) - e_age_qh * max(0, AGE - 60)) * exp(etalq_liver)
+    Qh     <- (exp(lq_liver) - cov_age_qh * max(0, AGE - 60)) * exp(etalq_liver)
     Vh     <- exp(lv_hepatoportal     + etalv_hepatoportal)
-    kel    <- exp(lkel    + etalkel)  * (e_asian_kel ^ RACE_ASIAN)
+    kel    <- exp(lkel    + etalkel)  * (cov_asian_kel ^ RACE_ASIAN)
     kmet   <- exp(lkmet   + etalkmet)
     Vcn    <- exp(lvcn    + etalvcn)
-    CLn    <- exp(lcln    + etalcln)  * (e_asian_CLn ^ RACE_ASIAN)
+    CLn    <- exp(lcln    + etalcln)  * (cov_asian_CLn ^ RACE_ASIAN)
     Vpn    <- exp(lvpn)
     Q3     <- exp(lq3)
 
@@ -351,7 +351,7 @@ PerezRuixo_2020_esketamine <- function() {
     # dependent factor that ranges ~1.38-1.56 (NOT a single constant). The
     # baseline (non-Asian) value 1/F_met = (k_el + k_met)/k_met = 3.88/2.77
     # = 1.40 describes the Caucasian strata's central tendency, but F_met is
-    # covariate-dependent (k_el carries the Asian effect e_asian_kel = 0.36),
+    # covariate-dependent (k_el carries the Asian effect cov_asian_kel = 0.36),
     # so 1/F_met explains the discrepancy only partially -- the Asian strata
     # over-predict MORE (~1.44-1.56) even though their algebraic 1/F_met is
     # smaller (1.14). Alan Maloney independently encountered the same

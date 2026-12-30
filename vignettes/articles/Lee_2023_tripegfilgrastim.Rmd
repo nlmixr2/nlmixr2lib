@@ -135,8 +135,8 @@ below is computed from the model file's own `ini()` values.
 ```{r covariate-check}
 th <- mod$theta
 
-ksc_rel <- function(age) (age / 18) ^ th[["e_age_ksc"]]
-kp_at   <- function(neut) exp(th[["lkp"]]) * exp(th[["e_neut_kp"]] * neut / 2106)
+ksc_rel <- function(age) (age / 18) ^ th[["cov_age_ksc"]]
+kp_at   <- function(neut) exp(th[["lkp"]]) * exp(th[["cov_neut_kp"]] * neut / 2106)
 
 covariate_check <- tibble::tibble(
   `Paper claim` = c(
@@ -154,11 +154,11 @@ covariate_check <- tibble::tibble(
     sprintf("%.2f-fold", ksc_rel(2)),
     sprintf("%.2f-fold", ksc_rel(6)),
     sprintf("%.1f%% lower", 100 * (1 - ksc_rel(30))),
-    sprintf("%.2f-fold", 2 ^ th[["e_wt_kint"]]),
+    sprintf("%.2f-fold", 2 ^ th[["cov_wt_kint"]]),
     sprintf("%.1f L vs %.1f L",
-            exp(th[["lvd"]] + th[["e_hv_vd"]]), exp(th[["lvd"]])),
+            exp(th[["lvd"]] + th[["cov_hv_vd"]]), exp(th[["lvd"]])),
     sprintf("%.0f%% lower",
-            100 * (1 - exp(th[["lkd"]]) / exp(th[["lkd"]] + th[["e_hv_kd"]]))),
+            100 * (1 - exp(th[["lkd"]]) / exp(th[["lkd"]] + th[["cov_hv_kd"]]))),
     sprintf("%.3f ug/L/h", kp_at(500)),
     sprintf("%.3f ug/L/h", kp_at(1500)),
     sprintf("%.2f-fold", kp_at(4000) / kp_at(1500))
@@ -696,7 +696,7 @@ hv_adult <- rxode2::rxSolve(
 # Guard: the typical-value solve must reproduce the structural typical Vd/F.
 stopifnot(isTRUE(all.equal(
   unique(round(hv_adult$vd, 6)),
-  round(exp(th[["lvd"]] + th[["e_hv_vd"]]), 6)
+  round(exp(th[["lvd"]] + th[["cov_hv_vd"]]), 6)
 )))
 
 anc_bl <- hv_adult$ANC[1]

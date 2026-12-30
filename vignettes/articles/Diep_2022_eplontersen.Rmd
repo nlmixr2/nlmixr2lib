@@ -93,7 +93,7 @@ concentrations are in mg/dL; time is in hours.
 | IIV%BL  = 31.8% CV   | omega^2 = log(0.318^2 + 1) = 0.09633 | Diep 2022 Table 3 |
 | IIV%kout = 46.2% CV  | omega^2 = log(0.462^2 + 1) = 0.19346 | Diep 2022 Table 3 |
 | IIV%IC50 = 82.9% CV  | omega^2 = log(0.829^2 + 1) = 0.52309 | Diep 2022 Table 3 |
-| Residual on Cc       | proportional, sqrt(0.0851) = 0.2917 (sigma^2_add on log-transformed PK = 0.0851) | Diep 2022 Table 2 |
+| Residual on Cc       | lognormal, sqrt(0.0851) = 0.2917 (sigma^2_add on log-transformed PK = 0.0851)    | Diep 2022 Table 2 |
 | Residual on ttr      | proportional, sqrt(0.0368) = 0.1918 (sigma^2_prop on linear TTR = 0.0368)         | Diep 2022 Table 3 |
 
 # Covariate column naming

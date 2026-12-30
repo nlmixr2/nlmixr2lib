@@ -98,11 +98,11 @@ Wang_2020_lanadelumab <- function() {
     lvc <- log(12.8)
     label("Apparent volume of distribution V/F for a 70 kg subject (L)") # Table S11 'V/F (L)' = 12.8
 
-    e_wt_cl <- 0.891
+    cov_wt_cl <- 0.891
     label("Power exponent of WT/70 on CL/F (unitless)") # Table S11 'CL/F x Weight (WT/70)' = 0.891
-    e_wt_vc <- 0.717
+    cov_wt_vc <- 0.717
     label("Power exponent of WT/70 on V/F (unitless)") # Table S11 'V/F x Weight (WT/70)' = 0.717
-    e_dis_healthy_cl <- 0.870
+    cov_dis_healthy_cl <- 0.870
     label("Multiplicative factor on CL/F for healthy volunteers (unitless)") # Table S11 'x If Healthy Subjects' = 0.870
 
     # Table S11 prints the PopPK IIV as 'IIV(%)' (29.6, 31.7, 29.6), the main
@@ -126,7 +126,7 @@ Wang_2020_lanadelumab <- function() {
     # ------------------------------------------------------------------
     lkin <- log(11.8)
     label("Zero-order cHMWK formation rate Kin in patients with HAE, as % cleaved HMWK (%/h)") # Table S17 'Kin (%/h)' = 11.8
-    e_dis_healthy_kin <- 0.209
+    cov_dis_healthy_kin <- 0.209
     label("Multiplicative factor on Kin for healthy subjects (unitless)") # Table S17 'If Healthy' = x 0.209
     lkout <- log(0.367)
     label("First-order cHMWK degradation rate constant Kout (1/h)") # Table S17 'Kout (1/h)' = 0.367
@@ -153,12 +153,12 @@ Wang_2020_lanadelumab <- function() {
   model({
     # PopPK
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * e_dis_healthy_cl^DIS_HEALTHY
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * cov_dis_healthy_cl^DIS_HEALTHY
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     kel <- cl / vc
 
     # cHMWK turnover
-    kin <- exp(lkin + etalkin) * e_dis_healthy_kin^DIS_HEALTHY
+    kin <- exp(lkin + etalkin) * cov_dis_healthy_kin^DIS_HEALTHY
     kout <- exp(lkout + etalkout)
     imax <- exp(limax + etalimax)
     ic50 <- exp(lic50)

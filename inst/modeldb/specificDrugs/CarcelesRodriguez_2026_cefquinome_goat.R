@@ -80,7 +80,7 @@ CarcelesRodriguez_2026_cefquinome_goat <- function() {
     # standard deviations of the random effects from Table S2.
     logitfdepot <- log(0.46 / (1 - 0.46)); label("Logit of subcutaneous bioavailability (unitless)") # Table 1 F = 0.46; Table S2 F_pop = 0.46
     lra <- log(0.53); label("Weibull absorption rate scaler ra, conventional SC (1/h)") # Table 1 ka = 0.53 1/h; Table S2 ka_pop = 0.53
-    e_form_la_ra <- -1.93; label("Long-acting formulation effect on log(ra) (unitless)") # Table 1 beta_ka = -1.93; Table S2 beta_ka_tFORMULATION_G_C = -1.93
+    cov_form_la_ra <- -1.93; label("Long-acting formulation effect on log(ra) (unitless)") # Table 1 beta_ka = -1.93; Table S2 beta_ka_tFORMULATION_G_C = -1.93
     lgam1 <- log(1.05); label("Weibull absorption shape gam1, both SC formulations (unitless)") # Table 1 gamma = 1.05; Table S2 gamma_pop = 1.05
     lcl <- log(0.12); label("Clearance of unbound drug (L/h/kg)") # Table 1 Cl = 0.12 L/h/kg
     lvc <- log(0.12); label("Central volume V1, referenced to total concentration (L/kg)") # Table 1 V1 = 0.12 L/kg
@@ -122,7 +122,7 @@ CarcelesRodriguez_2026_cefquinome_goat <- function() {
     # Monolix logit-normal bioavailability and Equation 6 covariate form
     logitf_ind <- logitfdepot + etalogitfdepot + iov_fdepot
     fdepot <- expit(logitf_ind)
-    ra <- exp(lra + etalra + iov_ra + e_form_la_ra * FORM_CEFQUINOME_LA)
+    ra <- exp(lra + etalra + iov_ra + cov_form_la_ra * FORM_CEFQUINOME_LA)
     gam1 <- exp(lgam1 + etalgam1 + iov_gam1)
     cl <- exp(lcl + etalcl)
     vc <- exp(lvc + etalvc)

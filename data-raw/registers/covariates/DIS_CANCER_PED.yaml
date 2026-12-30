@@ -31,7 +31,7 @@ notes: 'Use `DIS_CANCER_PED` rather than `DIS_CANCER` whenever the source paper'
   is the pooled pediatric non-oncology admissions cohort; de Alwis 1998 complement
   is the paediatric general-anaesthesia sub-cohort plus all non-paediatric subjects).
   Scope: specific because the complement is paper-defined. Covariate-effect parameters
-  drop the `DIS_` prefix per the existing `DIS_CANCER` -> `e_cancer_*` convention
-  (Yang 2024); use `e_cancer_ped_<param>`.'
+  drop the `DIS_` prefix per the existing `DIS_CANCER` -> `cov_cancer_*` convention
+  (Yang 2024); use `cov_cancer_ped_<param>`.'
 gloss: canonical for pediatric oncology cohort indicator
 section: Disease state (cross-population indicators)

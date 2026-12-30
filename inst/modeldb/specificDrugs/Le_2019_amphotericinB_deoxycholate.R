@@ -52,7 +52,7 @@ Le_2019_amphotericinB_deoxycholate <- function() {
     # compared in the vignette.
     lcl <- log(0.320)
     label("Clearance intercept of the linear CL-versus-weight relation (L/h)") # Le 2019 Table 3, 'Intercept (liters/h)' mean = 0.320 (median 0.069, SD 0.430)
-    e_wt_cl <- 0.048
+    cov_wt_cl <- 0.048
     label("Body-weight slope of the linear CL-versus-weight relation (L/h/kg)") # Le 2019 Table 3, 'Slope' mean = 0.048 (median 0.049, SD 0.018); units L/h/kg per the Table 3 footnote
     lvc <- log(23.907)
     label("Central volume of distribution (L)") # Le 2019 Table 3, 'Vc (liters)' mean = 23.907 (median 22.650, SD 13.836)
@@ -78,7 +78,7 @@ Le_2019_amphotericinB_deoxycholate <- function() {
     # omega^2 = log(1 + (SD / mean)^2), carrying the mean as the log-normal
     # median. No correlations are published.
     etalcl ~ 1.03164 # Table 3, 'Intercept' SD 0.430 on mean 0.320 -> log(1 + (0.430/0.320)^2)
-    etae_wt_cl ~ 0.131576 # Table 3, 'Slope' SD 0.018 on mean 0.048 -> log(1 + (0.018/0.048)^2)
+    etacov_wt_cl ~ 0.131576 # Table 3, 'Slope' SD 0.018 on mean 0.048 -> log(1 + (0.018/0.048)^2)
     etalvc ~ 0.288889 # Table 3, 'Vc' SD 13.836 on mean 23.907 -> log(1 + (13.836/23.907)^2)
     etalk12 ~ 1.10801 # Table 3, 'Kcp' SD 12.812 on mean 8.996 -> log(1 + (12.812/8.996)^2)
     etalk21 ~ 1.51901 # Table 3, 'Kpc' SD 8.003 on mean 4.237 -> log(1 + (8.003/4.237)^2)
@@ -107,7 +107,7 @@ Le_2019_amphotericinB_deoxycholate <- function() {
     # Final PK model: CL = int + slope * weight. In a nonparametric fit both
     # the intercept and the slope are subject-level parameters, so each
     # carries its own log-normal eta.
-    wt_cl <- e_wt_cl * exp(etae_wt_cl)
+    wt_cl <- cov_wt_cl * exp(etacov_wt_cl)
     cl <- exp(lcl + etalcl) + wt_cl * WT
     vc <- exp(lvc + etalvc)
     k12 <- exp(lk12 + etalk12)

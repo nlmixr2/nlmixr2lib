@@ -190,19 +190,19 @@ Gracia_2025_cr51edta_tc99mdtpa <- function() {
 
     # Covariate effects on CL -- power form, Table 2 CL equation, inherited
     # from the CYSPED equation and re-estimated on the pooled 59 children.
-    e_creat_cl <- -0.568
+    cov_creat_cl <- -0.568
     label("Power exponent on serum creatinine (CREAT/42.25) for CL (unitless)")  # Gracia 2025 Table 2: theta3 = -0.568 +/- 0.156
-    e_cysc_cl <- -0.295
+    cov_cysc_cl <- -0.295
     label("Power exponent on plasma cystatin C (CYSC/0.7738) for CL (unitless)")  # Gracia 2025 Table 2: theta4 = -0.295 +/- 0.168
-    e_wt_cl <- 1.06
+    cov_wt_cl <- 1.06
     label("Power exponent on body weight (WT/35.70) for CL (unitless)")  # Gracia 2025 Table 2: theta5 = +1.06 +/- 0.145
 
     # Tracer effect. Entered exactly in the paper's printed multiplicative
     # form (1 - theta * TRACER_TC99M_DTPA), so the SIGN convention is the
     # paper's: a NEGATIVE theta raises the 99mTc-DTPA value.
-    e_tracer_tc99m_dtpa_cl <- -0.009
+    cov_tracer_tc99m_dtpa_cl <- -0.009
     label("99mTc-DTPA-vs-51Cr-EDTA effect on CL, applied as (1 - theta * TRACER_TC99M_DTPA) (unitless)")  # Gracia 2025 Table 2: theta6 = -0.009 +/- 0.114
-    e_tracer_tc99m_dtpa_vc <- 0.017
+    cov_tracer_tc99m_dtpa_vc <- 0.017
     label("99mTc-DTPA-vs-51Cr-EDTA effect on V, applied as (1 - theta * TRACER_TC99M_DTPA) (unitless)")  # Gracia 2025 Table 2: theta8 = +0.017 +/- 0.143
 
     # Inter-individual variability. Gracia 2025 Methods reports CV% for the
@@ -252,12 +252,12 @@ Gracia_2025_cr51edta_tc99mdtpa <- function() {
     #          (BW/35.70)^theta5 * (1 - theta6 * MES)
     #   TVV  = theta7 * BW * (1 - theta8 * MES)
     cl <- exp(lcl + etalcl + iov_cl) *
-      (CREAT / 42.25)^e_creat_cl *
-      (CYSC / 0.7738)^e_cysc_cl *
-      (WT / 35.70)^e_wt_cl *
-      (1 - e_tracer_tc99m_dtpa_cl * TRACER_TC99M_DTPA)
+      (CREAT / 42.25)^cov_creat_cl *
+      (CYSC / 0.7738)^cov_cysc_cl *
+      (WT / 35.70)^cov_wt_cl *
+      (1 - cov_tracer_tc99m_dtpa_cl * TRACER_TC99M_DTPA)
     vc <- exp(lvc + etalvc) * WT *
-      (1 - e_tracer_tc99m_dtpa_vc * TRACER_TC99M_DTPA)
+      (1 - cov_tracer_tc99m_dtpa_vc * TRACER_TC99M_DTPA)
 
     kel <- cl / vc
 

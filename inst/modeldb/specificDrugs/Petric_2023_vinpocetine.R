@@ -85,15 +85,15 @@ Petric_2023_vinpocetine <- function() {
 
     # Formulation covariate effects on Tk0 (log-scale, Monolix beta
     # convention). Ultra Vinca SR = reference (beta = 0).
-    e_form_ir_ld1  <- -0.40; label("Log-additive effect of Cavinton immediate-release tablet on Tk0 (unitless)")  # Petric 2023 Table 1 beta_Tk0_Formulation#2 = -0.4, RSE 29.0 %
-    e_form_sol_ld1 <- -0.68; label("Log-additive effect of the 10 mg / 5 mL oral solution on Tk0 (unitless)")    # Petric 2023 Table 1 beta_Tk0_Formulation#3 = -0.68, RSE 18.5 %
+    cov_form_ir_ld1  <- -0.40; label("Log-additive effect of Cavinton immediate-release tablet on Tk0 (unitless)")  # Petric 2023 Table 1 beta_Tk0_Formulation#2 = -0.4, RSE 29.0 %
+    cov_form_sol_ld1 <- -0.68; label("Log-additive effect of the 10 mg / 5 mL oral solution on Tk0 (unitless)")    # Petric 2023 Table 1 beta_Tk0_Formulation#3 = -0.68, RSE 18.5 %
 
     # Formulation covariate effects on V1/F (log-scale, Monolix beta
     # convention). Because CL/F does not vary with formulation but V1/F
     # does, these coefficients absorb the between-formulation differences
     # in vinpocetine bioavailability and vinpocetine-to-AVA conversion.
-    e_form_ir_lvc  <- -1.26; label("Log-additive effect of Cavinton immediate-release tablet on V1/F (unitless)")  # Petric 2023 Table 1 beta_V1/F_Formulation#2 = -1.26, RSE 5.44 %
-    e_form_sol_lvc <- -1.24; label("Log-additive effect of the 10 mg / 5 mL oral solution on V1/F (unitless)")    # Petric 2023 Table 1 beta_V1/F_Formulation#3 = -1.24, RSE 5.71 %
+    cov_form_ir_lvc  <- -1.26; label("Log-additive effect of Cavinton immediate-release tablet on V1/F (unitless)")  # Petric 2023 Table 1 beta_V1/F_Formulation#2 = -1.26, RSE 5.44 %
+    cov_form_sol_lvc <- -1.24; label("Log-additive effect of the 10 mg / 5 mL oral solution on V1/F (unitless)")    # Petric 2023 Table 1 beta_V1/F_Formulation#3 = -1.24, RSE 5.71 %
 
     # ------------------------------------------------------------------
     # IIV -- Petric 2023 Table 1 "Standard Deviation of the Random Effects
@@ -135,12 +135,12 @@ Petric_2023_vinpocetine <- function() {
     # ------------------------------------------------------------------
     tlag <- exp(ltlag + etaltlag)
     d1   <- exp(ld1   + etald1  +
-                e_form_ir_ld1  * FORM_VINP_IR +
-                e_form_sol_ld1 * FORM_SOLUTION)
+                cov_form_ir_ld1  * FORM_VINP_IR +
+                cov_form_sol_ld1 * FORM_SOLUTION)
     cl   <- exp(lcl   + etalcl)
     vc   <- exp(lvc   + etalvc  +
-                e_form_ir_lvc  * FORM_VINP_IR +
-                e_form_sol_lvc * FORM_SOLUTION)
+                cov_form_ir_lvc  * FORM_VINP_IR +
+                cov_form_sol_lvc * FORM_SOLUTION)
     q    <- exp(lq    + etalq)
     vp   <- exp(lvp   + etalvp)
 

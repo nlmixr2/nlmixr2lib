@@ -169,19 +169,19 @@ Zvada_2010_rifapentine <- function() {
     # is TVF = 1 * (1 + sum of per-meal fractional changes), so the four
     # coefficients below are the per-meal RXF terms.
     # =========================================================================
-    e_meal_a_fdepot <- 0.857
+    cov_meal_a_fdepot <- 0.857
     label("Fractional increase in rifapentine F for meal A vs fasted (unitless)")
     # Zvada 2010 Table 3 'Meal A: +85.7%' (RSE 20.1%). High-fat English breakfast.
 
-    e_meal_b_fdepot <- 0.327
+    cov_meal_b_fdepot <- 0.327
     label("Fractional increase in rifapentine F for meal B vs fasted (unitless)")
     # Zvada 2010 Table 3 'Meal B: +32.7%' (RSE 40.4%). Low-fat bulky maize porridge.
 
-    e_meal_c_fdepot <- 0.457
+    cov_meal_c_fdepot <- 0.457
     label("Fractional increase in rifapentine F for meal C vs fasted (unitless)")
     # Zvada 2010 Table 3 'Meal C: +45.7%' (RSE 29.3%). High-fat bulky maize porridge with lard.
 
-    e_meal_d_fdepot <- 0.489
+    cov_meal_d_fdepot <- 0.489
     label("Fractional increase in rifapentine F for meal D vs fasted (unitless)")
     # Zvada 2010 Table 3 'Meal D: +48.9%' (RSE 30.7%). Low-fat high-fluid chicken noodle soup.
 
@@ -303,10 +303,10 @@ Zvada_2010_rifapentine <- function() {
     #    at 1 under fasting. The individual fdepot multiplies the typical-F
     #    expression by exp(etalfdepot).
     # -----------------------------------------------------------------------
-    rxf <- e_meal_a_fdepot * MEAL_A +
-           e_meal_b_fdepot * MEAL_B +
-           e_meal_c_fdepot * MEAL_C +
-           e_meal_d_fdepot * MEAL_D
+    rxf <- cov_meal_a_fdepot * MEAL_A +
+           cov_meal_b_fdepot * MEAL_B +
+           cov_meal_c_fdepot * MEAL_C +
+           cov_meal_d_fdepot * MEAL_D
     fdepot <- exp(lfdepot + etalfdepot) * (1 + rxf)
 
     # -----------------------------------------------------------------------

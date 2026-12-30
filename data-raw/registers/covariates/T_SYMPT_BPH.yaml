@@ -16,7 +16,7 @@ source_aliases:
     (duration of symptoms)''.'
   from: bullet
 example_models: DAgate_2020_bph_ipss_mbma.R
-notes: 'Reference: enters as a centred linear term `1 + e_t_sympt_bph_<param> * (T_SYMPT_BPH
+notes: 'Reference: enters as a centred linear term `1 + cov_t_sympt_bph_<param> * (T_SYMPT_BPH
   - <ref>)`. Reference value observed: 4 years (D''Agate 2020 pooled-population median).
   Member of the auto-approved `T_<event>` family (sibling of `T_DIAG_DIAB`, `T_DIAG_CANCER`,
   `T_MOTORCOMPL`). The D''Agate 2020 Supporting Information labels the column ''duration

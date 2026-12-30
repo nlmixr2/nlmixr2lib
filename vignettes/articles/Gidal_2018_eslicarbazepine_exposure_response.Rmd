@@ -153,14 +153,14 @@ Appendix S1 of Gidal 2018; the main article contains no parameter tables.
 | `lka` (ka) | 2.34 1/h (9.6% SEM) | Table S-2 |
 | `lcl` (CL/F) | 2.43 L/h (1.3% SEM) | Table S-2, Eq. E-1 |
 | `lvc` (V/F) | 61.3 L (2.0% SEM) | Table S-2, Eq. E-2 |
-| `e_dose_cbz_mgd_cl` | 1.08 L/h at CBZ 800 mg/day (5.4% SEM) | Table S-2, Eq. E-1 |
-| `e_dose_cbz_mgd_cl_pow` | 0.411 (35.8% SEM) | Table S-2, Eq. E-1 |
-| `e_pblike_cl` | 1.24 L/h (6.7% SEM) | Table S-2, Eq. E-1 |
-| `e_wt_cl` | 0.0132 L/h/kg (24.0% SEM) | Table S-2, Eq. E-1 |
-| `e_crcl_cl` | 0.195 (33.9% SEM) | Table S-2, Eq. E-1 |
-| `e_sexf_vc` | -9.9 L (18.2% SEM) | Table S-2, Eq. E-2 |
-| `e_pblike_vc` | 12.0 L (30.3% SEM) | Table S-2, Eq. E-2 |
-| `e_wt_vc` | 0.617 (15.0% SEM) | Table S-2, Eq. E-2 |
+| `cov_dose_cbz_mgd_cl` | 1.08 L/h at CBZ 800 mg/day (5.4% SEM) | Table S-2, Eq. E-1 |
+| `cov_dose_cbz_mgd_cl_pow` | 0.411 (35.8% SEM) | Table S-2, Eq. E-1 |
+| `cov_pblike_cl` | 1.24 L/h (6.7% SEM) | Table S-2, Eq. E-1 |
+| `cov_wt_cl` | 0.0132 L/h/kg (24.0% SEM) | Table S-2, Eq. E-1 |
+| `cov_crcl_cl` | 0.195 (33.9% SEM) | Table S-2, Eq. E-1 |
+| `cov_sexf_vc` | -9.9 L (18.2% SEM) | Table S-2, Eq. E-2 |
+| `cov_pblike_vc` | 12.0 L (30.3% SEM) | Table S-2, Eq. E-2 |
+| `cov_wt_vc` | 0.617 (15.0% SEM) | Table S-2, Eq. E-2 |
 | `etalka` | 0.9555 (from 126.49 %CV) | Table S-2 |
 | `etalcl` | 0.070567 (from 27.04 %CV) | Table S-2 |
 | `etalvc` | 0.030814 (from 17.69 %CV) | Table S-2 |
@@ -217,26 +217,26 @@ footnotes together.
 |---|---|---|---|
 | dizziness | `logit_ref` | -3.67 (8.5% SEM) | Table S-3, Eq. E-3 |
 | dizziness | 400 / 800 mg start shift | 1.97 / 3.62 | Table S-3 |
-| dizziness | `e_auc_esl_logit` | -0.00000835 per `ng*h/mL` | Table S-3 |
-| dizziness | `e_wt_logit` | -0.0247 per kg above 70 | Table S-3 |
+| dizziness | `cov_auc_esl_logit` | -0.00000835 per `ng*h/mL` | Table S-3 |
+| dizziness | `cov_wt_logit` | -0.0247 per kg above 70 | Table S-3 |
 | dizziness | NA / LA / RoW shift | 1.04 / 1.13 / 0.668 | Table S-3 |
 | dizziness | baseline CBZ / lamotrigine / female | 0.626 / 0.589 / 0.486 | Table S-3 |
 | headache | `logit_ref` | -2.43 (7.4% SEM) | Table S-4, Eq. E-4 |
 | headache | 400 / 800 mg start shift | 1.42 / 2.64 | Table S-4 |
-| headache | `e_auc_esl_logit` / `e_wt_logit` | -0.00000632 / -0.0231 | Table S-4 |
+| headache | `cov_auc_esl_logit` / `cov_wt_logit` | -0.00000632 / -0.0231 | Table S-4 |
 | somnolence | `logit_ref` | -2.62 (9.1% SEM) | Table S-5, Eq. E-5 |
 | somnolence | 400 / 800 mg start shift | 2.47 / 4.22 | Table S-5 |
-| somnolence | `e_cmax_logit` / `e_wt_logit` | -0.000178 / -0.0247 | Table S-5 |
+| somnolence | `cov_cmax_logit` / `cov_wt_logit` | -0.000178 / -0.0247 | Table S-5 |
 | somnolence | LA / female / baseline CBZ | 0.661 / 0.464 / -0.459 | Table S-5 |
-| serum sodium | `e_auc_esl_dsod` | -0.0000041 (mmol/L) per `ng*h/mL` | Table S-6, Eq. E-6 |
+| serum sodium | `cov_auc_esl_dsod` | -0.0000041 (mmol/L) per `ng*h/mL` | Table S-6, Eq. E-6 |
 | serum sodium | slope IIV / residual SD | 134.54 %CV / 2.08 mmol/L | Table S-6 |
 | SSF | `lrbase` / WEU / LA / NA / age | 2.19 / 0.228 / 0.310 / 0.460 / -0.00922 | Table S-7, Eq. E-8 |
-| SSF | `e_placebo_lnssf` | -0.276 (13.1% SEM) | Table S-7, Eq. E-7 |
+| SSF | `cov_placebo_lnssf` | -0.276 (13.1% SEM) | Table S-7, Eq. E-7 |
 | SSF | `emax` / CBZ / WEU on Emax | -0.822 / 0.150 / 0.242 | Table S-7, Eq. E-9 |
 | SSF | `lec50` | 3,530 ng/mL (51.0% SEM) | Table S-7, Eq. E-7 |
 | SSF | IIV baseline / placebo / Emax | 0.544 / 0.503 / 1.80 (variances) | Table S-7 footnotes a-c |
 | SSF | residual | 0.0255 variance, SD 0.16 | Table S-7 footnote d |
-| response | `logit_ref` / `e_cav_logit` / power / WEU | -1.30 / 0.735 / 0.609 / -0.668 | Table S-8, Eq. E-10 |
+| response | `logit_ref` / `cov_cav_logit` / power / WEU | -1.30 / 0.735 / 0.609 / -0.668 | Table S-8, Eq. E-10 |
 | weekly seizures | baseline / WEU / LA / NA / age | 2.17 / 0.751 / 0.958 / 1.12 / -0.0243 | Table S-9, Eq. E-11 |
 | weekly seizures | `emax` / `f_time` / `lec50` | 0.560 / 0.390 / 9,450 ng/mL | Table S-9, Eq. E-12, E-13 |
 | weekly seizures | `f_zeroinfl` / baseline IIV | 0.0809 / 0.654 variance | Table S-9 |

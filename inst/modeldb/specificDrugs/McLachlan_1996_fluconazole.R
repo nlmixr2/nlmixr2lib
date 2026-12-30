@@ -19,7 +19,7 @@ McLachlan_1996_fluconazole <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column 'CLcr' in the paper text. Estimated from serum creatinine, age and weight via Cockcroft-Gault (paper Methods 'Study population', citing Cockcroft & Gault 1976); raw mL/min, not BSA-normalized. Cohort mean 68 mL/min (range 36-138 mL/min) per the Methods text. Stored under the canonical CRCL column per inst/references/covariate-columns.md (CRCL accepts raw mL/min when the source does not apply BSA normalisation; precedent in Delattre_2010_amikacin.R). Enters CL as a raw additive linear slope (no centring, no divisive normalization): CL = exp(lcl) + e_crcl_cl * CRCL + e_cd4_abs_cl * CD4_ABS, per the final NONMEM equation in the abstract and paper Discussion p.296.",
+      notes = "Source column 'CLcr' in the paper text. Estimated from serum creatinine, age and weight via Cockcroft-Gault (paper Methods 'Study population', citing Cockcroft & Gault 1976); raw mL/min, not BSA-normalized. Cohort mean 68 mL/min (range 36-138 mL/min) per the Methods text. Stored under the canonical CRCL column per inst/references/covariate-columns.md (CRCL accepts raw mL/min when the source does not apply BSA normalisation; precedent in Delattre_2010_amikacin.R). Enters CL as a raw additive linear slope (no centring, no divisive normalization): CL = exp(lcl) + cov_crcl_cl * CRCL + cov_cd4_abs_cl * CD4_ABS, per the final NONMEM equation in the abstract and paper Discussion p.296.",
       source_name = "CLcr"
     ),
     CD4_ABS = list(
@@ -27,7 +27,7 @@ McLachlan_1996_fluconazole <- function() {
       units = "cells/mm^3",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column 'CD4 cell count' in the paper text. Cohort mean 69 cells/mm^3 per the Methods (severely immunosuppressed HIV/AIDS cohort); the categorical-split analysis (Table 3) recorded 97 of 109 covariate-evaluable subjects with CD4 < 200 cells/mm^3 and 12 of 109 with CD4 >= 200 cells/mm^3. The paper does not tabulate the absolute-count range. Used as a surrogate disease-severity marker in HIV/AIDS; the paper hypothesises that lower CD4 (more advanced immunosuppression) co-occurs with reduced renal tubular reabsorption of fluconazole and altered drug-metabolising enzyme activity (paper Discussion p.297). Enters CL as a raw additive linear slope (cells/mm^3 in absolute count, not z-score): CL = exp(lcl) + e_crcl_cl * CRCL + e_cd4_abs_cl * CD4_ABS.",
+      notes = "Source column 'CD4 cell count' in the paper text. Cohort mean 69 cells/mm^3 per the Methods (severely immunosuppressed HIV/AIDS cohort); the categorical-split analysis (Table 3) recorded 97 of 109 covariate-evaluable subjects with CD4 < 200 cells/mm^3 and 12 of 109 with CD4 >= 200 cells/mm^3. The paper does not tabulate the absolute-count range. Used as a surrogate disease-severity marker in HIV/AIDS; the paper hypothesises that lower CD4 (more advanced immunosuppression) co-occurs with reduced renal tubular reabsorption of fluconazole and altered drug-metabolising enzyme activity (paper Discussion p.297). Enters CL as a raw additive linear slope (cells/mm^3 in absolute count, not z-score): CL = exp(lcl) + cov_crcl_cl * CRCL + cov_cd4_abs_cl * CD4_ABS.",
       source_name = "CD4 cell count"
     )
   )
@@ -65,12 +65,12 @@ McLachlan_1996_fluconazole <- function() {
     # intercept = 0.25 L/h. Wrapped in log() so the structural intercept is
     # positive-by-construction inside model().
 
-    e_crcl_cl <- 0.0057
+    cov_crcl_cl <- 0.0057
     label("Additive CL slope on Cockcroft-Gault CRCL (L/h/(mL/min))")
     # McLachlan 1996 Abstract and Discussion p.296: CLcr slope = 0.0057 L/h per
     # mL/min in the final NONMEM additive-linear CL covariate model.
 
-    e_cd4_abs_cl <- 0.00068
+    cov_cd4_abs_cl <- 0.00068
     label("Additive CL slope on absolute CD4 count (L/h/(cell/mm^3))")
     # McLachlan 1996 Abstract and Discussion p.296: CD4 slope = 0.00068 L/h per
     # cell/mm^3 in the final NONMEM additive-linear CL covariate model.
@@ -138,7 +138,7 @@ McLachlan_1996_fluconazole <- function() {
     # wrapped in exp(etalcl) to give log-normal IIV on the resulting CL value
     # (same idiom as Delattre_2010_amikacin for an additive-linear
     # renal-function term).
-    cl <- (exp(lcl) + e_crcl_cl * CRCL + e_cd4_abs_cl * CD4_ABS) * exp(etalcl)
+    cl <- (exp(lcl) + cov_crcl_cl * CRCL + cov_cd4_abs_cl * CD4_ABS) * exp(etalcl)
     vc <- exp(lvc + etalvc)
     ka <- exp(lka + etalka)
 

@@ -173,41 +173,41 @@ Ooi_2023_bevurogant <- function() {
   ini({
     # Disposition (absolute: the IV microtracer identifies F). Reference 70 kg.
     lcl <- log(6.72); label("Clearance, healthy subject (L/h)") # Table 2 'CL (L/h)' = 6.72
-    e_psoriasis_cl <- 0.773; label("Multiplier on CL for patients (unitless)") # Table 2 'Multiplier for patients on CL' = 0.773
+    cov_psoriasis_cl <- 0.773; label("Multiplier on CL for patients (unitless)") # Table 2 'Multiplier for patients on CL' = 0.773
     lvc <- log(19.5); label("Central volume of distribution (L)") # Table 2 'V c (L)' = 19.5
     lq <- log(23.1); label("Intercompartmental clearance (L/h)") # Table 2 'Q (L/h)' = 23.1
     lvp <- log(169); label("Peripheral volume of distribution (L)") # Table 2 'V p (L)' = 169
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent of WT / 70 kg on CL and Q (unitless)") # Table 2 'Allometric exponent for CL and Q' = 0.750
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent of WT / 70 kg on Vc and Vp (unitless)") # Table 2 'Allometric exponent for V c and V p' = 1.00
-    e_crp_cl <- -0.120; label("Power exponent of CRP / 0.305 mg/L on CL (unitless)") # Table 2 'Exponent of CRP on CL' = -0.120
-    e_ast_cl <- -0.232; label("Power exponent of AST / 13 U/L on CL (unitless)") # Table 2 'Exponent of AST on CL' = -0.232
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent of WT / 70 kg on CL and Q (unitless)") # Table 2 'Allometric exponent for CL and Q' = 0.750
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent of WT / 70 kg on Vc and Vp (unitless)") # Table 2 'Allometric exponent for V c and V p' = 1.00
+    cov_crp_cl <- -0.120; label("Power exponent of CRP / 0.305 mg/L on CL (unitless)") # Table 2 'Exponent of CRP on CL' = -0.120
+    cov_ast_cl <- -0.232; label("Power exponent of AST / 13 U/L on CL (unitless)") # Table 2 'Exponent of AST on CL' = -0.232
 
     # Absolute oral bioavailability: one typical value per study (logit scale)
     logitfdepot_study0030 <- logit(0.553); label("Logit of oral bioavailability, study 1407-0030 (patients) (unitless)") # Table 2 'F for study 1407-0030' = 0.553
     logitfdepot_study0002 <- logit(0.652); label("Logit of oral bioavailability, study 1407-0002 (unitless)") # Table 2 'F for study 1407-0002' = 0.652
     logitfdepot_study0032 <- logit(0.429); label("Logit of oral bioavailability, study 1407-0032 (unitless)") # Table 2 'F for study 1407-0032' = 0.429
     logitfdepot_study0033 <- logit(0.487); label("Logit of oral bioavailability, study 1407-0033 (unitless)") # Table 2 'F for study 1407-0033' = 0.487
-    e_fed_fdepot <- 0.586; label("Additive shift of fed state on logit F (unitless)") # Table 2 'Additive shift of fed state on F' = 0.586
-    e_icf_fdepot <- 0.287; label("Additive shift of the intended commercial formulation on logit F (unitless)") # Table 2 'Additive shift of iCF on F' = 0.287
-    e_bid_fdepot <- -0.448; label("Additive shift of twice-daily dosing on logit F (unitless)") # Table 2 'Additive shift of twice daily dosing on F' = -0.448
-    e_dose_fdepot_hvfasted <- -0.00618; label("Slope of (dose - 50 mg) on logit F, fasted healthy subjects (1/mg)") # Table 2 'Slope for dose effect on F for fasted healthy subjects' = -0.00618
-    e_dose_fdepot_hvfed <- -0.00514; label("Slope of (dose - 50 mg) on logit F, fed healthy subjects (1/mg)") # Table 2 'Slope for dose effect on F for fed healthy subjects' = -0.00514
-    e_dose_fdepot_pso <- -0.00517; label("Slope of (dose - 50 mg) on logit F, patients (1/mg)") # Table 2 'Slope for dose effect on F for fasted patients' = -0.00517
+    cov_fed_fdepot <- 0.586; label("Additive shift of fed state on logit F (unitless)") # Table 2 'Additive shift of fed state on F' = 0.586
+    cov_icf_fdepot <- 0.287; label("Additive shift of the intended commercial formulation on logit F (unitless)") # Table 2 'Additive shift of iCF on F' = 0.287
+    cov_bid_fdepot <- -0.448; label("Additive shift of twice-daily dosing on logit F (unitless)") # Table 2 'Additive shift of twice daily dosing on F' = -0.448
+    cov_dose_fdepot_hvfasted <- -0.00618; label("Slope of (dose - 50 mg) on logit F, fasted healthy subjects (1/mg)") # Table 2 'Slope for dose effect on F for fasted healthy subjects' = -0.00618
+    cov_dose_fdepot_hvfed <- -0.00514; label("Slope of (dose - 50 mg) on logit F, fed healthy subjects (1/mg)") # Table 2 'Slope for dose effect on F for fed healthy subjects' = -0.00514
+    cov_dose_fdepot_pso <- -0.00517; label("Slope of (dose - 50 mg) on logit F, patients (1/mg)") # Table 2 'Slope for dose effect on F for fasted patients' = -0.00517
 
     # Main absorption path: zero-order into the depot after a lag, then first-order
     ltlag <- fixed(log(0.167)); label("Lag time of the main absorption path (h)") # Table 2 't lagmain (h)' = 0.167
     ld1 <- log(0.538); label("Zero-order input duration of the main absorption path, fasted (h)") # Table 2 'D 0main (h)' = 0.538
-    e_fed_d1 <- 3.52; label("Multiplier for fed state on D1 (unitless)") # Table 2 'Multiplier for fed state on D 0main' = 3.52
-    e_dose_d1 <- -0.591; label("Power exponent of dose / 50 mg on D1, fed state only (unitless)") # Table 2 'Power for dose effect on D 0main' = -0.591
+    cov_fed_d1 <- 3.52; label("Multiplier for fed state on D1 (unitless)") # Table 2 'Multiplier for fed state on D 0main' = 3.52
+    cov_dose_d1 <- -0.591; label("Power exponent of dose / 50 mg on D1, fed state only (unitless)") # Table 2 'Power for dose effect on D 0main' = -0.591
     lka <- log(0.203); label("First-order absorption rate constant, fasted (1/h)") # Table 2 'k a (1/h)' = 0.203
-    e_fed_ka <- 1.25; label("Multiplier for fed state on ka (unitless)") # Table 2 'Multiplier for fed state on ka' = 1.25
-    e_icf_ka <- 0.391; label("Proportional shift of the intended commercial formulation on ka (fraction)") # Table 2 'Proportional shift of iCF on k a' = 0.391
-    e_study0032_ka <- 0.575; label("Proportional shift of study 1407-0032 on ka (fraction)") # Table 2 'Proportional shift of study 1407-0032 on k a' = 0.575
+    cov_fed_ka <- 1.25; label("Multiplier for fed state on ka (unitless)") # Table 2 'Multiplier for fed state on ka' = 1.25
+    cov_icf_ka <- 0.391; label("Proportional shift of the intended commercial formulation on ka (fraction)") # Table 2 'Proportional shift of iCF on k a' = 0.391
+    cov_study0032_ka <- 0.575; label("Proportional shift of study 1407-0032 on ka (fraction)") # Table 2 'Proportional shift of study 1407-0032 on k a' = 0.575
 
     # Slow absorption path: zero-order into central after a long lag.
     # ffo = 1 - Fslow is the fraction of the bioavailable dose on the main path.
     logitffo <- -logit(0.218); label("Logit of the fraction of the bioavailable dose on the main path, 1 - Fslow (unitless)") # Table 2 'F slow' = 0.218; logit(1 - x) = -logit(x)
-    e_study0033_ffo <- 0.850; label("Additive shift of study 1407-0033 on logit(1 - Fslow) (unitless)") # Table 2 'Additive shift of study 1407-0033 on F slow' = -0.850, sign reversed for the complement
+    cov_study0033_ffo <- 0.850; label("Additive shift of study 1407-0033 on logit(1 - Fslow) (unitless)") # Table 2 'Additive shift of study 1407-0033 on F slow' = -0.850, sign reversed for the complement
     ltlag2 <- log(11.5); label("Lag time of the slow absorption path (h)") # Table 2 't lagslow (h)' = 11.5
     ld2 <- log(17.9); label("Zero-order input duration of the slow absorption path (h)") # Table 2 'D 0slow (h)' = 17.9
 
@@ -230,7 +230,7 @@ Ooi_2023_bevurogant <- function() {
     addSd_fed <- 2.84; label("Additive residual SD, oral, fed, healthy subjects and patients; multiples of LLOQ (unitless)") # Table 2 = 2.84; $SIGMA SG8_ADD_FED 8.0833
     propSd_iv <- 0.377; label("Proportional residual SD, IV microtracer samples, healthy subjects (fraction)") # Table 2 = 0.377; $SIGMA SG3_PROP_IV 0.14224
     addSd_iv <- fixed(0.0316); label("Additive residual SD, IV microtracer samples, healthy subjects; multiples of LLOQ (unitless)") # Table 2 = 0.0316; $SIGMA SG4_ADD_IV 0.001 FIX
-    e_predose_ruv <- 1.27; label("Multiplier on the residual SD for trough samples (unitless)") # Table 2 'Multiplier for Ctrough on residual unexplained variability' = 1.27
+    cov_predose_ruv <- 1.27; label("Multiplier on the residual SD for trough samples (unitless)") # Table 2 'Multiplier for Ctrough on residual unexplained variability' = 1.27
   })
 
   model({
@@ -245,35 +245,35 @@ Ooi_2023_bevurogant <- function() {
       logitfdepot_study0032 * STUDY_1407_0032 +
       logitfdepot_study0033 * STUDY_1407_0033
     # Dose slope: patients; else fed study 1407-0002; else fasted healthy
-    slope_hv <- e_dose_fdepot_hvfasted * (1 - FED * STUDY_1407_0002) +
-      e_dose_fdepot_hvfed * FED * STUDY_1407_0002
-    slope_dose <- e_dose_fdepot_pso * DIS_PSORIASIS + slope_hv * (1 - DIS_PSORIASIS)
+    slope_hv <- cov_dose_fdepot_hvfasted * (1 - FED * STUDY_1407_0002) +
+      cov_dose_fdepot_hvfed * FED * STUDY_1407_0002
+    slope_dose <- cov_dose_fdepot_pso * DIS_PSORIASIS + slope_hv * (1 - DIS_PSORIASIS)
     logit_ft <- logitf_study +
-      e_icf_fdepot * FORM_BEVUROGANT_ICF +
-      e_bid_fdepot * REGI_BID +
-      e_fed_fdepot * FED +
+      cov_icf_fdepot * FORM_BEVUROGANT_ICF +
+      cov_bid_fdepot * REGI_BID +
+      cov_fed_fdepot * FED +
       slope_dose * (DOSE_BEVUROGANT_MG - 50) +
       etalogitfdepot
     ft <- expit(logit_ft)
 
     # Split between the main (depot) and slow (central) paths
-    ffo <- expit(logitffo + e_study0033_ffo * STUDY_1407_0033 + etalogitffo)
+    ffo <- expit(logitffo + cov_study0033_ffo * STUDY_1407_0033 + etalogitffo)
 
     # Absorption parameters; the dose effect on D1 applies to fed doses only
-    ka <- exp(lka + etalka) * e_fed_ka^FED *
-      (1 + e_icf_ka * FORM_BEVUROGANT_ICF) *
-      (1 + e_study0032_ka * STUDY_1407_0032)
-    d1 <- exp(ld1 + etald1) * (e_fed_d1 * (DOSE_BEVUROGANT_MG / 50)^e_dose_d1)^FED
+    ka <- exp(lka + etalka) * cov_fed_ka^FED *
+      (1 + cov_icf_ka * FORM_BEVUROGANT_ICF) *
+      (1 + cov_study0032_ka * STUDY_1407_0032)
+    d1 <- exp(ld1 + etald1) * (cov_fed_d1 * (DOSE_BEVUROGANT_MG / 50)^cov_dose_d1)^FED
     tlag <- exp(ltlag)
     tlag2 <- exp(ltlag2)
     d2 <- exp(ld2)
 
     # Disposition
-    cl <- exp(lcl + etalcl) * e_psoriasis_cl^DIS_PSORIASIS *
-      (CRP / 0.305)^e_crp_cl * (AST / 13)^e_ast_cl * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q <- exp(lq) * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * cov_psoriasis_cl^DIS_PSORIASIS *
+      (CRP / 0.305)^cov_crp_cl * (AST / 13)^cov_ast_cl * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q / vc
@@ -307,7 +307,7 @@ Ooi_2023_bevurogant <- function() {
       propSd_fed * FED
     addSd_obs <- (addSd_hv * (1 - DIS_PSORIASIS) + addSd_pso * DIS_PSORIASIS) * nonfed +
       addSd_fed * FED
-    ruv_trough <- e_predose_ruv^SAMPLE_PREDOSE
+    ruv_trough <- cov_predose_ruv^SAMPLE_PREDOSE
     propSd_i <- propSd_obs * exp(etaRUV) * ruv_trough
     addSd_i <- addSd_obs * LLOQ * ruv_trough
 

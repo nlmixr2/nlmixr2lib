@@ -51,7 +51,7 @@ Per-parameter origin is recorded as in-file comments alongside each `ini()` entr
 | `lgamma1`            | log(0.196)  | Table 3 theta_gamma1 = 0.196 (SE 0.013) |
 | `lmit`               | log(35.5)   | Table 3 theta_MIT    = 35.5 h (SE 5.08); see Errata about Table-4 35.9 discrepancy |
 | `lip0`               | log(5.19)   | Table 3 theta_IP0    = 5.19 x 10^9 cells/L (SE 1.51) |
-| `e_aag_slope`        | -1.38       | Table 3 theta_gamma2 = -1.38 (SE 0.287) |
+| `cov_aag_slope`        | -1.38       | Table 3 theta_gamma2 = -1.38 (SE 0.287) |
 | `etalmtt`            | 0.01225     | Table 3 omega_MTT    = 11.1% CV; log(1 + 0.111^2) |
 | `etalslope`          | 0.3819      | Table 3 omega_SLOPE  = 68.2% CV; log(1 + 0.682^2) |
 | `etalip0`            | 0.7930      | Table 3 omega_IP0    = 110% CV;  log(1 + 1.10^2) |

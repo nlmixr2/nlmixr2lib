@@ -122,10 +122,10 @@ Sun_2025_maribavir_renal_disorder <- function() {
     logit_ref <- -3.41; label("Logit of the renal disorder probability at zero maribavir exposure with all risk factors at their reference level (unitless)")  # Sun 2025 Figure S3 panel i (Supporting Information file s002), Intercept -3.41 (SE 0.424), p < 0.001
 
     # ----- Exposure effect -----
-    e_auc_logit <- 0.0769; label("Log-odds of renal disorder per 10 ug*h/mL increase in maribavir AUC on the day of the event (unitless)")  # Sun 2025 Figure S3 panel i (Supporting Information file s002), Estimate 0.0769 (SE 0.0131), odds ratio 1.08 (1.05-1.11), p < 0.001
+    cov_auc_logit <- 0.0769; label("Log-odds of renal disorder per 10 ug*h/mL increase in maribavir AUC on the day of the event (unitless)")  # Sun 2025 Figure S3 panel i (Supporting Information file s002), Estimate 0.0769 (SE 0.0131), odds ratio 1.08 (1.05-1.11), p < 0.001
 
     # ----- Risk-factor effects on the logit -----
-    e_cmvdna_high_logit <- -1.55; label("Log-odds of renal disorder for high baseline CMV DNA versus very low or low (unitless)")  # Sun 2025 Figure S3 panel i (Supporting Information file s002), High CMV DNA level at baseline Estimate -1.55 (SE 0.783), odds ratio 0.212 (0.0458-0.986), p = 0.0479
+    cov_cmvdna_high_logit <- -1.55; label("Log-odds of renal disorder for high baseline CMV DNA versus very low or low (unitless)")  # Sun 2025 Figure S3 panel i (Supporting Information file s002), High CMV DNA level at baseline Estimate -1.55 (SE 0.783), odds ratio 0.212 (0.0458-0.986), p = 0.0479
 
     # ----- No between-subject variability, no residual error -----
     # The source is a binomial logistic regression; a Bernoulli likelihood
@@ -143,8 +143,8 @@ Sun_2025_maribavir_renal_disorder <- function() {
 
     # ----- Linear predictor -----
     logit_renal_disorder <- logit_ref +
-      e_auc_logit * auc10 +
-      e_cmvdna_high_logit * CMVDNA_HIGH
+      cov_auc_logit * auc10 +
+      cov_cmvdna_high_logit * CMVDNA_HIGH
 
     prob_renal_disorder <- expit(logit_renal_disorder)
 

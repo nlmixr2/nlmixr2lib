@@ -147,11 +147,11 @@ DominguezMore_2024_quercetin_rabbit <- function() {
     # so all five betas below are additive on the LOG scale -- Eqs. 11, 12,
     # 15, 17 and 18. No beta was estimated on k, F1 or Tlag2.
     # ----------------------------------------------------------------------
-    e_form_rutin_extract_ka_fast <- -0.949 ; label("Extract-matrix shift on log(ka1) (unitless)")       # Table 4: beta_ka1 = -0.949 (RSE 18.1%)
-    e_form_rutin_extract_ka_slow <-  3.528 ; label("Extract-matrix shift on log(ka2) (unitless)")       # Table 4: beta_ka2 = 3.528 (RSE 6.7%)
-    e_form_rutin_extract_vc      <- -1.910 ; label("Extract-matrix shift on log(V) (unitless)")         # Table 4: beta_V = -1.910 (RSE 8.0%)
-    e_form_rutin_extract_k12     <-  1.076 ; label("Extract-matrix shift on log(k12) (unitless)")       # Table 4: beta_k12 = 1.076 (RSE 33.5%)
-    e_form_rutin_extract_k21     <-  2.067 ; label("Extract-matrix shift on log(k21) (unitless)")       # Table 4: beta_k21 = 2.067 (RSE 16.0%)
+    cov_form_rutin_extract_ka_fast <- -0.949 ; label("Extract-matrix shift on log(ka1) (unitless)")       # Table 4: beta_ka1 = -0.949 (RSE 18.1%)
+    cov_form_rutin_extract_ka_slow <-  3.528 ; label("Extract-matrix shift on log(ka2) (unitless)")       # Table 4: beta_ka2 = 3.528 (RSE 6.7%)
+    cov_form_rutin_extract_vc      <- -1.910 ; label("Extract-matrix shift on log(V) (unitless)")         # Table 4: beta_V = -1.910 (RSE 8.0%)
+    cov_form_rutin_extract_k12     <-  1.076 ; label("Extract-matrix shift on log(k12) (unitless)")       # Table 4: beta_k12 = 1.076 (RSE 33.5%)
+    cov_form_rutin_extract_k21     <-  2.067 ; label("Extract-matrix shift on log(k21) (unitless)")       # Table 4: beta_k21 = 2.067 (RSE 16.0%)
 
     # ----------------------------------------------------------------------
     # Inter-individual variability. Table 4's sub-heading is "Standard
@@ -179,15 +179,15 @@ DominguezMore_2024_quercetin_rabbit <- function() {
     # ----------------------------------------------------------------------
     # 1. Individual parameters.
     # ----------------------------------------------------------------------
-    ka_fast <- exp(lka_fast + e_form_rutin_extract_ka_fast * FORM_RUTIN_EXTRACT)
-    ka_slow <- exp(lka_slow + e_form_rutin_extract_ka_slow * FORM_RUTIN_EXTRACT)
+    ka_fast <- exp(lka_fast + cov_form_rutin_extract_ka_fast * FORM_RUTIN_EXTRACT)
+    ka_slow <- exp(lka_slow + cov_form_rutin_extract_ka_slow * FORM_RUTIN_EXTRACT)
     frel    <- expit(logitfrel + etalogitfrel)
     tlag    <- exp(ltlag + etaltlag)
 
-    vc  <- exp(lvc  + e_form_rutin_extract_vc  * FORM_RUTIN_EXTRACT)
+    vc  <- exp(lvc  + cov_form_rutin_extract_vc  * FORM_RUTIN_EXTRACT)
     kel <- exp(lkel + etalkel)
-    k12 <- exp(lk12 + e_form_rutin_extract_k12 * FORM_RUTIN_EXTRACT)
-    k21 <- exp(lk21 + e_form_rutin_extract_k21 * FORM_RUTIN_EXTRACT)
+    k12 <- exp(lk12 + cov_form_rutin_extract_k12 * FORM_RUTIN_EXTRACT)
+    k21 <- exp(lk21 + cov_form_rutin_extract_k21 * FORM_RUTIN_EXTRACT)
 
     # ----------------------------------------------------------------------
     # 2. ODE system (Figure 3b). depot is the first (fast, small-intestinal)

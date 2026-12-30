@@ -65,10 +65,10 @@ the model schematic (Supplemental Figure 1).
 | `lvmax_norfentanyl` (Vmax) | log(78.8 ng/h) | Table 3 (units: see below) |
 | `lcl_norfentanyl` (CLNor) | log(23.6 mL/h) | Table 3 |
 | `lvc_norfentanyl` (VNor) | log(10.4 mL) | Table 3 |
-| `e_sexf_cl` | -0.158 | Table 3 'CLFent:Sex'; `CLSEX` block of the control stream |
-| `e_cycle10_cl` | -0.0796 | Table 3 'CLFent:Injection'; `CLINJ` block |
-| `e_sexf_vmax_norfentanyl` | -0.764 | Table 3 'Vmax:Sex'; `VMAXSEX` block |
-| `e_sexf_cl_norfentanyl` | -0.445 | Table 3 'CLNor:Sex'; `NCLSEX` block |
+| `cov_sexf_cl` | -0.158 | Table 3 'CLFent:Sex'; `CLSEX` block of the control stream |
+| `cov_cycle10_cl` | -0.0796 | Table 3 'CLFent:Injection'; `CLINJ` block |
+| `cov_sexf_vmax_norfentanyl` | -0.764 | Table 3 'Vmax:Sex'; `VMAXSEX` block |
+| `cov_sexf_cl_norfentanyl` | -0.445 | Table 3 'CLNor:Sex'; `NCLSEX` block |
 | `etalcl` | 0.00843 | Table 3 omega2 CL,Fent |
 | `etalvmax_norfentanyl` | 0.0716 | Table 3 omega2 Vmax |
 | `etalcl_norfentanyl` | 0.0602 | Table 3 omega2 CL,Nor |

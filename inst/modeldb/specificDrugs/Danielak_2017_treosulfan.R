@@ -55,9 +55,9 @@ Danielak_2017_treosulfan <- function() {
     # 0.925 (V2) and then fixed them at 0.75 (CL) and 1 (V1, V2) per
     # Anderson and Holford (Danielak 2017 Results paragraph 1 and Table 2
     # entries marked "(fixed)"). Q has no weight covariate.
-    e_wt_cl <- fixed(0.75);  label("Allometric exponent on CL (unitless)")     # Danielak 2017 Table 2: "beta Cl, weight 0.75 (fixed)"
-    e_wt_vc <- fixed(1.0);   label("Allometric exponent on V1 (unitless)")     # Danielak 2017 Table 2: "beta V1, weight 1 (fixed)"
-    e_wt_vp <- fixed(1.0);   label("Allometric exponent on V2 (unitless)")     # Danielak 2017 Table 2: "beta V2, weight 1 (fixed)"
+    cov_wt_cl <- fixed(0.75);  label("Allometric exponent on CL (unitless)")     # Danielak 2017 Table 2: "beta Cl, weight 0.75 (fixed)"
+    cov_wt_vc <- fixed(1.0);   label("Allometric exponent on V1 (unitless)")     # Danielak 2017 Table 2: "beta V1, weight 1 (fixed)"
+    cov_wt_vp <- fixed(1.0);   label("Allometric exponent on V2 (unitless)")     # Danielak 2017 Table 2: "beta V2, weight 1 (fixed)"
 
     # Correlated IIV on CL and V1. Paper reports omega-style IIV in percent
     # (Danielak 2017 Table 2: omega_Cl 25.5%, omega_V1 51.4%, omega_Cl-V1
@@ -88,9 +88,9 @@ Danielak_2017_treosulfan <- function() {
     ref_wt <- 70
 
     # Size scaling on baseline body weight.
-    size_cl <- (WT / ref_wt)^e_wt_cl
-    size_vc <- (WT / ref_wt)^e_wt_vc
-    size_vp <- (WT / ref_wt)^e_wt_vp
+    size_cl <- (WT / ref_wt)^cov_wt_cl
+    size_vc <- (WT / ref_wt)^cov_wt_vc
+    size_vp <- (WT / ref_wt)^cov_wt_vp
 
     # Individual PK parameters. Q has no covariate scaling (Danielak 2017
     # Results: "addition of bodyweight as a covariate for Q increased the

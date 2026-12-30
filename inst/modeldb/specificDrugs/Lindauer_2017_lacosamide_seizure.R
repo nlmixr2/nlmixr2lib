@@ -43,7 +43,7 @@ Lindauer_2017_lacosamide_seizure <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed per subject. Enters the first-seizure log-hazard as e_age_1st * CONMED_LCM * (AGE - 41), i.e., the AGE effect is active only for patients on lacosamide (Lindauer 2017 Results Section 3.4: 'A significant effect of age was only identified for the LCM group ... indicating a treatment-age interaction'). Reference age 41 years is the cohort median (Lindauer 2017 Table 1).",
+      notes = "Time-fixed per subject. Enters the first-seizure log-hazard as cov_age_1st * CONMED_LCM * (AGE - 41), i.e., the AGE effect is active only for patients on lacosamide (Lindauer 2017 Results Section 3.4: 'A significant effect of age was only identified for the LCM group ... indicating a treatment-age interaction'). Reference age 41 years is the cohort median (Lindauer 2017 Table 1).",
       source_name = "AGE"
     ),
     NSP3M_LT2 = list(
@@ -83,7 +83,7 @@ Lindauer_2017_lacosamide_seizure <- function() {
       units = "mg*h/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Dose-step-varying: as a patient escalates from LCM 100 -> 200 -> 400 -> 600 mg/day, the AUC increases in proportion (see Lindauer 2017 Section 2.3 -- individual AUC derived from empirical-Bayes clearance from a previously published lacosamide popPK model). Enters both first-seizure and subsequent-seizure log-hazards as a centred-deviation form e_auc_lcm_1st * (AUC_LCM - 104) (analogous for the 2nd-event sub-model). Reference 104 mg*h/L is the typical daily AUC at the first target dose level for LCM (200 mg/day; Lindauer 2017 Table 3 note c). The paper reports typical daily AUC roughly 208 mg*h/L at 400 mg/day and 312 mg*h/L at 600 mg/day; document any per-simulation profile in `covariateData[[AUC_LCM]]$notes`.",
+      notes = "Dose-step-varying: as a patient escalates from LCM 100 -> 200 -> 400 -> 600 mg/day, the AUC increases in proportion (see Lindauer 2017 Section 2.3 -- individual AUC derived from empirical-Bayes clearance from a previously published lacosamide popPK model). Enters both first-seizure and subsequent-seizure log-hazards as a centred-deviation form cov_auc_lcm_1st * (AUC_LCM - 104) (analogous for the 2nd-event sub-model). Reference 104 mg*h/L is the typical daily AUC at the first target dose level for LCM (200 mg/day; Lindauer 2017 Table 3 note c). The paper reports typical daily AUC roughly 208 mg*h/L at 400 mg/day and 312 mg*h/L at 600 mg/day; document any per-simulation profile in `covariateData[[AUC_LCM]]$notes`.",
       source_name = "AUC_LCM"
     ),
     AUC_CBZ = list(
@@ -91,7 +91,7 @@ Lindauer_2017_lacosamide_seizure <- function() {
       units = "mg*h/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Dose-step-varying: as a patient escalates from CBZ-CR 200 -> 400 -> 800 -> 1200 mg/day, the AUC increases in proportion (see Lindauer 2017 Section 2.3 -- individual AUC derived from empirical-Bayes clearance from a previously published carbamazepine popPK model). Enters both first-seizure and subsequent-seizure log-hazards as a centred-deviation form e_auc_cbz_1st * (AUC_CBZ - 132). Reference 132 mg*h/L is the typical daily AUC at the first target dose level for CBZ-CR (400 mg/day for a 70-kg patient; Lindauer 2017 Section 3.4 first paragraph).",
+      notes = "Dose-step-varying: as a patient escalates from CBZ-CR 200 -> 400 -> 800 -> 1200 mg/day, the AUC increases in proportion (see Lindauer 2017 Section 2.3 -- individual AUC derived from empirical-Bayes clearance from a previously published carbamazepine popPK model). Enters both first-seizure and subsequent-seizure log-hazards as a centred-deviation form cov_auc_cbz_1st * (AUC_CBZ - 132). Reference 132 mg*h/L is the typical daily AUC at the first target dose level for CBZ-CR (400 mg/day for a 70-kg patient; Lindauer 2017 Section 3.4 first paragraph).",
       source_name = "AUC_CBZ"
     )
   )
@@ -134,27 +134,27 @@ Lindauer_2017_lacosamide_seizure <- function() {
 
     # NSP3M category effects on log(lam_1st) (Lindauer 2017 Table 3
     # 'NSP3M ( * ) * k1' rows; reference category 2-6 seizures).
-    e_nsp3m_lt2_1st  <- -1.12; label("Log-hazard shift of NSP3M<2 (vs 2-6) on first-seizure lambda (unitless)")   # Lindauer 2017 Table 3 NSP3M(<2)*k1 = -1.12 (90% CI -1.65 to -0.648)
-    e_nsp3m_7_50_1st <-  1.94; label("Log-hazard shift of NSP3M 7-50 (vs 2-6) on first-seizure lambda (unitless)") # Lindauer 2017 Table 3 NSP3M(7-50)*k1 = 1.94 (90% CI 1.43-2.43)
-    e_nsp3m_gt50_1st <-  3.30; label("Log-hazard shift of NSP3M>50 (vs 2-6) on first-seizure lambda (unitless)")   # Lindauer 2017 Table 3 NSP3M(>50)*k1 = 3.30 (90% CI 2.08-5.07)
+    cov_nsp3m_lt2_1st  <- -1.12; label("Log-hazard shift of NSP3M<2 (vs 2-6) on first-seizure lambda (unitless)")   # Lindauer 2017 Table 3 NSP3M(<2)*k1 = -1.12 (90% CI -1.65 to -0.648)
+    cov_nsp3m_7_50_1st <-  1.94; label("Log-hazard shift of NSP3M 7-50 (vs 2-6) on first-seizure lambda (unitless)") # Lindauer 2017 Table 3 NSP3M(7-50)*k1 = 1.94 (90% CI 1.43-2.43)
+    cov_nsp3m_gt50_1st <-  3.30; label("Log-hazard shift of NSP3M>50 (vs 2-6) on first-seizure lambda (unitless)")   # Lindauer 2017 Table 3 NSP3M(>50)*k1 = 3.30 (90% CI 2.08-5.07)
 
     # NSP3M category effects on log(lam_2nd).
-    e_nsp3m_lt2_2nd  <- -1.37; label("Log-hazard shift of NSP3M<2 (vs 2-6) on subsequent-seizure lambda (unitless)")   # Lindauer 2017 Table 3 NSP3M(<2)*k2 = -1.37 (90% CI -2.06 to -0.659)
-    e_nsp3m_7_50_2nd <-  1.36; label("Log-hazard shift of NSP3M 7-50 (vs 2-6) on subsequent-seizure lambda (unitless)") # Lindauer 2017 Table 3 NSP3M(7-50)*k2 = 1.36 (90% CI 0.898-1.82)
-    e_nsp3m_gt50_2nd <-  2.53; label("Log-hazard shift of NSP3M>50 (vs 2-6) on subsequent-seizure lambda (unitless)")   # Lindauer 2017 Table 3 NSP3M(>50)*k2 = 2.53 (90% CI 1.98-3.1)
+    cov_nsp3m_lt2_2nd  <- -1.37; label("Log-hazard shift of NSP3M<2 (vs 2-6) on subsequent-seizure lambda (unitless)")   # Lindauer 2017 Table 3 NSP3M(<2)*k2 = -1.37 (90% CI -2.06 to -0.659)
+    cov_nsp3m_7_50_2nd <-  1.36; label("Log-hazard shift of NSP3M 7-50 (vs 2-6) on subsequent-seizure lambda (unitless)") # Lindauer 2017 Table 3 NSP3M(7-50)*k2 = 1.36 (90% CI 0.898-1.82)
+    cov_nsp3m_gt50_2nd <-  2.53; label("Log-hazard shift of NSP3M>50 (vs 2-6) on subsequent-seizure lambda (unitless)")   # Lindauer 2017 Table 3 NSP3M(>50)*k2 = 2.53 (90% CI 1.98-3.1)
 
     # AUC covariate slopes (centred-deviation form; enter as
     # slope * (AUC - AUCref)). Paper Section 3.4 states 'AUC centered on
     # typical value at the first dose level for each drug'.
-    e_auc_lcm_1st <- -0.00917; label("Slope of daily-AUC-LCM on first-seizure ln(lambda), centred at 104 mg*h/L (1/(mg*h/L))")     # Lindauer 2017 Table 3 AUC_LCM*k1 = -0.00917 (90% CI -0.0164 to -0.000334)
-    e_auc_cbz_1st <- -0.00658; label("Slope of daily-AUC-CBZ on first-seizure ln(lambda), centred at 132 mg*h/L (1/(mg*h/L))")     # Lindauer 2017 Table 3 AUC_CBZ*k1 = -0.00658 (90% CI -0.015 to 0.00325)
-    e_auc_lcm_2nd <- -0.00751; label("Slope of daily-AUC-LCM on subsequent-seizure ln(lambda), centred at 104 mg*h/L (1/(mg*h/L))") # Lindauer 2017 Table 3 AUC_LCM*k2 = -0.00751 (90% CI -0.00985 to -0.006)
-    e_auc_cbz_2nd <- -0.0153;  label("Slope of daily-AUC-CBZ on subsequent-seizure ln(lambda), centred at 132 mg*h/L (1/(mg*h/L))") # Lindauer 2017 Table 3 AUC_CBZ*k2 = -0.0153 (90% CI -0.0183 to -0.0122)
+    cov_auc_lcm_1st <- -0.00917; label("Slope of daily-AUC-LCM on first-seizure ln(lambda), centred at 104 mg*h/L (1/(mg*h/L))")     # Lindauer 2017 Table 3 AUC_LCM*k1 = -0.00917 (90% CI -0.0164 to -0.000334)
+    cov_auc_cbz_1st <- -0.00658; label("Slope of daily-AUC-CBZ on first-seizure ln(lambda), centred at 132 mg*h/L (1/(mg*h/L))")     # Lindauer 2017 Table 3 AUC_CBZ*k1 = -0.00658 (90% CI -0.015 to 0.00325)
+    cov_auc_lcm_2nd <- -0.00751; label("Slope of daily-AUC-LCM on subsequent-seizure ln(lambda), centred at 104 mg*h/L (1/(mg*h/L))") # Lindauer 2017 Table 3 AUC_LCM*k2 = -0.00751 (90% CI -0.00985 to -0.006)
+    cov_auc_cbz_2nd <- -0.0153;  label("Slope of daily-AUC-CBZ on subsequent-seizure ln(lambda), centred at 132 mg*h/L (1/(mg*h/L))") # Lindauer 2017 Table 3 AUC_CBZ*k2 = -0.0153 (90% CI -0.0183 to -0.0122)
 
     # AGE effect on log(lam_1st), active only for LCM patients (paper's
     # treatment-age interaction). Applied inside model() as
-    # e_age_1st * CONMED_LCM * (AGE - 41).
-    e_age_1st <- -0.0256; label("Slope of AGE on first-seizure ln(lambda) for LCM patients only, centred at 41 years (1/year)") # Lindauer 2017 Table 3 AGE*k1 = -0.0256 (90% CI -0.0449 to -0.0112)
+    # cov_age_1st * CONMED_LCM * (AGE - 41).
+    cov_age_1st <- -0.0256; label("Slope of AGE on first-seizure ln(lambda) for LCM patients only, centred at 41 years (1/year)") # Lindauer 2017 Table 3 AGE*k1 = -0.0256 (90% CI -0.0449 to -0.0112)
 
     # IIV: SD of the random effect on ln(lam_2nd) only (paper: 'The
     # random-effect parameter eta is only included in the second hazard
@@ -180,8 +180,8 @@ Lindauer_2017_lacosamide_seizure <- function() {
     p2           <- exp(lp_2nd)
 
     # NSP3M-category contribution to ln(lam).
-    cov_nsp3m_1st <- e_nsp3m_lt2_1st * NSP3M_LT2 + e_nsp3m_7_50_1st * NSP3M_7_50 + e_nsp3m_gt50_1st * NSP3M_GT50
-    cov_nsp3m_2nd <- e_nsp3m_lt2_2nd * NSP3M_LT2 + e_nsp3m_7_50_2nd * NSP3M_7_50 + e_nsp3m_gt50_2nd * NSP3M_GT50
+    cov_nsp3m_1st <- cov_nsp3m_lt2_1st * NSP3M_LT2 + cov_nsp3m_7_50_1st * NSP3M_7_50 + cov_nsp3m_gt50_1st * NSP3M_GT50
+    cov_nsp3m_2nd <- cov_nsp3m_lt2_2nd * NSP3M_LT2 + cov_nsp3m_7_50_2nd * NSP3M_7_50 + cov_nsp3m_gt50_2nd * NSP3M_GT50
 
     # Drug-specific AUC contributions (centred-deviation form). AUC_LCM is
     # 0 for CBZ-CR subjects and AUC_CBZ is 0 for LCM subjects, so only one
@@ -189,16 +189,16 @@ Lindauer_2017_lacosamide_seizure <- function() {
     # term evaluates to slope * (0 - ref), which would spuriously modify the
     # reference-log-hazard. Gate each term by the treatment-arm indicator so
     # only the on-drug centred deviation contributes.
-    cov_auc_1st <- e_auc_lcm_1st * CONMED_LCM * (AUC_LCM - 104) +
-      e_auc_cbz_1st * (1 - CONMED_LCM) * (AUC_CBZ - 132)
-    cov_auc_2nd <- e_auc_lcm_2nd * CONMED_LCM * (AUC_LCM - 104) +
-      e_auc_cbz_2nd * (1 - CONMED_LCM) * (AUC_CBZ - 132)
+    cov_auc_1st <- cov_auc_lcm_1st * CONMED_LCM * (AUC_LCM - 104) +
+      cov_auc_cbz_1st * (1 - CONMED_LCM) * (AUC_CBZ - 132)
+    cov_auc_2nd <- cov_auc_lcm_2nd * CONMED_LCM * (AUC_LCM - 104) +
+      cov_auc_cbz_2nd * (1 - CONMED_LCM) * (AUC_CBZ - 132)
 
     # AGE contribution (LCM-only, first-event hazard only; centred at 41 y).
-    cov_age_1st <- e_age_1st * CONMED_LCM * (AGE - 41)
+    mult_age_1st <- cov_age_1st * CONMED_LCM * (AGE - 41)
 
     # Effective log-scale Weibull scale parameters.
-    lam1_eff <- lam1_typical * exp(cov_nsp3m_1st + cov_auc_1st + cov_age_1st)
+    lam1_eff <- lam1_typical * exp(cov_nsp3m_1st + cov_auc_1st + mult_age_1st)
     lam2_eff <- lam2_typical * exp(cov_nsp3m_2nd + cov_auc_2nd)
 
     # Weibull baseline hazards. The DEL = 1e-6 small-time offset keeps the

@@ -87,11 +87,11 @@ in-file comment naming its source location. They are collected here for review.
 |----------------------|-------|-----------------|
 | `lkel` (fixed) | 1.32 h^-1 per 70 kg = 31.68 day^-1 | Table 3, "kel (h^-1 70 kg^-1)"; bootstrap column reads "fixed" |
 | `lvc` | 72.2 L per 70 kg | Table 3, "V (L 70 kg^-1)"; bootstrap 72.0 (64.0-84.2) |
-| `e_ffm_vc` (fixed) | 1 | Results: kel fixed with an exponent of -1/4, "equivalent to an exponential of 3/4 for CL and 1 for V" |
-| `e_ffm_kel` (fixed) | -0.25 | Results: "the elimination rate constant was fixed with allometric scaling with an exponential of -1/4" |
+| `cov_ffm_vc` (fixed) | 1 | Results: kel fixed with an exponent of -1/4, "equivalent to an exponential of 3/4 for CL and 1 for V" |
+| `cov_ffm_kel` (fixed) | -0.25 | Results: "the elimination rate constant was fixed with allometric scaling with an exponential of -1/4" |
 | `lthalf_abs1` | 0.455 day | Table 3, "t1/2, abs-1 (days)"; bootstrap 0.461 (0.174-0.948) |
 | `lthalf_abs2` | 8.88 day | Table 3, "t1/2, abs-2 (days)"; bootstrap 8.79 (5.71-12.5) |
-| `e_bmi_thalf_abs2` | 0.865 | Table 3, "increase in t1/2, abs-2 with BMI >= 25 kg/m^2 (%)" = 86.5; bootstrap 86.8 (33.4-198) |
+| `cov_bmi_thalf_abs2` | 0.865 | Table 3, "increase in t1/2, abs-2 with BMI >= 25 kg/m^2 (%)" = 86.5; bootstrap 86.8 (33.4-198) |
 | `etalvc` | omega^2 = 0.26^2 = 0.0676 | Table 3, "IIV in V" = 26% (shrinkage 9%); footnote: values are 100 x sqrt(variance) |
 | `etalthalf_abs1` | omega^2 = 0.78^2 = 0.6084 | Table 3, "IIV in t1/2, abs-1" = 78% (shrinkage 12%) |
 | `etalthalf_abs2` | omega^2 = 0.63^2 = 0.3969 | Table 3, "IIV in t1/2, abs-2" = 63% (shrinkage 12%) |
@@ -99,7 +99,7 @@ in-file comment naming its source location. They are collected here for review.
 | corr(`t1/2,abs-1`, `t1/2,abs-2`) | -1, fixed -> encoded as -0.99 | Table 3, "r (t1/2, abs-1, t1/2, abs-2)" = -1, bootstrap "fixed"; see Assumptions |
 | corr(`t1/2,abs-2`, `V`) | -0.746 | Table 3, "r (t1/2, abs-2, V)"; bootstrap -0.808 (-1.00 to -0.316) |
 | corr(`t1/2,abs-1`, `V`) | +0.746 (derived) | Forced by r = -1 above; see Assumptions |
-| `propSd` | 0.35 | Table 3, "RV (%)" = 35 (shrinkage 13%); bootstrap 34 (30-38). Additive on the natural-log scale = proportional on the linear scale |
+| `expSd` | 0.35 | Table 3, "RV (%)" = 35 (shrinkage 13%); bootstrap 34 (30-38). Additive on the natural-log scale |
 | `d/dt(depot)`, `d/dt(transit1)`, `d/dt(central)` | n/a | Figure 1: Bolus ->`k_a-1`-> Absorption ->`k_a-2`-> V ->`k_el`-> |
 | `FFM` as the size descriptor | reference 70 kg | Results: "Fat-free mass was the best size parameter for allometric scaling on V"; Table 3 column headings "per 70 kg" |
 | `BMI` >= 25 kg/m^2 threshold | 25 kg/m^2 | Results: "BMI as a categorical variable, with a threshold of >= 25 kg/m^2, resulted in the best fit" |

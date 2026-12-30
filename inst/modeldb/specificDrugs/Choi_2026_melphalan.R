@@ -133,11 +133,11 @@ Choi_2026_melphalan <- function() {
     # Covariate-effect parameters, all estimated (Table 2). The weight exponents
     # were estimated rather than fixed at the theoretical allometric values, so
     # they are NOT wrapped in fixed().
-    e_wt_cl              <- 0.771;   label("Body-weight power exponent on clearance, reference 28 kg (unitless)")                    # Table 2: CL~WT 0.771, RSE 15.0%
-    e_wt_vc              <- 0.872;   label("Body-weight power exponent on central volume, reference 28 kg (unitless)")               # Table 2: V1~WT 0.872, RSE 15.1%
-    e_wt_vp              <- 0.553;   label("Body-weight power exponent on peripheral volume, reference 28 kg (unitless)")            # Table 2: V2~WT 0.553, RSE 14.2%
-    e_creat_cl           <- -0.686;  label("Serum-creatinine power exponent on clearance, reference 0.51 mg/dL (unitless)")          # Table 2: CL~creatinine -0.686, RSE 14.7%
-    e_conmed_busulfan_cl <- 0.846;   label("Multiplicative clearance factor for a busulfan-containing conditioning regimen (unitless)")  # Table 2: CL~RegimenB 0.846, RSE 5.8%
+    cov_wt_cl              <- 0.771;   label("Body-weight power exponent on clearance, reference 28 kg (unitless)")                    # Table 2: CL~WT 0.771, RSE 15.0%
+    cov_wt_vc              <- 0.872;   label("Body-weight power exponent on central volume, reference 28 kg (unitless)")               # Table 2: V1~WT 0.872, RSE 15.1%
+    cov_wt_vp              <- 0.553;   label("Body-weight power exponent on peripheral volume, reference 28 kg (unitless)")            # Table 2: V2~WT 0.553, RSE 14.2%
+    cov_creat_cl           <- -0.686;  label("Serum-creatinine power exponent on clearance, reference 0.51 mg/dL (unitless)")          # Table 2: CL~creatinine -0.686, RSE 14.7%
+    cov_conmed_busulfan_cl <- 0.846;   label("Multiplicative clearance factor for a busulfan-containing conditioning regimen (unitless)")  # Table 2: CL~RegimenB 0.846, RSE 5.8%
 
     # Inter-individual variability. Choi 2026 Methods 2.4 gives a log-normal IIV
     # model, theta_i = theta_TV * exp(eta_i). Table 2 reports the IIV rows under
@@ -186,11 +186,11 @@ Choi_2026_melphalan <- function() {
     # Typical-value covariate model (Choi 2026 Section 3.3). The busulfan term is
     # written as a power of the binary flag so that CONMED_BUSULFAN = 0 leaves
     # clearance at CL0 and CONMED_BUSULFAN = 1 multiplies it by 0.846.
-    cl <- exp(lcl + etalcl) * (WT / 28)^e_wt_cl * (CREAT / 0.51)^e_creat_cl *
-      e_conmed_busulfan_cl^CONMED_BUSULFAN
-    vc <- exp(lvc + etalvc) * (WT / 28)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 28)^cov_wt_cl * (CREAT / 0.51)^cov_creat_cl *
+      cov_conmed_busulfan_cl^CONMED_BUSULFAN
+    vc <- exp(lvc + etalvc) * (WT / 28)^cov_wt_vc
     q  <- exp(lq)
-    vp <- exp(lvp + etalvp) * (WT / 28)^e_wt_vp
+    vp <- exp(lvp + etalvp) * (WT / 28)^cov_wt_vp
 
     kel <- cl / vc
     k12 <- q  / vc

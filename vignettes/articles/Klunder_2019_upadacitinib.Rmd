@@ -74,10 +74,10 @@ were estimated (each has a %RSE and a bootstrap 95% CI), so none is wrapped in
 | `lka_ir` | 2.77 1/h | Table 3, `Immediate-release Ka (1/h)` (%RSE 7.4) |
 | `ltlag_ir` | 0.200 h | Table 3, `Immediate-release absorption lag time (h)` (%RSE 3.9) |
 | `lfrel_er` | 0.762 | Table 3, `Bioavailability of the extended-release formulation relative to the immediate-release formulation (%)` (%RSE 1.4) |
-| `e_ra_cl` | log(0.754) | Table 3, `CL/F ratio of RA patients compared with healthy subjects` (%RSE 1.7) |
-| `e_crcl_cl` | 0.256 | Table 3, `Covariate exponent of creatinine clearance on CL/F` (%RSE 10.0) |
-| `e_wt_cl` | 0.132 | Table 3, `Covariate exponent of weight on CL/F` (%RSE 28.7) |
-| `e_wt_vc` | 0.804 | Table 3, `Covariate exponent of weight on Vc/F` (%RSE 8.0) |
+| `cov_ra_cl` | log(0.754) | Table 3, `CL/F ratio of RA patients compared with healthy subjects` (%RSE 1.7) |
+| `cov_crcl_cl` | 0.256 | Table 3, `Covariate exponent of creatinine clearance on CL/F` (%RSE 10.0) |
+| `cov_wt_cl` | 0.132 | Table 3, `Covariate exponent of weight on CL/F` (%RSE 28.7) |
+| `cov_wt_vc` | 0.804 | Table 3, `Covariate exponent of weight on Vc/F` (%RSE 8.0) |
 | `etalcl_ph1` / `etalcl_ph23` | 0.205^2 / 0.365^2 | Table 3, `ISV on CL/F in phase I / II-III (%)` = 20.5 / 36.5, with the footnote `%ISV was calculated as SQRT(omega^2) x 100` |
 | `etalvc_ph1` / `etalvc_ph23` | 0.244^2 / 0.530^2 | Table 3, `ISV on Vc/F in phase I / II-III (%)` = 24.4 / 53.0 |
 | `etalka_er` | 0.668^2 | Table 3, `ISV on extended-release Ka (%)` = 66.8 |
@@ -651,14 +651,14 @@ stopifnot(all(abs(prop_auc - 2) < 0.25))
   value. It is *not* interchangeable with `DIS_RA`: 14 of the 188 phase I
   subjects had RA, and the RA clearance effect is carried separately. A model
   needs both columns.
-- **Retained convention-lint warning on `e_ra_cl`.**
-  `checkModelConventions()` flags `e_ra_cl` as possibly reversed
-  (`e_<param>_<cov>` instead of the canonical `e_<cov>_<param>`). It is a
+- **Retained convention-lint warning on `cov_ra_cl`.**
+  `checkModelConventions()` flags `cov_ra_cl` as possibly reversed
+  (`cov_<param>_<cov>` instead of the canonical `cov_<cov>_<param>`). It is a
   false positive from the heuristic: the covariate token is `ra` and the
   parameter token is `cl`, which *is* canonical order. The name is kept
   because it is the established spelling for this exact covariate/parameter
   pair in the register's other `DIS_RA` models -- `Li_2018_PF04236921.R` and
-  both `Wojciechowski_2023_ritlecitinib_*.R` files all use `e_ra_cl` for the
+  both `Wojciechowski_2023_ritlecitinib_*.R` files all use `cov_ra_cl` for the
   RA-on-clearance effect. The only other lint output is an informational note
   that `units$dosing` (mg) and `units$concentration` (ng/mL) differ in
   magnitude; the model applies the explicit `1000 *` factor in `Cc`.

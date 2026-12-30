@@ -200,19 +200,19 @@ Badawi_2024_venetoclax <- function() {
     lfdepot <- fixed(log(1)); label("Relative bioavailability F1 at the reference condition: low-fat meal, 400 mg (unitless)") # Table S1 'F1' = 1 (fixed)
 
     # Covariate effects on CL/F
-    e_conmed_cyp3a4_inh_mod_cl <- 0.868; label("Multiplicative factor on CL/F with a moderate CYP3A inhibitor (unitless)") # Table S1 'theta CL/F,moderate CYP3A inhibitor' = 0.868
-    e_conmed_cyp3a4_inh_strong_cl <- 0.197; label("Multiplicative factor on CL/F with a strong CYP3A inhibitor (unitless)") # Table S1 'theta CL/F,strong CYP3A inhibitor' = 0.197
-    e_conmed_oatp1b_inh_cl <- 0.856; label("Multiplicative factor on CL/F with an OATP inhibitor (unitless)") # Table S1 'theta CL/F,OATP inhibitor' = 0.856
-    e_conmed_dexamethasone_cl <- 0.72; label("Multiplicative factor on CL/F with dexamethasone coadministration (unitless)") # Table S1 'theta CL/F,Dexamethasone' = 0.72
-    e_wt_cl <- 0.214; label("Power exponent of (WT / 70 kg) on CL/F (unitless)") # Table S1 'theta CL/F,weight' = 0.214; power form and 70 kg reference assumed (not printed)
+    cov_conmed_cyp3a4_inh_mod_cl <- 0.868; label("Multiplicative factor on CL/F with a moderate CYP3A inhibitor (unitless)") # Table S1 'theta CL/F,moderate CYP3A inhibitor' = 0.868
+    cov_conmed_cyp3a4_inh_strong_cl <- 0.197; label("Multiplicative factor on CL/F with a strong CYP3A inhibitor (unitless)") # Table S1 'theta CL/F,strong CYP3A inhibitor' = 0.197
+    cov_conmed_oatp1b_inh_cl <- 0.856; label("Multiplicative factor on CL/F with an OATP inhibitor (unitless)") # Table S1 'theta CL/F,OATP inhibitor' = 0.856
+    cov_conmed_dexamethasone_cl <- 0.72; label("Multiplicative factor on CL/F with dexamethasone coadministration (unitless)") # Table S1 'theta CL/F,Dexamethasone' = 0.72
+    cov_wt_cl <- 0.214; label("Power exponent of (WT / 70 kg) on CL/F (unitless)") # Table S1 'theta CL/F,weight' = 0.214; power form and 70 kg reference assumed (not printed)
 
     # Covariate effects on V2/F
-    e_sexf_vc <- 0.77; label("Multiplicative factor on V2/F for women (unitless)") # Table S1 'theta V2/F,Sex' = 0.77
-    e_dis_patient_vc <- 1.86; label("Multiplicative factor on V2/F for patients vs healthy volunteers (unitless)") # Table S1 'theta V2/F,patient' = 1.86
+    cov_sexf_vc <- 0.77; label("Multiplicative factor on V2/F for women (unitless)") # Table S1 'theta V2/F,Sex' = 0.77
+    cov_dis_patient_vc <- 1.86; label("Multiplicative factor on V2/F for patients vs healthy volunteers (unitless)") # Table S1 'theta V2/F,patient' = 1.86
 
     # Food and dose effects on F1 (reference: low-fat meal, 400 mg)
-    e_fed_fdepot <- 1.24; label("Multiplicative factor on F1 when fed with the meal type unrecorded vs a low-fat meal (unitless)") # Table S1 'theta F1,fed' = 1.24
-    e_dose_fdepot <- -0.192; label("Power exponent of (DOSE / 400 mg) on F1 (unitless)") # Table S1 'Dose nonlinearity (exponential)' = -0.192; power form of the legacy model
+    cov_fed_fdepot <- 1.24; label("Multiplicative factor on F1 when fed with the meal type unrecorded vs a low-fat meal (unitless)") # Table S1 'theta F1,fed' = 1.24
+    cov_dose_fdepot <- -0.192; label("Power exponent of (DOSE / 400 mg) on F1 (unitless)") # Table S1 'Dose nonlinearity (exponential)' = -0.192; power form of the legacy model
 
     # Inter-individual variances (log-normal); no covariances are reported
     etalcl ~ 0.163 # Table S1 IIV 'CL/F' = 0.163 (42%CV)
@@ -226,14 +226,14 @@ Badawi_2024_venetoclax <- function() {
 
   model({
     cl <- exp(lcl + etalcl) *
-      (WT / 70)^e_wt_cl *
-      e_conmed_cyp3a4_inh_strong_cl^CONMED_CYP3A4_INH_STRONG *
-      e_conmed_cyp3a4_inh_mod_cl^CONMED_CYP3A4_INH_MOD *
-      e_conmed_oatp1b_inh_cl^CONMED_OATP1B_INH *
-      e_conmed_dexamethasone_cl^CONMED_DEXAMETHASONE
+      (WT / 70)^cov_wt_cl *
+      cov_conmed_cyp3a4_inh_strong_cl^CONMED_CYP3A4_INH_STRONG *
+      cov_conmed_cyp3a4_inh_mod_cl^CONMED_CYP3A4_INH_MOD *
+      cov_conmed_oatp1b_inh_cl^CONMED_OATP1B_INH *
+      cov_conmed_dexamethasone_cl^CONMED_DEXAMETHASONE
     vc <- exp(lvc + etalvc) *
-      e_dis_patient_vc^(1 - DIS_HEALTHY) *
-      e_sexf_vc^SEXF
+      cov_dis_patient_vc^(1 - DIS_HEALTHY) *
+      cov_sexf_vc^SEXF
     q <- exp(lq)
     vp <- exp(lvp)
     ka <- exp(lka)
@@ -241,8 +241,8 @@ Badawi_2024_venetoclax <- function() {
     # Low-fat meal is the F1 reference; a fed dose of unrecorded meal type
     # has F1 x 1.24.
     fdepot <- exp(lfdepot + etalfdepot) *
-      e_fed_fdepot^(1 - FED_LOWFAT) *
-      (DOSE / 400)^e_dose_fdepot
+      cov_fed_fdepot^(1 - FED_LOWFAT) *
+      (DOSE / 400)^cov_dose_fdepot
 
     kel <- cl / vc
     k12 <- q / vc

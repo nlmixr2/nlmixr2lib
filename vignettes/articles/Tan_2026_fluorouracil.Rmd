@@ -59,7 +59,7 @@ The same information is available programmatically via
 | `lq` (Q) | log(52.4 L/h) | Table 2 'Q (L/h)'; ESM THETA(5) |
 | `lvmax` (TVVmax) | log(1900 mg/h) | Table 2 'TVVmax (mg/h)', defined at BSA 1.94 m^2; ESM THETA(6) |
 | `lkm` (KM) | log(8.04 mg/L) | Table 2 'KM (mg/L)'; ESM THETA(7) |
-| `e_bsa_vmax` (EXPO) | 1.14 | Table 2 'EXPO'; ESM THETA(8) |
+| `cov_bsa_vmax` (EXPO) | 1.14 | Table 2 'EXPO'; ESM THETA(8) |
 | `etalvmax` | 0.10 (variance) | Table 2 'ETA_Vmax' (omega^2); ESM `$OMEGA` |
 | `propSd` | 0.34 | Table 2 'Proportional error (%)' 34%; ESM THETA(1) |
 | `addSd` | 0.0001 mg/L, fixed | ESM THETA(2) '(0.0001) FIX ; additive error' |

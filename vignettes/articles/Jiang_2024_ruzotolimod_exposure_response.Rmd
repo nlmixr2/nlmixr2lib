@@ -130,14 +130,14 @@ traceTbl <- tibble::tribble(
   ~Model,                                     ~Parameter,                            ~Value,      ~`Curve RSD`, ~`Source location`,
   "All 8 models",                             "logit = logit_ref + slope * x",       "n/a",       "n/a",        "Methods (Exploratory analysis, R GLM binomial family)",
   "All 8 models",                             "prob = expit(logit)",                 "n/a",       "n/a",        "Methods (Exploratory analysis); Figures 4 and 5",
-  "Jiang_2024_ruzotolimod_fls_auc",           "logit_ref / e_auc_logit",             "-4.773 / 0.001365",   "0.0010", "Figure 5a fitted curve, digitised by maintainers",
-  "Jiang_2024_ruzotolimod_fls_grade2_auc",    "logit_ref / e_auc_logit",             "-5.251 / 0.001186",   "0.0011", "Figure 5b fitted curve, digitised by maintainers",
-  "Jiang_2024_ruzotolimod_fls_cxcl10",        "logit_ref / e_cxcl10_logit",          "-7.915 / 0.5437",     "0.0035", "Figure 4a fitted curve, digitised by maintainers",
-  "Jiang_2024_ruzotolimod_fls_grade2_cxcl10", "logit_ref / e_cxcl10_logit",          "-4.122 / 0.1182",     "0.0020", "Figure 4d fitted curve, digitised by maintainers",
-  "Jiang_2024_ruzotolimod_fls_ifna",          "logit_ref / e_ifna_logit",            "-2.075 / 0.04074",    "0.0038", "Figure 4b fitted curve, digitised by maintainers",
-  "Jiang_2024_ruzotolimod_fls_grade2_ifna",   "logit_ref / e_ifna_logit",            "-2.306 / 0.007029",   "0.0019", "Figure 4e fitted curve, digitised by maintainers",
-  "Jiang_2024_ruzotolimod_fls_isg15",         "logit_ref / e_isg15_logit",           "-2.129 / 0.01590",    "0.0017", "Figure 4c fitted curve, digitised by maintainers",
-  "Jiang_2024_ruzotolimod_fls_grade2_isg15",  "logit_ref / e_isg15_logit",           "-4.092 / 0.02272",    "0.0017", "Figure 4f fitted curve, digitised by maintainers",
+  "Jiang_2024_ruzotolimod_fls_auc",           "logit_ref / cov_auc_logit",             "-4.773 / 0.001365",   "0.0010", "Figure 5a fitted curve, digitised by maintainers",
+  "Jiang_2024_ruzotolimod_fls_grade2_auc",    "logit_ref / cov_auc_logit",             "-5.251 / 0.001186",   "0.0011", "Figure 5b fitted curve, digitised by maintainers",
+  "Jiang_2024_ruzotolimod_fls_cxcl10",        "logit_ref / cov_cxcl10_logit",          "-7.915 / 0.5437",     "0.0035", "Figure 4a fitted curve, digitised by maintainers",
+  "Jiang_2024_ruzotolimod_fls_grade2_cxcl10", "logit_ref / cov_cxcl10_logit",          "-4.122 / 0.1182",     "0.0020", "Figure 4d fitted curve, digitised by maintainers",
+  "Jiang_2024_ruzotolimod_fls_ifna",          "logit_ref / cov_ifna_logit",            "-2.075 / 0.04074",    "0.0038", "Figure 4b fitted curve, digitised by maintainers",
+  "Jiang_2024_ruzotolimod_fls_grade2_ifna",   "logit_ref / cov_ifna_logit",            "-2.306 / 0.007029",   "0.0019", "Figure 4e fitted curve, digitised by maintainers",
+  "Jiang_2024_ruzotolimod_fls_isg15",         "logit_ref / cov_isg15_logit",           "-2.129 / 0.01590",    "0.0017", "Figure 4c fitted curve, digitised by maintainers",
+  "Jiang_2024_ruzotolimod_fls_grade2_isg15",  "logit_ref / cov_isg15_logit",           "-4.092 / 0.02272",    "0.0017", "Figure 4f fitted curve, digitised by maintainers",
   "All 8 models",                             "addSd_prob_* (placeholder)",          "fixed(0.001)",        "n/a",    "Not from source; Bernoulli likelihood requires no residual SD"
 )
 knitr::kable(traceTbl, caption = "Source trace for all eight Jiang 2024 ruzotolimod models.")
@@ -449,7 +449,7 @@ geometric means, and the clinical dose-reduction effect from 150 to 100 mg QOD.
   (`AUC_RO7011785`).
 * **Figure-derived regression coefficients.** Jiang 2024 does not print
   regression intercepts or slopes for Figures 4 and 5. All sixteen parameters
-  (`logit_ref` and `e_*_logit` across the eight models) were digitised by the
+  (`logit_ref` and `cov_*_logit` across the eight models) were digitised by the
   maintainers from the 400-ppi published figure panels and rounded to four
   significant figures. Curve-fit residual SDs are 0.0010 to 0.0038 on the
   probability scale, and binomial GLM refits to the digitised subject rug ticks

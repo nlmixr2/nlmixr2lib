@@ -73,8 +73,8 @@ Cheng_2026_immunoglobulin <- function() {
     # after a base-model evaluation found the empirically estimated exponents
     # included 0.75 / 1.0 within their 95% CIs but caused parameter collinearity
     # (Cheng 2026 Methods, page 7). Q follows the CL exponent.
-    e_wt_cl_q  <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)")  # Cheng 2026 Methods, fixed in final model
-    e_wt_vc_vp <- fixed(1.0);  label("Allometric exponent on V1 and V2 (unitless)") # Cheng 2026 Methods, fixed in final model
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)")  # Cheng 2026 Methods, fixed in final model
+    cov_wt_vc_vp <- fixed(1.0);  label("Allometric exponent on V1 and V2 (unitless)") # Cheng 2026 Methods, fixed in final model
 
     # Covariate effects — multiplicative theta^DIS_SAD form for the binary
     # disease-type covariate (PID = 0, SAD = 1) and a power form (IGM/0.21)^e
@@ -82,9 +82,9 @@ Cheng_2026_immunoglobulin <- function() {
     # Table 4. The SAD/PID ratio on CL (0.542) implies SAD CL is ~46% lower
     # than PID CL on the same allometric weight basis; the discussion text
     # describes this as "SAD clearance being half that of PID."
-    e_sad_cl    <- 0.542; label("SAD-vs-PID multiplicative ratio on CL; CL_SAD / CL_PID (unitless)")          # Cheng 2026 Table 4
-    e_sad_cbas  <- 0.541; label("SAD-vs-PID multiplicative ratio on baseline IgG; CBAS_SAD / CBAS_PID (unitless)")  # Cheng 2026 Table 4
-    e_igm_cbas  <- 0.11;  label("Power exponent for IgM on baseline IgG: (IGM/0.21)^e_igm_cbas (unitless)")     # Cheng 2026 Table 4
+    cov_sad_cl    <- 0.542; label("SAD-vs-PID multiplicative ratio on CL; CL_SAD / CL_PID (unitless)")          # Cheng 2026 Table 4
+    cov_sad_cbas  <- 0.541; label("SAD-vs-PID multiplicative ratio on baseline IgG; CBAS_SAD / CBAS_PID (unitless)")  # Cheng 2026 Table 4
+    cov_igm_cbas  <- 0.11;  label("Power exponent for IgM on baseline IgG: (IGM/0.21)^cov_igm_cbas (unitless)")     # Cheng 2026 Table 4
 
     # Inter-individual variability (omega^2 = log(CV^2 + 1)).
     # Cheng 2026 reports a "variance-covariance matrix" parameterisation but
@@ -100,20 +100,20 @@ Cheng_2026_immunoglobulin <- function() {
   })
   model({
     # Disease-type effect on CL and on baseline IgG (CBAS). PID = reference.
-    cl_dis   <- e_sad_cl^DIS_SAD
-    cbas_dis <- e_sad_cbas^DIS_SAD
+    cl_dis   <- cov_sad_cl^DIS_SAD
+    cbas_dis <- cov_sad_cbas^DIS_SAD
 
     # IgM effect on baseline IgG (power scaling, reference IGM = 0.21 g/L).
-    cbas_igm <- (IGM / 0.21)^e_igm_cbas
+    cbas_igm <- (IGM / 0.21)^cov_igm_cbas
 
     # Individual PK and baseline parameters with theory-based allometric
     # weight scaling (reference 70 kg). IIV is on CL, V2 (peripheral volume),
     # and CBAS only — V1 (vc) and Q have typical-only values per Cheng 2026
     # Table 4.
-    cl   <- exp(lcl   + etalcl)   * (WT / 70)^e_wt_cl_q * cl_dis
-    vc   <- exp(lvc)              * (WT / 70)^e_wt_vc_vp
-    q    <- exp(lq)               * (WT / 70)^e_wt_cl_q
-    vp   <- exp(lvp   + etalvp)   * (WT / 70)^e_wt_vc_vp
+    cl   <- exp(lcl   + etalcl)   * (WT / 70)^cov_wt_cl_q * cl_dis
+    vc   <- exp(lvc)              * (WT / 70)^cov_wt_vc_vp
+    q    <- exp(lq)               * (WT / 70)^cov_wt_cl_q
+    vp   <- exp(lvp   + etalvp)   * (WT / 70)^cov_wt_vc_vp
     cbas <- exp(lcbas + etalcbas) * cbas_dis * cbas_igm
 
     kel <- cl / vc

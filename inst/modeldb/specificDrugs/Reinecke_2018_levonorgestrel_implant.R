@@ -127,8 +127,8 @@ Reinecke_2018_levonorgestrel_implant <- function() {
     ltau        <- fixed(log(13.7))    ; label("Delay time constant tau of the levonorgestrel effect on SHBG (h)")   # Table S2, final comprehensive model, tau = 13.7; fixed here (footnote i)
     lri         <- fixed(log(0.232))   ; label("Linear inhibition factor RI of SHBG synthesis by delayed LNG (L/nmol)") # Table S2, final comprehensive model, R_I = 0.232; fixed here (footnote i)
 
-    e_wt_cl         <- fixed( 0.823)   ; label("Body-weight power exponent on clearance, (WT/66)^e_wt_cl (unitless)")                 # Table S2, final implant model, C_WGHT,CL = 0.823, fixed to the comprehensive value (footnote g)
-    e_wt_rbase_shbg <- fixed(-0.950)   ; label("Body-weight power exponent on the SHBG baseline, (WT/66)^e_wt_rbase_shbg (unitless)") # Table S2, final implant model, C_WGHT,SBL = -0.950, fixed to the comprehensive value (footnote g)
+    cov_wt_cl         <- fixed( 0.823)   ; label("Body-weight power exponent on clearance, (WT/66)^cov_wt_cl (unitless)")                 # Table S2, final implant model, C_WGHT,CL = 0.823, fixed to the comprehensive value (footnote g)
+    cov_wt_rbase_shbg <- fixed(-0.950)   ; label("Body-weight power exponent on the SHBG baseline, (WT/66)^cov_wt_rbase_shbg (unitless)") # Table S2, final implant model, C_WGHT,SBL = -0.950, fixed to the comprehensive value (footnote g)
 
     # ------------------------------------------------------------------
     # Inter-individual variability. Only clearance carries IIV here: the
@@ -168,7 +168,7 @@ Reinecke_2018_levonorgestrel_implant <- function() {
     t1  <- exp(lt1)
 
     vc <- exp(lvc)
-    cl <- exp(lcl + e_wt_cl * log(WT / wtRef) + etalcl)
+    cl <- exp(lcl + cov_wt_cl * log(WT / wtRef) + etalcl)
     vp <- exp(lvp)
     q  <- exp(lq)
 
@@ -178,7 +178,7 @@ Reinecke_2018_levonorgestrel_implant <- function() {
 
     tau        <- exp(ltau)
     ri         <- exp(lri)
-    rbase_shbg <- exp(lrbase_shbg + e_wt_rbase_shbg * log(WT / wtRef))
+    rbase_shbg <- exp(lrbase_shbg + cov_wt_rbase_shbg * log(WT / wtRef))
     kout_shbg  <- exp(lkout_shbg)
     kin_shbg   <- rbase_shbg * kout_shbg
 

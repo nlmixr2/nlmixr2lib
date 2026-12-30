@@ -32,7 +32,7 @@ Frymoyer_2017_infliximab <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect on CL, Vc, and Vp; the source equations are written on per-kilogram CL/V values with reference 65 kg, with per-kg exponents of -0.313 (CL), -0.233 (Vc) and -0.588 (Vp) (Frymoyer 2017 p. 640). Multiplying by WT to obtain total CL (L/day) and total V (L) adds 1 to each, so e_wt_cl = 1 + (-0.313) = 0.687, e_wt_vc = 1 + (-0.233) = 0.767 and e_wt_vp = 1 + (-0.588) = 0.412 are the exponents on the total parameters; Q is a constant per-kg value, giving a total-Q exponent of 1.0.",
+      notes = "Power effect on CL, Vc, and Vp; the source equations are written on per-kilogram CL/V values with reference 65 kg, with per-kg exponents of -0.313 (CL), -0.233 (Vc) and -0.588 (Vp) (Frymoyer 2017 p. 640). Multiplying by WT to obtain total CL (L/day) and total V (L) adds 1 to each, so cov_wt_cl = 1 + (-0.313) = 0.687, cov_wt_vc = 1 + (-0.233) = 0.767 and cov_wt_vp = 1 + (-0.588) = 0.412 are the exponents on the total parameters; Q is a constant per-kg value, giving a total-Q exponent of 1.0.",
       source_name = "WT"
     ),
     ALB = list(
@@ -113,7 +113,7 @@ Frymoyer_2017_infliximab <- function() {
 
     # Covariate effect parameters. Frymoyer 2017 prints the body-weight
     # exponents on the per-kg CL / Vc / Vp; multiplying by WT to obtain the
-    # total parameter adds 1, so each e_wt_* below is written as
+    # total parameter adds 1, so each cov_wt_* below is written as
     # 1 + (printed per-kg exponent) and is the exponent on the total parameter.
     #
     # Errata: the three per-kg exponents are NEGATIVE in the rendered equations
@@ -121,12 +121,12 @@ Frymoyer_2017_infliximab <- function() {
     # not carry the equations, so a text extraction reads the exponents without
     # their signs. Kim 2025's NONMEM code for the same Fasanmade model
     # (Kim_2025_infliximab_fasanmade_combined) also has them negative.
-    e_wt_cl  <- 1 + (-0.313); label("Power exponent of body weight on CL, WT/65 scaling (unitless)")  # Frymoyer 2017 p. 640 CL equation: per-kg exponent -0.313; 1 + converts it to the exponent on total CL
-    e_wt_vc  <- 1 + (-0.233); label("Power exponent of body weight on Vc, WT/65 scaling (unitless)")  # Frymoyer 2017 p. 640 Vc equation: per-kg exponent -0.233; 1 + converts it to the exponent on total Vc
-    e_wt_vp  <- 1 + (-0.588); label("Power exponent of body weight on Vp, WT/65 scaling (unitless)")  # Frymoyer 2017 p. 640 Vp equation: per-kg exponent -0.588; 1 + converts it to the exponent on total Vp
-    e_alb_cl <- -0.855; label("Power exponent of serum albumin on CL, ALB/4.1 scaling (unitless)")                     # Frymoyer 2017 Methods (CL equation)
-    e_imm_cl <-  0.863; label("Concomitant-immunomodulator power-of-coefficient on CL, e_imm_cl^IMM; -13.7% (unitless)")  # Frymoyer 2017 Methods (CL equation)
-    e_ada_cl <-  1.292; label("ATI power-of-coefficient on CL, e_ada_cl^ADA_POS; +29.2% when ADA-positive (unitless)")    # Frymoyer 2017 Methods (CL equation)
+    cov_wt_cl  <- 1 + (-0.313); label("Power exponent of body weight on CL, WT/65 scaling (unitless)")  # Frymoyer 2017 p. 640 CL equation: per-kg exponent -0.313; 1 + converts it to the exponent on total CL
+    cov_wt_vc  <- 1 + (-0.233); label("Power exponent of body weight on Vc, WT/65 scaling (unitless)")  # Frymoyer 2017 p. 640 Vc equation: per-kg exponent -0.233; 1 + converts it to the exponent on total Vc
+    cov_wt_vp  <- 1 + (-0.588); label("Power exponent of body weight on Vp, WT/65 scaling (unitless)")  # Frymoyer 2017 p. 640 Vp equation: per-kg exponent -0.588; 1 + converts it to the exponent on total Vp
+    cov_alb_cl <- -0.855; label("Power exponent of serum albumin on CL, ALB/4.1 scaling (unitless)")                     # Frymoyer 2017 Methods (CL equation)
+    cov_imm_cl <-  0.863; label("Concomitant-immunomodulator power-of-coefficient on CL, cov_imm_cl^IMM; -13.7% (unitless)")  # Frymoyer 2017 Methods (CL equation)
+    cov_ada_cl <-  1.292; label("ATI power-of-coefficient on CL, cov_ada_cl^ADA_POS; +29.2% when ADA-positive (unitless)")    # Frymoyer 2017 Methods (CL equation)
 
     # Inter-individual variability (diagonal). Frymoyer 2017 Methods reports the
     # IIV as an exponential error model with %CV; the on-log-scale variance is
@@ -158,20 +158,20 @@ Frymoyer_2017_infliximab <- function() {
     #   Vp (mL/kg)     = 19.6 * (WT/65)^(-0.588)
     #   Q  (mL/kg/day) = 2.26  (constant)
     # Multiplying the per-kg parameters by WT adds 1 to each weight exponent;
-    # e_wt_cl / e_wt_vc / e_wt_vp in ini() already include it, so they are the
+    # cov_wt_cl / cov_wt_vc / cov_wt_vp in ini() already include it, so they are the
     # exponents on the total parameters:
-    #   CL (L/day) = CL_typ * (WT/65)^e_wt_cl * (alb_gdL/4.1)^e_alb_cl
-    #                  * e_imm_cl^IMM * e_ada_cl^ADA_POS
-    #   Vc (L)     = Vc_typ * (WT/65)^e_wt_vc
-    #   Vp (L)     = Vp_typ * (WT/65)^e_wt_vp
+    #   CL (L/day) = CL_typ * (WT/65)^cov_wt_cl * (alb_gdL/4.1)^cov_alb_cl
+    #                  * cov_imm_cl^IMM * cov_ada_cl^ADA_POS
+    #   Vc (L)     = Vc_typ * (WT/65)^cov_wt_vc
+    #   Vp (L)     = Vp_typ * (WT/65)^cov_wt_vp
     #   Q  (L/day) = Q_typ  * (WT/65)
     cl <- exp(lcl + etalcl) *
-      (WT / 65)^e_wt_cl *
-      (alb_gdL / 4.1)^e_alb_cl *
-      e_imm_cl^CONMED_IMMUNOMOD *
-      e_ada_cl^ADA_POS
-    vc <- exp(lvc + etalvc) * (WT / 65)^e_wt_vc
-    vp <- exp(lvp + etalvp) * (WT / 65)^e_wt_vp
+      (WT / 65)^cov_wt_cl *
+      (alb_gdL / 4.1)^cov_alb_cl *
+      cov_imm_cl^CONMED_IMMUNOMOD *
+      cov_ada_cl^ADA_POS
+    vc <- exp(lvc + etalvc) * (WT / 65)^cov_wt_vc
+    vp <- exp(lvp + etalvp) * (WT / 65)^cov_wt_vp
     q  <- exp(lq)           * (WT / 65)
 
     kel <- cl / vc

@@ -71,7 +71,7 @@ collects them in one place for review.
 | Exponential BSV on CL; no BSV on V | `cl = TVCL * (CrCL/80)^theta2 * exp(etalcl)` | Methods 2.3 (p. 1871); Results 3.2 (p. 1872): BSV on V failed (OFV +14.71, RSE > 100%) |
 | Proportional residual error | `Cc ~ prop(propSd)` | Methods 2.3 (p. 1871); Results 3.2 (p. 1872): proportional error model selected |
 | `lcl` | `log(1.59)` (TVCL = 1.59 L/h) | Table 2, row `TVCL (theta1)` = 1.59 (RSE 5.1%); Eq. 1 (p. 1872); Abstract (p. 1869) |
-| `e_crcl_cl` | `0.408` (unitless) | Table 2, row `CrCL on CL (theta2)` = 0.408 (RSE 18.7%); Eq. 1 (p. 1872) |
+| `cov_crcl_cl` | `0.408` (unitless) | Table 2, row `CrCL on CL (theta2)` = 0.408 (RSE 18.7%); Eq. 1 (p. 1872) |
 | CrCL reference constant | `80` mL/min | Eq. 1 (p. 1872); Table 2 CL covariate structure formula (p. 1873) |
 | `lvc` | `log(20.5)` (V = 20.5 L) | Table 2, row `V (theta3)` = 20.5 (RSE 11.6%); Eq. 2 (p. 1872); Results 3.2 (p. 1873) |
 | `etalcl` | `0.01675878` (`log(0.13^2 + 1)`) | Table 2, row `BSV CL` = 13% (RSE 59.7%, shrinkage 38%); Table 2 footnote a |

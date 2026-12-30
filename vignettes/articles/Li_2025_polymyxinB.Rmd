@@ -79,8 +79,8 @@ entry in `inst/modeldb/specificDrugs/Li_2025_polymyxinB.R`.
 | `lv_lung` (V4) | 4.35 L | Table 2 (RSE 10%) |
 | `lq_elf` (Q) | 0.03 L/h | Table 2 (RSE 10%) |
 | `lf_elf` (F) | 0.557 | Table 2 (RSE 21%) |
-| `e_age_v_elf` | 1.28 | Table 2, "AGE on V3" (RSE 23%); Table S1 model 4 |
-| `e_alb_cl_elf` | -0.893 | Table 2, "ALB on CL3" (RSE 17%); Table S1 model 5 |
+| `cov_age_v_elf` | 1.28 | Table 2, "AGE on V3" (RSE 23%); Table S1 model 4 |
+| `cov_alb_cl_elf` | -0.893 | Table 2, "ALB on CL3" (RSE 17%); Table S1 model 5 |
 | `etalcl`, `etalvc` | 0.56, 0.31 | Table 2, omega2 CL1 and V1 (variances) |
 | `etalcl_elf`, `etalv_elf` | 0.45, 0.53 | Table 2, omega2 CL3 and V3 (variances) |
 | `propSd`, `propSd_Celf` | 0.43 | Table 2, "Proportional error" (one estimate for both matrices) |

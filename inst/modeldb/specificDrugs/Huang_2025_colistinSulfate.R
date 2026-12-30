@@ -199,8 +199,8 @@ Huang_2025_colistinSulfate <- function() {
     # across the 50-80 kg simulation range. The word "exponential" is a
     # narrative slip for "exponent". Power form is used here.
     # ----------------------------------------------------------------------
-    e_cysc_cl <- -0.626; label("Power exponent on (CYSC / 2.31 mg/L) for CL (unitless)")  # Table 3 theta_CysC = -0.626 (RSE 16.8%; bootstrap median -0.537, 95% CI -0.824 to -0.222)
-    e_wt_cl   <-  1.03;  label("Power exponent on (WT / 65 kg) for CL (unitless)")        # Table 3 theta_wt = 1.030 (RSE 21.7%; bootstrap median 1.189, 95% CI 0.761-2.30). ESTIMATED, not the fixed 0.75 allometric value -- the fixed-allometry model was rejected (Table 2, p > 0.05).
+    cov_cysc_cl <- -0.626; label("Power exponent on (CYSC / 2.31 mg/L) for CL (unitless)")  # Table 3 theta_CysC = -0.626 (RSE 16.8%; bootstrap median -0.537, 95% CI -0.824 to -0.222)
+    cov_wt_cl   <-  1.03;  label("Power exponent on (WT / 65 kg) for CL (unitless)")        # Table 3 theta_wt = 1.030 (RSE 21.7%; bootstrap median 1.189, 95% CI 0.761-2.30). ESTIMATED, not the fixed 0.75 allometric value -- the fixed-allometry model was rejected (Table 2, p > 0.05).
 
     # ----------------------------------------------------------------------
     # Inter-individual variability -- on CL and V2 ONLY.
@@ -243,7 +243,7 @@ Huang_2025_colistinSulfate <- function() {
   model({
     # 1. Individual parameters. Covariates enter CL only; V1, V2 and Q carry
     #    no covariate in the final model.
-    cl <- exp(lcl + etalcl) * (CYSC / 2.31)^e_cysc_cl * (WT / 65)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (CYSC / 2.31)^cov_cysc_cl * (WT / 65)^cov_wt_cl
     vc <- exp(lvc)
     vp <- exp(lvp + etalvp)
     q  <- exp(lq)

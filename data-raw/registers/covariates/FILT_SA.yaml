@@ -21,7 +21,7 @@ source_aliases:
     1 row label, and Table 2 covariate-effect row.'
   from: bullet
 example_models: Berthaud_2025_cefazolin.R
-notes: 'Reference: enters as a power-centred ratio `(FILT_SA / ref)^e_filt_sa_<arm>`
+notes: 'Reference: enters as a power-centred ratio `(FILT_SA / ref)^cov_filt_sa_<arm>`
   on the extracorporeal clearance arm, and is meaningful only while `RRT_HEMODIAL_ACTIVE
   = 1` (or the equivalent CRRT gate). Reference values observed: 1 m^2 (Berthaud 2025,
   the area the published dialysis-clearance estimate is standardized to). Distinct

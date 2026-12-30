@@ -139,26 +139,26 @@ Hong_2026_datopotamab_os <- function() {
     # exp(-0.0216 * (7.38 - 15.2)) = 1.18 (AUC1, printed 1.17).
     lhaz_base <- log(0.412); label("Gompertz scale: baseline hazard of death at zero exposure and reference covariates (1/year)") # Table 2 'Baseline hazard' = 0.412 Year-1 (RSE 20.3%)
     gomp_haz <- 0.434; label("Gompertz shape: coefficient of time on the log hazard (1/year)") # Table 2 'Shape parameter' = 0.434 Year-1 (RSE 18.9%)
-    e_auc_datodxd_haz <- -0.0216; label("Log-hazard slope per unit of Cycle-1 Dato-DXd AUC (1/(mg*h/mL))") # Table 2 'Slope for linear effect of Dato-DXd AUC1 on the baseline hazard' = -0.0216 (RSE 42.5%)
-    e_alb_haz <- -0.0612; label("Log-hazard slope per unit of baseline albumin above 38 g/L (1/(g/L))") # Table 2 'Albumin at baseline on the baseline hazard' = -0.0612 (RSE 17.5%)
-    e_ecog_ge1_haz <- 0.569; label("Log-hazard shift for ECOG performance status > 0 (unitless)") # Table 2 'ECOG > 0 on the baseline hazard' = 0.569 (RSE 20.5%)
-    e_tumtp_nsclc_squam_haz <- 0.393; label("Log-hazard shift for squamous histology (unitless)") # Table 2 'Squamous histology on the baseline hazard' = 0.393 (RSE 37.0%)
-    e_lmet_haz <- 0.411; label("Log-hazard shift for liver metastasis (unitless)") # Table 2 'Liver metastasis on the baseline hazard' = 0.411 (RSE 27.8%)
-    e_sexf_haz <- -0.279; label("Log-hazard shift for female sex (unitless)") # Table 2 'Female sex on the baseline hazard' = -0.279 (RSE 37.1%)
-    e_tumsz_haz <- 0.00477; label("Log-hazard slope per unit of baseline tumour size above 67 mm (1/mm)") # Table 2 'Tumor size at baseline on the baseline hazard' = 0.00477 mm-1 (RSE 22.1%)
+    cov_auc_datodxd_haz <- -0.0216; label("Log-hazard slope per unit of Cycle-1 Dato-DXd AUC (1/(mg*h/mL))") # Table 2 'Slope for linear effect of Dato-DXd AUC1 on the baseline hazard' = -0.0216 (RSE 42.5%)
+    cov_alb_haz <- -0.0612; label("Log-hazard slope per unit of baseline albumin above 38 g/L (1/(g/L))") # Table 2 'Albumin at baseline on the baseline hazard' = -0.0612 (RSE 17.5%)
+    cov_ecog_ge1_haz <- 0.569; label("Log-hazard shift for ECOG performance status > 0 (unitless)") # Table 2 'ECOG > 0 on the baseline hazard' = 0.569 (RSE 20.5%)
+    cov_tumtp_nsclc_squam_haz <- 0.393; label("Log-hazard shift for squamous histology (unitless)") # Table 2 'Squamous histology on the baseline hazard' = 0.393 (RSE 37.0%)
+    cov_lmet_haz <- 0.411; label("Log-hazard shift for liver metastasis (unitless)") # Table 2 'Liver metastasis on the baseline hazard' = 0.411 (RSE 27.8%)
+    cov_sexf_haz <- -0.279; label("Log-hazard shift for female sex (unitless)") # Table 2 'Female sex on the baseline hazard' = -0.279 (RSE 37.1%)
+    cov_tumsz_haz <- 0.00477; label("Log-hazard slope per unit of baseline tumour size above 67 mm (1/mm)") # Table 2 'Tumor size at baseline on the baseline hazard' = 0.00477 mm-1 (RSE 22.1%)
   })
   model({
     # Cycle-1 AUC in the paper's unit: ug*day/mL * 24 h/day / 1000 ug/mg.
     auc1_mghml <- AUC_DATODXD * 24 / 1000
 
     hazard <- exp(lhaz_base + gomp_haz * t +
-      e_auc_datodxd_haz * auc1_mghml +
-      e_alb_haz * (ALB - 38) +
-      e_tumsz_haz * (TUMSZ - 67) +
-      e_ecog_ge1_haz * ECOG_GE1 +
-      e_tumtp_nsclc_squam_haz * TUMTP_NSCLC_SQUAM +
-      e_lmet_haz * LMET +
-      e_sexf_haz * SEXF)
+      cov_auc_datodxd_haz * auc1_mghml +
+      cov_alb_haz * (ALB - 38) +
+      cov_tumsz_haz * (TUMSZ - 67) +
+      cov_ecog_ge1_haz * ECOG_GE1 +
+      cov_tumtp_nsclc_squam_haz * TUMTP_NSCLC_SQUAM +
+      cov_lmet_haz * LMET +
+      cov_sexf_haz * SEXF)
 
     d/dt(cumhaz) <- hazard
     cumhaz(0) <- 0

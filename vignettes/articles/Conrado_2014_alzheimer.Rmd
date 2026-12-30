@@ -58,11 +58,11 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 | `sl`  (typical 0.153 / year) | `THETA(2)` TVSL (population slope)     | 0.151 (init)                 | TH 2 = 1.53E-01     |
 | `lshape` (log of typical 6.91) | `THETA(3)` TVSHAPE (Richards shape)  | 6.98 (init)                  | TH 3 = 6.91E+00     |
 | `ltau` (log of typical 87.5) | `THETA(4)` TAU (beta precision)        | 87.8 (init)                  | TH 4 = 8.75E+01     |
-| `e_bl_male` (0.953)          | `THETA(5)` BLSEX1 (sex-on-baseline)    | 1.0 (init)                   | TH 5 = 9.53E-01     |
-| `e_sl_age` (-0.024 / year)   | `THETA(6)` SLAGE1 (age-on-slope)       | 0.1 (init)                   | TH 6 = -2.40E-02    |
-| `e_sl_apoe4` (0.195)         | `THETA(7)` SLAPOE4C1 (APOE4-on-slope)  | 0.2 (init)                   | TH 7 = 1.95E-01     |
-| `e_sl_conmed_ad_off` (-0.302)| `THETA(8)` SLCOMED21 (off-treat slope) | -0.275 (init)                | TH 8 = -3.02E-01    |
-| `e_bl_apoe4` (0.0372)        | `THETA(9)` BLAPOE4C1 (APOE4-on-baseline)| 0.1 (init)                  | TH 9 = 3.72E-02     |
+| `cov_bl_male` (0.953)          | `THETA(5)` BLSEX1 (sex-on-baseline)    | 1.0 (init)                   | TH 5 = 9.53E-01     |
+| `cov_sl_age` (-0.024 / year)   | `THETA(6)` SLAGE1 (age-on-slope)       | 0.1 (init)                   | TH 6 = -2.40E-02    |
+| `cov_sl_apoe4` (0.195)         | `THETA(7)` SLAPOE4C1 (APOE4-on-slope)  | 0.2 (init)                   | TH 7 = 1.95E-01     |
+| `cov_sl_conmed_ad_off` (-0.302)| `THETA(8)` SLCOMED21 (off-treat slope) | -0.275 (init)                | TH 8 = -3.02E-01    |
+| `cov_bl_apoe4` (0.0372)        | `THETA(9)` BLAPOE4C1 (APOE4-on-baseline)| 0.1 (init)                  | TH 9 = 3.72E-02     |
 | `etalbl + etasl` BLOCK(2)    | `$OMEGA BLOCK(2)` ETA(1), ETA(2) -- BSV | 0.156 / 0.0224 / 0.0424 (init)| OMEGA ETA1/ETA1=1.56E-01, ETA1/ETA2=2.24E-02, ETA2/ETA2=4.13E-02 |
 | (dropped) study-level ISV    | `$OMEGA BLOCK(2)` ETA(3), ETA(4)       | 0.0084 / 0.0014 / 0.0004 (init)| OMEGA ETA3/ETA3=9.77E-03, ETA3/ETA4=2.11E-03, ETA4/ETA4=6.71E-04 |
 | (dropped) STE WSV / BSV      | `THETA(10)`, `THETA(11)` STE effects   | 0.1 / 0.1 (init)             | TH10 = 1.06E+00, TH11 = -7.89E-01 |
@@ -164,10 +164,10 @@ ggplot(cov_traj, aes(years, ADAS, colour = scenario)) +
 
 The directions match the source-paper coefficients:
 
-* **Sex** -- males (SEXF = 0) start fractionally lower than females (`e_bl_male` = 0.953) and accumulate the same time-by-time deterioration; the curve is a vertical scale of the reference. The source-paper effect is small (~5% baseline reduction).
-* **APOE-epsilon4 carrier** -- homozygous (count = 2) subjects start fractionally higher (`+e_bl_apoe4 (2 - 0.72) = +4.8%`) AND progress 25% faster (`+e_sl_apoe4 (2 - 0.72) = +25%`); both directions are consistent with the established APOE-epsilon4 risk-factor literature.
-* **Age** -- older subjects (AGE = 85) progress more slowly than the 75-year reference (`+e_sl_age (85 - 75) = -24%`). The source-paper coefficient sign is captured here without judgement: the negative age effect on slope is widely interpreted as cohort-specific (older subjects tend to have already plateaued near a more advanced cognitive state, or to have higher attrition rates that bias the observed slope downward), but the implementation reproduces the source coefficient exactly.
-* **CONMED_AD = 0 (off treatment)** -- slope is multiplied by `1 + e_sl_conmed_ad_off = 0.698`, i.e. ~30% slower progression off treatment than on. The source-paper labels CONMED_AD = 1 (on cholinesterase-inhibitor / memantine) as the "most common" reference category; the negative coefficient on the off-treatment cohort reflects selection bias for prescribing AD-symptomatic medication (more advanced or more rapidly progressing patients) rather than a causal effect of the medication itself.
+* **Sex** -- males (SEXF = 0) start fractionally lower than females (`cov_bl_male` = 0.953) and accumulate the same time-by-time deterioration; the curve is a vertical scale of the reference. The source-paper effect is small (~5% baseline reduction).
+* **APOE-epsilon4 carrier** -- homozygous (count = 2) subjects start fractionally higher (`+cov_bl_apoe4 (2 - 0.72) = +4.8%`) AND progress 25% faster (`+cov_sl_apoe4 (2 - 0.72) = +25%`); both directions are consistent with the established APOE-epsilon4 risk-factor literature.
+* **Age** -- older subjects (AGE = 85) progress more slowly than the 75-year reference (`+cov_sl_age (85 - 75) = -24%`). The source-paper coefficient sign is captured here without judgement: the negative age effect on slope is widely interpreted as cohort-specific (older subjects tend to have already plateaued near a more advanced cognitive state, or to have higher attrition rates that bias the observed slope downward), but the implementation reproduces the source coefficient exactly.
+* **CONMED_AD = 0 (off treatment)** -- slope is multiplied by `1 + cov_sl_conmed_ad_off = 0.698`, i.e. ~30% slower progression off treatment than on. The source-paper labels CONMED_AD = 1 (on cholinesterase-inhibitor / memantine) as the "most common" reference category; the negative coefficient on the off-treatment cohort reflects selection bias for prescribing AD-symptomatic medication (more advanced or more rapidly progressing patients) rather than a causal effect of the medication itself.
 
 A quantitative sanity grid confirms the multiplicative factors:
 
@@ -313,4 +313,4 @@ The nlmixr2lib model is a faithful translation of the source `.mod` structural e
 
 * **Time scaling of the slope.** The source `.mod` rescales `TIME` (days) to `YTIME = TIME / 365.25` (years) inside `$PRED` to avoid sub-percent slope estimates. The nlmixr2lib model preserves the same rescaling: simulation datasets must use `time` in **days** (consistent with the `units$time = "day"` declaration); the model internally re-derives `yt = time / 365.25` and the slope `sl` is in "1 / year" units.
 
-* **Reference category for CONMED_AD inverted vs. the rest of the `CONMED_*` family.** The Conrado 2014 source paper labels `COMED2 = 1` (on concomitant Alzheimer's-symptomatic medication) as the "most common" reference category; the slope multiplier is 1 for `CONMED_AD = 1` and `1 + e_sl_conmed_ad_off` for `CONMED_AD = 0`. Most of the rest of the `CONMED_*` canonical column family in `inst/references/covariate-columns.md` (`CONMED_PARA`, `CONMED_NSAID`, `CONMED_AZA`, `CONMED_MP`, `CONMED_MTX`, `CONMED_AMINO`) uses the more standard "off-treatment as reference" convention. The inversion is preserved here only because the source paper's coefficient was estimated with the "most common = 1" convention.
+* **Reference category for CONMED_AD inverted vs. the rest of the `CONMED_*` family.** The Conrado 2014 source paper labels `COMED2 = 1` (on concomitant Alzheimer's-symptomatic medication) as the "most common" reference category; the slope multiplier is 1 for `CONMED_AD = 1` and `1 + cov_sl_conmed_ad_off` for `CONMED_AD = 0`. Most of the rest of the `CONMED_*` canonical column family in `inst/references/covariate-columns.md` (`CONMED_PARA`, `CONMED_NSAID`, `CONMED_AZA`, `CONMED_MP`, `CONMED_MTX`, `CONMED_AMINO`) uses the more standard "off-treatment as reference" convention. The inversion is preserved here only because the source paper's coefficient was estimated with the "most common = 1" convention.

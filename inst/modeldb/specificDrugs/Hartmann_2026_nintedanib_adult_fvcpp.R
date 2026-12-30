@@ -145,18 +145,18 @@ Hartmann_2026_nintedanib_adult_fvcpp <- function() {
   ini({
     lrbase <- log(71.0); label("Typical baseline FVC percent predicted, 67.3-year-old non-SENSCIS, not Chinese, Indian or Japanese (%)") # Table 4 'Baseline' = 71.0 % (RSE 0.546%)
     slope_placebo <- -4.78; label("Typical annual rate of change in FVC percent predicted under placebo, non-SENSCIS (%/year)") # Table 4 'Slope' = -4.78 %/year (RSE 4.41%)
-    e_study_senscis_slope_placebo <- -0.472; label("Fractional change in the placebo slope for SENSCIS (unitless)") # Table 4 'SENSCIS on slope' = -0.472 (RSE 11.8%); Data S2 PLSLSENS = (1+THETA(3))
+    cov_study_senscis_slope_placebo <- -0.472; label("Fractional change in the placebo slope for SENSCIS (unitless)") # Table 4 'SENSCIS on slope' = -0.472 (RSE 11.8%); Data S2 PLSLSENS = (1+THETA(3))
 
     emax <- 4.34; label("Maximum improvement in the annual rate of change in FVC percent predicted (%/year)") # Table 4 '%predicted at maximum drug effect (Emax)' = 4.34 %/year (RSE 25.2%)
     ec50 <- 8.25; label("Steady-state trough concentration producing half of Emax (nM)") # Table 4 'EC50' = 8.25 nM (RSE 82.1%)
 
-    e_chinese_rbase <- 0.0919; label("Fractional change in baseline for Chinese ethnicity (unitless)") # Table 4 'Chinese on Baseline' = 0.0919 (RSE 21.1%); Data S2 BASERACEREG2 = (1 + THETA(6))
-    e_indian_rbase <- -0.0985; label("Fractional change in baseline for Indian ethnicity (unitless)") # Table 4 'Indian on Baseline' = -0.0985 (RSE 30.3%); Data S2 BASERACEREG5 = (1 + THETA(7))
-    e_japanese_rbase <- 0.0706; label("Fractional change in baseline for Japanese ethnicity (unitless)") # Table 4 'Japanese on Baseline' = 0.0706 (RSE 20.7%); Data S2 BASERACEREG6 = (1 + THETA(8))
-    e_japanese_slope_placebo <- 0.437; label("Fractional change in the placebo slope for Japanese ethnicity (unitless)") # Table 4 'Japanese on slope' = 0.437 (RSE 25.2%); Data S2 PLSLRACEREG6 = (1 + THETA(9))
-    e_age_rbase <- 0.00384; label("Exponential effect of (AGE - 67.3) on baseline, non-SENSCIS (1/year)") # Table 4 'Age on non-SENSCIS Baseline' = 0.00384 (RSE 14.7%); Data S2 EXP(THETA(10)*(AGEYBL-67.3))
-    e_age_study_senscis_rbase <- 0.00573; label("Exponential effect of (AGE - 55.3) on baseline, SENSCIS (1/year)") # Table 4 'Age on SENSCIS Baseline' = 0.00573 (RSE 13.4%); Data S2 EXP(THETA(11)*(AGEYBL-55.3))
-    e_study_senscis_rbase <- -0.00514; label("Fractional change in baseline for SENSCIS (unitless)") # Table 4 'SENSCIS on Baseline' = -0.00514 (RSE 237%); Data S2 BASESENS = (1+THETA(12))
+    cov_chinese_rbase <- 0.0919; label("Fractional change in baseline for Chinese ethnicity (unitless)") # Table 4 'Chinese on Baseline' = 0.0919 (RSE 21.1%); Data S2 BASERACEREG2 = (1 + THETA(6))
+    cov_indian_rbase <- -0.0985; label("Fractional change in baseline for Indian ethnicity (unitless)") # Table 4 'Indian on Baseline' = -0.0985 (RSE 30.3%); Data S2 BASERACEREG5 = (1 + THETA(7))
+    cov_japanese_rbase <- 0.0706; label("Fractional change in baseline for Japanese ethnicity (unitless)") # Table 4 'Japanese on Baseline' = 0.0706 (RSE 20.7%); Data S2 BASERACEREG6 = (1 + THETA(8))
+    cov_japanese_slope_placebo <- 0.437; label("Fractional change in the placebo slope for Japanese ethnicity (unitless)") # Table 4 'Japanese on slope' = 0.437 (RSE 25.2%); Data S2 PLSLRACEREG6 = (1 + THETA(9))
+    cov_age_rbase <- 0.00384; label("Exponential effect of (AGE - 67.3) on baseline, non-SENSCIS (1/year)") # Table 4 'Age on non-SENSCIS Baseline' = 0.00384 (RSE 14.7%); Data S2 EXP(THETA(10)*(AGEYBL-67.3))
+    cov_age_study_senscis_rbase <- 0.00573; label("Exponential effect of (AGE - 55.3) on baseline, SENSCIS (1/year)") # Table 4 'Age on SENSCIS Baseline' = 0.00573 (RSE 13.4%); Data S2 EXP(THETA(11)*(AGEYBL-55.3))
+    cov_study_senscis_rbase <- -0.00514; label("Fractional change in baseline for SENSCIS (unitless)") # Table 4 'SENSCIS on Baseline' = -0.00514 (RSE 237%); Data S2 BASESENS = (1+THETA(12))
 
     etaRUV ~ 0.156025 # Table 4 'IIV RUV' CV = 0.395 (RSE 2.33%, shrinkage 6.51%); 0.395^2
     etalrbase ~ 0.048841 # Table 4 'IIV Baseline' CV = 0.221 (RSE 1.39%, shrinkage 0.281%); 0.221^2
@@ -167,19 +167,19 @@ Hartmann_2026_nintedanib_adult_fvcpp <- function() {
   })
   model({
     # Data S2: BASECOV = BASERACEREG2*BASERACEREG5*BASERACEREG6
-    base_race <- (1 + e_chinese_rbase * RACE_CHINESE) *
-      (1 + e_indian_rbase * RACE_INDIAN) *
-      (1 + e_japanese_rbase * RACE_JAPANESE)
+    base_race <- (1 + cov_chinese_rbase * RACE_CHINESE) *
+      (1 + cov_indian_rbase * RACE_INDIAN) *
+      (1 + cov_japanese_rbase * RACE_JAPANESE)
     # Data S2: BASEAGE (study-specific branch) and BASESENS
-    base_age <- exp(e_age_rbase * (AGE - 67.3)) * (1 - STUDY_SENSCIS) +
-      exp(e_age_study_senscis_rbase * (AGE - 55.3)) * STUDY_SENSCIS
-    base_sens <- 1 + e_study_senscis_rbase * STUDY_SENSCIS
+    base_age <- exp(cov_age_rbase * (AGE - 67.3)) * (1 - STUDY_SENSCIS) +
+      exp(cov_age_study_senscis_rbase * (AGE - 55.3)) * STUDY_SENSCIS
+    base_sens <- 1 + cov_study_senscis_rbase * STUDY_SENSCIS
     rbase <- exp(lrbase + etalrbase) * base_race * base_age * base_sens
 
     # Data S2: TVPLSL = THETA(2)*PLSLSENS*PLSLCOV; PLSL = TVPLSL + ETA(3)
     slope_i <- slope_placebo *
-      (1 + e_study_senscis_slope_placebo * STUDY_SENSCIS) *
-      (1 + e_japanese_slope_placebo * RACE_JAPANESE) + etaslope_placebo
+      (1 + cov_study_senscis_slope_placebo * STUDY_SENSCIS) *
+      (1 + cov_japanese_slope_placebo * RACE_JAPANESE) + etaslope_placebo
 
     # Data S2: DREFF = EMAX*CPREPRED/(EC50+CPREPRED)
     dreff <- emax * CTROUGH / (ec50 + CTROUGH)

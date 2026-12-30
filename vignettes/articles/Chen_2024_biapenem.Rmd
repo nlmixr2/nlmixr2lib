@@ -72,8 +72,8 @@ str(mod$population)
 | `lvc` (theta2) | 13.4 L | Table 2, final-model estimate (RSE 15%) |
 | `lq` (theta3) | 3.75 L/h | Table 2, final-model estimate (RSE 13.6%) |
 | `lvp` (theta4) | 60.4 L | Table 2, final-model estimate (RSE 17.5%) |
-| `e_crcl_cl` (theta5) | 0.0046 per mL/min | Table 2 (RSE 11.9%); see Errata re. the in-text `0.046` |
-| `e_bun_q` (theta6) | 0.112 per mmol/L | Table 2 (RSE 1.9% as printed) |
+| `cov_crcl_cl` (theta5) | 0.0046 per mL/min | Table 2 (RSE 11.9%); see Errata re. the in-text `0.046` |
+| `cov_bun_q` (theta6) | 0.112 per mmol/L | Table 2 (RSE 1.9% as printed) |
 | CRCL centering | 78.2 mL/min | Table 2 CL equation; Discussion ("8.33 L/h for CLCr of 78.2 mL/min") |
 | BUN centering | 6.8 mmol/L | Table 2 Q equation |
 | `etalcl` | 0.0591 | Table 2, inter-individual variability (RSE 19.8%) |
@@ -92,8 +92,8 @@ stopifnot(
   isTRUE(all.equal(unname(exp(theta[["lvc"]])), 13.4, tolerance = 1e-8)),
   isTRUE(all.equal(unname(exp(theta[["lq"]])),   3.75, tolerance = 1e-8)),
   isTRUE(all.equal(unname(exp(theta[["lvp"]])), 60.4, tolerance = 1e-8)),
-  isTRUE(all.equal(unname(theta[["e_crcl_cl"]]), 0.0046, tolerance = 1e-12)),
-  isTRUE(all.equal(unname(theta[["e_bun_q"]]),   0.112,  tolerance = 1e-12))
+  isTRUE(all.equal(unname(theta[["cov_crcl_cl"]]), 0.0046, tolerance = 1e-12)),
+  isTRUE(all.equal(unname(theta[["cov_bun_q"]]),   0.112,  tolerance = 1e-12))
 )
 
 # Chen 2024 Discussion states V(V1+V2) = 73.8 L for this cohort, "approximately
@@ -128,7 +128,7 @@ cl_text  <- 8.33 * (1 + 0.046  * (crcl_grid - 78.2))   # in-text equation
 # The packaged model must carry the Table 2 coefficient, not the in-text one.
 # Asserted against `mod` so this goes red if the model file is ever changed;
 # comparing the two literals to each other could not fail.
-stopifnot(isTRUE(all.equal(unname(mod$theta[["e_crcl_cl"]]), 0.0046,
+stopifnot(isTRUE(all.equal(unname(mod$theta[["cov_crcl_cl"]]), 0.0046,
                            tolerance = 1e-12)))
 
 data.frame(CRCL = crcl_grid, CL_Table2 = cl_table, CL_intext = cl_text) |>
@@ -497,7 +497,7 @@ stopifnot(
 # 78.2 is a literal, because it is a structural constant of the covariate
 # equation rather than an estimated parameter.
 tv_cl <- function(crcl) {
-  exp(mod$theta[["lcl"]]) * (1 + mod$theta[["e_crcl_cl"]] * (crcl - 78.2))
+  exp(mod$theta[["lcl"]]) * (1 + mod$theta[["cov_crcl_cl"]] * (crcl - 78.2))
 }
 
 chk <- data.frame(

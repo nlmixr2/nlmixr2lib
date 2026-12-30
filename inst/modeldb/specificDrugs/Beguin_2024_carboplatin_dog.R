@@ -186,9 +186,9 @@ Beguin_2024_carboplatin_dog <- function() {
     label("Clearance (L/h/kg)")                                             # Table 1 Cl = 6.9 L/h/kg [RSE 24.7%; bootstrap 6.82 (3.94-10.35)]
 
     # --- Covariate effects on clearance (Beguin 2024 Table 1, Eq. 3).
-    e_creat_cl <- -0.25
+    cov_creat_cl <- -0.25
     label("Exponent of plasma creatinine on clearance (unitless)")          # Table 1 beta_creatinine = -0.25 [RSE 50.3%; bootstrap -0.24 (-0.45, 0.07)]
-    e_neutered_cl <- -0.22
+    cov_neutered_cl <- -0.22
     label("Log-scale effect of neutering on clearance (unitless)")          # Table 1 beta_neutered = -0.22 [RSE 34.2%; bootstrap -0.22 (-0.44, -0.07)]
 
     # --- Inter-individual variability. Table 1 states twice that the random
@@ -234,10 +234,10 @@ Beguin_2024_carboplatin_dog <- function() {
       oc4 * etaiov_cl_4 + oc5 * etaiov_cl_5
 
     # 2. Individual parameters. Eq. (3) is uncentred, so beta * ln(CREAT)
-    #    on the log scale becomes the power form CREAT^e_creat_cl here.
+    #    on the log scale becomes the power form CREAT^cov_creat_cl here.
     vc <- exp(lvc + etalvc + iov_vc)
-    cl <- exp(lcl + etalcl + iov_cl) * CREAT^e_creat_cl *
-      exp(e_neutered_cl * NEUTERED)
+    cl <- exp(lcl + etalcl + iov_cl) * CREAT^cov_creat_cl *
+      exp(cov_neutered_cl * NEUTERED)
 
     kel <- cl / vc
 

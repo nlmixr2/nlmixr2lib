@@ -46,7 +46,7 @@ Sanghavi_2021_nivolumab_dmfs_cmind28 <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (female) is the paper's reference; the canonical 0 = male carries the coefficient",
-      notes = "Table S3 row 'Sex (Male:Female)' estimates male against female, so the model applies it as e_sexm_haz * (1 - SEXF). CheckMate 238 nivolumab arm: 254 male, 194 female (Table 1).",
+      notes = "Table S3 row 'Sex (Male:Female)' estimates male against female, so the model applies it as cov_sexm_haz * (1 - SEXF). CheckMate 238 nivolumab arm: 254 male, 194 female (Table 1).",
       source_name = "SEX"
     ),
     ECOG_GE1 = list(
@@ -70,7 +70,7 @@ Sanghavi_2021_nivolumab_dmfs_cmind28 <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (first line, no prior treatment) is the paper's reference; the canonical 0 = prior treatment carries the coefficient",
-      notes = "Table S3 row 'Prior treatment (Yes:No)'; the forest plot labels the same factor 'Line of therapy (2+:1)' and Table 1 counts 434 first-line vs 14 second-line-or-later patients. Applied as e_line_2l_haz * (1 - LINE_1L).",
+      notes = "Table S3 row 'Prior treatment (Yes:No)'; the forest plot labels the same factor 'Line of therapy (2+:1)' and Table 1 counts 434 first-line vs 14 second-line-or-later patients. Applied as cov_line_2l_haz * (1 - LINE_1L).",
       source_name = "Prior treatment"
     ),
     TNM_M1AB = list(
@@ -138,16 +138,16 @@ Sanghavi_2021_nivolumab_dmfs_cmind28 <- function() {
     # model, which the paper reports and applies without a
     # backward-elimination step. NO BASELINE HAZARD IS ENCODED.
     # ==================================================================
-    e_ctrough_haz <- -0.0016; label("Log hazard ratio per 1 ug/mL of nivolumab Cmind28 (1/(ug/mL))") # Table S3 (Cmind28 model), 'Cmind28 (ug/mL)': -0.0016 (SE 0.0108), HR 0.998 (0.978-1.02)
-    e_sexm_haz <- 0.3611; label("Log hazard ratio for male versus female; log scale (unitless)") # Table S3 (Cmind28 model), 'Sex (Male:Female)': 0.3611 (SE 0.1970), HR 1.435 (0.975-2.111)
-    e_ecog_ge1_haz <- -0.0230; label("Log hazard ratio for ECOG performance status >= 1 versus 0; log scale (unitless)") # Table S3 (Cmind28 model), 'ECOG PS (> 0:0)': -0.0230 (SE 0.2824), HR 0.977 (0.562-1.7)
-    e_pdl1_pos_haz <- -0.6174; label("Log hazard ratio for tumour PD-L1 >= 5% versus < 5% or unknown; log scale (unitless)") # Table S3 (Cmind28 model), 'PD-L1 expression level >= 5% (Positive:Negative/Unknown)': -0.6174 (SE 0.1929), HR 0.539 (0.37-0.787)
-    e_line_2l_haz <- -1.8984; label("Log hazard ratio for prior systemic therapy versus none; log scale (unitless)") # Table S3 (Cmind28 model), 'Prior treatment (Yes:No)': -1.8984 (SE 1.0104), HR 0.15 (0.021-1.085)
-    e_tnm_m1ab_haz <- 0.1585; label("Log hazard ratio for M-stage M1a/M1b versus M0; log scale (unitless)") # Table S3 (Cmind28 model), 'M-stage (M1A/M1B:M0)': 0.1585 (SE 0.2505), HR 1.172 (0.717-1.914)
-    e_tnm_m1c_haz <- 0.4332; label("Log hazard ratio for M-stage M1c versus M0; log scale (unitless)") # Table S3 (Cmind28 model), 'M-stage (M1C:M0)': 0.4332 (SE 0.3478), HR 1.542 (0.78-3.049)
-    e_age_haz <- 0.0151; label("Log hazard ratio per year of age (1/year)") # Table S3 (Cmind28 model), 'Age (years)': 0.0151 (SE 0.0064), HR 1.015 (1.003-1.028)
-    e_wt_haz <- -0.0048; label("Log hazard ratio per kg of baseline body weight (1/kg)") # Table S3 (Cmind28 model), 'Baseline body weight (kg)': -0.0048 (SE 0.0054), HR 0.995 (0.985-1.006)
-    e_log_ldhr_haz <- -0.7204; label("Log hazard ratio per natural-log unit of baseline LDH / ULN (unitless)") # Table S3 (Cmind28 model), 'log(LDH/LDH_ULN)': -0.7204 (SE 0.3691), HR 0.487 (0.236-1.003)
+    cov_ctrough_haz <- -0.0016; label("Log hazard ratio per 1 ug/mL of nivolumab Cmind28 (1/(ug/mL))") # Table S3 (Cmind28 model), 'Cmind28 (ug/mL)': -0.0016 (SE 0.0108), HR 0.998 (0.978-1.02)
+    cov_sexm_haz <- 0.3611; label("Log hazard ratio for male versus female; log scale (unitless)") # Table S3 (Cmind28 model), 'Sex (Male:Female)': 0.3611 (SE 0.1970), HR 1.435 (0.975-2.111)
+    cov_ecog_ge1_haz <- -0.0230; label("Log hazard ratio for ECOG performance status >= 1 versus 0; log scale (unitless)") # Table S3 (Cmind28 model), 'ECOG PS (> 0:0)': -0.0230 (SE 0.2824), HR 0.977 (0.562-1.7)
+    cov_pdl1_pos_haz <- -0.6174; label("Log hazard ratio for tumour PD-L1 >= 5% versus < 5% or unknown; log scale (unitless)") # Table S3 (Cmind28 model), 'PD-L1 expression level >= 5% (Positive:Negative/Unknown)': -0.6174 (SE 0.1929), HR 0.539 (0.37-0.787)
+    cov_line_2l_haz <- -1.8984; label("Log hazard ratio for prior systemic therapy versus none; log scale (unitless)") # Table S3 (Cmind28 model), 'Prior treatment (Yes:No)': -1.8984 (SE 1.0104), HR 0.15 (0.021-1.085)
+    cov_tnm_m1ab_haz <- 0.1585; label("Log hazard ratio for M-stage M1a/M1b versus M0; log scale (unitless)") # Table S3 (Cmind28 model), 'M-stage (M1A/M1B:M0)': 0.1585 (SE 0.2505), HR 1.172 (0.717-1.914)
+    cov_tnm_m1c_haz <- 0.4332; label("Log hazard ratio for M-stage M1c versus M0; log scale (unitless)") # Table S3 (Cmind28 model), 'M-stage (M1C:M0)': 0.4332 (SE 0.3478), HR 1.542 (0.78-3.049)
+    cov_age_haz <- 0.0151; label("Log hazard ratio per year of age (1/year)") # Table S3 (Cmind28 model), 'Age (years)': 0.0151 (SE 0.0064), HR 1.015 (1.003-1.028)
+    cov_wt_haz <- -0.0048; label("Log hazard ratio per kg of baseline body weight (1/kg)") # Table S3 (Cmind28 model), 'Baseline body weight (kg)': -0.0048 (SE 0.0054), HR 0.995 (0.985-1.006)
+    cov_log_ldhr_haz <- -0.7204; label("Log hazard ratio per natural-log unit of baseline LDH / ULN (unitless)") # Table S3 (Cmind28 model), 'log(LDH/LDH_ULN)': -0.7204 (SE 0.3691), HR 0.487 (0.236-1.003)
   })
 
   model({
@@ -158,16 +158,16 @@ Sanghavi_2021_nivolumab_dmfs_cmind28 <- function() {
     # The subject hazard is h(t) = h0(t) * hr, with h0 unspecified by the
     # Cox fit.
     # ------------------------------------------------------------------
-    lhr <- e_ctrough_haz * (CTROUGH - 42.8) +
-      e_sexm_haz * (1 - SEXF) +
-      e_ecog_ge1_haz * ECOG_GE1 +
-      e_pdl1_pos_haz * PDL1_TUM_POS +
-      e_line_2l_haz * (1 - LINE_1L) +
-      e_tnm_m1ab_haz * TNM_M1AB +
-      e_tnm_m1c_haz * TNM_M1C +
-      e_age_haz * (AGE - 55) +
-      e_wt_haz * (WT - 80) +
-      e_log_ldhr_haz * (log(LDHR) - (-0.32))
+    lhr <- cov_ctrough_haz * (CTROUGH - 42.8) +
+      cov_sexm_haz * (1 - SEXF) +
+      cov_ecog_ge1_haz * ECOG_GE1 +
+      cov_pdl1_pos_haz * PDL1_TUM_POS +
+      cov_line_2l_haz * (1 - LINE_1L) +
+      cov_tnm_m1ab_haz * TNM_M1AB +
+      cov_tnm_m1c_haz * TNM_M1C +
+      cov_age_haz * (AGE - 55) +
+      cov_wt_haz * (WT - 80) +
+      cov_log_ldhr_haz * (log(LDHR) - (-0.32))
 
     hr <- exp(lhr)
   })

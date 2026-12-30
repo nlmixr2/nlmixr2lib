@@ -102,26 +102,26 @@ Gibiansky_2014_obinutuzumab <- function() {
     # theta8 on V1); fixed allometric exponents on the peripheral parameters per Methods
     # ('allometric scaling with fixed power coefficients on clearances and volumes of 0.75
     # and 1, respectively').
-    e_wt_cl  <-  0.615;         label("Power exponent of (WT/75) on CL_T and CL_inf; shared (unitless)")    # Gibiansky 2014 Table 3 theta7 = 0.615
-    e_wt_vc  <-  0.383;         label("Power exponent of (WT/75) on V1 (unitless)")                          # Gibiansky 2014 Table 3 theta8 = 0.383
-    e_wt_q   <- fixed(0.75);    label("Power exponent of (WT/75) on Q; allometric (unitless)")        # Gibiansky 2014 Methods (allometric exponent 0.75 on clearances, fixed)
-    e_wt_vp  <- fixed(1.0);     label("Power exponent of (WT/75) on V2; allometric (unitless)")       # Gibiansky 2014 Methods (allometric exponent 1.0 on volumes, fixed)
+    cov_wt_cl  <-  0.615;         label("Power exponent of (WT/75) on CL_T and CL_inf; shared (unitless)")    # Gibiansky 2014 Table 3 theta7 = 0.615
+    cov_wt_vc  <-  0.383;         label("Power exponent of (WT/75) on V1 (unitless)")                          # Gibiansky 2014 Table 3 theta8 = 0.383
+    cov_wt_q   <- fixed(0.75);    label("Power exponent of (WT/75) on Q; allometric (unitless)")        # Gibiansky 2014 Methods (allometric exponent 0.75 on clearances, fixed)
+    cov_wt_vp  <- fixed(1.0);     label("Power exponent of (WT/75) on V2; allometric (unitless)")       # Gibiansky 2014 Methods (allometric exponent 1.0 on volumes, fixed)
 
     # ---- Sex effects (paper-reported values for SEX = 1 male; applied via (1 - SEXF)) ----
-    e_sex_cl_exp_component <- log(1.49); label("log ratio of CL_T for males vs females, applied via 1 - SEXF (unitless)")     # Gibiansky 2014 Table 3 exp(theta9) = 1.49
-    e_sex_cl_exp_inf   <- log(1.22); label("log ratio of CL_inf for males vs females, applied via 1 - SEXF (unitless)")   # Gibiansky 2014 Table 3 exp(theta10) = 1.22
-    e_sex_vc      <- log(1.18); label("log ratio of V1 for males vs females, applied via 1 - SEXF (unitless)")       # Gibiansky 2014 Table 3 exp(theta11) = 1.18
+    cov_sex_cl_exp_component <- log(1.49); label("log ratio of CL_T for males vs females, applied via 1 - SEXF (unitless)")     # Gibiansky 2014 Table 3 exp(theta9) = 1.49
+    cov_sex_cl_exp_inf   <- log(1.22); label("log ratio of CL_inf for males vs females, applied via 1 - SEXF (unitless)")   # Gibiansky 2014 Table 3 exp(theta10) = 1.22
+    cov_sex_vc      <- log(1.18); label("log ratio of V1 for males vs females, applied via 1 - SEXF (unitless)")       # Gibiansky 2014 Table 3 exp(theta11) = 1.18
 
     # ---- Diagnosis effects ----
     # NHL composite (BCL + DLBCL + MCL) effect on cl_exp_kdes; shared BCL/DLBCL effect and a
     # separate MCL effect on CL_T and CL_inf (effects shared between the two CL components
     # per the NONMEM MU expressions; theta13 in MU_2 and MU_3 and theta14 in MU_2 and MU_3).
-    e_nhl_cl_exp_kdes    <- log(2.08);  label("log ratio of cl_exp_kdes for NHL vs CLL, any of BCL/DLBCL/MCL (unitless)")           # Gibiansky 2014 Table 3 exp(theta12) = 2.08
-    e_bcldlbcl_cl <- log(0.834); label("log ratio of CL_T and CL_inf for BCL or DLBCL vs CLL, shared (unitless)")     # Gibiansky 2014 Table 3 exp(theta13) = 0.834
-    e_mcl_cl      <- log(1.75);  label("log ratio of CL_T and CL_inf for MCL vs CLL, shared (unitless)")              # Gibiansky 2014 Table 3 exp(theta14) = 1.75
+    cov_nhl_cl_exp_kdes    <- log(2.08);  label("log ratio of cl_exp_kdes for NHL vs CLL, any of BCL/DLBCL/MCL (unitless)")           # Gibiansky 2014 Table 3 exp(theta12) = 2.08
+    cov_bcldlbcl_cl <- log(0.834); label("log ratio of CL_T and CL_inf for BCL or DLBCL vs CLL, shared (unitless)")     # Gibiansky 2014 Table 3 exp(theta13) = 0.834
+    cov_mcl_cl      <- log(1.75);  label("log ratio of CL_T and CL_inf for MCL vs CLL, shared (unitless)")              # Gibiansky 2014 Table 3 exp(theta14) = 1.75
 
     # ---- Baseline tumor size effect ----
-    e_bsizlow_cl_exp_kdes <- log(2.65); label("log ratio of cl_exp_kdes for BSIZ <= 1750 mm^2 vs BSIZ > 1750 mm^2 (unitless)")       # Gibiansky 2014 Table 3 exp(theta15) = 2.65
+    cov_bsizlow_cl_exp_kdes <- log(2.65); label("log ratio of cl_exp_kdes for BSIZ <= 1750 mm^2 vs BSIZ > 1750 mm^2 (unitless)")       # Gibiansky 2014 Table 3 exp(theta15) = 2.65
 
     # ---- Inter-individual variability (omega^2 = log-scale variance; Table 3) ----
     # CV% = 100 * sqrt(exp(omega^2) - 1): cl_exp_kdes 201%, CL_T 122%, CL_inf 41.5%, V1 18.6%,
@@ -169,14 +169,14 @@ Gibiansky_2014_obinutuzumab <- function() {
     # Allometric scaling: CL_T, CL_inf, V1 use estimated WT exponents (theta7, theta8);
     # Q and V2 retain fixed allometric coefficients (0.75 and 1.0). Sex and diagnosis
     # effects are applied as log-ratio offsets to the central-compartment parameters.
-    cl_exp_kdes    <- exp(lcl_exp_kdes    + e_nhl_cl_exp_kdes     * nhl       + e_bsizlow_cl_exp_kdes * bsiz_low + etalcl_exp_kdes)
-    cl_exp_component <- exp(lcl_exp_component + e_sex_cl_exp_component  * sex_male  + e_wt_cl  * log(WT/75) +
-                   e_bcldlbcl_cl * bcl_dlbcl + e_mcl_cl  * TUMTP_MCL + etalcl_time)
-    cl_exp_inf   <- exp(lcl_exp_inf   + e_sex_cl_exp_inf    * sex_male  + e_wt_cl  * log(WT/75) +
-                   e_bcldlbcl_cl * bcl_dlbcl + e_mcl_cl  * TUMTP_MCL + etalcl_ss)
-    vc      <- exp(lvc      + e_sex_vc       * sex_male  + e_wt_vc  * log(WT/75) + etalvc)
-    vp      <- exp(lvp      + e_wt_vp        * log(WT/75) + etalvp)
-    q       <- exp(lq       + e_wt_q         * log(WT/75) + etalq)
+    cl_exp_kdes    <- exp(lcl_exp_kdes    + cov_nhl_cl_exp_kdes     * nhl       + cov_bsizlow_cl_exp_kdes * bsiz_low + etalcl_exp_kdes)
+    cl_exp_component <- exp(lcl_exp_component + cov_sex_cl_exp_component  * sex_male  + cov_wt_cl  * log(WT/75) +
+                   cov_bcldlbcl_cl * bcl_dlbcl + cov_mcl_cl  * TUMTP_MCL + etalcl_time)
+    cl_exp_inf   <- exp(lcl_exp_inf   + cov_sex_cl_exp_inf    * sex_male  + cov_wt_cl  * log(WT/75) +
+                   cov_bcldlbcl_cl * bcl_dlbcl + cov_mcl_cl  * TUMTP_MCL + etalcl_ss)
+    vc      <- exp(lvc      + cov_sex_vc       * sex_male  + cov_wt_vc  * log(WT/75) + etalvc)
+    vp      <- exp(lvp      + cov_wt_vp        * log(WT/75) + etalvp)
+    q       <- exp(lq       + cov_wt_q         * log(WT/75) + etalq)
 
     # ---- Time-varying clearance --------------------------------------------------
     # Gibiansky 2014 Methods 'Base PK model development': CL(t) = CL_T * exp(-cl_exp_kdes * t)

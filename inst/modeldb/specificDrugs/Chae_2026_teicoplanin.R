@@ -250,17 +250,17 @@ Chae_2026_teicoplanin <- function() {
     # ------------------------------------------------------------------
     # Covariate effects on CL, both POWER exponents on ratios to the cohort
     # means, per the equation printed above Chae 2026 Table 3. Applied in
-    # model() as (CRCL / 113.31)^e_crcl_cl * (alb_gdL / 3.10)^e_alb_cl, which
+    # model() as (CRCL / 113.31)^cov_crcl_cl * (alb_gdL / 3.10)^cov_alb_cl, which
     # reproduces that equation verbatim.
     #
-    # e_alb_cl is NEGATIVE as printed: teicoplanin is about 90% albumin-bound,
+    # cov_alb_cl is NEGATIVE as printed: teicoplanin is about 90% albumin-bound,
     # so a higher albumin lowers the unbound fraction and hence the apparent
     # total clearance. The sign is stable across the base model (-0.801) and
     # the SSE final model (-0.793), and the base-model bootstrap 95% CI
     # (-1.11 to -0.488) excludes zero.
     # ------------------------------------------------------------------
-    e_crcl_cl <- 0.574;  label("Power exponent of CKD-EPI eGFR on CL (unitless)")   # Chae 2026 Table 4 theta5 median 0.574 (mean 0.582 +/- 0.05, RSE 2.55%); base-model Table 3 gave 0.596 (RSE 20.3%), bootstrap median 0.609, 95% CI 0.339-0.853
-    e_alb_cl  <- -0.793; label("Power exponent of serum albumin on CL (unitless)")  # Chae 2026 Table 4 theta6 median -0.793 (mean -0.795 +/- 0.027, RSE 1.39%); base-model Table 3 gave -0.801 (RSE 19.9%), bootstrap median -0.804, 95% CI -1.11 to -0.488
+    cov_crcl_cl <- 0.574;  label("Power exponent of CKD-EPI eGFR on CL (unitless)")   # Chae 2026 Table 4 theta5 median 0.574 (mean 0.582 +/- 0.05, RSE 2.55%); base-model Table 3 gave 0.596 (RSE 20.3%), bootstrap median 0.609, 95% CI 0.339-0.853
+    cov_alb_cl  <- -0.793; label("Power exponent of serum albumin on CL (unitless)")  # Chae 2026 Table 4 theta6 median -0.793 (mean -0.795 +/- 0.027, RSE 1.39%); base-model Table 3 gave -0.801 (RSE 19.9%), bootstrap median -0.804, 95% CI -1.11 to -0.488
 
     # ------------------------------------------------------------------
     # Between-subject variability, log-normal (Methods, 'Base Model Building':
@@ -339,7 +339,7 @@ Chae_2026_teicoplanin <- function() {
     # ALB = 31.0 g/L = 3.10 g/dL.
     alb_gdL <- ALB * 0.1  # canonical SI g/L -> the paper's US-convention g/dL
 
-    cl <- exp(lcl + etalcl) * (CRCL / 113.31)^e_crcl_cl * (alb_gdL / 3.10)^e_alb_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 113.31)^cov_crcl_cl * (alb_gdL / 3.10)^cov_alb_cl
     vc <- exp(lvc)
     q  <- exp(lq)
     vp <- exp(lvp + etalvp)

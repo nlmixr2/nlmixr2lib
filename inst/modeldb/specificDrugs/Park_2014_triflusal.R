@@ -134,8 +134,8 @@ Park_2014_triflusal <- function() {
     # (i.e. linear proportionality, equivalent to exponent = 1) and
     # is not separately estimated -- encode it as fixed(1).
     # -----------------------------------------------------------------
-    e_wt_cl <- 0.845;        label("Allometric power exponent of WT on CL/F (unitless)") # Park 2014 Table 2 theta_4 = 0.845 (RSE 17.4%)
-    e_wt_vc <- fixed(1.000); label("Allometric power exponent of WT on V/F; 1 per V/F = theta_2 * (WT/71.65) (unitless)") # Park 2014 Table 2 V/F equation (no separate exponent reported)
+    cov_wt_cl <- 0.845;        label("Allometric power exponent of WT on CL/F (unitless)") # Park 2014 Table 2 theta_4 = 0.845 (RSE 17.4%)
+    cov_wt_vc <- fixed(1.000); label("Allometric power exponent of WT on V/F; 1 per V/F = theta_2 * (WT/71.65) (unitless)") # Park 2014 Table 2 V/F equation (no separate exponent reported)
 
     # -----------------------------------------------------------------
     # Structural PD parameters -- Park 2014 Table 2 (Estimates column).
@@ -178,8 +178,8 @@ Park_2014_triflusal <- function() {
     #    proportionality (Park 2014 Table 2 footnotes).
     # -----------------------------------------------------------------
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 71.65)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 71.65)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 71.65)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 71.65)^cov_wt_vc
 
     kel <- cl / vc
 

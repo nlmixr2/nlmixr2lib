@@ -79,7 +79,7 @@ more digits, the code value is used.
 | `lfdepot` (fraction of IP dose reaching plasma) | 0.664 | Code 1 `POP_FFPM`; Table 2 F 0.66 |
 | `lcl`, `lvc`, `lq`, `lvp` | 121 L/h, 103 L, 195 L/h, 555 L (per 70 kg) | Table 2 CLU, V1, Q, V2 |
 | `lv_intraperitoneal` | 0.1 L/70 kg, held constant | Table 2 VIP; Methods |
-| `e_wt_cl`, `e_wt_vc`, `e_wt_tabs` | 0.75, 1, 0.25 | Supplementary Methods 1 Eq. 11; code 1 `FSZCL`, `FSZV`, `FSZT` |
+| `cov_wt_cl`, `cov_wt_vc`, `cov_wt_tabs` | 0.75, 1, 0.25 | Supplementary Methods 1 Eq. 11; code 1 `FSZCL`, `FSZV`, `FSZT` |
 | `lkin_aag` | 0.0579 umol/h/70 kg | Code 1 `POP_RATEIN`; Table 2 RATEIN_AAG 0.058 |
 | `lcl_aag` | 0.00627 L/h/70 kg | Table 2 CL_AAG |
 | `lvc_aag` | 3.5 L/70 kg, held constant | Table 2 V_AAG |

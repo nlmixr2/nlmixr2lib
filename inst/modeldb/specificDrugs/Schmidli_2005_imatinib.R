@@ -148,16 +148,16 @@ Schmidli_2005_imatinib <- function() {
     # These are additive offsets inside the parentheses of the published
     # equation, not multiplicative factors, so they are carried on the
     # linear scale and added before the covariate factors are applied.
-    e_occ_cl <- -3.18; label("Additive shift in CL/F on the day-29-or-later occasion (L/h)")  # Yang 2025 Table 1: (13.8 + (-3.18) x OCC)
-    e_occ_vc <- -7.82; label("Additive shift in Vc/F on the day-29-or-later occasion (L)")  # Yang 2025 Table 1: (252 + (-7.82) x OCC)
+    cov_occ_cl <- -3.18; label("Additive shift in CL/F on the day-29-or-later occasion (L/h)")  # Yang 2025 Table 1: (13.8 + (-3.18) x OCC)
+    cov_occ_vc <- -7.82; label("Additive shift in Vc/F on the day-29-or-later occasion (L)")  # Yang 2025 Table 1: (252 + (-7.82) x OCC)
 
     # ----- Covariate exponents -----
-    e_wt_cl <- 0.301; label("Power exponent of (WT / 80) on CL/F (unitless)")  # Yang 2025 Table 1
-    e_hgb_cl <- 0.897; label("Power exponent of (HGB / 13) on CL/F (unitless)")  # Yang 2025 Table 1
-    e_wbc_cl <- -0.105; label("Power exponent of (WBC / 16) on CL/F (unitless)")  # Yang 2025 Table 1
-    e_wt_vc <- 0.405; label("Power exponent of (WT / 80) on Vc/F (unitless)")  # Yang 2025 Table 1
-    e_hgb_vc <- 0.676; label("Power exponent of (HGB / 13) on Vc/F (unitless)")  # Yang 2025 Table 1
-    e_wbc_vc <- -0.07; label("Power exponent of (WBC / 16) on Vc/F (unitless)")  # Yang 2025 Table 1
+    cov_wt_cl <- 0.301; label("Power exponent of (WT / 80) on CL/F (unitless)")  # Yang 2025 Table 1
+    cov_hgb_cl <- 0.897; label("Power exponent of (HGB / 13) on CL/F (unitless)")  # Yang 2025 Table 1
+    cov_wbc_cl <- -0.105; label("Power exponent of (WBC / 16) on CL/F (unitless)")  # Yang 2025 Table 1
+    cov_wt_vc <- 0.405; label("Power exponent of (WT / 80) on Vc/F (unitless)")  # Yang 2025 Table 1
+    cov_hgb_vc <- 0.676; label("Power exponent of (HGB / 13) on Vc/F (unitless)")  # Yang 2025 Table 1
+    cov_wbc_vc <- -0.07; label("Power exponent of (WBC / 16) on Vc/F (unitless)")  # Yang 2025 Table 1
 
     # ----- Inter-individual variability -----
     # Yang 2025 Table 1 reports 'CV%(CL): 31.9%', 'CV%(Vc): 31.4%' and
@@ -184,15 +184,15 @@ Schmidli_2005_imatinib <- function() {
     occ_late <- (OCC == 2)
 
     # ----- 2. Covariate factors -----
-    cl_cov <- (WT / 80)^e_wt_cl * (HGB / 13)^e_hgb_cl * (WBC / 16)^e_wbc_cl
-    vc_cov <- (WT / 80)^e_wt_vc * (HGB / 13)^e_hgb_vc * (WBC / 16)^e_wbc_vc
+    cl_cov <- (WT / 80)^cov_wt_cl * (HGB / 13)^cov_hgb_cl * (WBC / 16)^cov_wbc_cl
+    vc_cov <- (WT / 80)^cov_wt_vc * (HGB / 13)^cov_hgb_vc * (WBC / 16)^cov_wbc_vc
 
     # ----- 3. Individual parameters -----
     # The occasion shift is additive on the typical value and is applied
     # BEFORE the multiplicative covariate factors and the exponential eta,
     # exactly as the published equation is bracketed.
-    cl <- (exp(lcl) + e_occ_cl * occ_late) * cl_cov * exp(etalcl)
-    vc <- (exp(lvc) + e_occ_vc * occ_late) * vc_cov * exp(etalvc)
+    cl <- (exp(lcl) + cov_occ_cl * occ_late) * cl_cov * exp(etalcl)
+    vc <- (exp(lvc) + cov_occ_vc * occ_late) * vc_cov * exp(etalvc)
     d1 <- exp(ld1)
 
     # ----- 4. Micro-constants -----

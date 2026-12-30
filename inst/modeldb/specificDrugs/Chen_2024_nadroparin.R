@@ -281,7 +281,7 @@ Chen_2024_nadroparin <- function() {
     # constant Cov_median is the Table 1 cohort CLCR median of
     # 51.1 mL/min/1.73 m^2, so the retained relationship is
     #     CL/F = 0.211 * (CRCL / 51.1)^0.238.
-    e_crcl_cl <- 0.238; label("Exponent for creatinine clearance on apparent clearance (unitless)")                # Chen 2024 Table 2 row 'CL/F_CLCR': 0.238 (RSE 29.2%; bootstrap median 0.235, 95% CI 0.056-0.381)
+    cov_crcl_cl <- 0.238; label("Exponent for creatinine clearance on apparent clearance (unitless)")                # Chen 2024 Table 2 row 'CL/F_CLCR': 0.238 (RSE 29.2%; bootstrap median 0.235, 95% CI 0.056-0.381)
 
     # ========================================================================
     # Inter-individual variability
@@ -324,7 +324,7 @@ Chen_2024_nadroparin <- function() {
     # the final model, and Table 2 lists CL/F_CLCR as the only covariate effect.
     # No eta on ka or vc: Chen 2024 fixed both variances to zero (see ini()).
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (CRCL / 51.1)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 51.1)^cov_crcl_cl
     vc <- exp(lvc)
 
     kel <- cl / vc

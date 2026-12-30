@@ -58,9 +58,9 @@ below collects them in one place for review.
 | `lvc`                           | log(46.9)                           | Table 3 (Vc)                                   |
 | `lq`                            | log(2.80)                           | Table 3 (Q)                                    |
 | `lvp`                           | log(43.1)                           | Table 3 (Vp)                                   |
-| `e_bsa_vc`                      | 1.50                                | Table 3 (BSA on Vc)                            |
-| `e_dis_healthy_cl_renal`        | log(8.36 / 3.12) = 0.985            | Table 3 (FER1 / FER2, with patient CL effect)  |
-| `e_dis_healthy_cl_nonrenal`       | log(12.54 / 11.72) = 0.068          | Table 3 ((1 - FER1) / (1 - FER2), with patient CL effect) |
+| `cov_bsa_vc`                      | 1.50                                | Table 3 (BSA on Vc)                            |
+| `cov_dis_healthy_cl_renal`        | log(8.36 / 3.12) = 0.985            | Table 3 (FER1 / FER2, with patient CL effect)  |
+| `cov_dis_healthy_cl_nonrenal`       | log(12.54 / 11.72) = 0.068          | Table 3 ((1 - FER1) / (1 - FER2), with patient CL effect) |
 | `lfdepot`                       | log(0.75)                           | Table 3 oral (F)                               |
 | `logitf1st`                     | logit(0.77)                         | Table 3 oral (f1st)                            |
 | `lka`                           | log(6.61)                           | Table 3 oral (Ka)                              |

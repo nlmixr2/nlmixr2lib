@@ -161,7 +161,7 @@ Tseng_2026_vancomycin <- function() {
 
     # NO COVARIATE EFFECTS. Twelve covariates were screened and none reached
     # the forward-addition criterion of a 3.84-point OFV drop (Results, PopPK
-    # Modeling). Accordingly there is no e_<cov>_<param> term in this model.
+    # Modeling). Accordingly there is no cov_<cov>_<param> term in this model.
 
     # INTERINDIVIDUAL VARIABILITY -- Tseng 2026 Table 5, Final Model, the two
     # 'omega' rows. Only CL and CL2 carry a random effect: Results, PopPK

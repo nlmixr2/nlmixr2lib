@@ -72,8 +72,8 @@ The same information is available programmatically via
 | `lvc` (paper V1) | 2370 L | Supplementary Table 1; Results |
 | `lq` | 4.99 L/h | Supplementary Table 1 |
 | `lvp` (paper V2) | 682 L | Supplementary Table 1; Results |
-| `(WT/70)^e_wt_cl` on CL/F and Q/F, `e_wt_cl = 0.75` (fixed) | -- | Supplementary Table 1 footnote; control stream THETA(7) |
-| `(WT/70)^e_wt_vc` on Vc/F and Vp/F, `e_wt_vc = 1` (fixed) | -- | Supplementary Methods; control stream THETA(8) |
+| `(WT/70)^cov_wt_cl` on CL/F and Q/F, `cov_wt_cl = 0.75` (fixed) | -- | Supplementary Table 1 footnote; control stream THETA(7) |
+| `(WT/70)^cov_wt_vc` on Vc/F and Vp/F, `cov_wt_vc = 1` (fixed) | -- | Supplementary Methods; control stream THETA(8) |
 | `etalcl` | 24.6% CV | Supplementary Table 1 |
 | `etalvc` | 55.8% CV | Supplementary Table 1 ('IIV V2'); control stream ETA(2) on NONMEM V2 |
 | `etalka` (fixed) | 125.2% CV (`omega^2` = 0.943) | Supplementary Table 1; control stream `$OMEGA 0.943 FIXED` |
@@ -333,7 +333,7 @@ packaged.
   two random effects are uncorrelated in the packaged model.
 * **Shared allometric exponents.** The control stream uses one fixed exponent
   for CL and Q (0.75) and one for both volumes (1). These are encoded as
-  `e_wt_cl` (applied to CL/F and Q/F) and `e_wt_vc` (applied to Vc/F and Vp/F).
+  `cov_wt_cl` (applied to CL/F and Q/F) and `cov_wt_vc` (applied to Vc/F and Vp/F).
 * **Formulation.** The tablet effect on bioavailability was not retained
   (dOFV 0.098), so the model has no formulation input; it is recorded under
   `covariatesDataExcluded`.

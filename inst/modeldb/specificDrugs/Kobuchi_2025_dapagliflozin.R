@@ -158,7 +158,7 @@ Kobuchi_2025_dapagliflozin <- function() {
     # bootstrap median 229.6, 2.5-97.5th 222.6-236.4). Results text:
     # "The estimated population mean CL/F was 229.3 L/day (1.5% CV)".
 
-    e_wt_cl <- 0.41
+    cov_wt_cl <- 0.41
     label("Power exponent of (WT / 77.0) on CL/F (unitless)")
     # Kobuchi 2025 Table 2: theta_BW = 0.41 (CV% 21.3; bootstrap median
     # 0.40, 2.5-97.5th 0.22-0.58). Results text: "0.41 (2.5%-97.5%CI:
@@ -256,7 +256,7 @@ Kobuchi_2025_dapagliflozin <- function() {
     ref_wt <- 77.0
 
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / ref_wt)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (WT / ref_wt)^cov_wt_cl
     vc <- exp(lvc)
 
     kel <- cl / vc

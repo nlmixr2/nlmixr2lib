@@ -84,7 +84,7 @@ Values are median (range) unless stated. The same information is in the
 | `lka_depot2` (capsule) | log(0.598) 1/h | Table 2, final model |
 | `lcl` | log(5.95) L/h | Table 2, final model |
 | `lvc` | log(49.8) L | Table 2, final model |
-| `e_age_cl` | -0.957, `(AGE / 64.5)^e_age_cl` | Table 2 'beta Cl-logt(Age)'; Supplemental Material 5 equation; median age, Table 1 |
+| `cov_age_cl` | -0.957, `(AGE / 64.5)^cov_age_cl` | Table 2 'beta Cl-logt(Age)'; Supplemental Material 5 equation; median age, Table 1 |
 | `etalcl`, `etalvc` | log(1 + 0.404^2), log(1 + 0.25^2) | Table 2 (CV%) and footnote |
 | `propSd` | 0.404 | Table 2 |
 | Haemoglobin structure, `ktr = 4 / MTT`, `kprol = ktr = khb` | `prol`, `transit1-3`, `hb` | Figure 1; Supplemental Material 3 |

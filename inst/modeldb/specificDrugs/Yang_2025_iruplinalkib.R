@@ -344,19 +344,19 @@ Yang_2025_iruplinalkib <- function() {
     # Food effect on absorption rate. Yang 2025 Eq. 1 writes
     #   Ka = 1.06 * 0.588 (if fed) * exp(eta1)
     # i.e. a multiplicative FACTOR with the fasted state as reference, not a
-    # log-scale coefficient. Applied as e_fed_ka^FED so the verbatim 0.588 is
+    # log-scale coefficient. Applied as cov_fed_ka^FED so the verbatim 0.588 is
     # preserved and Ka is unchanged when fasted.
-    e_fed_ka <- 0.588; label("Multiplicative factor of the fed state on Ka, fasted reference (unitless)")  # Yang 2025 Table 2 final model: Food on Ka = 0.588 (RSE 21.3%; bootstrap median 0.600, 95% CI 0.389-1.02); Eq. 1
+    cov_fed_ka <- 0.588; label("Multiplicative factor of the fed state on Ka, fasted reference (unitless)")  # Yang 2025 Table 2 final model: Food on Ka = 0.588 (RSE 21.3%; bootstrap median 0.600, 95% CI 0.389-1.02); Eq. 1
 
     # Covariate effects on CL/F (Yang 2025 Eq. 2). All four are power terms on
     # a covariate normalised to the typical-subject value.
-    e_wt_base_cl <-  0.441; label("Power exponent of baseline body weight (/63 kg) on CL/F (unitless)")            # Yang 2025 Table 2 final model: Baseline body weight on CL/F = 0.441 (RSE 31.1%; bootstrap median 0.431, 95% CI 0.160-0.709); Eq. 2 (BBWT/63)^0.441
-    e_ldh_cl     <- -0.225; label("Power exponent of lactate dehydrogenase (/242.63 U/L) on CL/F (unitless)")      # Yang 2025 Table 2 final model: LDH on CL/F = -0.225 (RSE 19.2%; bootstrap median -0.228, 95% CI -0.306 to -0.144); Eq. 2 (LDH/242.63)^-0.225
-    e_crcl_cl    <-  0.22;  label("Power exponent of creatinine clearance (/84.79 mL/min) on CL/F (unitless)")     # Yang 2025 Table 2 final model: Creatinine clearance on CL/F = 0.22 (RSE 30.1%; bootstrap median 0.22, 95% CI 0.097-0.348); Eq. 2 (CRCL/84.79)^0.22
-    e_alb_cl     <-  1.05;  label("Power exponent of serum albumin (/43.89 g/L) on CL/F (unitless)")               # Yang 2025 Table 2 final model: Albumin on CL/F = 1.05 (RSE 12.6%; bootstrap median 1.04, 95% CI 0.778-1.32); Eq. 2 (ALB/43.89)^1.05
+    cov_wt_base_cl <-  0.441; label("Power exponent of baseline body weight (/63 kg) on CL/F (unitless)")            # Yang 2025 Table 2 final model: Baseline body weight on CL/F = 0.441 (RSE 31.1%; bootstrap median 0.431, 95% CI 0.160-0.709); Eq. 2 (BBWT/63)^0.441
+    cov_ldh_cl     <- -0.225; label("Power exponent of lactate dehydrogenase (/242.63 U/L) on CL/F (unitless)")      # Yang 2025 Table 2 final model: LDH on CL/F = -0.225 (RSE 19.2%; bootstrap median -0.228, 95% CI -0.306 to -0.144); Eq. 2 (LDH/242.63)^-0.225
+    cov_crcl_cl    <-  0.22;  label("Power exponent of creatinine clearance (/84.79 mL/min) on CL/F (unitless)")     # Yang 2025 Table 2 final model: Creatinine clearance on CL/F = 0.22 (RSE 30.1%; bootstrap median 0.22, 95% CI 0.097-0.348); Eq. 2 (CRCL/84.79)^0.22
+    cov_alb_cl     <-  1.05;  label("Power exponent of serum albumin (/43.89 g/L) on CL/F (unitless)")               # Yang 2025 Table 2 final model: Albumin on CL/F = 1.05 (RSE 12.6%; bootstrap median 1.04, 95% CI 0.778-1.32); Eq. 2 (ALB/43.89)^1.05
 
     # Covariate effect on V1/F (Yang 2025 Eq. 3).
-    e_wt_base_vc <- 1.36; label("Power exponent of baseline body weight (/63 kg) on V1/F (unitless)")              # Yang 2025 Table 2 final model: Baseline body weight on V1/F = 1.36 (RSE 25%; bootstrap median 1.33, 95% CI 0.562-2.00); Eq. 3
+    cov_wt_base_vc <- 1.36; label("Power exponent of baseline body weight (/63 kg) on V1/F (unitless)")              # Yang 2025 Table 2 final model: Baseline body weight on V1/F = 1.36 (RSE 25%; bootstrap median 1.33, 95% CI 0.562-2.00); Eq. 3
 
     # Inter-individual variability. Yang 2025 Methods: "Individual variability
     # in the PK parameters was estimated using an exponential relationship for
@@ -383,20 +383,20 @@ Yang_2025_iruplinalkib <- function() {
   model({
     # ---- 1. Individual PK parameters --------------------------------------
     # Yang 2025 Eq. 1: Ka = 1.06 * 0.588 (if fed) * exp(eta1)
-    ka <- exp(lka + etalka) * e_fed_ka^FED
+    ka <- exp(lka + etalka) * cov_fed_ka^FED
 
     # Yang 2025 Eq. 2:
     #   CL/F = 18.9 * (BBWT/63)^0.441 * (LDH/242.63)^-0.225 *
     #                 (CRCL/84.79)^0.22 * (ALB/43.89)^1.05 * exp(eta2)
     cl <-
       exp(lcl + etalcl) *
-      (WT_BASE / 63)^e_wt_base_cl *
-      (LDH / 242.63)^e_ldh_cl *
-      (CRCL / 84.79)^e_crcl_cl *
-      (ALB / 43.89)^e_alb_cl
+      (WT_BASE / 63)^cov_wt_base_cl *
+      (LDH / 242.63)^cov_ldh_cl *
+      (CRCL / 84.79)^cov_crcl_cl *
+      (ALB / 43.89)^cov_alb_cl
 
     # Yang 2025 Eq. 3: V1/F = 348 * (BBWT/63)^1.36 * exp(eta3)
-    vc <- exp(lvc + etalvc) * (WT_BASE / 63)^e_wt_base_vc
+    vc <- exp(lvc + etalvc) * (WT_BASE / 63)^cov_wt_base_vc
 
     # Yang 2025 Eqs. 4-5: V2/F and Q/F carry no covariates and no IIV.
     q  <- exp(lq)

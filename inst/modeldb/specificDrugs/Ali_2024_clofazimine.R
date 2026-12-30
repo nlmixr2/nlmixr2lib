@@ -116,15 +116,15 @@ Ali_2024_clofazimine <- function() {
     lfdepot <- fixed(log(1))
     label("Relative bioavailability at age 3.35 years (fraction)") # Table 2 'Bioavailability' = 1, footnote f 'fixed to 1'
 
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL/F (unitless)") # Table 2 footnote a: (WT/13.3)^(3/4)
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on V/F (unitless)") # Table 2 footnote b: (WT/13.3)^1
-    e_hiv_pos_cl <- 2.91
+    cov_hiv_pos_cl <- 2.91
     label("Fractional increase in CL/F for HIV-positive children (unitless)") # Table 2 'Effect of HIV on CL/F' = 2.91 (RSE 68.4%); footnote a (1 + theta_HIV)
-    e_age_vc <- 0.318
+    cov_age_vc <- 0.318
     label("Linear effect of age on V/F, per year from 3.35 years (1/year)") # Table 2 'Effect of age on Vd/F' = 0.318 (RSE 4.8%); footnote b
-    e_age_fdepot <- 0.19
+    cov_age_fdepot <- 0.19
     label("Linear effect of age on bioavailability, per year from 3.35 years (1/year)") # Table 2 'Effect of age on bioavailability' = 0.19 (RSE 27.7%); footnote c
 
     # IIV and IOV on PK parameters are exponential and printed as %CV;
@@ -144,7 +144,7 @@ Ali_2024_clofazimine <- function() {
     label("Baseline QTcF at age 3.35 years (ms)") # Table 2 'Baseline parameter (ms)' = 360 (RSE 1.4%)
     slope <- 0.050
     label("Slope of QTcF on clofazimine plasma concentration (ms/(ug/L))") # Table 2 'Slope (ms/ug/L)' = 0.050 (RSE 26.0%)
-    e_age_e0 <- 0.009
+    cov_age_e0 <- 0.009
     label("Linear effect of age on the QTcF baseline, per year from 3.35 years (1/year)") # Table 2 'Effect of age on baseline parameters' = 0.009 (RSE 17.3%); footnote d
 
     # QTcF random effects are additive (Table 2 footnote e) and printed in the
@@ -168,10 +168,10 @@ Ali_2024_clofazimine <- function() {
 
     # Table 2 footnotes a-c.
     age_c <- AGE - 3.35
-    cl <- exp(lcl + etalcl) * (WT / 13.3)^e_wt_cl * (1 + e_hiv_pos_cl * HIV_POS)
-    vc <- exp(lvc) * (WT / 13.3)^e_wt_vc * (1 + e_age_vc * age_c)
+    cl <- exp(lcl + etalcl) * (WT / 13.3)^cov_wt_cl * (1 + cov_hiv_pos_cl * HIV_POS)
+    vc <- exp(lvc) * (WT / 13.3)^cov_wt_vc * (1 + cov_age_vc * age_c)
     ka <- exp(lka)
-    fdepot <- exp(lfdepot + iov_lfdepot) * (1 + e_age_fdepot * age_c)
+    fdepot <- exp(lfdepot + iov_lfdepot) * (1 + cov_age_fdepot * age_c)
 
     kel <- cl / vc
 
@@ -185,7 +185,7 @@ Ali_2024_clofazimine <- function() {
 
     # Table 2 footnote d: QTcF = Baseline * [1 + theta_age * (age - 3.35)] +
     # Slope * Cp, with additive random effects on the baseline and the slope.
-    QTcF <- (e0 + etae0) * (1 + e_age_e0 * age_c) + (slope + iov_slope) * Cc
+    QTcF <- (e0 + etae0) * (1 + cov_age_e0 * age_c) + (slope + iov_slope) * Cc
 
     Cc ~ add(addSd) + prop(propSd)
     QTcF ~ add(addSd_QTcF)

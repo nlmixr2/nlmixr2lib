@@ -71,9 +71,9 @@ str(rxode2::rxode(readModelDb("Stillemans_2021b_darunavir"))$population)
 | `lka` (ka) | log(0.724) 1/h | Table 2, merged set |
 | `lcl` (CL/F) | log(12.4) L/h | Table 2, merged set |
 | `lvc` (V/F) | log(147) L | Table 2, merged set |
-| `e_sexf_cl` | -0.151, exponential | Table 2, merged set; form from the companion paper's ESM Online Resource 2 |
-| `e_cyp3a5_cl` | -0.126, categorical on nonexpressers | Table 2, merged set; form from the companion paper's ESM Online Resource 2 |
-| `e_snp_slco3a1_rs8027174_vc` | 0.697, categorical | Table 2, merged set; form from the companion paper's ESM Online Resource 2 |
+| `cov_sexf_cl` | -0.151, exponential | Table 2, merged set; form from the companion paper's ESM Online Resource 2 |
+| `cov_cyp3a5_cl` | -0.126, categorical on nonexpressers | Table 2, merged set; form from the companion paper's ESM Online Resource 2 |
+| `cov_snp_slco3a1_rs8027174_vc` | 0.697, categorical | Table 2, merged set; form from the companion paper's ESM Online Resource 2 |
 | `etalka` | 0.712^2 | Table 2, 'omega ka (sd)' |
 | `etalcl` | 0.248^2 | Table 2, 'omega CL (sd)' |
 | `etalvc` | 0.308^2 | Table 2, 'omega V (sd)' |
@@ -109,9 +109,9 @@ estimates <- tibble::tribble(
   "omega V (SD)", 0.33, 0.353, sqrt(om["etalvc", "etalvc"]),
   "ka (1/h)", 0.68, 0.545, exp(th[["lka"]]),
   "omega ka (SD)", 0.60, 0.575, sqrt(om["etalka", "etalka"]),
-  "Sex on CL/F", -0.21, -0.198, th[["e_sexf_cl"]],
-  "CYP3A5*3 on CL/F", -0.16, -0.192, th[["e_cyp3a5_cl"]],
-  "SLCO3A1 G>T on V/F", 0.81, 0.991, th[["e_snp_slco3a1_rs8027174_vc"]],
+  "Sex on CL/F", -0.21, -0.198, th[["cov_sexf_cl"]],
+  "CYP3A5*3 on CL/F", -0.16, -0.192, th[["cov_cyp3a5_cl"]],
+  "SLCO3A1 G>T on V/F", 0.81, 0.991, th[["cov_snp_slco3a1_rs8027174_vc"]],
   "AAG on CL/F", -0.61, NA, NA,
   "AAG on V/F", -0.68, NA, NA,
   "sigma exponential (SD)", 0.281, 0.306, th[["propSd"]],
@@ -133,7 +133,7 @@ estimates |>
 mod_learning <- mod |>
   rxode2::ini(
     lcl = log(12.6), lvc = log(137), lka = log(0.545),
-    e_sexf_cl = -0.198, e_cyp3a5_cl = -0.192, e_snp_slco3a1_rs8027174_vc = 0.991,
+    cov_sexf_cl = -0.198, cov_cyp3a5_cl = -0.192, cov_snp_slco3a1_rs8027174_vc = 0.991,
     propSd = 0.306, addSd = 0.611,
     etalcl ~ 0.238^2, etalvc ~ 0.353^2, etalka ~ 0.575^2
   )
@@ -141,7 +141,7 @@ th_learning <- rxode2::rxode(mod_learning)$theta
 om_learning <- rxode2::rxode(mod_learning)$omega
 stopifnot(
   isTRUE(all.equal(exp(th_learning[["lcl"]]), 12.6)),
-  isTRUE(all.equal(th_learning[["e_snp_slco3a1_rs8027174_vc"]], 0.991)),
+  isTRUE(all.equal(th_learning[["cov_snp_slco3a1_rs8027174_vc"]], 0.991)),
   isTRUE(all.equal(sqrt(om_learning["etalka", "etalka"]), 0.575))
 )
 ```
@@ -157,9 +157,9 @@ confidence intervals (Table 2).
 ```{r covariate-effects}
 effects <- tibble::tribble(
   ~Effect, ~Model, ~Expected,
-  "CL/F female / male", exp(th[["e_sexf_cl"]]), exp(-0.151),
-  "CL/F nonexpresser / expresser", 1 + th[["e_cyp3a5_cl"]], 1 - 0.126,
-  "V/F SLCO3A1 T carrier / G/G", 1 + th[["e_snp_slco3a1_rs8027174_vc"]], 1 + 0.697
+  "CL/F female / male", exp(th[["cov_sexf_cl"]]), exp(-0.151),
+  "CL/F nonexpresser / expresser", 1 + th[["cov_cyp3a5_cl"]], 1 - 0.126,
+  "V/F SLCO3A1 T carrier / G/G", 1 + th[["cov_snp_slco3a1_rs8027174_vc"]], 1 + 0.697
 )
 
 # Confirm that the compiled model applies each effect to the right parameter

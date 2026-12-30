@@ -66,13 +66,13 @@ covariate equations are Liu 2022 Eqs. 4-5 (model 1) and Eqs. 6-7 (model 2).
 | `lcl` (CL, L/h) | log(2.42) | log(2.41) | Table 3; Eqs. 4 / 6 |
 | `lvc` (V, L) | log(79.6) | log(92.9) | Table 3; Eqs. 5 / 7 |
 | `lfdepot` (F) | log(0.19) | log(0.25) | Table 3 |
-| `e_wt_cl` | 0.56 | 0.48 | Table 3 theta WT,CL; Eqs. 4 / 6 (WT / 17.8) |
-| `e_hct_cl` | -0.66 | -1.06 | Table 3 theta Hct,CL; Eqs. 4 / 6 (Hct / 0.296) |
-| `e_conmed_azole_cl` | -0.40 | -0.39 | Table 3 theta CZ,CL; exponential |
-| `e_conmed_caspofungin_cl` | 0.16 | 0.04 | Table 3 theta CPFG,CL; exponential |
-| `e_pod_cl` | -0.32 | -0.33 | Table 3 theta PTD,CL; applied when PTD = 2 (day >= 28) |
-| `e_cyp3a5_expr_cl` | -- | 0.32 | Table 3 theta CYP3A5\*3,CL; Eq. 6 'if CYP3A5\*1 carriers' |
-| `e_hct_vc` | -0.66 | -0.60 | Table 3 theta Hct,V; Eqs. 5 / 7 (Hct / 0.289) |
+| `cov_wt_cl` | 0.56 | 0.48 | Table 3 theta WT,CL; Eqs. 4 / 6 (WT / 17.8) |
+| `cov_hct_cl` | -0.66 | -1.06 | Table 3 theta Hct,CL; Eqs. 4 / 6 (Hct / 0.296) |
+| `cov_conmed_azole_cl` | -0.40 | -0.39 | Table 3 theta CZ,CL; exponential |
+| `cov_conmed_caspofungin_cl` | 0.16 | 0.04 | Table 3 theta CPFG,CL; exponential |
+| `cov_pod_cl` | -0.32 | -0.33 | Table 3 theta PTD,CL; applied when PTD = 2 (day >= 28) |
+| `cov_cyp3a5_expr_cl` | -- | 0.32 | Table 3 theta CYP3A5\*3,CL; Eq. 6 'if CYP3A5\*1 carriers' |
+| `cov_hct_vc` | -0.66 | -0.60 | Table 3 theta Hct,V; Eqs. 5 / 7 (Hct / 0.289) |
 | `etalcl` (omega^2) | 0.06 | 0.02 | Table 3 |
 | `etalvc` (omega^2) | 0.66 | 0.66 | Table 3 |
 | `etalfdepot` (omega^2) | 0.51 | 0.25 | Table 3 |

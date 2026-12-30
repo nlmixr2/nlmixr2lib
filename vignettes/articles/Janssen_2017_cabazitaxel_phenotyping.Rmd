@@ -86,7 +86,7 @@ below collects them in one place for review.
 | cabazitaxel | `lvc` (V1, L)              | 142    | Table 2B metab-phenotype (RSE 35.1%) |
 | cabazitaxel | `lvp` (V2, L)              | 2090   | Table 2B metab-phenotype (RSE 30.2%) |
 | cabazitaxel | `lq`  (Q, L/h)             | 220    | Table 2B metab-phenotype (RSE 47.9%) |
-| cabazitaxel | `e_cyp3a4_cl` (y_clearance) | 1.71  | Table 2B metab-phenotype (RSE 69%) |
+| cabazitaxel | `cov_cyp3a4_cl` (y_clearance) | 1.71  | Table 2B metab-phenotype (RSE 69%) |
 | cabazitaxel | `etalcl` (omega^2)         | 0.01035 (= log(1 + 0.102^2)) | Table 2B IIV CL_CBZ 10.2% CV |
 | cabazitaxel | `propSd`                   | 0.333  | Table 2B metab-phenotype residual error 33.3% CV |
 | cabazitaxel | Equation: CL = CLbase + y_clearance * (CLmdz_i - 26) | n/a | Equation (1) of Results |

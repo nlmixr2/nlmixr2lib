@@ -106,8 +106,8 @@ str(rxode2::rxode(readModelDb("Du_2026_cendakimab"))$population)
 | `logitskew_logitrbase` (LGT1) | -2.419 | Table 2 |
 | `logitwidth_logitrbase` (LGT2) | 61.24 | Table 2 |
 | `logitpinform` (pi, logit scale) | 2.568 | Table 2; Data S1 `PIP = EXP(PIPT)/(1+EXP(PIPT))` |
-| `e_logitrbase_pmax` (BASEPmax) | 0.9115 | Table 2 |
-| `e_steroid_ir_emax` (SIRINEmax) | 0.2377 | Table 2 |
+| `cov_logitrbase_pmax` (BASEPmax) | 0.9115 | Table 2 |
+| `cov_steroid_ir_emax` (SIRINEmax) | 0.2377 | Table 2 |
 | `etalogitrbase`, `etalkplacebo` | variances 4.309 and 4.041, covariance 1.178 | Table 2 |
 
 # Illustrative PK

@@ -90,9 +90,9 @@ naming its source. They are collected here for review.
 | `lka` (Ka) | 0.424 1/h | Table 1, "Ka (1/h)" (5.3% RSE) |
 | `ltlag` (Tlag) | 0.392 h | Table 1, "Tlag (h)" (0.56% RSE) |
 | `lfdepot` (Frel, healthy) | fixed at 1 | Supplementary NONMEM control stream, `$PK`: `TF1 = 1` |
-| `e_tumtp_breast_cl` | -0.519 | Table 1, "Fractional change in CL/F in participants with HER2+ mBC" (6.3% RSE) |
-| `e_tumtp_crc_cl` | -0.705 | Table 1, "Fractional change in CL/F in participants with HER2+ mCRC" (3.6% RSE) |
-| `e_tumtp_crc_fdepot` | -0.637 | Table 1, "Fractional change in Frel in participants with HER2+ mCRC" (3.8% RSE) |
+| `cov_tumtp_breast_cl` | -0.519 | Table 1, "Fractional change in CL/F in participants with HER2+ mBC" (6.3% RSE) |
+| `cov_tumtp_crc_cl` | -0.705 | Table 1, "Fractional change in CL/F in participants with HER2+ mCRC" (3.6% RSE) |
+| `cov_tumtp_crc_fdepot` | -0.637 | Table 1, "Fractional change in Frel in participants with HER2+ mCRC" (3.8% RSE) |
 | `etalcl` variance | 0.184403 | Table 1, "BSV CV CL/F" = 45%; footnote `CV% = sqrt(exp(var) - 1) x 100%` |
 | `etalvc` variance | 1.037623 | Table 1, "BSV CV Vc/F" = 135%; same footnote |
 | `etalq` variance | 0.176237 | Table 1, "BSV CV Q/F" = 43.9%; same footnote |
@@ -120,9 +120,9 @@ th  <- setNames(tuc$theta, names(tuc$theta))
 cl_healthy <- exp(th[["lcl"]])
 frel_ref   <- exp(th[["lfdepot"]])
 
-cl_mbc  <- cl_healthy * (1 + th[["e_tumtp_breast_cl"]])
-cl_mcrc <- cl_healthy * (1 + th[["e_tumtp_crc_cl"]])
-frel_mcrc <- frel_ref * (1 + th[["e_tumtp_crc_fdepot"]])
+cl_mbc  <- cl_healthy * (1 + th[["cov_tumtp_breast_cl"]])
+cl_mcrc <- cl_healthy * (1 + th[["cov_tumtp_crc_cl"]])
+frel_mcrc <- frel_ref * (1 + th[["cov_tumtp_crc_fdepot"]])
 
 dose_mg <- 300
 # AUCss in ng*h/mL: (mg / (L/h)) = mg*h/L = ug*h/mL -> x1000 = ng*h/mL

@@ -72,8 +72,8 @@ Chen_2024_biapenem <- function() {
     # falsification (0.046 drives CL negative for any CLCr below 56.5 mL/min,
     # which covers a large part of this cohort, and the bootstrap 5th-95th
     # interval of 0.0034-0.0064 brackets 0.0046 and excludes 0.046).
-    e_crcl_cl <- 0.0046; label("Linear coefficient for centered CRCL on CL (1/(mL/min))")  # Chen 2024 Table 2: theta5 = 0.0046 (RSE 11.9%; bootstrap median 0.0049, 5th-95th 0.0034-0.0064)
-    e_bun_q   <- 0.112;  label("Linear coefficient for centered BUN on Q (1/(mmol/L))")    # Chen 2024 Table 2: theta6 = 0.112 (RSE 1.9% as printed; bootstrap median 0.114, 5th-95th 0.034-0.15)
+    cov_crcl_cl <- 0.0046; label("Linear coefficient for centered CRCL on CL (1/(mL/min))")  # Chen 2024 Table 2: theta5 = 0.0046 (RSE 11.9%; bootstrap median 0.0049, 5th-95th 0.0034-0.0064)
+    cov_bun_q   <- 0.112;  label("Linear coefficient for centered BUN on Q (1/(mmol/L))")    # Chen 2024 Table 2: theta6 = 0.112 (RSE 1.9% as printed; bootstrap median 0.114, 5th-95th 0.034-0.15)
 
     # Inter-individual variability, exponential (Chen 2024 Eq. 1). Only CL and Q
     # carried IIV in the final model; V1 and V2 did not. The Table 2 values are
@@ -93,9 +93,9 @@ Chen_2024_biapenem <- function() {
     # Individual PK parameters. Both covariate effects are linear multiplicative
     # factors on a subtractively centered covariate, with exponential IIV on the
     # typical value (Chen 2024 Table 2 parameter equations).
-    cl <- exp(lcl + etalcl) * (1 + e_crcl_cl * (CRCL - 78.2))
+    cl <- exp(lcl + etalcl) * (1 + cov_crcl_cl * (CRCL - 78.2))
     vc <- exp(lvc)
-    q  <- exp(lq + etalq) * (1 + e_bun_q * (BUN - 6.8))
+    q  <- exp(lq + etalq) * (1 + cov_bun_q * (BUN - 6.8))
     vp <- exp(lvp)
 
     kel <- cl / vc

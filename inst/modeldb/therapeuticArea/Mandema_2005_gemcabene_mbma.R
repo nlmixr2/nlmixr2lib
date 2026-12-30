@@ -170,7 +170,7 @@ Mandema_2005_gemcabene_mbma <- function() {
     e0 <- 0.802
     label("Placebo effect: percentage change in LDL-C on placebo, North American trials (%)")  # Mandema 2005 Table 2, E0 = 0.802 [0.0598 to 1.54]
 
-    e_region_europe_e0 <- -4
+    cov_region_europe_e0 <- -4
     label("Additional percentage-point change in LDL-C on the placebo intercept for European trials (%)")  # Mandema 2005 Results, LDL-C section: "An additional 4% reduction in LDL-C was consistently observed in Europeans trials." Prose-only: no Table 2 row and no confidence interval; recorded to the single significant figure printed.
 
     # ------------------------------------------------------------------------
@@ -310,7 +310,7 @@ Mandema_2005_gemcabene_mbma <- function() {
     e_gem <- emax_gem * u_gem / (u_gem + 1)
 
     # ---- Placebo intercept, with the European trial shift ------------------
-    e0_arm <- e0 + e_region_europe_e0 * REGION_EUROPE
+    e0_arm <- e0 + cov_region_europe_e0 * REGION_EUROPE
 
     # ---- Equation 1 --------------------------------------------------------
     # Y = E0 + Estatin + Enonstatin + 0.01 * g * Estatin * Enonstatin.

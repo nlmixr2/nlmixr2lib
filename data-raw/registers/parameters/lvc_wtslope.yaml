@@ -12,7 +12,7 @@ source_aliases:
   from: bullet
 example_models: Kim_2025_infliximab_ternant.R
 notes: 'Ratified 2026-12-02. A volume, not an exponent: the allometric exponent of
-  a multiplicative `vc * (WT / ref)^e` is `e_wt_vc`, which this name must not be confused
+  a multiplicative `vc * (WT / ref)^e` is `cov_wt_vc`, which this name must not be confused
   with. The `wtslope` token keeps the name from parsing as a covariate (`_wt`) or
   a stratum level. For another parameter, substitute its stem (`lcl_wtslope`).'
 gloss: canonical log-transformed body-weight-proportional component of an additive

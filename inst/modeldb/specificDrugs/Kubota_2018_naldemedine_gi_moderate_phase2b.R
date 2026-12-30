@@ -110,7 +110,7 @@ Kubota_2018_naldemedine_gi_moderate_phase2b <- function() {
     # ==================================================================
 
     logit_ref <- -2.75; label("Logit of the gastrointestinal disorder of moderate or greater severity probability at zero naldemedine exposure, i.e. the placebo arm (unitless)")  # Table V(b), rows '1107V9221 (Phase 2b)' / 'Moderate, Severe', parameter a = -2.75 (95% CI -3.84 to -1.90)
-    e_auc_logit <- 0.0254; label("Log-odds of a gastrointestinal disorder of moderate or greater severity per 1 ng*h/mL increase in naldemedine steady-state daily AUC (unitless)")  # Table V(b), rows '1107V9221 (Phase 2b)' / 'Moderate, Severe', parameter b = 0.0254 (95% CI -0.0170 to 0.0615)
+    cov_auc_logit <- 0.0254; label("Log-odds of a gastrointestinal disorder of moderate or greater severity per 1 ng*h/mL increase in naldemedine steady-state daily AUC (unitless)")  # Table V(b), rows '1107V9221 (Phase 2b)' / 'Moderate, Severe', parameter b = 0.0254 (95% CI -0.0170 to 0.0615)
 
     # ----- No between-subject variability, no residual error -----
     # The source is a binomial logistic regression fitted in SAS 9.2; a
@@ -124,7 +124,7 @@ Kubota_2018_naldemedine_gi_moderate_phase2b <- function() {
 
   model({
     # Linear predictor in the untransformed steady-state daily AUC.
-    logit_gi_moderate_or_worse <- logit_ref + e_auc_logit * AUC_NALD
+    logit_gi_moderate_or_worse <- logit_ref + cov_auc_logit * AUC_NALD
 
     prob_gi_moderate_or_worse <- expit(logit_gi_moderate_or_worse)
 

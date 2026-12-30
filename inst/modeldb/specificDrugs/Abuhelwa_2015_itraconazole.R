@@ -88,23 +88,23 @@ Abuhelwa_2015_itraconazole <- function() {
     # bioavailability). The covariate FORM_ITR_SUBA = 1 selects the SUBA arm; for
     # Sporanox FORM_ITR_SUBA = 0 and the F factor degenerates to 1.
     # ========================================================================
-    e_suba_f <- 0.729;  label("Multiplicative effect of SUBA-itraconazole vs Sporanox on relative bioavailability; F = 1 + e_suba_f x FORM_ITR_SUBA (unitless)")  # Abuhelwa 2015 Table 3 row 'FORMF = 0.729'; reported as 'SUBA-itraconazole had a relative bioavailability of 173% compared to that of Sporanox' (Results paragraph after Table 3)
+    cov_suba_f <- 0.729;  label("Multiplicative effect of SUBA-itraconazole vs Sporanox on relative bioavailability; F = 1 + cov_suba_f x FORM_ITR_SUBA (unitless)")  # Abuhelwa 2015 Table 3 row 'FORMF = 0.729'; reported as 'SUBA-itraconazole had a relative bioavailability of 173% compared to that of Sporanox' (Results paragraph after Table 3)
 
     # ========================================================================
     # ETASCALE: SUBA-itraconazole has 1 + ETASCALE = 0.787 less F variability
     # than Sporanox (i.e. 21.3% less variable per the published Abstract). The
     # scaling enters the random effect on F as exp(etafvar * etascale_eff)
-    # with etascale_eff = 1 + e_suba_etafvar x FORM_ITR_SUBA.
+    # with etascale_eff = 1 + cov_suba_etafvar x FORM_ITR_SUBA.
     # ========================================================================
-    e_suba_etafvar <- -0.213;  label("Multiplicative scaling of the FVAR random effect for SUBA vs Sporanox; etascale = 1 + e_suba_etafvar x FORM_ITR_SUBA (unitless)")  # Abuhelwa 2015 Table 3 row 'ETASCALE = -0.213'; corresponds to 21.3% reduced F variability for SUBA per Abstract ('the bioavailability was 21% less variable between subjects')
+    cov_suba_etafvar <- -0.213;  label("Multiplicative scaling of the FVAR random effect for SUBA vs Sporanox; etascale = 1 + cov_suba_etafvar x FORM_ITR_SUBA (unitless)")  # Abuhelwa 2015 Table 3 row 'ETASCALE = -0.213'; corresponds to 21.3% reduced F variability for SUBA per Abstract ('the bioavailability was 21% less variable between subjects')
 
     # ========================================================================
     # Fed-state effects (FED = 1 in fed periods, 0 in fasted periods). Both
     # effects are negative (food reduces F and slows the transit absorption
-    # rate constant), enter as multiplicative (1 + e_fed_<param> x FED).
+    # rate constant), enter as multiplicative (1 + cov_fed_<param> x FED).
     # ========================================================================
-    e_fed_f   <- -0.269;  label("Multiplicative effect of fed status on relative bioavailability; F factor = 1 + e_fed_f x FED (unitless)")    # Abuhelwa 2015 Table 3 row 'FEDF = -0.269'; reported as 'a decrease in the relative bioavailability to 73.1% of the fasted state' (Results, formulation section)
-    e_fed_ktr <- -0.583;  label("Multiplicative effect of fed status on KTR; KTR factor = 1 + e_fed_ktr x FED (unitless)")                       # Abuhelwa 2015 Table 3 row 'FEDKTR = -0.583'; reported as 'a decrease in transit absorption rate constant (KTR) to 41.7% of the fasted state', corresponding to MTT increasing from 1.95 h fasted to 4.68 h fed
+    cov_fed_f   <- -0.269;  label("Multiplicative effect of fed status on relative bioavailability; F factor = 1 + cov_fed_f x FED (unitless)")    # Abuhelwa 2015 Table 3 row 'FEDF = -0.269'; reported as 'a decrease in the relative bioavailability to 73.1% of the fasted state' (Results, formulation section)
+    cov_fed_ktr <- -0.583;  label("Multiplicative effect of fed status on KTR; KTR factor = 1 + cov_fed_ktr x FED (unitless)")                       # Abuhelwa 2015 Table 3 row 'FEDKTR = -0.583'; reported as 'a decrease in transit absorption rate constant (KTR) to 41.7% of the fasted state', corresponding to MTT increasing from 1.95 h fasted to 4.68 h fed
 
     # ========================================================================
     # Structural parameters of the hydroxy-itraconazole metabolite
@@ -145,10 +145,11 @@ Abuhelwa_2015_itraconazole <- function() {
     etalcl_ohi ~ log(1 + 0.279^2)  # Abuhelwa 2015 Table 4 BSV CL_m/F_m = 27.9%
 
     # ========================================================================
-    # Residual error: the source uses a log-transform-both-sides (LTBS)
-    # combined additive + proportional model (Methods Eq. 2 and Appendix S1),
-    # which is equivalent in linear space to add() + prop() for the
-    # concentration magnitudes used in this trial. The source reports
+    # Residual error: log-transform-both-sides combined additive +
+    # proportional model (Methods Eq. 2 and Appendix S1). The Appendix S1
+    # code gives the SD of log(concentration) as
+    # W = sqrt(prop^2 + add^2 / IPRED^2), encoded as lnorm() for the
+    # proportional part plus pow(addSd, -1). The source reports
     # different residual-error magnitudes for single-dose fasted vs
     # single-dose fed vs multidose; this model uses the single-dose fasted
     # values for the parent (the primary bioequivalence-simulation scenario
@@ -156,26 +157,28 @@ Abuhelwa_2015_itraconazole <- function() {
     # The single-dose fed and multidose values are documented as deviations
     # in the vignette Assumptions and deviations section.
     # ========================================================================
-    propSd     <- 0.293;   label("Itraconazole proportional residual error, single-dose fasted (fraction)")   # Abuhelwa 2015 Table 3 row 'Proportional error-fasted (%CV) = 29.3'
+    expSd     <- 0.293;   label("Residual SD on the log scale, proportional part, itraconazole, single-dose fasted (unitless)")   # Abuhelwa 2015 Table 3 row 'Proportional error-fasted (%CV) = 29.3'
     addSd      <- 0.168;   label("Itraconazole additive residual error, single-dose fasted (ng/mL)")            # Abuhelwa 2015 Table 3 row 'Additive error-fasted (ng/ml) = 0.168'
-    propSd_ohi <- 0.387;   label("Hydroxy-itraconazole proportional residual error, single-dose (fraction)")    # Abuhelwa 2015 Table 4 row 'Single-dose studies / Proportional error (%CV) = 38.7'
+    expSd_ohi <- 0.387;   label("Residual SD on the log scale, proportional part, hydroxy-itraconazole, single-dose (unitless)")    # Abuhelwa 2015 Table 4 row 'Single-dose studies / Proportional error (%CV) = 38.7'
+    powExp     <- fixed(-1); label("Exponent of the additive arm of the log-scale residual SD (unitless)")
+    powExp_ohi <- fixed(-1); label("Exponent of the additive arm of the log-scale residual SD, hydroxy-itraconazole (unitless)")
     addSd_ohi  <- 0.329;   label("Hydroxy-itraconazole additive residual error, single-dose (ng/mL)")           # Abuhelwa 2015 Table 4 row 'Single-dose studies / Additive error (ng/ml) = 0.329'
   })
 
   model({
     # ----- 1. Derived covariate-effect terms ----------------------------------
     # Formulation effect on the typical-value relative bioavailability:
-    #     F1_TV = 1 for Sporanox, = 1 + e_suba_f = 1.729 for SUBA-itraconazole.
-    drugf_eff <- 1 + e_suba_f * FORM_ITR_SUBA
+    #     F1_TV = 1 for Sporanox, = 1 + cov_suba_f = 1.729 for SUBA-itraconazole.
+    drugf_eff <- 1 + cov_suba_f * FORM_ITR_SUBA
 
     # Fed-state effects on F and on KTR:
-    #     fedf_eff   = 1 for fasted, = 1 + e_fed_f   = 0.731 for fed.
-    #     fedktr_eff = 1 for fasted, = 1 + e_fed_ktr = 0.417 for fed.
-    fedf_eff   <- 1 + e_fed_f   * FED
-    fedktr_eff <- 1 + e_fed_ktr * FED
+    #     fedf_eff   = 1 for fasted, = 1 + cov_fed_f   = 0.731 for fed.
+    #     fedktr_eff = 1 for fasted, = 1 + cov_fed_ktr = 0.417 for fed.
+    fedf_eff   <- 1 + cov_fed_f   * FED
+    fedktr_eff <- 1 + cov_fed_ktr * FED
 
-    # FVAR random-effect scaling: ETASCALE = 1 for Sporanox, = 1 + e_suba_etafvar = 0.787 for SUBA.
-    etascale_eff <- 1 + e_suba_etafvar * FORM_ITR_SUBA
+    # FVAR random-effect scaling: ETASCALE = 1 for Sporanox, = 1 + cov_suba_etafvar = 0.787 for SUBA.
+    etascale_eff <- 1 + cov_suba_etafvar * FORM_ITR_SUBA
 
     # ----- 2. Individual PK parameters ---------------------------------------
     # Parent disposition.
@@ -233,7 +236,7 @@ Abuhelwa_2015_itraconazole <- function() {
     Cc     <- central     / vc      # ug / L = ng/mL
     Cc_ohi <- central_ohi / vc_ohi  # ug / L = ng/mL
 
-    Cc     ~ add(addSd)     + prop(propSd)
-    Cc_ohi ~ add(addSd_ohi) + prop(propSd_ohi)
+    Cc     ~ lnorm(expSd)     + pow(addSd, powExp)
+    Cc_ohi ~ lnorm(expSd_ohi) + pow(addSd_ohi, powExp_ohi)
   })
 }

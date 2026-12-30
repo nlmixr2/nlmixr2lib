@@ -61,15 +61,15 @@ entry in the model files. The table below collects them in one place for review.
 |-------|-----------------------------|-----------------|-----------------------------------------------------------|
 | QTcI  | `e0` (intercept)            | -3.2 ms         | Darpo 2014 Table 1 'QTcI Intercept' (SE 2.0; P = 0.12)    |
 | QTcI  | `lslope` (slope)            | log(23)         | Darpo 2014 Table 1 'QTcI Plasma conc' (SE 1.7; P < 1e-4)  |
-| QTcI  | `e_sexf_e0`                 | +11.1 ms        | Darpo 2014 Table 1 'QTcI Female gender' (SE 3.8; P=0.004) |
-| QTcI  | `e_sexf_slope`              | +7 ms/(ug/mL)   | Darpo 2014 Table 1 'QTcI Conc x Female' (SE 2.8; P=0.01)  |
-| QTcI  | `e_qtc_bl_e0`               | -0.70 ms/ms     | Darpo 2014 Table 1 'QTcI Centred baseline' (SE 0.05)      |
+| QTcI  | `cov_sexf_e0`                 | +11.1 ms        | Darpo 2014 Table 1 'QTcI Female gender' (SE 3.8; P=0.004) |
+| QTcI  | `cov_sexf_slope`              | +7 ms/(ug/mL)   | Darpo 2014 Table 1 'QTcI Conc x Female' (SE 2.8; P=0.01)  |
+| QTcI  | `cov_qtc_bl_e0`               | -0.70 ms/ms     | Darpo 2014 Table 1 'QTcI Centred baseline' (SE 0.05)      |
 | QTcI  | `addSd`                     | fixed(0)        | Not reported in source -- typical-value model             |
 | QTcF  | `e0` (intercept)            | -2.5 ms         | Darpo 2014 Table 1 'QTcF Intercept' (SE 2.0; P = 0.22)    |
 | QTcF  | `lslope` (slope)            | log(24)         | Darpo 2014 Table 1 'QTcF Plasma conc' (SE 1.7; P < 1e-4)  |
-| QTcF  | `e_sexf_e0`                 | +10.6 ms        | Darpo 2014 Table 1 'QTcF Female gender' (SE 3.8; P=0.005) |
-| QTcF  | `e_sexf_slope`              | +7 ms/(ug/mL)   | Darpo 2014 Table 1 'QTcF Conc x Female' (SE 2.8; P=0.019) |
-| QTcF  | `e_qtc_bl_e0`               | -0.70 ms/ms     | Darpo 2014 Table 1 'QTcF Centred baseline' (SE 0.05)      |
+| QTcF  | `cov_sexf_e0`                 | +10.6 ms        | Darpo 2014 Table 1 'QTcF Female gender' (SE 3.8; P=0.005) |
+| QTcF  | `cov_sexf_slope`              | +7 ms/(ug/mL)   | Darpo 2014 Table 1 'QTcF Conc x Female' (SE 2.8; P=0.019) |
+| QTcF  | `cov_qtc_bl_e0`               | -0.70 ms/ms     | Darpo 2014 Table 1 'QTcF Centred baseline' (SE 0.05)      |
 | QTcF  | `addSd`                     | fixed(0)        | Not reported in source -- typical-value model             |
 | Both  | Centering reference `qtc_bl_ref` | 390 ms     | Rounded standard from cohort baseline ranges (Errata)     |
 | Both  | Female model coefficients   | derived sums    | Darpo 2014 Figure 6A/B captions (cross-check)             |

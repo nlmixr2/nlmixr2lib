@@ -72,10 +72,10 @@ and for the IIV correlations that Table 2 does not print.
 | Quantity | Parameter | Value | Source |
 |---|---|---|---|
 | Baseline QTcF (reference subject) | `lrbase` | log(401) ms | Table 2 'QTcF 0' |
-| Potassium on baseline, per mmol/L from 4.150 | `e_pot_rbase` | -1.25 ms | Table 2 'Effect of potassium levels' |
-| Female sex on baseline | `e_sexf_rbase` | 6.67 ms | Table 2 'Effect of being a female' |
-| Black African race on baseline | `e_race_black_rbase` | -7.14 ms | Table 2 'Effect of being black' |
-| Age on baseline, per year from 35 | `e_age_rbase` | 0.366 ms/y | Table 2 'Effect of age' |
+| Potassium on baseline, per mmol/L from 4.150 | `cov_pot_rbase` | -1.25 ms | Table 2 'Effect of potassium levels' |
+| Female sex on baseline | `cov_sexf_rbase` | 6.67 ms | Table 2 'Effect of being a female' |
+| Black African race on baseline | `cov_race_black_rbase` | -7.14 ms | Table 2 'Effect of being black' |
+| Age on baseline, per year from 35 | `cov_age_rbase` | 0.366 ms/y | Table 2 'Effect of age' |
 | Shared maximal drug effect | `emax` | 25.9 ms | Table 2 'E max' (footnote a) |
 | EC50 of M2 | `lec50_m2` | log(695) ng/mL | Table 2 'EC 50,M2' |
 | EC50 of DM-6705 | `ec50_dm6705` | 205 ng/mL | Table 2 'EC 50,DM-6705' |

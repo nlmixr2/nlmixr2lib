@@ -140,7 +140,7 @@ Liu_2024_deutenzalutamide <- function() {
 
     # Covariate effect. Power (ratio-exponent) form of Liu 2024 Equation 3,
     # theta_i = theta_TV * (COV_i / COV_bar)^theta_2, with COV_bar = 64.0 kg.
-    e_wt_vp <- 1.83          ; label("Body-weight exponent on V2/F (unitless)")                                   # Liu 2024 Table 1, "BW on V2/F" (RSE 25.6%)
+    cov_wt_vp <- 1.83          ; label("Body-weight exponent on V2/F (unitless)")                                   # Liu 2024 Table 1, "BW on V2/F" (RSE 25.6%)
 
     # Inter-individual variability. Liu 2024 Equation 1 is exponential,
     # P_i = P_hat * exp(eta_i). Table 1 labels these rows "omega", but the
@@ -166,7 +166,7 @@ Liu_2024_deutenzalutamide <- function() {
     # Body weight acts only on the peripheral volume (Liu 2024 Results:
     # "Covariates with significant effects on pharmacokinetic parameters were
     # selected by body weight on V2").
-    vp <- exp(lvp + etalvp) * (WT / 64)^e_wt_vp
+    vp <- exp(lvp + etalvp) * (WT / 64)^cov_wt_vp
     q  <- exp(lq)
 
     kel <- cl / vc

@@ -6,7 +6,7 @@ Briggs_2021_ozanimod_QTcP_parent <- function() {
     "ozanimod titration (0.23 to 1.84 mg once daily) or placebo. Its AIC",
     "was at least 12 units above the CC1084037 model, and the authors did",
     "not use it for their DeltaDeltaQTcP predictions; it is packaged so",
-    "that all three single-analyte fits of Table 1 are available. QTcP = rbase * exp(etalrbase) + e_sexf_rbase * SEXF +",
+    "that all three single-analyte fits of Table 1 are available. QTcP = rbase * exp(etalrbase) + cov_sexf_rbase * SEXF +",
     "(emax + etaemax) * C / (ec50 + C), with additive IIV on Emax and",
     "combined additive + proportional residual error. PD-only model: the",
     "ozanimod plasma concentration (pmol/L) is supplied as a",
@@ -94,7 +94,7 @@ Briggs_2021_ozanimod_QTcP_parent <- function() {
   ini({
     lrbase <- log(394)
     label("Typical baseline QTcP for a man (ms)") # Table 1 Ozanimod 'Baseline, msec' = 394 (SE 2.41)
-    e_sexf_rbase <- 22.5
+    cov_sexf_rbase <- 22.5
     label("Additive effect of female sex on the baseline QTcP (ms)") # Table 1 Ozanimod 'Sex, msec' = 22.5 (SE 3.46)
     emax <- 0.972
     label("Maximum ozanimod-related increase in QTcP (ms)") # Table 1 Ozanimod 'Emax, msec' = 0.972 (SE 1.64)
@@ -112,7 +112,7 @@ Briggs_2021_ozanimod_QTcP_parent <- function() {
 
   model({
     ec50 <- exp(lec50)
-    rbase <- exp(lrbase + etalrbase) + e_sexf_rbase * SEXF
+    rbase <- exp(lrbase + etalrbase) + cov_sexf_rbase * SEXF
     emax_i <- emax + etaemax
     QTcP <- rbase + emax_i * CP_OZANIMOD_PM / (ec50 + CP_OZANIMOD_PM)
     QTcP ~ add(addSd) + prop(propSd) + combined2()

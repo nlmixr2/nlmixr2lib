@@ -51,7 +51,7 @@ deRouw_2024_pemetrexed_ckdepicr <- function() {
     # The intercept is the clearance at zero eGFR, hence lcl_nonren; the
     # slope is the renal arm per mL/min of eGFR.
     lcl_nonrenal <- log(1.66); label("Clearance intercept at zero eGFR (L/h)") # Table 2 CKD-EPICR row: intercept 1.66
-    e_crcl_cl_renal <- 0.0358; label("Slope of clearance on CKD-EPI creatinine eGFR (L/h/(mL/min))") # Table 2 CKD-EPICR row: slope 0.0358
+    cov_crcl_cl_renal <- 0.0358; label("Slope of clearance on CKD-EPI creatinine eGFR (L/h/(mL/min))") # Table 2 CKD-EPICR row: slope 0.0358
 
     # Volumes and intercompartmental clearances: de Rouw 2021 supplement
     # Table S1, 'Base' column, the model the 2024 analysis refitted
@@ -64,8 +64,8 @@ deRouw_2024_pemetrexed_ckdepicr <- function() {
     lq2 <- log(0.04); label("Intercompartmental clearance Q2 for 70 kg (L/h)") # de Rouw 2021 Table S1 Base: Q2 = 0.04, printed as mL/min, read as L/h
     lvp2 <- log(1.25); label("Second peripheral volume V3 for 70 kg (L)") # de Rouw 2021 Table S1 Base: V3 = 1.25 L
 
-    e_wt_vc <- fixed(1); label("Allometric exponent of WT/70 on V1, V2 and V3 (unitless)") # de Rouw 2021 supplement 1.1: exponent 1 for all volumes
-    e_wt_q <- fixed(0.75); label("Allometric exponent of WT/70 on Q1 and Q2 (unitless)") # de Rouw 2021 supplement 1.1: exponent 0.75 for flows
+    cov_wt_vc <- fixed(1); label("Allometric exponent of WT/70 on V1, V2 and V3 (unitless)") # de Rouw 2021 supplement 1.1: exponent 1 for all volumes
+    cov_wt_q <- fixed(0.75); label("Allometric exponent of WT/70 on Q1 and Q2 (unitless)") # de Rouw 2021 supplement 1.1: exponent 0.75 for flows
 
     # IIV. de Rouw reports IIV as sqrt(omega^2) x 100 (the 2021 supplement
     # pairs 'IIV CL 21.0%' with $OMEGA 0.0442 = 0.210^2), so each variance is
@@ -86,13 +86,13 @@ deRouw_2024_pemetrexed_ckdepicr <- function() {
   model({
     # Clearance as printed in de Rouw 2024 Table 2, with log-normal IIV on
     # the total (de Rouw 2021 NONMEM code: CL = TVCL * EXP(ETA(1))).
-    cl <- (exp(lcl_nonrenal) + e_crcl_cl_renal * CRCL) * exp(etalcl)
+    cl <- (exp(lcl_nonrenal) + cov_crcl_cl_renal * CRCL) * exp(etalcl)
 
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc
-    vp2 <- exp(lvp2 + etalvp2) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_q
-    q2 <- exp(lq2) * (WT / 70)^e_wt_q
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc
+    vp2 <- exp(lvp2 + etalvp2) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_q
+    q2 <- exp(lq2) * (WT / 70)^cov_wt_q
 
     kel <- cl / vc
     k12 <- q / vc

@@ -62,8 +62,8 @@ below collects them in one place for review.
 | `lvc` (V1/F) | 0.049 L/kg | Table 2, `V1_pop` (RSE 56.0%) |
 | `lq` (Q) | 0.24 L/h | Table 2, `Q_pop` (RSE 24.1%) |
 | `lvp` (V2/F, free MLX) | 0.134 L/kg | Table 2, `V2_pop` (RSE 27.8%) |
-| `e_form_nanocapsule_tlag2` | 0.74 | Table 2, `beta_Tlag2_NC-MLX` (RSE 28.7%) |
-| `e_form_nanocapsule_vp` | 1.11 | Table 2, `beta_V2_NC-MLX` (RSE 31.4%) |
+| `cov_form_nanocapsule_tlag2` | 0.74 | Table 2, `beta_Tlag2_NC-MLX` (RSE 28.7%) |
+| `cov_form_nanocapsule_vp` | 1.11 | Table 2, `beta_V2_NC-MLX` (RSE 31.4%) |
 | `etalka` | omega 0.38 -> var 0.1444 | Table 2, `omega Ka1` (RSE 21.1%) |
 | `etalka2` | omega 1.28 -> var 1.6384 | Table 2, `omega Ka2` (RSE 35.3%) |
 | `etalogitfdepot` | omega 0.67 -> var 0.4489 | Table 2, `omega F1` (RSE 53.8%) |

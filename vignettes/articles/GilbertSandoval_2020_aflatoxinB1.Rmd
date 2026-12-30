@@ -92,7 +92,7 @@ tables below consolidate all parameters and ODE equations for audit.
 | `fv_slowly_perfused` (`VSc`) | 0.727 | 0.627 | fraction | Table S1 (72.7% / 62.7%); SI1 `VSc` |
 | `fv_blood` (`VBc`) | 0.074 | 0.079 | fraction | Table S1 (7.4% / 7.9%); SI1 `VBc` |
 | `qc_per_kg` | 15 | 15 | L/h/kg^0.74 | Table S1; SI1 `QC = 15*BW^0.74` |
-| `e_wt_flow` | 0.74 | 0.74 | unitless | Table S1; SI1 `BW^0.74` |
+| `cov_wt_flow` | 0.74 | 0.74 | unitless | Table S1; SI1 `BW^0.74` |
 | `fq_liver` (`QLc`) | 0.25 | 0.227 | fraction | Table S1 (25.0% / 22.7%); SI1 `QLc` |
 | `fq_fat` (`QFc`) | 0.07 | 0.052 | fraction | Table S1 (7.0% / 5.2%); SI1 `QFc` |
 | `fq_kidney` (`QKc`) | 0.141 | 0.175 | fraction | Table S1 (14.1% / 17.5%); SI1 `QKc` |

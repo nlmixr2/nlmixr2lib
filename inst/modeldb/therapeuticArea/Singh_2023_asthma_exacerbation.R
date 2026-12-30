@@ -169,14 +169,14 @@ Singh_2023_asthma_exacerbation <- function() {
     # exacerbation probabilities of Figure 2 on a per-year scale).
     llam_haz <- log(0.188); label("Base hazard of the first exacerbation for the reference patient on FP (1/year)") # Table 1: Base hazard (thetaBASE) 0.188 (SE 0.0045, RSE 2.4%)
 
-    e_acq5_bl_haz <- 0.207; label("Fractional increase in hazard per ACQ-5 point above a baseline of 2 (unitless)") # Table 1: fHAZ ACQ-5 0.207 (RSE 30.4%)
-    e_sexf_haz <- 0.327; label("Fractional increase in hazard for women relative to men (unitless)") # Table 1: fHAZ female 0.327 (RSE 25.4%)
-    e_bmi_haz <- 0.0279; label("Fractional increase in hazard per kg/m^2 of BMI above 27.6 (m^2/kg)") # Table 1: fHAZ BMI 0.0279 (RSE 25.2%)
-    e_fev1_pctpred_haz <- -0.00834; label("Fractional change in hazard per percent-predicted FEV1 above 73 (1/%)") # Table 1: fHAZ FEV1 -0.00834 (RSE 24.0%)
-    e_smoke_current_haz <- 0.51; label("Fractional increase in hazard for current smokers relative to never smokers (unitless)") # Table 1: fHAZ current smoker 0.51 (RSE 23.7%)
-    e_smoke_former_haz <- 0.268; label("Fractional increase in hazard for former smokers relative to never smokers (unitless)") # Table 1: fHAZ former smoker 0.268 (RSE 26.7%)
-    e_trt_budesonide_formoterol_haz <- 0.321; label("Fractional increase in hazard on BUD/FOR relative to FP (unitless)") # Table 1: fHAZ BUD/FOR 0.321 (RSE 33.0%)
-    e_trt_fluticasone_salmeterol_haz <- -0.308; label("Fractional change in hazard on FP/SAL relative to FP (unitless)") # Table 1: fHAZ FP/SAL -0.308 (RSE 11.3%)
+    cov_acq5_bl_haz <- 0.207; label("Fractional increase in hazard per ACQ-5 point above a baseline of 2 (unitless)") # Table 1: fHAZ ACQ-5 0.207 (RSE 30.4%)
+    cov_sexf_haz <- 0.327; label("Fractional increase in hazard for women relative to men (unitless)") # Table 1: fHAZ female 0.327 (RSE 25.4%)
+    cov_bmi_haz <- 0.0279; label("Fractional increase in hazard per kg/m^2 of BMI above 27.6 (m^2/kg)") # Table 1: fHAZ BMI 0.0279 (RSE 25.2%)
+    cov_fev1_pctpred_haz <- -0.00834; label("Fractional change in hazard per percent-predicted FEV1 above 73 (1/%)") # Table 1: fHAZ FEV1 -0.00834 (RSE 24.0%)
+    cov_smoke_current_haz <- 0.51; label("Fractional increase in hazard for current smokers relative to never smokers (unitless)") # Table 1: fHAZ current smoker 0.51 (RSE 23.7%)
+    cov_smoke_former_haz <- 0.268; label("Fractional increase in hazard for former smokers relative to never smokers (unitless)") # Table 1: fHAZ former smoker 0.268 (RSE 26.7%)
+    cov_trt_budesonide_formoterol_haz <- 0.321; label("Fractional increase in hazard on BUD/FOR relative to FP (unitless)") # Table 1: fHAZ BUD/FOR 0.321 (RSE 33.0%)
+    cov_trt_fluticasone_salmeterol_haz <- -0.308; label("Fractional change in hazard on FP/SAL relative to FP (unitless)") # Table 1: fHAZ FP/SAL -0.308 (RSE 11.3%)
 
     haz_seasonal_amp <- 0.304; label("Amplitude of the seasonal sine wave on the log hazard (unitless)") # Table 1: fHAZ amplitude 0.304 (RSE 0.2%)
     haz_seasonal_phase <- 0.27; label("Phase shift of the seasonal sine wave (year)") # Table 1: Phase shift (years) 0.27 (RSE 0.2%)
@@ -190,14 +190,14 @@ Singh_2023_asthma_exacerbation <- function() {
   model({
     # Table 1 footnote equation: every effect is a fractional-change factor
     # (1 + theta * x) on the base hazard.
-    f_cov <- (1 + e_smoke_former_haz * SMOKE_FORMER) *
-      (1 + e_smoke_current_haz * SMOKE_CURRENT) *
-      (1 + e_bmi_haz * (BMI - 27.6)) *
-      (1 + e_fev1_pctpred_haz * (FEV1_PCTPRED - 73)) *
-      (1 + e_acq5_bl_haz * (ACQ5_BL - 2)) *
-      (1 + e_sexf_haz * SEXF)
-    f_trt <- (1 + e_trt_budesonide_formoterol_haz * TRT_BUDESONIDE_FORMOTEROL) *
-      (1 + e_trt_fluticasone_salmeterol_haz * TRT_FLUTICASONE_SALMETEROL)
+    f_cov <- (1 + cov_smoke_former_haz * SMOKE_FORMER) *
+      (1 + cov_smoke_current_haz * SMOKE_CURRENT) *
+      (1 + cov_bmi_haz * (BMI - 27.6)) *
+      (1 + cov_fev1_pctpred_haz * (FEV1_PCTPRED - 73)) *
+      (1 + cov_acq5_bl_haz * (ACQ5_BL - 2)) *
+      (1 + cov_sexf_haz * SEXF)
+    f_trt <- (1 + cov_trt_budesonide_formoterol_haz * TRT_BUDESONIDE_FORMOTEROL) *
+      (1 + cov_trt_fluticasone_salmeterol_haz * TRT_FLUTICASONE_SALMETEROL)
 
     # Seasonal factor exp(theta_amp * sin(calendar time + theta_phase)). The
     # printed equation omits the 2*pi; with calendar time and the phase in

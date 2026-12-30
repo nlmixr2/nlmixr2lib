@@ -81,10 +81,10 @@ in one place.
 | `lemax_2a6`                 | log(4.22)     | Table 1: EMAX-2A6 = 4.22 |
 | `lkout_2a6`                 | log(0.00982)  | Table 1: KOUT-2A6 = 0.00982 1/h |
 | `lec50_2a6`                 | log(3.95)     | Table 1: EC50-2A6 = 12500 nM = 3.95 mg/L |
-| `e_cyp2b6_im_cl_2b6`        | log(1-0.0972) | Table 1: IM CL-EFV,2B6 % reduction = 9.72 |
-| `e_cyp2b6_sm_cl_2b6`        | log(1-0.0906) | Table 1: PM CL-EFV,2B6 % reduction = 9.06 |
-| `e_cyp2b6_im_emax_2b6`      | log(1-0.535)  | Table 1: IM EMAX-2B6 % reduction = 53.5 |
-| `e_cyp2b6_sm_emax_2b6`      | log(1-0.932)  | Table 1: PM EMAX-2B6 % reduction = 93.2 |
+| `cov_cyp2b6_im_cl_2b6`        | log(1-0.0972) | Table 1: IM CL-EFV,2B6 % reduction = 9.72 |
+| `cov_cyp2b6_sm_cl_2b6`        | log(1-0.0906) | Table 1: PM CL-EFV,2B6 % reduction = 9.06 |
+| `cov_cyp2b6_im_emax_2b6`      | log(1-0.535)  | Table 1: IM EMAX-2B6 % reduction = 53.5 |
+| `cov_cyp2b6_sm_emax_2b6`      | log(1-0.932)  | Table 1: PM EMAX-2B6 % reduction = 93.2 |
 | IIV (CV%, all entries)      | (table)       | IIV table (Heathman 2024 poster, full IIV column with 95% CI; entries marked '15.1 FIXED' are wrapped in `fixed()`) |
 | `propSd` / `propSd_8oh` / `propSd_7oh` | 0.258 / 0.280 / 0.299 | RUV table: 25.8% / 28.0% / 29.9% CV |
 | Sequential zero+first-order absorption | `dur(depot) <- d1; d/dt(depot) <- -ka*depot` | Results paragraph 1; Figure 1 absorption box |
@@ -364,7 +364,7 @@ day-21 exposure metrics by phenotype.
 - Heathman 2024 reports "% reduction" for the CYP2B6 phenotype effects on
   CL-EFV,2B6 and EMAX-2B6 (IM 9.72% / 53.5%; PM 9.06% / 93.2%). The model
   encodes these as multiplicative log-scale shifts via the canonical
-  `e_<cov>_<param>` covariate-effect parameters, with NM as the reference
+  `cov_<cov>_<param>` covariate-effect parameters, with NM as the reference
   category (both CYP2B6_IM and CYP2B6_SM equal to 0). Heathman's "PM" maps to
   the canonical `CYP2B6_SM` (slow / poor metabolizer); see the in-file
   `covariateData` notes and the precedent in `Robarge_2017_efavirenz` and

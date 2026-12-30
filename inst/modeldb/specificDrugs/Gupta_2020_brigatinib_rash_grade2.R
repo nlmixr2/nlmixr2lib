@@ -77,7 +77,7 @@ Gupta_2020_brigatinib_rash_grade2 <- function() {
     # typical-patient probabilities only with the natural log of AUC in
     # ng*h/mL (see the vignette).
     logit_ref <- -9.49; label("Logit of the probability of grade >= 2 rash at a time-averaged AUC of 1 ng*h/mL (unitless)") # Results, safety exposure-response: intercept beta -9.49 (SD 3.14), P = 0.002
-    e_auc_logit <- 0.74; label("Log-odds of grade >= 2 rash per unit natural log of the time-averaged AUC (unitless)") # Results, safety exposure-response: log time-averaged exposure beta 0.74 (SD 0.32), P = 0.021
+    cov_auc_logit <- 0.74; label("Log-odds of grade >= 2 rash per unit natural log of the time-averaged AUC (unitless)") # Results, safety exposure-response: log time-averaged exposure beta 0.74 (SD 0.32), P = 0.021
 
     # The source is a binomial logistic regression (Bernoulli likelihood,
     # no random effects). The tiny additive residual below exists only so
@@ -89,7 +89,7 @@ Gupta_2020_brigatinib_rash_grade2 <- function() {
   model({
     # The exposure enters as the natural log of the time-averaged AUC in
     # ng*h/mL; AUC_BRIG_EVT is in ug*h/mL/day.
-    logit_rash_grade2 <- logit_ref + e_auc_logit * log(1000 * AUC_BRIG_EVT)
+    logit_rash_grade2 <- logit_ref + cov_auc_logit * log(1000 * AUC_BRIG_EVT)
 
     prob_rash_grade2 <- expit(logit_rash_grade2)
 

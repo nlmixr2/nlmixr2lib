@@ -64,10 +64,10 @@ Gao_2020_teicoplanin <- function() {
     lq <- log(0.23); label("Inter-compartmental clearance (L/h)") # Table 4 'theta Q (L/h)' = 0.23 (SE 13.13%)
 
     # Covariate effects (Eqs. 15-17)
-    e_lnwt_vc <- 0.14; label("Power exponent on (ln(WT)/2.3) for central volume (unitless)") # Table 4 'theta 1' = 0.14 (SE 30.69%); Eq. 15
-    e_wt_vp <- 0.19; label("Power exponent on (WT/10) for peripheral volume (unitless)") # Table 4 'theta 2' = 0.19 (SE 30.68%); Eq. 16
-    e_wt_cl <- 0.74; label("Power exponent on (WT/10) for clearance (unitless)") # Table 4 'theta 3' = 0.74 (SE 29.67%); Eq. 17
-    e_crcl_cl <- 0.60; label("Power exponent on (eGFR/118.99) for clearance (unitless)") # Table 4 'theta 4' = 0.60 (SE 30.49%); Eq. 17
+    cov_lnwt_vc <- 0.14; label("Power exponent on (ln(WT)/2.3) for central volume (unitless)") # Table 4 'theta 1' = 0.14 (SE 30.69%); Eq. 15
+    cov_wt_vp <- 0.19; label("Power exponent on (WT/10) for peripheral volume (unitless)") # Table 4 'theta 2' = 0.19 (SE 30.68%); Eq. 16
+    cov_wt_cl <- 0.74; label("Power exponent on (WT/10) for clearance (unitless)") # Table 4 'theta 3' = 0.74 (SE 29.67%); Eq. 17
+    cov_crcl_cl <- 0.60; label("Power exponent on (eGFR/118.99) for clearance (unitless)") # Table 4 'theta 4' = 0.60 (SE 30.49%); Eq. 17
 
     # IIV: Table 4 reports omega as the 'square root of inter-individual
     # variance' in percent (table footnote), so variance = (omega/100)^2.
@@ -81,9 +81,9 @@ Gao_2020_teicoplanin <- function() {
     powExp <- fixed(0.5); label("Power residual error exponent (unitless)") # Results: 'the power model (Eq. 5) was the best fit with the power value of 0.5'; not in Table 4 so treated as fixed
   })
   model({
-    vc <- exp(lvc + etalvc) * (log(WT) / 2.3)^e_lnwt_vc
-    vp <- exp(lvp + etalvp) * (WT / 10)^e_wt_vp
-    cl <- exp(lcl + etalcl) * (WT / 10)^e_wt_cl * (CRCL / 118.99)^e_crcl_cl
+    vc <- exp(lvc + etalvc) * (log(WT) / 2.3)^cov_lnwt_vc
+    vp <- exp(lvp + etalvp) * (WT / 10)^cov_wt_vp
+    cl <- exp(lcl + etalcl) * (WT / 10)^cov_wt_cl * (CRCL / 118.99)^cov_crcl_cl
     q <- exp(lq + etalq)
 
     kel <- cl / vc

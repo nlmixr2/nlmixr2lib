@@ -19,7 +19,7 @@ notes: 'For the piecewise-constant form `cl <- cl_early * (t < tclchange) + cl_l
   the additive decomposition that `lcl_ss` / `lcl_time` describe. The naming of that
   form is deliberately asymmetric: **the early arm is carried by the plain canonical
   `lcl`**, so there is no `lcl_early`, and a covariate acting before the breakpoint
-  takes the ordinary two-token shape (`e_sexf_cl`). Only the post-breakpoint arm needs
+  takes the ordinary two-token shape (`cov_sexf_cl`). Only the post-breakpoint arm needs
   its own name (`lcl_late`). In NONMEM this structure is written with MTIME. Use `lcl_t50`
   instead when the time-course is a smooth sigmoid rather than a step.'
 gloss: canonical log-transformed clearance-step breakpoint time

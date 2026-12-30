@@ -171,9 +171,9 @@ Tong_2026_vancomycin_hughes <- function() {
     #   TVCL  = THETA(1) * (CRCL/100)**THETA(8)
     #   TVV1  = THETA(2) * (FFM/70)**THETA(7)
     #   TVV2  = THETA(4) * (FFM/70)**THETA(7)
-    e_crcl_cl    <- fixed(0.8509); label("Power exponent on (CRCL/100) for CL (unitless)")
+    cov_crcl_cl    <- fixed(0.8509); label("Power exponent on (CRCL/100) for CL (unitless)")
     # $THETA(8) 0.8509 ; CRCL ~ CL. Table S2 exponent in "(CRCL/100)^0.8509"
-    e_ffm_vc_vp  <- fixed(1);      label("Allometric exponent on (FFM/70) for Vc and Vp (unitless)")
+    cov_ffm_vc_vp  <- fixed(1);      label("Allometric exponent on (FFM/70) for Vc and Vp (unitless)")
     # $THETA(7) 1 FIX ; "allo V1/V2" -- the one theta explicitly flagged FIX in the listing.
     # A linear exponent, consistent with Table S2 writing the volumes as plain
     # proportionalities "V = 64.339 * FFM/70" and "V2 = 59.019 * FFM/70".
@@ -228,9 +228,9 @@ Tong_2026_vancomycin_hughes <- function() {
     # 2. Individual PK parameters. Note that CL scales on renal function only and
     #    the volumes on fat-free mass only; Q carries neither a covariate nor an
     #    eta.
-    cl <- exp(lcl + etalcl) * (crcl_i / 100)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (ffm_i / 70)^e_ffm_vc_vp
-    vp <- exp(lvp + etalvp) * (ffm_i / 70)^e_ffm_vc_vp
+    cl <- exp(lcl + etalcl) * (crcl_i / 100)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (ffm_i / 70)^cov_ffm_vc_vp
+    vp <- exp(lvp + etalvp) * (ffm_i / 70)^cov_ffm_vc_vp
     q  <- exp(lq)
 
     # 3. Micro-constants.

@@ -87,21 +87,21 @@ full reconciliation is in *Assumptions and deviations*.
 | `lvp` (Vp/F) | 232.5 L | Table 3 Estimate column; bootstrap 95% CI (12, 455) |
 | `ltlag` (Tlag, tablet only) | 0.26 h | Table 3 Estimate column; footnote b: Tlag = 0 for suspension |
 | `lfdepot` (Frel at <= 100 mg/day) | 1 (fixed) | Table 3 row "Frel" = 1 with no bootstrap entry |
-| `e_wt_cl_q` | 0.75 (fixed) | Table 3 row "Effect of BWT on CL/F and Q/F", marked Fixed |
-| `e_wt_vc_vp` | 1 (fixed) | Table 3 row "Effect of BWT on Vc/F and Vp/F", marked Fixed |
-| `e_ast_cl` | -0.17 | Table 3 **footnote e**: `(BAST / 22)^-0.17` (Estimate column says -0.22) |
-| `e_race_asian_cl` | -0.11 | Table 3 **footnote e**: `exp(-0.11 * RACE)` (Estimate column says -0.17) |
-| `e_sexf_vc` | 0.12 | Table 3 **footnote f**: `exp(0.12 * SEX)`, SEX = 1 male (Estimate column says 0.10) |
-| `e_dis_uc_ka` | -1.16 1/h | Table 3 **Estimate column** (1.16), sign from the bootstrap 95% CI (-1.58, -0.68); footnote d's -0.61 lies outside that CI |
-| `e_dose_high_fdepot` | 0.3 | Table 3 **footnote c**: `F = 1 * (1 + 0.3 * D100)` (Estimate column says 0.26) |
+| `cov_wt_cl_q` | 0.75 (fixed) | Table 3 row "Effect of BWT on CL/F and Q/F", marked Fixed |
+| `cov_wt_vc_vp` | 1 (fixed) | Table 3 row "Effect of BWT on Vc/F and Vp/F", marked Fixed |
+| `cov_ast_cl` | -0.17 | Table 3 **footnote e**: `(BAST / 22)^-0.17` (Estimate column says -0.22) |
+| `cov_race_asian_cl` | -0.11 | Table 3 **footnote e**: `exp(-0.11 * RACE)` (Estimate column says -0.17) |
+| `cov_sexf_vc` | 0.12 | Table 3 **footnote f**: `exp(0.12 * SEX)`, SEX = 1 male (Estimate column says 0.10) |
+| `cov_dis_uc_ka` | -1.16 1/h | Table 3 **Estimate column** (1.16), sign from the bootstrap 95% CI (-1.58, -0.68); footnote d's -0.61 lies outside that CI |
+| `cov_dose_high_fdepot` | 0.3 | Table 3 **footnote c**: `F = 1 * (1 + 0.3 * D100)` (Estimate column says 0.26) |
 | Box-Cox IIV: `P_i = theta_P * exp(eta_T)`, `eta_T = ((exp(eta))^theta_s - 1) / theta_s` | n/a | Methods, "Stochastic model development" (Petersson 2009 form) |
 | `etalcl` SD (healthy participants) | 0.42 | Table 3 row "omega2 CL/F (SD)" |
 | `etalvc` SD (healthy participants) | 0.19 | Table 3 row "omega2 Vc/F (SD)" |
 | correlation(`etalcl`, `etalvc`) | 0.71 | Table 3 row "rho CL/F, Vc/F" |
 | `boxcox_cl` | 0.26 | Table 3 row "Box-Cox transformation shape parameter on omega2 CL/F" |
 | `boxcox_vc` | 5.86 | Table 3 row "Box-Cox transformation shape parameter on omega2 Vc/F" |
-| `e_dis_healthy_etalcl` | 0.44 | Table 3 row "Effect of patients on omega2 CL/F" |
-| `e_dis_healthy_etalvc` | 0.29 | Table 3 row "Effect of patients on omega2 Vc/F" |
+| `cov_dis_healthy_etalcl` | 0.44 | Table 3 row "Effect of patients on omega2 CL/F" |
+| `cov_dis_healthy_etalvc` | 0.29 | Table 3 row "Effect of patients on omega2 Vc/F" |
 | Residual error: `DV = IPRED + sqrt(sigma_add^2 + (sigma_pro * IPRED)^2) * eps` | n/a | Methods, "Stochastic model development" (= nlmixr2 `combined2`) |
 | `addSd_Cc_hv` / `propSd_Cc_hv` | 0.89 ng/mL / 0.1 | Table 3 rows "Additive / Proportional residual error of HV (SD)" |
 | `addSd_Cc_patient` / `propSd_Cc_patient` | 0.45 ng/mL / 0.05 | Table 3 rows "Additive / Proportional residual error of patients (SD)" |

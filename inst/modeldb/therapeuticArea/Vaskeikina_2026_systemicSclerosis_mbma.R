@@ -182,37 +182,37 @@ Vaskeikina_2026_systemicSclerosis_mbma <- function() {
     emax_mrss <- -5.29
     label("Maximum change from baseline in mRSS on the comparator (standard-of-care) arm, Emaxpop_mRSS (unitless)") # Table 1 'Maximum change in mRSS of the comparator' = -5.29 (RSE 22.2%)
 
-    e_trt_abatacept_emax_mrss <- -5.41
+    cov_trt_abatacept_emax_mrss <- -5.41
     label("Additive effect of abatacept on the mRSS Emax, beta_mRSS_Abatacept (unitless)") # Table 1 'Effect of abatacept on mRSS reduction' = -5.41 (RSE 44.6%)
 
-    e_trt_baricitinib_emax_mrss <- -13.87
+    cov_trt_baricitinib_emax_mrss <- -13.87
     label("Additive effect of baricitinib on the mRSS Emax, beta_mRSS_Baricitinib (unitless)") # Table 1 'Effect of baricitinib on mRSS reduction' = -13.87 (RSE 35.4%)
 
-    e_trt_guselkumab_emax_mrss <- -23.55
+    cov_trt_guselkumab_emax_mrss <- -23.55
     label("Additive effect of guselkumab on the mRSS Emax, beta_mRSS_Guselkumab (unitless)") # Table 1 'Effect of guselkumab on mRSS reduction' = -23.55 (RSE 16.7%)
 
-    e_trt_inebilizumab_emax_mrss <- -13.45
+    cov_trt_inebilizumab_emax_mrss <- -13.45
     label("Additive effect of inebilizumab on the mRSS Emax, beta_mRSS_Inebilizumab (unitless)") # Table 1 'Effect of inebilizumab on mRSS reduction' = -13.45 (RSE 38.0%)
 
-    e_trt_rituximab_emax_mrss <- -8.03
+    cov_trt_rituximab_emax_mrss <- -8.03
     label("Additive effect of rituximab on the mRSS Emax, beta_mRSS_Rituximab (unitless)") # Table 1 'Effect of rituximab on mRSS reduction' = -8.03 (RSE 26.3%)
 
-    e_trt_tofacitinib_emax_mrss <- -14.35
+    cov_trt_tofacitinib_emax_mrss <- -14.35
     label("Additive effect of tofacitinib on the mRSS Emax, beta_mRSS_Tofacitinib (unitless)") # Table 1 'Effect of tofacitinib on mRSS reduction' = -14.35 (RSE 18.4%)
 
     emax_fvc <- -2.29
     label("Maximum change from baseline in percent-predicted FVC on the comparator arm, Emaxpop_FVC (%)") # Table 1 'Maximum change in FVC of the comparator in %' = -2.29 (RSE 35.3%)
 
-    e_trt_nintedanib_emax_fvc <- 2.06
+    cov_trt_nintedanib_emax_fvc <- 2.06
     label("Additive effect of nintedanib on the FVC Emax, beta_FVC_Nintedanib; % predicted (%)") # Table 1 'Effect of nintedanib on FVC improvement' = 2.06 (RSE 45.5%)
 
-    e_trt_rituximab_emax_fvc <- 9.81
+    cov_trt_rituximab_emax_fvc <- 9.81
     label("Additive effect of rituximab on the FVC Emax, beta_FVC_Rituximab; % predicted (%)") # Table 1 'Effect of rituximab on FVC improvement' = 9.81 (RSE 20.1%)
 
-    e_trt_tocilizumab_emax_fvc <- 4.49
+    cov_trt_tocilizumab_emax_fvc <- 4.49
     label("Additive effect of tocilizumab on the FVC Emax, beta_FVC_Tocilizumab; % predicted (%)") # Table 1 'Effect of tocilizumab on FVC improvement' = 4.49 (RSE 31.7%)
 
-    e_trt_belimumab_emax_fvc <- 10.38
+    cov_trt_belimumab_emax_fvc <- 10.38
     label("Additive effect of belimumab on the FVC Emax, beta_FVC_Belimumab; % predicted (%)") # Table 1 'Effect of belimumab on FVC improvement' = 10.38 (RSE 43.0%)
 
     # One ET50 shared by both endpoints; the Discussion reports that an
@@ -260,21 +260,21 @@ Vaskeikina_2026_systemicSclerosis_mbma <- function() {
     # divided by sqrt(N_ARM); the between-study term is not.
     btav_mrss <- eta_arm_emax_mrss / sqrt(N_ARM)
     emax_mrss_arm <- emax_mrss +
-      e_trt_abatacept_emax_mrss * TRT_ABATACEPT +
-      e_trt_baricitinib_emax_mrss * TRT_BARICITINIB +
-      e_trt_guselkumab_emax_mrss * TRT_GUSELKUMAB +
-      e_trt_inebilizumab_emax_mrss * TRT_INEBILIZUMAB +
-      e_trt_rituximab_emax_mrss * TRT_RITUXIMAB +
-      e_trt_tofacitinib_emax_mrss * TRT_TOFACITINIB +
+      cov_trt_abatacept_emax_mrss * TRT_ABATACEPT +
+      cov_trt_baricitinib_emax_mrss * TRT_BARICITINIB +
+      cov_trt_guselkumab_emax_mrss * TRT_GUSELKUMAB +
+      cov_trt_inebilizumab_emax_mrss * TRT_INEBILIZUMAB +
+      cov_trt_rituximab_emax_mrss * TRT_RITUXIMAB +
+      cov_trt_tofacitinib_emax_mrss * TRT_TOFACITINIB +
       eta_study_emax_mrss + btav_mrss
 
     # Arm Emax for percent-predicted FVC (Equations 10 and 11).
     btav_fvc <- eta_arm_emax_fvc / sqrt(N_ARM)
     emax_fvc_arm <- emax_fvc +
-      e_trt_belimumab_emax_fvc * TRT_BELIMUMAB +
-      e_trt_nintedanib_emax_fvc * TRT_NINTEDANIB +
-      e_trt_rituximab_emax_fvc * TRT_RITUXIMAB +
-      e_trt_tocilizumab_emax_fvc * TRT_TOCILIZUMAB +
+      cov_trt_belimumab_emax_fvc * TRT_BELIMUMAB +
+      cov_trt_nintedanib_emax_fvc * TRT_NINTEDANIB +
+      cov_trt_rituximab_emax_fvc * TRT_RITUXIMAB +
+      cov_trt_tocilizumab_emax_fvc * TRT_TOCILIZUMAB +
       eta_study_emax_fvc + btav_fvc
 
     # Arm-mean change from baseline in each endpoint.

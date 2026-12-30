@@ -69,12 +69,12 @@ they were recovered with `pdftotext -layout`.
 | `lvp` (V2/F) | 295 L | Table 2 final model; Eq. 4 |
 | `lq` (Q/F) | 15.5 L/h | Table 2 final model; Eq. 5 |
 | `ltlag` (ALAG, fed only) | 0.472 h | Table 2 "ALAG for fed subjects"; Eq. 6 |
-| `e_fed_ka` | 0.588 | Table 2 "Food on Ka"; Eq. 1 |
-| `e_wt_base_cl` | 0.441 | Table 2; Eq. 2 `(BBWT/63)^0.441` |
-| `e_ldh_cl` | -0.225 | Table 2; Eq. 2 `(LDH/242.63)^-0.225` |
-| `e_crcl_cl` | 0.22 | Table 2; Eq. 2 `(CRCL/84.79)^0.22` |
-| `e_alb_cl` | 1.05 | Table 2; Eq. 2 `(ALB/43.89)^1.05` |
-| `e_wt_base_vc` | 1.36 | Table 2; Eq. 3 `(BBWT/63)^1.36` |
+| `cov_fed_ka` | 0.588 | Table 2 "Food on Ka"; Eq. 1 |
+| `cov_wt_base_cl` | 0.441 | Table 2; Eq. 2 `(BBWT/63)^0.441` |
+| `cov_ldh_cl` | -0.225 | Table 2; Eq. 2 `(LDH/242.63)^-0.225` |
+| `cov_crcl_cl` | 0.22 | Table 2; Eq. 2 `(CRCL/84.79)^0.22` |
+| `cov_alb_cl` | 1.05 | Table 2; Eq. 2 `(ALB/43.89)^1.05` |
+| `cov_wt_base_vc` | 1.36 | Table 2; Eq. 3 `(BBWT/63)^1.36` |
 | `etalka` | 74.8% CV | Table 2 IIV; `log(1 + 0.748^2)` = 0.444368 |
 | `etalcl` | 24.8% CV | Table 2 IIV; `log(1 + 0.248^2)` = 0.059687 |
 | `etalvc` | 53.4% CV | Table 2 IIV; `log(1 + 0.534^2)` = 0.250880 |

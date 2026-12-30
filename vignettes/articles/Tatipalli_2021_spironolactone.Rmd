@@ -81,14 +81,14 @@ pediatric extrapolation used the CDC 50th-percentile body weights of 2-, 6-,
 | `lvc_canrenone` (V4) | 189 L | Table 3 |
 | `lq_canrenone` (Q1) | 60 L/h | Table 3 |
 | `lvp_canrenone` (V5) | 448 L | Table 3 |
-| `e_wt_cl_q`, `e_wt_vc_vp` | 0.75, 1 (fixed), reference 70 kg | Section 2.3, Eq. 1 |
-| `e_fed_highfat_fdepot` | +1 (F x 2) | Table 5; Table S3 |
-| `e_fed_highfat_ka` | -0.935 (ka x 0.065) | Table 5; Table S3 |
-| `e_fed_highfat_fm` | -0.4 (Fm 0.7 to 0.42) | Table S3; Section S2.1.2 |
+| `cov_wt_cl_q`, `cov_wt_vc_vp` | 0.75, 1 (fixed), reference 70 kg | Section 2.3, Eq. 1 |
+| `cov_fed_highfat_fdepot` | +1 (F x 2) | Table 5; Table S3 |
+| `cov_fed_highfat_ka` | -0.935 (ka x 0.065) | Table 5; Table S3 |
+| `cov_fed_highfat_fm` | -0.4 (Fm 0.7 to 0.42) | Table S3; Section S2.1.2 |
 | Fed, non-cirrhotic: `k = CL/V2` set to fed `ka` | -- | Table 5; Table S3 |
-| `e_dis_cirrhosis_cl` | -0.8444 | Table 5; Table S1 (629 to 97.9 L/h) |
-| `e_dis_cirrhosis_cl_form_canrenone` | -0.3776 | Table 5; Table S1 (217 to 135 L/h) |
-| `e_dis_cirrhosis_cl_canrenone` | -0.7155 | Table 5; Table S1 (17 to 4.8 L/h) |
+| `cov_dis_cirrhosis_cl` | -0.8444 | Table 5; Table S1 (629 to 97.9 L/h) |
+| `cov_dis_cirrhosis_cl_form_canrenone` | -0.3776 | Table 5; Table S1 (217 to 135 L/h) |
+| `cov_dis_cirrhosis_cl_canrenone` | -0.7155 | Table 5; Table S1 (17 to 4.8 L/h) |
 | IIV variances ka, CL, V2, cov(CL,V2), Q, CLM1, CLM, V4, Q1, V5 | 0.9, 0.166, 0.118, 0.112, 0.08, 0.18, 0.08, 0.03, 0.07, 0.09 | Table 3 (square roots in Table S5) |
 | `propSd`, `propSd_canrenone` | sqrt(0.08), sqrt(0.017) | Table 3 EPS1, EPS2 (variances; Table S5 29.1 and 13.3 percent) |
 

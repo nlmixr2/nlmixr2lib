@@ -151,14 +151,14 @@ is the final NONMEM control stream in the supplemental material.
 | `lcl_adadt` adADT CL/F | 41.8 L/h | Table 1, adADT 'CL/F (liters/h)' |
 | `lvc_adadt` adADT Vc/F | 11.5 L | Table 1, adADT 'V_C/F (liters)' |
 | `fm` fraction of dADT elimination forming adADT | 0.65 fixed | Materials and Methods (renal clearance assumed 35%); File S1 `K23 = CP*0.65/V2` |
-| `e_wt_cl`, `e_wt_vc` allometric exponents | 0.75, 1 fixed | Materials and Methods; File S1 `(WEIGHT/51.50)**0.75` and `**1.00` |
+| `cov_wt_cl`, `cov_wt_vc` allometric exponents | 0.75, 1 fixed | Materials and Methods; File S1 `(WEIGHT/51.50)**0.75` and `**1.00` |
 | Allometric reference weight | 51.5 kg | Table 1 footnote a; File S1 `$PK` |
-| `e_age_cl` age on dADT CL/F | -0.0127 per year | Table 1 '-12.7% per 10 yr older' |
-| `e_age_cl_adadt` age on adADT CL/F | -0.0212 per year | Table 1 '-21.2% per 10 yr older' |
+| `cov_age_cl` age on dADT CL/F | -0.0127 per year | Table 1 '-12.7% per 10 yr older' |
+| `cov_age_cl_adadt` age on adADT CL/F | -0.0212 per year | Table 1 '-21.2% per 10 yr older' |
 | Age centring value | 52 years | Table 1 footnote a; File S1 `CMAGE`/`CPAGE` `(AGE - 52.00)` |
-| `e_tab200_mtt` | +0.401 | Table 1 'Formulation on mean transit time' 40.1% |
-| `e_tab200_vc` | +1.13 | Table 1 'Formulation on dADT V_C/F' 113% |
-| `e_tab200_vc_adadt` | +3.64 | Table 1 'Formulation on adADT V_C/F' 364% |
+| `cov_tab200_mtt` | +0.401 | Table 1 'Formulation on mean transit time' 40.1% |
+| `cov_tab200_vc` | +1.13 | Table 1 'Formulation on dADT V_C/F' 113% |
+| `cov_tab200_vc_adadt` | +3.64 | Table 1 'Formulation on adADT V_C/F' 364% |
 | IIV variances | 24.8 / 101 / 106 / 134 / 88.5 % CV | Table 1 'Interindividual variability (% CV)'; inverted with footnote d, omega^2 = log(1 + CV^2) |
 | IIV correlations | 0.918, -0.626, 0.152, -0.461, 0.518, 0.340 | Table 1 'Correlations (% CV)' block, read per footnote f |
 | `expSd` dADT residual | 116 % CV | Table 1, dADT 'sigma (% CV)'; footnote d, log-scale SD = sqrt(log(1 + CV^2)) |

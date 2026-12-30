@@ -152,8 +152,8 @@ Sood_2026_lu177dotatate_dosimetry_adult <- function() {
     # estimate.
     # ==================================================================
     lrbase_absDoseKidney     <- log(4.3)   ; label("Typical kidney absorbed dose per cycle at 7.4 GBq and 99 mL/min creatinine clearance (Gy)")  # Table 3 'A pop, kidney baseline' = 4.3 (%RSE 8.37); printed inside Eq. 3 as the leading multiplier
-    e_activity_absDoseKidney <- 0.66       ; label("Power exponent of administered activity on the kidney absorbed dose per cycle (unitless)")   # Table 3 'B pop, activity effect on kidney' = 0.66 (%RSE 23); Eq. 3 exponent on (activity / 7.4)
-    e_crcl_absDoseKidney     <- -0.552     ; label("Power exponent of creatinine clearance on the kidney absorbed dose per cycle (unitless)")    # Table 3 'C pop, CrCL effect on kidney' = -0.552 (%RSE 37.3); Eq. 3 exponent on (CrCL / 99)
+    cov_activity_absDoseKidney <- 0.66       ; label("Power exponent of administered activity on the kidney absorbed dose per cycle (unitless)")   # Table 3 'B pop, activity effect on kidney' = 0.66 (%RSE 23); Eq. 3 exponent on (activity / 7.4)
+    cov_crcl_absDoseKidney     <- -0.552     ; label("Power exponent of creatinine clearance on the kidney absorbed dose per cycle (unitless)")    # Table 3 'C pop, CrCL effect on kidney' = -0.552 (%RSE 37.3); Eq. 3 exponent on (CrCL / 99)
 
     # ==================================================================
     # Bone marrow absorbed dose per cycle -- Table 3, written out as
@@ -166,8 +166,8 @@ Sood_2026_lu177dotatate_dosimetry_adult <- function() {
     #   D_pop * (COV3 / median COV3)^E_pop * (COV4 / median COV4)^F_pop.
     # ==================================================================
     lrbase_absDoseBoneMarrow     <- log(0.246) ; label("Typical bone marrow absorbed dose per cycle at 7.4 GBq and 99 mL/min creatinine clearance (Gy)")  # Table 3 'D pop, bone marrow baseline' = 0.246 (%RSE 11); printed inside Eq. 4 as the leading multiplier
-    e_activity_absDoseBoneMarrow <- 0.597      ; label("Power exponent of administered activity on the bone marrow absorbed dose per cycle (unitless)")   # Table 3 'E pop, activity effect on bone marrow' = 0.597 (%RSE 35.6); Eq. 4 exponent on (activity / 7.4)
-    e_crcl_absDoseBoneMarrow     <- -1.11      ; label("Power exponent of creatinine clearance on the bone marrow absorbed dose per cycle (unitless)")    # Table 3 'F pop, CrCL effect on bone marrow' = -1.11 (%RSE 24.4); Eq. 4 exponent on (CrCL / 99)
+    cov_activity_absDoseBoneMarrow <- 0.597      ; label("Power exponent of administered activity on the bone marrow absorbed dose per cycle (unitless)")   # Table 3 'E pop, activity effect on bone marrow' = 0.597 (%RSE 35.6); Eq. 4 exponent on (activity / 7.4)
+    cov_crcl_absDoseBoneMarrow     <- -1.11      ; label("Power exponent of creatinine clearance on the bone marrow absorbed dose per cycle (unitless)")    # Table 3 'F pop, CrCL effect on bone marrow' = -1.11 (%RSE 24.4); Eq. 4 exponent on (CrCL / 99)
 
     # ==================================================================
     # Residual error. The supplement is explicit that each organ was
@@ -191,14 +191,14 @@ Sood_2026_lu177dotatate_dosimetry_adult <- function() {
     # number of identical cycles to obtain the cumulative absorbed dose
     # the 23 Gy / 29 Gy external-beam thresholds are compared against.
     absDoseKidney <- exp(lrbase_absDoseKidney) *
-      activityRatio^e_activity_absDoseKidney *
-      crclRatio^e_crcl_absDoseKidney
+      activityRatio^cov_activity_absDoseKidney *
+      crclRatio^cov_crcl_absDoseKidney
 
     # Eq. 4 -- per-cycle red bone marrow absorbed dose (Gy), compared
     # against the conservative 2 Gy threshold after 4 cycles.
     absDoseBoneMarrow <- exp(lrbase_absDoseBoneMarrow) *
-      activityRatio^e_activity_absDoseBoneMarrow *
-      crclRatio^e_crcl_absDoseBoneMarrow
+      activityRatio^cov_activity_absDoseBoneMarrow *
+      crclRatio^cov_crcl_absDoseBoneMarrow
 
     absDoseKidney ~ prop(propSd_absDoseKidney)
     absDoseBoneMarrow ~ prop(propSd_absDoseBoneMarrow)

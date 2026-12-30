@@ -71,9 +71,9 @@ encoded here in the canonical four-parameter logistic form
 |----------------------|-------|-----------------|
 | `e0` (baseline, fixed) | `100` | Methods, "Development of a Prediction Model" (baseline MBP defined as 100%) |
 | `emax = -phi10` | `-41.23` | Table 3, phi10 = 41.23 (SE 2.63, RSE 6.38%) |
-| `e_wt_emax = -phi11` | `20.03` | Table 3, phi11 = -20.03 (SE 5.62) |
+| `cov_wt_emax = -phi11` | `20.03` | Table 3, phi11 = -20.03 (SE 5.62) |
 | `ed50 = phi20` | `18.60` | Table 3, phi20 = 18.60 (SE 1.38, RSE 7.42%) |
-| `e_wt_ed50 = phi21` | `14.55` | Table 3, phi21 = 14.55 (SE 3.34, RSE 22.96%) |
+| `cov_wt_ed50 = phi21` | `14.55` | Table 3, phi21 = 14.55 (SE 3.34, RSE 22.96%) |
 | `lslope = log(1/phi3)` | `-log(5.92)` | Table 3, phi3 = 5.92 (SE 0.25, RSE 4.22%) |
 | `etaemax` (var, = w1^2) | `102.08` | Table 3, w1^2 = 102.08 (SE 14.93) |
 | `etaed50` (var, = w2^2) | `31.85` | Table 3, w2^2 = 31.85 (SE 5.41) |

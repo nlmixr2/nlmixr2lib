@@ -84,8 +84,8 @@ below collects them in one place for review.
 | `lq`  (Q = CL_D)                   | log(0.363) L/h/kg  | Table 4 final model |
 | `lvp` (Vp = Vss - Vc)              | log(0.814) L/kg    | Table 4 derived: Vss = 1.23, Vc = 0.416 |
 | `lfdepot` (F)                      | log(0.89)          | Table 4 final model |
-| `e_conmed_qprl_oral_ka`            | log(0.177/0.249)   | Table 4: Ka_2 = 0.177 vs Ka_1 = 0.249 |
-| `e_conmed_qprl_oral_cl`            | log(0.640/0.810)   | Table 4: CL_2 = 0.640 vs CL_1 = 0.810 |
+| `cov_conmed_qprl_oral_ka`            | log(0.177/0.249)   | Table 4: Ka_2 = 0.177 vs Ka_1 = 0.249 |
+| `cov_conmed_qprl_oral_cl`            | log(0.640/0.810)   | Table 4: CL_2 = 0.640 vs CL_1 = 0.810 |
 | `etalcl` Var(eta_CL)               | 0.382              | Table 4 |
 | `etalvc` Var(eta_Vc)               | 0.783              | Table 4 |
 | `etalq`  Var(eta_CL_D)             | 2.34               | Table 4 |
