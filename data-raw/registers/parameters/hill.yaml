@@ -21,9 +21,9 @@ example_models:
 - Kata_2025_ganciclovir_maturation.R
 - Wu_2024_gfr_maturation.R
 - FDA_2014_levetiracetam.R
-notes: Codified 2026-05-28 per the naming audit. Distinct from `gamma` for Friberg
-  myelosuppression feedback / TGI power-law growth exponents, which retain `gamma`
-  as a mechanistic-role designator. The maturation example models were added 2026-09-11
+notes: Codified 2026-05-28 per the naming audit. Distinct from the Friberg
+  myelosuppression feedback exponent (`pow_feedback`) and from TGI power-law growth exponents
+  (`gamma`), which are named for their mechanistic role. The maturation example models were added 2026-09-11
   with the Kata 2025 extraction by the maintainers' ruling, so that the postnatal-age
   usage already shipped in `Wu_2024_gfr_maturation.R` stops being an informal precedent.
   See [[pna50]], [[cl_pna0]] and [[cl_matspan]] for the rest of that family.

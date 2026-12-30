@@ -65,8 +65,6 @@ Derippe_2022_ucart19 <- function() {
     "elim_scmfold",
     "expansion_cm_from_scm",
     "expansion_em_from_scm",
-    "gamma_feedback_host_nk",
-    "gamma_feedback_host_t",
     "host_nk2_expansion_t_start",
     "host_t2_expansion_duration",
     "host_t2_expansion_t_start",
@@ -227,7 +225,7 @@ Derippe_2022_ucart19 <- function() {
     # ================================================================
     ktr_host_t <- 4.538
     label("Host T HemTox transfer/elimination rate (1/day)") # Table S1 (estimated)
-    gamma_feedback_host_t <- 0.08
+    pow_feedback_host_t <- 0.08
     label("Host T recovery feedback intensity (unitless)") # Table S1 (estimated)
     ref_host_t_last <- 0.111
     label("Host T final reference value after recovery (1e9 cells/L)") # Table S1 (estimated)
@@ -247,7 +245,7 @@ Derippe_2022_ucart19 <- function() {
     # ================================================================
     ktr_host_nk <- 1.361
     label("Host NK HemTox transfer/elimination rate (1/day)") # Table S1 (estimated)
-    gamma_feedback_host_nk <- 0.0592
+    pow_feedback_host_nk <- 0.0592
     label("Host NK recovery feedback intensity (unitless)") # Table S1 (estimated)
     ref_nk_variation <- fixed(1)
     label("Host NK reference-value multiplying factor to final value (unitless)") # Table S1 (fixed)
@@ -378,7 +376,7 @@ Derippe_2022_ucart19 <- function() {
     deltaRefHostT <- ref_host_t0 - ref_host_t_last
     refHostT <- ref_host_t0 -
       deltaRefHostT * t^hill_ref_host_t / (tendexpand^hill_ref_host_t + t^hill_ref_host_t)
-    feedbackHostT <- (refHostT / HostT1Blood)^gamma_feedback_host_t
+    feedbackHostT <- (refHostT / HostT1Blood)^pow_feedback_host_t
 
     # ---- Host T transient-expansion time switch ----
     if (t < host_t2_expansion_t_start) {
@@ -396,7 +394,7 @@ Derippe_2022_ucart19 <- function() {
     # ---- Host NK reference value and recovery feedback ----
     deltaRefHostNK <- ref_host_nk0 * ref_nk_variation - ref_host_nk0
     refHostNK <- ref_host_nk0 + deltaRefHostNK * t / (tendexpand + t)
-    feedbackHostNK <- (refHostNK / HostNK1Blood)^gamma_feedback_host_nk
+    feedbackHostNK <- (refHostNK / HostNK1Blood)^pow_feedback_host_nk
 
     # ---- Host NK transient-expansion time switch ----
     if (t < host_nk2_expansion_t_start) {

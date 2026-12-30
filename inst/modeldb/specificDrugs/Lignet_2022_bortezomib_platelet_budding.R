@@ -141,7 +141,7 @@ Lignet_2022_bortezomib_platelet_budding <- function() {
     # parameter count to the myelosuppression fit), consistent with a
     # boundary estimate; encoded as estimated.
     # --------------------------------------------------------------------
-    lgamma <- log(0.16); label("Feedback exponent gamma on (Circ0 / Circ) (unitless)")        # Lignet 2022 Table 2: gamma = 0.16 (0% CV; Table S2 AIC counts 5 parameters)
+    lpow_feedback <- log(0.16); label("Feedback exponent gamma on (Circ0 / Circ) (unitless)")        # Lignet 2022 Table 2: gamma = 0.16 (0% CV; Table S2 AIC counts 5 parameters)
     lmtt   <- log(846);  label("Mean transit time MTT = 4 / Ktr (h)")                         # Lignet 2022 Table 2: MTT = 846 h (13.3% CV)
     lrbase <- log(135);  label("Initial baseline circulating platelet count Circ0 (10^9/L)")  # Lignet 2022 Table 2: Circ0 = 135 x 10^9/L (3.6% CV)
     lslope <- log(0.5);  label("Linear bortezomib effect slope on platelet budding (mL/ng)")  # Lignet 2022 Table 2: Slope = 0.5 (6.6% CV); units mL/ng confirmed against Fig 3
@@ -180,7 +180,7 @@ Lignet_2022_bortezomib_platelet_budding <- function() {
     Cc <- 1000 * central / vc
 
     # 3. PD parameters (Lignet 2022 Table 2; Kprol = Kcirc = Ktr = 4 / MTT)
-    gamma <- exp(lgamma)
+    pow_feedback <- exp(lpow_feedback)
     mtt   <- exp(lmtt)
     rbase <- exp(lrbase)
     slope <- exp(lslope)
@@ -192,7 +192,7 @@ Lignet_2022_bortezomib_platelet_budding <- function() {
     edrug <- slope * Cc
 
     # 4. Five-compartment Friberg thrombocytopenia chain (Lignet 2022 Eqs. 1-5, 7-8)
-    d/dt(prol)     <- ktr * prol * (rbase / circ)^gamma - ktr * prol
+    d/dt(prol)     <- ktr * prol * (rbase / circ)^pow_feedback - ktr * prol
     d/dt(transit1) <- ktr * prol - ktr * transit1
     d/dt(transit2) <- ktr * transit1 - ktr * transit2
     d/dt(transit3) <- ktr * transit2 - ktr * transit3 * (1 - edrug)

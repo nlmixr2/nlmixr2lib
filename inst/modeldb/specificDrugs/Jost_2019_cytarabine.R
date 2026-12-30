@@ -130,14 +130,14 @@ Jost_2019_cytarabine <- function() {
     # -------------------------------------------------------------------------
     lrbase <- log(5.1939);  label("Baseline circulating WBC count B (10^9/L)")                  # S4 Table, M10 (with I1): B = 5.1939 10^9/L (RSE 9%)
     lktr   <- log(0.19383); label("WBC maturation transition rate constant k_tr (1/day)")       # S4 Table, M10 (with I1): k_tr = 0.19383 1/day (RSE 4%)
-    lgamma <- log(0.46885); label("Feedback exponent gamma on (B / x_ma) (unitless)")           # S4 Table, M10 (with I1): gamma = 0.46885 (RSE 5%)
+    lpow_feedback <- log(0.46885); label("Feedback exponent gamma on (B / x_ma) (unitless)")           # S4 Table, M10 (with I1): gamma = 0.46885 (RSE 5%)
     lslope <- log(5.5101);  label("Log-linear pharmacodynamic slope on Ara-C (L/umol)")         # S4 Table, M10 (with I1): slope = 5.5101 L/umol (RSE 7%)
 
     # Inter-individual variability -- S4 Table, M10 (with I1), log-normal IIV
     # reported as CV% (RSE%); converted via omega^2 = log(CV^2 + 1).
     etalrbase ~ log(0.349^2 + 1) # S4 Table, M10 (with I1): IIV B = 34.9% CV (RSE 10%)
     etalktr   ~ log(0.217^2 + 1) # S4 Table, M10 (with I1): IIV k_tr = 21.7% CV (RSE 16%)
-    etalgamma ~ log(0.366^2 + 1) # S4 Table, M10 (with I1): IIV gamma = 36.6% CV (RSE 23%)
+    etalpow_feedback ~ log(0.366^2 + 1) # S4 Table, M10 (with I1): IIV gamma = 36.6% CV (RSE 23%)
     etalslope ~ log(0.343^2 + 1) # S4 Table, M10 (with I1): IIV slope = 34.3% CV (RSE 14%)
 
     # Residual error -- S4 Table, M10 (with I1): 'Proportional = 0.109 (10)'.
@@ -156,7 +156,7 @@ Jost_2019_cytarabine <- function() {
 
     rbase <- exp(lrbase + etalrbase)
     ktr   <- exp(lktr   + etalktr)
-    gamma <- exp(lgamma + etalgamma)
+    pow_feedback <- exp(lpow_feedback + etalpow_feedback)
     slope <- exp(lslope + etalslope)
 
     # 2. PK micro-constants (1/day)
@@ -181,7 +181,7 @@ Jost_2019_cytarabine <- function() {
     # Log-linear primary PD effect E and secondary feedback scaling S(x1).
     edrug   <- slope * log(1 + Cc_uM)
     s_pd    <- 1 + log(1 + Cc_uM)
-    fb      <- (rbase / max(circ, 1e-6))^(gamma * s_pd)
+    fb      <- (rbase / max(circ, 1e-6))^(pow_feedback * s_pd)
     xpr_pos <- max(precursor1, 0)
 
     # Compartment ordering matches S1/S2 NONMEM CSVs (CMT 1 = central, 5 = circ):

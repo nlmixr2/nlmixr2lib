@@ -232,7 +232,7 @@ Jiang_2025_filgrastim <- function() {
     lktr_cd34 <- log(0.059)               ; label("Log ktr_pd (CD34+ transit rate; also kprol and kel) (1/h)")                                  # Jiang 2025 Table 2 (ktr_pd = 0.059 1/h, RSE 3.79%; bootstrap median 0.073, 95% CI 0.055-0.124) and Figure 1 annotations kprol(=ktr_pd), kel(=ktr_pd)
     lemax     <- log(1.15)                ; label("Log Emax (maximum fractional stimulation of CD34+ proliferation) (unitless)")                 # Jiang 2025 Table 2 (Emax = 1.15, RSE 8.11%; bootstrap median 0.6, 95% CI 0.274-1.308)
     lec50     <- log(0.11)                ; label("Log EC50 (plasma G-CSF concentration giving half-maximal stimulation) (ng/mL)")               # Jiang 2025 Table 2 (EC50 = 0.11 ng/mL, RSE 32.2%; bootstrap median 0.0081, 95% CI 0.000164-0.197 -- the least precisely estimated parameter)
-    lgamma    <- log(0.2)                 ; label("Log gamma (exponent of the (N0 / Circ) negative-feedback term) (unitless)")                   # Jiang 2025 Table 2 (Gamma = 0.2, RSE 8.42%; bootstrap median 0.16, 95% CI 0.0884-0.234) and Figure 1 (Feedback = (Circ0 / Circ(t))^gamma)
+    lpow_feedback    <- log(0.2)                 ; label("Log gamma (exponent of the (N0 / Circ) negative-feedback term) (unitless)")                   # Jiang 2025 Table 2 (Gamma = 0.2, RSE 8.42%; bootstrap median 0.16, 95% CI 0.0884-0.234) and Figure 1 (Feedback = (Circ0 / Circ(t))^gamma)
 
     # -----------------------------------------------------------------
     # Inter-individual variability. Table 2 reports the IIV rows as
@@ -251,7 +251,7 @@ Jiang_2025_filgrastim <- function() {
     etalrbase    ~ log(0.4181^2 + 1)  # Jiang 2025 Table 2: omega N0     = 0.4  (CV 41.81%), RSE 11.5%
     etalktr_cd34 ~ log(0.1646^2 + 1)  # Jiang 2025 Table 2: omega ktr_pd = 0.16 (CV 16.46%), RSE 26.7%
     etalemax     ~ log(0.2461^2 + 1)  # Jiang 2025 Table 2: omega Emax   = 0.24 (CV 24.61%), RSE 16.0%
-    etalgamma    ~ log(0.3489^2 + 1)  # Jiang 2025 Table 2: omega gamma  = 0.34 (CV 34.89%), RSE 21.7%
+    etalpow_feedback    ~ log(0.3489^2 + 1)  # Jiang 2025 Table 2: omega gamma  = 0.34 (CV 34.89%), RSE 21.7%
 
     # -----------------------------------------------------------------
     # Inter-occasion variability across the two crossover periods, on
@@ -296,7 +296,7 @@ Jiang_2025_filgrastim <- function() {
     ktr_cd34  <- exp(lktr_cd34 + etalktr_cd34)
     emax      <- exp(lemax + etalemax)
     ec50      <- exp(lec50)
-    gamma     <- exp(lgamma + etalgamma)
+    pow_feedback     <- exp(lpow_feedback + etalpow_feedback)
 
     # -----------------------------------------------------------------
     # 3. Micro-constant
@@ -311,7 +311,7 @@ Jiang_2025_filgrastim <- function() {
     # -----------------------------------------------------------------
     Cc        <- central / vc
     edrug     <- emax * Cc / (ec50 + Cc)
-    feedback  <- (rbase / circ) ^ gamma
+    feedback  <- (rbase / circ) ^ pow_feedback
 
     # -----------------------------------------------------------------
     # 5. ODE system.

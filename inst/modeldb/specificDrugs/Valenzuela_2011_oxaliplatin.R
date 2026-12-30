@@ -193,7 +193,7 @@ Valenzuela_2011_oxaliplatin <- function() {
     # ------------------------------------------------------------------
     lcirc0 <- log(7.05);        label("Baseline absolute neutrophil count Circ0 (10^9 cells/L)")          # Table II Circ0
     lmtt   <- fixed(log(118));  label("Mean transit time MTT through the proliferation -> circulation chain (h)")  # Table II 'MTT 118 Fixed'; ref 30 (Friberg 2002)
-    gamma  <- 0.135;            label("Feedback exponent gamma on (Circ0/Circ) (unitless)")              # Table II gamma
+    pow_feedback  <- 0.135;            label("Feedback exponent gamma on (Circ0/Circ) (unitless)")              # Table II gamma
     lalpha <- log(0.182);       label("Linear drug-effect slope alpha on the proliferation rate; Edrug = alpha * Cc (L/mg)")  # Table II alpha; Eq 9
     kcirc  <- fixed(0.07);      label("Circulating-cell elimination rate constant kCirc; from Friberg 2002 (1/h)")  # text + ref 30 (Friberg 2002); see comments above re: Fig 1 vs text
 
@@ -275,7 +275,7 @@ Valenzuela_2011_oxaliplatin <- function() {
     #    (net killing of precursor cells) -- the paper reports 50th /
     #    95th peak-Edrug percentiles of 0.44 and 5.64.
     edrug <- alpha * Cc
-    feed  <- (circ0 / circ)^gamma
+    feed  <- (circ0 / circ)^pow_feedback
 
     # 6. ODE system (Eq 1-3 PK, Eq 4-8 PD)
     d/dt(depot)       <- -ka * depot                                                          # Eq 1: dA/dt = -ka * A

@@ -47,8 +47,6 @@ Decrane_2023_oxyfluorfen_rat <- function() {
   )
 
   paper_specific_parameters <- c(
-    "gamma_feedback_tsh_production",
-    "gamma_feedback_tsh_turnover",
     "gamma_stimulation_t4_production",
     "clr_coef",
     "inhib_amp",
@@ -238,8 +236,8 @@ Decrane_2023_oxyfluorfen_rat <- function() {
 
     # TSH turnover and the HPT power-law feedback exponents
     k_tsh              <- fixed(5e-6)      ; label("First-order TSH loss rate constant (1/h)")                 # Table 5, k_TSH (footnote 3: Handa et al. 2021)
-    gamma_feedback_tsh_production                <- fixed(2.53)      ; label("Feedback exponent NF1 on serum T4 driving TSH production (unitless)")  # Table 5, NF1 (footnote 5: Ekerot et al. 2013)
-    gamma_feedback_tsh_turnover                <- fixed(1.9)       ; label("Feedback exponent NF2 on serum T4 modulating TSH turnover (unitless)")  # Table 5, NF2 (footnote 5)
+    pow_feedback_tsh_production                <- fixed(2.53)      ; label("Feedback exponent NF1 on serum T4 driving TSH production (unitless)")  # Table 5, NF1 (footnote 5: Ekerot et al. 2013)
+    pow_feedback_tsh_turnover                <- fixed(1.9)       ; label("Feedback exponent NF2 on serum T4 modulating TSH turnover (unitless)")  # Table 5, NF2 (footnote 5)
     gamma_stimulation_t4_production                <- fixed(0.11)      ; label("Stimulation exponent NF3 on serum TSH driving thyroidal T4 synthesis (unitless)")  # Table 5, NF3 (footnote 5)
 
     # Thyroid-to-serum transfer and systemic hormone disposition
@@ -471,8 +469,8 @@ Decrane_2023_oxyfluorfen_rat <- function() {
     t4_srm_bl_amt <- t4_bl_srm * vd_t4
 
     stim  <- (c_tsh / tsh_bl)^gamma_stimulation_t4_production
-    feed1 <- (t4_srm_bl_amt / t4_serum)^gamma_feedback_tsh_production
-    feed2 <- (t4_serum / t4_srm_bl_amt)^gamma_feedback_tsh_turnover
+    feed1 <- (t4_srm_bl_amt / t4_serum)^pow_feedback_tsh_production
+    feed2 <- (t4_serum / t4_srm_bl_amt)^pow_feedback_tsh_turnover
 
     # Zero-order TSH production. Table 5 prints "kin_TSH = TSH_BL * k_TSH",
     # which has units mg/L/h. That is self-consistent only if ATSH is carried

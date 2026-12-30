@@ -1,0 +1,24 @@
+names:
+- pow_feedback
+type: paper-named-param
+role: 'Feedback exponent of a Friberg-type semi-mechanistic model: the power on the ratio
+  of the baseline to the current value of the regulated quantity, `(circ0 / circ)^pow_feedback`,
+  that scales proliferation (or another rate) as the quantity falls or rises. Papers
+  write it `gamma`. Log form `lpow_feedback`. A model with one exponent per regulated
+  quantity suffixes it: `pow_feedback_plt`, `pow_feedback_anc`, `pow_feedback_tsh_production`.'
+example_models:
+- Abbiati_2021_avadomide_dlbcl.R
+- Abbiati_2021_avadomide_gbm.R
+- Abbiati_2021_avadomide_mm.R
+- Arshad_2020_fluorouracil.R
+- Boak_2014_linezolid.R
+- Brain_2008_ifosfamide.R
+- Centanni_2025_sunitinib_thrombocytopenia.R
+- Chen_2014_nab_paclitaxel.R
+- Courlet_2022_palbociclib_anc.R
+- Dave_2019_venetoclax.R
+notes: Not `lgamma` (generalized logistic / Gompertz growth shape exponent) and not `lhill`
+  (sigmoid Emax exponent). A linear feedback gain, or the maximum of a saturable feedback
+  term, is a different quantity and does not take this name.
+gloss: canonical feedback exponent of a Friberg-type model
+section: Paper-named mechanistic parameters

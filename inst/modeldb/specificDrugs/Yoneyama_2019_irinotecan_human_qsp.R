@@ -244,7 +244,7 @@ Yoneyama_2019_irinotecan_human_qsp <- function() {
     label("Number of crypts feeding each villus, literature value (unitless)") # Table 2 CV = 7 crypt/villus (Shankaran 2018)
     lkkill <- log(11.0)
     label("Cytotoxic kill rate constant by SN-38 calibrated to human villus data (1/uM/day)") # Table 2 kkill = 11.0 1/day/uM (0.0328); Methods: fitted with human duodenal biopsy data
-    lgamma <- fixed(log(0.301))
+    lpow_feedback <- fixed(log(0.301))
     label("Feedback exponent on stem cell proliferation, halved from rat estimate (unitless)") # Table 2 gamma = 0.301 (twofold reduction from rat 0.602)
     hill <- fixed(1)
     label("Hill coefficient on residual fraction of proliferative cells for cytotoxicity (unitless)") # Table 2 hill = 1
@@ -273,7 +273,7 @@ Yoneyama_2019_irinotecan_human_qsp <- function() {
     k_ppc <- exp(lk_ppc)
     k_ent <- exp(lk_ent)
     kkill <- exp(lkkill)
-    gamma <- exp(lgamma)
+    pow_feedback <- exp(lpow_feedback)
     rbase <- exp(lrbase)
     kout <- exp(lkout)
 
@@ -291,7 +291,7 @@ Yoneyama_2019_irinotecan_human_qsp <- function() {
 
     ent_total <- ent1 + ent2 + ent3 + ent4 + ent5
     ent_res_frac <- ent_total / (5 * enbl)
-    fdbc <- (1 / ent_res_frac)^gamma
+    fdbc <- (1 / ent_res_frac)^pow_feedback
     # Tolerance was removed for human translation (Supplement 7 lines 49-50)
     kl_tadc <- kkill * c_sn38_um
 

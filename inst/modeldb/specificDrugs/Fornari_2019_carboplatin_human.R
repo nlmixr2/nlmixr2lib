@@ -67,13 +67,7 @@ Fornari_2019_carboplatin_human <- function() {
     "lambda_t2t1_plt",
     "lambda_cmp",
     "lambda_mep",
-    "lambda_mpp",
-    "gamma_stem",
-    "gamma_mat_cmp",
-    "gamma_mat_mep",
-    "gamma_prol_trans",
-    "delta_ret",
-    "delta_plt"
+    "lambda_mpp"
   )
 
   compartmentData <- list(
@@ -268,10 +262,10 @@ Fornari_2019_carboplatin_human <- function() {
     lambda_mpp <- fixed(1.8); label("Ratio of MPP differentiation to proliferation rate, lambda5 (unitless)") # Table 1 human 'lambda5' = 1.8, as in the rat
 
     # Feedback powers (Equations 11-13), as in the rat
-    gamma_stem <- fixed(0.07); label("Feedback power on the stem-cell inflow into MPP (unitless)") # Table 1 human 'gamma stem' = 0.07, as in the rat
-    gamma_mat_cmp <- fixed(0.6); label("Feedback power on MPP differentiation into CMP (unitless)") # Table 1 human 'gamma MatCMP' = 0.6, as in the rat
-    gamma_mat_mep <- fixed(0.3); label("Feedback power on MPP differentiation into MEP (unitless)") # Table 1 human 'gamma MatMEP' = 0.3, as in the rat
-    gamma_prol_trans <- fixed(0.7); label("Feedback power on reticulocyte and platelet transit-cell proliferation (unitless)") # Table 1 human 'gamma prolTrans' = 0.7, as in the rat
+    pow_feedback_stem <- fixed(0.07); label("Feedback power on the stem-cell inflow into MPP (unitless)") # Table 1 human 'gamma stem' = 0.07, as in the rat
+    pow_feedback_mat_cmp <- fixed(0.6); label("Feedback power on MPP differentiation into CMP (unitless)") # Table 1 human 'gamma MatCMP' = 0.6, as in the rat
+    pow_feedback_mat_mep <- fixed(0.3); label("Feedback power on MPP differentiation into MEP (unitless)") # Table 1 human 'gamma MatMEP' = 0.3, as in the rat
+    pow_feedback_prol_trans <- fixed(0.7); label("Feedback power on reticulocyte and platelet transit-cell proliferation (unitless)") # Table 1 human 'gamma prolTrans' = 0.7, as in the rat
 
     # Carboplatin cell-kill parameters: rat slopes scaled by IC50 ratios
     # (Equation 10, Table 2 'IC50 scaled value')
@@ -351,11 +345,11 @@ Fornari_2019_carboplatin_human <- function() {
 
     # Feedback functions (Equations 11-13). The 1/2 weights are 'alphaWBC =
     # 0.5' in the Supplementary Model Code.
-    fdbk_stem <- (0.5 * bl_cmp / cmp + 0.5 * bl_mep / mep)^gamma_stem
-    fdbk_mat_cmp <- (0.5 * bl_anc / circ_anc + 0.5 * bl_mono / circ_mono)^gamma_mat_cmp
-    fdbk_mat_mep <- (bl_rbc / circ_rbc)^gamma_mat_mep
-    fdbk_prol_ret <- (0.5 * bl_ret / circ_ret + 0.5 * bl_rbc / circ_rbc)^gamma_prol_trans
-    fdbk_prol_plt <- (bl_plt / circ_plt)^gamma_prol_trans
+    fdbk_stem <- (0.5 * bl_cmp / cmp + 0.5 * bl_mep / mep)^pow_feedback_stem
+    fdbk_mat_cmp <- (0.5 * bl_anc / circ_anc + 0.5 * bl_mono / circ_mono)^pow_feedback_mat_cmp
+    fdbk_mat_mep <- (bl_rbc / circ_rbc)^pow_feedback_mat_mep
+    fdbk_prol_ret <- (0.5 * bl_ret / circ_ret + 0.5 * bl_rbc / circ_rbc)^pow_feedback_prol_trans
+    fdbk_prol_plt <- (bl_plt / circ_plt)^pow_feedback_prol_trans
 
     # Free-carboplatin PK (Zandvliet 2008, Supplementary Text S11)
     d/dt(central) <- -cl / vc * central - q / vc * central + q / vp * peripheral1

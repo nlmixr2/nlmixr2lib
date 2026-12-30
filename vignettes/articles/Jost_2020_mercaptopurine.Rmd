@@ -76,7 +76,7 @@ Table 5, in-sample / whole-data-set column).
 | Base | `lrbase_anc` | 2.34 G/L | Table 5 in-sample |
 | ktr (= kprol) | `lktr` | 0.148 1/day | Table 5 in-sample |
 | slope | `lslope` | 0.242 L/mg | Table 5 in-sample |
-| gamma | `lgamma` | 0.769 | Table 5 in-sample |
+| gamma | `lpow_feedback` | 0.769 | Table 5 in-sample |
 | IIV CV% | `etal*` | 23.1 / 16.5 / 44.9 / 10.7 % | Table 5 in-sample |
 | residual | `propSd_ANC` | sqrt(0.226) | Table 5 in-sample (Equation 9, variance) |
 

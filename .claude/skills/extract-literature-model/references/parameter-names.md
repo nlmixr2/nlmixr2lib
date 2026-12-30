@@ -613,7 +613,10 @@ mechanistic roles carry the paper-symbol `γ` but are NOT Hill exponents
 and should retain their `lgamma` / `gamma` name:
 
 - **Friberg myelosuppression feedback exponent** in `(Circ0/circ)^gamma`
-  — the feedback amplification on circulating-cell count. Keep as `lgamma`.
+  — the feedback amplification on circulating-cell count. This one has its
+  own name: `pow_feedback` / `lpow_feedback`, or `pow_feedback_<lineage>`
+  where a model has one per cell lineage (`lpow_feedback_plt`). It is neither
+  `lgamma` nor `lhill`.
 - **TGI power-law / generalised von Bertalanffy / generalised logistic
   growth exponents** (`tumorSize^gamma`, `kge*tumorSize^gamma`,
   `(tumorSize/tsmax)^gamma`). Keep as `lgamma`.

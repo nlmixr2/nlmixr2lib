@@ -32,8 +32,6 @@ Kawamura_2018_eribulin <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lkgrow")
-
   compartmentData <- list(
     central = list(analyte = "Eribulin", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "Eribulin", units = "mg", specimen = "plasma", verified = FALSE),
@@ -138,7 +136,7 @@ Kawamura_2018_eribulin <- function() {
     lkgrow <- log(0.0377); label("Kprol: neutrophil proliferation rate constant (1/h)")           # Kawamura 2018 Table 2: tvKprol = 0.0377 (bootstrap 95% CI 0.0303-0.0472)
     lmtt   <- log(104.5);  label("MTT: mean transit time through neutrophil maturation chain (h)") # Kawamura 2018 Table 2: tvMTT   = 104.5  (bootstrap 95% CI 82.1-124.1)
     lkout  <- log(0.0295); label("Kout: circulating-neutrophil elimination rate constant (1/h)")  # Kawamura 2018 Table 2: tvKout  = 0.0295 (bootstrap 95% CI 0.0142-0.0489)
-    lgamma <- log(0.203);  label("Gamma: feedback exponent on (BNEU/circ) (unitless)")            # Kawamura 2018 Table 2: tvGamma = 0.203  (bootstrap 95% CI 0.157-0.239)
+    lpow_feedback <- log(0.203);  label("Gamma: feedback exponent on (BNEU/circ) (unitless)")            # Kawamura 2018 Table 2: tvGamma = 0.203  (bootstrap 95% CI 0.157-0.239)
     lslope <- log(0.0413); label("Slope: linear drug-effect coefficient on eribulin concentration (mL/ng)") # Kawamura 2018 Table 2: tvSlope = 0.0413 (bootstrap 95% CI 0.0320-0.0496)
 
     # Covariate effects on PD parameters -- Kawamura 2018 Table 2 (point estimates) and
@@ -200,7 +198,7 @@ Kawamura_2018_eribulin <- function() {
     kgrow  <- exp(lkgrow + etalkgrow) * (alb_gdL/4)^cov_alb_kgrow * (1 + bneu3 * cov_bneu3_kgrow)
     mtt    <- exp(lmtt)               * (alb_gdL/4)^cov_alb_mtt
     kout   <- exp(lkout  + etalkout)  * (alb_gdL/4)^cov_alb_kout
-    gamma  <- exp(lgamma)
+    pow_feedback  <- exp(lpow_feedback)
     slope  <- exp(lslope + etalslope)
     ktr    <- 4 / mtt
 
@@ -233,7 +231,7 @@ Kawamura_2018_eribulin <- function() {
     #   circ = Neu (circulating neutrophils, observed)
     # Feedback term uses the per-subject baseline neutrophil count NEUT (paper's
     # BNEU) in the ratio (BNEU/Neu)^Gamma.
-    d/dt(precursor1) <- kgrow * precursor1 * (1 - edrug) * (NEUT / circ)^gamma - ktr * precursor1
+    d/dt(precursor1) <- kgrow * precursor1 * (1 - edrug) * (NEUT / circ)^pow_feedback - ktr * precursor1
     d/dt(precursor2) <- ktr   * precursor1 - ktr * precursor2
     d/dt(precursor3) <- ktr   * precursor2 - ktr * precursor3
     d/dt(precursor4) <- ktr   * precursor3 - ktr * precursor4

@@ -104,8 +104,8 @@ Makino_2026_amrubicin <- function() {
     # ---- Neutrophil PD: Makino 2026 Table 1B ----
     lcirc0 <- log(3.7); label("Circ0: baseline absolute neutrophil count (10^9/L)") # Table 1B 'tvCirc0' = 3.7 (bootstrap CV 5.9%)
     lmtt <- log(180.5); label("MMT: mean maturation time at ECOG PS 0 (h)") # Table 1B 'tvMMT' = 180.5 (bootstrap CV 4.6%)
-    lgamma <- log(0.4); label("gamma: feedback exponent of (Circ0 / Circ) on proliferation (unitless)") # Table 1B 'tvGamma, gamma' = 0.4 (bootstrap CV 17.9%)
-    lgamma_mtt <- log(0.2); label("gamma_m: feedback exponent of (Circ0 / Circ) on the maturation rate 1 / MMT (unitless)") # Table 1B 'tvGamma-m, gamma_m' = 0.2 (bootstrap CV 28.2%)
+    lpow_feedback <- log(0.4); label("gamma: feedback exponent of (Circ0 / Circ) on proliferation (unitless)") # Table 1B 'tvGamma, gamma' = 0.4 (bootstrap CV 17.9%)
+    lpow_feedback_mtt <- log(0.2); label("gamma_m: feedback exponent of (Circ0 / Circ) on the maturation rate 1 / MMT (unitless)") # Table 1B 'tvGamma-m, gamma_m' = 0.2 (bootstrap CV 28.2%)
     lslope <- log(45.9); label("Slope: linear amrubicinol effect on proliferation (L/umol)") # Table 1B 'tvSlope' = 45.9 (bootstrap CV 13.1%)
     cov_ecog_ge1_mtt <- -0.2; label("Exponential effect of ECOG PS >= 1 on MMT; log-scale shift (unitless)") # Table 1B 'CovPS (MMT)' = -0.2 (bootstrap CV 42.0%)
     # ---- Inter-individual variability ----
@@ -167,8 +167,8 @@ Makino_2026_amrubicin <- function() {
     # ---- 3. Individual PD parameters ----
     circ0 <- exp(lcirc0 + etalcirc0)
     mtt <- exp(lmtt + etalmtt + cov_ecog_ge1_mtt * ECOG_GE1)
-    gamma <- exp(lgamma)
-    gamma_mtt <- exp(lgamma_mtt)
+    pow_feedback <- exp(lpow_feedback)
+    pow_feedback_mtt <- exp(lpow_feedback_mtt)
     slope <- exp(lslope + etalslope)
     # Figure 1: four transit compartments, MMT = (n + 1) / Ktr, Kprol = Kcirc = Ktr.
     ktr <- 5 / mtt
@@ -180,8 +180,8 @@ Makino_2026_amrubicin <- function() {
     # pool and through the four maturation compartments (Makino 2019 Section
     # 2.5, after Quartino 2014). Kprol and Kcirc keep the baseline Ktr.
     edrug <- slope * Cc_amroh
-    fb_prol <- (circ0 / circ)^gamma
-    ktr_fb <- ktr * (circ0 / circ)^gamma_mtt
+    fb_prol <- (circ0 / circ)^pow_feedback
+    ktr_fb <- ktr * (circ0 / circ)^pow_feedback_mtt
     d/dt(prol) <- ktr * prol * (1 - edrug) * fb_prol - ktr_fb * prol
     d/dt(transit1) <- ktr_fb * prol - ktr_fb * transit1
     d/dt(transit2) <- ktr_fb * transit1 - ktr_fb * transit2

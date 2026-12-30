@@ -272,7 +272,7 @@ Hughes_2023_chemotherapy_gcsf_anc <- function() {
     # Neutrophil PD
     lslope <- log(106.682); label("Linear chemotherapy kill coefficient SLOPE; L per normalized dose (L)") # Supplement 2 THETA(3) = 106.682; Table 2: SLOPE = 107 (RSE 2.8%)
     lmtt <- log(126.246); label("Mean transit time through the maturation chain MTT (h)") # Supplement 2 THETA(4) = 126.246; Table 2: MTT = 126 h (RSE 1.4%)
-    lgamma <- fixed(log(0.16)); label("Feedback exponent gamma (unitless)") # Table 2: FB exponent = 0.16 fixed (Kloft 2006 mean); Supplement 2 THETA(5) = 0.16 FIX
+    lpow_feedback <- fixed(log(0.16)); label("Feedback exponent gamma (unitless)") # Table 2: FB exponent = 0.16 fixed (Kloft 2006 mean); Supplement 2 THETA(5) = 0.16 FIX
     lstm1 <- log(0.960093); label("G-CSF stimulation of proliferation ST1; per normalized-dose unit of G-CSF central amount (unitless)") # Supplement 2 THETA(20) = 0.960093; Table 2: ST1 = 0.960 (RSE 4.9%)
     lstm2 <- log(0.701233); label("G-CSF stimulation of maturation ST2; per normalized-dose unit of G-CSF central amount (unitless)") # Supplement 2 THETA(21) = 0.701233; Table 2: ST2 = 0.701 (RSE 6.2%)
 
@@ -341,7 +341,7 @@ Hughes_2023_chemotherapy_gcsf_anc <- function() {
     fdepot <- exp(lfdepot + cov_peg_fdepot * FORM_GCSF_PEG)
     slope <- exp(lslope + etalslope) * drg_slope * (AGE / 57.2)^cov_age_slope
     mtt <- exp(lmtt + etalmtt) * drg_mtt * (alb_gdl / 4.1)^cov_alb_mtt
-    gamma <- exp(lgamma)
+    pow_feedback <- exp(lpow_feedback)
     stm1 <- exp(lstm1 + etalstm1) * (AGE / 57.2)^cov_age_stm1
     stm2 <- exp(lstm2)
     circ0 <- circbl * exp(etalcirc0)
@@ -354,7 +354,7 @@ Hughes_2023_chemotherapy_gcsf_anc <- function() {
 
     # Feedback acts only while circulating neutrophils are below baseline.
     feedb <- 1
-    if (circ < circ0) feedb <- (circ0 / circ)^gamma
+    if (circ < circ0) feedb <- (circ0 / circ)^pow_feedback
 
     d/dt(depot_kpd) <- -kel * depot_kpd
     d/dt(depot) <- -ka * depot

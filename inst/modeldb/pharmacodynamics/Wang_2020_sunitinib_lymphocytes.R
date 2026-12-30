@@ -93,7 +93,7 @@ Wang_2020_sunitinib_lymphocytes <- function() {
     lemax <- fixed(log(1)); label("Maximum fractional inhibition of proliferation Emax (unitless)") # Table 4 'Lymphocyte count' block, row 'Emax' = 1 (Fixed)
     lec50 <- log(165); label("Sunitinib concentration at half-maximal effect EC50 (ng/mL)") # Table 4 'Lymphocyte count' block, row 'EC50' = 165 (RSE 181%)
     lhill <- fixed(log(1)); label("Hill coefficient GAM of the Emax function (unitless)") # Table 4 'Lymphocyte count' block, row 'GAM' = Fixed to 1
-    lgamma <- fixed(log(1)); label("Feedback exponent POW on (BASE / circ) (unitless)") # Table 4 'Lymphocyte count' block, row 'POW' = Fixed to 1
+    lpow_feedback <- fixed(log(1)); label("Feedback exponent POW on (BASE / circ) (unitless)") # Table 4 'Lymphocyte count' block, row 'POW' = Fixed to 1
 
     # IIV: Table 4 reports omega as CV%; omega^2 = log(1 + CV^2)
     etalrbase ~ 0.2176 # Table 4 'Lymphocyte count' block, row 'omega (BASE)' = 49.3%
@@ -127,13 +127,13 @@ Wang_2020_sunitinib_lymphocytes <- function() {
     # ktr = (n + 1) / MTT with n = 3 transit compartments (Friberg 2002).
     rbase <- exp(lrbase + etalrbase)
     mtt <- exp(lmtt)
-    gamma <- exp(lgamma)
+    pow_feedback <- exp(lpow_feedback)
     ktr <- 4 / mtt
     emax <- exp(lemax)
     ec50 <- exp(lec50 + etalec50)
     hill <- exp(lhill)
     edrug <- emax * Cc^hill / (ec50^hill + Cc^hill)
-    feed <- (rbase / circ)^gamma
+    feed <- (rbase / circ)^pow_feedback
 
     d/dt(prol) <- ktr * prol * (1 - edrug) * feed - ktr * prol
     d/dt(transit1) <- ktr * prol - ktr * transit1

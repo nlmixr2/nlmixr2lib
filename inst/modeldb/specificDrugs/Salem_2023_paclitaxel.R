@@ -133,7 +133,7 @@ Salem_2023_paclitaxel <- function() {
     # ---- Myelosuppression PD (estimated; Appendix S1 fit output) ----
     lcirc0 <- log(6.2787); label("Baseline absolute neutrophil count CIRC0 (10^9 cells/L)") # Appendix S1 estimate tvPOP_CIRC0 = 6.2787; Table S1 6.3 (RSE 3%)
     lmtt <- log(143.71); label("Mean transit time MTT through the maturation chain (h)") # Appendix S1 estimate tvPOP_MTT = 143.71; Table S1 143.7 (RSE 3%)
-    gamma <- 0.19585; label("Feedback exponent gamma on (CIRC0 / circ) (unitless)") # Appendix S1 estimate tvPOP_GAMMA = 0.19585; Table S1 0.2 (RSE 6%)
+    pow_feedback <- 0.19585; label("Feedback exponent gamma on (CIRC0 / circ) (unitless)") # Appendix S1 estimate tvPOP_GAMMA = 0.19585; Table S1 0.2 (RSE 6%)
     lslope <- log(5.8194); label("Linear paclitaxel effect SLOPE on proliferation (L/umol)") # Appendix S1 estimate tvPOP_SLOP = 5.8194; Table S1 5.8 (RSE 5.1%)
     lslope_carboplatin <- log(0.0058817); label("Linear carboplatin effect SLOPEC on proliferation (L/mg)") # Appendix S1 estimate tvPOP_SLOPC = 0.0058817; Table S1 0.006 (RSE 34.2%)
 
@@ -201,7 +201,7 @@ Salem_2023_paclitaxel <- function() {
 
     edrug <- 1 - slope * Cc
     edrug_carboplatin <- 1 - slope_carboplatin * Cc_carboplatin
-    feed <- abs(circ0 / circ)^gamma
+    feed <- abs(circ0 / circ)^pow_feedback
 
     d/dt(prol) <- ktr * prol * edrug * feed * edrug_carboplatin - ktr * prol
     d/dt(transit1) <- ktr * prol - ktr * transit1

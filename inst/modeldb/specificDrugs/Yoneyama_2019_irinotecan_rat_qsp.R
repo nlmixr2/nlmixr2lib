@@ -304,7 +304,7 @@ Yoneyama_2019_irinotecan_rat_qsp <- function() {
     label("Number of crypts feeding each villus (unitless)") # Table 1 CV = 7 crypt/villus (NA); Supp 6 TH20 = 7 FIX (Shankaran 2018)
     lkkill <- log(12.6)
     label("Cytotoxic kill rate constant by SN-38 (1/uM/day)") # Table 1 kkill = 12.6 1/day/uM (5.3% RSE)
-    lgamma <- log(0.602)
+    lpow_feedback <- log(0.602)
     label("Feedback exponent on stem cell proliferation (unitless)") # Table 1 gamma = 0.602 (30.6% RSE)
     hill <- fixed(1)
     label("Hill coefficient on residual fraction of proliferative cells for cytotoxicity (unitless)") # Table 1 hill = 1 (NA); Supp 6 TH27 = 1 FIX
@@ -361,7 +361,7 @@ Yoneyama_2019_irinotecan_rat_qsp <- function() {
     k_ppc <- exp(lk_ppc)
     k_ent <- exp(lk_ent)
     kkill <- exp(lkkill)
-    gamma <- exp(lgamma)
+    pow_feedback <- exp(lpow_feedback)
     rbase <- exp(lrbase + etalrbase)
     kout <- exp(lkout)
     ktol <- exp(lktol)
@@ -390,7 +390,7 @@ Yoneyama_2019_irinotecan_rat_qsp <- function() {
 
     ent_total <- ent1 + ent2 + ent3 + ent4 + ent5
     ent_res_frac <- ent_total / (5 * enbl)
-    fdbc <- (1 / ent_res_frac)^gamma
+    fdbc <- (1 / ent_res_frac)^pow_feedback
     # Supp 6 line 100: tolerance concentration is moderator4 / vc_sn38 (uM)
     kl_tadc <- kkill * c_sn38_um / (1 + tol_coef * moderator4 / vc_sn38)
 

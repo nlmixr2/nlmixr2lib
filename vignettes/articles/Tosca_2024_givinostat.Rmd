@@ -79,7 +79,7 @@ table collects them in one place.
 | `E_drug = Slope * conc_p` | -- | Methods; Material S2 |
 | `lmtt_plt`, `lmtt_wbc`, `lmtt_hct` | 297, 319, 610 h | Table 1 |
 | `lcirc0_plt`, `lcirc0_wbc`, `lcirc0_hct` | 670, 15 x 10^9/L; 46.1% (0.461) | Table 1 |
-| `lgamma_plt`, `lgamma_wbc`, `lgamma_hct` | 0.142, 0.097, 0.21 | Table 1 |
+| `lpow_feedback_plt`, `lpow_feedback_wbc`, `lpow_feedback_hct` | 0.142, 0.097, 0.21 | Table 1 |
 | `lslope_plt`, `lslope_wbc`, `lslope_hct` | 3.74, 1.94, 0.313 L/mg | Table 1 (unit printed "L/ng") |
 | PD variances and covariances | see model file | Table 1 |
 | `propSd_PLT`, `propSd_WBC`, `propSd_hct` | sqrt(0.088), sqrt(0.062), sqrt(0.004) | Table 1 |
@@ -195,7 +195,7 @@ cl_typ <- exp(th[["lcl"]])
 pd_typ <- data.frame(
   lineage = c("PLT", "WBC", "HCT"),
   circ0 = exp(c(th[["lcirc0_plt"]], th[["lcirc0_wbc"]], th[["lcirc0_hct"]])),
-  gamma = exp(c(th[["lgamma_plt"]], th[["lgamma_wbc"]], th[["lgamma_hct"]])),
+  gamma = exp(c(th[["lpow_feedback_plt"]], th[["lpow_feedback_wbc"]], th[["lpow_feedback_hct"]])),
   slope = exp(c(th[["lslope_plt"]], th[["lslope_wbc"]], th[["lslope_hct"]])),
   target = c(400, 10, 0.45)
 ) |>

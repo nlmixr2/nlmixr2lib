@@ -165,7 +165,7 @@ Thorsted_2023_neutrophil_mouse <- function() {
 
     # ---- Neutrophil dynamics (Table 2, Final model) ------------------------
     lmtt <- fixed(log(52.8 * (0.025 / 0.295)^0.136)); label("Mean transit time of neutrophil bone-marrow maturation (h)") # Table 2: MTT = 37.7 h (Scaled); Data S2: MTT = 52.8 * (0.025/0.295)**0.136
-    lgamma <- fixed(log(0.149)); label("Feedback exponent on (circ0 / circ) (unitless)") # Table 2: gamma = 0.149, Fixed (rat estimate)
+    lpow_feedback <- fixed(log(0.149)); label("Feedback exponent on (circ0 / circ) (unitless)") # Table 2: gamma = 0.149, Fixed (rat estimate)
     lslope <- log(1.26); label("Linear cyclophosphamide effect on neutrophil progenitors (mL/mg)") # Table 2: DSLP = 1.26 mL/mg, RSE 11%
     lcirc0 <- log(1.69e6); label("Baseline circulating neutrophil count (cells/mL)") # Table 2: Ncirc,T0 = 1.69 x 10^6 N/mL, RSE 0.7%
     lnamp <- log(44.2); label("Amplitude of the post-inoculation surge in lung neutrophil influx (unitless)") # Table 2: NAMP = 44.2, RSE 24%
@@ -200,7 +200,7 @@ Thorsted_2023_neutrophil_mouse <- function() {
 
     mtt <- exp(lmtt)
     ktr <- 4 / mtt
-    gamma <- exp(lgamma)
+    pow_feedback <- exp(lpow_feedback)
     slope <- exp(lslope)
     circ0 <- exp(lcirc0)
     namp <- exp(lnamp)
@@ -225,7 +225,7 @@ Thorsted_2023_neutrophil_mouse <- function() {
 
     # Equations 9-13: Friberg myelosuppression chain, all initialized at circ0.
     deff <- slope * Cc
-    d/dt(prol) <- -ktr * prol + ktr * prol * (1 - deff) * (circ0 / circ)^gamma
+    d/dt(prol) <- -ktr * prol + ktr * prol * (1 - deff) * (circ0 / circ)^pow_feedback
     d/dt(transit1) <- -ktr * transit1 + ktr * prol
     d/dt(transit2) <- -ktr * transit2 + ktr * transit1
     d/dt(transit3) <- -ktr * transit3 + ktr * transit2

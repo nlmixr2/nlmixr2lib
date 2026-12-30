@@ -74,10 +74,7 @@ Zhang_2025_epoetinAlfa_erythroferrone_cia_rat <- function() {
     "peripheral1_carb",
     "peripheral2_carb"
   )
-  paper_specific_parameters <- c(
-    "lmch",
-    "lrbase_erfe"
-  )
+  paper_specific_parameters <- c("lmch")
 
   compartmentData <- list(
     central = list(analyte = "epoetin alfa", units = "mIU/kg", specimen = "plasma", verified = TRUE),
@@ -171,7 +168,7 @@ Zhang_2025_epoetinAlfa_erythroferrone_cia_rat <- function() {
     lmtt       <- log(200);     label("Mean transit time of erythroid precursor maturation MTT (h)")       # Table 2: MTT 200 h (RSE 3.1%)
     lrbase_rbc <- log(6.46);    label("Baseline red blood cell count RBC0 (1e12 cells/L)")                 # Table 2: RBC0 6.46 (RSE 1.1%)
     lmch       <- log(21.1);    label("Mean corpuscular hemoglobin MCH (pg/cell)")                          # Table 2: MCH 21.1 pg cell-1 (RSE 1.1%)
-    lgamma     <- log(0.189);   label("RBC feedback exponent gamma on (RBC0 / RBC) (unitless)")             # Table 2: gamma 0.189 (RSE 8%)
+    lpow_feedback     <- log(0.189);   label("RBC feedback exponent gamma on (RBC0 / RBC) (unitless)")             # Table 2: gamma 0.189 (RSE 8%)
     lslope     <- log(0.172);   label("Linear carboplatin killing effect Kcarb on the precursor pool (mL/ug)")  # Table 2: K carb 0.172 (RSE 4.6%)
 
     # =================================================================
@@ -224,7 +221,7 @@ Zhang_2025_epoetinAlfa_erythroferrone_cia_rat <- function() {
     mtt   <- exp(lmtt)
     rbc0  <- exp(lrbase_rbc)
     mch   <- exp(lmch)
-    gamma <- exp(lgamma)
+    pow_feedback <- exp(lpow_feedback)
     slope <- exp(lslope)
 
     kout  <- exp(lkout)
@@ -287,7 +284,7 @@ Zhang_2025_epoetinAlfa_erythroferrone_cia_rat <- function() {
     #    (compare Figure 1B with Figure 1A).
     # ---------------------------------------------------------------
     d/dt(precursor1)   <- kprol * precursor1 * (1 - slope * Cc_carb) *
-                          (rbc0 / erythrocytes)^gamma - ktr_rbc * precursor1
+                          (rbc0 / erythrocytes)^pow_feedback - ktr_rbc * precursor1
     d/dt(precursor2)   <- ktr_rbc * (precursor1 - precursor2)
     d/dt(precursor3)   <- ktr_rbc * (precursor2 - precursor3)
     d/dt(precursor4)   <- ktr_rbc * (precursor3 - precursor4)

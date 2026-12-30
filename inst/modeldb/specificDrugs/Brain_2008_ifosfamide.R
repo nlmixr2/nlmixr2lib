@@ -146,7 +146,7 @@ Brain_2008_ifosfamide <- function() {
     lslope_anc <- log(0.014);   label("Linear drug-effect slope SLOPEIF on ANC proliferation rate (L/umol)")                        # Brain 2008 Results, p.609
     lmtt_anc   <- log(150);     label("ANC chain mean transit time MTT_anc; ktr_anc = 6 / MTT_anc (h)")                              # Brain 2008 Results, p.609
     lrbase_anc <- log(4490);    label("Baseline circulating ANC count CIRC0 (cells/mm^3)")                                          # Brain 2008 Results, p.609
-    lgamma     <- log(0.16);    label("Friberg feedback exponent gamma on (CIRC0 / circ) (unitless)")                                # Brain 2008 Results, p.609
+    lpow_feedback     <- log(0.16);    label("Friberg feedback exponent gamma on (CIRC0 / circ) (unitless)")                                # Brain 2008 Results, p.609
 
     # =========================================================================
     # IIVs. Brain 2008 page 608 column 2 "Variabilities were expressed as the
@@ -211,7 +211,7 @@ Brain_2008_ifosfamide <- function() {
     slope_anc <- exp(lslope_anc)
     mtt_anc   <- exp(lmtt_anc + etalmtt_anc)
     circ0     <- exp(lrbase_anc + etalrbase_anc)
-    gamma     <- exp(lgamma)
+    pow_feedback     <- exp(lpow_feedback)
     ktr_anc   <- 6 / mtt_anc                          # n = 5 Friberg chain; Brain "MTT of the system is 6/K_TR"
 
     # -----------------------------------------------------------------------
@@ -272,7 +272,7 @@ Brain_2008_ifosfamide <- function() {
     # carries units L/umol) and (CIRC0 / circ)^gamma feedback.
     # -----------------------------------------------------------------------
     edrug_anc <- 1 - slope_anc * Cc
-    feed      <- (circ0 / circ)^gamma
+    feed      <- (circ0 / circ)^pow_feedback
 
     d/dt(precursor1) <- ktr_anc * precursor1 * edrug_anc * feed - ktr_anc * precursor1
     d/dt(precursor2) <- ktr_anc * precursor1 - ktr_anc * precursor2

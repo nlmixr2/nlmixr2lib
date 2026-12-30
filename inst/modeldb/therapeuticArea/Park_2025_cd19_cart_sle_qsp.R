@@ -406,7 +406,7 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     label("Steady-state circulating neutrophil count (cells/uL)")                              # Park 2025 Table 1 (Circ0_NT)
     lmtt_nt <- fixed(log(4.35))
     label("Mean transit time of the neutrophil proliferation chain (day)")                     # Park 2025 Table 1 reference 27 (MTT_NT)
-    lgamma_nt <- log(0.14)
+    lpow_feedback_nt <- log(0.14)
     label("Feedback exponent on the circulating neutrophil count (unitless)")                  # Park 2025 Table 1 (gam_NT)
     lemax_nt <- log(27.32)
     label("Maximum LDC effect on host neutrophils (unitless)")                                 # Park 2025 Table 1 (Emax_NT)
@@ -559,7 +559,7 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     ec50_cd8 <- exp(lec50_cd8)
     rbase_nt <- exp(lrbase_nt + etalrbase_nt)
     mtt_nt <- exp(lmtt_nt + etalmtt_nt)
-    gamma_nt <- exp(lgamma_nt)
+    pow_feedback_nt <- exp(lpow_feedback_nt)
     emax_nt <- exp(lemax_nt + etalemax_nt)
     ec50_nt <- exp(lec50_nt)
 
@@ -766,7 +766,7 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     # Neutrophils, Friberg myelosuppression chain with three transit
     # compartments (Appendix S1 equations 35-41)
     ktr_nt <- (3 + 1) / mtt_nt
-    d/dt(nt_prol) <- ktr_nt * nt_prol * (1 - eff_nt) * (rbase_nt / nt_pos)^gamma_nt -
+    d/dt(nt_prol) <- ktr_nt * nt_prol * (1 - eff_nt) * (rbase_nt / nt_pos)^pow_feedback_nt -
       ktr_nt * nt_prol
     d/dt(nt_tr1) <- ktr_nt * nt_prol - ktr_nt * nt_tr1
     d/dt(nt_tr2) <- ktr_nt * nt_tr1 - ktr_nt * nt_tr2

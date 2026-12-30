@@ -114,7 +114,7 @@ Fornari_2020_azd5153_rat_unstable <- function() {
     label("Baseline circulating platelet count Circ0 (10^9 cells/L)") # Fornari 2020 Table 2, Unstable region, Circ0 = 549.3 (CV 1.7%)
     lmtt <- log(66.3)
     label("Mean transit time through the proliferation-maturation chain (h)") # Fornari 2020 Table 2, Unstable region, MTT = 66.3 h (CV 2.9%)
-    gamma <- 0.72
+    pow_feedback <- 0.72
     label("Feedback exponent on (Circ0 / circ) (unitless)") # Fornari 2020 Table 2, Unstable region, gamma = 0.72 (CV 1.29%); Figure 4 legend gamma = 0.72
     lslope <- log(1.8)
     label("Linear drug-effect slope on unbound AZD5153 concentration (L/umol)") # Fornari 2020 Table 2, Unstable region, Slope = 1.8 1/uM (CV 20.2%)
@@ -152,7 +152,7 @@ Fornari_2020_azd5153_rat_unstable <- function() {
     # kprol = ktr = kcirc = 4 / MTT.
     ktr <- 4 / mtt
     edrug <- slope * Cc_unbound
-    feedback <- (circ0 / circ)^gamma
+    feedback <- (circ0 / circ)^pow_feedback
 
     d/dt(prol) <- ktr * prol * feedback * (1 - edrug) - ktr * prol
     d/dt(transit1) <- ktr * prol - ktr * transit1

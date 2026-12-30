@@ -35,7 +35,6 @@ Tornoe_2006_degarelix <- function() {
   paper_specific_parameters <- c(
     "lkappa",
     "lkef",
-    "lgamma_feedback",
     "logitfburst",
     "logitfdeg",
     "lkelh",
@@ -155,7 +154,7 @@ Tornoe_2006_degarelix <- function() {
     ldeltapd  <- log(1.97)                       ; label("Sigmoidicity of degarelix inhibition delta (unitless)")       # Table 4: delta = 1.97 (RSE 3.45%)
 
     lkef      <- log(0.00497)                    ; label("Feedback elimination ke,F; degarelix-specific (1/h)")          # Table 4: ke,F^# = 0.00497 (RSE 4.87%)
-    lgamma_feedback   <- log(0.56)                       ; label("Feedback-stimulation exponent lambda; degarelix-specific (unitless)") # Table 4: lambda^# = 0.56 (RSE 1.00%)
+    lpow_feedback   <- log(0.56)                       ; label("Feedback-stimulation exponent lambda; degarelix-specific (unitless)") # Table 4: lambda^# = 0.56 (RSE 1.00%)
 
     lketet    <- log(0.0901)                     ; label("Testosterone elimination rate ke,Te (1/h)")                   # Table 4: ke,Te = 0.0901 (RSE 2.72%)
     llmax     <- log(77.5)                       ; label("Maximal LH stimulation of Te secretion Lmax (unitless)")      # Table 4: Lmax = 77.5 (RSE 3.51%)
@@ -221,7 +220,7 @@ Tornoe_2006_degarelix <- function() {
     ic50    <- exp(lic50 + etalic50)
     deltapd <- exp(ldeltapd + etaldeltapd)
     kef     <- exp(lkef  + etalkef)
-    gamma_feedback  <- exp(lgamma_feedback)
+    pow_feedback  <- exp(lpow_feedback)
     ketet   <- exp(lketet)
     lmax    <- exp(llmax + etallmax)
     l50     <- exp(ll50  + etall50)
@@ -267,7 +266,7 @@ Tornoe_2006_degarelix <- function() {
     cp_deg <- central / vc * 1000                 # degarelix Cp (ng/mL)
     h2     <- -imax * cp_deg^deltapd / (ic50^deltapd + cp_deg^deltapd)
     h3     <- lmax * lh^kappa / (l50^kappa + lh^kappa)
-    h4     <- (testosterone / tbasei)^gamma_feedback
+    h4     <- (testosterone / tbasei)^pow_feedback
     h5_f   <- feedback
     h6_f   <- feedback
 

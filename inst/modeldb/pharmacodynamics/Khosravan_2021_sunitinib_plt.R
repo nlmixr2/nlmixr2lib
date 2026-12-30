@@ -150,7 +150,7 @@ Khosravan_2021_sunitinib_plt <- function() {
     lmtt <- log(106); label("Mean transit time MTT from the proliferating pool to the circulation (h)") # Table 3 platelet 'MTT (theta2), h' = 106 (101, 111); Eq. 13
     lemax <- log(0.093); label("Maximum fractional inhibition of proliferation Emax, typical value (unitless)") # Table 3 platelet 'Emax (theta3)' = 0.093 (0.0861, 0.0999); Eq. 14
     lec50 <- log(32.7); label("Sunitinib concentration at half-maximal effect EC50, typical value (ng/mL)") # Table 3 platelet 'EC50 (theta4), ng/mL' = 32.7 (30.2, 35.2); Eq. 15
-    lgamma <- log(0.0966); label("Feedback exponent POW on (BASE / circ) (unitless)") # Table 3 platelet 'POW (theta5)' = 0.0966 (0.0938, 0.0994)
+    lpow_feedback <- log(0.0966); label("Feedback exponent POW on (BASE / circ) (unitless)") # Table 3 platelet 'POW (theta5)' = 0.0966 (0.0938, 0.0994)
     lhill <- log(4.77); label("Sigmoidicity LAM of the Emax function (unitless)") # Table 3 platelet 'LAM (theta6)' = 4.77 (4.22, 5.32)
     cov_tum_solid_rbase <- -0.128; label("Fractional change in baseline platelets for non-GIST solid tumours (unitless)") # Table 3 platelet 'thetaTUM(BASE)' = -0.128 (not printed in Eqs. 13-15)
     cov_race_asian_mtt <- -0.152; label("Fractional change in platelet MTT for Asian race (unitless)") # Table 3 platelet 'thetaRAC(MTT)' = -0.152; Eq. 13: (1 - 0.152 x RAC_Asian)
@@ -201,7 +201,7 @@ Khosravan_2021_sunitinib_plt <- function() {
     # ktr = (n + 1) / MTT with n = 3 (Friberg 2002, cited as reference 31).
     rbase <- exp(lrbase + etalrbase) * (1 + cov_tum_solid_rbase * (1 - TUMTP_GIST))
     mtt <- exp(lmtt + etalmtt) * (1 + cov_race_asian_mtt * RACE_ASIAN)
-    gamma <- exp(lgamma)
+    pow_feedback <- exp(lpow_feedback)
     ktr <- 4 / mtt
     # Paper indicators: BEC0 = 1 - ECOG_GE1, TUM_Solid = 1 - TUMTP_GIST.
     emax <- exp(lemax + etalemax) * (AGE / 55)^cov_age_emax * (1 + cov_wt_emax * (WT - 70))
@@ -212,7 +212,7 @@ Khosravan_2021_sunitinib_plt <- function() {
     # slightly negative, where the non-integer Hill power is NaN.
     cc_pos <- max(Cc, 0)
     edrug <- emax * cc_pos^hill / (ec50^hill + cc_pos^hill)
-    feed <- (rbase / circ)^gamma
+    feed <- (rbase / circ)^pow_feedback
 
     d/dt(prol) <- ktr * prol * (1 - edrug) * feed - ktr * prol
     d/dt(transit1) <- ktr * prol - ktr * transit1

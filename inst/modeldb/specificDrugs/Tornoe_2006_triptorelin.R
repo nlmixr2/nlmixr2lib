@@ -31,7 +31,6 @@ Tornoe_2006_triptorelin <- function() {
   paper_specific_parameters <- c(
     "lkappa",
     "lkef",
-    "lgamma_feedback",
     "logitfburst",
     "lksc1",
     "lksc2",
@@ -143,7 +142,7 @@ Tornoe_2006_triptorelin <- function() {
     lgamma  <- log(4.87)   ; label("Sigmoidicity of triptorelin stimulation gamma (unitless)")       # Table 4: gamma = 4.87 (RSE 3.69%)
 
     lkef    <- log(0.00107); label("Feedback compartment elimination ke,F; triptorelin-specific (1/h)") # Table 4: ke,F* = 0.00107 (RSE 8.26%)
-    lgamma_feedback <- log(8.26)   ; label("Feedback-stimulation exponent lambda; triptorelin-specific (unitless)") # Table 4: lambda* = 8.26 (RSE 3.65%)
+    lpow_feedback <- log(8.26)   ; label("Feedback-stimulation exponent lambda; triptorelin-specific (unitless)") # Table 4: lambda* = 8.26 (RSE 3.65%)
 
     lketet  <- log(0.0901) ; label("Testosterone elimination rate constant ke,Te (1/h)")             # Table 4: ke,Te = 0.0901 (RSE 2.72%)
     llmax   <- log(77.5)   ; label("Maximal LH stimulation of testosterone secretion Lmax (unitless)") # Table 4: Lmax = 77.5 (RSE 3.51%)
@@ -209,7 +208,7 @@ Tornoe_2006_triptorelin <- function() {
     ec50    <- exp(lec50 + etalec50)
     gamma   <- exp(lgamma)
     kef     <- exp(lkef  + etalkef)
-    gamma_feedback  <- exp(lgamma_feedback)
+    pow_feedback  <- exp(lpow_feedback)
     ketet   <- exp(lketet)
     lmax    <- exp(llmax + etallmax)
     l50     <- exp(ll50  + etall50)
@@ -264,7 +263,7 @@ Tornoe_2006_triptorelin <- function() {
     te_rel_pos  <- max(testosterone / tbasei, 0)
     h1      <- emax * cp_trip_pos^gamma / (ec50^gamma + cp_trip_pos^gamma)
     h3      <- lmax * lh_pos^kappa / (l50^kappa + lh_pos^kappa)
-    h4      <- te_rel_pos^gamma_feedback
+    h4      <- te_rel_pos^pow_feedback
     h5_f    <- 1 / feedback
     h6_f    <- 1 / feedback
 

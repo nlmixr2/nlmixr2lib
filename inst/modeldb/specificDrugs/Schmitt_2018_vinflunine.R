@@ -146,7 +146,7 @@ Schmitt_2018_vinflunine <- function() {
     lcirc0 <- log(4.53);  label("Baseline circulating ANC Circ0 (10^9 cells/L)")       # Table 3 (Base / Circ0)
     lmtt   <- log(124);   label("Mean transit time MTT through proliferation -> circ chain (h)")  # Table 3 (MTT)
     lslope <- log(0.425); label("Linear drug-effect slope on vinflunine concentration ((ng/mL)^-1)")  # Table 3 (Slope)
-    gamma  <- fixed(0.170); label("Feedback exponent gamma on (Circ0 / circ) (unitless)")  # Table 3 (no IIV in source)
+    pow_feedback  <- fixed(0.170); label("Feedback exponent gamma on (Circ0 / circ) (unitless)")  # Table 3 (no IIV in source)
 
     # PD IIV - omega^2 computed from CV% as above:
     #   Circ0: 46.5% CV -> omega^2 = log(0.465^2 + 1) = 0.1958
@@ -221,7 +221,7 @@ Schmitt_2018_vinflunine <- function() {
 
     # Drug effect on proliferation rate and feedback from circulating cells
     edrug <- 1 - slope * Cc
-    feed  <- (circ0 / circ)^gamma
+    feed  <- (circ0 / circ)^pow_feedback
 
     # Five-compartment Friberg myelosuppression chain:
     # precursor1 = proliferation; precursor2..precursor4 = transit; circ = circulating ANC.

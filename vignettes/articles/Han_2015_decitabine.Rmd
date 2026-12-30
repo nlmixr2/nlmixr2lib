@@ -97,7 +97,7 @@ via sqrt(.) with a /mm^3 -> 10^9/L unit conversion (divide by 1000).
 | `etalcl`        ~ log(1+0.214^2)  | 0.0448   | Table 3, BSV CL = 21.4% CV |
 | `etalslope_anc` ~ log(1+0.575^2)  | 0.286    | Table 3, BSV SLOPE_N = 57.5% CV |
 | `etalrbase_anc`  ~ log(1+0.435^2)  | 0.173    | Table 3, BSV BASE_N = 43.5% CV |
-| `etalgamma_anc` ~ log(1+0.394^2)  | 0.144    | Table 3, BSV GAMMA_N = 39.4% CV |
+| `etalpow_feedback_anc` ~ log(1+0.394^2)  | 0.144    | Table 3, BSV GAMMA_N = 39.4% CV |
 | `etalslope_plt` ~ log(1+0.257^2)  | 0.0640   | Table 3, BSV SLOPE_P = 25.7% CV |
 | `etalrbase_plt`  ~ log(1+1.050^2)  | 0.743    | Table 3, BSV BASE_P = 105% CV |
 | `etalimp`       ~ log(1+0.783^2)  | 0.478    | Table 3, BSV IMP = 78.3% CV |

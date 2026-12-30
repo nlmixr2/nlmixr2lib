@@ -22,8 +22,8 @@ source_aliases:
 example_models:
 - Desai_2016_isavuconazole.R
 - Perlstein_2026_olanzapine_lai.R
-notes: Distinct from `lhill` (sigmoidal Emax / Imax exponent) and from `lgamma` (Friberg
-  myelosuppression feedback / TGI growth exponents). The `gam1` suffix follows the
+notes: Distinct from `lhill` (sigmoidal Emax / Imax exponent) and from `lgamma` (TGI growth
+  exponents) and `pow_feedback` (Friberg feedback exponent). The `gam1` suffix follows the
   NONMEM convention for Weibull-absorption sigmoidicity.
 gloss: canonical log-transformed Weibull-absorption shape parameter
 section: Log-transformed structural PK parameters

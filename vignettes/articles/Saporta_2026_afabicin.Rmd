@@ -158,7 +158,7 @@ knitr::kable(ini_tab, caption = "ini() values. Log-scale entries back-transform 
 | kon | 0.556 mL/(ug h) | `lkon` |
 | koff | 0.0139 /h (fixed) | `lkoff` |
 | AS50 | 0.784 | `lar50` |
-| Feedback exponent | 0.149 | `lgamma` (Supplementary text 1) |
+| Feedback exponent | 0.149 | `lpow_feedback` (Supplementary text 1) |
 | fu | 0.02 | `fu` (Saporta 2024) |
 
 # Checks against values stated in the text
@@ -406,7 +406,7 @@ stopifnot(all(diff(cu74$log_cfu_thigh) < 0))
 
 # The in vitro arm
 
-The in vitro system shares `gamma`, `Hill`, `kon`, `koff` and `AS50` with the
+The in vitro system shares `pow_feedback`, `Hill`, `kon`, `koff` and `AS50` with the
 thigh. A growth control approaches Bmax vitro (9.86 log10 CFU/mL), and static
 concentrations around the in vitro EC50 at an MIC of 0.008 mg/L
 (`0.008^0.185` = 0.41 mg/L) produce graded responses: delayed growth or
@@ -511,7 +511,7 @@ loaded only for consistency with the other articles.
   `strain_atcc33591 = 1` applies the F33591 inoculum bioavailability. Override
   these with `rxSolve(params = ...)`, per id where needed.
 * **beta is carried as the EC50 at an MIC of 1 mg/L** (`lec50`,
-  `lec50_thigh`), as in the Saporta 2024 models, and `gamma` as
+  `lec50_thigh`), as in the Saporta 2024 models, and `pow_feedback` as
   `cov_mic_ec50`. The feedback exponent 0.149 is printed in Supplementary text 1
   rather than Table 1 and is fixed.
 * **Units of P/N.** P is in CFU/g of thigh and the neutrophil count in

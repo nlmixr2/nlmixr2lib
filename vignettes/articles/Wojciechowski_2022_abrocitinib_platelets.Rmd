@@ -61,7 +61,7 @@ companion vignette and in the comments of the model file (marked `CPK`).
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `lrbase` (CIRC0) | log(270) x 1000/uL | Table 2 'Baseline platelet count' |
-| `lgamma` | log(0.232) | Table 2 'Feedback exponent (GAM)' |
+| `lpow_feedback` | log(0.232) | Table 2 'Feedback exponent (GAM)' |
 | `lmtt` | log(7.21 x 24) h | Table 2 'Mean transit time (MTT; days)' = 7.21 |
 | `lemax` | log(0.109) | Table 2 'Maximum drug effect on platelet proliferation' |
 | `lec50` | log(55.3) ng/mL | Table 2 'Concentration at 50% of maximum drug effect' |

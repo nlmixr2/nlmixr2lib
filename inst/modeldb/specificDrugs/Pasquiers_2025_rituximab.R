@@ -148,7 +148,7 @@ Pasquiers_2025_rituximab <- function() {
     label("Power exponent of (CRP/11) on baseline ANCA (unitless)")                    # Table 2: 'Effect of CRP on BASEANCA' = 0.21 (RSE 28.3%); Supplement S5 BASEANCAi = BASEANCApop*(CRPi/11)^0.21
     lmtt_anca <- log(31.9)
     label("Mean transit time of ANCA MTTANCA (day)")                                   # Table 2: MTTANCA = 31.9 days (RSE 13.7%); ktr = kprod = krem = 1/MTT (Supplement S2)
-    lgamma_anca <- log(0.03)
+    lpow_feedback_anca <- log(0.03)
     label("Power of the negative feedback of circulating ANCA on production (unitless)") # Table 2: GammaANCA = 0.03 (RSE 25.2%)
     lic50_anca <- log(264)
     label("Rituximab IC50 for ANCA production inhibition, MPO-ANCA reference (mg/L)")  # Table 2: IC50ANCA = 264 mg/L (RSE 29.4%), MPO-ANCA reference; Supplement S2 Imax fixed to 1
@@ -208,14 +208,14 @@ Pasquiers_2025_rituximab <- function() {
     # individual baseline as ANCA_blood_0.
     base_anca <- exp(lrbase_anca + etalrbase_anca) * (CRP / 11)^cov_crp_rbase_anca
     ktr_anca <- 1 / exp(lmtt_anca + etalmtt_anca)
-    gamma_anca <- exp(lgamma_anca)
+    pow_feedback_anca <- exp(lpow_feedback_anca)
     ic50_anca <- exp(lic50_anca + cov_pr3_anca_pos_ic50_anca * PR3_ANCA_POS + etalic50_anca)
     edrug_anca <- Cc / (ic50_anca + Cc)
 
     anca_production(0) <- base_anca
     anca_blood(0) <- base_anca
     d/dt(anca_production) <-
-      ktr_anca * anca_production * (1 - edrug_anca) * (base_anca / anca_blood)^gamma_anca -
+      ktr_anca * anca_production * (1 - edrug_anca) * (base_anca / anca_blood)^pow_feedback_anca -
       ktr_anca * anca_production
     d/dt(anca_blood) <- ktr_anca * anca_production - ktr_anca * anca_blood
 

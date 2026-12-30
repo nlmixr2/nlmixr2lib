@@ -156,7 +156,7 @@ vanHasselt_2013_eribulin <- function() {
     # =========================================================================
     lcirc0 <- log(4030); label("ANC0: baseline circulating neutrophil count (cells/uL)")            # van Hasselt 2013 Table 3 final: ANC0 = 4.03 * 10^9 cells/L = 4030 cells/uL (RSE 1.2%)
     lmtt   <- log(109);  label("MTT: mean transit time through the maturation chain (h)")           # van Hasselt 2013 Table 3 final: MTT = 109 h (RSE 1.8%)
-    lgamma <- log(0.216);label("Gamma: feedback exponent on (ANC0/circ) (unitless)")                # van Hasselt 2013 Table 3 final: gamma = 0.216 (RSE 1.4%)
+    lpow_feedback <- log(0.216);label("Gamma: feedback exponent on (ANC0/circ) (unitless)")                # van Hasselt 2013 Table 3 final: gamma = 0.216 (RSE 1.4%)
     lslope <- log(0.0451); label("Slope: linear drug-effect coefficient; equivalently mL/ng (L/ug)") # van Hasselt 2013 Table 3 final: SLOPE = 0.0451 L/ug (RSE 3.2%); paper unit "ug l^-1" is the inverse-concentration form L/ug (dimensionally identical to mL/ng)
 
     # -------------------------------------------------------------------------
@@ -201,7 +201,7 @@ vanHasselt_2013_eribulin <- function() {
     # -------------------------------------------------------------------------
     etalcirc0 ~ log(1 + 0.373^2)  # van Hasselt 2013 Table 3 final: ANC0 CV% = 37.3
     etalmtt   ~ 0.01914  # van Hasselt 2013 Table 3 final: MTT CV% = 13.9
-    etalgamma ~ 0.01477  # van Hasselt 2013 Table 3 final: gamma CV% = 12.2
+    etalpow_feedback ~ 0.01477  # van Hasselt 2013 Table 3 final: gamma CV% = 12.2
     etalslope ~ log(1 + 0.540^2)  # van Hasselt 2013 Table 3 final: SLOPE CV% = 54.0
 
     # -------------------------------------------------------------------------
@@ -250,7 +250,7 @@ vanHasselt_2013_eribulin <- function() {
       (ALP/100)^cov_alp_mtt *
       (LDH/238)^cov_ldh_mtt *
       cov_gcsf_mtt^CONMED_GCSF
-    gamma <- exp(lgamma + etalgamma)
+    pow_feedback <- exp(lpow_feedback + etalpow_feedback)
     slope <- exp(lslope + etalslope) *
       (alb_gdL/4)^cov_alb_slope *
       (AST/30)^cov_ast_slope *
@@ -284,7 +284,7 @@ vanHasselt_2013_eribulin <- function() {
     # the ratio (circ0/circ)^gamma per Eq. 3 of the paper. Under the canonical
     # Friberg parameterisation kprol = kcirc = ktr = 4/MTT, so a single ktr
     # rate constant drives the whole chain including the circulating loss.
-    d/dt(precursor1) <- ktr * precursor1 * (1 - edrug) * (circ0 / circ)^gamma - ktr * precursor1
+    d/dt(precursor1) <- ktr * precursor1 * (1 - edrug) * (circ0 / circ)^pow_feedback - ktr * precursor1
     d/dt(precursor2) <- ktr * precursor1 - ktr * precursor2
     d/dt(precursor3) <- ktr * precursor2 - ktr * precursor3
     d/dt(precursor4) <- ktr * precursor3 - ktr * precursor4

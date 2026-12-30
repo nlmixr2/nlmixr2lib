@@ -165,7 +165,7 @@ Hu_2026_pemetrexed_osimertinib_mouse_qsp <- function() {
     # --- EGFR module (Hu 2026 Equation (9); Table S19 "EGFR Module") ---
     lkout_egfr_signal           <- log(1.5);          label("Turnover rate of the tumour EGFR signal; log-transformed (1/day)")                          # Table S19 kout_EGFR = 1.5 1/day (IVIVE, Figure 7E,F)
     lkfeedback_egfr_signal      <- log(0.2);          label("Damaged-cell-driven fractional increase in EGFR synthesis; log-transformed (unitless)")     # Table S19 k_EGFR_feedback = 0.2 (Curve Fitting)
-    lgamma_feedback_egfr_signal <- log(1.45);         label("Power on the damaged-cell fraction in the EGFR feedback term; log-transformed (unitless)")  # Table S19 gamma_EGFR_feedback = 1.45 (Curve Fitting)
+    lpow_feedback_egfr_signal <- log(1.45);         label("Power on the damaged-cell fraction in the EGFR feedback term; log-transformed (unitless)")  # Table S19 gamma_EGFR_feedback = 1.45 (Curve Fitting)
     limax_osimertinib           <- fixed(log(22.872)); label("Osimertinib Imax on EGFR degradation; log-transformed (unitless)")                         # Table S19 Imax_osi = 22.872 (Literature, doi:10.1158/1535-7163.MCT-16-0142)
     lec50_osimertinib           <- log(48.866);       label("Osimertinib EC50 for EGFR inhibition; per L plasma; log-transformed (ug/L)")                       # Table S19 EC50_osi,plasma = 48.866 ug/L (IVIVE from EC50_osi,medium = 14.49 nM)
     lgamma_osimertinib          <- fixed(log(2));     label("Hill coefficient on the osimertinib EGFR-inhibition term; log-transformed (unitless)")      # Table S19 gamma_osi = 2 (Assumed Value)
@@ -202,7 +202,7 @@ Hu_2026_pemetrexed_osimertinib_mouse_qsp <- function() {
     etalkout_folate                ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
     etalkout_egfr_signal           ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
     etalkfeedback_egfr_signal      ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
-    etalgamma_feedback_egfr_signal ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
+    etalpow_feedback_egfr_signal ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
     etalimax_osimertinib           ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
     etalec50_osimertinib           ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
     etalgamma_osimertinib          ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
@@ -247,7 +247,7 @@ Hu_2026_pemetrexed_osimertinib_mouse_qsp <- function() {
 
     kout_egfr_signal           <- exp(lkout_egfr_signal           + etalkout_egfr_signal)
     kfeedback_egfr_signal      <- exp(lkfeedback_egfr_signal      + etalkfeedback_egfr_signal)
-    gamma_feedback_egfr_signal <- exp(lgamma_feedback_egfr_signal + etalgamma_feedback_egfr_signal)
+    pow_feedback_egfr_signal <- exp(lpow_feedback_egfr_signal + etalpow_feedback_egfr_signal)
     imax_osimertinib           <- exp(limax_osimertinib           + etalimax_osimertinib)
     ec50_osimertinib           <- exp(lec50_osimertinib           + etalec50_osimertinib)
     gamma_osimertinib          <- exp(lgamma_osimertinib          + etalgamma_osimertinib)
@@ -332,7 +332,7 @@ Hu_2026_pemetrexed_osimertinib_mouse_qsp <- function() {
     # negative, where the non-integer Hill power is NaN.
     Cc_osimertinib_pos <- max(Cc_osimertinib, 0)
     d/dt(egfr_signal) <-
-      kout_egfr_signal * (1 + kfeedback_egfr_signal * damaged_frac^gamma_feedback_egfr_signal) -
+      kout_egfr_signal * (1 + kfeedback_egfr_signal * damaged_frac^pow_feedback_egfr_signal) -
       kout_egfr_signal * egfr_signal *
         (1 + imax_osimertinib * Cc_osimertinib_pos^gamma_osimertinib /
                (ec50_osimertinib^gamma_osimertinib + Cc_osimertinib_pos^gamma_osimertinib))

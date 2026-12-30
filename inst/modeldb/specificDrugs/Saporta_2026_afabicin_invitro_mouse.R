@@ -197,7 +197,7 @@ Saporta_2026_afabicin_invitro_mouse <- function() {
     finoc_atcc33591 <- 0.437; label("Inoculum bioavailability for S. aureus ATCC 33591 in immunocompetent mice (fraction)") # Table 1: F33591 = 0.437 (RSE 6.2%)
     lcirc0 <- fixed(log(10^6.23)); label("Log baseline circulating neutrophil count Ncirc,T0 (cells/mL)")       # Table 1: Ncirc,T0 = 6.23 log10 N/mL (Fixed)
     lmtt <- fixed(log(37.7)); label("Log neutrophil maturation mean transit time MTT (h)")                      # Table 1: MTT = 37.7 h (Fixed)
-    lgamma <- fixed(log(0.149)); label("Log feedback exponent on (Ncirc,T0 / Ncirc) (unitless)")               # Supplementary text 1: dNprol/dt feedback exponent 0.149
+    lpow_feedback <- fixed(log(0.149)); label("Log feedback exponent on (Ncirc,T0 / Ncirc) (unitless)")               # Supplementary text 1: dNprol/dt feedback exponent 0.149
     lnamp <- fixed(log(44.2)); label("Log amplitude of the post-infection neutrophil recruitment surge Namp (unitless)") # Table 1: Namp = 44.2 (Fixed)
     lnt0 <- fixed(log(50.5)); label("Log time after infection of the recruitment surge peak NT0 (h)")          # Table 1: NT0 = 50.5 h (Fixed)
     lnsw <- fixed(log(28.2)); label("Log width of the recruitment surge NSW (h)")                              # Table 1: NSW = 28.2 h (Fixed)
@@ -241,7 +241,7 @@ Saporta_2026_afabicin_invitro_mouse <- function() {
 
     circ0 <- exp(lcirc0)
     ktr <- 4 / exp(lmtt)
-    gamma <- exp(lgamma)
+    pow_feedback <- exp(lpow_feedback)
     namp <- exp(lnamp)
     nt0 <- exp(lnt0)
     nsw <- exp(lnsw)
@@ -279,7 +279,7 @@ Saporta_2026_afabicin_invitro_mouse <- function() {
     # ---- 5. Neutrophil dynamics (Supplementary text 1, Eq 1) ---------------
     # Model time is the time since infection, so the surge starts at t = 0
     # (Figure S1: 'The surge begins at time of infection').
-    d/dt(prol) <- -ktr * prol + ktr * prol * (circ0 / circ)^gamma
+    d/dt(prol) <- -ktr * prol + ktr * prol * (circ0 / circ)^pow_feedback
     d/dt(transit1) <- -ktr * transit1 + ktr * prol
     d/dt(transit2) <- -ktr * transit2 + ktr * transit1
     d/dt(transit3) <- -ktr * transit3 + ktr * transit2

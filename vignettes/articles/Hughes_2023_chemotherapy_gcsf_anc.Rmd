@@ -83,7 +83,7 @@ model uses those digits.
 | `lfdepot`, `cov_peg_fdepot` | 1; x 0.646 for pegfilgrastim, fixed | Table 2; Appendix S2 `F7 = 0.646 ** PEG` |
 | `lslope` | 106.682 | Appendix S2 THETA(3); Table 2 SLOPE = 107 |
 | `lmtt` | 126.246 h | Appendix S2 THETA(4); Table 2 MTT = 126 h |
-| `lgamma` | 0.16, fixed | Table 2 (Kloft 2006 mean); Appendix S2 THETA(5) |
+| `lpow_feedback` | 0.16, fixed | Table 2 (Kloft 2006 mean); Appendix S2 THETA(5) |
 | `lstm1` (ST1) | 0.960093 | Appendix S2 THETA(20); Table 2 ST1 = 0.960 |
 | `lstm2` (ST2) | 0.701233 | Appendix S2 THETA(21); Table 2 ST2 = 0.701 |
 | `cov_age_slope` | 0.751727 on (AGE / 57.2) | Appendix S2 THETA(27); Table 2 Sage |

@@ -122,7 +122,7 @@ Chen_2014_nab_paclitaxel <- function() {
     lmtt    <- log(117);     label("MTT: mean transit time Prol->Circ (h)")                                # Table 2: MTT = 117 h (95% CI 109-125; RSE 3.4%)
     lslope  <- log(0.00253); label("Slope: linear drug-effect slope on proliferation (1/(ng/mL))")          # Table 2: Slope = 0.00253 ng/mL^-1 (95% CI 0.00216-0.00290; RSE 7.47%)
     lrbase   <- log(4.28);    label("BASE: baseline circulating ANC (10^9 cells/L)")                        # Table 2: Baseline ANC = 4.28 x 10^9/L (95% CI 3.94-4.62; RSE 4.09%)
-    lgamma  <- log(0.187);   label("gamma: feedback exponent on (BASE / Circ) (unitless)")                 # Table 2: Feedback parameter = 0.187 (95% CI 0.171-0.203; RSE 4.44%)
+    lpow_feedback  <- log(0.187);   label("gamma: feedback exponent on (BASE / Circ) (unitless)")                 # Table 2: Feedback parameter = 0.187 (95% CI 0.171-0.203; RSE 4.44%)
 
     # ---- Covariate effects on PD ----
     # Age on Slope: dichotomous AGE >= 65 indicator, multiplicative form
@@ -199,7 +199,7 @@ Chen_2014_nab_paclitaxel <- function() {
     mtt   <- exp(lmtt   + etalmtt)
     slope <- exp(lslope + etalslope) * (1 + cov_age_slope * age_gte65)
     rbase  <- exp(lrbase  + etalrbase)  * (alb_gdL / 4.0)^cov_alb_rbase
-    gamma <- exp(lgamma)
+    pow_feedback <- exp(lpow_feedback)
 
     # Transit-rate constant for the Friberg chain: KTR = (n + 1) / MTT with n = 3
     ktr <- 4 / mtt
@@ -210,7 +210,7 @@ Chen_2014_nab_paclitaxel <- function() {
     edrug <- slope * Cc
 
     # Feedback from circulating cells (Friberg 2002 form)
-    feedback <- (rbase / circ)^gamma
+    feedback <- (rbase / circ)^pow_feedback
 
     # ---- PD ODE system (Friberg 2002 myelosuppression chain) ----
     # precursor1 = Prol (proliferating pool); precursor2..4 = M1..M3 (maturation chain).

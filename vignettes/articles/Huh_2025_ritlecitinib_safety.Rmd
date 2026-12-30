@@ -85,7 +85,7 @@ below collect them.
 | `cov_age_circ0` | -0.153 (power of AGE/45) | Table 2; Results equation circ0 = pop x (Age/45)^-0.153 |
 | `cov_sexf_circ0` | 0.0609 | Table 2 'Effect of Female on Circ 0'; Results '6% higher' |
 | `lmtt` | 3.12 days | Table 2 'MTT' |
-| `lgamma` | 0.0154 | Table 2 'gamma' |
+| `lpow_feedback` | 0.0154 | Table 2 'gamma' |
 | `lemax` | 1 (fixed) | Table 2 'E max 1 fix' |
 | `cov_circ0_emax` | -1.6 | Table 2; Results Emax = pop Emax x (circ0/pop circ0)^-1.6 |
 | `lec50` | 25,800 ng/mL | Table 2 'EC 50' |

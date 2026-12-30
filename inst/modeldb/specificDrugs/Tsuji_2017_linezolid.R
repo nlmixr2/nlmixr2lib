@@ -162,7 +162,7 @@ Tsuji_2017_linezolid <- function() {
     )
   )
 
-  paper_specific_parameters <- c("gamma_pd", "lpltzero")
+  paper_specific_parameters <- c("lpltzero")
 
   ini({
     # PK structural parameters - reference 70 kg, age 69 years (cohort median),
@@ -190,7 +190,7 @@ Tsuji_2017_linezolid <- function() {
 
     # PD structural parameters (Friberg-style turnover; Tsuji 2017 Table 2).
     lmtt     <- log(113);     label("Mean transit time MTT; Ntr = 3, Ktr = 4/MTT (h)") # Tsuji 2017 Table 2 (MTT)
-    gamma_pd <- -0.187;       label("Empirical feedback exponent gamma (unitless)")  # Tsuji 2017 Table 2 (gamma)
+    pow_feedback_pd <- -0.187;       label("Empirical feedback exponent gamma (unitless)")  # Tsuji 2017 Table 2 (gamma)
     lpltzero <- log(206000);  label("Baseline circulating platelet count (cells/uL)") # Tsuji 2017 Table 2 (PLTZERO)
     lslope   <- log(0.00566); label("PDI linear slope on total Cc (1/(mg/L))")       # Tsuji 2017 Table 2 (SLOPE)
     lsmax    <- log(2.55);    label("PDS maximum stimulation Emax (unitless)")      # Tsuji 2017 Table 2 (SMAX)
@@ -211,7 +211,7 @@ Tsuji_2017_linezolid <- function() {
     etalvp     ~ 0.0025  # Tsuji 2017 Table 2 (BSV VP  = 0.050; omega^2 = 0.050^2)
     etalq      ~ 3.3197  # Tsuji 2017 Table 2 (BSV Q   = 1.822; omega^2 = 1.822^2)
     etalmtt    ~ 0.0571  # Tsuji 2017 Table 2 (BSV MTT = 0.239; omega^2 = 0.239^2)
-    etagamma_pd ~ 0.0942 # Tsuji 2017 Table 2 (BSV gamma = 0.307; omega^2 = 0.307^2)
+    etapow_feedback_pd ~ 0.0942 # Tsuji 2017 Table 2 (BSV gamma = 0.307; omega^2 = 0.307^2)
     etalpltzero ~ 0.3249 # Tsuji 2017 Table 2 (BSV PLTZERO = 0.570; omega^2 = 0.570^2)
     etalslope  ~ 0.2237  # Tsuji 2017 Table 2 (BSV SLOPE = 0.473; omega^2 = 0.473^2)
 
@@ -265,7 +265,7 @@ Tsuji_2017_linezolid <- function() {
     # across individuals by using a multiplicative log-normal eta on |gamma|;
     # additive iiv would let some subjects flip the feedback direction, which is
     # not physiologically meaningful. See vignette Errata.
-    gamma   <- gamma_pd * exp(etagamma_pd)
+    pow_feedback   <- pow_feedback_pd * exp(etapow_feedback_pd)
     pltzero <- exp(lpltzero + etalpltzero)
     slope   <- exp(lslope   + etalslope)         # PDI linear slope on total Cc
     smax    <- exp(lsmax)                        # PDS Emax (no IIV per paper)
@@ -298,7 +298,7 @@ Tsuji_2017_linezolid <- function() {
     # formation) when circ < PLTZERO, i.e., compensatory feedback to platelet
     # depletion. Note that Friberg 2002 uses the inverse ratio with positive
     # gamma; the two parametrizations are mathematically equivalent.
-    fback <- (circ / pltzero)^gamma
+    fback <- (circ / pltzero)^pow_feedback
 
     # Friberg-style turnover chain (compartment names match Friberg_2002_paclitaxel):
     # precursor1 = proliferating-platelet (PLTFORM) compartment; precursor2..4 =

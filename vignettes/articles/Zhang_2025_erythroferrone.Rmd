@@ -151,7 +151,7 @@ recorded in the Errata.
 | `slope` (CIA, paper `Kcarb`) | mL/ug | `slope * Cc_carb` must be dimensionless inside `(1 - slope * Cc_carb)`; Table 2 prints "h-1", which cannot be right |
 | `precursor1` ... `erythrocytes` | 1e12 cells/L | same scale as `RBC0` |
 | `t_precursor_lifespan`, `mtt_rbc`, `mtt` | h | lifespans / mean transit time |
-| `gamma` | unitless | exponent on `(rbc0 / erythrocytes)` |
+| `pow_feedback` | unitless | exponent on `(rbc0 / erythrocytes)` |
 | `mch` | pg/cell | `hb = mch * erythrocytes / 10` gives g/dL |
 | `erfe_base`, `erfe_induced`, `transit1`, `transit2`, `erfe` | ng/mL | ERFE concentration scale |
 | `kout`, `ktr` | 1/h | first-order rate constants |
@@ -834,6 +834,6 @@ the maintainer's consideration and deliberately **not** made here:
 Everything else uses existing canonical names: `central` / `peripheral1`
 (rHuEPO), `precursor1` ... `precursor4`, `erythrocytes`, `transit1` /
 `transit2`, `hb`, and the parameter canonicals `lvmax` / `lkm` / `lvc` /
-`lkel` / `lk12` / `lk21` / `lmtt` / `lt_precursor_lifespan` / `lgamma` / `lrbase_rbc` /
+`lkel` / `lk12` / `lk21` / `lmtt` / `lt_precursor_lifespan` / `lpow_feedback` / `lrbase_rbc` /
 `lslope` / `lkin`-family `lkout` / `lktr` / `lemax` / `lec50` and the circadian
 trio `lrbase_erfe` / `lra` / `ltacro`.

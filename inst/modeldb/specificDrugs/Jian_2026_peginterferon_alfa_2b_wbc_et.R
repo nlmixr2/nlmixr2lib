@@ -112,7 +112,7 @@ Jian_2026_peginterferon_alfa_2b_wbc_et <- function() {
     # parameter is the CHB estimate (Table 2).
     lrbase <- log(8.74); label("Baseline white-blood-cell count WBC0, ET real-world median (10^9/L)") # Jian 2026 Results 'Extrapolation of the PK/PD relationship': ET median WBC 8.74 x10^9/L (Table 1 prints the RWD median as 8.71; the Results value used in the extrapolation is taken); replaces the CHB Table 2 WBC0 of 5.25
     lmtt <- log(212); label("Mean transit time MTT = 4 / ktr (h)") # Jian 2026 Table 2 WBC model: MTT = 212 h (RSE 8.1%; bootstrap median 212, 95% CI 188-241)
-    lgamma <- fixed(log(0.16)); label("Feedback exponent gamma on (WBC0 / WBC) (unitless)") # Jian 2026 Table 2 WBC model: gamma = 0.16 fixed (footnote a: fixed from literature, refs 25-26)
+    lpow_feedback <- fixed(log(0.16)); label("Feedback exponent gamma on (WBC0 / WBC) (unitless)") # Jian 2026 Table 2 WBC model: gamma = 0.16 fixed (footnote a: fixed from literature, refs 25-26)
     lemax <- log(0.0952); label("Maximum fractional inhibition of stem-cell proliferation Emax (unitless)") # Jian 2026 Table 2 WBC model: Emax = 0.0952 (RSE 9.1%; bootstrap median 0.0962, 95% CI 0.0847-0.113)
     lec50 <- log(1940); label("Total Pegbing concentration at half-maximal inhibition EC50 (pg/mL)") # Jian 2026 Table 2 WBC model: EC50 = 1,940 pg/mL (RSE 35.3%; bootstrap median 2,048, 95% CI 1,142-3,521)
 
@@ -164,7 +164,7 @@ Jian_2026_peginterferon_alfa_2b_wbc_et <- function() {
     # ================= WBC layer (Jian 2026 Supplementary Method 1) ======
     rbase <- exp(lrbase + etalrbase)
     mtt <- exp(lmtt)
-    gamma <- exp(lgamma)
+    pow_feedback <- exp(lpow_feedback)
     emax <- exp(lemax)
     ec50 <- exp(lec50 + etalec50)
 
@@ -179,7 +179,7 @@ Jian_2026_peginterferon_alfa_2b_wbc_et <- function() {
     edrug <- 1 - emax * cpg / (ec50 + cpg)
 
     # Eqs. 1-5 (Eq. 5 prints dPLT/dt on the left for the Circ state).
-    d/dt(prol) <- ktr * prol * (rbase / circ)^gamma * edrug - ktr * prol
+    d/dt(prol) <- ktr * prol * (rbase / circ)^pow_feedback * edrug - ktr * prol
     d/dt(transit1) <- ktr * (prol - transit1)
     d/dt(transit2) <- ktr * (transit1 - transit2)
     d/dt(transit3) <- ktr * (transit2 - transit3)

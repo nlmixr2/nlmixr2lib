@@ -91,11 +91,11 @@ Lignet et al. (2022).
 | `lvp` (`V2/BSA`, fixed) | Both | `log(31.2)` (31.2 L/m^2) | Table 1; scaled from Hanley 2017 Table S1 (`32.5 * 1.62 / 1.30^2 = 31.15`) |
 | `lq2` (`Q3/BSA`, fixed) | Both | `log(25.5)` (25.5 L/h/m^2) | Table 1; scaled from Hanley 2017 Table S1 (`26.6 * 1.62 / 1.30^2 = 25.50`) |
 | `lvp2` (`V3/BSA`, fixed) | Both | `log(934.6)` (934.6 L/m^2) | Table 1; scaled from Hanley 2017 Table S1 (`975 * 1.62 / 1.30^2 = 934.6`) |
-| `lgamma` (`gamma`) | Myelosuppression | `log(0.38)` (0.38; 11.5% CV) | Table 2, Myelosuppression effect / Bortezomib |
+| `lpow_feedback` (`pow_feedback`) | Myelosuppression | `log(0.38)` (0.38; 11.5% CV) | Table 2, Myelosuppression effect / Bortezomib |
 | `lmtt` (`MTT`) | Myelosuppression | `log(99)` (99 h; 7.6% CV) | Table 2, Myelosuppression effect / Bortezomib |
 | `lrbase` (`Circ0`) | Myelosuppression | `log(171)` (171 x 10^9/L; 4.5% CV) | Table 2, Myelosuppression effect / Bortezomib |
 | `lslope` (`Slope`) | Myelosuppression | `log(0.07)` (0.07 mL/ng; 11.2% CV) | Table 2, Myelosuppression effect / Bortezomib; units verified vs Fig 3 |
-| `lgamma` (`gamma`) | Platelet budding | `log(0.16)` (0.16; 0% CV) | Table 2, Inhibition of platelet budding / Bortezomib; Table S2 AIC = 5 params |
+| `lpow_feedback` (`pow_feedback`) | Platelet budding | `log(0.16)` (0.16; 0% CV) | Table 2, Inhibition of platelet budding / Bortezomib; Table S2 AIC = 5 params |
 | `lmtt` (`MTT`) | Platelet budding | `log(846)` (846 h; 13.3% CV) | Table 2, Inhibition of platelet budding / Bortezomib |
 | `lrbase` (`Circ0`) | Platelet budding | `log(135)` (135 x 10^9/L; 3.6% CV) | Table 2, Inhibition of platelet budding / Bortezomib |
 | `lslope` (`Slope`) | Platelet budding | `log(0.5)` (0.5 mL/ng; 6.6% CV) | Table 2, Inhibition of platelet budding / Bortezomib; units verified vs Fig 3 |
@@ -693,7 +693,7 @@ as.data.frame(nca_c3$result) |>
     57(5):663-677; doi:10.1002/jcph.850), whose parameters are not reproduced
     in Lignet et al. (2022) and which is not yet packaged in `nlmixr2lib`. In
     addition, Table 2 prints carfilzomib IIV values (`[53.3]`% and `[48.8]`%) on
-    the `gamma` row whereas the Results text states that IIV was placed on the
+    the `pow_feedback` row whereas the Results text states that IIV was placed on the
     initial platelet count (`Circ0`), consistent with the spread of individual
     baseline platelet counts in Figure 3 (bottom row).
 * **Unreported residual error**: Neither the main article nor Supplements 1-2
@@ -706,11 +706,11 @@ as.data.frame(nca_c3$result) |>
 * **Estimated status of `gamma = 0.16 (0)` in the platelet-budding model**:
   Table 2 reports `0.16 (0)` (0% CV) with no explicit fixed indicator, while
   Supplement 2 Table S2 reports `-2LL = 2003` and `AIC = 2013` (5 estimated
-  parameters, identical to the myelosuppression fit). `lgamma` is therefore
+  parameters, identical to the myelosuppression fit). `lpow_feedback` is therefore
   encoded as estimated rather than `fixed()`, noting that 0% CV suggests a
   boundary estimate in Phoenix WinNonLin 6.4.
 * **Steady-state rate constraint and unclamped linear drug effect**: Table 2
-  tabulates only `gamma`, `MTT`, `Circ0`, and `Slope`, implying the standard
+  tabulates only `pow_feedback`, `MTT`, `Circ0`, and `Slope`, implying the standard
   Friberg steady-state identity `Kprol = Kcirc = Ktr = 4 / MTT`. Numerical
   verification against Figure 3 (top row) confirms both that `Slope` is in
   `mL/ng` (`1 / (ng/mL)`) and that the literal unclamped `(1 - Slope * Cc)` of

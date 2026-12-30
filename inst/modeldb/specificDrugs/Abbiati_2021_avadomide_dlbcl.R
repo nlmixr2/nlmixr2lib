@@ -126,7 +126,7 @@ Abbiati_2021_avadomide_dlbcl <- function() {
     # -----------------------------------------------------------------------
     # Neutrophil life-cycle model (Eqs. 1-8) -- Table I, DLBCL column
     # -----------------------------------------------------------------------
-    lgamma <- log(0.01); label("Exponent of the proliferation feedback on transit-2 level (unitless)") # Table I, gamma = 0.01 (DLBCL, regressed)
+    lpow_feedback <- log(0.01); label("Exponent of the proliferation feedback on transit-2 level (unitless)") # Table I, gamma = 0.01 (DLBCL, regressed)
     lbeta <- fixed(log(20)); label("Exponent of the marrow-egress feedback on circulating ANC (unitless)") # Table I, beta = 20 (type A)
     # Baseline ANC is patient-specific: Table I prints 4.5E9 cell/L as an
     # example typical value and the virtual patients draw it from the
@@ -151,7 +151,7 @@ Abbiati_2021_avadomide_dlbcl <- function() {
 
     ec50 <- exp(lec50)
     hill <- exp(lhill)
-    gamma <- exp(lgamma)
+    pow_feedback <- exp(lpow_feedback)
     beta <- exp(lbeta)
     circ0 <- exp(lcirc0)
     thalf_circ <- exp(lthalf_circ)
@@ -197,7 +197,7 @@ Abbiati_2021_avadomide_dlbcl <- function() {
     # -----------------------------------------------------------------------
     # Neutrophil life cycle (Eqs. 1-8)
     # -----------------------------------------------------------------------
-    fb_prol <- (tran0 / transit2)^gamma # Eq. 7, feedback proliferation
+    fb_prol <- (tran0 / transit2)^pow_feedback # Eq. 7, feedback proliferation
     # With beta = 20 the egress feedback makes the system extremely stiff once
     # the ANC falls well below baseline: (circ0 / circ)^beta can reach ~1e14
     # and the reservoir is emptied to ~1e-14. The default liblsoda solver can

@@ -30,8 +30,6 @@ VeraYunca_2022_rhPBGD_mouse_qsp <- function() {
   # where `vCc_phe = 0.78 L/kg` directly yields plasma concentration in mg/L.
   paper_specific_parameters <- c(
     "vCc_phe",
-    "gamma_heme",
-    "gamma_pbgd",
     "gamma_ala",
     "gamma_pbg",
     "gamma_tpor",
@@ -286,11 +284,11 @@ VeraYunca_2022_rhPBGD_mouse_qsp <- function() {
     label("Hepatic heme-pathway turnover rate constant Kenz (1/h)")
     # Table 2, row 'Kenz': 0.47 h^-1 (95% CI 0.37-0.59).
 
-    gamma_heme <- 8.08e-2
+    pow_feedback_heme <- 8.08e-2
     label("Exponent modulating hepatic heme negative feedback on ALA synthesis (unitless)")
     # Table 2, row 'gamma_Heme': 8.08e-2 (95% CI 2.42e-2 to 0.16).
 
-    gamma_pbgd <- 0.73
+    pow_feedback_pbgd <- 0.73
     label("Exponent modulating hepatic PBG feedback on ALA-to-PBG transit (unitless)")
     # Table 2, row 'gamma_PBGD': 0.73 (95% CI 0.64-0.85).
 
@@ -444,8 +442,8 @@ VeraYunca_2022_rhPBGD_mouse_qsp <- function() {
     e_pbgd_l <- 1 + theta_pbgd_l * s_sl * (Cc + effect)
     f_por1 <- 1 / (e_pbgd_l + theta_por1_0)
 
-    fdbk_heme <- (h_heme_0 / h_heme)^gamma_heme
-    fdbk_pbg <- (h_pbg_0 / h_pbg)^gamma_pbgd
+    fdbk_heme <- (h_heme_0 / h_heme)^pow_feedback_heme
+    fdbk_pbg <- (h_pbg_0 / h_pbg)^pow_feedback_pbgd
     mm_pbgd <- vmax / (km + h_pbg)
 
     d/dt(h_ala) <- kenz * fdbk_heme * (1 + theta_phe_ala * Cc_phe) -

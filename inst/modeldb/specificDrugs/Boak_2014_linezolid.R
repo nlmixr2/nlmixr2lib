@@ -216,7 +216,7 @@ Boak_2014_linezolid <- function() {
     lec50       <- log(8.06)   ; label("IC50 for inhibition of precursor synthesis (Imax fixed to 1) (mg/L)")                          # Boak 2014 Table 2 (IC50)
     lmtt_pre    <- log(7.68)   ; label("Mean transit time for the 15-compartment precursor chain MTT_Pre; ktr = 15/MTT_Pre (day)")    # Boak 2014 Table 2 (MTT_Pre)
     lmtt_pl     <- log(6.80)   ; label("Mean life span for the 15-compartment platelet chain MTT_PL; kout = 15/MTT_PL (day)")         # Boak 2014 Table 2 (MTT_PL)
-    lgamma      <- log(1.02)   ; label("Feedback exponent gamma in (Base_PL/PL)^gamma stimulation of precursor synthesis (unitless)")  # Boak 2014 Table 2 (gamma)
+    lpow_feedback      <- log(1.02)   ; label("Feedback exponent gamma in (Base_PL/PL)^gamma stimulation of precursor synthesis (unitless)")  # Boak 2014 Table 2 (gamma)
 
     # F_Ini_Pre and F_Ini_PL scale the initial precursor and platelet pools
     # away from steady state at time zero. Typical values are fixed at 1
@@ -246,7 +246,7 @@ Boak_2014_linezolid <- function() {
     etalec50       ~ 1.01^2  # IC50         CV = 1.01
     etalmtt_pre    ~ 0.347^2  # MTT_Pre      CV = 0.347
     etalmtt_pl     ~ 0.203^2  # MTT_PL       CV = 0.203
-    etalgamma      ~ fixed(0.15^2)  # gamma CV = 0.15
+    etalpow_feedback      ~ fixed(0.15^2)  # gamma CV = 0.15
     etalfini_pre   ~ 0.215^2  # F_Ini_Pre    CV = 0.215
     etalfini_pl    ~ 0.236^2  # F_Ini_PL     CV = 0.236
 
@@ -288,7 +288,7 @@ Boak_2014_linezolid <- function() {
     ec50     <- exp(lec50 + etalec50)                # IC50 for inhibition of precursor synthesis (mg/L)
     mtt_pre  <- exp(lmtt_pre + etalmtt_pre)          # days
     mtt_pl   <- exp(lmtt_pl  + etalmtt_pl)           # days
-    gamma    <- exp(lgamma + etalgamma)              # feedback exponent (unitless)
+    pow_feedback    <- exp(lpow_feedback + etalpow_feedback)              # feedback exponent (unitless)
     fini_pre <- exp(lfini_pre + etalfini_pre)        # initial-condition scale factor for precursors
     fini_pl  <- exp(lfini_pl  + etalfini_pl)         # initial-condition scale factor for platelets
 
@@ -312,7 +312,7 @@ Boak_2014_linezolid <- function() {
     # ---- Feedback stimulation of precursor synthesis (Boak 2014 Eq 7) ----
     # Stim_feedback = (Base_PL / PL)^gamma; when PL < Base_PL and gamma > 0,
     # Stim_feedback > 1 and stimulates precursor synthesis.
-    stim_fb <- (rbase / plt)^gamma
+    stim_fb <- (rbase / plt)^pow_feedback
 
     # ---- Concentration in central compartment ----
     Cc <- central / vc

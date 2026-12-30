@@ -90,7 +90,7 @@ fulvestrant in 33.6% and another agent in 9.8% of the popPK cohort (Table 2).
 | `lcirc0` | 2.92 G/L | Table 4, final model |
 | `lslope` | 0.0011 L/ug | Table 4 |
 | `lmtt` | 5.29 days (126.96 h) | Table 4 |
-| `lgamma` | 0.103 | Table 4 |
+| `lpow_feedback` | 0.103 | Table 4 |
 | `cov_age_circ0`, centring value | 0.465, 63.7 years | Table 4 |
 | `etalcirc0`, `etalslope`, `etalmtt` | 29.6%, 28.8%, 17.9% CV | Table 4 |
 | `expSd_ANC` (additive on log ANC) | 0.34 | Table 4; Section 2.4 |

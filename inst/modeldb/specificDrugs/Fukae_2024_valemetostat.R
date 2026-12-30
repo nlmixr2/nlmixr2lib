@@ -293,7 +293,7 @@ Fukae_2024_valemetostat <- function() {
     # ==================================================================
     lrbase <- log(197)   ; label("Baseline circulating platelet count BASE (10^9/L)")                 # Table 2, 'BASE' = 197, RSE 7.61%
     lmtt   <- log(134)   ; label("Mean maturation time TMMTP = (NT+1)/KTR with NT = 3 (h)")           # Table 2, 'TMMTP' = 134, RSE 4.23%
-    lgamma <- log(0.144) ; label("Rebound-feedback exponent GAMP on (BASE/circ) (unitless)")          # Table 2, 'GAMP' = 0.144, RSE 12.8%
+    lpow_feedback <- log(0.144) ; label("Rebound-feedback exponent GAMP on (BASE/circ) (unitless)")          # Table 2, 'GAMP' = 0.144, RSE 12.8%
 
     # Two distinct sigmoidal inhibition functions (Emax implicitly 1).
     lec50_effect  <- log(81.5) ; label("Unbound effect-compartment concentration for 50% inhibition of prol1, EC50effect (ng/mL)") # Table 2, 'EC50effect' = 81.5, RSE 23.4%
@@ -320,7 +320,7 @@ Fukae_2024_valemetostat <- function() {
     # 44.8%, 0.863 -> 117%, 0.334 -> 63.0%) and the printed correlations
     # Corr = cov/sqrt(var1*var2) (0.0664 -> 0.167, -0.0651 -> -0.264,
     # -0.332 -> -0.619). Block order: BASE, EC50central, GAMP.
-    etalrbase + etalec50_central + etalgamma ~ c(
+    etalrbase + etalec50_central + etalpow_feedback ~ c(
       0.183,
       0.0664, 0.863,
       -0.0651, -0.332, 0.334
@@ -399,7 +399,7 @@ Fukae_2024_valemetostat <- function() {
       (1 + (cov_nonasian_rbase - 1) * (1 - RACE_ASIAN)) *
       (1 + (cov_ecog_ge1_rbase - 1) * ECOG_GE1)
     mtt         <- exp(lmtt)
-    gamma       <- exp(lgamma + etalgamma)
+    pow_feedback       <- exp(lpow_feedback + etalpow_feedback)
     ec50_effect  <- exp(lec50_effect)
     ec50_central <- exp(lec50_central + etalec50_central)
     ke0         <- exp(lke0)
@@ -421,7 +421,7 @@ Fukae_2024_valemetostat <- function() {
     }
 
     # Rebound feedback on both proliferating pools.
-    fbpp <- (rbase / circ)^gamma
+    fbpp <- (rbase / circ)^pow_feedback
 
     # ---- 8. Platelet ODE system (Data S1 $DES, NCOMP=11) ----------------
     d/dt(prol1)    <- ktr * prol1 * (1 - e1) * fbpp - ktr * prol1

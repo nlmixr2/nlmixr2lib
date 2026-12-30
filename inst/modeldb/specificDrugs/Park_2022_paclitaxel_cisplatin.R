@@ -168,7 +168,7 @@ Park_2022_paclitaxel_cisplatin <- function() {
     lmtt <- log(4.64)
     label("Baseline mean transit time MTT = 4 / Ktr0 (day)") # Table 2: MTT = 4.64 D (RSE 3.3%; bootstrap median 4.69, 95% CI 4.44-5.08)
 
-    lgamma <- log(0.188)
+    lpow_feedback <- log(0.188)
     label("Feedback exponent gamma on (Circ0 / Circ) (unitless)") # Table 2: gamma = 0.188 (RSE 6.4%; bootstrap median 0.193, 95% CI 0.173-0.214)
 
     # K-PD drug-effect parameters (Table 2, Final model; Equations 8-9, 11, 19)
@@ -218,7 +218,7 @@ Park_2022_paclitaxel_cisplatin <- function() {
     # 1. Individual structural and K-PD parameters (Equations 1-9, 19)
     rbase <- exp(lrbase + etalrbase)
     mtt <- exp(lmtt + etalmtt)
-    gamma <- exp(lgamma)
+    pow_feedback <- exp(lpow_feedback)
     edk50 <- exp(ledk50 + etaledk50) *
       (1 + cov_sexf_edk50 * SEXF) *
       (1 + cov_dis_diab_edk50 * DIS_DIAB)
@@ -247,7 +247,7 @@ Park_2022_paclitaxel_cisplatin <- function() {
     edrug <- 1 - u_drug / (1 + u_drug)
 
     # 4. Semi-mechanistic Friberg myelosuppression ODEs (Equations 1-5)
-    d/dt(prol) <- kprol * prol * edrug * (rbase / circ)^gamma - ktr * prol
+    d/dt(prol) <- kprol * prol * edrug * (rbase / circ)^pow_feedback - ktr * prol
     d/dt(transit1) <- ktr * (prol - transit1)
     d/dt(transit2) <- ktr * (transit1 - transit2)
     d/dt(transit3) <- ktr * (transit2 - transit3)

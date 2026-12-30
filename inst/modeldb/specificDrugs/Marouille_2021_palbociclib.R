@@ -117,7 +117,7 @@ Marouille_2021_palbociclib <- function() {
     lcirc0 <- log(2.92); label("Base: baseline circulating neutrophil count at age 63.7 years (10^9/L)") # Table 4: Base = 2.92 G/L (RSE 3.55%)
     lslope <- log(0.0011); label("Slope: linear palbociclib effect on proliferation (L/ug)") # Table 4: Slope = 0.0011 L/ug (RSE 6.46%)
     lmtt <- log(5.29 * 24); label("MTT: mean transit time through the maturation chain (h)") # Table 4: MTT = 5.29 days (RSE 4.93%) = 126.96 h
-    lgamma <- log(0.103); label("gamma: feedback exponent on (Base / ANC) (unitless)") # Table 4: Gamma = 0.103 (RSE 7.01%); the Abstract and Discussion quote 0.102
+    lpow_feedback <- log(0.103); label("gamma: feedback exponent on (Base / ANC) (unitless)") # Table 4: Gamma = 0.103 (RSE 7.01%); the Abstract and Discussion quote 0.102
     cov_age_circ0 <- 0.465; label("Exponent of the (AGE / 63.7 years) power effect on Base (unitless)") # Table 4: 'Age on Base (med = 63.7 years)' = 0.465 (RSE 34.00%)
 
     # ---- Inter-individual variability ----
@@ -153,14 +153,14 @@ Marouille_2021_palbociclib <- function() {
     circ0 <- exp(lcirc0 + etalcirc0) * (AGE / 63.7)^cov_age_circ0
     slope <- exp(lslope + etalslope)
     mtt <- exp(lmtt + etalmtt)
-    gamma <- exp(lgamma)
+    pow_feedback <- exp(lpow_feedback)
     # Section 2.4: ktr = (3 + 1) / MTT and kprol = ktr = kcirc.
     ktr <- 4 / mtt
 
     # ---- 4. Friberg myelosuppression chain (Figure 1) ----
     # Linear drug effect E_D = C * Slope on proliferation; feedback (CIRC0 / CIRCt)^gamma.
     edrug <- slope * Cc
-    feed <- (circ0 / circ)^gamma
+    feed <- (circ0 / circ)^pow_feedback
     d/dt(prol) <- ktr * prol * (1 - edrug) * feed - ktr * prol
     d/dt(transit1) <- ktr * prol - ktr * transit1
     d/dt(transit2) <- ktr * transit1 - ktr * transit2

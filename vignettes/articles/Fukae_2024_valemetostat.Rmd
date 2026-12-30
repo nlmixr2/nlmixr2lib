@@ -69,7 +69,7 @@ comment beside each `ini()` entry.
 | `cov_study_u106_vc` (V2, V3, V4) | 1.29 | Table 2 'Vx/F1 ~ U106' |
 | binding `Cu = 0.5(Ctot - RMAX - KD) + 0.5*sqrt(...)` | n/a | Data S1 PK equations / $DES |
 | `lrbase` (BASE) | 197 x 10^9/L | Table 2 structural PKPD |
-| `lmtt` (TMMTP), `lgamma` (GAMP) | 134 h, 0.144 | Table 2 structural PKPD |
+| `lmtt` (TMMTP), `lpow_feedback` (GAMP) | 134 h, 0.144 | Table 2 structural PKPD |
 | `lec50_effect` / `hill_effect` (EC50effect, GAM1) | 81.5 ng/mL, 0.846 | Table 2 structural PKPD |
 | `lec50_central` / `hill_central` (EC50central, GAM2) | 115 ng/mL, 2.00 | Table 2 structural PKPD |
 | `fprol2` (TRATIO) | 0.436 | Table 2 structural PKPD |

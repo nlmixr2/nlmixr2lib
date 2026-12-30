@@ -142,7 +142,7 @@ Khosravan_2016_sunitinib_lymphocytes <- function() {
     lrbase <- log(1.51); label("Baseline lymphocyte count BASE (10^9/L)") # Table 3 Lymphocyte 'BASE, 10^9/L' = 1.51 (1.44-1.58); Eq. 14
     lmtt <- log(243); label("Mean transit time MTT from proliferation to circulation (h)") # Table 3 Lymphocyte 'MTT, h' = 243 (226-260); Eq. 15
     lslope <- log(0.000687); label("Linear sunitinib effect KPD on proliferation (mL/ng)") # Table 3 Lymphocyte 'KPD, mL/ng' = 0.000687 (0.000603-0.000771); Eq. 16
-    lgamma <- log(0.200); label("Feedback exponent POW on (BASE / circ) (unitless)") # Table 3 Lymphocyte 'POW' = 0.200 (0.183-0.217)
+    lpow_feedback <- log(0.200); label("Feedback exponent POW on (BASE / circ) (unitless)") # Table 3 Lymphocyte 'POW' = 0.200 (0.183-0.217)
 
     cov_ecog_ge1_rbase <- -0.121; label("Fractional change in baseline lymphocytes for ECOG PS >= 1 (unitless)") # Table 3 Lymphocyte 'BEC on BASE' = -0.121 (-0.180 to -0.0620); Eq. 14
     cov_race_asian_mtt <- -0.398; label("Fractional change in lymphocyte MTT for Asian race (unitless)") # Table 3 Lymphocyte 'RAC on MTT' = -0.398 (-0.457 to -0.339); Eq. 15
@@ -187,13 +187,13 @@ Khosravan_2016_sunitinib_lymphocytes <- function() {
     # ---- PD: transit compartments in series with feedback loop (Fig. 5A; Eqs. 14-16) ----
     rbase <- exp(lrbase + etalrbase) * (1 + cov_ecog_ge1_rbase * ECOG_GE1)
     mtt <- exp(lmtt + etalmtt) * (1 + cov_race_asian_mtt * RACE_ASIAN)
-    gamma <- exp(lgamma)
+    pow_feedback <- exp(lpow_feedback)
     ktr <- 4 / mtt
     slope <- exp(lslope + etalslope) * (1 + cov_regi_cdd_slope * REGI_CDD)
 
     cc_pos <- max(Cc, 0)
     edrug <- slope * cc_pos
-    feed <- (rbase / circ)^gamma
+    feed <- (rbase / circ)^pow_feedback
 
     d/dt(prol) <- ktr * prol * (1 - edrug) * feed - ktr * prol
     d/dt(transit1) <- ktr * prol - ktr * transit1

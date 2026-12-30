@@ -121,7 +121,7 @@ Jost_2020_mercaptopurine <- function() {
     label("ktr: transit rate through the maturation chain; = kprol (1/day)")       # Jost 2020 Table 5 in-sample: ktr = 0.148 1/day (RSE 0.4%)
     lslope     <- log(0.242)
     label("slope: linear drug-effect coefficient on 6-TGN concentration (L/mg)")   # Jost 2020 Table 5 in-sample: slope = 0.242 (RSE 0.2%)
-    lgamma     <- log(0.769)
+    lpow_feedback     <- log(0.769)
     label("gamma: exponent of the (Base / ANC) rebound-feedback term (unitless)")  # Jost 2020 Table 5 in-sample: gamma = 0.769 (RSE 0.1%)
 
     # IIV. Jost 2020 Table 5 reports interindividual variability as coefficients
@@ -131,7 +131,7 @@ Jost_2020_mercaptopurine <- function() {
     etalrbase_anc ~ log(0.231^2 + 1)  # Jost 2020 Table 5 in-sample: CV(Base)  = 23.1% -> omega^2 = 0.051986
     etalktr       ~ log(0.165^2 + 1)  # Jost 2020 Table 5 in-sample: CV(ktr)   = 16.5% -> omega^2 = 0.026861
     etalslope     ~ log(0.449^2 + 1)  # Jost 2020 Table 5 in-sample: CV(slope) = 44.9% -> omega^2 = 0.183692
-    etalgamma     ~ log(0.107^2 + 1)  # Jost 2020 Table 5 in-sample: CV(gamma) = 10.7% -> omega^2 = 0.011384
+    etalpow_feedback     ~ log(0.107^2 + 1)  # Jost 2020 Table 5 in-sample: CV(gamma) = 10.7% -> omega^2 = 0.011384
 
     # Residual error. Jost 2020 Equation 9 is a purely proportional model on the
     # ANC, y = xma + xma * eps with eps ~ N(0, sigma^2); Table 5 reports
@@ -154,7 +154,7 @@ Jost_2020_mercaptopurine <- function() {
     rbase_anc <- exp(lrbase_anc + etalrbase_anc)
     ktr       <- exp(lktr + etalktr)
     slope     <- exp(lslope + etalslope)
-    gamma     <- exp(lgamma + etalgamma)
+    pow_feedback     <- exp(lpow_feedback + etalpow_feedback)
     kout      <- exp(lkout)
 
     # ---- 3. Micro-constants ----
@@ -184,7 +184,7 @@ Jost_2020_mercaptopurine <- function() {
     # kprol is fixed equal to ktr, so a single ktr drives proliferation and
     # transit. The drug impairs proliferation via (1 - edrug); rebound feedback
     # is (Base / ANC)^gamma.
-    fb <- (rbase_anc / circ)^gamma
+    fb <- (rbase_anc / circ)^pow_feedback
     d/dt(precursor1) <- ktr * precursor1 * (1 - edrug) * fb - ktr * precursor1
     d/dt(precursor2) <- ktr * (precursor1 - precursor2)
     d/dt(precursor3) <- ktr * (precursor2 - precursor3)

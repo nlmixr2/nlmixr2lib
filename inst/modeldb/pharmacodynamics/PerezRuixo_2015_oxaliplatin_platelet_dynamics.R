@@ -214,7 +214,7 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
     lks <- log(8.86e-3)
     label("First-order random destruction rate constant ks for circulating platelets in patients with an intact spleen (1/h)")                                   # Perez-Ruixo 2015 Table I: ks = 8.86e-3 /h (RSE 16.8%)
 
-    lgamma <- log(0.621)
+    lpow_feedback <- log(0.621)
     label("Feedback exponent gamma on (PLT0 / PLT_total) driving compensatory megakaryocyte-progenitor proliferation (unitless)")                                # Perez-Ruixo 2015 Table I: gamma = 0.621 (RSE 45.9%)
 
     # ------------------------------------------------------------------
@@ -306,7 +306,7 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
     ktr   <- exp(lktr   + etalktr)
     ks_ref <- exp(lks   + etalks)                       # reference (spleen-intact) ks
     ks    <- ks_ref * exp(lphi_splen * PRIOR_SPLEN)     # splenectomy-adjusted ks
-    gamma <- exp(lgamma)
+    pow_feedback <- exp(lpow_feedback)
     spmax <- exp(lspmax)
     k_decay_surgery    <- exp(lk_decay_surgery    + etalk_decay_surgery)
     alpha <- exp(lalpha + etalalpha)
@@ -328,7 +328,7 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
     # retained in this packaged model file; see description and vignette
     # Assumptions for the deviation).
     plt_total <- transit1 + transit2 + transit3 + transit4 + transit5
-    feedback  <- (plt0 / plt_total)^gamma
+    feedback  <- (plt0 / plt_total)^pow_feedback
 
     # ---- 5. Steady-state initial conditions ----
     # Friberg-Bulitta transit chain with per-compartment random-destruction

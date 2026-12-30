@@ -85,8 +85,8 @@ parameters, random effects, and governing ODEs against Vera-Yunca et al. (2022).
 | `cl_phe` (`CL_Phe`, fixed) | `7.4e-2` | L/h/kg | Methods (Iven & Feldbusch 1983); Supplement Table |
 | `vc_phe` (`V_Phe`, fixed) | `0.78` | L/kg | Methods (Iven & Feldbusch 1983) |
 | `lkenz` (`Kenz`) | `log(0.47)` | 1/h | Table 2 (95% CI `0.37` to `0.59`); Eqs. 1-4 |
-| `gamma_heme` | `8.08e-2` | unitless | Table 2 (95% CI `2.42e-2` to `0.16`); Eq. 5 |
-| `gamma_pbgd` | `0.73` | unitless | Table 2 (95% CI `0.64` to `0.85`); Eq. 6 |
+| `pow_feedback_heme` | `8.08e-2` | unitless | Table 2 (95% CI `2.42e-2` to `0.16`); Eq. 5 |
+| `pow_feedback_pbgd` | `0.73` | unitless | Table 2 (95% CI `0.64` to `0.85`); Eq. 6 |
 | `lvmax` (`Vmax`, fixed) | `log(1.5)` | 1/h (arb. u./h) | Table 2 (no CI; local sensitivity analysis); Eq. 7 |
 | `lk_urine_ala` (`Ku,ALA`) | `log(12200)` | 1/h | Table 2 (95% CI `10845` to `13655`); Eq. 8 |
 | `lk_urine_pbg` (`Ku,PBG`) | `log(1190)` | 1/h | Table 2 (95% CI `815` to `1554`); Eq. 8 |

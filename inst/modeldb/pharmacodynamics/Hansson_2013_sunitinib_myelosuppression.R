@@ -153,7 +153,7 @@ Hansson_2013_sunitinib_myelosuppression <- function() {
     lanc_ec50  <- log(0.552); label("EC50 for sVEGFR-3 REL drug effect; unitless fractional reduction in sVEGFR-3; Hansson 2013 Table 2 row 'ANC EC50' (unitless)") # Table 2 ANC EC50 = 0.552 (RSE 17%)
 
     # Feedback factor on (ANC0 / circ).
-    gamma      <- 0.362;      label("Feedback exponent gamma on (ANC0 / circ); Hansson 2013 Table 2 row 'gamma' (unitless)") # Table 2 gamma = 0.362 (RSE 7.4%)
+    pow_feedback      <- 0.362;      label("Feedback exponent gamma on (ANC0 / circ); Hansson 2013 Table 2 row 'gamma' (unitless)") # Table 2 gamma = 0.362 (RSE 7.4%)
 
     # ------------------------------------------------------------------
     # Inter-individual variability. Table 2 reports IIV as CV%; conversion
@@ -217,7 +217,7 @@ Hansson_2013_sunitinib_myelosuppression <- function() {
 
     # ---- 5. Drug-effect Emax on the proliferation rate ----
     edrug <- anc_emax * svegfr3_rel / (anc_ec50 + svegfr3_rel)
-    feed  <- (anc0 / circ)^gamma
+    feed  <- (anc0 / circ)^pow_feedback
 
     # ---- 6. Friberg myelosuppression chain ----
     # ktr = (n_trans + 1) / MTT with n_trans = 3 (paper Methods: 'three

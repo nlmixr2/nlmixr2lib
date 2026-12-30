@@ -388,7 +388,6 @@ Thakre_2025_venetoclax <- function() {
     "lfp_mds",
     "laza_stem",
     "laza_prol",
-    "gamma_anc",
     "fdiff",
     "fnorm",
     "n_bm",
@@ -447,8 +446,8 @@ Thakre_2025_venetoclax <- function() {
     lkdel_prol_rbc <- log(0.460); label("Elimination rate of red blood cell precursors kdel,R1 (1/day)") # Table 2 'kdel,R1' = 0.460 1/day
 
     # Fixed structural constants of the hematopoiesis model.
-    gamma <- fixed(0.125); label("Feedback and crowding exponent for platelets and red blood cells (unitless)") # Methods 'gamma = 0.125'; control stream 'GAM = 0.125 ; fixed'
-    gamma_anc <- fixed(0.148); label("Feedback exponent for neutrophils (unitless)") # Methods 'gammaN = 0.148'; control stream 'GAMN = 0.148 ;fixed'
+    pow_feedback_platelet_erythrocyte <- fixed(0.125); label("Feedback and crowding exponent for platelets and red blood cells (unitless)") # Methods 'gamma = 0.125'; control stream 'GAM = 0.125 ; fixed'
+    pow_feedback_anc <- fixed(0.148); label("Feedback exponent for neutrophils (unitless)") # Methods 'gammaN = 0.148'; control stream 'GAMN = 0.148 ;fixed'
     fdiff <- fixed(0.01); label("Impaired-differentiation factor of MDS stem cells fdiff (unitless)") # control stream 'IMPDIFF = 0.01 ; impaired differentiation of MDS stem cells (fixed)'
     fnorm <- fixed(0.1); label("Initial normal stem cells as a fraction of initial MDS stem cells (unitless)") # control stream 'FNORM = 0.1'; 'A04 = FNORM*A05'
     n_bm <- fixed(1000); label("Mononuclear cells in the bone marrow (10^9 cells)") # control stream 'A05 = (PERBLA/100)*1E12/1E9 ; ... assuming 10^12 mononuclear cells in BM'
@@ -563,9 +562,9 @@ Thakre_2025_venetoclax <- function() {
     a0_circ_anc <- NEUT * v_blood
     a0_circ_plt <- PLT_BASE * v_blood
     a0_circ_rbc <- RBC_BASE * 1000 * v_blood
-    fb0_anc <- (hb_anc / NEUT)^gamma_anc
-    fb0_plt <- (hb_plt / PLT_BASE)^gamma
-    fb0_rbc <- (hb_rbc / (RBC_BASE * 1000))^gamma
+    fb0_anc <- (hb_anc / NEUT)^pow_feedback_anc
+    fb0_plt <- (hb_plt / PLT_BASE)^pow_feedback_platelet_erythrocyte
+    fb0_rbc <- (hb_rbc / (RBC_BASE * 1000))^pow_feedback_platelet_erythrocyte
     # Stem-cell apoptosis rates that hold the normal stem cells at steady
     # state at baseline; the MDS rate omits the (1 + fp) proliferation gain,
     # so the MDS clone expands without treatment.
@@ -618,11 +617,11 @@ Thakre_2025_venetoclax <- function() {
 
     # Marrow crowding: total marrow cells relative to baseline (= 1 at t = 0).
     crowd <- ((hsc + hsc_mds + prol_anc + prol_plt + prol_rbc) /
-      (a0_hsc + a0_hsc_mds + a0_prol_anc + a0_prol_plt + a0_prol_rbc))^gamma
+      (a0_hsc + a0_hsc_mds + a0_prol_anc + a0_prol_plt + a0_prol_rbc))^pow_feedback_platelet_erythrocyte
     # Feedback of low circulating counts relative to the healthy reference.
-    fb_anc <- (hb_anc * v_blood / circ_anc + 1e-6)^gamma_anc
-    fb_plt <- (hb_plt * v_blood / circ_plt + 1e-6)^gamma
-    fb_rbc <- (hb_rbc * v_blood / circ_rbc + 1e-6)^gamma
+    fb_anc <- (hb_anc * v_blood / circ_anc + 1e-6)^pow_feedback_anc
+    fb_plt <- (hb_plt * v_blood / circ_plt + 1e-6)^pow_feedback_platelet_erythrocyte
+    fb_rbc <- (hb_rbc * v_blood / circ_rbc + 1e-6)^pow_feedback_platelet_erythrocyte
     kmat_total <- kmat_plt * fb_plt + kmat_anc * fb_anc + kmat_rbc * fb_rbc
 
     d/dt(hsc) <- faza_stem^CONMED_AZACITIDINE * kprol_stem * hsc - kmat_total * hsc -

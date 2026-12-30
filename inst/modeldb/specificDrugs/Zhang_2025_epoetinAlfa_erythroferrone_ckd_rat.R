@@ -55,7 +55,7 @@ Zhang_2025_epoetinAlfa_erythroferrone_ckd_rat <- function() {
   # compartments; see the vignette "Assumptions and deviations" section for
   # the naming proposal left for the register maintainer.
   paper_specific_compartments <- c("erfe", "erfe_base", "erfe_induced")
-  paper_specific_parameters <- c("lmch", "lrbase_erfe", "ampn", "ampc")
+  paper_specific_parameters <- c("lmch", "ampn", "ampc")
 
   compartmentData <- list(
     central = list(analyte = "epoetin alfa", units = "mIU/kg", specimen = "plasma", verified = TRUE),
@@ -127,7 +127,7 @@ Zhang_2025_epoetinAlfa_erythroferrone_ckd_rat <- function() {
     lt_precursor_lifespan        <- log(20.7);    label("Mean lifespan of erythroid precursor cells T (h)")              # Table 1: T 20.7 h (RSE 8.5%)
     lrbase_rbc <- log(6.15);    label("Baseline red blood cell count RBC0 (1e12 cells/L)")             # Table 1: RBC0 6.15 (RSE 0.9%)
     lmch       <- log(20.2);    label("Mean corpuscular hemoglobin MCH (pg/cell)")                     # Table 1: MCH 20.2 pg cell-1 (RSE 0.9%)
-    lgamma     <- log(3.9);     label("RBC feedback exponent gamma on (RBC0 / RBC) (unitless)")        # Table 1: gamma 3.9 (RSE 19.9%)
+    lpow_feedback     <- log(3.9);     label("RBC feedback exponent gamma on (RBC0 / RBC) (unitless)")        # Table 1: gamma 3.9 (RSE 19.9%)
     lslope     <- log(0.0106);  label("Linear rHuEPO stimulation of progenitor input KEPO (mL/mIU)")   # Table 1: K EPO 0.0106 (RSE 19.2%)
 
     # Structural amplification factors: the number of CFU-E produced by one
@@ -180,7 +180,7 @@ Zhang_2025_epoetinAlfa_erythroferrone_ckd_rat <- function() {
     t_precursor_lifespan    <- exp(lt_precursor_lifespan)
     rbc0  <- exp(lrbase_rbc)
     mch   <- exp(lmch)
-    gamma <- exp(lgamma)
+    pow_feedback <- exp(lpow_feedback)
     slope <- exp(lslope)
 
     kout  <- exp(lkout)
@@ -231,7 +231,7 @@ Zhang_2025_epoetinAlfa_erythroferrone_ckd_rat <- function() {
     #    stimulated linearly by rHuEPO and damped by the RBC feedback.
     # ---------------------------------------------------------------
     d/dt(precursor1)   <- kin0 * (1 + slope * Cc) *
-                          (rbc0 / erythrocytes)^gamma - precursor1 / t_precursor_lifespan
+                          (rbc0 / erythrocytes)^pow_feedback - precursor1 / t_precursor_lifespan
     d/dt(precursor2)   <- ampn * precursor1 / t_precursor_lifespan - precursor2 / t_precursor_lifespan
     d/dt(precursor3)   <- ampc * precursor2 / t_precursor_lifespan - precursor3 / t_precursor_lifespan
     d/dt(precursor4)   <- precursor3 / t_precursor_lifespan - precursor4 / t_precursor_lifespan

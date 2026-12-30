@@ -92,7 +92,7 @@ Wahlby_2004_paclitaxel_myelosuppression <- function() {
     lcirc0 <- log(5.47); label("Baseline circulating neutrophil count Circ0 (10^9 cells/L)")  # Table 8: theta_Circ0 = 5.47 (RSE 4.4%)
     lmtt   <- log(131);  label("Mean transit time MTT through proliferation->circulation (h)") # Table 8: theta_MTT = 131 h (RSE 3.6%)
     lslope <- log(48.6); label("Linear drug-effect Slope on paclitaxel concentration (L/umol)") # Table 8: theta_Slope = 48.6 (RSE 8%)
-    gamma  <- 0.22;      label("Feedback exponent gamma on (Circ0 / circ) (unitless)")          # Table 8: theta_gamma = 0.22 (RSE 8.9%)
+    pow_feedback  <- 0.22;      label("Feedback exponent gamma on (Circ0 / circ) (unitless)")          # Table 8: theta_gamma = 0.22 (RSE 8.9%)
 
     # Covariate effects (Wahlby 2004 Eq 1 form for BIL-MTT; Eq 3 form for DBIL-Slope with IIV)
     cov_bil_mtt    <- -0.012; label("TBILI effect on MTT (1/(umol/L))")          # Table 8: theta_BIL-MTT = -0.012 (RSE 13%); enters as MTT = theta_MTT * (1 + cov_bil_mtt * (TBILI - 6))
@@ -129,7 +129,7 @@ Wahlby_2004_paclitaxel_myelosuppression <- function() {
 
     # Drug effect on proliferation (linear in paclitaxel concentration) and feedback term
     edrug <- 1 - slope * Cc
-    feed  <- (circ0 / circ)^gamma
+    feed  <- (circ0 / circ)^pow_feedback
 
     # Transit-rate constant; the Friberg-Karlsson chain has 3 transit compartments plus a
     # single proliferation compartment, so KTR = (NN + 1) / MTT = 4 / MTT.

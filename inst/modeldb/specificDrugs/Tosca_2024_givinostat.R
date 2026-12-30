@@ -195,17 +195,17 @@ Tosca_2024_givinostat <- function() {
     # ---- PD typical values, Table 1 ----
     lmtt_plt <- log(297); label("Platelet mean transit time MTT_PLT (h)") # Table 1 'MTT' PLT = 297 h (RSE 8.96%)
     lcirc0_plt <- log(670); label("Steady-state circulating platelets Circ0_PLT (10^9/L)") # Table 1 'Circ0' PLT = 670 (RSE 5.66%)
-    lgamma_plt <- log(0.142); label("Platelet feedback exponent gamma_PLT (unitless)") # Table 1 'gamma' PLT = 0.142 (RSE 15.3%)
+    lpow_feedback_plt <- log(0.142); label("Platelet feedback exponent gamma_PLT (unitless)") # Table 1 'gamma' PLT = 0.142 (RSE 15.3%)
     lslope_plt <- log(3.74); label("Linear givinostat effect on platelet proliferation Slope_PLT (L/mg)") # Table 1 'Slope' PLT = 3.74 (printed 'L/ng'; L/mg per Material S3 CP = A(17)/Vc)
 
     lmtt_wbc <- log(319); label("White blood cell mean transit time MTT_WBC (h)") # Table 1 'MTT' WBC = 319 h (RSE 12.48%)
     lcirc0_wbc <- log(15); label("Steady-state circulating white blood cells Circ0_WBC (10^9/L)") # Table 1 'Circ0' WBC = 15 (RSE 5.45%)
-    lgamma_wbc <- log(0.097); label("White blood cell feedback exponent gamma_WBC (unitless)") # Table 1 'gamma' WBC = 0.097 (RSE 19.1%)
+    lpow_feedback_wbc <- log(0.097); label("White blood cell feedback exponent gamma_WBC (unitless)") # Table 1 'gamma' WBC = 0.097 (RSE 19.1%)
     lslope_wbc <- log(1.94); label("Linear givinostat effect on white blood cell proliferation Slope_WBC (L/mg)") # Table 1 'Slope' WBC = 1.94 (printed 'L/ng'; see Slope_PLT)
 
     lmtt_hct <- log(610); label("Hematocrit mean transit time MTT_HCT (h)") # Table 1 'MTT' HCT = 610 h (RSE 16.7%)
     lcirc0_hct <- log(0.461); label("Steady-state hematocrit Circ0_HCT (fraction)") # Table 1 'Circ0' HCT = 46.1% (RSE 1.76%), carried as the fraction 0.461
-    lgamma_hct <- log(0.21); label("Hematocrit feedback exponent gamma_HCT (unitless)") # Table 1 'gamma' HCT = 0.21 (RSE 28.5%)
+    lpow_feedback_hct <- log(0.21); label("Hematocrit feedback exponent gamma_HCT (unitless)") # Table 1 'gamma' HCT = 0.21 (RSE 28.5%)
     lslope_hct <- log(0.313); label("Linear givinostat effect on erythroid proliferation Slope_HCT (L/mg)") # Table 1 'Slope' HCT = 0.313 (printed 'L/ng'; see Slope_PLT)
 
     # ---- Phlebotomy, Methods and Material S2 ----
@@ -225,7 +225,7 @@ Tosca_2024_givinostat <- function() {
     etalcirc0_plt ~ 0.082 # Table 1 Omega Circ0 PLT = 0.082
     etalcirc0_wbc ~ 0.118 # Table 1 Omega Circ0 WBC = 0.118
     etalcirc0_hct ~ 0.002 # Table 1 Omega Circ0 HCT = 0.002
-    etalgamma_plt + etalgamma_wbc ~ c(0.167, 0.1, 0.079) # Table 1 Omega gamma PLT 0.167, WBC 0.079; Omega(8,7) = 0.1 (corr 0.871)
+    etalpow_feedback_plt + etalpow_feedback_wbc ~ c(0.167, 0.1, 0.079) # Table 1 Omega gamma PLT 0.167, WBC 0.079; Omega(8,7) = 0.1 (corr 0.871)
     etalslope_plt + etalslope_wbc + etalslope_hct ~ c(0.199, 0.106, 0.142, 0.238, 0.225, 1.27) # Table 1 Omega slope PLT 0.199, WBC 0.142, HCT 1.27; Omega(11,10) 0.106, (12,10) 0.238, (12,11) 0.225
 
     # ---- Residual error (proportional; SD = sqrt of the printed variance) ----
@@ -250,20 +250,20 @@ Tosca_2024_givinostat <- function() {
     # Friberg parameters; ktr = kprol = kcirc = (N + 1) / MTT with N = 3
     mtt_plt <- exp(lmtt_plt + etalmtt_plt)
     circ0_plt <- exp(lcirc0_plt + etalcirc0_plt)
-    gamma_plt <- exp(lgamma_plt + etalgamma_plt)
+    pow_feedback_plt <- exp(lpow_feedback_plt + etalpow_feedback_plt)
     slope_plt <- exp(lslope_plt + etalslope_plt)
     ktr_plt <- 4 / mtt_plt
 
     mtt_wbc <- exp(lmtt_wbc + etalmtt_wbc)
     circ0_wbc <- exp(lcirc0_wbc + etalcirc0_wbc)
-    gamma_wbc <- exp(lgamma_wbc + etalgamma_wbc)
+    pow_feedback_wbc <- exp(lpow_feedback_wbc + etalpow_feedback_wbc)
     slope_wbc <- exp(lslope_wbc + etalslope_wbc)
     ktr_wbc <- 4 / mtt_wbc
 
     # The source fixed the IIV of gamma_HCT to zero (Table 1), so it has no eta.
     mtt_hct <- exp(lmtt_hct + etalmtt_hct)
     circ0_hct <- exp(lcirc0_hct + etalcirc0_hct)
-    gamma_hct <- exp(lgamma_hct)
+    pow_feedback_hct <- exp(lpow_feedback_hct)
     slope_hct <- exp(lslope_hct + etalslope_hct)
     ktr_hct <- 4 / mtt_hct
 
@@ -284,11 +284,11 @@ Tosca_2024_givinostat <- function() {
     # Material S3 guards the feedback against a near-empty circulating pool
     # (IF(A(n).GT.0.0001)); the hematocrit threshold is 0.0001% as a fraction.
     feedback_plt <- 1
-    if (circ_plt > 0.0001) feedback_plt <- (circ0_plt / circ_plt)^gamma_plt
+    if (circ_plt > 0.0001) feedback_plt <- (circ0_plt / circ_plt)^pow_feedback_plt
     feedback_wbc <- 1
-    if (circ_wbc > 0.0001) feedback_wbc <- (circ0_wbc / circ_wbc)^gamma_wbc
+    if (circ_wbc > 0.0001) feedback_wbc <- (circ0_wbc / circ_wbc)^pow_feedback_wbc
     feedback_hct <- 1
-    if (hct > 0.000001) feedback_hct <- (circ0_hct / hct)^gamma_hct
+    if (hct > 0.000001) feedback_hct <- (circ0_hct / hct)^pow_feedback_hct
 
     d/dt(prol_plt) <- ktr_plt * prol_plt * (1 - edrug_plt) * feedback_plt - ktr_plt * prol_plt
     d/dt(transit1_plt) <- ktr_plt * prol_plt - ktr_plt * transit1_plt

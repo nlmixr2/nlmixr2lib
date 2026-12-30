@@ -89,7 +89,7 @@ Table 2.
 | `kM,loss` (1/h) | -- | 0.0111 | Table 2 |
 | `ka`, `CL`, `V` (cyclophosphamide) | -- | 20.9 1/h, 0.311 mL/h, 0.153 mL | Table 2 ("Scaled"); Data S2 `$PK` scaling expressions |
 | `MTT` (h) | -- | 37.7 | Table 2 ("Scaled"); Data S2 `52.8 * (0.025/0.295)**0.136` |
-| `gamma` | -- | 0.149 fixed | Table 2 |
+| `pow_feedback` | -- | 0.149 fixed | Table 2 |
 | `DSLP` (mL/mg) | -- | 1.26 | Table 2 |
 | `Ncirc,T0` (cells/mL) | -- | 1.69 x 10^6 | Table 2 |
 | `NAMP`, `NT0`, `NSW` | -- | 44.2, 50.5 h, 28.2 h | Table 2 |

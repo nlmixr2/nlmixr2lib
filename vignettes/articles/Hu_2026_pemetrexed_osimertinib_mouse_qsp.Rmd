@@ -113,7 +113,7 @@ rows sourced from *Assumed Value* or *Literature* are fixed, rows sourced from
 | `lec50_enzyme` (`EC50_pem,plasma`) | 0.47315 mg/L | Table S19 / Supplementary Method S1.6, IVIVE from EC50 = 300 nM in medium |
 | `lkout_egfr_signal` (`kout_EGFR`) | 1.5 1/day | Table S19, IVIVE from Figure 7E,F |
 | `lkfeedback_egfr_signal` | 0.2 | Table S19, Curve Fitting |
-| `lgamma_feedback_egfr_signal` | 1.45 | Table S19, Curve Fitting |
+| `lpow_feedback_egfr_signal` | 1.45 | Table S19, Curve Fitting |
 | `limax_osimertinib` (`Imax_osi`) | 22.872, fixed | Table S19, Literature (doi:10.1158/1535-7163.MCT-16-0142) |
 | `lec50_osimertinib` (`EC50_osi,plasma`) | 48.866 ug/L | Table S19, IVIVE from EC50 = 14.49 nM in medium (Figure 7G,H) |
 | `lgamma_osimertinib` (`gamma_osi`) | 2, fixed | Table S19, Assumed Value |

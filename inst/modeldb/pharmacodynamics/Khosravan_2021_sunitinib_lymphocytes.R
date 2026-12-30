@@ -141,7 +141,7 @@ Khosravan_2021_sunitinib_lymphocytes <- function() {
     lrbase <- log(1.39); label("Baseline lymphocyte count BASE (10^9/L)") # Table 3 lymphocyte 'BASE (theta1)' = 1.39 (1.32, 1.46); Eq. 17
     lmtt <- log(246); label("Mean transit time MTT from the proliferating pool to the circulation (h)") # Table 3 lymphocyte 'MTT (theta2), h' = 246 (234, 258); Eq. 18
     lslope <- log(0.000771); label("Linear sunitinib effect kPD on proliferation (mL/ng)") # Table 3 lymphocyte 'kPD (theta3), mL/ng' = 0.000771 (0.000676, 0.000866)
-    lgamma <- log(0.25); label("Feedback exponent POW on (BASE / circ) (unitless)") # Table 3 lymphocyte 'POW (theta4)' = 0.25 (0.231, 0.269)
+    lpow_feedback <- log(0.25); label("Feedback exponent POW on (BASE / circ) (unitless)") # Table 3 lymphocyte 'POW (theta4)' = 0.25 (0.231, 0.269)
     cov_tum_solid_rbase <- -0.174; label("Fractional change in baseline lymphocytes for non-GIST solid tumours (unitless)") # Table 3 lymphocyte 'thetaTUM(BASE)' = -0.174; Eq. 17
     cov_tum_solid_mtt <- -0.143; label("Fractional change in lymphocyte MTT for non-GIST solid tumours (unitless)") # Table 3 lymphocyte 'thetaTUM(MTT)' = -0.143; Eq. 18
 
@@ -185,11 +185,11 @@ Khosravan_2021_sunitinib_lymphocytes <- function() {
     # ktr = (n + 1) / MTT with n = 3 (Friberg 2002, cited as reference 31).
     rbase <- exp(lrbase + etalrbase) * (1 + cov_tum_solid_rbase * (1 - TUMTP_GIST))
     mtt <- exp(lmtt + etalmtt) * (1 + cov_tum_solid_mtt * (1 - TUMTP_GIST))
-    gamma <- exp(lgamma)
+    pow_feedback <- exp(lpow_feedback)
     ktr <- 4 / mtt
     slope <- exp(lslope + etalslope)
     edrug <- slope * Cc
-    feed <- (rbase / circ)^gamma
+    feed <- (rbase / circ)^pow_feedback
 
     d/dt(prol) <- ktr * prol * (1 - edrug) * feed - ktr * prol
     d/dt(transit1) <- ktr * prol - ktr * transit1

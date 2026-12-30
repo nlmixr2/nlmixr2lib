@@ -80,7 +80,7 @@ in one place for review against the source PDF.
 | `Vp/F` (apparent peripheral volume)                 | 72.8 L         | Table II                       |
 | `Circ0` (baseline ANC)                              | 7.05 x 10^9/L  | Table II, System block         |
 | `MTT` (mean transit time, FIXED)                    | 118 h          | Table II 'MTT 118 Fixed'; ref 30 (Friberg 2002) |
-| `gamma` (feedback exponent)                         | 0.135          | Table II                       |
+| `pow_feedback` (feedback exponent)                         | 0.135          | Table II                       |
 | `alpha` (linear drug-effect slope)                  | 0.182 L/mg     | Table II, Drug block; Eq 9     |
 | `kCirc` (circ elimination rate, FIXED)              | 0.07 1/h       | Methods text + ref 30 (Friberg 2002) |
 | `omega_Qa, omega_Va, omega_Cl/F, omega_Vc/F, omega_Vp/F` (CV %) | 34.1, 17.7, 85.6, 57.9, 23.5 | Table II IIV block |

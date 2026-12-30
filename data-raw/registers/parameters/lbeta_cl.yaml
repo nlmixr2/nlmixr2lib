@@ -13,8 +13,8 @@ role: Log of the concentration-slope coefficient in an exponential-nonlinear-cle
 example_models:
 - Larsen_2018_factorviii_rat.R
 - Larsen_2018_factorviii_monkey.R
-notes: Distinct from `lhill` (sigmoidal Emax / Imax exponent), `lgamma` (Friberg /
-  TGI kinetic exponents), and `lvmax` / `km` (Michaelis-Menten saturable elimination
+notes: Distinct from `lhill` (sigmoidal Emax / Imax exponent), `lgamma` (TGI
+  growth exponents), `pow_feedback` (Friberg feedback exponent), and `lvmax` / `km` (Michaelis-Menten saturable elimination
   — a different mathematical form). Choose `lbeta_cl` when the source paper explicitly
   parameterises CL as an exponential function of concentration; choose `lvmax` / `km`
   when the paper fits Michaelis-Menten saturation instead. The `_cl` suffix marks

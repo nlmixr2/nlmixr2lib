@@ -79,7 +79,7 @@ Friberg_2002_paclitaxel <- function() {
     lcirc0 <- log(7.21);  label("Baseline circulating leukocyte count CIRC0 (10^9 cells/L)")             # POP_CIRC0 in .mdl PARAMETERS / STRUCTURAL
     lmtt   <- log(124);   label("Mean transit time MTT through the proliferation->circulation chain (h)") # POP_MTT
     lslopu <- log(28.9);  label("Linear drug-effect slope SLOPU on paclitaxel concentration (L/umol)")   # POP_SLOPU
-    gamma  <- 0.239;      label("Feedback exponent gamma on (CIRC0 / circ) (unitless)")                  # POP_GAMMA - no IIV in source
+    pow_feedback  <- 0.239;      label("Feedback exponent gamma on (CIRC0 / circ) (unitless)")                  # POP_GAMMA - no IIV in source
 
     # Inter-individual variability - diagonal $OMEGA in the rendered NMTRAN
     # (Output_simulated_SEE_NONMEM.lst lines 106-109). Each PPV is reported as a variance on
@@ -111,7 +111,7 @@ Friberg_2002_paclitaxel <- function() {
 
     # Drug effect on proliferation rate and feedback from circulating cells
     edrug <- 1 - slopu * Cc
-    feed  <- (circ0 / circ)^gamma
+    feed  <- (circ0 / circ)^pow_feedback
 
     # Transit-rate constant; the chain has 3 transit compartments (NN = 3 in the .mod) plus a
     # single proliferation compartment, so KTR = (NN + 1) / MTT = 4 / MTT.

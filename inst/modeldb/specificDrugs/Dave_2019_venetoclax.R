@@ -171,7 +171,7 @@ Dave_2019_venetoclax <- function() {
     # ------------------------------------------------------------------
     lthalf <- log(37.5); label("Half-life of circulating B-lymphocytes (day)") # Table 2 't 1/2 (days)' = 37.5 (95% CI 34.0-41.0); control stream DELTA = LOG(2)/THETA(1)
     lktr <- log(0.1); label("Proliferation and transit maturation rate constant kin = ktr (1/day)") # Table 2 'k in, proliferation (and transit maturation) rate (day-1)' = 0.1 (95% CI 0.02-0.61); control stream KTR = KIN
-    lgamma <- log(0.1); label("Feedback exponent gamma on (baseline / circulating B-lymphocytes) (unitless)") # Table 2 'Feedback exponent' = 0.1 (95% CI 0.09-0.11)
+    lpow_feedback <- log(0.1); label("Feedback exponent gamma on (baseline / circulating B-lymphocytes) (unitless)") # Table 2 'Feedback exponent' = 0.1 (95% CI 0.09-0.11)
     lslope <- log(20.9); label("Slope of the linear venetoclax effect on circulating B-lymphocyte loss (L/mg)") # Table 2 'Slope of drug effect' = 20.9 (95% CI 18.4-23.7); control stream EFFB = 1 + SLB*CP with CP in mg/L
 
     # ------------------------------------------------------------------
@@ -234,7 +234,7 @@ Dave_2019_venetoclax <- function() {
     # ---- PD individual parameters (PD control stream $PK) ----
     kout <- log(2) / exp(lthalf) # DELTA, first-order loss of circulating cells
     ktr <- exp(lktr) # KIN = KTR
-    gamma <- exp(lgamma)
+    pow_feedback <- exp(lpow_feedback)
     slope <- exp(lslope)
     # BASEB = EXP(LOG(Lymbase) + ETA(1)): the baseline is the subject's
     # observed pre-dose count, not an estimated theta, so etalcirc0 has no
@@ -253,7 +253,7 @@ Dave_2019_venetoclax <- function() {
     # The 1E-6 inside the feedback term is kept from the control stream
     # ('(BASEB/A(8) + 1E-6)**GAM'); it guards against division by zero and
     # perturbs the baseline steady state by < 1e-7 relative.
-    d/dt(prol) <- ktr * prol * (circ0 / circ + 1e-6)^gamma - ktr * prol
+    d/dt(prol) <- ktr * prol * (circ0 / circ + 1e-6)^pow_feedback - ktr * prol
     d/dt(transit1) <- ktr * prol - ktr * transit1
     d/dt(transit2) <- ktr * transit1 - ktr * transit2
     d/dt(transit3) <- ktr * transit2 - ktr * transit3
