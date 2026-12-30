@@ -5396,6 +5396,8 @@ navbar:
         href: articles/Ishibashi_2024_ensitrelvir.html
       - text: "Entinostat nivolumab ipilimumab qsp (Wang 2020)"
         href: articles/Wang_2020_entinostat_nivolumab_ipilimumab_qsp.html
+      - text: "Entrectinib (FDA 2019)"
+        href: articles/FDA_2019_entrectinib.html
       - text: "Envafolimab (Cui 2024)"
         href: articles/Cui_2024_envafolimab.html
       - text: "Epcoritamab (Li 2025)"
@@ -18125,6 +18127,7 @@ articles:
   - articles/FDA_2018_desvenlafaxine
   - articles/FDA_2018_fosaprepitant
   - articles/FDA_2018_sargramostim
+  - articles/FDA_2019_entrectinib
   - articles/FDA_2019_lamotrigine
   - articles/FDA_2019_teduglutide
   - articles/FDA_2020_ofatumumab
