@@ -10918,6 +10918,8 @@ navbar:
         href: articles/Lim_2026_osimertinib.html
       - text: "Osimertinib (Richardson 2025)"
         href: articles/Richardson_2025_automated_popPK.html
+      - text: "Osimertinib (Rodier 2021)"
+        href: articles/Rodier_2021_osimertinib.html
       - text: "Osimertinib (Rodier 2022)"
         href: articles/Rodier_2022_egfr_tki_exposure_response.html
       - text: "Osimertinib (Westra 2025)"
@@ -20486,6 +20488,7 @@ articles:
   - articles/Rodallec_2026_docetaxel_anc
   - articles/Rodallec_2026_paclitaxel_mouse
   - articles/Rode_2018_turoctocogAlfaPegol
+  - articles/Rodier_2021_osimertinib
   - articles/Rodier_2022_egfr_tki_exposure_response
   - articles/Rodjun_2023_colistin_sitafloxacin
   - articles/Rodrigues_2017_oxcarbazepine
