@@ -1962,6 +1962,10 @@ navbar:
         href: articles/Clements_2020_blinatumomab.html
       - text: "Blinatumomab qsp (Besbassi 2026)"
         href: articles/Besbassi_2026_cytokine_release_syndrome.html
+      - text: "Blinatumomab reviewer (FDA 2016)"
+        href: articles/FDA_2016_blinatumomab.html
+      - text: "Blinatumomab sponsor (FDA 2016)"
+        href: articles/FDA_2016_blinatumomab.html
       - text: "Bms911543 cyp1a2 tdi (Zhou 2015)"
         href: articles/Zhou_2015_bms911543_invitro.html
       - text: "Bms911543 hlm (Zhou 2015)"
@@ -18111,6 +18115,7 @@ articles:
   - articles/FDA_2015_eltrombopag
   - articles/FDA_2015_insulinDegludec
   - articles/FDA_2015_mepolizumab
+  - articles/FDA_2016_blinatumomab
   - articles/FDA_2016_paricalcitol
   - articles/FDA_2016_secukinumab
   - articles/FDA_2017_abatacept
