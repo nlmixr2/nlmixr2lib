@@ -4194,6 +4194,8 @@ navbar:
         href: articles/Ernest_2026_tuberculosis_lesion_penetration.html
       - text: "Denosumab (Choi 2025)"
         href: articles/Choi_2025_denosumab.html
+      - text: "Denosumab (FDA 2011)"
+        href: articles/FDA_2011_denosumab.html
       - text: "Denosumab (SanchezVidaurre 2025)"
         href: articles/SanchezVidaurre_2025_denosumab.html
       - text: "Denosumab (Wang 2012)"
@@ -18098,6 +18100,7 @@ articles:
   - articles/FDA_2009_zidovudine
   - articles/FDA_2009_ziprasidone
   - articles/FDA_2010_alfuzosin
+  - articles/FDA_2011_denosumab
   - articles/FDA_2011_eculizumab
   - articles/FDA_2012_eszopiclone
   - articles/FDA_2012_fosamprenavir
