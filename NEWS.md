@@ -2,6 +2,7 @@
 
 # development version
 
+- Add Stein 2017 omalizumab, bevacizumab and siltuximab TMDD models ([doi:10.1002/psp4.12169](https://doi.org/10.1002/psp4.12169)) — full target-mediated drug disposition for three soluble-target antibodies, underpinning the AFIR potency metric.
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
