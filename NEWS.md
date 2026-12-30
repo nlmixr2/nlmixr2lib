@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Lode 2026 dinutuximab beta ([doi:10.1111/cts.70793](https://doi.org/10.1111/cts.70793)) -- pediatric and young adult patients with relapsed or refractory high-risk neuroblastoma (registers `CONMED_ALDESLEUKIN`).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
