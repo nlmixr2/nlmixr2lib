@@ -8755,6 +8755,8 @@
 
 - Add Park 2023 mycophenolic acid ([doi:10.3390/pharmaceutics15122741](https://doi.org/10.3390/pharmaceutics15122741)) - paediatric haematopoietic stem cell transplant recipients.
 
+- Add Darpo 2026 ceftibuten (cis- and trans-isomers), ledaborbactam and ledaborbactam etzadroxil concentration-QTc models ([doi:10.1093/jac/dkag365](https://doi.org/10.1093/jac/dkag365)) - healthy adults in two single-ascending-dose phase 1 studies.
+
 - Disambiguated the overloaded `OC` name, which denoted five unrelated
   concepts. Osteocalcin `OC` -> `OSTCALC` (uppercase, matching the sibling
   biomarkers `P1NP` / `PSA` / `PLT` / `WBC` and the sister model
