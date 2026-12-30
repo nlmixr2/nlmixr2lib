@@ -18,6 +18,7 @@ example_models:
 - Verrest_2023_miltefosine.R
 - Chu_2026_amphotericinB_liposomal.R
 - Chu_2024_miltefosine.R
+- Chu_2026_miltefosine.R
 notes: 'Reference: enters relative bioavailability as a power function. `Verrest_2023_miltefosine.R`
   switches it on at 60 mg/kg and normalizes to 70 mg/kg, `(DOSE_MF_CUM_MGKG / 70)^-2.40`;
   `Chu_2026_amphotericinB_liposomal.R` applies it from the first dose with no normalizing

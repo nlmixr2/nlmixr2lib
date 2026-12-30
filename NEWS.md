@@ -2,6 +2,7 @@
 
 # development version
 
+- Add Chu 2026 miltefosine ([doi:10.1093/jac/dkag440](https://doi.org/10.1093/jac/dkag440)) — women of childbearing potential with visceral leishmaniasis or PKDL (Eastern Africa and India).
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

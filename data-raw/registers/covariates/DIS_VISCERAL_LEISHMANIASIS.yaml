@@ -18,6 +18,7 @@ source_aliases:
 example_models:
 - Chu_2024_paromomycin.R
 - Chu_2024_miltefosine.R
+- Chu_2026_miltefosine.R
 notes: 'Spelled out rather than `DIS_VL` per the maintainers'' ruling on new covariate
   columns, because `VL` reads as viral load beside `HIV_VLOAD` / `HCV_VLOAD`. In the
   founding models `0` denotes PKDL (not healthy volunteers). Scope: specific, because
