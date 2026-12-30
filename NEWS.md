@@ -2,6 +2,8 @@
 
 # development version
 
+- Add FDA 2021 (NDA 209899 SUPPL-1) ozanimod (`FDA_2021_ozanimod`) and major active metabolite CC112273 (`FDA_2021_ozanimod_CC112273`) population PK models ([FDA review PDF](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/209899Orig1s001.pdf)) -- sponsor-fitted two-compartment models pooling healthy volunteers, patients with relapsing multiple sclerosis, and patients with ulcerative colitis (registers `DIS_RMS`).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

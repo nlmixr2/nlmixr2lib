@@ -1,0 +1,26 @@
+names:
+- DIS_RMS
+type: binary
+scope: specific
+units: (binary)
+description: 1 = relapsing multiple sclerosis (RMS) patient, 0 = non-RMS (e.g., healthy
+  volunteer or patient with another indication such as ulcerative colitis). Time-fixed
+  per subject.
+reference_category: 0 (non-RMS subject; the complement group is defined per-model --
+  typically ulcerative colitis patients and/or healthy volunteers pooled in the source
+  analysis).
+source_aliases:
+- alias: RMS
+  note: '`RMS` (Disease type = RMS vs UC reference, paired with `DIS_HEALTHY`) -- used
+    in `FDA_2021_ozanimod.R` and `FDA_2021_ozanimod_CC112273.R`.'
+  from: bullet
+example_models:
+- FDA_2021_ozanimod.R
+- FDA_2021_ozanimod_CC112273.R
+notes: 'Used when a population PK model pools patients with relapsing multiple sclerosis
+  with a non-RMS reference population (e.g., FDA NDA 209899/S-001 ozanimod and CC112273:
+  healthy volunteers + RMS patients + UC patients, with UC as the reference when
+  DIS_HEALTHY = 0 and DIS_RMS = 0). Start as scope: specific; promote to general if a
+  second source pools RMS with another reference population.'
+gloss: canonical for relapsing multiple sclerosis disease-state indicator
+section: Disease state (cross-population indicators)
