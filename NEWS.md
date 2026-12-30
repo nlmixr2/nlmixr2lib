@@ -2,6 +2,8 @@
 
 # development version
 
+- Add See 2024 head and neck sarcoma overall survival ([doi:10.1016/j.esmorw.2024.100069](https://doi.org/10.1016/j.esmorw.2024.100069)) -- patients with head and neck sarcoma treated at the National Cancer Centre Singapore.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
