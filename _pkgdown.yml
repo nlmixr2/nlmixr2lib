@@ -15612,6 +15612,8 @@ navbar:
         href: articles/Mehta_2020_fluticasoneFuroate_umeclidinium_vilanterol.html
       - text: "Umeclidinium (PeneDumitrescu 2016)"
         href: articles/PeneDumitrescu_2016_umeclidinium.html
+      - text: "Umeclidinium fev1 (Church 2014)"
+        href: articles/Church_2014_umeclidinium.html
       - text: "UmifenovirUp nitazoxanideDown (Xu 2024)"
         href: articles/Xu_2024_twpd_antiviral_combinations.html
       - text: "Unecritinib (Yang 2021)"
@@ -17717,6 +17719,7 @@ articles:
   - articles/Chung_2026_vancomycin
   - articles/Chuphan_2022_vancomycin
   - articles/Chupradit_2023_abacavir
+  - articles/Church_2014_umeclidinium
   - articles/Chykharivska_2025_levetiracetam
   - articles/Cirincione_2017_exenatide
   - articles/Cirincione_2017_exenatide_er
