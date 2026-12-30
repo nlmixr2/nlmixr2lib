@@ -733,6 +733,8 @@
 
 - Add Hwang 2017 GSK3532795 HIV-1 RNA exposure-response ([doi:10.1093/cid/cix239](https://doi.org/10.1093/cid/cix239)) -- adults with HIV-1 subtype B on 10-day monotherapy.
 
+- Add Rogg 2026 VH4524184 HIV-1 RNA exposure-response ([doi:10.1093/cid/ciag357](https://doi.org/10.1093/cid/ciag357)) -- antiretroviral-naive adults with HIV-1 on 10-day oral monotherapy.
+
 - Add Zhang 2018 17beta-estradiol and bisphenol A rat physiologically based kinetic (PBK) models ([doi:10.1007/s00204-017-2140-5](https://doi.org/10.1007/s00204-017-2140-5)) -- whole-body flow-limited rat PBK models (`Zhang_2018_estradiol_rat_pbpk` and `Zhang_2018_bisphenolA_rat_pbpk`) with 7-compartment intestinal transit/Caco-2 absorption and sex-specific Sprague-Dawley liver S9 clearance for reverse dosimetry of in vitro estrogenicity assays.
 
 - Add Baverel 2018 durvalumab time-invariant, empirical and albumin/tumour-size semimechanistic time-varying clearance models ([doi:10.1002/cpt.982](https://doi.org/10.1002/cpt.982)) -- adults with advanced solid tumors.
