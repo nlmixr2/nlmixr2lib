@@ -1,0 +1,260 @@
+---
+title: "Intracellular M. tuberculosis growth and kill in macrophages (Aljayyoussi 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Intracellular M. tuberculosis growth and kill in macrophages (Aljayyoussi 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Aljayyoussi et al. (2017) measured the killing kinetics of the four first-line
+anti-tuberculosis drugs against *Mycobacterium tuberculosis* (H37Rv-GFP)
+residing **inside THP-1 macrophages**, using a high-content imaging platform
+that reports a relative intracellular bacterial load over 120 h. Each drug was
+applied at a static concentration (12 levels spanning 0.5 ng/mL to 32 ug/mL)
+and the intracellular load was fitted with a capacity-saturated (logistic)
+growth term and an Emax kill term (Methods, Eqs. 1-2):
+
+$$\frac{\mathrm{d}\,\mathrm{Mtb}}{\mathrm{d}t} = \mathrm{Mtb}\cdot K_{g,\max}\left(1 - \frac{\mathrm{Mtb}}{\mathrm{POPMAX}}\right) - \mathrm{Mtb}\cdot E_{\max}\frac{\mathrm{conc}}{\mathrm{EC}_{50} + \mathrm{conc}}$$
+
+The growth rate `Kgmax` and the carrying capacity `POPMAX` are shared across the
+four drugs (the Control row of Table 1); the kill parameters `Emax` and `EC50`
+are drug-specific. Each drug is packaged as its own model file, all pointing at
+this one article:
+
+| Model file | Drug | Emax (1/h) | EC50 (ng/mL) |
+|---|---|---|---|
+| `Aljayyoussi_2017_rifampicin_intracellular` | rifampicin | 0.055 | 18.4 |
+| `Aljayyoussi_2017_ethambutol_intracellular` | ethambutol | 0.053 | 79.5 |
+| `Aljayyoussi_2017_isoniazid_intracellular` | isoniazid | 0.041 | 32.1 |
+| `Aljayyoussi_2017_pyrazinamide_intracellular` | pyrazinamide | 0.043 | 45.5 |
+
+* Citation: `r rxode2::rxode(readModelDb("Aljayyoussi_2017_rifampicin_intracellular"))$reference`
+* Article: <https://doi.org/10.1038/s41598-017-00529-6>
+* Open-access full text: <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5428680/>
+
+```{r models}
+drugs <- tibble::tribble(
+  ~drug, ~file, ~cov, ~emax, ~ec50_ngml,
+  "rifampicin", "Aljayyoussi_2017_rifampicin_intracellular", "CONC_RIFAMPICIN_MGL", 0.055, 18.4,
+  "ethambutol", "Aljayyoussi_2017_ethambutol_intracellular", "CONC_ETHAMBUTOL_MGL", 0.053, 79.5,
+  "isoniazid", "Aljayyoussi_2017_isoniazid_intracellular", "CONC_ISONIAZID_MGL", 0.041, 32.1,
+  "pyrazinamide", "Aljayyoussi_2017_pyrazinamide_intracellular", "CONC_PYRAZINAMIDE_MGL", 0.043, 45.5
+)
+mods <- lapply(drugs$file, function(f) rxode2::rxode2(readModelDb(f)))
+names(mods) <- drugs$drug
+```
+
+# Population
+
+The experimental unit is an *in vitro* assay well, not a subject. Differentiated
+THP-1 macrophages were infected with GFP-H37Rv *M. tuberculosis* at a
+multiplicity of infection of 1:5, washed, and exposed to a static drug
+concentration. The intracellular bacterial load (total GFP area within
+macrophages, as a ratio of cell area) was read by high-content imaging for up
+to 120 h. Parameters were derived from multiple independent experiments
+(n >= 3) in triplicate; the assay had a mean Z'-factor of 0.67. Growth inside
+macrophages (doubling time ~21 h) is much slower than planktonic liquid culture
+(~9 h).
+
+The intracellular (macrophage) parameters are the ones packaged here. Table 1
+also lists extracellular (liquid-culture) parameters, but those are "based on
+in-house and published values" (refs 24, 25) rather than fitted in this study,
+so they are carried only as a comparator below and not as separate models.
+
+# Source trace
+
+| Element | Source location | Value used |
+|---|---|---|
+| Logistic growth, Emax kill (Eqs. 1-2) | Methods, Pharmacodynamic data analysis | as printed |
+| Kgmax (shared growth rate) | Table 1, intracellular Control | 0.033 /h (doubling time 21 h) |
+| Emax (rifampicin / ethambutol / isoniazid / pyrazinamide) | Table 1, intracellular column | 0.055 / 0.053 / 0.041 / 0.043 /h |
+| EC50 (rifampicin / ethambutol / isoniazid / pyrazinamide) | Table 1, intracellular column | 18.4 / 79.5 / 32.1 / 45.5 ng/mL (= 0.0184 / 0.0795 / 0.0321 / 0.0455 mg/L) |
+| POPMAX (shared carrying capacity) | not printed; digitised from the Figure 2 control plateau | ~2.0 relative units (see deviations) |
+| State normalisation Mtb(0) = 1 | Supplementary Fig. 2 legend ("all data normalised to the same starting point") | relative units |
+| Residual / IIV | not reported for the intracellular fits | fixed to 0 |
+
+Each drug enters its model as the static covariate `CONC_<DRUG>_MGL` (mg/L).
+The paper reports EC50 in ng/mL; the values are converted to mg/L here so that
+the concentration covariate joins the established `CONC_<DRUG>_MGL` family. The
+kill term `conc / (EC50 + conc)` is dimensionless, so the unit choice does not
+change any prediction.
+
+# Concentration-kill-rate relationship (Figure 3a) -- the primary check
+
+The rigorous, POPMAX-independent validation is the concentration-kill-rate
+relationship of Figure 3a. The models expose the Emax kill rate
+`kill = Emax * conc / (EC50 + conc)` as an output column, so solving each model
+across a concentration grid recovers the exact relationship the authors
+plotted. Two known-answer properties must hold for every drug: the kill rate
+saturates at `Emax` at high concentration, and it equals `Emax / 2` at
+`conc = EC50`.
+
+```{r fig3a, fig.width = 7, fig.height = 4.5}
+conc_grid_mgl <- 10^seq(log10(2e-3), log10(320), length.out = 60)
+
+kill_curve <- function(i) {
+  mod <- mods[[drugs$drug[i]]]
+  ev <- data.frame(
+    id = 1L, time = 0, evid = 0L, amt = 0, cmt = "bacteria", dvid = 1L
+  )
+  do.call(rbind, lapply(conc_grid_mgl, function(cc) {
+    e <- ev
+    e[[drugs$cov[i]]] <- cc
+    s <- rxode2::rxSolve(mod, e, returnType = "data.frame")
+    data.frame(drug = drugs$drug[i], conc_mgl = cc, kill = s$kill[1])
+  }))
+}
+kc <- do.call(rbind, lapply(seq_len(nrow(drugs)), kill_curve))
+
+ggplot(kc, aes(log10(conc_mgl * 1e3), kill, colour = drug)) +
+  geom_line() +
+  labs(
+    x = "log10 concentration (ng/mL)", y = "Kill rate (1/h)", colour = NULL,
+    caption = "Replicates Figure 3a of Aljayyoussi 2017 (intracellular Emax kill rate vs concentration)."
+  )
+```
+
+```{r fig3a-check}
+# Known-answer check: at a saturating concentration the kill rate is Emax; at
+# conc = EC50 it is exactly Emax/2. These hold regardless of POPMAX and of the
+# state normalisation, so they pin the transcription of every Emax and EC50.
+check <- lapply(seq_len(nrow(drugs)), function(i) {
+  mod <- mods[[drugs$drug[i]]]
+  ec50_mgl <- drugs$ec50_ngml[i] / 1e3
+  solve_at <- function(cc) {
+    e <- data.frame(id = 1L, time = 0, evid = 0L, amt = 0, cmt = "bacteria", dvid = 1L)
+    e[[drugs$cov[i]]] <- cc
+    rxode2::rxSolve(mod, e, returnType = "data.frame")$kill[1]
+  }
+  data.frame(
+    drug = drugs$drug[i],
+    emax_tab = drugs$emax[i],
+    kill_saturating = solve_at(1e4),
+    kill_at_ec50 = solve_at(ec50_mgl)
+  )
+})
+check <- do.call(rbind, check)
+knitr::kable(check, digits = 5)
+
+stopifnot(
+  # Saturating kill rate reproduces Table 1 Emax to 0.5%.
+  all(abs(check$kill_saturating - check$emax_tab) / check$emax_tab < 5e-3),
+  # Half-maximal at EC50 (the defining property of the Emax/EC50 pair).
+  all(abs(check$kill_at_ec50 - check$emax_tab / 2) / check$emax_tab < 5e-3)
+)
+```
+
+Figure 3a of the paper shows rifampicin with the highest plateau and a low
+EC50, then ethambutol, pyrazinamide and isoniazid; the digitised plateaus
+(~0.06, ~0.048, ~0.040, ~0.038 /h) agree with the fitted Emax values within
+digitisation error.
+
+# Time-kill profiles (Figure 2)
+
+The time course of the relative intracellular load reproduces Figure 2: the
+untreated control grows logistically toward the carrying capacity, while
+increasing drug concentrations flatten and then reverse the growth. The state
+starts at 1 (the paper's normalisation) and the control approaches POPMAX.
+
+```{r fig2, fig.width = 7, fig.height = 5.5}
+times <- seq(0, 120, by = 2)
+conc_levels_ngml <- c(0, 30, 2000, 32000) # control + low/mid/high from the assay grid
+timekill <- do.call(rbind, lapply(seq_len(nrow(drugs)), function(i) {
+  mod <- mods[[drugs$drug[i]]]
+  do.call(rbind, lapply(conc_levels_ngml, function(cn) {
+    e <- data.frame(id = 1L, time = times, evid = 0L, amt = 0, cmt = "bacteria", dvid = 1L)
+    e[[drugs$cov[i]]] <- cn / 1e3
+    s <- rxode2::rxSolve(mod, e, covsInterpolation = "locf", returnType = "data.frame")
+    data.frame(
+      drug = drugs$drug[i], conc_ngml = cn, time = s$time, bacteria = s$bacteria
+    )
+  }))
+}))
+stopifnot(!anyNA(timekill$bacteria), all(timekill$bacteria >= -1e-6))
+
+ggplot(timekill, aes(time, bacteria, colour = factor(conc_ngml))) +
+  geom_line() +
+  facet_wrap(~drug) +
+  labs(
+    x = "Time (h)", y = "Relative intracellular Mtb load",
+    colour = "Conc (ng/mL)",
+    caption = "Replicates Figure 2 of Aljayyoussi 2017 (control + three static concentrations per drug)."
+  )
+```
+
+```{r fig2-check}
+# Structural checks that do not depend on the weakly-identified POPMAX beyond
+# its role as the control asymptote:
+control <- dplyr::filter(timekill, conc_ngml == 0, drug == "rifampicin")
+plateau <- control$bacteria[control$time == 120]
+high <- dplyr::filter(timekill, conc_ngml == 32000)
+
+stopifnot(
+  # Untreated control starts at 1 and rises toward the digitised POPMAX ~2.
+  abs(control$bacteria[control$time == 0] - 1) < 1e-8,
+  plateau > 1.8 && plateau < 2.1,
+  # The highest rifampicin concentration (fastest intracellular killer) drives
+  # the load well below its starting value by 120 h.
+  high$bacteria[high$drug == "rifampicin" & high$time == 120] < 0.3
+)
+```
+
+# Validation summary
+
+PKNCA does not apply: these are *in vitro* bacterial growth/kill models with no
+drug pharmacokinetics (the drug enters as a static medium concentration). The
+primary quantitative check is the concentration-kill-rate relationship above,
+which reproduces every Table 1 `Emax` and `EC50` exactly and is independent of
+the one weakly-identified parameter (POPMAX). The time-kill panels confirm the
+shared growth term and the direction and magnitude of killing.
+
+# Assumptions and deviations
+
+* **POPMAX is not printed and was digitised by the maintainers.** The carrying
+  capacity POPMAX appears in Eqs. 1-2 but is reported nowhere in the paper, the
+  supplement, or the figure legends. It was read from the Figure 2 untreated
+  control, whose relative load plateaus at ~2.0 (starting from 1.0), giving
+  `popmax = 2.0`. POPMAX is weakly identified: because the bacterial load stays
+  far below capacity whenever a drug is killing, POPMAX shapes only the
+  untreated-control plateau and barely affects the drug-kill predictions. The
+  primary validation (Figure 3a) is POPMAX-independent. An author query for the
+  fitted POPMAX would let this be replaced with the estimated value.
+* **State normalisation.** The imaging data are reported as a "relative log TB
+  level" normalised to a common starting point of 1.0 (Supplementary Fig. 2
+  legend). The packaged state is this relative load with `bacteria(0) = 1`; the
+  mapping between the model state and an absolute bacterial count is not
+  determinable from the paper, which is the other reason POPMAX is weakly
+  identified.
+* **Early control kinetics.** With the printed `Kgmax = 0.033 /h` the logistic
+  control reaches ~1.4 at 24 h and ~1.7 at 48 h, whereas the digitised control
+  rises faster early (~1.6 at 24 h, ~2.0 at 48 h). The plateau the two share
+  (~2.0) is what fixes POPMAX; the early difference reflects the undetermined
+  relative-level transform and is not tuned.
+* **Units.** EC50 is reported in ng/mL and converted to mg/L so the drug
+  concentration joins the `CONC_<DRUG>_MGL` covariate family. The kill term is a
+  dimensionless ratio, so no prediction depends on the unit choice.
+* **No variability model.** No inter-individual or residual variability was
+  reported for the intracellular fits, so the residual SD is fixed to 0 and the
+  predictions are deterministic typical values.
+* **Extracellular comparator not packaged.** The liquid-culture (extracellular)
+  parameters in Table 1 are based on in-house and published values (refs 24,
+  25) rather than fitted in this study, and pyrazinamide has no extracellular
+  entry at all, so the extracellular column is not packaged as separate models.
+* **Clinical Monte-Carlo simulations not packaged.** Figure 4's clinical
+  treatment-duration predictions combine these PD parameters with human PK
+  parameters taken from other publications (refs 26-31, 59-66) that are not on
+  disk; the extractable unit is the *in vitro* PD growth/kill model, not the
+  downstream clinical simulation.
+```

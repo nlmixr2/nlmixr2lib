@@ -17,7 +17,9 @@ source_aliases:
   note: '`CINH` -- used in `Clewe_2018_TB_MTP_GPDI_invitro.R` (Clewe 2018 Materials
     and methods; static isoniazid concentration).'
   from: bullet
-example_models: Clewe_2018_TB_MTP_GPDI_invitro.R
+example_models:
+- Clewe_2018_TB_MTP_GPDI_invitro.R
+- Aljayyoussi_2017_isoniazid_intracellular.R
 notes: 'Reference: drives the kill effects on the fast- and slow-growing sub-states
   and the adaptive-resistance AR_on/AR_off transition rate; set to 0 for regimens
   without isoniazid. Specific scope because the value is bound to isoniazid and the

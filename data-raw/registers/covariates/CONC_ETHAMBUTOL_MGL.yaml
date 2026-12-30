@@ -16,7 +16,9 @@ source_aliases:
   note: '`CEMB` -- used in `Clewe_2018_TB_MTP_GPDI_invitro.R` (Clewe 2018 Materials
     and methods; static ethambutol concentration).'
   from: bullet
-example_models: Clewe_2018_TB_MTP_GPDI_invitro.R
+example_models:
+- Clewe_2018_TB_MTP_GPDI_invitro.R
+- Aljayyoussi_2017_ethambutol_intracellular.R
 notes: 'Reference: enters the kill function; set to 0 for regimens without ethambutol.
   Specific scope because the value is bound to ethambutol and the in-vitro experimental
   design. Member of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL` family

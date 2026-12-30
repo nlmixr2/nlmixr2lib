@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Aljayyoussi 2017 rifampicin, ethambutol, isoniazid and pyrazinamide ([doi:10.1038/s41598-017-00529-6](https://doi.org/10.1038/s41598-017-00529-6)) — in vitro intracellular (THP-1 macrophage) M. tuberculosis growth-and-kill PD models.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
