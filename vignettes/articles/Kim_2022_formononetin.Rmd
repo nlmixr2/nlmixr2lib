@@ -1,0 +1,326 @@
+---
+title: "Formononetin (Kim 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Formononetin (Kim 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kim_2022_formononetin_rat"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Kim_2022_formononetin_rat"))$description`
+* Article: <https://doi.org/10.3390/pharmaceutics15010045>
+
+Kim 2022 developed the first parent-metabolite population PK model for the
+isoflavone formononetin (FMN) and its active metabolite daidzein (DZN) in male
+Sprague-Dawley rats. FMN is absorbed first-order (rate constant `ka`) with
+bioavailability `F` into a two-compartment parent disposition model (central
+volume `V1`, peripheral volume `V2`, inter-compartmental clearance `CL2`). The
+parent total clearance `CL1` leaves the central compartment; the fraction `Fm`
+of `CL1` forms DZN, while `CL1 x (1 - Fm)` is other elimination. DZN follows a
+one-compartment model (`Vm`, `CLm`). The structural and metabolite model scheme
+is Figure 5 of the paper, and the final parameter estimates are Table 6.
+
+# Population
+
+The model was fitted to 5 male Sprague-Dawley rats (body weight approximately
+222 g) given a single 20 mg/kg oral dose of an FMN solid-dispersion formulation
+(group 3). Fifteen rats total were randomised 5 per formulation; groups 1
+(solution) and 2 (co-crystal) did not clearly manifest the absorption or
+disposition phase, so only the group-3 solid-dispersion profile was used for the
+fit (Kim 2022 Sections 3.3-3.4). Only FMN and DZN were quantifiable in plasma;
+the downstream isoflavones dihydrodaidzein and equol were below the limit of
+quantitation. Plasma was sampled predose and at 0.08, 0.16, 0.33, 0.5, 1, 2, 4,
+8, 12 and 24 h. There are no covariates in the model.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Kim_2022_formononetin_rat")()$population`).
+
+# Units and dose
+
+Table 6 prints the volumes as `L` and the clearances as `L/hr`, but those values
+are only dimensionally consistent with the molar plasma concentrations (`nmol/L`)
+and with the published Figure 7 when they are read **per kilogram of body
+weight** (`V1 = 25.04 L/kg`, `CL1 = 19.85 L/h/kg`). The model therefore expects
+a dose in `nmol/kg`, and the 20 mg/kg dose is converted to its molar per-kg
+equivalent (formononetin molar mass 268.26 g/mol):
+
+```{r dose}
+mw_fmn <- 268.26 # g/mol, formononetin (C16H12O4)
+dose_mg_kg <- 20
+dose_nmol_kg <- dose_mg_kg / mw_fmn * 1e6 # 20 mg/kg -> nmol/kg
+dose_nmol_kg
+```
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Kim_2022_formononetin_rat.R`. The table
+below collects them for review. Every value is from Kim 2022 Table 6 (final
+model M1-4-3).
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` (ka) | 7.12 1/h | Table 6, 'ka' |
+| `lfdepot` (F) | 0.31 | Table 6, 'F' |
+| `lcl` (CL1) | 19.85 L/h/kg | Table 6, 'CL1' |
+| `lvc` (V1) | 25.04 L/kg | Table 6, 'V1' |
+| `lq` (CL2) | 38.68 L/h/kg | Table 6, 'CL2' |
+| `lvp` (V2) | 48.31 L/kg | Table 6, 'V2' |
+| `fm` (Fm) | 0.89 | Table 6, 'Fm' |
+| `lcl_daidzein` (CLm) | 41.54 L/h/kg | Table 6, 'CLm' |
+| `lvc_daidzein` (Vm) | 10.46 L/kg | Table 6, 'Vm' |
+| `etalka` | 0.25 (var) | Table 6, 'omega ka' |
+| `etalfdepot` | 0.03 (var) | Table 6, 'omega F' |
+| `etalcl` | 0.05 (var) | Table 6, 'omega CL1' |
+| `etalvc` | 0.18 (var) | Table 6, 'omega V1' |
+| `etalq` | 0.11 (var) | Table 6, 'omega CL2' |
+| `etalvc_daidzein` | 1.20 (var) | Table 6, 'omega Vm' |
+| `expSd` (FMN) | 0.75 | Table 6, 'epsilon1' |
+| `expSd_daidzein` (DZN) | 0.42 | Table 6, 'epsilon2' |
+| `d/dt(central)` two-cmt parent | n/a | Figure 5 |
+| `d/dt(central_daidzein) = Fm*CL1*Cc - CLm*Cm` | n/a | Figure 5 |
+
+# Virtual cohort
+
+Original observed data are not publicly available. The cohort below is a single
+20 mg/kg oral arm (group 3), matching the study design. The deterministic
+(typical-value) profile reproduces the published model prediction (Figure 7);
+the stochastic cohort of 200 rats illustrates the between-subject variability.
+
+```{r cohort}
+# set.seed() seeds R's RNG, not rxode2's per-thread simulation stream, so the
+# stochastic cohort is reproducible on this machine but may differ on a machine
+# with a different thread count. All assertions below hold for ANY such cohort.
+set.seed(20220045)
+
+obs_times <- c(0, 0.08, 0.16, 0.33, 0.5, 1, 2, 4, 8, 12, 24)
+dense_times <- sort(unique(c(obs_times, seq(0, 24, by = 0.1))))
+
+# Observation rows use the parent ODE state `central` with dvid = 1; both Cc
+# (FMN) and Cc_daidzein (DZN) are returned as columns at every observation time.
+# Naming the observable as a compartment (cmt = "Cc") would instead inject a
+# compartment slot and renumber the states, so the ODE state name is used.
+make_cohort <- function(n, times, id_offset = 0L) {
+  dplyr::bind_rows(
+    tibble(id = id_offset + seq_len(n), time = 0, amt = dose_nmol_kg,
+           evid = 1L, cmt = "depot", dvid = NA_integer_),
+    tidyr::expand_grid(id = id_offset + seq_len(n), time = times) |>
+      mutate(amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
+  ) |>
+    arrange(id, time, desc(evid))
+}
+
+events_typical <- make_cohort(1L, dense_times)
+events_cohort <- make_cohort(200L, obs_times)
+stopifnot(!anyDuplicated(unique(events_cohort[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Kim_2022_formononetin_rat")
+
+# Typical-value (deterministic) prediction: reproduces the published fit.
+sim_typical <- rxode2::rxSolve(rxode2::zeroRe(mod), events = events_typical)
+stopifnot(!anyNA(sim_typical$Cc), !anyNA(sim_typical$Cc_daidzein))
+
+# Stochastic cohort for the prediction interval. The large IIV on Vm
+# (variance 1.20) can occasionally produce an unsolvable subject; declare that
+# around the single solve, count any failures, and assert they are rare.
+old_opts <- options(nlmixr2lib.expectFailedSubjects = TRUE)
+sim_cohort <- rxode2::rxSolve(mod, events = events_cohort)
+options(old_opts)
+failed_ids <- unique(sim_cohort$id[is.na(sim_cohort$Cc) | is.na(sim_cohort$Cc_daidzein)])
+stopifnot(length(failed_ids) / 200 < 0.05) # rare solver failures from the wide Vm IIV
+sim_cohort_ok <- sim_cohort[!sim_cohort$id %in% failed_ids, ]
+stopifnot(!anyNA(sim_cohort_ok$Cc), !anyNA(sim_cohort_ok$Cc_daidzein))
+```
+
+# Replicate Figure 7
+
+Figure 7 of Kim 2022 overlays the observed and model-predicted plasma
+concentration-time profiles of FMN and DZN after the 20 mg/kg oral solid
+dispersion. The deterministic prediction below reproduces the published
+predicted curves: FMN peaks near 0.25 h at roughly 550 nmol/L and DZN near
+0.5 h, both declining with a terminal half-life near 3 h.
+
+```{r figure-7}
+typ_long <- sim_typical |>
+  select(time, FMN = Cc, DZN = Cc_daidzein) |>
+  tidyr::pivot_longer(c(FMN, DZN), names_to = "analyte", values_to = "conc") |>
+  filter(conc > 0) # drop the predose zero so the log axis has no -Inf
+
+ggplot(typ_long, aes(time, conc, colour = analyte)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10() +
+  scale_colour_manual(values = c(FMN = "#1f6fb4", DZN = "#c3382f")) +
+  labs(x = "Time (h)", y = "Plasma concentration (nmol/L)",
+       colour = NULL,
+       title = "Figure 7 - typical-value FMN and DZN after 20 mg/kg oral FMN",
+       caption = "Replicates the predicted curves of Figure 7 of Kim 2022.")
+```
+
+The predicted curves run through the lower part of the observed concentration
+cloud, as they do in the paper's own Figure 7: the fit is to n = 5 naive-pooled
+rats whose peak concentrations spanned roughly 775-2890 nmol/L, so the
+typical-value prediction sits below the outlier-inflated arithmetic means in
+Table 3.
+
+```{r figure-vpc}
+# 5th-50th-95th percentile band of the stochastic cohort (between-subject
+# variability only). No na.rm: failed subjects were removed and counted above.
+sim_cohort_ok |>
+  select(id, time, FMN = Cc, DZN = Cc_daidzein) |>
+  tidyr::pivot_longer(c(FMN, DZN), names_to = "analyte", values_to = "conc") |>
+  group_by(analyte, time) |>
+  summarise(Q05 = quantile(conc, 0.05), Q50 = quantile(conc, 0.50),
+            Q95 = quantile(conc, 0.95), .groups = "drop") |>
+  filter(time > 0) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~analyte) +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Plasma concentration (nmol/L)",
+       title = "Between-subject prediction interval (200 rats)",
+       caption = "5th-50th-95th percentiles of the stochastic cohort.")
+```
+
+# PKNCA validation
+
+NCA is computed on the typical-value profile for each analyte and compared with
+the group-3 means reported in Kim 2022 Table 3 (FMN) and Table 4 (DZN).
+
+First, the dose-independent structural checks (exact for a linear model) prove
+that the packaged implementation reproduces the published model regardless of the
+dose scale: the parent AUCinf equals `F * Dose / CL1`, and the metabolite:parent
+AUC ratio equals `Fm * CL1 / CLm`.
+
+```{r closed-form}
+trap <- function(t, c) sum(diff(t) * (head(c, -1) + tail(c, -1)) / 2)
+tail8 <- sim_typical[sim_typical$time >= 8, ]
+lam_fmn <- -coef(lm(log(Cc) ~ time, tail8))[2]
+lam_dzn <- -coef(lm(log(Cc_daidzein) ~ time, tail8))[2]
+auc_fmn <- trap(sim_typical$time, sim_typical$Cc) + tail(sim_typical$Cc, 1) / lam_fmn
+auc_dzn <- trap(sim_typical$time, sim_typical$Cc_daidzein) + tail(sim_typical$Cc_daidzein, 1) / lam_dzn
+
+stopifnot(abs(auc_fmn / (0.31 * dose_nmol_kg / 19.85) - 1) < 0.02)
+stopifnot(abs((auc_dzn / auc_fmn) / (0.89 * 19.85 / 41.54) - 1) < 0.02)
+```
+
+NCA is then computed with PKNCA on the typical-value profile of each analyte, in
+a single run grouped by `analyte`. The metabolite shares the parent dose (NCA is
+only used here for the dose-independent `cmax`, `tmax`, `aucinf.obs` and
+`half.life`).
+
+```{r pknca}
+nca_long <- bind_rows(
+  sim_typical |> transmute(analyte = "FMN", id = 1L, time, Cc = Cc),
+  sim_typical |> transmute(analyte = "DZN", id = 1L, time, Cc = Cc_daidzein)
+) |>
+  group_by(analyte, id) |>
+  filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  ungroup()
+stopifnot(!anyNA(nca_long$Cc), all(nca_long$Cc >= -1e-6 * max(nca_long$Cc)))
+
+conc_obj <- PKNCA::PKNCAconc(nca_long, Cc ~ time | analyte + id)
+dose_df <- data.frame(analyte = c("FMN", "DZN"), id = 1L, time = 0, amt = dose_nmol_kg)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | analyte + id)
+intervals <- data.frame(start = 0, end = Inf,
+                        cmax = TRUE, tmax = TRUE,
+                        aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+```{r nca-checks}
+res_df <- as.data.frame(nca_res$result)
+pull2 <- function(an, code) res_df$PPORRES[res_df$analyte == an & res_df$PPTESTCD == code][1]
+
+# Dose-independent diagnostics vs the observed group-3 ranges
+# (Table 3: FMN Tmax 0.17-0.33 h, t1/2 1.81-4.34 h;
+#  Table 4: DZN Tmax 0.33-0.50 h, t1/2 1.36-4.60 h).
+stopifnot(
+  pull2("FMN", "tmax") >= 0.08 && pull2("FMN", "tmax") <= 0.5,
+  pull2("FMN", "half.life") >= 1.5 && pull2("FMN", "half.life") <= 5,
+  pull2("DZN", "tmax") >= 0.3 && pull2("DZN", "tmax") <= 1,
+  pull2("DZN", "half.life") >= 1.5 && pull2("DZN", "half.life") <= 5
+)
+```
+
+## Comparison against published NCA
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~analyte, ~cmax,  ~tmax, ~aucinf.obs, ~half.life,
+  "FMN",    1343.06, 0.30,  2267.55,     2.60,
+  "DZN",     201.61, 0.37,   595.89,     3.12
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by        = "analyte",
+  units     = c(cmax = "nmol/L", aucinf.obs = "h*nmol/L",
+                tmax = "h", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated typical-value NCA vs Kim 2022 group-3 means (Table 3/4). * differs from reference by >20%."
+)
+```
+
+The dose-independent parameters match the observed group-3 values well (FMN Tmax
+and terminal half-life, DZN Tmax and half-life all within the per-rat observed
+ranges). The simulated `Cmax` and `AUCinf` sit below the Table 3/4 arithmetic
+means. This is a property of the published fit, not of the packaged
+implementation: the typical-value prediction reproduces the Figure 7 curves,
+which themselves run below the small-n (n = 5), outlier-inflated observed means
+(one rat reached a FMN Cmax of 2887 nmol/L). The exact closed-form checks above
+confirm the structural reproduction is correct; the absolute exposures are
+determined by the published `F`, `CL1` and dose and are not tuned here.
+
+# Assumptions and deviations
+
+- **Per-kilogram parameterisation.** Kim 2022 Table 6 prints the volumes as `L`
+  and the clearances as `L/hr`. Those face-value units are inconsistent with the
+  molar plasma concentrations (`nmol/L`) for a ~0.22 kg rat and under-predict
+  Figure 7 by about nine-fold. Read **per kilogram** (`V1 = 25.04 L/kg`,
+  `CL1 = 19.85 L/h/kg`, etc.) they are dimensionally consistent and, dosed with
+  the molar per-kg dose (20 mg/kg = 74.6 umol/kg), reproduce the published
+  Figure 7 peak (~550-600 nmol/L) and the parent terminal half-life. The model
+  file is dosed in `nmol/kg` on this basis, which also matches the preclinical
+  per-kg convention used by the sibling model `Kim_2017_tegafur_rat`.
+- **Molar amounts.** Plasma concentrations are molar (`nmol/L`), so parent and
+  metabolite amounts are carried in moles and the `CL1 x Fm` parent-to-metabolite
+  transfer is mole-for-mole (formononetin to daidzein, 1:1).
+- **Residual error read as a log-scale SD.** The final error model was M1-4-3
+  (log-additive; Table 5), encoded as a log-normal residual `Cc ~ lnorm(expSd)`.
+  The proportional model M1-4-1 gave an identical -2LL. The Table 6 values
+  (`epsilon1 = 0.75`, `epsilon2 = 0.42`) are read as log-scale SDs.
+- **Between-subject variances.** The Table 6 'Random effects' estimates are used
+  as log-scale variances: for every row the tabulated estimate equals the square
+  of the adjacent `CV (%)/100` (e.g. `sqrt(0.18) = 0.4243 = 42.43%`), identifying
+  the column as omega-squared rather than a CV. IIV was retained on `ka`, `F`,
+  `V1`, `CL1`, `CL2` and `Vm` only (model M1-4).
+- **Single arm, no covariates.** The model was developed on the group-3
+  solid-dispersion data only (Kim 2022 Section 3.3); groups 1 and 2 did not
+  clearly manifest the disposition or absorption phase. There are no covariates.
+- **Un-modelled metabolites.** Dihydrodaidzein and equol were assayed but below
+  the limit of quantitation and are not part of the model.
+- **No correction notice** for Kim 2022 (doi:10.3390/pharmaceutics15010045) was
+  found as of 2026-12-29.
