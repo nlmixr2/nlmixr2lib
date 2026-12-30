@@ -54,13 +54,31 @@ Xu_2024_vaccineImmunodynamics <- function() {
   # km5, km8, km11 are the reverse (dissociation) constants k-1, k-5, k-8,
   # k-11 (a hyphen is not a legal R name character).
   paper_specific_parameters <- c(
-    "k1", "km1", "k2", "k3", "k4",
-    "k5", "km5", "k6", "k7",
-    "k8", "km8", "k9", "k10",
-    "k11", "km11", "k12", "k13",
-    "k14", "k15", "k16", "k17",
-    "k18", "k19",
-    "igm0", "sa0"
+    "k1",
+    "km1",
+    "k2",
+    "k3",
+    "k4",
+    "k5",
+    "km5",
+    "k6",
+    "k7",
+    "k8",
+    "km8",
+    "k9",
+    "k10",
+    "k11",
+    "km11",
+    "k12",
+    "k13",
+    "k14",
+    "k15",
+    "k16",
+    "k17",
+    "k18",
+    "k19",
+    "igm0",
+    "sa0"
   )
 
   units <- list(
