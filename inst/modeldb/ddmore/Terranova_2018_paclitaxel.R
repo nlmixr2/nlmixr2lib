@@ -79,8 +79,8 @@ Terranova_2018_paclitaxel <- function() {
     lw_initial   <- log(21.2)    ; label("Initial mouse body weight (g)")                                                         # .ctl $THETA(5)  = 21.2    ; W_initial_POP
     lv_tumor1_initial <- log(0.0023)  ; label("Initial proliferating tumor mass (g)")                                                  # .ctl $THETA(6)  = 0.0023  ; Vu1_initial_POP
     lic50        <- log(0.461)   ; label("Paclitaxel concentration giving 50% inhibition of tumor growth; IC50; same units as central / V1 (not stated)")  # .ctl $THETA(7)  = 0.461  ; IC50_POP
-    lk1          <- log(0.462)   ; label("Damaged-tumor-cell transit rate constant (1/day)")                                  # .ctl $THETA(8)  = 0.462   ; k1_POP
-    lk2          <- log(6.53e-4) ; label("Linear paclitaxel cell-kill coefficient; k2, 1/((conc-unit)*day) (not stated)")                    # .ctl $THETA(9)  = 6.53e-4 ; k2_POP
+    lktr          <- log(0.462)   ; label("Damaged-tumor-cell transit rate constant (1/day)")                                  # .ctl $THETA(8)  = 0.462   ; k1_POP
+    ldrug_slope          <- log(6.53e-4) ; label("Linear paclitaxel cell-kill coefficient; k2, 1/((conc-unit)*day) (not stated)")                    # .ctl $THETA(9)  = 6.53e-4 ; k2_POP
 
     # Residual-error scale coefficients (b_W, b_Wu in the .ctl $ERROR block).
     # In the source the residual structure is
@@ -128,8 +128,8 @@ Terranova_2018_paclitaxel <- function() {
     w_initial   <- exp(lw_initial)
     v_tumor1_initial <- exp(lv_tumor1_initial)
     ic50        <- exp(lic50)
-    k1          <- exp(lk1)
-    k2          <- exp(lk2)
+    ktr          <- exp(lktr)
+    drug_slope          <- exp(ldrug_slope)
 
     kel         <- exp(lkel)
     k12         <- exp(lk12)
@@ -189,13 +189,13 @@ Terranova_2018_paclitaxel <- function() {
       dev_tumor1 <- ((ni * bodyZ^(2/3) + M * bodyZ) * gr * ku * bodyEn) /
                  ((gr * gu) + (1 - ku) * gu * bodyEn + 1.0e-5) -
                  kdeath * tumor1 -
-                 k2 * tumor1 * Cc
+                 drug_slope * tumor1 * Cc
       dev_Z   <- ((1 - ku) * ni * bodyEn * bodyZ^(2/3) - gr * M * bodyZ) /
                  (gr + (1 - ku) * bodyEn + 1.0e-5)
     } else if (switch2 >= -delta_vmax) {
       dev_tumor1 <- (gr * M * ku * bodyZ) / (gu * (1 - ku) + 1.0e-5) -
                  kdeath * tumor1 -
-                 k2 * Cc * tumor1
+                 drug_slope * Cc * tumor1
       dev_Z   <- ((1 - ku) * ni * bodyEn * bodyZ^(2/3) - gr * M * bodyZ) /
                  ((1 - ku) * (bodyEn + omeg * gr) + 1.0e-5)
     } else {
@@ -204,7 +204,7 @@ Terranova_2018_paclitaxel <- function() {
                   delta_vmax * bodyEn +
                   delta_vmax * omeg * gr) -
                  kdeath * tumor1 -
-                 k2 * Cc * tumor1
+                 drug_slope * Cc * tumor1
       dev_Z   <- -delta_vmax
     }
 
@@ -224,9 +224,9 @@ Terranova_2018_paclitaxel <- function() {
     d/dt(bodyEn)      <- (ni / bodyZ^(1/3)) *                                            # .ctl DADT(4)
                           (rho * (v1inf / (tumor1 + bodyZ))^(2/3) - bodyEn)
     d/dt(tumor1)      <- dev_tumor1                                                         # .ctl DADT(5)
-    d/dt(tumor2)      <- k2 * Cc * tumor1 - k1 * tumor2                             # .ctl DADT(6)
-    d/dt(tumor3)      <- k1 * tumor2 - k1 * tumor3                                       # .ctl DADT(7)
-    d/dt(tumor4)      <- k1 * tumor3 - k1 * tumor4                                       # .ctl DADT(8)
+    d/dt(tumor2)      <- drug_slope * Cc * tumor1 - ktr * tumor2                             # .ctl DADT(6)
+    d/dt(tumor3)      <- ktr * tumor2 - ktr * tumor3                                       # .ctl DADT(7)
+    d/dt(tumor4)      <- ktr * tumor3 - ktr * tumor4                                       # .ctl DADT(8)
 
     # ------------------------------------------------------------------
     # 8. Initial conditions (.ctl $PK A_0 lines 103-110 after the

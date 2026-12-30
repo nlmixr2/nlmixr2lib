@@ -61,7 +61,7 @@ Yoshioka_2018_FXa_inhibitors_mbma <- function() {
     # At PTR = 1 both equations reduce to the placebo log-odds intercepts.
     slope_ptr_stroke <-   6.96    ; label("Slope exponent of PT-ratio dose-response for ischemic stroke/SE (unitless)")        # Yoshioka 2018 Table 2 (Eq. 1)
     curvature_ptr_stroke <- -14.1     ; label("Steepness exponent of PT-ratio dose-response for ischemic stroke/SE (unitless)")    # Yoshioka 2018 Table 2 (Eq. 1)
-    theta3 <-   1.92    ; label("Change in log-odds of major bleeding per 1-unit change in log(PT ratio) (unitless)")           # Yoshioka 2018 Table 2 (Eq. 2)
+    slope_ptr_bleeding <-   1.92    ; label("Change in log-odds of major bleeding per 1-unit change in log(PT ratio) (unitless)")           # Yoshioka 2018 Table 2 (Eq. 2)
 
     # Mortality-conversion weights (Eq. 3): the conditional probability of death
     # given the event. Derived in the source paper from the observed trial
@@ -89,7 +89,7 @@ Yoshioka_2018_FXa_inhibitors_mbma <- function() {
     # FXa-inhibitor dose-response on the logit scale
     fxa_mult_isse <- exp((slope_ptr_stroke / curvature_ptr_stroke) * (exp(curvature_ptr_stroke * (PTR - 1)) - 1))
     logit_p_isse  <- plc_isse * fxa_mult_isse
-    logit_p_mb    <- plc_mb + theta3 * log(PTR)
+    logit_p_mb    <- plc_mb + slope_ptr_bleeding * log(PTR)
 
     # Event probabilities on the [0, 1] scale
     p_isse <- expit(logit_p_isse)

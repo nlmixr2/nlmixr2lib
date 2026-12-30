@@ -44,7 +44,7 @@ Cardozo_2017_raltegravir_qsp <- function() {
     "eff_pi",
     "eff_rti",
     "f_short",
-    "ldelta1",
+    "ldelta_i1",
     "lk_int_fast",
     "lk_int_slow"
   )
@@ -115,7 +115,7 @@ Cardozo_2017_raltegravir_qsp <- function() {
     # =========================================================================
     lrbase <- log(10^4.80)
     label("Baseline (pre-treatment) plasma HIV-1 RNA viral load V0 (copies/mL)") # S1 Text Table C (deltaM1 = 0.02): log10 V0 = 4.80 (SE 0.07) log10 copies/mL; Fig 3 caption: 4.8 (0.07)
-    ldelta1 <- log(0.23)
+    ldelta_i1 <- log(0.23)
     label("Pre-integration loss rate of short-lived infected cells delta1 (1/day)") # S1 Text Table C (deltaM1 = 0.02) and Fig 3 caption: delta1 = 0.23 (SE 0.04) /day
     ldelta <- log(0.85)
     label("Death rate of productively infected cells delta2 = deltaM2 (1/day)") # S1 Text Table C (deltaM1 = 0.02): delta2 = 0.85 (SE 0.03) /day; Fig 3 caption prints 0.85 (0.07)
@@ -156,7 +156,7 @@ Cardozo_2017_raltegravir_qsp <- function() {
     # random-effect variances are not reported in the main text or S1 Text.
     # =========================================================================
     etalrbase ~ fixed(0) # Methods 'Data fitting' and S1 Text Table E: random effect on V0 estimated in MONOLIX; population variance not published
-    etaldelta1 ~ fixed(0) # Methods 'Data fitting' and S1 Text Table E: random effect on delta1 estimated in MONOLIX; population variance not published
+    etaldelta_i1 ~ fixed(0) # Methods 'Data fitting' and S1 Text Table E: random effect on delta1 estimated in MONOLIX; population variance not published
     etaldelta ~ fixed(0) # Methods 'Data fitting' and S1 Text Table E: random effect on delta2 estimated in MONOLIX; population variance not published
     etalk_int_slow ~ fixed(0) # Methods 'Data fitting' and S1 Text Table E: random effect on k1 estimated in MONOLIX; population variance not published
 
@@ -172,7 +172,7 @@ Cardozo_2017_raltegravir_qsp <- function() {
   model({
     # 1. Individual viral-kinetic parameters (log-normal random effects)
     v0 <- exp(lrbase + etalrbase)
-    delta1 <- exp(ldelta1 + etaldelta1)
+    delta_i1 <- exp(ldelta_i1 + etaldelta_i1)
     delta <- exp(ldelta + etaldelta)
     k_int_slow <- exp(lk_int_slow + etalk_int_slow)
     delta_m1 <- exp(ldelta_m1)
@@ -181,7 +181,7 @@ Cardozo_2017_raltegravir_qsp <- function() {
 
     # 2. Pre-therapy steady-state target-cell scaling factors (S1 Text Eq. S.4, deltaM2 = delta2)
     f_long <- 1 - f_short
-    t_hat <- c_vir * delta * (k_int_fast + delta1) * f_short / k_int_fast
+    t_hat <- c_vir * delta * (k_int_fast + delta_i1) * f_short / k_int_fast
     m_hat <- c_vir * delta * (k_int_slow + delta_m1) * f_long / k_int_slow
 
     # 3. Unblocked infection and integration fractions: (1 - xi) = (1 - eta)*(1 - eps)
@@ -189,7 +189,7 @@ Cardozo_2017_raltegravir_qsp <- function() {
     unblocked_insti <- 1 - eff_insti
 
     # 4. Slow and Rapid Integration (SRI) ODE system (Main Text Eq. 1 with deltaM2 = delta2; S1 Text Eq. S.13)
-    d/dt(i1_hat) <- unblocked_rti_pi * t_hat * virus - delta1 * i1_hat - k_int_fast * unblocked_insti * i1_hat
+    d/dt(i1_hat) <- unblocked_rti_pi * t_hat * virus - delta_i1 * i1_hat - k_int_fast * unblocked_insti * i1_hat
     d/dt(m1_hat) <- unblocked_rti_pi * m_hat * virus - delta_m1 * m1_hat - k_int_slow * unblocked_insti * m1_hat
     d/dt(virus) <- (k_int_fast / c_vir) * unblocked_insti * i1_hat + (k_int_slow / c_vir) * unblocked_insti * m1_hat - delta * virus
 

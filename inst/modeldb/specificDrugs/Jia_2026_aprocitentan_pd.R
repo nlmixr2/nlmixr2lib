@@ -94,14 +94,14 @@ Jia_2026_aprocitentan_pd <- function() {
     "lamp2_sbp",
     "lamp1_dbp",
     "lamp1_sbp",
-    "lamp8_dbp",
-    "lamp8_sbp",
-    "tacro12_dbp",
-    "tacro12_sbp",
-    "tacro24_dbp",
-    "tacro24_sbp",
-    "tacro8_dbp",
-    "tacro8_sbp"
+    "lamp3_dbp",
+    "lamp3_sbp",
+    "tacro2_dbp",
+    "tacro2_sbp",
+    "tacro1_dbp",
+    "tacro1_sbp",
+    "tacro3_dbp",
+    "tacro3_sbp"
   )
 
   population <- list(
@@ -156,15 +156,15 @@ Jia_2026_aprocitentan_pd <- function() {
     label("Systolic blood-pressure mesor E0 (mmHg)") # Suppl Table 4, SBP row 'E0' = 153.5 mmHg
     lamp1_sbp <- log(5.99581)
     label("Amplitude of the 24-hour SBP circadian harmonic (mmHg)") # Suppl Table 4, SBP row 'A24' = 5.99581
-    tacro24_sbp <- -0.98409
+    tacro1_sbp <- -0.98409
     label("Phase shift of the 24-hour SBP circadian harmonic (h)") # Suppl Table 4, SBP row 'phi24' = -0.98409
     lamp2_sbp <- log(4.91449)
     label("Amplitude of the 12-hour SBP circadian harmonic (mmHg)") # Suppl Table 4, SBP row 'A12' = 4.91449
-    tacro12_sbp <- 0.41563
+    tacro2_sbp <- 0.41563
     label("Phase shift of the 12-hour SBP circadian harmonic (h)") # Suppl Table 4, SBP row 'phi12' = 0.41563
-    lamp8_sbp <- log(1.67922)
+    lamp3_sbp <- log(1.67922)
     label("Amplitude of the 8-hour SBP circadian harmonic (mmHg)") # Suppl Table 4, SBP row 'A8' = 1.67922
-    tacro8_sbp <- -0.32084
+    tacro3_sbp <- -0.32084
     label("Phase shift of the 8-hour SBP circadian harmonic (h)") # Suppl Table 4, SBP row 'phi8' = -0.32084
 
     # ---- Systolic blood pressure: drug effect (sigmoid Emax) ------------
@@ -180,15 +180,15 @@ Jia_2026_aprocitentan_pd <- function() {
     label("Diastolic blood-pressure mesor E0 (mmHg)") # Suppl Table 4, DBP row 'E0' = 87.1 mmHg
     lamp1_dbp <- log(5.36985)
     label("Amplitude of the 24-hour DBP circadian harmonic (mmHg)") # Suppl Table 4, DBP row 'A24' = 5.36985
-    tacro24_dbp <- -0.90017
+    tacro1_dbp <- -0.90017
     label("Phase shift of the 24-hour DBP circadian harmonic (h)") # Suppl Table 4, DBP row 'phi24' = -0.90017
     lamp2_dbp <- log(3.57907)
     label("Amplitude of the 12-hour DBP circadian harmonic (mmHg)") # Suppl Table 4, DBP row 'A12' = 3.57907
-    tacro12_dbp <- 0.40711
+    tacro2_dbp <- 0.40711
     label("Phase shift of the 12-hour DBP circadian harmonic (h)") # Suppl Table 4, DBP row 'phi12' = 0.40711
-    lamp8_dbp <- log(1.10617)
+    lamp3_dbp <- log(1.10617)
     label("Amplitude of the 8-hour DBP circadian harmonic (mmHg)") # Suppl Table 4, DBP row 'A8' = 1.10617
-    tacro8_dbp <- -0.21315
+    tacro3_dbp <- -0.21315
     label("Phase shift of the 8-hour DBP circadian harmonic (h)") # Suppl Table 4, DBP row 'phi8' = -0.21315
 
     # ---- Diastolic blood pressure: drug effect (sigmoid Emax) ----------
@@ -215,27 +215,27 @@ Jia_2026_aprocitentan_pd <- function() {
     rbase_sbp <- exp(lrbase_sbp)
     amp1_sbp <- exp(lamp1_sbp)
     amp2_sbp <- exp(lamp2_sbp)
-    amp8_sbp <- exp(lamp8_sbp)
+    amp3_sbp <- exp(lamp3_sbp)
     ec50_sbp <- exp(lec50_sbp)
 
     rbase_dbp <- exp(lrbase_dbp)
     amp1_dbp <- exp(lamp1_dbp)
     amp2_dbp <- exp(lamp2_dbp)
-    amp8_dbp <- exp(lamp8_dbp)
+    amp3_dbp <- exp(lamp3_dbp)
     ec50_dbp <- exp(lec50_dbp)
 
     # Jia 2026 equation 3: triple-harmonic (24-, 12-, 8-hour) cosinor
     # baseline, evaluated at the wall-clock hour TCLOCK.
     ecirc_sbp <-
       rbase_sbp +
-      amp1_sbp * cos(2 * pi / 24 * (TCLOCK - tacro24_sbp)) +
-      amp2_sbp * cos(2 * pi / 12 * (TCLOCK - tacro12_sbp)) +
-      amp8_sbp * cos(2 * pi / 8 * (TCLOCK - tacro8_sbp))
+      amp1_sbp * cos(2 * pi / 24 * (TCLOCK - tacro1_sbp)) +
+      amp2_sbp * cos(2 * pi / 12 * (TCLOCK - tacro2_sbp)) +
+      amp3_sbp * cos(2 * pi / 8 * (TCLOCK - tacro3_sbp))
     ecirc_dbp <-
       rbase_dbp +
-      amp1_dbp * cos(2 * pi / 24 * (TCLOCK - tacro24_dbp)) +
-      amp2_dbp * cos(2 * pi / 12 * (TCLOCK - tacro12_dbp)) +
-      amp8_dbp * cos(2 * pi / 8 * (TCLOCK - tacro8_dbp))
+      amp1_dbp * cos(2 * pi / 24 * (TCLOCK - tacro1_dbp)) +
+      amp2_dbp * cos(2 * pi / 12 * (TCLOCK - tacro2_dbp)) +
+      amp3_dbp * cos(2 * pi / 8 * (TCLOCK - tacro3_dbp))
 
     # Jia 2026 equation 2: direct-effect sigmoid Emax of the aprocitentan
     # plasma concentration (CEFFECT). Emax is negative, so the drug lowers

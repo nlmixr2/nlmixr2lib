@@ -52,16 +52,16 @@ Bagga_2023_thyroidHormones_pbk <- function() {
     "fu_liver_t4",
     "fu_rest_of_body_t4",
     "ksyn_thyroid_t4",
-    "k24base",
+    "kmet_rest_of_body_t4_base",
     "cl_liver_influx_t4",
-    "k26base",
+    "kmet_liver_t4_base",
     "cl_liver_influx_t3",
-    "k28base",
-    "k29base",
-    "k30base",
-    "k31base",
-    "k33base",
-    "k35base",
+    "cl_rest_of_body_efflux_t4_base",
+    "cl_rest_of_body_efflux_t3_base",
+    "cl_liver_efflux_t4_base",
+    "cl_liver_efflux_t3_base",
+    "kmet_rest_of_body_t3_base",
+    "kmet_liver_t3_base",
     "r_xb",
     "kel_xb",
     "koff_x_ttr",
@@ -222,16 +222,16 @@ Bagga_2023_thyroidHormones_pbk <- function() {
     label("T4-ALB dissociation rate constant (1/s)") # Table S1 (Mendel 1990)
     koff_t3_tbg <- fixed(0.165)
     label("T3-TBG dissociation rate constant (1/s)") # Table S1 (Hillier 1975)
-    k10 <- fixed(0.69)
+    koff_t3_ttr <- fixed(0.69)
     label("T3-TTR dissociation rate constant (1/s)") # Table S1 (Richardson 2007)
-    k12 <- fixed(2.2)
+    koff_t3_albumin <- fixed(2.2)
     label("T3-ALB dissociation rate constant (1/s)") # Table S1 (Mendel 1990)
     # --- Thyroidal production and tissue influx ---------------------------
     ksyn_thyroid_t4 <- fixed(1.6)
     label("Thyroidal T4 production rate (pmol/s)") # Table S1, 1.6 pmol/s (107 ug/day)
-    k21 <- fixed(1)
+    cl_rest_of_body_influx_t4 <- fixed(1)
     label("RB tissue T4 influx rate constant (L/s)") # Table S1 (footnote p)
-    k23 <- fixed(0.15)
+    cl_rest_of_body_influx_t3 <- fixed(0.15)
     label("RB tissue T3 influx rate constant (L/s)") # Table S1 (footnote r)
     cl_liver_influx_t4 <- fixed(4.243)
     label("Liver tissue T4 influx rate constant (L/s)") # Table S1 (footnote t)
@@ -239,27 +239,27 @@ Bagga_2023_thyroidHormones_pbk <- function() {
     label("Liver tissue T3 influx rate constant (L/s)") # Table S1 (footnote v)
     # k22 (thyroidal T3 production) = k20/14 derived in model() (footnote q)
     # --- T4-to-T3 conversion fractions in tissue --------------------------
-    a1 <- fixed(0.25)
+    fm_liver_t4_t3 <- fixed(0.25)
     label("Fraction of Liver T4 metabolism as T4-to-T3 conversion (fraction)") # Table S1 (footnote ee)
     fm_other_t4_t3 <- fixed(0.25)
     label("Fraction of RB T4 metabolism as T4-to-T3 conversion (fraction)") # Table S1 (footnote ee)
     # --- Lumped tissue rate constants (value x fu, scaled by 1/fu in model) -
     # Each is reported in Table S1 as <base>/fu; fu cancels in the rate laws.
-    k24base <- fixed(1.7084e-6)
+    kmet_rest_of_body_t4_base <- fixed(1.7084e-6)
     label("RB tissue T4 metabolism base rate constant (1/s)") # footnote s, k24 = a2 * k24base / fuT4RBT
-    k26base <- fixed(1.44e-6)
+    kmet_liver_t4_base <- fixed(1.44e-6)
     label("Liver tissue T4 metabolism base rate constant (1/s)") # footnote u, k26 = a1 * k26base / fuT4LT
-    k28base <- fixed(0.00141)
+    cl_rest_of_body_efflux_t4_base <- fixed(0.00141)
     label("RB tissue T4 efflux base rate constant (L/s)") # footnote p/w, k28 = k28base / fuT4RBT
-    k29base <- fixed(8.9e-4)
+    cl_rest_of_body_efflux_t3_base <- fixed(8.9e-4)
     label("RB tissue T3 efflux base rate constant (L/s)") # footnote r/x, k29 = k29base / fuT3RBT
-    k30base <- fixed(2.786e-4)
+    cl_liver_efflux_t4_base <- fixed(2.786e-4)
     label("Liver tissue T4 efflux base rate constant (L/s)") # footnote y, k30 = k30base / fuT4LT
-    k31base <- fixed(1.9688e-3)
+    cl_liver_efflux_t3_base <- fixed(1.9688e-3)
     label("Liver tissue T3 efflux base rate constant (L/s)") # footnote z, k31 = k31base / fuT3LT
-    k33base <- fixed(6.3349e-6)
+    kmet_rest_of_body_t3_base <- fixed(6.3349e-6)
     label("RB tissue T3 metabolism base rate constant (1/s)") # footnote bb, k33 = k33base / fuT3RBT
-    k35base <- fixed(3.4229e-5)
+    kmet_liver_t3_base <- fixed(3.4229e-5)
     label("Liver tissue T3 metabolism base rate constant (1/s)") # footnote dd, k35 = k35base / fuT3LT
     # --- Endocrine-disrupting chemical X (inert by default) ---------------
     # X binds TBG and TTR with the same affinities as T4; production (k36) and
@@ -305,33 +305,33 @@ Bagga_2023_thyroidHormones_pbk <- function() {
     ALBtot <- alb_conc_total * VPtot
 
     # Association rate constants (1/pM/s): k_on = k_off / Kd
-    k1 <- koff_t4_tbg / kdt4tbg
-    k3 <- koff_t4_ttr / kdt4ttr
-    k5 <- koff_t4_albumin / kdt4alb
-    k7 <- koff_t3_tbg / kdt3tbg
-    k9 <- k10 / kdt3ttr
-    k11 <- k12 / kdt3alb
+    kon_t4_tbg <- koff_t4_tbg / kdt4tbg
+    kon_t4_ttr <- koff_t4_ttr / kdt4ttr
+    kon_t4_albumin <- koff_t4_albumin / kdt4alb
+    kon_t3_tbg <- koff_t3_tbg / kdt3tbg
+    kon_t3_ttr <- koff_t3_ttr / kdt3ttr
+    kon_t3_albumin <- koff_t3_albumin / kdt3alb
 
     # Thyroidal T3 production (footnote q): k22 = k20/14
-    k22 <- ksyn_thyroid_t4 / 14
+    ksyn_thyroid_t3 <- ksyn_thyroid_t4 / 14
 
     # Tissue metabolism/conversion/efflux constants (Table S1 footnotes).
     # Written as <base>/fu * (split); fu cancels against the *fu factors in the
     # rate laws below, so the choice of fu is immaterial.
-    k24 <- k24base / fu_rest_of_body_t4 * fm_other_t4_t3
-    k32 <- k24base / fu_rest_of_body_t4 * (1 - fm_other_t4_t3)
-    k26 <- k26base / fu_liver_t4 * a1
-    k34 <- k26base / fu_liver_t4 * (1 - a1)
-    k28 <- k28base / fu_rest_of_body_t4
-    k29 <- k29base / fu_rest_of_body_t3
-    k30 <- k30base / fu_liver_t4
-    k31 <- k31base / fu_liver_t3
-    k33 <- k33base / fu_rest_of_body_t3
-    k35 <- k35base / fu_liver_t3
+    kmet_rest_of_body_t4_t3 <- kmet_rest_of_body_t4_base / fu_rest_of_body_t4 * fm_other_t4_t3
+    kmet_rest_of_body_t4_other <- kmet_rest_of_body_t4_base / fu_rest_of_body_t4 * (1 - fm_other_t4_t3)
+    kmet_liver_t4_t3 <- kmet_liver_t4_base / fu_liver_t4 * fm_liver_t4_t3
+    kmet_liver_t4_other <- kmet_liver_t4_base / fu_liver_t4 * (1 - fm_liver_t4_t3)
+    cl_rest_of_body_efflux_t4 <- cl_rest_of_body_efflux_t4_base / fu_rest_of_body_t4
+    cl_rest_of_body_efflux_t3 <- cl_rest_of_body_efflux_t3_base / fu_rest_of_body_t3
+    cl_liver_efflux_t4 <- cl_liver_efflux_t4_base / fu_liver_t4
+    cl_liver_efflux_t3 <- cl_liver_efflux_t3_base / fu_liver_t3
+    kmet_rest_of_body_t3 <- kmet_rest_of_body_t3_base / fu_rest_of_body_t3
+    kmet_liver_t3 <- kmet_liver_t3_base / fu_liver_t3
 
     # EDC X association rate constants
-    k38 <- koff_x_ttr / kdxttr
-    k42 <- koff_x_tbg / kdxtbg
+    kon_x_ttr <- koff_x_ttr / kdxttr
+    kon_x_tbg <- koff_x_tbg / kdxtbg
 
     # =====================================================================
     # Algebraic Liver-blood free binding proteins (Table S4, Derived
@@ -363,74 +363,74 @@ Bagga_2023_thyroidHormones_pbk <- function() {
     # species: reversible binding + venous/arterial convective exchange.
     # =====================================================================
     # --- Body Blood ---
-    d/dt(fT4B) <- -k1 * fT4B * TBGB + koff_t4_tbg * T4TBGB - k3 * fT4B * TTRB + koff_t4_ttr * T4TTRB - k5 * fT4B * ALBB + koff_t4_albumin * T4ALBB + (fT4T * QT + fT4RB * QRB + fT4L * QL - fT4B * QC) / VB
-    d/dt(T4TBGB) <- k1 * fT4B * TBGB - koff_t4_tbg * T4TBGB + (T4TBGT * QT + T4TBGRB * QRB + T4TBGL * QL - T4TBGB * QC) / VB
-    d/dt(T4TTRB) <- k3 * fT4B * TTRB - koff_t4_ttr * T4TTRB + (T4TTRT * QT + T4TTRRB * QRB + T4TTRL * QL - T4TTRB * QC) / VB
-    d/dt(T4ALBB) <- k5 * fT4B * ALBB - koff_t4_albumin * T4ALBB + (T4ALBT * QT + T4ALBRB * QRB + T4ALBL * QL - T4ALBB * QC) / VB
-    d/dt(fT3B) <- -k7 * fT3B * TBGB + koff_t3_tbg * T3TBGB - k9 * fT3B * TTRB + k10 * T3TTRB - k11 * fT3B * ALBB + k12 * T3ALBB + (fT3T * QT + fT3RB * QRB + fT3L * QL - fT3B * QC) / VB
-    d/dt(T3TBGB) <- k7 * fT3B * TBGB - koff_t3_tbg * T3TBGB + (T3TBGT * QT + T3TBGRB * QRB + T3TBGL * QL - T3TBGB * QC) / VB
-    d/dt(T3TTRB) <- k9 * fT3B * TTRB - k10 * T3TTRB + (T3TTRT * QT + T3TTRRB * QRB + T3TTRL * QL - T3TTRB * QC) / VB
-    d/dt(T3ALBB) <- k11 * fT3B * ALBB - k12 * T3ALBB + (T3ALBT * QT + T3ALBRB * QRB + T3ALBL * QL - T3ALBB * QC) / VB
-    d/dt(TBGB) <- -k1 * fT4B * TBGB + koff_t4_tbg * T4TBGB - k7 * fT3B * TBGB + koff_t3_tbg * T3TBGB - k42 * XB * TBGB + koff_x_tbg * XTBGB + (TBGT * QT + TBGRB * QRB + TBGL * QL - TBGB * QC) / VB
-    d/dt(TTRB) <- -k3 * fT4B * TTRB + koff_t4_ttr * T4TTRB - k9 * fT3B * TTRB + k10 * T3TTRB - k38 * XB * TTRB + koff_x_ttr * XTTRB + (TTRT * QT + TTRRB * QRB + TTRL * QL - TTRB * QC) / VB
-    d/dt(ALBB) <- -k5 * fT4B * ALBB + koff_t4_albumin * T4ALBB - k11 * fT3B * ALBB + k12 * T3ALBB + (ALBT * QT + ALBRB * QRB + ALBL * QL - ALBB * QC) / VB
+    d/dt(fT4B) <- -kon_t4_tbg * fT4B * TBGB + koff_t4_tbg * T4TBGB - kon_t4_ttr * fT4B * TTRB + koff_t4_ttr * T4TTRB - kon_t4_albumin * fT4B * ALBB + koff_t4_albumin * T4ALBB + (fT4T * QT + fT4RB * QRB + fT4L * QL - fT4B * QC) / VB
+    d/dt(T4TBGB) <- kon_t4_tbg * fT4B * TBGB - koff_t4_tbg * T4TBGB + (T4TBGT * QT + T4TBGRB * QRB + T4TBGL * QL - T4TBGB * QC) / VB
+    d/dt(T4TTRB) <- kon_t4_ttr * fT4B * TTRB - koff_t4_ttr * T4TTRB + (T4TTRT * QT + T4TTRRB * QRB + T4TTRL * QL - T4TTRB * QC) / VB
+    d/dt(T4ALBB) <- kon_t4_albumin * fT4B * ALBB - koff_t4_albumin * T4ALBB + (T4ALBT * QT + T4ALBRB * QRB + T4ALBL * QL - T4ALBB * QC) / VB
+    d/dt(fT3B) <- -kon_t3_tbg * fT3B * TBGB + koff_t3_tbg * T3TBGB - kon_t3_ttr * fT3B * TTRB + koff_t3_ttr * T3TTRB - kon_t3_albumin * fT3B * ALBB + koff_t3_albumin * T3ALBB + (fT3T * QT + fT3RB * QRB + fT3L * QL - fT3B * QC) / VB
+    d/dt(T3TBGB) <- kon_t3_tbg * fT3B * TBGB - koff_t3_tbg * T3TBGB + (T3TBGT * QT + T3TBGRB * QRB + T3TBGL * QL - T3TBGB * QC) / VB
+    d/dt(T3TTRB) <- kon_t3_ttr * fT3B * TTRB - koff_t3_ttr * T3TTRB + (T3TTRT * QT + T3TTRRB * QRB + T3TTRL * QL - T3TTRB * QC) / VB
+    d/dt(T3ALBB) <- kon_t3_albumin * fT3B * ALBB - koff_t3_albumin * T3ALBB + (T3ALBT * QT + T3ALBRB * QRB + T3ALBL * QL - T3ALBB * QC) / VB
+    d/dt(TBGB) <- -kon_t4_tbg * fT4B * TBGB + koff_t4_tbg * T4TBGB - kon_t3_tbg * fT3B * TBGB + koff_t3_tbg * T3TBGB - kon_x_tbg * XB * TBGB + koff_x_tbg * XTBGB + (TBGT * QT + TBGRB * QRB + TBGL * QL - TBGB * QC) / VB
+    d/dt(TTRB) <- -kon_t4_ttr * fT4B * TTRB + koff_t4_ttr * T4TTRB - kon_t3_ttr * fT3B * TTRB + koff_t3_ttr * T3TTRB - kon_x_ttr * XB * TTRB + koff_x_ttr * XTTRB + (TTRT * QT + TTRRB * QRB + TTRL * QL - TTRB * QC) / VB
+    d/dt(ALBB) <- -kon_t4_albumin * fT4B * ALBB + koff_t4_albumin * T4ALBB - kon_t3_albumin * fT3B * ALBB + koff_t3_albumin * T3ALBB + (ALBT * QT + ALBRB * QRB + ALBL * QL - ALBB * QC) / VB
 
     # --- Thyroid blood (k20/k22 = zero-order thyroidal T4/T3 release) ---
-    d/dt(fT4T) <- -k1 * fT4T * TBGT + koff_t4_tbg * T4TBGT - k3 * fT4T * TTRT + koff_t4_ttr * T4TTRT - k5 * fT4T * ALBT + koff_t4_albumin * T4ALBT + ksyn_thyroid_t4 / VTB + (fT4B - fT4T) * QT / VTB
-    d/dt(T4TBGT) <- k1 * fT4T * TBGT - koff_t4_tbg * T4TBGT + (T4TBGB - T4TBGT) * QT / VTB
-    d/dt(T4TTRT) <- k3 * fT4T * TTRT - koff_t4_ttr * T4TTRT + (T4TTRB - T4TTRT) * QT / VTB
-    d/dt(T4ALBT) <- k5 * fT4T * ALBT - koff_t4_albumin * T4ALBT + (T4ALBB - T4ALBT) * QT / VTB
-    d/dt(fT3T) <- -k7 * fT3T * TBGT + koff_t3_tbg * T3TBGT - k9 * fT3T * TTRT + k10 * T3TTRT - k11 * fT3T * ALBT + k12 * T3ALBT + k22 / VTB + (fT3B - fT3T) * QT / VTB
-    d/dt(T3TBGT) <- k7 * fT3T * TBGT - koff_t3_tbg * T3TBGT + (T3TBGB - T3TBGT) * QT / VTB
-    d/dt(T3TTRT) <- k9 * fT3T * TTRT - k10 * T3TTRT + (T3TTRB - T3TTRT) * QT / VTB
-    d/dt(T3ALBT) <- k11 * fT3T * ALBT - k12 * T3ALBT + (T3ALBB - T3ALBT) * QT / VTB
-    d/dt(TBGT) <- -k1 * fT4T * TBGT + koff_t4_tbg * T4TBGT - k7 * fT3T * TBGT + koff_t3_tbg * T3TBGT - k42 * XT * TBGT + koff_x_tbg * XTBGT + (TBGB - TBGT) * QT / VTB
-    d/dt(TTRT) <- -k3 * fT4T * TTRT + koff_t4_ttr * T4TTRT - k9 * fT3T * TTRT + k10 * T3TTRT - k38 * XT * TTRT + koff_x_ttr * XTTRT + (TTRB - TTRT) * QT / VTB
-    d/dt(ALBT) <- -k5 * fT4T * ALBT + koff_t4_albumin * T4ALBT - k11 * fT3T * ALBT + k12 * T3ALBT + (ALBB - ALBT) * QT / VTB
+    d/dt(fT4T) <- -kon_t4_tbg * fT4T * TBGT + koff_t4_tbg * T4TBGT - kon_t4_ttr * fT4T * TTRT + koff_t4_ttr * T4TTRT - kon_t4_albumin * fT4T * ALBT + koff_t4_albumin * T4ALBT + ksyn_thyroid_t4 / VTB + (fT4B - fT4T) * QT / VTB
+    d/dt(T4TBGT) <- kon_t4_tbg * fT4T * TBGT - koff_t4_tbg * T4TBGT + (T4TBGB - T4TBGT) * QT / VTB
+    d/dt(T4TTRT) <- kon_t4_ttr * fT4T * TTRT - koff_t4_ttr * T4TTRT + (T4TTRB - T4TTRT) * QT / VTB
+    d/dt(T4ALBT) <- kon_t4_albumin * fT4T * ALBT - koff_t4_albumin * T4ALBT + (T4ALBB - T4ALBT) * QT / VTB
+    d/dt(fT3T) <- -kon_t3_tbg * fT3T * TBGT + koff_t3_tbg * T3TBGT - kon_t3_ttr * fT3T * TTRT + koff_t3_ttr * T3TTRT - kon_t3_albumin * fT3T * ALBT + koff_t3_albumin * T3ALBT + ksyn_thyroid_t3 / VTB + (fT3B - fT3T) * QT / VTB
+    d/dt(T3TBGT) <- kon_t3_tbg * fT3T * TBGT - koff_t3_tbg * T3TBGT + (T3TBGB - T3TBGT) * QT / VTB
+    d/dt(T3TTRT) <- kon_t3_ttr * fT3T * TTRT - koff_t3_ttr * T3TTRT + (T3TTRB - T3TTRT) * QT / VTB
+    d/dt(T3ALBT) <- kon_t3_albumin * fT3T * ALBT - koff_t3_albumin * T3ALBT + (T3ALBB - T3ALBT) * QT / VTB
+    d/dt(TBGT) <- -kon_t4_tbg * fT4T * TBGT + koff_t4_tbg * T4TBGT - kon_t3_tbg * fT3T * TBGT + koff_t3_tbg * T3TBGT - kon_x_tbg * XT * TBGT + koff_x_tbg * XTBGT + (TBGB - TBGT) * QT / VTB
+    d/dt(TTRT) <- -kon_t4_ttr * fT4T * TTRT + koff_t4_ttr * T4TTRT - kon_t3_ttr * fT3T * TTRT + koff_t3_ttr * T3TTRT - kon_x_ttr * XT * TTRT + koff_x_ttr * XTTRT + (TTRB - TTRT) * QT / VTB
+    d/dt(ALBT) <- -kon_t4_albumin * fT4T * ALBT + koff_t4_albumin * T4ALBT - kon_t3_albumin * fT3T * ALBT + koff_t3_albumin * T3ALBT + (ALBB - ALBT) * QT / VTB
 
     # --- RB blood (k21/k28 = T4 influx/efflux, k23/k29 = T3 influx/efflux) ---
-    d/dt(fT4RB) <- -k1 * fT4RB * TBGRB + koff_t4_tbg * T4TBGRB - k3 * fT4RB * TTRRB + koff_t4_ttr * T4TTRRB - k5 * fT4RB * ALBRB + koff_t4_albumin * T4ALBRB + (-k21 * fT4RB + k28 * T4RBT * fu_rest_of_body_t4) / VRBB + (fT4B - fT4RB) * QRB / VRBB
-    d/dt(T4TBGRB) <- k1 * fT4RB * TBGRB - koff_t4_tbg * T4TBGRB + (T4TBGB - T4TBGRB) * QRB / VRBB
-    d/dt(T4TTRRB) <- k3 * fT4RB * TTRRB - koff_t4_ttr * T4TTRRB + (T4TTRB - T4TTRRB) * QRB / VRBB
-    d/dt(T4ALBRB) <- k5 * fT4RB * ALBRB - koff_t4_albumin * T4ALBRB + (T4ALBB - T4ALBRB) * QRB / VRBB
-    d/dt(fT3RB) <- -k7 * fT3RB * TBGRB + koff_t3_tbg * T3TBGRB - k9 * fT3RB * TTRRB + k10 * T3TTRRB - k11 * fT3RB * ALBRB + k12 * T3ALBRB + (-k23 * fT3RB + k29 * T3RBT * fu_rest_of_body_t3) / VRBB + (fT3B - fT3RB) * QRB / VRBB
-    d/dt(T3TBGRB) <- k7 * fT3RB * TBGRB - koff_t3_tbg * T3TBGRB + (T3TBGB - T3TBGRB) * QRB / VRBB
-    d/dt(T3TTRRB) <- k9 * fT3RB * TTRRB - k10 * T3TTRRB + (T3TTRB - T3TTRRB) * QRB / VRBB
-    d/dt(T3ALBRB) <- k11 * fT3RB * ALBRB - k12 * T3ALBRB + (T3ALBB - T3ALBRB) * QRB / VRBB
-    d/dt(TBGRB) <- -k1 * fT4RB * TBGRB + koff_t4_tbg * T4TBGRB - k7 * fT3RB * TBGRB + koff_t3_tbg * T3TBGRB - k42 * XRB * TBGRB + koff_x_tbg * XTBGRB + (TBGB - TBGRB) * QRB / VRBB
-    d/dt(TTRRB) <- -k3 * fT4RB * TTRRB + koff_t4_ttr * T4TTRRB - k9 * fT3RB * TTRRB + k10 * T3TTRRB - k38 * XRB * TTRRB + koff_x_ttr * XTTRRB + (TTRB - TTRRB) * QRB / VRBB
-    d/dt(ALBRB) <- -k5 * fT4RB * ALBRB + koff_t4_albumin * T4ALBRB - k11 * fT3RB * ALBRB + k12 * T3ALBRB + (ALBB - ALBRB) * QRB / VRBB
+    d/dt(fT4RB) <- -kon_t4_tbg * fT4RB * TBGRB + koff_t4_tbg * T4TBGRB - kon_t4_ttr * fT4RB * TTRRB + koff_t4_ttr * T4TTRRB - kon_t4_albumin * fT4RB * ALBRB + koff_t4_albumin * T4ALBRB + (-cl_rest_of_body_influx_t4 * fT4RB + cl_rest_of_body_efflux_t4 * T4RBT * fu_rest_of_body_t4) / VRBB + (fT4B - fT4RB) * QRB / VRBB
+    d/dt(T4TBGRB) <- kon_t4_tbg * fT4RB * TBGRB - koff_t4_tbg * T4TBGRB + (T4TBGB - T4TBGRB) * QRB / VRBB
+    d/dt(T4TTRRB) <- kon_t4_ttr * fT4RB * TTRRB - koff_t4_ttr * T4TTRRB + (T4TTRB - T4TTRRB) * QRB / VRBB
+    d/dt(T4ALBRB) <- kon_t4_albumin * fT4RB * ALBRB - koff_t4_albumin * T4ALBRB + (T4ALBB - T4ALBRB) * QRB / VRBB
+    d/dt(fT3RB) <- -kon_t3_tbg * fT3RB * TBGRB + koff_t3_tbg * T3TBGRB - kon_t3_ttr * fT3RB * TTRRB + koff_t3_ttr * T3TTRRB - kon_t3_albumin * fT3RB * ALBRB + koff_t3_albumin * T3ALBRB + (-cl_rest_of_body_influx_t3 * fT3RB + cl_rest_of_body_efflux_t3 * T3RBT * fu_rest_of_body_t3) / VRBB + (fT3B - fT3RB) * QRB / VRBB
+    d/dt(T3TBGRB) <- kon_t3_tbg * fT3RB * TBGRB - koff_t3_tbg * T3TBGRB + (T3TBGB - T3TBGRB) * QRB / VRBB
+    d/dt(T3TTRRB) <- kon_t3_ttr * fT3RB * TTRRB - koff_t3_ttr * T3TTRRB + (T3TTRB - T3TTRRB) * QRB / VRBB
+    d/dt(T3ALBRB) <- kon_t3_albumin * fT3RB * ALBRB - koff_t3_albumin * T3ALBRB + (T3ALBB - T3ALBRB) * QRB / VRBB
+    d/dt(TBGRB) <- -kon_t4_tbg * fT4RB * TBGRB + koff_t4_tbg * T4TBGRB - kon_t3_tbg * fT3RB * TBGRB + koff_t3_tbg * T3TBGRB - kon_x_tbg * XRB * TBGRB + koff_x_tbg * XTBGRB + (TBGB - TBGRB) * QRB / VRBB
+    d/dt(TTRRB) <- -kon_t4_ttr * fT4RB * TTRRB + koff_t4_ttr * T4TTRRB - kon_t3_ttr * fT3RB * TTRRB + koff_t3_ttr * T3TTRRB - kon_x_ttr * XRB * TTRRB + koff_x_ttr * XTTRRB + (TTRB - TTRRB) * QRB / VRBB
+    d/dt(ALBRB) <- -kon_t4_albumin * fT4RB * ALBRB + koff_t4_albumin * T4ALBRB - kon_t3_albumin * fT3RB * ALBRB + koff_t3_albumin * T3ALBRB + (ALBB - ALBRB) * QRB / VRBB
     # RB tissue proper: free-fraction-scaled influx/efflux, T4->T3 conversion and clearance
-    d/dt(T4RBT) <- (k21 * fT4RB - k28 * T4RBT * fu_rest_of_body_t4) / VRBT - k24 * T4RBT * fu_rest_of_body_t4 - k32 * T4RBT * fu_rest_of_body_t4
-    d/dt(T3RBT) <- (k23 * fT3RB - k29 * T3RBT * fu_rest_of_body_t3) / VRBT + k24 * T4RBT * fu_rest_of_body_t4 - k33 * T3RBT * fu_rest_of_body_t3
+    d/dt(T4RBT) <- (cl_rest_of_body_influx_t4 * fT4RB - cl_rest_of_body_efflux_t4 * T4RBT * fu_rest_of_body_t4) / VRBT - kmet_rest_of_body_t4_t3 * T4RBT * fu_rest_of_body_t4 - kmet_rest_of_body_t4_other * T4RBT * fu_rest_of_body_t4
+    d/dt(T3RBT) <- (cl_rest_of_body_influx_t3 * fT3RB - cl_rest_of_body_efflux_t3 * T3RBT * fu_rest_of_body_t3) / VRBT + kmet_rest_of_body_t4_t3 * T4RBT * fu_rest_of_body_t4 - kmet_rest_of_body_t3 * T3RBT * fu_rest_of_body_t3
 
     # --- Liver blood (k25/k30 = T4 influx/efflux, k27/k31 = T3 influx/efflux) ---
-    d/dt(fT4L) <- -k1 * fT4L * TBGL + koff_t4_tbg * T4TBGL - k3 * fT4L * TTRL + koff_t4_ttr * T4TTRL - k5 * fT4L * ALBL + koff_t4_albumin * T4ALBL + (-cl_liver_influx_t4 * fT4L + k30 * T4LT * fu_liver_t4) / VLB + (fT4B - fT4L) * QL / VLB
-    d/dt(T4TBGL) <- k1 * fT4L * TBGL - koff_t4_tbg * T4TBGL + (T4TBGB - T4TBGL) * QL / VLB
-    d/dt(T4TTRL) <- k3 * fT4L * TTRL - koff_t4_ttr * T4TTRL + (T4TTRB - T4TTRL) * QL / VLB
-    d/dt(T4ALBL) <- k5 * fT4L * ALBL - koff_t4_albumin * T4ALBL + (T4ALBB - T4ALBL) * QL / VLB
-    d/dt(fT3L) <- -k7 * fT3L * TBGL + koff_t3_tbg * T3TBGL - k9 * fT3L * TTRL + k10 * T3TTRL - k11 * fT3L * ALBL + k12 * T3ALBL + (-cl_liver_influx_t3 * fT3L + k31 * T3LT * fu_liver_t3) / VLB + (fT3B - fT3L) * QL / VLB
-    d/dt(T3TBGL) <- k7 * fT3L * TBGL - koff_t3_tbg * T3TBGL + (T3TBGB - T3TBGL) * QL / VLB
-    d/dt(T3TTRL) <- k9 * fT3L * TTRL - k10 * T3TTRL + (T3TTRB - T3TTRL) * QL / VLB
-    d/dt(T3ALBL) <- k11 * fT3L * ALBL - k12 * T3ALBL + (T3ALBB - T3ALBL) * QL / VLB
+    d/dt(fT4L) <- -kon_t4_tbg * fT4L * TBGL + koff_t4_tbg * T4TBGL - kon_t4_ttr * fT4L * TTRL + koff_t4_ttr * T4TTRL - kon_t4_albumin * fT4L * ALBL + koff_t4_albumin * T4ALBL + (-cl_liver_influx_t4 * fT4L + cl_liver_efflux_t4 * T4LT * fu_liver_t4) / VLB + (fT4B - fT4L) * QL / VLB
+    d/dt(T4TBGL) <- kon_t4_tbg * fT4L * TBGL - koff_t4_tbg * T4TBGL + (T4TBGB - T4TBGL) * QL / VLB
+    d/dt(T4TTRL) <- kon_t4_ttr * fT4L * TTRL - koff_t4_ttr * T4TTRL + (T4TTRB - T4TTRL) * QL / VLB
+    d/dt(T4ALBL) <- kon_t4_albumin * fT4L * ALBL - koff_t4_albumin * T4ALBL + (T4ALBB - T4ALBL) * QL / VLB
+    d/dt(fT3L) <- -kon_t3_tbg * fT3L * TBGL + koff_t3_tbg * T3TBGL - kon_t3_ttr * fT3L * TTRL + koff_t3_ttr * T3TTRL - kon_t3_albumin * fT3L * ALBL + koff_t3_albumin * T3ALBL + (-cl_liver_influx_t3 * fT3L + cl_liver_efflux_t3 * T3LT * fu_liver_t3) / VLB + (fT3B - fT3L) * QL / VLB
+    d/dt(T3TBGL) <- kon_t3_tbg * fT3L * TBGL - koff_t3_tbg * T3TBGL + (T3TBGB - T3TBGL) * QL / VLB
+    d/dt(T3TTRL) <- kon_t3_ttr * fT3L * TTRL - koff_t3_ttr * T3TTRL + (T3TTRB - T3TTRL) * QL / VLB
+    d/dt(T3ALBL) <- kon_t3_albumin * fT3L * ALBL - koff_t3_albumin * T3ALBL + (T3ALBB - T3ALBL) * QL / VLB
     # Liver tissue proper
-    d/dt(T4LT) <- (cl_liver_influx_t4 * fT4L - k30 * T4LT * fu_liver_t4) / VLT - k26 * T4LT * fu_liver_t4 - k34 * T4LT * fu_liver_t4
-    d/dt(T3LT) <- (cl_liver_influx_t3 * fT3L - k31 * T3LT * fu_liver_t3) / VLT + k26 * T4LT * fu_liver_t4 - k35 * T3LT * fu_liver_t3
+    d/dt(T4LT) <- (cl_liver_influx_t4 * fT4L - cl_liver_efflux_t4 * T4LT * fu_liver_t4) / VLT - kmet_liver_t4_t3 * T4LT * fu_liver_t4 - kmet_liver_t4_other * T4LT * fu_liver_t4
+    d/dt(T3LT) <- (cl_liver_influx_t3 * fT3L - cl_liver_efflux_t3 * T3LT * fu_liver_t3) / VLT + kmet_liver_t4_t3 * T4LT * fu_liver_t4 - kmet_liver_t3 * T3LT * fu_liver_t3
 
     # --- EDC X and X-TTR species ---
-    d/dt(XB) <- r_xb / VB - kel_xb * XB - k38 * XB * TTRB - k42 * XB * TBGB + koff_x_ttr * XTTRB + koff_x_tbg * XTBGB + (XT * QT + XRB * QRB + XL * QL - XB * QC) / VB
-    d/dt(XTTRB) <- k38 * XB * TTRB - koff_x_ttr * XTTRB + (XTTRT * QT + XTTRRB * QRB + XTTRL * QL - XTTRB * QC) / VB
-    d/dt(XT) <- -k38 * XT * TTRT - k42 * XT * TBGT + koff_x_ttr * XTTRT + koff_x_tbg * XTBGT + (XB - XT) * QT / VTB
-    d/dt(XTTRT) <- k38 * XT * TTRT - koff_x_ttr * XTTRT + (XTTRB - XTTRT) * QT / VTB
-    d/dt(XRB) <- -k38 * XRB * TTRRB - k42 * XRB * TBGRB + koff_x_ttr * XTTRRB + koff_x_tbg * XTBGRB + (XB - XRB) * QRB / VRBB
-    d/dt(XTTRRB) <- k38 * XRB * TTRRB - koff_x_ttr * XTTRRB + (XTTRB - XTTRRB) * QRB / VRBB
-    d/dt(XL) <- -k38 * XL * TTRL - k42 * XL * TBGL + koff_x_ttr * XTTRL + koff_x_tbg * XTBGL + (XB - XL) * QL / VLB
-    d/dt(XTTRL) <- k38 * XL * TTRL - koff_x_ttr * XTTRL + (XTTRB - XTTRL) * QL / VLB
+    d/dt(XB) <- r_xb / VB - kel_xb * XB - kon_x_ttr * XB * TTRB - kon_x_tbg * XB * TBGB + koff_x_ttr * XTTRB + koff_x_tbg * XTBGB + (XT * QT + XRB * QRB + XL * QL - XB * QC) / VB
+    d/dt(XTTRB) <- kon_x_ttr * XB * TTRB - koff_x_ttr * XTTRB + (XTTRT * QT + XTTRRB * QRB + XTTRL * QL - XTTRB * QC) / VB
+    d/dt(XT) <- -kon_x_ttr * XT * TTRT - kon_x_tbg * XT * TBGT + koff_x_ttr * XTTRT + koff_x_tbg * XTBGT + (XB - XT) * QT / VTB
+    d/dt(XTTRT) <- kon_x_ttr * XT * TTRT - koff_x_ttr * XTTRT + (XTTRB - XTTRT) * QT / VTB
+    d/dt(XRB) <- -kon_x_ttr * XRB * TTRRB - kon_x_tbg * XRB * TBGRB + koff_x_ttr * XTTRRB + koff_x_tbg * XTBGRB + (XB - XRB) * QRB / VRBB
+    d/dt(XTTRRB) <- kon_x_ttr * XRB * TTRRB - koff_x_ttr * XTTRRB + (XTTRB - XTTRRB) * QRB / VRBB
+    d/dt(XL) <- -kon_x_ttr * XL * TTRL - kon_x_tbg * XL * TBGL + koff_x_ttr * XTTRL + koff_x_tbg * XTBGL + (XB - XL) * QL / VLB
+    d/dt(XTTRL) <- kon_x_ttr * XL * TTRL - koff_x_ttr * XTTRL + (XTTRB - XTTRL) * QL / VLB
     # --- X-TBG species ---
-    d/dt(XTBGB) <- k42 * XB * TBGB - koff_x_tbg * XTBGB + (XTBGT * QT + XTBGRB * QRB + XTBGL * QL - XTBGB * QC) / VB
-    d/dt(XTBGT) <- k42 * XT * TBGT - koff_x_tbg * XTBGT + (XTBGB - XTBGT) * QT / VTB
-    d/dt(XTBGRB) <- k42 * XRB * TBGRB - koff_x_tbg * XTBGRB + (XTBGB - XTBGRB) * QRB / VRBB
-    d/dt(XTBGL) <- k42 * XL * TBGL - koff_x_tbg * XTBGL + (XTBGB - XTBGL) * QL / VLB
+    d/dt(XTBGB) <- kon_x_tbg * XB * TBGB - koff_x_tbg * XTBGB + (XTBGT * QT + XTBGRB * QRB + XTBGL * QL - XTBGB * QC) / VB
+    d/dt(XTBGT) <- kon_x_tbg * XT * TBGT - koff_x_tbg * XTBGT + (XTBGB - XTBGT) * QT / VTB
+    d/dt(XTBGRB) <- kon_x_tbg * XRB * TBGRB - koff_x_tbg * XTBGRB + (XTBGB - XTBGRB) * QRB / VRBB
+    d/dt(XTBGL) <- kon_x_tbg * XL * TBGL - koff_x_tbg * XTBGL + (XTBGB - XTBGL) * QL / VLB
 
     # =====================================================================
     # Derived outputs (plasma and tissue totals used for validation)
@@ -449,6 +449,6 @@ Bagga_2023_thyroidHormones_pbk <- function() {
     AT4_body <- (fT4B + T4TBGB + T4TTRB + T4ALBB) * VB + (fT4T + T4TBGT + T4TTRT + T4ALBT) * VTB + (fT4RB + T4TBGRB + T4TTRRB + T4ALBRB) * VRBB + (fT4L + T4TBGL + T4TTRL + T4ALBL) * VLB + T4LT * VLT + T4RBT * VRBT
     AT3_body <- (fT3B + T3TBGB + T3TTRB + T3ALBB) * VB + (fT3T + T3TBGT + T3TTRT + T3ALBT) * VTB + (fT3RB + T3TBGRB + T3TTRRB + T3ALBRB) * VRBB + (fT3L + T3TBGL + T3TTRL + T3ALBL) * VLB + T3LT * VLT + T3RBT * VRBT
     # Total T3 production rate (pmol/s): thyroidal + peripheral T4->T3 conversion
-    T3prod_total <- k22 + k24 * T4RBT * fu_rest_of_body_t4 * VRBT + k26 * T4LT * fu_liver_t4 * VLT
+    T3prod_total <- ksyn_thyroid_t3 + kmet_rest_of_body_t4_t3 * T4RBT * fu_rest_of_body_t4 * VRBT + kmet_liver_t4_t3 * T4LT * fu_liver_t4 * VLT
   })
 }

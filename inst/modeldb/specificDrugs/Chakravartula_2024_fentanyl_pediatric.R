@@ -44,10 +44,7 @@ Chakravartula_2024_fentanyl_pediatric <- function() {
     concentration = "L/min (primary output Venti is minute ventilation; the model has no plasma-concentration analyte and the canonical Cc observation is not used)"
   )
 
-  paper_specific_parameters <- c(
-    "pow_wakefulness_metabolism",
-    "rbase_wakefulness_drive"
-  )
+  paper_specific_parameters <- c("pow_wakefulness_metabolism", "rbase_wakefulness_drive")
 
   compartmentData <- list(
     palv_co2 = list(
@@ -202,13 +199,13 @@ Chakravartula_2024_fentanyl_pediatric <- function() {
     # ===== Pharmacodynamic sensitivity exponents (unchanged from Mann 2022,
     # FDA fentanyl_pars.txt + simulateToGetOD_IM.R; Chakravartula 2024 keeps
     # the adult CAR-to-drive mapping in children) =====
-    p1_naive    <- fixed(2.875)
+    pow_opioid_chemoreflex_naive    <- fixed(2.875)
     label("Chemoreflex-drive sensitivity exponent P1 in opioid-naive subjects (unitless)")  # Mann 2022 / FDA simulateToGetOD_IM.R: 2.5 * 1.15 = 2.875
-    p1_chronic  <- fixed(4.22625)
+    pow_opioid_chemoreflex_chronic  <- fixed(4.22625)
     label("Chemoreflex-drive sensitivity exponent P1 in chronic opioid users (unitless)")    # Mann 2022 / FDA: 2.5 * 1.47 * 1.15 = 4.22625
-    p3_naive    <- fixed(0.9)
+    pow_opioid_wakefulness_naive    <- fixed(0.9)
     label("Wakefulness-drive sensitivity exponent P3 in opioid-naive subjects (unitless)")   # Mann 2022 / FDA: 0.9
-    p3_chronic  <- fixed(1.323)
+    pow_opioid_wakefulness_chronic  <- fixed(1.323)
     label("Wakefulness-drive sensitivity exponent P3 in chronic opioid users (unitless)")    # Mann 2022 / FDA: 0.9 * 1.47 = 1.323
     pow_wakefulness_metabolism          <- fixed(0.06319)
     label("Metabolism scaling exponent P2; both patient types (unitless)")                   # Mann 2022 / FDA: 0.06319
@@ -374,14 +371,14 @@ Chakravartula_2024_fentanyl_pediatric <- function() {
 
   model({
     # ===== Per-patient-type sensitivity exponents =====
-    p1 <- (1 - OPIOID_PATIENT_TYPE) * p1_naive + OPIOID_PATIENT_TYPE * p1_chronic
-    p3 <- (1 - OPIOID_PATIENT_TYPE) * p3_naive + OPIOID_PATIENT_TYPE * p3_chronic
+    pow_opioid_chemoreflex <- (1 - OPIOID_PATIENT_TYPE) * pow_opioid_chemoreflex_naive + OPIOID_PATIENT_TYPE * pow_opioid_chemoreflex_chronic
+    pow_opioid_wakefulness <- (1 - OPIOID_PATIENT_TYPE) * pow_opioid_wakefulness_naive + OPIOID_PATIENT_TYPE * pow_opioid_wakefulness_chronic
 
     # Opioid-driven reductions on the ventilatory drives (CAR-to-drive
     # mapping unchanged from Mann 2022; Chakravartula 2024 assumes the same
     # relationship in children).
-    kf  <- wmax_drive * (CAR_OPIOID + 1e-12)^p3
-    av1 <- 1 - (CAR_OPIOID + 1e-12)^p1
+    kf  <- wmax_drive * (CAR_OPIOID + 1e-12)^pow_opioid_wakefulness
+    av1 <- 1 - (CAR_OPIOID + 1e-12)^pow_opioid_chemoreflex
     av2 <- av1
 
     # Residual fraction of wakefulness drive after opioid suppression.

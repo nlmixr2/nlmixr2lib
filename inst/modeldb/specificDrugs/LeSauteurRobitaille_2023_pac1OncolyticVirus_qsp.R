@@ -87,7 +87,8 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     "psihalf",
     "trail_homeostatic",
     "trail_receptor_total",
-    "vpac"
+    "vpac",
+    "k_quiescent_g1"
   )
 
   # oral PAC-1; the virus is set through the solve's initial conditions.
@@ -210,7 +211,7 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     #     KGN proliferation assay; d3, ktr calculated from the transit-chain
     #     count (j = 6) and the intermitotic time (ktr = j / tau,
     #     tau = 0.7097 d). ---
-    a1 <- fixed(3.3498)  ; label("Quiescent-to-G1 transition rate (1/day)")        # Supp Table 1 a1 = 3.3498, 'Fit from data'
+    k_quiescent_g1 <- fixed(3.3498)  ; label("Quiescent-to-G1 transition rate (1/day)")        # Supp Table 1 a1 = 3.3498, 'Fit from data'
     k_g1_active1 <- fixed(1.44)    ; label("G1-to-active-phase transition rate (1/day)")      # Supp Table 1 a2 = 1.44, 'Fit from data'
     d2 <- fixed(0.2)     ; label("G1 apoptotic rate (1/day)")                       # Supp Table 1 d2 = 0.2, 'Fit from data'
     d3 <- fixed(0.1732)  ; label("Active-phase apoptotic rate (1/day)")             # Supp Table 1 d3 = 0.1732, 'Calculated'
@@ -314,8 +315,8 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     # ===================================================================
     # Tumour growth through the cell cycle (Eqs 23-27).
     # ===================================================================
-    d/dt(quiescent) <- 2 * ktr * active6 - a1 * quiescent - psi_q * quiescent
-    d/dt(g1) <- a1 * quiescent -
+    d/dt(quiescent) <- 2 * ktr * active6 - k_quiescent_g1 * quiescent - psi_q * quiescent
+    d/dt(g1) <- k_quiescent_g1 * quiescent -
       (k_g1_active1 + d2 * (1 + e_combo) + inf_rate + psi_g) * g1
     d/dt(active1) <- k_g1_active1 * g1 - ktr * active1 - cycling_death * active1
     d/dt(active2) <- ktr * (active1 - active2) - cycling_death * active2

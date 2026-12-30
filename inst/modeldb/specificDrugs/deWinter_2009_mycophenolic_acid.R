@@ -166,7 +166,7 @@ deWinter_2009_mycophenolic_acid <- function() {
     # 4-10 h postdose to identify the gallbladder-emptying kinetics.
     ltgb      <- log(7.90);       label("Time of gallbladder emptying TGB; post-dose (h)")                                   # Table 2 TGB = 7.90 h
     ldgb      <- fixed(log(1.00)); label("Duration of gallbladder emptying DGB (h)")                                 # Table 2 DGB = 1.00 h (fixed)
-    lk72      <- fixed(log(10.0)); label("Gallbladder-to-fMPA-central rate constant during emptying k72 (1/h)")      # Table 2 k72 = 10.0 1/h (fixed)
+    lk_gallbladder_mpag_central      <- fixed(log(10.0)); label("Gallbladder-to-fMPA-central rate constant during emptying k72 (1/h)")      # Table 2 k72 = 10.0 1/h (fixed)
     lk_central_mpag_gallbladder_mpag      <- log(0.0796);     label("fMPAG-to-gallbladder transport rate constant k57; tacrolimus reference (1/h)")     # Table 2 k57 = 0.0796 1/h
 
     # Covariate effects
@@ -257,7 +257,7 @@ deWinter_2009_mycophenolic_acid <- function() {
     cl_mpag <- exp(lcl_mpag + etalcl_mpag) * (CRCL / 45)^cov_crcl_cl_mpag
     tgb     <- exp(ltgb     + etaltgb)
     dgb     <- exp(ldgb)
-    k72     <- exp(lk72)
+    k_gallbladder_mpag_central     <- exp(lk_gallbladder_mpag_central)
     k_central_mpag_gallbladder_mpag     <- exp(lk_central_mpag_gallbladder_mpag     + etalk_central_mpag_gallbladder_mpag) * cov_csa_k_central_mpag_gallbladder_mpag^CONMED_CSA
 
     # ------------------------------------------------------------------
@@ -270,7 +270,7 @@ deWinter_2009_mycophenolic_acid <- function() {
     tau           <- 12
     tpost         <- t - floor(t / tau) * tau
     in_emptying   <- (tpost >= tgb) * (tpost <= (tgb + dgb))
-    empty_rate    <- k72 * in_emptying
+    empty_rate    <- k_gallbladder_mpag_central * in_emptying
 
     # ------------------------------------------------------------------
     # Free-species plasma concentrations (umol/L). Used for the binding

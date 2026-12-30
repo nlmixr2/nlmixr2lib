@@ -47,7 +47,7 @@ Wang_2025_ritlecitinib_eyelash <- function() {
 
   # The single state is the dimensionless drug-effect latent variable A_drug
   # of Wang 2025 Eq 6-8, starting at its untreated steady state kin/kout = 1.
-  paper_specific_parameters <- c("cut_score_le2")
+  paper_specific_parameters <- c("cut_score_le2", "lcut_score_le1_gap", "lcut_score_le0_gap")
 
   compartmentData <- list(
     effect = list(
@@ -144,11 +144,11 @@ Wang_2025_ritlecitinib_eyelash <- function() {
     label("Probit-scale cut-off of P(ELA <= 2) in males, the baseline parameter B1 (unitless)")
     # Table 4 'Baseline (B1)' = 7.31 (95% CI 6.74, 7.89; SIR median 7.29).
 
-    lb2 <- 1.12
+    lcut_score_le1_gap <- 1.12
     label("Log of the probit-scale gap between the P(ELA <= 2) and P(ELA <= 1) cut-offs; B2 = exp(lb2) = 3.06 (unitless)")
     # Table 4 'Difference in baselines for score 3 and score 2 (B2)' = 1.12 (95% CI 1.06, 1.19; SIR median 1.12); control stream B2 = EXP(THETA(2)).
 
-    lb3 <- 1.18
+    lcut_score_le0_gap <- 1.18
     label("Log of the probit-scale gap between the P(ELA <= 1) and P(ELA <= 0) cut-offs; B3 = exp(lb3) = 3.25 (unitless)")
     # Table 4 'Difference in baselines for score 2 and score 1 (B3)' = 1.18 (95% CI 1.12, 1.23; SIR median 1.18); control stream B3 = EXP(THETA(3)).
 
@@ -187,9 +187,9 @@ Wang_2025_ritlecitinib_eyelash <- function() {
 
   model({
     # --- Individual parameters ----------------------------------------
-    b1_i <- cut_score_le2 + cov_sexf_cut_score_le2 * SEXF + etacut_score_le2
-    b2 <- exp(lb2)
-    b3 <- exp(lb3)
+    cut_score_le2_i <- cut_score_le2 + cov_sexf_cut_score_le2 * SEXF + etacut_score_le2
+    cut_score_le1_gap <- exp(lcut_score_le1_gap)
+    cut_score_le0_gap <- exp(lcut_score_le0_gap)
     pmax_i <- pmax + etapmax
     emax_i <- exp(lemax + etalemax) * (1 + cov_race_asian_emax * RACE_ASIAN)
     ec50 <- exp(lec50)
@@ -213,10 +213,10 @@ Wang_2025_ritlecitinib_eyelash <- function() {
     placebo_effect <- pmax_i * (1 - exp(-kout * t))
 
     # --- Cumulative probit and per-score probabilities (Eq 4-5) -------
-    lp <- b1_i + placebo_effect - drug_effect
+    lp <- cut_score_le2_i + placebo_effect - drug_effect
     pcum2 <- phi(lp)
-    pcum1 <- phi(lp - b2)
-    pcum0 <- phi(lp - b2 - b3)
+    pcum1 <- phi(lp - cut_score_le1_gap)
+    pcum0 <- phi(lp - cut_score_le1_gap - cut_score_le0_gap)
     p0 <- pcum0
     p1 <- pcum1 - pcum0
     p2 <- pcum2 - pcum1

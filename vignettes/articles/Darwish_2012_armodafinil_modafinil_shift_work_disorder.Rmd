@@ -93,11 +93,11 @@ source location. They are collected here for review.
 | `etalka` | SD 0.66 -> var 0.4356 | Table II, `SD(eta_ka)` |
 | `etalvc` | SD 0.18 -> var 0.0324 | Table II, `SD(eta_V/F)` |
 | `addSd` | 0.7 ug/mL | Table II, `SD(eps)` |
-| `b0`, `cov_tclock_hazard`, `b2`, `b3` | -1.67, 0.15, 0.048, -0.0065 | Table III, rows `b0 log`-`b3 log` |
+| `lhaz_base`, `cov_tclock_hazard`, `cov_tclock_squared_hazard`, `cov_tclock_cubed_hazard` | -1.67, 0.15, 0.048, -0.0065 | Table III, rows `b0 log`-`b3 log` |
 | `cov_wt_hazard` | 0.004 per kg | Table III, `Body weight log`, footnote b |
 | `cov_study8_hazard` | 0.42 | Table III, `delta log (effect of Study 8 with modafinil)` |
 | `lec50` | 1.53 (EC50 = 4.6 ug/mL) | Table III, `Log EC50` / `EC50` |
-| `etab0` | variance 0.77 | Table III, `sigma_eta^2 log` |
+| `etalhaz_base` | variance 0.77 | Table III, `sigma_eta^2 log` |
 
 # Virtual cohort
 

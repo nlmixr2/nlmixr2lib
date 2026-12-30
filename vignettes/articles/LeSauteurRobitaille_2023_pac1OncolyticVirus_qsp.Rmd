@@ -51,7 +51,7 @@ sub-models from published sources, then translated the whole to a human in
 silico setting to explore combination therapy with a TRAIL-producing oncolytic
 vaccinia virus and oral PAC-1 (first procaspase-activating compound).
 
-Parameter provenance by sub-model: tumour growth (`a1`, `k_g1_active1`, `d2`) fitted to
+Parameter provenance by sub-model: tumour growth (`k_quiescent_g1`, `k_g1_active1`, `d2`) fitted to
 the KGN assay, with `d3` and `ktr` derived from the active-phase transit-chain
 count and intermitotic time; viral and innate-immune parameters inherited from
 Jenner et al. 2021 (vaccinia-virus arm); TRAIL TMDD fitted in Monolix to Kelley
@@ -77,7 +77,7 @@ differ by state, which is what makes the couplings work.
 | PAC-1 PK `d/dt(pac_gi, pac_central, pac_periph)` | n/a | ng; ng/mL | Equations 16-18, 32-34 |
 | TRAIL TMDD `d/dt(trail, trail_complex, trail_periph)` | n/a | ng/mL; ng | Equations 19-21, 35-37 |
 | Combination PD surface `e_combo` | n/a | fraction | Equation 22 |
-| `a1` | 3.3498 /day | 1/day | Supp Table 1 (fit) |
+| `k_quiescent_g1` | 3.3498 /day | 1/day | Supp Table 1 (fit) |
 | `k_g1_active1` | 1.44 /day | 1/day | Supp Table 1 (fit) |
 | `d2` | 0.2 /day | 1/day | Supp Table 1 (fit) |
 | `d3`, `ktr` | 0.1732, 8.4540 /day | 1/day | Supp Table 1 (calculated) |

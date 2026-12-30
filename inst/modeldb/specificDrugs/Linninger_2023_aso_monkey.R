@@ -305,7 +305,7 @@ Linninger_2023_aso_monkey <- function() {
     kel_spinal_cord <- 8e-6; label("First-order clearance in spinal tissue, k2 (1/min)") # Table S1 k2 = 8x10-6 min-1
     kel_brain_csf <- 1e-9; label("First-order clearance in cranial CSF, k3 (1/min)") # Table S1 k3 = 10-9 min-1
     kel_brain <- 1.3e-5; label("First-order clearance in cranial tissue, k4 (1/min)") # Table S1 k4 = 1.3x10-5 min-1
-    k5 <- 1.5e-2; label("First-order clearance in blood, k5 (1/min)") # Table S1 k5 = 1.5x10-2 min-1
+    kel_central <- 1.5e-2; label("First-order clearance in blood, k5 (1/min)") # Table S1 k5 = 1.5x10-2 min-1
     kel_peripheral1 <- 1e-9; label("First-order clearance in peripheral tissue, k6 (1/min)") # Table S1 k6 = 10-9 min-1
 
     # Mass-transfer coefficients (Table S1, calibrated). A34 = A45 = A56 = 1 cm2
@@ -1050,7 +1050,7 @@ Linninger_2023_aso_monkey <- function() {
     # Cranial CSF (Eq. 4), brain (Eq. 5), blood (Eq. 6), peripheral (Eq. 7)
     d/dt(brain_csf) <- -kel_brain_csf * brain_csf + m13 + qn * cw100 * c_csf100 - m34
     d/dt(brain) <- -kel_brain * brain + m34 - m45
-    d/dt(central) <- -k5 * central + m15 + m25 + m45 - m56
+    d/dt(central) <- -kel_central * central + m15 + m25 + m45 - m56
     d/dt(peripheral1) <- -kel_peripheral1 * peripheral1 + m56
 
     # Outputs (ng/mL = 1e6 * mg/mL)

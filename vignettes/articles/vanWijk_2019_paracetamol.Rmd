@@ -66,8 +66,8 @@ final SIGMA block in the same listing.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lkel` (K25 elimination at 3 dpf, 1/min) | `log(0.0193)` | DDMODEL00000294 .lst FINAL THETA(1) = 1.93E-02 |
-| `lk12` (K12 absorption at 3 dpf, pmol/min) | `log(0.289)` | DDMODEL00000294 .lst FINAL THETA(2) = 2.89E-01 |
-| `cov_age_dpf_k12` (fractional K12 step at >= 4 dpf) | `1.06` | DDMODEL00000294 .lst FINAL THETA(3) = 1.06E+00 |
+| `lka` (K12 absorption at 3 dpf, pmol/min) | `log(0.289)` | DDMODEL00000294 .lst FINAL THETA(2) = 2.89E-01 |
+| `cov_age_dpf_ka` (fractional K12 step at >= 4 dpf) | `1.06` | DDMODEL00000294 .lst FINAL THETA(3) = 1.06E+00 |
 | `cov_age_dpf_kel` (per-day fractional K25 increase) | `0.174` | DDMODEL00000294 .lst FINAL THETA(4) = 1.74E-01 |
 | `propSd` (Cc proportional, fraction) | `sqrt(0.10906)` | DDMODEL00000294 .lst FINAL SIGMA EPS1 (variance) |
 | `addSd` (Cc additive, pmol/larva) | `sqrt(0.0084383)` | DDMODEL00000294 .lst FINAL SIGMA EPS2 (variance) |
@@ -340,13 +340,13 @@ age-dependent K12 / K25 trajectory predicted by the covariate equations.
   fixed", so larval volume is absorbed into the rate constants and there
   is no explicit V parameter. Cc therefore reads as an amount per larva
   rather than the conventional mass / volume concentration.
-- **Naming deviation: `lkel` and `lk12` rather than canonical `lcl` /
+- **Naming deviation: `lkel` and `lka` rather than canonical `lcl` /
   `lvc` / `lka`.** Because the source parameterises the model in
   micro-constants (K25 = 1/min first-order elimination rate, K12 =
   pmol/min zero-order absorption rate from a constant-amount depot)
   rather than in CL / V / ka, the canonical `(lka, lcl, lvc)` parameter
   set does not map cleanly. The package's log-prefix naming rule is
-  preserved (`lkel`, `lk12`), and the source-trace comments tie each name
+  preserved (`lkel`, `lka`), and the source-trace comments tie each name
   to its `THETA(*)` slot. `checkModelConventions()` reported zero issues
   for this model.
 - **Source `$OMEGA` held FIX 0.** Per the .mod's own comment, IIV on K25

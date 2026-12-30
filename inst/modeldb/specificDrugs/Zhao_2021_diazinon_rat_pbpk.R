@@ -223,11 +223,11 @@ Zhao_2021_diazinon_rat_pbpk <- function() {
     label("Km, DZN -> IMHP, liver (uM)") # Table 2, Liver DZN to IMHP Km, rat = 1.764
     vmax3c <- fixed(691.100)
     label("In vitro Vmax DZO to IMHP in liver per mg microsomal protein (nmol/min/mg)") # Table 2, Liver DZO to IMHP Vmax, rat = 691.100
-    km3 <- fixed(668.000)
+    km_liver_diazoxon_imhp <- fixed(668.000)
     label("Km, DZO -> IMHP, liver (uM)") # Table 2, Liver DZO to IMHP Km, rat = 668.000
     vmax4c <- fixed(431.400)
     label("In vitro Vmax DZO to IMHP in plasma per mg plasma protein (nmol/min/mg)") # Table 2, Plasma DZO to IMHP Vmax, rat = 431.400
-    km4 <- fixed(535.600)
+    km_plasma_diazoxon_imhp <- fixed(535.600)
     label("Km, DZO -> IMHP, plasma (uM)") # Table 2, Plasma DZO to IMHP Km, rat = 535.600
 
     # ---- in vitro -> in vivo scaling factors (Methods) ------------------
@@ -344,8 +344,8 @@ Zhao_2021_diazinon_rat_pbpk <- function() {
     # -------------------------------------------------------------------
     r_dzn_dzo <- vmax1 * cvl_dzn_unbound / (km_liver_diazinon_diazoxon + cvl_dzn_unbound) # DZN -> DZO (liver)
     r_dzn_imhp <- vmax2 * cvl_dzn_unbound / (km_liver_diazinon_imhp + cvl_dzn_unbound) # DZN -> IMHP + DETP (liver)
-    r_dzo_imhp_liv <- vmax3 * cvl_dzo_unbound / (km3 + cvl_dzo_unbound) # DZO -> IMHP + DEP (liver)
-    r_dzo_imhp_bld <- vmax4 * cb_dzo_unbound / (km4 + cb_dzo_unbound) # DZO -> IMHP + DEP (blood PON1)
+    r_dzo_imhp_liv <- vmax3 * cvl_dzo_unbound / (km_liver_diazoxon_imhp + cvl_dzo_unbound) # DZO -> IMHP + DEP (liver)
+    r_dzo_imhp_bld <- vmax4 * cb_dzo_unbound / (km_plasma_diazoxon_imhp + cb_dzo_unbound) # DZO -> IMHP + DEP (blood PON1)
 
     # -------------------------------------------------------------------
     # 5. Mass-balance ODEs (umol), Supplementary data II. Oral dose enters

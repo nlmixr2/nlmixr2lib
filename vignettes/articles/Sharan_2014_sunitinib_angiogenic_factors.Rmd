@@ -74,11 +74,11 @@ between-subject variability.
 
 | Parameter | File (`ini`) | Value | Source |
 |---|---|---|---|
-| k0 / k1 | `lk0` / `lk1` | 0.3602 1/day / 94.386 mm^3/day | Table 1 |
+| k0 / k1 | `ltumor_exp_growth` / `ltumor_lin_growth` | 0.3602 1/day / 94.386 mm^3/day | Table 1 |
 | Wt0 | `lwt0` | 0.1 mm^3 | Table 1 |
-| k2 / k2_50 / k3 | `lk2` / `lk2_50` / `ldamage_transit` | 0.2719 1/day / 1.602 ug/mL / 4.942 1/day | Table 1 |
+| k2 / k2_50 / k3 | `lkkill` / `lec50_kill` / `ldamage_transit` | 0.2719 1/day / 1.602 ug/mL / 4.942 1/day | Table 1 |
 | W1 | `lslope_feedback` | 0.4238 | Table 1 |
-| n3 / psi | `ln3` / `psi` | 5 / 20 | Table 1 / Methods |
+| n3 / psi | `lhill_kill` / `psi` | 5 / 20 | Table 1 / Methods |
 
 ## PK parameters
 

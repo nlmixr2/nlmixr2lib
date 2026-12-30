@@ -478,7 +478,7 @@ VanWart_2025_telavancin <- function() {
     # 0.0730) in the same 20 subjects. The free-drug ratio of 73.0% follows
     # from the 90% protein binding cited in Table 3 footnote d.
     # =====================================================================
-    lk13 <- log(0.0107); label("First-order transfer rate constant from plasma to the ELF biophase (1/h)") # Table S4 k13 = 0.0107 1/h (%SEM 42.9)
+    lk_central_elf <- log(0.0107); label("First-order transfer rate constant from plasma to the ELF biophase (1/h)") # Table S4 k13 = 0.0107 1/h (%SEM 42.9)
     lkel_elf <- log(0.154);  label("First-order elimination rate constant from the ELF biophase (1/h)")        # Table S4 k30 = 0.154 1/h (%SEM 48.2)
 
     # =====================================================================
@@ -625,7 +625,7 @@ VanWart_2025_telavancin <- function() {
 
     dur_inf <- exp(ldur + etaldur)
 
-    k13 <- exp(lk13)
+    k_central_elf <- exp(lk_central_elf)
     kel_elf <- exp(lkel_elf + etalkel_elf)
 
     # ------------------------------------------------------------------
@@ -648,7 +648,7 @@ VanWart_2025_telavancin <- function() {
     # ------------------------------------------------------------------
     d/dt(central)     <- -(kel + k12) * central + k21 * peripheral1
     d/dt(peripheral1) <-   k12 * central        - k21 * peripheral1
-    d/dt(effect)      <-   k13 * (central / vc) - kel_elf * effect
+    d/dt(effect)      <-   k_central_elf * (central / vc) - kel_elf * effect
 
     # ------------------------------------------------------------------
     # 5. Zero-order intravenous input over the modelled infusion duration.

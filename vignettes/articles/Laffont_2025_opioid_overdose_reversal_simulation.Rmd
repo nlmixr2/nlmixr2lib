@@ -205,12 +205,12 @@ build_overdose_chain <- function(opioid = c("fentanyl", "carfentanil")) {
     # ---- Mann 2022 respiratory + cerebrovascular physiology ----
     # All values mirror Mann_2022_respiratory_physiology.R ini() block.
     # P1 / P3 selected by patient type (0 = naive, 1 = chronic)
-    p1 <- (1 - patient_type) * 2.875 + patient_type * 4.22625
-    p3 <- (1 - patient_type) * 0.9   + patient_type * 1.323
+    pow_opioid_chemoreflex <- (1 - patient_type) * 2.875 + patient_type * 4.22625
+    pow_opioid_wakefulness <- (1 - patient_type) * 0.9   + patient_type * 1.323
 
     # Wakefulness suppression (FDA delaymymod.c convention: P3 acts on
     # wakefulness drive)
-    kf  <- 6.62 * (CAR + 1e-12)^p3
+    kf  <- 6.62 * (CAR + 1e-12)^pow_opioid_wakefulness
     av1 <- 1 - (CAR + 1e-12)^2.875 * (1 - patient_type) -
                (CAR + 1e-12)^4.22625 *      patient_type
     # av1 / av2 use p1, applied to chemoreflex drives

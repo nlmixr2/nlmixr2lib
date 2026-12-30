@@ -167,57 +167,80 @@ Liu_2023_bintrafuspAlfa_multistate_dose <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lk_s_stable_s_response_500mg",
+    "lk_s_stable_s_response_1200mg",
+    "lscale_s_stable_s_progression_500mg",
+    "lscale_s_stable_s_progression_1200mg",
+    "lshape_s_stable_s_progression_500mg",
+    "lshape_s_stable_s_progression_1200mg",
+    "lk_s_stable_s_unknown_500mg",
+    "lk_s_stable_s_unknown_1200mg",
+    "lk_s_response_s_progression_500mg",
+    "lk_s_response_s_progression_1200mg",
+    "lk_s_response_s_unknown_500mg",
+    "lk_s_response_s_unknown_1200mg",
+    "lk_s_response_s_death_500mg",
+    "lk_s_response_s_death_1200mg",
+    "lscale_s_progression_s_death_500mg",
+    "lscale_s_progression_s_death_1200mg",
+    "lshape_s_progression_s_death_500mg",
+    "lshape_s_progression_s_death_1200mg",
+    "lk_s_unknown_s_death_500mg",
+    "lk_s_unknown_s_death_1200mg"
+  )
+
   ini({
     # All hazards are on a WEEK time axis (Table 2 footnotes b and c). Each
     # dose-dependent parameter has a 500 mg q2w value (DOSE_HIGH = 0) and a
     # 1200 mg q2w value (DOSE_HIGH = 1), 11 pairs in total, matching the
     # df = 11 of the dose-dependent model in the Results.
-    lk12_500mg <- log(0.037)
+    lk_s_stable_s_response_500mg <- log(0.037)
     label("Log hazard stable disease -> response k12, 500 mg q2w (1/week)") # Table 2 dose-dependent 500 mg: k12 = 0.037 (0.020, 0.080)
-    lk12_1200mg <- log(0.029)
+    lk_s_stable_s_response_1200mg <- log(0.029)
     label("Log hazard stable disease -> response k12, 1200 mg q2w (1/week)") # Table 2 dose-dependent 1200 mg: k12 = 0.029 (0.019, 0.054)
-    lscale13_500mg <- log(0.371)
+    lscale_s_stable_s_progression_500mg <- log(0.371)
     label("Log Weibull scale of the hazard stable disease -> progression, 500 mg q2w (1/week)") # Table 2 dose-dependent 500 mg: scale13 = 0.371 (0.148, 2.339)
-    lscale13_1200mg <- log(0.089)
+    lscale_s_stable_s_progression_1200mg <- log(0.089)
     label("Log Weibull scale of the hazard stable disease -> progression, 1200 mg q2w (1/week)") # Table 2 dose-dependent 1200 mg: scale13 = 0.089 (0.053, 0.187)
-    lshape13_500mg <- log(0.292)
+    lshape_s_stable_s_progression_500mg <- log(0.292)
     label("Log Weibull shape of the hazard stable disease -> progression, 500 mg q2w (unitless)") # Table 2 dose-dependent 500 mg: shape13 = 0.292 (0.072, 0.568)
-    lshape13_1200mg <- log(0.584)
+    lshape_s_stable_s_progression_1200mg <- log(0.584)
     label("Log Weibull shape of the hazard stable disease -> progression, 1200 mg q2w (unitless)") # Table 2 dose-dependent 1200 mg: shape13 = 0.584 (0.330, 0.891)
-    lk14_500mg <- log(0.020)
+    lk_s_stable_s_unknown_500mg <- log(0.020)
     label("Log hazard stable disease -> unknown k14, 500 mg q2w (1/week)") # Table 2 dose-dependent 500 mg: k14 = 0.020 (0.010, 0.050)
-    lk14_1200mg <- log(0.007)
+    lk_s_stable_s_unknown_1200mg <- log(0.007)
     label("Log hazard stable disease -> unknown k14, 1200 mg q2w (1/week)") # Table 2 dose-dependent 1200 mg: k14 = 0.007 (0.003, 0.020)
-    lk23_500mg <- log(0.012)
+    lk_s_response_s_progression_500mg <- log(0.012)
     label("Log hazard response -> progression k23, 500 mg q2w (1/week)") # Table 2 dose-dependent 500 mg: k23 = 0.012 (0.006, 0.027)
-    lk23_1200mg <- log(0.013)
+    lk_s_response_s_progression_1200mg <- log(0.013)
     label("Log hazard response -> progression k23, 1200 mg q2w (1/week)") # Table 2 dose-dependent 1200 mg: k23 = 0.013 (0.008, 0.028)
-    lk24_500mg <- log(0.002)
+    lk_s_response_s_unknown_500mg <- log(0.002)
     label("Log hazard response -> unknown k24, 500 mg q2w (1/week)") # Table 2 dose-dependent 500 mg: k24 = 0.002 (0.001, 0.009)
-    lk24_1200mg <- log(0.004)
+    lk_s_response_s_unknown_1200mg <- log(0.004)
     label("Log hazard response -> unknown k24, 1200 mg q2w (1/week)") # Table 2 dose-dependent 1200 mg: k24 = 0.004 (0.002, 0.012)
-    lk26_500mg <- log(0.002)
+    lk_s_response_s_death_500mg <- log(0.002)
     label("Log hazard response -> death k26, 500 mg q2w (1/week)") # Table 2 dose-dependent 500 mg: k26 = 0.002 (0.001, 0.010)
-    lk26_1200mg <- log(0.002)
+    lk_s_response_s_death_1200mg <- log(0.002)
     label("Log hazard response -> death k26, 1200 mg q2w (1/week)") # Table 2 dose-dependent 1200 mg: k26 = 0.002 (0.001, 0.009)
-    lscale36_500mg <- log(0.028)
+    lscale_s_progression_s_death_500mg <- log(0.028)
     label("Log Weibull scale of the hazard progression -> death, 500 mg q2w (1/week)") # Table 2 dose-dependent 500 mg: scale36 = 0.028 (0.016, 0.091)
-    lscale36_1200mg <- log(0.015)
+    lscale_s_progression_s_death_1200mg <- log(0.015)
     label("Log Weibull scale of the hazard progression -> death, 1200 mg q2w (1/week)") # Table 2 dose-dependent 1200 mg: scale36 = 0.015 (0.010, 0.031)
-    lshape36_500mg <- log(0.542)
+    lshape_s_progression_s_death_500mg <- log(0.542)
     label("Log Weibull shape of the hazard progression -> death, 500 mg q2w (unitless)") # Table 2 dose-dependent 500 mg: shape36 = 0.542 (0.320, 0.771)
-    lshape36_1200mg <- log(0.941)
+    lshape_s_progression_s_death_1200mg <- log(0.941)
     label("Log Weibull shape of the hazard progression -> death, 1200 mg q2w (unitless)") # Table 2 dose-dependent 1200 mg: shape36 = 0.941 (0.510, 1.378)
-    lk46_500mg <- log(0.007)
+    lk_s_unknown_s_death_500mg <- log(0.007)
     label("Log hazard unknown -> death k46, 500 mg q2w (1/week)") # Table 2 dose-dependent 500 mg: k46 = 0.007 (0.004, 0.020)
-    lk46_1200mg <- log(0.007)
+    lk_s_unknown_s_death_1200mg <- log(0.007)
     label("Log hazard unknown -> death k46, 1200 mg q2w (1/week)") # Table 2 dose-dependent 1200 mg: k46 = 0.007 (0.003, 0.018)
     lkdrop_500mg <- log(0.001)
     label("Log dropout hazard k15 = k35 = k45, 500 mg q2w (1/week)") # Table 2 dose-dependent 500 mg: k1,3,4-5 = 0.001 (0.001, 0.004)
     lkdrop_1200mg <- log(0.004)
     label("Log dropout hazard k15 = k35 = k45, 1200 mg q2w (1/week)") # Table 2 dose-dependent 1200 mg: k1,3,4-5 = 0.004 (0.003, 0.008)
 
-    cov_metge1_k13 <- -1.430
+    cov_metge1_k_s_stable_s_progression <- -1.430
     label("Log-hazard coefficient on k13 for NO metastases at baseline, applied to (1 - MET_GE1); both arms (unitless)") # Table 2 dose-dependent model: beta METAS on k13 = -1.430 (-2.398, -0.489)
 
     # Background mortality for stable disease -> death (k16), fixed to the
@@ -245,16 +268,16 @@ Liu_2023_bintrafuspAlfa_multistate_dose <- function() {
     # DOSE_HIGH = 0 and the 1200 mg value when DOSE_HIGH = 1.
     hi <- DOSE_HIGH
     lo <- 1 - DOSE_HIGH
-    k12 <- exp(lo * lk12_500mg + hi * lk12_1200mg)
-    scale13 <- exp(lo * lscale13_500mg + hi * lscale13_1200mg)
-    shape13 <- exp(lo * lshape13_500mg + hi * lshape13_1200mg)
-    k14 <- exp(lo * lk14_500mg + hi * lk14_1200mg)
-    k23 <- exp(lo * lk23_500mg + hi * lk23_1200mg)
-    k24 <- exp(lo * lk24_500mg + hi * lk24_1200mg)
-    k26 <- exp(lo * lk26_500mg + hi * lk26_1200mg)
-    scale36 <- exp(lo * lscale36_500mg + hi * lscale36_1200mg)
-    shape36 <- exp(lo * lshape36_500mg + hi * lshape36_1200mg)
-    k46 <- exp(lo * lk46_500mg + hi * lk46_1200mg)
+    k_s_stable_s_response <- exp(lo * lk_s_stable_s_response_500mg + hi * lk_s_stable_s_response_1200mg)
+    scale_s_stable_s_progression <- exp(lo * lscale_s_stable_s_progression_500mg + hi * lscale_s_stable_s_progression_1200mg)
+    shape_s_stable_s_progression <- exp(lo * lshape_s_stable_s_progression_500mg + hi * lshape_s_stable_s_progression_1200mg)
+    k_s_stable_s_unknown <- exp(lo * lk_s_stable_s_unknown_500mg + hi * lk_s_stable_s_unknown_1200mg)
+    k_s_response_s_progression <- exp(lo * lk_s_response_s_progression_500mg + hi * lk_s_response_s_progression_1200mg)
+    k_s_response_s_unknown <- exp(lo * lk_s_response_s_unknown_500mg + hi * lk_s_response_s_unknown_1200mg)
+    k_s_response_s_death <- exp(lo * lk_s_response_s_death_500mg + hi * lk_s_response_s_death_1200mg)
+    scale_s_progression_s_death <- exp(lo * lscale_s_progression_s_death_500mg + hi * lscale_s_progression_s_death_1200mg)
+    shape_s_progression_s_death <- exp(lo * lshape_s_progression_s_death_500mg + hi * lshape_s_progression_s_death_1200mg)
+    k_s_unknown_s_death <- exp(lo * lk_s_unknown_s_death_500mg + hi * lk_s_unknown_s_death_1200mg)
     kdrop <- exp(lo * lkdrop_500mg + hi * lkdrop_1200mg)
 
     # Background mortality (Appendix S2 control stream):
@@ -266,34 +289,34 @@ Liu_2023_bintrafuspAlfa_multistate_dose <- function() {
     gmX <- exp(gm_beta * (AGE - 30))
     gmY <- gm_alpha * gm_gamma / gm_beta
     gmHazYear <- gm_c + gm_alpha * gmX / (1 + gmY * (gmX - 1))
-    k16 <- gmHazYear / 52.1429
+    k_s_stable_s_death <- gmHazYear / 52.1429
 
     # Weibull hazards in time since treatment initiation (equation 9). The
     # 1e-16 offset is the control stream's DEL guard: with shape < 1 the
     # hazard is infinite at t = 0, although its integral is finite.
-    k13 <- scale13 * shape13 * (scale13 * (t + 1e-16))^(shape13 - 1) *
-      exp(cov_metge1_k13 * (1 - MET_GE1))
-    k36 <- scale36 * shape36 * (scale36 * (t + 1e-16))^(shape36 - 1)
+    k_s_stable_s_progression <- scale_s_stable_s_progression * shape_s_stable_s_progression * (scale_s_stable_s_progression * (t + 1e-16))^(shape_s_stable_s_progression - 1) *
+      exp(cov_metge1_k_s_stable_s_progression * (1 - MET_GE1))
+    k_s_progression_s_death <- scale_s_progression_s_death * shape_s_progression_s_death * (scale_s_progression_s_death * (t + 1e-16))^(shape_s_progression_s_death - 1)
 
     # Dropout completely at random from stable, progression and unknown
     # (k15 = k35 = k45); no response -> dropout transition was observed, so
     # k25 = 0 (control stream).
-    k15 <- kdrop
-    k35 <- kdrop
-    k45 <- kdrop
+    k_s_stable_s_dropout <- kdrop
+    k_s_progression_s_dropout <- kdrop
+    k_s_unknown_s_dropout <- kdrop
 
     # Equations 1-6; all patients start in stable disease at the first dose.
-    d/dt(s_stable) <- -s_stable * (k12 + k13 + k14 + k15 + k16)
+    d/dt(s_stable) <- -s_stable * (k_s_stable_s_response + k_s_stable_s_progression + k_s_stable_s_unknown + k_s_stable_s_dropout + k_s_stable_s_death)
     s_stable(0) <- 1
-    d/dt(s_response) <- s_stable * k12 - s_response * (k23 + k24 + k26)
+    d/dt(s_response) <- s_stable * k_s_stable_s_response - s_response * (k_s_response_s_progression + k_s_response_s_unknown + k_s_response_s_death)
     s_response(0) <- 0
-    d/dt(s_progression) <- s_stable * k13 + s_response * k23 - s_progression * (k35 + k36)
+    d/dt(s_progression) <- s_stable * k_s_stable_s_progression + s_response * k_s_response_s_progression - s_progression * (k_s_progression_s_dropout + k_s_progression_s_death)
     s_progression(0) <- 0
-    d/dt(s_unknown) <- s_stable * k14 + s_response * k24 - s_unknown * (k45 + k46)
+    d/dt(s_unknown) <- s_stable * k_s_stable_s_unknown + s_response * k_s_response_s_unknown - s_unknown * (k_s_unknown_s_dropout + k_s_unknown_s_death)
     s_unknown(0) <- 0
-    d/dt(s_dropout) <- s_stable * k15 + s_progression * k35 + s_unknown * k45
+    d/dt(s_dropout) <- s_stable * k_s_stable_s_dropout + s_progression * k_s_progression_s_dropout + s_unknown * k_s_unknown_s_dropout
     s_dropout(0) <- 0
-    d/dt(s_death) <- s_stable * k16 + s_response * k26 + s_progression * k36 + s_unknown * k46
+    d/dt(s_death) <- s_stable * k_s_stable_s_death + s_response * k_s_response_s_death + s_progression * k_s_progression_s_death + s_unknown * k_s_unknown_s_death
     s_death(0) <- 0
 
     # Marginal state-occupancy probabilities (Figure 2 VPC panels). The

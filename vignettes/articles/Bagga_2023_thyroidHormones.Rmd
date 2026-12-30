@@ -107,7 +107,7 @@ knitr::kable(trace, caption = "Fixed parameters and their sources (Table S1 / MA
 |---|---|
 | Four-compartment layout (Body Blood, Thyroid, Liver, RB), tissue blood + tissue proper split | Methods 'Model structure'; Figure 1A; Table S4 |
 | Reversible TH-THBP binding (mass action; second-order association, first-order dissociation) | Methods 'Kinetic processes'; Figure 1B; Table S4 |
-| Zero-order thyroidal T4/T3 release (`ksyn_thyroid_t4`, `k22`); first-order tissue influx/efflux and metabolism | Methods 'Kinetic processes'; Table S1 footnotes p-dd |
+| Zero-order thyroidal T4/T3 release (`ksyn_thyroid_t4`, `ksyn_thyroid_t3`); first-order tissue influx/efflux and metabolism | Methods 'Kinetic processes'; Table S1 footnotes p-dd |
 | EDC X: TBG/TTR binding, zero-order production (`r_xb`), first-order clearance (`kel_xb`) | Methods 'Modeling the effect of EDCs'; Table S4 |
 | Binding-protein mass-conservation equations for Liver-blood free TBG/TTR/ALB | Table S4 (Derived Variables) |
 | All ODEs and parameter values | `TH_PBK_Nonspatial_ODE.m`, `TH_PBK_Nonspatial_CMD.m`; Tables S1-S4 |
@@ -331,9 +331,9 @@ does not touch.
   an uppercase letter": the 57 ODE state names are the authors' exact Table S4 /
   MATLAB symbols (T4, T3, TBG, TTR, ALB, X are standard biochemical
   abbreviations), kept uppercase so the packaged ODEs can be audited line for
-  line against the source. The other 2 flag `k12` and `k21` as PK micro-rate
-  constants that "should be log-transformed"; here `k12` is the T3-ALB
-  dissociation rate and `k21` the RB-tissue T4 influx rate constant (the paper's
+  line against the source. The other 2 flag `koff_t3_albumin` and `cl_rest_of_body_influx_t4` as PK micro-rate
+  constants that "should be log-transformed"; here `koff_t3_albumin` is the T3-ALB
+  dissociation rate and `cl_rest_of_body_influx_t4` the RB-tissue T4 influx rate constant (the paper's
   symbols), and the whole model is fixed and deterministic with no estimation,
   so a log transform would be meaningless.
 * **EDC equilibration time.** The continuous-exposure check uses a fast-turnover

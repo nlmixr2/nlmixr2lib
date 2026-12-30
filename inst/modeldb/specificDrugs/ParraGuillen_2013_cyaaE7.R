@@ -120,7 +120,7 @@ ParraGuillen_2013_cyaaE7 <- function() {
     # relapser-population SVAC turnover (Methods last paragraph p. 799:
     # 'processes reflecting vaccine elimination and turnover of the vaccine
     # elicited inhibitory signal (SVAC) share the same parameter k1').
-    lk1     <- log(0.0907);  label("First-order rate constant k1 for vaccine kinetics (1/day)")    # Table I row 'k1' (CyaA-E7 column)
+    lktr     <- log(0.0907);  label("First-order rate constant k1 for vaccine kinetics (1/day)")    # Table I row 'k1' (CyaA-E7 column)
 
     # Vaccine efficacy second-order rate constant (Table I row 'k3')
     lkkill     <- log(1.08);    label("Vaccine efficacy second-order rate constant k3 (1/day)")        # Table I row 'k3' (CyaA-E7 column)
@@ -156,7 +156,7 @@ ParraGuillen_2013_cyaaE7 <- function() {
     # 1. Individual typical-value parameters
     rbase  <- exp(lrbase)
     tumor_lin_growth    <- exp(ltumor_lin_growth + etaltumor_lin_growth)
-    k1     <- exp(lk1)
+    ktr     <- exp(lktr)
     kkill     <- exp(lkkill)
     k_turnover_reg     <- exp(lk_turnover_reg)
     reg50  <- exp(lreg50 + etalreg50)
@@ -166,16 +166,16 @@ ParraGuillen_2013_cyaaE7 <- function() {
     # responders (MIX_VAC_RELAPSE = 0) k2 = 0 so SVAC remains constant once
     # established -> cure. For relapsers (MIX_VAC_RELAPSE = 1) k2 = k1 so
     # SVAC decays at rate k1 -> tumor regrowth after vaccine clearance.
-    k2 <- MIX_VAC_RELAPSE * k1
+    kdeg_svac <- MIX_VAC_RELAPSE * ktr
 
     # 3. Hill-function inhibition of vaccine efficacy by the regulator (Eq. 4
     # bracketed factor): k3_eff = k3 * REG50^gamma / (REG50^gamma + REG^gamma).
     inh    <- reg50^hill / (reg50^hill + reg^hill)
 
     # 4. ODE system (Eqs. 1-5 of Parra-Guillen 2013)
-    d/dt(vac)        <- -k1 * vac                              # Eq. 1
-    d/dt(tran)       <-  k1 * vac  - k1 * tran                 # Eq. 2
-    d/dt(svac)       <-  k1 * tran - k2 * svac                 # Eq. 3
+    d/dt(vac)        <- -ktr * vac                              # Eq. 1
+    d/dt(tran)       <-  ktr * vac  - ktr * tran                 # Eq. 2
+    d/dt(svac)       <-  ktr * tran - kdeg_svac * svac                 # Eq. 3
     d/dt(tumor_size) <-  tumor_lin_growth - kkill * inh * tumor_size * svac    # Eq. 4
     d/dt(reg)        <-  k_turnover_reg * tumor_size - k_turnover_reg * reg            # Eq. 5
 

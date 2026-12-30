@@ -43,7 +43,7 @@ Ngo_2020_HL2351 <- function() {
     lk_depot_abs_site      <- log(1.21);     label("Absorption rate from injection-site depot to distribution space (1/h)")  # Ngo 2020 Table 1: Ka1 = 1.21 1/h
     lk_abs_site_central      <- log(0.0171);   label("Direct rate of free drug from distribution space to central (1/h)")     # Ngo 2020 Table 1: Ka2 = 0.0171 1/h
     lk_recycling_fcrn     <- log(0.0338);   label("FcRn-mediated recycling rate of FcRn-drug complex into central (1/h)") # Ngo 2020 Table 1: Krec = 0.0338 1/h
-    lkdeg1    <- log(0.0264);   label("Degradation rate of free drug at the distribution space (1/h)")       # Ngo 2020 Table 1: Kdeg1 = 0.0264 1/h
+    lkdeg_abs_site    <- log(0.0264);   label("Degradation rate of free drug at the distribution space (1/h)")       # Ngo 2020 Table 1: Kdeg1 = 0.0264 1/h
     lkint    <- fixed(log(0.206));  label("Degradation rate of IL1R-drug complex at the central compartment (1/h)") # Ngo 2020 Table 1: Kdeg2 = 0.206 1/h (FIX)
     lkup      <- fixed(log(0.00952)); label("Uptake rate of free drug from central back to distribution space (1/h)") # Ngo 2020 Table 1: Kup = 0.00952 1/h (FIX)
     lcl       <- log(0.208);    label("Apparent clearance of free drug from central (L/h)")                   # Ngo 2020 Table 1: CL/F = 0.208 L/h
@@ -60,7 +60,7 @@ Ngo_2020_HL2351 <- function() {
     etalk_depot_abs_site   ~ 0.6672   # 97.4% CV  -> log(1 + 0.974^2)  = 0.6672
     etalk_abs_site_central   ~ 0.4215   # 72.4% CV  -> log(1 + 0.724^2)  = 0.4215
     etalk_recycling_fcrn  ~ 0.1046   # 33.2% CV  -> log(1 + 0.332^2)  = 0.1046
-    etalkdeg1 ~ 0.0729   # 27.5% CV  -> log(1 + 0.275^2)  = 0.0729
+    etalkdeg_abs_site ~ 0.0729   # 27.5% CV  -> log(1 + 0.275^2)  = 0.0729
     etalkup   ~ 0.5973   # 90.4% CV  -> log(1 + 0.904^2)  = 0.5973 (typical Kup is FIXED but IIV is estimated; Ngo 2020 Table 1)
     etalcl    ~ 0.0511   # 22.9% CV  -> log(1 + 0.229^2)  = 0.0511
     etaltlag  ~ 0.2685   # 55.5% CV  -> log(1 + 0.555^2)  = 0.2685
@@ -76,7 +76,7 @@ Ngo_2020_HL2351 <- function() {
     k_depot_abs_site      <- exp(lk_depot_abs_site   + etalk_depot_abs_site)
     k_abs_site_central      <- exp(lk_abs_site_central   + etalk_abs_site_central)
     k_recycling_fcrn     <- exp(lk_recycling_fcrn  + etalk_recycling_fcrn)
-    kdeg1    <- exp(lkdeg1 + etalkdeg1)
+    kdeg_abs_site    <- exp(lkdeg_abs_site + etalkdeg_abs_site)
     kint    <- exp(lkint)
     kup      <- exp(lkup   + etalkup)
     cl       <- exp(lcl    + etalcl)
@@ -113,7 +113,7 @@ Ngo_2020_HL2351 <- function() {
     # declared in the published compartment order: injection-site depot, FcRn
     # absorption/distribution space, central, peripheral.
     d/dt(depot)       <- -k_depot_abs_site * depot
-    d/dt(abs_site)    <-  k_depot_abs_site * depot - k_recycling_fcrn * a_fcrn_d - k_abs_site_central * a_d1_unbound - kdeg1 * a_d1_unbound + kup * a_d2_unbound
+    d/dt(abs_site)    <-  k_depot_abs_site * depot - k_recycling_fcrn * a_fcrn_d - k_abs_site_central * a_d1_unbound - kdeg_abs_site * a_d1_unbound + kup * a_d2_unbound
     d/dt(central)     <-  k_recycling_fcrn * a_fcrn_d + k_abs_site_central * a_d1_unbound - kup * a_d2_unbound - kel * a_d2_unbound - kint * a_il1r_d - kcp * a_d2_unbound + kpc * peripheral1
     d/dt(peripheral1) <-  kcp * a_d2_unbound - kpc * peripheral1
 

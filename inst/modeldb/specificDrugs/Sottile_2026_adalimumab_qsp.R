@@ -89,8 +89,8 @@ Sottile_2026_adalimumab_qsp <- function() {
     "b_m",
     "b_n",
     "ec50_apoptosis_tcell_methotrexate",
-    "c40",
-    "c41",
+    "kkill_ba_methotrexate",
+    "kkill_bma_methotrexate",
     "capacity_apc",
     "capacity_memory_b_cell",
     "convx",
@@ -133,7 +133,8 @@ Sottile_2026_adalimumab_qsp <- function() {
     "rprob",
     "rps",
     "sprob",
-    "v_adalimumab"
+    "v_adalimumab",
+    "k_maturation_apc"
   )
 
   compartmentData <- list(
@@ -230,7 +231,7 @@ Sottile_2026_adalimumab_qsp <- function() {
     # ---- antigen-presenting cells (Table G) ----
     md <- fixed(0.2); label("Resting APC death rate mu_D (1/day)")  # Table G (mu_D = 0.2 (day)^-1)
     md1 <- fixed(0.75); label("Mature APC death rate mu_D1 (1/day)")  # Table G (mu_D1 = 0.75 (day)^-1)
-    alpha1 <- fixed(0.5); label("APC maturation rate alpha_1 (1/day)")  # Table G (alpha_1 = 0.5 (day)^-1)
+    k_maturation_apc <- fixed(0.5); label("APC maturation rate alpha_1 (1/day)")  # Table G (alpha_1 = 0.5 (day)^-1)
     capacity_apc <- fixed(50000); label("APC carrying capacity KD (cells/mL)")  # Table G (KD = 50000 cells/mL)
     aapc_adalimumab <- fixed(0.025); label("Rate of APC loading with antigen (adalimumab) (mL/(ug*day))")  # Table G (alpha_APC|U = 0.025 for ADA-pos; 0.01 for transient)
 
@@ -275,14 +276,14 @@ Sottile_2026_adalimumab_qsp <- function() {
     mu10 <- fixed(0.032); label("B10 cell turnover rate mu_10 (1/day)")  # Table J (mu_10 = mu_Ba = 0.032)
 
     # ---- methotrexate modes of action (Tables C-F, Section C.5) ----
-    gamma1 <- fixed(209.4); label("MTX suppression rate on resting APCs gamma_1 (mL/(ug*day))")  # Table D (gamma_1 = 209.4 (ug/mL day)^-1)
-    gamma2 <- fixed(0.323); label("MTX suppression rate on NK cells gamma_2 (mL/(ug*day))")  # Table F (gamma_2 = 0.323)
+    kkill_d0_methotrexate <- fixed(209.4); label("MTX suppression rate on resting APCs gamma_1 (mL/(ug*day))")  # Table D (gamma_1 = 209.4 (ug/mL day)^-1)
+    kkill_nk0_methotrexate <- fixed(0.323); label("MTX suppression rate on NK cells gamma_2 (mL/(ug*day))")  # Table F (gamma_2 = 0.323)
     kkill_nk1_methotrexate <- fixed(0.423); label("MTX suppression rate on mature NK cells gamma_3 (mL/(ug*day))")  # Table F (gamma_3 = 0.423)
     emax_apoptosis_tcell_methotrexate <- fixed(0.704); label("MTX apoptosis maximum rate on activated T cells gamma_4 (1/day)")  # Table C (gamma_4 = 0.704 (day)^-1)
     ec50_apoptosis_tcell_methotrexate <- fixed(0.015); label("MTX apoptosis Hill constant on activated T cells c4 (ug/mL)")  # Table C (c4 = 0.015)
     a10 <- fixed(9.393); label("MTX stimulation coefficient on B10 cells alpha_10 (mL/ug)")  # Table E (alpha_10 = 9.393 (mg/mL)^-1 group average)
-    c40 <- fixed(0.133); label("MTX apoptosis rate on activated naive B cells c40 (mL/(ug*day))")  # Section C.5 (c40 = 0.133 (ug/mL day)^-1)
-    c41 <- fixed(0.893); label("MTX apoptosis rate on activated memory B cells c41 (mL/(ug*day))")  # Section C.5 (c41 = 0.893 (ug/mL day)^-1)
+    kkill_ba_methotrexate <- fixed(0.133); label("MTX apoptosis rate on activated naive B cells c40 (mL/(ug*day))")  # Section C.5 (c40 = 0.133 (ug/mL day)^-1)
+    kkill_bma_methotrexate <- fixed(0.893); label("MTX apoptosis rate on activated memory B cells c41 (mL/(ug*day))")  # Section C.5 (c41 = 0.893 (ug/mL day)^-1)
 
     # ---- MTX scenario switches (Table 2; default scenario 28) ----
     # Each 0/1 flag includes (1) or excludes (0) the MTX mode of action in the
@@ -302,14 +303,14 @@ Sottile_2026_adalimumab_qsp <- function() {
     c10 <- B10 / scale_supply_breg  # relative B10/IL-10 abundance; proxy for IL-10 suppression (1 at baseline)
 
     # MTX mode-of-action responses (each gated by its switch in the ODEs below)
-    phiApc <- gamma1 * mtx * D0
+    phiApc <- kkill_d0_methotrexate * mtx * D0
     phiActT_Ha <- emax_apoptosis_tcell_methotrexate * mtx^2 / (ec50_apoptosis_tcell_methotrexate^2 + mtx^2) * Ha
     phiActT_Hma <- emax_apoptosis_tcell_methotrexate * mtx^2 / (ec50_apoptosis_tcell_methotrexate^2 + mtx^2) * Hma
-    phiNK0 <- gamma2 * mtx * NK0
+    phiNK0 <- kkill_nk0_methotrexate * mtx * NK0
     phiNK1 <- kkill_nk1_methotrexate * mtx * NK1
     phiBreg <- a10 * mtx * scale_supply_breg
-    phiActB_Ba <- c40 * mtx * Ba
-    phiActB_Bma <- c41 * mtx * Bma
+    phiActB_Ba <- kkill_ba_methotrexate * mtx * Ba
+    phiActB_Bma <- kkill_bma_methotrexate * mtx * Bma
 
     # cell-population totals (saturation denominators)
     Hsum <- H0 + Ha + Hm + Hma + He
@@ -334,8 +335,8 @@ Sottile_2026_adalimumab_qsp <- function() {
     d/dt(D0) <- md * capacity_apc * (1 - D0 / capacity_apc) - aapc_adalimumab * D0 * central -
       mtx_on_apc * phiApc
     d/dt(Dstar) <- aapc_adalimumab * D0 * central -
-      alpha1 / c10 * (1 + tnfFactor) * Dstar
-    d/dt(D1) <- alpha1 / c10 * (1 + tnfFactor) * Dstar -
+      k_maturation_apc / c10 * (1 + tnfFactor) * Dstar
+    d/dt(D1) <- k_maturation_apc / c10 * (1 + tnfFactor) * Dstar -
       md1 * D1 / (1 + tnfFactor)
 
     # --- CD4+ T lymphocytes ---

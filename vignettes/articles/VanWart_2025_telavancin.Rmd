@@ -171,7 +171,7 @@ supplement `AAC01382-24-s0001.pdf`.
 | `cov_bacteremia_habp_vabp_vp` | 0.329 | Table 2, Vp-proportional increase for bacteremia/HABP/VABP patients |
 | `cov_csssi_vp` | 0.118 | Table 2, Vp-proportional increase for cSSSI patients |
 | `ldur` (D1) | 1 h, fixed | Methods, Data handling (no D1 typical value in Table 2) |
-| `lk13` | 0.0107 /h | Table S4, k13 |
+| `lk_central_elf` | 0.0107 /h | Table S4, k13 |
 | `lkel_elf` | 0.154 /h | Table S4, k30 |
 | `etalcl`, `etalvc`, covariance | 0.0810, 0.0783, 0.0622 | Table 2, omega^2 for CL / Vc, Covariance between CL and Vc |
 | `etalq`, `etalvp`, covariance | 0.128, 0.0477, 0.0565 | Table 2, omega^2 for CLd / Vp, Covariance between CLd and Vp |
@@ -627,7 +627,7 @@ stopifnot(abs(mean(ratios$ratio_total)   - 0.0730) / 0.0730 < 0.10)
 
 Note that the exact structural identity `AUC_ELF / AUC_plasma = k13 / k30` is a
 property of the typical-value model at true steady state, not of a finite
-sample: `kel_elf` carries IIV (`omega^2` = 0.113) while `k13` does not, so
+sample: `kel_elf` carries IIV (`omega^2` = 0.113) while `k_central_elf` does not, so
 individual ratios are spread around `k13/k30` and a 200-subject median carries
 a few percent of sampling noise. The identity itself is asserted to machine
 precision in the next section. What this table shows is the separate and

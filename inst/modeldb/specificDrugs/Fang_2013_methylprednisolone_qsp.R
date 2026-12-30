@@ -461,7 +461,7 @@ Fang_2013_methylprednisolone_qsp <- function() {
     smax_f <- fixed(15.0) ; label("Maximum adipose-DRn stimulation of FFA production (unitless)")  # Table 6 Smax = 15.0
     sc50_f <- fixed(2.23) ; label("Adipose DRn for half-maximal FFA-production stimulation, fmol/mg protein (fmol/mg)")  # Table 6 SC50 = 2.23
     sif <- fixed(0.315) ; label("Insulin stimulation of FFA disposition (mL/ng)")  # Table 6 SIF = 0.315 (ng/mL)^-1
-    f0 <- fixed(0.053) ; label("Baseline plasma FFA (mM)")  # Table 6 F0 = 0.053 (saline infusion)
+    rbase_ffa <- fixed(0.053) ; label("Baseline plasma FFA (mM)")  # Table 6 F0 = 0.053 (saline infusion)
   })
 
   model({
@@ -519,7 +519,7 @@ Fang_2013_methylprednisolone_qsp <- function() {
     # Glucose zero-order production (Eq 22); food enters as kcal/h (food / 24).
     ks_g <- kd_g * rbase_glucose / (1 + sfood * food0 / 24)
     ks_i <- kd_i * rbase_insulin
-    ks_f <- kd_f * f0
+    ks_f <- kd_f * rbase_ffa
 
     # ===================================================================
     # MPL two-compartment PK (IV / infusion into central).
@@ -592,7 +592,7 @@ Fang_2013_methylprednisolone_qsp <- function() {
     spc <- 1 + spepck * (pepck - pepck0) + smax_camp_g * (camp - camp0) / (sc50_camp_g + (camp - camp0))
     d/dt(glucose) <- ks_g * (1 + sfood * food / 24) * spc -
       kd_g * (1 + sig * (irs1m / 1)^lambda1 * (insulin - rbase_insulin)) * glucose
-    d/dt(insulin) <- ks_i * (1 + sgi * (glucose - rbase_glucose) + sfi * (ffa - f0) * exp(-kfi * t)) - kd_i * insulin
+    d/dt(insulin) <- ks_i * (1 + sgi * (glucose - rbase_glucose) + sfi * (ffa - rbase_ffa) * exp(-kfi * t)) - kd_i * insulin
     d/dt(ffa) <- ks_f * (1 + smax_f * drn_adi / (sc50_f + drn_adi)) - kd_f * (1 + sif * (insulin - rbase_insulin)) * ffa
 
     # ===================================================================
@@ -622,7 +622,7 @@ Fang_2013_methylprednisolone_qsp <- function() {
     food(0) <- food0
     glucose(0) <- rbase_glucose
     insulin(0) <- rbase_insulin
-    ffa(0) <- f0
+    ffa(0) <- rbase_ffa
 
     # ===================================================================
     # Reported outputs.

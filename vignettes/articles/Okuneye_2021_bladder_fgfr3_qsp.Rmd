@@ -74,13 +74,13 @@ entry; the table collects the structural values in one place.
 | `kr` (dimer dissociation) | 864 1/day | Table 2, ref [22] |
 | `kp` (internalization/recycling) | 112.32 1/day | Table 2, ref [22] |
 | `receptor_fgfr3_total` (total FGFR3 per cell) | 1.66e-11 nmol/cell | Table 2, ref [23] |
-| `alpha1` (intrinsic proliferation) | 0.337 1/day | Table 2, best fit |
+| `kgrow` (intrinsic proliferation) | 0.337 1/day | Table 2, best fit |
 | `kgrow_fgfr3` (FGFR3-mediated proliferation) | 0.00774 1/day | Table 2, best fit |
 | `kkill_ctl` (CTL-mediated death) | 1.1e-7 1/(cell*day) | Table 2, ref [19] |
 | `gammaT` (survival sensitivity) | 0.3018 | Table 2, best fit |
-| `kin_ctl`, `alphaY`, `kappa`, `kdeath_ctl_tumor`, `deltaY` | see file | Table 2, refs [18-24] |
+| `kin_ctl`, `kgrow_ctl_max`, `kappa`, `kdeath_ctl_tumor`, `kdeath_ctl` | see file | Table 2, refs [18-24] |
 | `rhoP`, `rhoL`, `ratio_pdl1_upregulation`, `kyq` | see file | Table 2, refs [18-24] |
-| `muLA`, `deltaA`, `kd` (anti-PD-L1) | 2.66e-5, 0.3466, 0.1005 | Table 3 |
+| `muLA`, `kdeg_antipdl1`, `kd` (anti-PD-L1) | 2.66e-5, 0.3466, 0.1005 | Table 3 |
 | `tumor0`, `ctl0` (initial conditions) | 1e6, 3.2e5 cells | Section 3.3 |
 | rogaratinib `ka`, `F`, `k12`, `k21`, `k` | 0.4815, 0.42, 577.44, 1.2478, 193.53 | Table B-1, 75 mg/kg |
 

@@ -124,13 +124,13 @@ Lee_2011_parkinson_progression <- function() {
     slope_time  <- 0.73       ; label("Placebo natural disease-progression slope; UPDRS units (1/month)")
     # Lee 2011 Table II TEMPO 'beta_0 (placebo effect on slope)' = 0.73 (posterior SD 0.09). Source column header '/week' is a typo for '/month'; see header note.
 
-    beta1  <- -0.30      ; label("Active-drug additional effect on disease-progression slope; UPDRS units (1/month)")
+    cov_on_treatment_slope_time  <- -0.30      ; label("Active-drug additional effect on disease-progression slope; UPDRS units (1/month)")
     # Lee 2011 Table II TEMPO 'beta_1 (drug effect on slope)' = -0.30 (posterior SD 0.11). Negative -> active drug slows progression.
 
     emax_placebo <- 1.12       ; label("Placebo asymptotic short-term symptomatic dip; UPDRS units (unitless)")
     # Lee 2011 Table II TEMPO 'gamma_0 (placebo on symptomatic effect)' = 1.12 (posterior SD 0.48). Positive -> placebo arm exhibits early-on symptomatic benefit that decays toward the long-run disease-progression slope.
 
-    gamma1 <- 1.61       ; label("Active-drug additional asymptotic short-term symptomatic dip; UPDRS units (unitless)")
+    cov_on_treatment_emax_placebo <- 1.61       ; label("Active-drug additional asymptotic short-term symptomatic dip; UPDRS units (unitless)")
     # Lee 2011 Table II TEMPO 'gamma_1 (drug on symptomatic effect)' = 1.61 (posterior SD 0.60). Positive -> active drug adds an extra symptomatic benefit on top of placebo.
 
     lke0   <- log(1.46)  ; label("Log first-order rate constant for approach to asymptotic symptomatic effect (1/month)")
@@ -167,8 +167,8 @@ Lee_2011_parkinson_progression <- function() {
     # active-drug shift (beta1 / gamma1) toggled by ON_TREATMENT, and
     # an additive per-subject random effect (etaslope / etasymeff) on
     # the linear scale.
-    slope  <- slope_time  + beta1  * ON_TREATMENT + etaslope
-    symeff <- emax_placebo + gamma1 * ON_TREATMENT + etasymeff
+    slope  <- slope_time  + cov_on_treatment_slope_time  * ON_TREATMENT + etaslope
+    symeff <- emax_placebo + cov_on_treatment_emax_placebo * ON_TREATMENT + etasymeff
     ke0    <- exp(lke0)
 
     # Predicted change from baseline in total UPDRS score at study

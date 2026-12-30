@@ -24,7 +24,7 @@ Kim_2018_tacrolimus <- function() {
     "lk21",
     "lk12_mpa",
     "lk21_mpa",
-    "lk90",
+    "lkel_acmpag",
     "lmtime1",
     "lmtime2"
   )
@@ -137,7 +137,7 @@ Kim_2018_tacrolimus <- function() {
     # --- MPAG (MPA 7-O-glucuronide): 1-compartment with enterohepatic
     #     recirculation through a gallbladder compartment.
     lvc_mpag <- log(5.83);    label("MPAG apparent volume V7/F (L)")                                      # Table 3 V7/F (integrated) = 5.83 L
-    lk70     <- log(0.251);   label("MPAG elimination rate constant k70 (1/h)")                           # Table 3 k70 (integrated) = 0.251 1/h
+    lkel_mpag     <- log(0.251);   label("MPAG elimination rate constant k70 (1/h)")                           # Table 3 k70 (integrated) = 0.251 1/h
     lehc     <- log(0.367);   label("Fraction of MPAG undergoing enterohepatic recirculation; EHC (fraction)")      # Table 3 EHC (integrated) = 0.367; equation (1)
     lkehc     <- log(18.4);    label("Gallbladder emptying rate constant k84 (1/h)")                       # Table 3 k84 (integrated) = 18.4 1/h
     lmtime1  <- log(7.96);    label("Meal time / gallbladder emptying start MTIME1; h post-dose (h)")        # Table 3 MTIME1 (integrated) = 7.96 h
@@ -147,7 +147,7 @@ Kim_2018_tacrolimus <- function() {
     #     fixed after initial estimation (LAPL+I) because AcMPAG had a
     #     negligible effect on MPA and on the TAC-MMF interaction.
     lvc_acmpag <- fixed(log(23));   label("AcMPAG apparent volume V9/F (L)")                       # Table 3 V9/F = 23 L (fixed)
-    lk90       <- fixed(log(2.15)); label("AcMPAG elimination rate constant k90 (1/h)")            # Table 3 k90 = 2.15 1/h (fixed)
+    lkel_acmpag       <- fixed(log(2.15)); label("AcMPAG elimination rate constant k90 (1/h)")            # Table 3 k90 = 2.15 1/h (fixed)
 
     # --- Inter-individual variability (exponential / log-normal). Reported as
     #     %CV in Table 3 (integrated model); omega^2 = log(1 + CV^2).
@@ -185,7 +185,7 @@ Kim_2018_tacrolimus <- function() {
     k21_mpa     <- exp(lk21_mpa)
 
     vc_mpag <- exp(lvc_mpag)
-    k70     <- exp(lk70)
+    kel_mpag     <- exp(lkel_mpag)
     # EHC is a fraction in (0, 1). The source modelled its IIV as exponential
     # (log-normal), which can in principle exceed 1 in the upper stochastic
     # tail and would make the derived k78 = ehc*k70/(1-ehc) blow up. The
@@ -198,7 +198,7 @@ Kim_2018_tacrolimus <- function() {
     mtime2  <- exp(lmtime2)
 
     vc_acmpag <- exp(lvc_acmpag)
-    k90       <- exp(lk90)
+    kel_acmpag       <- exp(lkel_acmpag)
 
     # ----------------------------------------------------------------------
     # MPA central concentration (ug/mL) drives the tacrolimus interaction.
@@ -224,15 +224,15 @@ Kim_2018_tacrolimus <- function() {
     #   k78 = EHC * k70 / (1 - EHC)            -> MPAG -> gallbladder transport
     # ----------------------------------------------------------------------
     ke_mpa  <- cl_mpa / vc_mpa
-    k57     <- fm_mpag * ke_mpa
-    k59     <- (1 - fm_mpag) * ke_mpa
-    k78     <- ehc * k70 / (1 - ehc)
+    kmet_mpa_mpag     <- fm_mpag * ke_mpa
+    kmet_mpa_acmpag     <- (1 - fm_mpag) * ke_mpa
+    k_central_mpag_gallbladder     <- ehc * kel_mpag / (1 - ehc)
 
     # Meal-triggered gallbladder emptying window (single-dose study): the
     # gallbladder empties into the MPA absorption compartment at rate k84
     # during [MTIME1, MTIME1 + MTIME2] post-dose, completing the EHC loop.
     empty_on <- (t >= mtime1) * (t <= (mtime1 + mtime2))
-    k84_eff  <- kehc * empty_on
+    kehc_eff  <- kehc * empty_on
 
     # ----------------------------------------------------------------------
     # ODE system. Compartment declaration order matches the paper's Figure 1
@@ -246,18 +246,18 @@ Kim_2018_tacrolimus <- function() {
 
     # Mycophenolic acid (compartments 4-6). The MPA absorption compartment
     # also receives the enterohepatic return from the gallbladder.
-    d/dt(depot_mpa)       <- -ka_mpa * depot_mpa + k84_eff * gallbladder
-    d/dt(central_mpa)     <-  ka_mpa * depot_mpa - k12_mpa * central_mpa + k21_mpa * peripheral1_mpa - k57 * central_mpa - k59 * central_mpa
+    d/dt(depot_mpa)       <- -ka_mpa * depot_mpa + kehc_eff * gallbladder
+    d/dt(central_mpa)     <-  ka_mpa * depot_mpa - k12_mpa * central_mpa + k21_mpa * peripheral1_mpa - kmet_mpa_mpag * central_mpa - kmet_mpa_acmpag * central_mpa
     d/dt(peripheral1_mpa) <-  k12_mpa * central_mpa - k21_mpa * peripheral1_mpa
 
     # MPAG (compartment 7) and gallbladder (compartment 8): MPAG is eliminated
     # (k70) and transported to the gallbladder (k78); the gallbladder empties
     # back into the MPA absorption compartment during the meal window.
-    d/dt(central_mpag)    <-  k57 * central_mpa - k70 * central_mpag - k78 * central_mpag
-    d/dt(gallbladder)     <-  k78 * central_mpag - k84_eff * gallbladder
+    d/dt(central_mpag)    <-  kmet_mpa_mpag * central_mpa - kel_mpag * central_mpag - k_central_mpag_gallbladder * central_mpag
+    d/dt(gallbladder)     <-  k_central_mpag_gallbladder * central_mpag - kehc_eff * gallbladder
 
     # AcMPAG (compartment 9)
-    d/dt(central_acmpag)  <-  k59 * central_mpa - k90 * central_acmpag
+    d/dt(central_acmpag)  <-  kmet_mpa_acmpag * central_mpa - kel_acmpag * central_acmpag
 
     # ----------------------------------------------------------------------
     # Observations. Tacrolimus is reported in ng/mL: central is in mg and vc

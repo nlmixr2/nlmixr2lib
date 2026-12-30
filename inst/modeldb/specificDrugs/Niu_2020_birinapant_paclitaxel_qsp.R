@@ -59,7 +59,9 @@ Niu_2020_birinapant_paclitaxel_qsp <- function() {
     "lkma0",
     "lkpl",
     "sti_irak4",
-    "lk_s_phase_g2m"
+    "lk_s_phase_g2m",
+    "lk_g0g1_s_phase",
+    "lk_g2m_g0g1"
   )
   units <- list(
     time = "h",
@@ -298,11 +300,11 @@ Niu_2020_birinapant_paclitaxel_qsp <- function() {
     label("Power coefficient for ELYS self-feedback inhibition of ELYS synthesis (unitless)") # Table 1: -6.10 (CV 12.6%), ELYS |- ELYS
 
     # ---- Cell cycle and apoptosis transition parameters (Table 1) ----
-    lk12 <- log(4.48e-2)
+    lk_g0g1_s_phase <- log(4.48e-2)
     label("First-order transition rate constant from G0/G1 to S phase, k12 (1/h)") # Table 1: k12 = 4.48e-2 h-1 (CV 8.60%)
     lk_s_phase_g2m <- log(0.129)
     label("First-order transition rate constant from S to G2/M phase, k23 (1/h)") # Table 1: k23 = 0.129 h-1 (CV 7.25%)
-    lk31 <- log(8.07e-2)
+    lk_g2m_g0g1 <- log(8.07e-2)
     label("First-order transition rate constant from G2/M to G0/G1 phase, k31 (1/h)") # Table 1: k31 = 8.07e-2 h-1 (CV 5.78%)
     lkap <- log(2.18e-3)
     label("Spontaneous apoptosis and apoptotic clearance rate constant, kap (1/h)") # Table 1: kap = 2.18e-3 h-1 (CV 15.6%)
@@ -355,9 +357,9 @@ Niu_2020_birinapant_paclitaxel_qsp <- function() {
     kdeg_aspp2 <- exp(lkdeg_aspp2)
     kdeg_bax <- exp(lkdeg_bax)
 
-    k12 <- exp(lk12)
+    k_g0g1_s_phase <- exp(lk_g0g1_s_phase)
     k_s_phase_g2m <- exp(lk_s_phase_g2m)
-    k31 <- exp(lk31)
+    k_g2m_g0g1 <- exp(lk_g2m_g0g1)
     kap <- exp(lkap)
     kpl <- exp(lkpl)
     fold_cell_capacity <- exp(lfold_cell_capacity)
@@ -442,9 +444,9 @@ Niu_2020_birinapant_paclitaxel_qsp <- function() {
     }
     kap_eff <- kap * (ciap1^gam_ciap1_ap)
 
-    d/dt(g0g1) <- 2 * k31 * g2m - k12 * g0g1 * i0 - kap_eff * g0g1
-    d/dt(s_phase) <- k12 * g0g1 * i0 - k_s_phase_g2m * s_phase - kap_eff * s_phase
-    d/dt(g2m) <- k_s_phase_g2m * s_phase - k31 * g2m - kap_eff * g2m - kma * g2m
+    d/dt(g0g1) <- 2 * k_g2m_g0g1 * g2m - k_g0g1_s_phase * g0g1 * i0 - kap_eff * g0g1
+    d/dt(s_phase) <- k_g0g1_s_phase * g0g1 * i0 - k_s_phase_g2m * s_phase - kap_eff * s_phase
+    d/dt(g2m) <- k_s_phase_g2m * s_phase - k_g2m_g0g1 * g2m - kap_eff * g2m - kma * g2m
     d/dt(ma) <- kma * g2m - kapm * ma - kpl * ma
     d/dt(pl) <- kpl * ma - kpl * pl
     d/dt(apo) <- kap_eff * (g0g1 + s_phase + g2m) + kapm * ma - kap * apo

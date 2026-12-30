@@ -43,7 +43,13 @@ deWitte_2018_dopamineD2_qsp <- function() {
   )
   vignette <- "deWitte_2018_dopamineD2_qsp"
 
-  paper_specific_parameters <- c("dafr50", "krecycle_d2", "k0max", "kdeg_cyclic_amp_pde", "lfr50_ant")
+  paper_specific_parameters <- c(
+    "dafr50",
+    "krecycle_d2",
+    "ksyn_cyclic_amp_antagonist_max",
+    "kdeg_cyclic_amp_pde",
+    "lfr50_ant"
+  )
 
   units <- list(
     time = "min",
@@ -158,7 +164,7 @@ deWitte_2018_dopamineD2_qsp <- function() {
     krecycle_d2 <- 0.238
     label("Dopamine-bound D2 receptor recycling rate constant RR (1/min)") # Table 3: 0.238 min^-1 (RSE 2.2%); Table S3 'Receptor Turnover': 0.238 min^-1 (RSE 2.20%)
 
-    k0max <- 20.5
+    ksyn_cyclic_amp_antagonist_max <- 20.5
     label("Maximum cAMP synthesis rate induced by antagonist inverse agonism k0max; AU/min (not stated)") # Table 3 and Table S3: 20.5 AU/min (RSE 0.50%)
 
     ksyn_cyclic_amp_basal <- 4.12
@@ -170,7 +176,7 @@ deWitte_2018_dopamineD2_qsp <- function() {
     kdeg_cyclic_amp_pde <- 0.00882
     label("Active-PDE-dependent second-order cAMP degradation rate constant k3 (1/(nM*min))") # Table 3: 0.00882 (printed nM*min^-1, typo for nM^-1*min^-1 as in Table S3; RSE 0.20%); k4 defined identical to k3
 
-    k5 <- fixed(0.0005)
+    kdeg_pde <- fixed(0.0005)
     label("Active PDE first-order degradation rate constant k5; chosen physiological/numerical input (1/min)") # Table 3 and Table S3: 0.0005 min^-1 ('Input parameter' / asterisk; Results 'Model selection')
 
     hill <- 1.77
@@ -214,7 +220,7 @@ deWitte_2018_dopamineD2_qsp <- function() {
     ec50_rl <- target_total / lfr50_ant
 
     # Active PDE synthesis rate constant constrained identical to k3 (Table 3 / Table S3 footnote a)
-    k4 <- kdeg_cyclic_amp_pde
+    ksyn_pde <- kdeg_cyclic_amp_pde
 
     # Receptor conservation (Supplement S3 Eq. 5)
     target_unbound <- target_total - rl - rda
@@ -231,12 +237,12 @@ deWitte_2018_dopamineD2_qsp <- function() {
 
     # Intracellular cAMP turnover with antagonist inverse agonism, dopamine
     # inhibition, and active-PDE-mediated negative feedback (Supplement S3 Eq. 6)
-    syn_camp <- (ksyn_cyclic_amp_basal + k0max * rl_pos^hill / (ec50_rl^hill + rl_pos^hill)) *
+    syn_camp <- (ksyn_cyclic_amp_basal + ksyn_cyclic_amp_antagonist_max * rl_pos^hill / (ec50_rl^hill + rl_pos^hill)) *
       (1 - rda_pos^hill / (ic50_rda^hill + rda_pos^hill))
     d/dt(cyclic_amp) <- syn_camp - kdeg_cyclic_amp_basal * cyclic_amp - kdeg_cyclic_amp_pde * cyclic_amp * pde
 
     # Active PDE turnover driven by cAMP (Supplement S3 Eq. 7)
-    d/dt(pde) <- k4 * cyclic_amp - k5 * pde
+    d/dt(pde) <- ksyn_pde * cyclic_amp - kdeg_pde * pde
 
     # Derived receptor-occupancy fractions for reporting
     occ_ant <- rl / target_total

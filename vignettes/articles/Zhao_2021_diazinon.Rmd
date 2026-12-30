@@ -90,8 +90,8 @@ source. Representative entries (rat file):
 | DZO fat:blood partition `pc_fat_dzo` | 89.6 | Table 1, DZO Fat |
 | DZN->DZO `vmax1c` / `km_liver_diazinon_diazoxon` | 0.288 nmol/min/mg / 4.745 uM | Table 2, Liver DZN to DZO |
 | DZN->IMHP `vmax2c` / `km_liver_diazinon_imhp` | 1.098 / 1.764 | Table 2, Liver DZN to IMHP |
-| DZO->IMHP liver `vmax3c` / `km3` | 691.1 / 668.0 | Table 2, Liver DZO to IMHP |
-| DZO->IMHP plasma `vmax4c` / `km4` | 431.4 / 535.6 | Table 2, Plasma DZO to IMHP |
+| DZO->IMHP liver `vmax3c` / `km_liver_diazoxon_imhp` | 691.1 / 668.0 | Table 2, Liver DZO to IMHP |
+| DZO->IMHP plasma `vmax4c` / `km_plasma_diazoxon_imhp` | 431.4 / 535.6 | Table 2, Plasma DZO to IMHP |
 | Fraction absorbed `fa` | 0.8 | Methods (Poet et al. 2004) |
 | Absorption `kas` / `k_stomach_intestine` / `ka_intestine` | 0.1 / 0.48 / 0.59 /h | Methods (Poet et al. 2004) |
 | Urinary elimination `ke_imhp/dep/detp` | 0.29 /h | Methods (Poet et al. 2004) |

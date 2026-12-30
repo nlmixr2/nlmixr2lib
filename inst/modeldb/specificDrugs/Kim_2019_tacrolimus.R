@@ -21,7 +21,7 @@ Kim_2019_tacrolimus <- function() {
     "lk21",
     "lk12_mpa",
     "lk21_mpa",
-    "lk90",
+    "lkel_acmpag",
     "lmtime1",
     "lmtime2"
   )
@@ -133,12 +133,12 @@ Kim_2019_tacrolimus <- function() {
     lk12_mpa    <- log(1.75);        label("MPA central-to-peripheral rate constant k56 (1/h)") # Table 2 k56 = 1.75 1/h
     lk21_mpa    <- log(0.0089);      label("MPA peripheral-to-central rate constant k65 (1/h)") # Table 2 k65 = 0.0089 1/h
     fm_mpag  <- fixed(0.85);      label("Fraction of MPA metabolism forming MPAG; fMPA (fraction)")   # Table 2 f MPA = 0.85 FIX
-    cov_ugt2b7_k59 <- 0.812;       label("UGT2B7 rs7439366 T-carrier multiplier on AcMPAG formation rate constant k59 (unitless)") # Table 2 UGT2B7 on k59 = 0.812
+    cov_ugt2b7_kmet_mpa_acmpag <- 0.812;       label("UGT2B7 rs7439366 T-carrier multiplier on AcMPAG formation rate constant k59 (unitless)") # Table 2 UGT2B7 on k59 = 0.812
 
     # MPAG with enterohepatic recirculation through the gallbladder
     lvc_mpag <- log(1.76);        label("MPAG apparent volume V/F (L)")                      # Table 2 V MPAG = 1.76 L
     cov_slco1b3_vc_mpag <- 1.2;     label("SLCO1B3 rs4149117 T-carrier multiplier on MPAG volume (unitless)") # Table 2 SLCO1B3 on V MPAG = 1.2
-    lk70     <- log(0.103);       label("MPAG elimination rate constant k70 (1/h)")          # Table 2 k70 = 0.103 1/h
+    lkel_mpag     <- log(0.103);       label("MPAG elimination rate constant k70 (1/h)")          # Table 2 k70 = 0.103 1/h
     lehc     <- fixed(log(0.367)); label("Fraction of MPAG elimination via the bile; EHC (fraction)")  # Table 2 EHC = 0.367 FIX
     lkehc     <- fixed(log(18.4)); label("Gallbladder emptying rate constant k84 (1/h)")      # Table 2 k84 = 18.4 FIX
     lmtime1  <- fixed(log(7.96)); label("Gallbladder emptying start MTIME1, after the dose (h)") # Table 2 MTIME1 = 7.96 FIX
@@ -146,7 +146,7 @@ Kim_2019_tacrolimus <- function() {
 
     # AcMPAG: 1-compartment
     lvc_acmpag <- fixed(log(13.9)); label("AcMPAG apparent volume V/F (L)")                 # Table 2 V AcMPAG = 13.9 FIX
-    lk90       <- fixed(log(0.407)); label("AcMPAG elimination rate constant k90 (1/h)")   # Table 2 k90 = 0.407 FIX
+    lkel_acmpag       <- fixed(log(0.407)); label("AcMPAG elimination rate constant k90 (1/h)")   # Table 2 k90 = 0.407 FIX
 
     # IIV (exponential); Table 2 final-model IIV CV%
     etalcl     ~ 0.05783 # Table 2 IIV CL TAC = 24.4% CV
@@ -177,14 +177,14 @@ Kim_2019_tacrolimus <- function() {
     k21_mpa    <- exp(lk21_mpa)
 
     vc_mpag <- exp(lvc_mpag) * cov_slco1b3_vc_mpag^SNP_SLCO1B3_RS4149117_T_CARRIER
-    k70     <- exp(lk70)
+    kel_mpag     <- exp(lkel_mpag)
     ehc     <- exp(lehc)
     kehc     <- exp(lkehc)
     mtime1  <- exp(lmtime1)
     mtime2  <- exp(lmtime2)
 
     vc_acmpag <- exp(lvc_acmpag)
-    k90       <- exp(lk90)
+    kel_acmpag       <- exp(lkel_acmpag)
 
     # MPA plasma concentration in mg/L = ug/mL, the unit of the interaction slope
     Cmpa <- central_mpa / vc_mpa
@@ -197,9 +197,9 @@ Kim_2019_tacrolimus <- function() {
     # k57 + k59 = CL/F MPA / V/F MPA, split by fMPA. The UGT2B7 effect acts on
     # k59 alone. EHC = k78 / (k70 + k78) gives k78 = EHC * k70 / (1 - EHC).
     ke_mpa <- cl_mpa / vc_mpa
-    k57    <- fm_mpag * ke_mpa
-    k59    <- (1 - fm_mpag) * ke_mpa * cov_ugt2b7_k59^SNP_UGT2B7_RS7439366_T_CARRIER
-    k78    <- ehc * k70 / (1 - ehc)
+    kmet_mpa_mpag    <- fm_mpag * ke_mpa
+    kmet_mpa_acmpag    <- (1 - fm_mpag) * ke_mpa * cov_ugt2b7_kmet_mpa_acmpag^SNP_UGT2B7_RS7439366_T_CARRIER
+    k_central_mpag_gallbladder    <- ehc * kel_mpag / (1 - ehc)
 
     # Gallbladder empties into the MPA GI compartment from MTIME1 to
     # MTIME1 + MTIME2 h after each MMF dose. The window is anchored to the most
@@ -210,21 +210,21 @@ Kim_2019_tacrolimus <- function() {
     if (tad_mmf >= mtime1 && tad_mmf <= mtime1 + mtime2) {
       empty_on <- 1
     }
-    k84_eff <- kehc * empty_on
+    kehc_eff <- kehc * empty_on
 
     d/dt(depot)       <- -ka * depot
     d/dt(central)     <- ka * depot - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
     lag(depot)        <- tlag
 
-    d/dt(depot_mpa)       <- -ka_mpa * depot_mpa + k84_eff * gallbladder
-    d/dt(central_mpa)     <- ka_mpa * depot_mpa - k12_mpa * central_mpa + k21_mpa * peripheral1_mpa - k57 * central_mpa - k59 * central_mpa
+    d/dt(depot_mpa)       <- -ka_mpa * depot_mpa + kehc_eff * gallbladder
+    d/dt(central_mpa)     <- ka_mpa * depot_mpa - k12_mpa * central_mpa + k21_mpa * peripheral1_mpa - kmet_mpa_mpag * central_mpa - kmet_mpa_acmpag * central_mpa
     d/dt(peripheral1_mpa) <- k12_mpa * central_mpa - k21_mpa * peripheral1_mpa
 
-    d/dt(central_mpag) <- k57 * central_mpa - k70 * central_mpag - k78 * central_mpag
-    d/dt(gallbladder)  <- k78 * central_mpag - k84_eff * gallbladder
+    d/dt(central_mpag) <- kmet_mpa_mpag * central_mpa - kel_mpag * central_mpag - k_central_mpag_gallbladder * central_mpag
+    d/dt(gallbladder)  <- k_central_mpag_gallbladder * central_mpag - kehc_eff * gallbladder
 
-    d/dt(central_acmpag) <- k59 * central_mpa - k90 * central_acmpag
+    d/dt(central_acmpag) <- kmet_mpa_acmpag * central_mpa - kel_acmpag * central_acmpag
 
     # Tacrolimus: mg/L * 1000 = ng/mL. MPA, MPAG, AcMPAG: mg/L = ug/mL.
     Cc        <- 1000 * central / vc

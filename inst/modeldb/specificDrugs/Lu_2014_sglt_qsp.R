@@ -53,7 +53,7 @@ Lu_2014_sglt_qsp <- function() {
     "drug_bladder",
     "drug_urine"
   )
-  paper_specific_parameters <- c("lvmax_sglt1")
+  paper_specific_parameters <- c("lvmax_sglt1", "lki_sglt1", "lki_sglt2")
 
   units <- list(
     time = "h",
@@ -228,7 +228,7 @@ Lu_2014_sglt_qsp <- function() {
     # =====================================================================
 
     lvmax_sglt1 <- log(20.0)  ; label("SGLT1 maximum reabsorption rate Vmax1 (mmol/h)")                                  # Lu 2014 Table 2 calibrated value (PST1-3, SGLT1-mediated)
-    lvmax2 <- log(93.5)  ; label("SGLT2 maximum reabsorption rate Vmax2 in healthy subjects (mmol/h)")              # Lu 2014 Table 2 calibrated value (PCT1-6, SGLT2-mediated)
+    lvmax_sglt2 <- log(93.5)  ; label("SGLT2 maximum reabsorption rate Vmax2 in healthy subjects (mmol/h)")              # Lu 2014 Table 2 calibrated value (PCT1-6, SGLT2-mediated)
     lkm_sglt1   <- log(0.5)   ; label("Glucose Michaelis-Menten constant Km1 for SGLT1 (mmol/L)")                        # Lu 2014 Table 2 calibrated value
     lkm_sglt2   <- log(4.0)   ; label("Glucose Michaelis-Menten constant Km2 for SGLT2 (mmol/L)")                        # Lu 2014 Table 2 calibrated value
 
@@ -238,7 +238,7 @@ Lu_2014_sglt_qsp <- function() {
     # is 110/93.5 - 1 = 0.176 applied to the healthy reference.
     # =====================================================================
 
-    cov_t2dm_vmax2 <- 0.176 ; label("Multiplicative fractional shift on Vmax2 for T2DM = 1 (unitless)")  # Lu 2014 Table 2: Vmax2_T2DM = 110 mmol/h vs Vmax2_healthy = 93.5 mmol/h; ratio - 1 = 0.176
+    cov_t2dm_vmax_sglt2 <- 0.176 ; label("Multiplicative fractional shift on Vmax2 for T2DM = 1 (unitless)")  # Lu 2014 Table 2: Vmax2_T2DM = 110 mmol/h vs Vmax2_healthy = 93.5 mmol/h; ratio - 1 = 0.176
 
     # =====================================================================
     # Drug-specific parameters (Lu 2014 Table 3). Defaults below are for
@@ -246,8 +246,8 @@ Lu_2014_sglt_qsp <- function() {
     # noted in the labels and can be substituted by the user.
     # =====================================================================
 
-    lki1 <- log(400)     ; label("SGLT1 affinity Ki1 of inhibitor; dapagliflozin default = 400, canagliflozin = 200 (nmol/L)")  # Lu 2014 Table 3 dapagliflozin from Hummel et al. 2011; canagliflozin from Grempler et al. 2012
-    lki2 <- log(0.3)     ; label("SGLT2 affinity Ki2 of inhibitor; dapagliflozin default = 0.3, canagliflozin = 0.6 (nmol/L)")  # Lu 2014 Table 3 dapagliflozin calibrated (Hummel et al. 2011 starting point 6 nM); canagliflozin from Grempler et al. 2012
+    lki_sglt1 <- log(400)     ; label("SGLT1 affinity Ki1 of inhibitor; dapagliflozin default = 400, canagliflozin = 200 (nmol/L)")  # Lu 2014 Table 3 dapagliflozin from Hummel et al. 2011; canagliflozin from Grempler et al. 2012
+    lki_sglt2 <- log(0.3)     ; label("SGLT2 affinity Ki2 of inhibitor; dapagliflozin default = 0.3, canagliflozin = 0.6 (nmol/L)")  # Lu 2014 Table 3 dapagliflozin calibrated (Hummel et al. 2011 starting point 6 nM); canagliflozin from Grempler et al. 2012
     lfu <- log(0.07)    ; label("Unbound fraction in plasma fup of inhibitor; dapagliflozin default = 0.07, canagliflozin = 0.01 (unitless)")  # Lu 2014 Table 3 dapagliflozin (asterisked literature value); canagliflozin from Devineni et al. 2013
   })
 
@@ -302,16 +302,16 @@ Lu_2014_sglt_qsp <- function() {
     # Methods.
     # ---------------------------------------------------------------------
     vmax_sglt1     <- exp(lvmax_sglt1)
-    vmax2_typ <- exp(lvmax2)
-    vmax2     <- vmax2_typ * (1 + cov_t2dm_vmax2 * DIS_DIAB)
+    vmax_sglt2_typ <- exp(lvmax_sglt2)
+    vmax_sglt2     <- vmax_sglt2_typ * (1 + cov_t2dm_vmax_sglt2 * DIS_DIAB)
     km_sglt1       <- exp(lkm_sglt1)
     km_sglt2       <- exp(lkm_sglt2)
-    ki1       <- exp(lki1)
-    ki2       <- exp(lki2)
+    ki_sglt1       <- exp(lki_sglt1)
+    ki_sglt2       <- exp(lki_sglt2)
     fu       <- exp(lfu)
 
-    vmax2_sub <- vmax2 / 6
-    vmax1_sub <- vmax_sglt1 / 3
+    vmax_sglt2_sub <- vmax_sglt2 / 6
+    vmax_sglt1_sub <- vmax_sglt1 / 3
 
     # ---------------------------------------------------------------------
     # Luminal concentrations per sub-segment. Glucose amounts are in mmol
@@ -348,15 +348,15 @@ Lu_2014_sglt_qsp <- function() {
     #   PST1-3 (SGLT1-mediated): Vmax1_sub, Km1, Ki1
     # Units: mmol/h.
     # ---------------------------------------------------------------------
-    r_pct1 <- vmax2_sub * cglu_pct1 / (km_sglt2 * (1 + cdrug_pct1 / ki2) + cglu_pct1)
-    r_pct2 <- vmax2_sub * cglu_pct2 / (km_sglt2 * (1 + cdrug_pct2 / ki2) + cglu_pct2)
-    r_pct3 <- vmax2_sub * cglu_pct3 / (km_sglt2 * (1 + cdrug_pct3 / ki2) + cglu_pct3)
-    r_pct4 <- vmax2_sub * cglu_pct4 / (km_sglt2 * (1 + cdrug_pct4 / ki2) + cglu_pct4)
-    r_pct5 <- vmax2_sub * cglu_pct5 / (km_sglt2 * (1 + cdrug_pct5 / ki2) + cglu_pct5)
-    r_pct6 <- vmax2_sub * cglu_pct6 / (km_sglt2 * (1 + cdrug_pct6 / ki2) + cglu_pct6)
-    r_pst1 <- vmax1_sub * cglu_pst1 / (km_sglt1 * (1 + cdrug_pst1 / ki1) + cglu_pst1)
-    r_pst2 <- vmax1_sub * cglu_pst2 / (km_sglt1 * (1 + cdrug_pst2 / ki1) + cglu_pst2)
-    r_pst3 <- vmax1_sub * cglu_pst3 / (km_sglt1 * (1 + cdrug_pst3 / ki1) + cglu_pst3)
+    r_pct1 <- vmax_sglt2_sub * cglu_pct1 / (km_sglt2 * (1 + cdrug_pct1 / ki_sglt2) + cglu_pct1)
+    r_pct2 <- vmax_sglt2_sub * cglu_pct2 / (km_sglt2 * (1 + cdrug_pct2 / ki_sglt2) + cglu_pct2)
+    r_pct3 <- vmax_sglt2_sub * cglu_pct3 / (km_sglt2 * (1 + cdrug_pct3 / ki_sglt2) + cglu_pct3)
+    r_pct4 <- vmax_sglt2_sub * cglu_pct4 / (km_sglt2 * (1 + cdrug_pct4 / ki_sglt2) + cglu_pct4)
+    r_pct5 <- vmax_sglt2_sub * cglu_pct5 / (km_sglt2 * (1 + cdrug_pct5 / ki_sglt2) + cglu_pct5)
+    r_pct6 <- vmax_sglt2_sub * cglu_pct6 / (km_sglt2 * (1 + cdrug_pct6 / ki_sglt2) + cglu_pct6)
+    r_pst1 <- vmax_sglt1_sub * cglu_pst1 / (km_sglt1 * (1 + cdrug_pst1 / ki_sglt1) + cglu_pst1)
+    r_pst2 <- vmax_sglt1_sub * cglu_pst2 / (km_sglt1 * (1 + cdrug_pst2 / ki_sglt1) + cglu_pst2)
+    r_pst3 <- vmax_sglt1_sub * cglu_pst3 / (km_sglt1 * (1 + cdrug_pst3 / ki_sglt1) + cglu_pst3)
 
     # ---------------------------------------------------------------------
     # Glucose mass balance (amounts in mmol). PCT1 receives glomerular
@@ -419,6 +419,6 @@ Lu_2014_sglt_qsp <- function() {
     r_sglt1  <- r_pst1 + r_pst2 + r_pst3
     r_sglt2  <- r_pct1 + r_pct2 + r_pct3 + r_pct4 + r_pct5 + r_pct6
     oe_sglt1 <- 100 * r_sglt1 / vmax_sglt1
-    oe_sglt2 <- 100 * r_sglt2 / vmax2
+    oe_sglt2 <- 100 * r_sglt2 / vmax_sglt2
   })
 }

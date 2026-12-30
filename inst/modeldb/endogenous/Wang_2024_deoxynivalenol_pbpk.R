@@ -137,7 +137,7 @@ Wang_2024_deoxynivalenol_pbpk <- function() {
     "k_jejunum_ileum",
     "length_jejunum",
     "length_ileum",
-    "l3",
+    "length_colon",
     "vlm"
   )
 
@@ -240,7 +240,7 @@ Wang_2024_deoxynivalenol_pbpk <- function() {
     label("Length of jejunum (dm)") # S2, L1 = 30 {dm} (Kararli 1995)
     length_ileum <- fixed(30.0)
     label("Length of ileum (dm)") # S2, L2 = 30 {dm} (Kararli 1995)
-    l3 <- fixed(18.7)
+    length_colon <- fixed(18.7)
     label("Length of large intestine (dm)") # S2, L3 = 18.7 {dm} (Kararli 1995)
     kst <- fixed(1.99)
     label("Stomach emptying rate (1/h)") # S2, ksto = 1.99 (Kimura & Higaki 2002)
@@ -302,7 +302,7 @@ Wang_2024_deoxynivalenol_pbpk <- function() {
     Vin2 <- 3.14 * (dint / 2) * (dint / 2) * length_ileum # ileum lumen volume (L)
     SAin2 <- 3.14 * dint * length_ileum # ileum lumen surface area (dm^2)
     kab2 <- PappDON * SAin2 / Vin2 # ileum absorption constant (1/h)
-    SAin3 <- 3.14 * dint * l3 # large-intestine surface area (dm^2)
+    SAin3 <- 3.14 * dint * length_colon # large-intestine surface area (dm^2)
     kab3 <- PappDON * SAin3 / v_colon_lumen # large-intestine absorption constant (1/h)
 
     # =====================================================================

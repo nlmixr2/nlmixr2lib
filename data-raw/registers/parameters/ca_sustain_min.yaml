@@ -18,7 +18,7 @@ names:
 - m_b_o2_0_lmin
 - m_t_co2_lmin
 - m_t_o2_0_lmin
-- p1_chronic
+- pow_opioid_chemoreflex_chronic
 type: model-family-param
 role: Parameters of one mechanism that these papers reuse.
 name_notes:
@@ -42,7 +42,7 @@ name_notes:
   m_b_o2_0_lmin: baseline brain O2 metabolic consumption rate.
   m_t_co2_lmin: baseline peripheral-tissue CO2 metabolic production rate.
   m_t_o2_0_lmin: baseline peripheral-tissue O2 metabolic consumption rate.
-  p1_chronic: chemoreflex-drive sensitivity exponent in chronic opioid users.
+  pow_opioid_chemoreflex_chronic: chemoreflex-drive sensitivity exponent in chronic opioid users.
 example_models:
 - Chakravartula_2024_fentanyl_pediatric.R
 - Mann_2022_respiratory_physiology.R

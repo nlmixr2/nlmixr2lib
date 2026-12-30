@@ -132,10 +132,10 @@ Farinre_2025_siv_viralDecay_monkey <- function() {
     cov_conmed_nogapendekin_kdecay_fast <- -0.79
     label("Additive shift in first-phase viral decay rate b1 with N-803 (1/day)") # Table 2, row 'First phase decay rate' N-803 treatment effect = -0.79 [-0.85, -0.74] /day (p < 0.001)
 
-    b2 <- 0.064
+    kdecay_slow <- 0.064
     label("Second-phase viral decay rate constant on ART alone (1/day)") # Table 2, row 'Second phase decay rate' b2 (ART) = 0.064 [0.046, 0.082] /day
 
-    cov_conmed_nogapendekin_b2 <- -0.031
+    cov_conmed_nogapendekin_kdecay_slow <- -0.031
     label("Additive shift in second-phase viral decay rate b2 with N-803 (1/day)") # Table 2, row 'Second phase decay rate' N-803 treatment effect = -0.031 [-0.050, -0.012] /day (p = 0.001)
 
     # Inter-individual variability (additive normal random effects per Eq. 2
@@ -159,18 +159,18 @@ Farinre_2025_siv_viralDecay_monkey <- function() {
     # log10(A), and b1; no random effect on b2).
     log10v0_i <- log10v0 + etalog10v0
     log10a_i <- log10a + etalog10a
-    b1_i <- kdecay_fast +
+    kdecay_fast_i <- kdecay_fast +
       cov_conmed_sivrhmabs_kdecay_fast * CONMED_SIVRHMABS +
       cov_conmed_nogapendekin_kdecay_fast * CONMED_NOGAPENDEKIN +
       etakdecay_fast
-    b2_i <- b2 + cov_conmed_nogapendekin_b2 * CONMED_NOGAPENDEKIN
+    kdecay_slow_i <- kdecay_slow + cov_conmed_nogapendekin_kdecay_slow * CONMED_NOGAPENDEKIN
 
     # Biphasic exponential decay of plasma SIV RNA viral load (Eq. 1 and
     # exp_decay_model.txt; time is days since ART initiation, matching b1 and
     # b2 in 1/day).
     frac_long <- 10^log10a_i
     log10_viral_load <- log10v0_i +
-      log10((1 - frac_long) * exp(-b1_i * time) + frac_long * exp(-b2_i * time))
+      log10((1 - frac_long) * exp(-kdecay_fast_i * time) + frac_long * exp(-kdecay_slow_i * time))
 
     log10_viral_load ~ add(addSd)
   })

@@ -38,10 +38,7 @@ Wang_2024_risperidone_rykindo <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "ldur_depot2",
-    "logitfburst"
-  )
+  paper_specific_parameters <- c("ldur_depot2", "logitfburst", "ldur_central")
 
   compartmentData <- list(
     depot = list(
@@ -106,7 +103,7 @@ Wang_2024_risperidone_rykindo <- function() {
     ltlag_main <- log(13.3); label("Lag time ALAG1 of the main release (day)")  # Wang 2024 Table 2 Rykindo: ALAG1 = 13.3 day (%RSE 0.571)
 
     # --- Immediate release -------------------------------------------
-    ld2 <- log(0.764); label("Zero-order duration D2 of the immediate release into the central compartment (day)")  # Wang 2024 Table 2 Rykindo: D2 = 0.764 day (%RSE 14.7)
+    ldur_central <- log(0.764); label("Zero-order duration D2 of the immediate release into the central compartment (day)")  # Wang 2024 Table 2 Rykindo: D2 = 0.764 day (%RSE 14.7)
 
     # --- Middle release ----------------------------------------------
     ltlag_mid <- log(3.47); label("Lag time ALAG3 of the middle release (day)")  # Wang 2024 Table 2 Rykindo: ALAG3 = 3.47 day (%RSE 4.63)
@@ -137,7 +134,7 @@ Wang_2024_risperidone_rykindo <- function() {
     # ALAG1, ALAG3, K32 and D3 are reported as 'Fix to 0' in Table 2.
     etalcl ~ log(1 + 0.35^2)  # Wang 2024 Table 2 Rykindo: IIV on CL = 35% CV (shrinkage 5.38%)
     etalka ~ log(1 + 0.27^2)  # Wang 2024 Table 2 Rykindo: IIV on KA = 27% CV (shrinkage 7.84%)
-    etald2 ~ log(1 + 0.52^2)  # Wang 2024 Table 2 Rykindo: IIV on D2 = 52% CV (shrinkage 19.8%)
+    etaldur_central ~ log(1 + 0.52^2)  # Wang 2024 Table 2 Rykindo: IIV on D2 = 52% CV (shrinkage 19.8%)
     etalogitffo ~ 1.3958  # Wang 2024 Table 2 Rykindo: IIV on F1 = 52% CV (shrinkage 12.0%); logit-scale variance moment-matched to CV(F1) = 0.52
     etalogitfburst ~ 0.2605  # Wang 2024 Table 2 Rykindo: IIV on F2 = 57% CV (shrinkage 14.7%); logit-scale variance moment-matched to CV(F2) = 0.57
     etaltlag_main ~ fixed(0)  # Wang 2024 Table 2 Rykindo: IIV on ALAG1 'Fix to 0'
@@ -157,7 +154,7 @@ Wang_2024_risperidone_rykindo <- function() {
     cl <- exp(lcl + etalcl + cov_sexf_cl * SEXF + cov_studyctusa_cl * STUDY_CT_USA)
     ka <- exp(lka + etalka + cov_study102_ka * STUDY_CT_USA_102)
     ka_mid <- exp(lka_mid + etalka_mid)
-    d2 <- exp(ld2 + etald2)
+    dur_central <- exp(ldur_central + etaldur_central)
     dur_depot2 <- exp(ldur_depot2 + etaldur_depot2)
     tlag_main <- exp(ltlag_main + etaltlag_main)
     tlag_mid <- exp(ltlag_mid + etaltlag_mid)
@@ -207,7 +204,7 @@ Wang_2024_risperidone_rykindo <- function() {
     f(depot) <- ffo
     alag(depot) <- tlag_main
     f(central) <- fburst
-    dur(central) <- d2
+    dur(central) <- dur_central
     f(depot2) <- fmid
     alag(depot2) <- tlag_mid
     dur(depot2) <- dur_depot2

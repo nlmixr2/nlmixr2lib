@@ -68,7 +68,7 @@ mice) solely as an initial value for numerical optimization. Using the
 three-ODE glucose-insulin homeostasis model of Lombarte et al. (2013)
 implemented in Arena/OptQuest, the authors minimized the sum of squared errors
 (SSE) separately for each individual mouse to estimate nine parameters per
-mouse (basal insulin, `Ipi`, `k0`, `k1`, `k2`, `k_uptake_glucose_insulin_independent`, `k_hepatic_glucose`, `kel_insulin`, and `ka`).
+mouse (basal insulin, `Ipi`, `k_depot_ip_glucose`, `k_secretion_insulin`, `k_uptake_glucose_insulin_dependent`, `k_uptake_glucose_insulin_independent`, `k_hepatic_glucose`, `kel_insulin`, and `ka`).
 Table 2 reports the cohort arithmetic mean +/- SEM for each diet group and
 Table 3 reports the 9x9 Pearson correlation matrices across the 12 individual
 fits per group. Because the two cohorts were fitted independently without a
@@ -100,12 +100,12 @@ param_trace <- tibble::tribble(
     "790.95 +/- 83.65", unname(th_hfd["lrbase_insulin"]), "0.0001", "pmol/L", "Table 2, Fig. 6A",
   "Ipi", "lipi", "490.53 +/- 62.34", unname(th_lean["lipi"]),
     "850.37 +/- 105.13", unname(th_hfd["lipi"]), "0.0083", "pmol/L", "Table 2, Fig. 6B",
-  "k0", "lk0", "0.658 +/- 0.042", unname(th_lean["lk0"]),
-    "0.611 +/- 0.049", unname(th_hfd["lk0"]), "0.4423", "1/(dL*min)", "Table 2, Fig. 6C",
-  "k1", "lk1", "0.714 +/- 0.073", unname(th_lean["lk1"]),
-    "0.665 +/- 0.086", unname(th_hfd["lk1"]), "0.7449", "pmol*dL/(min*mg*L)", "Table 2, Fig. 6D",
-  "k2", "lk2", "0.04 +/- 0.007", unname(th_lean["lk2"]),
-    "0.01 +/- 0.003", unname(th_hfd["lk2"]), "0.0165", "mg*L/(dL*min*pmol)", "Table 2, Fig. 6E",
+  "k_depot_ip_glucose", "lk_depot_ip_glucose", "0.658 +/- 0.042", unname(th_lean["lk_depot_ip_glucose"]),
+    "0.611 +/- 0.049", unname(th_hfd["lk_depot_ip_glucose"]), "0.4423", "1/(dL*min)", "Table 2, Fig. 6C",
+  "k_secretion_insulin", "lk_secretion_insulin", "0.714 +/- 0.073", unname(th_lean["lk_secretion_insulin"]),
+    "0.665 +/- 0.086", unname(th_hfd["lk_secretion_insulin"]), "0.7449", "pmol*dL/(min*mg*L)", "Table 2, Fig. 6D",
+  "k_uptake_glucose_insulin_dependent", "lk_uptake_glucose_insulin_dependent", "0.04 +/- 0.007", unname(th_lean["lk_uptake_glucose_insulin_dependent"]),
+    "0.01 +/- 0.003", unname(th_hfd["lk_uptake_glucose_insulin_dependent"]), "0.0165", "mg*L/(dL*min*pmol)", "Table 2, Fig. 6E",
   "k_uptake_glucose_insulin_independent", "lk_uptake_glucose_insulin_independent", "6.039 +/- 0.881", unname(th_lean["lk_uptake_glucose_insulin_independent"]),
     "8.561 +/- 0.443", unname(th_hfd["lk_uptake_glucose_insulin_independent"]), "0.0447", "mg/(dL*min)", "Table 2, Fig. 6F",
   "k_hepatic_glucose", "lk_hepatic_glucose", "0.057 +/- 0.008", unname(th_lean["lk_hepatic_glucose"]),
@@ -171,7 +171,7 @@ dim_tbl |>
 ```
 
 As an additional physiological sanity check on the dosing scale, dividing `ka`
-(`1/min`) by `k0` (`1/(dL*min)`) yields the apparent glucose distribution volume
+(`1/min`) by `k_depot_ip_glucose` (`1/(dL*min)`) yields the apparent glucose distribution volume
 `V_G / F = ka / k0`: `0.060 / 0.658 = 0.0912 dL = 9.12 mL` in a 29.86 g lean
 mouse (~31% of body mass, matching murine extracellular fluid volume) and
 `0.042 / 0.611 = 0.0687 dL = 6.87 mL` in a 49.97 g HFD mouse (reflecting the
@@ -201,23 +201,23 @@ values.
 
 ```{r mass-balance-ss}
 calc_ss <- function(th, label) {
-  k1 <- unname(th["lk1"]); k2 <- unname(th["lk2"]); k_uptake_glucose_insulin_independent <- unname(th["lk_uptake_glucose_insulin_independent"])
+  k_secretion_insulin <- unname(th["lk_secretion_insulin"]); k_uptake_glucose_insulin_dependent <- unname(th["lk_uptake_glucose_insulin_dependent"]); k_uptake_glucose_insulin_independent <- unname(th["lk_uptake_glucose_insulin_independent"])
   k_hepatic_glucose <- unname(th["lk_hepatic_glucose"]); kel_insulin <- unname(th["lkel_insulin"]); ipi <- unname(th["lipi"])
-  Iss <- (k_hepatic_glucose * ipi - k_uptake_glucose_insulin_independent) / (k_hepatic_glucose + k2)
-  Gss <- (kel_insulin / k1) * Iss
+  Iss <- (k_hepatic_glucose * ipi - k_uptake_glucose_insulin_independent) / (k_hepatic_glucose + k_uptake_glucose_insulin_dependent)
+  Gss <- (kel_insulin / k_secretion_insulin) * Iss
 
   # Individual fluxes at (Gss, Iss, D = 0)
   flux_liver   <- -k_hepatic_glucose * (Iss - ipi)
-  flux_ins_dep <- -k2 * Iss
+  flux_ins_dep <- -k_uptake_glucose_insulin_dependent * Iss
   flux_ins_ind <- -k_uptake_glucose_insulin_independent
   net_dG       <- flux_liver + flux_ins_dep + flux_ins_ind
 
-  flux_secr  <- k1 * Gss
+  flux_secr  <- k_secretion_insulin * Gss
   flux_clear <- -kel_insulin * Iss
   net_dI     <- flux_secr + flux_clear
 
   # Eigenvalues of Jacobian J = [[0, -(k4+k2)], [k1, -k6]]
-  disc <- kel_insulin^2 - 4 * k1 * (k_hepatic_glucose + k2)
+  disc <- kel_insulin^2 - 4 * k_secretion_insulin * (k_hepatic_glucose + k_uptake_glucose_insulin_dependent)
   regime <- if (disc < 0) "Underdamped (stable focus)" else "Overdamped (stable node)"
   tau_slow <- if (disc < 0) 2 / kel_insulin else 2 / (kel_insulin - sqrt(disc))
 
@@ -343,7 +343,7 @@ equilibria `(G_ss, I_ss)` with `D = 0` confirms global stability and highlights
 the altered feedback dynamics in obesity: lean mice exhibit fast underdamped
 recovery (damping time constant `r round(ss_tbl$Slow_tau_min[1], 1)` min),
 whereas HFD mice become overdamped (slow time constant
-`r round(ss_tbl$Slow_tau_min[2], 1)` min) owing to reduced `k2` and `k_hepatic_glucose`.
+`r round(ss_tbl$Slow_tau_min[2], 1)` min) owing to reduced `k_uptake_glucose_insulin_dependent` and `k_hepatic_glucose`.
 
 ```{r perturbation-recovery}
 ev_pert <- rxode2::et(amt = 0, time = 0, cmt = "depot_ip") |>
@@ -588,7 +588,7 @@ as.data.frame(nca_inc) |>
 Figure 6 of Brenner et al. (2017) contrasts the nine individually estimated
 parameters between lean and HFD mice. Five parameters differed significantly:
 basal insulin (`P = 0.0001`), `Ipi` (`P = 0.0083`), and `k_uptake_glucose_insulin_independent` (`P = 0.0447`)
-increased in HFD mice, whereas insulin-dependent tissue uptake `k2`
+increased in HFD mice, whereas insulin-dependent tissue uptake `k_uptake_glucose_insulin_dependent`
 (`P = 0.0165`) and hepatic glucose transfer `k_hepatic_glucose` (`P = 0.0067`) decreased.
 
 ```{r figure-6, fig.height = 6.5}

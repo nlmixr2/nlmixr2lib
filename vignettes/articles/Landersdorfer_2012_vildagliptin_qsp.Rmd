@@ -131,9 +131,9 @@ table collects them.
 | `lkout_glp_lin`, `lslope_glc_gut_glp1`, `lcf2`, `lrbase_glp` | 2.07 /h; 0.049 /g; 0.641; 1.68 pmol/L | Table 1, p. 380 |
 | `lfdepot_breakfast/lunch/dinner/snack` | 0.796, 0.865, 0.817, 0.342 | Table 1 (`F_B`, `F_L`, `F_D`, `F_S`) |
 | `lka_breakfast/lunch/dinner/snack` | 0.732, 0.520, 0.252, 0.169 /h | Table 1 (`k_aB`, `k_aL`, `k_aD`, `k_aS`) |
-| `lrbase_glc`, `lkout_glc`, `ls5`, `ls4` | 133 mg/dL; 0.334 /h; 0.584 mL/mIU; 1.90 L/pmol | Table 1 (`S5` prefix per Figure 7B) |
+| `lrbase_glc`, `lkout_glc`, `lslope_insulin_glucose`, `lslope_glp1_insulin_glucose` | 133 mg/dL; 0.334 /h; 0.584 mL/mIU; 1.90 L/pmol | Table 1 (`S5` prefix per Figure 7B) |
 | `lv_glc` | 250 dL | **Not published** -- back-solved from Figure 3 |
-| `lrbase_ins`, `lkout_ins`, `lslope_glucose_insulin`, `ls2` | 9.75 mIU/L; 14.0 /h; 0.0185 dL/mg; 0.0701 L/pmol | Table 1 |
+| `lrbase_ins`, `lkout_ins`, `lslope_glucose_insulin`, `lslope_glp1_glucose_insulin` | 9.75 mIU/L; 14.0 /h; 0.0185 dL/mg; 0.0701 L/pmol | Table 1 |
 | IIV (all etas) | BSV% squared | Table 1 "BSV (%)"; S-ADAPT reports sqrt(variance) (Methods p. 376) |
 | Residual error (5 outputs) | `CV`/`SD` pairs | Table 1 (PD) and companion Table 1 (PK) |
 | Meal gut ODEs, `Glc_Gut` | n/a | Methods "Structural PD model", p. 375 |
@@ -545,7 +545,7 @@ th <- function(nm) exp(ui$theta[[nm]])
 claims <- tibble::tribble(
   ~claim, ~published, ~reproduced,
   "S2 implies a 35% rise in insulin secretion per 5 pmol/L rise in GLP-1 (Discussion, p. 385)",
-    35,   100 * ((1 + th("ls2") * 5) - 1),
+    35,   100 * ((1 + th("lslope_glp1_glucose_insulin") * 5) - 1),
   "Complete DPP-4 inhibition raises the active GLP-1 half-life about 2.5-fold (Results, p. 377)",
     2.5,  (th("lkout_glp_lin") + th("lrmaxc") * th("lcf2")) / th("lkout_glp_lin"),
   "Half-life of vildagliptin dissociation from DPP-4 = 1.1 h (companion Abstract)",

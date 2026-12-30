@@ -82,7 +82,7 @@ the paper reports no between-cell variability and no residual-error model.
 | Species, reactions and rate laws | SBML file (Additional File 4), cross-checked against the system of ODEs S1.1-S1.54 and rate equations V1-V58 of Additional File 1 |
 | Species names and abbreviations | Additional File 1, Supplementary Table S1 |
 | All 89 nominal parameter values (13 total protein concentrations, 76 kinetic constants) | Supplementary Table S2 (Additional File 2), column 'Nominal parameter value' |
-| `k_9`, `kon_bpv_pten`, `Kd_57`, `kon_ly294002_pi3k`, `Kd_58`, `bpV`, `LY` | SBML file parameters (not in Table S2; inactive because `bpV = LY = 0`) |
+| `k_reassociation_shcp_gs`, `kon_bpv_pten`, `Kd_57`, `kon_ly294002_pi3k`, `Kd_58`, `bpV`, `LY` | SBML file parameters (not in Table S2; inactive because `bpV = LY = 0`) |
 | Resting PTEN / pPTEN split | SBML initial concentrations (4.5644 / 25.4356 nM), reproduced in `model()` as the steady state of reactions V35/V36 at total PTEN |
 | HRG dose 3000 (model units) | SBML initial concentration of HRG; corresponds to 1 nM HRG in the medium (Methods, Cell culture) |
 | Pertuzumab dose 300000 (model units) | 100 nM pertuzumab in the medium (Methods, Cell culture) on the same medium-to-cytoplasm scale as HRG; the curated BioModels entry BIOMD0000000424 of the predecessor model (Faratian 2009) gives Per = 300000 |
@@ -147,7 +147,7 @@ Time is in seconds and every concentration in nM. Each rate is in nM/s:
 | Rate-law form | Parameter units | Example |
 |---|---|---|
 | `k * (A * B - Kd * AB)` | `k` 1/(nM*s), `Kd` nM | V1, V2, V5, V7, V27, V31, V32, V39, V45, V49 |
-| `k * (A - Ke * B)` | `k` 1/s, `Ke` unitless | V3, V54; V28 with `k_28` |
+| `k * (A - Ke * B)` | `k` 1/s, `Ke` unitless | V3, V54; V28 with `k_pi3k_activation_reverse` |
 | `k * A - k_r * B` | both 1/s | V6, V50 |
 | `k * A` | 1/s | V17, V18, V21, V22, V30, V33, V34, V42, V43, V46-V48, V51, V53, V55, V56 |
 | `V * S / (K + S)` | `V` nM/s, `K` nM | V4, V10, V12, V24, V26, V35, V36, V40, V44 |
@@ -295,7 +295,7 @@ theta <- mod$theta
 log_pars <- grep("^lk", names(theta), value = TRUE)
 # The 89 Table S2 parameters; the inhibitor-reaction constants carried from
 # the SBML file are not part of the analysis.
-gsa_pars <- setdiff(names(theta), c("k_9", "kon_bpv_pten", "kd_57", "kon_ly294002_pi3k", "kd_58", "bpv", "ly"))
+gsa_pars <- setdiff(names(theta), c("k_reassociation_shcp_gs", "kon_bpv_pten", "kd_bpv_pten", "kon_ly294002_pi3k", "kd_ly294002_pi3k", "bpv", "ly"))
 # Paper (Table S2 / Fig. 3 / Fig. 6) name of each ini() parameter. The protein
 # totals are held lower case in ini() and the paper writes them as symbols, so
 # they are mapped by name, each as its own Table S2 row spells it; every other
@@ -359,15 +359,15 @@ published colour scale; `fig_upper` is the upper edge of the bin.
 ```{r fig6-digitised}
 fig6 <- tibble::tribble(
   ~par, ~noPer_upper, ~Per_upper,
-  "PI", 3.0, 2.0, "k31", 2.0, 1.5, "E3", 1.5, 1.5, "PI3K", 1.5, 1.0,
+  "PI", 3.0, 2.0, "kon_pi3ka_pi2", 2.0, 1.5, "E3", 1.5, 1.5, "PI3K", 1.5, 1.0,
   "k_pi3k_activation", 1.5, 1.0, "Akt", 1.0, 1.5, "kon_e23hp_pi3k", 1.0, 1.0, "E2", 0.5, 1.0,
-  "vmax_40", 0.5, 1.5, "vmax_35", 0.5, 2.5, "k_pi3ka_pi_pi3ka_pip3", 0.5, 0.5, "kd_32", 0.5, 1.0,
-  "k_transphosphorylation_erbb2_erbb3", 0.5, 0.5, "km_35_reverse", 0.5, 0.5, "koff_akt_pi_p_pp2a", 0.5, 0.5, "km_4", 0.5, 0.5,
-  "MEK", 0.5, 0.5, "kon_pmek_pp2a", 0.5, 0.5, "k_50", 0.0, 0.5, "k_e2_per_e2_per_c", 0.0, 0.0,
-  "kd_49", 0.0, 1.0, "kd_5", 0.0, 0.5, "k16_cat", 0.0, 0.0, "k32", 0.0, 0.0,
-  "k41", 0.0, 0.0, "kd_2", 0.0, -0.5, "vmax_4", 0.0, 0.0, "keq_transphosphorylation", 0.0, 0.0,
-  "km_35", 0.0, -0.5, "k_d31", 0.0, 0.0, "kd_39", 0.0, -0.5, "km_40", 0.0, -0.5,
-  "vmax_35_reverse", 0.0, -2.0, "kcat_dephosphorylation_akt", 0.0, -1.0, "PP2A", 0.0, -1.0, "k_pten_pip3_pten_pi", -0.5, -0.5,
+  "vmax_phosphorylation_akt", 0.5, 1.5, "vmax_phosphorylation_pten", 0.5, 2.5, "k_pi3ka_pi_pi3ka_pip3", 0.5, 0.5, "kd_pten_pip3", 0.5, 1.0,
+  "k_transphosphorylation_erbb2_erbb3", 0.5, 0.5, "km_dephosphorylation_pten", 0.5, 0.5, "koff_akt_pi_p_pp2a", 0.5, 0.5, "km_dephosphorylation_erbb2_erbb3", 0.5, 0.5,
+  "MEK", 0.5, 0.5, "kon_pmek_pp2a", 0.5, 0.5, "k_e2_per_c_e2_per", 0.0, 0.5, "k_e2_per_e2_per_c", 0.0, 0.0,
+  "kd_erbb2_pertuzumab", 0.0, 1.0, "kd_e23hp_shc", 0.0, 0.5, "kcat_dephosphorylation_mek", 0.0, 0.0, "kon_pten_pip3", 0.0, 0.0,
+  "kon_pakt_pp2a", 0.0, 0.0, "kd_erbb2_erbb3", 0.0, -0.5, "vmax_dephosphorylation_erbb2_erbb3", 0.0, 0.0, "keq_transphosphorylation", 0.0, 0.0,
+  "km_phosphorylation_pten", 0.0, -0.5, "kd_pi3ka_pi2", 0.0, 0.0, "kd_akt_pip3", 0.0, -0.5, "km_phosphorylation_akt", 0.0, -0.5,
+  "vmax_dephosphorylation_pten", 0.0, -2.0, "kcat_dephosphorylation_akt", 0.0, -1.0, "PP2A", 0.0, -1.0, "k_pten_pip3_pten_pi", -0.5, -0.5,
   "koff_pten_pip2", -1.0, -0.5, "k_inactivation_pi3k", -1.5, -1.0, "PTEN", -2.0, -1.0
 )
 bin_dist <- function(x, upper) pmax(0, upper - 0.5 - x, x - upper)
@@ -409,7 +409,7 @@ stopifnot(
   # Results: with pertuzumab "LSA predicted the most sensitivity for the
   # parameters of PTEN-phospho-PTEN turnover (V35 and V_35), while the
   # sensitivity to total PTEN and PI3K dropped".
-  all(sort(rank_desc(abs(lsa$Per), c("vmax_35", "vmax_35_reverse"))) == c(1, 2)),
+  all(sort(rank_desc(abs(lsa$Per), c("vmax_phosphorylation_pten", "vmax_dephosphorylation_pten"))) == c(1, 2)),
   abs(lsa$Per[lsa$par == "PTEN"]) < abs(lsa$noPer[lsa$par == "PTEN"]),
   abs(lsa$Per[lsa$par == "PI3K"]) < abs(lsa$noPer[lsa$par == "PI3K"])
 )
@@ -448,26 +448,26 @@ bounds <- tibble::tribble(
   "gs_total", 10, 1000, "rasgdp_total", 10, 1000, "raf_total", 10, 1000,
   "mek_total", 1.01, 1000, "pp2a_total", 1, 1000, "erk_total", 1.01, 1000,
   "pi3k_total", 10, 1000, "pi_total", 10, 1000, "akt_total", 10, 1000,
-  "pten_total", 1, 500, "kon_erbb3_hrg", 0.0005, 0.05, "kd_1", 60, 6000,
-  "kon_erbb2_erbb3", 1, 100, "kd_2", 1, 100, "k_transphosphorylation_erbb2_erbb3", 0.1, 10, "keq_transphosphorylation", 0.01, 1,
-  "vmax_4", 1, 100, "km_4", 5, 500, "k5", 0.006, 0.6, "kd_5", 0.1, 10,
-  "k_phosphorylation_shc", 1.2, 120, "k_6", 0.3, 30, "kon_e23hp_shcp_gs", 3.61, 360, "kd_7", 0.9, 90,
-  "koff_e23hp_shgs", 1.2, 120, "kd_8", 0.01, 1, "koff_shgs", 3.5, 350, "vmax_10", 0.00101, 1,
-  "km_10", 34.1, 3400, "kcat_activation_ras", 0.6, 60, "km_11", 0.018, 1.8, "vmax_12", 0.3, 30,
-  "km_12", 0.01, 1, "lk13", 0.1, 10, "km_13", 1, 100, "k14", 0.0613, 60,
-  "km_14", 5, 500, "k14_1", 0.0601, 6, "km_14_1", 5, 500, "e_raf", 0.7, 70,
-  "kcat_phosphorylation_mek", 0.21, 21, "km_15", 0.1, 10, "kon_pmek_pp2a", 0.00602, 6, "kd_16", 0.1, 1,
-  "k16_cat", 0.501, 50, "koff_mek_pp2a", 0.501, 6, "koff_mekp_pp2a", 0.501, 6, "k23", 0.12, 12,
-  "km_23", 1, 100, "vmax_24", 1, 20, "km_24", 1, 100, "kon_e23hp_pi3k", 0.3, 30,
-  "kd_27", 0.1, 10, "k_pi3k_activation", 10, 1000, "koff_e23hp_pi3ka", 1000, 20000,
-  "k_28", 0.00112, 10, "k_29", 0.00112, 100, "k_inactivation_pi3k", 100, 5000,
-  "lk31", 0.003, 0.3, "k_d31", 10, 1000, "k32", 1000, 10000,
-  "kd_32", 0.001, 0.1, "k_pten_pip3_pten_pi", 1.5, 150, "koff_pten_pip2", 0.36, 36, "vmax_35", 15, 1500,
-  "km_35", 0.2, 20, "vmax_35_reverse", 15, 1500, "km_35_reverse", 0.201, 20, "kon_akt_pip3", 100, 50000,
-  "kd_39", 2.02, 2000, "vmax_40", 10, 20000, "km_40", 0.01, 1, "k41", 0.3, 30,
-  "kd_41", 0.01, 1, "kcat_dephosphorylation_akt", 4.5, 450, "koff_akt_pip3_pp2a", 3, 300, "koff_akt_pi_p_pp2a", 0.03, 30,
-  "kdeg_e23hp", 0.0001, 0.01, "kon_erbb2_pertuzumab", 0.0003, 0.03, "kd_49", 1000, 50000,
-  "k_e2_per_e2_per_c", 0.06, 6, "k_50", 0.0012, 0.12, "k51", 0.001, 0.1,
+  "pten_total", 1, 500, "kon_erbb3_hrg", 0.0005, 0.05, "kd_erbb3_hrg", 60, 6000,
+  "kon_erbb2_erbb3", 1, 100, "kd_erbb2_erbb3", 1, 100, "k_transphosphorylation_erbb2_erbb3", 0.1, 10, "keq_transphosphorylation", 0.01, 1,
+  "vmax_dephosphorylation_erbb2_erbb3", 1, 100, "km_dephosphorylation_erbb2_erbb3", 5, 500, "kon_e23hp_shc", 0.006, 0.6, "kd_e23hp_shc", 0.1, 10,
+  "k_phosphorylation_shc", 1.2, 120, "k_phosphorylation_shc_reverse", 0.3, 30, "kon_e23hp_shcp_gs", 3.61, 360, "kd_e23hp_shcp_gs", 0.9, 90,
+  "koff_e23hp_shgs", 1.2, 120, "kd_e23hp_shgs", 0.01, 1, "koff_shgs", 3.5, 350, "vmax_dephosphorylation_shc", 0.00101, 1,
+  "km_dephosphorylation_shc", 34.1, 3400, "kcat_activation_ras", 0.6, 60, "km_activation_ras", 0.018, 1.8, "vmax_deactivation_ras", 0.3, 30,
+  "km_deactivation_ras", 0.01, 1, "lkcat_activation_raf", 0.1, 10, "km_activation_raf", 1, 100, "kcat_deactivation_raf_akt_pi_pp", 0.0613, 60,
+  "km_deactivation_raf_akt_pi_pp", 5, 500, "kcat_deactivation_raf_e_raf", 0.0601, 6, "km_deactivation_raf_e_raf", 5, 500, "e_raf", 0.7, 70,
+  "kcat_phosphorylation_mek", 0.21, 21, "km_phosphorylation_mek", 0.1, 10, "kon_pmek_pp2a", 0.00602, 6, "kd_pmek_pp2a", 0.1, 1,
+  "kcat_dephosphorylation_mek", 0.501, 50, "koff_mek_pp2a", 0.501, 6, "koff_mekp_pp2a", 0.501, 6, "kcat_phosphorylation_erk", 0.12, 12,
+  "km_phosphorylation_erk", 1, 100, "vmax_dephosphorylation_erk", 1, 20, "km_dephosphorylation_erk", 1, 100, "kon_e23hp_pi3k", 0.3, 30,
+  "kd_e23hp_pi3k", 0.1, 10, "k_pi3k_activation", 10, 1000, "koff_e23hp_pi3ka", 1000, 20000,
+  "k_pi3k_activation_reverse", 0.00112, 10, "kon_e23hp_pi3ka", 0.00112, 100, "k_inactivation_pi3k", 100, 5000,
+  "lkon_pi3ka_pi2", 0.003, 0.3, "kd_pi3ka_pi2", 10, 1000, "kon_pten_pip3", 1000, 10000,
+  "kd_pten_pip3", 0.001, 0.1, "k_pten_pip3_pten_pi", 1.5, 150, "koff_pten_pip2", 0.36, 36, "vmax_phosphorylation_pten", 15, 1500,
+  "km_phosphorylation_pten", 0.2, 20, "vmax_dephosphorylation_pten", 15, 1500, "km_dephosphorylation_pten", 0.201, 20, "kon_akt_pip3", 100, 50000,
+  "kd_akt_pip3", 2.02, 2000, "vmax_phosphorylation_akt", 10, 20000, "km_phosphorylation_akt", 0.01, 1, "kon_pakt_pp2a", 0.3, 30,
+  "kd_pakt_pp2a", 0.01, 1, "kcat_dephosphorylation_akt", 4.5, 450, "koff_akt_pip3_pp2a", 3, 300, "koff_akt_pi_p_pp2a", 0.03, 30,
+  "kdeg_e23hp", 0.0001, 0.01, "kon_erbb2_pertuzumab", 0.0003, 0.03, "kd_erbb2_pertuzumab", 1000, 50000,
+  "k_e2_per_e2_per_c", 0.06, 6, "k_e2_per_c_e2_per", 0.0012, 0.12, "k_e3h_e3h_c", 0.001, 0.1,
   "k_e23h_e23h_c", 0.001, 0.1, "k_pi3ka_pi_pi3ka_pip3", 3, 300, "koff_pi3ka_pip3", 3, 300
 )
 stopifnot(setequal(bounds$par, gsa_pars))
@@ -518,17 +518,17 @@ colour scale (-0.5 to 0.5; about +/- 0.03).
 ```{r fig3-digitised}
 fig3 <- tibble::tribble(
   ~par, ~noPer_pub, ~Per_pub,
-  "PI", 0.34, 0.24, "vmax_40", 0.30, 0.24, "PI3K", 0.19, 0.19, "k31", 0.10, 0.19,
-  "vmax_35", 0.10, 0.19, "k_pi3k_activation", 0.14, 0.09, "k_pi3ka_pi_pi3ka_pip3", 0.09, 0.09, "E2", 0.09, 0.30,
-  "E3", 0.09, 0.30, "koff_e23hp_pi3ka", 0.09, 0.04, "kd_32", 0.09, 0.10, "kcat_activation_ras", 0.09, 0.09,
-  "MEK", 0.09, 0.09, "Shc", 0.04, 0.09, "kon_e23hp_pi3k", 0.05, 0.19, "km_4", 0.04, 0.09,
-  "k_50", 0.04, 0.19, "k_transphosphorylation_erbb2_erbb3", 0.04, 0.10, "k_e2_per_e2_per_c", 0.04, -0.26, "kd_1", 0.04, -0.06,
-  "kd_49", -0.04, 0.30, "kd_2", -0.04, -0.26, "keq_transphosphorylation", -0.04, -0.19,
-  "k16_cat", -0.04, -0.04, "vmax_12", -0.06, -0.06, "k41", -0.06, -0.06,
-  "k_d31", -0.06, -0.06, "koff_shgs", -0.06, -0.06, "km_35", -0.11, -0.11,
-  "k_pten_pip3_pten_pi", -0.11, -0.19, "kd_39", -0.11, -0.20, "km_40", -0.11, -0.20,
+  "PI", 0.34, 0.24, "vmax_phosphorylation_akt", 0.30, 0.24, "PI3K", 0.19, 0.19, "kon_pi3ka_pi2", 0.10, 0.19,
+  "vmax_phosphorylation_pten", 0.10, 0.19, "k_pi3k_activation", 0.14, 0.09, "k_pi3ka_pi_pi3ka_pip3", 0.09, 0.09, "E2", 0.09, 0.30,
+  "E3", 0.09, 0.30, "koff_e23hp_pi3ka", 0.09, 0.04, "kd_pten_pip3", 0.09, 0.10, "kcat_activation_ras", 0.09, 0.09,
+  "MEK", 0.09, 0.09, "Shc", 0.04, 0.09, "kon_e23hp_pi3k", 0.05, 0.19, "km_dephosphorylation_erbb2_erbb3", 0.04, 0.09,
+  "k_e2_per_c_e2_per", 0.04, 0.19, "k_transphosphorylation_erbb2_erbb3", 0.04, 0.10, "k_e2_per_e2_per_c", 0.04, -0.26, "kd_erbb3_hrg", 0.04, -0.06,
+  "kd_erbb2_pertuzumab", -0.04, 0.30, "kd_erbb2_erbb3", -0.04, -0.26, "keq_transphosphorylation", -0.04, -0.19,
+  "kcat_dephosphorylation_mek", -0.04, -0.04, "vmax_deactivation_ras", -0.06, -0.06, "kon_pakt_pp2a", -0.06, -0.06,
+  "kd_pi3ka_pi2", -0.06, -0.06, "koff_shgs", -0.06, -0.06, "km_phosphorylation_pten", -0.11, -0.11,
+  "k_pten_pip3_pten_pi", -0.11, -0.19, "kd_akt_pip3", -0.11, -0.20, "km_phosphorylation_akt", -0.11, -0.20,
   "koff_pten_pip2", -0.11, -0.06, "k_inactivation_pi3k", -0.19, -0.26, "Akt", -0.20, -0.11,
-  "vmax_35_reverse", -0.20, -0.35, "PP2A", -0.26, -0.20, "kcat_dephosphorylation_akt", -0.26, -0.26,
+  "vmax_dephosphorylation_pten", -0.20, -0.35, "PP2A", -0.26, -0.20, "kcat_dephosphorylation_akt", -0.26, -0.26,
   "PTEN", -0.35, -0.26
 )
 gsa_cmp <- fig3 |> left_join(gsa, by = "par")
@@ -589,7 +589,7 @@ stopifnot(
   all(sign(gsa_cmp$noPer[strong_no]) == sign(gsa_cmp$noPer_pub[strong_no])),
   all(sign(gsa_cmp$Per[strong_per]) == sign(gsa_cmp$Per_pub[strong_per])),
   # Results: highest positive PRCC without the drug for PI and V40.
-  all(c("PI", "vmax_40") %in% top_pos(gsa$noPer, 3)),
+  all(c("PI", "vmax_phosphorylation_akt") %in% top_pos(gsa$noPer, 3)),
   # Results: with pertuzumab, total ErbB2 and ErbB3 carry the highest
   # sensitivity (Figure 3: 0.30 each, up from 0.09). Asserted on magnitude
   # and on the gain over the no-drug PRCC rather than on rank: E2, E3, Kd_49
@@ -631,11 +631,11 @@ ev_pre <- et(amt = 300000, cmt = "per", time = 0) |>
 s_pre <- rxSolve(mod, ev_pre, returnType = "data.frame", atol = 1e-10, rtol = 1e-10)
 s_pre <- diff(s_pre$auc_pakt[s_pre$time %in% c(900, 4500)]) / 3600
 
-mod_sbml_k28 <- mod |> ini(k_28 = 0, k_29 = 0)
+mod_sbml_k28 <- mod |> ini(k_pi3k_activation_reverse = 0, kon_e23hp_pi3ka = 0)
 mod_paper_eq <- mod |> model({
   v16 <- kon_pmek_pp2a * mekp * pp2a
-  v41 <- k41 * (akt_pi_p * pp2a - kd_41 * akt_pi_p_pp2a)
-  v28 <- k_pi3k_activation * e23hp_pi3k - k_28 * e23hp_pi3ka
+  v41 <- kon_pakt_pp2a * (akt_pi_p * pp2a - kd_pakt_pp2a * akt_pi_p_pp2a)
+  v28 <- k_pi3k_activation * e23hp_pi3k - k_pi3k_activation_reverse * e23hp_pi3ka
 })
 variants <- tibble(
   variant = c(
@@ -671,15 +671,15 @@ stopifnot(max(rel) < 0.02)
     dissociation constants (nM).
   - V28 (PI3K activation on the receptor): Additional File 1 prints
     `k_pi3k_activation * [pE23H-PI3K] - k_28 * [pE23H-PI3K*]`; the SBML file has
-    `k_pi3k_activation * (E23HP_PI3K - k_28 * E23HP_PI3Ka)`, so `k_28` is unitless.
+    `k_pi3k_activation * (E23HP_PI3K - k_28 * E23HP_PI3Ka)`, so `k_pi3k_activation_reverse` is unitless.
 
   At the nominal parameters the three together change `S_pAkt,n` and
   `S_pAktPer,n` by less than 1% (table above).
-- **`k_28` and `k_29`.** Supplementary Table S2 gives 0.01 for both; the SBML
+- **`k_pi3k_activation_reverse` and `kon_e23hp_pi3ka`.** Supplementary Table S2 gives 0.01 for both; the SBML
   file sets both to 0. The Table S2 values, which are the paper's calibrated
   values, are used. The difference is negligible (table above).
-- **`k_9`.** The SBML rate law for V9 carries a reverse term `k_9` set to 0;
-  `k_9` is not among the Table S2 parameters, so it is held at 0.
+- **`k_reassociation_shcp_gs`.** The SBML rate law for V9 carries a reverse term `k_reassociation_shcp_gs` set to 0;
+  `k_reassociation_shcp_gs` is not among the Table S2 parameters, so it is held at 0.
 - **Inhibitor reactions V57/V58.** The SBML file carries the PTEN-bpV(pic) and
   PI3K-LY294002 binding reactions of the predecessor model with both inhibitor
   concentrations at 0. They are kept, with `kon_bpv_pten`, `Kd_57`, `kon_ly294002_pi3k` and `Kd_58`
@@ -708,8 +708,8 @@ stopifnot(max(rel) < 0.02)
   The paper reports no uncertainty, between-cell variability or residual error;
   the model is deterministic.
 - **Parameter names.** Names follow Table S2 and the labels of Figures 3 and 6.
-  Total protein concentrations carry a `_tot` suffix, and `k13` and `k31` are
-  stored on the log scale (`lk13`, `lk31`) because those two names coincide
+  Total protein concentrations carry a `_tot` suffix, and `kcat_activation_raf` and `kon_pi3ka_pi2` are
+  stored on the log scale (`lkcat_activation_raf`, `lkon_pi3ka_pi2`) because those two names coincide
   with the package's canonical PK micro-constants. State names are the
   lower-cased SBML species ids; the SBML pair `E2_Per` / `E2Per` (loose and
   tight pertuzumab-ErbB2 complexes) is renamed `e2_per` / `e2_per_c`.

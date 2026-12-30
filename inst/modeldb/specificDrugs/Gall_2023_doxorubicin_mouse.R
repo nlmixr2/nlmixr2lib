@@ -170,7 +170,7 @@ Gall_2023_doxorubicin_mouse <- function() {
     # Probability of diarrhea -- Gall 2023 Table 1 logistic regression on
     # fractional villus-cell loss (fitted to 5-FU data, shared here).
     # ==================================================================
-    b0 <- fixed(3.5)
+    logite0_diarrhea <- fixed(3.5)
     label("Diarrhea logistic intercept beta_0 (unitless)") # Table 1: 3.5 (fixed to achieve placebo probability ~0)
     slope_diarrhea_logistic <- -5.1298
     label("Diarrhea logistic slope beta_1 (unitless)") # Table 1: -5.1298 +/- 0.8558
@@ -223,6 +223,6 @@ Gall_2023_doxorubicin_mouse <- function() {
     Cc <- central
     villus_total <- villus + varr + vapo
     cellloss <- max(0, 1 - villus_total / vss)
-    prob_diarrhea <- 1 - expit(b0 + slope_diarrhea_logistic * cellloss / (cellloss + loss50))
+    prob_diarrhea <- 1 - expit(logite0_diarrhea + slope_diarrhea_logistic * cellloss / (cellloss + loss50))
   })
 }

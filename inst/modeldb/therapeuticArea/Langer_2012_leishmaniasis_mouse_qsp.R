@@ -18,29 +18,30 @@ Langer_2012_leishmaniasis_mouse_qsp <- function() {
 
   paper_specific_parameters <- c(
     "order_synthesis_parasites",
-    "g10",
-    "g11",
-    "g12",
-    "g13",
-    "g14",
+    "order_synthesis_igg1_igg2a",
+    "order_loss_igg1",
+    "order_synthesis_igg2a_lymphoprolif",
+    "order_synthesis_igg2a_igg1",
+    "order_loss_igg2a",
     "order_loss_parasites",
-    "g3",
-    "g4",
-    "g5",
-    "g6",
-    "g7",
-    "g8",
-    "g9",
+    "order_loss_parasites_lymphoprolif",
+    "order_loss_parasites_igg2a",
+    "order_synthesis_lymphoprolif_parasites",
+    "order_synthesis_lymphoprolif",
+    "order_loss_lymphoprolif_parasites",
+    "order_loss_lymphoprolif",
+    "order_synthesis_igg1_lymphoprolif",
     "ksyn_lymphoprolif",
     "k_loss_lymphoprolif",
-    "gamma5",
-    "gamma6",
-    "gamma7",
-    "gamma8",
+    "ksyn_igg1",
+    "k_loss_igg1",
+    "ksyn_igg2a",
+    "k_loss_igg2a",
     "igg1_0",
     "igg2a_0",
     "lymphoprolif0",
-    "parasites0"
+    "parasites0",
+    "k_loss_parasites"
   )
   units <- list(
     time = "week",
@@ -98,21 +99,21 @@ Langer_2012_leishmaniasis_mouse_qsp <- function() {
     # lymphocyte proliferation synthesis/loss, V5/V6 IgG1, V7/V8 IgG2a.
     # The paper reports no standard errors for any estimate.
     # ==================================================================
-    gamma1 <- 0.1688
+    ksyn_parasites <- 0.1688
     label("Parasite synthesis (multiplication) rate constant gamma1 (1/week)") # Eq 2, dX1/dt term 1
-    gamma2 <- 0.0432
+    k_loss_parasites <- 0.0432
     label("Parasite loss (degradation) rate constant gamma2 (1/week)") # Eq 2, dX1/dt term 2; Fig 6B legend '0.043'
     ksyn_lymphoprolif <- 7.7353
     label("Lymphocyte proliferation synthesis rate constant gamma3 (1/week)") # Eq 2, dX2/dt term 1
     k_loss_lymphoprolif <- 6.7737
     label("Lymphocyte proliferation loss rate constant gamma4 (1/week)") # Eq 2, dX2/dt term 2
-    gamma5 <- 6.7417
+    ksyn_igg1 <- 6.7417
     label("IgG1 synthesis rate constant gamma5 (1/week)") # Eq 2, dX3/dt term 1
-    gamma6 <- 8.3122
+    k_loss_igg1 <- 8.3122
     label("IgG1 loss rate constant gamma6 (1/week)") # Eq 2, dX3/dt term 2
-    gamma7 <- 4.3688
+    ksyn_igg2a <- 4.3688
     label("IgG2a synthesis rate constant gamma7 (1/week)") # Eq 2, dX4/dt term 1
-    gamma8 <- 5.7547
+    k_loss_igg2a <- 5.7547
     label("IgG2a loss rate constant gamma8 (1/week)") # Eq 2, dX4/dt term 2
 
     # ==================================================================
@@ -124,29 +125,29 @@ Langer_2012_leishmaniasis_mouse_qsp <- function() {
     label("Kinetic order of parasites on parasite synthesis V1 (unitless)") # Eq 2, X1^0.5334; Results '0.53'
     order_loss_parasites <- fixed(1)
     label("Kinetic order of parasites on parasite loss V2 (unitless)") # Methods 'Parameter estimation': set to 1
-    g3 <- 0.0463
+    order_loss_parasites_lymphoprolif <- 0.0463
     label("Kinetic order of lymphocyte proliferation on parasite loss V2 (unitless)") # Eq 2, X2^0.0463
-    g4 <- 0.081
+    order_loss_parasites_igg2a <- 0.081
     label("Kinetic order of IgG2a on parasite loss V2 (unitless)") # Eq 2, X4^0.081
-    g5 <- 1.4571
+    order_synthesis_lymphoprolif_parasites <- 1.4571
     label("Kinetic order of parasites on lymphocyte proliferation synthesis V3 (unitless)") # Eq 2, X1^1.4571
-    g6 <- 0.0227
+    order_synthesis_lymphoprolif <- 0.0227
     label("Kinetic order of lymphocyte proliferation on its own synthesis V3 (unitless)") # Eq 2, X2^0.0227; Fig 5 legend '0.022'
-    g7 <- 1.0049
+    order_loss_lymphoprolif_parasites <- 1.0049
     label("Kinetic order of parasites on lymphocyte proliferation loss V4 (unitless)") # Eq 2, X1^1.0049
-    g8 <- fixed(1)
+    order_loss_lymphoprolif <- fixed(1)
     label("Kinetic order of lymphocyte proliferation on its own loss V4 (unitless)") # Methods 'Parameter estimation': set to 1
-    g9 <- 1.8413
+    order_synthesis_igg1_lymphoprolif <- 1.8413
     label("Kinetic order of lymphocyte proliferation on IgG1 synthesis V5 (unitless)") # Eq 2, X2^1.8413
-    g10 <- -0.0456
+    order_synthesis_igg1_igg2a <- -0.0456
     label("Kinetic order of IgG2a on IgG1 synthesis V5, negative = inhibition (unitless)") # Eq 2, X4^-0.0456
-    g11 <- fixed(1)
+    order_loss_igg1 <- fixed(1)
     label("Kinetic order of IgG1 on its own loss V6 (unitless)") # Methods 'Parameter estimation': set to 1
-    g12 <- 1.9438
+    order_synthesis_igg2a_lymphoprolif <- 1.9438
     label("Kinetic order of lymphocyte proliferation on IgG2a synthesis V7 (unitless)") # Eq 2, X2^1.9438
-    g13 <- -0.19
+    order_synthesis_igg2a_igg1 <- -0.19
     label("Kinetic order of IgG1 on IgG2a synthesis V7, negative = inhibition (unitless)") # Eq 2, X3^-0.19
-    g14 <- fixed(1)
+    order_loss_igg2a <- fixed(1)
     label("Kinetic order of IgG2a on its own loss V8 (unitless)") # Methods 'Parameter estimation': set to 1
 
     # ==================================================================
@@ -175,14 +176,14 @@ Langer_2012_leishmaniasis_mouse_qsp <- function() {
     #   dX3/dt = gamma5*X2^g9*X4^g10   - gamma6*X3^g11
     #   dX4/dt = gamma7*X2^g12*X3^g13  - gamma8*X4^g14
     # ==================================================================
-    v1 <- gamma1 * parasites^order_synthesis_parasites
-    v2 <- gamma2 * parasites^order_loss_parasites * lymphoprolif^g3 * igg2a^g4
-    v3 <- ksyn_lymphoprolif * parasites^g5 * lymphoprolif^g6
-    v4 <- k_loss_lymphoprolif * parasites^g7 * lymphoprolif^g8
-    v5 <- gamma5 * lymphoprolif^g9 * igg2a^g10
-    v6 <- gamma6 * igg1^g11
-    v7 <- gamma7 * lymphoprolif^g12 * igg1^g13
-    v8 <- gamma8 * igg2a^g14
+    v1 <- ksyn_parasites * parasites^order_synthesis_parasites
+    v2 <- k_loss_parasites * parasites^order_loss_parasites * lymphoprolif^order_loss_parasites_lymphoprolif * igg2a^order_loss_parasites_igg2a
+    v3 <- ksyn_lymphoprolif * parasites^order_synthesis_lymphoprolif_parasites * lymphoprolif^order_synthesis_lymphoprolif
+    v4 <- k_loss_lymphoprolif * parasites^order_loss_lymphoprolif_parasites * lymphoprolif^order_loss_lymphoprolif
+    v5 <- ksyn_igg1 * lymphoprolif^order_synthesis_igg1_lymphoprolif * igg2a^order_synthesis_igg1_igg2a
+    v6 <- k_loss_igg1 * igg1^order_loss_igg1
+    v7 <- ksyn_igg2a * lymphoprolif^order_synthesis_igg2a_lymphoprolif * igg1^order_synthesis_igg2a_igg1
+    v8 <- k_loss_igg2a * igg2a^order_loss_igg2a
 
     d/dt(parasites) <- v1 - v2
     d/dt(lymphoprolif) <- v3 - v4

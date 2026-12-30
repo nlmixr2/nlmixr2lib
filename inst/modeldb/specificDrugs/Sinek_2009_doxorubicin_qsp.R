@@ -25,7 +25,17 @@ Sinek_2009_doxorubicin_qsp <- function() {
     sep = " "
   )
   vignette <- "Sinek_2009_tumor_cell_pkpd"
-  paper_specific_parameters <- c("k_repair_dna_bound", "k32", "nutrient", "sm", "sv", "texp")
+  paper_specific_parameters <- c(
+    "k_repair_dna_bound",
+    "k_dna_bound_cytosol",
+    "nutrient",
+    "sm",
+    "sv",
+    "texp",
+    "k_medium_cytosol",
+    "k_cytosol_medium",
+    "k_cytosol_dna_bound"
+  )
   units <- list(time = "min", dosing = "uM", concentration = "uM")
 
   # Intracellular drug-amount states (fmole/cell) and the DNA-bound AUC
@@ -87,13 +97,13 @@ Sinek_2009_doxorubicin_qsp <- function() {
     # data (Sinek 2009 Table 1, doxorubicin column); none was estimated from
     # individual subject data, so every parameter is fixed(). Rates are per
     # minute.
-    k12 <- fixed(5.40) # Table 1 'Drug uptake' k12 Dox = 5.40 min^-1 (refined vs DeGregorio 1986 uptake profiles)
+    k_medium_cytosol <- fixed(5.40) # Table 1 'Drug uptake' k12 Dox = 5.40 min^-1 (refined vs DeGregorio 1986 uptake profiles)
     label("Cell-membrane drug uptake rate k12 (1/min)")
-    k21 <- fixed(5.40) # Table 1 'Drug efflux' k21 Dox = 5.40 min^-1 (passive diffusion, k21 = k12)
+    k_cytosol_medium <- fixed(5.40) # Table 1 'Drug efflux' k21 Dox = 5.40 min^-1 (passive diffusion, k21 = k12)
     label("Cell-membrane drug efflux rate k21 (1/min)")
-    k23 <- fixed(8.02e5) # Table 1 'Drug-DNA binding' k23 Dox = 8.02e5 min^-1 (lambda23 = kon*sm = 4.2e8 fL/min, /Vc)
+    k_cytosol_dna_bound <- fixed(8.02e5) # Table 1 'Drug-DNA binding' k23 Dox = 8.02e5 min^-1 (lambda23 = kon*sm = 4.2e8 fL/min, /Vc)
     label("Drug-DNA binding rate k23 (1/min)")
-    k32 <- fixed(1.80e3) # Table 1 'Drug-DNA release' k32 Dox = 1.80e3 min^-1 (koff, Rizzo 1989)
+    k_dna_bound_cytosol <- fixed(1.80e3) # Table 1 'Drug-DNA release' k32 Dox = 1.80e3 min^-1 (koff, Rizzo 1989)
     label("Drug-DNA release (off) rate k32 (1/min)")
     k_repair_dna_bound <- fixed(0.0) # Table 1 'Drug-DNA repair' k3 Dox = 0.0 (no permanent removal of DNA-bound doxorubicin)
     label("Drug-DNA permanent removal (repair) rate k3 (1/min)")
@@ -134,14 +144,14 @@ Sinek_2009_doxorubicin_qsp <- function() {
     # requires 1e-6 * Vc (Vc in fL); the 1e-6*Vc form reproduces the paper's
     # reported monolayer references (doxorubicin DNA-bound:lysosomal ratio ~3
     # and IC50,mono ~0.175 uM) - see the validation vignette.
-    uptake <- k12 * (vcell * 1e-6) * s1
+    uptake <- k_medium_cytosol * (vcell * 1e-6) * s1
 
     # Cellular pharmacokinetics (Sinek 2009 Eq. 2, doxorubicin: all four
     # compartments). s2 = cytosolic, s3 = DNA-bound (saturable, capacity sm),
     # s4 = lysosomally sequestered drug.
-    d/dt(cytosol) <- uptake - k21 * cytosol + k32 * dna_bound -
-      k23 * cytosol * (1 - dna_bound / sm) + k_lysosome_cytosol * lysosome - k_cytosol_lysosome * cytosol
-    d/dt(dna_bound) <- k23 * cytosol * (1 - dna_bound / sm) - k32 * dna_bound - k_repair_dna_bound * dna_bound
+    d/dt(cytosol) <- uptake - k_cytosol_medium * cytosol + k_dna_bound_cytosol * dna_bound -
+      k_cytosol_dna_bound * cytosol * (1 - dna_bound / sm) + k_lysosome_cytosol * lysosome - k_cytosol_lysosome * cytosol
+    d/dt(dna_bound) <- k_cytosol_dna_bound * cytosol * (1 - dna_bound / sm) - k_dna_bound_cytosol * dna_bound - k_repair_dna_bound * dna_bound
     d/dt(lysosome) <- k_cytosol_lysosome * cytosol - k_lysosome_cytosol * lysosome
 
     # DNA-bound drug-time product x (AUC of DNA-bound drug, fmole*min); drives

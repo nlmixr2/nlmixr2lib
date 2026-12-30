@@ -205,8 +205,8 @@ Landersdorfer_2012_vildagliptin_qsp <- function() {
     # --- Glucose ---
     lrbase_glc   <- log(133)    ; label("Baseline plasma glucose B_glc (mg/dL)")                                # Table 1: B_glc = 133 (BSV 21%, SE 6%)
     lkout_glc <- log(0.334)  ; label("First-order glucose elimination rate constant k_out_glc (1/h)")         # Table 1: k_out_glc = 0.334 (BSV 85%, SE 21%)
-    ls5       <- log(0.584)  ; label("Stimulation of glucose utilization by insulin S5; printed as l mIU-1 (mL/mIU)")  # Table 1: S5 = 0.584 (BSV 150%, SE 43%). Table 1 prints "l mIU-1" but the prefix is a typeset loss: Figure 7B plots ST_ins = S5*[1+S4*(Cglp-Bglp)] on a 0-0.009 axis, and at baseline GLP-1 ST_ins reduces to S5 exactly, so S5 = 5.84e-4 L/mIU = 0.584 mL/mIU. The printed 0.584 L/mIU is 640x above the top of the paper's own axis. Converted explicitly in model(). See vignette Errata.
-    ls4       <- log(1.90)   ; label("Amplification of insulin-dependent glucose utilization by GLP-1 S4 (L/pmol)")    # Table 1: S4 = 1.90 (BSV 46%, SE 9%)
+    lslope_insulin_glucose       <- log(0.584)  ; label("Stimulation of glucose utilization by insulin S5; printed as l mIU-1 (mL/mIU)")  # Table 1: S5 = 0.584 (BSV 150%, SE 43%). Table 1 prints "l mIU-1" but the prefix is a typeset loss: Figure 7B plots ST_ins = S5*[1+S4*(Cglp-Bglp)] on a 0-0.009 axis, and at baseline GLP-1 ST_ins reduces to S5 exactly, so S5 = 5.84e-4 L/mIU = 0.584 mL/mIU. The printed 0.584 L/mIU is 640x above the top of the paper's own axis. Converted explicitly in model(). See vignette Errata.
+    lslope_glp1_insulin_glucose       <- log(1.90)   ; label("Amplification of insulin-dependent glucose utilization by GLP-1 S4 (L/pmol)")    # Table 1: S4 = 1.90 (BSV 46%, SE 9%)
 
     # V_glc is required by the glucose ODE but is reported NOWHERE in the
     # paper, the companion article, or any supplement -- the Methods define
@@ -224,7 +224,7 @@ Landersdorfer_2012_vildagliptin_qsp <- function() {
     lrbase_ins   <- log(9.75)   ; label("Baseline plasma insulin B_ins (mIU/L)")                                 # Table 1: B_ins = 9.75 (BSV 80%, SE 24%)
     lkout_ins <- log(14.0)   ; label("First-order insulin elimination rate constant k_out_ins (1/h)")          # Table 1: k_out_ins = 14.0 (BSV 98%, SE 31%)
     lslope_glucose_insulin       <- log(0.0185) ; label("Stimulation of insulin secretion by glucose S3 (dL/mg)")                 # Table 1: S3 = 0.0185 (BSV 135%, SE 41%)
-    ls2       <- log(0.0701) ; label("Amplification of glucose-dependent insulin secretion by GLP-1 S2 (L/pmol)")  # Table 1: S2 = 0.0701 (BSV 188%, SE 55%)
+    lslope_glp1_glucose_insulin       <- log(0.0701) ; label("Amplification of glucose-dependent insulin secretion by GLP-1 S2 (L/pmol)")  # Table 1: S2 = 0.0701 (BSV 188%, SE 55%)
 
     # =================================================================
     # Between-subject variability. Diagonal only.
@@ -268,13 +268,13 @@ Landersdorfer_2012_vildagliptin_qsp <- function() {
 
     etalrbase_glc   ~ 0.0441         # Table 1: BSV B_glc 21%
     etalkout_glc ~ 0.7225         # Table 1: BSV k_out_glc 85%
-    etals5       ~ 2.2500         # Table 1: BSV S5 150%
-    etals4       ~ 0.2116         # Table 1: BSV S4 46%
+    etalslope_insulin_glucose       ~ 2.2500         # Table 1: BSV S5 150%
+    etalslope_glp1_insulin_glucose       ~ 0.2116         # Table 1: BSV S4 46%
 
     etalrbase_ins   ~ 0.6400         # Table 1: BSV B_ins 80%
     etalkout_ins ~ 0.9604         # Table 1: BSV k_out_ins 98%
     etalslope_glucose_insulin       ~ 1.8225         # Table 1: BSV S3 135%
-    etals2       ~ 3.5344         # Table 1: BSV S2 188%
+    etalslope_glp1_glucose_insulin       ~ 3.5344         # Table 1: BSV S2 188%
 
     # =================================================================
     # Residual error. Both papers used a combined additive plus
@@ -346,14 +346,14 @@ Landersdorfer_2012_vildagliptin_qsp <- function() {
 
     bl_glc   <- exp(lrbase_glc   + etalrbase_glc)
     kout_glc <- exp(lkout_glc + etalkout_glc)
-    s5       <- exp(ls5       + etals5)
-    s4       <- exp(ls4       + etals4)
+    slope_insulin_glucose       <- exp(lslope_insulin_glucose       + etalslope_insulin_glucose)
+    slope_glp1_insulin_glucose       <- exp(lslope_glp1_insulin_glucose       + etalslope_glp1_insulin_glucose)
     v_glc    <- exp(lv_glc)
 
     bl_ins   <- exp(lrbase_ins   + etalrbase_ins)
     kout_ins <- exp(lkout_ins + etalkout_ins)
     slope_glucose_insulin       <- exp(lslope_glucose_insulin       + etalslope_glucose_insulin)
-    s2       <- exp(ls2       + etals2)
+    slope_glp1_glucose_insulin       <- exp(lslope_glp1_glucose_insulin       + etalslope_glp1_glucose_insulin)
 
     # -----------------------------------------------------------------
     # Vildagliptin TMDD PK and DPP-4 activity (companion article).
@@ -427,8 +427,8 @@ Landersdorfer_2012_vildagliptin_qsp <- function() {
     #   ST_glc = S3 * [1 + S2 * (C_glp - B_glp)]     pancreatic glucose sensitivity
     # ST_ins carries the mL/mIU -> L/mIU conversion discussed above.
     # -----------------------------------------------------------------
-    st_ins <- (s5 / ml_per_l) * (1 + s4 * (glp1 - bl_glp))
-    st_glc <- slope_glucose_insulin * (1 + s2 * (glp1 - bl_glp))
+    st_ins <- (slope_insulin_glucose / ml_per_l) * (1 + slope_glp1_insulin_glucose * (glp1 - bl_glp))
+    st_glc <- slope_glucose_insulin * (1 + slope_glp1_glucose_insulin * (glp1 - bl_glp))
 
     kin_glc <- bl_glc * kout_glc
     kin_ins <- bl_ins * kout_ins

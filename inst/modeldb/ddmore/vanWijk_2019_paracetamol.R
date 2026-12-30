@@ -91,9 +91,9 @@ vanWijk_2019_paracetamol <- function() {
     # vignette's Assumptions and deviations section records this as a
     # checkModelConventions() deviation.
     lkel <- log(0.0193) ; label("First-order elimination rate constant K25 at AGE_DPF = 3 dpf (1/min)")          # DDMODEL00000294 .lst FINAL THETA(1) = 1.93E-02
-    lk12 <- log(0.289)  ; label("Zero-order absorption rate K12 at AGE_DPF = 3 dpf; pmol/min per unit depot (1/min)")    # DDMODEL00000294 .lst FINAL THETA(2) = 2.89E-01
+    lka <- log(0.289)  ; label("Zero-order absorption rate K12 at AGE_DPF = 3 dpf; pmol/min per unit depot (1/min)")    # DDMODEL00000294 .lst FINAL THETA(2) = 2.89E-01
 
-    cov_age_dpf_k12 <- 1.06  ; label("Fractional change in K12 at AGE_DPF > 3 dpf; unitless step; K12 at >= 4 dpf is K12_3 * (1 + cov_age_dpf_k12) (unitless)")  # DDMODEL00000294 .lst FINAL THETA(3) = 1.06E+00
+    cov_age_dpf_ka <- 1.06  ; label("Fractional change in K12 at AGE_DPF > 3 dpf; unitless step; K12 at >= 4 dpf is K12_3 * (1 + cov_age_dpf_k12) (unitless)")  # DDMODEL00000294 .lst FINAL THETA(3) = 1.06E+00
     cov_age_dpf_kel <- 0.174 ; label("Per-day fractional increase in K25; K25(age) = K25_3 * (1 + cov_age_dpf_k25)^(AGE_DPF - 3) (unitless)")          # DDMODEL00000294 .lst FINAL THETA(4) = 1.74E-01
 
     # Inter-individual variability. The .mod declared $OMEGA 0 FIX
@@ -121,7 +121,7 @@ vanWijk_2019_paracetamol <- function() {
     # which translates verbatim below. The (AGE_DPF > 3) indicator is
     # used as a (0/1) multiplier on the cov_age_dpf_k12 step.
     age_step  <- (AGE_DPF > 3)
-    k12 <- exp(lk12) * (1 + cov_age_dpf_k12 * age_step)
+    ka <- exp(lka) * (1 + cov_age_dpf_ka * age_step)
     kel <- exp(lkel) * (1 + cov_age_dpf_kel)^(AGE_DPF - 3)
 
     # ODE system. The medium reservoir is held at constant amount via
@@ -133,7 +133,7 @@ vanWijk_2019_paracetamol <- function() {
     # dosing record; users simulating from this model should preserve
     # AMT = 1 unless they intend to rescale the bath exposure.
     d/dt(depot)   <- 0
-    d/dt(central) <- k12 * depot - kel * central
+    d/dt(central) <- ka * depot - kel * central
 
     # Observation. In van Wijk 2019 DV is reported as pmol/larva
     # (amount per larva), with no explicit larval volume in the model

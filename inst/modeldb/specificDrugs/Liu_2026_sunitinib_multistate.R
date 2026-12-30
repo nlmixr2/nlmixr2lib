@@ -40,11 +40,16 @@ Liu_2026_sunitinib_multistate <- function() {
   )
   paper_specific_parameters <- c(
     "lk_s_disc_other",
-    "lk46",
-    "lscale12",
-    "lshape12",
+    "lk_s_disc_s_death",
+    "lscale_s_stable_s_response",
+    "lshape_s_stable_s_response",
     "lk_s_response_s_progression",
-    "lk_s_response_s_disc_ae"
+    "lk_s_response_s_disc_ae",
+    "lk_s_stable_s_progression",
+    "lk_s_stable_s_disc_ae",
+    "cov_ecog_ge1_k_s_stable_s_progression",
+    "cov_tdiag_gt1y_k_s_stable_s_progression",
+    "cov_tdiag_gt1y_k_s_progression_s_death"
   )
 
   units <- list(
@@ -221,41 +226,41 @@ Liu_2026_sunitinib_multistate <- function() {
     # Hazards on a WEEK time axis (Table S4 'Baseline transitions (week^-1)').
     # Baseline values correspond to HB 130 g/L, ALB 41 g/L, AGE 57 years,
     # ECOG 0 and time since diagnosis <= 1 year (footnote 2).
-    lscale12 <- log(0.0471)
+    lscale_s_stable_s_response <- log(0.0471)
     label("Log Weibull scale of the hazard stable -> response (1/week)") # Table S4 lambda12 scale 0.0471 (RSE 13.4%)
-    lshape12 <- log(0.844)
+    lshape_s_stable_s_response <- log(0.844)
     label("Log Weibull shape of the hazard stable -> response, time since the first dose (unitless)") # Table S4 'Time since treatment initiation on lambda12' 0.844 (RSE 11.5%)
-    lk13 <- log(0.00725)
+    lk_s_stable_s_progression <- log(0.00725)
     label("Log hazard stable -> progression lambda13 (1/week)") # Table S4 lambda13 0.00725 (RSE 30.5%)
     lk_s_response_s_progression <- log(0.0171)
     label("Log hazard response -> progression lambda23 (1/week)") # Table S4 lambda23 0.0171 (RSE 13.5%)
-    lk14 <- log(0.00758)
+    lk_s_stable_s_disc_ae <- log(0.00758)
     label("Log hazard stable -> discontinuation due to AEs lambda14 (1/week)") # Table S4 lambda14 0.00758 (RSE 25.7%)
     lk_s_response_s_disc_ae <- log(0.000758)
     label("Log hazard response -> discontinuation due to AEs lambda24 (1/week)") # Table S4 lambda24 0.000758 (RSE 57.7%)
     lk_s_disc_other <- log(0.00131)
     label("Log hazard stable or response -> discontinuation for other reasons, lambda15 = lambda25 (1/week)") # Table S4 lambda15 0.00131 (RSE 37.2%); lambda25 merged (footnote c)
-    lscale36 <- log(0.0340)
+    lscale_s_progression_s_death <- log(0.0340)
     label("Log log-logistic scale of the hazard progression -> death (1/week)") # Table S4 lambda36 0.0340 (RSE 39.5%)
-    lshape36 <- log(0.930)
+    lshape_s_progression_s_death <- log(0.930)
     label("Log log-logistic shape of the hazard progression -> death, time to progression (unitless)") # Table S4 'Time to Prog. on lambda36' 0.930 (RSE 2.8%)
-    lk46 <- log(0.0267)
+    lk_s_disc_s_death <- log(0.0267)
     label("Log hazard discontinuation (AEs or other) -> death, lambda46 = lambda56 (1/week)") # Table S4 lambda46 0.0267 (RSE 22.4%); lambda56 merged (footnote e)
 
     # Covariate effects (Table S4 'Covariate effects').
-    cov_alb_k13 <- -0.165
+    cov_alb_k_s_stable_s_progression <- -0.165
     label("Log-hazard coefficient of (ALB - 41) on stable -> progression (1/(g/L))") # Table S4 ALB on lambda13 -0.165 (RSE 12.4%)
-    cov_hgb_k13 <- -0.0255
+    cov_hgb_k_s_stable_s_progression <- -0.0255
     label("Log-hazard coefficient of (HB - 130) on stable -> progression (1/(g/L))") # Table S4 HB on lambda13 -0.0255 (RSE 32.4%)
-    cov_age_k13 <- -0.0892
+    cov_age_k_s_stable_s_progression <- -0.0892
     label("Log-hazard coefficient of (AGE - 57) on stable -> progression (1/year)") # Table S4 AGE on lambda13 -0.0892 (RSE 13.9%)
-    cov_ecog_ge1_k13 <- log(1.48)
+    cov_ecog_ge1_k_s_stable_s_progression <- log(1.48)
     label("Log hazard ratio of ECOG >= 1 vs 0 on stable -> progression (unitless)") # Table S4 ECOG on lambda13 HR 1.48 (RSE 29.3%)
-    cov_tdiag_gt1y_k13 <- log(0.950)
+    cov_tdiag_gt1y_k_s_stable_s_progression <- log(0.950)
     label("Log hazard ratio of time since diagnosis > 1 year on stable -> progression (unitless)") # Table S4 TDIAG on lambda13 HR 0.950 (RSE 31.8%)
-    cov_alb_k36 <- -0.0731
+    cov_alb_k_s_progression_s_death <- -0.0731
     label("Log-hazard coefficient of (ALB - 41) on progression -> death (1/(g/L))") # Table S4 ALB on lambda36 -0.0731 (RSE 39.5%)
-    cov_tdiag_gt1y_k36 <- log(0.678)
+    cov_tdiag_gt1y_k_s_progression_s_death <- log(0.678)
     label("Log hazard ratio of time since diagnosis > 1 year on progression -> death (unitless)") # Table S4 TDIAG on lambda36 HR 0.678 (RSE 26.7%)
 
     # Stable -> death and response -> death fixed to the age-specific natural
@@ -279,54 +284,54 @@ Liu_2026_sunitinib_multistate <- function() {
   model({
     # Covariate terms (Table S4 footnote 2 reference values).
     tdiag_gt1y <- T_DIAG_CANCER > 365.25
-    cov13 <- exp(cov_alb_k13 * (ALB - 41) + cov_hgb_k13 * (HGB - 130) + cov_age_k13 * (AGE - 57) +
-      cov_ecog_ge1_k13 * ECOG_GE1 + cov_tdiag_gt1y_k13 * tdiag_gt1y)
-    cov36 <- exp(cov_alb_k36 * (ALB - 41) + cov_tdiag_gt1y_k36 * tdiag_gt1y)
+    coveff_s_stable_s_progression <- exp(cov_alb_k_s_stable_s_progression * (ALB - 41) + cov_hgb_k_s_stable_s_progression * (HGB - 130) + cov_age_k_s_stable_s_progression * (AGE - 57) +
+      cov_ecog_ge1_k_s_stable_s_progression * ECOG_GE1 + cov_tdiag_gt1y_k_s_stable_s_progression * tdiag_gt1y)
+    coveff_s_progression_s_death <- exp(cov_alb_k_s_progression_s_death * (ALB - 41) + cov_tdiag_gt1y_k_s_progression_s_death * tdiag_gt1y)
 
     # Weibull hazard in time since the first dose (Supplementary S3):
     # lambda(t) = scale * shape * (scale * t)^(shape - 1). With shape < 1 the
     # hazard is infinite at t = 0 although its integral is finite; the 1e-16
     # offset keeps the ODE right-hand side finite there.
-    scale12 <- exp(lscale12)
-    shape12 <- exp(lshape12)
-    k12 <- scale12 * shape12 * (scale12 * (t + 1e-16))^(shape12 - 1)
+    scale_s_stable_s_response <- exp(lscale_s_stable_s_response)
+    shape_s_stable_s_response <- exp(lshape_s_stable_s_response)
+    k12 <- scale_s_stable_s_response * shape_s_stable_s_response * (scale_s_stable_s_response * (t + 1e-16))^(shape_s_stable_s_response - 1)
 
     # Log-logistic hazard in the time to progression, in the same rate
     # parameterisation as the Weibull:
     # lambda36 = scale * shape * (scale * TTP)^(shape - 1) / (1 + (scale * TTP)^shape).
-    scale36 <- exp(lscale36)
-    shape36 <- exp(lshape36)
-    ttp36 <- T_PROGRESSION + 1e-16
-    k36 <- scale36 * shape36 * (scale36 * ttp36)^(shape36 - 1) /
-      (1 + (scale36 * ttp36)^shape36) * cov36
+    scale_s_progression_s_death <- exp(lscale_s_progression_s_death)
+    shape_s_progression_s_death <- exp(lshape_s_progression_s_death)
+    ttp_s_progression_s_death <- T_PROGRESSION + 1e-16
+    k_s_progression_s_death <- scale_s_progression_s_death * shape_s_progression_s_death * (scale_s_progression_s_death * ttp_s_progression_s_death)^(shape_s_progression_s_death - 1) /
+      (1 + (scale_s_progression_s_death * ttp_s_progression_s_death)^shape_s_progression_s_death) * coveff_s_progression_s_death
 
-    k13 <- exp(lk13) * cov13
+    k_s_stable_s_progression <- exp(lk_s_stable_s_progression) * coveff_s_stable_s_progression
     k_s_response_s_progression <- exp(lk_s_response_s_progression)
-    k14 <- exp(lk14)
+    k_s_stable_s_disc_ae <- exp(lk_s_stable_s_disc_ae)
     k_s_response_s_disc_ae <- exp(lk_s_response_s_disc_ae)
     k_s_disc_other <- exp(lk_s_disc_other)
-    k25 <- k_s_disc_other
-    k46 <- exp(lk46)
-    k56 <- k46
+    k_s_response_s_disc_other <- k_s_disc_other
+    k_s_disc_s_death <- exp(lk_s_disc_s_death)
+    k_s_disc_other_s_death <- k_s_disc_s_death
 
     # Background mortality at baseline age, per year -> per week.
     gmHazYear <- gm_c + gm_alpha * exp(gm_beta * (AGE - 30))
-    k16 <- gmHazYear / 52.1429
-    k26 <- k16
+    k_s_stable_s_death <- gmHazYear / 52.1429
+    k_s_response_s_death <- k_s_stable_s_death
 
     # Supplementary S3 state equations; all patients start in stable disease.
-    d/dt(s_stable) <- -s_stable * (k12 + k13 + k14 + k_s_disc_other + k16)
+    d/dt(s_stable) <- -s_stable * (k12 + k_s_stable_s_progression + k_s_stable_s_disc_ae + k_s_disc_other + k_s_stable_s_death)
     s_stable(0) <- 1
-    d/dt(s_response) <- s_stable * k12 - s_response * (k_s_response_s_progression + k_s_response_s_disc_ae + k25 + k26)
+    d/dt(s_response) <- s_stable * k12 - s_response * (k_s_response_s_progression + k_s_response_s_disc_ae + k_s_response_s_disc_other + k_s_response_s_death)
     s_response(0) <- 0
-    d/dt(s_progression) <- s_stable * k13 + s_response * k_s_response_s_progression - s_progression * k36
+    d/dt(s_progression) <- s_stable * k_s_stable_s_progression + s_response * k_s_response_s_progression - s_progression * k_s_progression_s_death
     s_progression(0) <- 0
-    d/dt(s_disc_ae) <- s_stable * k14 + s_response * k_s_response_s_disc_ae - s_disc_ae * k46
+    d/dt(s_disc_ae) <- s_stable * k_s_stable_s_disc_ae + s_response * k_s_response_s_disc_ae - s_disc_ae * k_s_disc_s_death
     s_disc_ae(0) <- 0
-    d/dt(s_disc_other) <- s_stable * k_s_disc_other + s_response * k25 - s_disc_other * k56
+    d/dt(s_disc_other) <- s_stable * k_s_disc_other + s_response * k_s_response_s_disc_other - s_disc_other * k_s_disc_other_s_death
     s_disc_other(0) <- 0
-    d/dt(s_death) <- s_stable * k16 + s_response * k26 + s_progression * k36 +
-      s_disc_ae * k46 + s_disc_other * k56
+    d/dt(s_death) <- s_stable * k_s_stable_s_death + s_response * k_s_response_s_death + s_progression * k_s_progression_s_death +
+      s_disc_ae * k_s_disc_s_death + s_disc_other * k_s_disc_other_s_death
     s_death(0) <- 0
 
     # State-occupancy probabilities. For fitting, the source likelihood resets

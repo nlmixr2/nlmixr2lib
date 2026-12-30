@@ -55,10 +55,7 @@ Mann_2022_respiratory_physiology <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c(
-    "pow_wakefulness_metabolism",
-    "rbase_wakefulness_drive"
-  )
+  paper_specific_parameters <- c("pow_wakefulness_metabolism", "rbase_wakefulness_drive")
 
   compartmentData <- list(
     palv_co2 = list(
@@ -255,13 +252,13 @@ Mann_2022_respiratory_physiology <- function() {
     # implemented as paired parameters selected by OPIOID_PATIENT_TYPE
     # at runtime.
 
-    p1_naive    <- fixed(2.875)
+    pow_opioid_chemoreflex_naive    <- fixed(2.875)
     label("Chemoreflex-drive sensitivity exponent P1 in opioid-naive subjects (unitless)")  # FDA simulateToGetOD_IM.R line 188: P1 = 2.5 * 1.15 = 2.875 (naive)
-    p1_chronic  <- fixed(4.22625)
+    pow_opioid_chemoreflex_chronic  <- fixed(4.22625)
     label("Chemoreflex-drive sensitivity exponent P1 in chronic opioid users (unitless)")    # FDA simulateToGetOD_IM.R line 191: P1 = 2.5 * 1.47 * 1.15 = 4.22625 (chronic)
-    p3_naive    <- fixed(0.9)
+    pow_opioid_wakefulness_naive    <- fixed(0.9)
     label("Wakefulness-drive sensitivity exponent P3 in opioid-naive subjects (unitless)")   # FDA simulateToGetOD_IM.R line 189: P3 = 0.9 (naive)
-    p3_chronic  <- fixed(1.323)
+    pow_opioid_wakefulness_chronic  <- fixed(1.323)
     label("Wakefulness-drive sensitivity exponent P3 in chronic opioid users (unitless)")    # FDA simulateToGetOD_IM.R line 191: P3 = 0.9 * 1.47 = 1.323 (chronic)
     pow_wakefulness_metabolism          <- fixed(0.06319)
     label("Metabolism scaling exponent P2; both patient types (unitless)")                   # FDA simulateToGetOD_IM.R line 186: P2 = 0.06319
@@ -440,15 +437,15 @@ Mann_2022_respiratory_physiology <- function() {
   model({
     # ===== Per-patient-type sensitivity exponents =====
     # OPIOID_PATIENT_TYPE = 0 -> opioid-naive; = 1 -> chronic opioid user.
-    p1 <- (1 - OPIOID_PATIENT_TYPE) * p1_naive + OPIOID_PATIENT_TYPE * p1_chronic
-    p3 <- (1 - OPIOID_PATIENT_TYPE) * p3_naive + OPIOID_PATIENT_TYPE * p3_chronic
+    pow_opioid_chemoreflex <- (1 - OPIOID_PATIENT_TYPE) * pow_opioid_chemoreflex_naive + OPIOID_PATIENT_TYPE * pow_opioid_chemoreflex_chronic
+    pow_opioid_wakefulness <- (1 - OPIOID_PATIENT_TYPE) * pow_opioid_wakefulness_naive + OPIOID_PATIENT_TYPE * pow_opioid_wakefulness_chronic
 
     # Opioid-driven reductions on the three ventilatory drives.
     # P3 acts on the wakefulness drive (FDA delaymymod.c line 274: Kf = Wmax*pow(CAR, P3)).
     # P1 acts on both the peripheral and central chemoreflex drives
     # (FDA delaymymod.c lines 511, 517: AV1 = AV2 = 1 - CAR^P1).
-    kf  <- wmax_drive * (CAR_OPIOID + 1e-12)^p3
-    av1 <- 1 - (CAR_OPIOID + 1e-12)^p1
+    kf  <- wmax_drive * (CAR_OPIOID + 1e-12)^pow_opioid_wakefulness
+    av1 <- 1 - (CAR_OPIOID + 1e-12)^pow_opioid_chemoreflex
     av2 <- av1
     # The (CAR_OPIOID + 1e-12)^p3 / ^p1 guards against 0^p3 evaluating
     # to NaN when CAR_OPIOID is identically zero during initial conditions.

@@ -25,7 +25,14 @@ Sinek_2009_cisplatin_qsp <- function() {
     sep = " "
   )
   vignette <- "Sinek_2009_tumor_cell_pkpd"
-  paper_specific_parameters <- c("k_repair_dna_bound", "sv", "texp")
+  paper_specific_parameters <- c(
+    "k_repair_dna_bound",
+    "sv",
+    "texp",
+    "k_medium_cytosol",
+    "k_cytosol_medium",
+    "k_cytosol_dna_bound"
+  )
   units <- list(time = "min", dosing = "uM", concentration = "uM")
 
   # Intracellular drug-amount states (fmole/cell) and the DNA-bound AUC
@@ -80,11 +87,11 @@ Sinek_2009_cisplatin_qsp <- function() {
     # data (Sinek 2009 Table 1, cisplatin column); none was estimated from
     # individual subject data, so every parameter is fixed(). Rates are per
     # minute.
-    k12 <- fixed(0.054) # Table 1 'Drug uptake' k12 Cis = 0.054 min^-1 (Troger 1997 CAL-27 uptake fit)
+    k_medium_cytosol <- fixed(0.054) # Table 1 'Drug uptake' k12 Cis = 0.054 min^-1 (Troger 1997 CAL-27 uptake fit)
     label("Cell-membrane drug uptake rate k12 (1/min)")
-    k21 <- fixed(1.56e-3) # Table 1 'Drug efflux' k21 Cis = 1.56e-3 min^-1 (asymmetry may reflect CTR1-mediated influx)
+    k_cytosol_medium <- fixed(1.56e-3) # Table 1 'Drug efflux' k21 Cis = 1.56e-3 min^-1 (asymmetry may reflect CTR1-mediated influx)
     label("Cell-membrane drug efflux rate k21 (1/min)")
-    k23 <- fixed(3.82e-4) # Table 1 'Drug-DNA binding' k23 Cis = 3.82e-4 min^-1 (bootstrap from Sadowitz 2002 adducts, refined on Troger data)
+    k_cytosol_dna_bound <- fixed(3.82e-4) # Table 1 'Drug-DNA binding' k23 Cis = 3.82e-4 min^-1 (bootstrap from Sadowitz 2002 adducts, refined on Troger data)
     label("Drug-DNA binding rate k23 (1/min)")
     k_repair_dna_bound <- fixed(0.015) # Table 1 'Drug-DNA repair' k3 Cis = 0.015 min^-1 (adduct repair, Sadowitz 2002 exponential decline)
     label("Drug-DNA repair rate k3 (1/min)")
@@ -115,14 +122,14 @@ Sinek_2009_cisplatin_qsp <- function() {
     # requires 1e-6 * Vc (Vc in fL); the 1e-6*Vc form reproduces the paper's
     # reported monolayer reference (cisplatin IC50,mono = 7.05 uM) - see the
     # validation vignette.
-    uptake <- k12 * (vcell * 1e-6) * s1
+    uptake <- k_medium_cytosol * (vcell * 1e-6) * s1
 
     # Cellular pharmacokinetics (Sinek 2009 Eq. 2, cisplatin: three
     # compartments; k32 = k24 = k42 = 0 and sm -> infinity, so DNA binding is
     # non-saturable and there is no release off-rate or lysosomal pool).
     # s2 = cytosolic, s3 = DNA-bound drug.
-    d/dt(cytosol) <- uptake - k21 * cytosol - k23 * cytosol
-    d/dt(dna_bound) <- k23 * cytosol - k_repair_dna_bound * dna_bound
+    d/dt(cytosol) <- uptake - k_cytosol_medium * cytosol - k_cytosol_dna_bound * cytosol
+    d/dt(dna_bound) <- k_cytosol_dna_bound * cytosol - k_repair_dna_bound * dna_bound
 
     # DNA-bound drug-time product x (AUC of DNA-bound drug, fmole*min); drives
     # the pharmacodynamic effect.

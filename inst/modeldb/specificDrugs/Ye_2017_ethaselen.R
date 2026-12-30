@@ -36,7 +36,7 @@ Ye_2017_ethaselen <- function() {
   paper_specific_compartments <- c("trxr", "trxr_ctrl", "tumor_volume")
   paper_specific_parameters <- c(
     "lkgrow_exponential",
-    "llambda1"
+    "lkgrow_linear"
   )
 
   units <- list(
@@ -133,7 +133,7 @@ Ye_2017_ethaselen <- function() {
     # lambda1 = 321 mm^3/day (RSE 11.5%, IIV CV 32.7%).
     lkgrow_exponential <- log(0.704)
     label("Exponential growth rate constant lambda0 (1/day)")             # Ye 2017 Table 1, lambda0 = 0.704 (RSE 31.4%)
-    llambda1 <- log(321)
+    lkgrow_linear <- log(321)
     label("Linear growth rate constant lambda1 (mm^3/day)")               # Ye 2017 Table 1, lambda1 = 321 (RSE 11.5%)
 
     # ---- Initial tumor volume --------------------------------------------
@@ -157,7 +157,7 @@ Ye_2017_ethaselen <- function() {
     # omega^2 = log(CV^2 + 1).
     etalkin         ~ 0.01526  # log(0.124^2 + 1); CV = 12.4% (Kin)
     etalrbase       ~ 0.00917  # log(0.096^2 + 1); CV = 9.6%  (Base)
-    etallambda1     ~ log(1 + 0.327^2)  # CV = 32.7% (lambda1)
+    etalkgrow_linear     ~ log(1 + 0.327^2)  # CV = 32.7% (lambda1)
     etalrbase_tumor ~ 0.01996  # log(0.142^2 + 1); CV = 14.2% (W)
     etalec50        ~ 0.03657  # log(0.193^2 + 1); CV = 19.3% (EC50)
 
@@ -186,7 +186,7 @@ Ye_2017_ethaselen <- function() {
     sc50         <- exp(lsc50)
     hill         <- exp(lhill)
     kgrow_exponential      <- exp(lkgrow_exponential)
-    lambda1      <- exp(llambda1 + etallambda1)
+    kgrow_linear      <- exp(lkgrow_linear + etalkgrow_linear)
     rbase_tumor  <- exp(lrbase_tumor + etalrbase_tumor)
     emax         <- exp(lemax)
     ec50         <- exp(lec50 + etalec50)
@@ -202,8 +202,8 @@ Ye_2017_ethaselen <- function() {
     # is the natural (undisturbed) tumor growth rate. Used both inside
     # the Kin amplification term (linear correction by tumor growth)
     # and as the production half of the treated-tumor ODE.
-    growth_rate_natural <- (2.0 * kgrow_exponential * lambda1 * tumor_volume) /
-                           (lambda1 + 2.0 * kgrow_exponential * tumor_volume)
+    growth_rate_natural <- (2.0 * kgrow_exponential * kgrow_linear * tumor_volume) /
+                           (kgrow_linear + 2.0 * kgrow_exponential * tumor_volume)
 
     # ---- Kin amplified by natural tumor growth rate (paper text) ---------
     # The paper states "the total TrxR generation rates were affected by

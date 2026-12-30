@@ -508,7 +508,7 @@ Sommariva_2023_dabrafenib_trametinib_qsp <- function() {
     "c149r",
     "c14f",
     "c14r",
-    "k_rp_sh_rp_shp",
+    "c15",
     "c150",
     "c151f",
     "c151r",
@@ -3814,7 +3814,7 @@ Sommariva_2023_dabrafenib_trametinib_qsp <- function() {
     c13r <- fixed(0.0001); label("CR-CRN rate constant c13r for G_S <-> Grb + SOS (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 18
     c14f <- fixed(0.09); label("CR-CRN rate constant c14f for RP + Shc <-> RP_Sh (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 19
     c14r <- fixed(0.6); label("CR-CRN rate constant c14r for RP + Shc <-> RP_Sh (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 20
-    k_rp_sh_rp_shp <- fixed(6); label("CR-CRN rate constant c15 for RP_Sh -> RP_ShP (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 21
+    c15 <- fixed(6); label("CR-CRN rate constant c15 for RP_Sh -> RP_ShP (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 21
     c16f <- fixed(0.3); label("CR-CRN rate constant c16f for RP_ShP <-> ShP + RP (1/s)") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 22
     c16r <- fixed(0.0009); label("CR-CRN rate constant c16r for RP_ShP <-> ShP + RP (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 23
     c17f <- fixed(0.003); label("CR-CRN rate constant c17f for RP_ShP + Grb <-> RP_ShP_G (1/(nM*s))") # CRC_CRN_nodrug_complete.mat CMIM.rates idx 24
@@ -4762,7 +4762,7 @@ Sommariva_2023_dabrafenib_trametinib_qsp <- function() {
     v_18 <- c13r * Grb * SOS
     v_19 <- c14f * RP * Shc
     v_20 <- c14r * RP_Sh
-    v_21 <- k_rp_sh_rp_shp * RP_Sh
+    v_21 <- c15 * RP_Sh
     v_22 <- c16f * RP_ShP
     v_23 <- c16r * ShP * RP
     v_24 <- c17f * RP_ShP * Grb

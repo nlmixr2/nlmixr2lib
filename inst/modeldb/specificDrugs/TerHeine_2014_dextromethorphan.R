@@ -168,13 +168,13 @@ TerHeine_2014_dextromethorphan <- function() {
     lk_central_3mm_peripheral1_3mm <- log(1.11)
     label("3-methoxymorphinan central -> peripheral rate constant k57 (1/h)")
     # Table 2: k57 = 1.11 1/h, RSE 19.5%
-    lk75 <- log(0.0815)
+    lk_peripheral1_3mm_central_3mm <- log(0.0815)
     label("3-methoxymorphinan peripheral -> central rate constant k75 (1/h)")
     # Table 2: k75 = 0.0815 1/h, RSE 28.7%
-    lk68 <- log(13.4)
+    lk_central_3hm_peripheral1_3hm <- log(13.4)
     label("3-hydroxymorphinan central -> peripheral rate constant k68 (1/h)")
     # Table 2: k68 = 13.4 1/h, RSE 12.4%
-    lk86 <- log(0.0637)
+    lk_peripheral1_3hm_central_3hm <- log(0.0637)
     label("3-hydroxymorphinan peripheral -> central rate constant k86 (1/h)")
     # Table 2: k86 = 0.0637 1/h, RSE 18.5%
 
@@ -246,9 +246,9 @@ TerHeine_2014_dextromethorphan <- function() {
     cl_3a4_2 <- exp(lcl_3a4_2 + etalcl_3a4_2)
     cl_hm    <- exp(lcl_hm + etalcl_hm)
     k_central_3mm_peripheral1_3mm      <- exp(lk_central_3mm_peripheral1_3mm)
-    k75      <- exp(lk75)
-    k68      <- exp(lk68)
-    k86      <- exp(lk86)
+    k_peripheral1_3mm_central_3mm      <- exp(lk_peripheral1_3mm_central_3mm)
+    k_central_3hm_peripheral1_3hm      <- exp(lk_central_3hm_peripheral1_3hm)
+    k_peripheral1_3hm_central_3hm      <- exp(lk_peripheral1_3hm_central_3hm)
 
     # Concentrations from compartment amounts. Depot mg-to-nmol scaling
     # is folded into the absorption rate so internal amounts are nmol.
@@ -283,13 +283,13 @@ TerHeine_2014_dextromethorphan <- function() {
                                q2 * c_central + q2 * c_perip
     d/dt(peripheral1)      <-  q2 * c_central - q2 * c_perip
     d/dt(central_dxor)     <-  cl_2d6_1 * c_liver - cl_3a4_2 * c_dxor
-    d/dt(central_3mm)      <-  cl_3a4_1 * c_liver + k75 * peripheral1_3mm -
+    d/dt(central_3mm)      <-  cl_3a4_1 * c_liver + k_peripheral1_3mm_central_3mm * peripheral1_3mm -
                                cl_2d6_2 * c_3mm - k_central_3mm_peripheral1_3mm * central_3mm
     d/dt(central_3hm)      <-  cl_3a4_2 * c_dxor + cl_2d6_2 * c_3mm +
-                               k86 * peripheral1_3hm -
-                               cl_hm * c_3hm - k68 * central_3hm
-    d/dt(peripheral1_3mm)   <-  k_central_3mm_peripheral1_3mm * central_3mm - k75 * peripheral1_3mm
-    d/dt(peripheral1_3hm)   <-  k68 * central_3hm - k86 * peripheral1_3hm
+                               k_peripheral1_3hm_central_3hm * peripheral1_3hm -
+                               cl_hm * c_3hm - k_central_3hm_peripheral1_3hm * central_3hm
+    d/dt(peripheral1_3mm)   <-  k_central_3mm_peripheral1_3mm * central_3mm - k_peripheral1_3mm_central_3mm * peripheral1_3mm
+    d/dt(peripheral1_3hm)   <-  k_central_3hm_peripheral1_3hm * central_3hm - k_peripheral1_3hm_central_3hm * peripheral1_3hm
 
     # ---- Absorption lag (standard NONMEM ALAG mechanism on depot).
     lag(depot) <- exp(ltlag)

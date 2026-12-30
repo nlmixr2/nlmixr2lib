@@ -79,7 +79,7 @@ is equation (10).
 | adenovirus impulse into `lv` | n/a | Results eq (10) |
 | `kdeath_tn`-`kdeg_tnfa` (death rates) | Table 1 | Table 1 |
 | `kgrow_te1`, `kgrow_tumor`, `kgrow_te3` (proliferation) | Table 1 | Table 1 |
-| `k_te1_te2`, `k_te2_te1`, `k_te2_te3`, `a32` (T-cell flows) | Table 1 | Table 1 |
+| `k_te1_te2`, `k_te2_te1`, `k_te2_te3`, `k_te3_te2` (T-cell flows) | Table 1 | Table 1 |
 | `ksyn_tn`-`kkill_cpos` (production / transfer) | Table 1 | Table 1 |
 | `alpha_sat`, `ec50_ifng`, `ec50_tnfa`, `gamma` (saturation) | Table 1 | Table 1 |
 | `ksyn_tnfa_constitutive`, `ksyn_ifng`, `ksyn_tnfa_autocrine` (cytokine production) | Table 1 | Table 1 |

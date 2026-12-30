@@ -44,11 +44,7 @@ dePillis_2025_covid19Vaccine_lme <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "logite0_nab",
-    "slope_time_logit_nab",
-    "curv_time_logit_nab"
-  )
+  paper_specific_parameters <- c("logite0_nab", "slope_time_logit_nab", "curv_time_logit_nab", "cubic_time_logit_nab")
 
   population <- list(
     species = "human",
@@ -83,7 +79,7 @@ dePillis_2025_covid19Vaccine_lme <- function() {
     label("Quadratic coefficient of logit(NAb) in centred time, naive (1/year^2)") # Table 2 beta20 = 5.711 (SE 0.757)
     cov_sars_seropos_curv_time_logit_nab <- 4.890
     label("Convalesced shift in the quadratic coefficient, paper beta21 (1/year^2)") # Table 2 beta21 = 4.890 (SE 0.929)
-    b30 <- -5.715
+    cubic_time_logit_nab <- -5.715
     label("Cubic coefficient of logit(NAb) in centred time (1/year^3)") # Table 2 beta30 = -5.715 (SE 1.215)
 
     # Correlated random intercept b0i and random slope b1i (Eq. 4). Table 2
@@ -104,7 +100,7 @@ dePillis_2025_covid19Vaccine_lme <- function() {
     beta0 <- logite0_nab + cov_sars_seropos_logite0_nab * SARS_SEROPOS + etalogite0_nab
     beta1 <- slope_time_logit_nab + etaslope_time_logit_nab
     beta2 <- curv_time_logit_nab + cov_sars_seropos_curv_time_logit_nab * SARS_SEROPOS
-    beta3 <- b30
+    beta3 <- cubic_time_logit_nab
 
     # Eq. 3: logit(y) = beta0 + beta1*tc + beta2*tc^2 + beta3*tc^3 + eps
     nab_activity <- expit(beta0 + beta1 * tc + beta2 * tc^2 + beta3 * tc^3)

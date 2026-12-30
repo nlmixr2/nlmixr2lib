@@ -63,7 +63,7 @@ place.
 | `lspac` (PAC slope on caspase-3 production, L/nmol)            | log(0.312)   | Ande 2018 Table 3 (S_PAC) |
 | `lsde` (DAS+EVE slope on caspase-3 production, L/nmol)         | log(0.306)   | Ande 2018 Table 3 (S_DE) |
 | `lkgrow` (Simeoni exponential growth, 1/h)                  | log(0.0077)  | Ande 2018 Table 3 (lambda0) |
-| `llambda1` (Simeoni linear growth, cells/h)                   | log(7.3)     | Ande 2018 Table 3 (lambda1) |
+| `ltumor_lin_growth` (Simeoni linear growth, cells/h)                   | log(7.3)     | Ande 2018 Table 3 (lambda1) |
 | `lpsi` (Simeoni transition exponent, FIXED)                    | log(20)      | Ande 2018 Table 3 (psi, FIXED) |
 | `lkd` (Cell death rate per unit caspase change, 1/h)          | log(0.0096)  | Ande 2018 Table 3 (kd) |
 | `ltumor0` (Initial JIMT-1 cell count, cells)                       | log(1.51e8)  | Ande 2018 Figure 6B (initial treatment-arm point); maintainer-derived |
@@ -322,8 +322,8 @@ with the source-trace evidence.
   published curve. The model parameters are kept at the paper's
   tabulated values (printed values have authority); no tuning is performed to
   match the figure. Possible upstream causes include (a) a difference
-  in how the published Monolix fit handled the Simeoni `lambda1`
-  parameter (Table 3 reports 62 % RSE on `lambda1` -- among the highest
+  in how the published Monolix fit handled the Simeoni `tumor_lin_growth`
+  parameter (Table 3 reports 62 % RSE on `tumor_lin_growth` -- among the highest
   in the parameter set, suggesting it is poorly identified), (b) an
   unreported normalisation of the cell-count state during fitting
   (e.g., R in millions instead of raw cells, which would re-scale the
@@ -333,7 +333,7 @@ with the source-trace evidence.
   equation (4) `dR/dt = lambda0*R / (1 + (lambda0*R/lambda1)^psi)^(1/psi)
   - kd*deltaC3*R` which matches the PDF text as best it could be
   reconstructed. A downstream user wanting to match Figure 6B exactly
-  should consider rescaling either `lambda1` (the 62 % RSE
+  should consider rescaling either `tumor_lin_growth` (the 62 % RSE
   parameter) or the death rate, with the change documented as a
   deviation from the published values.
 

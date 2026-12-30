@@ -22,7 +22,7 @@ Ande_2018_paclitaxel_everolimus_dasatinib <- function() {
   # means NOT checked against the source paper.
   paper_specific_parameters <- c(
     "lkgrow",
-    "llambda1"
+    "ltumor_lin_growth"
   )
 
   compartmentData <- list(
@@ -117,7 +117,7 @@ Ande_2018_paclitaxel_everolimus_dasatinib <- function() {
     # (psi = 20 makes it nearly a hard threshold).
     lkgrow <- log(0.0077)
     label("Exponential tumor-growth rate constant lambda0 (1/h)")  # Ande 2018 Table 3
-    llambda1 <- log(7.3)
+    ltumor_lin_growth <- log(7.3)
     label("Linear tumor-growth rate constant lambda1 (cells/h)")  # Ande 2018 Table 3
     lpsi     <- fixed(log(20))
     label("Simeoni exponential-to-linear transition exponent psi (unitless)")  # Ande 2018 Table 3
@@ -177,7 +177,7 @@ Ande_2018_paclitaxel_everolimus_dasatinib <- function() {
     spac     <- exp(lspac)
     sde      <- exp(lsde)
     kgrow  <- exp(lkgrow)
-    lambda1  <- exp(llambda1)
+    tumor_lin_growth  <- exp(ltumor_lin_growth)
     psi      <- exp(lpsi)
     kd       <- exp(lkd)
     tumor0       <- exp(ltumor0)
@@ -240,7 +240,7 @@ Ande_2018_paclitaxel_everolimus_dasatinib <- function() {
     #         - kd * (transit5 - 1) * R
     delta_casp <- transit5 - 1
     grow_num   <- kgrow * tumor
-    grow_den   <- (1 + (kgrow * tumor / lambda1) ^ psi) ^ (1 / psi)
+    grow_den   <- (1 + (kgrow * tumor / tumor_lin_growth) ^ psi) ^ (1 / psi)
     d/dt(tumor) <- grow_num / grow_den - kd * delta_casp * tumor
 
     # ===================================================================

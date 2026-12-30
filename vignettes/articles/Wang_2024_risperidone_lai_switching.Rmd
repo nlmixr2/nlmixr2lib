@@ -108,14 +108,14 @@ because the covariance step failed).
 | `cov_study102_ka` | log(0.380 / 0.288) | log(0.271 / 0.179) | Table 2, row `KA_CT-USA-102` |
 | `ltlag_main` (`ALAG1`) | 13.3 day | 27.0 day | Table 2, row `ALAG1` |
 | `logitffo` (`F1`) | qlogis(0.430) | qlogis(0.755) | Table 2, row `F1` |
-| `ld2` (`D2`) | 0.764 day | 0.0467 day | Table 2, row `D2` |
+| `ldur_central` (`D2`) | 0.764 day | 0.0467 day | Table 2, row `D2` |
 | `logitfburst` (`F2`) | qlogis(0.148 / (1 - 0.430)) | qlogis(0.119 / (1 - 0.755)) | Table 2, row `F2` |
 | `ltlag_mid` (`ALAG3`) | 3.47 day | 0.0417 day | Table 2, row `ALAG3` |
 | `ldur_depot2` (`D3`) | 2.18 day | 23.9 day | Table 2, row `D3` |
 | `lka_mid` (`K32`) | 0.118 /day | 0.0830 /day | Table 2, row `K32` |
 | `etalcl` | 35% CV | 34% CV | Table 2, IIV column |
 | `etalka` | 27% CV | 26% CV | Table 2, IIV column |
-| `etald2` | 52% CV | fixed 0 | Table 2, IIV column |
+| `etaldur_central` | 52% CV | fixed 0 | Table 2, IIV column |
 | `etalogitffo` | logit variance 1.3958 | fixed 0 | Table 2 IIV `F1` = 52% CV (Rykindo); Consta entry uninterpretable, see Errata |
 | `etalogitfburst` | logit variance 0.2605 | fixed 0 | Table 2 IIV `F2` = 57% CV (Rykindo); Consta entry uninterpretable, see Errata |
 | `etaltlag_main` | fixed 0 | fixed 0 | Table 2 `ALAG1` IIV `Fix to 0` (Rykindo); Consta entry uninterpretable, see Errata |

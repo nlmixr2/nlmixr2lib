@@ -132,7 +132,7 @@ The table below collects them in one place for review.
 | `e0_mb` (placebo logit MB)            | -4.17   | Yoshioka 2018 Table 2 (E0_MB; RSE 1.45%; 95% CI -4.29, -4.05) |
 | `slope_ptr_stroke` (Eq. 1 slope exponent)        | 6.96   | Yoshioka 2018 Table 2 (theta_1; RSE 15.4%; 95% CI 4.87, 9.06) |
 | `curvature_ptr_stroke` (Eq. 1 steepness exponent)   | -14.1   | Yoshioka 2018 Table 2 (theta_2; RSE 8.43%; 95% CI -16.4, -11.8) |
-| `theta3` (Eq. 2 log-PTR slope)         | 1.92   | Yoshioka 2018 Table 2 (theta_3; RSE 8.32%; 95% CI 1.61, 2.23) |
+| `slope_ptr_bleeding` (Eq. 2 log-PTR slope)         | 1.92   | Yoshioka 2018 Table 2 (theta_3; RSE 8.32%; 95% CI 1.61, 2.23) |
 | `w_isse` (mortality weight on ISSE; FIXED) | 0.23 | Yoshioka 2018 Methods, simulation-for-dose-optimization paragraph ("weighting coefficient ... set to 0.23 ... based on the mortality rates observed in the trials") |
 | `w_mb` (mortality weight on MB; FIXED)      | 0.07 | Yoshioka 2018 Methods, simulation-for-dose-optimization paragraph ("0.07 for major bleeding") |
 | `eta_study_e0_isse` (between-STUDY var on E0_ISSE) | 0.00529 | Yoshioka 2018 Table 2 (omega^2; RSE 36.0%; 95% CI 0.00155, 0.00902) |

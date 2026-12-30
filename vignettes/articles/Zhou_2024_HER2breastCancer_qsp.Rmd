@@ -541,11 +541,11 @@ in-house protocol.
 
 The paper identifies NRG1 as a resistance mechanism: NRG1 drives the HER3/HER2
 and HER4/HER2 heterodimers, whose phosphorylation lapatinib inhibits only weakly
-(`ic50_hill_lapatinib_nrg1_her3_her2` = 1.5e5 and `ec50_hill_kdeg_lapatinib_nrg1_her3_her2` = 1e5, against `km3` = 5000 for the HER2 homodimer). It
+(`ic50_hill_lapatinib_nrg1_her3_her2` = 1.5e5 and `ec50_hill_kdeg_lapatinib_nrg1_her3_her2` = 1e5, against `ic50_hill_lapatinib_her2_her2` = 5000 for the HER2 homodimer). It
 then reports that "blocking the binding between NRG1 and HER3 (mimicking the
 effect of HER3 antibodies, as suggested by the sensitivity analysis) can overcome
 resistance and restore the antitumor activity of TKI (Fig. 7h)" - that is, a
-reduction in `k8on`.
+reduction in `kon_nrg1_her3`.
 
 `NRG1` has no synthesis reaction in the published system: its only ODE is
 `d(NRG1)/dt = 1/Cell * (-v44 - v49)`, so it is consumed irreversibly by binding
@@ -565,7 +565,7 @@ nrg1_arms <- list(
   "Lapatinib, NRG1 1 nM/day"              = list(prod = 1,  p = c()),
   "Lapatinib, NRG1 10 nM/day"             = list(prod = 10, p = c()),
   "Lapatinib + HER3 blockade, NRG1 10 nM/day" =
-    list(prod = 10, p = c(k8on = 0.354 * 1440 * 0.01))
+    list(prod = 10, p = c(kon_nrg1_her3 = 0.354 * 1440 * 0.01))
 )
 
 nrg1_sim <- do.call(dplyr::bind_rows, lapply(names(nrg1_arms), function(nm) {
@@ -623,17 +623,17 @@ alone to over 1100 mm3, wiping out most of the TKI effect (untreated control is
 paper's Figure 4f result in vitro, where "the addition of NRG1 promotes cell
 proliferation and confers resistance to lapatinib dose-dependently".
 
-The **HER3-blockade** half does not reproduce. Reducing `k8on` 100-fold leaves
+The **HER3-blockade** half does not reproduce. Reducing `kon_nrg1_her3` 100-fold leaves
 the day-20 volume unchanged or marginally worse, and that result is robust across
 everything that could reasonably be varied:
 
-* sweeping `k8on` from 10-fold down to 1e-9-fold reduction: 0% to -6% rescue;
+* sweeping `kon_nrg1_her3` from 10-fold down to 1e-9-fold reduction: 0% to -6% rescue;
 * sweeping the NRG1 production rate from 1 to 1e7 nM/day, including regimes where
   NRG1 stands in vast excess over HER3: no rescue at any level;
 * substituting pyrotinib 30 mg/kg for lapatinib (Figure 7h covers both TKIs):
   -0.1% rescue;
-* blocking `k9on` instead, the NRG1:HER3-plus-HER2 heterodimerisation step: -5.4%;
-* blocking the HER4 escape route (`k11on`) rather than the HER3 route: +2.4%,
+* blocking `kon_nrg1_her3_her2` instead, the NRG1:HER3-plus-HER2 heterodimerisation step: -5.4%;
+* blocking the HER4 escape route (`kon_nrg1_her4`) rather than the HER3 route: +2.4%,
   the only positive figure found and still an order of magnitude short of
   "restoring the antitumor activity of TKI".
 
@@ -747,10 +747,10 @@ and deviations rather than resolved by tuning.
 * **Figure 7h HER3-antibody result does not reproduce (non-reproduction).** The
   paper reports that blocking NRG1-HER3 binding "can overcome resistance and
   restore the antitumor activity of TKI". In the shipped 79-reaction system it does
-  not: reducing `k8on` gives between 0% and -6% rescue of the NRG1 effect, and the
-  finding survives sweeping `k8on` over nine orders of magnitude, sweeping the NRG1
+  not: reducing `kon_nrg1_her3` gives between 0% and -6% rescue of the NRG1 effect, and the
+  finding survives sweeping `kon_nrg1_her3` over nine orders of magnitude, sweeping the NRG1
   production rate over seven, switching lapatinib for pyrotinib, and perturbing
-  `k9on` or `k11on` instead. The cause is structural -- NRG1 is consumed rather
+  `kon_nrg1_her3_her2` or `kon_nrg1_her4` instead. The cause is structural -- NRG1 is consumed rather
   than catalytic, so blocking one receptor route redirects its ligand into the
   other, and the HER4 route carries higher pathway weights (`w5` = 100, `w10` = 40
   against `w4` = 8, `w9` = 2) while containing no lapatinib term at all. A faithful

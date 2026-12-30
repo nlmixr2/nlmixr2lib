@@ -40,16 +40,17 @@ Krishnan_2021_docetaxel_multistate <- function() {
     "s_death"
   )
   paper_specific_parameters <- c(
-    "lk34_nosecondline",
-    "lk34_secondline",
-    "lk35",
+    "lk_s_progression_s_second_line_nosecondline",
+    "lk_s_progression_s_second_line_secondline",
+    "lk_s_progression_s_death",
     "lres",
-    "lscale12",
-    "lscale13",
-    "lshape12",
-    "lshape13",
+    "lscale_s_stable_s_response",
+    "lscale_s_stable_s_progression",
+    "lshape_s_stable_s_response",
+    "lshape_s_stable_s_progression",
     "lk_s_response_s_progression",
-    "cov_sld_relative_change_previous_k_s_response_s_progression"
+    "cov_sld_relative_change_previous_k_s_response_s_progression",
+    "cov_rcfb_sld_k_s_stable_s_response"
   )
 
   units <- list(
@@ -249,30 +250,30 @@ Krishnan_2021_docetaxel_multistate <- function() {
     # ---- Multistate model (Table 3; Equations 3-8), hazards per week ------
     # Table 3 gives the Weibull 'scale' as the hazard constant 1/MTT of the
     # control stream: lambda(t) = scale * shape * (scale * t)^(shape - 1).
-    lscale12 <- log(0.0348)
+    lscale_s_stable_s_response <- log(0.0348)
     label("Log Weibull scale of the hazard stable -> response (1/week)") # Table 3: Scale_12 = 0.0348 (RSE 18%)
-    lshape12 <- log(0.316)
+    lshape_s_stable_s_response <- log(0.316)
     label("Log Weibull shape of the hazard stable -> response (unitless)") # Table 3: Shape_12 = 0.316 (RSE 15%)
-    lscale13 <- log(0.0206)
+    lscale_s_stable_s_progression <- log(0.0206)
     label("Log Weibull scale of the hazard stable -> progression (1/week)") # Table 3: Scale_13 = 0.0206 (RSE 10%)
-    lshape13 <- log(1.99)
+    lshape_s_stable_s_progression <- log(1.99)
     label("Log Weibull shape of the hazard stable -> progression (unitless)") # Table 3: Shape_13 = 1.99 (RSE 14%)
     lk_s_response_s_progression <- log(0.0372)
     label("Log hazard response -> progression lambda23 (1/week)") # Table 3: lambda23 = 0.0372 /week (RSE 10%)
-    lk34_secondline <- log(0.171)
+    lk_s_progression_s_second_line_secondline <- log(0.171)
     label("Log hazard progression -> second line in the second-line subpopulation (1/week)") # Table 3: row 'lambda45_POP1', transition 'Progression -> Second line' = 0.171 /week (RSE 17%)
-    lk34_nosecondline <- fixed(log(0.001))
+    lk_s_progression_s_second_line_nosecondline <- fixed(log(0.001))
     label("Log hazard progression -> second line in the no-second-line subpopulation (1/week)") # Table 3: lambda45_POP2 = 0.001, fixed parameter; Supplementary S3 THETA(6) MTT34_POP2 = 1000 FIX
-    lk35 <- log(0.050)
+    lk_s_progression_s_death <- log(0.050)
     label("Log hazard progression -> death lambda35 at T_PROGRESSION = 0, shared by second line -> death (1/week)") # Table 3: lambda35 = 0.050 /week (RSE 23%); lambda45 = lambda35 (Results); read as the hazard at TTP = 0, see the T_PROGRESSION notes
     p_mix_second_line <- 0.445
     label("Probability of the second-line subpopulation at age 54 years (fraction)") # Table 3: PPOP1 = 0.445 (RSE 11%)
 
-    cov_rcfb_sld_k12 <- -6.42
+    cov_rcfb_sld_k_s_stable_s_response <- -6.42
     label("Log-hazard coefficient of RCFB_SLD on stable -> response (unitless)") # Table 3: betaCHBo on lambda12 = -6.42 (RSE 16%), HR 1.90 per 10% decrease
     cov_sld_relative_change_previous_k_s_response_s_progression <- 1.36
     label("Log-hazard coefficient of SLD_RELATIVE_CHANGE_PREVIOUS on response -> progression (unitless)") # Table 3: betadSLDo on lambda23 = 1.36 (RSE 34%), HR 1.14 per 10% increase
-    cov_ttp_k35 <- -0.0477
+    cov_ttp_k_s_progression_s_death <- -0.0477
     label("Log-hazard coefficient of T_PROGRESSION on progression/second line -> death (1/week)") # Table 3: betaTTP on lambda35 = -0.0477 (RSE 16%), HR 0.95 per week
     cov_age_mix_second_line <- -0.0512
     label("Logit coefficient of (AGE - 54) on the second-line subpopulation probability (1/year)") # Table 3: betaAge on P_POP1 = -0.0512 (RSE 40%)
@@ -300,20 +301,20 @@ Krishnan_2021_docetaxel_multistate <- function() {
     # ---- Multistate hazards (Equations 3-8; Supplementary S3 $DES) --------
     # Weibull hazards in time since the first dose; 1e-16 is the control
     # stream's DEL guard (shape12 < 1 makes the hazard infinite at t = 0).
-    scale12 <- exp(lscale12)
-    shape12 <- exp(lshape12)
-    scale13 <- exp(lscale13)
-    shape13 <- exp(lshape13)
+    scale_s_stable_s_response <- exp(lscale_s_stable_s_response)
+    shape_s_stable_s_response <- exp(lshape_s_stable_s_response)
+    scale_s_stable_s_progression <- exp(lscale_s_stable_s_progression)
+    shape_s_stable_s_progression <- exp(lshape_s_stable_s_progression)
     # RCFB_SLD centred at -0.142 (back-solved from Figure 2, week 9); the
     # other two time-varying covariates enter uncentred (see covariateData).
-    k12 <- scale12 * shape12 * (scale12 * (t + 1e-16))^(shape12 - 1) *
-      exp(cov_rcfb_sld_k12 * (RCFB_SLD + 0.142))
-    k13 <- scale13 * shape13 * (scale13 * (t + 1e-16))^(shape13 - 1)
+    k_s_stable_s_response <- scale_s_stable_s_response * shape_s_stable_s_response * (scale_s_stable_s_response * (t + 1e-16))^(shape_s_stable_s_response - 1) *
+      exp(cov_rcfb_sld_k_s_stable_s_response * (RCFB_SLD + 0.142))
+    k_s_stable_s_progression <- scale_s_stable_s_progression * shape_s_stable_s_progression * (scale_s_stable_s_progression * (t + 1e-16))^(shape_s_stable_s_progression - 1)
     k_s_response_s_progression <- exp(lk_s_response_s_progression) * exp(cov_sld_relative_change_previous_k_s_response_s_progression * SLD_RELATIVE_CHANGE_PREVIOUS)
-    k34 <- MIX_SECOND_LINE * exp(lk34_secondline) +
-      (1 - MIX_SECOND_LINE) * exp(lk34_nosecondline)
-    k35 <- exp(lk35) * exp(cov_ttp_k35 * T_PROGRESSION)
-    k45 <- k35
+    k_s_progression_s_second_line <- MIX_SECOND_LINE * exp(lk_s_progression_s_second_line_secondline) +
+      (1 - MIX_SECOND_LINE) * exp(lk_s_progression_s_second_line_nosecondline)
+    k_s_progression_s_death <- exp(lk_s_progression_s_death) * exp(cov_ttp_k_s_progression_s_death * T_PROGRESSION)
+    k_s_second_line_s_death <- k_s_progression_s_death
 
     # Gamma-Gompertz-Makeham background mortality. The control stream prints
     # X1 = EXP(BETA*AGE-30); read as EXP(BETA*(AGE-30)), the age-specific
@@ -322,8 +323,8 @@ Krishnan_2021_docetaxel_multistate <- function() {
     gmX <- exp(gm_beta * (AGE - 30))
     gmY <- gm_alpha * gm_gamma / gm_beta
     gmHazYear <- gm_c + gm_alpha * gmX / (1 + gmY * (gmX - 1))
-    k15 <- (t > 9) * gmHazYear / 52.1429
-    k25 <- k15
+    k_s_stable_s_death <- (t > 9) * gmHazYear / 52.1429
+    k_s_response_s_death <- k_s_stable_s_death
 
     # Probability of the second-line subpopulation (Supplementary S3 $MIX).
     lgt_mix <- log(p_mix_second_line / (1 - p_mix_second_line)) +
@@ -331,16 +332,16 @@ Krishnan_2021_docetaxel_multistate <- function() {
     prob_mix_second_line <- expit(lgt_mix)
 
     # Equations 3-7; every patient starts in stable disease.
-    d/dt(s_stable) <- -s_stable * (k12 + k13 + k15)
+    d/dt(s_stable) <- -s_stable * (k_s_stable_s_response + k_s_stable_s_progression + k_s_stable_s_death)
     s_stable(0) <- 1
-    d/dt(s_response) <- s_stable * k12 - s_response * (k_s_response_s_progression + k25)
+    d/dt(s_response) <- s_stable * k_s_stable_s_response - s_response * (k_s_response_s_progression + k_s_response_s_death)
     s_response(0) <- 0
-    d/dt(s_progression) <- s_stable * k13 + s_response * k_s_response_s_progression - s_progression * (k34 + k35)
+    d/dt(s_progression) <- s_stable * k_s_stable_s_progression + s_response * k_s_response_s_progression - s_progression * (k_s_progression_s_second_line + k_s_progression_s_death)
     s_progression(0) <- 0
-    d/dt(s_second_line) <- s_progression * k34 - s_second_line * k45
+    d/dt(s_second_line) <- s_progression * k_s_progression_s_second_line - s_second_line * k_s_second_line_s_death
     s_second_line(0) <- 0
-    d/dt(s_death) <- s_stable * k15 + s_response * k25 + s_progression * k35 +
-      s_second_line * k45
+    d/dt(s_death) <- s_stable * k_s_stable_s_death + s_response * k_s_response_s_death + s_progression * k_s_progression_s_death +
+      s_second_line * k_s_second_line_s_death
     s_death(0) <- 0
 
     # K-PD docetaxel amount (mg) and tumour size (mm).

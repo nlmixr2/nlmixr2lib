@@ -708,7 +708,7 @@ vp_params <- data.frame(
   lbeta_resis   = log(runif_fold(n_vp, 0.1, 2)),
   lalpha_resis  = log(runif_fold(n_vp, 0.5, 2)),
   ltumor_exp_growth          = log(runif_fold(n_vp, 3.32e-4, 10)),
-  lkg1          = log(runif_fold(n_vp, 1500, 10)),
+  ltumor_lin_growth          = log(runif_fold(n_vp, 1500, 10)),
   lalpha_kill   = log(runif_fold(n_vp, 0.02, 10)),
   ltau_mm       = log(stats::runif(n_vp, 24, 30)),
   lhill_kill       = log(stats::runif(n_vp, 0.5, 1.5)),

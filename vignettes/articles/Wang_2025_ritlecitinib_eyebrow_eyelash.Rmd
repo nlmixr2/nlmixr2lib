@@ -108,8 +108,8 @@ metadata is available programmatically via `readModelDb(...)$population`.
 | `kin = kout`; placebo rate = drug rate | -- | -- | Section 3.2; control streams `POPDEKON`, `POPPBOKON` |
 | Placebo effect `Pmax (1 - exp(-k t))` | -- | -- | Eq 9-11; control streams `PBOEFF` |
 | `cut_score_le2` | 6.05 | 7.31 | Tables 3 and 4, "Baseline (B1)" |
-| `lb2` | 1.01 | 1.12 | Tables 3 and 4, "Difference in baselines for score 3 and score 2 (B2)" |
-| `lb3` | 1.11 | 1.18 | Tables 3 and 4, "Difference in baselines for score 2 and score 1 (B3)" |
+| `lcut_score_le1_gap` | 1.01 | 1.12 | Tables 3 and 4, "Difference in baselines for score 3 and score 2 (B2)" |
+| `lcut_score_le0_gap` | 1.11 | 1.18 | Tables 3 and 4, "Difference in baselines for score 2 and score 1 (B3)" |
 | `pmax` | 0 (fixed) | 0 (fixed) | Section 3.2; control streams `POPPMAX = 0` |
 | `emax` | 11.0 | 7.75 | Tables 3 and 4, "Maximum Drug effect (Emax)" |
 | `ec50` | exp(10.6)/1000 = 40.1 ng/mL | exp(10.2)/1000 = 26.9 ng/mL | Tables 3 and 4, EC50 row and footnote |
@@ -228,10 +228,10 @@ solveTypical <- function(mod, cav, weeks, covs = list()) {
 }
 
 typical <- list(
-  EBA = list(mod = eba, cut_score_le2 = 6.05, b2 = exp(1.01), b3 = exp(1.11), emax = 11.0,
+  EBA = list(mod = eba, cut_score_le2 = 6.05, cut_score_le1_gap = exp(1.01), cut_score_le0_gap = exp(1.11), emax = 11.0,
              ec50 = exp(10.6) / 1000, thalf = 34.1,
              covs = list(RACE_ASIAN = 0)),
-  ELA = list(mod = ela, cut_score_le2 = 7.31, b2 = exp(1.12), b3 = exp(1.18), emax = 7.75,
+  ELA = list(mod = ela, cut_score_le2 = 7.31, cut_score_le1_gap = exp(1.12), cut_score_le0_gap = exp(1.18), emax = 7.75,
              ec50 = exp(10.2) / 1000, thalf = 27.3,
              covs = list(RACE_ASIAN = 0, SEXF = 0))
 )
@@ -244,7 +244,7 @@ for (nm in names(typical)) {
   hold <- solveTypical(p$mod, cav = 0, weeks = c(0, 12, 48), covs = p$covs)
   stopifnot(
     max(abs(hold$effect - 1)) < 1e-10,
-    max(abs(hold$p0 - pnorm(p$cut_score_le2 - p$b2 - p$b3))) < 1e-10,
+    max(abs(hold$p0 - pnorm(p$cut_score_le2 - p$cut_score_le1_gap - p$cut_score_le0_gap))) < 1e-10,
     max(abs(hold$p3 - (1 - pnorm(p$cut_score_le2)))) < 1e-10
   )
 
@@ -270,9 +270,9 @@ baseline score distribution, so this is the most direct check that `B2` and
 baseline score 3, so the prediction is conditioned on `Y < 3`.
 
 ```{r baseline}
-baselineDist <- function(cut_score_le2, omega2, b2, b3) {
+baselineDist <- function(cut_score_le2, omega2, cut_score_le1_gap, cut_score_le0_gap) {
   den <- sqrt(1 + omega2)
-  pc <- pnorm(c(cut_score_le2 - b2 - b3, cut_score_le2 - b2, cut_score_le2) / den)
+  pc <- pnorm(c(cut_score_le2 - cut_score_le1_gap - cut_score_le0_gap, cut_score_le2 - cut_score_le1_gap, cut_score_le2) / den)
   p <- c(pc[1], diff(pc))
   100 * p / pc[3]
 }
@@ -354,14 +354,14 @@ makeEvents <- function(schedule, cohort, weeks = 0:48) {
 responderRate <- function(sim, wk) {
   b <- sim %>%
     dplyr::filter(time == 0) %>%
-    dplyr::select(id, b0 = p0, cut_score_le2 = p1, b2 = p2)
+    dplyr::select(id, b0 = p0, b1 = p1, b2 = p2)
   w <- sim %>%
     dplyr::filter(time == wk) %>%
     dplyr::select(id, w2 = p2, w3 = p3)
   m <- dplyr::inner_join(b, w, by = "id")
   stopifnot(nrow(m) == nrow(b), nrow(m) > 0)
-  num <- m$b0 * (m$w2 + m$w3) + (m$cut_score_le2 + m$b2) * m$w3
-  100 * sum(num) / sum(m$b0 + m$cut_score_le2 + m$b2)
+  num <- m$b0 * (m$w2 + m$w3) + (m$b1 + m$b2) * m$w3
+  100 * sum(num) / sum(m$b0 + m$b1 + m$b2)
 }
 
 simRegimen <- function(mod, cohort, schedule) {

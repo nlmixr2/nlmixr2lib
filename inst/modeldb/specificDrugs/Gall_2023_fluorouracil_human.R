@@ -206,7 +206,7 @@ Gall_2023_fluorouracil_human <- function() {
     # ==================================================================
     # Probability of diarrhea -- assumed from the Gall 2023 mouse fit.
     # ==================================================================
-    b0 <- fixed(3.5)
+    logite0_diarrhea <- fixed(3.5)
     label("Diarrhea logistic intercept beta_0 (unitless)") # Table 1: 3.5, assumed from mouse
     slope_diarrhea <- fixed(-5.1298)
     label("Diarrhea logistic slope beta_1 (unitless)") # Table 1: -5.1298, assumed from mouse
@@ -258,6 +258,6 @@ Gall_2023_fluorouracil_human <- function() {
     # --- Clinical-readout observables. ----------------------------------
     villus_total <- villus + varr + vapo
     cellloss <- max(0, 1 - villus_total / vss)
-    prob_diarrhea <- 1 - expit(b0 + slope_diarrhea * cellloss / (cellloss + loss50))
+    prob_diarrhea <- 1 - expit(logite0_diarrhea + slope_diarrhea * cellloss / (cellloss + loss50))
   })
 }

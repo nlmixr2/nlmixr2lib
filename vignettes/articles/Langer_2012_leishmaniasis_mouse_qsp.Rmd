@@ -32,17 +32,17 @@ formalism. The four normalized state variables are:
 
 Each state has one power-law synthesis flux and one power-law loss flux. In the
 GMA-PL formalism (paper equation 1), every flux is a product of powers of the
-states it depends on; the exponents are the *kinetic orders* `order_synthesis_parasites`...`g14`
+states it depends on; the exponents are the *kinetic orders* `order_synthesis_parasites`...`order_loss_igg2a`
 (a negative order is an inhibition, an order fixed at 1 is an ordinary
 first-order dependence), and the leading coefficients are the *rate constants*
-`gamma1`...`gamma8`. Time is in weeks after a subcutaneous footpad inoculation.
+`ksyn_parasites`...`k_loss_igg2a`. Time is in weeks after a subcutaneous footpad inoculation.
 
 There is **no drug in this model.** Langer et al. instead treat therapy as a
 *change in a parameter*: increasing `order_synthesis_parasites` (parasite self-proliferation order),
-`g6` (lymphocyte self-proliferation order), or `gamma2` (parasite destruction
+`order_synthesis_lymphoprolif` (lymphocyte self-proliferation order), or `k_loss_parasites` (parasite destruction
 rate) each reduces the eventual parasite load, and the paper maps real drug
 classes onto those parameter moves (amphotericin B, antimonials, pentamidine,
-and others act through `gamma2`; immunotherapy acts through the immune-response
+and others act through `k_loss_parasites`; immunotherapy acts through the immune-response
 orders). This vignette reproduces the paper's untreated fit and those parameter
 scans directly from the packaged model.
 
@@ -73,7 +73,7 @@ Every structural value comes from Langer 2012 equation 2 (the fitted GMA-PL
 system) and the Methods "Parameter estimation" paragraph. The rate constants and
 the free kinetic orders are the genetic-algorithm final estimates (objective
 function 0.0517; the paper reports no standard errors). The four self-loss
-orders `order_loss_parasites`, `g8`, `g11`, `g14` were fixed to 1 before fitting. The
+orders `order_loss_parasites`, `order_loss_lymphoprolif`, `order_loss_igg1`, `order_loss_igg2a` were fixed to 1 before fitting. The
 initial parasite load (`parasites0 = 1e-6`) is stated in the text; the three
 host-variable initial conditions are not printed and were digitized by the
 maintainers from the t = 0 point of the fitted curves in Figure 2 (left column).
@@ -180,13 +180,13 @@ stopifnot(
 )
 ```
 
-## Figure 5 -- scanning `g6` (lymphocyte self-proliferation order)
+## Figure 5 -- scanning `order_synthesis_lymphoprolif` (lymphocyte self-proliferation order)
 
-Raising `g6` from its fitted 0.022 to 1.02 makes the parasite load climb to a
+Raising `order_synthesis_lymphoprolif` from its fitted 0.022 to 1.02 makes the parasite load climb to a
 maximum near weeks 18-20 and then collapse (Figure 5B).
 
 ```{r fig5}
-s_g6 <- rxSolve(zeroRe(mod), ev, params = c(g6 = 1.02))
+s_g6 <- rxSolve(zeroRe(mod), ev, params = c(order_synthesis_lymphoprolif = 1.02))
 ggplot(s_g6, aes(time, parasites)) +
   geom_line() +
   labs(x = "Time (weeks)", y = "Parasite load",
@@ -203,31 +203,31 @@ stopifnot(
 )
 ```
 
-## Figure 6 -- scanning `gamma2` (parasite destruction rate)
+## Figure 6 -- scanning `k_loss_parasites` (parasite destruction rate)
 
-`gamma2` is the rate constant most standard leishmaniasis drugs act through.
-Figure 6A shows the final parasite load dropping steeply as `gamma2` increases
+`k_loss_parasites` is the rate constant most standard leishmaniasis drugs act through.
+Figure 6A shows the final parasite load dropping steeply as `k_loss_parasites` increases
 from zero; Figure 6B contrasts the fitted value (0.043, parasites rise to the
 data) with two increased values (0.43 and 4.3, parasites stay suppressed).
 
 ```{r fig6}
 gamma2_grid <- seq(0.001, 5, length.out = 60)
 gamma2_final <- vapply(gamma2_grid, function(g) {
-  s <- rxSolve(zeroRe(mod), ev, params = c(gamma2 = g))
+  s <- rxSolve(zeroRe(mod), ev, params = c(k_loss_parasites = g))
   s$parasites[s$time == 24]
 }, numeric(1))
 
-ggplot(data.frame(gamma2 = gamma2_grid, final = gamma2_final), aes(gamma2, final)) +
+ggplot(data.frame(k_loss_parasites = gamma2_grid, final = gamma2_final), aes(k_loss_parasites, final)) +
   geom_line() +
   labs(x = expression(gamma[2]), y = "Final parasite load (week 24)",
        title = "Replicates Figure 6A, Langer 2012") +
   theme_bw()
 
 g2_cases <- lapply(c(0.043, 0.43, 4.3), function(g)
-  cbind(rxSolve(zeroRe(mod), ev, params = c(gamma2 = g)), gamma2 = g))
+  cbind(rxSolve(zeroRe(mod), ev, params = c(k_loss_parasites = g)), k_loss_parasites = g))
 g2_df <- do.call(rbind, g2_cases)
-g2_df$gamma2 <- factor(g2_df$gamma2)
-ggplot(g2_df, aes(time, parasites, linetype = gamma2)) +
+g2_df$k_loss_parasites <- factor(g2_df$k_loss_parasites)
+ggplot(g2_df, aes(time, parasites, linetype = k_loss_parasites)) +
   geom_line() +
   labs(x = "Time (weeks)", y = "Parasite load",
        linetype = expression(gamma[2]),
@@ -235,7 +235,7 @@ ggplot(g2_df, aes(time, parasites, linetype = gamma2)) +
   theme_bw()
 
 final_gamma2 <- function(g) {
-  s <- rxSolve(zeroRe(mod), ev, params = c(gamma2 = g))
+  s <- rxSolve(zeroRe(mod), ev, params = c(k_loss_parasites = g))
   s$parasites[s$time == 24]
 }
 stopifnot(
@@ -256,7 +256,7 @@ stopifnot(
 - **No drug, no NCA.** This is an untreated disease-progression model, so the
   standard PKNCA validation does not apply. Validation is by reproduction of the
   paper's fit (Figure 2) and parameter-scan figures (Figures 4-6). Therapy is
-  represented, as in the paper, by overriding `order_synthesis_parasites`, `g6` or `gamma2` in
+  represented, as in the paper, by overriding `order_synthesis_parasites`, `order_synthesis_lymphoprolif` or `k_loss_parasites` in
   `rxSolve(..., params = ...)`.
 - **Deterministic model.** The genetic-algorithm fit targeted group-mean time
   courses and reports no IIV and no residual-error model, so none is encoded.
@@ -274,7 +274,7 @@ stopifnot(
 - **Scope of the fit.** The paper notes the model is reliable over roughly the
   first 20 weeks after infection; the week-24 endpoint used in the scans is the
   paper's own "final parasite load" readout.
-- **Parameter scans and solver behaviour.** When `g6` is raised toward 1 the
+- **Parameter scans and solver behaviour.** When `order_synthesis_lymphoprolif` is raised toward 1 the
   host-variable states can grow very large transiently before the parasite load
   collapses; this is the model's own behaviour (the parasite trajectory, the
   only quantity Figure 5B plots, stays well-behaved and matches the figure).

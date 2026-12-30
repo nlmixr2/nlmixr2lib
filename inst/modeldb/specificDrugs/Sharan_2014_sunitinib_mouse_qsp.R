@@ -33,7 +33,7 @@ Sharan_2014_sunitinib_mouse_qsp <- function() {
     "lkoutSvegfr2",
 
     "lkoutVegf",
-    "ln3",
+    "lhill_kill",
     "lplgf0",
     "lplgfTmTlast",
     "lsvegfr20",
@@ -169,14 +169,14 @@ Sharan_2014_sunitinib_mouse_qsp <- function() {
     lsvegfr20 <- fixed(log(70)); label("Host sVEGFR2 baseline in mice sVEGFR2_0 (ng/mL)") # Table 1: sVEGFR2_0 = 70 ng/mL (fixed)
 
     # ---- Tumour growth (Table 1, fixed) ------------------------------------
-    lk0 <- fixed(log(0.3602)); label("Exponential tumour growth rate k0 (1/day)") # Table 1: k0 = 0.36; code 0.3602
-    lk1 <- fixed(log(94.386)); label("Linear tumour growth rate k1 (mm^3/day)") # Table 1: k1 = 94.38; code 94.386184
+    ltumor_exp_growth <- fixed(log(0.3602)); label("Exponential tumour growth rate k0 (1/day)") # Table 1: k0 = 0.36; code 0.3602
+    ltumor_lin_growth <- fixed(log(94.386)); label("Linear tumour growth rate k1 (mm^3/day)") # Table 1: k1 = 94.38; code 94.386184
     lwt0 <- fixed(log(0.1)); label("Tumour volume at treatment initiation Wt0 (mm^3)") # Table 1: Wt0 = 0.1 mm^3 (fixed)
-    lk2 <- fixed(log(0.2719)); label("Maximum sunitinib cell-killing rate k2 (1/day)") # Table 1: k2 = 0.272; code 0.2719
-    lk2_50 <- fixed(log(1.602)); label("Sunitinib concentration for 50% maximum cell killing k2_50 (ug/mL)") # Table 1: k2_50 = 1.602 ug/mL
+    lkkill <- fixed(log(0.2719)); label("Maximum sunitinib cell-killing rate k2 (1/day)") # Table 1: k2 = 0.272; code 0.2719
+    lec50_kill <- fixed(log(1.602)); label("Sunitinib concentration for 50% maximum cell killing k2_50 (ug/mL)") # Table 1: k2_50 = 1.602 ug/mL
     lslope_feedback <- fixed(log(0.4238)); label("Antiangiogenic growth-suppression sensitivity W1 (unitless)") # Table 1: W1 = 0.424; code 0.4238
     ldamage_transit <- fixed(log(4.942)); label("First-order transduction rate for cell death k3 (1/day)") # Table 1: k3 = 4.942 1/day
-    ln3 <- fixed(log(5)); label("Hill coefficient for cell killing n3 (unitless)") # Table 1: n3 = 5 (fixed)
+    lhill_kill <- fixed(log(5)); label("Hill coefficient for cell killing n3 (unitless)") # Table 1: n3 = 5 (fixed)
     psi <- fixed(20); label("Exponential-to-linear tumour-growth transition sharpness psi (unitless)") # Methods: psi = 20 (fixed; Simeoni 2004)
 
     # ---- Tumour-contributed CAF at xenograft termination (fixed) -----------
@@ -209,14 +209,14 @@ Sharan_2014_sunitinib_mouse_qsp <- function() {
     vegf0 <- exp(lvegf0)
     plgf0 <- exp(lplgf0)
     svegfr20 <- exp(lsvegfr20)
-    k0 <- exp(lk0)
-    k1 <- exp(lk1)
+    tumor_exp_growth <- exp(ltumor_exp_growth)
+    tumor_lin_growth <- exp(ltumor_lin_growth)
     wt0 <- exp(lwt0)
-    k2 <- exp(lk2)
-    k2_50 <- exp(lk2_50)
+    kkill <- exp(lkkill)
+    ec50_kill <- exp(lec50_kill)
     slope_feedback <- exp(lslope_feedback)
     damage_transit <- exp(ldamage_transit)
-    n3 <- exp(ln3)
+    hill_kill <- exp(lhill_kill)
     vegfTmTlast <- exp(lvegfTmTlast)
     plgfTmTlast <- exp(lplgfTmTlast)
     svegfr2TmTlast <- exp(lsvegfr2TmTlast)
@@ -268,8 +268,8 @@ Sharan_2014_sunitinib_mouse_qsp <- function() {
 
     # Linearised Simeoni tumour growth (Eq. 14-18); gated by tumorOn.
     w <- cycling_cells + damaged_cells1 + damaged_cells2 + damaged_cells3
-    kill <- k2 * conc^n3 / (k2_50^n3 + conc^n3)
-    growth <- k0 * cycling_cells / (1 + (k0 / k1 * w)^psi)^(1 / psi) * (1 - slope_feedback * fb)
+    kill <- kkill * conc^hill_kill / (ec50_kill^hill_kill + conc^hill_kill)
+    growth <- tumor_exp_growth * cycling_cells / (1 + (tumor_exp_growth / tumor_lin_growth * w)^psi)^(1 / psi) * (1 - slope_feedback * fb)
     d/dt(cycling_cells) <- tumorOn * (growth - kill * cycling_cells)
     d/dt(damaged_cells1) <- tumorOn * (kill * cycling_cells - damage_transit * damaged_cells1)
     d/dt(damaged_cells2) <- tumorOn * damage_transit * (damaged_cells1 - damaged_cells2)

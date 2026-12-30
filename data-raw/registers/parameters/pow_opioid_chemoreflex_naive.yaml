@@ -1,7 +1,7 @@
 names:
-- p1_naive
-- p3_chronic
-- p3_naive
+- pow_opioid_chemoreflex_naive
+- pow_opioid_wakefulness_chronic
+- pow_opioid_wakefulness_naive
 - peripheral_delay_min
 - qt0_lmin
 - rou_factor
@@ -13,9 +13,9 @@ names:
 type: model-family-param
 role: Parameters of one mechanism that these papers reuse.
 name_notes:
-  p1_naive: chemoreflex-drive sensitivity exponent in opioid-naive subjects.
-  p3_chronic: wakefulness-drive sensitivity exponent in chronic opioid users.
-  p3_naive: wakefulness-drive sensitivity exponent in opioid-naive subjects.
+  pow_opioid_chemoreflex_naive: chemoreflex-drive sensitivity exponent in opioid-naive subjects.
+  pow_opioid_wakefulness_chronic: wakefulness-drive sensitivity exponent in chronic opioid users.
+  pow_opioid_wakefulness_naive: wakefulness-drive sensitivity exponent in opioid-naive subjects.
   peripheral_delay_min: peripheral chemoreflex transport delay.
   qt0_lmin: baseline non-brain tissue blood flow.
   rou_factor: tissue blood-flow O2-sensitivity coefficient.

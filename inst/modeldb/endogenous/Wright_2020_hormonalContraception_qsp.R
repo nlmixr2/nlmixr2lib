@@ -95,7 +95,7 @@ Wright_2020_hormonalContraception_qsp <- function() {
     "rbase_inha",
     "slope_domf_inha",
     "slope_lut2_inha",
-    "h3",
+    "slope_lut3_inha",
     "pdose",
     "edose"
   )
@@ -221,7 +221,7 @@ Wright_2020_hormonalContraception_qsp <- function() {
     rbase_inha <- fixed(0.4) ; label("Basal inhibin A (IU/mL)") # Table 1 h0 = 0.4 IU/mL
     slope_domf_inha <- fixed(0.009) ; label("DomF contribution to inhibin A (IU/(ug*mL))") # Table 1 h1 = 0.009
     slope_lut2_inha <- fixed(0.029) ; label("Lut2 contribution to inhibin A (IU/(ug*mL))") # Table 1 h2 = 0.029
-    h3 <- fixed(0.018) ; label("Lut3 contribution to inhibin A (IU/(ug*mL))") # Table 1 h3 = 0.018
+    slope_lut3_inha <- fixed(0.018) ; label("Lut3 contribution to inhibin A (IU/(ug*mL))") # Table 1 h3 = 0.018
 
     # --- Exogenous contraceptive concentrations (default 0 = normal cycle).
     pdose <- fixed(0) ; label("Exogenous progestin blood concentration (ng/mL)") # Table 1 pdose in {0, 0.6, 1.3} ng/mL
@@ -238,7 +238,7 @@ Wright_2020_hormonalContraception_qsp <- function() {
     estr <- e0 + e1 * grf + e2 * domf + e3 * lut4 + edose
     prog <- prog_base + slope_lut3_progesterone * lut3 + slope_lut4_progesterone * lut4 + pdose
     papp <- prog / 2 * (1 + estr^hill_papp / (km_papp^hill_papp + estr^hill_papp))
-    inha <- rbase_inha + slope_domf_inha * domf + slope_lut2_inha * lut2 + h3 * lut3
+    inha <- rbase_inha + slope_domf_inha * domf + slope_lut2_inha * lut2 + slope_lut3_inha * lut3
 
     # Delayed inhibin A, InhA(t - tau), in the FSH synthesis term (Eq 3). The
     # constant h0 is undelayed; the state contributions are delayed by tau.
@@ -246,7 +246,7 @@ Wright_2020_hormonalContraception_qsp <- function() {
     inha_delay <- rbase_inha +
       slope_domf_inha * delay(domf, tlag_inha) +
       slope_lut2_inha * delay(lut2, tlag_inha) +
-      h3 * delay(lut3, tlag_inha)
+      slope_lut3_inha * delay(lut3, tlag_inha)
 
     # LH enters the follicle transitions through non-integer powers (alpha,
     # gamma); guard against solver round-off pushing the state slightly

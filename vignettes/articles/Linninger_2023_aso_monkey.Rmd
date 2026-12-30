@@ -465,7 +465,7 @@ because all exchange terms are written as fluxes that leave one compartment
 and enter another.
 
 ```{r mass-balance}
-mod0 <- mod |> rxode2::ini(kel_brain_csf_sas_spinal = 0, kel_spinal_cord = 0, kel_brain_csf = 0, kel_brain = 0, k5 = 0, kel_peripheral1 = 0)
+mod0 <- mod |> rxode2::ini(kel_brain_csf_sas_spinal = 0, kel_spinal_cord = 0, kel_brain_csf = 0, kel_brain = 0, kel_central = 0, kel_peripheral1 = 0)
 s0 <- as.data.frame(rxode2::rxSolve(
   mod0, events = it_events(1, vol = 4, obs_times = c(1, 30, day, 30 * day)),
   atol = 1e-10, rtol = 1e-8, maxsteps = 1e6, returnType = "data.frame"

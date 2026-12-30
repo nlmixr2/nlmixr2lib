@@ -1,12 +1,12 @@
 names:
-- lscale36
-- lshape36
+- lscale_s_progression_s_death
+- lshape_s_progression_s_death
 type: model-family-param
 role: Parameters of one mechanism that these papers reuse.
 name_notes:
-  lscale36: log-transformed scale parameter of progression-to-death transition hazard
+  lscale_s_progression_s_death: log-transformed scale parameter of progression-to-death transition hazard
     in an oncology multi-state model.
-  lshape36: log-transformed shape parameter of progression-to-death transition hazard
+  lshape_s_progression_s_death: log-transformed shape parameter of progression-to-death transition hazard
     in an oncology multi-state model.
 example_models:
 - Liu_2023_bintrafuspAlfa_multistate.R

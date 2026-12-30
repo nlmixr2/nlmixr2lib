@@ -82,7 +82,7 @@ collects them.
 | `lk_depot_abs_site`  (Ka1)               | 1.21 1/h        | Ngo 2020 Table 1 |
 | `lk_abs_site_central`  (Ka2)               | 0.0171 1/h      | Ngo 2020 Table 1 |
 | `lk_recycling_fcrn` (Krec)              | 0.0338 1/h      | Ngo 2020 Table 1 |
-| `lkdeg1` (Kdeg1)            | 0.0264 1/h      | Ngo 2020 Table 1 |
+| `lkdeg_abs_site` (Kdeg1)            | 0.0264 1/h      | Ngo 2020 Table 1 |
 | `lkint` (Kdeg2, FIX)       | 0.206 1/h       | Ngo 2020 Table 1 |
 | `lkup`  (Kup, FIX)          | 0.00952 1/h     | Ngo 2020 Table 1 |
 | `lcl`   (CL/F)              | 0.208 L/h       | Ngo 2020 Table 1 |
@@ -97,7 +97,7 @@ collects them.
 | IIV `etalk_depot_abs_site` (Ka1)         | 97.4% CV → ω² = 0.6672 | Ngo 2020 Table 1 |
 | IIV `etalk_abs_site_central` (Ka2)         | 72.4% CV → ω² = 0.4215 | Ngo 2020 Table 1 |
 | IIV `etalk_recycling_fcrn` (Krec)       | 33.2% CV → ω² = 0.1046 | Ngo 2020 Table 1 |
-| IIV `etalkdeg1` (Kdeg1)     | 27.5% CV → ω² = 0.0729 | Ngo 2020 Table 1 |
+| IIV `etalkdeg_abs_site` (Kdeg1)     | 27.5% CV → ω² = 0.0729 | Ngo 2020 Table 1 |
 | IIV `etalkup` (Kup)         | 90.4% CV → ω² = 0.5973 | Ngo 2020 Table 1 |
 | IIV `etalcl`  (CL/F)        | 22.9% CV → ω² = 0.0511 | Ngo 2020 Table 1 |
 | IIV `etalalag` (Alag)       | 55.5% CV → ω² = 0.2685 | Ngo 2020 Table 1 |

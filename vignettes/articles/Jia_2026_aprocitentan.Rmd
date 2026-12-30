@@ -171,9 +171,9 @@ baseline <- function(tclock, out = c("sbp", "dbp")) {
   out <- match.arg(out)
   g <- function(p) th[[paste0(p, "_", out)]]
   exp(g("lrbase")) +
-    exp(g("lamp24")) * cos(2 * pi / 24 * (tclock - g("tacro24"))) +
-    exp(g("lamp12")) * cos(2 * pi / 12 * (tclock - g("tacro12"))) +
-    exp(g("lamp8")) * cos(2 * pi / 8 * (tclock - g("tacro8")))
+    exp(g("lamp1")) * cos(2 * pi / 24 * (tclock - g("tacro1"))) +
+    exp(g("lamp2")) * cos(2 * pi / 12 * (tclock - g("tacro2"))) +
+    exp(g("lamp3")) * cos(2 * pi / 8 * (tclock - g("tacro3")))
 }
 ```
 

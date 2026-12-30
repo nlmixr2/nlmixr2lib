@@ -63,7 +63,7 @@ Wang_2015_adenovirusVaccine_mouse_qsp <- function() {
     "kgrow_te1",
     "kgrow_tumor",
     "k_te2_te3",
-    "a32",
+    "k_te3_te2",
     "k_tn_te1",
     "k_cneg_cpos",
     "kkill_cpos",
@@ -193,7 +193,7 @@ Wang_2015_adenovirusVaccine_mouse_qsp <- function() {
     # --- Natural death / degradation rate constants (Table 1, "day^-1") ---
     kdeath_tn <- fixed(3.809e-3); label("Naive CD8+ T cell natural death rate constant (1/day)")       # Table 1 k_d1 = 3.809e-3
     kdeg_lv <- fixed(0.364)   ; label("Adenovirus antigen natural death rate constant (1/day)")      # Table 1 k_d2 = 0.364
-    kd3 <- fixed(1.80e-2) ; label("Blood effector T cell natural death rate constant (1/day)")   # Table 1 k_d3 = 1.80e-2
+    kdeath_te2 <- fixed(1.80e-2) ; label("Blood effector T cell natural death rate constant (1/day)")   # Table 1 k_d3 = 1.80e-2
     kdeath_tumor <- fixed(2.08e-6) ; label("Tumor cell natural death rate constant (1/day)")              # Table 1 k_d4 = 2.08e-6
     kdeath_te3 <- fixed(0.800)   ; label("Tumor effector T cell natural death rate constant (1/day)")   # Table 1 k_d5 = 0.800
     kdeg_ifng <- fixed(0.082)   ; label("Interferon-gamma natural degradation rate constant (1/day)")  # Table 1 k_d6 = 0.082
@@ -208,7 +208,7 @@ Wang_2015_adenovirusVaccine_mouse_qsp <- function() {
     k_te1_te2 <- fixed(5.706)   ; label("Effector T cell flow, lymph node to blood (1/day)")           # Table 1 a_12 = 5.706
     k_te2_te1 <- fixed(3.540e-3); label("Effector T cell flow, blood to lymph node (1/day)")           # Table 1 a_21 = 3.540e-3
     k_te2_te3 <- fixed(5.546e-2); label("Effector T cell flow, blood to tumor (1/day)")                # Table 1 a_23 = 5.546e-2
-    a32 <- fixed(6.89e-18); label("Effector T cell flow, tumor to blood (1/day)")                # Table 1 a_32 = 6.89e-18
+    k_te3_te2 <- fixed(6.89e-18); label("Effector T cell flow, tumor to blood (1/day)")                # Table 1 a_32 = 6.89e-18
 
     # --- Production / transfer rate constants ---
     ksyn_tn <- fixed(2.719e-4) ; label("Naive T cell natural production rate (cells/mm^3/day)")       # Table 1 c_1 = 2.719e-4
@@ -283,8 +283,8 @@ Wang_2015_adenovirusVaccine_mouse_qsp <- function() {
     d/dt(lv) <- -kdeg_lv * lv
 
     # (4) Effector CD8+ T cells in blood.
-    d/dt(te2) <- -kd3 * te2 + k_te1_te2 * (te1 * v_lymph_node / volb) - k_te2_te1 * te2 +
-      a32 * (cneg / (eps + c_total)) * (te3 * volt / volb) - k_te2_te3 * te2
+    d/dt(te2) <- -kdeath_te2 * te2 + k_te1_te2 * (te1 * v_lymph_node / volb) - k_te2_te1 * te2 +
+      k_te3_te2 * (cneg / (eps + c_total)) * (te3 * volt / volb) - k_te2_te3 * te2
 
     # (5) MHC class I positive tumor cells.
     d/dt(cpos) <- k_cneg_cpos * (ifng / (ec50_ifng + ifng)) * cneg - kgrow_tumor * cpos -
@@ -296,7 +296,7 @@ Wang_2015_adenovirusVaccine_mouse_qsp <- function() {
       kgrow_tumor * cneg - k_crowding_cneg * cneg^2 + 2 * kgrow_tumor * cpos
 
     # (7) Effector CD8+ T cells in the tumor microenvironment.
-    d/dt(te3) <- k_te2_te3 * (te2 * volb / volt) - a32 * te3 * (cneg / (eps + c_total)) +
+    d/dt(te3) <- k_te2_te3 * (te2 * volb / volt) - k_te3_te2 * te3 * (cneg / (eps + c_total)) +
       kgrow_te3 * (cpos / (eps + c_total)) * te3 - kdeath_te3 * te3
 
     # (8) Interferon-gamma in the tumor.

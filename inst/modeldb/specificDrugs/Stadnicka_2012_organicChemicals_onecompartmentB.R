@@ -31,7 +31,17 @@ Stadnicka_2012_organicChemicals_onecompartmentB <- function() {
 
   # Time in days: kin, kout and kG are all per-day. Constant waterborne
   # exposure (no discrete dose); central(0) = 0 (clean fish at exposure onset).
-  paper_specific_parameters <- c("Cw", "flipid", "kappa", "logKow", "qtc", "rho_ch2", "rho_h2o", "k_exchange_water")
+  paper_specific_parameters <- c(
+    "Cw",
+    "flipid",
+    "kappa",
+    "logKow",
+    "qtc",
+    "rho_ch2",
+    "rho_h2o",
+    "k_exchange_water",
+    "k_biomass_production"
+  )
   units <- list(
     time = "day",
     dosing = "none (constant waterborne exposure via the Cw input)",
@@ -114,7 +124,7 @@ Stadnicka_2012_organicChemicals_onecompartmentB <- function() {
     label("Water-layer diffusion resistance, rho_H2O, uptake from water; kappa=0.25 (day*kg^-0.25)") # Table S5 (rho_H2O,j = 2.8e-3)
     k_exchange_water <- fixed(200)
     label("Water absorption-excretion coefficient, gamma0, water breathing; kappa=0.25 (kg^-0.25/day)") # Table S5 (gamma0 = 200 water breathing)
-    gamma1 <- fixed(0.0006)
+    k_biomass_production <- fixed(0.0006)
     label("Biomass (re)production coefficient, gamma1; kappa=0.25 (kg^-0.25/day)") # Table S5 (gamma1 = 0.0006)
     kappa <- fixed(0.25)
     label("Allometric rate exponent, kappa (unitless)") # Table S5 (kappa = 0.25)
@@ -137,7 +147,7 @@ Stadnicka_2012_organicChemicals_onecompartmentB <- function() {
     kout <- 1 / (f_lipid * (kow - 1) + 1) * kin
 
     # Growth-dilution rate constant kG (eq. S15, 1/d)
-    kg <- qtc * gamma1 * ww^(-kappa)
+    kg <- qtc * k_biomass_production * ww^(-kappa)
 
     # Whole-body internal concentration (eq. S16, ug/g). kin*Cw is ug/kg/d;
     # the /1000 converts to ug/g/d. The fish starts clean at exposure onset.

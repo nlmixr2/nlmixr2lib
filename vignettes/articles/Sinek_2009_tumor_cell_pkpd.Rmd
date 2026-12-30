@@ -112,10 +112,10 @@ cisplatin columns) unless noted.
 
 | Parameter | Doxorubicin | Cisplatin | Source |
 |-----------|-------------|-----------|--------|
-| `k12` (1/min) | 5.40 | 0.054 | Table 1 'Drug uptake' |
-| `k21` (1/min) | 5.40 | 1.56e-3 | Table 1 'Drug efflux' |
-| `k23` (1/min) | 8.02e5 | 3.82e-4 | Table 1 'Drug-DNA binding' |
-| `k32` (1/min) | 1.80e3 | 0 | Table 1 'Drug-DNA release' |
+| `k_medium_cytosol` (1/min) | 5.40 | 0.054 | Table 1 'Drug uptake' |
+| `k_cytosol_medium` (1/min) | 5.40 | 1.56e-3 | Table 1 'Drug efflux' |
+| `k_cytosol_dna_bound` (1/min) | 8.02e5 | 3.82e-4 | Table 1 'Drug-DNA binding' |
+| `k_dna_bound_cytosol` (1/min) | 1.80e3 | 0 | Table 1 'Drug-DNA release' |
 | `k_repair_dna_bound` (1/min) | 0 | 0.015 | Table 1 'Drug-DNA repair' |
 | `k24` (1/min) | 10.0 | 0 | Table 1 'Lysosomal sequestration' |
 | `k42` (1/min) | 0.07 | 0 | Table 1 'Lysosomal release' |
@@ -244,8 +244,8 @@ state `k23 * cytosol = k3 * dnabound`.
 
 ```{r massbal}
 sc <- solve_mono(cis, sv = 7.05, texp = 1e6, tend = 5000)
-k23 <- 3.82e-4; k_repair_dna_bound <- 0.015
-flux_in <- k23 * utils::tail(sc$cytosol, 1)
+k_cytosol_dna_bound <- 3.82e-4; k_repair_dna_bound <- 0.015
+flux_in <- k_cytosol_dna_bound * utils::tail(sc$cytosol, 1)
 flux_out <- k_repair_dna_bound * utils::tail(sc$dna_bound, 1)
 cat(sprintf("cisplatin DNA-adduct steady-state fluxes: in = %.4e, out = %.4e\n",
   flux_in, flux_out))
@@ -344,7 +344,7 @@ ggplot(nd, aes(nutrient, fold)) +
   calibrated constant (`fixed()`), consistent with the paper's use of a single
   prototypical cell.
 * **Rate-constant naming.** The membrane rate constants keep the paper's
-  symbols `k12` / `k21` rather than the log-transformed PK convention
+  symbols `k_medium_cytosol` / `k_cytosol_medium` rather than the log-transformed PK convention
   (`lcl` etc.); `checkModelConventions()` emits a log-transform suggestion for
   them. These are fixed mechanistic rate constants, not estimated PK
   parameters, so the paper's notation is retained (per the mechanistic-model

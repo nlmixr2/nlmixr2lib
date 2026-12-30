@@ -124,42 +124,42 @@ Herrgardh_2023_insulinResistance_qsp <- function() {
     "ins_offset",
     "insulin_secretion_basal",
     "joules",
-    "k1basal",
-    "k1c",
-    "k1d",
+    "k_irm_irp",
+    "k_irins_irp",
+    "k_irp_irip",
     "k_irip_iri",
-    "k1g",
+    "k_irp_irm",
     "k_iri_irm",
-    "k2a",
+    "k_irs1_irs1p",
     "k_irs1p_irs1",
-    "k2basal",
-    "k2c",
-    "k2d",
+    "k_irs1_irs1307",
+    "k_irs1p_irs1p307",
+    "k_irs1p307_irs1p",
     "k_irs1p307_irs1307",
-    "k2g",
-    "k3a",
-    "k3b",
-    "k4a",
+    "k_irs1307_irs1",
+    "k_xfb_xfbp",
+    "k_xfbp_xfb",
+    "k_pkb_pkb308p",
     "k_pkb308p_pkb",
-    "k4c",
-    "k4e",
+    "k_pkb308p_pkb308p473p",
+    "k_pkb473p_pkb308p473p",
     "k_pkb308p473p_pkb473p",
-    "k4h",
-    "k5a1",
-    "k5a2",
+    "k_pkb473p_pkb",
+    "k_mtorc1_mtorc1a_pkb308p473p",
+    "k_mtorc1_mtorc1a_pkb308p",
     "k_mtorc1a_mtorc1",
-    "k5c",
-    "k5d",
+    "k_mtorc2_mtorc2a",
+    "k_mtorc2a_mtorc2",
     "k_as160p_as160",
-    "k6f1",
-    "k6f2",
-    "k7b",
-    "k7f",
+    "k_as160_as160p_pkb308p473p",
+    "k_as160_as160p_pkb473p",
+    "k_glut4m_glut4",
+    "k_glut4_glut4m",
     "k_transport_glut4",
-    "k9b1",
-    "k9b2",
-    "k9f1",
-    "k9f2",
+    "k_s6kp_s6k",
+    "k_s6p_s6",
+    "k_s6k_s6kp",
+    "k_s6_s6p",
     "k_g6p",
     "k_gastric_emptying_max",
     "k_gastric_emptying_min",
@@ -194,13 +194,13 @@ Herrgardh_2023_insulinResistance_qsp <- function() {
     "m_6",
     "maintenance_energy_fat",
     "maintenance_energy_lean",
-    "n6",
-    "n9",
+    "hill_pkb473p_as160",
+    "hill_mtorc1a_s6k",
     "nc",
     "scale_uptake_adipocyte",
     "k_metabolism_g6p",
     "k_efflux_gluin",
-    "p4",
+    "k_influx_gluin",
     "pae",
     "rhof",
     "rhog",
@@ -519,7 +519,7 @@ Herrgardh_2023_insulinResistance_qsp <- function() {
     scale_uptake_adipocyte <- fixed(0.178910658618042); label("Adipocyte glucose uptake scaling (unitless)") # Table S1 p1 0.179
     k_metabolism_g6p <- fixed(4.478155215098602); label("G6P metabolism rate (1/min)") # Table S1 p2 4.48
     k_efflux_gluin <- fixed(0.160881469168138); label("Intracellular glucose efflux rate (1/min)") # Table S1 p3 0.161
-    p4 <- fixed(2.627135664357424); label("Glucose influx rate into the adipocyte (not stated)") # Table S1 p4 2.63
+    k_influx_gluin <- fixed(2.627135664357424); label("Glucose influx rate into the adipocyte (not stated)") # Table S1 p4 2.63
     k_gluin <- fixed(2.136098648464447); label("Michaelis-Menten constant of hexokinase for intracellular glucose (not stated)") # Table S1 kgluin 2.14
     k_g6p <- fixed(11495.60694632059); label("Product-inhibition constant of hexokinase for G6P (not stated)") # Table S1 kG6P 11495
     v_g6pmax <- fixed(410.2032883752426); label("Maximal hexokinase rate (not stated)") # Table S1 VG6Pmax 410
@@ -528,45 +528,45 @@ Herrgardh_2023_insulinResistance_qsp <- function() {
     # multimodel.txt; Table S1 prints Brannmark 2013 values that differ for
     # k1a, k1basal, k1c, k1d, k1f, k1g, k1r, k7f and k7b (see the vignette).
     k_insulin_binding <- fixed(0.633); label("Insulin binding to IR (L/pmol/min)") # multimodel.txt k1a 0.633; Table S1 0.633141
-    k1basal <- fixed(0.0368); label("Basal IR phosphorylation (1/min)") # multimodel.txt k1basal 0.0368; Table S1 0.0331338
-    k1c <- fixed(0.877); label("IR phosphorylation after insulin binding (1/min)") # multimodel.txt k1c 0.877; Table S1 0.876805
-    k1d <- fixed(31.0); label("IR internalization (1/min)") # multimodel.txt k1d 31.0; Table S1 31.012
+    k_irm_irp <- fixed(0.0368); label("Basal IR phosphorylation (1/min)") # multimodel.txt k1basal 0.0368; Table S1 0.0331338
+    k_irins_irp <- fixed(0.877); label("IR phosphorylation after insulin binding (1/min)") # multimodel.txt k1c 0.877; Table S1 0.876805
+    k_irp_irip <- fixed(31.0); label("IR internalization (1/min)") # multimodel.txt k1d 31.0; Table S1 31.012
     k_irip_iri <- fixed(0.368); label("IR dephosphorylation by X (1/min/%)") # multimodel.txt k1f 0.368; Table S1 1839.58 does not balance the Table S8 steady state
-    k1g <- fixed(1940); label("Basal IR dephosphorylation (1/min)") # multimodel.txt k1g 1940; Table S1 1944.11
+    k_irp_irm <- fixed(1940); label("Basal IR dephosphorylation (1/min)") # multimodel.txt k1g 1940; Table S1 1944.11
     k_iri_irm <- fixed(0.547); label("IR recycling to the membrane (1/min)") # multimodel.txt k1r 0.547; Table S1 0.547061
-    k2a <- fixed(3.22728); label("IRS1 tyrosine phosphorylation by IR (1/min/%)") # Table S1 k2a 3.22728
+    k_irs1_irs1p <- fixed(3.22728); label("IRS1 tyrosine phosphorylation by IR (1/min/%)") # Table S1 k2a 3.22728
     k_irs1p_irs1 <- fixed(3424.35); label("IRS1 tyrosine dephosphorylation (1/min)") # Table S1 k2b 3424.35
-    k2c <- fixed(5758.78); label("IRS1 Ser307 phosphorylation by mTORC1 (1/min/%)") # Table S1 k2c 5758.78
-    k2d <- fixed(280.753); label("IRS1 tyrosine re-phosphorylation of the Ser307 form (1/min)") # Table S1 k2d 280.753
+    k_irs1p_irs1p307 <- fixed(5758.78); label("IRS1 Ser307 phosphorylation by mTORC1 (1/min/%)") # Table S1 k2c 5758.78
+    k_irs1p307_irs1p <- fixed(280.753); label("IRS1 tyrosine re-phosphorylation of the Ser307 form (1/min)") # Table S1 k2d 280.753
     k_irs1p307_irs1307 <- fixed(2.9131); label("IRS1 tyrosine dephosphorylation of the double form (1/min)") # Table S1 k2f 2.9131
-    k2g <- fixed(0.267089); label("IRS1 Ser307 dephosphorylation (1/min)") # Table S1 k2g 0.267089
-    k2basal <- fixed(0.0422768); label("Basal IRS1 Ser307 phosphorylation (1/min)") # Table S1 k2basal 0.0422768
-    k3a <- fixed(0.00137731); label("Activation of X by IRS1 (1/min/%)") # Table S1 k3a 0.00137731
-    k3b <- fixed(0.0987558); label("Deactivation of X (1/min)") # Table S1 k3b 0.0987558
-    k4a <- fixed(5790.17); label("PKB T308 phosphorylation by IRS1 (1/min/%)") # Table S1 k4a 5790.17
+    k_irs1307_irs1 <- fixed(0.267089); label("IRS1 Ser307 dephosphorylation (1/min)") # Table S1 k2g 0.267089
+    k_irs1_irs1307 <- fixed(0.0422768); label("Basal IRS1 Ser307 phosphorylation (1/min)") # Table S1 k2basal 0.0422768
+    k_xfb_xfbp <- fixed(0.00137731); label("Activation of X by IRS1 (1/min/%)") # Table S1 k3a 0.00137731
+    k_xfbp_xfb <- fixed(0.0987558); label("Deactivation of X (1/min)") # Table S1 k3b 0.0987558
+    k_pkb_pkb308p <- fixed(5790.17); label("PKB T308 phosphorylation by IRS1 (1/min/%)") # Table S1 k4a 5790.17
     k_pkb308p_pkb <- fixed(34.7965); label("PKB T308 dephosphorylation (1/min)") # Table S1 k4b 34.7965
-    k4c <- fixed(4.45581); label("PKB S473 phosphorylation by mTORC2 (1/min/%)") # Table S1 k4c 4.45581
-    k4e <- fixed(42.8395); label("PKB T308 phosphorylation of the S473 form (1/min/%)") # Table S1 k4e 42.8395
+    k_pkb308p_pkb308p473p <- fixed(4.45581); label("PKB S473 phosphorylation by mTORC2 (1/min/%)") # Table S1 k4c 4.45581
+    k_pkb473p_pkb308p473p <- fixed(42.8395); label("PKB T308 phosphorylation of the S473 form (1/min/%)") # Table S1 k4e 42.8395
     k_pkb308p473p_pkb473p <- fixed(143.597); label("PKB T308 dephosphorylation of the double form (1/min)") # Table S1 k4f 143.597
-    k4h <- fixed(0.536145); label("PKB S473 dephosphorylation (1/min)") # Table S1 k4h 0.536145
-    k5a1 <- fixed(1.8423); label("mTORC1 activation by doubly phosphorylated PKB (1/min/%)") # Table S1 k5a1 1.8423
-    k5a2 <- fixed(0.055064); label("mTORC1 activation by T308-phosphorylated PKB (1/min/%)") # Table S1 k5a2 0.055064
+    k_pkb473p_pkb <- fixed(0.536145); label("PKB S473 dephosphorylation (1/min)") # Table S1 k4h 0.536145
+    k_mtorc1_mtorc1a_pkb308p473p <- fixed(1.8423); label("mTORC1 activation by doubly phosphorylated PKB (1/min/%)") # Table S1 k5a1 1.8423
+    k_mtorc1_mtorc1a_pkb308p <- fixed(0.055064); label("mTORC1 activation by T308-phosphorylated PKB (1/min/%)") # Table S1 k5a2 0.055064
     k_mtorc1a_mtorc1 <- fixed(24.826); label("mTORC1 deactivation (1/min)") # Table S1 k5b 24.826
-    k5c <- fixed(0.0857515); label("mTORC2 activation by internalized IR (1/min/%)") # Table S1 k5c 0.0857515
-    k5d <- fixed(1.06013); label("mTORC2 deactivation (1/min)") # Table S1 k5d 1.06013
-    k6f1 <- fixed(2.65168); label("AS160 phosphorylation by doubly phosphorylated PKB (1/min/%)") # Table S1 k6f1 2.65168
-    k6f2 <- fixed(36.9348); label("Maximal AS160 phosphorylation by S473 PKB (1/min)") # Table S1 k6f2 36.9348
+    k_mtorc2_mtorc2a <- fixed(0.0857515); label("mTORC2 activation by internalized IR (1/min/%)") # Table S1 k5c 0.0857515
+    k_mtorc2a_mtorc2 <- fixed(1.06013); label("mTORC2 deactivation (1/min)") # Table S1 k5d 1.06013
+    k_as160_as160p_pkb308p473p <- fixed(2.65168); label("AS160 phosphorylation by doubly phosphorylated PKB (1/min/%)") # Table S1 k6f1 2.65168
+    k_as160_as160p_pkb473p <- fixed(36.9348); label("Maximal AS160 phosphorylation by S473 PKB (1/min)") # Table S1 k6f2 36.9348
     ec50_pkb473p_as160 <- fixed(30.5424); label("Half-saturation of AS160 phosphorylation by S473 PKB (%)") # Table S1 km6 30.5424
-    n6 <- fixed(2.13707); label("Hill coefficient of AS160 phosphorylation by S473 PKB (unitless)") # Table S1 n6 2.13707
+    hill_pkb473p_as160 <- fixed(2.13707); label("Hill coefficient of AS160 phosphorylation by S473 PKB (unitless)") # Table S1 n6 2.13707
     k_as160p_as160 <- fixed(65.1841); label("AS160 dephosphorylation (1/min)") # Table S1 k6b 65.1841
-    k7f <- fixed(51.0); label("GLUT4 translocation to the membrane (1/min/%)") # multimodel.txt k7f 51.0; Table S1 50.9829
-    k7b <- fixed(2290); label("GLUT4 endocytosis (1/min)") # multimodel.txt k7b 2290; Table S1 2285.97
-    k9f1 <- fixed(0.12981); label("Maximal S6K phosphorylation by mTORC1 (1/min)") # Table S1 k9f1 0.12981
+    k_glut4_glut4m <- fixed(51.0); label("GLUT4 translocation to the membrane (1/min/%)") # multimodel.txt k7f 51.0; Table S1 50.9829
+    k_glut4m_glut4 <- fixed(2290); label("GLUT4 endocytosis (1/min)") # multimodel.txt k7b 2290; Table S1 2285.97
+    k_s6k_s6kp <- fixed(0.12981); label("Maximal S6K phosphorylation by mTORC1 (1/min)") # Table S1 k9f1 0.12981
     ec50_mtorc1a_s6k <- fixed(5872.68); label("Half-saturation of S6K phosphorylation by mTORC1 (%)") # Table S1 km9 5872.68
-    n9 <- fixed(0.985466); label("Hill coefficient of S6K phosphorylation (unitless)") # Table S1 n9 0.985466
-    k9b1 <- fixed(0.0444092); label("S6K dephosphorylation (1/min)") # Table S1 k9b1 0.0444092
-    k9f2 <- fixed(3.3289); label("S6 phosphorylation by S6K (1/min/%)") # Table S1 k9f2 3.3289
-    k9b2 <- fixed(30.9967); label("S6 dephosphorylation (1/min)") # Table S1 k9b2 30.9967
+    hill_mtorc1a_s6k <- fixed(0.985466); label("Hill coefficient of S6K phosphorylation (unitless)") # Table S1 n9 0.985466
+    k_s6kp_s6k <- fixed(0.0444092); label("S6K dephosphorylation (1/min)") # Table S1 k9b1 0.0444092
+    k_s6_s6p <- fixed(3.3289); label("S6 phosphorylation by S6K (1/min/%)") # Table S1 k9f2 3.3289
+    k_s6p_s6 <- fixed(30.9967); label("S6 dephosphorylation (1/min)") # Table S1 k9b2 30.9967
 
     # IR and GLUT4 turnover added in Herrgardh 2023 (Equations 13-20; Table S2).
     kir <- fixed(0.0323845); label("IR protein expression rate (%/min)") # Table S2 kIR 0.0323845
@@ -652,7 +652,7 @@ Herrgardh_2023_insulinResistance_qsp <- function() {
     v_mmax <- v_m + v_mx * insx
     v_lmax <- v_l + v_lx * insx
     ins_fe <- nc * (k_transport_glut4 * glut4m / pf + glut1 / pf + bfe_f)
-    v_in <- p4 * gt * ins_fe
+    v_in <- k_influx_gluin * gt * ins_fe
     v_out <- k_efflux_gluin * gluin
     u_idm <- xl * (v_mmax * gt / (km_muscle_uptake + gt)) / f_ir_clgi
     u_idl <- v_lmax * (gt / (k_ml + gt)) / f_ir_clgi
@@ -676,39 +676,39 @@ Herrgardh_2023_insulinResistance_qsp <- function() {
 
     # ---- Cell level (Brannmark adipocyte signalling; Eqs 1-27, 78-113, 145-148) ----
     v1a <- irm * k_insulin_binding * (ins_f + 5) * 1e-3
-    v1basal <- k1basal * irm
-    v1c <- irins * k1c
-    v1d <- irp * k1d
+    v1basal <- k_irm_irp * irm
+    v1c <- irins * k_irins_irp
+    v1d <- irp * k_irp_irip
     v1e <- irip * k_irip_iri * xfbp
-    v1g <- irp * k1g
+    v1g <- irp * k_irp_irm
     v1r <- iri * k_iri_irm
-    v2a <- irs1 * k2a * irip
+    v2a <- irs1 * k_irs1_irs1p * irip
     v2b <- irs1p * k_irs1p_irs1
-    v2c <- irs1p * k2c * mtorc1a * f_ir_diab
-    v2d <- irs1p307 * k2d
+    v2c <- irs1p * k_irs1p_irs1p307 * mtorc1a * f_ir_diab
+    v2d <- irs1p307 * k_irs1p307_irs1p
     v2f <- irs1p307 * k_irs1p307_irs1307
-    v2basal <- irs1 * k2basal
-    v2g <- irs1307 * k2g
-    v3a <- xfb * k3a * irs1p
-    v3b <- xfbp * k3b
-    v4a <- k4a * pkb * irs1p
+    v2basal <- irs1 * k_irs1_irs1307
+    v2g <- irs1307 * k_irs1307_irs1
+    v3a <- xfb * k_xfb_xfbp * irs1p
+    v3b <- xfbp * k_xfbp_xfb
+    v4a <- k_pkb_pkb308p * pkb * irs1p
     v4b <- k_pkb308p_pkb * pkb308p
-    v4c <- k4c * pkb308p * mtorc2a
-    v4e <- k4e * pkb473p * irs1p307
+    v4c <- k_pkb308p_pkb308p473p * pkb308p * mtorc2a
+    v4e <- k_pkb473p_pkb308p473p * pkb473p * irs1p307
     v4f <- k_pkb308p473p_pkb473p * pkb308p473p
-    v4h <- k4h * pkb473p
-    v5a <- mtorc1 * (k5a1 * pkb308p473p + k5a2 * pkb308p)
+    v4h <- k_pkb473p_pkb * pkb473p
+    v5a <- mtorc1 * (k_mtorc1_mtorc1a_pkb308p473p * pkb308p473p + k_mtorc1_mtorc1a_pkb308p * pkb308p)
     v5b <- mtorc1a * k_mtorc1a_mtorc1
-    v5c <- mtorc2 * k5c * irip
-    v5d <- k5d * mtorc2a
-    v6f1 <- as160 * (k6f1 * pkb308p473p + k6f2 * pkb473p^n6 / (ec50_pkb473p_as160^n6 + pkb473p^n6))
+    v5c <- mtorc2 * k_mtorc2_mtorc2a * irip
+    v5d <- k_mtorc2a_mtorc2 * mtorc2a
+    v6f1 <- as160 * (k_as160_as160p_pkb308p473p * pkb308p473p + k_as160_as160p_pkb473p * pkb473p^hill_pkb473p_as160 / (ec50_pkb473p_as160^hill_pkb473p_as160 + pkb473p^hill_pkb473p_as160))
     v6b1 <- as160p * k_as160p_as160
-    v7f <- glut4 * k7f * as160p
-    v7b <- glut4m * k7b
-    v9f1 <- s6k * k9f1 * mtorc1a^n9 / (ec50_mtorc1a_s6k^n9 + mtorc1a^n9)
-    v9b1 <- s6kp * k9b1
-    v9f2 <- s6 * k9f2 * s6kp
-    v9b2 <- s6p * k9b2
+    v7f <- glut4 * k_glut4_glut4m * as160p
+    v7b <- glut4m * k_glut4m_glut4
+    v9f1 <- s6k * k_s6k_s6kp * mtorc1a^hill_mtorc1a_s6k / (ec50_mtorc1a_s6k^hill_mtorc1a_s6k + mtorc1a^hill_mtorc1a_s6k)
+    v9b1 <- s6kp * k_s6kp_s6k
+    v9f2 <- s6 * k_s6_s6p * s6kp
+    v9b2 <- s6p * k_s6p_s6
     v_g6p <- v_g6pmax * gluin / (k_gluin + gluin) / (k_g6p + g6p)
     v_met <- k_metabolism_g6p * g6p
     vir <- kir * f_ir_ir

@@ -76,9 +76,9 @@ Muller 2009 Figure 2 draws a five-compartment mass-transfer system:
   above 51%, so V3 was constrained equal to V2;
 * the venous umbilical cord compartment `cord_venous` (V4), exchanging
   with the maternal central compartment through the transplacental rate
-  constants `k14` and `k41`;
+  constants `k_central_cord_venous` and `k_cord_venous_central`;
 * the neonatal compartment `neonate` (V5), hanging off `cord_venous`
-  through `k45` and `k54` and eliminating drug from the system through
+  through `k_cord_venous_neonate` and `k_neonate_cord_venous` and eliminating drug from the system through
   `kel_neonate`.
 
 Because "only venous cord blood enters the umbilical cord after passage
@@ -109,13 +109,13 @@ Per-parameter origin is also recorded as in-file comments in
 | `lvp2`    | `log(5.88)` L   | Table 2 row V3, constrained V3 = V2 (Results paragraph 3) |
 | `lq`      | `log(56.6)` L/h | Table 2 row Q1 (SE 9.5, CI 38.0-75.2) |
 | `lq2`     | `log(10.7)` L/h | Table 2 row Q2 (SE 2.2, CI 6.3-15.1) |
-| `lk14`    | `log(0.76)` 1/h | Table 2 row k14 (SE 0.28, CI 0.21-1.3) |
-| `lk41`    | `log(1.4)` 1/h  | Table 2 row k41 (SE 0.31, CI 0.83-2.1) |
-| `lk45`    | `log(5.1)` 1/h  | Table 2 row k45 (SE 2, CI 1.1-9.1) |
-| `lk54`    | `log(1.4)` 1/h  | Table 2 row k54 (SE 0.31, CI 0.83-2.1) |
+| `lk_central_cord_venous`    | `log(0.76)` 1/h | Table 2 row k14 (SE 0.28, CI 0.21-1.3) |
+| `lk_cord_venous_central`    | `log(1.4)` 1/h  | Table 2 row k41 (SE 0.31, CI 0.83-2.1) |
+| `lk_cord_venous_neonate`    | `log(5.1)` 1/h  | Table 2 row k45 (SE 2, CI 1.1-9.1) |
+| `lk_neonate_cord_venous`    | `log(1.4)` 1/h  | Table 2 row k54 (SE 0.31, CI 0.83-2.1) |
 | `lkel_neonate`    | `log(0.16)` 1/h | Table 2 row k50 (SE 0.033, CI 0.098-0.23) |
-| `lv4`     | `fixed(log(3.4))` L | Results paragraph 4 ("3.4 liters for the venous umbilical cord") |
-| `lv5`     | `fixed(log(11.9))` L | Results paragraph 4 ("11.9 liters for the neonate") |
+| `lv_cord_venous`     | `fixed(log(3.4))` L | Results paragraph 4 ("3.4 liters for the venous umbilical cord") |
+| `lv_neonate`     | `fixed(log(11.9))` L | Results paragraph 4 ("11.9 liters for the neonate") |
 | `cov_ga_vc` | `0.042` per week | Results paragraph 4 ("An increase in V1 of 4.2% per week") |
 | `etalcl` variance | `0.076` | Table 2 row `Interindividual variability in CL` (SE 0.026, CI 0.026-0.13) |
 | `etalvc` variance | `0.038` | Table 2 row `Interindividual variability in V1` (SE 0.013, CI 0.014-0.063) |
@@ -129,7 +129,7 @@ check on the rotated (landscape) table.
 
 The check has to respect the table's own precision. Every entry is printed
 to two significant figures, so each printed number stands for an interval
-(`k45`'s SE of `2` means anything in [1.5, 2.5]), and a naive
+(`k_cord_venous_neonate`'s SE of `2` means anything in [1.5, 2.5]), and a naive
 `Mean - 1.96 * SE` computed from the *rounded* values need not land on the
 *rounded* bound. The comparison below is therefore interval-valued: the
 range of `Mean +/- 1.96 * SE` attainable over the rounding intervals of the
@@ -149,10 +149,10 @@ tab2 <- tibble::tribble(
   "V3",       "5.88",  "0.83",  "4.2",   "7.5",
   "Q1",       "56.6",  "9.5",   "38.0",  "75.2",
   "Q2",       "10.7",  "2.2",   "6.3",   "15.1",
-  "k14",      "0.76",  "0.28",  "0.21",  "1.3",
-  "k41",      "1.4",   "0.31",  "0.83",  "2.1",
-  "k45",      "5.1",   "2",     "1.1",   "9.1",
-  "k54",      "1.4",   "0.31",  "0.83",  "2.1",
+  "k_central_cord_venous",      "0.76",  "0.28",  "0.21",  "1.3",
+  "k_cord_venous_central",      "1.4",   "0.31",  "0.83",  "2.1",
+  "k_cord_venous_neonate",      "5.1",   "2",     "1.1",   "9.1",
+  "k_neonate_cord_venous",      "1.4",   "0.31",  "0.83",  "2.1",
   "kel_neonate",      "0.16",  "0.033", "0.098", "0.23",
   "IIV CL",   "0.076", "0.026", "0.026", "0.13",
   "IIV V1",   "0.038", "0.013", "0.014", "0.063",
@@ -211,13 +211,13 @@ exchange across a boundary carries the same clearance in each direction,
 so `k14 * V1 = k41 * V4` and `k45 * V4 = k54 * V5`.
 
 This is also the check that fixes the *direction* of every rate constant:
-transposing `k14` and `k41` would give V4 = 11.8 L, three and a half
+transposing `k_central_cord_venous` and `k_cord_venous_central` would give V4 = 11.8 L, three and a half
 times the published value.
 
 ```{r derived-volumes}
-k <- list(V1 = 6.4, k14 = 0.76, k41 = 1.4, k45 = 5.1, k54 = 1.4)
-v4_calc <- k$k14 * k$V1 / k$k41
-v5_calc <- k$k45 * 3.4 / k$k54
+k <- list(V1 = 6.4, k_central_cord_venous = 0.76, k_cord_venous_central = 1.4, k_cord_venous_neonate = 5.1, k_neonate_cord_venous = 1.4)
+v4_calc <- k$k_central_cord_venous * k$V1 / k$k_cord_venous_central
+v5_calc <- k$k_cord_venous_neonate * 3.4 / k$k_neonate_cord_venous
 
 stopifnot(
   # Deterministic arithmetic on published point estimates -- no
@@ -235,11 +235,11 @@ tibble::tibble(
   knitr::kable()
 ```
 
-Transposing `k14` and `k41` is ruled out explicitly:
+Transposing `k_central_cord_venous` and `k_cord_venous_central` is ruled out explicitly:
 
 ```{r derived-volumes-transposed}
-stopifnot(abs(k$k41 * k$V1 / k$k14 - 3.4) / 3.4 > 2)
-signif(k$k41 * k$V1 / k$k14, 4)
+stopifnot(abs(k$k_cord_venous_central * k$V1 / k$k_central_cord_venous - 3.4) / 3.4 > 2)
+signif(k$k_cord_venous_central * k$V1 / k$k_central_cord_venous, 4)
 ```
 
 # Typical-value simulation of the published scenario
@@ -427,13 +427,13 @@ rate_matrix <- local({
   CL <- 19.7; V1 <- 6.4; V2 <- 5.88; V3 <- 5.88; Q1 <- 56.6; Q2 <- 10.7
   k10 <- CL / V1; k12 <- Q1 / V1; k21 <- Q1 / V2
   k13 <- Q2 / V1; k31 <- Q2 / V3
-  k14 <- 0.76; k41 <- 1.4; k45 <- 5.1; k54 <- 1.4; kel_neonate <- 0.16
+  k_central_cord_venous <- 0.76; k_cord_venous_central <- 1.4; k_cord_venous_neonate <- 5.1; k_neonate_cord_venous <- 1.4; kel_neonate <- 0.16
   matrix(c(
-    -(k10 + k12 + k13 + k14), k21,  k31,  k41,          0,
+    -(k10 + k12 + k13 + k_central_cord_venous), k21,  k31,  k_cord_venous_central,          0,
      k12,                    -k21,    0,    0,          0,
      k13,                       0, -k31,    0,          0,
-     k14,                       0,    0, -(k41 + k45),  k54,
-       0,                       0,    0,  k45,        -(k54 + kel_neonate)
+     k_central_cord_venous,                       0,    0, -(k_cord_venous_central + k_cord_venous_neonate),  k_neonate_cord_venous,
+       0,                       0,    0,  k_cord_venous_neonate,        -(k_neonate_cord_venous + kel_neonate)
   ), nrow = 5, byrow = TRUE)
 })
 lambda_z_analytic <- -max(Re(eigen(rate_matrix)$values))
@@ -603,7 +603,7 @@ of the transcription. Three lines of evidence:
    roughly 9.4 h -- about 3.95 log10 units in 8.9 h, a terminal half-life
    near 0.68 h. The slowest eigenvalue of the rate matrix built from
    Table 2 is 0.328 /h, a terminal half-life of 2.11 h. The maternal-only
-   three-compartment sub-model (dropping `k14` / `k41`) gives 0.832 /h,
+   three-compartment sub-model (dropping `k_central_cord_venous` / `k_cord_venous_central`) gives 0.832 /h,
    i.e. 0.83 h, which is close to the figure. Figure 4's maternal curve
    therefore behaves as though the fetal compartments returned no drug to
    the mother.
@@ -657,7 +657,7 @@ Other deviations and assumptions:
   in Table 2 or anywhere else in the paper. A diagonal OMEGA is used.
   Simulated cohorts will therefore have a slightly different joint
   CL / V1 spread than the published model.
-* **`k41` and `k54` share a point estimate, SE and confidence interval.**
+* **`k_cord_venous_central` and `k_neonate_cord_venous` share a point estimate, SE and confidence interval.**
   Table 2 gives both as 1.4 (SE 0.31, CI 0.83-2.1) -- identical to every
   printed digit. That is strong evidence they were a single constrained
   THETA, but the paper never says so. They are encoded here as two
@@ -688,8 +688,8 @@ Other deviations and assumptions:
   compartment family. They follow the precedent of
   `Fauchet_2015_lopinavir_placental.R` (`fetal`, `amniotic`) rather than
   opening a new canonical namespace for maternal-fetal matrices.
-* **Rate constants keep the paper's slot-index names** (`k14`, `k41`,
-  `k45`, `k54`, `kel_neonate`). The indices refer to Figure 2's ADVAN5 slots:
+* **Rate constants keep the paper's slot-index names** (`k_central_cord_venous`, `k_cord_venous_central`,
+  `k_cord_venous_neonate`, `k_neonate_cord_venous`, `kel_neonate`). The indices refer to Figure 2's ADVAN5 slots:
   1 = maternal central, 4 = venous umbilical cord, 5 = neonate,
   0 = eliminated. The mapping is recorded in the model file's
   `compartmentData` and in the parameter labels.

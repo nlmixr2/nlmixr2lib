@@ -148,19 +148,19 @@ tail(as.data.frame(sim_h)[, c("time", "alpha_syn", "proteasome_unbound", "ros", 
 
 ## Bistable switch triggered by increased basal ROS production (k0 scan)
 
-The paper's Fig 2(A) bifurcation diagram uses `k0` (basal cytoplasmic
+The paper's Fig 2(A) bifurcation diagram uses `ksyn_ros_basal` (basal cytoplasmic
 ROS production) as the bifurcation input on the horizontal axis. At
-low `k0` the system rests in a low-`alpha_syn` healthy attractor; as
-`k0` increases beyond a threshold the system switches to a high-
+low `ksyn_ros_basal` the system rests in a low-`alpha_syn` healthy attractor; as
+`ksyn_ros_basal` increases beyond a threshold the system switches to a high-
 `alpha_syn` diseased attractor (elevated misfolded alpha-synuclein).
 
 ```{r combined-k0-scan}
 k0_grid <- c(0.001, 0.01, 0.1, 0.5, 1.0, 5.0, 10.0)
 
 scan_df <- lapply(k0_grid, function(k0v) {
-  s <- rxode2::rxSolve(mod_combined, events_h, params = c(k0 = k0v))
+  s <- rxode2::rxSolve(mod_combined, events_h, params = c(ksyn_ros_basal = k0v))
   final <- tail(as.data.frame(s), 1)
-  data.frame(k0 = k0v,
+  data.frame(ksyn_ros_basal = k0v,
              alpha_syn = final$alpha_syn,
              proteasome_unbound     = final$proteasome_unbound,
              ros       = final$ros)
@@ -175,15 +175,15 @@ system remains near the low-`alpha_syn` healthy state; between
 with `alpha_syn` about two orders of magnitude higher. Free proteasome
 `proteasome_unbound` stays approximately unchanged at the switch -- matching the Fig
 2(A) / Fig S1(D) description ("Both transient (pulse) and permanent
-(step) changes in `k0` can trigger a switch to a diseased state ...
+(step) changes in `ksyn_ros_basal` can trigger a switch to a diseased state ...
 having a relatively minor effect (relative to panels c and e) on the
 proteasome levels").
 
 ## Step-input reproduction (Figure S1(D) analogue)
 
-The paper's Fig S1(D) shows a step increase in `k0` that permanently
+The paper's Fig S1(D) shows a step increase in `ksyn_ros_basal` that permanently
 switches the system to the diseased state. We reproduce this
-qualitatively by holding `k0` at 0.001 for the first 6 months (system
+qualitatively by holding `ksyn_ros_basal` at 0.001 for the first 6 months (system
 in healthy attractor), then stepping to 0.5 for the remainder of the
 simulation.
 
@@ -193,12 +193,12 @@ t_step <- 24 * 30 * 6   # 6 months = end of pre-step segment (hours)
 t_end  <- 24 * 365 * 2  # 2 years total
 
 ev_pre  <- rxode2::et(seq(0, t_step, by = 24))
-sim_pre <- rxode2::rxSolve(mod_combined, ev_pre, params = c(k0 = 0.001))
+sim_pre <- rxode2::rxSolve(mod_combined, ev_pre, params = c(ksyn_ros_basal = 0.001))
 
 end_pre <- as.data.frame(sim_pre)[nrow(as.data.frame(sim_pre)), ]
 
 ev_post <- rxode2::et(seq(0, t_end - t_step, by = 24))
-sim_post <- rxode2::rxSolve(mod_combined, ev_post, params = c(k0 = 0.5),
+sim_post <- rxode2::rxSolve(mod_combined, ev_post, params = c(ksyn_ros_basal = 0.5),
                             inits = c(alpha_syn = end_pre$alpha_syn,
                                       fagg      = end_pre$fagg,
                                       proteasome_unbound     = end_pre$proteasome_unbound,
@@ -234,7 +234,7 @@ sigma_grid <- c(0.0042, 0.0084, 0.0208, 0.0416)
 
 int_df <- lapply(sigma_grid, function(sig) {
   s <- rxode2::rxSolve(mod_combined, events_h,
-                       params = c(k0 = 1.0, ksyn_proteasome = sig))
+                       params = c(ksyn_ros_basal = 1.0, ksyn_proteasome = sig))
   final <- tail(as.data.frame(s), 1)
   data.frame(ksyn_proteasome = sig,
              alpha_syn = final$alpha_syn,
@@ -258,7 +258,7 @@ mechanism the paper's Fig 2(I) demonstrates.
 At the baseline high-DA-transport regime, cytoplasmic dopamine
 (`da_cyto`) is elevated. Because cytoplasmic DA contributes to ROS
 production via the `kDA` term (Supinfo2 Eq 7), the system is already
-close to (or in) the diseased attractor at low `k0`.
+close to (or in) the diseased attractor at low `ksyn_ros_basal`.
 
 ```{r da-baseline}
 mod_da <- readModelDb("Menon_2024_parkinsonPathogenesis_DA") |>
@@ -380,15 +380,15 @@ model)"` records this.
 
 ## Bifurcation-parameter default `k0 = 0.001`
 
-Neither model file's `k0` default is a paper-tabulated value.
-Supinfo3 does not tabulate a specific numeric value of `k0` -- instead
-`k0` is the bifurcation-input parameter that the paper varies
+Neither model file's `ksyn_ros_basal` default is a paper-tabulated value.
+Supinfo3 does not tabulate a specific numeric value of `ksyn_ros_basal` -- instead
+`ksyn_ros_basal` is the bifurcation-input parameter that the paper varies
 continuously along the horizontal axis of each Fig 2 / S1 / S3-S7
 bifurcation diagram. The `k0 = 0.001` default placed in `ini()` is
 chosen small enough to hold the system in the healthy attractor at
 steady state (see the "Healthy baseline steady state" chunk above);
 users interested in reproducing the diseased-state trajectories
-should override `k0` via the `params = c(k0 = <value>)` argument to
+should override `ksyn_ros_basal` via the `params = c(k0 = <value>)` argument to
 `rxode2::rxSolve()`.
 
 ## Time-scaling and dimensionless concentrations

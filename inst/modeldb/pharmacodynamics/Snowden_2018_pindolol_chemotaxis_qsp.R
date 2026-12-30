@@ -67,7 +67,9 @@ Snowden_2018_pindolol_chemotaxis_qsp <- function() {
     "k_chea_cheyp_cheap_chey",
     "kon_chea_cheyp",
     "koff_chea_chey",
-    "k_chea_cheap"
+    "k_chea_cheap",
+    "k_dephosphorylation_chebp",
+    "k_chea_chey_cheap_chey"
   )
 
   compartmentData <- list(
@@ -291,7 +293,7 @@ Snowden_2018_pindolol_chemotaxis_qsp <- function() {
     kon_cheap_chey   <- fixed(2.50e6);  label("CheA-P + CheY association rate (1/(M*s))") # ESM1 Table 1, row 'k2' = 2.50 x 10^6 (M s)^-1
     koff_cheap_chey  <- fixed(15);      label("CheA-P.CheY dissociation rate (1/s)") # ESM1 Table 1, row 'k-2' = 15 s^-1
     k_phosphotransfer_cheap_cheb   <- fixed(1.5e7);   label("CheA-P to CheB phosphotransfer rate (1/(M*s))") # ESM1 Table 1, row 'k3' = 1.5 x 10^7 (M s)^-1
-    k5   <- fixed(0.7);     label("CheB-P autodephosphorylation rate (1/s)") # ESM1 Table 1, row 'k5' = 0.7 s^-1
+    k_dephosphorylation_chebp   <- fixed(0.7);     label("CheB-P autodephosphorylation rate (1/s)") # ESM1 Table 1, row 'k5' = 0.7 s^-1
     k_dephosphorylation_cheyp   <- fixed(8.5e-2);  label("CheY-P autodephosphorylation rate (1/s)") # ESM1 Table 1, row 'k6' = 8.5 x 10^-2 s^-1
     k_cheap_chey_chea_cheyp   <- fixed(650);     label("CheA-P.CheY to CheA.CheY-P phosphotransfer rate (1/s)") # ESM1 Table 1, row 'k7' = 650 s^-1
     k_chea_cheyp_cheap_chey  <- fixed(50);      label("Reverse phosphotransfer rate CheA.CheY-P to CheA-P.CheY (1/s)") # ESM1 Table 1, row 'k-7' = 50 s^-1
@@ -299,7 +301,7 @@ Snowden_2018_pindolol_chemotaxis_qsp <- function() {
     kon_chea_cheyp  <- fixed(2.08e7);  label("CheA + CheY-P association rate (1/(M*s))") # ESM1 Table 1, row 'k-8' = 2.08 x 10^7 (M s)^-1
     kon_chea_chey   <- fixed(7.50e6);  label("CheA + CheY association rate (1/(M*s))") # ESM1 Table 1, row 'k9' = 7.50 x 10^6 (M s)^-1
     koff_chea_chey  <- fixed(15);      label("CheA.CheY dissociation rate (1/s)") # ESM1 Table 1, row 'k-9' = 15 s^-1
-    k10  <- fixed(3.75);    label("CheA.CheY to CheA-P.CheY phosphorylation rate at zero ligand (1/s)") # ESM1 Table 1, row 'k10' = 3.75 s^-1
+    k_chea_chey_cheap_chey  <- fixed(3.75);    label("CheA.CheY to CheA-P.CheY phosphorylation rate at zero ligand (1/s)") # ESM1 Table 1, row 'k10' = 3.75 s^-1
     kon_cheyp_chez  <- fixed(5.60e6);  label("CheY-P + CheZ association rate (1/(M*s))") # ESM1 Table 1, row 'k11' = 5.60 x 10^6 (M s)^-1
     koff_cheyp_chez <- fixed(0.04);    label("CheY-P.CheZ dissociation rate (1/s)") # ESM1 Table 1, row 'k-11' = 0.04 s^-1
     kcat_chez <- fixed(4.90); label("CheZ-catalysed CheY-P dephosphorylation rate (1/s)") # ESM1 Table 1, row 'k12' = 4.90 s^-1
@@ -421,7 +423,7 @@ Snowden_2018_pindolol_chemotaxis_qsp <- function() {
     r2   <- kon_cheap_chey * 1e-6 * s2h
     rm2  <- koff_cheap_chey * s2h
     r3   <- k_phosphotransfer_cheap_cheb * 1e-6 * s2h
-    r5   <- k5 * s2h
+    r5   <- k_dephosphorylation_chebp * s2h
     r6   <- k_dephosphorylation_cheyp * s2h
     r7   <- k_cheap_chey_chea_cheyp * s2h
     rm7  <- k_chea_cheyp_cheap_chey * s2h
@@ -429,7 +431,7 @@ Snowden_2018_pindolol_chemotaxis_qsp <- function() {
     rm8  <- kon_chea_cheyp * 1e-6 * s2h
     r9   <- kon_chea_chey * 1e-6 * s2h
     rm9  <- koff_chea_chey * s2h
-    r10  <- k10 * s2h
+    r10  <- k_chea_chey_cheap_chey * s2h
     r11  <- kon_cheyp_chez * 1e-6 * s2h
     rm11 <- koff_cheyp_chez * s2h
     r12  <- kcat_chez * s2h

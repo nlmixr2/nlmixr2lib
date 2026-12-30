@@ -125,9 +125,9 @@ and apoptosis fractions are digitised from Fig. 4a-e.
 | `gam_pstat3_pjnk` | `-2.30` | `-2.30` (30.3%) | `unitless` | Table 1 (`gamma_i-j`, pSTAT3 inhibited by pJNK) |
 | `gam_bax_bax` | `-9.55` | `-9.55` (16.2%) | `unitless` | Table 1 (`gamma_i-j`, BAX self-inhibition) |
 | `gam_elys_elys` | `-6.10` | `-6.10` (12.6%) | `unitless` | Table 1 (`gamma_i-j`, ELYS self-inhibition) |
-| `lk12` | `log(4.48e-2)` | `4.48e-2` (8.60%) | `1/h` | Table 1 (`k12`, G0/G1 to S) |
+| `lk_g0g1_s_phase` | `log(4.48e-2)` | `4.48e-2` (8.60%) | `1/h` | Table 1 (`k_g0g1_s_phase`, G0/G1 to S) |
 | `lk_s_phase_g2m` | `log(0.129)` | `0.129` (7.25%) | `1/h` | Table 1 (`k_s_phase_g2m`, S to G2/M) |
-| `lk31` | `log(8.07e-2)` | `8.07e-2` (5.78%) | `1/h` | Table 1 (`k31`, G2/M to G0/G1) |
+| `lk_g2m_g0g1` | `log(8.07e-2)` | `8.07e-2` (5.78%) | `1/h` | Table 1 (`k_g2m_g0g1`, G2/M to G0/G1) |
 | `lkap` | `log(2.18e-3)` | `2.18e-3` (15.6%) | `1/h` | Table 1 (`kap`, live to apoptotic and apoptotic turnover) |
 | `lkpl` | `log(1.97e-2)` | `1.97e-2` (0.938%) | `1/h` | Table 1 (`kpl`, MA to polyploid and polyploid turnover) |
 | `lnmax` | `log(7.43)` | `7.43` (14.6%); `30` (96-well) | `unitless` | Table 1 (`Nmax`, 6-well); Supplementary Table S6 (96-well) |
@@ -220,10 +220,10 @@ stopifnot(phase_sum_err < 1e-9)
 
 # Paper reports approximate PANC-1 doubling time 1/(k12*I0) + 1/k23 + 1/(2*k31)
 # increasing from 25.1 h at t = 0 to 53.6 h at t = 72 h (Results).
-k12 <- 4.48e-2
+k_g0g1_s_phase <- 4.48e-2
 k_s_phase_g2m <- 0.129
-k31 <- 8.07e-2
-dt_qsp <- 1 / (k12 * sim_ctrl_qsp$i0) + 1 / k_s_phase_g2m + 1 / (2 * k31)
+k_g2m_g0g1 <- 8.07e-2
+dt_qsp <- 1 / (k_g0g1_s_phase * sim_ctrl_qsp$i0) + 1 / k_s_phase_g2m + 1 / (2 * k_g2m_g0g1)
 dt_t0 <- dt_qsp[sim_ctrl_qsp$time == 0]
 dt_t72 <- dt_qsp[sim_ctrl_qsp$time == 72]
 stopifnot(abs(dt_t0 - 25.1) < 0.2)

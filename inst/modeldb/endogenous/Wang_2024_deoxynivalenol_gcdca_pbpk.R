@@ -188,7 +188,7 @@ Wang_2024_deoxynivalenol_gcdca_pbpk <- function() {
     "kmbsep",
     "length_jejunum",
     "length_ileum",
-    "l3",
+    "length_colon",
     "mwbsep",
     "vlm"
   )
@@ -357,7 +357,7 @@ Wang_2024_deoxynivalenol_gcdca_pbpk <- function() {
     label("Length of jejunum (dm)") # S3, L1 = 30 {dm}
     length_ileum <- fixed(30.0)
     label("Length of ileum (dm)") # S3, L2 = 30 {dm}
-    l3 <- fixed(18.7)
+    length_colon <- fixed(18.7)
     label("Length of large intestine (dm)") # S3, L3 = 18.7 {dm}
     kst <- fixed(1.99)
     label("Stomach emptying rate (1/h)") # S3, ksto = 1.99
@@ -424,7 +424,7 @@ Wang_2024_deoxynivalenol_gcdca_pbpk <- function() {
     Vin2 <- 3.14 * (dint / 2) * (dint / 2) * length_ileum
     SAin2 <- 3.14 * dint * length_ileum
     kab2 <- PappDON * SAin2 / Vin2
-    SAin3 <- 3.14 * dint * l3
+    SAin3 <- 3.14 * dint * length_colon
     kab3 <- PappDON * SAin3 / v_colon_lumen
 
     # =====================================================================

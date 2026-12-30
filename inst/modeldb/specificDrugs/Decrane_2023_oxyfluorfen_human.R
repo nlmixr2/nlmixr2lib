@@ -49,7 +49,11 @@ Decrane_2023_oxyfluorfen_human <- function() {
     )
   )
 
-  paper_specific_parameters <- c("gamma_feedback_tsh_production")
+  paper_specific_parameters <- c(
+    "gamma_feedback_tsh_production",
+    "gamma_feedback_tsh_turnover",
+    "gamma_stimulation_t4_production"
+  )
 
   compartmentData <- list(
     # --- oxyfluorfen (chemical PBPK layer), amounts in mg ---
@@ -213,8 +217,8 @@ Decrane_2023_oxyfluorfen_human <- function() {
     # TSH turnover and the HPT power-law feedback exponents (same as rat).
     k_tsh              <- fixed(5e-6)      ; label("First-order TSH loss rate constant (1/h)")                 # Table 5, k_TSH (footnote 3: Handa et al. 2021)
     gamma_feedback_tsh_production                <- fixed(2.53)      ; label("Feedback exponent NF1 on serum T4 driving TSH production (unitless)")  # Table 5, NF1 (footnote 5: Ekerot et al. 2013)
-    nf2                <- fixed(1.9)       ; label("Feedback exponent NF2 on serum T4 modulating TSH turnover (unitless)")  # Table 5, NF2 (footnote 5)
-    nf3                <- fixed(0.11)      ; label("Stimulation exponent NF3 on serum TSH driving thyroidal T4 synthesis (unitless)")  # Table 5, NF3 (footnote 5)
+    gamma_feedback_tsh_turnover                <- fixed(1.9)       ; label("Feedback exponent NF2 on serum T4 modulating TSH turnover (unitless)")  # Table 5, NF2 (footnote 5)
+    gamma_stimulation_t4_production                <- fixed(0.11)      ; label("Stimulation exponent NF3 on serum TSH driving thyroidal T4 synthesis (unitless)")  # Table 5, NF3 (footnote 5)
 
     # Thyroid-to-serum transfer (absolute, not body-weight scaled) and
     # systemic hormone disposition.
@@ -399,9 +403,9 @@ Decrane_2023_oxyfluorfen_human <- function() {
     # T4BL in feed1/feed2 is the SERUM basal T4 (Table 5 T4_BL_srm), not the
     # thyroid-tissue T4_BL that shares the printed symbol -- see the rat file
     # and the vignette Errata.
-    stim  <- (c_tsh / tsh_bl)^nf3
+    stim  <- (c_tsh / tsh_bl)^gamma_stimulation_t4_production
     feed1 <- (t4_srm_bl_amt / t4_serum)^gamma_feedback_tsh_production
-    feed2 <- (t4_serum / t4_srm_bl_amt)^nf2
+    feed2 <- (t4_serum / t4_srm_bl_amt)^gamma_feedback_tsh_turnover
 
     # kin_TSH carries the VDTSH factor required because this file holds the
     # TSH state as an AMOUNT (mg) rather than the concentration that Table 5's

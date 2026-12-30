@@ -74,7 +74,7 @@ line by line.
 
 | Model line | Source | Content |
 |---|---|---|
-| `kmat_1`, `k1`, `k3`, `kmat_2`, `k7`, `k5`, `kdeg_spl` | Supp Eq 1-7 | The seven parameters solved analytically from steady state |
+| `kmat_1`, `k_t1_bone_t1_blood`, `k_t1_blood_t1_spleen`, `kmat_2`, `k_naive_ln_naive_blood`, `k_naive_blood_naive_spleen`, `kdeg_spl` | Supp Eq 1-7 | The seven parameters solved analytically from steady state |
 | `d/dt(imm_bone)` | Supp Eq 8 | Immature B cell generation and maturation in bone marrow |
 | `d/dt(t1_bone)` | Supp Eq 9 | T1 B cells in bone marrow |
 | `d/dt(t1_blood)` | Supp Eq 10 | T1 B cells in blood |
@@ -122,7 +122,7 @@ comments read `#cell / 10^6` for the B cell anchors.
 | `antigen0..5`, `antigen` | dimensionless | Empirical forcing function, no units assigned |
 | `asc_spleen`, `asc_ln`, `asc_bone`, `asc_blood`, `asc_peripheral` | cell | Absolute counts |
 | `igg_blood` | pg | |
-| `k1`-`k14`, `kmat_1..3`, `kdeg_spl`, `kdeg_ln`, `kdeg_igg` | 1/day | |
+| `k_t1_bone_t1_blood`-`k_asc_peripheral_asc_blood`, `kmat_1..3`, `kdeg_spl`, `kdeg_ln`, `kdeg_igg` | 1/day | |
 | `ksyn_imm` | 10^6 cell/day | Table 1 prints `20 * 10^6 cell/day` |
 | `ksin_igg` | pg/cell/day | |
 | `vmax` | cell/day | |
@@ -221,14 +221,14 @@ flux <- tibble::tibble(
                "Supp Eq 14 (naive_ln)"),
   `d/dt at baseline` = c(
     20 - p$kmat_1 * bl[["imm_bone"]],
-    p$kmat_1 * bl[["imm_bone"]] - p$k1 * bl[["t1_bone"]],
-    p$k1 * bl[["t1_bone"]] + 1.01 * bl[["t1_spleen"]] - p$k3 * bl[["t1_blood"]],
-    p$k3 * bl[["t1_blood"]] - 1.01 * bl[["t1_spleen"]] - p$kmat_2 * bl[["t1_spleen"]],
-    10.08 * bl[["naive_spleen"]] - p$k5 * bl[["naive_blood"]] +
-      p$k7 * bl[["naive_ln"]] - 4.9 * bl[["naive_blood"]],
+    p$kmat_1 * bl[["imm_bone"]] - p$k_t1_bone_t1_blood * bl[["t1_bone"]],
+    p$k_t1_bone_t1_blood * bl[["t1_bone"]] + 1.01 * bl[["t1_spleen"]] - p$k_t1_blood_t1_spleen * bl[["t1_blood"]],
+    p$k_t1_blood_t1_spleen * bl[["t1_blood"]] - 1.01 * bl[["t1_spleen"]] - p$kmat_2 * bl[["t1_spleen"]],
+    10.08 * bl[["naive_spleen"]] - p$k_naive_blood_naive_spleen * bl[["naive_blood"]] +
+      p$k_naive_ln_naive_blood * bl[["naive_ln"]] - 4.9 * bl[["naive_blood"]],
     p$kmat_2 * bl[["t1_spleen"]] - p$kdeg_spl * bl[["naive_spleen"]] -
-      10.08 * bl[["naive_spleen"]] + p$k5 * bl[["naive_blood"]],
-    4.9 * bl[["naive_blood"]] - p$k7 * bl[["naive_ln"]] - 0.01 * bl[["naive_ln"]]
+      10.08 * bl[["naive_spleen"]] + p$k_naive_blood_naive_spleen * bl[["naive_blood"]],
+    4.9 * bl[["naive_blood"]] - p$k_naive_ln_naive_blood * bl[["naive_ln"]] - 0.01 * bl[["naive_ln"]]
   )
 )
 flux |> knitr::kable(digits = 8, caption = "Net flux at the reported steady state (10^6 cell/day).")
@@ -411,7 +411,7 @@ plotting the percentage change in the day-200 ASC level from a +/-20% change in
 each. Reproducing that analysis:
 
 ```{r figure-4-tornado}
-base_par <- c(lk_asc_blood_asc_spleen = log(8.53), lk12 = log(0.02), lk13 = log(16.26),
+base_par <- c(lk_asc_blood_asc_spleen = log(8.53), lk_asc_bone_asc_blood = log(0.02), lk_asc_blood_asc_peripheral = log(16.26),
               lkmat_3 = log(294.19), lvmax = log(490.60))
 at_day200 <- function(pars) {
   rxode2::rxSolve(ui, rxode2::et(c(0, 200)), params = pars,
@@ -464,22 +464,22 @@ stopifnot(
   abs(cell("vmax", "+20%", "Spleen")) < 2,
   abs(cell("vmax", "+20%", "Lymph nodes")) < 2,
   # k12 acts on bone marrow with the INVERTED sign the paper reports.
-  cell("k12", "+20%", "Bone marrow") < -10,
+  cell("k_asc_bone_asc_blood", "+20%", "Bone marrow") < -10,
   # k9 is blood-to-spleen, so it moves the spleen and not the lymph nodes
   # (Figure 4H shows no k9 bar).
   cell("k_asc_blood_asc_spleen", "+20%", "Spleen") > 15,
   abs(cell("k_asc_blood_asc_spleen", "+20%", "Lymph nodes")) < 1,
   # k13 diverts ASC to peripheral tissue, depleting both lymphoid organs.
-  cell("k13", "+20%", "Spleen") < -10,
-  cell("k13", "+20%", "Lymph nodes") < -10
+  cell("k_asc_blood_asc_peripheral", "+20%", "Spleen") < -10,
+  cell("k_asc_blood_asc_peripheral", "+20%", "Lymph nodes") < -10
 )
 ```
 
 The **direction** of every effect, and the set of parameters with **no** effect,
 match Figure 4G-I exactly: `kmat_3` and `Vmax` partition control between the
-secondary lymphoid organs and the bone marrow; `k12` acts on the bone marrow
+secondary lymphoid organs and the bone marrow; `k_asc_bone_asc_blood` acts on the bone marrow
 with the inverted sign the paper highlights; `k_asc_blood_asc_spleen` moves the spleen but not the
-lymph nodes; `k13` depletes both. The **magnitudes** do not match, and that is
+lymph nodes; `k_asc_blood_asc_peripheral` depletes both. The **magnitudes** do not match, and that is
 recorded as a deviation below.
 
 ## Figure 5 -- inter-study heterogeneity through Vmax
@@ -530,7 +530,7 @@ Schrock 2019.
 
 **This is the one substantive deviation in this extraction.** Table 1 prints
 `kdeg_ln = 0.05` and `k7 = 62.62`, but the deposited Supplementary RxODE model
-code sets `kdeg_ln = 0.01` and derives `k7` from Supp Eq 5. The model file uses
+code sets `kdeg_ln = 0.01` and derives `k_naive_ln_naive_blood` from Supp Eq 5. The model file uses
 the deposited code, because only the code reproduces the paper's own published
 outputs. The evidence:
 
@@ -544,11 +544,11 @@ errata_mod <- rxode2::rxode({
   d/dt(t1_bone)      <- 10.152284 * imm_bone - 26.315789 * t1_bone
   d/dt(t1_blood)     <- 26.315789 * t1_bone + 1.01 * t1_spleen - 6111 * t1_blood
   d/dt(t1_spleen)    <- 6111 * t1_blood - 1.01 * t1_spleen - 4.5454545 * t1_spleen
-  d/dt(naive_blood)  <- 10.08 * naive_spleen - k5 * naive_blood +
-    k7 * naive_ln - 4.9 * naive_blood
+  d/dt(naive_blood)  <- 10.08 * naive_spleen - k_naive_blood_naive_spleen * naive_blood +
+    k_naive_ln_naive_blood * naive_ln - 4.9 * naive_blood
   d/dt(naive_spleen) <- 4.5454545 * t1_spleen - kdeg_spl * naive_spleen -
-    10.08 * naive_spleen + k5 * naive_blood
-  d/dt(naive_ln)     <- 4.9 * naive_blood - k7 * naive_ln - kdeg_ln * naive_ln
+    10.08 * naive_spleen + k_naive_blood_naive_spleen * naive_blood
+  d/dt(naive_ln)     <- 4.9 * naive_blood - k_naive_ln_naive_blood * naive_ln - kdeg_ln * naive_ln
   tclamp <- max(t, 1e-3)
   d/dt(antigen0) <- (393.12 / tclamp^2 - 66.98 / tclamp) *
     exp(189.1 - 393.12 / tclamp - 66.98 * log(tclamp))
@@ -571,10 +571,10 @@ errata_mod <- rxode2::rxode({
   naive_spleen(0) <- 24.30; naive_ln(0) <- 1.90
 })
 
-run_variant <- function(kdeg_ln, k7, k5, kdeg_spl, label) {
+run_variant <- function(kdeg_ln, k_naive_ln_naive_blood, k_naive_blood_naive_spleen, kdeg_spl, label) {
   rxode2::rxSolve(
     errata_mod, rxode2::et(seq(0, 350, by = 0.5)),
-    params = c(kdeg_ln = kdeg_ln, k7 = k7, k5 = k5, kdeg_spl = kdeg_spl),
+    params = c(kdeg_ln = kdeg_ln, k_naive_ln_naive_blood = k_naive_ln_naive_blood, k_naive_blood_naive_spleen = k_naive_blood_naive_spleen, kdeg_spl = kdeg_spl),
     atol = 1e-10, rtol = 1e-8, maxsteps = 500000
   ) |>
     as.data.frame() |>
@@ -641,14 +641,14 @@ internally consistent with `k7 = 62.62`: substituting 62.62 into Supp Eq 6 gives
 73.53, and that in turn into Supp Eq 7 gives 4.78. The packaged model applies
 those same two equations to its own `k7 = 11.84` and therefore derives
 `k5 = 52.74` and `kdeg_spl = 0.813` instead. So the whole Table 1 divergence
-propagates from just two printed entries -- `k7` and `kdeg_ln` -- while the four
+propagates from just two printed entries -- `k_naive_ln_naive_blood` and `kdeg_ln` -- while the four
 derived values that Table 1 *does* reproduce are unaffected:
 
 ```{r derived-params}
 derived <- tibble::tibble(
-  Parameter = c("kmat_1", "k1", "k3", "kmat_2", "k7", "k5", "kdeg_spl"),
-  `In model file` = signif(c(p$kmat_1, p$k1, p$k3, p$kmat_2,
-                             p$k7, p$k5, p$kdeg_spl), 6),
+  Parameter = c("kmat_1", "k_t1_bone_t1_blood", "k_t1_blood_t1_spleen", "kmat_2", "k_naive_ln_naive_blood", "k_naive_blood_naive_spleen", "kdeg_spl"),
+  `In model file` = signif(c(p$kmat_1, p$k_t1_bone_t1_blood, p$k_t1_blood_t1_spleen, p$kmat_2,
+                             p$k_naive_ln_naive_blood, p$k_naive_blood_naive_spleen, p$kdeg_spl), 6),
   `Table 1` = c(10.15, 26.32, 6111, 4.55, 62.62, 73.53, 4.78)
 ) |>
   dplyr::mutate(Agrees = ifelse(
@@ -664,8 +664,8 @@ derived |>
 stopifnot(
   derived$Agrees == c("yes", "yes", "yes", "yes",
                       "NO -- see above", "NO -- see above", "NO -- see above"),
-  abs(p$k7 - 11.8384) < 1e-3,
-  abs(p$k5 - 52.7373) < 1e-3,
+  abs(p$k_naive_ln_naive_blood - 11.8384) < 1e-3,
+  abs(p$k_naive_blood_naive_spleen - 52.7373) < 1e-3,
   abs(p$kdeg_spl - 0.8130453) < 1e-6
 )
 ```
@@ -698,7 +698,7 @@ artefact:
   influx, so the bone marrow steady state is simply `Vmax / k12`. That makes
   bone marrow ASC exactly linear in `Vmax` (+20% -> +20%) and exactly
   proportional to `1 / k12` (+20% -> -16.7%), and makes it entirely
-  independent of `kmat_3`, `k_asc_blood_asc_spleen` and `k13` -- which is precisely the pattern of
+  independent of `kmat_3`, `k_asc_blood_asc_spleen` and `k_asc_blood_asc_peripheral` -- which is precisely the pattern of
   empty bars in Figure 4I.
 
 So the saturable term cited as the source of ultrasensitivity is, at the

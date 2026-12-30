@@ -231,10 +231,10 @@ Strasser_2025_IgG1_oligomerization_qsp <- function() {
     # Effective rates after the DNP-density and E430G multipliers (main text:
     # the Fab-DNP-dependent rates k1b, k3, k4 scale with adens; k3, k4 also
     # scale with the E430G factor nE430G).
-    k1 <- 1.7 * kon_fab
-    k1be <- adens * k_monovalent_bivalent
-    k3e <- adens * ne430g * kon_fab_recruited
-    k4e <- adens * ne430g * kon_fab_oligomer_growth
+    kon_igg <- 1.7 * kon_fab
+    k_monovalent_bivalent_effective <- adens * k_monovalent_bivalent
+    kon_fab_recruited_effective <- adens * ne430g * kon_fab_recruited
+    kon_fab_oligomer_growth_effective <- adens * ne430g * kon_fab_oligomer_growth
 
     # Epitope-screening weights (Equation 6): number of epitopes a given
     # oligomer removes from the free pool (bound plus geometrically screened),
@@ -255,18 +255,18 @@ Strasser_2025_IgG1_oligomerization_qsp <- function() {
     # ---- Rate equations (Equation 5) ----
     # Each flux is the net rate written in the paper's grouped form; the
     # per-state derivatives dyXX are reused in the free-epitope balance.
-    dy1 <- k1 * igg_surf * epi_unbound - koff_fab * olig_m1 - (k1be * olig_m1 * epi_unbound - 2 * koff_fab * olig1b)
-    dy1b <- (k1be * olig_m1 * epi_unbound - 2 * koff_fab * olig1b) - (4 * kon_fc * olig1b * igg_surf - koff_fc * olig2b)
-    dy2b <- (4 * kon_fc * olig1b * igg_surf - koff_fc * olig2b) - (k3e * olig2b * epi_unbound - koff_fab * olig3b)
-    dy3b <- (k3e * olig2b * epi_unbound - koff_fab * olig3b) - (2 * kon_fc * olig3b * igg_surf - koff_fc * olig4b)
-    dy4b <- (2 * kon_fc * olig3b * igg_surf - koff_fc * olig4b) - (k4e * olig4b * epi_unbound - koff_fab * olig5b)
-    dy5b <- (k4e * olig4b * epi_unbound - koff_fab * olig5b) - (2 * kon_fc * olig5b * igg_surf - koff_fc * olig6b)
-    dy6b <- (2 * kon_fc * olig5b * igg_surf - koff_fc * olig6b) - (k4e * olig6b * epi_unbound - koff_fab * olig7b)
-    dy7b <- (k4e * olig6b * epi_unbound - koff_fab * olig7b) - (2 * kon_fc * olig7b * igg_surf - koff_fc * olig8b)
-    dy8b <- (2 * kon_fc * olig7b * igg_surf - koff_fc * olig8b) - (k4e * olig8b * epi_unbound - koff_fab * olig9b)
-    dy9b <- (k4e * olig8b * epi_unbound - koff_fab * olig9b) - (2 * kon_fc * olig9b * igg_surf - koff_fc * olig10b)
-    dy10b <- (2 * kon_fc * olig9b * igg_surf - koff_fc * olig10b) - (k4e * olig10b * epi_unbound - koff_fab * olig11b)
-    dy11b <- (k4e * olig10b * epi_unbound - koff_fab * olig11b)
+    dy1 <- kon_igg * igg_surf * epi_unbound - koff_fab * olig_m1 - (k_monovalent_bivalent_effective * olig_m1 * epi_unbound - 2 * koff_fab * olig1b)
+    dy1b <- (k_monovalent_bivalent_effective * olig_m1 * epi_unbound - 2 * koff_fab * olig1b) - (4 * kon_fc * olig1b * igg_surf - koff_fc * olig2b)
+    dy2b <- (4 * kon_fc * olig1b * igg_surf - koff_fc * olig2b) - (kon_fab_recruited_effective * olig2b * epi_unbound - koff_fab * olig3b)
+    dy3b <- (kon_fab_recruited_effective * olig2b * epi_unbound - koff_fab * olig3b) - (2 * kon_fc * olig3b * igg_surf - koff_fc * olig4b)
+    dy4b <- (2 * kon_fc * olig3b * igg_surf - koff_fc * olig4b) - (kon_fab_oligomer_growth_effective * olig4b * epi_unbound - koff_fab * olig5b)
+    dy5b <- (kon_fab_oligomer_growth_effective * olig4b * epi_unbound - koff_fab * olig5b) - (2 * kon_fc * olig5b * igg_surf - koff_fc * olig6b)
+    dy6b <- (2 * kon_fc * olig5b * igg_surf - koff_fc * olig6b) - (kon_fab_oligomer_growth_effective * olig6b * epi_unbound - koff_fab * olig7b)
+    dy7b <- (kon_fab_oligomer_growth_effective * olig6b * epi_unbound - koff_fab * olig7b) - (2 * kon_fc * olig7b * igg_surf - koff_fc * olig8b)
+    dy8b <- (2 * kon_fc * olig7b * igg_surf - koff_fc * olig8b) - (kon_fab_oligomer_growth_effective * olig8b * epi_unbound - koff_fab * olig9b)
+    dy9b <- (kon_fab_oligomer_growth_effective * olig8b * epi_unbound - koff_fab * olig9b) - (2 * kon_fc * olig9b * igg_surf - koff_fc * olig10b)
+    dy10b <- (2 * kon_fc * olig9b * igg_surf - koff_fc * olig10b) - (kon_fab_oligomer_growth_effective * olig10b * epi_unbound - koff_fab * olig11b)
+    dy11b <- (kon_fab_oligomer_growth_effective * olig10b * epi_unbound - koff_fab * olig11b)
 
     # Surface-compartment IgG: mass transport from the bulk minus the IgG
     # consumed by the monovalent (k1) and the Fc-recruitment (k2) binding
@@ -274,7 +274,7 @@ Strasser_2025_IgG1_oligomerization_qsp <- function() {
     # alpha.
     digg_surf <- k_mass_transport * (cigg_bulk - igg_surf) -
       alpha * (
-        (k1 * igg_surf * epi_unbound - koff_fab * olig_m1) +
+        (kon_igg * igg_surf * epi_unbound - koff_fab * olig_m1) +
           (4 * kon_fc * olig1b * igg_surf - koff_fc * olig2b) +
           (2 * kon_fc * olig3b * igg_surf - koff_fc * olig4b) +
           (2 * kon_fc * olig5b * igg_surf - koff_fc * olig6b) +

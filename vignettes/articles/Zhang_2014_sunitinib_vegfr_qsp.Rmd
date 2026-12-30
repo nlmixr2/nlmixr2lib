@@ -421,9 +421,9 @@ model therefore uses the code's values.
 
 ```{r table-s1}
 table_s1 <- c(
-  lkmpg = log(2000), lk6r = log(10), lk11f = log(0.18), lkm12 = log(0.99),
-  lkm13 = log(0.1), lk16f = log(0.18), lvm18 = log(18), lkm28 = log(2.56),
-  lk29 = log(0.01), lkm32 = log(2400)
+  lkmpg = log(2000), lkoff_pi3k_vegfr2_dimer = log(10), lkon_akt_pip3 = log(0.18), lkm12 = log(0.99),
+  lkm13 = log(0.1), lkon_raf_rkip = log(0.18), lvm18 = log(18), lkm28 = log(2.56),
+  lkcat_inactivation_ras = log(0.01), lkm32 = log(2400)
 )
 ss_tab <- equilibrate(mod, params = table_s1)
 sim_tab <- rxode2::rxSolve(mod, ev_sun, params = table_s1, inits = ss_tab, returnType = "data.frame")
