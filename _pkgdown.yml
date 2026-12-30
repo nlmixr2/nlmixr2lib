@@ -8836,6 +8836,8 @@ navbar:
         href: articles/Hietala_2010_artemether_lumefantrine_malaria.html
       - text: "Lumefantrine (Hoglund 2015)"
         href: articles/Hoglund_2015_artemether_lumefantrine.html
+      - text: "Lumefantrine (Johnston 2014)"
+        href: articles/Johnston_2014_lumefantrine.html
       - text: "Lumefantrine (Juma 2026)"
         href: articles/Juma_2026_lumefantrine.html
       - text: "Lumefantrine (Kay 2020)"
@@ -18950,6 +18952,7 @@ articles:
   - articles/Johnson_2024_osimertinib_exposure_response
   - articles/Johnson_2025_levetiracetam
   - articles/Johnson_2025_osimertinib
+  - articles/Johnston_2014_lumefantrine
   - articles/Johnston_2019_empagliflozin
   - articles/Johnston_2021_empagliflozin
   - articles/Jolling_2019_tanimilast_QTc

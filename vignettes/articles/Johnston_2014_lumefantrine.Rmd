@@ -1,0 +1,300 @@
+---
+title: "Lumefantrine (Johnston 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Lumefantrine (Johnston 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Johnston GL, Gething PW, Hay SI, Smith DL, Fidock DA (2014). Modeling within-host effects of drugs on *Plasmodium falciparum* transmission and prospects for malaria elimination. *PLoS Comput Biol* 10(1):e1003434. doi:[10.1371/journal.pcbi.1003434](https://doi.org/10.1371/journal.pcbi.1003434)
+* Pharmacokinetic typical values: Ezzet F, van Vugt M, Nosten F, Looareesuwan S, White NJ (2000). Pharmacokinetics and pharmacodynamics of lumefantrine (benflumetol) in acute falciparum malaria. *Antimicrob Agents Chemother* 44(3):697-704. doi:[10.1128/aac.44.3.697-704.2000](https://doi.org/10.1128/aac.44.3.697-704.2000)
+
+Johnston 2014 couples a stochastic, discrete-time within-host model of *P. falciparum* infection (asexual parasites, gametocyte stages I-V and human-to-mosquito infectivity; Johnston 2013) to drug pharmacokinetic and pharmacodynamic layers, and uses the result to estimate how much artemisinin-based combination therapy (ACT) and primaquine reduce transmission. The drug layers are described in Text S1 and in the authors' MATLAB code (Dataset S1).
+
+This package encodes the **lumefantrine PK / asexual-stage PD layer**, the one component that is a closed-form pharmacokinetic model:
+
+* a two-compartment disposition with first-order absorption after a 2 h lag, written on the macro scale (`alpha`, `beta`, `k21`, `V`) with the Ezzet 2000 regimen-B typical values for Mae La;
+* a relative bioavailability specific to each of the six Coartem doses (4 tablets x 120 mg at 0, 8, 24, 32, 48 and 56 h);
+* between-subject variability on bioavailability, volume, absorption rate and `alpha` in the authors' bounded, two-sided uniform form; and
+* a Hill transform of plasma concentration into the fractional asexual-stage effect and the 48 h parasite reduction ratio (PRR).
+
+Components of the paper that are **not** encoded, and why:
+
+* The within-host parasite, gametocyte and infectivity model is a stochastic difference-equation model run on a daily grid (Methods, "Model description"). It is not an ODE system.
+* Mefloquine, chloroquine and monodesethyl-chloroquine concentrations are log-linear interpolations of digitised mean concentration-time data from Krudsood 2010, Gutman 2009 and Karunajeewa 2008 (Text S1 section II.a, "we did not use an explicit compartmental model"). The digitised curves are in spreadsheets that were not published, so there is no parametric model to encode. Their Hill parameters are listed under "Assumptions and deviations" for reference.
+* The artemisinin derivatives are not modelled pharmacokinetically. The paper treats them as fully active on dosing days only (binary killing, PRR 10^4).
+
+```{r load-model}
+mod_fn <- readModelDb("Johnston_2014_lumefantrine")
+mod <- rxode2::rxode2(mod_fn)
+```
+
+# Population
+
+Johnston 2014 is a simulation study and fits no patient data of its own. The lumefantrine typical values come from Ezzet 2000: 72 community-based adult patients with acute uncomplicated falciparum malaria at Mae La, western Thailand, treated with the six-dose artemether-lumefantrine regimen B (Text S1 section I.b). The variability bounds were chosen by Johnston and colleagues so that the simulated Cmax and AUC distributions matched those reported by Ezzet 2000 (Text S1 section III.a). The parasite model the drug layer drives represents adults with no acquired immunity to malaria (malaria-therapy patients).
+
+The same information is available programmatically through `readModelDb("Johnston_2014_lumefantrine")()$population`.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| `lka` (ka) | 0.17 1/h | Text S1 II.a parameter table; Dataset S1 |
+| `lalpha` (alpha) | 0.114 1/h | Text S1 II.a parameter table |
+| `lbeta` (beta) | 0.009 1/h | Text S1 II.a parameter table |
+| `lk21` (k21) | 0.015 1/h | Text S1 II.a parameter table |
+| `lvc` (V) | 103 L | Text S1 II.a parameter table |
+| `ltlag` (lag) | 2 h | Text S1 II.a parameter table |
+| `lfdepot`, `lfdepot_dose2` ... `lfdepot_dose6` | 1.0, 0.51, 1.49, 0.51, 2.54, 1.68 | Text S1 II.a parameter table (F1-F6 factors x 4 x 120 mg) |
+| Dosing times | 0, 8, 24, 32, 48, 56 h | Text S1 II.a parameter table (`L`, Coartem dosing card) |
+| `fdepot_mult_hi` / `fdepot_mult_lo` | 1.5 / 3 | Text S1 III.a; Dataset S1 `upper_lim` / `lower_lim` |
+| `vc_mult_hi` / `vc_mult_lo` | 1.5 / 1.5 | Text S1 III.a; Dataset S1 |
+| `ka_mult_hi` / `ka_mult_lo` | 1.5 / 1.5 | Text S1 III.a; Dataset S1 |
+| `alpha_mult_hi` / `alpha_mult_lo` | 1.1 / 2 | Text S1 III.a; Dataset S1 |
+| Multiplier distribution (probability 0.5 each side, uniform) | -- | Dataset S1 "Stochastic PK" block |
+| Concentration equation (bi-exponential with absorption, A, B) | -- | Text S1 II.a; Dataset S1 `C1`...`C6` |
+| `lec50` (EC50) | 350 x 66 / 170 = 135.9 ng/mL | Text S1 IV; Dataset S1 `C_50_lum` |
+| `hill` | 2.5 | Text S1 IV; Dataset S1 `gamma` |
+| `lprr_max` (maximum 48 h PRR) | 3000 | Text S1 IV; Dataset S1 `RRsnddrug = log10(1/3000)` |
+| Hill effect `E = C^g / (C^g + EC50^g)` | -- | Methods "Drug pharmacodynamics against asexual parasites"; Dataset S1 `g1()` |
+| 48 h PRR = PRRmax^E | -- | Text S1 IV (definition of maximum PRR); Dataset S1 (`mn_PD * RRsnddrug` on the log10 scale) |
+
+# Typical-value profile against the published closed form
+
+The authors computed lumefantrine concentrations by superposing the closed-form solution of the two-compartment oral model (Text S1 II.a, with `A = (ka/V)(k21 - alpha)/((ka - alpha)(beta - alpha))` and `B = (ka/V)(k21 - beta)/((ka - beta)(alpha - beta))`) over the six doses. The packaged model integrates the equivalent ODEs, with the micro-constants derived from `alpha`, `beta` and `k21`. Both sides use the same parameters, so the two must agree to numerical precision.
+
+```{r closed-form}
+dose_times <- c(0, 8, 24, 32, 48, 56)
+f_rel <- c(1.0, 0.51, 1.49, 0.51, 2.54, 1.68)
+
+closed_form <- function(t, m_f = 1, m_v = 1, m_ka = 1, m_al = 1) {
+  ka <- 0.17 * m_ka
+  al <- 0.114 * m_al
+  be <- 0.009
+  k21 <- 0.015
+  v <- 103 * m_v
+  a_coef <- (ka / v) * (k21 - al) / ((ka - al) * (be - al))
+  b_coef <- (ka / v) * (k21 - be) / ((ka - be) * (al - be))
+  conc <- numeric(length(t))
+  for (k in seq_along(dose_times)) {
+    tt <- t - dose_times[k] - 2
+    on <- tt > 0
+    conc[on] <- conc[on] + m_f * f_rel[k] * 480000 *
+      (a_coef * exp(-al * tt[on]) + b_coef * exp(-be * tt[on]) -
+        (a_coef + b_coef) * exp(-ka * tt[on]))
+  }
+  conc # ng/mL (dose in micrograms, V in L), as in Dataset S1
+}
+
+ev_typ <- rxode2::et(amt = 480, time = dose_times, cmt = "depot") |>
+  rxode2::et(time = seq(0, 24 * 21, by = 1), cmt = "central")
+sim_typ <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_typ, returnType = "data.frame")
+stopifnot(!anyNA(sim_typ$Cc))
+
+ref_typ <- closed_form(sim_typ$time)
+rel_err <- abs(sim_typ$Cc - ref_typ)[ref_typ > 1] / ref_typ[ref_typ > 1]
+max(rel_err)
+stopifnot(max(rel_err) < 1e-4)
+```
+
+The agreement also confirms that each dose receives its own relative bioavailability (`dosenum()` is 1 at the first dose and 6 at the last).
+
+# Virtual cohort and stochastic simulation
+
+Each of the four multipliers is drawn from the distribution in the authors' code. With probability 0.5 the factor is uniform on `[1, hi]`; otherwise it is the reciprocal of a factor uniform on `[1, lo]`. The model generates this from a standard-normal eta passed through the normal CDF. Below, 200 virtual adults receive the six-dose regimen, the size of one arm.
+
+```{r stochastic-sim}
+n_sub <- 200
+ev <- rxode2::et(amt = 480, time = dose_times, cmt = "depot") |>
+  rxode2::et(time = seq(0, 24 * 25, by = 1), cmt = "central") |>
+  rxode2::et(id = seq_len(n_sub))
+
+rxode2::rxSetSeed(20140123)
+sim <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+sim$treatment <- "AL six-dose (4 tablets)"
+stopifnot(!anyNA(sim$Cc), all(sim$Cc >= -1e-6 * max(sim$Cc)))
+```
+
+## The multiplier distribution
+
+The drawn multipliers must stay within the published bounds. Each must exceed 1 in about half of the subjects, and the per-subject profile must equal the closed form evaluated at that subject's multipliers.
+
+```{r multiplier-check}
+mults <- sim |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(m_f = m_f[1], m_v = m_v[1], m_ka = m_ka[1], m_al = m_al[1])
+
+bounds <- data.frame(
+  multiplier = c("F", "V", "ka", "alpha"),
+  lower = c(1 / 3, 1 / 1.5, 1 / 1.5, 1 / 2),
+  upper = c(1.5, 1.5, 1.5, 1.1),
+  min_drawn = c(min(mults$m_f), min(mults$m_v), min(mults$m_ka), min(mults$m_al)),
+  max_drawn = c(max(mults$m_f), max(mults$m_v), max(mults$m_ka), max(mults$m_al)),
+  frac_above_1 = c(mean(mults$m_f > 1), mean(mults$m_v > 1), mean(mults$m_ka > 1), mean(mults$m_al > 1))
+)
+knitr::kable(bounds, digits = 3)
+
+# The bounds are hard limits of the distribution, not features of the cohort.
+stopifnot(
+  all(bounds$min_drawn >= bounds$lower - 1e-12),
+  all(bounds$max_drawn <= bounds$upper + 1e-12),
+  # Binomial(200, 0.5): 0.35-0.65 is more than four standard deviations wide.
+  all(abs(bounds$frac_above_1 - 0.5) < 0.15)
+)
+
+# Same drawn parameters on both sides: a tight bound is correct.
+sim_cf <- sim |>
+  dplyr::group_by(id) |>
+  dplyr::mutate(cf = closed_form(time, m_f[1], m_v[1], m_ka[1], m_al[1])) |>
+  dplyr::ungroup()
+rel_err_ind <- with(sim_cf[sim_cf$cf > 1, ], abs(Cc - cf) / cf)
+stopifnot(max(rel_err_ind) < 1e-4)
+```
+
+## Replicating Figure 2A and 2B
+
+Replicates Figure 2A (lumefantrine plasma concentration) and Figure 2B (48 h PRR over time) of Johnston 2014. Thin lines are 40 simulated individuals; the black line is the typical (all multipliers = 1) profile.
+
+```{r fig2a, fig.cap = "Replicates Figure 2A of Johnston 2014: lumefantrine plasma concentrations (ug/mL)."}
+show_ids <- seq_len(40)
+ggplot(dplyr::filter(sim, id %in% show_ids, time <= 24 * 20),
+       aes(time / 24, Cc / 1000, group = id)) +
+  geom_line(colour = "steelblue", alpha = 0.4) +
+  geom_line(data = dplyr::filter(sim_typ, time <= 24 * 20),
+            aes(time / 24, Cc / 1000), inherit.aes = FALSE, linewidth = 1) +
+  labs(x = "Days after start of treatment", y = "Lumefantrine (ug/mL)")
+```
+
+```{r fig2b, fig.cap = "Replicates Figure 2B of Johnston 2014: 48 h parasite reduction ratio from lumefantrine (log scale)."}
+ggplot(dplyr::filter(sim, id %in% show_ids, time <= 24 * 20),
+       aes(time / 24, prr48, group = id)) +
+  geom_line(colour = "purple", alpha = 0.4) +
+  geom_line(data = dplyr::filter(sim_typ, time <= 24 * 20),
+            aes(time / 24, prr48), inherit.aes = FALSE, linewidth = 1) +
+  scale_y_log10() +
+  labs(x = "Days after start of treatment", y = "48 h PRR (fold)")
+```
+
+As in Figure 2B, the PRR is near its maximum of 3000 for the first week and falls steeply between about day 7 and day 15.
+
+## Comparison with the summary statistics in Text S1
+
+Text S1 section III.a reports these statistics for the authors' simulated lumefantrine population:
+
+* Cmax median 8.4 ug/mL (range 2.97-19.3);
+* mean day-7 concentration 787 ng/mL (range 152-2,739); and
+* median time until the concentration falls to 280 ng/mL, 265.5 h (field value 252 h).
+
+The day-7 value is taken at 168 h after the first dose. The text does not say whether its ranges are 5th-95th percentiles or extremes. The simulated Cmax 5th and 95th percentiles match the published Cmax range closely, which suggests percentiles, but the assertions below use only the centre of each distribution.
+
+```{r text-s1-check}
+ind <- sim |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(
+    cmax_ug = max(Cc) / 1000,
+    c168 = Cc[time == 168],
+    t280 = max(time[Cc >= 280])
+  )
+summ <- data.frame(
+  statistic = c("Cmax median (ug/mL)", "Cmax 5th percentile", "Cmax 95th percentile",
+                "Day-7 mean (ng/mL)", "Time to 280 ng/mL, median (h)"),
+  published = c(8.4, 2.97, 19.3, 787, 265.5),
+  simulated = c(median(ind$cmax_ug), quantile(ind$cmax_ug, 0.05), quantile(ind$cmax_ug, 0.95),
+                mean(ind$c168), median(ind$t280))
+)
+summ$pct_diff <- 100 * (summ$simulated - summ$published) / summ$published
+knitr::kable(summ, digits = 1)
+
+stopifnot(
+  # A wrong dose, volume, unit or bioavailability factor shifts these by tens of percent.
+  abs(summ$pct_diff[1]) < 20,
+  abs(summ$pct_diff[4]) < 25,
+  abs(summ$pct_diff[5]) < 10
+)
+```
+
+## Daily mean PRR as used by the parasite model
+
+The within-host model acts on a daily grid. For each day the authors averaged the hourly Hill effect `E` over the day, multiplied it by `log10(1/3000)`, and applied half of that log reduction, the square root of the 48 h PRR (Results; Methods). The daily factors for the typical patient are shown below for reference.
+
+```{r daily-prr}
+daily <- sim_typ |>
+  dplyr::mutate(day = floor(pmax(time - 1e-9, 0) / 24)) |>
+  dplyr::filter(day <= 14) |>
+  dplyr::group_by(day) |>
+  dplyr::summarise(mean_effect = mean(eff_asexual)) |>
+  dplyr::mutate(daily_log10_reduction = 0.5 * mean_effect * log10(3000))
+knitr::kable(daily, digits = 3)
+```
+
+# PKNCA validation
+
+Non-compartmental analysis of the simulated cohort over the whole regimen (0 to infinity after the first dose). The reference values are the Ezzet 2000 field medians quoted in Text S1 section III.a: Cmax 9.0 ug/mL and AUC 561.
+
+```{r pknca}
+# Hourly sampling through the dosing period, then every 12 h, keeps the
+# terminal-phase regression small.
+conc_df <- sim |>
+  dplyr::filter(time <= 72 | time %% 12 == 0) |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::group_by(id) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+dose_df <- data.frame(id = seq_len(n_sub), time = 0, amt = 480 * 6,
+                      treatment = "AL six-dose (4 tablets)")
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                        aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_sim <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life"))
+nca_sim |>
+  dplyr::group_by(PPTESTCD) |>
+  dplyr::summarise(median = median(PPORRES), p05 = quantile(PPORRES, 0.05),
+                   p95 = quantile(PPORRES, 0.95)) |>
+  dplyr::rename("NCA parameter" = PPTESTCD) |>
+  knitr::kable(digits = 1)
+```
+
+```{r nca-compare}
+reference <- data.frame(
+  treatment = "AL six-dose (4 tablets)",
+  cmax = 9.0 * 1000,          # ug/mL -> ng/mL
+  aucinf.obs = 561 * 1000     # read as ug*h/mL -> ng*h/mL (see Assumptions)
+)
+tbl <- ncaComparisonTable(
+  nca_sim, reference, by = "treatment",
+  params = c("cmax", "aucinf.obs"),
+  units = c(cmax = "ng/mL", aucinf.obs = "ng*h/mL")
+)
+knitr::kable(tbl)
+```
+
+The simulated median Cmax and AUC are within about 11% of the Ezzet 2000 field medians. The terminal half-life is fixed by `beta` (ln 2 / 0.009 = 77 h).
+
+# Assumptions and deviations
+
+* **AUC reported for the authors' simulation.** Text S1 III.a gives the simulated lumefantrine AUC as "212 (in ng/ml/day)" against a field value of 561, with 5%/95% bounds 72.4-537.7 (model) and 231-1,668 (field). Using the parameters and code in Dataset S1, the packaged model gives a median AUC of about 500 ug*h/mL (PKNCA table above), within about 11% of the field value of 561. The value of 212 could not be reproduced from the published code, and its stated unit is internally inconsistent. The field AUC is read here as ug*h/mL, the only reading consistent with the published Cmax and parameters. The model is not adjusted towards 212.
+* **Variability encoding.** The authors drew each multiplier in MATLAB from a 50:50 mixture of `U(1, hi)` and `1 / U(1, lo)`. The model reproduces this distribution exactly, as `u = phi(eta)` with `eta ~ N(0, 1)` (variance fixed at 1). The etas are not log-normal random effects, and their variances must not be re-estimated as such. `zeroRe()` gives `u = 0.5` and all multipliers equal to 1, which is the authors' "standard PK" profile.
+* **Fixed versus calibrated values.** The Ezzet 2000 disposition values, the lag, the per-dose bioavailabilities, the Hill slope and the EC50 (derived from a mefloquine EC50 and an in vitro IC50 ratio) are inherited from other sources and wrapped in `fixed()`. The multiplier bounds and the maximum PRR of 3000 were set by the authors through simulation calibration, so they are left unfixed.
+* **No residual error.** Johnston 2014 is a deterministic-plus-parameter-variability simulation model and specifies no measurement error, so the model has no `~` endpoint.
+* **Doses after the sixth.** The model applies the dose-6 relative bioavailability to any seventh or later dose. The paper simulates only the six-dose regimen. (Dataset S1 notes a four-dose test in which doses 5 and 6 are set to zero; give only four dose records to reproduce it.)
+* **Negative concentrations.** Dataset S1 clamps negative concentrations to 0 before the Hill transform. The closed form cannot go negative with these parameters, and the model clamps with `max(Cc, 0)` only inside the Hill function.
+* **Other drugs.** The mefloquine and chloroquine layers are not encoded (see "Model and source"). For reference, Text S1 IV and Dataset S1 use the same Hill form with slope 2.5 for both. Mefloquine uses EC50 600 ng/mL and maximum PRR 300; chloroquine uses EC50 350 x 25 / 170 = 51 ng/mL and maximum PRR 3000.
+* **Gametocyte and mosquito-stage effects.** The binary gametocytocidal thresholds (5 x in vitro IC50: 40, 174 and 322 ng/mL for chloroquine, lumefantrine and mefloquine) and the stage-specific killing constants act inside the stochastic gametocyte model and are not encoded.
+* **Upstream source.** The PK typical values are those printed in Johnston 2014 Text S1 and used in its code; they are attributed there to Ezzet 2000. No Ezzet 2000 model is in nlmixr2lib at the time of writing.
