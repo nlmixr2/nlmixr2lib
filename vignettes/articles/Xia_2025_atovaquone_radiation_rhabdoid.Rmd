@@ -172,7 +172,10 @@ pk_events <- dplyr::bind_rows(
   make_pk(pk_levels[["10 mg/kg"]], "10 mg/kg", 0L),
   make_pk(pk_levels[["50 mg/kg"]], "50 mg/kg", 100L)
 )
-stopifnot(!anyDuplicated(unique(pk_events[, c("id", "time", "evid")])))
+# Checked on the compartment too: a dose and an observation share a time, and
+# in the human schedule below atovaquone and a radiation fraction share a day,
+# so (id, time, evid) alone is legitimately repeated.
+stopifnot(!anyDuplicated(pk_events[, c("id", "time", "evid", "cmt")]))
 ```
 
 ```{r pk-simulate}
@@ -386,7 +389,7 @@ arm_events <- dplyr::bind_rows(
     )
   })
 )
-stopifnot(!anyDuplicated(unique(arm_events[, c("id", "time", "evid")])))
+stopifnot(!anyDuplicated(arm_events[, c("id", "time", "evid", "cmt")]))
 
 arm_sim <- rxode2::rxSolve(
   rxode2::zeroRe(mouse), arm_events, keep = "arm", returnType = "data.frame"
@@ -577,7 +580,7 @@ human_events <- dplyr::bind_rows(
   make_patient(2L, avo = FALSE, rt = TRUE, label = "Radiation only"),
   make_patient(3L, avo = TRUE, rt = TRUE, label = "Atovaquone + radiation")
 )
-stopifnot(!anyDuplicated(unique(human_events[, c("id", "time", "evid")])))
+stopifnot(!anyDuplicated(human_events[, c("id", "time", "evid", "cmt")]))
 
 human_sim <- rxode2::rxSolve(
   human, human_events, keep = "regimen", returnType = "data.frame"
@@ -824,16 +827,29 @@ stopifnot(
   are in mg/kg (50 mg/kg in mice, 10 mg/kg in the patient simulations). The
   maintainers therefore implement `Cc = Dose(mg/kg) * F / Vd`, which makes `Cc`
   a dose-normalised exposure index on the scale alpha was fitted against rather
-  than a measured plasma concentration. The reading is fixed by the published
-  figures rather than by the units column: it is the only one that reproduces
-  the shape of Figure 10B, where the stasis radiation dose falls several-fold
-  as the atovaquone dose rises from 0 to 10 mg/kg (the alternative, treating the
-  dose as a total in mg, moves the curve by under 5% across that range and
-  leaves it visually flat), and it is also the only one under which the
-  atovaquone-dose axis of the Figure 10E contour plot spans the full range from
-  no effect to saturation. `Cl / Vd` is 2.06 per day in the mouse and 0.259 per
-  day in the human model, that is half-lives of 8.1 hours and 2.7 days, the
-  latter matching the reported atovaquone half-life.
+  than a measured plasma concentration. The paper's own prose settles it against
+  its units column. The supplement's "Parameter Calibration" states that "AVO
+  was administered daily at a dose (Dose_AVO) of 50 mg/kg", naming the mg/kg
+  number as the `Dose_AVO` that equation S4 divides by Vd; and the tumour static
+  exposure derivation writes the peak exposure out explicitly as
+  `AVO_peak = Dose_AVO * F / Vd`, which is the quantity the article's
+  closed-form check above uses. The published figures corroborate it: this is
+  the only reading that reproduces the shape of Figure 10B, where the stasis
+  radiation dose falls several-fold as the atovaquone dose rises from 0 to
+  10 mg/kg (treating the dose as a total in mg instead moves the curve by under
+  5% across that range and leaves it visually flat), and the only one under
+  which the atovaquone-dose axis of the Figure 10E contour plot spans the full
+  range from no effect to saturation. `Cl / Vd` is 2.06 per day in the mouse and
+  0.259 per day in the human model, that is half-lives of 8.1 hours and 2.7
+  days, the latter matching the reported atovaquone half-life.
+
+  The mouse `Vd` is why `Cc` is best read as an index there. Table S1 marks Cl
+  and Vd as scaled from humans to mice, and the mouse `Vd` of 0.0016 L/kg is the
+  human 5.8 L/kg multiplied by the weight ratio 0.02 / 70 -- a quantity already
+  expressed per kilogram scaled again by body weight. It is therefore not a
+  physiological volume (1.6 mL/kg would be smaller than blood volume), and the
+  packaged model reproduces the paper rather than correcting it, because alpha
+  was fitted on that scale and the two only make sense together.
 * **Human typical values are allometric projections, not printed point
   estimates.** Table S1 gives the human column as ranges, because the 500
   virtual patients were drawn across them. The maintainers set each typical
