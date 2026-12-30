@@ -1,0 +1,29 @@
+names:
+- CONC_BUPIVACAINE_MM
+type: continuous
+scope: specific
+units: mM
+description: 'Applied peri-sciatic injectate concentration of bupivacaine (mmol/L)
+  presented locally at the rat sciatic nerve in Yin 2017. This is the formulation
+  concentration of the 0.2 mL test solution injected in the vicinity of the nerve,
+  co-administered with QX-314, not a systemic plasma concentration of an absorbed
+  drug. In the weighted modification exposure-response model bupivacaine is the
+  synergist (it promotes cellular entry of QX-314), so this concentration enters the
+  model mainly through its interaction with QX-314. Member of the CONC_<DRUG>_<UNITS>
+  applied / in-vitro drug-concentration family (drug identity fixed in the canonical
+  name, unit suffix mandatory). Units: mM (mmol/L).'
+example_models:
+- Yin_2017_QX314_bupivacaine_sensory_rat.R
+- Yin_2017_QX314_bupivacaine_motor_rat.R
+notes: 'Reference: enters the weighted modification model as the standardized
+  concentration X2 = CONC_BUPIVACAINE_MM / 8.874, where 8.874 mmol/L is the mean
+  applied bupivacaine concentration over the 103 fitted combination records of the
+  S1 original data; X2 then feeds the weight-index polynomial B1*X1 + B2*X2 +
+  B12*X1*X2. Reference values observed: Yin 2017 used 1, 3, 5, 10 and 15 mmol/L
+  bupivacaine (0.03-0.5%) in the combinations (Methods, Drug preparation). Set to 0
+  for a QX-314-only or saline presentation. Specific scope because the canonical
+  name is bound to bupivacaine as the peri-neural synergist. Distinct from
+  DOSE_BUPIVACAINE_MG (total administered neuraxial dose in mg): this is the local
+  injectate molar concentration driving a static exposure-response model with no PK.'
+gloss: canonical for applied peri-sciatic bupivacaine injectate concentration in the Yin 2017 nerve-block exposure-response model
+section: Drug exposure metrics
