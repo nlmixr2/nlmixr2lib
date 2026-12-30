@@ -66,7 +66,7 @@ Krupinsky_2025_Mtb_lymphnode_qsp <- function() {
         sep = " "
       ),
       source_name = "APC",
-      units = "cell count"
+      units = "cells"
     )
   )
 
@@ -591,510 +591,1265 @@ Krupinsky_2025_Mtb_lymphnode_qsp <- function() {
     "lymphGran5_w2"
   )
   compartmentData <- list(
-    BlN4C = list(analyte = "Blood concentration of Mtb-specific CD4+ naive T cells [S1 Appendix Blood state BlN4C]"),
-    BlE4C = list(analyte = "Blood concentration of Mtb-specific CD4+ effector T cells [S1 Appendix Blood state BlE4C]"),
-    BlCM4C = list(analyte = "Blood concentration of Mtb-specific CD4+ central memory T cells [S1 Appendix Blood state BlCM4C]"),
-    BlEM4C = list(analyte = "Blood concentration of Mtb-specific CD4+ effector memory T cells [S1 Appendix Blood state BlEM4C]"),
-    BlN8C = list(analyte = "Blood concentration of Mtb-specific CD8+ naive T cells [S1 Appendix Blood state BlN8C]"),
-    BlE8C = list(analyte = "Blood concentration of Mtb-specific CD8+ effector T cells [S1 Appendix Blood state BlE8C]"),
-    BlCM8C = list(analyte = "Blood concentration of Mtb-specific CD8+ central memory T cells [S1 Appendix Blood state BlCM8C]"),
-    BlEM8C = list(analyte = "Blood concentration of Mtb-specific CD8+ effector memory T cells [S1 Appendix Blood state BlEM8C]"),
-    BlN4NC = list(analyte = "Blood concentration of Mtb-non-specific CD4+ naive T cells [S1 Appendix Blood state BlN4NC]"),
-    BlE4NC = list(analyte = "Blood concentration of Mtb-non-specific CD4+ effector T cells [S1 Appendix Blood state BlE4NC]"),
-    BlCM4NC = list(analyte = "Blood concentration of Mtb-non-specific CD4+ central memory T cells [S1 Appendix Blood state BlCM4NC]"),
-    BlEM4NC = list(analyte = "Blood concentration of Mtb-non-specific CD4+ effector memory T cells [S1 Appendix Blood state BlEM4NC]"),
-    BlN8NC = list(analyte = "Blood concentration of Mtb-non-specific CD8+ naive T cells [S1 Appendix Blood state BlN8NC]"),
-    BlE8NC = list(analyte = "Blood concentration of Mtb-non-specific CD8+ effector T cells [S1 Appendix Blood state BlE8NC]"),
-    BlCM8NC = list(analyte = "Blood concentration of Mtb-non-specific CD8+ central memory T cells [S1 Appendix Blood state BlCM8NC]"),
-    BlEM8NC = list(analyte = "Blood concentration of Mtb-non-specific CD8+ effector memory T cells [S1 Appendix Blood state BlEM8NC]"),
-    Ln1N4C = list(analyte = "LN 1 Mtb-specific CD4+ naive T cells [S1 Appendix lymph node state Ln1N4C]"),
-    Ln1P4C = list(analyte = "LN 1 Mtb-specific CD4+ precursor T cells [S1 Appendix lymph node state Ln1P4C]"),
-    Ln1E4C = list(analyte = "LN 1 Mtb-specific CD4+ effector T cells [S1 Appendix lymph node state Ln1E4C]"),
-    Ln1G4C = list(analyte = "LN 1 granuloma CD4+ granuloma-involved T cells [S1 Appendix granuloma state Ln1G4C]"),
-    Ln1CM4C = list(analyte = "LN 1 Mtb-specific CD4+ central memory T cells [S1 Appendix lymph node state Ln1CM4C]"),
-    Ln1EM4C = list(analyte = "LN 1 Mtb-specific CD4+ effector memory T cells [S1 Appendix lymph node state Ln1EM4C]"),
-    Ln1N8C = list(analyte = "LN 1 Mtb-specific CD8+ naive T cells [S1 Appendix lymph node state Ln1N8C]"),
-    Ln1P8C = list(analyte = "LN 1 Mtb-specific CD8+ precursor T cells [S1 Appendix lymph node state Ln1P8C]"),
-    Ln1E8C = list(analyte = "LN 1 Mtb-specific CD8+ effector T cells [S1 Appendix lymph node state Ln1E8C]"),
-    Ln1G8C = list(analyte = "LN 1 granuloma CD8+ granuloma-involved T cells [S1 Appendix granuloma state Ln1G8C]"),
-    Ln1CM8C = list(analyte = "LN 1 Mtb-specific CD8+ central memory T cells [S1 Appendix lymph node state Ln1CM8C]"),
-    Ln1EM8C = list(analyte = "LN 1 Mtb-specific CD8+ effector memory T cells [S1 Appendix lymph node state Ln1EM8C]"),
-    Ln1N4NC = list(analyte = "LN 1 Mtb-non-specific CD4+ naive T cells [S1 Appendix lymph node state Ln1N4NC]"),
-    Ln1CM4NC = list(analyte = "LN 1 Mtb-non-specific CD4+ central memory T cells [S1 Appendix lymph node state Ln1CM4NC]"),
-    Ln1N8NC = list(analyte = "LN 1 Mtb-non-specific CD8+ naive T cells [S1 Appendix lymph node state Ln1N8NC]"),
-    Ln1CM8NC = list(analyte = "LN 1 Mtb-non-specific CD8+ central memory T cells [S1 Appendix lymph node state Ln1CM8NC]"),
-    Ln1MR = list(analyte = "LN 1 granuloma resting macrophages [S1 Appendix granuloma state Ln1MR]"),
-    Ln1MI = list(analyte = "LN 1 granuloma infected macrophages [S1 Appendix granuloma state Ln1MI]"),
-    Ln1MA = list(analyte = "LN 1 granuloma activated macrophages [S1 Appendix granuloma state Ln1MA]"),
-    Ln1BI = list(analyte = "LN 1 granuloma intracellular Mtb bacteria [S1 Appendix granuloma state Ln1BI]"),
-    Ln1BE = list(analyte = "LN 1 granuloma extracellular Mtb bacteria [S1 Appendix granuloma state Ln1BE]"),
-    Ln2N4C = list(analyte = "LN 2 Mtb-specific CD4+ naive T cells [S1 Appendix lymph node state Ln2N4C]"),
-    Ln2P4C = list(analyte = "LN 2 Mtb-specific CD4+ precursor T cells [S1 Appendix lymph node state Ln2P4C]"),
-    Ln2E4C = list(analyte = "LN 2 Mtb-specific CD4+ effector T cells [S1 Appendix lymph node state Ln2E4C]"),
-    Ln2G4C = list(analyte = "LN 2 granuloma CD4+ granuloma-involved T cells [S1 Appendix granuloma state Ln2G4C]"),
-    Ln2CM4C = list(analyte = "LN 2 Mtb-specific CD4+ central memory T cells [S1 Appendix lymph node state Ln2CM4C]"),
-    Ln2EM4C = list(analyte = "LN 2 Mtb-specific CD4+ effector memory T cells [S1 Appendix lymph node state Ln2EM4C]"),
-    Ln2N8C = list(analyte = "LN 2 Mtb-specific CD8+ naive T cells [S1 Appendix lymph node state Ln2N8C]"),
-    Ln2P8C = list(analyte = "LN 2 Mtb-specific CD8+ precursor T cells [S1 Appendix lymph node state Ln2P8C]"),
-    Ln2E8C = list(analyte = "LN 2 Mtb-specific CD8+ effector T cells [S1 Appendix lymph node state Ln2E8C]"),
-    Ln2G8C = list(analyte = "LN 2 granuloma CD8+ granuloma-involved T cells [S1 Appendix granuloma state Ln2G8C]"),
-    Ln2CM8C = list(analyte = "LN 2 Mtb-specific CD8+ central memory T cells [S1 Appendix lymph node state Ln2CM8C]"),
-    Ln2EM8C = list(analyte = "LN 2 Mtb-specific CD8+ effector memory T cells [S1 Appendix lymph node state Ln2EM8C]"),
-    Ln2N4NC = list(analyte = "LN 2 Mtb-non-specific CD4+ naive T cells [S1 Appendix lymph node state Ln2N4NC]"),
-    Ln2CM4NC = list(analyte = "LN 2 Mtb-non-specific CD4+ central memory T cells [S1 Appendix lymph node state Ln2CM4NC]"),
-    Ln2N8NC = list(analyte = "LN 2 Mtb-non-specific CD8+ naive T cells [S1 Appendix lymph node state Ln2N8NC]"),
-    Ln2CM8NC = list(analyte = "LN 2 Mtb-non-specific CD8+ central memory T cells [S1 Appendix lymph node state Ln2CM8NC]"),
-    Ln2MR = list(analyte = "LN 2 granuloma resting macrophages [S1 Appendix granuloma state Ln2MR]"),
-    Ln2MI = list(analyte = "LN 2 granuloma infected macrophages [S1 Appendix granuloma state Ln2MI]"),
-    Ln2MA = list(analyte = "LN 2 granuloma activated macrophages [S1 Appendix granuloma state Ln2MA]"),
-    Ln2BI = list(analyte = "LN 2 granuloma intracellular Mtb bacteria [S1 Appendix granuloma state Ln2BI]"),
-    Ln2BE = list(analyte = "LN 2 granuloma extracellular Mtb bacteria [S1 Appendix granuloma state Ln2BE]"),
-    Ln3N4C = list(analyte = "LN 3 Mtb-specific CD4+ naive T cells [S1 Appendix lymph node state Ln3N4C]"),
-    Ln3P4C = list(analyte = "LN 3 Mtb-specific CD4+ precursor T cells [S1 Appendix lymph node state Ln3P4C]"),
-    Ln3E4C = list(analyte = "LN 3 Mtb-specific CD4+ effector T cells [S1 Appendix lymph node state Ln3E4C]"),
-    Ln3G4C = list(analyte = "LN 3 granuloma CD4+ granuloma-involved T cells [S1 Appendix granuloma state Ln3G4C]"),
-    Ln3CM4C = list(analyte = "LN 3 Mtb-specific CD4+ central memory T cells [S1 Appendix lymph node state Ln3CM4C]"),
-    Ln3EM4C = list(analyte = "LN 3 Mtb-specific CD4+ effector memory T cells [S1 Appendix lymph node state Ln3EM4C]"),
-    Ln3N8C = list(analyte = "LN 3 Mtb-specific CD8+ naive T cells [S1 Appendix lymph node state Ln3N8C]"),
-    Ln3P8C = list(analyte = "LN 3 Mtb-specific CD8+ precursor T cells [S1 Appendix lymph node state Ln3P8C]"),
-    Ln3E8C = list(analyte = "LN 3 Mtb-specific CD8+ effector T cells [S1 Appendix lymph node state Ln3E8C]"),
-    Ln3G8C = list(analyte = "LN 3 granuloma CD8+ granuloma-involved T cells [S1 Appendix granuloma state Ln3G8C]"),
-    Ln3CM8C = list(analyte = "LN 3 Mtb-specific CD8+ central memory T cells [S1 Appendix lymph node state Ln3CM8C]"),
-    Ln3EM8C = list(analyte = "LN 3 Mtb-specific CD8+ effector memory T cells [S1 Appendix lymph node state Ln3EM8C]"),
-    Ln3N4NC = list(analyte = "LN 3 Mtb-non-specific CD4+ naive T cells [S1 Appendix lymph node state Ln3N4NC]"),
-    Ln3CM4NC = list(analyte = "LN 3 Mtb-non-specific CD4+ central memory T cells [S1 Appendix lymph node state Ln3CM4NC]"),
-    Ln3N8NC = list(analyte = "LN 3 Mtb-non-specific CD8+ naive T cells [S1 Appendix lymph node state Ln3N8NC]"),
-    Ln3CM8NC = list(analyte = "LN 3 Mtb-non-specific CD8+ central memory T cells [S1 Appendix lymph node state Ln3CM8NC]"),
-    Ln3MR = list(analyte = "LN 3 granuloma resting macrophages [S1 Appendix granuloma state Ln3MR]"),
-    Ln3MI = list(analyte = "LN 3 granuloma infected macrophages [S1 Appendix granuloma state Ln3MI]"),
-    Ln3MA = list(analyte = "LN 3 granuloma activated macrophages [S1 Appendix granuloma state Ln3MA]"),
-    Ln3BI = list(analyte = "LN 3 granuloma intracellular Mtb bacteria [S1 Appendix granuloma state Ln3BI]"),
-    Ln3BE = list(analyte = "LN 3 granuloma extracellular Mtb bacteria [S1 Appendix granuloma state Ln3BE]"),
-    Ln4N4C = list(analyte = "LN 4 Mtb-specific CD4+ naive T cells [S1 Appendix lymph node state Ln4N4C]"),
-    Ln4P4C = list(analyte = "LN 4 Mtb-specific CD4+ precursor T cells [S1 Appendix lymph node state Ln4P4C]"),
-    Ln4E4C = list(analyte = "LN 4 Mtb-specific CD4+ effector T cells [S1 Appendix lymph node state Ln4E4C]"),
-    Ln4G4C = list(analyte = "LN 4 granuloma CD4+ granuloma-involved T cells [S1 Appendix granuloma state Ln4G4C]"),
-    Ln4CM4C = list(analyte = "LN 4 Mtb-specific CD4+ central memory T cells [S1 Appendix lymph node state Ln4CM4C]"),
-    Ln4EM4C = list(analyte = "LN 4 Mtb-specific CD4+ effector memory T cells [S1 Appendix lymph node state Ln4EM4C]"),
-    Ln4N8C = list(analyte = "LN 4 Mtb-specific CD8+ naive T cells [S1 Appendix lymph node state Ln4N8C]"),
-    Ln4P8C = list(analyte = "LN 4 Mtb-specific CD8+ precursor T cells [S1 Appendix lymph node state Ln4P8C]"),
-    Ln4E8C = list(analyte = "LN 4 Mtb-specific CD8+ effector T cells [S1 Appendix lymph node state Ln4E8C]"),
-    Ln4G8C = list(analyte = "LN 4 granuloma CD8+ granuloma-involved T cells [S1 Appendix granuloma state Ln4G8C]"),
-    Ln4CM8C = list(analyte = "LN 4 Mtb-specific CD8+ central memory T cells [S1 Appendix lymph node state Ln4CM8C]"),
-    Ln4EM8C = list(analyte = "LN 4 Mtb-specific CD8+ effector memory T cells [S1 Appendix lymph node state Ln4EM8C]"),
-    Ln4N4NC = list(analyte = "LN 4 Mtb-non-specific CD4+ naive T cells [S1 Appendix lymph node state Ln4N4NC]"),
-    Ln4CM4NC = list(analyte = "LN 4 Mtb-non-specific CD4+ central memory T cells [S1 Appendix lymph node state Ln4CM4NC]"),
-    Ln4N8NC = list(analyte = "LN 4 Mtb-non-specific CD8+ naive T cells [S1 Appendix lymph node state Ln4N8NC]"),
-    Ln4CM8NC = list(analyte = "LN 4 Mtb-non-specific CD8+ central memory T cells [S1 Appendix lymph node state Ln4CM8NC]"),
-    Ln4MR = list(analyte = "LN 4 granuloma resting macrophages [S1 Appendix granuloma state Ln4MR]"),
-    Ln4MI = list(analyte = "LN 4 granuloma infected macrophages [S1 Appendix granuloma state Ln4MI]"),
-    Ln4MA = list(analyte = "LN 4 granuloma activated macrophages [S1 Appendix granuloma state Ln4MA]"),
-    Ln4BI = list(analyte = "LN 4 granuloma intracellular Mtb bacteria [S1 Appendix granuloma state Ln4BI]"),
-    Ln4BE = list(analyte = "LN 4 granuloma extracellular Mtb bacteria [S1 Appendix granuloma state Ln4BE]"),
-    Ln5N4C = list(analyte = "LN 5 Mtb-specific CD4+ naive T cells [S1 Appendix lymph node state Ln5N4C]"),
-    Ln5P4C = list(analyte = "LN 5 Mtb-specific CD4+ precursor T cells [S1 Appendix lymph node state Ln5P4C]"),
-    Ln5E4C = list(analyte = "LN 5 Mtb-specific CD4+ effector T cells [S1 Appendix lymph node state Ln5E4C]"),
-    Ln5G4C = list(analyte = "LN 5 granuloma CD4+ granuloma-involved T cells [S1 Appendix granuloma state Ln5G4C]"),
-    Ln5CM4C = list(analyte = "LN 5 Mtb-specific CD4+ central memory T cells [S1 Appendix lymph node state Ln5CM4C]"),
-    Ln5EM4C = list(analyte = "LN 5 Mtb-specific CD4+ effector memory T cells [S1 Appendix lymph node state Ln5EM4C]"),
-    Ln5N8C = list(analyte = "LN 5 Mtb-specific CD8+ naive T cells [S1 Appendix lymph node state Ln5N8C]"),
-    Ln5P8C = list(analyte = "LN 5 Mtb-specific CD8+ precursor T cells [S1 Appendix lymph node state Ln5P8C]"),
-    Ln5E8C = list(analyte = "LN 5 Mtb-specific CD8+ effector T cells [S1 Appendix lymph node state Ln5E8C]"),
-    Ln5G8C = list(analyte = "LN 5 granuloma CD8+ granuloma-involved T cells [S1 Appendix granuloma state Ln5G8C]"),
-    Ln5CM8C = list(analyte = "LN 5 Mtb-specific CD8+ central memory T cells [S1 Appendix lymph node state Ln5CM8C]"),
-    Ln5EM8C = list(analyte = "LN 5 Mtb-specific CD8+ effector memory T cells [S1 Appendix lymph node state Ln5EM8C]"),
-    Ln5N4NC = list(analyte = "LN 5 Mtb-non-specific CD4+ naive T cells [S1 Appendix lymph node state Ln5N4NC]"),
-    Ln5CM4NC = list(analyte = "LN 5 Mtb-non-specific CD4+ central memory T cells [S1 Appendix lymph node state Ln5CM4NC]"),
-    Ln5N8NC = list(analyte = "LN 5 Mtb-non-specific CD8+ naive T cells [S1 Appendix lymph node state Ln5N8NC]"),
-    Ln5CM8NC = list(analyte = "LN 5 Mtb-non-specific CD8+ central memory T cells [S1 Appendix lymph node state Ln5CM8NC]"),
-    Ln5MR = list(analyte = "LN 5 granuloma resting macrophages [S1 Appendix granuloma state Ln5MR]"),
-    Ln5MI = list(analyte = "LN 5 granuloma infected macrophages [S1 Appendix granuloma state Ln5MI]"),
-    Ln5MA = list(analyte = "LN 5 granuloma activated macrophages [S1 Appendix granuloma state Ln5MA]"),
-    Ln5BI = list(analyte = "LN 5 granuloma intracellular Mtb bacteria [S1 Appendix granuloma state Ln5BI]"),
-    Ln5BE = list(analyte = "LN 5 granuloma extracellular Mtb bacteria [S1 Appendix granuloma state Ln5BE]"),
-    Ln1E4Efflux = list(analyte = "LN 1 Mtb-specific E4Efflu [S1 Appendix lymph node state Ln1E4Efflux]"),
-    Ln2E4Efflux = list(analyte = "LN 2 Mtb-specific E4Efflu [S1 Appendix lymph node state Ln2E4Efflux]"),
-    Ln3E4Efflux = list(analyte = "LN 3 Mtb-specific E4Efflu [S1 Appendix lymph node state Ln3E4Efflux]"),
-    Ln4E4Efflux = list(analyte = "LN 4 Mtb-specific E4Efflu [S1 Appendix lymph node state Ln4E4Efflux]"),
-    Ln5E4Efflux = list(analyte = "LN 5 Mtb-specific E4Efflu [S1 Appendix lymph node state Ln5E4Efflux]"),
-    Ln1E8Efflux = list(analyte = "LN 1 Mtb-specific E8Efflu [S1 Appendix lymph node state Ln1E8Efflux]"),
-    Ln2E8Efflux = list(analyte = "LN 2 Mtb-specific E8Efflu [S1 Appendix lymph node state Ln2E8Efflux]"),
-    Ln3E8Efflux = list(analyte = "LN 3 Mtb-specific E8Efflu [S1 Appendix lymph node state Ln3E8Efflux]"),
-    Ln4E8Efflux = list(analyte = "LN 4 Mtb-specific E8Efflu [S1 Appendix lymph node state Ln4E8Efflux]"),
-    Ln5E8Efflux = list(analyte = "LN 5 Mtb-specific E8Efflu [S1 Appendix lymph node state Ln5E8Efflux]"),
-    Ln1E4DiffIn = list(analyte = "LN 1 Mtb-specific E4DiffI [S1 Appendix lymph node state Ln1E4DiffIn]"),
-    Ln2E4DiffIn = list(analyte = "LN 2 Mtb-specific E4DiffI [S1 Appendix lymph node state Ln2E4DiffIn]"),
-    Ln3E4DiffIn = list(analyte = "LN 3 Mtb-specific E4DiffI [S1 Appendix lymph node state Ln3E4DiffIn]"),
-    Ln4E4DiffIn = list(analyte = "LN 4 Mtb-specific E4DiffI [S1 Appendix lymph node state Ln4E4DiffIn]"),
-    Ln5E4DiffIn = list(analyte = "LN 5 Mtb-specific E4DiffI [S1 Appendix lymph node state Ln5E4DiffIn]"),
-    Ln1E8DiffIn = list(analyte = "LN 1 Mtb-specific E8DiffI [S1 Appendix lymph node state Ln1E8DiffIn]"),
-    Ln2E8DiffIn = list(analyte = "LN 2 Mtb-specific E8DiffI [S1 Appendix lymph node state Ln2E8DiffIn]"),
-    Ln3E8DiffIn = list(analyte = "LN 3 Mtb-specific E8DiffI [S1 Appendix lymph node state Ln3E8DiffIn]"),
-    Ln4E8DiffIn = list(analyte = "LN 4 Mtb-specific E8DiffI [S1 Appendix lymph node state Ln4E8DiffIn]"),
-    Ln5E8DiffIn = list(analyte = "LN 5 Mtb-specific E8DiffI [S1 Appendix lymph node state Ln5E8DiffIn]"),
-    Ln1E4DiffOut = list(analyte = "LN 1 Mtb-specific E4DiffOu [S1 Appendix lymph node state Ln1E4DiffOut]"),
-    Ln2E4DiffOut = list(analyte = "LN 2 Mtb-specific E4DiffOu [S1 Appendix lymph node state Ln2E4DiffOut]"),
-    Ln3E4DiffOut = list(analyte = "LN 3 Mtb-specific E4DiffOu [S1 Appendix lymph node state Ln3E4DiffOut]"),
-    Ln4E4DiffOut = list(analyte = "LN 4 Mtb-specific E4DiffOu [S1 Appendix lymph node state Ln4E4DiffOut]"),
-    Ln5E4DiffOut = list(analyte = "LN 5 Mtb-specific E4DiffOu [S1 Appendix lymph node state Ln5E4DiffOut]"),
-    Ln1E8DiffOut = list(analyte = "LN 1 Mtb-specific E8DiffOu [S1 Appendix lymph node state Ln1E8DiffOut]"),
-    Ln2E8DiffOut = list(analyte = "LN 2 Mtb-specific E8DiffOu [S1 Appendix lymph node state Ln2E8DiffOut]"),
-    Ln3E8DiffOut = list(analyte = "LN 3 Mtb-specific E8DiffOu [S1 Appendix lymph node state Ln3E8DiffOut]"),
-    Ln4E8DiffOut = list(analyte = "LN 4 Mtb-specific E8DiffOu [S1 Appendix lymph node state Ln4E8DiffOut]"),
-    Ln5E8DiffOut = list(analyte = "LN 5 Mtb-specific E8DiffOu [S1 Appendix lymph node state Ln5E8DiffOut]")
+    BlN4C = list(
+      analyte = "Blood concentration of Mtb-specific CD4+ naive T cells [S1 Appendix Blood state BlN4C]",
+      units = "cells/uL",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    BlE4C = list(
+      analyte = "Blood concentration of Mtb-specific CD4+ effector T cells [S1 Appendix Blood state BlE4C]",
+      units = "cells/uL",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    BlCM4C = list(
+      analyte = "Blood concentration of Mtb-specific CD4+ central memory T cells [S1 Appendix Blood state BlCM4C]",
+      units = "cells/uL",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    BlEM4C = list(
+      analyte = "Blood concentration of Mtb-specific CD4+ effector memory T cells [S1 Appendix Blood state BlEM4C]",
+      units = "cells/uL",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    BlN8C = list(
+      analyte = "Blood concentration of Mtb-specific CD8+ naive T cells [S1 Appendix Blood state BlN8C]",
+      units = "cells/uL",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    BlE8C = list(
+      analyte = "Blood concentration of Mtb-specific CD8+ effector T cells [S1 Appendix Blood state BlE8C]",
+      units = "cells/uL",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    BlCM8C = list(
+      analyte = "Blood concentration of Mtb-specific CD8+ central memory T cells [S1 Appendix Blood state BlCM8C]",
+      units = "cells/uL",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    BlEM8C = list(
+      analyte = "Blood concentration of Mtb-specific CD8+ effector memory T cells [S1 Appendix Blood state BlEM8C]",
+      units = "cells/uL",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    BlN4NC = list(
+      analyte = "Blood concentration of Mtb-non-specific CD4+ naive T cells [S1 Appendix Blood state BlN4NC]",
+      units = "cells/uL",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    BlE4NC = list(
+      analyte = "Blood concentration of Mtb-non-specific CD4+ effector T cells [S1 Appendix Blood state BlE4NC]",
+      units = "cells/uL",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    BlCM4NC = list(
+      analyte = "Blood concentration of Mtb-non-specific CD4+ central memory T cells [S1 Appendix Blood state BlCM4NC]",
+      units = "cells/uL",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    BlEM4NC = list(
+      analyte = "Blood concentration of Mtb-non-specific CD4+ effector memory T cells [S1 Appendix Blood state BlEM4NC]",
+      units = "cells/uL",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    BlN8NC = list(
+      analyte = "Blood concentration of Mtb-non-specific CD8+ naive T cells [S1 Appendix Blood state BlN8NC]",
+      units = "cells/uL",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    BlE8NC = list(
+      analyte = "Blood concentration of Mtb-non-specific CD8+ effector T cells [S1 Appendix Blood state BlE8NC]",
+      units = "cells/uL",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    BlCM8NC = list(
+      analyte = "Blood concentration of Mtb-non-specific CD8+ central memory T cells [S1 Appendix Blood state BlCM8NC]",
+      units = "cells/uL",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    BlEM8NC = list(
+      analyte = "Blood concentration of Mtb-non-specific CD8+ effector memory T cells [S1 Appendix Blood state BlEM8NC]",
+      units = "cells/uL",
+      specimen = "blood cell",
+      verified = TRUE
+    ),
+    Ln1N4C = list(
+      analyte = "LN 1 Mtb-specific CD4+ naive T cells [S1 Appendix lymph node state Ln1N4C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln1P4C = list(
+      analyte = "LN 1 Mtb-specific CD4+ precursor T cells [S1 Appendix lymph node state Ln1P4C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln1E4C = list(
+      analyte = "LN 1 Mtb-specific CD4+ effector T cells [S1 Appendix lymph node state Ln1E4C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln1G4C = list(
+      analyte = "LN 1 granuloma CD4+ granuloma-involved T cells [S1 Appendix granuloma state Ln1G4C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln1CM4C = list(
+      analyte = "LN 1 Mtb-specific CD4+ central memory T cells [S1 Appendix lymph node state Ln1CM4C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln1EM4C = list(
+      analyte = "LN 1 Mtb-specific CD4+ effector memory T cells [S1 Appendix lymph node state Ln1EM4C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln1N8C = list(
+      analyte = "LN 1 Mtb-specific CD8+ naive T cells [S1 Appendix lymph node state Ln1N8C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln1P8C = list(
+      analyte = "LN 1 Mtb-specific CD8+ precursor T cells [S1 Appendix lymph node state Ln1P8C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln1E8C = list(
+      analyte = "LN 1 Mtb-specific CD8+ effector T cells [S1 Appendix lymph node state Ln1E8C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln1G8C = list(
+      analyte = "LN 1 granuloma CD8+ granuloma-involved T cells [S1 Appendix granuloma state Ln1G8C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln1CM8C = list(
+      analyte = "LN 1 Mtb-specific CD8+ central memory T cells [S1 Appendix lymph node state Ln1CM8C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln1EM8C = list(
+      analyte = "LN 1 Mtb-specific CD8+ effector memory T cells [S1 Appendix lymph node state Ln1EM8C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln1N4NC = list(
+      analyte = "LN 1 Mtb-non-specific CD4+ naive T cells [S1 Appendix lymph node state Ln1N4NC]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln1CM4NC = list(
+      analyte = "LN 1 Mtb-non-specific CD4+ central memory T cells [S1 Appendix lymph node state Ln1CM4NC]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln1N8NC = list(
+      analyte = "LN 1 Mtb-non-specific CD8+ naive T cells [S1 Appendix lymph node state Ln1N8NC]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln1CM8NC = list(
+      analyte = "LN 1 Mtb-non-specific CD8+ central memory T cells [S1 Appendix lymph node state Ln1CM8NC]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln1MR = list(
+      analyte = "LN 1 granuloma resting macrophages [S1 Appendix granuloma state Ln1MR]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln1MI = list(
+      analyte = "LN 1 granuloma infected macrophages [S1 Appendix granuloma state Ln1MI]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln1MA = list(
+      analyte = "LN 1 granuloma activated macrophages [S1 Appendix granuloma state Ln1MA]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln1BI = list(
+      analyte = "LN 1 granuloma intracellular Mtb bacteria [S1 Appendix granuloma state Ln1BI]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln1BE = list(
+      analyte = "LN 1 granuloma extracellular Mtb bacteria [S1 Appendix granuloma state Ln1BE]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln2N4C = list(
+      analyte = "LN 2 Mtb-specific CD4+ naive T cells [S1 Appendix lymph node state Ln2N4C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln2P4C = list(
+      analyte = "LN 2 Mtb-specific CD4+ precursor T cells [S1 Appendix lymph node state Ln2P4C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln2E4C = list(
+      analyte = "LN 2 Mtb-specific CD4+ effector T cells [S1 Appendix lymph node state Ln2E4C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln2G4C = list(
+      analyte = "LN 2 granuloma CD4+ granuloma-involved T cells [S1 Appendix granuloma state Ln2G4C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln2CM4C = list(
+      analyte = "LN 2 Mtb-specific CD4+ central memory T cells [S1 Appendix lymph node state Ln2CM4C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln2EM4C = list(
+      analyte = "LN 2 Mtb-specific CD4+ effector memory T cells [S1 Appendix lymph node state Ln2EM4C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln2N8C = list(
+      analyte = "LN 2 Mtb-specific CD8+ naive T cells [S1 Appendix lymph node state Ln2N8C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln2P8C = list(
+      analyte = "LN 2 Mtb-specific CD8+ precursor T cells [S1 Appendix lymph node state Ln2P8C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln2E8C = list(
+      analyte = "LN 2 Mtb-specific CD8+ effector T cells [S1 Appendix lymph node state Ln2E8C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln2G8C = list(
+      analyte = "LN 2 granuloma CD8+ granuloma-involved T cells [S1 Appendix granuloma state Ln2G8C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln2CM8C = list(
+      analyte = "LN 2 Mtb-specific CD8+ central memory T cells [S1 Appendix lymph node state Ln2CM8C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln2EM8C = list(
+      analyte = "LN 2 Mtb-specific CD8+ effector memory T cells [S1 Appendix lymph node state Ln2EM8C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln2N4NC = list(
+      analyte = "LN 2 Mtb-non-specific CD4+ naive T cells [S1 Appendix lymph node state Ln2N4NC]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln2CM4NC = list(
+      analyte = "LN 2 Mtb-non-specific CD4+ central memory T cells [S1 Appendix lymph node state Ln2CM4NC]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln2N8NC = list(
+      analyte = "LN 2 Mtb-non-specific CD8+ naive T cells [S1 Appendix lymph node state Ln2N8NC]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln2CM8NC = list(
+      analyte = "LN 2 Mtb-non-specific CD8+ central memory T cells [S1 Appendix lymph node state Ln2CM8NC]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln2MR = list(
+      analyte = "LN 2 granuloma resting macrophages [S1 Appendix granuloma state Ln2MR]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln2MI = list(
+      analyte = "LN 2 granuloma infected macrophages [S1 Appendix granuloma state Ln2MI]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln2MA = list(
+      analyte = "LN 2 granuloma activated macrophages [S1 Appendix granuloma state Ln2MA]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln2BI = list(
+      analyte = "LN 2 granuloma intracellular Mtb bacteria [S1 Appendix granuloma state Ln2BI]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln2BE = list(
+      analyte = "LN 2 granuloma extracellular Mtb bacteria [S1 Appendix granuloma state Ln2BE]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln3N4C = list(
+      analyte = "LN 3 Mtb-specific CD4+ naive T cells [S1 Appendix lymph node state Ln3N4C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln3P4C = list(
+      analyte = "LN 3 Mtb-specific CD4+ precursor T cells [S1 Appendix lymph node state Ln3P4C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln3E4C = list(
+      analyte = "LN 3 Mtb-specific CD4+ effector T cells [S1 Appendix lymph node state Ln3E4C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln3G4C = list(
+      analyte = "LN 3 granuloma CD4+ granuloma-involved T cells [S1 Appendix granuloma state Ln3G4C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln3CM4C = list(
+      analyte = "LN 3 Mtb-specific CD4+ central memory T cells [S1 Appendix lymph node state Ln3CM4C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln3EM4C = list(
+      analyte = "LN 3 Mtb-specific CD4+ effector memory T cells [S1 Appendix lymph node state Ln3EM4C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln3N8C = list(
+      analyte = "LN 3 Mtb-specific CD8+ naive T cells [S1 Appendix lymph node state Ln3N8C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln3P8C = list(
+      analyte = "LN 3 Mtb-specific CD8+ precursor T cells [S1 Appendix lymph node state Ln3P8C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln3E8C = list(
+      analyte = "LN 3 Mtb-specific CD8+ effector T cells [S1 Appendix lymph node state Ln3E8C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln3G8C = list(
+      analyte = "LN 3 granuloma CD8+ granuloma-involved T cells [S1 Appendix granuloma state Ln3G8C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln3CM8C = list(
+      analyte = "LN 3 Mtb-specific CD8+ central memory T cells [S1 Appendix lymph node state Ln3CM8C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln3EM8C = list(
+      analyte = "LN 3 Mtb-specific CD8+ effector memory T cells [S1 Appendix lymph node state Ln3EM8C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln3N4NC = list(
+      analyte = "LN 3 Mtb-non-specific CD4+ naive T cells [S1 Appendix lymph node state Ln3N4NC]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln3CM4NC = list(
+      analyte = "LN 3 Mtb-non-specific CD4+ central memory T cells [S1 Appendix lymph node state Ln3CM4NC]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln3N8NC = list(
+      analyte = "LN 3 Mtb-non-specific CD8+ naive T cells [S1 Appendix lymph node state Ln3N8NC]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln3CM8NC = list(
+      analyte = "LN 3 Mtb-non-specific CD8+ central memory T cells [S1 Appendix lymph node state Ln3CM8NC]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln3MR = list(
+      analyte = "LN 3 granuloma resting macrophages [S1 Appendix granuloma state Ln3MR]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln3MI = list(
+      analyte = "LN 3 granuloma infected macrophages [S1 Appendix granuloma state Ln3MI]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln3MA = list(
+      analyte = "LN 3 granuloma activated macrophages [S1 Appendix granuloma state Ln3MA]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln3BI = list(
+      analyte = "LN 3 granuloma intracellular Mtb bacteria [S1 Appendix granuloma state Ln3BI]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln3BE = list(
+      analyte = "LN 3 granuloma extracellular Mtb bacteria [S1 Appendix granuloma state Ln3BE]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln4N4C = list(
+      analyte = "LN 4 Mtb-specific CD4+ naive T cells [S1 Appendix lymph node state Ln4N4C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln4P4C = list(
+      analyte = "LN 4 Mtb-specific CD4+ precursor T cells [S1 Appendix lymph node state Ln4P4C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln4E4C = list(
+      analyte = "LN 4 Mtb-specific CD4+ effector T cells [S1 Appendix lymph node state Ln4E4C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln4G4C = list(
+      analyte = "LN 4 granuloma CD4+ granuloma-involved T cells [S1 Appendix granuloma state Ln4G4C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln4CM4C = list(
+      analyte = "LN 4 Mtb-specific CD4+ central memory T cells [S1 Appendix lymph node state Ln4CM4C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln4EM4C = list(
+      analyte = "LN 4 Mtb-specific CD4+ effector memory T cells [S1 Appendix lymph node state Ln4EM4C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln4N8C = list(
+      analyte = "LN 4 Mtb-specific CD8+ naive T cells [S1 Appendix lymph node state Ln4N8C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln4P8C = list(
+      analyte = "LN 4 Mtb-specific CD8+ precursor T cells [S1 Appendix lymph node state Ln4P8C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln4E8C = list(
+      analyte = "LN 4 Mtb-specific CD8+ effector T cells [S1 Appendix lymph node state Ln4E8C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln4G8C = list(
+      analyte = "LN 4 granuloma CD8+ granuloma-involved T cells [S1 Appendix granuloma state Ln4G8C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln4CM8C = list(
+      analyte = "LN 4 Mtb-specific CD8+ central memory T cells [S1 Appendix lymph node state Ln4CM8C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln4EM8C = list(
+      analyte = "LN 4 Mtb-specific CD8+ effector memory T cells [S1 Appendix lymph node state Ln4EM8C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln4N4NC = list(
+      analyte = "LN 4 Mtb-non-specific CD4+ naive T cells [S1 Appendix lymph node state Ln4N4NC]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln4CM4NC = list(
+      analyte = "LN 4 Mtb-non-specific CD4+ central memory T cells [S1 Appendix lymph node state Ln4CM4NC]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln4N8NC = list(
+      analyte = "LN 4 Mtb-non-specific CD8+ naive T cells [S1 Appendix lymph node state Ln4N8NC]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln4CM8NC = list(
+      analyte = "LN 4 Mtb-non-specific CD8+ central memory T cells [S1 Appendix lymph node state Ln4CM8NC]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln4MR = list(
+      analyte = "LN 4 granuloma resting macrophages [S1 Appendix granuloma state Ln4MR]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln4MI = list(
+      analyte = "LN 4 granuloma infected macrophages [S1 Appendix granuloma state Ln4MI]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln4MA = list(
+      analyte = "LN 4 granuloma activated macrophages [S1 Appendix granuloma state Ln4MA]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln4BI = list(
+      analyte = "LN 4 granuloma intracellular Mtb bacteria [S1 Appendix granuloma state Ln4BI]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln4BE = list(
+      analyte = "LN 4 granuloma extracellular Mtb bacteria [S1 Appendix granuloma state Ln4BE]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln5N4C = list(
+      analyte = "LN 5 Mtb-specific CD4+ naive T cells [S1 Appendix lymph node state Ln5N4C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln5P4C = list(
+      analyte = "LN 5 Mtb-specific CD4+ precursor T cells [S1 Appendix lymph node state Ln5P4C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln5E4C = list(
+      analyte = "LN 5 Mtb-specific CD4+ effector T cells [S1 Appendix lymph node state Ln5E4C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln5G4C = list(
+      analyte = "LN 5 granuloma CD4+ granuloma-involved T cells [S1 Appendix granuloma state Ln5G4C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln5CM4C = list(
+      analyte = "LN 5 Mtb-specific CD4+ central memory T cells [S1 Appendix lymph node state Ln5CM4C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln5EM4C = list(
+      analyte = "LN 5 Mtb-specific CD4+ effector memory T cells [S1 Appendix lymph node state Ln5EM4C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln5N8C = list(
+      analyte = "LN 5 Mtb-specific CD8+ naive T cells [S1 Appendix lymph node state Ln5N8C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln5P8C = list(
+      analyte = "LN 5 Mtb-specific CD8+ precursor T cells [S1 Appendix lymph node state Ln5P8C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln5E8C = list(
+      analyte = "LN 5 Mtb-specific CD8+ effector T cells [S1 Appendix lymph node state Ln5E8C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln5G8C = list(
+      analyte = "LN 5 granuloma CD8+ granuloma-involved T cells [S1 Appendix granuloma state Ln5G8C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln5CM8C = list(
+      analyte = "LN 5 Mtb-specific CD8+ central memory T cells [S1 Appendix lymph node state Ln5CM8C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln5EM8C = list(
+      analyte = "LN 5 Mtb-specific CD8+ effector memory T cells [S1 Appendix lymph node state Ln5EM8C]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln5N4NC = list(
+      analyte = "LN 5 Mtb-non-specific CD4+ naive T cells [S1 Appendix lymph node state Ln5N4NC]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln5CM4NC = list(
+      analyte = "LN 5 Mtb-non-specific CD4+ central memory T cells [S1 Appendix lymph node state Ln5CM4NC]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln5N8NC = list(
+      analyte = "LN 5 Mtb-non-specific CD8+ naive T cells [S1 Appendix lymph node state Ln5N8NC]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln5CM8NC = list(
+      analyte = "LN 5 Mtb-non-specific CD8+ central memory T cells [S1 Appendix lymph node state Ln5CM8NC]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln5MR = list(
+      analyte = "LN 5 granuloma resting macrophages [S1 Appendix granuloma state Ln5MR]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln5MI = list(
+      analyte = "LN 5 granuloma infected macrophages [S1 Appendix granuloma state Ln5MI]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln5MA = list(
+      analyte = "LN 5 granuloma activated macrophages [S1 Appendix granuloma state Ln5MA]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln5BI = list(
+      analyte = "LN 5 granuloma intracellular Mtb bacteria [S1 Appendix granuloma state Ln5BI]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln5BE = list(
+      analyte = "LN 5 granuloma extracellular Mtb bacteria [S1 Appendix granuloma state Ln5BE]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln1E4Efflux = list(
+      analyte = "LN 1 cumulative effluxed Mtb-specific CD4 effector T cells [S1 Appendix collector state Ln1E4Efflux]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln2E4Efflux = list(
+      analyte = "LN 2 cumulative effluxed Mtb-specific CD4 effector T cells [S1 Appendix collector state Ln2E4Efflux]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln3E4Efflux = list(
+      analyte = "LN 3 cumulative effluxed Mtb-specific CD4 effector T cells [S1 Appendix collector state Ln3E4Efflux]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln4E4Efflux = list(
+      analyte = "LN 4 cumulative effluxed Mtb-specific CD4 effector T cells [S1 Appendix collector state Ln4E4Efflux]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln5E4Efflux = list(
+      analyte = "LN 5 cumulative effluxed Mtb-specific CD4 effector T cells [S1 Appendix collector state Ln5E4Efflux]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln1E8Efflux = list(
+      analyte = "LN 1 cumulative effluxed Mtb-specific CD8 effector T cells [S1 Appendix collector state Ln1E8Efflux]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln2E8Efflux = list(
+      analyte = "LN 2 cumulative effluxed Mtb-specific CD8 effector T cells [S1 Appendix collector state Ln2E8Efflux]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln3E8Efflux = list(
+      analyte = "LN 3 cumulative effluxed Mtb-specific CD8 effector T cells [S1 Appendix collector state Ln3E8Efflux]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln4E8Efflux = list(
+      analyte = "LN 4 cumulative effluxed Mtb-specific CD8 effector T cells [S1 Appendix collector state Ln4E8Efflux]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln5E8Efflux = list(
+      analyte = "LN 5 cumulative effluxed Mtb-specific CD8 effector T cells [S1 Appendix collector state Ln5E8Efflux]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln1E4DiffIn = list(
+      analyte = "LN 1 cumulative differentiated-in Mtb-specific CD4 effector T cells [S1 Appendix collector state Ln1E4DiffIn]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln2E4DiffIn = list(
+      analyte = "LN 2 cumulative differentiated-in Mtb-specific CD4 effector T cells [S1 Appendix collector state Ln2E4DiffIn]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln3E4DiffIn = list(
+      analyte = "LN 3 cumulative differentiated-in Mtb-specific CD4 effector T cells [S1 Appendix collector state Ln3E4DiffIn]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln4E4DiffIn = list(
+      analyte = "LN 4 cumulative differentiated-in Mtb-specific CD4 effector T cells [S1 Appendix collector state Ln4E4DiffIn]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln5E4DiffIn = list(
+      analyte = "LN 5 cumulative differentiated-in Mtb-specific CD4 effector T cells [S1 Appendix collector state Ln5E4DiffIn]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln1E8DiffIn = list(
+      analyte = "LN 1 cumulative differentiated-in Mtb-specific CD8 effector T cells [S1 Appendix collector state Ln1E8DiffIn]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln2E8DiffIn = list(
+      analyte = "LN 2 cumulative differentiated-in Mtb-specific CD8 effector T cells [S1 Appendix collector state Ln2E8DiffIn]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln3E8DiffIn = list(
+      analyte = "LN 3 cumulative differentiated-in Mtb-specific CD8 effector T cells [S1 Appendix collector state Ln3E8DiffIn]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln4E8DiffIn = list(
+      analyte = "LN 4 cumulative differentiated-in Mtb-specific CD8 effector T cells [S1 Appendix collector state Ln4E8DiffIn]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln5E8DiffIn = list(
+      analyte = "LN 5 cumulative differentiated-in Mtb-specific CD8 effector T cells [S1 Appendix collector state Ln5E8DiffIn]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln1E4DiffOut = list(
+      analyte = "LN 1 cumulative differentiated-out Mtb-specific CD4 effector T cells [S1 Appendix collector state Ln1E4DiffOut]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln2E4DiffOut = list(
+      analyte = "LN 2 cumulative differentiated-out Mtb-specific CD4 effector T cells [S1 Appendix collector state Ln2E4DiffOut]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln3E4DiffOut = list(
+      analyte = "LN 3 cumulative differentiated-out Mtb-specific CD4 effector T cells [S1 Appendix collector state Ln3E4DiffOut]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln4E4DiffOut = list(
+      analyte = "LN 4 cumulative differentiated-out Mtb-specific CD4 effector T cells [S1 Appendix collector state Ln4E4DiffOut]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln5E4DiffOut = list(
+      analyte = "LN 5 cumulative differentiated-out Mtb-specific CD4 effector T cells [S1 Appendix collector state Ln5E4DiffOut]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln1E8DiffOut = list(
+      analyte = "LN 1 cumulative differentiated-out Mtb-specific CD8 effector T cells [S1 Appendix collector state Ln1E8DiffOut]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln2E8DiffOut = list(
+      analyte = "LN 2 cumulative differentiated-out Mtb-specific CD8 effector T cells [S1 Appendix collector state Ln2E8DiffOut]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln3E8DiffOut = list(
+      analyte = "LN 3 cumulative differentiated-out Mtb-specific CD8 effector T cells [S1 Appendix collector state Ln3E8DiffOut]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln4E8DiffOut = list(
+      analyte = "LN 4 cumulative differentiated-out Mtb-specific CD8 effector T cells [S1 Appendix collector state Ln4E8DiffOut]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    ),
+    Ln5E8DiffOut = list(
+      analyte = "LN 5 cumulative differentiated-out Mtb-specific CD8 effector T cells [S1 Appendix collector state Ln5E8DiffOut]",
+      units = "cells",
+      specimen = "lymph",
+      verified = TRUE
+    )
   )
 
   ini({
-    Blood_Semnc4 <- fixed(0.5108)  # SBML parameter Blood_Semnc4 = 0.5108 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    Blood_Semnc8 <- fixed(0.7843)  # SBML parameter Blood_Semnc8 = 0.7843 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    Blood_Senc4 <- fixed(54.6973)  # SBML parameter Blood_Senc4 = 54.6973 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    Blood_Senc8 <- fixed(54.6973)  # SBML parameter Blood_Senc8 = 54.6973 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    Blood_Sn4 <- fixed(1937.1716)  # SBML parameter Blood_Sn4 = 1937.1716 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    Blood_Sn8 <- fixed(8.0773)  # SBML parameter Blood_Sn8 = 8.0773 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    Blood_lambda <- fixed(0.0398)  # SBML parameter Blood_lambda = 0.0398; LHS uniform range [1e-04, 0.1] (paramRanges.csv)
-    Blood_mu1 <- fixed(0.2)  # SBML parameter Blood_mu1 = 0.2 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    Blood_mu2 <- fixed(0.0017)  # SBML parameter Blood_mu2 = 0.0017; LHS uniform range [0.00136892539356605, 0.0027378507871321] (paramRanges.csv)
-    Blood_mu3 <- fixed(0.2)  # SBML parameter Blood_mu3 = 0.2 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    Blood_mu4 <- fixed(0.0026)  # SBML parameter Blood_mu4 = 0.0026; LHS uniform range [0.00136892539356605, 0.0027378507871321] (paramRanges.csv)
-    Blood_mu8 <- fixed(2.5654)  # SBML parameter Blood_mu8 = 2.5654; LHS uniform range [0.003, 3] (paramRanges.csv)
-    Blood_mu9 <- fixed(0.0107)  # SBML parameter Blood_mu9 = 0.0107; LHS log-uniform range [5e-04, 0.05] (paramRanges.csv)
-    Blood_xiE4C <- fixed(0.485)  # SBML parameter Blood_xiE4C = 0.485; LHS uniform range [0.1, 0.9] (paramRanges.csv)
-    Blood_xiE8C <- fixed(0.2706)  # SBML parameter Blood_xiE8C = 0.2706; LHS uniform range [0.1, 0.9] (paramRanges.csv)
-    Blood_xiEM4C <- fixed(0.1929)  # SBML parameter Blood_xiEM4C = 0.1929; LHS uniform range [0.1, 0.9] (paramRanges.csv)
-    Blood_xiEM8C <- fixed(0.7526)  # SBML parameter Blood_xiEM8C = 0.7526; LHS uniform range [0.1, 0.9] (paramRanges.csv)
-    LN1_hs1 <- fixed(11080.6688)  # SBML parameter LN1_hs1 = 11080.6688; LHS uniform range [2492.85466979732, 22802.91] (paramRanges.csv)
-    LN1_hs10 <- fixed(10036.4499)  # SBML parameter LN1_hs10 = 10036.4499; LHS uniform range [2975.20424847807, 10848.2873521552] (paramRanges.csv)
-    LN1_hs11 <- fixed(48.3697)  # SBML parameter LN1_hs11 = 48.3697; LHS uniform range [14.3124631388937, 473.411932173334] (paramRanges.csv)
-    LN1_hs13 <- fixed(12767.6045)  # SBML parameter LN1_hs13 = 12767.6045; LHS uniform range [9268.37156309241, 79663.637513] (paramRanges.csv)
-    LN1_hs14 <- fixed(17723.8538)  # SBML parameter LN1_hs14 = 17723.8538; LHS uniform range [16896.35, 41088.057237295] (paramRanges.csv)
-    LN1_hs16 <- fixed(6750.1799)  # SBML parameter LN1_hs16 = 6750.1799 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LN1_hs17 <- fixed(225.6358)  # SBML parameter LN1_hs17 = 225.6358; LHS uniform range [89.2604, 10713.6560970978] (paramRanges.csv)
-    LN1_hs4 <- fixed(20621.7398)  # SBML parameter LN1_hs4 = 20621.7398; LHS uniform range [4057.53689152382, 28401.2710553585] (paramRanges.csv)
-    LN1_hs5 <- fixed(35417.4151)  # SBML parameter LN1_hs5 = 35417.4151; LHS uniform range [19269.0834611702, 51193.1385947587] (paramRanges.csv)
-    LN1_hs6 <- fixed(7457.0309)  # SBML parameter LN1_hs6 = 7457.0309; LHS log-uniform range [200.05938, 9000.29861] (paramRanges.csv)
-    LN1_hs8 <- fixed(4661.4511)  # SBML parameter LN1_hs8 = 4661.4511; LHS uniform range [4134.37833189007, 8006.25838910663] (paramRanges.csv)
-    LN1_k1 <- fixed(1.1337)  # SBML parameter LN1_k1 = 1.1337; LHS uniform range [0.388027308448121, 1.319173] (paramRanges.csv)
-    LN1_k10 <- fixed(0.3063)  # SBML parameter LN1_k10 = 0.3063; LHS uniform range [0.252868496022211, 0.306718691388511] (paramRanges.csv)
-    LN1_k11 <- fixed(0.4837)  # SBML parameter LN1_k11 = 0.4837; LHS uniform range [0.250430196160711, 0.957506934181827] (paramRanges.csv)
-    LN1_k12 <- fixed(0.061)  # SBML parameter LN1_k12 = 0.061; LHS uniform range [0.001535146268, 0.09539606] (paramRanges.csv)
-    LN1_k13 <- fixed(3.6102)  # SBML parameter LN1_k13 = 3.6102; LHS uniform range [2.0874937706797, 4.62939379166997] (paramRanges.csv)
-    LN1_k14 <- fixed(0.5754)  # SBML parameter LN1_k14 = 0.5754; LHS uniform range [0.294396110010666, 1.533147] (paramRanges.csv)
-    LN1_k15 <- fixed(0.2263)  # SBML parameter LN1_k15 = 0.2263; LHS uniform range [0.060594253468, 1.27945425663248] (paramRanges.csv)
-    LN1_k16 <- fixed(0.9501)  # SBML parameter LN1_k16 = 0.9501; LHS uniform range [0.618456858580845, 1.240694] (paramRanges.csv)
-    LN1_k17 <- fixed(0.0463)  # SBML parameter LN1_k17 = 0.0463; LHS log-uniform range [3.147292e-06, 0.600284219561912] (paramRanges.csv)
-    LN1_k19 <- fixed(0.1348)  # SBML parameter LN1_k19 = 0.1348 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LN1_k2 <- fixed(0.7896)  # SBML parameter LN1_k2 = 0.7896; LHS uniform range [0.239582769135427, 1.63329065104755] (paramRanges.csv)
-    LN1_k3 <- fixed(0.044)  # SBML parameter LN1_k3 = 0.044; LHS uniform range [0.0319203089437252, 0.0564714504897236] (paramRanges.csv)
-    LN1_k4 <- fixed(2.088)  # SBML parameter LN1_k4 = 2.088; LHS uniform range [2.08336915640368, 4.73199891193214] (paramRanges.csv)
-    LN1_k5 <- fixed(0.3897)  # SBML parameter LN1_k5 = 0.3897; LHS uniform range [0.363380736631299, 0.553931466012291] (paramRanges.csv)
-    LN1_k6 <- fixed(0.6192)  # SBML parameter LN1_k6 = 0.6192; LHS uniform range [0.002786287536, 1.315238] (paramRanges.csv)
-    LN1_k7 <- fixed(0.8896)  # SBML parameter LN1_k7 = 0.8896; LHS uniform range [0.622084011076457, 0.924939917301281] (paramRanges.csv)
-    LN1_k8 <- fixed(0.053)  # SBML parameter LN1_k8 = 0.053; LHS uniform range [0.0379577780076744, 0.0679408276312515] (paramRanges.csv)
-    LN1_k9 <- fixed(1.0486)  # SBML parameter LN1_k9 = 1.0486 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LN1_mu6 <- fixed(0.0005)  # SBML parameter LN1_mu6 = 0.0005 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LN1_mu7 <- fixed(0.015)  # SBML parameter LN1_mu7 = 0.015 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LN1_rho1 <- fixed(1215514.7885)  # SBML parameter LN1_rho1 = 1215514.7885; LHS log-uniform range [495.326504949, 14650451.8418408] (paramRanges.csv)
-    LN1_rho2 <- fixed(11436.1815)  # SBML parameter LN1_rho2 = 11436.1815 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LN1_rho3 <- fixed(941880.3506)  # SBML parameter LN1_rho3 = 941880.3506 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LN2_hs1 <- fixed(12918.477)  # SBML parameter LN2_hs1 = 12918.477; LHS uniform range [2492.85466979732, 22802.91] (paramRanges.csv)
-    LN2_hs10 <- fixed(3319.1581)  # SBML parameter LN2_hs10 = 3319.1581; LHS uniform range [2975.20424847807, 10848.2873521552] (paramRanges.csv)
-    LN2_hs11 <- fixed(142.9639)  # SBML parameter LN2_hs11 = 142.9639; LHS uniform range [14.3124631388937, 473.411932173334] (paramRanges.csv)
-    LN2_hs13 <- fixed(12081.4878)  # SBML parameter LN2_hs13 = 12081.4878; LHS uniform range [9268.37156309241, 79663.637513] (paramRanges.csv)
-    LN2_hs14 <- fixed(21134.405)  # SBML parameter LN2_hs14 = 21134.405; LHS uniform range [16896.35, 41088.057237295] (paramRanges.csv)
-    LN2_hs16 <- fixed(7822.4719)  # SBML parameter LN2_hs16 = 7822.4719 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LN2_hs17 <- fixed(6837.1401)  # SBML parameter LN2_hs17 = 6837.1401; LHS uniform range [89.2604, 10713.6560970978] (paramRanges.csv)
-    LN2_hs4 <- fixed(14359.4826)  # SBML parameter LN2_hs4 = 14359.4826; LHS uniform range [4057.53689152382, 28401.2710553585] (paramRanges.csv)
-    LN2_hs5 <- fixed(33000.6997)  # SBML parameter LN2_hs5 = 33000.6997; LHS uniform range [19269.0834611702, 51193.1385947587] (paramRanges.csv)
-    LN2_hs6 <- fixed(6907.9893)  # SBML parameter LN2_hs6 = 6907.9893; LHS log-uniform range [200.05938, 9000.29861] (paramRanges.csv)
-    LN2_hs8 <- fixed(6280.5106)  # SBML parameter LN2_hs8 = 6280.5106; LHS uniform range [4134.37833189007, 8006.25838910663] (paramRanges.csv)
-    LN2_k1 <- fixed(0.683)  # SBML parameter LN2_k1 = 0.683; LHS uniform range [0.388027308448121, 1.319173] (paramRanges.csv)
-    LN2_k10 <- fixed(0.2756)  # SBML parameter LN2_k10 = 0.2756; LHS uniform range [0.252868496022211, 0.306718691388511] (paramRanges.csv)
-    LN2_k11 <- fixed(0.6077)  # SBML parameter LN2_k11 = 0.6077; LHS uniform range [0.250430196160711, 0.957506934181827] (paramRanges.csv)
-    LN2_k12 <- fixed(0.0042)  # SBML parameter LN2_k12 = 0.0042; LHS uniform range [0.001535146268, 0.09539606] (paramRanges.csv)
-    LN2_k13 <- fixed(3.5528)  # SBML parameter LN2_k13 = 3.5528; LHS uniform range [2.0874937706797, 4.62939379166997] (paramRanges.csv)
-    LN2_k14 <- fixed(0.9381)  # SBML parameter LN2_k14 = 0.9381; LHS uniform range [0.294396110010666, 1.533147] (paramRanges.csv)
-    LN2_k15 <- fixed(1.1131)  # SBML parameter LN2_k15 = 1.1131; LHS uniform range [0.060594253468, 1.27945425663248] (paramRanges.csv)
-    LN2_k16 <- fixed(0.9326)  # SBML parameter LN2_k16 = 0.9326; LHS uniform range [0.618456858580845, 1.240694] (paramRanges.csv)
-    LN2_k17 <- fixed(0.0014)  # SBML parameter LN2_k17 = 0.0014; LHS log-uniform range [3.147292e-06, 0.600284219561912] (paramRanges.csv)
-    LN2_k19 <- fixed(0.0156)  # SBML parameter LN2_k19 = 0.0156 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LN2_k2 <- fixed(1.0152)  # SBML parameter LN2_k2 = 1.0152; LHS uniform range [0.239582769135427, 1.63329065104755] (paramRanges.csv)
-    LN2_k3 <- fixed(0.0489)  # SBML parameter LN2_k3 = 0.0489; LHS uniform range [0.0319203089437252, 0.0564714504897236] (paramRanges.csv)
-    LN2_k4 <- fixed(2.9194)  # SBML parameter LN2_k4 = 2.9194; LHS uniform range [2.08336915640368, 4.73199891193214] (paramRanges.csv)
-    LN2_k5 <- fixed(0.5496)  # SBML parameter LN2_k5 = 0.5496; LHS uniform range [0.363380736631299, 0.553931466012291] (paramRanges.csv)
-    LN2_k6 <- fixed(0.2344)  # SBML parameter LN2_k6 = 0.2344; LHS uniform range [0.002786287536, 1.315238] (paramRanges.csv)
-    LN2_k7 <- fixed(0.7946)  # SBML parameter LN2_k7 = 0.7946; LHS uniform range [0.622084011076457, 0.924939917301281] (paramRanges.csv)
-    LN2_k8 <- fixed(0.053)  # SBML parameter LN2_k8 = 0.053; LHS uniform range [0.0379577780076744, 0.0679408276312515] (paramRanges.csv)
-    LN2_k9 <- fixed(1.9485)  # SBML parameter LN2_k9 = 1.9485 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LN2_mu6 <- fixed(0.0005)  # SBML parameter LN2_mu6 = 0.0005 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LN2_mu7 <- fixed(0.015)  # SBML parameter LN2_mu7 = 0.015 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LN2_rho1 <- fixed(30611.7295)  # SBML parameter LN2_rho1 = 30611.7295; LHS log-uniform range [495.326504949, 14650451.8418408] (paramRanges.csv)
-    LN2_rho2 <- fixed(24290.7549)  # SBML parameter LN2_rho2 = 24290.7549 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LN2_rho3 <- fixed(1064.5826)  # SBML parameter LN2_rho3 = 1064.5826 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LN3_hs1 <- fixed(15407.8748)  # SBML parameter LN3_hs1 = 15407.8748; LHS uniform range [2492.85466979732, 22802.91] (paramRanges.csv)
-    LN3_hs10 <- fixed(10818.0222)  # SBML parameter LN3_hs10 = 10818.0222; LHS uniform range [2975.20424847807, 10848.2873521552] (paramRanges.csv)
-    LN3_hs11 <- fixed(259.3146)  # SBML parameter LN3_hs11 = 259.3146; LHS uniform range [14.3124631388937, 473.411932173334] (paramRanges.csv)
-    LN3_hs13 <- fixed(56929.5184)  # SBML parameter LN3_hs13 = 56929.5184; LHS uniform range [9268.37156309241, 79663.637513] (paramRanges.csv)
-    LN3_hs14 <- fixed(24517.5371)  # SBML parameter LN3_hs14 = 24517.5371; LHS uniform range [16896.35, 41088.057237295] (paramRanges.csv)
-    LN3_hs16 <- fixed(2434.801)  # SBML parameter LN3_hs16 = 2434.801 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LN3_hs17 <- fixed(3998.5982)  # SBML parameter LN3_hs17 = 3998.5982; LHS uniform range [89.2604, 10713.6560970978] (paramRanges.csv)
-    LN3_hs4 <- fixed(28315.5543)  # SBML parameter LN3_hs4 = 28315.5543; LHS uniform range [4057.53689152382, 28401.2710553585] (paramRanges.csv)
-    LN3_hs5 <- fixed(31123.8105)  # SBML parameter LN3_hs5 = 31123.8105; LHS uniform range [19269.0834611702, 51193.1385947587] (paramRanges.csv)
-    LN3_hs6 <- fixed(2965.9904)  # SBML parameter LN3_hs6 = 2965.9904; LHS log-uniform range [200.05938, 9000.29861] (paramRanges.csv)
-    LN3_hs8 <- fixed(5429.0172)  # SBML parameter LN3_hs8 = 5429.0172; LHS uniform range [4134.37833189007, 8006.25838910663] (paramRanges.csv)
-    LN3_k1 <- fixed(1.1005)  # SBML parameter LN3_k1 = 1.1005; LHS uniform range [0.388027308448121, 1.319173] (paramRanges.csv)
-    LN3_k10 <- fixed(0.2958)  # SBML parameter LN3_k10 = 0.2958; LHS uniform range [0.252868496022211, 0.306718691388511] (paramRanges.csv)
-    LN3_k11 <- fixed(0.8986)  # SBML parameter LN3_k11 = 0.8986; LHS uniform range [0.250430196160711, 0.957506934181827] (paramRanges.csv)
-    LN3_k12 <- fixed(0.0039)  # SBML parameter LN3_k12 = 0.0039; LHS uniform range [0.001535146268, 0.09539606] (paramRanges.csv)
-    LN3_k13 <- fixed(3.0369)  # SBML parameter LN3_k13 = 3.0369; LHS uniform range [2.0874937706797, 4.62939379166997] (paramRanges.csv)
-    LN3_k14 <- fixed(1.1787)  # SBML parameter LN3_k14 = 1.1787; LHS uniform range [0.294396110010666, 1.533147] (paramRanges.csv)
-    LN3_k15 <- fixed(0.0942)  # SBML parameter LN3_k15 = 0.0942; LHS uniform range [0.060594253468, 1.27945425663248] (paramRanges.csv)
-    LN3_k16 <- fixed(0.6486)  # SBML parameter LN3_k16 = 0.6486; LHS uniform range [0.618456858580845, 1.240694] (paramRanges.csv)
-    LN3_k17 <- fixed(0.0008)  # SBML parameter LN3_k17 = 0.0008; LHS log-uniform range [3.147292e-06, 0.600284219561912] (paramRanges.csv)
-    LN3_k19 <- fixed(1.7451)  # SBML parameter LN3_k19 = 1.7451 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LN3_k2 <- fixed(1.1407)  # SBML parameter LN3_k2 = 1.1407; LHS uniform range [0.239582769135427, 1.63329065104755] (paramRanges.csv)
-    LN3_k3 <- fixed(0.0349)  # SBML parameter LN3_k3 = 0.0349; LHS uniform range [0.0319203089437252, 0.0564714504897236] (paramRanges.csv)
-    LN3_k4 <- fixed(2.7015)  # SBML parameter LN3_k4 = 2.7015; LHS uniform range [2.08336915640368, 4.73199891193214] (paramRanges.csv)
-    LN3_k5 <- fixed(0.4714)  # SBML parameter LN3_k5 = 0.4714; LHS uniform range [0.363380736631299, 0.553931466012291] (paramRanges.csv)
-    LN3_k6 <- fixed(0.2554)  # SBML parameter LN3_k6 = 0.2554; LHS uniform range [0.002786287536, 1.315238] (paramRanges.csv)
-    LN3_k7 <- fixed(0.7811)  # SBML parameter LN3_k7 = 0.7811; LHS uniform range [0.622084011076457, 0.924939917301281] (paramRanges.csv)
-    LN3_k8 <- fixed(0.0418)  # SBML parameter LN3_k8 = 0.0418; LHS uniform range [0.0379577780076744, 0.0679408276312515] (paramRanges.csv)
-    LN3_k9 <- fixed(0.8385)  # SBML parameter LN3_k9 = 0.8385 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LN3_mu6 <- fixed(0.0005)  # SBML parameter LN3_mu6 = 0.0005 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LN3_mu7 <- fixed(0.015)  # SBML parameter LN3_mu7 = 0.015 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LN3_rho1 <- fixed(1766551.4363)  # SBML parameter LN3_rho1 = 1766551.4363; LHS log-uniform range [495.326504949, 14650451.8418408] (paramRanges.csv)
-    LN3_rho2 <- fixed(3579.7948)  # SBML parameter LN3_rho2 = 3579.7948 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LN3_rho3 <- fixed(5885.0313)  # SBML parameter LN3_rho3 = 5885.0313 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LN4_hs1 <- fixed(19705.1554)  # SBML parameter LN4_hs1 = 19705.1554; LHS uniform range [2492.85466979732, 22802.91] (paramRanges.csv)
-    LN4_hs10 <- fixed(5403.8481)  # SBML parameter LN4_hs10 = 5403.8481; LHS uniform range [2975.20424847807, 10848.2873521552] (paramRanges.csv)
-    LN4_hs11 <- fixed(217.0826)  # SBML parameter LN4_hs11 = 217.0826; LHS uniform range [14.3124631388937, 473.411932173334] (paramRanges.csv)
-    LN4_hs13 <- fixed(38069.9502)  # SBML parameter LN4_hs13 = 38069.9502; LHS uniform range [9268.37156309241, 79663.637513] (paramRanges.csv)
-    LN4_hs14 <- fixed(41016.1173)  # SBML parameter LN4_hs14 = 41016.1173; LHS uniform range [16896.35, 41088.057237295] (paramRanges.csv)
-    LN4_hs16 <- fixed(8410.8807)  # SBML parameter LN4_hs16 = 8410.8807 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LN4_hs17 <- fixed(5162.7172)  # SBML parameter LN4_hs17 = 5162.7172; LHS uniform range [89.2604, 10713.6560970978] (paramRanges.csv)
-    LN4_hs4 <- fixed(9267.0134)  # SBML parameter LN4_hs4 = 9267.0134; LHS uniform range [4057.53689152382, 28401.2710553585] (paramRanges.csv)
-    LN4_hs5 <- fixed(31020.3435)  # SBML parameter LN4_hs5 = 31020.3435; LHS uniform range [19269.0834611702, 51193.1385947587] (paramRanges.csv)
-    LN4_hs6 <- fixed(2400.7719)  # SBML parameter LN4_hs6 = 2400.7719; LHS log-uniform range [200.05938, 9000.29861] (paramRanges.csv)
-    LN4_hs8 <- fixed(7245.813)  # SBML parameter LN4_hs8 = 7245.813; LHS uniform range [4134.37833189007, 8006.25838910663] (paramRanges.csv)
-    LN4_k1 <- fixed(1.0996)  # SBML parameter LN4_k1 = 1.0996; LHS uniform range [0.388027308448121, 1.319173] (paramRanges.csv)
-    LN4_k10 <- fixed(0.3023)  # SBML parameter LN4_k10 = 0.3023; LHS uniform range [0.252868496022211, 0.306718691388511] (paramRanges.csv)
-    LN4_k11 <- fixed(0.5401)  # SBML parameter LN4_k11 = 0.5401; LHS uniform range [0.250430196160711, 0.957506934181827] (paramRanges.csv)
-    LN4_k12 <- fixed(0.0667)  # SBML parameter LN4_k12 = 0.0667; LHS uniform range [0.001535146268, 0.09539606] (paramRanges.csv)
-    LN4_k13 <- fixed(3.1843)  # SBML parameter LN4_k13 = 3.1843; LHS uniform range [2.0874937706797, 4.62939379166997] (paramRanges.csv)
-    LN4_k14 <- fixed(1.5173)  # SBML parameter LN4_k14 = 1.5173; LHS uniform range [0.294396110010666, 1.533147] (paramRanges.csv)
-    LN4_k15 <- fixed(0.0739)  # SBML parameter LN4_k15 = 0.0739; LHS uniform range [0.060594253468, 1.27945425663248] (paramRanges.csv)
-    LN4_k16 <- fixed(1.159)  # SBML parameter LN4_k16 = 1.159; LHS uniform range [0.618456858580845, 1.240694] (paramRanges.csv)
-    LN4_k17 <- fixed(0.068)  # SBML parameter LN4_k17 = 0.068; LHS log-uniform range [3.147292e-06, 0.600284219561912] (paramRanges.csv)
-    LN4_k19 <- fixed(0.0399)  # SBML parameter LN4_k19 = 0.0399 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LN4_k2 <- fixed(0.5421)  # SBML parameter LN4_k2 = 0.5421; LHS uniform range [0.239582769135427, 1.63329065104755] (paramRanges.csv)
-    LN4_k3 <- fixed(0.0352)  # SBML parameter LN4_k3 = 0.0352; LHS uniform range [0.0319203089437252, 0.0564714504897236] (paramRanges.csv)
-    LN4_k4 <- fixed(4.5415)  # SBML parameter LN4_k4 = 4.5415; LHS uniform range [2.08336915640368, 4.73199891193214] (paramRanges.csv)
-    LN4_k5 <- fixed(0.4851)  # SBML parameter LN4_k5 = 0.4851; LHS uniform range [0.363380736631299, 0.553931466012291] (paramRanges.csv)
-    LN4_k6 <- fixed(1.2433)  # SBML parameter LN4_k6 = 1.2433; LHS uniform range [0.002786287536, 1.315238] (paramRanges.csv)
-    LN4_k7 <- fixed(0.7264)  # SBML parameter LN4_k7 = 0.7264; LHS uniform range [0.622084011076457, 0.924939917301281] (paramRanges.csv)
-    LN4_k8 <- fixed(0.0394)  # SBML parameter LN4_k8 = 0.0394; LHS uniform range [0.0379577780076744, 0.0679408276312515] (paramRanges.csv)
-    LN4_k9 <- fixed(0.1305)  # SBML parameter LN4_k9 = 0.1305 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LN4_mu6 <- fixed(0.0005)  # SBML parameter LN4_mu6 = 0.0005 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LN4_mu7 <- fixed(0.015)  # SBML parameter LN4_mu7 = 0.015 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LN4_rho1 <- fixed(4509781.1096)  # SBML parameter LN4_rho1 = 4509781.1096; LHS log-uniform range [495.326504949, 14650451.8418408] (paramRanges.csv)
-    LN4_rho2 <- fixed(613500.0763)  # SBML parameter LN4_rho2 = 613500.0763 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LN4_rho3 <- fixed(430156.6489)  # SBML parameter LN4_rho3 = 430156.6489 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LN5_hs1 <- fixed(16833.3689)  # SBML parameter LN5_hs1 = 16833.3689; LHS uniform range [2492.85466979732, 22802.91] (paramRanges.csv)
-    LN5_hs10 <- fixed(4868.3049)  # SBML parameter LN5_hs10 = 4868.3049; LHS uniform range [2975.20424847807, 10848.2873521552] (paramRanges.csv)
-    LN5_hs11 <- fixed(227.1097)  # SBML parameter LN5_hs11 = 227.1097; LHS uniform range [14.3124631388937, 473.411932173334] (paramRanges.csv)
-    LN5_hs13 <- fixed(72869.7802)  # SBML parameter LN5_hs13 = 72869.7802; LHS uniform range [9268.37156309241, 79663.637513] (paramRanges.csv)
-    LN5_hs14 <- fixed(33816.8506)  # SBML parameter LN5_hs14 = 33816.8506; LHS uniform range [16896.35, 41088.057237295] (paramRanges.csv)
-    LN5_hs16 <- fixed(7054.6223)  # SBML parameter LN5_hs16 = 7054.6223 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LN5_hs17 <- fixed(10004.1916)  # SBML parameter LN5_hs17 = 10004.1916; LHS uniform range [89.2604, 10713.6560970978] (paramRanges.csv)
-    LN5_hs4 <- fixed(13708.4325)  # SBML parameter LN5_hs4 = 13708.4325; LHS uniform range [4057.53689152382, 28401.2710553585] (paramRanges.csv)
-    LN5_hs5 <- fixed(35198.3892)  # SBML parameter LN5_hs5 = 35198.3892; LHS uniform range [19269.0834611702, 51193.1385947587] (paramRanges.csv)
-    LN5_hs6 <- fixed(6414.9466)  # SBML parameter LN5_hs6 = 6414.9466; LHS log-uniform range [200.05938, 9000.29861] (paramRanges.csv)
-    LN5_hs8 <- fixed(7522.8454)  # SBML parameter LN5_hs8 = 7522.8454; LHS uniform range [4134.37833189007, 8006.25838910663] (paramRanges.csv)
-    LN5_k1 <- fixed(0.5958)  # SBML parameter LN5_k1 = 0.5958; LHS uniform range [0.388027308448121, 1.319173] (paramRanges.csv)
-    LN5_k10 <- fixed(0.2767)  # SBML parameter LN5_k10 = 0.2767; LHS uniform range [0.252868496022211, 0.306718691388511] (paramRanges.csv)
-    LN5_k11 <- fixed(0.9324)  # SBML parameter LN5_k11 = 0.9324; LHS uniform range [0.250430196160711, 0.957506934181827] (paramRanges.csv)
-    LN5_k12 <- fixed(0.0157)  # SBML parameter LN5_k12 = 0.0157; LHS uniform range [0.001535146268, 0.09539606] (paramRanges.csv)
-    LN5_k13 <- fixed(3.2182)  # SBML parameter LN5_k13 = 3.2182; LHS uniform range [2.0874937706797, 4.62939379166997] (paramRanges.csv)
-    LN5_k14 <- fixed(0.7034)  # SBML parameter LN5_k14 = 0.7034; LHS uniform range [0.294396110010666, 1.533147] (paramRanges.csv)
-    LN5_k15 <- fixed(0.984)  # SBML parameter LN5_k15 = 0.984; LHS uniform range [0.060594253468, 1.27945425663248] (paramRanges.csv)
-    LN5_k16 <- fixed(0.7291)  # SBML parameter LN5_k16 = 0.7291; LHS uniform range [0.618456858580845, 1.240694] (paramRanges.csv)
-    LN5_k17 <- fixed(0.011)  # SBML parameter LN5_k17 = 0.011; LHS log-uniform range [3.147292e-06, 0.600284219561912] (paramRanges.csv)
-    LN5_k19 <- fixed(0.05)  # SBML parameter LN5_k19 = 0.05 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LN5_k2 <- fixed(1.0862)  # SBML parameter LN5_k2 = 1.0862; LHS uniform range [0.239582769135427, 1.63329065104755] (paramRanges.csv)
-    LN5_k3 <- fixed(0.0515)  # SBML parameter LN5_k3 = 0.0515; LHS uniform range [0.0319203089437252, 0.0564714504897236] (paramRanges.csv)
-    LN5_k4 <- fixed(2.1576)  # SBML parameter LN5_k4 = 2.1576; LHS uniform range [2.08336915640368, 4.73199891193214] (paramRanges.csv)
-    LN5_k5 <- fixed(0.4681)  # SBML parameter LN5_k5 = 0.4681; LHS uniform range [0.363380736631299, 0.553931466012291] (paramRanges.csv)
-    LN5_k6 <- fixed(0.7825)  # SBML parameter LN5_k6 = 0.7825; LHS uniform range [0.002786287536, 1.315238] (paramRanges.csv)
-    LN5_k7 <- fixed(0.6616)  # SBML parameter LN5_k7 = 0.6616; LHS uniform range [0.622084011076457, 0.924939917301281] (paramRanges.csv)
-    LN5_k8 <- fixed(0.049)  # SBML parameter LN5_k8 = 0.049; LHS uniform range [0.0379577780076744, 0.0679408276312515] (paramRanges.csv)
-    LN5_k9 <- fixed(0.093)  # SBML parameter LN5_k9 = 0.093 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LN5_mu6 <- fixed(0.0005)  # SBML parameter LN5_mu6 = 0.0005 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LN5_mu7 <- fixed(0.015)  # SBML parameter LN5_mu7 = 0.015 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LN5_rho1 <- fixed(2093.3772)  # SBML parameter LN5_rho1 = 2093.3772; LHS log-uniform range [495.326504949, 14650451.8418408] (paramRanges.csv)
-    LN5_rho2 <- fixed(1004956.8433)  # SBML parameter LN5_rho2 = 1004956.8433 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LN5_rho3 <- fixed(30033.3214)  # SBML parameter LN5_rho3 = 30033.3214 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LNBlood_Wp4 <- fixed(0.7355)  # SBML parameter LNBlood_Wp4 = 0.7355 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LNBlood_alfa <- fixed(360000)  # SBML parameter LNBlood_alfa = 360000 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LNBlood_xi1 <- fixed(0.0002)  # SBML parameter LNBlood_xi1 = 0.0002 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LNBlood_xi10 <- fixed(0.0002)  # SBML parameter LNBlood_xi10 = 0.0002 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LNBlood_xi11 <- fixed(1.544)  # SBML parameter LNBlood_xi11 = 1.544; LHS uniform range [1.12750003325008, 2.22333219530207] (paramRanges.csv)
-    LNBlood_xi12 <- fixed(0.0001)  # SBML parameter LNBlood_xi12 = 0.0001; LHS log-uniform range [1.219016e-06, 0.252148409657822] (paramRanges.csv)
-    LNBlood_xi2 <- fixed(1.8288)  # SBML parameter LNBlood_xi2 = 1.8288; LHS uniform range [1.19942120598947, 2.5066406181568] (paramRanges.csv)
-    LNBlood_xi3 <- fixed(0.0036)  # SBML parameter LNBlood_xi3 = 0.0036; LHS log-uniform range [0.000193723657, 2.60178660613959] (paramRanges.csv)
-    LNBlood_xi4 <- fixed(0.0002)  # SBML parameter LNBlood_xi4 = 0.0002 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LNBlood_xi5 <- fixed(1.7688)  # SBML parameter LNBlood_xi5 = 1.7688; LHS uniform range [1.07179023558477, 2.9185974043502] (paramRanges.csv)
-    LNBlood_xi6 <- fixed(0.0124)  # SBML parameter LNBlood_xi6 = 0.0124; LHS log-uniform range [0.001567576426, 29.2311196779589] (paramRanges.csv)
-    LNBlood_xi7 <- fixed(0.0004)  # SBML parameter LNBlood_xi7 = 0.0004 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LNBlood_xi8 <- fixed(4.5077)  # SBML parameter LNBlood_xi8 = 4.5077; LHS uniform range [1.16344829018074, 5.21407091188198] (paramRanges.csv)
-    LNBlood_xi9 <- fixed(0.0028)  # SBML parameter LNBlood_xi9 = 0.0028; LHS log-uniform range [1.873495e-06, 0.249352806893861] (paramRanges.csv)
-    Ln1_hs6 <- fixed(5534.1885)  # SBML parameter Ln1_hs6 = 5534.1885 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    Ln2_hs6 <- fixed(1817.4265)  # SBML parameter Ln2_hs6 = 1817.4265 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    Ln3_hs6 <- fixed(446.7823)  # SBML parameter Ln3_hs6 = 446.7823 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    Ln4_hs6 <- fixed(2039.9709)  # SBML parameter Ln4_hs6 = 2039.9709 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    Ln5_hs6 <- fixed(679.0932)  # SBML parameter Ln5_hs6 = 679.0932 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LymphGran1_xi3 <- fixed(22.3506)  # SBML parameter LymphGran1_xi3 = 22.3506 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LymphGran1_xi9 <- fixed(23.344)  # SBML parameter LymphGran1_xi9 = 23.344 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LymphGran2_xi9 <- fixed(21.7815)  # SBML parameter LymphGran2_xi9 = 21.7815 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LymphGran3_xi3 <- fixed(21.9353)  # SBML parameter LymphGran3_xi3 = 21.9353 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LymphGran3_xi9 <- fixed(23.5965)  # SBML parameter LymphGran3_xi9 = 23.5965 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LymphGran4_xi3 <- fixed(23.2969)  # SBML parameter LymphGran4_xi3 = 23.2969 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LymphGran4_xi9 <- fixed(24.0636)  # SBML parameter LymphGran4_xi9 = 24.0636 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LymphGran5_xi3 <- fixed(18.5339)  # SBML parameter LymphGran5_xi3 = 18.5339 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    LymphGran5_xi9 <- fixed(22.8004)  # SBML parameter LymphGran5_xi9 = 22.8004 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran1_Power <- fixed(2)  # SBML parameter lymphGran1_Power = 2 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran1_alpha19 <- fixed(0.1252)  # SBML parameter lymphGran1_alpha19 = 0.1252; LHS log-uniform range [0.086734685485258, 1.3242290251026] (paramRanges.csv)
-    lymphGran1_alpha20 <- fixed(0.1205)  # SBML parameter lymphGran1_alpha20 = 0.1205; LHS uniform range [0.025258221713547, 0.943192057117942] (paramRanges.csv)
-    lymphGran1_alpha4a <- fixed(0.2082)  # SBML parameter lymphGran1_alpha4a = 0.2082; LHS uniform range [0.085172780600394, 0.459594056964559] (paramRanges.csv)
-    lymphGran1_c52 <- fixed(85586.6956)  # SBML parameter lymphGran1_c52 = 85586.6956; LHS log-uniform range [51779, 1617700] (paramRanges.csv)
-    lymphGran1_c8 <- fixed(3719.8738)  # SBML parameter lymphGran1_c8 = 3719.8738; LHS uniform range [3644.38784001401, 8085.21066144214] (paramRanges.csv)
-    lymphGran1_c9 <- fixed(2372.0993)  # SBML parameter lymphGran1_c9 = 2372.0993; LHS uniform range [1309.06226201589, 9190.02428179214] (paramRanges.csv)
-    lymphGran1_cLnE4C <- fixed(5439.5765)  # SBML parameter lymphGran1_cLnE4C = 5439.5765; LHS log-uniform range [45.2893, 1769800] (paramRanges.csv)
-    lymphGran1_frac <- fixed(0.001)  # SBML parameter lymphGran1_frac = 0.001; LHS uniform range [0.000941086537105443, 0.00110962731509978] (paramRanges.csv)
-    lymphGran1_hs4 <- fixed(15825.2519)  # SBML parameter lymphGran1_hs4 = 15825.2519; LHS log-uniform range [84.7976, 51000.3926] (paramRanges.csv)
-    lymphGran1_k15 <- fixed(0.0326)  # SBML parameter lymphGran1_k15 = 0.0326; LHS uniform range [0.0069118638539087, 0.103172874865829] (paramRanges.csv)
-    lymphGran1_k17 <- fixed(0.1403)  # SBML parameter lymphGran1_k17 = 0.1403; LHS uniform range [0.0884341772503376, 0.238476392262075] (paramRanges.csv)
-    lymphGran1_k18 <- fixed(0.0002)  # SBML parameter lymphGran1_k18 = 0.0002; LHS uniform range [7.26427355890686e-05, 0.00055057431754] (paramRanges.csv)
-    lymphGran1_k2 <- fixed(2.1704)  # SBML parameter lymphGran1_k2 = 2.1704; LHS uniform range [0.135747206061326, 2.31337796357052] (paramRanges.csv)
-    lymphGran1_k3 <- fixed(0.0384)  # SBML parameter lymphGran1_k3 = 0.0384; LHS uniform range [0.0343796277073228, 0.0454654090246505] (paramRanges.csv)
-    lymphGran1_k52 <- fixed(2.6047)  # SBML parameter lymphGran1_k52 = 2.6047; LHS log-uniform range [0.00954765055251136, 3.91063401575021] (paramRanges.csv)
-    lymphGran1_muBE <- fixed(0)  # SBML parameter lymphGran1_muBE = 0; LHS uniform range [4.10704433165878e-09, 7.40546790716227e-09] (paramRanges.csv)
-    lymphGran1_muBI <- fixed(0.0001)  # SBML parameter lymphGran1_muBI = 0.0001; LHS uniform range [5.94769064123045e-05, 9.04238630880454e-05] (paramRanges.csv)
-    lymphGran1_muMA <- fixed(0.0508)  # SBML parameter lymphGran1_muMA = 0.0508; LHS uniform range [0.05, 0.1] (paramRanges.csv)
-    lymphGran1_muMI <- fixed(0.0038)  # SBML parameter lymphGran1_muMI = 0.0038; LHS uniform range [0.00296581731935906, 0.00379960996499806] (paramRanges.csv)
-    lymphGran1_muMR <- fixed(0.0048)  # SBML parameter lymphGran1_muMR = 0.0048; LHS uniform range [0.00443263504756514, 0.00569590378858769] (paramRanges.csv)
-    lymphGran1_n1 <- fixed(11.2892)  # SBML parameter lymphGran1_n1 = 11.2892; LHS log-uniform range [0.602752554136774, 2707.25449283041] (paramRanges.csv)
-    lymphGran1_n2 <- fixed(10721376.4871)  # SBML parameter lymphGran1_n2 = 10721376.4871; LHS uniform range [8921047.56382618, 12032495.7382956] (paramRanges.csv)
-    lymphGran1_n3 <- fixed(7508553.8299)  # SBML parameter lymphGran1_n3 = 7508553.8299; LHS uniform range [692104.756382618, 9032495.7382956] (paramRanges.csv)
-    lymphGran1_nfracc <- fixed(0.3092)  # SBML parameter lymphGran1_nfracc = 0.3092; LHS uniform range [0.307464198533433, 0.789306841505857] (paramRanges.csv)
-    lymphGran1_w1 <- fixed(0.5038)  # SBML parameter lymphGran1_w1 = 0.5038; LHS uniform range [0.260138138928349, 0.563283974315711] (paramRanges.csv)
-    lymphGran1_w2 <- fixed(0.8473)  # SBML parameter lymphGran1_w2 = 0.8473; LHS uniform range [0.35720612745694, 1.17252790446081] (paramRanges.csv)
-    lymphGran2_Power <- fixed(2)  # SBML parameter lymphGran2_Power = 2 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran2_alpha19 <- fixed(0.092)  # SBML parameter lymphGran2_alpha19 = 0.092; LHS log-uniform range [0.086734685485258, 1.3242290251026] (paramRanges.csv)
-    lymphGran2_alpha20 <- fixed(0.9183)  # SBML parameter lymphGran2_alpha20 = 0.9183; LHS uniform range [0.025258221713547, 0.943192057117942] (paramRanges.csv)
-    lymphGran2_alpha4a <- fixed(0.1625)  # SBML parameter lymphGran2_alpha4a = 0.1625; LHS uniform range [0.085172780600394, 0.459594056964559] (paramRanges.csv)
-    lymphGran2_c52 <- fixed(254685.0759)  # SBML parameter lymphGran2_c52 = 254685.0759; LHS log-uniform range [51779, 1617700] (paramRanges.csv)
-    lymphGran2_c8 <- fixed(5494.9939)  # SBML parameter lymphGran2_c8 = 5494.9939; LHS uniform range [3644.38784001401, 8085.21066144214] (paramRanges.csv)
-    lymphGran2_c9 <- fixed(3201.3863)  # SBML parameter lymphGran2_c9 = 3201.3863; LHS uniform range [1309.06226201589, 9190.02428179214] (paramRanges.csv)
-    lymphGran2_cLnE4C <- fixed(362.0857)  # SBML parameter lymphGran2_cLnE4C = 362.0857; LHS log-uniform range [45.2893, 1769800] (paramRanges.csv)
-    lymphGran2_frac <- fixed(0.001)  # SBML parameter lymphGran2_frac = 0.001; LHS uniform range [0.000941086537105443, 0.00110962731509978] (paramRanges.csv)
-    lymphGran2_hs4 <- fixed(5531.6482)  # SBML parameter lymphGran2_hs4 = 5531.6482; LHS log-uniform range [84.7976, 51000.3926] (paramRanges.csv)
-    lymphGran2_k15 <- fixed(0.0496)  # SBML parameter lymphGran2_k15 = 0.0496; LHS uniform range [0.0069118638539087, 0.103172874865829] (paramRanges.csv)
-    lymphGran2_k17 <- fixed(0.1903)  # SBML parameter lymphGran2_k17 = 0.1903; LHS uniform range [0.0884341772503376, 0.238476392262075] (paramRanges.csv)
-    lymphGran2_k18 <- fixed(0.0005)  # SBML parameter lymphGran2_k18 = 0.0005; LHS uniform range [7.26427355890686e-05, 0.00055057431754] (paramRanges.csv)
-    lymphGran2_k2 <- fixed(2.2496)  # SBML parameter lymphGran2_k2 = 2.2496; LHS uniform range [0.135747206061326, 2.31337796357052] (paramRanges.csv)
-    lymphGran2_k3 <- fixed(0.0421)  # SBML parameter lymphGran2_k3 = 0.0421; LHS uniform range [0.0343796277073228, 0.0454654090246505] (paramRanges.csv)
-    lymphGran2_k52 <- fixed(0.1186)  # SBML parameter lymphGran2_k52 = 0.1186; LHS log-uniform range [0.00954765055251136, 3.91063401575021] (paramRanges.csv)
-    lymphGran2_muBE <- fixed(0)  # SBML parameter lymphGran2_muBE = 0; LHS uniform range [4.10704433165878e-09, 7.40546790716227e-09] (paramRanges.csv)
-    lymphGran2_muBI <- fixed(0.0001)  # SBML parameter lymphGran2_muBI = 0.0001; LHS uniform range [5.94769064123045e-05, 9.04238630880454e-05] (paramRanges.csv)
-    lymphGran2_muMA <- fixed(0.0901)  # SBML parameter lymphGran2_muMA = 0.0901; LHS uniform range [0.05, 0.1] (paramRanges.csv)
-    lymphGran2_muMI <- fixed(0.0038)  # SBML parameter lymphGran2_muMI = 0.0038; LHS uniform range [0.00296581731935906, 0.00379960996499806] (paramRanges.csv)
-    lymphGran2_muMR <- fixed(0.0048)  # SBML parameter lymphGran2_muMR = 0.0048; LHS uniform range [0.00443263504756514, 0.00569590378858769] (paramRanges.csv)
-    lymphGran2_n1 <- fixed(2.4172)  # SBML parameter lymphGran2_n1 = 2.4172; LHS log-uniform range [0.602752554136774, 2707.25449283041] (paramRanges.csv)
-    lymphGran2_n2 <- fixed(10096909.454)  # SBML parameter lymphGran2_n2 = 10096909.454; LHS uniform range [8921047.56382618, 12032495.7382956] (paramRanges.csv)
-    lymphGran2_n3 <- fixed(7087932.8698)  # SBML parameter lymphGran2_n3 = 7087932.8698; LHS uniform range [692104.756382618, 9032495.7382956] (paramRanges.csv)
-    lymphGran2_nfracc <- fixed(0.7469)  # SBML parameter lymphGran2_nfracc = 0.7469; LHS uniform range [0.307464198533433, 0.789306841505857] (paramRanges.csv)
-    lymphGran2_w1 <- fixed(0.3309)  # SBML parameter lymphGran2_w1 = 0.3309; LHS uniform range [0.260138138928349, 0.563283974315711] (paramRanges.csv)
-    lymphGran2_w2 <- fixed(0.7422)  # SBML parameter lymphGran2_w2 = 0.7422; LHS uniform range [0.35720612745694, 1.17252790446081] (paramRanges.csv)
-    lymphGran3_Power <- fixed(2)  # SBML parameter lymphGran3_Power = 2 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran3_alpha19 <- fixed(0.3469)  # SBML parameter lymphGran3_alpha19 = 0.3469 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran3_alpha20 <- fixed(0.4803)  # SBML parameter lymphGran3_alpha20 = 0.4803 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran3_alpha4a <- fixed(0.2278)  # SBML parameter lymphGran3_alpha4a = 0.2278 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran3_c52 <- fixed(89248.4076)  # SBML parameter lymphGran3_c52 = 89248.4076 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran3_c8 <- fixed(7251.6505)  # SBML parameter lymphGran3_c8 = 7251.6505 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran3_c9 <- fixed(5264.1875)  # SBML parameter lymphGran3_c9 = 5264.1875 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran3_cLnE4C <- fixed(631.3)  # SBML parameter lymphGran3_cLnE4C = 631.3 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran3_frac <- fixed(0.001)  # SBML parameter lymphGran3_frac = 0.001 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran3_hs4 <- fixed(24299.2864)  # SBML parameter lymphGran3_hs4 = 24299.2864 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran3_k15 <- fixed(0.0417)  # SBML parameter lymphGran3_k15 = 0.0417 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran3_k17 <- fixed(0.2247)  # SBML parameter lymphGran3_k17 = 0.2247 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran3_k18 <- fixed(0.0001)  # SBML parameter lymphGran3_k18 = 0.0001 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran3_k2 <- fixed(1.282)  # SBML parameter lymphGran3_k2 = 1.282 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran3_k3 <- fixed(0.0346)  # SBML parameter lymphGran3_k3 = 0.0346 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran3_k52 <- fixed(0.0464)  # SBML parameter lymphGran3_k52 = 0.0464 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran3_muBE <- fixed(0)  # SBML parameter lymphGran3_muBE = 0 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran3_muBI <- fixed(0.0001)  # SBML parameter lymphGran3_muBI = 0.0001 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran3_muMA <- fixed(0.0849)  # SBML parameter lymphGran3_muMA = 0.0849 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran3_muMI <- fixed(0.0035)  # SBML parameter lymphGran3_muMI = 0.0035 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran3_muMR <- fixed(0.0051)  # SBML parameter lymphGran3_muMR = 0.0051 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran3_n1 <- fixed(17.7856)  # SBML parameter lymphGran3_n1 = 17.7856 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran3_n2 <- fixed(10970611.7792)  # SBML parameter lymphGran3_n2 = 10970611.7792 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran3_n3 <- fixed(7347740.2438)  # SBML parameter lymphGran3_n3 = 7347740.2438 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran3_nfracc <- fixed(0.58)  # SBML parameter lymphGran3_nfracc = 0.58 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran3_w1 <- fixed(0.3424)  # SBML parameter lymphGran3_w1 = 0.3424 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran3_w2 <- fixed(0.858)  # SBML parameter lymphGran3_w2 = 0.858 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran4_Power <- fixed(2)  # SBML parameter lymphGran4_Power = 2 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran4_alpha19 <- fixed(0.5959)  # SBML parameter lymphGran4_alpha19 = 0.5959 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran4_alpha20 <- fixed(0.3965)  # SBML parameter lymphGran4_alpha20 = 0.3965 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran4_alpha4a <- fixed(0.3493)  # SBML parameter lymphGran4_alpha4a = 0.3493 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran4_c52 <- fixed(99328.6963)  # SBML parameter lymphGran4_c52 = 99328.6963 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran4_c8 <- fixed(3790.723)  # SBML parameter lymphGran4_c8 = 3790.723 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran4_c9 <- fixed(4976.7879)  # SBML parameter lymphGran4_c9 = 4976.7879 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran4_cLnE4C <- fixed(1940.2381)  # SBML parameter lymphGran4_cLnE4C = 1940.2381 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran4_frac <- fixed(0.001)  # SBML parameter lymphGran4_frac = 0.001 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran4_hs4 <- fixed(9599.7514)  # SBML parameter lymphGran4_hs4 = 9599.7514 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran4_k15 <- fixed(0.0734)  # SBML parameter lymphGran4_k15 = 0.0734 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran4_k17 <- fixed(0.1404)  # SBML parameter lymphGran4_k17 = 0.1404 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran4_k18 <- fixed(0.0003)  # SBML parameter lymphGran4_k18 = 0.0003 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran4_k2 <- fixed(0.1873)  # SBML parameter lymphGran4_k2 = 0.1873 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran4_k3 <- fixed(0.0356)  # SBML parameter lymphGran4_k3 = 0.0356 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran4_k52 <- fixed(0.0453)  # SBML parameter lymphGran4_k52 = 0.0453 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran4_muBE <- fixed(0)  # SBML parameter lymphGran4_muBE = 0 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran4_muBI <- fixed(0.0001)  # SBML parameter lymphGran4_muBI = 0.0001 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran4_muMA <- fixed(0.0599)  # SBML parameter lymphGran4_muMA = 0.0599 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran4_muMI <- fixed(0.003)  # SBML parameter lymphGran4_muMI = 0.003 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran4_muMR <- fixed(0.0049)  # SBML parameter lymphGran4_muMR = 0.0049 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran4_n1 <- fixed(3.4311)  # SBML parameter lymphGran4_n1 = 3.4311 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran4_n2 <- fixed(10195005.9457)  # SBML parameter lymphGran4_n2 = 10195005.9457 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran4_n3 <- fixed(758073.6537)  # SBML parameter lymphGran4_n3 = 758073.6537 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran4_nfracc <- fixed(0.6705)  # SBML parameter lymphGran4_nfracc = 0.6705 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran4_w1 <- fixed(0.2817)  # SBML parameter lymphGran4_w1 = 0.2817 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran4_w2 <- fixed(0.7628)  # SBML parameter lymphGran4_w2 = 0.7628 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran5_Power <- fixed(2)  # SBML parameter lymphGran5_Power = 2 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran5_alpha19 <- fixed(0.8579)  # SBML parameter lymphGran5_alpha19 = 0.8579 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran5_alpha20 <- fixed(0.5617)  # SBML parameter lymphGran5_alpha20 = 0.5617 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran5_alpha4a <- fixed(0.2007)  # SBML parameter lymphGran5_alpha4a = 0.2007 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran5_c52 <- fixed(895394.1291)  # SBML parameter lymphGran5_c52 = 895394.1291 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran5_c8 <- fixed(5098.4412)  # SBML parameter lymphGran5_c8 = 5098.4412 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran5_c9 <- fixed(8313.7418)  # SBML parameter lymphGran5_c9 = 8313.7418 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran5_cLnE4C <- fixed(407660.2859)  # SBML parameter lymphGran5_cLnE4C = 407660.2859 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran5_frac <- fixed(0.001)  # SBML parameter lymphGran5_frac = 0.001 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran5_hs4 <- fixed(2739.6891)  # SBML parameter lymphGran5_hs4 = 2739.6891 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran5_k15 <- fixed(0.0367)  # SBML parameter lymphGran5_k15 = 0.0367 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran5_k17 <- fixed(0.1989)  # SBML parameter lymphGran5_k17 = 0.1989 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran5_k18 <- fixed(0.0002)  # SBML parameter lymphGran5_k18 = 0.0002 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran5_k2 <- fixed(1.2293)  # SBML parameter lymphGran5_k2 = 1.2293 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran5_k3 <- fixed(0.0392)  # SBML parameter lymphGran5_k3 = 0.0392 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran5_k52 <- fixed(0.1829)  # SBML parameter lymphGran5_k52 = 0.1829 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran5_muBE <- fixed(0)  # SBML parameter lymphGran5_muBE = 0 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran5_muBI <- fixed(0.0001)  # SBML parameter lymphGran5_muBI = 0.0001 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran5_muMA <- fixed(0.0857)  # SBML parameter lymphGran5_muMA = 0.0857 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran5_muMI <- fixed(0.0031)  # SBML parameter lymphGran5_muMI = 0.0031 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran5_muMR <- fixed(0.0049)  # SBML parameter lymphGran5_muMR = 0.0049 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran5_n1 <- fixed(23.5578)  # SBML parameter lymphGran5_n1 = 23.5578 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran5_n2 <- fixed(11299832.2311)  # SBML parameter lymphGran5_n2 = 11299832.2311 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran5_n3 <- fixed(2039303.6695)  # SBML parameter lymphGran5_n3 = 2039303.6695 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran5_nfracc <- fixed(0.6117)  # SBML parameter lymphGran5_nfracc = 0.6117 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran5_w1 <- fixed(0.4228)  # SBML parameter lymphGran5_w1 = 0.4228 (deposit LN_Blood_coupled_ODEs_SBML.xml)
-    lymphGran5_w2 <- fixed(0.9366)  # SBML parameter lymphGran5_w2 = 0.9366 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    Blood_Semnc4 <- fixed(0.5108); label("blood effector-memory CD4 T cell output from thymus (count/day)")  # SBML parameter Blood_Semnc4 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    Blood_Semnc8 <- fixed(0.7843); label("blood effector-memory CD8 T cell output from thymus (count/day)")  # SBML parameter Blood_Semnc8 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    Blood_Senc4 <- fixed(54.6973); label("blood effector CD4 T cell output from thymus (count/day)")  # SBML parameter Blood_Senc4 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    Blood_Senc8 <- fixed(54.6973); label("blood effector CD8 T cell output from thymus (count/day)")  # SBML parameter Blood_Senc8 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    Blood_Sn4 <- fixed(1937.1716); label("blood naive CD4 T cell output from thymus (count/day)")  # SBML parameter Blood_Sn4 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    Blood_Sn8 <- fixed(8.0773); label("blood naive CD8 T cell output from thymus (count/day)")  # SBML parameter Blood_Sn8 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    Blood_lambda <- fixed(0.0398); label("blood frequency of Mtb-specific naive CD4 T cells (cells/uL)")  # SBML Blood_lambda; LHS uniform [1e-04, 0.1] (paramRanges.csv)
+    Blood_mu1 <- fixed(0.2); label("blood death of effector CD4 T cells (1/day)")  # SBML parameter Blood_mu1 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    Blood_mu2 <- fixed(0.0017); label("blood death of effector-memory CD4 T cells (1/day)")  # SBML Blood_mu2; LHS uniform [0.00136892539356605, 0.0027378507871321] (paramRanges.csv)
+    Blood_mu3 <- fixed(0.2); label("blood death of effector CD8 T cells (1/day)")  # SBML parameter Blood_mu3 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    Blood_mu4 <- fixed(0.0026); label("blood death of effector-memory CD8 T cells (1/day)")  # SBML Blood_mu4; LHS uniform [0.00136892539356605, 0.0027378507871321] (paramRanges.csv)
+    Blood_mu8 <- fixed(2.5654); label("blood death of naive CD4 T cells (1/day)")  # SBML Blood_mu8; LHS uniform [0.003, 3] (paramRanges.csv)
+    Blood_mu9 <- fixed(0.0107); label("blood death of naive CD8 T cells (1/day)")  # SBML Blood_mu9; LHS log-uniform [5e-04, 0.05] (paramRanges.csv)
+    Blood_xiE4C <- fixed(0.485); label("blood trafficking to the lung of Mtb-specific effector CD4 (1/day)")  # SBML Blood_xiE4C; LHS uniform [0.1, 0.9] (paramRanges.csv)
+    Blood_xiE8C <- fixed(0.2706); label("blood trafficking to the lung of Mtb-specific effector CD8 (1/day)")  # SBML Blood_xiE8C; LHS uniform [0.1, 0.9] (paramRanges.csv)
+    Blood_xiEM4C <- fixed(0.1929); label("blood trafficking to the lung of Mtb-specific effector-memory CD4 (1/day)")  # SBML Blood_xiEM4C; LHS uniform [0.1, 0.9] (paramRanges.csv)
+    Blood_xiEM8C <- fixed(0.7526); label("blood trafficking to the lung of Mtb-specific effector-memory CD8 (1/day)")  # SBML Blood_xiEM8C; LHS uniform [0.1, 0.9] (paramRanges.csv)
+    LN1_hs1 <- fixed(11080.6688); label("LN1 half-saturation of naive CD4 recruitment (count)")  # SBML LN1_hs1; LHS uniform [2492.85466979732, 22802.91] (paramRanges.csv)
+    LN1_hs10 <- fixed(10036.4499); label("LN1 half-saturation of naive CD8 recruitment (count)")  # SBML LN1_hs10; LHS uniform [2975.20424847807, 10848.2873521552] (paramRanges.csv)
+    LN1_hs11 <- fixed(48.3697); label("LN1 half-saturation of naive CD8 priming (count)")  # SBML LN1_hs11; LHS uniform [14.3124631388937, 473.411932173334] (paramRanges.csv)
+    LN1_hs13 <- fixed(12767.6045); label("LN1 half-saturation of precursor CD8 proliferation (count)")  # SBML LN1_hs13; LHS uniform [9268.37156309241, 79663.637513] (paramRanges.csv)
+    LN1_hs14 <- fixed(17723.8538); label("LN1 half-saturation of precursor CD8 differentiation (count)")  # SBML LN1_hs14; LHS uniform [16896.35, 41088.057237295] (paramRanges.csv)
+    LN1_hs16 <- fixed(6750.1799); label("LN1 granuloma half-saturation of granuloma CD8 T-cell proliferation (count)")  # SBML parameter LN1_hs16 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LN1_hs17 <- fixed(225.6358); label("LN1 half-saturation of central-memory CD8 recruitment (count)")  # SBML LN1_hs17; LHS uniform [89.2604, 10713.6560970978] (paramRanges.csv)
+    LN1_hs4 <- fixed(20621.7398); label("LN1 half-saturation of precursor CD4 proliferation (count)")  # SBML LN1_hs4; LHS uniform [4057.53689152382, 28401.2710553585] (paramRanges.csv)
+    LN1_hs5 <- fixed(35417.4151); label("LN1 LN half-saturation, unused in the deposit (count)")  # SBML LN1_hs5; LHS uniform [19269.0834611702, 51193.1385947587] (paramRanges.csv)
+    LN1_hs6 <- fixed(7457.0309); label("LN1 half-saturation of granuloma T-cell recruitment from LN (count)")  # SBML LN1_hs6; LHS log-uniform [200.05938, 9000.29861] (paramRanges.csv)
+    LN1_hs8 <- fixed(4661.4511); label("LN1 half-saturation of central-memory CD4 recruitment (count)")  # SBML LN1_hs8; LHS uniform [4134.37833189007, 8006.25838910663] (paramRanges.csv)
+    LN1_k1 <- fixed(1.1337); label("LN1 recruitment of naive CD4 (1/day)")  # SBML LN1_k1; LHS uniform [0.388027308448121, 1.319173] (paramRanges.csv)
+    LN1_k10 <- fixed(0.3063); label("LN1 recruitment of naive CD8 (1/day)")  # SBML LN1_k10; LHS uniform [0.252868496022211, 0.306718691388511] (paramRanges.csv)
+    LN1_k11 <- fixed(0.4837); label("LN1 priming of naive CD8 (1/day)")  # SBML LN1_k11; LHS uniform [0.250430196160711, 0.957506934181827] (paramRanges.csv)
+    LN1_k12 <- fixed(0.061); label("LN1 reactivation of central-memory CD8 (1/day)")  # SBML LN1_k12; LHS uniform [0.001535146268, 0.09539606] (paramRanges.csv)
+    LN1_k13 <- fixed(3.6102); label("LN1 proliferation of precursor CD8 (1/day)")  # SBML LN1_k13; LHS uniform [2.0874937706797, 4.62939379166997] (paramRanges.csv)
+    LN1_k14 <- fixed(0.5754); label("LN1 differentiation of precursor CD8 to effector CD8 (1/day)")  # SBML LN1_k14; LHS uniform [0.294396110010666, 1.533147] (paramRanges.csv)
+    LN1_k15 <- fixed(0.2263); label("LN1 differentiation of precursor CD8 to central-memory CD8 (1/day)")  # SBML LN1_k15; LHS uniform [0.060594253468, 1.27945425663248] (paramRanges.csv)
+    LN1_k16 <- fixed(0.9501); label("LN1 differentiation of precursor CD8 to effector-memory CD8 (1/day)")  # SBML LN1_k16; LHS uniform [0.618456858580845, 1.240694] (paramRanges.csv)
+    LN1_k17 <- fixed(0.0463); label("LN1 recruitment of central-memory CD8 (1/day)")  # SBML LN1_k17; LHS log-uniform [3.147292e-06, 0.600284219561912] (paramRanges.csv)
+    LN1_k19 <- fixed(0.1348); label("LN1 granuloma proliferation of granuloma CD8 T cells (1/day)")  # SBML parameter LN1_k19 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LN1_k2 <- fixed(0.7896); label("LN1 priming of naive CD4 (1/day)")  # SBML LN1_k2; LHS uniform [0.239582769135427, 1.63329065104755] (paramRanges.csv)
+    LN1_k3 <- fixed(0.044); label("LN1 reactivation of central-memory CD4 (1/day)")  # SBML LN1_k3; LHS uniform [0.0319203089437252, 0.0564714504897236] (paramRanges.csv)
+    LN1_k4 <- fixed(2.088); label("LN1 proliferation of precursor CD4 (1/day)")  # SBML LN1_k4; LHS uniform [2.08336915640368, 4.73199891193214] (paramRanges.csv)
+    LN1_k5 <- fixed(0.3897); label("LN1 LN rate constant, unused in the deposit (1/day)")  # SBML LN1_k5; LHS uniform [0.363380736631299, 0.553931466012291] (paramRanges.csv)
+    LN1_k6 <- fixed(0.6192); label("LN1 differentiation of precursor CD4 to central-memory CD4 (1/day)")  # SBML LN1_k6; LHS uniform [0.002786287536, 1.315238] (paramRanges.csv)
+    LN1_k7 <- fixed(0.8896); label("LN1 LN rate constant, unused in the deposit (1/day)")  # SBML LN1_k7; LHS uniform [0.622084011076457, 0.924939917301281] (paramRanges.csv)
+    LN1_k8 <- fixed(0.053); label("LN1 recruitment of central-memory CD4 (1/day)")  # SBML LN1_k8; LHS uniform [0.0379577780076744, 0.0679408276312515] (paramRanges.csv)
+    LN1_k9 <- fixed(1.0486); label("LN1 granuloma proliferation of granuloma CD4 T cells (1/day)")  # SBML parameter LN1_k9 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LN1_mu6 <- fixed(0.0005); label("LN1 death of precursor CD4 (1/day)")  # SBML parameter LN1_mu6 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LN1_mu7 <- fixed(0.015); label("LN1 death of precursor CD8 (1/day)")  # SBML parameter LN1_mu7 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LN1_rho1 <- fixed(1215514.7885); label("LN1 carrying capacity of precursor CD4 proliferation (count)")  # SBML LN1_rho1; LHS log-uniform [495.326504949, 14650451.8418408] (paramRanges.csv)
+    LN1_rho2 <- fixed(11436.1815); label("LN1 granuloma carrying capacity of granuloma CD4 T-cell proliferation (count)")  # SBML parameter LN1_rho2 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LN1_rho3 <- fixed(941880.3506); label("LN1 granuloma carrying capacity of granuloma CD8 T-cell proliferation (count)")  # SBML parameter LN1_rho3 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LN2_hs1 <- fixed(12918.477); label("LN2 half-saturation of naive CD4 recruitment (count)")  # SBML LN2_hs1; LHS uniform [2492.85466979732, 22802.91] (paramRanges.csv)
+    LN2_hs10 <- fixed(3319.1581); label("LN2 half-saturation of naive CD8 recruitment (count)")  # SBML LN2_hs10; LHS uniform [2975.20424847807, 10848.2873521552] (paramRanges.csv)
+    LN2_hs11 <- fixed(142.9639); label("LN2 half-saturation of naive CD8 priming (count)")  # SBML LN2_hs11; LHS uniform [14.3124631388937, 473.411932173334] (paramRanges.csv)
+    LN2_hs13 <- fixed(12081.4878); label("LN2 half-saturation of precursor CD8 proliferation (count)")  # SBML LN2_hs13; LHS uniform [9268.37156309241, 79663.637513] (paramRanges.csv)
+    LN2_hs14 <- fixed(21134.405); label("LN2 half-saturation of precursor CD8 differentiation (count)")  # SBML LN2_hs14; LHS uniform [16896.35, 41088.057237295] (paramRanges.csv)
+    LN2_hs16 <- fixed(7822.4719); label("LN2 granuloma half-saturation of granuloma CD8 T-cell proliferation (count)")  # SBML parameter LN2_hs16 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LN2_hs17 <- fixed(6837.1401); label("LN2 half-saturation of central-memory CD8 recruitment (count)")  # SBML LN2_hs17; LHS uniform [89.2604, 10713.6560970978] (paramRanges.csv)
+    LN2_hs4 <- fixed(14359.4826); label("LN2 half-saturation of precursor CD4 proliferation (count)")  # SBML LN2_hs4; LHS uniform [4057.53689152382, 28401.2710553585] (paramRanges.csv)
+    LN2_hs5 <- fixed(33000.6997); label("LN2 LN half-saturation, unused in the deposit (count)")  # SBML LN2_hs5; LHS uniform [19269.0834611702, 51193.1385947587] (paramRanges.csv)
+    LN2_hs6 <- fixed(6907.9893); label("LN2 half-saturation of granuloma T-cell recruitment from LN (count)")  # SBML LN2_hs6; LHS log-uniform [200.05938, 9000.29861] (paramRanges.csv)
+    LN2_hs8 <- fixed(6280.5106); label("LN2 half-saturation of central-memory CD4 recruitment (count)")  # SBML LN2_hs8; LHS uniform [4134.37833189007, 8006.25838910663] (paramRanges.csv)
+    LN2_k1 <- fixed(0.683); label("LN2 recruitment of naive CD4 (1/day)")  # SBML LN2_k1; LHS uniform [0.388027308448121, 1.319173] (paramRanges.csv)
+    LN2_k10 <- fixed(0.2756); label("LN2 recruitment of naive CD8 (1/day)")  # SBML LN2_k10; LHS uniform [0.252868496022211, 0.306718691388511] (paramRanges.csv)
+    LN2_k11 <- fixed(0.6077); label("LN2 priming of naive CD8 (1/day)")  # SBML LN2_k11; LHS uniform [0.250430196160711, 0.957506934181827] (paramRanges.csv)
+    LN2_k12 <- fixed(0.0042); label("LN2 reactivation of central-memory CD8 (1/day)")  # SBML LN2_k12; LHS uniform [0.001535146268, 0.09539606] (paramRanges.csv)
+    LN2_k13 <- fixed(3.5528); label("LN2 proliferation of precursor CD8 (1/day)")  # SBML LN2_k13; LHS uniform [2.0874937706797, 4.62939379166997] (paramRanges.csv)
+    LN2_k14 <- fixed(0.9381); label("LN2 differentiation of precursor CD8 to effector CD8 (1/day)")  # SBML LN2_k14; LHS uniform [0.294396110010666, 1.533147] (paramRanges.csv)
+    LN2_k15 <- fixed(1.1131); label("LN2 differentiation of precursor CD8 to central-memory CD8 (1/day)")  # SBML LN2_k15; LHS uniform [0.060594253468, 1.27945425663248] (paramRanges.csv)
+    LN2_k16 <- fixed(0.9326); label("LN2 differentiation of precursor CD8 to effector-memory CD8 (1/day)")  # SBML LN2_k16; LHS uniform [0.618456858580845, 1.240694] (paramRanges.csv)
+    LN2_k17 <- fixed(0.0014); label("LN2 recruitment of central-memory CD8 (1/day)")  # SBML LN2_k17; LHS log-uniform [3.147292e-06, 0.600284219561912] (paramRanges.csv)
+    LN2_k19 <- fixed(0.0156); label("LN2 granuloma proliferation of granuloma CD8 T cells (1/day)")  # SBML parameter LN2_k19 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LN2_k2 <- fixed(1.0152); label("LN2 priming of naive CD4 (1/day)")  # SBML LN2_k2; LHS uniform [0.239582769135427, 1.63329065104755] (paramRanges.csv)
+    LN2_k3 <- fixed(0.0489); label("LN2 reactivation of central-memory CD4 (1/day)")  # SBML LN2_k3; LHS uniform [0.0319203089437252, 0.0564714504897236] (paramRanges.csv)
+    LN2_k4 <- fixed(2.9194); label("LN2 proliferation of precursor CD4 (1/day)")  # SBML LN2_k4; LHS uniform [2.08336915640368, 4.73199891193214] (paramRanges.csv)
+    LN2_k5 <- fixed(0.5496); label("LN2 LN rate constant, unused in the deposit (1/day)")  # SBML LN2_k5; LHS uniform [0.363380736631299, 0.553931466012291] (paramRanges.csv)
+    LN2_k6 <- fixed(0.2344); label("LN2 differentiation of precursor CD4 to central-memory CD4 (1/day)")  # SBML LN2_k6; LHS uniform [0.002786287536, 1.315238] (paramRanges.csv)
+    LN2_k7 <- fixed(0.7946); label("LN2 LN rate constant, unused in the deposit (1/day)")  # SBML LN2_k7; LHS uniform [0.622084011076457, 0.924939917301281] (paramRanges.csv)
+    LN2_k8 <- fixed(0.053); label("LN2 recruitment of central-memory CD4 (1/day)")  # SBML LN2_k8; LHS uniform [0.0379577780076744, 0.0679408276312515] (paramRanges.csv)
+    LN2_k9 <- fixed(1.9485); label("LN2 granuloma proliferation of granuloma CD4 T cells (1/day)")  # SBML parameter LN2_k9 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LN2_mu6 <- fixed(0.0005); label("LN2 death of precursor CD4 (1/day)")  # SBML parameter LN2_mu6 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LN2_mu7 <- fixed(0.015); label("LN2 death of precursor CD8 (1/day)")  # SBML parameter LN2_mu7 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LN2_rho1 <- fixed(30611.7295); label("LN2 carrying capacity of precursor CD4 proliferation (count)")  # SBML LN2_rho1; LHS log-uniform [495.326504949, 14650451.8418408] (paramRanges.csv)
+    LN2_rho2 <- fixed(24290.7549); label("LN2 granuloma carrying capacity of granuloma CD4 T-cell proliferation (count)")  # SBML parameter LN2_rho2 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LN2_rho3 <- fixed(1064.5826); label("LN2 granuloma carrying capacity of granuloma CD8 T-cell proliferation (count)")  # SBML parameter LN2_rho3 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LN3_hs1 <- fixed(15407.8748); label("LN3 half-saturation of naive CD4 recruitment (count)")  # SBML LN3_hs1; LHS uniform [2492.85466979732, 22802.91] (paramRanges.csv)
+    LN3_hs10 <- fixed(10818.0222); label("LN3 half-saturation of naive CD8 recruitment (count)")  # SBML LN3_hs10; LHS uniform [2975.20424847807, 10848.2873521552] (paramRanges.csv)
+    LN3_hs11 <- fixed(259.3146); label("LN3 half-saturation of naive CD8 priming (count)")  # SBML LN3_hs11; LHS uniform [14.3124631388937, 473.411932173334] (paramRanges.csv)
+    LN3_hs13 <- fixed(56929.5184); label("LN3 half-saturation of precursor CD8 proliferation (count)")  # SBML LN3_hs13; LHS uniform [9268.37156309241, 79663.637513] (paramRanges.csv)
+    LN3_hs14 <- fixed(24517.5371); label("LN3 half-saturation of precursor CD8 differentiation (count)")  # SBML LN3_hs14; LHS uniform [16896.35, 41088.057237295] (paramRanges.csv)
+    LN3_hs16 <- fixed(2434.801); label("LN3 granuloma half-saturation of granuloma CD8 T-cell proliferation (count)")  # SBML parameter LN3_hs16 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LN3_hs17 <- fixed(3998.5982); label("LN3 half-saturation of central-memory CD8 recruitment (count)")  # SBML LN3_hs17; LHS uniform [89.2604, 10713.6560970978] (paramRanges.csv)
+    LN3_hs4 <- fixed(28315.5543); label("LN3 half-saturation of precursor CD4 proliferation (count)")  # SBML LN3_hs4; LHS uniform [4057.53689152382, 28401.2710553585] (paramRanges.csv)
+    LN3_hs5 <- fixed(31123.8105); label("LN3 LN half-saturation, unused in the deposit (count)")  # SBML LN3_hs5; LHS uniform [19269.0834611702, 51193.1385947587] (paramRanges.csv)
+    LN3_hs6 <- fixed(2965.9904); label("LN3 half-saturation of granuloma T-cell recruitment from LN (count)")  # SBML LN3_hs6; LHS log-uniform [200.05938, 9000.29861] (paramRanges.csv)
+    LN3_hs8 <- fixed(5429.0172); label("LN3 half-saturation of central-memory CD4 recruitment (count)")  # SBML LN3_hs8; LHS uniform [4134.37833189007, 8006.25838910663] (paramRanges.csv)
+    LN3_k1 <- fixed(1.1005); label("LN3 recruitment of naive CD4 (1/day)")  # SBML LN3_k1; LHS uniform [0.388027308448121, 1.319173] (paramRanges.csv)
+    LN3_k10 <- fixed(0.2958); label("LN3 recruitment of naive CD8 (1/day)")  # SBML LN3_k10; LHS uniform [0.252868496022211, 0.306718691388511] (paramRanges.csv)
+    LN3_k11 <- fixed(0.8986); label("LN3 priming of naive CD8 (1/day)")  # SBML LN3_k11; LHS uniform [0.250430196160711, 0.957506934181827] (paramRanges.csv)
+    LN3_k12 <- fixed(0.0039); label("LN3 reactivation of central-memory CD8 (1/day)")  # SBML LN3_k12; LHS uniform [0.001535146268, 0.09539606] (paramRanges.csv)
+    LN3_k13 <- fixed(3.0369); label("LN3 proliferation of precursor CD8 (1/day)")  # SBML LN3_k13; LHS uniform [2.0874937706797, 4.62939379166997] (paramRanges.csv)
+    LN3_k14 <- fixed(1.1787); label("LN3 differentiation of precursor CD8 to effector CD8 (1/day)")  # SBML LN3_k14; LHS uniform [0.294396110010666, 1.533147] (paramRanges.csv)
+    LN3_k15 <- fixed(0.0942); label("LN3 differentiation of precursor CD8 to central-memory CD8 (1/day)")  # SBML LN3_k15; LHS uniform [0.060594253468, 1.27945425663248] (paramRanges.csv)
+    LN3_k16 <- fixed(0.6486); label("LN3 differentiation of precursor CD8 to effector-memory CD8 (1/day)")  # SBML LN3_k16; LHS uniform [0.618456858580845, 1.240694] (paramRanges.csv)
+    LN3_k17 <- fixed(0.0008); label("LN3 recruitment of central-memory CD8 (1/day)")  # SBML LN3_k17; LHS log-uniform [3.147292e-06, 0.600284219561912] (paramRanges.csv)
+    LN3_k19 <- fixed(1.7451); label("LN3 granuloma proliferation of granuloma CD8 T cells (1/day)")  # SBML parameter LN3_k19 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LN3_k2 <- fixed(1.1407); label("LN3 priming of naive CD4 (1/day)")  # SBML LN3_k2; LHS uniform [0.239582769135427, 1.63329065104755] (paramRanges.csv)
+    LN3_k3 <- fixed(0.0349); label("LN3 reactivation of central-memory CD4 (1/day)")  # SBML LN3_k3; LHS uniform [0.0319203089437252, 0.0564714504897236] (paramRanges.csv)
+    LN3_k4 <- fixed(2.7015); label("LN3 proliferation of precursor CD4 (1/day)")  # SBML LN3_k4; LHS uniform [2.08336915640368, 4.73199891193214] (paramRanges.csv)
+    LN3_k5 <- fixed(0.4714); label("LN3 LN rate constant, unused in the deposit (1/day)")  # SBML LN3_k5; LHS uniform [0.363380736631299, 0.553931466012291] (paramRanges.csv)
+    LN3_k6 <- fixed(0.2554); label("LN3 differentiation of precursor CD4 to central-memory CD4 (1/day)")  # SBML LN3_k6; LHS uniform [0.002786287536, 1.315238] (paramRanges.csv)
+    LN3_k7 <- fixed(0.7811); label("LN3 LN rate constant, unused in the deposit (1/day)")  # SBML LN3_k7; LHS uniform [0.622084011076457, 0.924939917301281] (paramRanges.csv)
+    LN3_k8 <- fixed(0.0418); label("LN3 recruitment of central-memory CD4 (1/day)")  # SBML LN3_k8; LHS uniform [0.0379577780076744, 0.0679408276312515] (paramRanges.csv)
+    LN3_k9 <- fixed(0.8385); label("LN3 granuloma proliferation of granuloma CD4 T cells (1/day)")  # SBML parameter LN3_k9 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LN3_mu6 <- fixed(0.0005); label("LN3 death of precursor CD4 (1/day)")  # SBML parameter LN3_mu6 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LN3_mu7 <- fixed(0.015); label("LN3 death of precursor CD8 (1/day)")  # SBML parameter LN3_mu7 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LN3_rho1 <- fixed(1766551.4363); label("LN3 carrying capacity of precursor CD4 proliferation (count)")  # SBML LN3_rho1; LHS log-uniform [495.326504949, 14650451.8418408] (paramRanges.csv)
+    LN3_rho2 <- fixed(3579.7948); label("LN3 granuloma carrying capacity of granuloma CD4 T-cell proliferation (count)")  # SBML parameter LN3_rho2 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LN3_rho3 <- fixed(5885.0313); label("LN3 granuloma carrying capacity of granuloma CD8 T-cell proliferation (count)")  # SBML parameter LN3_rho3 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LN4_hs1 <- fixed(19705.1554); label("LN4 half-saturation of naive CD4 recruitment (count)")  # SBML LN4_hs1; LHS uniform [2492.85466979732, 22802.91] (paramRanges.csv)
+    LN4_hs10 <- fixed(5403.8481); label("LN4 half-saturation of naive CD8 recruitment (count)")  # SBML LN4_hs10; LHS uniform [2975.20424847807, 10848.2873521552] (paramRanges.csv)
+    LN4_hs11 <- fixed(217.0826); label("LN4 half-saturation of naive CD8 priming (count)")  # SBML LN4_hs11; LHS uniform [14.3124631388937, 473.411932173334] (paramRanges.csv)
+    LN4_hs13 <- fixed(38069.9502); label("LN4 half-saturation of precursor CD8 proliferation (count)")  # SBML LN4_hs13; LHS uniform [9268.37156309241, 79663.637513] (paramRanges.csv)
+    LN4_hs14 <- fixed(41016.1173); label("LN4 half-saturation of precursor CD8 differentiation (count)")  # SBML LN4_hs14; LHS uniform [16896.35, 41088.057237295] (paramRanges.csv)
+    LN4_hs16 <- fixed(8410.8807); label("LN4 granuloma half-saturation of granuloma CD8 T-cell proliferation (count)")  # SBML parameter LN4_hs16 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LN4_hs17 <- fixed(5162.7172); label("LN4 half-saturation of central-memory CD8 recruitment (count)")  # SBML LN4_hs17; LHS uniform [89.2604, 10713.6560970978] (paramRanges.csv)
+    LN4_hs4 <- fixed(9267.0134); label("LN4 half-saturation of precursor CD4 proliferation (count)")  # SBML LN4_hs4; LHS uniform [4057.53689152382, 28401.2710553585] (paramRanges.csv)
+    LN4_hs5 <- fixed(31020.3435); label("LN4 LN half-saturation, unused in the deposit (count)")  # SBML LN4_hs5; LHS uniform [19269.0834611702, 51193.1385947587] (paramRanges.csv)
+    LN4_hs6 <- fixed(2400.7719); label("LN4 half-saturation of granuloma T-cell recruitment from LN (count)")  # SBML LN4_hs6; LHS log-uniform [200.05938, 9000.29861] (paramRanges.csv)
+    LN4_hs8 <- fixed(7245.813); label("LN4 half-saturation of central-memory CD4 recruitment (count)")  # SBML LN4_hs8; LHS uniform [4134.37833189007, 8006.25838910663] (paramRanges.csv)
+    LN4_k1 <- fixed(1.0996); label("LN4 recruitment of naive CD4 (1/day)")  # SBML LN4_k1; LHS uniform [0.388027308448121, 1.319173] (paramRanges.csv)
+    LN4_k10 <- fixed(0.3023); label("LN4 recruitment of naive CD8 (1/day)")  # SBML LN4_k10; LHS uniform [0.252868496022211, 0.306718691388511] (paramRanges.csv)
+    LN4_k11 <- fixed(0.5401); label("LN4 priming of naive CD8 (1/day)")  # SBML LN4_k11; LHS uniform [0.250430196160711, 0.957506934181827] (paramRanges.csv)
+    LN4_k12 <- fixed(0.0667); label("LN4 reactivation of central-memory CD8 (1/day)")  # SBML LN4_k12; LHS uniform [0.001535146268, 0.09539606] (paramRanges.csv)
+    LN4_k13 <- fixed(3.1843); label("LN4 proliferation of precursor CD8 (1/day)")  # SBML LN4_k13; LHS uniform [2.0874937706797, 4.62939379166997] (paramRanges.csv)
+    LN4_k14 <- fixed(1.5173); label("LN4 differentiation of precursor CD8 to effector CD8 (1/day)")  # SBML LN4_k14; LHS uniform [0.294396110010666, 1.533147] (paramRanges.csv)
+    LN4_k15 <- fixed(0.0739); label("LN4 differentiation of precursor CD8 to central-memory CD8 (1/day)")  # SBML LN4_k15; LHS uniform [0.060594253468, 1.27945425663248] (paramRanges.csv)
+    LN4_k16 <- fixed(1.159); label("LN4 differentiation of precursor CD8 to effector-memory CD8 (1/day)")  # SBML LN4_k16; LHS uniform [0.618456858580845, 1.240694] (paramRanges.csv)
+    LN4_k17 <- fixed(0.068); label("LN4 recruitment of central-memory CD8 (1/day)")  # SBML LN4_k17; LHS log-uniform [3.147292e-06, 0.600284219561912] (paramRanges.csv)
+    LN4_k19 <- fixed(0.0399); label("LN4 granuloma proliferation of granuloma CD8 T cells (1/day)")  # SBML parameter LN4_k19 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LN4_k2 <- fixed(0.5421); label("LN4 priming of naive CD4 (1/day)")  # SBML LN4_k2; LHS uniform [0.239582769135427, 1.63329065104755] (paramRanges.csv)
+    LN4_k3 <- fixed(0.0352); label("LN4 reactivation of central-memory CD4 (1/day)")  # SBML LN4_k3; LHS uniform [0.0319203089437252, 0.0564714504897236] (paramRanges.csv)
+    LN4_k4 <- fixed(4.5415); label("LN4 proliferation of precursor CD4 (1/day)")  # SBML LN4_k4; LHS uniform [2.08336915640368, 4.73199891193214] (paramRanges.csv)
+    LN4_k5 <- fixed(0.4851); label("LN4 LN rate constant, unused in the deposit (1/day)")  # SBML LN4_k5; LHS uniform [0.363380736631299, 0.553931466012291] (paramRanges.csv)
+    LN4_k6 <- fixed(1.2433); label("LN4 differentiation of precursor CD4 to central-memory CD4 (1/day)")  # SBML LN4_k6; LHS uniform [0.002786287536, 1.315238] (paramRanges.csv)
+    LN4_k7 <- fixed(0.7264); label("LN4 LN rate constant, unused in the deposit (1/day)")  # SBML LN4_k7; LHS uniform [0.622084011076457, 0.924939917301281] (paramRanges.csv)
+    LN4_k8 <- fixed(0.0394); label("LN4 recruitment of central-memory CD4 (1/day)")  # SBML LN4_k8; LHS uniform [0.0379577780076744, 0.0679408276312515] (paramRanges.csv)
+    LN4_k9 <- fixed(0.1305); label("LN4 granuloma proliferation of granuloma CD4 T cells (1/day)")  # SBML parameter LN4_k9 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LN4_mu6 <- fixed(0.0005); label("LN4 death of precursor CD4 (1/day)")  # SBML parameter LN4_mu6 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LN4_mu7 <- fixed(0.015); label("LN4 death of precursor CD8 (1/day)")  # SBML parameter LN4_mu7 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LN4_rho1 <- fixed(4509781.1096); label("LN4 carrying capacity of precursor CD4 proliferation (count)")  # SBML LN4_rho1; LHS log-uniform [495.326504949, 14650451.8418408] (paramRanges.csv)
+    LN4_rho2 <- fixed(613500.0763); label("LN4 granuloma carrying capacity of granuloma CD4 T-cell proliferation (count)")  # SBML parameter LN4_rho2 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LN4_rho3 <- fixed(430156.6489); label("LN4 granuloma carrying capacity of granuloma CD8 T-cell proliferation (count)")  # SBML parameter LN4_rho3 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LN5_hs1 <- fixed(16833.3689); label("LN5 half-saturation of naive CD4 recruitment (count)")  # SBML LN5_hs1; LHS uniform [2492.85466979732, 22802.91] (paramRanges.csv)
+    LN5_hs10 <- fixed(4868.3049); label("LN5 half-saturation of naive CD8 recruitment (count)")  # SBML LN5_hs10; LHS uniform [2975.20424847807, 10848.2873521552] (paramRanges.csv)
+    LN5_hs11 <- fixed(227.1097); label("LN5 half-saturation of naive CD8 priming (count)")  # SBML LN5_hs11; LHS uniform [14.3124631388937, 473.411932173334] (paramRanges.csv)
+    LN5_hs13 <- fixed(72869.7802); label("LN5 half-saturation of precursor CD8 proliferation (count)")  # SBML LN5_hs13; LHS uniform [9268.37156309241, 79663.637513] (paramRanges.csv)
+    LN5_hs14 <- fixed(33816.8506); label("LN5 half-saturation of precursor CD8 differentiation (count)")  # SBML LN5_hs14; LHS uniform [16896.35, 41088.057237295] (paramRanges.csv)
+    LN5_hs16 <- fixed(7054.6223); label("LN5 granuloma half-saturation of granuloma CD8 T-cell proliferation (count)")  # SBML parameter LN5_hs16 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LN5_hs17 <- fixed(10004.1916); label("LN5 half-saturation of central-memory CD8 recruitment (count)")  # SBML LN5_hs17; LHS uniform [89.2604, 10713.6560970978] (paramRanges.csv)
+    LN5_hs4 <- fixed(13708.4325); label("LN5 half-saturation of precursor CD4 proliferation (count)")  # SBML LN5_hs4; LHS uniform [4057.53689152382, 28401.2710553585] (paramRanges.csv)
+    LN5_hs5 <- fixed(35198.3892); label("LN5 LN half-saturation, unused in the deposit (count)")  # SBML LN5_hs5; LHS uniform [19269.0834611702, 51193.1385947587] (paramRanges.csv)
+    LN5_hs6 <- fixed(6414.9466); label("LN5 half-saturation of granuloma T-cell recruitment from LN (count)")  # SBML LN5_hs6; LHS log-uniform [200.05938, 9000.29861] (paramRanges.csv)
+    LN5_hs8 <- fixed(7522.8454); label("LN5 half-saturation of central-memory CD4 recruitment (count)")  # SBML LN5_hs8; LHS uniform [4134.37833189007, 8006.25838910663] (paramRanges.csv)
+    LN5_k1 <- fixed(0.5958); label("LN5 recruitment of naive CD4 (1/day)")  # SBML LN5_k1; LHS uniform [0.388027308448121, 1.319173] (paramRanges.csv)
+    LN5_k10 <- fixed(0.2767); label("LN5 recruitment of naive CD8 (1/day)")  # SBML LN5_k10; LHS uniform [0.252868496022211, 0.306718691388511] (paramRanges.csv)
+    LN5_k11 <- fixed(0.9324); label("LN5 priming of naive CD8 (1/day)")  # SBML LN5_k11; LHS uniform [0.250430196160711, 0.957506934181827] (paramRanges.csv)
+    LN5_k12 <- fixed(0.0157); label("LN5 reactivation of central-memory CD8 (1/day)")  # SBML LN5_k12; LHS uniform [0.001535146268, 0.09539606] (paramRanges.csv)
+    LN5_k13 <- fixed(3.2182); label("LN5 proliferation of precursor CD8 (1/day)")  # SBML LN5_k13; LHS uniform [2.0874937706797, 4.62939379166997] (paramRanges.csv)
+    LN5_k14 <- fixed(0.7034); label("LN5 differentiation of precursor CD8 to effector CD8 (1/day)")  # SBML LN5_k14; LHS uniform [0.294396110010666, 1.533147] (paramRanges.csv)
+    LN5_k15 <- fixed(0.984); label("LN5 differentiation of precursor CD8 to central-memory CD8 (1/day)")  # SBML LN5_k15; LHS uniform [0.060594253468, 1.27945425663248] (paramRanges.csv)
+    LN5_k16 <- fixed(0.7291); label("LN5 differentiation of precursor CD8 to effector-memory CD8 (1/day)")  # SBML LN5_k16; LHS uniform [0.618456858580845, 1.240694] (paramRanges.csv)
+    LN5_k17 <- fixed(0.011); label("LN5 recruitment of central-memory CD8 (1/day)")  # SBML LN5_k17; LHS log-uniform [3.147292e-06, 0.600284219561912] (paramRanges.csv)
+    LN5_k19 <- fixed(0.05); label("LN5 granuloma proliferation of granuloma CD8 T cells (1/day)")  # SBML parameter LN5_k19 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LN5_k2 <- fixed(1.0862); label("LN5 priming of naive CD4 (1/day)")  # SBML LN5_k2; LHS uniform [0.239582769135427, 1.63329065104755] (paramRanges.csv)
+    LN5_k3 <- fixed(0.0515); label("LN5 reactivation of central-memory CD4 (1/day)")  # SBML LN5_k3; LHS uniform [0.0319203089437252, 0.0564714504897236] (paramRanges.csv)
+    LN5_k4 <- fixed(2.1576); label("LN5 proliferation of precursor CD4 (1/day)")  # SBML LN5_k4; LHS uniform [2.08336915640368, 4.73199891193214] (paramRanges.csv)
+    LN5_k5 <- fixed(0.4681); label("LN5 LN rate constant, unused in the deposit (1/day)")  # SBML LN5_k5; LHS uniform [0.363380736631299, 0.553931466012291] (paramRanges.csv)
+    LN5_k6 <- fixed(0.7825); label("LN5 differentiation of precursor CD4 to central-memory CD4 (1/day)")  # SBML LN5_k6; LHS uniform [0.002786287536, 1.315238] (paramRanges.csv)
+    LN5_k7 <- fixed(0.6616); label("LN5 LN rate constant, unused in the deposit (1/day)")  # SBML LN5_k7; LHS uniform [0.622084011076457, 0.924939917301281] (paramRanges.csv)
+    LN5_k8 <- fixed(0.049); label("LN5 recruitment of central-memory CD4 (1/day)")  # SBML LN5_k8; LHS uniform [0.0379577780076744, 0.0679408276312515] (paramRanges.csv)
+    LN5_k9 <- fixed(0.093); label("LN5 granuloma proliferation of granuloma CD4 T cells (1/day)")  # SBML parameter LN5_k9 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LN5_mu6 <- fixed(0.0005); label("LN5 death of precursor CD4 (1/day)")  # SBML parameter LN5_mu6 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LN5_mu7 <- fixed(0.015); label("LN5 death of precursor CD8 (1/day)")  # SBML parameter LN5_mu7 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LN5_rho1 <- fixed(2093.3772); label("LN5 carrying capacity of precursor CD4 proliferation (count)")  # SBML LN5_rho1; LHS log-uniform [495.326504949, 14650451.8418408] (paramRanges.csv)
+    LN5_rho2 <- fixed(1004956.8433); label("LN5 granuloma carrying capacity of granuloma CD4 T-cell proliferation (count)")  # SBML parameter LN5_rho2 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LN5_rho3 <- fixed(30033.3214); label("LN5 granuloma carrying capacity of granuloma CD8 T-cell proliferation (count)")  # SBML parameter LN5_rho3 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LNBlood_Wp4 <- fixed(0.7355); label("blood/LN contribution of Mtb-specific precursor CD4 to Mtb-specific naive CD8 priming (fraction)")  # SBML parameter LNBlood_Wp4 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LNBlood_alfa <- fixed(360000); label("blood/LN total volume of blood within a host (uL)")  # SBML parameter LNBlood_alfa (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LNBlood_xi1 <- fixed(0.0002); label("blood/LN blood influx of naive CD4 (1/day)")  # SBML parameter LNBlood_xi1 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LNBlood_xi10 <- fixed(0.0002); label("blood/LN blood influx of central-memory CD8 (1/day)")  # SBML parameter LNBlood_xi10 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LNBlood_xi11 <- fixed(1.544); label("blood/LN blood efflux of central-memory CD8 (1/day)")  # SBML LNBlood_xi11; LHS uniform [1.12750003325008, 2.22333219530207] (paramRanges.csv)
+    LNBlood_xi12 <- fixed(0.0001); label("blood/LN blood efflux of effector-memory CD8 (1/day)")  # SBML LNBlood_xi12; LHS log-uniform [1.219016e-06, 0.252148409657822] (paramRanges.csv)
+    LNBlood_xi2 <- fixed(1.8288); label("blood/LN blood efflux of naive CD4 (1/day)")  # SBML LNBlood_xi2; LHS uniform [1.19942120598947, 2.5066406181568] (paramRanges.csv)
+    LNBlood_xi3 <- fixed(0.0036); label("blood/LN xi3 (1/day)")  # SBML LNBlood_xi3; LHS log-uniform [0.000193723657, 2.60178660613959] (paramRanges.csv)
+    LNBlood_xi4 <- fixed(0.0002); label("blood/LN blood influx of central-memory CD4 (1/day)")  # SBML parameter LNBlood_xi4 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LNBlood_xi5 <- fixed(1.7688); label("blood/LN blood efflux of central-memory CD4 (1/day)")  # SBML LNBlood_xi5; LHS uniform [1.07179023558477, 2.9185974043502] (paramRanges.csv)
+    LNBlood_xi6 <- fixed(0.0124); label("blood/LN blood efflux of effector-memory CD4 (1/day)")  # SBML LNBlood_xi6; LHS log-uniform [0.001567576426, 29.2311196779589] (paramRanges.csv)
+    LNBlood_xi7 <- fixed(0.0004); label("blood/LN blood influx of naive CD8 (1/day)")  # SBML parameter LNBlood_xi7 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LNBlood_xi8 <- fixed(4.5077); label("blood/LN blood efflux of naive CD8 (1/day)")  # SBML LNBlood_xi8; LHS uniform [1.16344829018074, 5.21407091188198] (paramRanges.csv)
+    LNBlood_xi9 <- fixed(0.0028); label("blood/LN blood efflux of effector CD8 (1/day)")  # SBML LNBlood_xi9; LHS log-uniform [1.873495e-06, 0.249352806893861] (paramRanges.csv)
+    Ln1_hs6 <- fixed(5534.1885); label("LN1 half-saturation of granuloma T-cell recruitment from LN (count)")  # SBML parameter Ln1_hs6 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    Ln2_hs6 <- fixed(1817.4265); label("LN2 half-saturation of granuloma T-cell recruitment from LN (count)")  # SBML parameter Ln2_hs6 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    Ln3_hs6 <- fixed(446.7823); label("LN3 half-saturation of granuloma T-cell recruitment from LN (count)")  # SBML parameter Ln3_hs6 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    Ln4_hs6 <- fixed(2039.9709); label("LN4 half-saturation of granuloma T-cell recruitment from LN (count)")  # SBML parameter Ln4_hs6 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    Ln5_hs6 <- fixed(679.0932); label("LN5 half-saturation of granuloma T-cell recruitment from LN (count)")  # SBML parameter Ln5_hs6 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LymphGran1_xi3 <- fixed(22.3506); label("LN1 granuloma recruitment of granuloma CD4 T cells (1/day)")  # SBML parameter LymphGran1_xi3 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LymphGran1_xi9 <- fixed(23.344); label("LN1 granuloma recruitment of granuloma CD8 T cells (1/day)")  # SBML parameter LymphGran1_xi9 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LymphGran2_xi9 <- fixed(21.7815); label("LN2 granuloma recruitment of granuloma CD8 T cells (1/day)")  # SBML parameter LymphGran2_xi9 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LymphGran3_xi3 <- fixed(21.9353); label("LN3 granuloma recruitment of granuloma CD4 T cells (1/day)")  # SBML parameter LymphGran3_xi3 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LymphGran3_xi9 <- fixed(23.5965); label("LN3 granuloma recruitment of granuloma CD8 T cells (1/day)")  # SBML parameter LymphGran3_xi9 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LymphGran4_xi3 <- fixed(23.2969); label("LN4 granuloma recruitment of granuloma CD4 T cells (1/day)")  # SBML parameter LymphGran4_xi3 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LymphGran4_xi9 <- fixed(24.0636); label("LN4 granuloma recruitment of granuloma CD8 T cells (1/day)")  # SBML parameter LymphGran4_xi9 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LymphGran5_xi3 <- fixed(18.5339); label("LN5 granuloma recruitment of granuloma CD4 T cells (1/day)")  # SBML parameter LymphGran5_xi3 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    LymphGran5_xi9 <- fixed(22.8004); label("LN5 granuloma recruitment of granuloma CD8 T cells (1/day)")  # SBML parameter LymphGran5_xi9 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran1_Power <- fixed(2); label("LN1 granuloma Hill exponent for infected-macrophage bursting (unitless)")  # SBML parameter lymphGran1_Power (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran1_alpha19 <- fixed(0.1252); label("LN1 granuloma growth of intracellular bacteria (1/day)")  # SBML lymphGran1_alpha19; LHS log-uniform [0.086734685485258, 1.3242290251026] (paramRanges.csv)
+    lymphGran1_alpha20 <- fixed(0.1205); label("LN1 granuloma growth of extracellular bacteria (1/day)")  # SBML lymphGran1_alpha20; LHS uniform [0.025258221713547, 0.943192057117942] (paramRanges.csv)
+    lymphGran1_alpha4a <- fixed(0.2082); label("LN1 granuloma recruitment of resting macrophages (1/day)")  # SBML lymphGran1_alpha4a; LHS uniform [0.085172780600394, 0.459594056964559] (paramRanges.csv)
+    lymphGran1_c52 <- fixed(85586.6956); label("LN1 granuloma half-saturation of T-cell-induced infected-macrophage apoptosis (count)")  # SBML lymphGran1_c52; LHS log-uniform [51779, 1617700] (paramRanges.csv)
+    lymphGran1_c8 <- fixed(3719.8738); label("LN1 granuloma half-saturation of extracellular and intracellular bacteria on resting-macrophage activation (count)")  # SBML lymphGran1_c8; LHS uniform [3644.38784001401, 8085.21066144214] (paramRanges.csv)
+    lymphGran1_c9 <- fixed(2372.0993); label("LN1 granuloma half-saturation of extracellular bacteria on resting-macrophage infection (count)")  # SBML lymphGran1_c9; LHS uniform [1309.06226201589, 9190.02428179214] (paramRanges.csv)
+    lymphGran1_cLnE4C <- fixed(5439.5765); label("LN1 granuloma half-saturation of granuloma CD4 T cells on infected-macrophage apoptosis (count)")  # SBML lymphGran1_cLnE4C; LHS log-uniform [45.2893, 1769800] (paramRanges.csv)
+    lymphGran1_frac <- fixed(0.001); label("LN1 granuloma fraction of intracellular bacteria released by natural infected-macrophage death (fraction)")  # SBML lymphGran1_frac; LHS uniform [0.000941086537105443, 0.00110962731509978] (paramRanges.csv)
+    lymphGran1_hs4 <- fixed(15825.2519); label("LN1 granuloma half-saturation of granuloma CD4 T cells on resting-macrophage activation (count)")  # SBML lymphGran1_hs4; LHS log-uniform [84.7976, 51000.3926] (paramRanges.csv)
+    lymphGran1_k15 <- fixed(0.0326); label("LN1 granuloma activated-macrophage-mediated death of extracellular bacteria (1/day)")  # SBML lymphGran1_k15; LHS uniform [0.0069118638539087, 0.103172874865829] (paramRanges.csv)
+    lymphGran1_k17 <- fixed(0.1403); label("LN1 granuloma bursting of infected macrophages (1/day)")  # SBML lymphGran1_k17; LHS uniform [0.0884341772503376, 0.238476392262075] (paramRanges.csv)
+    lymphGran1_k18 <- fixed(0.0002); label("LN1 granuloma k18 (1/day)")  # SBML lymphGran1_k18; LHS uniform [7.26427355890686e-05, 0.00055057431754] (paramRanges.csv)
+    lymphGran1_k2 <- fixed(2.1704); label("LN1 granuloma infection of resting macrophages (1/day)")  # SBML lymphGran1_k2; LHS uniform [0.135747206061326, 2.31337796357052] (paramRanges.csv)
+    lymphGran1_k3 <- fixed(0.0384); label("LN1 granuloma activation of resting macrophages (1/day)")  # SBML lymphGran1_k3; LHS uniform [0.0343796277073228, 0.0454654090246505] (paramRanges.csv)
+    lymphGran1_k52 <- fixed(2.6047); label("LN1 granuloma T-cell-mediated death of infected macrophages (1/day)")  # SBML lymphGran1_k52; LHS log-uniform [0.00954765055251136, 3.91063401575021] (paramRanges.csv)
+    lymphGran1_muBE <- fixed(0); label("LN1 granuloma natural death of extracellular bacteria (1/day)")  # SBML lymphGran1_muBE; LHS uniform [4.10704433165878e-09, 7.40546790716227e-09] (paramRanges.csv)
+    lymphGran1_muBI <- fixed(0.0001); label("LN1 granuloma natural death of intracellular bacteria (1/day)")  # SBML lymphGran1_muBI; LHS uniform [5.94769064123045e-05, 9.04238630880454e-05] (paramRanges.csv)
+    lymphGran1_muMA <- fixed(0.0508); label("LN1 granuloma natural death of activated macrophages (1/day)")  # SBML lymphGran1_muMA; LHS uniform [0.05, 0.1] (paramRanges.csv)
+    lymphGran1_muMI <- fixed(0.0038); label("LN1 granuloma natural death of infected macrophages (1/day)")  # SBML lymphGran1_muMI; LHS uniform [0.00296581731935906, 0.00379960996499806] (paramRanges.csv)
+    lymphGran1_muMR <- fixed(0.0048); label("LN1 granuloma natural death of resting macrophages (1/day)")  # SBML lymphGran1_muMR; LHS uniform [0.00443263504756514, 0.00569590378858769] (paramRanges.csv)
+    lymphGran1_n1 <- fixed(11.2892); label("LN1 granuloma carrying capacity of bacteria within an infected macrophage (count)")  # SBML lymphGran1_n1; LHS log-uniform [0.602752554136774, 2707.25449283041] (paramRanges.csv)
+    lymphGran1_n2 <- fixed(10721376.4871); label("LN1 granuloma carrying capacity of resting macrophages (count)")  # SBML lymphGran1_n2; LHS uniform [8921047.56382618, 12032495.7382956] (paramRanges.csv)
+    lymphGran1_n3 <- fixed(7508553.8299); label("LN1 granuloma carrying capacity of extracellular bacteria within LN granuloma (count)")  # SBML lymphGran1_n3; LHS uniform [692104.756382618, 9032495.7382956] (paramRanges.csv)
+    lymphGran1_nfracc <- fixed(0.3092); label("LN1 granuloma fraction of intracellular bacteria released by T-cell killing of infected macrophages (fraction)")  # SBML lymphGran1_nfracc; LHS uniform [0.307464198533433, 0.789306841505857] (paramRanges.csv)
+    lymphGran1_w1 <- fixed(0.5038); label("LN1 granuloma contribution of intracellular bacteria to resting-macrophage activation (fraction)")  # SBML lymphGran1_w1; LHS uniform [0.260138138928349, 0.563283974315711] (paramRanges.csv)
+    lymphGran1_w2 <- fixed(0.8473); label("LN1 granuloma contribution of infected macrophages to resting-macrophage recruitment (fraction)")  # SBML lymphGran1_w2; LHS uniform [0.35720612745694, 1.17252790446081] (paramRanges.csv)
+    lymphGran2_Power <- fixed(2); label("LN2 granuloma Hill exponent for infected-macrophage bursting (unitless)")  # SBML parameter lymphGran2_Power (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran2_alpha19 <- fixed(0.092); label("LN2 granuloma growth of intracellular bacteria (1/day)")  # SBML lymphGran2_alpha19; LHS log-uniform [0.086734685485258, 1.3242290251026] (paramRanges.csv)
+    lymphGran2_alpha20 <- fixed(0.9183); label("LN2 granuloma growth of extracellular bacteria (1/day)")  # SBML lymphGran2_alpha20; LHS uniform [0.025258221713547, 0.943192057117942] (paramRanges.csv)
+    lymphGran2_alpha4a <- fixed(0.1625); label("LN2 granuloma recruitment of resting macrophages (1/day)")  # SBML lymphGran2_alpha4a; LHS uniform [0.085172780600394, 0.459594056964559] (paramRanges.csv)
+    lymphGran2_c52 <- fixed(254685.0759); label("LN2 granuloma half-saturation of T-cell-induced infected-macrophage apoptosis (count)")  # SBML lymphGran2_c52; LHS log-uniform [51779, 1617700] (paramRanges.csv)
+    lymphGran2_c8 <- fixed(5494.9939); label("LN2 granuloma half-saturation of extracellular and intracellular bacteria on resting-macrophage activation (count)")  # SBML lymphGran2_c8; LHS uniform [3644.38784001401, 8085.21066144214] (paramRanges.csv)
+    lymphGran2_c9 <- fixed(3201.3863); label("LN2 granuloma half-saturation of extracellular bacteria on resting-macrophage infection (count)")  # SBML lymphGran2_c9; LHS uniform [1309.06226201589, 9190.02428179214] (paramRanges.csv)
+    lymphGran2_cLnE4C <- fixed(362.0857); label("LN2 granuloma half-saturation of granuloma CD4 T cells on infected-macrophage apoptosis (count)")  # SBML lymphGran2_cLnE4C; LHS log-uniform [45.2893, 1769800] (paramRanges.csv)
+    lymphGran2_frac <- fixed(0.001); label("LN2 granuloma fraction of intracellular bacteria released by natural infected-macrophage death (fraction)")  # SBML lymphGran2_frac; LHS uniform [0.000941086537105443, 0.00110962731509978] (paramRanges.csv)
+    lymphGran2_hs4 <- fixed(5531.6482); label("LN2 granuloma half-saturation of granuloma CD4 T cells on resting-macrophage activation (count)")  # SBML lymphGran2_hs4; LHS log-uniform [84.7976, 51000.3926] (paramRanges.csv)
+    lymphGran2_k15 <- fixed(0.0496); label("LN2 granuloma activated-macrophage-mediated death of extracellular bacteria (1/day)")  # SBML lymphGran2_k15; LHS uniform [0.0069118638539087, 0.103172874865829] (paramRanges.csv)
+    lymphGran2_k17 <- fixed(0.1903); label("LN2 granuloma bursting of infected macrophages (1/day)")  # SBML lymphGran2_k17; LHS uniform [0.0884341772503376, 0.238476392262075] (paramRanges.csv)
+    lymphGran2_k18 <- fixed(0.0005); label("LN2 granuloma k18 (1/day)")  # SBML lymphGran2_k18; LHS uniform [7.26427355890686e-05, 0.00055057431754] (paramRanges.csv)
+    lymphGran2_k2 <- fixed(2.2496); label("LN2 granuloma infection of resting macrophages (1/day)")  # SBML lymphGran2_k2; LHS uniform [0.135747206061326, 2.31337796357052] (paramRanges.csv)
+    lymphGran2_k3 <- fixed(0.0421); label("LN2 granuloma activation of resting macrophages (1/day)")  # SBML lymphGran2_k3; LHS uniform [0.0343796277073228, 0.0454654090246505] (paramRanges.csv)
+    lymphGran2_k52 <- fixed(0.1186); label("LN2 granuloma T-cell-mediated death of infected macrophages (1/day)")  # SBML lymphGran2_k52; LHS log-uniform [0.00954765055251136, 3.91063401575021] (paramRanges.csv)
+    lymphGran2_muBE <- fixed(0); label("LN2 granuloma natural death of extracellular bacteria (1/day)")  # SBML lymphGran2_muBE; LHS uniform [4.10704433165878e-09, 7.40546790716227e-09] (paramRanges.csv)
+    lymphGran2_muBI <- fixed(0.0001); label("LN2 granuloma natural death of intracellular bacteria (1/day)")  # SBML lymphGran2_muBI; LHS uniform [5.94769064123045e-05, 9.04238630880454e-05] (paramRanges.csv)
+    lymphGran2_muMA <- fixed(0.0901); label("LN2 granuloma natural death of activated macrophages (1/day)")  # SBML lymphGran2_muMA; LHS uniform [0.05, 0.1] (paramRanges.csv)
+    lymphGran2_muMI <- fixed(0.0038); label("LN2 granuloma natural death of infected macrophages (1/day)")  # SBML lymphGran2_muMI; LHS uniform [0.00296581731935906, 0.00379960996499806] (paramRanges.csv)
+    lymphGran2_muMR <- fixed(0.0048); label("LN2 granuloma natural death of resting macrophages (1/day)")  # SBML lymphGran2_muMR; LHS uniform [0.00443263504756514, 0.00569590378858769] (paramRanges.csv)
+    lymphGran2_n1 <- fixed(2.4172); label("LN2 granuloma carrying capacity of bacteria within an infected macrophage (count)")  # SBML lymphGran2_n1; LHS log-uniform [0.602752554136774, 2707.25449283041] (paramRanges.csv)
+    lymphGran2_n2 <- fixed(10096909.454); label("LN2 granuloma carrying capacity of resting macrophages (count)")  # SBML lymphGran2_n2; LHS uniform [8921047.56382618, 12032495.7382956] (paramRanges.csv)
+    lymphGran2_n3 <- fixed(7087932.8698); label("LN2 granuloma carrying capacity of extracellular bacteria within LN granuloma (count)")  # SBML lymphGran2_n3; LHS uniform [692104.756382618, 9032495.7382956] (paramRanges.csv)
+    lymphGran2_nfracc <- fixed(0.7469); label("LN2 granuloma fraction of intracellular bacteria released by T-cell killing of infected macrophages (fraction)")  # SBML lymphGran2_nfracc; LHS uniform [0.307464198533433, 0.789306841505857] (paramRanges.csv)
+    lymphGran2_w1 <- fixed(0.3309); label("LN2 granuloma contribution of intracellular bacteria to resting-macrophage activation (fraction)")  # SBML lymphGran2_w1; LHS uniform [0.260138138928349, 0.563283974315711] (paramRanges.csv)
+    lymphGran2_w2 <- fixed(0.7422); label("LN2 granuloma contribution of infected macrophages to resting-macrophage recruitment (fraction)")  # SBML lymphGran2_w2; LHS uniform [0.35720612745694, 1.17252790446081] (paramRanges.csv)
+    lymphGran3_Power <- fixed(2); label("LN3 granuloma Hill exponent for infected-macrophage bursting (unitless)")  # SBML parameter lymphGran3_Power (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran3_alpha19 <- fixed(0.3469); label("LN3 granuloma growth of intracellular bacteria (1/day)")  # SBML parameter lymphGran3_alpha19 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran3_alpha20 <- fixed(0.4803); label("LN3 granuloma growth of extracellular bacteria (1/day)")  # SBML parameter lymphGran3_alpha20 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran3_alpha4a <- fixed(0.2278); label("LN3 granuloma recruitment of resting macrophages (1/day)")  # SBML parameter lymphGran3_alpha4a (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran3_c52 <- fixed(89248.4076); label("LN3 granuloma half-saturation of T-cell-induced infected-macrophage apoptosis (count)")  # SBML parameter lymphGran3_c52 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran3_c8 <- fixed(7251.6505); label("LN3 granuloma half-saturation of extracellular and intracellular bacteria on resting-macrophage activation (count)")  # SBML parameter lymphGran3_c8 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran3_c9 <- fixed(5264.1875); label("LN3 granuloma half-saturation of extracellular bacteria on resting-macrophage infection (count)")  # SBML parameter lymphGran3_c9 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran3_cLnE4C <- fixed(631.3); label("LN3 granuloma half-saturation of granuloma CD4 T cells on infected-macrophage apoptosis (count)")  # SBML parameter lymphGran3_cLnE4C (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran3_frac <- fixed(0.001); label("LN3 granuloma fraction of intracellular bacteria released by natural infected-macrophage death (fraction)")  # SBML parameter lymphGran3_frac (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran3_hs4 <- fixed(24299.2864); label("LN3 granuloma half-saturation of granuloma CD4 T cells on resting-macrophage activation (count)")  # SBML parameter lymphGran3_hs4 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran3_k15 <- fixed(0.0417); label("LN3 granuloma activated-macrophage-mediated death of extracellular bacteria (1/day)")  # SBML parameter lymphGran3_k15 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran3_k17 <- fixed(0.2247); label("LN3 granuloma bursting of infected macrophages (1/day)")  # SBML parameter lymphGran3_k17 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran3_k18 <- fixed(0.0001); label("LN3 granuloma k18 (1/day)")  # SBML parameter lymphGran3_k18 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran3_k2 <- fixed(1.282); label("LN3 granuloma infection of resting macrophages (1/day)")  # SBML parameter lymphGran3_k2 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran3_k3 <- fixed(0.0346); label("LN3 granuloma activation of resting macrophages (1/day)")  # SBML parameter lymphGran3_k3 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran3_k52 <- fixed(0.0464); label("LN3 granuloma T-cell-mediated death of infected macrophages (1/day)")  # SBML parameter lymphGran3_k52 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran3_muBE <- fixed(0); label("LN3 granuloma natural death of extracellular bacteria (1/day)")  # SBML parameter lymphGran3_muBE (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran3_muBI <- fixed(0.0001); label("LN3 granuloma natural death of intracellular bacteria (1/day)")  # SBML parameter lymphGran3_muBI (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran3_muMA <- fixed(0.0849); label("LN3 granuloma natural death of activated macrophages (1/day)")  # SBML parameter lymphGran3_muMA (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran3_muMI <- fixed(0.0035); label("LN3 granuloma natural death of infected macrophages (1/day)")  # SBML parameter lymphGran3_muMI (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran3_muMR <- fixed(0.0051); label("LN3 granuloma natural death of resting macrophages (1/day)")  # SBML parameter lymphGran3_muMR (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran3_n1 <- fixed(17.7856); label("LN3 granuloma carrying capacity of bacteria within an infected macrophage (count)")  # SBML parameter lymphGran3_n1 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran3_n2 <- fixed(10970611.7792); label("LN3 granuloma carrying capacity of resting macrophages (count)")  # SBML parameter lymphGran3_n2 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran3_n3 <- fixed(7347740.2438); label("LN3 granuloma carrying capacity of extracellular bacteria within LN granuloma (count)")  # SBML parameter lymphGran3_n3 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran3_nfracc <- fixed(0.58); label("LN3 granuloma fraction of intracellular bacteria released by T-cell killing of infected macrophages (fraction)")  # SBML parameter lymphGran3_nfracc (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran3_w1 <- fixed(0.3424); label("LN3 granuloma contribution of intracellular bacteria to resting-macrophage activation (fraction)")  # SBML parameter lymphGran3_w1 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran3_w2 <- fixed(0.858); label("LN3 granuloma contribution of infected macrophages to resting-macrophage recruitment (fraction)")  # SBML parameter lymphGran3_w2 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran4_Power <- fixed(2); label("LN4 granuloma Hill exponent for infected-macrophage bursting (unitless)")  # SBML parameter lymphGran4_Power (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran4_alpha19 <- fixed(0.5959); label("LN4 granuloma growth of intracellular bacteria (1/day)")  # SBML parameter lymphGran4_alpha19 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran4_alpha20 <- fixed(0.3965); label("LN4 granuloma growth of extracellular bacteria (1/day)")  # SBML parameter lymphGran4_alpha20 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran4_alpha4a <- fixed(0.3493); label("LN4 granuloma recruitment of resting macrophages (1/day)")  # SBML parameter lymphGran4_alpha4a (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran4_c52 <- fixed(99328.6963); label("LN4 granuloma half-saturation of T-cell-induced infected-macrophage apoptosis (count)")  # SBML parameter lymphGran4_c52 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran4_c8 <- fixed(3790.723); label("LN4 granuloma half-saturation of extracellular and intracellular bacteria on resting-macrophage activation (count)")  # SBML parameter lymphGran4_c8 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran4_c9 <- fixed(4976.7879); label("LN4 granuloma half-saturation of extracellular bacteria on resting-macrophage infection (count)")  # SBML parameter lymphGran4_c9 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran4_cLnE4C <- fixed(1940.2381); label("LN4 granuloma half-saturation of granuloma CD4 T cells on infected-macrophage apoptosis (count)")  # SBML parameter lymphGran4_cLnE4C (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran4_frac <- fixed(0.001); label("LN4 granuloma fraction of intracellular bacteria released by natural infected-macrophage death (fraction)")  # SBML parameter lymphGran4_frac (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran4_hs4 <- fixed(9599.7514); label("LN4 granuloma half-saturation of granuloma CD4 T cells on resting-macrophage activation (count)")  # SBML parameter lymphGran4_hs4 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran4_k15 <- fixed(0.0734); label("LN4 granuloma activated-macrophage-mediated death of extracellular bacteria (1/day)")  # SBML parameter lymphGran4_k15 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran4_k17 <- fixed(0.1404); label("LN4 granuloma bursting of infected macrophages (1/day)")  # SBML parameter lymphGran4_k17 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran4_k18 <- fixed(0.0003); label("LN4 granuloma k18 (1/day)")  # SBML parameter lymphGran4_k18 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran4_k2 <- fixed(0.1873); label("LN4 granuloma infection of resting macrophages (1/day)")  # SBML parameter lymphGran4_k2 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran4_k3 <- fixed(0.0356); label("LN4 granuloma activation of resting macrophages (1/day)")  # SBML parameter lymphGran4_k3 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran4_k52 <- fixed(0.0453); label("LN4 granuloma T-cell-mediated death of infected macrophages (1/day)")  # SBML parameter lymphGran4_k52 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran4_muBE <- fixed(0); label("LN4 granuloma natural death of extracellular bacteria (1/day)")  # SBML parameter lymphGran4_muBE (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran4_muBI <- fixed(0.0001); label("LN4 granuloma natural death of intracellular bacteria (1/day)")  # SBML parameter lymphGran4_muBI (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran4_muMA <- fixed(0.0599); label("LN4 granuloma natural death of activated macrophages (1/day)")  # SBML parameter lymphGran4_muMA (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran4_muMI <- fixed(0.003); label("LN4 granuloma natural death of infected macrophages (1/day)")  # SBML parameter lymphGran4_muMI (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran4_muMR <- fixed(0.0049); label("LN4 granuloma natural death of resting macrophages (1/day)")  # SBML parameter lymphGran4_muMR (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran4_n1 <- fixed(3.4311); label("LN4 granuloma carrying capacity of bacteria within an infected macrophage (count)")  # SBML parameter lymphGran4_n1 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran4_n2 <- fixed(10195005.9457); label("LN4 granuloma carrying capacity of resting macrophages (count)")  # SBML parameter lymphGran4_n2 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran4_n3 <- fixed(758073.6537); label("LN4 granuloma carrying capacity of extracellular bacteria within LN granuloma (count)")  # SBML parameter lymphGran4_n3 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran4_nfracc <- fixed(0.6705); label("LN4 granuloma fraction of intracellular bacteria released by T-cell killing of infected macrophages (fraction)")  # SBML parameter lymphGran4_nfracc (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran4_w1 <- fixed(0.2817); label("LN4 granuloma contribution of intracellular bacteria to resting-macrophage activation (fraction)")  # SBML parameter lymphGran4_w1 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran4_w2 <- fixed(0.7628); label("LN4 granuloma contribution of infected macrophages to resting-macrophage recruitment (fraction)")  # SBML parameter lymphGran4_w2 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran5_Power <- fixed(2); label("LN5 granuloma Hill exponent for infected-macrophage bursting (unitless)")  # SBML parameter lymphGran5_Power (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran5_alpha19 <- fixed(0.8579); label("LN5 granuloma growth of intracellular bacteria (1/day)")  # SBML parameter lymphGran5_alpha19 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran5_alpha20 <- fixed(0.5617); label("LN5 granuloma growth of extracellular bacteria (1/day)")  # SBML parameter lymphGran5_alpha20 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran5_alpha4a <- fixed(0.2007); label("LN5 granuloma recruitment of resting macrophages (1/day)")  # SBML parameter lymphGran5_alpha4a (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran5_c52 <- fixed(895394.1291); label("LN5 granuloma half-saturation of T-cell-induced infected-macrophage apoptosis (count)")  # SBML parameter lymphGran5_c52 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran5_c8 <- fixed(5098.4412); label("LN5 granuloma half-saturation of extracellular and intracellular bacteria on resting-macrophage activation (count)")  # SBML parameter lymphGran5_c8 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran5_c9 <- fixed(8313.7418); label("LN5 granuloma half-saturation of extracellular bacteria on resting-macrophage infection (count)")  # SBML parameter lymphGran5_c9 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran5_cLnE4C <- fixed(407660.2859); label("LN5 granuloma half-saturation of granuloma CD4 T cells on infected-macrophage apoptosis (count)")  # SBML parameter lymphGran5_cLnE4C (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran5_frac <- fixed(0.001); label("LN5 granuloma fraction of intracellular bacteria released by natural infected-macrophage death (fraction)")  # SBML parameter lymphGran5_frac (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran5_hs4 <- fixed(2739.6891); label("LN5 granuloma half-saturation of granuloma CD4 T cells on resting-macrophage activation (count)")  # SBML parameter lymphGran5_hs4 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran5_k15 <- fixed(0.0367); label("LN5 granuloma activated-macrophage-mediated death of extracellular bacteria (1/day)")  # SBML parameter lymphGran5_k15 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran5_k17 <- fixed(0.1989); label("LN5 granuloma bursting of infected macrophages (1/day)")  # SBML parameter lymphGran5_k17 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran5_k18 <- fixed(0.0002); label("LN5 granuloma k18 (1/day)")  # SBML parameter lymphGran5_k18 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran5_k2 <- fixed(1.2293); label("LN5 granuloma infection of resting macrophages (1/day)")  # SBML parameter lymphGran5_k2 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran5_k3 <- fixed(0.0392); label("LN5 granuloma activation of resting macrophages (1/day)")  # SBML parameter lymphGran5_k3 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran5_k52 <- fixed(0.1829); label("LN5 granuloma T-cell-mediated death of infected macrophages (1/day)")  # SBML parameter lymphGran5_k52 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran5_muBE <- fixed(0); label("LN5 granuloma natural death of extracellular bacteria (1/day)")  # SBML parameter lymphGran5_muBE (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran5_muBI <- fixed(0.0001); label("LN5 granuloma natural death of intracellular bacteria (1/day)")  # SBML parameter lymphGran5_muBI (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran5_muMA <- fixed(0.0857); label("LN5 granuloma natural death of activated macrophages (1/day)")  # SBML parameter lymphGran5_muMA (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran5_muMI <- fixed(0.0031); label("LN5 granuloma natural death of infected macrophages (1/day)")  # SBML parameter lymphGran5_muMI (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran5_muMR <- fixed(0.0049); label("LN5 granuloma natural death of resting macrophages (1/day)")  # SBML parameter lymphGran5_muMR (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran5_n1 <- fixed(23.5578); label("LN5 granuloma carrying capacity of bacteria within an infected macrophage (count)")  # SBML parameter lymphGran5_n1 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran5_n2 <- fixed(11299832.2311); label("LN5 granuloma carrying capacity of resting macrophages (count)")  # SBML parameter lymphGran5_n2 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran5_n3 <- fixed(2039303.6695); label("LN5 granuloma carrying capacity of extracellular bacteria within LN granuloma (count)")  # SBML parameter lymphGran5_n3 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran5_nfracc <- fixed(0.6117); label("LN5 granuloma fraction of intracellular bacteria released by T-cell killing of infected macrophages (fraction)")  # SBML parameter lymphGran5_nfracc (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran5_w1 <- fixed(0.4228); label("LN5 granuloma contribution of intracellular bacteria to resting-macrophage activation (fraction)")  # SBML parameter lymphGran5_w1 (deposit LN_Blood_coupled_ODEs_SBML.xml)
+    lymphGran5_w2 <- fixed(0.9366); label("LN5 granuloma contribution of infected macrophages to resting-macrophage recruitment (fraction)")  # SBML parameter lymphGran5_w2 (deposit LN_Blood_coupled_ODEs_SBML.xml)
   })
 
   model({
