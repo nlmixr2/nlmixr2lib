@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Deichmann 2025 BNT162b2 (tozinameran) anti-SARS-CoV-2 IgG kinetics ([doi:10.1371/journal.pcbi.1013192](https://doi.org/10.1371/journal.pcbi.1013192)) — SARS-CoV-2-naive adult healthcare workers after the two-dose primary series.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
