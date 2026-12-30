@@ -9230,8 +9230,20 @@ navbar:
         href: articles/Cho_2017_melphalan.html
       - text: "Melphalan (Choi 2026)"
         href: articles/Choi_2026_melphalan.html
+      - text: "Melphalan (Dvorak 2025)"
+        href: articles/Dvorak_2025_melphalan.html
       - text: "Melphalan (Nath 2007)"
         href: articles/Nath_2007_melphalan.html
+      - text: "Melphalan agvhd grade2to4 (Dvorak 2025)"
+        href: articles/Dvorak_2025_melphalan.html
+      - text: "Melphalan agvhd grade3to4 (Dvorak 2025)"
+        href: articles/Dvorak_2025_melphalan.html
+      - text: "Melphalan cgvhd (Dvorak 2025)"
+        href: articles/Dvorak_2025_melphalan.html
+      - text: "Melphalan es (Dvorak 2025)"
+        href: articles/Dvorak_2025_melphalan.html
+      - text: "Melphalan grfs (Dvorak 2025)"
+        href: articles/Dvorak_2025_melphalan.html
       - text: "Melphalan total (Nath 2010)"
         href: articles/Nath_2010_melphalan.html
       - text: "Melphalan unbound (Nath 2010)"
@@ -18001,6 +18013,7 @@ articles:
   - articles/Duwal_2019_efavirenz
   - articles/Dvorackova_2023_posaconazole
   - articles/Dvorackova_2026_valganciclovir
+  - articles/Dvorak_2025_melphalan
   - articles/Eales_2021_meropenem_ceftazidime_ceftriaxone_hfim
   - articles/Easterling_2018_magnesium_sulfate
   - articles/Eaton_2025_dabigatran_sheep
