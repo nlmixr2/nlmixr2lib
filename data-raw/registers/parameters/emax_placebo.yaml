@@ -1,0 +1,25 @@
+names:
+- emax_placebo
+type: paper-named-param
+role: >-
+  Signed maximum placebo / time-course effect in a saturable placebo model
+  (e.g., `emax_placebo * t / (t50max + t)`), in the units of the modelled
+  endpoint (or log-endpoint). Distinct from drug `emax` so a model carrying
+  both a placebo maximum and a drug Emax has no name collision.
+source_aliases:
+- alias: MAX DAY
+  note: >-
+    `MAX DAY` (FDA Clinical Pharmacology Review of Lamictal XR NDA 022115,
+    review p. 163: population maximum placebo/time effect `theta3 = -0.833` on
+    natural-log daily seizure frequency) -- used in
+    `FDA_2009_lamotrigine_seizure.R`.
+  from: bullet
+example_models:
+- AlHuniti_2016_naloxegol_sbm.R
+- FDA_2009_lamotrigine_seizure.R
+notes: >-
+  Canonical name for the maximum placebo effect (ratified 2026-12-29),
+  superseding `pmax` (which remains in existing models pending a dedicated
+  library-wide rename).
+gloss: canonical maximum placebo effect
+section: Paper-named mechanistic parameters

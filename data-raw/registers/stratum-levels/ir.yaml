@@ -1,19 +1,31 @@
 names:
 - ir
 - sr
+- er
 type_qualifier: formulation
 role: Subgroup of an absorption or transit parameter estimated separately for immediate-release
-  (`ir`) and sustained-release (`sr`) oral formulations inside one model.
+  (`ir`), sustained-release (`sr`), or extended-release (`er`) oral formulations inside one model.
+  `er` covers extended-release / modified-release formulations (such as XR or ER tablets) as distinct
+  from sustained-release (`sr`) formulations.
 source_aliases:
 - alias: IR
-  note: '`IR`, `SR`.'
+  note: '`IR`, `SR`, `ER`, `XR`.'
   from: header
 - alias: SR
-  note: '`IR`, `SR`.'
+  note: '`IR`, `SR`, `ER`, `XR`.'
   from: header
+- alias: ER
+  note: '`ER`, `XR` (extended-release / modified-release tablet formulation).'
+  from: bullet
+- alias: XR
+  note: '`XR` (Lamictal XR extended-release tablet in `FDA_2009_lamotrigine_pk.R`).'
+  from: bullet
 example_models:
 - Strydom_2024_tbi223_combination.R
 - Strydom_2024_tbi223_monotherapy.R
-notes: Ratified 2026-12-19. Every formulation level carries its suffix symmetrically.
+- Bhatnagar_2024_upadacitinib.R
+- Klunder_2019_upadacitinib.R
+- FDA_2009_lamotrigine_pk.R
+notes: Ratified 2026-12-19 (`ir`, `sr`) and extended 2026-12-29 with `er` for extended-release formulations. Every formulation level carries its suffix symmetrically.
 gloss: formulation stratum levels
 section: Stratum-suffixed parameters

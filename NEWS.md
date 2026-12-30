@@ -2,6 +2,8 @@
 
 # development version
 
+- Add FDA 2009 lamotrigine extended-release (LAMICTAL XR, [NDA 022115 review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/022115s000_Lamotrigine_Clinpharm_BPCA.pdf)) sponsor population PK (`FDA_2009_lamotrigine_pk`) and seizure-frequency exposure-response (`FDA_2009_lamotrigine_seizure`) models -- patients >= 13 years with partial onset seizures in studies LAM100034 and LEP103944.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
