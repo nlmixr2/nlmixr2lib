@@ -11,6 +11,14 @@
   added or changed in one small file instead of in a document that every branch
   edits at once.
 
+- `Chigutsa_2026_abemaciclib` keeps its PFS hazard finite with two smooth
+  saturations (the hazard ratio saturates at `exp(25)`, and the cumulative
+  hazard is damped past 70) instead of switching the hazard off at a cumulative
+  hazard of 50. The switch-off was discontinuous and the solver could fail at
+  it; the `hazard` output no longer reaches `Inf` for extreme tumor growth.
+  The hazard changes by less than 1.4e-11 (relative) while the tumor is not
+  growing, and no simulated progression-free-survival draw changes.
+
 - `checkModelConventions()` called with no argument no longer errors in an
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
