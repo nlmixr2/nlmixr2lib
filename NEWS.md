@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Xu 2024 vaccine adaptive-immune-response immunodynamics QSP model (`Xu_2024_vaccineImmunodynamics`, [doi:10.1038/s41598-024-74221-x](https://doi.org/10.1038/s41598-024-74221-x)) -- nine-state IgM/IgG antibody-response model spanning inactivated, mRNA and attenuated vaccines, fit to adenovirus COVID-19 and BNT162b2 clinical data in adults.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
