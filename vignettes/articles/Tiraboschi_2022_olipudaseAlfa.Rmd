@@ -1,0 +1,543 @@
+---
+title: "Olipudase alfa (Tiraboschi 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Olipudase alfa (Tiraboschi 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
+mod <- readModelDb("Tiraboschi_2022_olipudaseAlfa")
+ui  <- rxode2::rxode(mod)
+```
+
+# Model and source
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Abstract: [PAGE 30 (2022) Abstr 9977](https://www.page-meeting.org/?abstract=9977)
+* Poster: [Poster 1_56 PDF](https://www.page-meeting.org/wp-content/uploads/pdf_abstracts/3607-Poster_1_56_Gilles_Tiraboschi_PAGE_2022.pdf)
+
+# Population
+
+The population pharmacokinetic model was developed using data pooled across five
+clinical studies in adult and pediatric patients with non-central nervous system
+manifestations of acid sphingomyelinase deficiency (ASMD; historically
+Niemann-Pick disease types A and B) receiving intravenous infusions of olipudase
+alfa. The final PK analysis dataset comprised 69 patients contributing 3,079
+plasma concentration-time observations (Tiraboschi 2022 PAGE 30 poster, PK
+schematic box).
+
+| Study | Phase | Population | Number of patients | IV infusion design | Doses |
+|-------|-------|------------|--------------------|--------------------|-------|
+| NCT00410566 | 1a | Adult | 11 | Single dose | 0.03, 0.1, 0.3, 0.6, 1.0 mg/kg |
+| NCT01722526 | 1b | Adult | 5 (a) | Q2W up to 26 weeks | Within-patient escalation 0.1 to 3.0 mg/kg |
+| NCT02292654 | 1/2 | Pediatric | 20 | Q2W up to 64 weeks | Within-patient escalation 0.03 to 3.0 mg/kg |
+| NCT02004704 | 2 | Pediatric and adult | 25 (b) | Q2W up to 9 years or marketing approval | 3.0 mg/kg |
+| NCT02004691 | 2/3 | Adult | 36 | Q2W up to 4 years and 3 months ETP | Within-patient escalation 0.1 to 3.0 mg/kg |
+
+Footnotes from the poster Clinical Studies table: (a) four patients who
+participated in both NCT00410566 and NCT01722526 were treated as different
+individuals in the population PK analysis; (b) 25 patients who participated in
+NCT01722526 and NCT02292654 were enrolled in NCT02004704. Baseline demographic
+ranges (age, sex, race/ethnicity, and body-weight range) were not tabulated in
+the abstract or poster; the PK covariate equations center body weight at
+63.9 kg.
+
+The same population metadata are accessible programmatically via
+`rxode2::rxode(readModelDb("Tiraboschi_2022_olipudaseAlfa"))$population` (or
+`readModelDb("Tiraboschi_2022_olipudaseAlfa")()$population` when `rxode2` is
+attached).
+
+# Source trace
+
+The per-parameter provenance is recorded as an inline comment on each `ini()`
+line of `inst/modeldb/specificDrugs/Tiraboschi_2022_olipudaseAlfa.R`. The table
+below gathers every parameter and equation from the PAGE 30 poster into one
+place for audit.
+
+| Equation / parameter | Encoded value | Poster RSE / shrinkage | Source location |
+|----------------------|---------------|------------------------|-----------------|
+| `lcl` (`CL`) | `log(0.303)` L/h | RSE 2.70% | Poster PK table, Typical value of CL |
+| `lvc` (`V1`) | `log(4.30)` L | RSE 3.69% | Poster PK table, Typical value of V1 |
+| `lvp` (`V2`) | `log(3.88)` L | RSE 4.28% | Poster PK table, Typical value of V2 |
+| `lvp2` (`V3`) | `log(4.26)` L | RSE 3.89% | Poster PK table, Typical value of V3 |
+| `lq` (`Q2`) | `log(0.586)` L/h | RSE 4.62% | Poster PK table, Typical value of Q2 |
+| `lq2` (`Q3`) | `log(0.0695)` L/h | RSE 6.01% | Poster PK table, Typical value of Q3 |
+| `e_wt_cl` | `0.545` | RSE 7.72% | Poster PK table, Effect of WT on CL; footnote `CL = TVCL * COV1^PROD * (WT/63.9)^COV2` |
+| `e_wt_vc` | `0.993` | RSE 6.61% | Poster PK table, Effect of WT on V1; footnote `V1 = TVV1 * (WT/63.9)^theta7 * COV3^PROD` |
+| `e_wt_vp` | `0.938` | RSE 6.62% | Poster PK table, Effect of WT on V2; footnote `V2 = TVV2 * (WT/63.9)^theta8 * COV4^PROD` |
+| `e_wt_vp2` | `0.519` | RSE 11.1% | Poster PK table, Effect of WT on V3; footnote `V3 = TVV3 * (WT/63.9)^theta9` |
+| `e_prod_cl` | `1.33` | RSE 1.36% | Poster PK table, Effect of PROD on CL; `PROD` mapped to `FORM_OLIPUDASE_PROCESS1` |
+| `e_prod_vc` | `1.22` | RSE 3.32% | Poster PK table, Effect of PROD on V1 |
+| `e_prod_vp` | `1.26` | RSE 4.46% | Poster PK table, Effect of PROD on V2 |
+| `etalcl` (`omega^2 CL`) | `0.0409` (20.4% CV) | RSE 22.7%, shrinkage 2.56% | Poster PK table, Inter-individual variability |
+| `cov(etalcl, etalvc)` | `0.0393` (implied r = 0.816) | RSE 24.2% | Poster PK table, labeled 'Correlation etaCL-etaV1' (see Assumptions and deviations) |
+| `etalvc` (`omega^2 V1`) | `0.0567` (24.2% CV) | RSE 23.2%, shrinkage 6.63% | Poster PK table, Inter-individual variability |
+| `etalvp` (`omega^2 V2`) | `0.0275` (16.7% CV) | RSE 38.3%, shrinkage 30.4% | Poster PK table, Inter-individual variability |
+| `etalvp2` (`omega^2 V3`) | `0.0204` (14.4% CV) | RSE 34.4%, shrinkage 32.1% | Poster PK table, Inter-individual variability |
+| `propSd` | `0.2022` (`sqrt(0.0409)`) | RSE 22.7% | Poster PK table, Residual variability Proportional term `0.0409 (20.4%)` (see Assumptions and deviations) |
+| `d/dt(central)` | `-k12*central + k21*peripheral1 - k13*central + k31*peripheral2 - kel*central` | n/a | Poster PK schematic red box (`d(1)/dt`) |
+| `d/dt(peripheral1)` | `k12*central - k21*peripheral1` | n/a | Poster PK schematic red box (`d(2)/dt`) |
+| `d/dt(peripheral2)` | `k13*central - k31*peripheral2` | n/a | Poster PK schematic red box (`d(3)/dt`) |
+
+# Replication of poster PK simulations
+
+The poster's Simulations section (left panel, "Simulated olipudase alfa PK
+profiles") compares 52-week Q2W intra-patient dose-escalation profiles for a
+typical adult patient (0.1 to 3.0 mg/kg) and a typical pediatric patient (0.03
+to 3.0 mg/kg). Because the poster does not print the infusion duration or exact
+reference body weights used for those two curves, the deterministic simulation
+below uses typical body weights of 70 kg (adult) and 25 kg (pediatric) with the
+reference manufacturing process (`FORM_OLIPUDASE_PROCESS1 = 0`) and a 3.67 h IV
+infusion duration, following the standard Q2W dose-escalation steps.
+
+```{r replicate-poster-pk, fig.width = 7, fig.height = 4}
+mod_typical <- mod |> rxode2::zeroRe()
+
+wk_h <- 168
+inf_dur_h <- 3.67
+
+adult_doses <- c(0.1, 0.3, 0.3, 0.6, 0.6, 1.0, 2.0, rep(3.0, 19))
+ped_doses   <- c(0.03, 0.1, 0.3, 0.3, 0.6, 0.6, 1.0, 2.0, rep(3.0, 18))
+
+make_escalation_events <- function(id, wt, doses_mg_kg, label) {
+  d_times <- (seq_along(doses_mg_kg) - 1) * 2 * wk_h
+  doses <- tibble::tibble(
+    id   = id,
+    time = d_times,
+    amt  = doses_mg_kg * wt,
+    dur  = inf_dur_h,
+    evid = 1L,
+    cmt  = "central",
+    WT   = wt,
+    FORM_OLIPUDASE_PROCESS1 = 0,
+    profile = label
+  )
+  offsets <- c(0, inf_dur_h, 6, 12, 24, 48, 96, 168, 240, 335.9)
+  obs_times <- sort(unique(c(0, as.vector(outer(d_times, offsets, "+")))))
+  obs_times <- obs_times[obs_times <= 52 * wk_h]
+  obs <- tibble::tibble(
+    id   = id,
+    time = obs_times,
+    amt  = NA_real_,
+    dur  = NA_real_,
+    evid = 0L,
+    cmt  = "central",
+    WT   = wt,
+    FORM_OLIPUDASE_PROCESS1 = 0,
+    profile = label
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+}
+
+ev_typical <- dplyr::bind_rows(
+  make_escalation_events(1L, 70, adult_doses, "Typical adult (70 kg)"),
+  make_escalation_events(2L, 25, ped_doses,   "Typical pediatric (25 kg)")
+)
+stopifnot(!anyDuplicated(unique(ev_typical[, c("id", "time", "evid")])))
+
+sim_typical <- rxode2::rxSolve(
+  mod_typical,
+  events = ev_typical,
+  keep = c("profile", "WT"),
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_typical$Cc),
+  all(sim_typical$Cc >= -1e-6 * max(sim_typical$Cc))
+)
+
+# Deterministic verification against the poster Simulations PK figure and conclusions:
+# 1. Maintenance (3.0 mg/kg) adult Cmax (~32 ug/mL) exceeds pediatric Cmax (~24 ug/mL).
+# 2. Both adult and pediatric Q2W maintenance troughs exceed the poster's lyso-SM IC50 (0.00838 ug/mL).
+typ_summary <- sim_typical |>
+  dplyr::filter(time >= 48 * wk_h) |>
+  dplyr::group_by(profile) |>
+  dplyr::summarise(
+    cmax_maint = max(Cc),
+    ctrough_wk52 = Cc[which.max(time)],
+    .groups = "drop"
+  )
+
+adult_cmax   <- typ_summary$cmax_maint[typ_summary$profile == "Typical adult (70 kg)"]
+ped_cmax     <- typ_summary$cmax_maint[typ_summary$profile == "Typical pediatric (25 kg)"]
+adult_trough <- typ_summary$ctrough_wk52[typ_summary$profile == "Typical adult (70 kg)"]
+ped_trough   <- typ_summary$ctrough_wk52[typ_summary$profile == "Typical pediatric (25 kg)"]
+
+stopifnot(
+  adult_cmax > 30 && adult_cmax < 35,
+  ped_cmax > 22 && ped_cmax < 27,
+  adult_cmax > ped_cmax,
+  adult_trough > 0.00838,
+  ped_trough > 0.00838
+)
+
+ggplot(sim_typical, aes(x = time / wk_h, y = pmax(Cc, 0), colour = profile)) +
+  geom_line(linewidth = 0.6) +
+  scale_colour_manual(values = c("Typical adult (70 kg)" = "black",
+                                 "Typical pediatric (25 kg)" = "red3")) +
+  scale_x_continuous(breaks = seq(0, 52, by = 4), limits = c(0, 52)) +
+  scale_y_continuous(breaks = seq(0, 35, by = 5), limits = c(0, 35)) +
+  labs(
+    x = "Time (week)",
+    y = "Plasma olipudase alfa (ug/mL)",
+    colour = NULL,
+    title = "Simulated 52-week Q2W dose-escalation PK profiles",
+    caption = "Replicates the poster Simulations PK figure (Tiraboschi 2022, PAGE 30 Abstr 9977) using 3.67 h IV infusions."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+At maintenance dosing (3.0 mg/kg Q2W), the typical 70 kg adult reaches a peak
+plasma concentration of `r sprintf("%.2f", adult_cmax)` ug/mL and a Week-52
+trough of `r sprintf("%.4f", adult_trough)` ug/mL, while the typical 25 kg
+pediatric patient reaches a peak of `r sprintf("%.2f", ped_cmax)` ug/mL and a
+Week-52 trough of `r sprintf("%.4f", ped_trough)` ug/mL. Both peak levels match
+the poster's Simulations PK panel (~32 ug/mL adult, ~24 ug/mL pediatric), and
+both troughs remain above the poster's reported plasma lyso-SM `IC50` of
+0.00838 mg/L (0.00838 ug/mL), reproducing the authors' main conclusion.
+
+# Virtual cohort and stochastic simulation
+
+Original individual patient data are not publicly available. To characterize
+between-subject variability, weight-based scaling, and the manufacturing-process
+covariate (`FORM_OLIPUDASE_PROCESS1`), we simulate three virtual arms of 100
+subjects each receiving a single 3.0 mg/kg IV infusion over 3.67 h followed for
+504 h (3 weeks) to characterize both the 2-week dosing interval and the terminal
+elimination phase:
+
+* Adult 3 mg/kg (`PROD = 0`): log-normal body weight centered at 63.9 kg (clamped to 45-100 kg), `FORM_OLIPUDASE_PROCESS1 = 0`.
+* Pediatric 3 mg/kg (`PROD = 0`): body weight sampled uniformly from 12 to 45 kg, `FORM_OLIPUDASE_PROCESS1 = 0`.
+* Adult 3 mg/kg (`PROD = 1`): log-normal body weight centered at 63.9 kg (clamped to 45-100 kg), `FORM_OLIPUDASE_PROCESS1 = 1`.
+
+```{r cohort}
+set.seed(20229977L)
+
+n_per_arm <- 100L
+obs_grid <- sort(unique(c(
+  0, 0.5, 1, 2, 3, inf_dur_h, 4, 5, 6, 8, 12, 18, 24,
+  36, 48, 72, 96, 120, 144, 168, 216, 264, 336, 408, 504
+)))
+
+make_cohort <- function(n, wt_vec, prod_val, trt_label, id_offset = 0L) {
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = wt_vec,
+    FORM_OLIPUDASE_PROCESS1 = prod_val,
+    treatment = trt_label
+  )
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0,
+      amt  = 3.0 * WT,
+      dur  = inf_dur_h,
+      evid = 1L,
+      cmt  = "central"
+    )
+  obs <- subj |>
+    tidyr::crossing(time = obs_grid) |>
+    dplyr::mutate(
+      amt  = NA_real_,
+      dur  = NA_real_,
+      evid = 0L,
+      cmt  = "central"
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+wt_adult_0 <- pmin(pmax(rlnorm(n_per_arm, meanlog = log(63.9), sdlog = 0.18), 45), 100)
+wt_ped_0   <- runif(n_per_arm, min = 12, max = 45)
+wt_adult_1 <- pmin(pmax(rlnorm(n_per_arm, meanlog = log(63.9), sdlog = 0.18), 45), 100)
+
+events <- dplyr::bind_rows(
+  make_cohort(n_per_arm, wt_adult_0, 0, "Adult 3 mg/kg (PROD=0)",     id_offset = 0L),
+  make_cohort(n_per_arm, wt_ped_0,   0, "Pediatric 3 mg/kg (PROD=0)", id_offset = n_per_arm),
+  make_cohort(n_per_arm, wt_adult_1, 1, "Adult 3 mg/kg (PROD=1)",     id_offset = 2L * n_per_arm)
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+```{r simulate, fig.width = 7.5, fig.height = 4}
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "WT", "FORM_OLIPUDASE_PROCESS1")
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+
+vpc_df <- sim |>
+  dplyr::filter(time >= 0.5) |>
+  dplyr::mutate(Cc_plot = pmax(Cc, 1e-6)) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc_plot, 0.05),
+    Q50 = quantile(Cc_plot, 0.50),
+    Q95 = quantile(Cc_plot, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_df, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "steelblue", alpha = 0.25) +
+  geom_line(colour = "steelblue4", linewidth = 0.8) +
+  geom_hline(yintercept = 0.00838, linetype = "dashed", colour = "grey35") +
+  facet_wrap(~treatment) +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)",
+    y = "Plasma olipudase alfa (ug/mL)",
+    title = "Simulated single-dose (3.0 mg/kg) PK profiles with 90% prediction interval",
+    caption = "Dashed horizontal line marks the poster's plasma lyso-SM IC50 (0.00838 ug/mL). 100 virtual subjects per arm."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+We evaluate single-dose noncompartmental exposure metrics (`Cmax`, `Tmax`,
+`AUClast`, `AUC0-inf`, and terminal `t1/2`) across the three virtual arms using
+`PKNCA`, and verify the exact `AUC0-inf = Dose / CL` identity on a deterministic
+typical adult (63.9 kg, `PROD = 0` and `PROD = 1`).
+
+```{r pknca}
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+
+sim_nca <- sim |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  auclast    = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_tbl <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "aucinf.obs", "half.life"))
+
+stopifnot(!anyNA(nca_tbl$PPORRES))
+
+nca_summary <- nca_tbl |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = median(PPORRES),
+    q05 = quantile(PPORRES, 0.05),
+    q95 = quantile(PPORRES, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    summary = sprintf("%.2f (%.2f-%.2f)", med, q05, q95)
+  ) |>
+  dplyr::select(treatment, PPTESTCD, summary) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = summary) |>
+  dplyr::select(treatment, cmax, tmax, auclast, aucinf.obs, half.life)
+
+nca_summary |>
+  dplyr::rename(
+    "Arm"                      = treatment,
+    "Cmax (ug/mL)"             = cmax,
+    "Tmax (h)"                 = tmax,
+    "AUClast (ug*h/mL)"        = auclast,
+    "AUC0-inf (ug*h/mL)"       = aucinf.obs,
+    "Terminal half-life (h)"   = half.life
+  ) |>
+  knitr::kable(
+    caption = "Simulated single-dose (3.0 mg/kg, 3.67 h IV infusion) PKNCA summary: median (5th-95th percentile), n = 100 per arm."
+  )
+```
+
+```{r auc-identity}
+# Deterministic check of AUC0-inf = Dose / CL at the reference weight (63.9 kg)
+# for both manufacturing processes (PROD = 0 and PROD = 1).
+ref_grid <- sort(unique(c(seq(0, 12, by = 0.25), seq(12, 72, by = 1), seq(72, 504, by = 6))))
+ev_ref <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, time = 0, amt = 3 * 63.9, dur = inf_dur_h, evid = 1L, cmt = "central",
+                 WT = 63.9, FORM_OLIPUDASE_PROCESS1 = 0, treatment = "Ref 63.9 kg (PROD=0)"),
+  tibble::tibble(id = 1L, time = ref_grid, amt = NA_real_, dur = NA_real_, evid = 0L, cmt = "central",
+                 WT = 63.9, FORM_OLIPUDASE_PROCESS1 = 0, treatment = "Ref 63.9 kg (PROD=0)"),
+  tibble::tibble(id = 2L, time = 0, amt = 3 * 63.9, dur = inf_dur_h, evid = 1L, cmt = "central",
+                 WT = 63.9, FORM_OLIPUDASE_PROCESS1 = 1, treatment = "Ref 63.9 kg (PROD=1)"),
+  tibble::tibble(id = 2L, time = ref_grid, amt = NA_real_, dur = NA_real_, evid = 0L, cmt = "central",
+                 WT = 63.9, FORM_OLIPUDASE_PROCESS1 = 1, treatment = "Ref 63.9 kg (PROD=1)")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_ref <- rxode2::rxSolve(
+  mod_typical,
+  events = ev_ref,
+  keep = c("treatment"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim_ref$Cc), all(sim_ref$Cc >= -1e-6 * max(sim_ref$Cc)))
+
+nca_ref <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(sim_ref |> dplyr::mutate(Cc = pmax(Cc, 0)),
+                     Cc ~ time | treatment + id, concu = "ug/mL", timeu = "h"),
+    PKNCA::PKNCAdose(ev_ref |> dplyr::filter(evid == 1L) |> dplyr::select(id, time, amt, treatment),
+                     amt ~ time | treatment + id, doseu = "mg"),
+    intervals = data.frame(start = 0, end = Inf, aucinf.obs = TRUE, cmax = TRUE, half.life = TRUE)
+  )
+)
+
+ref_auc <- as.data.frame(nca_ref$result) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::mutate(
+    expected_auc = ifelse(grepl("PROD=0", treatment), (3 * 63.9) / 0.303, (3 * 63.9) / (0.303 * 1.33)),
+    rel_err_pct  = 100 * (PPORRES - expected_auc) / expected_auc
+  )
+
+# Trapezoidal AUC0-inf on the dense numeric grid agrees with exact Dose/CL within 1%.
+stopifnot(all(abs(ref_auc$rel_err_pct) < 1.0))
+
+# Cohort-level trend checks (robust across thread counts and seeds):
+# 1. Pediatric patients have lower median AUC0-inf than adults under weight-based dosing
+#    because CL scales with exponent 0.545 < 1.
+# 2. PROD = 1 increases CL by 1.33-fold, lowering median adult AUC0-inf by ~25%.
+med_auc <- nca_tbl |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(med_auc = median(PPORRES), .groups = "drop")
+
+auc_ad0  <- med_auc$med_auc[med_auc$treatment == "Adult 3 mg/kg (PROD=0)"]
+auc_ped0 <- med_auc$med_auc[med_auc$treatment == "Pediatric 3 mg/kg (PROD=0)"]
+auc_ad1  <- med_auc$med_auc[med_auc$treatment == "Adult 3 mg/kg (PROD=1)"]
+
+stopifnot(
+  auc_ped0 < auc_ad0,
+  auc_ad1  < auc_ad0
+)
+```
+
+Neither the PAGE 30 abstract nor the poster tabulates numeric NCA values
+(`Cmax`, `AUC`, `t1/2`), so no published NCA comparison table is available.
+Instead, the validation above confirms: (1) exact recovery of the analytic
+`AUC0-inf = Dose / CL` identity (`r sprintf("%.2f%%", max(abs(ref_auc$rel_err_pct)))`
+maximum deviation across `PROD = 0` and `PROD = 1`), (2) reproduction of the
+poster's 52-week adult (~32 ug/mL) and pediatric (~24 ug/mL) maintenance Cmax
+peaks and above-`IC50` Q2W troughs, and (3) lower pediatric exposure relative to
+adults under mg/kg dosing (allometric CL exponent `0.545 < 1`), as stated in the
+poster Results and Conclusions.
+
+# Assumptions and deviations
+
+- **Conference abstract and poster source**: This extraction is based on the
+  PAGE 30 (2022) conference abstract (Abstr 9977) and its accompanying poster
+  PDF, which carry no DOI and no baseline demographic summary table (age, sex,
+  race/ethnicity, or weight ranges).
+- **Omitted partial PD sub-models (lyso-SM, spleen volume, DLco)**: The poster
+  additionally describes three sequential turnover PD models, which are not
+  packaged because essential baseline and covariate parameters are unprinted:
+  - *Plasma lyso-SM* (58 patients / 2,739 points; Type I indirect response,
+    `Tturn = 828 h`, `Effect of AGE on Tturn = -16.5` centered at `25.83 y`,
+    `Imax = 0.905`, `Effect of WT on Imax = -0.241` normalized to `60.5 kg`,
+    `IC50 = 0.00838 mg/L`, `Effect of WT on IC50 = 2.6`, IIV `omega^2`
+    `0.234 / 0.14 / 2.43`, proportional residual `0.035 (18.7%)` and additive
+    residual `48 (ng/mL)^2`): baseline `lyso-SM(0)` is unprinted, the functional
+    form and reference weight for `Effect of WT on IC50 = 2.6` are omitted from
+    the table footnotes, and the diagram prints `EFF(0) = 0` whereas
+    `EFF = 1 - Imax * C / (IC50 + C)` equals `1` at `C = 0`.
+  - *Spleen volume* (54 patients / 274 points; Type III indirect response with
+    power stimulation `EFF = [lyso-SM]^alpha`, `Tturn = 3808 h`, `alpha = 0.456`,
+    IIV `omega^2` `0.221 / 0.0322`, proportional residual `0.00778 (8.82%)`):
+    baseline spleen volume `SV(0)` and upstream `lyso-SM(0)` are unprinted.
+  - *DLco* (46 patients / 222 points; Type IV indirect response, `Kin = 0.00693
+    (% predict DLco)/h`, `alpha = 0.264`, `Baseline = 49.7 % predict DLco`, IIV
+    `omega^2` `alpha = 0.202`, `Baseline = 0.0586`, `Kin = 1.26`, off-diagonal
+    `etaBaseline-etaalpha = -0.103`, proportional residual `0.00426 (6.53%)`):
+    upstream `lyso-SM(0)` is unprinted; the diagram equation prints
+    `kin = kout * DLco(0) / (1 + EFF(0))` whereas steady state of
+    `d(DLco)/dt = kin - kout * (1 + EFF) * DLco` requires
+    `kin = kout * (1 + EFF(0)) * DLco(0)`; and the abstract describes a linear
+    stimulation function of lyso-SM while the poster text and diagram specify a
+    power function `[lyso-SM]^alpha`.
+- **PK `etaCL-etaV1` off-diagonal (`0.0393`, RSE 24.2%)**: The poster table
+  labels this row "Correlation etaCL-etaV1", but with `n = 69` patients a true
+  correlation of `0.0393` would have a sampling RSE exceeding 300%. Interpreting
+  `0.0393` as the NONMEM `$OMEGA BLOCK(2)` covariance yields a positive-definite
+  block with implied correlation r = 0.0393 / sqrt(0.0409 * 0.0567) = 0.816
+  and matches the reported RSE of `24.2%` (comparable to `omega^2 CL` RSE
+  `22.7%` and `omega^2 V1` RSE `23.2%`). The same pattern appears in the
+  poster's DLco table (`Correlation etaBaseline-etaalpha = -0.103`, RSE
+  `27.4%`, implied r = -0.947). The maintainers encoded `0.0393` as the
+  covariance in `etalcl + etalvc ~ c(0.0409, 0.0393, 0.0567)`.
+- **PK proportional residual error (`0.0409 (20.4%)`, RSE 22.7%)**: In the
+  poster's PK parameter table, the proportional residual variability row
+  (`0.0409 (20.4%)`, RSE `22.7%`) duplicates the `omega^2 CL` row verbatim,
+  including `20.4% = sqrt(exp(0.0409) - 1)` (the log-normal CV formula, whereas
+  all three PD proportional residual rows use `sqrt(sigma^2)`: `0.035 -> 18.7%`,
+  `0.00778 -> 8.82%`, `0.00426 -> 6.53%`) and an RSE (`22.7%`) far larger than
+  expected for 3,079 observations. This appears to be a copy-paste typographical
+  error in the poster; rather than inventing a replacement value or suppressing
+  residual error, the printed variance is transcribed as
+  `propSd = sqrt(0.0409) = 0.2022`.
+- **Manufacturing process indicator (`FORM_OLIPUDASE_PROCESS1`)**: The poster
+  defines `PROD` only as "the manufacturing process (0 or 1)" without naming the
+  two processes. Setting `FORM_OLIPUDASE_PROCESS1 = 0` reproduces the poster's
+  typical adult and pediatric PK curves.
+- **Infusion duration and virtual cohort assumptions**: The poster does not
+  print the IV infusion duration or the exact adult/pediatric weights used in
+  its Simulations panel. The vignette uses 3.67 h IV infusions (with typical
+  weights of 70 kg adult and 25 kg pediatric) and holds individual weights
+  constant within each simulation (`covsInterpolation = "locf"`).

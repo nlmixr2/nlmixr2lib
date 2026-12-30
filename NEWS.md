@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Tiraboschi 2022 olipudase alfa ([PAGE 30 Abstr 9977](https://www.page-meeting.org/?abstract=9977)) -- adult and pediatric patients with acid sphingomyelinase deficiency (ASMD).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
