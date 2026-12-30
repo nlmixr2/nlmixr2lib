@@ -1,0 +1,24 @@
+names:
+- CP_ZILEUTON_UGML
+type: continuous
+scope: specific
+units: ug/mL
+description: Instantaneous plasma concentration of zileuton (racemic, total drug)
+  supplied directly as a time-varying covariate column rather than computed from a
+  coupled PK model. Used in PD-only concentration-effect models of the 5-lipoxygenase
+  inhibitor, such as the direct sigmoid Imax model of ex vivo LTB4 biosynthesis inhibition.
+source_aliases:
+- alias: C
+  note: '`C` -- zileuton plasma concentration at the time of the inhibition measurement
+    in the sponsor''s NONMEM LTB4 analyses summarised in the FDA NDA 020471 review.'
+  from: bullet
+example_models:
+- FDA_1996_zileuton_ltb4_hv.R
+- FDA_1996_zileuton_ltb4_m90460.R
+- FDA_1996_zileuton_ltb4_m91685.R
+notes: 'Reference: enters as `imax * C^hill / (ic50^hill + C^hill)` with IC50 about
+  0.43-0.47 ug/mL. Typical concentrations after 600 mg qid are about 1-4 ug/mL. Set
+  to 0 when no drug is present (the inhibition term is then 0). Specific scope; zileuton-specific.'
+gloss: canonical for instantaneous zileuton plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

@@ -2,6 +2,8 @@
 
 # development version
 
+- Add FDA 1996 (NDA 020471 ORIG-1) zileuton population PK and ex vivo LTB4-inhibition models (`FDA_1996_zileuton_hv`, `FDA_1996_zileuton_m90460`, `FDA_1996_zileuton_ltb4_hv`, `FDA_1996_zileuton_ltb4_m90460`, `FDA_1996_zileuton_ltb4_m91685`; [Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/97/020471Orig1s000rev.pdf)) -- healthy adult men and adults with moderate asthma.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

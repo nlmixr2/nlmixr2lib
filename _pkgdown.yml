@@ -16714,6 +16714,16 @@ navbar:
         href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "Zilebesiran rat (Wu 2026)"
         href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Zileuton hv (FDA 1996)"
+        href: articles/FDA_1996_zileuton.html
+      - text: "Zileuton ltb4 hv (FDA 1996)"
+        href: articles/FDA_1996_zileuton.html
+      - text: "Zileuton ltb4 m90460 (FDA 1996)"
+        href: articles/FDA_1996_zileuton.html
+      - text: "Zileuton ltb4 m91685 (FDA 1996)"
+        href: articles/FDA_1996_zileuton.html
+      - text: "Zileuton m90460 (FDA 1996)"
+        href: articles/FDA_1996_zileuton.html
       - text: "ZincNitrate mouse pbpk (Chen 2015)"
         href: articles/Chen_2015_zincOxideNanoparticles.html
       - text: "ZincOxideNanoparticle10nm mouse pbpk (Chen 2015)"
@@ -18069,6 +18079,7 @@ articles:
   - articles/FDA_1996_olanzapine
   - articles/FDA_1996_remifentanil
   - articles/FDA_1996_ropivacaine_bupivacaine
+  - articles/FDA_1996_zileuton
   - articles/FDA_2000_sumatriptan
   - articles/FDA_2001_sodiumFerricGluconate
   - articles/FDA_2002_estradiol

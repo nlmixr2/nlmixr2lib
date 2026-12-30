@@ -1,0 +1,21 @@
+names:
+- ltb4_inhibition
+role: Percent (nominally 0-100) inhibition of calcium-ionophore-stimulated leukotriene
+  B4 (LTB4) biosynthesis measured ex vivo in a whole-blood sample, relative to the
+  subject's own pre-dose stimulated sample, used as the PD output of 5-lipoxygenase
+  inhibitor concentration-effect models.
+source_aliases:
+- alias: ltb4_inhibition
+  note: '`%I`, `I%`, `percent inhibition of LTB4 biosynthesis` -- translate to `ltb4_inhibition`.'
+  from: header
+example_models:
+- FDA_1996_zileuton_ltb4_hv.R
+- FDA_1996_zileuton_ltb4_m90460.R
+- FDA_1996_zileuton_ltb4_m91685.R
+notes: 'Spelled out rather than abbreviated, following the other `<target>_inhibition`
+  outputs (`hydroxyapatite_inhibition`, `olfaction_inhibition`, `viral_inhibition`);
+  LTB4 keeps its standard analyte symbol. An ex vivo assay readout of the drug''s
+  enzyme inhibition, distinct from a measured LTB4 concentration or from an in vivo
+  clinical endpoint such as FEV1.'
+gloss: canonical ex vivo LTB4 biosynthesis inhibition PD output
+section: Paper-specific PD-endpoint output states
