@@ -23,6 +23,8 @@ Stein_2019_Tisagenlecleucel <- function() {
     # equals the base model and exposes no covariate columns.
   )
 
+  paper_specific_parameters <- c("lfb")
+
   population <- list(
     n_subjects = 90,
     n_studies = 2,

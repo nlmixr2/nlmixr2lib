@@ -1,0 +1,39 @@
+names:
+- logithaz0
+- logithazstep_prl1
+- logithazstep_prl2
+- logithazstep_prl3
+- logithazstep_prl4
+- logithazstep_t3
+- logithazstep_t4
+- logithazstep_t5
+- logithazstep_t6
+- logithazstep_t7
+type: paper-named-param
+role: In a discrete-time survival (dropout, remedication) model observed at design
+  times `t`, the conditional probability of the event in the interval after `t` among
+  subjects still at risk is `h(t) = expit(logithaz0 + sum_{j <= m} logithazstep_<score><j>
+  + sum_{t* < s <= t} logithazstep_t<s> + etalogithaz0)`. `logithaz0` is the logit
+  hazard at the earliest at-risk time `t*` with the score at its lowest grade; `logithazstep_<score><m>`
+  steps the logit hazard from grade `m - 1` to grade `m` of the ordinal score the
+  hazard depends on, and `logithazstep_t<s>` steps it from design time `s - 1` to
+  `s` (in the model's time unit). Kept on the logit scale in `ini()` and `model()`;
+  the IIV on the intercept is `etalogithaz0`.
+source_aliases:
+- alias: gamma_1m
+  note: '`gamma_1m` (`m = 0..4`; `gamma_10` maps to `logithaz0`) and `gamma_2t` (`t
+    = 3..7`) -- Sheiner 1994 Eq. A2 and Technical Appendix section 6; `eta_T` maps
+    to `etalogithaz0`.'
+  from: bullet
+example_models: Sheiner_1994_bromfenac.R
+notes: Ratified by the maintainers 2026-12-24. The score token mirrors the score-suffixed
+  threshold families (`probite0_<score>` / `probitstep<m>_<score>`), and the numeral
+  indexing a grade or a design hour is its meaning, as in `logitstep<m>`. Store the
+  increments the source prints, not running sums. A logit of a per-interval PROBABILITY,
+  so it is distinct from a continuous-time hazard RATE integrated into a `cumhaz_*`
+  state (a TTE model), and from the binary logistic intercept `logite0` of a single-occasion
+  exposure-response model. Increments the source drops as not significant are kept
+  as `fixed(0)`. Extend with `logithazstep_<score><m>` / `logithazstep_t<s>` for other
+  scores and grids.
+gloss: canonical intercept and step increments of a discrete-time logit hazard
+section: Paper-named mechanistic parameters

@@ -56,7 +56,7 @@ The table below collects them in one place.
 | `lq` (Q/F at 70 kg) | 4.808 L/h | Table 4 Q = 1.10 L/h at 9.8 kg, exponent 0.75; 1.10 x (70/9.8)^0.75 = 4.808 |
 | `lka` | 2.29 1/h | Table 4 first-order absorption rate constant Ka |
 | `lmtt` | 0.104 h (= 6.24 min) | Table 4 mean absorption transit time MTT |
-| `lnn` | 11.9 | Table 4 number of absorption transit compartments NN |
+| `lntr` | 11.9 | Table 4 number of absorption transit compartments NN |
 | `e_wt_cl_q` | 0.75 | Section 2.4 (allometric exponent fixed on disposition clearances) |
 | `e_wt_vc_vp` | 1 | Section 2.4 (allometric exponent fixed on volumes) |
 | `pmage50_mat` | 8.10 months | Table 4 PMAGE_50 |

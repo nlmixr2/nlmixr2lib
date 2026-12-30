@@ -1,0 +1,24 @@
+names:
+- AGE_GE65
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is aged 65 years or older at baseline, 0 = subject is younger
+  than 65 years. Time-fixed at study entry per subject. Used when the source paper
+  reports an age effect as a threshold indicator (>= 65 y vs < 65 y) rather than as
+  a continuous covariate on `AGE`.
+reference_category: 0 (< 65 years).
+example_models:
+- Neant_2023_covid19_news2.R
+- Neant_2023_covid19_news2_highvl.R
+- Neant_2023_covid19_news2_lowvl.R
+- Neant_2023_covid19_news2_soc.R
+- Tanigawara_2013_sitafloxacin.R
+- Lin_2026_ciprofol.R
+notes: 'The `GE` sibling of `AGE_GT65`, pre-named in the `AGE_GE70` and `AGE_GT65`
+  Notes. The spelling is load-bearing: a subject aged exactly 65 years is in the indicator
+  group here but in the reference group under `AGE_GT65`. Neant 2023 writes the band
+  as ''<65'' versus ''>=65'' in Table 1 and Table 2, so `AGE_GE65` is the match. The
+  underlying continuous `AGE` may still be recorded alongside for downstream re-derivation.'
+gloss: canonical for age >= 65 years indicator
+section: Demographics

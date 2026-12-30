@@ -1,0 +1,16 @@
+names:
+- STUDY_S65487_EXT001
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject from S65487 study EXT 001, the phase 0 single 0.1 mg IV microdose
+  study in healthy volunteers (EudraCT 2018-001117-33); 0 = the therapeutic-dose studies
+  002 and 003. Subject-level (time-fixed).
+reference_category: 0 (therapeutic-dose studies 002 / 003).
+example_models: Burlot_2026_S65487_microdose_pk.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family. In the source
+  the study, the dose level, the population (healthy vs patients) and the bioanalytical
+  assay (LLOQ 0.001 vs 5 ug/L) all coincide; Burlot 2026 ties the separate error models
+  to the assays. The indicator selects residual error only and acts on no PK parameter.
+gloss: canonical for the S65487 phase 0 microdose study EXT 001 indicator
+section: Formulation / assay / study

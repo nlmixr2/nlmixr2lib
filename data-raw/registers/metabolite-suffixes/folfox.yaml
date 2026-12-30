@@ -1,0 +1,19 @@
+names:
+- folfox
+role: FOLFOX (folinic acid + 5-fluorouracil + oxaliplatin) suffix for combination
+  models that treat the whole chemotherapy regimen as ONE pharmacokinetic agent with
+  a single dose amount and a single set of rate constants (`central_folfox`, `peripheral1_folfox`,
+  `Cc_folfox`, `lk12_folfox`, `lk21_folfox`, `lkel_folfox`, drug-effect `kkill_folfox`).
+source_aliases:
+- alias: F
+  note: '`F` prefix (`Fk12`, `Fk21`, `Fke`), `I2`, `D2` -- Sturrock 2018 notation.'
+  from: bullet
+example_models:
+- Sturrock_2018_bevacizumab_folfox_ts1.R
+- Sturrock_2018_bevacizumab_folfox_ts2.R
+notes: A regimen acronym, not an INN; use it only when the source lumps the regimen's
+  constituents into one agent. A model that carries 5-fluorouracil or oxaliplatin
+  as separate species uses the constituent suffixes (`5fu`, or an `oxaliplatin` drug
+  suffix) instead.
+gloss: canonical FOLFOX regimen sibling-drug suffix
+section: K-PD virtual drug compartments

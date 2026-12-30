@@ -1,0 +1,28 @@
+names:
+- CP_M20_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous **total** plasma concentration of M20 (LSN3106729), the
+  largest-contributing pharmacologically active abemaciclib metabolite, supplied directly
+  as a time-varying covariate column. Free driving concentration is `CP_M20_NGML *
+  fu_m20` in-model.
+source_aliases:
+- alias: M20
+  note: '`M20` (Zhang 2025 Table 1 column header and throughout the Methods) -- used
+    in `Zhang_2025_abemaciclib_qsp.R`.'
+  from: bullet
+example_models: Zhang_2025_abemaciclib_qsp.R
+notes: 'Reference: enters the same association limb as `CP_ABE_NGML`, with M20''s
+  own Kd (1.5 nM for CDK4, 1.9 nM for CDK6), fraction unbound (0.030) and CSF-to-plasma
+  ratio (0.91). Set to 0 to study the parent alone. Reference value observed: Zhang
+  2025 Introduction (ref 14) reports M20 as contributing 26% of the total plasma mass
+  in vivo, twice M2''s share and five times M18''s. Specific scope; plasma matrix
+  only (see `CP_ABE_NGML`). M20 combines the largest plasma mass share (26%) with
+  a high CSF-to-plasma ratio (0.91) and a CDK6 affinity roughly 4x the parent''s (Kd
+  1.9 vs 8.2 nM), so it is the dominant contributor to CSF CDK6 occupancy in the founding
+  model -- a simulation that omits it will substantially understate the intracranial
+  engagement the paper reports.'
+gloss: canonical for instantaneous abemaciclib metabolite M20 plasma concentration
+  as a time-varying target-engagement driver
+section: Drug exposure metrics

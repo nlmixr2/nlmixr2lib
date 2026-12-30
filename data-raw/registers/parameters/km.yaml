@@ -1,0 +1,18 @@
+names:
+- km
+type: bare-pk
+role: Bare counterpart of `lkm`, on the linear scale. Pairs with `vmax`; `km_<process>`
+  and `km_<enzyme>` name one of several constants.
+source_aliases:
+- alias: Km
+  note: '`Km`, `KM`.'
+  from: header
+- alias: KM
+  note: '`Km`, `KM`.'
+  from: header
+example_models:
+- Kovalenko_2016_dupilumab_ddmore.R
+- Guiastrennec_2016_gastric_emptying.R
+- Guiastrennec_2018_bile_acids.R
+gloss: canonical bare Michaelis-Menten constant
+section: Bare structural PK parameters

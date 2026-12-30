@@ -1,0 +1,35 @@
+names:
+- AE_DIARRHEA
+type: binary
+scope: general
+units: (binary)
+description: 1 = participant is experiencing treatment-emergent diarrhea at the time
+  of the record; 0 = no diarrhea. Diarrhea shortens gastrointestinal transit time
+  and reduces the window available for absorption, so it typically enters oral popPK
+  models as a negative effect on bioavailability or a positive effect on the absorption
+  rate constant.
+reference_category: 0 (no diarrhea).
+source_aliases:
+- alias: Diar
+  note: '`Diar` -- used in `Darwish_2025a_trofinetide.R` and `Darwish_2025b_trofinetide.R`
+    (Darwish 2025 Results, definition of the `Diar_I` indicator variable in the typical-value
+    equation for F1; the paper explicitly describes it as a *time-varying* indicator).'
+  from: bullet
+- alias: DIAR
+  note: '`DIAR` -- the all-caps form used in the Darwish 2025 Fig. 5 forest-plot panel
+    labels.'
+  from: bullet
+example_models:
+- Darwish_2025a_trofinetide.R
+- Darwish_2025b_trofinetide.R
+- Chigutsa_2020_abemaciclib.R
+- Chigutsa_2020_abemaciclib_updated.R
+- Boonsathorn_2019_posaconazole.R
+notes: Founding member of the `AE_<EVENT>` family. Carry the flag per dose record
+  when the source models it as time-varying (the Darwish 2025 form) and per subject
+  only when the source collapses it to an ever-experienced flag; state which in the
+  per-model `notes`. Distinct from `DIS_UC`, `DIS_DUOD_ULCER`, and the other gastrointestinal
+  `DIS_*` entries, which denote a pre-existing gastrointestinal disease rather than
+  a treatment-emergent event.
+gloss: canonical for concurrent treatment-emergent diarrhea indicator
+section: Treatment-emergent adverse-event indicators

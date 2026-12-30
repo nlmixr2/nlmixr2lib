@@ -1,0 +1,13 @@
+names:
+- TRTPH_SR_IV
+type: binary
+scope: general
+units: (binary)
+description: 1 = the record falls within protocol IV of the standard-risk arm of the
+  DCOG ALL-11 protocol (dexamethasone and vincristine plus a single individualized
+  PEGasparaginase dose at day 1); 0 = any other phase. Member of the `TRTPH_<phase>`
+  family described above.
+reference_category: 0, with all other `TRTPH_` indicators 0 = protocol 1A induction.
+example_models: Kloos_2021_pegasparaginase.R
+gloss: canonical for DCOG ALL-11 standard-risk-group protocol IV treatment-phase indicator
+section: Disease / treatment history

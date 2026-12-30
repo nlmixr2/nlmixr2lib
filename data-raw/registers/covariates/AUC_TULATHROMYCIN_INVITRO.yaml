@@ -1,0 +1,26 @@
+names:
+- AUC_TULATHROMYCIN_INVITRO
+type: continuous
+scope: specific
+units: h*ug/mL
+description: Tulathromycin area under the medium concentration-time curve from 0 to
+  168 h after a single dose in a peristaltic pump in-vitro dynamic model, the numerator
+  of the AUC168h/MIC99 index
+example_models: Wang_2024_tulathromycin_aucmic.R
+notes: 'Reference: continuous; the reference is read from the model equations Wang
+  2024 measured the pump concentrations by HPLC-MS/MS at 0-168 h after adding 0.7-44.8
+  ug/mL to both chambers once, and computed AUC168h non-compartmentally in WinNonlin
+  (Table 1: 57.68 to 3489.91 h*ug/mL). Dividing each Table 1 mean by 1.4 ug/mL reproduces
+  the Table 2 AUC168h/MIC99 column to within rounding, e.g. 57.68 / 1.4 = 41.20 h.
+  Set to 0 for the drug-free control so the sigmoid term vanishes and the prediction
+  equals e0. Distinct from `AUC_TULATHROMYCIN` (24 h ex vivo serum, Zhao 2018) and
+  `AUC_TULA` (ex vivo incubation-window AUC, Zhou 2017 / 2017b): those carry a static
+  sample concentration times an incubation time, whereas this carries the integral
+  of a measured, declining pump concentration, so a serum or ex vivo AUC must not
+  be supplied here. Follows the `AUCMIC_TYLO` rule for the absolute-AUC-plus-`mic`
+  form: Wang 2024 reports the strain''s MIC99 (1.4 ug/mL), and dividing its Table
+  1 AUC168h by that value reproduces every Table 2 AUC168h/MIC99 value. The Cmax twin
+  is `CMAX_TULATHROMYCIN_INVITRO`.'
+gloss: canonical for tulathromycin area under the medium concentration-time curve
+  from 0 to 168 h after a single
+section: Drug exposure metrics

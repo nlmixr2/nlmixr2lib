@@ -1,0 +1,26 @@
+names:
+- BODYTEMP_CFB
+type: continuous
+scope: general
+units: degC
+description: Signed change in the subject's body temperature from their own pre-treatment
+  baseline, `BODYTEMP_CFB = BODYTEMP(t) - BODYTEMP(baseline)`. Time-varying. Negative
+  values are defervescence. Used as an adjustment regressor for the recovery-from-fever
+  component of vital-sign and ECG changes in acute febrile illness, separating it
+  from the drug effect.
+example_models:
+- Chan_2023_amodiaquine_hr.R
+- Chan_2023_amodiaquine_QTcS.R
+- Chan_2023_amodiaquine_QTcF.R
+- Chan_2023_amodiaquine_QTcB.R
+- Chan_2023_amodiaquine_QRS.R
+- Chan_2023_amodiaquine_PR.R
+notes: 'Reference: entered uncentred as a linear term; `BODYTEMP_CFB = 0` (no change
+  from baseline) is the anchor at which the model intercept is defined. Distinct from
+  `BODYTEMP`, the absolute temperature, and from `BODYTEMP_FEBRILE`, the dichotomised
+  fever indicator. Named with the `_CFB` (change from baseline) suffix rather than
+  the `_DELTA` suffix because `RR_DELTA` already gives `_DELTA` a placebo-adjusted
+  (double-delta) meaning on the same ECG regressors; see `RR_CFB`. In Chan 2023 axillary
+  readings were standardised by adding 0.5 degC before differencing.'
+gloss: canonical for change in body temperature from the pre-treatment baseline
+section: Vital signs

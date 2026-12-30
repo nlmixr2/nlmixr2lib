@@ -14,6 +14,8 @@ Takita_2021_coproporphyrin_I_liverSynthesis_pbpk <- function() {
   vignette <- "Takita_2021_coproporphyrin_I"
   units <- list(time = "h", dosing = "none", concentration = "nmol/L")
 
+  paper_specific_parameters <- c("lki")
+
   compartmentData <- list(
     central = list(analyte = "coproporphyrin I", units = "nmol", specimen = "whole blood", verified = TRUE),
     is_liver = list(analyte = "coproporphyrin I", units = "nmol", specimen = "whole blood", verified = TRUE),
@@ -105,14 +107,14 @@ Takita_2021_coproporphyrin_I_liverSynthesis_pbpk <- function() {
 
     # Fixed system and CPI-specific parameters -- deposited control stream
     # $PK block (as-run values), cross-checked against Table S4.
-    qh <- fixed(92.7); label("Hepatic blood flow QH (L/h)") # control stream QH = 92.7; Table S4 92.7 L/h
+    q_liver <- fixed(92.7); label("Hepatic blood flow QH (L/h)") # control stream QH = 92.7; Table S4 92.7 L/h
     v_liver <- fixed(1.6); label("Total liver volume (L)") # control stream VL = 1.6
-    f_vas_liver <- fixed(0.115); label("Fraction of liver volume that is liver vascular space (fraction)") # control stream VLB = VL*0.115 = 0.184 L (Table S4 V_LB = 0.184 L); VLT = VL*(1-0.115) = 1.416 L
+    fvasc_liver <- fixed(0.115); label("Fraction of liver volume that is liver vascular space (fraction)") # control stream VLB = VL*0.115 = 0.184 L (Table S4 V_LB = 0.184 L); VLT = VL*(1-0.115) = 1.416 L
     hepatocellularity <- fixed(120); label("Hepatocellularity; per g liver (10^6 cells/g)") # Methods: 120 x 10^6 cells/g of liver; control stream NHEPS = VLT*1000*120
     ps_dif_invitro <- fixed(0.76); label("In-vitro passive hepatic clearance CLpassive,u (uL/min/10^6 cells)") # Table S2 / Table S4 = 0.76; control stream CLPASS = 0.76
     fu_liver_cell <- fixed(0.19); label("Fraction unbound in liver tissue fuLT (fraction)") # Table S2 fu,cell = 0.19; Table S4; control stream FULT = 0.19
-    fup <- fixed(0.069); label("Fraction unbound in plasma fu,p (fraction)") # Results: fu,p = 0.069; Table S4; control stream FUP = 0.069
-    bp <- fixed(0.63); label("CPI blood-to-plasma ratio (unitless)") # control stream BP = 0.63; Table S4 B:P = 0.628
+    fu <- fixed(0.069); label("Fraction unbound in plasma fu,p (fraction)") # Results: fu,p = 0.069; Table S4; control stream FUP = 0.069
+    bpr <- fixed(0.63); label("CPI blood-to-plasma ratio (unitless)") # control stream BP = 0.63; Table S4 B:P = 0.628
     fl_syn <- fixed(1); label("Fraction of ksyn released into liver tissue FLsyn (fraction)") # Table 2 column 'kSYN in liver (FLsyn = 1)'; Eqs. 12-13
 
     # BSV and BOV -- Table 2 '%' columns converted with omega^2 = log(1 + CV^2)
@@ -152,10 +154,10 @@ Takita_2021_coproporphyrin_I_liverSynthesis_pbpk <- function() {
 
     # Liver volumes and in-vitro-to-in-vivo scaling of passive clearance:
     # uL/min/10^6 cells x 10^6 cells/g x g liver tissue (1 g/mL) x 60e-6 -> L/h
-    v_is_liver <- v_liver * f_vas_liver
-    v_int_liver <- v_liver * (1 - f_vas_liver)
+    v_is_liver <- v_liver * fvasc_liver
+    v_int_liver <- v_liver * (1 - fvasc_liver)
     ps_dif <- ps_dif_invitro * hepatocellularity * v_int_liver * 1000 * 60 / 1e6
-    fub <- fup / bp
+    fub <- fu / bpr
 
     # Competitive rifampicin inhibition of active uptake (Eqs. 6-7)
     ps_act_eff <- ps_act_inf / (1 + CP_RIF_UM / ki)
@@ -165,9 +167,9 @@ Takita_2021_coproporphyrin_I_liverSynthesis_pbpk <- function() {
     clint_ss <- (ps_dif + ps_act_inf) * cl_bile / (ps_dif + cl_bile)
     a_ss <- fub * clint_ss
     g_ss <- ps_dif * fl_syn * ksyn / (ps_dif + cl_bile)
-    c_blood_ss <- ((1 - fl_syn) * ksyn + qh * g_ss / (qh + a_ss)) /
-      (cl_renal + qh * a_ss / (qh + a_ss))
-    c_is_ss <- (qh * c_blood_ss + g_ss) / (qh + a_ss)
+    c_blood_ss <- ((1 - fl_syn) * ksyn + q_liver * g_ss / (q_liver + a_ss)) /
+      (cl_renal + q_liver * a_ss / (q_liver + a_ss))
+    c_is_ss <- (q_liver * c_blood_ss + g_ss) / (q_liver + a_ss)
     c_int_ss <- (fub * (ps_dif + ps_act_inf) * c_is_ss + fl_syn * ksyn) /
       (fu_liver_cell * (ps_dif + cl_bile))
     central(0) <- c_blood_ss * vc
@@ -179,8 +181,8 @@ Takita_2021_coproporphyrin_I_liverSynthesis_pbpk <- function() {
     c_int_liver <- int_liver / v_int_liver
 
     # Eqs. 1-5 (6-7 with inhibition; 12-13 with FLsyn), written on amounts
-    d/dt(central) <- (1 - fl_syn) * ksyn - cl_renal * c_blood + qh * (c_is_liver - c_blood)
-    d/dt(is_liver) <- qh * (c_blood - c_is_liver) +
+    d/dt(central) <- (1 - fl_syn) * ksyn - cl_renal * c_blood + q_liver * (c_is_liver - c_blood)
+    d/dt(is_liver) <- q_liver * (c_blood - c_is_liver) +
       ps_dif * (fu_liver_cell * c_int_liver - fub * c_is_liver) -
       ps_act_eff * fub * c_is_liver
     d/dt(int_liver) <- fl_syn * ksyn +
@@ -192,7 +194,7 @@ Takita_2021_coproporphyrin_I_liverSynthesis_pbpk <- function() {
 
     # Outputs: plasma CPI (nmol/L) and urine CPI amount (nmol) since the
     # last reset of the urine compartment (one collection interval)
-    Cc <- c_blood / bp
+    Cc <- c_blood / bpr
     Ucpi <- urine
 
     Cc ~ add(addSd) + prop(propSd)

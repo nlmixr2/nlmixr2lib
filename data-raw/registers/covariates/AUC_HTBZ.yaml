@@ -1,0 +1,38 @@
+names:
+- AUC_HTBZ
+type: continuous
+scope: specific
+units: ng*h/mL
+description: 'Area under the plasma concentration-time curve of [+]-alpha-dihydrotetrabenazine
+  ([+]-alpha-HTBZ, NBI-98782) over the once-daily 24 h dosing interval at steady state.
+  [+]-alpha-HTBZ is the sole active metabolite of the prodrug valbenazine and carries
+  essentially all of the VMAT2-inhibitory activity, so it -- not the parent -- is
+  the exposure driver of valbenazine exposure-response models. Supplied per observation
+  record as a data column; 0 for placebo-arm records, which makes any Emax term in
+  it vanish exactly. Units: Must be in the same units as the model''s EC50 so the
+  Emax term is dimensionless. Document per-model via `covariateData[[AUC_HTBZ]]$units`.'
+example_models: Nguyen_2025_valbenazine_tmc.R
+notes: 'Reference: enters via the direct Emax form `emax * AUC_HTBZ / (ec50 + AUC_HTBZ)`.
+  Reference values observed: EC50 = exp(7.50) = 1808 ng*h/mL (Nguyen 2025 Table 3
+  theta 6, printed back-transformed as 1820). Nguyen 2025 Table 2 gives the Huntington''s-disease
+  cohort median (5th; 95th percentile) values as 176 (107; 328), 402 (244; 749), 657
+  (399; 1225) and 931 (566; 1736) ng*h/mL at valbenazine 20, 40, 60 and 80 mg once
+  daily; the E-R simulations explored 0-3000 ng*h/mL. Specific scope because the column
+  meaning is tied to this metabolite and to the q24h steady-state AUC convention.
+  Member of the `AUC_<DRUG>` family (`AUC_CARBO`, `AUC_GEM`, `AUC_GCV`, `AUC_PAZO`,
+  `AUC_RTV`, `AUC_VERUB`, `AUC_ADU`, `AUC_DON`, `AUC_GAN`, `AUC_LEC`, `AUC_IBRU`,
+  `AUC_LCM`, `AUC_CBZ`, `AUC_AMPH`, `AUC_LEN`, `AUC_EMPA`); `AUC_LEN` is the closest
+  structural analogue, likewise a per-interval steady-state AUC carried out of an
+  upstream population PK run into a downstream PD run as a data column. Named for
+  the METABOLITE rather than for the administered drug (contrast `AUC_LEN`, `AUC_EMPA`)
+  because the parent valbenazine exposure is explicitly NOT the driver -- Nguyen 2025
+  selected the metabolite AUC, and a future valbenazine model driven by parent exposure
+  would need a separate `AUC_VBZ` sibling. Companion to the `htbz` metabolite suffix
+  registered in `compartment-names.md`; the upstream model that generates this column
+  is `modellib(''Nguyen_2025_valbenazine'')`. A future model using a different [+]-alpha-HTBZ
+  exposure metric (Cmax, Cmin, Cavg -- all three are tabulated in Nguyen 2025 Table
+  2 and gave consistent E-R profiles) should register a parallel canonical rather
+  than overload `AUC_HTBZ`.'
+gloss: canonical for daily AUC of the valbenazine metabolite [+]-alpha-HTBZ at steady
+  state
+section: Receptor-binding ligand selection and pharmacological-chain inputs

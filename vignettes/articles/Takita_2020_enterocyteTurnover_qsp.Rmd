@@ -81,8 +81,8 @@ rounded values in Supplementary Table S1.
 | `s_basal` | 72163.74334 cm^2 | `NEWE_ODE.m`; Table S1 7.2e4 cm^2 |
 | `v_ent_total` | 0.233118743 L | `NEWE_ODE.m`; Table S2 0.23 L (0.0023 L per cell, Table S1) |
 | `v_propria` | 0.564698713 L | `NEWE_ODE.m`; Table S1 0.56 L |
-| `q_villi`, `q_pv`, `q_ha` | 18, 68, 22 L/h | Table S1; `NEWE_ODE.m` |
-| `v_liver`, `clh`, `v_central` | 1.5 L, 45 L/h, 100 L | Table S1; `NEWE_ODE.m` |
+| `q_villi`, `q_portal_vein`, `q_hepatic_artery` | 18, 68, 22 L/h | Table S1; `NEWE_ODE.m` |
+| `v_liver`, `cl_hepatic`, `v_central` | 1.5 L, 45 L/h, 100 L | Table S1; `NEWE_ODE.m` |
 | dose | 20 umol | Supplementary Section 1; `NEWE_run.m` `dose_sim` |
 | enterocyte lifespan | 3.48 days (1.69, 7.17, 0.25) | Table 1; Results; `NEWE_run.m` psa(2) |
 

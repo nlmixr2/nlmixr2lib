@@ -52,7 +52,7 @@ GonzalezSales_2024_imetelstat <- function() {
       source_alias = "MM (working column name prior to the 2026-06-19 canonical rename)",
       source_name = "MTYPE == 3"
     ),
-    SPLV = list(
+    ORGVOL_SPLEEN = list(
       description = "Baseline spleen volume (cm^3).",
       units = "cm^3",
       type = "continuous",
@@ -190,7 +190,7 @@ GonzalezSales_2024_imetelstat <- function() {
     # The SPLV power effect is gated to DIS_MF = 1 subjects only (supplement S1 line 76-80:
     # 'IF(STDY.EQ.6) ... SPLEFF_BMAX = (SPLV0/3010)**THETA(9); ELSE SPLEFF_BMAX = 1'). Reference
     # SPLV = 3010 cm^3 (median in MF cohort; Figure 4 caption).
-    e_splv_bmax    <- 0.772; label("Power exponent of (SPLV/3010 cm^3) on Bmax for MF subjects (unitless)")  # Table 2: 'Effect of spleen volume on Bmax' = 0.772 (RSE 27.3%)
+    e_orgvol_spleen_bmax    <- 0.772; label("Power exponent of (SPLV/3010 cm^3) on Bmax for MF subjects (unitless)")  # Table 2: 'Effect of spleen volume on Bmax' = 0.772 (RSE 27.3%)
     e_dis_mf_bmax  <- 1.44;  label("Exponential coefficient of DIS_MF on Bmax (unitless)")                   # Table 2: 'Effect of MF malignancy on Bmax' = 1.44 (RSE 7.25%); MF patients have exp(1.44) = 4.22-fold higher Bmax
 
     # Inter-individual variability (Gonzalez-Sales 2024 Table 2).
@@ -231,7 +231,7 @@ GonzalezSales_2024_imetelstat <- function() {
     # For non-MF subjects: f_splv_bmax = 1 (the gating multiplier in the exponent collapses to 0).
     # Implemented as a power expression on (SPLV/3010) raised to (DIS_MF * e_splv_bmax) so that
     # non-MF subjects (whose SPLV may be NA or zero in the dataset) do not affect the model.
-    f_splv_bmax  <- (SPLV / 3010)^(DIS_MF * e_splv_bmax)
+    f_splv_bmax  <- (ORGVOL_SPLEEN / 3010)^(DIS_MF * e_orgvol_spleen_bmax)
 
     # ---- Individual-level PK parameters ----
     # CL: log-typical * size scaling * dose effect (continuous, power) * MF effect (binary, exp)

@@ -1,0 +1,20 @@
+names:
+- TUMTP_LEUK
+type: binary
+scope: specific
+units: (binary)
+description: 1 = leukemia (any subtype -- AML / ALL / CLL / CML pooled), 0 = other
+  tumor types. Time-fixed per subject.
+reference_category: 0 = all other tumor types (per source paper). In Akbar 2025 leukemia
+  is the implicit reference (column not used directly), but the canonical name is
+  registered so that future papers that retain leukemia as a non-reference contrast
+  can use it.
+example_models: Akbar_2025_voriconazole.R
+notes: 'Distinct from the more specific `DIS_AML`, `DIS_BCPALL`, `DIS_CMML`, `DIS_MDS_AML`
+  entries -- those are for leukemia-only or leukemia-vs-leukemia contrasts; `TUMTP_LEUK`
+  is for heterogeneous-cancer pooled cohorts where leukemia is one of several tumor
+  types and the analysis treats `cancer type` as a many-level categorical. Akbar 2025
+  had leukemia as 56.8% of the cohort and used it as the reference category. Scope:
+  specific because the reference category in any source paper is paper-defined.'
+gloss: canonical for leukemia tumor-type indicator
+section: Oncology

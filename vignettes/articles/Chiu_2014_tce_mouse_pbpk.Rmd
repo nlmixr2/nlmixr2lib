@@ -80,10 +80,10 @@ Model structure and ODEs are transcribed from the authors' published MCSim code
 | TCE partition coefficients (blood:air, tissue:blood) | Supplemental Table S3 / MCSim `Species == 3` branch (scaling fixed) |
 | Cardiac output, ventilation-perfusion (`lnQCC`, `lnVPRC`) | Supplemental Table S6 posterior medians |
 | Hepatic oxidation `VMax`, `KM` (`lnVMaxC`, `lnKMC`) | Supplemental Table S6; derived B6C3F1/J medians main-text Table 2 |
-| Oxidation splits (`lnFracOtherC`, `lnFracTCAC`) | Supplemental Table S6 posterior medians |
-| Hepatic GSH conjugation (`lnVMaxDCVGC`, `lnClDCVGC`) | Supplemental Table S6; derived medians Table 2 |
+| Oxidation splits (`lnFracOtherC`, `ln_frac_tcac`) | Supplemental Table S6 posterior medians |
+| Hepatic GSH conjugation (`lnVMaxDCVGC`, `lncldcvgc`) | Supplemental Table S6; derived medians Table 2 |
 | TCOH / TCA / TCOG / DCA / DCVG / DCVC rate constants | Supplemental Table S6 posterior medians |
-| Effective distribution volumes (`lnPeffDCVG/DCVC/DCA`) | Supplemental Table S6 posterior medians (Table S3 note x) |
+| Effective distribution volumes (`ln_peff_dcvg/DCVC/DCA`) | Supplemental Table S6 posterior medians (Table S3 note x) |
 | Renal GSH conjugation, free-TCA tissue partitions | Supplemental Table S3 / MCSim defaults (fixed, not estimated) |
 | Oral gavage 2,100 mg/kg; B6C3F1/J Table 2 total dose 76.4 mg | Materials and Methods; main-text Table 2 |
 

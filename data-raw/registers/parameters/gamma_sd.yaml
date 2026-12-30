@@ -1,0 +1,9 @@
+names:
+- gamma_sd
+type: paper-named-param
+role: Multiplicative scaling factor on assay-error standard deviation.
+example_models:
+- Asberg_2020_iohexol.R
+- Sanches_2022_piperacillin.R
+gloss: canonical multiplicative scaling factor on assay-error standard deviation
+section: Paper-named mechanistic parameters

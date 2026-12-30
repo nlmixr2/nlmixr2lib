@@ -31,6 +31,8 @@ Simons_2022_s_ketamine <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lfdepot2")
+
   compartmentData <- list(
     depot = list(analyte = "S-ketamine", units = "mg", specimen = "administration site", verified = TRUE),
     depot2 = list(analyte = "S-ketamine", units = "mg", specimen = "administration site", verified = TRUE),

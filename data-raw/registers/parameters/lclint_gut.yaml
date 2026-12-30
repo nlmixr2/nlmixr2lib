@@ -1,0 +1,40 @@
+names:
+- lclint_gut
+- lclint_gut_cyp2c9
+- lclint_gut_cyp3a4
+- lclint_gut_other
+type: log-transformed-pk
+role: 'Unbound intrinsic clearance of the gut wall (enterocytes), in volume/time units,
+  feeding the well-stirred "Qgut" relation `egut = fu_gut * clint_gut / (qgut + fu_gut
+  * clint_gut)` that turns it into a gut-wall extraction ratio. Use whenever an oral
+  model needs intestinal first-pass loss to RESPOND to something -- a coadministered
+  enzyme modulator, a genotype, a disease state -- because the register''s `egut`
+  entry requires that the response be applied to the intrinsic clearance and the ratio
+  re-derived, never applied to the ratio directly (which would let availability leave
+  [0, 1]). The bare `lclint_gut` carries the whole gut-wall intrinsic clearance; the
+  `lclint_gut_<pathway>` members split it across named intestinal routes so that a
+  perpetrator can scale only the route it acts on. The family shape follows `fm_<pathway>`:
+  `<pathway>` is a lowercase token naming an intestinal enzyme, with `_other` reserved
+  (singular) for the pooled unmodulated remainder.'
+example_models:
+- vandenBerg_2021_uprifosbuvir_pbpk.R
+- Ezuruike_2018_ethinylestradiol.R
+notes: 'Registering the bare name is partly a backfill -- it was already shipping
+  in `vandenBerg_2021_uprifosbuvir_pbpk.R` before it had an entry. Two boundaries
+  matter. **(1) Not `clint`.** The registered `clint` is the systemic (hepatic) unbound
+  intrinsic clearance; the gut-wall quantity is a different organ against a different
+  flow (`qgut` rather than hepatic blood flow), so a model that resolves first-pass
+  loss into its two anatomical sites carries both names, exactly as it carries both
+  `eh` and `egut`. **(2) Not `fm_<pathway>`.** A pathway''s share of gut-wall intrinsic
+  clearance is NOT a share of total systemic clearance, and gut-wall extraction is
+  a bioavailability term rather than an elimination term, so naming an intestinal
+  route `fm_<enzyme>` would misstate the denominator in exactly the way the `fm_`
+  entry''s own `f_mass_1ohm` / `clrat_<metab>` rename precedents warn against. Carrying
+  the split as explicit clearances in flow units avoids the question entirely and
+  keeps every arm individually source-traceable. A new pathway member may be added
+  to this heading without a naming ruling under the same condition the `fm_` family
+  sets: `<pathway>` lowercase and naming the enzyme (or the canonical metabolite suffix)
+  it describes.'
+gloss: canonical log-transformed gut-wall unbound intrinsic clearance, whole or split
+  by pathway
+section: Paper-named mechanistic parameters

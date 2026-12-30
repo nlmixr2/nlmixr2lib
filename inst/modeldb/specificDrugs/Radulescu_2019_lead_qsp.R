@@ -90,41 +90,41 @@ Radulescu_2019_lead_qsp <- function() {
     # deterministic phenomenological model, so every parameter is fixed().
 
     # Intake rates (environmental source -> blood), mg/kg/week.
-    pbIntake <- fixed(0.5)
+    pb_intake <- fixed(0.5)
     label("Lead intake p, medium exposure (mg/kg/week)") # Fig. 3-5 captions
-    caIntake <- fixed(10)
+    ca_intake <- fixed(10)
     label("Calcium intake c (mg/kg/week)") # Fig. 3-5 captions
 
     # Maximum inter-compartmental transport rate A_XY, mg/kg/week. The paper
     # normalises every A_XY to 1 (Methods, 'unit convention').
-    aMaxRate <- fixed(1)
+    amax_rate <- fixed(1)
     label("Maximum inter-compartmental transport rate A (mg/kg/week)") # Methods, normalised to 1
 
     # Transport 'crowdedness' sigmoidal N_{b,theta}(x) = expit(b*(x-theta)).
-    bSens <- fixed(0.6)
+    bsens <- fixed(0.6)
     label("Transport sigmoidal sensitivity b (unitless)") # Methods; Appendix A robustness
-    thetaSig <- fixed(6)
+    theta_sig <- fixed(6)
     label("Transport sigmoidal centre theta (mg/kg)") # Methods; Appendix A robustness
 
     # Absorption calcium-gating sigmoidal, 1 - N_{a,tau}(S_Ca).
-    aGate <- fixed(0.6)
+    agate <- fixed(0.6)
     label("Absorption gating sensitivity a (unitless)") # Absorption into blood; Appendix A
-    tauGate <- fixed(4)
+    tau_gate <- fixed(4)
     label("Absorption gating centre tau on blood calcium (mg/kg)") # Absorption into blood; Appendix A
 
     # Bone resorption multiplier z (age / physiological-state marker).
-    zResorp <- fixed(1)
+    zresorp <- fixed(1)
     label("Bone resorption multiplier z, healthy adult (unitless)") # Fig. 3-5 captions
 
     # Renal sensitivity to lead toxicity k in the excretion feedback
     # exp(-k*K_Pb).
-    kRenalSens <- fixed(0.05)
+    k_renal_sens <- fixed(0.05)
     label("Kidney sensitivity to lead toxicity k (kg/mg)") # Fig. 3-5 captions
 
     # Blood-brain-barrier gate xi = 1 - B*exp(-s*B_Pb).
-    bbbEff <- fixed(0.8)
+    bbb_eff <- fixed(0.8)
     label("BBB filtering efficiency B (fraction)") # Fig. 3-5 captions
-    sBbbSens <- fixed(1)
+    sbbb_sens <- fixed(1)
     label("BBB sensitivity to lead neurotoxicity s (kg/mg)") # Fig. 3-5 captions
 
     # Initial compartment content used for every state, mg/kg. In the
@@ -133,7 +133,7 @@ Radulescu_2019_lead_qsp <- function() {
     # contents to 0.1. Override individual states (e.g. an elevated initial
     # blood lead) via rxSolve(inits=) to explore the other basin (Fig. 5
     # bottom raises blood_Pb to 4).
-    initContent <- fixed(0.1)
+    init_content <- fixed(0.1)
     label("Low-start initial content, all compartments (mg/kg)") # Fig. 5 top
   })
 
@@ -144,59 +144,59 @@ Radulescu_2019_lead_qsp <- function() {
     oSum <- bone_Pb + bone_Ca
     kSum <- kidney_Pb + kidney_Ca
     bSumm <- brain_Pb + brain_Ca
-    pcSum <- pbIntake + caIntake
+    pcSum <- pb_intake + ca_intake
 
     # Sigmoidal crowdedness nonlinearity N_{b,theta}(x) = expit(b*(x-theta)),
     # evaluated on each joint pool.
-    nS <- expit(bSens * (sSum - thetaSig))
-    nT <- expit(bSens * (tSum - thetaSig))
-    nO <- expit(bSens * (oSum - thetaSig))
-    nK <- expit(bSens * (kSum - thetaSig))
-    nB <- expit(bSens * (bSumm - thetaSig))
-    nPC <- expit(bSens * (pcSum - thetaSig))
+    nS <- expit(bsens * (sSum - theta_sig))
+    nT <- expit(bsens * (tSum - theta_sig))
+    nO <- expit(bsens * (oSum - theta_sig))
+    nK <- expit(bsens * (kSum - theta_sig))
+    nB <- expit(bsens * (bSumm - theta_sig))
+    nPC <- expit(bsens * (pcSum - theta_sig))
 
     # Absorption calcium gate 1 - N_{a,tau}(S_Ca): high blood calcium slows
     # lead + calcium absorption from the gut.
-    absGate <- 1 - expit(aGate * (blood_Ca - tauGate))
+    absGate <- 1 - expit(agate * (blood_Ca - tau_gate))
 
     # Renal excretion feedback phi = exp(-k*K_Pb): accumulated kidney lead
     # blocks excretion of both elements.
-    phiRenal <- exp(-kRenalSens * kidney_Pb)
+    phiRenal <- exp(-k_renal_sens * kidney_Pb)
 
     # Blood-brain-barrier gate xi = 1 - B*exp(-s*B_Pb): brain lead erodes the
     # barrier's ability to discriminate lead from calcium.
-    xiBBB <- 1 - bbbEff * exp(-sBbbSens * brain_Pb)
+    xiBBB <- 1 - bbb_eff * exp(-sbbb_sens * brain_Pb)
     denomB <- xiBBB * blood_Pb + (1 - xiBBB) * blood_Ca
 
     # Environment -> blood absorption (gated by blood calcium).
-    fES_p <- aMaxRate * pbIntake / pcSum * nPC * absGate
-    fES_c <- aMaxRate * caIntake / pcSum * nPC * absGate
+    fES_p <- amax_rate * pb_intake / pcSum * nPC * absGate
+    fES_c <- amax_rate * ca_intake / pcSum * nPC * absGate
 
     # Blood <-> other soft tissue.
-    fST_p <- aMaxRate * blood_Pb / sSum * nS
-    fST_c <- aMaxRate * blood_Ca / sSum * nS
-    fTS_p <- aMaxRate * soft_Pb / tSum * nT
-    fTS_c <- aMaxRate * soft_Ca / tSum * nT
+    fST_p <- amax_rate * blood_Pb / sSum * nS
+    fST_c <- amax_rate * blood_Ca / sSum * nS
+    fTS_p <- amax_rate * soft_Pb / tSum * nT
+    fTS_c <- amax_rate * soft_Ca / tSum * nT
 
     # Blood -> bone (deposit) and bone -> blood (resorption, scaled by z).
-    fSO_p <- aMaxRate * blood_Pb / sSum * nS
-    fSO_c <- aMaxRate * blood_Ca / sSum * nS
-    fOS_p <- aMaxRate * zResorp * bone_Pb / oSum * nO
-    fOS_c <- aMaxRate * zResorp * bone_Ca / oSum * nO
+    fSO_p <- amax_rate * blood_Pb / sSum * nS
+    fSO_c <- amax_rate * blood_Ca / sSum * nS
+    fOS_p <- amax_rate * zresorp * bone_Pb / oSum * nO
+    fOS_c <- amax_rate * zresorp * bone_Ca / oSum * nO
 
     # Blood <-> kidney, plus renal excretion with the exp(-k*K_Pb) feedback.
-    fSK_p <- aMaxRate * blood_Pb / sSum * nS
-    fSK_c <- aMaxRate * blood_Ca / sSum * nS
-    fKS_p <- aMaxRate * kidney_Pb / kSum * nK
-    fKS_c <- aMaxRate * kidney_Ca / kSum * nK
-    fKE_p <- aMaxRate * phiRenal * kidney_Pb / kSum * nK
-    fKE_c <- aMaxRate * phiRenal * kidney_Ca / kSum * nK
+    fSK_p <- amax_rate * blood_Pb / sSum * nS
+    fSK_c <- amax_rate * blood_Ca / sSum * nS
+    fKS_p <- amax_rate * kidney_Pb / kSum * nK
+    fKS_c <- amax_rate * kidney_Ca / kSum * nK
+    fKE_p <- amax_rate * phiRenal * kidney_Pb / kSum * nK
+    fKE_c <- amax_rate * phiRenal * kidney_Ca / kSum * nK
 
     # Blood -> brain (gated by the BBB) and brain -> blood (ungated).
-    fSB_p <- aMaxRate * xiBBB * blood_Pb / denomB * nS
-    fSB_c <- aMaxRate * (1 - xiBBB) * blood_Ca / denomB * nS
-    fBS_p <- aMaxRate * brain_Pb / bSumm * nB
-    fBS_c <- aMaxRate * brain_Ca / bSumm * nB
+    fSB_p <- amax_rate * xiBBB * blood_Pb / denomB * nS
+    fSB_c <- amax_rate * (1 - xiBBB) * blood_Ca / denomB * nS
+    fBS_p <- amax_rate * brain_Pb / bSumm * nB
+    fBS_c <- amax_rate * brain_Ca / bSumm * nB
 
     # Lead-Calcium model (Radulescu 2019, 'Lead-Calcium model' system).
     d/dt(blood_Pb) <- fES_p + fTS_p + fKS_p + fOS_p + fBS_p -
@@ -213,16 +213,16 @@ Radulescu_2019_lead_qsp <- function() {
     d/dt(brain_Ca) <- fSB_c - fBS_c
 
     # Low-start initial conditions (Fig. 5 top); override via rxSolve(inits=).
-    blood_Pb(0) <- initContent
-    blood_Ca(0) <- initContent
-    soft_Pb(0) <- initContent
-    soft_Ca(0) <- initContent
-    bone_Pb(0) <- initContent
-    bone_Ca(0) <- initContent
-    kidney_Pb(0) <- initContent
-    kidney_Ca(0) <- initContent
-    brain_Pb(0) <- initContent
-    brain_Ca(0) <- initContent
+    blood_Pb(0) <- init_content
+    blood_Ca(0) <- init_content
+    soft_Pb(0) <- init_content
+    soft_Ca(0) <- init_content
+    bone_Pb(0) <- init_content
+    bone_Ca(0) <- init_content
+    kidney_Pb(0) <- init_content
+    kidney_Ca(0) <- init_content
+    brain_Pb(0) <- init_content
+    brain_Ca(0) <- init_content
 
     # Clinically measured readout: whole-blood lead content (mg/kg approx mg/L;
     # x 100 gives ug/dl). The brain lead/calcium states are the paper's primary

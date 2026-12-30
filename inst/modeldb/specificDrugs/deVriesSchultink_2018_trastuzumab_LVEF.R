@@ -42,6 +42,8 @@ deVriesSchultink_2018_trastuzumab_LVEF <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lthalfrec")
+
   compartmentData <- list(
     central = list(analyte = "trastuzumab", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "trastuzumab", units = "mg", specimen = "plasma", verified = FALSE),

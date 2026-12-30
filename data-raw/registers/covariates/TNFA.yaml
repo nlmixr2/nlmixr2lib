@@ -1,0 +1,19 @@
+names:
+- TNFA
+type: continuous
+scope: general
+units: pg/mL
+description: 'Serum (or plasma) tumour necrosis factor alpha (TNF-alpha) concentration.
+  Pro-inflammatory cytokine; used as a baseline inflammatory-tone covariate. Both
+  baseline and time-varying usages are covered; document per-model in `covariateData[[TNFA]]$notes`.
+  Units: equivalent to ng/L.'
+example_models:
+- Wu_2025_idecabtageneVicleucel_pfs.R
+- Wu_2025_idecabtageneVicleucel_dose_pfs.R
+notes: 'Reference: used log2-transformed and centred on a reference value. Reference
+  values observed: 27 pg/mL (Wu 2025 KarMMa-3 median, day of ide-cel infusion). Sibling
+  of `IL6`; the `TNFA` token matches the existing `STIM_TNFA_NORM` network-input name.
+  Distinct from `PRIOR_TNF` (prior anti-TNF biologic exposure), which is a treatment-history
+  flag, not a concentration.'
+gloss: canonical for serum tumour necrosis factor alpha concentration
+section: Inflammation markers

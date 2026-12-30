@@ -1,0 +1,454 @@
+---
+title: "Mixed amphetamine salts extended-release capsules, d- and l-amphetamine (FDA 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Mixed amphetamine salts extended-release capsules, d- and l-amphetamine (FDA 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This article documents and validates the two population pharmacokinetic (popPK)
+models for Mydayis (SHP465 / SPD465), a once-daily triple-bead extended-release
+capsule of mixed amphetamine salts (dextroamphetamine sulfate, amphetamine
+sulfate, dextroamphetamine saccharate and amphetamine aspartate monohydrate),
+printed in the FDA Office of Clinical Pharmacology (OCP) review of the NDA
+022063 Class 2 resubmission (decision date 2017-06-20, Reference ID 4109794).
+
+Both models were **fitted by the sponsor (Shire)** in NONMEM 7.3 and are
+reproduced in the review's Section 4.3 from the sponsor's population PK report
+(shr0301.pdf). The FDA reviewer did not refit them; the reviewer judged the
+sponsor's model acceptable and used observed data, not model simulations, for
+the age-group exposure comparison of Table 4.3.4.
+
+- `FDA_2017_amphetamine_d` -- d-amphetamine, final model Run 56 (Table 4.3.2,
+  PDF p. 40).
+- `FDA_2017_amphetamine_l` -- l-amphetamine, final model Run 308 (Table 4.3.3,
+  PDF p. 46).
+
+The sponsor fitted the two isomers separately with the same structure, so they
+are two files.
+
+```{r model-meta}
+mod_d <- readModelDb("FDA_2017_amphetamine_d")
+mod_l <- readModelDb("FDA_2017_amphetamine_l")
+ui_d <- rxode2::rxode(mod_d)
+ui_l <- rxode2::rxode(mod_l)
+```
+
+* Citation: `r ui_d$reference`
+* Description (d-amphetamine): `r ui_d$description`
+* Description (l-amphetamine): `r ui_l$description`
+* Regulatory review: [FDA NDA 022063 Pediatric Clinical Pharmacology Review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/150_22063%20mixed%20salts%20clinpharm%20prea.pdf)
+
+Related models in `nlmixr2lib`: `Castelli_2022_dextroamphetamine` describes
+d-amphetamine after a transdermal patch, a different product and population;
+the sponsor and FDA-reviewer models of amphetamine extended-release oral
+suspension (Dyanavel XR, NDA 208147, `FDA_2015_amphetamine_*`) describe yet
+another formulation. None shares data or estimates with the models here.
+
+# Population
+
+The sponsor pooled five phase 1 studies (review Table 4.3.1): 74 healthy adults
+from SPD465-103 (20 subjects, single 37.5 mg dose compared with Adderall XR
+25 mg plus mixed amphetamine salts IR 12.5 mg 8 h later), SPD465-105 (16
+subjects, single 50 mg dose fasted, after a standard high-fat meal, and
+sprinkled on applesauce), SPD465-107 (20 subjects, once-daily dose escalation
+from 12.5 mg; terminated after the 12.5 mg level) and SPD465-110 (18 subjects,
+once-daily 12.5 to 75 mg escalation; subject 98 excluded), and 28 children and
+adolescents aged 6 to 17 years with ADHD from SHP465-111 (single 12.5 mg dose
+in children aged 6 to 12 years and 25 mg in adolescents aged 13 to 17 years,
+after an 8-hour fast). The data held 2918 concentrations of each isomer (2786
+d-amphetamine and 2764 l-amphetamine above the 0.1 ng/mL limit of
+quantification).
+
+The review tabulates demographics only for SHP465-111: mean age 12.3 years
+(range 7 to 17), 16 male and 12 female, 13 Caucasian, 13 Black and 2 of other
+race, mean (SD) weight 48.8 (15.5) kg -- 37.0 (7.6) kg in children and 59.9
+(12.7) kg in adolescents. The adult studies enrolled healthy men and women aged
+18 to 55 years; their weights and sex split are not reported in the review.
+
+The same information is available programmatically via
+`readModelDb("FDA_2017_amphetamine_d")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its row in Table 4.3.2
+(d-amphetamine) or Table 4.3.3 (l-amphetamine). The table below collects them.
+
+| Equation / parameter | d-amphetamine | l-amphetamine | Source location |
+|---|---|---|---|
+| One-compartment disposition, linear elimination, CL/F and V/F | -- | -- | Section 4.3 'Elimination', PDF p. 39 |
+| Dual zero-/first-order absorption: zero-order input of duration D1 into depot (cmt 1) and D3 into depot2 (cmt 3), each emptying into central (cmt 2) by first-order Ka1 / Ka3; F1 + F3 = 1 | -- | -- | Section 4.3 'Absorption and Distribution', PDF p. 39 |
+| `lcl` (CL/F at 70 kg) | 25.2 L/h | 23.7 L/h | Tables 4.3.2 / 4.3.3, theta1 |
+| `lvc` (V/F at 70 kg) | 419 L | 483 L | theta2 |
+| `e_wt_cl`, `e_wt_vc` (fixed) | 0.75, 1 | 0.75, 1 | `(WT/70)^0.75` and `(WT/70)^1` under theta1 and theta2 |
+| `e_sexf_cl` (female multiplier on CL/F) | 0.999 | 1.01 | theta10 |
+| `e_sexf_vc` (female multiplier on V/F) | 0.936 | 0.939 | theta11 |
+| `lka` (Ka1) | 0.765 1/h | 0.506 1/h | theta3 |
+| `lka_depot2` (Ka3) | 1.40 1/h | 1.63 1/h | theta4 |
+| `lka_depot2_spd465_110` (Ka3 in study 110) | 4.73 1/h | 11.4 1/h | theta8 |
+| `ld1_fasted` (D1) | 0.702 h | 0.280 h | theta5 |
+| `ld1_fed` (D1 with food) | 13.6 h | 10.4 h | theta9; food effect, Section 4.3 PDF p. 39 |
+| `ld2` (D3) | 7.18 h | 7.40 h | theta6 |
+| `logitfrel` (F1; F3 = 1 - F1) | 0.385 | 0.450 | theta7 and row 'F3' |
+| OMEGA, CL/F, V/F, Ka1, Ka3 (variances) | 0.0349, 0.0122, 0.218, 1.39 | 0.0463, 0.0117, 0.150, 1.75 | OMEGA 1.1 to 4.4 |
+| OMEGA covariances among CL/F, V/F, Ka1, Ka3 | 2.1 = 0.0103, 3.1 = -0.000460, 3.2 = 0.00115, 4.1 = 0.0150, 4.2 = -0.0470, 4.3 = 0.0172 | 2.1 = 0.0104, 3.1 = -0.0138, 3.2 = -0.00351, 4.1 = 0.0547, 4.2 = -0.0514, 4.3 = 0.0628 | OMEGA off-diagonals |
+| OMEGA D1 | 0.0642, in the block (5.1 = 0.0345, 5.2 = 0.0200, 5.3 = 0.0269, 5.4 = -0.149) | 0.380, diagonal (no covariances printed) | OMEGA 5.x |
+| `propSd` | sqrt(0.0282) = 0.168 | sqrt(0.0253) = 0.159 | SIGMA 1.1 (prop) |
+| `addSd` | 0.500 ng/mL | 0.241 ng/mL | SIGMA 2.2 (add), printed SD |
+
+The covariance matrices are positive definite and reproduce the correlations
+the tables print (for example r = 0.498 for CL/F-V/F and r = -0.497 for Ka3-D1
+of d-amphetamine).
+
+# Dose basis
+
+The tables do not say in what unit the dose entered the NONMEM data set. The
+review's own NCA of study SHP465-111 settles it: the geometric-mean CL/F times
+the geometric-mean AUC0-inf recovers the dose that NCA used.
+
+```{r dose-basis}
+nca111 <- data.frame(
+  isomer = c("d", "d", "l", "l"),
+  group = c("Children, 12.5 mg", "Adolescents, 25 mg", "Children, 12.5 mg", "Adolescents, 25 mg"),
+  capsule_mg = c(12.5, 25, 12.5, 25),
+  gm_cl_L_h = c(14.8, 21.5, 14.4, 19.9), # Tables 6 and 7, geometric-mean CL/F
+  gm_aucinf = c(631.90, 870.17, 216.91, 314.43) # Tables 6 and 7, geometric-mean AUCinf (ng*h/mL)
+) |>
+  mutate(
+    implied_dose_mg = gm_cl_L_h * gm_aucinf / 1000,
+    share_of_capsule = implied_dose_mg / capsule_mg
+  )
+knitr::kable(nca111, digits = 3)
+```
+
+The implied dose is 0.75 of the capsule strength for d-amphetamine and 0.25 for
+l-amphetamine: the 3:1 split by salt weight of the four equal salt portions (the
+two dextroamphetamine salts contribute only d-amphetamine, the two racemic
+amphetamine salts half of each). Dosing in amphetamine base (7.8 mg base per
+12.5 mg capsule) would instead imply a CL/F about 37% lower than the 25.2 L/h
+the sponsor reports. The simulations below dose `0.75 x capsule mg` of
+d-amphetamine and `0.25 x capsule mg` of l-amphetamine, and reproduce the
+observed exposures closely, which confirms the basis.
+
+# Virtual cohorts
+
+Six arms reproduce the studies whose exposures the review reports. Weights are
+drawn from normal distributions matched to SHP465-111 for the pediatric arms.
+Adult weights are not reported, so adults are drawn around 75 kg (SD 12 kg,
+truncated to 50-110 kg), an assumption. Sex is assigned with probability 0.5
+of female. Every arm is single-dose, with study indicator 0 (the pooled-study
+value of Ka3).
+
+```{r cohort}
+set.seed(2017)
+rxode2::rxSetSeed(2017)
+n_per_arm <- 100
+
+arms <- tibble::tribble(
+  ~arm,                         ~capsule_mg, ~wt_mean, ~wt_sd, ~wt_lo, ~wt_hi, ~FED,
+  "Children 6-12 y, 12.5 mg",   12.5,        37.0,     7.6,    20,     60,     0,
+  "Adolescents 13-17 y, 25 mg", 25,          59.9,     12.7,   35,     100,    0,
+  "Adults, 12.5 mg",            12.5,        75,       12,     50,     110,    0,
+  "Adults, 37.5 mg",            37.5,        75,       12,     50,     110,    0,
+  "Adults, 50 mg fasted",       50,          75,       12,     50,     110,    0,
+  "Adults, 50 mg high-fat meal", 50,         75,       12,     50,     110,    1
+)
+
+draw_wt <- function(n, m, s, lo, hi) {
+  pmin(pmax(rnorm(n, m, s), lo), hi)
+}
+
+subjects <- arms |>
+  mutate(arm_id = dplyr::row_number()) |>
+  dplyr::slice(rep(seq_len(dplyr::n()), each = n_per_arm)) |>
+  group_by(arm) |>
+  mutate(WT = draw_wt(dplyr::n(), wt_mean[1], wt_sd[1], wt_lo[1], wt_hi[1])) |>
+  ungroup() |>
+  mutate(
+    id = dplyr::row_number(),
+    SEXF = rbinom(dplyr::n(), 1, 0.5),
+    STUDY_SPD465_110 = 0
+  )
+
+obs_times <- sort(unique(c(seq(0, 16, by = 0.5), seq(17, 24, by = 1), seq(28, 72, by = 4))))
+
+# Each dose is entered twice, once into each depot, with rate = -2 so that
+# dur(depot) and dur(depot2) in the model set the zero-order input durations.
+make_events <- function(share) {
+  doses <- subjects |>
+    tidyr::crossing(cmt = c("depot", "depot2")) |>
+    transmute(
+      id, time = 0, amt = capsule_mg * share, evid = 1L, cmt, rate = -2,
+      WT, SEXF, FED, STUDY_SPD465_110
+    )
+  obs <- subjects |>
+    tidyr::crossing(time = obs_times) |>
+    transmute(
+      id, time, amt = 0, evid = 0L, cmt = "central", rate = 0,
+      WT, SEXF, FED, STUDY_SPD465_110
+    )
+  dplyr::bind_rows(doses, obs) |>
+    arrange(id, time, dplyr::desc(evid))
+}
+
+ev_d <- make_events(0.75)
+ev_l <- make_events(0.25)
+```
+
+# Simulation
+
+```{r simulate}
+sim_one <- function(mod, ev, isomer) {
+  rxode2::rxSolve(mod, events = ev, addlKeepsCov = FALSE) |>
+    as.data.frame() |>
+    select(id, time, Cc) |>
+    left_join(subjects |> select(id, arm, capsule_mg), by = "id") |>
+    mutate(isomer = isomer)
+}
+sim <- dplyr::bind_rows(
+  sim_one(mod_d, ev_d, "d-amphetamine"),
+  sim_one(mod_l, ev_l, "l-amphetamine")
+)
+stopifnot(!anyNA(sim$Cc))
+```
+
+## Pediatric profiles (review Figures 7 and 8)
+
+Figures 7 and 8 of the review show the observed mean (SD) concentrations of
+SHP465-111. The simulated median and 90% prediction interval are below.
+
+```{r fig-pediatric}
+sim |>
+  filter(grepl("Children|Adolescents", arm)) |>
+  group_by(isomer, arm, time) |>
+  summarise(
+    median = median(Cc),
+    lo = quantile(Cc, 0.05),
+    hi = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, median, colour = arm, fill = arm)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, colour = NA) +
+  geom_line() +
+  facet_wrap(~isomer, scales = "free_y") +
+  labs(
+    x = "Time after dose (h)", y = "Plasma concentration (ng/mL)",
+    colour = NULL, fill = NULL,
+    caption = "Replicates Figures 7 and 8 of the FDA review (study SHP465-111)."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+## Food effect (review Figure 4)
+
+The only food effect in the model is a longer zero-order input into `depot`
+(D1 rises from 0.702 to 13.6 h for d-amphetamine), which delays and flattens
+the first absorption pulse while leaving the extent unchanged.
+
+```{r fig-food}
+sim |>
+  filter(grepl("50 mg", arm)) |>
+  group_by(isomer, arm, time) |>
+  summarise(mean = mean(Cc), .groups = "drop") |>
+  ggplot(aes(time, mean, colour = arm)) +
+  geom_line() +
+  facet_wrap(~isomer, scales = "free_y") +
+  coord_cartesian(xlim = c(0, 48)) +
+  labs(
+    x = "Time after dose (h)", y = "Mean plasma concentration (ng/mL)",
+    colour = NULL,
+    caption = "Replicates Figure 4 of the FDA review (study SPD465-105, 50 mg)."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+```{r pknca}
+conc <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, isomer, arm)
+dose_df <- dplyr::bind_rows(
+  subjects |> transmute(id, time = 0, dose = 0.75 * capsule_mg, isomer = "d-amphetamine", arm),
+  subjects |> transmute(id, time = 0, dose = 0.25 * capsule_mg, isomer = "l-amphetamine", arm)
+)
+
+o_conc <- PKNCA::PKNCAconc(conc, Cc ~ time | isomer + arm / id)
+o_dose <- PKNCA::PKNCAdose(dose_df, dose ~ time | isomer + arm + id)
+intervals <- data.frame(
+  start = c(0, 0),
+  end = c(Inf, 24),
+  cmax = c(TRUE, TRUE),
+  tmax = c(TRUE, FALSE),
+  aucinf.obs = c(TRUE, FALSE),
+  half.life = c(TRUE, FALSE),
+  auclast = c(FALSE, TRUE)
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals))
+nca_res <- as.data.frame(nca$result)
+```
+
+## Comparison with the review's NCA
+
+Reference values: SHP465-111 geometric means (median for Tmax) from review
+Tables 6 and 7; SPD465-103 arithmetic means (Cmax, Tmax, AUC0-inf) from
+Table 8 and the mean half-life quoted under it; SPD465-105
+exponentiated least-squares means from Tables 2 and 3 with the median Tmax
+quoted in the food-effect text (7 h fasted and 12 h fed for d-amphetamine, 7.5
+and 12 h for l-amphetamine). Simulated values are medians over 100 virtual
+subjects per arm.
+
+```{r nca-compare}
+ref_full <- tibble::tribble(
+  ~isomer,          ~arm,                          ~cmax, ~tmax, ~aucinf.obs, ~half.life,
+  "d-amphetamine",  "Children 6-12 y, 12.5 mg",    28.43, 8.0,   631.90,      9.75,
+  "d-amphetamine",  "Adolescents 13-17 y, 25 mg",  39.63, 8.0,   870.17,      11.21,
+  "d-amphetamine",  "Adults, 37.5 mg",             50.3,  8.2,   1085,        10.1,
+  "d-amphetamine",  "Adults, 50 mg fasted",        69.6,  7.0,   1528.3,      NA,
+  "d-amphetamine",  "Adults, 50 mg high-fat meal", 59.4,  12.0,  1392.5,      NA,
+  "l-amphetamine",  "Children 6-12 y, 12.5 mg",    9.04,  9.0,   216.91,      11.54,
+  "l-amphetamine",  "Adolescents 13-17 y, 25 mg",  12.52, 8.0,   314.43,      12.86,
+  "l-amphetamine",  "Adults, 37.5 mg",             14.7,  8.4,   373,         12.5,
+  "l-amphetamine",  "Adults, 50 mg fasted",        20.4,  7.5,   522.3,       NA,
+  "l-amphetamine",  "Adults, 50 mg high-fat meal", 17.4,  12.0,  463.4,       NA
+)
+
+sim_full <- nca_res |>
+  filter(end == Inf, PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life"))
+
+cmp_full <- nlmixr2lib::ncaComparisonTable(
+  sim_full, ref_full,
+  by = c("isomer", "arm"),
+  units = c(cmax = "ng/mL", tmax = "h", aucinf.obs = "ng*h/mL", half.life = "h")
+)
+knitr::kable(cmp_full, caption = attr(cmp_full, "footnote"))
+```
+
+## Exposure after a single 12.5 mg capsule (review Table 4.3.4)
+
+Table 4.3.4 compares observed Cmax and AUC0-24 after 12.5 mg across age groups.
+The adolescent column is the 25 mg result halved, which the review justifies by
+dose proportionality; the simulated adolescent values below are halved the same
+way.
+
+```{r nca-1245}
+ref_125 <- tibble::tribble(
+  ~isomer,         ~group,                   ~cmax, ~auclast,
+  "d-amphetamine", "Children 7-12 y",        29.22, 460,
+  "d-amphetamine", "Adolescents 13-17 y",    20.29, 315,
+  "d-amphetamine", "Adults",                 16.5,  227,
+  "l-amphetamine", "Children 7-12 y",        9.31,  149,
+  "l-amphetamine", "Adolescents 13-17 y",    6.44,  107,
+  "l-amphetamine", "Adults",                 5.08,  74
+)
+sim_125 <- nca_res |>
+  filter(
+    end == 24, PPTESTCD %in% c("cmax", "auclast"),
+    arm %in% c("Children 6-12 y, 12.5 mg", "Adolescents 13-17 y, 25 mg", "Adults, 12.5 mg")
+  ) |>
+  mutate(
+    PPORRES = ifelse(grepl("Adolescents", arm), PPORRES / 2, PPORRES),
+    group = dplyr::case_when(
+      grepl("Children", arm) ~ "Children 7-12 y",
+      grepl("Adolescents", arm) ~ "Adolescents 13-17 y",
+      TRUE ~ "Adults"
+    )
+  ) |>
+  group_by(isomer, group, PPTESTCD) |>
+  summarise(PPORRES = mean(PPORRES), .groups = "drop")
+
+cmp_125 <- nlmixr2lib::ncaComparisonTable(
+  sim_125, ref_125,
+  by = c("isomer", "group"),
+  units = c(cmax = "ng/mL", auclast = "ng*h/mL")
+)
+knitr::kable(cmp_125, caption = attr(cmp_125, "footnote"))
+```
+
+Table 4.3.4 reports arithmetic means, so the simulated values in this table are
+arithmetic means too (AUC is AUC0-24). The adult reference pools studies
+SPD465-107 and SPD465-110. The sponsor found CL/F 27.3% higher in study 107
+than in the other studies, an effect the final model does not carry, so the
+simulated adult AUC0-24 is expected to run above the observed 227 ng*h/mL.
+
+```{r assertions}
+pct <- function(cmp, param_label) {
+  v <- cmp[["% diff"]][grepl(param_label, cmp[["NCA parameter"]], fixed = TRUE)]
+  # "% diff" is formatted text such as "+0.5%" or "-9.8%*".
+  out <- as.numeric(gsub("[+%*]", "", v))
+  stopifnot(length(out) > 0, !anyNA(out))
+  out
+}
+cmax_full <- pct(cmp_full, "Cmax")
+auc_full <- pct(cmp_full, "AUC0-")
+stopifnot(
+  # A mis-transcribed CL/F, V/F, F1 split or dose basis moves every arm by tens
+  # of percent; the median over arms catches that.
+  abs(median(cmax_full)) < 10,
+  abs(median(auc_full)) < 10,
+  # Every arm's median exposure is within 25% of the review's value.
+  all(abs(cmax_full) < 25),
+  all(abs(auc_full) < 25)
+)
+```
+
+The simulated medians reproduce the review's Cmax and AUC0-inf within about
+11% in every arm, pediatric and adult, fasted and fed, and the 12.5 mg
+age-group comparison of Table 4.3.4 within 10%. With a high-fat meal the
+simulated Cmax falls by about 15%, as observed. The model carries no food
+effect on extent, so the simulated AUC is unchanged where the observed AUC fell
+by about 10%; the review judged that change not relevant.
+
+The food effect on timing is weaker in the model than in the observed data. The
+median simulated Tmax moves later by about 1.5 h, against the 5 h shift (7 to
+12 h) of the observed median. The food effect acts on the first,
+fast-releasing depot alone. Its delayed input overlaps the depot2 peak, so the
+simulated median Tmax shifts less than the shape of the profile does. The
+values come from the tables as printed, and this is a property of the sponsor's
+model, not a transcription problem.
+
+# Assumptions and deviations
+
+- **Dose basis.** Not printed in the review. Dose records carry 0.75 (d) or
+  0.25 (l) of the capsule strength in mg of mixed salts. The review's own NCA
+  (Tables 6 and 7) implies this split, and the simulated exposures confirm it
+  (Dose basis section above).
+- **Covariance of D1_FED and Ka3_110 with their etas.** The review prints one
+  OMEGA for D1 and one for Ka3. The fed duration D1_FED and the study-110 rate
+  Ka3_110 are assumed to share those etas, the usual NONMEM coding when a
+  covariate switches a typical value.
+- **Female-sex multipliers.** The review's prose says weight was the only
+  covariate in the final model, but both final-model tables print
+  CLeff_FEMALE and Veff_FEMALE with estimates and confidence intervals. The
+  models keep them as printed; both lie close to 1.
+- **Food indicator.** The fed data come only from the standard high-fat meal
+  arm of SPD465-105. The review describes the effect as "the presence of food",
+  so the general `FED` indicator carries it.
+- **Residual error.** The two SIGMA variances (proportional and additive) are
+  encoded as a combined proportional plus additive error with independent
+  components; the additive SD is in ng/mL.
+- **Allometric exponents.** 0.75 on CL/F and 1 on V/F, printed without
+  estimates or confidence intervals, are encoded as fixed.
+- **Adult demographics.** The review does not tabulate adult weight or sex;
+  the virtual adults are drawn around 75 kg with a 50% female share.
+- **Study effects.** Ka3_110 is selected by `STUDY_SPD465_110`; all simulated
+  arms use 0. The sponsor's 27.3% higher CL/F in study SPD465-107 is reported
+  in the review's text but is not a model parameter, so it is not encoded.

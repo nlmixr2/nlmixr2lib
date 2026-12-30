@@ -119,7 +119,7 @@ Janssen 2023 re-uses the published base models without re-estimating them.
 | Parameter | Docetaxel | Paclitaxel | Epirubicin | Doxorubicin |
 |---|---|---|---|---|
 | Protein binding (`fu_ref`) | 94% (AAG) -> 0.06 | 95% (albumin) -> 0.05 | 77% -> 0.23 | 75% -> 0.25 |
-| `f_renal` | 0.06 | 0.06 | 0.10 | 0.05 |
+| `fe` | 0.06 | 0.06 | 0.10 | 0.05 |
 | Metabolism used | CYP3A4 | CYP3A4 (CYP2C8 held fixed) | CYP3A4 (UGT2B7 held fixed) | CYP3A4 |
 | `lcl` | 44.1 L/h | (saturable) | 71.7 L/h | 47.6 L/h |
 | `lvc` | 8.9 L | 12 L | 13.1 L | 12.3 L |

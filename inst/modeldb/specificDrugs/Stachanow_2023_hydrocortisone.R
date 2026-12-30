@@ -39,6 +39,11 @@ Stachanow_2023_hydrocortisone <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lkcbg",
+    "nsalb"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "hydrocortisone", units = "nmol", specimen = "administration site", verified = TRUE),
     central = list(analyte = "cortisol", units = "nmol", specimen = "plasma", verified = TRUE),

@@ -1,0 +1,24 @@
+names:
+- rnk
+role: R-norketamine, the N-demethylated metabolite of R-ketamine (arketamine), the
+  R-enantiomer sibling of `snk`.
+source_aliases:
+- alias: RN
+  note: '`R-nor` -- Pargatzi 2024 text and Figures 1-2; `RN` -- Pargatzi 2024 Figure
+    3 and Table 1 (`VRN-1`, `ClRNe`); `R-norketamine`, `R-NK` -- Kamp 2020 text and
+    Table 1.'
+  from: header
+- alias: ClRNe
+  note: '`R-nor` -- Pargatzi 2024 text and Figures 1-2; `RN` -- Pargatzi 2024 Figure
+    3 and Table 1 (`VRN-1`, `ClRNe`); `R-norketamine`, `R-NK` -- Kamp 2020 text and
+    Table 1.'
+  from: header
+example_models:
+- Pargatzi_2024_r_ketamine_dog.R
+- Kamp_2020_ketamine.R
+notes: 'Used when a model of racemic ketamine resolves the enantiomers: the S-enantiomer
+  chain takes `snk` and the R-enantiomer chain `rnk`, as the `nk` entry prescribes.
+  In a file whose parent is R-ketamine the parent states stay unsuffixed (`central`,
+  `peripheral1`).'
+gloss: canonical R-norketamine suffix
+section: Per-paper additions (2026-05-28 naming audit)

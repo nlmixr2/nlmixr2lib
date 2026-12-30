@@ -1,0 +1,633 @@
+---
+title: "Eravacycline for Mycobacterium abscessus lung disease (Singh 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Eravacycline for Mycobacterium abscessus lung disease (Singh 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Singh 2026 studied eravacycline against *Mycobacterium abscessus* (MAB): MICs
+in 60 isolates, a static concentration-response study, and a hollow fiber
+system model of MAB lung disease (HFS-MAB) with eight once-daily exposures. It
+then ran Monte Carlo experiments (MCE) in 10,000 virtual patients to find the
+dose that reaches the HFS-MAB target in the lungs. The paper contributes three
+models to nlmixr2lib:
+
+* `Singh_2026_eravacycline`: the human PK prior of the Monte Carlo
+  experiments, a three-compartment intravenous model with an epithelial lining
+  fluid (ELF) output.
+* `Singh_2026_eravacycline_hfs`: the hollow-fiber exposure-response fits, one
+  inhibitory sigmoid Emax curve of log10 CFU/mL against AUC0-24/MIC per
+  sampling day (Table 2).
+* `Singh_2026_eravacycline_static`: the 72-h static concentration-response
+  fit (Results, "Static concentrations versus effect").
+
+* Citation: `r rxode2::rxode(readModelDb("Singh_2026_eravacycline"))$reference`
+* Article: <https://doi.org/10.1128/spectrum.03432-25> (open access, PMC12772275)
+
+```{r load-models}
+mod_pk <- readModelDb("Singh_2026_eravacycline")
+mod_hfs <- readModelDb("Singh_2026_eravacycline_hfs")
+mod_static <- readModelDb("Singh_2026_eravacycline_static")
+```
+
+# Population
+
+**Human PK prior.** This is not a fitted cohort. Singh 2026 entered the
+population PK estimates and the ELF-to-plasma ratio of Ji et al. 2025 (a
+healthy-volunteer plasma and bronchoalveolar-lavage study, packaged as
+`Ji_2025_eravacycline`) into the PRIOR subroutine of ADAPT 5 (Table 4). The
+weight scaling of Ji 2025 was not used. Between-subject variability on the two
+intercompartmental clearances and on the second peripheral volume (40%) is not
+in Ji 2025. Doses of 0.5, 1, 2, 3 and 4 mg/kg once or twice daily were given
+for over a week to reach steady state, with linear PK assumed.
+
+**Hollow fiber system.** Ten HFS-MAB units were inoculated with the reference
+strain ATCC 19977 (eravacycline MIC 0.15 mg/L): eight eravacycline exposures
+(R1-R8, one unit each) and two non-treated controls. The units ran for 21 days
+with a 1-h infusion once daily. The day-0 burden (B0) was 4.39 log10 CFU/mL,
+and the controls grew to 8.32 log10 CFU/mL by day 21. The measured device PK
+was clearance 0.03 L/h, volume 0.58 L and half-life 14.2 h. The exposures
+mimic eravacycline in the ELF (AUC0-24/MIC 3.13-226.20, Table 1). The unit at
+AUC0-24/MIC 145.47 was contaminated on day 14, and its later data were
+excluded.
+
+**Static study.** ATCC 19977 in cation-adjusted Mueller Hinton broth was
+exposed for 72 h to static eravacycline concentrations from 0.0075 to 10 mg/L
+(two replicates per concentration).
+
+The same information is available programmatically via
+`rxode2::rxode(readModelDb("<model>"))$population`.
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| Structure (human PK) | 3-compartment, IV, linear elimination | Table 4; Methods, "MCEs for in silico dose finding" |
+| `lcl` | 16.3 L/h (IIV 13.6%) | Table 4 |
+| `lvc` | 3.88 L (IIV 116%) | Table 4 |
+| `lq` | 33.9 L/h (IIV 40%) | Table 4 |
+| `lvp` | 39 L (IIV 55%) | Table 4 |
+| `lq2` | 23.5 L/h (IIV 40%) | Table 4 |
+| `lvp2` | 122 L (IIV 40%) | Table 4 |
+| `lrelf` | 8.26, applied to total plasma | Table 4, "ELF-to-plasma ratio"; scaling pinned by Figure 3 (see Assumptions) |
+| `eta*` variances | log(1 + CV^2) | IIV percentages read as log-normal CVs |
+| `propSd`, `propSd_Celf` | 0 (fixed) | not reported |
+| Exposure index (HFS) | AUC0-24/MIC = `AUC_ERAVACYCLINE` / `mic` | Methods, "PK/PD analyses"; Table 1 |
+| `mic` | 0.15 mg/L (fixed) | Results, "Static concentrations versus effect" |
+| `le0_d*`, `lemax_d*`, `lhill_d*`, `lec50_d*` | per day (1, 2, 3, 4, 7, 10, 14, 21) | Table 2, "Best-fit values" |
+| HFS equation | log_cfu = Econ - Emax X^H / (X^H + EC50^H) | Methods, "PK/PD analyses" (inhibitory sigmoid Emax) |
+| `addSd` (HFS) | 0 (fixed) | Table 2 reports r2 and AICc only |
+| Static `le0`, `lemax`, `lhill`, `lec50` | 5.31, 5.58, 0.87, 0.05 mg/L | Results, "Static concentrations versus effect" |
+| Static equation | log_cfu = Econ - Emax C^H / (C^H + EC50^H) | Results (inhibitory sigmoid Emax) |
+| `addSd` (static) | 0 (fixed) | only r2 = 0.97 reported |
+| EC80 target | AUC0-24/MIC 3,588 (median over days) | Results, "HFS-MAB exposure-effect studies" |
+| MIC distribution | 60 isolates, 0.0075-0.3 mg/L | Table 3 |
+
+# Hollow fiber exposure-response
+
+```{r solve-helper}
+# The HFS and static models have no between-unit variability, so rxode2's
+# notice about a multi-subject solve without omega carries no information.
+solve_quiet <- function(mod, events) {
+  withCallingHandlers(
+    rxode2::rxSolve(mod, events = events, returnType = "data.frame"),
+    warning = function(w) {
+      if (grepl("omega", conditionMessage(w))) invokeRestart("muffleWarning")
+    }
+  )
+}
+```
+
+## Table 1: AUC0-24 and the strain MIC
+
+The model splits AUC0-24/MIC into the absolute AUC (`AUC_ERAVACYCLINE`) and the
+strain MIC. Every Table 1 AUC0-24 divided by 0.15 mg/L gives the printed
+AUC0-24/MIC, up to the rounding of the printed AUC.
+
+```{r table1}
+table1 <- data.frame(
+  unit = paste0("R", 1:8),
+  cmax = c(0.04, 0.06, 0.21, 0.26, 0.55, 1.05, 1.77, 2.60),
+  auc = c(0.47, 0.77, 2.51, 3.13, 7.15, 13.05, 21.82, 33.93),
+  aucmic_printed = c(3.13, 5.14, 16.70, 20.88, 47.65, 87.00, 145.47, 226.20)
+) |>
+  mutate(aucmic_from_mic = auc / 0.15)
+table1 |>
+  dplyr::rename(
+    "HFS-MAB unit" = unit, "Cmax (mg/L)" = cmax, "AUC0-24 (mg*h/L)" = auc,
+    "AUC0-24/MIC, Table 1" = aucmic_printed, "AUC0-24 / 0.15" = aucmic_from_mic
+  ) |>
+  knitr::kable(digits = 2)
+stopifnot(all(abs(table1$aucmic_from_mic / table1$aucmic_printed - 1) < 0.01))
+```
+
+## Table 2 and the EC80 target
+
+The EC80 of a sigmoid Emax curve is EC50 x 4^(1/H). The paper's target, the
+"median EC80" of AUC0-24/MIC 3,588, is the median of the eight day-wise EC80s.
+The model is evaluated at each day's EC80 (as an AUC of EC80 x 0.15 mg/L) to
+confirm that it gives 80% of Emax there.
+
+```{r hfs-ec80}
+days <- c(1, 2, 3, 4, 7, 10, 14, 21)
+par_events <- data.frame(
+  id = seq_along(days), time = days, evid = 0L, cmt = NA_integer_, dvid = 1L,
+  AUC_ERAVACYCLINE = 0
+)
+pars <- solve_quiet(mod_hfs, par_events)
+ec80 <- pars$ec50 * 4^(1 / pars$hill)
+
+ec80_events <- par_events |> mutate(AUC_ERAVACYCLINE = ec80 * 0.15)
+at_ec80 <- solve_quiet(mod_hfs, ec80_events)
+ec80_tab <- data.frame(
+  day = days, econ = pars$e0, emax = pars$emax, hill = pars$hill,
+  ec50 = pars$ec50, ec80 = ec80,
+  frac = (at_ec80$e0 - at_ec80$log_cfu) / at_ec80$emax
+)
+ec80_tab |>
+  dplyr::rename(
+    "Day" = day, "Econ" = econ, "Emax" = emax, "H" = hill, "EC50" = ec50,
+    "EC80 = EC50 x 4^(1/H)" = ec80, "Fraction of Emax at EC80" = frac
+  ) |>
+  knitr::kable(digits = c(0, 3, 3, 4, 2, 1, 3))
+c(median_ec80 = median(ec80), published = 3588)
+stopifnot(
+  all(abs(ec80_tab$frac - 0.8) < 1e-6),
+  abs(median(ec80) - 3588) < 2
+)
+```
+
+The median of the eight EC80s is 3,587.8, the printed 3,588. The day-3 EC80 is
+in the millions because its Hill coefficient is 0.25; its 95% CI for EC50
+spans zero (Table 2), as do those of days 4, 7, 10, 14 and 21.
+
+## Replicating Figure 2B
+
+```{r hfs-curves}
+x_grid <- c(0, exp(seq(log(0.5), log(240), length.out = 200)))
+curve_events <- expand.grid(x = x_grid, day = days) |>
+  mutate(
+    id = seq_len(n()), time = day, evid = 0L, cmt = NA_integer_, dvid = 1L,
+    AUC_ERAVACYCLINE = x * 0.15
+  )
+curves <- solve_quiet(mod_hfs, curve_events |> select(-x, -day)) |>
+  mutate(x = curve_events$x, day = factor(paste("Day", curve_events$day), levels = paste("Day", days)))
+```
+
+```{r fig2b, fig.cap = "Replicates Figure 2B of Singh 2026: M. abscessus burden versus eravacycline AUC0-24/MIC by sampling day (Table 2 parameters). Dotted line: B0 = 4.39 log10 CFU/mL."}
+ggplot(curves, aes(x, log_cfu, colour = day)) +
+  geom_line() +
+  geom_hline(yintercept = 4.39, linetype = "dotted") +
+  coord_cartesian(ylim = c(0, 10)) +
+  labs(x = "Eravacycline AUC0-24/MIC", y = "M. abscessus log10 CFU/mL", colour = NULL)
+```
+
+The curves follow Figure 2B: day 1 falls from 5.6 to about 3.9 log10 CFU/mL,
+day 2 from 6.0 to about 4.7, and the later days stay between 5 and 6.5 log10
+CFU/mL at the highest exposure. Two Results statements can be compared with
+the fits at the highest exposure (AUC0-24/MIC 226.2). The observed kill of 0.56
+log10 CFU/mL below B0 during the first 2 days is a burden of 3.83; the day-1
+fit gives the value below. The observed day-10 effect compared with the
+control was 3.54 log10 CFU/mL; the day-10 fit gives a smaller fitted effect
+because its Emax is reached only far above the tested range.
+
+```{r hfs-r8}
+r8 <- solve_quiet(mod_hfs, data.frame(
+  id = 1:2, time = c(1, 10), evid = 0L, cmt = NA_integer_, dvid = 1L,
+  AUC_ERAVACYCLINE = 226.2 * 0.15
+))
+data.frame(
+  day = c(1, 10), fitted_log_cfu = r8$log_cfu,
+  fitted_effect_vs_econ = r8$e0 - r8$log_cfu
+) |>
+  dplyr::rename(
+    "Day" = day, "Fitted log10 CFU/mL at AUC0-24/MIC 226.2" = fitted_log_cfu,
+    "Fitted effect vs Econ" = fitted_effect_vs_econ
+  ) |>
+  knitr::kable(digits = 2)
+stopifnot(abs(r8$log_cfu[1] - (4.39 - 0.56)) < 0.25)
+```
+
+# Static concentration-response
+
+The static EC50 of 0.05 mg/L is a third of the 0.15 mg/L MIC, as the paper
+states, and the fitted effect at the MIC is about 72% of Emax.
+
+```{r static}
+conc_grid <- c(0, exp(seq(log(0.001), log(10), length.out = 200)))
+static_events <- data.frame(
+  id = seq_along(conc_grid), time = 72, evid = 0L, cmt = NA_integer_, dvid = 1L,
+  CONC_ERAVACYCLINE_MGL = conc_grid
+)
+static_sim <- solve_quiet(mod_static, static_events) |>
+  mutate(conc = conc_grid)
+at_mic <- static_sim$log_cfu[which.min(abs(conc_grid - 0.15))]
+c(ec50_over_mic = 0.05 / 0.15, log_cfu_at_mic = at_mic)
+stopifnot(abs(0.05 / 0.15 - 0.33) < 0.01)
+```
+
+```{r static-plot, fig.cap = "Static 72-h concentration-response of M. abscessus ATCC 19977 to eravacycline (Results parameters). Dashed line: MIC."}
+ggplot(static_sim |> dplyr::filter(conc > 0), aes(conc, log_cfu)) +
+  geom_line() +
+  geom_vline(xintercept = 0.15, linetype = "dashed") +
+  scale_x_log10() +
+  labs(x = "Eravacycline concentration (mg/L)", y = "log10 CFU/mL at 72 h")
+```
+
+# Human PK prior
+
+## Virtual cohort and simulation
+
+Singh 2026 doses in mg/kg but does not say what weight converts the dose to
+milligrams. A 70 kg patient is used throughout, which reproduces the
+probability-of-target-attainment results below. The infusion time is not
+stated either; the approved 1-h infusion is used (it does not affect the
+AUC-based target). Each schedule of Figure 3A and B (1 mg/kg once or twice
+daily for 8 days) gets 200 virtual patients.
+
+```{r pk-sim}
+wt <- 70
+n_per_arm <- 200
+obs_times <- seq(0, 192, by = 0.5)
+schedules <- data.frame(treatment = c("1 mg/kg q24h", "1 mg/kg q12h"), ii = c(24, 12))
+
+pk_events <- bind_rows(lapply(seq_len(nrow(schedules)), function(i) {
+  ids <- (i - 1) * n_per_arm + seq_len(n_per_arm)
+  dose_times <- seq(0, 191, by = schedules$ii[i])
+  dose_rows <- expand.grid(id = ids, time = dose_times) |>
+    mutate(amt = 1 * wt, rate = 1 * wt, evid = 1L, cmt = "central", dvid = NA_integer_)
+  # The model has two outputs (Cc, Celf); observation rows on the central
+  # state carry dvid = 1 and rxode2 returns both outputs at every row.
+  obs_rows <- expand.grid(id = ids, time = obs_times) |>
+    mutate(amt = NA_real_, rate = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
+  bind_rows(dose_rows, obs_rows) |> mutate(treatment = schedules$treatment[i])
+})) |>
+  arrange(id, time, desc(evid))
+
+rxode2::rxSetSeed(2026)
+pk_sim <- rxode2::rxSolve(mod_pk, events = pk_events, keep = "treatment", returnType = "data.frame")
+```
+
+```{r fig3ab, fig.cap = "Replicates Figure 3A and B of Singh 2026: simulated serum and ELF eravacycline for 1 mg/kg once or twice daily (median and 90% prediction interval, 200 virtual patients per schedule, 70 kg)."}
+pk_sim |>
+  select(treatment, id, time, Serum = Cc, ELF = Celf) |>
+  pivot_longer(c(Serum, ELF), names_to = "matrix", values_to = "conc") |>
+  group_by(treatment, matrix, time) |>
+  summarise(
+    med = median(conc), lo = quantile(conc, 0.05), hi = quantile(conc, 0.95),
+    .groups = "drop"
+  ) |>
+  mutate(treatment = factor(treatment, levels = schedules$treatment)) |>
+  ggplot(aes(time, med, colour = matrix, fill = matrix)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+  geom_line() +
+  facet_wrap(~treatment, ncol = 1) +
+  labs(x = "Time (h)", y = "Eravacycline (mg/L)", colour = NULL, fill = NULL)
+```
+
+The first-dose peaks of the simulated cohort:
+
+```{r fig3a-peaks}
+peaks <- pk_sim |>
+  dplyr::filter(treatment == "1 mg/kg q24h", time <= 12) |>
+  group_by(id) |>
+  summarise(serum = max(Cc), elf = max(Celf), .groups = "drop")
+data.frame(
+  statistic = c("median", "mean"),
+  serum = c(median(peaks$serum), mean(peaks$serum)),
+  elf = c(median(peaks$elf), mean(peaks$elf))
+) |>
+  dplyr::rename(
+    "Statistic" = statistic, "Serum peak (mg/L)" = serum,
+    "ELF peak (mg/L)" = elf
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+Figure 3A shows serum peaks of about 2 mg/L and ELF peaks of about 14-16
+mg/L. The simulated ELF peaks are 8.26 times the serum peaks, as in the
+figure, but after a 1-h infusion both are about 40% below the plotted peaks.
+The peak is sensitive to the infusion time, which Singh 2026 does not state
+for the Monte Carlo experiments. A typical-value solve shows the effect:
+
+```{r peak-vs-infusion}
+peak_typical <- function(dur) {
+  ev <- data.frame(
+    id = 1L, time = c(0, seq(0.05, 3, by = 0.05)), amt = c(70, rep(NA_real_, 60)),
+    rate = c(70 / dur, rep(NA_real_, 60)), evid = c(1L, rep(0L, 60)),
+    cmt = "central", dvid = c(NA_integer_, rep(1L, 60))
+  )
+  out <- rxode2::rxSolve(rxode2::zeroRe(mod_pk), ev, returnType = "data.frame")
+  c(serum = max(out$Cc), elf = max(out$Celf))
+}
+rbind("1-h infusion" = peak_typical(1), "30-min infusion" = peak_typical(0.5))
+```
+
+A 30-min infusion gives peaks close to Figure 3A and to the label value
+below; a 1-h infusion, the approved duration, is kept in the simulations. The
+AUC-based results below do not depend on the infusion time.
+
+## Closed-form check
+
+At steady state the dosing-interval AUC of a linear model equals dose / CL, and
+the ELF AUC is 8.26 times that. A typical-value solve over 10 days of 1 mg/kg
+once daily has to reproduce 70 / 16.3 = 4.29 mg*h/L in serum and 35.5 mg*h/L
+in ELF. The solve is checked against its own closed form, so the tolerance is
+tight.
+
+```{r pk-identity}
+ss_obs <- seq(216, 239.95, by = 0.05)
+ss_events <- bind_rows(
+  data.frame(
+    id = 1L, time = seq(0, 216, by = 24), amt = 70, rate = 70, evid = 1L,
+    cmt = "central", dvid = NA_integer_
+  ),
+  data.frame(
+    id = 1L, time = ss_obs, amt = NA_real_, rate = NA_real_, evid = 0L,
+    cmt = "central", dvid = 1L
+  )
+) |>
+  arrange(time, desc(evid))
+ss <- rxode2::rxSolve(rxode2::zeroRe(mod_pk), ss_events, returnType = "data.frame")
+trap <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+auc_ss <- c(serum = trap(ss$time, ss$Cc), elf = trap(ss$time, ss$Celf))
+rbind(simulated = auc_ss, closed_form = c(70 / 16.3, 8.26 * 70 / 16.3))
+stopifnot(all(abs(auc_ss / c(70 / 16.3, 8.26 * 70 / 16.3) - 1) < 0.01))
+```
+
+## NCA with PKNCA
+
+PKNCA is run on the first 12 h (both schedules give the same first dose), and
+on the last steady-state dosing interval of each schedule. For orientation,
+Singh 2026 quotes the eravacycline label: after a single 1 mg/kg infusion the
+plasma Cmax is 2.13 mg/L and the AUC0-12 4.31 mg*h/L.
+
+```{r pk-nca}
+nca_conc <- pk_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  select(id, time, treatment, Cc, Celf)
+nca_dose <- pk_events |>
+  dplyr::filter(evid == 1) |>
+  select(id, time, amt, treatment)
+
+run_nca <- function(conc_col) {
+  conc_obj <- PKNCA::PKNCAconc(
+    nca_conc |> dplyr::rename(conc = dplyr::all_of(conc_col)),
+    conc ~ time | treatment + id
+  )
+  dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | treatment + id)
+  # First 12 h for both schedules, then the last steady-state interval of each.
+  intervals <- data.frame(
+    treatment = rep(schedules$treatment, 2),
+    start = c(0, 0, 168, 168),
+    end = c(12, 12, 192, 180),
+    cmax = c(TRUE, TRUE, FALSE, FALSE),
+    auclast = TRUE
+  )
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+  as.data.frame(res$result)
+}
+nca_serum <- run_nca("Cc")
+nca_elf <- run_nca("Celf")
+
+nca_summary <- bind_rows(
+  nca_serum |> mutate(matrix = "Serum"),
+  nca_elf |> mutate(matrix = "ELF")
+) |>
+  group_by(matrix, treatment, start, end, PPTESTCD) |>
+  summarise(median = median(PPORRES), .groups = "drop")
+nca_summary |>
+  dplyr::rename(
+    "Matrix" = matrix, "Schedule" = treatment, "Start (h)" = start,
+    "End (h)" = end, "Parameter" = PPTESTCD, "Median" = median
+  ) |>
+  knitr::kable(digits = 2, caption = "Median simulated NCA (PKNCA), 70 kg, 1 mg/kg.")
+```
+
+```{r nca-compare}
+sim_first <- nca_serum |>
+  dplyr::filter(start == 0, treatment == "1 mg/kg q24h") |>
+  mutate(treatment = "Serum, first 1 mg/kg dose")
+ref_first <- data.frame(treatment = "Serum, first 1 mg/kg dose", cmax = 2.13, auclast = 4.31)
+nlmixr2lib::ncaComparisonTable(
+  sim_first, ref_first,
+  by = "treatment",
+  units = c(cmax = "mg/L", auclast = "mg*h/L")
+) |>
+  knitr::kable(caption = "Simulated first-dose serum NCA (0-12 h) against the label values quoted by Singh 2026.")
+```
+
+Both first-dose values are flagged. The simulated Cmax after a 1-h infusion
+is 40% below the label value; as shown above, the peak of this prior depends
+strongly on the infusion time, and a 30-min infusion gives about 2.2 mg/L. The
+simulated AUC0-12 is lower for a different reason: the label AUC of 4.31
+mg*h/L equals the total single-dose AUC (dose / CL = 70 / 16.3 = 4.29 mg*h/L),
+whereas eravacycline's long terminal phase leaves about a third of that
+exposure after 12 h. The label AUC0-12 is therefore matched by the
+steady-state dosing-interval AUC, and the steady-state interval AUCs reproduce
+dose / CL:
+
+```{r nca-ss}
+ss_check <- nca_summary |>
+  dplyr::filter(start == 168, PPTESTCD == "auclast") |>
+  mutate(
+    auc24 = ifelse(treatment == "1 mg/kg q12h", 2 * median, median),
+    closed_form = ifelse(matrix == "ELF", 8.26, 1) * 70 * ifelse(treatment == "1 mg/kg q12h", 2, 1) / 16.3
+  ) |>
+  select(matrix, treatment, auc24, closed_form)
+ss_check |>
+  dplyr::rename(
+    "Matrix" = matrix, "Schedule" = treatment,
+    "Median simulated AUC0-24,ss (mg*h/L)" = auc24, "Daily dose x ratio / CL (mg*h/L)" = closed_form
+  ) |>
+  knitr::kable(digits = 2)
+stopifnot(abs(median(ss_check$auc24 / ss_check$closed_form) - 1) < 0.05)
+```
+
+## Probability of target attainment (Figure 3C and D)
+
+At steady state the ELF AUC0-24 is 8.26 x daily dose / CL, and only the
+clearance varies between patients, so the probability that AUC0-24/MIC reaches
+3,588 has a closed form: the probability that log CL falls below a threshold.
+This is computed without random numbers from the packaged clearance and its
+between-subject variance. The MIC bins are the doubling dilutions plotted in
+Figure 3C and D, and the MIC distribution is that of Table 3.
+
+```{r pta}
+ui <- rxode2::rxode(mod_pk)
+cl_typ <- exp(ui$theta[["lcl"]])
+relf <- exp(ui$theta[["lrelf"]])
+omega_cl <- sqrt(ui$omega["etalcl", "etalcl"])
+target <- 3588
+
+pta_fun <- function(daily_mgkg, mic) {
+  pnorm((log(relf * daily_mgkg * wt / cl_typ) - log(target * mic)) / omega_cl)
+}
+
+# Table 3: 60 isolates (1 ATCC + 59 clinical)
+mic_tab <- data.frame(
+  mic = c(0.0075, 0.015, 0.037, 0.075, 0.15, 0.3),
+  n = c(5, 2, 1, 11, 17, 24),
+  bin = 2^(-7:-2)
+)
+stopifnot(sum(mic_tab$n) == 60)
+mic_tab$frac <- mic_tab$n / 60
+
+regimens <- expand.grid(mgkg = c(0.5, 1, 2, 3, 4), schedule = c("q24h", "q12h")) |>
+  mutate(daily = mgkg * ifelse(schedule == "q12h", 2, 1))
+pta <- regimens |>
+  tidyr::crossing(mic_tab |> select(bin, frac)) |>
+  mutate(pta = pta_fun(daily, bin))
+```
+
+```{r fig3cd, fig.cap = "Replicates Figure 3C and D of Singh 2026: probability of reaching ELF AUC0-24/MIC 3,588 by MIC, with the Table 3 MIC distribution (grey), 70 kg."}
+ggplot(pta, aes(bin, pta, colour = factor(paste(mgkg, "mg/kg")))) +
+  geom_line() +
+  geom_point() +
+  geom_line(data = mic_tab, aes(bin, frac), colour = "grey50", linetype = "dotted", inherit.aes = FALSE) +
+  facet_wrap(~schedule) +
+  scale_x_log10(breaks = 2^(-7:-2), labels = signif(2^(-7:-2), 3)) +
+  labs(x = "Eravacycline MIC (mg/L)", y = "Probability of target attainment", colour = NULL)
+```
+
+The steep fall from 1 to 0 within one dilution matches the published panels,
+and so do the intermediate values that can be read off them: about 0.95 for 4
+mg/kg once daily (and 2 mg/kg twice daily) at 0.031 mg/L, about 0.33 for 3
+mg/kg once daily at 0.031 mg/L, about 0.30 for 3 mg/kg twice daily at 0.0625
+mg/L, and 0.94 for 4 mg/kg twice daily at 0.0625 mg/L. The last is the value
+behind the paper's statement that even 8 mg/kg/day falls below 90% at the next
+dilution.
+
+```{r pta-check}
+pta_read <- data.frame(
+  mgkg = c(4, 2, 3, 3, 4),
+  schedule = c("q24h", "q12h", "q24h", "q12h", "q12h"),
+  bin = 2^c(-5, -5, -5, -4, -4),
+  read_from_figure = c(0.95, 0.95, 0.33, 0.30, 0.94)
+) |>
+  left_join(pta, by = c("mgkg", "schedule", "bin"))
+pta_read |>
+  select(mgkg, schedule, bin, read_from_figure, pta) |>
+  dplyr::rename(
+    "Dose (mg/kg)" = mgkg, "Schedule" = schedule, "MIC (mg/L)" = bin,
+    "PTA read from Figure 3C/D" = read_from_figure, "PTA, packaged model" = pta
+  ) |>
+  knitr::kable(digits = 3)
+stopifnot(all(abs(pta_read$pta - pta_read$read_from_figure) < 0.06))
+```
+
+## Cumulative fraction of response (Figure 3E)
+
+```{r cfr}
+cfr <- pta |>
+  group_by(mgkg, schedule, daily) |>
+  summarise(cfr = sum(pta * frac), .groups = "drop") |>
+  arrange(schedule, daily)
+cfr |>
+  dplyr::rename("Dose (mg/kg)" = mgkg, "Schedule" = schedule, "mg/kg/day" = daily, "CFR" = cfr) |>
+  knitr::kable(digits = 3)
+cfr_8 <- cfr$cfr[cfr$daily == 8]
+c(simulated = cfr_8, published = 0.3056)
+stopifnot(abs(cfr_8 - 0.3056) < 0.01)
+```
+
+```{r fig3e, fig.cap = "Replicates Figure 3E of Singh 2026: cumulative fraction of response against the Table 3 MIC distribution by daily dose (70 kg)."}
+ggplot(cfr, aes(daily, cfr, linetype = schedule)) +
+  geom_line() +
+  geom_point() +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(x = "Eravacycline dose (mg/kg/day)", y = "Cumulative fraction of response", linetype = NULL)
+```
+
+The cumulative fraction of response at 8 mg/kg/day is 0.309 against the
+published 30.56%. The once-daily values (0, 0.08, 0.12, 0.12 and 0.13 for 0.5
+to 4 mg/kg) match those plotted in Figure 3E (0, 0.085, 0.117, 0.125, 0.135).
+
+## What the ELF ratio multiplies
+
+The Methods say the ELF concentration is 8.26 times the *free* plasma
+concentration, which is how Ji 2025 defined the ratio. The Monte Carlo results
+are reproduced only when the ratio multiplies the *total* plasma concentration.
+With the free fraction implied by the label values the paper quotes (free AUC
+0.77 of total 4.31 mg*h/L), even 8 mg/kg/day reaches the target only for the
+lowest MICs:
+
+```{r free-vs-total}
+fu_label <- 0.77 / 4.31
+cfr_free_8 <- sum(pnorm((log(relf * fu_label * 8 * wt / cl_typ) - log(target * mic_tab$bin)) / omega_cl) * mic_tab$frac)
+c(cfr_total_scaling = cfr_8, cfr_free_scaling = cfr_free_8, published = 0.3056)
+stopifnot(cfr_free_8 < 0.15)
+```
+
+The free-scaled ELF peak after 1 mg/kg would also be about 2 mg/L (0.18 x
+the 10.6 mg/L simulated above), not the 14-16 mg/L of Figure 3A. The packaged model therefore applies the ratio to total
+plasma.
+
+# Assumptions and deviations
+
+* **ELF ratio applied to total plasma.** Table 4 lists the Ji 2025 ratio of
+  8.26, and the Methods describe it as relative to free plasma concentration.
+  Figure 3A-E is reproduced only when it multiplies the total concentration
+  (see above), so the packaged model uses `Celf = 8.26 x Cc` with the
+  `lrelf` canonical for a total-plasma ratio. For ELF predictions based on
+  unbound plasma concentrations, use `Ji_2025_eravacycline`.
+* **No weight scaling; 70 kg for mg/kg doses.** The prior has the Ji 2025
+  typical values (at 81.4 kg) for every patient, with no weight relationship.
+  The weight used to convert mg/kg to mg is not stated; 70 kg reproduces the
+  Figure 3 target-attainment values and the 30.56% cumulative fraction of
+  response.
+* **IIV as coefficient of variation.** Table 4 prints IIV as a percentage. It
+  is read as the CV of a log-normal distribution, omega^2 = log(1 + CV^2), as
+  in Ji 2025. The 40% IIV on Q, Q2 and Vp2 is not in Ji 2025 (which estimated
+  IIV on CL, Vc and Vp1 only); it is used as Singh 2026 lists it. Only the
+  clearance IIV affects the steady-state AUC and therefore the target
+  attainment.
+* **Infusion duration.** Not stated for the Monte Carlo experiments; the
+  approved 1-h infusion is used in the simulations. It gives serum and ELF
+  peaks about 40% below those of Figure 3A and the label Cmax quoted in the
+  Methods (2.13 mg/L); a 30-min infusion would match them. AUC-based results,
+  including all target-attainment results, do not depend on it.
+* **MIC bins.** Figure 3C and D plot target attainment at doubling dilutions
+  (0.0078-0.25 mg/L), while Table 3 lists MICs of 0.0075, 0.015, 0.037, 0.075,
+  0.15 and 0.3 mg/L. The plotted bins are used, which reproduces Figure 3;
+  evaluating at the Table 3 values instead gives 0.25 rather than 0.31 for
+  8 mg/kg/day, because 0.075 mg/L lies just above 0.0625 mg/L.
+* **The Methods' ELF AUC example.** The Methods state that 1 mg/kg gives an
+  ELF AUC0-24 of 13.24 mg*h/L, computed from the free plasma AUC. This was the
+  basis for choosing the hollow-fiber exposures and is not what the Monte
+  Carlo experiments simulated (35.5 mg*h/L at steady state with the packaged
+  prior at 70 kg).
+* **Table 2 EC50 units.** The Table 2 footnote gives EC50 in mg/L, but the
+  fits are against AUC0-24/MIC (Methods, Figure 2B), and the EC50s reproduce
+  the AUC0-24/MIC EC80 target of 3,588. They are encoded as AUC0-24/MIC.
+* **No residual error.** None of the three fits reports a residual SD, so all
+  residual SDs are fixed at 0; the HFS and static models give the fitted
+  curves.
+* **HFS model is defined only at the sampling days and the tested exposures.**
+  Each sampling day was fitted separately. The packaged model picks the day's
+  parameter set from the simulation time (cut points at 1.5, 2.5, 3.5, 5.5,
+  8.5, 12 and 17.5 days), so values between sampling days are a step
+  function. Day 0 was not fitted. The day-3 and day-7 to day-21 fits have
+  EC50 confidence intervals that span zero (Table 2); their EC80s are
+  extrapolations far beyond the highest tested exposure (AUC0-24/MIC 226.2).
+* **Static model below the plating floor.** The static fit's Emax (5.58)
+  exceeds its Econ (5.31), so at saturating concentrations it predicts a
+  negative log10 CFU/mL. The tested range was 0.0075-10 mg/L.
+* **Device PK not packaged.** The hollow-fiber device PK (clearance 0.03 L/h,
+  volume 0.58 L, from non-compartmental analysis) describes the apparatus
+  programmed to mimic a 15-h half-life, not a population, and is not a
+  separate model.

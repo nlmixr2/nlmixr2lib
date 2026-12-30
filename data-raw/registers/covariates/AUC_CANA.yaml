@@ -1,0 +1,30 @@
+names:
+- AUC_CANA
+type: continuous
+scope: specific
+units: ng*h/mL
+description: 'Canagliflozin area under the plasma concentration-time curve over the
+  once-daily 24 h dosing interval at steady state, supplied as a static drug-exposure
+  column to PD / disease-endpoint models that consume an upstream population PK analysis
+  without instantiating a PK ODE. Study-arm-level in model-based meta-analyses (one
+  value per published trial arm); per-subject in individual-level exposure-response
+  analyses. Units: Document per-model via `covariateData[[AUC_CANA]]$units`. Must
+  be on the same scale as the EC50 the consuming model carries.'
+example_models: Yao_2023_sglt2_endpoints_mbma.R
+notes: 'Reference: enters via an Emax form `Emax * AUC_CANA / (EC50 + AUC_CANA)`.
+  Set to 0 for placebo arms and for arms treated with a different SGLT2 inhibitor;
+  the drug term then vanishes exactly. Reference value observed: EC50 = 2310 ng*h/mL
+  for the change in urinary glucose excretion normalised by baseline FPG (Yao 2023
+  Table 2); the 300 mg label dose gives 25000 ng*h/mL from the companion popPK (1000
+  * 300 mg / 12.0 L/h). Specific scope because the column meaning is tied to canagliflozin
+  and to the once-daily steady-state 24 h AUC convention. Member of the `AUC_<DRUG>`
+  family; sibling of `AUC_EMPA` and `AUC_DAPA`. Compute it from `modellib(''Yao_2023_canagliflozin_mbma'')`
+  as total daily dose divided by CL/F. Note that the Yao 2023 canagliflozin apparent
+  clearance (12.0 L/h) is roughly a third of the value implied by the labelled single-dose
+  AUC, so `AUC_CANA` values derived from that model are correspondingly larger than
+  a label-derived AUC; the paper''s canagliflozin EC50 is scaled to the same internal
+  exposure, so the pair is self-consistent and must not be mixed with an externally
+  derived AUC. A future canagliflozin model using a different exposure metric should
+  register a parallel canonical rather than overload this one.'
+gloss: canonical for steady-state 24 h AUC of canagliflozin
+section: Receptor-binding ligand selection and pharmacological-chain inputs

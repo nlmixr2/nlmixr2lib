@@ -1,0 +1,60 @@
+names:
+- ki_treg
+- koff_cd47_sirpa
+- koff_cd80_cd80
+- koff_ctla4_cd86
+- koff_pd1_pdl1
+- koff_pd1_pdl2
+- kon_cd28_cd80
+- kon_cd28_cd86
+- kon_cd47_sirpa
+- kon_cd80_cd80
+- kon_cd80_pdl1
+- kon_ctla4_cd80
+- kon_ctla4_cd86
+- kon_pd1_pdl1
+- kon_pd1_pdl2
+- m_pd1_total
+- m_sirpa
+- mdsc_max
+- n0
+- n_cd28_cd8x
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  ki_treg: rate constant of arginase-I-induced regulatory T-cell expansion.
+  koff_cd47_sirpa: dissociation rate constant of CD47-SIRPa binding.
+  koff_cd80_cd80: dissociation rate constant of CD80 self-association.
+  koff_ctla4_cd86: dissociation rate constant of CTLA4-CD86 binding.
+  koff_pd1_pdl1: dissociation rate constant of PD-1 and PD-L1 binding.
+  koff_pd1_pdl2: dissociation rate constant of PD-1 and PD-L2 binding.
+  kon_cd28_cd80: association rate constant of CD28-CD80 binding.
+  kon_cd28_cd86: association rate constant of CD28-CD86 binding.
+  kon_cd47_sirpa: association rate constant of CD47-SIRPa binding.
+  kon_cd80_cd80: association rate constant of CD80 self-association.
+  kon_cd80_pdl1: association rate constant of CD80-PDL1 binding.
+  kon_ctla4_cd80: association rate constant of CTLA4-CD80 binding.
+  kon_ctla4_cd86: association rate constant of CTLA4-CD86 binding.
+  kon_pd1_pdl1: association rate constant of PD-1 and PD-L1 binding.
+  kon_pd1_pdl2: association rate constant of PD-1 and PD-L2 binding.
+  m_pd1_total: total PD-1 expression on macrophages.
+  m_sirpa: SIRPa expression density on macrophages.
+  mdsc_max: maximal MDSC density in the tumour.
+  n0: number of activated T-cell generations driven by TCR signalling alone.
+  n_cd28_cd8x: Hill coefficient for CD28-CD80 and CD28-CD86 T-cell co-stimulation.
+example_models:
+- RuizMartinez_2022_nivolumab_qsp.R
+- Wang_2020_entinostat_nivolumab_ipilimumab_qsp.R
+- Yamada_2025_oncolyticVirus_human_qsp.R
+- Anbari_2024_tebentafusp_qsp.R
+- Arulraj_2023_pembrolizumab_qsp.R
+- Ippolito_2024_pacmilimab_qsp.R
+- Ippolito_2024b_pacmilimab_qsp.R
+- Wang_2024_evorpacept_qsp.R
+- Wang_2021_atezolizumab_nabpaclitaxel_qsp.R
+- Anbari_2023_atezolizumab_cibisatamab_qsp.R
+- Ma_2020_atezolizumab_cibisatamab_qsp.R
+- Pin_2026_abemaciclib_organoid.R
+gloss: canonical parameters shared by the tumour-immunity quantitative systems pharmacology
+  models, part 10 of 13
+section: Parameters shared within one model lineage

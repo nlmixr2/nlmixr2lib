@@ -1,0 +1,15 @@
+names:
+- prob_pasi75_psa
+role: Probability (0..1) that a patient in a psoriatic arthritis trial achieves at
+  least a 75% reduction from their own baseline Psoriasis Area and Severity Index
+  (PASI75), assessed in the trial's patients with evaluable skin psoriasis. In the
+  founding model it is a STUDY-ARM responder proportion over weeks since randomisation
+  from a longitudinal model-based meta-analysis.
+example_models: Javidi_2026_psoriaticDisease_bridging_mbma.R
+notes: 'Same criterion as `prob_pasi75`, but a different population and a different
+  fitted curve: in the founding model the placebo plateau, drug onset rates and maximum
+  effects all differ by indication, and the two PASI75 outputs are not interchangeable.
+  Use `prob_pasi75` for plaque-psoriasis trials and this name when the trial population
+  is psoriatic arthritis. A member of the regex-validated `prob_<endpoint>` family.'
+gloss: canonical PASI75 responder-rate output in a psoriatic arthritis trial population
+section: Survival / dropout cumulative-hazard compartments

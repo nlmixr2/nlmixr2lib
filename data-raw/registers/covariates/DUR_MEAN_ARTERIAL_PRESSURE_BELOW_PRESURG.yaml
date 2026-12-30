@@ -1,0 +1,36 @@
+names:
+- DUR_MEAN_ARTERIAL_PRESSURE_BELOW_PRESURG
+type: continuous
+scope: general
+units: min
+description: 'Cumulative minutes for which a subject''s mean arterial pressure stays
+  below their own `MEAN_ARTERIAL_PRESSURE_PRESURG` value, over a defined window (in
+  the founding model, from antihypotensive treatment until umbilical-cord clamping).
+  A per-subject exposure-to-hypotension metric rather than an instantaneous measurement:
+  it integrates both the depth-independent *time* spent hypotensive and, implicitly,
+  the adequacy of treatment. Typically derived from a simulated or observed MAP-time
+  profile rather than recorded directly.'
+source_aliases:
+- alias: TIMEMAP
+  note: '`TIMEMAP` -- Dings 2026 Section 2.3 symbol; same orientation and units, no
+    transformation.'
+  from: bullet
+- alias: DUR_MAP_BELOW_PRESURG
+  note: '`DUR_MAP_BELOW_PRESURG` -- prior canonical name (until 2026-12-08); renamed
+    to the spelled-out form under the 2026-11-25 covariate-naming ruling. Same orientation
+    and units, no value transformation.'
+  from: bullet
+example_models: Dings_2026_neonatal_acidosis.R
+notes: 'Reference: enters linear regressions directly with a per-minute coefficient.
+  Reference values observed: cohort means 10.1 min (cafedrine/theodrenaline) and 10.2
+  min (ephedrine) in Dings 2026 Table 2. General scope -- a duration-below-own-baseline
+  exposure metric generalises to any endpoint driven by cumulative hypotension or
+  hypoperfusion. Named against the `_PRESURG` anchor because that is the comparator
+  that defines it; a variant measured against a different anchor should be registered
+  as a separate canonical (e.g. `DUR_MEAN_ARTERIAL_PRESSURE_BELOW_BL`) rather than
+  silently reusing this one, since the two are numerically very different. The founding
+  paper''s convention when MAP never recovers within the window is documented in `covariateData[[DUR_MEAN_ARTERIAL_PRESSURE_BELOW_PRESURG]]$notes`
+  of the founding model.'
+gloss: canonical for cumulative duration of mean arterial pressure below the pre-surgery
+  anchor
+section: Vital signs

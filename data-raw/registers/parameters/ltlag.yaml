@@ -1,0 +1,14 @@
+names:
+- ltlag
+type: log-transformed-pk
+role: Log-scale absorption lag time before drug enters the depot (time).
+source_aliases:
+- alias: lalag
+  note: '`lalag` -- legacy.'
+  from: bullet
+- alias: llag
+  note: '`llag` -- legacy.'
+  from: bullet
+notes: Replaces the legacy `ltlag` / `llag` forms.
+gloss: canonical log-transformed absorption lag time
+section: Log-transformed structural PK parameters

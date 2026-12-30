@@ -1,0 +1,12 @@
+names:
+- lkon_fcrn
+- kon_fcrn
+type: paper-named-param
+role: Drug-FcRn association rate constant. `lkon_fcrn` is the log-transformed form
+  used in `ini()`, `kon_fcrn` the value on the natural scale.
+example_models:
+- Bloomingdale_2021_mab_brain_mpbpk_human.R
+- Dua_2015_tmdd_fcrn_recycling.R
+- Kwak_2024_mdtcsFc_mouse.R
+gloss: canonical drug-FcRn association rate constant, log-transformed and bare
+section: Paper-named mechanistic parameters

@@ -1,0 +1,15 @@
+names:
+- CNSREG_SC
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the observation was sampled from the spinal cord (the lumbar portion
+  in the founding example); 0 = it was sampled from the reference CNS region. Sibling
+  of `CNSREG_PFC` in the `CNSREG_<region>` family. Per-observation rather than per-subject.
+reference_category: 0 (the model's reference CNS region; the amygdala in the founding
+  example).
+example_models: AlfoseaCuadrado_2024_reserpine_rat.R
+notes: See `CNSREG_PFC` for the family's naming rationale, the distinction from the
+  `brain_<region>` compartment namespace, and the mutual-exclusivity requirement.
+gloss: canonical for spinal-cord sampling-region indicator in regional-CNS PK-PD models
+section: Occasion / period (IOV)

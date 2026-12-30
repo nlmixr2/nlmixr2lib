@@ -78,7 +78,7 @@ estimates). The supplement control stream Data S3 is the authority for model
 | Central volume 19.8 L (patients) | `lvc` | Table 2, `VC` |
 | Peripheral volume 221 L | `lvp` | Table 2, `VP` |
 | Intercompartmental clearance 4.98 L/h | `lq` | Table 2, `Q` |
-| ka 0.0541 / 0.124 / 0.141 / 0.193 1/h | `lkaFasted` etc. | Table 2, `KAFASTED`, `KAFED`, `KAMODIFIED`, `KAUnknown` |
+| ka 0.0541 / 0.124 / 0.141 / 0.193 1/h | `lka_fasted` etc. | Table 2, `KAFASTED`, `KAFED`, `KAMODIFIED`, `KAUnknown` |
 | F1 0.52 / 0.76 / 0.639 / 0.533 | `logitfdepot*` | Table 2, `F1FASTED`, `F1FED`, `F1MODIFIED`, `F1Unknown` |
 | Lag time 0.421 h | `ltlag` | Table 2, `ALAG1` |
 | Allometric exponents 0.477, 0.962 | `e_wt_cl`, `e_wt_vc` | Table 2, `CLQWT`, `VCVPWT` |

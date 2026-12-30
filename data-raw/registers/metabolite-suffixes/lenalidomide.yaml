@@ -1,0 +1,18 @@
+names:
+- lenalidomide
+role: Lenalidomide drug-name suffix for combination K-PD compartments and drug-effect
+  parameters (`depot_kpd_lenalidomide`, `lkkill_lenalidomide`, `kkill_lenalidomide`,
+  `etalkkill_lenalidomide`) in multi-agent regimens where no single drug claims the
+  bare canonical names.
+source_aliases:
+- alias: Len
+  note: '`Len`, `d8` / `k8` -- Otani 2024 paper notation (`Len(t)`, `k_len`) and Monolix
+    model state / parameter (`d8`, `k8`, `TNUM = 8`).'
+  from: bullet
+example_models: Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein.R
+notes: Full INN name (lowercase), matching `bortezomib` / `capecitabine` / `docetaxel`
+  for co-administered agents in oncology combination models. Standalone lenalidomide
+  models (`Liang_2024_lenalidomide.R`, `Ma_2025_lenalidomide.R`, `Kim_2026_lenalidomide.R`)
+  keep bare canonical names.
+gloss: canonical lenalidomide K-PD drug-name suffix
+section: K-PD virtual drug compartments

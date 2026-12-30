@@ -1,0 +1,40 @@
+names:
+- DIS_UVEITIS
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject has active uveitis (intraocular inflammation) concurrent
+  with the modelled treatment; 0 = no active uveitis. Used when a population PK /
+  PD analysis carries uveitis as a **comorbidity within** a cohort defined by some
+  other primary disease -- typically juvenile idiopathic arthritis, whose commonest
+  extra-articular manifestation is uveitis (prevalence 10-20%) -- rather than as a
+  cohort-membership flag against a non-uveitis reference population. Time-varying
+  in principle (uveitis flares and remits under treatment); record per-model whether
+  the source column is subject-level "ever active during treatment" or a genuinely
+  time-varying flag.
+reference_category: 0 (no active uveitis during the modelled treatment; the complement
+  is the rest of the primary-disease cohort, so the reference group is paper-defined).
+source_aliases:
+- alias: UVEITIS
+  note: '`UVEITIS` -- used in `NassarSheikhRashid_2024_adalimumab.R` (screened as
+    "uveitis during treatment with adalimumab (yes/no)").'
+  from: bullet
+example_models: NassarSheikhRashid_2024_adalimumab.R
+notes: 'This is a **within-primary-disease comorbidity** contrast, structurally the
+  same shape as `DIS_CMV_RETINITIS` (symptomatic ocular end-organ disease inside a
+  CMV-positive cohort) rather than `DIS_UC` / `DIS_COVID19` (cohort membership against
+  a pooled non-disease reference). Do not reuse it to flag membership of a uveitis-only
+  trial cohort against healthy volunteers -- that is a different contrast and would
+  overload the reference category; register a sibling canonical if such a paper appears.
+  Distinct from `PGA_PT` and other disease-activity scores, which are graded rather
+  than binary, and from the arthritis-activity flag some JIA papers carry alongside
+  it (Nassar-Sheikh Rashid 2024 reports active arthritis in 68% of patients but did
+  not test it as a covariate). Founding paper''s ascertainment caveat is worth carrying
+  forward: in a retrospective TDM cohort, concentrations are measured preferentially
+  when treatment looks clinically ineffective, which can preferentially sample low-concentration
+  uveitis patients and inflate the apparent clearance effect. Scope: specific because
+  the reference complement is the paper''s own primary-disease cohort; promote to
+  general if a second paper tests active uveitis as a comorbidity covariate against
+  the same kind of reference.'
+gloss: canonical for active-uveitis comorbidity indicator
+section: Disease state (cross-population indicators)

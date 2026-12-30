@@ -1,0 +1,58 @@
+names:
+- RRT_CRRT_EFFLUENT_FLOW
+type: continuous
+scope: general
+units: mL/h
+description: 'Total effluent flow rate leaving a continuous / extended renal-replacement
+  circuit -- the sum of spent dialysate, substitution (replacement) fluid, and net
+  ultrafiltration. This is the standard clinical "CRRT dose" metric, normally prescribed
+  weight-normalized in mL/kg/h and recorded absolutely in mL/h. It is the circuit
+  OUTPUT, and therefore distinct from the circuit INPUTS `BFR` (blood flow into the
+  filter) and `DFR` (dialysate flow into the filter): in a hemodiafiltration modality
+  the effluent exceeds the dialysate inflow by the ultrafiltration and substitution
+  rates. Because solute removal by a continuous modality is effluent-flow-limited
+  for small, minimally protein-bound drugs, the effluent flow rate is the natural
+  covariate on an extracorporeal clearance arm; the sieving / saturation coefficient
+  that converts it into a clearance is absorbed into the estimated clearance parameter
+  (`lcl_crrt`) rather than being applied to this column.'
+source_aliases:
+- alias: FLOW
+  note: '`FLOW` -- Zurawska 2026 Eq. 6 notation.'
+  from: bullet
+- alias: phi_Effl
+  note: '`phi_Effl`, `phi_Effluent` -- Butragueno-Laiseca 2022 supplementary material
+    eq. 5 and the companion design-optimisation paper (Garcia-Orueta 2026, doi:10.1007/s40262-025-01594-1);
+    same orientation, no transformation.'
+  from: bullet
+- alias: EFFLUENT_FLOW
+  note: '`EFFLUENT_FLOW`, `Q_EFFLUENT`, `EFR`, `QEFFL` -- printed forms appearing
+    in adjacent critical-care CRRT popPK literature.'
+  from: bullet
+example_models:
+- Zurawska_2026_piperacillin.R
+- ButraguenoLaiseca_2024_meropenem.R
+- ButraguenoLaiseca_2022_piperacillin.R
+- Ulldemolins_2026_vancomycin.R
+- Adamiszak_2025_ceftaroline.R
+- Roberts_2025_meropenem.R
+- Roberts_2025_piperacillin.R
+- Roberts_2025_tazobactam.R
+- Tikiso_2023_linezolid.R
+notes: 'Reference: enters as a through-origin linear ratio `(RRT_CRRT_EFFLUENT_FLOW
+  / ref)` or a power-centered ratio on the CRRT clearance arm, and is meaningful only
+  while `RRT_CRRT_ACTIVE = 1`. Reference values observed: 2000 mL/h (2 L/h; Zurawska
+  2026, the value the CRRT clearance estimate is standardized to). Distinct from `QBL`
+  / `QEFF`, which are extracorporeal CLEARANCES in L/h -- `Zhang_2025_fluconazole.R`
+  supplies `QEFF` as effluent flow ALREADY multiplied by a sieving coefficient, whereas
+  this column is the raw prescribed flow with the sieving absorbed into the estimated
+  parameter. Distinct from `Q_CVVH`, which is scoped to a CVVH filter placed parallel
+  to an ECMO circuit (Ahsman 2010 cefotaxime). Distinct from `URINE_FLOW` (native
+  urine output). Pair with `RRT_CRRT_ACTIVE` as the on/off gate; a model that instead
+  derives the extracorporeal clearance from circuit flows via the Michaels equation
+  should use `BFR` / `DFR` and an estimated `lkoa` rather than this column. Note that
+  `BFR` and `DFR` are canonically mL/min because intermittent-hemodialysis circuits
+  are prescribed in mL/min, whereas continuous modalities are prescribed in mL/h or
+  mL/kg/h -- each canonical follows its own modality''s clinical convention, so converting
+  between them requires care.'
+gloss: canonical for total effluent flow rate of a continuous-RRT circuit
+section: Renal-replacement-therapy (RRT) family -- section-header policy

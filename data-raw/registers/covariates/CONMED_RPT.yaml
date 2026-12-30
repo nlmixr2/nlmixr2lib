@@ -1,0 +1,25 @@
+names:
+- CONMED_RPT
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject is on concomitant rifapentine (typically daily 600 mg oral
+  rifapentine) and has reached the post-induction equilibrium state on the perpetrator
+  drug's enzyme-induced expression; 0 = subject is not on rifapentine or is still
+  inside the pre-induction lag window.
+reference_category: 0 (no rifapentine co-administration or pre-induction lag).
+source_aliases:
+- alias: RPT
+  note: '`RPT` -- used in `Svensson_2014_bedaquiline.R` (paper-defined indicator switching
+    on at day 3 of 600 mg daily rifapentine co-administration; same lag as the sibling
+    `CONMED_RIF` arm of the same paper).'
+  from: bullet
+example_models: Svensson_2014_bedaquiline.R
+notes: Sibling canonical to `CONMED_RIF`. Rifapentine and rifampicin are both CYP3A4-inducing
+  rifamycins with similar mechanisms; the per-paper magnitude differs (rifapentine
+  often slightly less induction than rifampicin per the Svensson 2014 fit). Like `CONMED_RIF`,
+  this is a step indicator at full induction with the paper-specific lag documented
+  in `covariateData[[CONMED_RPT]]$notes`. Specific scope until a second model ratifies
+  the canonical; ratified on 2026-05-21 alongside the Svensson 2014 extraction.
+gloss: canonical for concomitant rifapentine co-administration at full CYP3A4 induction
+section: Concomitant / prior medication

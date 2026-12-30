@@ -1,0 +1,23 @@
+names:
+- vab
+role: Vaborbactam (cyclic boronic acid beta-lactamase inhibitor) sibling-drug suffix,
+  used when vaborbactam is co-modelled with its fixed-ratio partner meropenem and
+  meropenem is the unsuffixed parent. Drives `central_vab` and the circuit states
+  `circuit_plasma_vab` / `circuit_return_vab`, the `lcl_vab` / `lcl_residual_vab`
+  / `lvc_vab` PK parameters and the `lk_<from>_<to>_vab` circuit transfer constants,
+  and the `propSd_vab` / `addSd_vab` residuals on the `Cc_vab` vaborbactam plasma
+  concentration.
+source_aliases:
+- alias: VAB
+  note: '`VAB` -- abbreviation used throughout Reed 2025 (Table 2, Table S1 ''VAB
+    Bias'').'
+  from: bullet
+example_models: Reed_2025_meropenem_vaborbactam.R
+notes: 'Ratified by the maintainers 2026-09-11 (PMC12217465). Parallel to `taz` and
+  `enm`: vaborbactam is a sibling drug, not a metabolite -- co-formulated with meropenem
+  in a fixed 1:1 mass ratio (Vabomere, 1 g / 1 g), dosed into its own central compartment,
+  and fitted simultaneously with meropenem without interconversion. `Trang_2021_meropenem.R`
+  / `Trang_2021_vaborbactam.R` predate this suffix and carry the two drugs as separate,
+  unsuffixed model files.'
+gloss: canonical vaborbactam sibling-drug suffix
+section: Combination antimalarial / antibiotic sibling-drug suffixes

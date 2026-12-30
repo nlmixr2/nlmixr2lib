@@ -13,6 +13,8 @@ Swartling_2022_cefotaxime <- function() {
   # compartment is the central one. `peripheral1` is left unverified because
   # the paper does not state what matrix the peripheral distribution
   # compartment represents.
+  paper_specific_parameters <- c("scale_etalvc")
+
   compartmentData <- list(
     central = list(analyte = "cefotaxime", units = "mg", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "cefotaxime", units = "mg", specimen = "serum", verified = FALSE)

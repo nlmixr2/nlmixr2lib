@@ -1,0 +1,17 @@
+names:
+- lreproduction_basic
+- reproduction_basic
+type: paper-named-param
+role: 'The basic reproduction number R0 (unitless): the expected number of secondary
+  infections one infected unit produces in a fully susceptible population. It is reported
+  rather than fitted in most models, and the transmission rate is then derived from
+  it (`beta = reproduction_basic * gamma`, or `beta = reproduction_basic * c * delta
+  / (p * target0)`).'
+example_models:
+- Yamaguchi_2024_covid19_sirs.R
+- CarrilloBustamante_2017_ribavirin_qsp.R
+notes: Registered 2026-12-26 and spelled out, because R0 is the single most over-loaded
+  two-character spelling in this register. Distinct from an effective or time-varying
+  reproduction number, which would take its own name.
+gloss: canonical basic reproduction number
+section: Paper-named mechanistic parameters

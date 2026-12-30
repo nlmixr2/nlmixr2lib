@@ -1,0 +1,52 @@
+names:
+- ADA_POS
+type: binary
+scope: general
+units: (binary)
+description: 1 = antidrug-antibody-positive, 0 = ADA-negative.
+reference_category: 0 (ADA-negative).
+source_aliases:
+- alias: ADA
+  note: '`ADA` (semantically "ever positive") -- used in `Zhu_2017_lebrikizumab.R`.
+    When translating from a paper that uses `ADA` as "ever positive," verify the time-frame
+    matches ADA_POS semantics before renaming.'
+  from: bullet
+- alias: ADA
+  note: '`ADA` (time-varying positivity, primary covariate in Xu 2019) -- used in
+    `Xu_2019_sarilumab.R`.'
+  from: bullet
+- alias: NAB
+  note: '`NAB` (neutralizing antibody positive -- used in `Petrov_2024_romiplostim.R`).
+    Strictly a subset of total ADA-positive (ADA antibodies that neutralize the drug''s
+    biological effect). Document per-model when the source assay measured NAB only
+    and the canonical column thus excludes binding-only ADA.'
+  from: bullet
+- alias: ATAPOSNEW
+  note: '`ATAPOSNEW` (ADA-positive in the newer/updated-assay cohort) -- used in `Suri_2018_brentuximab.R`
+    as the modern-assay arm of a two-era ADA decomposition.'
+  from: bullet
+- alias: ADA_POSNEW
+  note: '`ADA_POSNEW` (**retired** intermediate name; renamed to `ADA_POS` on 2026-04-29
+    for consistency across single- and multi-assay models).'
+  from: bullet
+example_models:
+- Clegg_2024_nirsevimab.R
+- Hu_2026_clesrovimab.R
+- Petrov_2024_romiplostim.R
+- Suri_2018_brentuximab.R
+- Xu_2019_sarilumab.R
+- Jovanovic_2026_adalimumab.R
+- Berends_2018_adalimumab.R
+notes: In single-assay studies this is a straightforward binary. In studies pooling
+  data across assay generations (different sensitivity / drug-tolerance characteristics),
+  `ADA_POS` represents modern/current-assay positivity; companion indicators `ADA_POSOLD`
+  and `ADA_MISSING` capture historical-assay-positive and missing-result sub-groups
+  respectively. All three are mutually exclusive; reference is ADA-negative (all three
+  = 0). Distinct from the continuous ADA quantities [[ADA_TITER]] (dimensionless dilution
+  factor / assay titer) and [[CONC_ADA_NGML]] (calibrated mass concentration in ng/mL);
+  a paper's `ADA_POS` column is frequently *derived* from one of those by applying
+  an assay cutoff, so when both are available prefer the continuous column if the
+  final model estimated a continuous effect. A composite "suspected immunogenicity"
+  flag that also counts unexplained trough drops is [[ADA_SUSPECTED]], not `ADA_POS`.
+gloss: canonical for anti-drug antibody positive status indicator
+section: Concomitant / prior medication

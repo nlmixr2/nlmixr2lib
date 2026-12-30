@@ -1,0 +1,14 @@
+names:
+- DOSE_LUSEO_MGD
+type: continuous
+scope: specific
+units: mg/day
+description: Total daily luseogliflozin dose, in mg/day. Set to 0 mg/day for placebo
+  arms and for arms given a different SGLT2 inhibitor.
+example_models: Sato_2024_sglt2_hba1c_mbma.R
+notes: 'Reference: divided by the drug''s UGE reference dose to form the dimensionless
+  normalized dose. Sibling of `DOSE_EMPA_MGD` in the `DOSE_<DRUG>_<UNITS>` auto-approve
+  family. Luseogliflozin is a CYP-metabolised SGLT2 inhibitor approved in Japan, Thailand
+  and Malaysia.'
+gloss: canonical for daily luseogliflozin dose
+section: Drug exposure metrics

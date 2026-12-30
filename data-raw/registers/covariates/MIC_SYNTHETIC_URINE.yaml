@@ -1,0 +1,31 @@
+names:
+- MIC_SYNTHETIC_URINE
+type: continuous
+scope: general
+units: mg/L
+description: Minimum inhibitory concentration of the modelled antibacterial against
+  the challenge isolate, measured by broth microdilution with the standard medium
+  (CAMHB) replaced by synthetic human urine. Carries the urine-matrix susceptibility,
+  which can be several two-fold dilutions above the standard MIC, into a urinary PK/PD
+  model as the denominator of an exposure index. The drug is implied by the model,
+  as for `MIC`.
+source_aliases:
+- alias: MICSHU
+  note: '`MICSHU` -- Qi 2026 Methods (MIC determination in CAMHB and SHU) and Table
+    2 (indices `Cmax/MICSHU`, `AUC0-24h/MICSHU`, `%T > MICSHU`); the value used is
+    the pH 6.5 column of Table S3 (0.5-512 mg/L for nemonoxacin), the pH of the PK/PD
+    model medium.'
+  from: bullet
+example_models:
+- Qi_2026_nemonoxacin_shu_cmaxmicshu_dlogcfu.R
+- Qi_2026_nemonoxacin_shu_cmaxmicshu_aubkc.R
+- Qi_2026_nemonoxacin_shu_aucmicshu_aubkc.R
+notes: 'Reference: continuous; must be positive when it divides an exposure. Distinct
+  from `MIC`, which is the standardised broth-microdilution MIC; never overload `MIC`
+  with a urine-matrix value. The urine MIC depends on pH (Qi 2026 reports nemonoxacin
+  MICs 5 +/- 2, 4 +/- 2 and 2 +/- 1 log2 dilutions above CAMHB at pH 5.6, 6.0 and
+  6.5); record the pH in each model''s `covariateData` notes. Name ratified by the
+  maintainers alongside the Qi 2026 extraction.'
+gloss: canonical for the MIC of the modelled antibacterial measured in synthetic human
+  urine
+section: Infectious disease

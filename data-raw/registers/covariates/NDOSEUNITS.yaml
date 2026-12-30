@@ -1,0 +1,39 @@
+names:
+- NDOSEUNITS
+type: continuous
+scope: general
+units: (count)
+description: 'Count of discrete dosage units (capsules, tablets, sachets, vials) making
+  up a single administered dose, supplied as a per-dose-record data column. Deliberately
+  **formulation-neutral**: the modelled quantity is "how many units were swallowed",
+  so one canonical serves any paper counting any unit type rather than spawning a
+  per-formulation family. It exists because unit count is a covariate in its own right
+  and is **not recoverable from `DOSE`** whenever unit strength varies across the
+  pooled studies -- the same 100 mg dose may be one 100 mg unit in one study and four
+  25 mg units in another. The mechanism is usually a per-unit excipient load: more
+  units means more co-administered surfactant, disintegrant or solubiliser, which
+  raises the bioavailability of a poorly soluble drug independently of the milligrams
+  delivered.'
+source_aliases:
+- alias: N_CAP
+  note: '`N_CAP`, `NCAP` -- Krishna 2011 Eqs. 5 and 7 ("the number of capsules");
+    same orientation as the canonical, no value transformation.'
+  from: bullet
+example_models: Krishna_2011_anacetrapib.R
+notes: 'Reference: Where a model centres the count, document the centring constant
+  per model. Reference values observed: 5.5 units, the median count among fasted subjects
+  in `Krishna_2011_anacetrapib.R`. Distinct from `DOSE` (the milligrams administered)
+  and from the `FORM_*` family (which formulation, not how many units of it). When
+  a model carries both a `FORM_*` indicator and `NDOSEUNITS`, state in `covariateData[[NDOSEUNITS]]$notes`
+  whether the count terms are gated on the formulation: unit count is often meaningless
+  for one arm of a bridging study (a single tablet has no per-capsule excipient load),
+  in which case the `FORM_*` indicator multiplies the count terms out and the column''s
+  value on those records is immaterial -- but supply the physical count anyway so
+  the data stay self-describing. General scope because "number of dosage units per
+  dose" carries the same meaning across drugs, formulations and studies. It enters
+  nonlinear terms (Emax in the count, exponentials in the centred count), so it is
+  treated as a continuous covariate rather than decomposed into per-level binary indicators:
+  the register''s count-decomposition policy applies to counts a paper has *categorically
+  binned*, not to a count entering a continuous functional form.'
+gloss: canonical for the number of solid oral dosage units administered in a dose
+section: Formulation / assay / study

@@ -1,0 +1,7 @@
+names:
+- mab_isf
+role: Free MTPS9579A (anti-tryptase mAb) concentration in the airway ISF (nM); enters
+  via lymph influx and binds tetrameric and monomeric tryptase in the ISF.
+example_models: Rymut_2023_anti_tryptase.R
+gloss: canonical free mAb in airway ISF
+section: Airway interstitial-fluid (ISF) mAb / target species

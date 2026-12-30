@@ -1,0 +1,22 @@
+names:
+- TUMTP_ESOPHAGOGASTRIC
+type: binary
+scope: specific
+units: (binary)
+description: 1 = oesophageal or gastric neoplasm of any histology (adenocarcinoma
+  or squamous-cell carcinoma, including the gastro-oesophageal junction), 0 = other
+  tumor types.
+reference_category: 0 = all other tumor types in the source cohort (in De Carlo 2026,
+  lung and gynaecological cancers).
+source_aliases:
+- alias: Stomach
+  note: '`Stomach` -- De Carlo 2026 Eq. S2.1 indicator, labelled ''gastric/esophageal''
+    in Table 2 and ''Oesophageal/gastric'' in Table 1. Used in `DeCarlo_2026_carboplatin.R`.'
+  from: bullet
+example_models: DeCarlo_2026_carboplatin.R
+notes: Use when the source pools oesophageal and gastric cancers into one diagnosis
+  group without separating histology. When the source separates them, use `TUMTP_GASTRIC`
+  (gastric and GEJ adenocarcinoma) and `TUMTP_ESCC` (oesophageal squamous-cell carcinoma)
+  instead; a subject in this pooled group may belong to either.
+gloss: canonical for pooled oesophageal-or-gastric cancer tumor-type indicator
+section: Oncology

@@ -153,20 +153,20 @@ Yu_2026_dexamethasone_horse_mpbpk <- function() {
     # carries the unrounded values used in the fit).
 
     # ---- Physiology of a typical 550-kg horse (Table S1; ADAPT code) ----
-    lvblood <- fixed(log(38.896)); label("Blood volume Vb (L)") # ADAPT code Vp = 38896 mL; Table S1 38.90 L
-    lvliver <- fixed(log(7.15)); label("Liver volume Vl (L)") # ADAPT code V1 = 7150 mL; Table S1 7.15 L
-    lvremainder <- fixed(log(503.954)); label("Remainder-tissue volume Vr (L)") # ADAPT code V2 = 503954 mL; Table S1 504 L
-    lqliver <- fixed(log(651.55)); label("Total liver blood flow Ql (L/h)") # ADAPT code Q1 = 651550 mL/h; Table S1 652 L/h
-    lqremainder <- fixed(log(1311.99)); label("Remainder-tissue blood flow Qr (L/h)") # ADAPT code Q2 = 1311990 mL/h; Table S1 1312 L/h
+    lv_blood <- fixed(log(38.896)); label("Blood volume Vb (L)") # ADAPT code Vp = 38896 mL; Table S1 38.90 L
+    lv_liver <- fixed(log(7.15)); label("Liver volume Vl (L)") # ADAPT code V1 = 7150 mL; Table S1 7.15 L
+    lv_remainder <- fixed(log(503.954)); label("Remainder-tissue volume Vr (L)") # ADAPT code V2 = 503954 mL; Table S1 504 L
+    lq_liver <- fixed(log(651.55)); label("Total liver blood flow Ql (L/h)") # ADAPT code Q1 = 651550 mL/h; Table S1 652 L/h
+    lq_remainder <- fixed(log(1311.99)); label("Remainder-tissue blood flow Qr (L/h)") # ADAPT code Q2 = 1311990 mL/h; Table S1 1312 L/h
     bpr <- fixed(0.6945); label("Blood-to-plasma concentration ratio Rb (unitless)") # ADAPT code Rb = 0.6945; Methods text 0.69 (rat value)
-    lqurine <- fixed(log(0.494)); label("Mean urine flow Vu (L/h)") # Methods Eq. 12: 494 mL/h
+    lq_urine <- fixed(log(0.494)); label("Mean urine flow Vu (L/h)") # Methods Eq. 12: 494 mL/h
 
     # ---- Shared DEX disposition (Table II) ----
     lbmax_liver <- log(140.1); label("DEX binding capacity in liver Bmax,l (ng/mL)") # Table II: 140.1 (CV 12%)
     lkd_liver <- log(0.269); label("Equilibrium dissociation constant of DEX in liver Kd (ng/mL)") # Table II: 0.269 (CV 16%)
     lkp_remainder <- log(1.09); label("Remainder-tissue partition coefficient Kp,r (unitless)") # Table II: 1.09 (CV 5%)
     lclint <- log(473.6); label("Intrinsic hepatic clearance CLh,int per kg body weight (mL/h/kg)") # Table II: 473.6 (CV 5%)
-    lclr <- log(5.69); label("Renal clearance CLr per kg body weight (mL/h/kg)") # Table II: 5.69 (CV 10%)
+    lcl_renal <- log(5.69); label("Renal clearance CLr per kg body weight (mL/h/kg)") # Table II: 5.69 (CV 10%)
 
     # ---- Prodrug conversion in blood after IV (and IM) prodrug doses (Table II) ----
     lkf_pho <- log(16.67); label("Formation rate constant of DEX from DEX sodium phosphate in blood kf,VM_PHO (1/h)") # Table II: 16.67 (CV 34%)
@@ -244,20 +244,20 @@ Yu_2026_dexamethasone_horse_mpbpk <- function() {
     # Typical body weight behind Table S1 and the per-kg clearances (kg)
     bw_typ <- 550
 
-    vblood <- exp(lvblood)
-    vliver <- exp(lvliver)
-    vremainder <- exp(lvremainder)
-    qliver <- exp(lqliver)
-    qremainder <- exp(lqremainder)
-    qco <- qliver + qremainder
-    qurine <- exp(lqurine)
+    v_blood <- exp(lv_blood)
+    v_liver <- exp(lv_liver)
+    v_remainder <- exp(lv_remainder)
+    q_liver <- exp(lq_liver)
+    q_remainder <- exp(lq_remainder)
+    qco <- q_liver + q_remainder
+    q_urine <- exp(lq_urine)
 
     bmax_liver <- exp(lbmax_liver)
     kd_liver <- exp(lkd_liver)
     kp_remainder <- exp(lkp_remainder)
     # mL/h/kg -> L/h for the 550-kg horse (ADAPT code CL10 = 260500 mL/h, CLr = 3131 mL/h)
     clint <- exp(lclint) * bw_typ / 1000
-    clr <- exp(lclr) * bw_typ / 1000
+    cl_renal <- exp(lcl_renal) * bw_typ / 1000
 
     kf_pho <- exp(lkf_pho)
     kf_iso <- exp(lkf_iso)
@@ -285,9 +285,9 @@ Yu_2026_dexamethasone_horse_mpbpk <- function() {
     # plasma concentration with the blood equation divided by Vb * Rb, so the
     # blood amount is Cp * Vb * Rb and every blood-flow and renal term acts on
     # Cp (DIFFEQ XP(2): '- Qco*X(2) - CLr*X(2))/Vp/Rb').
-    Cc <- a_blood / (vblood * bpr)
-    cliver <- a_liver / vliver
-    cremainder <- a_remainder / vremainder
+    Cc <- a_blood / (v_blood * bpr)
+    cliver <- a_liver / v_liver
+    cremainder <- a_remainder / v_remainder
 
     # Unbound fraction of DEX in liver from saturable binding (Eq. 11; ADAPT
     # Kp1 = 1/fut), written in the cancellation-free form of each sign branch
@@ -335,13 +335,13 @@ Yu_2026_dexamethasone_horse_mpbpk <- function() {
 
     # Blood, liver and remainder tissue (Eqs. 8-10 as coded in ADAPT)
     d/dt(a_blood) <- input_iv_im + input_ia +
-      qliver * cliver * fut + qremainder * cremainder / kp_remainder -
-      qco * Cc - clr * Cc
-    d/dt(a_liver) <- input_po + qliver * (Cc - cliver * fut) - clint * cliver * fut
-    d/dt(a_remainder) <- qremainder * (Cc - cremainder / kp_remainder)
+      q_liver * cliver * fut + q_remainder * cremainder / kp_remainder -
+      qco * Cc - cl_renal * Cc
+    d/dt(a_liver) <- input_po + q_liver * (Cc - cliver * fut) - clint * cliver * fut
+    d/dt(a_remainder) <- q_remainder * (Cc - cremainder / kp_remainder)
 
     # Urine concentration at collection midpoints (Eq. 12)
-    Curine <- clr * Cc / qurine
+    Curine <- cl_renal * Cc / q_urine
     # Synovial-fluid DEX concentration (ng/mL = ug/L)
     Csynovial <- (joint + joint_inflamed1 + joint_inflamed2 + joint_inflamed3) / vsf
 

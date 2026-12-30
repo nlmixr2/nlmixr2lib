@@ -111,7 +111,7 @@ Per-parameter origins are recorded as in-file comments next to each
 | Lymph IIVs (`kout`, `slope`, `rbase`)         | 0.19, 0.20, 0.051 | Table 3, OM1 / OM2 / OM3      |
 | Lymph `propSd`                                | 0.021  | Table 3, SIG1                            |
 | `vload = BASE + Imax * oas_fc_above^gamma / (VO50^gamma + oas_fc_above^gamma)`, `oas_fc_above = oas / rbase_oas - 1` | n/a | Methods, "Population OAS-viral load model" |
-| VL `lbase_vl` (log10 copies/mL)               | 7.3    | Table 4, TH1                             |
+| VL `lrbase_vl` (log10 copies/mL)               | 7.3    | Table 4, TH1                             |
 | VL `limax_vl` (|Imax|, log10 copies/mL; signed inside model() as `-imax_abs`) | 2.7 | Table 4, TH2 (= -2.7) |
 | VL `lvo50_vl` (fold change above baseline)    | 3.6    | Table 4, TH3                             |
 | VL `lgamma_vl`                                | 0.68   | Table 4, TH4                             |

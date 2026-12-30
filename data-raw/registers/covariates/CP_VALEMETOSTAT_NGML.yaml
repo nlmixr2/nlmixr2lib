@@ -1,0 +1,28 @@
+names:
+- CP_VALEMETOSTAT_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous **total** plasma concentration of valemetostat (DS-3201b;
+  an oral EZH1/EZH2 dual inhibitor), supplied directly as a time-varying covariate
+  column rather than computed from a coupled PK model. Used in the PD-only linear
+  mixed-effects concentration-QTc models of Tachibana 2025, which take valemetostat
+  exposure as an external input to a concentration-DeltaQTcF or concentration-DeltaQTcP
+  equation.
+example_models:
+- Tachibana_2025_valemetostat_QTcF.R
+- Tachibana_2025_valemetostat_QTcP.R
+notes: 'Reference: enters as the linear term `(slope + etaslope) * CP_VALEMETOSTAT_NGML`;
+  the slopes are reported in ms per ng/mL (Tachibana 2025 Table 2), so no in-model
+  unit rescaling is needed. Set to 0 at the pre-dose baseline and below the quantification
+  limit, as the source analysis did. Reference values observed: steady-state geometric
+  mean Cmax 1830 ng/mL at 200 mg once daily, 330-4850 ng/mL across 100-700 mg once
+  daily (Tachibana 2025 Table 3); observed range 0-8310 ng/mL (Table S1). Specific
+  scope; plasma matrix; mass units. Member of the `CP_<drug>_<units>` family. The
+  registry''s valemetostat population PK model, `Inoue_2025_valemetostat.R`, works
+  in nmol and nmol/L because its binding sub-model is parameterised in molar units;
+  a user driving these QTc models from it must convert the total concentration `Cc`
+  to ng/mL with the valemetostat molar mass, which neither paper states.'
+gloss: canonical for instantaneous valemetostat plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

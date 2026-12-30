@@ -60,6 +60,7 @@ Quinney_2013_midazolam_ketoconazole_ddi_pbpk <- function() {
     "central_ketoconazole",
     "peripheral1_ketoconazole"
   )
+  paper_specific_parameters <- c("lkpv")
 
   compartmentData <- list(
     depot = list(analyte = "midazolam", units = "mg", specimen = "administration site", verified = TRUE),
@@ -175,7 +176,7 @@ Quinney_2013_midazolam_ketoconazole_ddi_pbpk <- function() {
     label("Portal vein volume Vpv (L)") # s07 para[26] Vpv = 0.07 L, Ito 2003
     q_portal <- fixed(67.5)
     label("Portal vein blood flow Qpv (L/h)") # s07 para[27] Qpv = 67.5 L/h
-    qh <- fixed(90)
+    q_liver <- fixed(90)
     label("Hepatic blood flow Qh (L/h)") # s07 para[28] Qh = 90 L/h
     v_liver <- fixed(1.5)
     label("Liver volume for midazolam Vh (L)") # s07 para[29] Vh = 1.5 L, Ito 2003
@@ -227,8 +228,8 @@ Quinney_2013_midazolam_ketoconazole_ddi_pbpk <- function() {
     d/dt(gut_wall) <- ka * depot - kpv * gut_wall - met_gut
     d/dt(portal_vein) <- kpv * gut_wall - q_portal * (portal_vein / v_portal - central / vc)
     d/dt(liver) <- q_portal * (portal_vein / v_portal - central / vc) +
-      qh * (central / vc - liver / v_liver) - met_liver_cyp3a - met_liver_other
-    d/dt(central) <- -qh * (central / vc - liver / v_liver) -
+      q_liver * (central / vc - liver / v_liver) - met_liver_cyp3a - met_liver_other
+    d/dt(central) <- -q_liver * (central / vc - liver / v_liver) -
       q * (central / vc - peripheral1 / vp) - cl_renal * central / vc
     d/dt(peripheral1) <- q * (central / vc - peripheral1 / vp)
 
@@ -237,7 +238,7 @@ Quinney_2013_midazolam_ketoconazole_ddi_pbpk <- function() {
     # liver compartment.
     d/dt(depot_ketoconazole) <- -ka_ketoconazole * depot_ketoconazole
     d/dt(liver_ketoconazole) <- ka_ketoconazole * depot_ketoconazole +
-      qh * (central_ketoconazole / vc_ketoconazole - liver_ketoconazole / v_liver_ketoconazole) -
+      q_liver * (central_ketoconazole / vc_ketoconazole - liver_ketoconazole / v_liver_ketoconazole) -
       vmax_ketoconazole * fu_cl_ketoconazole * liver_ketoconazole /
         (v_liver_ketoconazole * km_ketoconazole + liver_ketoconazole * fu_cl_ketoconazole) -
       fu_eff_ketoconazole * k_enzyme_ketoconazole * liver_ketoconazole +
@@ -246,7 +247,7 @@ Quinney_2013_midazolam_ketoconazole_ddi_pbpk <- function() {
     d/dt(enzyme_site_ketoconazole) <- fu_eff_ketoconazole * k_enzyme_ketoconazole * liver_ketoconazole -
       tmax_enzyme_ketoconazole * enzyme_site_ketoconazole /
         (v_enzyme_ketoconazole * keff_enzyme_ketoconazole + enzyme_site_ketoconazole)
-    d/dt(central_ketoconazole) <- -qh * (central_ketoconazole / vc_ketoconazole - liver_ketoconazole / v_liver_ketoconazole) -
+    d/dt(central_ketoconazole) <- -q_liver * (central_ketoconazole / vc_ketoconazole - liver_ketoconazole / v_liver_ketoconazole) -
       q_ketoconazole * (central_ketoconazole / vc_ketoconazole - peripheral1_ketoconazole / vp_ketoconazole)
     d/dt(peripheral1_ketoconazole) <- q_ketoconazole *
       (central_ketoconazole / vc_ketoconazole - peripheral1_ketoconazole / vp_ketoconazole)

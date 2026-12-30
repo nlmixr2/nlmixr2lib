@@ -171,7 +171,7 @@ Izat_2025_zoniporide <- function() {
     # intravenous plasma clearance:
     #   95.35 L/h total - 16.2 L/h renal = 79.15 L/h
     # Table 1: CLiv = 95.35 L/h [5.7% CV] (i.v.).
-    lcl_nonren <- fixed(log(79.15))
+    lcl_nonrenal <- fixed(log(79.15))
     label("Non-renal plasma clearance CL_nonren (L/h)")
     # Derived from Izat 2025 Table 1, zoniporide column: CLiv 95.35 L/h
     # minus CLRenal 16.2 L/h. Cross-checked against Appendix S1 Table S10,
@@ -196,8 +196,8 @@ Izat_2025_zoniporide <- function() {
     # ------------------------------------------------------------------
     vc         <- exp(lvc)
     cl_renal   <- exp(lcl_renal)
-    cl_nonren  <- exp(lcl_nonren)
-    cl         <- cl_renal + cl_nonren
+    cl_nonrenal  <- exp(lcl_nonrenal)
+    cl         <- cl_renal + cl_nonrenal
 
     # ------------------------------------------------------------------
     # 2. Micro-constant for elimination.

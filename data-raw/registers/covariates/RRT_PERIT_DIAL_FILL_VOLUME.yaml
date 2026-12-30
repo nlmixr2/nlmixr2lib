@@ -1,0 +1,40 @@
+names:
+- RRT_PERIT_DIAL_FILL_VOLUME
+type: continuous
+scope: general
+units: L
+description: 'Volume of peritoneal dialysate instilled into the peritoneal cavity
+  at the start of a dwell -- the "fill volume" or "exchange volume" of a CAPD / APD
+  exchange. This is the circuit INPUT (`VOL IN` in a peritoneal-dialysis model schematic)
+  and is distinct from the drained volume at the end of the dwell (`VOL OUT`), which
+  exceeds it by net ultrafiltration. Its usual role is not a covariate effect on a
+  structural parameter at all: for a drug administered intraperitoneally the peritoneal
+  cavity is a compartment whose volume is a *measured* prescription quantity rather
+  than something the data can identify, so the fill volume IS the peritoneal compartment
+  volume and enters `model()` directly as `v1 <- RRT_PERIT_DIAL_FILL_VOLUME`. Time-varying
+  in principle (a patient''s prescription can change between exchanges) but time-fixed
+  per subject in the founding example.'
+source_aliases:
+- alias: V1
+  note: '`V1` -- Hartinger 2023 Table 2, whose entry for the peritoneal compartment
+    volume reads `FIXED *` with the footnote "Fixed to the actual volume of peritoneal
+    solution used (range 1-2 L)".'
+  from: bullet
+example_models: Hartinger_2023_vancomycin.R
+notes: 'Reference: used as an absolute volume, not a centered or normalized covariate
+  effect. No reference value applies. Family-conforming member of the `RRT_<MODALITY>_<KIND>`
+  shape defined by the section-header policy above, with `PERIT_DIAL` as the modality
+  and a spelled-out measured circuit quantity as the kind -- the same construction
+  as `RRT_CRRT_EFFLUENT_FLOW`, and continuous rather than binary for the same reason.
+  Distinct from the binary `PERIT_DIAL` (a treatment-modality indicator answering
+  *whether* a subject is on peritoneal dialysis) and from the anticipated `RRT_PERIT_DIAL_STATUS`;
+  this column answers *how much fluid* an exchange instils. A model that needs the
+  drained volume as well -- e.g. one that resolves ultrafiltration, or that computes
+  drug removal as `Cip * VOL_OUT` rather than emptying the compartment -- should register
+  a sibling `RRT_PERIT_DIAL_DRAIN_VOLUME` rather than overload this entry, since the
+  two differ by the ultrafiltrate and are not interchangeable. Note that the end-of-dwell
+  drain and the next instillation belong in the EVENT table (a replacement event zeroing
+  the peritoneal compartment followed by the next dose), not in the ODEs; this column
+  sizes the compartment, it does not empty it.'
+gloss: canonical for the instilled fill volume of a peritoneal-dialysis exchange
+section: Renal-replacement-therapy (RRT) family -- section-header policy

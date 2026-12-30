@@ -1,0 +1,26 @@
+names:
+- CONMED_AMLODIPINE
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is receiving amlodipine at the observation; 0 = not. Amlodipine
+  is a dihydropyridine calcium-channel blocker and a weak CYP3A4 inhibitor, and is
+  one of the most common antihypertensives in solid-organ transplant care, where post-transplant
+  hypertension is near-universal. Time-varying when the record spans start / stop
+  of amlodipine; time-fixed when the source paper records only a per-subject yes/no.
+reference_category: 0 (no concomitant amlodipine).
+source_aliases:
+- alias: Amlodipine
+  note: '`Amlodipine` -- used in `Xiang_2025_tacrolimus_fpg.R` (Xiang 2025 Table 1
+    co-medication row and Supplementary Table 3 covariate screen).'
+  from: bullet
+example_models: Xiang_2025_tacrolimus_fpg.R
+notes: 'Auto-approved member of the `CONMED_<INN>` family (INN = amlodipine). Distinct
+  from a class-level calcium-channel-blocker indicator and from [[CONMED_CYP3A4_INH]]
+  / [[CONMED_CYP3A4_INH_MOD]]: register the drug-specific indicator when a paper singles
+  amlodipine out with its own screening step or coefficient. Amlodipine''s own CYP3A4
+  inhibition is weak relative to the azoles, so a significant amlodipine term in a
+  tacrolimus or calcineurin-inhibitor model is as likely to be a marker of blood-pressure
+  or graft-function status as a direct drug-drug interaction.'
+gloss: canonical for concomitant amlodipine coadministration indicator
+section: Concomitant / prior medication

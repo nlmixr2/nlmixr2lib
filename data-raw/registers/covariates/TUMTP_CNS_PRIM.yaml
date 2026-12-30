@@ -1,0 +1,31 @@
+names:
+- TUMTP_CNS_PRIM
+type: binary
+scope: specific
+units: (binary)
+description: 1 = primary central nervous system (CNS) tumour (an umbrella pooling
+  glioma, medulloblastoma, ependymoma, brainstem glioma, atypical teratoid / rhabdoid
+  tumour, and other tumours arising within the brain or spinal cord), 0 = non-primary-CNS
+  tumour (per-source-paper reference cohort; e.g. sarcomas in Han 2015). Distinct
+  from `TUMTP_GLIO`, which is glioma-only; use `TUMTP_CNS_PRIM` when the source paper's
+  binary tumour-type contrast pools glioma with non-glioma primary CNS histologies.
+  The `PRIM` suffix distinguishes primary CNS tumours from metastatic CNS involvement
+  (which is classified by primary site of origin under the other `TUMTP_*` entries).
+  Time-fixed per subject.
+reference_category: '0 = non-primary-CNS tumour (paper-defined; for Han 2015 the complement
+  cohort is the pooled paediatric sarcomas: refractory sarcomas AVF2771s + newly-diagnosed
+  osteosarcoma AVF4117s + metastatic soft-tissue sarcoma BO20924).'
+example_models:
+- Hu_2024_nivolumab.R
+- Hu_2024_ipilimumab.R
+- Han_2015_bevacizumab.R
+- Minichmayr_2024_bevacizumab.R
+notes: 'Follows the `TUMTP_CHL` / `TUMTP_GC` / `TUMTP_SCLC` decomposition pattern.
+  Use this canonical when the source paper reports a single umbrella indicator for
+  primary CNS tumours as a group rather than resolving individual histologies (glioma
+  / medulloblastoma / ependymoma). When a future paper resolves specific primary-CNS-tumour
+  histologies separately, register the finer-grained canonical(s) alongside; the umbrella
+  indicator can coexist with the specific ones because the pooling is a paper-level
+  analytic decision. Scope: specific because the reference category is paper-defined.'
+gloss: canonical for primary CNS tumour umbrella indicator
+section: Oncology

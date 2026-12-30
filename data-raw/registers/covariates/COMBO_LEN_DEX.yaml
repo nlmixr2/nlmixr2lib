@@ -1,0 +1,49 @@
+names:
+- COMBO_LEN_DEX
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the analyzed therapeutic mAb (or other agent under PK study) is co-administered
+  with the lenalidomide + low-dose-dexamethasone (Ld) backbone, 0 = monotherapy or
+  any non-Ld regimen. Lenalidomide is an immunomodulatory imide (IMiD) that activates
+  natural killer cells; dexamethasone is an immunosuppressant glucocorticoid. The
+  Ld backbone is a standard combination partner in multiple-myeloma and other hematologic-malignancy
+  regimens.
+reference_category: 0 (monotherapy or any non-Ld regimen). When a paper reports the
+  reference patient as "with Ld coadministration" (as Ide 2020 does), the model still
+  stores the canonical 0/1 column and applies the effect as `exp(theta * (COMBO_LEN_DEX
+  - 1))` so that COMBO_LEN_DEX = 1 yields factor 1 (paper's reference) and COMBO_LEN_DEX
+  = 0 activates the effect.
+source_aliases:
+- alias: LENDEX
+  note: '`LENDEX` -- in `Ide_2022_elotuzumab.R` the source flag is 1 for both the
+    Ld and the Pd studies (`STUDY != 204011`), so `COMBO_LEN_DEX = LENDEX - POMDEX`
+    there.'
+  from: bullet
+- alias: LENDEX
+  note: '`LENDEX` (1 = with Ld, 0 = without Ld; in Ide 2020 derived from `STUDY !=
+    204011` because study 204011 was the Ld-free elotuzumab-monotherapy cohort) --
+    used in `Ide_2020_elotuzumab.R`.'
+  from: bullet
+- alias: COMBO_LD
+  note: '`COMBO_LD` (**retired** canonical name; renamed to `COMBO_LEN_DEX` on 2026-04-27
+    for clarity).'
+  from: bullet
+example_models:
+- Ide_2022_elotuzumab.R
+- Ide_2020_elotuzumab.R
+- Carreno_2026_belantamab_kva.R
+notes: 'Specific scope because the canonical''s mechanistic relevance is hematologic-malignancy-domain-bound
+  (multiple myeloma and related plasma-cell or B-cell disorders). Distinct from `COMBO_BELAMAF`
+  (which pools Ld with bortezomib-dex and pomalidomide-dex into a single broader "any-combination"
+  belantamab indicator); `COMBO_LEN_DEX` is the per-backbone Ld-only flag. If a future
+  paper distinguishes "Ld-only" from a broader "any-IMiD-plus-dex" backbone with separate
+  effects, register a parallel canonical (e.g., `COMBO_PD` for pomalidomide-dex, `COMBO_VD`
+  for bortezomib-dex). Sign of the exponential coefficient is paper-dependent: Ide
+  2020 reports `CLLd = 0.74` so the Ld-coadministration arm has 26% lower nonspecific
+  CL than the Ld-free arm, but `KINTLd = 10.1` so the Ld arm has 10x higher second-order
+  target-mediated elimination -- both are mechanistically interpretable (dexamethasone
+  suppresses non-specific catabolic clearance; lenalidomide-activated NK cells increase
+  target-cell-binding-mediated elimination).'
+gloss: canonical for lenalidomide plus dexamethasone combination-therapy indicator
+section: Oncology

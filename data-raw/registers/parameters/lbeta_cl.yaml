@@ -1,0 +1,24 @@
+names:
+- lbeta_cl
+type: log-transformed-pk
+role: Log of the concentration-slope coefficient in an exponential-nonlinear-clearance
+  function of the form `CL(C) = CL_0 * exp(beta_cl * C)`, where `CL_0` is the linear-scale
+  clearance at C = 0 (encoded as the standard `lcl` parameter) and `C` is the observed
+  drug concentration in the same units as the paper's Table. Used when the source
+  paper describes a monotonically-increasing clearance-vs-concentration relationship
+  arising from a saturable protein-binding buffer (e.g., FVIII / von Willebrand factor
+  complex saturation at supraphysiological rFVIII doses). Larger `beta_cl` gives a
+  steeper rise in CL with C; `beta_cl = 0` recovers linear elimination. The bare counterpart
+  inside `model` is `beta_cl` (units of 1 / concentration).
+example_models:
+- Larsen_2018_factorviii_rat.R
+- Larsen_2018_factorviii_monkey.R
+notes: Distinct from `lhill` (sigmoidal Emax / Imax exponent), `lgamma` (Friberg /
+  TGI kinetic exponents), and `lvmax` / `km` (Michaelis-Menten saturable elimination
+  — a different mathematical form). Choose `lbeta_cl` when the source paper explicitly
+  parameterises CL as an exponential function of concentration; choose `lvmax` / `km`
+  when the paper fits Michaelis-Menten saturation instead. The `_cl` suffix marks
+  that the slope acts on clearance; parallel `beta_<param>` names are permitted for
+  other parameters when a paper extends the exponential-nonlinear form to `V` or `Q`.
+gloss: canonical log-transformed exponential-nonlinear-CL slope
+section: Log-transformed structural PK parameters

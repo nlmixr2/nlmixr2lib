@@ -578,10 +578,10 @@ Schlachter_2026_atogepant <- function() {
     #      study-specific magnitudes. Table 2 reports these on the SD scale
     #      directly -- each value equals the percent CV quoted in Section 3.1
     #      divided by 100, so no square root is taken.
-    propSdPhase1  <- 0.307; label("Proportional residual SD for all phase 1 studies except CGP-PK-02 (fraction)")  # Table 2 'sigma prop' 0.307 (RSE 0.5%, 95% CI 0.304-0.310); Section 3.1 quotes 30.7% CV
-    propSdCgpPk02 <- 0.228; label("Proportional residual SD for phase 1 study CGP-PK-02 (fraction)")               # Table 2 'sigma prop (study CGP-PK-02)' 0.228 (RSE 1.4%, 95% CI 0.222-0.235); Section 3.1 quotes 22.8% CV
-    propSdCgpMd01 <- 0.585; label("Proportional residual SD for phase 2b/3 study CGP-MD-01 (fraction)")            # Table 2 'sigma prop (study CGP-MD-01)' 0.585 (RSE 3.1%, 95% CI 0.550-0.620); Section 3.1 quotes 58.5% CV
-    propSdPhase3  <- 0.491; label("Proportional residual SD for the ADVANCE and PROGRESS phase 3 studies (fraction)")  # Table 2 'sigma prop (ADVANCE and PROGRESS studies)' 0.491 (RSE 2%, 95% CI 0.472-0.510); Section 3.1 quotes 49.1% CV
+    propSd_phase1  <- 0.307; label("Proportional residual SD for all phase 1 studies except CGP-PK-02 (fraction)")  # Table 2 'sigma prop' 0.307 (RSE 0.5%, 95% CI 0.304-0.310); Section 3.1 quotes 30.7% CV
+    propSd_cgp_pk02 <- 0.228; label("Proportional residual SD for phase 1 study CGP-PK-02 (fraction)")               # Table 2 'sigma prop (study CGP-PK-02)' 0.228 (RSE 1.4%, 95% CI 0.222-0.235); Section 3.1 quotes 22.8% CV
+    propSd_cgp_md01 <- 0.585; label("Proportional residual SD for phase 2b/3 study CGP-MD-01 (fraction)")            # Table 2 'sigma prop (study CGP-MD-01)' 0.585 (RSE 3.1%, 95% CI 0.550-0.620); Section 3.1 quotes 58.5% CV
+    propSd_phase3  <- 0.491; label("Proportional residual SD for the ADVANCE and PROGRESS phase 3 studies (fraction)")  # Table 2 'sigma prop (ADVANCE and PROGRESS studies)' 0.491 (RSE 2%, 95% CI 0.472-0.510); Section 3.1 quotes 49.1% CV
   })
 
   model({
@@ -673,10 +673,10 @@ Schlachter_2026_atogepant <- function() {
     # three study indicators are 0 the record falls in the reference stratum,
     # 'all phase 1 studies except CGP-PK-02'.
     propSdInd <-
-      propSdPhase1  * (1 - STUDY_CGP_PK_02 - STUDY_CGP_MD_01 - STUDY_ATOGEPANT_PHASE3) +
-      propSdCgpPk02 * STUDY_CGP_PK_02 +
-      propSdCgpMd01 * STUDY_CGP_MD_01 +
-      propSdPhase3  * STUDY_ATOGEPANT_PHASE3
+      propSd_phase1  * (1 - STUDY_CGP_PK_02 - STUDY_CGP_MD_01 - STUDY_ATOGEPANT_PHASE3) +
+      propSd_cgp_pk02 * STUDY_CGP_PK_02 +
+      propSd_cgp_md01 * STUDY_CGP_MD_01 +
+      propSd_phase3  * STUDY_ATOGEPANT_PHASE3
 
     Cc ~ prop(propSdInd)
   })

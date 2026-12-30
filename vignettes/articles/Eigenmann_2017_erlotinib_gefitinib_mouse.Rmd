@@ -78,14 +78,14 @@ collects them.
 | Damaged cells `d/dt(damaged_cells1..3)` | - | Equations 11-13 |
 | Resistant cells `d/dt(resistant_cells)` | - | Equations 14, 15, 17; supplement S5 code |
 | `tumor_vol = S + T1 + T2 + T3 + R` | - | Equation 9 |
-| `ltumorExpGrowth` (lambda0) | log(0.217) 1/day | Table 2 |
-| `ltumorLinGrowth` (lambda1) | log(42.8) mm^3/day | Table 2 |
-| `lgrowthRatio_resistant` (beta) | log(0.869) | Table 2 |
-| `ldamageTransit` (k1) | log(1.52) 1/day | Table 2; tau = 3 / k1 = 1.97 day (Equation 16) |
+| `ltumor_exp_growth` (lambda0) | log(0.217) 1/day | Table 2 |
+| `ltumor_lin_growth` (lambda1) | log(42.8) mm^3/day | Table 2 |
+| `lgrowth_ratio_resistant` (beta) | log(0.869) | Table 2 |
+| `ldamage_transit` (k1) | log(1.52) 1/day | Table 2; tau = 3 / k1 = 1.97 day (Equation 16) |
 | `lkmut`, `lkmut_highdose` (kSR) | log(7.4e-3), log(1.7e-3) 1/day | Table 2 |
-| `ldrugSlope`, `ldrugSlope_highdose` (k2 erlotinib) | log(9.21e-5), log(3.15e-4) L/ug/day | Table 2 |
-| `ldrugSlope_gefitinib` (k2 gefitinib) | log(6.19e-4) L/ug/day | Table 2 |
-| `drugSlope_resistant` (k2R) | 0, fixed | Fig. 1 legend; simulations use 9.21e-5 (S4, S5 code) |
+| `ldrug_slope`, `ldrug_slope_highdose` (k2 erlotinib) | log(9.21e-5), log(3.15e-4) L/ug/day | Table 2 |
+| `ldrug_slope_gefitinib` (k2 gefitinib) | log(6.19e-4) L/ug/day | Table 2 |
+| `drug_slope_resistant` (k2R) | 0, fixed | Fig. 1 legend; simulations use 9.21e-5 (S4, S5 code) |
 | `lcthres` (Cth) | log(7152) ug/L, fixed | Equation 18; S4, S5 code |
 | IIV variances | Table 2 'Random effect' squared | Table 2 |
 | `propSd_tumor_vol` | 0.136 | Table 1 |
@@ -388,13 +388,13 @@ Figure 7 compares 100 mg/kg daily with a pulsed schedule of 420 mg/kg every
 20 mg/kg daily dose), assuming resistant cells are killed while the plasma
 concentration exceeds Cth. Both arms use the high-dose k2 and kSR, as in S4.
 The packaged model switches the threshold kill off; here it is switched on
-with `drugSlope_resistant = 9.21e-5` L/ug/day, the value of the S4 and S5
+with `drug_slope_resistant = 9.21e-5` L/ug/day, the value of the S4 and S5
 code. The paper's curves are means of 250 animals simulated with
 between-animal variability, so the typical-value curves below are compared
 with them qualitatively.
 
 ```{r fig7}
-tv_kill <- rxode2::ini(tv, drugSlope_resistant = 9.21e-5)
+tv_kill <- rxode2::ini(tv, drug_slope_resistant = 9.21e-5)
 cont_doses <- data.frame(id = 1L, time = 3:102, amt = 100 * 25)
 pulse_doses <- bind_rows(
   data.frame(id = 1L, time = 3:102, amt = 20 * 25),
@@ -467,8 +467,8 @@ consecutive days each week with 50 mg on days 10-14, 17-21 and 24-28; and
 tv_human <- rxode2::ini(
   tv,
   lka = log(22.8), lkel = log(0.408), lvc = log(233),
-  ldrugSlope_highdose = log(9.21e-5),
-  drugSlope_resistant = 9.21e-5
+  ldrug_slope_highdose = log(9.21e-5),
+  drug_slope_resistant = 9.21e-5
 )
 human_animal <- one_animal("erlotinib", 100)
 human_animal$COHDOSE <- 0
@@ -557,7 +557,7 @@ paper concludes: concentrations exceed the threshold only briefly.
   packaged. The S4 code (Figure 7) uses `k2R * (PK - Cth) * R` instead,
   so the Figure 7 analogue above differs slightly from the paper's
   simulation. The kill was not identifiable in the fit, so
-  `drugSlope_resistant` is fixed to 0 in the packaged model.
+  `drug_slope_resistant` is fixed to 0 in the packaged model.
 * **Threshold value.** The text gives Cth as 7150 "ug/mL"; the units are
   ug/L (1 uM x 393.4 g/mol / 0.055 = 7153 ug/L), and the value 7152 of the
   S4 and S5 code is used. Figure 8 labels the threshold 7500 ug/L.

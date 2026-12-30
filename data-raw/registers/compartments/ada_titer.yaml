@@ -1,0 +1,20 @@
+names:
+- ada_titer
+role: Simulated anti-drug-antibody titer on the log2 step scale, an integer count
+  drawn in `model()` from a Poisson distribution with the current latent state's rate
+  (`rxpois()`), right-censored at the assay's top step (10 in the founding model).
+  Zero is an ADA-negative sample.
+source_aliases:
+- alias: DV
+  note: '`DV`, `SDV2` (Leisegang 2024 supplement File S1; ''ADA titers'', log(2) scale).'
+  from: header
+- alias: SDV2
+  note: '`DV`, `SDV2` (Leisegang 2024 supplement File S1; ''ADA titers'', log(2) scale).'
+  from: header
+example_models: Leisegang_2024_satralizumab.R
+notes: Ratified by the maintainers 2026-12-24 (PMC11646947). An OUTPUT. The input
+  covariate `ADA_TITER` is an observed titer column; `ada_status` is a binary status
+  endpoint. Because the value is drawn in `model()`, a model emitting it has no residual-error
+  line for it and is simulation-only.
+gloss: canonical simulated log2 anti-drug-antibody titer output
+section: Paper-specific PD-endpoint output states

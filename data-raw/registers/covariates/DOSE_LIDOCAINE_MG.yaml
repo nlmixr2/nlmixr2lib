@@ -1,0 +1,31 @@
+names:
+- DOSE_LIDOCAINE_MG
+type: continuous
+scope: specific
+units: mg
+description: 'Total mass of lidocaine administered to a subject over the whole treatment
+  episode, in milligrams -- the loading infusion plus the entire continuous infusion,
+  summed. Time-fixed per subject. Distinct from a per-administration or per-record
+  dose level: this is a cumulative episode total, so it is only meaningful once the
+  treatment episode is fully specified.'
+source_aliases:
+- alias: DOSE
+  note: '`DOSE` -- the column name printed in the He 2025 Supplementary Table S2 abbreviation
+    list ("DOSE, Total doses of lidocaine").'
+  from: bullet
+example_models: He_2025_lidocaine.R
+notes: 'Reference: used as a power term `(DOSE_LIDOCAINE_MG / 312)^exponent`, where
+  312 mg is the He 2025 study-typical episode total derived from Table 1 (mean loading
+  dose 86.07 mg plus median continuous rate 57.97 mg/h times mean infusion duration
+  3.90 h). A drug-specific member of the `DOSE_<drug>_<units>` family, required here
+  rather than the bare `DOSE` canonical because rxode2''s event-table translator (`etTrans`)
+  consumes a column literally named `DOSE` and never exposes it to `model`; a model
+  that reads it from an event table fails at solve time with `The following parameter(s)
+  are required for solving: DOSE`. Confirmed for `He_2025_lidocaine.R` on the rxUi
+  solve path. Because the covariate is an episode *total* rather than a dose *level*,
+  it extrapolates aggressively: it spans roughly 200-500 mg across the He 2025 trial
+  but reaches 6480 mg in that paper''s own 72 h postoperative-infusion simulation,
+  where the exponent of 1.27 on the peripheral volume inflates V2 more than fortyfold.
+  Treat predictions at episode totals outside the fitted range as illustrative.'
+gloss: canonical for total administered lidocaine dose over the treatment episode
+section: Drug exposure metrics

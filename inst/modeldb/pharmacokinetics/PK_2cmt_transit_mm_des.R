@@ -7,6 +7,11 @@ PK_2cmt_transit_mm_des <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "lktr1",
+    "lktr2"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "drug", units = NA_character_, specimen = "administration site", verified = FALSE),
     transit1 = list(analyte = "drug", units = NA_character_, specimen = "administration site", verified = FALSE),

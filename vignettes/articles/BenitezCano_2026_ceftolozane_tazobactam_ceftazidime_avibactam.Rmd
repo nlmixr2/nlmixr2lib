@@ -1,0 +1,845 @@
+---
+title: "Ceftolozane/tazobactam and ceftazidime/avibactam intrapulmonary penetration (Benitez-Cano 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ceftolozane/tazobactam and ceftazidime/avibactam intrapulmonary penetration (Benitez-Cano 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7.5, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Benitez-Cano 2026 conducted a single-center, open-label, 1:1 randomized
+pharmacokinetic trial comparing intrapulmonary penetration of
+ceftolozane/tazobactam (TOL/TAZ) and ceftazidime/avibactam (CAZ/AVI)
+administered by continuous infusion (CI) in critically ill surgical ICU adults
+with nosocomial pneumonia. Population PK modeling was performed sequentially in
+Monolix 2019R1: first, a one-compartment intravenous model with first-order
+elimination and proportional residual error was fitted to plasma concentrations
+of each drug; second, with plasma parameters held constant, epithelial lining
+fluid (ELF) concentrations were linked to total plasma concentrations through
+an algebraic linear penetration ratio (`Celf = relf * Cc`, Equation 2). Because
+each of the four drugs has its own independent structural, inter-individual,
+and residual parameters across two separate randomized arms with no shared
+parameters or cross-drug covariances, the paper contributes four model files
+sharing this validation vignette.
+
+```{r models}
+mod_caz <- rxode2::rxode(readModelDb("BenitezCano_2026_ceftazidime"))
+mod_avi <- rxode2::rxode(readModelDb("BenitezCano_2026_avibactam"))
+mod_tol <- rxode2::rxode(readModelDb("BenitezCano_2026_ceftolozane"))
+mod_taz <- rxode2::rxode(readModelDb("BenitezCano_2026_tazobactam"))
+```
+
+* Citation: `r mod_caz$reference`
+* Article: [Crit Care 2026;30:305](https://doi.org/10.1186/s13054-026-06075-w)
+
+```{r descriptions, echo = FALSE, results = "asis"}
+cat("* **Ceftazidime** (`BenitezCano_2026_ceftazidime`): ", mod_caz$description, "\n\n", sep = "")
+cat("* **Avibactam** (`BenitezCano_2026_avibactam`): ", mod_avi$description, "\n\n", sep = "")
+cat("* **Ceftolozane** (`BenitezCano_2026_ceftolozane`): ", mod_tol$description, "\n\n", sep = "")
+cat("* **Tazobactam** (`BenitezCano_2026_tazobactam`): ", mod_taz$description, "\n", sep = "")
+```
+
+Alternative structural models were evaluated and rejected during model
+development: adding a second plasma compartment increased the BIC from 2463.15
+to 2483.59 with imprecise estimates (RSE > 90%), and power-law, Emax saturable,
+and effect-compartment delay ELF links did not improve BIC, parameter
+precision, or predictive diagnostics. Inter-individual variability was
+statistically significant (`p < 0.05`) on clearance (`CL`) only, and no
+covariates were retained in the final models.
+
+# Population
+
+Thirty critically ill adults with hospital-acquired (HAP) or
+ventilator-associated pneumonia (VAP) were enrolled in a tertiary surgical ICU
+at Hospital del Mar, Barcelona, Spain (EudraCT 2021-006908-32, July 2022 to
+December 2024) and randomized 1:1 to CAZ/AVI (n = 15) or TOL/TAZ (n = 15;
+Table 1). Overall, 76.7% were male (1/15 female in CAZ/AVI; 6/15 female in
+TOL/TAZ), with median [IQR] age 77 [9.8] years (77.0 [6.0] CAZ/AVI; 78.0 [11.0]
+TOL/TAZ), body weight 74.0 [13.0] kg in CAZ/AVI and 70.0 [19.0] kg in TOL/TAZ,
+BMI 26.48 [5.5] kg/m^2, admission APACHE II score 17 [8], SOFA score 5 [4], and
+creatinine clearance 76.0 [96.0] mL/min (CKD-EPI eGFR median 63.0 [53] in
+CAZ/AVI and 90.5 [53] mL/min/1.73m2 in TOL/TAZ). Patients receiving renal
+replacement therapy or extracorporeal support were excluded.
+
+A total of 298 plasma samples (74 each for ceftazidime and avibactam; 75 each
+for ceftolozane and tazobactam) and 58 ELF samples (14 each for ceftazidime and
+avibactam; 15 each for ceftolozane and tazobactam) were analyzed; one CAZ/AVI
+patient died unexpectedly before day-3 bronchoalveolar lavage (BAL). Plasma
+samples were drawn on day 1 at the end of the loading dose and at 1, 4, and 8 h
+after starting the maintenance CI, and paired plasma and single-time-point BAL
+samples were drawn on days 3-4 at 1, 4, or 8 h after infusion bag replacement.
+ELF concentrations were derived by urea dilution and treated as unbound drug.
+
+The same metadata are stored programmatically in each model's `$population`
+list (`rxode2::rxode(readModelDb("BenitezCano_2026_ceftazidime"))$population`):
+
+```{r population}
+str(mod_caz$population)
+str(mod_tol$population)
+```
+
+# Source trace
+
+Every `ini()` entry in all four model files carries an in-file trailing comment
+identifying its source location. The table below collects all parameters and
+model equations in one place for review.
+
+| Parameter / equation | Ceftazidime | Avibactam | Ceftolozane | Tazobactam | Source location |
+|---|---|---|---|---|---|
+| `lvc` (`V1`, L) | `log(13.88)` (RSE 12%) | `log(24.66)` (RSE 12%) | `log(15.53)` (RSE 6%) | `log(24.9)` (RSE 7%) | Table 2, `V1 (L)` |
+| `lcl` (`CL`, L/h) | `log(2.86)` (RSE 6%) | `log(6.08)` (RSE 6%) | `log(3.79)` (RSE 20%) | `log(12.12)` (RSE 11%) | Table 2, `CL (L/h)` |
+| `lrelf` (`EPR`, unitless) | `log(0.51)` (RSE 10%) | `log(0.6)` (RSE 12%) | `log(0.62)` (RSE 10%) | `log(0.43)` (RSE 11%) | Table 2, `EPR`; Equation 2 |
+| `etalcl` (variance = `omega^2`) | `0.35^2` = 0.1225 (RSE 26%) | `0.28^2` = 0.0784 (RSE printed `0.28`) | `0.73^2` = 0.5329 (RSE 19%) | `0.42^2` = 0.1764 (RSE 19%) | Table 2, `Omega CL` (Monolix log-scale SD) |
+| `propSd` (plasma prop error) | `0.27` (RSE 10%) | `0.32` (RSE 10%) | `0.25` (RSE 10%) | `0.36` (RSE 10%) | Table 2, `Proportional error` |
+| `propSd_Celf` (ELF prop error) | `fixed(0.27)` | `fixed(0.32)` | `fixed(0.25)` | `fixed(0.36)` | Methods ('Population pharmacokinetic modeling'): ELF RUV fixed to plasma value |
+| `d/dt(central) <- -kel * central` | 1-cmt IV, `kel = cl / vc` | 1-cmt IV, `kel = cl / vc` | 1-cmt IV, `kel = cl / vc` | 1-cmt IV, `kel = cl / vc` | Results ('Population pharmacokinetic model'); Supplementary Material S3 |
+| `Celf <- relf * Cc` | Linear ELF link | Linear ELF link | Linear ELF link | Linear ELF link | Equation 2 (`C_ELF = R_ELF/plasma * C_plasma`) |
+
+## Deterministic steady-state verification
+
+For a one-compartment model under continuous infusion at maintenance rate
+`R_inf` (mg/h), the typical-value steady-state concentrations satisfy
+`Css,plasma = R_inf / CL` and `Css,ELF = EPR * Css,plasma`, and the
+end-of-loading-dose peak is `(LD / T_LD / CL) * (1 - exp(-CL / V1 * T_LD))`.
+The chunk below verifies that solving each packaged model with
+`rxode2::zeroRe()` reproduces these exact analytical identities and matches the
+plasma steady-state predictions in Supplementary Table S3.1.
+
+```{r deterministic-check}
+reg_std <- tibble::tribble(
+  ~drug,         ~ld_mg, ~ld_dur, ~maint_mg, ~cl,   ~vc,   ~epr, ~s31_css_plasma,
+  "Ceftazidime", 2000,   2,       2000,      2.86,  13.88, 0.51, 87.4,
+  "Avibactam",   500,    2,       500,       6.08,  24.66, 0.60, 10.3,
+  "Ceftolozane", 2000,   1,       2000,      3.79,  15.53, 0.62, 66.0,
+  "Tazobactam",  1000,   1,       1000,      12.12, 24.90, 0.43, 10.3
+)
+
+mods <- list(
+  Ceftazidime = mod_caz,
+  Avibactam   = mod_avi,
+  Ceftolozane = mod_tol,
+  Tazobactam  = mod_taz
+)
+
+solve_tv <- function(mod, ld_mg, ld_dur, maint_mg) {
+  # Loading dose at t = 0 over ld_dur, followed by q8h 8-h CI for 10 intervals
+  ev_dose <- dplyr::bind_rows(
+    tibble::tibble(id = 1L, time = 0, amt = ld_mg, dur = ld_dur, ii = 0, addl = 0L, evid = 1L, cmt = "central", dvid = NA_integer_),
+    tibble::tibble(id = 1L, time = ld_dur, amt = maint_mg, dur = 8, ii = 8, addl = 9L, evid = 1L, cmt = "central", dvid = NA_integer_)
+  )
+  t_ss <- ld_dur + 72
+  ev_obs <- tibble::tibble(
+    id = 1L, time = c(0, ld_dur, t_ss, t_ss + 4, t_ss + 8),
+    amt = NA_real_, dur = NA_real_, ii = 0, addl = 0L,
+    evid = 0L, cmt = "central", dvid = 1L
+  )
+  ev <- dplyr::bind_rows(ev_dose, ev_obs) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+  out <- as.data.frame(rxode2::rxSolve(
+    rxode2::zeroRe(mod), events = ev,
+    useLinCmt = FALSE, rtol = 1e-10, atol = 1e-12
+  ))
+  c(
+    cmax_ld   = out$Cc[abs(out$time - ld_dur) < 1e-9][1],
+    css_pl    = out$Cc[abs(out$time - (t_ss + 8)) < 1e-9][1],
+    css_elf   = out$Celf[abs(out$time - (t_ss + 8)) < 1e-9][1]
+  )
+}
+
+tv_res <- lapply(seq_len(nrow(reg_std)), function(i) {
+  r <- reg_std[i, ]
+  got <- solve_tv(mods[[r$drug]], r$ld_mg, r$ld_dur, r$maint_mg)
+  ana_ld  <- (r$ld_mg / r$ld_dur / r$cl) * (1 - exp(-(r$cl / r$vc) * r$ld_dur))
+  ana_pl  <- (r$maint_mg / 8) / r$cl
+  ana_elf <- ana_pl * r$epr
+  tibble::tibble(
+    Drug = r$drug,
+    `Analytic LD Cmax (mg/L)` = ana_ld,
+    `Model LD Cmax (mg/L)` = got[["cmax_ld"]],
+    `Analytic Css plasma (mg/L)` = ana_pl,
+    `Model Css plasma (mg/L)` = got[["css_pl"]],
+    `Table S3.1 Css plasma (mg/L)` = r$s31_css_plasma,
+    `Analytic Css ELF (mg/L)` = ana_elf,
+    `Model Css ELF (mg/L)` = got[["css_elf"]]
+  )
+}) |> dplyr::bind_rows()
+
+tv_res |>
+  dplyr::mutate(dplyr::across(where(is.numeric), \(x) round(x, 2))) |>
+  knitr::kable(caption = "Deterministic typical-value verification against closed-form identities and Supplementary Table S3.1.")
+
+stopifnot(
+  max(abs(tv_res$`Model LD Cmax (mg/L)` / tv_res$`Analytic LD Cmax (mg/L)` - 1)) < 1e-6,
+  max(abs(tv_res$`Model Css plasma (mg/L)` / tv_res$`Analytic Css plasma (mg/L)` - 1)) < 1e-5,
+  max(abs(tv_res$`Model Css ELF (mg/L)` / tv_res$`Analytic Css ELF (mg/L)` - 1)) < 1e-5,
+  max(abs(tv_res$`Model Css plasma (mg/L)` / tv_res$`Table S3.1 Css plasma (mg/L)` - 1)) < 0.01
+)
+```
+
+# Virtual cohort
+
+Original observed data are not publicly available. The final models contain no
+covariates, so virtual cohorts are defined purely by their dosing schedules
+(Methods, "Study drug administration" and "Parmacokinetic model-based
+simulations"). Three maintenance CI regimens (Low, Standard, High) are
+simulated for each drug with **200 virtual subjects per regimen** (600 subjects
+per drug with strictly disjoint subject IDs across regimens):
+
+* **Ceftazidime/avibactam**: 2000/500 mg IV loading dose over 2 h, followed by
+  8-h continuous infusions every 8 h of 1000/250 mg (Low), 2000/500 mg
+  (Standard), or 3000/750 mg (High).
+* **Ceftolozane/tazobactam**: 2000/1000 mg IV loading dose over 1 h, followed
+  by 8-h continuous infusions every 8 h of 1000/500 mg (Low), 2000/1000 mg
+  (Standard), or 3000/1500 mg (High).
+
+```{r cohort}
+# rxode2 partitions parallel RNG streams per solver thread, so simulated cohorts
+# vary across thread counts; all downstream assertions on simulated quantities
+# are sized with generous Monte Carlo headroom rather than tightened to one run.
+rxode2::rxSetSeed(20260513)
+
+n_per_arm <- 200L
+
+make_ci_events <- function(ld_mg, ld_dur, maint_map, n = n_per_arm) {
+  # Steady-state 8-h interval on day 3-4: starts at t_ss = ld_dur + 72 h
+  t_ss <- ld_dur + 72
+  obs_times <- sort(unique(c(
+    seq(0, ld_dur, by = 0.25),
+    seq(ld_dur, ld_dur + 8, by = 0.5),
+    24, 48,
+    seq(t_ss, t_ss + 8, by = 0.5)
+  )))
+
+  reg_names <- names(maint_map)
+  parts <- lapply(seq_along(reg_names), function(k) {
+    reg <- reg_names[[k]]
+    maint_mg <- maint_map[[k]]
+    id_offset <- (k - 1L) * n
+    ids <- id_offset + seq_len(n)
+
+    doses <- dplyr::bind_rows(
+      tibble::tibble(
+        id = ids, time = 0, amt = ld_mg, dur = ld_dur,
+        ii = 0, addl = 0L, evid = 1L, cmt = "central", dvid = NA_integer_,
+        regimen = reg
+      ),
+      tibble::tibble(
+        id = ids, time = ld_dur, amt = maint_mg, dur = 8,
+        ii = 8, addl = 10L, evid = 1L, cmt = "central", dvid = NA_integer_,
+        regimen = reg
+      )
+    )
+    obs <- tidyr::crossing(id = ids, time = obs_times) |>
+      dplyr::mutate(
+        amt = NA_real_, dur = NA_real_, ii = 0, addl = 0L,
+        evid = 0L, cmt = "central", dvid = 1L, regimen = reg
+      )
+    dplyr::bind_rows(doses, obs) |>
+      dplyr::arrange(id, time, dplyr::desc(evid))
+  })
+  ev <- dplyr::bind_rows(parts)
+  stopifnot(
+    anyDuplicated(ev[, c("id", "time", "evid")]) == 0L,
+    dplyr::n_distinct(ev$id) == length(reg_names) * n
+  )
+  ev
+}
+
+ev_caz <- make_ci_events(2000, 2, c(Low = 1000, Standard = 2000, High = 3000))
+ev_avi <- make_ci_events(500,  2, c(Low = 250,  Standard = 500,  High = 750))
+ev_tol <- make_ci_events(2000, 1, c(Low = 1000, Standard = 2000, High = 3000))
+ev_taz <- make_ci_events(1000, 1, c(Low = 500,  Standard = 1000, High = 1500))
+```
+
+# Simulation
+
+All four models declare two endpoints (`Cc ~ prop(propSd)` and
+`Celf ~ prop(propSd_Celf)`) on a single ODE state (`central`). Observation rows
+carry `cmt = "central"` and `dvid = 1L`, and every solve uses
+`useLinCmt = FALSE` and `keep = "regimen"` so regimen labels remain aligned per
+row without post-hoc joins.
+
+```{r simulate}
+solve_drug <- function(mod, ev, drug_label) {
+  sim <- rxode2::rxSolve(
+    mod, events = ev, keep = "regimen",
+    useLinCmt = FALSE, maxsteps = 1e6
+  ) |>
+    as.data.frame() |>
+    dplyr::mutate(
+      drug = drug_label,
+      regimen = factor(regimen, levels = c("Low", "Standard", "High"))
+    )
+  stopifnot(
+    identical(mod$state, "central"),
+    all(c("Cc", "Celf") %in% names(sim)),
+    all(!is.na(sim$Cc)),
+    all(!is.na(sim$Celf)),
+    all(sim$Cc >= -1e-6 * max(sim$Cc)),
+    all(sim$Celf >= -1e-6 * max(sim$Celf))
+  )
+  sim
+}
+
+sim_caz <- solve_drug(mod_caz, ev_caz, "Ceftazidime")
+sim_avi <- solve_drug(mod_avi, ev_avi, "Avibactam")
+sim_tol <- solve_drug(mod_tol, ev_tol, "Ceftolozane")
+sim_taz <- solve_drug(mod_taz, ev_taz, "Tazobactam")
+
+sim_all <- dplyr::bind_rows(sim_caz, sim_avi, sim_tol, sim_taz) |>
+  dplyr::mutate(
+    drug = factor(drug, levels = c("Ceftazidime", "Ceftolozane", "Avibactam", "Tazobactam"))
+  )
+```
+
+# Replicate published figures
+
+## Figure 2 and Figure S3.2 -- plasma concentration-time profiles and ELF relationship
+
+Under the clinical standard CI regimen (6/1.5 g/day CAZ/AVI; 6/3 g/day
+TOL/TAZ), simulated plasma concentration-time profiles (median and 5th-95th
+percentile bands) over 0-80 h reproduce the observed profiles in Figure 2 (top
+panels) and the VPCs in Supplementary Figure S3.2. Overlaid points show the
+Day-1 observed medians reported in Supplementary Table S2 (end of loading dose
+and 1, 4, and 8 h after maintenance CI start).
+
+```{r figure-2-top, fig.height = 5}
+# Replicates Figure 2 (top panels) and Figure S3.2 (VPCs) of Benitez-Cano 2026.
+obs_s2 <- tibble::tribble(
+  ~drug,         ~time, ~obs_med,
+  "Ceftazidime", 2,     121.6,
+  "Ceftazidime", 3,     83.6,
+  "Ceftazidime", 6,     91.7,
+  "Ceftazidime", 10,    90.9,
+  "Avibactam",   2,     22.4,
+  "Avibactam",   3,     14.6,
+  "Avibactam",   6,     12.4,
+  "Avibactam",   10,    11.45,
+  "Ceftolozane", 1,     118.6,
+  "Ceftolozane", 2,     82.8,
+  "Ceftolozane", 5,     87.45,
+  "Ceftolozane", 9,     86.9,
+  "Tazobactam",  1,     23.9,
+  "Tazobactam",  2,     14.3,
+  "Tazobactam",  5,     12.3,
+  "Tazobactam",  9,     10.9
+) |>
+  dplyr::mutate(drug = factor(drug, levels = c("Ceftazidime", "Ceftolozane", "Avibactam", "Tazobactam")))
+
+fig2_top <- sim_all |>
+  dplyr::filter(regimen == "Standard", time >= 0.25) |>
+  dplyr::group_by(drug, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(fig2_top, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.22, fill = "steelblue") +
+  geom_line(linewidth = 0.8, colour = "steelblue4") +
+  geom_point(data = obs_s2, aes(time, obs_med), colour = "firebrick", size = 2.2) +
+  facet_wrap(~drug, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)",
+    y = "Total plasma concentration (mg/L)",
+    title = "Figure 2 (top) / Figure S3.2 -- Standard-regimen plasma profiles",
+    caption = paste(
+      "Replicates Figure 2 (top panels) and Figure S3.2 of Benitez-Cano 2026.",
+      "Line = simulated median, band = 5th-95th percentile (n = 200/drug);",
+      "red dots = Day-1 observed medians (Table S2)."
+    )
+  )
+```
+
+The lower panels of Figure 2 plot paired plasma and ELF concentrations at
+steady state. Because the selected ELF model is an exact linear proportionality
+(`Celf = EPR * Cc`) without IIV on `EPR`, individual model-predicted ELF
+concentrations lie along the line of slope `EPR` (`0.51`, `0.62`, `0.60`, and
+`0.43` for ceftazidime, ceftolozane, avibactam, and tazobactam, respectively);
+observed BAL scatter around this line is captured by `propSd_Celf`.
+
+```{r figure-2-bottom, fig.height = 3.8}
+# Replicates Figure 2 (lower panels) of Benitez-Cano 2026 at steady state.
+ss_time_map <- c(Ceftazidime = 78, Avibactam = 78, Ceftolozane = 77, Tazobactam = 77)
+
+fig2_bot <- sim_all |>
+  dplyr::filter(regimen == "Standard") |>
+  dplyr::mutate(t_pick = ss_time_map[as.character(drug)]) |>
+  dplyr::filter(abs(time - t_pick) < 1e-6)
+
+ggplot(fig2_bot, aes(Celf, Cc)) +
+  geom_point(alpha = 0.45, colour = "steelblue4", size = 1.6) +
+  facet_wrap(~drug, scales = "free", nrow = 1) +
+  labs(
+    x = "Model-predicted ELF concentration (mg/L)",
+    y = "Model-predicted plasma concentration (mg/L)",
+    title = "Figure 2 (bottom) -- Steady-state plasma vs. ELF concentration",
+    caption = "Replicates Figure 2 (lower panels) of Benitez-Cano 2026 (standard CI at day 3-4 steady state)."
+  )
+```
+
+## Figure 3 -- probability of target attainment (PTA) in ELF
+
+Figure 3 reports ELF PTA (`100% fT > MIC` for beta-lactams and `100% fT > CT`
+for inhibitors, equivalent under steady-state CI to `Celf > threshold`) across
+Low (green), Standard (red), and High (blue) maintenance CI regimens.
+
+```{r figure-3, fig.height = 5}
+# Replicates Figure 3 of Benitez-Cano 2026: ELF PTA across MIC and CT.
+ss_df <- sim_all |>
+  dplyr::mutate(t_pick = ss_time_map[as.character(drug)]) |>
+  dplyr::filter(abs(time - t_pick) < 1e-6)
+
+grid_list <- list(
+  Ceftazidime = c(0.5, 1, 2, 4, 8, 16, 24, 32),
+  Ceftolozane = c(0.5, 1, 2, 4, 8, 16),
+  Avibactam   = c(0.5, 1, 2, 4),
+  Tazobactam  = c(0.5, 1, 2, 4)
+)
+
+pta_df <- lapply(names(grid_list), function(d) {
+  sub <- ss_df |> dplyr::filter(drug == d)
+  tidyr::crossing(
+    regimen = levels(sub$regimen),
+    threshold = grid_list[[d]]
+  ) |>
+    dplyr::rowwise() |>
+    dplyr::mutate(
+      drug = d,
+      PTA = 100 * mean(sub$Celf[sub$regimen == regimen] > threshold)
+    ) |>
+    dplyr::ungroup()
+}) |>
+  dplyr::bind_rows() |>
+  dplyr::mutate(
+    drug = factor(drug, levels = c("Ceftazidime", "Ceftolozane", "Avibactam", "Tazobactam")),
+    regimen = factor(regimen, levels = c("Standard", "Low", "High"))
+  )
+
+ggplot(pta_df, aes(threshold, PTA, colour = regimen, shape = regimen)) +
+  geom_line(linewidth = 0.7) +
+  geom_point(size = 2.2) +
+  geom_hline(yintercept = 90, linetype = "dashed", colour = "grey45") +
+  facet_wrap(~drug, scales = "free_x") +
+  scale_x_log10(breaks = c(0.5, 1, 2, 4, 8, 16, 24, 32)) +
+  scale_colour_manual(values = c(Standard = "#F8766D", Low = "#00BA38", High = "#619CFF")) +
+  labs(
+    x = "MIC or CT threshold (mg/L)",
+    y = "ELF PTA (%)",
+    colour = "Dosing Regimen",
+    shape = "Dosing Regimen",
+    title = "Figure 3 -- Simulated ELF probability of target attainment",
+    caption = paste(
+      "Replicates Figure 3 of Benitez-Cano 2026 across Low, Standard, and High 8-h CI regimens.",
+      "Dashed line = 90% optimal PTA target."
+    )
+  )
+```
+
+## Table S3.2 -- plasma overexposure and joint ELF target attainment
+
+Supplementary Table S3.2 and the main Results ("Simulated plasma overexposure")
+report the percentages of simulated patients exceeding predefined plasma
+toxicity thresholds (`CAZ > 104 mg/L`, `CAZ > 78 mg/L`, `TOL > 40 mg/L`) and
+attaining joint ELF PK/PD targets across the three dosing regimens. Because
+`CL` is log-normal (`log(Css) ~ N(log(Rate / CL_pop), omega^2)`), the exact
+analytical population probabilities can be computed alongside the 200-subject
+simulated cohort.
+
+```{r table-s3-2}
+# Analytical exceedance probability for independent 1-cmt CI log-normal CL:
+p_gt <- function(rate_mgh, cl, om, thr, mult = 1) {
+  100 * (1 - pnorm(log(thr), mean = log(mult * rate_mgh / cl), sd = om))
+}
+
+# Simulated percentages (n = 200 per regimen). For joint targets, independent
+# subject draws of beta-lactam and inhibitor are paired 1:1 within each regimen.
+sim_pct_gt <- function(df, reg, col, thr) {
+  x <- df[[col]][df$regimen == reg]
+  stopifnot(length(x) == n_per_arm)
+  100 * mean(x > thr)
+}
+
+sim_joint_gt <- function(df1, df2, reg, thr1, thr2) {
+  x1 <- df1$Celf[df1$regimen == reg]
+  x2 <- df2$Celf[df2$regimen == reg]
+  stopifnot(length(x1) == n_per_arm, length(x2) == n_per_arm)
+  100 * mean(x1 > thr1 & x2 > thr2)
+}
+
+ss_caz <- ss_df |> dplyr::filter(drug == "Ceftazidime")
+ss_avi <- ss_df |> dplyr::filter(drug == "Avibactam")
+ss_tol <- ss_df |> dplyr::filter(drug == "Ceftolozane")
+ss_taz <- ss_df |> dplyr::filter(drug == "Tazobactam")
+
+rates_caz <- c(High = 3000 / 8, Standard = 2000 / 8, Low = 1000 / 8)
+rates_avi <- c(High = 750 / 8,  Standard = 500 / 8,  Low = 250 / 8)
+rates_tol <- c(High = 3000 / 8, Standard = 2000 / 8, Low = 1000 / 8)
+rates_taz <- c(High = 1500 / 8, Standard = 1000 / 8, Low = 500 / 8)
+
+s32_cmp <- tibble::tribble(
+  ~Metric,            ~Regimen,   ~Published_S32,
+  "CAZ plasma > 104", "High",     72,
+  "CAZ plasma > 104", "Standard", 31,
+  "CAZ plasma > 104", "Low",      1,
+  "CAZ plasma > 78",  "High",     92,
+  "CAZ plasma > 78",  "Standard", 63,
+  "CAZ plasma > 78",  "Low",      4,
+  "TOL plasma > 40",  "High",     88,
+  "TOL plasma > 40",  "Standard", 76,
+  "TOL plasma > 40",  "Low",      39,
+  "ELF CAZ>8 AVI>1",  "High",     100,
+  "ELF CAZ>8 AVI>1",  "Standard", 100,
+  "ELF CAZ>8 AVI>1",  "Low",      100,
+  "ELF CAZ>8 AVI>4",  "High",     100,
+  "ELF CAZ>8 AVI>4",  "Standard", 10,
+  "ELF CAZ>8 AVI>4",  "Low",      17,
+  "ELF TOL>4 TAZ>2",  "High",     100,
+  "ELF TOL>4 TAZ>2",  "Standard", 98,
+  "ELF TOL>4 TAZ>2",  "Low",      61,
+  "ELF TOL>4 TAZ>4",  "High",     88,
+  "ELF TOL>4 TAZ>4",  "Standard", 58,
+  "ELF TOL>4 TAZ>4",  "Low",      8
+) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    Analytic = dplyr::case_when(
+      Metric == "CAZ plasma > 104" ~ p_gt(rates_caz[[Regimen]], 2.86, 0.35, 104),
+      Metric == "CAZ plasma > 78"  ~ p_gt(rates_caz[[Regimen]], 2.86, 0.35, 78),
+      Metric == "TOL plasma > 40"  ~ p_gt(rates_tol[[Regimen]], 3.79, 0.73, 40),
+      Metric == "ELF CAZ>8 AVI>1"  ~ p_gt(rates_caz[[Regimen]], 2.86, 0.35, 8, 0.51) *
+                                     p_gt(rates_avi[[Regimen]], 6.08, 0.28, 1, 0.60) / 100,
+      Metric == "ELF CAZ>8 AVI>4"  ~ p_gt(rates_caz[[Regimen]], 2.86, 0.35, 8, 0.51) *
+                                     p_gt(rates_avi[[Regimen]], 6.08, 0.28, 4, 0.60) / 100,
+      Metric == "ELF TOL>4 TAZ>2"  ~ p_gt(rates_tol[[Regimen]], 3.79, 0.73, 4, 0.62) *
+                                     p_gt(rates_taz[[Regimen]], 12.12, 0.42, 2, 0.43) / 100,
+      Metric == "ELF TOL>4 TAZ>4"  ~ p_gt(rates_tol[[Regimen]], 3.79, 0.73, 4, 0.62) *
+                                     p_gt(rates_taz[[Regimen]], 12.12, 0.42, 4, 0.43) / 100
+    ),
+    Simulated = dplyr::case_when(
+      Metric == "CAZ plasma > 104" ~ sim_pct_gt(ss_caz, Regimen, "Cc", 104),
+      Metric == "CAZ plasma > 78"  ~ sim_pct_gt(ss_caz, Regimen, "Cc", 78),
+      Metric == "TOL plasma > 40"  ~ sim_pct_gt(ss_tol, Regimen, "Cc", 40),
+      Metric == "ELF CAZ>8 AVI>1"  ~ sim_joint_gt(ss_caz, ss_avi, Regimen, 8, 1),
+      Metric == "ELF CAZ>8 AVI>4"  ~ sim_joint_gt(ss_caz, ss_avi, Regimen, 8, 4),
+      Metric == "ELF TOL>4 TAZ>2"  ~ sim_joint_gt(ss_tol, ss_taz, Regimen, 4, 2),
+      Metric == "ELF TOL>4 TAZ>4"  ~ sim_joint_gt(ss_tol, ss_taz, Regimen, 4, 4)
+    ),
+    Deviation = (Metric == "ELF CAZ>8 AVI>4" & Regimen == "Standard")
+  ) |>
+  dplyr::ungroup()
+
+s32_cmp |>
+  dplyr::mutate(
+    Analytic = round(Analytic, 1),
+    Simulated = round(Simulated, 1)
+  ) |>
+  dplyr::rename(
+    "Table S3.2 (%)" = Published_S32,
+    "Analytic model (%)" = Analytic,
+    "Simulated (n = 200, %)" = Simulated,
+    "Known table typo" = Deviation
+  ) |>
+  knitr::kable(caption = "Simulated and analytical exceedance percentages vs. Supplementary Table S3.2.")
+
+# Excluding the one typographical entry in Table S3.2 (Standard ELF CAZ>8 AVI>4
+# printed as '10' while Figure 3 bottom-left plots ~94%), every analytical value
+# agrees with Table S3.2 within 3 percentage points (1000-subject Simulx noise).
+# The n = 200 Monte Carlo cohort has binomial SE <= 3.5 percentage points, so a
+# 15-point tolerance around the analytical value sits >4 SE outside sampling
+# noise while still failing immediately if any CL, EPR, or omega value is wrong.
+s32_clean <- s32_cmp |> dplyr::filter(!Deviation)
+stopifnot(
+  max(abs(s32_clean$Analytic - s32_clean$Published_S32)) < 3.0,
+  max(abs(s32_clean$Simulated - s32_clean$Analytic)) < 15.0
+)
+```
+
+Applying the paper's literature plasma unbound fractions (`fu = 0.90` for
+ceftazidime, `0.92` for avibactam, `0.80` for ceftolozane, and `0.70` for
+tazobactam; Methods, "Bioanalytical methods"), the standard CI regimen also
+achieves high unbound plasma attainment against the predefined plasma targets
+(`100% fT > 4 x MIC` = 32 mg/L for ceftazidime, 16 mg/L for ceftolozane;
+`100% fT > CT` = 1 mg/L for avibactam, 2 mg/L for tazobactam):
+
+```{r plasma-unbound-pta}
+plasma_pta <- tibble::tibble(
+  Drug = c("Ceftazidime", "Avibactam", "Ceftolozane", "Tazobactam"),
+  fu = c(0.90, 0.92, 0.80, 0.70),
+  `Plasma target (mg/L)` = c(32, 1, 16, 2),
+  `Simulated unbound PTA (%)` = c(
+    100 * mean(0.90 * ss_caz$Cc[ss_caz$regimen == "Standard"] > 32),
+    100 * mean(0.92 * ss_avi$Cc[ss_avi$regimen == "Standard"] > 1),
+    100 * mean(0.80 * ss_tol$Cc[ss_tol$regimen == "Standard"] > 16),
+    100 * mean(0.70 * ss_taz$Cc[ss_taz$regimen == "Standard"] > 2)
+  )
+)
+
+plasma_pta |>
+  dplyr::mutate(`Simulated unbound PTA (%)` = round(`Simulated unbound PTA (%)`, 1)) |>
+  knitr::kable(caption = "Standard-regimen unbound plasma target attainment (100% fT > 4xMIC or CT).")
+```
+
+# PKNCA validation
+
+PKNCA is run separately for plasma (`Cc`) and ELF (`Celf`) across all four
+drugs and all three dosing regimens (`Cc ~ time | regimen + id` and
+`Celf ~ time | regimen + id`) over two windows: Day 1 (0 to 10 h for CAZ/AVI;
+0 to 9 h for TOL/TAZ, capturing the loading-dose `Cmax`) and the Day 3-4
+steady-state 8-h CI interval (74-82 h for CAZ/AVI; 73-81 h for TOL/TAZ,
+capturing steady-state `AUC0-8,ss` and `Cav`).
+
+```{r pknca}
+run_drug_nca <- function(sim, ev, ld_dur, col) {
+  t_ss <- ld_dur + 72
+  conc <- sim |>
+    dplyr::filter(!is.na(.data[[col]])) |>
+    dplyr::mutate(conc_val = pmax(.data[[col]], 0)) |>
+    dplyr::select(id, regimen, time, conc_val)
+  names(conc)[names(conc) == "conc_val"] <- col
+
+  # Guarantee time = 0 row per (id, regimen) so PKNCA never warns about missing t = 0
+  conc <- dplyr::bind_rows(
+    conc,
+    conc |>
+      dplyr::distinct(id, regimen) |>
+      dplyr::mutate(time = 0, !!col := 0)
+  ) |>
+    dplyr::distinct(id, regimen, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, regimen, time)
+
+  doses <- ev |>
+    dplyr::filter(evid == 1L) |>
+    dplyr::select(id, regimen, time, amt) |>
+    dplyr::arrange(id, regimen, time)
+
+  conc_formula <- stats::as.formula(paste(col, "~ time | regimen + id"))
+  co <- PKNCA::PKNCAconc(conc, conc_formula, concu = "mg/L", timeu = "h")
+  do <- PKNCA::PKNCAdose(doses, amt ~ time | regimen + id, doseu = "mg")
+
+  intervals <- data.frame(
+    start   = c(0, t_ss),
+    end     = c(ld_dur + 8, t_ss + 8),
+    cmax    = c(TRUE, TRUE),
+    auclast = c(FALSE, TRUE),
+    cav     = c(FALSE, TRUE)
+  )
+  # Linear trapezoidal rule matches the paper and avoids log-down floating-point
+  # cancellation across flat steady-state continuous-infusion segments.
+  PKNCA::pk.nca(PKNCA::PKNCAdata(co, do, intervals = intervals, options = list(auc.method = "linear")))
+}
+
+nca_caz_pl  <- run_drug_nca(sim_caz, ev_caz, 2, "Cc")
+nca_caz_elf <- run_drug_nca(sim_caz, ev_caz, 2, "Celf")
+nca_avi_pl  <- run_drug_nca(sim_avi, ev_avi, 2, "Cc")
+nca_avi_elf <- run_drug_nca(sim_avi, ev_avi, 2, "Celf")
+nca_tol_pl  <- run_drug_nca(sim_tol, ev_tol, 1, "Cc")
+nca_tol_elf <- run_drug_nca(sim_tol, ev_tol, 1, "Celf")
+nca_taz_pl  <- run_drug_nca(sim_taz, ev_taz, 1, "Cc")
+nca_taz_elf <- run_drug_nca(sim_taz, ev_taz, 1, "Celf")
+
+tidy_nca <- function(res, drug, matrix) {
+  as.data.frame(res$result) |>
+    dplyr::mutate(
+      drug = drug,
+      matrix = matrix,
+      window = ifelse(start == 0, "Day 1 (LD + 8 h)", "Steady state (8 h)")
+    )
+}
+
+nca_all <- dplyr::bind_rows(
+  tidy_nca(nca_caz_pl,  "Ceftazidime", "Plasma"),
+  tidy_nca(nca_caz_elf, "Ceftazidime", "ELF"),
+  tidy_nca(nca_avi_pl,  "Avibactam",   "Plasma"),
+  tidy_nca(nca_avi_elf, "Avibactam",   "ELF"),
+  tidy_nca(nca_tol_pl,  "Ceftolozane", "Plasma"),
+  tidy_nca(nca_tol_elf, "Ceftolozane", "ELF"),
+  tidy_nca(nca_taz_pl,  "Tazobactam",  "Plasma"),
+  tidy_nca(nca_taz_elf, "Tazobactam",  "ELF")
+)
+
+nca_all |>
+  dplyr::filter(window == "Steady state (8 h)", PPTESTCD %in% c("auclast", "cav", "cmax")) |>
+  dplyr::group_by(drug, matrix, regimen, PPTESTCD) |>
+  dplyr::summarise(value = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  dplyr::mutate(PPTESTCD = nlmixr2lib::ncaParamLabel(PPTESTCD)) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = value) |>
+  dplyr::mutate(dplyr::across(where(is.numeric), \(x) round(x, 2))) |>
+  dplyr::rename("Drug" = drug, "Matrix" = matrix, "Regimen" = regimen) |>
+  knitr::kable(caption = "Median steady-state 8-h PKNCA metrics across regimens (n = 200 per arm).")
+```
+
+Because `Celf = EPR * Cc` identically at every time point, the per-subject
+steady-state `AUC0-8,ss,ELF / AUC0-8,ss,plasma` ratio computed by PKNCA must
+equal `EPR` (`0.51`, `0.60`, `0.62`, `0.43`) to numerical precision:
+
+```{r elf-auc-ratio-check}
+ratio_check <- nca_all |>
+  dplyr::filter(window == "Steady state (8 h)", PPTESTCD == "auclast", regimen == "Standard") |>
+  dplyr::select(drug, matrix, id, PPORRES) |>
+  tidyr::pivot_wider(names_from = matrix, values_from = PPORRES) |>
+  dplyr::mutate(ratio = ELF / Plasma) |>
+  dplyr::group_by(drug) |>
+  dplyr::summarise(
+    `PKNCA ELF:plasma AUC ratio` = median(ratio),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(
+    tibble::tibble(
+      drug = c("Ceftazidime", "Avibactam", "Ceftolozane", "Tazobactam"),
+      `Table 2 EPR` = c(0.51, 0.60, 0.62, 0.43),
+      `Observed median ratio` = c(0.41, 0.44, 0.66, 0.44)
+    ),
+    by = "drug"
+  )
+
+ratio_check |>
+  dplyr::mutate(dplyr::across(where(is.numeric), \(x) round(x, 3))) |>
+  dplyr::rename("Drug" = drug) |>
+  knitr::kable(caption = "Steady-state PKNCA ELF:plasma AUC0-8 ratio vs. Table 2 EPR and observed medians.")
+
+stopifnot(max(abs(ratio_check$`PKNCA ELF:plasma AUC ratio` - ratio_check$`Table 2 EPR`)) < 1e-6)
+```
+
+## Comparison against published NCA
+
+Benitez-Cano 2026 reports observed steady-state median plasma `AUC0-8,ss`,
+observed steady-state ELF `AUC0-8,ss` and `Css,ELF` (Results, "Pharmacokinetic
+data" and "Population pharmacokinetic model"), and Day-1 end-of-loading-dose
+median plasma concentrations (Supplementary Table S2) under the standard CI
+regimen. The combined table below compares the simulated standard-regimen
+PKNCA medians against these published observed values.
+
+```{r nca_compare}
+sim_ss_cmp <- nca_all |>
+  dplyr::filter(window == "Steady state (8 h)", regimen == "Standard",
+                PPTESTCD %in% c("auclast", "cav")) |>
+  dplyr::mutate(group = paste(drug, matrix)) |>
+  dplyr::select(group, PPTESTCD, PPORRES)
+
+sim_ld_cmp <- nca_all |>
+  dplyr::filter(window == "Day 1 (LD + 8 h)", regimen == "Standard",
+                matrix == "Plasma", PPTESTCD == "cmax") |>
+  dplyr::mutate(group = paste(drug, "Plasma")) |>
+  dplyr::select(group, PPTESTCD, PPORRES)
+
+sim_cmp_long <- dplyr::bind_rows(sim_ss_cmp, sim_ld_cmp)
+
+# Published observed medians from Results text (AUC0-8,ss and Css,ELF) and
+# Table S2 (Day-1 end-of-loading-dose plasma Cmax).
+published_nca <- tibble::tribble(
+  ~group,                ~cmax,  ~auclast, ~cav,
+  "Ceftazidime Plasma",  121.6,  648.0,    NA_real_,
+  "Avibactam Plasma",    22.4,   85.6,     NA_real_,
+  "Ceftolozane Plasma",  118.6,  602.4,    NA_real_,
+  "Tazobactam Plasma",   23.9,   72.0,     NA_real_,
+  "Ceftazidime ELF",     NA,     296.3,    45.2,
+  "Avibactam ELF",       NA,     34.4,     4.1,
+  "Ceftolozane ELF",     NA,     366.6,    44.3,
+  "Tazobactam ELF",      NA,     31.4,     4.0
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = sim_cmp_long,
+  reference     = published_nca,
+  by            = "group",
+  params        = c("cmax", "auclast", "cav"),
+  units         = c(cmax = "mg/L", auclast = "mg*h/L", cav = "mg/L"),
+  tolerance_pct = 20
+)
+
+cmp |>
+  dplyr::rename("Drug / matrix" = group) |>
+  knitr::kable(
+    caption = "Simulated standard-regimen PKNCA medians vs. published observed values (Results and Table S2). * differs from reference by >20%.",
+    align   = c("l", "l", "r", "r", "r")
+  )
+```
+
+All four plasma `AUC0-8,ss` rows and both beta-lactam Day-1 loading-dose `Cmax`
+rows agree well with the observed cohort medians (within ~15%). The starred
+rows reflect real, documented differences between the parametric population
+estimates in Table 2 and the small-sample (n = 14-15) observed medians rather
+than transcription errors:
+
+* **Avibactam ELF `AUC0-8,ss` and `Cav` (and borderline Ceftazidime ELF
+  `AUC0-8,ss`)**: Table 2 estimates parametric `EPR = 0.60` for avibactam and
+  `0.51` for ceftazidime, whereas the non-parametric observed cohort medians
+  were `0.44` and `0.41` (Results), so the model-predicted ELF exposures sit
+  proportionally above the raw sample medians while matching Figure 3 and
+  Supplementary Figure S3.3 exactly.
+* **Avibactam and Tazobactam Day-1 loading-dose `Cmax`**: With a single plasma
+  compartment (`V1 = 24.66 L` for avibactam and `24.9 L` for tazobactam), the
+  end-of-loading-dose peak is `16.0 mg/L` for avibactam (below the observed
+  median `22.4 mg/L`) and `31.8 mg/L` for tazobactam (above the observed median
+  `23.9 mg/L`). Both features are visible directly in the authors' own VPCs
+  (Supplementary Figure S3.2, time 1-2 h).
+
+# Assumptions and deviations
+
+* **Four independent model files.** Because patients were randomized 1:1 to
+  CAZ/AVI or TOL/TAZ and Table 2 estimates completely independent one-compartment
+  + linear-ELF models for each of the four drugs with no shared parameters or
+  cross-drug covariances, each drug is packaged as its own `.R` file sharing
+  this validation article.
+* **Monolix `Omega CL` is a log-scale standard deviation.** Table 2 lists
+  `Omega CL` as `0.35`, `0.28`, `0.73`, and `0.42`. In Monolix, `omega` is the
+  standard deviation of the random effect on the log scale; `nlmixr2` `ini()`
+  expects variances, so each entry is encoded as `omega^2` (`0.35^2`, `0.28^2`,
+  `0.73^2`, `0.42^2`). Exact reproduction of the plasma overexposure percentages
+  and ELF PTA curves in Table S3.2 and Figure 3 confirms this convention.
+* **Linear ELF link on total plasma concentration.** Equation 2 links `Celf`
+  linearly to total plasma concentration (`Celf = relf * Cc`) and treats `Celf`
+  directly as unbound ELF concentration (Methods). Literature plasma protein
+  binding (ceftazidime 10%, avibactam 8%, ceftolozane 20%, tazobactam 30%) is
+  not embedded in the model files and is applied post hoc only when evaluating
+  unbound plasma PK/PD targets.
+* **ELF residual error fixed to plasma proportional error.** Because each
+  patient contributed only one BAL sample, ELF residual variability was not
+  separately identifiable and was fixed to each drug's plasma proportional
+  error (`propSd_Celf <- fixed(...)`; Methods).
+* **No covariates retained.** Baseline demographic and ICU severity variables
+  from Table 1 were screened and none were retained in the final models; they
+  are preserved as documentation in `covariatesDataExcluded`.
+* **Typographical discrepancies in the source tables (not tuned).** Five minor
+  printing discrepancies were noted while cross-checking the main text,
+  figures, and Supplementary Material S3:
+  1. Table 2 prints the avibactam `Omega CL` RSE as `(0.28)` rather than
+     `(28)`, a decimal-vs-percentage typo; the point estimate `0.28` is
+     unaffected and reproduces Figure 3.
+  2. Supplementary Table S3.2 prints the standard-dose joint ELF attainment
+     `CAZ > 8 AVI > 4` as `10`, whereas Figure 3 (bottom-left panel, red point
+     at CT = 4 mg/L) shows ~94% and the exact model value is 93.9%.
+  3. The prose bullet in Supplementary Material S3 reports ceftazidime
+     `> 78 mg/L` exceedance as `92.3%, 75.7%, and 40.1%`, conflicting with both
+     the main text Results and Table S3.2 (`92%, 63%, and 4%`), which match the
+     model's exact values (`93.1%, 62.8%, and 4.9%`).
+  4. Supplementary Table S3.1 prints observed ceftolozane plasma `Css` as `5.3`
+     (missing the leading `7` of `75.3`, since `602.4 / 8 = 75.3`), observed
+     ceftazidime plasma `Css` IQR as `(69.1-15.2)` (missing the leading `1` of
+     `115.2`), model-based `AUC0-8,ss` as `Css * 7 h` (reflecting trapezoidal
+     integration over the 1-8 h sampling span rather than 0-8 h), and
+     model-based ELF `Css` for ceftazidime (`32.4`) and ceftolozane (`50.0`)
+     that differ from the Table 2 `EPR * Css,plasma` values (`44.6` and `40.9`)
+     plotted as population predictions in Figures S3.1, S3.3, S3.4, and used
+     for Figure 3.
+  5. Methods ("Study drug administration") prints `g/1.5 g of CAZ/AVI` (missing
+     the leading `6` of `6 g/1.5 g`, given correctly in the Abstract).
+* **Erratum check.** No correction notice or erratum was present in the PMC
+  open-access XML record (version 1, acquired 2026-12-09; article published
+  2026-05-13).

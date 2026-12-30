@@ -1,0 +1,22 @@
+names:
+- DOSE_NICOTINE_RELEASED_MG
+type: continuous
+scope: specific
+units: mg
+description: 'Per-dose-record amount of nicotine, in mg, actually released from a
+  nicotine chewing gum during use, measured as the nominal content minus the residual
+  nicotine assayed in the chewed gum. Distinct from the nominal content `DOSE_NICOTINE_MG`:
+  typically 64-79% of it.'
+source_aliases:
+- alias: ADOSE
+  note: '`ADOSE` -- Olsson Gisleskog 2021 ESM gum control stream and dataset (Sect.
+    2.2: ''the actual dose ... calculated as the difference between the average nicotine
+    content in the formulation batch and the residual nicotine after use'').'
+  from: bullet
+example_models: OlssonGisleskog_2021_nicotine_gum.R
+notes: 'Reference: continuous; enters through the ratio to `DOSE_NICOTINE_MG`. Auto-approved
+  member of the `DOSE_<drug>_<units>` family with a qualifier, like `DOSE_TAF_MG`
+  (amount delivered in vivo by an implant). The dose records still carry the nominal
+  content as `amt`; this column only drives the release rate.'
+gloss: canonical for the individual amount of nicotine released from a chewing gum
+section: Molecule-level physicochemical / developability attributes

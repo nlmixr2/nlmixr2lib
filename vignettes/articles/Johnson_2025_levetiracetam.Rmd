@@ -79,14 +79,14 @@ populations of 500 subjects.
 |---|---|---|
 | Neonatal Vss (`lvc`) | 0.96 L/kg | Table 1, Neonatal Model column; footnote b (Kp scalar 1.56) |
 | Adult renal clearance (`lcl_renal`) | 2.64 L/h | Table 1; Methods "Adult PBPK Model Development" |
-| Adult metabolic clearance (`lcl_nonren`) | 1.36 L/h | Table 1; Equation 1 |
+| Adult metabolic clearance (`lcl_nonrenal`) | 1.36 L/h | Table 1; Equation 1 |
 | Renal maturation factor (`mf_renal`) | 1.61 | Table 1 footnote e (Equation 2); Results; Figure 2b |
 | Adult GFR reference (`lgfr_adult`) | 6.9 L/h | **Not printed**; back-solved from Table S6 (below) |
 | Wu 2022 GFR: scale (`lgfr_bw`) | 0.086 L/h | Methods GFR equation |
 | Wu 2022 GFR: postnatal coefficient (`gfr_pna_frac`) | 0.154 | Methods GFR equation |
 | Wu 2022 GFR: GA exponent (`e_ga_gfr`) | 9.99 | Methods GFR equation |
 | Wu 2022 GFR: GA exponent on the PNA power (`e_ga_gfr_pnaexp`) | -1.71 | Methods GFR equation |
-| Allometric exponent (`e_wt_cl_nonren`) | 0.75 | Table 1; Equation 1; Methods |
+| Allometric exponent (`e_wt_cl_nonrenal`) | 0.75 | Table 1; Equation 1; Methods |
 | Ontogeny function (`of_pma2`, `of_pma1`, `of_int`) | -0.0716, 5.808, -117.1 | Figure 2a (see erratum below) |
 | Renal clearance equation | CL_R = 2.64 x GFR_neonate / GFR_adult x 1.61 | Table 1 footnote e; Methods |
 | Metabolic clearance equation | CL_M = 1.36 x (WT/70)^0.75 x OF | Table 1 footnote c; Methods |
@@ -205,7 +205,7 @@ ev_s6 <- do.call(rbind, lapply(seq_len(nrow(s6)), function(i) {
 cl_s6 <- as.data.frame(rxode2::rxSolve(mod, ev_s6, returnType = "data.frame"))
 
 s6_cmp <- s6 |>
-  dplyr::left_join(cl_s6 |> dplyr::select(id, cl, cl_renal, cl_nonren), by = "id") |>
+  dplyr::left_join(cl_s6 |> dplyr::select(id, cl, cl_renal, cl_nonrenal), by = "id") |>
   dplyr::mutate(
     model_ml_min_kg = cl / WT_BIRTH * 1000 / 60,
     pct_diff = 100 * (model_ml_min_kg / paper_ml_min_kg - 1)
@@ -215,7 +215,7 @@ knitr::kable(
   s6_cmp |>
     dplyr::transmute(
       GA, pna_d, WT_BIRTH,
-      renal = round(cl_renal, 3), metabolic = round(cl_nonren, 3),
+      renal = round(cl_renal, 3), metabolic = round(cl_nonrenal, 3),
       model = round(model_ml_min_kg, 2), paper = paper_ml_min_kg,
       pct = round(pct_diff, 1)
     ) |>

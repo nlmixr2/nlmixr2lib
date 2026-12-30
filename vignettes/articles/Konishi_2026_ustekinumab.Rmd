@@ -1,0 +1,513 @@
+---
+title: "Ustekinumab biosimilar DMB-3115 population PK and Cmax exposure-response (Konishi 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ustekinumab biosimilar DMB-3115 population PK and Cmax exposure-response (Konishi 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5, error = FALSE
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Konishi 2026 is a post hoc analysis of the DMB-3115 development programme.
+DMB-3115 is a biosimilar of ustekinumab (Stelara), the anti-IL-12/23 p40
+monoclonal antibody. A Japanese single-dose study suggested that the DMB-3115
+Cmax might be slightly lower than that of the originator, so the authors asked
+whether Cmax matters for efficacy in plaque psoriasis. They did this in two
+steps: (1) linear and logistic regressions of Week-12 efficacy on Cmax in the
+phase 3 DMB-3115-2 study, pooling the DMB-3115 and Stelara arms, and (2) a
+population PK model of DMB-3115, used to simulate Cmax in a Japanese
+population.
+
+- Citation: Konishi H, Shindo T, Ishiwata K, Morita J. Association Between
+  Efficacy and Pharmacokinetics of DMB-3115 and its Originator Ustekinumab in
+  Patients with Chronic Plaque Psoriasis: An Exposure-Response Analysis.
+  *Adv Ther.* 2026;43(11):5523-5534.
+- Article: <https://doi.org/10.1007/s12325-026-03756-4> (open access,
+  PMC13748329)
+
+The paper reports three models, packaged as three files that share this
+article:
+
+```{r models}
+models <- tibble::tribble(
+  ~model,                                  ~endpoint,                                         ~source,
+  "Konishi_2026_ustekinumab_dmb3115",      "Serum DMB-3115 concentration (popPK)",            "Table 3; Results CL/F equation",
+  "Konishi_2026_ustekinumab_pasi75_w12",   "PASI-75 at Week 12 (logistic on Cmax)",           "Results odds ratio; Figure 2 intercept",
+  "Konishi_2026_ustekinumab_pasicfb_w12",  "Percent change in PASI at Week 12 (linear on Cmax)", "Results slope, SE, R2; Figure 1 intercept"
+)
+mods <- lapply(
+  stats::setNames(models$model, models$model),
+  function(m) rxode2::rxode(readModelDb(m))
+)
+knitr::kable(models, caption = "Models contributed by Konishi 2026.")
+```
+
+# Population
+
+**Population PK (Table 2).** 467 participants who received DMB-3115 and had
+evaluable PK data: 98 healthy adults from the European single-dose study
+DMB-3115-1 (45 mg SC), 74 healthy Japanese males from DMB-3115-3 (45 mg SC),
+and 295 adults with moderate-to-severe chronic plaque psoriasis from the phase
+3 study DMB-3115-2 (45 mg SC for body weight <= 100 kg, 90 mg for > 100 kg, at
+Weeks 0, 4 and 16 and then every 12 weeks to Week 40). Overall: 29.1% female,
+age 18-73 years (median 41), body weight 48.0-139.0 kg (median 79.0), 79 Asian
+and 388 non-Asian, and 136 (29.1%) ADA-positive.
+
+**Exposure-response (Table 1).** 581 intention-to-treat participants of
+DMB-3115-2 with evaluable Cmax and PASI data (DMB-3115 n = 289, Stelara n =
+292): 30.6% female, age 18-75 years, body weight 44.5-139.5 kg (mean 88.8, SD
+19.7), baseline PASI mean 21.4 (SD 8.1), mainly white. Through Week 12 they
+received two doses, at Weeks 0 and 4. 465 of 581 (80.0%) reached PASI-75 at
+Week 12.
+
+The same information is available programmatically:
+
+```{r population}
+str(mods$Konishi_2026_ustekinumab_dmb3115$population[c("n_subjects", "n_studies", "weight_median", "sex_female_pct")])
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structure: one compartment, first-order absorption and elimination | n/a | Results, Population PK Analysis; Figure 3 |
+| `lka` | log(0.0218) 1/h | Table 3, KA |
+| `lvc` | log(15.6) L | Table 3, V/F |
+| `lcl` | log(0.0211) L/h | Table 3, CL/F |
+| `cl <- ... * (WT / 79)^e_wt_cl * e_ada_cl^ADA_POS` | n/a | Results: CL/F = CLpop/F x (bodyweight/79)^0.399 x 1.13 (ADA-positive) |
+| `e_wt_cl` | 0.399 | Table 3, Weight on CL/F |
+| `e_ada_cl` | 1.13 | Table 3, ADA on CL/F |
+| `etalka` | 0.3163 | Table 3, IIV KA 61.0 CV%, as log(CV^2 + 1) |
+| `etalvc` | 0.1897 | Table 3, IIV V/F 45.7 CV%, as log(CV^2 + 1) |
+| `etalcl` | 0.1423 | Table 3, IIV CL/F 39.1 CV%, as log(CV^2 + 1) |
+| `addSd` | 15.2 ng/mL | Table 3, RUVadd 231, read as a variance (see Assumptions) |
+| `propSd` | 0.168 | Table 3, RUVprop 0.0283, read as a variance (see Assumptions) |
+| `logit_pasi75 <- logit_ref + e_cmax_logit * CMAX` | n/a | Methods: logistic regression with Cmax as the only explanatory variable |
+| `e_cmax_logit` | log(1.000071) per ng/mL | Results, Regression Analysis: odds ratio 1.000071 (95% CI 0.999959-1.000194) |
+| `logit_ref` | 1.175 | Digitised from Figure 2 (upper panel) with the slope fixed |
+| `pasicfb <- pasicfb_int + e_cmax_pasicfb * CMAX` | n/a | Methods: linear regression with Cmax as the only explanatory variable |
+| `e_cmax_pasicfb` | -0.00015 per ng/mL | Results, Regression Analysis: slope -0.00015 (SE 0.00031), R2 0.00041 |
+| `pasicfb_int` | -85.6 % | Digitised from Figure 1 (upper panel) with the slope fixed |
+| `addSd_pasicfb` | 13.9 % | Back-calculated from the slope SE and R2 (see Assumptions) |
+
+# Population PK: typical-value check
+
+A single 45 mg SC dose for a typical 79-kg ADA-negative participant. The
+one-compartment closed form gives Tmax = ln(ka/kel)/(ka - kel) and Cmax, which
+the ODE solution must reproduce; this pins the dose units and the factor 1000
+that converts mg/L to ng/mL.
+
+```{r typical}
+pk <- mods$Konishi_2026_ustekinumab_dmb3115
+ka <- 0.0218
+vc <- 15.6
+cl <- 0.0211
+kel <- cl / vc
+tmax_cf <- log(ka / kel) / (ka - kel)
+cmax_cf <- 45 * 1000 / vc * ka / (ka - kel) * (exp(-kel * tmax_cf) - exp(-ka * tmax_cf))
+
+ev_typ <- data.frame(
+  id = 1L, time = c(0, tmax_cf), amt = c(45, 0), evid = c(1L, 0L),
+  cmt = c("depot", "central"), WT = 79, ADA_POS = 0
+)
+sim_typ <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(pk), events = ev_typ, atol = 1e-10, rtol = 1e-10))
+cmax_ode <- sim_typ$Cc[sim_typ$time == tmax_cf]
+c(tmax_h = tmax_cf, tmax_day = tmax_cf / 24, cmax_closed_form = cmax_cf, cmax_ode = cmax_ode,
+  half_life_day = log(2) / kel / 24)
+stopifnot(abs(cmax_ode / cmax_cf - 1) < 1e-6)
+```
+
+The typical terminal half-life is about 21 days. That is consistent with the
+roughly 3-week half-life of originator ustekinumab.
+
+# Population PK: Japanese Cmax simulation
+
+The paper's only quantitative output of the PK model is the simulated Cmax
+after a single 45 mg SC dose in a Japanese population (Results): covariates
+(body weight and ADA status) resampled from the 74 DMB-3115-3 participants,
+median 2394 ng/mL, 90% prediction interval 1119-5271 ng/mL.
+
+The individual DMB-3115-3 covariates are not published, so the cohort below
+draws body weight from the Table 2 summary (mean 62.4 kg, SD 6.9, range
+50.3-79.4, rejecting and redrawing out-of-range values) and ADA status with the
+observed 12/74 frequency. Random effects are drawn in base R and passed as
+individual parameters to `rxSolve(zeroRe(...))`, so the cohort is the same on
+every machine. The paper's wording ("Individual Cmax values were predicted
+using the final model parameter estimates") reads as predictions without
+residual error, so the simulation does the same.
+
+```{r japanese-cohort}
+set.seed(20261224)
+draw_wt <- function(n, mean, sd, lo, hi) {
+  w <- stats::rnorm(n, mean, sd)
+  while (any(bad <- w < lo | w > hi)) w[bad] <- stats::rnorm(sum(bad), mean, sd)
+  w
+}
+omega <- diag(rxode2::rxode(readModelDb("Konishi_2026_ustekinumab_dmb3115"))$omega)
+n_jp <- 200L
+jp <- data.frame(
+  id = seq_len(n_jp),
+  WT = draw_wt(n_jp, 62.4, 6.9, 50.3, 79.4),
+  ADA_POS = stats::rbinom(n_jp, 1, 12 / 74),
+  etalka = stats::rnorm(n_jp, 0, sqrt(omega[["etalka"]])),
+  etalvc = stats::rnorm(n_jp, 0, sqrt(omega[["etalvc"]])),
+  etalcl = stats::rnorm(n_jp, 0, sqrt(omega[["etalcl"]]))
+)
+
+obs_times <- sort(unique(c(seq(0, 336, by = 4), seq(336, 2688, by = 24))))
+ev_jp <- dplyr::bind_rows(
+  data.frame(id = jp$id, time = 0, amt = 45, evid = 1L, cmt = "depot"),
+  tidyr::expand_grid(id = jp$id, time = obs_times) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central")
+) |>
+  dplyr::left_join(jp[, c("id", "WT", "ADA_POS")], by = "id") |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_jp <- as.data.frame(rxode2::rxSolve(
+  rxode2::zeroRe(pk),
+  events = ev_jp, params = jp[, c("id", "etalka", "etalvc", "etalcl")],
+  keep = c("WT", "ADA_POS")
+))
+```
+
+## PKNCA on the simulated Japanese cohort
+
+```{r japanese-nca}
+conc_jp <- sim_jp |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(treatment = "45 mg SC, Japanese") |>
+  dplyr::select(id, time, Cc, treatment)
+dose_jp <- ev_jp |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::mutate(treatment = "45 mg SC, Japanese") |>
+  dplyr::select(id, time, amt, treatment)
+
+o_conc <- PKNCA::PKNCAconc(conc_jp, Cc ~ time | treatment + id)
+o_dose <- PKNCA::PKNCAdose(dose_jp, amt ~ time | treatment + id)
+o_data <- PKNCA::PKNCAdata(
+  o_conc, o_dose,
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+)
+nca_jp <- as.data.frame(PKNCA::pk.nca(o_data)$result)
+
+nca_wide <- nca_jp |>
+  dplyr::select(treatment, id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+published_nca <- data.frame(treatment = "45 mg SC, Japanese", cmax = 2394)
+nca_cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_wide |> dplyr::select(treatment, cmax),
+  reference = published_nca,
+  by = "treatment",
+  units = c(cmax = "ng/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(nca_cmp, caption = "Simulated median Cmax vs the Konishi 2026 Japanese simulation (Results). * differs by > 20%.")
+```
+
+The PKNCA Cmax is read from a 4-hour grid around Tmax. The closed-form Cmax of
+each simulated participant must agree with it (a check on the individual
+parameter mapping rather than on the paper):
+
+```{r japanese-closed-form}
+ind <- jp |>
+  dplyr::mutate(
+    ka = 0.0218 * exp(etalka),
+    vc = 15.6 * exp(etalvc),
+    cl = 0.0211 * (WT / 79)^0.399 * 1.13^ADA_POS * exp(etalcl),
+    kel = cl / vc,
+    tmax = log(ka / kel) / (ka - kel),
+    cmax_cf = 45 * 1000 / vc * ka / (ka - kel) * (exp(-kel * tmax) - exp(-ka * tmax))
+  ) |>
+  dplyr::left_join(nca_wide |> dplyr::select(id, cmax), by = "id")
+stopifnot(
+  !anyNA(ind$cmax),
+  # the 4-h grid can only miss the peak from below, by well under 1%
+  max(abs(ind$cmax / ind$cmax_cf - 1)) < 0.01
+)
+```
+
+The 200-participant cohort is too small to place a 5th and 95th percentile
+reliably, so the prediction interval is compared on a large set of closed-form
+Cmax values drawn the same way (no ODE solve involved):
+
+```{r japanese-pi}
+set.seed(20261225)
+n_big <- 20000L
+big <- data.frame(
+  WT = draw_wt(n_big, 62.4, 6.9, 50.3, 79.4),
+  ADA_POS = stats::rbinom(n_big, 1, 12 / 74)
+) |>
+  dplyr::mutate(
+    ka = 0.0218 * exp(stats::rnorm(n_big, 0, sqrt(omega[["etalka"]]))),
+    vc = 15.6 * exp(stats::rnorm(n_big, 0, sqrt(omega[["etalvc"]]))),
+    cl = 0.0211 * (WT / 79)^0.399 * 1.13^ADA_POS * exp(stats::rnorm(n_big, 0, sqrt(omega[["etalcl"]]))),
+    kel = cl / vc,
+    tmax = log(ka / kel) / (ka - kel),
+    cmax = 45 * 1000 / vc * ka / (ka - kel) * (exp(-kel * tmax) - exp(-ka * tmax))
+  )
+pi_sim <- stats::quantile(big$cmax, c(0.05, 0.5, 0.95))
+pi_pub <- c(1119, 2394, 5271)
+pi_tab <- data.frame(
+  statistic = c("5th percentile", "median", "95th percentile"),
+  simulated = round(unname(pi_sim)),
+  published = pi_pub
+) |>
+  dplyr::mutate(pct_diff = round(100 * (simulated / published - 1), 1))
+knitr::kable(pi_tab, caption = "Single 45 mg SC dose, Japanese covariates: simulated Cmax (ng/mL) vs Konishi 2026 Results.")
+
+width_ratio <- log(pi_sim[[3]] / pi_sim[[1]]) / log(pi_pub[3] / pi_pub[1])
+width_ratio
+stopifnot(
+  # Structural: a mis-transcribed V/F, ka, dose or unit moves the median
+  # by tens of percent.
+  abs(pi_tab$pct_diff[2]) < 5,
+  # The simulated 90% interval is narrower than the published one (see
+  # Assumptions and deviations); it must not be grossly narrower or wider.
+  width_ratio > 0.75, width_ratio < 1.05
+)
+```
+
+The median is reproduced to within about 1%. The simulated 90% interval is
+about 17% narrower on the log scale than the published one: the 5th
+percentile is about 10% higher and the 95th about 15% lower. Assumptions and
+deviations discusses the likely causes.
+
+## Concentration-time profiles
+
+```{r japanese-vpc, fig.cap = "Simulated DMB-3115 serum concentration after a single 45 mg SC dose with Japanese covariates (median and 5th-95th percentile band, 200 participants). Compare with the single-dose part of Figure 4 (right panel) of Konishi 2026."}
+sim_jp |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    p05 = stats::quantile(Cc, 0.05), p50 = stats::median(Cc), p95 = stats::quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::slice(-1) |> # drop the pre-dose zero for the log axis
+  ggplot(aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time after dose (h)", y = "DMB-3115 serum concentration (ng/mL)")
+```
+
+# Population PK: Cmax in the phase 3 regimen
+
+The regressions use the OBSERVED Cmax of DMB-3115-2 (range 498.3-11,953 ng/mL;
+mean (SD) 3104 (1836) ng/mL in responders and 2871 (2005) ng/mL in
+non-responders, which pool to a mean of 3057 ng/mL). As a second check on the
+PK model, the cohort below receives the Week 0 and Week 4 doses (45 mg for
+<= 100 kg, 90 mg for > 100 kg), is sampled at the study's PK times through
+Week 12 (24 h and Weeks 1, 2, 4, 8 and 12), and takes the maximum sampled
+concentration. Residual error is included here because the published values
+are measured concentrations. Body weight is drawn from the Table 1 summary
+(mean 88.8, SD 19.7, range 44.5-139.5 kg) and ADA status at the 96/295
+frequency of Table 2.
+
+```{r ph3}
+set.seed(20261226)
+n_p3 <- 200L
+p3 <- data.frame(
+  id = seq_len(n_p3),
+  WT = draw_wt(n_p3, 88.8, 19.7, 44.5, 139.5),
+  ADA_POS = stats::rbinom(n_p3, 1, 96 / 295),
+  etalka = stats::rnorm(n_p3, 0, sqrt(omega[["etalka"]])),
+  etalvc = stats::rnorm(n_p3, 0, sqrt(omega[["etalvc"]])),
+  etalcl = stats::rnorm(n_p3, 0, sqrt(omega[["etalcl"]]))
+) |>
+  dplyr::mutate(dose = ifelse(WT > 100, 90, 45))
+
+samp <- c(24, 168, 336, 672, 1344, 2016)
+ev_p3 <- dplyr::bind_rows(
+  tidyr::expand_grid(id = p3$id, time = c(0, 672)) |>
+    dplyr::left_join(p3[, c("id", "dose")], by = "id") |>
+    dplyr::mutate(amt = dose, evid = 1L, cmt = "depot") |>
+    dplyr::select(-dose),
+  tidyr::expand_grid(id = p3$id, time = samp) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central")
+) |>
+  dplyr::left_join(p3[, c("id", "WT", "ADA_POS")], by = "id") |>
+  # The Week-4 sample shares its time with the second dose. The dose enters
+  # the depot, so the central concentration at that instant is the pre-dose
+  # value whichever record rxSolve() takes first.
+  dplyr::arrange(id, time, evid)
+
+sim_p3 <- as.data.frame(rxode2::rxSolve(
+  rxode2::zeroRe(pk),
+  events = ev_p3, params = p3[, c("id", "etalka", "etalvc", "etalcl")]
+))
+
+# residual error drawn in base R so the cohort is machine-independent
+rv <- rxode2::rxode(readModelDb("Konishi_2026_ustekinumab_dmb3115"))$theta
+cmax_p3 <- sim_p3 |>
+  dplyr::mutate(
+    obs = Cc * (1 + rv[["propSd"]] * stats::rnorm(dplyr::n())) +
+      rv[["addSd"]] * stats::rnorm(dplyr::n())
+  ) |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(cmax = max(obs), .groups = "drop")
+
+p3_tab <- data.frame(
+  statistic = c("mean", "SD", "minimum", "maximum"),
+  simulated = round(c(mean(cmax_p3$cmax), stats::sd(cmax_p3$cmax), min(cmax_p3$cmax), max(cmax_p3$cmax))),
+  observed = c(3057, 1871, 498.3, 11953)
+)
+knitr::kable(p3_tab, caption = "Maximum sampled concentration through Week 12, DMB-3115-2 regimen (ng/mL): simulated vs observed (Results; SD pooled from the responder and non-responder SDs).")
+stopifnot(abs(mean(cmax_p3$cmax) / 3057 - 1) < 0.15)
+```
+
+# Exposure-response: PASI-75 at Week 12
+
+Figure 2 (upper panel) of Konishi 2026 plots the fitted logistic curve over
+the observed Cmax range. The Results also give PASI-75 rates by Cmax
+quartile, with 95% confidence intervals and the median Cmax of each quartile.
+The packaged model must fall inside each interval, and its mean predicted
+probability over the observed Cmax distribution must equal the observed
+responder fraction 465/581. That equality is a property of any logistic
+regression with an intercept.
+
+```{r pasi75}
+er75 <- mods$Konishi_2026_ustekinumab_pasi75_w12
+quart <- data.frame(
+  quartile = paste0("Q", 1:4),
+  CMAX = c(1449, 2127, 2858, 5368),
+  observed = c(74.0, 79.3, 82.1, 84.8),
+  lower = c(66.9, 72.7, 75.8, 79.0),
+  upper = c(81.1, 85.9, 88.3, 90.7)
+)
+pred_q <- as.data.frame(rxode2::rxSolve(
+  er75,
+  events = data.frame(id = seq_len(nrow(quart)), time = 0, evid = 0L, CMAX = quart$CMAX)
+))
+quart$model <- round(100 * pred_q$prob_pasi75, 1)
+knitr::kable(
+  quart |> dplyr::rename(
+    "Cmax quartile" = quartile, "Median Cmax (ng/mL)" = CMAX,
+    "Observed PASI-75 (%)" = observed, "95% CI lower" = lower,
+    "95% CI upper" = upper, "Model (%)" = model
+  ),
+  caption = "PASI-75 at Week 12 by Cmax quartile: Konishi 2026 Results vs the packaged model."
+)
+stopifnot(all(quart$model >= quart$lower & quart$model <= quart$upper))
+
+# Mean prediction over a Cmax distribution matching the printed responder and
+# non-responder means and SDs (log-normal by group).
+lnorm_par <- function(m, s) c(meanlog = log(m^2 / sqrt(m^2 + s^2)), sdlog = sqrt(log(1 + s^2 / m^2)))
+set.seed(20261227)
+pr <- lnorm_par(3104, 1836)
+pn <- lnorm_par(2871, 2005)
+cmax_obs <- c(
+  stats::rlnorm(4650, pr[["meanlog"]], pr[["sdlog"]]),
+  stats::rlnorm(1160, pn[["meanlog"]], pn[["sdlog"]])
+)
+p_mean <- mean(stats::plogis(1.175 + log(1.000071) * cmax_obs))
+c(model_mean = p_mean, observed = 465 / 581)
+stopifnot(abs(p_mean - 465 / 581) < 0.01)
+```
+
+```{r pasi75-fig, fig.cap = "Replicates Figure 2 (upper panel) of Konishi 2026: fitted probability of PASI-75 at Week 12 versus Cmax, with the published quartile response rates and 95% CIs."}
+grid75 <- data.frame(id = 1:200, time = 0, evid = 0L, CMAX = seq(500, 12000, length.out = 200))
+curve75 <- as.data.frame(rxode2::rxSolve(er75, events = grid75, keep = "CMAX"))
+ggplot(curve75, aes(CMAX, prob_pasi75)) +
+  geom_line() +
+  geom_pointrange(data = quart, aes(CMAX, observed / 100, ymin = lower / 100, ymax = upper / 100), inherit.aes = FALSE) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(x = "Cmax (ng/mL)", y = "Probability of PASI-75 at Week 12")
+```
+
+# Exposure-response: percent change in PASI at Week 12
+
+```{r pasicfb, fig.cap = "Replicates Figure 1 (upper panel) of Konishi 2026: fitted percent change from baseline in PASI at Week 12 versus Cmax (line), with a band of plus or minus one residual SD."}
+ercfb <- mods$Konishi_2026_ustekinumab_pasicfb_w12
+gridc <- data.frame(id = 1:200, time = 0, evid = 0L, CMAX = seq(500, 12000, length.out = 200))
+linec <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(ercfb), events = gridc, keep = "CMAX"))
+sd_c <- ercfb$theta[["addSd_pasicfb"]]
+ggplot(linec, aes(CMAX, pasicfb)) +
+  geom_ribbon(aes(ymin = pasicfb - sd_c, ymax = pasicfb + sd_c), alpha = 0.2) +
+  geom_line() +
+  coord_cartesian(ylim = c(-150, 0)) +
+  labs(x = "Cmax (ng/mL)", y = "PASI (percent change from baseline)")
+
+# Over the observed Cmax range the predicted change moves by under 2 points,
+# against a residual SD of about 14 points (R2 = 0.00041).
+span_c <- diff(range(linec$pasicfb))
+c(span_over_range = span_c, residual_sd = sd_c)
+stopifnot(span_c < 2, abs(stats::median(linec$pasicfb) + 86.5) < 1)
+```
+
+# Assumptions and deviations
+
+- **Residual error scale.** Table 3 prints `RUVadd 231 [11.1]` and
+  `RUVprop 0.0283 [1.0]`, both labelled "ng/mL", with no SD or variance
+  marker. The proportional row's "ng/mL" label is clearly an error. The two
+  readings differ about six-fold, and the maintainers adopted the NONMEM
+  `$SIGMA` **variance** reading (additive SD sqrt(231) = 15.2 ng/mL,
+  proportional SD sqrt(0.0283) = 16.8%) for two reasons. (1) Under the SD
+  reading (231 ng/mL and 2.83%) the additive term dominates every
+  concentration below about 8000 ng/mL, so the proportional term would be
+  almost unidentifiable. That contradicts its 1.0% RSE, the smallest in the
+  table, while the additive term carries the 11.1%. Under the variance
+  reading the proportional term dominates above about 90 ng/mL, which is
+  nearly every observation, so it should be the well-determined one, as
+  printed. (2) In the observed-versus-individual-prediction panel of Figure 4
+  the scatter fans out in proportion to the prediction (about +/- 550 ng/mL
+  at 1000 ng/mL, +/- 1000 at 2500 and +/- 1300 at 4000). A 231 ng/mL
+  additive SD would give a nearly constant band. The SD reading is not
+  impossible, so a user who needs the residual error should be aware of the
+  alternative.
+- **IIV scale.** Table 3 prints IIV as CV%. It is converted to
+  `omega^2 = log(CV^2 + 1)`, the exact back-transform for exponential IIV.
+- **Japanese prediction interval.** The packaged model reproduces the
+  published median simulated Cmax (2394 ng/mL) to about 1% but gives a 90%
+  interval about 17% narrower on the log scale. Reading the CV% as
+  `omega = CV` instead widens it only slightly, and adding residual error
+  adds a little more; neither closes the gap. The paper does not report
+  covariances between the random effects. A block OMEGA (for example a
+  negative ka-V/F correlation) or the empirical covariate distribution of the
+  74 Japanese participants, which is not published, are plausible sources.
+  The model is not tuned to close the gap.
+- **Japanese covariates.** The paper resampled the 74 individual DMB-3115-3
+  body weights and ADA flags. Those values are not published, so body weight
+  is drawn from a normal distribution with the Table 2 mean and SD, truncated
+  to the observed range, and ADA status at 12/74.
+- **ADA covariate.** Table 2 tabulates ADA as a per-participant "yes/no".
+  The paper does not say whether the CL/F effect was time-varying, so it is
+  packaged as a per-subject indicator, as in the paper's Japanese simulation.
+- **Cmax definition in the regressions.** The paper does not state the
+  interval over which the DMB-3115-2 Cmax was taken. The phase 3 check above
+  uses the maximum sampled concentration through Week 12 and reproduces the
+  pooled mean to within the asserted 15%.
+- **Logistic intercept.** Not printed. It was digitised from the fitted
+  curve of Figure 2: with the slope free the digitised curve gives 6.94e-5
+  per ng/mL against the printed log(1.000071) = 7.10e-5, and with the slope
+  fixed the intercept is 1.175. The responder count (465/581) and the
+  printed Cmax means and SDs independently imply 1.171-1.177.
+- **Linear-regression intercept and residual SD.** The intercept was
+  digitised from Figure 1 (free slope -1.53e-4 against the printed
+  -0.00015; intercept -85.6 with the slope fixed). The residual SD is not
+  printed; SE(slope) = s / (sqrt(n - 1) SD(Cmax)) with n = 581 and SD(Cmax)
+  = 1871 ng/mL gives 13.97, and R2 = slope^2 var(Cmax) / var(y) gives 13.87,
+  so 13.9 is used.
+- **Logistic placeholder residual.** The source likelihood is Bernoulli; the
+  fixed `addSd_prob_pasi75 = 0.001` exists only so rxode2 has an error model
+  to attach to the probability.
+- **Pooled originator and biosimilar.** The regressions pool DMB-3115 and
+  Stelara, so their `CMAX` is the Cmax of either product. The PK model is
+  fitted to DMB-3115 only.
+- **No published NCA table.** The paper reports no NCA parameters, so the
+  PKNCA comparison is limited to the simulated median Cmax.
+- **Errata.** A literature search on 2026-12-24 found no correction to
+  Konishi 2026. A published correction exists for the companion DMB-3115-3
+  Japanese single-dose paper (PMID 42934404), which is a separate article.

@@ -1,0 +1,54 @@
+names:
+- CONC_SOTRO_168H
+type: continuous
+scope: specific
+units: ug/mL
+description: 'Individual serum concentration of the anti-SARS-CoV-2 monoclonal antibody
+  sotrovimab at the fixed 168 h (7 day) landmark after a single intravenous or intramuscular
+  dose, carried as a per-subject exposure metric that drives a downstream exposure-response
+  model. Not an observation: Sager 2023 integrated each patient''s predicted concentration-time
+  profile from the final population PK model using that patient''s own empirical Bayes
+  parameter estimates, then read the profile at the nominal 168 h time point. Member
+  of the `CONC_` family, in the drug-and-landmark-specific form `CONC_<ANALYTE>_<LANDMARK>`
+  -- the analyte and the landmark hour are both carried in the name rather than out-of-band
+  in per-model notes, which is the ambiguity the family exists to avoid. Distinct
+  from the in-vitro applied-concentration siblings `CONC_<DRUG>_MGL` (a static experimental
+  concentration in an assay medium) in being a model-predicted in-vivo quantity at
+  a nominal clinical time. Also deliberately not a member of the `CSS_<DRUG>` family
+  (`CSS_RBV`, `CSS_ALBIFN`, `CSS_NEMTA`, `CSS_DFO`, `CSS_CVC`), whose members are
+  all *averaged* steady-state or on-treatment exposures under repeated dosing: this
+  is a single-dose concentration at one instant, so no averaging and no steady state
+  is involved. And distinct from the `CP_<DRUG>_<UNITS>` family, whose members are
+  *instantaneous and time-varying*, fed per event record; `CONC_SOTRO_168H` is time-fixed,
+  one value per subject.'
+source_aliases:
+- alias: CP168
+  note: '`CP168` -- Sager 2023 `$INPUT` column name in MODEL CODE S2 of the Supporting
+    Information; the paper''s prose and Table 3 write it as "C 168h" / "concentration
+    at 168 h".'
+  from: bullet
+example_models:
+- Sager_2023_sotrovimab_progression.R
+- Sager_2023_sotrovimab.R
+notes: 'Reference: enters the exposure-response model as an UNCENTRED linear term
+  on the logit scale, `e_conc_sotro_168h_logitprog * CONC_SOTRO_168H`, so the intercept
+  is the log-odds of progression at zero sotrovimab exposure. That is why Sager 2023
+  labels the intercept the "model-estimated placebo response" even though the source
+  study COMET-TAIL had no placebo arm. Reference values observed (Sager 2023 Table
+  S10, reproduced in the vignette): roughly 60 ug/mL after 500 mg i.v., 21 ug/mL after
+  500 mg i.m. and 11 ug/mL after 250 mg i.m. Specific scope because the concentration
+  scale and the 168 h landmark are both tied to this analysis. Sager 2023 screened
+  a family of alternative exposure metrics for the same endpoint -- predicted concentrations
+  at 24, 48, 72, 96 and 168 h, the corresponding partial AUCs, and AUC through day
+  28 -- and found only AUC(0-day28), C(96h) and C(168h) to be statistically significant.
+  C(168h) was carried into the final model because the median time from randomization
+  to a progression event was 5.5 days, making a one-week exposure the clinically meaningful
+  one; the C(96h) base model was rejected because it under-predicted the observed
+  progression rate in the 250 mg intramuscular arm. Do not substitute a 96 h concentration,
+  an AUC or a Cmax into this column: the slope is specific to the 168 h landmark.
+  A future analysis reporting an exposure-response on a different landmark for the
+  same drug registers a sibling `CONC_SOTRO_<LANDMARK>` rather than overloading this
+  entry.'
+gloss: canonical for the individual sotrovimab serum concentration at the 168-hour
+  landmark from an upstream population PK fit
+section: Simulation / methodology covariates (`SIMCOV_<role>` family)

@@ -1,0 +1,40 @@
+names:
+- neonate
+- infant
+- child
+- adult
+type_qualifier: age band
+role: Subgroup of a parameter estimated separately by age band -- either the patient
+  age band or the age band an extracorporeal device is sized for (selected by `CIRCUIT_SIZE_NEONATE`,
+  `CIRCUIT_SIZE_INFANT`, `CIRCUIT_SIZE_CHILD`, with all zero indicating `adult`).
+source_aliases:
+- alias: NEO
+  note: '`NEO` / `PAE` / `CHI` / `ADU`; `Neonate` / `Infant` / `Child` / `Adult`.'
+  from: header
+- alias: PAE
+  note: '`NEO` / `PAE` / `CHI` / `ADU`; `Neonate` / `Infant` / `Child` / `Adult`.'
+  from: header
+- alias: CHI
+  note: '`NEO` / `PAE` / `CHI` / `ADU`; `Neonate` / `Infant` / `Child` / `Adult`.'
+  from: header
+- alias: ADU
+  note: '`NEO` / `PAE` / `CHI` / `ADU`; `Neonate` / `Infant` / `Child` / `Adult`.'
+  from: header
+- alias: Neonate
+  note: '`NEO` / `PAE` / `CHI` / `ADU`; `Neonate` / `Infant` / `Child` / `Adult`.'
+  from: header
+- alias: Infant
+  note: '`NEO` / `PAE` / `CHI` / `ADU`; `Neonate` / `Infant` / `Child` / `Adult`.'
+  from: header
+- alias: Child
+  note: '`NEO` / `PAE` / `CHI` / `ADU`; `Neonate` / `Infant` / `Child` / `Adult`.'
+  from: header
+- alias: Adult
+  note: '`NEO` / `PAE` / `CHI` / `ADU`; `Neonate` / `Infant` / `Child` / `Adult`.'
+  from: header
+example_models: OHanlon_2024_cefazolin_vancomycin_cpbdevice.R
+notes: Ratified by the maintainers 2026-12-19 as a single general age-band stratifier
+  rather than a device-only stratifier so future patient age-band stratified fits
+  share the same level tokens.
+gloss: age-band stratum levels
+section: Stratum-suffixed parameters

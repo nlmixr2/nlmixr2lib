@@ -1,0 +1,310 @@
+---
+title: "Crystalloid fluid volume kinetics in sepsis (Hahn 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Crystalloid fluid volume kinetics in sepsis (Hahn 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Hahn_2026_crystalloid_sheep"))$reference`
+* Article: [Journal of Intensive Medicine (2026)](https://doi.org/10.1016/j.jointm.2025.08.008)
+* Supplementary File 1: differential equations, covariate models, complete parameter equations, and the Phoenix NLME program code for the final model.
+
+Hahn, Li, and Dull (2026) performed a secondary volume-kinetic analysis of two sheep experiment series to quantify how intravenous crystalloid fluid distributes between body fluid spaces during acute sepsis, and how vasoactive (adrenergic) drugs modify that distribution. A single three-volume catenary population model was fitted in Phoenix NLME (FOCE ELS) jointly to both series, with sepsis and adrenergic-receptor stimulation entered as covariates on the rate constants.
+
+The model is **preclinical (sheep)** and shares the catenary structure of the human crystalloid models of Hahn (2024): an operational central plasma volume (`central`, $V_c$), a fast-exchange interstitial space (`peripheral1`, $V_{t1}$), and a remote slow-exchange interstitial "third fluid space" (`peripheral2`, $V_{t2}$) that communicates **only** with `peripheral1`. Urinary excretion (`urine`) leaves from `central`. States hold the *excess* fluid volume above baseline; the observed fractional plasma dilution is `Cc = central / vc`.
+
+# Population
+
+```{r population}
+pop <- rxode2::rxode(readModelDb("Hahn_2026_crystalloid_sheep"))$population
+tibble::tibble(Field = names(pop), Value = unlist(lapply(pop, as.character))) |>
+  knitr::kable(caption = "Study population (from the model's population metadata).")
+```
+
+Forty-nine fluid experiments were analysed: 24 in six non-septic awake sheep (four experiments each; 0.9% saline 24 mL/kg over 20 min) and 25 in septic anaesthetised sheep (cecal ligation and puncture plus lipopolysaccharide; Ringer's lactate 20 mL/kg over 30 min). Each experiment used one of five adrenergic drugs (phenylephrine, norepinephrine, isoprenaline, dopamine, esmolol) or no drug, scored for $\alpha_1$-, $\beta_1$-, and dopamine-receptor stimulation strength (Table 1). The kinetic analysis used 1134 haemoglobin-derived plasma-dilution measurements (23 per experiment) and 193 urine outputs over 180 min.
+
+# Source trace
+
+States are excess fluid volumes (mL) above baseline (`central` $= v_c - V_c$, `peripheral1` $= v_{t1} - V_{t1}$, `peripheral2` $= v_{t2} - V_{t2}$, `urine` $= U$); the observable `Cc = central / vc` is the fractional plasma dilution. Every `ini()` value carries a trailing provenance comment in the model file under `inst/modeldb/specificDrugs/Hahn_2026_crystalloid_sheep.R`.
+
+| Parameter or equation | Value | Source location |
+|---|---|---|
+| Catenary ODEs & `Cc = central / vc` | n/a | Fig. 1; Supplement File 1 differential equations & Phoenix program code |
+| `lvc` ($V_c$) | 1220 mL (1.22 L) | Table 3 `tvVc`; Supplement "Complete parameter equations" |
+| `lkel` ($k_{10}$) | 0.0474 /min | Table 3 `tvk10` ($47.4\times10^{-3}$) |
+| `lk12` | 0.0567 /min | Table 3 `tvk12` ($56.7\times10^{-3}$) |
+| `lk21` | 0.0635 /min | Table 3 `tvk21` ($63.5\times10^{-3}$) |
+| `lk_peripheral1_peripheral2` ($k_{23}$) | 4.47e-5 /min | Table 3 `tvk23` ($4.47\times10^{-5}$) |
+| `lk_peripheral2_peripheral1` ($k_{32}$) | 8.69e-4 /min | Table 3 `tvk32` ($86.9\times10^{-5}$) |
+| `e_score_adrenergic_beta1_k12` | 0.0628 | Supplement eq.: `k12 = 0.0567 (1 + 0.0628 (beta1 - 0.62))` |
+| `e_score_adrenergic_beta1_k21` | -0.16 | Table 3 / Supplement eq.: `k21 = 0.0635 (1 - 0.16 (beta1 - 0.62))` |
+| `e_dis_sepsis_k_peripheral1_peripheral2` | 7.43 | Table 3 / Supplement eq.: `k23 = 4.47e-5 exp(7.43 sepsis) ...` |
+| `e_infusion_k_peripheral1_peripheral2` | -6.40 | Table 3 / Supplement eq.: `k23 = ... exp(-6.40 during_infusion)` |
+| `e_dis_sepsis_kel` | -2.94 | Table 3 / Supplement eq.: `k10 = 0.0474 exp(-2.94 sepsis) ...` |
+| `e_score_adrenergic_beta1_kel` | -0.40 | Table 3 / Supplement eq.: `k10 = ... (1 - 0.40 (beta1 - 0.62)) ...` |
+| `e_score_adrenergic_alpha1_kel` | 0.45 | Table 3 / Supplement eq.: `k10 = ... (1 + 0.45 (alpha1 - 0.94))` |
+| Centring means $\beta_1 = 0.62$, $\alpha_1 = 0.94$ | | Table 3 footnote |
+| `addSd`, `addSd_urine` | 0.03996, 283.1 mL | Supplement Phoenix code `error(CEps = ...)`, `error(A0Eps = ...)` |
+
+# Virtual cohort and simulation
+
+The model has no published inter-individual variability (see Errata), so trajectories below are deterministic typical-value simulations. We simulate the paper's Figure 3/4 scenario: 1.5 L of isotonic saline infused over 30 min in a healthy awake sheep (`DIS_SEPSIS = 0`) and a septic anaesthetised sheep (`DIS_SEPSIS = 1`), with and without strong ($+3$) adrenergic stimulation.
+
+```{r build-events}
+build_events <- function(sepsis, beta1 = 0, alpha1 = 0,
+                         dose_mL = 1500, tinf_min = 30,
+                         times = seq(0, 180, by = 1), id = 1L) {
+  cov <- list(
+    DIS_SEPSIS = sepsis,
+    SCORE_ADRENERGIC_BETA1 = beta1,
+    SCORE_ADRENERGIC_ALPHA1 = alpha1,
+    TINF = tinf_min / 60
+  )
+  doses <- tibble::tibble(
+    id = id, time = 0, evid = 1L, amt = dose_mL, dur = tinf_min,
+    cmt = "central", dvid = NA_integer_,
+    DIS_SEPSIS = cov$DIS_SEPSIS,
+    SCORE_ADRENERGIC_BETA1 = cov$SCORE_ADRENERGIC_BETA1,
+    SCORE_ADRENERGIC_ALPHA1 = cov$SCORE_ADRENERGIC_ALPHA1,
+    TINF = cov$TINF
+  )
+  obs <- tibble::tibble(
+    id = id, time = times, evid = 0L, amt = 0, dur = 0,
+    cmt = "central", dvid = 1L,
+    DIS_SEPSIS = cov$DIS_SEPSIS,
+    SCORE_ADRENERGIC_BETA1 = cov$SCORE_ADRENERGIC_BETA1,
+    SCORE_ADRENERGIC_ALPHA1 = cov$SCORE_ADRENERGIC_ALPHA1,
+    TINF = cov$TINF
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+solve_typical <- function(events) {
+  mod <- readModelDb("Hahn_2026_crystalloid_sheep")
+  rxode2::rxSolve(
+    mod, events = events,
+    addlKeepsCov = FALSE, covsInterpolation = "locf",
+    rtol = 1e-9, atol = 1e-11, maxsteps = 1e6
+  ) |>
+    as.data.frame()
+}
+
+scenarios <- tibble::tribble(
+  ~scenario,                  ~sepsis, ~beta1, ~alpha1,
+  "Healthy, no drug",               0,      0,       0,
+  "Healthy, strong beta1 (+3)",     0,      3,       0,
+  "Healthy, strong alpha1 (+3)",    0,      0,       3,
+  "Septic, no drug",                1,      0,       0,
+  "Septic, strong beta1 (+3)",      1,      3,       0,
+  "Septic, strong alpha1 (+3)",     1,      0,       3
+)
+
+sim_list <- lapply(seq_len(nrow(scenarios)), function(i) {
+  row <- scenarios[i, ]
+  s <- solve_typical(build_events(row$sepsis, row$beta1, row$alpha1, id = i))
+  s$scenario <- row$scenario
+  s$sepsis <- row$sepsis
+  s
+})
+sim_all <- dplyr::bind_rows(sim_list)
+```
+
+```{r mass-balance}
+# Mass balance: excess in all spaces plus cumulative urine must equal the infused
+# volume once the 30-min infusion is complete (states track excess fluid in mL).
+mass_check <- sim_all |>
+  dplyr::filter(time == 180) |>
+  dplyr::mutate(
+    total_mL = central + peripheral1 + peripheral2 + urine,
+    rel_err  = abs(total_mL / 1500 - 1)
+  )
+stopifnot(
+  nrow(mass_check) == 6L,
+  all(is.finite(sim_all$Cc)),
+  all(sim_all$Cc >= -1e-6 * max(sim_all$Cc)),
+  all(mass_check$rel_err < 1e-5)
+)
+```
+
+## Closed-form third-space (Vt2) size check
+
+Hahn (2026) reports the steady-state size of the third fluid space as $V_{t2} = V_c \, k_{12} \, k_{23} / (k_{21} \, k_{32})$, equal to 55 mL in the control experiments and 93 L during sepsis (a ~1700-fold difference, driven by $k_{23}$ rising by $e^{7.43}$). We reproduce both from the packaged typical values.
+
+```{r vt2-size}
+ui <- rxode2::rxode(readModelDb("Hahn_2026_crystalloid_sheep"))
+th <- setNames(ui$iniDf$est, ui$iniDf$name)
+vc  <- exp(th[["lvc"]])
+k12 <- exp(th[["lk12"]])
+k21 <- exp(th[["lk21"]])
+k32 <- exp(th[["lk_peripheral2_peripheral1"]])
+k23_control <- exp(th[["lk_peripheral1_peripheral2"]])            # non-septic, after infusion
+k23_septic  <- k23_control * exp(th[["e_dis_sepsis_k_peripheral1_peripheral2"]])
+
+vt2 <- function(k23) vc * k12 * k23 / (k21 * k32)
+vt2_control_mL <- vt2(k23_control)
+vt2_septic_L   <- vt2(k23_septic) / 1000
+
+tibble::tibble(
+  Setting = c("Control (non-septic)", "Septic"),
+  `Vt2 (model)` = c(sprintf("%.0f mL", vt2_control_mL), sprintf("%.0f L", vt2_septic_L)),
+  `Vt2 (paper)` = c("55 mL", "93 L")
+) |>
+  knitr::kable(caption = "Closed-form Vt2 size, Vc*k12*k23/(k21*k32), reproduced from the packaged typical values.")
+
+# Structural gate: a mis-transcribed rate constant moves these by orders of magnitude.
+stopifnot(
+  abs(vt2_control_mL - 55) < 3,       # paper 55 mL
+  abs(vt2_septic_L - 93) < 5,         # paper 93 L
+  abs(exp(th[["e_dis_sepsis_k_peripheral1_peripheral2"]]) - 1686) < 5  # e^7.43 ~ 1686-fold
+)
+```
+
+# Replicate published figures
+
+## Figure 3 -- Distribution of 1.5 L saline in healthy versus septic sheep
+
+```{r figure-3, fig.height = 4.2}
+# Replicates Figure 3A (healthy awake) and 3B (septic anaesthetised) of Hahn (2026):
+# no adrenergic stimulation. In healthy sheep there is essentially no fluid in Vt2;
+# during sepsis Vt2 becomes the primary compartment for accumulation.
+fig3_df <- sim_all |>
+  dplyr::filter(scenario %in% c("Healthy, no drug", "Septic, no drug")) |>
+  dplyr::mutate(
+    panel = ifelse(sepsis == 1, "B: Septic (anaesthetised)", "A: Healthy (awake)")
+  ) |>
+  dplyr::select(panel, time, central, peripheral1, peripheral2) |>
+  tidyr::pivot_longer(
+    cols = c(central, peripheral1, peripheral2),
+    names_to = "compartment", values_to = "volume_mL"
+  ) |>
+  dplyr::mutate(
+    compartment = factor(
+      compartment,
+      levels = c("central", "peripheral1", "peripheral2"),
+      labels = c("Vc (plasma)", "Vt1 (fast interstitial)", "Vt2 (third space)")
+    )
+  )
+
+ggplot(fig3_df, aes(x = time, y = volume_mL, colour = compartment)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~panel, nrow = 1, scales = "free_y") +
+  scale_colour_manual(values = c("#D62728", "#2CA02C", "#1F77B4")) +
+  labs(
+    x = "Time (min)", y = "Volume expansion (mL)", colour = "Fluid space",
+    title = "Figure 3 -- Distribution of 1.5 L saline over 30 min",
+    caption = "Replicates Figure 3A-B of Hahn (2026). No adrenergic stimulation."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-3-gate}
+# Qualitative gate matching the paper's central finding: negligible Vt2 filling in
+# the healthy sheep, Vt2 the dominant long-term space during sepsis.
+peak <- sim_all |>
+  dplyr::filter(scenario %in% c("Healthy, no drug", "Septic, no drug")) |>
+  dplyr::group_by(scenario) |>
+  dplyr::summarise(
+    max_vt2 = max(peripheral2),
+    vt2_180 = peripheral2[time == 180],
+    vt1_180 = peripheral1[time == 180],
+    .groups = "drop"
+  )
+healthy <- peak[peak$scenario == "Healthy, no drug", ]
+septic  <- peak[peak$scenario == "Septic, no drug", ]
+stopifnot(
+  healthy$max_vt2 < 5,                 # healthy: essentially no third-space filling
+  septic$vt2_180 > septic$vt1_180,     # septic: Vt2 exceeds Vt1 by 180 min
+  septic$vt2_180 > 100 * healthy$vt2_180
+)
+```
+
+## Figure 4 -- Modulation of the third space by adrenergic stimulation
+
+```{r figure-4, fig.height = 4.6}
+# Replicates Figure 4 of Hahn (2026): the small modulation of Vt2 accumulation by
+# strong adrenergic stimulation, weak in the septic state.
+fig4_df <- sim_all |>
+  dplyr::mutate(
+    setting = ifelse(sepsis == 1, "Septic", "Healthy"),
+    drug = dplyr::case_when(
+      grepl("no drug", scenario) ~ "No drug",
+      grepl("beta1", scenario)   ~ "Strong beta1",
+      grepl("alpha1", scenario)  ~ "Strong alpha1"
+    )
+  )
+
+ggplot(fig4_df, aes(x = time, y = peripheral2, colour = drug)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~setting, nrow = 1, scales = "free_y") +
+  labs(
+    x = "Time (min)", y = "Vt2 expansion (mL)", colour = "Adrenergic drug",
+    title = "Figure 4 -- Third-space (Vt2) accumulation versus adrenergic stimulation",
+    caption = "Replicates Figure 4 of Hahn (2026). Note the y-scale difference between healthy and septic panels."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+We summarise the fractional plasma dilution (`Cc`, `mL/mL`) with `PKNCA` for the healthy and septic no-drug scenarios over 0-180 min, reporting peak dilution ($C_{\max}$), $T_{\max}$, and $\text{AUC}_{0\text{-}180}$.
+
+```{r pknca}
+sim_nca <- sim_all |>
+  dplyr::filter(scenario %in% c("Healthy, no drug", "Septic, no drug")) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(scenario, time, Cc)
+
+# Guarantee a time = 0 row per scenario (defensive; the grid already includes t = 0).
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(scenario) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(scenario, time, .keep_all = TRUE) |>
+  dplyr::arrange(scenario, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | scenario, concu = "mL/mL", timeu = "min")
+intervals <- data.frame(start = 0, end = 180, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, intervals = intervals))
+
+as.data.frame(nca_res$result) |>
+  dplyr::select(scenario, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::rename(
+    "Scenario" = scenario,
+    "Peak dilution Cmax (mL/mL)" = cmax,
+    "Tmax (min)" = tmax,
+    "AUC0-180 (min*mL/mL)" = auclast
+  ) |>
+  knitr::kable(digits = 3, caption = "PKNCA summary of typical-value plasma dilution (Cc), healthy versus septic.")
+```
+
+The septic scenario shows a higher and more sustained plasma dilution (lower $k_{10}$ retains fluid in the plasma for longer), consistent with the paper's observation that modelled PV expansion was initially greater in septic sheep.
+
+# Assumptions, deviations, and errata
+
+- **Final estimates versus Phoenix program code.** The Supplementary File 1 Phoenix PML program lists `fixef()` entries with empty bounds (initial estimates), which differ from the final values -- e.g. `tvV = 1265 mL` versus Table 3 `tvVc = 1220 mL`, `tvKe = 0.0630` versus `tvk10 = 0.0474`. Per the final-versus-initial rule, the packaged structural typical values and covariate coefficients are taken from main-paper **Table 3** and the Supplement's **"Complete parameter equations"**, which agree with each other.
+- **Table 3 `k12 / beta1` coefficient.** Table 3 prints this slope as "62.8" in the covariate rows while the Supplement's explicit equation gives `k12 = 0.0567 (1 + 0.0628 (beta1 - 0.62))`. The packaged value follows the explicit Supplement equation (0.0628); Table 3's "62.8" is the same number on the $\times10^{-3}$ scale used for the structural `k12` row directly above it.
+- **Inter-individual variability (IIV) not packaged.** Table 3's "CV (%)" column is the precision (relative standard error) of each fixed-effect estimate, not an IIV: for `tvVc = 1.22` (95% CI 1.10-1.35) the CI-derived RSE is 0.125/1.96/1.22 = 5.2%, matching the printed 5.3%, and `tvk10` likewise (8.1%). The only IIV figures on disk are the Phoenix `ranef()` *initial* estimates (e.g. `nk32 = 72`, an implausible converged variance), so no final IIV is available. The model is packaged as typical-value (structural) only, following the human Hahn (2024) crystalloid siblings.
+- **Residual error transcribed from the Phoenix code.** The final residual SDs are not separately tabulated. The additive residual SDs embedded in the Supplement's Phoenix program -- `error(CEps = 0.03996)` on plasma dilution and `error(A0Eps = 283.1 mL)` on cumulative urine -- are transcribed literally as `addSd` and `addSd_urine`. They correspond to the same program whose fixed-effect initials differ slightly from the Table 3 finals, so they are best regarded as approximate.
+- **During-infusion window.** The paper's binary `Underefter` (Swedish "under/efter" = during/after) flag inhibits $k_{23}$ while the crystalloid infusion is running. rxode2 does not expose the infusion duration to `model()`, so the window is reconstructed from the `TINF` covariate (infusion duration, h) as `tad(central) < TINF * 60`, following the human Hahn (2024) sibling convention; the effect parameter is `e_infusion_k_peripheral1_peripheral2 = -6.40`.
+- **Screened-but-unretained covariates.** Body weight, mean arterial pressure, cardiac output, central venous pressure, and the dopamine-receptor score were carried as candidate covariates in the Phoenix model but not retained in the final fit (cardiac output featured only in the separate exploratory hemodynamic analysis, Supplementary Figure S1). They are documented in the model's `covariatesDataExcluded` to preserve the provenance of the covariate screen.
+- **Species.** The model was fitted to sheep (non-septic awake and septic anaesthetised); the `population$species` field and the `description` prefix record this. No human-scaled projection is provided in the paper.
+- **Errata check.** No published erratum or corrigendum was located for this article as of 2026-12-24.

@@ -1,0 +1,10 @@
+names:
+- prob_tots
+role: Probability (0..1) that a sedated subject tolerates a standardized tetanic electrical
+  stimulus without a response; the model-predicted probability behind the binary observation
+  `tots`.
+example_models: Vellinga_2025_remimazolam_tots.R
+notes: Time-varying, as for `prob_tol`. The observation is fitted through `p0_tots
+  = 1 - prob_tots`. See `tots`.
+gloss: canonical probability of tolerance to tetanic stimulation
+section: Survival / dropout cumulative-hazard compartments

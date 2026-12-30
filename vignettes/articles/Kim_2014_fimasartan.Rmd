@@ -1,0 +1,338 @@
+---
+title: "Fimasartan in severe renal impairment (Kim 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Fimasartan in severe renal impairment (Kim 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Kim 2014 gave a single oral 120 mg dose of fimasartan, an angiotensin II
+receptor blocker that is eliminated mainly in bile (urinary excretion below
+3%), to patients with severe renal impairment not yet on dialysis and to
+matched healthy volunteers, following the FDA reduced renal-impairment
+design. Alongside the noncompartmental analysis the authors fitted a
+population PK model in NONMEM 7.2 (FOCE with interaction): two compartments,
+first-order absorption from a depot and first-order elimination. The only
+retained covariate is study group on relative bioavailability,
+`F1 = theta6^GRP`, with F1 fixed to 1 in renal impairment (Methods Eq. 2;
+Figure 3). All structural parameters are therefore apparent values relative
+to the bioavailability of the renal-impairment group.
+
+* Citation: `r rxode2::rxode(readModelDb("Kim_2014_fimasartan"))$reference`
+* Article: <https://doi.org/10.2147/DDDT.S68784> (open access; PMC4199969)
+
+```{r model}
+mod <- readModelDb("Kim_2014_fimasartan")
+mod_ui <- rxode2::rxode(mod)
+```
+
+# Population
+
+Sixteen Korean adults were enrolled at Seoul National University Hospital
+(NCT01148368): eight patients with severe renal impairment (eGFR below
+30 mL/min/1.73 m^2 by the MDRD equation, not on dialysis) and eight
+healthy volunteers (eGFR above 90 mL/min/1.73 m^2) matched for age, sex,
+weight and height (Kim 2014 Table 1). Each group had two men and six women;
+mean age was 42.8 and 46.5 years, weight 58.6 and 58.4 kg, and eGFR 107.4
+and 22.8 mL/min/1.73 m^2 (healthy and renal impairment, respectively). All
+patients were hypertensive and five had IgA nephropathy (Table 2).
+Plasma was sampled from predose to 48 h; the assay LLOQ was 0.5 ng/mL.
+
+```{r population}
+str(mod_ui$population)
+```
+
+# Source trace
+
+| Quantity | Value | Source |
+|----------|-------|--------|
+| Structure | 2 compartments, first-order absorption and elimination | Results 'Modelling and simulation'; Figure 3 |
+| CL/F | 77 L/h (RSE 9.39%) | Table 5 |
+| Vc/F | 286 L (RSE 12.3%) | Table 5 |
+| Ka | 3.8 1/h (RSE 36.3%) | Table 5 |
+| Vp/F | 203 L (RSE 13.8%) | Table 5 |
+| Q/F | 19.4 L/h (RSE 30.5%) | Table 5 |
+| F1 in renal impairment | 1, fixed | Methods Eq. 2; Table 5 footnote |
+| theta6, F1 in healthy volunteers | 0.566 (RSE 15.3%), as `theta6^GRP` | Methods Eq. 2; Table 5 |
+| GRP coding | 1 healthy, 0 renal impairment | Methods Eq. 2; Table 5 footnote |
+| IIV form | exponential, `P = theta * exp(eta)` | Methods Eq. 1 |
+| omega CL, Vc, Ka, F1 | 14.9%, 13.6%, 157%, 24.1% | Table 5 |
+| Proportional residual error | 34.7% | Table 5 |
+| Units | dose mg, concentration ug/L (= ng/mL) | Methods; Table 4 |
+
+The covariate column is `RENALIMP_SEV = 1 - GRP`; the healthy-volunteer
+multiplier is applied as `e_healthy_fdepot^(1 - RENALIMP_SEV)`, which is
+the published equation with the published value.
+
+# Virtual cohort
+
+The study had eight subjects per group. To give stable percentiles the
+simulation uses 200 subjects per group, dosed once with 120 mg and sampled
+on a grid that includes the nominal times visible in Kim 2014 Figure 5.
+
+```{r cohort}
+set.seed(20141021)
+rxode2::rxSetSeed(20141021)
+
+n_per_arm <- 200L
+obs_times <- c(0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 12, 24, 32, 48)
+dose_mg <- 120
+
+subjects <- tibble(
+  id = seq_len(2 * n_per_arm),
+  group = rep(c("Healthy", "Renal impairment"), each = n_per_arm),
+  RENALIMP_SEV = rep(c(0L, 1L), each = n_per_arm)
+)
+
+doses <- subjects |>
+  mutate(time = 0, evid = 1L, amt = dose_mg, cmt = "depot")
+obs <- tidyr::crossing(subjects, time = obs_times) |>
+  mutate(evid = 0L, amt = 0, cmt = "central")
+events <- bind_rows(doses, obs) |>
+  arrange(id, time, desc(evid))
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(mod, events = events, keep = "group") |>
+  as.data.frame() |>
+  mutate(group = factor(group, levels = c("Healthy", "Renal impairment")))
+```
+
+# Replicate Figure 5
+
+Kim 2014 Figure 5 is a visual predictive check: the simulated median and
+90% prediction interval of fimasartan concentrations (residual error
+included) over 0-48 h, stratified by group (panel B renal impairment,
+panel C healthy volunteers).
+
+```{r figure-5, fig.width = 8, fig.height = 4}
+vpc <- sim |>
+  filter(time > 0) |>
+  group_by(group, time) |>
+  summarise(
+    Q05 = quantile(sim, 0.05),
+    Q50 = median(sim),
+    Q95 = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "steelblue", alpha = 0.25) +
+  geom_line(colour = "red") +
+  facet_wrap(~group) +
+  scale_y_log10(limits = c(0.4, 700)) +
+  labs(
+    x = "Time (hours)",
+    y = "Plasma fimasartan (ug/L)",
+    caption = "Replicates Figure 5 of Kim 2014 (median and 90% prediction interval)."
+  )
+```
+
+The early lower bound of the prediction interval is where the Ka
+variability shows. Read from Figure 5, the 5th percentile peaks at about
+40 ug/L in the healthy panel and about 60 ug/L in the renal-impairment
+panel, near 1-1.5 h; the 95th percentile peaks near 300 and 550 ug/L. With
+200 subjects per group the 5th percentile is noisy, and the maximum over
+time of a noisy percentile is biased upward, so the table below runs higher
+than the figure; see "IIV scale" under Assumptions and deviations.
+
+```{r figure-5-peaks}
+vpc |>
+  group_by(group) |>
+  summarise(
+    peak_Q05 = max(Q05),
+    peak_Q50 = max(Q50),
+    peak_Q95 = max(Q95),
+    .groups = "drop"
+  ) |>
+  rename(
+    "Group" = group,
+    "Peak 5th percentile (ug/L)" = peak_Q05,
+    "Peak median (ug/L)" = peak_Q50,
+    "Peak 95th percentile (ug/L)" = peak_Q95
+  ) |>
+  knitr::kable(digits = 0)
+```
+
+# PKNCA validation
+
+Kim 2014 computed NCA (WinNonlin, linear-up/log-down) on the 0-48 h
+profiles. The simulated profiles here go through the same calculation.
+
+```{r pknca}
+sim_nca <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, group)
+
+dose_df <- subjects |>
+  mutate(time = 0, amt = dose_mg) |>
+  select(id, time, amt, group)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | group + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | group + id)
+intervals <- data.frame(
+  start = 0,
+  end = 48,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+)
+```
+
+## Comparison against published NCA
+
+Reference values are Kim 2014 Table 4: arithmetic means for Cmax, AUClast
+and half-life and the median for tmax. Simulated values are medians, and
+Cmax is in ug/L (the model's ng/mL).
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~group, ~cmax, ~tmax, ~auclast, ~half.life,
+  "Healthy", 281.9, 0.75, 913.6, 9.8,
+  "Renal impairment", 457.7, 1.0, 1580.8, 11.35
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "group",
+  units = c(cmax = "ug/L", tmax = "h", auclast = "h*ug/L", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Simulated (median) vs. published NCA (Kim 2014 Table 4). * differs from the reference by >20%."
+)
+```
+
+AUClast and half-life agree. Cmax and tmax are starred, and the gap is in
+the published model rather than in this implementation:
+
+- **Cmax.** The published values are arithmetic means of eight observed
+  peaks (CV about 50% in healthy volunteers), each read from a noisy
+  sample, while the simulated values are medians of the noise-free model
+  concentration. The authors' own VPC median (Figure 5) peaks at about
+  180 ug/L in healthy volunteers and 250 ug/L in renal impairment, close to
+  the simulated medians here and well below the observed mean Cmax.
+- **tmax.** With Ka at 3.8 1/h the model peaks within the first hour, and
+  tmax on the sampling grid snaps to 0.5 or 0.75 h; the published medians
+  (0.75 and 1.0 h) come from eight subjects with ranges of 0.5-6 h.
+
+## Typical-value check
+
+For a linear model after a single oral dose, `AUCinf = F * Dose / (CL/F)`,
+and the apparent clearance of each group is `CL / F`. The typical values are
+compared with the published mean CL/F (Table 4: 140.5 L/h healthy,
+80.2 L/h renal impairment) and checked for exposure ratio against the
+published geometric mean ratio of AUClast (1.73) and the authors' statement
+that F1 is 77% higher in renal impairment.
+
+```{r typical-check}
+typ_events <- subjects |>
+  filter(id %in% c(1L, n_per_arm + 1L)) |>
+  tidyr::crossing(time = seq(0, 240, by = 0.02)) |>
+  mutate(evid = 0L, amt = 0, cmt = "central") |>
+  bind_rows(
+    subjects |>
+      filter(id %in% c(1L, n_per_arm + 1L)) |>
+      mutate(time = 0, evid = 1L, amt = dose_mg, cmt = "depot")
+  ) |>
+  arrange(id, time, desc(evid))
+
+typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = typ_events,
+  keep = "group",
+  atol = 1e-10,
+  rtol = 1e-10
+) |>
+  as.data.frame()
+
+typ_auc <- typ |>
+  group_by(group) |>
+  summarise(
+    cl_apparent = first(cl / fdepot),
+    auc_trap = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2) +
+      last(Cc) * last(vc) / last(cl),
+    .groups = "drop"
+  ) |>
+  mutate(
+    auc_closed = 1000 * dose_mg / cl_apparent,
+    cl_published = c(140.5, 80.2),
+    pct_diff_cl = 100 * (cl_apparent - cl_published) / cl_published
+  )
+
+typ_auc |>
+  rename(
+    "Group" = group,
+    "Typical CL/F (L/h)" = cl_apparent,
+    "Closed-form AUCinf (h*ug/L)" = auc_closed,
+    "Published mean CL/F (L/h)" = cl_published,
+    "% diff CL/F" = pct_diff_cl
+  ) |>
+  select(-auc_trap) |>
+  knitr::kable(digits = 1)
+
+auc_ratio <- typ_auc$auc_closed[2] / typ_auc$auc_closed[1]
+auc_ratio
+
+stopifnot(
+  # Same typical parameters on both sides: the difference is trapezoid
+  # error on a 0.02 h grid plus the tail beyond 240 h, both far below 1%,
+  # while a mis-transcribed CL, F or unit moves AUC by tens of percent.
+  all(abs(typ_auc$auc_trap / typ_auc$auc_closed - 1) < 0.01),
+  # Exposure ratio is exactly 1 / theta6 = 1.767 in this model.
+  abs(auc_ratio - 1 / 0.566) < 1e-6,
+  # Typical CL/F within 10% of the published per-group NCA means.
+  all(abs(typ_auc$pct_diff_cl) < 10)
+)
+```
+
+The typical exposure ratio is 1.77, the "77% higher" relative
+bioavailability of the paper, against the NCA geometric mean ratios of
+1.73 (AUClast) and 1.87 (Cmax).
+
+# Assumptions and deviations
+
+- **IIV scale.** Table 5 prints the interindividual variability as
+  `omega` in percent without saying whether it is the SD of eta or a
+  log-normal CV. The model reads it as the SD of eta
+  (`omega^2 = (value / 100)^2`). The two readings differ materially only
+  for Ka (157%: variance 2.46 as an SD, 1.24 as a CV). The maintainers
+  settled it against the lower bound of the Figure 5 prediction interval,
+  whose 5th percentile peaks at about 40 ug/L (healthy) and 60 ug/L (renal
+  impairment). In a separate simulation of 2,000 subjects per group, too
+  slow to run in this article, the SD reading gives peaks of 39 and
+  68 ug/L, and the CV reading narrows the band to 54 and 95 ug/L. The proportional residual error 34.7% is likewise used as
+  the SD of the proportional error.
+- **Renal function between the two groups.** The reduced design enrolled
+  only eGFR above 90 and below 30 mL/min/1.73 m^2. The model is a two-level
+  group effect, so it does not describe mild or moderate renal impairment;
+  continuous eGFR was tested on F1 and not retained.
+- **Sampling times.** The paper states only "predose to 48 hours". The
+  simulation grid uses the nominal times visible in Figure 5.
+- **Reference category.** The paper fixed F1 to 1 in renal impairment.
+  The model keeps that reference: `lfdepot` is fixed at `log(1)` and the
+  published healthy-volunteer value 0.566 multiplies F when
+  `RENALIMP_SEV = 0`. CL, Vc, Vp and Q are apparent values relative to the
+  bioavailability of the renal-impairment group.
+- **Errata.** No erratum or correction to Kim 2014 is linked in PubMed or
+  Europe PMC (checked 2026-12-24); the article has no supplement.

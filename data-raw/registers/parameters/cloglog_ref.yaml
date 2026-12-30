@@ -1,0 +1,21 @@
+names:
+- cloglog_ref
+type: paper-named-param
+role: 'Intercept on the complementary log-log scale of a static exposure-response
+  probability model, `prob_<endpoint> <- 1 - exp(-exp(cloglog_ref + e_<cov>_cloglog
+  * <cov> + ...))`. Untransformed and signed. The link-suffixed sibling of the `logit_ref`
+  / `e_<cov>_logit` intercept form of the `Fukae_2024_valemetostat_*.R` family: covariate
+  and exposure coefficients are `e_<cov>_cloglog`, and the coefficient of a squared
+  term takes the `_quad` shape token (`e_logauc_cloglog_quad`), with the linear coefficient
+  unsuffixed.'
+source_aliases:
+- alias: b0
+  note: '`b0` -- Chiesa 2020 Methods equation and Table 2 (with `b1` -> `e_logauc_cloglog`,
+    `b2` -> `e_logauc_cloglog_quad`).'
+  from: bullet
+example_models: Chiesa_2020_treosulfan_success.R
+notes: Use only when the source fits a complementary log-log link; a logit fit keeps
+  `logit_ref`. The two links give different curves for the same coefficients and must
+  not be converted into each other.
+gloss: canonical intercept of a complementary log-log exposure-response model
+section: Paper-named mechanistic parameters

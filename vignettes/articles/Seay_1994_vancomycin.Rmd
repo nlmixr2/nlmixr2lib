@@ -1,0 +1,627 @@
+---
+title: "Vancomycin (Seay 1994)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vancomycin (Seay 1994)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Seay et al. (1994) developed a two-compartment population pharmacokinetic model
+for intravenous vancomycin in neonatal intensive care unit (NICU) patients
+and also reported a companion one-compartment model using the same significant
+covariates for clinical therapeutic drug monitoring. Both final models are
+packaged in `nlmixr2lib`:
+
+* Primary two-compartment model (`Seay_1994_vancomycin_2cmt`):
+  * Citation: `r rxode2::rxode(readModelDb("Seay_1994_vancomycin_2cmt"))$reference`
+  * Description: `r rxode2::rxode(readModelDb("Seay_1994_vancomycin_2cmt"))$description`
+* Companion one-compartment model (`Seay_1994_vancomycin_1cmt`):
+  * Citation: `r rxode2::rxode(readModelDb("Seay_1994_vancomycin_1cmt"))$reference`
+  * Description: `r rxode2::rxode(readModelDb("Seay_1994_vancomycin_1cmt"))$description`
+* Article: [Clin Pharmacol Ther 1994;56(2):169-175](https://doi.org/10.1038/clpt.1994.120)
+
+# Population
+
+Two hundred ten sequential neonates receiving intravenous vancomycin were
+identified from Minneapolis Children's Medical Center (MCMC, n = 153, January
+1988 through October 1989) and Children's Hospital of St. Paul (CHSP, n = 57,
+September 1987 through May 1989). Of these, 192 neonates (111 female, 57.8%;
+147 white, 76.6%) contributing 520 routine clinical serum vancomycin
+concentrations were evaluable for population model building (Table I). In the
+original model-building group (n = 192), mean +/- SD gestational age was
+29.6 +/- 5.2 weeks (range 22-42 weeks), postnatal age was 14.5 +/- 11.4 days
+(range 1-73 days), and dosing weight was 1480 +/- 1050 g (range 390-4350 g).
+Dosing was initiated at 7.5, 10, 12, or 15 mg/kg administered as a 1-hour
+intravenous infusion every 8 to 24 hours. Serum vancomycin was measured by
+TDx, EMIT, or ACA assays (CV < 7%).
+
+The two significant clearance covariates (gestational age <= 32 weeks and
+concurrent dopamine exposure) define four population subgroups in the original
+cohort (Results, p. 171): Group 1 (GA > 32 weeks, no dopamine; n = 37),
+Group 2 (GA > 32 weeks, dopamine; n = 14), Group 3 (GA <= 32 weeks, no
+dopamine; n = 116), and Group 4 (GA <= 32 weeks, dopamine; n = 25). An
+independent prospective validation group of 30 consecutive NICU neonates at
+MCMC (June-August 1991; GA 27.6 +/- 4.7 weeks, range 22-40; PNA 16 +/- 13.7
+days, range 1-53; dosing weight 1305 +/- 846 g, range 543-3738; subgroup
+counts 6, 1, 20, and 3; doses 7-16 mg/kg q8h-q24h) was used to compare
+predictive performance of the two-compartment and one-compartment models
+(Tables I and V).
+
+The same information is available programmatically via the models' `population`
+metadata (`rxode2::rxode(readModelDb("Seay_1994_vancomycin_2cmt"))$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Seay_1994_vancomycin_2cmt.R` and
+`inst/modeldb/specificDrugs/Seay_1994_vancomycin_1cmt.R`. The table below
+collects them in one place for review.
+
+| Model | Equation / parameter | Value | Source location |
+|-------|----------------------|-------|-----------------|
+| 2-cmt | `lcl` (`theta1`, reference CL/WT) | `log(0.0590)` L/h/kg (RSE 7.5%, 95% CI 0.0503-0.0677) | Abstract p. 169; Table IV p. 173 |
+| 2-cmt | `e_conmed_dopamine_cl` (`theta2`, dopamine factor on CL) | `0.460` (RSE 13.5%, 95% CI 0.338-0.582) | Abstract p. 169; Table IV p. 173; Table VI p. 174 |
+| 2-cmt | `e_ga_cl` (`theta3`, GA <= 32 wk factor on CL) | `0.643` (RSE 8.7%, 95% CI 0.553-0.753) | Abstract p. 169; Table IV p. 173; Table VI p. 174 |
+| 2-cmt | `lvc` (`theta4`, Vc/WT) | `log(0.440)` L/kg (RSE 4.2%, 95% CI 0.404-0.476) | Abstract p. 169; Table IV p. 173 |
+| 2-cmt | `lq` (`theta5`, Q/WT) | `log(0.0313)` L/h/kg (RSE 39.0%, 95% CI 0.00739-0.0552) | Abstract p. 169; Table IV p. 173 |
+| 2-cmt | `lvss` (`theta6`, Vss/WT) | `log(0.764)` L/kg (RSE 7.4%, 95% CI 0.654-0.874) | Abstract p. 169; Table IV p. 173 |
+| 2-cmt | `etalcl` (IIV on CL) | `log(1 + 0.406^2)` (40.6% CV, RSE 17.7%, 95% CI 32.8%-47.1%) | Methods p. 170; Table IV p. 173 |
+| 2-cmt | `etalvc` (IIV on Vc) | `log(1 + 0.168^2)` (16.8% CV, RSE 37.5%, 95% CI 8.7%-22.2%) | Methods p. 170; Table IV p. 173 |
+| 2-cmt | `etalvss` (IIV on Vss) | `log(1 + 0.541^2)` (54.1% CV, RSE 47.1%, 95% CI 15.0%-75.1%) | Methods p. 170; Table IV p. 173 |
+| 2-cmt | `addSd` (additive residual SD) | `3.3` ug/mL (RSE 18.2%, 95% CI 2.68-3.90) | Methods p. 170; Table IV p. 173 |
+| 2-cmt | `d/dt(central)`, `d/dt(peripheral1)` | Linear 2-compartment mammillary IV model, `vp = max(vss - vc, 0.01 * WT)` | Methods p. 170; Table IV p. 173 |
+| 1-cmt | `lcl` (reference CL/WT) | `log(0.0626)` L/h/kg | Abstract p. 169; Results p. 171 |
+| 1-cmt | `e_conmed_dopamine_cl` (dopamine factor on CL) | `0.455` | Abstract p. 169; Results p. 171 |
+| 1-cmt | `e_ga_cl` (GA <= 32 wk factor on CL) | `0.656` | Abstract p. 169; Results p. 171 |
+| 1-cmt | `lvc` (Vd/WT) | `log(0.496)` L/kg | Abstract p. 169; Results p. 171 |
+| 1-cmt | `etalcl` (IIV on CL) | `log(1 + 0.362^2)` (36.2% CV) | Results p. 171 |
+| 1-cmt | `etalvc` (IIV on Vd) | `log(1 + 0.193^2)` (19.3% CV) | Results p. 171 |
+| 1-cmt | `addSd` (additive residual SD) | `3.8` ug/mL | Results p. 171 |
+| 1-cmt | `d/dt(central)` | Linear 1-compartment IV model | Results p. 171 |
+
+# Virtual cohort
+
+Original individual patient data are not publicly available. Below we construct
+two simulation designs:
+
+1. **Deterministic reference profiles**: (a) the exact Figure 1 patient (1.15 kg
+   Group 1 neonate receiving 12 mg every 12 h as a 1-h IV infusion over 0-72 h,
+   and extended to 156 h to check the steady-state differences quoted in the
+   Discussion), and (b) one typical 1.0 kg reference neonate per Table VI
+   subgroup receiving a single 10 mg/kg 1-h IV infusion sampled out to 240 h
+   for exact verification of Table VI clearance and beta half-life.
+2. **Stochastic virtual cohort** (100 neonates per subgroup across all four
+   Table VI subgroups, 400 virtual neonates total) with body weights drawn from
+   truncated normal distributions consistent with Table I (range 0.39-4.35 kg),
+   receiving 10 mg/kg IV over 1 h every 12 h for 72 h (multiple-dose VPC) and a
+   single 10 mg/kg 1-h IV dose (stochastic PKNCA comparison).
+
+```{r cohort}
+set.seed(199408L)
+
+# Reference subgroup definitions from Seay 1994 Table VI (p. 174)
+subgroup_defs <- tibble::tribble(
+  ~group_id, ~treatment,                     ~ga_typ, ~ga_min, ~ga_max, ~wt_mean, ~wt_sd, ~CONMED_DOPAMINE,
+  1L,        "Group 1 (GA >32, no dopamine)", 36.0,    33.0,    42.0,    2.50,     0.75,   0L,
+  2L,        "Group 2 (GA >32, dopamine)",    36.0,    33.0,    42.0,    2.50,     0.75,   1L,
+  3L,        "Group 3 (GA <=32, no dopamine)", 28.0,   22.0,    32.0,    1.10,     0.40,   0L,
+  4L,        "Group 4 (GA <=32, dopamine)",   28.0,    22.0,    32.0,    1.10,     0.40,   1L
+)
+
+rtruncnorm <- function(n, mean, sd, lo, hi) {
+  out <- numeric(n)
+  need <- seq_len(n)
+  while (length(need) > 0L) {
+    draw <- rnorm(length(need), mean = mean, sd = sd)
+    ok <- draw >= lo & draw <= hi
+    out[need[ok]] <- draw[ok]
+    need <- need[!ok]
+  }
+  out
+}
+
+make_cohort <- function(n, treatment, ga_min, ga_max, wt_mean, wt_sd,
+                        conmed_dopamine, dose_times, obs_times,
+                        dose_mg_per_kg = 10, id_offset = 0L) {
+  subj <- tibble::tibble(
+    id              = id_offset + seq_len(n),
+    treatment       = treatment,
+    WT              = rtruncnorm(n, wt_mean, wt_sd, 0.39, 4.35),
+    GA              = runif(n, ga_min, ga_max),
+    CONMED_DOPAMINE = conmed_dopamine
+  )
+  doses <- subj |>
+    tidyr::crossing(time = dose_times) |>
+    dplyr::mutate(
+      amt  = dose_mg_per_kg * WT,
+      dur  = 1.0,
+      evid = 1L,
+      cmt  = "central"
+    )
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      amt  = NA_real_,
+      dur  = NA_real_,
+      evid = 0L,
+      cmt  = "central"
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# Multi-dose virtual cohort (100/arm, q12h x 6 doses = 72 h)
+n_per_arm <- 100L
+md_dose_times <- seq(0, 60, by = 12)
+md_obs_times  <- sort(unique(c(
+  seq(0, 72, by = 1),
+  md_dose_times + 0.5,
+  md_dose_times + 11.5
+)))
+
+events_md <- dplyr::bind_rows(lapply(seq_len(nrow(subgroup_defs)), function(i) {
+  g <- subgroup_defs[i, ]
+  make_cohort(
+    n               = n_per_arm,
+    treatment       = g$treatment,
+    ga_min          = g$ga_min,
+    ga_max          = g$ga_max,
+    wt_mean         = g$wt_mean,
+    wt_sd           = g$wt_sd,
+    conmed_dopamine = g$CONMED_DOPAMINE,
+    dose_times      = md_dose_times,
+    obs_times       = md_obs_times,
+    dose_mg_per_kg  = 10,
+    id_offset       = (i - 1L) * n_per_arm
+  )
+}))
+stopifnot(!anyDuplicated(unique(events_md[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod_2cmt <- readModelDb("Seay_1994_vancomycin_2cmt")
+mod_1cmt <- readModelDb("Seay_1994_vancomycin_1cmt")
+
+mod_2cmt_typ <- rxode2::zeroRe(mod_2cmt)
+mod_1cmt_typ <- rxode2::zeroRe(mod_1cmt)
+
+# Stochastic multiple-dose simulation across the 4 subgroups (2-compartment)
+sim_md_2cmt <- rxode2::rxSolve(
+  mod_2cmt,
+  events = events_md,
+  keep   = c("treatment", "WT", "GA", "CONMED_DOPAMINE")
+) |> as.data.frame()
+
+sim_md_1cmt <- rxode2::rxSolve(
+  mod_1cmt,
+  events = events_md,
+  keep   = c("treatment", "WT", "GA", "CONMED_DOPAMINE")
+) |> as.data.frame()
+```
+
+# Replicate published figures
+
+## Figure 1: One- vs two-compartment concentration-time curves
+
+Figure 1 of Seay et al. (1994, p. 174) compares typical-value concentration-time
+profiles from the one- and two-compartment models for a 1.15 kg Group 1 neonate
+(GA > 32 weeks, no dopamine) given 12 mg every 12 hours as a 1-hour infusion
+over 72 hours. The Discussion (p. 174) reports that during a steady-state
+dosing interval the two models differ by 1.6 ug/mL at 1 hour after the end of
+infusion (2 hours after dose start) and by 1.0 ug/mL at the trough (30 minutes
+pre-infusion).
+
+```{r figure-1, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 1 of Seay et al. (1994): 12 mg q12h (1 h IV infusion)
+# in a 1.15 kg Group 1 neonate (GA > 32 weeks, no dopamine).
+fig1_doses <- tibble::tibble(
+  id              = 1L,
+  time            = seq(0, 144, by = 12),
+  amt             = 12.0,
+  dur             = 1.0,
+  evid            = 1L,
+  cmt             = "central",
+  WT              = 1.15,
+  GA              = 36.0,
+  CONMED_DOPAMINE = 0L
+)
+fig1_obs <- tibble::tibble(
+  id              = 1L,
+  time            = sort(unique(c(seq(0, 72, by = 0.25), 144, 145, 146, 155.5, 156))),
+  amt             = NA_real_,
+  dur             = NA_real_,
+  evid            = 0L,
+  cmt             = "central",
+  WT              = 1.15,
+  GA              = 36.0,
+  CONMED_DOPAMINE = 0L
+)
+fig1_ev <- dplyr::bind_rows(fig1_doses, fig1_obs) |>
+  dplyr::arrange(time, dplyr::desc(evid))
+
+fig1_2cmt <- rxode2::rxSolve(mod_2cmt_typ, fig1_ev, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame() |>
+  dplyr::mutate(model = "2-compartment")
+fig1_1cmt <- rxode2::rxSolve(mod_1cmt_typ, fig1_ev, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame() |>
+  dplyr::mutate(model = "1-compartment")
+
+fig1_df <- dplyr::bind_rows(fig1_2cmt, fig1_1cmt)
+
+# Verify Discussion (p. 174) steady-state 1h-post-infusion (~1.6 ug/mL)
+# and 30-min pre-infusion trough (~1.0 ug/mL) differences
+ss_cmp <- fig1_df |>
+  dplyr::filter(time %in% c(146, 155.5, 156)) |>
+  dplyr::select(time, model, Cc) |>
+  tidyr::pivot_wider(names_from = model, values_from = Cc) |>
+  dplyr::mutate(
+    sampling_point = dplyr::case_when(
+      time == 146   ~ "1 h post-infusion (peak, t = 146 h)",
+      time == 155.5 ~ "30 min pre-infusion (trough, t = 155.5 h)",
+      time == 156   ~ "End of dosing interval (t = 156 h)"
+    ),
+    diff_ug_mL = `2-compartment` - `1-compartment`
+  )
+
+stopifnot(abs(ss_cmp$diff_ug_mL[ss_cmp$time == 146] - 1.6) < 0.2)
+stopifnot(abs(ss_cmp$diff_ug_mL[ss_cmp$time == 155.5] - 1.0) < 0.2)
+
+fig1_df |>
+  dplyr::filter(time > 0, time <= 72, Cc >= 1) |>
+  ggplot(aes(x = time, y = Cc, linetype = model, colour = model)) +
+  geom_line(linewidth = 0.7) +
+  scale_y_log10(limits = c(1, 100), breaks = c(1, 10, 100)) +
+  scale_x_continuous(breaks = seq(0, 72, by = 8)) +
+  labs(
+    x        = "Time (h)",
+    y        = "Serum vancomycin concentration (ug/mL)",
+    linetype = "Model",
+    colour   = "Model",
+    title    = "Figure 1 -- One- vs two-compartment simulation (1.15 kg Group 1 neonate)",
+    caption  = "Replicates Figure 1 of Seay et al. (1994): 12 mg IV over 1 h every 12 h."
+  ) +
+  theme_bw()
+```
+
+```{r ss-diff-table}
+ss_cmp |>
+  dplyr::select(sampling_point, `2-compartment`, `1-compartment`, diff_ug_mL) |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 2))) |>
+  dplyr::rename(
+    "Steady-state sampling point" = sampling_point,
+    "2-compartment Cc (ug/mL)"    = `2-compartment`,
+    "1-compartment Cc (ug/mL)"    = `1-compartment`,
+    "Difference, 2cmt - 1cmt (ug/mL)" = diff_ug_mL
+  ) |>
+  knitr::kable(
+    caption = "Steady-state concentration comparison for the Figure 1 patient (12 mg q12h, 1.15 kg, Group 1). Seay 1994 Discussion (p. 174) reports differences of 1.6 ug/mL at 1 h post-infusion and 1.0 ug/mL at trough."
+  )
+```
+
+## Subgroup concentration-time profiles (VPC)
+
+The stochastic virtual cohort (100 neonates per subgroup, 10 mg/kg IV over 1 h
+every 12 h) illustrates the substantially greater accumulation and wider
+inter-individual spread in neonates with gestational age <= 32 weeks and/or
+concurrent dopamine exposure (Groups 2-4 vs Group 1).
+
+```{r subgroup-vpc, fig.width = 7.5, fig.height = 5}
+sim_md_2cmt |>
+  dplyr::filter(time > 0) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25, fill = "steelblue") +
+  geom_line(colour = "steelblue4", linewidth = 0.7) +
+  facet_wrap(~ treatment) +
+  labs(
+    x       = "Time (h)",
+    y       = "Serum vancomycin concentration (ug/mL)",
+    title   = "Simulated two-compartment concentration-time profiles by Table VI subgroup",
+    caption = "Median (line) and 5th-95th percentile (ribbon) across 100 virtual neonates per subgroup receiving 10 mg/kg IV over 1 h q12h."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+## Single-dose PKNCA verification against Table VI
+
+Table VI of Seay et al. (1994, p. 174) reports typical-value distribution
+half-life (`t1/2 alpha`), terminal elimination half-life (`t1/2 beta`), and
+weight-normalized clearance (`CL`, L/kg/h) for each of the four subgroups.
+Because every structural parameter scales linearly with body weight `WT`,
+simulating a 1.0 kg typical neonate per subgroup with a single 10 mg 1-h IV
+infusion sampled out to 240 h allows direct PKNCA recovery of `t1/2 beta` and
+`CL` (in L/h for a 1 kg neonate, numerically equal to L/h/kg).
+
+```{r pknca-typical}
+sd_obs_times <- sort(unique(c(
+  0,
+  seq(0.25, 4, by = 0.25),
+  seq(5, 24, by = 1),
+  seq(28, 240, by = 4)
+)))
+
+typ_subj <- subgroup_defs |>
+  dplyr::transmute(
+    id              = group_id,
+    treatment       = treatment,
+    WT              = 1.0,
+    GA              = ga_typ,
+    CONMED_DOPAMINE = CONMED_DOPAMINE
+  )
+
+typ_doses <- typ_subj |>
+  dplyr::mutate(time = 0, amt = 10.0, dur = 1.0, evid = 1L, cmt = "central")
+typ_obs <- typ_subj |>
+  tidyr::crossing(time = sd_obs_times) |>
+  dplyr::mutate(amt = NA_real_, dur = NA_real_, evid = 0L, cmt = "central")
+typ_ev <- dplyr::bind_rows(typ_doses, typ_obs) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_typ_sd <- rxode2::rxSolve(
+  mod_2cmt_typ,
+  events = typ_ev,
+  keep   = c("treatment"),
+  rtol   = 1e-10,
+  atol   = 1e-12
+) |> as.data.frame()
+
+stopifnot(all(sim_typ_sd$Cc >= -1e-6 * max(sim_typ_sd$Cc, na.rm = TRUE), na.rm = TRUE))
+
+sim_nca_typ <- sim_typ_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee time = 0 row per (id, treatment)
+sim_nca_typ <- dplyr::bind_rows(
+  sim_nca_typ,
+  sim_nca_typ |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_nca_typ <- typ_doses |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_typ <- PKNCA::PKNCAconc(
+  sim_nca_typ,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+dose_typ <- PKNCA::PKNCAdose(
+  dose_nca_typ,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+intervals_sd <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE,
+  cl.obs     = TRUE
+)
+nca_typ_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_typ, dose_typ, intervals = intervals_sd)
+)
+```
+
+## Comparison against published NCA
+
+```{r nca-compare}
+published_table6 <- tibble::tribble(
+  ~treatment,                      ~half.life, ~cl.obs,
+  "Group 1 (GA >32, no dopamine)", 13.4,       0.0590,
+  "Group 2 (GA >32, dopamine)",    23.2,       0.0271,
+  "Group 3 (GA <=32, no dopamine)", 17.9,      0.0379,
+  "Group 4 (GA <=32, dopamine)",   33.7,       0.0175
+)
+
+cmp_table6 <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_typ_res,
+  reference     = published_table6,
+  by            = "treatment",
+  units         = c(half.life = "h", cl.obs = "L/h/kg"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_table6,
+  caption = "Simulated typical-value two-compartment PKNCA vs published Table VI values (Seay 1994, p. 174; intravenous dosing so CL/F = CL). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+Every simulated terminal half-life and clearance agrees with Table VI within
+1%. As a complementary check, the analytical two-compartment hybrid rate
+constants (`alpha`, `beta`) confirm that the distribution half-life
+(`t1/2 alpha`) also matches Table VI across all four subgroups:
+
+```{r hybrid-check}
+k12 <- 0.0313 / 0.440
+k21 <- 0.0313 / (0.764 - 0.440)
+
+hybrid_tbl <- tibble::tribble(
+  ~treatment,                       ~cl_pub, ~t12a_pub, ~t12b_pub, ~cl_mod,
+  "Group 1 (GA >32, no dopamine)",  0.0590,  2.8,       13.4,      0.0590,
+  "Group 2 (GA >32, dopamine)",     0.0271,  3.5,       23.2,      0.0590 * 0.460,
+  "Group 3 (GA <=32, no dopamine)", 0.0379,  3.2,       17.9,      0.0590 * 0.643,
+  "Group 4 (GA <=32, dopamine)",    0.0175,  3.7,       33.7,      0.0590 * 0.460 * 0.643
+) |>
+  dplyr::mutate(
+    kel      = cl_mod / 0.440,
+    s        = kel + k12 + k21,
+    p        = kel * k21,
+    alpha    = (s + sqrt(s^2 - 4 * p)) / 2,
+    beta     = (s - sqrt(s^2 - 4 * p)) / 2,
+    t12a_mod = round(log(2) / alpha, 1),
+    t12b_mod = round(log(2) / beta, 1),
+    cl_mod_r = round(cl_mod, 4)
+  )
+
+stopifnot(max(abs(hybrid_tbl$t12a_mod - hybrid_tbl$t12a_pub)) <= 0.11)
+stopifnot(max(abs(hybrid_tbl$t12b_mod - hybrid_tbl$t12b_pub)) <= 0.11)
+
+hybrid_tbl |>
+  dplyr::select(treatment, t12a_pub, t12a_mod, t12b_pub, t12b_mod, cl_pub, cl_mod_r) |>
+  dplyr::rename(
+    "Subgroup"                 = treatment,
+    "Published t1/2 alpha (h)" = t12a_pub,
+    "Model t1/2 alpha (h)"     = t12a_mod,
+    "Published t1/2 beta (h)"  = t12b_pub,
+    "Model t1/2 beta (h)"      = t12b_mod,
+    "Published CL (L/kg/h)"    = cl_pub,
+    "Model CL (L/kg/h)"        = cl_mod_r
+  ) |>
+  knitr::kable(
+    caption = "Analytical two-compartment distribution half-life, elimination half-life, and weight-normalized clearance vs Seay 1994 Table VI."
+  )
+```
+
+## Stochastic PKNCA comparison (2-compartment vs 1-compartment)
+
+Finally, we compute PKNCA steady-state-interval exposure metrics (`Cmax`,
+`Cmin`, and `AUC0-12` over the sixth dosing interval, 60-72 h) across the
+stochastic 100-neonate-per-subgroup cohorts for both models.
+
+```{r pknca-stochastic}
+run_md_pknca <- function(sim_df, events_df, model_label) {
+  stopifnot(all(sim_df$Cc >= -1e-6 * max(sim_df$Cc, na.rm = TRUE), na.rm = TRUE))
+  sim_nca <- sim_df |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::mutate(Cc = pmax(Cc, 0)) |>
+    dplyr::select(id, time, Cc, treatment)
+
+  sim_nca <- dplyr::bind_rows(
+    sim_nca,
+    sim_nca |>
+      dplyr::distinct(id, treatment) |>
+      dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+
+  dose_df <- events_df |>
+    dplyr::filter(evid == 1L) |>
+    dplyr::select(id, time, amt, treatment)
+
+  conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id,
+                               concu = "ug/mL", timeu = "h")
+  dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id,
+                               doseu = "mg")
+  intervals_md <- data.frame(
+    start   = 60,
+    end     = 72,
+    cmax    = TRUE,
+    cmin    = TRUE,
+    auclast = TRUE
+  )
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_md))
+  as.data.frame(res$result) |>
+    dplyr::filter(PPTESTCD %in% c("cmax", "cmin", "auclast")) |>
+    dplyr::group_by(treatment, PPTESTCD) |>
+    dplyr::summarise(
+      median_val = round(median(PPORRES, na.rm = TRUE), 1),
+      .groups    = "drop"
+    ) |>
+    tidyr::pivot_wider(names_from = PPTESTCD, values_from = median_val) |>
+    dplyr::mutate(model = model_label)
+}
+
+md_nca_tbl <- dplyr::bind_rows(
+  run_md_pknca(sim_md_2cmt, events_md, "2-compartment"),
+  run_md_pknca(sim_md_1cmt, events_md, "1-compartment")
+) |>
+  dplyr::select(treatment, model, cmax, cmin, auclast) |>
+  dplyr::arrange(treatment, model)
+
+md_nca_tbl |>
+  dplyr::rename(
+    "Subgroup"                 = treatment,
+    "Model"                    = model,
+    "Median Cmax,60-72h (ug/mL)"   = cmax,
+    "Median Cmin,60-72h (ug/mL)"   = cmin,
+    "Median AUC60-72h (ug*h/mL)"   = auclast
+  ) |>
+  knitr::kable(
+    caption = "Stochastic PKNCA summary over the sixth dosing interval (60-72 h; 10 mg/kg q12h 1-h IV infusion, n = 100 virtual neonates per subgroup) for both packaged models."
+  )
+```
+
+# Assumptions and deviations
+
+- **Source erratum -- Table IV footnote transposition:** Table IV (p. 173)
+  prints `CL (L/hr) = theta1 * WT * theta2^z1 * theta3^z2` with `theta2 = 0.460`
+  and `theta3 = 0.643`, and its footnote states `z1 = 1 if GA <= 32` and
+  `z2 = 1 if dopamine exposure`. However, the Abstract (p. 169: "multiplied by
+  0.460 if exposed to dopamine and 0.643 if gestational age was <= 32 weeks"),
+  the one-compartment equation in Results (p. 171: `z1 = 1 if exposed to
+  dopamine`, `z2 = 1 if GA <= 32 weeks`), and Table VI (p. 174: Group 2
+  `0.0590 * 0.460 = 0.0271` L/kg/h; Group 3 `0.0590 * 0.643 = 0.0379` L/kg/h)
+  all prove that `z1` and `z2` were transposed in the Table IV footnote. The
+  packaged model applies `0.460` to `CONMED_DOPAMINE` and `0.643` to
+  `GA <= 32`.
+- **Source erratum -- Table I gestational age unit and Table III cutoff:**
+  Table I (p. 171) misprints the gestational age column unit as `(days)` instead
+  of `(weeks)` (confirmed by the Abstract and text). Table III and one sentence
+  in the Discussion print `< 32 weeks`, whereas the Abstract, Results, Table IV
+  footnote, Table VI, and the remainder of the Discussion consistently specify
+  `<= 32 weeks`; the packaged models use `GA <= 32`.
+- **Abstract vs Table I demographic summaries:** The Abstract (p. 169) reports
+  mean +/- SD gestational age 29.5 +/- 5.1 weeks, postnatal age 16.5 +/- 19.6
+  days, and dosing weight 1492 +/- 1053 g, whereas Table I (p. 171, n = 192)
+  reports 29.6 +/- 5.2 weeks, 14.5 +/- 11.4 days, and 1480 +/- 1050 g. Table I
+  values are recorded as the primary `population` metadata and the Abstract
+  values are noted in `population$notes`.
+- **Proportional IIV encoded as log-normal:** Seay et al. (1994, Methods p. 170)
+  fitted proportional inter-individual variability (`CL = TVCL [1 + ETA(1)]`,
+  `Vc = TVVc [1 + ETA(2)]`, `Vss = TVVss [1 + ETA(3)]`) in NONMEM version III
+  level 1.2 (FO approximation), where `omega` estimates the %CV. Because
+  `1 + ETA` with 40.6% or 54.1% CV can draw non-positive individual parameters
+  under Monte Carlo simulation, both packaged models encode IIV on the
+  log-normal scale (`exp(eta)`) with exact CV-matched variances
+  `omega^2 = log(1 + CV^2)`.
+- **Peripheral volume lower bound in `Seay_1994_vancomycin_2cmt`:** Because the
+  authors placed independent IIV on `Vss` (54.1% CV) and `Vc` (16.8% CV),
+  extreme stochastic draws can yield `vss <= vc`. Inside `model()`, peripheral
+  volume is computed as `vp <- max(vss - vc, 0.01 * WT)` so `k21 = q / vp`
+  remains positive and finite; typical-value predictions (`vp = 0.324 * WT`)
+  are unaffected.
+- **Two-model extraction:** Both the primary two-compartment model
+  (`Seay_1994_vancomycin_2cmt`) and the prospectively validated one-compartment
+  clinical alternative (`Seay_1994_vancomycin_1cmt`) are packaged so users can
+  reproduce Figure 1 and evaluate either parameterization directly.
+- **External errata check:** No external journal erratum database could be
+  queried offline; all internal discrepancies identified directly in Seay et al.
+  (1994) are documented above.
+- **Virtual cohort simulation:** Individual baseline covariate pairs were not
+  published, so the stochastic virtual cohort draws weights and gestational ages
+  from truncated distributions matching Table I ranges and subgroup breakpoints
+  to illustrate population variability across the four Table VI strata.

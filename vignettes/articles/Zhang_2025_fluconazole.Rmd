@@ -152,12 +152,12 @@ for review. Every value is a **final** estimate from Table 2; the supplement's
 | `lcl_arf` | log(0.41) L/h | Table 2, CLbody_arf (RSE 15%, SIR 95% CI 0.30-0.52) |
 | `lcl_nrf` | log(1.25) L/h | Table 2, CLbody_nrf (RSE 23%, SIR 95% CI 0.69-1.81) |
 | `lvc` | log(37.90) L | Table 2, Vc (RSE 11%, SIR 95% CI 30.65-45.27) |
-| `lvcrrt` | log(23.50) L | Table 2, Vcrrt (RSE 12%, SIR 95% CI 18.21-28.82) |
+| `lv_crrt` | log(23.50) L | Table 2, Vcrrt (RSE 12%, SIR 95% CI 18.21-28.82) |
 | `lq` | log(38.80) L/h | Table 2, Q (RSE 25%, SIR 95% CI 20.07-48.95) |
 | `e_wt_vc` | 0.799 | Table 2, "WT on Vc" (RSE 7%, SIR 95% CI 0.690-0.914); supplement `$PK` THETA(6) |
 | `etalcl` | 0.187 | Table 2, IIV CL, omega^2 (RSE 18%, shrinkage 15.9%) |
 | `etalvc` | 0.097 | Table 2, IIV Vc, omega^2 (RSE 29%, shrinkage 7.8%) |
-| `etalvcrrt` | 0.084 | Table 2, IIV Vcrrt, omega^2 (RSE 59%, shrinkage 36.4%) |
+| `etalv_crrt` | 0.084 | Table 2, IIV Vcrrt, omega^2 (RSE 59%, shrinkage 36.4%) |
 | `etalq` | 0.412 | Table 2, IIV Q, omega^2 (RSE 35%, shrinkage 44.5%) |
 | `addSd` | 0.375 mg/L | Table 2, Additive error (RSE 13%, SIR 95% CI 0.298-0.473) |
 | `cl` two-level switch on `DIS_ARF` | n/a | Supplement `$PK`: `CL = THETA(1)*EXP(ETA(1))`, `IF (URINE.EQ.4) CL = THETA(2)*EXP(ETA(1))` |
@@ -219,13 +219,13 @@ arms <- tibble::tribble(
     qeff  = qeff_from_crrt_dose(crrt, wt),
     cl0   = ifelse(arf == 1, 0.41, 1.25),
     vc    = 37.90 * (wt / 70)^0.799,
-    vcrrt = 23.50,
+    v_crrt = 23.50,
     q     = 38.80,
     # Identity 1: effective clearance
     cl_eff = cl0 + qeff * q / (q + qeff),
     auc_pred = DOSE_REF / cl_eff,
     # Identity 2: analytic beta root
-    kel = cl0 / vc, k12 = q / vc, k21 = q / vcrrt, k20 = qeff / vcrrt,
+    kel = cl0 / vc, k12 = q / vc, k21 = q / v_crrt, k20 = qeff / v_crrt,
     b_sum  = kel + k12 + k21 + k20,
     c_prod = kel * (k21 + k20) + k12 * k20,
     beta   = (b_sum - sqrt(b_sum^2 - 4 * c_prod)) / 2,

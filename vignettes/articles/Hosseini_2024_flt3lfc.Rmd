@@ -97,13 +97,13 @@ system's ODEs and contains a transcription error (see *Errata*).
 | `kint <- kdeg` | n/a | Supplement repeated assignment `kint_1h = kdeg_central_1h`; manuscript prose after Eq 4 |
 | `ksyn <- kdeg * rbase_target` | derived | Manuscript prose after Eq 4 ("CR is assumed to be at homeostasis in the absence of the drug") |
 | `koff1 <- kon1 * kd1`, `koff2 <- kon2 * kd2` | derived | Supplement ODEs write dissociation as `kon*KD*complex` |
-| `vplasma` | 0.09 / 2.6 L | Table S2 Vplasma |
-| `vlymph` | 0.086 / 5.2 L | Table S2 Vlymph |
+| `v_plasma` | 0.09 / 2.6 L | Table S2 Vplasma |
+| `v_lymph` | 0.086 / 5.2 L | Table S2 Vlymph |
 | `visf` | 0.579 / 15.6 L | Table S2 ISF |
 | `kp` | 0.8 | Table S2 Kp |
-| `ltot` | 0.012 / 0.121 L/h | Table S2 L |
+| `q_lymph_total` | 0.012 / 0.121 L/h | Table S2 L |
 | `clp` | 4.2e-4 / 6.94e-3 L/h | Table S2 CLp |
-| `sigma_tight`, `sigma_leaky`, `sigma_lymph` | 0.985, 0.656, 0.2 | Table S2 |
+| `sigma_tight`, `sigma_leaky`, `sigma_l` | 0.985, 0.656, 0.2 | Table S2 |
 | `vtight`, `vleaky`, `ltight`, `lleaky` | derived | Cao 2013 mPBPK partition; verified against the SimBiology project (see *Errata*) |
 | `rbase_target` | 11.3 / 4 nM | Table S2 CR,0 |
 | `kdeg` | 0.016 /h | Table S2 kdeg |

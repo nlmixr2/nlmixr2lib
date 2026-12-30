@@ -1,0 +1,19 @@
+names:
+- plt_afl
+role: Aflibercept taken up by circulating platelets, carried as an AMOUNT (mg). It
+  fills from the free central amount through a capacity-limited uptake that shuts
+  off as the pool fills, `vmax_plt * vc * (1 - plt_afl / (km_plt + plt_afl)) * central`,
+  and drains irreversibly by first-order `kel_plt`.
+source_aliases:
+- alias: A7
+  note: '`A7` -- Bihorel 2026 Figure 1 (''Platelet (A7)''); the caption calls it the
+    ''tissue (platelet) compartment''.'
+  from: bullet
+example_models: Bihorel_2026_aflibercept.R
+notes: 'Founding member of the `plt_<analyte>` namespace (see below). Bihorel 2026
+  presents the pool as a hypothesis: a saturable elimination pathway ''hypothesized
+  to represent saturable uptake of anti-VEGF molecules by circulating platelets'',
+  added to fix the underprediction of free aflibercept at high IV and SC concentrations.
+  Nothing measures the pool directly.'
+gloss: canonical platelet-associated aflibercept pool
+section: Cell populations and lymphoid tissues

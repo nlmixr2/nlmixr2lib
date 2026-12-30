@@ -1,0 +1,6 @@
+names:
+- alfm
+type: paper-named-param
+role: Paper-mechanistic mixing parameter; paper-specific meaning.
+gloss: canonical mixing-mixture parameter
+section: Paper-named mechanistic parameters

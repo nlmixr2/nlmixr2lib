@@ -1,0 +1,42 @@
+names:
+- ap32960
+role: AP32960, the major active metabolite of mobocertinib (an irreversible EGFR exon
+  20 insertion tyrosine kinase inhibitor), formed by CYP3A-mediated dealkylation and
+  roughly equipotent to the parent for EGFR inhibition. Used on the `central_ap32960`
+  / `peripheral1_ap32960` compartments, the `fm_ap32960` formation fraction, the `lcl_ap32960`
+  / `lvc_ap32960` / `lq_ap32960` / `lvp_ap32960` parameters, the `e_healthy_cl_ap32960`
+  covariate effect, the `Cc_ap32960` output and the `expSd_ap32960` residual SD.
+source_aliases:
+- alias: M60
+  note: '`M60` / `M1` in the final NONMEM control stream (`CLM60`, `VM60`, `FM60`,
+    `QM1`, `VMP1`) -- Gupta 2022 Supporting Information.'
+  from: header
+- alias: M1
+  note: '`M60` / `M1` in the final NONMEM control stream (`CLM60`, `VM60`, `FM60`,
+    `QM1`, `VMP1`) -- Gupta 2022 Supporting Information.'
+  from: header
+- alias: CLM60
+  note: '`M60` / `M1` in the final NONMEM control stream (`CLM60`, `VM60`, `FM60`,
+    `QM1`, `VMP1`) -- Gupta 2022 Supporting Information.'
+  from: header
+- alias: VM60
+  note: '`M60` / `M1` in the final NONMEM control stream (`CLM60`, `VM60`, `FM60`,
+    `QM1`, `VMP1`) -- Gupta 2022 Supporting Information.'
+  from: header
+- alias: FM60
+  note: '`M60` / `M1` in the final NONMEM control stream (`CLM60`, `VM60`, `FM60`,
+    `QM1`, `VMP1`) -- Gupta 2022 Supporting Information.'
+  from: header
+- alias: QM1
+  note: '`M60` / `M1` in the final NONMEM control stream (`CLM60`, `VM60`, `FM60`,
+    `QM1`, `VMP1`) -- Gupta 2022 Supporting Information.'
+  from: header
+- alias: VMP1
+  note: '`M60` / `M1` in the final NONMEM control stream (`CLM60`, `VM60`, `FM60`,
+    `QM1`, `VMP1`) -- Gupta 2022 Supporting Information.'
+  from: header
+example_models: Gupta_2022_mobocertinib.R
+notes: Development-code suffix, following the `az5104` / `gsk3529246` pattern. The
+  source names the metabolite only by its development code.
+gloss: canonical AP32960 mobocertinib active-metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

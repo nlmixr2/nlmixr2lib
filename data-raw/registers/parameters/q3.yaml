@@ -1,0 +1,11 @@
+names:
+- q3
+type: bare-pk
+role: Inter-compartmental clearance between central and `peripheral3` (volume / time)
+  in 4-compartment popPK models.
+example_models:
+- Schmitt_2018_vinflunine.R
+- Li_2017_brentuximab.R
+- Weatherley_2009_maraviroc_iv.R
+gloss: canonical bare third inter-compartmental clearance
+section: Bare structural PK parameters

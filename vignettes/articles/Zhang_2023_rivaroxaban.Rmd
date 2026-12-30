@@ -1,0 +1,816 @@
+---
+title: "Rivaroxaban (Zhang 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rivaroxaban (Zhang 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Zhang_2023_rivaroxaban"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Zhang_2023_rivaroxaban"))$description`
+* Article: [J Clin Pharmacol. 2023;63(1):66-76](https://doi.org/10.1002/jcph.2145)
+
+No supplementary material is published with this article; all model equations,
+parameter estimates, bootstrap intervals, and simulation outputs are reported in
+the main text (Tables 1-4 and Figures 1-3).
+
+# Population
+
+Zhang et al. (2023) analysed 360 rivaroxaban plasma concentrations from 180
+elderly Chinese patients (aged >= 75 years) with nonvalvular atrial fibrillation
+(NVAF) treated at China-Japan Friendship Hospital (Beijing, China) between
+December 2019 and May 2021 (Methods "Study Design"; Table 1). Patients received
+oral rivaroxaban 5 mg (18 patients, 10.0%), 10 mg (64, 35.6%), 15 mg (62,
+34.4%), or 20 mg (36, 20.0%) once daily with food for at least 3 consecutive
+doses. Patients with severe renal impairment (CrCl < 15 mL/min or dialysis),
+concomitant warfarin or other novel oral anticoagulants, malignancy, or
+spontaneous bleeding tendency were excluded.
+
+The cohort comprised 96 men and 84 women (46.7% female), with median age 81
+years (range 75-95, mean 81.77 +/- 4.26; 24.4% aged > 85 years), median body
+weight 70 kg (range 40-100, mean 67.31 +/- 12.42 kg), median eGFR 73.27 mL/min
+(range 20.40-113.71, mean 71.65 +/- 22.09 mL/min; 85.0% below 90 mL/min), and
+median total bilirubin (TBIL) 13.63 umol/L (range 1.98-51.60, mean 15.55 +/-
+8.87 umol/L). For *ABCB1* rs1045642 (c.3435C>T), 40 patients (22.2%) were
+homozygous wild-type (CC), 87 (48.3%) heterozygous (CT), and 53 (29.4%)
+homozygous mutant (TT). Each patient contributed one pre-dose trough sample and
+one peak sample at 3 +/- 1 h post-dose, assayed by UPLC-MS/MS (calibration range
+3-800 ng/mL = 0.003-0.800 mg/L). Hemorrhage events occurred in 38 patients
+(21.1%) over 7 days of monitoring.
+
+The same information is available programmatically via
+`readModelDb("Zhang_2023_rivaroxaban")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Zhang_2023_rivaroxaban.R`. The table below
+collects them in one place for review.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Structural model: 1-compartment oral, first-order absorption and linear elimination | n/a | Methods p. 68; Results p. 70 |
+| `d/dt(depot) = -ka * depot`, `d/dt(central) = ka * depot - (cl/vc) * central` | n/a | Standard 1-cmt oral ODEs (Methods p. 68; Results p. 70) |
+| Final `CL/F` covariate equation: `CL_TV * (eGFR/73.275)^theta_eGFR * (TBIL/13.63)^(-theta_TBIL) * (1 + rs42 * theta_rs42) * exp(eta_CL)` | n/a | Results p. 70 final model equation; Methods p. 68 |
+| `lka` (fixed) | `fixed(log(0.821))` (1/h) | Table 2 `Ka (1/h) = 0.821 (FIX)`; Results p. 70 citing Zhang et al. 2022 (ref. 23) |
+| `lcl` | `log(3.68)` (L/h) | Table 2 `CL/F (L/h) = 3.68 (7% RSE)`, bootstrap median 3.69 (95% CI 3.15-4.21) |
+| `lvc` | `log(42.9)` (L) | Table 2 `V/F (L) = 42.9 (5% RSE)`, bootstrap median 43.13 (95% CI 38.41-47.36) |
+| `e_crcl_cl` | `0.528` (unitless) | Table 2 `theta EGFR-CL = 0.528 (18% RSE)`, bootstrap median 0.537 (0.335-0.721) |
+| `e_tbili_cl` | `0.246` (unitless) | Table 2 `theta TBIL-CL = 0.246 (25% RSE)`, bootstrap median 0.244 (0.122-0.369); enters with minus sign on p. 70 |
+| `e_snp_abcb1_rs1045642_cl` | `0.257` (unitless) | Table 2 `theta rs42-CL = 0.257 (39% RSE)`, bootstrap median 0.26 (0.056-0.457); `rs42 = 1` for CT/TT |
+| Centering constants `73.275` mL/min and `13.63` umol/L | `73.275`, `13.63` | Results p. 70 final equation and prose ("median values of eGFR and TBIL calculated as 73.275 and 13.63") |
+| `etalcl` | `0.16` (OMEGA variance; 41.7% CV) | Table 2 `CL/F (L/h) = 0.16 (15% RSE) [10% shrinkage]`, bootstrap 0.157 (0.109-0.209); eta on V/F removed (63.8% shrinkage, p. 70) |
+| `propSd` | `sqrt(0.193)` = `0.4393` (fraction) | Table 2 `Sigma2 = 0.193 (9% RSE) [16% shrinkage]`, bootstrap 0.191 (0.160-0.227); label transposed with `Sigma1` (see Assumptions and deviations) |
+| `addSd` | `sqrt(0.00002)` = `0.00447` (mg/L) | Table 2 `Sigma1 = 0.00002 (49% RSE) [16% shrinkage]`, bootstrap 0.000021 (0.0000094-0.000042); label transposed with `Sigma2` |
+| `Cc = central / vc`, `Cc ~ add(addSd) + prop(propSd)` | mg/L | Methods p. 68 ("combined proportional and additive error model"); Figures 1-2 concentration scale (mg/L) |
+
+# Virtual cohort and simulation
+
+Original patient data are not publicly available (Data Sharing statement, p.
+75). All simulations below use virtual cohorts constructed from the Table 1
+demographics and the dosing/covariate grids described in Methods "Dosage Regimen
+Simulations" (p. 68) and Results (pp. 70-74).
+
+```{r load-model}
+mod <- readModelDb("Zhang_2023_rivaroxaban")
+```
+
+# Replicate published figures and PTA table
+
+## Figure 2: prediction-corrected VPC at steady state
+
+A virtual cohort of 180 patients matching Table 1 (eGFR, TBIL, *ABCB1*
+rs1045642 genotype, and dose mix across 5, 10, 15, and 20 mg QD) is dosed for 7
+days to steady state. Individual simulated observations (`sim`, carrying both
+IIV and combined residual error) are prediction-corrected against the typical
+population prediction (`Cc` solved with `omega = NA, sigma = NA`) at each time
+after dose, mirroring Figure 2 of Zhang et al. (2023).
+
+```{r figure-2, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 2 of Zhang 2023: pcVPC over a 24-h steady-state interval.
+set.seed(202301)
+n_vpc <- 180L
+tau <- 24
+n_doses_vpc <- 7L
+t_last_vpc <- (n_doses_vpc - 1L) * tau
+
+cov_vpc <- tibble::tibble(
+  id = seq_len(n_vpc),
+  dose_mg = sample(
+    c(5, 10, 15, 20),
+    n_vpc,
+    replace = TRUE,
+    prob = c(0.100, 0.356, 0.344, 0.200)
+  ),
+  CRCL = pmin(113.71, pmax(20.40, stats::rnorm(n_vpc, 71.65, 22.09))),
+  TBILI = pmin(51.60, pmax(1.98, stats::rlnorm(n_vpc, log(13.63), 0.50))),
+  SNP_ABCB1_RS1045642 = stats::rbinom(n_vpc, 1L, 140 / 180)
+)
+
+tad_grid <- c(0.5, 1, 2, 3, 4, 6, 8, 12, 16, 20, 24)
+ev_vpc <- dplyr::bind_rows(
+  cov_vpc |>
+    tidyr::expand_grid(k = seq_len(n_doses_vpc)) |>
+    dplyr::transmute(
+      id,
+      time = (k - 1L) * tau,
+      evid = 1L,
+      amt = dose_mg,
+      cmt = "depot",
+      CRCL,
+      TBILI,
+      SNP_ABCB1_RS1045642
+    ),
+  cov_vpc |>
+    tidyr::expand_grid(tad = tad_grid) |>
+    dplyr::transmute(
+      id,
+      time = t_last_vpc + tad,
+      evid = 0L,
+      amt = NA_real_,
+      cmt = "central",
+      CRCL,
+      TBILI,
+      SNP_ABCB1_RS1045642
+    )
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(ev_vpc[, c("id", "time", "evid")]))
+
+rxode2::rxSetSeed(202301)
+sim_vpc <- rxode2::rxSolve(mod, events = ev_vpc, maxsteps = 1e6) |>
+  as.data.frame()
+sim_vpc_typ <- rxode2::rxSolve(
+  mod,
+  events = ev_vpc,
+  omega = NA,
+  sigma = NA,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+vpc_df <- sim_vpc |>
+  dplyr::mutate(
+    tad = time - t_last_vpc,
+    pred = sim_vpc_typ$Cc
+  ) |>
+  dplyr::group_by(tad) |>
+  dplyr::mutate(
+    med_pred = stats::median(pred),
+    pc_dv = pmax(sim, 0) * med_pred / pred
+  ) |>
+  dplyr::summarise(
+    Q025 = stats::quantile(pc_dv, 0.025, na.rm = TRUE),
+    Q50 = stats::quantile(pc_dv, 0.50, na.rm = TRUE),
+    Q975 = stats::quantile(pc_dv, 0.975, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_df, aes(x = tad)) +
+  geom_ribbon(aes(ymin = Q025, ymax = Q975), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = Q50), colour = "red3", linewidth = 0.9) +
+  geom_line(aes(y = Q025), linetype = "dashed", colour = "steelblue4") +
+  geom_line(aes(y = Q975), linetype = "dashed", colour = "steelblue4") +
+  coord_cartesian(ylim = c(0, 0.9)) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Prediction-corrected rivaroxaban (mg/L)",
+    title = "Figure 2 -- Simulated pcVPC at steady state (2.5th, 50th, 97.5th percentiles)",
+    caption = "Replicates Figure 2 of Zhang et al. (2023) (y-axis in mg/L; paper prints 'ng/L' typo)."
+  ) +
+  theme_bw()
+```
+
+At peak (`tad = 3 h`), the simulated pcVPC median is approximately 0.26 mg/L
+with 2.5th-97.5th percentiles spanning roughly 0.03-0.60 mg/L, and at trough
+(`tad = 24 h`) the median is near 0.03 mg/L (97.5th percentile near 0.20 mg/L),
+matching the shaded prediction bands in Figure 2 of Zhang et al. (2023).
+
+## Table 3: probability of target attainment (PTA) by eGFR, dose, and genotype
+
+Zhang et al. (2023) Table 3 reports steady-state PTAs for peak (`Cmax,ss` in
+178-343 ng/mL = 0.178-0.343 mg/L), trough (`Cmin,ss` in 12-137 ng/mL =
+0.012-0.137 mg/L), and the combined TDM target across 4 doses (5, 10, 15, 20 mg
+QD), 3 eGFR levels (80, 50, 30 mL/min), and both *ABCB1* rs1045642 genotypes
+(Wild Type CC vs Mutant Type CT/TT) at median TBIL (13.63 umol/L). Each cell is
+simulated with 200 virtual subjects over 7 daily doses, evaluating peak at
+`tad = 3 h` (matching the study's peak window and typical steady-state Tmax of
+2.9 h) and trough at `tad = 24 h` using simulated observations (`sim`, which
+incorporate both IIV and combined residual error).
+
+```{r table-3-sim}
+set.seed(202302)
+n_pta <- 200L
+n_doses_pta <- 7L
+t_last_pta <- (n_doses_pta - 1L) * tau
+
+grid_pta <- tidyr::expand_grid(
+  CRCL = c(80, 50, 30),
+  dose_mg = c(5, 10, 15, 20),
+  SNP_ABCB1_RS1045642 = c(0L, 1L)
+) |>
+  dplyr::mutate(cell_id = dplyr::row_number())
+
+cov_pta <- grid_pta |>
+  tidyr::uncount(n_pta) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    TBILI = 13.63
+  )
+
+ev_pta <- dplyr::bind_rows(
+  cov_pta |>
+    tidyr::expand_grid(k = seq_len(n_doses_pta)) |>
+    dplyr::transmute(
+      id,
+      cell_id,
+      dose_mg,
+      time = (k - 1L) * tau,
+      evid = 1L,
+      amt = dose_mg,
+      cmt = "depot",
+      CRCL,
+      TBILI,
+      SNP_ABCB1_RS1045642
+    ),
+  cov_pta |>
+    tidyr::expand_grid(tad = c(3, 24)) |>
+    dplyr::transmute(
+      id,
+      cell_id,
+      dose_mg,
+      time = t_last_pta + tad,
+      evid = 0L,
+      amt = NA_real_,
+      cmt = "central",
+      CRCL,
+      TBILI,
+      SNP_ABCB1_RS1045642
+    )
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(ev_pta[, c("id", "time", "evid")]))
+
+rxode2::rxSetSeed(202302)
+sim_pta <- rxode2::rxSolve(
+  mod,
+  events = ev_pta,
+  keep = c("cell_id", "dose_mg", "CRCL", "SNP_ABCB1_RS1045642"),
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+pta_wide <- sim_pta |>
+  dplyr::mutate(
+    slot = ifelse(time == t_last_pta + 3, "cmax_ng", "cmin_ng"),
+    conc_ng = sim * 1000
+  ) |>
+  dplyr::select(id, cell_id, CRCL, dose_mg, SNP_ABCB1_RS1045642, slot, conc_ng) |>
+  tidyr::pivot_wider(names_from = slot, values_from = conc_ng)
+
+pta_sim <- pta_wide |>
+  dplyr::group_by(CRCL, dose_mg, SNP_ABCB1_RS1045642) |>
+  dplyr::summarise(
+    sim_cmax = 100 * mean(cmax_ng >= 178 & cmax_ng <= 343),
+    sim_cmin = 100 * mean(cmin_ng >= 12 & cmin_ng <= 137),
+    sim_tdm = 100 * mean(
+      cmax_ng >= 178 & cmax_ng <= 343 & cmin_ng >= 12 & cmin_ng <= 137
+    ),
+    .groups = "drop"
+  )
+
+table3_pub <- tibble::tribble(
+  ~CRCL, ~dose_mg, ~SNP_ABCB1_RS1045642, ~pub_cmax, ~pub_cmin, ~pub_tdm,
+  80,  5, 0L,  8.40, 69.70,  7.30,
+  80, 10, 0L, 50.00, 73.40, 39.70,
+  80, 15, 0L, 38.60, 74.70, 30.00,
+  80, 20, 0L, 25.70, 38.60, 18.90,
+  50,  5, 0L, 15.60, 72.70, 13.80,
+  50, 10, 0L, 48.80, 77.90, 41.00,
+  50, 15, 0L, 33.50, 67.30, 26.20,
+  50, 20, 0L, 20.40, 58.20, 14.80,
+  30,  5, 0L, 25.00, 83.90, 20.40,
+  30, 10, 0L, 44.30, 66.80, 32.50,
+  30, 15, 0L, 26.20, 50.80, 17.50,
+  30, 20, 0L, 15.70, 55.60,  9.10,
+  80,  5, 1L,  4.20, 67.10,  7.50,
+  80, 10, 1L, 46.60, 56.50, 30.40,
+  80, 15, 1L, 47.10, 65.90, 30.80,
+  80, 20, 1L, 31.20, 37.80, 19.60,
+  50,  5, 1L,  9.10, 57.40,  7.70,
+  50, 10, 1L, 50.80, 73.00, 40.30,
+  50, 15, 1L, 39.60, 74.90, 30.70,
+  50, 20, 1L, 26.20, 70.50, 19.30,
+  30,  5, 1L, 17.10, 74.90, 15.20,
+  30, 10, 1L, 48.80, 77.90, 41.00,
+  30, 15, 1L, 32.40, 65.20, 24.50,
+  30, 20, 1L, 20.40, 57.80, 14.80
+)
+
+pta_cmp <- table3_pub |>
+  dplyr::left_join(pta_sim, by = c("CRCL", "dose_mg", "SNP_ABCB1_RS1045642")) |>
+  dplyr::mutate(
+    genotype = ifelse(SNP_ABCB1_RS1045642 == 0L, "Wild-type (CC)", "Mutant (CT/TT)")
+  )
+
+pta_cmp |>
+  dplyr::select(
+    genotype, CRCL, dose_mg,
+    pub_cmax, sim_cmax, pub_cmin, sim_cmin, pub_tdm, sim_tdm
+  ) |>
+  dplyr::rename(
+    "ABCB1 rs1045642" = genotype,
+    "eGFR (mL/min)" = CRCL,
+    "Dose (mg QD)" = dose_mg,
+    "Pub Cmax (%)" = pub_cmax,
+    "Sim Cmax (%)" = sim_cmax,
+    "Pub Cmin (%)" = pub_cmin,
+    "Sim Cmin (%)" = sim_cmin,
+    "Pub TDM (%)" = pub_tdm,
+    "Sim TDM (%)" = sim_tdm
+  ) |>
+  knitr::kable(
+    digits = 1,
+    caption = "Simulated versus published Table 3 steady-state PTA (%) across eGFR, dose, and ABCB1 rs1045642 genotype."
+  )
+
+# Overall mean PTA across all 24 cells has Monte Carlo SE < 0.7 pp (n = 4800
+# subject-cells; observed |diff| < 2 pp across thread counts 1, 2, and default).
+# A wrong variance scale (16% CV or literal swapped Table 2 residual error
+# labels) shifts mean Cmin PTA by > 15-40 pp and TDM PTA by > 10 pp.
+stopifnot(
+  nrow(pta_cmp) == 24L,
+  !anyNA(pta_cmp$sim_tdm),
+  abs(mean(pta_cmp$sim_cmax) - mean(pta_cmp$pub_cmax)) < 6,
+  abs(mean(pta_cmp$sim_cmin) - mean(pta_cmp$pub_cmin)) < 8,
+  abs(mean(pta_cmp$sim_tdm) - mean(pta_cmp$pub_tdm)) < 6
+)
+```
+
+Across all 24 cells, mean simulated Cmax, Cmin, and combined TDM PTAs reproduce
+Table 3 closely (within a few percentage points of the published means: 29.4% /
+31.1% for Cmax, 65.8% / 64.9% for Cmin, and 22.6% / 23.2% for TDM). This
+reproduction confirms both the variance reading of `etalcl = 0.16` (41.7% CV)
+and the transposed residual-error assignments (`propSd = sqrt(0.193)` and
+`addSd = sqrt(0.00002)` mg/L): using literal Table 2 labels (`addSd = 0.193`
+mg/L) collapses mean Cmin PTA to ~23% and TDM PTA to ~6%.
+
+## Figure 3: simulated steady-state AUC24,ss by dose, eGFR, TBIL, and genotype
+
+Figure 3 of Zhang et al. (2023) plots the median and 5th-95th percentiles of
+`AUC24,ss = Dose / (CL/F)` (in ug*h/L) across 5, 10, 15, and 20 mg QD for eGFR
+30, 50, and 80 mL/min, normal TBIL (14 umol/L) vs upper TBIL (34 umol/L), and
+wild-type (CC) vs mutant-type (CT/TT) *ABCB1* rs1045642.
+
+```{r figure-3, fig.width = 8, fig.height = 6}
+# Replicates Figure 3 of Zhang 2023: AUC24,ss across dose, eGFR, TBIL, genotype.
+set.seed(202303)
+n_f3 <- 200L
+
+grid_f3 <- tidyr::expand_grid(
+  CRCL = c(30, 50, 80),
+  TBILI = c(14, 34),
+  SNP_ABCB1_RS1045642 = c(0L, 1L)
+)
+
+cov_f3 <- grid_f3 |>
+  tidyr::uncount(n_f3) |>
+  dplyr::mutate(id = dplyr::row_number())
+
+ev_f3 <- dplyr::bind_rows(
+  cov_f3 |>
+    dplyr::transmute(
+      id, time = 0, evid = 1L, amt = 10, cmt = "depot",
+      CRCL, TBILI, SNP_ABCB1_RS1045642
+    ),
+  cov_f3 |>
+    dplyr::transmute(
+      id, time = 1, evid = 0L, amt = NA_real_, cmt = "central",
+      CRCL, TBILI, SNP_ABCB1_RS1045642
+    )
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+rxode2::rxSetSeed(202303)
+sim_f3 <- rxode2::rxSolve(
+  mod,
+  events = ev_f3,
+  keep = c("CRCL", "TBILI", "SNP_ABCB1_RS1045642")
+) |>
+  as.data.frame()
+
+auc_f3_sum <- sim_f3 |>
+  dplyr::distinct(id, cl, CRCL, TBILI, SNP_ABCB1_RS1045642) |>
+  tidyr::expand_grid(dose_mg = c(5, 10, 15, 20)) |>
+  dplyr::mutate(
+    auc_ughL = 1000 * dose_mg / cl,
+    tbil_lbl = factor(
+      ifelse(TBILI == 14, "Normal TBIL (14 umol/L)", "Upper TBIL (34 umol/L)"),
+      levels = c("Normal TBIL (14 umol/L)", "Upper TBIL (34 umol/L)")
+    ),
+    geno_lbl = factor(
+      ifelse(SNP_ABCB1_RS1045642 == 0L, "Wild-type (CC)", "Mutant-type (CT/TT)"),
+      levels = c("Wild-type (CC)", "Mutant-type (CT/TT)")
+    ),
+    dose_lbl = factor(
+      paste(dose_mg, "mg QD"),
+      levels = c("5 mg QD", "10 mg QD", "15 mg QD", "20 mg QD")
+    ),
+    egfr_lbl = factor(CRCL, levels = c(30, 50, 80))
+  ) |>
+  dplyr::group_by(dose_lbl, geno_lbl, egfr_lbl, tbil_lbl) |>
+  dplyr::summarise(
+    med = stats::median(auc_ughL),
+    q05 = stats::quantile(auc_ughL, 0.05),
+    q95 = stats::quantile(auc_ughL, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(auc_f3_sum, aes(x = egfr_lbl, y = med, fill = tbil_lbl)) +
+  geom_col(position = position_dodge(width = 0.75), width = 0.65) +
+  geom_errorbar(
+    aes(ymin = q05, ymax = q95),
+    position = position_dodge(width = 0.75),
+    width = 0.25
+  ) +
+  facet_grid(dose_lbl ~ geno_lbl, scales = "free_y") +
+  scale_fill_manual(
+    values = c("Normal TBIL (14 umol/L)" = "grey65", "Upper TBIL (34 umol/L)" = "grey20"),
+    name = NULL
+  ) +
+  labs(
+    x = "eGFR (mL/min)",
+    y = "Simulated AUC24,ss (ug*h/L)",
+    title = "Figure 3 -- Steady-state AUC24,ss (median with 5th-95th percentiles)",
+    caption = paste(
+      "Replicates Figure 3 of Zhang et al. (2023). Note: the paper's printed Figure 3",
+      "transposes the Wild-type and Mutant-type panel headers relative to the equation and text."
+    )
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+# PKNCA validation
+
+A four-arm steady-state virtual cohort (5, 10, 15, and 20 mg QD; 150 subjects
+per arm, disjoint subject IDs via `id_offset`) is drawn from the Table 1
+covariate distributions and dosed daily for 10 days (`t_last = 216 h`) with
+dense sampling across `[216, 240]` h. PKNCA computes steady-state `Cmax`,
+`Tmax`, `Cmin`, `AUC0-24,ss` (`auclast`), and `Cavg` (`cav`) on the individual
+predicted concentration profiles (`Cc`, mg/L).
+
+```{r pknca}
+set.seed(202304)
+n_arm <- 150L
+n_doses_ss <- 10L
+t_last_ss <- (n_doses_ss - 1L) * tau
+
+make_arm <- function(n, dose, id_offset) {
+  tibble::tibble(
+    id = id_offset + seq_len(n),
+    treatment = paste(dose, "mg QD"),
+    dose_mg = dose,
+    CRCL = pmin(113.71, pmax(20.40, stats::rnorm(n, 71.65, 22.09))),
+    TBILI = pmin(51.60, pmax(1.98, stats::rlnorm(n, log(13.63), 0.50))),
+    SNP_ABCB1_RS1045642 = stats::rbinom(n, 1L, 140 / 180)
+  )
+}
+
+cov_ss <- dplyr::bind_rows(
+  make_arm(n_arm, 5,  0L),
+  make_arm(n_arm, 10, n_arm),
+  make_arm(n_arm, 15, 2L * n_arm),
+  make_arm(n_arm, 20, 3L * n_arm)
+)
+
+obs_ss <- t_last_ss + sort(unique(c(seq(0, 6, by = 0.25), seq(6, tau, by = 1))))
+
+ev_ss <- dplyr::bind_rows(
+  cov_ss |>
+    tidyr::expand_grid(k = seq_len(n_doses_ss)) |>
+    dplyr::transmute(
+      id, treatment, dose_mg,
+      time = (k - 1L) * tau,
+      evid = 1L,
+      amt = dose_mg,
+      cmt = "depot",
+      CRCL, TBILI, SNP_ABCB1_RS1045642
+    ),
+  cov_ss |>
+    tidyr::expand_grid(time = obs_ss) |>
+    dplyr::transmute(
+      id, treatment, dose_mg,
+      time,
+      evid = 0L,
+      amt = NA_real_,
+      cmt = "central",
+      CRCL, TBILI, SNP_ABCB1_RS1045642
+    )
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(ev_ss[, c("id", "time", "evid")]))
+
+rxode2::rxSetSeed(202304)
+sim_ss <- rxode2::rxSolve(
+  mod,
+  events = ev_ss,
+  keep = c("treatment", "dose_mg"),
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_ss$Cc),
+  all(sim_ss$Cc >= -1e-6 * max(sim_ss$Cc))
+)
+
+sim_nca <- sim_ss |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_nca <- ev_ss |>
+  dplyr::filter(evid == 1L, time == t_last_ss) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_nca,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_ss <- data.frame(
+  start = t_last_ss,
+  end = t_last_ss + tau,
+  cmax = TRUE,
+  tmax = TRUE,
+  cmin = TRUE,
+  auclast = TRUE,
+  cav = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_ss)
+nca_res <- PKNCA::pk.nca(nca_data)
+summary(nca_res)
+```
+
+Verify that PKNCA's steady-state trapezoidal `AUC0-24,ss` matches the exact
+steady-state identity `Dose / (CL/F)` (used by Zhang et al. 2023 on p. 68) on
+the same simulated subjects:
+
+```{r pknca-identity}
+ipar_ss <- sim_ss |>
+  dplyr::distinct(id, treatment, dose_mg, cl, vc)
+
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(id, treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+auc_chk <- nca_wide |>
+  dplyr::left_join(ipar_ss, by = c("id", "treatment")) |>
+  dplyr::mutate(
+    auc_closed = dose_mg / cl,
+    pct_diff = 100 * (auclast / auc_closed - 1),
+    kel_T = (cl / vc) * t_last_ss
+  )
+
+auc_chk |>
+  dplyr::summarise(
+    "N subjects" = dplyr::n(),
+    "Median abs % diff" = stats::median(abs(pct_diff)),
+    "95th pct abs % diff" = stats::quantile(abs(pct_diff), 0.95)
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "PKNCA steady-state AUC0-24,ss (mg*h/L) versus exact Dose / (CL/F)."
+  )
+
+# Gate subjects that have reached steady state (exp(-kel * t_last) < 0.002,
+# i.e. kel * t_last >= 6.2; typically >99% of subjects).
+ss_converged <- auc_chk |> dplyr::filter(kel_T >= 6.2)
+stopifnot(
+  nrow(ss_converged) >= 0.95 * nrow(auc_chk),
+  all(abs(ss_converged$pct_diff) < 2)
+)
+```
+
+## Comparison against published exposure
+
+Zhang et al. (2023) do not tabulate empirical NCA parameters from patient
+samples, but quote model-simulated steady-state `AUC24,ss` ranges from Figure 3:
+on p. 72, 2166-2868 ug*h/L (2.166-2.868 mg*h/L; midpoint 2.517 mg*h/L) for 10 mg
+QD and 2999-3915 ug*h/L (2.999-3.915 mg*h/L; midpoint 3.457 mg*h/L) for 15 mg QD
+at normal renal function (`eGFR = 80 mL/min`), and on p. 73, 3355-4335 ug*h/L
+(3.355-4.335 mg*h/L; midpoint 3.845 mg*h/L) for 10 mg QD at `eGFR = 30 mL/min`
+(quoted as "wild ABCB1 genotype"). Note that each quoted range has an upper-to-lower
+ratio of ~1.30, matching the `(34 / 14)^0.246 = 1.244` shift between normal TBIL
+(14 umol/L) and upper TBIL (34 umol/L) on the left-hand panel of Figure 3
+(which corresponds to `rs42 = 1` CT/TT carriers due to the transposed panel
+headers in Figure 3). Below, a focused PKNCA run evaluates those three strata at
+`TBIL = 14 umol/L` and compares simulated medians via
+`nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca-compare}
+set.seed(202305)
+n_ref <- 150L
+
+make_ref_arm <- function(n, label, dose, egfr, tbil, geno_prob, id_offset) {
+  tibble::tibble(
+    id = id_offset + seq_len(n),
+    treatment = label,
+    dose_mg = dose,
+    CRCL = egfr,
+    TBILI = tbil,
+    SNP_ABCB1_RS1045642 = if (is.null(geno_prob)) 0L else stats::rbinom(n, 1L, geno_prob)
+  )
+}
+
+cov_ref <- dplyr::bind_rows(
+  make_ref_arm(n_ref, "10 mg QD (eGFR 80)",       10, 80, 14, 140 / 180, 0L),
+  make_ref_arm(n_ref, "15 mg QD (eGFR 80)",       15, 80, 14, 140 / 180, n_ref),
+  make_ref_arm(n_ref, "10 mg QD (eGFR 30, CC)",   10, 30, 14, NULL,      2L * n_ref)
+)
+
+ev_ref <- dplyr::bind_rows(
+  cov_ref |>
+    tidyr::expand_grid(k = seq_len(n_doses_ss)) |>
+    dplyr::transmute(
+      id, treatment, dose_mg,
+      time = (k - 1L) * tau,
+      evid = 1L,
+      amt = dose_mg,
+      cmt = "depot",
+      CRCL, TBILI, SNP_ABCB1_RS1045642
+    ),
+  cov_ref |>
+    tidyr::expand_grid(time = obs_ss) |>
+    dplyr::transmute(
+      id, treatment, dose_mg,
+      time,
+      evid = 0L,
+      amt = NA_real_,
+      cmt = "central",
+      CRCL, TBILI, SNP_ABCB1_RS1045642
+    )
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(ev_ref[, c("id", "time", "evid")]))
+
+rxode2::rxSetSeed(202305)
+sim_ref <- rxode2::rxSolve(
+  mod,
+  events = ev_ref,
+  keep = c("treatment", "dose_mg"),
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+conc_ref <- PKNCA::PKNCAconc(
+  sim_ref |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::mutate(Cc = pmax(Cc, 0)) |>
+    dplyr::select(id, time, Cc, treatment),
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_ref <- PKNCA::PKNCAdose(
+  ev_ref |>
+    dplyr::filter(evid == 1L, time == t_last_ss) |>
+    dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+nca_ref_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_ref, dose_ref, intervals = intervals_ss)
+)
+
+published_ref <- tibble::tribble(
+  ~treatment,                ~auclast,
+  "10 mg QD (eGFR 80)",       2.517,
+  "15 mg QD (eGFR 80)",       3.457,
+  "10 mg QD (eGFR 30, CC)",   3.845
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_ref_res,
+  reference = published_ref,
+  by = "treatment",
+  units = c(
+    auclast = "mg*h/L",
+    cmax = "mg/L",
+    cmin = "mg/L",
+    cav = "mg/L",
+    tmax = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated steady-state NCA (median) versus published AUC24,ss midpoints",
+    "from Zhang et al. (2023) pp. 72-73 (1 mg*h/L = 1000 ug*h/L).",
+    "* differs from reference by >20%."
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+The `10 mg QD (eGFR 80)` and `15 mg QD (eGFR 80)` medians agree within ~6-16% of
+the published midpoints (evaluating at `TBIL = 14 umol/L` places the simulated
+medians near the lower half of the published TBIL 14-34 umol/L ranges). For
+`10 mg QD (eGFR 30, CC)`, the simulated median (~4.4-4.7 mg*h/L; deterministic
+typical `AUC24,ss = 4.384 mg*h/L`) sits ~15-22% above the 3.845 mg*h/L midpoint
+of the paper's 3.355-4.335 mg*h/L range (starred when Monte Carlo sampling falls
+above 20%). This difference is explained directly by the Figure 3b genotype-label
+transposition: for `rs42 = 1` (CT/TT) at `eGFR = 30 mL/min`, the model's exact
+typical `AUC24,ss` spans `3.488 mg*h/L` (TBIL = 14 umol/L) to `4.344 mg*h/L`
+(TBIL = 34 umol/L) -- matching the paper's `3.355-4.335 mg*h/L` range to within
+4%, confirming that the p. 73 sentence read off the left-hand bars of Figure 3b.
+
+# Hemorrhagic risk analysis
+
+In a separate post-hoc multivariate logistic regression (SPSS 19.0, Table 4),
+only steady-state `AUC24,ss` was significantly associated with 7-day bleeding
+events (38/180 patients, 21.1%): odds ratio 1.0006 per ug*h/L (95% CI
+1.0003-1.001, p < 0.0001), corresponding to a 1.82-fold increase in bleeding
+odds per 1000 ug*h/L increase in `AUC24,ss` (`exp(1000 * log(1.0006)) = 1.82`).
+Because the paper does not report the logistic regression intercept, absolute
+bleeding probabilities cannot be reconstructed from Table 4, so only the
+population PK model is packaged.
+
+# Assumptions and deviations
+
+* **IIV scale (`etalcl ~ 0.16`).** Table 2 lists `0.16 (15% RSE) [10%
+  shrinkage]` (bootstrap median 0.157, 95% CI 0.109-0.209) under the subheader
+  "Interindividual variability (CV%)". Methods (p. 68) specifies an exponential
+  random effect with variance `Omega`, and replicating all 24 cells of Table 3
+  and Figure 2 confirms that `0.16` is the raw NONMEM `OMEGA` variance
+  (`CV = sqrt(exp(0.16) - 1) = 41.7%`), not 16% CV. Interindividual variability
+  on `V/F` was removed by the authors in the final model due to 63.8% shrinkage
+  (Results p. 70).
+* **Residual error labels transposed and reported as variances (`propSd`,
+  `addSd`).** Table 2 prints `Sigma1, proportional = 0.00002 (49% RSE)` and
+  `Sigma2, additive = 0.193 (9% RSE)` under `(% CV if proportional, SD if
+  additive)`. Quantitative checks against Table 3 PTAs, Figure 1(d) (DV vs
+  IPRED), and Figure 2 (pcVPC) show that both values are raw NONMEM `SIGMA`
+  variances and their row labels are swapped: `Sigma1 = 0.00002 (mg/L)^2` is
+  the additive variance (`addSd = sqrt(0.00002) = 0.00447 mg/L = 4.47 ng/mL`,
+  consistent with the 3 ng/mL assay LLOQ), and `Sigma2 = 0.193` is the
+  proportional variance (`propSd = sqrt(0.193) = 0.4393`, 43.9% CV). Taking the
+  printed labels literally (`addSd = 0.193 mg/L`) fails Table 3 severely (mean
+  Cmin PTA drops from 65.8% to ~23% and TDM PTA from 22.6% to ~6%).
+* **Concentration units (`mg/L`) and Figure 2 axis typo.** Doses in mg and
+  `V/F` in L produce `Cc` in `mg/L` (`ug/mL`), matching Figure 1 (observations
+  0.0-1.0) and Figure 2 (0.0-0.8, corresponding to the 3-800 ng/mL assay range).
+  Figure 2's y-axis title prints `(ng/L)`, which is a typographical error for
+  `mg/L` (`ug/mL`).
+* **Figure 3 genotype-header transposition.** In the printed Figure 3 (p. 74),
+  the "Wild-type" and "Mutant-type" header labels are transposed relative to the
+  final `CL/F` equation (p. 70), Table 3, and Discussion (p. 73: "The AUC24,ss
+  of patients with wild types were 1.3 times that of patients with mutant
+  types"). The packaged model implements the printed equation and text
+  (`rs42 = 1` for CT/TT increases `CL/F` by 25.7%, reducing `AUC24,ss`), which
+  also explains why the p. 73 quote of 3355-4335 ug*h/L matches `rs42 = 1`
+  across TBIL 14-34 umol/L (3488-4344 ug*h/L) rather than `rs42 = 0`.
+* **eGFR equation and centering constant.** The paper reports `eGFR` in mL/min
+  without naming the estimating equation (Cockcroft-Gault, MDRD, or CKD-EPI).
+  Table 1 reports the cohort median as `73.27 mL/min`, whereas the final `CL/F`
+  equation on p. 70 uses `73.275`; the equation's `73.275` is used in `model()`.
+* **Fixed `ka`.** The absorption rate constant was held fixed at `0.821 1/h`
+  from Zhang et al. (2022) (ref. 23) because absorption-phase sampling was
+  sparse.
+* **Table 1 minor unit typo.** Table 1 prints `Urea (2.78 to 7.85 mom/L)` (typo
+  for `mmol/L`, corrected in Table 4).
+* **Virtual cohort distributions.** Because individual patient data are not
+  publicly available, virtual cohorts sample `CRCL` from a truncated normal
+  distribution (`mean 71.65, SD 22.09`, clipped to `[20.40, 113.71]`), `TBILI`
+  from a truncated log-normal distribution (`median 13.63`, clipped to
+  `[1.98, 51.60]`), and `SNP_ABCB1_RS1045642` as Bernoulli(`140/180`) matching
+  Table 1.

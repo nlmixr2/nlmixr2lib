@@ -1,0 +1,18 @@
+names:
+- portal
+role: Portal vein blood compartment, collecting the venous outflow of the splanchnic
+  organs (pancreas, spleen, gut) and delivering it to the liver alongside the hepatic
+  artery. A blood compartment, so it carries only the `_plasma` and `_bc` subcompartments.
+  Complements the already-canonical bare `venous` and `arterial` roots and the `vp_portal`
+  vascular-concentration form; the bare root is registered so `portal_plasma` / `portal_bc`
+  compose with the subcompartment suffixes above.
+source_aliases:
+- alias: PV
+  note: '`PV`, `pv`.'
+  from: header
+- alias: pv
+  note: '`PV`, `pv`.'
+  from: header
+example_models: Gaohua_2023_permeabilityLimited_pbpk.R
+gloss: canonical bare portal-vein blood compartment
+section: PBPK permeability-limited tissue subcompartment suffixes (Gaohua 2023)

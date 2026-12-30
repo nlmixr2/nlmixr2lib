@@ -1,0 +1,22 @@
+names:
+- DOSE_CEFTRIAXONE_MGKGD
+type: categorical
+scope: specific
+units: mg/kg/day
+description: The total daily ceftriaxone dose of the animal's treatment group, normalised
+  to body weight, in mg/kg/day, summed over all administrations in the day; 0 when
+  no ceftriaxone is given. Per-subject (per-group) covariate, constant over the treatment
+  period.
+reference_category: 0 (ampicillin monotherapy) in the founding models.
+example_models:
+- JimenezToro_2020_ampicillin_ceftriaxone_efaecalis29212.R
+- JimenezToro_2020_ampicillin_ceftriaxone_efaecalis51299.R
+- JimenezToro_2020_ampicillin_ceftriaxone_efaecium19434.R
+notes: 'Member of the `DOSE_<DRUG>_MGKGD` family. In the founding models the ceftriaxone
+  dose does not enter an equation: Jimenez-Toro 2020 fitted an independent ampicillin
+  dose-response curve at each fixed ceftriaxone dose, so the covariate is matched
+  exactly against the tested levels and an untested level returns NaN rather than
+  an interpolated curve. The dose is a continuous quantity; a later model that lets
+  it enter an equation can use the same name as a continuous covariate.'
+gloss: canonical for the total daily ceftriaxone dose of a treatment group, in mg/kg/day
+section: Drug exposure metrics

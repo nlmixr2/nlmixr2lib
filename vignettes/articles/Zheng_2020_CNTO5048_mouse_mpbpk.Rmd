@@ -208,11 +208,11 @@ cl_int <- c(healthy = exp(p$lvmax_healthy - p$lkm), ibd = exp(p$lvmax_ibd - p$lk
 ksyn <- c(serum = exp(p$lkdeg + p$lr0), colon = exp(p$lkdeg_colon + p$lr0_colon))
 # CL_colon / L_colon: 1.06 (IBD) and 0.077 (non-IBD) (Results)
 cl_over_l <- c(
-  ibd = exp(p$lcl_colon_ibd - p$llymphflow_colon_ibd),
-  healthy = exp(p$lcl_colon_healthy - p$llymphflow_colon_healthy)
+  ibd = exp(p$lcl_colon_ibd - p$lq_lymph_colon_ibd),
+  healthy = exp(p$lcl_colon_healthy - p$lq_lymph_colon_healthy)
 )
 # Complex clearance in colon, kint,colon * Vcolon/2 = 0.001 mL/h (Discussion)
-cl_complex_colon <- exp(p$lkint_colon + p$lvcolon_ibd) / 2
+cl_complex_colon <- exp(p$lkint_colon + p$lv_colon_interstitial_ibd) / 2
 
 knitr::kable(data.frame(
   Quantity = c(

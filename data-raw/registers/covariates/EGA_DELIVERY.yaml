@@ -1,0 +1,25 @@
+names:
+- EGA_DELIVERY
+type: continuous
+scope: specific
+units: weeks
+description: The mother's estimated gestational age at the time of delivery, in weeks.
+  Time-fixed per pregnancy. Paired with `TPP` (time postpartum, weeks) to anchor postpartum
+  pharmacokinetic recovery equations at the clearance or exposure state reached at
+  delivery (e.g., `CL_BL + (Emax * EGA_DELIVERY / (EC50 + EGA_DELIVERY)) * exp(-Kdeg
+  * TPP)`). Set to `0` for nonpregnant subjects; unused while `TPP == 0`.
+source_aliases:
+- alias: DELW
+  note: '`DELW` -- Karanam 2025 Supplementary Table 1 ("week of delivery"); same orientation
+    and units (weeks), no transformation.'
+  from: bullet
+example_models: Karanam_2025_lamotrigine.R
+notes: 'Reference: enters the postpartum decay term as the delivery-time gestational
+  age landmark (`EGA_DELIVERY = 0` for nonpregnant subjects). Distinct from `GA` (registered
+  for the neonate''s gestational age at birth in paediatric models) and from `EGA`
+  (time-varying maternal gestational age during pregnancy, where `EGA = 0` is the
+  register''s nonpregnant and postpartum anchor). Keeping `EGA_DELIVERY` separate
+  preserves `EGA = 0` during postpartum visits while giving the postpartum decay equation
+  the mother''s delivery week.'
+gloss: canonical for maternal gestational age at delivery
+section: Pregnancy / hormonal status

@@ -1,0 +1,35 @@
+names:
+- CP_OZANIMOD_PM
+type: continuous
+scope: specific
+units: pmol/L
+description: Instantaneous **total** plasma concentration of parent ozanimod (sphingosine
+  1-phosphate receptor 1 and 5 modulator) at the time of each PD observation, supplied
+  directly as a time-varying covariate column rather than computed from a coupled
+  PK model. Used in concentration-QTc (C-QTc) exposure-response models where each
+  ECG is paired with a plasma sample drawn at the same time.
+source_aliases:
+- alias: C_ij
+  note: '`C_ij` -- the concentration symbol in the Briggs 2021 model equations.'
+  from: bullet
+example_models: Briggs_2021_ozanimod_QTcP_parent.R
+notes: 'Reference: enters a direct Emax term `(emax + etaemax) * C / (ec50 + C)` whose
+  EC50 is reported in pmol/L (Briggs 2021 Table 1: 195 pmol/L), so no in-model unit
+  rescaling is required. Set to 0 for placebo records. Specific scope; plasma matrix.
+  Member of the `CP_<DRUG>_<UNITS>` family. The unit suffix `_PM` (picomoles per litre)
+  follows `_NM` / `_UM` in `CP_TRASTUZUMAB_NM` / `CP_RIF_UM`; within the `CP_` family
+  it never means "poor metaboliser", which is the meaning of the `_PM` suffix on the
+  pharmacogenetic `CYP2D6_PM`-style indicators. A concentration reported in ng/mL
+  must be converted with the analyte''s molecular weight before being supplied here.
+  Sibling metabolite drivers: `CP_OZANIMOD_CC112273_PM`, `CP_OZANIMOD_CC1084037_PM`.
+  Ozanimod and its two major active metabolites are three separate analytes measured
+  from the same sample, and Briggs 2021 fits each in its own single-analyte model,
+  so a model must never be fed one in place of another: their exposures are highly
+  correlated but their Tmax (about 8, 10 and 16 h) and half-lives (about 20-22 h for
+  ozanimod, about 10 days for both metabolites) differ. Metabolite drivers are parent-qualified
+  (`CP_OZANIMOD_<code>_PM`), as `CP_FRUQUINTINIB_M11_NGML`''s Notes prescribe. No
+  ozanimod or metabolite population PK model exists in the nlmixr2lib registry, so
+  a downstream user must supply the trajectory.'
+gloss: canonical for instantaneous parent ozanimod plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

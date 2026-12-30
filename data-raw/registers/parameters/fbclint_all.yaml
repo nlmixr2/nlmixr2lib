@@ -1,0 +1,9 @@
+names:
+- fbclint_all
+type: paper-named-param
+role: Product of blood unbound fraction and overall hepatic intrinsic clearance.
+example_models:
+- Asaumi_2019_coproporphyrin_I_rifampicin_pbpk.R
+- Asaumi_2022_talinolol_rifampicin_pbpk.R
+gloss: canonical product of blood unbound fraction and overall hepatic intrinsic clearance
+section: Paper-named mechanistic parameters

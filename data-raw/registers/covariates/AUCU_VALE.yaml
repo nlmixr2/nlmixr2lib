@@ -1,0 +1,53 @@
+names:
+- AUCU_VALE
+type: continuous
+scope: specific
+units: ng*h/mL
+description: 'Per-subject **unbound** (free, non-protein-bound) valemetostat plasma
+  area under the concentration-time curve over the once-daily 24 h dosing interval
+  at steady state (unbound AUCss). Supplied as a per-subject data column, not computed
+  by the consuming model: the Fukae 2024 exposure-response analyses are static logistic
+  regressions with no PK layer, and the individual exposure values are empirical-Bayes
+  predictions from the companion population PK model (Fukae M, Baron K, Tachibana
+  M, et al. "Population pharmacokinetics of total and unbound valemetostat and platelet
+  dynamics in healthy volunteers and patients with non-Hodgkin lymphoma." CPT Pharmacometrics
+  Syst Pharmacol 2024, doi:10.1002/psp4.13201, PMC11494923). Valemetostat is an oral
+  EZH1/EZH2 dual inhibitor; the unbound metric was chosen over total exposure because
+  free drug is theoretically the moiety driving efficacy and toxicity (Fukae 2024
+  Discussion). Units: Document per-model via `covariateData[[AUCU_VALE]]$units`.'
+source_aliases:
+- alias: AUCU
+  note: '`AUCU` -- short NONMEM-style spelling for the same quantity.'
+  from: bullet
+example_models:
+- Fukae_2024_valemetostat_orr_central.R
+- Fukae_2024_valemetostat_orr_investigator.R
+- Fukae_2024_valemetostat_anemia.R
+- Fukae_2024_valemetostat_anc_decrease.R
+- Fukae_2024_valemetostat_plt_decrease.R
+- Fukae_2024_valemetostat_teae_grade3.R
+- Fukae_2024_valemetostat_dose_interruption.R
+- Fukae_2024_valemetostat_dose_reduction.R
+notes: 'Reference: enters centred and scaled as `(AUCU_VALE - 375) / 250`, where 375
+  ng*h/mL is the approximate population median (the Fukae 2024 reference patient''s
+  exposure, corresponding to the typical value at the approved 200 mg once-daily dose)
+  and 250 ng*h/mL is the approximate population standard deviation (the increment
+  every published odds ratio is expressed per). Observed distribution: 5th-95th percentile
+  184-887 ng*h/mL across the 102-patient R/R NHL safety analysis set; the exposure
+  categories used for the Figure 1 graphical check are low (midpoint 175, interval
+  0-350), medium (450, 350-550) and high (1075, 550-1600) ng*h/mL. Specific scope;
+  valemetostat-specific and tied to the once-daily steady-state 24 h dosing-interval
+  convention. Member of the `AUC_<DRUG>` family (`AUC_CARBO`, `AUC_GEM`, `AUC_RTV`,
+  `AUC_VERUB`, `AUC_BTP`, `AUC_LEN`, `AUC_IBRU`,...), with the **unboundness marked
+  in the stem** (`AUCU_` rather than `AUC_`) by the maintainers'' decision on 2026-08-28.
+  That choice deliberately leaves the plain `AUC_VALE` name free for a future total-valemetostat-exposure
+  extraction from the companion popPK paper, honouring the `AUC_EMPA` entry''s standing
+  instruction to register a parallel canonical rather than overload an existing one;
+  it also makes the free-vs-total distinction visible at every use site, the same
+  load-bearing distinction that separates `IGE_FREE` from `IGE` and `PRED_CMAX_FREE`
+  from a total-concentration metric. A consuming model must not mix the two: the Fukae
+  2024 coefficients are calibrated to unbound exposure and would be badly mis-scaled
+  if fed a total AUCss.'
+gloss: canonical for unbound valemetostat AUC over the 24 h dosing interval at steady
+  state
+section: Drug exposure metrics

@@ -1,0 +1,406 @@
+---
+title: "Amikacin against Mycobacterium abscessus in a hollow fiber model (Gibson 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Amikacin against Mycobacterium abscessus in a hollow fiber model (Gibson 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Gibson 2024 treated *Mycobacterium abscessus* ATCC 19977 (amikacin MIC
+8 ug/mL) with amikacin monotherapy for 14 days in a hollow fiber infection
+model (HFIM). Twelve arms covered continuous infusion and dosing every 12 h,
+every 24 h, three times weekly and once weekly, all with a 3 h half-life.
+Each arm was summarised by two endpoints:
+
+* **DeltaCFUmax**: the largest decrease in log10 CFU/mL against the untreated
+  control sampled on the same day. It is negative, and more negative means
+  more kill.
+* **DGR**: the day of growth recovery, when the count had rebounded by
+  1 log10 above its minimum. It marks the emergence of amikacin resistance.
+
+The paper regressed each endpoint on three PK/PD indices (%T>MIC, AUC24:MIC
+and Peak:MIC) with a sigmoid Emax model:
+
+$$\Delta CFU_{max} = y_0 - \frac{E_{max} x^h}{EC_{50}^h + x^h}, \qquad
+DGR = y_0 + \frac{E_{max} x^h}{EC_{50}^h + x^h}.$$
+
+%T>MIC fitted best (R^2 0.78 for DeltaCFUmax, 0.66 for DGR, EC50 36 %T>MIC
+for both). AUC24:MIC fitted worse (R^2 0.39 and 0.36). Peak:MIC did not
+converge for either endpoint. The four fitted curves are packaged as four
+algebraic models. Each takes its exposure as a covariate and has no ODE:
+
+| Model | Index (covariate) | Output | Figure |
+|---|---|---|---|
+| `Gibson_2024_amikacin_hfim_tmic_dcfumax` | %T>MIC (`FTMIC_AMIKACIN`) | `nadir_log_cfu_change` (log10 CFU/mL) | 3A |
+| `Gibson_2024_amikacin_hfim_aucmic_dcfumax` | AUC24:MIC (`AUC_AMIKACIN` / `mic`) | `nadir_log_cfu_change` (log10 CFU/mL) | 3B |
+| `Gibson_2024_amikacin_hfim_tmic_dgr` | %T>MIC (`FTMIC_AMIKACIN`) | `growth_recovery_day` (day) | 3D |
+| `Gibson_2024_amikacin_hfim_aucmic_dgr` | AUC24:MIC (`AUC_AMIKACIN` / `mic`) | `growth_recovery_day` (day) | 3E |
+
+The paper prints only the EC50 of the two %T>MIC fits, so the remaining
+parameters were digitised by the maintainers from the curves drawn in
+Figure 3. The checks below show that the digitised curves reproduce every R^2
+and AIC that the paper prints.
+
+```{r load-models}
+keys <- c("tmic_dcfumax", "aucmic_dcfumax", "tmic_dgr", "aucmic_dgr")
+mods <- lapply(setNames(keys, keys), function(k) {
+  rxode2::rxode2(readModelDb(paste0("Gibson_2024_amikacin_hfim_", k)))
+})
+mic <- 8
+```
+
+# Population
+
+There are no subjects. The "population" is the 12 treated HFIM arms of
+Table 1, each a single cartridge inoculated with 1e6 CFU/mL of
+*M. abscessus* ATCC 19977 in cation-adjusted Mueller-Hinton II broth.
+Amikacin was infused over 30-60 min (or continuously) to a target free Cmax
+of 12.6-149.6 ug/mL. These targets were chosen to approximate human pediatric
+doses of 3.5-40 mg/kg, and the 3 h half-life was set by the dilution pumps.
+Untreated controls ran alongside. The baseline amikacin resistance frequency
+was 1.9 x 10^-7 (Results).
+
+# Source trace
+
+| Element | Source location |
+|---|---|
+| Sigmoid Emax equations for DeltaCFUmax and DGR | Methods, PK-PD modeling, equations 1 and 2 |
+| EC50 = 36 %T>MIC (DeltaCFUmax and DGR) | Results, paragraph on the non-linear regression |
+| R^2 / AIC: 0.78 / 24.8, 0.66 / 44.1 (%T>MIC); 0.39 / 36.5, 0.36 / 51.9 (AUC24:MIC) | Results, same paragraph; Table S1 (AIC 24.2 and 36.3 for DeltaCFUmax) |
+| `e0`, `emax`, `hill` of the %T>MIC models | digitised from Figures 3A and 3D, with EC50 fixed at 36 |
+| `e0`, `emax`, `ec50`, `hill` of the AUC24:MIC models | digitised from Figures 3B and 3E |
+| MIC = 8 ug/mL (`mic`) | Results; Table 1 footnote d |
+| Per-arm %T>MIC, Peak:MIC, AUC24:MIC, DeltaCFUmax, DGR | Table 1 |
+| HFIM design: 3 h half-life, 30-60 min infusions, target Cmax | Methods, Hollow fiber infection model; Table 1 |
+
+# The Table 1 exposures follow from the HFIM design
+
+The packaged models take the index as an input, so a user needs to compute
+the index from a concentration profile the way the paper did. As a check of
+that recipe, the 12 HFIM profiles are rebuilt here from the design alone: a
+one-compartment system with a 3 h half-life, infused so that the steady-state
+end-of-infusion concentration equals the target Cmax. The three
+thrice-weekly doses fall on days 0, 2 and 4 of each week. PKNCA then computes
+the AUC and the time above the MIC over the second week (days 7-14).
+
+```{r hfim-design}
+tab1 <- tibble(
+  arm = 1:12,
+  freq = c("Continuous", rep("q12h", 4), rep("q24h", 4), "TIW", "TIW", "q7 days"),
+  cmax = c(15, 20.3, 22.3, 23.3, 50.5, 12.6, 40.1, 45.7, 52.5, 71.2, 149.6, 90),
+  tinf = c(NA, 0.5, 0.5, 1, 0.5, 0.5, 0.5, 0.5, 1, 0.5, 0.5, 0.5),
+  tmic = c(100, 36.2, 40, 44.7, 70, 9, 30.8, 33.2, 37.5, 17.7, 23.5, 6.5),
+  peakmic = c(1.9, 2.3, 2.5, 2.9, 5.6, 1.4, 4.5, 5.1, 6.6, 7.9, 16.7, 10),
+  aucmic = c(45, 21.8, 24, 26.5, 54, 7.2, 22.9, 26.1, 31.7, 18.1, 38.1, 7.4),
+  dcfumax = c(-4.58, -3.71, -4.03, -4.57, -3.40, -1.87, -2.11, -2.41, -3.21, -2.14, -2.83, -2.21),
+  dgr = c(6.2, 5.7, 7.5, 7.0, 6.4, 4.4, 2.7, 3.8, 4.6, 1.7, 5.1, 3.0)
+)
+
+hfim <- rxode2::rxode2({
+  kel <- log(2) / 3
+  d/dt(central) <- -kel * central
+  Cc <- central
+})
+kel <- log(2) / 3
+dose_times <- list(
+  q12h = seq(0, 324, by = 12), q24h = seq(0, 312, by = 24),
+  TIW = c(0, 48, 96, 168, 216, 264), "q7 days" = c(0, 168)
+)
+hfim_doses <- function(a) {
+  r <- tab1[a, ]
+  if (r$freq == "Continuous") {
+    # Start at the target concentration and replace what the pumps wash out.
+    return(data.frame(id = a, time = 0, amt = c(r$cmax, kel * r$cmax * 336),
+                      rate = c(0, kel * r$cmax), evid = 1, cmt = "central"))
+  }
+  tau <- c(q12h = 12, q24h = 24)[r$freq]
+  accum <- if (is.na(tau)) 1 else 1 - exp(-kel * tau)
+  rate <- r$cmax * kel * accum / (1 - exp(-kel * r$tinf))
+  data.frame(id = a, time = dose_times[[r$freq]], amt = rate * r$tinf,
+             rate = rate, evid = 1, cmt = "central")
+}
+ev <- bind_rows(
+  bind_rows(lapply(tab1$arm, hfim_doses)),
+  expand.grid(id = tab1$arm, time = seq(168, 336, by = 0.05)) |>
+    mutate(amt = 0, rate = 0, evid = 0, cmt = "central")
+) |>
+  arrange(id, time, desc(evid))
+sim <- rxode2::rxSolve(hfim, ev, returnType = "data.frame", addlKeepsCov = FALSE)
+conc <- sim |> filter(!is.na(Cc)) |> distinct(id, time, .keep_all = TRUE)
+stopifnot(all(is.finite(conc$Cc)))
+
+nca <- pk.nca(PKNCAdata(
+  PKNCAconc(conc, Cc ~ time | id),
+  intervals = data.frame(start = 168, end = 336, auclast = TRUE,
+                         time_above = TRUE, conc_above = mic)
+))
+nca_wide <- as.data.frame(nca) |>
+  select(id, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+# The paper's "1 hour Cmax" is the concentration 1 h after the start of a dose.
+peak <- conc |> filter(abs(time - 169) < 1e-6) |> select(id, c1h = Cc)
+idx <- tab1 |>
+  left_join(nca_wide, by = c(arm = "id")) |>
+  left_join(peak, by = c(arm = "id")) |>
+  mutate(
+    tmic_sim = 100 * time_above / 168,
+    aucmic_sim = auclast / 7 / mic,
+    peakmic_sim = c1h / mic
+  )
+```
+
+```{r hfim-check}
+idx |>
+  transmute(
+    Arm = arm, Frequency = freq, "Target Cmax (ug/mL)" = cmax,
+    "%T>MIC, Table 1" = tmic, "%T>MIC, rebuilt" = round(tmic_sim, 1),
+    "Peak:MIC, Table 1" = peakmic, "Peak:MIC, rebuilt" = round(peakmic_sim, 2),
+    "AUC24:MIC, Table 1" = aucmic, "AUC24:MIC, rebuilt" = round(aucmic_sim, 1)
+  ) |>
+  knitr::kable()
+
+# Deterministic on both sides, so the bounds are the rounding of Table 1
+# plus the small slack noted below for two rows.
+stopifnot(
+  all(abs(idx$tmic_sim - idx$tmic) < 0.6),
+  all(abs(idx$peakmic_sim - idx$peakmic) < 0.06),
+  all(abs(idx$aucmic_sim / idx$aucmic - 1)[idx$freq != "TIW"] < 0.005),
+  all(abs(idx$aucmic_sim / idx$aucmic - 1)[idx$freq == "TIW"] < 0.05)
+)
+```
+
+All %T>MIC values agree within 0.5 percentage points and all Peak:MIC
+values agree to the printed precision. Peak:MIC uses the concentration 1 h
+after the start of the dose (Table 1 "1 hour Cmax"), not the end-of-infusion
+target. AUC24:MIC agrees within 0.5% except for the two
+thrice-weekly arms. There the rebuilt values are about 3.5% lower than
+Table 1 (17.5 versus 18.1 and 36.7 versus 38.1), probably because of the
+paper's trapezoidal approximation from sampled concentrations. For the
+weekly schedules AUC24 is the AUC over the week divided by 7.
+
+# Exposure-response
+
+## The packaged models reproduce the paper's printed fit statistics
+
+Each model is evaluated at the 12 Table 1 indices and scored against the
+12 Table 1 endpoints. The statistics are computed as R does for a
+least-squares fit with four parameters (R^2 = 1 - RSS/TSS, and
+AIC = n log(2 pi) + n log(RSS/n) + n + 2 x 5), which is what
+`minpack.lm::nlsLM()` returns.
+
+```{r solve-helper}
+solve_at <- function(key, tmic = NULL, aucmic = NULL) {
+  n <- max(length(tmic), length(aucmic))
+  ev <- data.frame(id = seq_len(n), time = 0, evid = 0, amt = NA_real_)
+  if (grepl("^tmic", key)) ev$FTMIC_AMIKACIN <- tmic else ev$AUC_AMIKACIN <- aucmic * mic
+  out <- suppressMessages(rxode2::rxSolve(mods[[key]], ev, returnType = "data.frame"))
+  y <- if (grepl("dcfumax$", key)) out$nadir_log_cfu_change else out$growth_recovery_day
+  stopifnot(length(y) == n, all(is.finite(y)))
+  y
+}
+```
+
+```{r fit-stats}
+fit_stats <- function(key) {
+  y <- if (grepl("dcfumax$", key)) tab1$dcfumax else tab1$dgr
+  pred <- if (grepl("^tmic", key)) solve_at(key, tmic = tab1$tmic) else solve_at(key, aucmic = tab1$aucmic)
+  rss <- sum((y - pred)^2)
+  n <- length(y)
+  c(R2 = 1 - rss / sum((y - mean(y))^2),
+    AIC = n * log(2 * pi) + n * log(rss / n) + n + 2 * 5)
+}
+stats <- tibble(
+  key = keys,
+  figure = c("3A", "3B", "3D", "3E"),
+  R2_pub = c(0.78, 0.39, 0.66, 0.36),
+  AIC_text = c(24.8, 36.5, 44.1, 51.9),
+  AIC_S1 = c(24.2, 36.3, NA, NA)
+) |>
+  rowwise() |>
+  mutate(R2 = fit_stats(key)[["R2"]], AIC = fit_stats(key)[["AIC"]]) |>
+  ungroup()
+
+# Tight: the four parameters per model were digitised, and a wrong digit
+# moves R^2 by several hundredths and the AIC by about a unit.
+stopifnot(
+  all(abs(stats$R2 - stats$R2_pub) < 0.006),
+  all(abs(stats$AIC - coalesce(stats$AIC_S1, stats$AIC_text)) < 0.3)
+)
+stats |>
+  transmute(
+    Model = key, Figure = figure,
+    "R^2, packaged" = round(R2, 3), "R^2, Gibson 2024" = R2_pub,
+    "AIC, packaged" = round(AIC, 1), "AIC, Results" = AIC_text, "AIC, Table S1" = AIC_S1
+  ) |>
+  knitr::kable()
+```
+
+For DeltaCFUmax on %T>MIC the Results text prints AIC 24.8. Table S1 prints
+24.2, which is what the packaged curve gives. See the Errata.
+
+## The EC80 target
+
+The paper took the EC80 of the %T>MIC fit for DeltaCFUmax, "~40%T > MIC", as
+its probability-of-target-attainment target. For a sigmoid Emax model,
+EC80 = EC50 x 4^(1/h).
+
+```{r ec80}
+ini_est <- function(key, nm) {
+  ini <- mods[[key]]$iniDf
+  v <- ini$est[ini$name == nm]
+  stopifnot(length(v) == 1)
+  v
+}
+ec80 <- exp(ini_est("tmic_dcfumax", "lec50")) * 4^(1 / exp(ini_est("tmic_dcfumax", "lhill")))
+ec80
+stopifnot(ec80 > 39, ec80 < 43)
+```
+
+## Replicating Figure 3
+
+```{r fig3-data}
+curves <- bind_rows(
+  tibble(key = "tmic_dcfumax", x = seq(0, 100, by = 0.25)),
+  tibble(key = "aucmic_dcfumax", x = seq(0, 60, by = 0.25)),
+  tibble(key = "tmic_dgr", x = seq(0, 100, by = 0.25)),
+  tibble(key = "aucmic_dgr", x = seq(0, 60, by = 0.25))
+) |>
+  group_by(key) |>
+  mutate(y = if (grepl("^tmic", key[1])) solve_at(key[1], tmic = x) else solve_at(key[1], aucmic = x)) |>
+  ungroup()
+pts <- bind_rows(
+  tab1 |> transmute(key = "tmic_dcfumax", x = tmic, y = dcfumax),
+  tab1 |> transmute(key = "aucmic_dcfumax", x = aucmic, y = dcfumax),
+  tab1 |> transmute(key = "tmic_dgr", x = tmic, y = dgr),
+  tab1 |> transmute(key = "aucmic_dgr", x = aucmic, y = dgr)
+)
+lab <- c(
+  tmic_dcfumax = "3A: DeltaCFUmax vs %T>MIC", aucmic_dcfumax = "3B: DeltaCFUmax vs AUC24:MIC",
+  tmic_dgr = "3D: day of growth recovery vs %T>MIC", aucmic_dgr = "3E: day of growth recovery vs AUC24:MIC"
+)
+curves$key <- factor(curves$key, levels = keys)
+pts$key <- factor(pts$key, levels = keys)
+```
+
+```{r fig3, fig.height = 6.5, fig.cap = "Replicates Figure 3A, 3B, 3D and 3E of Gibson 2024: sigmoid Emax fits of the HFIM endpoints against the PK/PD indices. Points are the Table 1 data; lines are the packaged models."}
+ggplot(curves, aes(x, y)) +
+  geom_line() +
+  geom_point(data = pts, shape = 1) +
+  facet_wrap(~key, scales = "free", labeller = as_labeller(lab)) +
+  labs(x = "PK/PD index (%T>MIC or AUC24:MIC)",
+       y = "DeltaCFUmax (log10 CFU/mL) or day of growth recovery")
+```
+
+## The packaged curves against the drawn curves
+
+The parameters come from the curves drawn in Figure 3. As an independent
+check, the packaged models are compared with points read off those curves,
+away from the data markers. One pixel of the figure is 0.040 log10 CFU/mL
+(Figures 3A and 3B) or 0.065 day (Figures 3D and 3E) vertically, and 0.54
+%T>MIC or 0.32 AUC24:MIC horizontally. On the steep part of a curve a
+sub-pixel horizontal offset is a large vertical one, so each point's miss is
+measured in pixels along whichever axis is nearer the model curve (the
+vertical miss divided by the local slope gives the horizontal miss).
+
+```{r drawn-check}
+drawn <- bind_rows(
+  tibble(key = "tmic_dcfumax", x = c(5, 20, 30, 36, 40, 50, 80),
+         y = c(-2.187, -2.161, -2.472, -3.237, -3.753, -4.194, -4.274)),
+  tibble(key = "aucmic_dcfumax", x = c(5, 15, 20, 25, 40, 55),
+         y = c(-1.815, -1.855, -2.683, -3.427, -3.548, -3.548)),
+  tibble(key = "tmic_dgr", x = c(5, 25, 30, 36, 38, 40, 60, 90),
+         y = c(2.969, 2.991, 3.247, 5.022, 5.735, 6.192, 6.774, 6.774)),
+  tibble(key = "aucmic_dgr", x = c(5, 15, 20, 23, 30, 55),
+         y = c(3.010, 3.032, 3.707, 5.000, 5.677, 5.703))
+)
+model_at <- function(key, x) {
+  if (grepl("^tmic", key)) solve_at(key, tmic = x) else solve_at(key, aucmic = x)
+}
+px_y <- c(tmic_dcfumax = 1 / 24.8, aucmic_dcfumax = 1 / 24.8, tmic_dgr = 1 / 15.5, aucmic_dgr = 1 / 15.5)
+px_x <- c(tmic_dcfumax = 100 / 186, aucmic_dcfumax = 60 / 186.5, tmic_dgr = 100 / 186, aucmic_dgr = 60 / 186.5)
+drawn <- drawn |>
+  group_by(key) |>
+  mutate(
+    model = model_at(key[1], x),
+    slope = (model_at(key[1], x + 0.05) - model_at(key[1], x - 0.05)) / 0.1
+  ) |>
+  ungroup() |>
+  mutate(
+    diff = model - y,
+    miss_px = pmin(abs(diff) / px_y[key], abs(diff) / pmax(abs(slope), 1e-12) / px_x[key])
+  )
+# Within one and a half pixels of the drawn line everywhere, including the steep part.
+stopifnot(all(drawn$miss_px < 1.5))
+drawn |>
+  mutate(across(c(y, model, diff), ~ round(.x, 3)), miss_px = round(miss_px, 2)) |>
+  select(key, x, y, model, diff, miss_px) |>
+  rename(Model = key, "Index" = x, "Drawn curve" = y, "Packaged model" = model,
+         Difference = diff, "Miss (pixels)" = miss_px) |>
+  knitr::kable()
+```
+
+# Why there is no NCA of the models
+
+The packaged models map an exposure index to an endpoint and contain no
+pharmacokinetics, so there is nothing for PKNCA to act on in their output.
+PKNCA is used above to rebuild the Table 1 indices from the HFIM design, which
+is how a user would supply the covariates.
+
+# Assumptions and deviations
+
+* **Digitised parameters.** The paper prints only the EC50 of the two
+  %T>MIC fits (36 %T>MIC). The other parameters were digitised by the
+  maintainers from the curves drawn in Figure 3 (a 787 x 362 pixel raster):
+  every pixel column of each curve was traced, and the Methods equation was
+  fitted by least squares. For the %T>MIC curves EC50 was fixed at 36. Left
+  free, the same traces return 35.75 (3A) and 35.55 (3D), so the digitising is
+  accurate to about 1%. The Hill coefficients are the least certain values,
+  because they are set by a few pixel columns on the steep part of each curve.
+* **The drawn curves are not the least-squares optimum.** An unconstrained
+  refit of the Methods equation to the 12 Table 1 points gives a steeper
+  %T>MIC curve (h about 22) with R^2 0.82 and AIC 21.5, better than the
+  paper's 0.78 and 24.2-24.8. The packaged models follow the paper's drawn
+  curves, which reproduce the paper's printed statistics (above), not the
+  refit.
+* **No residual error or variability.** The paper reports R^2 and AIC only.
+  `addSd` is fixed at 0 and there are no etas; the models are for
+  typical-value prediction. The fits pool 12 HFIM arms of a single laboratory
+  strain.
+* **Absolute AUC plus `mic`.** Table 1 and Figure 3 report AUC24:MIC. The AUC
+  models take the absolute AUC24 (`AUC_AMIKACIN`, mg*h/L) and divide it by
+  `mic` = 8 ug/mL. %T>MIC is carried whole, in percent.
+* **The HFIM PK is not packaged.** It is a designed system (3 h half-life,
+  target Cmax), not a fitted model. It is reproduced inline above only to
+  check the index recipe.
+* **The clinical simulations are not packaged.** The paper's probability of
+  target attainment and toxicity simulations (Figures 4 and 5) used a
+  previously published pediatric amikacin population PK model (Alhadab 2018,
+  doi:10.1128/AAC.01781-17) with a 100% CV assumed where the source reported
+  none, and an ototoxicity function from Modongo 2015. Neither model is
+  re-estimated in this paper, and their parameters are not printed here.
+
+## Errata
+
+* **The DGR equation's x.** The Methods say "For DGR, x is days". Figure 3D-F
+  plots DGR against the PK/PD indices, and the Results quote an EC50 of
+  36 %T>MIC for DGR, so x is the PK/PD index, as for DeltaCFUmax.
+* **The AIC of the %T>MIC fit for DeltaCFUmax.** The Results give 24.8 and
+  Table S1 gives 24.2. The packaged curve gives 24.2. For AUC24:MIC the Results
+  give 36.5 and Table S1 36.3; the packaged curve gives 36.4.
+* **The DGR range for extended-interval dosing.** The Results give growth
+  recovery at "1.7-5.7 days with amikacin thrice weekly or once weekly", but
+  Table 1 lists 1.7, 5.1 and 3.0 days for those three arms. The 5.7 matches
+  a q12h arm. The models use Table 1.

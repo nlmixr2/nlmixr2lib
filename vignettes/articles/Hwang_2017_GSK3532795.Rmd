@@ -1,0 +1,319 @@
+---
+title: "GSK3532795 HIV-1 RNA exposure-response (Hwang 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{GSK3532795 HIV-1 RNA exposure-response (Hwang 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Hwang_2017_GSK3532795"))$reference`
+* Article: <https://doi.org/10.1093/cid/cix239>
+* Open-access full text: <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5848258/>
+
+Hwang et al. (2017) report the phase 2a dose-ranging study AI468002 of
+**GSK3532795** (formerly BMS-955176), a second-generation HIV-1 maturation
+inhibitor that blocks the protease cleavage between the capsid protein and
+spacer peptide 1 of Gag. The compound was never assigned an INN, so the
+development code is used for the model name.
+
+The study had three parts. Part A gave 5-120 mg once daily or placebo for 10
+days, fasted, to adults with HIV-1 subtype B; part B combined GSK3532795 with
+atazanavir with or without ritonavir for 28 days; part C gave 40 or 120 mg to
+adults with HIV-1 subtype C. Pharmacokinetics were characterised by
+noncompartmental analysis only. The one model the paper fits is a hyperbolic
+Emax exposure-response relationship on the part A data (Figure 8):
+
+$$ Y = E_0 - E_{max} \cdot \frac{C}{EC_{50} + C} $$
+
+where `Y` is each subject's **maximum** change from baseline in plasma log10
+HIV-1 RNA between baseline and study discharge on day 24, and `C` is the
+**observed** GSK3532795 plasma concentration 24 hours after the day-10 dose
+(C24, the steady-state trough). The fitted equation is printed on the panel of
+Figure 8:
+
+$$ Y = -0.417 - 1.334 \cdot \frac{C_{trough}}{227.429 + C_{trough}} $$
+
+Three properties shape the rest of this article.
+
+**There is no pharmacokinetic model.** The exposure enters as the covariate
+`CTROUGH`, supplied as data, so the model has no dose events and no ODE.
+
+**There is no Hill coefficient.** Methods call the model a "nonlinear,
+3-parameter sigmoid Emax equation", but the equation in Methods and the fitted
+equation on Figure 8 both have exactly three parameters (E0, Emax, EC50) and no
+exponent, so the model is hyperbolic.
+
+**The residual SD was derived from the figure.** The paper prints no standard
+errors and no residual variance. Figure 8 does draw the 5th and 95th
+percentiles of the prediction as dashed lines, and they run a constant distance
+from the fitted curve over the whole exposure range, which is what an additive
+normal residual produces. The maintainers digitised that band (below) and
+encoded the implied SD.
+
+```{r load-model}
+mod <- readModelDb("Hwang_2017_GSK3532795")
+
+# The model is static: no ODE states and no dose events. The event table is a
+# plain observation frame carrying the driving covariate, with
+# cmt = NA_character_ because there is no compartment to point at (the same
+# idiom as Marier_2011_cenicriviroc.Rmd).
+#
+# rxode2 warns "multi-subject simulation without 'omega'" on every solve: the
+# model has no random effects, so there is no omega to supply. Only that
+# message is muffled; any other warning propagates.
+solve_static <- function(mod, ctrough, ...) {
+  ev <- data.frame(
+    id = seq_along(ctrough),
+    CTROUGH = ctrough,
+    time = 0,
+    evid = 0,
+    amt = 0,
+    cmt = NA_character_
+  )
+  withCallingHandlers(
+    as.data.frame(rxode2::rxSolve(mod, events = ev, ...)),
+    warning = function(w) {
+      if (grepl("without.*'omega'", conditionMessage(w))) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+```
+
+# Population
+
+Part A (Table 1, Figure 2A, Figure 3) randomised 40 subjects 1:1:1:1 to 5, 10,
+20 or 40 mg once daily and then 4:1 within each group to GSK3532795 or placebo;
+the 80 and 120 mg groups were added by protocol amendment. The analysis set is
+48 subjects on GSK3532795 (8 per dose) and 12 on placebo, all of whom completed
+the study. Part A was 59 male and 1 female, 57 White, 1 Black and 2 of other
+race, with dose-group median ages of 31.5-43.5 years and mean baseline HIV-1 RNA
+of 3.7-4.0 log10 copies/mL. Entry required HIV-1 RNA of at least 5000 copies/mL
+and a CD4+ count of at least 200 cells/uL; subjects were treatment-naive or
+treatment-experienced but naive to protease and maturation inhibitors.
+GSK3532795 was given as an oral suspension after at least a 10-hour fast.
+
+```{r population}
+pop <- rxode2::rxode(mod)$population
+str(pop[c("species", "n_subjects", "disease_state", "endpoint")])
+```
+
+# Source trace
+
+| Parameter / equation | Value | Source location |
+|---|---|---|
+| `d_viral_load = e0 - emax * CTROUGH / (ec50 + CTROUGH)` | n/a | Methods, "Pharmacokinetics, Exposure-Response, and Statistical Analysis"; fitted equation on Figure 8 |
+| `e0` | -0.417 log10 copies/mL | Figure 8 equation |
+| `lemax` = log(1.334) | 1.334 log10 copies/mL below E0 | Figure 8 equation (printed as `-1.334 * Ctrough`) |
+| `lec50` = log(227.429) | 227.429 ng/mL | Figure 8 equation |
+| `addSd` | 0.57 log10 copies/mL | derived from the Figure 8 5th/95th percentile band; see below |
+| `CTROUGH` definition (observed C24 on day 10) | n/a | Methods; Figure 8 legend and x-axis |
+| cohort C24, Cmax, AUCtau | see below | Table 3 |
+| observed median maximum change per dose | see below | Figure 4B |
+
+# Structural verification
+
+These checks are algebraic identities of the encoding and are asserted at
+machine precision.
+
+```{r structural}
+chk <- solve_static(mod, c(0, 227.429, 1e9), returnType = "data.frame")
+pred <- chk$d_viral_load
+
+stopifnot(
+  # Placebo (CTROUGH = 0) returns E0.
+  isTRUE(all.equal(pred[1], -0.417, tolerance = 1e-12)),
+  # At CTROUGH = EC50 the drug term is exactly half of Emax.
+  isTRUE(all.equal(pred[2], -0.417 - 1.334 / 2, tolerance = 1e-12)),
+  # At saturating exposure the response tends to E0 - Emax = -1.751.
+  abs(pred[3] - (-0.417 - 1.334)) < 1e-6
+)
+round(pred, 4)
+```
+
+The saturating response, `r round(-0.417 - 1.334, 3)` log10 copies/mL, is the
+"predicted maximum decline in HIV-1 RNA from baseline [of] approximately 1.7
+log10 copies/mL" stated in Results.
+
+# Exposure: checking the Table 3 transcription
+
+There is no PK model, so there is no simulated concentration profile for PKNCA
+to analyse; the exposure is the model's input. The meaningful check on the
+exposure side is that the Table 3 values used below are transcribed correctly.
+The paper reports the power-model dose-proportionality slope for part A as
+0.914 for both Cmax and AUCtau, fitted to individual values. A log-log
+regression on the six cohort means reproduces it.
+
+```{r table3}
+tab3 <- tibble::tribble(
+  ~dose_mg, ~cmax, ~auctau, ~c24, ~c24_cv,
+  5, 170.8, 2720.2, 81.6, 23.1,
+  10, 337.4, 5168.6, 138.8, 34.1,
+  20, 705.1, 11751.8, 325.9, 19.4,
+  40, 1476.2, 22984.8, 713.1, 21.9,
+  80, 2466.4, 39341.1, 1150.4, 31.5,
+  120, 2809.7, 44182.4, 1289.0, 26.8
+)
+slope_auc <- unname(coef(lm(log(auctau) ~ log(dose_mg), data = tab3))[2])
+slope_cmax <- unname(coef(lm(log(cmax) ~ log(dose_mg), data = tab3))[2])
+
+# Deterministic arithmetic on transcribed values. The paper's slope is from
+# individual data, the check from cohort means, so allow 0.01; a mistyped
+# digit in any cohort moves the slope by more.
+stopifnot(abs(slope_auc - 0.914) < 0.01, abs(slope_cmax - 0.914) < 0.01)
+c(AUCtau = slope_auc, Cmax = slope_cmax)
+```
+
+# Reproducing Figure 4B: predicted vs observed maximum decline per dose
+
+Figure 4B prints the median of the maximum change in HIV-1 RNA for each part A
+group. The model evaluated at each group's Table 3 C24 should track those
+medians. Agreement is not exact: the observed values are medians of 8 (12 for
+placebo) subjects with a residual SD of about 0.57 log10 copies/mL, so their
+standard error is of the order of 0.25, and the model is evaluated at a cohort
+summary C24 rather than averaged over the individuals.
+
+```{r fig4b}
+fig4b <- tibble::tibble(
+  group = c("Placebo", "5 mg", "10 mg", "20 mg", "40 mg", "80 mg", "120 mg"),
+  c24 = c(0, tab3$c24),
+  observed = c(-0.38, -0.50, -0.98, -1.12, -1.70, -1.56, -1.65)
+)
+fig4b$predicted <- solve_static(mod, fig4b$c24)$d_viral_load
+fig4b$difference <- fig4b$predicted - fig4b$observed
+
+# Deterministic: a fixed curve at transcribed exposures, no RNG. A wrong sign
+# on Emax, a wrong EC50 or a variance-for-SD slip moves the whole set by far
+# more than these bounds; the largest single residue (0.27, at 5 and 40 mg) is
+# within one standard error of an 8-subject median.
+stopifnot(
+  median(abs(fig4b$difference)) < 0.15,
+  max(abs(fig4b$difference)) < 0.35
+)
+
+fig4b |>
+  dplyr::rename(
+    "Group" = group,
+    "Table 3 C24 (ng/mL)" = c24,
+    "Figure 4B median (log10 copies/mL)" = observed,
+    "Model (log10 copies/mL)" = predicted,
+    "Model - observed" = difference
+  ) |>
+  knitr::kable(digits = c(0, 1, 2, 3, 3))
+```
+
+# Residual SD from the Figure 8 prediction band
+
+The maintainers calibrated the Figure 8 axes on its tick marks (y: +1 to -3
+log10 copies/mL; x: 0 to 1500 ng/mL) and traced the solid and dashed curves
+column by column. The traced solid curve matches the printed equation to within
+0.04 log10 copies/mL (under one pixel) at every column checked, which validates
+the calibration.
+Over 0-1700 ng/mL the dashed lines sit a median 0.926 above and 0.951 below the
+solid curve, with no trend in exposure. Their mean half-width, 0.938, is the
+95th-percentile distance of an additive normal residual, so
+
+$$ \sigma = 0.938 / z_{0.95} = 0.938 / 1.645 = 0.570 . $$
+
+A stochastic simulation of the packaged model should therefore reproduce that
+band. The check below draws 200 subjects at each of five exposures and
+compares the residual SD with 0.57 and the pooled 5th-95th percentile
+half-width with 0.938.
+
+```{r band}
+rxode2::rxSetSeed(20170301)
+grid_c <- rep(c(0, 100, 300, 700, 1500), each = 200)
+sim <- solve_static(mod, grid_c)
+resid <- sim$sim - sim$d_viral_load
+resid_sd <- sd(resid)
+half_width <- unname(diff(quantile(resid, c(0.05, 0.95))) / 2)
+
+# The Monte Carlo SE of the SD from 1000 draws is about 0.013, so 0.08 is a
+# six-SE bound; encoding 0.57 as a variance (SD 0.755) fails it at once. The
+# tail half-width has about three times the Monte Carlo error and is reported
+# rather than asserted tightly.
+stopifnot(
+  abs(resid_sd - 0.57) < 0.08,
+  abs(half_width - 0.938) < 0.2
+)
+c(sd = resid_sd, half_width = half_width)
+```
+
+# Replicating Figure 8
+
+Replicates Figure 8 of Hwang 2017: the fitted exposure-response curve with its
+5th and 95th percentiles, computed from the packaged residual SD (the
+simulation in the previous section confirms that the stochastic model
+reproduces this band). The cohort C24 of each dose group (Table 3) is marked
+with the observed median maximum change from Figure 4B. The individual data
+points of the published figure are not reproduced.
+
+```{r fig8, fig.width = 7, fig.height = 4.5}
+add_sd <- rxode2::rxode(mod)$theta[["addSd"]]
+band <- data.frame(CTROUGH = seq(0, 1700, by = 10))
+band$pred <- solve_static(mod, band$CTROUGH)$d_viral_load
+band$lo <- band$pred - qnorm(0.95) * add_sd
+band$hi <- band$pred + qnorm(0.95) * add_sd
+fig4b$group <- factor(fig4b$group, levels = fig4b$group)
+
+ggplot(band, aes(CTROUGH)) +
+  geom_line(aes(y = pred)) +
+  geom_line(aes(y = lo), linetype = "dashed") +
+  geom_line(aes(y = hi), linetype = "dashed") +
+  geom_point(data = fig4b, aes(c24, observed, shape = group), size = 2.5) +
+  scale_shape_manual(values = c(5, 1, 3, 4, 2, 0, 8)) +
+  coord_cartesian(ylim = c(-3, 1)) +
+  labs(
+    x = "Day-10 C24 (ng/mL)",
+    y = "Maximum change from baseline in\nHIV-1 RNA (log10 copies/mL)",
+    shape = "Figure 4B median",
+    title = "Replicates Figure 8 of Hwang 2017"
+  ) +
+  theme_bw()
+```
+
+The curve flattens above about 500 ng/mL, where the model gives
+`r round(100 * 500 / (227.429 + 500))`% of Emax; this is the "apparent response
+plateau ... at GSK3532795 C24 >= 500 ng/mL" described in Results.
+
+# Assumptions and deviations
+
+* **Residual SD derived from the figure.** `addSd = 0.57` is not printed in the
+  paper. It is derived from the constant-width 5th/95th percentile band of
+  Figure 8, assuming that band is a normal prediction interval of an additive
+  residual. If the band also includes parameter uncertainty, or uses a
+  t-quantile (about 1.67 rather than 1.645 for roughly 60 observations), the
+  residual SD would be a few hundredths lower.
+* **No Hill coefficient.** The source text calls the model "sigmoid", but the
+  printed equations have no exponent and only three parameters, so the
+  hyperbolic form is encoded.
+* **Sign convention.** The printed equation carries the minus sign on Emax. The
+  model keeps it explicit so that `emax` is positive and can be estimated on
+  the log scale; the curve is identical.
+* **Endpoint.** The observation is each subject's maximum change (nadir) from
+  baseline up to day 24, not the change at a fixed day, because declines
+  continued after the last dose on day 10 (Figure 4A). It is encoded under the
+  library's change-from-baseline viral-load output `d_viral_load`.
+* **Scope of the fit.** Only part A (subtype B, fasted, monotherapy) entered
+  the exposure-response analysis. Parts B (with atazanavir with or without
+  ritonavir, fed, 28 days) and C (subtype C) are not described by this model.
+* **No PK layer and no PKNCA section.** The paper's pharmacokinetics are
+  noncompartmental only, so there is no structural PK model to simulate
+  exposure from. To simulate, supply the day-10 C24 directly; the Table 3
+  cohort values and their CVs are recorded in the `CTROUGH` covariate notes.
+* **No errata** were found for this article: the PubMed record (PMID 28369211)
+  lists no correction, and a Europe PMC search for corrections mentioning
+  GSK3532795 returns only one for a different paper (the in-vitro and clinical
+  resistance profile), checked 2026-12-25.

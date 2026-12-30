@@ -99,7 +99,7 @@ entry in `inst/modeldb/pharmacokinetics/Liu_2023_mAb_mouse_pbpk.R`.
 | `lclup` (`CLup`) | 0.24 L/h/L, fixed | Liu 2023 Materials and methods, "Individual fitting of antibody PK using the base PBPK model": "the parameter glossary and values are the same as in Shah and Betts except that the CLup value is set to 0.24 L/h/L" |
 | `lfcrn` (`FcRn`) | 4.98e-5 mol/L, fixed | Shah & Betts 2012 Table 6 (inherited unchanged; Liu 2023 reference 36) |
 | `lkdeg` (`Kdeg`) | 42.9 1/h, fixed | Shah & Betts 2012 Table 6 |
-| `lclnlf` (`C_LNLF`) | 9.1, fixed | Shah & Betts 2012 Table 6 |
+| `lf_lymph_node_flow` (`C_LNLF`) | 9.1, fixed | Shah & Betts 2012 Table 6 |
 | `lkon` (`Kon,FcRn`) | 8.06e7 1/M/h (mouse), fixed | Shah & Betts 2012 text p.73, mouse value |
 | `lkoff` (`Koff,FcRn`) | 6.55 1/h (mouse), fixed | Shah & Betts 2012 text p.73, mouse value |
 | `FR` = 0.715, `sigma_IS` = 0.2 | constants in `model()` | Shah & Betts 2012 text p.73 |

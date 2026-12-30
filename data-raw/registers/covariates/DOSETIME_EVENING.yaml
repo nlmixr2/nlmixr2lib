@@ -1,0 +1,53 @@
+names:
+- DOSETIME_EVENING
+type: binary
+scope: general
+units: (binary)
+description: 1 = the dose on this record was administered during the evening clock-time
+  window; 0 = the dose was administered outside it (morning or afternoon). A per-DOSE-RECORD
+  property of when the drug was taken, not a per-subject attribute and not a property
+  of when a sample was drawn. Use it when a source paper bins wall-clock dosing time
+  into windows and estimates a shift in an absorption parameter for one of those bins.
+  The exact window boundaries are paper-defined and MUST be recorded in `covariateData[[DOSETIME_EVENING]]$notes`,
+  because "evening" is not a standardised interval -- Cirincione 2018 defines it as
+  5:01 pm to 12:00 am, against a reference that pools morning (12:01 am to 11:00 am)
+  and afternoon (11:01 am to 5:00 pm).
+reference_category: '0 (dose administered outside the paper''s evening window). State
+  which windows the reference pools: a paper with a three-level dosing-time factor
+  that estimates only the evening level folds the other two into the reference, and
+  a reader cannot recover that from the column name.'
+source_aliases:
+- alias: AMPM
+  note: '`AMPM` -- the Cirincione 2018 `$INPUT` column, a three-level factor annotated
+    in the control stream as `1:12am-11am, 2:5pm-12am, 3:11am-5pm`. Decompose to `DOSETIME_EVENING
+    = as.integer(AMPM == 2)`, following the register''s standing rule that a multi-level
+    categorical is carried as binary indicators. The control stream also derives an
+    afternoon indicator (`QAMPM3`), but its effect is not evaluable in the final models
+    and is fixed to zero, so no `DOSETIME_AFTERNOON` column is minted here; add one
+    only when a paper actually estimates it.'
+  from: bullet
+example_models:
+- Cirincione_2018_apixaban.R
+- Cirincione_2018_apixaban_asian_subgroups.R
+- Kuchimanchi_2022_diroximelFumarate.R
+- Lalovic_2020_lemborexant.R
+- Krause_2023_daridorexant.R
+- Chen_2020_sodiumOxybate.R
+- Rabie_2020_abacavir.R
+notes: 'Promoted to `general` scope with the Kuchimanchi 2022 diroximel fumarate model,
+  the second independent paper to use the concept (Cirincione 2018 bins wall-clock
+  dosing time; Kuchimanchi 2022 flags the evening dose of a twice-daily schedule).
+  Record the paper''s own definition of ''evening'' per model. Three boundaries are
+  worth stating. First, this is **not** `TCLOCK`: `TCLOCK` is a continuous wall-clock
+  hour feeding a 24-hour periodic function evaluated at an OBSERVATION, whereas `DOSETIME_EVENING`
+  is a binary bin attached to a DOSE. A paper that resolves a continuous circadian
+  rhythm should use `TCLOCK`, not a coarser indicator. Second, it is not `PERIOD_ACTIVE`,
+  which records the light-dark phase of a nocturnal laboratory rodent''s dosing time;
+  species chronobiology inverts the mapping from clock time to behavioural phase,
+  so the two must not be pooled. Third, it is not a formulation, adherence or observed-dosing
+  indicator: the covariate says WHEN the dose was taken, not WHETHER it was taken
+  or WHAT was taken, so it is distinct from the `FORM_<drug>_<formulation>` family
+  and from the unobserved-dose indicators used in the adherence-adjustment models.'
+gloss: canonical for evening dose-administration-time indicator in a clinical chronopharmacokinetic
+  covariate model
+section: Occasion / period (IOV)

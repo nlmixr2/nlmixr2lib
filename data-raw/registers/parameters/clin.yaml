@@ -1,0 +1,8 @@
+names:
+- clin
+type: bare-pk
+role: Bare counterpart of `lclin`. Influx clearance from plasma central to a tissue
+  ECF compartment.
+example_models: Campagne_2019_cyclophosphamide_mouse.R
+gloss: canonical bare plasma-to-tissue influx clearance
+section: Bare structural PK parameters

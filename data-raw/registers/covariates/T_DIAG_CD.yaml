@@ -1,0 +1,31 @@
+names:
+- T_DIAG_CD
+type: continuous
+scope: general
+units: years
+description: Duration of Crohn's disease at study entry -- time elapsed since the
+  clinical diagnosis of Crohn's disease -- in years. Continuous and time-fixed. In
+  a model-based meta-analysis it is the study-arm mean (or median) disease duration
+  reported in the trial's baseline table, not a patient value.
+source_aliases:
+- alias: dur
+  note: '`dur` -- Yu 2022 deposited dataset (Supplementary DataSheet 1) and model
+    code.'
+  from: bullet
+example_models:
+- Yu_2022_crohns_dcrp_mbma.R
+- Yu_2022_crohns_dibdq_mbma.R
+- Mould_2026_infliximab_crpnorm.R
+notes: 'Reference: enters as a power covariate `(T_DIAG_CD / ref)^theta`. Reference
+  values observed: 9.317 years (Yu 2022 Delta CRP model) and 9.679 years (Yu 2022
+  Delta IBDQ model), each the arm mean of the model''s analysis-dataset sheet. Sibling
+  of `T_DIAG_DIAB` and `T_DIAG_CANCER` under the auto-approved `T_<event>` family.
+  Crohn''s-disease-specific in meaning, but `general` in scope because disease duration
+  carries the same definition in every Crohn''s disease model. Distinct from the Crohn''s
+  disease indicator `IBD_CD`, which records the diagnosis itself; a pooled ulcerative-colitis
+  cohort would need a separate `T_DIAG_UC`. Both founding exponents are steep, so
+  the reference value is load-bearing: in `Yu_2022_crohns_dibdq_mbma.R` a 1% change
+  in the reference moves the drug effect by about 9%, which is why each model states
+  the dataset mean it normalises by.'
+gloss: canonical for time since Crohn's disease diagnosis
+section: Disease / treatment history

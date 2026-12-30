@@ -1,0 +1,13 @@
+names:
+- lvar_pef
+- var_pef
+type: paper-named-param
+role: Subject-specific within-state variance sigma^2 ((L/min)^2) of PEF measurements
+  around the current latent state's mean; `sd_pef = sqrt(var_pef)` is passed to `PEF
+  ~ add(sd_pef)`. It is a model parameter with IIV and a dose effect, which is why
+  it is not encoded as the residual-error canonical `addSd`.
+example_models: Jakobsson_2026_velsecorat.R
+notes: Ratified by the maintainers 2026-11-20 (PMC13245144). Kept on the variance
+  scale because the source estimates and reports the log variance.
+gloss: canonical log-transformed within-state PEF variance of a hidden Markov model
+section: Paper-named mechanistic parameters

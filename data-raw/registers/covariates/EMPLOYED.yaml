@@ -1,0 +1,21 @@
+names:
+- EMPLOYED
+type: binary
+scope: general
+units: (binary)
+description: 1 = the participant reported being employed at baseline, 0 = not employed.
+  Subject-level, time-fixed socio-economic flag.
+reference_category: 0 (not employed).
+source_aliases:
+- alias: Employment
+  note: '`Employment` -- Lohmer 2026 Table 1 (''Employment: Yes'') and Table 2 row
+    ''theta alpha, employment''.'
+  from: bullet
+example_models: Lohmer_2026_buprenorphine_opioidUse.R
+notes: 'General scope: employment status is a standard social-determinant covariate
+  in substance-use-disorder and psychiatric exposure-response analyses. Record in
+  each model whether part-time or student status counts as employed when the source
+  defines it; Lohmer 2026 does not. Missing values (5.3% of Lohmer 2026 Study 1) are
+  not imputed by the model.'
+gloss: canonical for employed-at-baseline indicator
+section: Lifestyle / medical history

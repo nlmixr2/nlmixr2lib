@@ -1,0 +1,369 @@
+---
+title: "Dabigatran etexilate (Ollier 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dabigatran etexilate (Ollier 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+```
+
+```{r libraries, message = FALSE}
+library(nlmixr2lib)
+library(rxode2)
+library(PKNCA)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+This article validates the packaged model `Ollier_2015_dabigatran`, a
+one-compartment population PK/PD model for oral dabigatran etexilate (DE) in
+healthy male volunteers, built from Ollier E, Hodin S, Basset T, Accassat S,
+Bertoletti L, Mismetti P, Delavenne X. *In vitro and in vivo evaluation of
+drug-drug interaction between dabigatran and proton pump inhibitors.* Fundam
+Clin Pharmacol. 2015;29(6):604-614.
+[doi:10.1111/fcp.12154](https://doi.org/10.1111/fcp.12154).
+
+The structural model (Methods, p. 607) is a single inverse-Gaussian absorption
+input feeding a one-compartment disposition, with a linear direct-effect
+relationship between dabigatran plasma concentration and the Hemoclot
+plasma-diluted thrombin time (dTT). Dabigatran's oral absorption is strongly
+variable: the authors used a between-subject model mixture (BSMM) with
+interoccasion variability to cluster each PK profile (subject by treatment
+period) into a *normal-absorption* class or a *poor-absorption* class, the two
+sharing all parameters except the bioavailability `F`. Proton pump inhibitor
+(rabeprazole, omeprazole) coadministration and every clinical covariate tested
+were non-significant and are not in the final model.
+
+```{r build-model}
+mod <- readModelDb("Ollier_2015_dabigatran")()
+mod
+```
+
+# Population
+
+The in vivo study (Methods, "In vivo study") was a single-centre, randomised,
+open-label study with an incomplete Latin-square design. Nine healthy male
+Caucasian volunteers (median age 23 years, range 19-30; median weight 73 kg,
+range 60-83; median height 184 cm) each received a single 150 mg oral dose of
+DE (Pradaxa) on three treatment periods -- DE alone, DE + rabeprazole 20 mg/day
+for 5 days, and DE + omeprazole 20 mg/day for 5 days -- in randomised sequence,
+separated by a washout of at least 6 days, giving 27 PK/PD profiles. Blood was
+sampled at 0, 0.25, 0.5, 1, 1.5, 2, 3, 6, 8, 10 and 23.5 h after each DE dose.
+Dabigatran plasma concentration was measured by LC-MS/MS (lower limit of
+quantification 2 ug/L) and the anticoagulant effect by the Hemoclot
+plasma-diluted thrombin time.
+
+```{r population}
+mod$meta$population
+```
+
+# Source trace
+
+Every structural equation and every `ini()` value, traced to its location in
+the paper. Parameter estimates are from Table II (p. 610); the structural
+equations are the system on p. 607.
+
+```{r source-trace, echo = FALSE}
+trace <- tibble::tribble(
+  ~Quantity,                               ~Value,       ~Source,
+  "Inverse-Gaussian input IG(t)",          "structural", "Methods eq., p. 607",
+  "One-compartment disposition dA/dt",     "structural", "Methods eq., p. 607",
+  "Linear PD: E = E0 + EDIR * C",          "structural", "Methods eq., p. 607",
+  "FN (normal-absorption bioavailability)","0.0565",     "Table II (10% RSE)",
+  "FL (poor-absorption bioavailability)",  "0.0114",     "Table II (6% RSE)",
+  "MAT (mean absorption time, h)",         "1.04",       "Table II (8% RSE)",
+  "CV (dispersion of absorption time)",    "0.329",      "Table II (4% RSE)",
+  "V (volume of distribution, L)",         "69.5",       "Table II (6% RSE)",
+  "Cl (clearance, L/h)",                   "13.7",       "Table II (10% RSE)",
+  "E0 (baseline dTT, s)",                  "33.1",       "Table II (<1% RSE)",
+  "EDIR (slope, s per ng/mL)",             "0.115",      "Table II (3% RSE)",
+  "IIV Cl",                                "0.156",      "Table II interpatient",
+  "IIV EDIR",                              "0.07",       "Table II interpatient",
+  "IOV FN (generalised-logit scale)",      "0.578",      "Table II interoccasion",
+  "IOV MAT (log scale)",                   "0.25",       "Table II interoccasion",
+  "Residual PK additive (ng/mL)",          "2.09",       "Table II (11% RSE)",
+  "Residual PK proportional",              "0.105",      "Table II (7% RSE)",
+  "Residual PD proportional",              "0.0227",     "Table II (4% RSE)",
+  "Poor-absorption class fraction",        "0.30",       "Results p. 609"
+)
+knitr::kable(trace, caption = "Source trace for the Ollier 2015 dabigatran model.")
+```
+
+The bioavailabilities are reported for a *generalised logit-normal*
+distribution (Mead 1965): the normal class spans 2-100% and the poor class
+0-2%. The packaged model therefore encodes `FN = 0.02 + 0.98 * expit(.)` and
+holds `FL` at its typical value 0.0114 (it carries no random effect). The
+typical values back-transform to the Discussion's stated bioavailabilities of
+5.65% (normal) and 1.14% (poor).
+
+# Virtual cohort
+
+Each subject contributes three occasions (treatment periods), matching the
+study. Because PPI coadministration had no retained effect, all three occasions
+are structurally identical single 150 mg DE doses; they differ only through the
+interoccasion random effects and the per-occasion mixture class. The
+poor-absorption class indicator `MIX_LOW_BIOAVAILABILITY` is drawn per occasion
+from a Bernoulli distribution with the paper's 30% poor-absorption fraction.
+The occasions are laid out 7 days apart so each 0-24 h window is clean.
+
+```{r cohort}
+rxode2::rxSetSeed(12345)
+set.seed(12345)
+
+n_sub <- 200L
+n_occ <- 3L
+dose_times <- (seq_len(n_occ) - 1L) * 168 # 7-day washout between periods
+samp <- c(0, 0.25, 0.5, 1, 1.5, 2, 3, 6, 8, 10, 23.5) # Methods sampling schedule
+
+# Observations carry dvid = 1 (the first endpoint, Cc); rxode2 returns both the
+# Cc and the dTT predictions at every observation row. Observing the ODE state
+# directly is rejected by this two-endpoint model, and naming the observable as
+# a compartment would inject a slot, so dvid is the clean way to mark a row.
+make_obs <- function(id, mix) {
+  do.call(bind_rows, lapply(seq_len(n_occ), function(k) {
+    tibble(
+      id = id, time = dose_times[k] + samp, evid = 0L, amt = 0,
+      cmt = NA_character_, dvid = 1L, OCC = k, MIX_LOW_BIOAVAILABILITY = mix[k]
+    )
+  }))
+}
+
+make_subject <- function(id) {
+  mix <- stats::rbinom(n_occ, 1L, 0.30) # per-occasion poor-absorption draw
+  doses <- tibble(
+    id = id, time = dose_times, evid = 1L, amt = 150, cmt = "depot",
+    dvid = NA_integer_, OCC = seq_len(n_occ), MIX_LOW_BIOAVAILABILITY = mix
+  )
+  bind_rows(doses, make_obs(id, mix)) |> arrange(time, desc(evid))
+}
+
+events <- do.call(bind_rows, lapply(seq_len(n_sub), make_subject))
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+
+# Realised per-occasion class frequency (target 0.30).
+events |>
+  filter(evid == 1L) |>
+  summarise(poor_fraction = mean(MIX_LOW_BIOAVAILABILITY)) |>
+  knitr::kable(digits = 3, caption = "Realised poor-absorption fraction (target 0.30).")
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = "MIX_LOW_BIOAVAILABILITY",
+  returnType = "data.frame"
+)
+
+# Each subject has three occasions, so rxode2 draws the inter-occasion effects
+# per subject and occasion.
+nlmixr2lib:::assertDrawsPerLevel(sim, eta = "etaiov_logitfdepot_normabs", by = "OCC")
+nlmixr2lib:::assertDrawsPerLevel(sim, eta = "etaiov_lmat_invgauss", by = "OCC")
+
+sim <- sim |>
+  mutate(
+    tad = time - (as.integer(as.character(OCC)) - 1L) * 168,
+    class = ifelse(MIX_LOW_BIOAVAILABILITY == 1, "poor absorption", "normal absorption")
+  )
+```
+
+A deterministic typical-value solve (`zeroRe`) for a normal-absorption profile:
+
+```{r simulate-typical}
+typ_events <- events |>
+  filter(id == 1L) |>
+  mutate(MIX_LOW_BIOAVAILABILITY = 0L)
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = typ_events,
+  returnType = "data.frame"
+) |>
+  mutate(occ_i = as.integer(as.character(OCC)), tad = time - (occ_i - 1L) * 168) |>
+  filter(occ_i == 1L, tad >= 0, tad <= 23.5)
+```
+
+# Replicate published figures
+
+## Figure 2 / Figure 4 (left): normal-absorption profile
+
+The typical normal-absorption concentration peaks near 2 h at about 100 ng/mL
+and the diluted thrombin time rises from its 33 s baseline to about 44 s,
+matching the "Dabigatran alone" panel of Figure 2 and the normal-absorption
+column of Figure 4.
+
+```{r fig-typical}
+sim_typ_long <- sim_typ |>
+  select(tad, Cc, dTT) |>
+  pivot_longer(c(Cc, dTT), names_to = "endpoint", values_to = "value") |>
+  mutate(endpoint = recode(endpoint,
+    Cc = "Dabigatran (ng/mL)", dTT = "Diluted thrombin time (s)"
+  ))
+
+ggplot(sim_typ_long, aes(tad, value)) +
+  geom_line(colour = "#1f78b4", linewidth = 1) +
+  facet_wrap(~endpoint, scales = "free_y") +
+  labs(x = "Time after dose (h)", y = NULL) +
+  theme_bw()
+```
+
+## Figure 4: VPC by absorption class
+
+Median and 90% simulation interval of the stochastic cohort, split by the
+realised absorption class, mirroring Figure 4 (normal absorption, left; poor
+absorption, right). The poor-absorption class is far lower, as the paper
+describes.
+
+```{r fig-vpc, fig.height = 6}
+vpc <- sim |>
+  filter(tad >= 0, tad <= 23.5) |>
+  select(class, tad, Cc, dTT) |>
+  pivot_longer(c(Cc, dTT), names_to = "endpoint", values_to = "value") |>
+  mutate(endpoint = recode(endpoint,
+    Cc = "Dabigatran (ng/mL)", dTT = "Diluted thrombin time (s)"
+  )) |>
+  group_by(class, endpoint, tad) |>
+  summarise(
+    med = median(value),
+    lo = quantile(value, 0.05),
+    hi = quantile(value, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc, aes(tad, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25, fill = "#1f78b4") +
+  geom_line(colour = "#1f78b4", linewidth = 0.9) +
+  facet_grid(endpoint ~ class, scales = "free_y") +
+  labs(x = "Time after dose (h)", y = NULL,
+       caption = "Median and 90% interval; compare Figure 4 of Ollier 2015.") +
+  theme_bw()
+```
+
+# NCA validation (PKNCA)
+
+The paper does not report a non-compartmental analysis table, so there is no
+published Cmax/Tmax/AUC to tabulate against (the comparison below is therefore
+a structural self-consistency check, not a reproduction of a printed table).
+We compute per-profile NCA on the simulated concentrations and compare the two
+absorption classes. Because the classes differ only in bioavailability, the
+exposure ratio between them should track the ratio of the typical
+bioavailabilities, `0.0114 / 0.0565 = 0.202`.
+
+```{r pknca}
+conc_data <- sim |>
+  mutate(profile = paste(id, OCC, sep = "_")) |>
+  filter(tad >= 0, tad <= 23.5) |>
+  filter(!is.na(Cc)) |>
+  distinct(profile, tad, .keep_all = TRUE) |>
+  select(profile, class, time = tad, conc = Cc)
+
+# Defensive time-zero record per profile (the grid already starts at 0).
+conc_data <- conc_data |>
+  group_by(profile) |>
+  arrange(time, .by_group = TRUE) |>
+  ungroup()
+
+o_conc <- PKNCA::PKNCAconc(conc_data, conc ~ time | profile)
+d_intervals <- data.frame(start = 0, end = 23.5, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+o_data <- PKNCA::PKNCAdata(o_conc, intervals = d_intervals)
+res <- suppressWarnings(PKNCA::pk.nca(o_data))
+
+nca <- as.data.frame(res$result) |>
+  left_join(distinct(conc_data, profile, class), by = c("profile" = "profile")) |>
+  select(profile, class, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+nca_summary <- nca |>
+  group_by(class) |>
+  summarise(
+    n = n(),
+    median_cmax = median(cmax),
+    median_tmax = median(tmax),
+    median_auclast = median(auclast),
+    .groups = "drop"
+  )
+
+nca_summary |>
+  rename(
+    "Absorption class" = class,
+    "N profiles" = n,
+    "Median Cmax (ng/mL)" = median_cmax,
+    "Median Tmax (h)" = median_tmax,
+    "Median AUClast (ng*h/mL)" = median_auclast
+  ) |>
+  knitr::kable(digits = 2, caption = "Simulated NCA by absorption class.")
+```
+
+```{r pknca-checks}
+auc_normal <- nca_summary$median_auclast[nca_summary$class == "normal absorption"]
+auc_poor <- nca_summary$median_auclast[nca_summary$class == "poor absorption"]
+cmax_normal <- nca_summary$median_cmax[nca_summary$class == "normal absorption"]
+
+# Structural checks (robust to which profiles land in the tails):
+stopifnot(
+  # Normal-absorption typical Cmax is in the observed Figure 2 / Figure 4 range
+  # (roughly 70-130 ng/mL across the three treatment arms).
+  cmax_normal > 60, cmax_normal < 140,
+  # The exposure ratio between the two classes tracks the bioavailability ratio
+  # 0.0114 / 0.0565 = 0.202; a mis-transcribed F moves this immediately.
+  abs(auc_poor / auc_normal - 0.202) < 0.08
+)
+```
+
+```{r typical-checks}
+# The deterministic typical normal-absorption solve pins the structural values.
+cmax_typ <- max(sim_typ$Cc)
+dtt_base <- sim_typ$dTT[sim_typ$tad == 0]
+dtt_peak <- max(sim_typ$dTT)
+stopifnot(
+  # Normal-class peak concentration near the omeprazole arm of Figure 2.
+  cmax_typ > 80, cmax_typ < 120,
+  # Baseline diluted thrombin time is E0 = 33.1 s exactly.
+  abs(dtt_base - 33.1) < 0.01,
+  # Peak dTT in the Figure 4 normal-group range (~44 s).
+  dtt_peak > 42, dtt_peak < 47
+)
+```
+
+# Assumptions and deviations
+
+- **Generalised logit-normal bioavailability.** The paper bounds the
+  normal-absorption bioavailability `FN` to 2-100% and the poor-absorption
+  `FL` to 0-2% via a generalised logit-normal distribution. The model encodes
+  `FN = 0.02 + 0.98 * expit(logitfdepot_normabs + eta)` with the 57.8%
+  interoccasion variability on the generalised-logit scale, and holds `FL` at
+  its typical value 0.0114 (which carries no random effect, so the bound is
+  never active).
+- **Mixture class as a per-occasion covariate.** The BSMM assigns each PK
+  profile (subject by treatment period) to the normal- or poor-absorption class
+  from its posterior probability; 30% of profiles are poor-absorption. The
+  packaged model exposes this as the binary covariate
+  `MIX_LOW_BIOAVAILABILITY` (1 = poor absorption), drawn here per occasion from
+  `Bernoulli(0.30)`. For a typical-value simulation set it to 0.
+- **Disposition priors.** With no intravenous data, the authors estimated `V`
+  and `Cl` under lognormal priors from literature IV data (Weiss 2012 / Blech
+  2008). The packaged model uses the final posterior estimates from Table II;
+  `V` and `CV` and the poor-class `FL` are held fixed because Table II reports
+  no interindividual or interoccasion variability for them.
+- **No published NCA table.** The paper reports mean concentration profiles
+  (Figure 2) and VPCs (Figure 4) but no NCA parameter table, so the NCA section
+  is a structural self-consistency check (normal-class Cmax in the observed
+  range, poor/normal exposure ratio tracking the bioavailability ratio) rather
+  than a reproduction of printed values.
+- **Proton pump inhibitors and clinical covariates.** PPI coadministration and
+  every continuous and categorical covariate tested (weight, BMI, creatinine
+  clearance, gastrin, sequence, occasion) were non-significant and are not in
+  the final model; they are recorded in the model's `covariatesDataExcluded`
+  for provenance.
+```

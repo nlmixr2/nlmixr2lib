@@ -1,0 +1,27 @@
+names:
+- DOSE_FUROSEMIDE_MGD
+type: continuous
+scope: general
+units: mg/day
+description: Patient's own total daily dose of concomitant furosemide (mg), summed
+  across the day's administrations and NOT normalised by body weight. Per-record covariate;
+  constant while the regimen is stable and updated when the prescriber alters the
+  daily dose. Used as a continuous driver of a saturable comedication effect, in contrast
+  to the binary `CONMED_FUROSEMIDE` indicator.
+source_aliases:
+- alias: frusemide
+  note: '`frusemide` -- former British Approved Name for the same drug; treat as identical.'
+  from: bullet
+example_models: Heming_2011_acetazolamide.R
+notes: 'Reference: in the founding model it drives a saturable fractional reduction
+  of a turnover rate, `kout = TV(kout) * [1 - DOSE_FUROSEMIDE_MGD / (DOSE_FUROSEMIDE_MGD
+  + Fur50)]`, so a dose of 0 (no furosemide) leaves `kout` unchanged. Must be non-negative.
+  Member of the auto-approved `DOSE_<DRUG>_<UNITS>` family, spelled out per the naming
+  ruling for new covariates. Distinct from `CONMED_FUROSEMIDE`, the binary furosemide-coadministration
+  indicator: use this continuous column when the source paper''s effect saturates
+  in the furosemide DOSE (as Heming 2011 does), and the binary indicator when the
+  paper fits only a present/absent contrast. The two may coexist on the same subject.
+  Distinct from the event column `amt`, which carries an administration of the modelled
+  drug, not a comedication dose.'
+gloss: canonical for total daily furosemide dose
+section: Drug exposure metrics

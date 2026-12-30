@@ -38,6 +38,8 @@ Hamuro_2017_DMD_6MWT <- function() {
     )
   )
 
+  paper_specific_parameters <- c("intercept")
+
   population <- list(
     species = "human",
     n_subjects = 88L,

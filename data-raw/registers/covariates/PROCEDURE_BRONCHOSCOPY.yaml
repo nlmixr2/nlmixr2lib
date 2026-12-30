@@ -1,0 +1,18 @@
+names:
+- PROCEDURE_BRONCHOSCOPY
+type: binary
+scope: general
+units: (binary)
+description: 1 = the subject is a patient sedated for a bronchoscopy; 0 = otherwise.
+  Time-fixed per subject. Member of the `PROCEDURE_<procedure>` family (see `PROCEDURE_COLONOSCOPY`).
+reference_category: 0 (not a bronchoscopy patient; with every other `PROCEDURE_<procedure>`
+  indicator also 0, the model's reference population)
+source_aliases:
+- alias: PTI2
+  note: '`PTI2` -- Zhou 2021 (Clin Transl Sci 14:1554) Figure S1 ''IF (STDY.EQ.18)
+    PTI2 = 1'' (study code 18 is the bronchoscopy study CNS7056-008).'
+  from: bullet
+example_models: Zhou_2021_remimazolam_moaas.R
+notes: General scope with its family sibling `PROCEDURE_COLONOSCOPY`.
+gloss: canonical for procedural-sedation patient undergoing bronchoscopy indicator
+section: Surgical history / disease state

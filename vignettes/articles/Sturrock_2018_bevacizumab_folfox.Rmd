@@ -1,0 +1,541 @@
+---
+title: "Bevacizumab + FOLFOX scheduling in colorectal-cancer xenografts (Sturrock 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bevacizumab + FOLFOX scheduling in colorectal-cancer xenografts (Sturrock 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Sturrock_2018_bevacizumab_folfox_ts1"))$reference`
+* Article: <https://doi.org/10.1038/s41598-018-29318-5> (open access; Sci Rep 2018;8:11182)
+* Author Correction: <https://doi.org/10.1038/s41598-018-31456-9> (authorship note only)
+* Upstream model: Argyri et al. 2016, <https://doi.org/10.1186/s13062-016-0114-9> (open access)
+
+Sturrock et al. extended the Hahnfeldt / Argyri vascular tumour growth model
+to a combination of bevacizumab (bvz) and FOLFOX chemotherapy and fitted it to
+HCT116 colorectal-cancer xenografts. The model has two tumour states and two
+two-compartment PK systems:
+
+* `tumor_size` (V, mm^3) grows in a Gompertzian manner towards the carrying
+  capacity `carrying_capacity` (K, mm^3), both measured above a prevascular
+  volume V\*;
+* K is lost at rate lambda2, recruited by the tumour through angiogenic
+  stimulation that bevacizumab suppresses, and pruned by endogenous inhibition
+  proportional to V^(2/3);
+* FOLFOX kills tumour volume at a rate proportional to its plasma
+  concentration and to a switch-like (Hill) function of K -- the "threshold"
+  chemotherapy model, which Bayesian model selection preferred over the
+  "continuous" power-law model in both experiments;
+* both drugs follow linear two-compartment PK with a 30-minute infusion.
+
+The paper fitted the model (ABC-SMC) separately to two xenograft experiments,
+so the library carries two models with the same structure:
+
+| Model | Experiment | Parameters |
+|---|---|---|
+| `Sturrock_2018_bevacizumab_folfox_ts1` | Treatment Schedule 1 (bvz 24 h before FOLFOX), 45 days | Figure 4 caption |
+| `Sturrock_2018_bevacizumab_folfox_ts2` | Treatment Schedule 2 (FOLFOX 24 h before bvz), 56 days | Figure 5 caption |
+
+Both are deterministic: the fit was to mean tumour volumes and no
+inter-animal variability or residual error was estimated.
+
+# Population
+
+BALB/c nu/nu mice were implanted subcutaneously with 2 x 10^6 HCT116-luc
+colorectal-cancer cells, and tumours grew to about 200 mm^3 before treatment.
+Cohorts of 12 received vehicle, bevacizumab 10 mg/kg IP once a week, FOLFOX
+(folinic acid 13.4 mg/kg, 5-FU 40 mg/kg, oxaliplatin 2.4 mg/kg; 56 mg/kg in
+total) IP once a week, or the combination, for 4 weeks (Methods, "CRC
+Xenograft Model"). In the TS1 experiment 6 mice remained at day 45; in the TS2
+experiment treatment could not begin until day 37, only 3 rounds were given,
+and 12 mice remained at day 56. Each model was fitted to the vehicle,
+bevacizumab and FOLFOX monotherapy arms jointly. The combination arms are
+model predictions.
+
+```{r population}
+str(readModelDb("Sturrock_2018_bevacizumab_folfox_ts1")()$population)
+```
+
+# Source trace
+
+| Equation / parameter | TS1 value | TS2 value | Source location |
+|---|---|---|---|
+| `d/dt(tumor_size)` | n/a | n/a | Eq. 5 with the threshold function of Eq. 8 |
+| `d/dt(carrying_capacity)` | n/a | n/a | Eq. 6, with the stimulation numerator of Argyri 2016 Eqs. 5-6 (see Assumptions) |
+| two-compartment PK ODEs | n/a | n/a | equivalent to the closed-form infusion solution I_i(t) in Methods |
+| `p` (lambda1) | 0.17 | 0.085 | Fig. 4 / Fig. 5 caption |
+| `kloss_cap` (lambda2) | 1.51e-3 | 2.51e-3 | Fig. 4 / Fig. 5 caption |
+| `kstim_cap` (c) | 0.063 | 0.60 | Fig. 4 / Fig. 5 caption |
+| `alpha_stim` (alpha) | 3.86e-3 | 5.59e-3 | Fig. 4 / Fig. 5 caption |
+| `kinh_cap` (d) | 0.29 | 0.80 | Fig. 4 / Fig. 5 caption |
+| `beta_vasc` (beta), fixed | 1 | 1 | Table 1 |
+| `pow_vasc` (p), fixed | 0 | 0 | Table 1 |
+| `tumor_prevasc` (V\*), fixed | 0.52 | 0.52 | Argyri 2016 Methods (1 mm diameter sphere); not printed by Sturrock 2018 |
+| `k0_ratio`, fixed | 5 | 5 | Fig. 4 / Fig. 5 caption, K(0) = 5 V(0) |
+| `kkill_folfox` (KF) | 0.94 | 1.65 | Fig. 4 / Fig. 5 caption |
+| `cap50_folfox` (alpha2) | 188.37 | 720.8 | Fig. 4 / Fig. 5 caption |
+| `hill` (p1) | 19.56 | 12.24 | Fig. 4 / Fig. 5 caption |
+| `lvc` (Vc), fixed | log(7.975) | log(7.975) | Table 1 |
+| `lk12_bevacizumab` (Bk12) | log(0.068) | log(0.45) | Fig. 4 / Fig. 5 caption |
+| `lk21_bevacizumab` (Bk21) | log(0.18) | log(0.008) | Fig. 4 / Fig. 5 caption |
+| `lkel_bevacizumab` (Bke) | log(0.78) | log(0.78) | Fig. 4 / Fig. 5 caption |
+| `lk12_folfox` (Fk12) | log(0.04) | log(0.05) | Fig. 4 / Fig. 5 caption |
+| `lk21_folfox` (Fk21) | log(0.88) | log(0.22) | Fig. 4 / Fig. 5 caption |
+| `lkel_folfox` (Fke) | log(0.83) | log(0.50) | Fig. 4 / Fig. 5 caption |
+| dose per animal | 0.25 mg bvz, 1.4 mg FOLFOX | same | Table 1 dosages D1 = 10, D2 = 56 (mg/kg) times w = 0.025 kg |
+| infusion duration | 1/48 day | 1/48 day | Table 1, T |
+
+# Simulation helpers
+
+The initial condition `TUM_VOL` applies at simulation time 0, so each
+experiment is simulated on a shifted clock that starts at the first
+tumour-volume measurement (day 10 in the TS1 experiment, day 7 in TS2), and the
+results are shifted back to study days. Doses are given as amounts per
+25-g mouse with `dur = 1/48` day.
+
+```{r helpers}
+dose_bvz <- 10 * 0.025 # mg per mouse
+dose_folfox <- 56 * 0.025 # mg per mouse
+t_inf <- 1 / 48 # day
+
+build_arm <- function(id, arm, t0, tum_vol, obs_days, bvz_days, folfox_days) {
+  obs <- data.frame(time = obs_days, evid = 0L, amt = 0, cmt = "tumor_size", dur = 0)
+  nb <- length(bvz_days)
+  nf <- length(folfox_days)
+  bvz <- data.frame(time = bvz_days, evid = rep(1L, nb), amt = rep(dose_bvz, nb),
+                    cmt = rep("central_bevacizumab", nb), dur = rep(t_inf, nb))
+  ffx <- data.frame(time = folfox_days, evid = rep(1L, nf), amt = rep(dose_folfox, nf),
+                    cmt = rep("central_folfox", nf), dur = rep(t_inf, nf))
+  out <- rbind(obs, bvz, ffx)
+  out$time <- out$time - t0
+  out$id <- id
+  out$arm <- arm
+  out$t0 <- t0
+  out$TUM_VOL <- tum_vol
+  out[order(out$time, -out$evid), ]
+}
+
+solve_arms <- function(mod, ev) {
+  sim <- rxode2::rxSolve(mod, ev, keep = c("arm", "t0"), returnType = "data.frame")
+  sim$day <- sim$time + sim$t0
+  sim
+}
+```
+
+# Pharmacokinetics: ODEs against the paper's closed form
+
+The paper writes I_i(t) as the closed-form two-compartment solution for a
+zero-order infusion (Methods, equations for I_i, a_i, b_i, A_i, B_i). The
+packaged models write the same linear system as ODEs. Both sides use the same
+parameters, so they must agree to integration precision; the peaks also match
+the plotted concentrations in Figures 2-5 (about 0.03 mg/mL bvz and
+0.14-0.16 mg/mL FOLFOX), which pins the dose as mg/kg x 0.025 kg into
+Vc = 7.975 mL.
+
+```{r pk-closed-form}
+closed_form_2cmt <- function(t, dose, tinf, vc, k12, k21, ke) {
+  s <- k12 + k21 + ke
+  b <- 0.5 * (s - sqrt(s^2 - 4 * k21 * ke))
+  a <- k21 * ke / b
+  A <- (a - k21) / (a - b) / vc
+  B <- (b - k21) / (b - a) / vc
+  ifelse(
+    t <= tinf,
+    dose / tinf * (A / a * (1 - exp(-a * t)) + B / b * (1 - exp(-b * t))),
+    dose / tinf * (A / a * (1 - exp(-a * tinf)) * exp(-a * (t - tinf)) +
+      B / b * (1 - exp(-b * tinf)) * exp(-b * (t - tinf)))
+  )
+}
+
+pk_check <- function(model_name) {
+  mod <- readModelDb(model_name)
+  th <- rxode2::rxode(mod)$theta
+  tt <- c(seq(0.005, 0.1, by = 0.005), seq(0.2, 14, by = 0.2))
+  ev <- rbind(
+    data.frame(id = 1L, time = 0, evid = 1L, amt = dose_bvz, cmt = "central_bevacizumab", dur = t_inf),
+    data.frame(id = 1L, time = 0, evid = 1L, amt = dose_folfox, cmt = "central_folfox", dur = t_inf),
+    data.frame(id = 1L, time = tt, evid = 0L, amt = 0, cmt = "central_bevacizumab", dur = 0)
+  )
+  ev$TUM_VOL <- 100
+  sim <- rxode2::rxSolve(mod, ev, rtol = 1e-10, atol = 1e-12, returnType = "data.frame")
+  vc <- exp(th[["lvc"]])
+  cf_b <- closed_form_2cmt(sim$time, dose_bvz, t_inf, vc, exp(th[["lk12_bevacizumab"]]),
+                           exp(th[["lk21_bevacizumab"]]), exp(th[["lkel_bevacizumab"]]))
+  cf_f <- closed_form_2cmt(sim$time, dose_folfox, t_inf, vc, exp(th[["lk12_folfox"]]),
+                           exp(th[["lk21_folfox"]]), exp(th[["lkel_folfox"]]))
+  keep <- cf_b > 1e-6 * max(cf_b)
+  keep_f <- cf_f > 1e-6 * max(cf_f)
+  data.frame(
+    model = model_name,
+    max_rel_err_bvz = max(abs(sim$Cc_bevacizumab[keep] / cf_b[keep] - 1)),
+    max_rel_err_folfox = max(abs(sim$Cc_folfox[keep_f] / cf_f[keep_f] - 1)),
+    peak_bvz_mg_per_mL = max(sim$Cc_bevacizumab),
+    peak_folfox_mg_per_mL = max(sim$Cc_folfox)
+  )
+}
+
+pk_tab <- rbind(pk_check("Sturrock_2018_bevacizumab_folfox_ts1"),
+                pk_check("Sturrock_2018_bevacizumab_folfox_ts2"))
+knitr::kable(pk_tab, digits = 6)
+# Same parameters on both sides: the only difference is integration error.
+stopifnot(all(pk_tab$max_rel_err_bvz < 1e-6), all(pk_tab$max_rel_err_folfox < 1e-6))
+```
+
+# Treatment Schedule 1 experiment (Figure 4)
+
+Tumour volumes of the paper's best-fit model curves (Figure 4B) were read off
+the figure by the maintainers. Each arm starts from its own first model point,
+as the paper did ("the first non-zero value from experimental data"): 12, 5
+and 25 mm^3 at day 10 for vehicle, FOLFOX and the two combination arms, and
+118 mm^3 at day 16 for bevacizumab, whose model curve starts there. Weekly
+doses start at day 23. In the monotherapy arms both drugs are given on days 23,
+30, 37 and 44 (the FOLFOX model curve falls between days 22 and 24, so its first
+dose precedes day 24); in TS1 FOLFOX follows bvz by one day, in TS2 it precedes
+it by one day (Figure 4D).
+
+```{r ts1-sim}
+obs4 <- c(10, 13, 16, 22, 24, 28, 31, 35, 38, 41, 45)
+d1 <- c(23, 30, 37, 44)
+d2 <- d1 + 1
+ev4 <- rbind(
+  build_arm(1, "vehicle", 10, 12, obs4, numeric(0), numeric(0)),
+  build_arm(2, "bvz", 16, 118, obs4[obs4 >= 16], d1, numeric(0)),
+  build_arm(3, "FOLFOX", 10, 5, obs4, numeric(0), d1),
+  build_arm(4, "bvz+FOLFOX (TS1)", 10, 25, obs4, d1, d2),
+  build_arm(5, "FOLFOX+bvz (TS2)", 10, 25, obs4, d2, d1)
+)
+sim4 <- solve_arms(readModelDb("Sturrock_2018_bevacizumab_folfox_ts1"), ev4)
+
+fig4b <- data.frame(
+  arm = rep(c("vehicle", "bvz", "FOLFOX", "FOLFOX+bvz (TS2)"), c(11, 9, 11, 11)),
+  day = c(obs4, obs4[obs4 >= 16], obs4, obs4),
+  published = c(
+    12, 28, 62, 160, 197, 262, 301, 340, 362, 378, 393,
+    118, 222, 210, 219, 215, 221, 215, 213, 215,
+    5, 15, 40, 130, 117, 180, 162, 220, 188, 226, 200,
+    25, 55, 102, 205, 168, 165, 147, 150, 137, 133, 132
+  )
+)
+cmp4 <- sim4 |>
+  dplyr::select(arm, day, simulated = tumor_size) |>
+  dplyr::inner_join(fig4b, by = c("arm", "day")) |>
+  dplyr::mutate(pct_diff = 100 * (simulated - published) / published)
+```
+
+```{r ts1-plot, fig.cap = "Replicates Figure 4B of Sturrock 2018: best-fit model of the TS1 experiment (lines) against the published model curves read off the figure (points)."}
+ggplot(sim4, aes(day, tumor_size, colour = arm)) +
+  geom_line() +
+  geom_point(data = fig4b, aes(day, published), shape = 4, size = 2) +
+  labs(x = "time (days)", y = "tumour volume (mm^3)", colour = NULL) +
+  theme_bw()
+```
+
+```{r ts1-table}
+cmp4 |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(
+    `median % difference` = median(pct_diff[day > 10]),
+    `max abs % difference after day 16` = max(abs(pct_diff[day > 16])),
+    .groups = "drop"
+  ) |>
+  knitr::kable(digits = 1)
+
+# Vehicle and bevacizumab arms: the structural check. Excluding the start
+# points (set from the figure itself) and the low early values where one
+# figure pixel is several percent of the volume.
+chk4 <- dplyr::filter(cmp4, arm %in% c("vehicle", "bvz"), day > 16)
+stopifnot(abs(median(chk4$pct_diff)) < 5, quantile(abs(chk4$pct_diff), 0.9) < 5)
+```
+
+The vehicle and bevacizumab arms reproduce the published curves to within
+reading precision (1-3%). The FOLFOX-containing arms do not: the packaged
+model, with the printed parameters, kills too little and for too long after
+each FOLFOX dose (see "FOLFOX arms" below).
+
+# Treatment Schedule 2 experiment (Figure 5)
+
+Starting volumes at day 7 were read from Figure 5B: 2 mm^3 for vehicle,
+4 mm^3 for bevacizumab and both combination arms (their model curves coincide
+until treatment starts) and 1.1 mm^3 for FOLFOX. Three weekly rounds start on
+day 37 (Figure 5D).
+
+```{r ts2-sim}
+obs5 <- c(7, 10, 14, 17, 21, 24, 28, 31, 35, 38, 43, 45, 50, 52, 56)
+d1 <- c(37, 44, 51)
+d2 <- d1 + 1
+ev5 <- rbind(
+  build_arm(1, "vehicle", 7, 2, obs5, numeric(0), numeric(0)),
+  build_arm(2, "bvz", 7, 4, obs5, d1, numeric(0)),
+  build_arm(3, "FOLFOX", 7, 1.1, obs5, numeric(0), d1),
+  build_arm(4, "bvz+FOLFOX (TS1)", 7, 4, obs5, d1, d2),
+  build_arm(5, "FOLFOX+bvz (TS2)", 7, 4, obs5, d2, d1)
+)
+sim5 <- solve_arms(readModelDb("Sturrock_2018_bevacizumab_folfox_ts2"), ev5)
+
+fig5b <- data.frame(
+  arm = rep(c("vehicle", "bvz", "FOLFOX", "bvz+FOLFOX (TS1)", "FOLFOX+bvz (TS2)"), c(11, 11, 7, 6, 6)),
+  day = c(obs5[5:15], obs5[5:15], obs5[9:15], obs5[10:15], obs5[10:15]),
+  published = c(
+    60, 100, 178, 248, 358, 450, 605, 675, 825, 882, 990,
+    90, 145, 230, 310, 430, 485, 618, 628, 752, 752, 832,
+    278, 245, 378, 290, 422, 315, 422,
+    470, 580, 595, 662, 668, 688,
+    338, 433, 325, 422, 318, 388
+  )
+)
+cmp5 <- sim5 |>
+  dplyr::select(arm, day, simulated = tumor_size) |>
+  dplyr::inner_join(fig5b, by = c("arm", "day")) |>
+  dplyr::mutate(pct_diff = 100 * (simulated - published) / published)
+```
+
+```{r ts2-plot, fig.cap = "Replicates Figure 5B of Sturrock 2018: best-fit model of the TS2 experiment (lines) against the published model curves read off the figure (points)."}
+ggplot(sim5, aes(day, tumor_size, colour = arm)) +
+  geom_line() +
+  geom_point(data = fig5b, aes(day, published), shape = 4, size = 2) +
+  labs(x = "time (days)", y = "tumour volume (mm^3)", colour = NULL) +
+  theme_bw()
+```
+
+```{r ts2-table}
+cmp5 |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(
+    `median % difference` = median(pct_diff),
+    `max abs % difference` = max(abs(pct_diff)),
+    .groups = "drop"
+  ) |>
+  knitr::kable(digits = 1)
+
+chk5 <- dplyr::filter(cmp5, arm %in% c("vehicle", "bvz"))
+stopifnot(abs(median(chk5$pct_diff)) < 5, quantile(abs(chk5$pct_diff), 0.9) < 8)
+```
+
+As in the TS1 experiment, the vehicle and bevacizumab arms reproduce, and
+the three FOLFOX-containing arms do not. The FOLFOX monotherapy and FOLFOX-first
+arms fall too little after each dose. The bvz-first combination arm is
+simulated about 25% below the published curve.
+
+# The angiogenic-stimulation term
+
+Sturrock 2018 Eqs. 2, 4 and 6 print the stimulation term as
+c beta (V - V\*)^p (V - V\*) / (alpha (beta + (V - V\*)^p) + I1). The model the
+paper builds on (Argyri 2016 Eqs. 5-6) writes the numerator as
+(beta + (V - V\*)^p) (V - V\*). With the fixed beta = 1 and p = 0 the printed
+form halves the stimulation. Only the Argyri form reproduces the paper's own
+vehicle curves, so the packaged models use it:
+
+```{r numerator}
+mod_ts1 <- readModelDb("Sturrock_2018_bevacizumab_folfox_ts1")
+mod_printed <- mod_ts1 |>
+  rxode2::model(stim_cap <- kstim_cap * beta_vasc * tumor_vasc^pow_vasc * tumor_vasc /
+    (alpha_stim * (beta_vasc + tumor_vasc^pow_vasc) + Cc_bevacizumab))
+ev_veh <- build_arm(1, "vehicle", 10, 12, obs4, numeric(0), numeric(0))
+veh <- data.frame(
+  day = obs4,
+  published = fig4b$published[fig4b$arm == "vehicle"],
+  packaged = solve_arms(mod_ts1, ev_veh)$tumor_size,
+  printed_equation = solve_arms(mod_printed, ev_veh)$tumor_size
+)
+knitr::kable(veh, digits = 0, caption = "TS1 vehicle arm, tumour volume (mm^3)")
+stopifnot(
+  max(abs(veh$packaged[veh$day > 16] / veh$published[veh$day > 16] - 1)) < 0.05,
+  min(abs(veh$printed_equation[veh$day > 16] / veh$published[veh$day > 16] - 1)) > 0.4
+)
+```
+
+From day 22 onwards the printed numerator under-predicts the published
+vehicle curve by more than 50%, while the Argyri numerator matches it within
+2%. Argyri's
+own plateau value (17347 mm^3 for c = 5.85, d = 0.00873, alpha = 1) also
+equals (c / (alpha d))^(3/2), which only the (beta + V^p) numerator gives.
+
+# FOLFOX arms
+
+```{r folfox-table}
+dplyr::bind_rows(
+  dplyr::mutate(dplyr::filter(cmp4, arm %in% c("FOLFOX", "FOLFOX+bvz (TS2)"), day >= 22), experiment = "TS1 (Fig. 4B)"),
+  dplyr::mutate(dplyr::filter(cmp5, arm %in% c("FOLFOX", "FOLFOX+bvz (TS2)")), experiment = "TS2 (Fig. 5B)")
+) |>
+  dplyr::select(experiment, arm, day, published, simulated, pct_diff) |>
+  dplyr::rename("% difference" = pct_diff) |>
+  knitr::kable(digits = 0)
+```
+
+With the printed equations and parameters, the FOLFOX-containing arms differ
+from the paper's model curves by up to about 50%. In the FOLFOX monotherapy and
+FOLFOX-first arms each dose produces a smaller fall in tumour volume than the
+published curves show, and regrowth between doses is slower. The paper's Figure 5D shows the plotted
+FOLFOX concentration falling to zero within hours, although the printed
+FOLFOX rate constants (Fk12 0.05, Fk21 0.22, Fke 0.50 per day) give a
+terminal half-life of more than a day. The paper's FOLFOX layer therefore
+differs from what is printed. The cause could not be identified: no
+multiplier on the kill term, permutation of Fk12 / Fk21 / Fke or per-hour
+reading of the FOLFOX rates reproduces both experiments, and the authors'
+Julia code is not public. The packaged models keep the printed values, and
+FOLFOX-containing predictions should be treated with this in mind.
+
+# Figure 3 illustrative parameter set
+
+Figures 2 and 3 are simulations with parameters sampled from the priors
+(not fits). The threshold-model example of Figure 3 runs with the packaged
+structure by overriding `ini()` values and starting from V(0) = 1 mm^3 and
+K(0) = 10 mm^3 at day 0.
+
+```{r fig3, fig.cap = "Figure 3 of Sturrock 2018 (threshold model, prior-sampled parameters): vehicle and bevacizumab TS1 schedule."}
+mod_fig3 <- mod_ts1 |>
+  rxode2::ini(
+    p = 0.17, kloss_cap = 3.39e-3, kstim_cap = 0.04, alpha_stim = 1.46e-3,
+    kinh_cap = 0.19, kkill_folfox = 1.12, cap50_folfox = 768.1, hill = 17.95,
+    k0_ratio = fixed(10),
+    lk12_bevacizumab = log(0.56), lk21_bevacizumab = log(0.012), lkel_bevacizumab = log(0.95),
+    lk12_folfox = log(0.22), lk21_folfox = log(0.038), lkel_folfox = log(0.86)
+  )
+grid3 <- seq(0, 45, by = 0.1)
+ev3 <- rbind(
+  build_arm(1, "vehicle", 0, 1, grid3, numeric(0), numeric(0)),
+  build_arm(2, "bvz", 0, 1, grid3, c(23, 30, 37, 44), numeric(0))
+)
+sim3 <- solve_arms(mod_fig3, ev3)
+ggplot(sim3, aes(day, tumor_size, colour = arm)) +
+  geom_line() +
+  geom_line(aes(y = carrying_capacity), linetype = 2) +
+  labs(x = "time (days)", y = "tumour volume (solid) / carrying capacity (dashed), mm^3", colour = NULL) +
+  theme_bw()
+fig3_tab <- sim3 |>
+  dplyr::filter(day %in% c(23, 45)) |>
+  dplyr::select(arm, day, tumor_size, carrying_capacity)
+knitr::kable(fig3_tab, digits = 0)
+k_floor <- min(sim3$carrying_capacity[sim3$arm == "bvz" & sim3$day > 23 & sim3$day < 30])
+k_floor
+```
+
+Figure 3A/B shows the vehicle tumour at about 830 mm^3 on day 23 and
+1460 mm^3 on day 45, with K about 1250 and 1510 mm^3. The packaged structure
+gives values within about 10-12%, which is the range expected from the
+two-significant-figure rounding of c (0.04) and d (0.19) in the caption. After
+the first bevacizumab dose K falls to `r round(k_floor)` mm^3 (`k_floor`
+above), against about 150-200 mm^3 in Figure 3B.
+
+# PKNCA: single-dose exposure
+
+The paper reports no NCA. As a check of the PK layer, a single dose of each
+drug is simulated and PKNCA's AUC0-inf is compared with dose / (Vc x ke),
+which holds for any linear model eliminated only from the central compartment.
+
+```{r pknca}
+nca_one <- function(model_name) {
+  mod <- readModelDb(model_name)
+  th <- rxode2::rxode(mod)$theta
+  tt <- c(0, 0.01, 1 / 48, 0.05, 0.1, 0.25, 0.5, 1, 2, 3, 5, 7, 10, 14, 21, 28, 42, 56, 84, 112)
+  ev <- rbind(
+    data.frame(id = 1L, time = 0, evid = 1L, amt = dose_bvz, cmt = "central_bevacizumab", dur = t_inf),
+    data.frame(id = 1L, time = tt, evid = 0L, amt = 0, cmt = "central_bevacizumab", dur = 0),
+    data.frame(id = 2L, time = 0, evid = 1L, amt = dose_folfox, cmt = "central_folfox", dur = t_inf),
+    data.frame(id = 2L, time = tt, evid = 0L, amt = 0, cmt = "central_folfox", dur = 0)
+  )
+  ev$TUM_VOL <- 100
+  sim <- rxode2::rxSolve(mod, ev, rtol = 1e-10, atol = 1e-12, returnType = "data.frame")
+  conc <- sim |>
+    dplyr::mutate(
+      treatment = ifelse(id == 1, "bevacizumab", "FOLFOX"),
+      Cc = ifelse(id == 1, Cc_bevacizumab, Cc_folfox)
+    ) |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::select(id, time, Cc, treatment)
+  # Integrator undershoot at the far tail is noise: confirm, floor it, and drop
+  # the numerically-zero tail after the peak so the half-life fit ignores it.
+  stopifnot(all(conc$Cc >= -1e-6 * max(conc$Cc)))
+  conc <- conc |>
+    dplyr::mutate(Cc = pmax(Cc, 0)) |>
+    dplyr::group_by(id) |>
+    dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+    dplyr::ungroup()
+  doses <- data.frame(id = 1:2, time = 0, amt = c(dose_bvz, dose_folfox),
+                      treatment = c("bevacizumab", "FOLFOX"))
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id),
+    PKNCA::PKNCAdose(doses, amt ~ time | treatment + id),
+    intervals = data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+  ))
+  out <- as.data.frame(res) |>
+    dplyr::filter(PPTESTCD %in% c("cmax", "aucinf.obs", "half.life")) |>
+    dplyr::select(treatment, PPTESTCD, PPORRES) |>
+    tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+  vc <- exp(th[["lvc"]])
+  out$auc_theory <- c(dose_bvz / (vc * exp(th[["lkel_bevacizumab"]])),
+                      dose_folfox / (vc * exp(th[["lkel_folfox"]])))[match(out$treatment, c("bevacizumab", "FOLFOX"))]
+  out$model <- model_name
+  out
+}
+nca_tab <- rbind(nca_one("Sturrock_2018_bevacizumab_folfox_ts1"),
+                 nca_one("Sturrock_2018_bevacizumab_folfox_ts2"))
+nca_tab |>
+  dplyr::select(model, treatment, cmax, aucinf.obs, auc_theory, half.life) |>
+  dplyr::rename(
+    "Cmax (mg/mL)" = cmax, "AUC0-inf obs (mg*day/mL)" = aucinf.obs,
+    "Dose/(Vc*ke) (mg*day/mL)" = auc_theory, "t1/2 (day)" = half.life
+  ) |>
+  knitr::kable(digits = 4)
+# Trapezoidal AUC plus log-linear extrapolation on a sparse grid: a few percent.
+stopifnot(all(abs(nca_tab$aucinf.obs / nca_tab$auc_theory - 1) < 0.05))
+```
+
+# Assumptions and deviations
+
+* **Stimulation numerator.** The packaged models use
+  (beta + (V - V\*)^p)(V - V\*) from Argyri 2016 rather than the
+  beta (V - V\*)^p (V - V\*) printed in Sturrock 2018 Eqs. 2, 4 and 6. Only the
+  Argyri form reproduces the paper's vehicle and bevacizumab model curves in
+  Figures 4B and 5B (shown above).
+* **Prevascular volume V\*.** Sturrock 2018 does not print V\*. The value
+  0.52 mm^3 (a 1-mm-diameter sphere) is taken from Argyri 2016, whose system
+  the paper states it began from. With it the vehicle curves reproduce, and
+  V(0) = 1 mm^3 in Figures 2-3 stays above V\*.
+* **FOLFOX layer.** The FOLFOX monotherapy and FOLFOX-first arms do not
+  reproduce the paper's model curves with the printed parameters (see "FOLFOX
+  arms"). The printed values are kept; the discrepancy is unresolved.
+* **Dose and infusion.** Table 1 lists the dosages as D1 = 10 and D2 = 56 "mg";
+  these are the experimental doses in mg/kg. The peaks plotted in Figures 2-5
+  match mg/kg x 0.025 kg (Table 1's w) divided by Vc = 7.975 mL, so doses are
+  entered as 0.25 mg and 1.4 mg per mouse. The xenograft doses were given IP;
+  the model treats them as 30-minute IV infusions (Table 1, T = 1/48 day) as
+  the paper did.
+* **Units.** Several printed units are not dimensionally consistent with the
+  equations: KF is printed as day^-1 mm^-2 but multiplies a concentration in
+  mg/mL and a volume in mm^3, so it acts in mL/(mg day); alpha2 is printed as
+  mg/mL (Table 1) or mg/nL (captions) but is compared with K - V\* in mm^3; and
+  with p = 0 the mm^3p factors in c, alpha and beta are 1. The labels give the
+  units the equations imply. Values are unchanged.
+* **Hill exponent name.** Eq. 8 calls the Hill exponent p2; Table 1, the
+  captions and the parameter list call it p1. They are the same parameter
+  (`hill`).
+* **Dosing days.** Dosing days were read from Figures 4D and 5D. In the
+  monotherapy arms both drugs are given on the day of the first combination
+  dose (days 23, 30, 37, 44 in TS1; 37, 44, 51 in TS2), which matches the
+  timing of the drops in the published FOLFOX model curves.
+* **Initial volumes** for the figure replications were read from the first
+  points of the published model curves; the paper took them from the
+  (unpublished) individual data.
+* **No variability.** The ABC fit used a squared Euclidean distance on mean
+  tumour volumes and estimated no inter-animal variability or residual error,
+  so the models are deterministic.
+* **Continuous chemotherapy model** (Eq. 7) is not packaged: the paper reports
+  no fitted parameter set for it (Figure 2 uses prior samples), and Bayesian
+  model selection preferred the threshold model in both experiments.
+* Literature check (2026-12-25): one Author Correction exists (Sci Rep
+  2018;8:14705, doi:10.1038/s41598-018-31456-9). It adds a joint-supervision
+  note for two authors and changes no equation or value.

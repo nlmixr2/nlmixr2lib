@@ -114,8 +114,8 @@ Kumta_2025_piperacillin <- function() {
     # only, with rate constants Q3/V1 (out of central) and Q3/V3 (out of CSF),
     # and draws NO elimination arrow from the CSF box. Results: "a three-
     # compartment model without clearance from the CSF compartment".
-    lqcsf <- log(0.00024); label("Inter-compartmental clearance central <-> CSF (L/h)")                           # Table 3: Q3 0.00024 L/h (%RSE 85.3); bootstrap median 0.00025 (95% CI 0.00013-0.00047)
-    lvcsf <- log(0.16);    label("CSF compartment volume (L)")                                                    # Table 3: V3 0.16 L (%RSE 80.2); bootstrap median 0.16 (95% CI 0.12-0.25)
+    lq_csf <- log(0.00024); label("Inter-compartmental clearance central <-> CSF (L/h)")                           # Table 3: Q3 0.00024 L/h (%RSE 85.3); bootstrap median 0.00025 (95% CI 0.00013-0.00047)
+    lv_csf <- log(0.16);    label("CSF compartment volume (L)")                                                    # Table 3: V3 0.16 L (%RSE 80.2); bootstrap median 0.16 (95% CI 0.12-0.25)
 
     # ---- Between-subject variability ----
     # Methods: BSV used the exponential model theta_j = theta_p * exp(eta_j)
@@ -128,7 +128,7 @@ Kumta_2025_piperacillin <- function() {
     # BSV was estimated on Cl, V1 and Q3 only -- V2, Q and V3 carry none.
     etalcl   ~ 0.083445  # log(0.295^2 + 1); Table 3: BSV_Cl 29.5% (%RSE 27.8), bootstrap median 27.1% (95% CI 10.6-36.1)
     etalvc   ~ 0.070365  # log(0.270^2 + 1); Table 3: BSV_V1 27.0% (%RSE 36.0), bootstrap median 24.8% (95% CI 4.25-35.8)
-    etalqcsf ~ 0.556622  # log(0.863^2 + 1); Table 3: BSV_Q3 86.3% (%RSE 28.4), bootstrap median 75.6% (95% CI 22.7-124)
+    etalq_csf ~ 0.556622  # log(0.863^2 + 1); Table 3: BSV_Q3 86.3% (%RSE 28.4), bootstrap median 75.6% (95% CI 22.7-124)
 
     # ---- Residual error ----
     # Results: "Residual variability was best described by a combined (additive
@@ -147,21 +147,21 @@ Kumta_2025_piperacillin <- function() {
     vc   <- exp(lvc   + etalvc)
     q    <- exp(lq)
     vp   <- exp(lvp)
-    qcsf <- exp(lqcsf + etalqcsf)
-    vcsf <- exp(lvcsf)
+    q_csf <- exp(lq_csf + etalq_csf)
+    v_csf <- exp(lv_csf)
 
     # Concentrations (mg/L). States are amounts in mg.
     Cc   <- central     / vc    # Fig. 1: Cc,   plasma concentration in the central compartment
     Cp   <- peripheral1 / vp    # Fig. 1: Cp,   concentration in the peripheral compartment
-    Ccsf <- csf         / vcsf  # Fig. 1: CCSF, concentration in CSF
+    Ccsf <- csf         / v_csf  # Fig. 1: CCSF, concentration in CSF
 
     # Kumta 2025 Fig. 1. Elimination (Cl/V1) leaves the central compartment
     # only; the central <-> peripheral leg is the symmetric pair Q/V1 and
     # Q/V2; the central <-> CSF leg is the symmetric pair Q3/V1 and Q3/V3.
     # There is deliberately no elimination term on the CSF compartment.
-    d/dt(central)     <- -cl * Cc - q * Cc + q * Cp - qcsf * Cc + qcsf * Ccsf
+    d/dt(central)     <- -cl * Cc - q * Cc + q * Cp - q_csf * Cc + q_csf * Ccsf
     d/dt(peripheral1) <-  q * Cc - q * Cp
-    d/dt(csf)         <-  qcsf * Cc - qcsf * Ccsf
+    d/dt(csf)         <-  q_csf * Cc - q_csf * Ccsf
 
     Cc   ~ add(addSd) + prop(propSd)
     Ccsf ~ prop(propSd_Ccsf)

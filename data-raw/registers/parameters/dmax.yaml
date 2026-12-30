@@ -1,0 +1,54 @@
+names:
+- dmax
+- k3off
+- k3on
+- k4off
+- k4on
+- kd3
+- km10
+- km12
+- km13
+- km14
+- km15
+- km17
+- km18
+- km19
+- km20
+- km21
+- km23
+- km24
+- km25
+- km3
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  dmax: basal tumour death rate in a HER2-signalling tumour model.
+  k3off: EGF:EGFR/HER2 dephosphorylation rate constant in a HER2-signalling tumour
+    model.
+  k3on: EGF:EGFR/HER2 phosphorylation rate constant in a HER2-signalling tumour model.
+  k4off: HER2/HER2 dissociation rate constant in a HER2-signalling tumour model.
+  k4on: HER2 homodimerisation rate constant in a HER2-signalling tumour model.
+  kd3: HER3 degradation rate constant in a HER2-signalling tumour model.
+  km10: Hill constant for 5-FU stimulation of tumour cell death in a HER2-signalling
+    model.
+  km12: Hill constant for PTEN inhibition of AKT activation in a HER2-signalling model.
+  km13: Hill constant for phospho-ERK, AKT, and BTK stimulation of tumour growth.
+  km14: Hill constant for payload stimulation of tumour cell death in a HER2-signalling
+    model.
+  km15: Hill constant for pyrotinib inhibition of EGF:EGFR/HER2 phosphorylation.
+  km17: Hill constant for pyrotinib inhibition of HER2/HER3 phosphorylation.
+  km18: Hill constant for pyrotinib inhibition of NRG1:HER3/HER2 phosphorylation.
+  km19: Hill constant for pyrotinib inhibition of NRG1:HER4/HER2 phosphorylation.
+  km20: Hill constant for pyrotinib-induced degradation of NRG1:HER4/HER2.
+  km21: Hill constant for phospho-NRG1 dimer activation of BTK in a HER2-signalling
+    model.
+  km23: Hill constant for pyrotinib-induced degradation of HER2/HER2.
+  km24: Hill constant for pyrotinib-induced degradation of HER2/HER3.
+  km25: Hill constant for pyrotinib-induced degradation of NRG1:HER3/HER2.
+  km3: Hill constant for lapatinib inhibition of HER2/HER2 phosphorylation.
+example_models:
+- Hu_2026_trametinib_qsp.R
+- Zhou_2024_HER2breastCancer_qsp.R
+gloss: canonical parameters shared by the Hu 2026 and Zhou 2024 models, part 1 of
+  2
+section: Parameters shared within one model lineage

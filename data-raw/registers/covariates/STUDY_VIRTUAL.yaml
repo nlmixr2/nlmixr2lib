@@ -1,0 +1,16 @@
+names:
+- STUDY_VIRTUAL
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in the VirTUAL consortium's observational, opportunistic
+  pharmacokinetic study of ritonavir-boosted atazanavir in South African and Ugandan
+  children and adolescents with HIV (NCT03923231); 0 = subject from the CHAPAS-4 trial
+  (ISRCTN22964075). Subject-level (time-fixed).
+reference_category: 0 (CHAPAS-4).
+example_models: vanDyk_2026_atazanavir.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` canonical family. Because
+  it acts only on the residual-error model, it has no effect on typical-value or individual-prediction
+  simulations.
+gloss: canonical for the VirTUAL pediatric atazanavir/r opportunistic PK study indicator
+section: Formulation / assay / study

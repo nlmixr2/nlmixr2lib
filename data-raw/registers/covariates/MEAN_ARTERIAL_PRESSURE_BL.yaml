@@ -1,0 +1,30 @@
+names:
+- MEAN_ARTERIAL_PRESSURE_BL
+type: continuous
+scope: general
+units: mmHg
+description: Mean arterial pressure at the moment treatment starts -- in the founding
+  model, at hypotension diagnosis, immediately before the first antihypotensive bolus.
+  See the `_PRESURG` / `_BL` anchor-pair note above.
+source_aliases:
+- alias: MAP
+  note: '`MAP` (baseline row of Dings 2026 Table 2) -- same orientation, no value
+    transformation.'
+  from: bullet
+- alias: MAP_BL
+  note: '`MAP_BL` -- prior canonical name (until 2026-12-08); renamed to the spelled-out
+    form under the 2026-11-25 covariate-naming ruling. Same orientation and units,
+    no value transformation.'
+  from: bullet
+example_models:
+- Dings_2026_cafedrine_theodrenaline_ephedrine.R
+- Sang_2021_doxorubicin_rat_qsp.R
+- Sang_2021_doxorubicin_human_qsp.R
+notes: 'Reference: used with power scaling and as the additive baseline anchor of
+  an Emax equation. Reference values observed: 64 mmHg (Dings 2026 population median;
+  cohort means 64.2 and 64.5 mmHg). General scope. The opposite-signed pairing with
+  `MEAN_ARTERIAL_PRESSURE_PRESURG` on one parameter is the clearest demonstration
+  of why the two anchors must stay separate columns -- collapsing them would cancel
+  most of the covariate model. Sibling of `SBP_BL`, `HR_BL`, `DBP_BL`.'
+gloss: canonical for mean arterial pressure at treatment baseline
+section: Vital signs

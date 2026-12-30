@@ -1,0 +1,24 @@
+names:
+- TRT_BULEVIRTIDE
+type: binary
+scope: specific
+units: (binary)
+description: Bulevirtide on-treatment indicator (1 = receiving bulevirtide 2 mg SC
+  once daily at this record, 0 = not)
+reference_category: 0 (not receiving bulevirtide)
+source_aliases:
+- alias: BLV
+  note: '`BLV` -- El Messaoudi 2024 supplementary Monolix code, the 0/1 switch built
+    from the regressors `First_stop_BLV`, `Restart_BLV_1`, `End_BLV_2` and `Restart_BLV_2`
+    (bulevirtide 2 mg SC once daily).'
+  from: bullet
+example_models: ElMessaoudi_2024_bulevirtide.R
+notes: 'Time-varying. Multiplies the infection term by (1 - eps_blv * TRT_BULEVIRTIDE)
+  (paper Eq. 1; supplementary Monolix code ''eps_beta = eps_beta_BLV'' while BLV =
+  1). Set to 0 before treatment start and after a definitive or temporary interruption:
+  the paper sets the efficacy to 0 after treatment interruption, with no delay on
+  start or stop. Well-formed member of the `TRT_<INN>` family; like `TRT_REMDESIVIR`
+  it switches with the treatment course rather than marking a time-fixed arm, because
+  the founding model sets the antiviral effect to 0 whenever bulevirtide is interrupted.'
+gloss: canonical for bulevirtide on-treatment indicator
+section: Count / Markov-feedback PD covariates

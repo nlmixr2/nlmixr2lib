@@ -1,0 +1,8 @@
+names:
+- slow
+role: Slow-multiplying bacterial subpopulation in MTP TB models.
+example_models:
+- Svensson_2016_rifampicin.R
+- Wicha_2018_rifampicin.R
+gloss: canonical slow-multiplying bacteria
+section: Multistate Tuberculosis Pharmacometric (MTP) bacterial states

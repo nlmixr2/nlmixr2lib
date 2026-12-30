@@ -1,0 +1,14 @@
+names:
+- prob_crs_fulldose1_grade2
+role: Probability (0..1) of grade >= 2 CRS within the dosing window of the FIRST FULL
+  (post-step-up) dose (for mosunetuzumab, the Cycle 1 Day 15 dose of 2.8-60 mg, up
+  to the Cycle 2 Day 1 dose), in a static per-dose-window exposure-safety logistic
+  model.
+example_models:
+- Li_2025_mosunetuzumab_crs_fulldose1.R
+- Sinnollareddy_2026_epcoritamab_3step_crs_grade2_dose4.R
+notes: Named on the `fulldose1` pattern anticipated in the `prob_crs_stepup1` entry.
+  See `prob_crs_stepup1_grade2`.
+gloss: canonical grade >= 2 cytokine-release-syndrome-after-the-first-full-dose probability
+  output
+section: MBMA placebo / drug arm output compartments

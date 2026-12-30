@@ -1,0 +1,19 @@
+names:
+- lnssf
+role: Natural logarithm of the standardized seizure frequency plus a small offset,
+  `ln(SSF + 0.33)`, where SSF is the number of focal-onset seizures standardized to
+  a 28-day (4-week) period. This is the scale the source model is fitted and residual-tested
+  on, so it is the observation variable; the natural-scale `ssf` is derived from it
+  by inverting the transform.
+example_models: Gidal_2018_eslicarbazepine_ssf.R
+notes: The 0.33 offset is part of the transform the authors fitted, not a nuisance
+  constant -- it keeps the logarithm finite for patients with zero seizures during
+  maintenance -- so it must travel with the name. Registered on the LOG scale because
+  that is where the residual error lives; registering only a natural-scale `ssf` would
+  misplace the error model. Distinct from `seizweek`, which is a mean count per WEEK
+  on the natural scale under a Poisson likelihood; the same paper fits both, on different
+  time bases and with different EC50 estimates (3,530 versus 9,450 ng/mL), and they
+  are not interchangeable. Also distinct from `prob_response`, which dichotomises
+  the same underlying diary data at a 50% reduction.
+gloss: canonical log-transformed standardized seizure frequency PD output
+section: Paper-specific PD-endpoint output states

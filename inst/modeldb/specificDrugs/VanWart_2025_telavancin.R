@@ -44,6 +44,8 @@ VanWart_2025_telavancin <- function() {
     "propSd_Cc_phase3"
   )
 
+  paper_specific_parameters <- c("ldur")
+
   compartmentData <- list(
     central = list(analyte = "telavancin", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "telavancin", units = "mg", specimen = "plasma", verified = TRUE),
@@ -369,7 +371,7 @@ VanWart_2025_telavancin <- function() {
     # fit and allowed the relationship between CL_R and CLcr to be relatively
     # flat across the range of normal renal function."
     # =====================================================================
-    lcl_nonren <- log(0.407); label("Non-renal clearance CL_NR (L/h)")         # Table 2 CL, CL_NR = 0.407 L/h (%SEM 2.50; bootstrap median 0.402, 90% CI 0.374-0.414)
+    lcl_nonrenal <- log(0.407); label("Non-renal clearance CL_NR (L/h)")         # Table 2 CL, CL_NR = 0.407 L/h (%SEM 2.50; bootstrap median 0.402, 90% CI 0.374-0.414)
     lcl_renal  <- log(1.04);  label("Maximum renal clearance CL_R,max (L/h)")  # Table 2 CL, CL_R,max = 1.04 L/h (%SEM 2.59; bootstrap median 1.04, 90% CI 0.982-1.08)
 
     crcl50_cl_renal <- 68.3; label("Creatinine clearance giving half-maximal renal clearance (mL/min/1.73 m^2)") # Table 2 CL, Baseline CLcr50 = 68.3 (%SEM 3.00; bootstrap median 67.8, 90% CI 61.9-69.5)
@@ -591,11 +593,11 @@ VanWart_2025_telavancin <- function() {
     # ------------------------------------------------------------------
     # 2. Individual PK parameters.
     # ------------------------------------------------------------------
-    cl_nonren <- exp(lcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal)
     cl_renal  <- exp(lcl_renal) *
       CRCL^hill_cl_renal / (crcl50_cl_renal^hill_cl_renal + CRCL^hill_cl_renal)
 
-    cl <- (cl_nonren + cl_renal) *
+    cl <- (cl_nonrenal + cl_renal) *
       wtn^e_wt_cl *
       agen^e_age_cl *
       infect_cl *

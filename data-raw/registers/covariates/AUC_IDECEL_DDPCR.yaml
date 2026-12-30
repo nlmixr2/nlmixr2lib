@@ -1,0 +1,25 @@
+names:
+- AUC_IDECEL_DDPCR
+type: continuous
+scope: specific
+units: day*copies/ug
+description: 'Per-subject area under the peripheral-blood transgene-level curve of
+  the BCMA-directed CAR T-cell product idecabtagene vicleucel (ide-cel) from the infusion
+  to day 28 (AUC0-28D), computed by noncompartmental analysis of the CAR transgene
+  copies per microgram of genomic DNA measured by droplet digital PCR (ddPCR). Time-fixed
+  per subject; supplied as data to static exposure-response models. Units: Document
+  per-model via `covariateData[[AUC_IDECEL_DDPCR]]$units`.'
+example_models:
+- Wu_2025_idecabtageneVicleucel_orr.R
+- Wu_2025_idecabtageneVicleucel_pfs.R
+notes: 'Reference: the founding models take the natural log (argument of a sigmoid
+  Emax on the logit) or log2 centred on 1.3 x 10^6 (Cox model). KarMMa-3 quartile
+  boundaries (Wu 2025 Figure 2a legend): 0.4, 1.3 and 2.7 x 10^6, maximum 17.8 x 10^6.
+  Assay sibling of `AUC_IDECEL` (same product, window and units, measured by quantitative
+  PCR in KarMMa). Wu 2025 states that the two trials quantified cellular kinetics
+  with different bioanalytical methods and that no direct comparison of the exposure
+  values was made, so the two columns are kept apart: a qPCR AUC must not be fed to
+  a ddPCR-fitted model, or the reverse.'
+gloss: canonical for idecabtagene vicleucel transgene-level AUC from infusion to day
+  28, droplet digital PCR assay
+section: Simulation / methodology covariates (`SIMCOV_<role>` family)

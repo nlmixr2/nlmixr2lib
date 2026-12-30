@@ -1,0 +1,15 @@
+names:
+- risk_low
+- risk_moderate
+- risk_high
+type_qualifier: TB outcome risk
+role: Subgroup of a parameter estimated separately in the low-, moderate- and high-risk
+  groups of a baseline risk score for unfavourable tuberculosis outcomes, selected
+  by `TB_OUTCOME_RISK_LOW` and `TB_OUTCOME_RISK_HIGH` (moderate = both 0).
+example_models: Solans_2023_TB_ttp.R
+notes: Ratified 2026-12-10. Every group carries its level, the moderate one included
+  (the symmetric rule). The `risk_` prefix keeps the levels from reading as the bare
+  words `low` / `high`, which are not levels; a risk score for another disease is
+  a different stratifier and needs its own ruling.
+gloss: TB-outcome risk-group stratum levels
+section: Stratum-suffixed parameters

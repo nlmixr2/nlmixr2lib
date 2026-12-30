@@ -1,0 +1,19 @@
+names:
+- opioid_craving_cat
+role: Ordinal category of current opioid craving on the 0-100 mm Opioid Craving Visual
+  Analog Scale (OC-VAS; 0 = no craving at all, 100 = strongest craving ever), cut
+  at 0, 1-5, 6-20 and >20 mm, used as the ordinal observation variable of a proportional-odds
+  model, `opioid_craving_cat ~ c(prob_opioid_craving_0, prob_opioid_craving_1_5, prob_opioid_craving_6_20)`.
+source_aliases:
+- alias: 'Y'
+  note: '`Y` -- Lohmer 2026 Supplementary Material (categories m = 1-4).'
+  from: header
+example_models: Lohmer_2026_buprenorphine_craving.R
+notes: Category 1 = 0 mm, 2 = 1-5 mm, 3 = 6-20 mm and the unlisted category 4 = >20
+  mm, which Lohmer 2026 treats as clinically significant craving. The same 1-4 coding
+  is used by the dropout covariate `OPIOID_CRAVING_CAT`, so a simulated category can
+  be carried forward into `Lohmer_2026_buprenorphine_dropout.R`. Distinct from `desiretousevas`
+  (a continuous 0-100 desire-to-use VAS reading) and from `cows` (observer-rated withdrawal).
+  Cut points other than 0 / 5 / 20 mm need their own canonical.
+gloss: canonical ordinal opioid-craving category observation
+section: Abuse-liability and opioid-withdrawal clinical scores

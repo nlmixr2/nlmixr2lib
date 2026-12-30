@@ -1,0 +1,14 @@
+names:
+- lfeedback_bacteria_virus
+type: paper-named-param
+role: Log-transformed coefficient of a positive feedback from a bacterial burden onto
+  viral replication in a co-infection model, entering as `1 + feedback_bacteria_virus
+  * bacteria^z`; its units are the inverse of the bacterial density raised to that
+  model's exponent, so they follow the exponent rather than being fixed.
+example_models: Boianelli_2016_oseltamivir_coinfection_qsp.R
+notes: 'Registered 2026-12-26. Named `<from>_<to>` for the direction of the feedback,
+  so the reverse coupling in the same class of model takes `lfeedback_virus_bacteria`.
+  Distinct from a covariate effect `e_<cov>_<param>`: the driver is a state of the
+  model, not a column of the data.'
+gloss: canonical bacterial feedback coefficient on viral replication
+section: Paper-named mechanistic parameters

@@ -1,0 +1,431 @@
+---
+title: "Quetiapine (Li 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Quetiapine (Li 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Li_2026_quetiapine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Li_2026_quetiapine"))$description`
+* Article: <https://doi.org/10.2147/DDDT.S626667>
+
+# Population
+
+Li 2026 analysed 986 quetiapine therapeutic-drug-monitoring (TDM) serum
+concentrations from 210 Chinese hospitalized psychiatric patients treated at
+the Affiliated Brain Hospital of Guangzhou Medical University between December
+2021 and December 2025 (Table 1). The cohort was 64.3% female (135 of 210),
+with a median age of 20.5 years (range 13-86), median weight 65.55 kg
+(37.5-115) and median BMI 24.19 kg/m^2. 80% received immediate-release tablets
+and 20% sustained-release tablets. CYP2D6 phenotypes from CPIC activity scores
+were 88 intermediate and 122 normal metabolisers. Concomitant medications
+included sertraline (31 patients), aripiprazole (17), fluoxetine (13),
+fluvoxamine (12), risperidone (11) and mirtazapine (8). Samples were troughs
+drawn before the morning dose.
+
+The same information is available programmatically via
+`readModelDb("Li_2026_quetiapine")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each
+`ini()` entry in `inst/modeldb/specificDrugs/Li_2026_quetiapine.R`.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structure: 1-compartment, first-order absorption and elimination | -- | Methods, Base Model; Abstract |
+| `lcl` (CL/F at age 20.5 y, no sertraline) | log(107) L/h | Table 2; Equation 5 |
+| `lvc` (V/F) | log(2090) L | Table 2; Equation 6 |
+| `lka` (ka) | fixed(log(1.46)) 1/h | Table 2 ("1.46 fixed"); Equation 7; Methods (from Zhou 2015, ref. 31) |
+| `e_age_cl` | -0.252 | Table 2; Equation 5 `(AGE/20.5)^-0.252` |
+| `e_sertraline_cl` | 0.412 | Table 2; Equation 5 `(1 + Sertraline * 0.412)` |
+| `etalcl` | 0.19620 (= log(0.465^2 + 1)) | Table 2, IIV 46.5%; Equation 1 |
+| `etalvc` | 0.69901 (= log(1.006^2 + 1)) | Table 2, IIV 100.6%; Equation 1 |
+| `propSd` | 0.213 | Table 2, `PRO (%)` 21.30; Equation 2 |
+| `addSd` | fixed(0) ng/mL | Equation 2 has an additive term, no estimate printed |
+| Age reference 20.5 y | -- | Equation 5; Table 1 median age 20.50 |
+| `Cc = 1000 * central / vc` | ng/mL | mg dose / L volume; concentrations in ng/mL (Figures 3-6) |
+
+```{r model}
+mod <- readModelDb("Li_2026_quetiapine")
+ui <- rxode2::rxode(mod)
+mod_typ <- rxode2::zeroRe(ui)
+```
+
+# Structural check against the printed equations
+
+Equation 5 is `CL/F = 107 * (AGE/20.5)^-0.252 * (1 + Sertraline * 0.412)` and
+Equation 6 is `V/F = 2090`. The chunk below transcribes them independently of
+the model file and compares the individual clearance and volume returned by a
+typical-value solve.
+
+```{r structural-check}
+cl_published <- function(age, sert) 107 * (age / 20.5)^-0.252 * (1 + sert * 0.412)
+vc_published <- 2090
+ka_published <- 1.46
+
+grid <- tidyr::crossing(AGE = c(13, 20.5, 40, 60, 86), CONMED_SERTRALINE = c(0, 1)) |>
+  dplyr::mutate(id = dplyr::row_number())
+
+ev_check <- grid |>
+  dplyr::mutate(time = 0, amt = 100, evid = 1, cmt = "depot") |>
+  dplyr::bind_rows(grid |> dplyr::mutate(time = 1, amt = NA_real_, evid = 0, cmt = "central")) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+chk <- rxode2::rxSolve(mod_typ, events = ev_check, keep = c("AGE", "CONMED_SERTRALINE")) |>
+  as.data.frame() |>
+  dplyr::mutate(cl_pub = cl_published(AGE, CONMED_SERTRALINE))
+
+# Deterministic identity: the same equation evaluated twice, so a tight bound.
+stopifnot(
+  max(abs(chk$cl / chk$cl_pub - 1)) < 1e-8,
+  max(abs(chk$vc / vc_published - 1)) < 1e-8,
+  max(abs(chk$ka / ka_published - 1)) < 1e-8
+)
+knitr::kable(
+  chk |>
+    dplyr::select(AGE, CONMED_SERTRALINE, cl, vc) |>
+    dplyr::rename("Age (y)" = AGE, "Sertraline" = CONMED_SERTRALINE, "CL/F (L/h)" = cl, "V/F (L)" = vc),
+  digits = 2,
+  caption = "Typical CL/F and V/F across age and sertraline co-medication (Equations 5-6)."
+)
+```
+
+# PKNCA validation against the published parameters
+
+Li 2026 reports no NCA table. For a linear one-compartment model the printed
+parameters imply exact single-dose values: `AUC0-inf = Dose / (CL/F)`,
+terminal `t1/2 = ln(2) * (V/F) / (CL/F)` (ka = 1.46 1/h is far faster than
+kel, about 0.04-0.07 1/h, so the terminal phase is elimination-limited),
+`tmax = ln(ka/kel) / (ka - kel)` and the matching closed-form `Cmax`. A
+typical-value simulation of a single 600 mg dose is run through PKNCA and
+compared against these.
+
+```{r nca-sim}
+arms <- data.frame(
+  arm = c("Age 20.5 y, no sertraline", "Age 20.5 y, sertraline", "Age 60 y, no sertraline"),
+  AGE = c(20.5, 20.5, 60),
+  CONMED_SERTRALINE = c(0, 1, 0)
+) |>
+  dplyr::mutate(id = dplyr::row_number())
+
+# t1/2 at age 60 is ~18 h, so 480 h is >25 half-lives.
+obs_times <- sort(unique(c(seq(0, 24, by = 0.05), seq(24, 480, by = 1))))
+ev_nca <- arms |>
+  dplyr::mutate(time = 0, amt = 600, evid = 1, cmt = "depot") |>
+  dplyr::bind_rows(
+    arms |>
+      tidyr::crossing(time = obs_times) |>
+      dplyr::mutate(amt = NA_real_, evid = 0, cmt = "central")
+  ) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_nca <- rxode2::rxSolve(mod_typ, events = ev_nca, keep = c("arm")) |>
+  as.data.frame() |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, arm)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, arm) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, arm, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, arm, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | arm + id, concu = "ng/mL", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(
+  ev_nca |> dplyr::filter(evid == 1) |> dplyr::select(id, time, amt, arm),
+  amt ~ time | arm + id,
+  doseu = "mg"
+)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+```{r nca-compare}
+published <- arms |>
+  dplyr::mutate(
+    cl = cl_published(AGE, CONMED_SERTRALINE),
+    kel = cl / vc_published,
+    aucinf.obs = 1000 * 600 / cl,
+    half.life = log(2) / kel,
+    tmax = log(ka_published / kel) / (ka_published - kel),
+    cmax = 1000 * (600 / vc_published) * (ka_published / (ka_published - kel)) *
+      (exp(-kel * tmax) - exp(-ka_published * tmax))
+  ) |>
+  dplyr::select(arm, cmax, tmax, aucinf.obs, half.life)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "arm",
+  units = c(cmax = "ng/mL", tmax = "h", aucinf.obs = "ng*h/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated NCA vs the closed-form values implied by Li 2026 Table 2",
+    "(600 mg single oral dose, typical values). * marks a >20% difference."
+  )
+)
+```
+
+```{r nca-gate}
+# Typical-value solve vs closed form from the printed numbers: the difference
+# is numerical only (grid, log-linear terminal fit), so tight bounds are right.
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::select(arm, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(published, by = "arm", suffix = c("_sim", "_pub"))
+pct <- function(a, b) 100 * (a - b) / b
+stopifnot(
+  nrow(nca_wide) == 3L,
+  max(abs(pct(nca_wide$aucinf.obs_sim, nca_wide$aucinf.obs_pub))) < 0.5,
+  max(abs(pct(nca_wide$half.life_sim, nca_wide$half.life_pub))) < 0.5,
+  max(abs(pct(nca_wide$cmax_sim, nca_wide$cmax_pub))) < 1,
+  max(abs(pct(nca_wide$tmax_sim, nca_wide$tmax_pub))) < 3
+)
+```
+
+# Replicate Figures 3 and 4: steady-state troughs by dose and age
+
+Figures 3 and 4 plot population-predicted (typical-value) steady-state trough
+concentrations for once-daily doses of 100-800 mg/day in four age groups:
+13-86 years (Figure 3A), 18-65 years (3B), under 18 years (4A) and over 65
+years (4B). Because the predictions carry no IIV, their spread within a dose
+reflects only the age distribution of the simulated patients, which the paper
+does not state. The maintainers assumed ages spread evenly over each group's
+range in whole years (13-17 and 66-86 for the two Figure 4 groups) and no
+concomitant sertraline, and compare the median (Figure 3) and mean (Figure 4)
+against values read off the figures.
+
+```{r fig34-sim}
+age_groups <- list(
+  "Figure 3A (13-86 y)" = 13:86,
+  "Figure 3B (18-65 y)" = 18:65,
+  "Figure 4A (<18 y)" = 13:17,
+  "Figure 4B (>65 y)" = 66:86
+)
+pop <- dplyr::bind_rows(lapply(names(age_groups), function(g) {
+  data.frame(group = g, AGE = age_groups[[g]])
+})) |>
+  tidyr::crossing(dose = seq(100, 800, by = 100)) |>
+  dplyr::mutate(id = dplyr::row_number(), CONMED_SERTRALINE = 0)
+
+# 20 once-daily doses (t1/2 at most ~21 h at age 86) reach steady state; the
+# trough is read 24 h after the 20th dose, immediately before the 21st.
+ev_ss <- pop |>
+  dplyr::mutate(time = 0, amt = dose, evid = 1, cmt = "depot", ii = 24, addl = 19) |>
+  dplyr::bind_rows(
+    pop |> dplyr::mutate(time = 20 * 24, amt = NA_real_, evid = 0, cmt = "central", ii = 0, addl = 0)
+  ) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+troughs <- rxode2::rxSolve(mod_typ, events = ev_ss, keep = c("group", "dose", "AGE")) |>
+  as.data.frame() |>
+  dplyr::filter(time == 480)
+```
+
+```{r fig34-table}
+# Values read off Figures 3 (median line of each box) and 4 (plotted mean).
+digitised <- tibble::tribble(
+  ~group, ~stat, ~d100, ~d200, ~d300, ~d400, ~d500, ~d600, ~d700, ~d800,
+  "Figure 3A (13-86 y)", "median", 28, 57, 88, 118, 147, 177, 206, 236,
+  "Figure 3B (18-65 y)", "median", 27, 54, 82, 110, 137, 164, 191, 219,
+  "Figure 4A (<18 y)", "mean", 18, 36, 54, 72, 90, 107.5, 125.5, 143.5,
+  "Figure 4B (>65 y)", "mean", 35, 69, 104, 138, 173, 208, 242, 277
+) |>
+  tidyr::pivot_longer(dplyr::starts_with("d"), names_to = "dose", values_to = "published") |>
+  dplyr::mutate(dose = as.numeric(sub("d", "", dose)))
+
+fig34 <- troughs |>
+  dplyr::group_by(group, dose) |>
+  dplyr::summarise(median = median(Cc), mean = mean(Cc), .groups = "drop") |>
+  dplyr::inner_join(digitised, by = c("group", "dose")) |>
+  dplyr::mutate(
+    simulated = ifelse(stat == "median", median, mean),
+    pct_diff = 100 * (simulated - published) / published
+  )
+
+knitr::kable(
+  fig34 |>
+    dplyr::filter(dose %in% c(100, 300, 600, 800)) |>
+    dplyr::select(group, dose, stat, simulated, published, pct_diff) |>
+    dplyr::rename(
+      "Group" = group, "Dose (mg/day)" = dose, "Statistic" = stat,
+      "Simulated trough (ng/mL)" = simulated, "Figure (ng/mL)" = published,
+      "Difference (%)" = pct_diff
+    ),
+  digits = 1,
+  caption = "Steady-state trough concentrations vs values read off Figures 3 and 4 of Li 2026."
+)
+```
+
+```{r fig34-gate}
+# Deterministic solves over an assumed age grid vs hand-read figure values.
+# The 100 mg points are excluded from the per-point bound because a 1-2 ng/mL
+# reading error on a ~20-35 ng/mL value is already 5-10%.
+stopifnot(
+  abs(median(fig34$pct_diff)) < 5,
+  max(abs(fig34$pct_diff[fig34$dose >= 200])) < 5
+)
+```
+
+```{r fig34-plot, fig.cap = "Replicates Figures 3 and 4 of Li 2026: typical-value steady-state troughs by daily dose. Points are values read off the published figures; the dashed line is the 100 ng/mL lower therapeutic limit."}
+ggplot(troughs, aes(x = factor(dose), y = Cc)) +
+  geom_boxplot(outlier.size = 0.5) +
+  geom_point(
+    data = fig34, aes(x = factor(dose), y = published),
+    colour = "red", shape = 4, size = 2.5
+  ) +
+  geom_hline(yintercept = 100, linetype = "dashed", colour = "darkred") +
+  facet_wrap(~group, scales = "free_y") +
+  labs(x = "Dose (mg/day, once daily)", y = "Population-predicted trough (ng/mL)") +
+  theme_bw()
+```
+
+# Replicate Figures 5 and 6: missed-dose scenarios
+
+The representative patient is 60 years old on long-term 600 mg once daily
+(no sertraline). The figures show hours 358-528 with doses every 24 h from
+hour 358; the first missed dose is the one due at hour 382, and in Figure 6
+the dose due at hour 406 is missed as well. In Figure 5 every remedial dose
+is drawn at the missed dose time, followed by the stated next-day dose at
+hour 406. Figure 5F (and the no-intervention Figure 5A) skips the missed dose
+and resumes 600 mg at hour 406.
+
+```{r fig56-events}
+# Builds a once-daily regimen from 0 to 526 h, with doses at the hours in
+# `drop` removed and the doses in `extra` (a data frame of time and amt) added.
+make_regimen <- function(id, scenario, drop = numeric(0), extra = NULL) {
+  dose_times <- seq(358 - 24 * 14, 526, by = 24)
+  doses <- data.frame(time = dose_times, amt = 600)
+  doses <- doses[!(doses$time %in% drop), ]
+  if (!is.null(extra)) {
+    doses <- doses[!(doses$time %in% extra$time), ]
+    doses <- rbind(doses, extra)
+  }
+  obs <- data.frame(time = seq(358, 528, by = 0.25), amt = NA_real_)
+  dplyr::bind_rows(
+    doses |> dplyr::mutate(evid = 1, cmt = "depot"),
+    obs |> dplyr::mutate(evid = 0, cmt = "central")
+  ) |>
+    dplyr::mutate(id = id, scenario = scenario, AGE = 60, CONMED_SERTRALINE = 0)
+}
+
+scen5 <- dplyr::bind_rows(
+  make_regimen(1, "5A/5F: skip, resume 600 mg", drop = 382),
+  make_regimen(2, "5B: 600 mg now", extra = data.frame(time = 382, amt = 600)),
+  make_regimen(3, "5C: 600 mg now, 500 mg next", extra = data.frame(time = c(382, 406), amt = c(600, 500))),
+  make_regimen(4, "5D: 700 mg now, 400 mg next", extra = data.frame(time = c(382, 406), amt = c(700, 400))),
+  make_regimen(5, "5E: 700 mg now, 300 mg next", extra = data.frame(time = c(382, 406), amt = c(700, 300))),
+  make_regimen(6, "6A: two missed, no remedy", drop = c(382, 406)),
+  make_regimen(7, "Reference: no missed dose")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim56 <- rxode2::rxSolve(mod_typ, events = scen5, keep = c("scenario")) |>
+  as.data.frame()
+```
+
+```{r fig56-plot, fig.cap = "Replicates Figure 5 (single missed dose) and Figure 6A (two consecutive missed doses) of Li 2026. Dashed lines: 100 and 500 ng/mL therapeutic limits.", fig.height = 7}
+ggplot(sim56, aes(time, Cc)) +
+  geom_line() +
+  geom_hline(yintercept = c(100, 500), linetype = "dashed", colour = "darkred") +
+  facet_wrap(~scenario, ncol = 2) +
+  coord_cartesian(ylim = c(0, 600)) +
+  labs(x = "Time (h)", y = "Quetiapine (ng/mL)") +
+  theme_bw()
+```
+
+```{r fig56-gate}
+ref <- sim56 |> dplyr::filter(scenario == "Reference: no missed dose", time >= 478, time <= 502)
+ss_peak <- max(ref$Cc)
+ss_trough <- ref$Cc[ref$time == 502]
+nadir_5a <- sim56$Cc[sim56$scenario == "5A/5F: skip, resume 600 mg" & sim56$time == 406]
+nadir_6a <- sim56$Cc[sim56$scenario == "6A: two missed, no remedy" & sim56$time == 430]
+
+fig56 <- data.frame(
+  quantity = c(
+    "Steady-state peak", "Steady-state trough",
+    "Figure 5A nadir (406 h)", "Figure 6A nadir (430 h)"
+  ),
+  simulated = c(ss_peak, ss_trough, nadir_5a, nadir_6a),
+  # Read off Figures 5 and 6: peak and trough of the dashed no-missed-dose
+  # band, and the lowest point of the no-intervention curves.
+  published = c(432, 186, 75, 27)
+) |>
+  dplyr::mutate(pct_diff = 100 * (simulated - published) / published)
+
+knitr::kable(
+  fig56 |>
+    dplyr::rename(
+      "Quantity" = quantity, "Simulated (ng/mL)" = simulated,
+      "Figure (ng/mL)" = published, "Difference (%)" = pct_diff
+    ),
+  digits = 1,
+  caption = "Key concentrations of the 60-year-old, 600 mg once-daily patient vs Figures 5 and 6 of Li 2026."
+)
+
+# Deterministic typical-value solves vs hand-read figure values. The 6A nadir
+# is ~27 ng/mL, where a 3 ng/mL reading error is >10%, so it gets the wider bound.
+stopifnot(
+  all(abs(fig56$pct_diff[1:3]) < 5),
+  abs(fig56$pct_diff[4]) < 15
+)
+```
+
+The packaged model reproduces the steady-state peak (about 430 ng/mL) and
+trough (about 190 ng/mL) of the 60-year-old reference patient, and the
+concentrations reached after one and two missed doses.
+
+# Assumptions and deviations
+
+* **IIV scale.** Table 2 gives the IIV as percentages (46.5% on CL/F, 100.6%
+  on V/F). They are read as coefficients of variation of a log-normal
+  parameter and converted with `omega^2 = log(CV^2 + 1)`, giving 0.1962 and
+  0.6990. The paper does not say how the percentages were computed; if they
+  are `100 * sqrt(omega^2)`, the variances would be 0.216 and 1.012. No
+  published figure discriminates, because all of the simulations in the paper
+  are population predictions without IIV.
+* **Additive residual error.** Equation 2 is a combined proportional and
+  additive model, but Table 2 reports only the proportional component (21.30%).
+  The additive standard deviation is therefore fixed at 0.
+* **Fixed ka.** The absorption rate constant (1.46 1/h) was fixed to the value
+  from Zhou 2015 (reference 31 of the paper) because the trough-only sampling
+  could not inform absorption. Formulation (immediate- vs sustained-release
+  tablets) was tested and not retained, so the same ka applies to both.
+* **Covariates time-fixed.** Age and sertraline co-medication are treated as
+  constant per patient. The sertraline effect (+41.2% CL/F) is imprecise (RSE
+  64%; bootstrap median 0.274) and the authors describe it as exploratory.
+* **Simulated age distributions (Figures 3-4).** The paper does not state the
+  age distribution of its simulated patients or whether any received
+  sertraline. Ages spread evenly over each range in whole years and no
+  sertraline were assumed; these reproduce the plotted medians and means to a
+  few percent.
+* **Figures 5 and 6 dose timing.** Figure 5 draws every remedial dose at the
+  missed dose time, which is how it is simulated here; the delay windows of
+  Table 3 are not reproduced individually. Figure 6 panels B-F are not
+  replicated because their remedial dose times cannot be read reliably.
+* **Supplement.** The supplement (Table S1, Figures S1-S2) is not part of the
+  open-access record and was not consulted. The article describes it as the
+  full demographic, genotype and co-medication breakdown (Table S1) and
+  further dose simulations (Figures S1-S2); the model's equations and every
+  parameter value are printed in the main article.

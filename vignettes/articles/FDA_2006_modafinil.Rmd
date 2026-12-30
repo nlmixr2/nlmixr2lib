@@ -1,0 +1,307 @@
+---
+title: "Modafinil pediatric population PK (FDA 2006)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Modafinil pediatric population PK (FDA 2006)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("FDA_2006_modafinil"))$reference`
+* Description: `r rxode2::rxode(readModelDb("FDA_2006_modafinil"))$description`
+* Review: [Provigil (modafinil) Pediatric Clinical Pharmacology Review, NDA 20-717](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/020717s21_modafinil_Provigil-ClinPharmRev.pdf)
+
+This model was **fitted by the sponsor (Cephalon)** in NONMEM. The FDA Office of
+Clinical Pharmacology reviewer (Venkatesh Atul Bhattaram) reproduced the
+sponsor's final population pharmacokinetic parameter estimates in the Pediatric
+Clinical Pharmacology Review of NDA 20-717, reviewed in support of a pediatric
+narcolepsy supplement and electronically signed on 16 August 2006. The
+structural PK model was developed on pooled data from pediatric
+attention-deficit/hyperactivity disorder (ADHD) studies and was then shown to
+predict modafinil concentrations in the pediatric narcolepsy study (C1538/3027),
+so the same parameters describe modafinil disposition in both pediatric
+indications.
+
+**A note on the file name.** The task metadata dates this review to 1998-12-24,
+which is the date of the *original* Provigil NDA 20-717 approval. The
+pharmacokinetic model in this document did not exist until the 2005 pediatric
+submission and the review was signed in 2006, so the model is named
+`FDA_2006_modafinil` for the year of the review that reports it (the same
+convention used for other FDA-review extractions such as `FDA_2013_vigabatrin`).
+
+# Population
+
+The population pharmacokinetic model was built on the pooled ADHD pediatric
+dataset: 552 children and adolescents aged 6-17 years (399 males, 153 females;
+27.7% female) from one phase 1 study (C1538d/113/BA/US) and four phase 3 studies
+(C1538d/309-312/AD/US), with body weights ranging 18.8-101.6 kg (pooled phase 3
+median 38.1 kg, mean 41.7 kg). Doses ranged from 85 to 425 mg/day, and both
+sparse and rich sampling contributed. Age was carried as a continuous covariate
+in the analysis, and body weight was the retained covariate on clearance and
+central volume. The minimum value of the objective function was 624.230. The
+pediatric narcolepsy study C1538/3027 contributed 97 subjects (53 male, 44
+female) with sparse PK used to confirm that the ADHD model predicts narcolepsy
+concentrations (FDA review, Question 2, pp. 7-9).
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("FDA_2006_modafinil")()$population`).
+
+# Source trace
+
+Every value is transcribed from the single population pharmacokinetic parameter
+table on page 9 of the FDA review (Question 2). The in-file comments next to each
+`ini()` entry record the same provenance; the table below collects them.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` (ka)           | 1.14 1/h | Review p. 9 table, 'ka (1/hr)' (SEM 27.6%) |
+| `lcl` (CL/F at 40 kg)| 2.10 L/h | Review p. 9 table, 'CL/F (L/hr)' (SEM 4.9%) |
+| `lvc` (Vc/F at 40 kg)| 19.1 L   | Review p. 9 table, 'Vc/F (L)' (SEM 6.9%) |
+| `lq` (Q/F)           | 0.448 L/h| Review p. 9 table, 'Q/F (L/hr)' (SEM 24.3%) |
+| `lvp` (Vp/F)         | 16.3 L   | Review p. 9 table, 'Vp/F (L)' (SEM 65.6%) |
+| `llag` (lag time)    | 0.401 h  | Review p. 9 table, 'Lag Time (hr)' (SEM 9.3%) |
+| `e_wt_cl` (WT on CL/F)| 0.349   | Review p. 9 table, 'Exponent of weight on CL/F' (SEM 30.7%) |
+| `e_wt_vc` (WT on Vc/F)| 0.492 L/kg | Review p. 9 table, 'Slope of weight on V/F (L/kg)' (SEM 20.3%) |
+| `etalka` IIV         | 94.0% CV | Review p. 9 table, ka IIV (SEM 42.8%) |
+| `etalcl` IIV         | 17.2% CV | Review p. 9 table, CL/F IIV (SEM 38.1%) |
+| `etalvc` IIV         | 6.2% CV  | Review p. 9 table, Vc/F IIV (SEM 313%) |
+| `propSd`             | 23.0% CV | Review p. 9 table, 'Residual Variability (%CV)' (SEM 18.7%) |
+| `d/dt(depot)`        | n/a      | First-order lagged oral absorption |
+| `d/dt(central)` / `d/dt(peripheral1)` | n/a | Two-compartment disposition |
+
+The published cross-check used below is the review's Table 1 (Question 1, p. 6),
+"Mean Pharmacokinetic Parameters of 200 mg of Modafinil Following Multiple-Dose
+Administration in Children", which reports for the 6-12 year cohort: Cmax
+9.5 ug/mL, tmax 3.0 h, t1/2 8.2 h (harmonic mean), AUC0-t 100 ug*h/mL,
+CL/F 35 mL/min (= 2.1 L/h).
+
+# Virtual cohort
+
+Original observed data are not publicly available. The cohort below has body
+weights drawn to approximate the pooled ADHD demographics (mean 41.7 kg,
+truncated to the observed 18.8-101.6 kg range).
+
+```{r cohort}
+set.seed(2006)
+
+n_sub <- 150L
+wt <- rnorm(n_sub, mean = 41.7, sd = 16.6)
+wt <- pmin(pmax(wt, 18.8), 101.6)
+
+obs_times <- sort(unique(c(seq(0, 24, by = 0.25), seq(24, 48, by = 0.5))))
+
+make_cohort <- function(ids, weights, dose, id_offset = 0L) {
+  dplyr::bind_rows(lapply(seq_along(ids), function(i) {
+    dplyr::bind_rows(
+      tibble(id = id_offset + ids[i], time = 0, evid = 1L, amt = dose,
+             cmt = "depot", WT = weights[i]),
+      tibble(id = id_offset + ids[i], time = obs_times, evid = 0L, amt = 0,
+             cmt = "central", WT = weights[i])
+    )
+  }))
+}
+
+events <- make_cohort(seq_len(n_sub), wt, dose = 200)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("FDA_2006_modafinil")
+sim <- rxode2::rxSolve(mod, events = events, keep = c("WT"),
+                       addlKeepsCov = FALSE) |>
+  as.data.frame()
+stopifnot(!anyNA(sim$Cc))
+```
+
+# Single-dose virtual predictive check
+
+A 200 mg single oral dose produces a modafinil peak near 3 hours (the lag time
+plus first-order absorption), consistent with the review's observed tmax of
+3.0 h.
+
+```{r vpc}
+sim |>
+  dplyr::filter(time > 0) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  labs(x = "Time (h)", y = "Modafinil concentration (ug/mL)",
+       title = "Single 200 mg oral dose -- median with 5th-95th percentiles",
+       caption = "Pediatric virtual cohort (n = 150), weights 18.8-101.6 kg.")
+```
+
+# Typical-value profiles at the studied doses
+
+The review evaluated 100, 200 and 400 mg once-daily doses. Steady-state
+typical-value profiles (no between-subject variability) at the 40 kg reference
+weight show dose-proportional exposure, consistent with the review's statement
+that modafinil PK are linear.
+
+```{r typical-profiles}
+mod_typ <- rxode2::zeroRe(mod)
+
+typ_times <- seq(0, 336, by = 0.25)
+typ_ev <- dplyr::bind_rows(lapply(c(100, 200, 400), function(dose) {
+  dplyr::bind_rows(
+    tibble(id = dose, time = 0, evid = 1L, amt = dose, ii = 24, addl = 13L,
+           cmt = "depot", WT = 40, dose_mg = paste0(dose, " mg")),
+    tibble(id = dose, time = typ_times, evid = 0L, amt = 0,
+           cmt = "central", WT = 40, dose_mg = paste0(dose, " mg"))
+  )
+}))
+
+sim_typ <- rxode2::rxSolve(mod_typ, events = typ_ev, keep = c("dose_mg"),
+                           addlKeepsCov = FALSE) |>
+  as.data.frame()
+
+sim_typ |>
+  dplyr::filter(time >= 312) |>
+  dplyr::mutate(time = time - 312) |>
+  ggplot(aes(time, Cc, colour = dose_mg)) +
+  geom_line() +
+  labs(x = "Time after dose at steady state (h)",
+       y = "Modafinil concentration (ug/mL)",
+       colour = "Daily dose",
+       title = "Steady-state typical profiles (40 kg reference)")
+```
+
+# PKNCA validation against the review's Table 1
+
+NCA is run on the steady-state typical-value profile at the 40 kg reference
+weight over the last dosing interval, at the actual study sampling times
+(0, 0.5, 1, 2, 3, 4, 6, 9, 12, 24 h post-dose). The results are compared against
+the review's Table 1 multiple-dose values for 200 mg.
+
+```{r pknca}
+st <- c(0, 0.5, 1, 2, 3, 4, 6, 9, 12, 24)
+ss_ev <- dplyr::bind_rows(
+  tibble(id = 1L, time = 0, evid = 1L, amt = 200, ii = 24, addl = 13L,
+         cmt = "depot", WT = 40),
+  tibble(id = 1L, time = 312 + st, evid = 0L, amt = 0, cmt = "central", WT = 40)
+)
+
+ss <- rxode2::rxSolve(mod_typ, events = ss_ev, addlKeepsCov = FALSE) |>
+  as.data.frame()
+
+sim_nca <- ss |>
+  dplyr::filter(time >= 312) |>
+  dplyr::transmute(id = 1L, time = time - 312, Cc, treatment = "200 mg") |>
+  dplyr::filter(!is.na(Cc))
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+
+dose_df <- tibble(id = 1L, time = 0, amt = 200, treatment = "200 mg")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = 0, end = 24,
+  cmax = TRUE, tmax = TRUE, auclast = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax, ~auclast,
+  "200 mg",   9.5,   3.0,   100.0
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ug/mL", tmax = "h", auclast = "ug*h/mL"),
+  tolerance_pct = 20
+)
+
+cmp |>
+  knitr::kable(
+    caption = paste("Steady-state (40 kg) simulated vs. the review's Table 1",
+                    "multiple-dose values for 200 mg. * differs by >20%."),
+    align = c("l", "l", "r", "r", "r")
+  )
+```
+
+The simulated steady-state Cmax (about 8.8 ug/mL), tmax (3.0 h) and AUC over the
+dosing interval (about 96 ug*h/mL) all fall within 20% of the review's
+independently reported Table 1 values. As a structural cross-check, the
+steady-state AUC over the interval equals Dose / (CL/F) = 200 / 2.10 =
+95.2 ug*h/mL by construction for a linear model, confirming the clearance
+transcription.
+
+```{r structural-check}
+# Dense-grid steady-state AUC over one dosing interval should equal Dose/(CL/F)
+# for a linear model. This is a deterministic typical-value comparison, so a
+# tight bound is appropriate (it confirms the clearance transcription).
+dense_ev <- dplyr::bind_rows(
+  tibble(id = 1L, time = 0, evid = 1L, amt = 200, ii = 24, addl = 13L,
+         cmt = "depot", WT = 40),
+  tibble(id = 1L, time = seq(312, 336, by = 0.1), evid = 0L, amt = 0,
+         cmt = "central", WT = 40)
+)
+dense <- rxode2::rxSolve(mod_typ, events = dense_ev, addlKeepsCov = FALSE) |>
+  as.data.frame() |>
+  dplyr::filter(time >= 312)
+auc_tau <- with(dense, sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2))
+stopifnot(abs(auc_tau - 200 / 2.10) / (200 / 2.10) < 0.01)
+auc_tau
+```
+
+# Assumptions and deviations
+
+- **Covariate equation forms were inferred from the parameter-table labels.**
+  The FDA review prints only point estimates and the labels "Exponent of weight
+  on CL/F" and "Slope of weight on V/F (L/kg)", not the full covariate
+  equations. The maintainers encoded clearance with a power model,
+  CL/F = 2.10 * (WT / 40)^0.349, and central volume with an additive linear
+  slope, Vc/F = 19.1 + 0.492 * (WT - 40), the standard reading of those labels
+  (the "L/kg" unit on the volume slope indicates an additive term). Q/F and Vp/F
+  carry no weight effect, matching the table.
+- **Reference weight 40 kg.** The review does not state the covariate reference
+  weight. The maintainers used a rounded 40 kg, close to the pooled ADHD
+  modeling-cohort mean of 41.7 kg (median 38.1 kg). Changing the reference
+  weight rescales the typical CL/F and Vc/F values but leaves the weight-adjusted
+  individual predictions unchanged.
+- **Interindividual variability treated as diagonal.** The review reports a
+  separate %CV for ka, CL/F and Vc/F and no correlations, so the model uses
+  independent log-normal random effects (omega^2 = log(1 + CV^2)). Q/F, Vp/F and
+  the lag time carry no IIV ("NA" in the table).
+- **Terminal half-life is sampling-window dependent.** The model's deep
+  terminal (beta) half-life is about 31 h, but that phase only emerges beyond
+  roughly 60 h -- well past the pediatric studies' sparse sampling (to 24 h).
+  Estimated over the observed 0-24 h window the apparent half-life is about
+  6-8 h, bracketing the review's Table 1 harmonic-mean t1/2 of 8.2 h. The
+  reported half-life therefore reflects the observable disposition, not the true
+  deep terminal phase.
+- **Table 1 is a lighter 6-12 year narcolepsy subset.** The review's Table 1
+  cross-check applies to 6-12 year children (study 113 median weight about
+  29 kg), who have a smaller central volume and hence a slightly higher Cmax
+  than the 40 kg reference used here; the simulated Cmax (8.8 ug/mL) is
+  accordingly a little below the reported 9.5 ug/mL, still within 20%.
+- **Model fitted by the sponsor.** The parameter estimates are the sponsor's
+  (Cephalon) final NONMEM estimates as reproduced by the FDA reviewer; the
+  review states the underlying ADHD model was previously reviewed by FDA
+  (NDA 20-717 SE1-018, reviewer Dr Christine Garnett).
+- No correction notice to the review was located as of the extraction date.

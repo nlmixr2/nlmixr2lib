@@ -1,0 +1,19 @@
+names:
+- brain_striatum
+role: Striatum extracellular drug compartment, i.e. caudate + putamen.
+source_aliases:
+- alias: striatum
+  note: '`striatum` -- deprecated bare form.'
+  from: bullet
+example_models:
+- Stevens_2012_remoxipride.R
+- Grimm_2023_gantenerumab.R
+notes: 'Scoped to the striatum proper. Do NOT use it for the **globus pallidus**,
+  which has its own canonical `brain_globus_pallidus`: the two are separate structures
+  with separate volumes (Campbell 2023 supplementary Table S1 reports caudate 0.011,
+  putamen 0.010 and globus pallidus 0.0022 as fractions of brain). Beware source code
+  that says "striatum" but means the globus pallidus -- the Yoon 2019 rat manganese
+  model and its Campbell 2023 primate recast both keep `ST` / `STM` variable names
+  for a compartment whose volume is the globus pallidus.'
+gloss: canonical striatum compartment
+section: Brain-region namespace

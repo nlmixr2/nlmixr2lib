@@ -1,0 +1,8 @@
+names:
+- nonm
+role: Non-multiplying bacterial subpopulation in MTP TB models.
+example_models:
+- Svensson_2016_rifampicin.R
+- Wicha_2018_rifampicin.R
+gloss: canonical non-multiplying bacteria
+section: Multistate Tuberculosis Pharmacometric (MTP) bacterial states

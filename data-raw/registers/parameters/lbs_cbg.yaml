@@ -1,0 +1,13 @@
+names:
+- lbs_cbg
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  lbs_cbg: log-transformed number of drug binding sites per corticosteroid-binding
+    globulin molecule.
+example_models:
+- Bindellini_2024_hydrocortisone.R
+- Stachanow_2023_hydrocortisone.R
+gloss: canonical log-transformed number of drug binding sites per corticosteroid-binding
+  globulin molecule, Bindellini 2024 and Stachanow 2023 models
+section: Parameters shared within one model lineage

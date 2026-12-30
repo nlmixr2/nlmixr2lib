@@ -1,0 +1,28 @@
+names:
+- TBM_GRADE_II
+type: binary
+scope: specific
+units: (binary)
+description: '1 = baseline tuberculous meningitis (TBM) severity grade II, 0 = otherwise
+  (grade I or grade III). Time-fixed per subject (graded at enrolment). TBM grade
+  is the modified British Medical Research Council (MRC) three-level severity scale:
+  grade I = fully conscious (Glasgow coma score, GCS, 15) with no focal neurological
+  signs; grade II = GCS 11-14, or GCS 15 with focal neurological signs; grade III
+  = GCS <= 10. In young children the Blantyre coma score (BCS) replaces the GCS: grade
+  I = BCS 4-5 without focal signs; grade II = BCS 2-3, or BCS 4-5 with focal signs;
+  grade III = BCS <= 1 (Panjasawatwong 2020 Table 1 footnote b, which applies the
+  BCS below 5 years of age and the GCS from 5 years). Paired with `TBM_GRADE_III`
+  to reproduce the three-level grade with two mutually exclusive level indicators
+  (grade I is the reference level, both indicators = 0).'
+reference_category: 0; family reference level is TBM grade I (`TBM_GRADE_II` = 0 and
+  `TBM_GRADE_III` = 0).
+example_models: Panjasawatwong_2020_tbm_mortality.R
+notes: Level indicators, NOT cumulative thresholds -- the same encoding as the `ISS_II`
+  / `ISS_III` pair. `TBM_GRADE_II` and `TBM_GRADE_III` are mutually exclusive, so
+  a grade III patient has `TBM_GRADE_II` = 0. Papers that fit TBM grade as a single
+  ordinal covariate with one slope should still supply both indicators. The grade
+  is a composite clinical score and is not an alias of a coma-score column; a model
+  that uses the GCS or BCS directly needs its own column. Specific scope because the
+  scale is defined only for tuberculous meningitis.
+gloss: canonical for baseline tuberculous-meningitis severity grade II indicator
+section: Infectious disease

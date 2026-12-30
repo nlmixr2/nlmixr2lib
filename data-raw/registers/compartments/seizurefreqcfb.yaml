@@ -1,0 +1,18 @@
+names:
+- seizurefreqcfb
+role: 'Percent change from the subject''s own baseline in the number of seizures per
+  period, `100 * (S(t) - S_base) / S_base`, where `S_base` is the mean count over
+  the prospective baseline period. **Sign convention: NEGATIVE for improvement** (fewer
+  seizures). Algebraic output (no ODE state) of a linear concentration-response model
+  in the founding examples.'
+example_models:
+- FDA_2005_levetiracetam_seizure_pediatric.R
+- FDA_2005_levetiracetam_seizure_adult.R
+notes: The `cfb` suffix follows the `<state>cfb` change-from-baseline rule (`crcfb`,
+  `ocsdosecfb`), and like `crcfb` this is a PERCENT change. The seizure type is not
+  carried in the name (the founding models count partial-onset seizures) and belongs
+  in each model's `description`. Distinct from `seizure_count` (an absolute daily
+  count with a Poisson observation model) and from `prob_seizure50` (the probability
+  of at least a 50% reduction, i.e. a responder dichotomy of this quantity).
+gloss: canonical percent change from baseline in seizure frequency output
+section: Paper-specific PD-endpoint output states

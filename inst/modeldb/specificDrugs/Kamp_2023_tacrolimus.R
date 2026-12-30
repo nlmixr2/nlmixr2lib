@@ -386,8 +386,8 @@ Kamp_2023_tacrolimus <- function() {
     # selected from THETA(1) (whole blood) or THETA(2) (DBS) on the DBS0
     # flag, and $SIGMA 1 FIX. The proportional terms are therefore SDs on
     # the fraction scale and switch per observation.
-    propSdVenous    <- 0.208; label("Proportional residual error SD for venous whole blood samples (fraction)") # Table 2 Proportional Error Whole blood = 20.8% (RSE 8%); S1 $THETA(1)
-    propSdCapillary <- 0.307; label("Proportional residual error SD for dried blood spot samples (fraction)")   # Table 2 DBS = 30.7% (RSE 12%); S1 $THETA(2)
+    propSd_venous    <- 0.208; label("Proportional residual error SD for venous whole blood samples (fraction)") # Table 2 Proportional Error Whole blood = 20.8% (RSE 8%); S1 $THETA(1)
+    propSd_capillary <- 0.307; label("Proportional residual error SD for dried blood spot samples (fraction)")   # Table 2 DBS = 30.7% (RSE 12%); S1 $THETA(2)
 
     # The additive term was fixed at 1e-4 ug/L in S1 ($THETA(3) "0.0001 FIX")
     # purely to keep W away from zero; it is not reported in Table 2 and is
@@ -454,8 +454,8 @@ Kamp_2023_tacrolimus <- function() {
 
     # The proportional SD switches per observation between venous whole blood
     # and dried blood spot sampling (S1 $ERROR on the DBS0 flag).
-    propSd <- propSdCapillary * SAMPLE_CAPILLARY +
-      propSdVenous * (1 - SAMPLE_CAPILLARY)
+    propSd <- propSd_capillary * SAMPLE_CAPILLARY +
+      propSd_venous * (1 - SAMPLE_CAPILLARY)
     Cc ~ add(addSd) + prop(propSd)
   })
 }

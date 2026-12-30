@@ -1,0 +1,44 @@
+names:
+- AUC_AMOXICILLIN
+type: continuous
+scope: specific
+units: h*ug/mL
+description: 'Amoxicillin total plasma area under the concentration-time curve over
+  a 24 h exposure window (AUC24h) in an ex vivo time-kill incubation, used as the
+  numerator of the AUC24h/MIC index that drives an ex vivo inhibitory sigmoid Emax
+  PK/PD-integration model. In Jeong 2024''s ex vivo design each plasma sample, collected
+  0-30 h after a single 15 mg/kg subcutaneous injection of long-acting amoxicillin
+  trihydrate to healthy beagle dogs, holds one static total plasma concentration C
+  for the 24 h incubation, so AUC24h = 24 h * C. The consuming model forms the PK/PD
+  index AUC24h/MIC (h) by dividing `AUC_AMOXICILLIN` by its own strain-specific `mic`
+  parameter (ug/mL). Units: equivalently `mg*h/L`. Document per-model via `covariateData[[AUC_AMOXICILLIN]]$units`
+  if a different exposure unit is reported.'
+source_aliases:
+- alias: AUC24h
+  note: '`AUC24h` / `AUC` -- numerator of the PK/PD index `AUC24h/MIC` printed in
+    Jeong 2024 Section 2.12 (defining the sigmoid Emax driver), Section 3.5, Table
+    3 (target rows), and the Figure 4 horizontal axes (`AUC24h/MIC`).'
+  from: bullet
+example_models:
+- Jeong_2024_amoxicillin_dog_pkpd_kctc3344.R
+- Jeong_2024_amoxicillin_dog_pkpd_b2.R
+- Jeong_2024_amoxicillin_dog_pkpd_b8.R
+notes: 'Reference: set to 0 for drug-free control plasma (0 h pre-dose sample) so
+  the sigmoid term vanishes and the predicted 24 h change in log10 CFU/mL reduces
+  to the control value `e0`. Specific scope -- amoxicillin-specific, tied to a 24
+  h ex vivo total-plasma exposure window. Member of the `AUC_<DRUG>` family; the full
+  INN is spelled out (parallel to `AUC_MARBOFLOXACIN`, `AUC_CEFTIOFUR`, `AUC_TULATHROMYCIN`,
+  `AUC_DOXYCYCLINE`) rather than the paper''s abbreviation `AMX`. Follows the `AUCMIC_TYLO`
+  entry''s ratio-versus-split rule: Jeong 2024 Table 1 explicitly reports the broth
+  MIC for every tested *S. pseudintermedius* strain (0.25, 0.5, 16, and 64 ug/mL for
+  KCTC 3344, B-2, B-8, and B-7), and the rightmost Figure 4 x-axis coordinates across
+  the four panels (~940, ~470, ~14.7, and ~3.7 h) scale in exact inverse proportion
+  (`1 : 1/2 : 1/64 : 1/256`) to those MICs, confirming that `AUC24h/MIC` is formed
+  from a common set of plasma exposures divided by each strain''s Table 1 MIC. Carrying
+  the absolute numerator `AUC_AMOXICILLIN` plus a fixed `mic` parameter lets users
+  re-target the model to isolates with different MICs. As with `AUC_MARBOFLOXACIN`,
+  `AUC_CEFTIOFUR`, and `AUC_TULATHROMYCIN`, the index is **not** divided by 24 h.
+  Name ratified by the maintainers alongside the Jeong 2024 canine amoxicillin extraction
+  (PMC11679838).'
+gloss: canonical for the 24 h ex vivo total plasma exposure AUC of amoxicillin
+section: Drug exposure metrics

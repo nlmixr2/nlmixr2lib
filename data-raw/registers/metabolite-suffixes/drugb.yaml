@@ -1,0 +1,24 @@
+names:
+- drugb
+role: The **second hypothetical drug** of a methodology model that carries two author-defined,
+  unnamed drugs side by side (the source's "drug A" and "drug B"). Drug A keeps the
+  bare canonical names; drug B's states, parameters, observation and residual error
+  carry `_drugb`. Like `perpetrator`, it names an analyte role rather than a molecule,
+  because the drugs have no INN and the model is parameterised to represent any pair.
+source_aliases:
+- alias: B
+  note: '`drug B`, `B` (as a subscript, e.g. `VB`, `CLint,u,WL_B`, `K0B`).'
+  from: header
+- alias: VB
+  note: '`drug B`, `B` (as a subscript, e.g. `VB`, `CLint,u,WL_B`, `K0B`).'
+  from: header
+- alias: K0B
+  note: '`drug B`, `B` (as a subscript, e.g. `VB`, `CLint,u,WL_B`, `K0B`).'
+  from: header
+example_models: Calvier_2018_iv1cmt_dispersion.R
+notes: 'Use only when the second drug is genuinely hypothetical. A model of two named
+  drugs uses each drug''s own suffix, and a drug-drug-interaction model whose second
+  drug is a parameterised precipitant uses `perpetrator`. There is no `druga` token:
+  the first drug takes the bare names.'
+gloss: canonical hypothetical second-drug suffix
+section: Miscellaneous metabolite suffixes

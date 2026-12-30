@@ -1,0 +1,21 @@
+names:
+- STUDY_BAUER2018RIF
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject belongs to the [11C]erlotinib + rifampicin PET study (Bauer
+  et al. 2018, Mol Pharm 15:4589; six healthy volunteers, baseline scan and a scan
+  after 600 mg i.v. rifampicin); 0 = the [11C]erlotinib + erlotinib PET study (Bauer
+  et al. 2018, Clin Pharmacol Ther 104:139; six other healthy volunteers). Subject-level
+  (time-fixed).
+reference_category: 0 ([11C]erlotinib + erlotinib study).
+example_models:
+- HernandezLozano_2019_erlotinib_3c_aif.R
+- HernandezLozano_2019_erlotinib_3c_dif.R
+- HernandezLozano_2019_erlotinib_4c_aif.R
+- HernandezLozano_2019_erlotinib_4c_dif.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family. Both cohorts belong
+  to one registered trial (EudraCT 2015-001593-18), so the id names the publication
+  rather than a protocol number.
+gloss: canonical for the Bauer 2018 [11C]erlotinib + rifampicin PET study cohort indicator
+section: Formulation / assay / study

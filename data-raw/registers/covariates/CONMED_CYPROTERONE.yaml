@@ -1,0 +1,37 @@
+names:
+- CONMED_CYPROTERONE
+type: binary
+scope: general
+units: (binary)
+description: 'Binary indicator of concomitant cyproterone acetate (CPA), the steroidal
+  antiandrogen given as flare prophylaxis around the start of GnRH-agonist therapy
+  in prostate cancer; `1` = the CPA effect is in force at this record''s time, `0`
+  = not. TIME-VARYING: the column marks the window over which the model assumes CPA
+  is suppressing endogenous GnRH activity, not merely whether the subject ever received
+  CPA, so it opens before the first GnRH-agonist dose and closes when the assumed
+  effect duration elapses.'
+reference_category: '0 (no cyproterone acetate effect in force). Effect form in Snelder
+  2019 is a divisor on the endogenous-agonist activity ratio: `agonist_kd_ratio /
+  (1 + cpa * CONMED_CYPROTERONE)` with `cpa = 4.13`, i.e. an 80.5% reduction in endogenous
+  GnRH activity and a consequent 67.3% reduction in typical testosterone.'
+source_aliases:
+- alias: ICPA
+  note: '`ICPA` / `CPA` -- Snelder 2019 Supplement 4 NONMEM control stream, where
+    `ICPA` is the per-subject CPA flag and the `$DES` block gates `CPA = CPA0` to
+    a 336 h window opening 168 h before the leuprorelin dose.'
+  from: bullet
+example_models: Snelder_2019_leuprorelin.R
+notes: 'Member of the `CONMED_<INN>` family. General scope because CPA (and the equivalent
+  nonsteroidal antiandrogens used the same way) is standard flare prophylaxis across
+  the GnRH-agonist literature that this model family draws on, so the same column
+  will recur in triptorelin, goserelin and leuprorelin models. The window is supplied
+  as data rather than derived inside `model()` because its start and duration are
+  protocol facts, not fitted parameters: EC403 gave CPA 7 to 3 days before the first
+  leuprorelin dose (Methods 2.1) and the analysis assumed a two-week effect (Methods
+  2.5). Record the window actually used in `covariateData[[CONMED_CYPROTERONE]]$notes`.
+  Distinct from a `DOSE_CPA_MG` style column, which would carry the administered magnitude;
+  register that separately if a future model estimates a dose-dependent rather than
+  constant CPA effect. Auto-approved as a well-formed `CONMED_<INN>` member during
+  the Snelder 2019 leuprorelin extraction (PMC6533438).'
+gloss: canonical for cyproterone acetate co-medication indicator
+section: Pregnancy / hormonal status

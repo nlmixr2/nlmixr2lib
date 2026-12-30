@@ -1,0 +1,23 @@
+names:
+- FORM_CANAGLIFLOZIN_OVERENCAP
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the canagliflozin dose was an overencapsulated tablet (a commercial
+  tablet placed inside a capsule shell, the blinding form used in the clinical trials),
+  0 = a nonencapsulated tablet. Per-dose (per-study in practice).
+reference_category: 0 (nonencapsulated tablet).
+source_aliases:
+- alias: overencapsulation
+  note: '`overencapsulation` -- Goeyvaerts 2026 Table 2 row labels ''Tlag Nonencapsulated
+    tablets'' / ''Overencapsulated tablets'' and the Supplement description of the
+    adult model (''overencapsulation (overencapsulated vs. nonencapsulated tablets)
+    on time lag''); the source dataset column name is not published.'
+  from: header
+example_models: Goeyvaerts_2026_canagliflozin.R
+notes: 'Drug-specific member of the `FORM_<drug>_<formulation>` branch of the `FORM_*`
+  family. Distinct from `FORM_CAPSULE`, which contrasts a capsule dosage form against
+  a tablet: here the active product is the same tablet in both arms, and only the
+  overencapsulation used for blinding differs.'
+gloss: canonical for the overencapsulated canagliflozin tablet indicator
+section: Formulation / assay / study

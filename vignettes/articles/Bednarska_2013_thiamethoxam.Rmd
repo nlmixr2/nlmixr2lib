@@ -1,0 +1,310 @@
+---
+title: "Thiamethoxam (Bednarska 2013)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Thiamethoxam (Bednarska 2013)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Bednarska_2013_thiamethoxam_rat"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Bednarska_2013_thiamethoxam_rat"))$description`
+* Article: <https://doi.org/10.1007/s10646-013-1047-z>
+
+Thiamethoxam is a neonicotinoid insecticide. Bednarska and colleagues built a
+simple toxicokinetic "body burden" model to support higher-tier mammalian risk
+assessment: the idea is that acute toxic effects track the *internal* dose
+(what is systemically available), not the externally administered dose, and that
+the internal dose depends on how fast the animal eats a contaminated diet. A
+single gavage bolus (the standard LD50 test) drives a higher peak internal dose
+than the same amount eaten slowly through the day.
+
+# Model structure
+
+The authors fitted a one-compartment first-order toxicokinetic model (absorption
+rate `ka`, elimination rate `ke`, apparent volume `V/F`) per individual to
+`14C`-thiamethoxam blood concentrations. Blood tracked all measured tissues
+closely (correlation r of at least 0.9), so blood kinetics represent the whole
+body. For the risk
+assessment they then re-expressed the model as a **body burden** ODE system in
+which the state is the body-weight-normalized internal dose (mg/kg bw) rather
+than a concentration (no `V/F` was reported numerically):
+
+$$\Delta D_{gut} = I - k_a\,D_{gut}\,F$$
+$$\Delta D_{int} = k_a\,D_{gut}\,F - k_e\,D_{int}$$
+
+`D_gut` is the amount in the gastro-intestinal tract (the packaged `depot`
+compartment), `D_int` the internal / bloodstream pool (`central`), and `I` the
+ingestion rate. In the packaged model `I` is supplied as a **dosing input** --
+a bolus for gavage, a zero-order rate for dietary feeding -- so the single model
+reproduces every feeding scenario. The observed `Cc` is the internal body burden
+(the paper's Figure 4 y-axis, "Thiamethoxam concentration in the body
+[mg/kg bw]"). The model ships with the authors' worst-case (most protective)
+constants: `ka = 2.2 /h`, `ke = 0.25 /h`, `F = 1`.
+
+```{r model}
+mod <- readModelDb("Bednarska_2013_thiamethoxam_rat")
+mod
+```
+
+The `population` metadata is available programmatically via
+`readModelDb("Bednarska_2013_thiamethoxam_rat")()$population`.
+
+# Population
+
+The data came from unpublished GLP ADME studies (Syngenta) in laboratory rats
+(*Rattus norvegicus*), 7-9 weeks old, three males and three females per treatment
+group. Rats received `14C`-thiamethoxam, labelled in two positions
+(`Thiazol-2-14C` and `Oxadiazin-4-14C`), as a single intravenous dose
+(0.5 mg/kg) or a single oral dose (0.5 or 100 mg/kg). Blood was sampled at
+0.25-48 h and a one-compartment first-order model fitted per individual in
+WinNonlin 5.3 (reciprocal-concentration weighting, Marquardt). The group-mean
+rate constants spanned `ka` 0.71-3.2 /h and `ke` 0.18-0.50 /h (Table 1).
+
+The body burden simulations used the acute oral LD50 of 1563 mg/kg (Maienfisch
+et al. 2001; EPA 2002) and the worst-case rate-constant combination
+(`ka = 2.2 /h`, `ke = 0.25 /h`).
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `d/dt(depot)` (`D_gut`) | n/a | Eq. b (Body burden model implementation) |
+| `d/dt(central)` (`D_int`) | n/a | Eq. c (Body burden model implementation) |
+| `Cc <- central` (internal dose) | n/a | Fig. 4 y-axis; Body burden model description |
+| `lka` (`ka`) | 2.2 /h | Results (body burden verification): high mean `ka`, low dose = 2.2 +/- 1.37; Figs. 3-4 captions |
+| `lkel` (`ke`) | 0.25 /h | Results (body burden verification): low mean `ke`, oral = 0.25 +/- 0.09; Figs. 3-4 captions |
+| `lfdepot` (`F`) | 1 (fixed) | Results / Discussion: complete absorption assumed (worst-case); AUC-ratio `F` 0.62-0.96 (Table 1) |
+| LD50 | 1563 mg/kg | Simulation of thiamethoxam doses: Maienfisch et al. 2001; EPA 2002 |
+
+# Feeding scenarios (replicates Figure 4)
+
+Figure 4 compares the internal body burden after the LD50 is taken in four ways.
+All use `ka = 2.2 /h`, `ke = 0.25 /h`, `F = 1`; the dose total is the LD50 in
+every case, delivered as a bolus or a zero-order ingestion into the gut.
+
+```{r scenarios}
+LD50 <- 1563 # mg/kg, acute oral LD50
+
+# Fine (1-minute) observation grid over 24 h so the peak is captured.
+tgrid <- seq(0, 24, by = 1 / 60)
+
+# Each scenario is one deterministic "subject". A scenario is described by its
+# gut-input dose records (amount in mg/kg and zero-order duration in h); a
+# duration of 1/60 h is the paper's "eaten during 1 min" bolus.
+scenario_doses <- list(
+  "1: LD50 bolus (1 min)"     = data.frame(time = 0,          amt = LD50,     dur = 1 / 60),
+  "2: LD50 over 2 h"          = data.frame(time = 0,          amt = LD50,     dur = 2),
+  "3: LD50 over 4 h"          = data.frame(time = 0,          amt = LD50,     dur = 4),
+  "4: two 1 h bouts, 4 h gap" = data.frame(time = c(0, 5),    amt = LD50 / 2, dur = 1)
+)
+
+solve_scenario <- function(label, doses, id) {
+  ev <- rxode2::et(tgrid)
+  for (i in seq_len(nrow(doses))) {
+    ev <- rxode2::et(
+      ev,
+      amt = doses$amt[i], dur = doses$dur[i],
+      cmt = "depot", time = doses$time[i]
+    )
+  }
+  rxode2::rxSolve(mod, ev, returnType = "data.frame", atol = 1e-10, rtol = 1e-10) |>
+    dplyr::mutate(scenario = label, id = id)
+}
+
+sim <- dplyr::bind_rows(
+  Map(solve_scenario, names(scenario_doses), scenario_doses, seq_along(scenario_doses))
+)
+```
+
+```{r figure4, fig.cap = "Replicates Figure 4 of Bednarska 2013: internal body burden of thiamethoxam after an LD50 taken as a bolus or eaten at different rates. The dotted horizontal line is the bolus peak."}
+bolus_peak <- max(sim$Cc[sim$scenario == "1: LD50 bolus (1 min)"])
+
+ggplot(sim, aes(time * 60, Cc, colour = scenario, linetype = scenario)) +
+  geom_line(linewidth = 0.7) +
+  geom_hline(yintercept = bolus_peak, linetype = "dotted") +
+  labs(
+    x = "Time (min)",
+    y = "Thiamethoxam concentration in the body (mg/kg bw)",
+    colour = NULL, linetype = NULL,
+    caption = "Replicates Figure 4 of Bednarska 2013."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+The paper reports a maximum internal dose (max `D_int`) of 1193 mg/kg for the
+bolus, 1102 for scenario 2, 939 for scenario 3 and 777 for scenario 4.
+
+```{r figure4-gate}
+peaks <- sim |>
+  dplyr::group_by(scenario) |>
+  dplyr::summarise(sim_max_Dint = max(Cc), .groups = "drop") |>
+  dplyr::mutate(
+    paper_max_Dint = c(1193, 1102, 939, 777),
+    pct_diff = 100 * (sim_max_Dint - paper_max_Dint) / paper_max_Dint
+  )
+
+peaks |>
+  dplyr::mutate(dplyr::across(c(sim_max_Dint, pct_diff), \(x) round(x, 1))) |>
+  dplyr::rename(
+    "Scenario" = scenario,
+    "Simulated max D_int (mg/kg)" = sim_max_Dint,
+    "Paper max D_int (mg/kg)" = paper_max_Dint,
+    "% diff" = pct_diff
+  ) |>
+  knitr::kable(
+    caption = "Maximum internal dose: packaged model vs. Bednarska 2013."
+  )
+
+# Deterministic solve: the only difference from the paper is the discrete
+# 1-minute Euler integration of the authors' spreadsheet vs. the continuous
+# LSODA solve here (a consistent ~1% low bias). A mis-transcribed rate, dose or
+# unit would move a peak by tens of percent, so a 2.5% bound is a real gate.
+stopifnot(all(abs(peaks$pct_diff) < 2.5))
+```
+
+# Body burden shapes (replicates Figure 3)
+
+Figure 3 shows the predicted body burden for two extreme rate-constant
+combinations -- `ka = 2.2`, `ke = 0.25` (solid, the shipped worst case) and
+`ka = 1.3`, `ke = 0.4` (dotted) -- at the low (0.5 mg/kg) and high (100 mg/kg)
+oral doses of the ADME study. The shapes (peak time and decline) are reproduced
+here; the paper overlays the measured blood data, which are not redistributed
+with this package.
+
+```{r figure3, fig.cap = "Replicates Figure 3 of Bednarska 2013 (predicted curves only): body burden for two ka/ke combinations at the 0.5 and 100 mg/kg oral doses."}
+combos <- list(
+  "ka=2.2, ke=0.25" = c(lka = log(2.2), lkel = log(0.25), lfdepot = log(1)),
+  "ka=1.3, ke=0.4"  = c(lka = log(1.3), lkel = log(0.40), lfdepot = log(1))
+)
+doses_f3 <- c("0.5 mg/kg" = 0.5, "100 mg/kg" = 100)
+
+sim_f3 <- dplyr::bind_rows(lapply(names(combos), function(ck) {
+  dplyr::bind_rows(lapply(names(doses_f3), function(dk) {
+    ev <- rxode2::et(amt = doses_f3[[dk]], cmt = "depot") |> rxode2::et(tgrid)
+    rxode2::rxSolve(mod, ev, params = combos[[ck]], returnType = "data.frame") |>
+      dplyr::mutate(combo = ck, dose = dk)
+  }))
+}))
+
+ggplot(sim_f3, aes(time * 60, Cc, linetype = combo)) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~dose, scales = "free_y") +
+  labs(
+    x = "Time (min)", y = "Body burden (mg/kg bw)", linetype = NULL,
+    caption = "Replicates Figure 3 of Bednarska 2013 (predicted curves)."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+The internal body burden plays the role of "concentration", so the peak body
+burden is its `Cmax`. Running PKNCA on the four feeding-scenario curves recovers
+the maximum internal dose and lets it be compared against the paper's reported
+max `D_int`.
+
+```{r pknca}
+# Concentration input: keep the column named Cc. Filter only on !is.na(Cc) so
+# the time-zero row (Cc = 0 for this extravascular input) is retained.
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, scenario)
+
+dose_df <- data.frame(
+  id = seq_along(scenario_doses),
+  time = 0,
+  amt = LD50,
+  scenario = names(scenario_doses)
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_nca, Cc ~ time | scenario + id, concu = "mg/kg", timeu = "h"),
+  PKNCA::PKNCAdose(dose_df, amt ~ time | scenario + id, doseu = "mg/kg"),
+  intervals = data.frame(
+    start = 0, end = Inf,
+    cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+  )
+))
+nca_tbl <- as.data.frame(nca_res$result)
+```
+
+## Comparison against published max internal dose
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~scenario,                   ~cmax,
+  "1: LD50 bolus (1 min)",     1193,
+  "2: LD50 over 2 h",          1102,
+  "3: LD50 over 4 h",          939,
+  "4: two 1 h bouts, 4 h gap", 777
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_tbl,
+  reference = published,
+  by = "scenario",
+  params = "cmax",
+  units = c(cmax = "mg/kg"),
+  tolerance_pct = 5
+)
+knitr::kable(
+  cmp,
+  caption = "Peak internal dose (Cmax = max D_int): PKNCA on the packaged model (Simulated) vs. Bednarska 2013 (Reference)."
+)
+```
+
+The simulated elimination half-life recovered by PKNCA should match
+`ln(2) / ke = ln(2) / 0.25`:
+
+```{r halflife-check}
+thalf <- nca_tbl |>
+  dplyr::filter(PPTESTCD == "half.life") |>
+  dplyr::pull(PPORRES)
+stopifnot(all(abs(thalf - log(2) / 0.25) < 0.05))
+round(unique(thalf), 3)
+```
+
+# Assumptions and deviations
+
+- **Body burden, not concentration.** `V/F` was not reported numerically, so the
+  packaged state is the body-weight-normalized internal dose (mg/kg bw), exactly
+  as the paper's body burden model and Figure 4 y-axis. `Cc` therefore carries
+  units of mg/kg, not a conventional plasma concentration.
+- **Worst-case rate constants.** The shipped `ka = 2.2 /h` and `ke = 0.25 /h`
+  are the most-protective combination the authors used for the Figure 3-4
+  simulations (high mean `ka` over low-dose rats; low mean `ke` over orally
+  dosed rats), not a single Table 1 group estimate. Table 1 reports considerable
+  between-individual variability (`ka` 0.71-3.2 /h, `ke` 0.18-0.50 /h) that a
+  user could encode as IIV; the maintainers kept the deterministic worst-case to
+  match the published simulations.
+- **Bioavailability fixed to 1.** The AUC-ratio estimates of `F` ranged 0.62-0.96
+  (Table 1), but the authors adopted `F = 1` (complete absorption) as the
+  conservative worst case, justified by 95% renal and only 4% faecal (biliary)
+  excretion of the label. The model fixes `F = 1`; in the authors' equations `F`
+  multiplies the gut-to-body flux, so at `F = 1` it is a standard one-compartment
+  oral model.
+- **No IIV / residual error.** The body burden simulations are deterministic, so
+  the packaged model carries neither, consistent with how the figures were
+  produced.
+- **Low-dose value.** The Experimental-design text states a 5 mg/kg low dose, but
+  Table 1, the Results and every figure caption use 0.5 mg/kg; the maintainers
+  take 0.5 mg/kg as correct (an apparent decimal-point typo in the Methods).
+- **Figure 3 measured data.** Only the predicted curves are reproduced; the
+  individual measured blood data overlaid in the paper are not redistributed.
+- **Deterministic numerical difference.** The authors integrated their body
+  burden equations with a 1-minute Euler step in a spreadsheet; the continuous
+  LSODA solve here reproduces the reported max `D_int` to within ~1%.
+- No correction or erratum for this article was found as of 2026-12-24.

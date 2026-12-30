@@ -1,0 +1,24 @@
+names:
+- CP_KT474_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous plasma concentration of KT-474 (an oral heterobifunctional
+  IRAK4 degrader) supplied per record as a time-varying covariate, observed and time-matched
+  to the PD sample or predicted by an external PK model, driving a direct-effect IRAK4
+  degradation model.
+example_models:
+- Agarwal_2025_kt474_irak4_pbmc.R
+- Agarwal_2025_kt474_irak4_monocyte.R
+- Agarwal_2025_kt474_irak4_lymphocyte.R
+notes: 'Reference: enters the inhibitory Emax term `E0 * (1 - CP_KT474_NGML / (CP_KT474_NGML
+  + IC50))` (Agarwal 2025 Methods, PK-PD equation). Set to 0 for placebo and pre-dose
+  records. Reference values observed: geometric-mean steady-state Cmax 25.2 ng/mL
+  and Ctrough 16.7 ng/mL after 200 mg once daily, fasted (Agarwal 2025 Table 1). Member
+  of the `CP_<DRUG>_<UNITS>` pattern (siblings [[CP_BRIGATINIB_NGML]], [[CP_IPTACOPAN_NGML]]).
+  The parent KT-474 only; its two equipotent diastereomers KT-5481 and KT-5482 are
+  measured separately and are not included. Agarwal 2025 reports non-compartmental
+  PK only, so users supply this column externally.'
+gloss: canonical for instantaneous KT-474 plasma concentration as a time-varying PD
+  driver
+section: Drug exposure metrics

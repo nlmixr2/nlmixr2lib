@@ -1,0 +1,23 @@
+names:
+- TUMTP_NSCLC_NONADENO
+type: binary
+scope: general
+units: (binary)
+description: 1 = NSCLC of a histology OTHER than adenocarcinoma (squamous-cell carcinoma,
+  large-cell carcinoma, or other non-adenocarcinoma NSCLC subtype); 0 = adenocarcinoma
+  NSCLC, NSCLC of unknown histology, or a non-NSCLC diagnosis. Within-NSCLC histology
+  sub-indicator paired with `TUMTP_NSCLC` (which distinguishes NSCLC patients overall
+  from other tumor types).
+reference_category: 0 (adenocarcinoma NSCLC, unknown-histology NSCLC, or non-NSCLC
+  subject; in particular IPF / non-cancer subjects in a mixed cohort are assigned
+  0 because they have no NSCLC histology).
+example_models: Schmid_2017_nintedanib.R
+notes: 'Follows the `TUMTP_<type>` decomposition pattern (auto-approved family). Within-NSCLC
+  histology distinctions arise when a popPK / PD model in NSCLC differentiates adenocarcinoma
+  from squamous-cell carcinoma; the paired adenocarcinoma reference can be made explicit
+  by adding a `TUMTP_NSCLC_ADENO` sibling in a future extraction if needed. Distinct
+  from `TUMTP_NSCLC_SQUAM`: non-adenocarcinoma NSCLC pools squamous with large-cell
+  and other non-adenocarcinoma histologies, whereas `TUMTP_NSCLC_SQUAM` is the squamous-only
+  indicator complementary to the pooled non-squamous group.'
+gloss: canonical for non-adenocarcinoma-histology NSCLC sub-indicator
+section: Oncology

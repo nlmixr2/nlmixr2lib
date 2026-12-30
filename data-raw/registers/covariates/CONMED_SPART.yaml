@@ -1,0 +1,22 @@
+names:
+- CONMED_SPART
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the analyzed therapeutic mAb is coadministered with spartalizumab
+  (PDR001, anti-PD-1 IgG4), 0 = no spartalizumab coadministration. Time-fixed per
+  subject in source analyses to date.
+reference_category: 0 (no spartalizumab coadministration -- monotherapy or combination
+  with non-spartalizumab agents such as a hypomethylating agent).
+source_aliases:
+- alias: HASPDR
+  note: '`HASPDR` -- used in `Xu_2023_MBG453.R` (Monolix supplement Appendix S2; the
+    source describes the column as "this patient HAS received PDR001 [spartalizumab,
+    anti PD-1 mAb]").'
+  from: bullet
+example_models: Xu_2023_MBG453.R
+notes: Parallels `COMBO_NIVO` (ipilimumab + nivolumab) and `COMBO_DURVA` (durvalumab
+  combinations) but for spartalizumab. Promote to general scope if a second paper
+  reports a spartalizumab-coadministration covariate with comparable encoding.
+gloss: canonical for spartalizumab (PDR001, anti-PD-1) coadministration indicator
+section: Concomitant / prior medication

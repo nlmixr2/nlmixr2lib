@@ -1,0 +1,24 @@
+names:
+- DOSE_OMEPRAZOLE_MGD
+type: continuous
+scope: specific
+units: mg/day
+description: Total daily dose of concomitant omeprazole in milligrams (0 when omeprazole
+  is not co-administered), supplied as a data column so a dose-threshold interaction
+  can be evaluated inside `model`. Omeprazole inhibits CYP2C19 (and to a lesser extent
+  CYP3A4) in a dose-dependent way, so some models retain an effect only above a dose
+  threshold rather than for any omeprazole use.
+source_aliases:
+- alias: OME
+  note: '`OME` -- Khan-asa 2020 indicator, 1 for omeprazole >= 40 mg/day and 0 for
+    20 mg/day or less; recovered in `model()` as `DOSE_OMEPRAZOLE_MGD >= 40`.'
+  from: bullet
+example_models: KhanAsa_2020_voriconazole.R
+notes: 'Reference: 0 mg/day (no concomitant omeprazole). In the founding model any
+  dose below 40 mg/day is equivalent to the reference. Member of the `DOSE_<drug>_<units>`
+  family and the dose-resolved counterpart of the binary `CONMED_OMEPRAZOLE`. Use
+  this column rather than `CONMED_OMEPRAZOLE` when the paper distinguishes omeprazole
+  doses; in the founding paper omeprazole 20 mg/day was tested and not retained, so
+  a presence indicator would wrongly apply the effect to 20 mg/day patients.'
+gloss: canonical for total daily concomitant omeprazole dose
+section: Drug exposure metrics

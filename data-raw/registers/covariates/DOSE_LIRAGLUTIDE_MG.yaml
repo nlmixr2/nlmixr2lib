@@ -1,0 +1,24 @@
+names:
+- DOSE_LIRAGLUTIDE_MG
+type: continuous
+scope: specific
+units: mg
+description: 'Assigned liraglutide dose in mg per once-daily subcutaneous injection;
+  0 when the arm/subject did not receive liraglutide. In the founding model-based
+  meta-analysis this is a study-ARM-level covariate carrying the arm''s assigned dose
+  level, and it acts only as a presence indicator because no liraglutide dose-response
+  was estimable. Units: per once-daily injection.'
+example_models: Guo_2025_glp1ReceptorAgonists_mbma.R
+notes: 'Reference: 0 means "this arm did not receive liraglutide". In `Guo_2025_glp1ReceptorAgonists_mbma.R`
+  the model consumes it as `(DOSE_LIRAGLUTIDE_MG > 0)`, so any non-zero value selects
+  the flat liraglutide Emax of -4.25 kg. Follows the `DOSE_<DRUG>_<UNITS>` auto-approve
+  family, registered as a sibling of `DOSE_SEMAGLUTIDE_MG` exactly as that entry''s
+  Notes direct ("other GLP-1 receptor agonists dosed in mg ... should register sibling
+  canonicals ... rather than overload this name because the numeric coefficient value
+  is drug-specific"). Distinct from the rxode2/nlmixr2 event column `amt`: an MBMA
+  does not consume dose events, so the assigned dose level must reach `model()` as
+  a covariate column. Founded alongside the Guo 2025 GLP-1RA weight-reduction MBMA
+  extraction, together with eleven sibling `DOSE_<GLP1RA>_MG` columns for the other
+  drugs in that analysis.'
+gloss: canonical for per-arm assigned liraglutide dose
+section: Drug exposure metrics

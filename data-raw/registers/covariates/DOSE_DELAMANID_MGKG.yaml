@@ -1,0 +1,18 @@
+names:
+- DOSE_DELAMANID_MGKG
+type: continuous
+scope: specific
+units: mg/kg
+description: Oral delamanid dose of the treatment group in mg per kg body weight;
+  selects the dose-dependent bioavailability
+example_models: Ernest_2023_delamanid_mouse.R
+notes: 'Reference: continuous; the reference is read from the model equations. N/a
+  -- only the value 3 changes the model, selecting the relative bioavailability of
+  the 3 mg/kg dataset (Ernest 2023 Table 1 ''F3mg/kg'' = 0.758); Only the value 3
+  changes the model: the 3 mg/kg PK data were digitised from a published study and
+  carry their own relative bioavailability (Table 1 ''F3mg/kg''). Well-formed member
+  of the auto-approved `DOSE_<DRUG>_<UNITS>` family (cf. `DOSE_DYP688_MGKG`). Distinct
+  from the human `DOSE_DELAMANID_MG` (mg per administration).'
+gloss: canonical for oral delamanid dose of the treatment group in mg per kg body
+  weight
+section: Drug exposure metrics

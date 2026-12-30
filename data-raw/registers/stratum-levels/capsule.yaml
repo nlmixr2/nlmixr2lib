@@ -1,0 +1,57 @@
+names:
+- capsule
+- odt
+- tablet
+type_qualifier: formulation
+role: Subgroup of a parameter (typically absorption rate `lka` or bioavailability
+  `lfdepot`) or residual error estimated separately for an orodispersible tablet (`odt`,
+  `FORM_ODT` = 1), conventional tablet (`tablet`, `FORM_TABLET` = 1, or the reference
+  tablet comparator when `FORM_ODT` = 0) or capsule (`capsule`, `FORM_CAPSULE` = 1),
+  typically on `ltlag`, `lka`, `lmtt` or `lfdepot`. Every other `FORM_<X>` covariate
+  in covariate-columns.md supplies the level `<x>` once `formulation = "FORM_"` is
+  wired into `R/conventions.R::stratumCovariateFamilies`.
+source_aliases:
+- alias: STROMECTOL
+  note: '`CHILD-IVITAB` / `STROMECTOL` (`ka0` / `ka1`, `F1` / `relF1`) -- Golhen 2024
+    Table 2 and Supplementary S10 Monolix code; `tablet` -- Knebel 2011 Table IV and
+    Eq. 6.'
+  from: header
+- alias: ka0
+  note: '`CHILD-IVITAB` / `STROMECTOL` (`ka0` / `ka1`, `F1` / `relF1`) -- Golhen 2024
+    Table 2 and Supplementary S10 Monolix code; `tablet` -- Knebel 2011 Table IV and
+    Eq. 6.'
+  from: header
+- alias: ka1
+  note: '`CHILD-IVITAB` / `STROMECTOL` (`ka0` / `ka1`, `F1` / `relF1`) -- Golhen 2024
+    Table 2 and Supplementary S10 Monolix code; `tablet` -- Knebel 2011 Table IV and
+    Eq. 6.'
+  from: header
+- alias: F1
+  note: '`CHILD-IVITAB` / `STROMECTOL` (`ka0` / `ka1`, `F1` / `relF1`) -- Golhen 2024
+    Table 2 and Supplementary S10 Monolix code; `tablet` -- Knebel 2011 Table IV and
+    Eq. 6.'
+  from: header
+- alias: relF1
+  note: '`CHILD-IVITAB` / `STROMECTOL` (`ka0` / `ka1`, `F1` / `relF1`) -- Golhen 2024
+    Table 2 and Supplementary S10 Monolix code; `tablet` -- Knebel 2011 Table IV and
+    Eq. 6.'
+  from: header
+- alias: tablet
+  note: '`CHILD-IVITAB` / `STROMECTOL` (`ka0` / `ka1`, `F1` / `relF1`) -- Golhen 2024
+    Table 2 and Supplementary S10 Monolix code; `tablet` -- Knebel 2011 Table IV and
+    Eq. 6.'
+  from: header
+- alias: tablet
+  note: '`tablet` / `capsule`.'
+  from: bullet
+example_models:
+- Golhen_2024_ivermectin.R
+- Knebel_2011_pantoprazole.R
+- Romanski_2024_ritlecitinib.R
+notes: 'Ratified 2026-12-19 (`formulation` stratifier with levels derived from lower-cased
+  `FORM_<X>` remainders). Listing `tablet` explicitly here also marks `tablet` as
+  a formulation level ahead of the niraparib trial indicator `STUDY_TABLET` (`Gaffney_2026_niraparib.R`),
+  which does not use a `_tablet` stratum suffix. `tab` is not a valid level: it is
+  the registered total-antibody metabolite suffix, and levels stay disjoint from `registeredMetabolites`.'
+gloss: formulation stratum levels
+section: Stratum-suffixed parameters

@@ -1,0 +1,27 @@
+names:
+- CONMED_COLESTYRAMINE
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary indicator that the bile-acid-binding resin colestyramine (USAN
+  cholestyramine) is being given, typically as an accelerated-elimination "washout"
+  of a drug with enterohepatic recycling; `1` = resin given, `0` = not given. TIME-VARYING:
+  set to 1 from the start of the washout onwards.'
+reference_category: 0 (no colestyramine). In `Hopkins_2015_leflunomide_pbpk.R` the
+  column switches the bile reabsorption flow to 0 and routes the whole bile flow to
+  faecal excretion, `qreabs <- bileflow * freab * (1 - CONMED_COLESTYRAMINE)`, which
+  is the source paper's 'assume all bile contents to be eliminated' rule.
+source_aliases:
+- alias: WASHOUT
+  note: '`WASHOUT` -- the `$INPUT` data item of the Hopkins 2015 example NONMEM control
+    stream (Supporting Information psp40004-0362-sd11.txt), `IF (WASHOUT.EQ.1) THEN
+    KREABS = BILEFLOW*0`.'
+  from: bullet
+example_models: Hopkins_2015_leflunomide_pbpk.R
+notes: 'Member of the `CONMED_<INN>` family, spelled with the INN `colestyramine`
+  rather than the USAN `cholestyramine`. The indicator carries the mechanistic switch
+  only: the source models the resin as completely interrupting enterohepatic reabsorption,
+  with no dose-response, so no `DOSE_COLESTYRAMINE_<UNITS>` column is needed.'
+gloss: canonical for concomitant colestyramine (cholestyramine) bile-acid-sequestrant
+  washout indicator
+section: Concomitant / prior medication

@@ -1,0 +1,14 @@
+names:
+- ivivc_tscale
+- ivivc_tshape
+type: bare-pk
+role: Bare counterparts of `livivc_tscale` (`b2`) and `livivc_tshape` (`b3`) in the
+  IVIVC time scaling `tt = ivivc_tshift + ivivc_tscale * t^ivivc_tshape`. Used inside
+  `model` after exponentiation.
+source_aliases:
+- alias: B2
+  note: '`B2`, `B3` -- Gomeni 2019 NONMEM control stream.'
+  from: bullet
+example_models: Gomeni_2019_methylphenidate_ivivc.R
+gloss: canonical bare IVIVC time-scaling factor and time-shaping exponent
+section: Bare structural PK parameters

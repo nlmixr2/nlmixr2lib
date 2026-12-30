@@ -296,12 +296,12 @@ The PK/PD indices are per dosing interval, so each 24 h interval is analysed
 separately with time re-expressed after its dose.
 
 ```{r pknca}
+stopifnot(all(is.finite(sim_dyn$Cc)))
 nca_conc <- dplyr::bind_rows(lapply(0:2, function(k) {
   sim_dyn |>
     dplyr::filter(time >= 24 * k, time <= 24 * (k + 1)) |>
     dplyr::mutate(tad = time - 24 * k, interval = k)
 })) |>
-  dplyr::filter(!is.na(Cc)) |>
   dplyr::mutate(treatment = paste0(regimen, ", ", 24 * interval, "-", 24 * (interval + 1), " h")) |>
   dplyr::select(id, tad, Cc, treatment)
 

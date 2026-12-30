@@ -122,7 +122,7 @@ Zhao_2009_ganciclovir <- function() {
     # arm and `lcl_nonren` for the weight-proportional arm. Reference subject:
     # CLcr = 89 mL/min, WT = 28 kg -> CL/F = 8.04 + 3.62 = 11.66 L/h.
     lcl_renal  <- log(8.04); label("Renal-function arm of apparent oral clearance at CLcr = 89 mL/min (L/h)") # Yang 2023 Table 3 (Zhao 2009): 8.04 * (CLcr/89)^2.93
-    lcl_nonren <- log(3.62); label("Weight-proportional arm of apparent oral clearance at WT = 28 kg (L/h)")  # Yang 2023 Table 3 (Zhao 2009): + 3.62 * (BW/28)
+    lcl_nonrenal <- log(3.62); label("Weight-proportional arm of apparent oral clearance at WT = 28 kg (L/h)")  # Yang 2023 Table 3 (Zhao 2009): + 3.62 * (BW/28)
     lvc        <- log(5.2) ; label("Apparent central volume Vc/F (L)")                                        # Yang 2023 Table 3 (Zhao 2009): Vc/F = 5.2
     lq         <- log(3.97); label("Apparent inter-compartmental clearance Q/F (L/h)")                        # Yang 2023 Table 3 (Zhao 2009): Q/F = 3.97
     lvp        <- log(30.7); label("Apparent peripheral volume Vp/F (L)")                                     # Yang 2023 Table 3 (Zhao 2009): Vp/F = 30.7
@@ -155,8 +155,8 @@ Zhao_2009_ganciclovir <- function() {
     # Two-component additive apparent clearance; the single reported CL/F eta is
     # applied to the sum.
     cl_renal  <- exp(lcl_renal)  * (CRCL / 89)^e_crcl_cl
-    cl_nonren <- exp(lcl_nonren) * (WT / 28)^e_wt_cl
-    cl <- (cl_renal + cl_nonren) * exp(etalcl)
+    cl_nonrenal <- exp(lcl_nonrenal) * (WT / 28)^e_wt_cl
+    cl <- (cl_renal + cl_nonrenal) * exp(etalcl)
 
     vc <- exp(lvc + etalvc)
     q  <- exp(lq)

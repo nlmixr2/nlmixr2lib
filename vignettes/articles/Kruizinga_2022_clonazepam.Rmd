@@ -77,7 +77,7 @@ C_{saliva} = \frac{\text{Contamination}}{0.001\,\text{L}} + C_p \cdot \text{rati
 
 The packaged model uses the canonical `saliva` compartment for the
 contamination term, with `fcontam_saliva`, `kel_saliva` and the fixed volume
-`vsaliva` = 0.001 L. The saturable ratio is `fsaliva`, computed from
+`v_saliva` = 0.001 L. The saturable ratio is `fsaliva`, computed from
 `fsaliva_max` and `km_fsaliva`.
 
 **Dosing the contamination compartment.** The contamination compartment is not
@@ -107,7 +107,7 @@ table below collects them.
 | `e_wt_vc` (Vc, Vp) | fixed(1) | Methods 2.4; Table 2 footnote |
 | `lfcontam_saliva` | log(0.033e-3) | Table 2, 'F saliva' = 0.033 (% 1000^-1, per mille) |
 | `lkel_saliva` | log(1.95) 1/h | Table 2, 'Kel saliva'; Equation 1 |
-| `lvsaliva` | fixed(log(0.001)) L | Results 3.1 (1 mL fixed); Equation 3 |
+| `lv_saliva` | fixed(log(0.001)) L | Results 3.1 (1 mL fixed); Equation 3 |
 | `lfsaliva_max` | log(0.195) | Table 2, 'RatioMAX'; Equation 2 |
 | `lkm_fsaliva` | log(2.581) ug/L | Table 2, 'RatioKM'; Equation 2 |
 | `etalka` | 0.16 | Table 2, 'omega2 ka - slow group' |

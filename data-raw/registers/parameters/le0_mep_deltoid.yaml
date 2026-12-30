@@ -1,0 +1,14 @@
+names:
+- le0_mep_deltoid
+- le0_mep_abductor_pollicis_brevis
+- le0_mep_tibialis_anterior
+- le0_mep_abductor_hallucis
+type: paper-named-param
+role: Log-transformed typical baseline (unblocked, `effect = 0`) peak-to-peak intraoperative
+  motor-evoked potential amplitude (`mu0`, uV) for each of the four monitored muscles
+  (`deltoid`, `abductor_pollicis_brevis`, `tibialis_anterior`, `abductor_hallucis`).
+example_models: Chae_2024_rocuronium.R
+notes: Ratified by the maintainers 2026-12-19 with muscle names spelled out. Output-suffixed
+  forms of registered `le0`.
+gloss: canonical log baseline MEP amplitudes by muscle
+section: Paper-named mechanistic parameters

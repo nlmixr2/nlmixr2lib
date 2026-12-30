@@ -72,7 +72,7 @@ infants with a recorded delivery time: 17 boys and 5 girls, birth weight 3.3 kg
 | Breast-milk compartment linked to maternal central | n/a | Results text; Figure 3 |
 | `lk_central_milk` (kM-BM) | 0.0027 1/h | Table 2 |
 | `lk_milk_central` (kBM-M) | 16.3 1/h | Table 2 |
-| `lvmilk` (VBM) | 0.125 L, fixed | Table 2; Results (refs 16 and 18) |
+| `lv_milk` (VBM) | 0.125 L, fixed | Table 2; Results (refs 16 and 18) |
 | Infant: one compartment, transplacental initial amount + breast-milk input | n/a | Results text; Figure 3; Supplementary Material |
 | Transplacental amount = cord concentration at delivery x maternal Vc/F | n/a | Results, 'Patients and Pharmacokinetic Sampling'; Supplementary Material |
 | `lkmilkinf` (kBM-INF) | 3.22 1/h | Table 2 |

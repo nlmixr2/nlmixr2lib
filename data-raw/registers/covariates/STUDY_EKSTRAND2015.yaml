@@ -1,0 +1,16 @@
+names:
+- STUDY_EKSTRAND2015
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the horse belongs to the Ekstrand et al. 2015 study of IM dexamethasone
+  isonicotinate (0.0237 mg/kg DEX-equivalent) in Standardbred geldings (J Vet Pharmacol
+  Ther 2015; conducted 2010); 0 = any other study of the pooled analysis. Subject-level
+  (time-fixed).
+reference_category: 0 (all other pooled studies).
+example_models: Yu_2026_dexamethasone_horse_poppkpd.R
+notes: Auto-approved member of the `STUDY_<id>` family. Sibling of `STUDY_TOUTAIN1984`
+  in the same model.
+gloss: canonical for the Ekstrand 2015 IM dexamethasone isonicotinate horse study
+  indicator
+section: In-vitro signaling-network perturbation inputs

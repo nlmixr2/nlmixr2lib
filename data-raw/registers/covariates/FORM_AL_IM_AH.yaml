@@ -1,0 +1,21 @@
+names:
+- FORM_AL_IM_AH
+type: binary
+scope: specific
+scope_qualifier: the aluminium-adjuvant release durations are specific to the Hartung
+  aluminium PBTK model.
+units: (binary)
+description: 1 = the aluminium-adjuvant dose was an intramuscular aluminium hydroxide
+  formulation; 0 = any other adjuvant formulation. Per-dose-record indicator that
+  selects the zero-order release duration `Tk0` of an adjuvant dose into the blood
+  citrate compartment. Member of the `FORM_<drug>_<formulation>` one-hot family.
+reference_category: 0 (subcutaneous aluminium hydroxide gel when all three `FORM_AL_*`
+  indicators are 0; `Tk0 = 9652.51 h`, absorption rate 0.0024864/day).
+example_models: Hartung_2025_aluminium_pbpk.R
+notes: Mutually exclusive with `FORM_AL_SC_AHSITU` and `FORM_AL_IM_AP`; no dose record
+  may set more than one `FORM_AL_*` indicator to 1. Zero-order absorption durations
+  were estimated from s.c./i.m. injection-site release data (Flarend 1997, McDougall
+  2016, Verdier 2005, Weisser 2019/2020) by linear regression with the intercept fixed
+  at 100% absorption.
+gloss: canonical for the intramuscular aluminium hydroxide adjuvant formulation indicator
+section: In-vitro signaling-network perturbation inputs

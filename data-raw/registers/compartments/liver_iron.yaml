@@ -1,0 +1,14 @@
+names:
+- liver_iron
+role: Liver iron concentration (LIC, mg iron per g liver dry weight) as the PD output
+  of iron-overload and iron-chelation models. Algebraic output of a storage-iron state,
+  not a serum biomarker.
+source_aliases:
+- alias: LIC
+  note: '`LIC` -- Sakares 2025 (computed there as `[sFe] / 2886.2`, sFe in umol/L).'
+  from: bullet
+example_models: Sakares_2025_deferasirox.R
+notes: Distinct from `iron` (serum iron) and from a liver drug-concentration compartment
+  (`liver`). Baseline value enters through the covariate `LIVER_IRON_BL`.
+gloss: canonical liver iron concentration PD output
+section: Lab values and endogenous biomarker compartments

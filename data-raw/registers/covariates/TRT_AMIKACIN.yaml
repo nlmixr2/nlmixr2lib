@@ -1,0 +1,19 @@
+names:
+- TRT_AMIKACIN
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary indicator that the subject received amikacin, in a PK analysis
+  that pools amikacin with other aminoglycosides: 1 = amikacin, 0 = another pooled
+  aminoglycoside. A per-subject property of the treatment.'
+reference_category: 0 (the other pooled aminoglycoside(s)).
+source_aliases:
+- alias: AMI
+  note: '`AMI` -- Tong 2026 NONMEM `$INPUT` column (1 = amikacin).'
+  from: bullet
+example_models: Tong_2026_amikacin_gentamicin_tobramycin.R
+notes: Specific scope. Member of the `TRT_<INN>` family; sibling of `TRT_TOBRAMYCIN`
+  and `TRT_GENTAMICIN`. Distinct from the `CONMED_<INN>` family, which marks a co-administered
+  drug rather than the modelled one.
+gloss: canonical for amikacin drug indicator in a pooled aminoglycoside analysis
+section: Formulation / assay / study

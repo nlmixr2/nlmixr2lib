@@ -25,6 +25,11 @@ library(ggplot2)
   *Frontiers in Pharmacology* 2025;16:1738055.
 * Article: <https://doi.org/10.3389/fphar.2025.1738055>
 * Supplement (Table S1, study protocols): <https://www.frontiersin.org/articles/10.3389/fphar.2025.1738055/full#supplementary-material>
+* Conference abstract for `Truong_2025_imipenem`: Truong AQ, Smeets TJL, Terrier
+  J, Li L, Dao XC, Strojil J, Preijers T, Koch BCP, Huttner A, Sassen S.
+  Underdosing imipenem in patients with renal insufficiency: global clinical
+  data-driven pharmacokinetic/pharmacodynamic study. PAGE 32 (2024) Abstr 11176.
+  <https://www.page-meeting.org/?abstract=11176>
 
 This vignette is unusual for the package: **its source is a secondary
 one.** Zhang 2025 is a PRISMA-style systematic review that develops no

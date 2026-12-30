@@ -1,0 +1,642 @@
+---
+title: "Human immunoglobulin G in lean and obese rats (Gao 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Human immunoglobulin G in lean and obese rats (Gao 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Gao_2023_immunoglobulin_rat"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Gao_2023_immunoglobulin_rat"))$description`
+* Article: <https://doi.org/10.1007/s11095-023-03496-y> (open access, PMC10033182)
+
+Gao et al. gave a single 1 g/kg dose of human immunoglobulin G (IVIG,
+Privigen 10%) by IV infusion or SC injection to lean (ZUC-LEAN) and obese
+(ZUC-FA/FA) male Zucker rats, and followed both the human IgG and the rats'
+own (endogenous) IgG. A single mechanistic model describes both species:
+
+* a central compartment (volume `vc = A_Vp * WT`) and an endosomal
+  compartment (volume `v_endosome = A_Ve * FFM`, where `FFM` is the paper's
+  "other body weight", total body weight minus fat mass);
+* uptake from plasma into the endosome (`kup`), competitive binding of human
+  and rat IgG to a constant total FcRn concentration (`rtot`) with explicit
+  association (`kon`, shared) and dissociation (`koff = kd * kon`) rates,
+  recycling of the FcRn-bound IgG to plasma (`krec`) and lysosomal
+  degradation of the unbound IgG (`kdeg_endosome`);
+* SC absorption with first-order absorption (`ka`) competing with
+  degradation at the injection site (`kdeg`), which sets the SC
+  bioavailability;
+* endogenous IgG production that rises with postnatal age along a sigmoid
+  (`kin_pna0`, `kin_matspan`, `pna50`, `hill`), plus an extra production term
+  `kin_surg` in IV animals after the jugular-vein cannulation surgery;
+* body composition as time-varying covariates: `ka` scales with the fat-free
+  fraction `FFM / WT`, `krec` with `WT / (WT - FFM)` and `kdeg_endosome` with
+  the fat fraction `(WT - FFM) / WT`.
+
+## Using the model
+
+* **Time zero is 5 weeks of age.** The paper sets age to `t + 35` days
+  inside the maturation function (Eq. 2), and the endogenous IgG states start
+  at the equilibrium of Eqs. 18-20 computed with the covariates at time zero.
+  Simulations should therefore start at 5 weeks of age; in the study lean
+  rats were dosed on day 126 and obese rats on day 133.
+* **`central` holds a concentration (umol/L), not an amount.** Gao 2023
+  writes Eqs. 3-6 in concentrations with time-varying volumes, and the model
+  keeps that form. An IV dose in umol is converted on entry by
+  `f(central) = 1 / vc`; an SC dose goes into `depot` in umol. Doses are
+  1 g/kg of total body weight; with the paper's own conversion (33 uM =
+  500 mg/dL) the molecular weight is 150 kDa.
+* **Two outputs:** `Cc` is human IgG and `Cc_igg` is endogenous rat IgG,
+  both in umol/L. Observation rows need `dvid` (both outputs are returned on
+  every row).
+* **Covariates:** `WT` and `FFM` (kg, time-varying) and `T_SURG_START`
+  (days on the model clock; set it beyond the simulation horizon to omit the
+  surgery effect, as the paper's own simulations in Figures 8-9 do).
+
+# Population
+
+`r n <- readModelDb("Gao_2023_immunoglobulin_rat")()$population; paste0(n$n_subjects, " male Zucker rats")`
+(lean controls and genetically obese ZUC-FA/FA) were followed from 5 weeks of
+age (arrival) to about 30 weeks. They were randomised to four groups (IV lean,
+IV obese, SC lean, SC obese; n = 5-7) a few days before dosing. At dosing the
+lean rats weighed about 440 g with 7.2 +/- 1.56% fat, and the obese rats about
+720 g with 41 +/- 3.8% fat (Results, Figure 2). Body composition was measured
+by EchoMRI biweekly to week 15 and again at dosing and at the end of the
+study. The IV animals had a jugular-vein catheter placed about 72 h before
+dosing.
+
+The same information is available programmatically via
+`readModelDb("Gao_2023_immunoglobulin_rat")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lvc` (A_Vp) | 2.7e-2 L/kg | Table II |
+| `lv_endosome` (A_Ve) | 4.72e-3 L/kg | Table II |
+| `lka` (A_ka) | 3.31e-2 1/day | Table II |
+| `lkdeg` | 0.264 1/day | Table II |
+| `lkd_igg` (KDr) | 4.75e-3 umol/L | Table II |
+| `kd_ratio` (KDh / KDr) | 3.66 (fixed) | Methods, "Data Analysis and Mechanistic Population Pharmacokinetic Modeling" |
+| `lkon` (kon,h = kon,r) | 0.229 L/umol/day (fixed) | Table II |
+| `lrtot` (Rtot) | 60.5 umol/L | Table II |
+| `lkin_pna0` (kin,base) | 1.79e-3 umol/day (fixed) | Table II |
+| `lkin_matspan` (kin,max) | 1.56e-2 umol/day (fixed) | Table II |
+| `lpna50` (T50) | 81.4 day | Table II |
+| `hill` (gamma) | 5 (fixed) | Table II |
+| `lkin_surg` (stkin) | 3.09e-2 umol/day | Table II (unit, see Assumptions) |
+| `lkdeg_endosome` (A_kdeg2) | 86.2 1/day | Table II |
+| `lkrec` (A_kret) | 6.81e-2 1/day | Table II |
+| `lkup` (kup) | 0.429 1/day | Table II |
+| IIV on `lka`, `lkin_matspan`, `lpna50`, `lkin_surg`, `lkup` | 34.8, 59.1, 24.8, 123, 55.9 % | Table II, as `log(1 + CV^2)` |
+| `propSd`, `propSd_igg` | sqrt(0.103) = 0.321 | Table II, EPS(1) (see Assumptions) |
+| `d/dt(depot)` | n/a | Eq. 1 |
+| `kin` (production) | n/a | Eq. 2 |
+| `d/dt(central)`, `d/dt(central_igg)` | n/a | Eqs. 3-4 |
+| `d/dt(endosome)`, `d/dt(endosome_igg)` | n/a | Eqs. 5-6 |
+| `d/dt(complex_fcrn)`, `d/dt(complex_fcrn_igg)` | n/a | Eqs. 7-8 |
+| `kd_igg = koff_igg / kon`, `kd = koff / kon` | n/a | Eqs. 9-10 |
+| `vc`, `v_endosome` | n/a | Eqs. 13-14 |
+| `ka`, `krec`, `kdeg_endosome` | n/a | Eqs. 15-17 |
+| endogenous IgG initial conditions | n/a | Eqs. 18-20 |
+
+# Body-composition inputs
+
+The paper drove the model with each animal's own logistic growth curves for
+total and other body weight (Eqs. 11-12, fitted in GraphPad Prism); the
+fitted per-animal growth parameters are not published. For the simulations
+below the maintainers digitised the group means of total body weight
+(Figure 2a) and fat mass (Figure 2c), averaging the IV and SC groups of each
+strain, and pinned the values at dosing to those stated in the Results
+(440 g with 7.2% fat for lean, 720 g with 41% fat for obese). Fat-free mass
+is `WT - fat mass`, and values between the measured weeks are linearly
+interpolated.
+
+```{r body-composition}
+bc_tbw <- tibble::tribble(
+  ~week, ~lean, ~obese,
+  5,  138, 200,
+  6,  169, 255,
+  7,  204, 300,
+  8,  240, 365,
+  9,  267, 400,
+  10, 284, 440,
+  11, 302, 480,
+  12, 329, 520,
+  13, 338, 545,
+  14, 356, 575,
+  15, 350, 595,
+  23, 440, 700,
+  24, 435, 720,
+  25, 427, 700,
+  27, 436, 700,
+  29, 453, 710
+)
+bc_fat <- tibble::tribble(
+  ~week, ~lean, ~obese,
+  5,   3.5,  45,
+  7,   5.5,  87,
+  9,   7.0, 130,
+  11,  9.0, 168,
+  13, 12.5, 208,
+  15, 14.5, 238,
+  23, 31.7, 285,
+  24, 31.3, 295,
+  29, 23.0, 265
+)
+t_dose <- c(lean = 126, obese = 133)
+
+# Covariates on the model clock (days since 5 weeks of age), in kg.
+body_comp <- function(strain, days, fat_scale = 1) {
+  wk <- days / 7 + 5
+  tbw <- stats::approx(bc_tbw$week, bc_tbw[[strain]], wk, rule = 2)$y
+  fat <- fat_scale * stats::approx(bc_fat$week, bc_fat[[strain]], wk, rule = 2)$y
+  data.frame(WT = tbw / 1000, FFM = (tbw - fat) / 1000)
+}
+knitr::kable(
+  data.frame(
+    strain = names(t_dose),
+    `WT at dosing (kg)` = sapply(names(t_dose), function(s) body_comp(s, t_dose[[s]])$WT),
+    `fat fraction at dosing` = sapply(names(t_dose), function(s) {
+      b <- body_comp(s, t_dose[[s]])
+      round(1 - b$FFM / b$WT, 3)
+    }),
+    check.names = FALSE
+  ),
+  row.names = FALSE,
+  caption = "Body composition at dosing used in the simulations."
+)
+```
+
+# Structural check: the endogenous IgG steady state
+
+With body composition held constant and the production rate fully matured,
+the endogenous IgG states must settle at the closed-form equilibrium of
+Eqs. 18-20 evaluated at the matured production rate. The same closed form
+supplies the initial conditions, so a long solve is compared with it here.
+
+```{r steady-state}
+mod <- readModelDb("Gao_2023_immunoglobulin_rat")
+mod_tv <- rxode2::zeroRe(mod())
+
+ss_closed_form <- function(wt, ffm, kin) {
+  p <- setNames(mod_tv$iniDf$est, mod_tv$iniDf$name)
+  vc <- exp(p[["lvc"]]) * wt
+  ve <- exp(p[["lv_endosome"]]) * ffm
+  kdeg2 <- exp(p[["lkdeg_endosome"]]) * (wt - ffm) / wt
+  kret <- exp(p[["lkrec"]]) * wt / (wt - ffm)
+  kon <- exp(p[["lkon"]])
+  koff <- exp(p[["lkd_igg"]]) * kon
+  kup <- exp(p[["lkup"]])
+  rtot <- exp(p[["lrtot"]])
+  fr <- kon * kin * rtot / (kdeg2 * (koff + kret + kon * kin / (kdeg2 * ve)))
+  (kin + kret * fr) / (vc * kup)
+}
+p <- setNames(mod_tv$iniDf$est, mod_tv$iniDf$name)
+age_end <- 3000 + 35
+kin_end <- exp(p[["lkin_pna0"]]) + exp(p[["lkin_matspan"]]) *
+  age_end^p[["hill"]] / (age_end^p[["hill"]] + exp(p[["lpna50"]])^p[["hill"]])
+
+ss_check <- lapply(list(lean = c(0.44, 0.072), obese = c(0.72, 0.41)), function(x) {
+  ev <- data.frame(
+    id = 1, time = c(0, 3000), evid = 0, amt = 0, dvid = 1L,
+    WT = x[1], FFM = x[1] * (1 - x[2]), T_SURG_START = 1e6
+  )
+  s <- as.data.frame(rxode2::rxSolve(mod_tv, ev, returnType = "data.frame"))
+  c(simulated = s$Cc_igg[2], closed_form = ss_closed_form(x[1], x[1] * (1 - x[2]), kin_end))
+})
+ss_check <- do.call(rbind, ss_check)
+knitr::kable(ss_check, digits = 4, caption = "Endogenous rat IgG steady state (umol/L).")
+# Same parameters on both sides: the difference is integration error only.
+stopifnot(all(abs(ss_check[, "simulated"] / ss_check[, "closed_form"] - 1) < 1e-3))
+```
+
+# Simulation helpers
+
+```{r helpers}
+mw_igg <- 150000 # g/mol; 33 uM = 500 mg/dL in Gao 2023
+
+# One typical animal of a strain: daily records (with interpolated body
+# composition) plus one dose of `dose_gkg` g/kg TBW at the strain's dosing day.
+# IV doses are infused at 2 mL/h of the 100 mg/mL solution.
+make_events <- function(strain, route, dose_gkg = 1, surgery = FALSE,
+                        fat_scale = 1, id = 1L, t_end = 175) {
+  td <- t_dose[[strain]]
+  obs_t <- sort(unique(c(seq(0, t_end, 0.5), td + c(0.05, 0.1, 0.2, 0.3, 1 / 24))))
+  wt_dose <- body_comp(strain, td, fat_scale)$WT
+  dose_g <- dose_gkg * wt_dose
+  dose <- data.frame(
+    id = id, time = td, evid = 1L, amt = dose_g / mw_igg * 1e6,
+    cmt = if (route == "IV") "central" else "depot", dvid = NA_integer_,
+    dur = if (route == "IV") dose_g / 0.1 / 2 / 24 else NA_real_
+  )
+  obs <- data.frame(
+    id = id, time = obs_t, evid = 0L, amt = 0, cmt = NA_character_,
+    dvid = 1L, dur = NA_real_
+  )
+  ev <- dplyr::bind_rows(dose, obs) |> dplyr::arrange(time, dplyr::desc(evid))
+  ev <- cbind(ev, body_comp(strain, ev$time, fat_scale))
+  ev$T_SURG_START <- if (surgery) td - 3 else 1e6
+  ev
+}
+
+solve_tv <- function(ev) {
+  as.data.frame(rxode2::rxSolve(mod_tv, ev, returnType = "data.frame",
+                                covsInterpolation = "locf"))
+}
+
+at_tad <- function(sim, strain, tad, col = "Cc") {
+  stats::approx(sim$time - t_dose[[strain]], sim[[col]], tad)$y
+}
+```
+
+# Replicating Figure 8: typical-value profiles
+
+Figure 8 shows typical-value profiles after 0.5, 1 and 2 g/kg IV and SC in
+lean and obese rats, using the groups' mean body composition and without the
+surgery effect.
+
+```{r fig8-sim}
+fig8 <- tidyr::expand_grid(
+  strain = c("lean", "obese"), route = c("IV", "SC"), dose_gkg = c(0.5, 1, 2)
+) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(sim = list(solve_tv(make_events(strain, route, dose_gkg)))) |>
+  dplyr::ungroup() |>
+  tidyr::unnest(sim) |>
+  dplyr::mutate(
+    tad = time - t_dose[strain],
+    label = paste(route, strain, paste(dose_gkg, "g/kg"))
+  )
+```
+
+```{r fig8-plot-hIgG, fig.cap = "Replicates Figure 8a-b of Gao 2023: typical human IgG concentrations after IV and SC dosing (no surgery effect; Figure 2 mean body composition)."}
+fig8 |>
+  dplyr::filter(tad >= 0, tad <= 42, Cc > 0) |>
+  ggplot(aes(tad, Cc, colour = strain, linetype = factor(dose_gkg))) +
+  geom_line() +
+  facet_wrap(~route, scales = "free_y") +
+  scale_y_log10() +
+  labs(x = "Time after dose (day)", y = "Human IgG (umol/L)", linetype = "g/kg")
+```
+
+```{r fig8-plot-rIgG, fig.cap = "Replicates Figure 8c-d of Gao 2023: typical endogenous rat IgG from 5 weeks of age, with IV and SC human IgG given on day 126 (lean) or 133 (obese)."}
+fig8 |>
+  ggplot(aes(time, Cc_igg, colour = route, linetype = factor(dose_gkg))) +
+  geom_line() +
+  facet_wrap(~strain, scales = "free_y") +
+  labs(x = "Time since 5 weeks of age (day)", y = "Rat IgG (umol/L)", linetype = "g/kg")
+```
+
+## Obese rats
+
+The obese typical values are compared below with values read off Figure 8
+(1 g/kg). The reads are from a log-scale figure and carry roughly 10-15%
+reading error.
+
+```{r fig8-obese}
+obese_iv <- make_events("obese", "IV") |> solve_tv()
+obese_sc <- make_events("obese", "SC") |> solve_tv()
+obese_cmp <- tibble::tribble(
+  ~quantity, ~figure8, ~simulated,
+  "IV human IgG, day 7 (umol/L)", 12, at_tad(obese_iv, "obese", 7),
+  "IV human IgG, day 14 (umol/L)", 1.8, at_tad(obese_iv, "obese", 14),
+  "IV human IgG, day 42 (umol/L)", 0.045, at_tad(obese_iv, "obese", 42),
+  "SC human IgG, peak (umol/L)", 5.0, max(obese_sc$Cc),
+  "rat IgG before dosing (umol/L)", 2.8, at_tad(obese_iv, "obese", 0, "Cc_igg"),
+  "rat IgG at 5 weeks of age (umol/L)", 1.3, obese_iv$Cc_igg[1]
+) |>
+  dplyr::mutate(ratio = simulated / figure8)
+knitr::kable(obese_cmp, digits = 3, caption = "Obese rats, 1 g/kg: Figure 8 reads vs typical-value simulation.")
+# Deterministic typical values against figure reads: a mis-transcribed rate
+# constant or volume moves these several-fold.
+stopifnot(all(obese_cmp$ratio > 0.75 & obese_cmp$ratio < 1.33))
+```
+
+## Lean rats
+
+For lean rats the measured composition (7.2% fat at dosing) gives lower human
+IgG and rat IgG than Figure 8 shows: the simulated human IgG is
+`r signif(at_tad(fig8[fig8$label == "IV lean 1 g/kg", ], "lean", 42), 2)`
+umol/L on day 42 after the IV dose against about 1.8 in Figure 8a, and the
+pre-dose rat IgG is
+`r signif(at_tad(fig8[fig8$label == "IV lean 1 g/kg", ], "lean", 0, "Cc_igg"), 3)`
+umol/L against about 14 in Figure 8c.
+
+In lean animals the fat mass is a few percent of body weight, and the
+recycling rate (`krec`, proportional to `WT / fat mass`) and the lysosomal
+degradation rate (`kdeg_endosome`, proportional to `fat mass / WT`) both
+depend on it steeply. The paper computed the fat mass as the difference of two
+fitted logistic curves (total minus other body weight), which for a lean
+animal is a small difference of two large numbers and need not equal the
+measured fat mass. To test whether the lean gap is a body-composition input
+and not a parameter error, the lean fat fraction at dosing is solved from one
+Figure 8 read (pre-dose rat IgG = 14 umol/L, constant composition from 5 weeks
+of age) and then used to predict four further Figure 8 and Figure 9 reads that
+were not used to choose it.
+
+```{r lean-backsolve}
+lean_const <- function(ff, route = "IV", dose_gkg = 1) {
+  ev <- make_events("lean", route, dose_gkg)
+  ev$WT <- 0.44
+  ev$FFM <- 0.44 * (1 - ff)
+  solve_tv(ev)
+}
+ff_lean <- stats::uniroot(
+  function(ff) at_tad(lean_const(ff), "lean", 0, "Cc_igg") - 14,
+  interval = c(0.02, 0.072), tol = 1e-4
+)$root
+lean_iv <- lean_const(ff_lean)
+lean_cmp <- tibble::tribble(
+  ~quantity, ~figure, ~simulated,
+  "IV human IgG, day 7 (umol/L)", 40, at_tad(lean_iv, "lean", 7),
+  "IV human IgG, day 14 (umol/L)", 18, at_tad(lean_iv, "lean", 14),
+  "IV human IgG, day 42 (umol/L)", 1.8, at_tad(lean_iv, "lean", 42),
+  "rat IgG nadir after IV (umol/L)", 7.5,
+  min(lean_iv$Cc_igg[lean_iv$time > 126 & lean_iv$time < 150])
+) |>
+  dplyr::mutate(ratio = simulated / figure)
+knitr::kable(
+  lean_cmp, digits = 3,
+  caption = paste0(
+    "Lean rats, 1 g/kg IV, with the fat fraction solved from the Figure 8c ",
+    "pre-dose rat IgG (", signif(100 * ff_lean, 2), "% fat): further Figure 8 reads."
+  )
+)
+stopifnot(all(lean_cmp$ratio > 0.75 & lean_cmp$ratio < 1.33))
+```
+
+A lean fat fraction of about `r signif(100 * ff_lean, 2)`% at dosing
+reproduces the remaining Figure 8 lean reads together, which locates the
+difference in the body-composition input of the paper's simulations rather
+than in the model parameters. The measured 7.2% is kept for the stochastic
+simulations and the NCA comparison below.
+
+# Replicating Figure 9: steady-state troughs
+
+Figure 9 explores regimens that keep the human IgG trough above a
+hypothetical 33 umol/L (500 mg/dL) target, with body composition fixed at the
+values at dosing.
+
+```{r fig9}
+ss_trough <- function(strain, route, dose_gkg, tau, ff, n = ceiling(42 / tau) + 1) {
+  wt <- c(lean = 0.44, obese = 0.72)[[strain]]
+  td <- t_dose[[strain]]
+  dose_t <- td + tau * (seq_len(n) - 1)
+  amt <- dose_gkg * wt / mw_igg * 1e6
+  dose <- data.frame(
+    id = 1L, time = dose_t, evid = 1L, amt = amt,
+    cmt = if (route == "IV") "central" else "depot", dvid = NA_integer_,
+    dur = if (route == "IV") dose_gkg * wt / 0.1 / 2 / 24 else NA_real_
+  )
+  obs <- data.frame(
+    id = 1L, time = c(0, td, dose_t[n] - 1e-3), evid = 0L, amt = 0,
+    cmt = NA_character_, dvid = 1L, dur = NA_real_
+  )
+  ev <- dplyr::bind_rows(dose, obs) |> dplyr::arrange(time, dplyr::desc(evid))
+  ev$WT <- wt
+  ev$FFM <- wt * (1 - ff)
+  ev$T_SURG_START <- 1e6
+  s <- solve_tv(ev)
+  s$Cc[which.min(abs(s$time - (dose_t[n] - 1e-3)))]
+}
+fig9 <- tibble::tribble(
+  ~strain, ~route, ~dose_gkg, ~tau, ~figure9_trough,
+  "lean", "IV", 1, 7, 45,
+  "obese", "IV", 1, 7, NA,
+  "obese", "IV", 2.4, 7, 37,
+  "obese", "IV", 1, 4, 60,
+  "lean", "SC", 1, 3, 40,
+  "lean", "SC", 2.3, 7, 34,
+  "obese", "SC", 1, 1, 39,
+  "obese", "SC", 4, 3, 34,
+  "obese", "SC", 3, 3, 34
+) |>
+  dplyr::mutate(
+    regimen_in_figure9 = !(strain == "obese" & route == "SC" & dose_gkg == 3),
+    # Figure 9 legend '4 g/kg O3D': see the text below the table.
+    deviation = (strain == "obese" & route == "SC" & tau == 3)
+  ) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    trough_measured_fat = ss_trough(strain, route, dose_gkg, tau,
+                                    if (strain == "lean") 0.072 else 0.41),
+    trough_lean_solved_fat = if (strain == "lean") {
+      ss_trough(strain, route, dose_gkg, tau, ff_lean)
+    } else {
+      NA_real_
+    }
+  ) |>
+  dplyr::ungroup()
+knitr::kable(fig9, digits = 1,
+             caption = "Steady-state human IgG troughs (umol/L): Figure 9 reads vs simulation.")
+
+obese_rows <- fig9[fig9$strain == "obese" & !is.na(fig9$figure9_trough) & !fig9$deviation, ]
+lean_rows <- fig9[fig9$strain == "lean", ]
+stopifnot(
+  nrow(obese_rows) == 3, nrow(lean_rows) == 3,
+  # The paper's conclusion: 1 g/kg weekly IV is not enough for obese rats.
+  fig9$trough_measured_fat[fig9$strain == "obese" & fig9$route == "IV" &
+                             fig9$dose_gkg == 1 & fig9$tau == 7] < 33,
+  all(abs(obese_rows$trough_measured_fat / obese_rows$figure9_trough - 1) < 0.3),
+  all(abs(lean_rows$trough_lean_solved_fat / lean_rows$figure9_trough - 1) < 0.3)
+)
+```
+
+With the measured lean composition the lean troughs fall below the Figure 9
+values, as for Figure 8; with the fat fraction solved above they agree.
+
+One Figure 9 regimen is not reproduced. The obese SC panel shows
+"4 g/kg O3D" (sic) settling to troughs of about 34 umol/L, below the
+1 g/kg once-daily troughs of about 39 umol/L. A 4 g/kg dose every 3 days
+delivers a third more IgG per day than 1 g/kg daily; with linear SC
+absorption and clearance that rises with concentration, its trough cannot be
+the lower of the two, and the model gives
+`r round(fig9$trough_measured_fat[fig9$route == "SC" & fig9$strain == "obese" & fig9$dose_gkg == 4], 0)`
+umol/L. The same daily amount given as 3 g/kg every 3 days gives
+`r round(fig9$trough_measured_fat[fig9$route == "SC" & fig9$strain == "obese" & fig9$dose_gkg == 3], 0)`
+umol/L, close to the figure, so the figure legend may not match the regimen
+simulated. Both rows are shown and left out of the check above.
+
+# Virtual cohort and stochastic simulation
+
+Each group is simulated with 100 virtual animals that share the group's mean
+body-composition trajectory; between-animal variability enters through the
+random effects of `ka`, `kin_matspan`, `pna50`, `kin_surg` and `kup`. IV
+animals have the surgery effect switched on 3 days before dosing. Residual
+error is not added (the profiles are individual predictions).
+
+```{r cohort}
+groups <- tidyr::expand_grid(strain = c("lean", "obese"), route = c("IV", "SC"))
+n_per_group <- 100
+cohort <- dplyr::bind_rows(lapply(seq_len(nrow(groups)), function(i) {
+  g <- groups[i, ]
+  base <- make_events(g$strain, g$route, surgery = g$route == "IV")
+  dplyr::bind_rows(lapply(seq_len(n_per_group), function(j) {
+    base$id <- (i - 1L) * n_per_group + j
+    base
+  })) |>
+    dplyr::mutate(group = paste(g$route, g$strain))
+}))
+stopifnot(!anyDuplicated(cohort[cohort$evid == 1, "id"]))
+
+rxode2::rxSetSeed(20230321)
+sim <- rxode2::rxSolve(mod(), cohort, returnType = "data.frame",
+                       covsInterpolation = "locf", keep = "group") |>
+  as.data.frame() |>
+  dplyr::mutate(strain = sub(".* ", "", group), tad = time - t_dose[strain])
+```
+
+```{r vpc, fig.cap = "Model-predicted median and 5th-95th percentiles (cf. Figure 6 of Gao 2023): human IgG after dosing (top) and endogenous rat IgG from 5 weeks of age (bottom)."}
+vpc_h <- sim |>
+  dplyr::filter(tad >= 0, tad <= 42) |>
+  dplyr::group_by(group, tad) |>
+  dplyr::summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+ggplot(vpc_h, aes(tad, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~group, scales = "free_y") +
+  scale_y_log10() +
+  labs(x = "Time after dose (day)", y = "Human IgG (umol/L)")
+
+vpc_r <- sim |>
+  dplyr::group_by(group, time) |>
+  dplyr::summarise(
+    p05 = quantile(Cc_igg, 0.05), p50 = median(Cc_igg), p95 = quantile(Cc_igg, 0.95),
+    .groups = "drop"
+  )
+ggplot(vpc_r, aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~group, scales = "free_y") +
+  labs(x = "Time since 5 weeks of age (day)", y = "Rat IgG (umol/L)")
+```
+
+# PKNCA validation against Table I
+
+```{r pknca}
+conc <- sim |>
+  dplyr::filter(dplyr::between(tad, 0, 42), !is.na(Cc)) |>
+  dplyr::select(id, group, tad, Cc)
+doses <- cohort |>
+  dplyr::filter(evid == 1) |>
+  dplyr::mutate(tad = 0) |>
+  dplyr::select(id, group, tad, amt, dur) |>
+  dplyr::mutate(
+    dur = dplyr::coalesce(dur, 0),
+    route = ifelse(startsWith(group, "IV"), "intravascular", "extravascular")
+  )
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ tad | group + id,
+                             concu = "umol/L", timeu = "day")
+dose_obj <- PKNCA::PKNCAdose(doses, amt ~ tad | group + id,
+                             duration = "dur", route = "route", doseu = "umol")
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+# Table I of Gao 2023: observed means (Tmax: median).
+published <- tibble::tribble(
+  ~group, ~cmax, ~tmax, ~aucinf.obs, ~half.life,
+  "IV lean", NA, NA, 810.7, 6.0,
+  "IV obese", NA, NA, 466.7, 4.7,
+  "SC lean", 16.0, 2.5, 172.0, 6.9,
+  "SC obese", 8.7, 2.75, 82.7, 6.5
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "group",
+  units = c(cmax = "umol/L", tmax = "day", aucinf.obs = "umol*day/L", half.life = "day"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated (median of 100 animals) vs observed (Table I) NCA of human IgG. * differs by >20%.")
+
+auc_sim <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::group_by(group) |>
+  dplyr::summarise(auc = median(PPORRES), .groups = "drop") |>
+  dplyr::left_join(published[, c("group", "aucinf.obs")], by = "group")
+stopifnot(
+  nrow(auc_sim) == 4,
+  # Lean IV: the dose and the central volume set the AUC; a unit or volume
+  # transcription error moves it far outside this band.
+  abs(auc_sim$auc[auc_sim$group == "IV lean"] /
+        auc_sim$aucinf.obs[auc_sim$group == "IV lean"] - 1) < 0.25,
+  # The obese/lean ratio is the paper's headline finding (57.6% after IV).
+  auc_sim$auc[auc_sim$group == "IV obese"] < auc_sim$auc[auc_sim$group == "IV lean"]
+)
+```
+
+The lean IV AUC matches Table I. The obese IV AUC is higher than observed
+(the simulated obese/lean ratio is
+`r signif(auc_sim$auc[auc_sim$group == "IV obese"] / auc_sim$auc[auc_sim$group == "IV lean"], 2)`
+against 0.576 observed); the obese typical-value profile nevertheless matches
+the paper's own Figure 8a, so the difference is present in the published
+model and not introduced here. The SC exposures are lower than observed, and
+the simulated SC peak is later and lower than the observed Cmax / Tmax; the
+paper's population predictions in Figure 5a show the same under-prediction of
+the SC peak in several animals. These rows are reported, not tuned.
+
+# Assumptions and deviations
+
+* **Body composition.** The per-animal logistic growth parameters (Eqs. 11-12)
+  are not published. The simulations use group-mean total body weight and fat
+  mass digitised from Figure 2a and 2c (IV and SC groups averaged), with the
+  values at dosing taken from the Results text. Lean-rat predictions are very
+  sensitive to the small lean fat fraction; Figure 8 and Figure 9 are
+  reproduced with about `r signif(100 * ff_lean, 2)`% fat at dosing instead of
+  the measured 7.2% (see "Lean rats").
+* **Logistic growth equation (Eqs. 11-12).** As printed, the exponent
+  `-kgr * Time` is applied to `(TBWmax - TBW0)`, which does not give `TBW0` at
+  time zero. The GraphPad Prism logistic growth model the paper cites is
+  `TBWmax * TBW0 / ((TBWmax - TBW0) * exp(-kgr * Time) + TBW0)`. The model file
+  takes body weights as covariates, so this affects only how a user builds
+  them.
+* **Initial endosomal rat IgG (Eq. 19).** As printed, `Ce,r(0) = kin(0) /
+  kdeg2(0)` has amount units. The equilibrium that Eqs. 18 and 20 are derived
+  from requires `Ce,r(0) = kin(0) / (kdeg2(0) * Ve(0))`, and that form is used.
+* **Residual error.** Table II reports a single proportional `EPS(1) =
+  0.103`. It is read as a NONMEM variance (SD 0.321): the scatter of the
+  observations around the individual fits in Figure 5 is much wider than a
+  10% CV would produce. The paper uses one shared error for human and rat IgG;
+  nlmixr2 needs one parameter per output, so `propSd` and `propSd_igg` carry
+  the same value.
+* **Between-animal variability.** Table II's IIV% column is read as a CV and
+  converted with `omega^2 = log(1 + CV^2)`. The paper's text says variability
+  in `stkin` could not be estimated well, but Table II lists 123% (shrinkage
+  37.3%); the tabulated value is used.
+* **Unit of `stkin`.** Table II prints umol/L/day, but Eq. 2 adds `stkin` to
+  `kin` (umol/day). The equation is followed: in the paper's Figure 5b the
+  population prediction for IV obese rats rises from about 2.5 to about 7
+  umol/L after surgery, which matches an extra production of
+  0.0309 umol/day; as umol/L/day the term would be negligible.
+* **Surgery timing.** `ST` switches on "after the day of surgery". Surgery
+  was followed by 72 h of recovery before dosing, so `T_SURG_START` is set to
+  3 days before dosing for IV animals.
+* **IV infusion.** IV doses are infused at the stated 2 mL/h of the 10%
+  solution (about 2.2 h lean, 3.6 h obese); the paper does not say how the
+  infusion was coded in NONMEM.
+* **Figure 9, obese SC "4 g/kg O3D".** Not reproduced (about 50 against
+  about 34 umol/L); 3 g/kg every 3 days, the same daily amount as the
+  1 g/kg daily regimen beside it, does reproduce it (see "Replicating
+  Figure 9").
+* **Human-IgG dose units.** 1 g/kg of total body weight, converted with a
+  molecular weight of 150 kDa (the paper's own 33 umol/L = 500 mg/dL).

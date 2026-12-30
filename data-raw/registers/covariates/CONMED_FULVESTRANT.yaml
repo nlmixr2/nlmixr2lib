@@ -1,0 +1,18 @@
+names:
+- CONMED_FULVESTRANT
+type: binary
+scope: general
+units: (binary)
+description: 1 = the modelled drug is co-administered with fulvestrant (selective
+  estrogen receptor degrader, typically 500 mg IM); 0 = not co-administered with fulvestrant.
+  Time-fixed per subject in parallel-arm combination trials.
+reference_category: '0 (no concomitant fulvestrant; in Ji 2026, 0 on both `CONMED_FULVESTRANT`
+  and `CONMED_ANTINEO_NONE` indicates the non-steroidal aromatase inhibitor [NSAI:
+  letrozole or anastrozole] reference combination).'
+example_models: Ji_2026_ribociclib_QTcF.R
+notes: Auto-approved member of the `CONMED_<INN>` family. Forms a mutually exclusive
+  pair with `CONMED_ANTINEO_NONE` in `Ji_2026_ribociclib_QTcF.R` (at most one of the
+  two indicators is 1 for any observation; both 0 encodes the NSAI combination reference
+  arm).
+gloss: canonical for concomitant fulvestrant combination-therapy indicator
+section: Concomitant / prior medication

@@ -1,0 +1,23 @@
+names:
+- prob_cr
+role: Probability (0..1) that a patient achieves a best response of complete response
+  or better (including stringent complete response), in a static landmark exposure-response
+  logistic model whose paper does not say whether response was adjudicated by independent
+  central review or by the investigator. The unqualified sibling of `prob_cr_central`
+  and `prob_cr_investigator`, as `prob_orr` is of `prob_orr_central` and `prob_orr_investigator`;
+  the complete-response counterpart of `prob_orr`.
+example_models:
+- Papathanasiou_2026_belantamab_cr.R
+- Papathanasiou_2026_belantamab_cr_dreamm7.R
+- Hanafin_2025_belantamab_cr.R
+- Badawi_2024_venetoclax_cr.R
+notes: A probability output in `[0, 1]`; regex-validated (`prob_<endpoint>`), so this
+  entry is documentation rather than a gate. Use `prob_cr_central` or `prob_cr_investigator`
+  whenever the source names the adjudication route. Nested within `prob_vgpr` and
+  `prob_orr` in a myeloma response hierarchy; fitted as separate models, so they are
+  not constrained to stay ordered at every exposure. Distinct from `prob_pet_cr`,
+  an imaging-defined complete metabolic response. Distinct from `prob_pet_cr` (an
+  imaging-defined complete metabolic response) and `prob_chr` (a complete haematologic
+  response).
+gloss: canonical complete-response-or-better, assessor not stated, probability output
+section: MBMA placebo / drug arm output compartments

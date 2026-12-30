@@ -1,0 +1,21 @@
+names:
+- tumor_tissue
+role: Total (bound plus unbound) drug concentration in a tumour treated as one well-stirred
+  space, without an extracellular / intracellular split. Filled from the plasma by
+  `kin_tumor` and emptied by `kout_tumor`; the observed output is `Ctumor`.
+source_aliases:
+- alias: Ct
+  note: '`Ct` -- Jiang 2024 Supplementary Methods, Mouse and Human PK/PD Model, `dCt/dt
+    = Kpt * fu * (C/BP) - Ktb * Ct`.'
+  from: header
+example_models:
+- Jiang_2024_daraxonrasib_mouse.R
+- Jiang_2024_daraxonrasib_human.R
+notes: Distinct from four neighbours. `tumor` holds a tumour *size* in a TGI model,
+  not a drug concentration. `is_tumor` / `int_tumor` are the extracellular and intracellular
+  spaces of a permeability-limited PBPK model that resolves them separately. `ecf`
+  is the microdialysis-sampled extracellular fluid only. `tumor_rim` / `tumor_bulk`
+  / `tumor_core` are spatial regions. When one model also carries a TGI size state,
+  keep `tumor` for the size and `tumor_tissue` for the drug.
+gloss: canonical whole-tumour drug-concentration compartment
+section: Semi-physiological organ states

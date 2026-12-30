@@ -1,0 +1,26 @@
+names:
+- eh
+type: paper-named-param
+role: Hepatic extraction ratio in the well-stirred liver model (`CL_H = FQ * eh`,
+  `F_HEP = 1 - eh`). Unitless, bounded in [0, 1]. Use whenever a paper parameterises
+  hepatic clearance through the extraction-ratio physiology rather than through `lcl`
+  / `lcl_nonrenal` directly. The companion log-transform prefix is `logiteh` (logit-scale
+  `ini()` typical value) because the linear-scale `eh` is bounded; logit-additive
+  eta on `logiteh` keeps every individual `eh_i` inside the (0, 1) box.
+source_aliases:
+- alias: EH
+  note: '`EH` -- used in `Chan_2008_maraviroc.R` and Brussee 2018 mAb PBPK (the latter
+    as a derived `model()`-block quantity rather than an `ini()` parameter, so the
+    canonical applies to the `ini()` use case introduced by Chan 2008).'
+  from: header
+example_models: Chan_2008_maraviroc.R
+notes: 'Paired with the canonical compartment / pseudo-parameter `fq` (hepatic plasma
+  flow, fixed at a literature value) and the canonical `clr` (renal clearance, often
+  fixed) when the paper decomposes total CL into renal + hepatic with hepatic-extraction
+  physiology. Distinct from `lcl_nonrenal` (additive renal + non-renal CL decomposition
+  without an explicit extraction-ratio bound): use `eh` only when the source paper
+  writes hepatic clearance as `CL_H = FQ * E_H` and constrains E_H in [0, 1] (e.g.,
+  via a logit-form IIV transformation). The gut-wall sibling is `egut` below; an oral
+  model that resolves first-pass loss into its two anatomical sites carries both.'
+gloss: canonical hepatic extraction ratio
+section: Paper-named mechanistic parameters

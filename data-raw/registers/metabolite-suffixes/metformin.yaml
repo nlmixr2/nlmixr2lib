@@ -1,0 +1,24 @@
+names:
+- metformin
+role: Metformin drug suffix for a model that carries metformin's own PK as coupled
+  ODE states next to a co-administered drug whose rate constants it modifies (and
+  which modifies metformin's in turn). It covers `depot_metformin` / `central_metformin`
+  / `peripheral1_metformin`, the rate constants `lka_metformin` / `lk12_metformin`
+  / `lk21_metformin` / `lkel_metformin`, the coupling slopes `ddi_<param>_metformin`,
+  and the observation `Cc_metformin`.
+source_aliases:
+- alias: Met
+  note: '`Met` (imeglimin/metformin pair), `Y` -- Huang 2026 Supplementary S1 File
+    drug label.'
+  from: bullet
+example_models:
+- Huang_2026_imeglimin_metformin.R
+- Huang_2026_metoprolol_captopril.R
+notes: 'Ratified by the maintainers 2026-11-20 (oasweep_PMC12890151). Spelled out,
+  as for `captopril`. Distinct from the covariate canonical `CONMED_METFORMIN` (co-administration
+  indicator) and the cocktail indicator `CONMED_DIGOXIN_METFORMIN_PITAVASTATIN_SITAGLIPTIN`:
+  use the suffix only when metformin''s PK is carried as ODE states in the model file.
+  Standalone metformin models (e.g. `Yoon_2013_metformin.R`) use bare names and must
+  not be retrofitted.'
+gloss: canonical metformin perpetrator drug suffix
+section: Transporter-DDI perpetrator drug suffixes

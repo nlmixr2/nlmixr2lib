@@ -1,0 +1,43 @@
+names:
+- TBA
+type: continuous
+scope: general
+units: umol/L
+description: 'Total serum (or plasma) bile-acid concentration, the summed pool of
+  primary and secondary conjugated and unconjugated bile acids. A sensitive marker
+  of hepatocellular uptake / excretory function and of cholestasis: because bile acids
+  undergo near-complete first-pass hepatic extraction from portal blood, the systemic
+  concentration rises early when sinusoidal uptake or canalicular secretion is impaired,
+  often before the transaminases or bilirubin move. Both baseline and time-varying
+  usages are covered; document per-model in `covariateData[[TBA]]$notes` which applies.
+  Units: the conventional clinical reporting unit; document per-model via `covariateData[[TBA]]$units`.'
+source_aliases:
+- alias: TBA
+  note: '`TBA` -- used in `Liu_2025_voriconazole.R` (Table 1 / Table 2 and the published
+    final-model equation).'
+  from: bullet
+- alias: SBA
+  note: '`SBA`, `TSBA`, `BA` -- total-(serum)-bile-acid variants seen in clinical-chemistry
+    panels and NONMEM `$INPUT` columns; the same analyte, no value transformation.'
+  from: bullet
+example_models: Liu_2025_voriconazole.R
+notes: 'Reference: used with power scaling `(TBA / ref)^exponent` or exponential effects
+  `exp(coef * (TBA - ref))`. Reference values observed: 3.95 umol/L (Liu 2025, cohort
+  median in an elderly Chinese voriconazole TDM cohort). Registered on the same terms
+  as the established general-scope liver-panel analytes `TBILI`, `DBIL`, `AST`, `ALT`,
+  `ALP` and `GGT` -- a routine clinical-chemistry measurement that recurs across hepatically-cleared-drug
+  population-PK analyses -- and is **not** an alias of any of them: total bile acids
+  report hepatic uptake and canalicular transport capacity, whereas the transaminases
+  report hepatocyte injury and bilirubin reports conjugation plus excretion, so the
+  four can move independently (bile acids commonly rise with normal transaminases
+  in early or mild cholestasis). Closest sibling is `GGT`, the other cholestasis-weighted
+  marker, but GGT is an induced membrane enzyme and TBA a transported substrate pool;
+  they are separate assays. Values against this column must be a **total** bile-acid
+  pool, not an individual species (cholic, chenodeoxycholic, ursodeoxycholic acid),
+  and not a post-prandial-stimulated measurement unless the source paper states so
+  -- record the fasting-vs-postprandial status in per-model notes, since the postprandial
+  pool can be several-fold the fasting one. Right-skewed in unselected inpatient cohorts
+  (Liu 2025: median 3.95, IQR 2.50-7.45 umol/L), so median normalization rather than
+  mean centring is the usual encoding.'
+gloss: canonical for total serum bile acids
+section: Renal-replacement-therapy (RRT) family -- section-header policy

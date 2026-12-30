@@ -1,0 +1,29 @@
+names:
+- AUC_CIPARGAMIN
+type: continuous
+scope: specific
+units: ug*h/mL
+description: 'Cipargamin (KAE609, NITD609) TOTAL plasma area under the concentration-time
+  curve from the first dose to 48 h (AUC0-48), the numerator of the AUC0-48/TRE antimalarial
+  PK-PD index. In Lakshminarayana 2015 the window runs from the start of treatment
+  (24 h after *Plasmodium berghei* inoculation) to the parasitemia readout (72 h after
+  inoculation) whatever the number of doses in the regimen, and the value for each
+  dose-fractionation regimen was a typical-value simulation of the companion naive-pooled
+  PK model; the PD model consumes it as a covariate and forms the index by dividing
+  by the model''s threshold parameter `tre`. Units: equivalently `mg*h/L`. Lakshminarayana
+  2015 tabulates only the ratio AUC0-48/TRE; multiply the Table 1 value by TRE = 0.048
+  ug/mL to recover the AUC. Document per-model via `covariateData[[AUC_CIPARGAMIN]]$units`.'
+example_models: Lakshminarayana_2015_cipargamin_auctre.R
+notes: 'Reference: set to 0 for vehicle-control records, so the sigmoid term vanishes
+  and the predicted parasitemia equals Pmax. Specific scope -- cipargamin-specific,
+  and tied to the 48 h treatment-to-readout window of the 4-day suppressive mouse
+  model. Member of the `AUC_<DRUG>` family. Follows the `AUCMIC_TYLO` rule for choosing
+  between the absolute and ratio forms: the paper''s threshold (TRE = 2 x the *P.
+  berghei* IC99 = 48 ng/mL) is reported and reproduces every Table 1 index from the
+  companion PK model `modellib(''Lakshminarayana_2015_cipargamin_mouse'')`, so the
+  absolute AUC plus a model `tre` parameter is used, which lets a user re-target the
+  model to another threshold (for example the human-relevant 2 x the *P. falciparum*
+  IC99 the source discusses). Compute it by integrating `Cc` of that PK model from
+  the first dose to 48 h.'
+gloss: canonical for cipargamin plasma AUC from the first dose to 48 h
+section: Drug exposure metrics

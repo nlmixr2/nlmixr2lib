@@ -1,0 +1,30 @@
+names:
+- SNP_CES1_RS115629050
+type: binary
+scope: specific
+units: (binary)
+description: Binary germline indicator for the *CES1A1* nonsynonymous variant rs115629050
+  (p.Ala270Ser), located in exon 7. 1 = carrier of at least one variant (G) allele
+  at the T>G position, i.e. a TG heterozygote or GG homozygote; 0 = wild-type homozygote.
+  Time-fixed per subject.
+reference_category: 0 (rs115629050 wild-type homozygote).
+source_aliases:
+- alias: X7A
+  note: '`X7A` -- used in `Lyauk_2016_methylphenidate.R`. Source coding matches this
+    canonical directly (`IF(X7A.EQ.0) CLX7A = 1` wild-type, `IF(X7A.EQ.1) CLX7A =
+    ( 1 + THETA(15))` variant), with the sentinel `999` for missing; **no value inversion**,
+    in contrast to the sibling `SNP_CES1_RS71647871` in the same model.'
+  from: bullet
+example_models: Lyauk_2016_methylphenidate.R
+notes: 'Member of the auto-approving `SNP_<GENE>_<RSID>` family. Scoped **specific**
+  rather than general, unlike its sibling `SNP_CES1_RS71647871`: the founding paper
+  is the first and so far only report of an rs115629050 effect on any drug''s PK,
+  its Discussion records that an in-vitro study of CES1-metabolised ACE inhibitors
+  failed to detect an effect of the same variant, and 42% of the founding cohort could
+  not be genotyped at this locus because the assay cannot resolve sequence downstream
+  of *CES1A1* exon 5 when *CES1A2* is present. Promote to general only once a second
+  paper ratifies the effect. Confirmed to be in linkage equilibrium with rs71647871
+  in the founding cohort (Lyauk 2016 Supplementary Figure S1), which is what permits
+  both to enter one model. Pair with `SNP_CES1_RS115629050_MISSING`.'
+gloss: canonical for CES1 rs115629050 (p.Ala270Ser) variant-allele carrier indicator
+section: COPD FEV1 meta-analysis columns

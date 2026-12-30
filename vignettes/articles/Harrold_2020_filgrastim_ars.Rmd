@@ -183,12 +183,22 @@ sim <- rxode2::rxSolve(
   keep = c("WT", "arm"),
   returnType = "data.frame"
 )
+# A subject whose ODE solve fails stops the render, but NaN in an algebraic
+# output (a non-integer power of a negative value) does not; check every
+# simulated column used below.
+stopifnot(
+  all(is.finite(sim$survival_os))
+)
 
 # Typical-value simulation (no IIV) -- used for the central trajectory plots
 sim_typ <- rxode2::rxSolve(
   mod_typ, events = events,
   keep = c("WT", "arm"),
   returnType = "data.frame"
+)
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(sim_typ$ANC))
 )
 ```
 
@@ -204,7 +214,8 @@ shorter / shallower nadir in the filgrastim arm.
 
 ```{r figure-s1b}
 sim_typ_summary <- sim_typ |>
-  dplyr::filter(time > 0, !is.na(ANC)) |>
+  # time > 0: post-exposure observations only.
+  dplyr::filter(time > 0) |>
   dplyr::group_by(arm, time) |>
   dplyr::summarise(ANC = dplyr::first(ANC), .groups = "drop")
 
@@ -241,7 +252,8 @@ simulation, only continuous survival probabilities).
 ```{r figure-3}
 # Population-averaged survival probability over time, by arm.
 sim_km <- sim |>
-  dplyr::filter(time > 0, !is.na(survival_os)) |>
+  # time > 0: post-exposure observations only.
+  dplyr::filter(time > 0) |>
   dplyr::group_by(arm, time) |>
   dplyr::summarise(
     n         = dplyr::n(),
@@ -287,7 +299,7 @@ Harrold 2020 Table 3 first row reports day-60 survival fractions
 
 ```{r day-60-survival}
 day60 <- sim |>
-  dplyr::filter(abs(time - 60 * 24) < 1, !is.na(survival_os)) |>
+  dplyr::filter(abs(time - 60 * 24) < 1) |>
   dplyr::group_by(arm) |>
   dplyr::summarise(
     n              = dplyr::n_distinct(id),
@@ -354,6 +366,10 @@ ev_pk <- dplyr::bind_rows(
 
 sim_pk <- rxode2::rxSolve(mod_typ, events = ev_pk, keep = "WT",
                           returnType = "data.frame")
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(sim_pk$Cc))
+)
 
 # Single-subject rxSolve output does not carry an id column; add it back.
 sim_pk$id <- 1L
@@ -364,7 +380,6 @@ sim_pk$id <- 1L
 # duplicate (id, time) rows because every observation time has both a
 # Cc (dvid 1) and an ANC (dvid 2) entry; keep one row per time via distinct.
 sim_pk <- sim_pk |>
-  dplyr::filter(!is.na(Cc)) |>
   dplyr::distinct(id, time, .keep_all = TRUE) |>
   dplyr::mutate(treatment = "5 ug/kg s.c.",
                 Cc_ngml   = Cc * 18.8)

@@ -1,0 +1,15 @@
+names:
+- lpeff
+type: paper-named-param
+role: Log of the effective permeability of the intestinal wall (length / time) that
+  drives absorption in a segmental gut model.
+source_aliases:
+- alias: Peff
+  note: '`Peff`.'
+  from: header
+example_models:
+- GonzalezAlvarez_2024_valsartan.R
+- Gu_2025_digoxin_pbpk.R
+- Han_2025_midazolam_pbpk.R
+gloss: canonical log-transformed effective intestinal permeability
+section: Paper-named mechanistic parameters

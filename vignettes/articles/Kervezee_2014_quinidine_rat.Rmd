@@ -469,7 +469,7 @@ knitr::kable(
 # Assumptions and deviations
 
 - **Non-canonical parameter names**. The `ini()` block uses paper-specific
-  parameter names (`lclPLDBR_p`, `lclDBRPL_gr`, `lqCsf_a`, ...) reflecting
+  parameter names (`lcl_pldbr_p`, `lcl_dbrpl_gr`, `lq_csf_active`, ...) reflecting
   the passive-vs-Pgp / resting-vs-active split reported in Kervezee 2014
   Table II. The register's canonical parameter names for PBPK compartments
   (`lcl`, `lvc`, `lq`, etc.) do not cover the mechanistic distinction

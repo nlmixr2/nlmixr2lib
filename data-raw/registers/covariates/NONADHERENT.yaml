@@ -1,0 +1,28 @@
+names:
+- NONADHERENT
+type: binary
+scope: general
+units: (binary)
+description: '1 = patient was reported as non-adherent to the prescribed regimen in
+  the source database (a recorded adherence flag, not a surrogate derived from drug
+  concentration), 0 = adherent (reference). Binary; time-fixed per patient in the
+  known example (a single reported-adherence status). Distinct from the continuous
+  `ADHERENCE_VAS` (a 0-100% self-reported visual-analogue score) and from the per-dosing-occasion
+  `SELFADMIN` (whether a single dose was directly observed, opposite polarity): `NONADHERENT`
+  is a direct reported-non-adherence flag that enters the model as a fractional change
+  on bioavailability.'
+reference_category: 0 (adherent; reference bioavailability).
+source_aliases:
+- alias: NONADH
+  note: '`NONADH` -- Klima 2026 NONMEM control stream (`tam_endx.mod`; `GRF1 = TVF1
+    * (1 + THETA(33)*NONADH)`, THETA(33) = -0.726, so a non-adherent patient has F
+    reduced to 0.274 of the reference). Reported non-adherence in the CEPAM database.'
+  from: bullet
+example_models: Klima_2026_tamoxifen.R
+notes: Registered with the Klima 2026 tamoxifen extraction. Use `NONADHERENT` (1 =
+  non-adherent) rather than an inverted `ADHERENT` indicator so the source `NONADH`
+  column maps straight through without value inversion, and so the estimated coefficient
+  sign is preserved as reported. A model reporting a continuous adherence score keeps
+  `ADHERENCE_VAS`; a per-occasion directly-observed-therapy flag keeps `SELFADMIN`.
+gloss: canonical for reported-non-adherence indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

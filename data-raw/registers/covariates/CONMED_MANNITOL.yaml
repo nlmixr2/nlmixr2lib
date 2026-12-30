@@ -1,0 +1,23 @@
+names:
+- CONMED_MANNITOL
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is coadministered mannitol (osmotic diuretic, freely filtered
+  at the glomerulus and not reabsorbed) at the pharmacokinetic observation, 0 = no
+  concomitant mannitol. Time-varying when comedication start / stop events are captured;
+  time-fixed at the analysis baseline in sources that record comedication only as
+  a per-record flag.
+reference_category: 0 (no concomitant mannitol).
+example_models:
+- Shen_2024_vancomycin.R
+- Wei_2022_vancomycin.R
+notes: 'Named-drug member of the `CONMED_<INN>` family. Mechanistically distinct from
+  the antibacterial `CONMED_<INN>` entries: mannitol raises urine flow and can transiently
+  increase the renal clearance of filtered drugs, so it is screened in renally cleared
+  popPK models as a renal-haemodynamic perturbation rather than as a metabolic interactant.
+  Register `CONMED_FUROSEMIDE` and other named diuretics separately rather than reusing
+  this entry; reserve a future class-level `CONMED_DIURETIC` for sources that pool
+  the class.'
+gloss: canonical for concomitant mannitol coadministration indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

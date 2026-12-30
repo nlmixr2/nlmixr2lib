@@ -1,0 +1,26 @@
+names:
+- WT_BRAIN
+type: continuous
+scope: general
+scope_qualifier: brain-weight and maximum-lifespan-potential corrections are a standard
+  family of first-in-human allometric methods, and later interspecies models are expected
+  to reuse this column.
+units: g
+description: Brain weight, in grams. In interspecies allometric scaling it is the
+  species-average brain weight, a physiological constant per species rather than an
+  individual measurement, used as a correction factor for clearance.
+source_aliases:
+- alias: BrW
+  note: '`BrW` -- Choi 2019 Equation 10 and Table 1 (hamster 1.4 g, rat 1.8 g, cynomolgus
+    monkey 74 g, human 1500 g). Same quantity and units, no value transformation.'
+  from: bullet
+example_models: Choi_2019_CKD519_interspecies_brw.R
+notes: 'Reference: in the founding example it enters unnormalised, `CL = a * WT^b
+  / WT_BRAIN` (exponent fixed at -1), so the allometric coefficient carries units
+  of (L/h) x g at WT = 1 kg. Supply the species average, as the source papers do,
+  together with the species-average body weight in `WT`. Distinct from organ-weight
+  constants written inside PBPK models, which are fixed physiology rather than data
+  columns. Named as an organ-weight member of the `WT_<ORGAN>` pattern (cf. `WT_COTYLEDON`,
+  same units), so a later organ-weight covariate follows the same form.'
+gloss: canonical for brain weight used as an allometric correction factor
+section: Occasion / period (IOV)

@@ -1,0 +1,26 @@
+names:
+- v_postfilter
+type: paper-named-param
+role: Volume of the `circuit_postfilter` state -- the blood-side return limb between
+  the device body and the patient. Sets the post-filter-to-patient return rate constant
+  `q_blood_circuit / v_postfilter` and the post-filter concentration `circuit_postfilter
+  / v_postfilter`.
+source_aliases:
+- alias: Vpost
+  note: '`VPost-filter`, `Vpost` -- Adamiszak 2025 Table 2 and mlxtran; `V2` -- Wang
+    2021 Methods and Table 4 (''0.025 fixed'', volume of the post-CRRT pipeline).'
+  from: header
+- alias: V2
+  note: '`VPost-filter`, `Vpost` -- Adamiszak 2025 Table 2 and mlxtran; `V2` -- Wang
+    2021 Methods and Table 4 (''0.025 fixed'', volume of the post-CRRT pipeline).'
+  from: header
+example_models:
+- Adamiszak_2025_ceftaroline.R
+- Wang_2021_meropenem.R
+notes: Written bare as a device constant and as `lv_postfilter` when estimated, like
+  `v_filter` / `lv_filter`. `Sime_2019b_ceftolozane.R` also uses the name `lv_postfilter`,
+  for the volume of its paper-specific empirical `postfilter` compartment (~18 L,
+  exchanging with the peripheral compartment); that is a fitted body-side volume,
+  not a circuit limb.
+gloss: canonical circuit post-filter return-limb volume
+section: Extracorporeal circuit parameters (CRRT / ECMO / apheresis)

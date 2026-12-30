@@ -1,0 +1,32 @@
+names:
+- LUNG_CAVITY
+type: binary
+scope: general
+units: (binary)
+description: '1 = one or more cavities on the baseline chest X-ray, 0 = no cavitation.
+  A baseline radiological marker of pulmonary tuberculosis extent: cavitary disease
+  carries a higher bacillary burden and a shorter time to positivity.'
+reference_category: 0 (no cavitation). When a source estimates the effect of the ABSENCE
+  of cavitation (because cavitation is its most common level), enter the effect as
+  `(1 - LUNG_CAVITY)` and keep the sign the paper prints.
+source_aliases:
+- alias: CAVI
+  note: '`CAVI` -- You 2026 analysis-dataset column (TB-PACTS RE domain `REORRES`,
+    Y/N).'
+  from: bullet
+example_models:
+- You_2026_moxifloxacin_ttp14d.R
+- You_2026_moxifloxacin_ttp28d.R
+- Nyangwa_2026_bpal_ttp.R
+- Wijk_2026_rifampicin.R
+notes: 'Baseline, time-fixed. In REMoxTB 71% of the per-protocol population had cavitation
+  and 148 patients had missing status (Gillespie 2014 Table 1); You 2026 imputed missing
+  values with the most frequent category (cavitation present). Use for chest-radiograph
+  cavitation in any pulmonary disease; a CT-based or cavity-size covariate needs its
+  own entry. The cavity-size split at an aggregate diameter of 4 cm is `LUNG_CAVITY_GE4CM`,
+  which is not this column: a subject with a single 2 cm cavity has `LUNG_CAVITY =
+  1` but `LUNG_CAVITY_GE4CM = 0`. Wijk 2026 imputed its 26 missing values (6%) with
+  a NONMEM `$MIX` mixture whose cavitation probabilities were fixed by smear grade
+  (0.51 for a negative or scanty smear, 0.86 for 1+ to 3+).'
+gloss: canonical for lung-cavitation-on-chest-X-ray indicator
+section: Infectious disease

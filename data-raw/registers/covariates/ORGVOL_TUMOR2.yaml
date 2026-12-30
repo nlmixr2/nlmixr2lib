@@ -1,0 +1,15 @@
+names:
+- ORGVOL_TUMOR2
+type: continuous
+scope: general
+units: mL
+description: Measured volume of the second of the individually delineated tumour lesions
+  that a model carries as its own compartment.
+example_models: Golzaryan_2025_lu177psmaIT_pbpk.R
+notes: 'Reference: used directly as a physiologic input that sets a compartment''s
+  sub-volumes, its perfusion and its permeability-surface-area product; not a covariate-effect
+  coefficient. Founding member of the `ORGVOL_<ORGAN>` family. Extend the family with
+  `ORGVOL_TUMOR3` and beyond as models resolve more lesions. Cohort range 1-34 mL
+  in five mCRPC patients.'
+gloss: canonical for measured individually delineated tumour lesion 2 volume
+section: Vital signs

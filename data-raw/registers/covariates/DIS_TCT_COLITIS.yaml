@@ -1,0 +1,28 @@
+names:
+- DIS_TCT_COLITIS
+type: binary
+scope: specific
+units: (binary)
+description: '1 = animal with colitis induced by adoptive transfer of naive CD45RB-high
+  T cells into an immunodeficient (SCID or RAG-deficient) recipient, the standard
+  T-cell-driven rodent model of inflammatory bowel disease; 0 = control animal from
+  the same study that did not receive the T-cell transfer. Time-fixed per animal within
+  a study conducted at a single disease stage. Deliberately distinct from `DIS_UC`,
+  `DIS_CD` and `IBD_CD`, whose Descriptions are scoped to human patients: an induced
+  rodent model and a human disease cohort differ in kind (same reasoning as `DIS_CIA`
+  versus `DIS_RA`).'
+reference_category: 0 (non-transferred control animal from the same study; the control
+  cohort is paper-defined).
+source_aliases:
+- alias: IBD
+  note: '`IBD` / `non-IBD` group labels (Zheng 2020 Table 1, "IBD mice" versus "Non-IBD
+    mice").'
+  from: bullet
+example_models: Zheng_2020_CNTO5048_mouse_mpbpk.R
+notes: Ratified 2026-09-29 alongside the Zheng 2020 CNTO 5048 extraction (PMC7531524),
+  as a family-conforming `DIS_<disease>` preclinical sibling of `DIS_CIA`. The species
+  is recorded in `population$species` and in the model file's `_mouse` stem, so this
+  indicator carries only the disease contrast.
+gloss: canonical for T-cell-transfer colitis (preclinical IBD model) disease-state
+  indicator
+section: Disease state (cross-population indicators)

@@ -1,0 +1,16 @@
+names:
+- ltnadir_anc
+type: paper-named-param
+role: Log-transformed time, since the start of the treatment cycle, at which the absolute
+  neutrophil count of an empirical time-course model reaches its minimum. Inside `model()`
+  the bare name is `tnadir_anc`; each model states the time unit in its `units` and
+  labels.
+example_models: Morita_2026_pemetrexed.R
+notes: 'Ratified by the maintainers 2026-11-20 (PMC13516902). The `_anc` suffix is
+  deliberate: the bare `ltnadir` is not canonical, because `GonzalezSales_2015_testosterone.R`
+  uses it for a different quantity (the clock time of a circadian testosterone nadir),
+  which gets its own disambiguated name when registered. A parameter of the response
+  shape, not a covariate: compare the `t_nadir` covariate of `Srimani_2022_ixazomib_mprotein.R`,
+  a per-patient nadir time derived before the PK/PD fit and supplied as data.'
+gloss: canonical log-transformed time of the absolute-neutrophil-count nadir
+section: Paper-named mechanistic parameters

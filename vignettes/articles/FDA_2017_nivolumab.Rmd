@@ -1,0 +1,510 @@
+---
+title: "Nivolumab (FDA 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Nivolumab (FDA 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod <- readModelDb("FDA_2017_nivolumab")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Regulatory review: [FDA BLA 125554/S-041 (Opdivo, 2017)](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2017/125554Orig1s041.pdf)
+
+This population pharmacokinetic (PopPK) model was fitted by the **sponsor (Bristol-Myers Squibb Company)** and reviewed by the U.S. Food and Drug Administration Office of Clinical Pharmacology (Division of Pharmacometrics and Division of Clinical Pharmacology V; Reference ID 4143404, signed August 23-24, 2017; supplement approved September 22, 2017) to support accelerated approval of nivolumab 240 mg every 2 weeks (Q2W) in patients with hepatocellular carcinoma (HCC) previously treated with sorafenib (Study CA209040 / CheckMate 040).
+
+The review also summarizes three additional analyses that are not packaged here because their parameter estimates were not printed:
+
+* Sponsor exposure-response (E-R) logistic regression for objective response in sorafenib-experienced HCC patients (Section 5, Figure 8; N = 174): only odds ratios with 95% confidence intervals are printed (no intercept or continuous-predictor scaling form).
+* Sponsor semi-parametric Cox proportional hazards E-R model for time to first Grade 3+ drug-related adverse event in HCC patients (Section 5, Figure 9; N = 254): only hazard ratios are printed without a baseline hazard.
+* FDA reviewer independent first-cycle PopPK and logistic E-R analyses (Section 2, Figures 2 and 4; Section 6): only graphical summaries and internal archive filenames are printed.
+
+## Relation to other nivolumab models in nlmixr2lib
+
+`FDA_2017_nivolumab` is distinct from the other nivolumab models in `nlmixr2lib` in dataset, covariate set, and time-varying clearance structure:
+
+* `Bajaj_2017_nivolumab` (11 studies, N = 1,895): earlier monotherapy foundation model without the CA209040 HCC cohort, without baseline serum albumin on clearance, and without an HCC-specific `T50`.
+* `Zhang_2019_nivolumab` (25 studies, N = 6,468): later combination-therapy model (ipilimumab and chemotherapy coadministration) without albumin on clearance or an HCC effect on `T50`.
+* `Zhang_2019b_nivolumab` (7 studies, N = 1,200): Chinese and global monotherapy analysis adding nasopharyngeal carcinoma, without baseline albumin or HCC `T50`.
+* `Zhao_2025_nivolumab` and `Zhao_2026_nivolumab_pooled`: subcutaneous-plus-intravenous bridging models for CheckMate 67T.
+* `Sangro_2023_nivolumab_ipilimumab_orr` and `Sangro_2023_nivolumab_ipilimumab_os`: later CheckMate 040 exposure-response models for nivolumab plus ipilimumab combination therapy.
+
+# Population
+
+The PopPK analysis dataset pooled measurable serum nivolumab concentrations from 1,117 adult patients receiving nivolumab monotherapy (0.1 to 10 mg/kg IV, 60-minute infusion) across six global studies: MDX-1106-01, MDX-1106-03, CA209063, CA209017, CA209057, and CA209040 (Clinical Pharmacology Review Section 5, p. 9 of 17). The pooled dataset comprised 539 second-line-or-later non-small cell lung cancer (NSCLC 2L+) reference subjects (48.3%), 324 subjects with other solid tumors such as melanoma and renal cell carcinoma (29.0%), and 254 subjects with advanced HCC from CA209040 (22.7%; Figure 5, p. 10 of 17). Across the pooled dataset (Figure 5), 364 subjects (32.6%) were female, 679 (60.8%) had baseline ECOG performance status > 0, and 135 (12.1%) were Asian; median (5th-95th percentile) continuous baseline covariates were body weight 74 (50-109.5) kg, eGFR 87.2 (49.1-112.4) mL/min/1.73 m^2, and serum albumin 3.9 (3.0-4.7) g/dL (39 [30-47] g/L).
+
+In the CA209040 HCC population specifically, median body weight was lower at 70.8 kg compared with the 80 kg reference weight (Section 2.5, p. 6 of 17). Among the 253 HCC subjects with NCI hepatic-dysfunction classification (Section 2.2, Figure 3), 88 had normal hepatic function, 152 had mild impairment, and 13 had moderate impairment. In the CA209040 second-line efficacy cohort (N = 154; Clinical Review Table 1, p. 30), median age was 63 years (range 19-81), 23% were female, 52% were Asian, and 35% had ECOG performance status 1.
+
+The same information is available programmatically via `rxode2::rxode(readModelDb("FDA_2017_nivolumab"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded inline in `inst/modeldb/specificDrugs/FDA_2017_nivolumab.R`. All numerical estimates come from Clinical Pharmacology Review Section 5, Table 3 (p. 11 of 17; PDF p. 195), "PPK Model Parameter Estimates (Full Model)" (source: Table 1 of sponsor's Pop-PK report; MVOF = 43638.77).
+
+| Equation / parameter | Value | %RSE | Source location |
+|----------------------|-------|------|-----------------|
+| `lcl` (`CL` at reference) | `log(11.6 / 1000)` L/h (`11.6` mL/h) | 4.36 | Section 5, Table 3, row 1 (p. 11 of 17) |
+| `e_wt_cl` (BBWT on CL) | `0.529` (power, ref 80 kg) | 11.4 | Section 5, Table 3, row 2 & footnote b |
+| `e_crcl_cl` (GFR on CL) | `0.158` (power, ref 90 mL/min/1.73 m^2) | 29.9 | Section 5, Table 3, row 3 & footnote b |
+| `e_sexf_cl` (Sex on CL) | `-0.208` (exp, female vs male) | 14.8 | Section 5, Table 3, row 4 & footnote b |
+| `e_ecog_ge1_cl` (PS on CL) | `0.0747` (exp, PS > 0 vs 0) | 33.3 | Section 5, Table 3, row 5 & footnote b |
+| `e_tumtp_other_cl` (OTHER on CL) | `0.0642` (exp, vs NSCLC 2L+) | 49.0 | Section 5, Table 3, row 6 & footnote b |
+| `e_race_asian_cl` (Asian on CL) | `-0.0630` (exp, vs white/other) | 60.2 | Section 5, Table 3, row 7 & footnote b |
+| `e_tumtp_hcc_cl` (HCC on CL) | `-0.0211` (exp, vs NSCLC 2L+) | 203 | Section 5, Table 3, row 8 & footnote b |
+| `e_alb_cl` (Albumin on CL) | `-0.800` (power, ref 4 g/dL = 40 g/L) | 11.9 | Section 5, Table 3, row 9 & footnote b |
+| `lvc` (`VC` at reference) | `log(4.27)` L | 1.36 | Section 5, Table 3, row 10 & footnote b |
+| `e_wt_vc` (BBWT on VC) | `0.734` (power, ref 80 kg) | 6.63 | Section 5, Table 3, row 11 & footnote b |
+| `e_sexf_vc` (Sex on VC) | `-0.142` (exp, female vs male) | 19.1 | Section 5, Table 3, row 12 & footnote b |
+| `lq` (`Q`) | `log(33.1 / 1000)` L/h (`33.1` mL/h) | 8.96 | Section 5, Table 3, row 13 |
+| `lvp` (`VP`) | `log(3.06)` L | 4.10 | Section 5, Table 3, row 14 |
+| `cl_time_max` (`EMAX`) | `-0.302` (log-CL asymptote, ~26% drop) | 21.1 | Section 5, Table 3, row 15 & prose below Table 3 |
+| `lcl_t50` (`T50` ref) | `log(1530)` h (~2 months) | 17.9 | Section 5, Table 3, row 16 & prose below Table 3 |
+| `e_tumtp_hcc_cl_t50` (HCC on T50) | `1.38` (exp; `1530 * exp(1.38) = 6082` h, ~8 months) | 22.2 | Section 5, Table 3, row 17 & prose below Table 3 |
+| `cl_time_hill` (`HILL`) | `1.63` | 17.8 | Section 5, Table 3, row 18 |
+| `etalcl` (IIV variance, CL) | `0.103` (shrinkage 16.7%) | 8.95 | Section 5, Table 3 & footnote a |
+| `etalvc` (IIV variance, VC) | `0.0938` (shrinkage 19.8%) | 18.1 | Section 5, Table 3 & footnote a |
+| `cov(etalcl, etalvc)` | `0.0476` (r = 0.484) | 15.0 | Section 5, Table 3, row 19 |
+| `etalvp` (IIV variance, VP) | `0.193` (shrinkage 43.6%) | 14.9 | Section 5, Table 3 & footnote a |
+| `etacl_time_max` (IIV variance, EMAX) | `0.165` (additive on linear EMAX; shrinkage 47.1%) | 26.6 | Section 5, Table 3, footnote a, Figure 6 |
+| `propSd` (proportional RV SD) | `sqrt(0.0529) = 0.230` (variance 0.0529; shrinkage 12.9%) | 4.07 | Section 5, Table 3, row 20 & footnote a |
+| Two-compartment linear ODEs with time-varying CL | `d/dt(central)`, `d/dt(peripheral1)` | n/a | Section 2.1 (p. 4 of 17), Section 5 (p. 11 of 17), Figure 6 |
+
+# Virtual cohort
+
+Original individual-level data are not publicly available. To replicate the sponsor's bridging comparison in Table 2 (240 mg flat Q2W versus 3 mg/kg Q2W over a 1-hour IV infusion in HCC patients), we generate a virtual cohort of 150 HCC subjects whose covariates reflect the CA209040 HCC population reported in the review: median body weight 70.8 kg (Section 2.5), 23% female, 52% Asian, 35% ECOG PS >= 1 (Clinical Review Table 1), median eGFR 87.2 mL/min/1.73 m^2, and median serum albumin 39 g/L (3.9 g/dL; Figure 5). Each virtual HCC subject is simulated under both dosing regimens using disjoint subject IDs.
+
+```{r cohort}
+set.seed(20170922)
+
+n_hcc <- 150L
+hcc_subj <- tibble::tibble(
+  subj_idx    = seq_len(n_hcc),
+  WT          = pmin(pmax(70.8 * exp(rnorm(n_hcc, 0, 0.22)), 40), 130),
+  CRCL        = pmin(pmax(rnorm(n_hcc, 87.2, 19.0), 35), 135),
+  ALB         = pmin(pmax(rnorm(n_hcc, 39.0, 5.0), 25), 50),
+  SEXF        = rbinom(n_hcc, 1L, 0.23),
+  ECOG_GE1    = rbinom(n_hcc, 1L, 0.35),
+  RACE_ASIAN  = rbinom(n_hcc, 1L, 0.52),
+  TUMTP_HCC   = 1L,
+  TUMTP_OTHER = 0L
+)
+
+# Dosing interval = 336 h (14 days, Q2W); 1-hour IV infusion (dur = 1 h).
+# Because T50 in HCC is 6082 h (~253 days), simulate 100 Q2W cycles
+# (cycle 100 spans 33264 h to 33600 h, i.e. 1386-1400 days) so time-varying CL
+# has reached >94% of its asymptotic reduction.
+tau_h <- 336
+n_cycles <- 100L
+ss_start <- (n_cycles - 1L) * tau_h
+ss_end <- n_cycles * tau_h
+
+obs_grid_c1 <- c(0, 0.5, 1, 2, 4, 8, 12, 24, 48, 96, 168, 240, 336)
+obs_grid_ss <- ss_start + c(0, 0.5, 1, 2, 4, 8, 12, 24, 48, 96, 168, 240, 336)
+obs_times <- c(obs_grid_c1, obs_grid_ss)
+
+make_regimen_events <- function(subj_df, treatment_label, dose_fn, id_offset = 0L) {
+  d <- subj_df |>
+    dplyr::mutate(
+      id = id_offset + subj_idx,
+      treatment = treatment_label,
+      dose_amt = dose_fn(WT)
+    )
+
+  doses <- d |>
+    dplyr::mutate(
+      time = 0,
+      amt  = dose_amt,
+      dur  = 1,
+      ii   = tau_h,
+      addl = n_cycles - 1L,
+      evid = 1L,
+      cmt  = "central"
+    )
+
+  obs <- d |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      amt  = 0,
+      dur  = 0,
+      ii   = 0,
+      addl = 0L,
+      evid = 0L,
+      cmt  = "central"
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_bridge <- dplyr::bind_rows(
+  make_regimen_events(hcc_subj, "3 mg/kg Q2W", function(wt) 3 * wt, id_offset = 0L),
+  make_regimen_events(hcc_subj, "240 mg Q2W",  function(wt) rep(240, length(wt)), id_offset = n_hcc)
+)
+
+stopifnot(!anyDuplicated(events_bridge[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+```{r simulate}
+sim_bridge <- rxode2::rxSolve(
+  mod,
+  events   = events_bridge,
+  keep     = c("treatment", "WT"),
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim_bridge$Cc))
+stopifnot(all(sim_bridge$Cc >= -1e-6 * max(sim_bridge$Cc, na.rm = TRUE)))
+```
+
+# Replicate published figures
+
+## Time-varying clearance (Figure 6)
+
+Figure 6 of the Clinical Pharmacology Review (p. 12 of 17) displays the model-estimated percentage change in nivolumab clearance relative to baseline versus actual time after first dose (days) for solid tumors (reference `T50 = 1530 h`, ~2 months) and HCC (`T50 = 1530 * exp(1.38) = 6082 h`, ~8 months). Both populations share `EMAX = -0.302` (typical maximal reduction of `1 - exp(-0.302) = 26.1%`), with additive inter-individual variability (`omega^2 = 0.165`) producing individual curves ranging from roughly -65% to positive increases above baseline.
+
+```{r figure-6, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 6 of FDA BLA 125554/S-041 Clinical Pharmacology Review.
+set.seed(20170923)
+n_cl <- 50L
+t_days <- seq(0, 1500, by = 15)
+t_hrs <- t_days * 24
+
+make_cl_cohort <- function(n, tumor_label, is_hcc, id_offset = 0L) {
+  subj <- tibble::tibble(
+    id          = id_offset + seq_len(n),
+    tumor       = tumor_label,
+    WT          = 80,
+    CRCL        = 90,
+    ALB         = 40,
+    SEXF        = 0L,
+    ECOG_GE1    = 0L,
+    RACE_ASIAN  = 0L,
+    TUMTP_HCC   = is_hcc,
+    TUMTP_OTHER = 0L
+  )
+  doses <- subj |>
+    dplyr::mutate(time = 0, amt = 240, dur = 1, ii = 336, addl = 0L, evid = 1L, cmt = "central")
+  obs <- subj |>
+    tidyr::crossing(time = t_hrs) |>
+    dplyr::mutate(amt = 0, dur = 0, ii = 0, addl = 0L, evid = 0L, cmt = "central")
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_cl <- dplyr::bind_rows(
+  make_cl_cohort(n_cl, "Solid Tumor (NSCLC 2L+)", 0L, id_offset = 0L),
+  make_cl_cohort(n_cl, "HCC",                     1L, id_offset = n_cl)
+)
+
+sim_cl <- rxode2::rxSolve(mod, events = ev_cl, keep = c("tumor"), maxsteps = 1e6) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    time_day = time / 24,
+    cl_pct_change = (cl / cl_base - 1) * 100
+  )
+
+# Typical-value curves via zeroRe()
+ev_cl_typ <- dplyr::bind_rows(
+  make_cl_cohort(1L, "Solid Tumor (NSCLC 2L+)", 0L, id_offset = 0L),
+  make_cl_cohort(1L, "HCC",                     1L, id_offset = 1L)
+)
+sim_cl_typ <- rxode2::rxSolve(mod |> rxode2::zeroRe(), events = ev_cl_typ,
+                              keep = c("tumor"), maxsteps = 1e6) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    time_day = time / 24,
+    cl_pct_change = (cl / cl_base - 1) * 100
+  )
+
+# Deterministic verification of key claims from Section 5 (p. 11 of 17):
+# 1) Maximal typical CL decrease is ~26% (1 - exp(-0.302) = 26.07%).
+# 2) T50 is ~2 months (63.75 days) in NSCLC vs ~8 months (253.4 days) in HCC.
+typ_nsclc_end <- sim_cl_typ$cl_pct_change[sim_cl_typ$tumor == "Solid Tumor (NSCLC 2L+)" & sim_cl_typ$time_day == 1500]
+typ_hcc_end   <- sim_cl_typ$cl_pct_change[sim_cl_typ$tumor == "HCC" & sim_cl_typ$time_day == 1500]
+typ_nsclc_200 <- sim_cl_typ$cl_pct_change[sim_cl_typ$tumor == "Solid Tumor (NSCLC 2L+)" & sim_cl_typ$time_day == 195]
+typ_hcc_200   <- sim_cl_typ$cl_pct_change[sim_cl_typ$tumor == "HCC" & sim_cl_typ$time_day == 195]
+stopifnot(abs(typ_nsclc_end - (-26.0)) < 1.0)
+stopifnot(abs(typ_hcc_end   - (-24.9)) < 1.5)
+stopifnot(typ_hcc_200 > typ_nsclc_200) # HCC declines more slowly than NSCLC
+
+ggplot(sim_cl, aes(x = time_day, y = cl_pct_change, group = interaction(tumor, id), color = tumor)) +
+  geom_line(alpha = 0.25, linewidth = 0.4) +
+  geom_line(data = sim_cl_typ, aes(group = tumor), linewidth = 1.2) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "grey40") +
+  coord_cartesian(ylim = c(-80, 150)) +
+  labs(
+    x = "Actual time after first dose (days)",
+    y = "Change in CL (% of baseline)",
+    color = "Tumor type",
+    title = "Figure 6 -- Model-estimated change in clearance versus time",
+    caption = "Replicates Figure 6 of FDA BLA 125554/S-041 Clinical Pharmacology Review. Thin lines: 50 virtual subjects per group; bold lines: typical-value curves."
+  ) +
+  theme_bw()
+```
+
+## Covariate effects on baseline CL and VC (Table 3 / Figure 5)
+
+Figure 5 of the Clinical Pharmacology Review (p. 10 of 17) shows the sponsor's tumor-burden sensitivity-analysis forest plot; the Conclusions (p. 16 of 17) report the full-model magnitudes (body weight: ~18% on CL and ~26% on VC at the 95th percentile; albumin: ~26% higher CL at the 5th percentile; HCC vs NSCLC 2L+: ~2% difference on CL). Below we evaluate the Table 3 Full Model covariate ratios deterministically via `zeroRe()` at the reference and 5th/95th percentile covariate values printed in Figure 5.
+
+```{r figure-5, fig.width = 7, fig.height = 5}
+cov_scenarios <- tibble::tribble(
+  ~param, ~label, ~WT, ~CRCL, ~ALB, ~SEXF, ~ECOG_GE1, ~RACE_ASIAN, ~TUMTP_HCC, ~TUMTP_OTHER,
+  "CL", "Weight: 109.5 vs 80 kg (P95)",     109.5, 90,   40, 0L, 0L, 0L, 0L, 0L,
+  "CL", "Weight: 50 vs 80 kg (P05)",         50.0, 90,   40, 0L, 0L, 0L, 0L, 0L,
+  "CL", "Albumin: 4.7 vs 4.0 g/dL (P95)",    80.0, 90,   47, 0L, 0L, 0L, 0L, 0L,
+  "CL", "Albumin: 3.0 vs 4.0 g/dL (P05)",    80.0, 90,   30, 0L, 0L, 0L, 0L, 0L,
+  "CL", "eGFR: 112.4 vs 90 (P95)",           80.0, 112.4,40, 0L, 0L, 0L, 0L, 0L,
+  "CL", "eGFR: 49.1 vs 90 (P05)",            80.0, 49.1, 40, 0L, 0L, 0L, 0L, 0L,
+  "CL", "Sex: Female vs Male",               80.0, 90,   40, 1L, 0L, 0L, 0L, 0L,
+  "CL", "ECOG PS: >0 vs 0",                  80.0, 90,   40, 0L, 1L, 0L, 0L, 0L,
+  "CL", "Race: Asian vs White/Other",        80.0, 90,   40, 0L, 0L, 1L, 0L, 0L,
+  "CL", "Tumor: HCC vs NSCLC 2L+",           80.0, 90,   40, 0L, 0L, 0L, 1L, 0L,
+  "CL", "Tumor: OTHER vs NSCLC 2L+",         80.0, 90,   40, 0L, 0L, 0L, 0L, 1L,
+  "VC", "VC Weight: 109.5 vs 80 kg (P95)",  109.5, 90,   40, 0L, 0L, 0L, 0L, 0L,
+  "VC", "VC Weight: 50 vs 80 kg (P05)",      50.0, 90,   40, 0L, 0L, 0L, 0L, 0L,
+  "VC", "VC Sex: Female vs Male",            80.0, 90,   40, 1L, 0L, 0L, 0L, 0L
+) |>
+  dplyr::mutate(id = dplyr::row_number())
+
+ref_row <- tibble::tibble(
+  id = 99L, param = "REF", label = "Reference",
+  WT = 80, CRCL = 90, ALB = 40, SEXF = 0L, ECOG_GE1 = 0L,
+  RACE_ASIAN = 0L, TUMTP_HCC = 0L, TUMTP_OTHER = 0L
+)
+
+ev_cov <- dplyr::bind_rows(cov_scenarios, ref_row) |>
+  dplyr::mutate(time = 0, amt = 240, dur = 1, evid = 1L, cmt = "central")
+ev_cov_obs <- dplyr::bind_rows(cov_scenarios, ref_row) |>
+  dplyr::mutate(time = 1, amt = 0, dur = 0, evid = 0L, cmt = "central")
+ev_cov_all <- dplyr::bind_rows(ev_cov, ev_cov_obs) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_cov <- rxode2::rxSolve(mod |> rxode2::zeroRe(), events = ev_cov_all,
+                           keep = c("param", "label")) |>
+  as.data.frame() |>
+  dplyr::filter(time == 1)
+
+ref_cl <- sim_cov$cl_base[sim_cov$param == "REF"]
+ref_vc <- sim_cov$vc[sim_cov$param == "REF"]
+
+cov_plot_df <- sim_cov |>
+  dplyr::filter(param != "REF") |>
+  dplyr::mutate(
+    pct_ref = ifelse(param == "CL", 100 * cl_base / ref_cl, 100 * vc / ref_vc),
+    label = factor(label, levels = rev(cov_scenarios$label))
+  )
+
+# Verify deterministic full-model covariate magnitudes cited in Conclusions (p. 16 of 17):
+# WT P95 (109.5 vs 80 kg): +18.1% on CL, +25.9% on VC; ALB P05 (3 vs 4 g/dL): +25.9% on CL; HCC: -2.1% on CL.
+stopifnot(abs(cov_plot_df$pct_ref[cov_plot_df$label == "Weight: 109.5 vs 80 kg (P95)"] - 118.1) < 0.5)
+stopifnot(abs(cov_plot_df$pct_ref[cov_plot_df$label == "VC Weight: 109.5 vs 80 kg (P95)"] - 125.9) < 0.5)
+stopifnot(abs(cov_plot_df$pct_ref[cov_plot_df$label == "Albumin: 3.0 vs 4.0 g/dL (P05)"] - 125.9) < 0.5)
+stopifnot(abs(cov_plot_df$pct_ref[cov_plot_df$label == "Tumor: HCC vs NSCLC 2L+"] - 97.9) < 0.5)
+
+ggplot(cov_plot_df, aes(x = pct_ref, y = label, color = param)) +
+  geom_vline(xintercept = c(80, 125), linetype = "dotted", color = "grey50") +
+  geom_vline(xintercept = 100, linetype = "solid", color = "grey30") +
+  geom_point(size = 3) +
+  labs(
+    x = "Covariate effect (% of reference value)",
+    y = NULL,
+    color = "Parameter",
+    title = "Table 3 Full Model -- Covariate effects on baseline CL and VC",
+    caption = "Evaluated at reference covariates (80 kg, eGFR 90, albumin 4 g/dL, male, PS 0, NSCLC 2L+, non-Asian) versus Figure 5 P05/P95 and categorical contrasts."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+We validate the packaged model against Table 2 of the Clinical Pharmacology Review (p. 7 of 17; PDF p. 191, "Exposure Comparison between Nivolumab 240mg Q2W versus 3 mg/kg Q2W") using `PKNCA` on Cycle 1 (`0-336 h`) and Cycle 100 steady state (`33264-33600 h`). Note that for Cycle 1 (`0-336 h`), the pre-dose concentration at `t = 0` is `0`, so the trough at the end of Cycle 1 (`Cmin1` at `336 h`) corresponds to PKNCA's `clast.obs` over `[0, 336]`, whereas `cmin` over the steady-state interval `[33264, 33600]` equals `Cminss`.
+
+```{r pknca}
+sim_nca <- sim_bridge |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time-zero guarantee per (id, treatment)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+
+# Expand the 100 Q2W doses into explicit dose records for PKNCA
+dose_df <- events_bridge |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, amt, treatment) |>
+  tidyr::crossing(cycle = seq_len(n_cycles)) |>
+  dplyr::mutate(time = (cycle - 1L) * tau_h) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+# Cycle 1 interval [0, 336 h]
+intervals_c1 <- data.frame(
+  start     = 0,
+  end       = tau_h,
+  cmax      = TRUE,
+  cav       = TRUE,
+  clast.obs = TRUE
+)
+
+# Steady-state interval [33264, 33600 h]
+intervals_ss <- data.frame(
+  start = ss_start,
+  end   = ss_end,
+  cmax  = TRUE,
+  cav   = TRUE,
+  cmin  = TRUE
+)
+
+nca_c1 <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_c1))
+nca_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_ss))
+```
+
+## Comparison against published exposure summary (Table 2)
+
+Table 2 of the Clinical Pharmacology Review reports both median (5th-95th percentile) and geometric mean (GM, %CV) exposures for HCC patients under 3 mg/kg Q2W and 240 mg flat Q2W dosing, with 240 mg Q2W yielding 13.7% to 14.1% higher geometric mean exposures across all six metrics. Below we compare our `PKNCA` medians against Table 2 medians using `nlmixr2lib::ncaComparisonTable()`, followed by the geometric mean bridging ratio.
+
+```{r nca-compare}
+# Table 2 of FDA BLA 125554/S-041 Clinical Pharmacology Review (p. 7 of 17),
+# Median [ug/mL] columns.
+# Cycle 1: Cmax1 (cmax), Cavg1 (cav), Cmin1 (clast.obs at 336 h).
+pub_c1 <- tibble::tribble(
+  ~treatment,    ~cmax, ~cav, ~clast.obs,
+  "3 mg/kg Q2W", 54.8,  24.4, 15.6,
+  "240 mg Q2W",  62.2,  27.9, 17.9
+)
+
+cmp_c1 <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_c1,
+  reference     = pub_c1,
+  by            = "treatment",
+  units         = c(cmax = "ug/mL", cav = "ug/mL", clast.obs = "ug/mL"),
+  tolerance_pct = 20
+)
+
+# Steady state: Cmaxss (cmax), Cavgss (cav), Cminss (cmin).
+pub_ss <- tibble::tribble(
+  ~treatment,    ~cmax, ~cav, ~cmin,
+  "3 mg/kg Q2W", 120.0, 79.8, 63.1,
+  "240 mg Q2W",  137.0, 90.2, 70.6
+)
+
+cmp_ss <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_ss,
+  reference     = pub_ss,
+  by            = "treatment",
+  units         = c(cmax = "ug/mL", cav = "ug/mL", cmin = "ug/mL"),
+  tolerance_pct = 20
+)
+
+cmp_all <- dplyr::bind_rows(
+  cmp_c1 |> dplyr::mutate(Cycle = "Cycle 1 (0-336 h)"),
+  cmp_ss |> dplyr::mutate(Cycle = "Steady state (Cycle 100)")
+) |>
+  dplyr::relocate(Cycle)
+
+knitr::kable(
+  cmp_all,
+  caption = "Simulated vs. published (Table 2) median nivolumab exposures in HCC patients. * differs from reference by >20%.",
+  align   = c("l", "l", "l", "r", "r", "r")
+)
+```
+
+```{r bridge-ratio-check}
+# Verify the key regulatory bridging conclusion (Section 2.5, Table 2):
+# 240 mg Q2W gives 13.7-14.1% higher GM exposure than 3 mg/kg Q2W in HCC.
+# Evaluate the paired regimen comparison on the same virtual HCC covariate
+# vectors with zeroRe() so Monte Carlo IIV sampling noise between arms does
+# not obscure the deterministic dose-bridging ratio.
+sim_bridge_typ <- rxode2::rxSolve(
+  mod |> rxode2::zeroRe(),
+  events   = events_bridge,
+  keep     = c("treatment", "WT"),
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+sim_nca_typ <- sim_bridge_typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+conc_typ <- PKNCA::PKNCAconc(sim_nca_typ, Cc ~ time | treatment + id,
+                             concu = "ug/mL", timeu = "h")
+nca_ss_typ <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_typ, dose_obj, intervals = intervals_ss))
+
+gm_fn <- function(x) exp(mean(log(x[x > 0]), na.rm = TRUE))
+
+gm_ss <- as.data.frame(nca_ss_typ$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "cav", "cmin")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(gm = gm_fn(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = treatment, values_from = gm) |>
+  dplyr::mutate(pct_diff_240_vs_3mgkg = (`240 mg Q2W` / `3 mg/kg Q2W` - 1) * 100)
+
+gm_ss |>
+  dplyr::mutate(
+    Metric = dplyr::recode(PPTESTCD, cmax = "Cmax,ss", cav = "Cavg,ss", cmin = "Cmin,ss")
+  ) |>
+  dplyr::select(Metric, `3 mg/kg Q2W`, `240 mg Q2W`, pct_diff_240_vs_3mgkg) |>
+  dplyr::rename(
+    "3 mg/kg Q2W GM (ug/mL)" = `3 mg/kg Q2W`,
+    "240 mg Q2W GM (ug/mL)"  = `240 mg Q2W`,
+    "% Difference (240 mg vs 3 mg/kg)" = pct_diff_240_vs_3mgkg
+  ) |>
+  knitr::kable(
+    digits = 1,
+    caption = "Paired typical-value steady-state geometric mean exposure comparison between 240 mg Q2W and 3 mg/kg Q2W across the 150 virtual HCC covariate profiles (Table 2 reports 13.8-13.9%)."
+  )
+
+# Deterministic paired bridging ratio depends only on the fixed R-seeded WT
+# vector (zeroRe() removes solver-thread IIV variation). Table 2 reports 13.8-13.9%.
+stopifnot(all(gm_ss$pct_diff_240_vs_3mgkg > 10 & gm_ss$pct_diff_240_vs_3mgkg < 18))
+```
+
+# Assumptions and deviations
+
+* **Full model vs. backward-eliminated final model.** Section 5 states that a final model was obtained from the full model by BIC-based backward elimination, but the review prints parameter estimates only for the Full Model (Table 3, source: Table 1 of sponsor's Pop-PK report). Table 3 is therefore implemented verbatim. The tumor-burden sensitivity analysis (Figure 5) is documented in `covariatesDataExcluded` because its full parameter set was not printed.
+* **Cropped table footnotes (c, d, e) in Table 3.** In the scanned FDA PDF (p. 195), footnotes c, d, and e below Table 3 are truncated after footnote b. Functional forms are confirmed unambiguously from the review's own numerical checks and equations: continuous covariates marked `c` (`BBWT`, `GFR`, `ALB`) follow power scaling `(cov / ref)^theta` (reproducing the Conclusions' +18% CL and +26% VC for high weight and +26% CL for low albumin); categorical covariates marked `d` (`Sex`, `PS`, `OTHER`, `Asian`, `HCC` on CL, `Sex` on VC, and `HCC` on `T50`) follow exponential scaling `exp(theta * indicator)` (reproducing the -2% HCC effect on CL and the increase of `T50` from 1530 h [~2 months] to `1530 * exp(1.38) = 6082 h` [~8 months]); and `cov(IIV in VC, IIV in CL)` marked `e` (`0.0476`) is the off-diagonal covariance (correlation r = 0.484) of the `CL`-`VC` log-normal IIV block.
+* **Residual variability scale.** Table 3 lists `0.0529` (%RSE 4.07) in the `Interindividual Variability / Residual Variability` variance column (`Final Parameter Estimate = NE`), matching the variance scale of the IIV entries in the same column (`sqrt(0.0529) = 0.230`, i.e., 23.0% CV proportional error, consistent with the 21.5%-24.5% CV proportional error reported across sibling nivolumab analyses).
+* **Units.** Table 3 reports `CL` and `Q` in `mL/h`, `VC` and `VP` in `L`, and `T50` in `h`. The packaged model retains `time = "h"` (converting only `mL/h` to `L/h` via `/ 1000` so `central / vc` yields `mg/L = ug/mL`), and stores canonical `ALB` in `g/L` with an inline `alb_gdL <- ALB * 0.1` conversion to match the source 4 g/dL reference.
+* **Virtual cohort demographics.** Because joint individual-level covariate distributions for the 254 CA209040 HCC PopPK patients are not tabulated in the review, virtual HCC covariates were sampled independently from the marginal summaries printed in Section 2.5 (median weight 70.8 kg), Figure 5 (pooled eGFR and albumin medians), and Clinical Review Table 1 (HCC sex, Asian race, and ECOG proportions).
+* **Source and errata check.** Regulatory source is FDA Drugs@FDA BLA 125554/S-041 (approval date September 22, 2017; Clinical Pharmacology Review Reference ID 4143404). No regulatory erratum or addendum to this Clinical Pharmacology Review is present in the Drugs@FDA archive package.

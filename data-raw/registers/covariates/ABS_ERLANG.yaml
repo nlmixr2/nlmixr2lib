@@ -1,0 +1,27 @@
+names:
+- ABS_ERLANG
+type: binary
+scope: general
+units: (binary)
+description: 1 = the subject's concentration-time profile shows the Erlang-distributed
+  delay (transit-chain) absorption shape; 0 = it does not. An OBSERVED, data-derived
+  classification of the profile shape (visual inspection in the founding example),
+  supplied as a dataset column, not estimated. Mutually exclusive with `ABS_SPLITPEAK`;
+  with both 0 the subject has the reference first-order shape.
+reference_category: 0 (first-order shape when `ABS_SPLITPEAK` is also 0).
+source_aliases:
+- alias: FLAG
+  note: '`FLAG` == 2 -- Jaber 2021 supplementary control stream (''Abs 2: Erlang distribution'';
+    `ABS_ERLANG = as.integer(FLAG == 2)`).'
+  from: bullet
+example_models: Jaber_2021_hydrocortisone.R
+notes: 'Member of the observed absorption-phenotype family with `ABS_RAPID` and `ABS_SPLITPEAK`:
+  binary decomposition of a categorical shape label, the registered preference for
+  multi-level categories. Distinct from latent mixture classes (`MIX_FAST_ABS`, `MIX_LONG_MTT`),
+  whose assignment is estimated. Because the shape is read from the same profiles
+  the model is fitted to, the indicator describes rather than predicts a subject''s
+  absorption; for population simulation draw the shape with the observed frequencies
+  recorded in the model''s notes. Ratified by the maintainers alongside the Jaber
+  2021 hydrocortisone extraction.'
+gloss: canonical for observed Erlang / transit-chain oral-absorption shape indicator
+section: Occasion / period (IOV)

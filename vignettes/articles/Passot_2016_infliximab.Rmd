@@ -1,0 +1,466 @@
+---
+title: "Infliximab (Passot 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Infliximab (Passot 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Passot_2016_infliximab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Passot_2016_infliximab"))$description`
+* Article: <https://doi.org/10.1080/19420862.2016.1216741> (open access, PMC5058621)
+
+Passot et al. pooled 218 patients treated with intravenous infliximab for five
+chronic inflammatory diseases at one French centre and measured every trough
+concentration with the same ELISA, so that differences between diseases could
+not come from the assay. The final model is a one-compartment model with
+first-order elimination; the underlying disease changes both volume (Crohn's
+disease, ulcerative colitis) and clearance (Crohn's disease, ulcerative
+colitis, rheumatoid arthritis) relative to ankylosing spondylitis.
+
+The same model, restricted to its inflammatory-bowel-disease covariates, also
+ships as `Kim_2025_infliximab_passot_adult` and
+`Kim_2025_infliximab_passot_pediatric`, which are the NONMEM re-codings used in
+the Kim 2025 external evaluation. Those two files carry the same Table 3
+values but cannot represent ankylosing spondylitis, psoriatic arthritis or
+rheumatoid arthritis patients, or the methotrexate effect; this file carries
+the full published model.
+
+# Population
+
+The cohort (Table 2 and Methods "Study design") is 218 patients selected from
+363 treated at the University Hospital of Tours between 2006 and 2012: 91 with
+ankylosing spondylitis (AS), 18 with rheumatoid arthritis (RA; 9 cotreated with
+methotrexate), 30 with psoriatic arthritis (PsA), 63 with Crohn's disease (CD)
+and 16 with ulcerative colitis (UC). 141 (65%) were women; 207 (95%) were older
+than 15 years, the 11 younger patients being 10 with CD and 1 with AS. Median
+body weight was 67 kg (range 28.2-125 kg). The median starting dose was
+5 mg/kg and the median interval between infusions 5.1 weeks. Only patients with
+trough concentrations available from treatment initiation and without
+detectable anti-drug antibodies were included; 870 trough concentrations were
+analysed.
+
+The same information is available programmatically via
+`readModelDb("Passot_2016_infliximab")()$population`.
+
+# Source trace
+
+Every `ini()` value comes from Table 3 of Passot 2016; the structure and
+covariate forms come from Methods ("Structural models", "Interindividual and
+residual error models", "Covariates").
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| One compartment, first-order elimination | n/a | Results "Base model"; Methods "Structural models" |
+| Reference patient | adult female, AS, 67 kg | Methods "Covariates"; Table 2 (median weight) |
+| `lvc` | log(5.2) L | Table 3 "V (L)" |
+| `lcl` | log(0.23) L/day | Table 3 "CL (L/day)" |
+| `e_wt_vc`, `e_wt_cl` | 0.277, 0.603 | Table 3 "WT on V", "WT on CL"; power of WT/median(WT), Methods "Covariates" |
+| `e_sexmale_vc`, `e_sexmale_cl` | 0.209, 0.181 | Table 3 "Male sex on V", "SEX on CL"; log-additive, Methods "Covariates" |
+| `e_ped_vc` | -0.396 | Table 3 "<= 15 y.o. on V"; paediatric = age < 15 y, Methods "Covariates" |
+| `e_dis_cd_vc`, `e_dis_uc_vc` | 0.399, 0.417 | Table 3 "CD on V", "UC on V" |
+| `e_dis_cd_cl`, `e_dis_uc_cl`, `e_dis_ra_cl` | 0.384, 0.472, 0.392 | Table 3 "CD on CL", "UC on CL", "RA on CL" |
+| `e_conmed_mtx_cl` | -0.336 | Table 3 "MTX on CL"; tested in RA patients only, Methods "Covariates" |
+| `etalvc`, `etalcl` | 0.224^2, 0.304^2 | Table 3 "omega V", "omega CL" (SDs); exponential IIV, Methods |
+| `addSd`, `propSd` | 0.72 mg/L, 0.223 | Table 3 "sigma add", "sigma prop"; Y = f (1 + eps_prop) + eps_add, Methods |
+
+# Checks against the paper's own numbers
+
+Each covariate coefficient is a log-scale shift, and the Results text quotes
+every one as a percentage change. Exponentiating the Table 3 values reproduces
+those percentages exactly, which confirms the transcription and the
+log-additive form.
+
+```{r pct-check}
+mod <- readModelDb("Passot_2016_infliximab")
+ini_df <- rxode2::rxode(mod)$iniDf
+th <- setNames(ini_df$est, ini_df$name)
+
+pct <- tibble::tribble(
+  ~effect, ~coef, ~paper_pct,
+  "Male sex on V", "e_sexmale_vc", 23.2,
+  "Male sex on CL", "e_sexmale_cl", 19.8,
+  "Age < 15 y on V", "e_ped_vc", -32.7,
+  "CD on V", "e_dis_cd_vc", 49,
+  "UC on V", "e_dis_uc_vc", 52,
+  "CD on CL", "e_dis_cd_cl", 47,
+  "UC on CL", "e_dis_uc_cl", 60,
+  "RA on CL", "e_dis_ra_cl", 48,
+  "MTX on CL (RA)", "e_conmed_mtx_cl", -28.5
+) |>
+  mutate(model_pct = round(100 * (exp(th[coef]) - 1), 1))
+knitr::kable(
+  pct |>
+    rename(
+      "Effect" = effect,
+      "Parameter" = coef,
+      "Paper (% change)" = paper_pct,
+      "exp(coefficient) - 1 (%)" = model_pct
+    ),
+  caption = "Covariate effects as percentages: Results 'Final model with covariates' (RA on CL from the Discussion and abstract) vs the packaged coefficients."
+)
+stopifnot(all(abs(pct$model_pct - pct$paper_pct) < 1))
+```
+
+# Typical-value half-lives (PKNCA)
+
+The Discussion gives the elimination half-life of the typical patient: 15 days
+overall, and 10.5 days in RA without and 14.8 days in RA with methotrexate.
+Table 1 lists 15.7 days for the AS + PsA group and 15.5 days for IBD. Below a
+single 5 mg/kg infusion is simulated for typical 67 kg women in each group
+(random effects zeroed) and the terminal half-life is computed with PKNCA.
+
+```{r typical-sim}
+groups <- tibble::tribble(
+  ~group, ~DIS_CD, ~DIS_UC, ~DIS_RA, ~CONMED_MTX,
+  "AS / PsA", 0, 0, 0, 0,
+  "RA without MTX", 0, 0, 1, 0,
+  "RA with MTX", 0, 0, 1, 1,
+  "CD", 1, 0, 0, 0,
+  "UC", 0, 1, 0, 0
+) |>
+  mutate(id = seq_len(n()), WT = 67, SEXF = 1, AGE = 40)
+
+dose_mg <- 5 * 67
+inf_dur <- 2 / 24 # 2-hour infusion, in days
+obs_times <- c(0, inf_dur, 0.5, 1, 2, 4, 7, seq(14, 140, by = 7))
+
+ev_typ <- bind_rows(
+  groups |> mutate(time = 0, evid = 1, amt = dose_mg, rate = dose_mg / inf_dur),
+  tidyr::crossing(groups, time = obs_times) |> mutate(evid = 0, amt = 0, rate = 0)
+) |>
+  mutate(cmt = "central") |>
+  arrange(id, time, desc(evid))
+
+# zeroRe() removes the omegas on purpose, so rxode2's note that a
+# multi-subject simulation has no omega is expected here and muffled.
+sim_typ <- withCallingHandlers(
+  rxode2::rxSolve(
+    rxode2::zeroRe(mod),
+    events = ev_typ,
+    keep = "group"
+  ),
+  warning = function(w) {
+    if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+      invokeRestart("muffleWarning")
+    }
+  }
+) |>
+  as.data.frame()
+
+conc <- sim_typ |>
+  filter(!is.na(Cc)) |>
+  select(id, group, time, Cc)
+dose_df <- ev_typ |>
+  filter(evid == 1) |>
+  select(id, group, time, amt)
+
+o_conc <- PKNCA::PKNCAconc(conc, Cc ~ time | group + id)
+o_dose <- PKNCA::PKNCAdose(dose_df, amt ~ time | group + id)
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  half.life = TRUE,
+  aucinf.obs = TRUE,
+  cmax = TRUE
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals))
+
+reference_nca <- tibble::tribble(
+  ~group, ~half.life,
+  "AS / PsA", 15.7,
+  "RA without MTX", 10.5,
+  "RA with MTX", 14.8,
+  "CD", 15.5,
+  "UC", 15.5
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca,
+  reference = reference_nca,
+  by = "group",
+  params = "half.life",
+  units = c(half.life = "day"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Terminal half-life of the typical 67 kg woman after one 5 mg/kg infusion vs Passot 2016 (Table 1 for AS/PsA and IBD; Discussion for RA with and without methotrexate)."
+)
+```
+
+The CD and UC rows are compared against the single IBD value of Table 1
+(15.5 days), which summarises both diseases together; the typical CD and UC
+half-lives (15.9 and 14.8 days) bracket it.
+
+Two further checks need no simulation noise. In a one-compartment model the
+dose divided by AUC(0-inf) is the clearance, and the half-life is
+ln(2) V / CL; both are evaluated against the typical values computed directly
+from Table 3.
+
+```{r typical-closed-form}
+typ <- groups |>
+  mutate(
+    cl = exp(
+      th[["lcl"]] +
+        th[["e_dis_cd_cl"]] * DIS_CD +
+        th[["e_dis_uc_cl"]] * DIS_UC +
+        th[["e_dis_ra_cl"]] * DIS_RA +
+        th[["e_conmed_mtx_cl"]] * CONMED_MTX * DIS_RA
+    ),
+    v = exp(th[["lvc"]] + th[["e_dis_cd_vc"]] * DIS_CD + th[["e_dis_uc_vc"]] * DIS_UC),
+    thalf_closed = log(2) * v / cl
+  )
+nca_wide <- as.data.frame(nca) |>
+  filter(PPTESTCD %in% c("half.life", "aucinf.obs")) |>
+  select(group, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(typ, by = "group") |>
+  mutate(cl_nca = dose_mg / aucinf.obs)
+knitr::kable(
+  nca_wide |>
+    transmute(
+      group,
+      cl = signif(cl, 4),
+      cl_nca = signif(cl_nca, 4),
+      thalf_closed = round(thalf_closed, 2),
+      half.life = round(half.life, 2)
+    ) |>
+    rename(
+      "Group" = group,
+      "CL from Table 3 (L/day)" = cl,
+      "Dose / AUC(0-inf) (L/day)" = cl_nca,
+      "ln(2) V / CL (day)" = thalf_closed,
+      "PKNCA half-life (day)" = half.life
+    ),
+  caption = "Closed-form typical values vs the PKNCA results of the same solve."
+)
+# Same parameters on both sides: the difference is numerical and
+# trapezoidal error only.
+stopifnot(
+  all(abs(nca_wide$half.life / nca_wide$thalf_closed - 1) < 0.01),
+  all(abs(nca_wide$cl_nca / nca_wide$cl - 1) < 0.02)
+)
+```
+
+# Virtual cohort for Figure 6
+
+Figure 6 of the paper shows simulated troughs at week 22 after infusions at
+weeks 0, 2, 6 and 14 and gives the percentage of patients above the
+concentration associated with a good clinical response: 2.5 mg/L in RA,
+3.5 mg/L in CD and 3.7 mg/L in UC. The paper simulated its own patients'
+covariates 1000 times; individual covariates are not published, so each arm
+below is a virtual cohort of 200 adults with the overall cohort's sex balance
+(65% women) and a log-normal body weight with median 67 kg, truncated to the
+published range.
+
+```{r cohort}
+set.seed(20161016)
+n_per_arm <- 200
+
+arms <- bind_rows(
+  tidyr::crossing(group = "RA without MTX", dose_mgkg = c(3, 5, 7.5, 10)),
+  tidyr::crossing(group = "RA with MTX", dose_mgkg = c(3, 5, 7.5, 10)),
+  tidyr::crossing(group = "CD", dose_mgkg = c(5, 7.5, 10)),
+  tidyr::crossing(group = "UC", dose_mgkg = c(5, 7.5, 10)),
+  tidyr::crossing(group = c("AS", "PsA"), dose_mgkg = 5)
+) |>
+  mutate(
+    arm = seq_len(n()),
+    DIS_CD = as.numeric(group == "CD"),
+    DIS_UC = as.numeric(group == "UC"),
+    DIS_RA = as.numeric(group %in% c("RA without MTX", "RA with MTX")),
+    CONMED_MTX = as.numeric(group == "RA with MTX"),
+    target = case_when(
+      DIS_RA == 1 ~ 2.5,
+      group == "CD" ~ 3.5,
+      group == "UC" ~ 3.7,
+      TRUE ~ NA_real_
+    )
+  )
+
+subjects <- arms |>
+  tidyr::uncount(n_per_arm) |>
+  mutate(
+    id = seq_len(n()),
+    WT = pmin(pmax(exp(rnorm(n(), log(67), 0.2)), 28.2), 125),
+    SEXF = rbinom(n(), 1, 0.65),
+    AGE = 40
+  )
+
+dose_days <- c(0, 2, 6, 14) * 7
+trough_day <- 22 * 7
+
+ev_fig6 <- bind_rows(
+  tidyr::crossing(subjects, time = dose_days) |>
+    mutate(evid = 1, amt = dose_mgkg * WT, rate = amt / inf_dur),
+  subjects |> mutate(time = trough_day, evid = 0, amt = 0, rate = 0)
+) |>
+  mutate(cmt = "central") |>
+  arrange(id, time, desc(evid))
+stopifnot(!anyDuplicated(subjects$id))
+```
+
+# Simulation
+
+```{r simulate}
+sim6 <- rxode2::rxSolve(
+  mod,
+  events = ev_fig6,
+  keep = c("group", "dose_mgkg", "target")
+) |>
+  as.data.frame() |>
+  filter(time == trough_day)
+```
+
+```{r figure6, fig.width = 8, fig.height = 4.5}
+sim6 |>
+  mutate(
+    arm_lab = paste0(group, "\n", dose_mgkg, " mg/kg"),
+    arm_lab = factor(arm_lab, levels = unique(arm_lab))
+  ) |>
+  ggplot(aes(arm_lab, sim)) +
+  geom_boxplot(outlier.shape = NA, coef = 0) +
+  stat_summary(
+    fun.data = function(y) {
+      data.frame(
+        ymin = quantile(y, 0.05),
+        ymax = quantile(y, 0.95)
+      )
+    },
+    geom = "errorbar",
+    width = 0.3
+  ) +
+  geom_hline(yintercept = c(2.5, 3.5, 3.7), linetype = "dotted") +
+  labs(
+    x = NULL,
+    y = "Week-22 trough infliximab (mg/L)",
+    caption = "Replicates Figure 6 of Passot 2016: boxes 25th-75th, whiskers 5th-95th percentiles (linear axis: residual error makes some troughs negative)."
+  ) +
+  theme_bw() +
+  theme(axis.text.x = element_text(size = 7))
+```
+
+The packaged model reproduces the order of the published arms: at 5 mg/kg the
+AS and PsA arms differ only by sampling (PsA has no covariate effect) and sit
+above RA, CD and UC; methotrexate raises RA troughs at every dose. The
+percentages of patients above target below agree with the 14 published values
+to within a few percentage points, although the virtual cohorts share one
+weight and sex distribution rather than each disease's own.
+
+```{r target-attainment}
+paper_pct <- tibble::tribble(
+  ~group, ~dose_mgkg, ~paper,
+  "RA without MTX", 3, 16,
+  "RA without MTX", 5, 33,
+  "RA without MTX", 7.5, 45,
+  "RA without MTX", 10, 52,
+  "RA with MTX", 3, 53,
+  "RA with MTX", 5, 72,
+  "RA with MTX", 7.5, 82,
+  "RA with MTX", 10, 86,
+  "CD", 5, 50,
+  "CD", 7.5, 66,
+  "CD", 10, 75,
+  "UC", 5, 41,
+  "UC", 7.5, 57,
+  "UC", 10, 67
+)
+attain <- sim6 |>
+  filter(!is.na(target)) |>
+  group_by(group, dose_mgkg) |>
+  summarise(
+    simulated = round(100 * mean(sim > target), 0),
+    simulated_iiv_only = round(100 * mean(Cc > target), 0),
+    .groups = "drop"
+  ) |>
+  inner_join(paper_pct, by = c("group", "dose_mgkg")) |>
+  mutate(difference = simulated - paper)
+knitr::kable(
+  attain |>
+    select(group, dose_mgkg, paper, simulated, simulated_iiv_only, difference) |>
+    rename(
+      "Group" = group,
+      "Dose (mg/kg)" = dose_mgkg,
+      "Paper (% above target)" = paper,
+      "Simulated, IIV + residual (%)" = simulated,
+      "Simulated, IIV only (%)" = simulated_iiv_only,
+      "Difference (points)" = difference
+    ),
+  caption = "Percentage of patients with a week-22 trough above the disease-specific target: Passot 2016 Results 'Simulations' / Figure 6 vs the virtual cohort."
+)
+```
+
+```{r target-assert}
+ra_wide <- attain |>
+  filter(grepl("^RA", group)) |>
+  select(group, dose_mgkg, simulated) |>
+  tidyr::pivot_wider(names_from = group, values_from = simulated)
+stopifnot(
+  # Structural: a mis-transcribed clearance, volume or covariate sign moves the
+  # whole set of attainment rates by tens of points.
+  abs(median(attain$difference)) < 10,
+  quantile(abs(attain$difference), 0.9) < 20,
+  # Methotrexate raises attainment in RA at every dose.
+  all(ra_wide[["RA with MTX"]] > ra_wide[["RA without MTX"]])
+)
+```
+
+# Assumptions and deviations
+
+* **Reference weight.** Methods centre body weight on its median without
+  printing the value; the median of the analysed cohort in Table 2, 67 kg, is
+  used. The Results sentence "a gain of 25 kg was associated with an 11%
+  increase in V and a 25% increase in CL" implies a starting weight of about
+  55 kg rather than 67 kg ((92/67)^0.277 = 1.09, (92/67)^0.603 = 1.21); the
+  starting weight of that illustration is not stated, so it is not used to
+  re-centre the model.
+* **Abstract vs Table 3.** The abstract quotes V = 5.4 L and CL = 0.24 L/day
+  for AS patients, whereas Table 3 gives 5.2 L and 0.23 L/day for the
+  reference patient. The abstract values match the Table 1 summary for the
+  whole AS + PsA group (5.43 L, 0.24 L/day), which averages over sex and
+  weight; the Table 3 values are used, and they reproduce the half-lives the
+  paper quotes for the typical patient (15.7 days; 10.5 and 14.8 days in RA).
+* **Interindividual variability.** Methods print the individual-parameter
+  model as theta_i = theta_TV + exp(eta_i); the standard exponential form
+  theta_i = theta_TV * exp(eta_i), which the text names, is used. Table 3
+  reports omega as a standard deviation and the variances are its squares.
+* **Proportional error.** Table 3 labels sigma prop as "(%)" but prints 0.223;
+  it is used as a fraction (22.3%). The two epsilons are independent
+  (Methods), which is nlmixr2's default combined error.
+* **Paediatric threshold.** Methods define the paediatric group as younger
+  than 15 years; Table 3 labels the row "<= 15 y.o.". The Methods definition
+  is used. The Discussion says V was "higher" in paediatric CD patients, but
+  the negative coefficient and the Results ("32.7% lower") agree that it is
+  lower. All paediatric patients in the fitted group had CD (the one
+  paediatric AS patient was counted as an adult), so the effect is not
+  supported outside CD.
+* **Methotrexate.** Methotrexate was tested only in RA patients, so the
+  model applies its effect as `CONMED_MTX * DIS_RA`; methotrexate in another
+  disease has no effect.
+* **Disease coding.** CD, UC and RA are mutually exclusive indicators against
+  the AS reference. PsA was significant on V in the univariate step only and is
+  not in the final model, so PsA patients are coded like AS.
+* **Figure 6 regimen.** Methods and the Figure 6 caption give infusions at
+  weeks 0, 2, 6 and 14; the Results text says weeks 0, 2, 8 and 14. The Methods
+  schedule is used, with 2-hour infusions (duration not stated). The Results
+  say the simulations used the residual error and Methods say interindividual
+  variances; both are shown, and the residual-error column is the one
+  compared. The paper simulated its own patients' covariates, which are not
+  published, so the virtual cohorts above use the overall cohort's weight and
+  sex distribution for every arm; the per-arm percentages therefore agree
+  only approximately.
+* **Errata.** No correction notice was found (Europe PMC and a web search,
+  2026-12-11).

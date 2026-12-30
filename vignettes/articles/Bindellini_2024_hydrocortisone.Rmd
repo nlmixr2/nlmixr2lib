@@ -1,0 +1,592 @@
+---
+title: "Hydrocortisone and HPA axis ACTH/cortisol (Bindellini 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Hydrocortisone and HPA axis ACTH/cortisol (Bindellini 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Bindellini_2024_hydrocortisone"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Bindellini_2024_hydrocortisone"))$description`
+* Article: [J Pharmacokinet Pharmacodyn 2024;51(6):809-824](https://doi.org/10.1007/s10928-024-09934-7)
+* Full text (PMC): <https://pmc.ncbi.nlm.nih.gov/articles/PMC11579075/>
+* Published NONMEM control stream: <https://github.com/Kloft-Lab/Bindellini-et-al._EndogenousACTH-cortisol-HC_PK_NONMEM_script>
+
+# Population
+
+The joint model was developed from two Phase I crossover clinical trials in healthy adult male volunteers approved by the South East Wales Research Ethics Committee (Bindellini 2024, Methods and Table 1):
+
+* **Study 1 (NCT02777268, n = 16):** Four randomized crossover periods under multiple-dose dexamethasone (DEX) suppression with single oral doses of 0.5, 2, 5, and 10 mg hydrocortisone immediate-release granules administered at 07:00, sampled for total cortisol over 12 h (median age 39.0 years, range 21.0-59.0; median weight 81.5 kg, range 64.7-96.0).
+* **Study 2 (NCT01960530, n = 13 analysed of 14 enrolled):** Period 1 characterized unperturbed endogenous ACTH and total cortisol every hour over 24 h (15:00 to 15:00), followed by three randomized crossover periods under DEX suppression (DEX only, DEX + 20 mg oral hydrocortisone granules, and DEX + 20 mg intravenous bolus hydrocortisone at 07:00; median age 29.5 years, range 22.0-60.0; median weight 83.3 kg, range 66.6-102). One participant was excluded because pre-dose ACTH exceeded 20 pg/mL under DEX suppression.
+
+Across both trials (n = 29 analysed; median age 38.5 years, range 21.0-60.0; median body weight 81.7 kg, range 64.7-102; 0% female), 1865 intervention total cortisol concentrations, 325 endogenous total cortisol concentrations, and 310 endogenous ACTH concentrations were used for estimation. Unbound cortisol observations were excluded from the final joint fit (`IGNORE(DVID.EQ.2)` in `FinalModel.mod`). The same metadata are stored programmatically in `readModelDb("Bindellini_2024_hydrocortisone")()$population`.
+
+# Source trace and dimensional analysis
+
+Every structural parameter, variance component, and ODE is traced to Table 2 (Final joint model, Step 3) and the authors' published NONMEM control stream (`FinalModel.mod`).
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lka` | `log(24)` (1/h) | Table 2 Step 3 (`Ka = 24.0`); `FinalModel.mod` `THETA(25) = 24` |
+| `lmtt` | `log(0.868)` (h, at 5 mg) | Table 2 Step 3 (`MTT = 0.868`); `FinalModel.mod` `THETA(26) = 0.868` |
+| `e_dose_mtt` | `0.179` (unitless) | Table 2 Step 3 (`Power Dose-MTT = 0.179`); `FinalModel.mod` `THETA(36)` |
+| `lntr` | `log(2.12)` (unitless) | Table 2 Step 3 (`Ntr = 2.12`); `FinalModel.mod` `THETA(34) = 2.12` |
+| `logitfdepot` | `qlogis(0.344)` (`F = 0.344`) | Table 2 Step 3 (`F = 0.344`); `FinalModel.mod` `THETA(27)`, logit-normal IIV |
+| `lcl` | `log(106)` (L/h at 70 kg) | Table 2 Step 3 (`CL = 106`); `FinalModel.mod` `THETA(28) = 106` |
+| `lvc` | `log(2.15)` (L at 70 kg) | Table 2 Step 3 (`VC = 2.15`); `FinalModel.mod` `THETA(29) = 2.15` |
+| `lq` | `log(89.9)` (L/h at 70 kg) | Table 2 Step 3 (`Q = 89.9`); `FinalModel.mod` `THETA(30) = 89.9` |
+| `lvp` | `log(61.7)` (L at 70 kg) | Table 2 Step 3 (`Vp = 61.7`); `FinalModel.mod` `THETA(31) = 61.7` |
+| `e_wt_cl_q`, `e_wt_vc_vp` | `fixed(0.75)`, `fixed(1)` | Table 2 footnote; `FinalModel.mod` `$PK` |
+| `lkcbg`, `nsalb`, `lbs_cbg` | `fixed(log(9.71))`, `fixed(4.15)`, `fixed(log(1))` | Table 2 Step 3 (`Kd = 9.71*`, `NS = 4.15*`); `FinalModel.mod` `THETA(32, 33, 13)` |
+| `lrbase_cortisol` | `fixed(log(15.7))` (nmol) | `FinalModel.mod` `THETA(35) = 15.7 FIX` (`A_0(3) = IBASE`) |
+| `lsa1`, `e_wt_sa1` | `log(1300)` (pmol/(L*h)), `6.53` | Table 2 Step 3 (`SA1 = 1300`, `Power BW-SA1 = 6.53`); `FinalModel.mod` `THETA(1, 37)` |
+| `lsw1`, `pt1` | `log(0.606)` (h), `6.3` (06:18) | Table 2 Step 3 (`SW1 = 0.606`, `Pt1 = 06:18`); `FinalModel.mod` `THETA(2, 3)` |
+| `lsa2`, `lsw2`, `pt2` | `log(50)`, `log(2.33)` (h), `11.8` (11:48) | Table 2 Step 3 (`SA2 = 50.0`, `SW2 = 2.33`, `Pt2 = 11:48`); `FinalModel.mod` `THETA(4, 20, 5)` |
+| `n_surge` | `fixed(4)` (unitless) | Eq. 1 and Table 2 Step 3 (`n = 4*`); `FinalModel.mod` `$DES` |
+| `lkout`, `lrbase`, `idex` | `log(0.613)` (1/h), `log(1.29)` (pmol/L), `fixed(1)` | Table 2 Step 3 (`Kout = 0.613`, `Base = 1.29`, `IDEX = 100%*`); `FinalModel.mod` `THETA(6, 9, 21)` |
+| `lec50`, `lemax`, `hill_cortisol` | `log(6.63)` (pmol/L), `log(5400)` (nmol/h), `2.94` | Table 2 Step 3 (`EC50 = 6.63`, `Emax = 5400`, `gammaE = 2.94`); `FinalModel.mod` `THETA(11, 10, 12)` |
+| `lic50`, `imax`, `hill_acth` | `log(4.60)` (nmol/L), `fixed(0.999)`, `5.33` | Table 2 Step 3 (`IC50 = 4.60`, `Imax = 99.9%*`, `gammaI = 5.33`); `FinalModel.mod` `THETA(8, 7, 22)` |
+| IIV variances & Base-EC50 cov | `0.184`, `0.253`, `c(0.0589, 0.0626, 0.0736)`, `0.17`, `0.207`, `0.013`, `0.0148`, `fixed(0.049)`, `fixed(0.091)` | `FinalModel.mod` `$OMEGA`; matches Table 2 %CV via `sqrt(exp(var) - 1)` |
+| IOV on MTT (5 occasions) | `0.0787` (28.6% CV) | `FinalModel.mod` `$OMEGA BLOCK(1) 0.0787` + 4 `SAME`; Table 2 `omega MTT = 28.6%` |
+| `expSd`, `expSd_acth` | `0.146`, `0.252` (log-scale SD) | `FinalModel.mod` `$ERROR` (`THETA(17) = 0.146`, `THETA(15) = 0.252`, `$SIGMA 1 FIX`) |
+| `d/dt(depot)`, `d/dt(effect)`, `d/dt(central)`, `d/dt(peripheral1)` | 4-state ODE system | Fig. 4, Eq. 1, and `FinalModel.mod` `$DES` |
+
+## Dimensional analysis
+
+Hydrocortisone and cortisol share molecular weight 362.46 g/mol, so 1 mg of hydrocortisone equals `1e6 / 362.46 = 2758.925 nmol`. Every ODE term is dimensionally verified below:
+
+| State / expression | State units | Right-hand side terms and units | Result |
+|---|---|---|---|
+| `d/dt(depot)` | `nmol` | `transit(ntr, mtt, fdepot)` [`nmol/h`] - `ka * depot` [`(1/h) * nmol`] | `nmol/h` |
+| `d/dt(effect)` (ACTH) | `pmol/L` | `kin = rbase * kout` [`pmol/(L*h)`] + `(sur1 + sur2) * dex_factor * fl` [`pmol/(L*h)`] - `kout * effect` [`(1/h) * pmol/L`] | `pmol/(L*h)` |
+| `d/dt(central)` (cortisol) | `nmol` | `eacth` [`nmol/h`] - `(kel + k12) * central_u` [`(1/h) * nmol`] + `k21 * peripheral1` [`(1/h) * nmol`] + `ka * depot` [`nmol/h`] | `nmol/h` |
+| `d/dt(peripheral1)` (cortisol) | `nmol` | `k12 * central_u` [`nmol/h`] - `k21 * peripheral1` [`nmol/h`] | `nmol/h` |
+| `bmax` | `nmol/L` | `TRANSCORTIN` [`mg/L = ug/mL`] `* 1000 / 52` [`kDa = g/mol / 1000`] `* exp(lbs_cbg)` | `nmol/L` |
+| `Cc = central / vc` | `nmol/L` | `central` [`nmol`] `/ vc` [`L`] | `nmol/L` |
+| `Cc_u = central_u / vc` | `nmol/L` | `central_u` [`nmol`] `/ vc` [`L`] | `nmol/L` |
+
+Note that Table 2 prints `SA1` and `SA2` with units `[pmol/h]`, whereas `FinalModel.mod` integrates `A(2)` directly as ACTH concentration in `pmol/L` (`A_0(2) = BASE`, `KIN = BASE * KOUT`, `IPRED = A(2)`) with no volume parameter. Thus `SA1` and `SA2` enter the ACTH ODE in `pmol/(L*h)` (implicitly assuming a unit 1 L distribution volume, consistent with the authors' Discussion noting that the body-weight exponent on `SA1` may be a surrogate for ACTH volume of distribution).
+
+# Mechanistic verification checks
+
+Before stochastic simulations, we verify four deterministic properties of the typical-value model (`zeroRe()`):
+
+1. **Dexamethasone-suppressed steady state and flux balance:** When `CONMED_DEXAMETHASONE = 1`, pulsatile ACTH surges are zeroed (`dex_factor = 0`), so ACTH holds exactly at `rbase = 1.29 pmol/L`, driving a small constant adrenal cortisol output `eacth(1.29) = 43.90 nmol/h` and steady-state unbound cortisol `Cc_u = eacth / CL = 0.4142 nmol/L` (total cortisol `19.75 nmol/L`).
+2. **24-hour circadian limit-cycle periodicity:** Unperturbed healthy 70 kg trajectories converge to an identical repeating 24-hour cycle by Day 2, reproducing the paper's key benchmarks (peak cortisol production rate ~2200 nmol/h, total cortisol at `IC50` ~160 nmol/L, and `SA1` = 6708 pmol/(L*h) at 90 kg).
+3. **Perturbation recovery:** Displacing initial ACTH to 0.5x and 2x baseline under DEX suppression returns monotonically to `1.29 pmol/L`.
+4. **Oral transit-absorption mass balance:** After a 10 mg (`27589.25 nmol`) oral hydrocortisone dose in severe CAH (`Emax -> 0`), total eliminated unbound cortisol (`integral(CL * Cc_u dt)`) matches `dose * F = 9490.7 nmol`.
+
+```{r deterministic-checks}
+mod <- readModelDb("Bindellini_2024_hydrocortisone")
+ui <- rxode2::rxode(mod)
+ui_typ <- rxode2::zeroRe(ui)
+
+MW_HC <- 362.46
+mg_to_nmol <- function(mg) mg * 1e6 / MW_HC
+
+# 1. DEX-suppressed steady-state hold and analytical flux balance
+ev_dex <- data.frame(
+  id = 1L, time = seq(0, 72, by = 0.25), amt = NA_real_, evid = 0L, dvid = 1L,
+  WT = 70, TRANSCORTIN = 22.4, CONMED_DEXAMETHASONE = 1, DOSE = 0, OCC = 0
+)
+s_dex <- as.data.frame(rxode2::rxSolve(ui_typ, ev_dex, rtol = 1e-10, atol = 1e-12))
+
+eacth_ss <- 5400 * (1.29^2.94) / (6.63^2.94 + 1.29^2.94)
+ccu_ss <- eacth_ss / 106
+bmax_224 <- 22.4 * 1000 / 52
+cc_ss <- ccu_ss * (1 + 4.15) + bmax_224 * ccu_ss / (9.71 + ccu_ss)
+
+acth_dex_drift <- max(abs(s_dex$acth - 1.29))
+ccu_ss_err <- abs(tail(s_dex$Cc_u, 1) - ccu_ss) / ccu_ss
+cc_ss_err <- abs(tail(s_dex$Cc, 1) - cc_ss) / cc_ss
+
+stopifnot(acth_dex_drift < 1e-8)
+stopifnot(ccu_ss_err < 1e-5)
+stopifnot(cc_ss_err < 1e-5)
+
+# 2. Perturbation recovery under DEX suppression (0.5x and 2x ACTH baseline)
+s_low <- as.data.frame(rxode2::rxSolve(
+  ui_typ, ev_dex, inits = c(effect = 0.5 * 1.29), rtol = 1e-10, atol = 1e-12
+))
+s_high <- as.data.frame(rxode2::rxSolve(
+  ui_typ, ev_dex, inits = c(effect = 2.0 * 1.29), rtol = 1e-10, atol = 1e-12
+))
+stopifnot(abs(tail(s_low$acth, 1) - 1.29) < 1e-6)
+stopifnot(abs(tail(s_high$acth, 1) - 1.29) < 1e-6)
+
+# 3. Healthy 70 kg circadian limit cycle (Days 2 and 3 identical)
+ev_circ <- data.frame(
+  id = 1L, time = seq(0, 72, by = 0.25), amt = NA_real_, evid = 0L, dvid = 1L,
+  WT = 70, TRANSCORTIN = 22.4, CONMED_DEXAMETHASONE = 0, DOSE = 0, OCC = 0
+)
+s_circ <- as.data.frame(rxode2::rxSolve(ui_typ, ev_circ, rtol = 1e-9, atol = 1e-11))
+day2 <- s_circ |> dplyr::filter(time >= 24 & time < 48)
+day3 <- s_circ |> dplyr::filter(time >= 48 & time < 72)
+cyc_diff_cc <- max(abs(day2$Cc - day3$Cc))
+cyc_diff_acth <- max(abs(day2$acth - day3$acth))
+stopifnot(cyc_diff_cc < 1e-3, cyc_diff_acth < 1e-4)
+
+# Total cortisol corresponding to unbound IC50 = 4.60 nmol/L at CBG = 22.4 mg/L
+cc_at_ic50 <- 4.60 * (1 + 4.15) + bmax_224 * 4.60 / (9.71 + 4.60)
+sa1_90kg <- 1300 * (90 / 70)^6.53
+
+# 4. Transit-absorption mass balance (10 mg oral HC in severe CAH, Emax -> 0)
+ui_cah_typ <- ui_typ |> rxode2::ini(lemax = -50)
+ev_mb <- dplyr::bind_rows(
+  data.frame(
+    id = 1L, time = 0, amt = mg_to_nmol(10), evid = 1L, cmt = "depot",
+    dvid = NA_integer_, WT = 70, TRANSCORTIN = 22.4,
+    CONMED_DEXAMETHASONE = 1, DOSE = 10, OCC = 4
+  ),
+  data.frame(
+    id = 1L, time = seq(0, 48, by = 0.05), amt = NA_real_, evid = 0L,
+    cmt = NA_character_, dvid = 1L, WT = 70, TRANSCORTIN = 22.4,
+    CONMED_DEXAMETHASONE = 1, DOSE = 10, OCC = 4
+  )
+) |>
+  dplyr::arrange(time, dplyr::desc(evid))
+
+s_mb <- as.data.frame(rxode2::rxSolve(
+  ui_cah_typ, ev_mb, inits = c(central = 0), rtol = 1e-9, atol = 1e-11
+))
+dt_mb <- diff(s_mb$time)
+elim_nmol <- sum(0.5 * (s_mb$Cc_u[-1] + s_mb$Cc_u[-nrow(s_mb)]) * 106 * dt_mb)
+expected_nmol <- mg_to_nmol(10) * 0.344
+mb_pct_err <- 100 * abs(elim_nmol - expected_nmol) / expected_nmol
+stopifnot(mb_pct_err < 0.5)
+
+checks_tbl <- tibble::tibble(
+  Check = c(
+    "DEX-suppressed ACTH steady state (pmol/L)",
+    "DEX-suppressed total cortisol steady state (nmol/L)",
+    "Healthy 70 kg circadian repeatability (Day 2 vs Day 3 max diff, nmol/L)",
+    "Healthy 70 kg peak cortisol production rate (nmol/h)",
+    "Total cortisol at unbound IC50 = 4.60 nmol/L (nmol/L)",
+    "Morning surge amplitude SA1 at 90 kg (pmol/(L*h))",
+    "10 mg oral hydrocortisone bioavailable dose recovery (nmol)"
+  ),
+  Reference = c(
+    "1.29",
+    sprintf("%.2f (analytical)", cc_ss),
+    "< 0.001",
+    "~2200 (Results Step 3)",
+    "~160 (Results Step 3)",
+    "6708 (Results Step 3)",
+    sprintf("%.1f (Dose * F)", expected_nmol)
+  ),
+  Model = c(
+    sprintf("%.4f", tail(s_dex$acth, 1)),
+    sprintf("%.2f", tail(s_dex$Cc, 1)),
+    sprintf("%.2e", cyc_diff_cc),
+    sprintf("%.1f", max(day2$eacth)),
+    sprintf("%.1f", cc_at_ic50),
+    sprintf("%.1f", sa1_90kg),
+    sprintf("%.1f (%.2f%% diff)", elim_nmol, mb_pct_err)
+  )
+)
+
+knitr::kable(checks_tbl, caption = "Deterministic verification against analytical steady states and Bindellini 2024 text benchmarks.")
+```
+
+# Virtual cohorts and replication of published figures
+
+All stochastic simulations below use 150 virtual 70 kg subjects per arm (with `TRANSCORTIN = 22.4 mg/L`, the default CBG value in `FinalModel.mod`) simulated over a 24-hour burn-in day (`t = 0..24 h`) followed by the displayed 24-hour clock-time window (`t = 24..48 h`, plotted as `00:00` to `24:00`). Because `rxSolve()` draws random effects per solver thread, assertions below test robust population magnitudes and ordering rather than single-seed values.
+
+## Figure 5: Healthy 70 kg HPA-axis trajectories
+
+```{r figure-5, fig.height = 6.5}
+# Replicates Figure 5 of Bindellini 2024: 70 kg healthy individuals (A: ACTH,
+# B: cortisol production rate, C: total cortisol, D: ACTH suppression %).
+set.seed(202405)
+n_arm <- 150L
+t_grid <- seq(0, 48, by = 0.25)
+
+ev_fig5 <- tidyr::expand_grid(id = seq_len(n_arm), time = t_grid) |>
+  dplyr::mutate(
+    amt = NA_real_, evid = 0L, dvid = 1L,
+    WT = 70, TRANSCORTIN = 22.4, CONMED_DEXAMETHASONE = 0, DOSE = 0, OCC = 0
+  )
+
+sim_fig5 <- as.data.frame(rxode2::rxSolve(ui, ev_fig5)) |>
+  dplyr::filter(time >= 24) |>
+  dplyr::mutate(
+    clock = time - 24,
+    supp_pct = 100 * (1 - fl)
+  )
+
+typ_fig5 <- day2 |>
+  dplyr::mutate(
+    clock = time - 24,
+    supp_pct = 100 * (1 - fl)
+  )
+
+summ_fig5 <- sim_fig5 |>
+  dplyr::group_by(clock) |>
+  dplyr::summarise(
+    acth_q05 = quantile(acth, 0.05), acth_q95 = quantile(acth, 0.95),
+    eacth_q05 = quantile(eacth, 0.05), eacth_q95 = quantile(eacth, 0.95),
+    cc_q05 = quantile(Cc, 0.05), cc_q95 = quantile(Cc, 0.95),
+    supp_q05 = quantile(supp_pct, 0.05), supp_q95 = quantile(supp_pct, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(
+    typ_fig5 |> dplyr::select(clock, acth_typ = acth, eacth_typ = eacth, cc_typ = Cc, supp_typ = supp_pct),
+    by = "clock"
+  )
+
+# Healthy 70 kg typical cortisol peak sits near 367 nmol/L and daytime
+# suppression exceeds 90% at 07:00.
+stopifnot(max(typ_fig5$Cc) > 300 && max(typ_fig5$Cc) < 450)
+stopifnot(typ_fig5$supp_pct[typ_fig5$clock == 7] > 95)
+
+fig5_long <- dplyr::bind_rows(
+  summ_fig5 |> dplyr::transmute(clock, panel = "A. ACTH concentration (pmol/L)", typ = acth_typ, q05 = acth_q05, q95 = acth_q95, ref = 6.63),
+  summ_fig5 |> dplyr::transmute(clock, panel = "B. Cortisol production rate (nmol/h)", typ = eacth_typ, q05 = eacth_q05, q95 = eacth_q95, ref = 5400),
+  summ_fig5 |> dplyr::transmute(clock, panel = "C. Total cortisol concentration (nmol/L)", typ = cc_typ, q05 = cc_q05, q95 = cc_q95, ref = cc_at_ic50),
+  summ_fig5 |> dplyr::transmute(clock, panel = "D. ACTH suppression (%)", typ = supp_typ, q05 = supp_q05, q95 = supp_q95, ref = 100)
+)
+
+ggplot(fig5_long, aes(x = clock)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "#4e79a7", alpha = 0.25) +
+  geom_line(aes(y = typ), color = "#1f4e79", linewidth = 0.9) +
+  geom_hline(aes(yintercept = ref), linetype = "dashed", color = "grey30") +
+  facet_wrap(~panel, scales = "free_y", ncol = 2) +
+  scale_x_continuous(breaks = seq(0, 24, by = 6), labels = sprintf("%02d:00", seq(0, 24, by = 6))) +
+  labs(
+    x = "Clock time (hh:mm)",
+    y = NULL,
+    title = "Figure 5 -- Healthy 70 kg HPA-axis dynamics (typical line and 90% PI)",
+    caption = "Replicates Figure 5 of Bindellini 2024. Dashed lines mark EC50 (6.63 pmol/L), Emax (5400 nmol/h), IC50 (~162 nmol/L total cortisol), and 100% suppression."
+  ) +
+  theme_bw()
+```
+
+## Figure 6: Healthy individuals versus mild (20% Emax) and severe (0% Emax) CAH
+
+```{r figure-6, fig.height = 6.5}
+# Replicates Figure 6 of Bindellini 2024: 70 kg healthy (100% Emax) vs mild CAH
+# (20% Emax) vs severe CAH (0% Emax).
+set.seed(202406)
+ui_mild <- ui |> rxode2::ini(lemax = log(5400 * 0.20))
+ui_severe <- ui |> rxode2::ini(lemax = -50)
+
+sim_cah_arm <- function(model_ui, label, id_offset, init_central = NULL) {
+  ev <- tidyr::expand_grid(id = id_offset + seq_len(n_arm), time = t_grid) |>
+    dplyr::mutate(
+      amt = NA_real_, evid = 0L, dvid = 1L,
+      WT = 70, TRANSCORTIN = 22.4, CONMED_DEXAMETHASONE = 0, DOSE = 0, OCC = 0,
+      group = label
+    )
+  if (is.null(init_central)) {
+    out <- as.data.frame(rxode2::rxSolve(model_ui, ev, keep = "group"))
+  } else {
+    out <- as.data.frame(rxode2::rxSolve(model_ui, ev, inits = c(central = init_central), keep = "group"))
+  }
+  out |>
+    dplyr::filter(time >= 24) |>
+    dplyr::mutate(clock = time - 24)
+}
+
+sim_fig6 <- dplyr::bind_rows(
+  sim_cah_arm(ui, "100% Emax (Healthy)", 0L),
+  sim_cah_arm(ui_mild, "20% Emax (Mild CAH)", n_arm),
+  sim_cah_arm(ui_severe, "0% Emax (Severe CAH)", 2L * n_arm, init_central = 0)
+) |>
+  dplyr::mutate(group = factor(group, levels = c("0% Emax (Severe CAH)", "20% Emax (Mild CAH)", "100% Emax (Healthy)")))
+
+summ_fig6 <- sim_fig6 |>
+  dplyr::group_by(group, clock) |>
+  dplyr::summarise(
+    cc_med = median(Cc), cc_q05 = quantile(Cc, 0.05), cc_q95 = quantile(Cc, 0.95),
+    acth_med = median(acth), acth_q05 = quantile(acth, 0.05), acth_q95 = quantile(acth, 0.95),
+    .groups = "drop"
+  )
+
+peaks_fig6 <- summ_fig6 |>
+  dplyr::group_by(group) |>
+  dplyr::summarise(
+    peak_cc = max(cc_med),
+    peak_acth = max(acth_med),
+    .groups = "drop"
+  )
+
+# Paper reports ~10-fold ACTH peak in mild CAH and ~100-fold in severe CAH
+ratio_mild <- peaks_fig6$peak_acth[peaks_fig6$group == "20% Emax (Mild CAH)"] /
+  peaks_fig6$peak_acth[peaks_fig6$group == "100% Emax (Healthy)"]
+ratio_sev <- peaks_fig6$peak_acth[peaks_fig6$group == "0% Emax (Severe CAH)"] /
+  peaks_fig6$peak_acth[peaks_fig6$group == "100% Emax (Healthy)"]
+stopifnot(ratio_mild > 5 && ratio_mild < 20)
+stopifnot(ratio_sev > 80 && ratio_sev < 300)
+
+p6_cort <- ggplot(summ_fig6, aes(x = clock, color = group, fill = group)) +
+  geom_ribbon(aes(ymin = cc_q05, ymax = cc_q95), alpha = 0.20, color = NA) +
+  geom_line(aes(y = cc_med), linewidth = 0.9) +
+  geom_hline(yintercept = cc_at_ic50, linetype = "dashed", color = "grey30") +
+  scale_x_continuous(breaks = seq(0, 24, by = 6), labels = sprintf("%02d:00", seq(0, 24, by = 6))) +
+  labs(x = "Clock time (hh:mm)", y = "Total cortisol (nmol/L)", color = NULL, fill = NULL,
+       title = "Figure 6 (top) -- Total cortisol in healthy state vs mild and severe CAH") +
+  theme_bw() +
+  theme(legend.position = "top")
+
+p6_acth <- ggplot(summ_fig6, aes(x = clock, color = group, fill = group)) +
+  geom_ribbon(aes(ymin = acth_q05, ymax = acth_q95), alpha = 0.20, color = NA) +
+  geom_line(aes(y = acth_med), linewidth = 0.9) +
+  geom_hline(yintercept = 6.63, linetype = "dashed", color = "grey30") +
+  scale_y_log10() +
+  scale_x_continuous(breaks = seq(0, 24, by = 6), labels = sprintf("%02d:00", seq(0, 24, by = 6))) +
+  labs(x = "Clock time (hh:mm)", y = "ACTH (pmol/L, log scale)", color = NULL, fill = NULL,
+       title = "Figure 6 (bottom) -- ACTH in healthy state vs mild and severe CAH",
+       caption = "Replicates Figure 6 of Bindellini 2024 (median and 90% PI across n = 150 virtual 70 kg subjects per arm).") +
+  theme_bw() +
+  theme(legend.position = "top")
+
+print(p6_cort)
+print(p6_acth)
+```
+
+## Figure 7: Hydrocortisone dosing time (05:00 vs 07:00) in severe CAH
+
+```{r figure-7, fig.height = 6.5}
+# Replicates Figure 7 of Bindellini 2024: 10 mg oral hydrocortisone granules at
+# 05:00 vs 07:00 in severe CAH (0% Emax) compared with untreated CAH and healthy.
+set.seed(202407)
+t_grid7 <- seq(0, 39, by = 0.25)
+
+make_cah_hc_events <- function(dose_clock_h, label, id_offset) {
+  ids <- id_offset + seq_len(n_arm)
+  obs <- tidyr::expand_grid(id = ids, time = t_grid7) |>
+    dplyr::mutate(
+      amt = NA_real_, evid = 0L, cmt = NA_character_, dvid = 1L,
+      WT = 70, TRANSCORTIN = 22.4, CONMED_DEXAMETHASONE = 0,
+      DOSE = 10, OCC = 4, regimen = label
+    )
+  doses <- tibble::tibble(
+    id = ids, time = 24 + dose_clock_h, amt = mg_to_nmol(10),
+    evid = 1L, cmt = "depot", dvid = NA_integer_,
+    WT = 70, TRANSCORTIN = 22.4, CONMED_DEXAMETHASONE = 0,
+    DOSE = 10, OCC = 4, regimen = label
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev7_hc <- dplyr::bind_rows(
+  make_cah_hc_events(5, "CAH: 10 mg HC at 05:00", 0L),
+  make_cah_hc_events(7, "CAH: 10 mg HC at 07:00", n_arm)
+)
+stopifnot(!anyDuplicated(unique(ev7_hc[, c("id", "time", "evid")])))
+
+sim7_hc <- as.data.frame(rxode2::rxSolve(
+  ui_severe, ev7_hc, inits = c(central = 0), keep = "regimen"
+)) |>
+  dplyr::filter(time >= 24 & time <= 39) |>
+  dplyr::mutate(clock = time - 24)
+
+sim7_ref <- sim_fig6 |>
+  dplyr::filter(group %in% c("0% Emax (Severe CAH)", "100% Emax (Healthy)"), clock <= 15) |>
+  dplyr::mutate(regimen = ifelse(group == "0% Emax (Severe CAH)", "CAH: Untreated", "Healthy"))
+
+sim_fig7 <- dplyr::bind_rows(
+  sim7_ref |> dplyr::select(clock, Cc, acth, regimen),
+  sim7_hc |> dplyr::select(clock, Cc, acth, regimen)
+) |>
+  dplyr::mutate(regimen = factor(
+    regimen,
+    levels = c("CAH: Untreated", "CAH: 10 mg HC at 05:00", "CAH: 10 mg HC at 07:00", "Healthy")
+  ))
+
+summ_fig7 <- sim_fig7 |>
+  dplyr::group_by(regimen, clock) |>
+  dplyr::summarise(
+    cc_med = median(Cc), cc_q05 = quantile(Cc, 0.05), cc_q95 = quantile(Cc, 0.95),
+    acth_med = median(acth), acth_q05 = quantile(acth, 0.05), acth_q95 = quantile(acth, 0.95),
+    .groups = "drop"
+  )
+
+# Verify key clinical finding: 05:00 dosing reduces morning ACTH peak >5-fold
+# vs 07:00 dosing and untreated CAH.
+peak_acth_05 <- max(summ_fig7$acth_med[summ_fig7$regimen == "CAH: 10 mg HC at 05:00"])
+peak_acth_07 <- max(summ_fig7$acth_med[summ_fig7$regimen == "CAH: 10 mg HC at 07:00"])
+peak_cc_05 <- max(summ_fig7$cc_med[summ_fig7$regimen == "CAH: 10 mg HC at 05:00"])
+stopifnot(peak_acth_07 / peak_acth_05 > 5)
+stopifnot(peak_cc_05 > 450 && peak_cc_05 < 750)
+
+p7_cort <- ggplot(summ_fig7, aes(x = clock, color = regimen, fill = regimen)) +
+  geom_ribbon(aes(ymin = cc_q05, ymax = cc_q95), alpha = 0.20, color = NA) +
+  geom_line(aes(y = cc_med), linewidth = 0.9) +
+  geom_hline(yintercept = cc_at_ic50, linetype = "dashed", color = "grey30") +
+  scale_x_continuous(breaks = c(0, 6, 12), labels = c("00:00", "06:00", "12:00")) +
+  labs(x = "Clock time (hh:mm)", y = "Total cortisol (nmol/L)", color = NULL, fill = NULL,
+       title = "Figure 7 (top) -- Cortisol in severe CAH with 10 mg oral HC at 05:00 vs 07:00") +
+  theme_bw() +
+  theme(legend.position = "top")
+
+p7_acth <- ggplot(summ_fig7, aes(x = clock, color = regimen, fill = regimen)) +
+  geom_ribbon(aes(ymin = acth_q05, ymax = acth_q95), alpha = 0.20, color = NA) +
+  geom_line(aes(y = acth_med), linewidth = 0.9) +
+  geom_hline(yintercept = 6.63, linetype = "dashed", color = "grey30") +
+  scale_y_log10() +
+  scale_x_continuous(breaks = c(0, 6, 12), labels = c("00:00", "06:00", "12:00")) +
+  labs(x = "Clock time (hh:mm)", y = "ACTH (pmol/L, log scale)", color = NULL, fill = NULL,
+       title = "Figure 7 (bottom) -- ACTH suppression with 05:00 vs 07:00 hydrocortisone dosing",
+       caption = "Replicates Figure 7 of Bindellini 2024. Early dosing (05:00) surpasses IC50 before the 06:18 surge peak and suppresses ACTH overproduction.") +
+  theme_bw() +
+  theme(legend.position = "top")
+
+print(p7_cort)
+print(p7_acth)
+```
+
+# PKNCA validation of hydrocortisone PK under dexamethasone suppression
+
+Bindellini 2024 does not publish a summary NCA table, so we characterize the packaged model's hydrocortisone PK via PKNCA across all six clinical dosing arms from Studies 1 and 2 (0.5, 2, 5, 10, and 20 mg oral immediate-release granules and 20 mg IV bolus, `n = 100` subjects per arm with body weights sampled from the cohort range 64.7-102 kg around median 81.7 kg under DEX suppression, `CONMED_DEXAMETHASONE = 1`). Sampling spans 0 to 12 h post-dose, matching the clinical trial protocol (Fig. 2).
+
+```{r pknca}
+set.seed(202408)
+n_nca <- 100L
+nca_times <- sort(unique(c(0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12)))
+
+make_pk_arm <- function(dose_mg, route, occ_idx, id_offset) {
+  ids <- id_offset + seq_len(n_nca)
+  wt_draw <- pmin(pmax(rnorm(n_nca, mean = 81.7, sd = 9.0), 64.7), 102)
+  tr_label <- sprintf("%g mg %s", dose_mg, route)
+  subj <- tibble::tibble(id = ids, WT = wt_draw)
+  dose_cmt <- ifelse(route == "IV bolus", "central", "depot")
+  dose_cov <- ifelse(route == "IV bolus", 0, dose_mg)
+
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0, amt = mg_to_nmol(dose_mg), evid = 1L, cmt = dose_cmt,
+      dvid = NA_integer_, TRANSCORTIN = 22.4, CONMED_DEXAMETHASONE = 1,
+      DOSE = dose_cov, OCC = occ_idx, treatment = tr_label
+    )
+  obs <- subj |>
+    tidyr::crossing(time = nca_times) |>
+    dplyr::mutate(
+      amt = NA_real_, evid = 0L, cmt = NA_character_, dvid = 1L,
+      TRANSCORTIN = 22.4, CONMED_DEXAMETHASONE = 1,
+      DOSE = dose_cov, OCC = occ_idx, treatment = tr_label
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_nca <- dplyr::bind_rows(
+  make_pk_arm(0.5, "oral granules", 1L, 0L),
+  make_pk_arm(2, "oral granules", 2L, n_nca),
+  make_pk_arm(5, "oral granules", 3L, 2L * n_nca),
+  make_pk_arm(10, "oral granules", 4L, 3L * n_nca),
+  make_pk_arm(20, "oral granules", 5L, 4L * n_nca),
+  make_pk_arm(20, "IV bolus", 0L, 5L * n_nca)
+)
+stopifnot(!anyDuplicated(unique(ev_nca[, c("id", "time", "evid")])))
+
+sim_nca_raw <- as.data.frame(rxode2::rxSolve(
+  ui, ev_nca, keep = "treatment", maxsteps = 1e6
+))
+
+# Ensure no negative solver undershoot; keep time = 0 records intact for PKNCA.
+stopifnot(all(sim_nca_raw$Cc >= -1e-6 * max(sim_nca_raw$Cc, na.rm = TRUE), na.rm = TRUE))
+
+sim_nca <- sim_nca_raw |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- ev_nca |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca, Cc ~ time | treatment + id,
+  concu = "nmol/L", timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df, amt ~ time | treatment + id,
+  doseu = "nmol"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = 12,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_tbl <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = median(PPORRES, na.rm = TRUE),
+    q05 = quantile(PPORRES, 0.05, na.rm = TRUE),
+    q95 = quantile(PPORRES, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(val = sprintf("%.1f (%.1f-%.1f)", med, q05, q95)) |>
+  dplyr::select(treatment, PPTESTCD, val) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = val) |>
+  dplyr::mutate(treatment = factor(
+    treatment,
+    levels = c(
+      "0.5 mg oral granules", "2 mg oral granules", "5 mg oral granules",
+      "10 mg oral granules", "20 mg oral granules", "20 mg IV bolus"
+    )
+  )) |>
+  dplyr::arrange(treatment) |>
+  dplyr::select(treatment, cmax, tmax, auclast) |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "Cmax (nmol/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-12 (nmol*h/L)" = auclast
+  )
+
+# Dose-dependent MTT (0.57 h at 0.5 mg vs 1.11 h at 20 mg) shifts oral Tmax later at 20 mg.
+tmax_05 <- median(nca_res$result$PPORRES[
+  nca_res$result$treatment == "0.5 mg oral granules" & nca_res$result$PPTESTCD == "tmax"
+])
+tmax_20 <- median(nca_res$result$PPORRES[
+  nca_res$result$treatment == "20 mg oral granules" & nca_res$result$PPTESTCD == "tmax"
+])
+stopifnot(tmax_20 > tmax_05)
+
+knitr::kable(
+  nca_tbl,
+  caption = "Simulated total plasma cortisol NCA (median and 5th-95th percentiles, n = 100 per arm) under dexamethasone suppression across Study 1 and Study 2 hydrocortisone regimens."
+)
+```
+
+As expected from the dose-dependent mean transit time (`MTT = 0.868 * (DOSE/5)^0.179`, rising from 0.57 h at 0.5 mg to 1.11 h at 20 mg) and saturable CBG binding (`Kd = 9.71 nmol/L`, `Bmax ~ 431 nmol/L`), oral `Tmax` shifts later with increasing dose while total cortisol `Cmax` and `AUC0-12` increase less than proportionally once CBG approaches saturation.
+
+# Assumptions and deviations
+
+* **Published model code takes precedence over Table 2 where they disagree:**
+  1. *Residual unexplained variability:* `FinalModel.mod` uses log-transform-both-sides (`Y = LOG(IPRED) + W * EPS(1)` with `$SIGMA 1 FIX`) with log-scale SDs `THETA(17) = 0.146` for total cortisol (14.7% CV, matching the 14.4% CV in the group's earlier hydrocortisone model, `Stachanow_2023_hydrocortisone`) and `THETA(15) = 0.252` for ACTH (25.6% CV). Table 2 prints `39.5%` and `53.7%`, which arise from applying `100 * sqrt(exp(theta) - 1)` to those SDs as if they were variances (`100 * sqrt(exp(0.146) - 1) = 39.6%` and `100 * sqrt(exp(0.252) - 1) = 53.5%`). The model uses `FinalModel.mod`'s `0.146` and `0.252`.
+  2. *Base-EC50 IIV covariance:* `FinalModel.mod` specifies `$OMEGA BLOCK(2)` with variances `0.0589` (Base) and `0.0736` (EC50) and covariance `0.0626`, giving correlation r = 0.951 (matching the text's `95.0%`). Table 2 prints `0.0686`, which exceeds `sqrt(0.0589 * 0.0736) = 0.0658` and produces a non-positive-definite covariance matrix. The model uses `0.0626`.
+  3. *Text typos in Results Step 3:* The prose on p. 817 prints `Emax = 5440 nmol/h` and `Base = 1.17 pmol/L` (carrying over the Step 2 estimate of `Base`), whereas both Table 2 Step 3 and `FinalModel.mod` report `Emax = 5400 nmol/h` and `Base = 1.29 pmol/L` (and Fig. 5B marks `Emax = 5400`). The model uses `5400` and `1.29`.
+  4. *Logit-normal bioavailability and fixed parameters from `FinalModel.mod`:* `FinalModel.mod` implements bioavailability IIV on the logit scale (`logitfdepot <- qlogis(0.344)`, `etalogitfdepot ~ 0.207`) and carries fixed `NCBG = 1` (`IIV = 0.049 FIX`) and initial central cortisol amount `IBASE = 15.7 nmol` (`IIV = 0.091 FIX`), which are preserved in `ini()`.
+  5. *Unbound cortisol observations:* `FinalModel.mod` excludes unbound cortisol records (`IGNORE(DVID.EQ.2)`), and Table 2 reports residual error only for total cortisol and ACTH. Unbound cortisol concentration `Cc_u` is exposed as a derived variable in `model()` without an error block.
+* **Clock-time alignment and daily repetition:** `FinalModel.mod` sets `TIME = 0` to 15:00 clock time (matching Study 2 Period 1 sampling start) with `Pt1 = 15.3 h` (06:18) and `Pt2 = 20.8 h` (11:48) and a 3-day `DAY` ladder. Here model time `t` is clock time in hours after midnight (`00:00`), with `pt1 = 6.3` (06:18), `pt2 = 11.8` (11:48), and `t_clock <- t - 24 * floor(t / 24)` so surges repeat cleanly over any number of days.
+* **Savic transit absorption:** Oral hydrocortisone transit absorption uses rxode2's built-in `transit(ntr, mtt, fdepot)` with `f(depot) <- 0`, which evaluates the exact gamma normalization `lgamma(ntr + 1)` rather than `FinalModel.mod`'s one-term Stirling approximation (`LNFAC = log(2.5066) + (NN + 0.5)*log(NN) - NN`). At `Ntr = 2.12`, the Stirling approximation differs by ~3.9% from exact `lgamma(3.12)`; `transit()` guarantees exact mass conservation (`dose * F`) and supports arbitrary multi-dose and zero-dose schedules without requiring external `TAD` or `DOSETRR` columns.
+* **Endogenous / IV dose guard:** Because `DOSE` enters `(DOSE / 5)^0.179` in `mtt`, records with `DOSE <= 0` default `dose_eff` to the 5 mg reference so `mtt` remains strictly positive and finite during endogenous-only or IV-bolus simulations.
+* **Study 1 ETA suppression:** `FinalModel.mod` turns off endogenous ACTH/cortisol ETAs for Study 1 (`IF(STUD.EQ.1)`), where no endogenous profiles were observed and DEX suppressed pulsatile secretion; this dataset-specific estimation guard is not carried into the general simulation model.
+* **CAH simulation:** Following Methods ("Simulations: CAH patients and healthy individuals"), mild and severe CAH are simulated by scaling `lemax` to 20% (`log(5400 * 0.2)`) or effectively 0% (`lemax = -50`) rather than introducing an unestimated disease covariate.
+* **Errata check:** PubMed and CrossRef were checked for published corrections or errata to DOI `10.1007/s10928-024-09934-7` as of 2026-12-18; none were found.

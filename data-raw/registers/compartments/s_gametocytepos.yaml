@@ -1,0 +1,18 @@
+names:
+- s_gametocytepos
+role: Probability that a treated malaria patient carries detectable circulating gametocytes,
+  in a two-state model of gametocyte carriage; dimensionless.
+source_aliases:
+- alias: I
+  note: '`I` -- Bousema 2010 Figure 1 (''gametocyte-positive individuals''); `I(t)`
+    is the expected prevalence.'
+  from: header
+example_models:
+- Bousema_2010_malaria_gametocyte_prevalence_kenya.R
+- Bousema_2010_malaria_gametocyte_prevalence_tanzania.R
+notes: Initialised as `GAMETOCYTE_POS_BASE`; gains `f * s_gametocyteneg` and loses
+  `r * s_gametocytepos` (1 / r = mean duration of gametocyte carriage). Distinct from
+  the covariate `GAMETOCYTE_POS_BASE` (an OBSERVED enrolment status) and from the
+  output `gametocyte_status`.
+gloss: 'canonical CTMM state: probability of being gametocyte-positive'
+section: Markov state-occupancy probabilities (`s_<state>` namespace)

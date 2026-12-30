@@ -1,0 +1,25 @@
+names:
+- DIS_TALL
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient whose disease subtype is T-cell acute lymphoblastic leukemia
+  (T-ALL), 0 = any other ALL / lymphoblastic-lymphoma subtype pooled in the source
+  analysis. Time-fixed per subject.
+reference_category: 0 (non-T-ALL; the complement group is paper-defined -- for Lin
+  2023 the reference pools B-cell ALL 74.1%, T-cell lymphoblastic lymphoma 9.6% and
+  B-cell lymphoblastic lymphoma 0.6%).
+example_models: Lin_2023_asparaginaseErwiniaRecombinant.R
+notes: 'The indicator is T-**ALL** specifically and NOT T-lineage generally: in the
+  founding model the 9.6% of patients with T-cell lymphoblastic *lymphoma* sit in
+  the reference group, because Lin 2023 screened primary disease (ALL vs LBL) and
+  disease subtype (B-cell vs T-cell) as separate covariates and retained only the
+  T-ALL cell of that cross-classification. Do not widen this name to "T-lineage" without
+  registering a separate canonical. Distinct from `DIS_ALL` (lineage-agnostic ALL
+  against a general non-ALL reference) and from `DIS_BCPALL` (B-cell precursor ALL
+  against a B-cell non-Hodgkin-lymphoma reference); the three are complementary rather
+  than interchangeable, and a source that resolves B- versus T-lineage within an all-ALL
+  cohort wants `DIS_TALL`. Scope: specific until a second ALL popPK model ratifies
+  the reference-category semantics.'
+gloss: canonical for T-cell acute lymphoblastic leukemia disease-subtype indicator
+section: Disease state (cross-population indicators)

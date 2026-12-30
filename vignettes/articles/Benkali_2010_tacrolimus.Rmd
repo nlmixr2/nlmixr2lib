@@ -57,8 +57,8 @@ The table below collects the entries in one place.
 | `lvc` (V1/F apparent central volume) | 486 L | Table II, whole-dataset column, V1/F row |
 | `lcl` (CL/F for CYP3A5 nonexpressers, theta1) | 19 L/h | Table II, whole-dataset column, CL/F theta1 row |
 | `e_cyp3a5_expr_cl` (multiplier 1 + theta2) | 2.15 | Table II, whole-dataset column, CL/F theta2 row (theta2 = 1.15) |
-| `lkcp` (k56 central -> peripheral rate constant) | 0.09 1/h | Table II, whole-dataset column, k56 row |
-| `lkpc` (k65 peripheral -> central rate constant) | 0.13 1/h | Table II, whole-dataset column, k65 row |
+| `lk12` (k56 central -> peripheral rate constant) | 0.09 1/h | Table II, whole-dataset column, k56 row |
+| `lk21` (k65 peripheral -> central rate constant) | 0.13 1/h | Table II, whole-dataset column, k65 row |
 | IIV ktr  (omega^2 = log(1 + 0.52^2) = 0.2393) | 52% CV | Table II, whole-dataset IIV column, ktr row |
 | IIV V1/F (omega^2 = log(1 + 0.53^2) = 0.2476) | 53% CV | Table II, whole-dataset IIV column, V1/F row |
 | IIV CL/F (omega^2 = log(1 + 0.35^2) = 0.1156) | 35% CV | Table II, whole-dataset IIV column, CL/F row |
@@ -291,7 +291,7 @@ and Discussion).
   reference but are not separately parameterised. This is a documented
   deviation from the canonical `lq` / `lvp` ini() naming used elsewhere in
   nlmixr2lib; it follows the precedent set by `Kovalenko_2020_dupilumab`,
-  which similarly carries `lkcp` / `Mpc` instead of `lq` / `lvp` because the
+  which similarly carries `lk12` / `Mpc` instead of `lq` / `lvp` because the
   published model uses rate-constant parameterisation.
 - **Erlang chain implemented as depot + transit1 + transit2.** Benkali 2010
   identifies n = 3 transit compartments (Methods and Table II); the

@@ -1,0 +1,27 @@
+names:
+- OPIOID_WEAK_ONLY
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject's baseline maintenance opioid regimen consisted of weak
+  opioids only (e.g. codeine, tramadol, hydrocodone-class agents as classified by
+  the source study); 0 = the regimen included a strong opioid, alone or together with
+  weak opioids. Time-fixed per subject (baseline).
+reference_category: 0 (strong opioid, or weak plus strong opioids, at baseline).
+source_aliases:
+- alias: BOPWK
+  note: '`BOPWK` -- Al-Huniti 2016 control-stream variable, set to 1 when the baseline
+    opioid type by potency `BOTP` equals 1 (weak); `BOTP` 2 (strong) and 3 (weak +
+    strong) give 0.'
+  from: bullet
+example_models: AlHuniti_2016_naloxegol_sbm.R
+notes: A property of the patient's background opioid therapy, used in opioid-induced-constipation
+  trials of peripherally acting mu-opioid antagonists, where the background opioid's
+  potency sets how much constipation the antagonist can reverse. Distinct from `CONMED_OPIOID`
+  (any concomitant mu-opioid, used as a co-medication flag on another drug's PK) and
+  from `OPIOID_PATIENT_TYPE` (opioid-naive versus chronic user). Al-Huniti 2016 notes
+  that potency and morphine-equivalent dose are strongly correlated (median 132.5
+  versus 45.0 mg/day morphine equivalents for strong versus weak), so the indicator
+  also proxies a low background opioid dose.
+gloss: canonical for weak-opioid-only baseline maintenance opioid regimen indicator
+section: Concomitant / prior medication

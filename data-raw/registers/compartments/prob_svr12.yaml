@@ -1,0 +1,17 @@
+names:
+- prob_svr12
+role: 'Probability (0..1) that a patient treated for chronic hepatitis C achieves
+  sustained virologic response 12 weeks after the end of treatment (SVR12: HCV RNA
+  below the assay limit of quantification at post-treatment week 12), in a static
+  landmark exposure-response logistic model.'
+example_models: Ueno_2018_daclatasvir_asunaprevir_svr12.R
+notes: 'A probability output in `[0, 1]`, following the `prob_<endpoint>` shape. The
+  post-treatment week is load-bearing and is what the name pins: SVR4 and SVR24 are
+  distinct, historically used endpoints (SVR24 was the regulatory standard of the
+  interferon era), and a model fitted to either should register a sibling (`prob_svr24`,
+  ...) rather than overload this one. The interferon-era SVR models `Riggs_2012_albinterferon_svr_gt1.R`
+  / `_svr_gt23.R` predate this canonical and expose their probability under their
+  own names.'
+gloss: canonical hepatitis C sustained-virologic-response-at-post-treatment-week-12
+  probability output
+section: Paper-specific PD-endpoint output states

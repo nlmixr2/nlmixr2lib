@@ -1,0 +1,20 @@
+names:
+- CONMED_TDF
+type: binary
+scope: specific
+units: (binary)
+description: Concomitant tenofovir disoproxil fumarate (TDF) indicator
+reference_category: 0 (no concomitant TDF)
+source_aliases:
+- alias: TDF
+  note: '`TDF` -- source spelling in `Foissac_2011_atazanavir.R`; no value transformation.'
+  from: bullet
+example_models: Foissac_2011_atazanavir.R
+notes: '1 = subject receives concomitant TDF (typically 300 mg q.d.) as part of the
+  NRTI backbone of the antiretroviral regimen; 0 = no TDF. 21 of the 39 ATV/r-treated
+  children also received TDF (Foissac 2011 Results, Demographic data). TDF increases
+  ATV/r apparent oral clearance by 25%: CL/F = exp(lcl) * (1 + e_tdf_cl * CONMED_TDF)
+  * (WT/70)^0.75. With TDF (and RTV), CL/F is multiplied by 1.25 (giving 8.9 L/h at
+  70 kg per Table 2 footnote).'
+gloss: canonical for concomitant tenofovir disoproxil fumarate indicator
+section: Pregnancy / hormonal status

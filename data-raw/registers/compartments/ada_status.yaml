@@ -1,0 +1,18 @@
+names:
+- ada_status
+role: 'Observed ADA status as a binary rxode2 endpoint, `ada_status ~ c(p0_ada)`:
+  category 1 = ADA-negative, 2 = ADA-positive; the likelihood is Bernoulli on the
+  model probability of ADA positivity.'
+source_aliases:
+- alias: p1
+  note: '`ADA+ / ADA-` observations (van der Walt 2025, likelihood `p1` / `p0`).'
+  from: header
+- alias: p0
+  note: '`ADA+ / ADA-` observations (van der Walt 2025, likelihood `p1` / `p0`).'
+  from: header
+example_models: vanderWalt_2025_avelumab.R
+notes: A categorical OUTPUT. The covariate `ADA_POS` is the same quantity used as
+  an input column; an ADA titer or concentration endpoint is continuous and needs
+  its own name.
+gloss: canonical binary anti-drug-antibody status output
+section: Markov state-occupancy probabilities (`s_<state>` namespace)

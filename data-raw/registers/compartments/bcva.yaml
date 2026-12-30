@@ -1,0 +1,6 @@
+names:
+- bcva
+role: Best-corrected visual acuity PD output (ophthalmology).
+example_models: Mulyukov_2018_ranibizumab.R
+gloss: canonical best-corrected visual acuity
+section: Paper-specific PD-endpoint output states

@@ -1,0 +1,25 @@
+names:
+- DOSE_SELENITE_UG
+type: continuous
+scope: specific
+units: ug
+description: Amount of oral sodium selenite given at the current administration, in
+  ug (tablets of 5.5 mg). Carried as a covariate because the relative bioavailability
+  depends on the dose level; the same value is also given as `amt` on the dosing record.
+source_aliases:
+- alias: DOSE
+  note: '`DOSE` -- Jayachandran 2021 Table 1 footnote ''F = -0.229 x ln(DOSE) + 3.02'';
+    studied levels 5.5, 11, 16.5, 33 and 49.5 mg. The ug unit is inferred from the
+    paper''s own per-dose F values (1.0, 0.9, 0.8, 0.6, 0.5), which the formula reproduces
+    only with the dose in ug.'
+  from: bullet
+example_models: Jayachandran_2021_selenite.R
+notes: 'Reference: enters as `F = 3.02 - 0.229 x ln(DOSE_SELENITE_UG)` in `Jayachandran_2021_selenite.R`,
+  which gives F close to 1 at 5.5 mg, the paper''s reference dose. Follows the `DOSE_<DRUG>_<UNITS>`
+  auto-approve family (siblings [[DOSE_REVEFENACIN_UG]], [[DOSE_EE_UG]]). The paper
+  states doses as mg of sodium selenite and does not convert them to elemental selenium,
+  while the observations are plasma selenium; the apparent CL/F and V/F absorb any
+  salt-to-selenium factor, so give `amt` in the paper''s dose unit, not converted.'
+gloss: canonical for the amount of oral sodium selenite in the current administration
+  in ug
+section: Drug exposure metrics

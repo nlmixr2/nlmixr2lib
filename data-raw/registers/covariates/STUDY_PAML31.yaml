@@ -1,0 +1,24 @@
+names:
+- STUDY_PAML31
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the PAML-31-1 phage study arm; 0 = the Luz24 or OMKO1 arms, which
+  share one typical value. Time-fixed per subject. Selects the covariate-adjusted
+  active surface clearance in the Echterhof 2026 phage PBPK.
+reference_category: 0 (Luz24 and OMKO1 pooled), which carries the structural typical
+  value `CL_Active`.
+example_models:
+- Echterhof_2026_phage_mouse_pbpk.R
+- Echterhof_2026_phage_rat_pbpk.R
+- Echterhof_2026_phage_human_pbpk.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family. **Encoding caveat:**
+  Echterhof 2026 Table 1 reports the covariate coefficient `theta_PAML31 = -1.94`
+  alongside both an unadjusted `CL_Active` (1.29e-2 L/h/kg) and a covariate-adjusted
+  `CL_Active,PAML` (1.34e-3 L/h/kg), and no standard transform connects the three
+  (`exp(-1.94) = 1.85e-3`, and the two tabulated clearances are 9.63-fold apart while
+  the prose claims 10.7-fold). The founding models therefore switch DIRECTLY between
+  the two tabulated clearances and never evaluate `theta`; a future extraction that
+  recovers a coherent coefficient should record the resolution here.
+gloss: canonical for the PAML-31-1 bacteriophage study-arm indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

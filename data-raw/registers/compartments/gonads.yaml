@@ -1,0 +1,20 @@
+names:
+- gonads
+role: 'Cellular (tissue) compartment of the lumped uterus + ovaries estrogen-target
+  organ in whole-body PBPK models of women. In the founding example it is permeability-limited:
+  a vascular sub-compartment `vp_gonads` exchanges with this cellular state through
+  first-order uptake and efflux rate constants, and the cellular state carries the
+  endogenous estradiol biosynthesis input and estrogen-receptor binding (`target_er_gonads`
+  / `complex_er_gonads`).'
+example_models:
+- Sier_2017_estradiol_pbpk.R
+- Sier_2017_estradiol_liverode_pbpk.R
+notes: 'Use this for the FEMALE (or sex-unspecified lumped) gonadal / reproductive-tract
+  compartment. The male gonad organ has its own canonical `testes`, which is a perfusion-limited
+  whole-organ state; do not reuse `testes` for an ovary / uterus compartment or vice
+  versa. The paper''s lumped label is kept (rather than `uterus`) because the compartment
+  explicitly includes the ovaries and stands for estradiol target tissue generally;
+  record the membership in the model `description`. Like `testes`, it is not splanchnic:
+  its venous outflow returns to `venous` blood.'
+gloss: canonical bare female-gonad / estrogen-target tissue compartment
+section: Paper-specific PD-endpoint output states

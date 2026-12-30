@@ -1,0 +1,14 @@
+names:
+- antiFXa
+role: Anti-factor Xa chromogenic activity PD output for heparins and direct factor
+  Xa inhibitors, in IU/mL (heparin-calibrated) or drug-equivalent ng/mL (drug-calibrated).
+  Carried as an algebraic observable in direct-effect models.
+example_models:
+- Zou_2025_edoxaban.R
+- Merali_2023_apixaban.R
+notes: '**Mixed case is deliberate**, as for `antiFIIa`: `FXa` is the published notation
+  for activated factor X. Sibling of `antiFIIa`. A model must state which calibrator
+  its unit refers to, because heparin-calibrated IU/mL and drug-calibrated ng/mL readings
+  of the same sample are not interchangeable. Founding example: `Zou_2025_edoxaban.R`.'
+gloss: canonical anti-factor Xa activity
+section: Standard clinical PD-output biomarkers

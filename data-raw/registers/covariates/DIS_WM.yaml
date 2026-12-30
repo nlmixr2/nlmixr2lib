@@ -1,0 +1,16 @@
+names:
+- DIS_WM
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient with Waldenstrom's macroglobulinemia (WM), 0 = non-WM subject.
+  Time-fixed per subject. WM is a rare indolent B-cell lymphoma / IgM-secreting lymphoplasmacytic
+  disorder that is sometimes pooled with other B-cell malignancies in oncology popPK
+  analyses.
+reference_category: 0 (non-WM; the complement group is paper-defined -- for Kemal
+  2026 the reference is CLL/SLL, alongside the parallel `DIS_BCELLNHL` and `DIS_OTHER_HEME`
+  indicators).
+example_models: Kemal_2026_nemtabrutinib.R
+notes: 'Scope: specific because the complement reference category is paper-defined.'
+gloss: canonical for Waldenstrom's macroglobulinemia disease-state indicator
+section: Disease state (cross-population indicators)

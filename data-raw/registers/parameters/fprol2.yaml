@@ -1,0 +1,26 @@
+names:
+- fprol2
+type: bare-pk
+role: Dimensionless fraction, in (0, 1), of the baseline proliferating marrow pool
+  of a modified Friberg myelosuppression model allocated to the second proliferating
+  sub-pool `prol2`; the first sub-pool `prol1` receives `1 - fprol2`. Used in the
+  compartment initial conditions (`prol2(0) <- rbase * fprol2`, `prol1(0) <- rbase
+  * (1 - fprol2)`) when the proliferating pool is split into two parallel sub-pools
+  of different drug sensitivity. Member of the process-fraction family (`fdepot`,
+  `ffo`, `frel`).
+source_aliases:
+- alias: TRATIO
+  note: '`TRATIO`, `RATIO` -- Fukae 2024 Table 2 (''Proliferation pool ratio'') and
+    Data S1 NONMEM. The control stream parameterises it through a logit (`TVLGT =
+    LOG(THETA(5)/(1 - THETA(5)))`, `RATIO = 1/(1 + EXP(-LGT))`) with no IIV, so the
+    round-trip reduces exactly to the bare fraction `THETA(5)`.'
+  from: bullet
+example_models: Fukae_2024_valemetostat.R
+notes: Ratified by the maintainers 2026-12-24 alongside the Fukae 2024 valemetostat
+  platelet extraction (PMC11494923). Follows the `f<thing>` fraction-family convention
+  rather than keeping the paper's `ratio` wording. No IIV in the founding example;
+  carried as a bare estimated structural value, not `fixed()`. Should a future two-pool
+  Friberg model put a logit-scale random effect on the fraction, add `logitfprol2`
+  with `fprol2 <- expit(logitfprol2)` in `model()`, mirroring `logitfrel`.
+gloss: canonical bare Friberg proliferating-pool partition fraction
+section: Bare structural PK parameters

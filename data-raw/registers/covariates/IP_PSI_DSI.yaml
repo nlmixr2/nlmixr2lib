@@ -1,0 +1,20 @@
+names:
+- IP_PSI_DSI
+type: continuous
+scope: specific
+units: h
+description: Individual inflection-point time (h) at which the sigmoid step function
+  governing tablet movement from the proximal small intestine to the distal small
+  intestine equals 0.5. Not fed / fasted stratified in the Henin 2012 GITT framework.
+  Sampled per subject as `IP_PSI_DSI = MRT_psi * exp(eta)` with MRT_psi = 1.17 h,
+  VRT_psi = 1.37 h^2 (CV 50%) per Table II.
+example_models:
+- Henin_2012_felodipine.R
+- Henin_2012_diclofenac.R
+notes: 'Reference: NULL -- continuous per-subject residence time. Specific scope.
+  Time-zero-referenced: IP_PSI_DSI is the absolute clock time (relative to dose administration)
+  at which the sigmoid switch crosses 0.5. The effective PSI residence time is IP_PSI_DSI
+  - IP_APSI.'
+gloss: canonical for tablet-transit inflection-point time from proximal to distal
+  small intestine
+section: Receptor-binding ligand selection and pharmacological-chain inputs

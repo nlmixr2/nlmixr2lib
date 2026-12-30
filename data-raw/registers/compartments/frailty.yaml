@@ -1,0 +1,13 @@
+names:
+- frailty
+role: Frailty index in the deficit-accumulation sense, driven up by `damage` and down
+  by `repair`.
+source_aliases:
+- alias: FRA
+  note: '`FRA` -- Goryanin 2026 SBML species ''Frailty index (a.u.)''.'
+  from: bullet
+example_models: Goryanin_2026_semaglutide_aging_qsp.R
+notes: Arbitrary units in the founding model, not the 0-1 Rockwood deficit fraction;
+  a model on that scale should say so in its `units`.
+gloss: canonical frailty-index aging state
+section: Semaglutide response and aging-layer QSP states (Goryanin 2026)

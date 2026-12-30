@@ -106,7 +106,7 @@ Kandala_2022_covid19Vaccine_calibrated_mbma <- function() {
   # matrix rather than through model-level variability.
   # ==========================================================================
   ini({
-    vlmax <- 4.86
+    log10_viral_load_max <- 4.86
     label("Maximum log10 post-challenge peak viral load from the RM MBMA; VLmax (log10 copies)")  # Kandala 2022 Table 2, row 'VLmax': 4.86
 
     hill <- 4.14
@@ -144,7 +144,7 @@ Kandala_2022_covid19Vaccine_calibrated_mbma <- function() {
     # Equations 3 and 1, BAL/lung IT50).
     # ======================================================================
     suppr <- sn_cal_log2^hill / (sn_cal_log2^hill + it50^hill)
-    vl <- vlmax * exp(log(vlmin / vlmax) * suppr)
+    vl <- log10_viral_load_max * exp(log(vlmin / log10_viral_load_max) * suppr)
 
     # ======================================================================
     # Linear VL-to-incidence-rate mapping with IRmin = 0, IRmax = 1 (Kandala
@@ -152,7 +152,7 @@ Kandala_2022_covid19Vaccine_calibrated_mbma <- function() {
     # has baseline SN near the LLOD so IR_placebo approaches IRmax = 1
     # (Equation 6).
     # ======================================================================
-    ir <- (vl - vlmin) / (vlmax - vlmin)
+    ir <- (vl - vlmin) / (log10_viral_load_max - vlmin)
     ve <- 100 * (1 - ir)
 
     ve ~ add(addSd)

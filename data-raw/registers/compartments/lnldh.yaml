@@ -1,0 +1,18 @@
+names:
+- lnldh
+- lnmelanoma_inhibitory_activity
+- lns100b
+role: Natural logarithm of a serum tumour-marker state (`ldh` in U/L, `melanoma_inhibitory_activity`
+  and `s100b` in ng/mL), used as the observation when the source fitted the log-transformed
+  marker. Algebraic outputs (`lnldh <- log(ldh)`); the residual error is specified
+  on this log value.
+example_models:
+- IrurzunArana_2020_interferon_alfa_2b_ldh_os.R
+- IrurzunArana_2020_interferon_alfa_2b_mia.R
+- IrurzunArana_2020_interferon_alfa_2b_s100b.R
+notes: 'Members of the `ln<analyte>` family started by `lnalt`: the `ln` prefix is
+  followed by the registered name of the state being log-transformed. Use the untransformed
+  state (`ldh`) as the output instead when the source fitted the marker on its natural
+  scale, with `lnorm()` error if that error is exponential.'
+gloss: canonical natural-logarithm serum tumour-marker outputs
+section: Standard clinical PD-output biomarkers

@@ -1,0 +1,46 @@
+names:
+- FEV1_BL
+type: continuous
+scope: specific
+units: L
+description: 'The patient''s own pre-treatment (baseline) absolute forced expiratory
+  volume in 1 second, in litres, supplied as an input covariate column to a model
+  whose *output state* is also FEV1. Semantically identical to the [[FEV1]] covariate
+  -- same measurement, same units, same time-fixed per-subject shape -- and differing
+  only in that the bare name is unavailable because `FEV1` is simultaneously a registered
+  output-state canonical (`inst/references/compartment-names.md`). Airways-disease
+  longitudinal and landmark PD models routinely scale or offset their predicted FEV1
+  by the patient''s own baseline, so this collision is structural rather than incidental.
+  Record which spirometric manoeuvre the baseline came from (pre- or post-bronchodilator,
+  trough or peak) in `covariateData[[FEV1_BL]]$notes`; the two are not interconvertible
+  without a reversibility assumption. Units: absolute volume.'
+source_aliases:
+- alias: FEVB
+  note: '`FEVB` / `FEV1baseline` -- paper notation for the *fitted baseline parameter*
+    of the same endpoint rather than an input column; when a source estimates the
+    baseline it is a model parameter (`lrbase`), NOT this covariate. `Jin_2025_benralizumab_fev1.R`
+    and `Zhang_2025_dupilumab_fev1.R` both take that route and carry their baseline
+    FEV1 in `covariatesDataExcluded`.'
+  from: bullet
+example_models: Ambery_2015_batefenterol_fev1.R
+notes: 'Reference: entered normalised to a population central value in the founding
+  model, `CON * (FEV1_BL / 1.31)` multiplying the zero-dose intercept. Reference values
+  observed: 1.31 L (Ambery 2015, the Table 1 mean of the n = 347 PD analysis set,
+  substituted for the unreported median that Eq. 2 actually normalises by). Linear-deviation
+  and power forms are equally admissible; the functional form is per-paper and is
+  not a property of this column. Use this name, not the bare [[FEV1]] covariate, whenever
+  the model''s observation variable is the `FEV1` output state; use bare [[FEV1]]
+  when baseline FEV1 is a covariate on something else (`Tortorici_2017_a1pi.R` puts
+  it on a lung-density decline rate). Distinct from [[FEV1_PCTPRED]], which is the
+  same measurement divided by a reference-equation predicted value and is therefore
+  dimensionless and not interconvertible without that equation, and from [[FEV1_PBD_ANCHOR]],
+  which addresses a different problem (studies whose absolute FEV1 had to be reconstructed
+  from a post-bronchodilator baseline plus a change from baseline). A baseline-suffix
+  member of the established `<MEASURE>_BL` family ([[QTC_BL]], [[MEAN_ARTERIAL_PRESSURE_BL]],
+  [[SBP_BL]], [[HR_BL]], [[DBP_BL]], [[HGB_BL]], [[OFFTIME_BL]], [[BMD_BL]], [[INS_BL]]),
+  every one of which exists for the same reason: the baseline of a measurement that
+  the model also predicts. Scope: specific until a second airways model ratifies the
+  semantics; promote to general at that point.'
+gloss: canonical for the patient's own baseline FEV1 supplied as a covariate to a
+  model whose output is FEV1
+section: Pulmonary / lung-disease biomarkers

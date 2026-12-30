@@ -1,0 +1,8 @@
+names:
+- ftctp
+role: Emtricitabine triphosphate active intracellular metabolite suffix.
+example_models:
+- Chen_2016_tenofovir_emtricitabine.R
+- Leung_2023_emtricitabine.R
+gloss: canonical emtricitabine triphosphate suffix
+section: Per-paper additions (2026-05-28 naming audit)

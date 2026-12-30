@@ -1,0 +1,24 @@
+names:
+- STUDY_PRT018
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in the phase 2 dose-ranging safety trial PRT018
+  (Weitz et al. 2010, Thromb Haemost 104:633-641; edoxaban 30 or 60 mg QD or BID vs
+  warfarin over 3 months in patients with nonvalvular atrial fibrillation); 0 = subject
+  from another study in the pooled analysis (phase 1 healthy-volunteer studies or
+  other phase 2 patient studies J03, J05, C-J225, C-J226). Subject-level (study-fixed)
+  binary indicator.
+reference_category: 0 (non-PRT018 studies; paired with `DIS_HEALTHY` in `Song_2014_edoxaban.R`
+  to separate the three residual-error strata).
+source_aliases:
+- alias: I2
+  note: '`I2`, `patient study (018)` -- Song 2014 Methods (p. 911-912) and Table 2
+    footnote.'
+  from: bullet
+example_models: Song_2014_edoxaban.R
+notes: Member of the auto-approved `STUDY_<id>` family. Supplies the `prt018` study
+  stratum level for `expSd_Cc_prt018`.
+gloss: canonical for the PRT018 phase 2 edoxaban nonvalvular atrial fibrillation study
+  indicator
+section: Formulation / assay / study

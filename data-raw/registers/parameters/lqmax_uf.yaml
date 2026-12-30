@@ -1,0 +1,13 @@
+names:
+- lqmax_uf
+- qmax_uf
+type: log-transformed-pk
+role: Peak of a transient back-flow of creatinine (or drug) from the renal tubules
+  to plasma, relative to the urine flow (unitless), in a Gaussian back-flow `q_uf
+  <- qmax_uf * exp(-k_backflow^2 / 2 * (PNA - pnap)^2)` that raises serum creatinine
+  by the factor `1 + q_uf`.
+example_models: Krzyzanski_2023_creatinine.R
+notes: Ratified 2026-12-10. `uf` abbreviates the urine flow, registered on its own
+  as `q_urine`.
+gloss: canonical log-transformed peak tubular back-flow relative to urine flow
+section: Bare structural PK parameters

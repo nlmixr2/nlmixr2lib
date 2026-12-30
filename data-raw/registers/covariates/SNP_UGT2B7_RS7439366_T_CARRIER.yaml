@@ -1,0 +1,19 @@
+names:
+- SNP_UGT2B7_RS7439366_T_CARRIER
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary indicator for carriage of the T allele at *UGT2B7* c.802C>T (rs7439366,
+  His268Tyr, the UGT2B7*2 allele): 1 = subject carries at least one T allele (CT or
+  TT); 0 = CC. Time-fixed per subject (germline genotype).'
+reference_category: 0 (CC genotype).
+source_aliases:
+- alias: UGT2B7
+  note: '`UGT2B7` -- Kim 2019 Table 2 row `UGT2B7 on k59` ("UGT2B7 rs7439366 T carrier").'
+  from: bullet
+example_models: Kim_2019_tacrolimus.R
+notes: Dominant (carrier) encoding. Kim 2019 writes the SNP as 802T>C in its Results
+  and as 802C>T in its Methods and Discussion, but both places compare T carriers
+  against CC homozygotes, so the column names the T allele explicitly.
+gloss: canonical for UGT2B7 802C>T (rs7439366, H268Y) T-allele carrier indicator
+section: Pharmacogenomic SNPs

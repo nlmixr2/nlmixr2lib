@@ -1,0 +1,19 @@
+names:
+- DIS_AD_MCI
+type: binary
+scope: general
+units: (binary)
+description: 1 = baseline clinical diagnosis of mild cognitive impairment (MCI) recorded
+  without an early / late qualifier; 0 = otherwise. Time-fixed per subject. See `DIS_AD_LMCI`
+  for the family encoding.
+reference_category: 0; family reference level EMCI.
+source_aliases:
+- alias: bDIAG
+  note: '`bDIAG` / `DIAG` (Monolix categorical baseline-diagnosis covariate): derive
+    `DIS_AD_MCI = as.integer(bDIAG == "MCI")`.'
+  from: bullet
+example_models: Cao_2026_lecanemab.R
+notes: See `DIS_AD_LMCI`.
+gloss: canonical for baseline mild-cognitive-impairment stage indicator on the Alzheimer's
+  disease continuum
+section: Disease state (cross-population indicators)

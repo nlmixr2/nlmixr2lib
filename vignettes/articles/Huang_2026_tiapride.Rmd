@@ -514,7 +514,7 @@ wired correctly.
 vmax_tv <- exp(theta[["lvmax_saliva"]])
 km_tv   <- exp(theta[["lkm_saliva"]])
 k30_tv  <- exp(theta[["lkel_saliva"]])
-vsal_tv <- exp(theta[["lvsaliva"]])
+vsal_tv <- exp(theta[["lv_saliva"]])
 
 c(Vmax_mg_per_h = vmax_tv, Km_ng_per_mL = 1000 * km_tv,
   K30_per_h = k30_tv, saliva_half_life_min = 60 * log(2) / k30_tv,

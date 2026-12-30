@@ -1,0 +1,13 @@
+names:
+- amp_tpr_ratio
+- lhrsv
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  amp_tpr_ratio: ratio of total-peripheral-resistance to heart-rate circadian amplitudes.
+  lhrsv: log-transformed direct coupling constant of heart rate on stroke volume.
+example_models:
+- Fu_2023_cardiovascular_qsp.R
+- Snelder_2014_cardiovascular_rat.R
+gloss: canonical parameters shared by the Fu 2023 and Snelder 2014 models
+section: Parameters shared within one model lineage

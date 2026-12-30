@@ -1,0 +1,22 @@
+names:
+- k_cns_csf
+- k_csf_cns
+type: bare-pk
+role: ONE first-order rate constant (1 / time) applied to both brain-to-CSF and spinal-cord-to-CSF
+  transfer (`k_cns_csf`), and ONE applied to both CSF-to-brain and CSF-to-spinal-cord
+  transfer (`k_csf_cns`), for a model whose source estimates the two tissue legs jointly.
+  `cns` is a parameter token meaning brain and spinal-cord tissue together; it is
+  not a compartment. Because each leg is first order on its own donor, `d/dt(csf)`
+  gains `k_cns_csf * (brain + spinal_cord)` and loses `2 * k_csf_cns * csf`. The log-transformed
+  `lk_cns_csf` / `lk_csf_cns` forms are used in `ini`.
+example_models:
+- Chiang_2024_ondansetron_male_rat.R
+- Chiang_2024_ondansetron_female_rat.R
+notes: Ratified by the maintainers 2026-11-10 (PMC11263240), in preference to brain-named
+  constants with spinal-cord aliases, so the name records that the source estimated
+  a single shared value. The `cns` token follows `lvcns` (`Luu_2017_nusinersen.R`).
+  A model that estimates separate brain and spinal-cord legs uses `k_brain_csf` /
+  `k_csf_brain` and `k_spinal_cord_csf` / `k_csf_spinal_cord` instead.
+gloss: canonical bare CNS-tissue-to-CSF and CSF-to-CNS-tissue rate constants shared
+  by brain and spinal cord
+section: Bare structural PK parameters

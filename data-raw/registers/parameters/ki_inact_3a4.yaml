@@ -1,0 +1,10 @@
+names:
+- ki_inact_3a4
+type: paper-named-param
+role: Concentration at half-maximal CYP3A4 inactivation rate.
+example_models:
+- He_2021_schisandrinA_cyp3a.R
+- He_2022_schizandrolA_cyp3a.R
+- Pouzin_2023_tusamitamab.R
+gloss: canonical concentration at half-maximal CYP3A4 inactivation rate
+section: Paper-named mechanistic parameters

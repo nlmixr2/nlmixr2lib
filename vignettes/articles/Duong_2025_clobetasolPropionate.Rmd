@@ -185,14 +185,14 @@ trace_tab <- tibble::tribble(
   ~Parameter,    ~Value,      ~Source,
   "lvc",         "163.8 L",   "Table 6 'Vss (L/kg)' 2.34; 2.34 L/kg * 70 kg (matches the 164 L Study A Vss in Methods)",
   "lcl_renal",   "0.12 L/h",  "Table 6 'CLR (L/h)' 0.12; abstract and Table 7 (observed CLR 0.12 L/h)",
-  "lcl_nonren",  "26.88 L/h", "Table 6 'CLIV (L/h)' 27, minus the 0.12 L/h renal arm",
+  "lcl_nonrenal",  "26.88 L/h", "Table 6 'CLIV (L/h)' 27, minus the 0.12 L/h renal arm",
   "propSd",      "0 (fixed)", "No residual-error model is reported anywhere in the source"
 )
 knitr::kable(trace_tab, caption = "Source trace for every fixed parameter.")
 ```
 
 The model equations are the standard one-compartment intravenous system
-(`d/dt(central) = -kel * central`, `kel = cl / vc`, `cl = cl_renal + cl_nonren`,
+(`d/dt(central) = -kel * central`, `kel = cl / vc`, `cl = cl_renal + cl_nonrenal`,
 `Cc = 1000 * central / vc`) with no nonstandard terms. The `1000` converts
 mg/L to the ng/mL used in Figure 2 and Table 7.
 
@@ -201,7 +201,7 @@ theta <- ui$theta
 stopifnot(
   isTRUE(all.equal(exp(theta[["lvc"]]), 2.34 * 70, tolerance = 1e-8)),
   isTRUE(all.equal(exp(theta[["lcl_renal"]]), 0.12, tolerance = 1e-8)),
-  isTRUE(all.equal(exp(theta[["lcl_renal"]]) + exp(theta[["lcl_nonren"]]),
+  isTRUE(all.equal(exp(theta[["lcl_renal"]]) + exp(theta[["lcl_nonrenal"]]),
                    27, tolerance = 1e-8)),
   # The volume at 70 kg reproduces the 164 L Study A Vss the Kp scalar was
   # optimised to.
@@ -350,7 +350,7 @@ get_nca <- function(p) {
 }
 
 vc_mod <- exp(theta[["lvc"]])
-cl_mod <- exp(theta[["lcl_renal"]]) + exp(theta[["lcl_nonren"]])
+cl_mod <- exp(theta[["lcl_renal"]]) + exp(theta[["lcl_nonrenal"]])
 
 gate <- tibble::tibble(
   Quantity = c("AUC0-inf (ng*h/mL)", "AUC0-30h (ng*h/mL)", "t1/2 (h)"),

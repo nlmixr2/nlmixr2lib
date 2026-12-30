@@ -25,6 +25,11 @@ library(ggplot2)
 * Citation: `r rxode2::rxode2(readModelDb("Kawuma_2023_tenofovir"))$reference`
 * Description: `r rxode2::rxode2(readModelDb("Kawuma_2023_tenofovir"))$description`
 * Article: <https://doi.org/10.1002/psp4.12955>
+* Conference abstract: Kawuma AN, Wasmann RE, Sinxadi P, Sokhela SM, Chandiwana
+  N, Venter WDF, Wiesner L, Maartens G, Denti P. Population pharmacokinetics of
+  tenofovir given as either tenofovir disoproxil fumarate (TDF) or tenofovir
+  alafenamide (TAF). PAGE 30 (2022) Abstr 10031.
+  <https://www.page-meeting.org/?abstract=10031>
 
 Tenofovir disoproxil fumarate (TDF) and tenofovir alafenamide (TAF) are both
 prodrugs of tenofovir. TDF converts to tenofovir largely in plasma, whereas TAF

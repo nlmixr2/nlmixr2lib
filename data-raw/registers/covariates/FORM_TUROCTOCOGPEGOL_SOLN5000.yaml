@@ -1,0 +1,23 @@
+names:
+- FORM_TUROCTOCOGPEGOL_SOLN5000
+type: binary
+scope: specific
+units: (binary)
+description: Turoctocog alfa pegol (N8-GP) subcutaneous dosing-solution strength indicator.
+  1 = the subcutaneous dose was given from the 5000 IU/mL solution (injected volume
+  0.02 mL/kg for 100 IU/kg); 0 = given from the 500 IU/mL solution (0.2 mL/kg). Per-dose-record
+  indicator; set to 0 on intravenous records. As with `FORM_VOSO_SOLN02` and `FORM_ROPI_SOLN05`,
+  the contrast is between concentrations of the same injectable product at a constant
+  administered amount, so it belongs to the `FORM_<drug>_<formulation>` drug-specific
+  branch of the `FORM_*` family; the source frames it as an injected-volume effect.
+reference_category: 0 (the 500 IU/mL solution injected at 0.2 mL/kg).
+example_models: Rode_2018_turoctocogAlfaPegol_cyno.R
+notes: Specific scope because the strengths are tied to the N8-GP preclinical formulations.
+  The token drops the units, so `SOLN5000` is 5000 IU/mL; a future model that needs
+  the 500 IU/mL solution as an explicit indicator rather than the reference should
+  register `FORM_TUROCTOCOGPEGOL_SOLN500`. The human prediction model of the same
+  paper (`Rode_2018_turoctocogAlfaPegol_human.R`) carries only the reference-formulation
+  bioavailability and does not use this column.
+gloss: canonical for the 5000 IU/mL turoctocog alfa pegol subcutaneous dosing-solution
+  indicator
+section: Formulation / assay / study

@@ -1,0 +1,23 @@
+names:
+- STUDY_AZTAVI_PHASE2
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the observation belongs to the Phase 2 stratum of the Xie 2025 pooled
+  aztreonam-avibactam popPK analysis; 0 = otherwise. One of a trio (`STUDY_AZTAVI_PHASE2`,
+  `STUDY_AZTAVI_PHASE3`, `STUDY_AZTAVI_PHASE23`); all three 0 selects the Phase 1
+  stratum, which is the reference. Used to switch the AZTREONAM proportional residual-error
+  magnitude between study strata; avibactam residual variability is not stratified.
+reference_category: 0 with `STUDY_AZTAVI_PHASE3` and `STUDY_AZTAVI_PHASE23` also 0
+  (Phase 1 stratum).
+example_models: Xie_2025_aztreonam_avibactam.R
+notes: Specific scope because the contrast is tied to the Xie 2025 aztreonam-avibactam
+  pooled analysis. Member of the `STUDY_<DRUG>_PHASE<N>` family alongside `STUDY_SULDUR_PHASE2`
+  / `STUDY_SULDUR_PHASE3` (Cammarata 2024), `STUDY_POSA_PHASE3` (van Iersel 2018),
+  `STUDY_ASP8232_PHASE2` (Snelder 2020), `STUDY_NIPOCALIMAB_PHASE1` (Valenzuela 2025)
+  and `STUDY_FARLETUZUMAB_PHASE2` (Farrell 2012). This is the first member needing
+  a TRIO of indicators, because Xie 2025 Table S3 reports four aztreonam proportional
+  magnitudes; keep the separate columns rather than an integer `PHASE` column so the
+  reference stratum stays explicit.
+gloss: canonical for Xie 2025 aztreonam-avibactam phase 2 residual-error stratum indicator
+section: Formulation / assay / study

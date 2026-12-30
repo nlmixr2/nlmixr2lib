@@ -114,16 +114,16 @@ back-transformation + first-pass + dose-apportionment model).
 | `e_dose_fdepot` (beta_f,D)       | -0.02 (1/mg)                | `-0.02`                        | Table IV; unit per Results (Errata) |
 | `logitfp` (logit(Fp))            | logit(0.87)                 | `logit(0.87)`                  | Table IV (Fp = 0.87)                |
 | `e_dose_fp` (beta_Fp,D)          | -0.06 (1/mg)                | `-0.06`                        | Table IV; unit per Results (Errata) |
-| `lclpo` (CLpo)                   | 0.67 L/h                    | `log(0.67)`                    | Table IV                            |
-| `lclpm` (CLpm)                   | 2.09 L/h                    | `log(2.09)`                    | Table IV                            |
-| `lclmo` (CLmo)                   | 0.50 L/h                    | `log(0.50)`                    | Table IV                            |
-| `e_cyp2d6_pm_clmo`               | -0.42 (log L/h)             | `-0.42`                        | Table IV; -34% PM vs EM             |
+| `lcl_other_parent` (CLpo)                   | 0.67 L/h                    | `log(0.67)`                    | Table IV                            |
+| `lcl_form` (CLpm)                   | 2.09 L/h                    | `log(2.09)`                    | Table IV                            |
+| `lcl_other_metabolite` (CLmo)                   | 0.50 L/h                    | `log(0.50)`                    | Table IV                            |
+| `e_cyp2d6_pm_cl_other_metabolite`               | -0.42 (log L/h)             | `-0.42`                        | Table IV; -34% PM vs EM             |
 | `lclmp` (CLmp)                   | 0.09 L/h                    | `log(0.09)`                    | Table IV                            |
 | `etalfdepot` (omega_f^2)         | 0.27^2 = 0.0729             | `0.0729`                       | Table IV omega_f = 0.27             |
 | `etalka` (omega_Ka^2)            | 1.41^2 = 1.9881             | `1.9881`                       | Table IV omega_Ka = 1.41            |
 | `etalvc` (omega_V^2)             | 0.26^2 = 0.0676             | `0.0676`                       | Table IV omega_V = 0.26             |
-| `etalclpo` (omega_CLpo^2)        | 0.46^2 = 0.2116             | `0.2116`                       | Table IV omega_CLpo = 0.46          |
-| `etalclmo` (omega_CLmo^2)        | 0.50^2 = 0.25               | `0.25`                         | Table IV omega_CLmo = 0.50          |
+| `etalcl_other_parent` (omega_CLpo^2)        | 0.46^2 = 0.2116             | `0.2116`                       | Table IV omega_CLpo = 0.46          |
+| `etalcl_other_metabolite` (omega_CLmo^2)        | 0.50^2 = 0.25               | `0.25`                         | Table IV omega_CLmo = 0.50          |
 | `propSd` (parent prop. err.)     | b_p = 0.30                  | `0.30`                         | Table IV (a_p fixed to 0)           |
 | `addSd_s35424` (metab add. err.) | a_m = 66.5 nmol/L           | `66.5`                         | Table IV                            |
 | `propSd_s35424` (metab prop.)    | b_m = 0.06                  | `0.06`                         | Table IV                            |
@@ -431,7 +431,7 @@ is qualitative rather than quantitative.
 - **Within-subject (inter-occasion) variability on `CLpo`.** Table IV
   reports `gamma_CLpo = 0.82` on the log scale (RSE 12%) as the W4 vs
   W8 within-subject SD. This typical-value library does not encode
-  IOV; the packaged `etalclpo ~ 0.46^2` carries only the between-
+  IOV; the packaged `etalcl_other_parent ~ 0.46^2` carries only the between-
   subject component. Simulations that need IOV should add a second
   random-effect layer in the dosing dataset.
 

@@ -253,10 +253,10 @@ The packaged `ini()` carries the TEMPO non-informative-prior Table II posterior 
 Below we reproduce the per-arm typical-value trajectories under each parameter set as a visual cross-check that the model file correctly carries the TEMPO Table II defaults. The same `Lee_2011_parkinson_progression` model is used; the parameter swap is applied to a derived model via `ini(mod) <- ...` outside the rxode2 call so the derivation is self-contained.
 
 ```{r parameter-sweep}
-swap_ini <- function(mod, beta0, beta1, gamma0, gamma1, ke0_val,
+swap_ini <- function(mod, slope_time, beta1, gamma0, gamma1, ke0_val,
                      w1_sq, w2_sq, sigma_sq) {
   derived <- mod |>
-    ini(beta0   = beta0) |>
+    ini(slope_time   = slope_time) |>
     ini(beta1   = beta1) |>
     ini(gamma0  = gamma0) |>
     ini(gamma1  = gamma1) |>
@@ -269,13 +269,13 @@ swap_ini <- function(mod, beta0, beta1, gamma0, gamma1, ke0_val,
 
 mod_tempo_noninf  <- mod0  # already the default
 mod_elldopa_noninf <- swap_ini(mod,
-                               beta0 = 0.99, beta1 = -0.52,
+                               slope_time = 0.99, beta1 = -0.52,
                                gamma0 = 1.93, gamma1 = 0.36,
                                ke0_val = 1.87,
                                w1_sq = 1.13, w2_sq = 44.0,
                                sigma_sq = 8.68)
 mod_tempo_pp_05    <- swap_ini(mod,
-                               beta0 = 0.82, beta1 = -0.46,
+                               slope_time = 0.82, beta1 = -0.46,
                                gamma0 = 1.63, gamma1 = 0.76,
                                ke0_val = 1.62,
                                w1_sq = 0.49, w2_sq = 17.7,

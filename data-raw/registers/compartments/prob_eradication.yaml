@@ -1,0 +1,21 @@
+names:
+- prob_eradication
+role: Probability (0..1) that the pathogen isolated before antibacterial therapy is
+  eradicated, in a static landmark exposure-response logistic model whose driver is
+  a PK/PD index (fAUC/MIC, fCmax/MIC). The endpoint is microbiological -- the organism
+  is no longer recovered from a follow-up specimen -- and is assessed per isolated
+  strain, so a patient with a polymicrobial infection contributes one outcome per
+  strain.
+example_models:
+- Tanigawara_2013_sitafloxacin_eradication_faucmic.R
+- Tanigawara_2013_sitafloxacin_eradication_fcmaxmic.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape and is
+  shape-validated by `conv$probOutputRegex`; this entry is the required documentation.
+  Distinct from `prob_clinical_success`, which is the clinician-adjudicated cure of
+  the infection rather than the microbiological clearance of the organism; a paper
+  reporting both is reporting two endpoints, and each belongs in its own model. **Whether
+  'appeared' (superinfection or replacement by a new organism) counts as failure is
+  NOT part of the name and must be recorded per model**; in the founding paper it
+  does (Figure 3 codes the outcome 'Eradicated' against 'Persisted / Appeared').
+gloss: canonical bacteriological-eradication probability output
+section: Paper-specific PD-endpoint output states

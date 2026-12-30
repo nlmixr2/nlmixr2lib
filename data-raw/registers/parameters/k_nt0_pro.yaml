@@ -1,0 +1,60 @@
+names:
+- k_nt0_pro
+- k_nt1_death
+- k_nt1_pro
+- k_out_pdl1
+- k_p0_d1
+- k_p0_on
+- k_p0_up
+- k_p1_d1
+- k_p1_on
+- k_p1_up
+- k_rec_mdsc
+- k_reg
+- k_sec_argi
+- k_sec_ccl2
+- k_sec_no
+- k_secr_angiogenic_nabp
+- k_t0_act
+- k_t0_death
+- k_t0_pro
+- k_t1
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  k_nt0_pro: naive T0 cell proliferation rate.
+  k_nt1_death: naive T1 cell death rate.
+  k_nt1_pro: naive T1 cell proliferation rate.
+  k_out_pdl1: PD-L1 expression rate on tumour cells.
+  k_p0_d1: antigen-MHC equilibrium dissociation constant.
+  k_p0_on: antigen-MHC binding rate constant.
+  k_p0_up: antigen uptake rate by antigen-presenting cells.
+  k_p1_d1: antigen-MHC equilibrium dissociation constant.
+  k_p1_on: antigen-MHC binding rate constant.
+  k_p1_up: antigen uptake rate by antigen-presenting cells.
+  k_rec_mdsc: rate of MDSC recruitment into the tumour.
+  k_reg: helper T-cell differentiation rate to regulatory T cells.
+  k_sec_argi: rate of arginase I secretion.
+  k_sec_ccl2: rate of CCL2 secretion.
+  k_sec_no: rate of nitric oxide secretion from MDSCs.
+  k_secr_angiogenic_nabp: drug-induced secretion rate of angiogenic factors in a tumour-immunity
+    systems model.
+  k_t0_act: T0 cell activation rate.
+  k_t0_death: T0 cell death rate.
+  k_t0_pro: T0 cell proliferation rate.
+  k_t1: effector T cell exhaustion rate by cancer cells.
+example_models:
+- Anbari_2023_atezolizumab_cibisatamab_qsp.R
+- Anbari_2024_tebentafusp_qsp.R
+- Arulraj_2023_pembrolizumab_qsp.R
+- Ippolito_2024_pacmilimab_qsp.R
+- Ippolito_2024b_pacmilimab_qsp.R
+- Wang_2021_atezolizumab_nabpaclitaxel_qsp.R
+- Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp.R
+- Ma_2020_atezolizumab_cibisatamab_qsp.R
+- RuizMartinez_2022_nivolumab_qsp.R
+- Wang_2020_entinostat_nivolumab_ipilimumab_qsp.R
+- Yamada_2025_oncolyticVirus_human_qsp.R
+gloss: canonical parameters shared by the tumour-immunity quantitative systems pharmacology
+  models, part 8 of 13
+section: Parameters shared within one model lineage

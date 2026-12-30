@@ -1,0 +1,38 @@
+names:
+- AUC_ENROFLOXACIN_72H
+type: continuous
+scope: specific
+units: h*ug/mL
+description: 'Cumulative area under the unbound plasma concentration-time curve over
+  a 72 h (3-day once-daily) treatment course (`AUC72h`) of enrofloxacin plus its active
+  metabolite ciprofloxacin (in enrofloxacin molar equivalents), used as the numerator
+  of the `AUC72h/MIC` PK/PD index that drives an inhibitory sigmoid Emax model with
+  no PK compartment. Wei 2024 measured single-dose free plasma profiles (adjusted
+  for 20.18% protein binding) in *Klebsiella pneumoniae*-infected young chicks, derived
+  single-dose AUC24h and AUC72h non-compartmentally in Phoenix 8.4 (Table 5), and
+  superposed three daily doses to obtain cumulative 72 h exposure; the consuming model
+  divides AUC_ENROFLOXACIN_72H by its fixed `mic` parameter (0.125 ug/mL for strain
+  ZJ42). Units: equivalently `mg*h/L`. Document per-model via `covariateData[[AUC_ENROFLOXACIN_72H]]$units`.'
+source_aliases:
+- alias: AUC72h
+  note: '`AUC72h` -- Wei 2024 Materials and Methods, ''PK / PD Integration and Modeling'',
+    and Table 8 (numerator of plasma `AUC72h/MIC`). Note that Table 5 reports SINGLE-DOSE
+    `AUC72h` (3.02-43.70 ug*h/mL), whereas Table 8''s multi-dose `AUC72h/MIC` uses
+    the 3-day cumulative multiple-dose AUC (approximately 3x the single-dose AUC).'
+  from: bullet
+example_models: Wei_2024_enrofloxacin_plasma_aucmic.R
+notes: 'Reference: set to 0 for untreated blank-control records so the sigmoid term
+  vanishes and the predicted 72 h change in lung log10 CFU/mL reduces to `e0`. Founding-model
+  cumulative 72 h free plasma exposures (Table 8 `AUC72h/MIC` x 0.125 ug/mL): 0.570,
+  9.075, 16.290, 21.460, 45.363 and 128.808 h*ug/mL for 2.5, 5, 7.5, 10, 20 and 40
+  mg/kg once daily for 3 days (matching `(AUC24h + 2 * AUC72h)` from single-dose Table
+  5 within 0.2%). Member of the `AUC_<DRUG>` family with a `_72H` window suffix (parallel
+  to `AUC_MPA_SS12`, `AUC_MBV_SS24`) and full INN spelling. Distinct from `AUC_ENRO`
+  (24 h intestinal-content AUC in Li 2017) on both window length (72 h cumulative
+  vs 24 h; reusing a 24 h column would silently mis-scale the index 3-fold) and biological
+  matrix (free plasma vs intestinal contents). Split form with a model `mic` parameter
+  per the `AUCMIC_TYLO` rule because the challenge-strain MIC (0.125 ug/mL) splits
+  Table 8 cleanly. Lung-tissue sibling: `AUC_ENROFLOXACIN_LUNG_72H`.'
+gloss: canonical for cumulative 72 h free plasma AUC of enrofloxacin plus active ciprofloxacin
+  metabolite
+section: Drug exposure metrics

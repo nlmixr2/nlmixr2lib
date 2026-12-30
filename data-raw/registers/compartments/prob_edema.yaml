@@ -1,0 +1,13 @@
+names:
+- prob_edema
+role: Probability (0..1) that a patient experiences grade >= 1 oedema (peripheral
+  or generalised; here causally related to the drug), in a static landmark exposure-safety
+  logistic model.
+example_models:
+- Shahraz_2026_savolitinib_safety_auc.R
+- Shahraz_2026_savolitinib_safety_cmax.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. US spelling,
+  as `prob_periorbital_edema`; this is the broader any-site oedema term, which for
+  a MET inhibitor is mostly peripheral oedema.
+gloss: canonical any-grade oedema adverse-event probability output
+section: Paper-specific PD-endpoint output states

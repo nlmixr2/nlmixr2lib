@@ -1,0 +1,32 @@
+names:
+- LDLC_DELTA
+type: continuous
+scope: general
+units: (model-specific)
+description: 'Comparator-adjusted (placebo-adjusted) absolute change in LDL-C achieved
+  on treatment, i.e. the change from baseline in the active arm minus the change from
+  baseline in the comparator arm. Negative values indicate LDL-C lowering relative
+  to the comparator. Distinct from `LDLC`, which carries the pre-treatment concentration:
+  this canonical is a *treatment response*, and in model-based meta-analysis it is
+  the covariate through which achieved lipid lowering (rather than assigned dose or
+  drug) predicts a downstream clinical outcome. Units: mg/dL or mmol/L -- document
+  the unit used in each model via `covariateData[[LDLC_DELTA]]$units` (1 mmol/L ~=
+  38.67 mg/dL for cholesterol). The unit is load-bearing because the coefficient is
+  a per-unit slope.'
+source_aliases:
+- alias: dLDLc
+  note: '`dLDLc`, `delta-LDLc` -- Volkova 2023 Table 1 / Section 2.2 symbol (set with
+    a Greek capital delta in the source).'
+  from: bullet
+example_models: Volkova_2023_lipidLowering_mace_mbma.R
+notes: 'Reference: entered uncentred as a linear term; `LDLC_DELTA = 0` is the no-differential-lowering
+  anchor at which the model intercept is defined. Cardiometabolic lipid-panel covariate;
+  derived counterpart of `LDLC`. Volkova 2023 Section 2.2 defines the general form
+  for any lipid biomarker as `(Biom - Biom_baseline)_treatment - (Biom - Biom_baseline)_comparator`,
+  measured at the latest available time point; record the measurement time point per
+  model in `covariateData[[LDLC_DELTA]]$notes` because trials differ in when the on-treatment
+  lipid panel was drawn. Should a future source need the analogous comparator-adjusted
+  change in another lipid fraction, register a sibling on the same pattern (`HDLC_DELTA`,
+  `REMC_DELTA`, `TRIG_DELTA`) rather than overloading this entry.'
+gloss: canonical for comparator-adjusted change in LDL cholesterol
+section: Cardiometabolic / target biomarkers

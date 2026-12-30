@@ -1,0 +1,29 @@
+names:
+- BL_MTX_RBC
+type: continuous
+scope: specific
+units: umol/L
+description: 'Subject-specific baseline (first observed) concentration of methotrexate
+  -- predominantly as methotrexate polyglutamates -- inside red blood cells. Reported
+  clinically as "E-MTX". Used as the initial condition of the `rbc_mtx` compartment
+  in low-dose-methotrexate PK models whose observation record begins during ongoing
+  maintenance therapy, when the red-cell pool has already accumulated and cannot be
+  initialised at zero. Units: Document per-model via `covariateData[[BL_MTX_RBC]]$units`.
+  Papers frequently report E-MTX as nmol per mmol hemoglobin; convert to umol/L and
+  record the conversion in `$notes` (Gebhard 2023 uses MW 64458 g/mol and 330 g Hb/L
+  erythrocytes).'
+source_aliases:
+- alias: INIMTX
+  note: '`INIMTX` -- used in `Gebhard_2023_methotrexate.R` (Gebhard 2023: "`X_E^MTX(0)
+    = INIMTX` with `INIMTX` being the first observation in the data set at time point
+    0").'
+  from: bullet
+example_models: Gebhard_2023_methotrexate.R
+notes: 'Reference: supplied as an ODE initial condition (`rbc_mtx(0) = BL_MTX_RBC`),
+  not as a scaling covariate. Cohort median 0.026 umol/L, range 0-0.10 umol/L (Gebhard
+  2023 Table 1). Distinct from `CONMED_MTX`, which is a concomitant-methotrexate-medication
+  FLAG, not a measured red-cell concentration. Note that the red-cell methotrexate
+  half-life is long (30-40 days in the literature Gebhard 2023 cites), so this initial
+  condition remains influential over a much longer horizon than a typical plasma baseline.'
+gloss: canonical for baseline erythrocyte methotrexate concentration
+section: Inflammation markers

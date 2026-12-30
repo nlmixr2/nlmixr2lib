@@ -1,0 +1,11 @@
+names:
+- sigma_os_log
+type: paper-named-param
+role: Log-transformed scale parameter of a log-normal accelerated-failure-time survival
+  distribution.
+example_models:
+- Claret_2014_motesanib_OS_nonevaluable.R
+- Struemper_2025_tumorsize_OS_nsclc.R
+gloss: canonical log-transformed scale parameter of a log-normal accelerated-failure-time
+  survival distribution
+section: Paper-named mechanistic parameters

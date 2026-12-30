@@ -1,0 +1,32 @@
+names:
+- T_SURG
+type: continuous
+scope: general
+units: h
+description: 'Total duration of the patient''s most recent surgical operation, from
+  start to end of surgery (the "operative time"). Time-fixed per subject: a single
+  scalar set at the close of surgery. Member of the `T_<event>` family in its duration
+  sense, like `T_CPB` (bypass duration) and `T_PUMP` (pumping-session duration). Not
+  the time elapsed SINCE surgery -- use `POD` (post-operative day) or a `T_POST_<event>`
+  column for that.'
+source_aliases:
+- alias: OPT
+  note: '`OPT` -- Wang 2020 final-model equations and Table 4 (''Theta OPT on CL'',
+    ''Theta OPT on VC''); used in `Wang_2020_caspofungin.R`.'
+  from: bullet
+example_models:
+- Wang_2020_caspofungin.R
+- deJager_2020_factorviii.R
+- Bukkems_2021_vwfFviii_humateP.R
+notes: 'Reference: typically a power-centred effect `(T_SURG / ref)^exponent`. Reference
+  values observed: 5 h (Wang 2020 caspofungin, printed in the final-model equations);
+  1.35 h = 81 min (de Jager 2020 FVIII, Table 2 footnote); 68 min = 1.133 h (Bukkems
+  2021 VWF/FVIII, Table 2 footnote). In a cohort where a patient has several surgeries,
+  the value is time-fixed per surgical occasion rather than per subject (de Jager
+  2020). Distinct from `T_CPB`, which is the duration of the cardiopulmonary-bypass
+  run within a cardiac operation rather than of the operation as a whole, and from
+  `T_ANAESTHESIA` / `T_INCISION`, which are times relative to the modelled treatment.
+  Hours, not minutes: a paper reporting operative time in minutes must divide by 60
+  (and scale any centring value) before using this column.'
+gloss: canonical for duration of the surgical operation (operative time)
+section: Surgical history / disease state

@@ -1,0 +1,18 @@
+names:
+- thp
+role: Theophylline drug-name suffix for the per-compound states and parameters of
+  a multi-compound PBPK network (`liver_thp`, `venous_thp`, `transit1_thp`, `kp_liver_thp`,
+  `eren_thp`, `mw_thp`). Theophylline is both a directly dosed drug and a caffeine
+  metabolite in the same model, which is exactly why it cannot hold the bare names.
+source_aliases:
+- alias: THP
+  note: '`THP` -- the abbreviation used throughout Navid 2016 and its supplement.'
+  from: bullet
+example_models: Navid_2016_theophylline_pbpk.R
+notes: Three-letter abbreviation rather than the full INN, following the `van` / `mero`
+  / `dap` / `lzd` precedent for combination models whose state count makes full INN
+  suffixes unwieldy -- this model carries 87 states, and a full-INN scheme would produce
+  names such as `transit1_theophylline`. Distinct from the caffeine metabolite token
+  `tb` (theobromine), which is a terminal sink here and not carried as a state.
+gloss: canonical theophylline drug-name suffix
+section: Methylxanthine / CYP1A2 drug-drug-interaction suffixes (Navid 2016)

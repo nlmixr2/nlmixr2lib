@@ -1,0 +1,35 @@
+names:
+- CP_SERTRALINE_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous **total** plasma concentration of sertraline (parent; a
+  selective serotonin reuptake inhibitor), supplied directly as a time-varying covariate
+  column rather than computed from a coupled PK model. Used in the PD-only linear
+  mixed-effects concentration-QTc models of Abbas 2020, which take sertraline exposure
+  as an external input to a concentration-DeltaDeltaQTcF or concentration-DeltaQTcF
+  equation.
+source_aliases:
+- alias: Cijk
+  note: '`Cijk` / `sertraline plasma concentration` (Abbas 2020 Methods equation and
+    Figure 3A; observed LC-MS/MS concentration time-matched to the ECGs, below-quantitation
+    values set to 0, no value transformation) -- used in `Abbas_2020_sertraline_ddQTcF.R`
+    and `Abbas_2020_sertraline_dQTcF.R`.'
+  from: bullet
+example_models:
+- Abbas_2020_sertraline_ddQTcF.R
+- Abbas_2020_sertraline_dQTcF.R
+notes: 'Reference: enters as the linear term `slope * CP_SERTRALINE_NGML` (Abbas 2020
+  reports the slope in ms per ng/mL, so no in-model unit rescaling is needed). Set
+  to 0 for placebo. Reference values observed: day-14 geometric-mean Cmax 234.2 ng/mL
+  and Cmin 135.3 ng/mL at 400 mg/day (200 mg twice daily), and a mean therapeutic
+  Cmax of 86 ng/mL at 200 mg/day (Abbas 2020 Table 3 and Results). Specific scope;
+  plasma matrix; parent compound only -- the metabolite has its own column, `CP_DESMETHYLSERTRALINE_NGML`,
+  because Abbas 2020 fits parent and metabolite in separate models, so the two must
+  never be substituted for one another. Follows the `CP_<drug>_<units>` family. Sertraline
+  population PK models in the registry (`Zhang_2024_sertraline.R`, `Xia_2025_sertraline.R`,
+  `Cooper_2015_sertraline.R`) can supply the trajectory, though none was fitted to
+  healthy volunteers at supratherapeutic doses.'
+gloss: canonical for instantaneous sertraline plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

@@ -1,0 +1,17 @@
+names:
+- lkm_lung
+- km_lung
+type: log-transformed-pk
+role: 'Half-saturation constant of the saturable central-to-lung transfer: the central
+  quantity at which the transfer reaches half of `vmax_lung`. Paired with `lvmax_lung`.'
+source_aliases:
+- alias: Acl50
+  note: '`Acl50` -- Liu 2020 Table 4 ("Amount of central compartment where the rate
+    to lung is half-maximal").'
+  from: bullet
+example_models: Liu_2020_hydroxychloroquine_monkey.R
+notes: In the founding example this is an AMOUNT in the central compartment (mg),
+  not a concentration. Most `km_<process>` entries are concentrations, so state the
+  unit in the `label()`.
+gloss: canonical half-saturation constant for saturable central-to-lung transfer
+section: Paper-named mechanistic parameters

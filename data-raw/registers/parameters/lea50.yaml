@@ -1,0 +1,46 @@
+names:
+- lea50
+type: paper-named-param
+role: 'Log-transformed concentration of a competitive antagonist that produces a 2-fold
+  rightward shift of the agonist''s apparent EC50 in a Gaddum / Schild interaction,
+  where the antagonist raises the apparent potency of the sigmoid-Emax agonist term
+  through the denominator factor `1 + C_antagonist / ea50`: `effect = e0 + emax *
+  Ce^hill / (ec50^hill * (1 + C_antagonist / ea50) + Ce^hill)`. Concentration units
+  (same as the antagonist''s concentration). Inside `model()` the bare name is `ea50`;
+  IIV is `etalea50`. Log-transformed drug AMOUNT producing a half-maximal effect in
+  a sigmoid Emax / Imax term whose driver is a dynamic body amount `A(t)` rather than
+  a concentration, a static administered dose, or a dose rate: `effect = emax * A(t)
+  / (A(t) + ea50)`. The amount-axis sibling of `lec50`. Carries amount units (mg,
+  ug, umol), NOT concentration, dose, or rate units. The founding use is a K-PD model
+  with no measured plasma concentration (no `vc`), where the drug amount in the `depot_kpd`
+  compartment drives the effect. Inside `model()` the bare name is `ea50`.'
+source_aliases:
+- alias: EA50
+  note: '`EA50` -- Eaton 2026 Eq. 3, Table 2 and supplement NM-TRAN (`ANTAG = 1 +
+    CI/EA50`).'
+  from: bullet
+- alias: A50
+  note: '`A50` -- Heming 2011 Table 2 and Methods ("A50 is ACET dosage that induces
+    50% of the maximal effect").'
+  from: bullet
+example_models:
+- Heming_2011_acetazolamide.R
+- Eaton_2026_dabigatran_idarucizumab_sheep_cpb.R
+notes: 'Ratified by the maintainers 2026-12-24 (PMC13323899). Distinct from `lec50`
+  / `ec50`, which is the agonist''s own half-maximal concentration appearing elsewhere
+  in the SAME equation (reusing `lec50_ida` would mislabel an antagonist potency as
+  an agonist EC50). Distinct from `kd` (an equilibrium dissociation constant entering
+  a competitive-occupancy fraction, Snelder 2019) and from the `k1` / `k2` / `kd`
+  binding triple (Kleijn 2011), which carry dynamic or equilibrium binding kinetics
+  rather than a Schild EC50-shift concentration. Ratified by the maintainers 2026-12-24
+  alongside the Heming 2011 acetazolamide extraction (PMC3334757). Distinct from the
+  three existing half-maximal-point canonicals and deliberately added rather than
+  reusing one: `lec50` is a half-maximal CONCENTRATION (needs a volume this model
+  does not estimate), `led50` is a static administered DOSE (whereas the driver here
+  is the time-varying amount `A(t)`, not the amount given at `t = 0`), and `ledk50`
+  is a K-PD dose RATE (`kel * depot_kpd`, amount/time, not an amount). Reusing `ledk50`
+  would force storing the derived `kel * A50` and mislabel an amount as a rate, losing
+  the paper''s reported `A50 = 117 mg`. A downstream user must read the amount units
+  off `label()`.'
+gloss: canonical log-transformed competitive-antagonist potency concentration
+section: Paper-named mechanistic parameters

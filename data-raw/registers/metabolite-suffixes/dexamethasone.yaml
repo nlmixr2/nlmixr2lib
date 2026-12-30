@@ -1,0 +1,31 @@
+names:
+- dexamethasone
+role: Dexamethasone drug-name suffix covering its PK or K-PD compartments (`depot_oral_dexamethasone`,
+  `depot_im_dexamethasone`, `depot_kpd_dexamethasone`, `central_dexamethasone`, `peripheral1_dexamethasone`,
+  `peripheral2_dexamethasone`, plus paper-specific maternal-fetal states), its parameters
+  (`lcl_dexamethasone`, `lcl_placenta_dexamethasone`, `lka_oral_dexamethasone`, `lka_im_dexamethasone`,
+  `lfdepot_oral_dexamethasone`, `lkkill_dexamethasone`, `kkill_dexamethasone`), its
+  outputs (`Cc_dexamethasone`, `Cfetal_dexamethasone`) and their residual SDs (`expSd_dexamethasone`,
+  `expSd_Cfetal_dexamethasone`).
+source_aliases:
+- alias: DEX
+  note: '`DEX`, `DEX-P` -- Krzyzanski 2023 subscripts (`CL^m_DEX`, `C^m_pDEX`) and
+    regimen labels.'
+  from: bullet
+- alias: Dex
+  note: '`Dex`, `d6` / `k6` -- Otani 2024 paper notation (`Dex(t)`, `k_dex`) and Monolix
+    model state / parameter (`d6`, `k6`, `TNUM = 6`).'
+  from: bullet
+- alias: Dex
+  note: '`Dex`, `KDEd`, `KD_dex`, `kDex` -- Pitoy 2024 dexamethasone K-PD notation
+    (`Ad`, `Cd`, `CdM`).'
+  from: bullet
+example_models:
+- Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein.R
+- Krzyzanski_2023_corticosteroids_mpbpk.R
+- Pitoy_2024_isatuximab.R
+notes: Also used for joint dexamethasone / betamethasone maternal-placental-fetal
+  mPBPK models (Krzyzanski 2023). Full INN name (lowercase) because `dex` is already
+  registered for dexrazoxane.
+gloss: canonical dexamethasone sibling-drug suffix
+section: Corticosteroid sibling-drug suffixes

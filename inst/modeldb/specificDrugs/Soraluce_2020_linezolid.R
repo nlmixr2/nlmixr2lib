@@ -104,7 +104,7 @@ Soraluce_2020_linezolid <- function() {
     #   V1 = 16.2 * exp(eta2)
     # Table 3, 'Final Model Estimate, RSE (%)' column for all values below.
     # Table 3 row CLNR: 2.62 L/h (RSE 18%; bootstrap median 2.65, 5th-95th 2.02-3.65)
-    lcl_nonren <- log(2.62); label("Non-renal clearance CLNR (L/h)")
+    lcl_nonrenal <- log(2.62); label("Non-renal clearance CLNR (L/h)")
     # Table 3 row 'CLR = theta x (Clcr/44)': 4.35 L/h (RSE 19%; bootstrap 4.33, 2.99-5.84)
     lcl_renal <- log(4.35); label("Renal clearance CLR at CRCL = 44 mL/min (L/h)")
     # Table 3 row V1: 16.2 L (RSE 14%; bootstrap 16.6, 11.7-24.4)
@@ -139,9 +139,9 @@ Soraluce_2020_linezolid <- function() {
     # The total must be the variable named `cl`: rxode2 recognises a
     # cl/vc/q/vp set and may solve the system from those names, so any other
     # name for the sum would silently drop the renal and CRRT arms.
-    cl_nonren <- exp(lcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal)
     cl_renal <- exp(lcl_renal) * (CRCL / 44)
-    cl <- (cl_nonren + cl_renal + QEFF) * exp(etalcl)
+    cl <- (cl_nonrenal + cl_renal + QEFF) * exp(etalcl)
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp)

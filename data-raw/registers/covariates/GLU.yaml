@@ -1,0 +1,35 @@
+names:
+- GLU
+type: continuous
+scope: specific
+units: mmol/L
+description: Plasma glucose concentration as a time-varying *regressor* input that
+  drives a mechanistic glucose-kinetics model. Not a covariate that modifies a parameter;
+  the model integrates `GLU` directly through a smoothing filter into a site-of-action
+  glucose variable.
+source_aliases:
+- alias: iglu
+  note: '`iglu` (glucose at the current row time) -- used in the DDMORE bundle''s
+    `Simulated_glucoseKinetics.csv` for `DDMODEL00000227`. Rename `iglu` -> `GLU`
+    before passing to `rxSolve`.'
+  from: bullet
+example_models:
+- Bizzotto_2016_glucose.R
+- Lu_2014_sglt_qsp.R
+- Bosch_2025_glp1ra_hba1c.R
+- Mondick_2018_empagliflozin_t1dm.R
+- Mondick_2018_empagliflozin_t2dm.R
+- Larizza_2018_insulinMinimalModel.R
+- Sokolov_2020_sglt_qsp.R
+- Liu_2026_empagliflozin_cpeptide.R
+- Liu_2026_dorzagliatinEmpagliflozin_cpeptide.R
+- Liu_2026_dorzagliatin_cpeptide.R
+notes: 'Reference: used as a time-varying regressor. The model declares `linear(GLU)`
+  so rxode2 linearly interpolates `GLU` between dataset rows. Specific scope because
+  `GLU` is meaningful only for glucose-kinetics or glucose-PD models that take plasma
+  glucose as an exogenous regressor. The DDMORE bundle''s hand-rolled piecewise-linear
+  interpolation (`GL = (t-T1)/(TOBS-T1)*(GLU-GLU1)+GLU1` with bracketing columns `iglu
+  / glun / td / tn`) is replaced in nlmixr2 by `linear(GLU)` declared in `model`;
+  the bracketing columns are not required.'
+gloss: canonical for plasma glucose time-course regressor
+section: Drug exposure metrics

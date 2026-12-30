@@ -1,0 +1,11 @@
+names:
+- h4
+role: 'H4 (active thiol) metabolite of clopidogrel: pharmacologically active species
+  responsible for P2Y12 receptor inhibition, formed via sequential CYP-mediated oxidation
+  (CYP2C19 dominant for second oxidation step). "H4" refers to the H4 stereoisomer
+  specifically.'
+example_models:
+- Danielak_2017_clopidogrel.R
+- Xu_2020_clopidogrel_pbpk.R
+gloss: canonical clopidogrel H4 active thiol suffix
+section: Metabolite / sibling-drug / payload suffixes

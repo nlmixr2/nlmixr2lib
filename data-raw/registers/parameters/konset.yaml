@@ -1,0 +1,29 @@
+names:
+- konset
+- koffset
+- lkonset
+- lkoffset
+type: paper-named-param
+role: 'Log-transformed first-order pharmacodynamic effect onset rate constant. The
+  two first-order rate constants (1 / time) that shape the time course of a drug effect
+  driven by time since treatment rather than by a concentration: `konset` sets how
+  fast the effect builds and `koffset` how fast it wears off, as in the Bateman form
+  `effect = konset / (konset - koffset) * (exp(-koffset * t) - exp(-konset * t))`,
+  or a one-sided onset term `1 - exp(-konset * t)`. The log-transformed forms `lkonset`
+  / `lkoffset` are the `ini()` names whenever the source estimates the constant as
+  positive with a log-normal (percent-CV) IIV; the bare forms are the `ini()` names
+  when the source gives the constant an additive normal IIV, which places no positivity
+  constraint on the individual value.'
+example_models:
+- FDA_2007_crohns_dcdai.R
+- Yin_2021_pexidartinib.R
+- Martini_2012_capsaicin.R
+notes: Ratified by the maintainers 2026-12-24 with the Martini 2012 extraction. The
+  `set` suffix is what keeps these clear of the binding association / dissociation
+  constants and of the register's refusal to canonicalise a bare `kon` (see "Why `kon`
+  is NOT canonicalised" below). Distinct from `kon_placebo` / `koff_placebo`, which
+  belong to a two-state placebo dummy-dose system, and from `ke0`, which links an
+  effect compartment to a plasma concentration; `konset` / `koffset` have no kinetic
+  driver behind them.
+gloss: canonical log-transformed first-order pharmacodynamic effect onset rate constant
+section: Paper-named mechanistic parameters

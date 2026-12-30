@@ -1,0 +1,23 @@
+names:
+- CONMED_DRUGX
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject receives the hypothetical concomitant treatment ("drug X"),
+  0 = not. For methodology / simulation models whose authors invent a binary co-medication
+  covariate without naming a molecule. Time-fixed per subject.
+reference_category: 0 (no concomitant treatment).
+source_aliases:
+- alias: Sex
+  note: '`Sex` -- the column that carries the concomitant-treatment flag in the Nguyen
+    2017 deposited PK dataset and individual-parameter files (the paper text calls
+    it "concomitant treatment"; Figure 1d labels it "co-administration with drug X").'
+  from: bullet
+example_models: Nguyen_2017_iv2cmt.R
+notes: Member of the `CONMED_<INN>` family with the placeholder `DRUGX` in place of
+  an INN, because the source drug and its co-medication are both hypothetical. Never
+  use it for a real, identifiable co-medication; register that molecule's own `CONMED_<INN>`
+  instead.
+gloss: canonical for concomitant treatment with an unnamed hypothetical interacting
+  drug in a methodology model
+section: Pregnancy / hormonal status

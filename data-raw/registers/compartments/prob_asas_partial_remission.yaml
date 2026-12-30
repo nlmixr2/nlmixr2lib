@@ -1,0 +1,16 @@
+names:
+- prob_asas_partial_remission
+role: 'Probability (0..1) that a patient with axial spondyloarthritis meets ASAS partial
+  remission: a value of 2 or less on a 0-10 scale in each of patient global assessment,
+  pain, function and inflammation.'
+example_models:
+- Dumortier_2025_secukinumab_as_w16_asaspr.R
+- Dumortier_2025_secukinumab_as_w52_asaspr.R
+notes: A per-subject landmark probability in `[0, 1]`, evaluated once at a single
+  protocol visit from a scalar exposure metric; not a measured score. Follows the
+  `prob_<endpoint>` output shape. The founding models expose it with a small placeholder
+  additive residual so the nlmixr2 observation machinery accepts the model; the source
+  analysis maximises a Bernoulli likelihood. An absolute state at the visit, not an
+  improvement from baseline.
+gloss: canonical ASAS partial-remission probability output
+section: Paper-specific PD-endpoint output states

@@ -1,0 +1,23 @@
+names:
+- prob_death_d14
+role: 'Probability (0..1) that a patient has died by day 14 after randomization, from
+  a static landmark logistic regression on baseline patient characteristics (and,
+  where retained, a model-predicted exposure or response). Not a function of time
+  within the model: the value is the same at every simulated time unless a time-varying
+  predictor enters the logit.'
+source_aliases:
+- alias: death_d14
+  note: '`death at day 14`, `death_d14` -- Aranzana-Climent 2024 Table 2 and Data
+    S1 dataset column.'
+  from: header
+example_models: AranzanaCliment_2024_colistin_meropenem.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape validated
+  by `conv$probOutputRegex`; the `_d14` suffix carries the landmark day, as `prob_cmv_clearance_wk8`
+  carries its landmark week, so a day-28 or day-30 mortality model takes its own suffix
+  rather than reusing this name. Whether day 14 counts from randomization or from
+  the first dose is paper-specific and must be recorded per model. Distinct from `prob_death`,
+  which is the time-dependent occupancy of the absorbing death state of a multistate
+  model, and from `prob_clinical_success`, whose failure definitions often include
+  death as one component.
+gloss: canonical landmark probability of death by day 14
+section: Survival / dropout cumulative-hazard compartments

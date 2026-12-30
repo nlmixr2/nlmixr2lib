@@ -142,7 +142,7 @@ Chen_2017_TB_MTP_rifampicin_mouse <- function() {
     label("Initial fast-multiplying bacteria F0 in untreated mice; per lungs (CFU)")
     # Table 1: F0 untreated = 8340, RSE 8.7%.
 
-    lkg <- log(0.0333)
+    lkgrow <- log(0.0333)
     label("Exponential growth rate of fast-multiplying bacteria kG (1/h)")
     # Table 1: kG = 0.0333 1/h, RSE 4.4%.
 
@@ -232,7 +232,7 @@ Chen_2017_TB_MTP_rifampicin_mouse <- function() {
     Cc <- 1000 * central / vc
 
     # ---- MTP rate constants ----
-    kg <- exp(lkg)
+    kgrow <- exp(lkgrow)
     kfslin <- exp(lkfslin)
     ksf <- exp(lksf)
     kfn <- exp(lkfn)
@@ -261,7 +261,7 @@ Chen_2017_TB_MTP_rifampicin_mouse <- function() {
     sbugs(0) <- 0
     nbugs(0) <- 0
 
-    d/dt(fbugs) <- kg * (1 - ifg) * fbugs - efd * fbugs -
+    d/dt(fbugs) <- kgrow * (1 - ifg) * fbugs - efd * fbugs -
       kfs * fbugs + ksf * sbugs - kfn * fbugs
     d/dt(sbugs) <- kfs * fbugs - ksf * sbugs + kns * nbugs -
       ksn * sbugs - esd * sbugs

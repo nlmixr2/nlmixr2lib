@@ -1,5 +1,5 @@
 Plock_2014_ferumoxytol <- function() {
-  description <- "Two-compartment population PK model with Michaelis-Menten elimination for IV ferumoxytol in healthy adults and adults with chronic kidney disease (Plock 2014). Encodes the typical non-dialysing-patient form; the haemodialysis-driven time-varying central volume (VSLOPE) and the within-session weight-loss effect on V1 (WLO) are described in the vignette but not enabled in this model file."
+  description <- "Two-compartment population PK model with Michaelis-Menten elimination for IV ferumoxytol in healthy adults and adults with chronic kidney disease on haemodialysis (Plock 2014). The central volume V1 is an ODE state: it falls linearly during a haemodialysis session (VSLOPE), recovers linearly over the 3 h after the session, and its initial value rises with the intradialytic weight loss (WLO). With no dialysis session and zero weight loss the model reduces to the non-dialysing form."
   reference <- paste(
     "Plock N, Facius A, Lahu G, Wood N, Frigo T, Deveney A, Aceves P.",
     "Population Pharmacokinetic Meta-Analysis to Bridge Ferumoxytol Plasma",
@@ -15,7 +15,13 @@ Plock_2014_ferumoxytol <- function() {
   # NOT been checked against the source paper.
   compartmentData <- list(
     central = list(analyte = "ferumoxytol", units = "mg", specimen = "plasma", verified = FALSE),
-    peripheral1 = list(analyte = "ferumoxytol", units = "mg", specimen = "plasma", verified = FALSE)
+    peripheral1 = list(analyte = "ferumoxytol", units = "mg", specimen = "plasma", verified = FALSE),
+    fluid_balance = list(
+      analyte = "change in the ferumoxytol central volume V1 from its initial value",
+      units = "L",
+      specimen = "not applicable",
+      verified = TRUE
+    )
   )
 
   covariateData <- list(
@@ -45,6 +51,56 @@ Plock_2014_ferumoxytol <- function() {
         "canonical SEXF (1 = female, 0 = male)."
       ),
       source_name = "SEX"
+    ),
+    RRT_HEMODIAL_ACTIVE = list(
+      description = "Haemodialysis-session-active indicator (time-varying per-session gate)",
+      units = "(binary)",
+      type = "binary",
+      reference_category = "0 (no haemodialysis session running; also 0 for every subject not on dialysis)",
+      notes = paste(
+        "Plock 2014 Eq. 5: 'slope = VSLOPE in subjects during haemodialysis'.",
+        "While the gate is 1, V1 changes at vslope_hemodial = -0.198 L/h.",
+        "In study C the session lasted 3 h (Section 3.1: 'the first 3 h",
+        "correspond to the duration of haemodialysis'), giving the printed",
+        "total volume loss of 0.59 L. The gate switches at data records",
+        "(last observation carried forward), so supply a record at the",
+        "start and at the end of every session."
+      ),
+      source_name = "haemodialysis (yes/no)"
+    ),
+    RRT_HEMODIAL_RECOVERY = list(
+      description = "Post-haemodialysis volume-recovery window indicator (time-varying gate)",
+      units = "(binary)",
+      type = "binary",
+      reference_category = "0 (outside the recovery window; also 0 for every subject not on dialysis)",
+      notes = paste(
+        "Plock 2014 Eq. 5: 'slope = -VSLOPEUP in subjects 3 h after",
+        "haemodialysis'; Section 3.2: 'Volume was fixed to return to",
+        "pre-dialysis values within 3 h after dialysis end'. Set to 1 for",
+        "the 3 h that follow the end of each session and 0 otherwise",
+        "(never 1 at the same time as RRT_HEMODIAL_ACTIVE). Supply a record",
+        "at the end of the session and another 3 h later."
+      ),
+      source_name = "(time window; no data-set column named in the paper)"
+    ),
+    RRT_HEMODIAL_WEIGHT_LOSS = list(
+      description = "Body weight lost during the haemodialysis session (pre- minus post-dialysis weight)",
+      units = "kg",
+      type = "continuous",
+      reference_category = NULL,
+      notes = paste(
+        "Plock 2014 Section 2.4.2: 'Body weight loss due to haemodialysis",
+        "(WLO, obtained from pre- and post-dialysis weight assessment, zero",
+        "for all non-haemodialysis subjects)'. Linear centred relation on",
+        "the initial V1 (Methods Eq. 1), V1 x (1 + 7.22 / 100 x WLO),",
+        "centred at 0 kg: the median over all 111 subjects is 0 because the",
+        "91 healthy volunteers carry 0, and Section 3.5 attributes the ~11%",
+        "lower initial concentration of dialysed versus non-dialysed CKD",
+        "patients to this term. Study C: mean 2.8 kg, median 2.65 kg, range",
+        "1.1-4.8 kg (Table 3). Hold it constant within a subject: it sets",
+        "the initial value of V1."
+      ),
+      source_name = "WLO"
     )
   )
 
@@ -67,11 +123,10 @@ Plock_2014_ferumoxytol <- function() {
       "subjects from study C. 1,686 observations after pre-dose exclusion,",
       "29 below LLOQ. LLOQ 5.83, 6.0, and 11.16 ug/mL for studies A, B,",
       "and C respectively. Complete covariate information for all 111",
-      "subjects. The haemodialysis-specific effects (3-h linear V1 decline",
-      "during dialysis with VSLOPE = -0.198 L/h, 3-h symmetric recovery,",
-      "and the WLO covariate on initial V1 with effect 7.22 % per kg of",
-      "intra-dialysis weight loss) are not enabled in this model file;",
-      "see the vignette for parameter values and an example simulation."
+      "subjects. Haemodialysis-specific effects: a 3-h linear V1 decline",
+      "during dialysis (VSLOPE = -0.198 L/h), a 3-h linear recovery after",
+      "the session, and the intradialytic weight loss (WLO) on initial V1",
+      "(7.22 % per kg); study C weight loss mean 2.8 kg (range 1.1-4.8)."
     )
   )
 
@@ -79,13 +134,17 @@ Plock_2014_ferumoxytol <- function() {
     # Structural PK parameters (Plock 2014 Table 4 final model)
     lvmax <- log(16.5);    label("Michaelis-Menten Vmax (mg/h)")                                    # Table 4: Vmax = 16.5 mg/h (RSE 4.8%)
     lkm   <- log(96.7);    label("Michaelis-Menten Km (mg/L)")                                       # Table 4: Km = 96.7 mg/L (RSE 7.2%)
-    lvc   <- log(2.78);    label("Central volume V1 at WT = 80 kg, male (L)")                        # Table 4: V1 = 2.78 L (RSE 3.3%)
+    lvc   <- log(2.78);    label("Initial central volume V1 at WT = 80 kg, male, no dialysis weight loss (L)") # Table 4: V1 = 2.78 L (RSE 3.3%)
     lq    <- log(0.0289);  label("Intercompartmental clearance Q (L/h)")                             # Table 4: Q  = 0.0289 L/h (RSE 8.6%)
     lvp   <- log(0.348);   label("Peripheral volume V2 (L)")                                         # Table 4: V2 = 0.348 L (RSE 11.5%)
 
     # Covariate effects on V1 (linear / fractional-change forms; Plock 2014 Methods Eqs 1-2)
     e_wt_vc   <- 0.614;    label("WT effect on V1; linear centered at 80 kg (%/kg)")             # Table 4: WGT on V1 = 0.614 %/kg (RSE 24.9%)
     e_sexf_vc <- -18.3;    label("SEXF effect on V1; reduction for females (%)")                      # Table 4: V1 change for females = -18.3% (RSE 16.7%)
+    e_rrt_hemodial_weight_loss_vc <- 7.22; label("Intradialytic weight-loss effect on initial V1; linear from 0 kg (%/kg)") # Table 4: WLO on V1 = 7.22 %/kg weight loss (RSE 23.4%)
+
+    # Haemodialysis effect on V1 (Plock 2014 Eq. 5)
+    vslope_hemodial <- -0.198; label("Rate of change of V1 during a haemodialysis session (L/h)")    # Table 4: VSLOPE = -0.198 L/h (RSE 7.8%)
 
     # IIV (Plock 2014 Table 4 final model; CV% on the variance scale per table footnote)
     # Internal log-normal variance: omega^2 = log(1 + CV^2)
@@ -102,17 +161,33 @@ Plock_2014_ferumoxytol <- function() {
     # Reference body weight for the WT centering (matches e_wt_vc above; see covariateData$WT$notes)
     wt_ref <- 80
 
-    # Individual PK parameters
+    # Individual PK parameters. vc0 is the paper's V1, the initial value of
+    # the central volume (Plock 2014 Eq. 5: 'A3 was initialized to correspond
+    # to V1'), with the WLO term centred at 0 kg.
     vmax <- exp(lvmax + etalvmax)
     km   <- exp(lkm)
-    vc   <- exp(lvc + etalvc) *
+    vc0  <- exp(lvc + etalvc) *
               (1 + e_wt_vc   / 100 * (WT - wt_ref)) *
-              (1 + e_sexf_vc / 100 * SEXF)
+              (1 + e_sexf_vc / 100 * SEXF) *
+              (1 + e_rrt_hemodial_weight_loss_vc / 100 * RRT_HEMODIAL_WEIGHT_LOSS)
     q    <- exp(lq)
     vp   <- exp(lvp + etalvp)
 
+    # Time-varying central volume (Plock 2014 Eq. 5): A3 = vc0 + fluid_balance,
+    # dA3/dt = slope. slope = VSLOPE during a session, -VSLOPEUP during the
+    # 3 h after it, 0 otherwise. VSLOPEUP is not estimated: it is fixed so
+    # that V1 returns to its pre-dialysis value within the 3-h recovery
+    # window, i.e. it gives back the volume lost over the paper's 3-h session.
+    hemodial_session_h  <- 3
+    hemodial_recovery_h <- 3
+    vslopeup_hemodial <- vslope_hemodial * hemodial_session_h / hemodial_recovery_h
+    fluid_balance(0) <- 0
+    d/dt(fluid_balance) <- RRT_HEMODIAL_ACTIVE * vslope_hemodial -
+                             RRT_HEMODIAL_RECOVERY * vslopeup_hemodial
+    vc <- vc0 + fluid_balance
+
     # Two-compartment IV with saturable Michaelis-Menten elimination
-    # (Plock 2014 Eqs 3-4; the time-varying-V1 mechanism is omitted -- see vignette).
+    # (Plock 2014 Eqs. 3-4, with A3 = vc in place of a constant V1).
     Cc <- central / vc
     d/dt(central)     <- -q / vc * central + q / vp * peripheral1 -
                            vmax * Cc / (km + Cc)

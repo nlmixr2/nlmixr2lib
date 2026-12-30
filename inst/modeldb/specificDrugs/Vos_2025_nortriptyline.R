@@ -36,7 +36,7 @@ Vos_2025_nortriptyline <- function() {
     lka <- fixed(log(0.533)); label("Absorption rate constant ka (1/h)") # ESM 1 Table A row 'Ka (h-1)' = 0.533 (Fixed); text: fixed to the Kvist 2001 estimate because no absorption-phase samples were collected
     lclint <- log(42.3); label("Hepatic intrinsic clearance CLint (L/h)") # ESM 1 Table A row 'Cl int (L/h)' = 42.3 (RSE 5%); equation 2
     lvc <- log(1080); label("Volume of distribution V (L)") # ESM 1 Table A row 'V (L)' = 1080 (RSE 4%); equation 5
-    lqh <- fixed(log(36)); label("Hepatic plasma flow Q (L/h)") # ESM 1 text below equation 5: 'Q is the hepatic plasma flow of 36 L/h'
+    lq_liver <- fixed(log(36)); label("Hepatic plasma flow Q (L/h)") # ESM 1 text below equation 5: 'Q is the hepatic plasma flow of 36 L/h'
 
     etalclint ~ 0.17293 # ESM 1 Table A row 'Interindividual variability in CL (%)' = 43.5% (RSE 16%, shrinkage 4.6%), on CLint per equation 2; log(1 + 0.435^2) = 0.17293
 
@@ -47,13 +47,13 @@ Vos_2025_nortriptyline <- function() {
     ka <- exp(lka)
     clint <- exp(lclint + etalclint)
     vc <- exp(lvc)
-    qh <- exp(lqh)
+    q_liver <- exp(lq_liver)
 
     # Well-stirred liver. The systemic clearance (equation 3) and the hepatic
     # availability of the oral dose (equation 4) both follow from CLint, so the
     # apparent oral clearance CL / F reduces to CLint.
-    cl <- qh * clint / (qh + clint)
-    fh <- qh / (qh + clint)
+    cl <- q_liver * clint / (q_liver + clint)
+    fh <- q_liver / (q_liver + clint)
 
     # Micro-constant (equation 7)
     kel <- cl / vc

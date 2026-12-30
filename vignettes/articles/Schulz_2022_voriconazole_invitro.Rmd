@@ -1,0 +1,425 @@
+---
+title: "Voriconazole in vitro metabolism and CYP inhibition (Schulz 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Voriconazole in vitro metabolism and CYP inhibition (Schulz 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Schulz_2022_voriconazole_hlm"))$reference`
+* Article: <https://doi.org/10.3390/pharmaceutics14030477>
+* PubMed Central open-access copy: <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8948939/>
+
+Schulz 2022 is an in vitro characterisation of the metabolism of the triazole
+antifungal voriconazole (VRC). It quantifies the N-oxidation of voriconazole to
+voriconazole N-oxide (the major circulating metabolite) in pooled human liver
+microsomes, pooled human intestine microsomes, and recombinant CYP2C19, CYP2C9
+and CYP3A4; extrapolates those in vitro clearances to a predicted in vivo
+hepatic clearance; and measures the reversible inhibition of the same three
+enzymes by voriconazole and by its two metabolites (voriconazole N-oxide and
+hydroxyvoriconazole). Every fitted constant is a bench measurement, intended as
+an input database for a future physiologically based pharmacokinetic (PBPK)
+model. No whole-body PBPK model is built in the paper, so none is packaged here.
+
+This paper contributes eight model files, grouped in two families.
+
+```{r models}
+# N-oxidation kinetics, one per enzymatic system
+mod_hlm <- rxode2::rxode(readModelDb("Schulz_2022_voriconazole_hlm"))
+mod_him <- rxode2::rxode(readModelDb("Schulz_2022_voriconazole_him"))
+mod_2c19 <- rxode2::rxode(readModelDb("Schulz_2022_voriconazole_rcyp2c19"))
+mod_2c9 <- rxode2::rxode(readModelDb("Schulz_2022_voriconazole_rcyp2c9"))
+mod_3a4 <- rxode2::rxode(readModelDb("Schulz_2022_voriconazole_rcyp3a4"))
+
+# Reversible CYP inhibition, one per inhibitor (VRC and its two metabolites)
+inh_vrc <- rxode2::rxode(readModelDb("Schulz_2022_voriconazole_cypinhibition"))
+inh_no <- rxode2::rxode(readModelDb("Schulz_2022_voriconazoleNoxide_cypinhibition"))
+inh_oh <- rxode2::rxode(readModelDb("Schulz_2022_hydroxyvoriconazole_cypinhibition"))
+
+# Fixed and estimated ini() values are not returned as columns by rxSolve(), so
+# read them straight off the packaged model when a check needs one.
+ini_val <- function(mod, nm) {
+  stopifnot(nm %in% mod$iniDf$name)
+  mod$iniDf$est[mod$iniDf$name == nm]
+}
+```
+
+# Scope and population
+
+The incubations used pooled human liver microsomes from 150 donors with an
+equal sex distribution (Corning), pooled human intestine microsomes, and
+cDNA-expressed recombinant CYP2C19, CYP2C9 and CYP3A4, all at 37 degrees C and
+pH 7.5 in TRIS buffer with an NADPH re-generating system. Voriconazole
+N-oxidation followed Michaelis-Menten kinetics in every system; the metabolite
+hydroxyvoriconazole was not formed in any microsomal or recombinant incubation,
+so only N-oxidation is characterised kinetically. Both metabolites were stable
+over 60 min in human liver microsomes (no secondary metabolism), so the
+inhibition experiments treat their concentrations as fixed.
+
+Because these are static enzyme-kinetic models (a velocity or an inhibited
+velocity as a function of a supplied substrate / inhibitor concentration, with
+no dosing and no concentration-time course), the natural checks are the
+structural identities of the Michaelis-Menten and inhibition equations and the
+recovery of the clearances, intersystem extrapolation factors, enzyme
+contributions and extrapolated in vivo clearances the paper prints. There is no
+plasma concentration-time profile, so there is no PKNCA section.
+
+# Source trace
+
+Every `ini()` value traces to the paper's main text, a main table, or the
+supplement.
+
+| Model / quantity | Value | Source |
+|---|---|---|
+| HLM N-oxidation Km, Vmax | 2.98 uM, 26.1 pmol/min/mg | Table 1, row HLM |
+| HIM N-oxidation Km, Vmax | 2.53 uM, 3.85 pmol/min/mg | Table 1, row HIM |
+| rhCYP2C19 Km, Vmax | 1.31 uM, 1.64 pmol/min/pmol | Table 1, row rhCYP2C19 |
+| rhCYP2C9 Km, Vmax | 4.06 uM, 0.00705 pmol/min/pmol | Table 1, row rhCYP2C9 |
+| rhCYP3A4 Km, Vmax | 1.20 uM, 0.00893 pmol/min/pmol | Table 1, row rhCYP3A4 |
+| Velocity equation | `V = Vmax*S/(Km+S)` | Equation (2) |
+| ISEF equations | Vmax-ratio, CLint-ratio | Equations (3), (4) |
+| HLM-equivalent CLint, contribution | Equations (5), (6) | Section 3.2 |
+| IVIVE: MPPGL, liver mass, QH, fuP, BP | 39.46 mg/g, 1561 g, 1450 mL/min, 0.5, 1 | Table S1 |
+| IVIVE equations | whole-liver CLint, well-stirred model | Equations (7), (8) |
+| Marker-reaction Km, Vmax (ISEF inputs) | Table S3 | Supplement |
+| CYP abundances in HLM | 11, 61, 93 pmol/mg | Table S1 |
+| Inhibition Ki, Km, Vmax (VRC, NO, OH-VRC) | Table S4 | Supplement |
+| Inhibition equations | competitive (10), noncompetitive (11) | Equations (10), (11) |
+
+# N-oxidation: Michaelis-Menten kinetics (Figure 2, Table 1)
+
+Each N-oxidation model returns the velocity `vNoxide` of voriconazole N-oxide
+formation as a function of the supplied substrate concentration
+`CP_VORICONAZOLE_UM`. We replicate the five curves of Figure 2 over the
+experimental concentration range.
+
+```{r mmcurves}
+conc_grid <- sort(unique(c(
+  exp(seq(log(0.1), log(100), length.out = 60)),
+  2.98, 2.53, 1.31, 4.06, 1.20
+)))
+
+mm_one <- function(mod, label, perpmol = FALSE) {
+  d <- data.frame(id = 1, time = seq_along(conc_grid) - 1, evid = 0,
+                  CP_VORICONAZOLE_UM = conc_grid)
+  s <- rxode2::rxSolve(mod, d, returnType = "data.frame")
+  data.frame(system = label, S = conc_grid, v = s$vNoxide)
+}
+mm <- dplyr::bind_rows(
+  mm_one(mod_hlm, "HLM (pmol/min/mg)"),
+  mm_one(mod_him, "HIM (pmol/min/mg)"),
+  mm_one(mod_2c19, "rhCYP2C19 (pmol/min/pmol)"),
+  mm_one(mod_2c9, "rhCYP2C9 (pmol/min/pmol)"),
+  mm_one(mod_3a4, "rhCYP3A4 (pmol/min/pmol)")
+)
+
+ggplot(mm, aes(S, v)) +
+  geom_line(colour = "steelblue") +
+  facet_wrap(~system, scales = "free_y") +
+  scale_x_log10() +
+  labs(x = "Voriconazole concentration (uM)",
+       y = "N-oxide formation velocity",
+       title = "Replicates Figure 2 of Schulz 2022 (log x-axis insets)")
+```
+
+## Structural identity: velocity at S = Km is Vmax/2
+
+At a substrate concentration equal to Km, a Michaelis-Menten velocity is exactly
+half of Vmax. This holds to solver tolerance in every system.
+
+```{r halfvmax}
+check_half <- function(mod, km_nm, vmax_nm) {
+  km <- ini_val(mod, km_nm); vmax <- ini_val(mod, vmax_nm)
+  s <- rxode2::rxSolve(mod, data.frame(id = 1, time = 0, evid = 0,
+                                       CP_VORICONAZOLE_UM = km),
+                       returnType = "data.frame")
+  abs(s$vNoxide - vmax / 2)
+}
+stopifnot(
+  check_half(mod_hlm, "km_hlm", "vmax_hlm") < 1e-6,
+  check_half(mod_him, "km_him", "vmax_him") < 1e-6,
+  check_half(mod_2c19, "km_rcyp2c19", "vmax_rcyp2c19") < 1e-8,
+  check_half(mod_2c9, "km_rcyp2c9", "vmax_rcyp2c9") < 1e-9,
+  check_half(mod_3a4, "km_rcyp3a4", "vmax_rcyp3a4") < 1e-9
+)
+```
+
+## Intrinsic clearances recover the printed values (Section 3.1)
+
+The low-substrate limit of the Michaelis-Menten route is `CLint = Vmax / Km`.
+The paper prints 8.76 uL/min/mg (HLM), 1.52 uL/min/mg (HIM), 1.25, 0.00173 and
+0.00742 uL/min/pmol (rhCYP2C19, rhCYP2C9, rhCYP3A4).
+
+```{r clint}
+clint_of <- function(mod) {
+  s <- rxode2::rxSolve(mod, data.frame(id = 1, time = 0, evid = 0,
+                                       CP_VORICONAZOLE_UM = 1),
+                       returnType = "data.frame")
+  nm <- grep("^clint_(hlm|him|rcyp)", names(s), value = TRUE)[1]
+  s[[nm]]
+}
+clint <- c(HLM = clint_of(mod_hlm), HIM = clint_of(mod_him),
+           rhCYP2C19 = clint_of(mod_2c19), rhCYP2C9 = clint_of(mod_2c9),
+           rhCYP3A4 = clint_of(mod_3a4))
+paper <- c(HLM = 8.76, HIM = 1.52, rhCYP2C19 = 1.25,
+           rhCYP2C9 = 0.00173, rhCYP3A4 = 0.00742)
+knitr::kable(
+  data.frame(System = names(clint), Packaged = signif(clint, 3),
+             Paper = paper, row.names = NULL),
+  caption = "Intrinsic clearance CLint = Vmax/Km vs Schulz 2022 Section 3.1"
+)
+stopifnot(all(abs(clint - paper) / paper < 0.01))
+```
+
+# Enzyme contributions by ISEF (Section 3.2)
+
+The recombinant models carry the paper's intersystem extrapolation factors
+(ISEF, Equations 3-4) from the marker reactions, and scale the recombinant
+CLint to an HLM-equivalent CLint (Equation 5). The share of the total HLM CLint
+(8.76 uL/min/mg) is the enzyme's contribution (Equation 6). We check both ISEF
+definitions against the values printed in Section 3.2.
+
+```{r isef}
+isef_row <- function(mod, enz) {
+  s <- rxode2::rxSolve(mod, data.frame(id = 1, time = 0, evid = 0,
+                                       CP_VORICONAZOLE_UM = 1),
+                       returnType = "data.frame")
+  data.frame(
+    Enzyme = enz,
+    ISEF_Vmax = signif(s$isef_vmax, 3),
+    ISEF_CLint = signif(s$isef_clint, 3),
+    CLhlm_Vmax = signif(s$clint_hlm_isef_vmax, 3),
+    CLhlm_CLint = signif(s$clint_hlm_isef_clint, 3),
+    Contrib_Vmax = signif(100 * s$clint_hlm_isef_vmax / 8.76, 3),
+    Contrib_CLint = signif(100 * s$clint_hlm_isef_clint / 8.76, 3)
+  )
+}
+isef <- dplyr::bind_rows(
+  isef_row(mod_2c19, "CYP2C19"),
+  isef_row(mod_2c9, "CYP2C9"),
+  isef_row(mod_3a4, "CYP3A4")
+)
+knitr::kable(isef, caption = "ISEF, HLM-equivalent CLint and % contribution vs Schulz 2022 Section 3.2")
+
+# Section 3.2 printed values
+stopifnot(
+  abs(isef$ISEF_Vmax - c(0.573, 2.06, 3.60)) < 0.01,
+  abs(isef$ISEF_CLint - c(0.239, 1.13, 1.59)) < 0.01,
+  abs(isef$CLhlm_Vmax - c(7.89, 0.218, 2.48)) < 0.02,
+  abs(isef$CLhlm_CLint - c(3.30, 0.120, 1.10)) < 0.02,
+  abs(isef$Contrib_Vmax - c(90.0, 2.49, 28.4)) < 0.3,
+  abs(isef$Contrib_CLint - c(37.6, 1.37, 12.5)) < 0.3
+)
+```
+
+The paper's headline contributions (63.1% CYP2C19, 13.4% CYP2C9, 29.5% CYP3A4)
+are the mean of the two ISEF approaches and the HLM-inhibition experiment
+(Section 3.2); the inhibition arm (62%/36%/48%) is a Table 2 measurement rather
+than a model output and is not reproduced here.
+
+# In vitro in vivo extrapolation (Section 3.3)
+
+The HLM model scales its microsomal CLint to a whole-liver intrinsic clearance
+(Equation 7, MPPGL x liver mass x CLint) and then to a hepatic plasma clearance
+through the well-stirred liver model (Equation 8). The paper prints 540 mL/min
+and 227 mL/min respectively.
+
+```{r ivive}
+s <- rxode2::rxSolve(mod_hlm, data.frame(id = 1, time = 0, evid = 0,
+                                         CP_VORICONAZOLE_UM = 1),
+                     returnType = "data.frame")
+knitr::kable(
+  data.frame(
+    Quantity = c("Whole-liver CLint (mL/min)", "Hepatic plasma CL (mL/min)"),
+    Packaged = signif(c(s$clint_hep_invivo, s$cl_hep), 4),
+    Paper = c(540, 227)
+  ),
+  caption = "IVIVE from HLM vs Schulz 2022 Section 3.3"
+)
+stopifnot(abs(s$clint_hep_invivo - 540) < 2, abs(s$cl_hep - 227) < 2)
+```
+
+The predicted hepatic clearance of 227 mL/min sits inside the range of clinical
+voriconazole clearances the paper cites (149-420 mL/min), despite accounting
+for only the single N-oxidation pathway.
+
+# Reversible CYP inhibition (Figure 5, Tables 3 and S4)
+
+The three inhibition models give the velocity of each marker reaction
+(S-mephenytoin 4-hydroxylation for CYP2C19, diclofenac 4-hydroxylation for
+CYP2C9, midazolam 1-hydroxylation for CYP3A4) as a function of the marker
+substrate concentration and the inhibitor concentration. The inhibition type is
+the one the authors chose by AIC: competitive raises the apparent Km,
+noncompetitive lowers the apparent Vmax.
+
+```{r inhcurves}
+# Reproduce the Figure 5 style: velocity vs substrate at a ladder of inhibitor
+# concentrations, for voriconazole on each of the three enzymes.
+sub_grid <- exp(seq(log(0.3), log(500), length.out = 50))
+inh_levels <- c(0, 0.1, 1, 5, 10, 100)
+
+inh_panel <- function(mod, sub_col, other_cols, enz) {
+  out <- lapply(inh_levels, function(I) {
+    d <- data.frame(id = 1, time = seq_along(sub_grid) - 1, evid = 0,
+                    CP_VORICONAZOLE_UM = I)
+    d[[sub_col]] <- sub_grid
+    for (nm in names(other_cols)) d[[nm]] <- other_cols[[nm]]
+    s <- rxode2::rxSolve(mod, d, returnType = "data.frame")
+    vcol <- switch(enz,
+      CYP2C19 = s$vMephenytoin4oh, CYP2C9 = s$vDiclofenac4oh,
+      CYP3A4 = s$vMidazolam1oh)
+    data.frame(enzyme = enz, I = factor(I), S = sub_grid, v = vcol)
+  })
+  dplyr::bind_rows(out)
+}
+inh_plot <- dplyr::bind_rows(
+  inh_panel(inh_vrc, "CP_SMEPHENYTOIN_UM",
+            list(CP_DICLOFENAC_UM = 1, CP_MIDAZOLAM_UM = 1), "CYP2C19"),
+  inh_panel(inh_vrc, "CP_DICLOFENAC_UM",
+            list(CP_SMEPHENYTOIN_UM = 1, CP_MIDAZOLAM_UM = 1), "CYP2C9"),
+  inh_panel(inh_vrc, "CP_MIDAZOLAM_UM",
+            list(CP_SMEPHENYTOIN_UM = 1, CP_DICLOFENAC_UM = 1), "CYP3A4")
+)
+ggplot(inh_plot, aes(S, v, colour = I)) +
+  geom_line() +
+  facet_wrap(~enzyme, scales = "free") +
+  scale_x_log10() +
+  labs(x = "Marker substrate concentration (uM)",
+       y = "Marker metabolite velocity (pmol/min/mg)",
+       colour = "VRC (uM)",
+       title = "Voriconazole reversible inhibition (replicates Figure 5 structure)")
+```
+
+## Structural identity: inhibition type sets which parameter shifts
+
+For a competitive inhibitor the apparent Vmax (the high-substrate asymptote) is
+unchanged while the half-velocity substrate concentration rises with inhibitor;
+for a noncompetitive inhibitor the apparent Vmax falls by the factor
+`1/(1 + I/Ki)` at every substrate concentration. We verify both on the
+voriconazole model.
+
+```{r inhidentity}
+# Noncompetitive CYP3A4: at any S, v(I)/v(0) == 1/(1 + I/Ki) exactly.
+ki_3a4 <- ini_val(inh_vrc, "ki_3a4")
+I <- 10
+d0 <- data.frame(id = 1, time = 0, evid = 0, CP_VORICONAZOLE_UM = 0,
+                 CP_SMEPHENYTOIN_UM = 1, CP_DICLOFENAC_UM = 1,
+                 CP_MIDAZOLAM_UM = 4.6)
+dI <- d0; dI$CP_VORICONAZOLE_UM <- I
+v0 <- rxode2::rxSolve(inh_vrc, d0, returnType = "data.frame")$vMidazolam1oh
+vI <- rxode2::rxSolve(inh_vrc, dI, returnType = "data.frame")$vMidazolam1oh
+stopifnot(abs(vI / v0 - 1 / (1 + I / ki_3a4)) < 1e-8)
+
+# Competitive CYP2C19: the high-substrate asymptote is the uninhibited Vmax,
+# independent of I. Evaluate at a very high substrate concentration.
+vmax_2c19 <- ini_val(inh_vrc, "vmax_2c19")
+dhi <- data.frame(id = 1, time = 0:1, evid = 0,
+                  CP_VORICONAZOLE_UM = c(0, 100),
+                  CP_SMEPHENYTOIN_UM = 1e8, CP_DICLOFENAC_UM = 1,
+                  CP_MIDAZOLAM_UM = 1)
+vhi <- rxode2::rxSolve(inh_vrc, dhi, returnType = "data.frame")$vMephenytoin4oh
+stopifnot(all(abs(vhi - vmax_2c19) / vmax_2c19 < 1e-3))
+```
+
+## Cross-check: predicted IC50 is consistent with Table 3
+
+The IC50 the paper reports in Table 3 was measured in a separate experiment
+(substrate near the marker-reaction Km, n = 2), but it is mechanistically
+linked to Ki: for a competitive inhibitor at substrate S, `IC50 = Ki*(1+S/Km)`;
+for a noncompetitive inhibitor, `IC50 = Ki`. Using the IC50-assay substrate
+concentrations (55.0 uM S-mephenytoin, 4.73 uM diclofenac, 4.60 uM midazolam)
+and the Table S4 Km/Ki, the predicted IC50 should land in the same order of
+magnitude as Table 3. This is a soft consistency check across two independent
+experiments, not an equality.
+
+```{r ic50}
+pred_ic50 <- function(mod, enz, S, type) {
+  ki <- ini_val(mod, paste0("ki_", tolower(sub("CYP", "", enz))))
+  km <- ini_val(mod, paste0("km_", tolower(sub("CYP", "", enz))))
+  if (type == "competitive") ki * (1 + S / km) else ki
+}
+ic50 <- data.frame(
+  Enzyme = c("CYP2C19", "CYP2C9", "CYP3A4"),
+  Type = c("competitive", "competitive", "noncompetitive"),
+  Predicted = c(
+    pred_ic50(inh_vrc, "CYP2C19", 55.0, "competitive"),
+    pred_ic50(inh_vrc, "CYP2C9", 4.73, "competitive"),
+    pred_ic50(inh_vrc, "CYP3A4", 4.60, "noncompetitive")
+  ),
+  Table3_IC50 = c(3.72, 4.17, 1.76)
+)
+ic50$Predicted <- signif(ic50$Predicted, 3)
+knitr::kable(ic50, caption = "Predicted vs measured voriconazole IC50 (uM); independent experiments")
+# Loose: same order of magnitude (within a factor of 3).
+stopifnot(all(ic50$Predicted / ic50$Table3_IC50 < 3 &
+              ic50$Predicted / ic50$Table3_IC50 > 1 / 3))
+```
+
+# Why there is no NCA section
+
+These models are static enzyme-kinetic relationships: a formation velocity (or
+an inhibited marker-reaction velocity) as an algebraic function of a supplied
+concentration, with no dosing, no distribution, and no concentration-time
+profile. Non-compartmental analysis needs a time course, so PKNCA does not
+apply. The validation here is instead the recovery of the paper's own printed
+clearances, intersystem extrapolation factors, enzyme contributions and
+extrapolated in vivo clearances, plus the structural identities of the
+Michaelis-Menten and inhibition equations.
+
+# Published results not reproduced here
+
+* The HLM-inhibition contributions (Table 2: 62% CYP2C19, 36% CYP2C9, 48%
+  CYP3A4) are direct reaction-velocity measurements with cross-inhibition
+  between enzymes, not a model output; they are averaged into the headline
+  contributions but are not themselves an equation.
+* The time-dependent inhibition (IC50 shift) screen (Table 3): the authors
+  concluded there was no time-dependent inhibition, so no inactivation model
+  was fitted and none is packaged.
+* The metabolic-stability experiment (Figure 3): establishes that the two
+  metabolites do not deplete in HLM; it justifies treating their concentrations
+  as fixed in the inhibition models but is not itself a kinetic model.
+
+# Assumptions and deviations
+
+* **Residual error.** None of the `nls` fits reports a residual standard error,
+  assay CV, or goodness-of-fit statistic, so every residual-error term is
+  `fixed(0)` and each model returns the deterministic published curve.
+* **Apparent (total-concentration) constants.** The paper did not measure a
+  fraction unbound in the incubation, so Km and Ki are apparent constants on
+  the nominal added concentration. The substrate / inhibitor covariates
+  therefore carry nominal concentrations, matching the fit.
+* **Inhibition-fit Km/Vmax.** Each inhibition model carries the Km and Vmax
+  from its own simultaneous inhibition fit (Table S4), which differ from the
+  dedicated N-oxidation or marker-reaction fits because they were estimated
+  jointly with Ki across all inhibitor concentrations.
+* **IC50 cross-check is soft.** The Table 3 IC50 values come from a separate
+  experiment (n = 2, substrate near the marker Km) than the Ki fits, so the
+  predicted-vs-measured IC50 comparison is a within-a-factor-of-three
+  consistency check, not an equality.
+* **No PBPK layer.** The paper is explicit that the whole-body PBPK model is
+  future work; the extrapolation stops at the well-stirred hepatic clearance,
+  which is the last quantity packaged.
+* **Velocity output name.** The single-output N-oxidation models observe a
+  reaction velocity `vNoxide` rather than a concentration, so
+  `checkModelConventions()` flags it as a non-canonical single output (the same
+  accepted warning as `vM1` in `Zhou_2015_bms911543_hlm`). A formation velocity
+  is the fitted endpoint of this assay and there is no concentration-time
+  course to name `Cc`; the warning is expected and benign.
+
+# Session information
+
+```{r session}
+sessionInfo()
+```

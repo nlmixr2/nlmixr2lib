@@ -1,0 +1,11 @@
+names:
+- gm_gamma
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  gm_gamma: Gompertz-Makeham frailty variance.
+example_models:
+- Krishnan_2021_docetaxel_multistate.R
+- Liu_2023_bintrafuspAlfa_multistate.R
+gloss: canonical Gompertz-Makeham frailty variance, Krishnan 2021 and Liu 2023 models
+section: Parameters shared within one model lineage

@@ -1,0 +1,28 @@
+names:
+- PLATELET_AGGREGATION_BASE
+type: continuous
+scope: general
+units: '%'
+description: 'Per-subject observed maximal platelet aggregation (%) measured without
+  drug, by light-transmission aggregometry against platelet-poor plasma; the baseline
+  of the modelled `platelet_aggregation` output. Units: same scale as that output.'
+source_aliases:
+- alias: Base
+  note: '`Base` -- Noh 2018 Methods (''baseline MPA measured in plasma with neither
+    S- nor R-indobufen''); no value transformation.'
+  from: bullet
+- alias: MPA
+  note: '`MPA` -- maximal platelet aggregation, the measured quantity.'
+  from: bullet
+example_models: Noh_2018_indobufen.R
+notes: 'Reference: not a scaling covariate. Enters as the upper asymptote of an inhibitory
+  sigmoid Imax model, `platelet_aggregation = PLATELET_AGGREGATION_BASE - (PLATELET_AGGREGATION_BASE
+  - rmax_platelet_aggregation) * U^hill / (1 + U^hill)`. Noh 2018 simulations start
+  at about 90%. Follows the `<X>_BASE` pattern (cf. `INHIBINB_BASE`, `PROTHROMBIN_BASE`)
+  because it is the observed baseline of the modelled output; covariates are spelled
+  out, as ratified by the maintainers. Record the agonist and its concentration (collagen,
+  ADP, arachidonic acid) in the model''s description, since baseline aggregation depends
+  on them. Distinct from `PLT_BASE`, the platelet count.'
+gloss: canonical for per-subject observed drug-free baseline maximal platelet aggregation
+  (time-fixed)
+section: Hematology

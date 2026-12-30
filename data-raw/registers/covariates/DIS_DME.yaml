@@ -1,0 +1,31 @@
+names:
+- DIS_DME
+type: binary
+scope: general
+units: (binary)
+description: 1 = the patient's primary retinal disease is diabetic macular edema (DME);
+  0 = neovascular (wet) age-related macular degeneration (nAMD). Time-fixed per subject.
+  Used in pooled analyses of intravitreal anti-VEGF / anti-angiopoietin therapies
+  whose trials enrolled DME and nAMD patients, where the two diseases differ in baseline
+  intraocular cytokine levels (aqueous-humour VEGF-A about 2-fold higher in DME) and
+  in age, and hence in ocular drug half-life.
+reference_category: '0 (nAMD). Reference values observed: 59.6% DME / 40.4% nAMD in
+  the Diack 2024 faricimab PK-VEGF-A data set and 61.3% / 38.7% in the PK-Ang-2 data
+  set (Supplementary Tables S4 and S5).'
+source_aliases:
+- alias: DIS
+  note: '`DIS` -- Diack 2024 (doi:10.1167/tvst.13.11.13) NONMEM data item, ''Primary
+    disease: 1 = DME, 2 = nAMD'' (Supplementary Table S2); derive `DIS_DME = 2 - DIS`.'
+  from: bullet
+example_models: Diack_2024_faricimab_vegfa.R
+notes: 'The complement is a specific other disease (nAMD), not a healthy or pooled
+  reference, so a model that pools a third retinal disease (retinal vein occlusion,
+  polypoidal choroidal vasculopathy) needs a sibling indicator rather than a reuse
+  of this one. Distinct from `DIS_DIAB`, the diabetes-mellitus comorbidity indicator:
+  every DME patient is diabetic, but `DIS_DIAB` contrasts diabetic with non-diabetic
+  subjects and says nothing about the eye. A paper that estimates one parameter per
+  disease names it with the `dme` / `namd` stratum levels (parameter-names.md); a
+  paper that estimates an nAMD value and a DME effect uses `e_dme_<param>`.'
+gloss: canonical for diabetic macular edema (vs neovascular age-related macular degeneration)
+  indicator
+section: Disease state (cross-population indicators)

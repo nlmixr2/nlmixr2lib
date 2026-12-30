@@ -1,0 +1,422 @@
+---
+title: "Cabotegravir and medroxyprogesterone acetate in mice (Engel 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cabotegravir and medroxyprogesterone acetate in mice (Engel 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+```{r model-load, include = FALSE}
+mod_cab <- readModelDb("Engel_2026_cabotegravir_mouse")
+mod_mpa <- readModelDb("Engel_2026_medroxyprogesterone_mouse")
+ui_cab <- rxode2::rxode(mod_cab)
+ui_mpa <- rxode2::rxode(mod_mpa)
+```
+
+# Model and source
+
+* Citation: `r ui_cab$reference`
+* Article: <https://doi.org/10.3390/biomedicines14040873>
+* Supplement (File S1, raw plasma concentration data):
+  <https://www.mdpi.com/article/10.3390/biomedicines14040873/s1>
+
+Engel and colleagues developed a long-acting multipurpose prevention
+technology: a single in situ-forming implant (ISFI) that co-delivers the
+integrase inhibitor cabotegravir (CAB) for HIV pre-exposure prophylaxis and
+the progestin medroxyprogesterone acetate (MPA) for contraception. To support
+the deconvolution of implant absorption, they first characterised the systemic
+disposition of each drug on its own. Female BALB/c mice received single
+intravenous (IV) or subcutaneous (SQ) immediate-release bolus solutions of CAB
+or MPA. The IV plasma data were fitted in Phoenix NLME with two-compartment
+macro-constant models (coefficients A and B, rate constants alpha and beta),
+and the fitted macro-constants were divided by the IV dose to give each drug's
+unit impulse response (UIR). The packaged models are those two IV disposition
+models, written in dose-proportional form so that each one's impulse response
+is exactly the paper's UIR.
+
+The SQ data were used only for a noncompartmental bioavailability estimate (61%
+for CAB, 42% for MPA; Table 1) and are not modelled here.
+
+# Population
+
+```{r population}
+str(ui_cab$population)
+str(ui_mpa$population)
+```
+
+Female BALB/c mice (8-10 weeks old) received a single IV bolus of 66 ug CAB
+(n = 23 plasma samples) or 65 ug MPA (n = 24 plasma samples), with roughly
+three mice destructively sampled per time point and one plasma sample per
+mouse (Engel 2026 Sections 2.1, 3). For CAB the sampling times were 0.08, 1, 3,
+6, 8, 18, 24 and 30 h; one mouse scheduled for 30 h died after injection and one
+24 h concentration was removed as a Grubbs outlier. For MPA all samples after
+8 h were below the 0.5 ng/mL limit of quantification; the first below-quantifiable
+time (18 h) was imputed at half the limit of quantification (Beal M6) and later
+values dropped, leaving 18 modelled observations. Body weights are not reported;
+the Discussion notes that weight-normalised dosing did not change the fit.
+
+# Source trace
+
+Every `ini()` entry carries an in-file comment naming its origin in
+`inst/modeldb/specificDrugs/Engel_2026_cabotegravir_mouse.R` and
+`inst/modeldb/specificDrugs/Engel_2026_medroxyprogesterone_mouse.R`. They are
+collected here for review.
+
+| Drug | Equation / parameter | Value | Source location |
+|------|----------------------|-------|-----------------|
+| CAB | `lalpha` (distribution-phase rate constant) | 4.52 1/h | Table 2 'CAB Estimates' (4.5, CV 5.4%); Abstract; Equation (2) |
+| CAB | `lbeta` (terminal-phase rate constant) | 0.053 1/h | Table 2 'CAB Estimates' (CV 11%); Abstract; Equation (2) |
+| CAB | `lvc` (central volume) | 0.001409443 L | Derived: Dref / (A + B), Dref = 66 ug (Section 2.3), A = 16,621, B = 30,206 ng/mL (Table 2) |
+| CAB | `lk21` (peripheral-to-central rate constant) | 2.934462 1/h | Derived: (A beta + B alpha) / (A + B), same Table 2 values |
+| CAB | `propSd` | 0 (fixed) | Results: 'power residual error'; coefficient and exponent not reported |
+| MPA | `lalpha` (distribution-phase rate constant) | 10.5 1/h | Table 2 'MPA Estimates' (CV 23%); Abstract; Equation (3) |
+| MPA | `lbeta` (terminal-phase rate constant) | 0.65 1/h | Table 2 'MPA Estimates' (CV 6.3%); Abstract; Equation (3) |
+| MPA | `lvc` (central volume) | 0.02207131 L | Derived: Dref / (A + B), Dref = 65 ug (Section 2.3), A = 2506, B = 439 ng/mL (Table 2) |
+| MPA | `lk21` (peripheral-to-central rate constant) | 2.118302 1/h | Derived: (A beta + B alpha) / (A + B), same Table 2 values |
+| MPA | `expSd` | 0 (fixed) | Results: 'log additive error'; magnitude not reported |
+| both | Two-compartment, IV bolus, linear elimination | n/a | Abstract; Section 2.3; Table 2 |
+| both | `kel <- alpha * beta / k21`, `k12 <- alpha + beta - k21 - kel` | n/a | Standard two-compartment macro-to-micro identities |
+| both | UIR = macro-constant / IV dose | n/a | Section 2.3; Equations (2), (3) |
+| both | No IIV in packaged model | n/a | Discussion (random-effect estimates not reported) |
+
+## The paper's unit impulse response
+
+Each fitted pair of macro-constants describes a biexponential impulse response.
+Section 2.3 divides them by the IV dose (66 ug for CAB, 65 ug for MPA) to give
+the UIR, printed in Equations (2) and (3):
+
+* CAB: `UIR(t) = 0.252 exp(-4.52 t) + 0.458 exp(-0.053 t)` (ng/mL per ng)
+* MPA: `UIR(t) = 0.0386 exp(-10.5 t) + 0.00675 exp(-0.65 t)` (ng/mL per ng)
+
+The models encode that UIR through `vc` and `k21`, and each model's own impulse
+response can be read back from the micro-constants and compared with the paper's
+coefficients.
+
+```{r uir}
+uir_one <- function(mod, dref_ug, a_fit, b_fit, alpha_pub, beta_pub) {
+  p <- rxode2::rxSolve(
+    mod,
+    rxode2::et(amt = 1, cmt = "central") |> rxode2::et(0, cmt = "central")
+  ) |>
+    as.data.frame()
+  # Macro-coefficient of a two-compartment impulse response (1/L):
+  #   coef_i = (k21 - lambda_i) / (vc * (lambda_j - lambda_i)).
+  c_alpha <- (p$k21[1] - p$alpha[1]) / (p$vc[1] * (p$beta[1] - p$alpha[1]))
+  c_beta <- (p$k21[1] - p$beta[1]) / (p$vc[1] * (p$alpha[1] - p$beta[1]))
+  # 1/L is (ug/L) per ug = (ng/mL) per ug = 1e-3 (ng/mL) per ng.
+  list(
+    model = c(c_alpha / 1e3, c_beta / 1e3, p$alpha[1], p$beta[1]),
+    paper = c(a_fit / (dref_ug * 1000), b_fit / (dref_ug * 1000), alpha_pub, beta_pub)
+  )
+}
+
+u_cab <- uir_one(mod_cab, 66, 16621, 30206, 4.52, 0.053)
+u_mpa <- uir_one(mod_mpa, 65, 2506, 439, 10.5, 0.65)
+
+uir_tab <- tibble::tibble(
+  Quantity = rep(c("Coef alpha (ng/mL per ng)", "Coef beta (ng/mL per ng)",
+                   "alpha (1/h)", "beta (1/h)"), 2),
+  Drug = rep(c("CAB", "MPA"), each = 4),
+  Model = c(u_cab$model, u_mpa$model),
+  `Table 2 / Equation` = c(u_cab$paper, u_mpa$paper)
+) |>
+  dplyr::mutate(dplyr::across(c(Model, `Table 2 / Equation`),
+                              ~ formatC(.x, format = "g", digits = 4)))
+knitr::kable(uir_tab, caption = "Unit impulse response of each drug.")
+
+# The encoding is an identity: each model's impulse response reproduces the
+# Table 2 macro-constants divided by the IV dose to numerical precision.
+stopifnot(
+  max(abs(u_cab$model / u_cab$paper - 1)) < 1e-4,
+  max(abs(u_mpa$model / u_mpa$paper - 1)) < 1e-4
+)
+```
+
+Equation (2) prints the CAB UIR coefficients (per ng) as 0.252 and 0.458:
+16,621 / 66,000 = 0.2518 and 30,206 / 66,000 = 0.4577, matching to the printed
+precision. Equation (3) likewise matches the MPA coefficients
+(2506 / 65,000 = 0.0386, 439 / 65,000 = 0.00675 ng/mL per ng).
+
+```{r derived}
+derived_one <- function(mod) {
+  p <- as.data.frame(rxode2::rxSolve(
+    mod, rxode2::et(amt = 1, cmt = "central") |> rxode2::et(0, cmt = "central")
+  ))
+  c(kel = p$kel[1], k12 = p$k12[1], cl_L_h = p$cl[1], q_L_h = p$q[1],
+    vp_L = p$vp[1], vss_L = p$vc[1] + p$vp[1],
+    thalf_alpha_h = log(2) / p$alpha[1], thalf_beta_h = log(2) / p$beta[1])
+}
+derived <- tibble::tibble(
+  Parameter = c("kel (1/h)", "k12 (1/h)", "CL (L/h)", "Q (L/h)", "Vp (L)",
+                "Vss = Vc + Vp (L)", "t1/2 alpha (h)", "t1/2 beta (h)"),
+  CAB = derived_one(mod_cab),
+  MPA = derived_one(mod_mpa)
+)
+knitr::kable(derived, digits = 5,
+             caption = "Clearance-parameterisation equivalents derived in model().")
+```
+
+The derived terminal half-lives (`t1/2 beta`) are 13.1 h for CAB and 1.07 h for
+MPA. Table 1's noncompartmental terminal half-lives from the IV data are 14.2 h
+(CAB) and 3.95 h (MPA); the macro-model beta-phase is faster than the NCA
+terminal slope for MPA because the NCA used only the three quantifiable late
+time points.
+
+# Virtual cohort and simulation
+
+Both fits are effectively naive (random-effect variances were not reported), so
+the packaged models have no between-animal variability and the simulations below
+are typical-value predictions. Each drug is simulated as a single mouse given
+the paper's IV dose on a dense grid plus the observed sampling times.
+
+```{r cohort}
+cab_grid <- c(0.08333, 1, 3, 6, 8, 18, 24, 30) # Section 2.1 IV times
+mpa_grid <- c(0.08333, 1, 3, 6, 8) # MPA quantifiable through 8 h (Section 3)
+dense <- sort(unique(c(seq(0, 30, by = 0.1), cab_grid)))
+
+ev_cab <- rxode2::et(amt = 66, cmt = "central") |>
+  rxode2::et(dense, cmt = "central") |>
+  as.data.frame()
+ev_mpa <- rxode2::et(amt = 65, cmt = "central") |>
+  rxode2::et(dense, cmt = "central") |>
+  as.data.frame()
+
+sim_cab <- as.data.frame(rxode2::rxSolve(mod_cab, events = ev_cab))
+sim_mpa <- as.data.frame(rxode2::rxSolve(mod_mpa, events = ev_mpa))
+stopifnot(all(sim_cab$Cc[sim_cab$time > 0] > 0),
+          all(sim_mpa$Cc[sim_mpa$time > 0] > 0))
+```
+
+# Replicate published figures
+
+Figure 1 plots the observed median IV and SQ plasma concentrations. The raw IV
+concentrations are in File S1; the overlay below compares the typical-value IV
+predictions with those observed IV medians.
+
+```{r observed}
+# Observed IV plasma concentrations (Supplementary File S1), one row per mouse.
+# CAB IV (ng/mL): 3 mice per time point at 0.08, 1, 3, 6, 8, 18 and 24 h and 2
+# at 30 h (one mouse died; one 24 h outlier retained here for the overlay).
+obs_cab <- tibble::tibble(
+  time = c(rep(0.08333, 3), rep(1, 3), rep(3, 3), rep(6, 3), rep(8, 3),
+           rep(18, 3), rep(24, 3), rep(30, 2)),
+  conc = c(42100, 48900, 35700, 35400, 28800, 23800, 25400, 22100, 24800,
+           22300, 24300, 19200, 22100, 22800, 23800, 10300, 6890, 8590,
+           15900, 8820, 9180, 7490, 7660)
+)
+obs_mpa <- tibble::tibble(
+  time = c(rep(0.08333, 3), rep(1, 3), rep(3, 3), rep(6, 3), rep(8, 3)),
+  conc = c(1650, 1300, 1460, 181, 243, 252, 75.4, 56.2, 65.4, 9.77, 18.3, 10.3,
+           0.645, 1.17, 2.41)
+)
+```
+
+```{r figure-1, fig.width = 7, fig.height = 4}
+# Replicates the IV panels of Figure 1 of Engel 2026: observed IV plasma
+# concentrations (points) with the typical-value model prediction (line).
+p_cab <- ggplot2::ggplot() +
+  ggplot2::geom_line(data = dplyr::filter(sim_cab, time > 0),
+                     ggplot2::aes(time, Cc)) +
+  ggplot2::geom_point(data = obs_cab, ggplot2::aes(time, conc),
+                      colour = "steelblue", alpha = 0.6) +
+  ggplot2::scale_y_log10() +
+  ggplot2::labs(x = "Time (h)", y = "CAB (ng/mL)",
+                caption = "Replicates Figure 1 IV panel (CAB).")
+p_mpa <- ggplot2::ggplot() +
+  ggplot2::geom_line(data = dplyr::filter(sim_mpa, time > 0, time <= 8),
+                     ggplot2::aes(time, Cc)) +
+  ggplot2::geom_point(data = obs_mpa, ggplot2::aes(time, conc),
+                      colour = "firebrick", alpha = 0.6) +
+  ggplot2::scale_y_log10() +
+  ggplot2::labs(x = "Time (h)", y = "MPA (ng/mL)",
+                caption = "Replicates Figure 1 IV panel (MPA).")
+print(p_cab)
+print(p_mpa)
+```
+
+The CAB prediction tracks the observed IV concentrations from the 5 min sample
+(about 45,000 ng/mL) down through 30 h. The MPA prediction follows the fast
+early decline to the 8 h concentrations near 1 ng/mL.
+
+```{r figure-1-check}
+# The model's initial IV concentration is A + B (ng/mL), the biexponential at
+# t = 0. Observed 5 min CAB is about 40,000 ng/mL; the model is A + B = 46,827.
+c0_cab <- sim_cab$Cc[which.min(abs(sim_cab$time - 0.08333))]
+c0_mpa <- sim_mpa$Cc[which.min(abs(sim_mpa$time - 0.08333))]
+stopifnot(
+  # Within a factor of 1.5 of the observed 5 min CAB median (~42,000 ng/mL).
+  c0_cab > 25000, c0_cab < 50000,
+  # Observed 5 min MPA median ~1470 ng/mL (Table 1 C0h); model near it.
+  c0_mpa > 800, c0_mpa < 2500
+)
+```
+
+# PKNCA validation
+
+Engel 2026 reports noncompartmental IV parameters in Table 1 (Cmax, AUC0-inf,
+terminal half-life). The typical-value IV profiles are evaluated by PKNCA on a
+dense grid and compared against those published IV values.
+
+The NCA is evaluated on the paper's first observed time (5 min = 0.08333 h)
+onward, as the published IV NCA was: the macro model's back-extrapolated
+intercept A + B (the concentration the IV bolus would have at t = 0) is the
+paper's separate `C0h` quantity, not its `Cmax`, so the interval is anchored at
+the first sampled time to compare like with like.
+
+```{r pknca}
+nca_first <- 0.08333 # first IV sampling time (Section 2.1)
+nca_grid <- sort(unique(c(seq(nca_first, 30, by = 0.25), cab_grid)))
+
+build_nca <- function(mod, dose_ug, drug) {
+  ev <- rxode2::et(amt = dose_ug, cmt = "central") |>
+    rxode2::et(nca_grid, cmt = "central") |>
+    as.data.frame()
+  s <- as.data.frame(rxode2::rxSolve(mod, events = ev))
+  s$drug <- drug
+  s$amt_ug <- dose_ug
+  dplyr::filter(s, !is.na(Cc), time >= nca_first)
+}
+nca_cab <- build_nca(mod_cab, 66, "CAB")
+nca_mpa <- build_nca(mod_mpa, 65, "MPA")
+sim_nca <- dplyr::bind_rows(nca_cab, nca_mpa) |>
+  dplyr::select(drug, time, Cc, amt_ug)
+stopifnot(all(sim_nca$Cc > 0))
+
+dose_df <- sim_nca |>
+  dplyr::distinct(drug, amt_ug) |>
+  dplyr::mutate(time = 0)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | drug,
+                             concu = "ng/mL", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt_ug ~ time | drug, doseu = "ug")
+intervals <- data.frame(start = nca_first, end = Inf, cmax = TRUE,
+                        aucinf.obs = TRUE, half.life = TRUE)
+
+nca_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals,
+                   options = list(auc.method = "lin up/log down"))
+)
+```
+
+## Comparison against published NCA
+
+Published values are the IV Bolus columns of Table 1 (Engel 2026).
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~drug, ~cmax, ~aucinf.obs, ~half.life,
+  "CAB", 42233, 619264, 14.2,
+  "MPA", 1470, 1344, 3.95
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "drug",
+  units = c(cmax = "ng/mL", aucinf.obs = "h*ng/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Typical-value IV NCA vs. published IV NCA (Engel 2026 Table 1).",
+    "* differs from reference by >20%."
+  )
+)
+```
+
+```{r nca-check}
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "aucinf.obs")) |>
+  dplyr::select(drug, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(
+    dplyr::rename(published, cmax_pub = cmax, auc_pub = aucinf.obs),
+    by = "drug"
+  ) |>
+  dplyr::mutate(
+    cmax_ratio = cmax / cmax_pub,
+    auc_ratio = aucinf.obs / auc_pub
+  )
+
+knitr::kable(
+  nca_wide |>
+    dplyr::select(drug, cmax_ratio, auc_ratio) |>
+    dplyr::rename(
+      "Drug" = drug,
+      "Cmax ratio (model / published)" = cmax_ratio,
+      "AUC0-inf ratio (model / published)" = auc_ratio
+    ),
+  digits = 2
+)
+
+# The model's AUC0-inf is dose / CL and its Cmax is A + B. Both should sit
+# close to the NCA, with the NCA Cmax slightly below the model C0 because the
+# first NCA sample is at 5 min rather than t = 0.
+stopifnot(
+  # Cmax at the first sampled time matches the published IV Cmax closely for
+  # both drugs (the macro model reproduces the 5 min concentration).
+  all(nca_wide$cmax_ratio > 0.9 & nca_wide$cmax_ratio < 1.1),
+  # AUC0-inf: CAB within tolerance; MPA lower (see note below).
+  nca_wide$auc_ratio[nca_wide$drug == "CAB"] > 0.8,
+  all(nca_wide$auc_ratio > 0.4 & nca_wide$auc_ratio < 1.3)
+)
+```
+
+The model `Cmax` at the first sampled time (5 min) reproduces the published IV
+`Cmax` for both drugs (ratios 0.98 and 0.99): the fitted biexponential passes
+through the early data. For CAB the model `AUC0-inf` (= dose / CL) is within
+roughly 8% of the published value. For MPA the model `AUC0-inf` is about 57% of
+the published value, and the derived terminal half-life (1.07 h) is well below
+the noncompartmental 3.95 h. Both come from the data, not transcription: MPA was
+quantifiable only through 8 h (all later samples below the 0.5 ng/mL limit), so
+the macro model's terminal `beta` (0.65 1/h) is estimated from the 1-8 h decline,
+whereas the sparse noncompartmental terminal slope used the last few quantifiable
+points and gave a flatter tail. The authors note that `beta` for MPA is their
+most precisely estimated parameter (CV 6.3%) and that `A` is the least precise
+(CV 21%, inflating the early-phase amplitude). The model follows the reported
+macro-constants.
+
+# Assumptions and deviations
+
+* **Macro-constant (A, alpha, B, beta) parameterisation, dose-proportional
+  encoding.** Table 2 reports each drug's macro-constants in ng/mL. The models
+  write the paper's UIR (A / Dref, B / Dref, with Dref the IV dose of 66 ug for
+  CAB and 65 ug for MPA, Section 2.3) as `vc` and `k21`, so a dose of Dref
+  reproduces the fitted biexponential and other doses scale proportionally. This
+  is the assumption the paper itself makes when it uses the UIR for
+  deconvolution (Equations (2) and (3)). `lvc` and `lk21` are therefore derived
+  values; the source-trace table gives their derivation.
+* **No IIV.** Random effects were included in the Phoenix fits (on A, B and beta
+  for CAB; on alpha and B for MPA), but the Discussion states that the
+  random-effect estimates are not explicitly reported and that, under the sparse
+  one-sample-per-mouse design, they did not reflect true interindividual
+  variability. The packaged models therefore carry typical values only, with no
+  etas; this reflects the reporting, not an assumption that variability is zero.
+* **Residual error not reported.** The CAB fit used a power residual-error model
+  and the MPA fit a log-additive error model (Results), but neither magnitude is
+  reported. `propSd` (CAB) and `expSd` (MPA) are fixed to zero and the error
+  structure is recorded in the model so a re-fit can estimate them.
+* **Subcutaneous data not modelled.** The SQ bolus data were used only for the
+  noncompartmental bioavailability estimate (61% CAB, 42% MPA; Table 1). The
+  packaged models describe IV disposition (the UIR) only; absorption from the
+  implant is the downstream deconvolution the UIR supports and is not part of
+  this paper's fitted models.
+* **Body weight.** Doses are absolute (66 and 65 ug). The Discussion notes that
+  weight-normalised dosing did not change the fit, so the models have no weight
+  covariate.
+* **Observed overlay.** The Figure 1 overlay uses the raw IV plasma
+  concentrations from Supplementary File S1 (dilution-corrected column), which
+  are the data the macro-models were fitted to.
+* **Errata.** A literature search on 2026-12-23 (Europe PMC) found no erratum or
+  correction for this article.

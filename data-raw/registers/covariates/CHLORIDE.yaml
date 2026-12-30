@@ -1,0 +1,31 @@
+names:
+- CHLORIDE
+type: continuous
+scope: general
+units: mmol/L
+description: Serum (or plasma) chloride concentration. Most commonly captured at study
+  entry as a baseline biochemistry value, but can be time-varying when serial electrolytes
+  are recorded. Chloride and bicarbonate are the two major serum anions, so by conservation
+  of mass and electroneutrality a high chloride concentration accompanies a relatively
+  low bicarbonate concentration; chloride is therefore a natural covariate in acid-base
+  and bicarbonate-turnover models. Direct sibling of `SOD` (serum sodium) and `POT`
+  (serum potassium). Distinct from the `FORM_*_SOLN*` formulation indicators whose
+  descriptions mention sodium chloride as an infusion diluent.
+source_aliases:
+- alias: chloride
+  note: '`chloride`, `Cl`, `Cl-`, `SERUM_CL`, `CHLOR` -- common source-paper printed
+    forms. The abbreviation `CL` is deliberately NOT adopted as the canonical because
+    it collides with the clearance parameter.'
+  from: bullet
+example_models: Heming_2011_acetazolamide.R
+notes: 'Reference: used with power scaling `(CHLORIDE / ref)^exponent` or linear centring
+  `(1 + slope * (CHLORIDE - ref))`. Reference value observed: 100 mmol/L (Heming 2011
+  standardisation value for the bicarbonate-baseline power term). General scope because
+  serum chloride is a universally applicable serum-electrolyte covariate, matching
+  the scope granted to `SOD` and `POT`. Spelled out per the naming ruling for new
+  covariate columns (2026-11-25). Reference value is paper-specific; future models
+  should document their own reference in `covariateData[[CHLORIDE]]$notes`. Distinct
+  from `BICARBONATE` (serum bicarbonate), which is the complementary anion and, in
+  Heming 2011, the modelled turnover output rather than a covariate.'
+gloss: canonical for serum chloride concentration
+section: Renal / hepatic function

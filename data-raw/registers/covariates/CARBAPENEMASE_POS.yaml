@@ -1,0 +1,23 @@
+names:
+- CARBAPENEMASE_POS
+type: binary
+scope: general
+units: (binary)
+description: 'Binary isolate characteristic: 1 = the isolate carries an acquired carbapenem-hydrolysing
+  beta-lactamase, 0 = none reported. In Acinetobacter baumannii this means the acquired
+  class D OXA carbapenemases (OXA-23, OXA-24/40, OXA-58, OXA-72) and the metallo-beta-lactamases
+  (VIM, NDM); the intrinsic chromosomal OXA-51-like enzymes (OXA-51, OXA-69) do not
+  count.'
+reference_category: 0 (no acquired carbapenemase)
+source_aliases:
+- alias: BL
+  note: '`BL` -- Soeorg 2026 Eq 9 and Table 1 (`thetaBL`, ''Change in Emax_MER, if
+    beta-lactamase present''), defined in Methods as OXA-23, OXA-24/40, OXA-58, OXA-72,
+    VIM-1 or NDM-1.'
+  from: bullet
+example_models: Soeorg_2026_meropenem_colistin_polymyxinB.R
+notes: A property of the isolate, not the patient. Record the source's enzyme list
+  in the model's `covariateData` notes, because what counts as "acquired" is species-specific.
+  Distinct from `CONMED_CARBAPENEM` (carbapenem co-administration).
+gloss: canonical for an acquired carbapenemase carried by the bacterial isolate
+section: Infectious disease

@@ -1,0 +1,43 @@
+names:
+- CP_ENALAPRIL_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous plasma concentration of enalapril (an angiotensin-converting-enzyme
+  inhibitor) supplied directly as a time-varying covariate column rather than computed
+  from a coupled PK model. Used in cardiovascular-systems (CVS) hemodynamic models
+  that take antihypertensive exposure as an external input to an Emax inhibition of
+  a hemodynamic production rate.
+source_aliases:
+- alias: C
+  note: '`C` (Snelder 2013 Equation 6 and Snelder 2014 Equations 6-8; values in ng/mL
+    because both parameter tables report potency in ng/mL).'
+  from: bullet
+example_models:
+- Snelder_2013_cardiovascular_rat.R
+- Snelder_2014_cardiovascular_rat.R
+notes: 'Reference: in `Snelder_2013_cardiovascular_rat.R` it enters an Emax inhibition
+  of the TPR production term directly (`EFF = emax * CP_ENALAPRIL_NGML / (ic50 + CP_ENALAPRIL_NGML)`,
+  Snelder 2013 Equations 4 and 6). In `Snelder_2014_cardiovascular_rat.R` it instead
+  drives an **effect compartment** (`dCe/dt = ke0 * (CP_ENALAPRIL_NGML - Ce)`, ke0
+  = 0.163 1/h, Snelder 2014 Equation 8), and the Emax inhibition of BOTH the TPR and
+  the SV production rates is a function of that effect-site concentration rather than
+  of the column itself. Set to 0 outside the exposure window and for every animal
+  not receiving enalapril. Reference values observed: IC50 = 2410 ng/mL (Snelder 2013
+  Table 6) and EC50 = 1200 ng/mL (Snelder 2014 Table 5). Specific scope; enalapril-specific.
+  Follows the established `CP_<drug>_<units>` precedent. Both Snelder papers obtained
+  the enalapril concentration-time profile from a two-compartment model with Michaelis-Menten
+  elimination refitted in NONMEM to data read off Lin et al. 1988 (and, in 2014, also
+  Li et al. 2007) in Sprague-Dawley rats, and publish NO CL / V / Vmax / Km value
+  for it; no enalapril PK model exists in the nlmixr2lib registry either, so downstream
+  users must supply this column externally. Both papers state that the PK was assumed
+  not to differ between rat strains. **Note the modelling difference between the two
+  example models:** Snelder 2013 measured no cardiac output and so resolved only the
+  primary TPR effect, whereas Snelder 2014 measured CO and resolved a second, SV-mediated
+  effect with the same EC50 (the separately estimated values had overlapping confidence
+  intervals) plus a 4.3 h effect-compartment delay attributed to the renin-angiotensin-aldosterone
+  cascade. A dataset column feeding the 2014 model is therefore consumed through one
+  more state than the same column feeding the 2013 model.'
+gloss: canonical for instantaneous enalapril plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

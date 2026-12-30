@@ -269,6 +269,12 @@ pk_sim <- rxode2::rxSolve(
   keep = c("arm", "WT")
 ) |>
   as.data.frame()
+# A subject whose ODE solve fails stops the render, but NaN in an algebraic
+# output (a non-integer power of a negative value) does not; check every
+# simulated column used below.
+stopifnot(
+  all(is.finite(pk_sim$Cc))
+)
 
 nrow(pk_sim)
 ```
@@ -401,9 +407,18 @@ ldh_cov_naive <- tibble(WT = 70, DIS_PNH = 1, FORM_PEGCET_LYOPHILIZED = 0,
 ldh_cov_treated <- ldh_cov_naive |> mutate(CONMED_ECULIZUMAB_BL = 1)
 
 solve_typical <- function(nm, ev) {
-  rxode2::rxSolve(rxode2::zeroRe(readModelDb(nm)), as.data.frame(ev), omega = NA,
-                  keep = c("dose_mg")) |>
+  sim <- rxode2::rxSolve(rxode2::zeroRe(readModelDb(nm)), as.data.frame(ev), omega = NA,
+                         keep = c("dose_mg")) |>
     as.data.frame()
+  # Simulated columns used below are finite: `Cc` and the model's biomarker
+  # (`hb` from the hemoglobin model, `ldh` from the LDH model).
+  biomarker <- intersect(c("hb", "ldh"), names(sim))
+  stopifnot(
+    length(biomarker) == 1L,
+    all(is.finite(sim$Cc)),
+    all(is.finite(sim[[biomarker]]))
+  )
+  sim
 }
 
 hb_curve <- solve_typical("Crass_2024_pegcetacoplan_hemoglobin",
@@ -477,6 +492,10 @@ hb_events <- make_pd_arm(N_PER_ARM, function(n) tibble(
 hb_sim <- rxode2::rxSolve(readModelDb("Crass_2024_pegcetacoplan_hemoglobin"),
                           hb_events, keep = c("WT")) |>
   as.data.frame()
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(hb_sim$hb))
+)
 
 hb_ss <- hb_sim |>
   filter(time >= TAU * 38) |>
@@ -495,6 +514,10 @@ ldh_events <- bind_rows(
 ldh_sim <- rxode2::rxSolve(readModelDb("Crass_2024_pegcetacoplan_ldh"),
                            ldh_events, keep = c("CONMED_ECULIZUMAB_BL")) |>
   as.data.frame()
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(ldh_sim$ldh))
+)
 
 ldh_ss <- ldh_sim |>
   filter(time >= TAU * 38) |>
@@ -607,7 +630,6 @@ reports half-life in days, matching the paper.
 
 ```{r pknca}
 sim_nca <- pk_sim |>
-  filter(!is.na(Cc)) |>
   transmute(id, arm, time_d = time / 24, Cc)
 
 # Guarantee a time-zero record per subject; pre-dose Cc is 0 for an

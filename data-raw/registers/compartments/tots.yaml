@@ -1,0 +1,18 @@
+names:
+- tots
+role: 'Binary observation of tolerance to tetanic stimulation -- 1 when the sedated
+  subject shows no response to a standardized tetanic electrical stimulus (Vellinga
+  2025: 100 Hz, 50 mA for at most 30 s on the ulnar side of the non-dominant arm),
+  0 when the subject responds -- used as the categorical observation variable of a
+  logistic PD model, `tots ~ c(p0_tots)`, whose probability of tolerance is `prob_tots`.'
+source_aliases:
+- alias: TOTS
+  note: '`TOTS` -- Vellinga 2025 notation (''tolerance to tetanic stimulation (TOTS)'').'
+  from: header
+example_models: Vellinga_2025_remimazolam_tots.R
+notes: 'Category coding as for `tol`: category 1 is a response (DV 0), category 2
+  is tolerance (DV 1), and the listed probability is `p0_tots = 1 - prob_tots`. A
+  source using a different stimulus current, frequency or duration describes a different
+  endpoint and should say so in the model''s description. Distinct from `tol` (laryngoscopy).'
+gloss: canonical tolerance-to-tetanic-stimulation binary observation
+section: Paper-specific PD-endpoint output states

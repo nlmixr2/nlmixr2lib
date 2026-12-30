@@ -1,0 +1,21 @@
+names:
+- ltprog
+type: paper-named-param
+role: Log-transformed progression scale parameter `Tprog` of a logistic disease-progression
+  ODE `d/dt(S) = (log(2) / tprog) * S * (tsmax - S)`, where `tprog = exp(ltprog)`
+  carries units of `score * time` (`points * year` in the founding models). The linearized
+  progression half-time in Ribba 2024 Supplement is `tprog / (rbase + 0.5 * (tsmax
+  - rbase))`.
+source_aliases:
+- alias: Tprog
+  note: '`Tprog` -- Ribba 2024 Eq. 1 and Table 1.'
+  from: bullet
+example_models:
+- Ribba_2024_parkinson_updrs1.R
+- Ribba_2024_parkinson_updrs2.R
+- Ribba_2024_parkinson_updrs3.R
+notes: 'Ratified by the maintainers 2026-12-19. Distinct from a plain half-life (`lthalf`,
+  `lt50max`), whose units are time alone: `tprog` carries `score * time` so that `log(2)
+  / tprog` has units `1 / (score * time)`.'
+gloss: canonical log-transformed logistic disease-progression scale parameter
+section: Paper-named mechanistic parameters

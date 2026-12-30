@@ -1,0 +1,13 @@
+names:
+- m27
+role: M27, one of the two primary metabolites of the dual NK-1/NK-3 receptor antagonist
+  elinzanetant, formed directly from the parent (fraction of parent clearance fixed
+  at 0.3) and itself converted onward to the secondary metabolite M18/21. Present
+  at pharmacologically relevant exposure in human plasma and reported to exert activity
+  similar to the parent. Used in the parent + three-metabolite joint popPK extraction
+  of elinzanetant.
+example_models: Willmann_2024_elinzanetant.R
+notes: Distinct from `m2` (N-desmethyl-bedaquiline) and `m7`-style tokens -- the suffix
+  matcher uses `endsWith(name, "_m27")` and does not collide.
+gloss: canonical elinzanetant M27 metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

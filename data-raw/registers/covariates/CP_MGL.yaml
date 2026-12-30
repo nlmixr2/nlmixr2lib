@@ -1,0 +1,44 @@
+names:
+- CP_MGL
+type: continuous
+scope: specific
+units: mg/L
+description: 'Instantaneous (per-event-record) plasma concentration of the modeled
+  drug, supplied directly as a time-varying covariate column rather than computed
+  from a coupled PK model. Used in PD-only myelosuppression / toxicity / response
+  models that consume an upstream PK trajectory as input -- typically because the
+  source analysis was done as a sequential PK-then-PD fit, with the PK model fixed
+  from a previously published popPK analysis (e.g., a Bruno-style docetaxel popPK
+  feeding a Friberg / Kloft myelosuppression PD model). Units: equivalent to ug/mL;
+  the two labels are numerically equivalent and the canonical reporting convention
+  for cytotoxic-chemotherapy concentrations in Kloft 2006 / Friberg 2002 family analyses.
+  Document per-model via `covariateData[[CP_MGL]]$units` if a different unit is used.'
+source_aliases:
+- alias: CP
+  note: '`CP` (Kloft 2006 / Netterberg 2017 NM-TRAN $INPUT convention for "predicted
+    drug concentration"; values in mg/L) -- used in `Netterberg_2017_docetaxel.R`.'
+  from: bullet
+example_models:
+- Netterberg_2017_docetaxel.R
+- Puisset_2007_docetaxel.R
+notes: 'Reference: typically enters as a linear term in the drug-effect expression
+  (e.g., `drug = SL * CP_MGL`, where `SL` has units of `1/(mg/L)`). Set to 0 for placebo
+  periods or any time outside the drug-exposure window. Reference values observed:
+  docetaxel typical Cmax ~3 mg/L after a 100 mg/m^2 1-hour IV infusion (Kloft 2006
+  / Netterberg 2017 simulated dataset). Specific scope because the covariate''s mechanistic
+  meaning is bound to the modeled drug and the source paper''s chosen PK input (e.g.,
+  a Bruno 1996/1998 docetaxel popPK trajectory for Netterberg 2017). Distinct from
+  `CAV` (dosing-interval-averaged exposure used in Emax / EC50 PD models) -- `CP_MGL`
+  is the instantaneous concentration, sampled at every PD event time. When a future
+  paper requires the same time-varying-PK-as-PD-input pattern for a different drug,
+  register a drug-specific canonical (e.g., `CP_PACL_MGL` for paclitaxel) rather than
+  overloading this name; `CP_MGL` retains the implicit "drug = the modeled drug under
+  the PD analysis" semantics. When a paper supplies the time-varying PK as separate
+  per-subject empirical-Bayes PK parameters (e.g., `CL_INDIV`, `VC_INDIV`, `VP_INDIV`),
+  use those columns in a coupled PK-PD ODE model (see `Friberg_2002_paclitaxel.R`)
+  rather than reducing to `CP_MGL`. The choice between PK-as-covariate (this canonical)
+  and PK-as-EBE-parameters depends on whether the source paper''s NM-TRAN dataset
+  shipped Cp directly or shipped the upstream individual PK parameters.'
+gloss: canonical for instantaneous drug plasma concentration as a time-varying PD
+  driver
+section: Drug exposure metrics

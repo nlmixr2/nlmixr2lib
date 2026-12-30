@@ -1,0 +1,24 @@
+names:
+- FORM_PACLITAXEL_NANOPARTICLE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the animal belongs to the arm treated with paclitaxel (PTX) encapsulated
+  in poly(lactide-co-glycolide) (PLGA) nanoparticles given IV; 0 = another arm. Per-subject,
+  time-fixed. One of three mutually exclusive arm indicators with `FORM_PACLITAXEL_SOLUTION`
+  and `FORM_PACLITAXEL_MESENCHYMAL_STEM_CELL`; all three = 0 is the no-treatment control
+  arm.
+reference_category: 0 (another arm; the no-treatment control when all three `FORM_PACLITAXEL_*`
+  indicators are 0).
+source_aliases:
+- alias: TYPE
+  note: '`TYPE` == 3 -- Cheng 2021 PK-PD control stream; `PTX-PLGA NPs` -- Cheng 2021
+    text.'
+  from: header
+example_models: Cheng_2021_paclitaxel_nanoMSC_tgi_mouse.R
+notes: Auto-approved member of the `FORM_<drug>_<formulation>` canonical family. Arm
+  indicator, as for `FORM_PACLITAXEL_SOLUTION`; the doses go to the NP-encapsulated
+  `central_np` compartment. Distinct from the methotrexate `FORM_MTX_NANO`, a per-dose
+  formulation contrast for a different drug.
+gloss: canonical for the paclitaxel-loaded PLGA nanoparticle treatment-arm indicator
+section: Formulation / assay / study

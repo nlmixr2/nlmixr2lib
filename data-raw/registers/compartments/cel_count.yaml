@@ -1,0 +1,9 @@
+names:
+- cel_count
+role: Number of contrast-enhancing (gadolinium-enhancing, Gd+) T1 MRI lesions in multiple
+  sclerosis at a scan, as a count PD output.
+example_models:
+- VelezdeMendizabal_2013_multipleSclerosis.R
+- Chang_2021_natalizumab_cel_count.R
+gloss: canonical MS lesion cell-count
+section: Paper-specific PD-endpoint output states

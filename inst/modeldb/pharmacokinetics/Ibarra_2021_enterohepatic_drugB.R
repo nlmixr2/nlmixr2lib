@@ -33,6 +33,11 @@ Ibarra_2021_enterohepatic_drugB <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
   dosing <- c("central", "gut_lumen")
 
+  paper_specific_parameters <- c(
+    "lkh",
+    "lkhc"
+  )
+
   compartmentData <- list(
     central = list(
       analyte = "hypothetical drug",

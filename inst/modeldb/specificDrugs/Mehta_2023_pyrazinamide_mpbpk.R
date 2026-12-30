@@ -97,7 +97,7 @@ Mehta_2023_pyrazinamide_mpbpk <- function() {
     # ---------------------------------------------------------------------
     # Fixed physicochemical / scaling constants.
     # ---------------------------------------------------------------------
-    lbp     <- fixed(log(0.79))   ; label("Blood-to-plasma concentration ratio, B:P (unitless)")  # Table 1 pyrazinamide BP = 0.79 (reference 42)
+    lbpr     <- fixed(log(0.79))   ; label("Blood-to-plasma concentration ratio, B:P (unitless)")  # Table 1 pyrazinamide BP = 0.79 (reference 42)
     e_wt_cl <- fixed(0.75)        ; label("Allometric exponent on CL (unitless)")                 # Methods 2.2 (reference 20); Results 3.1 'using allometric exponents of -0.25 for ka and 0.75 for CL'
     lvlef   <- fixed(log(0.0216)) ; label("Cavitary lesion volume as a fraction of total lung volume, VF_le (unitless)") # Methods 2.1.1: VF_le assumed 0.0216 from a mean total lesion volume of ~14 mL (reference 19)
 
@@ -121,7 +121,7 @@ Mehta_2023_pyrazinamide_mpbpk <- function() {
     # -------------------------------------------------------------------
     ka   <- exp(lka + etalka)
     cl   <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    bp   <- exp(lbp)
+    bpr   <- exp(lbpr)
     vlef <- exp(lvlef)
 
     # -------------------------------------------------------------------
@@ -155,7 +155,7 @@ Mehta_2023_pyrazinamide_mpbpk <- function() {
     # -------------------------------------------------------------------
     # 4. Outputs, converted from mg/L to ng/mL (x1000).
     # -------------------------------------------------------------------
-    Cc       <- (cbld / bp) * 1000   # pyrazinamide plasma
+    Cc       <- (cbld / bpr) * 1000   # pyrazinamide plasma
     c_lesion <- lesion * 1000        # pyrazinamide lung lesion
     c_lung   <- lung * 1000          # pyrazinamide uninvolved lung
 

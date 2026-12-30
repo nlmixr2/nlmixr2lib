@@ -1,0 +1,19 @@
+names:
+- ipss
+role: International Prostate Symptom Score (IPSS) output compartment for benign prostatic
+  hyperplasia / lower urinary tract symptom drug-disease models. Holds the ABSOLUTE
+  score on the standard 0-35 scale (sum of the seven symptom questions), initialised
+  at the observed baseline (`ipss(0) <- IPSS_BL`). A model that fits the change from
+  baseline directly should register a companion `ipsscfb`, as `das28` and `das28cfb`
+  are separated; do not overload this name with a change score.
+source_aliases:
+- alias: IPSS
+  note: '`IPSS` -- D''Agate 2020 Equation 1 and the `$MODEL COMP=(IPSS)` state of
+    its Supporting Information control stream.'
+  from: header
+example_models: DAgate_2020_bph_ipss_mbma.R
+notes: Follows the lowercase run-together convention of `pasi` / `das28` / `cows`.
+  The score is discrete but, as in the founding example, is modelled as continuous;
+  the authors' simulation step truncated simulated observations to [0, 35].
+gloss: canonical International Prostate Symptom Score output compartment
+section: IPSS urological symptom score

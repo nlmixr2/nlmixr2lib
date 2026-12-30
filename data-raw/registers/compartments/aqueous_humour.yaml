@@ -1,0 +1,11 @@
+names:
+- aqueous_humour
+role: Aqueous humour of the anterior chamber of the eye. In topical ocular PK models
+  it exchanges drug with `cornea` and is cleared by aqueous-humour turnover; in intracameral
+  or systemic ocular models it is the anterior-chamber fluid.
+example_models: Djebli_2017_FV60165_rabbit.R
+notes: British spelling, matching the existing `compartmentData` specimen string `"aqueous
+  humour"` exactly. Observation `Caqueous_humour`. Sibling of `vitreous` and `retina`
+  in the bare ocular-anatomy namespace.
+gloss: canonical bare aqueous-humour compartment
+section: Paper-specific PD-endpoint output states

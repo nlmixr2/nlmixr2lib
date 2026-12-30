@@ -1,0 +1,38 @@
+names:
+- DIS_TB_XDR_STRICT
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject's *Mycobacterium tuberculosis* isolate is classified as extensively-drug-resistant
+  (XDR; resistant to isoniazid + rifampicin plus a second-line fluoroquinolone AND
+  a second-line injectable); 0 = every other resistance stratum, including pre-XDR
+  (resistant to isoniazid + rifampicin plus a fluoroquinolone OR an injectable, but
+  not both), MDR, drug-susceptible and unclassified TB. Time-fixed per subject (one
+  drug-susceptibility profile per subject from baseline sputum culture). Pre-2021
+  WHO drug-resistance definitions.
+reference_category: '0 (non-XDR: pre-XDR + MDR + drug-susceptible + missing-treated-as-MDR).'
+source_aliases:
+- alias: XDR
+  note: '`XDR` (Lin 2024 NONMEM control-stream variable, derived as `XDR = 0; IF(TBTYPE.EQ.4)
+    XDR = 1` from a four-level `TBTYPE` column) -- used in `Lin_2024_TB_multistate.R`.'
+  from: bullet
+example_models:
+- Lin_2024_TB_multistate.R
+- Salinger_2019_pretomanid.R
+- Tanneau_2020_bedaquiline.R
+notes: 'The *strict* sibling of `DIS_TB_XDR`, and the two are NOT interchangeable:
+  `DIS_TB_XDR` pools pre-XDR with XDR into the "1" stratum, whereas `DIS_TB_XDR_STRICT`
+  places pre-XDR in the reference group. Choosing the wrong one misclassifies the
+  pre-XDR patients, who are a substantial fraction of a typical drug-resistant TB
+  cohort (95 of 402, 28%, in Lin 2024 Table 1). Read the source paper''s own contrast
+  wording before picking: Lin 2024 states the effect for XDR-TB patients "compared
+  with those with non-XDR-TB", while Svensson 2017 reports a pooled "(pre-)XDR" effect.
+  Specific scope because the dichotomisation depends on which resistance categories
+  the source study enumerated. Distinct from `HIV_POS` (a comorbidity indicator on
+  TB-coinfected patients, not a drug-resistance stratum). The sibling name was anticipated
+  in the `DIS_TB_XDR` Notes at its 2026-05-21 ratification and is realised here for
+  the Lin 2024 multistate extraction; patients with a missing resistance profile (~16%
+  in Lin 2024) were assigned to the MDR reference group after the source tested that
+  they did not differ significantly from MDR.'
+gloss: canonical for XDR-only tuberculosis drug-resistance stratum indicator
+section: Infectious disease

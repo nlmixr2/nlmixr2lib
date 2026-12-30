@@ -137,7 +137,7 @@ These are exact identities: each recomputes a model quantity
 independently and compares it to the solved system.
 
 ```{r structural}
-s_ref <- solve_infant(c(CMAT_LA = 140))
+s_ref <- solve_infant(c(cmat_la = 140))
 
 # (a) Placental-transfer identity (Eq 3 at birth). Because every tissue's
 # lipid-adjusted concentration at birth equals CMAT_LA, the flow-weighted
@@ -201,7 +201,7 @@ rises during breast-feeding, peaks at weaning (3 months) and declines.
 # CMAT_LA read from the age-zero (birth) point of Figure 2 for each compound.
 cmat <- c(`PCB-153` = 140, `p,p'-DDT` = 58)
 prof <- bind_rows(lapply(names(cmat), function(cmpd) {
-  s <- solve_infant(c(CMAT_LA = cmat[[cmpd]], clint = clint_tab[[cmpd]], BF_MO = 3))
+  s <- solve_infant(c(cmat_la = cmat[[cmpd]], clint = clint_tab[[cmpd]], bf_mo = 3))
   data.frame(age = s$AGEyr, Cblood_LA = s$Cblood_LA, compound = cmpd)
 }))
 
@@ -213,8 +213,8 @@ ggplot(dplyr::filter(prof, age <= 0.5), aes(age, Cblood_LA, colour = compound)) 
        subtitle = "Peak at weaning (3 months), then decline") +
   theme_bw()
 
-s_pcb <- solve_infant(c(CMAT_LA = 140, clint = clint_tab[["PCB-153"]], BF_MO = 3))
-s_ddt <- solve_infant(c(CMAT_LA = 58, clint = clint_tab[["p,p'-DDT"]], BF_MO = 3))
+s_pcb <- solve_infant(c(cmat_la = 140, clint = clint_tab[["PCB-153"]], bf_mo = 3))
+s_ddt <- solve_infant(c(cmat_la = 58, clint = clint_tab[["p,p'-DDT"]], bf_mo = 3))
 
 tmax_pcb <- s_pcb$AGEyr[which.max(s_pcb$Cblood_LA)]
 knitr::kable(
@@ -255,9 +255,9 @@ n_mc <- 100
 dfat <- rnorm(n_mc, 0, 0.12) # additive shift on the adipose lipid fraction
 pars <- data.frame(
   id = seq_len(n_mc),
-  CMAT_LA = 140,
+  cmat_la = 140,
   clint = clint_tab[["PCB-153"]],
-  BF_MO = 3,
+  bf_mo = 3,
   fl_fat0 = pmax(0.05, 0.347 + dfat),
   fl_fat05 = pmax(0.05, 0.472 + dfat),
   fl_fat9 = pmax(0.05, 0.550 + dfat),
@@ -318,7 +318,7 @@ maternal level.
 ```{r figure4}
 scen <- c(`No breast-feeding` = 0, `4 months` = 4, `12 months` = 12)
 f4 <- bind_rows(lapply(names(scen), function(lab) {
-  s <- solve_infant(c(CMAT_LA = 125, clint = clint_tab[["PCB-153"]], BF_MO = scen[[lab]]))
+  s <- solve_infant(c(cmat_la = 125, clint = clint_tab[["PCB-153"]], bf_mo = scen[[lab]]))
   data.frame(age = s$AGEyr, Cblood_LA = s$Cblood_LA, scenario = lab)
 }))
 f4$scenario <- factor(f4$scenario, levels = names(scen))
@@ -373,7 +373,7 @@ the two Figure 2 compounds.
 
 ```{r pknca}
 nca_conc <- bind_rows(lapply(names(cmat), function(cmpd) {
-  s <- solve_infant(c(CMAT_LA = cmat[[cmpd]], clint = clint_tab[[cmpd]], BF_MO = 3))
+  s <- solve_infant(c(cmat_la = cmat[[cmpd]], clint = clint_tab[[cmpd]], bf_mo = 3))
   data.frame(id = 1L, time = s$AGEyr, Cc = s$Cblood_LA, treatment = cmpd)
 })) |>
   dplyr::filter(!is.na(Cc), time <= 0.5)

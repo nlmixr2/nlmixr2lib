@@ -1,0 +1,25 @@
+names:
+- MIX_NONDIPPER
+type: binary
+scope: general
+units: (binary)
+description: Per-subject latent mixture-model class indicator for the circadian blood-pressure
+  phenotype. 1 = subject classified to the non-dipper subpopulation (no nocturnal
+  fall in blood pressure; in the founding example a night-time elevation); 0 = subject
+  classified to the dipper subpopulation (morning rise and nocturnal dip). Not a measured
+  clinical covariate -- the assignment is the per-subject latent-class index from
+  a NONMEM `$MIXTURE` block. Time-fixed per subject.
+reference_category: 0 (the dipper majority class; P = 0.783 in Chae 2019).
+example_models: Chae_2019_bloodPressure.R
+notes: 'Registered as a new member of the `MIX_*` family on the standing instruction
+  that mixture indicators from unrelated dichotomies register a new canonical name.
+  Population probability of `MIX_NONDIPPER = 1` is recorded per model in `covariateData[[MIX_NONDIPPER]]$notes`.
+  For typical-value simulation set `MIX_NONDIPPER = 0`; for population simulation
+  draw `MIX_NONDIPPER ~ Bernoulli(p)` per subject. Scope: general because dipper /
+  non-dipper is a standard clinical blood-pressure phenotype that other circadian
+  (cosinor) blood-pressure or heart-rate models may split on. When dipping status
+  is a measured classification from ambulatory monitoring rather than a latent class,
+  it is a different covariate and should not reuse this name.'
+gloss: 'canonical for binary mixture-model class indicator: non-dipper vs dipper circadian
+  blood-pressure phenotype'
+section: Occasion / period (IOV)

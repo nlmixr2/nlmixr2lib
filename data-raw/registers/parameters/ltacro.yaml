@@ -1,0 +1,14 @@
+names:
+- ltacro
+type: log-transformed-pk
+role: Log-scale peak-time (acrophase) parameter for circadian-IDR templates (time
+  of day at which the rhythm peaks).
+source_aliases:
+- alias: ltz
+  note: '`ltz` -- legacy name for the same circadian peak-time parameter.'
+  from: bullet
+example_models: Guan_2020_oxitriptan.R
+notes: Replaces the legacy `ltz` form. Semantically distinct from a lag-time even
+  though both denote a time-shift parameter (maintainers' clarification, 2026-05-28).
+gloss: canonical log-transformed acrophase
+section: Log-transformed structural PK parameters

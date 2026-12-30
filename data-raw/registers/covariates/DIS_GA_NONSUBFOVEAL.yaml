@@ -1,0 +1,28 @@
+names:
+- DIS_GA_NONSUBFOVEAL
+type: binary
+scope: general
+units: (binary)
+description: 1 = the study-eye GA lesion does not involve the fovea (nonsubfoveal
+  / extrafoveal); 0 = subfoveal involvement. Time-fixed per subject; graded at baseline
+  on fundus autofluorescence. Encoded in the "absence of foveal involvement" direction
+  because that is the direction the source literature reports the effect in (nonsubfoveal
+  lesions progress faster, so the coefficient is positive on the lesion growth rate).
+reference_category: '0 (subfoveal involvement). Reference values observed: 63% subfoveal,
+  37% nonsubfoveal in the pooled Crass 2025 population (Table 1).'
+source_aliases:
+- alias: NOFOV
+  note: '`NOFOV` -- Crass 2025 Data S1 equation notation (theta_19).'
+  from: bullet
+example_models:
+- Crass_2025_pegcetacoplan_ga_progression.R
+- Crass_2025_pegcetacoplan_ga_doseresponse.R
+- Crass_2025_pegcetacoplan_ga_exposureresponse.R
+notes: General scope -- foveal involvement is graded in every GA trial because it
+  governs the visual-acuity consequences of atrophy. Registered in the *nonsubfoveal-is-1*
+  direction to match the source-paper convention; document the inversion in `covariateData[[DIS_GA_NONSUBFOVEAL]]$notes`
+  when a future paper reports the complementary column. The covariate-effect parameter
+  form is `e_nonsubfov_<param>`. Distinct from `DIS_GA_UNIFOCAL` (lesion multiplicity
+  rather than lesion position).
+gloss: canonical for nonsubfoveal geographic atrophy lesion location indicator
+section: 'Ophthalmology: geographic atrophy lesion characteristics'

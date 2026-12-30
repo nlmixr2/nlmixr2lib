@@ -1,0 +1,21 @@
+names:
+- uui_count
+role: Number of urge urinary incontinence (U-UI) episodes recorded in a 7-day patient
+  urinary diary, as a count-outcome PD output. The model variable holds the Poisson
+  mean `lambda` for the diary week ending at the record time (an algebraic product
+  of a baseline count, a placebo time course and a dose effect -- no ODE); the observation
+  model is `uui_count ~ pois(lambda)`.
+source_aliases:
+- alias: Yt
+  note: '`Yt` / ''weekly urge urinary incontinence episodes'' (Gupta 1999 Eq. 1);
+    ''U-UI episodes'' (Gupta 1999 Figures 1-3).'
+  from: header
+example_models: Gupta_1999_oxybutynin_uui.R
+notes: Member of the per-interval event-count PD-output family (`seizure_count`, `exac_count`,
+  `fracture_count`, `relapse_count`, `cel_count`, ...). The count is per week because
+  the diary is; a model of daily counts or of all (urge plus stress) incontinence
+  episodes should say so in its description, and a model fitted on a different interval
+  should scale by the interval length as the `seizure_count` entry describes. Ratified
+  2026-12-23.
+gloss: canonical weekly urge-urinary-incontinence episode count PD output
+section: Paper-specific PD-endpoint output states

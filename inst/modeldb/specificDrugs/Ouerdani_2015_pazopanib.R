@@ -73,7 +73,7 @@ Ouerdani_2015_pazopanib <- function() {
     lk_aa0    <- log(0.0023);  label("Baseline antiangiogenic effect rate c0 (1/day)")             # Ouerdani 2015 Table 1 clinical c = 0.0023 (RSE 9%)
     lk_cyto0  <- log(0.0032);  label("Baseline cytotoxic effect rate a0 (1/day)")                  # Ouerdani 2015 Table 1 clinical a = 0.0032 (RSE 2%)
     lk_res    <- log(0.0153);  label("Cytotoxic resistance rate d; multiplies exp(-d*t) (1/day)")  # Ouerdani 2015 Table 1 clinical d = 0.0153 (RSE 3%)
-    lK0       <- log(329);     label("Initial carrying capacity K0; SLD scale (mm)")               # Ouerdani 2015 Table 1 clinical K0 = 329 (RSE 25%); IIV fixed to 0
+    ltsmax_initial       <- log(329);     label("Initial carrying capacity K0; SLD scale (mm)")               # Ouerdani 2015 Table 1 clinical K0 = 329 (RSE 25%); IIV fixed to 0
 
     # Drug-exposure covariate effects on the two drug-effect rates (both
     # estimated in the clinical fit, vs only b_c estimated in the mouse fit).
@@ -112,7 +112,7 @@ Ouerdani_2015_pazopanib <- function() {
     a0      <- exp(lk_cyto0 + etalk_cyto0)
     c0      <- exp(lk_aa0   + etalk_aa0)
     k_res   <- exp(lk_res   + etalk_res)
-    K0      <- exp(lK0)                                     # no IIV (Table 1)
+    tsmax_initial      <- exp(ltsmax_initial)                                     # no IIV (Table 1)
 
     # ----- AUC-driven drug-effect rates -----
     # Ouerdani 2015 Methods Equations 2 and 3 (same form as the mouse fit;
@@ -146,7 +146,7 @@ Ouerdani_2015_pazopanib <- function() {
     # Initial state. P0 is per-patient (covariate TUM_SLD); K0 is the
     # population-typical-value parameter (no IIV in the clinical fit).
     tumor_size(0)        <- TUM_SLD
-    carrying_capacity(0) <- K0
+    carrying_capacity(0) <- tsmax_initial
 
     # ----- Observation and combined residual error -----
     tumor_size ~ add(addSd) + prop(propSd)

@@ -1,0 +1,24 @@
+names:
+- KD0
+type: continuous
+scope: specific
+units: 10^-3/day/(mg*min/mL)
+description: 'Empirical-Bayes posterior estimate of the subject-specific carboplatin-driven
+  tumour-size death rate constant carried over from an upstream tumour-size-dynamics
+  population model. Pairs with the time-varying `AUC_CARBO` covariate inside the SLD
+  ODE term `KD0 * AUC_CARBO * tumorSize`. Units: internal scaled rate; the Zecchin
+  2016 OS model carries the source convention `KD0 / 1000 * AUC_CARBO * tumorSize`
+  so the column units are `(1/day per AUC unit) * 1000` as published in the source
+  NONMEM run. Document per-model via `covariateData[[KD0]]$units`.'
+source_aliases:
+- alias: KD0
+  note: '`KD0` (NONMEM `$INPUT` column in DDMODEL00000218).'
+  from: bullet
+example_models: Zecchin_2016_survival.R
+notes: 'Reference: used directly inside the SLD ODE (see `Zecchin_2016_survival.R`).
+  Specific scope because the column is tied to a specific drug (carboplatin) and a
+  specific upstream IPP fit. The internal `/1000` scaling is preserved verbatim from
+  the source `$DES` block.'
+gloss: canonical for subject-specific carboplatin-related tumour-death rate constant
+  from a prior IPP fit
+section: Oncology

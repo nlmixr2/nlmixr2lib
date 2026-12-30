@@ -1,0 +1,21 @@
+names:
+- AUC_BRIG_D8_14
+type: continuous
+scope: specific
+units: ug*h/mL/day
+description: Per-subject brigatinib daily AUC time-averaged over days 8 to 14 of cycle
+  1 -- the first week after the dose increase from the 7-day 90 mg once-daily lead-in
+  to 180 mg once daily -- computed over actual doses from the individual Bayesian
+  CL/F of the Gupta 2021 population PK model. Gupta 2022 introduced it to represent
+  exposure early after the step-up, when pancreatic-enzyme elevations cluster.
+example_models:
+- Gupta_2022_brigatinib_lipase_grade3_d8_14.R
+- Gupta_2022_brigatinib_amylase_grade2_d8_14.R
+notes: 'Reference: enters LINEARLY and uncentred on the logit. Gupta 2022 Figure 3
+  plots the observed values over roughly 6 to 54 `ug*h/mL/day`. Member of the `AUC_<DRUG>`
+  family; see `AUC_BRIG_SCAN` for the sibling metrics. Unlike `AUC_BRIG_EVT` the window
+  is fixed by protocol day, so one patient has one value shared by both models that
+  use it.'
+gloss: canonical for brigatinib daily AUC time-averaged over days 8 to 14 of cycle
+  1
+section: Drug exposure metrics

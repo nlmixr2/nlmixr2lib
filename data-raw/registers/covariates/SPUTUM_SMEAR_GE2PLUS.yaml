@@ -1,0 +1,23 @@
+names:
+- SPUTUM_SMEAR_GE2PLUS
+type: binary
+scope: general
+units: (binary)
+description: 1 = baseline sputum acid-fast-bacillus smear microscopy grade 2+ or 3+
+  (the highest grades of a scale that tops out at 3+), 0 = otherwise (negative, scanty
+  or 1+). Time-fixed per subject. Paired with `SPUTUM_SMEAR_1PLUS`; see that entry
+  for the family encoding.
+reference_category: 0; family reference level is a negative or scanty smear (`SPUTUM_SMEAR_1PLUS`
+  = 0 and `SPUTUM_SMEAR_GE2PLUS` = 0).
+source_aliases:
+- alias: SMEAR_GRADE
+  note: '`SMEAR_GRADE` -- Wijk 2026 Supplementary H NONMEM column; decompose: `SPUTUM_SMEAR_GE2PLUS
+    = as.integer(SMEAR_GRADE %in% c(2, 3))`.'
+  from: bullet
+example_models: Wijk_2026_rifampicin.R
+notes: Mutually exclusive with `SPUTUM_SMEAR_1PLUS`. Wijk 2026 merged 2+ and 3+ because
+  their effects on baseline TTP were similar. Distinct from `SPUTUM_SMEAR_LOW` (negative
+  or 1+ versus 3+ or 4+, Gewitz 2021); on a scale with a 4+ grade, a source must say
+  whether 4+ joins this level.
+gloss: canonical for baseline sputum acid-fast-bacillus smear grade 2+ or higher indicator
+section: Infectious disease

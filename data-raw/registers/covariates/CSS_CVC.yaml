@@ -1,0 +1,49 @@
+names:
+- CSS_CVC
+type: continuous
+scope: specific
+units: ng/mL
+description: 'Individual average steady-state plasma concentration (Css) of cenicriviroc,
+  the dual CCR5 / CCR2 antagonist developed as TBR-652 / TAK-652, carried as a per-subject
+  exposure metric that drives a downstream static exposure-response model. Member
+  of the `CSS_<DRUG>` family alongside `CSS_RBV`, `CSS_ALBIFN` and `CSS_DFO`. Distinguished
+  from its three siblings by its provenance: those are all posthoc Bayesian or model-simulated
+  quantities from an upstream *population PK fit*, whereas `CSS_CVC` is a **noncompartmental**
+  quantity, computed as `AUC0-24 / 24 h` from an intensive steady-state profile. There
+  is no compartmental PK model of cenicriviroc in the source paper to generate it
+  with. Set to 0 for placebo subjects; both models that use the column are intercept-free,
+  so a zero exposure returns exactly zero effect, which is how the placebo arm enters
+  the published fits. Units: document per-model via `covariateData[[CSS_CVC]]$units`.'
+source_aliases:
+- alias: Css
+  note: '`Css` / `CSS` ("average concentrations under steady-state conditions", Marier
+    2011 Methods ''Pharmacokinetics'' and the Table 2 column header). Rename to `CSS_CVC`
+    before passing the dataset to `rxSolve`.'
+  from: bullet
+example_models:
+- Marier_2011_cenicriviroc_hiv1rna.R
+- Marier_2011_cenicriviroc_mcp1.R
+notes: 'Reference: enters directly inside `model()` as the driver of the hyperbolic
+  Emax term `emax * CSS_CVC / (ic50 + CSS_CVC)`. Reference values observed (Marier
+  2011 Table 2, cohort means with CV%): 15.92 (52.8%), 51.89 (40.4%), 79.82 (30.6%),
+  110.8 (52.8%) and 303.0 (36.8%) ng/mL at 25, 50, 75, 100 and 150 mg QD; individual
+  values span roughly 0-490 ng/mL. Compare against the drug''s in-vitro-estimated
+  therapeutic concentration of 2 ng/mL, and against the fitted IC50s of 13.1 ng/mL
+  (HIV-1 RNA) and 29.8 ng/mL (MCP-1). Total, not unbound. Specific scope because the
+  concentration scale and the NCA derivation are drug- and study-specific; the `CSS_<DRUG>`
+  family exists precisely so each drug''s steady-state exposure metric keeps its own
+  column rather than several drugs sharing an ambiguous bare `CSS`. Populate it for
+  new simulations either by supplying Css directly or via `Css = Dose / (CL/F * 24
+  h)`, but note that CL/F is **not** constant over the studied dose range -- Marier
+  2011 Table 2 reports cohort mean CL/F of 81.31, 49.26, 42.17, 48.06 and 22.95 L/h
+  at 25, 50, 75, 100 and 150 mg QD, exposure rose more than dose-proportionally at
+  150 mg, and two subjects dosed at the Argentine site showed more than 2-fold higher
+  exposure than the rest of their cohort (a suspected high-fat food effect). A single
+  clearance value will therefore misstate Css outside the 50-100 mg range. Distinct
+  from `CAV` (a study-arm-level dosing-interval-averaged concentration used in MBMA-style
+  Emax models) in being a per-subject value, and from `CP_<DRUG>_<UNITS>` (an instantaneous,
+  time-varying plasma concentration fed per event record) in being time-fixed and
+  exposure-summary-valued.'
+gloss: canonical for cenicriviroc average steady-state plasma concentration from a
+  noncompartmental analysis
+section: Drug exposure metrics

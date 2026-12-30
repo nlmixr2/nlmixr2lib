@@ -1,0 +1,21 @@
+names:
+- ktr_bile
+type: paper-named-param
+role: 'First-order rate constant (1 / time) moving tracer or drug out of the bare
+  lumped `bile_transit` state into the downstream biliary compartment (`gallbladder`
+  or a gut lumen): `d/dt(bile_transit) = kbile * liver - ktr_bile * bile_transit`.'
+source_aliases:
+- alias: k5
+  note: '`k5` -- Hernandez Lozano 2019 Eq. 5-6 and Tables II / IV (intrahepatic bile
+    duct to extrahepatic bile duct / gall bladder).'
+  from: bullet
+example_models:
+- HernandezLozano_2019_erlotinib_4c_aif.R
+- HernandezLozano_2019_erlotinib_4c_dif.R
+notes: The rate-constant counterpart of the residence time `mtt_bile` (`ktr_bile =
+  1 / mtt_bile` for a single lumped state); use `ktr_bile` when the source estimates
+  and reports the rate constant, so the published value is carried without inversion.
+  The hepatic efflux clearance of the founding model is `ktr_bile * V_ih` with the
+  intrahepatic bile-duct volume fixed at 0.0032 mL per mL liver (Eq. 14).
+gloss: canonical first-order transfer rate constant out of a lumped bile-duct state
+section: Paper-named mechanistic parameters

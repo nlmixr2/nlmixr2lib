@@ -1,0 +1,30 @@
+names:
+- bnp_pd
+- bnp_t1
+- bnp_t2
+- bnp_t3
+- bnp_t4
+role: Serum NT-proBNP PD output / turnover-state chain, in pg/mL. `bnp_pd` is the
+  indirect-response pool whose zero-order production rate kin is inhibited by drug
+  exposure and which is lost first-order at kout; `bnp_t1`..`bnp_t4` are a four-stage
+  signal-transduction transit chain, each stage transferring at the same kout, that
+  delays the observed NT-proBNP response. The observed NT-proBNP is the terminal state
+  `bnp_t4`. All five states initialise at the subject's baseline NT-proBNP. Distinct
+  from the covariate column `NTPROBNP` (the time-fixed observed baseline used to scale
+  parameters); these compartments are the modelled time course. Distinct from any
+  drug-PK central compartment because the modelled species is the endogenous natriuretic
+  peptide rather than the dosed drug.
+source_aliases:
+- alias: bnp_t4
+  note: '`COMP=(EFF)` / `A(1)` (effect compartment), `COMP=(TRAN1..TRAN4)` / `A(2)..A(5)`
+    -- Eissing 2027 FINEARTS-HF NT-proBNP control stream; the observed `EFFECT = A(5)`
+    maps to `bnp_t4`.'
+  from: header
+example_models: Eissing_2027_finerenone_ntprobnp.R
+notes: The transit chain is a PD signal-transduction delay on the biomarker, not an
+  absorption chain (so `bnp_t<n>` rather than the absorption `transit<n>` prefix);
+  it is registered explicitly because the biomarker name is load-bearing. A model
+  lumping the delay into a single state would observe `bnp_pd` directly.
+gloss: canonical NT-proBNP indirect-response pool and signal-transduction transit
+  chain
+section: Standard clinical PD-output biomarkers

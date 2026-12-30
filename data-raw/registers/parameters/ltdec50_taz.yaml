@@ -1,0 +1,10 @@
+names:
+- ltdec50_taz
+type: paper-named-param
+role: Log-transformed postmenstrual age at half-maximal age-related decline of clearance.
+example_models:
+- Kong_2025_piperacillin_tazobactam.R
+- Kong_2025b_piperacillin_tazobactam.R
+gloss: canonical log-transformed postmenstrual age at half-maximal age-related decline
+  of clearance
+section: Paper-named mechanistic parameters

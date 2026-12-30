@@ -1,0 +1,10 @@
+names:
+- fblood
+type: paper-named-param
+role: Blood volume fraction of an organ.
+example_models:
+- Elias_2025_glimepiride_pbpk.R
+- Grzegorzewski_2022_dextromethorphan_pbpk.R
+- Nemitz_2026_dapagliflozin_pbpk.R
+gloss: canonical blood volume fraction of an organ
+section: Paper-named mechanistic parameters

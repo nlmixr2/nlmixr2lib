@@ -1,0 +1,17 @@
+names:
+- lkamax
+type: log-transformed-pk
+role: Log of the maximum / asymptotic first-order absorption rate constant in a Piotrovskij-style
+  time-dependent (Weibull) absorption model `ka(t) = kamax * (1 - exp(-(ra * tad)^gam1))`
+  (1 / time). The bare counterpart inside `model` is `kamax`.
+source_aliases:
+- alias: KAMAX
+  note: '`KAMAX` -- NONMEM `$THETA` convention used in NONMEM 7-era Weibull-absorption
+    control streams.'
+  from: bullet
+example_models: Desai_2016_isavuconazole.R
+notes: Distinct from `lka` (the single first-order rate constant of the simple zero-shape
+  absorption model). Used together with `lra` and `lgam1` to parameterize Weibull
+  / Piotrovskij time-dependent absorption.
+gloss: canonical log-transformed Weibull-absorption asymptotic maximum rate constant
+section: Log-transformed structural PK parameters

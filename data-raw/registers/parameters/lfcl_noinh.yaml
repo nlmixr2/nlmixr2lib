@@ -1,0 +1,14 @@
+names:
+- lfcl_noinh
+type: paper-named-param
+role: Log-transformed counterpart of `fcl_noinh` for use in `ini`. Individual value
+  `fcl_noinh_i = exp(lfcl_noinh + etalfcl_noinh) * exp(<covariate effects>)`.
+example_models: Kim_2019_voriconazole.R
+notes: See `fcl_noinh` for the full role description. As with `lfsen`, a log encoding
+  of a bounded fraction can in principle exceed 1 for an extreme eta; it is used here
+  because Kim 2019 reports the between-subject variability on RCLF as a log-normal
+  %CV (Table 2, 54.4%) and reinterpreting that on a logit scale would not reproduce
+  the published variability. Prefer `logitfcl_noinh` when the source paper's own estimation
+  held the fraction on the logit scale.
+gloss: canonical log-transformed fraction of clearance not subject to inhibition
+section: Paper-named mechanistic parameters

@@ -15,6 +15,8 @@ Huynh_2026_VRC07523LS <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("ldur")
+
   compartmentData <- list(
     depot = list(analyte = "VRC07523LS", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "VRC07523LS", units = "mg", specimen = "plasma", verified = FALSE),
@@ -42,8 +44,7 @@ Huynh_2026_VRC07523LS <- function() {
       description = "Dose-number indicator: 1 = first dose, 2+ = repeat dose",
       units = "(count)",
       type = "count",
-      reference_category = "1 (first dose)",
-      notes = "Time-varying. Increment at the start of each new dose; supply CYCLE >= 1 at every observation row. Source paper applies a multiplicative factor of 1.49 on Vss (= Vc + Vp) for the second and subsequent doses (Huynh 2026 Table 2; 'V_ss increased by 49% in comparison to the first dose'). Mechanism is hypothesized to involve TMDD or FcRn-binding changes but was not pursued in the paper.",
+      notes = "Time-varying. Increment at the start of each new dose; supply CYCLE >= 1 at every observation row. Source paper applies a multiplicative factor of 1.49 on Vss (= Vc + Vp) for the second and subsequent doses (Huynh 2026 Table 2; 'V_ss increased by 49% in comparison to the first dose'). Mechanism is hypothesized to involve TMDD or FcRn-binding changes but was not pursued in the paper. Reference: 1 (first dose).",
       source_name = "DOSEN (1 = first, >=2 = repeat)"
     )
   )

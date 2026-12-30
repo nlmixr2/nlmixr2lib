@@ -1,0 +1,696 @@
+---
+title: "Tisotumab vedotin exposure-safety and exposure-efficacy (Passey 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tisotumab vedotin exposure-safety and exposure-efficacy (Passey 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+```{r setup, message = FALSE}
+library(nlmixr2lib)
+library(rxode2)
+library(PKNCA)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Source
+
+Passey C, Voellinger J, Gibiansky L, Gunawan R, Nicacio L, Soumaoro I, Hanley
+WD, Winter H, Gupta M. Exposure-safety and exposure-efficacy analyses for
+tisotumab vedotin for patients with locally advanced or metastatic solid
+tumors. *CPT Pharmacometrics Syst Pharmacol.* 2023;12(9):1262-1273.
+[doi:10.1002/psp4.13007](https://doi.org/10.1002/psp4.13007). No erratum was
+found (Europe PMC search, 2026-12-24).
+
+The analysis relates individual exposures of the antibody-drug conjugate (ADC)
+tisotumab vedotin and of its released payload, unconjugated monomethyl
+auristatin E (MMAE), to nine safety and efficacy end points. Exposures are
+individual predictions from the final population PK model of Gibiansky 2022,
+which is packaged as `Gibiansky_2022_tisotumab`. Because neither ADC nor MMAE
+accumulates with repeated every-3-weeks dosing, the authors used Cycle-1
+metrics (AUC over days 0-21 and Cmax) plus CavgLast, the average concentration
+from the first dose to the end of the cycle in which the event occurred.
+
+Each binary end point was fitted with a linear logistic regression,
+`glm(y ~ x, family = binomial)` in R (the analysis script is the article's
+Appendix S2), with one exposure metric as the only predictor (the "base"
+model). A "full" model added eleven or twelve baseline covariates. Time-to-event
+end points were fitted with Cox proportional-hazards models.
+
+# What is packaged
+
+The paper prints the base-model exposure slope and its standard error (Tables
+1 and 2) but never the intercept, so an intercept had to be recovered for every
+packaged model, by one of three routes:
+
+- **`digitized_intercept`** (26 models): the slope is the printed value and the
+  intercept was fitted to the drawn logistic curve (Figure 1, Figure 2 or
+  supplementary Figure S1) with the slope held at its printed value.
+- **`digitized_both`** (4 models): the MMAE Cmax and CavgLast models for the two
+  serious-adverse-event end points are plotted in Figure S1F-G but have no Table
+  1 row; both coefficients were fitted to the drawn curve.
+- **`backsolved_mle`** (10 models): models with a printed slope that are not
+  plotted. For a logistic regression with an intercept, the maximum-likelihood
+  fit makes the mean fitted probability equal the observed event fraction. The
+  intercept was solved from that identity, with the observed event count (from
+  the Figure S1 panel titles of the same end point) and an exposure distribution
+  rebuilt from quantiles digitised from Figure S1. The method is checked against
+  the digitised intercepts below.
+
+The model names are `Passey_2023_tisotumabVedotin_<endpoint>_<exposure>`:
+
+```{r catalogue}
+catalogue <- 
+tibble::tribble(
+  ~endpoint, ~exposure, ~route, ~figure, ~n_events, ~n,
+  "dose_interruption", "adc_auc", "digitized_intercept", "Figure S1Aa", 38, 272,
+  "dose_interruption", "adc_cmax", "digitized_intercept", "Figure S1Ab", 38, 272,
+  "dose_interruption", "adc_cavg", "digitized_intercept", "Figure S1Ac", 38, 272,
+  "dose_reduction", "adc_auc", "digitized_intercept", "Figure S1Ba", 43, 272,
+  "dose_reduction", "adc_cmax", "digitized_intercept", "Figure S1Bb", 43, 272,
+  "dose_reduction", "adc_cavg", "digitized_intercept", "Figure S1Bc", 43, 272,
+  "discontinuation", "adc_auc", "digitized_intercept", "Figure S1Ca", 60, 272,
+  "discontinuation", "adc_cmax", "digitized_intercept", "Figure S1Cb", 60, 272,
+  "discontinuation", "adc_cavg", "digitized_intercept", "Figure S1Cc", 60, 272,
+  "bleeding_grade2", "adc_auc", "digitized_intercept", "Figure S1Da", 25, 272,
+  "bleeding_grade2", "adc_cmax", "digitized_intercept", "Figure S1Db", 25, 272,
+  "bleeding_grade2", "adc_cavg", "digitized_intercept", "Figure S1Dc", 25, 272,
+  "neuropathy_grade2", "adc_auc", "digitized_intercept", "Figure S1Ea", 59, 272,
+  "neuropathy_grade2", "adc_cmax", "digitized_intercept", "Figure S1Eb", 59, 272,
+  "neuropathy_grade2", "adc_cavg", "digitized_intercept", "Figure S1Ec", 59, 272,
+  "sae_related", "mmae_auc", "digitized_intercept", "Figure S1Fa", 54, 272,
+  "sae_related", "mmae_cmax", "digitized_both", "Figure S1Fb", 54, 272,
+  "sae_related", "mmae_cavg", "digitized_both", "Figure S1Fc", 54, 272,
+  "sae", "mmae_auc", "digitized_intercept", "Figure S1Ga", 117, 272,
+  "sae", "mmae_cmax", "digitized_both", "Figure S1Gb", 117, 272,
+  "sae", "mmae_cavg", "digitized_both", "Figure S1Gc", 117, 272,
+  "ocular_grade2", "adc_auc", "digitized_intercept", "Figure 1a", 109, 272,
+  "ocular_grade2", "adc_cmax", "digitized_intercept", "Figure 1b", 109, 272,
+  "ocular_grade2", "adc_cavg", "digitized_intercept", "Figure 1c", 109, 272,
+  "orr", "adc_auc", "digitized_intercept", "Figure 2a", 24, 101,
+  "orr", "adc_cmax", "digitized_intercept", "Figure 2b", 24, 101,
+  "orr", "adc_cavg", "digitized_intercept", "Figure 2c", 24, 101,
+  "orr", "mmae_auc", "digitized_intercept", "Figure 2d", 24, 101,
+  "orr", "mmae_cmax", "digitized_intercept", "Figure 2e", 24, 101,
+  "orr", "mmae_cavg", "digitized_intercept", "Figure 2f", 24, 101,
+  "sae_related", "adc_auc", "backsolved_mle", "", 54, 272,
+  "sae_related", "adc_cmax", "backsolved_mle", "", 54, 272,
+  "sae", "adc_auc", "backsolved_mle", "", 117, 272,
+  "sae", "adc_cmax", "backsolved_mle", "", 117, 272,
+  "dose_interruption", "mmae_auc", "backsolved_mle", "", 38, 272,
+  "dose_reduction", "mmae_auc", "backsolved_mle", "", 43, 272,
+  "discontinuation", "mmae_auc", "backsolved_mle", "", 60, 272,
+  "bleeding_grade2", "mmae_auc", "backsolved_mle", "", 25, 272,
+  "neuropathy_grade2", "mmae_auc", "backsolved_mle", "", 59, 272,
+  "ocular_grade2", "mmae_auc", "backsolved_mle", "", 109, 272
+)
+
+catalogue <- catalogue |>
+  mutate(model = paste0("Passey_2023_tisotumabVedotin_", endpoint, "_", exposure))
+
+exposure_info <- tibble::tribble(
+  ~exposure,   ~covariate,           ~label,                          ~units,
+  "adc_auc",   "AUC_TISOTUMAB_ADC",  "ADC Cycle-1 AUC",               "ug*day/mL",
+  "adc_cmax",  "CMAX",               "ADC Cycle-1 Cmax",              "ug/mL",
+  "adc_cavg",  "CAV",                "ADC CavgLast",                  "ug/mL",
+  "mmae_auc",  "AUC_TISOTUMAB_MMAE", "MMAE Cycle-1 AUC",              "ng*day/mL",
+  "mmae_cmax", "CMAX",               "MMAE Cycle-1 Cmax",             "ng/mL",
+  "mmae_cavg", "CAV",                "MMAE CavgLast",                 "ng/mL"
+)
+catalogue <- left_join(catalogue, exposure_info, by = "exposure")
+stopifnot(nrow(catalogue) == 40, all(catalogue$model %in% modeldb$name))
+
+catalogue |>
+  count(endpoint, route) |>
+  pivot_wider(names_from = route, values_from = n, values_fill = 0) |>
+  knitr::kable(caption = "Packaged models per end point and intercept route.")
+```
+
+Not packaged, with the reason:
+
+- **Treatment-related grade 3 or higher AEs** (four base models, Table 1): not
+  plotted anywhere and the event count is not reported, so neither the curve
+  nor the maximum-likelihood identity can supply an intercept. Printed slopes:
+  MMAE AUC 0.004 (p = 0.252), ADC AUC 0.025 (p = 0.015), ADC Cmax 0.057
+  (p = 0.001), ADC CavgLast 0.518 (p = 0.022).
+- **ADC CavgLast for treatment-related SAEs and for all SAEs** (Table 1 slopes
+  0.212 and -0.105, neither significant): not plotted, and CavgLast is averaged
+  over an end-point-specific window, so the exposure distribution of another end
+  point cannot be borrowed for the maximum-likelihood identity (see the check
+  below).
+- **MMAE Cycle-1 trough for objective response** (Table 2 slope -1.448,
+  p = 0.493): not plotted and no trough distribution is shown.
+- **All covariate-adjusted ("full") models**: the coefficients of the
+  covariates are not reported. The full-model exposure slopes are quoted in each
+  model file's source comment.
+- **Cox models for PFS, OS and duration of response** (Table 3): the baseline
+  hazard of a Cox model is not a parametric quantity and is not reported, so
+  absolute event-time distributions cannot be simulated. The base-model log
+  hazard ratios per unit exposure were, for overall survival: ADC Cycle-1 AUC
+  -0.038 (p < 0.0005), ADC Cycle-1 Cmax -0.053 (p = 0.003), MMAE Cycle-1 AUC
+  0.023 (p < 0.0005), MMAE Cycle-1 Cmax 0.190 (p < 0.0005), MMAE CavgLast
+  0.512 (p < 0.0005); for progression-free survival: MMAE CavgLast 0.393
+  (p < 0.0005); duration of response was not associated with any metric.
+
+# Population
+
+The exposure-safety models were fitted to 272 patients given tisotumab vedotin
+2 mg/kg every 3 weeks (at most 200 mg for patients of 100 kg or more) in
+innovaTV 201 (expansion cohort, n = 167), innovaTV 202 (expansion cohort,
+n = 4) and innovaTV 204 (n = 101), with data up to 6 February 2020 (Table
+S1). Median age was 56 years (21-79), median weight 69 kg (33-142); 83.1% were
+female, 93.4% White, and 58.1% had cervical cancer (Tables S2-S3).
+
+The exposure-efficacy models were fitted to the 101 innovaTV 204 patients with
+recurrent or extrapelvic metastatic cervical cancer that had progressed on or
+after platinum-based doublet chemotherapy: median age 50 years (31-78), median
+weight 65 kg (33-110), squamous histology 68.3%, prior bevacizumab 69.3%. 24
+patients (23.8%) had an IRC-confirmed objective response.
+
+# Source trace
+
+Every model has the same structure, `logit(p) = logit_ref + slope * exposure`,
+with the exposure linear and uncentred (Appendix S2 script:
+`glm(y ~ x, family = binomial(link = "logit"))`).
+
+```{r source-trace}
+uis <- lapply(setNames(catalogue$model, catalogue$model),
+              function(m) rxode2::rxode2(readModelDb(m)))
+get_theta <- function(ui) {
+  th <- ui$theta
+  slope <- th[grep("^e_.*_logit$", names(th))]
+  c(intercept = unname(th[["logit_ref"]]), slope = unname(slope))
+}
+theta <- t(vapply(uis, get_theta, numeric(2)))
+catalogue$intercept <- theta[, "intercept"]
+catalogue$slope <- theta[, "slope"]
+
+catalogue |>
+  mutate(
+    slope_source = ifelse(route == "digitized_both",
+      paste(figure, "(digitised)"),
+      ifelse(endpoint == "orr", "Table 2, base model", "Table 1, base model")),
+    intercept_source = case_when(
+      route == "backsolved_mle" ~ paste0("ML identity, ", n_events, "/", n, " events"),
+      TRUE ~ paste(figure, "(digitised)"))
+  ) |>
+  select(Model = model, Exposure = covariate, Units = units,
+         Intercept = intercept, Slope = slope,
+         "Slope source" = slope_source, "Intercept source" = intercept_source) |>
+  knitr::kable(digits = 4, caption = "Coefficients of the 40 packaged models and where each comes from.")
+```
+
+Event counts for the safety end points are read from the Figure S1 and
+Figure 1 panel titles ("n = 272, k with Event"): dose interruption 38, dose
+reduction 43, drug discontinuation 60, grade 2+ bleeding 25, grade 2+
+peripheral neuropathy 59, treatment-related SAEs 54, all SAEs 117, grade 2+
+ocular AEs 109. Objective response: 24 of 101 (Results text and Figure 2).
+
+# Exposure metrics from the packaged population PK model
+
+The exposures the models take come from `Gibiansky_2022_tisotumab`. Simulating
+that model for a virtual safety-like cohort and computing Cycle-1 AUC(0-21)
+and Cmax with PKNCA checks that the exposure units match those of the
+regressions: in particular, that MMAE AUC is in `ng*day/mL`. (The figure axes
+print `ug/mL*d` for MMAE AUC; the Appendix S2 script labels the same variable
+"MMAE Cycle 1 AUC (ng/mL day)".)
+
+```{r pk-cohort}
+set.seed(2023)
+rxode2::rxSetSeed(2023)
+n_sub <- 200
+rtnorm <- function(n, mean, sd, lo, hi) pmin(pmax(rnorm(n, mean, sd), lo), hi)
+covs <- data.frame(
+  id = seq_len(n_sub),
+  WT = pmin(pmax(rlnorm(n_sub, log(69), 0.24), 33), 142),
+  SEXF = rbinom(n_sub, 1, 0.831),
+  ALB = rtnorm(n_sub, 41, 4.5, 27, 52),
+  TUMTP_OTHER = rbinom(n_sub, 1, 0.419),
+  CRCL = rtnorm(n_sub, 87, 20, 24, 145),
+  TUMSZ = pmin(pmax(rlnorm(n_sub, log(56), 0.65), 5), 281),
+  ECOG_GE1 = rbinom(n_sub, 1, 0.57),
+  HEPIMP = rbinom(n_sub, 1, 0.114),
+  AGE = rtnorm(n_sub, 56, 11.6, 21, 79),
+  STUDY_INNOVATV202 = 0L
+)
+covs$dose <- pmin(2 * covs$WT, 200)
+inf_dur <- 30 / 60 / 24
+obs_times <- sort(unique(c(0, inf_dur, 0.05, 0.1, 0.25, 0.5, 0.75,
+                           seq(1, 6, by = 0.25), seq(6.5, 21, by = 0.5))))
+# Gibiansky_2022_tisotumab has two outputs (Cc, Cc_mmae); observation rows
+# carry dvid = 1 and both concentrations are returned as columns.
+events <- bind_rows(
+  covs |> transmute(id, time = 0, evid = 1L, amt = dose, rate = dose / inf_dur,
+                    cmt = "central", dvid = NA_integer_),
+  covs |> select(id) |> tidyr::crossing(time = obs_times) |>
+    mutate(evid = 0L, amt = 0, rate = 0, cmt = "central", dvid = 1L)
+) |>
+  arrange(id, time, desc(evid)) |>
+  left_join(covs, by = "id")
+
+pk <- rxode2::rxSolve(readModelDb("Gibiansky_2022_tisotumab"), events = events,
+                      returnType = "data.frame", keep = "dose")
+stopifnot(!anyNA(pk$Cc), !anyNA(pk$Cc_mmae))
+```
+
+```{r pk-nca}
+dose_df <- covs |> transmute(id, time = 0, dose, cohort = "safety")
+nca_one <- function(col) {
+  conc_df <- pk |>
+    filter(!is.na(.data[[col]])) |>
+    transmute(id, time, conc = .data[[col]], cohort = "safety")
+  d <- PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc_df, conc ~ time | cohort + id),
+    PKNCA::PKNCAdose(dose_df, dose ~ time | cohort + id),
+    intervals = data.frame(start = 0, end = 21, cmax = TRUE, auclast = TRUE)
+  )
+  as.data.frame(PKNCA::pk.nca(d)) |>
+    select(id, PPTESTCD, PPORRES) |>
+    pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+}
+nca_adc <- nca_one("Cc")
+nca_mmae <- nca_one("Cc_mmae")
+sim_exp <- tibble(
+  id = nca_adc$id,
+  adc_auc = nca_adc$auclast, adc_cmax = nca_adc$cmax,
+  mmae_auc = nca_mmae$auclast[match(nca_adc$id, nca_mmae$id)],
+  mmae_cmax = nca_mmae$cmax[match(nca_adc$id, nca_mmae$id)]
+)
+stopifnot(nrow(sim_exp) == n_sub, !anyNA(sim_exp))
+```
+
+The figures mark the tertile bounds (dashed lines) and the 10th-90th
+percentile range (yellow bar) of each exposure in the 272-patient safety set.
+Those quantiles, digitised from Figure S1, are compared with the simulated
+cohort:
+
+```{r pk-compare}
+knots <- 
+tibble::tribble(
+  ~exposure, ~q, ~value,
+  "adc_auc", 0.000000, 22.010,
+  "adc_auc", 0.030000, 38.180,
+  "adc_auc", 0.100000, 42.460,
+  "adc_auc", 0.333333, 50.830,
+  "adc_auc", 0.666667, 61.130,
+  "adc_auc", 0.900000, 72.120,
+  "adc_auc", 0.970000, 78.420,
+  "adc_auc", 1.000000, 100.600,
+  "adc_cmax", 0.000000, 21.510,
+  "adc_cmax", 0.030000, 31.400,
+  "adc_cmax", 0.100000, 32.760,
+  "adc_cmax", 0.333333, 38.720,
+  "adc_cmax", 0.666667, 44.880,
+  "adc_cmax", 0.900000, 53.250,
+  "adc_cmax", 0.970000, 55.330,
+  "adc_cmax", 1.000000, 64.900,
+  "mmae_auc", 0.000000, 9.675,
+  "mmae_auc", 0.030000, 13.300,
+  "mmae_auc", 0.100000, 21.460,
+  "mmae_auc", 0.333333, 32.260,
+  "mmae_auc", 0.666667, 59.000,
+  "mmae_auc", 0.900000, 92.930,
+  "mmae_auc", 0.970000, 115.400,
+  "mmae_auc", 1.000000, 244.700
+)
+
+digitised_q <- knots |>
+  mutate(stat = case_when(
+    abs(q - 0.1) < 1e-4 ~ "p10", abs(q - 1/3) < 1e-4 ~ "p33",
+    abs(q - 2/3) < 1e-4 ~ "p67", abs(q - 0.9) < 1e-4 ~ "p90")) |>
+  filter(!is.na(stat)) |>
+  select(exposure, stat, digitised = value)
+sim_q <- sim_exp |>
+  pivot_longer(-id, names_to = "exposure") |>
+  filter(exposure %in% knots$exposure) |>
+  group_by(exposure) |>
+  summarise(p10 = quantile(value, 0.1), p33 = quantile(value, 1/3),
+            p67 = quantile(value, 2/3), p90 = quantile(value, 0.9),
+            .groups = "drop") |>
+  pivot_longer(-exposure, names_to = "stat", values_to = "simulated")
+cmp_q <- left_join(digitised_q, sim_q, by = c("exposure", "stat")) |>
+  mutate(pct_diff = 100 * (simulated - digitised) / digitised)
+knitr::kable(cmp_q, digits = 1,
+  caption = "Cycle-1 exposure quantiles: Passey 2023 Figure S1 (digitised, 272 patients) vs. the Gibiansky_2022_tisotumab virtual cohort (PKNCA, 200 subjects).")
+
+# A unit error (for example MMAE AUC in ug rather than ng) would be off by
+# orders of magnitude; the simulated tertile bounds sit within 30 percent.
+stopifnot(all(abs(cmp_q$pct_diff[cmp_q$stat %in% c("p33", "p67")]) < 30))
+```
+
+The simulated tertile bounds are within about 13% of the digitised ones, so the
+exposure columns can be filled from `Gibiansky_2022_tisotumab` in the units the
+regressions use. The virtual cohort's ADC exposures run 5-23% above those of the
+trial population, most at the upper percentiles; its covariate distribution is
+an approximation (see Assumptions and deviations), and the source exposures
+were empirical-Bayes predictions under the actual dosing history.
+
+# Reproducing the published curves
+
+Each model is evaluated over a grid spanning its plotted exposure range. The
+points are values read off the drawn red curves (three per curve, at 10%, 50%
+and 90% of the plotted exposure range). At one of them, objective response at
+MMAE AUC 73.3 `ng*day/mL`, the curve is hidden behind a tertile marker in Figure
+2d, so the value was interpolated across that 2.6 `ng*day/mL` gap in the trace.
+
+```{r known-answer}
+known_answer <- 
+tibble::tribble(
+  ~endpoint, ~exposure, ~x, ~p_digitized,
+  "dose_interruption", "adc_auc", 29.50, 0.0383,
+  "dose_interruption", "adc_auc", 62.30, 0.1590,
+  "dose_interruption", "adc_auc", 93.10, 0.4482,
+  "dose_interruption", "adc_cmax", 25.60, 0.0407,
+  "dose_interruption", "adc_cmax", 43.80, 0.1381,
+  "dose_interruption", "adc_cmax", 60.80, 0.3562,
+  "dose_interruption", "adc_cavg", 1.39, 0.0763,
+  "dose_interruption", "adc_cavg", 2.87, 0.1733,
+  "dose_interruption", "adc_cavg", 4.28, 0.3370,
+  "dose_reduction", "adc_auc", 29.40, 0.0406,
+  "dose_reduction", "adc_auc", 62.20, 0.1795,
+  "dose_reduction", "adc_auc", 93.00, 0.5048,
+  "dose_reduction", "adc_cmax", 25.70, 0.0888,
+  "dose_reduction", "adc_cmax", 43.50, 0.1601,
+  "dose_reduction", "adc_cmax", 60.70, 0.2677,
+  "dose_reduction", "adc_cavg", 1.39, 0.0915,
+  "dose_reduction", "adc_cavg", 2.83, 0.1815,
+  "dose_reduction", "adc_cavg", 4.27, 0.3295,
+  "discontinuation", "adc_auc", 29.60, 0.0862,
+  "discontinuation", "adc_auc", 62.10, 0.2484,
+  "discontinuation", "adc_auc", 93.00, 0.5200,
+  "discontinuation", "adc_cmax", 25.70, 0.0900,
+  "discontinuation", "adc_cmax", 43.60, 0.2232,
+  "discontinuation", "adc_cmax", 60.80, 0.4428,
+  "discontinuation", "adc_cavg", 1.39, 0.0977,
+  "discontinuation", "adc_cavg", 2.87, 0.2869,
+  "discontinuation", "adc_cavg", 4.28, 0.5846,
+  "bleeding_grade2", "adc_auc", 29.40, 0.0773,
+  "bleeding_grade2", "adc_auc", 62.10, 0.0960,
+  "bleeding_grade2", "adc_auc", 93.10, 0.1169,
+  "bleeding_grade2", "adc_cmax", 25.50, 0.1247,
+  "bleeding_grade2", "adc_cmax", 43.70, 0.0887,
+  "bleeding_grade2", "adc_cmax", 60.80, 0.0632,
+  "bleeding_grade2", "adc_cavg", 1.38, 0.0562,
+  "bleeding_grade2", "adc_cavg", 2.86, 0.1089,
+  "bleeding_grade2", "adc_cavg", 4.29, 0.1967,
+  "neuropathy_grade2", "adc_auc", 29.60, 0.1485,
+  "neuropathy_grade2", "adc_auc", 61.30, 0.2277,
+  "neuropathy_grade2", "adc_auc", 93.20, 0.3347,
+  "neuropathy_grade2", "adc_cmax", 25.70, 0.1356,
+  "neuropathy_grade2", "adc_cmax", 43.60, 0.2204,
+  "neuropathy_grade2", "adc_cmax", 60.80, 0.3321,
+  "neuropathy_grade2", "adc_cavg", 1.39, 0.1786,
+  "neuropathy_grade2", "adc_cavg", 2.86, 0.2340,
+  "neuropathy_grade2", "adc_cavg", 4.27, 0.2970,
+  "sae_related", "mmae_auc", 35.30, 0.1737,
+  "sae_related", "mmae_auc", 131.00, 0.3087,
+  "sae_related", "mmae_auc", 222.00, 0.4773,
+  "sae_related", "mmae_cmax", 4.29, 0.1776,
+  "sae_related", "mmae_cmax", 16.40, 0.3101,
+  "sae_related", "mmae_cmax", 27.80, 0.4731,
+  "sae_related", "mmae_cavg", 1.63, 0.1785,
+  "sae_related", "mmae_cavg", 6.22, 0.3139,
+  "sae_related", "mmae_cavg", 10.60, 0.4826,
+  "sae", "mmae_auc", 34.90, 0.3811,
+  "sae", "mmae_auc", 132.00, 0.6485,
+  "sae", "mmae_auc", 222.00, 0.8370,
+  "sae", "mmae_cmax", 4.27, 0.3879,
+  "sae", "mmae_cmax", 16.50, 0.6493,
+  "sae", "mmae_cmax", 27.90, 0.8340,
+  "sae", "mmae_cavg", 1.58, 0.3932,
+  "sae", "mmae_cavg", 6.21, 0.6280,
+  "sae", "mmae_cavg", 10.60, 0.8077,
+  "ocular_grade2", "adc_auc", 29.80, 0.1214,
+  "ocular_grade2", "adc_auc", 61.50, 0.4613,
+  "ocular_grade2", "adc_auc", 92.90, 0.8382,
+  "ocular_grade2", "adc_cmax", 25.60, 0.1685,
+  "ocular_grade2", "adc_cmax", 43.50, 0.4163,
+  "ocular_grade2", "adc_cmax", 60.70, 0.7050,
+  "ocular_grade2", "adc_cavg", 1.40, 0.1474,
+  "ocular_grade2", "adc_cavg", 2.87, 0.4989,
+  "ocular_grade2", "adc_cavg", 4.26, 0.8390,
+  "orr", "adc_auc", 29.70, 0.1002,
+  "orr", "adc_auc", 61.80, 0.2389,
+  "orr", "adc_auc", 93.00, 0.4642,
+  "orr", "adc_cmax", 25.50, 0.0813,
+  "orr", "adc_cmax", 43.10, 0.2258,
+  "orr", "adc_cmax", 60.00, 0.4728,
+  "orr", "adc_cavg", 1.40, 0.2213,
+  "orr", "adc_cavg", 2.85, 0.2402,
+  "orr", "adc_cavg", 4.26, 0.2568,
+  "orr", "mmae_auc", 26.10, 0.3247,
+  "orr", "mmae_auc", 73.30, 0.1187,
+  "orr", "mmae_auc", 119.00, 0.0367,
+  "orr", "mmae_cmax", 3.18, 0.3216,
+  "orr", "mmae_cmax", 9.20, 0.1027,
+  "orr", "mmae_cmax", 14.90, 0.0283,
+  "orr", "mmae_cavg", 1.20, 0.3243,
+  "orr", "mmae_cavg", 3.56, 0.0687,
+  "orr", "mmae_cavg", 5.77, 0.0135
+)
+```
+
+```{r solve-curves}
+# Every model() block is the same linear logit; confirm that symbolically for
+# all 40 models (no compilation needed), so the probability can be evaluated
+# in closed form from each model's own ini() values.
+first_line <- vapply(uis, function(ui) gsub("\\s+", " ", deparse1(ui$lstExpr[[1]])), "")
+expected <- paste0(sub("^prob_", "logit_", vapply(uis, function(ui) ui$predDf$var, "")),
+                   " <- logit_ref + ",
+                   vapply(uis, function(ui) grep("^e_.*_logit$", names(ui$theta), value = TRUE), ""),
+                   " * ", catalogue$covariate)
+stopifnot(identical(unname(first_line), unname(expected)))
+prob_of <- function(model, x) {
+  r <- catalogue[catalogue$model == model, ]
+  plogis(r$intercept + r$slope * x)
+}
+
+# Solve one compiled model per exposure column and confirm that rxode2 returns
+# the closed-form probability.
+solve_prob <- function(model, covariate, x) {
+  ev <- data.frame(id = seq_along(x), time = 0, evid = 0L, amt = 0)
+  ev[[covariate]] <- x
+  s <- rxode2::rxSolve(uis[[model]], events = ev, returnType = "data.frame")
+  s[[grep("^prob_", names(s), value = TRUE)[1]]]
+}
+rep_models <- catalogue |> group_by(covariate) |> slice(1) |> ungroup()
+for (i in seq_len(nrow(rep_models))) {
+  xx <- seq(1, 100, length.out = 5)
+  stopifnot(max(abs(solve_prob(rep_models$model[i], rep_models$covariate[i], xx) -
+                    prob_of(rep_models$model[i], xx))) < 1e-8)
+}
+
+x_range <- tibble::tribble(
+  ~exposure,   ~cohort,    ~lo,  ~hi,
+  "adc_auc",   "safety",   22,   100.6,
+  "adc_cmax",  "safety",   21.5, 64.9,
+  "adc_cavg",  "safety",   1.05, 4.62,
+  "mmae_auc",  "safety",   9.6,  244.7,
+  "mmae_cmax", "safety",   1.11, 30.7,
+  "mmae_cavg", "safety",   0.35, 11.6,
+  "adc_auc",   "efficacy", 22.2, 100.5,
+  "adc_cmax",  "efficacy", 21.4, 64,
+  "adc_cavg",  "efficacy", 1.06, 4.6,
+  "mmae_auc",  "efficacy", 13.5, 130.4,
+  "mmae_cmax", "efficacy", 1.6,  16.3,
+  "mmae_cavg", "efficacy", 0.58, 6.32
+)
+curves <- catalogue |>
+  mutate(cohort = ifelse(endpoint == "orr", "efficacy", "safety")) |>
+  left_join(x_range, by = c("exposure", "cohort")) |>
+  rowwise() |>
+  reframe(model, endpoint, exposure, label, route,
+          x = seq(lo, hi, length.out = 40)) |>
+  group_by(model) |>
+  mutate(p = prob_of(model[1], x)) |>
+  ungroup()
+
+ka_check <- known_answer |>
+  mutate(model = paste0("Passey_2023_tisotumabVedotin_", endpoint, "_", exposure)) |>
+  group_by(model) |>
+  mutate(p_model = prob_of(model[1], x)) |>
+  ungroup() |>
+  mutate(diff = p_model - p_digitized)
+stopifnot(nrow(ka_check) == 90, !anyNA(ka_check$diff), max(abs(ka_check$diff)) < 0.01)
+summary(ka_check$diff)
+```
+
+All 90 read-off points are reproduced to within 0.01 on the probability scale
+(the maximum absolute difference is printed above).
+
+```{r figure1, fig.width = 8, fig.height = 3}
+plot_endpoint <- function(ep, title) {
+  cv <- curves |> filter(endpoint == ep)
+  kp <- ka_check |> filter(endpoint == ep) |> left_join(exposure_info, by = "exposure")
+  ggplot(cv, aes(x, p)) +
+    geom_line(colour = "red", linewidth = 0.9) +
+    geom_point(data = kp, aes(x, p_digitized), shape = 21, fill = "white") +
+    facet_wrap(~label, scales = "free_x", nrow = 1) +
+    coord_cartesian(ylim = c(0, 1)) +
+    labs(x = "Exposure", y = "Probability", title = title) +
+    theme_bw()
+}
+plot_endpoint("ocular_grade2", "Replicates Figure 1 of Passey 2023: grade 2+ ocular AEs (ADC panels)")
+```
+
+```{r figure2, fig.width = 8, fig.height = 5}
+plot_endpoint("orr", "Replicates Figure 2 of Passey 2023: IRC-confirmed objective response") +
+  facet_wrap(~label, scales = "free_x", nrow = 2)
+```
+
+```{r figure-s1, fig.width = 8, fig.height = 11}
+s1 <- curves |> filter(!endpoint %in% c("orr", "ocular_grade2"), route != "backsolved_mle")
+ggplot(s1, aes(x, p)) +
+  geom_line(colour = "red", linewidth = 0.8) +
+  geom_point(data = ka_check |> filter(endpoint %in% s1$endpoint) |>
+               left_join(exposure_info, by = "exposure"),
+             aes(x, p_digitized), shape = 21, fill = "white") +
+  facet_wrap(~ endpoint + label, scales = "free_x", ncol = 3) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(x = "Exposure", y = "Probability",
+       title = "Replicates Figure S1 of Passey 2023 (panels A-G)") +
+  theme_bw() +
+  theme(strip.text = element_text(size = 7))
+```
+
+The exposure-response shapes match the publication: ocular AEs rise steeply
+with every ADC metric, treatment-related dose modifications rise with ADC
+Cycle-1 AUC, objective response rises with ADC Cycle-1 Cmax and AUC, and the
+MMAE metrics run the other way for response.
+
+# Checking the intercept back-solve
+
+For the ten models that are not plotted, the intercept solves
+`sum_i expit(a + b * x_i) = k`, where `k` is the end point's event count and
+`x_i` are 272 exposures at the quantiles `(i - 0.5) / 272` of a piecewise-linear
+quantile function through the digitised knots above. The two tail knots at the
+3rd and 97th percentiles were placed so that the lower and upper tertile means
+equal the tertile means drawn in Figure S1 (black squares).
+
+```{r backsolve}
+n_grid <- 272L # patients in the safety set, one quantile each
+q_grid <- (seq_len(n_grid) - 0.5) / n_grid
+x_of <- function(ex) {
+  kk <- knots[knots$exposure == ex, ]
+  approx(kk$q, kk$value, xout = q_grid)$y
+}
+a_ml <- function(ex, b, k) {
+  x <- x_of(ex)
+  uniroot(function(a) sum(plogis(a + b * x)) - k, c(-20, 20), tol = 1e-10)$root
+}
+
+# 1. The packaged back-solved intercepts are reproduced from the knots.
+bs <- catalogue |>
+  filter(route == "backsolved_mle") |>
+  rowwise() |>
+  mutate(rederived = a_ml(exposure, slope, n_events)) |>
+  ungroup()
+stopifnot(max(abs(bs$rederived - bs$intercept)) < 0.0015)
+
+# 2. The same identity, applied to models whose intercept was digitised from
+#    a drawn curve, recovers that intercept: the known-answer test of the
+#    method. Only the Cycle-1 metrics qualify, because each patient's Cycle-1
+#    AUC and Cmax are the same whatever the end point.
+val <- catalogue |>
+  filter(route != "backsolved_mle", endpoint != "orr",
+         exposure %in% c("adc_auc", "adc_cmax", "mmae_auc")) |>
+  rowwise() |>
+  mutate(identity = a_ml(exposure, slope, n_events)) |>
+  ungroup() |>
+  mutate(diff = identity - intercept)
+knitr::kable(
+  val |> select(Model = model, "Digitised intercept" = intercept,
+                "Identity intercept" = identity, Difference = diff),
+  digits = 3,
+  caption = "Intercepts from the maximum-likelihood identity vs. intercepts digitised from the drawn curves.")
+stopifnot(nrow(val) == 14, max(abs(val$diff)) < 0.05)
+```
+
+Across the 14 models that have both a drawn curve and a Cycle-1 exposure, the
+identity recovers the digitised intercept to within 0.03 on the logit scale,
+which is less than one percentage point of probability at the median exposure.
+For the ADC CavgLast metric, the same check on the grade 2+ ocular model is off
+by about 0.13. CavgLast is averaged up to the end of each end point's event
+cycle, so its distribution differs between end points. For that reason, the
+two unplotted CavgLast models were not back-solved.
+
+# Using the models
+
+Each model is static: supply the exposure column (computed, as in the source,
+from `Gibiansky_2022_tisotumab`) and read the probability. For the simulated
+safety-like cohort above:
+
+```{r cohort-use}
+use <- catalogue |>
+  filter(endpoint != "orr", exposure %in% c("adc_auc", "adc_cmax", "mmae_auc")) |>
+  rowwise() |>
+  mutate(mean_prob = mean(prob_of(model, sim_exp[[exposure]])),
+         observed = n_events / n) |>
+  ungroup()
+use |>
+  select(Model = model, "Mean predicted probability" = mean_prob,
+         "Observed fraction (Passey 2023)" = observed) |>
+  knitr::kable(digits = 3,
+    caption = "Mean predicted event probability in the virtual cohort vs. the observed fraction in the 272-patient safety set.")
+```
+
+Because each logistic fit makes its mean fitted probability equal the observed
+fraction, any gap in this table reflects how far the simulated Cycle-1
+exposures are from the trial's, not an error in the regressions. The
+MMAE-driven models, whose exposure the virtual cohort reproduces closely, sit
+within about 1.5 percentage points of the observed fractions. The ADC-driven
+models with steep slopes (dose modifications, ocular AEs) over-predict by up to
+about 9 percentage points, because the virtual cohort's ADC exposure is higher
+than the trial's.
+
+# Assumptions and deviations
+
+- **Intercepts are not printed values.** Every intercept was recovered by the
+  maintainers: 30 from the drawn curves (pixel traces of the red line,
+  calibrated on the axis tick marks; residual SD about 0.001 on the probability
+  scale) and 10 from the maximum-likelihood identity. The model files mark each
+  intercept with its route.
+- **Digitised slopes agree with the printed slopes.** Fitting both coefficients
+  to each curve that has a printed slope recovered the printed value to within
+  0.002 in all 26 cases (at most 3.5% relative, for the 0.007 bleeding slope,
+  whose three-decimal rounding alone allows 7%). That agreement validates the
+  axis calibration; the packaged slopes are the printed ones.
+- **Four slopes are digitised** (MMAE Cycle-1 Cmax and MMAE CavgLast for
+  treatment-related SAEs and for all SAEs), because Table 1 reports only the
+  MMAE AUC model for those end points. Their panel-title p values are 0.049,
+  0.045, 0.004 and 0.008.
+- **Printed slopes are rounded to three decimals.** Some are therefore coarse:
+  the all-SAE ADC Cycle-1 AUC slope prints as 0.000, so that model is flat at
+  the observed rate (117/272).
+- **Main-text figures are low resolution.** Figures 1 and 2 are available only
+  as 709-pixel-wide images (the supplementary panels are about 1830 pixels).
+  The curves were still recovered with printed slopes reproduced to within
+  about 2%, but the intercepts of the Figure 1 and Figure 2 models carry
+  slightly more reading error.
+- **MMAE AUC units.** The figure axes label MMAE AUC in `ug/mL*d`; the analysis
+  script labels it `ng/mL*day`, the MMAE concentrations from the population PK
+  model are in ng/mL, and a 21-day ng/mL AUC reproduces the plotted range (see
+  the PK comparison). `ng*day/mL` is used.
+- **Exposure inputs.** The source used empirical-Bayes predictions under the
+  actual dosing history; a user simulating new patients from
+  `Gibiansky_2022_tisotumab` obtains population-model draws instead. CavgLast
+  depends on the time to the event and so cannot be computed before the event
+  is simulated; it is supplied as a data column.
+- **Virtual cohort.** The PK comparison draws covariates from the Table S2-S3
+  medians and ranges; the spreads (log-normal weight with SD 0.24 on the log
+  scale, normal albumin with SD 4.5 g/L, and so on) are assumptions, and every
+  patient receives a 30-minute infusion of 2 mg/kg (at most 200 mg).
+- **No random effect and no residual error.** The source likelihood is
+  Bernoulli. Each model carries a fixed placeholder additive residual
+  (`addSd_prob_* = 0.001`) only because rxode2 needs an observation
+  declaration.
+- **Base models only.** The covariate-adjusted models, which the authors used
+  to confirm the exposure effects, are not reproducible because their covariate
+  coefficients are not reported.

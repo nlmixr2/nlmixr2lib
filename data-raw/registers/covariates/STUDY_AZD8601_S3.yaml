@@ -1,0 +1,17 @@
+names:
+- STUDY_AZD8601_S3
+type: binary
+scope: specific
+units: (binary)
+description: 1 = mouse from Study 3 of the Almquist 2020 pooled AZD8601 (VEGF-A mRNA)
+  wound-healing analysis (n = 28; vehicle or 100 ug on day 3 or days 0 and 3); 0 =
+  mouse from Study 1 or Study 2. Subject-level (time-fixed).
+reference_category: 0 (Study 1 when `STUDY_AZD8601_S2` is also 0).
+source_aliases:
+- alias: Study
+  note: '`Study` -- Almquist 2020 Supplementary Data study column (level 3).'
+  from: bullet
+example_models: Almquist_2020_azd8601_wound_mouse.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family; see `STUDY_AZD8601_S2`.
+gloss: canonical for Almquist 2020 AZD8601 wound-healing Study 3 indicator
+section: Formulation / assay / study

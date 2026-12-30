@@ -55,6 +55,8 @@ Chotsiri_2019_lumefantrine <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("tm50_cl")
+
   compartmentData <- list(
     depot = list(analyte = "lumefantrine", units = "mg", specimen = "administration site", verified = FALSE),
     transit1 = list(analyte = "lumefantrine", units = "mg", specimen = "administration site", verified = FALSE),

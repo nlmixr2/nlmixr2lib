@@ -1,0 +1,21 @@
+names:
+- acp
+role: ACP-5862, the major active (pyrrolidine-hydroxylated) metabolite of acalabrutinib,
+  formed by CYP3A-mediated metabolism with a metabolic conversion fraction of about
+  0.4. Retains covalent BTK-inhibitory activity at roughly half the inactivation rate
+  of the parent, so it must be carried explicitly in target-occupancy models. Drives
+  `central_acp` / `peripheral1_acp` and the `lcl_acp` / `lvc_acp` / `lvp_acp` / `lq_acp`
+  parameters.
+source_aliases:
+- alias: ACP5862
+  note: '`ACP5862`, `ACP-5862` (used by Demin 2025 in `ACP5862_pls`, `CL_acp`).'
+  from: header
+- alias: ACP5862_pls
+  note: '`ACP5862`, `ACP-5862` (used by Demin 2025 in `ACP5862_pls`, `CL_acp`).'
+  from: header
+- alias: CL_acp
+  note: '`ACP5862`, `ACP-5862` (used by Demin 2025 in `ACP5862_pls`, `CL_acp`).'
+  from: header
+example_models: Demin_2025_zanubrutinib_acalabrutinib_ibrutinib_qsp.R
+gloss: canonical ACP-5862 acalabrutinib metabolite suffix
+section: Per-paper additions (2026-05-28 naming audit)

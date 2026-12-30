@@ -1,0 +1,23 @@
+names:
+- SCORE_DAS28CRP
+type: continuous
+scope: general
+units: (score)
+description: DAS28-CRP rheumatoid-arthritis disease-activity composite (28 tender
+  and swollen joint counts, C-reactive protein and patient global health; continuous,
+  roughly 0-10, higher = more active disease). As a covariate it is usually the BASELINE
+  value (per-subject, or the arm mean in an MBMA).
+example_models:
+- Leil_2021_rheumatoidArthritis_das28_mbma.R
+- Mohamed_2019_upadacitinib_mtxir.R
+- Toyoshima_2021_peficitinib_acr20.R
+- Toyoshima_2021_peficitinib_das28crp.R
+notes: 'Reference: continuous. Leil 2021 centres it at 6.2. Distinct from the `das28`
+  / `das28cfb` model OUTPUTS registered in `compartment-names.md`: this column carries
+  the observed score as an input. The ESR-based variant is a different score (on average
+  ~0.2-0.8 units higher) and should get its own `SCORE_DAS28ESR` canonical rather
+  than share this column. In MBMA models record the grain (arm mean) and the centring
+  constant in the per-model notes.'
+gloss: canonical for 28-joint Disease Activity Score computed with C-reactive protein
+  (DAS28-CRP)
+section: Disease severity scores

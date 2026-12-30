@@ -1,0 +1,515 @@
+---
+title: "Dalcinonacog alfa (Faraj 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dalcinonacog alfa (Faraj 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Faraj_2023_dalcinonacogAlfa"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Faraj_2023_dalcinonacogAlfa"))$description`
+* Article: <https://doi.org/10.1007/s12325-023-02570-6> (open access, with the
+  final NONMEM control stream in the Supplementary Material)
+
+Dalcinonacog alfa is a subcutaneously administered recombinant human factor IX
+(FIX) variant. Faraj et al. pooled FIX activity data from a phase 1/2
+dose-escalation trial and a phase 2b prophylaxis trial in adults with severe
+haemophilia B, built a two-compartment population PK model, and used it with
+fixed-exponent allometry to select daily SC doses for adults and for a
+first-in-paediatric trial. The packaged model is the final model of Table 1,
+implemented from the supplement's NONMEM code.
+
+# Population
+
+The model was fitted to 303 FIX activity observations from 21 previously
+treated adult men with severe haemophilia B (Faraj 2023, Methods "Study Design
+and Patients"): median body weight 67 kg (10th-90th percentile 61-81 kg) and
+median age 43 years (26-57 years). Six dosing cohorts contributed IV doses of
+50-150 IU/kg and SC doses of 50-140 IU/kg, given once or daily for 6 to 28
+days; 2.9% of samples were below the limit of quantification. The trials ran in
+South Korea (ISU-301, NCT03186677) and South Africa (DLZ-201, NCT03995784).
+
+The same information is available programmatically via
+`readModelDb("Faraj_2023_dalcinonacogAlfa")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL, 70 kg) | 436 mL/h | Table 1 |
+| `lvc` (V, 70 kg) | 7248 mL | Table 1 |
+| `lq` (Q, 70 kg) | 10,930 mL/h | Table 1 |
+| `lvp` (V2, 70 kg) | 7632 mL | Table 1 |
+| `lrbase` (BASE) | 0.015 IU/mL | Table 1 |
+| `lka` (ka) | 0.023 1/h | Table 1 |
+| `lfdepot` (F, SC) | 18% | Table 1 |
+| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Methods "Model Building"; supplement `$PK` |
+| `etalcl` | 26% CV -> log(1 + 0.26^2) | Table 1, footnote a |
+| `etalrbase` | 62% CV -> log(1 + 0.62^2) | Table 1, footnote a |
+| `etalka` | 42% CV -> log(1 + 0.42^2) | Table 1, footnote a |
+| `propSd` | 0.26 | Table 1 (proportional error 26%); supplement `$ERROR` `Y = IPRED*EXP(EPS(1))` |
+| Two-compartment ODEs, depot -> central | -- | Supplement `$DES` |
+| `Cc = rbase + central / vc` | -- | Methods IPRED equation; supplement `$ERROR` `IPRED = BASE + A(2)/S2` |
+| `f(depot)` = F; IV doses into central | -- | Supplement `$PK` (`F1 = TVF1`, compartment 1 = ABS) |
+
+# Virtual cohorts
+
+The paper simulated 1000 adults per regimen and 1000 children per age group;
+the vignette uses 200 per arm. Adult body weights are drawn log-normally with
+the modelling dataset's median (67 kg) and 10th-90th percentile range
+(61-81 kg). The paper drew paediatric age-weight pairs from NHANES, which are
+not reproduced in the publication; the vignette draws log-normal weights
+around approximate CDC 50th-percentile weights for boys (12.5, 16.5, 21 and
+36 kg at 2, 4, 6 and 11 years) with a 15% coefficient of variation.
+
+```{r cohorts}
+mod <- readModelDb("Faraj_2023_dalcinonacogAlfa")
+n_per_arm <- 200
+rxode2::rxSetSeed(20230620)
+set.seed(20230620)
+
+draw_wt <- function(n, median_wt, sdlog) {
+  exp(rnorm(n, log(median_wt), sdlog))
+}
+adult_sdlog <- (log(81) - log(61)) / (2 * qnorm(0.9))
+paed_median_wt <- c(`11 years` = 36, `6 years` = 21, `4 years` = 16.5, `2 years` = 12.5)
+```
+
+# Simulation
+
+Every regimen is SC from day 0 to day 20 (the window of Figures 2 and 3), with
+FIX activity sampled every 2 h. Doses go to `depot`; observations are on the
+`central` state, and `Cc` (the model prediction, baseline included) is read
+from the output. A same-time SC dose does not change `central`, so the
+observation at each dosing time is the trough.
+
+```{r events}
+make_events <- function(wt, dose_iu_kg, tau_day, arm, id_offset) {
+  n <- length(wt)
+  ids <- id_offset + seq_len(n)
+  dose_times <- seq(0, by = tau_day * 24, length.out = floor(20 / tau_day) + 1)
+  obs_times <- seq(0, 20 * 24, by = 2)
+  doses <- expand.grid(id = ids, time = dose_times)
+  doses$amt <- dose_iu_kg * wt[doses$id - id_offset]
+  doses$evid <- 1L
+  doses$cmt <- "depot"
+  obs <- expand.grid(id = ids, time = obs_times)
+  obs$amt <- 0
+  obs$evid <- 0L
+  obs$cmt <- "central"
+  ev <- rbind(doses, obs)
+  ev$WT <- wt[ev$id - id_offset]
+  ev$arm <- arm
+  ev$dose_iu_kg <- dose_iu_kg
+  ev$tau_day <- tau_day
+  ev[order(ev$id, ev$time, -ev$evid), ]
+}
+
+adult_regimens <- data.frame(
+  dose_iu_kg = c(50, 75, 90, 100, 125, 150),
+  tau_day = c(1, 1, 1, 1, 2, 2)
+)
+adult_regimens$arm <- paste0(
+  adult_regimens$dose_iu_kg, " IU/kg ",
+  ifelse(adult_regimens$tau_day == 1, "OD", "EOD")
+)
+
+events_adult <- do.call(rbind, lapply(seq_len(nrow(adult_regimens)), function(i) {
+  make_events(
+    wt = draw_wt(n_per_arm, 67, adult_sdlog),
+    dose_iu_kg = adult_regimens$dose_iu_kg[i],
+    tau_day = adult_regimens$tau_day[i],
+    arm = adult_regimens$arm[i],
+    id_offset = (i - 1) * n_per_arm
+  )
+}))
+
+paed_grid <- expand.grid(age = names(paed_median_wt), dose_iu_kg = c(100, 125, 150),
+                         stringsAsFactors = FALSE)
+events_paed <- do.call(rbind, lapply(seq_len(nrow(paed_grid)), function(i) {
+  ev <- make_events(
+    wt = draw_wt(n_per_arm, paed_median_wt[[paed_grid$age[i]]], 0.15),
+    dose_iu_kg = paed_grid$dose_iu_kg[i],
+    tau_day = 1,
+    arm = paste(paed_grid$age[i], paed_grid$dose_iu_kg[i]),
+    id_offset = 10000 + (i - 1) * n_per_arm
+  )
+  ev$age <- paed_grid$age[i]
+  ev
+}))
+
+sim_adult <- as.data.frame(rxode2::rxSolve(
+  mod, events_adult,
+  keep = c("arm", "dose_iu_kg", "tau_day"), returnType = "data.frame"
+))
+sim_paed <- as.data.frame(rxode2::rxSolve(
+  mod, events_paed,
+  keep = c("arm", "dose_iu_kg", "tau_day", "age"), returnType = "data.frame"
+))
+stopifnot(!anyNA(sim_adult$Cc), !anyNA(sim_paed$Cc))
+```
+
+```{r helpers}
+target <- 0.1 # IU/mL, 10% FIX activity (Faraj 2023 Methods)
+
+troughs <- function(sim) {
+  sim |>
+    filter(time > 0, (time / 24) %% tau_day == 0)
+}
+time_to_target <- function(sim) {
+  sim |>
+    group_by(across(any_of(c("arm", "age", "dose_iu_kg", "tau_day"))), id) |>
+    summarise(ttt_day = suppressWarnings(min(time[Cc >= target])) / 24, .groups = "drop")
+}
+```
+
+## Typical FIX activity profile
+
+```{r typical-profile, fig.cap = "Typical-value FIX activity (70 kg) during daily SC dosing at 50-100 IU/kg; dashed line is the 0.1 IU/mL target."}
+mod_typ <- rxode2::zeroRe(mod, "omega")
+sim_typ <- do.call(rbind, lapply(c(50, 75, 90, 100), function(d) {
+  ev <- make_events(70, d, 1, paste(d, "IU/kg OD"), id_offset = 0)
+  out <- as.data.frame(rxode2::rxSolve(mod_typ, ev, returnType = "data.frame"))
+  out$arm <- paste(d, "IU/kg OD")
+  out
+}))
+ggplot(sim_typ, aes(time / 24, Cc, colour = arm)) +
+  geom_line() +
+  geom_hline(yintercept = target, linetype = "dashed") +
+  labs(x = "Time after first dose (days)", y = "FIX activity (IU/mL)", colour = NULL) +
+  theme_bw()
+```
+
+## Figure 2: adults above target
+
+Figure 2 of the paper plots the percentage of simulated adults whose trough FIX
+activity is at or above 0.1 IU/mL. The day-20 values below were read from the
+plateau of each curve.
+
+```{r fig2, fig.cap = "Replicates Figure 2 of Faraj 2023: percentage of adults with a trough at or above 0.1 IU/mL."}
+fig2_pub <- data.frame(
+  arm = adult_regimens$arm,
+  pct_pub = c(16, 60.5, 80.3, 89, 29, 48.5)
+)
+pct_adult <- troughs(sim_adult) |>
+  group_by(arm, tau_day, day = time / 24) |>
+  summarise(pct = 100 * mean(Cc >= target), .groups = "drop")
+pct_adult <- bind_rows(
+  distinct(pct_adult, arm, tau_day) |> mutate(day = 0, pct = 0),
+  pct_adult
+)
+pct_adult$regimen <- ifelse(pct_adult$tau_day == 1, "OD", "EOD")
+
+ggplot(filter(pct_adult, day %in% c(0, 4, 8, 12, 16, 20)),
+       aes(day, pct, colour = arm)) +
+  geom_line() +
+  geom_hline(yintercept = 80, linetype = "dashed", colour = "orange") +
+  facet_wrap(~ factor(regimen, levels = c("OD", "EOD"))) +
+  ylim(0, 100) +
+  labs(x = "Time after first dose (days)", y = "Population above target (%)", colour = NULL) +
+  theme_bw()
+
+chk_fig2 <- pct_adult |>
+  filter(day == 20) |>
+  select(arm, pct_sim = pct) |>
+  left_join(fig2_pub, by = "arm") |>
+  mutate(diff = pct_sim - pct_pub) |>
+  arrange(match(arm, fig2_pub$arm))
+chk_fig2 |>
+  dplyr::rename(
+    "Regimen" = arm, "Simulated, day 20 (%)" = pct_sim,
+    "Faraj 2023 Fig. 2 (%)" = pct_pub, "Difference (points)" = diff
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+```{r fig2-check}
+stopifnot(
+  # The six regimens span 16-89% above target; a wrong F, CL or unit would
+  # shift every arm by tens of points.
+  abs(median(chk_fig2$diff)) < 10,
+  max(abs(chk_fig2$diff)) < 20
+)
+```
+
+## Figure 4: adult trough interval at 100 IU/kg
+
+```{r fig4-adult}
+cmin_adult <- troughs(sim_adult) |>
+  filter(arm == "100 IU/kg OD", time == 20 * 24)
+q_adult <- quantile(cmin_adult$Cc, c(0.05, 0.5, 0.95))
+q_adult
+stopifnot(
+  # Figure 4 blue line, read by the maintainers: about 0.088-0.205 IU/mL.
+  abs(q_adult[["50%"]] - 0.13) < 0.03,
+  abs(q_adult[["5%"]] - 0.088) < 0.02,
+  abs(q_adult[["95%"]] - 0.205) < 0.05
+)
+```
+
+## Time to target in adults
+
+The paper reports the median (90% PI) time for FIX activity to first reach
+0.1 IU/mL as 6.3 (2.1-13.4), 4.4 (5.0-9.5), 3.6 (2.0-8.3) and 3.2 (1.6-7.1)
+days for 50, 75, 90 and 100 IU/kg OD (Results "Dose Regimen Exploration in
+Adults"). A finite median at 50 IU/kg, where most adults never reach target
+(Figure 2), shows that the summary is over the subjects who do reach target; the
+vignette does the same and reports the fraction reaching target alongside.
+
+```{r ttt-adult}
+ttt_pub_adult <- data.frame(
+  arm = paste(c(50, 75, 90, 100), "IU/kg OD"),
+  ttt_pub = c(6.3, 4.4, 3.6, 3.2)
+)
+ttt_adult <- time_to_target(sim_adult) |>
+  filter(tau_day == 1) |>
+  group_by(arm) |>
+  summarise(
+    pct_reach = 100 * mean(is.finite(ttt_day)),
+    ttt_sim = median(ttt_day[is.finite(ttt_day)]),
+    p05 = quantile(ttt_day[is.finite(ttt_day)], 0.05),
+    p95 = quantile(ttt_day[is.finite(ttt_day)], 0.95),
+    .groups = "drop"
+  ) |>
+  left_join(ttt_pub_adult, by = "arm") |>
+  arrange(match(arm, ttt_pub_adult$arm))
+ttt_adult |>
+  dplyr::rename(
+    "Regimen" = arm, "Reaching target by day 20 (%)" = pct_reach,
+    "Simulated median (days)" = ttt_sim,
+    "Simulated 5th pct" = p05, "Simulated 95th pct" = p95,
+    "Faraj 2023 median (days)" = ttt_pub
+  ) |>
+  knitr::kable(digits = 1)
+stopifnot(
+  # Median over the four regimens of simulated / published median time to
+  # target; the 50 IU/kg arm alone rests on few subjects reaching target.
+  abs(log(median(ttt_adult$ttt_sim / ttt_adult$ttt_pub))) < log(1.3)
+)
+```
+
+## Paediatric extrapolation (Figures 3 and 4)
+
+The paper gives the number of children per 1000 below target at steady state
+for the selected doses: 72 (11 years, 125 IU/kg), 154 (6 years, 125 IU/kg),
+80 (4 years, 150 IU/kg) and 133 (2 years, 150 IU/kg), i.e. 92.8%, 84.6%,
+92.0% and 86.7% at or above target.
+
+```{r fig3, fig.cap = "Replicates Figure 3 of Faraj 2023: percentage of children with a trough at or above 0.1 IU/mL by age group and daily dose."}
+pct_paed <- troughs(sim_paed) |>
+  group_by(age, dose_iu_kg, day = time / 24) |>
+  summarise(pct = 100 * mean(Cc >= target), .groups = "drop")
+pct_paed <- bind_rows(
+  distinct(pct_paed, age, dose_iu_kg) |> mutate(day = 0, pct = 0),
+  pct_paed
+)
+pct_paed$age <- factor(pct_paed$age, levels = names(paed_median_wt))
+ggplot(filter(pct_paed, day %in% c(0, 4, 8, 12, 16, 20)),
+       aes(day, pct, colour = factor(dose_iu_kg))) +
+  geom_line() +
+  geom_hline(yintercept = 80, linetype = "dashed", colour = "orange") +
+  facet_wrap(~age) +
+  ylim(0, 100) +
+  labs(x = "Time after first dose (days)", y = "Population above target (%)",
+       colour = "Dose (IU/kg OD)") +
+  theme_bw()
+
+chk_paed <- pct_paed |>
+  filter(day == 20) |>
+  mutate(age = as.character(age)) |>
+  inner_join(
+    data.frame(
+      age = c("11 years", "6 years", "4 years", "2 years"),
+      dose_iu_kg = c(125, 125, 150, 150),
+      pct_pub = c(92.8, 84.6, 92.0, 86.7)
+    ),
+    by = c("age", "dose_iu_kg")
+  ) |>
+  mutate(diff = pct - pct_pub)
+chk_paed |>
+  select(age, dose_iu_kg, pct, pct_pub, diff) |>
+  dplyr::rename(
+    "Age group" = age, "Dose (IU/kg OD)" = dose_iu_kg,
+    "Simulated, day 20 (%)" = pct, "Faraj 2023 (%)" = pct_pub,
+    "Difference (points)" = diff
+  ) |>
+  knitr::kable(digits = 1)
+stopifnot(abs(median(chk_paed$diff)) < 10)
+```
+
+The paper reports median time to target of 2.7, 3.1, 3.2 and 3.3 days at
+125 IU/kg and 2.2, 2.3, 2.4 and 2.5 days at 150 IU/kg for the 11-, 6-, 4- and
+2-year-old groups (Results "Dose Regimen Exploration in the Paediatric
+Population").
+
+```{r ttt-paed}
+ttt_pub_paed <- data.frame(
+  age = rep(c("11 years", "6 years", "4 years", "2 years"), 2),
+  dose_iu_kg = rep(c(125, 150), each = 4),
+  ttt_pub = c(2.7, 3.1, 3.2, 3.3, 2.2, 2.3, 2.4, 2.5)
+)
+ttt_paed <- time_to_target(sim_paed) |>
+  filter(dose_iu_kg %in% c(125, 150)) |>
+  group_by(age, dose_iu_kg) |>
+  summarise(
+    pct_reach = 100 * mean(is.finite(ttt_day)),
+    ttt_sim = median(ttt_day[is.finite(ttt_day)]),
+    .groups = "drop"
+  ) |>
+  inner_join(ttt_pub_paed, by = c("age", "dose_iu_kg")) |>
+  arrange(dose_iu_kg, match(age, names(paed_median_wt)))
+ttt_paed |>
+  dplyr::rename(
+    "Age group" = age, "Dose (IU/kg OD)" = dose_iu_kg,
+    "Reaching target by day 20 (%)" = pct_reach,
+    "Simulated median (days)" = ttt_sim, "Faraj 2023 median (days)" = ttt_pub
+  ) |>
+  knitr::kable(digits = 1)
+stopifnot(abs(log(median(ttt_paed$ttt_sim / ttt_paed$ttt_pub))) < log(1.3))
+```
+
+```{r fig4, fig.cap = "Replicates Figure 4 of Faraj 2023: median and 90% prediction interval of the day-20 trough by age group and daily dose; the blue band is adults at 100 IU/kg OD."}
+cmin_paed <- troughs(sim_paed) |>
+  filter(time == 20 * 24) |>
+  group_by(age, dose_iu_kg) |>
+  summarise(
+    lo = quantile(Cc, 0.05), mid = median(Cc), hi = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  mutate(age = factor(age, levels = names(paed_median_wt)))
+ggplot(cmin_paed, aes(y = dose_iu_kg)) +
+  annotate("segment", x = q_adult[["5%"]], xend = q_adult[["95%"]],
+           y = 95, yend = 95, colour = "blue") +
+  geom_errorbar(aes(xmin = lo, xmax = hi), width = 4, orientation = "y") +
+  geom_point(aes(x = mid), shape = 2) +
+  geom_vline(xintercept = target, linetype = "dashed") +
+  facet_wrap(~age) +
+  labs(x = "Cmin (IU/mL)", y = "Dose (IU/kg)") +
+  theme_bw()
+```
+
+# NCA of single doses (PKNCA)
+
+The paper reports no NCA. As an internal check, a single 70 IU/kg IV dose
+(cohort 1) and a single 140 IU/kg SC dose (cohorts 2-3) are simulated in 70 kg
+subjects, and PKNCA is run on the drug-derived concentration
+(`Cc - rbase`). AUC0-inf should equal dose/CL after IV and F x dose/CL after SC
+for each subject's own clearance.
+
+```{r nca}
+n_nca <- 100
+nca_events <- function(route, dose_iu_kg, id_offset) {
+  ids <- id_offset + seq_len(n_nca)
+  # Ends at 336 h: by 672 h the IV drug-only concentration is ODE round-off
+  # (about 1e-14 IU/mL, sometimes negative), which makes AUC0-inf NaN.
+  obs_times <- c(0, 0.25, 0.5, 1, 2, 4, 6, 9, 12, 24, 36, 48, 72, 96, 120,
+                 168, 240, 336)
+  dose <- data.frame(id = ids, time = 0, amt = dose_iu_kg * 70, evid = 1L,
+                     cmt = if (route == "IV") "central" else "depot")
+  obs <- expand.grid(id = ids, time = obs_times)
+  obs$amt <- 0
+  obs$evid <- 0L
+  obs$cmt <- "central"
+  ev <- rbind(dose, obs)
+  ev$WT <- 70
+  ev$treatment <- paste(route, dose_iu_kg, "IU/kg")
+  ev[order(ev$id, ev$time, -ev$evid), ]
+}
+ev_nca <- rbind(nca_events("IV", 70, 0), nca_events("SC", 140, n_nca))
+sim_nca <- as.data.frame(rxode2::rxSolve(
+  mod, ev_nca, keep = "treatment", returnType = "data.frame"
+)) |>
+  mutate(Cdrug = Cc - rbase)
+
+conc_df <- sim_nca |>
+  filter(!is.na(Cdrug)) |>
+  select(id, time, Cdrug, treatment)
+dose_df <- ev_nca |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cdrug ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tbl <- as.data.frame(nca_res$result)
+
+nca_tbl |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(median = median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  dplyr::rename(
+    "Treatment" = treatment, "Cmax (IU/mL)" = cmax, "Tmax (h)" = tmax,
+    "AUC0-inf (h*IU/mL)" = aucinf.obs, "t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(digits = 3)
+
+auc_check <- nca_tbl |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  select(id, treatment, auc = PPORRES) |>
+  left_join(distinct(sim_nca, id, cl), by = "id") |>
+  mutate(
+    f = ifelse(grepl("^SC", treatment), 0.18, 1),
+    dose = ifelse(grepl("^SC", treatment), 140, 70) * 70,
+    auc_expected = f * dose / cl,
+    pct_diff = 100 * (auc - auc_expected) / auc_expected
+  )
+stopifnot(
+  # AUC0-inf against each subject's own F * dose / CL: same drawn parameters,
+  # so only trapezoidal and extrapolation error separate the two.
+  !anyNA(auc_check$pct_diff),
+  abs(median(auc_check$pct_diff)) < 3,
+  quantile(abs(auc_check$pct_diff), 0.9) < 6
+)
+```
+
+# Assumptions and deviations
+
+* **Allometric equations.** The main text prints `CL = (TVCL/70)^0.75` and
+  `Vc = (TVVc/70)^1`, which omit body weight. The supplement's NONMEM code
+  (`TVCL = THETA(1)*(WT/70)**0.75`, likewise for V, Q and V2) is what was
+  fitted and is implemented here.
+* **IIV scale.** Table 1 reports IIV as %CV (footnote a) without confidence
+  intervals, so whether the percentage is `100 * sqrt(omega^2)` or a true CV
+  cannot be tested from the table. The packaged model uses
+  `omega^2 = log(1 + CV^2)`. The alternative (`omega^2 = (CV/100)^2`: 0.0676,
+  0.3844 and 0.1764 for CL, BASE and ka) changed the simulated percentages of
+  Figures 2 and 4 by no more than Monte Carlo noise when both were run with
+  1000 subjects per regimen, so the published simulations do not settle it.
+* **Residual error.** NONMEM `Y = IPRED*EXP(EPS(1))` with a 26% SD is
+  implemented as a 26% proportional error on the linear scale.
+* **Initial conditions and lag.** The control stream initialises every
+  compartment at 1e-9 IU and carries an absorption lag fixed at 0; both are
+  numerically negligible and are omitted.
+* **Trial effect on F.** A 35% lower F in the phase 2b trial was statistically
+  significant but excluded from the final model by the authors, and is not
+  included here.
+* **Virtual cohorts.** The adult weight distribution of the paper's
+  simulations is not reported; the vignette uses the modelling dataset's
+  median and 10th-90th percentiles. The NHANES age-weight pairs used for the
+  paediatric simulations are not reproduced in the paper; approximate CDC
+  50th-percentile weights with a 15% CV are used instead. 200 subjects per arm
+  are simulated (the paper used 1000).
+* **Time-to-target.** The paper's 75 IU/kg value "4.4 (5.0-9.5)" days places
+  the median below its 90% interval and is presumably a typesetting error; it
+  is reproduced as printed. Time-to-target is computed on a 2-h grid of the
+  model prediction (baseline included, no residual error), which is how the
+  paper's percentages of subjects above target are also computed here.
+* **Errata.** No erratum or correction was found on Europe PMC (checked
+  2026-12-09).

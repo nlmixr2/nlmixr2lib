@@ -1,0 +1,38 @@
+names:
+- TINF
+type: continuous
+scope: general
+units: h
+description: Duration of the intravenous infusion of the dose record, in hours. Continuous.
+  Used as a *covariate* when a source analysis estimates an effect of the administration
+  protocol on PK parameters; this is separate from, and in addition to, the physical
+  infusion duration carried on the dose record itself.
+source_aliases:
+- alias: Tinf
+  note: '`Tinf` -- used in `Schreib_2024_busulfan.R` (Table 3 covariates `theta_V3`
+    and `theta_k6`, both entering as `(Tinf - 3 h)`).'
+  from: bullet
+- alias: TSEOI
+  note: '`TSEOI` -- time since the end of the infusion in the Zhou 2021 Figure S3
+    control stream, where a sample is flagged as during the infusion when `TSEOI.EQ.0`;
+    `Zhou_2021_remimazolam.R` reconstructs that flag as `tad(central) < TINF * 60`
+    because rxode2 does not expose the infusion duration.'
+  from: bullet
+example_models:
+- Tien_2024_meropenem.R
+- Zhou_2021_remimazolam.R
+- Schreib_2024_busulfan.R
+notes: 'Reference: none (continuous). Source analyses typically enter it as a linear
+  deviation from a paper-specific reference duration, so record the reference in the
+  model''s `covariateData[["TINF"]]$notes` rather than assuming a library-wide default.
+  Matches the near-universal pharmacometric symbol T_inf. **Supply this as an explicit
+  data column even though the event table already encodes the infusion duration**
+  -- rxode2 takes the physical infusion duration from the `dur` / `rate` fields of
+  the dose record and does not expose it to `model()`, so a covariate effect on infusion
+  duration needs its own column. Opposite-signed effects on volume and on the elimination
+  rate constant (as in Schreib 2024) are a recognised signature of a one-compartment
+  model absorbing a distribution phase that a shorter infusion exposes -- clearance
+  is then nearly independent of infusion duration; note that interpretation when it
+  applies rather than reading the two effects as independent physiology.'
+gloss: canonical for the duration of an intravenous infusion
+section: Formulation / assay / study

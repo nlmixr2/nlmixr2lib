@@ -1,0 +1,22 @@
+names:
+- SNP_IL10_RS1800896_HET
+type: binary
+scope: general
+units: (binary)
+description: Binary genotype indicator for the heterozygous stratum of the *IL10*
+  rs1800896 promoter single-nucleotide polymorphism (-1082 G>A, reported as T>C on
+  the opposite strand). 1 = subject carries exactly one variant allele (genotype C/T
+  on the reporting strand used by the source); 0 = otherwise. Time-fixed per subject
+  (germline genotype). IL-10 is a potent down-modulator of CYP3A enzyme activity,
+  so carriers of the higher-IL-10-expression genotype show reduced CYP3A-mediated
+  clearance.
+reference_category: 0 (rs1800896 T/T homozygote on the source's reporting strand).
+example_models: Pei_2023_tacrolimus.R
+notes: A future paper resolving all three strata should add the paired `SNP_IL10_RS1800896_HOM`
+  following the `SNP_ABCG2_RS2231142_HET` / `_HOM` and `CYP3A5_STAR1_HET` / `_HOM`
+  precedents, or register a `_VAR_COUNT` sibling if it fits a per-allele model. Auto-approved
+  member of the `SNP_<GENE>_RS<rsid>` family. Distinct from the other two IL-10 loci
+  genotyped in Pei 2023 (rs1800871 and rs1800872, Table S3), neither of which entered
+  the final model.
+gloss: canonical for IL-10 G-1082A (rs1800896) heterozygote indicator
+section: Pharmacogenomic SNPs

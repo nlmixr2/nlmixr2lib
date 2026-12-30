@@ -1,0 +1,30 @@
+names:
+- SNP_SLCO1B1_RS2306283_HET
+type: binary
+scope: general
+units: (binary)
+description: 'Binary genotype indicator for the *SLCO1B1* (OATP1B1 hepatic uptake
+  transporter) c.388A>G polymorphism (rs2306283, N130D / p.Asn130Asp): 1 = subject
+  carries the heterozygous (388A/G) genotype; 0 = otherwise (the paired `SNP_SLCO1B1_RS2306283_HOM`
+  flags the other variant stratum). Time-fixed per subject (germline genotype).'
+reference_category: 0 (wild-type homozygote, when paired with `SNP_SLCO1B1_RS2306283_HOM`
+  = 0).
+source_aliases:
+- alias: RS2306283
+  note: '`RS2306283` / `RS230` (1 = G/G, 2 = A/G, 3 = A/A; derive HET = (RS2306283
+    == 2), HOM = (RS2306283 == 1)) -- Wang 2019 Abstract and Section 3.3.'
+  from: bullet
+example_models:
+- Toshimoto_2017_irinotecan_pbpk.R
+- Wang_2019_methotrexate.R
+- Scholl_2018_egc.R
+notes: Paired with `SNP_SLCO1B1_RS2306283_HOM`. **Direction of effect is opposite
+  to most transporter variants:** c.388A>G INCREASES OATP1B1 uptake activity (161
+  percent of wild type in heterozygotes, 221 percent in homozygotes per Toshimoto
+  2017 Supplementary Table 2A), so a carrier clears the substrate from blood into
+  the liver FASTER. A model that assumes every variant reduces function will get the
+  sign wrong. See `SNP_SLCO1B1_RS4149056_HET` Notes for the relationship to the `SLCO1B1_HAP15_*`
+  haplotype canonicals, for the linkage-disequilibrium joint sampling with c.521T>C,
+  and for the unpublished-ratio caveat (Supplementary Table 2A footnote b).
+gloss: canonical for SLCO1B1 c.388A>G heterozygous (388A/G) indicator
+section: Pharmacogenomic SNPs

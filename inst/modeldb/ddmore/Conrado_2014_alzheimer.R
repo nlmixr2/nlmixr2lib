@@ -53,6 +53,8 @@ Conrado_2014_alzheimer <- function() {
     )
   )
 
+  paper_specific_parameters <- c("sl")
+
   population <- list(
     n_subjects = 4494L,
     n_studies = 15L,

@@ -1,0 +1,22 @@
+names:
+- a_remainder
+role: Single lumped compartment for every tissue a PBPK model does not resolve individually
+  -- the "rest of body" of a model that carries only a few named organs. Perfusion-limited,
+  with its own volume and a volume-weighted average partition coefficient formed from
+  the tissues it absorbs. Distinct from `a_rapidly_perfused` / `a_slowly_perfused`,
+  which are a **two-way** kinetic split of the unresolved tissues; `a_remainder` is
+  used when the source lumps them all into one.
+source_aliases:
+- alias: RB
+  note: '`RB`, `C_RB`, `rest of the body`.'
+  from: header
+- alias: C_RB
+  note: '`RB`, `C_RB`, `rest of the body`.'
+  from: header
+example_models: CherkaouiRbati_2017_midazolam_qsp.R
+notes: The register already admits `remainder` as an organ token in `pbpkSubCompartmentRegex`;
+  this entry adds the bare organ-amount form. Prefer a named organ whenever the source
+  resolves one -- `a_remainder` should be the model's only lumped state, not a dumping
+  ground alongside other lumps.
+gloss: canonical PBPK lumped rest-of-body compartment
+section: PBPK organ-amount compartments (a_<organ> namespace)

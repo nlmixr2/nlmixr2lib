@@ -1,0 +1,36 @@
+names:
+- AUC_MPAG
+type: continuous
+scope: specific
+units: mg*h/L per g MMF
+description: 'Per-subject, dose-normalised area under the plasma concentration-time
+  curve of mycophenolic acid 7-O-glucuronide (MPAG), the inactive phenolic glucuronide
+  metabolite of mycophenolic acid (MPA) formed by UGT1A9. Used as a metabolite-exposure
+  covariate on the apparent clearance of the parent MPA. MPAG accumulates in renal
+  impairment and displaces MPA from albumin, so a subject''s MPAG burden is a marker
+  of both renal function and free-MPA fraction. Units: dose-normalised to the administered
+  mycophenolate mofetil dose. Document per-model via `covariateData[[AUC_MPAG]]$units`.'
+source_aliases:
+- alias: AUCMPAG
+  note: '`AUCMPAG` -- Maizaud 2025 S1 File mrgsolve `[PARAM] @annotated @covariates`
+    column name for the Rong 2019 model.'
+  from: bullet
+example_models: Rong_2019_mycophenolic_acid.R
+notes: 'Reference: enters as the numerator of the dose-normalised MPAG:MPA AUC ratio,
+  which is raised to a power exponent on CL/F. Reference value observed: 588.8 mg*h/L/g
+  (Rong 2019 as transcribed in the Maizaud 2025 S1 File mrgsolve `@covariates` defaults),
+  which paired with `AUC_MPA` = 53 gives a ratio of 11.11. Rong 2019 prints a single
+  covariate -- the **MPAG:MPA AUC ratio** -- rather than the two component AUCs. The
+  ratio is deliberately NOT registered as its own canonical: the register has no `*_RATIO`
+  covariate anywhere, and founding a one-off ratio pattern for a single model was
+  rejected in favour of joining the existing 17-member `AUC_<DRUG>` family (`AUC_CARBO`,
+  `AUC_GEM`, `AUC_GCV`, `AUC_LCM`, `AUC_CBZ`, `AUC_PAZO`, `AUC_RTV`, `AUC_ADU`,...).
+  Consuming models must form the ratio inside `model()` from the two members. Because
+  both AUCs are dose-normalised by the same MMF dose, the normalisation cancels in
+  the ratio and the internally-computed value reproduces the paper''s printed covariate
+  exactly. The two-column form is also the more informative data contract: MPAG and
+  MPA AUCs are separately measurable, and a future MPA/MPAG parent-metabolite model
+  can reuse either alone. Companion canonicals `AUC_MPA` and `ACMPAG_CC` registered
+  in the same pass.'
+gloss: canonical for dose-normalised AUC of mycophenolic acid 7-O-glucuronide (MPAG)
+section: Drug exposure metrics

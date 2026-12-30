@@ -1,0 +1,31 @@
+names:
+- kge
+type: paper-named-param
+role: 'First-order growth-rate constant of the treatment-resistant fraction in the
+  Stein (2011) bi-exponential tumor-dynamics model, `y(t) = y0 * (exp(-kse * t) +
+  exp(kge * t) - 1)` (1 / time). Drives the `growth` sub-state: `d/dt(growth) = kge
+  * growth` with `growth(0) = y0`. Paired with `kse`. Inside `model()` the bare name
+  is `kge`; the log-transformed `lkge` form is used in `ini()` because the rate is
+  strictly positive. Per-treatment-arm variants take an arm suffix (`lkge_pembro`,
+  `lkge_chemo`,...); per-endpoint variants in a joint multi-biomarker model take an
+  endpoint suffix (`kge_ctdna`).'
+source_aliases:
+- alias: KG
+  note: '`KG`, `TVKG`, `kg`, `k_g`, `kgT` -- Stein-family paper notation for the growth
+    rate (`kgT` when the paper needs to distinguish a tumor-size growth rate from
+    a second endpoint''s).'
+  from: bullet
+example_models:
+- Struemper_2025_tumorsize_OS_nsclc.R
+- Ribba_2022_sld.R
+notes: 'Register entry backfilled 2026-07-28; the name has been in use since Struemper
+  2025 and is described inside the `growth` / `shrink` entries of `compartment-names.md`,
+  but had no entry of its own. Distinct from `kgrow` (life-cycle-anchored multiplication
+  rate constrained by a known cycle time) and from `p` (generic TGI proliferation
+  constant): `kge` is specifically the growing-fraction exponent of the two-exponential
+  Stein decomposition, whose defining feature is that growth and shrinkage act on
+  two independent sub-populations that are summed rather than on a single net-rate
+  state. The related time-to-tumor-growth summary statistic is `TTG = (log(kse) -
+  log(kge)) / (kge + kse)`.'
+gloss: canonical Stein bi-exponential growth-rate constant
+section: Paper-named mechanistic parameters

@@ -1,0 +1,44 @@
+names:
+- PDL1_TUM
+type: continuous
+scope: general
+scope_qualifier: oncology
+units: percent
+description: 'Baseline tumor PD-L1 expression measured by immunohistochemistry, reported
+  as Tumor Proportion Score (TPS) -- the percent of viable tumor cells with complete
+  or partial membrane staining at any intensity. Used as a prognostic and predictive
+  covariate for anti-PD-1 / anti-PD-L1 therapies. Distinct from `SPDL1` (soluble serum
+  PD-L1 in pg/mL); `PDL1_TUM` is a tissue biomarker, `SPDL1` is a circulating biomarker.
+  Units: 0-100.'
+source_aliases:
+- alias: PDL1
+  note: '`PD-L1`, `PDL1`, `TPS`, `PDL1_TPS` -- paper notation varies; map to canonical
+    `PDL1_TUM` with no value transformation.'
+  from: header
+- alias: TPS
+  note: '`PD-L1`, `PDL1`, `TPS`, `PDL1_TPS` -- paper notation varies; map to canonical
+    `PDL1_TUM` with no value transformation.'
+  from: header
+- alias: PDL1_TPS
+  note: '`PD-L1`, `PDL1`, `TPS`, `PDL1_TPS` -- paper notation varies; map to canonical
+    `PDL1_TUM` with no value transformation.'
+  from: header
+- alias: PDL1_TUM
+  note: '`PD-L1`, `PDL1`, `TPS`, `PDL1_TPS` -- paper notation varies; map to canonical
+    `PDL1_TUM` with no value transformation.'
+  from: header
+example_models: Struemper_2025_tumorsize_OS_nsclc.R
+notes: 'Reference: enters typically as `exp(theta * PDL1_TUM)` (uncentred multiplicative)
+  or `1 + theta * (PDL1_TUM - ref)` (centred linear deviation). Reference values observed:
+  15 (Struemper 2025 population median across PD-1 inhibitor arms); 70 (Struemper
+  2025 INTR@PID imputed value when the 22C3 assay was unavailable). The PD-L1 IHC
+  antibody clone (22C3, 73-10, SP142, SP263, etc.) determines cross-study comparability;
+  document the assay per-model in `covariateData[[PDL1_TUM]]$notes`. Tumor Proportion
+  Score (TPS) is the percent of TUMOR cells stained; Combined Positive Score (CPS)
+  and Immune Cell (IC) score are distinct percent metrics that should be registered
+  separately if a paper relies on them. PDL1_TUM is a tissue-level biomarker that
+  may coexist in a model with the serum-level `SPDL1`. Scope: general because PDL1
+  IHC is a widely reused oncology covariate. Founding example: Struemper 2025 (`exp(PDL1_TUM
+  * 0.00902)` on `ks`, paper Table 3 footnote b).'
+gloss: canonical for tumor PD-L1 expression (tumor proportion score)
+section: Oncology

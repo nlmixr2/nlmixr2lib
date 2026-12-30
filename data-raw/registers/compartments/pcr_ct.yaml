@@ -1,0 +1,24 @@
+names:
+- pcr_ct
+role: 'Real-time (RT-)PCR cycle threshold (Ct) of a viral or bacterial target gene,
+  the observed output of an empirical viral-kinetics model (unitless PCR cycles).
+  Ct is the cycle at which the amplification signal crosses the detection threshold,
+  so it is roughly linear in the NEGATIVE log of the target RNA / DNA concentration:
+  a rising Ct means falling viral load. Assays define an upper cut-off (45 cycles
+  in Erameh 2026) above which the sample is reported negative; models handle those
+  records as censored above the limit (M3 method), not as observed values.'
+source_aliases:
+- alias: Ct
+  note: '`Ct`, `Ct value` -- Erameh 2026 Methods and Extended Data Table 4.'
+  from: header
+example_models:
+- Erameh_2026_lassa_ct_gpc.R
+- Erameh_2026_lassa_ct_l.R
+notes: 'Ratified by the maintainers 2026-12-24. Distinct from `viral_load` / `log10_viral_load`
+  / `d_viral_load`, which increase with the amount of virus: reusing one of those
+  for Ct would invert the meaning. Not `Ct` (reads as a concentration at time t) and
+  not `ct_value` (no analyte or assay token). When a model carries the Ct of several
+  target genes in one file, suffix by gene (`pcr_ct_gpc`, `pcr_ct_l`) the way multi-output
+  residual SDs are suffixed.'
+gloss: canonical RT-PCR cycle-threshold PD output
+section: Standard clinical PD-output biomarkers

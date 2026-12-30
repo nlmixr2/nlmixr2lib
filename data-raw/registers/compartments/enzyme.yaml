@@ -1,0 +1,10 @@
+names:
+- enzyme
+role: Bare `enzyme` compartment for the autoinduction mass-action term in Wicha 2018
+  / Svensson 2018 rifampicin autoinduction popPK.
+example_models:
+- Wicha_2018_rifampicin.R
+- Svensson_2018_rifampicin.R
+- Krishnatry_2021_molibresib.R
+gloss: canonical enzyme pool (Wicha form)
+section: Enzyme-induction reservoirs

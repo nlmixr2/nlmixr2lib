@@ -1,0 +1,26 @@
+names:
+- STUDY_ATORVA_SUPPORT
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject from one of the two richly sampled support datasets pooled
+  into the Stillemans 2022 atorvastatin popPK fit (Lemahieu 2005 healthy volunteers,
+  control phase; Hermann 2006 patients with statin-induced myopathy and healthy controls);
+  0 = subject from the sparsely sampled real-life investigation cohort (ambulatory
+  patients, NCT03604471). Subject-level (time-fixed).
+reference_category: 0 (investigation cohort).
+source_aliases:
+- alias: investigation
+  note: '`investigation` / `support` -- Stillemans 2022 Table 3 row labels (`theta
+    CL investigation`, `theta CL support`).'
+  from: bullet
+example_models: Stillemans_2022_atorvastatin.R
+notes: Member of the `STUDY_<id>` auto-approve family. The authors split CL/F into
+  one fixed/random-effect pair per cohort because only the investigation cohort had
+  covariate data, so that covariate effects could be estimated without shifting the
+  support-dataset estimates (Stillemans 2022 Results, Covariate analysis). The indicator
+  therefore carries dataset-level differences (design, assay, population) rather than
+  a single physiological factor; set it to 0 to simulate the real-life ambulatory
+  population the paper is about.
+gloss: canonical for the Stillemans 2022 atorvastatin support-dataset indicator
+section: In-vitro signaling-network perturbation inputs

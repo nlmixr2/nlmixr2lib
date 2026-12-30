@@ -69,7 +69,7 @@ The same information is available programmatically via
 | `lcl` (CL/F, L/h) | `log(15.6)` | `log(15.5)` | Table 2 / Table 3 |
 | `lvc` (V2/F, L) | `log(284)` | `log(301)` | Table 2 / Table 3 |
 | `lcmpr` (MPR) | `log(0.401)` | -- | Table 2 |
-| `lvmilk` (V3/F, L) | -- | `fixed(log(0.03))` | Table 3; Methods 2.6 (30 mL) |
+| `lv_milk` (V3/F, L) | -- | `fixed(log(0.03))` | Table 3; Methods 2.6 (30 mL) |
 | `lk_central_milk` (K23, 1/h) | -- | `fixed(log(1))` | Table 3; Methods 2.6 |
 | `lk_milk_central` (K32, 1/h) | -- | `log(24800)` | Table 3 |
 | `etalcl` | 0.0249 | 0.029 | Table 2 / Table 3 omega^2 CL/F |
@@ -81,7 +81,7 @@ The same information is available programmatically via
 | `d/dt(depot)`, `d/dt(central)` | | | Figure 1; Data S1/S2 `$DES` |
 | `d/dt(milk)` | -- | `k_central_milk * central - k_milk_central * milk` | Figure 1; Data S2 `$DES` |
 | `Cmilk <- cmpr * Cc` | yes | -- | Data S1 `$ERROR` `IPRED = (A(2)/S2)*MPR` |
-| `Cmilk <- milk / vmilk` | -- | yes | Data S2 `S3 = V3/1000` |
+| `Cmilk <- milk / v_milk` | -- | yes | Data S2 `S3 = V3/1000` |
 | Proportional error, both outputs | yes | yes | Data S1 `$ERROR`; `*prop*` in both `$PROBLEM` lines |
 
 # Typical-value identities
@@ -91,7 +91,7 @@ simulation. First, the derived absorption rate constant reported in Tables 2
 and 3 is the product of the unprinted ka:kel ratio and the typical kel.
 Second, Model B with milk not eliminated equilibrates within seconds
 (`k_milk_central` = 24,800/h), so its milk:plasma concentration ratio is
-`(k_central_milk / k_milk_central) * (vc / vmilk)`, which should agree with
+`(k_central_milk / k_milk_central) * (vc / v_milk)`, which should agree with
 Model A's directly estimated MPR of 0.401.
 
 ```{r identities}

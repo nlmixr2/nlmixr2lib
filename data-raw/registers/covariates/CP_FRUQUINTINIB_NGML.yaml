@@ -1,0 +1,37 @@
+names:
+- CP_FRUQUINTINIB_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous **total** plasma concentration of parent fruquintinib --
+  the selective inhibitor of vascular endothelial growth factor receptors 1, 2 and
+  3 -- at the time of each PD observation, supplied directly as a time-varying covariate
+  column rather than computed from a coupled PK model. Used in concentration-QTc (C-QTc)
+  exposure-response models where the ECG endpoint is paired with a plasma sample drawn
+  at the same nominal time point.
+source_aliases:
+- alias: CONC1
+  note: '`CONC1` -- the term name in the Zhou 2025 supplementary model-development
+    logs (Supplementary Tables 1 and 2, glossed "CONC1, fruquintinib concentration").'
+  from: bullet
+example_models: Zhou_2025_fruquintinib_QTcP_parent.R
+notes: 'Reference: enters as the linear term `(slope + etaslope) * CP_FRUQUINTINIB_NGML`
+  in a linear mixed-effects DeltaQTc model whose slope is reported directly in ms
+  per ng/mL, so no in-model unit rescaling is required. Set to 0 for placebo records
+  and outside the drug-exposure window; the concentration-slope term then collapses
+  to 0. Reference values observed: geometric mean steady-state Cmax approximately
+  290 ng/mL total (unbound approximately 13.6 ng/mL at 95.3% protein binding) after
+  fruquintinib 5 mg once daily on days 1-21 of a 28-day cycle, and 580 ng/mL at twice
+  the geometric mean steady-state Cmax (Zhou 2025 Discussion). Specific scope; plasma
+  matrix. Distinct from `CP_FRUQUINTINIB_M11_NGML`, the sibling metabolite driver
+  registered alongside it -- the two are separate analytes measured from the same
+  sample, and Zhou 2025 fits them in three separate model families (parent only, metabolite
+  only, and both together), so a model must never substitute one for the other. Zhou
+  2025 reports that only 16 of 936 (1.7%) parent concentrations in the active arm
+  were below the limit of quantification, versus 326 of 936 (34.8%) for M11; BLQ values
+  were set to zero and retained. No fruquintinib population PK model exists in the
+  nlmixr2lib registry, so a downstream user must supply the trajectory (observed samples,
+  or an upstream popPK source).'
+gloss: canonical for instantaneous parent fruquintinib plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

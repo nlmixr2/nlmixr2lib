@@ -1,0 +1,11 @@
+names:
+- mat
+type: paper-named-param
+role: Mean absorption time for transit-absorption popPK parameterisations (time).
+example_models:
+- Svensson_2016_bedaquiline.R
+- Kovalenko_2020_dupilumab.R
+notes: Pairs with `mtt`, `fr`, `ktr` in the mean-absorption-time / fraction-of-MAT
+  family.
+gloss: canonical mean absorption time
+section: Paper-named mechanistic parameters

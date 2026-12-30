@@ -1,0 +1,423 @@
+---
+title: "Varoglutamstat glutaminyl cyclase inhibition (Lues 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Varoglutamstat glutaminyl cyclase inhibition (Lues 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Lues I, Weber F, Meyer A, Buhring U, Hoffmann T, Kuhn-Wache K, Manhart S,
+Heiser U, Pokorny R, Chiesa J, Glund K. A phase 1 study to evaluate the safety
+and pharmacokinetics of PQ912, a glutaminyl cyclase inhibitor, in healthy
+subjects. *Alzheimers Dement (N Y).* 2015;1(3):182-195.
+[doi:10.1016/j.trci.2015.08.002](https://doi.org/10.1016/j.trci.2015.08.002)
+
+PQ912 (INN varoglutamstat) is a competitive inhibitor of glutaminyl cyclase
+(QC), the enzyme that forms pyroglutamate-modified amyloid-beta. The
+first-in-human study analysed plasma, urine and cerebrospinal-fluid (CSF)
+pharmacokinetics by non-compartmental analysis only, so there is no PK model
+to package. The paper does contain three pharmacodynamic models, each
+packaged here:
+
+| Model | Output | Driver | Source |
+|---|---|---|---|
+| `Lues_2015_varoglutamstat_serum_qc` | `glutaminyl_cyclase_activity`, serum QC activity (% of predose) | `CONC_VAROGLUTAMSTAT_NGML`, unbound concentration in the assay well (ng/mL) | Methods 2.4, Figure 4A |
+| `Lues_2015_varoglutamstat_csf_qc` | `glutaminyl_cyclase_activity`, CSF QC activity (% of baseline) | `CONC_VAROGLUTAMSTAT_NGML`, concentration in the assay well (ng/mL) | Methods 2.4, Figure 4B |
+| `Lues_2015_varoglutamstat_csf_projection` | `glutaminyl_cyclase_activity`, projected CSF QC activity at the mean CSF concentration (%) | `AUC_VAROGLUTAMSTAT`, steady-state plasma AUC0-12h (ng*h/mL) | Results 3.4, Table 2 |
+
+The first two are inhibitory Emax fits with the maximum inhibition fixed at
+100% and a Hill coefficient of 1,
+`QC activity = 100 * EC50 / (EC50 + C)`. The third is the authors' algebraic
+projection of CSF exposure and target inhibition from plasma AUC, built from
+fixed assumptions rather than estimated. None of the three has a time
+dimension, random effects or an ODE.
+
+```{r load}
+uiSerum <- rxode2::rxode2(readModelDb("Lues_2015_varoglutamstat_serum_qc"))
+uiCsf <- rxode2::rxode2(readModelDb("Lues_2015_varoglutamstat_csf_qc"))
+uiProj <- rxode2::rxode2(readModelDb("Lues_2015_varoglutamstat_csf_projection"))
+
+# The models have no etas and a zero residual SD, so rxode2's "no omega"
+# warnings are expected.
+solveStatic <- function(ui, covs) {
+  d <- data.frame(id = seq_len(nrow(covs)), time = 0, evid = 0, amt = 0)
+  d <- cbind(d, covs)
+  suppressWarnings(
+    rxode2::rxSolve(rxode2::zeroRe(ui), d, returnType = "data.frame")
+  )
+}
+```
+
+# Population
+
+206 healthy adults took part (Results 3.1; Supplementary Table 1): 104 in the
+single-ascending-dose part (10-3600 mg, aged 22-55 years) and 102 in the
+multiple-ascending-dose part (20-800 mg twice daily for 11 days in nonelderly
+subjects aged 23-55 years, or for 7 days at 200 and 300 mg in elderly subjects
+aged 65-77 years). Cohorts were mostly male and almost entirely White, with
+mean body weights of about 70-81 kg. Lumbar CSF was sampled in the 50, 100 and
+400 mg single-dose cohorts, the 50, 100 and 400 mg nonelderly multiple-dose
+cohorts and the 300 and 500 mg elderly multiple-dose cohorts. The serum
+concentration-response fit used day-1 data of the multiple-dose cohorts; the
+CSF fit used day-7/11 data (Supplementary Methods 2.2.2).
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Concentration-response equation | `100 * EC50 / (EC50 + C)` | Methods 2.4 |
+| `lec50` (serum) | log(14.19 ng/mL) | Figure 4A annotation; Results 3.3 "14 ng/mL (42 nM)" |
+| `lec50` (CSF) | log(10.88 ng/mL) | Figure 4B annotation; Results 3.3 "11 ng/mL (32 nM)" |
+| Serum assay concentration | plasma / 3 * 0.46 | Supplementary Methods 2.2.2 (dilution factor 3, fraction unbound 0.46) |
+| CSF assay concentration | CSF / 3 | Supplementary Methods 2.2.2 |
+| `addSd` (both fits) | fixed(0) | not reported |
+| `lkp_csf` (projection) | fixed(log(0.05)) | Table 2 footnote; Results 3.4 assumption (1) |
+| `f_csf_max`, `f_csf_min` | fixed 1.6, 0.53 | Table 2 footnote; Results 3.4 assumption (2) |
+| `lec50` (projection, Ki) | fixed(log(29 nM)) | Table 2 footnote; Results 3.4 assumption (3) |
+| `mw` | 336.4 g/mol | not printed; C19H20N4O2 free base, checked against Table 2 below |
+| Dosing interval | 12 h | Methods 2.1 (twice daily) |
+
+# Concentration-response models
+
+## Gate 1 -- EC50 identity and the printed molar values
+
+The models must return 50% activity at their EC50, and the EC50 values
+converted with the molecular weight must match the molar values printed in
+Results 3.3.
+
+```{r gate-1}
+mw <- 336.4
+ec50Serum <- 14.19
+ec50Csf <- 10.88
+at50 <- c(
+  solveStatic(uiSerum, data.frame(CONC_VAROGLUTAMSTAT_NGML = ec50Serum))$glutaminyl_cyclase_activity,
+  solveStatic(uiCsf, data.frame(CONC_VAROGLUTAMSTAT_NGML = ec50Csf))$glutaminyl_cyclase_activity
+)
+gate1 <- data.frame(
+  Matrix = c("Serum", "CSF"),
+  `EC50 (ng/mL)` = c(ec50Serum, ec50Csf),
+  `EC50 (nM), model` = c(ec50Serum, ec50Csf) * 1000 / mw,
+  `EC50 (nM), published` = c(42, 32),
+  `QC activity at EC50 (%)` = at50,
+  check.names = FALSE
+)
+knitr::kable(gate1, digits = 2, caption = "Gate 1: EC50 values (Figure 4, Results 3.3).")
+stopifnot(
+  all(abs(at50 - 50) < 1e-8),
+  all(abs(gate1$`EC50 (nM), model` - gate1$`EC50 (nM), published`) < 0.5)
+)
+```
+
+## Figure 4
+
+The typical curves on the assay-concentration scale of Figure 4. The paper's
+individual data points are not reproduced.
+
+```{r fig-4, fig.cap = "Replicates the fitted curves of Figure 4A (serum) and 4B (CSF) of Lues 2015."}
+grid <- 10^seq(-2, 3, length.out = 200)
+curves <- bind_rows(
+  data.frame(Matrix = "A: serum (unbound, in QC assay)", conc = grid,
+             act = solveStatic(uiSerum, data.frame(CONC_VAROGLUTAMSTAT_NGML = grid))$glutaminyl_cyclase_activity),
+  data.frame(Matrix = "B: CSF (in QC assay)", conc = grid,
+             act = solveStatic(uiCsf, data.frame(CONC_VAROGLUTAMSTAT_NGML = grid))$glutaminyl_cyclase_activity)
+)
+ggplot(curves, aes(conc, act)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 50, linetype = "dashed") +
+  facet_wrap(~Matrix) +
+  scale_x_log10() +
+  labs(x = "Varoglutamstat in QC assay (ng/mL)", y = "QC activity (% of baseline)") +
+  theme_bw()
+```
+
+## Gate 2 -- serum model against the Figure 3 single-dose time course
+
+Figure 3 shows the arithmetic mean percentage change from baseline in serum QC
+activity after single oral solution doses. All solution doses from 10 to
+200 mg reached Cmax at a median 0.5 h (Table 1), the first post-dose sample of
+Figure 3. Converting the Table 1 geometric-mean Cmax to the unbound assay
+concentration and passing it through the serum model gives the expected
+change at 0.5 h, which is compared with values read off Figure 3 by the
+maintainers (to about +/- 3 percentage points).
+
+```{r gate-2}
+fig3 <- data.frame(
+  `Dose (mg)` = c(10, 30, 50, 100, 200),
+  `Cmax (ng/mL)` = c(36.2, 91.4, 199, 421, 818),
+  `Figure 3 change at 0.5 h (%)` = c(-21, -42, -60, -74, -89),
+  check.names = FALSE
+)
+fig3$`Assay conc (ng/mL)` <- fig3$`Cmax (ng/mL)` / 3 * 0.46
+fig3$`Model change (%)` <- solveStatic(
+  uiSerum, data.frame(CONC_VAROGLUTAMSTAT_NGML = fig3$`Assay conc (ng/mL)`)
+)$glutaminyl_cyclase_activity - 100
+fig3$`Difference (pp)` <- fig3$`Model change (%)` - fig3$`Figure 3 change at 0.5 h (%)`
+knitr::kable(fig3, digits = 1, caption = "Gate 2: serum model at the Table 1 Cmax vs Figure 3 at 0.5 h.")
+
+# A wrong assay correction (omitting the 0.46 / 3 factor) or an EC50 in the
+# wrong concentration scale shifts every row by 20 pp or more.
+stopifnot(
+  all(abs(fig3$`Difference (pp)`) < 12),
+  abs(median(fig3$`Difference (pp)`)) < 10
+)
+```
+
+The model predicts about 1-9 percentage points more inhibition than Figure 3. The
+comparison is approximate: the model is evaluated at the geometric-mean Cmax,
+whereas Figure 3 averages each subject's percentage change at a fixed time,
+and the 0.5 h sample need not coincide with each subject's peak.
+
+# CSF projection model
+
+## Gate 3 -- reproduction of Table 2
+
+Table 2 applies the projection to the geometric-mean steady-state plasma AUC
+of every multiple-dose cohort. The mean CSF concentration is always the
+projected value. For the 50, 100 and 400 mg nonelderly cohorts, which had
+CSF sampled at 3 and 12 h, the 3-h and 12-h columns carry the observed
+geometric means (printed with a CV) instead of the projected 1.6 and 0.53
+multiples, and their inhibitions are computed from those observed values. The gate therefore
+checks (a) the projected concentrations and inhibitions wherever Table 2
+prints projected values, and (b) the binding equation with the packaged Ki
+and molecular weight on all 30 printed concentration-inhibition pairs.
+
+```{r gate-3}
+tab2 <- data.frame(
+  Cohort = c("20 mg", "50 mg", "100 mg fed", "200 mg", "400 mg capsule",
+             "500 mg fed capsule", "200 mg elderly", "300 mg elderly",
+             "500 mg elderly", "800 mg elderly"),
+  AUC = c(120, 413, 969, 1833, 5946, 9302, 3891, 5658, 11851, 24549),
+  pubMean = c(0.5, 1.7, 4.0, 7.6, 24.8, 38.8, 16.2, 23.6, 49.4, 102),
+  pubMax = c(0.8, 2.32, 6.02, 12.2, 31.4, 62.0, 25.9, 37.7, 79.0, 163.7),
+  pubMin = c(0.3, 0.75, 1.92, 4.0, 10.5, 20.5, 8.6, 12.5, 26.2, 54.2),
+  pubInhMean = c(5, 15, 29, 44, 72, 80, 62, 71, 84, 91),
+  pubInhMax = c(8, 19, 38, 56, 76, 86, 73, 79, 89, 94),
+  pubInhMin = c(3, 7, 16, 29, 52, 68, 47, 56, 73, 85)
+)
+proj <- solveStatic(uiProj, data.frame(AUC_VAROGLUTAMSTAT = tab2$AUC))
+tab2 <- cbind(tab2, proj[, c("Ccsf", "ccsf_max", "ccsf_min", "qc_inhibition",
+                             "qc_inhibition_max", "qc_inhibition_min",
+                             "glutaminyl_cyclase_activity")])
+
+# Rows whose 3-h and 12-h CSF values are observed rather than projected.
+tab2$observedPeakTrough <- tab2$Cohort %in% c("50 mg", "100 mg fed", "400 mg capsule")
+
+tab2 |>
+  transmute(
+    Cohort, `Plasma AUC0-12h` = AUC,
+    `CSF mean, published` = pubMean, `CSF mean, model` = Ccsf,
+    `CSF 3 h, published` = pubMax, `CSF 3 h, model` = ccsf_max,
+    `CSF 12 h, published` = pubMin, `CSF 12 h, model` = ccsf_min,
+    `Observed 3/12 h` = observedPeakTrough
+  ) |>
+  knitr::kable(digits = 2, caption = "Gate 3a: projected CSF concentrations (ng/mL) vs Lues 2015 Table 2.")
+
+tab2 |>
+  transmute(
+    Cohort,
+    `Mean, published` = pubInhMean, `Mean, model` = qc_inhibition,
+    `3 h, published` = pubInhMax, `3 h, model` = qc_inhibition_max,
+    `12 h, published` = pubInhMin, `12 h, model` = qc_inhibition_min
+  ) |>
+  knitr::kable(digits = 1, caption = "Gate 3a: projected CSF QC inhibition (%) vs Lues 2015 Table 2.")
+
+# (b) Binding equation with the packaged Ki and molecular weight, applied to
+# every printed concentration.
+th <- uiProj$theta
+inhibitionAt <- function(cNgml) {
+  cNm <- cNgml * 1000 / th[["mw"]]
+  100 * cNm / (exp(th[["lec50"]]) + cNm)
+}
+bindCheck <- c(
+  round(inhibitionAt(tab2$pubMean)) == tab2$pubInhMean,
+  round(inhibitionAt(tab2$pubMax)) == tab2$pubInhMax,
+  round(inhibitionAt(tab2$pubMin)) == tab2$pubInhMin
+)
+cat("Printed concentration-inhibition pairs reproduced by the binding equation:",
+    sum(bindCheck), "of", length(bindCheck), "\n")
+
+# Deterministic projection against values printed to 2-3 significant figures:
+# tolerance is the printed precision (0.05 ng/mL or 1%, whichever is larger).
+closeTo <- function(m, p) abs(m - p) <= pmax(0.05, 0.01 * p)
+calc <- !tab2$observedPeakTrough
+stopifnot(
+  all(closeTo(tab2$Ccsf, tab2$pubMean)),
+  all(closeTo(tab2$ccsf_max[calc], tab2$pubMax[calc])),
+  all(closeTo(tab2$ccsf_min[calc], tab2$pubMin[calc])),
+  all(round(tab2$qc_inhibition) == tab2$pubInhMean),
+  all(round(tab2$qc_inhibition_max[calc]) == tab2$pubInhMax[calc]),
+  all(round(tab2$qc_inhibition_min[calc]) == tab2$pubInhMin[calc]),
+  all(bindCheck),
+  all(abs(tab2$glutaminyl_cyclase_activity + tab2$qc_inhibition - 100) < 1e-10)
+)
+```
+
+For the three cohorts with observed CSF peaks and troughs the projection
+overestimates the 3-h concentration by 7-26% (for example 39.6 vs 31.4 ng/mL
+at 400 mg), consistent with the authors' remark that the true CSF peak occurs
+between 2 and 3 h and the 1.6 factor is approximate.
+
+## Virtual cohort
+
+A cohort of 100 virtual subjects per multiple-dose arm draws the steady-state
+plasma AUC0-12h from a log-normal distribution with the Table 1 geometric mean
+and CV, and projects CSF target inhibition. Because the projection is
+monotone in AUC, the median projected inhibition equals the projection at the
+geometric mean, so the arm medians should match Table 2.
+
+```{r cohort}
+set.seed(2015)
+cvTab1 <- c(32.5, 37.3, 26.5, 35.1, 16.1, 63.0, 35.1, 48.1, 39.4, 46.0)
+nPerArm <- 100
+cohort <- data.frame(
+  Cohort = factor(rep(tab2$Cohort, each = nPerArm), levels = tab2$Cohort),
+  AUC_VAROGLUTAMSTAT = unlist(lapply(seq_len(nrow(tab2)), function(i) {
+    sdlog <- sqrt(log(1 + (cvTab1[i] / 100)^2))
+    stats::rlnorm(nPerArm, log(tab2$AUC[i]), sdlog)
+  }))
+)
+simProj <- solveStatic(uiProj, cohort["AUC_VAROGLUTAMSTAT"])
+simProj$Cohort <- cohort$Cohort
+
+cohortSummary <- simProj |>
+  group_by(Cohort) |>
+  summarise(
+    `Median inhibition (%)` = stats::median(qc_inhibition),
+    `5th percentile (%)` = stats::quantile(qc_inhibition, 0.05),
+    `95th percentile (%)` = stats::quantile(qc_inhibition, 0.95),
+    .groups = "drop"
+  ) |>
+  mutate(`Table 2 mean inhibition (%)` = tab2$pubInhMean)
+knitr::kable(cohortSummary, digits = 1, caption = "Projected CSF QC inhibition by multiple-dose cohort.")
+
+# Centre-of-distribution check: robust to which subjects land in the tails.
+stopifnot(all(abs(cohortSummary$`Median inhibition (%)` - cohortSummary$`Table 2 mean inhibition (%)`) < 6))
+```
+
+```{r fig-cohort, fig.cap = "Projected CSF QC inhibition at the mean CSF concentration across the multiple-dose cohorts; points are the Table 2 values."}
+ggplot(simProj, aes(Cohort, qc_inhibition)) +
+  geom_boxplot(outlier.size = 0.5) +
+  geom_point(data = tab2, aes(Cohort, pubInhMean), colour = "red", size = 2.5, shape = 18) +
+  labs(x = NULL, y = "Projected CSF QC inhibition (%)") +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+# NCA: the CSF:plasma AUC ratio behind the projection
+
+The projection rests on the assumption that the CSF AUC is 5% of the plasma
+AUC. Supplementary Table 3 lists the geometric-mean CSF concentrations at 3,
+12 and 24 h after the final dose for the 50, 100 and 400 mg twice-daily
+nonelderly cohorts, with the trough taken as the 0 h value (its assumption a).
+Its AUC0-12h used the linear trapezoidal rule to 3 h and the log rule
+thereafter, which is PKNCA's "lin up/log down" method on these profiles.
+PKNCA on the published profiles therefore reproduces the supplement's CSF AUC
+and, divided by the Table 1 plasma AUC0-12h, the CSF:plasma ratio.
+
+```{r nca}
+csfProfiles <- data.frame(
+  treatment = rep(c("50 mg bid", "100 mg bid fed", "400 mg bid capsule"), each = 4),
+  id = rep(1:3, each = 4),
+  time = rep(c(0, 3, 12, 24), 3),
+  conc = c(0.80, 2.32, 0.80, 0.22,
+           1.92, 5.64, 1.92, 0.60,
+           10.5, 31.4, 10.5, 3.20)
+)
+doseCsf <- data.frame(treatment = c("50 mg bid", "100 mg bid fed", "400 mg bid capsule"),
+                      id = 1:3, time = 0, dose = c(50, 100, 400))
+concObj <- PKNCA::PKNCAconc(csfProfiles, conc ~ time | treatment + id)
+doseObj <- PKNCA::PKNCAdose(doseCsf, dose ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = 12, auclast = TRUE, cmax = TRUE)
+ncaRes <- suppressWarnings(PKNCA::pk.nca(
+  PKNCA::PKNCAdata(concObj, doseObj, intervals = intervals,
+                   options = list(auc.method = "lin up/log down"))
+))
+
+reference <- data.frame(
+  treatment = c("50 mg bid", "100 mg bid fed", "400 mg bid capsule"),
+  auclast = c(17.3, 44.7, 236),
+  cmax = c(2.32, 6.02, 31.4)
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  ncaRes, reference, by = "treatment", params = c("auclast", "cmax"),
+  units = c(auclast = "ng*h/mL", cmax = "ng/mL")
+)
+knitr::kable(cmp, caption = "CSF NCA on the published geometric-mean profiles vs Supplementary Table 3 (reference).")
+
+ncaAuc <- as.data.frame(ncaRes) |>
+  filter(PPTESTCD == "auclast") |>
+  select(treatment, csfAuc = PPORRES)
+ratio <- ncaAuc |>
+  mutate(
+    plasmaAuc = c(`50 mg bid` = 413, `100 mg bid fed` = 969, `400 mg bid capsule` = 5946)[treatment],
+    `CSF:plasma ratio, NCA (%)` = 100 * csfAuc / plasmaAuc,
+    `CSF:plasma ratio, published (%)` = c(`50 mg bid` = 4.19, `100 mg bid fed` = 4.62, `400 mg bid capsule` = 3.97)[treatment]
+  )
+knitr::kable(ratio, digits = 2, caption = "CSF:plasma AUC0-12h ratio (Supplementary Table 3) against the projection's 5%.")
+stopifnot(
+  all(abs(ratio$csfAuc / reference$auclast[match(ratio$treatment, reference$treatment)] - 1) < 0.06),
+  all(ratio$`CSF:plasma ratio, NCA (%)` < 5)
+)
+```
+
+The NCA AUC on the geometric-mean profile is within about 5% of the
+geometric mean of the individual AUCs in the supplement. The 100 mg Cmax row
+differs because the supplement's Cmax (6.02 ng/mL) is the geometric mean of
+individual peaks, not the 3-h geometric mean (5.64 ng/mL). Every observed
+ratio is below the projection's 5%, which the authors chose deliberately
+(see below).
+
+# Assumptions and deviations
+
+- **No PK model.** Plasma, urine and CSF pharmacokinetics were analysed by
+  non-compartmental methods only (Methods 2.3), so the packaged models take
+  exposure as data. Plasma PK was more than dose-proportional above 200 mg and
+  about 1.5-2.1-fold higher in elderly subjects (Results 3.2).
+- **Assay-scale concentrations.** Both concentration-response fits were made
+  against the varoglutamstat concentration in the assay well (Figure 4 axes),
+  not the concentration in the body. Their EC50 values are therefore on that
+  scale, and users must convert measured or predicted concentrations as the
+  `CONC_VAROGLUTAMSTAT_NGML` notes describe. On the scale of the measured
+  concentrations the EC50s correspond to about 92.5 ng/mL total plasma
+  (14.19 * 3 / 0.46) and 32.6 ng/mL CSF (10.88 * 3).
+- **Two inhibition scales in the paper.** The CSF projection applies the in
+  vitro Ki (29 nM) to the undiluted CSF concentration, whereas the CSF
+  concentration-response EC50 (32 nM) is on the 1:3-diluted assay scale. The
+  authors call the two values in good agreement (Results 3.3 and 3.4); both
+  models are packaged as printed.
+- **EC50 precision.** The packaged EC50s are the values annotated on
+  Figure 4 (14.19 and 10.88 ng/mL); the text rounds them to 14 and 11 ng/mL.
+- **No variability.** The fits were made by nonlinear regression in GraphPad
+  Prism with no reported residual error, standard errors or number of
+  observations, so the residual SD is fixed at 0 and there are no random
+  effects. The authors note a cluster of serum points at low concentration
+  with more inhibition than predicted, which they attribute to a roughly 13%
+  diurnal dip in QC activity seen in the placebo group (Results 3.3).
+- **Molecular weight.** The projection's Ki is in nM and the inputs are in
+  mass units, but the paper does not print a molecular weight. The model uses
+  336.4 g/mol, the varoglutamstat free base (C19H20N4O2). It reproduces every
+  one of the 30 inhibition values in Table 2, and so do the paper's own
+  pairs of mass and molar EC50 values to within rounding.
+- **Projection constants.** The 5% CSF:plasma ratio is above the observed
+  mean of 4.6%, because the authors considered the observed CSF AUC to
+  underestimate the true value by 10-15% (Results 3.2.3). The 1.6 and 0.53
+  peak and trough factors are printed in the paper and do not follow exactly
+  from a monoexponential decline with the stated 6-h half-life, so they are
+  packaged as printed.
+- **Figure 3 values.** The 0.5-h values in Gate 2 were read off Figure 3 by
+  the maintainers and are approximate.
+- **Virtual-cohort exposure.** Plasma AUC0-12h is drawn log-normally from the
+  Table 1 geometric mean and CV of each cohort; the paper gives no
+  individual values.

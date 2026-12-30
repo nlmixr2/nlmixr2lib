@@ -4,6 +4,8 @@ Preijers_2021_factor_viii <- function() {
   vignette <- "Preijers_2021_factor_viii"
   units <- list(time = "h", dosing = "IU", concentration = "IU/mL")
 
+  paper_specific_parameters <- c("theta_bdp")
+
   compartmentData <- list(
     central = list(analyte = "factor viii", units = "IU", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "factor viii", units = "IU", specimen = "plasma", verified = TRUE)

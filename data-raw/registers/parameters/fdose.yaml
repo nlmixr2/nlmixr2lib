@@ -1,0 +1,26 @@
+names:
+- fdose
+type: paper-named-param
+role: Fraction (0 to 1) of each administered dose that enters as the species named
+  by the suffix (`fdose_<suffix>`, where `<suffix>` is a registered metabolite-suffix),
+  the remainder entering as the parent. It describes the dosed material, not a disposition
+  process, so it is normally fixed at the level of the drug batch the source paper
+  studied. The model applies it as a bioavailability split, `f(central) <- 1 - fdose_<suffix>`
+  and `f(central_<suffix>) <- fdose_<suffix>`, and the full dose amount is given twice
+  at the same time, once into each compartment; a user models another batch by overriding
+  the fixed value.
+source_aliases:
+- alias: f
+  note: '`f` -- Li 2016 Methods (''AC0(t=0) = (1 - f) x Dose and ACmod(t=0) = f x
+    Dose ... f is the initial fraction of the modified form included in the IV dose'').'
+  from: bullet
+example_models:
+- Li_2016_MAB2_deamidation.R
+- Li_2016_MAB2_man5.R
+notes: Distinct from `fdepot` and `frel`, which are bioavailabilities of one species
+  through one route, and from `fm`, which is the fraction of the parent's elimination
+  that forms a metabolite after dosing. `Pouzin_2022_tusamitamab.R` splits an ADC
+  dose across its DAR isoforms with derived, unregistered `fdar<n>` fractions computed
+  from estimated ratios; that per-isoform family predates this entry and is not retrofitted.
+gloss: canonical fraction of the administered dose that is a named species
+section: Paper-named mechanistic parameters

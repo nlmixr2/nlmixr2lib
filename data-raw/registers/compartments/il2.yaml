@@ -1,0 +1,18 @@
+names:
+- il2
+role: Interleukin-2 state, in whatever mass concentration units the source assay reports
+  (pg/mL in the founding example). In the founding example it is the IL-2 released
+  by spike-reactive T cells in a whole-blood cytokine release assay after peptide
+  stimulation, a readout of the antigen-specific T-cell response, modelled with event-driven
+  production that wanes after each vaccination or infection and first-order loss.
+source_aliases:
+- alias: IL2
+  note: '`IL2`, `IL-2` -- prose, table and figure-axis notation.'
+  from: bullet
+example_models: Liao_2026_tozinameran_il2.R
+notes: A well-formed member of the inflammatory-mediator family alongside `il6` /
+  `il10` / `ifng`, following the same lowercase analyte-named-state convention; ratified
+  by the maintainers with the Liao 2026 extraction (PMC13196138). Distinct namespace
+  from any future `IL2` covariate column, exactly as `il6` is from `IL6`.
+gloss: canonical IL-2 state
+section: Inflammatory-mediator PD states

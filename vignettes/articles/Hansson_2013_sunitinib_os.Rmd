@@ -63,7 +63,7 @@ axis.
 | Weibull baseline hazard with log-linear modulators | Methods 'A Weibull model described the underlying baseline hazard' and Eq. 3 |
 | `llam_haz = log(0.0079 / 168)` (1/h) | Table 2 lambda = 0.0079/week (RSE 55%), converted to per-hour |
 | `lalfa_haz = log(1.15)` | Table 2 alpha = 1.15 (RSE 9.1%) |
-| `e_anc_haz = 4.76` (L/10^9 cells) | Table 2 beta1 ANC = 4.76 (RSE 31%) |
+| `e_neut_haz = 4.76` (L/10^9 cells) | Table 2 beta1 ANC = 4.76 (RSE 31%) |
 | `e_dbprel_haz = -1.29` | Table 2 beta2 dBPREL = -1.29 (RSE 27%) |
 | `e_tumor_haz = -0.00172` (1/mm) | Table 2 beta3 Tumor base = -0.00172 (RSE 46%) |
 | `llamcens_haz = log(0.0019 / 168)` (fixed; 1/h) | Table 2 lambda_cens = 0.0019/week (RSE 6.6%) |
@@ -74,7 +74,7 @@ axis.
 The OS model is consumed downstream of the dBP and myelosuppression
 sub-models:
 
-* `ANC` (10^9/L, time-varying) -- simulate from
+* `NEUT` (10^9/L, time-varying) -- simulate from
   `Hansson_2013_sunitinib_myelosuppression` and pass in. Lower ANC
   during treatment cycles -> lower hazard (paper Results).
 * `DBP_REL` (unitless fraction, time-varying) -- compute as
@@ -101,7 +101,7 @@ tractable demonstration, this vignette runs the model at **predictor
 deviations from a reference set**, with the reference held at
 `ANC_ref = 4.94` (cohort baseline ANC; Table 2), `DBP_REL_ref = 0`
 (drug-free reference), `TUMSZ_ref = 166` (Study 1045 median baseline
-SLD), and the input columns `ANC`, `DBP_REL`, `TUMSZ` populated as
+SLD), and the input columns `NEUT`, `DBP_REL`, `TUMSZ` populated as
 deviations from those references. See the Assumptions section for
 the rationale.
 
@@ -124,7 +124,7 @@ events <- data.frame(
   evid    = 0L,
   amt     = 0,
   cmt     = "cumhaz",
-  ANC     = 0,
+  NEUT     = 0,
   DBP_REL = 0,
   TUMSZ   = 0
 )
@@ -175,7 +175,7 @@ a larger TUMSZ (positive deviation) should give *higher* hazard.
 
 ```{r covariate-sweep}
 sweep_grid <- expand.grid(
-  ANC     = c(-0.5, 0, 0.5),
+  NEUT     = c(-0.5, 0, 0.5),
   DBP_REL = c(-0.05, 0, 0.05),
   TUMSZ   = c(-20, 0, 20)
 )
@@ -187,12 +187,12 @@ sims <- lapply(seq_len(nrow(sweep_grid)), function(i) {
     evid    = 0L,
     amt     = 0,
     cmt     = "cumhaz",
-    ANC     = sweep_grid$ANC[i],
+    NEUT     = sweep_grid$NEUT[i],
     DBP_REL = sweep_grid$DBP_REL[i],
     TUMSZ   = sweep_grid$TUMSZ[i]
   )
   s <- rxode2::rxSolve(modT, events = ev) |> as.data.frame()
-  s$ANC     <- sweep_grid$ANC[i]
+  s$NEUT     <- sweep_grid$NEUT[i]
   s$DBP_REL <- sweep_grid$DBP_REL[i]
   s$TUMSZ   <- sweep_grid$TUMSZ[i]
   s
@@ -201,7 +201,7 @@ sweep_df <- do.call(rbind, sims)
 
 ggplot(sweep_df,
        aes(time / (7 * 24), sur,
-           colour = factor(ANC),
+           colour = factor(NEUT),
            linetype = factor(DBP_REL))) +
   geom_line(linewidth = 0.6) +
   facet_wrap(~ TUMSZ, labeller = labeller(TUMSZ = function(x) paste0("TUMSZ dev = ", x, " mm"))) +

@@ -134,7 +134,7 @@ Zhou_2021b_enrofloxacin_pig_pbpk <- function() {
     label("Gastric emptying rate constant Kst, stomach to intestine (1/h)")                           # Table S8 (Kst = 2.0 /h); File S2 `Kst = 2`
     lka <- log(0.55)
     label("Intestinal absorption rate constant Ka, intestine to liver (1/h)")                         # Table S8 (Ka = 0.55 /h); File S2 `Ka = 0.55`
-    lkfec <- fixed(log(0.01))
+    lkfeces <- fixed(log(0.01))
     label("Faecal elimination rate constant Kfeces, from the intestine (1/h)")                        # Table S8 (Kfeces = 0.01 /h); File S2 `Kfeces = 0.01`
 
     # ---------------------------------------------------------------
@@ -282,7 +282,7 @@ Zhou_2021b_enrofloxacin_pig_pbpk <- function() {
     # =================================================================
     kst <- exp(lkst)
     ka <- exp(lka)
-    kfec <- exp(lkfec)
+    kfeces <- exp(lkfeces)
 
     pc_liver <- exp(lkp_liver) + etalkp_liver
     pc_kidney <- exp(lkp_kidney) + etalkp_kidney
@@ -322,7 +322,7 @@ Zhou_2021b_enrofloxacin_pig_pbpk <- function() {
     cv_other <- c_other / pc_other
 
     r_absorb <- ka * intestine        # File S2 `RAO = Ka*AI`
-    r_feces <- kfec * intestine       # File S2 `Rfeces = Kfeces*AI`
+    r_feces <- kfeces * intestine       # File S2 `Rfeces = Kfeces*AI`
     r_met <- k_hep * liver            # File S2 `Rmet = Km*CL*VL`
     r_urine <- cl_urine * cv_kidney   # File S2 `Rurine = Kurine*CVK`
 

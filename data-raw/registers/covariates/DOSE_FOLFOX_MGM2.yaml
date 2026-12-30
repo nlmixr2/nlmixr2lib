@@ -1,0 +1,27 @@
+names:
+- DOSE_FOLFOX_MGM2
+type: continuous
+scope: specific
+units: mg/m^2
+description: The FOLFOX chemotherapy dose per 14-day treatment cycle, expressed as
+  the SUM of the oxaliplatin, leucovorin (folinic acid) and fluorouracil amounts in
+  mg/m^2; 0 for a subject or arm not receiving FOLFOX. Time-fixed per subject in its
+  founding use (the protocol schedule is assumed for every patient).
+source_aliases:
+- alias: D_FOLFOX
+  note: '`D_FOLFOX` -- Baaz 2023 notation; the Monolix project in Data S1 declares
+    the regressor as `Dose1`.'
+  from: bullet
+example_models: Baaz_2023_panitumumab_folfox.R
+notes: 'Reference: enters linearly as the dose term of a dose-driven tumor kill rate,
+  `kkill_folfox = kdrug_folfox * DOSE_FOLFOX_MGM2 * exp(-lambda * t)` (Baaz 2023,
+  `aFOLFOX = 2.0e-4 m^2/(mg*month)`). Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>`
+  family, with a regimen name in the drug slot because the source combines the three
+  FOLFOX drugs into one dose (''In the case of FOLFOX, we combine the three individual
+  drugs'' total doses''). Check how a model sums the components before supplying a
+  value: Baaz 2023 does not print its number, and the value that reproduces its SLD
+  VPC is 1285 mg/m^2 (85 + 200 + 400 + 600, each listed FOLFOX4 amount once), not
+  the two-day cycle total of 2485 mg/m^2. Not interchangeable with per-component columns
+  such as an oxaliplatin-only dose.'
+gloss: canonical for total FOLFOX dose per treatment cycle per body-surface area
+section: Inflammation markers

@@ -105,8 +105,8 @@ collects them for review.
 | PK IIV `etalka`, `etalcl` (block, corr -0.72) | omega^2 0.28998 / 0.07037, cov -0.10285 | Othman 2014 Table 2 |
 | PK IIV `etalvc`               | omega^2 0.09175 (CV 31%) | Othman 2014 Table 2 |
 | `propSd`, `addSd`             | 0.22 / 0.33 ug/mL | Othman 2014 Table 2 |
-| `cd25E0` (baseline unoccupied CD25)                     | 56% of CD4+ T cells | Diao 2016 Table 3 (Baseline E0 = 56) |
-| `etacd25E0` (additive IIV, %-points)                    | SD = 11; variance = 121 | Diao 2016 Table 3 (E0 IIV "(additive) 11") |
+| `cd25e0` (baseline unoccupied CD25)                     | 56% of CD4+ T cells | Diao 2016 Table 3 (Baseline E0 = 56) |
+| `etacd25e0` (additive IIV, %-points)                    | SD = 11; variance = 121 | Diao 2016 Table 3 (E0 IIV "(additive) 11") |
 | `lkon` (kinetic binding association rate, fixed)        | 24 L/(mg*day) | Calibration (kon high; targets Fig 1A ~7 h saturation onset) -- Assumptions and deviations |
 | `lkoff` (kinetic binding dissociation rate, fixed)      | 0.033 /day (t1/2 = 21 d) | Calibration (koff low; targets Fig 1B ~24-week baseline return) -- Assumptions and deviations |
 | `etalkoff` (koff IIV)                                   | omega^2 0.19959 (CV 47%) | Diao 2016 Table 3 (Desaturation IC50 IIV 47% CV, remapped to koff) |
@@ -416,7 +416,7 @@ are documented here so a future user can audit:
   course.
 - **IIV re-mapping.** cd25E0 IIV is Diao 2016 Table 3 "(additive) 11"
   (SD = 11 percentage points on the linear scale). The library
-  encodes it faithfully as `etacd25E0 ~ 121` with `cd25E0_i =
+  encodes it faithfully as `etacd25e0 ~ 121` with `cd25E0_i =
   cd25E0 + etacd25E0` in the model body. The paper's 47% CV IIV on
   the desaturation IC50 is remapped to the same 47% CV on `koff`
   (since kon is fixed, IIV on koff is equivalent to IIV on the

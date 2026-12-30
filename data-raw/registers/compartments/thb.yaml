@@ -1,0 +1,6 @@
+names:
+- thb
+role: Total hemoglobin biomarker PD output (erythropoiesis models).
+example_models: Tetschke_2018_erythropoiesis.R
+gloss: canonical total hemoglobin PD output
+section: Lab values and endogenous biomarker compartments

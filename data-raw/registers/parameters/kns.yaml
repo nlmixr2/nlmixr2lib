@@ -1,0 +1,36 @@
+names:
+- kns
+type: paper-named-param
+role: 'Dimensionless constant of the *linear*, non-saturable arm of a saturable-plus-linear
+  protein-binding model -- typically albumin binding, which does not saturate over
+  the clinical concentration range, sitting alongside a saturable high-affinity site
+  (CBG, alpha-1-acid glycoprotein, an erythrocyte binder). In the affinity form `Ctot
+  = Cu * (1 + bmax / (1 + kaff * Cu) + kns)` it is the concentration-independent floor
+  of the total:unbound ratio: as the saturable site saturates, `Ctot / Cu` approaches
+  `1 + kns`. In the dissociation form `Cbound = bmax * C / (kd + C) + kns * C` it
+  is the slope of the non-saturable bound-vs-free line.'
+source_aliases:
+- alias: Kns
+  note: '`Kns` -- Bouazza 2025 Table 2 (prednisolone albumin binding, from Petersen
+    et al.); also `TerHeine_2018_everolimus.R`, which hardcodes it as a literal inside
+    `model` because there it is a pre-fit data transform rather than a parameter of
+    the fitted model.'
+  from: bullet
+- alias: Nplasma
+  note: '`Nplasma` -- `Sikma_2020_tacrolimus_unbound_plasma.R` used this name (as
+    `lnplasma`) for the same linear non-saturable role. Note the offset differs by
+    parameterisation: Sikma''s `Nplasma` is the full total:unbound ratio of the non-saturable
+    arm (`Ctpc = nplasma * Cupc`), whereas `kns` is that ratio minus the unbound contribution
+    already carried by the leading `1` in the Bouazza / Petersen form. Convert accordingly
+    rather than transcribing the number across parameterisations. Existing files are
+    not migrated.'
+  from: bullet
+example_models: Bouazza_2025_prednisolone.R
+notes: 'Unitless by construction, so it takes no `l` prefix requirement and is written
+  bare in `ini()`. Usually `fixed()` from an external binding study. Before proposing
+  any *further* canonical for a "scale factor" in a protein-binding equation, check
+  for the molecular-weight-ratio signature `MW_drug / MW_protein * 1e6`: `Said_2025_imatinib.R`''s
+  `L = 11700` looks like a new binding parameter but is a unit conversion (493.6 /
+  42000 * 1e6), correctly hardcoded in `model()` with the arithmetic in a comment.'
+gloss: canonical linear non-saturable protein-binding constant
+section: Paper-named mechanistic parameters

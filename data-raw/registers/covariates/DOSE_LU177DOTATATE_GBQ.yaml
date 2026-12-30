@@ -1,0 +1,23 @@
+names:
+- DOSE_LU177DOTATATE_GBQ
+type: continuous
+scope: specific
+units: GBq
+description: Administered [177Lu]Lu-DOTATATE radioactivity for the treatment cycle.
+  Both cohorts received the same flat 7.4 GBq per cycle for 4 cycles 8 weeks apart.
+example_models:
+- Sood_2026_lu177dotatate_dosimetry_adult.R
+- Sood_2026_lu177dotatate_dosimetry_pooled.R
+notes: 'Reference: continuous; the reference is read from the model equations Enters
+  both organ regressions as the power term (DOSE_LU177DOTATATE_GBQ / 7.4)^exponent,
+  with the 7.4 GBq label activity as the normalizing reference printed inside Eqs.
+  3 and 4. Used as a SURROGATE FOR EXPOSURE rather than as a dose amount: popPK-predicted
+  AUC from time zero to infinity was available only for the 20 NETTER-1 patients and,
+  for the kidney, did not correlate with dosimetry at all (R = -0.027, P = 0.91),
+  whereas activity is recorded for all 47 adults including the 27 ERASMUS patients
+  for whom no popPK exposure metric was ever derived. The paper''s own simulations
+  exercise the term over 1-8 GBq per cycle (Fig. 3), so that is the range over which
+  the exponent is supported.'
+gloss: canonical for administered [177Lu]Lu-DOTATATE radioactivity for the treatment
+  cycle
+section: Inflammation markers

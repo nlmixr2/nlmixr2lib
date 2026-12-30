@@ -1,0 +1,293 @@
+---
+title: "Dermal chloroform bath exposure (Gordon 1998)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dermal chloroform bath exposure (Gordon 1998)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Gordon et al. (1998) measured exhaled-breath chloroform in real time while
+ten adults bathed in chlorinated tap water, breathing purified air through a
+full face mask so that the only exposure route was dermal. They described the
+breath time course with two empirical compartmental forms (after Wallace et al.
+1997): a one-compartment model covering both the uptake and decay phases, and a
+two-compartment model fitted to the decay phase alone. The package carries both.
+
+* One-compartment model: `r rxode2::rxode(readModelDb("Gordon_1998_chloroform_1cmt"))$description`
+* Two-compartment decay model: `r rxode2::rxode(readModelDb("Gordon_1998_chloroform_2cmt"))$description`
+* Citation: `r rxode2::rxode(readModelDb("Gordon_1998_chloroform_1cmt"))$reference`
+* Article: [Environ Health Perspect 1998;106(6):337-345](https://doi.org/10.1289/ehp.98106337) (PMCID: PMC1532999)
+
+The observable is the exhaled-breath chloroform concentration `Cbreath` (ng/L,
+equivalently ug/m^3). The bathwater chloroform concentration enters as the
+covariate `WATER_CHLOROFORM` (ng/mL); the model reads immersion off it being
+positive.
+
+# Population
+
+The study enrolled ten healthy adults (6 male, 4 female; age 23-39 y, weight
+52.2-102 kg; Gordon 1998 Table 1). Each bathed to neck or shoulder height in
+chlorinated tap water (chloroform 39.5-101 ng/mL) for 21-30 min while exhaled
+breath was sampled every 6-12 s by a glow-discharge-source / ion-trap mass
+spectrometer. Seven of the ten also bathed at 30 C and 35 C; the roughly
+30-fold increase in exhaled chloroform from 30 C to 40 C is the paper's central
+finding, attributed to temperature-dependent skin blood flow, but it is a
+descriptive observation rather than a parameter of the fitted model. The model
+parameters in Table 3 are the high-temperature (~40 C) fits, the condition under
+which dermal absorption is appreciable.
+
+```{r population}
+readModelDb("Gordon_1998_chloroform_1cmt")()$population[c("species", "n_subjects", "age_range", "weight_range")]
+```
+
+# Source trace
+
+Every value below is from Gordon 1998 Table 3 ("Theoretical calculations of
+model parameters", p.343), reading the Mean +/- SD column across the ten
+subjects. The paper reports residence times; the model carries the
+corresponding rate constants (`kup = 1/tau_uptake`, `kel = 1/tau_decay`). The
+two-compartment micro-constants are back-solved from the decay amplitudes and
+residence times (see Assumptions).
+
+| Model | Parameter | Value | Source |
+|-------|-----------|-------|--------|
+| 1-cmt | `lfwb` (f') | 0.54e-3 | Table 3, f' x10^3 = 0.54 |
+| 1-cmt | `lkup` = 1/tau_uptake | 1/8.2 min | Table 3, tau_uptake = 8.2 min |
+| 1-cmt | `lkel` = 1/tau_decay | 1/7.7 min | Table 3, tau_decay = 7.7 min |
+| 1-cmt | `ltlag` (T0) | 4.4 min | Table 3, T0 = 4.4 min |
+| 1-cmt | IIV (etalfwb/etalkup/etalkel/etaltlag) | from SDs | Table 3 Mean +/- SD |
+| 2-cmt | A1, A2 | 37.3, 8.8 | Table 3 (decay amplitudes) |
+| 2-cmt | tau_1decay, tau_2decay | 5.3, 22.9 min | Table 3 |
+| covariate | `WATER_CHLOROFORM` | 86.4 ng/mL (mean) | Table 1 / Table 3, Cwater |
+
+## Units
+
+| Quantity | Symbol | Units |
+|----------|--------|-------|
+| Breath concentration | `Cbreath`, `central` | ng/L |
+| Bathwater concentration | `WATER_CHLOROFORM` | ng/mL |
+| Breath:water ratio | `fwb` (f') | unitless (both media in ng/L) |
+| Uptake / decay rate | `kup`, `kel` | 1/min |
+| Lag time | `tlag` | min |
+
+Dimensional check on the equilibrium term: `fwb * WATER_CHLOROFORM * 1000` =
+0.54e-3 * 86.4 ng/mL * 1000 = 46.7 ng/L, close to the Table 3 maximum breath
+concentration of ~43.6 ng/L (the asymptote is approached, not reached, in a
+finite bath).
+
+# One-compartment model: uptake and decay
+
+A representative ~40 C bath: immersion at time 0, bathwater 86.4 ng/mL, a 30-min
+bath, then wash-out. `WATER_CHLOROFORM` is the exposure concentration while the
+subject is in the bath and 0 afterwards.
+
+```{r onecmt-typical}
+Cw <- 86.4 # ng/mL, Table 3 mean
+tbath <- 30 # min
+grid <- seq(0, 70, by = 0.25)
+ev <- data.frame(
+  id = 1L, time = grid, evid = 0, amt = 0,
+  WATER_CHLOROFORM = ifelse(grid <= tbath, Cw, 0)
+)
+
+mod1 <- readModelDb("Gordon_1998_chloroform_1cmt")
+sim1 <- rxode2::rxSolve(rxode2::zeroRe(mod1), ev, covsInterpolation = "locf") |>
+  as.data.frame()
+```
+
+```{r figure-6}
+# Replicates Figure 6 of Gordon 1998: the mean normalised breath uptake/decay
+# curve at ~40 C, normalised to the breath concentration reached at the end of
+# the bath.
+peak1 <- sim1$Cbreath[which.min(abs(sim1$time - tbath))]
+sim1 |>
+  mutate(norm = Cbreath / peak1) |>
+  ggplot(aes(time, norm)) +
+  geom_vline(xintercept = tbath, linetype = "dashed", colour = "grey60") +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "Time (min)", y = "Normalised breath chloroform",
+    title = "Figure 6 - one-compartment uptake and decay (~40 C)",
+    caption = "Replicates the normalised uptake/decay curve of Figure 6 of Gordon 1998."
+  )
+```
+
+Known-answer checks against the closed forms the authors fitted (Eqs 6 and 8).
+These compare the solved ODE to its own analytic solution, so the tolerances are
+tight.
+
+```{r onecmt-checks}
+fwb <- 0.54e-3
+Css <- fwb * Cw * 1000 # equilibrium breath concentration (ng/L)
+tlag <- 4.4
+tau_up <- 8.2
+tau_de <- 7.7
+
+# Long bath to observe the asymptote fwb * Cwater.
+grid_long <- seq(0, 180, by = 0.5)
+ev_long <- data.frame(
+  id = 1L, time = grid_long, evid = 0, amt = 0, WATER_CHLOROFORM = Cw
+)
+sim_long <- rxode2::rxSolve(rxode2::zeroRe(mod1), ev_long, covsInterpolation = "locf") |>
+  as.data.frame()
+asymptote <- tail(sim_long$Cbreath, 1)
+
+at <- function(df, tt) stats::approx(df$time, df$Cbreath, tt)$y
+
+# 1. No breath signal before the stratum-corneum lag T0.
+pre_lag <- at(sim1, tlag / 2)
+# 2. Asymptote equals fwb * Cwater (Eq 6/7 steady state).
+# 3. Uptake reaches 1 - exp(-2) = 86.5% of the asymptote at T0 + 2*tau_uptake
+#    (the paper's "2*tau -> 87% of maximum" metric).
+up_2tau <- at(sim_long, tlag + 2 * tau_up)
+# 4. Decay falls by exp(-1) over one tau_decay after the bath ends (Eq 8).
+end_val <- at(sim1, tbath)
+decay_1tau <- at(sim1, tbath + tau_de)
+
+stopifnot(
+  abs(pre_lag) < 1e-6,
+  abs(asymptote - Css) < 1e-3,
+  abs(up_2tau - (1 - exp(-2)) * Css) < 0.05 * Css,
+  abs(decay_1tau - end_val * exp(-1)) < 0.03 * end_val
+)
+c(
+  asymptote = round(asymptote, 3), Css = round(Css, 3),
+  up_2tau = round(up_2tau, 2), target_87pct = round((1 - exp(-2)) * Css, 2),
+  decay_1tau = round(decay_1tau, 2), target_decay = round(end_val * exp(-1), 2)
+)
+```
+
+A small virtual cohort shows the between-subject spread implied by the Table 3
+standard deviations (carried as IIV). Assertions are on the central tendency,
+which is reproducible; the tails depend on which subjects are drawn.
+
+```{r onecmt-cohort}
+set.seed(1998)
+n <- 100
+ev_cohort <- do.call(rbind, lapply(seq_len(n), function(i) {
+  data.frame(
+    id = i, time = grid, evid = 0, amt = 0,
+    WATER_CHLOROFORM = ifelse(grid <= tbath, Cw, 0)
+  )
+}))
+sim_cohort <- rxode2::rxSolve(mod1, ev_cohort, covsInterpolation = "locf") |>
+  as.data.frame()
+
+band <- sim_cohort |>
+  group_by(time) |>
+  summarise(
+    lo = quantile(Cbreath, 0.1, na.rm = TRUE),
+    med = median(Cbreath, na.rm = TRUE),
+    hi = quantile(Cbreath, 0.9, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+# Structural check: the cohort median peak is within tens of percent of the
+# typical-value peak (a mis-scaled f' or rate would move it far more).
+med_peak <- max(band$med)
+stopifnot(abs(med_peak - peak1) < 0.25 * peak1)
+
+ggplot(band, aes(time)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25) +
+  geom_line(aes(y = med), linewidth = 1) +
+  geom_vline(xintercept = tbath, linetype = "dashed", colour = "grey60") +
+  labs(
+    x = "Time (min)", y = "Breath chloroform (ng/L)",
+    title = "One-compartment cohort (median and 10-90% band)",
+    caption = "Between-subject spread from the Table 3 standard deviations."
+  )
+```
+
+# Two-compartment model: decay phase
+
+The authors fitted a two-compartment biexponential to the decay phase only
+(Eq 11). The packaged model is a standard two-compartment wash-out whose
+micro-constants reproduce that biexponential exactly; the end-of-bath breath
+burden (A1 + A2 ~ 46 ng/L) is given as a bolus into `central`.
+
+```{r twocmt}
+A1 <- 37.3
+A2 <- 8.8
+tau_1 <- 5.3
+tau_2 <- 22.9
+D <- A1 + A2
+
+mod2 <- readModelDb("Gordon_1998_chloroform_2cmt")
+ev2 <- rxode2::et(amt = D, cmt = "central", time = 0) |>
+  rxode2::et(seq(0, 60, by = 0.25))
+sim2 <- rxode2::rxSolve(mod2, ev2) |> as.data.frame()
+
+# Closed-form Eq 11.
+eq11 <- function(tt) A1 * exp(-tt / tau_1) + A2 * exp(-tt / tau_2)
+tt <- c(2, 5, 10, 20, 40)
+sim_at <- stats::approx(sim2$time, sim2$Cbreath, tt)$y
+pct_diff <- 100 * (sim_at - eq11(tt)) / eq11(tt)
+
+# Solved ODE vs its own analytic solution: pure numerical error.
+stopifnot(max(abs(pct_diff)) < 0.1)
+data.frame(time = tt, simulated = round(sim_at, 3), eq11 = round(eq11(tt), 3),
+           pct_diff = signif(pct_diff, 2))
+```
+
+```{r figure-6-twocmt}
+# Replicates the two-compartment decay curve overlaid in Figure 6 of Gordon 1998.
+ggplot(sim2, aes(time, Cbreath)) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "Time after bath (min)", y = "Breath chloroform (ng/L)",
+    title = "Figure 6 - two-compartment biexponential decay",
+    caption = "Reproduces Eq 11 of Gordon 1998 (A1 e^-t/tau1 + A2 e^-t/tau2)."
+  )
+```
+
+# Assumptions and deviations
+
+- **Source form.** The 1998 article is a scanned document; the maintainers read
+  the parameter values from the page images of Table 3 ("Theoretical
+  calculations of model parameters", p.343). The machine-readable full text
+  available online is the abstract only.
+- **High-temperature cohort.** The Table 3 estimates are the ~40 C bath
+  experiments, the condition under which dermal chloroform absorption is
+  appreciable. The strong water-temperature dependence (about 30-fold more
+  chloroform exhaled at 40 C than at 30 C) is the paper's descriptive finding
+  and is not encoded as a model parameter; a 30 C or 35 C simulation would need
+  the lower-temperature f' and rate constants, which the paper does not tabulate.
+- **Unit convention for f'.** The breath assay is reported in ng/L and the
+  bathwater concentration in ng/mL. The one-compartment model applies
+  `Css = fwb * WATER_CHLOROFORM * 1000`, with `fwb` the dimensionless breath:water
+  ratio taken with both media in ng/L (f' = 0.54e-3).
+- **Immersion and lag.** The model reads immersion off `WATER_CHLOROFORM > 0`
+  (set the covariate to 0 on post-bath records), so no separate immersion flag
+  is needed; the simulations above place immersion at time 0 and the uptake
+  begins after the lag `tlag` (T0).
+- **Inter-individual variability.** The one-compartment IIV variances are the
+  between-subject standard deviations of the per-subject Table 3 point estimates
+  (`omega^2 = log(1 + (SD/mean)^2)`); these include fitting uncertainty, not only
+  true between-subject variability, and are an upper bound on the latter.
+- **Two-compartment model is decay-only.** The authors could not fit a
+  two-compartment uptake phase, so this file models only the post-bath wash-out.
+  Its micro-constants are back-solved from the Table 3 decay amplitudes and
+  residence times (alpha = 1/tau_1decay, beta = 1/tau_2decay;
+  k21 = (A1*beta + A2*alpha)/(A1 + A2); kel = alpha*beta/k21;
+  k12 = alpha + beta - k21 - kel), which reproduces Eq 11 exactly. A1 and
+  tau_1decay were significant for all ten subjects; A2 and tau_2decay for only
+  three, so the slow phase is weakly identified.
+- **No residual error.** The authors report per-subject R^2 ~ 0.97 but no
+  residual-error magnitude, so none is encoded (typical-value / IIV simulation
+  only). NCA is not used for validation: the paper reports effective residence
+  times and amplitudes, not an NCA of the breath curve, so the model is checked
+  against its own closed forms (Eqs 6, 8, 11) instead.
+- **Correction notice.** No erratum or correction to this article was found as
+  of 2026-12-24.
+```

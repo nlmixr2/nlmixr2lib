@@ -1,0 +1,10 @@
+names:
+- delta_utfr_bcsfb
+role: Deviation of the luminal unbound TfR concentration on the BCSFB from its baseline
+  `utfr0_bcsfb`, so `utfr_bcsfb_lum = utfr0_bcsfb + c_delta_utfr_bcsfb`. BCSFB counterpart
+  of `delta_utfr_bbb`.
+example_models:
+- Muliaditan_2025_mab_mpbpk_human.R
+- Muliaditan_2025_mab_mpbpk_nhp.R
+gloss: canonical mPBPK luminal unbound-TfR deviation, BCSFB
+section: Muliaditan 2025 TfR-mediated brain mPBPK states

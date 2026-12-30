@@ -1,0 +1,41 @@
+names:
+- CP_FEXINIDAZOLE_M1M2_UGML
+type: continuous
+scope: specific
+units: ug/mL
+description: 'Instantaneous whole-blood concentration of the SUM of the two active
+  fexinidazole metabolites -- fexinidazole sulfoxide (M1) and fexinidazole sulfone
+  (M2) -- supplied directly as a time-varying covariate column rather than computed
+  from a coupled PK model. The parent nitroimidazole fexinidazole is NOT part of the
+  driver: Verrest 2024 Fig 2 defines the drug concentration for the fexinidazole arm
+  as "the sum of M1 and M2", the two metabolites that carry the antiparasitic activity.
+  Used in PD-only antiparasitic kill-rate models that consume an upstream fexinidazole/M1/M2
+  population PK trajectory as input. Units: equivalent to mg/L. As for `CP_MILTEFOSINE_UGML`,
+  this is NOT the unit Table 2 prints for `lambda_fexi`; see Notes.'
+example_models: Verrest_2024_leishmania.R
+notes: 'Reference: enters as a linear term in the drug-induced parasite-elimination
+  rate, `kdrug = kdrug + slope_fexinidazole * CP_FEXINIDAZOLE_M1M2_UGML`, where `slope_fexinidazole`
+  (the paper''s lambda_fexi, 0.0011) has units of `mL/(ug*h)`. Set to 0 for study
+  arms that do not receive fexinidazole. Reference values observed: the Fexi10D regimen
+  (1800 mg/day for 4 days then 1200 mg/day for 6 days) produced persistent drug exposure
+  of about 11 days from start of treatment (Verrest 2024 Fig 4A and Results 3.2.1).
+  Specific scope; bound both to fexinidazole and to the summed-active-metabolite definition
+  of the driver. The metabolite-sum semantics are load-bearing -- a future analysis
+  that drives a PD model from parent fexinidazole, or from M1 and M2 as two separate
+  slots, must register a parallel canonical rather than overload this name. The upstream
+  PK model is an unpublished internal report with no parameter values reported anywhere
+  in Verrest 2024 or its S1 File, so no fexinidazole popPK model exists in the nlmixr2lib
+  registry and the user must supply the trajectory. Whole blood rather than plasma
+  is the source matrix (dried blood spots), an exception to the `CP_` family''s usual
+  plasma semantics that is recorded here rather than by a distinct prefix, since the
+  covariate''s role -- an externally supplied instantaneous systemic concentration
+  driving a PD model -- is identical. **Unit provenance.** The same 1000-fold discrepancy
+  as `CP_MILTEFOSINE_UGML`. Inverting the Fexi10D arm''s published decline (Table
+  4: 3732 parasites/mL on Day 1 to 105 on Day 10, with kGR = 0.0037 /h) gives an implied
+  `kdrug` of 0.020 /h and hence a driver of 0.020 / 0.0011 = 18 in this column''s
+  units. Whole-blood M1 + M2 after 1800 mg/day fexinidazole is in the tens of ug/mL,
+  not the tens of ug/L, so the column is in ug/mL. Distinct from `CP_MILTEFOSINE_UGML`,
+  the sibling driver registered alongside it.'
+gloss: canonical for instantaneous summed fexinidazole sulfoxide + sulfone whole-blood
+  concentration as a time-varying PD driver
+section: Drug exposure metrics

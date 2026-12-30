@@ -1,0 +1,36 @@
+names:
+- lkst
+type: log-transformed-pk
+role: 'First-order rate constant for gastric emptying (1 / time): transit of gastric
+  contents out of the stomach. Usually the contents are drug, moving out of a `stomach`
+  compartment into the first intestinal segment / intestinal lumen in oral PBPK models
+  that resolve the gastric and intestinal lumen as explicit states. The same name
+  covers the emptying of any other gastric contents, such as a meal emptying from
+  a `food` state (`d/dt(food) <- -kst * food`, `Jung_2026_pcab_mbma.R`). The bare
+  counterpart inside `model` is `kst`. Founding member of the lumped gastrointestinal
+  transit family below.'
+source_aliases:
+- alias: Kst
+  note: '`Kst` -- used in `Ai_2024_ractopamine_goat_pbpk.R`; also Sun 2026 Table 2
+    ("gastric emptying rate constant", 0.8 /h) and the Supporting Information Berkeley
+    Madonna listing (`RAST = RDOSEoral - Kst * AST`).'
+  from: bullet
+- alias: kst
+  note: '`kst`, `k_st`, `KST` -- generic acslX / Berkeley-Madonna spellings.'
+  from: bullet
+example_models:
+- Ai_2024_ractopamine_goat_pbpk.R
+- Yang_2025_matrine_pig_pbpk.R
+- Sun_2026_tilmicosin_pbpk.R
+- Maskawa_2025_vancomycin_mouse_firstorder.R
+- Jung_2026_pcab_mbma.R
+notes: Distinct from `lka`, which moves drug from a depot into the *systemic* circulation;
+  `lkst` moves drug between two luminal compartments and is not an absorption term.
+  Precedent existed in the repository before ratification -- `Ai_2024_ractopamine_goat_pbpk.R`
+  already carried `lkst` in `ini()`, and `Luo_2024_*_pbpk.R`, `Back_2018_fenofibrate.R`
+  and `Guiastrennec_2016_gastric_emptying.R` carried the same concept as `model()`
+  literals named `kt_sto` / `kg`. Register the constant in `ini()` rather than burying
+  it as a `model()` literal whenever the source paper optimised it, so that half of
+  one optimisation is not hidden from the reader.
+gloss: canonical log-transformed gastric emptying rate constant
+section: Log-transformed structural PK parameters

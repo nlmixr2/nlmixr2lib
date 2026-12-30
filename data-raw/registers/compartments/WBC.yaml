@@ -1,0 +1,5 @@
+names:
+- WBC
+role: White blood cell count PD output.
+gloss: canonical white blood cell count
+section: Standard clinical PD-output biomarkers

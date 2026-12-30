@@ -1,0 +1,12 @@
+names:
+- emax_trdown
+- emax_trup
+type: paper-named-param
+role: 'Maximum drug effect on the transition logits, entering as `emax * U / (1 +
+  U)` with `U` the (interaction-adjusted) normalised effect-site concentration: added
+  to every downward (deeper-sedation) logit (`emax_trdown`) and subtracted from every
+  upward (recovery) logit (`emax_trup`). Unitless, on the logit scale.'
+example_models: Zhou_2021_remimazolam_moaas.R
+notes: Ratified by the maintainers 2026-12-07.
+gloss: canonical Emax drug terms shared by all downward or all upward Markov transitions
+section: Paper-named mechanistic parameters

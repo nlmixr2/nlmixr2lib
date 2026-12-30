@@ -1,0 +1,573 @@
+---
+title: "AZD8601 (VEGF-A mRNA) wound healing in diabetic mice (Almquist 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{AZD8601 (VEGF-A mRNA) wound healing in diabetic mice (Almquist 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+rxode2::rxSetSeed(2020)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Almquist_2020_azd8601_wound_mouse"))$reference`
+* Article (open access): <https://doi.org/10.1002/psp4.12516>
+
+AZD8601 is a modified mRNA that encodes vascular endothelial growth factor A
+(VEGF-A). Almquist and colleagues injected it intradermally around full-thickness
+dorsal skin wounds in diabetic db/db mice and fitted two independent population
+models in Phoenix NLME. Both are in this library:
+
+* `Almquist_2020_azd8601_vegfa_mouse` -- the **PK model** of VEGF-A protein in
+  skin (Table 1 / Table S1). The injected mRNA amount (`mrna`, ug) degrades
+  first-order (`k1`) and drives first-order VEGF-A synthesis (`k2`); VEGF-A
+  (`vegf`, pg/mg tissue) is degraded first-order (`k3`). Time is in hours.
+* `Almquist_2020_azd8601_wound_mouse` -- the **wound-healing PD model** (the
+  "accumulated dose model", Table 2 / Table S2, the lowest-AICc candidate of
+  Table 3). Time is in days from wounding.
+
+The PD model describes the healed area `AH` (`area_healed`) with logistic
+growth seeded by a rim of proliferating cells,
+
+`dAH/dt = (r + stim(t)) (AH + AP) (1 - AH / (A0 + AR))`, `AH(0) = 0`,
+
+where `A0` is the initial wound area (`rbase`), `AP` and `AR` are the areas of
+annuli of widths `DeltaP` (`width_proliferating`) and `DeltaR`
+(`width_recoil`) around a circular wound, `AP = 2 DeltaP sqrt(pi A0) + pi DeltaP^2`
+and likewise for `AR`. The observed open wound area is
+
+`AW(t) = A0 + AR (1 - exp(-kR t)) - AH(t)` (`wound_area`),
+
+with the recoil rate `kR` fixed to 24 /day. AZD8601 adds a stimulation
+`stim(t) = Emax DOSE(t)^gamma / (ED50^gamma + DOSE(t)^gamma)`, where `DOSE(t)` is
+the accumulated dose injected up to time `t` (`dose_cum`). `A0`, the basal
+healing rate `r` (`p`) and `Emax` are study-specific.
+
+The paper found that VEGF-A exposure from the PK model does **not** drive the
+effect (the exposure-driven candidate was worst by 17 AICc points), so the two
+models are not linked: the PD model is driven by the dose history alone.
+
+# Population
+
+All animals were 8-week-old diabetic B6.BKS(D)-Leprdb/J mice (Methods,
+"Wound healing studies"). One circular full-thickness wound of about 1 cm^2 was
+made on the dorsum, and vehicle or AZD8601 (4 x 7.5, 4 x 25 or 4 x 50 ug,
+i.e. 30, 100 or 200 ug per occasion) was injected intradermally at four points
+around the wound edge on day 0, day 3, or both. Three studies (131 mice, 584
+open wound area measurements) were pooled (Figure 1b):
+
+* Study 1 (n = 32): vehicle or 100 ug on day 0 or days 0 and 3; imaged on days
+  0, 3, 6, 10, 13 and 18.
+* Study 2 (n = 71): vehicle, 30, 100 or 200 ug on day 0 (imaged days 0 and 1 or
+  0 and 3) or on days 0 and 3 (imaged up to day 13).
+* Study 3 (n = 28): vehicle or 100 ug on day 3 or days 0 and 3; imaged on days
+  0, 3, 7, 10, 14 and 17.
+
+The PK study gave a single 100 ug dose to 13 mice at up to three injection
+sites each (35 sites); each site was excised once, at 6, 24, 48, 72 or 144 h,
+for VEGF-A protein in skin (LLOQ 0.156 pg/mg; 10 of 12 samples at 144 h below
+it).
+
+The same information is available programmatically via
+`readModelDb("Almquist_2020_azd8601_wound_mouse")$population` and
+`readModelDb("Almquist_2020_azd8601_vegfa_mouse")$population`.
+
+# Source trace
+
+Table 2 of the paper rounds to two significant figures; Table S2 gives the same
+estimates to three decimals and is used for the model files. Both supplementary
+tables report IIV and the residual error as the SD of the random effect, so the
+packaged variances are the squares.
+
+| Model | Parameter / equation | Value | Source location |
+|-------|----------------------|-------|-----------------|
+| PK | `lkdeg_mrna` (k1) | 0.055 1/h | Table 1; Table S1 'IIV on k1' column |
+| PK | `lksyn_vegf` (k2) | 0.155 (pg/mg)/(ug h) | Table S1 (Table 1: 0.16) |
+| PK | `lkdeg_vegf` (k3) | 0.229 1/h | Table S1 (Table 1: 0.23) |
+| PK | `etalkdeg_mrna` | 0.237^2 | Table S1 'IIV on k1' (Table 1: 24%) |
+| PK | `expSd` (log-normal error) | 0.348 | Table S1 sigma (Table 1: 35%) |
+| PK | mRNA / VEGF ODEs | -- | Methods, "Pharmacokinetic models" |
+| PD | `lrbase_study1/2/3` (A0) | 0.972 / 1.000 / 1.149 cm^2 | Table S2 accumulated dose model |
+| PD | `lp_study1/2/3` (r) | 0.157 / 0.100 / 0.185 1/day | Table S2 |
+| PD | `lwidth_proliferating` (DeltaP) | 0.086 cm | Table S2 |
+| PD | `lwidth_recoil` (DeltaR) | 0.032 cm | Table S2 |
+| PD | `lkrecoil` (kR, fixed) | 24 1/day | Methods, "Wound healing model for vehicle-treated mice" |
+| PD | `lemax_study1/2/3` (Emax) | 0.054 / 0.050 / 0.122 1/day | Table S2 |
+| PD | `led50` (ED50) | 91.762 ug | Table S2 (Table 2: 91.8) |
+| PD | `hill` (gamma) | 4.955 | Table S2 (Table 2: 4.96) |
+| PD | `etalrbase_study1/2/3` | 0.176^2 / 0.082^2 / 0.045^2 | Table S2 IIV A0 per study |
+| PD | `etalp` | 0.240^2 | Table S2 IIV r (common to all studies) |
+| PD | `addSd` | 0.080 cm^2 | Table S2 sigma |
+| PD | healed-area ODE, AP, AR, AW | -- | Methods, "Wound healing model for vehicle-treated mice" |
+| PD | stim(t), DOSE(t) | -- | Methods, "Wound healing models for AZD8601 stimulation" |
+
+# PK model: VEGF-A protein in skin
+
+```{r pk-sim}
+pk_mod <- readModelDb("Almquist_2020_azd8601_vegfa_mouse")
+pk_times <- sort(unique(c(seq(0, 144, by = 1), 6, 24, 48, 72, 144)))
+n_pk <- 200
+pk_events <- bind_rows(
+  data.frame(id = seq_len(n_pk), time = 0, evid = 1, amt = 100, cmt = "mrna"),
+  tidyr::expand_grid(id = seq_len(n_pk), time = pk_times) |>
+    mutate(evid = 0, amt = 0, cmt = "vegf")
+) |>
+  arrange(id, time, desc(evid))
+
+pk_sim <- rxode2::rxSolve(pk_mod, events = pk_events, keep = character(0)) |>
+  as.data.frame() |>
+  mutate(treatment = "100 ug")
+
+pk_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(pk_mod),
+  events = pk_events |> filter(id == 1),
+  atol = 1e-12, rtol = 1e-12
+) |>
+  as.data.frame()
+```
+
+With `k1 < k3`, the typical profile is the Bateman function
+`VEGF(t) = k2 D / (k3 - k1) (exp(-k1 t) - exp(-k3 t))`, which the solver must
+reproduce to numerical precision:
+
+```{r pk-closed-form}
+k1 <- 0.055
+k2 <- 0.155
+k3 <- 0.229
+bateman <- k2 * 100 / (k3 - k1) * (exp(-k1 * pk_typ$time) - exp(-k3 * pk_typ$time))
+stopifnot(all(abs(pk_typ$Cvegf - bateman) <= 1e-6 * pmax(bateman, 1e-3)))
+c(
+  half_life_mrna_h = log(2) / k1,
+  half_life_vegf_h = log(2) / k3,
+  tmax_h = log(k3 / k1) / (k3 - k1)
+)
+```
+
+The half-lives, 12.6 h for mRNA and 3.0 h for VEGF-A protein, match the 13 h
+and 3 h of the Results.
+
+The observed values below are the per-time geometric means of the
+Supplementary Data PK sheet, computed by the maintainers (the 144-h value is
+from the 2 of 12 samples above the LLOQ and is therefore biased high).
+
+```{r pk-figure, fig.cap = "VEGF-A protein in skin after a single 100 ug intradermal dose: simulated median and 5th-95th percentiles (200 virtual injection sites, individual predictions plus log-normal residual error) with observed geometric means. Compare Figure S1 of Almquist 2020."}
+pk_obs <- data.frame(
+  time = c(6, 24, 48, 72, 144),
+  n = c(6, 6, 3, 8, 12),
+  gm = c(40.70, 32.39, 4.387, 0.6430, 0.4487)
+)
+pk_band <- pk_sim |>
+  group_by(time) |>
+  summarise(
+    med = median(sim),
+    lo = quantile(sim, 0.05),
+    hi = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+# The log axis cannot show the zero pre-dose value.
+pk_band <- pk_band[pk_band$time > 0, ]
+ggplot(pk_band, aes(time, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "steelblue", alpha = 0.25) +
+  geom_line(colour = "steelblue") +
+  geom_point(data = pk_obs, aes(time, gm), shape = 21, fill = "white", size = 2.5) +
+  geom_hline(yintercept = 0.156, linetype = "dotted") +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "VEGF-A (pg/mg tissue)")
+```
+
+## PKNCA
+
+```{r pk-nca}
+nca_in <- pk_sim |>
+  filter(!is.na(Cvegf)) |>
+  select(id, time, Cvegf, treatment)
+dose_in <- pk_events |>
+  filter(evid == 1) |>
+  select(id, time, amt) |>
+  mutate(treatment = "100 ug")
+conc_obj <- PKNCA::PKNCAconc(nca_in, Cvegf ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_in, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = 144,
+  cmax = TRUE, tmax = TRUE, auclast = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tbl <- as.data.frame(nca_res$result)
+
+pk_ref <- data.frame(treatment = "100 ug", half.life = 13)
+pk_cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_tbl,
+  reference = pk_ref,
+  by = "treatment",
+  params = "half.life",
+  units = c(half.life = "h")
+)
+knitr::kable(pk_cmp, caption = "Simulated median terminal half-life of VEGF-A (individual predictions, 200 virtual sites) against the 13-h mRNA half-life of the Results; the terminal phase is set by the slower mRNA degradation.")
+
+nca_tbl |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "auclast")) |>
+  group_by(PPTESTCD) |>
+  summarise(median = signif(median(PPORRES), 3), .groups = "drop") |>
+  dplyr::rename("NCA parameter" = PPTESTCD, "Simulated median" = median) |>
+  knitr::kable(caption = "Other simulated NCA parameters (Cmax pg/mg, tmax h, AUClast pg*h/mg); the paper reports none.")
+
+hl_med <- median(nca_tbl$PPORRES[nca_tbl$PPTESTCD == "half.life"], na.rm = TRUE)
+stopifnot(abs(hl_med / 13 - 1) < 0.1)
+```
+
+```{r pk-footnote, echo = FALSE, results = "asis"}
+if (!is.null(attr(pk_cmp, "footnote"))) cat(attr(pk_cmp, "footnote"), "\n")
+```
+
+# Wound-healing PD model
+
+```{r pd-setup}
+pd_mod <- readModelDb("Almquist_2020_azd8601_wound_mouse")
+pd_typ_mod <- rxode2::zeroRe(pd_mod)
+
+study_cov <- function(study) {
+  data.frame(
+    STUDY_AZD8601_S2 = as.integer(study == 2),
+    STUDY_AZD8601_S3 = as.integer(study == 3)
+  )
+}
+
+# One animal per row of `design`: columns id, study, dose (ug per occasion),
+# dose_days (list of dosing days) and obs (list of observation days).
+build_pd_events <- function(design) {
+  rows <- lapply(seq_len(nrow(design)), function(i) {
+    d <- design[i, ]
+    doses <- if (d$dose > 0) {
+      data.frame(time = d$dose_days[[1]], evid = 1, amt = d$dose)
+    } else {
+      data.frame(time = numeric(0), evid = numeric(0), amt = numeric(0))
+    }
+    obs <- data.frame(time = d$obs[[1]], evid = 0, amt = 0)
+    bind_rows(doses, obs) |>
+      mutate(
+        id = d$id,
+        cmt = ifelse(evid == 1, "dose_cum", "area_healed")
+      ) |>
+      bind_cols(study_cov(d$study)) |>
+      arrange(time, desc(evid))
+  })
+  bind_rows(rows)
+}
+```
+
+## DOSE(t) as an accumulator state
+
+The paper writes `DOSE(t) = D0 H(t) + D3 H(t - 3)`. The packaged model holds
+`DOSE(t)` in the state `dose_cum`, into which each dosing occasion is a bolus
+and which has no outflow, so it reproduces the printed step function for any
+day-0 / day-3 regimen:
+
+```{r pd-dose-equivalence}
+eq_design <- tibble::tibble(
+  id = 1:3, study = 3, dose = 100,
+  dose_days = list(0, 3, c(0, 3)),
+  obs = list(seq(0, 10, by = 0.25))
+)
+eq_sim <- rxode2::rxSolve(pd_typ_mod, events = build_pd_events(eq_design)) |>
+  as.data.frame()
+eq_check <- eq_sim |>
+  mutate(
+    printed = c(100, 0, 100)[id] * (time >= 0) + c(0, 100, 100)[id] * (time >= 3)
+  )
+stopifnot(all(abs(eq_check$dose_cum - eq_check$printed) < 1e-8))
+```
+
+## Closed-form check for constant stimulation
+
+A single dose at wounding gives a constant `DOSE(t)` and hence a constant
+stimulation `s`. The healed-area ODE is then logistic in `AH + AP` with
+capacity `A0 + AP + AR` and rate `(r + s)(A0 + AP + AR) / (A0 + AR)` (the
+analytic solution in the paper's Methods), so the solver must match it exactly:
+
+```{r pd-closed-form}
+typ <- data.frame(
+  study = 1:3,
+  a0 = c(0.972, 1.000, 1.149),
+  r = c(0.157, 0.100, 0.185),
+  emax = c(0.054, 0.050, 0.122)
+) |>
+  mutate(
+    ap = 2 * 0.086 * sqrt(pi * a0) + pi * 0.086^2,
+    ar = 2 * 0.032 * sqrt(pi * a0) + pi * 0.032^2
+  )
+stim_of <- function(dose, emax) emax * dose^4.955 / (91.762^4.955 + dose^4.955)
+ah_closed <- function(t, a0, ap, ar, r, s) {
+  cap <- a0 + ap + ar
+  k <- (r + s) * cap / (a0 + ar)
+  cap / (1 + (cap / ap - 1) * exp(-k * t)) - ap
+}
+
+cf_design <- tidyr::expand_grid(study = 1:3, dose = c(0, 200)) |>
+  mutate(id = row_number(), dose_days = list(0), obs = list(seq(0, 20, by = 0.5)))
+cf_sim <- rxode2::rxSolve(
+  pd_typ_mod, events = build_pd_events(cf_design), atol = 1e-12, rtol = 1e-12
+) |>
+  as.data.frame() |>
+  select(id, time, area_healed) |>
+  left_join(cf_design |> select(id, study, dose), by = "id") |>
+  left_join(typ, by = "study") |>
+  mutate(closed = ah_closed(time, a0, ap, ar, r, stim_of(dose, emax)))
+stopifnot(all(abs(cf_sim$area_healed - cf_sim$closed) < 1e-7))
+```
+
+## Simulated healing trajectories (Figure 3)
+
+```{r pd-fig3, fig.height = 7, fig.cap = "Typical-animal open wound area for each group. Replicates Figure 3 of Almquist 2020 (the Study 2 single-dose groups are omitted, as in the paper)."}
+fig3_design <- tibble::tribble(
+  ~study, ~label, ~dose, ~dose_days,
+  1, "Vehicle", 0, list(0),
+  1, "1x100 ug", 100, list(0),
+  1, "2x100 ug", 100, list(c(0, 3)),
+  2, "Vehicle", 0, list(0),
+  2, "2x30 ug", 30, list(c(0, 3)),
+  2, "2x100 ug", 100, list(c(0, 3)),
+  2, "2x200 ug", 200, list(c(0, 3)),
+  3, "Vehicle", 0, list(0),
+  3, "1x100 ug (day 3)", 100, list(3),
+  3, "2x100 ug", 100, list(c(0, 3))
+) |>
+  mutate(
+    id = row_number(),
+    dose_days = lapply(dose_days, `[[`, 1),
+    obs = list(seq(0, 18, by = 0.05))
+  )
+fig3_sim <- rxode2::rxSolve(pd_typ_mod, events = build_pd_events(fig3_design)) |>
+  as.data.frame() |>
+  select(id, time, wound_area) |>
+  left_join(fig3_design |> select(id, study, label), by = "id")
+ggplot(fig3_sim, aes(time, wound_area, colour = label)) +
+  geom_line() +
+  facet_wrap(~ paste("Study", study), ncol = 1) +
+  labs(x = "Time (days)", y = "Wound area (cm^2)", colour = NULL)
+
+day18 <- fig3_sim |>
+  filter(abs(time - 18) < 1e-8) |>
+  select(study, label, wound_area)
+knitr::kable(day18, digits = 3, caption = "Typical wound area on day 18.")
+```
+
+The day-18 values agree with the curve end points read from Figure 3 (Study 1
+vehicle about 0.11, Study 2 vehicle about 0.36, Study 3 vehicle about 0.08
+cm^2), and the recoil peak (about 1.08, 1.11 and 1.26 cm^2 within hours of
+wounding) matches the figure as well.
+
+## Healing time versus dose (Figure 4)
+
+The time to heal a fraction `f` of the wound is taken as the time at which the
+open wound area falls to `(1 - f) A0`. Its decrease for a single 200-ug dose on
+day 0, compared with vehicle, is printed in Figure 4 and in the Results.
+
+```{r pd-fig4, fig.cap = "Typical time to 10%, 50% and 90% healing against the amount of a single dose on day 0. Replicates Figure 4 of Almquist 2020."}
+fig4_doses <- c(seq(0, 200, by = 10), 135)
+fig4_design <- tidyr::expand_grid(study = 1:3, dose = fig4_doses) |>
+  mutate(id = row_number(), dose_days = list(0), obs = list(seq(0, 40, by = 0.01)))
+fig4_sim <- rxode2::rxSolve(pd_typ_mod, events = build_pd_events(fig4_design)) |>
+  as.data.frame() |>
+  select(id, time, wound_area) |>
+  left_join(fig4_design |> select(id, study, dose), by = "id") |>
+  left_join(typ |> select(study, a0), by = "study")
+
+heal_time <- function(time, area, target) {
+  i <- which(area <= target)[1]
+  time[i - 1] + (area[i - 1] - target) / (area[i - 1] - area[i]) * (time[i] - time[i - 1])
+}
+fig4 <- fig4_sim |>
+  group_by(study, dose) |>
+  reframe(
+    f = c(0.1, 0.5, 0.9),
+    t_heal = vapply(f, function(ff) heal_time(time, wound_area, (1 - ff) * a0[1]), numeric(1))
+  )
+ggplot(fig4, aes(dose, t_heal, colour = factor(paste0(100 * f, "% healed")))) +
+  geom_line() +
+  facet_wrap(~ paste("Study", study)) +
+  labs(x = "Dose (ug)", y = "Healing time (days)", colour = NULL)
+
+fig4_cmp <- fig4 |>
+  filter(dose %in% c(0, 200)) |>
+  pivot_wider(names_from = dose, values_from = t_heal, names_prefix = "d") |>
+  mutate(decrease = d0 - d200) |>
+  arrange(f, study) |>
+  mutate(
+    paper = c(0.9, 1.8, 1.2, 2.3, 4.7, 3.1, 4.7, 9.7, 6.4)
+  )
+fig4_cmp |>
+  mutate(f = paste0(100 * f, "%")) |>
+  dplyr::rename(
+    "Degree of healing" = f, "Study" = study,
+    "Vehicle (days)" = d0, "200 ug (days)" = d200,
+    "Decrease (days)" = decrease, "Decrease, paper (days)" = paper
+  ) |>
+  knitr::kable(digits = 2, caption = "Healing-time decrease for a single 200-ug dose on day 0. Paper values from the Figure 4 annotations.")
+
+t50_s1 <- fig4_cmp |> filter(f == 0.5, study == 1)
+stopifnot(
+  round(t50_s1$d0, 1) == 9.1,
+  round(t50_s1$d200, 1) == 6.8,
+  all(abs(fig4_cmp$decrease - fig4_cmp$paper) < 0.06)
+)
+```
+
+The Results state that a vehicle-treated Study 1 wound needs 9.1 days to heal
+to 50%, reduced by 2.3 days to 6.8 days by 200 ug; the Study 2 and Study 3
+decreases are 4.7 and 3.1 days. All nine Figure 4 decreases are reproduced to
+the printed precision.
+
+## Dose for 90% of the maximal decrease
+
+With immediate recoil the relative healing-time decrease is `s / (r + s)`
+(Methods, "Analytical solution of the wound healing model"), independent of the
+degree of healing. Solving `s / (r + s) = 0.9 Emax / (r + Emax)` for the dose
+gives the accumulated dose at which 90% of the theoretical decrease is reached:
+
+```{r pd-dose90}
+dose90 <- typ |>
+  mutate(
+    rel_max = emax / (r + emax),
+    s90 = 0.9 * rel_max * r / (1 - 0.9 * rel_max),
+    dose90 = 91.762 * (s90 / (emax - s90))^(1 / 4.955),
+    paper = c(135, 132, 129)
+  )
+knitr::kable(dose90 |> select(study, dose90, paper), digits = 1,
+             caption = "Accumulated dose (ug) giving 90% of the maximal healing-time decrease, against the Results.")
+stopifnot(all(abs(dose90$dose90 - dose90$paper) < 1))
+```
+
+## Fraction of the maximal stimulation
+
+The Discussion quotes the stimulation as a fraction of `Emax` for the
+accumulated doses of the study regimens: 11% after 2 x 30 ug, 60% after
+1 x 100 ug, 98% after 1 x 200 ug or 2 x 100 ug, and 100% after 2 x 200 ug.
+
+```{r pd-stim-fraction}
+stim_frac <- data.frame(accumulated_dose = c(60, 100, 200, 400), paper_pct = c(11, 60, 98, 100)) |>
+  mutate(model_pct = 100 * stim_of(accumulated_dose, 1))
+knitr::kable(stim_frac, digits = 1)
+stopifnot(all(abs(stim_frac$model_pct - stim_frac$paper_pct) < 1))
+```
+
+## Visual predictive check of the median (Figure 2)
+
+Each group is simulated with 100 virtual animals at the observed imaging days.
+The observed medians are computed by the maintainers from the Supplementary
+Data wound-area sheet (`n` is the number of animals per group). The paper's
+Figure 2 shows the same comparison as a 90% confidence band of the simulated
+median.
+
+```{r pd-vpc-data}
+obs_groups <- tibble::tribble(
+  ~study, ~group, ~dose, ~dose_days, ~n, ~obs, ~med,
+  1, "Single vehicle", 0, "0", 8, "0,3,6,10,13,18", "1.051,1.042,0.760,0.414,0.194,0.056",
+  1, "Double vehicle", 0, "0,3", 8, "0,3,6,10,13,18", "1.091,0.875,0.728,0.501,0.184,0.084",
+  1, "1x100 ug", 100, "0", 8, "0,3,6,10,13,18", "0.887,0.805,0.603,0.253,0.194,0.070",
+  1, "2x100 ug", 100, "0,3", 8, "0,3,6,10,13,18", "0.839,0.708,0.410,0.188,0.169,0.047",
+  2, "Single vehicle", 0, "0", 9, "0,1,3", "0.992,1.264,0.978",
+  2, "Double vehicle", 0, "0,3", 9, "0,3,6,10,13", "0.966,0.978,0.858,0.683,0.601",
+  2, "1x30 ug", 30, "0", 8, "0,1,3", "1.059,1.123,1.130",
+  2, "2x30 ug", 30, "0,3", 10, "0,3,6,10,13", "0.952,1.019,0.890,0.611,0.540",
+  2, "1x100 ug", 100, "0", 8, "0,1,3", "0.982,1.064,0.957",
+  2, "2x100 ug", 100, "0,3", 10, "0,3,6,10,13", "0.930,0.910,0.780,0.437,0.266",
+  2, "1x200 ug", 200, "0", 8, "0,1,3", "1.076,1.214,0.943",
+  2, "2x200 ug", 200, "0,3", 9, "0,3,6,10,13", "0.971,0.823,0.688,0.526,0.366",
+  3, "Single vehicle (day 3)", 0, "3", 7, "0,3,7,10,14,17", "1.154,1.024,0.708,0.423,0.157,0.051",
+  3, "Double vehicle", 0, "0,3", 7, "0,3,7,10,14,17", "1.240,1.130,0.760,0.514,0.278,0.058",
+  3, "1x100 ug (day 3)", 100, "3", 7, "0,3,7,10,14,17", "1.147,0.870,0.495,0.180,0.000,0.000",
+  3, "2x100 ug", 100, "0,3", 7, "0,3,7,10,14,17", "1.125,0.847,0.283,0.128,0.000,0.000"
+) |>
+  mutate(
+    grp = row_number(),
+    dose_days = lapply(strsplit(dose_days, ","), as.numeric),
+    obs = lapply(strsplit(obs, ","), as.numeric),
+    med = lapply(strsplit(med, ","), as.numeric)
+  )
+obs_long <- obs_groups |>
+  select(grp, study, group, obs, med) |>
+  tidyr::unnest(c(obs, med)) |>
+  dplyr::rename(time = obs, obs_median = med)
+```
+
+```{r pd-vpc, fig.height = 8, fig.cap = "Median VPC by group: simulated median (line) and 5th-95th percentiles (band) of 100 virtual animals per group, with observed medians (points). Compare Figure 2 of Almquist 2020."}
+n_vpc <- 100
+vpc_design <- obs_groups |>
+  select(grp, study, dose, dose_days, obs) |>
+  slice(rep(seq_len(n()), each = n_vpc)) |>
+  mutate(id = row_number())
+vpc_sim <- rxode2::rxSolve(pd_mod, events = build_pd_events(vpc_design), keep = character(0)) |>
+  as.data.frame() |>
+  select(id, time, sim) |>
+  left_join(vpc_design |> select(id, grp), by = "id")
+vpc_sum <- vpc_sim |>
+  group_by(grp, time) |>
+  summarise(
+    sim_median = median(sim),
+    lo = quantile(sim, 0.05),
+    hi = quantile(sim, 0.95),
+    .groups = "drop"
+  ) |>
+  left_join(obs_long, by = c("grp", "time"))
+ggplot(vpc_sum, aes(time)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = sim_median), colour = "steelblue") +
+  geom_point(aes(y = obs_median), shape = 21, fill = "white") +
+  facet_wrap(~ paste0("S", study, ": ", group), ncol = 4) +
+  labs(x = "Time (days)", y = "Wound area (cm^2)")
+
+vpc_dev <- abs(vpc_sum$sim_median - vpc_sum$obs_median)
+c(median_abs_dev = median(vpc_dev), p90_abs_dev = unname(quantile(vpc_dev, 0.9)))
+stopifnot(median(vpc_dev) < 0.1)
+```
+
+The simulated medians follow the observed medians across all sixteen groups,
+including the short Study 2 single-dose groups that carry the day-1 recoil
+information.
+
+# Assumptions and deviations
+
+* **Two unlinked models.** The paper's final PD model is driven by the dose
+  history alone; the PK model is packaged separately because the paper
+  reports it as a stand-alone fit. Neither file depends on the other.
+* **`DOSE(t)` encoding.** The printed `D0 H(t) + D3 H(t - 3)` is implemented as
+  the state `dose_cum` that each dosing occasion increments (dose it with
+  `cmt = "dose_cum"`, in ug per occasion, the total of the four injections). It
+  equals the printed function for day-0 / day-3 dosing (checked above) and
+  extends to other dosing days, which the paper did not study (its Discussion
+  notes that dosing-day independence is only established for days 0 and 3).
+  `max(dose_cum, 0)` guards the fractional power against solver round-off.
+* **Study indicators.** The study-specific `A0`, `r`, `Emax` and `A0` IIV are
+  selected by `STUDY_AZD8601_S2` and `STUDY_AZD8601_S3`; Study 1 is the level
+  with both indicators 0. For a new animal, choose the study whose healing
+  behaviour is wanted. The paper attributes the between-study differences to
+  site, breeding cohort or season (Supplementary Results).
+* **Parameter scale.** Phoenix NLME estimates typical values on the natural
+  scale with log-normal IIV; the packaged model stores `A0`, `r`, `Emax`,
+  `ED50`, `DeltaP`, `DeltaR` and `kR` as logs and the Hill coefficient `gamma`
+  on its natural scale (`hill`), which changes neither the typical values nor
+  the IIV.
+* **Vehicle injections.** As in the paper, the model does not distinguish
+  single from double vehicle injections; vehicle groups get no dose records.
+* **PK residual error and BLQ data.** The PK model's log-normal residual SD is
+  the Table S1 sigma (Table 1 reports 35%). The fit used the M3 method for the
+  samples below the LLOQ; that is a fitting choice and does not change the
+  simulation model.
+* **Rejected candidates not packaged.** The vehicle-only model and the five
+  other stimulation candidates (exposure-driven, weighted accumulated, lagging
+  accumulated, maximum, weighted maximum; Table S2) are not packaged. Their
+  estimates are in Table S2.
+* **Observed summaries.** The observed medians in the VPC and the PK geometric
+  means were computed by the maintainers from the paper's Supplementary Data.
+* **Errata.** No erratum or correction was found for the article (checked
+  2026-12-08).

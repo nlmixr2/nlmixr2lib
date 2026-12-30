@@ -1,0 +1,13 @@
+names:
+- noxtam
+role: Tamoxifen N-oxide, formed mainly by flavin-containing monooxygenases 1 and 3.
+  Carries `central_noxtam`, the `Cc_noxtam` observation, `kmet_noxtam`, `kel_noxtam`
+  and `propSd_noxtam`.
+example_models:
+- Puszkiel_2021_tamoxifen.R
+- Puszkiel_2021_tamoxifen_diplotype.R
+notes: 'Parent-qualified for the same reason as `noxpeflox`, `noxvori` and `noxsora`:
+  the bare `noxide` is scoped to roflumilast N-oxide, and an N-oxide suffix is only
+  interpretable when it names the oxidised parent.'
+gloss: canonical tamoxifen N-oxide suffix
+section: Metabolite / sibling-drug / payload suffixes

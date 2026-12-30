@@ -95,7 +95,7 @@ Germovsek_2018_meropenem <- function() {
     e_wt_cl  <- fixed(0.632); label("Allometric exponent on CL (unitless)")                    # Germovsek 2018 Methods: fixed at 0.632
     e_wt_vc  <- fixed(1.000); label("Allometric exponent on Vc (unitless)")                    # Germovsek 2018 Methods: fixed at 1
     e_wt_clcsf <- fixed(0.75); label("Allometric exponent on CL_CSF (unitless)")               # standard small-molecule renal-CL allometry assumed
-    e_wt_vcsf  <- fixed(1.000); label("Allometric exponent on Vcsf (unitless)")                # standard volume allometry
+    e_wt_v_csf  <- fixed(1.000); label("Allometric exponent on Vcsf (unitless)")                # standard volume allometry
 
     # Rhodin renal-maturation Hill function (Germovsek 2018 Methods
     # reference 27): fmat = PMA^Hill / (Tmat50^Hill + PMA^Hill). Both
@@ -156,7 +156,7 @@ Germovsek_2018_meropenem <- function() {
     # CSF compartment parameters (Germovsek 2018 Methods: CSF volume fixed
     # to 0.15 L/70 kg per cited reference 32; CL_CSF estimated).
     cl_csf <- exp(lcl_csf) * (WT / 70)^e_wt_clcsf
-    vcsf   <- 0.15 * (WT / 70)^e_wt_vcsf
+    v_csf   <- 0.15 * (WT / 70)^e_wt_v_csf
 
     # CSF barrier / penetration fraction. The paper estimates the logit
     # of the BARRIER fraction (1 - p); additive CSF-protein deviation
@@ -173,13 +173,13 @@ Germovsek_2018_meropenem <- function() {
     kel <- cl / vc
     d/dt(central) <- -kel * central -
                        (cl_csf / vc) * central +
-                       (cl_csf / (penetration * vcsf)) * csf
+                       (cl_csf / (penetration * v_csf)) * csf
     d/dt(csf)     <-   (cl_csf / vc) * central -
-                       (cl_csf / (penetration * vcsf)) * csf
+                       (cl_csf / (penetration * v_csf)) * csf
 
     # Observation variables. Dose in mg, V in L -> concentrations in mg/L.
     Cc   <- central / vc
-    Ccsf <- csf     / vcsf
+    Ccsf <- csf     / v_csf
 
     Cc   ~ prop(propSd)
     Ccsf ~ prop(propSd_Ccsf)

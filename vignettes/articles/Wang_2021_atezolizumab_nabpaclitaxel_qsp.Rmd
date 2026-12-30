@@ -320,8 +320,8 @@ knitr::kable(as.data.frame(np_nca$result)[, c("PPTESTCD", "PPORRES")], digits = 
              caption = "NCA of plasma nab-paclitaxel (ug/L, h) after 100 mg/m^2 over 30 minutes, BSA 1.9 m^2.")
 cmax_np <- max(np_conc$Cc_nabp)
 stopifnot(
-  cmax_np < nabp_ug(100) / mod$theta[["vol_V_1"]],
-  cmax_np > nabp_ug(100) / (mod$theta[["vol_V_1"]] + mod$theta[["vol_V_3"]] + mod$theta[["vol_V_2"]])
+  cmax_np < nabp_ug(100) / mod$theta[["vol_v_1"]],
+  cmax_np > nabp_ug(100) / (mod$theta[["vol_v_1"]] + mod$theta[["vol_v_3"]] + mod$theta[["vol_v_2"]])
 )
 
 ggplot(np_conc[np_conc$time_h > 0, ], aes(time_h, Cc_nabp)) +
@@ -448,35 +448,35 @@ lhs_u <- function(n) (sample(n) - stats::runif(n)) / n
 r_lnorm <- function(med, sdlog) exp(log(med) + sdlog * stats::qnorm(lhs_u(n_vp)))
 r_lunif <- function(lo, hi) exp(log(lo) + (log(hi) - log(lo)) * lhs_u(n_vp))
 r_unif <- function(lo, hi) lo + (hi - lo) * lhs_u(n_vp)
-navg <- mod$theta[["NAVG_nmol"]]
+navg <- mod$theta[["avogadro_per_nmol"]]
 # Table S1 values in their tabulated units, converted to the model's base units.
 vp <- data.frame(
   id = seq_len(n_vp),
-  k_C1_growth = r_lnorm(0.0087, 1),
-  k_C_T1 = r_lnorm(0.9, 1),
-  k_P1_d1 = r_lnorm(27, 1),                        # nM
-  n_T1_clones = r_lnorm(63, 0.7),
-  n_T0_clones = r_lnorm(63, 0.7),
+  k_c1_growth = r_lnorm(0.0087, 1),
+  k_c_t1 = r_lnorm(0.9, 1),
+  k_p1_d1 = r_lnorm(27, 1),                        # nM
+  n_t1_clones = r_lnorm(63, 0.7),
+  n_t0_clones = r_lnorm(63, 0.7),
   initial_tumour_diameter = r_lnorm(2.5, 0.3) / 10, # cm -> dm
-  MDSC_max = r_lnorm(1.637e5, 1) * 1000,            # cell/mL -> cell/L
+  mdsc_max = r_lnorm(1.637e5, 1) * 1000,            # cell/mL -> cell/L
   k_reg = r_lnorm(0.022, 1),
-  IC50_nabp = r_lnorm(47, 1.1),                     # 4.7e-8 M -> nM
-  k_C_resist = r_lnorm(1e-4, 1),
-  k_c_nabp = r_lnorm(0.017, 1) * 1e-6,              # pg -> ug per cell per day
-  k_C1_death = r_lunif(1e-5, 1e-3),
-  k_T1 = r_lunif(0.01, 1),
-  k_Treg = r_lunif(0.01, 1),
-  C1_PDL1_base = r_lunif(9000, 180000) / navg,      # molecule -> nmol
-  APC_PDL1_base = r_lunif(13000, 266666) / navg,
-  k_K_g = r_unif(2.9, 6.9),
-  Vmcl = r_unif(6500, 9836) * 24,                   # ug/h -> ug/day
-  Kcl = r_unif(24.9, 58.9),
-  Vmt = r_unif(190694, 540445) * 24,
-  Kt = r_unif(2210, 7910),
-  BSA = r_unif(1.3, 2.4) * 100,                     # m^2 -> dm^2
-  vol_V_1 = r_unif(13.71, 17.85),
-  vol_V_2 = r_unif(1396, 1935),
-  vol_V_3 = r_unif(59.8, 99.1),
+  ic50_nabp = r_lnorm(47, 1.1),                     # 4.7e-8 M -> nM
+  k_c_resist = r_lnorm(1e-4, 1),
+  k_secr_angiogenic_nabp = r_lnorm(0.017, 1) * 1e-6,              # pg -> ug per cell per day
+  k_c1_death = r_lunif(1e-5, 1e-3),
+  k_t1 = r_lunif(0.01, 1),
+  k_treg = r_lunif(0.01, 1),
+  c1_pdl1_base = r_lunif(9000, 180000) / navg,      # molecule -> nmol
+  apc_pdl1_base = r_lunif(13000, 266666) / navg,
+  k_k_g = r_unif(2.9, 6.9),
+  vmcl = r_unif(6500, 9836) * 24,                   # ug/h -> ug/day
+  kcl = r_unif(24.9, 58.9),
+  vmax_distribution_nabp = r_unif(190694, 540445) * 24,
+  km_distribution_nabp = r_unif(2210, 7910),
+  bsa = r_unif(1.3, 2.4) * 100,                     # m^2 -> dm^2
+  vol_v_1 = r_unif(13.71, 17.85),
+  vol_v_2 = r_unif(1396, 1935),
+  vol_v_3 = r_unif(59.8, 99.1),
   r_nabp = r_unif(1, 2)
 )
 stopifnot(ncol(vp) - 1 == 26)
@@ -508,7 +508,7 @@ assess <- c(seq(0, 392, by = 56), 400) # tumour measured every 8 weeks
 run_arm <- function(atezo_mg, atezo_ii, nabp_mg_m2) {
   ev <- do.call(rbind, lapply(seq_len(nrow(acc)), function(i) {
     rbind(dose_rows(acc$id[i], acc$t_init[i], atezo_mg = atezo_mg, atezo_ii = atezo_ii,
-                    nabp_mg_m2 = nabp_mg_m2, bsa_m2 = vp$BSA[acc$id[i]] / 100),
+                    nabp_mg_m2 = nabp_mg_m2, bsa_m2 = vp$bsa[acc$id[i]] / 100),
           obs_rows(acc$id[i], acc$t_init[i] + assess))
   }))
   solve(ev, params = vp[vp$id %in% acc$id, ])
@@ -629,7 +629,7 @@ stopifnot(
 
 2. **User units come from the authors' driver script.** `cell` is defined as a
    molecule-like count and `mU` as mole/liter. These definitions are not in the
-   supplement. Both are needed to read the arginase-I rows (`k_sec_ArgI` in
+   supplement. Both are needed to read the arginase-I rows (`k_sec_argi` in
    mU*uL/cell/day, species `ArgI` in mU) as a secretion rate and a
    concentration.
 

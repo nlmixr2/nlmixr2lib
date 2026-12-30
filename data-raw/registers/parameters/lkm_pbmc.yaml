@@ -1,0 +1,17 @@
+names:
+- lkm_pbmc
+- km_pbmc
+type: paper-named-param
+role: Michaelis constant (concentration, e.g. umol/L) of the saturable influx or formation
+  into the intracellular PBMC pool; the PLASMA concentration at which the flux reaches
+  half of `vmax_pbmc`.
+source_aliases:
+- alias: Km
+  note: '`Km` -- Yu 2026 emtricitabine (Supporting Information Table S1, ''Michaelis
+    constant'', umol/L).'
+  from: bullet
+example_models: Yu_2026_emtricitabine.R
+notes: Paired with `lvmax_pbmc`; both are meaningless alone.
+gloss: canonical saturable-formation half-saturation concentration for the PBMC analyte
+  pool
+section: Paper-named mechanistic parameters

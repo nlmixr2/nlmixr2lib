@@ -1,0 +1,35 @@
+names:
+- lrelf
+- relf
+type: paper-named-param
+role: Ratio of the pulmonary epithelial-lining-fluid (ELF) concentration to the TOTAL
+  plasma concentration in a *direct-response* (instantaneous-equilibrium) plasma-to-ELF
+  link, `Celf <- Cc * relf`. Unitless, normally in (0, 1]. Inside `model()` the bare
+  name is `relf`; the log-transformed `lrelf` form is used in `ini()` since the ratio
+  is strictly positive. Drug-suffixed forms follow the usual pattern (`lrelf_sbt`).
+  Applies only when the ELF limb is algebraic; when it is a real peripheral compartment
+  carrying `q_elf` and `v_elf`, the partition coefficient `kp_elf` is the right name.
+source_aliases:
+- alias: EPR
+  note: '`EPR`, `EPR (1 mg/l)` -- Dimelow 2018 Sect. 2.2.1.1, for the proportional
+    and the power link function respectively.'
+  from: bullet
+example_models:
+- Clewe_2015_rifampicin.R
+- Zhang_2023_amoxicillin.R
+- Zhang_2023_aztreonam.R
+- Larson_2026_sulbactam_durlobactam_pediatric_allometry.R
+- Dimelow_2018_avibactam.R
+- Singh_2026_eravacycline.R
+notes: Documented 2026-09-19 with the Dimelow 2018 extraction, for the same reason
+  `lrbase` and `lemax` were documented -- an established convention already in consistent
+  use across several shipped models that had never been written into the register.
+  **The ratio is to TOTAL plasma unless the source says otherwise, and the resulting
+  ELF concentration is then usually treated as entirely unbound**; reading a published
+  penetration ratio as free-plasma-relative when it is total-plasma-relative was measured
+  at 34 percentage points of error on the Zhang 2023 aztreonam case. When `relf` is
+  paired with `lpow_elf` the link is a power function rather than a proportional one,
+  and `relf` then denotes the penetration ratio *at the reference plasma concentration*
+  (1 mg/L in Dimelow 2018) rather than a constant ratio -- the label must say so.
+gloss: canonical ELF:total-plasma concentration ratio
+section: Paper-named mechanistic parameters

@@ -1,0 +1,383 @@
+---
+title: "Benazepril and benazeprilat in children (FDA 1991)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Benazepril and benazeprilat in children (FDA 1991)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-models}
+mod_bnz <- rxode2::rxode(readModelDb("FDA_1991_benazepril"))
+mod_bzt <- rxode2::rxode(readModelDb("FDA_1991_benazeprilat"))
+```
+
+* Benazepril citation: `r mod_bnz$reference`
+* Benazeprilat citation: `r mod_bzt$reference`
+* Regulatory review: [Lotensin pediatric Clinical Pharmacology Review (Drugs@FDA PDF)](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/019851s028_benazepril_Lotensin_ClinPharmReview.pdf)
+
+Both models were fitted by **the sponsor (Novartis)** in NONMEM to the sparse
+steady-state concentrations of Study US03 and submitted with the 2003
+pediatric supplement (SE5-028) to NDA 019851. The FDA clinical pharmacology
+reviewer (Elena V. Mishina, review dated 2003-10-16) reproduced the sponsor's
+model-building tables and final estimates and commented on them; the reviewer
+did not refit the models. The file stem uses 1991, the year of the original
+NDA 019851 approval, which is how the Drugs@FDA mirror files this review.
+
+The sponsor modelled the parent and the active metabolite **separately**, so
+the review yields two independent models:
+
+* `FDA_1991_benazepril` -- benazepril (parent), final model 23: one
+  compartment, first-order absorption, CL/F increasing linearly with age.
+* `FDA_1991_benazeprilat` -- benazeprilat (metabolite), final model 20: one
+  compartment in which the benazepril dose appears as benazeprilat through a
+  single first-order "metabolic conversion/absorption" rate constant, with
+  CL/F maturing hyperbolically (Emax) with age.
+
+The reviewer suggested that the sponsor "may consider modeling the
+pharmacokinetic of parent drug and metabolite simultaneously" (Comments, PDF
+p. 47); no joint model was fitted.
+
+**Related models in `nlmixr2lib`:** `Luo_2024_benazepril_pbpk` is a
+whole-body PBPK model of benazepril and benazeprilat in adults; it shares no
+data or estimates with these pediatric population PK models.
+
+# Population
+
+Study US03 was a multicenter, open-label, steady-state study in 57
+hypertensive pediatric patients aged 0.91-16.9 years who received once-daily
+oral benazepril hydrochloride 0.1-0.5 mg/kg (suspension for ages <= 6 years,
+5 or 10 mg tablets for older children; review Table 1, PDF p. 28). Each
+subject was randomised to one of four sampling windows (1-4, 5-8, 12-15 or
+21-24 h post dose) at steady state. The four age groups were infants/toddlers
+(1-24 months, N = 3), pre-school (>2-6 years, N = 9), school age (>6-12 years,
+N = 19) and adolescents (>12-16 years, N = 26) (review Table 2, PDF p. 29).
+
+* Benazepril analysis set (review Table 3, PDF p. 31): 31 subjects with
+  quantifiable benazepril (67 of 281 samples above the 0.5 ng/mL LOQ); age
+  10.6 +/- 4.9 years, weight 64.7 +/- 39.7 kg (9.5-165.9 kg), 55% female,
+  52% Caucasian, 39% Black, 9% other.
+* Benazeprilat analysis set (review Table 10, PDF p. 38): 56 subjects (209 of
+  281 samples above LOQ); age 10.4 +/- 4.8 years, weight 59.4 +/- 37.9 kg,
+  54% female, 57% Caucasian, 34% Black, 9% other.
+
+The same information is in each model's `population` metadata.
+
+# Source trace
+
+| Model | Element | Value | Source location |
+|---|---|---|---|
+| benazepril | Structure: 1-cmt, first-order absorption, prop + add error | -- | Table 4 / Table 6 (PDF pp. 32-33) |
+| benazepril | `TVCL = theta1 + (AGE - 0.91) x theta6` | -- | Table 7, model 23 (PDF p. 34) |
+| benazepril | `lcl` (CL/F at 0.91 years) | 129 L/h | Table 8 (PDF p. 34) |
+| benazepril | `lvc` (V/F) | 203 L | Table 8 (PDF p. 34) |
+| benazepril | `lka` | 0.88 1/h | Table 8 (PDF p. 34) |
+| benazepril | `e_age_cl` | 13.9 L/h/year | Table 8 (PDF p. 34) |
+| benazepril | `etalcl` | 0.11 (33.2% CV) | Table 8 (PDF p. 34); text PDF p. 35 |
+| benazepril | `propSd` | 0.548 (theta4 = 0.30) | Table 8 (PDF p. 34); text PDF p. 35 '54.8%' |
+| benazepril | `addSd` | 0.75 ng/mL | Table 8 (PDF p. 34); text PDF p. 35 |
+| benazeprilat | Structure: 1-cmt, first-order input, exponential error | -- | Table 12 model 8, Table 14 model 20 (PDF pp. 40-41) |
+| benazeprilat | `CL = theta1 x AGE / (AGE + theta4)` | -- | Table 14 'CL vs. AGE (Emax)'; equation PDF p. 43 |
+| benazeprilat | `lcl` (maximal CL/F) | 30.3 L/h | Table 16 (PDF p. 45) |
+| benazeprilat | `lvc` (V/F) | 90.4 L | Table 16 (PDF p. 45) |
+| benazeprilat | `lka` | 0.755 1/h | Table 16 (PDF p. 45) |
+| benazeprilat | `lage50_cl` | 15.1 years | Table 16 (PDF p. 45) |
+| benazeprilat | `etalcl` | 0.22 (46.9% CV) | Table 16; text PDF p. 45 |
+| benazeprilat | `etalvc` | 0.74 (86.0% CV) | Table 16; text PDF p. 45 |
+| benazeprilat | `propSd` | 0.332 (sigma^2 = 0.11) | Table 16; text PDF p. 45 '33.2%' |
+
+# Typical clearance versus age
+
+The review summarises the Bayesian (POSTHOC) individual CL/F by age group
+(Table 9 for benazepril, PDF p. 37; Table 15 for benazeprilat, PDF p. 44).
+The typical CL/F of each model at the mean age of each group (review Table
+2) should track those group means. Group means of individual Bayesian
+estimates are not typical values, so this is an order-of-magnitude and
+age-trend check, not an identity.
+
+```{r typical-cl}
+grp <- data.frame(
+  group = factor(
+    c("Infants/toddlers", "Pre-school", "School age", "Adolescents"),
+    levels = c("Infants/toddlers", "Pre-school", "School age", "Adolescents")
+  ),
+  age_mean = c(1.3, 4.2, 8.5, 14.9), # review Table 2 (PDF p. 29)
+  age_lo = c(0.91, 2.1, 6.1, 12.6),
+  age_hi = c(1.9, 5.8, 11.9, 16.9),
+  wt_mean = c(10.9, 20.4, 37.8, 93.2),
+  wt_sd = c(1.5, 8.5, 13.1, 25.8),
+  wt_lo = c(9.5, 11.0, 23.5, 42.3),
+  wt_hi = c(12.4, 37.9, 69.0, 165.9),
+  cl_bnz_review = c(113, 208, 256, 311), # Table 9 (PDF p. 37)
+  cl_bzt_review = c(2.3, 7.3, 12.1, 14.8) # Table 15 (PDF p. 44)
+)
+
+cl_bnz_typ <- function(age) 129 + 13.9 * (age - 0.91)
+cl_bzt_typ <- function(age) 30.3 * age / (age + 15.1)
+
+tv <- grp |>
+  mutate(
+    cl_bnz_model = cl_bnz_typ(age_mean),
+    cl_bzt_model = cl_bzt_typ(age_mean),
+    pct_bnz = 100 * (cl_bnz_model - cl_bnz_review) / cl_bnz_review,
+    pct_bzt = 100 * (cl_bzt_model - cl_bzt_review) / cl_bzt_review
+  )
+
+tv |>
+  select(group, age_mean, cl_bnz_model, cl_bnz_review, pct_bnz,
+         cl_bzt_model, cl_bzt_review, pct_bzt) |>
+  dplyr::rename(
+    "Age group" = group,
+    "Mean age (y)" = age_mean,
+    "Benazepril typical CL/F (L/h)" = cl_bnz_model,
+    "Benazepril Table 9 mean (L/h)" = cl_bnz_review,
+    "Benazepril % diff" = pct_bnz,
+    "Benazeprilat typical CL/F (L/h)" = cl_bzt_model,
+    "Benazeprilat Table 15 mean (L/h)" = cl_bzt_review,
+    "Benazeprilat % diff" = pct_bzt
+  ) |>
+  knitr::kable(digits = 1)
+
+# The typical-value functions above must be the packaged model: solve each
+# model at the four ages with zeroRe() and back out CL/F from the output.
+chk_ev <- data.frame(
+  id = 1:4, time = 0, amt = 0, evid = 0, cmt = "central", AGE = grp$age_mean
+)
+cl_solved_bnz <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod_bnz), chk_ev))$cl
+cl_solved_bzt <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod_bzt), chk_ev))$cl
+stopifnot(
+  all(abs(cl_solved_bnz - cl_bnz_typ(grp$age_mean)) < 1e-8),
+  all(abs(cl_solved_bzt - cl_bzt_typ(grp$age_mean)) < 1e-8),
+  # Both models rise monotonically with age, as the review's Figures 2.3 and 3.3 show.
+  all(diff(cl_solved_bnz) > 0), all(diff(cl_solved_bzt) > 0),
+  # Group-level agreement with the Bayesian means of Tables 9 and 15.
+  median(abs(tv$pct_bnz)) < 20, median(abs(tv$pct_bzt)) < 15
+)
+```
+
+```{r typical-cl-plot, fig.cap = "Typical CL/F versus age for both models (lines) with the review's group means of the Bayesian individual CL/F (points, Tables 9 and 15) at the Table 2 group mean ages. Compare Figures 2.3 and 3.3 of the review."}
+age_grid <- seq(0.91, 16.9, by = 0.1)
+curve_df <- bind_rows(
+  data.frame(age = age_grid, cl = cl_bnz_typ(age_grid), analyte = "Benazepril"),
+  data.frame(age = age_grid, cl = cl_bzt_typ(age_grid), analyte = "Benazeprilat")
+)
+pts_df <- bind_rows(
+  data.frame(age = grp$age_mean, cl = grp$cl_bnz_review, analyte = "Benazepril"),
+  data.frame(age = grp$age_mean, cl = grp$cl_bzt_review, analyte = "Benazeprilat")
+)
+ggplot(curve_df, aes(age, cl)) +
+  geom_line() +
+  geom_point(data = pts_df, colour = "firebrick", size = 2) +
+  facet_wrap(~analyte, scales = "free_y") +
+  labs(x = "Age (years)", y = "Apparent clearance CL/F (L/h)") +
+  theme_bw()
+```
+
+The review also reports "age-corrected" CL/F, the individual Bayesian CL/F
+with the age effect removed by the final model's equation (benazepril:
+`CL - (Age - 0.91) x 13.9`, Table 9; benazeprilat:
+`CL x (Age + 15.1) / Age`, Table 15). Under the packaged models these
+quantities equal `theta1 x exp(eta)`, whose population mean is
+`theta1 x exp(omega^2 / 2)`: 136 L/h for benazepril against review group
+means of 112-154 L/h, and 33.8 L/h for benazeprilat against 25.4-34.0 L/h.
+
+# Virtual cohort and steady-state simulation
+
+A virtual cohort of 50 subjects per age group draws age uniformly within each
+group's Table 2 range and body weight from a normal distribution truncated to
+the group's range (weight only sets the mg/kg dose; neither model uses it).
+Every subject receives 0.2 mg/kg benazepril hydrochloride once daily (the
+analysis sets' median dose was 0.196-0.210 mg/kg/day) for 14 days, which
+brings even the infants' benazeprilat (typical half-life about 26 h) close to
+steady state. Day 14 is observed every 0.25 h.
+
+```{r cohort}
+rxode2::rxSetSeed(19851)
+n_per_group <- 50
+
+rtrunc_norm <- function(n, mean, sd, lo, hi) {
+  x <- rnorm(n * 20, mean, sd)
+  x <- x[x >= lo & x <= hi]
+  x[seq_len(n)]
+}
+
+cohort <- bind_rows(lapply(seq_len(nrow(grp)), function(i) {
+  data.frame(
+    group = grp$group[i],
+    AGE = runif(n_per_group, grp$age_lo[i], grp$age_hi[i]),
+    WT = rtrunc_norm(n_per_group, grp$wt_mean[i], grp$wt_sd[i], grp$wt_lo[i], grp$wt_hi[i])
+  )
+})) |>
+  mutate(id = row_number(), dose = 0.2 * WT)
+
+tau <- 24
+n_dose <- 14
+t_last_dose <- (n_dose - 1) * tau
+obs_times <- seq(t_last_dose, t_last_dose + tau, by = 0.25)
+
+dose_rows <- cohort |>
+  transmute(id, time = 0, amt = dose, evid = 1, cmt = "depot",
+            ii = tau, addl = n_dose - 1, AGE, group)
+obs_rows <- cohort |>
+  select(id, AGE, group) |>
+  tidyr::crossing(time = obs_times) |>
+  mutate(amt = 0, evid = 0, cmt = "central", ii = 0, addl = 0)
+events <- bind_rows(dose_rows, obs_rows) |>
+  arrange(id, time, desc(evid)) |>
+  as.data.frame()
+
+sim_bnz <- as.data.frame(rxode2::rxSolve(mod_bnz, events, keep = c("group")))
+sim_bzt <- as.data.frame(rxode2::rxSolve(mod_bzt, events, keep = c("group")))
+```
+
+```{r vpc, fig.cap = "Simulated steady-state day-14 profiles (median and 5th-95th percentile of concentrations with residual error) by age group. The review shows the observed concentrations in Figures 1.1 and 1.2 and the 6-16-year profiles on PDF pp. 31 and 39."}
+vpc_df <- bind_rows(
+  sim_bnz |> mutate(analyte = "Benazepril"),
+  sim_bzt |> mutate(analyte = "Benazeprilat")
+) |>
+  mutate(tad = time - t_last_dose) |>
+  group_by(analyte, group, tad) |>
+  summarise(
+    p05 = quantile(sim, 0.05), p50 = median(sim), p95 = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+ggplot(vpc_df, aes(tad, p50, colour = group, fill = group)) +
+  geom_ribbon(aes(ymin = pmax(p05, 0.05), ymax = p95), alpha = 0.15, colour = NA) +
+  geom_line() +
+  facet_wrap(~analyte, scales = "free_y") +
+  scale_y_log10() +
+  labs(x = "Time after the day-14 dose (h)", y = "Plasma concentration (ng/mL)",
+       colour = "Age group", fill = "Age group") +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Steady-state NCA over the day-14 dosing interval, on individual predictions
+without residual error, grouped by age group.
+
+```{r pknca}
+run_nca <- function(sim) {
+  conc <- sim |>
+    dplyr::filter(!is.na(Cc)) |>
+    mutate(tad = time - t_last_dose) |>
+    select(id, group, tad, Cc)
+  dose <- cohort |>
+    transmute(id, group, tad = 0, dose)
+  conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ tad | group + id)
+  dose_obj <- PKNCA::PKNCAdose(dose, dose ~ tad | group + id)
+  intervals <- data.frame(
+    start = 0, end = tau,
+    cmax = TRUE, tmax = TRUE, cmin = TRUE, auclast = TRUE, cav = TRUE
+  )
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+nca_bnz <- run_nca(sim_bnz)
+nca_bzt <- run_nca(sim_bzt)
+
+summary(nca_bnz)
+summary(nca_bzt)
+```
+
+At steady state the AUC over one dosing interval equals dose / (CL/F). The
+check below compares each subject's NCA `auclast` with `1000 x dose / cl`
+from the same simulated parameters, so the difference is numerical
+(trapezoidal) error plus the small residual approach to steady state in the
+slowest benazeprilat eliminators.
+
+```{r auc-check}
+auc_check <- function(nca, sim) {
+  as.data.frame(nca$result) |>
+    dplyr::filter(PPTESTCD == "auclast") |>
+    select(id, group, auc = PPORRES) |>
+    left_join(cohort |> select(id, dose), by = "id") |>
+    left_join(sim |> distinct(id, cl), by = "id") |>
+    mutate(auc_theory = 1000 * dose / cl,
+           pct_diff = 100 * (auc - auc_theory) / auc_theory)
+}
+chk_bnz <- auc_check(nca_bnz, sim_bnz)
+chk_bzt <- auc_check(nca_bzt, sim_bzt)
+
+bind_rows(
+  chk_bnz |> mutate(analyte = "Benazepril"),
+  chk_bzt |> mutate(analyte = "Benazeprilat")
+) |>
+  group_by(analyte, group) |>
+  summarise(
+    median_auc = median(auc), median_auc_theory = median(auc_theory),
+    median_pct_diff = median(pct_diff), .groups = "drop"
+  ) |>
+  dplyr::rename(
+    "Analyte" = analyte, "Age group" = group,
+    "Median AUCtau, NCA (ng*h/mL)" = median_auc,
+    "Median dose/CL (ng*h/mL)" = median_auc_theory,
+    "Median % difference" = median_pct_diff
+  ) |>
+  knitr::kable(digits = 2)
+
+stopifnot(
+  abs(median(chk_bnz$pct_diff)) < 2,
+  quantile(abs(chk_bnz$pct_diff), 0.9) < 5,
+  abs(median(chk_bzt$pct_diff)) < 2,
+  quantile(abs(chk_bzt$pct_diff), 0.9) < 10
+)
+```
+
+The review does not tabulate NCA parameters for the Study US03 patients (it
+compares them only graphically with healthy children and adults), so there
+is no published pediatric NCA to set beside these values.
+
+# Assumptions and deviations
+
+* **Dose amount.** The review does not say whether the NONMEM dose records
+  carried benazepril hydrochloride as administered, benazepril base, or a
+  molar equivalent of benazeprilat. The models take the administered
+  benazepril hydrochloride dose in mg; any salt or molar factor is absorbed
+  into the apparent CL/F and V/F.
+* **Benazepril residual error.** Table 8 lists a "proportional error term"
+  theta4 = 0.30 and an "additive error term" theta5 = 0.75. The review text
+  (PDF p. 35) states the residual variability as "a combined additive (0.75
+  ng/mL) and a proportional error (54.8%) term"; 54.8% = sqrt(0.30), so
+  theta4 is a proportional variance and theta5 an additive SD. The packaged
+  `propSd` = 0.548 and `addSd` = 0.75 ng/mL follow that statement. Read as
+  SDs instead, the proportional SD would be 0.30.
+* **Benazeprilat residual error.** The sponsor's exponential residual model
+  (sigma^2 = 0.11) is encoded as a proportional error with SD sqrt(0.11) =
+  0.332, the usual first-order equivalence.
+* **Benazeprilat age function.** Table 14 names the final model only as
+  "CL vs. AGE ('Emax')". The functional form `CL = theta1 x AGE / (AGE +
+  theta4)` is taken from the review's age-correction equation for model 20,
+  "Age corrected CL = CL x (Age + 15.1) / Age" (PDF p. 43), with theta1 =
+  30.3 L/h the asymptotic (mature) CL/F and theta4 = 15.1 years the age at
+  half of it. The resulting typical values (2.4-15.1 L/h at the group mean
+  ages) agree with the Table 15 group means (2.3-14.8 L/h).
+* **Benazeprilat input.** The sponsor described ka as a "first-order
+  metabolic conversion/absorption rate constant"; the model doses benazepril
+  into `depot`, and `depot` therefore holds benazepril while `central` holds
+  benazeprilat. No parent kinetics are implied by this model.
+* **Estimates outside the bootstrap range.** The review notes that the final
+  omega^2 for benazepril CL (0.11) and the benazeprilat omega^2 (CL 0.22, V
+  0.74) and sigma^2 (0.11) fall outside the 20th-80th bootstrap percentiles
+  (Tables 8 and 16). The packaged values are the final-model point estimates.
+* **Covariates not retained.** Sex on benazeprilat V/F (Table 14 model 28)
+  was significant alone but was dropped when combined with age (model 31,
+  Delta OFV -1.6); height on benazepril CL/F (model 22) was set aside in
+  favour of age. Neither is in the final models. The reviewer questioned the
+  significance of the age effects (PDF pp. 34 and 46).
+* **Base models.** The base-model estimates (Tables 5 and 13) are intermediate
+  steps and are not packaged.
+* **No IIV on ka** in either final model, and no IIV on V/F for benazepril,
+  as in Tables 8 and 16.
+* **Virtual cohort.** Age uniform within each Table 2 group range, weight a
+  truncated normal from Table 2, 0.2 mg/kg once daily for every subject.

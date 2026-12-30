@@ -1,0 +1,23 @@
+names:
+- CONMED_NIVO_1Q3W
+type: binary
+scope: specific
+units: (binary)
+description: '1 = subject is receiving ipilimumab in combination with nivolumab 1
+  mg/kg every 3 weeks; 0 = otherwise. This is the mirror image of the `CONMED_IPI_*`
+  family: it encodes the nivolumab arm of the same nivolumab + ipilimumab regimens
+  as a covariate on **ipilimumab** disposition rather than on nivolumab disposition.'
+reference_category: 0 (any non-1Q3W regimen -- ipilimumab monotherapy, another nivolumab
+  schedule, or a non-nivolumab combination).
+source_aliases:
+- alias: COMBO
+  note: '`COMBO` level 1 (Hu 2024 Appendix File S3 NONMEM control stream) -- decompose
+    into `CONMED_NIVO_1Q3W = as.integer(COMBO == 1)`.'
+  from: bullet
+example_models: Hu_2024_ipilimumab.R
+notes: Paired with [[CONMED_NIVO_3Q3W]]. Do not substitute a `CONMED_IPI_*` indicator
+  when the modelled analyte is ipilimumab -- the two families name the *coadministered*
+  drug, so the perpetrator/victim orientation must match the model's analyte. A single
+  subject has at most one of the `CONMED_NIVO_*` indicators set to 1.
+gloss: canonical for ipilimumab + nivolumab 1 mg/kg q3w combination indicator
+section: Concomitant / prior medication

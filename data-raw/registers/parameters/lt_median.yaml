@@ -1,0 +1,12 @@
+names:
+- lt_median
+type: paper-named-param
+role: Log-transformed median event time of a time-to-event distribution at the reference
+  covariates.
+example_models:
+- Bruno_2012_capecitabine_docetaxel_os.R
+- Keutzer_2023_linezolid_dropout.R
+- Koomen_2021_atrasentan_hf_edema.R
+gloss: canonical log-transformed median event time of a time-to-event distribution
+  at the reference covariates
+section: Paper-named mechanistic parameters

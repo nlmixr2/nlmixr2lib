@@ -1,0 +1,776 @@
+---
+title: "Oseltamivir within-host influenza viral dynamics QSP (Cao 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Oseltamivir within-host influenza viral dynamics QSP (Cao 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Cao and McCaw (2017) compared two mechanistic within-host influenza A virus
+dynamic models coupled to a one-compartment pharmacokinetic (PK) model of oral
+oseltamivir and its active metabolite oseltamivir carboxylate (OC) to show how
+the assumed mechanism of viral control alters model-based predictions of
+antiviral treatment. Both models are packaged in `nlmixr2lib`:
+
+* `Cao_2017_oseltamivir_tiv_qsp` -- the target cell-limited (TIV) ODE model
+  tracking free virus, uninfected epithelial cells (with logistic regrowth),
+  and infected epithelial cells, without immune response compartments.
+* `Cao_2017_oseltamivir_ir_qsp` -- the immune response (IR) delay differential
+  equation (DDE) model extending the TIV skeleton with innate interferon-mediated
+  protection and NK-cell killing plus delayed adaptive CD8+ T-cell (6-day delay)
+  and B-cell / short- and long-lived antibody (4-day delay) responses.
+
+* Citation (TIV): `r rxode2::rxode(readModelDb("Cao_2017_oseltamivir_tiv_qsp"))$reference`
+* Description (TIV): `r rxode2::rxode(readModelDb("Cao_2017_oseltamivir_tiv_qsp"))$description`
+* Description (IR): `r rxode2::rxode(readModelDb("Cao_2017_oseltamivir_ir_qsp"))$description`
+* Article: <https://doi.org/10.3390/v9080197> (open access, PMC5580454)
+* Supplement: <https://www.mdpi.com/1999-4915/9/8/197/s1> (Supplementary Figures S1-S5 and MATLAB code for both models)
+
+```{r load-models}
+mod_tiv <- rxode2::rxode(readModelDb("Cao_2017_oseltamivir_tiv_qsp"))
+mod_ir  <- rxode2::rxode(readModelDb("Cao_2017_oseltamivir_ir_qsp"))
+```
+
+# Population
+
+Cao and McCaw (2017) is a deterministic typical-value simulation study with no
+individual-level fitting, between-subject variability, or residual error. The
+models combine two literature calibration sources:
+
+* **Within-host viral and immune dynamics (Table 1):** Parameters were adopted
+  from Cao et al. (2016), where the IR model was calibrated to murine influenza
+  infection data (Miao et al. 2010) and literature values. The same viral
+  parameters are reused identically in the TIV model so both models can be
+  compared directly. Cao 2017 notes that the TIV model is most representative
+  of in vitro assays or immunocompromised/immunosuppressed hosts, whereas the
+  IR model represents immunocompetent hosts.
+* **Oseltamivir carboxylate PK (Section 2.3):** A human adult/adolescent
+  (aged 13 years and older) one-compartment oral absorption and OC elimination
+  model for the standard 75 mg twice-daily oseltamivir regimen, parameterized
+  from Canini et al. (2014) and Wattanagoon et al. (2009) to match the observed
+  steady-state plasma OC oscillation range of 167-332 ng/mL.
+
+The same metadata is available programmatically via `$population`:
+
+```{r population}
+str(mod_ir$population)
+```
+
+# Source trace and dimensional analysis
+
+Per-parameter origins are recorded inline next to every `ini()` entry in
+`inst/modeldb/specificDrugs/Cao_2017_oseltamivir_tiv_qsp.R` and
+`inst/modeldb/specificDrugs/Cao_2017_oseltamivir_ir_qsp.R`. The table below
+collects all parameters and equations in one place.
+
+| Parameter / equation | Paper symbol | Value (TIV) | Value (IR) | Units | Source location |
+|---|---|---|---|---|---|
+| `lka` | ka | `log(11.04)` | `log(11.04)` | 1/day | Section 2.3; Supplement S2/S3 |
+| `lkel` | ke | `log(2.64)` | `log(2.64)` | 1/day | Section 2.3; Supplement S2/S3 |
+| `omega_oc` | omega | `4.63` | `4.63` | 1/kL | Section 2.3; Supplement S2/S3 |
+| `emax` | epsilon_max | `0.98` | `0.98` | fraction | Section 2.3; Eq. (16); Supplement S2/S3 |
+| `lec50` | EC50 | `log(30)` (varied 10-800) | `log(30)` (varied 10-800) | ng/mL | Section 2.3; Supplement S2/S3 default |
+| `target0` | T0 | `7e7` | `7e7` | cells | Table 1; Section 2.2; Supplement S2/S3 |
+| `virus0` | V0 | `1e4` | `1e4` | EID50/mL | Section 2.2; Supplement S2/S3 |
+| `g_t` | gT | `0.8` | `0.8` | 1/day | Table 1; Supplement S2/S3 |
+| `p_v` | pV | `210` | `210` | (EID50/mL)/cell/day | Table 1; Supplement S2/S3 |
+| `delta_v` | deltaV | `5` | `5` | 1/day | Table 1; Supplement S2/S3 |
+| `delta_i` | deltaI | `2` | `2` | 1/day | Table 1; Supplement S2/S3 |
+| `beta_v` | beta | `5e-7` | `5e-7` | 1/cell/day | Table 1; Supplement S2/S3 |
+| `beta_t` | beta' | `3e-8` | `3e-8` | 1/(EID50/mL)/day | Table 1; Supplement S2/S3 |
+| `p_f` | pF | -- | `1e-5` | 1/cell/day (non-dim IFN) | Table 1; Supplement S3 |
+| `delta_f` | deltaF | -- | `2` | 1/day | Table 1; Supplement S3 |
+| `phi_r` | phi | -- | `0.33` | 1/day (non-dim IFN) | Table 1; Supplement S3 |
+| `rho_r` | rho | -- | `2.6` | 1/day | Table 1; Supplement S3 |
+| `kappa_n` | kappaN | -- | `2.5` | 1/day (non-dim IFN) | Table 1; Supplement S3 |
+| `kappa_e` | kappaE | -- | `5e-5` | 1/cell/day | Table 1; Supplement S3 |
+| `kappa_s` | kappaS | -- | `0.8` | 1/(pg/mL)/day | Table 1; Supplement S3 |
+| `kappa_l` | kappaL | -- | `0.4` | 1/(pg/mL)/day | Table 1; Supplement S3 |
+| `beta_cn` | betaCn | -- | `1` | 1/day | Table 1; Supplement S3 |
+| `beta_bn` | betaBn | -- | `0.03` | 1/day | Table 1; Supplement S3 |
+| `h_c` | hC | -- | `1e4` | EID50/mL | Table 1; Supplement S3 |
+| `h_b` | hB | -- | `1e4` | EID50/mL | Table 1; Supplement S3 |
+| `p_c` | pC | -- | `7.2` | unitless (Table 1 prints d^-1) | Table 1; Eq. (10); Supplement S3 |
+| `p_b` | pB | -- | `2.08` | unitless (Table 1 prints d^-1; S3 typo 20.8) | Table 1; Eq. (12) |
+| `delta_e` | deltaE | -- | `0.57` | 1/day | Table 1; Supplement S3 |
+| `delta_p` | deltaP | -- | `0.5` | 1/day | Table 1; Supplement S3 |
+| `p_s` | pS | -- | `12` | (pg/mL)/cell/day | Table 1; Supplement S3 |
+| `p_l` | pL | -- | `4` | (pg/mL)/cell/day | Table 1; Supplement S3 |
+| `delta_s` | deltaS | -- | `2` | 1/day | Table 1; Supplement S3 |
+| `delta_l` | deltaL | -- | `0.015` | 1/day | Table 1; Supplement S3 |
+| `tau_c` | tauC | -- | `6` | day | Table 1; Eq. (10); Supplement S3 |
+| `tau_b` | tauB | -- | `4` | day | Table 1; Eq. (12); Supplement S3 |
+| `cd8_naive0`, `bcell_naive0` | Cn(0), Bn(0) | -- | `100`, `100` | cells | Section 2.2; Supplement S3 |
+| PK ODEs & `Cc` | Eq. (15), `De`/`D` | `depot`, `central` | `depot`, `central` | mg; `Cc` in ng/mL | Section 2.3; Supplement S2/S3 |
+| Antiviral inhibition | Eq. (16) | `emax*Cc/(Cc+ec50)` | `emax*Cc/(Cc+ec50)` | fraction | Section 2.3; Eq. (16) |
+| TIV ODEs | Eqs. (1)-(3) | `virus`, `target`, `infected` | -- | [uV], cells | Section 2.1; Supplement S2 |
+| IR DDEs | Eqs. (4)-(14) | -- | 11 viral/immune states | [uV], cells, pg/mL, unitless | Section 2.2; Supplement S3 |
+
+## Dimensional analysis
+
+Every term in every differential equation is dimensionally consistent in days:
+
+| State (units) | LHS units | RHS terms and combined units |
+|---|---|---|
+| `depot` (mg) | mg/day | `-ka * depot`: `(1/day) * mg = mg/day` |
+| `central` (mg) | mg/day | `ka * depot - kel * central`: `(1/day) * mg = mg/day`; `Cc = omega_oc * central`: `(1/kL) * mg = mg/kL = ng/mL` |
+| `virus` (EID50/mL = [uV]) | [uV]/day | `(1-eps)*p_v*I`: `([uV]/cell/day)*cell`; `delta_v*V`: `(1/day)*[uV]`; `kappa_s*V*AS` & `kappa_l*V*AL`: `(1/(pg/mL)/day)*[uV]*(pg/mL)`; `beta_v*V*T`: `(1/cell/day)*[uV]*cell` |
+| `target` (cells) | cells/day | `g_t*(T+R)*(1-(T+R+I)/T0)`: `(1/day)*cells`; `beta_t*V*T`: `(1/[uV]/day)*[uV]*cells`; `rho_r*R`: `(1/day)*cells`; `phi_r*F*T`: `(1/day)*1*cells` |
+| `infected` (cells) | cells/day | `beta_t*V*T`: `cells/day`; `delta_i*I`: `(1/day)*cells`; `kappa_n*I*F`: `(1/day)*cells*1`; `kappa_e*I*E`: `(1/cell/day)*cells*cells` |
+| `refractory` (cells) | cells/day | `phi_r*F*T - rho_r*R`: `(1/day)*cells` |
+| `ifn` (unitless) | 1/day | `p_f*I`: `(1/cell/day)*cells = 1/day`; `delta_f*F`: `(1/day)*1` |
+| `cd8_naive`, `cd8_effector` (cells) | cells/day | `beta_cn*(V/(V+h_c))*Cn*exp(p_c)`: `(1/day)*1*cells*1`; `delta_e*E`: `(1/day)*cells` |
+| `bcell_naive`, `plasma_b` (cells) | cells/day | `beta_bn*(V/(V+h_b))*Bn*exp(p_b)`: `(1/day)*1*cells*1`; `delta_p*P`: `(1/day)*cells` |
+| `ab_short`, `ab_long` (pg/mL) | (pg/mL)/day | `p_s*P`, `p_l*P`: `((pg/mL)/cell/day)*cells`; `delta_s*AS`, `delta_l*AL`: `(1/day)*(pg/mL)` |
+
+# Simulation helpers
+
+All solves below are deterministic typical-value solves. The IR model contains
+discrete delays (`delay()`), so it is solved with `method = "dop853"` and an
+elevated step budget (`maxsteps = 1e6`). Event tables place observation rows on
+the ODE state `cmt = "central"` (never on an algebraic observable name).
+
+```{r helpers}
+solve_tiv <- function(events, params = NULL, ...) {
+  out <- rxode2::rxSolve(
+    mod_tiv,
+    events = events,
+    params = params,
+    returnType = "data.frame",
+    ...
+  )
+  if (is.null(out$id)) out$id <- 1L
+  out
+}
+
+solve_ir <- function(events, params = NULL, ...) {
+  out <- rxode2::rxSolve(
+    mod_ir,
+    events = events,
+    params = params,
+    method = "dop853",
+    maxsteps = 1e6,
+    returnType = "data.frame",
+    ...
+  )
+  if (is.null(out$id)) out$id <- 1L
+  out
+}
+
+# Build an observation + optional BID 75 mg oseltamivir event table.
+# Observations sit on the ODE state `central`; rxode2 returns Cc and all
+# viral/immune states at every observation row. When dosing is enabled, include
+# dense points at and immediately after `t_start` so sharp drug-onset viral
+# peaks (e.g. at 28 h p.i. in Figure 7C) are resolved accurately.
+make_events <- function(t_end, dt = 0.05, dose_mg = 75, t_start = 28 / 24, ii = 0.5) {
+  extra_t <- if (dose_mg > 0 && t_start <= t_end) {
+    seq(t_start, min(t_start + 0.2, t_end), by = 0.01)
+  } else {
+    numeric(0)
+  }
+  obs_times <- sort(unique(c(0, seq(0, t_end, by = dt), extra_t)))
+  obs <- tibble(
+    id = 1L,
+    time = obs_times,
+    evid = 0L,
+    amt = NA_real_,
+    cmt = "central"
+  )
+  if (dose_mg > 0 && t_start <= t_end) {
+    dose_times <- seq(t_start, t_end, by = ii)
+    doses <- tibble(
+      id = 1L,
+      time = dose_times,
+      evid = 1L,
+      amt = dose_mg,
+      cmt = "depot"
+    )
+    bind_rows(doses, obs) |> arrange(id, time, desc(evid))
+  } else {
+    obs
+  }
+}
+
+# Duration of infection: first time V falls to or below 1 EID50/mL (LOD),
+# truncated at t_cap (30 days in Figures 5D and 7D).
+calc_duration <- function(time, virus, t_cap = 30) {
+  idx <- which(virus <= 1)
+  if (length(idx) == 0L) return(t_cap)
+  min(time[idx[1]], t_cap)
+}
+
+# Compute truncated viral-load AUC (AUC4 and AUC8) using PKNCA.
+calc_viral_auc <- function(sim_df) {
+  conc_df <- sim_df |>
+    dplyr::filter(!is.na(virus)) |>
+    dplyr::mutate(virus_pos = pmax(virus, 0)) |>
+    dplyr::select(id, time, virus_pos, treatment)
+  conc_obj <- PKNCA::PKNCAconc(conc_df, virus_pos ~ time | treatment + id)
+  intervals <- data.frame(
+    start = c(0, 0),
+    end = c(4, 8),
+    auclast = TRUE
+  )
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, intervals = intervals))
+  as.data.frame(res) |>
+    dplyr::filter(PPTESTCD == "auclast") |>
+    dplyr::transmute(
+      treatment,
+      metric = paste0("AUC", end),
+      value = PPORRES
+    ) |>
+    tidyr::pivot_wider(names_from = metric, values_from = value)
+}
+```
+
+# Mechanistic steady-state and perturbation checks
+
+With zero initial virus (`virus0 = 0`) and no drug, both models must hold the
+healthy epithelial steady state (`target = 7e7`, `virus = 0`, `infected = 0`,
+and naive immune pools at `100`) indefinitely. Displacing uninfected target
+cells to `0.5 * target0` without virus must recover monotonically back to
+`target0` via logistic regrowth.
+
+```{r mechanistic-checks}
+ev_ss <- make_events(t_end = 30, dt = 0.5, dose_mg = 0)
+tiv_ss <- solve_tiv(ev_ss, params = c(virus0 = 0))
+ir_ss  <- solve_ir(ev_ss, params = c(virus0 = 0))
+
+# Perturbation recovery from target(0) = 0.5 * target0 without virus.
+tiv_pert <- solve_tiv(ev_ss, params = c(virus0 = 0), inits = c(target = 3.5e7))
+ir_pert  <- solve_ir(ev_ss, params = c(virus0 = 0), inits = c(target = 3.5e7))
+
+mech_tab <- tibble(
+  Check = c(
+    "TIV healthy steady state max |target - 7e7| (cells)",
+    "IR healthy steady state max |target - 7e7| (cells)",
+    "IR healthy steady state max |cd8_naive - 100| (cells)",
+    "TIV perturbation recovery target(30 d) / 7e7",
+    "IR perturbation recovery target(30 d) / 7e7"
+  ),
+  Value = c(
+    max(abs(tiv_ss$target - 7e7)),
+    max(abs(ir_ss$target - 7e7)),
+    max(abs(ir_ss$cd8_naive - 100)),
+    tail(tiv_pert$target, 1) / 7e7,
+    tail(ir_pert$target, 1) / 7e7
+  )
+)
+knitr::kable(mech_tab, digits = 6, caption = "Virus-free steady-state hold and epithelial regrowth recovery checks.")
+
+stopifnot(
+  max(abs(tiv_ss$target - 7e7)) < 1e-4,
+  max(abs(ir_ss$target - 7e7)) < 1e-4,
+  max(abs(tiv_ss$virus)) < 1e-8,
+  max(abs(ir_ss$virus)) < 1e-8,
+  max(abs(ir_ss$cd8_naive - 100)) < 1e-6,
+  max(abs(ir_ss$bcell_naive - 100)) < 1e-6,
+  all(diff(tiv_pert$target) >= -1e-6),
+  all(diff(ir_pert$target) >= -1e-6),
+  abs(tail(tiv_pert$target, 1) / 7e7 - 1) < 1e-5,
+  abs(tail(ir_pert$target, 1) / 7e7 - 1) < 1e-5
+)
+```
+
+# PK module and PKNCA validation
+
+Both models share the identical one-compartment oral oseltamivir / plasma OC PK
+module (Equation (15)): `ka = 11.04 /day`, `ke = 2.64 /day`, and
+`omega = 4.63 1/kL`. Section 2.3 chooses `omega = 4.63 1/kL` so that the
+75 mg every-12-h regimen oscillates within the experimental steady-state plasma
+OC range of **167-332 ng/mL** (median minimum to median maximum, Wattanagoon
+et al. 2009).
+
+```{r pknca-pk}
+# Single 75 mg dose (0-5 days) and steady-state 75 mg q12h (days 0-5.5,
+# evaluating the steady-state interval 5.0-5.5 days).
+ev_sd <- make_events(t_end = 5, dt = 0.005, dose_mg = 75, t_start = 0, ii = 999)
+ev_md <- make_events(t_end = 5.5, dt = 0.005, dose_mg = 75, t_start = 0, ii = 0.5)
+
+sim_sd <- solve_tiv(ev_sd, params = c(virus0 = 0), rtol = 1e-10, atol = 1e-12) |>
+  dplyr::mutate(treatment = "75 mg single dose")
+sim_md <- solve_tiv(ev_md, params = c(virus0 = 0), rtol = 1e-10, atol = 1e-12) |>
+  dplyr::mutate(treatment = "75 mg q12h (SS)")
+
+stopifnot(
+  all(is.finite(sim_sd$Cc)),
+  all(is.finite(sim_md$Cc)),
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc)),
+  all(sim_md$Cc >= -1e-6 * max(sim_md$Cc))
+)
+
+# PKNCA for single dose (0-Inf)
+conc_sd <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+conc_sd <- dplyr::bind_rows(
+  conc_sd,
+  conc_sd |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sd <- tibble(id = 1L, time = 0, amt = 75, treatment = "75 mg single dose")
+nca_sd <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_sd, Cc ~ time | treatment + id, concu = "ng/mL", timeu = "day"),
+  PKNCA::PKNCAdose(dose_sd, amt ~ time | treatment + id, doseu = "mg"),
+  intervals = data.frame(
+    start = 0, end = Inf,
+    cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+  )
+))
+
+# PKNCA for steady-state interval [5.0, 5.5] day (tau = 0.5 day = 12 h)
+conc_md <- sim_md |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+dose_md <- tibble(
+  id = 1L,
+  time = seq(0, 5.5, by = 0.5),
+  amt = 75,
+  treatment = "75 mg q12h (SS)"
+)
+nca_md <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_md, Cc ~ time | treatment + id, concu = "ng/mL", timeu = "day"),
+  PKNCA::PKNCAdose(dose_md, amt ~ time | treatment + id, doseu = "mg"),
+  intervals = data.frame(
+    start = 5.0, end = 5.5,
+    cmax = TRUE, cmin = TRUE, auclast = TRUE, cav = TRUE
+  )
+))
+
+# Side-by-side comparison against published steady-state OC range (Section 2.3)
+published_ss <- tibble::tribble(
+  ~treatment,        ~cmin, ~cmax,
+  "75 mg q12h (SS)", 167,   332
+)
+
+cmp_ss <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_md,
+  reference = published_ss,
+  by = "treatment",
+  units = c(cmin = "ng/mL", cmax = "ng/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_ss,
+  caption = "Simulated vs. published steady-state plasma OC trough and peak (Section 2.3 of Cao 2017). * differs by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+sd_tab <- as.data.frame(nca_sd) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+sd_tab |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Cmax (ng/mL)" = cmax,
+    "Tmax (day)" = tmax,
+    "AUC0-inf (ng*day/mL)" = aucinf.obs,
+    "t1/2 (day)" = half.life
+  ) |>
+  knitr::kable(digits = 3, caption = "Single-dose 75 mg oseltamivir PKNCA summary for plasma OC.")
+
+# Analytical cross-checks for the one-compartment PK module
+auc_exact <- 75 * 4.63 / 2.64
+hl_exact  <- log(2) / 2.64
+ss_df <- as.data.frame(nca_md)
+cmin_ss <- ss_df$PPORRES[ss_df$PPTESTCD == "cmin"]
+cmax_ss <- ss_df$PPORRES[ss_df$PPTESTCD == "cmax"]
+auctau_ss <- ss_df$PPORRES[ss_df$PPTESTCD == "auclast"]
+
+stopifnot(
+  abs(sd_tab$aucinf.obs / auc_exact - 1) < 0.01,
+  abs(sd_tab$half.life / hl_exact - 1) < 0.01,
+  abs(auctau_ss / auc_exact - 1) < 0.01,
+  abs(cmin_ss / 167 - 1) < 0.02,
+  abs(cmax_ss / 332 - 1) < 0.02
+)
+```
+
+Both steady-state `Cmin` (`r round(cmin_ss, 1)` vs. 167 ng/mL) and `Cmax`
+(`r round(cmax_ss, 1)` vs. 332 ng/mL) agree with Section 2.3 within 0.3%, and
+the single-dose `AUC0-inf` equals the steady-state `AUC0-tau` (`Dose * omega / ke`
+= `r round(auc_exact, 2)` ng*day/mL = `r round(auc_exact * 24, 0)` ng*h/mL).
+
+# Replicate published figures
+
+## Untreated viral-load process contributions (Figure 3)
+
+Figure 3 of Cao 2017 decomposes the right-hand side of `dV/dt` in the absence
+of drug to contrast target-cell depletion in the TIV model (panel A) against
+innate IFN suppression and delayed antibody-mediated clearance in the IR model
+(panel B).
+
+```{r figure-3, fig.height = 4.5}
+ev_nodrug_14 <- make_events(t_end = 14, dt = 0.02, dose_mg = 0)
+tiv_0 <- solve_tiv(ev_nodrug_14)
+ir_0  <- solve_ir(ev_nodrug_14)
+
+fig3_df <- bind_rows(
+  tiv_0 |>
+    transmute(
+      panel = "A: TIV model",
+      time,
+      `pV*I (+)` = 210 * infected,
+      `deltaV*V (-)` = 5 * virus,
+      `beta*V*T (-)` = 5e-7 * virus * target
+    ) |>
+    pivot_longer(-c(panel, time), names_to = "process", values_to = "rate"),
+  ir_0 |>
+    transmute(
+      panel = "B: IR model",
+      time,
+      `pV*I (+)` = 210 * infected,
+      `deltaV*V (-)` = 5 * virus,
+      `beta*V*T (-)` = 5e-7 * virus * target,
+      `kappaS*AS*V + kappaL*AL*V (-)` = (0.8 * ab_short + 0.4 * ab_long) * virus
+    ) |>
+    pivot_longer(-c(panel, time), names_to = "process", values_to = "rate")
+) |>
+  filter(rate > 1)
+
+ggplot(fig3_df, aes(time, log10(rate), colour = process, linetype = process)) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~panel, scales = "free_y") +
+  scale_linetype_manual(values = c(
+    "pV*I (+)" = "solid",
+    "deltaV*V (-)" = "dotted",
+    "beta*V*T (-)" = "dashed",
+    "kappaS*AS*V + kappaL*AL*V (-)" = "dotdash"
+  )) +
+  labs(
+    x = "Time (days p.i.)",
+    y = "log10(rate of change)",
+    colour = NULL,
+    linetype = NULL,
+    caption = "Replicates Figure 3 of Cao 2017."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+## Viral load profiles vs. drug efficacy (Figures 4 and 6)
+
+Figures 4 (TIV) and 6 (IR) show viral load trajectories when oseltamivir 75 mg
+is started at 28 h post-infection and repeated every 12 h across
+`EC50 = 10, 30, 50, 80, 140, 300 ng/mL` versus no treatment.
+
+```{r figures-4-6, fig.height = 6}
+ec50_curves <- c(10, 30, 50, 80, 140, 300)
+
+ev_tiv_25_nodrug <- make_events(t_end = 25, dt = 0.05, dose_mg = 0)
+ev_tiv_25_drug   <- make_events(t_end = 25, dt = 0.05, dose_mg = 75, t_start = 28 / 24)
+ev_ir_14_nodrug  <- make_events(t_end = 14, dt = 0.05, dose_mg = 0)
+ev_ir_14_drug    <- make_events(t_end = 14, dt = 0.05, dose_mg = 75, t_start = 28 / 24)
+
+tiv_fig4 <- bind_rows(
+  solve_tiv(ev_tiv_25_nodrug) |> mutate(label = "no drug"),
+  bind_rows(lapply(ec50_curves, function(ec) {
+    solve_tiv(ev_tiv_25_drug, params = c(lec50 = log(ec))) |>
+      mutate(label = paste0("EC50 = ", ec))
+  }))
+) |>
+  mutate(
+    label = factor(label, levels = c(paste0("EC50 = ", ec50_curves), "no drug")),
+    model = "Figure 4: TIV model"
+  )
+
+ir_fig6 <- bind_rows(
+  solve_ir(ev_ir_14_nodrug) |> mutate(label = "no drug"),
+  bind_rows(lapply(ec50_curves, function(ec) {
+    solve_ir(ev_ir_14_drug, params = c(lec50 = log(ec))) |>
+      mutate(label = paste0("EC50 = ", ec))
+  }))
+) |>
+  mutate(
+    label = factor(label, levels = c(paste0("EC50 = ", ec50_curves), "no drug")),
+    model = "Figure 6: IR model"
+  )
+
+bind_rows(tiv_fig4, ir_fig6) |>
+  ggplot(aes(time, log10_virus, colour = label, linetype = label == "no drug")) +
+  geom_line(linewidth = 0.65) +
+  facet_wrap(~model, scales = "free_x") +
+  coord_cartesian(ylim = c(0, 10)) +
+  scale_linetype_manual(values = c("FALSE" = "solid", "TRUE" = "dashed"), guide = "none") +
+  labs(
+    x = "Time (days p.i.)",
+    y = "log10(V) (EID50/mL)",
+    colour = "Regimen (ng/mL)",
+    caption = "Replicates Figures 4A (left) and 6A (right) of Cao 2017."
+  )
+```
+
+```{r figures-4-6-check}
+check_46 <- bind_rows(
+  tiv_fig4 |>
+    group_by(model, label) |>
+    summarise(
+      peak_log10V = max(log10_virus),
+      t_clear_day = calc_duration(time, virus, t_cap = 25),
+      .groups = "drop"
+    ),
+  ir_fig6 |>
+    group_by(model, label) |>
+    summarise(
+      peak_log10V = max(log10_virus),
+      t_clear_day = calc_duration(time, virus, t_cap = 14),
+      .groups = "drop"
+    )
+)
+check_46 |>
+  dplyr::rename(
+    "Model" = model,
+    "Scenario" = label,
+    "Peak log10(V)" = peak_log10V,
+    "Clearance time (day, capped)" = t_clear_day
+  ) |>
+  knitr::kable(digits = 2, caption = "Summary of simulated viral peaks and clearance times for Figures 4 and 6.")
+
+# Pin key published benchmarks from Figures 4 and 6 (deterministic solves):
+tiv_nd_clear <- check_46$t_clear_day[check_46$model == "Figure 4: TIV model" & check_46$label == "no drug"]
+tiv_10_clear <- check_46$t_clear_day[check_46$model == "Figure 4: TIV model" & check_46$label == "EC50 = 10"]
+tiv_30_clear <- check_46$t_clear_day[check_46$model == "Figure 4: TIV model" & check_46$label == "EC50 = 30"]
+tiv_50_clear <- check_46$t_clear_day[check_46$model == "Figure 4: TIV model" & check_46$label == "EC50 = 50"]
+ir_nd_clear  <- check_46$t_clear_day[check_46$model == "Figure 6: IR model" & check_46$label == "no drug"]
+ir_10_clear  <- check_46$t_clear_day[check_46$model == "Figure 6: IR model" & check_46$label == "EC50 = 10"]
+ir_30_clear  <- check_46$t_clear_day[check_46$model == "Figure 6: IR model" & check_46$label == "EC50 = 30"]
+ir_nd_peak   <- check_46$peak_log10V[check_46$model == "Figure 6: IR model" & check_46$label == "no drug"]
+tiv_nd_peak  <- check_46$peak_log10V[check_46$model == "Figure 4: TIV model" & check_46$label == "no drug"]
+
+stopifnot(
+  abs(tiv_nd_peak - 9.1) < 0.15,
+  abs(tiv_nd_clear - 12.75) < 0.25,
+  abs(tiv_10_clear - 11.25) < 0.25,
+  abs(tiv_30_clear - 24.75) < 0.35,
+  tiv_50_clear >= 25,
+  abs(ir_nd_peak - 7.01) < 0.10,
+  abs(ir_nd_clear - 9.00) < 0.15,
+  abs(ir_10_clear - 5.85) < 0.15,
+  abs(ir_30_clear - 6.95) < 0.15
+)
+```
+
+## Infection-related quantities vs. drug efficacy (Figures 5 and 7)
+
+Figures 5 (TIV) and 7 (IR) evaluate normalised `AUC8`, normalised `AUC4`,
+normalised peak viral load (each divided by the untreated control value), and
+duration of infection (capped at 30 days) across 11 `EC50` levels from 10 to
+800 ng/mL. Truncated viral-load AUCs (`AUC4` and `AUC8`) are computed with
+`PKNCA`.
+
+```{r figures-5-7, fig.height = 6.5}
+ec50_grid <- c(10, 20, 30, 40, 50, 60, 70, 100, 150, 300, 800)
+
+ev_tiv_30_nd <- make_events(t_end = 30, dt = 0.05, dose_mg = 0)
+ev_tiv_30_tx <- make_events(t_end = 30, dt = 0.05, dose_mg = 75, t_start = 28 / 24)
+ev_ir_12_nd  <- make_events(t_end = 12, dt = 0.05, dose_mg = 0)
+ev_ir_12_tx  <- make_events(t_end = 12, dt = 0.05, dose_mg = 75, t_start = 28 / 24)
+
+summarise_efficacy <- function(solve_fn, ev_nd, ev_tx, model_name) {
+  sim_nd <- solve_fn(ev_nd) |> mutate(treatment = "no_drug")
+  sims_tx <- bind_rows(lapply(ec50_grid, function(ec) {
+    solve_fn(ev_tx, params = c(lec50 = log(ec))) |>
+      mutate(treatment = as.character(ec))
+  }))
+  all_sims <- bind_rows(sim_nd, sims_tx)
+  auc_df <- calc_viral_auc(all_sims)
+  pk_dur <- all_sims |>
+    group_by(treatment) |>
+    summarise(
+      peak = max(virus),
+      duration = calc_duration(time, virus, t_cap = 30),
+      .groups = "drop"
+    )
+  joined <- left_join(pk_dur, auc_df, by = "treatment")
+  nd_row <- joined |> filter(treatment == "no_drug")
+  joined |>
+    filter(treatment != "no_drug") |>
+    mutate(
+      ec50_num = as.numeric(treatment),
+      ec50 = factor(ec50_num, levels = ec50_grid),
+      model = model_name,
+      norm_AUC8 = AUC8 / nd_row$AUC8,
+      norm_AUC4 = AUC4 / nd_row$AUC4,
+      norm_peak = peak / nd_row$peak,
+      nodrug_duration = nd_row$duration
+    ) |>
+    arrange(ec50_num)
+}
+
+eff_tiv <- summarise_efficacy(solve_tiv, ev_tiv_30_nd, ev_tiv_30_tx, "Figure 5: TIV model")
+eff_ir  <- summarise_efficacy(solve_ir,  ev_ir_12_nd,  ev_ir_12_tx,  "Figure 7: IR model")
+eff_all <- bind_rows(eff_tiv, eff_ir)
+
+eff_long <- eff_all |>
+  select(
+    model, ec50,
+    `Normalised AUC8` = norm_AUC8,
+    `Normalised AUC4` = norm_AUC4,
+    `Normalised peak viral load` = norm_peak,
+    `Duration of infection (days)` = duration
+  ) |>
+  pivot_longer(-c(model, ec50), names_to = "metric", values_to = "value") |>
+  mutate(metric = factor(metric, levels = c(
+    "Normalised AUC8", "Normalised AUC4",
+    "Normalised peak viral load", "Duration of infection (days)"
+  )))
+
+ggplot(eff_long, aes(ec50, value)) +
+  geom_col(fill = "grey20") +
+  facet_grid(metric ~ model, scales = "free_y") +
+  labs(
+    x = "EC50 (ng/mL)",
+    y = NULL,
+    caption = "Replicates Figures 5 (left) and 7 (right) of Cao 2017."
+  ) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+# Verify core qualitative & quantitative findings of Figures 5 and 7:
+# 1) AUC8 increases monotonically with EC50 in BOTH models.
+# 2) In TIV, intermediate EC50 (40-150 ng/mL) causes chronic infection (>= 30 d).
+# 3) In IR, duration increases monotonically with EC50 and stays below no-drug (9 d),
+#    while normalised peak viral load stays flat (~0.536) across EC50 = 10-150 ng/mL
+#    and rises at EC50 = 800 ng/mL (~0.64).
+stopifnot(
+  all(diff(eff_tiv$norm_AUC8) > 0),
+  all(diff(eff_ir$norm_AUC8) > 0),
+  all(eff_tiv$duration[eff_tiv$ec50_num %in% c(40, 50, 60, 70, 100, 150)] == 30),
+  all(diff(eff_ir$duration) >= 0),
+  all(eff_ir$duration < eff_ir$nodrug_duration),
+  max(abs(eff_ir$norm_peak[eff_ir$ec50_num <= 150] - 0.536)) < 0.02,
+  eff_ir$norm_peak[eff_ir$ec50_num == 800] > 0.62
+)
+```
+
+## Varied treatment initiation time (Figures 8 and 9)
+
+Figures 8 (`EC50 = 20 ng/mL`, highly effective NAI) and 9 (`EC50 = 200 ng/mL`,
+less effective NAI) compare viral load trajectories and normalised `AUC8` when
+75 mg twice-daily oseltamivir is initiated at 12, 24, 36, 48, 72, or 96 h
+post-infection.
+
+```{r figures-8-9, fig.height = 6}
+start_hours <- c(12, 24, 36, 48, 72, 96)
+
+run_timing <- function(ec50_val, fig_label) {
+  tiv_nd <- solve_tiv(make_events(15, dt = 0.05, dose_mg = 0)) |>
+    mutate(treatment = "no drug", model = "TIV")
+  ir_nd  <- solve_ir(make_events(10, dt = 0.05, dose_mg = 0)) |>
+    mutate(treatment = "no drug", model = "IR")
+
+  tiv_tx <- bind_rows(lapply(start_hours, function(h) {
+    solve_tiv(make_events(15, dt = 0.05, dose_mg = 75, t_start = h / 24),
+              params = c(lec50 = log(ec50_val))) |>
+      mutate(treatment = paste0(h, " h p.i."), model = "TIV")
+  }))
+  ir_tx <- bind_rows(lapply(start_hours, function(h) {
+    solve_ir(make_events(10, dt = 0.05, dose_mg = 75, t_start = h / 24),
+             params = c(lec50 = log(ec50_val))) |>
+      mutate(treatment = paste0(h, " h p.i."), model = "IR")
+  }))
+
+  tiv_all <- bind_rows(tiv_nd, tiv_tx)
+  ir_all  <- bind_rows(ir_nd, ir_tx)
+
+  auc_tiv <- calc_viral_auc(tiv_all) |> mutate(model = "TIV")
+  auc_ir  <- calc_viral_auc(ir_all)  |> mutate(model = "IR")
+  auc_df <- bind_rows(auc_tiv, auc_ir) |>
+    group_by(model) |>
+    mutate(norm_AUC8 = AUC8 / AUC8[treatment == "no drug"]) |>
+    ungroup() |>
+    filter(treatment != "no drug") |>
+    mutate(
+      start_h_num = as.numeric(sub(" h p.i.", "", treatment)),
+      start_h = factor(start_h_num, levels = start_hours),
+      scenario = fig_label
+    ) |>
+    arrange(model, start_h_num)
+
+  list(
+    curves = bind_rows(tiv_all, ir_all) |> mutate(scenario = fig_label),
+    auc = auc_df
+  )
+}
+
+res_f8 <- run_timing(20,  "Figure 8: EC50 = 20 ng/mL")
+res_f9 <- run_timing(200, "Figure 9: EC50 = 200 ng/mL")
+
+auc_89 <- bind_rows(res_f8$auc, res_f9$auc)
+ggplot(auc_89, aes(start_h, norm_AUC8)) +
+  geom_col(fill = "grey20") +
+  facet_grid(scenario ~ model) +
+  labs(
+    x = "Time when treatment starts (h p.i.)",
+    y = "Normalised AUC8",
+    caption = "Replicates Figures 8C-D (top) and 9C-D (bottom) of Cao 2017."
+  )
+
+# Both models predict strictly increasing AUC8 with later treatment initiation
+# for both EC50 = 20 ng/mL and EC50 = 200 ng/mL (Figures 8C-D and 9C-D).
+for (sc in unique(auc_89$scenario)) {
+  for (md in c("TIV", "IR")) {
+    sub_df <- auc_89 |> filter(scenario == sc, model == md) |> arrange(start_h_num)
+    stopifnot(nrow(sub_df) == length(start_hours), all(diff(sub_df$norm_AUC8) > 0))
+  }
+}
+```
+
+# Assumptions and deviations
+
+* **Supplement MATLAB typo on `pB` (`20.8` vs. `2.08`).** Table 1 of Cao 2017
+  reports `pB = 2.08`, whereas line 8 of the IR MATLAB script in Supplementary
+  Material Section 3 prints `pB = 20.8`. With `pB = 20.8`, `exp(pB) = 1.08e9`
+  causes immediate numerical divergence at `t = 4 day` when plasma B cells
+  activate. Using Table 1's `pB = 2.08` reproduces Figures 3B, 6, 7, 8B/D,
+  9B/D, and S2 (untreated IR peak `log10(V) = 7.01`, clearance at `9.00 day`,
+  peak plasma B cells `~39`, peak `AS ~230 pg/mL`, peak `AL ~960 pg/mL`).
+  `Cao_2017_oseltamivir_ir_qsp` therefore encodes `p_b = 2.08`.
+* **Units of `pC` and `pB`.** Table 1 prints `7.2 d^-1` and `2.08 d^-1`, but
+  both appear as arguments of the exponential multiplication factors `exp(pC)`
+  and `exp(pB)` in Equations (10) and (12) and the supplementary MATLAB code,
+  and are therefore mathematically dimensionless. They are labelled `(unitless)`.
+* **Equation (15) exponent sign.** The printed text of Equation (15) omits the
+  minus sign in `exp(-ka*(t - t_admin))`. The authors' MATLAB code (Supplement
+  Sections 2-3) integrates the standard first-order absorption/elimination ODE
+  pair `dDe/dt = -ka*De`, `dD/dt = omega*ka*De - ke*D`. Both packaged models
+  follow the code using `depot` and `central` (amounts in mg) with
+  `Cc = omega_oc * central` (mg * 1/kL = ng/mL), which is algebraically
+  identical.
+* **Delay implementation in the IR model.** Equations (10) and (12) apply the
+  delays `tauC = 6 day` and `tauB = 4 day` to the delayed viral/naive-cell
+  stimulation terms entering `dE/dt` and `dP/dt`, whereas the supplementary
+  MATLAB loop integrates `E`, `P`, `AS`, and `AL` without input delay and shifts
+  the stored `E`, `AS`, and `AL` arrays forward by `tauC` and `tauB` before
+  entering `dI/dt` and `dV/dt`. Because those equations are linear
+  time-invariant ODEs initialized at zero, both formulations yield identical
+  viral and epithelial dynamics. Encoding Equations (10) and (12) directly via
+  `rxode2::delay()` with zero pre-infection stimulation (`t < tau`) also places
+  `cd8_effector`, `plasma_b`, `ab_short`, and `ab_long` directly on physical
+  time, matching Figure S2.
+* **Default `EC50` and viral-load label units.** `lec50` defaults to `log(30)`
+  ng/mL as in the authors' MATLAB scripts (varied across `10-800 ng/mL` in
+  Figures 4-9 via `params`). Viral load units (`EID50/mL`, denoted `[uV]` in
+  Table 1) are encoded as `U/mL` in parameter label unit slots with `EID50/mL`
+  stated in each label description.
+* **No variability or residual error.** Consistent with Cao 2017, both models
+  are deterministic typical-value QSP models with all parameters wrapped in
+  `fixed()` and no random effects or residual error block.
+* **Errata check.** As of 2026-12-25, no published erratum or corrigendum was
+  identified in the PMC record for `doi:10.3390/v9080197` (`PMC5580454`).

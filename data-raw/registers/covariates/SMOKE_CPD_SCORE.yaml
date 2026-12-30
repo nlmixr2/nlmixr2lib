@@ -1,0 +1,37 @@
+names:
+- SMOKE_CPD_SCORE
+type: categorical
+scope: general
+units: (score)
+description: 'Fagerstrom Test for Nicotine Dependence (FTND) item 4 -- "How many cigarettes
+  per day do you smoke?" -- carried as the instrument''s own published 0-3 ordinal
+  score. Canonical scoring, following the FTND and Ravva 2010 Methods: `0` = 10 or
+  fewer per day; `1` = 11-20; `2` = 21-30; `3` = 31 or more. Higher score means greater
+  nicotine dependence. Baseline-only, time-fixed per subject. Units: ordinal score
+  0-3.'
+reference_category: 0 (10 or fewer cigarettes per day).
+source_aliases:
+- alias: FSQ4
+  note: '`FSQ4` -- "Fagerstrom question 4"; the printed name in Ravva 2010 Table 1.
+    Same 0-3 orientation as the canonical, so no value transformation.'
+  from: bullet
+- alias: CPD
+  note: '`CPD`, `FTND_Q4` -- common alternate abbreviations.'
+  from: bullet
+example_models:
+- Ravva_2010_varenicline_car_w9_12.R
+- Ravva_2010_varenicline_nausea.R
+notes: 'Distinct from a raw cigarettes-per-day **count**: this is the FTND''s banded
+  0-3 score, not the underlying integer. A source paper reporting the untransformed
+  count should register a separate continuous canonical rather than coercing it into
+  these bands, since the band edges are not recoverable from the count in reverse.
+  Strongly collinear with `SMOKE_TTFC_SCORE`; papers that screen both typically retain
+  only one (Ravva 2010 Results: "Simultaneous inclusion of the correlated predictors
+  FSQ1, FSQ4, and CO in the model was avoided by selecting the FSQ1 variable as the
+  most relevant predictor of nicotine dependence", and the Discussion adds that time
+  to the first cigarette "was found to be more predictive of smoking cessation than
+  the number of cigarettes smoked per day"). First registered on 2026-08-31 alongside
+  the Ravva 2010 varenicline exposure-response extraction, as a documented-but-excluded
+  covariate.'
+gloss: canonical for the Fagerstrom cigarettes-per-day score
+section: Lifestyle / medical history

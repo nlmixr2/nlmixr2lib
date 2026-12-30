@@ -183,8 +183,8 @@ Jayanti_2026_pyrazinamide <- function() {
     # paper is explicit that "Ethnicity did not significantly affect the
     # CL/F and Vd/F of PZA".
     # ---------------------------------------------------------------
-    lclIndonesian <- log(3.18); label("Apparent oral clearance for a 45 kg lean-body-weight Indonesian patient without diabetes mellitus (L/h)")  # Jayanti 2026 Table 2 'CL/F Indonesian; = theta1' = 3.18 (RSE 4.7%; bootstrap median 3.18, 95% CI 2.9-3.5)
-    lclKorean     <- log(3.5);  label("Apparent oral clearance for a 45 kg lean-body-weight Korean patient who is not both diabetic and aged 60 years or older (L/h)")  # Jayanti 2026 Table 2 'CL/F Korean; = theta2' = 3.5 (RSE 4.5%; bootstrap median 3.5, 95% CI 3.2-3.8)
+    lcl_indonesian <- log(3.18); label("Apparent oral clearance for a 45 kg lean-body-weight Indonesian patient without diabetes mellitus (L/h)")  # Jayanti 2026 Table 2 'CL/F Indonesian; = theta1' = 3.18 (RSE 4.7%; bootstrap median 3.18, 95% CI 2.9-3.5)
+    lcl_korean     <- log(3.5);  label("Apparent oral clearance for a 45 kg lean-body-weight Korean patient who is not both diabetic and aged 60 years or older (L/h)")  # Jayanti 2026 Table 2 'CL/F Korean; = theta2' = 3.5 (RSE 4.5%; bootstrap median 3.5, 95% CI 3.2-3.8)
     lvc           <- log(52.8); label("Apparent volume of distribution for a 45 kg lean-body-weight patient (L)")  # Jayanti 2026 Table 2 'Vd/F (L) = theta5' = 52.8 (RSE 6.6%; bootstrap median 52.7, 95% CI 46.2-60.6)
     lka           <- log(2.0);  label("Absorption rate constant (1/h)")  # Jayanti 2026 Table 2 'Ka (h-1) = theta6' = 2.0 (RSE 15%; bootstrap median 2.05, 95% CI 1.3-2.6)
 
@@ -248,8 +248,8 @@ Jayanti_2026_pyrazinamide <- function() {
     # simulation at the Cholesky factorisation; omitting the eta is the
     # faithful encoding of a variance fixed to zero.
     # ---------------------------------------------------------------
-    etalclIndonesian ~ 0.205; label("IIV on apparent clearance, Indonesian patients (variance, log scale)")  # Jayanti 2026 Table 2 'omega^2; CL/F Indonesian (%)' = 20.5 -> 0.205
-    etalclKorean     ~ 0.05;  label("IIV on apparent clearance, Korean patients (variance, log scale)")      # Jayanti 2026 Table 2 'omega^2; CL/F Korean (%)' = 5 -> 0.05
+    etalcl_indonesian ~ 0.205; label("IIV on apparent clearance, Indonesian patients (variance, log scale)")  # Jayanti 2026 Table 2 'omega^2; CL/F Indonesian (%)' = 20.5 -> 0.205
+    etalcl_korean     ~ 0.05;  label("IIV on apparent clearance, Korean patients (variance, log scale)")      # Jayanti 2026 Table 2 'omega^2; CL/F Korean (%)' = 5 -> 0.05
     etalvc           ~ 0.236; label("IIV on apparent volume of distribution (variance, log scale)")          # Jayanti 2026 Table 2 'omega^2; Vd/F (%)' = 23.6 -> 0.236
 
     # Residual error. The final model is additive only, on the mg/L scale of
@@ -293,8 +293,8 @@ Jayanti_2026_pyrazinamide <- function() {
     # "3.5 L/h for younger Korean patients with DM"; an Indonesian diabetic
     # patient takes the 23% increase at any age.
     # ---------------------------------------------------------------
-    lclSel    <- lclIndonesian * isIndonesian + lclKorean * isKorean
-    etalclSel <- etalclIndonesian * isIndonesian + etalclKorean * isKorean
+    lclSel    <- lcl_indonesian * isIndonesian + lcl_korean * isKorean
+    etalclSel <- etalcl_indonesian * isIndonesian + etalcl_korean * isKorean
     diabCl    <- (1 + e_diab_cl * DIS_DIAB) * isIndonesian +
       (1 + e_age_ge60_diab_cl * oldDiab) * isKorean
 

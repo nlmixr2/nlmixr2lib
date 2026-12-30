@@ -1,0 +1,18 @@
+names:
+- prob_haqdi_response
+role: Probability (0..1) that a patient achieves a Health Assessment Questionnaire-Disability
+  Index response, defined in the founding source as an improvement from baseline in
+  HAQ-DI score of at least 0.25 (the minimal clinically important difference in psoriatic
+  arthritis).
+example_models:
+- Dumortier_2025_secukinumab_psa_w16_haqdi.R
+- Dumortier_2025_secukinumab_psa_w52_haqdi.R
+notes: A per-subject landmark probability in `[0, 1]`, evaluated once at a single
+  protocol visit from a scalar exposure metric; not a measured score. Follows the
+  `prob_<endpoint>` output shape. The founding models expose it with a small placeholder
+  additive residual so the nlmixr2 observation machinery accepts the model; the source
+  analysis maximises a Bernoulli likelihood. The responder threshold varies between
+  sources (0.22, 0.30 and 0.35 are also used in rheumatology); record the threshold
+  in the model description.
+gloss: canonical HAQ-DI responder probability output
+section: Paper-specific PD-endpoint output states

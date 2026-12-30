@@ -1,0 +1,30 @@
+names:
+- SPECIES_GOAT
+type: binary
+scope: general
+scope_qualifier: goats are a standard small-ruminant species in veterinary antiparasitic
+  pharmacokinetics and appear alongside sheep in most food-animal interspecies analyses.
+units: (binary)
+description: 1 = the subject is a domestic goat (*Capra hircus*); 0 = the subject
+  belongs to another species in the same model. Time-fixed per subject. A small-ruminant
+  member of the `SPECIES_<NAME>` one-hot family; see `SPECIES_RABBIT` for the family
+  conventions.
+reference_category: 0 (not a goat; in a model whose reference species is human, all
+  `SPECIES_*` indicators equal to 0 selects the human parameter set).
+source_aliases:
+- alias: SPECIES
+  note: '`SPECIES` (categorical column, level "goat") -- decomposed into a binary
+    indicator. Used in `Cheng_2026_levamisole_2cm.R` / `Cheng_2026_levamisole_mpbpk.R`.'
+  from: bullet
+example_models:
+- Cheng_2026_levamisole_2cm.R
+- Cheng_2026_levamisole_mpbpk.R
+notes: 'Distinct from `SPECIES_SHEEP` even though goats and sheep are both small ruminants
+  frequently studied in the same publication: Cheng 2026 estimated clearances that
+  differ by roughly a factor of three between them (0.38 versus 0.99 L/h/kg in the
+  joint 2CM), and goats were the one species whose oral bioavailability departed from
+  the otherwise consistent 50-80 percent cross-species range. Do not collapse the
+  two into a `SPECIES_RUMINANT` indicator.'
+gloss: canonical for domestic goat species indicator in cross-species / animal-to-human
+  translation models
+section: Occasion / period (IOV)

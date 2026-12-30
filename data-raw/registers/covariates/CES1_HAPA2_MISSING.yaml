@@ -1,0 +1,27 @@
+names:
+- CES1_HAPA2_MISSING
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator that a subject's *CES1A2* copy number (and hence *CES1*
+  diplotype) could not be determined. 1 = diplotype missing; 0 = diplotype measured.
+  Time-fixed per subject.
+reference_category: 0 (*CES1A2* copy number successfully measured). Mutually exclusive
+  with `CES1_HAPA2_HET = 1` and `CES1_HAPA2_HOM = 1`.
+source_aliases:
+- alias: NCOP
+  note: '`NCOP` sentinel value `999` -- used in `Lyauk_2016_methylphenidate.R` (`IF(NCOP.EQ.999)
+    CLNCOP = ( 1 + THETA(11))`). Convert on ingestion with `CES1_HAPA2_MISSING = as.integer(NCOP
+    == 999)`.'
+  from: bullet
+example_models: Lyauk_2016_methylphenidate.R
+notes: Member of the `<COV>_MISSING` family, used for the EXTRA / EST missing-not-at-random
+  method (see `SNP_CES1_RS71647871_MISSING` Notes). Unlike its two sibling missing-indicators
+  in the same model, this one covers only 0.8% of the founding cohort -- a **single**
+  subject -- yet carries a large (-53.5%) and nominally precise (RSE 9.0%) coefficient.
+  Read it as a nuisance parameter absorbing that one subject rather than as a transferable
+  effect, and do not carry the estimate across to another analysis; a source with
+  no ungenotyped subjects should omit the column entirely rather than set it to 0
+  for everyone, since `checkNamingRegisters()` gates registered-but-unused entries.
+gloss: canonical for the CES1A2 diplotype missing indicator
+section: COPD FEV1 meta-analysis columns

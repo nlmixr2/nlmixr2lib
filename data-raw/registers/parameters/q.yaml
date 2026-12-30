@@ -1,0 +1,6 @@
+names:
+- q
+type: bare-pk
+role: Inter-compartmental clearance between central and `peripheral1` (volume / time).
+gloss: canonical bare first inter-compartmental clearance
+section: Bare structural PK parameters

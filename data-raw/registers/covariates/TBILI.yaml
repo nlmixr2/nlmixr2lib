@@ -1,0 +1,40 @@
+names:
+- TBILI
+type: continuous
+scope: general
+units: umol/L
+description: 'Total serum bilirubin concentration. Units: SI; canonical as of 2026-06-19.
+  US-convention papers report in mg/dL; convert via `TBILI_umolL = TBILI_mgdL * 17.1`
+  on data ingestion. 1 mg/dL = 17.1 umol/L. Models calibrated to mg/dL must apply
+  an inline conversion in `model()` (e.g., `tbili_mgdL <- TBILI / 17.1 # SI umol/L
+  -> US-convention mg/dL`).'
+source_aliases:
+- alias: BIL
+  note: '`BIL` (legacy NONMEM short label for total bilirubin) -- used in `NA_NA_lidocaine.R`
+    (DDMODEL00000281; binarised at threshold 0.53 mg/dL with `BIL_HIGH = as.integer(BIL
+    > 0.53)`).'
+  from: bullet
+- alias: BILT
+  note: '`BILT` (Urien 2005 capecitabine paper''s NONMEM short label for "total bilirubin")
+    -- used in `Urien_2005_capecitabine.R` (umol/L, reference 8.8; power scaling on
+    the capecitabine non-transformation CL10 and on the 5''-DFUR -> 5-FU rate constant
+    K34).'
+  from: bullet
+- alias: TOTBLI
+  note: '`TOTBLI` (Yang 2026 voriconazole NONMEM `$INPUT` column for total bilirubin)
+    -- used in `Yang_2026_voriconazole.R` (umol/L, reference 6.5).'
+  from: bullet
+example_models:
+- Yamada_2025_zolbetuximab.R
+- NA_NA_lidocaine.R
+- Urien_2005_capecitabine.R
+- Cheng_2020_sirolimus.R
+- Michalickova_2020_riociguat.R
+- Toyoshima_2021_peficitinib_acr20.R
+- Ni_2010_flavopiridol.R
+- Yang_2026_voriconazole.R
+notes: 'Reference: used with power scaling `(TBILI / ref)^exponent`. Hepatic-function
+  marker. Unit varies by paper (US convention mg/dL, SI convention umol/L; 1 mg/dL
+  ~= 17.1 umol/L). The per-model `covariateData[[TBILI]]$units` field is load-bearing.'
+gloss: canonical for total bilirubin
+section: Renal-replacement-therapy (RRT) family -- section-header policy

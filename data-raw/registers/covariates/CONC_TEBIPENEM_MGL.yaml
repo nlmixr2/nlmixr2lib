@@ -1,0 +1,24 @@
+names:
+- CONC_TEBIPENEM_MGL
+type: continuous
+scope: specific
+units: mg/L
+description: 'Static (time-invariant) tebipenem concentration in the growth medium
+  of an in-vitro antibacterial concentration-response experiment, supplied as an exogenous
+  covariate that drives the inhibitory sigmoid Emax bacterial-kill effect. Distinct
+  from a state-derived plasma concentration (`Cc`) and from the `CP_<DRUG>` plasma-PD-driver
+  family: this is an applied experimental concentration in the in-vitro matrix.'
+source_aliases:
+- alias: tebipenem
+  note: Shrivastava 2025 writes `tebipenem` (Methods, Table 1).
+  from: header
+example_models:
+- Shrivastava_2025_tebipenem.R
+- Shrivastava_2025_tebipenem_sulbactam_durlobactam.R
+notes: 'Reference: enters the inhibitory sigmoid Emax function; set to 0 for drug-free
+  controls. Specific scope because the value is bound to tebipenem and to the in-vitro
+  assay design. Member of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL`
+  family.'
+gloss: canonical for static in-vitro tebipenem concentration driving an antibacterial
+  PD model
+section: Drug exposure metrics

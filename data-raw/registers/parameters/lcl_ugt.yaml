@@ -1,0 +1,14 @@
+names:
+- lcl_ugt
+type: log-transformed-pk
+role: UGT (uridine-diphosphate glucuronosyltransferase, typically UGT2B7) -mediated
+  metabolic clearance arm of a parent + metabolite popPK decomposition. Not autoinduced
+  by the drugs in the founding example (EFV does not induce UGT2B7 in Heathman 2024);
+  the arm is constant in time.
+example_models:
+- Heathman_2024_efavirenz.R
+- Levitt_2023_bilirubin.R
+notes: 'Founding example: `Heathman_2024_efavirenz.R` (parent CL-EFV,UGT = 0.0504
+  L/h; constant in time).'
+gloss: canonical log-transformed UGT-mediated clearance arm
+section: Log-transformed structural PK parameters

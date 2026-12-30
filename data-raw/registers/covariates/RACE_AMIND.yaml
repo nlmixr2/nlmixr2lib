@@ -1,0 +1,22 @@
+names:
+- RACE_AMIND
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject self-identifies as American Indian or Alaska Native (a North
+  American indigenous population), 0 = any other race. Used when a source retains
+  American Indian / Alaska Native as a standalone race subgroup with its own estimated
+  effect, distinct from the composite groupings that fold it in.
+reference_category: 0 (any other race; document the paper-specific reference composition
+  per-model in the covariate's notes -- FINEARTS-HF lumps all non-AmInd races with
+  White).
+example_models:
+- Eissing_2027_finerenone.R
+- Eissing_2027_finerenone_ntprobnp.R
+notes: '**DISTINCT** from `RACE_INDIAN` (South Asian Indian heritage) -- "Indian"
+  in a popPK cohort is a recurring source of confusion; this entry is the North American
+  indigenous population. Also distinct from the composites `RACE_ASIAN_AMIND_OTH`
+  / `RACE_ASIAN_AMIND_MULTI`, which fold American Indian / Alaska Native into a larger
+  group; use this bare canonical when the source keeps it standalone.'
+gloss: canonical for American Indian or Alaska Native race indicator
+section: Race / ethnicity

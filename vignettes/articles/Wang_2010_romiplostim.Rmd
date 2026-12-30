@@ -141,9 +141,9 @@ Per-term ODE units:
 | `kel * cfree * vc` (free-drug linear elim) | (1/h)*(ng/mL)*(L) = (1/h)*(ug) = ug/h |
 | `kint * complex * vc` (complex internalisation) | (1/h)*(ng/mL)*(L) = ug/h |
 | `kin = rbase / tplt` | (10^9/L)/(h) = 10^9/L/h |
-| `np_per_tp = 10 / tp` and `nplt_per_tplt = 10 / tplt` | 1/h |
+| `np_per_tp = 10 / t_precursor_lifespan` and `nplt_per_tplt = 10 / tplt` | 1/h |
 | `d/dt(precursor_i) = kin*(1+stim) - np_per_tp * precursor_i` | (10^9/L/h) - (1/h)*(10^9/L) = 10^9/L/h |
-| `precursor_i(0) = rbase * tp / (10 * tplt)` | (10^9/L)*(h)/(h) = 10^9/L |
+| `precursor_i(0) = rbase * t_precursor_lifespan / (10 * tplt)` | (10^9/L)*(h)/(h) = 10^9/L |
 | `plt_j(0) = rbase / 10` | 10^9/L |
 | `PLT = sum(plt_j)` | 10^9/L |
 
@@ -494,8 +494,8 @@ was written. If a correction is later issued, the model file's
   rather than collapsing it.
 * **Inter-compartmental rates carried directly.** Wang 2010 reports
   `kcp` and `kpc` as primary parameters rather than `Q` and `Vp`.
-  The packaged model preserves this parameterisation via `lkcp` and
-  `lkpc` (precedent: `Benkali_2010_tacrolimus.R`).
+  The packaged model preserves this parameterisation via `lk12` and
+  `lk21` (precedent: `Benkali_2010_tacrolimus.R`).
 * **`central` holds total drug `Atot = Ac + DR`.** Wang 2010 Eq 3 is
   written for free drug `Ac`; the packaged model tracks total drug
   in `central` (as is standard for QE-TMDD encoding in nlmixr2;

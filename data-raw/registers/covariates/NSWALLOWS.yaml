@@ -1,0 +1,27 @@
+names:
+- NSWALLOWS
+type: continuous
+scope: general
+units: (count)
+description: Number of swallows the subject performed after placing a sublingual dose,
+  recorded per dose. A surrogate for the fraction of the dose washed into the gastrointestinal
+  tract, where it undergoes first-pass metabolism, rather than absorbed across the
+  oral mucosa; used as a covariate on the bioavailability of the sublingual route.
+source_aliases:
+- alias: NOS
+  note: '`NOS` -- Gu 2023 Section 2.4, Table 1 ''Number of swallowing'', Table 4 ''The
+    effect of NOS on F'' and the supplementary control stream `TVSLDO=DOSE*(1+THETA(8)*(NOS-3))`;
+    same orientation as the canonical, no value transformation.'
+  from: bullet
+example_models:
+- Gu_2023_buprenorphine.R
+- Gu_2023_naloxone.R
+notes: 'Reference: Where a model centres the count, document the centring constant
+  per model. Reference values observed: 3 swallows in `Gu_2023_buprenorphine.R` (the
+  control-stream centring, not the cohort median of 2). Distinct from `NDOSEUNITS`
+  (how many dosage units make up a dose) and from the `FORM_*` family (which formulation).
+  Treated as continuous because the founding model enters it as a single linear slope;
+  the register''s count-decomposition policy applies to counts a paper has categorically
+  binned, not to a count entering a continuous functional form.'
+gloss: canonical for the number of swallows after a sublingual dose
+section: Formulation / assay / study

@@ -1,0 +1,23 @@
+names:
+- CYP2B6_SM
+type: binary
+scope: general
+units: (binary)
+description: '1 = subject is a CYP2B6 slow metabolizer defined by the combined 516G>T
+  (rs3745274) | 983T>C (rs28399499) SNP-vector phenotype assignment used in the African
+  paediatric antiretroviral literature: 516TT | 983TT (homozygous loss-of-function
+  at 516) or 516GT | 983TC (compound heterozygous loss-of-function at both); 0 = any
+  other phenotype (extensive, intermediate, or ultra-slow metabolizer; see paired
+  canonicals `CYP2B6_IM` and `CYP2B6_USM`). Time-fixed per subject (germline genotype-derived
+  phenotype). EM (516GG | 983TT) is the reference category when all three of `CYP2B6_IM`,
+  `CYP2B6_SM`, and `CYP2B6_USM` are 0.'
+reference_category: '0 (any non-SM phenotype: EM, IM, or USM).'
+example_models: Bienczak_2016_nevirapine.R
+notes: Sibling indicators `CYP2B6_IM` and `CYP2B6_USM` together encode the four-level
+  EM / IM / SM / USM phenotype with three binary columns (EM = all three zero). See
+  `CYP2B6_IM` Notes for the SNP-vector pooling rationale and the link back to the
+  dummy-coding pattern used elsewhere in the register. A source that pools SM and
+  USM into one "poor metabolizer" level uses `CYP2B6_PM` instead; the two encodings
+  must not be mixed in one model.
+gloss: canonical for CYP2B6 slow-metabolizer phenotype indicator
+section: Concomitant / prior medication

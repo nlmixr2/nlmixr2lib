@@ -1,0 +1,516 @@
+---
+title: "24-hour glucose and insulin in type 2 diabetes (Jauslin 2011)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{24-hour glucose and insulin in type 2 diabetes (Jauslin 2011)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Jauslin_2011_glucose_insulin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Jauslin_2011_glucose_insulin"))$description`
+* Article: <https://doi.org/10.1177/0091270010362536>
+
+Jauslin 2011 extends the integrated glucose-insulin (IGI) model of Silber
+2007 (intravenous glucose tolerance test) and Jauslin 2007 (oral glucose
+tolerance test) to 24-hour profiles after six meals and snacks. Three changes
+make the multiple-meal setting work: a first-order absorption model with one
+transit compartment replaces the one-equation-per-meal transit function, the
+incretin Emax function becomes a linear slope, and a nighttime surge-function
+modulator lowers baseline insulin secretion between about 9 p.m. and 5 a.m.
+All glucose and insulin disposition parameters are fixed to the Silber 2007
+values (converted to hours) because the study had no intravenous data.
+
+The model clock is the study clock: time zero is 6:30 a.m. (Table I footnote
+a), and the time of maximal modulation, 18.7 h, is therefore about 1:10 a.m.
+
+# Population
+
+Fifty-nine adults with type 2 diabetes (14 female, 45 male; 56 Caucasian and
+3 Maori) from a multicentre Hoffmann-La Roche study in Germany and New Zealand
+(Jauslin 2011 Methods, Subjects). Mean (SD) age 57 (7) years, weight 90 (12)
+kg, BMI 30 (3) kg/m^2, disease duration 7 (5) years, screening glucose 8.1
+(1.8) mmol/L and HbA1c 7.5% (1.0%). Patients were diet controlled or had a
+3-week washout of oral hypoglycaemics. After an overnight fast they received
+500-kcal meals (62.5 g carbohydrate) at nominal 8 a.m., 2 p.m. and 8 p.m. and
+100-kcal snacks (12.5 g carbohydrate) at 11 a.m., 5 p.m. and 11 p.m., with 38
+glucose and insulin samples over 24 hours.
+
+The external validation set (not used for estimation) was 18 placebo-treated
+type 2 diabetic patients given three meals of 90.7-92.7 g carbohydrate at 8
+a.m., 1 p.m. and 6 p.m. over 14 hours.
+
+The model has no covariates: glucose and insulin baselines (`GSS`, `ISS`) are
+population parameters with interindividual variability, which replaced the
+first-observation baseline covariates of the earlier models because subjects
+started at different clock times.
+
+# Source trace
+
+| Quantity | Model name | Value | Source |
+|---|---|---|---|
+| Steady-state glucose GSS | `lrbase_glucose` | 8.8 mmol/L, IIV 14% | Table I |
+| Central glucose volume VG | `lvg` | 9.33 L (fixed), IIV 30% (fixed) | Table I (Silber 2007) |
+| Peripheral glucose volume VP | `lvp` | 8.56 L (fixed), IIV 30% (fixed) | Table I (Silber 2007) |
+| Insulin-independent clearance CLG | `lclg` | 1.722 L/h (fixed), IIV 59% (fixed) | Table I (Silber 2007) |
+| Insulin-dependent clearance CLGI | `lclgi` | 0.0743 (L/h)/(pmol/L), IIV 48% | Table I |
+| Intercompartmental clearance Q | `lq` | 26.52 L/h (fixed), IIV 85% (fixed) | Table I (Silber 2007) |
+| Glucose effect-compartment rate kGE | `lke0_glucose` | 0.738 1/h, IIV 53% | Table I |
+| Glucose bioavailability BIOG | `lfdepot` | 77.6% | Table I |
+| Absorption rate constant ka | `lka` | 0.906 1/h, IIV 19% | Table I |
+| Incretin slope S_incr | `lsincr` | 0.0994 1/g (Table I prints 0.994), IIV 35% | Table I; see Errata |
+| Steady-state insulin ISS | `lrbase_insulin` | 60 pmol/L, IIV 49% | Table I |
+| Insulin volume VI | `lvi` | 6.09 L (fixed), IIV 41% (fixed) | Table I (Silber 2007) |
+| Insulin clearance CLI | `lcli` | 73.2 L/h (fixed), IIV 29% (fixed) | Table I (Silber 2007) |
+| Insulin effect-compartment rate kIE | `lke0_insulin` | 0.4638 1/h, IIV 45% | Table I |
+| Glucose power on secretion IPRG | `liprg` | 1.42 (fixed), IIV 35% (fixed) | Table I (Silber 2007) |
+| Modulation amplitude MA | `surge_amp` | -0.24 | Table I |
+| Modulation width MW | `lsurge_width` | 2.3 h | Table I |
+| Time of maximal modulation MTmax | `ltacro` | 18.7 h after 6:30 a.m. | Table I and footnote a |
+| Surge shape N | `surge_shape` | 4 (fixed) | Methods (Eq 2) and Results |
+| Correlations VG-Q, VG-VI, Q-VI | `etalvg + etalq + etalvi` block | -0.75, 0.71, -0.35 (fixed) | Table I (Silber 2007) |
+| Residual error glucose RESG | `expSd_Gc` | 0.107 (log scale) | Table I; Methods |
+| Residual error insulin RESI | `expSd_Ic` | 0.258 (log scale) | Table I; Methods |
+| Absorption depot and transit | `d/dt(depot)`, `d/dt(transit1)` | first order, shared ka | Appendix Eqs 1-2 |
+| Central and peripheral glucose | `d/dt(glucose)`, `d/dt(peripheral1)` | | Appendix Eqs 3-4 |
+| Endogenous glucose production | `gprod` | `GSS * (CLG + CLGI * ISS)` | Appendix Eq 5 |
+| Glucose effect compartment | `d/dt(effect_glucose)` | | Appendix Eq 6 |
+| Insulin and its secretion | `d/dt(insulin)`, `isec` | `ISS * CLI * (1 + M) * GCM * IABSG` | Appendix Eqs 7-11; Methods Eqs 2-3 |
+| Insulin effect compartment | `d/dt(effect_insulin)` | | Appendix Eq 12 |
+
+# Steady state and mass balance
+
+Without meals and without the modulator, production and elimination of
+glucose and insulin balance exactly at the baselines, so a fasting solve must
+stay at GSS and ISS. This is a deterministic check of the initial conditions
+and Appendix Eqs 5 and 9.
+
+```{r steady-state}
+mod <- readModelDb("Jauslin_2011_glucose_insulin")
+mod_typ <- rxode2::zeroRe(mod)
+
+# Observation records sit on an ODE state; dvid = 1 lets rxode2 return both
+# outputs (Gc and Ic) on every observation row.
+make_events <- function(meal_time, meal_amt, obs_time) {
+  ev <- rxode2::et(amt = meal_amt, time = meal_time, cmt = "depot") |>
+    rxode2::et(obs_time, cmt = "glucose") |>
+    as.data.frame()
+  ev$dvid <- 1L
+  ev
+}
+
+fast_ev <- rxode2::et(seq(0, 48, by = 1), cmt = "glucose") |> as.data.frame()
+fast_ev$dvid <- 1L
+fast <- rxode2::rxSolve(mod_typ |> rxode2::ini(surge_amp = 0), events = fast_ev,
+                        returnType = "data.frame")
+range(fast$Gc)
+range(fast$Ic)
+stopifnot(
+  max(abs(fast$Gc - 8.8)) < 1e-6,
+  max(abs(fast$Ic - 60)) < 1e-6
+)
+```
+
+The modulator alone, still fasting, lowers insulin each night and lets
+glucose drift up; both are back within about 1% of baseline by midday
+(30 h), and the pattern repeats on the second night.
+
+```{r fasting-modulator}
+fast_mod <- rxode2::rxSolve(mod_typ, events = fast_ev, returnType = "data.frame")
+fast_mod |>
+  dplyr::select(time, Gc, Ic) |>
+  dplyr::filter(time %in% c(0, 12, 18, 20, 24, 30, 42, 44, 48))
+```
+
+# Replicating Figure 5: typical profiles with and without the modulator
+
+Figure 5 of the paper shows population predictions for the 24-hour design,
+with the nighttime modulator (full lines) and without it (broken lines). The
+points below were read from the figure's vector paths by the maintainers; the
+full-line points lie on the half-hourly sampling grid from 8 a.m. to 11 p.m.
+and the two-hourly grid after it. Meals are placed at their nominal clock
+times (time zero = 6:30 a.m.).
+
+```{r fig5-data}
+fig5 <- tibble::tribble(
+  ~panel, ~line, ~clock_h, ~value,
+  "glucose", "with modulator", 6.5, 8.770,
+  "glucose", "with modulator", 8.0, 8.770,
+  "glucose", "with modulator", 8.5, 9.823,
+  "glucose", "with modulator", 9.0, 11.368,
+  "glucose", "with modulator", 10.0, 12.163,
+  "glucose", "with modulator", 10.5, 11.546,
+  "glucose", "with modulator", 11.0, 10.646,
+  "glucose", "with modulator", 11.5, 9.857,
+  "glucose", "with modulator", 12.0, 9.282,
+  "glucose", "with modulator", 12.5, 8.751,
+  "glucose", "with modulator", 13.0, 8.268,
+  "glucose", "with modulator", 13.5, 7.861,
+  "glucose", "with modulator", 14.0, 7.555,
+  "glucose", "with modulator", 14.5, 8.598,
+  "glucose", "with modulator", 15.0, 9.837,
+  "glucose", "with modulator", 15.5, 10.483,
+  "glucose", "with modulator", 16.0, 10.517,
+  "glucose", "with modulator", 16.5, 10.139,
+  "glucose", "with modulator", 17.0, 9.555,
+  "glucose", "with modulator", 17.5, 9.129,
+  "glucose", "with modulator", 18.0, 8.828,
+  "glucose", "with modulator", 18.5, 8.512,
+  "glucose", "with modulator", 19.0, 8.196,
+  "glucose", "with modulator", 19.5, 7.909,
+  "glucose", "with modulator", 20.0, 7.689,
+  "glucose", "with modulator", 20.5, 8.804,
+  "glucose", "with modulator", 21.0, 10.105,
+  "glucose", "with modulator", 21.5, 10.794,
+  "glucose", "with modulator", 22.0, 10.852,
+  "glucose", "with modulator", 22.5, 10.483,
+  "glucose", "with modulator", 23.0, 9.919,
+  "glucose", "with modulator", 25.0, 8.785,
+  "glucose", "with modulator", 27.0, 8.158,
+  "glucose", "with modulator", 29.0, 8.168,
+  "glucose", "with modulator", 31.0, 8.412,
+  "glucose", "with modulator", 7.0, 8.770,
+  "glucose", "with modulator", 7.5, 8.770,
+  "insulin", "with modulator", 6.5, 60.028,
+  "insulin", "with modulator", 8.0, 60.028,
+  "insulin", "with modulator", 8.5, 127.048,
+  "insulin", "with modulator", 9.0, 176.900,
+  "insulin", "with modulator", 9.5, 198.633,
+  "insulin", "with modulator", 10.0, 200.001,
+  "insulin", "with modulator", 10.5, 186.322,
+  "insulin", "with modulator", 11.0, 163.828,
+  "insulin", "with modulator", 11.5, 153.954,
+  "insulin", "with modulator", 12.0, 143.461,
+  "insulin", "with modulator", 12.5, 125.835,
+  "insulin", "with modulator", 13.0, 107.752,
+  "insulin", "with modulator", 13.5, 91.790,
+  "insulin", "with modulator", 14.0, 80.240,
+  "insulin", "with modulator", 14.5, 141.797,
+  "insulin", "with modulator", 15.0, 170.670,
+  "insulin", "with modulator", 15.5, 177.964,
+  "insulin", "with modulator", 16.0, 171.734,
+  "insulin", "with modulator", 16.5, 156.385,
+  "insulin", "with modulator", 17.0, 136.928,
+  "insulin", "with modulator", 17.5, 132.523,
+  "insulin", "with modulator", 18.0, 123.862,
+  "insulin", "with modulator", 18.5, 110.332,
+  "insulin", "with modulator", 19.0, 96.505,
+  "insulin", "with modulator", 19.5, 84.193,
+  "insulin", "with modulator", 20.0, 75.229,
+  "insulin", "with modulator", 20.5, 136.167,
+  "insulin", "with modulator", 21.0, 166.104,
+  "insulin", "with modulator", 21.5, 174.011,
+  "insulin", "with modulator", 22.0, 166.717,
+  "insulin", "with modulator", 22.5, 148.175,
+  "insulin", "with modulator", 25.0, 78.415,
+  "insulin", "with modulator", 27.0, 55.623,
+  "insulin", "with modulator", 29.0, 55.320,
+  "insulin", "with modulator", 31.0, 55.469,
+  "insulin", "with modulator", 7.0, 60.028,
+  "insulin", "with modulator", 7.5, 60.028,
+  "glucose", "without modulator", 23.0, 9.786,
+  "glucose", "without modulator", 24.0, 8.960,
+  "glucose", "without modulator", 25.0, 8.213,
+  "glucose", "without modulator", 26.0, 7.829,
+  "glucose", "without modulator", 27.0, 7.341,
+  "glucose", "without modulator", 29.0, 7.470,
+  "glucose", "without modulator", 31.0, 8.032,
+  "insulin", "without modulator", 23.0, 150.607,
+  "insulin", "without modulator", 24.0, 124.406,
+  "insulin", "without modulator", 25.0, 97.173,
+  "insulin", "without modulator", 26.0, 82.612,
+  "insulin", "without modulator", 27.0, 60.517,
+  "insulin", "without modulator", 29.0, 49.940
+)
+```
+
+```{r fig5-sim}
+meal_time <- c(1.5, 4.5, 7.5, 10.5, 13.5, 16.5)   # 8:00, 11:00, 14:00, 17:00, 20:00, 23:00
+meal_amt <- c(62.5, 12.5, 62.5, 12.5, 62.5, 12.5)  # g carbohydrate
+ev24 <- make_events(meal_time, meal_amt, seq(0, 25, by = 0.25))
+
+sim_on <- rxode2::rxSolve(mod_typ, events = ev24, returnType = "data.frame") |>
+  dplyr::mutate(line = "with modulator")
+sim_off <- rxode2::rxSolve(mod_typ |> rxode2::ini(surge_amp = 0), events = ev24,
+                           returnType = "data.frame") |>
+  dplyr::mutate(line = "without modulator")
+sim5 <- dplyr::bind_rows(sim_on, sim_off) |>
+  dplyr::mutate(clock_h = time + 6.5) |>
+  dplyr::select(line, clock_h, glucose = Gc, insulin = Ic) |>
+  tidyr::pivot_longer(c(glucose, insulin), names_to = "panel", values_to = "sim")
+
+ggplot(sim5, aes(clock_h, sim, linetype = line)) +
+  geom_line() +
+  geom_point(data = fig5, aes(clock_h, value, shape = line), inherit.aes = FALSE) +
+  facet_wrap(~panel, ncol = 1, scales = "free_y",
+             labeller = as_labeller(c(glucose = "Glucose (mmol/L)", insulin = "Insulin (pmol/L)"))) +
+  scale_x_continuous(breaks = seq(6, 30, by = 6), labels = c("6:00", "12:00", "18:00", "24:00", "6:00")) +
+  labs(x = "Clock time", y = NULL, linetype = "Simulated", shape = "Figure 5",
+       caption = "Replicates Figure 5 of Jauslin 2011. Lines: packaged model; points: read from the figure.") +
+  theme_bw()
+```
+
+The typical-value solve is deterministic, so the comparison can be tight. It
+is asserted on the centre and the 90th percentile of the per-point percent
+differences; the largest differences sit on the steep insulin up-slopes right
+after a meal, where a few minutes of timing moves the value a lot.
+
+```{r fig5-check}
+cmp5 <- fig5 |>
+  dplyr::rowwise() |>
+  dplyr::mutate(sim = {
+    s <- sim5[sim5$line == line & sim5$panel == panel, ]
+    stats::approx(s$clock_h, s$sim, clock_h)$y
+  }) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(pct_diff = 100 * (sim - value) / value)
+stopifnot(!anyNA(cmp5$sim), nrow(cmp5) == nrow(fig5))
+
+cmp5 |>
+  dplyr::group_by(panel, line) |>
+  dplyr::summarise(
+    n = dplyr::n(),
+    median_pct_diff = round(median(pct_diff), 1),
+    p90_abs_pct_diff = round(unname(quantile(abs(pct_diff), 0.9)), 1),
+    .groups = "drop"
+  ) |>
+  dplyr::rename("Panel" = panel, "Curve" = line, "Points" = n,
+                "Median % difference" = median_pct_diff,
+                "90th percentile |% difference|" = p90_abs_pct_diff) |>
+  knitr::kable()
+
+stopifnot(
+  abs(median(cmp5$pct_diff[cmp5$panel == "glucose"])) < 3,
+  abs(median(cmp5$pct_diff[cmp5$panel == "insulin"])) < 3,
+  quantile(abs(cmp5$pct_diff), 0.9) < 8
+)
+```
+
+The nighttime separation is the modulator's signature: at 3 a.m. and 5 a.m.
+the figure shows glucose about 0.7-0.8 mmol/L higher with the modulator than
+without it.
+
+```{r fig5-night}
+night <- cmp5 |>
+  dplyr::filter(panel == "glucose", clock_h %in% c(27, 29)) |>
+  dplyr::select(clock_h, line, figure = value, sim) |>
+  tidyr::pivot_wider(names_from = line, values_from = c(figure, sim)) |>
+  dplyr::mutate(
+    gap_figure = `figure_with modulator` - `figure_without modulator`,
+    gap_sim = `sim_with modulator` - `sim_without modulator`
+  )
+night |> dplyr::select(clock_h, gap_figure, gap_sim)
+stopifnot(nrow(night) == 2, all(abs(night$gap_sim - night$gap_figure) < 0.2))
+```
+
+# Baseline insulin secretion over the day (Figure 4)
+
+```{r fig4}
+tt <- seq(0, 30, by = 0.1)
+surge <- function(t, amp = -0.24, width = 2.3, tacro = 18.7, shape = 4) {
+  ts <- t - tacro
+  wrap <- ts >= -12
+  ts[wrap] <- ts[wrap] - 24 * floor((ts[wrap] + 12) / 24)
+  amp / ((abs(ts) / width)^shape + 1)
+}
+isec0 <- 60 * 73.2   # ISS * CLI, pmol/h
+fig4 <- data.frame(clock_h = tt + 6.5, isec = isec0 * (1 + surge(tt)))
+ggplot(fig4, aes(clock_h, isec)) +
+  geom_line() +
+  scale_x_continuous(breaks = seq(6, 36, by = 6),
+                     labels = c("6:00", "12:00", "18:00", "24:00", "6:00", "12:00")) +
+  labs(x = "Clock time", y = "Baseline insulin secretion (pmol/h)",
+       caption = "Shape of Figure 4 (modulator curve) of Jauslin 2011; see Errata for the level.") +
+  theme_bw()
+min(fig4$isec) / max(fig4$isec)
+stopifnot(abs(min(fig4$isec) / max(fig4$isec) - 0.76) < 0.005)
+```
+
+The modulator acts between about 9 p.m. and 5 a.m. and lowers baseline
+secretion by at most 24%, as the Results state.
+
+# Virtual cohort: 24-hour design
+
+A 200-subject simulation of the analysis design, summarised as the median and
+the 5th-95th percentiles, in the format of the visual predictive check of
+Figure 2 (which shows the base model without the modulator).
+
+```{r vpc}
+rxode2::rxSetSeed(20110201)
+n_sub <- 200
+ev_one <- make_events(meal_time, meal_amt, c(0, seq(0.5, 16, by = 0.5), seq(18, 24, by = 2)))
+ev_pop <- tidyr::crossing(id = seq_len(n_sub), ev_one) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+sim_pop <- rxode2::rxSolve(mod, events = ev_pop, returnType = "data.frame")
+
+vpc <- sim_pop |>
+  dplyr::select(id, time, glucose = Gc, insulin = Ic) |>
+  tidyr::pivot_longer(c(glucose, insulin), names_to = "panel", values_to = "value") |>
+  dplyr::group_by(panel, time) |>
+  dplyr::summarise(
+    p05 = quantile(value, 0.05), p50 = median(value), p95 = quantile(value, 0.95),
+    .groups = "drop"
+  )
+ggplot(vpc, aes(time + 6.5)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line(aes(y = p50)) +
+  facet_wrap(~panel, ncol = 1, scales = "free_y",
+             labeller = as_labeller(c(glucose = "Glucose (mmol/L)", insulin = "Insulin (pmol/L)"))) +
+  scale_x_continuous(breaks = seq(6, 30, by = 6), labels = c("6:00", "12:00", "18:00", "24:00", "6:00")) +
+  labs(x = "Clock time", y = NULL,
+       caption = "Median and 90% prediction interval, final model (compare Figure 2 of Jauslin 2011).") +
+  theme_bw()
+
+# The fasting baselines are log-normal around GSS and ISS, so the cohort
+# medians at time zero sit near the typical values.
+base <- sim_pop[sim_pop$time == 0, ]
+stopifnot(
+  abs(median(base$Gc) / 8.8 - 1) < 0.1,
+  abs(median(base$Ic) / 60 - 1) < 0.2
+)
+```
+
+# External validation design (Figure 7)
+
+The external validation study gave three meals of about 91.7 g carbohydrate
+at 8 a.m., 1 p.m. and 6 p.m. and followed patients for 14 hours. The paper
+applied the final model with all parameters fixed; the simulation below does
+the same for the typical subject and a 200-subject cohort.
+
+```{r fig7}
+ev7_one <- make_events(c(1.5, 6.5, 11.5), rep(91.7, 3), seq(1.5, 15.5, by = 0.25))
+ev7 <- tidyr::crossing(id = seq_len(n_sub), ev7_one) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+sim7 <- rxode2::rxSolve(mod, events = ev7, returnType = "data.frame")
+typ7 <- rxode2::rxSolve(mod_typ, events = ev7_one, returnType = "data.frame")
+sum7 <- sim7 |>
+  dplyr::select(id, time, glucose = Gc, insulin = Ic) |>
+  tidyr::pivot_longer(c(glucose, insulin), names_to = "panel", values_to = "value") |>
+  dplyr::group_by(panel, time) |>
+  dplyr::summarise(p05 = quantile(value, 0.05), p50 = median(value),
+                   p95 = quantile(value, 0.95), .groups = "drop")
+typ7_long <- typ7 |>
+  dplyr::select(time, glucose = Gc, insulin = Ic) |>
+  tidyr::pivot_longer(c(glucose, insulin), names_to = "panel", values_to = "value")
+ggplot(sum7, aes(time + 6.5)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line(aes(y = p50)) +
+  geom_line(data = typ7_long, aes(time + 6.5, value), linetype = 2) +
+  facet_wrap(~panel, ncol = 1, scales = "free_y",
+             labeller = as_labeller(c(glucose = "Glucose (mmol/L)", insulin = "Insulin (pmol/L)"))) +
+  labs(x = "Clock time (h)", y = NULL,
+       caption = "Median, 90% prediction interval and typical value (dashed); compare Figure 7 of Jauslin 2011.") +
+  theme_bw()
+```
+
+# PKNCA: post-meal glucose and insulin exposure
+
+The paper reports no NCA, so this section summarises the simulated excursions
+after the 8 a.m. breakfast (0-6 h after the meal) for the typical subject and
+the cohort, as a reference for users who compare a modified model.
+
+```{r pknca}
+bf <- sim_pop |>
+  dplyr::filter(time >= 1.5, time <= 7.5) |>
+  dplyr::mutate(tad = time - 1.5, treatment = "breakfast 62.5 g")
+conc_g <- PKNCA::PKNCAconc(bf |> dplyr::filter(!is.na(Gc)) |> dplyr::rename(Cc = Gc),
+                           Cc ~ tad | treatment + id)
+dose_g <- PKNCA::PKNCAdose(bf |> dplyr::filter(tad == 0) |> dplyr::mutate(amt = 62.5),
+                           amt ~ tad | treatment + id)
+iv <- data.frame(start = 0, end = 6, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+res_g <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_g, dose_g, intervals = iv))
+summary(res_g)
+```
+
+# Assumptions and deviations / Errata
+
+* **Incretin slope S_incr (decimal correction).** Table I prints
+  `S_incr = 0.994 /g`, and Appendix Eq 11 prints
+  `I_ABSG(t) = 1 + S_incr * G_T(t)`. Encoded literally, with the transit
+  amount `G_T` in grams, the typical 24-hour profile reaches an insulin peak of
+  about 1136 pmol/L against about 200 pmol/L in Figure 5B (5.7-fold), and
+  glucose falls below 4 mmol/L where Figure 5A never drops below 7.5 mmol/L
+  (computed in the chunk below). The model encodes `S_incr = 0.0994 /g` in the verbatim Eq
+  11, i.e. Table I's value read as a ten-fold decimal slip (for example a
+  NONMEM `9.94E-02` transcribed as 0.994); with it the typical solve reproduces
+  both curves of Figure 5 to within a few percent (see the Figure 5 section).
+  Two other readings that keep the printed 0.994 also reproduce Figure 5 and
+  were rejected: (i) `1 + S_incr * ka * G_T / V_G` (the absorption rate per
+  unit volume, matching the Table I legend 'absorption rate of glucose';
+  effective slope 0.0965 /g), which reproduces Figure 5 as closely but couples
+  the ka and V_G random effects into the incretin effect and changes the
+  printed equation; and (ii) `1 + S_incr * G_T / V_G` (effective slope 0.1065
+  /g), which fits Figure 5 slightly less well and also changes the printed
+  equation. Eq 11 and the unit '/g' are kept exactly, so the
+  only change is to the number. No erratum to the paper was found on the
+  PubMed record (checked 2026-12-24). Only the authors can say which reading
+  was fitted, and a query to them has been recorded.
+
+```{r errata-sincr}
+lit <- rxode2::rxSolve(mod_typ |> rxode2::ini(lsincr = log(0.994)), events = ev24,
+                       returnType = "data.frame")
+c(peak_insulin_literal = max(lit$Ic), peak_insulin_encoded = max(sim_on$Ic),
+  min_glucose_literal = min(lit$Gc), min_glucose_encoded = min(sim_on$Gc))
+stopifnot(
+  max(lit$Ic) > 4 * max(fig5$value[fig5$panel == "insulin"]),
+  min(lit$Gc) < 4
+)
+```
+* **Glucose amount units.** The paper doses the meal carbohydrate in grams
+  ('the glucose dose per meal was considered equal to its carbohydrate
+  content') and states that `G_C` is an amount whose concentration is in
+  mmol/L, but prints no gram-to-millimole conversion. The model keeps `depot`
+  and `transit1` in grams (so that S_incr is per gram, as Table I states) and
+  converts the absorbed flux into the central glucose amount in mmol with the
+  molar mass of glucose, 180.16 g/mol.
+* **Surge modulator on later nights.** Methods Eq 2 evaluates the surge at the
+  study clock time with a single peak at 18.7 h. The model uses that single-
+  peak distance before 6.7 h and, from 6.7 h on, wraps the distance from the
+  peak into a 24-hour cycle, so the dip recurs every night in simulations
+  longer than one day. The two forms are identical from time zero to 30.7 h
+  (the whole study) and the switch is continuous because the shape exponent is
+  even. The model's time zero must be 6:30 a.m.
+* **Modulator target.** Table I describes MA, MW and MTmax as modulating
+  'baseline insulin secretion', and Figure 4 plots the modulated baseline
+  secretion, so the modulator multiplies `ISS * CLI` in Eq 8. Glucose
+  production (Eq 5) stays at its fasting value.
+* **Figure 4 level.** The modulator curve in Figure 4 has a plateau of about
+  2870 pmol/h and a nadir of about 2190 pmol/h, read from the figure's vector
+  paths. The ratio (0.76) matches MA = -24%, but the plateau is not
+  `ISS * CLI` = 60 pmol/L x 73.2 L/h = 4392 pmol/h, which is what Eq 9 and
+  Table I give. The vignette plots the Eq 9 level; the source of the Figure 4
+  level could not be identified.
+* **Interindividual variability scale.** Table I IIV percentages are taken
+  as the standard deviation of the log-normal random effect, so the variance is
+  `(CV/100)^2`, the same convention used for the Silber 2007 values in the
+  Jauslin 2007 model. The VG / Q / VI correlations are encoded as covariances
+  (correlation x SD1 x SD2). MA carries no IIV in the final model (Table I), so the logit
+  transform the Methods describe for an inhibitory MA is not needed.
+* **Residual error.** The data were log-transformed and fitted with an
+  additive error (Methods), encoded as `lnorm()` with the Table I values as
+  log-scale standard deviations.
+* **Effect-compartment rates.** The Results say both equilibration rate
+  constants were 'approximately 40% lower than in the OGTT model'. Converted to
+  hours, the Jauslin 2007 values are 1.734 1/h (kGE) and 1.278 1/h (kIE), so
+  the Table I estimates are 57% and 64% lower, closer to '40% of'. The model
+  uses the Table I values.
+* **Meal times.** Figure 5 and the simulations use the nominal meal times.
+  Individual breakfast times ranged from 6:30 to 9:56 a.m. with later meals
+  shifted accordingly, and partly eaten meals were recorded as a reduced
+  carbohydrate amount; supply the actual times and amounts as dose records.
+* **Fixed parameters.** Every Table I value without an RSE is fixed to Silber
+  2007, as the Table I footnote states; these are wrapped in `fixed()`, as are
+  their IIVs and correlations. The shape exponent N = 4 was chosen from 2, 4
+  and 6 and is fixed.

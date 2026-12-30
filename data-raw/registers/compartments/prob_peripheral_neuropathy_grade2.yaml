@@ -1,0 +1,24 @@
+names:
+- prob_peripheral_neuropathy_grade2
+role: Probability (0..1) that a patient experiences a CTCAE grade >= 2 peripheral
+  neuropathy adverse event (investigator-reported terms such as peripheral sensory
+  or motor neuropathy, paresthesia, hypoesthesia, polyneuropathy, muscular weakness
+  and demyelinating polyneuropathy), in a static landmark exposure-safety logistic
+  model.
+example_models:
+- Suri_2019_brentuximab_pn.R
+- Biesdorf_2026_cofetuzumabPelidotin_neuropathy_grade2.R
+- Gupta_2017b_ixazomib_neuropathy_grade2.R
+- Passey_2023_tisotumabVedotin_neuropathy_grade2_adc_auc.R
+- Passey_2023_tisotumabVedotin_neuropathy_grade2_adc_cmax.R
+- Passey_2023_tisotumabVedotin_neuropathy_grade2_adc_cavg.R
+- Passey_2023_tisotumabVedotin_neuropathy_grade2_mmae_auc.R
+- Zuo_2024_enfortumab_pn_grade2_adc.R
+- Zuo_2024_enfortumab_pn_grade2_mmae.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. The
+  wider sibling of `prob_peripheral_neuropathy_grade3`, anticipated by name in that
+  entry: the grade threshold is part of the endpoint definition and the grade >= 2
+  endpoint sits at a materially higher event rate, so the two must not share a name.
+  Subset of `prob_teae_grade3` only for the grade >= 3 events it contains.'
+gloss: canonical moderate-or-worse peripheral-neuropathy probability output
+section: Paper-specific PD-endpoint output states

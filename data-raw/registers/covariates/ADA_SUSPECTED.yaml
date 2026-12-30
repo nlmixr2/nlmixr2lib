@@ -1,0 +1,30 @@
+names:
+- ADA_SUSPECTED
+type: binary
+scope: general
+units: (binary)
+description: '1 = the observation is coded as suspected immunogenicity, i.e. it meets
+  ANY of: (i) analytical confirmation of antidrug antibodies, or (ii) a PK-informed
+  criterion such as an unexplained fall in trough concentration beyond a stated threshold
+  relative to the previous stable level; 0 = neither criterion met. Time-varying (observation-level).'
+reference_category: 0 (no suspected immunogenicity).
+source_aliases:
+- alias: SUSP
+  note: '`SUSP` -- Vicente 2026 Methods 2.2 ("Individual concentration observations
+    were coded as SUSP-positive if they met any of the following criteria: (i) analytical
+    confirmation of ADAs or (ii) a decrease in Cmin of more than 33% compared with
+    the previous stable level"); used in `Vicente_2026_infliximab.R`.'
+  from: bullet
+example_models: Vicente_2026_infliximab.R
+notes: 'A SUPERSET of [[ADA_POS]]: every assay-positive observation is `ADA_SUSPECTED
+  = 1`, but so are observations with only the PK-informed criterion (Vicente 2026:
+  4 of 138 assayed samples ADA-positive vs 32 of 250 samples SUSP-positive). Do not
+  fill this column from assay results alone -- a model''s effect estimated on the
+  composite would then be applied to a narrower population -- and do not fill `ADA_POS`
+  from this composite. Because a concentration drop is part of the definition, the
+  effect is partly circular with the PK outcome; it is a surrogate for simulation
+  of observed scenarios, not a prospective predictor. The PK-criterion threshold (e.g.
+  > 33% Cmin drop) is source-specific; document it per model in `covariateData[[ADA_SUSPECTED]]$notes`.'
+gloss: canonical for suspected-immunogenicity composite indicator (assay-confirmed
+  ADA OR an unexplained trough drop)
+section: Concomitant / prior medication

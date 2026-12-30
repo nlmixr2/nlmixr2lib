@@ -130,7 +130,10 @@ Dimelow_2018_avibactam <- function() {
     # Celf is algebraic rather than a compartment because the effect-site
     # equilibration model was rejected (Sect. 3.3).
     Cc <- central / vc
-    Celf <- relf * Cc^pow_elf
+    # max(Cc, 0): past washout, integration noise can take the concentration
+    # slightly negative, where the non-integer partition power is NaN.
+    cc_pos <- max(Cc, 0)
+    Celf <- relf * cc_pos^pow_elf
 
     # The plasma proportional SD is itself a per-subject quantity (Table 1
     # reports a median RESMp with 45% CV), so the residual magnitude is scaled

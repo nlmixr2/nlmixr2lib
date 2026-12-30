@@ -105,14 +105,14 @@ scale. $g > 1$ means *less* than independent.
 | `led50_smv` | 30.5 mg/day | Table 2, ED50, Simvastatin (mg) [15 to 62.1] |
 | `led50_lov` | 82.8 mg/day | Table 2, ED50, Lovastatin (mg) [37.1 to 185] |
 | `led50_prv` | 97.3 mg/day | Table 2, ED50, Pravastatin (mg) [42.4 to 223] |
-| `ln_statin` (Hill coefficient, shared across statins) | 0.451 | Table 2, n statin [0.366 to 0.557] |
+| `lhill_statin` (Hill coefficient, shared across statins) | 0.451 | Table 2, n statin [0.366 to 0.557] |
 | `emax_ezt` | -19.6 % | Table 2, Emax,Ezetimibe (%) [-20.6 to -18.6] |
 | `led50_ezt` | 0.302 mg/day | Table 2, ED50,Ezetimibe (mg) [0.151 to 0.604] |
-| `ln_ezt` (ezetimibe Hill coefficient; held constant) | 1 | Table 2, n Ezetimibe (no CI); Results: "A Hill coefficient for ezetimibe could not be estimated and was fixed to 1." |
+| `lhill_ezt` (ezetimibe Hill coefficient; held constant) | 1 | Table 2, n Ezetimibe (no CI); Results: "A Hill coefficient for ezetimibe could not be estimated and was fixed to 1." |
 | `gamma_ezt` (statin x ezetimibe interaction; held constant) | 1 | Table 2, g Ezetimibe (no CI); Results: "not statistically significantly different from 1 and was, therefore, fixed to this pharmacological value" |
 | `emax_gem` | -34.8 % | Table 2, Emax,gemcabene (%) [-45 to -24.6] |
 | `led50_gem` | 314 mg/day | Table 2, ED50,gemcabene (mg) [220 to 448] |
-| `ln_gem` (gemcabene Hill coefficient) | 2.27 | Table 2, n gemcabene [1.19 to 4.34] |
+| `lhill_gem` (gemcabene Hill coefficient) | 2.27 | Table 2, n gemcabene [1.19 to 4.34] |
 | `gamma_gem` (statin x gemcabene interaction) | 1.69 | Table 2, g gemcabene [1.49 to 1.88]; Results also give 1.69 +/- 0.10 (mean +/- SE), p < 0.001 versus 1 |
 | Trial random-effect variance (nu^2, Eq 1) | not encoded | Results: "The variance of the trial-specific random effect was found to be not statistically significantly different from zero"; no numeric estimate published |
 | Residual variance (sigma^2, Eq 1) | `addSd` held at 0 | Eq 1 declares eps ~ N(0, sigma^2); **no numeric value for sigma is published anywhere in the paper** |

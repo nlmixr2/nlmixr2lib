@@ -380,7 +380,7 @@ sim_nca_trip <- sim_trip |>
   dplyr::filter(!is.na(Cc)) |>
   dplyr::transmute(id = 1L, time = time, Cc = Cc, treatment = "trip_3.75mg_sc")
 
-# Guarantee a time = 0 row (pre-dose Cc = base_trip = 0.0107 ng/mL).
+# Guarantee a time = 0 row (pre-dose Cc = rbase_trip = 0.0107 ng/mL).
 sim_nca_trip <- dplyr::bind_rows(
   sim_nca_trip,
   sim_nca_trip |> dplyr::distinct(id, treatment) |>

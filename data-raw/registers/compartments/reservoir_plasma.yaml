@@ -1,0 +1,11 @@
+names:
+- reservoir_plasma
+role: 'Plasma sub-compartment of the closed-loop blood reservoir of an *ex vivo* bench
+  circuit. Stands in for the patient in a bench experiment: the circuit draws from
+  it and returns to it, and it is the phase the ex vivo assay samples.'
+example_models: McKnite_2026_midazolam_crrt.R
+notes: Not the same concept as `plasma` (the central plasma compartment of the Cao
+  2013 mPBPK family) -- `reservoir_plasma` is an *apparatus* volume with no physiology
+  behind it. Pairs with [[reservoir_rbc]].
+gloss: canonical ex vivo circuit blood-reservoir plasma compartment
+section: Extracorporeal circuit compartments (`circuit_*` / `reservoir_*` namespace)

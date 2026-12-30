@@ -84,7 +84,7 @@ Cao_2017_dha_ring_early <- function() {
     # reproduced for typical-value simulation; nlmixr2lib does not refit.
     # =====================================================================
 
-    lambda <- fixed(6.2504)
+    k_stress_accumulation <- fixed(6.2504)
     label("Stress accumulation rate lambda (1/h)")
     # Cao 2017 Table 1, Early ring stage: lambda = 6.2504 /h
     # (SE 0.5745; model-based 95% CI 5.1243-7.3765). The half-life of the
@@ -120,7 +120,7 @@ Cao_2017_dha_ring_early <- function() {
     # estimates in Table S1 in the supplemental material" -- the stage-
     # pooled mean of the four individually-estimated gamma values.
 
-    Cstar <- fixed(0.1)
+    cstar <- fixed(0.1)
     label("Drug-concentration threshold for stress accumulation C* (nM)")
     # Cao 2017 Fig 6 legend: "The modulatory variable S is assumed to
     # follow equation 6 only when DHA concentration, C, is >= 0.1 nM
@@ -190,12 +190,12 @@ Cao_2017_dha_ring_early <- function() {
     #    when drug falls below C*. The (1 - above_thresh) factor pivots
     #    the branch via a 0/1 indicator evaluated at solver time.
     # =====================================================================
-    above_thresh <- (central > Cstar)
+    above_thresh <- (central > cstar)
     # Stress reset only kicks in while drug is below C* AND stress is
     # itself still > 1e-9 (the same numerical-noise floor used on central).
     # Stops the decay once stress is essentially zero so subnormal
     # arithmetic does not contaminate downstream Hill / parasite terms.
-    d/dt(stress) <- above_thresh * (lambda * (1 - stress)) +
+    d/dt(stress) <- above_thresh * (k_stress_accumulation * (1 - stress)) +
                     (1 - above_thresh) * (-kreset * stress) *
                       (stress > 1e-9)
     stress(0) <- 0

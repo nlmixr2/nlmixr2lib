@@ -1,0 +1,24 @@
+names:
+- FORM_CBG_OIL
+type: binary
+scope: specific
+units: (binary)
+description: 1 = oral cannabigerol (CBG) administered as the sesame oil formulation
+  (200 mg/mL CBG in sesame oil); 0 = oral CBG administered as the micellar formulation
+  (200 mg/mL micellar suspension, particle size 39.8 nm; reference) or intravenous
+  administration (where depot absorption parameters do not act). Per-occasion / per-dose
+  indicator.
+reference_category: 0 (oral micellar CBG formulation, coded `A` in Serrano-Rodriguez
+  2025 Methods; oil formulation coded `B`).
+source_aliases:
+- alias: formulation
+  note: '`formulation` (`A` = micellar reference, `B` = oil formulation) -- used in
+    `SerranoRodriguez_2025_cannabigerol_horse.R` (Serrano-Rodriguez 2025 Methods,
+    Table 1, and Supplementary Table 1 `Covka_formulation` / `Covgamma_formulation`).'
+  from: bullet
+example_models: SerranoRodriguez_2025_cannabigerol_horse.R
+notes: Follows the auto-approved `FORM_<drug>_<formulation>` canonical family. Both
+  oral formulations had the same bioavailability (`F = 0.28`), so `FORM_CBG_OIL` modifies
+  only the Weibull absorption rate-scaling and shape parameters (`ra` and `gam1`).
+gloss: canonical for the cannabigerol sesame oil oral formulation indicator
+section: Formulation / assay / study

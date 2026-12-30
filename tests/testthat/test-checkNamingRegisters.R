@@ -171,6 +171,39 @@ test_that("checkNamingRegisters does not flag legitimate register patterns", {
   )
 })
 
+test_that("checkNamingRegisters reports a parameter canonical that abbreviates a place", {
+  # Registering an abbreviation would otherwise admit it to every model,
+  # because the model check never reports a registered name.
+  tmp <- withr::local_tempdir()
+  dir.create(file.path(tmp, "inst", "references"), recursive = TRUE)
+  dir.create(file.path(tmp, "inst", "modeldb"), recursive = TRUE)
+  writeLines("vbc <- qgut + v_blood + lvp2", file.path(tmp, "inst", "modeldb", "Real_2020_drug.R"))
+  entry <- function(name, ...) {
+    c(
+      paste0("### ", name, " (**a parameter**)"),
+      "- **Type:** paper-named-param",
+      "- **Example models:** `Real_2020_drug.R`.",
+      ...,
+      ""
+    )
+  }
+  writeLines(
+    c(
+      "## Section one",
+      "",
+      entry("vbc"),
+      entry("qgut", "- **Short name kept:** not the blood flow of the gut."),
+      entry("v_blood"),
+      entry("lvp2")
+    ),
+    file.path(tmp, "inst", "references", "parameter-names.md")
+  )
+  issues <- checkNamingRegisters(tmp)
+  expect_identical(issues$check, "abbreviated-name")
+  expect_identical(issues$name, "vbc")
+  expect_match(issues$detail, "v_blood or v_brain", fixed = TRUE)
+})
+
 test_that("checkNamingRegisters enforces the covariate ALL-CAPS convention", {
   # The `## Case convention` section of covariate-columns.md used to name its
   # exceptions in a hand-maintained sentence. It said there were two

@@ -1,0 +1,10 @@
+names:
+- vmax_exp_inf
+type: bare-pk
+role: 'Bare (natural-scale) form of `lvmax_exp_inf`: the value a time-varying Michaelis-Menten
+  Vmax approaches as t -> infinity, `vmax(t) = vmax_exp_inf + (vmax - vmax_exp_inf)
+  * exp(-vmax_exp_kdes * t)` (same units as `vmax`).'
+example_models: Theodore_2026_10E8iMab_plwoh.R
+notes: Bare counterpart of `lvmax_exp_inf`; see that entry for the functional form.
+gloss: canonical bare asymptote of a time-varying Michaelis-Menten Vmax
+section: Bare structural PK parameters

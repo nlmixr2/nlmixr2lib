@@ -1,0 +1,52 @@
+names:
+- CONC_VANCOMYCIN_MGL
+type: continuous
+scope: specific
+units: mg/L
+description: 'Unbound vancomycin concentration driving a bacterial-kill PD effect
+  and, where the model carries one, an adaptive-resistance transition. Supplied as
+  an exogenous covariate rather than derived from a PK state. Distinct from a state-derived
+  plasma concentration (`Cc`) and from the `CP_<DRUG>` plasma-PD-driver family: this
+  is an applied or externally-predicted concentration presented to an in-vitro-derived
+  PD model.'
+source_aliases:
+- alias: CONC_VAN_MGL
+  note: '`CONC_VAN_MGL` -- former canonical name, renamed to the spelled-out drug
+    token to match `CONMED_VANCOMYCIN`.'
+  from: bullet
+- alias: Conc
+  note: '`Conc` -- used in `Olivo_2025_vancomycin_invitro.R` (Olivo 2025 Supplementary
+    Equations S4-S5, adaptive-resistance activation).'
+  from: bullet
+- alias: C
+  note: '`C` -- used in `Olivo_2025_vancomycin_invitro.R` (Olivo 2025 Equation 3,
+    sigmoidal Emax kill term; Figure 1 legend defines it as "the unbound drug concentration
+    in interstitial compartment").'
+  from: bullet
+example_models:
+- Olivo_2025_vancomycin_invitro.R
+- Tsuji_2011_vancomycin_HAMRSA7_low.R
+- Tsuji_2011_vancomycin_HAMRSA7_high.R
+- Tsuji_2011_vancomycin_HAMRSA9_low.R
+- Tsuji_2011_vancomycin_HAMRSA9_high.R
+- Tsuji_2011_vancomycin_CAMRSA26_low.R
+- Tsuji_2011_vancomycin_CAMRSA26_high.R
+- Tsuji_2011_vancomycin_CAMRSA20_low.R
+- Tsuji_2011_vancomycin_CAMRSA20_high.R
+notes: 'Reference: enters the sigmoidal kill function and the adaptive-resistance
+  activation rate `kon * CONC_VANCOMYCIN_MGL`; set to 0 for the untreated growth control.
+  Specific scope because the value is bound to vancomycin and to a PD model parameterised
+  on unbound concentration. In the protein-free (Brain Heart Infusion) broth of the
+  Tsuji 2011 time-kill assay the total applied concentration is effectively the unbound
+  concentration. Member of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL`
+  family (siblings `CONC_RIFAMPICIN_MGL`, `CONC_ISONIAZID_MGL`, `CONC_ETHAMBUTOL_MGL`,
+  `CONC_IMIPENEM_MGL`, `CONC_TOB_MGL`). This member is exercised both statically and
+  time-varying: the family is explicitly for "exogenous static or time-varying drug
+  concentrations", and Olivo 2025 uses the same PD block in both modes -- static for
+  the time-kill fit, time-varying when driven by tissue concentration-time profiles
+  from a PK-Sim PBPK model that is not itself reproduced in the library. Because the
+  driver is unbound, a caller supplying a total plasma concentration must apply the
+  fraction unbound before passing it in.'
+gloss: canonical for unbound vancomycin concentration driving an antibacterial PD
+  model
+section: Drug exposure metrics

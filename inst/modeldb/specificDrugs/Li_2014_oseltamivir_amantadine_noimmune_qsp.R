@@ -128,13 +128,13 @@ Li_2014_oseltamivir_amantadine_noimmune_qsp <- function() {
     # ==================================================================
     lbeta <- log(4.74e-6)
     label("Epithelial cell infection rate constant, K11 (1/(TCID50/mL)/h)") # Table S2: K11 = 4.74*10-6 (-IM)
-    lk_eclipse <- log(0.11661)
+    lktr_eclipse <- log(0.11661)
     label("Eclipse-phase transition rate constant to virus-producing cells, K13 (1/h)") # Table S2: K13 = 0.11661 (-IM)
     ldelta <- log(0.35438)
     label("Death rate constant of virus-producing cells, K14 (1/h)") # Table S2: K14 = 0.35438 (-IM)
     lp_virus <- log(0.000933)
     label("Virus release rate per virus-producing cell, K16 ((TCID50/mL)/cell/h)") # Table S2: K16 = 0.000933 (-IM)
-    lc_virus <- log(0.31658)
+    lkel_virus <- log(0.31658)
     label("Free-virus elimination rate constant, K18 (1/h)") # Table S2: K18 = 0.31658 (-IM)
 
     target0 <- fixed(4e8)
@@ -164,10 +164,10 @@ Li_2014_oseltamivir_amantadine_noimmune_qsp <- function() {
     ic50_oselcarb <- exp(lic50_oselcarb)
     ic50_amantadine <- exp(lic50_amantadine)
     beta <- exp(lbeta)
-    k_eclipse <- exp(lk_eclipse)
+    ktr_eclipse <- exp(lktr_eclipse)
     delta <- exp(ldelta)
     p_virus <- exp(lp_virus)
-    c_virus <- exp(lc_virus)
+    kel_virus <- exp(lkel_virus)
 
     # ------------------------------------------------------------------
     # PK modules -- Table S1. The OP to OC conversion carries no
@@ -194,9 +194,9 @@ Li_2014_oseltamivir_amantadine_noimmune_qsp <- function() {
     # Virus life-cycle module -- Table S1 (model without immune systems).
     # ------------------------------------------------------------------
     d/dt(target) <- -beta * virus * target
-    d/dt(eclipse) <- beta * virus * target - inh_replication * k_eclipse * eclipse
-    d/dt(infected) <- inh_replication * k_eclipse * eclipse - delta * infected
-    d/dt(virus) <- inh_release * p_virus * infected - c_virus * virus
+    d/dt(eclipse) <- beta * virus * target - inh_replication * ktr_eclipse * eclipse
+    d/dt(infected) <- inh_replication * ktr_eclipse * eclipse - delta * infected
+    d/dt(virus) <- inh_release * p_virus * infected - kel_virus * virus
 
     target(0) <- target0
     virus(0) <- virus0

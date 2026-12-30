@@ -1,0 +1,7 @@
+names:
+- a_rapidly_perfused
+role: Lumped rapidly perfused tissues compartment for highly perfused organs not modelled
+  individually.
+example_models: Zurlinden_2016_paracetamol.R
+gloss: canonical PBPK rapidly-perfused tissue compartment
+section: PBPK organ-amount compartments (a_<organ> namespace)

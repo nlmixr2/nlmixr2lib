@@ -69,7 +69,7 @@ table below collects them in one place.
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `lcl_nonren` (CL non-renal, 70 kg) | log(24.0) L/h | Table 2 |
+| `lcl_nonrenal` (CL non-renal, 70 kg) | log(24.0) L/h | Table 2 |
 | `lcl_renal` (CL renal, 70 kg, RF = 1) | log(29.8) L/h | Table 2 |
 | `lvc` (V1, 70 kg) | log(268) L | Table 2 |
 | `lvp` (V2, 70 kg) | log(186) L | Table 2 |

@@ -1,0 +1,17 @@
+names:
+- easi
+role: Eczema Area and Severity Index (EASI) score on its 0-72 clinical scale, as a
+  model output. In the founding model it is an algebraic output, the back-transform
+  `max(easi_tukey, 1)^(1 / 0.4) - 1` of the fitted transformed score, floored at 0.
+source_aliases:
+- alias: EASI
+  note: '`EASI` -- Briggs 2023 notation.'
+  from: header
+example_models: Briggs_2023_dupilumab_easi.R
+notes: The atopic-dermatitis sibling of `pasi`, spelled the same lowercase way. **Distinct
+  from the covariate `SCORE_EASI`**, which is a baseline EASI value supplied as an
+  input column, and from `prob_easi75`, a responder probability. A model that fits
+  the change from baseline should register a companion `easicfb`, as `das28` and `das28cfb`
+  are separated.
+gloss: canonical absolute EASI score output
+section: Atopic dermatitis scores (EASI, IGA)

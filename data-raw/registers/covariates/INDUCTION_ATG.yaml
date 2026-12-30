@@ -1,0 +1,27 @@
+names:
+- INDUCTION_ATG
+- INDUCTION_ALEMTUZUMAB
+- INDUCTION_OTHER
+- INDUCTION_NONE
+type: binary
+scope: general
+units: (binary)
+description: Mutually exclusive binary indicators for the induction immunosuppression
+  given at solid-organ transplantation. `INDUCTION_ATG` = 1 for anti-thymocyte globulin,
+  `INDUCTION_ALEMTUZUMAB` = 1 for alemtuzumab, `INDUCTION_OTHER` = 1 for any other
+  induction agent, `INDUCTION_NONE` = 1 for no induction. All four are 0 for the reference,
+  an interleukin-2-receptor antagonist (basiliximab or daclizumab). Time-fixed per
+  recipient.
+reference_category: 0 for all four indicators = basiliximab or daclizumab induction
+  (39.4% of the founding cohort).
+example_models: Kosinski_2023_kidneyTransplant_egfr.R
+notes: 'Kidney-transplant induction is the founding use, but the set fits any solid-organ
+  transplant; a paper whose reference level is not an IL-2-receptor antagonist should
+  say so in `covariateData[[...]]$notes` or register its own set. Distinct from the
+  `HCT_TCD_*` set (graft T-cell-depletion modality in haematopoietic cell transplantation),
+  from `CONMED_ANTILYMPHOCYTE` (antilymphocyte drug exposure at any time) and from
+  `TRTPH_INDUCTION` (an induction treatment PHASE of a drug regimen). Missing induction
+  information (41% in Kosinski 2023, handled there as a zero covariate term) is not
+  registered as a level: such a subject sits at the reference.'
+gloss: canonical for the solid-organ-transplant induction-agent set
+section: Surgical history / disease state

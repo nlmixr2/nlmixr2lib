@@ -1,0 +1,17 @@
+names:
+- CIRCUIT_SIZE_CHILD
+type: binary
+scope: general
+units: (binary)
+description: Binary indicator that the extracorporeal circuit (cardiopulmonary bypass,
+  ECMO or CRRT) is sized for a child (e.g., Terumo RX15 oxygenator, 1.5 m^2 surface
+  area). 1 = child circuit size; 0 = other circuit size. Mutually exclusive with `CIRCUIT_SIZE_NEONATE`
+  and `CIRCUIT_SIZE_INFANT`; setting all three to 0 selects the adult circuit size
+  reference. Time-fixed per circuit run.
+reference_category: 0 (non-child circuit; adult circuit when `CIRCUIT_SIZE_NEONATE`,
+  `CIRCUIT_SIZE_INFANT` and `CIRCUIT_SIZE_CHILD` are all 0).
+example_models: OHanlon_2024_cefazolin_vancomycin_cpbdevice.R
+notes: Ratified by the maintainers 2026-12-19 under the modality-neutral `CIRCUIT_`
+  prefix. Selects the `child` age-band stratum level in `parameter-names.md`.
+gloss: canonical for child extracorporeal circuit size indicator
+section: Surgical history / disease state

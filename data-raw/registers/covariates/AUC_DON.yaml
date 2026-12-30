@@ -1,0 +1,25 @@
+names:
+- AUC_DON
+type: continuous
+scope: specific
+units: mg*day/L
+description: 'Time-varying donanemab serum AUC over the 4-week Q4W dosing interval
+  at steady state, used as the driver of the linear stimulation term on the amyloid
+  plaque elimination rate Kout in the van Maanen 2025 amyloid plaque turnover model
+  (paper Eq 6: `Stim_DON = slope_don * (AUC_DON / MW_DON)`). The van Maanen 2025 analysis
+  derives donanemab AUC from the Lowe 2021 phase 1b SAD/MAD popPK data (Table S1).
+  Units: Same unit convention as `AUC_ADU` (see notes there). Document per-model via
+  `covariateData[[AUC_DON]]$units`.'
+source_aliases:
+- alias: AUC_mAb
+  note: '`AUC_mAb` (for donanemab) -- printed name in van Maanen 2025 Eq 6 and Figure
+    1.'
+  from: bullet
+example_models: vanMaanen_2025_amyloid.R
+notes: 'Reference: set to 0 in periods where donanemab is not administered. Reference
+  regimen (Table S3): TRAILBLAZER-ALZ 1/2/4 titration to 1400 mg IV Q4W after 3 loading
+  doses of 10 mg/kg IV Q4W. Specific scope. Sibling anti-A-beta mAb AUC canonicals
+  `AUC_ADU`, `AUC_GAN`, `AUC_LEC` follow the same convention.'
+gloss: canonical for donanemab serum AUC over the 4-week dosing interval at steady
+  state
+section: Drug exposure metrics

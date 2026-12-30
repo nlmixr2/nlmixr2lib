@@ -1,0 +1,22 @@
+names:
+- oversedation
+role: Binary observation of oversedation in a sedated or analgesed child -- 1 when
+  the COMFORT-Behavior (COMFORT-B) score is below 11, 0 otherwise -- used as the categorical
+  observation variable of a logistic PD model, `oversedation ~ c(p0_oversedation)`,
+  whose probability of oversedation is `prob_oversedation`.
+source_aliases:
+- alias: DV
+  note: '`DV` -- Valkenburg 2020 Supplement 2 control stream (`IF (DV.EQ.1) Y = POS`);
+    ''oversedation (COMFORT-B score <11)'' in the text, the cut-off proposed by Ista
+    et al. 2005.'
+  from: header
+example_models: Valkenburg_2020_morphine.R
+notes: '**rxode2 category 1 is no oversedation (DV 0) and category 2 is oversedation
+  (DV 1)**, so the listed probability is `p0_oversedation = 1 - prob_oversedation`;
+  a dataset coding oversedation as 1 must add 1 before fitting. The definition is
+  scale-specific: a different instrument or cut-off (for example a State Behavioral
+  Scale or a COMFORT-B threshold other than 11) describes a different endpoint. Distinct
+  from `moaas` (an ordinal sedation score in adults) and from `prob_somnolence` (an
+  investigator-reported adverse-event term).'
+gloss: canonical binary oversedation observation, COMFORT-B score below 11
+section: Paper-specific PD-endpoint output states

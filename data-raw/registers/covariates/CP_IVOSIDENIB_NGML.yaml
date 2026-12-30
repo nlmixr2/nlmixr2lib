@@ -1,0 +1,22 @@
+names:
+- CP_IVOSIDENIB_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous plasma concentration of ivosidenib (AG-120, an inhibitor
+  of mutant isocitrate dehydrogenase 1) at the time of each PD observation, supplied
+  directly as a time-varying covariate column rather than computed from a coupled
+  PK model. Used in concentration-QTc models where the ECG endpoint is paired with
+  a time-matched plasma sample.
+example_models:
+- Jiang_2021_ivosidenib_QTcF.R
+- Jiang_2021_ivosidenib.R
+notes: 'Reference: enters as the linear term `slope * CP_IVOSIDENIB_NGML` of a direct-effect
+  DeltaQTcF model whose slope is reported in ms per ng/mL, so no in-model unit rescaling
+  is required. Set to 0 before the first dose. Reference values observed: geometric-mean
+  Cmax 6551 ng/mL at 500 mg once daily (Jiang 2021 Results ''QTc analysis''). Specific
+  scope; plasma matrix, total (bound plus unbound) concentration. Follows the drug-specific
+  `CP_<drug>_<units>` pattern set out in the `CP_MGL` entry.'
+gloss: canonical for instantaneous ivosidenib plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

@@ -169,10 +169,10 @@ Hu_2026_pemetrexed_osimertinib_mouse_qsp <- function() {
     lgamma_osimertinib          <- fixed(log(2));     label("Hill coefficient on the osimertinib EGFR-inhibition term; log-transformed (unitless)")      # Table S19 gamma_osi = 2 (Assumed Value)
 
     # --- Tumour-growth-inhibition module (Hu 2026 Equations (10)-(17); Table S19 "TGI Module") ---
-    ltumorExpGrowth           <- log(0.1032);  label("Simeoni exponential-phase tumour growth rate lambda0; log-transformed (1/day)")            # Table S19 Lambda_0 = 0.1032 1/day (Curve Fitting, Figure 8E)
-    ltumorLinGrowth           <- log(51.08);   label("Simeoni linear-phase tumour growth rate lambda1; log-transformed (mm^3/day)")               # Table S19 Lambda_1 = 51.08 mm3/day (Curve Fitting, Figure 8E)
-    ldamageRate               <- log(0.016);   label("Natural proliferating-to-damaged transition rate k1; log-transformed (1/day)")             # Table S19 k1 = 0.016 1/day (Curve Fitting)
-    ldamageTransit            <- log(0.0045);  label("Natural damaged-cell transit / apoptosis rate k2; log-transformed (1/day)")                # Table S19 k2 = 0.0045 1/day (Curve Fitting)
+    ltumor_exp_growth           <- log(0.1032);  label("Simeoni exponential-phase tumour growth rate lambda0; log-transformed (1/day)")            # Table S19 Lambda_0 = 0.1032 1/day (Curve Fitting, Figure 8E)
+    ltumor_lin_growth           <- log(51.08);   label("Simeoni linear-phase tumour growth rate lambda1; log-transformed (mm^3/day)")               # Table S19 Lambda_1 = 51.08 mm3/day (Curve Fitting, Figure 8E)
+    ldamage_rate               <- log(0.016);   label("Natural proliferating-to-damaged transition rate k1; log-transformed (1/day)")             # Table S19 k1 = 0.016 1/day (Curve Fitting)
+    ldamage_transit            <- log(0.0045);  label("Natural damaged-cell transit / apoptosis rate k2; log-transformed (1/day)")                # Table S19 k2 = 0.0045 1/day (Curve Fitting)
     lemax_folate              <- log(49.5);    label("Maximum fractional increase in k1 from folate depletion; log-transformed (unitless)")      # Table S19 Emax_folate = 49.5 (IVIVE)
     lec50_folate              <- fixed(log(0.5));  label("EC50 of the folate-depletion effect on k1; fraction below baseline; log-transformed (fraction)") # Table S19 EC50_folate = 0.5 (Assumed Value)
     lkbim                     <- fixed(log(211));  label("Maximum fractional increase in k2 from EGFR depletion; Bim surrogate; log-transformed (unitless)") # Table S19 k_bim = 211 (Literature, doi:10.1158/1535-7163.MCT-16-0142 f_kill)
@@ -204,10 +204,10 @@ Hu_2026_pemetrexed_osimertinib_mouse_qsp <- function() {
     etalimax_osimertinib           ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
     etalec50_osimertinib           ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
     etalgamma_osimertinib          ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
-    etaltumorExpGrowth             ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
-    etaltumorLinGrowth             ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
-    etaldamageRate                 ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
-    etaldamageTransit              ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
+    etaltumor_exp_growth             ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
+    etaltumor_lin_growth             ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
+    etaldamage_rate                 ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
+    etaldamage_transit              ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
     etalemax_folate                ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
     etalec50_folate                ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
     etalkbim                       ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal (two-point BIM-deletion mixture applied on top; see vignette)
@@ -250,10 +250,10 @@ Hu_2026_pemetrexed_osimertinib_mouse_qsp <- function() {
     ec50_osimertinib           <- exp(lec50_osimertinib           + etalec50_osimertinib)
     gamma_osimertinib          <- exp(lgamma_osimertinib          + etalgamma_osimertinib)
 
-    tumorExpGrowth           <- exp(ltumorExpGrowth           + etaltumorExpGrowth)
-    tumorLinGrowth           <- exp(ltumorLinGrowth           + etaltumorLinGrowth)
-    damageRate               <- exp(ldamageRate               + etaldamageRate)
-    damageTransit            <- exp(ldamageTransit            + etaldamageTransit)
+    tumorExpGrowth           <- exp(ltumor_exp_growth           + etaltumor_exp_growth)
+    tumorLinGrowth           <- exp(ltumor_lin_growth           + etaltumor_lin_growth)
+    damageRate               <- exp(ldamage_rate               + etaldamage_rate)
+    damageTransit            <- exp(ldamage_transit            + etaldamage_transit)
     emax_folate              <- exp(lemax_folate              + etalemax_folate)
     ec50_folate              <- exp(lec50_folate              + etalec50_folate)
     kbim                     <- exp(lkbim                     + etalkbim)

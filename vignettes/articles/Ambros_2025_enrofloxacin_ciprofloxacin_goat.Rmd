@@ -1,0 +1,462 @@
+---
+title: "Enrofloxacin and ciprofloxacin in pregnant goats (Ambros 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Enrofloxacin and ciprofloxacin in pregnant goats (Ambros 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Ambros_2025_enrofloxacin_ciprofloxacin_goat"))$reference`
+* Article: [Vet Sci 12(6):588](https://doi.org/10.3390/vetsci12060588)
+
+Ambros and colleagues gave single 7.5 mg/kg doses of enrofloxacin (ENR)
+intravenously (IV) and intramuscularly (IM) to five pregnant goats in a
+two-period crossover, measured ENR and its active metabolite ciprofloxacin
+(CIP) in plasma over 24 h, and fitted both analytes simultaneously with a
+parent-metabolite nonlinear mixed-effects model in Monolix 2024R1. The final
+model was then used in Simulx to simulate four daily-dosing regimens (7.5 and
+10 mg/kg/day, IV and IM, for four days) and derive probability-of-target-
+attainment cut-offs against coagulase-negative staphylococci.
+
+Structure (Figure 1, Methods Eqs. 1-5 and the supplementary MLXTRAN code):
+
+* ENR: two compartments with a depot for the IM dose (first-order absorption,
+  bioavailability F). Only the unbound fraction `fu` of central ENR, estimated
+  as a model parameter, is cleared (`Cl`), distributes to the peripheral
+  compartment (`Q`) and is converted to CIP.
+* CIP: formed by a saturable Michaelis-Menten process driven by the unbound
+  ENR concentration, and eliminated from a single compartment that shares the
+  ENR central volume `Vc` (`Clm`).
+* Proportional residual error on each analyte; exponential between-animal
+  variability; no covariates retained (body weight, age and number of births
+  were screened).
+
+All parameters are per kilogram of body weight, so doses are entered in mg/kg
+and concentrations come out in mg/L.
+
+```{r load-model}
+mod <- rxode2::rxode(readModelDb("Ambros_2025_enrofloxacin_ciprofloxacin_goat"))
+mod_typ <- rxode2::zeroRe(mod)
+```
+
+# Population
+
+Five clinically healthy pregnant goats in their first or second pregnancy,
+each carrying twin fetuses, aged 2-3 years, mean body weight 46.50 +/- 2.29 kg
+(Methods 2.1). The PK doses were given on days 89-91 and 99-101 of gestation,
+three goats receiving IV first and two IM first, with a ten-day washout
+(Methods 2.2). Plasma was sampled 18 times after IV and 16 times after IM
+dosing, from 5 min to 24 h. The same goats were given a further 7.5 mg/kg IV
+dose at caesarean section (days 145-147, 56.13 +/- 6.99 kg), which gave
+fetal/maternal plasma concentration ratios of 0.56 +/- 0.04 for ENR and
+0.03 +/- 0.01 for CIP 15 min after dosing (Results 3.2). Those fetal
+concentrations were not part of the PK model, so the packaged model has no
+fetal compartment.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| ODE structure | depot, central, peripheral1 (ENR); central_cipro (CIP) | Methods Eqs. 1-4; supplement MLXTRAN `EQUATION:` block |
+| Unbound-drug terms, Km scaled by Vc | `vmax * cu / (km + cu)`, `cu = fu * central / vc` | supplement MLXTRAN `ddt_A2`, `ddt_A3`, `ddt_A4` |
+| Concentrations | `Cc = central / vc`, `Cc_cipro = central_cipro / vc` | Methods 2.6 ("A2/Vc and A4/Vc") |
+| Residual error | proportional on each analyte | Methods Eq. 5 |
+| Between-animal variability | exponential, omega^2 = log(1 + CV^2) | Methods Eq. 6; Table 1 'IIV (CV %)' |
+| `lfdepot` (F) | 0.80 | Table 1 |
+| `lka` | 0.25 1/h | Table 1 |
+| `lfu` | 0.39 | Table 1 |
+| `lcl` | 0.81 L/h/kg | Table 1 |
+| `lvc` | 0.65 L/kg, no IIV | Table 1 |
+| `lq` | 0.28 L/h/kg, no IIV | Table 1 |
+| `lvp` | 2.83 L/kg | Table 1 |
+| `lcl_cipro` (Clm) | 4.56 L/h/kg | Table 1 |
+| `lvmax` | 4.61 | Table 1 |
+| `lkm` | 0.86 mg/L | Table 1 |
+| IIV CV% (F, Ka, fu, Cl, Vp, Clm, Vmax, Km) | 9.97, 25.81, 11.67, 16.28, 45.79, 25.18, 1.65, 13.06 | Table 1 |
+| `propSd` (ENR) | 0.37 | Table 1, residual error model |
+| `propSd_cipro` (CIP) | 0.18 | Table 1, residual error model |
+
+# Typical-value profiles and Figure 2
+
+Observations are requested with `dvid = 1`, so rxode2 returns both
+concentrations (`Cc`, `Cc_cipro`) at every observation time.
+
+```{r helpers}
+make_events <- function(n, route, dose, addl = 0L, tmax = 24, dt = 0.05,
+                        id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  dose_rows <- data.frame(
+    id = ids, time = 0, amt = dose, evid = 1L,
+    cmt = ifelse(route == "IV", "central", "depot"),
+    ii = if (addl > 0L) 24 else 0, addl = addl, dvid = NA_integer_
+  )
+  obs_rows <- tidyr::crossing(id = ids, time = seq(0, tmax, by = dt)) |>
+    mutate(amt = NA_real_, evid = 0L, cmt = NA_character_, ii = 0, addl = 0L,
+           dvid = 1L) |>
+    as.data.frame()
+  bind_rows(dose_rows, obs_rows) |> arrange(id, time, desc(evid))
+}
+
+typ <- bind_rows(
+  rxode2::rxSolve(mod_typ, make_events(1, "IV", 7.5, dt = 0.01),
+                  returnType = "data.frame") |> mutate(route = "IV"),
+  rxode2::rxSolve(mod_typ, make_events(1, "IM", 7.5, dt = 0.01),
+                  returnType = "data.frame") |> mutate(route = "IM")
+)
+```
+
+Figure 2B and 2D are prediction-distribution plots whose medians can be read
+by eye: an IM ENR peak of about 2 mg/L near 2.5 h, a CIP peak of about
+0.8 mg/L within the first hour after IV dosing, and a CIP peak of about
+0.45 mg/L near 2.5 h after IM dosing. Because the typical-value solve is
+deterministic these are checked directly.
+
+```{r typical-peaks}
+peaks <- typ |>
+  group_by(route) |>
+  summarise(
+    enr_cmax = max(Cc), enr_tmax = time[which.max(Cc)],
+    cip_cmax = max(Cc_cipro), cip_tmax = time[which.max(Cc_cipro)],
+    .groups = "drop"
+  )
+knitr::kable(peaks, digits = 3)
+
+stopifnot(
+  with(peaks[peaks$route == "IM", ], enr_cmax > 1.6 && enr_cmax < 2.4),
+  with(peaks[peaks$route == "IM", ], enr_tmax > 1.5 && enr_tmax < 3.5),
+  with(peaks[peaks$route == "IV", ], cip_cmax > 0.65 && cip_cmax < 0.95),
+  with(peaks[peaks$route == "IV", ], cip_tmax < 1.5),
+  with(peaks[peaks$route == "IM", ], cip_cmax > 0.35 && cip_cmax < 0.55)
+)
+```
+
+A stochastic cohort of 200 animals per route reproduces the prediction
+distributions of Figure 2B/2D (the 5th-95th percentile band is shown).
+
+```{r cohort-single}
+rxode2::rxSetSeed(20250588)
+ev_single <- bind_rows(
+  make_events(200, "IV", 7.5) |> mutate(route = "IV"),
+  make_events(200, "IM", 7.5, id_offset = 200L) |> mutate(route = "IM")
+)
+sim_single <- rxode2::rxSolve(
+  mod, events = ev_single, keep = "route", returnType = "data.frame"
+)
+```
+
+```{r fig2, fig.cap = "Replicates Figure 2B/2D of Ambros 2025: median (line) and 5th-95th percentile (band) of simulated plasma ENR and CIP after 7.5 mg/kg IV or IM."}
+sim_single |>
+  select(id, time, route, ENR = Cc, CIP = Cc_cipro) |>
+  pivot_longer(c(ENR, CIP), names_to = "analyte", values_to = "conc") |>
+  group_by(route, analyte, time) |>
+  summarise(
+    p05 = quantile(conc, 0.05), p50 = median(conc), p95 = quantile(conc, 0.95),
+    .groups = "drop"
+  ) |>
+  mutate(
+    route = factor(route, c("IV", "IM")),
+    analyte = factor(analyte, c("ENR", "CIP"))
+  ) |>
+  ggplot(aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "steelblue", alpha = 0.3) +
+  geom_line(colour = "steelblue4") +
+  facet_wrap(analyte ~ route, scales = "free_y", nrow = 1) +
+  labs(x = "Time (h)", y = "Plasma concentration (mg/L)")
+```
+
+# Secondary parameters (Table 1)
+
+The authors' code defines `Vss = Vc + Vp` and the "terminal half-life" as
+`0.693 * Vss / Cl`; the latter is a formula the code tabulates, not the slope
+of the terminal phase. For the typical animal these are:
+
+```{r secondary}
+ip <- rxode2::rxode(readModelDb("Ambros_2025_enrofloxacin_ciprofloxacin_goat"))$theta
+vss <- exp(ip[["lvc"]]) + exp(ip[["lvp"]])
+hl <- 0.693 * vss / exp(ip[["lcl"]])
+knitr::kable(data.frame(
+  Quantity = c("Vss (L/kg)", "t1/2e = 0.693 Vss / Cl (h)"),
+  `Typical value` = c(vss, hl),
+  `Table 1 IV / IM` = c("3.65 / 4.45", "3.15 / 3.07"),
+  check.names = FALSE
+), digits = 2)
+```
+
+The tabulated means (over five animals' empirical Bayes estimates) differ from
+the typical value through the 46% CV on Vp, so they agree to within the
+expected spread.
+
+# PKNCA validation (single dose)
+
+Non-compartmental analysis of the 200-animal-per-route cohort over the 24 h
+sampling window, grouped by route and analyte.
+
+```{r pknca-single}
+conc_single <- bind_rows(
+  sim_single |> transmute(id, time, route, analyte = "ENR", conc = Cc),
+  sim_single |> transmute(id, time, route, analyte = "CIP", conc = Cc_cipro)
+) |>
+  filter(!is.na(conc)) |>
+  mutate(treatment = paste(analyte, route))
+
+dose_single <- ev_single |>
+  filter(evid == 1L) |>
+  select(id, time, amt, route) |>
+  tidyr::crossing(analyte = c("ENR", "CIP")) |>
+  mutate(treatment = paste(analyte, route))
+
+nca_single <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc_single, conc ~ time | treatment + id,
+                     concu = "mg/L", timeu = "h"),
+    PKNCA::PKNCAdose(dose_single, amt ~ time | treatment + id,
+                     doseu = "mg/kg"),
+    intervals = data.frame(
+      start = 0, end = 24, cmax = TRUE, tmax = TRUE, auclast = TRUE
+    )
+  )
+)
+nca_single_df <- as.data.frame(nca_single$result)
+```
+
+## Comparison against the published values
+
+Table 1 gives AUC for each analyte and route (means over the five goats), and
+the Discussion gives the mean IM ENR Cmax (2.28 +/- 0.58 mg/L). The simulated
+column is the cohort median.
+
+```{r nca-comparison}
+reference <- data.frame(
+  treatment = c("ENR IV", "ENR IM", "CIP IV", "CIP IM"),
+  auclast = c(21.02, 14.10, 3.95, 5.80),
+  cmax = c(NA, 2.28, NA, NA)
+)
+tbl_nca <- nlmixr2lib::ncaComparisonTable(
+  nca_single_df |> select(treatment, PPTESTCD, PPORRES),
+  reference,
+  by = "treatment",
+  params = c("cmax", "auclast"),
+  units = c(cmax = "mg/L", auclast = "h*mg/L")
+)
+knitr::kable(tbl_nca, digits = 2)
+```
+
+```{r nca-comparison-footnote, echo = FALSE, results = "asis"}
+fn <- attr(tbl_nca, "footnote")
+if (!is.null(fn)) cat("\n", fn, "\n", sep = "")
+```
+
+```{r metabolite-ratio}
+mr <- nca_single_df |>
+  filter(PPTESTCD == "auclast") |>
+  separate(treatment, c("analyte", "route"), sep = " ") |>
+  select(id, analyte, route, PPORRES) |>
+  pivot_wider(names_from = analyte, values_from = PPORRES) |>
+  group_by(route) |>
+  summarise(median_MR = median(CIP / ENR), .groups = "drop")
+knitr::kable(mr, digits = 2)
+
+auc_med <- nca_single_df |>
+  filter(PPTESTCD == "auclast") |>
+  group_by(treatment) |>
+  summarise(m = median(PPORRES), .groups = "drop")
+stopifnot(
+  # Linear ENR elimination: the IV median ENR AUC is Dose / (fu * Cl) up to
+  # the 24 h truncation; a mis-transcribed fu, Cl or dose moves it by >20%.
+  abs(auc_med$m[auc_med$treatment == "ENR IV"] / 21.02 - 1) < 0.20,
+  abs(auc_med$m[auc_med$treatment == "CIP IV"] / 3.95 - 1) < 0.30,
+  abs(mr$median_MR[mr$route == "IV"] - 0.20) < 0.06
+)
+```
+
+IV ENR AUC, IV and IM CIP AUC, the IM ENR Cmax (within the reported
+standard deviation) and the IV metabolite ratio (0.20) are reproduced. The IM ENR AUC is about 20-25% above the Table 1 mean, so the
+simulated IM metabolite ratio (about 0.3) is below the published 0.47. With
+linear ENR elimination the IM/IV AUC ratio is the bioavailability, 0.80 in
+Table 1, whereas the Table 1 AUCs give 14.10 / 21.02 = 0.67. The published
+F therefore does not reproduce the published IM AUC; the model carries the
+published F unchanged.
+
+# Multiple-dose simulations (Table 2)
+
+Four days of once-daily dosing, 200 animals per regimen; the steady-state AUC
+is the day-4 AUC (72-96 h).
+
+```{r multidose}
+rxode2::rxSetSeed(20250589)
+regimens <- tibble::tribble(
+  ~regimen,            ~route, ~dose,
+  "7.5 mg/kg/day IV",  "IV",   7.5,
+  "7.5 mg/kg/day IM",  "IM",   7.5,
+  "10 mg/kg/day IV",   "IV",   10,
+  "10 mg/kg/day IM",   "IM",   10
+)
+ev_md <- bind_rows(lapply(seq_len(nrow(regimens)), function(i) {
+  make_events(200, regimens$route[i], regimens$dose[i], addl = 3L,
+              tmax = 96, dt = 0.25, id_offset = (i - 1L) * 200L) |>
+    mutate(regimen = regimens$regimen[i])
+}))
+sim_md <- rxode2::rxSolve(
+  mod, events = ev_md, keep = "regimen", returnType = "data.frame"
+)
+
+trap <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+auc_ss <- sim_md |>
+  filter(time >= 72) |>
+  group_by(regimen, id) |>
+  summarise(
+    ENR = trap(time, Cc), ENR_CIP = trap(time, Cc + Cc_cipro),
+    .groups = "drop"
+  )
+
+table2 <- tibble::tribble(
+  ~regimen,           ~ENR_P05, ~ENR_med, ~ENR_P95, ~TOT_P05, ~TOT_med, ~TOT_P95,
+  "7.5 mg/kg/day IV", 14.22,    19.11,    34.84,    17.71,    24.74,    42.84,
+  "7.5 mg/kg/day IM", 6.52,     13.98,    25.91,    9.37,     19.74,    35.95,
+  "10 mg/kg/day IV",  18.97,    25.48,    46.45,    23.1,     32.15,    55.79,
+  "10 mg/kg/day IM",  8.69,     18.64,    34.54,    12.31,    25.72,    46.38
+)
+
+auc_ss |>
+  group_by(regimen) |>
+  summarise(
+    sim_ENR = sprintf("%.1f (%.1f-%.1f)", median(ENR), quantile(ENR, 0.05),
+                      quantile(ENR, 0.95)),
+    sim_ENR_CIP = sprintf("%.1f (%.1f-%.1f)", median(ENR_CIP),
+                          quantile(ENR_CIP, 0.05), quantile(ENR_CIP, 0.95)),
+    .groups = "drop"
+  ) |>
+  left_join(table2, by = "regimen") |>
+  mutate(
+    pub_ENR = sprintf("%.1f (%.1f-%.1f)", ENR_med, ENR_P05, ENR_P95),
+    pub_ENR_CIP = sprintf("%.1f (%.1f-%.1f)", TOT_med, TOT_P05, TOT_P95),
+    regimen = factor(regimen, table2$regimen)
+  ) |>
+  arrange(regimen) |>
+  select(regimen, sim_ENR, pub_ENR, sim_ENR_CIP, pub_ENR_CIP) |>
+  rename(
+    Regimen = regimen,
+    "ENR simulated, median (P05-P95)" = sim_ENR,
+    "ENR Table 2" = pub_ENR,
+    "ENR + CIP simulated" = sim_ENR_CIP,
+    "ENR + CIP Table 2" = pub_ENR_CIP
+  ) |>
+  knitr::kable()
+```
+
+ENR elimination is linear, so the typical-value steady-state ENR AUC is
+exactly dose-proportional (10 / 7.5 = 1.333), as it is in Table 2
+(25.48 / 19.11 = 1.333). CIP formation is saturable, so ENR + CIP is not.
+
+```{r dose-proportional}
+typ_ss <- sapply(c(7.5, 10), function(d) {
+  s <- rxode2::rxSolve(
+    mod_typ, make_events(1, "IV", d, addl = 3L, tmax = 96, dt = 0.01),
+    returnType = "data.frame"
+  )
+  j <- s$time >= 72
+  trap(s$time[j], s$Cc[j])
+})
+typ_ss
+stopifnot(abs(typ_ss[2] / typ_ss[1] - 10 / 7.5) < 1e-3)
+```
+
+The simulated ENR medians sit about 20-25% above the Table 2 medians after
+IV dosing and about 40% above after IM dosing, and the published intervals
+are wider and more skewed than the between-animal variability in Table 1 can
+produce (Table 2 IV ENR: median 19.11, P95 34.84, a log-ratio of 0.60 above
+the median against 0.30 below it; Table 2 IM ENR: P05 6.52, less than half
+the median, where the Table 1 CVs on F and Ka give a much narrower lower
+tail). For the typical IV animal the steady-state AUC is
+Dose / (fu * Cl) = 7.5 / (0.39 * 0.81) = 23.7 mg*h/L, so a Table 2 median of
+19.11 implies an effective unbound clearance about 24% higher than the
+Table 1 point estimates give. A plausible explanation is that the Simulx runs
+drew population parameters from their uncertainty distribution (the
+bootstrap intervals for fu, 0.30-0.84, and Cl, 0.43-1.52, are wide and
+skewed), but the paper does not say so. The model reproduces the Table 1
+point estimates and the Figure 2 medians; it is not tuned to Table 2.
+
+# PK/PD cut-offs (Table 3)
+
+The PK/PD cut-off is the highest MIC on the twofold dilution grid at which at
+least 90% of simulated animals reach the AUC/MIC target. From the day-4 AUCs
+above:
+
+```{r pkpd-cutoff}
+mic_grid <- 2^seq(-6, 3)
+cutoff <- function(auc, pdt) {
+  ok <- vapply(mic_grid, function(m) mean(auc / m >= pdt) >= 0.9, logical(1))
+  if (any(ok)) max(mic_grid[ok]) else NA_real_
+}
+auc_ss |>
+  pivot_longer(c(ENR, ENR_CIP), names_to = "analyte", values_to = "auc") |>
+  tidyr::crossing(PDT = c(24, 48, 72, 96)) |>
+  group_by(analyte, PDT, regimen) |>
+  summarise(cutoff = cutoff(auc, PDT[1]), .groups = "drop") |>
+  mutate(regimen = factor(regimen, table2$regimen)) |>
+  arrange(regimen) |>
+  pivot_wider(names_from = regimen, values_from = cutoff) |>
+  arrange(analyte, PDT) |>
+  knitr::kable()
+```
+
+Ambros 2025 rounds 0.0625 mg/L to 0.06 and 0.03125 to 0.03. With the
+steady-state AUCs higher than in Table 2 (previous section), some cut-offs
+here are one dilution above the published Table 3 values.
+
+# Assumptions and deviations
+
+* **Code over printed equation for the Michaelis-Menten term.** Methods Eq. 4
+  prints `Vmax * A2 * fu / (Km + A2 * fu)`, mixing an amount with a
+  concentration constant. The supplementary MLXTRAN code, which is what was
+  fitted, divides by `Km * Vc + A2 * fu`, i.e. the formation rate is
+  `Vmax * Cu / (Km + Cu)` with `Cu = fu * A2 / Vc` the unbound concentration.
+  The code form is used.
+* **Units of Vmax.** Table 1 labels Vmax mg/L/h, but the code adds
+  `Vmax * Cu / (Km + Cu)` directly to the CIP amount equation, so Vmax acts
+  as a per-kilogram amount rate (mg/kg/h). The value 4.61 is used as the code
+  applies it.
+* **Metabolite formation does not deplete ENR.** In the code the CIP formation
+  term appears only in the CIP equation; the ENR central equation loses drug
+  only through `Cl` and `Q`. `Cl` is therefore the total ENR clearance of
+  unbound drug and the formation term is a bookkeeping input to CIP. No
+  molecular-weight conversion between ENR and CIP is applied, as in the code.
+* **Unused state.** The code initialises a CIP peripheral state `A5` that no
+  equation uses; it is omitted.
+* **Distribution of F and fu.** Methods Eq. 6 gives every parameter an
+  exponential (log-normal) random effect, so F and fu are log-normal here.
+  Monolix often uses a logit-normal distribution for fractions, but the paper
+  does not say so. With a CV of 9.97% about 1% of simulated animals have
+  F > 1.
+* **IIV conversion.** Table 1 reports IIV as CV%; the variances are
+  omega^2 = log(1 + CV^2). If the published CV% is instead omega x 100, the
+  Vp variance would be 0.210 rather than 0.190; the other differences are
+  under 3%.
+* **Bioavailability vs. AUC.** The Discussion describes IM bioavailability as
+  "complete" while Table 1 gives F = 0.80, and the Table 1 AUCs imply 0.67
+  (see the PKNCA section). The Table 1 estimate of 0.80 is used.
+* **No covariates.** Body weight, age and number of births were screened and
+  none was retained (Results 3.1); they are listed in `covariatesDataExcluded`.
+  "Number of births" has no canonical covariate column; none is proposed
+  because it carries no estimate.
+* **Fetal exposure.** The fetal/maternal ratios of Results 3.2 come from a
+  single 15-minute sample and are not part of the model. The Abstract and
+  Discussion give the ENR ratio as 0.58 +/- 0.05, Results 3.2 as
+  0.56 +/- 0.04; the Results value is quoted above.
+* **Erratum search.** No correction notice was found on the journal article
+  page or its version notes (checked 2026-12-22).

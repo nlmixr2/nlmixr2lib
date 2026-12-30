@@ -104,8 +104,8 @@ the percent change in serum creatinine from the pre-dose baseline.
 | Passive permeability and distal reabsorption from `papp_creatinine` | n/a | Eqs 3-6; `reabivive.m` |
 | Competitive transporter inhibition | n/a | Eq 23 |
 | Perpetrator PK models 1-3 and intravenous model | n/a | Supplementary Material Section 5, Eqs S-24 to S-30 |
-| `rsyn`, `lvc_creatinine`, `cl_nr_creatinine`, `gfr`, `v_ptbi`, `q_pt`, `v_ptc`, `v_ptfilt`, `q_ptdt` | 70.8 mg/h, 43.499 L, 0.17 L/h, 7.5 L/h, 0.08176 L, 58.449 L/h, 0.066076 L, 0.053529 L, 2.7 L/h | Table 1; Table S-2; deposited `system` vector |
-| `pka_creatinine`, `ph_blood`, `ph_ptc`, `em_ptc`, `z_creatinine`, `faraday`, `rgas`, `temp_body` | 4.74, 7.4, 7.2, -0.07 V, 1, 96490, 8.314, 310 | Table 1 |
+| `rsyn`, `lvc_creatinine`, `cl_nonrenal_creatinine`, `gfr`, `v_ptbi`, `q_pt`, `v_ptc`, `v_ptfilt`, `q_ptdt` | 70.8 mg/h, 43.499 L, 0.17 L/h, 7.5 L/h, 0.08176 L, 58.449 L/h, 0.066076 L, 0.053529 L, 2.7 L/h | Table 1; Table S-2; deposited `system` vector |
+| `pka_creatinine`, `ph_blood`, `ph_ptc`, `em_ptc`, `z_creatinine`, `faraday`, `gas_constant`, `temp_body` | 4.74, 7.4, 7.2, -0.07 V, 1, 96490, 8.314, 310 | Table 1 |
 | `lka_creatinine` | 1 1/h | Table 1 (assumed) |
 | `papp_creatinine` | 28.874 (uptake), 14.013 (bidirectional) x 1e-6 cm/s | Table 3 footnotes e and f; deposited `globalMin.Theta(1)` |
 | `clint_oat2` | 20.771 (uptake), 21.486 (bidirectional) L/h | Table 3 section 3; deposited `globalMin.Theta(2)` |

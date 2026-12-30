@@ -1,0 +1,29 @@
+names:
+- lfrel
+type: log-transformed-pk
+role: Log-scale encoding of the same quantity as `logitfrel` -- the fraction of a
+  dose entering the **first** process of a multi-phase release input function, the
+  second receiving `1 - frel`. Use this form **only** when the source paper estimated
+  the fraction on the natural (linear) scale with an exponential random effect, so
+  that a logit encoding would misstate the published IIV distribution. `logitfrel`
+  remains the default for new extractions.
+source_aliases:
+- alias: Fr
+  note: '`Fr` -- Snelder 2019 Table S1.1, reported on the natural scale (footnote:
+    "Dose fraction fast absorption: 0.441 / Dose fraction slow absorption compartment:
+    0.559", 95% CI 0.407-0.475).'
+  from: bullet
+example_models: Snelder_2019_leuprorelin_1m.R
+notes: 'Registered 2026-09-02 alongside the Snelder 2019 leuprorelin extraction. The
+  maintainers'' ruling under `logitfrel` (2026-08-24) directed the logit scale *for
+  Perlstein 2026*, on the grounds that a log-scale encoding of a bounded quantity
+  can leak above 1 under moderate eta. That risk is quantifiable rather than categorical
+  and must be checked per paper: here `0.441 * exp(eta)` with `sd(eta) = 0.151` puts
+  `P(frel > 1)` at about 3e-8. Where the risk is material, re-encode on the logit
+  scale and convert the variance by the delta method, documenting the conversion.
+  Do NOT reach for `lfrel` merely because a paper prints a fraction -- Snelder 2019''s
+  own 6-month and 4-month models print `Fr` on the LOGIT scale in the same paper (Table
+  2 footnote a; Table S1.2 footnote), and the tell is whether the footnote back-transforms
+  the tabulated value or restates it.'
+gloss: canonical log-transformed release-process fraction
+section: Bare structural PK parameters

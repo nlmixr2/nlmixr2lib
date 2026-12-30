@@ -126,7 +126,7 @@ Fouad_2025_taniborbactam <- function() {
     lvp <- log(6.2); label("Peripheral volume of distribution (L)") # Supplement Monte Carlo section, taniborbactam 'Vp (L), 6.2'
 
     # CRRT arm: non-renal clearance plus ex vivo transmembrane clearance
-    lcl_nonren <- log(0.77); label("Non-renal clearance (L/h)") # Supplement: taniborbactam CL_NR 0.77 L/h (patients with renal impairment, VENATORX-008)
+    lcl_nonrenal <- log(0.77); label("Non-renal clearance (L/h)") # Supplement: taniborbactam CL_NR 0.77 L/h (patients with renal impairment, VENATORX-008)
     lcl_crrt <- log(0.38); label("Intercept of the CRRT transmembrane clearance vs effluent flow regression (L/h)") # Results 'Impact of CRRT variables on CLTM': taniborbactam CLTM (L/h) = 0.38 + (0.79 x effluent flow rate, L/h)
     e_effl_cl_crrt <- 0.79; label("Slope of CRRT transmembrane clearance on effluent flow rate (L/h/(L/h))") # Results 'Impact of CRRT variables on CLTM': slope 0.79; Table 2 effluent coefficient 0.79 (SE 0.04)
 
@@ -135,7 +135,7 @@ Fouad_2025_taniborbactam <- function() {
     # variability is stated for taniborbactam Vc.
     etalvp ~ 0.0861777 # Supplement: 30% CV assumed for taniborbactam Vp
     etalq ~ 0.0861777 # Supplement: 30% CV assumed for Q for both drugs
-    etalcl_nonren ~ 0.0861777 # Supplement: 30% CV added to CL_NR (CRRT simulations)
+    etalcl_nonrenal ~ 0.0861777 # Supplement: 30% CV added to CL_NR (CRRT simulations)
 
     fu <- fixed(0.878); label("Fraction of taniborbactam unbound in plasma (unitless)") # Supplement: protein binding fixed at 12.2% for taniborbactam during all simulations; 1 - 0.122
 
@@ -150,9 +150,9 @@ Fouad_2025_taniborbactam <- function() {
     cl_nocrrt <- exp(lcl) * (CRCL / 82)^e_crcl_cl * (1 + e_esrd_cl * RENALIMP_ESRD)
 
     # CRRT arm: renal clearance replaced by the ex vivo transmembrane clearance
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal)
     cl_crrt <- exp(lcl_crrt) + e_effl_cl_crrt * effluent_lh
-    cl_oncrrt <- cl_nonren + cl_crrt
+    cl_oncrrt <- cl_nonrenal + cl_crrt
 
     cl <- RRT_CRRT_STATUS * cl_oncrrt + (1 - RRT_CRRT_STATUS) * cl_nocrrt
     vc <- exp(lvc)

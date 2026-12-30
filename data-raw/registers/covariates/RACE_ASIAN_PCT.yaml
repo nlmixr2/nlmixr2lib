@@ -1,0 +1,17 @@
+names:
+- RACE_ASIAN_PCT
+type: continuous
+scope: specific
+units: '%'
+description: Study-arm-level percentage (0-100) of the enrolled cohort who are Asian
+  (any Asian subgroup, matching the individual-level `RACE_ASIAN` canonical). Continuous
+  covariate scaled in percent (not fraction).
+example_models: Franzese_2026_pdl1_nsclc_mbma.R
+notes: 'Reference: 0% (all-non-Asian arm). MBMA study-arm-level covariate. Distinct
+  from the per-subject binary `RACE_ASIAN` canonical (individual-level 0 or 1); here
+  the arm''s Asian fraction is a continuous proportion of participants. Also distinct
+  from Yang 2010''s use of `RACE_ASIAN` as a binary at the arm level (whole-arm-Asian
+  vs whole-arm-Western), which is coarser than the continuous-fraction form. Family
+  precedent: `DIS_CHD_PERCENT` (Vargo 2014).'
+gloss: canonical for Asian-race cohort prevalence percentage
+section: Formulation / assay / study

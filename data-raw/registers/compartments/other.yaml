@@ -1,0 +1,20 @@
+names:
+- other
+role: Bare "other" lumped tissue compartment in full-body PBPK extractions.
+source_aliases:
+- alias: T
+  note: '`T` / `C_T` -- the bulk soft-tissue store of Ward 2026, which bundles muscle,
+    soft tissue and liver into one well-mixed pool because they carry similar magnesium
+    concentrations.'
+  from: bullet
+example_models:
+- Zhang_2011_nutlin3a.R
+- Ward_2026_magnesium_pbpk.R
+notes: The `other` role is defined by the LUMPING (a single pool standing in for every
+  organ the model does not resolve individually), not by the pool being small or residual.
+  Ward 2026's `other` is the dominant magnesium store of the whole model -- 52.7 L,
+  and roughly three quarters of the systemic buildup time constant -- and is still
+  correctly `other`, because the paper never resolves muscle from liver from generic
+  soft tissue.
+gloss: canonical bare "other" lumped compartment
+section: Paper-specific PD-endpoint output states

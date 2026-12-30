@@ -196,13 +196,13 @@ Li_2018_PF04236921 <- function() {
     # Baseline CRP - typical for the HV reference cohort at the reference
     # ALB = 4.0 g/dL. Disease cohorts get log-shifts; ALB enters as a power
     # effect (Li 2018 paper Eq. for BLCRP on p2066).
-    lbase <- log(1.16); label("Typical baseline CRP in HV reference cohort (mg/L)")                      # Li 2018 Table 3B theta_BLCRP,HV
+    lrbase <- log(1.16); label("Typical baseline CRP in HV reference cohort (mg/L)")                      # Li 2018 Table 3B theta_BLCRP,HV
 
-    e_ra_base  <- 1.90651; label("Log-shift on baseline CRP for RA cohort vs HV reference (unitless)")   # log(7.81 / 1.16); Li 2018 Table 3B
-    e_cd_base  <- 2.59226; label("Log-shift on baseline CRP for CD cohort vs HV reference (unitless)")   # log(15.5 / 1.16); Li 2018 Table 3B
-    e_sle_base <- 0.73553; label("Log-shift on baseline CRP for SLE cohort vs HV reference (unitless)")  # log(2.42 / 1.16); Li 2018 Table 3B
+    e_ra_rbase  <- 1.90651; label("Log-shift on baseline CRP for RA cohort vs HV reference (unitless)")   # log(7.81 / 1.16); Li 2018 Table 3B
+    e_cd_rbase  <- 2.59226; label("Log-shift on baseline CRP for CD cohort vs HV reference (unitless)")   # log(15.5 / 1.16); Li 2018 Table 3B
+    e_sle_rbase <- 0.73553; label("Log-shift on baseline CRP for SLE cohort vs HV reference (unitless)")  # log(2.42 / 1.16); Li 2018 Table 3B
 
-    e_alb_base <- -3.69;   label("Power exponent of ALB/4.0 on baseline CRP (unitless)")                 # Li 2018 Table 3B theta_ALB_on_BLCRP
+    e_alb_rbase <- -3.69;   label("Power exponent of ALB/4.0 on baseline CRP (unitless)")                 # Li 2018 Table 3B theta_ALB_on_BLCRP
 
     # IC50 - typical for the HV reference cohort; no continuous covariates.
     # Disease cohorts get log-shifts (Li 2018 Table 3B).
@@ -259,7 +259,7 @@ Li_2018_PF04236921 <- function() {
     #                                = 0.852 * 1.06504 = 0.90742
     # IC50 has independent eta.
     # ---------------------------------------------------------------------
-    etalbase + etalogitimax ~ c(0.91969,
+    etalrbase + etalogitimax ~ c(0.91969,
                                  0.90742, 1.23210)                                                        # Li 2018 Table 3B IIV block (BLCRP, Imax)
     etalic50 ~ 1.44000                                                                                    # Li 2018 Table 3B CV(eta_IC50)
 
@@ -281,7 +281,7 @@ Li_2018_PF04236921 <- function() {
     # reference (all three DIS_* indicators = 0).
     # =====================================================================
     lcl_cohort   <- lcl + e_ra_cl  * DIS_RA + e_cd_cl  * DIS_CD + e_sle_cl  * DIS_SLE
-    lbase_cohort <- lbase + e_ra_base * DIS_RA + e_cd_base * DIS_CD + e_sle_base * DIS_SLE
+    lbase_cohort <- lrbase + e_ra_rbase * DIS_RA + e_cd_rbase * DIS_CD + e_sle_rbase * DIS_SLE
     lic50_cohort <- lic50 + e_ra_ic50 * DIS_RA + e_cd_ic50 * DIS_CD + e_sle_ic50 * DIS_SLE
     lgamma_cohort <- lgamma + e_sle_gamma * DIS_SLE
 
@@ -337,18 +337,18 @@ Li_2018_PF04236921 <- function() {
     #   effect(0)    = BLCRP, Kin = Kout * BLCRP (steady-state pre-dose)
     # The state `effect` carries CRP in mg/L (paper Eq. on p2062-2066).
     # =====================================================================
-    base <- exp(lbase_cohort + etalbase) * (alb_gdL / 4.0)^e_alb_base
+    rbase <- exp(lbase_cohort + etalrbase) * (alb_gdL / 4.0)^e_alb_rbase
     logitimax_prime <- logitimax_cohort * (alb_gdL / 4.0)^e_alb_logitimax
     imax <- expit(logitimax_prime + etalogitimax)
     ic50 <- exp(lic50_cohort + etalic50)
     gamma <- exp(lgamma_cohort)
     kout <- exp(lkout)
-    kin <- kout * base
+    kin <- kout * rbase
 
     inh <- imax * Cc^gamma / (ic50^gamma + Cc^gamma)
 
     d/dt(effect) <- kin * (1 - inh) - kout * effect
-    effect(0)    <- base
+    effect(0)    <- rbase
 
     CRP_pred <- effect
 

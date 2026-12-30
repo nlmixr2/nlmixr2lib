@@ -132,7 +132,7 @@ Dong_2014_mycophenolic_acid <- function() {
     lq   <- log(22.4);     label("Apparent inter-compartmental clearance Q/F (L/h)")                           # Dong 2014 Table 2 row 'Q/F (L/h) = 22.4'
     lka  <- log(2.5);      label("First-order absorption rate constant from depot to central (1/h)")           # Dong 2014 Table 2 row 'Ka (h-1) = 2.5'
     lmtt <- log(0.25);     label("Mean absorption transit-chain time MTT (h)")                                 # Dong 2014 Table 2 row 'MTT (h) = 0.25'
-    lnn  <- fixed(log(8)); label("Number of transit compartments n (unitless)")                              # Dong 2014 Table 2 row 'Number of transit compartment (n) = 8 fix'
+    lntr  <- fixed(log(8)); label("Number of transit compartments n (unitless)")                              # Dong 2014 Table 2 row 'Number of transit compartment (n) = 8 fix'
 
     # ========================================================================
     # Allometric exponent on CL/F. The estimated value 0.31 is data-driven
@@ -227,7 +227,7 @@ Dong_2014_mycophenolic_acid <- function() {
     q   <- exp(lq)
     ka  <- exp(lka + etalka)
     mtt <- exp(lmtt + etalmtt)
-    nn  <- exp(lnn)
+    ntr  <- exp(lntr)
 
     # Individual PD parameters
     e0   <- exp(lrbase + etalrbase)
@@ -249,7 +249,7 @@ Dong_2014_mycophenolic_acid <- function() {
     # The bioavailability factor enters transit() as the bio argument because
     # nominal F is fixed at 1 in the paper.
     # --------------------------------------------------------------------------
-    d/dt(depot)       <- transit(nn, mtt, bio_factor) - ka * depot
+    d/dt(depot)       <- transit(ntr, mtt, bio_factor) - ka * depot
     d/dt(central)     <-  ka * depot - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
     f(depot) <- 0

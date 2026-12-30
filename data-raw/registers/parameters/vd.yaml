@@ -1,0 +1,7 @@
+names:
+- vd
+type: paper-named-param
+role: Apparent volume of distribution in 1-compartment K-PD parameterisations or paper-mechanistic
+  volume terms where the standard `vc` shape doesn't apply.
+gloss: canonical apparent volume of distribution
+section: Paper-named mechanistic parameters

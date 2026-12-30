@@ -1,0 +1,28 @@
+names:
+- prob_diarrhea_grade2
+role: Probability (0..1) that a patient experiences diarrhea of CTCAE grade 2 or worse,
+  in a static landmark exposure-safety logistic model. The severity-qualified sibling
+  of `prob_diarrhea`.
+source_aliases:
+- alias: diarrhoea
+  note: '`diarrhoea` -- the British spelling, used throughout Zhou 2018. The canonical
+    keeps the register''s American spelling to match the established `prob_diarrhea`;
+    do not register a parallel `prob_diarrhoea_grade2`.'
+  from: bullet
+example_models:
+- Zhou_2018_alisertib_diarrhea.R
+- Zhu_2019_ipatasertib_diarrhea_grade2.R
+- Zhu_2019_ipatasertib_diarrhea_grade2_nominal.R
+- Gupta_2017b_ixazomib_diarrhea_grade2.R
+- Xie_2002_irinotecan_diarrhea_irinotecan.R
+- Xie_2002_irinotecan_diarrhea_sn38g.R
+- Krishnatry_2022_molibresib_diarrhea_grade2.R
+notes: 'A probability output in `[0, 1]`. Kept as its own canonical rather than folded
+  into `prob_diarrhea` for the same reason as the hyperglycemia and neutropenia pairs:
+  the grade threshold defines a separate endpoint at a materially different event
+  rate. `prob_diarrhea` is the ungraded investigator-reported adverse-event term (founding
+  example `Sun_2025_maribavir_diarrhea.R`); this is the grade >= 2 threshold. The
+  `_grade2` suffix means "grade 2 or worse", matching the source convention "grade
+  >= 2".'
+gloss: canonical moderate-or-worse diarrhea probability output
+section: Paper-specific PD-endpoint output states
