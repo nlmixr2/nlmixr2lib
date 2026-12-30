@@ -6916,8 +6916,12 @@ navbar:
         href: articles/Cheng_2020_nanoparticle_tumor_delivery.html
       - text: "GoldNanoparticles tumorBearing mouse pbpk (Cheng 2020)"
         href: articles/Cheng_2020_nanoparticle_tumor_delivery.html
+      - text: "Golimumab (FDA 2013)"
+        href: articles/FDA_2013_golimumab.html
       - text: "Golimumab (Xu 2009)"
         href: articles/Xu_2009_golimumab.html
+      - text: "Golimumab acr (FDA 2013)"
+        href: articles/FDA_2013_golimumab.html
       - text: "Golimumab cyno (Zheng 2020)"
         href: articles/Zheng_2020_jnj61178104.html
       - text: "Gprc5dbcmacart 41BB invitro (Su 2025)"
@@ -18103,6 +18107,7 @@ articles:
   - articles/FDA_2012_fosamprenavir
   - articles/FDA_2012_perampanel
   - articles/FDA_2012_saquinavir
+  - articles/FDA_2013_golimumab
   - articles/FDA_2013_rabeprazole
   - articles/FDA_2013_ustekinumab
   - articles/FDA_2013_vigabatrin

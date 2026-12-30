@@ -1,0 +1,451 @@
+---
+title: "Intravenous golimumab PK and ACR response (FDA 2013)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Intravenous golimumab PK and ACR response (FDA 2013)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Models and source
+
+The FDA Office of Clinical Pharmacology Pharmacometric Review of BLA 125433
+(Simponi Aria, intravenous golimumab for rheumatoid arthritis; decision date
+2013-07-18) summarises two models, both **fitted by the sponsor** (Janssen
+Biotech). The FDA reviewer reran the sponsor's final population PK and
+exposure-response models and confirmed the reported estimates (review p. 207);
+the reviewer did not refit either model.
+
+* `FDA_2013_golimumab`: two-compartment population PK model (review Table 6,
+  pp. 198-199).
+* `FDA_2013_golimumab_acr`: sequential exposure-response model for ACR20,
+  ACR50 and ACR70 response through week 24 (review p. 205, Table 10). It
+  embeds the PK model above as the source of the golimumab concentration.
+
+```{r meta}
+pk_mod <- rxode2::rxode2(readModelDb("FDA_2013_golimumab"))
+er_mod <- rxode2::rxode2(readModelDb("FDA_2013_golimumab_acr"))
+```
+
+* Citation: `r pk_mod$reference`
+* PK description: `r pk_mod$description`
+* ER description: `r er_mod$description`
+
+The related library model `Xu_2009_golimumab` describes *subcutaneous*
+golimumab in psoriatic arthritis (a one-compartment model with first-order
+absorption, 337 subjects); it shares neither data nor estimates with this
+review.
+
+# Population
+
+The PK model pooled 1019 adults with active rheumatoid arthritis from three
+studies: C0524T12 (n = 540; 2 or 4 mg/kg IV every 12 weeks with or without
+methotrexate, or placebo), C0524T14 (n = 16) and the phase 3 study
+CNTO148ART3001 (n = 463; 2 mg/kg IV at weeks 0 and 4 then every 8 weeks with
+methotrexate, or placebo with crossover). Mean (SD) age was 50.6 (12.0) years
+and weight 72.3 (17.8) kg; 81.5% were female, 75.9% Caucasian, 7.36% Asian,
+1.08% Black and 15.7% other race. 74.4% took methotrexate and 3.93% developed
+antibodies to golimumab (review Tables 4-5).
+
+The exposure-response analysis used 976 methotrexate-treated subjects and
+7535 ACR observations through week 24 from CNTO148ART3001 and the
+methotrexate arms of C0524T12 (review Tables 8-9).
+
+# Source trace
+
+| Element | Value | Source location |
+|---|---|---|
+| CL, V, Q, V2 | 0.623 L/day, 3.99 L, 0.229 L/day, 2.52 L | Table 6 (p. 198); prose p. 199 |
+| Weight exponents on V, CL, Q, V2 | 0.513, 0.512, 0.555, 0.528 about 70 kg | Table 6; equations p. 199 |
+| Age on CL | (AGE/35)^-0.188 | Table 6, theta11 |
+| Sex on CL | (1 + 0.114 SEX), SEX = 1 for male | Table 6, theta12 (coding: see Assumptions) |
+| Asian, other race on CL | (1 + 0.0699 ASN)(1 + 0.0193 OTH) | Table 6, theta14-15 |
+| CRP on CL | CRP(mg/dL)^0.0105 | Table 6, theta16; equation p. 199 |
+| Antibodies to golimumab on CL | (1 + 0.333 IRP) | Table 6, theta17 |
+| Methotrexate on CL | (1 - 0.0869 MTX) | Table 6, theta18 |
+| Albumin on CL | (ALB/4.2 g/dL)^-0.769 | Table 6, theta19 |
+| Swollen joints on CL | ((SJC + 1)/14)^0.0126 | Table 6, theta20 |
+| Diabetes, smoking on CL | (1 + 0.106 DIAB)(1 + 0.0319 SMOK) | Table 6, theta22-23 |
+| WBC on CL | (WBC/7.5)^0.037 | Table 6, theta24 |
+| IIV | V 0.362, V-CL 0.258, CL 0.404, V2 0.324 (square roots of OMEGA) | Table 6 'Omega (Cov)'; prose p. 199 |
+| Residual error | proportional 0.312 | Table 6 |
+| ER logit | logit P = a_k + f_p(t) + f_d(t) + eta | p. 205 |
+| Placebo term | f_p(t) = log(1 - exp(-Rp t)), Rp = 2.16e-4 1/day | p. 205; Table 10 |
+| Drug term | f_d(t) = DE (1 - R), DE = 2.38 | p. 205; Table 10 |
+| Latent variable | dR/dt = Kin (1 - Cp/(EC50 + Cp)) - Kout R, R(0) = 1, Kin = Kout = 0.155 1/day, EC50 = 0.132 ug/mL | p. 205; Table 10 |
+| Intercepts | 2.25 (ACR20), 0 fixed (ACR50), -1.87 (ACR70) | Table 10 alpha3, alpha2, alpha1 (mapping: see Assumptions) |
+| Logit random effect | variance 5.13 | Table 10 'Var (eta)' |
+
+# PK model
+
+## Covariate effects on CL and V (review Table 7)
+
+Table 7 of the review prints the typical CL (and V for weight) at the 10th to
+90th percentiles of weight, albumin and age with the other covariates at their
+reference values. These are deterministic functions of the printed estimates,
+so the model must reproduce them to the printed rounding.
+
+```{r table7}
+ref_cov <- data.frame(
+  WT = 70, AGE = 35, SEXF = 1, RACE_ASIAN = 0, RACE_OTHER = 0, CRP = 10,
+  ADA_POS = 0, CONMED_MTX = 0, ALB = 42, SWOL_66JOINT = 13, DIS_DIAB = 0,
+  SMOKE = 0, WBC = 7.5
+)
+t7_grid <- bind_rows(
+  data.frame(covariate = "Weight", value = c(53, 59, 70, 82, 96),
+             cl_pub = c(0.540, 0.571, 0.623, 0.676, 0.732),
+             vc_pub = c(3.46, 3.65, 3.99, 4.33, 4.69)),
+  data.frame(covariate = "Albumin", value = c(3.4, 3.7, 4.0, 4.2, 4.4),
+             cl_pub = c(0.733, 0.687, 0.647, 0.623, 0.601), vc_pub = NA),
+  data.frame(covariate = "Age", value = c(33, 44, 52, 59, 65),
+             cl_pub = c(0.630, 0.597, 0.578, 0.565, 0.555), vc_pub = NA)
+)
+t7_data <- bind_cols(t7_grid, ref_cov[rep(1, nrow(t7_grid)), ]) |>
+  mutate(
+    WT = ifelse(covariate == "Weight", value, WT),
+    ALB = ifelse(covariate == "Albumin", value * 10, ALB), # g/dL -> g/L
+    AGE = ifelse(covariate == "Age", value, AGE),
+    id = row_number(), time = 0, evid = 0, amt = 0, cmt = "central"
+  )
+t7_sim <- rxode2::rxSolve(rxode2::zeroRe(pk_mod), t7_data,
+                          returnType = "data.frame", keep = c("covariate", "value"))
+t7 <- t7_grid |>
+  mutate(cl_sim = t7_sim$cl, vc_sim = ifelse(is.na(vc_pub), NA, t7_sim$vc))
+knitr::kable(
+  t7 |> dplyr::rename("Covariate" = covariate, "Value" = value,
+                      "CL published (L/day)" = cl_pub, "CL model" = cl_sim,
+                      "V published (L)" = vc_pub, "V model" = vc_sim),
+  digits = 3, caption = "Typical CL and V at covariate percentiles (review Table 7)."
+)
+stopifnot(
+  all(abs(t7$cl_sim - t7$cl_pub) <= 0.0015),
+  all(abs(t7$vc_sim[t7$covariate == "Weight"] -
+          t7$vc_pub[t7$covariate == "Weight"]) <= 0.015)
+)
+```
+
+## Steady-state troughs in CNTO148ART3001
+
+With methotrexate, 2 mg/kg every 8 weeks gave a mean (SD) observed trough of
+0.35 (0.38) ug/mL at week 12 and 0.31 (0.44) ug/mL at week 20 (Clinical
+Pharmacology summary, review p. 182). A typical CNTO148ART3001 subject (70 kg,
+52 years, female, CRP 2.58 mg/dL, albumin 3.7 g/dL, 12 swollen joints, WBC
+8.47 x 10^9/L, methotrexate, no antibodies; Table 4 medians) is solved
+deterministically. The trough before each infusion is read from a solve that
+does not contain that infusion, so the record order at the dose time cannot
+change the value.
+
+```{r troughs}
+art_cov <- data.frame(
+  WT = 70, AGE = 52, SEXF = 1, RACE_ASIAN = 0, RACE_OTHER = 0, CRP = 25.8,
+  ADA_POS = 0, CONMED_MTX = 1, ALB = 37, SWOL_66JOINT = 12, DIS_DIAB = 0,
+  SMOKE = 0, WBC = 8.47
+)
+inf_dur <- 0.5 / 24 # 30-minute infusion, in days
+trough_at <- function(t_obs, dose_days, wt = 70) {
+  ev <- data.frame(id = 1, time = c(dose_days, t_obs),
+                   evid = c(rep(1, length(dose_days)), 0),
+                   amt = c(rep(2 * wt, length(dose_days)), 0),
+                   dur = c(rep(inf_dur, length(dose_days)), 0),
+                   cmt = "central")
+  ev <- bind_cols(ev, art_cov[rep(1, nrow(ev)), ])
+  s <- rxode2::rxSolve(rxode2::zeroRe(pk_mod), ev, returnType = "data.frame")
+  s$Cc[s$time == t_obs]
+}
+trough <- data.frame(
+  week = c(12, 20),
+  observed_mean = c(0.35, 0.31),
+  model_typical = c(trough_at(84, c(0, 28)), trough_at(140, c(0, 28, 84)))
+)
+knitr::kable(trough |> dplyr::rename("Week" = week,
+                                     "Observed mean (ug/mL)" = observed_mean,
+                                     "Typical-subject model (ug/mL)" = model_typical),
+             digits = 3)
+stopifnot(all(abs(trough$model_typical / trough$observed_mean - 1) < 0.10))
+```
+
+## Concentration-time profile (compare review Figure 4)
+
+```{r vpc}
+set.seed(2013)
+rxode2::rxSetSeed(2013)
+n_pk <- 200
+cohort <- data.frame(
+  id = seq_len(n_pk),
+  WT = exp(rnorm(n_pk, log(70), 0.236)), # median 70 kg, IQR about 59-81 kg
+  SEXF = rbinom(n_pk, 1, 0.827)
+)
+dose_days_q8w <- c(0, 28, 84, 140)
+pk_ev <- cohort |>
+  tidyr::crossing(time = dose_days_q8w) |>
+  mutate(evid = 1, amt = 2 * WT, dur = inf_dur)
+pk_obs <- cohort |>
+  tidyr::crossing(time = c(0, seq(0.5, 168, by = 0.5))) |>
+  mutate(evid = 0, amt = 0, dur = 0)
+pk_data <- bind_rows(pk_ev, pk_obs) |>
+  arrange(id, time, desc(evid)) |>
+  mutate(cmt = "central") |>
+  bind_cols(art_cov[rep(1, nrow(pk_ev) + nrow(pk_obs)), setdiff(names(art_cov), c("WT", "SEXF"))])
+pk_sim <- rxode2::rxSolve(pk_mod, pk_data, returnType = "data.frame",
+                          keep = "WT")
+stopifnot(!anyNA(pk_sim$Cc), all(pk_sim$Cc >= -1e-6 * max(pk_sim$Cc)))
+pk_sum <- pk_sim |>
+  group_by(time) |>
+  summarise(med = median(Cc), lo = quantile(Cc, 0.05), hi = quantile(Cc, 0.95))
+ggplot(pk_sum, aes(time / 7, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time (weeks)", y = "Golimumab concentration (ug/mL)",
+       caption = "Median and 90% prediction interval, 2 mg/kg at weeks 0, 4 and every 8 weeks with methotrexate (compare review Figure 4).")
+```
+
+## Noncompartmental analysis
+
+After a single 2 mg/kg IV infusion in rheumatoid arthritis patients (study
+C0524T14) the mean (SD) terminal half-life was 14 (4) days (Clinical
+Pharmacology summary, review p. 182). The virtual cohort, with the other
+covariates at the C0524T14 medians of Table 4 (68.8% of that study took
+methotrexate, so methotrexate is assumed), receives a single 2 mg/kg infusion,
+and PKNCA computes Cmax, AUC and the terminal half-life over 0-112 days.
+
+```{r nca}
+t14_cov <- data.frame(AGE = 56.5, RACE_ASIAN = 0, RACE_OTHER = 0, CRP = 5,
+                      ADA_POS = 0, CONMED_MTX = 1, ALB = 40.5, SWOL_66JOINT = 15,
+                      DIS_DIAB = 0, SMOKE = 0, WBC = 6.9)
+sd_ev <- cohort |> mutate(time = 0, evid = 1, amt = 2 * WT, dur = inf_dur)
+sd_obs <- cohort |>
+  tidyr::crossing(time = c(0, 0.05, 0.25, 1, 2, 4, 7, 10, 14, 21, 28, 42, 56, 70, 84, 98, 112)) |>
+  mutate(evid = 0, amt = 0, dur = 0)
+sd_data <- bind_rows(sd_ev, sd_obs) |>
+  arrange(id, time, desc(evid)) |>
+  mutate(cmt = "central", treatment = "2 mg/kg single IV dose") |>
+  bind_cols(t14_cov[rep(1, nrow(sd_ev) + nrow(sd_obs)), ])
+sd_sim <- rxode2::rxSolve(pk_mod, sd_data, returnType = "data.frame",
+                          keep = "treatment")
+stopifnot(!anyNA(sd_sim$Cc), all(sd_sim$Cc >= -1e-6 * max(sd_sim$Cc)))
+conc_obj <- PKNCA::PKNCAconc(sd_sim, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(sd_ev |> mutate(treatment = "2 mg/kg single IV dose"),
+                             amt ~ time | treatment + id, route = "intravascular",
+                             duration = "dur")
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE,
+                        half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+published <- data.frame(treatment = "2 mg/kg single IV dose", half.life = 14)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res, reference = published, by = "treatment",
+  units = c(half.life = "day"), tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated median versus the published mean half-life.")
+hl <- as.data.frame(nca_res$result) |> filter(PPTESTCD == "half.life")
+stopifnot(abs(median(hl$PPORRES) / 14 - 1) < 0.25)
+```
+
+The simulated median half-life sits within the published 14 (4) days. The
+published value is a noncompartmental estimate from 16 subjects, so a
+difference of this size is within its sampling error.
+
+# Exposure-response model
+
+The ACR response probabilities are
+
+logit P(ACRk) = a_k + log(1 - exp(-Rp t)) + DE (1 - R(t)) + eta,
+
+with R driven by the golimumab concentration through an inhibitory indirect
+response (R(0) = 1, Kin = Kout). The placebo term is minus infinity at time
+zero, so every probability starts at 0; the methotrexate effect then builds
+slowly (Rp = 2.16 x 10^-4 per day), and the drug term adds up to DE = 2.38 on
+the logit scale once R falls.
+
+## Population response rates (review Table 11)
+
+Table 11 gives the median simulated percentage of responders in 400-subject
+trials for three methotrexate regimens. The expected percentage in a large
+trial is the mean over subjects of the response probability integrated over
+the logit random effect (variance 5.13). Here each of 200 subjects per arm
+receives PK random effects drawn in base R, the PK-driven term
+f_p(t) + f_d(t) is solved deterministically, and the logit random effect is
+integrated on a 400-point normal quantile grid. Weight, sex and the other
+covariates follow the study medians (CNTO148ART3001 for the q8w arm, C0524T12
+for the q12w arms; review Table 4).
+
+```{r er_table11}
+er_struct <- rxode2::zeroRe(er_mod)
+omega_pk <- matrix(c(0.131044, 0.066564, 0.066564, 0.163216), 2)
+n_er <- 200
+pk_eta <- matrix(rnorm(2 * n_er), n_er) %*% chol(omega_pk)
+er_cohort <- data.frame(
+  id = seq_len(n_er),
+  WT = exp(rnorm(n_er, log(70), 0.236)),
+  SEXF = rbinom(n_er, 1, 0.815),
+  etalvc = pk_eta[, 1], etalcl = pk_eta[, 2],
+  etalvp = rnorm(n_er, 0, sqrt(0.104976)),
+  etalogit_placebo = 0
+)
+t12_cov <- data.frame(AGE = 51, RACE_ASIAN = 0, RACE_OTHER = 0, CRP = 9,
+                      ADA_POS = 0, CONMED_MTX = 1, ALB = 42, SWOL_66JOINT = 13,
+                      DIS_DIAB = 0, SMOKE = 0, WBC = 7.5)
+art_rest <- art_cov[, setdiff(names(art_cov), c("WT", "SEXF"))]
+regimens <- list(
+  "2 mg/kg wk 0, 4, q8w" = list(mgkg = 2, days = c(0, 28, 84, 140), cov = art_rest),
+  "2 mg/kg q12w" = list(mgkg = 2, days = c(0, 84), cov = t12_cov),
+  "4 mg/kg q12w" = list(mgkg = 4, days = c(0, 84), cov = t12_cov)
+)
+eval_days <- c(14, 20, 24) * 7
+solve_regimen <- function(reg, name, cohort, obs_days) {
+  ev <- cohort |> tidyr::crossing(time = reg$days) |>
+    mutate(evid = 1, amt = reg$mgkg * WT, dur = inf_dur, cmt = "central", dvid = NA)
+  # The ER model has three probability endpoints; observation rows name the
+  # first one through dvid (all three outputs are returned on every row).
+  ob <- cohort |> tidyr::crossing(time = obs_days) |>
+    mutate(evid = 0, amt = 0, dur = 0, cmt = NA_character_, dvid = 1)
+  d <- bind_rows(ev, ob) |> arrange(id, time, desc(evid))
+  d <- bind_cols(d, reg$cov[rep(1, nrow(d)), ])
+  s <- rxode2::rxSolve(er_struct, d, returnType = "data.frame")
+  stopifnot(!anyNA(s$common))
+  s |> mutate(regimen = name)
+}
+er_sim <- bind_rows(lapply(names(regimens), function(nm)
+  solve_regimen(regimens[[nm]], nm, er_cohort, eval_days)))
+
+eta_grid <- qnorm(ppoints(400)) * sqrt(5.13)
+expected_pct <- function(common, a) {
+  100 * mean(vapply(common, function(c0) mean(plogis(a + c0 + eta_grid)), 1))
+}
+intercepts <- c(ACR20 = 2.25, ACR50 = 0, ACR70 = -1.87)
+# Standard proportional-odds reading of the printed formula,
+# logit P(Y <= k) = alpha_k - (...): P(achieve k) uses -alpha_k with alpha1 on
+# ACR20, i.e. +1.87 for ACR20 and -2.25 for ACR70.
+intercepts_po <- c(ACR20 = 1.87, ACR50 = 0, ACR70 = -2.25)
+table11 <- tibble::tribble(
+  ~regimen, ~week, ~ACR20, ~ACR50, ~ACR70,
+  "2 mg/kg wk 0, 4, q8w", 14, 58.8, 28.5, 11.0,
+  "2 mg/kg wk 0, 4, q8w", 20, 55.0, 25.8, 10.0,
+  "2 mg/kg wk 0, 4, q8w", 24, 64.3, 33.8, 14.3,
+  "2 mg/kg q12w", 14, 57.5, 27.5, 10.8,
+  "2 mg/kg q12w", 24, 49.0, 21.5, 7.8,
+  "4 mg/kg q12w", 14, 58.3, 28.3, 11.0,
+  "4 mg/kg q12w", 24, 52.3, 24.0, 9.0
+) |>
+  pivot_longer(c(ACR20, ACR50, ACR70), names_to = "response", values_to = "published")
+er_cmp <- table11 |>
+  rowwise() |>
+  mutate(
+    model = expected_pct(er_sim$common[er_sim$regimen == regimen &
+                                         er_sim$time == week * 7],
+                         intercepts[[response]]),
+    prop_odds = expected_pct(er_sim$common[er_sim$regimen == regimen &
+                                             er_sim$time == week * 7],
+                             intercepts_po[[response]])
+  ) |>
+  ungroup() |>
+  mutate(diff = model - published)
+knitr::kable(
+  er_cmp |> dplyr::rename("Regimen" = regimen, "Week" = week, "Response" = response,
+                          "Table 11 simulated (%)" = published, "Model (%)" = model,
+                          "Proportional-odds reading (%)" = prop_odds,
+                          "Model - Table 11" = diff),
+  digits = 1,
+  caption = "Expected response rates versus review Table 11 (simulated medians)."
+)
+stopifnot(
+  abs(median(er_cmp$diff)) < 2,
+  max(abs(er_cmp$diff[er_cmp$regimen == "2 mg/kg wk 0, 4, q8w"])) < 3,
+  # the rejected intercept mapping misses ACR20 by several points
+  median(er_cmp$prop_odds[er_cmp$response == "ACR20"] -
+           er_cmp$published[er_cmp$response == "ACR20"]) < -3
+)
+```
+
+The q8w arm, which the review cross-checks against observed data, agrees within
+about 2 percentage points at every visit and response level. The q12w arms
+use C0524T12 median covariates and agree within a few percentage points; the
+review itself notes that the model over-predicts the observed q12w
+frequencies. The "proportional-odds reading" column repeats the calculation
+with the intercepts taken in the conventional cumulative-logit order (+1.87
+for ACR20, -2.25 for ACR70): it under-predicts ACR20 by about 5 points and
+ACR70 by about 2 at every visit, which is how the intercept mapping was
+settled (see Assumptions and deviations).
+
+## Dose comparison (compare review Figure 9)
+
+```{r fig9}
+fig9_days <- seq(7, 168, by = 7)
+fig9 <- bind_rows(lapply(c(0.5, 1, 2, 4), function(mgkg) {
+  reg <- list(mgkg = mgkg, days = c(0, 28, 84, 140), cov = art_rest)
+  solve_regimen(reg, paste(mgkg, "mg/kg"), er_cohort, fig9_days)
+}))
+fig9_sum <- fig9 |>
+  group_by(regimen, time) |>
+  summarise(ACR20 = expected_pct(common, 2.25), ACR50 = expected_pct(common, 0),
+            ACR70 = expected_pct(common, -1.87), .groups = "drop") |>
+  pivot_longer(c(ACR20, ACR50, ACR70), names_to = "response", values_to = "pct")
+ggplot(fig9_sum, aes(time / 7, pct, colour = regimen)) +
+  geom_line() +
+  facet_wrap(~response) +
+  labs(x = "Time (weeks)", y = "Expected responders (%)", colour = "Dose (q8w)",
+       caption = "Golimumab at weeks 0, 4 and every 8 weeks with methotrexate (compare review Figure 9).")
+wk24 <- fig9_sum |> filter(time == 168, response == "ACR20")
+stopifnot(all(diff(wk24$pct[order(as.numeric(sub(" mg/kg", "", wk24$regimen)))]) > 0))
+```
+
+As in the review, response rises with dose but 4 mg/kg adds little over
+2 mg/kg every 8 weeks.
+
+# Assumptions and deviations
+
+* **Sex coding.** The review prints (1 + 0.114 SEX) on CL without stating which
+  sex is coded 1. The model takes SEX = 1 as male (SEX = 1 - SEXF), so the
+  printed typical CL of 0.623 L/day applies to the female majority (81.5%) and
+  males have 11.4% higher clearance. Table 7 is printed at the reference sex and
+  cannot discriminate; the maintainers chose male = 1 because the typical value
+  is stated for the majority group.
+* **IIV scale.** Table 6 headed 'Omega (Cov)' prints V 0.362, V-CL 0.258, CL
+  0.404 and V2 0.324. The diagonal values equal the IIV percentages in the
+  prose (40.4%, 36.2%, 32.4%), and 0.258 exceeds 0.362 x 0.404, so it cannot be
+  a covariance of those standard deviations. All four values are read as square
+  roots of the OMEGA elements and squared (V-CL correlation 0.455). The
+  proportional residual error 0.312 is likewise read as a standard deviation.
+* **ER intercept mapping.** The review writes the model as
+  Logit[prob(ACR <= k)] = a_k + f_p(t) + f_d(t) + eta and does not say which
+  of alpha1 = -1.87 and alpha3 = 2.25 belongs to ACR20. Read literally the
+  formula cannot be right: the drug and placebo terms raise the logit, so it
+  must be the logit of *achieving* a response, and the ACR20 intercept must be
+  the largest. Two readings remain: 2.25 for ACR20 and -1.87 for ACR70, or the
+  conventional proportional-odds form (-alpha_k: +1.87 for ACR20, -2.25 for
+  ACR70). Both give the same ACR50. The model uses the first, because only it
+  reproduces the review's own simulated response rates (Table 11); the second
+  under-predicts ACR20 by about 5 points (table above). alpha2 = 0 is fixed
+  as in the source.
+* **Kout units.** Table 10 prints Kout in 'L/day'; it is a first-order rate
+  constant and is used as 1/day.
+* **Units.** CRP (mg/dL in the source) and albumin (g/dL) are supplied in the
+  library's canonical mg/L and g/L and converted inside the model. CRP enters
+  uncentred as in the source, so it must be positive.
+* **Joint-count scale.** The review does not name the swollen-joint scale; the
+  66-joint count is assumed because the median tender joint count of 23 is
+  implausible on a 28-joint scale.
+* **Race.** Black subjects (n = 10-11) were pooled with 'other race' in the
+  source, so they take `RACE_OTHER = 1`.
+* **ER PK layer.** The sponsor fixed each subject's PK parameters at their
+  Bayesian estimates before fitting the ER model; the library ER model embeds
+  the population PK model with its IIV so it can be simulated from doses. The
+  PK residual error is not part of the ER model.
+* **ER residual error.** The ER likelihood is ordered-categorical; the
+  additive residual SDs of 0.001 on the probabilities are placeholders that
+  keep the nlmixr2 observation machinery working and are not from the source.
+* **Infusion duration.** 30 minutes, from the labelled regimen quoted in the
+  review.
+* **Virtual cohorts.** Weight is log-normal with median 70 kg and the Table 4
+  interquartile range; all other covariates are held at study medians, so the
+  cohorts do not reproduce the full covariate spread of the trials.
