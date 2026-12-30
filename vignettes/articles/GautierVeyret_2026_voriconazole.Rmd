@@ -1,0 +1,349 @@
+---
+title: "Voriconazole (Gautier-Veyret 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Voriconazole (Gautier-Veyret 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("GautierVeyret_2026_voriconazole"))$reference`
+* Description: `r rxode2::rxode(readModelDb("GautierVeyret_2026_voriconazole"))$description`
+* Article: <https://doi.org/10.1128/aac.00278-26> (open access, PMC13689213)
+
+Gautier-Veyret et al. pooled steady-state voriconazole troughs from adults
+with a known CYP2C19 genotype and a concomitant C-reactive protein (CRP) to
+build an a priori dosing algorithm for the first maintenance dose. Every
+observation was a trough, so the authors did not fit a compartmental model.
+They fitted a linear mixed-effects model (Equation 1) with `lme4::lmer()`:
+
+$$C_{min,i} = \sum_j \beta_j x_{ij} + \nu_{patient(i)} + \varepsilon_i$$
+
+with a Gaussian patient random intercept $\nu$ and a Gaussian residual
+$\varepsilon$, both additive on the concentration scale (mg/L). The predictors
+retained by a stepwise cross-validated selection are the natural log of the
+daily dose, the CYP2C19 phenotype grouped as rapid/ultrarapid (RM/UM) and
+intermediate/poor (IM/PM) against normal metabolizers, CRP, a quadratic
+orthogonal polynomial of age, and the underlying disease (haematological
+malignancy vs other). Each predictor was centred and scaled to unit standard
+deviation over the 977 building-cohort rows before the fit, so the printed
+coefficients are per standard deviation and the intercept is the trough at
+the cohort means. The methodological supplement prints the `lmer()` output and
+every centring and scaling constant, and the VORI_CALCULATOR workbook applies
+them; the packaged model carries the same constants.
+
+The packaged model is **algebraic**, like
+`Suetsugu_2021_voriconazole`: it has no time dimension, no compartments and
+no dosing events. The daily dose is the covariate `DOSE_VORI_MGD` (mg/day) and
+each observation row returns the steady-state trough `Cc` (mg/L).
+
+# Population
+
+The building cohort was 277 adults with 977 steady-state troughs: patients
+from six published studies (cohort 1) and routine-care data from seven French
+laboratories (cohort 2) (Gautier-Veyret 2026 Tables 1 and 2). Median age was
+60.1 years (range 18.8-85.5) and median weight 65 kg (34-138); 65% were male;
+83.5% had haematological malignancies and 78.4% were treated curatively.
+CYP2C19 phenotypes (CPIC) were NM 41.9%, IM 27.1%, PM 3.2%, RM 25.3% and UM
+2.5%. Median daily dose was 400 mg (52-1054), 23.1% of troughs were on
+intravenous treatment, median CRP was 29 mg/L (0.01-436) and median trough
+1.7 mg/L (< 0.1-11.2). Strong CYP inhibitors or inducers and troughs above 20
+mg/L were excluded. An external validation cohort of 33 allogeneic
+haematopoietic stem cell transplant recipients from Leiden (47 troughs) was
+not part of the fit.
+
+```{r population}
+str(rxode2::rxode(readModelDb("GautierVeyret_2026_voriconazole"))$population)
+```
+
+# Source trace
+
+The per-parameter origin is also recorded as an in-file comment next to each
+`ini()` entry in `inst/modeldb/specificDrugs/GautierVeyret_2026_voriconazole.R`.
+"S2" is the supplemental file "Additional methodological considerations"
+(aac.00278-26-s0002); "S3" is the VORI_CALCULATOR workbook
+(aac.00278-26-s0003).
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Model form | linear mixed model, patient random intercept | Equation 1; S2 section 1 (`lmer` formula) |
+| `cc_int` | 2.37008 mg/L | S2 section 1, '(Intercept)'; Table 3 2.37 |
+| `e_logdose_cc` | 0.56549 | S2 section 1, 'log_vrc_daily_dose'; Table 3 0.57 |
+| `e_cyp2c19rmum_cc` | -0.42764 | S2 section 1, 'phenotype_URM.RM'; Table 3 -0.43 |
+| `e_cyp2c19impm_cc` | 0.08279 | S2 section 1, 'phenotype_IM.PM'; Table 3 0.083 |
+| `e_crp_cc` | 0.98238 | S2 section 1, 'crp_poly_1'; Table 3 0.98 |
+| `e_agepoly1_cc` | 0.59853 | S2 section 1, 'age_poly_1'; Table 3 0.60 |
+| `e_agepoly2_cc` | 0.30923 | S2 section 1, 'age_poly_2'; Table 3 0.31 |
+| `e_dis_other_cc` | 0.22571 | S2 section 1, 'underlying_disease_other'; Table 3 0.23 |
+| `etacc_int` | variance 1.714 (SD 1.309 mg/L) | S2 section 1, 'Random effects: patient (Intercept)' |
+| `addSd` | 1.291 mg/L | S2 section 1, 'Residual' Std.Dev. |
+| Log-dose mean / SD | 6.064545 / 0.3408803 | S3 'Fixed_parameters' (S2 section 2.4: 6.0645 / 0.3409) |
+| RM/UM, IM/PM, CRP, other-disease means | 0.3357216, 0.2354145, 61.01871, 0.1656943 | S2 section 2.3; S3 'Fixed_parameters' |
+| RM/UM, IM/PM, CRP, other-disease SDs | 0.472484, 0.4244749, 74.73205, 0.3720231 | S2 section 2.3; S3 'Fixed_parameters' |
+| Age polynomial | centre 53.01633, scales 485.7055 / 7740.8749, alpha -8.580456, beta 241.4635 | S2 section 2.2; S3 'Fixed_parameters' |
+| Age-polynomial SDs | 0.03200922 (both) | S2 section 2.3 |
+| Dosing algorithm | Equation 2 | Article, 'Algorithm for starting dose model' |
+
+# Known-answer check against the VORI_CALCULATOR workbook
+
+The workbook ships with one completed example: a 76-year-old ultrarapid
+metabolizer with a haematological malignancy and CRP 150 mg/L, target trough
+2.5 mg/L. Its 'Normalized_data' sheet holds the six standardized predictors
+and its 'Raw_data' sheet the resulting daily dose, 147.07841 mg/day. Feeding
+that dose back into the packaged model with the random effects zeroed must
+return the target, and the model's standardized predictors must equal the
+workbook's.
+
+```{r calculator}
+mod <- readModelDb("GautierVeyret_2026_voriconazole")
+mod_typ <- rxode2::zeroRe(mod)
+
+ev_xls <- data.frame(
+  id = 1L, time = 1, evid = 0L, amt = 0,
+  DOSE_VORI_MGD = 147.07841, AGE = 76, CRP = 150, DIS_HEME_MALIG = 1L,
+  CYP2C19_RM = 0L, CYP2C19_UM = 1L, CYP2C19_IM = 0L, CYP2C19_PM = 0L
+)
+xls <- as.data.frame(rxode2::rxSolve(mod_typ, events = ev_xls, returnType = "data.frame"))
+
+# Workbook 'Normalized_data' sheet, as stored.
+xls_norm <- c(
+  z_rmum = 1.4059278197780241,
+  z_impm = -0.55460169729706044,
+  z_crp = 1.1906710708457751,
+  z_agepoly1 = 1.4783295727519279,
+  z_agepoly2 = 1.9533343731577537,
+  z_dis_other = -0.4453871278423302
+)
+model_norm <- unlist(xls[1, names(xls_norm)])
+
+# Same constants on both sides; the residue is the 7-digit rounding of the
+# constants the workbook prints.
+stopifnot(all(abs(model_norm - xls_norm) < 1e-5))
+# The workbook's dose came from inverting the fit with 8-digit weights.
+stopifnot(abs(xls$Cc - 2.5) < 1e-3)
+
+data.frame(
+  predictor = names(xls_norm),
+  workbook = unname(xls_norm),
+  model = unname(model_norm)
+) |>
+  dplyr::rename("Standardized predictor" = predictor, "VORI_CALCULATOR" = workbook, "Packaged model" = model) |>
+  knitr::kable(digits = 6, caption = "Standardized predictors for the workbook's example patient.")
+```
+
+At the workbook's dose of 147.08 mg/day the model returns a typical trough of
+`r signif(xls$Cc, 6)` mg/L against the 2.5 mg/L target.
+
+# Known-answer check against Equation 2
+
+Equation 2 of the article is the fit solved for the daily dose, with the
+standardization folded into raw-scale coefficients rounded to four significant
+figures:
+
+$$\text{Daily dose} = \exp(0.6028\,C_{target} - 0.007924\,CRP - 0.0007523\,Age^2 + 0.05011\,Age + 4.298 + \theta_{CYP2C19} + \theta_{disease})$$
+
+with $\theta_{CYP2C19}$ = -0.1176 for IM/PM, 0.5456 for RM/UM and 0 for NM, and
+$\theta_{disease}$ = 0.3657 for haematological patients and 0 otherwise.
+For a grid of patients spanning the cohort, the dose from Equation 2 is put
+back into the packaged model; the typical trough must come back at the target.
+
+```{r equation2}
+eq2_dose <- function(target, crp, age, impm, rmum, heme) {
+  exp(0.6028 * target - 0.007924 * crp - 0.0007523 * age^2 + 0.05011 * age +
+    4.298 - 0.1176 * impm + 0.5456 * rmum + 0.3657 * heme)
+}
+
+grid <- tidyr::expand_grid(
+  phenotype = c("NM", "IM", "PM", "RM", "UM"),
+  DIS_HEME_MALIG = c(0L, 1L),
+  AGE = c(20, 40, 60, 80),
+  CRP = c(1, 30, 150, 400),
+  target = c(1, 2.5, 5.5)
+) |>
+  mutate(
+    CYP2C19_IM = as.integer(phenotype == "IM"),
+    CYP2C19_PM = as.integer(phenotype == "PM"),
+    CYP2C19_RM = as.integer(phenotype == "RM"),
+    CYP2C19_UM = as.integer(phenotype == "UM"),
+    dose = eq2_dose(
+      target, CRP, AGE,
+      impm = CYP2C19_IM + CYP2C19_PM, rmum = CYP2C19_RM + CYP2C19_UM,
+      heme = DIS_HEME_MALIG
+    )
+  )
+
+ev_eq2 <- grid |>
+  transmute(
+    id = 1L, time = seq_len(n()), evid = 0L, amt = 0,
+    DOSE_VORI_MGD = dose, AGE, CRP, DIS_HEME_MALIG,
+    CYP2C19_RM, CYP2C19_UM, CYP2C19_IM, CYP2C19_PM
+  )
+eq2_sim <- as.data.frame(rxode2::rxSolve(mod_typ, events = ev_eq2, returnType = "data.frame"))
+stopifnot(nrow(eq2_sim) == nrow(grid), !anyNA(eq2_sim$Cc))
+grid$Cc <- eq2_sim$Cc
+
+# Equation 2 rounds each raw-scale coefficient to four significant figures;
+# the largest effect of that rounding over this grid is a few thousandths of
+# a mg/L (age^2 term at 80 years). A mis-signed or mis-scaled term would miss
+# by tenths of a mg/L or more.
+stopifnot(max(abs(grid$Cc - grid$target)) < 0.01)
+```
+
+Over `r nrow(grid)` patient-target combinations the largest difference
+between the model's typical trough at the Equation 2 dose and the target is
+`r format(signif(max(abs(grid$Cc - grid$target)), 2), scientific = FALSE)` mg/L.
+
+# Individualized doses (the dosing algorithm)
+
+The table gives the Equation 2 daily dose for the default target of 2.5 mg/L
+in a 60-year-old patient. Inflammation lowers the dose needed, RM/UM
+phenotypes raise it, and haematological patients need more than patients
+with other underlying diseases. At CRP 400 mg/L, near the top of the building
+cohort (436 mg/L), the formula gives doses of a few tens of mg/day: the CRP
+effect is linear and unbounded, which is the paper's model as fitted.
+
+```{r dose-table}
+grid |>
+  filter(target == 2.5, AGE == 60) |>
+  mutate(
+    disease = if_else(DIS_HEME_MALIG == 1L, "Haematological", "Other"),
+    phenotype = factor(phenotype, levels = c("PM", "IM", "NM", "RM", "UM"))
+  ) |>
+  select(disease, phenotype, CRP, dose) |>
+  tidyr::pivot_wider(names_from = CRP, values_from = dose, names_prefix = "CRP ") |>
+  arrange(disease, phenotype) |>
+  dplyr::rename("Underlying disease" = disease, "CYP2C19" = phenotype) |>
+  knitr::kable(digits = 0, caption = "Daily dose (mg/day) for a 2.5 mg/L target trough, 60-year-old patient; columns are CRP in mg/L.")
+```
+
+```{r dose-curve, fig.width = 7, fig.height = 4.5, fig.cap = "Typical steady-state trough versus daily dose for a 60-year-old haematological patient, by CYP2C19 phenotype group and CRP. The grey band is the 1-5.5 mg/L therapeutic window used by the paper."}
+curve <- tidyr::expand_grid(
+  phenotype = c("IM/PM", "NM", "RM/UM"),
+  CRP = c(10, 100),
+  dose = seq(100, 1000, by = 10)
+) |>
+  mutate(
+    CYP2C19_IM = as.integer(phenotype == "IM/PM"),
+    CYP2C19_PM = 0L,
+    CYP2C19_RM = as.integer(phenotype == "RM/UM"),
+    CYP2C19_UM = 0L
+  )
+ev_curve <- curve |>
+  transmute(
+    id = 1L, time = seq_len(n()), evid = 0L, amt = 0,
+    DOSE_VORI_MGD = dose, AGE = 60, CRP, DIS_HEME_MALIG = 1L,
+    CYP2C19_RM, CYP2C19_UM, CYP2C19_IM, CYP2C19_PM
+  )
+curve_sim <- as.data.frame(rxode2::rxSolve(mod_typ, events = ev_curve, returnType = "data.frame"))
+stopifnot(nrow(curve_sim) == nrow(curve), !anyNA(curve_sim$Cc))
+curve$Cc <- curve_sim$Cc
+
+ggplot(curve, aes(dose, Cc, colour = phenotype, linetype = factor(CRP))) +
+  annotate("rect", xmin = -Inf, xmax = Inf, ymin = 1, ymax = 5.5, alpha = 0.15) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Daily voriconazole dose (mg/day)",
+    y = "Typical steady-state trough (mg/L)",
+    colour = "CYP2C19",
+    linetype = "CRP (mg/L)"
+  ) +
+  theme_bw()
+```
+
+# Variance components
+
+Both random terms are additive on the trough: a patient-level intercept with
+SD 1.309 mg/L and a residual with SD 1.291 mg/L. A simulation of 200 virtual
+patients with four troughs each at one fixed covariate set checks that the
+packaged model reproduces that split (between-patient SD of the true patient
+level and within-patient SD around it).
+
+```{r variance}
+n_pat <- 200L
+ev_var <- data.frame(
+  id = rep(seq_len(n_pat), each = 4L), time = rep(1:4, n_pat), evid = 0L, amt = 0,
+  DOSE_VORI_MGD = 400, AGE = 60, CRP = 29, DIS_HEME_MALIG = 1L,
+  CYP2C19_RM = 0L, CYP2C19_UM = 0L, CYP2C19_IM = 0L, CYP2C19_PM = 0L
+)
+rxode2::rxSetSeed(20261230)
+vs <- as.data.frame(rxode2::rxSolve(mod, events = ev_var, returnType = "data.frame"))
+stopifnot(nrow(vs) == nrow(ev_var), !anyNA(vs$sim))
+
+sd_between <- sd(tapply(vs$Cc, vs$id, `[`, 1))
+sd_within <- sd(vs$sim - vs$Cc)
+# 200 patients estimate the between-patient SD to about 5% (one standard
+# error), and 800 residuals the within-patient SD to about 2.5%; the 20%
+# envelope is four standard errors, so it holds whichever cohort a given
+# rxode2 build draws. It catches a missing random intercept, an eta applied
+# on the log scale, or a proportional instead of additive residual (SD about
+# 2.7 mg/L at this trough), not a 10-20% error in a variance.
+stopifnot(
+  abs(sd_between / 1.309 - 1) < 0.2,
+  abs(sd_within / 1.291 - 1) < 0.2
+)
+data.frame(
+  component = c("Patient random intercept", "Residual"),
+  published = c(1.309, 1.291),
+  simulated = c(sd_between, sd_within)
+) |>
+  dplyr::rename("Component" = component, "Published SD (mg/L)" = published, "Simulated SD (mg/L)" = simulated) |>
+  knitr::kable(digits = 3)
+```
+
+The paper's Figure 2 goodness-of-fit plots need the individual data and are
+not reproduced.
+
+# Why no PKNCA section
+
+The model has no time dimension. It returns a single steady-state trough for
+each set of predictors, so there is no concentration-time profile to put
+through a non-compartmental analysis, and the paper reports no NCA
+parameters. The model is validated against the authors' own calculator and
+Equation 2 instead.
+
+# Assumptions and deviations
+
+* **Algebraic encoding.** The paper's model is a regression of the trough
+  itself; it estimates no clearance, volume or absorption rate, and none is
+  invented here. The packaged model returns steady-state troughs for a given
+  daily dose, not concentration-time profiles, and cannot inform a loading
+  dose (the paper says the same).
+* **Standardized coefficients kept as printed.** `ini()` carries the `lmer()`
+  estimates exactly as printed in the methodological supplement, and
+  `model()` applies the building-cohort centring and scaling constants. This
+  is equivalent to the raw-scale form of Equation 2 to within that equation's
+  rounding (checked above).
+* **Log-dose constants.** The workbook stores the mean and SD of log(daily
+  dose) as 6.064545 and 0.3408803; the methodological supplement rounds them
+  to 6.0645 and 0.3409. The workbook values are used.
+* **Age-polynomial means.** The printed means of the two age-polynomial
+  columns are -2.6e-18 and -2.0e-19, numerically zero, and are omitted.
+* **Phenotype pooling.** The CPIC phenotype is supplied as the four
+  indicators `CYP2C19_RM` (*1/*17), `CYP2C19_UM` (*17/*17), `CYP2C19_IM` and
+  `CYP2C19_PM`, with all four 0 for a normal metabolizer. The model pools them
+  into the paper's RM/UM and IM/PM predictors, which share one coefficient
+  each.
+* **Underlying disease.** The paper's predictor is "other" disease; the
+  packaged covariate is the registered `DIS_HEME_MALIG`, and the model uses
+  `1 - DIS_HEME_MALIG`.
+* **Unbounded linear predictor.** The trough is linear in the predictors, so
+  low doses in young, non-inflamed RM/UM patients can return a typical trough
+  below zero, and the additive residual can do so at any level. This is a
+  property of the published model. The paper advises using the algorithm only
+  in patients like the building cohort (Tables 1 and 2), and confirming
+  exposure by therapeutic drug monitoring 3 to 5 days after dosing.
+* **Imputation.** The authors imputed missing covariates by k-nearest
+  neighbours before fitting; the packaged model expects complete covariates.
+* **Route.** Oral and intravenous doses were pooled and the route was not
+  retained, so the same daily dose gives the same trough by either route.
