@@ -15286,6 +15286,8 @@ navbar:
         href: articles/Liao_2026_tozinameran.html
       - text: "Tozorakimab (Sadiq 2024)"
         href: articles/Sadiq_2024_tozorakimab.html
+      - text: "Trail qsp (Fiandaca 2026)"
+        href: articles/Fiandaca_2026_trail_qsp.html
       - text: "Tralokinumab (Baverel 2015)"
         href: articles/Baverel_2015_tralokinumab.html
       - text: "Tralokinumab (Soehoel 2022)"
@@ -18199,6 +18201,7 @@ articles:
   - articles/Ferro_2025_ceftaroline
   - articles/Ferron_2013_cabazitaxel
   - articles/Fiandaca_2025_mRNABiTE
+  - articles/Fiandaca_2026_trail_qsp
   - articles/Fidler_2018_olopatadine
   - articles/Fidler_2020_ranibizumab
   - articles/FiedlerKelly_2019_fremanezumab

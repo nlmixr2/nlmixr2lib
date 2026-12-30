@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Fiandaca 2026 TRAIL extrinsic apoptosis pathway QSP model (`Fiandaca_2026_trail_qsp`, [NPJ Syst Biol Appl 2026;12:188](https://doi.org/10.1038/s41540-026-00782-4)) -- in vitro HeLa IC-RP single-cell 10-ODE model of cooperative TRAIL-receptor binding, DISC assembly with procaspase-8 and dual c-FLIP regulation, saturable caspase-8 degradation, and IC-RP FRET reporter cleavage.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

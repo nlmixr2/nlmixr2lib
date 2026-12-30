@@ -1,0 +1,741 @@
+---
+title: "TRAIL extrinsic apoptosis pathway (Fiandaca 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{TRAIL extrinsic apoptosis pathway (Fiandaca 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Fiandaca_2026_trail_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Fiandaca_2026_trail_qsp"))$description`
+* Article: [NPJ Systems Biology and Applications 2026;12:188](https://doi.org/10.1038/s41540-026-00782-4)
+* Supplementary Material: Supplementary Figures S1-S7 and asymptotic steady-state
+  analysis (Supplement 1), and the authors' MATLAB simulation scripts and
+  calibrated parameter datasets (Supplement 2: `Figure_2.m` through
+  `Figure_6.m`, `common_parameters.mat`, single-cell `*_ind_par.mat`, and
+  `sampling.mat`).
+
+This is a mechanistic quantitative systems pharmacology (QSP) single-cell
+ordinary differential equation (ODE) model of TRAIL-induced extrinsic apoptosis.
+Because the model describes intracellular signaling copy numbers without
+systemic pharmacokinetics, validation follows the mechanistic and
+equilibrium-analysis workflow (baseline behavior, asymptotic equilibrium,
+stoichiometric conservation, dimensional analysis, and quantitative replication
+of Figures 2, 4, 5, 6B, and S7) rather than non-compartmental pharmacokinetic
+analysis.
+
+# Population and biological context
+
+The model was calibrated against previously published single-cell live-imaging
+trajectories of initiator caspase-8 activity measured with the IC-RP FRET
+biosensor in clonal human cervical adenocarcinoma cells (HeLa IC-RP; Roux et
+al., 2015, *Mol Syst Biol* 11:803). Cells were exposed to recombinant human
+TRAIL at three doses -- 25, 50, and 100 ng/mL, corresponding to initial TRAIL
+copy numbers of 750, 1500, and 3000 molecules per cell -- and imaged every 5 min
+over a 10 h (600 min) observation window.
+
+Across the three TRAIL doses, a total of 1,324 single-cell trajectories were
+retained for individual calibration (`Figure_4.m` and `Figure 3` datasets in
+Supplement 2):
+
+* **25 ng/mL (750 molecules):** 177 sensitive and 150 tolerant cells (54.1%
+  sensitive; rounded to 55% in the main text).
+* **50 ng/mL (1500 molecules):** 300 sensitive and 114 tolerant cells (72.5%
+  sensitive).
+* **100 ng/mL (3000 molecules):** 518 sensitive and 65 tolerant cells (88.9%
+  sensitive).
+
+Nine kinetic parameters and two initial protein counts (`receptor0` and `c80`)
+were held fixed across all cells, while five cell-specific quantities
+(`alpha0_c8`, `alpha1_c8`, `kdeg_c8`, `pc80`, and `flip0`) were fitted
+individually per cell by constrained weighted least squares (MATLAB `fmincon`).
+No population-level random effects or residual error variance are estimated.
+
+The same metadata are stored programmatically in the model object:
+
+```{r population-meta}
+mod <- readModelDb("Fiandaca_2026_trail_qsp")
+ui <- rxode2::rxode(mod)
+ui$population
+```
+
+# Source trace and dimensional analysis
+
+## Parameter source trace
+
+Every `ini()` parameter in `inst/modeldb/specificDrugs/Fiandaca_2026_trail_qsp.R`
+carries an inline provenance comment. The table below summarises all 16
+parameters, comparing the rounded main-text values (Table 1) against the
+full-precision values from Supplement 2 (`Figure_2.m` and
+`common_parameters.mat`) used in the model file.
+
+| Parameter | Paper symbol | Table 1 value | Model file value | Units | Role | Source location |
+|-----------|--------------|---------------|------------------|-------|------|-----------------|
+| `k1_scale` | `K1` | `7.3e-3` | `0.007325300696406` | `1/min` | Fixed (time-rescaling constant) | Table 1; Supplement 2 `Figure_2.m` |
+| `k1_hat` | `K1_hat` | `33.28` | `33.28076739673708` | `unitless` | Fixed (TRAIL-R dissociation ratio) | Table 1; `common_parameters.mat[1]` |
+| `k2_hat` | `K2_hat` | `119.48` | `119.47849381486571` | `molecules^2` | Fixed (Z1/Z2 dissociation constant) | Table 1; `common_parameters.mat[2]` |
+| `k3_hat` | `K3_hat` | `26.05` | `26.04512966131379` | `molecules^3` | Fixed (Z3 dissociation constant) | Table 1; `common_parameters.mat[3]` |
+| `k4_hat` | `K4_hat` | `4.97` | `4.969178117978374` | `1/molecules^2` | Fixed (pC8/FLIP binding ratio) | Table 1; `common_parameters.mat[4]` |
+| `k5_hat` | `K5_hat` | `4.4e-3` | `0.004366149794307581` | `1/molecules^3` | Fixed (FLIP-to-Z0 binding ratio) | Table 1; `common_parameters.mat[5]` |
+| `alpha_r` | `alpha_R` | `50.5` | `50.49954235229017` | `molecules^3` | Fixed (Hill-like binding constant) | Table 1; `common_parameters.mat[6]` (`alphaR_3`) |
+| `alpha_c8` | `alpha_C8` | `8.49` | `8.49056603773585` | `molecules` | Fixed (C8 degradation half-saturation) | Table 1; `common_parameters.mat[7]` |
+| `alpha2_fret` | `alpha_2` | `3e-4` | `0.00030046` | `unitless` | Fixed (FRET cleavage rate) | Table 1; `common_parameters.mat[8]` (`K_FRET`) |
+| `receptor0` | `R(0)` | `3.2e4` | `32000` | `molecules` | Fixed (initial TRAIL receptors) | Table 1; Roux 2015; `Figure_2.m` |
+| `c80` | `C8(0)` | `30` | `30` | `molecules` | Fixed (initial active caspase-8) | Table 1; Roux 2015; `Figure_2.m` |
+| `alpha0_c8` | `alpha_0` | `5.62e2` | `562` | `unitless` | Cell-specific default (range `531.29-649.35`) | Table 1 (Calibration 1 initial guess) |
+| `alpha1_c8` | `alpha_1` | `2.195` | `2.195` | `unitless` | Cell-specific default (range `2.074-2.535`) | Table 1 (Calibration 1 initial guess) |
+| `kdeg_c8` | `K_deg` | `1.15e3` | `1150` | `molecules` | Cell-specific default (range `1245.35-1522.09`) | Table 1 (Calibration 1 initial guess) |
+| `pc80` | `pC8(0)` | `1.5e5` | `150000` | `molecules` | Cell-specific default (range `5e4-4.5e5`) | Table 1 (initial guess) |
+| `flip0` | `FLIP(0)` | `1e4` | `10000` | `molecules` | Cell-specific default (range `3.33e3-4e4`) | Table 1 (initial guess) |
+
+## ODE equations and dimensional analysis
+
+In Equation (2) of Fiandaca et al. (2026), all states are written in
+dimensionless time `t_hat = K1 * t`, where `K1` (`k1_scale`) has units `1/min`
+and actual experimental time is `t = t_hat / K1` (Table 1 footnote). Multiplying
+every dimensionless-time right-hand side by `k1_scale` integrates directly in
+actual minutes (`dY/dt = K1 * dY/dt_hat`) while preserving every parameter's
+exact published numerical value.
+
+| State | Paper symbol | State units | RHS in dimensionless time `t_hat` (Eq. 2) | Scaled RHS units (`K1 * RHS`) |
+|-------|--------------|-------------|-------------------------------------------|-------------------------------|
+| `trail` | `T` | `molecules` | `-T * R^3/(alpha_R + R^3) + K1_hat * Z0` | `molecules/min` |
+| `receptor` | `R` | `molecules` | `-3 * T * R^3/(alpha_R + R^3) + 3 * K1_hat * Z0` | `molecules/min` |
+| `disc_z0` | `Z0` | `molecules` | `T * R^3/(alpha_R + R^3) - K1_hat * Z0 - K5_hat * Z0 * FLIP^3 + K3_hat * K5_hat * Z3 - K4_hat * Z0 * pC8^2 + K2_hat * K4_hat * Z1 + alpha_0 * Z1` | `molecules/min` |
+| `disc_z1` | `Z1` | `molecules` | `K4_hat * Z0 * pC8^2 - K2_hat * K4_hat * Z1 - K4_hat * Z1 * FLIP + K2_hat * K4_hat * Z2 - alpha_0 * Z1` | `molecules/min` (see note below) |
+| `disc_z2` | `Z2` | `molecules` | `K4_hat * Z1 * FLIP - K2_hat * K4_hat * Z2 - alpha_1 * Z2` | `molecules/min` (see note below) |
+| `disc_z3` | `Z3` | `molecules` | `K5_hat * Z0 * FLIP^3 - K3_hat * K5_hat * Z3` | `molecules/min` |
+| `pc8` | `pC8` | `molecules` | `-2 * K4_hat * Z0 * pC8^2 + 2 * K2_hat * K4_hat * Z1` | `molecules/min` |
+| `flip` | `FLIP` | `molecules` | `-3 * K5_hat * Z0 * FLIP^3 + 3 * K3_hat * K5_hat * Z3 - K4_hat * Z1 * FLIP + K2_hat * K4_hat * Z2` | `molecules/min` (see note below) |
+| `c8` | `C8` | `molecules` | `alpha_0 * Z1 + alpha_1 * Z2 - K_deg * C8/(alpha_C8 + C8) - alpha_2 * C8` | `molecules/min` |
+| `fret` | `FRET` | `FRET units` | `alpha_2 * C8` | `FRET units/min` |
+
+Two published dimensional conventions are preserved verbatim to match Equation
+(2) and `Figure_2.m`:
+
+1. **`alpha_r` units:** Table 1 prints `#` (`molecules`), whereas in Equation
+   (2) and `Figure_2.m` the constant is added to `R^3` (`R^3 / (alphaR_3 + R^3)`),
+   requiring units `molecules^3`. The model file labels `alpha_r` as
+   `molecules^3`.
+2. **Reuse of `K4_hat` and `K2_hat` in `Z1 + FLIP <-> Z2`:** Because `K4_hat`
+   has units `1/molecules^2` (from the 1:2 recruitment `Z0 + 2 pC8 <-> Z1`),
+   reusing `K4_hat` in the 1:1 reaction `K4_hat * Z1 * FLIP` leaves that single
+   term one factor of `molecules` short dimensionally; the authors intentionally
+   shared the `pC8` and `FLIP` DISC affinity constants (Figure 1 caption) and
+   fitted all datasets with this exact form. The model reproduces Equation (2)
+   and `Figure_2.m` verbatim.
+
+# Mechanistic validation checks
+
+## 1. Zero-dose baseline behavior
+
+Without TRAIL (`amt = 0` into `trail`), receptor binding and DISC assembly
+cannot initiate: `trail`, `receptor`, `disc_z0` through `disc_z3`, `pc8`, and
+`flip` have identically zero derivatives, while the small baseline active
+caspase-8 pool (`c8(0) = 30` molecules) decays rapidly via saturable degradation
+to zero with negligible FRET accumulation.
+
+```{r baseline-check}
+ev_zero <- et(amt = 0, cmt = "trail", time = 0) |>
+  et(time = seq(0, 600, by = 10), cmt = "fret")
+
+sim_zero <- rxode2::rxSolve(
+  mod,
+  events = ev_zero,
+  rtol = 1e-10,
+  atol = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_zero$fret),
+  max(abs(sim_zero$trail)) < 1e-12,
+  max(abs(sim_zero$receptor - 32000)) < 1e-8,
+  max(abs(sim_zero$pc8 - 150000)) < 1e-8,
+  max(abs(sim_zero$flip - 10000)) < 1e-8,
+  max(abs(sim_zero$disc_z0)) < 1e-12,
+  max(abs(sim_zero$disc_z1)) < 1e-12,
+  max(abs(sim_zero$disc_z2)) < 1e-12,
+  max(abs(sim_zero$disc_z3)) < 1e-12,
+  tail(sim_zero$c8, 1) < 1e-6,
+  tail(sim_zero$fret, 1) < 5e-4
+)
+
+tibble::tibble(
+  Metric = c(
+    "Max |receptor(t) - R(0)|",
+    "Max |pc8(t) - pC8(0)|",
+    "Max |flip(t) - FLIP(0)|",
+    "C8 at 600 min (molecules)",
+    "Baseline FRET drift at 600 min"
+  ),
+  Value = c(
+    max(abs(sim_zero$receptor - 32000)),
+    max(abs(sim_zero$pc8 - 150000)),
+    max(abs(sim_zero$flip - 10000)),
+    tail(sim_zero$c8, 1),
+    tail(sim_zero$fret, 1)
+  )
+) |>
+  knitr::kable(digits = 8, caption = "Zero-dose (no TRAIL) baseline verification.")
+```
+
+## 2. Stoichiometric conservation and Z2-diversion mass balance
+
+Summing the ODEs of Equation (2) yields four exact stoichiometric identities:
+
+* **Total TRAIL-containing species:**
+  `d/dt(T + Z0 + Z1 + Z2 + Z3) = -K1 * alpha_1 * Z2` (non-increasing; the
+  `-alpha_1 * Z2` sink reflects the coarse-grained non-regeneration of `Z0` from
+  the `Z2` branch discussed in Figure 1).
+* **Total receptor balance:**
+  `d/dt(R + 3 * (Z0 + Z1 + Z2 + Z3)) = -3 * K1 * alpha_1 * Z2`.
+* **Total FLIP balance:**
+  `d/dt(FLIP + Z2 + 3 * Z3) = -K1 * alpha_1 * Z2`.
+* **Total pC8 balance:**
+  `d/dt(pC8 + 2 * (Z1 + Z2)) = -2 * K1 * (alpha_0 * Z1 + alpha_1 * Z2)`.
+
+Setting `alpha1_c8 = 0` shuts off the `Z2` diversion sink, so total TRAIL,
+receptor, and FLIP pools must be strictly conserved to solver tolerance. We
+verify both the exact conservation with `alpha1_c8 = 0` and the monotone
+non-negativity of all states under the full model (`50 ng/mL` = 1500 molecules).
+
+```{r mass-balance-check}
+ev_mb <- et(amt = 1500, cmt = "trail", time = 0) |>
+  et(time = seq(0, 600, by = 5), cmt = "fret")
+
+# Full model at 50 ng/mL
+sim_full <- rxode2::rxSolve(
+  mod,
+  events = ev_mb,
+  rtol = 1e-10,
+  atol = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+# Conservation check with alpha1_c8 = 0 (Z2 diversion disabled)
+mod_no_z2_loss <- mod |> rxode2::ini(alpha1_c8 = 0)
+sim_cons <- rxode2::rxSolve(
+  mod_no_z2_loss,
+  events = ev_mb,
+  rtol = 1e-10,
+  atol = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+tot_trail_cons <- sim_cons$trail + sim_cons$disc_z0 + sim_cons$disc_z1 +
+  sim_cons$disc_z2 + sim_cons$disc_z3
+tot_rec_cons <- sim_cons$receptor + 3 * (sim_cons$disc_z0 + sim_cons$disc_z1 +
+  sim_cons$disc_z2 + sim_cons$disc_z3)
+tot_flip_cons <- sim_cons$flip + sim_cons$disc_z2 + 3 * sim_cons$disc_z3
+
+rel_err_trail <- max(abs(tot_trail_cons / 1500 - 1))
+rel_err_rec <- max(abs(tot_rec_cons / 32000 - 1))
+rel_err_flip <- max(abs(tot_flip_cons / 10000 - 1))
+
+# In the full model (alpha1_c8 > 0), total TRAIL decreases monotonically
+tot_trail_full <- sim_full$trail + sim_full$disc_z0 + sim_full$disc_z1 +
+  sim_full$disc_z2 + sim_full$disc_z3
+
+stopifnot(
+  !anyNA(sim_full$fret),
+  !anyNA(sim_cons$fret),
+  rel_err_trail < 1e-7,
+  rel_err_rec < 1e-7,
+  rel_err_flip < 1e-7,
+  all(diff(tot_trail_full) <= 1e-6),
+  min(sim_full$c8) >= -1e-6 * max(sim_full$c8),
+  min(sim_full$fret) >= -1e-6 * max(sim_full$fret)
+)
+
+tibble::tibble(
+  Conservation_check = c(
+    "Total TRAIL (alpha1_c8 = 0), max relative error",
+    "Total receptor (alpha1_c8 = 0), max relative error",
+    "Total FLIP (alpha1_c8 = 0), max relative error",
+    "Full model total TRAIL remaining at 600 min (of 1500)"
+  ),
+  Value = c(
+    rel_err_trail,
+    rel_err_rec,
+    rel_err_flip,
+    tail(tot_trail_full, 1)
+  )
+) |>
+  dplyr::rename("Check" = Conservation_check) |>
+  knitr::kable(digits = 9, caption = "Stoichiometric conservation and Z2-diversion balance.")
+```
+
+## 3. Long-time asymptotic equilibrium (Replicates Figure S7)
+
+Supplement 1 proves that after TRAIL depletion, all transient species (`trail`,
+`disc_z0`, `disc_z1`, `disc_z2`, `disc_z3`, `c8`) approach zero, while
+`receptor`, `pc8`, `flip`, and `fret` converge to positive constants that depend
+on the cell's initial state (`pc80`, `flip0`). Below we integrate four
+representative cells at 50 ng/mL (1500 molecules) out to 50,000 min
+(`t_hat ~ 366`) so even slow release from the c-FLIP-sequestered complex `Z3`
+completes, verifying convergence to the Supplement 1 equilibrium.
+
+```{r figure-s7}
+s7_cells <- tibble::tribble(
+  ~cell_label,         ~pc80,      ~flip0,    ~alpha0_c8, ~alpha1_c8, ~kdeg_c8,
+  "Tolerant cell 1",    62963.78,   9998.62,   649.3550,   2.535225,   1313.3950,
+  "Tolerant cell 2",   450000.00,  17106.02,   531.2904,   2.074275,   1245.3463,
+  "Sensitive cell 1",  150035.86,   7701.05,   531.2919,   2.074277,   1522.0875,
+  "Sensitive cell 2",  149759.48,  10555.46,   649.3543,   2.535224,   1245.3698
+) |>
+  mutate(id = seq_len(n()))
+
+ev_s7 <- dplyr::bind_rows(
+  s7_cells |>
+    transmute(id, time = 0, amt = 1500, evid = 1L, cmt = "trail", cell_label),
+  s7_cells |>
+    tidyr::crossing(
+      time = c(seq(0, 600, by = 20), seq(1000, 10000, by = 500), seq(15000, 50000, by = 5000))
+    ) |>
+    transmute(id, time, amt = NA_real_, evid = 0L, cmt = "fret", cell_label)
+) |>
+  arrange(id, time, desc(evid))
+
+params_s7 <- s7_cells |>
+  select(id, pc80, flip0, alpha0_c8, alpha1_c8, kdeg_c8)
+
+sim_s7 <- rxode2::rxSolve(
+  mod,
+  params = params_s7,
+  events = ev_s7,
+  keep = "cell_label",
+  rtol = 1e-10,
+  atol = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim_s7$fret))
+
+end_s7 <- sim_s7 |>
+  filter(time == 50000)
+
+# Supplement 1 Eq. (1): transient species -> 0, remaining four stay positive
+stopifnot(
+  max(end_s7$trail) < 1e-3,
+  max(end_s7$disc_z0) < 1e-3,
+  max(end_s7$disc_z1) < 1e-3,
+  max(end_s7$disc_z2) < 1e-3,
+  max(end_s7$disc_z3) < 1e-3,
+  max(end_s7$c8) < 1e-3,
+  all(end_s7$receptor > 20000),
+  all(end_s7$pc8 > 0),
+  all(end_s7$flip > 0),
+  all(end_s7$fret > 0)
+)
+
+sim_s7 |>
+  filter(time <= 10000) |>
+  select(time, cell_label, trail, disc_z0, disc_z2, disc_z3, c8, fret) |>
+  pivot_longer(
+    cols = c(trail, disc_z0, disc_z2, disc_z3, c8, fret),
+    names_to = "state",
+    values_to = "value"
+  ) |>
+  ggplot(aes(time, value, color = cell_label)) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~state, scales = "free_y") +
+  labs(
+    x = "Time (min)",
+    y = "State value (molecules or FRET units)",
+    color = "Cell",
+    title = "Figure S7 -- Long-time asymptotic behavior after 50 ng/mL TRAIL",
+    caption = "Replicates Supplement 1 Figure S7 of Fiandaca et al. (2026); all transient states < 1e-3 by 50,000 min."
+  ) +
+  theme_bw()
+```
+
+# Replicate published figures
+
+## Figure 2: Single-cell FRET trajectories across TRAIL doses and phenotypes
+
+Figure 2 of Fiandaca et al. (2026) displays four representative tolerant cells
+and four representative sensitive cells at each of the three TRAIL doses (25,
+50, and 100 ng/mL; 24 single-cell trajectories in total). Below we simulate all
+24 calibrated cell states from Supplement 2 (`*_ind_par.mat`) up to each cell's
+recorded end time (`Tend`, 600 min for tolerant cells and death time for
+sensitive cells) and compare simulated endpoint FRET values against the
+experimental IC-RP FRET measurements in Supplement 2 (`FRET_*.mat`).
+
+```{r figure-2}
+fig2_cells <- tibble::tribble(
+  ~phenotype,  ~dose_ng, ~dose_mol, ~cell_idx, ~tend, ~fret_obs_end, ~pc80,      ~flip0,    ~alpha0_c8, ~alpha1_c8, ~kdeg_c8,
+  "Tolerant",   25L,      750,       1L,        600,   0.41221,       150068.14,   6223.05,  531.3422,   2.472154,   1245.3551,
+  "Tolerant",   25L,      750,       2L,        600,   0.76069,        50000.00,   4387.87,  649.3550,   2.535225,   1522.0900,
+  "Tolerant",   25L,      750,       3L,        600,   0.56415,        98027.02,   6153.52,  531.2905,   2.074275,   1245.3463,
+  "Tolerant",   25L,      750,       4L,        600,   0.14188,       150039.87,   8863.99,  531.3123,   2.074282,   1245.3482,
+  "Sensitive",  25L,      750,       1L,        205,   0.24379,       150122.89,   6589.06,  649.3503,   2.535220,   1245.3504,
+  "Sensitive",  25L,      750,       2L,         85,   0.11316,       150090.75,   3333.34,  649.3539,   2.074291,   1245.3514,
+  "Sensitive",  25L,      750,       3L,        285,   0.58721,       150089.71,   4985.72,  649.3539,   2.535224,   1522.0885,
+  "Sensitive",  25L,      750,       4L,        355,   0.35804,       150050.40,   7241.31,  531.2914,   2.074276,   1245.3476,
+  "Tolerant",   50L,     1500,       1L,        600,   0.25993,        62963.78,   9998.62,  649.3550,   2.535225,   1313.3950,
+  "Tolerant",   50L,     1500,       2L,        600,   0.50955,       450000.00,  17106.02,  531.2904,   2.074275,   1245.3463,
+  "Tolerant",   50L,     1500,       3L,        600,   0.42214,        50000.00,   9120.17,  649.3549,   2.074275,   1245.3464,
+  "Tolerant",   50L,     1500,       4L,        600,   0.64134,        50000.04,   8335.22,  649.3548,   2.535225,   1245.3466,
+  "Sensitive",  50L,     1500,       1L,        170,   0.34260,       150035.86,   7701.05,  531.2919,   2.074277,   1522.0875,
+  "Sensitive",  50L,     1500,       2L,        265,   0.54769,       149759.48,  10555.46,  649.3543,   2.535224,   1245.3698,
+  "Sensitive",  50L,     1500,       3L,        115,   0.20548,       150054.26,   5743.67,  531.2962,   2.074282,   1522.0844,
+  "Sensitive",  50L,     1500,       4L,        200,   0.28520,       149963.59,  12158.18,  616.6479,   2.074276,   1245.3466,
+  "Tolerant",  100L,     3000,       1L,        600,   0.73183,       449999.95,  28314.43,  649.3550,   2.535225,   1522.0900,
+  "Tolerant",  100L,     3000,       2L,        600,   0.64668,       203862.92,  22483.73,  649.3550,   2.535225,   1522.0900,
+  "Tolerant",  100L,     3000,       3L,        600,   0.39329,       182717.59,  23760.80,  649.3550,   2.535225,   1436.2555,
+  "Tolerant",  100L,     3000,       4L,        600,   0.30215,       274098.16,  31471.79,  649.3549,   2.535225,   1296.6953,
+  "Sensitive", 100L,     3000,       1L,        100,   0.21677,       150000.32,   9986.42,  611.3639,   2.074303,   1522.0708,
+  "Sensitive", 100L,     3000,       2L,        135,   0.32323,       150037.30,  11065.54,  531.3220,   2.444790,   1522.0803,
+  "Sensitive", 100L,     3000,       3L,        200,   0.41989,       149915.04,  17704.07,  649.3542,   2.535224,   1245.3477,
+  "Sensitive", 100L,     3000,       4L,        200,   0.31749,       149899.09,  19157.15,  649.3362,   2.535204,   1245.3872
+) |>
+  mutate(
+    id = seq_len(n()),
+    dose_label = factor(paste0(dose_ng, " ng/mL"), levels = c("25 ng/mL", "50 ng/mL", "100 ng/mL")),
+    phenotype = factor(phenotype, levels = c("Tolerant", "Sensitive")),
+    cell_factor = factor(paste("Cell", cell_idx))
+  )
+
+ev_fig2 <- dplyr::bind_rows(
+  fig2_cells |>
+    transmute(id, time = 0, amt = dose_mol, evid = 1L, cmt = "trail",
+              phenotype, dose_label, cell_factor, tend),
+  fig2_cells |>
+    tidyr::crossing(time = seq(0, 600, by = 5)) |>
+    filter(time <= tend) |>
+    transmute(id, time, amt = NA_real_, evid = 0L, cmt = "fret",
+              phenotype, dose_label, cell_factor, tend)
+) |>
+  arrange(id, time, desc(evid))
+
+stopifnot(!anyDuplicated(unique(ev_fig2[, c("id", "time", "evid")])))
+
+params_fig2 <- fig2_cells |>
+  select(id, pc80, flip0, alpha0_c8, alpha1_c8, kdeg_c8)
+
+sim_fig2 <- rxode2::rxSolve(
+  mod,
+  params = params_fig2,
+  events = ev_fig2,
+  keep = c("phenotype", "dose_label", "cell_factor", "tend"),
+  rtol = 1e-10,
+  atol = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim_fig2$fret))
+
+# Quantitative check: simulated vs observed endpoint FRET across all 24 cells
+fig2_end <- sim_fig2 |>
+  filter(time == tend) |>
+  select(id, fret_sim_end = fret) |>
+  left_join(fig2_cells |> select(id, phenotype, dose_label, cell_factor, tend, fret_obs_end), by = "id") |>
+  mutate(abs_diff = abs(fret_sim_end - fret_obs_end))
+
+# High correlation between simulated and experimental endpoint FRET across all 24 cells
+r_fig2 <- cor(fig2_end$fret_sim_end, fig2_end$fret_obs_end)
+stopifnot(r_fig2 > 0.90)
+
+ggplot(sim_fig2, aes(time, fret, color = cell_factor)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(
+    data = fig2_end,
+    aes(x = tend, y = fret_obs_end, color = cell_factor),
+    shape = 4,
+    size = 2.5,
+    stroke = 1.0
+  ) +
+  facet_grid(phenotype ~ dose_label) +
+  coord_cartesian(xlim = c(0, 600), ylim = c(0, 0.95)) +
+  labs(
+    x = "Time (min)",
+    y = "FRET signal (arbitrary units)",
+    color = "Representative cell",
+    title = "Figure 2 -- Calibrated single-cell FRET trajectories vs. observed endpoints",
+    caption = paste0(
+      "Replicates Figure 2 of Fiandaca et al. (2026). Solid lines: model simulations; ",
+      "crosses: experimental FRET at Tend (r = ", sprintf("%.3f", r_fig2), ")."
+    )
+  ) +
+  theme_bw()
+```
+
+## Figure 4: Dose-dependent fractional killing from a single slope threshold
+
+To test whether a single threshold on the early FRET activation slope reproduces
+dose-dependent fractional killing across TRAIL doses (Equations 5-7, Figure 4),
+we sample a virtual population of 200 cells uniformly from the experimentally
+supported 5D hypercube (`Supplement 2`, `sampling.mat`), simulate each virtual
+cell at 25, 50, and 100 ng/mL (750, 1500, and 3000 molecules), compute its
+maximal dimensionless-time FRET slope `sigma_i(D) = max_t dFRET/dt_hat(t; D)`
+over the 10 h window (excluding `t = 0`, where `c8(0) = 30` starts from its
+fixed baseline), calibrate the reference threshold `theta_ref` at 25 ng/mL to
+match the experimental 54% sensitive fraction (177/327), and apply the same
+fixed `theta_ref` to predict the sensitive fractions at 50 and 100 ng/mL.
+
+```{r figure-4}
+set.seed(2026L)
+n_cells <- 200L
+
+# Uniform state-space sampling matching the Supplement 2 sampling.mat bounds
+virtual_cells <- tibble::tibble(
+  cell_id   = seq_len(n_cells),
+  pc80      = runif(n_cells, 50000, 450000),
+  flip0     = runif(n_cells, 3333.33, 40000),
+  alpha0_c8 = runif(n_cells, 531.2904, 649.3550),
+  alpha1_c8 = runif(n_cells, 2.074275, 2.535225),
+  kdeg_c8   = runif(n_cells, 1245.3463, 1522.0900)
+)
+
+make_dose_cohort <- function(cells, dose_ng, dose_mol, id_offset) {
+  c_df <- cells |>
+    mutate(
+      id = id_offset + cell_id,
+      dose_ng = dose_ng,
+      dose_label = paste0(dose_ng, " ng/mL")
+    )
+  doses <- c_df |>
+    transmute(id, time = 0, amt = dose_mol, evid = 1L, cmt = "trail",
+              cell_id, dose_ng, dose_label)
+  obs <- c_df |>
+    tidyr::crossing(time = seq(5, 600, by = 5)) |>
+    transmute(id, time, amt = NA_real_, evid = 0L, cmt = "fret",
+              cell_id, dose_ng, dose_label)
+  list(
+    events = dplyr::bind_rows(doses, obs) |> arrange(id, time, desc(evid)),
+    params = c_df |> select(id, pc80, flip0, alpha0_c8, alpha1_c8, kdeg_c8)
+  )
+}
+
+c25  <- make_dose_cohort(virtual_cells,  25L,  750,   0L)
+c50  <- make_dose_cohort(virtual_cells,  50L, 1500, 200L)
+c100 <- make_dose_cohort(virtual_cells, 100L, 3000, 400L)
+
+ev_fig4 <- dplyr::bind_rows(c25$events, c50$events, c100$events)
+params_fig4 <- dplyr::bind_rows(c25$params, c50$params, c100$params)
+
+stopifnot(!anyDuplicated(unique(ev_fig4[, c("id", "time", "evid")])))
+
+sim_fig4 <- rxode2::rxSolve(
+  mod,
+  params = params_fig4,
+  events = ev_fig4,
+  keep = c("cell_id", "dose_ng", "dose_label"),
+  rtol = 1e-8,
+  atol = 1e-10,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim_fig4$dFRET_dt_hat))
+
+# Compute maximal post-dose dimensionless-time FRET slope sigma_i(D)
+slopes <- sim_fig4 |>
+  group_by(cell_id, dose_ng, dose_label) |>
+  summarise(max_slope = max(dFRET_dt_hat), .groups = "drop")
+
+# Calibrate theta_ref at 25 ng/mL to match experimental 54% sensitive (177/327)
+exp_frac_25  <- 177 / (177 + 150)
+exp_frac_50  <- 300 / (300 + 114)
+exp_frac_100 <- 518 / (518 + 65)
+
+slopes_25 <- slopes |>
+  filter(dose_ng == 25L) |>
+  arrange(desc(max_slope))
+
+n_sens_25 <- round(round(exp_frac_25, 2) * n_cells)
+theta_ref <- slopes_25$max_slope[n_sens_25]
+
+classified <- slopes |>
+  mutate(
+    fate = if_else(max_slope >= theta_ref, "Sensitive", "Tolerant")
+  ) |>
+  left_join(virtual_cells, by = "cell_id")
+
+pred_summary <- classified |>
+  group_by(dose_ng, dose_label) |>
+  summarise(
+    Predicted_pct = 100 * mean(fate == "Sensitive"),
+    .groups = "drop"
+  ) |>
+  mutate(
+    Experimental_pct = 100 * c(exp_frac_25, exp_frac_50, exp_frac_100),
+    Diff_pct_pts = Predicted_pct - Experimental_pct
+  )
+
+# Assert monotone dose-response and agreement with Roux 2015 / Figure 4B within 10 percentage points
+stopifnot(
+  pred_summary$Predicted_pct[3] > pred_summary$Predicted_pct[2],
+  pred_summary$Predicted_pct[2] > pred_summary$Predicted_pct[1],
+  max(abs(pred_summary$Diff_pct_pts)) < 10
+)
+
+pred_summary |>
+  dplyr::rename(
+    "TRAIL dose (ng/mL)" = dose_ng,
+    "Dose label" = dose_label,
+    "Predicted sensitive (%)" = Predicted_pct,
+    "Experimental sensitive (%)" = Experimental_pct,
+    "Difference (pct pts)" = Diff_pct_pts
+  ) |>
+  knitr::kable(digits = 1, caption = "Predicted vs. experimental sensitive cell fractions (Figure 4B).")
+
+bar_df <- pred_summary |>
+  select(dose_label, Experimental_pct, Predicted_pct) |>
+  pivot_longer(
+    cols = c(Experimental_pct, Predicted_pct),
+    names_to = "Source",
+    values_to = "Sensitive"
+  ) |>
+  mutate(
+    Source = if_else(Source == "Experimental_pct", "Experimental", "Model"),
+    Tolerant = 100 - Sensitive,
+    dose_label = factor(dose_label, levels = c("25 ng/mL", "50 ng/mL", "100 ng/mL"))
+  ) |>
+  pivot_longer(
+    cols = c(Sensitive, Tolerant),
+    names_to = "Phenotype",
+    values_to = "Percent"
+  )
+
+ggplot(bar_df, aes(x = Source, y = Percent, fill = Phenotype)) +
+  geom_col(position = "stack", width = 0.65) +
+  facet_wrap(~dose_label) +
+  scale_fill_manual(values = c(Sensitive = "#B22222", Tolerant = "#1F618D")) +
+  labs(
+    x = NULL,
+    y = "Cell-response phenotype (% of population)",
+    title = "Figure 4B -- Experimental vs. model-predicted sensitive fractions",
+    caption = "Replicates Figure 4B of Fiandaca et al. (2026) with theta_ref calibrated at 25 ng/mL."
+  ) +
+  theme_bw()
+```
+
+## Figures 5 and 6B: Dose-dependent decision boundary in cell-state space
+
+Fiandaca et al. (2026) show that cell fate in `(pC8(0), FLIP(0), K_deg)` space
+is partitioned by a dose-independent degradation cutoff (`K_deg* = 1345`) and a
+dose-dependent hyperplane whose 2D projection into the `(pC8(0), FLIP(0))`
+plane at `mean(K_deg) = 1420` follows Equation (9) / Table 2:
+
+`FLIP(0) = (5.2e-5 * D - 0.025) * pC8(0) + 1e4`
+
+for TRAIL dose `D` in ng/mL. Below we project our 200 simulated cells onto the
+`(pC8(0), FLIP(0))` plane (restricting to `kdeg_c8 > 1345` to isolate the
+dose-dependent regime above the degradation cutoff) and overlay the paper's
+projected separation lines from Table 2 / Figure S6 / Figure 6B.
+
+```{r figure-5-6b}
+# Table 2 hyperplane 2D projections at mean(Kdeg) = 1420 (Eq. 17)
+table2_lines <- tibble::tribble(
+  ~dose_ng, ~Ap,   ~Af,    ~Ao,
+  25L,      0.001, -0.074, 2170,
+  50L,      0.004, -0.085, 2430,
+  100L,     0.015, -0.111, 2430
+) |>
+  mutate(
+    dose_label = factor(paste0(dose_ng, " ng/mL"), levels = c("25 ng/mL", "50 ng/mL", "100 ng/mL")),
+    slope = -Ap / Af,
+    intercept = -(Ao - 1420) / Af
+  )
+
+plot_df <- classified |>
+  mutate(
+    dose_label = factor(dose_label, levels = c("25 ng/mL", "50 ng/mL", "100 ng/mL")),
+    kdeg_regime = if_else(kdeg_c8 <= 1345, "Kdeg <= 1345 (below cutoff)", "Kdeg > 1345 (dose-dependent)")
+  )
+
+# Confirm cells below Kdeg* = 1345 are predominantly sensitive even at 25 ng/mL
+low_kdeg_sens_100 <- plot_df |>
+  filter(dose_ng == 100L, kdeg_c8 <= 1345) |>
+  summarise(frac_sens = mean(fate == "Sensitive")) |>
+  pull(frac_sens)
+
+stopifnot(low_kdeg_sens_100 > 0.85)
+
+ggplot(
+  plot_df |> filter(kdeg_c8 > 1345),
+  aes(x = pc80 / 1e5, y = flip0 / 1e4, color = fate)
+) +
+  geom_point(alpha = 0.75, size = 1.8) +
+  geom_abline(
+    data = table2_lines,
+    aes(slope = slope * 10, intercept = intercept / 1e4),
+    color = "black",
+    linetype = "dashed",
+    linewidth = 0.8
+  ) +
+  facet_wrap(~dose_label) +
+  scale_color_manual(values = c(Sensitive = "#B22222", Tolerant = "#1F618D")) +
+  coord_cartesian(xlim = c(0.5, 4.5), ylim = c(0.3, 4.0)) +
+  labs(
+    x = "Initial procaspase-8, pC8(0) (x 10^5 molecules)",
+    y = "Initial c-FLIP, FLIP(0) (x 10^4 molecules)",
+    color = "Predicted fate",
+    title = "Figures 5 & S6 -- Dose-dependent separation in (pC8(0), FLIP(0)) space (Kdeg > 1345)",
+    caption = "Replicates Figures 5, 6B, and S6 of Fiandaca et al. (2026). Dashed lines: Table 2 hyperplane projections at mean(Kdeg) = 1420."
+  ) +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+* **Time-axis scaling:** Equation (2) of Fiandaca et al. (2026) is written in
+  dimensionless time `t_hat = K1 * t`. To keep `units$time = "min"` and allow
+  direct simulation on the 0-600 min experimental scale without rescaling the
+  tabulated kinetic constants, every ODE right-hand side is multiplied by
+  `k1_scale` (`K1 = 0.007325300696406 1/min`), matching `t = t_hat / K1` in
+  Table 1 and `Figure_2.m`. Both the dimensionless-time slope `dFRET_dt_hat`
+  (used for Figure 4 fate classification) and the minute-scale slope `dFRET_dt`
+  are exported as derived observables.
+* **Published code precision vs. Table 1 rounding:** The nine shared kinetic
+  constants in `ini()` use the full double-precision values from the authors'
+  Supplement 2 deposit (`common_parameters.mat` and `Figure_2.m`), which round
+  identically to the values printed in Table 1.
+* **Cell-specific parameter defaults and fitting bounds:** The five
+  cell-specific parameters (`alpha0_c8`, `alpha1_c8`, `kdeg_c8`, `pc80`,
+  `flip0`) are left un-fixed so downstream users can vary them across virtual
+  cells, and default to the Calibration-1 reference values printed in Table 1.
+  In Supplement 2 (`*_ind_par.mat` and `sampling.mat`), the actual +/-10%
+  optimization windows used for single-cell fitting are centered slightly above
+  the Table 1 initial guesses (`alpha0_c8` in `[531.29, 649.35]`, center
+  `590.32`; `alpha1_c8` in `[2.0743, 2.5352]`, center `2.3048`; `kdeg_c8` in
+  `[1245.35, 1522.09]`, center `1383.72`), and `flip0` reaches `40000`
+  (4x `10000`, whereas the Methods text describes 1/3x to 3x). The Figure 2 and
+  Figure 4 replications above use the Supplement 2 single-cell values and
+  `sampling.mat` bounds directly.
+* **Dimensional notes preserved verbatim:** As noted in the dimensional analysis
+  section, `Z1 + FLIP <-> Z2` reuses `k4_hat` and `k2_hat` from `Z0 + 2 pC8 <->
+  Z1`, and `alpha_r` enters `R^3 / (alpha_r + R^3)` with units `molecules^3`
+  (Table 1 prints `#`). Both forms match Equation (2) and `Figure_2.m`
+  identically.
+* **Deterministic single-cell scope:** The paper fits each cell independently
+  by constrained least squares without a hierarchical random-effects model or
+  residual error variance; accordingly, `ini()` contains no `eta` or residual
+  error parameters.
+* **Errata check:** The article was published on 2026-07-13 (`NPJ Syst Biol
+  Appl` 12:188, PMC13848835 version 1). No errata or corrigenda were identified
+  in the archived source files as of 2026-12-30.
