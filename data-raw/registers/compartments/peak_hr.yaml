@@ -1,0 +1,20 @@
+names:
+- peak_hr
+role: 'Per-subject scalar endpoint: the highest postdose heart rate observed over
+  a fixed window of one treatment period, in beats/min, an absolute rate rather than
+  a change from baseline. Observation variable of an exposure-response model that
+  relates one exposure metric per subject and period (for example a steady-state Cmax)
+  to the maximal heart rate; one value per subject and period, no ODE state.'
+source_aliases:
+- alias: Maximal heart rate
+  note: '`Maximal heart rate` / `Maximum Heart Rate` (Kempsford 2014 Table 5 and
+    Figure S3b, the maximum over 0-24 h postdose on day 7) -- translate to `peak_hr`.'
+  from: header
+example_models: Kempsford_2014_vilanterol_peak_hr.R
+notes: 'Distinct from the time-varying `hr` (a heart-rate time course), from `hrcfb`
+  (a time-matched change from baseline) and from `nadir_hr_change` (the per-subject
+  minimum of a change from baseline): `peak_hr` is the per-subject maximum of the
+  absolute heart rate. `peak_` names an OBSERVED per-subject extremum, as in `log10_peak_alt`;
+  the `max_` names of the register are FITTED maxima, a different concept.'
+gloss: canonical per-subject maximal heart rate
+section: Standard clinical PD-output biomarkers
