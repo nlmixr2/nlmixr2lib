@@ -17,7 +17,9 @@ source_aliases:
   note: '`CONC_FOF_MGL` (former canonical name, renamed to the spelled-out drug token);
     `FOF` (Kroemer 2024).'
   from: header
-example_models: Kroemer_2024_ceftazidime_avibactam_fosfomycin_tkc.R
+example_models:
+- Kroemer_2022_ceftazidime_fosfomycin_tkc.R
+- Kroemer_2024_ceftazidime_avibactam_fosfomycin_tkc.R
 notes: 'Reference: 0 mg/L is the drug-free growth control. Specific scope because
   the value is bound to fosfomycin and to the in-vitro assay design. Member of the
   in-vitro applied-drug-concentration `CONC_<DRUG>_MGL` family (siblings `CONC_CEFTAZIDIME_MGL`,
