@@ -1850,6 +1850,10 @@ navbar:
         href: articles/Schneider_2025_bevacizumab_nsclc_tgi.html
       - text: "Bevacizumab os (Park 2023)"
         href: articles/Park_2023_bevacizumab.html
+      - text: "Bevacizumab paclitaxel dynamicq mouse (Mollard 2017)"
+        href: articles/Mollard_2017_bevacizumab_paclitaxel_mouse.html
+      - text: "Bevacizumab paclitaxel staticq mouse (Mollard 2017)"
+        href: articles/Mollard_2017_bevacizumab_paclitaxel_mouse.html
       - text: "Bevacizumab pemetrexed cisplatin human (Schneider 2019)"
         href: articles/Schneider_2019_bevacizumab_pemetrexed_cisplatin.html
       - text: "Bevacizumab pemetrexed cisplatin mouse (Schneider 2019)"
@@ -19908,6 +19912,7 @@ articles:
   - articles/Mohanan_2017_fludarabine
   - articles/Mohlmann_2026_prednisolone
   - articles/MohmaedAli_2026_alectinib
+  - articles/Mollard_2017_bevacizumab_paclitaxel_mouse
   - articles/Molto_2016_atazanavir_ritonavir
   - articles/Momper_2016_fluconazole
   - articles/Mondick_2006_dactinomycin

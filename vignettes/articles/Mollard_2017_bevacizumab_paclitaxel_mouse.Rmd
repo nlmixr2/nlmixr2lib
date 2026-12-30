@@ -1,0 +1,439 @@
+---
+title: "Bevacizumab + paclitaxel scheduling in breast cancer xenografts (Mollard 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bevacizumab + paclitaxel scheduling in breast cancer xenografts (Mollard 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Mollard S, Ciccolini J, Imbs DC, El Cheikh R, Barbolosi D,
+  Benzekry S. Model driven optimization of antiangiogenics + cytotoxics
+  combination: application to breast cancer mice treated with bevacizumab +
+  paclitaxel doublet leads to reduced tumor growth and fewer metastasis.
+  Oncotarget. 2017;8(14):23087-23098.
+* Article: <https://doi.org/10.18632/oncotarget.15484> (open access,
+  PMC5410287; the parameter table and PK equations are in the Supplementary
+  Materials)
+
+The paper fits two models to the same experiment, and both are packaged:
+
+* `Mollard_2017_bevacizumab_paclitaxel_staticq_mouse` -- model (1): Gompertz
+  tumor growth towards a dynamic carrying capacity K, with a *constant*
+  quality of the vasculature Q that depends only on the schedule
+  (Q-bar = 0.203 when the two drugs are given together, 1 when paclitaxel
+  follows bevacizumab by 3 days).
+* `Mollard_2017_bevacizumab_paclitaxel_dynamicq_mouse` -- model (2): the
+  vasculature is split into an unstable (immature) pool U, the target of the
+  anti-angiogenic action, and a stable (mature) pool S that sets the carrying
+  capacity, and the quality of the vasculature is dynamic,
+  Q(t) = S / (S + U).
+
+In both models the drug reaching the tumor is scaled by the vasculature
+(K Q or S Q); paclitaxel moves proliferating cells V into three damaged-cell
+transit compartments Z1-Z3, and the observed quantity is the fold increase of
+the total cell number N = V + Z1 + Z2 + Z3 from the first bioluminescence
+observation.
+
+```{r models}
+mod_static <- readModelDb("Mollard_2017_bevacizumab_paclitaxel_staticq_mouse")
+mod_dynamic <- readModelDb("Mollard_2017_bevacizumab_paclitaxel_dynamicq_mouse")
+```
+
+# Population
+
+Female NOD scid gamma mice (6 weeks old at reception) were xenografted in the
+right inguinal mammary fat pad with luciferase-expressing triple-negative
+MDA-MB-231-luc-D3H2LN human breast cancer cells, and tumor burden was followed
+by 2D bioluminescence imaging. Both models were fitted to Experiment 2
+(120,000 cells grafted; n = 12 mice per group): saline control, bevacizumab
+20 mg/kg with paclitaxel 20 mg/kg on the same day (BEVA-TXL), and bevacizumab
+followed 3 days later by paclitaxel (BEVA/TXL), three cycles every 10 days
+with bevacizumab on days 11, 21 and 31 after grafting, all intraperitoneal
+(Materials and Methods, "Treatments"). The fit was a pooled unweighted
+least-squares fit to the group means (Matlab `fminsearch`, solver `ode15s`);
+no inter-animal variability or residual-error model was estimated. Experiment
+1 (10 mg/kg bevacizumab, weekly cycles, six groups) was used only for the
+preliminary fit that fixed the initial carrying capacity K0 of model (1).
+
+The same information is available programmatically via
+`readModelDb("<model>")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source. They are
+collected here.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Model (1) ODEs and initial conditions | -- | Materials and Methods, equation (1) |
+| Model (1) expression for Q | Q-bar (concomitant), 1 (sequential) | Materials and Methods, display after equation (1) |
+| Model (2) ODEs, initial conditions and Q = S/(S+U) | -- | Materials and Methods, equation (2); Figure 5 |
+| PK (both drugs): one compartment, first-order absorption from the IP dose | -- | Supplementary Materials, "PK of paclitaxel" and "PK of bevacizumab" |
+| Endothelial sensitivity factor `ratio_sens_endothelial` | 5 (fixed) | Materials and Methods, "Pharmacodynamics (PD) modeling"; factor 5 in equations (1) and (2) |
+| `drug_slope_paclitaxel_vessel` (e_CT) | 0 (fixed) | Equations (1) and (2) print `e_CT`; it is not in Supplementary Table 1 (see below) |
+| `lka_paclitaxel`, `lkel_paclitaxel`, `lvc_paclitaxel` | 23.8 1/day, 5.55 1/day, 18.5 mL (fixed) | Supplementary Table 1, PK TXL (from Innocenti 1995) |
+| `lka_bevacizumab`, `lkel_bevacizumab`, `lvc_bevacizumab` | 2.69 1/day, 0.114 1/day, 2.38 mL (fixed) | Supplementary Table 1, PK BEVA (from Lin 1999) |
+| Model (1) `lk_growth_gompertz` (a) | 0.0786 1/day | Supplementary Table 1, Model (1) |
+| Model (1) `lk_angio_stim` (b) | 1.21 1/day | Supplementary Table 1, Model (1) |
+| Model (1) `k_angio_inhib` (d) | 0.0202 1/day (fixed) | Supplementary Table 1, Model (1); no SE, taken from Simeoni 2004 |
+| Model (1) `carrying_capacity0` (K0) | 38.6 (fixed) | Supplementary Table 1, Model (1); Methods: preliminary fit to the control data |
+| Model (1) `ldrug_slope_paclitaxel` (e_TXL) | 0.1 mL/(mg day) | Supplementary Table 1, Model (1) |
+| Model (1) `ldamage_transit` (k) | 0.328 1/day | Supplementary Table 1, Model (1) |
+| Model (1) `ldrug_slope_bevacizumab` (e_BEVA) | 0.0812 mL/(mg day) | Supplementary Table 1, Model (1) |
+| Model (1) `qual_vasc_concomitant` (Q-bar) | 0.203 | Supplementary Table 1, Model (1) (unnamed row); Results text |
+| Model (2) `lk_growth_gompertz` (a) | 0.0703 1/day | Supplementary Table 1, Model (2) |
+| Model (2) `lk_angio_stim` (b) | 86.8 1/day | Supplementary Table 1, Model (2) |
+| Model (2) `lk_angio_inhib` (d) | 0.0745 1/day | Supplementary Table 1, Model (2) |
+| Model (2) `lk_vessel_maturation` (chi) | 0.00203 1/day | Supplementary Table 1, Model (2) |
+| Model (2) `k_vessel_regression` (tau) | 0 (fixed) | Supplementary Table 1, Model (2); "Parameters estimation" |
+| Model (2) `vessel_unstable0` (U0), `vessel_stable0` (S0) | 5, 82.4 | Supplementary Table 1, Model (2) |
+| Model (2) `ldrug_slope_paclitaxel` (e_TXL) | 13.9 mL/(mg day) | Supplementary Table 1, Model (2) |
+| Model (2) `ldamage_transit` (k) | 8.45e-9 1/day | Supplementary Table 1, Model (2) |
+| Model (2) `ldrug_slope_bevacizumab` (e_BEVA) | 0.494 mL/(mg day) | Supplementary Table 1, Model (2) |
+| `addSd` | 0 (fixed) | Not reported; least-squares objective J(theta) in "Parameters estimation" |
+
+# Dosing and simulation set-up
+
+Model time zero is the first bioluminescence observation, day 7 after
+grafting, where V = 1 and N = 1 (the fitted curves of Figure 3 start there).
+Bevacizumab is given on days 11, 21 and 31 (model times 4, 14 and 24) and
+paclitaxel on the same days (BEVA-TXL) or 3 days later (BEVA/TXL).
+
+The PK parameters give the concentration in mg/mL from a dose in mg, so the
+20 mg/kg doses have to be converted to mg per mouse. The paper does not report
+the body weight used. The maintainers back-solved it from Figure 4B, the
+model (2) simulation of the gap between the two drugs: a 0.024 kg mouse
+(0.48 mg per dose) reproduces the concomitant end-point (fold increase 119),
+the optimum (minimum near a 2.2-day gap) and the 8-day end-point (see the
+gap-curve check below). The same weight is used for model (1).
+
+```{r setup-sim}
+mouse_wt <- 0.024 # kg, back-solved from Figure 4B (see text)
+dose_mg <- 20 * mouse_wt # 20 mg/kg for both drugs in Experiment 2
+day0 <- 7 # day after grafting of the first observation (model time 0)
+bev_days <- c(11, 21, 31) # Materials and Methods, Treatments
+obs_times <- seq(0, 45, by = 0.05) # model time 0-45 = days 7-52
+
+make_events <- function(gap, with_drugs = TRUE) {
+  ev <- rxode2::et(obs_times)
+  if (with_drugs) {
+    ev <- rxode2::et(ev, amt = dose_mg, time = bev_days - day0, cmt = "depot_bevacizumab")
+    ev <- rxode2::et(ev, amt = dose_mg, time = bev_days + gap - day0, cmt = "depot_paclitaxel")
+  }
+  ev
+}
+
+solve_arm <- function(mod, ev, arm, regimen_sequential = NULL) {
+  ev_df <- as.data.frame(ev)
+  if (!is.null(regimen_sequential)) {
+    ev_df$REGIMEN_SEQUENTIAL <- regimen_sequential
+  }
+  sim <- as.data.frame(rxode2::rxSolve(mod, ev_df, atol = 1e-10, rtol = 1e-10, maxsteps = 1e6))
+  stopifnot(!anyNA(sim$tumor))
+  sim$day <- sim$time + day0
+  sim$arm <- arm
+  sim
+}
+
+value_at <- function(sim, d, col = "tumor") {
+  sim[[col]][which.min(abs(sim$day - d))]
+}
+```
+
+# Figure 3A: model (1) fits
+
+```{r fig3a}
+sim_static <- bind_rows(
+  solve_arm(mod_static, make_events(0, with_drugs = FALSE), "Control", regimen_sequential = 0),
+  solve_arm(mod_static, make_events(0), "BEVA-TXL", regimen_sequential = 0),
+  solve_arm(mod_static, make_events(3), "BEVA/TXL", regimen_sequential = 1)
+)
+ggplot(sim_static, aes(day, tumor, colour = arm)) +
+  geom_line() +
+  scale_colour_manual(values = c("Control" = "black", "BEVA-TXL" = "blue", "BEVA/TXL" = "red")) +
+  labs(x = "Days after grafting", y = "Tumor fold increase", colour = NULL,
+       title = "Model (1): constant quality of the vasculature",
+       caption = "Replicates Figure 3A of Mollard 2017.")
+```
+
+# Figure 3B: model (2) fits
+
+```{r fig3b}
+sim_dynamic <- bind_rows(
+  solve_arm(mod_dynamic, make_events(0, with_drugs = FALSE), "Control"),
+  solve_arm(mod_dynamic, make_events(0), "BEVA-TXL"),
+  solve_arm(mod_dynamic, make_events(3), "BEVA/TXL")
+)
+ggplot(sim_dynamic, aes(day, tumor, colour = arm)) +
+  geom_line() +
+  scale_colour_manual(values = c("Control" = "black", "BEVA-TXL" = "blue", "BEVA/TXL" = "red")) +
+  labs(x = "Days after grafting", y = "Tumor fold increase", colour = NULL,
+       title = "Model (2): dynamic quality of the vasculature",
+       caption = "Replicates Figure 3B of Mollard 2017.")
+```
+
+The day-52 values read from the fitted curves of Figures 3A and 3B (the
+maintainers' digitisation) are compared with the packaged models below. The
+control arms carry no drug and so do not depend on the back-solved mouse
+weight. They are a direct check of the growth and angiogenesis parameters.
+
+```{r fig3-table}
+fig3_ref <- tibble::tribble(
+  ~model, ~arm, ~published,
+  "Model (1)", "Control", 207,
+  "Model (1)", "BEVA-TXL", 118,
+  "Model (1)", "BEVA/TXL", 52,
+  "Model (2)", "Control", 207,
+  "Model (2)", "BEVA-TXL", 118,
+  "Model (2)", "BEVA/TXL", 52
+)
+fig3_sim <- bind_rows(
+  sim_static |> mutate(model = "Model (1)"),
+  sim_dynamic |> mutate(model = "Model (2)")
+) |>
+  group_by(model, arm) |>
+  summarise(simulated = tumor[which.min(abs(day - 52))], .groups = "drop")
+fig3_cmp <- left_join(fig3_ref, fig3_sim, by = c("model", "arm")) |>
+  mutate(pct_diff = 100 * (simulated - published) / published)
+fig3_cmp |>
+  mutate(simulated = signif(simulated, 3), pct_diff = round(pct_diff, 1)) |>
+  rename("Model" = model, "Arm" = arm, "Figure 3 (day 52)" = published,
+         "Simulated (day 52)" = simulated, "Difference (%)" = pct_diff) |>
+  knitr::kable()
+stopifnot(
+  # Drug-free arms: a mis-transcribed growth or angiogenesis value moves these
+  # by tens of percent.
+  all(abs(fig3_cmp$pct_diff[fig3_cmp$arm == "Control"]) < 5),
+  # Treated arms also depend on the back-solved mouse weight and on reading
+  # the end-point off a small figure.
+  all(abs(fig3_cmp$pct_diff[fig3_cmp$arm != "Control"]) < 20),
+  # The schedule effect the paper reports: sequential dosing beats concomitant.
+  all(fig3_sim$simulated[fig3_sim$arm == "BEVA/TXL"] <
+        0.6 * fig3_sim$simulated[fig3_sim$arm == "BEVA-TXL"])
+)
+```
+
+The model (2) BEVA/TXL end-point (about 60) sits above the Figure 3B curve
+(about 52) but agrees with the 3-day point of the paper's own gap curve in
+Figure 4B (about 60). The two figures of the paper differ slightly here.
+
+# Figures 3C and 3D: quality of the vasculature
+
+```{r fig3cd}
+q_both <- bind_rows(
+  sim_static |> filter(arm != "Control") |> mutate(model = "Model (1)"),
+  sim_dynamic |> filter(arm != "Control") |> mutate(model = "Model (2)")
+)
+ggplot(q_both, aes(day, qual_vasc, colour = arm)) +
+  geom_line() +
+  facet_wrap(~model) +
+  scale_colour_manual(values = c("BEVA-TXL" = "blue", "BEVA/TXL" = "red")) +
+  coord_cartesian(ylim = c(0, 1.05)) +
+  labs(x = "Days after grafting", y = "Quality of the vasculature Q", colour = NULL,
+       caption = "Replicates Figures 3C and 3D of Mollard 2017.")
+```
+
+Figure 3D shows Q starting at S0/(S0 + U0) = 0.94, dropping to about 0.13
+before the first dose, rising to about 0.66 two days after the concomitant
+dose, and in the sequential arm reaching about 0.77, 0.76 and 0.69 after each
+paclitaxel dose before falling to about 0.04 at day 52.
+
+```{r fig3d-check}
+sim_conc <- sim_dynamic[sim_dynamic$arm == "BEVA-TXL", ]
+sim_seq <- sim_dynamic[sim_dynamic$arm == "BEVA/TXL", ]
+q_peak <- function(sim, from, to) max(sim$qual_vasc[sim$day > from & sim$day < to])
+q_check <- tibble::tibble(
+  feature = c("Q at day 7", "Q at day 11 (before dosing)", "Concomitant peak after cycle 1",
+              "Sequential peak after cycle 1", "Sequential peak after cycle 2",
+              "Sequential peak after cycle 3", "Sequential Q at day 52"),
+  figure_3d = c(0.94, 0.13, 0.66, 0.77, 0.76, 0.69, 0.04),
+  simulated = c(value_at(sim_seq, 7, "qual_vasc"), value_at(sim_seq, 11, "qual_vasc"),
+                q_peak(sim_conc, 11, 16), q_peak(sim_seq, 14, 20), q_peak(sim_seq, 24, 30),
+                q_peak(sim_seq, 34, 40), value_at(sim_seq, 52, "qual_vasc"))
+)
+q_check |>
+  mutate(simulated = round(simulated, 2)) |>
+  rename("Feature" = feature, "Figure 3D (digitised)" = figure_3d, "Simulated" = simulated) |>
+  knitr::kable()
+stopifnot(all(abs(q_check$simulated - q_check$figure_3d) < 0.12))
+```
+
+# Figure 4B: optimal gap between bevacizumab and paclitaxel
+
+The paper's data-informed simulation (model (2)) varies the gap between the
+two drugs from 0 to 8 days and reports an optimum at 2.2 days, a 68.3%
+reduction of the day-52 fold increase against concomitant dosing, and a
+13.6% increase for an 8-day gap.
+
+```{r fig4b}
+gaps <- seq(0, 8, by = 0.2)
+gap_curve <- tibble::tibble(
+  gap = gaps,
+  fold_day52 = vapply(gaps, function(g) {
+    value_at(solve_arm(mod_dynamic, make_events(g), "gap"), 52)
+  }, numeric(1))
+)
+ggplot(gap_curve, aes(gap, fold_day52)) +
+  geom_line() +
+  labs(x = "Gap between bevacizumab and paclitaxel (days)", y = "Final fold increase (day 52)",
+       caption = "Replicates Figure 4B of Mollard 2017.")
+
+gap_opt <- gap_curve$gap[which.min(gap_curve$fold_day52)]
+fold_0 <- gap_curve$fold_day52[gap_curve$gap == 0]
+fold_8 <- gap_curve$fold_day52[gap_curve$gap == 8]
+reduction_opt <- 100 * (1 - min(gap_curve$fold_day52) / fold_0)
+increase_8 <- 100 * (fold_8 / fold_0 - 1)
+knitr::kable(tibble::tibble(
+  "Quantity" = c("Optimal gap (days)", "Reduction at the optimum vs concomitant (%)",
+                 "Change with an 8-day gap vs concomitant (%)", "Fold increase, concomitant"),
+  "Published" = c(2.2, 68.3, 13.6, 119),
+  "Simulated" = round(c(gap_opt, reduction_opt, increase_8, fold_0), 1)
+))
+stopifnot(
+  gap_opt >= 1.8, gap_opt <= 2.6,
+  abs(reduction_opt - 68.3) < 8,
+  abs(fold_0 - 119) / 119 < 0.05,
+  increase_8 > 5, increase_8 < 20
+)
+```
+
+# The paclitaxel anti-angiogenic term
+
+Equations (1) and (2) print the anti-angiogenic loss as
+`(e_BEVA + 5 e_CT) K Q A K` (model 1) and `(e_BEVA + 5 e_CT) S Q A U`
+(model 2), and the text states that paclitaxel also acts on the vasculature,
+with endothelial cells about 5 times more sensitive than tumor cells. The
+symbol `e_CT` appears nowhere else and has no row in Supplementary Table 1.
+The packaged models write the loss rate as
+`(e_BEVA A + 5 e_CT C) x delivery` and fix `e_CT` to 0.
+
+The obvious alternative reading, `e_CT = e_TXL` (5 e_TXL C on the
+vasculature), does not reproduce the paper. Under model (2) it removes the
+unstable vasculature, drives Q to 1 and kills the tumor:
+
+```{r ect-alternative}
+mod_alt <- mod_dynamic |> rxode2::ini(drug_slope_paclitaxel_vessel = 13.9)
+alt <- c(
+  concomitant = value_at(solve_arm(mod_alt, make_events(0), "alt"), 52),
+  sequential = value_at(solve_arm(mod_alt, make_events(3), "alt"), 52)
+)
+knitr::kable(tibble::tibble(
+  "Arm" = c("BEVA-TXL", "BEVA/TXL"),
+  "Figure 3B (day 52)" = c(118, 52),
+  "Packaged model (e_CT = 0)" = round(c(value_at(sim_conc, 52), value_at(sim_seq, 52)), 1),
+  "e_CT = e_TXL" = round(unname(alt), 1)
+))
+stopifnot(all(alt < 40))
+
+mod_static_alt <- mod_static |> rxode2::ini(drug_slope_paclitaxel_vessel = 0.1)
+static_alt <- c(
+  value_at(solve_arm(mod_static_alt, make_events(0), "alt", regimen_sequential = 0), 52),
+  value_at(solve_arm(mod_static_alt, make_events(3), "alt", regimen_sequential = 1), 52)
+)
+static_base <- fig3_cmp$simulated[fig3_cmp$model == "Model (1)" & fig3_cmp$arm != "Control"]
+stopifnot(all(abs(static_alt / static_base - 1) < 0.01))
+```
+
+That reading misses the concomitant end-point about fivefold or more for any plausible
+mouse weight, while `e_CT = 0` reproduces Figures 3B, 3D and 4B. A small
+`e_CT` is indistinguishable from zero in these figures. In model (1) the
+paclitaxel term changes the day-52 fold increase by less than 1%, so the
+choice does not affect Figure 3A.
+
+# PK check (PKNCA)
+
+The PK parameters are literature values that were not fitted. For a single
+20 mg/kg dose the area under the curve must equal Dose / (V k10).
+
+```{r pk-nca}
+# A dense early grid: paclitaxel absorbs with a half-life of 0.7 h.
+pk_times <- c(seq(0, 1, by = 0.002), seq(1.1, 40, by = 0.1))
+pk_ev <- rbind(
+  data.frame(id = 1L, time = 0, amt = dose_mg, cmt = "depot_bevacizumab", evid = 1L),
+  data.frame(id = 2L, time = 0, amt = dose_mg, cmt = "depot_paclitaxel", evid = 1L),
+  data.frame(id = rep(1:2, each = length(pk_times)), time = rep(pk_times, 2),
+             amt = 0, cmt = NA_character_, evid = 0L)
+)
+pk_ev$REGIMEN_SEQUENTIAL <- 0
+pk_sim <- as.data.frame(rxode2::rxSolve(mod_static, pk_ev, atol = 1e-12, rtol = 1e-12))
+pk_conc <- bind_rows(
+  pk_sim |> filter(id == 1) |> transmute(id, time, conc = Cc_bevacizumab, drug = "bevacizumab"),
+  pk_sim |> filter(id == 2) |> transmute(id, time, conc = Cc_paclitaxel, drug = "paclitaxel")
+)
+stopifnot(!anyNA(pk_conc$conc), all(pk_conc$conc >= -1e-6 * max(pk_conc$conc)))
+pk_conc <- pk_conc |>
+  group_by(id) |>
+  filter(time <= time[which.max(conc)] | conc >= 1e-6 * max(conc)) |>
+  ungroup()
+pk_dose <- data.frame(id = 1:2, time = 0, dose = dose_mg, drug = c("bevacizumab", "paclitaxel"))
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(pk_conc, conc ~ time | drug + id),
+  PKNCA::PKNCAdose(pk_dose, dose ~ time | drug + id),
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+))
+nca_res <- as.data.frame(nca$result) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  select(drug, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+nca_res$auc_expected <- dose_mg / ifelse(nca_res$drug == "bevacizumab", 2.38 * 0.114, 18.5 * 5.55)
+nca_res |>
+  mutate(across(where(is.numeric), \(x) signif(x, 3))) |>
+  rename("Drug" = drug, "Cmax (mg/mL)" = cmax, "Tmax (day)" = tmax,
+         "AUC0-inf (mg*day/mL)" = aucinf.obs, "t1/2 (day)" = half.life,
+         "Dose/(V*k10)" = auc_expected) |>
+  knitr::kable()
+stopifnot(all(abs(nca_res$aucinf.obs / nca_res$auc_expected - 1) < 0.02))
+```
+
+The paclitaxel half-life is log(2)/5.55 = 0.125 day (3 h), matching the
+"terminal half-life of 3 hours" in Materials and Methods.
+
+# Assumptions and deviations
+
+* **Mouse body weight.** The paper gives the doses in mg/kg and the PK volumes
+  in mL per mouse but does not report the body weight used to convert one into
+  the other. The maintainers back-solved 0.024 kg (0.48 mg per 20 mg/kg dose)
+  from the model (2) gap curve of Figure 4B. Model (2) is steep in the dose:
+  with 0.020 kg the sequential end-point is about 112 instead of about 60.
+  Model (1) is much less sensitive (0.020 kg gives 119 and 55 for the two
+  combination arms).
+* **The paclitaxel anti-angiogenic term `e_CT`** is fixed to 0; see the
+  section above for why the reading `e_CT = e_TXL` was rejected. The term is
+  kept in the model so that a user can set `drug_slope_paclitaxel_vessel`.
+* **Time origin.** Model time 0 is day 7 after grafting, the first observation
+  and the start of the fitted curves in Figure 3, where N = 1.
+* **Model (1) outside the combination arms.** Model (1) defines Q only for the
+  concomitant (Q-bar) and sequential (1) groups. The schedule is a covariate,
+  `REGIMEN_SEQUENTIAL`; it has no effect in a drug-free arm. It is not
+  defined for monotherapy or for other gaps, so use model (2) for those.
+* **Fixed versus estimated.** Parameters with no standard error in
+  Supplementary Table 1 and a literature reference (model (1) d), or with
+  values the text says were fixed (K0, tau), are encoded with `fixed()`. Model
+  (2) d cites Simeoni 2004 but carries a standard error, so it is left
+  estimable. The PK parameters are literature values and are fixed.
+* **Residual error.** The fit minimised the unweighted sum of squared
+  residuals of the group means. No error magnitude is reported, so `addSd` is
+  fixed to 0.
+* **Standard errors.** The SE (%) column of Supplementary Table 1 is quoted as
+  printed in the in-file comments; several values (for example 0.0232% for
+  `a`) are implausibly small for a fit to group means and are not used.
+* **Damaged-cell transit in model (2).** The estimated transit rate
+  k = 8.45e-9 1/day means damaged cells are effectively never cleared; in
+  model (2) paclitaxel stops proliferation rather than removing cells.
+* **Not extracted.** The metastasis incidence and survival analyses are
+  descriptive (Kaplan-Meier curves, log-rank tests and a metastatic index) and
+  have no model. The theoretical simulations of Supplementary Figures 1 and 2
+  use heuristic parameters from Benzekry 2012 that the paper does not print.
