@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Hendriks 2010 p38-MK2-ATF2 substrate-selective inhibition QSP models ([doi:10.1186/1752-0509-4-23](https://doi.org/10.1186/1752-0509-4-23)) — cell-free biochemical kinetic model (base competition, five alternate mechanisms, and classical / substrate-selective inhibitor models).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
