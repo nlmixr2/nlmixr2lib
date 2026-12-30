@@ -1,0 +1,249 @@
+---
+title: "Tetanus antibody waning and malaria exposure (Sbarra 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tetanus antibody waning and malaria exposure (Sbarra 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Sbarra_2026_tetanus"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Sbarra_2026_tetanus"))$description`
+* Article: [J Infect Dis 2026, doi:10.1093/infdis/jiag255](https://doi.org/10.1093/infdis/jiag255)
+* Analysis code: <https://github.com/alyssasbarra/prism_tetanus>
+
+Sbarra 2026 followed tetanus antitoxin IgG antibody concentrations longitudinally
+in 597 Ugandan children aged 6 months to 10 years and asked whether cumulative
+malaria exposure shortens the durability of vaccine-induced tetanus immunity.
+The concentration falls approximately log-linearly with age; the authors fitted a
+linear mixed-effects model of `log(concentration)` on age with an individual
+random intercept, and compared the age slope (hence the antibody half-life)
+between the high-malaria-transmission district (Tororo) and the low-transmission
+district (Jinja). This model packages that district-stratified decay fit.
+
+# Population
+
+The cohort is PRISM-1, a population-based malaria cohort in two Ugandan districts
+with contrasting transmission intensity: Nagongera subcounty in Tororo district
+(rural, highly endemic; 2011--2013 median household annual entomologic inoculation
+rate 51 infectious bites/year, median symptomatic-malaria incidence 2.6 episodes
+per person-year) and Walukuba subcounty in Jinja district (urban, lower
+transmission; aEIR 2.1, incidence 0.6). All children aged 6 months to 10 years
+were enrolled and sampled roughly every 12 weeks between 2011 and 2017, giving
+3064 tetanus antitoxin IgG observations (1--11 per child, median 5) from 597
+children (271 in Jinja, 326 in Tororo). Tetanus immunity follows the Ugandan
+3-dose primary series given at 6, 10 and 14 weeks of age; no childhood booster is
+delivered, so antibody wanes with age. Concentrations were placed on the
+international IU/mL scale using a CP3 hyperimmune-serum dilution series, and the
+seroprotection threshold is 0.1 IU/mL (Sbarra 2026, Methods, Results and
+Table 1).
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Sbarra_2026_tetanus")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/therapeuticArea/Sbarra_2026_tetanus.R`. The raw regression
+intercept and age slopes are not printed in the paper; they are recovered exactly
+from the printed district half-lives and ages at seroreversion, using
+`half-life = ln(2) / slope` and, at the 0.1 IU/mL threshold,
+`log(0.1) = intercept - slope * age_seroreversion`.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structure: `log(concentration) = beta0 + beta_age(age x district) + idRE` | n/a | Methods (district-stratified log-linear decay); code `JT_03_decay_by_age_site.R` |
+| `lrbase` (shared age-0 log intercept) | `-0.977709` | Back-solved from Jinja half-life 15.8 y and seroreversion age 30.2 y: `ln(0.1) + (ln(2)/15.8) * 30.2` |
+| `lkdecay` (low-transmission / Jinja log waning rate) | `-3.126523` | `ln(ln(2)/15.8)`; Jinja half-life 15.8 y (95% CI 8.8--28.5), Results and Figure 3 |
+| `e_transm_high_tororo_kdecay` (Tororo effect on log rate) | `1.730391` | `ln(15.8/2.8)`; Tororo half-life 2.8 y (95% CI 2.6--3.1), Results and Figure 3 |
+| `expSd` (residual) | `0.001` (fixed placeholder) | Not published; see Assumptions and deviations |
+
+The overall (district-pooled) fit reported in the main text and Figure 1A --
+half-life 3.9 years (95% CI 3.5--4.5), estimated age at seroreversion 8.1 years
+(6.4--10.2) -- is a separate, less granular fit and is not packaged here; the
+district-stratified fit is the paper's central, malaria-focused result.
+
+# Virtual cohort
+
+Original observed data are not publicly available (the cohort data are on the
+ClinEpiDB platform). The model is a deterministic, typical-value (population-mean)
+decay curve: the paper reports neither the individual random-intercept variance
+nor the residual variance, so there is no between-subject variability to simulate.
+Validation therefore solves the typical curve for each district over the childhood
+age range and compares the antibody half-life and the age at seroreversion against
+the published values.
+
+```{r cohort}
+mod <- readModelDb("Sbarra_2026_tetanus")
+
+# Age is the time axis (years). One dense observation grid per district; extend
+# past the childhood range so the extrapolated seroreversion age (where the
+# typical curve crosses 0.1 IU/mL) can be read for both districts. The
+# malaria-transmission district is a between-subject covariate, so it rides
+# through as a data column (one subject id per district), not as a parameter.
+ages <- seq(0, 35, by = 0.02)
+districts <- tibble::tibble(
+  id = c(1L, 2L),
+  district = c("Jinja (low transmission)", "Tororo (high transmission)"),
+  TRANSM_HIGH_TORORO = c(0L, 1L)
+)
+
+events <- dplyr::bind_rows(lapply(seq_len(nrow(districts)), function(i) {
+  tibble::tibble(
+    id = districts$id[i],
+    district = districts$district[i],
+    TRANSM_HIGH_TORORO = districts$TRANSM_HIGH_TORORO[i],
+    time = ages,
+    evid = 0L,
+    amt = 0
+  )
+}))
+```
+
+# Simulation
+
+```{r simulate}
+# Typical-value (deterministic) solve: no random effects are declared, so the
+# solve is already the population-mean curve; zeroRe() is a no-op guard.
+mod_typ <- mod |> rxode2::zeroRe()
+
+sim <- rxode2::rxSolve(
+  mod_typ,
+  events = events,
+  keep = c("district", "TRANSM_HIGH_TORORO")
+) |>
+  as.data.frame()
+
+# A failed solve returns NA in every row with only a warning; fail here rather
+# than let a later summary hide it.
+stopifnot(!anyNA(sim$ab_binding))
+stopifnot(all(sim$ab_binding >= -1e-6 * max(sim$ab_binding)))
+```
+
+# Replicate published figures
+
+```{r figure-3}
+# Replicates Figure 3 of Sbarra 2026: tetanus antitoxin IgG (IU/mL) vs age by
+# district on a log scale, with the 0.1 IU/mL seroprotection threshold.
+sim |>
+  dplyr::filter(time <= 10) |>
+  ggplot(aes(time, ab_binding, colour = district)) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = 0.1, linetype = 2) +
+  scale_y_log10() +
+  labs(
+    x = "Age (years)", y = "Tetanus antitoxin IgG (IU/mL)",
+    colour = NULL,
+    title = "Figure 3 - tetanus antitoxin IgG decay by district",
+    caption = "Replicates Figure 3 of Sbarra 2026 (typical-value curves)."
+  ) +
+  theme(legend.position = "top")
+```
+
+# Known-answer validation: half-life and age at seroreversion
+
+For a mono-exponential decay the antibody half-life is `ln(2) / kdecay` and the
+age at seroreversion is the age at which the typical curve crosses the 0.1 IU/mL
+threshold. Both are read back from the simulated curve and compared with the
+published district values. A mis-transcribed half-life, intercept or threshold
+would move these by years.
+
+```{r known-answer}
+check <- sim |>
+  dplyr::group_by(district) |>
+  dplyr::summarise(
+    # Half-life from two well-separated ages on the (log-linear) curve. The
+    # decay rate is the positive slope of -log(ab) with age:
+    # (log(ab@1) - log(ab@11)) / (11 - 1).
+    half_life = log(2) /
+      ((log(ab_binding[which.min(abs(time - 1))]) -
+          log(ab_binding[which.min(abs(time - 11))])) / (11 - 1)),
+    # Age at which the curve crosses 0.1 IU/mL.
+    sero_age = approx(ab_binding, time, xout = 0.1)$y,
+    .groups = "drop"
+  )
+
+published <- tibble::tribble(
+  ~district,                     ~half_life_pub, ~sero_age_pub,
+  "Jinja (low transmission)",    15.8,           30.2,
+  "Tororo (high transmission)",  2.8,            5.4
+)
+
+cmp <- dplyr::left_join(check, published, by = "district")
+
+# Structural gate: the simulated half-life and seroreversion age must match the
+# published values to within rounding of the printed inputs (half-lives to 0.1 y,
+# seroreversion ages to 0.1 y). These are a deterministic known-answer check, not
+# a stochastic cohort, so a tight bound is correct.
+stopifnot(
+  all(abs(cmp$half_life - cmp$half_life_pub) < 0.05),
+  all(abs(cmp$sero_age - cmp$sero_age_pub) < 0.1)
+)
+
+cmp |>
+  dplyr::transmute(
+    "District" = district,
+    "Half-life, simulated (y)" = round(half_life, 2),
+    "Half-life, published (y)" = half_life_pub,
+    "Seroreversion age, simulated (y)" = round(sero_age, 2),
+    "Seroreversion age, published (y)" = sero_age_pub
+  ) |>
+  knitr::kable(
+    caption = "Simulated vs published tetanus antitoxin IgG half-life and age at seroreversion, by district (Sbarra 2026 Results and Figure 3)."
+  )
+```
+
+The high-transmission district's antibody half-life is `r round(log(15.8/2.8), 2)`
+log-units (a factor of `r round(15.8/2.8, 1)`) shorter than the low-transmission
+district's, which is the paper's central finding: children in the
+higher-malaria-transmission district lose tetanus immunity faster.
+
+# Assumptions and deviations
+
+- **Residual and random-effect variances not published.** Sbarra 2026 reports
+  neither the individual random-intercept variance nor the residual variance of
+  the log-linear fit (Supplementary Table 1 counts them among the model
+  parameters but prints no value). The model is therefore a typical-value
+  (population-mean) decay curve with a fixed placeholder log-scale residual SD
+  (`expSd = 0.001`), which carries no published meaning and should not be used as
+  a variability estimate.
+- **Intercept and slopes back-solved from printed summaries.** The paper prints
+  district half-lives and ages at seroreversion rather than the raw regression
+  intercept and age slopes. The maintainers recovered the shared intercept and
+  the two district slopes algebraically (`half-life = ln(2)/slope`;
+  `log(0.1) = intercept - slope * seroreversion_age`). The shared intercept was
+  taken from the Jinja half-life and seroreversion age (the less
+  rounding-sensitive pair) and reproduces the Tororo seroreversion age to within
+  rounding (5.35 y vs the printed 5.4 y).
+- **Age used as the time axis.** The study has no individual vaccination dates, so
+  the authors used age as a proxy for time since vaccination; the model's time
+  variable is therefore age in years, and the age-0 level is the regression
+  intercept (about 0.38 IU/mL), not a measured birth titre. The fit describes the
+  observed decay phase over roughly 0.5--10 years and should not be extrapolated
+  as a mechanistic antibody trajectory outside that range.
+- **District as an ecological malaria-exposure proxy.** The modelled covariate is
+  the study district (Tororo high-transmission vs Jinja low-transmission), which
+  the paper uses as an ecological, between-subject proxy for cumulative malaria
+  exposure history. The individual-level exposure metrics the paper also explored
+  (febrile-malaria incidence, proportion of months parasitemic, individual
+  malaria hazard, household aEIR; Tables 3, S4 and S5) are reported as per-quartile
+  half-lives only, with no per-quartile intercept, so they are not separately
+  identifiable as decay curves and are not packaged here.
+- **Overall pooled fit not packaged.** The district-pooled result (half-life
+  3.9 y, seroreversion age 8.1 y; Figure 1A) is a separate, less granular fit; the
+  district-stratified fit packaged here is the paper's central, malaria-focused
+  result.
+- **Seroreversion hazard model not packaged.** The paper's interval-censored Cox
+  proportional-hazards model (2.7-fold higher seroreversion hazard in Tororo than
+  Jinja) reports a relative hazard only, with no parametric baseline hazard, so a
+  seroreversion time cannot be simulated from it; it is not packaged.

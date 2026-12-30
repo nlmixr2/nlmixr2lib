@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Sbarra 2026 tetanus antitoxin IgG waning model ([doi:10.1093/infdis/jiag255](https://doi.org/10.1093/infdis/jiag255)) -- Ugandan children aged 6 months to 10 years, with faster antibody decay in the high-malaria-transmission district.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

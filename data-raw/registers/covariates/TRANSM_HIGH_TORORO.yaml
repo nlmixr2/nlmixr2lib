@@ -1,0 +1,24 @@
+names:
+- TRANSM_HIGH_TORORO
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject resides in Tororo, the high-malaria-transmission district;
+  0 = the subject resides in Jinja, the low-malaria-transmission district (reference).
+  Ecological, time-invariant and between-subject, unlike the time-varying calendar-period
+  members of the family.
+reference_category: 0 -- Jinja, the low-malaria-transmission district.
+example_models: Sbarra_2026_tetanus.R
+notes: Specific scope because the two districts and their transmission intensities are
+  tied to one Ugandan cohort (PRISM-1); a model at a different pair of sites must register
+  its own site-specific member. Distinct from the time-varying calendar-period members
+  `TRANSM_HIGH_2015`, `TRANSM_HIGH_2016`, `TRANSM_HIGH_2017`, which flag whether a record
+  falls in a site's annual high-transmission season; this member is a fixed per-subject
+  district indicator that proxies cumulative malaria exposure history ecologically. In
+  Sbarra 2026 (2011-2013 figures) Tororo had a median household annual entomologic
+  inoculation rate (aEIR) of 51 infectious bites/year and a median symptomatic-malaria
+  incidence of 2.6 episodes/person-year, versus Jinja's 2.1 and 0.6. It enters as a
+  multiplicative adjustment on the tetanus antitoxin IgG waning rate (ln(15.8/2.8) on the
+  log scale, the ratio of the Jinja to Tororo antibody half-lives).
+gloss: canonical for the high-malaria-transmission district (Tororo vs Jinja) indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs
