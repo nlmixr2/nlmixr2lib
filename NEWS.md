@@ -3946,6 +3946,8 @@
 
 - Add Usansky 2026 brensocatib ([doi:10.1002/psp4.70340](https://doi.org/10.1002/psp4.70340)) -- healthy adults and adult and adolescent patients with non-cystic fibrosis bronchiectasis or cystic fibrosis.
 
+- Add Usansky 2026 brensocatib exposure-response models for pulmonary exacerbation rate, time to first exacerbation and hyperkeratosis ([doi:10.1002/cpt.70591](https://doi.org/10.1002/cpt.70591)) -- adult and adolescent patients with non-cystic fibrosis bronchiectasis.
+
 - Add Stach 2026 fentanyl ([doi:10.1007/s13318-026-01023-z](https://doi.org/10.1007/s13318-026-01023-z)) -- anaesthetised male Wistar rats, normovolaemic controls and fixed-volume hemorrhagic shock.
 
 - Add Hoeben 2026 calaspargase pegol ([doi:10.1007/s13318-026-01010-4](https://doi.org/10.1007/s13318-026-01010-4)) -- JHH-5 hepatocellular-carcinoma xenograft mice and patients with acute lymphoblastic leukemia, with the translational tumor-growth projection to adults with hepatocellular carcinoma.
