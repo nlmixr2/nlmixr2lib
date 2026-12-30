@@ -1,0 +1,633 @@
+---
+title: "HIF signaling in endothelial cells (de Melo Oliveira 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{HIF signaling in endothelial cells (de Melo Oliveira 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("deMeloOliveira_2026_hif_signaling_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("deMeloOliveira_2026_hif_signaling_qsp"))$description`
+* Article: <https://doi.org/10.1016/j.isci.2026.116195> (open access, PMC13253090)
+* Model code: SBML file, Data S1 of the article and Zenodo <https://doi.org/10.5281/zenodo.19501562>
+
+de Melo Oliveira, Pathak and Popel built a compact, identifiable model of
+oxygen sensing in human umbilical vein endothelial cells (HUVEC). Medium
+oxygen controls the degradation of HIF1alpha and HIF2alpha proteins through
+the prolyl hydroxylases PHD2 and PHD3. It also drives a coarse-grained
+hypoxia-responsive transcription factor (`HypoxiaTF`) that reshapes HIF1A
+and EPAS1 (HIF2A) mRNA, with a repressor of HIF1A mRNA and a regulator of
+EPAS1 mRNA downstream of it. Stabilised HIFalpha moves to the nucleus and
+dimerises with constant HIF1beta. The HIF1 and HIF2 dimers induce PHD2 and
+PHD3, closing a negative feedback loop, and together (multiplicatively)
+transcribe VEGFA mRNA. The model reproduces the switch from an acute,
+HIF1alpha-dominated response to a delayed, sustained HIF2alpha response.
+
+The packaged model is a port of the authors' SBML deposit, whose 31 rate
+laws are those printed in Supplementary Tables S5 and S6. The maintainers
+checked the port against ODEs generated mechanically from the SBML
+stoichiometry and kinetic laws. All 14 states agree to a relative
+difference below 1e-9 over a normoxia / hypoxia / reoxygenation sequence,
+with and without PHD inhibition. This is not a PK model: there is no drug,
+no subject and no between-subject variability. The validation below
+replaces NCA with exact steady-state identities and with the values the
+paper plots in Figures 6 and 7, digitised by the maintainers. It also
+checks the qualitative claims made for Supplementary Figures S2 to S4.
+
+# Population
+
+All data are in vitro (HUVEC). The model was calibrated to digitised
+literature time courses at 1% O2 (Table S8): HIF1alpha and HIF2alpha
+protein and HIF1A and EPAS1 mRNA (Jaskiewicz 2022; Bartoszewski 2019),
+VEGFA mRNA (Bartoszewska 2015), and PHD2 and PHD3 protein (Sun 2015). It
+was validated against independent HUVEC data (Tudisco 2014, VEGFA mRNA;
+Liang 2019, HIF1alpha and HIF2alpha at 0.2% O2; Yang 2014, HIF1alpha).
+Of the 46 structurally identifiable parameters, 15 were estimated by
+particle swarm optimisation, and the most influential of those were then
+refined with `lsqnonlin` in SimBiology (Table S7). The other parameters
+are held at literature or hand-tuned values (Tables S4 and S9). Observables
+were normalised before fitting: HIF proteins and VEGFA mRNA to their
+maximum within the window, and PHDs and HIF mRNAs to the normoxic steady
+state.
+
+# Source trace
+
+| Model element | Value / form | Source |
+|---|---|---|
+| 14 ODEs, 31 reactions | as printed | Supplementary Table S5 (ODEs), Table S6 (reactions); SBML `Reaction_1` to `Reaction_32` |
+| HIF1beta constant, not consumed by dimerisation | `hif1b_nucleus = 0.1` uM | SBML species `HIF1b_n` (`constant = true`, initial amount 0.1); Methods ('HIF1beta was assumed constant') |
+| Oxygen input | covariate `STIM_OXYGEN_UM`; 209 uM (21%), 9.9 uM (1%) | Methods 'Modeled oxygen concentration' (1.3 uM/mmHg at 37 degrees C); SBML `O2_nmx`, `O2_hpx` |
+| All states start at 0; 100 h normoxic run-in | -- | Methods 'Model formulation'; Figure 4 legend |
+| 15 calibrated parameters | unfixed, SBML values | Table S7 ('Local Refinement Value', else 'Global Calibration Value') |
+| `delta_ox12 = 100` 1/h | fixed | Table S4; Methods (fixed at its estimated value, excluded from calibration) |
+| Other rate and affinity constants | fixed, SBML values | Table S4 (printed rounded) |
+| `km_phd2_hif1`, `km_phd2_hif2`, `km_phd3_hif2` | 0.05, 0.08, 5 uM | Table S4 `k12`, `k22`, `k23` |
+| `k_cytoplasm_nucleus`, `k_nucleus_cytoplasm` | 0.3145, 1.08 1/h | Table S7 `kint`; Table S4 `kext` |
+| PHD activity factors `f_active_*` | 1 (no inhibition) | Methods 'PHD activity inhibition simulations' (`deact_PHD2hif1`, `deact_PHD2hif2`, `deactPHD3hif2`) |
+
+# Simulation set-up
+
+Oxygen is a time-varying covariate. Every scenario below starts from zero,
+runs 100 h at normoxia (209 uM) to reach the normoxic steady state as the
+authors did, and then applies the perturbation. Times in the figures are
+measured from the end of the run-in. Percent O2 is converted to uM with the
+paper's 1.3 uM/mmHg at 760 mmHg; the paper's own anchors (209 uM for 21%,
+9.9 uM for 1%) are used where they apply.
+
+PHD inhibition (`f_active_*`) and translation inhibition (`ktransl_mHIF1`,
+`ktransl_mHIF2`) are passed as event-data columns, which override the model
+values row by row.
+
+```{r setup-sim}
+mod <- readModelDb("deMeloOliveira_2026_hif_signaling_qsp")
+ui <- rxode2::rxode2(mod)
+p <- setNames(ui$iniDf$est, ui$iniDf$name)
+
+t_runin <- 100
+o2_um <- function(pct) {
+  dplyr::case_when(pct == 21 ~ 209, pct == 1 ~ 9.9, TRUE ~ 1.3 * 7.6 * pct)
+}
+
+# One scenario = one id. `o2` and every entry of `cols` are functions of the
+# time since the end of the run-in (negative during the run-in).
+make_events <- function(id, o2, tend = 72, by = 0.1, cols = list()) {
+  tt <- seq(0, t_runin + tend, by = by)
+  rel <- tt - t_runin
+  ev <- data.frame(id = id, time = tt, evid = 0, amt = 0,
+                   STIM_OXYGEN_UM = o2(rel))
+  for (nm in names(cols)) ev[[nm]] <- cols[[nm]](rel)
+  ev
+}
+solve_ev <- function(ev) {
+  sim <- as.data.frame(rxode2::rxSolve(ui, ev, rtol = 1e-10, atol = 1e-12,
+                                       maxsteps = 1e6))
+  stopifnot(!anyNA(sim[, ui$state]))
+  sim$t_rel <- sim$time - t_runin
+  sim
+}
+# Value at a time since the end of the run-in, failing loudly on no match.
+at <- function(sim, var, t) {
+  v <- sim[[var]][abs(sim$t_rel - t) < 1e-6]
+  if (length(v) != 1L) stop("no unique row for ", var, " at t = ", t)
+  v
+}
+step_hypoxia <- function(pct) function(rel) ifelse(rel < 0, 209, o2_um(pct))
+from_onset <- function(value, baseline) function(rel) ifelse(rel < 0, baseline, value)
+```
+
+# Steady-state identities
+
+At constant oxygen the regulator chain has a closed-form steady state
+(`HypoxiaTF`, its two downstream regulators and both HIF mRNAs). For the
+HIF proteins, PHDs, dimers and VEGFA mRNA, each ODE right-hand side must be
+zero at steady state, which gives an identity between solved states. A
+2000-h solve at normoxia and at 1% O2 is checked against both.
+
+```{r steady-state}
+ss_ev <- bind_rows(
+  make_events(1, function(rel) rep(209, length(rel)), tend = 1900, by = 50),
+  make_events(2, function(rel) rep(9.9, length(rel)), tend = 1900, by = 50)
+)
+ss <- solve_ev(ss_ev) |> group_by(id) |> slice_tail(n = 1) |> ungroup()
+ss$O2 <- c(209, 9.9)
+
+tf <- p[["kactHtf"]] * p[["Ko2"]] / (p[["Ko2"]] + ss$O2) / p[["kdeg_TF"]]
+rep1 <- p[["ksynR1"]] * tf / p[["kdeg_R1"]]
+reg2 <- p[["ksynR2"]] * tf / p[["kdeg_R2"]]
+m1 <- (p[["ktransc_base_mHIF1a"]] +
+  p[["ktranscHyp"]] * tf / (p[["Kh1"]] + tf) / (1 + rep1 / p[["Kr1"]])) /
+  (p[["kdeg_mHIF1a"]] + p[["kdeghyp_mHIF1a"]] * tf / (p[["Kd1"]] + tf))
+m2 <- (p[["ktransc_base_mHIF2a"]] +
+  p[["ktranscHyp2"]] * tf / (p[["Kh2"]] + tf) / (1 + reg2 / p[["Kr2"]])) /
+  (p[["kdeg_mHIF2a"]] + p[["kdeghyp_mHIF2a"]] * tf / (p[["Kd2"]] + tf))
+
+deg21 <- p[["delta_ox12"]] * ss$O2 / (ss$O2 + p[["kox12"]]) *
+  ss$HIF1a / (p[["km_phd2_hif1"]] + ss$HIF1a) * ss$PHD2
+deg22 <- p[["delta_ox22"]] * ss$O2 / (ss$O2 + p[["kox22"]]) *
+  ss$HIF2a / (p[["km_phd2_hif2"]] + ss$HIF2a) * ss$PHD2
+deg32 <- p[["delta_ox23"]] * ss$O2 / (ss$O2 + p[["kox23"]]) *
+  ss$HIF2a / (p[["km_phd3_hif2"]] + ss$HIF2a) * ss$PHD3
+kdimer <- p[["kdim"]] * p[["hif1b_nucleus"]] / p[["kr_dim"]]
+kshut <- p[["k_cytoplasm_nucleus"]] / p[["k_nucleus_cytoplasm"]]
+
+ss_check <- tibble(
+  O2_uM = ss$O2,
+  HypoxiaTF = ss$HypoxiaTF / tf - 1,
+  Rep_mHIF1a = ss$Rep_mHIF1a / rep1 - 1,
+  Reg_mHIF2a = ss$Reg_mHIF2a / reg2 - 1,
+  mHIF1a = ss$mHIF1a / m1 - 1,
+  mHIF2a = ss$mHIF2a / m2 - 1,
+  HIF1a_balance = (p[["kdegH1_basal"]] * ss$HIF1a + deg21) / (p[["ktransl_mHIF1"]] * ss$mHIF1a) - 1,
+  HIF2a_balance = (p[["kdegH2_basal"]] * ss$HIF2a + deg22 + deg32) / (p[["ktransl_mHIF2"]] * ss$mHIF2a) - 1,
+  HIF1a_n = ss$HIF1a_n / (kshut * ss$HIF1a) - 1,
+  HIF2a_n = ss$HIF2a_n / (kshut * ss$HIF2a) - 1,
+  HIF1ab = ss$HIF1ab / (kdimer * ss$HIF1a_n) - 1,
+  HIF2ab = ss$HIF2ab / (kdimer * ss$HIF2a_n) - 1,
+  PHD2 = ss$PHD2 / (p[["kform_phd2hif1"]] * ss$HIF1ab / p[["delta_p2"]]) - 1,
+  PHD3 = ss$PHD3 / ((p[["kform_phd3hif1"]] * ss$HIF1ab + p[["kform_phd3hif2"]] * ss$HIF2ab) / p[["delta_p3"]]) - 1,
+  mVEGFa = ss$mVEGFa / (p[["ktransc_mVEGFA"]] * ss$HIF1ab / (ss$HIF1ab + p[["kp_mVEGFA"]]) *
+    ss$HIF2ab / (ss$HIF2ab + p[["kp_mVEGFA"]]) / p[["kdeg_mVEGFA"]]) - 1
+)
+knitr::kable(
+  ss_check |> pivot_longer(-O2_uM, names_to = "identity", values_to = "rel_err") |>
+    mutate(rel_err = formatC(rel_err, format = "e", digits = 1)) |>
+    pivot_wider(names_from = O2_uM, values_from = rel_err, names_prefix = "O2 = ") |>
+    rename("Identity (relative error)" = identity)
+)
+# Same parameters on both sides: the residual is integration error only.
+stopifnot(max(abs(as.matrix(ss_check[, -1]))) < 1e-6)
+```
+
+The paper takes the state after the 100-h run-in as the normoxic steady
+state. The largest gap between that state and the 2000-h steady state is
+in the slowly turning-over EPAS1 regulator:
+
+```{r runin}
+runin <- solve_ev(make_events(1, function(rel) rep(209, length(rel)), tend = 0, by = 1))
+runin_dev <- unlist(runin[nrow(runin), ui$state]) / unlist(ss[1, ui$state]) - 1
+knitr::kable(tibble(state = names(runin_dev), rel_dev = signif(runin_dev, 3)) |>
+  rename("State" = state, "Relative deviation at 100 h" = rel_dev))
+stopifnot(max(abs(runin_dev)) < 0.01)
+```
+
+# Oxygen dependence (Figure 6A-C)
+
+Step from normoxia to each oxygen level and read the peak HIF proteins,
+their time to peak, and VEGFA mRNA at 6, 24 and 48 h.
+
+```{r fig6abc}
+pct_grid <- c(21, 10, 5, 3, 2, 1, 0.5, 0.3)
+o2_ev <- bind_rows(lapply(seq_along(pct_grid), function(i) {
+  make_events(i, step_hypoxia(pct_grid[i]), tend = 48)
+}))
+o2_sim <- solve_ev(o2_ev) |> mutate(pct = pct_grid[id])
+o2_tab <- o2_sim |>
+  filter(t_rel >= 0) |>
+  group_by(pct) |>
+  summarise(
+    peak_HIF1a = max(HIF1a), peak_HIF2a = max(HIF2a),
+    # At 21% nothing is perturbed (flat profile), so the time to peak is 0.
+    tpeak_HIF1a = if (pct[1] == 21) 0 else t_rel[which.max(HIF1a)],
+    tpeak_HIF2a = if (pct[1] == 21) 0 else t_rel[which.max(HIF2a)],
+    VEGFA_6h = mVEGFa[abs(t_rel - 6) < 1e-6],
+    VEGFA_24h = mVEGFa[abs(t_rel - 24) < 1e-6],
+    VEGFA_48h = mVEGFa[abs(t_rel - 48) < 1e-6],
+    .groups = "drop"
+  ) |>
+  arrange(desc(pct))
+knitr::kable(o2_tab |> rename("O2 (%)" = pct), digits = 5)
+```
+
+```{r fig6abc-plot, fig.height = 3.5}
+o2_tab |>
+  select(pct, peak_HIF1a, peak_HIF2a) |>
+  pivot_longer(-pct, names_to = "species", values_to = "peak") |>
+  ggplot(aes(pct, peak, colour = species)) +
+  geom_line() + geom_point() +
+  scale_x_reverse() + scale_y_log10() +
+  labs(x = "O2 (%)", y = "Peak protein (uM)", colour = NULL,
+       title = "Replicates Figure 6A of de Melo Oliveira 2026")
+o2_tab |>
+  select(pct, tpeak_HIF1a, tpeak_HIF2a) |>
+  pivot_longer(-pct, names_to = "species", values_to = "tpeak") |>
+  ggplot(aes(pct, tpeak, colour = species)) +
+  geom_line() + geom_point() + scale_x_reverse() +
+  labs(x = "O2 (%)", y = "Time to peak (h)", colour = NULL,
+       title = "Replicates Figure 6C of de Melo Oliveira 2026")
+```
+
+Figure 6 plots absolute concentrations, so the digitised values can be
+compared directly. The peak at 21% is the normoxic baseline (no
+perturbation), and the time to peak there is zero.
+
+```{r fig6abc-check}
+pick <- function(pc, col) {
+  v <- o2_tab[[col]][o2_tab$pct == pc]
+  if (length(v) != 1L) stop("no unique row for ", col, " at ", pc, "%")
+  v
+}
+fig6c <- tibble(
+  pct = c(10, 10, 5, 5),
+  species = c("HIF1a", "HIF2a", "HIF1a", "HIF2a"),
+  published = c(4.3, 5.8, 4.0, 6.4)
+) |>
+  mutate(simulated = mapply(function(pc, s) pick(pc, paste0("tpeak_", s)), pct, species))
+knitr::kable(fig6c |> rename("O2 (%)" = pct, "Species" = species,
+  "Published t_peak (h)" = published, "Simulated t_peak (h)" = simulated))
+stopifnot(
+  # Digitised from Figure 6C (read to about +/-0.3 h).
+  all(abs(fig6c$simulated - fig6c$published) < 0.5),
+  # Figure 6A: peaks rise as oxygen falls, and HIF2alpha peaks higher.
+  all(diff(o2_tab$peak_HIF1a) > 0),
+  all(diff(o2_tab$peak_HIF2a) > 0),
+  all(o2_tab$peak_HIF2a > o2_tab$peak_HIF1a),
+  # Figure 6A at 21% (baseline): about 0.0027 and 0.088 uM.
+  abs(pick(21, "peak_HIF1a") / 0.0027 - 1) < 0.1,
+  abs(pick(21, "peak_HIF2a") / 0.088 - 1) < 0.1,
+  # Figure 6C: HIF2alpha peaks after HIF1alpha at every hypoxic level, and
+  # later as oxygen falls below 5%.
+  all(with(filter(o2_tab, pct < 21), tpeak_HIF2a > tpeak_HIF1a)),
+  all(diff(filter(o2_tab, pct <= 5)$tpeak_HIF2a) > 0),
+  # Figure 6B: VEGFA mRNA rises as oxygen falls at each sampling time, and
+  # at the lowest level the 24-h value is the largest of the three.
+  all(diff(o2_tab$VEGFA_6h) > 0),
+  all(diff(o2_tab$VEGFA_24h) > 0),
+  pick(0.3, "VEGFA_24h") > pick(0.3, "VEGFA_6h"),
+  # Figure 6B lowest-level point: about 8e-4 uM at 24 h.
+  abs(pick(0.3, "VEGFA_24h") / 8e-4 - 1) < 0.15,
+  pick(0.3, "VEGFA_24h") > pick(0.3, "VEGFA_48h")
+)
+```
+
+# Hypoxia-reoxygenation cycles (Figure 6D)
+
+Hypoxia (1% O2) from 12 to 24 h and from 48 to 60 h after the run-in, as
+drawn in Figure 6D.
+
+```{r fig6d}
+cyc_o2 <- function(rel) ifelse((rel >= 12 & rel < 24) | (rel >= 48 & rel < 60), 9.9, 209)
+cyc <- solve_ev(make_events(1, cyc_o2, tend = 72))
+cyc |>
+  filter(t_rel >= 0) |>
+  select(t_rel, HIF1a, HIF2a, PHD2, PHD3, mVEGFa) |>
+  pivot_longer(-t_rel) |>
+  ggplot(aes(t_rel, value)) +
+  geom_line() +
+  facet_wrap(~name, scales = "free_y") +
+  labs(x = "Time (h)", y = "Concentration (uM)",
+       title = "Replicates Figure 6D of de Melo Oliveira 2026")
+
+first <- filter(cyc, t_rel >= 0, t_rel <= 36)
+fig6d <- tibble(
+  species = c("HIF1a", "HIF2a", "PHD2", "PHD3", "mVEGFa"),
+  published = c(0.0102, 0.255, 2.05e-3, 1.0e-2, 5.6e-4)
+) |>
+  mutate(simulated = sapply(species, function(s) max(first[[s]])))
+knitr::kable(fig6d |> rename("Species" = species,
+  "Published first-cycle peak (uM)" = published, "Simulated (uM)" = simulated),
+  digits = 5)
+stopifnot(
+  # Digitised from Figure 6D (axis-limited reading, about 5%).
+  all(abs(fig6d$simulated / fig6d$published - 1) < 0.1),
+  # HIF1alpha peaks within 6 h of onset, HIF2alpha later; both fall on
+  # reoxygenation, and the second cycle repeats the first.
+  first$t_rel[which.max(first$HIF1a)] - 12 < 6,
+  first$t_rel[which.max(first$HIF2a)] > first$t_rel[which.max(first$HIF1a)],
+  at(cyc, "HIF1a", 30) < at(cyc, "HIF1a", 23),
+  at(cyc, "HIF2a", 30) < at(cyc, "HIF2a", 23),
+  abs(max(filter(cyc, t_rel > 36)$HIF2a) / max(first$HIF2a) - 1) < 0.15
+)
+```
+
+# PHD activity inhibition (Figure 7)
+
+PHD2 inhibition scales both PHD2 terms, PHD3 inhibition the PHD3 term, and
+dual inhibition all three. Inhibition starts at hypoxia onset (1% O2).
+
+```{r fig7}
+levels_pct <- c(0, 25, 30, 50, 60, 75, 90, 100)
+arms <- c("PHD2 only", "PHD3 only", "PHD2 + PHD3")
+grid7 <- expand.grid(level = levels_pct, arm = arms, stringsAsFactors = FALSE)
+grid7$id <- seq_len(nrow(grid7))
+inh_ev <- bind_rows(lapply(grid7$id, function(i) {
+  f <- 1 - grid7$level[i] / 100
+  a <- grid7$arm[i]
+  cols <- list()
+  if (a %in% c("PHD2 only", "PHD2 + PHD3")) {
+    cols$f_active_phd2_hif1 <- from_onset(f, 1)
+    cols$f_active_phd2_hif2 <- from_onset(f, 1)
+  }
+  if (a %in% c("PHD3 only", "PHD2 + PHD3")) cols$f_active_phd3_hif2 <- from_onset(f, 1)
+  ev <- make_events(i, step_hypoxia(1), tend = 72, cols = cols)
+  for (nm in c("f_active_phd2_hif1", "f_active_phd2_hif2", "f_active_phd3_hif2")) {
+    if (is.null(ev[[nm]])) ev[[nm]] <- 1
+  }
+  ev
+}))
+inh_sim <- solve_ev(inh_ev) |> left_join(grid7, by = "id")
+tab7 <- inh_sim |>
+  filter(t_rel >= 0) |>
+  group_by(arm, level) |>
+  summarise(peak_HIF1a = max(HIF1a), peak_HIF2a = max(HIF2a),
+            VEGFA_48h = mVEGFa[abs(t_rel - 48) < 1e-6], .groups = "drop")
+tab7 |>
+  pivot_longer(c(peak_HIF1a, peak_HIF2a, VEGFA_48h)) |>
+  ggplot(aes(level, value, colour = arm)) +
+  geom_line() + geom_point() +
+  facet_wrap(~name, scales = "free_y") +
+  labs(x = "Inhibition level (%)", y = "uM", colour = NULL,
+       title = "Replicates Figure 7A-C of de Melo Oliveira 2026")
+
+cell7 <- function(a, lv, col) {
+  v <- tab7[[col]][tab7$arm == a & tab7$level == lv]
+  if (length(v) != 1L) stop("no unique row for ", a, " ", lv, " ", col)
+  v
+}
+fig7 <- tibble(
+  arm = c("PHD2 only", "PHD2 only", "PHD2 + PHD3", "PHD3 only", "PHD2 only",
+          "PHD2 + PHD3", "PHD3 only", "PHD2 only"),
+  level = c(100, 75, 100, 100, 100, 100, 100, 100),
+  output = c("peak_HIF1a", "peak_HIF1a", "peak_HIF2a", "peak_HIF2a", "peak_HIF2a",
+             "VEGFA_48h", "VEGFA_48h", "VEGFA_48h"),
+  published = c(0.029, 0.016, 1.2, 0.7, 0.3, 5.3e-3, 0.65e-3, 1.35e-3)
+) |>
+  mutate(simulated = mapply(cell7, arm, level, output))
+knitr::kable(fig7 |> rename("Arm" = arm, "Inhibition (%)" = level, "Output" = output,
+  "Published (uM)" = published, "Simulated (uM)" = simulated), digits = 5)
+stopifnot(
+  # Digitised from Figure 7A-C.
+  all(abs(fig7$simulated / fig7$published - 1) < 0.1),
+  # PHD3 acts on HIF2alpha only: no change in peak HIF1alpha at any level.
+  all(abs(tab7$peak_HIF1a[tab7$arm == "PHD3 only"] / cell7("PHD3 only", 0, "peak_HIF1a") - 1) < 1e-6),
+  # Synergy on HIF2alpha: the dual effect exceeds the sum of the single effects.
+  cell7("PHD2 + PHD3", 90, "peak_HIF2a") - cell7("PHD2 + PHD3", 0, "peak_HIF2a") >
+    (cell7("PHD2 only", 90, "peak_HIF2a") - cell7("PHD2 only", 0, "peak_HIF2a")) +
+    (cell7("PHD3 only", 90, "peak_HIF2a") - cell7("PHD3 only", 0, "peak_HIF2a")),
+  # PHD2 inhibition favours HIF1alpha, PHD3 inhibition HIF2alpha.
+  cell7("PHD2 only", 90, "peak_HIF1a") / cell7("PHD2 only", 0, "peak_HIF1a") >
+    cell7("PHD2 only", 90, "peak_HIF2a") / cell7("PHD2 only", 0, "peak_HIF2a")
+)
+```
+
+```{r fig7d, fig.height = 5}
+inh_sim |>
+  filter(arm == "PHD2 + PHD3", level %in% c(0, 30, 60, 90), t_rel >= 0) |>
+  select(t_rel, level, HIF1a, HIF2a, PHD2, PHD3, mVEGFa) |>
+  pivot_longer(c(HIF1a, HIF2a, PHD2, PHD3, mVEGFa)) |>
+  ggplot(aes(t_rel, value, colour = factor(level))) +
+  geom_line() +
+  facet_wrap(~name, scales = "free_y") +
+  labs(x = "Time (h)", y = "Concentration (uM)", colour = "Inhibition (%)",
+       title = "Replicates Figure 7D of de Melo Oliveira 2026")
+```
+
+# HIF isoform contributions to VEGFA (Figure S2)
+
+Translation of HIF1alpha or HIF2alpha is inhibited by 25%, 50% or 75% from
+hypoxia onset (1% O2), and the reduction in VEGFA mRNA is read at 6, 24
+and 48 h.
+
+```{r figs2}
+s2_grid <- expand.grid(level = c(0, 25, 50, 75), target = c("HIF1a", "HIF2a"),
+                       stringsAsFactors = FALSE)
+s2_grid$id <- seq_len(nrow(s2_grid))
+s2_ev <- bind_rows(lapply(s2_grid$id, function(i) {
+  f <- 1 - s2_grid$level[i] / 100
+  cols <- list(
+    ktransl_mHIF1 = from_onset(p[["ktransl_mHIF1"]] * if (s2_grid$target[i] == "HIF1a") f else 1,
+                               p[["ktransl_mHIF1"]]),
+    ktransl_mHIF2 = from_onset(p[["ktransl_mHIF2"]] * if (s2_grid$target[i] == "HIF2a") f else 1,
+                               p[["ktransl_mHIF2"]])
+  )
+  make_events(i, step_hypoxia(1), tend = 48, cols = cols)
+}))
+s2_sim <- solve_ev(s2_ev) |> left_join(s2_grid, by = "id")
+s2_ref <- filter(s2_sim, level == 0, target == "HIF1a")
+s2_tab <- s2_sim |>
+  filter(level > 0, t_rel %in% c(6, 24, 48)) |>
+  rowwise() |>
+  mutate(reduction_pct = 100 * (1 - mVEGFa / at(s2_ref, "mVEGFa", t_rel))) |>
+  ungroup() |>
+  select(target, level, t_rel, reduction_pct)
+knitr::kable(
+  s2_tab |> pivot_wider(names_from = t_rel, values_from = reduction_pct, names_prefix = "t = ") |>
+    rename("Inhibited translation" = target, "Inhibition (%)" = level),
+  digits = 1
+)
+red <- function(tg, lv, tt) {
+  v <- s2_tab$reduction_pct[s2_tab$target == tg & s2_tab$level == lv & s2_tab$t_rel == tt]
+  if (length(v) != 1L) stop("no unique row")
+  v
+}
+stopifnot(
+  # Early (6 h) VEGFA is more sensitive to HIF1alpha, later (24 and 48 h)
+  # to HIF2alpha, at every inhibition level.
+  all(sapply(c(25, 50, 75), function(l) red("HIF1a", l, 6) > red("HIF2a", l, 6))),
+  all(sapply(c(25, 50, 75), function(l) red("HIF2a", l, 24) > red("HIF1a", l, 24))),
+  all(sapply(c(25, 50, 75), function(l) red("HIF2a", l, 48) > red("HIF1a", l, 48)))
+)
+```
+
+# Cyclic PHD inhibition under normoxia (Figure S3)
+
+Two cycles of PHD inhibition (12-24 h and 48-60 h) at 21% O2, at 50% and
+90% inhibition.
+
+```{r figs3}
+s3_grid <- expand.grid(level = c(50, 90), arm = arms, stringsAsFactors = FALSE)
+s3_grid$id <- seq_len(nrow(s3_grid))
+s3_ev <- bind_rows(lapply(s3_grid$id, function(i) {
+  f <- 1 - s3_grid$level[i] / 100
+  pulse <- function(rel) ifelse((rel >= 12 & rel < 24) | (rel >= 48 & rel < 60), f, 1)
+  one <- function(rel) rep(1, length(rel))
+  a <- s3_grid$arm[i]
+  cols <- list(
+    f_active_phd2_hif1 = if (a != "PHD3 only") pulse else one,
+    f_active_phd2_hif2 = if (a != "PHD3 only") pulse else one,
+    f_active_phd3_hif2 = if (a != "PHD2 only") pulse else one
+  )
+  make_events(i, function(rel) rep(209, length(rel)), tend = 72, cols = cols)
+}))
+s3_sim <- solve_ev(s3_ev) |> left_join(s3_grid, by = "id")
+s3_sim |>
+  filter(t_rel >= 0) |>
+  select(t_rel, arm, level, HIF1a, HIF2a, mVEGFa) |>
+  pivot_longer(c(HIF1a, HIF2a, mVEGFa)) |>
+  ggplot(aes(t_rel, value, colour = factor(level))) +
+  geom_line() +
+  facet_grid(name ~ arm, scales = "free_y") +
+  labs(x = "Time (h)", y = "Concentration (uM)", colour = "Inhibition (%)",
+       title = "Replicates Figure S3 of de Melo Oliveira 2026")
+
+s3_tab <- s3_sim |>
+  group_by(arm, level) |>
+  summarise(
+    base_HIF1a = HIF1a[abs(t_rel) < 1e-6], base_HIF2a = HIF2a[abs(t_rel) < 1e-6],
+    max_fold_HIF2a = max(HIF2a[t_rel >= 12 & t_rel < 24]) / base_HIF2a,
+    min_fold_HIF1a_after = min(HIF1a[t_rel > 24 & t_rel < 48]) / base_HIF1a,
+    min_fold_HIF2a_after = min(HIF2a[t_rel > 24 & t_rel < 48]) / base_HIF2a,
+    fold48_HIF2a = HIF2a[abs(t_rel - 48) < 1e-6] / base_HIF2a,
+    .groups = "drop"
+  )
+knitr::kable(s3_tab |> select(-base_HIF1a, -base_HIF2a), digits = 3)
+s3v <- function(a, lv, col) {
+  v <- s3_tab[[col]][s3_tab$arm == a & s3_tab$level == lv]
+  if (length(v) != 1L) stop("no unique row")
+  v
+}
+stopifnot(
+  # Dose-dependent stabilisation during the pulse.
+  s3v("PHD2 + PHD3", 90, "max_fold_HIF2a") > s3v("PHD2 + PHD3", 50, "max_fold_HIF2a"),
+  s3v("PHD2 + PHD3", 50, "max_fold_HIF2a") > 1,
+  # Transient undershoot below baseline after withdrawal, deeper at 90%.
+  s3v("PHD2 + PHD3", 90, "min_fold_HIF2a_after") < s3v("PHD2 + PHD3", 50, "min_fold_HIF2a_after"),
+  s3v("PHD2 + PHD3", 50, "min_fold_HIF2a_after") < 1,
+  s3v("PHD2 + PHD3", 90, "min_fold_HIF1a_after") < 1,
+  # Recovering toward baseline (on the ~19 h PHD2 turnover) by the start of
+  # the second pulse, 24 h after the first withdrawal.
+  s3v("PHD2 + PHD3", 90, "fold48_HIF2a") > s3v("PHD2 + PHD3", 90, "min_fold_HIF2a_after"),
+  s3v("PHD2 + PHD3", 50, "fold48_HIF2a") > s3v("PHD2 + PHD3", 50, "min_fold_HIF2a_after")
+)
+```
+
+# Conventional versus physioxic hypoxia (Figure S4)
+
+21% to 1% to 21% O2 compared with 5% to 0.5% to 5% O2, hypoxia from 12
+to 36 h. Each arm starts from its own normoxic steady state, so the run-in
+is held at the arm's normoxic level.
+
+```{r figs4}
+s4_arms <- tibble(id = 1:2, arm = c("21% -> 1%", "5% -> 0.5%"),
+                  hi = c(209, o2_um(5)), lo = c(9.9, o2_um(0.5)))
+s4_ev <- bind_rows(lapply(s4_arms$id, function(i) {
+  hi <- s4_arms$hi[i]; lo <- s4_arms$lo[i]
+  make_events(i, function(rel) ifelse(rel >= 12 & rel < 36, lo, hi), tend = 96)
+}))
+s4_sim <- solve_ev(s4_ev) |> left_join(s4_arms, by = "id")
+s4_sim |>
+  filter(t_rel >= 0) |>
+  select(t_rel, arm, HIF1a, HIF2a, PHD2, PHD3, mVEGFa) |>
+  pivot_longer(c(HIF1a, HIF2a, PHD2, PHD3, mVEGFa)) |>
+  ggplot(aes(t_rel, value, colour = arm)) +
+  geom_line() +
+  facet_wrap(~name, scales = "free_y") +
+  labs(x = "Time (h)", y = "Concentration (uM)", colour = NULL,
+       title = "Replicates Figure S4 of de Melo Oliveira 2026")
+
+s4_tab <- s4_sim |>
+  group_by(arm) |>
+  summarise(
+    peak_HIF1a = max(HIF1a[t_rel >= 0]), peak_HIF2a = max(HIF2a[t_rel >= 0]),
+    peak_VEGFA = max(mVEGFa[t_rel >= 0]), peak_PHD3 = max(PHD3[t_rel >= 0]),
+    end_vs_base_HIF2a = HIF2a[abs(t_rel - 96) < 1e-6] / HIF2a[abs(t_rel) < 1e-6],
+    end_vs_base_PHD2 = PHD2[abs(t_rel - 96) < 1e-6] / PHD2[abs(t_rel) < 1e-6],
+    .groups = "drop"
+  )
+knitr::kable(s4_tab, digits = 5)
+s4v <- function(a, col) {
+  v <- s4_tab[[col]][s4_tab$arm == a]
+  if (length(v) != 1L) stop("no unique row")
+  v
+}
+stopifnot(
+  # HIF2alpha, VEGFA mRNA and PHD3 are larger under the physioxic transition;
+  # peak HIF1alpha is about the same.
+  s4v("5% -> 0.5%", "peak_HIF2a") > s4v("21% -> 1%", "peak_HIF2a"),
+  s4v("5% -> 0.5%", "peak_VEGFA") > s4v("21% -> 1%", "peak_VEGFA"),
+  s4v("5% -> 0.5%", "peak_PHD3") > s4v("21% -> 1%", "peak_PHD3"),
+  abs(s4v("5% -> 0.5%", "peak_HIF1a") / s4v("21% -> 1%", "peak_HIF1a") - 1) < 0.1,
+  # Species return toward their normoxic steady state after reoxygenation.
+  all(abs(s4_tab$end_vs_base_HIF2a - 1) < 0.05),
+  all(abs(s4_tab$end_vs_base_PHD2 - 1) < 0.05)
+)
+```
+
+# Assumptions and deviations
+
+* **Parameter precision.** Values are the SBML deposit at full precision.
+  Supplementary Tables S4 and S7 print the same values rounded (for example
+  `ksynR1` 1.084, SBML 1.08442; `kdeghyp_mHIF2a` 0.044, SBML 0.043656).
+  Table S4's 'Initial Value' column is the value before calibration. For the
+  15 calibrated parameters the final values come from Table S7 and the SBML,
+  and the two agree.
+* **Fixed versus estimated.** The 15 parameters calibrated in Table S7 are
+  unfixed; all others, including `delta_ox12` (which the Methods say was
+  fixed at its estimated value, 100 1/h, the Table S4 value), are `fixed()`.
+* **Renamed parameters.** Table S4's `k12`, `k22` and `k23` (Michaelis
+  constants, uM) are `km_phd2_hif1`, `km_phd2_hif2` and `km_phd3_hif2`,
+  because `k12` is the package's name for a PK inter-compartment rate
+  constant. `kint` and `kext` (nuclear import and export) are
+  `k_cytoplasm_nucleus` and `k_nucleus_cytoplasm`. `deact_*` are
+  `f_active_*`, and the constant species `HIF1b_n` is the fixed parameter
+  `hif1b_nucleus`. Every other name is the paper's.
+* **Timing of inhibition.** The paper states that PHD and translation
+  inhibition were simulated under hypoxia, but not whether the inhibition
+  also applies during the normoxic run-in. In Figure 7D every inhibition arm
+  starts from the same normoxic baseline. Applying the inhibition from
+  hypoxia onset reproduces the Figure 7A-C values to within digitisation
+  error, and it reproduces the time-dependent switch described for Figure
+  S2. Applying it from time zero does not (it makes VEGFA mRNA more
+  sensitive to HIF2alpha already at 6 h). The vignette therefore starts
+  inhibition at hypoxia onset.
+* **Figure 6D timing.** The Results text describes hypoxia from 0 to 12 h
+  and from 24 to 48 h. The O2 panel of Figure 6D shows hypoxia from 12 to
+  24 h and from 48 to 60 h, and the HIF peaks sit in those windows. The
+  vignette follows the figure.
+* **Figure 6B.** The Results say VEGFA mRNA shows 'stronger responses at
+  later time points'. In both the figure and the model this holds only near
+  anoxia: at the lowest plotted oxygen level the 24-h value is the largest.
+  At 1% O2 VEGFA mRNA peaks about 11 h after onset, so the 6-h value
+  exceeds the 24-h and 48-h values. The lowest oxygen level in Figures 6A-C
+  is not labelled. 0.3% is used here because it reproduces the plotted
+  lowest-level values (peak HIF2alpha about 0.45 uM with its peak at about
+  12 h, and VEGFA mRNA at 24 h about 8e-4 uM).
+* **Oxygen conversion.** Intermediate oxygen levels use the paper's
+  1.3 uM/mmHg at 760 mmHg (9.88 uM per %). The paper's own values are used
+  for 21% (209 uM) and 1% (9.9 uM). Its 5% and 0.5% levels for Figure S4
+  are not printed in uM, so 49.4 and 4.94 uM are used. The SBML file also
+  carries an unused level labelled `O2_hpx5pct` = 50 uM.
+* **Unported SBML parameters.** The SBML carries normalisation helpers
+  (`*_t0hyp`, `hyp_start_captured`, `t_hyp`) and two transcription rates
+  (`ktransc_mVEGFA_h1`, `ktransc_mVEGFA_h2`). None of these enters any rate
+  law, so they are not part of the packaged model.
+* **Not reproduced.** Figures 4 and 5 compare the model with literature
+  data that were digitised by the authors and are not tabulated in the
+  article, so they are not re-plotted here. The model's normalised
+  observables (HIF proteins and VEGFA mRNA divided by their maximum, PHDs
+  and HIF mRNAs by the normoxic baseline) can be formed from the state
+  columns.
+* **Basal HIF degradation.** The Methods give the basal (slow) HIF
+  degradation rate as 'on the order of 1e-5 1/s'. Table S4 and the SBML use
+  0.07 and 0.06 1/h (about 1.9e-5 and 1.7e-5 1/s), which is consistent.
