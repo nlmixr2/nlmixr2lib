@@ -7,6 +7,8 @@ example_models:
 - Samineni_2022_venetoclax_petcr.R
 - Samineni_2022_venetoclax_petcr_bcl2_fish.R
 - Samineni_2022_venetoclax_petcr_bcl2_ihc.R
+- Zheng_2027_golcadomide_pet_cr.R
+- Zheng_2027_golcadomide_pet_cr_highrisk.R
 notes: A probability output in `[0, 1]`. Patients without an end-of-treatment assessment
   count as non-responders in the founding source, so the endpoint is closer to an
   intention-to-treat response rate than to a response among the assessed. Distinct

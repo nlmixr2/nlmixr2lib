@@ -17,6 +17,7 @@ example_models:
 - Gupta_2017b_ixazomib_neutropenia_grade3.R
 - Chen_2025_tarlatamab_neutropenia_grade3_cavg.R
 - Badawi_2024_venetoclax_neutropenia_grade3.R
+- Zheng_2027_golcadomide_neutropenia_grade3.R
 notes: 'A probability output in `[0, 1]`. Kept as its own canonical rather than folded
   into `prob_neutropenia` for exactly the reason `prob_hyperglycemia_grade2` is kept
   apart from `prob_hyperglycemia`: the grade threshold defines a different endpoint,

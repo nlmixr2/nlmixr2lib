@@ -1,0 +1,572 @@
+---
+title: "Golcadomide (Zheng 2027)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Golcadomide (Zheng 2027)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Zheng_2027_golcadomide"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Zheng_2027_golcadomide"))$description`
+* Article: <https://doi.org/10.1002/bcp.70728> (open access, PMC13897444)
+
+Zheng 2027 supported the phase 3 dose of golcadomide, an oral cereblon E3
+ligase modulator (CELMoD), given with R-CHOP to patients with previously
+untreated aggressive B-cell lymphoma. The analysis has three layers, and all
+of them are packaged:
+
+| Layer | Model file | Source |
+|---|---|---|
+| Population PK plus the Ikaros PK/PD model, fitted sequentially | `Zheng_2027_golcadomide` | Tables 2 and 4, Methods |
+| Logistic E-R: end-of-treatment complete metabolic response (EoT CMR), all efficacy-evaluable patients | `Zheng_2027_golcadomide_pet_cr` | Figure 5A |
+| Logistic E-R: EoT CMR, high-risk subset | `Zheng_2027_golcadomide_pet_cr_highrisk` | Results text, Figure 5B |
+| Logistic E-R: grade 4 thrombocytopenia | `Zheng_2027_golcadomide_thrombocytopenia_grade4` | Figure 6A |
+| Logistic E-R: grade 3+ neutropenia | `Zheng_2027_golcadomide_neutropenia_grade3` | Figure 6B |
+| Logistic E-R: any-grade febrile neutropenia | `Zheng_2027_golcadomide_febrile_neutropenia` | Figure 6C |
+| Logistic E-R: AEs leading to golcadomide dose modification | `Zheng_2027_golcadomide_teae_dosemod` | Figure 6D |
+
+The E-R sensitivity analyses that left out the ROBUST control arm
+(Supplementary Figure S6) are robustness checks rather than final models, so
+they are not packaged.
+
+# Population
+
+The population PK model pooled 176 patients: 102 from the first-in-human study
+CC-99282-NHL-001, in relapsed/refractory non-Hodgkin lymphoma (golcadomide
+0.2-0.8 mg on 5/7, 7/14 or 14/28 schedules, alone or with rituximab), and 74
+from the phase 1b study CC-220-DLBCL-001, in previously untreated aggressive
+B-cell lymphoma (golcadomide 0.2 mg or 0.4 mg on days 1-7, or 0.4 mg on days
+1-10, of 21-day R-CHOP cycles). Table 1 gives the demographics: median age 62
+years (23-89), 39.2% female, 58.5% White, median body weight 73.5 kg
+(37-162.2), median body surface area 1.85 m^2 (1.29-2.79) and median baseline
+haematocrit 36.5% (26-49). Of these patients, 88.6% had diffuse large B-cell
+lymphoma and 11.4% follicular lymphoma.
+
+The E-R analyses used the DLBCL-001 patients on the 7/21 schedule with a
+popPK-derived exposure: 33 at 0.2 mg and 35 at 0.4 mg, of whom 27 and 25 were
+high risk. For EoT CMR, grade 4 thrombocytopenia and febrile neutropenia, the
+authors pooled propensity-score-matched patients from the placebo/R-CHOP arm
+of the ROBUST study at zero golcadomide exposure. The number of matched
+patients is not reported.
+
+The same information is available programmatically via
+`readModelDb("Zheng_2027_golcadomide")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Two-compartment PK, first-order absorption, linear CL | n/a | Methods (Population PK analysis), Figure 2 |
+| `lka` | log(0.76) 1/h | Table 2 |
+| `lcl` | log(1.31) L/h | Table 2 (unit printed as '1/h') |
+| `lvc` | fixed(log(4)) L | Table 2, Methods (fixed from the monotherapy popPK model) |
+| `lq` | log(17.9) L/h | Table 2 |
+| `lvp` | log(139) L | Table 2 |
+| `e_hct_cl` | 1.43 | Table 2 covariate effects |
+| `e_study_nhl001_cl` | -0.31 | Table 2 covariate effects |
+| `e_bsa_q` | 2.55 | Table 2 covariate effects |
+| `e_study_nhl001_vp` | -0.35 | Table 2 covariate effects |
+| `e_bsa_vp` | 1.92 | Table 2 covariate effects |
+| Covariate form `log(P) = log(Ppop) + beta * log(COV / ref)`; references HCT 36.5%, BSA 1.85 m^2 | n/a | Supplementary Figure S3 (back-solved below); Table 1 medians |
+| `etalka`, `etalcl`, `etalvc`, `etalq`, `etalvp` | 0.74^2, 0.55^2, 0.35^2, 0.48^2, 0.60^2 | Table 2 (SDs) |
+| `propSd` | 0.27 | Table 2, error model parameter b |
+| `d/dt(ikaros) = Kin - Kout * (1 + Emax * C / (C + EC50)) * ikaros`, `ikaros(0) = 100` | n/a | Methods (PK/PD analysis) |
+| `lkin` | log(2.84) %/h | Table 4 |
+| `lkout` | log(0.0333) 1/h | Table 4 |
+| `lemax` | log(69.3) | Table 4 (unit printed as '1/h') |
+| `lec50` | log(89.3) ng/mL | Table 4 |
+| `etalkin`, `etalkout`, `etalemax`, `etalec50` | 0.40^2, 0.64^2, 0.68^2, 0.29^2 | Table 4 (SDs) |
+| `addSd_ikaros` | 29.7 % | Table 4, constant error model parameter a |
+| E-R form `logit(P) = beta0 + beta1 * AUC24ss` | n/a | Methods (E-R analysis) |
+| `pet_cr`: `logit_ref`, `e_auc_logit` | 0.509, 0.00542 | Figure 5A, digitised |
+| `pet_cr_highrisk`: `logit_ref`, `e_auc_logit` | 0.343, log(1.82)/100 | Results: OR 1.82 per 100 ng*h/mL; 72% and 84% at 100.76 and 219.18 ng*h/mL |
+| `thrombocytopenia_grade4` | -3.573, 0.01038 | Figure 6A, digitised |
+| `neutropenia_grade3` | 1.972, 0.000205 | Figure 6B, digitised |
+| `febrile_neutropenia` | -2.014, 0.003147 | Figure 6C, digitised |
+| `teae_dosemod` | 0.181, -0.001382 | Figure 6D, digitised |
+
+## Covariate reference values from Supplementary Figure S3
+
+Supplementary Figure S3 plots the covariate effects at the 5th and 95th
+percentiles of each covariate, relative to a reference patient. For a power
+model the ratio of the two plotted effects fixes the exponent regardless of
+the reference, and either plotted effect then fixes the reference. The
+exponents recover the Table 2 estimates, which confirms the power (Monolix
+log-transformed covariate) form. The references come out at the Table 1
+medians, 36.5% and 1.85 m^2. The figure caption instead names 35.9% and
+1.86 m^2, which do not reproduce the plotted bars.
+
+```{r s3-backsolve}
+s3 <- tibble::tribble(
+  ~relationship, ~p05, ~p95, ~eff05, ~eff95, ~beta_table2,
+  "HCT on CL", 28.4, 45, 0.699, 1.35, 1.43,
+  "BSA on Q", 1.5, 2.37, 0.586, 1.88, 2.55,
+  "BSA on V2", 1.5, 2.37, 0.669, 1.61, 1.92
+) |>
+  mutate(
+    beta_from_s3 = log(eff95 / eff05) / log(p95 / p05),
+    ref_from_p05 = p05 / eff05^(1 / beta_table2),
+    ref_from_p95 = p95 / eff95^(1 / beta_table2)
+  )
+knitr::kable(s3, digits = 3)
+stopifnot(
+  all(abs(s3$beta_from_s3 - s3$beta_table2) < 0.01),
+  all(abs(c(s3$ref_from_p05[1], s3$ref_from_p95[1]) - 36.5) < 0.1),
+  all(abs(c(s3$ref_from_p05[2:3], s3$ref_from_p95[2:3]) - 1.85) < 0.01)
+)
+```
+
+Figure S3 also plots DLBCL-001 at 100% and NHL-001 at 73.7% (CL) and 70.6%
+(V2), which are `exp(-0.31)` and `exp(-0.35)`. So DLBCL-001 is the reference
+category, as the Table 2 labels 'Study NHL-001' imply. The caption's
+'Reference patient is from Study NHL-001' does not match the plotted values.
+
+# Virtual cohort
+
+The demographics of the DLBCL-001 subset are not reported separately, so the
+covariates are drawn around the pooled Table 1 medians, with values redrawn
+until they fall inside the observed ranges. All patients are DLBCL-001
+(`STUDY_NHL001 = 0`), and each Table 3 regimen gets 100 patients.
+
+```{r cohort}
+set.seed(20270101)
+rxode2::rxSetSeed(20270101)
+
+draw_bounded <- function(n, mean, sd, lo, hi) {
+  x <- stats::rnorm(n, mean, sd)
+  while (any(bad <- x < lo | x > hi)) x[bad] <- stats::rnorm(sum(bad), mean, sd)
+  x
+}
+
+regimens <- tibble::tribble(
+  ~treatment, ~dose_mg, ~n_days,
+  "0.2 mg 7/21", 0.2, 7L,
+  "0.4 mg 7/21", 0.4, 7L,
+  "0.4 mg 10/21", 0.4, 10L
+)
+n_per_arm <- 100L
+
+obs_times <- sort(unique(c(
+  seq(0, 24, by = 0.25),
+  seq(144, 168, by = 0.25),
+  seq(216, 240, by = 0.25),
+  seq(0, 504, by = 3)
+)))
+
+make_arm <- function(i) {
+  r <- regimens[i, ]
+  ids <- (i - 1L) * n_per_arm + seq_len(n_per_arm)
+  covs <- tibble(
+    id = ids,
+    HCT = draw_bounded(n_per_arm, 36.5, 4.5, 26, 49),
+    BSA = draw_bounded(n_per_arm, 1.87, 0.22, 1.29, 2.79),
+    STUDY_NHL001 = 0
+  )
+  doses <- tidyr::expand_grid(id = ids, time = 24 * (seq_len(r$n_days) - 1)) |>
+    mutate(evid = 1L, amt = r$dose_mg, cmt = "depot")
+  # The model has two error endpoints (Cc and ikaros), so an observation row
+  # must name one of them; ikaros is an ODE state, and Cc is returned as a
+  # column on every row regardless.
+  obs <- tidyr::expand_grid(id = ids, time = obs_times) |>
+    mutate(evid = 0L, amt = 0, cmt = "ikaros")
+  bind_rows(doses, obs) |>
+    left_join(covs, by = "id") |>
+    mutate(treatment = r$treatment) |>
+    arrange(id, time, desc(evid))
+}
+events <- bind_rows(lapply(seq_len(nrow(regimens)), make_arm))
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Zheng_2027_golcadomide")
+sim <- rxode2::rxSolve(mod, events = events, keep = "treatment",
+                       returnType = "data.frame")
+stopifnot(
+  !anyNA(sim$Cc), !anyNA(sim$ikaros),
+  all(sim$Cc >= -1e-6 * max(sim$Cc)),
+  # Every subject starts at the Ikaros(0) = 100% of the Methods equation.
+  all(abs(sim$ikaros[sim$time == 0] - 100) < 1e-8)
+)
+```
+
+The PK VPC below uses the plotted percentiles of Supplementary Figure S1 (5th,
+50th and 95th) for the two 7/21 regimens.
+
+```{r vpc-pk, fig.width = 7, fig.height = 3.5}
+sim |>
+  filter(treatment != "0.4 mg 10/21", time <= 504) |>
+  group_by(treatment, time) |>
+  summarise(Q05 = quantile(Cc, 0.05), Q50 = median(Cc), Q95 = quantile(Cc, 0.95),
+            .groups = "drop") |>
+  ggplot(aes(time / 24, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~treatment) +
+  scale_y_log10() +
+  labs(x = "Time (days)", y = "Golcadomide (ng/mL)",
+       caption = "Simulated 5th-95th percentiles and median; compare Supplementary Figure S1.")
+```
+
+# Exposure: Table 3
+
+Table 3 reports the geometric means of model-simulated Cmax and AUC24 on C1D1
+and at steady state. The paper defines steady state as the last dosing
+interval of cycle 1: day 7 on the 7/21 schedules and day 10 on 10/21.
+
+```{r pknca}
+conc_df <- sim |> select(id, time, Cc, treatment)
+dose_df <- events |> filter(evid == 1) |> select(id, time, amt, treatment)
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- bind_rows(
+  tibble(treatment = regimens$treatment, start = 0, end = 24),
+  tibble(treatment = regimens$treatment,
+         start = 24 * (regimens$n_days - 1), end = 24 * regimens$n_days)
+) |>
+  mutate(cmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj,
+                                          intervals = as.data.frame(intervals)))
+nca_ind <- as.data.frame(nca_res) |>
+  mutate(interval = ifelse(start == 0, "C1D1", "Steady state")) |>
+  select(id, treatment, interval, PPTESTCD, PPORRES)
+stopifnot(!anyNA(nca_ind$PPORRES))
+
+geo <- function(x) exp(mean(log(x)))
+sim_geo <- nca_ind |>
+  group_by(treatment, interval, PPTESTCD) |>
+  summarise(PPORRES = geo(PPORRES), .groups = "drop")
+
+published <- tibble::tribble(
+  ~treatment, ~interval, ~cmax, ~auclast,
+  "0.2 mg 7/21", "C1D1", 8.11, 37.16,
+  "0.4 mg 7/21", "C1D1", 14.00, 74.93,
+  "0.4 mg 10/21", "C1D1", 16.93, 82.06,
+  "0.2 mg 7/21", "Steady state", 11.82, 100.76,
+  "0.4 mg 7/21", "Steady state", 21.55, 219.18,
+  "0.4 mg 10/21", "Steady state", 22.84, 219.17
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_geo,
+  reference = published,
+  by = c("treatment", "interval"),
+  units = c(cmax = "ng/mL", auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = paste(
+  "Geometric means of simulated vs Table 3 model-simulated exposure.",
+  "* differs from the reference by more than 20%."))
+```
+
+```{r pknca-check}
+auc_chk <- sim_geo |>
+  filter(PPTESTCD == "auclast") |>
+  left_join(published, by = c("treatment", "interval")) |>
+  mutate(pct_diff = 100 * (PPORRES / auclast - 1))
+auc_chk
+# AUC is set by CL/F and the dose, so a mis-transcribed clearance, unit or
+# covariate reference moves every row by tens of percent.
+stopifnot(abs(median(auc_chk$pct_diff)) < 10, max(abs(auc_chk$pct_diff)) < 20)
+
+cmax_chk <- sim_geo |>
+  filter(PPTESTCD == "cmax") |>
+  left_join(published, by = c("treatment", "interval")) |>
+  mutate(pct_diff = 100 * (PPORRES / cmax - 1))
+auc_ss_geo <- auc_chk$PPORRES[auc_chk$interval == "Steady state"]
+names(auc_ss_geo) <- auc_chk$treatment[auc_chk$interval == "Steady state"]
+```
+
+The simulated geometric-mean AUC24 values differ from Table 3 by
+`r round(median(auc_chk$pct_diff), 1)`% at the median (range
+`r round(min(auc_chk$pct_diff), 1)`% to `r round(max(auc_chk$pct_diff), 1)`%;
+each regimen is an independent draw of 100 patients). Steady-state AUC24 at
+0.4 mg 7/21 is `r round(auc_ss_geo[["0.4 mg 7/21"]] / auc_ss_geo[["0.2 mg 7/21"]], 2)`
+times that at 0.2 mg, close to the dose-proportional increase the paper
+reports. Cmax comes out `r round(-max(cmax_chk$pct_diff))`% to
+`r round(-min(cmax_chk$pct_diff))`% below the Table 3 geometric means, most
+on C1D1. The typical-patient C1D1 Cmax is also below Table 3 (computed in the
+next section). With a central volume of only 4 L and a fast distribution
+phase, Cmax depends steeply on the absorption rate constant, whose
+between-subject SD is large (0.74). Table 3 summarises post-hoc estimates
+from sparsely sampled patients, which are shrunk towards the population. The
+paper does not say how it derived Cmax (for example, the simulation grid).
+For these reasons Cmax is reported but not asserted. AUC, which depends only
+on CL/F and the dose, is asserted.
+
+# Ikaros degradation: Figure 4
+
+Figure 4 plots the typical-patient Ikaros level, as percent change from
+baseline, over one 21-day cycle at 0.2 mg and 0.4 mg 7/21. The typical
+DLBCL-001 patient (HCT 36.5%, BSA 1.85 m^2) is solved without random effects
+below. The reference points were digitised by the maintainers from Figure 4.
+
+```{r figure-4, fig.width = 6, fig.height = 4}
+mod_typ <- rxode2::zeroRe(mod)
+typ_ev <- bind_rows(lapply(1:2, function(i) {
+  r <- regimens[i, ]
+  bind_rows(
+    tibble(id = i, time = 24 * (0:6), evid = 1L, amt = r$dose_mg, cmt = "depot"),
+    tibble(id = i, time = seq(0, 504, by = 0.1), evid = 0L, amt = 0, cmt = "ikaros")
+  ) |>
+    mutate(treatment = r$treatment, HCT = 36.5, BSA = 1.85, STUDY_NHL001 = 0)
+})) |>
+  arrange(id, time, desc(evid))
+typ <- rxode2::rxSolve(mod_typ, events = typ_ev, keep = "treatment",
+                       returnType = "data.frame") |>
+  mutate(chg = ikaros - 100, day = time / 24)
+stopifnot(!anyNA(typ$ikaros))
+
+ggplot(typ, aes(day, chg, colour = treatment)) +
+  geom_line() +
+  geom_hline(yintercept = -80, linetype = "dashed") +
+  scale_x_continuous(breaks = c(0, 7, 14, 21)) +
+  coord_cartesian(ylim = c(-100, 0)) +
+  labs(x = "Time (days)", y = "Baseline-normalised Ikaros (% change)",
+       colour = "Cohort", caption = "Replicates Figure 4 of Zheng 2027.")
+```
+
+```{r figure-4-check}
+fig4 <- tibble::tribble(
+  ~treatment, ~day, ~fig4,
+  "0.2 mg 7/21", 3.5, -76.6, "0.2 mg 7/21", 6.5, -81.4,
+  "0.2 mg 7/21", 10, -70.0, "0.2 mg 7/21", 14, -54.2,
+  "0.2 mg 7/21", 17.5, -40.9, "0.2 mg 7/21", 20.9, -30.6,
+  "0.4 mg 7/21", 3.5, -86.0, "0.4 mg 7/21", 6.5, -88.9,
+  "0.4 mg 7/21", 10, -80.9, "0.4 mg 7/21", 14, -67.4,
+  "0.4 mg 7/21", 17.5, -53.6, "0.4 mg 7/21", 20.9, -40.8
+)
+fig4$model <- mapply(function(trt, d) {
+  x <- typ[typ$treatment == trt, ]
+  stats::approx(x$day, x$chg, d)$y
+}, fig4$treatment, fig4$day)
+fig4$diff <- fig4$model - fig4$fig4
+
+nadir <- typ |>
+  group_by(treatment) |>
+  summarise(nadir = min(chg), days_below_80 = sum(chg < -80) * 0.1 / 24,
+            .groups = "drop")
+typ_cmax <- typ |>
+  filter(time <= 24) |>
+  group_by(treatment) |>
+  summarise(typical_C1D1_cmax = max(Cc), .groups = "drop") |>
+  mutate(table3_geomean = c(8.11, 14.00))
+knitr::kable(typ_cmax, digits = 2)
+
+# Terminal half-life of the typical patient from the two-compartment
+# micro-constants.
+th <- mod_typ$theta
+k10 <- exp(th[["lcl"]]) / exp(th[["lvc"]])
+k12 <- exp(th[["lq"]]) / exp(th[["lvc"]])
+k21 <- exp(th[["lq"]]) / exp(th[["lvp"]])
+beta <- ((k10 + k12 + k21) - sqrt((k10 + k12 + k21)^2 - 4 * k10 * k21)) / 2
+thalf_days <- log(2) / beta / 24
+
+knitr::kable(fig4, digits = 1)
+knitr::kable(nadir, digits = 2,
+             caption = "Digitised Figure 4 nadirs: -82.3% (0.2 mg) and -90.2% (0.4 mg).")
+stopifnot(
+  # Typical-value solve against the digitised curve: digitisation error is
+  # about 0.5 percentage points.
+  all(abs(fig4$diff) < 2),
+  abs(nadir$nadir[nadir$treatment == "0.2 mg 7/21"] - (-82.3)) < 1,
+  abs(nadir$nadir[nadir$treatment == "0.4 mg 7/21"] - (-90.2)) < 1,
+  # Discussion: below the 80% degradation threshold for more than 8 days at
+  # 0.4 mg and for less than 2 days at 0.2 mg.
+  nadir$days_below_80[nadir$treatment == "0.4 mg 7/21"] > 8,
+  nadir$days_below_80[nadir$treatment == "0.2 mg 7/21"] < 2
+)
+```
+
+The packaged model reproduces Figure 4 to within
+`r round(max(abs(fig4$diff)), 1)` percentage points throughout the cycle.
+That includes the incomplete recovery at day 21 (about -30% and -40%), which
+reflects both the slow Ikaros turnover (Kout 0.0333 1/h) and the long
+terminal half-life of golcadomide (`r round(thalf_days, 1)` days for the
+typical patient), so drug lingers through the 14-day holiday.
+
+# Exposure-response models
+
+The six E-R models are static logistic regressions on the steady-state AUC24
+(`AUC_GOLCADOMIDE_SS`, ng*h/mL), solved here over a grid of exposures.
+
+```{r er-setup}
+er_names <- c("pet_cr", "pet_cr_highrisk", "thrombocytopenia_grade4",
+              "neutropenia_grade3", "febrile_neutropenia", "teae_dosemod")
+er_ui <- lapply(er_names, function(nm) {
+  rxode2::rxode(readModelDb(paste0("Zheng_2027_golcadomide_", nm)))
+})
+names(er_ui) <- er_names
+
+solve_er <- function(nm, auc) {
+  ev <- data.frame(id = seq_along(auc), time = 0, evid = 0L,
+                   AUC_GOLCADOMIDE_SS = auc)
+  # These models have no random effects, so rxode2's warning about a
+  # multi-subject solve without omega is expected; any other warning passes.
+  out <- withCallingHandlers(
+    rxode2::rxSolve(er_ui[[nm]], ev, returnType = "data.frame"),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+  p <- out[[grep("^prob_", names(out), value = TRUE)[1]]]
+  stopifnot(!anyNA(p), length(p) == length(auc))
+  p
+}
+```
+
+## High-risk EoT CMR against the printed values
+
+The Results print the predicted EoT CMR in high-risk patients at the 0.2 mg
+and 0.4 mg geometric-mean exposures (about 72% and 84%) and an odds ratio of
+1.82 per 100 ng*h/mL. The model reproduces all three.
+
+```{r highrisk-check}
+p_hr <- solve_er("pet_cr_highrisk", c(100.76, 219.18))
+or_hr <- exp(100 * er_ui$pet_cr_highrisk$theta[["e_auc_logit"]])
+c(p_0.2mg = p_hr[1], p_0.4mg = p_hr[2], odds_ratio_per_100 = or_hr)
+stopifnot(round(100 * p_hr[1]) == 72, round(100 * p_hr[2]) == 84,
+          abs(or_hr - 1.82) < 1e-6)
+```
+
+## Figures 5 and 6
+
+The reference curves below were digitised by the maintainers from the fitted
+lines of Figures 5 and 6. A straight line on the logit scale fits each
+digitised curve with a residual SD of at most 0.011 logit units, consistent
+with the Methods equation.
+
+```{r er-digitised}
+auc_grid <- c(50, 100, 150, 200, 250, 300, 350, 400)
+digitised <- tibble::tribble(
+  ~model, ~figure, ~p50, ~p100, ~p150, ~p200, ~p250, ~p300, ~p350, ~p400,
+  "pet_cr", "5A", 68.5, 74.0, 78.9, 83.1, 86.6, 89.4, 91.7, 93.5,
+  "pet_cr_highrisk", "5B", 66.1, 72.4, 77.6, 82.3, 86.0, 89.2, 91.7, 93.7,
+  "thrombocytopenia_grade4", "6A", 4.4, 7.3, 11.6, 18.4, 27.3, 38.7, 51.4, 63.9,
+  "neutropenia_grade3", "6B", 87.8, 88.0, 88.1, 88.2, 88.2, 88.2, 88.6, 88.6,
+  "febrile_neutropenia", "6C", 13.6, 15.6, 17.5, 20.0, 22.8, 25.5, 28.7, 31.9,
+  "teae_dosemod", "6D", 52.7, 51.1, 49.1, 47.5, 45.9, 44.3, 42.4, 40.7
+) |>
+  pivot_longer(starts_with("p"), names_to = "auc", values_to = "digitised") |>
+  mutate(auc = as.numeric(sub("p", "", auc)))
+
+er_cmp <- digitised |>
+  group_by(model, figure) |>
+  mutate(packaged = 100 * solve_er(model[1], auc)) |>
+  ungroup() |>
+  mutate(diff = packaged - digitised)
+
+er_cmp |>
+  group_by(model, figure) |>
+  summarise(max_abs_diff_pct_points = max(abs(diff)), .groups = "drop") |>
+  knitr::kable(digits = 2)
+
+stopifnot(
+  # Figure-derived coefficients against the curves they were read from.
+  all(abs(er_cmp$diff[er_cmp$model != "pet_cr_highrisk"]) < 1),
+  # Printed coefficients against the independently digitised Figure 5B.
+  all(abs(er_cmp$diff[er_cmp$model == "pet_cr_highrisk"]) < 1.5)
+)
+```
+
+```{r er-figure, fig.width = 7, fig.height = 6}
+curve_grid <- seq(35, 435, by = 5)
+curves <- bind_rows(lapply(er_names, function(nm) {
+  tibble(model = nm, auc = curve_grid, p = 100 * solve_er(nm, curve_grid))
+}))
+ggplot(curves, aes(auc, p)) +
+  geom_line() +
+  geom_point(data = er_cmp, aes(auc, digitised), colour = "red", size = 1) +
+  facet_wrap(~model, ncol = 2) +
+  coord_cartesian(ylim = c(0, 100)) +
+  labs(x = "Steady-state AUC24 (ng*h/mL)", y = "Probability (%)",
+       caption = "Lines: packaged models. Red points: digitised Figures 5 and 6 of Zheng 2027.")
+```
+
+## Event rates in the virtual cohort
+
+Running the virtual cohort's simulated steady-state AUC24 through the E-R
+models links the three layers, as the paper does to compare the two dose
+levels.
+
+```{r er-cohort}
+auc_ss <- nca_ind |>
+  filter(interval == "Steady state", PPTESTCD == "auclast",
+         treatment != "0.4 mg 10/21")
+rates <- bind_rows(lapply(er_names, function(nm) {
+  auc_ss |>
+    mutate(p = solve_er(nm, PPORRES)) |>
+    group_by(treatment) |>
+    summarise(mean_probability_pct = 100 * mean(p), .groups = "drop") |>
+    mutate(model = nm)
+})) |>
+  pivot_wider(names_from = treatment, values_from = mean_probability_pct)
+knitr::kable(rates, digits = 1)
+```
+
+Moving from 0.2 mg to 0.4 mg raises the predicted EoT CMR rate and, most
+steeply, the grade 4 thrombocytopenia rate. Febrile neutropenia rises
+modestly, and grade 3+ neutropenia and dose modifications barely change. This
+is the benefit-risk pattern the paper used to select 0.4 mg 7/21. The observed EoT CMR
+rates in DLBCL-001 were 64% at 0.2 mg and 88% at 0.4 mg (Discussion).
+
+# Assumptions and deviations
+
+- **Units printed in Tables 2 and 4.** Table 2 gives Cl in '1/h'; it is an
+  apparent clearance in L/h (V1 and V2 are in L and Q in L/h). Table 4 gives
+  Emax in '1/h', but the Methods equation uses Emax as a dimensionless
+  multiplier of Kout. The equation is followed.
+- **Covariate model form and references.** Neither is printed. The Monolix
+  power form `log(P) = log(Ppop) + beta * log(COV / ref)` and the references
+  HCT 36.5% and BSA 1.85 m^2 were back-solved from Supplementary Figure S3
+  (see the Source trace). Both references equal the Table 1 medians. The S3
+  caption's 35.9% and 1.86 m^2 do not reproduce the plotted bars, nor does
+  its statement that the reference patient is from NHL-001.
+- **Ikaros initial condition.** The Methods fix `Ikaros(0) = 100%`, while
+  Kin / Kout = 85.3%, so without drug the state drifts towards 85.3%. This is
+  encoded as printed. Figure 4 is reproduced with it.
+- **PK/PD fit was sequential.** The authors estimated the Ikaros parameters
+  with the individual PK parameters fixed. The packaged file carries both sets
+  of random effects together, which is the natural form for simulation.
+- **E-R coefficients digitised by the maintainers.** The paper prints no
+  logistic-regression coefficients. For five of the six models the intercept
+  and slope were read from the fitted curve of Figure 5A or 6A-D by pixel
+  extraction from the published figure and fitted linear on the logit scale
+  (residual SD at most 0.011 logit units). The high-risk EoT CMR model uses
+  the printed odds ratio (1.82 per 100 ng*h/mL) and the printed predicted
+  rates (72% and 84%); its curve agrees with the independently digitised
+  Figure 5B within
+  `r round(max(abs(er_cmp$diff[er_cmp$model == "pet_cr_highrisk"])), 1)`
+  percentage points.
+- **E-R intercepts.** For EoT CMR, grade 4 thrombocytopenia and febrile
+  neutropenia, the intercept was anchored by the propensity-matched ROBUST
+  placebo/R-CHOP patients at zero exposure. For grade 3+ neutropenia and dose
+  modifications, ROBUST was not pooled, so the zero-exposure probability
+  extrapolates below the lowest observed exposure (about 40 ng*h/mL).
+- **Dose-modification endpoint.** It counts AEs leading to golcadomide dose
+  reduction, interruption or discontinuation. The observation window is not
+  stated.
+- **E-R outputs are typical-value probabilities.** The source likelihood is
+  Bernoulli. A placeholder additive residual SD of 0.001 is attached only so
+  the models have an error model. It is not from the paper.
+- **Virtual cohort covariates.** HCT and BSA were drawn from normal
+  distributions around the pooled Table 1 medians, truncated to the observed
+  ranges by redrawing, because the DLBCL-001 distributions are not reported.
+- **No erratum** was found for this article (Crossref and Europe PMC,
+  checked 2026-12-30).
