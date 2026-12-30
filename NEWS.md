@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Shetty 2026 SARS-CoV-2 favipiravir macaque viral dynamics model ([doi:10.3390/pathogens15101007](https://doi.org/10.3390/pathogens15101007)) -- target-cell-limited-with-eclipse model in favipiravir-treated cynomolgus macaques.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
