@@ -39,6 +39,8 @@
 
 - Add FDA 2015 BLA 125526 mepolizumab (Nucala) sponsor population PK models (`FDA_2015_mepolizumab_mea115588_iv`, `FDA_2015_mepolizumab_mea115588_sc`, `FDA_2015_mepolizumab_mea112997_iv`, `FDA_2015_mepolizumab_mea115575_sc`) from the FDA Clinical Pharmacology and Pharmacometrics Review (Reference ID 3787583, decision date 2015-11-04) -- adults and adolescents with severe eosinophilic asthma across Phase 2b/3 and Phase 3 studies MEA115588 (MENSA), MEA112997 (DREAM), and MEA115575 (SIRIUS).
 
+- Add FDA 2018 nivolumab, BLA 125554/S-048 ([review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2018/125554Orig1s048.pdf)) -- sponsor population PK model and 27 FDA-reviewer exposure-response models (overall survival, objective response, safety) for the 480 mg every-4-weeks regimen in adults with solid tumors and classical Hodgkin lymphoma.
+
 - Add FDA 2017 nivolumab, BLA 125554/S-034 ([review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2017/125554Orig1s034.pdf)) -- adults with advanced solid tumors including metastatic colorectal cancer and glioblastoma.
 
 - Add FDA 2017 nivolumab population PK model with time-varying clearance ([FDA BLA 125554/S-041](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2017/125554Orig1s041.pdf)) -- sponsor PopPK analysis in adults with advanced hepatocellular carcinoma (CheckMate 040 / CA209040) and other solid tumors, including an HCC-specific T50 effect on time-varying clearance.

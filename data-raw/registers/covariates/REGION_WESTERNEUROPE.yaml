@@ -17,6 +17,8 @@ example_models:
 - Gidal_2018_eslicarbazepine_ssf.R
 - Gidal_2018_eslicarbazepine_response.R
 - Gidal_2018_eslicarbazepine_weekly_seizures.R
+- FDA_2018_nivolumab_os_rcc_cavg.R
+- FDA_2018_nivolumab_os_rcc_cmin.R
 notes: 'Deliberately a SEPARATE canonical from `REGION_EUROPE` rather than an alias
   of it, on the same footing as the already-registered `REGION_EASTEUROPE`: a paper
   that splits Europe into east and west assigns its eastern sites to a different group

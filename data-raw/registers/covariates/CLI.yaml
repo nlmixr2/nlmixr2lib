@@ -33,6 +33,15 @@ example_models:
 - Zielhuis_2026_ipilimumab_nivolumab.R
 - Pfister_2003_efavirenz_virological_failure.R
 - Pfister_2003_efavirenz.R
+- FDA_2018_nivolumab_ae_dcd_cavg.R
+- FDA_2018_nivolumab_ae_dcd_cmax.R
+- FDA_2018_nivolumab_ae_dcd_ctrough.R
+- FDA_2018_nivolumab_ae_grade3_cavg.R
+- FDA_2018_nivolumab_ae_grade3_cmax.R
+- FDA_2018_nivolumab_ae_grade3_ctrough.R
+- FDA_2018_nivolumab_imae_grade2_cavg.R
+- FDA_2018_nivolumab_imae_grade2_cmax.R
+- FDA_2018_nivolumab_imae_grade2_ctrough.R
 notes: 'Reference: appears directly in derived-exposure expressions; not a covariate
   effect coefficient. Specific scope because the values are intrinsically tied to
   a specific upstream popPK fit (sunitinib in this case; another model adopting CLI

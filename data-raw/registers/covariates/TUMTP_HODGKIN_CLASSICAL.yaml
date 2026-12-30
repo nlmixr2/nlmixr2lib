@@ -28,6 +28,16 @@ example_models:
 - Zhao_2025_nivolumab.R
 - Sanghavi_2021_nivolumab_ae_grade3.R
 - Sanghavi_2021_nivolumab_imae_grade2.R
+- FDA_2018_nivolumab_ae_dcd_cavg.R
+- FDA_2018_nivolumab_ae_dcd_cmax.R
+- FDA_2018_nivolumab_ae_dcd_ctrough.R
+- FDA_2018_nivolumab_ae_grade3_cavg.R
+- FDA_2018_nivolumab_ae_grade3_cmax.R
+- FDA_2018_nivolumab_ae_grade3_ctrough.R
+- FDA_2018_nivolumab_imae_grade2_cavg.R
+- FDA_2018_nivolumab_imae_grade2_cmax.R
+- FDA_2018_nivolumab_imae_grade2_ctrough.R
+- FDA_2018_nivolumab.R
 notes: Paired with `TUMTP_GASTRIC` in Budha 2023; a patient can have at most one of
   the indicators set to 1 (the remaining tumor types collapse into the reference 0
   group). The reference category is the off-encoded value (0) by definition; when

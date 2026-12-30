@@ -1,0 +1,25 @@
+names:
+- LINE_2L
+type: binary
+scope: general
+units: (binary)
+description: 1 = the analyzed treatment is the subject's second line of therapy (2L),
+  i.e. the subject received exactly **one** prior anticancer regimen; 0 = otherwise.
+  Time-fixed per subject.
+reference_category: 0 (the per-model notes state which lines the reference holds;
+  in the founding NSQ-NSCLC models, third line or later, because the population had
+  no first-line patients).
+source_aliases:
+- alias: 2nd line of therapy
+  note: '`2nd line of therapy` -- FDA BLA 125554/S-048 review Table 13 (Cox OS model
+    for non-squamous NSCLC, CA209003 and CA209057).'
+  from: bullet
+example_models:
+- FDA_2018_nivolumab_os_nsqnsclc_cmin.R
+- FDA_2018_nivolumab_os_nsqnsclc_cavg.R
+notes: Binary sibling of `LINE_1L`, `LINE_3L`, `LINE_4L` and `LINE_5L` and the per-subject
+  counterpart of the arm-level `LINE_2L_PCT`. Distinct from `(1 - LINE_1L)`, which
+  is second line OR LATER; a source row 'second line or above' uses `(1 - LINE_1L)`,
+  not this indicator.
+gloss: canonical for second-line therapy indicator
+section: Oncology

@@ -73,6 +73,16 @@ example_models:
 - Sanghavi_2021_nivolumab_imae_grade2.R
 - Zhao_2024_relatlimab_full.R
 - Zhao_2024_nivolumab.R
+- FDA_2018_nivolumab_ae_dcd_cavg.R
+- FDA_2018_nivolumab_ae_dcd_cmax.R
+- FDA_2018_nivolumab_ae_dcd_ctrough.R
+- FDA_2018_nivolumab_ae_grade3_cavg.R
+- FDA_2018_nivolumab_ae_grade3_cmax.R
+- FDA_2018_nivolumab_ae_grade3_ctrough.R
+- FDA_2018_nivolumab_imae_grade2_cavg.R
+- FDA_2018_nivolumab_imae_grade2_cmax.R
+- FDA_2018_nivolumab_imae_grade2_ctrough.R
+- FDA_2018_nivolumab.R
 notes: 'Scope: specific because the set of histologies collapsed into "Others" is
   defined by the analysis plan of the source paper; two papers'' `TUMTP_OTHER` columns
   are not interchangeable. Document the exact per-paper composition (e.g., "NSCLC
