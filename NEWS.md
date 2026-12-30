@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Thrasher 2026 oral fentanyl (`Thrasher_2026_fentanyl_oral`) and 8 mg intranasal naloxone (`Thrasher_2026_naloxone_in8mg`) population PK models ([doi:10.1002/cpt.70186](https://doi.org/10.1002/cpt.70186)) -- the oral-fentanyl and high-dose-antagonist input layers of the FDA mechanistic opioid-overdose rescue model, in healthy adults.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
