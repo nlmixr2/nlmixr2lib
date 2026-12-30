@@ -1,0 +1,24 @@
+names:
+- plasma_dilution
+role: 'Haemoglobin-derived fractional plasma dilution, (vc - Vc) / Vc, dimensionless:
+  the observed quantity of a crystalloid volume-kinetic model. It is the fractional
+  expansion of the operational central plasma (central fluid) space by infused fluid,
+  measured from the blood haemoglobin ratio as ((Hb/hb) - 1) / (1 - hematocrit) where
+  capitals denote baseline. An algebraic output state (`central / vc`), not an ODE
+  state and not a drug concentration, so it is deliberately NOT named `Cc`.'
+source_aliases:
+- alias: plasma dilution
+  note: '`plasma dilution`, `(vc - Vc)/Vc`, `dilution` -- the authors'' names for the
+    Hb-derived fractional central-volume expansion; same dimensionless quantity, no
+    value transformation.'
+  from: header
+example_models: Li_2017_crystalloid_sheep.R
+notes: 'Holds a dimensionless volume ratio, not a drug concentration. The sibling
+  re-analysis `Hahn_2026_crystalloid_sheep.R` writes the same physical quantity as
+  the generic observation `Cc = central / vc`; the maintainers ratified the explicit
+  `plasma_dilution` name for the Li 2017 primary model so the output is not mistaken
+  for a concentration. Distinct from the `DILUTION` covariate (a diluted-drug-product
+  indicator) and from the legacy lower-case `dilution` covariate. Residual error on
+  this output uses the `addSd_plasma_dilution` suffix form.'
+gloss: canonical fractional plasma dilution output
+section: Paper-specific PD-endpoint output states

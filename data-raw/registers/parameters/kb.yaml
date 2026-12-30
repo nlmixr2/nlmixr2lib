@@ -1,0 +1,11 @@
+names:
+- kb
+type: bare-pk
+role: Background first-order loss rate constant from the central compartment in a
+  volume-kinetic model (1 / time), acting in parallel with the elimination constant
+  `k10` and mathematically confounded with it (identical functional form on the
+  central excess volume). Appears in the Li 2017 septic-sheep fluid-kinetic
+  differential equations but is reported in no table, is not separately identifiable
+  from `k10`, and is held fixed at zero in the published simulations.
+gloss: canonical bare background loss (kb) rate constant
+section: Bare structural PK parameters
