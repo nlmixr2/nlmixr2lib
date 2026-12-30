@@ -7446,6 +7446,10 @@ navbar:
         href: articles/Dumas_2026_immunoglobulin.html
       - text: "Immunoglobulin rat (Gao 2023)"
         href: articles/Gao_2023_immunoglobulin_rat.html
+      - text: "Imp288 (BodetMilin 2015)"
+        href: articles/BodetMilin_2015_pretargeted_radioimmunotherapy.html
+      - text: "Imp288 wholebody (BodetMilin 2015)"
+        href: articles/BodetMilin_2015_pretargeted_radioimmunotherapy.html
       - text: "Imr687 (Byrne 2022)"
         href: articles/Byrne_2022_imr687.html
       - text: "Inavolisib mouse (BalaguerLluna 2026)"
@@ -14882,6 +14886,8 @@ navbar:
         href: articles/Vonk_2025_tezacaftor_ivacaftor.html
       - text: "Tezepelumab (Richardson 2025)"
         href: articles/Richardson_2025_automated_popPK.html
+      - text: "Tf2 (BodetMilin 2015)"
+        href: articles/BodetMilin_2015_pretargeted_radioimmunotherapy.html
       - text: "Thc (Wolowich 2025)"
         href: articles/Wolowich_2025_thc_heart_rate.html
       - text: "Thc 11oh (Wolowich 2025)"
@@ -17308,6 +17314,7 @@ articles:
   - articles/Bloomingdale_2021_mab_brain_mpbpk
   - articles/BlussevanOudAlblas_2019_propofol
   - articles/Boak_2014_linezolid
+  - articles/BodetMilin_2015_pretargeted_radioimmunotherapy
   - articles/BoerPerez_2026_piperacillin
   - articles/Boer_2015_cisplatin
   - articles/Bogason_2011_daunorubicin

@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Bodet-Milin 2015 TF2 and IMP288 pretargeted radioimmunotherapy (TF2 serum, IMP288 serum and IMP288 whole-body models) ([doi:10.3389/fmed.2015.00084](https://doi.org/10.3389/fmed.2015.00084)) -- adults with CEA-expressing metastatic lung cancer.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

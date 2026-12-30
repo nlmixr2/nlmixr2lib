@@ -80,8 +80,7 @@ BodetMilin_2015_imp288_wholebody <- function() {
     # is the estimation uncertainty (Table 5 footnote a wording), not a between-subject SD.
     # Table 6 labels k2,1 = 0.0163 and k1,2 = 0.0096. Only k(central->peripheral) = 0.0163 with
     # k(peripheral->central) = 0.0096 reproduces the reported whole-body half-lives (alpha 4.3 h,
-    # beta 80 h) and the Supplementary Figure 1 curves; the printed-subscript orientation gives a
-    # beta half-life of about 46 h. So for the whole-body table k2,1 is the central-to-peripheral
+    # beta 80 h); the printed-subscript orientation gives a beta half-life of about 45 h. So for the whole-body table k2,1 is the central-to-peripheral
     # constant -- the opposite orientation to the serum tables 4 and 5, where the reported
     # half-lives instead pin k2,1 as the peripheral-to-central constant.
     lkel <- log(0.105)
