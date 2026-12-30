@@ -1,0 +1,475 @@
+---
+title: "IKK-NF-kB signalling and chromatin remodelling (Smeal 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{IKK-NF-kB signalling and chromatin remodelling (Smeal 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Smeal SW, Mokashi CS, Kim AH, Chiknas PM, Lee REC. Time-varying
+  stimuli that prolong IKK activation promote nuclear remodeling and
+  mechanistic switching of NF-kB dynamics. Nat Commun. 2025;16:7329.
+* Article: <https://doi.org/10.1038/s41467-025-62837-0> (open access, PMC12334592)
+* Model code: Supplementary Data 2 and <https://github.com/recleelab/D2FCSquared/>
+  (Zenodo <https://doi.org/10.5281/zenodo.15977569>)
+
+The paper measures, in the same single U2OS cells, the number of EGFP-NEMO
+puncta (receptor-associated IKK assemblies) and the nuclear translocation of
+mCherry-RelA (NF-kB) after IL-1 delivered as single pulses or as
+dose-conserving pulse trains in a microfluidic device. Pulse trains prolong
+the NEMO puncta and give disproportionately more nuclear NF-kB than a single
+pulse of the same total duration. The previously published D2FC model, even
+after re-optimisation, does not reproduce this emergent property; adding
+NF-kB binding to DNA with cooperativity and an NF-kB-dependent
+chromatin-opening ("pioneering") feedback (the D2FC-squared model) does.
+
+The library carries four models from the paper:
+
+| Model | What it is |
+|---|---|
+| `Smeal_2025_nfkb_d2fc2_qsp` | D2FC-squared, the paper's final model (best of 500 particle-swarm runs; Supplementary Table 1). |
+| `Smeal_2025_nfkb_d2fc_qsp` | D2FC re-optimised by particle swarm in this paper ("D2FC Optimized"). |
+| `Smeal_2025_nfkb_ikbb_qsp` | Supplementary alternative: D2FC plus a constitutive IkBb inhibitor. |
+| `Smeal_2025_nfkb_ikbe_qsp` | Supplementary alternative: D2FC plus an NF-kB-inducible IkBe inhibitor with a 45-minute transcriptional delay. |
+
+All four are deterministic single-cell ODE models with no between-cell
+variability and no residual error; time is in seconds and every state is a
+concentration in uM in its own compartment (cytoplasm `_cyt` or nucleus
+`_nuc`).
+
+```{r models}
+mods <- c(
+  D2FCSquared = "Smeal_2025_nfkb_d2fc2_qsp",
+  D2FCOptimized = "Smeal_2025_nfkb_d2fc_qsp",
+  IkBb = "Smeal_2025_nfkb_ikbb_qsp",
+  IkBe = "Smeal_2025_nfkb_ikbe_qsp"
+)
+ui <- lapply(mods, function(m) rxode2::rxode2(readModelDb(m)))
+vapply(ui, function(x) length(x$state), integer(1))
+```
+
+# Population
+
+There are no subjects: the models describe one cultured cell. They were fitted
+by particle swarm optimisation to the mean nuclear RelA fold change of four
+training conditions (unstimulated control, 1 x 6 min, 1 x 30 min and
+4 x 1.5 min IL-1 pulses at 10 ng/mL, 20-28 cells each) and evaluated on five
+validation conditions (1 x 30 s, 1 x 2 min, 1 x 15 min, 2 x 3 min and
+3 x 2 min). Cells are CRISPR-modified U2OS osteosarcoma cells expressing
+EGFP-NEMO and mCherry-RelA from their endogenous loci (Methods, Cell culture).
+Between-cell heterogeneity enters only through each cell's own measured IKK
+input, which is how the paper predicts 194 single-cell trajectories (Fig. 5).
+
+# Input and simulation protocol
+
+IKK is activated in proportion to the measured NEMO punctum count, entered as
+a sum of four Gaussians fitted to the punctum time course (Methods eqs 4-5):
+
+`ikk_spots(t) = sum_i ikk_a_i * exp(-((t - t_stim - ikk_b_i) / ikk_c_i)^2)`, for `t >= t_stim`.
+
+As in the authors' `SimulateModel.m`, each simulation first runs 10 days
+without stimulation to reach steady state, then switches the input on at
+`t_stim = 864000 s` and follows the cell for 3 hours. The model defaults are
+the mean 1 x 6 min trajectory; any other cell or condition is simulated by
+passing its twelve `ikk_*` coefficients as per-`id` parameters. The nuclear
+NF-kB fold change that the paper compares with data (Supplementary Table 2) is
+`nfkb_nuc_total` divided by its value at `t_stim`.
+
+```{r inputs}
+# Data/MeanIKKTrajectories.csv (Supplementary Data 2): Gaussian fits to the
+# mean EGFP-NEMO punctum time course of each stimulation condition.
+ikk_inputs <- data.frame(
+  scenario = c("Control", "1X6 min", "1X30 min", "4X1.5 min", "1X30 sec", "1X2 min", "1X15 min", "2X3 min", "3X2 min"),
+  ikk_a1 = c(-364.476122, 100.5142673, -4088.409102, -44868.965, 9.46121361, 45.70784438, 153.1440709, 35.15217989, -36873.51373),
+  ikk_b1 = c(226.817459, 1201.054055, 1930.288888, 1548.88625, 933.7583436, 1023.372436, 1360.739514, 2959.970602, 1863.817473),
+  ikk_c1 = c(408.6478541, 418.7328506, 652.6054501, 595.6080497, 406.1054256, 396.1113727, 647.1965741, 1180.571568, 717.1007551),
+  ikk_a2 = c(364.6585143, 68.39972042, 120.3746757, 44959.0131, 13.04396463, 50.77476244, 91.06894488, 57.98486895, 52.30753094),
+  ikk_b2 = c(226.8008933, 852.134248, 1016.05492, 1548.799276, 1446.012697, 1488.809047, 1974.322939, 1957.644824, 828.2857123),
+  ikk_c2 = c(408.5840181, 279.8563739, 349.7696758, 596.0408486, 678.9640087, 632.0702838, 843.3171681, 791.9060658, 375.5867688),
+  ikk_a3 = c(-0.084527412, 68.80183964, 4256.327518, 62.07947459, 8.848860151, 33.16513128, 60.94633286, 55.19325507, 36981.76714),
+  ikk_b3 = c(1628.255617, 1693.739312, 1919.750271, 2393.894359, 650.2710502, 2308.045484, 3156.197843, 1262.056655, 1862.988794),
+  ikk_c3 = c(106.5898128, 661.6821169, 665.2490022, 1030.741012, 268.2440765, 1222.948465, 1596.234168, 611.2300357, 717.9713702),
+  ikk_a4 = c(0.957383572, 37.05393237, 66.20740688, 34.95648605, 4.183327101, 34.96161643, -37.93986345, 9.735356166, 44.27662399),
+  ikk_b4 = c(-2547.313362, 2659.718623, 3745.459584, 3800.055461, 2188.308221, 701.0672404, 667.8092867, 4634.034321, 3159.145841),
+  ikk_c4 = c(6030.949677, 1382.303589, 2162.227081, 2084.671257, 1193.555279, 266.361944, 373.8539617, 2130.569252, 1807.405159)
+)
+```
+
+```{r helpers}
+t_stim <- 864000
+obs_times <- c(0, 86400 * (1:9), t_stim + seq(0, 180 * 60, by = 240))
+
+make_events <- function(ids) {
+  do.call(rbind, lapply(ids, function(i) {
+    data.frame(id = i, time = obs_times, evid = 0, cmt = "nfkb_nuc")
+  }))
+}
+
+# The authors integrate with SUNDIALS at absolute and relative tolerance 1e-8
+# and a 2-minute maximum step during stimulation (SimulateModel.m).
+solve_cells <- function(mod, params) {
+  sim <- rxode2::rxSolve(
+    mod,
+    events = make_events(params$id),
+    params = params,
+    atol = 1e-10, rtol = 1e-10, hmax = 120, maxsteps = 1e6,
+    returnType = "data.frame"
+  )
+  stopifnot(!anyNA(sim$nfkb_nuc_total), !anyNA(sim$nfkb_cyt_total))
+  sim
+}
+
+fold_change <- function(sim) {
+  sim |>
+    filter(time >= t_stim) |>
+    group_by(id) |>
+    mutate(time_min = (time - t_stim) / 60, fc = nfkb_nuc_total / first(nfkb_nuc_total)) |>
+    ungroup()
+}
+
+input_params <- ikk_inputs |>
+  mutate(id = row_number()) |>
+  select(id, starts_with("ikk_"))
+scenario_of <- setNames(ikk_inputs$scenario, seq_len(nrow(ikk_inputs)))
+
+sims <- lapply(ui, solve_cells, params = input_params)
+fc_all <- bind_rows(lapply(names(sims), function(m) {
+  fold_change(sims[[m]]) |> mutate(model = m, scenario = scenario_of[as.character(id)])
+}))
+```
+
+```{r input-plot, fig.cap = "IKK-spot inputs (sum of four Gaussians) for the nine mean stimulation conditions."}
+fc_all |>
+  filter(model == "D2FCSquared") |>
+  ggplot(aes(time_min, ikk_spots, colour = scenario)) +
+  geom_line() +
+  labs(x = "Time after stimulation (min)", y = "EGFP-NEMO spots", colour = NULL) +
+  theme_bw()
+```
+
+# Source trace
+
+Structure and every parameter value come from the authors' code deposit
+(Supplementary Data 2: `D2FCSquared.m`, `D2FC_BetaAddition.m`,
+`D2FC_EpsilonAddition.m`, `ModelParameters.xlsx`); the in-file comment on each
+`ini()` line names the spreadsheet sheet, column and row. Where the deposit
+and the printed tables agree the table is cited as well.
+
+| Element | Source |
+|---|---|
+| Reactions and rate laws of the D2FC core (IkBa, A20, competitor feedback; IKK cycle; nuclear shuttling with volume ratio `kv` = 3.3) | Supplementary Table 1; `D2FCSquared.m` |
+| DNA binding `ka1d * DCoop * NPio`, cooperativity `DCoop`, pioneering `NPio` with basal openness 1, stripping by nuclear IkBa (`ka2a`) and basal release (`kd1d`) | Methods eqs 6-13; Supplementary Table 2; `D2FCSquared.m` |
+| IKK activation `ka * IKKSpots(t) * IKKn` and the four-Gaussian input | Methods eqs 3-5; `Data/MeanIKKTrajectories.csv` |
+| D2FC-squared parameter values | `ModelParameters.xlsx` sheet `MainTextModels`, column `D2FCSquared` = Supplementary Table 1 (and Supplementary Table 3, rank 1) |
+| D2FC Optimized parameter values | `ModelParameters.xlsx` sheet `MainTextModels`, column `D2FCOptimized` |
+| IkBb and IkBe modules and values | Methods (Alternative model architecture), eq 17; Supplementary Tables 5-6; `ModelParameters.xlsx` sheets `SupplmentaryModel_IkBb` / `_IkBe` |
+| Fixed parameters (`fixed()`) | equal lower and upper particle-swarm bounds in Supplementary Tables 4, 7 and 8 |
+| Initial conditions (0.3 uM cytoplasmic IkBa:NF-kB, 0.8 uM neutral IKK) and the 10-day pre-equilibration | `D2FCSquared.m`; `SimulateModel.m`; Methods (Model simulations) |
+| Nuclear total and fold change | Supplementary Table 2 |
+
+# Steady state and conservation
+
+Total NF-kB (as nuclear-volume equivalents, `kv * cytoplasmic + nuclear`) and
+total IKK are conserved by construction, and the 10-day run must reach a
+steady state before stimulation.
+
+```{r conservation}
+cons <- bind_rows(lapply(names(sims), function(m) {
+  s <- sims[[m]]
+  tibble(
+    model = m,
+    nfkb_total_range = diff(range(3.3 * s$nfkb_cyt_total + s$nfkb_nuc_total)),
+    ikk_total_range = diff(range(s$ikk + s$ikk_i + s$ikk_n)),
+    drift_last_day = max(abs(
+      s$nfkb_nuc_total[s$time == t_stim] / s$nfkb_nuc_total[s$time == t_stim - 86400] - 1
+    ))
+  )
+}))
+knitr::kable(cons, digits = 10)
+stopifnot(
+  all(cons$nfkb_total_range < 1e-6),
+  all(cons$ikk_total_range < 1e-6),
+  all(cons$drift_last_day < 1e-4)
+)
+```
+
+# Replication of the authors' simulations
+
+## Mean nuclear RelA fold change (Supplementary Fig. 5c)
+
+The Source Data for Supplementary Fig. 5c give the authors' simulated
+fold change for D2FC, D2FC Optimized and D2FC-squared under the mean
+1 x 6 min, 4 x 1.5 min and 1 x 30 min inputs. The original D2FC
+parameterisation (from the earlier D2FC publication, with only the IKK
+scaling `ka` refitted to the NEMO-spot input) is not a separate library model;
+it is simulated here by overriding the D2FC Optimized defaults with the
+`D2FC` column of `ModelParameters.xlsx`.
+
+```{r s5c-data}
+# Source Data (Supplementary), sheet S5C: mean nuclear RelA fold change,
+# experiment and the authors' simulations, every third 4-minute time point.
+fig_s5c <- data.frame(
+  time_min = c(0, 12, 24, 36, 48, 60, 72, 84, 96, 108, 120, 132, 144, 156, 168, 180),
+  data_1X6 = c(1, 1.0853, 2.3862, 2.7678, 2.7433, 2.5612, 2.3897, 2.0107, 1.7429, 1.5074, 1.3105, 1.1819, 1.0924, 1.0652, 0.9854, 0.9837),
+  data_4X1.5 = c(1, 1.1878, 2.3172, 3.0104, 3.2361, 3.2008, 3.0876, 2.9496, 2.8651, 2.7514, 2.5944, 2.4658, 2.4019, 2.2737, 2.1776, 2.0489),
+  data_1X30 = c(1, 1.0874, 2.6623, 3.2452, 3.5216, 3.6703, 3.4151, 3.2472, 3.0564, 2.851, 2.6483, 2.5184, 2.3754, 2.222, 2.0811, 1.9957),
+  D2FC_1X6 = c(1, 1.012, 1.4627, 2.574, 3.2337, 3.2684, 2.9383, 2.409, 1.8256, 1.2517, 0.8578, 0.6664, 0.6126, 0.6429, 0.7269, 0.8616),
+  D2FC_4X1.5 = c(1, 1.0146, 1.2406, 2.0656, 3.0292, 3.4747, 3.4316, 3.1023, 2.611, 2.0466, 1.5113, 1.0521, 0.7408, 0.6221, 0.6063, 0.6608),
+  D2FC_1X30 = c(1, 1.0205, 1.5902, 3.2833, 4.4389, 4.6633, 4.3825, 3.9204, 3.4035, 2.7996, 2.145, 1.5186, 0.9872, 0.6844, 0.5802, 0.5794),
+  D2FCOptimized_1X6 = c(1, 1.0874, 2.232, 2.8306, 2.938, 2.8853, 2.7471, 2.5406, 2.3173, 2.1109, 1.9236, 1.7561, 1.6079, 1.4883, 1.3851, 1.3011),
+  D2FCOptimized_4X1.5 = c(1, 1.0821, 1.8293, 2.6691, 3.0469, 3.1304, 3.0819, 2.9757, 2.841, 2.6562, 2.4419, 2.2384, 2.033, 1.8518, 1.6906, 1.5543),
+  D2FCOptimized_1X30 = c(1, 1.1314, 2.4916, 3.3029, 3.4998, 3.4809, 3.4185, 3.3418, 3.221, 3.0428, 2.8226, 2.5803, 2.3596, 2.135, 1.9422, 1.7671),
+  D2FCSquared_1X6 = c(1, 1.1327, 2.4318, 2.9621, 2.854, 2.5968, 2.3565, 2.0788, 1.8466, 1.691, 1.5766, 1.4718, 1.3737, 1.269, 1.1745, 1.0927),
+  D2FCSquared_4X1.5 = c(1, 1.1201, 2.0808, 2.9313, 3.2543, 3.2558, 3.1214, 2.9986, 2.894, 2.743, 2.5519, 2.3645, 2.2084, 2.0629, 1.9222, 1.7687),
+  D2FCSquared_1X30 = c(1, 1.1885, 2.5988, 3.3851, 3.5207, 3.3476, 3.2341, 3.2389, 3.1966, 3.0569, 2.8692, 2.6643, 2.4797, 2.3147, 2.1581, 2.0005)
+)
+# ModelParameters.xlsx sheet 'MainTextModels', column 'D2FC': the previously
+# published D2FC parameterisation with only the IKK scaling ka refitted.
+d2fc_original <- c(
+  ka1a = 0.5,
+  kd1a = 0.05,
+  kin_nfkb = 0.0026,
+  kex_nfkb = 5.2e-05,
+  f_ka1a = 1,
+  f_kd1a = 1,
+  c4a = 5e-04,
+  kex_ikba_nfkb = 0.01,
+  kin_ikba = 0.00067,
+  kex_ikba = 0.000335,
+  c5a = 2.2e-05,
+  ka_ikk = 5.5e-08,
+  ki_ikk = 0.003,
+  kp_ikk = 6e-04,
+  kbA20 = 0.0018,
+  c1a = 140000,
+  h_tx = 2,
+  k_tx = 0.065,
+  rs_a = 1e-12,
+  c3a = 3e-04,
+  c2a = 0.5,
+  k4 = 0.065,
+  c6a = 4.28571e-05,
+  c1 = 2e-07,
+  k2 = 0.065,
+  c3 = 4e-04,
+  c2 = 0.5,
+  c4 = 0.0045,
+  kc1a = 0.074,
+  kt1a = 0.1,
+  kc2a = 0.37,
+  kt2a = 0.1
+)
+```
+
+```{r s5c}
+sel <- c("1X6 min", "4X1.5 min", "1X30 min")
+sel_key <- c("1X6 min" = "1X6", "4X1.5 min" = "4X1.5", "1X30 min" = "1X30")
+orig_params <- cbind(input_params, as.data.frame(as.list(d2fc_original)))
+fc_orig <- fold_change(solve_cells(ui$D2FCOptimized, orig_params)) |>
+  mutate(model = "D2FC", scenario = scenario_of[as.character(id)])
+
+ref_s5c <- fig_s5c |>
+  pivot_longer(-time_min, names_to = c("model", "key"), names_sep = "_", values_to = "ref") |>
+  mutate(scenario = names(sel_key)[match(key, sel_key)])
+
+cmp_s5c <- bind_rows(fc_all, fc_orig) |>
+  filter(scenario %in% sel, model %in% c("D2FC", "D2FCOptimized", "D2FCSquared")) |>
+  inner_join(ref_s5c, by = c("model", "scenario", "time_min")) |>
+  mutate(pct_diff = 100 * (fc - ref) / ref)
+
+s5c_summary <- cmp_s5c |>
+  group_by(model, scenario) |>
+  summarise(
+    peak_sim = max(fc), peak_paper = max(ref),
+    max_abs_pct_diff = max(abs(pct_diff)), .groups = "drop"
+  )
+knitr::kable(s5c_summary, digits = 3)
+# Deterministic solves of the same equations: the residual is integrator
+# error and the 4-decimal rounding of the Source Data.
+stopifnot(nrow(cmp_s5c) == 3 * 3 * 16, all(s5c_summary$max_abs_pct_diff < 2.5))
+```
+
+```{r s5c-plot, fig.cap = "Replicates Supplementary Fig. 5c of Smeal 2025: lines are the packaged models, points the authors' simulations, grey crosses the mean experimental data."}
+obs_s5c <- ref_s5c |> filter(model == "data")
+ggplot(cmp_s5c, aes(time_min)) +
+  geom_point(data = obs_s5c, aes(y = ref), shape = 4, colour = "grey50") +
+  geom_point(aes(y = ref, colour = model), size = 1) +
+  geom_line(aes(y = fc, colour = model)) +
+  facet_wrap(~scenario) +
+  labs(x = "Time after stimulation (min)", y = "Nuclear RelA (fold change)", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## NF-kB bound to DNA (Fig. 6a)
+
+```{r fig6a-data}
+# Source Data, sheet 6A: simulated NF-kB-DNA complex (uM), D2FC-squared.
+fig_6a <- data.frame(
+  time_min = c(0, 12, 24, 36, 48, 60, 72, 84, 96, 108, 120, 132, 144, 156, 168, 180),
+  dna_1X6 = c(6e-04, 0.0011, 0.0665, 0.0872, 0.0812, 0.0704, 0.0599, 0.0475, 0.037, 0.0296, 0.024, 0.019, 0.0144, 0.0101, 0.0062, 0.0035),
+  dna_4X1.5 = c(6e-04, 0.0011, 0.0483, 0.0862, 0.0968, 0.095, 0.0888, 0.0831, 0.078, 0.071, 0.063, 0.0546, 0.0471, 0.0407, 0.0345, 0.028)
+)
+```
+
+```{r fig6a}
+ref_6a <- fig_6a |>
+  pivot_longer(-time_min, names_to = "key", values_to = "ref") |>
+  mutate(scenario = names(sel_key)[match(sub("dna_", "", key), sel_key)])
+cmp_6a <- fc_all |>
+  filter(model == "D2FCSquared") |>
+  inner_join(ref_6a, by = c("scenario", "time_min"))
+stopifnot(nrow(cmp_6a) == 2 * 16)
+knitr::kable(cmp_6a |> group_by(scenario) |>
+  summarise(peak_sim_uM = max(nfkb_dna_nuc), peak_paper_uM = max(ref),
+            max_abs_diff_uM = max(abs(nfkb_dna_nuc - ref))), digits = 5)
+stopifnot(max(abs(cmp_6a$nfkb_dna_nuc - cmp_6a$ref)) < 0.02 * max(cmp_6a$ref))
+```
+
+```{r fig6a-plot, fig.cap = "Replicates Fig. 6a of Smeal 2025: NF-kB-DNA complex under the mean 1 x 6 min and 4 x 1.5 min inputs (lines: packaged D2FC-squared; points: authors' simulation)."}
+ggplot(cmp_6a, aes(time_min, colour = scenario)) +
+  geom_line(aes(y = nfkb_dna_nuc)) +
+  geom_point(aes(y = ref)) +
+  labs(x = "Time after stimulation (min)", y = "NF-kB-DNA (uM)", colour = NULL) +
+  theme_bw()
+```
+
+## Single-cell predictions (Fig. 5b)
+
+Each cell is simulated with its own fitted IKK input. The paper's area under
+the nuclear RelA curve is `trapz(max(FC - 1, 0))` over the 46 imaging frames
+(Methods eq 2; MATLAB `trapz` with unit spacing).
+
+```{r cells-data}
+# Data/SingleCellTrajectories.xlsx sheet '1x6 min' (cells 1-8) and Source
+# Data sheet 5B: the authors' simulated per-cell AUC of nuclear RelA.
+cells_1x6 <- data.frame(
+  id = c(1, 2, 3, 4, 5, 6, 7, 8),
+  ikk_a1 = c(-20.73656721, 206053.3263, 75.63005902, 61.39476719, 8.697922692, 2.952589744, 98.5475106, 125363.9908),
+  ikk_b1 = c(600.6484351, 1766.709522, 1427.17477, 1459.45906, 1456.374033, 1203.612397, 1234.945754, 1917.115111),
+  ikk_c1 = c(481.5036509, 562.8427709, 478.3995649, 518.5217208, 58.5159599, 38.92230057, 415.6019783, 586.0413028),
+  ikk_a2 = c(35.8082124, 45.70200788, 41.05087765, 3.060711376, -1039819.914, 59.99661952, 62.34360733, -125264.1424),
+  ikk_b2 = c(2094.038741, 1033.261113, 1977.536227, 1201.508632, 1529.035371, 1482.541387, 1644.514573, 1917.281153),
+  ikk_c2 = c(578.9117898, 432.0312872, 684.5594, 48.60811622, 519.6234181, 505.4399441, 558.7859104, 585.8900396),
+  ikk_a3 = c(48.50229948, -205957.3128, 30.37098077, 26.98773769, 1040062.816, 27.50277488, 23.6325258, 68.76922671),
+  ikk_b3 = c(2989.297653, 1766.776059, 1040.536558, 2079.690771, 1529.008716, 2553.195868, 2634.106562, 1167.787359),
+  ikk_c3 = c(1273.277006, 562.7625794, 363.0333321, 789.3712196, 519.6588155, 1261.835903, 1132.118492, 413.1411199),
+  ikk_a4 = c(96.14268725, 36.94207238, 21.23848278, 31.44977436, 69.04479938, 40.89221255, 22.99526166, 38.262925),
+  ikk_b4 = c(1301.529632, 2754.642428, 2831.248079, 1074.805301, 2458.845278, 1089.750973, 869.2290874, 2761.947878),
+  ikk_c4 = c(739.6003847, 845.8685782, 1215.343001, 407.0334808, 1103.936306, 391.1609999, 288.2443407, 1022.090848),
+  auc_ref = c(43.0045, 30.4501, 25.4948, 13.3177, 41.8238, 20.3207, 24.2645, 34.3092)
+)
+```
+
+```{r cells}
+cell_fc <- fold_change(solve_cells(ui$D2FCSquared, select(cells_1x6, id, starts_with("ikk_"))))
+cell_auc <- cell_fc |>
+  group_by(id) |>
+  summarise(auc_sim = {
+    y <- pmax(fc - 1, 0)
+    sum((head(y, -1) + tail(y, -1)) / 2)
+  }) |>
+  left_join(select(cells_1x6, id, auc_ref), by = "id") |>
+  mutate(pct_diff = 100 * (auc_sim - auc_ref) / auc_ref)
+knitr::kable(cell_auc, digits = 3)
+stopifnot(nrow(cell_auc) == 8, all(abs(cell_auc$pct_diff) < 1))
+```
+
+# The supplementary IkBb and IkBe architectures
+
+The Source Data give no simulated trajectories for the two alternative
+architectures, only error scores (Supplementary Fig. 7c). The check here uses
+the experimental means embedded above for the three stimulated training
+conditions: the sum of squared errors at these time points must rank the four
+models in the order of the paper's rank-1 training errors (D2FC-squared 1.56,
+IkBb 2.54, IkBe 4.31, D2FC Optimized 4.59). The paper's score is computed over
+all 46 frames and all four training conditions, so only the ordering is
+compared, not the values.
+
+```{r alt}
+obs_long <- ref_s5c |> filter(model == "data") |> select(scenario, time_min, obs = ref)
+sse <- fc_all |>
+  filter(scenario %in% sel) |>
+  inner_join(obs_long, by = c("scenario", "time_min")) |>
+  group_by(model) |>
+  summarise(sse_3_training_conditions = sum((fc - obs)^2)) |>
+  mutate(paper_rank1_training_sse = c(D2FCOptimized = 4.5898, D2FCSquared = 1.5586, IkBb = 2.5411, IkBe = 4.3130)[model]) |>
+  arrange(sse_3_training_conditions)
+knitr::kable(sse, digits = 3)
+stopifnot(identical(sse$model, c("D2FCSquared", "IkBb", "IkBe", "D2FCOptimized")))
+```
+
+```{r alt-plot, fig.cap = "All four packaged models under the mean inputs of the three stimulated training conditions; crosses are the mean experimental data."}
+fc_all |>
+  filter(scenario %in% sel) |>
+  ggplot(aes(time_min, fc, colour = model)) +
+  geom_line() +
+  geom_point(
+    data = obs_long, mapping = aes(time_min, obs),
+    colour = "grey40", shape = 4, inherit.aes = FALSE
+  ) +
+  facet_wrap(~scenario) +
+  labs(x = "Time after stimulation (min)", y = "Nuclear RelA (fold change)", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Assumptions and deviations
+
+* **Code over printed equations.** Supplementary Table 1 and Methods eq 20
+  write the DNA-binding rate as `ka1d * DCoop * NPio * [N.NFkB]`; Methods
+  eq 7 and the deposited `D2FCSquared.m` use `ka1d * DCoop * NPio`, with free
+  nuclear NF-kB entering only through `DCoop`. The packaged model follows the
+  code, which is what reproduces the authors' Fig. 6a and Supplementary
+  Fig. 5c above. Eq 20 belongs to a reduced sub-model of Fig. 8c and is not
+  packaged.
+* **Printed typos.** Supplementary Table 1 prints the A20 transcript decay as
+  `c3 * [C.Competitor]` and A20 translation as `c2 * [C.A20]`; the code uses
+  `c3 * [C.tA20]` and `c2 * [C.tA20]`, which is what is packaged.
+  Supplementary Table 4 gives `ka1d` in 1/s and `kdP` / `kdNFKB` in uM/s; in
+  the code `ka1d` is a zero-order rate (uM/s) and `kdP` / `kdNFKB` are
+  concentrations (uM), which is consistent with the rate laws.
+* **Compartment volumes.** The SimBiology model declares cytoplasm and
+  nucleus capacities of 3.33 and 1, but its species are in amount units with
+  unit conversion off, so the capacities do not enter the equations; volume
+  enters only through `kv` = 3.3 on every shuttling reaction, as packaged.
+  The match to the authors' simulations above confirms this reading.
+* **Parameter names.** Names follow the authors' code except where a name
+  would clash with a library convention: `ka`, `ki`, `kp` (IKK cycle) are
+  `ka_ikk`, `ki_ikk`, `kp_ikk`; `k`, `h` (NF-kB-induced transcription) are
+  `k_tx`, `h_tx`; the shuttling constants `ki1`, `ke1`, `ki3a`, `ke3a`,
+  `ke2a` are `kin_nfkb`, `kex_nfkb`, `kin_ikba`, `kex_ikba`, `kex_ikba_nfkb`;
+  IkBe's `DelayTime` and `SlopeTimeDelay` are `delay_time` and `n_delay`.
+  The in-file comments give the original names.
+* **Fixed versus estimated.** A parameter is wrapped in `fixed()` when its
+  lower and upper particle-swarm bounds are equal (Supplementary Tables 4, 7,
+  8). In the D2FC Optimized model `f_ka1a`, `f_kd1a` (which D2FC does not
+  have) and `rs_a` (1e-12, as in the original D2FC column) are also fixed.
+  Several estimates sit on a bound (for example `kdP` = 3.1623 in
+  D2FC-squared), as printed.
+* **IkBe delay.** IkBe transcription is multiplied by a Hill function of a
+  clock state that runs only after stimulation, so the unstimulated cell has
+  no IkBe; this is the deposited code's behaviour.
+* **Fold change is computed outside the model.** The models return
+  `nfkb_nuc_total`; the fold change of Supplementary Table 2 is its ratio to
+  the value at `t_stim`, as computed in this article.
+* **Simulation tolerances.** The authors used SUNDIALS with tolerances 1e-8
+  and a 2-minute maximum step during stimulation; this article uses rxode2's
+  default solver at 1e-10 with `hmax = 120` s.
+* **Not packaged.** The emergent-property score and the elbow-plot
+  classification of single-cell fits (Methods) are analysis metrics, not
+  model components; the remaining nine of the top 10 D2FC-squared
+  parameterisations (Supplementary Table 3) can be simulated by overriding the
+  defaults.
