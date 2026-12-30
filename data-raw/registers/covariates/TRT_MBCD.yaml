@@ -1,0 +1,16 @@
+names:
+- TRT_MBCD
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary pretreatment indicator for cultured cells: 1 = the cells were
+  pretreated with the cholesterol-depleting agent methyl-beta-cyclodextrin (MbCD;
+  10 mM for 30 min in Gnanasekaran 2011), which disrupts lipid rafts; 0 = untreated
+  control cells. A property of the experimental condition, constant within a recording.'
+reference_category: 0 (untreated control cells).
+example_models: Gnanasekaran_2011_p2x3_mouse_qsp.R
+notes: Specific scope. Well-formed member of the `TRT_<treatment>` family. In Gnanasekaran
+  2011 it selects between the Control and +MbCD columns of Table 1 for the six rate
+  constants that differ (k4, n1, n2, n3, n4, d5); the other 20 are shared.
+gloss: canonical for methyl-beta-cyclodextrin cholesterol-depletion pretreatment indicator
+section: Formulation / assay / study
