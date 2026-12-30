@@ -1,0 +1,34 @@
+names:
+- TUM_JAK2_V617F_MUT
+type: binary
+scope: general
+units: (binary)
+description: 'Binary indicator of somatic *JAK2* V617F (c.1849G>T, p.Val617Phe)
+  mutation status in myeloproliferative neoplasms (primary myelofibrosis,
+  post-polycythaemia vera myelofibrosis, post-essential thrombocythaemia
+  myelofibrosis). 1 = *JAK2* V617F mutation positive (or unknown in cohorts where
+  unknown is pooled with positive, documented per model); 0 = *JAK2* V617F mutation
+  negative. Time-fixed somatic tumour/clonal genotype call.'
+reference_category: '0 (*JAK2* V617F mutation negative)'
+source_aliases:
+- alias: JAK
+  note: '`JAK_j` -- FDA NDA 202192 Pharmacometrics Review (2011), Section 3.1.2
+    Table 3 (1 = positive or unknown JAK2V617F mutation status, 0 = negative).'
+  from: bullet
+- alias: JAK2V617F
+  note: '`JAK2V617F` / `V617F Mutation` -- clinical pharmacology and pharmacometrics
+    review text and tables.'
+  from: bullet
+example_models:
+- FDA_2011_ruxolitinib_spleen.R
+notes: 'Binary somatic-mutation counterpart of the continuous allele-burden column
+  `TUM_JAK2_V617F_VAF`, in the `TUM_<GENE>_<VARIANT>_MUT` / `TUM_<GENE>_MUT`
+  somatic-tumour-genetics family (`TUM_EGFR_MUT`, `TUM_ALK_MUT`, `TUM_BRAF_MUT`,
+  `TUM_TP53_MUT`). General scope because *JAK2* V617F presence is a standard
+  stratification and efficacy predictor across myeloproliferative-neoplasm trials.
+  Distinct from germline `SNP_*` columns and from continuous `TUM_JAK2_V617F_VAF`
+  (%). When a study pools unknown status with positive (as in the NDA 202192
+  ruxolitinib spleen-volume model), document that pooling in
+  `covariateData[[TUM_JAK2_V617F_MUT]]$notes`.'
+gloss: canonical for binary somatic JAK2 V617F mutation indicator
+section: Oncology
