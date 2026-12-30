@@ -38,7 +38,8 @@ tissue or barrier in full (`v_blood`, not `vbc`) and does not number a depot
 labels, each of which must end in a readable
 unit in parentheses (`"Clearance (L/h)"`; grammar in the "Parameter label
 units" section of `data-raw/registers/parameters/_preamble.md`); covariates
-(canonical register, units,
+(a registered column, or an upper-case column that one paper alone uses and
+whose `covariateData` entry gives its description, units and type; units;
 declared aliases); in a template, any symbol read but never defined;
 compartment names; the observation variable (`Cc`); a syntactic
 dosing-vs-concentration unit cross-check; that every dose-history call

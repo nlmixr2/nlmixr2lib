@@ -17,7 +17,8 @@
 #' labels, each of which must end in a readable
 #' unit in parentheses (`"Clearance (L/h)"`; grammar in the "Parameter label
 #' units" section of `data-raw/registers/parameters/_preamble.md`); covariates
-#' (canonical register, units,
+#' (a registered column, or an upper-case column that one paper alone uses and
+#' whose `covariateData` entry gives its description, units and type; units;
 #' declared aliases); in a template, any symbol read but never defined;
 #' compartment names; the observation variable (`Cc`); a syntactic
 #' dosing-vs-concentration unit cross-check; that every dose-history call
@@ -79,60 +80,194 @@ checkModelConventions <- function(model, verbose = TRUE) {
 
 # `packageDir` is the source directory of the package whose inst/modeldb holds
 # the model, when the caller knows it; otherwise .resolveModel() finds it.
-.checkOneModel <- function(model, verbose, packageDir = NULL) {
+# The convention checks, in the order their findings are reported.
+.conventionCheckNames <- c(
+  "fileMetadata",
+  "parameterNames",
+  "parameterLabels",
+  "parameterUnits",
+  "unitSpellings",
+  "covariates",
+  "covariateReferences",
+  "templateUndeclaredSymbols",
+  "compartments",
+  "observation",
+  "units",
+  "deprecatedNames",
+  "fixedLabelAgreement",
+  "logScaleResidual",
+  "timeVaryingClearanceNames",
+  "compartmentData",
+  "fmFamily",
+  "parameterRegistration",
+  "logitBackTransform",
+  "handWrittenInverseLogit",
+  "offsetCovariateExponent",
+  "centralConcentrationName",
+  "bareStatements",
+  "doseTimingCompartments",
+  "deadStates",
+  "nestingAssertion"
+)
+
+# The checks whose verdict depends on the naming registers. They read no more
+# of a model than .modelNamingFacts() keeps, so buildModelDb() can run them
+# again when a register changes without building the model; where one of them
+# reads the equations, it reads them as parsed from the model file. Every other
+# check depends on the model file and on the checker alone. A check that starts
+# to read a register belongs here, and what it reads of the model in the facts.
+.namingCheckNames <- c(
+  "parameterNames",
+  "covariates",
+  "covariateReferences",
+  "compartments",
+  "observation",
+  "deprecatedNames",
+  "fmFamily",
+  "parameterRegistration"
+)
+
+.runConventionCheck <- function(check, ui, conv, model_name, packageDir = NULL) {
+  switch(
+    check,
+    fileMetadata = .checkFileMetadata(ui, conv),
+    parameterNames = .checkParameterNames(ui, conv),
+    parameterLabels = .checkParameterLabels(ui, conv),
+    parameterUnits = .checkParameterUnits(ui, conv),
+    unitSpellings = .checkUnitSpellings(ui, conv),
+    covariates = .checkCovariates(ui, conv, model_name),
+    covariateReferences = .checkCovariateReferences(ui, conv),
+    templateUndeclaredSymbols = .checkTemplateUndeclaredSymbols(ui, conv, model_name),
+    compartments = .checkCompartments(ui, conv),
+    observation = .checkObservation(ui, conv),
+    units = .checkUnits(ui, conv),
+    deprecatedNames = .checkDeprecatedNames(ui, conv),
+    fixedLabelAgreement = .checkFixedLabelAgreement(ui, conv),
+    logScaleResidual = .checkLogScaleResidual(ui, conv),
+    timeVaryingClearanceNames = .checkTimeVaryingClearanceNames(ui, conv),
+    compartmentData = .checkCompartmentData(ui, conv),
+    fmFamily = .checkFmFamily(ui, conv),
+    parameterRegistration = .checkParameterRegistration(ui, conv),
+    logitBackTransform = .checkLogitBackTransform(ui, conv),
+    handWrittenInverseLogit = .checkHandWrittenInverseLogit(ui, conv),
+    offsetCovariateExponent = .checkOffsetCovariateExponent(ui, conv),
+    centralConcentrationName = .checkCentralConcentrationName(ui, conv),
+    bareStatements = .checkBareStatements(ui, conv),
+    doseTimingCompartments = .checkDoseTimingCompartments(ui, conv),
+    deadStates = .checkDeadStates(ui, conv),
+    nestingAssertion = .checkNestingAssertion(ui, model_name, packageDir),
+    stop("unknown convention check: ", check, call. = FALSE)
+  )
+}
+
+# One data frame from the findings of several checks, in their order.
+.bindIssues <- function(byCheck) {
+  issues <- do.call(rbind, unname(byCheck))
+  if (is.null(issues) || nrow(issues) == 0) {
+    return(.emptyIssues())
+  }
+  issues
+}
+
+# The registers as a model reads them: the library's levels plus those its own
+# family columns give.
+.conventionsForModel <- function(conv, meta) {
+  conv$stratumLevels <- .withModelStratumLevels(conv, names(as.list(meta)$covariateData %||% list()))
+  conv
+}
+
+# The findings of every check for one model, by check, with the model's name
+# and its built ui.
+.checkOneModelParts <- function(model, packageDir = NULL) {
   # The checks walk a model's expressions recursively. A sum of several hundred
   # terms is that many calls deep, which reaches R's default nesting limit.
   oldOpts <- options(expressions = max(50000L, getOption("expressions")))
   on.exit(options(oldOpts), add = TRUE)
   resolved <- .resolveModel(model)
   ui <- resolved$ui
-  model_name <- resolved$name
-  conv <- .nlmixr2libConventions()
+  conv <- .conventionsForModel(.nlmixr2libConventions(), ui$meta)
   if (is.null(packageDir)) {
     packageDir <- resolved$packageDir
   }
-
-  checks <- list(
-    .checkFileMetadata(ui, conv),
-    .checkParameterNames(ui, conv),
-    .checkParameterLabels(ui, conv),
-    .checkParameterUnits(ui, conv),
-    .checkUnitSpellings(ui, conv),
-    .checkCovariates(ui, conv, model_name),
-    .checkCovariateReferences(ui, conv),
-    .checkTemplateUndeclaredSymbols(ui, conv, model_name),
-    .checkCompartments(ui, conv),
-    .checkObservation(ui, conv),
-    .checkUnits(ui, conv),
-    .checkDeprecatedNames(ui, conv),
-    .checkFixedLabelAgreement(ui, conv),
-    .checkLogScaleResidual(ui, conv),
-    .checkTimeVaryingClearanceNames(ui, conv),
-    .checkCompartmentData(ui, conv),
-    .checkFmFamily(ui, conv),
-    .checkParameterRegistration(ui, conv),
-    .checkLogitBackTransform(ui, conv),
-    .checkHandWrittenInverseLogit(ui, conv),
-    .checkOffsetCovariateExponent(ui, conv),
-    .checkCentralConcentrationName(ui, conv),
-    .checkBareStatements(ui, conv),
-    .checkDoseTimingCompartments(ui, conv),
-    .checkDeadStates(ui, conv),
-    .checkNestingAssertion(ui, model_name, packageDir)
+  byCheck <- lapply(
+    stats::setNames(nm = .conventionCheckNames),
+    .runConventionCheck,
+    ui = ui,
+    conv = conv,
+    model_name = resolved$name,
+    packageDir = packageDir
   )
-  issues <- do.call(rbind, checks)
-  if (is.null(issues) || nrow(issues) == 0) {
-    issues <- .emptyIssues()
-  }
+  list(ui = ui, name = resolved$name, byCheck = byCheck)
+}
+
+.checkOneModel <- function(model, verbose, packageDir = NULL) {
+  parts <- .checkOneModelParts(model, packageDir)
+  issues <- .bindIssues(parts$byCheck)
   issues <- data.frame(
-    model = rep(model_name, nrow(issues)),
+    model = rep(parts$name, nrow(issues)),
     issues,
     stringsAsFactors = FALSE
   )
   if (verbose) {
-    .printReport(model_name, issues)
+    .printReport(parts$name, issues)
   }
   issues
+}
+
+# Bumped when .modelNamingFacts() keeps something different, so that facts
+# cached by an earlier version are not read as if they were complete.
+.namingFactsVersion <- 3L
+
+# The metadata fields the naming checks read. The rest of a model's metadata
+# (description, reference, population, ...) is long text they never look at.
+.namingMetaFields <- c("covariateData", "covariatesDataExcluded", "depends")
+
+# What rxode2 worked out about a model that the naming checks (.namingCheckNames)
+# read: its parameter table, endpoints, covariates and states, and the metadata
+# fields above as rxode2 evaluated them. A plain list the checks accept in place
+# of the ui, small enough to cache for every model, which is the point: a
+# register edit is then checked against the whole library without building one
+# model. The equations are not kept: they are in the model file, and
+# .modelFileEquations() reads them from it.
+.modelNamingFacts <- function(ui, model_name) {
+  meta <- as.list(ui$meta)
+  structure(
+    list(
+      version = .namingFactsVersion,
+      modelName = model_name,
+      iniDf = ui$iniDf,
+      meta = meta[names(meta) %in% .namingMetaFields | startsWith(names(meta), "paper_specific_")],
+      predDf = ui$predDf,
+      covariates = ui$covariates,
+      props = list(cmt = ui$props$cmt)
+    ),
+    class = "nlmixr2libNamingFacts"
+  )
+}
+
+# The statements of a model file's model() block, parsed as R. This is what the
+# checks that read equations use when they have a model's facts and not its ui.
+.modelFileEquations <- function(file) {
+  block <- .modelFileBlock(parse(file, keep.source = FALSE), "model")
+  if (is.null(block)) {
+    return(list())
+  }
+  as.list(block)[-1L]
+}
+
+# The findings of the naming checks for a model known by its facts and its
+# file. `conv` is passed in so that a caller checking many models reads the
+# registers once.
+.namingIssuesFromFacts <- function(facts, file, conv = .nlmixr2libConventions()) {
+  facts$lstExpr <- .modelFileEquations(file)
+  conv <- .conventionsForModel(conv, facts$meta)
+  .bindIssues(lapply(
+    .namingCheckNames,
+    .runConventionCheck,
+    ui = facts,
+    conv = conv,
+    model_name = facts$modelName
+  ))
 }
 
 .resolveModel <- function(model) {
@@ -1032,19 +1167,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
           )
         }
       } else if (!.covariateMatchesPlaceholder(nm, conv)) {
-        issues <- rbind(
-          issues,
-          .issue(
-            "covariates",
-            "warning",
-            nm,
-            sprintf("Covariate '%s' is not in the canonical register.", nm),
-            paste(
-              "Rename to a canonical name (see `data-raw/registers/covariates/`)",
-              "or register a new canonical entry."
-            )
-          )
-        )
+        issues <- rbind(issues, .unregisteredCovariateIssues(nm, covData[[nm]], model_name))
       }
     }
     # Scope check: a canonical covariate marked `scope: specific` is only
@@ -1183,6 +1306,125 @@ checkModelConventions <- function(model, verbose = TRUE) {
   }
 
   issues
+}
+
+# The paper a model belongs to: `Author_Year` of its name, or the name itself
+# for a model that is not named for a paper.
+.paperOfModel <- function(model) {
+  ay <- .modelFileAuthorYear(model)
+  if (is.null(ay)) model else paste(ay, collapse = "_")
+}
+
+# The right-hand side of `target <- ...` at the top level of the model function
+# assigned in `exprs` (one element of .parseModelFiles()), or NULL.
+.modelFileAssignment <- function(exprs, target) {
+  for (e in exprs) {
+    fn <- if (is.call(e) && length(e) == 3L) e[[3L]]
+    if (is.call(fn) && identical(fn[[1L]], as.name("function")) && is.call(fn[[3L]])) {
+      for (st in as.list(fn[[3L]])) {
+        assigns <- is.call(st) && length(st) == 3L && is.name(st[[1L]]) && as.character(st[[1L]]) %in% c("<-", "=")
+        if (assigns && identical(st[[2L]], as.name(target))) {
+          return(st[[3L]])
+        }
+      }
+    }
+  }
+  NULL
+}
+
+# The covariate columns each model declares, read from the source: column ->
+# the models whose `covariateData <- list(...)` names it. A model that builds
+# covariateData with code contributes nothing, so this under-counts and never
+# over-counts.
+.covariateUsageFromSource <- function(exprs) {
+  usage <- list()
+  for (m in names(exprs)) {
+    rhs <- .modelFileAssignment(exprs[[m]], "covariateData")
+    if (is.call(rhs) && identical(rhs[[1L]], as.name("list"))) {
+      for (nm in setdiff(names(rhs), "")) {
+        usage[[nm]] <- c(usage[[nm]], m)
+      }
+    }
+  }
+  usage
+}
+
+# .covariateUsageFromSource() of the library's own model files. Parsing ten
+# thousand model files takes about seven seconds, so the result is kept for the
+# session: every covariate of every model checked afterwards is a lookup.
+# buildModelDb() refreshes it once at the start of a build and hands it to its
+# workers.
+.covariateUsage <- function(force = FALSE) {
+  if (force || is.null(.covariateRegisterCache$covariateUsage)) {
+    root <- system.file("modeldb", package = "nlmixr2lib")
+    .covariateRegisterCache$covariateUsage <- if (nzchar(root)) {
+      .covariateUsageFromSource(.parseModelFiles(root))
+    } else {
+      list()
+    }
+  }
+  .covariateRegisterCache$covariateUsage
+}
+
+# What is wrong with a covariate column that has no register entry, if
+# anything. One paper's column needs no entry: its `covariateData` entry is its
+# definition. It needs one when another paper uses the name, because the two
+# must then mean the same thing by it. Short of that, the name must be an
+# upper-case identifier and the model's own entry must be a definition
+# (description, units and type).
+.unregisteredCovariateIssues <- function(nm, entry, model_name, usage = NULL) {
+  if (!grepl("^[A-Z][A-Z0-9_]*$", nm)) {
+    return(.issue(
+      "covariates",
+      "warning",
+      nm,
+      sprintf("Covariate '%s' has no register entry and is not an upper-case column name.", nm),
+      "Rename it to an UPPER_SNAKE_CASE column name, or to a registered name (`data-raw/registers/covariates/`)."
+    ))
+  }
+  fields <- c("description", "units", "type")
+  # An old-style entry is a bare string, which defines none of them.
+  present <- vapply(
+    fields,
+    function(f) is.list(entry) && is.character(entry[[f]]) && any(nzchar(entry[[f]])),
+    logical(1)
+  )
+  if (!all(present)) {
+    return(.issue(
+      "covariates",
+      "warning",
+      nm,
+      sprintf(
+        "Covariate '%s' has no register entry, so its covariateData entry is its only definition, and that lacks %s.",
+        nm,
+        paste0("`", fields[!present], "`", collapse = ", ")
+      ),
+      "Complete the covariateData entry, or use a registered name (`data-raw/registers/covariates/`)."
+    ))
+  }
+  if (is.null(usage)) {
+    usage <- .covariateUsage()
+  }
+  others <- setdiff(usage[[nm]] %||% character(), model_name)
+  others <- others[vapply(others, .paperOfModel, character(1)) != .paperOfModel(model_name)]
+  if (length(others)) {
+    return(.issue(
+      "covariates",
+      "warning",
+      nm,
+      sprintf(
+        "Covariate '%s' has no register entry and %d model(s) of another paper use the name (%s).",
+        nm,
+        length(others),
+        paste(utils::head(others, 3L), collapse = ", ")
+      ),
+      paste(
+        "A name two papers share needs one definition: register it in",
+        "`data-raw/registers/covariates/`, or rename this column if it means something else."
+      )
+    ))
+  }
+  .emptyIssues()
 }
 
 # A template (reference "nlmixr2lib template") is self-contained: every
@@ -4063,6 +4305,17 @@ checkModelConventions <- function(model, verbose = TRUE) {
 
 # The directory of the internal articles of the package source tree `packageDir`,
 # or NULL when it has none.
+# Where the article a model's `vignette` field names may be, relative to the
+# package root: these are the only files .checkNestingAssertion() reads besides
+# the model. None when the model names no article.
+.nestingArticleCandidates <- function(vignette) {
+  named <- is.character(vignette) && length(vignette) == 1L && !is.na(vignette) && nzchar(vignette)
+  if (!named) {
+    return(character())
+  }
+  file.path(c("vignettes/articles", "vignettes"), paste0(vignette, ".Rmd"))
+}
+
 .nestingArticleDir <- function(packageDir) {
   dir <- file.path(packageDir, "vignettes", "articles")
   if (dir.exists(dir)) dir else NULL
@@ -4174,12 +4427,9 @@ checkModelConventions <- function(model, verbose = TRUE) {
     ))
   }
   vignette <- ui$meta$vignette
-  has_vignette <- is.character(vignette) && length(vignette) == 1L && !is.na(vignette) && nzchar(vignette)
-  article <- NA_character_
-  if (has_vignette) {
-    candidates <- file.path(c(articleDir, dirname(articleDir)), paste0(vignette, ".Rmd"))
-    article <- candidates[file.exists(candidates)][1L]
-  }
+  candidates <- file.path(packageDir, .nestingArticleCandidates(vignette))
+  has_vignette <- length(candidates) > 0L
+  article <- candidates[file.exists(candidates)][1L]
   suggestion <- paste(
     "In the model's article, call",
     "`nlmixr2lib:::assertDrawsPerLevel(sim, eta = \"<eta>\", by = \"<G>\")` on the",

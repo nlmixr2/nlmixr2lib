@@ -68,41 +68,63 @@ test_that(".modeldbCacheWrite leaves only the cache behind, whether or not it su
   pkgDir
 }
 
-test_that(".modeldbGlobalSig has expected structure and reacts to build edits", {
+test_that(".modeldbGlobalSig covers the row-extraction code and nothing else of the build", {
   pkgDir <- .modeldbCacheSigFixture()
   on.exit(unlink(pkgDir, recursive = TRUE), add = TRUE)
 
   sig <- nlmixr2lib:::.modeldbGlobalSig(pkgDir)
   expect_named(
     sig,
-    c(
-      "cacheVersion",
-      "rVersion",
-      "nlmixr2",
-      "nlmixr2est",
-      "rxode2",
-      "modeldbRhash"
-    ),
+    c("cacheVersion", "rVersion", "nlmixr2", "nlmixr2est", "rxode2", "rowCodeHash"),
     ignore.order = TRUE
   )
-  expect_identical(sig$cacheVersion, 4L)
+  expect_identical(sig$cacheVersion, 5L)
   expect_identical(sig$rVersion, R.version.string)
-  expect_equal(nchar(sig$modeldbRhash), 32L)
+  expect_equal(nchar(sig$rowCodeHash), 32L)
   expect_identical(nlmixr2lib:::.modeldbGlobalSig(pkgDir), sig)
 
-  writeLines("different", file.path(pkgDir, "R/modeldb.R"))
-  sig2 <- nlmixr2lib:::.modeldbGlobalSig(pkgDir)
-  expect_false(identical(sig$modeldbRhash, sig2$modeldbRhash))
-
-  # The checker and the registers are deliberately NOT in the global signature:
-  # they change a verdict, not a row, so a register edit must not throw away
-  # every cached row. They live in the per-entry convention signature instead.
-  expect_false(any(c("checkerHash", "registerHash") %in% names(sig)))
-  for (f in c("R/checkModelConventions.R", "R/conventions.R", "data/bRegister.rda")) {
-    before <- nlmixr2lib:::.modeldbGlobalSig(pkgDir)
+  # The checker, the registers and the rest of the build code are deliberately
+  # NOT in the global signature: none of them changes a cached row or its
+  # facts. The checker and the registers live in the per-entry convention
+  # signature instead.
+  expect_false(any(c("checkerHash", "registerHash", "modeldbRhash") %in% names(sig)))
+  for (f in c("R/modeldb.R", "R/checkModelConventions.R", "R/conventions.R", "data/bRegister.rda")) {
     cat("edit\n", file = file.path(pkgDir, f), append = TRUE)
-    expect_identical(nlmixr2lib:::.modeldbGlobalSig(pkgDir), before, info = f)
+    expect_identical(nlmixr2lib:::.modeldbGlobalSig(pkgDir), sig, info = f)
   }
+
+  # A change to a function that decides what an entry holds does change it.
+  expect_true(all(
+    c(".modeldbFileRow", ".modelNamingFacts", ".parseModelLabel") %in% nlmixr2lib:::.modeldbRowFunctions
+  ))
+  testthat::local_mocked_bindings(.parseModelLabel = function(filename) "changed", .package = "nlmixr2lib")
+  expect_false(identical(nlmixr2lib:::.modeldbGlobalSig(pkgDir)$rowCodeHash, sig$rowCodeHash))
+})
+
+test_that("each global signature has its own cache file, and retired ones are pruned", {
+  shared <- tempfile("modeldb-shared-")
+  withr::local_envvar(NLMIXR2LIB_MODELDB_CACHE_DIR = shared)
+  sigA <- list(cacheVersion = 5L, rxode2 = "5.1.8")
+  sigB <- list(cacheVersion = 5L, rxode2 = "5.1.9")
+  pathA <- nlmixr2lib:::.modeldbCachePath("pkgdir", sigA)
+  pathB <- nlmixr2lib:::.modeldbCachePath("pkgdir", sigB)
+  expect_match(basename(pathA), "^modeldb-cache-[0-9a-f]{12}[.]rds$")
+  expect_false(identical(pathA, pathB))
+  expect_identical(nlmixr2lib:::.modeldbCachePath("pkgdir", sigA), pathA)
+  expect_identical(dirname(pathA), shared)
+
+  # Seven caches, written a second apart in name order; the newest six stay,
+  # counting the one in use.
+  files <- file.path(shared, sprintf("modeldb-cache-%012x.rds", 1:7))
+  for (i in seq_along(files)) {
+    writeLines("cache", files[[i]])
+    Sys.setFileTime(files[[i]], as.POSIXct("2026-01-01", tz = "UTC") + i)
+  }
+  writeLines("not a cache", file.path(shared, "notes.txt"))
+  removed <- nlmixr2lib:::.modeldbCachePrune(files[[7]], keep = 6L)
+  expect_identical(basename(removed), basename(files[[1]]))
+  expect_identical(sort(list.files(shared)), sort(c(basename(files[2:7]), "notes.txt")))
+  expect_identical(nlmixr2lib:::.modeldbCachePrune(files[[7]], keep = 6L), character())
 })
 
 test_that(".modeldbConventionSig covers every checker file and register", {
@@ -313,13 +335,160 @@ test_that(".addDirToModelDbCached reuses a stale convention verdict unless a rec
   expect_identical(warm$entries[["PK_1cmt.R"]]$conventionSig, sigA)
   expect_equal(warm$modeldb, cold$modeldb)
 
-  # The consolidation merge asks for the full re-check, and then it happens.
+  # The consolidation merge asks for the full re-check. Only a register changed,
+  # and only the naming checks read the registers, so they are re-run from the
+  # cached facts and the model is not built again.
   withr::local_envvar(NLMIXR2LIB_MODELDB_RECHECK_ALL = "1")
-  recheck <- nlmixr2lib:::.addDirToModelDbCached(
-    fixtureDir,
-    entries = cold$entries,
-    conventionSig = sigB
+  expect_message(
+    recheck <- nlmixr2lib:::.addDirToModelDbCached(fixtureDir, entries = cold$entries, conventionSig = sigB),
+    "re-checked the names of 1 cached model(s) against the registers without building them; 0 with an error",
+    fixed = TRUE
   )
-  expect_equal(.cacheSpy$count, 2L)
+  expect_equal(.cacheSpy$count, 1L)
   expect_identical(recheck$entries[["PK_1cmt.R"]]$conventionSig, sigB)
+  expect_equal(recheck$modeldb, cold$modeldb)
+
+  # A change to the checker can change any verdict, so the full re-check builds.
+  sigC <- list(checkerHash = c(checker = "b"), registerHash = c(reg = "1"))
+  rebuilt <- nlmixr2lib:::.addDirToModelDbCached(fixtureDir, entries = cold$entries, conventionSig = sigC)
+  expect_equal(.cacheSpy$count, 2L)
+  expect_identical(rebuilt$entries[["PK_1cmt.R"]]$conventionSig, sigC)
+
+  # Asked only for the names, a checker change re-runs the naming checks from
+  # the facts and builds nothing.
+  withr::local_envvar(NLMIXR2LIB_MODELDB_RECHECK_ALL = NA, NLMIXR2LIB_MODELDB_RECHECK_NAMES = "1")
+  namesOnly <- nlmixr2lib:::.addDirToModelDbCached(fixtureDir, entries = cold$entries, conventionSig = sigC)
+  expect_equal(.cacheSpy$count, 2L)
+  expect_identical(namesOnly$entries[["PK_1cmt.R"]]$conventionSig, sigC)
+})
+
+test_that("what a cached model needs depends on what changed and what was asked for", {
+  action <- nlmixr2lib:::.modeldbCachedAction
+  facts <- list(version = nlmixr2lib:::.namingFactsVersion)
+  sigA <- list(checkerHash = c(checker = "a"), registerHash = c(reg = "1"))
+  register <- list(checkerHash = c(checker = "a"), registerHash = c(reg = "2"))
+  checker <- list(checkerHash = c(checker = "b"), registerHash = c(reg = "1"))
+  cached <- list(conventionSig = sigA, facts = facts)
+  # Current, or stale and nothing asked for.
+  expect_identical(action(cached, sigA, recheckAll = TRUE, recheckNames = TRUE), "use")
+  expect_identical(action(cached, register, recheckAll = FALSE, recheckNames = FALSE), "use")
+  expect_identical(action(cached, checker, recheckAll = FALSE, recheckNames = FALSE), "use")
+  # A register edit never needs a build.
+  expect_identical(action(cached, register, recheckAll = TRUE, recheckNames = FALSE), "names")
+  expect_identical(action(cached, register, recheckAll = FALSE, recheckNames = TRUE), "names")
+  # A checker edit does, unless only the names were asked for.
+  expect_identical(action(cached, checker, recheckAll = TRUE, recheckNames = FALSE), "build")
+  expect_identical(action(cached, checker, recheckAll = TRUE, recheckNames = TRUE), "build")
+  expect_identical(action(cached, checker, recheckAll = FALSE, recheckNames = TRUE), "names")
+  # An entry with no facts, or facts of another shape, cannot be re-checked
+  # without the model.
+  old <- list(conventionSig = sigA)
+  expect_identical(action(old, register, recheckAll = TRUE, recheckNames = FALSE), "build")
+  expect_identical(action(old, register, recheckAll = FALSE, recheckNames = TRUE), "use")
+  stale <- list(conventionSig = sigA, facts = list(version = -1L))
+  expect_identical(action(stale, register, recheckAll = TRUE, recheckNames = FALSE), "build")
+})
+
+test_that("a naming error found from cached facts stops the build and drops the entry", {
+  skip_if_not_installed("nlmixr2est")
+  fixtureDir <- tempfile("modeldb-fixture")
+  dir.create(fixtureDir, recursive = TRUE)
+  on.exit(unlink(fixtureDir, recursive = TRUE), add = TRUE)
+  srcFile <- system.file("modeldb/PK_1cmt.R", package = "nlmixr2lib")
+  if (!nzchar(srcFile)) {
+    skip("PK_1cmt fixture not installed")
+  }
+  file.copy(srcFile, file.path(fixtureDir, "PK_1cmt.R"))
+  sigA <- list(checkerHash = c(checker = "a"), registerHash = c(reg = "1"))
+  sigB <- list(checkerHash = c(checker = "a"), registerHash = c(reg = "2"))
+  withr::local_envvar(NLMIXR2LIB_MODELDB_RECHECK_ALL = NA, NLMIXR2LIB_MODELDB_RECHECK_NAMES = NA)
+  cold <- nlmixr2lib:::.addDirToModelDbCached(fixtureDir, entries = list(), conventionSig = sigA)
+  facts <- cold$entries[["PK_1cmt.R"]]$facts
+  expect_s3_class(facts, "nlmixr2libNamingFacts")
+  expect_identical(facts$modelName, "PK_1cmt")
+  # What rxode2 worked out is cached; the equations and the long text are not.
+  expect_named(
+    facts,
+    c("version", "modelName", "iniDf", "meta", "predDf", "covariates", "props"),
+    ignore.order = TRUE
+  )
+  expect_false(any(c("description", "reference") %in% names(facts$meta)))
+  expect_identical(nrow(nlmixr2lib:::.namingIssuesFromFacts(facts, file.path(fixtureDir, "PK_1cmt.R"))), 0L)
+
+  # As if a register edit had retired the name this model's parameter uses.
+  entries <- cold$entries
+  entries[["PK_1cmt.R"]]$facts$iniDf$name[entries[["PK_1cmt.R"]]$facts$iniDf$name == "lcl"] <- "lzznotaregisteredname"
+  nlmixr2lib:::.conventionErrorsReset()
+  on.exit(nlmixr2lib:::.conventionErrorsReset(), add = TRUE)
+  withr::local_envvar(NLMIXR2LIB_MODELDB_RECHECK_ALL = "1")
+  expect_message(
+    res <- nlmixr2lib:::.addDirToModelDbCached(fixtureDir, entries = entries, conventionSig = sigB),
+    "1 with an error",
+    fixed = TRUE
+  )
+  errors <- get(".conventionErrorEnv", envir = asNamespace("nlmixr2lib"))$byModel
+  expect_named(errors, "PK_1cmt")
+  expect_true("lzznotaregisteredname" %in% errors$PK_1cmt$name)
+  expect_true(all(errors$PK_1cmt$severity == "error"))
+  expect_false("PK_1cmt.R" %in% names(res$entries))
+  expect_error(nlmixr2lib:::.conventionErrorsStopIfAny(), "convention error(s) in 1 model(s)", fixed = TRUE)
+})
+
+test_that("the facts hold what the naming checks read, and no check is unlisted", {
+  expect_true(all(nlmixr2lib:::.namingCheckNames %in% nlmixr2lib:::.conventionCheckNames))
+  expect_identical(anyDuplicated(nlmixr2lib:::.conventionCheckNames), 0L)
+  for (ck in nlmixr2lib:::.conventionCheckNames) {
+    expect_false(
+      identical(
+        tryCatch(nlmixr2lib:::.runConventionCheck(ck, NULL, NULL, "m"), error = conditionMessage),
+        paste("unknown convention check:", ck)
+      ),
+      info = ck
+    )
+  }
+  expect_error(nlmixr2lib:::.runConventionCheck("noSuchCheck", NULL, NULL, "m"), "unknown convention check")
+  # That the two answers agree is asserted for every model of the library by
+  # the convention shards (helper-conventionShard.R); here, for one model whose
+  # covariate reference is read from its equations.
+  skip_on_cran()
+  skip_if_not_installed("nlmixr2est")
+  withRef <- function() {
+    description <- "A"
+    reference <- "R"
+    units <- list(time = "day", dosing = "mg", concentration = "mg/L")
+    covariateData <- list(WT = list(description = "Body weight", units = "kg", type = "continuous"))
+    ini({
+      lcl <- 1; label("Clearance (L/day)")
+      lvc <- 1; label("Volume (L)")
+      cov_wt_cl <- 0.75; label("Exponent of body weight on clearance (unitless)")
+      propSd <- 0.1; label("Proportional error (fraction)")
+    })
+    model({
+      cl <- exp(lcl) * (WT / 70)^cov_wt_cl
+      vc <- exp(lvc)
+      kel <- cl / vc
+      d/dt(central) <- -kel * central
+      Cc <- central / vc
+      Cc ~ prop(propSd)
+    })
+  }
+  parts <- suppressWarnings(nlmixr2lib:::.checkOneModelParts(withRef))
+  facts <- nlmixr2lib:::.modelNamingFacts(parts$ui, parts$name)
+  file <- withr::local_tempfile(fileext = ".R")
+  writeLines(c("withRef <-", deparse(withRef)), file)
+  expect_identical(
+    suppressWarnings(nlmixr2lib:::.namingIssuesFromFacts(facts, file)),
+    nlmixr2lib:::.bindIssues(parts$byCheck[nlmixr2lib:::.namingCheckNames])
+  )
+  # The equations parsed from the file are the model block rxode2 holds, and the
+  # covariate reference read from them is the one read from the built model.
+  expect_identical(unname(nlmixr2lib:::.modelFileEquations(file)), unname(as.list(parts$ui$lstExpr)))
+  facts$lstExpr <- nlmixr2lib:::.modelFileEquations(file)
+  expect_identical(
+    nlmixr2lib:::.covRefFromUi(facts, "WT"),
+    nlmixr2lib:::.covRefFromUi(parts$ui, "WT")
+  )
+  # A file with no model block has no equations.
+  writeLines("x <- function() 1", file)
+  expect_identical(nlmixr2lib:::.modelFileEquations(file), list())
 })

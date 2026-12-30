@@ -4540,3 +4540,156 @@ test_that("the log-scale wording is matched, and its negations are not", {
     rep(FALSE, 4)
   )
 })
+
+# Covariates with no register entry --------------------------------------------
+#
+# One paper's column needs no register entry: its covariateData entry is its
+# definition. These pin what still makes such a column a finding.
+
+test_that("a single-paper covariate with a complete covariateData entry is not a finding", {
+  entry <- list(description = "Assay batch", units = "(binary)", type = "binary")
+  usage <- list(ASSAY_BATCH2 = c("Smith_2020_drug", "Smith_2020_drug_pd"))
+  res <- nlmixr2lib:::.unregisteredCovariateIssues("ASSAY_BATCH2", entry, "Smith_2020_drug", usage)
+  expect_identical(nrow(res), 0L)
+  # A model the library does not hold yet has no usage at all.
+  res <- nlmixr2lib:::.unregisteredCovariateIssues("ASSAY_BATCH2", entry, "Smith_2020_drug", list())
+  expect_identical(nrow(res), 0L)
+})
+
+test_that("an unregistered covariate that another paper uses must be registered", {
+  entry <- list(description = "Assay batch", units = "(binary)", type = "binary")
+  usage <- list(ASSAY_BATCH2 = c("Smith_2020_drug", "Jones_2021_other"))
+  res <- nlmixr2lib:::.unregisteredCovariateIssues("ASSAY_BATCH2", entry, "Smith_2020_drug", usage)
+  expect_identical(res$severity, "warning")
+  expect_identical(res$category, "covariates")
+  expect_match(res$message, "1 model(s) of another paper use the name (Jones_2021_other)", fixed = TRUE)
+  # A model function that is not in the library is another paper to everyone.
+  res <- nlmixr2lib:::.unregisteredCovariateIssues("ASSAY_BATCH2", entry, "<function>", usage)
+  expect_match(res$message, "2 model(s) of another paper", fixed = TRUE)
+})
+
+test_that("an unregistered covariate must be upper case and defined by its covariateData entry", {
+  entry <- list(description = "Assay batch", units = "(binary)", type = "binary")
+  res <- nlmixr2lib:::.unregisteredCovariateIssues("assayBatch", entry, "Smith_2020_drug", list())
+  expect_match(res$message, "is not an upper-case column name", fixed = TRUE)
+  res <- nlmixr2lib:::.unregisteredCovariateIssues(
+    "ASSAY_BATCH2",
+    list(description = "Assay batch", units = ""),
+    "Smith_2020_drug",
+    list()
+  )
+  expect_match(res$message, "lacks `units`, `type`", fixed = TRUE)
+  res <- nlmixr2lib:::.unregisteredCovariateIssues("ASSAY_BATCH2", "Assay batch", "Smith_2020_drug", list())
+  expect_match(res$message, "lacks `description`, `units`, `type`", fixed = TRUE)
+})
+
+test_that("covariate usage is read from literal covariateData lists only", {
+  exprs <- list(
+    Smith_2020_drug = parse(
+      text = c(
+        "Smith_2020_drug <- function() {",
+        "  covariateData <- list(WT = list(description = 'w'), ASSAY_BATCH2 = list(description = 'b'))",
+        "  ini({lcl <- 1})",
+        "  model({cl <- exp(lcl) * WT})",
+        "}"
+      ),
+      keep.source = FALSE
+    ),
+    Jones_2021_other = parse(
+      text = c(
+        "Jones_2021_other <- function() {",
+        "  covariateData <- stats::setNames(lapply(1:2, list), c('WT', 'AGE'))",
+        "  ini({lcl <- 1})",
+        "  model({cl <- exp(lcl) * WT})",
+        "}"
+      ),
+      keep.source = FALSE
+    ),
+    Lee_2022_third = parse(
+      text = c("Lee_2022_third <- function() {", "  covariateData <- list(WT = list(description = 'w'))", "}"),
+      keep.source = FALSE
+    )
+  )
+  expect_identical(
+    nlmixr2lib:::.covariateUsageFromSource(exprs),
+    list(WT = c("Smith_2020_drug", "Lee_2022_third"), ASSAY_BATCH2 = "Smith_2020_drug")
+  )
+  expect_identical(nlmixr2lib:::.paperOfModel("Smith_2020_drug_pd"), "Smith_2020")
+  expect_identical(nlmixr2lib:::.paperOfModel("Smith_2020b_drug"), "Smith_2020b")
+  expect_identical(nlmixr2lib:::.paperOfModel("PK_1cmt"), "PK_1cmt")
+})
+
+test_that("the library's covariate usage is parsed once per session, not once per name", {
+  cache <- get(".covariateRegisterCache", envir = asNamespace("nlmixr2lib"))
+  before <- cache$covariateUsage
+  withr::defer(assign("covariateUsage", before, envir = cache))
+  parses <- new.env(parent = emptyenv())
+  parses$n <- 0L
+  testthat::local_mocked_bindings(
+    .parseModelFiles = function(root) {
+      parses$n <- parses$n + 1L
+      list()
+    },
+    .package = "nlmixr2lib"
+  )
+  cache$covariateUsage <- NULL
+  entry <- list(description = "Assay batch", units = "(binary)", type = "binary")
+  for (nm in c("ASSAY_BATCH2", "ASSAY_BATCH3", "ASSAY_BATCH4")) {
+    nlmixr2lib:::.unregisteredCovariateIssues(nm, entry, "Smith_2020_drug")
+  }
+  expect_identical(parses$n, 1L)
+  # A finding that needs no other model is settled without reading the library.
+  cache$covariateUsage <- NULL
+  parses$n <- 0L
+  nlmixr2lib:::.unregisteredCovariateIssues("assayBatch", entry, "Smith_2020_drug")
+  nlmixr2lib:::.unregisteredCovariateIssues("ASSAY_BATCH2", list(description = "x"), "Smith_2020_drug")
+  expect_identical(parses$n, 0L)
+  # buildModelDb() hands its workers what the parent read.
+  nlmixr2lib:::.modeldbSeedRegisters(c(
+    nlmixr2lib:::.modeldbRegisterSnapshot()[c("canonical", "parameters", "compartments")],
+    list(covariateUsage = list(ASSAY_BATCH2 = "Jones_2021_other"))
+  ))
+  parses$n <- 0L
+  res <- nlmixr2lib:::.unregisteredCovariateIssues("ASSAY_BATCH2", entry, "Smith_2020_drug")
+  expect_identical(parses$n, 0L)
+  expect_match(res$message, "Jones_2021_other", fixed = TRUE)
+})
+
+test_that("a model's own family column gives its stratum level; a registered meaning wins", {
+  conv <- nlmixr2lib:::.nlmixr2libConventions()
+  taken <- names(conv$stratumLevels)[[1L]]
+  with <- nlmixr2lib:::.withModelStratumLevels(conv, c("TUMTP_ZZONLYHERE", paste0("TUMTP_", toupper(taken)), "WT"))
+  expect_identical(with[["zzonlyhere"]], "tumour")
+  expect_identical(with[[taken]], conv$stratumLevels[[taken]])
+  expect_identical(length(with), length(conv$stratumLevels) + 1L)
+  # A model with no covariateData has no names at all.
+  expect_identical(nlmixr2lib:::.withModelStratumLevels(conv, NULL), conv$stratumLevels)
+})
+
+test_that("checkModelConventions() accepts a covariate only this model uses", {
+  skip_on_cran()
+  one <- function() {
+    description <- "A"
+    reference <- "R"
+    units <- list(time = "day", dosing = "mg", concentration = "mg/L")
+    covariateData <- list(
+      ZZ_ONLY_THIS_MODEL = list(description = "A flag no other model has", units = "(binary)", type = "binary")
+    )
+    ini({
+      lcl <- 1; label("Clearance (L/day)")
+      lvc <- 1; label("Volume (L)")
+      cov_zz_only_this_model_cl <- 0.1; label("Effect of the flag on clearance (unitless)")
+      propSd <- 0.1; label("Proportional error (fraction)")
+    })
+    model({
+      cl <- exp(lcl + cov_zz_only_this_model_cl * ZZ_ONLY_THIS_MODEL)
+      vc <- exp(lvc)
+      kel <- cl / vc
+      d/dt(central) <- -kel * central
+      Cc <- central / vc
+      Cc ~ prop(propSd)
+    })
+  }
+  res <- suppressWarnings(checkModelConventions(one, verbose = FALSE))
+  expect_identical(nrow(res[res$category == "covariates" & res$name == "ZZ_ONLY_THIS_MODEL", ]), 0L)
+})

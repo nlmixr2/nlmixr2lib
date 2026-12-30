@@ -1224,14 +1224,7 @@
 # be a name suffix and is dropped, as is one that is already a metabolite
 # suffix or CL component.
 .stratumLevels <- function(paramEntries, covariateNames, conv) {
-  derived <- character()
-  for (strat in names(conv$stratumCovariateFamilies)) {
-    pre <- conv$stratumCovariateFamilies[[strat]]
-    hits <- covariateNames[startsWith(covariateNames, pre)]
-    toks <- tolower(substring(hits, nchar(pre) + 1L))
-    toks <- toks[grepl("^[a-z][a-z0-9_]*$", toks)]
-    derived <- c(derived, stats::setNames(rep(strat, length(toks)), toks))
-  }
+  derived <- .derivedStratumLevels(covariateNames, conv)
   explicit <- character()
   for (e in paramEntries) {
     if (identical(e$type, "stratum-level")) {
@@ -1243,6 +1236,31 @@
   taken <- c(names(explicit), conv$registeredMetabolites, conv$clComponents)
   derived <- derived[!duplicated(names(derived)) & !(names(derived) %in% taken)]
   c(explicit, derived)
+}
+
+# Level tokens the family columns among `covariateNames` give: `TUMTP_NPC` is
+# the level `npc` of the stratifier `tumour`.
+.derivedStratumLevels <- function(covariateNames, conv) {
+  derived <- character()
+  for (strat in names(conv$stratumCovariateFamilies)) {
+    pre <- conv$stratumCovariateFamilies[[strat]]
+    hits <- covariateNames[startsWith(covariateNames, pre)]
+    toks <- tolower(substring(hits, nchar(pre) + 1L))
+    toks <- toks[grepl("^[a-z][a-z0-9_]*$", toks)]
+    derived <- c(derived, stats::setNames(rep(strat, length(toks)), toks))
+  }
+  derived
+}
+
+# The registered levels plus those of a model's own family columns. A column
+# one paper uses has no register entry, so its level is known only from the
+# model that declares it; a registered meaning of the same token wins.
+.withModelStratumLevels <- function(conv, covariateNames) {
+  # `names()` of a model with no covariateData is NULL.
+  own <- .derivedStratumLevels(as.character(covariateNames), conv)
+  taken <- c(names(conv$stratumLevels), conv$registeredMetabolites, conv$clComponents)
+  own <- own[!duplicated(names(own)) & !(names(own) %in% taken)]
+  c(conv$stratumLevels, own)
 }
 
 # Stratifier of a level token, or NA when the token is not a registered level.

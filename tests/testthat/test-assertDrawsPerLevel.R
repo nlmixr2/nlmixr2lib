@@ -624,7 +624,16 @@ test_that("a model file of a source tree is checked against that tree's articles
     res <- suppressWarnings(suppressMessages(.modeldbFileRow(dir, "Fixture_occ_model.R")))
     n <- if (is.null(res$errors)) 0L else sum(res$errors$category == "nesting_assertion")
     expect_equal(n, case$n)
-    expect_true(res$volatile)
+    # The article the verdict depended on is recorded with its hash, and the
+    # place it was not found as absent.
+    article <- file.path(case$pkg, "vignettes", "articles", "Fixture_article.Rmd")
+    expect_identical(
+      res$articles,
+      c(
+        "vignettes/articles/Fixture_article.Rmd" = unname(tools::md5sum(article)),
+        "vignettes/Fixture_article.Rmd" = NA_character_
+      )
+    )
   }
 })
 
@@ -745,16 +754,75 @@ test_that("the library's below-subject models have their draws asserted, and los
   }
 })
 
-test_that("a model with a nested eta is not kept in the build cache, one without is", {
+# Counts calls to the per-file loader, delegating to the real one.
+.nestBuildSpy <- new.env(parent = emptyenv())
+
+.nestCountingFileRow <- function(dir, file) {
+  .nestBuildSpy$count <- .nestBuildSpy$count + 1L
+  .nestBuildSpy$fileRow(dir = dir, file = file)
+}
+
+test_that("a model with a nested eta is cached with its article and built again only when either changes", {
   skip_on_cran()
   skip_if_not_installed("nlmixr2est")
-  models <- system.file("modeldb", package = "nlmixr2lib")
-  nested <- list.files(models, "^Lindauer_2025_risperidone_oral\\.R$", recursive = TRUE, full.names = TRUE)
-  plain <- list.files(models, "^PK_1cmt\\.R$", recursive = TRUE, full.names = TRUE)
-  skip_if(length(nested) != 1L || length(plain) != 1L, "fixture models not found")
-  fixtureDir <- withr::local_tempdir()
-  file.copy(c(nested, plain), fixtureDir)
-  res <- suppressMessages(suppressWarnings(nlmixr2lib:::.addDirToModelDbCached(fixtureDir, entries = list())))
-  expect_setequal(res$modeldb$name, c("Lindauer_2025_risperidone_oral", "PK_1cmt"))
-  expect_named(res$entries, "PK_1cmt.R")
+  # A library model that passes every check, in a tree of its own with its article.
+  model <- "Lindauer_2025_risperidone_oral"
+  src <- .sourceTreeRoot()
+  srcArticle <- file.path(src, "vignettes", "articles", "Lindauer_2025_risperidone.Rmd")
+  .skipIfNoSourceTree(srcArticle, "the Lindauer 2025 article")
+  pkg <- file.path(withr::local_tempdir(), "src", "pkg")
+  dir <- file.path(pkg, "inst", "modeldb")
+  dir.create(dir, recursive = TRUE)
+  dir.create(file.path(pkg, "vignettes", "articles"), recursive = TRUE)
+  writeLines(c("Package: fixture", "Version: 0.0.1"), file.path(pkg, "DESCRIPTION"))
+  file.copy(file.path(src, "inst", "modeldb", "specificDrugs", paste0(model, ".R")), dir)
+  article <- file.path(pkg, "vignettes", "articles", basename(srcArticle))
+  file.copy(srcArticle, article)
+  file <- paste0(model, ".R")
+  .nestBuildSpy$count <- 0L
+  .nestBuildSpy$fileRow <- nlmixr2lib:::.modeldbFileRow
+  testthat::local_mocked_bindings(.modeldbFileRow = .nestCountingFileRow, .package = "nlmixr2lib")
+  withr::defer(nlmixr2lib:::.conventionErrorsReset())
+
+  cold <- suppressMessages(suppressWarnings(nlmixr2lib:::.addDirToModelDbCached(dir, entries = list())))
+  expect_identical(.nestBuildSpy$count, 1L)
+  expect_named(cold$entries, file)
+  expect_identical(
+    cold$entries[[file]]$articles,
+    c(
+      "vignettes/articles/Lindauer_2025_risperidone.Rmd" = unname(tools::md5sum(article)),
+      "vignettes/Lindauer_2025_risperidone.Rmd" = NA_character_
+    )
+  )
+
+  # Nothing changed: the cached row is used and the model is not built.
+  warm <- suppressMessages(suppressWarnings(nlmixr2lib:::.addDirToModelDbCached(dir, entries = cold$entries)))
+  expect_identical(.nestBuildSpy$count, 1L)
+  expect_identical(warm$entries, cold$entries)
+
+  # The article no longer asserts the draws: the model is built again, the
+  # error is found, and the entry is dropped.
+  writeLines(c("```{r}", "sim <- run()", "```"), article)
+  nlmixr2lib:::.conventionErrorsReset()
+  changed <- suppressMessages(suppressWarnings(nlmixr2lib:::.addDirToModelDbCached(dir, entries = cold$entries)))
+  expect_identical(.nestBuildSpy$count, 2L)
+  errors <- get(".conventionErrorEnv", envir = asNamespace("nlmixr2lib"))$byModel
+  expect_identical(unique(errors[[model]]$category), "nesting_assertion")
+  expect_length(changed$entries, 0L)
+
+  # An article that appears where there was none is a change as well.
+  expect_identical(
+    nlmixr2lib:::.modeldbArticleHashes(
+      pkg,
+      c("vignettes/none.Rmd", "vignettes/articles/Lindauer_2025_risperidone.Rmd")
+    ),
+    c(
+      "vignettes/none.Rmd" = NA_character_,
+      "vignettes/articles/Lindauer_2025_risperidone.Rmd" = unname(tools::md5sum(article))
+    )
+  )
+  expect_null(nlmixr2lib:::.modeldbArticleHashes(NULL, "vignettes/none.Rmd"))
+  expect_null(nlmixr2lib:::.modeldbArticleHashes(pkg, character()))
+  expect_identical(nlmixr2lib:::.nestingArticleCandidates(NULL), character())
+  expect_identical(nlmixr2lib:::.nestingArticleCandidates(NA_character_), character())
 })
