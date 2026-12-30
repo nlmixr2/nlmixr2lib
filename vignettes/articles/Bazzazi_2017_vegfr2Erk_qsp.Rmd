@@ -142,7 +142,7 @@ outs <- setdiff(names(oracle), "time")
 stopifnot(nrow(port) == nrow(oracle), all(port$time == oracle$time))
 rel_err <- sapply(outs, function(o) max(abs(port[[o]] - oracle[[o]])) / max(abs(oracle[[o]])))
 signif(rel_err, 2)
-# Measured differences are about 1e-7 of each output's range: the 8-digit
+# Measured differences are 1e-9 to 1e-7 of each output's range: the 8-digit
 # rounding of the SBML values. A wrong rate law or stoichiometry moves an
 # output by orders of magnitude more.
 stopifnot(all(rel_err < 1e-5))
@@ -238,8 +238,12 @@ The positive feedback gives the maximum pERK1/2 a threshold in VEGF: below it
 ERK1/2 is not activated at all. The paper defines the threshold as the VEGF
 concentration below which pERK1/2 is zero, without naming the time horizon. Here
 it is the lowest VEGF on a log-spaced grid whose 30-minute peak pERK1/2 exceeds
-1% of total ERK1/2. The peak below threshold is under 1e-4, so the 1% cut-off
-is not critical.
+1% of total ERK1/2. At baseline and with stronger feedback the response jumps
+between adjacent grid points, from under 0.3% to over 14% of total ERK1/2, so the
+cut-off does not matter there. With weak feedback (5 nM SphK1, kcatSK1 3.7
+s^-1, kdpS1P 4.75 s^-1) the rise is graded over about 20% in VEGF. There the
+threshold depends on the cut-off, as the paper notes: "maximum pERK1/2 exhibits a
+threshold response for sufficiently high values of SphK1 concentrations".
 
 ```{r thresholds}
 vegf_grid <- exp(seq(log(0.2), log(80), length.out = 70)) # pM
@@ -262,11 +266,22 @@ for (i in seq_len(nrow(grid))) pars[i, scen$par[grid$k[i]]] <- scen$value[grid$k
 dr <- bind_cols(grid, solve_set(pars, seq(0, 1800, by = 15)) |> peaks() |> select(-id))
 thr <- dr |>
   group_by(k) |>
-  summarise(threshold_pM = min(vegf_pM[perk_max > 0.01]), below = max(perk_max[vegf_pM < threshold_pM]), .groups = "drop") |>
+  summarise(
+    threshold_pM = min(vegf_pM[perk_max > 0.01]),
+    below = max(perk_max[vegf_pM < threshold_pM]),
+    at = perk_max[vegf_pM == threshold_pM],
+    .groups = "drop"
+  ) |>
   mutate(scenario = scen$scenario[k], paper_pM = scen$paper_pM[k])
-knitr::kable(thr |> select(scenario, paper_pM, threshold_pM), digits = 2,
-  col.names = c("Scenario", "Paper threshold (pM)", "Model threshold (pM)"))
-stopifnot(all(is.finite(thr$threshold_pM)), all(thr$below < 1e-3))
+knitr::kable(thr |> select(scenario, paper_pM, threshold_pM, below, at),
+  digits = c(0, 0, 2, 5, 4),
+  col.names = c("Scenario", "Paper threshold (pM)", "Model threshold (pM)",
+    "Peak pERK1/2 one grid step below", "Peak pERK1/2 at threshold"))
+switch_like <- c(1, 3, 5, 6) # baseline, SphK1 150 nM, kcatSK1 74.5, kdpS1P 0.059
+stopifnot(
+  all(is.finite(thr$threshold_pM)),
+  all(thr$below[switch_like] < 0.005), all(thr$at[switch_like] > 0.1)
+)
 # The paper reads its thresholds off coarse VEGF grids; the model agrees within
 # 25% wherever the paper's grid resolves the threshold. For kdpS1P = 0.059 1/s
 # the paper reports 1 pM, the low end of its axis; the model's threshold is
@@ -507,12 +522,12 @@ for the fitted model (Figure 2), and by the threshold behaviour of Figures 3-5.
   internalization and degradation, as in the authors' network.
 * **Threshold definition.** The paper does not state the horizon over which it
   takes the maximum pERK1/2. A 30-minute horizon reproduces Figure 3. The
-  40-minute horizon used for Figure 5 gives baseline thresholds 10-15% lower,
+  40-minute horizon used for Figure 5 gives a baseline threshold about 15% lower,
   because near threshold the switch takes 20-35 minutes.
 * **Not reproduced.** The paper reports a lower bound of 0.044 s^-1 on the
   CIB1/SphK1 translocation rate `ktSK1` for ERK1/2 activation (Figure 4H). In the
   deposited model the 40-minute peak pERK1/2 fraction is still 0.15 at
-  `ktSK1` = 0.03 s^-1, although the 40-minute plateau is gone below 0.1 s^-1.
+  `ktSK1` = 0.03 s^-1, although the 40-minute plateau is already gone at 0.1 s^-1.
 * **Sorafenib encoding.** The paper does not print which parameters its
   "generic multi-target tyrosine kinase inhibitor" scales. Raf's catalytic rates
   towards MEK1/2 are used here; the gate checks the ordering and agreement within
