@@ -8,7 +8,9 @@ description: Instantaneous plasma concentration of moxifloxacin (a fluoroquinolo
   covariate column rather than computed from a coupled PK model. Used in the PD-only
   concentration-QTcF model of Green 2014, in which each ECG is paired with a time-matched
   plasma sample.
-example_models: Green_2014_tafenoquine_QTcF.R
+example_models:
+- Green_2014_tafenoquine_QTcF.R
+- Tsukada_2023_moxifloxacin_QTcF.R
 notes: 'Reference: enters the direct-effect limb as `slope_moxifloxacin * (CP_MOXIFLOXACIN_NGML
   / 1000)`; the published slope is in ms per ug/mL (Green 2014 Table 3), so the in-model
   term divides by 1000 to convert ng/mL to ug/mL. Set to 0 for placebo and tafenoquine-only

@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Tsukada 2023 ulotaront and moxifloxacin concentration-QTc models ([doi:10.1111/cts.13512](https://doi.org/10.1111/cts.13512)) — adults with schizophrenia in a single-dose thorough-QT crossover study.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

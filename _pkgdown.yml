@@ -10070,6 +10070,8 @@ navbar:
         href: articles/Sidamo_2022_fluoroquinolones_mdr_tb.html
       - text: "Moxifloxacin (Willmann 2019)"
         href: articles/Willmann_2019_moxifloxacin.html
+      - text: "Moxifloxacin QTcF (Tsukada 2023)"
+        href: articles/Tsukada_2023_ulotaront_QTc.html
       - text: "Moxifloxacin dog (Dubois 2016)"
         href: articles/Dubois_2016_qtc_interspecies.html
       - text: "Moxifloxacin human (Dubois 2016)"
@@ -15606,6 +15608,8 @@ navbar:
         href: articles/Miyazawa_2024_ugt1a1Mrna_rat_qsp.html
       - text: "Ulotaront (Galluppi 2021)"
         href: articles/Galluppi_2021_ulotaront.html
+      - text: "Ulotaront QTcF (Tsukada 2023)"
+        href: articles/Tsukada_2023_ulotaront_QTc.html
       - text: "Umeclidinium (Mehta 2018)"
         href: articles/Mehta_2018_fluticasoneFuroate_umeclidinium_vilanterol.html
       - text: "Umeclidinium (Mehta 2020)"
@@ -21228,6 +21232,7 @@ articles:
   - articles/Tsuji_2011_vancomycin
   - articles/Tsuji_2013_linezolid
   - articles/Tsuji_2017_linezolid
+  - articles/Tsukada_2023_ulotaront_QTc
   - articles/Tsyplakova_2025_mycophenolate
   - articles/Tuey_2024_cholecalciferol
   - articles/Tuffal_2023_avalglucosidase_alfa
