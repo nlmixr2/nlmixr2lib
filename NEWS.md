@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Clapham 2014 within-host DENV-1 viral dynamics ([doi:10.1098/rsif.2014.0094](https://doi.org/10.1098/rsif.2014.0094)) -- hospitalised adult dengue patients (primary DF, secondary DF, secondary DHF groups).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
