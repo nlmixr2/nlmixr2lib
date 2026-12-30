@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Medina-Aymerich 2026 rocuronium ([doi:10.1002/jcph.70348](https://doi.org/10.1002/jcph.70348)) -- infants, children and adolescents (3 days to 17.6 years) receiving IV rocuronium.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

@@ -13188,6 +13188,8 @@ navbar:
         href: articles/Chae_2024_rocuronium.html
       - text: "Rocuronium (FDA 2008)"
         href: articles/FDA_2008_rocuronium.html
+      - text: "Rocuronium (MedinaAymerich 2026)"
+        href: articles/MedinaAymerich_2026_rocuronium.html
       - text: "Rocuronium beagle (Li 2025)"
         href: articles/Li_2025_rocuronium_beagle.html
       - text: "Rocuronium mepcv (Chae 2024)"
@@ -19807,6 +19809,7 @@ articles:
   - articles/Mead_2025_florfenicol
   - articles/MedellinGaribay_2015_gentamicin
   - articles/Medhora_2021_lisinopril_rat
+  - articles/MedinaAymerich_2026_rocuronium
   - articles/Meenks_2023_flucloxacillin
   - articles/Megarbane_2007_insulin
   - articles/Megarbane_2007_methadone
