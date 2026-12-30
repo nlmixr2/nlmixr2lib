@@ -748,6 +748,17 @@ tibble::tribble(
   positive tau2; with a positive exponent the incubation period would rise with
   dose, contradicting the paper's own conclusion and its Figure 4. The
   deposited code raises the dose to `-tau2`, which is the form used here.
+* **The deposited code writes within-host model C's exponential
+  time-dose-response forms with the opposite sign to models A and B.** For
+  models A and B it fits `exp(-k0 / t + k1)`, `exp(-k0 t^-k2 + k1)` and
+  `exp(-k0 (tau - t))`; for model C it fits `exp(k0 / t + k1)`,
+  `exp(k0 t^-k2 + k1)` and `exp(k0 t + k1)`. Table 5 nonetheless reports model
+  C in the same parameterisation as the other two, with a positive `k0` and,
+  in the linear-time row, a `tau` rather than a `k1`, and the Table 2
+  definitions are the negative-sign forms. One form per `tdr_form` is
+  therefore used across all three variants, which is what reproduces Table 5
+  and what makes every model C curve rise with time. The beta-Poisson rows are
+  unaffected: the code fits those identically for all three variants.
 * **Within-host model C's ID50 is not reproduced.** The Discussion quotes a
   simulated ID50 of 10.00 (9.23, 10.76) organisms for model C, but every
   dose-response fit to that variant in Table 4 has a d50 between 8.52 and 8.97,
@@ -767,6 +778,15 @@ tibble::tribble(
   uncertainty in the estimates, used by within-host model C as population
   heterogeneity; they are recorded in the in-file comments rather than encoded
   as etas.
+* **The standard errors recorded beside each estimate could not be
+  re-checked.** Tables 4 and 5 print point estimates only; their standard
+  errors are given in the electronic supplementary material, and are carried
+  in the in-file comment beside each estimate. That supplement is not part of
+  the PubMed Central deposit and the publisher's supplement endpoint now
+  refuses automated requests, so the standard errors could not be read back
+  from the source. No shipped value depends on them: every point estimate was
+  re-verified against Table 3, Table 4 and Table 5 of the main text, and every
+  full-precision value against the authors' deposited code.
 * **The non-canonical state names are declared as paper-specific.**
   `bacteria_extracellular` (the free Legionella pool in the lung) and
   `bacteria_intracellular` (the load inside one macrophage) have no entry in
