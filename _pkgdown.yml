@@ -8134,6 +8134,10 @@ navbar:
         href: articles/Lindauer_2017_lacosamide.html
       - text: "LactatedRingers horse (Muir 2026)"
         href: articles/Muir_2026_lactatedRingers_horse.html
+      - text: "Lambdacyhalothrin 3pba tk (Cote 2024)"
+        href: articles/Cote_2024_lambdacyhalothrin.html
+      - text: "Lambdacyhalothrin cfmp tk (Cote 2024)"
+        href: articles/Cote_2024_lambdacyhalothrin.html
       - text: "Lamivudine (Archary 2019)"
         href: articles/Archary_2019_lamivudine.html
       - text: "Lamivudine (Bouazza 2010)"
@@ -17789,6 +17793,7 @@ articles:
   - articles/Costa_2026_efavirenz_oxidative_stress
   - articles/Costa_2026_lamivudine
   - articles/Cote_2014_cypermethrin_tk
+  - articles/Cote_2024_lambdacyhalothrin
   - articles/Couffignal_2014_imipenem
   - articles/Courlet_2020_atorvastatin
   - articles/Courlet_2021_amlodipine

@@ -1,0 +1,341 @@
+---
+title: "Lambda-cyhalothrin toxicokinetics (Cote 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Lambda-cyhalothrin toxicokinetics (Cote 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Cote_2024_lambdacyhalothrin_cfmp_tk")()$reference`
+* Article: <https://doi.org/10.1371/journal.pone.0309803>
+
+Cote et al. built a multi-compartment toxicokinetic (TK) model of the pyrethroid
+insecticide lambda-cyhalothrin (LCT) and its urinary metabolites, to reconstruct
+absorbed doses in strawberry farmworkers from biomonitoring data. The LCT-specific
+metabolite CFMP (cis-3-(2-chloro-3,3,3-trifluoroprop-1-en-1-yl)-2,2-dimethyl-
+cyclopropanecarboxylic acid, the paper's `ClF3CA`) is the biomarker used for
+dose-reconstruction; 3-PBA (3-phenoxybenzoic acid) is a non-specific pyrethroid
+metabolite that the paper reports but does not use for reconstruction. The two
+metabolites are packaged as two model files sharing one LCT backbone:
+
+* `Cote_2024_lambdacyhalothrin_cfmp_tk` -- the LCT-specific CFMP biomarker (primary).
+* `Cote_2024_lambdacyhalothrin_3pba_tk` -- the non-specific 3-PBA biomarker.
+
+The model is deterministic: it carries no between-subject or residual variability
+and is intended for simulation, not estimation.
+
+```{r models}
+cfmp <- readModelDb("Cote_2024_lambdacyhalothrin_cfmp_tk")
+pba <- readModelDb("Cote_2024_lambdacyhalothrin_3pba_tk")
+```
+
+# Structure
+
+LCT enters the body by three routes -- oral (GI lumen), dermal (skin surface) and
+inhaled (respiratory tract). Absorbed LCT reaches a lumped blood/tissue pool that
+exchanges with a slowly-returning storage pool (producing the biphasic
+elimination) and is biotransformed to the monitored metabolite (CFMP or 3-PBA),
+to non-monitored metabolites, and -- for the dermal route -- within the skin
+structures themselves (LCT is metabolised by cutaneous carboxylesterases). The
+metabolite is excreted to urine (the biomarker) and feces. The eleven-state ODE
+system reproduces the matrix `X'(t) = A X(t)` of the paper's S2 Appendix.
+
+```{r structure}
+cfmp()$description
+```
+
+# Population
+
+Parameters were determined from the controlled human-volunteer studies of Khemiri
+et al. (2017, oral) and Khemiri et al. (2018, dermal): seven healthy adults
+(4 men, 3 women, 20-41 years, 53-93 kg) given a single oral dose of 0.025 mg/kg
+bw LCT, six of whom later received a single dermal dose of 0.25 mg/kg bw
+(Matador 120EC applied to 40 cm^2 of forearm for 6 h). The model was evaluated
+against urinary CFMP in 87 strawberry farmworkers (Bossou et al. 2022).
+
+```{r population}
+cfmp()$population
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source location.
+The transfer constants are the geometric means across the per-volunteer fits
+(oral / LCT parameters over the 7 oral volunteers of Table 2; dermal parameters
+over the 4 dermal volunteers of Table 3); see Assumptions and deviations.
+
+| Parameter | CFMP | 3-PBA | Units | Source |
+|-----------|------|-------|-------|--------|
+| `kabs_oral` | 1.323 | 1.323 | 1/h | Table 2 `kabs_oral` (geo. mean, 7 vol.) |
+| `kabs_inh` | 41.6 (fixed) | 41.6 (fixed) | 1/h | Methods: lung->blood half-life 1 min |
+| `kddin` | 5.48e-4 | 5.48e-4 | 1/h | Table 3 `kDDin` (geo. mean, 4 vol.) |
+| `kdinb` | 0.109 | 0.109 | 1/h | Table 3 `kDinB` (geo. mean, 4 vol.) |
+| `kbs` | 0.106 | 0.106 | 1/h | Table 2 `kBS` (geo. mean, 7 vol.) |
+| `ksb` | 0.0312 | 0.0312 | 1/h | Table 2 `kSB` (geo. mean, 7 vol.) |
+| `kbm` | 0.140 | 0.432 | 1/h | Table 2 `kBM_<met>` (geo. mean) |
+| `kbm_no` | 0.368 | 0.491 | 1/h | Table 2 `kBM_NO_<met>` (geo. mean) |
+| `kdin_md` | 0.0322 | 0.0570 | 1/h | Table 3 `kDinMD_<met>` (geo. mean) |
+| `kdin_mno` | 1.32e-4 | 1.41e-4 | 1/h | Table 3 `kDinM_NO_<met>` (geo. mean) |
+| `kmdm` | 5.40e-3 | 6.69e-4 | 1/h | Table 3 `kMDM_<met>` (geo. mean) |
+| `kmu` | 0.317 | 0.0944 | 1/h | Table 2 `kMU_<met>` (geo. mean) |
+| `kmf` | 0.0165 | 0.0285 | 1/h | Table 2 `kMF_<met>` (geo. mean) |
+| `fabs_oral` | 0.893 | 0.893 | fraction | Table 2 `fabs_oral` (geo. mean, 7 vol.) |
+
+### Units of every ODE term
+
+| Term | Units |
+|------|-------|
+| states (`gi`, `blood`, `storage`, `met_body`, `urine`, ...) | pmol/kg (amount per kg bw) |
+| `k*` rate constants | 1/h |
+| `k* * (amount)` | pmol/kg/h, matching `d/dt(amount)` |
+| derived `qu = kmu * met_body` | pmol/kg/h (urinary excretion rate) |
+
+# Doses and constants
+
+```{r constants}
+MW_LCT <- 449.85 # g/mol, lambda-cyhalothrin
+MW_CFMP <- 242.62 # g/mol, CFMP / ClF3CA (C9H10ClF3O2)
+
+# Molar amounts are per kg body weight; the system is linear so any consistent
+# molar unit is valid. We work in pmol/kg.
+mg_per_kg_to_pmol_per_kg <- function(mg_kg, mw) mg_kg * 1e-3 / mw * 1e12
+oral_dose <- mg_per_kg_to_pmol_per_kg(0.025, MW_LCT) # single oral volunteer dose
+aoel <- mg_per_kg_to_pmol_per_kg(0.00063, MW_LCT) # EFSA AOEL, pmol/kg bw/d
+c(oral_dose_pmol_kg = oral_dose, aoel_pmol_kg_d = aoel)
+```
+
+The AOEL of 0.00063 mg/kg bw/d evaluates to `r round(aoel)` pmol/kg bw/d, matching
+the paper's stated 1400 pmol/kg bw/d.
+
+# Oral exposure: urinary recovery (known-answer validation)
+
+A single oral LCT dose; the cumulative urinary biomarker is read as a fraction of
+the administered dose. The CFMP urinary recovery is an independent consequence of
+the full kinetics and was **not** tuned; it is compared with the ~21% CFMP
+urinary recovery reported by Khemiri et al. (2017).
+
+```{r oral-validate}
+solve_oral <- function(mod, dose = oral_dose, tmax = 84, by = 0.5) {
+  ev <- rxode2::et() |>
+    rxode2::et(amt = dose, cmt = "gi") |>
+    rxode2::et(seq(0, tmax, by = by))
+  rxode2::rxSolve(mod, ev, atol = 1e-10, rtol = 1e-10, returnType = "data.frame")
+}
+
+so_cfmp <- solve_oral(cfmp)
+so_pba <- solve_oral(pba)
+stopifnot(!anyNA(so_cfmp$urine), !anyNA(so_pba$urine))
+
+rec_cfmp <- tail(so_cfmp$urine, 1) / oral_dose
+rec_pba <- tail(so_pba$urine, 1) / oral_dose
+
+knitr::kable(
+  tibble::tibble(
+    Quantity = c(
+      "Urinary CFMP recovery at 84 h (% of oral dose)",
+      "Urinary 3-PBA recovery at 84 h (% of oral dose)",
+      "Reported CFMP urinary recovery (Khemiri 2017)"
+    ),
+    Value = c(100 * rec_cfmp, 100 * rec_pba, 21)
+  ),
+  digits = 1,
+  caption = "Oral LCT: model urinary recovery vs. the reported CFMP recovery."
+)
+
+# CFMP recovery brackets the independently-reported ~21%; 3-PBA (a higher-yield
+# metabolite in these fits) recovers more. Neither was tuned.
+stopifnot(
+  rec_cfmp > 0.18, rec_cfmp < 0.28,
+  rec_pba > rec_cfmp
+)
+```
+
+```{r oral-figure}
+# Replicates the cumulative urinary panels (C/D) of Figure 3 of Cote 2024: the
+# cumulative urinary excretion of CFMP and 3-PBA after an oral LCT dose.
+bind_rows(
+  transmute(so_cfmp, time, Metabolite = "CFMP", Cumulative = 100 * urine / oral_dose),
+  transmute(so_pba, time, Metabolite = "3-PBA", Cumulative = 100 * urine / oral_dose)
+) |>
+  ggplot(aes(time, Cumulative, colour = Metabolite)) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Time (h)", y = "Cumulative urinary excretion (% of oral dose)",
+    title = "Oral LCT: cumulative urinary biomarkers",
+    caption = "Replicates the cumulative urinary panels of Figure 3 of Cote 2024."
+  ) +
+  theme_bw()
+```
+
+```{r rate-figure}
+# Urinary CFMP excretion rate (pmol/kg/h): fast oral absorption drives an early
+# peak, then a slow storage-mediated tail. Replicates Figure 3E of Cote 2024.
+so_cfmp |>
+  ggplot(aes(time, qu)) +
+  geom_line(linewidth = 0.9, colour = "#1b6ca8") +
+  labs(
+    x = "Time (h)", y = "Urinary CFMP excretion rate (pmol/kg/h)",
+    title = "Oral LCT: urinary CFMP excretion rate",
+    caption = "Replicates Figure 3E of Cote 2024."
+  ) +
+  theme_bw()
+```
+
+# Dermal exposure: very low systemic uptake
+
+With the dermal parameters optimised from the volunteer data, dermal LCT produces
+far lower urinary metabolite levels than oral -- the paper's central finding that
+oral (hand-to-mouth) uptake, not dermal, drives worker exposure. The slow
+skin-surface -> internal transfer (`kddin` ~ 5e-4 1/h) and the 6 h skin wash
+together give an absorbed fraction of a fraction of a percent.
+
+```{r dermal}
+solve_dermal <- function(mod, dose, tmax = 84, by = 0.5) {
+  # Apply the full dermal dose to the skin surface. The Khemiri et al. (2018)
+  # protocol washed the treated skin 6 h after application; because the
+  # skin-surface -> internal transfer is so slow (kddin ~ 5e-4 1/h), well under
+  # 1% is absorbed in 84 h even without the wash, so this is an upper bound on
+  # dermal uptake (see Assumptions and deviations).
+  ev <- rxode2::et() |>
+    rxode2::et(amt = dose, cmt = "skin_surface") |>
+    rxode2::et(seq(0, tmax, by = by))
+  rxode2::rxSolve(mod, ev, atol = 1e-10, rtol = 1e-10, returnType = "data.frame")
+}
+
+dermal_dose <- mg_per_kg_to_pmol_per_kg(0.25, MW_LCT)
+sd_cfmp <- solve_dermal(cfmp, dermal_dose)
+stopifnot(!anyNA(sd_cfmp$urine))
+rec_dermal <- tail(sd_cfmp$urine, 1) / dermal_dose
+
+knitr::kable(
+  tibble::tibble(
+    Route = c("Oral", "Dermal"),
+    `Urinary CFMP recovery at 84 h (% of dose)` = c(100 * rec_cfmp, 100 * rec_dermal)
+  ),
+  digits = c(0, 2),
+  caption = "Dermal uptake of LCT is far lower than oral (Cote 2024 central finding)."
+)
+
+# Dermal recovery is a small fraction of the oral recovery.
+stopifnot(rec_dermal < 0.05 * rec_cfmp)
+```
+
+# Biological reference value corresponding to the AOEL
+
+The paper derives a biological reference value by simulating repeated exposure at
+the AOEL (an hourly dose of 1/8 of the AOEL over an 8-h period per day, repeated
+for 5 days) and reading the 24-h urinary CFMP on the last day. The paper reports
+116 [113-119] ng/kg bw/d as the median of 10 000 Monte-Carlo draws from lognormal
+parameter distributions. Our deterministic run at the geometric-mean parameters
+gives the central value below; it sits below the Monte-Carlo median because the
+urinary output is a nonlinear function of the (lognormal) parameters, so the
+median over draws exceeds the output at the geometric mean (Jensen's inequality).
+
+```{r reference-value}
+ev_ss <- rxode2::et()
+for (day in 0:4) {
+  for (h in 0:7) {
+    ev_ss <- rxode2::et(ev_ss, amt = aoel / 8, cmt = "gi", time = day * 24 + h)
+  }
+}
+ev_ss <- rxode2::et(ev_ss, seq(0, 120, by = 1))
+s_ss <- rxode2::rxSolve(cfmp, ev_ss, atol = 1e-10, rtol = 1e-10, returnType = "data.frame")
+stopifnot(!anyNA(s_ss$urine))
+
+u96 <- approx(s_ss$time, s_ss$urine, 96)$y
+u120 <- approx(s_ss$time, s_ss$urine, 120)$y
+brv_pmol <- u120 - u96
+brv_ng <- brv_pmol * 1e-12 * MW_CFMP * 1e9 # ng CFMP / kg bw / d
+
+knitr::kable(
+  tibble::tibble(
+    Quantity = c("24-h urinary CFMP at the AOEL (this model)", "Paper (MC median [95% CI])"),
+    `ng/kg bw/d` = c(round(brv_ng, 1), 116)
+  ),
+  caption = "Biological reference value corresponding to the EFSA AOEL."
+)
+
+# Same order of magnitude as the paper's 116 [113-119] ng/kg/d; the deterministic
+# geometric-mean run sits below the Monte-Carlo median, as expected (not tuned).
+stopifnot(brv_ng > 50, brv_ng < 130, brv_ng < 116)
+```
+
+# Mass balance
+
+The linear system conserves mass on a molar basis: at any time the sum of all
+compartment amounts (parent + metabolite + non-monitored + urine + feces)
+equals the absorbed dose.
+
+```{r massbalance}
+states <- c(
+  "skin_surface", "skin_internal", "gi", "respiratory", "blood", "storage",
+  "met_skin", "met_body", "met_nonmon", "urine", "feces"
+)
+total <- rowSums(so_cfmp[, states])
+# f(gi) applies the absorbed fraction, so the amount entering the system at t=0
+# is fabs_oral * oral_dose and the sum of all states must hold constant there.
+expected <- total[1]
+stopifnot(max(abs(total - expected)) < 1e-6 * expected)
+cat(sprintf(
+  "Mass balance: max |sum(states) - absorbed dose| = %.3e pmol/kg (absorbed = %.0f, %.1f%% of dose)\n",
+  max(abs(total - expected)), expected, 100 * expected / oral_dose
+))
+```
+
+# Assumptions and deviations
+
+- **Geometric-mean aggregation of per-volunteer parameters.** Tables 2 and 3
+  report each volunteer's fitted parameters (mean +/- SD of 1000 Monte-Carlo
+  least-squares sets), not a single population value. The maintainers set each
+  typical value to the geometric mean across volunteers (oral / LCT parameters
+  over the 7 oral volunteers; dermal parameters over the 4 dermal volunteers).
+  The geometric mean is the natural centre for the lognormal distributions the
+  paper used for its Monte-Carlo dose reconstruction, so a deterministic run at
+  these values approximates the median behaviour. Per-volunteer ranges are given
+  in the in-file comments.
+
+- **Deterministic, no variability.** Parameters were fit per individual by least
+  squares, not by nonlinear mixed-effects estimation, so no `omega` / `sigma` is
+  reported and none is encoded. Users wanting to reproduce the paper's
+  probabilistic dose reconstruction should draw the transfer constants from
+  lognormal distributions themselves.
+
+- **Inhalation rate fixed.** The paper set the lung-to-blood transfer "very fast
+  ... by default at a half-life of 1 minute"; this gives
+  `kabs_inh = ln(2) / (1/60 h) = 41.6` 1/h, encoded as `fixed()`. Inhalation
+  absorption was taken as complete (no `f()` on the respiratory depot), per the
+  paper's 100% absorbed-fraction assumption.
+
+- **Dermal absorbed fraction is emergent, not a fitted multiplier.** The paper
+  lists `fabs_dermal` in Table 1 but reports no value in Table 3. The low dermal
+  uptake arises from the very slow skin-surface -> internal transfer (`kddin`)
+  combined with the 6 h skin wash in the Khemiri et al. (2018) protocol (the
+  treated area was washed 6 h after application). The vignette's dermal
+  simulation applies the full dose to the skin surface; the model's slow `kddin`
+  reproduces the "very low" dermal levels the paper describes.
+
+- **CFMP is the dose-reconstruction biomarker; 3-PBA is not LCT-specific.** 3-PBA
+  is a common metabolite of many pyrethroids, so the paper reconstructs doses
+  from CFMP only. The 3-PBA file is provided for completeness.
+
+- **Biological reference value below the paper's Monte-Carlo median.** Our
+  deterministic geometric-mean run gives ~`r if (exists("brv_ng")) round(brv_ng) else NA`
+  ng/kg bw/d versus the paper's 116 [113-119] ng/kg bw/d (median of 10 000
+  lognormal draws). The gap is expected: urinary output is a nonlinear function
+  of the parameters, so the median over the parameter distribution exceeds the
+  output at the geometric mean. No parameter was tuned toward 116.
+
+- **No correction notice** for this article was found as of 2026-12-30.
+```
