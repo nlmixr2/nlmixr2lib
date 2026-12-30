@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Grabnar 2022 fentanyl ([PAGE 30 (2022) Abstr 10126](https://www.page-meeting.org/?abstract=10126)) — fentanyl sedation PK-PD (COMFORT-B and BIS) in critically ill children under 2 years with severe acute bronchiolitis.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
