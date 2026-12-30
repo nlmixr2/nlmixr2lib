@@ -888,6 +888,12 @@
     # assayed matrix with its own cross-validated assay. Founding example:
     # Shenje_2019_prednisolone_pericardial.R.
     "pericardial fluid",
+    # Airway secretions recovered by endotracheal suctioning in intubated
+    # patients, weighed and homogenised before assay (concentration per gram
+    # of aspirate). Distinct from epithelial lining fluid and from lavage: no
+    # liquid is instilled, and the source papers treat it as a separate matrix.
+    # Founding example: Gregoire_2026_amikacin_tracheal.R.
+    "tracheal aspirate",
     "epithelial lining fluid",
     "bronchoalveolar lavage",
     "dialysate",
