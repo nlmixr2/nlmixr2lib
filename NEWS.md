@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Hu 2026 perfluoroalkyl acid (PFAA) gill toxicokinetic model ([doi:10.1039/d6em00160b](https://doi.org/10.1039/d6em00160b)) — nine PFAA in the freshwater fish rainbow trout.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
