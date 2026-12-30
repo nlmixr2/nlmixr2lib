@@ -12542,6 +12542,8 @@ navbar:
         href: articles/Taprogge_2021_radioiodine.html
       - text: "Radiotherapy antipdl1 olaparib azd0156 mouse (Hodson 2023)"
         href: articles/Hodson_2023_radiotherapy_antipdl1_olaparib_azd0156_mouse.html
+      - text: "Radiotherapy icca qsp (De 2025)"
+        href: articles/De_2025_radiotherapy_icca_qsp.html
       - text: "Radotinib (Kang 2025)"
         href: articles/Kang_2025_radotinib.html
       - text: "Raltegravir (ArabAlameddine 2012)"
@@ -17858,6 +17860,7 @@ articles:
   - articles/DeLuca_2021_extracellularVesicles
   - articles/DeSantes_2025_enoblituzumab
   - articles/DeVito_2026_bcat_probiotic_qsp
+  - articles/De_2025_radiotherapy_icca_qsp
   - articles/Dean_2025_pfas
   - articles/Debord_2001_cyclosporin
   - articles/Decker_2024_baricitinib

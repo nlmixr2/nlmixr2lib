@@ -2,6 +2,8 @@
 
 # development version
 
+- Add De 2025 radiotherapy QSP model ([doi:10.1038/s41540-025-00616-9](https://doi.org/10.1038/s41540-025-00616-9)) -- adults with unresectable intrahepatic cholangiocarcinoma.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
