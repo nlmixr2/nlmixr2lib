@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Kumar 2026 human bilirubin metabolism QSP model and coupled nilotinib, fasiglifam (TAK-875), nelfinavir, and atazanavir drug-induced hyperbilirubinemia models ([doi:10.1002/psp4.70037](https://doi.org/10.1002/psp4.70037)) -- healthy adults, genetic/hemolytic bilirubin disorders, and patients with CML, HIV, NSCLC, or T2DM.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
