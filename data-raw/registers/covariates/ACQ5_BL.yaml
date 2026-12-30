@@ -16,6 +16,7 @@ source_aliases:
 example_models:
 - Singh_2023_asthma_exacerbation.R
 - Singh_2023_asthma_acq5.R
+- vanDijkman_2024_asthma_reliever.R
 notes: 'Reference: the initial condition of a modelled ACQ-5 state, or a centred linear
   term `1 + e_acq5_bl_<param> * (ACQ5_BL - <ref>)`. Reference value observed: 2 points
   (Singh 2023 / Oosterholt 2023 time-to-exacerbation hazard). Member of the `_BL`

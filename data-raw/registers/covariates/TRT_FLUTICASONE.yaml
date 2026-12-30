@@ -25,6 +25,7 @@ source_aliases:
 example_models:
 - Singh_2023_asthma_exacerbation.R
 - Singh_2023_asthma_acq5.R
+- vanDijkman_2024_asthma_reliever.R
 notes: 'Specific scope. Members of the `TRT_<INN>` family with combination regimens
   joined by underscores, on the `TRT_TAMSULOSIN_DUTASTERIDE` and `TRT_CYCLOPHOSPHAMIDE_DOXORUBICIN`
   precedent: each combination is one indicator because the source estimates a separate
@@ -32,7 +33,11 @@ notes: 'Specific scope. Members of the `TRT_<INN>` family with combination regim
   the corticosteroid first (`FLUTICASONE_SALMETEROL`, `BUDESONIDE_FORMOTEROL`), following
   the clinical ICS/LABA order rather than alphabetical order. `TRT_FLUTICASONE` means
   fluticasone PROPIONATE; fluticasone furoate (with or without vilanterol) is a different
-  molecule and needs its own indicator. ICS dose is not encoded: the founding models
-  have no dose term.'
+  molecule and needs its own indicator. ICS dose is not encoded here: the Singh 2023
+  models have no dose term, and a model with a fluticasone propionate dose-response
+  (`vanDijkman_2024_asthma_reliever.R`) carries the dose in `DOSE_FLUTICASONE_UG`
+  alongside these indicators. That model uses only `TRT_FLUTICASONE_SALMETEROL` (the
+  salmeterol effect) and `TRT_BUDESONIDE_FORMOTEROL`; its reference regimen is fluticasone
+  propionate at the dose in `DOSE_FLUTICASONE_UG`.'
 gloss: canonical for asthma inhaled-corticosteroid maintenance-regimen indicators
 section: Formulation / assay / study
