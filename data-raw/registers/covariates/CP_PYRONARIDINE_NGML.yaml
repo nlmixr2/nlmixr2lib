@@ -1,0 +1,25 @@
+names:
+- CP_PYRONARIDINE_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous whole-blood concentration of pyronaridine (PYR, a benzonaphthyridine
+  antimalarial), supplied directly as a time-varying covariate column rather than
+  computed from a coupled PK model. Used in the PD-only concentration-QTcF model of
+  Felices 2025, in which each triplicate ECG is paired with a time-matched blood sample.
+example_models: Felices_2025_pyronaridine_piperaquine_QTcF.R
+notes: 'Reference: drives the linear concentration-DeltaQTcF limb (slope + etaslope)
+  * CP_PYRONARIDINE_NGML; the published slope is in msec per ng/mL (Felices 2025 Table
+  2), so no in-model unit rescaling is required. Whole-blood matrix: PYR was assayed
+  in whole blood with a 1.00 ng/mL lower limit of quantitation (Felices 2025 Methods
+  "Procedures and Assessments"); PQP (CP_PIPERAQUINE_NGML) was assayed in plasma.
+  Set to 0 for placebo and pre-dose records (placebo participants had concentration
+  values set to 0, Felices 2025 "Analysis Dataset"). Reference values observed: geometric-mean
+  Cmax 321.4 ng/mL (PYR + placebo, day 3) and 432.1 ng/mL (PYR + PQP, day 3) (Felices
+  2025 Table 3). Follows the established CP_<drug>_<units> family of concentration-QTc
+  PD drivers (CP_TAFENOQUINE_NGML, CP_ABROCITINIB_NGML, CP_BALCINRENONE_UM). The registry
+  holds pyronaridine population PK models (Ayyoub 2016, Kang 2024) from which a user
+  can simulate the concentration trajectory to supply this column.'
+gloss: canonical for instantaneous pyronaridine whole-blood concentration as a time-varying
+  PD driver
+section: Drug exposure metrics
