@@ -1,0 +1,329 @@
+---
+title: "Trastuzumab Moran tumour-growth model in mice (Lacy 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Trastuzumab Moran tumour-growth model in mice (Lacy 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Lacy_2024_trastuzumab_mouse"))$reference`
+* Description (mutation model): `r rxode2::rxode(readModelDb("Lacy_2024_trastuzumab_mouse"))$description`
+* Description (no-mutation model): `r rxode2::rxode(readModelDb("Lacy_2024_trastuzumab_nomutation_mouse"))$description`
+* Article: <https://doi.org/10.1007/s11538-024-01272-6>
+* Authors' code: <https://github.com/AdrianneJennerQUT/Impact-of-resistance-on-therapeutic-design>
+
+Lacy and Jenner model a tumour as a Moran process: a population of a fixed
+number $N$ of cells (healthy, cancer and a mutant cancer clone) in which, at
+every step, one cell is chosen to reproduce in proportion to its fitness and
+one cell is chosen to die in proportion to its type's share of the
+population. Most of the paper studies the *stochastic* behaviour of that
+process (fixation, tunnelling of the mutant clone, the spread of outcomes under
+different dosing strategies), which an ODE model cannot represent. For the
+Herceptin (trastuzumab) case study the authors fitted the *expected-value
+recursion* of the process (Equation 5, extended to three cell types through
+Supplementary Equations 6-12) to mean tumour-volume curves. That deterministic
+recursion is what this package encodes, in its continuous-time limit.
+
+Two fits are reported in Supplementary Table S2, and each is a separate model
+file:
+
+* `Lacy_2024_trastuzumab_mouse` -- healthy, cancer and mutant cells, with
+  mutation probability $r_m = 1.1 \times 10^{-6}$ (the fit in Figure 6A-B and
+  Section 3.4);
+* `Lacy_2024_trastuzumab_nomutation_mouse` -- healthy and cancer cells only,
+  $r_m = 0$ (Figure S7).
+
+# Population
+
+Female SCID beige mice were inoculated in the mammary fat pad with 3 million
+KPL-4 HER2-positive human breast tumour cells and treated once weekly for four
+weeks with trastuzumab or vehicle, 6-10 mice per arm, with caliper tumour
+volume twice weekly (Section 2.5, data of Lewis Phillips et al. 2008). The
+model was fitted to the arm means only, so there is no between-animal
+variability. The same information is available as
+`readModelDb("Lacy_2024_trastuzumab_mouse")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Reproduction probabilities $\propto N_i f_i / \sum N_j f_j$ | -- | Equation 1; Supplementary Equations 9-12 |
+| Mutation of a dividing cancer cell, probability $r_m$ | -- | Equation 2; Supplementary Equations 10-11 |
+| Death probabilities $N_i / N$ | -- | Supplementary Equations 6-8 |
+| Expected-value recursion | -- | Equation 5 |
+| Treatment reduces fitness, $f_c (1 - \mathrm{eff}_c\, e^{-\ln 2\, (t - t_\mathrm{dose}) / t_{1/2}})$ | -- | Equation 4; efficacy restarted at each weekly dose in the authors' code (Figure 6B section) |
+| `ltsmax` (total population $N$) | 5000 mm^3, fixed | authors' code (`N = 5000`, one cell taken as 1 mm^3); not printed in the paper |
+| `ltdiv` (time per division) | 8 h, fixed | Section 2.5 (Ehrlich cells divide about every 8 h; time per simulated division $8/N$ h) |
+| `lthalf` (trastuzumab half-life) | 5.8 day, fixed | Section 2.5 |
+| `fitness_cancer` ($f_c/f_h$), mutation model | 1.033 | Table S2; Section 3.4 |
+| `fitness_mutant` ($f_m/f_h$) | 1.289 | Table S2; Section 3.4 |
+| `f_mutation` ($r_m$) | 1.1e-6 | Table S2; Section 3.4 |
+| `eps_cancer` ($\mathrm{eff}_c$), mutation model | 0.052 | Table S2; Section 3.4 |
+| `eps_mutant` ($\mathrm{eff}_m$) | 0.7085 | Table S2 |
+| `fitness_cancer`, no-mutation model | 1.035 | Table S2 ('No mutation, rm = 0') |
+| `eps_cancer`, no-mutation model | 0.055 | Table S2 ('No mutation, rm = 0') |
+| `TUM_VOL` (initial cancer cells) | 285 mm^3 | authors' code (`Ni_0` = first mean data point); no mutant cells at time zero |
+
+# From the recursion to the ODE
+
+With $h = N - c - m$ healthy cells, effective fitnesses $e_c$ and $e_m$ and
+$F = h + c\,e_c + m\,e_m$ (healthy fitness $f_h = 1$), one Moran step changes the
+expected cancer and mutant counts by
+
+$$\Delta c = \frac{c\,e_c (1 - r_m)}{F} - \frac{c}{N}, \qquad
+\Delta m = \frac{c\,e_c\,r_m + m\,e_m}{F} - \frac{m}{N}.$$
+
+$N$ steps take one division time $t_\mathrm{div} = 8$ h, so in continuous time
+$dc/dt = (N / t_\mathrm{div})\,\Delta c$ and likewise for $m$. Each step moves
+the state by at most one cell out of $N = 5000$, so the ODE and the recursion
+agree to $O(1/N)$. The check below runs the authors' recursion step by step
+and compares it with the packaged ODE.
+
+```{r models}
+mod_mut <- rxode2::rxode2(readModelDb("Lacy_2024_trastuzumab_mouse"))
+mod_nomut <- rxode2::rxode2(readModelDb("Lacy_2024_trastuzumab_nomutation_mouse"))
+
+tum_vol0 <- 285.0356 # first mean data point (mm^3), as in the authors' code
+dose_days <- c(0, 7, 14, 21)
+obs_days <- seq(0, 49, by = 0.25)
+
+make_events <- function(treated, obs_cmt) {
+  obs <- data.frame(
+    id = 1, time = obs_days, evid = 0, amt = 0, cmt = obs_cmt
+  )
+  if (treated) {
+    dose <- data.frame(
+      id = 1, time = dose_days, evid = 1, amt = 1, cmt = "central"
+    )
+    obs <- rbind(dose, obs)
+  }
+  obs$TUM_VOL <- tum_vol0
+  obs[order(obs$time, -obs$evid), ]
+}
+
+solve_arm <- function(mod, treated) {
+  sim <- rxode2::rxSolve(
+    mod,
+    events = make_events(treated, "cancer_cells"),
+    atol = 1e-10, rtol = 1e-10
+  )
+  out <- as.data.frame(sim)
+  out$arm <- if (treated) "Trastuzumab weekly x4" else "Vehicle"
+  out
+}
+
+sim <- bind_rows(
+  bind_rows(solve_arm(mod_mut, FALSE), solve_arm(mod_mut, TRUE)) |>
+    mutate(model = "With mutant clone (Table S2, rm != 0)"),
+  bind_rows(solve_arm(mod_nomut, FALSE), solve_arm(mod_nomut, TRUE)) |>
+    mutate(model = "No mutation (Table S2, rm = 0)", mutant_cells = 0)
+)
+stopifnot(!anyNA(sim$tumor_vol))
+```
+
+```{r recursion}
+# The authors' recursion (Equation 5 with Supplementary Equations 6-12), one
+# Moran step at a time, with the weekly efficacy reset of their code.
+moran_recursion <- function(fc, fm, rm, effc, effm, treated, days,
+                            n_cells = 5000, tdiv_h = 8, thalf_d = 5.8) {
+  dt_d <- tdiv_h / n_cells / 24
+  n_steps <- ceiling(max(days) / dt_d)
+  keep <- round(days / dt_d)
+  c_n <- tum_vol0
+  m_n <- 0
+  out <- numeric(length(days))
+  out[keep == 0] <- c_n
+  for (n in seq_len(n_steps)) {
+    t_d <- (n - 1) * dt_d
+    drug <- 0
+    if (treated) {
+      last <- max(dose_days[dose_days <= t_d])
+      drug <- exp(-log(2) * (t_d - last) / thalf_d)
+    }
+    ec <- fc * (1 - effc * drug)
+    em <- fm * (1 - effm * drug)
+    tot <- (n_cells - c_n - m_n) + c_n * ec + m_n * em
+    c_new <- c_n + c_n * ec * (1 - rm) / tot - c_n / n_cells
+    m_n <- m_n + (c_n * ec * rm + m_n * em) / tot - m_n / n_cells
+    c_n <- c_new
+    out[keep == n] <- c_n + m_n
+  }
+  out
+}
+
+check_days <- c(0, 3, 7, 10, 14, 21, 28, 35, 42, 49)
+rec <- bind_rows(
+  data.frame(
+    model = "With mutant clone (Table S2, rm != 0)", arm = "Vehicle",
+    time = check_days,
+    recursion = moran_recursion(1.033, 1.289, 1.1e-6, 0.052, 0.7085, FALSE, check_days)
+  ),
+  data.frame(
+    model = "With mutant clone (Table S2, rm != 0)", arm = "Trastuzumab weekly x4",
+    time = check_days,
+    recursion = moran_recursion(1.033, 1.289, 1.1e-6, 0.052, 0.7085, TRUE, check_days)
+  ),
+  data.frame(
+    model = "No mutation (Table S2, rm = 0)", arm = "Vehicle",
+    time = check_days,
+    recursion = moran_recursion(1.035, 1, 0, 0.055, 0, FALSE, check_days)
+  ),
+  data.frame(
+    model = "No mutation (Table S2, rm = 0)", arm = "Trastuzumab weekly x4",
+    time = check_days,
+    recursion = moran_recursion(1.035, 1, 0, 0.055, 0, TRUE, check_days)
+  )
+)
+
+cmp <- rec |>
+  inner_join(
+    sim |> select(model, arm, time, ode = tumor_vol),
+    by = c("model", "arm", "time")
+  ) |>
+  mutate(pct_diff = 100 * (ode - recursion) / recursion)
+stopifnot(nrow(cmp) == nrow(rec))
+
+cmp |>
+  mutate(across(c(recursion, ode), \(x) round(x, 1)), pct_diff = round(pct_diff, 3)) |>
+  dplyr::rename(
+    "Model" = model, "Arm" = arm, "Day" = time,
+    "Recursion (mm^3)" = recursion, "Packaged ODE (mm^3)" = ode,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable()
+```
+
+Both sides use the same parameters and differ only by the step-to-continuum
+limit, so a tight bound on every row is appropriate:
+
+```{r recursion-gate}
+stopifnot(all(abs(cmp$pct_diff) < 0.05))
+```
+
+# Tumour volume under vehicle and weekly trastuzumab
+
+Replicates the model curves of Figure 6A-B (mutation model) and Figure S7
+(no-mutation model) of Lacy 2024. The digitised mean data the curves were
+fitted to are not reproduced here.
+
+```{r fig6, fig.width = 7, fig.height = 4.5}
+ggplot(sim, aes(time, tumor_vol, colour = arm)) +
+  geom_line(linewidth = 0.9) +
+  geom_vline(xintercept = dose_days, linetype = "dashed", colour = "grey60") +
+  facet_wrap(~model) +
+  coord_cartesian(ylim = c(0, 1500)) +
+  labs(
+    x = "Time since first dose (day)", y = "Tumour volume (mm^3)",
+    colour = NULL,
+    caption = "Dashed lines: weekly trastuzumab doses. Replicates Figure 6A-B and Figure S7 of Lacy 2024."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+The fitted efficacies are small (5.2-5.5% at the time of a dose), but because
+the cancer clone's fitness advantage over healthy cells is only 3.3-3.5%, a
+freshly dosed tumour shrinks; between doses the efficacy wanes and growth
+resumes, and after the last dose on day 21 the tumour regrows.
+
+```{r tumour-checks}
+at <- function(m, a, d) sim$tumor_vol[sim$model == m & sim$arm == a & sim$time == d]
+mut <- "With mutant clone (Table S2, rm != 0)"
+nomut <- "No mutation (Table S2, rm = 0)"
+stopifnot(
+  # The total Moran population bounds the tumour, and healthy cells stay >= 0.
+  all(sim$tumor_vol <= 5000 * (1 + 1e-8)),
+  all(sim$tumor_vol >= 0),
+  # Vehicle tumours grow; treated tumours are smaller than vehicle at day 14.
+  at(mut, "Vehicle", 14) > at(mut, "Vehicle", 0),
+  at(nomut, "Vehicle", 14) > at(nomut, "Vehicle", 0),
+  at(mut, "Trastuzumab weekly x4", 14) < at(mut, "Vehicle", 14),
+  at(nomut, "Trastuzumab weekly x4", 14) < at(nomut, "Vehicle", 14),
+  # Regrowth after the last dose.
+  at(mut, "Trastuzumab weekly x4", 49) > at(mut, "Trastuzumab weekly x4", 28),
+  at(nomut, "Trastuzumab weekly x4", 49) > at(nomut, "Trastuzumab weekly x4", 28)
+)
+```
+
+# Clonal composition (mutation model)
+
+Under vehicle the fitter mutant clone takes over the population within about
+three weeks; under treatment the high efficacy against the mutant clone
+(0.7085) keeps it negligible while trastuzumab is active.
+
+```{r clones, fig.width = 7, fig.height = 4}
+sim |>
+  filter(model == mut) |>
+  select(time, arm, cancer_cells, mutant_cells) |>
+  pivot_longer(c(cancer_cells, mutant_cells), names_to = "clone", values_to = "cells") |>
+  ggplot(aes(time, cells, colour = clone)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~arm) +
+  labs(x = "Time since first dose (day)", y = "Cells (mm^3)", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Why there is no NCA
+
+The model has no drug concentration. Trastuzumab enters only as a dimensionless
+efficacy that restarts at each dose and decays with a fixed 5.8-day half-life;
+the dose amount does not enter the model. A PKNCA analysis would have nothing
+to summarise, so the validation above checks the packaged ODE against the
+authors' own recursion instead.
+
+# Assumptions and deviations
+
+* **Deterministic mean-field only.** The paper's stochastic Moran simulations
+  (fixation, tunnelling, the spread of outcomes in Figures 3-5 and the error
+  bands of Figure 6) are not represented. The package encodes the
+  expected-value recursion the authors fitted, in its continuous-time limit,
+  which agrees with the recursion to within 0.05% at every checked time point
+  (table above).
+* **Constants from the authors' code, not the paper.** $N = 5000$ (one cell
+  taken as 1 mm^3, "guessed based on max of data") and the initial cancer
+  population of 285 mm^3 (the first mean data point, no mutant cells) appear
+  only in the authors' MATLAB code; Algorithm 2 of the supplement prints
+  $N = 1000$ and $N_{c0} = 1$, which are the settings of the generic examples,
+  not of the trastuzumab fit. The maintainers re-ran the recursion with
+  $N = 5000$ and an initial volume of 285 mm^3 against the authors' digitised
+  mean data. For the no-mutation model the RMSE minima were at $f_c/f_h = 1.035$
+  and $\mathrm{eff}_c = 0.055$ (treated-arm RMSE 46.96 mm^3, the value recorded
+  in the authors' code). For the mutation model, the printed Table S2 values
+  were a local RMSE minimum along every parameter axis that was checked. Both
+  results confirm these constants.
+* **Efficacy restarts at every dose.** Equation 4 describes a single dose. For
+  the weekly regimen the authors' code restarts the efficacy at full strength
+  at each dose (days 0, 7, 14 and 21) rather than summing the doses, and the
+  efficacy keeps waning after the last dose. The packaged models do the same
+  with `tad(central)`. Doses go into `central` only to carry the dose times;
+  the `central` amount itself is not used by the tumour model.
+* **Mutant-clone efficacy is poorly identified.** The authors state that the
+  mutation probability and the mutant fitness are not practically identifiable
+  from these data, and that the efficacy against the mutant clone cannot be
+  estimated with any certainty (Section 3.4).
+* **No variability model.** The fit minimised an unweighted RMSE against arm
+  means, so neither between-animal variability nor residual error was
+  estimated, and none is encoded.
+* **Figure 6C is not replicated.** It shows typical stochastic trajectories for
+  hypothetical single-dose and sustained regimens with a continuously active
+  efficacy, which is not a weekly dosing record. The authors' code for that
+  panel also uses the two-type model, while the caption and Figure S8B-C
+  describe a mutant population.
+* **Compartment names.** The paper's type-c and type-m populations are
+  `cancer_cells` and `mutant_cells`. The registered `sensitive_cells` /
+  `resistant_cells` pair is not used: in this fit the mutant clone is the
+  fitter clone and is *more* affected by trastuzumab, so it is not a
+  treatment-resistant clone.
