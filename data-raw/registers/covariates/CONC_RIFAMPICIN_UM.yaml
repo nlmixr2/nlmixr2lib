@@ -1,0 +1,32 @@
+names:
+- CONC_RIFAMPICIN_UM
+type: continuous
+scope: specific
+units: uM
+description: 'Rifampicin concentration bathing an in-vitro hepatocyte culture, supplied
+  as an exogenous covariate that drives ligand activation of the pregnane X receptor.
+  Distinct from a state-derived plasma concentration (`Cc`) and from the `CP_<drug>`
+  plasma-PD-driver family: this is an applied experimental concentration in the in-vitro
+  matrix. Molar sibling of `CONC_RIFAMPICIN_MGL`, which carries the same quantity
+  in mg/L for antibacterial time-kill models; the two are not interchangeable without
+  the 823 g/mol molecular weight, and the molar form is the one a receptor-binding
+  rate constant in uM^-1 h^-1 multiplies.'
+source_aliases:
+- alias: Lpxr
+  note: '`Lpxr` -- Lochman 2025 Materials and methods, ''Gene expression model''; the
+    total (intracellular plus extracellular) rifampicin concentration, assumed fixed
+    over time.'
+  from: bullet
+example_models: Lochman_2025_rifampicin_pxr_qsp.R
+notes: 'Reference: enters the PXR activation term `k_pxr_activation * (1 - pxr_active)
+  * CONC_RIFAMPICIN_UM`; set to 0 for the vehicle (0.1 percent dimethyl sulfoxide)
+  control, at which every fold mRNA state holds at its baseline of 1. Reference values
+  observed: Lochman 2025 fitted 1 uM and 10 uM, validated predictions at 0.1, 1, 10
+  and 30 uM, and swept 0.01-10 uM. Specific scope because the value is bound to rifampicin
+  and to the in-vitro experimental design. Member of the in-vitro applied-drug-concentration
+  `CONC_<drug>_<units>` family (siblings `CONC_DEXAMETHASONE_UM`, `CONC_BAI_UM`, `CONC_RIFAMPICIN_MGL`);
+  the drug token is spelled out, matching `CONMED_RIFAMPICIN` and `TRT_RIFAMPICIN`.
+  May be made time-varying to represent a medium change that removes rifampicin, although
+  Lochman 2025 holds it constant throughout.'
+gloss: canonical for in-vitro rifampicin concentration in uM driving PXR activation
+section: Drug exposure metrics
