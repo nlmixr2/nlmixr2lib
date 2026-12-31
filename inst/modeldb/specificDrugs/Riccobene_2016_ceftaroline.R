@@ -180,7 +180,7 @@ Riccobene_2016_ceftaroline <- function() {
     # distribution compartment (Results: the parallel decline of plasma
     # and ELF made an ELF compartment unidentifiable).
     # ---------------------------------------------------------------------
-    lrelf <- log(0.193); label("ELF / total-plasma ceftaroline concentration ratio PCELF (unitless)")                            # Suppl Table 1: PCELF (theta17) = 0.193 (95% CI 0.161, 0.226); main text Results quotes 0.193 (0.171, 0.215)
+    lratio_elf_plasma <- log(0.193); label("ELF / total-plasma ceftaroline concentration ratio PCELF (unitless)")                            # Suppl Table 1: PCELF (theta17) = 0.193 (95% CI 0.161, 0.226); main text Results quotes 0.193 (0.171, 0.215)
 
     # ---------------------------------------------------------------------
     # Covariate effects. All are fixed: Supplemental Table 1 marks each
@@ -226,7 +226,7 @@ Riccobene_2016_ceftaroline <- function() {
       0.00584, 0.0112, 0.0157, 0.0346
     )
     etalvp_ceftaroline ~ 0.02                  # VAR(Vp1c)  = 0.02  (%CV 14.1; 95% CI 0.00283, 0.0371)
-    etalrelf           ~ 0.128                 # VAR(PCELF) = 0.128 (%CV 35.8; 95% CI 0.0458, 0.211)
+    etalratio_elf_plasma           ~ 0.128                 # VAR(PCELF) = 0.128 (%CV 35.8; 95% CI 0.0458, 0.211)
 
     # ---------------------------------------------------------------------
     # Residual variability -- Supplemental Table 1, "Residual
@@ -289,7 +289,7 @@ Riccobene_2016_ceftaroline <- function() {
     q2_ceftaroline  <- exp(lq2_ceftaroline)                       * allom_cl
     vp2_ceftaroline <- exp(lvp2_ceftaroline)                      * allom_v
 
-    relf <- exp(lrelf + etalrelf)
+    ratio_elf_plasma <- exp(lratio_elf_plasma + etalratio_elf_plasma)
 
     # ----- Micro-constants
     kel <- cl / vc
@@ -327,7 +327,7 @@ Riccobene_2016_ceftaroline <- function() {
     # ----- Observations and residual error
     Cc             <- central             / vc
     Cc_ceftaroline <- central_ceftaroline / vc_ceftaroline
-    Celf           <- Cc_ceftaroline * relf
+    Celf           <- Cc_ceftaroline * ratio_elf_plasma
 
     Cc             ~ add(addSd)             + prop(propSd)
     Cc_ceftaroline ~ add(addSd_ceftaroline) + prop(propSd_ceftaroline)

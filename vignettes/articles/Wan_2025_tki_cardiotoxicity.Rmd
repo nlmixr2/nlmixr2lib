@@ -154,7 +154,7 @@ structure and constants:
 | `etki` = survival x AAC replacing E_EP_SV | -- | Eq. 15 |
 | `kout_sv`, `kout_edv`, `kout_hr`, `kout_tpr`, `FB_MAP_0`, MAP exponent | 0.0308, 0.0308, 2.83, 0.875 1/h, 0.0029, -1.98 | Sang 2021 Table 1 and Eq. 8, per Section 4.3 |
 | `FB_LVESV` healthy / hypertension / DCM | 0.0042 / 0.0045 / 0.0028 1/mL | Table 2 |
-| `etalfb_lvesv` | log(1 + 0.124^2) | Table 2 CV_FB_LVESV |
+| `etalgain_feedback_lvesv` | log(1 + 0.124^2) | Table 2 CV_FB_LVESV |
 | Baselines LVEDV0, Index_SV0, MAP0, HR0 | covariates | Table 2 |
 
 The per-TKI values as stored in the model files:
@@ -631,7 +631,7 @@ translation to clinical incidence.
   variability on the corresponding parameters (variance log(1 + CV^2)),
   including CV of F on `fdepot`; the Table 2 CVs of MAP0, LVEDV0 and Index_SV0
   describe the covariate distribution of the virtual cohort rather than model
-  random effects; CV_FB_LVESV is the random effect `etalfb_lvesv`. The TD
+  random effects; CV_FB_LVESV is the random effect `etalgain_feedback_lvesv`. The TD
   parameters have no variability.
 * **Cardiovascular QSP.** The dissipation rate constants, the MAP feedback
   `FB_MAP_0` with its baseline-MAP exponent, and the numerical guard are those

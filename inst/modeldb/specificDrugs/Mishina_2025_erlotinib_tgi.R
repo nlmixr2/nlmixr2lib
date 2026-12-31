@@ -62,7 +62,7 @@ Mishina_2025_erlotinib_tgi <- function() {
     label("Typical baseline tumor size Base (cm)") # S4 TGI table: Base_pop = 6.9 (RSE 3.42%)
     lkkill <- log(0.164)
     label("Typical initial drug-induced tumor shrinkage rate constant kd (1/month)") # S4 TGI table: k_d_pop = 0.164 (RSE 25.2%)
-    lp <- log(0.0247)
+    lkgrow <- log(0.0247)
     label("Typical exponential tumor growth rate constant kg (1/month)") # S4 TGI table: k_g_pop = 0.0247 (RSE 15.6%)
     lkdecay_drug_effect <- log(0.9)
     label("Typical treatment-efficacy decay rate constant lambda (1/month)") # S4 TGI table: la_pop = 0.9 (RSE 26.7%)
@@ -78,7 +78,7 @@ Mishina_2025_erlotinib_tgi <- function() {
 
     # IIV. cov(Base, kd) = corr * omega_Base * omega_kd = -0.396 * 0.65 * 1.57 = -0.404118
     etalrbase + etalkkill ~ c(0.4225, -0.404118, 2.4649) # S4 TGI table: omega_Base = 0.65, omega_k_d = 1.57, corr_k_d_Base = -0.396
-    etalp ~ 2.1609 # S4 TGI table: omega_k_g = 1.47 -> 1.47^2
+    etalkgrow ~ 2.1609 # S4 TGI table: omega_k_g = 1.47 -> 1.47^2
     etalkdecay_drug_effect ~ 4.1209 # S4 TGI table: omega_la = 2.03 -> 2.03^2
 
     # Residual error: additive on LN_DV = log(SLD + 1) (Model_Code/tgi_LN_DV_fit.txt),
@@ -92,12 +92,12 @@ Mishina_2025_erlotinib_tgi <- function() {
   model({
     rbase <- exp(lrbase + cov_ldh_rbase * log(LDH / 177) + etalrbase)
     kkill <- exp(lkkill + cov_nlr_kkill * log(NLR / 3.72) + cov_smoke_kkill * SMOKE + etalkkill)
-    p <- exp(lp + etalp)
+    kgrow <- exp(lkgrow + etalkgrow)
     kdecay_drug_effect <- exp(lkdecay_drug_effect + etalkdecay_drug_effect)
 
     # Paper Table 1 TGI and Model_Code/tgi_LN_DV_fit.txt:
     # SLD = Base * exp(k_g * t - (k_d / la) * (1 - exp(-la * t))), t in months from the start of erlotinib.
-    tumor_size <- rbase * exp(p * t - (kkill / kdecay_drug_effect) * (1 - exp(-kdecay_drug_effect * t)))
+    tumor_size <- rbase * exp(kgrow * t - (kkill / kdecay_drug_effect) * (1 - exp(-kdecay_drug_effect * t)))
     tumor_size ~ add(addSd) + yeoJohnson(yeojohnson_resid_tumor_size)
   })
 }

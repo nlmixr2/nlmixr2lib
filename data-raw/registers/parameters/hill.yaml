@@ -528,5 +528,9 @@ former_names:
   now: hill_il1r_proreplicative
   models: 1
   step: short-names
+- name: hill_dr
+  now: hill_downregulation
+  models: 1
+  step: short-stems
 gloss: canonical Hill / sigmoid-shape coefficient
 section: Paper-named mechanistic parameters

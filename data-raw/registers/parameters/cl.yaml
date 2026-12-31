@@ -131,5 +131,53 @@ former_names:
   now: cl_tubular_reabsorption
   models: 3
   step: short-names
+- name: clin_adipose
+  now: cl_influx_adipose
+  models: 1
+  step: short-stems
+- name: clin_bone
+  now: cl_influx_bone
+  models: 1
+  step: short-stems
+- name: clin_gut
+  now: cl_influx_gut
+  models: 1
+  step: short-stems
+- name: clin_heart
+  now: cl_influx_heart
+  models: 1
+  step: short-stems
+- name: clin_lung
+  now: cl_influx_lung
+  models: 1
+  step: short-stems
+- name: clin_muscle
+  now: cl_influx_muscle
+  models: 1
+  step: short-stems
+- name: clin_ot_brain
+  now: cl_influx_brain_other_transporters
+  models: 1
+  step: short-stems
+- name: clin_ot_heart
+  now: cl_influx_heart_other_transporters
+  models: 1
+  step: short-stems
+- name: clin_skin
+  now: cl_influx_skin
+  models: 1
+  step: short-stems
+- name: clout_ot_brain
+  now: cl_efflux_brain_other_transporters
+  models: 1
+  step: short-stems
+- name: clout_ot_heart
+  now: cl_efflux_heart_other_transporters
+  models: 1
+  step: short-stems
+- name: p_clint_pd
+  now: cl_passive_diffusion_hepatic_perpetrator
+  models: 1
+  step: short-stems
 gloss: canonical bare total clearance
 section: Bare structural PK parameters

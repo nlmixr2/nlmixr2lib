@@ -407,7 +407,7 @@ first-order fraction is `ffo = min(1, amt_fo / dose)` and the remaining
 modelled rate `r_central` (`rate(central) <- r_central`, dose records `rate = -1`). Each
 administration is then two dose records (depot and central) with the same
 `amt`, and the per-administration dose must be a covariate column because the
-split is evaluated at the dose. Distinct from `logitffo` (a dose-independent
+split is evaluated at the dose. Distinct from `logitf_first_order` (a dose-independent
 fraction), `ld1` / `ld2` (durations) and `lr1` (the zero-order rate). Source
 alias `AK1`. Founding example: `Wojciechowski_2022_abrocitinib.R`
 (`amt_fo = 121 mg`). When `ffo = 1` the central record carries no drug: drop
@@ -470,9 +470,9 @@ that resolve the gastric and intestinal lumen as explicit states (`stomach`,
 
 Three boundaries to respect:
 
-- `lkbile` is **not** `kbm`. `kbm` is registered as the biliary-*metabolite*
-  excretion rate constant (a metabolite leaving a plasma / central compartment);
-  `lkbile` is parent drug leaving `liver`. Do not widen `kbm` to cover this case.
+- `lkbile` is parent drug leaving `liver`. A transfer from the central
+  compartment into the gallbladder is named for its two ends,
+  `lk_central_gallbladder`.
 - The absorption rate constant out of `gut_lumen` remains the ordinary canonical
   `lka` -- do not mint a gut-specific absorption name.
 - `lkreab` is **not** `lka`. `lka` is the first-pass absorption of the
@@ -524,11 +524,11 @@ rate constants directly:
 - `lkout` — log first-order elimination rate constant of the turnover pool.
 - `lkdeg` — log first-order degradation rate constant (synonym for elimination in some papers).
 - `lksyn` — log zero-order synthesis rate constant (alternate name for `kin`).
-- `lkpin` — log zero-order rate constant for production of a **precursor** pool (used in `indirect_prec_*` precursor-pool models).
+- `lkprod_precursor` — log zero-order rate constant for production of a **precursor** pool (used in `indirect_prec_*` precursor-pool models).
 - `lkpout` — log first-order rate constant for loss of a **precursor** pool (used in `indirect_prec_*` precursor-pool models).
 
 Inside `model()` the bare names are `kin`, `kout`, `kdeg`, `ksyn`,
-`kpin`, `kpout`. Suffix variants `lkin_<analyte>` etc. are permitted
+`kprod_precursor`, `kpout`. Suffix variants `lkin_<analyte>` etc. are permitted
 for multi-analyte / combination-therapy IDR models.
 
 The compartment-suffixed `kin_<compartment>` / `kout_<compartment>`
@@ -668,6 +668,31 @@ whose name contains the letter (`pi3k_total`). Every rename is recorded in
 `data-raw/name-history/renames.tsv` and, for registered names, in the entry's
 `former_names`.
 
+**A registered name is not an abbreviation either.** A short name is kept where
+every pharmacometrician reads it one way (`ka`, `cl`, `vc`, `q`, `kel`, `tlag`,
+`mtt`, `emax`, `ec50`, `e0`, `c0`, `et50`, `hill`, `kin`, `kout`, `kon`, `koff`,
+`kd`, `km`, `vmax`). A programming-style abbreviation is spelled out, and a
+good short name is used only for the quantity it is registered as:
+
+| Was | Name |
+|---|---|
+| `gam1`, `gam2`; `ra`, `ra2` | `shape_weibull`, `rate_weibull`, with the process as a suffix (`_depot2`) |
+| `ffo` | `f_first_order` (and `f_zero_order` for the other arm) |
+| `inoc`, `zmic` | `inoculum`, `mic_pharmacodynamic` |
+| `p` | `kgrow`, `kgrow_linear`, `kgrow_<x>` for growth; `prod_virus` for viral production |
+| `k1`, `k2` | `kon_<x>` / `koff_<x>`, or the rate constant's own process name |
+| `k1e` | `kin_effect` |
+| `relf`, `cmpr`, `ppc` | `ratio_elf_plasma`, `ratio_milk_plasma`, `ratio_<place>_<reference>` |
+| `sfkp`, `rdif` | `sf_kp`, `ratio_ps_dif_active` |
+| `sdl`, `sdh`, `sd50` | `sd_resid_low`, `sd_resid_high`, `conc_sd_resid_50` |
+| `ovdp` | `overdispersion` |
+| `sc` | `sieving`, `sieving_<x>` |
+| `qdia`, `qpfr` | `q_dialysate`, `q_fluid_removal` |
+| `kdar`, `kpin`, `kbm` | `kdecay_dar`, `kprod_precursor`, `k_central_gallbladder` |
+| `clgi`, `velf`, `dge` | `cl_glucose_insulin_dependent`, `v_elf`, `dur_gallbladder_emptying` |
+| `haz0` | `haz_base`, `haz_base_<event>` |
+| `ka` that is not absorption, `kel` that is an onset rate, `kin` / `kout` that are not turnover production and loss | the process name (`kdec`, `konset`, `kint_<x>`), except that a model solved with `linCmt()` keeps the names it reads |
+
 The `lnn` / `nn_fix` form is reserved for Wang & co-authors'
 sigmoidicity exponent in specific BDE / morphine-like models and is a
 distinct canonical from `lhill`.
@@ -728,10 +753,10 @@ Founding example: `Oualha_2018_enoxaparin.R`.
 
 ## Lactation: milk-to-plasma transfer
 
-Canonical milk-to-plasma **concentration** ratio: **`lcmpr`** (log-transformed),
-bare name `cmpr` inside `model()`. Dimensionless.
+Canonical milk-to-plasma **concentration** ratio: **`lratio_milk_plasma`** (log-transformed),
+bare name `ratio_milk_plasma` inside `model()`. Dimensionless.
 
-Use `cmpr` when a lactation popPK paper estimates a milk:plasma concentration
+Use `ratio_milk_plasma` when a lactation popPK paper estimates a milk:plasma concentration
 ratio as a model parameter and the milk data are too sparse to support a
 separate milk compartment. Breast-milk concentration is then an algebraic
 observable rather than an ODE state:
@@ -754,7 +779,7 @@ actually parameterises the model on exposure ratio. Papers commonly report an
 `MPRauc` as a *derived simulation output*; compute that in the vignette from the
 simulated profiles instead.
 
-Distinct from `kp_milk` below: `cmpr` is **fitted** to paired maternal plasma and
+Distinct from `kp_milk` below: `ratio_milk_plasma` is **fitted** to paired maternal plasma and
 milk observations, whereas a `kp` is a predicted or literature-fixed partition
 constant feeding a mechanistic milk compartment. The two coexist.
 
@@ -786,7 +811,7 @@ estimated when the paper fits them.
 
 `kp_milk` / `lkp_milk` is the lactation member — the milk:plasma partition
 coefficient for **mechanistic milk-compartment** models. Use it only when the
-paper supplies a partition coefficient as a mechanistic input; use `cmpr` above
+paper supplies a partition coefficient as a mechanistic input; use `ratio_milk_plasma` above
 when the paper estimates a concentration ratio as a popPK parameter.
 
 Three boundaries to respect:
@@ -795,7 +820,7 @@ Three boundaries to respect:
   tissues, not one named organ; `sf<n>` scales a predicted Kpu rather than
   replacing it. Neither is a member of this family.
 - `lkp_f` and `lkp_hb` (`Li_2015_taspoglutide_mbma.R`) are placebo-response rate
-  constants for fasting plasma glucose and HbA1c, and `lkpin` / `lkpout` are
+  constants for fasting plasma glucose and HbA1c, and `lkprod_precursor` / `lkpout` are
   precursor-pool turnover constants. These share the prefix but are **not**
   partition coefficients.
 - Bare `kp_*` names that qualify rather than name a tissue (`kp_free`,
@@ -829,7 +854,7 @@ slope * t`).
 ## Transform prefixes
 
 - `l` — natural log (`lka`, `lcl`, `lfdepot`)
-- `logit` — logit (`logitffo`, `logitemax`)
+- `logit` — logit (`logitf_first_order`, `logitemax`)
 - `probit` — probit
 - Any other transform: spell it out as a prefix
 
@@ -1065,7 +1090,7 @@ Recommended patterns:
 - `kint`, `kcat`, `kpro`, `krmr` — fractional rate constants (1/time). When a rate is recomputed at steady state vs. dynamically, suffix the steady-state value with `_0` (e.g., `kcat_0`) and leave the dynamic one unsuffixed.
 - `rbase_<species>` — baseline concentration of an endogenous species (e.g., `rbase_phe`). Use this as the initial condition: `<species>(0) <- rbase_<species>`.
 - `f_<fraction>` — unitless fractional-activity scalars (e.g., `f_pah` = fraction of healthy PAH activity).
-- Response-state and aging-layer rate constants: `k<state>` fills a named state (`kbwloss`, `khba1cred`, `knausea`), `emax_<state>` is its logistic plateau, `kdam` / `krep_clear` / `krep_deg` / `krapa` drive `damage` / `repair`, `kfra` / `kfra_rep` / `kbag` drive `frailty` / `bioagegap`, and `drug_d` / `drug_r` are `fixed()` time-averaged combination-therapy scalars. Founding example: `Goryanin_2026_semaglutide_aging_qsp.R`.
+- Response-state and aging-layer rate constants: `k<state>` fills a named state (`kbwloss`, `khba1cred`, `knausea`), `emax_<state>` is its logistic plateau, `kdam` / `krep_clear` / `krep_deg` / `krapa` drive `damage` / `repair`, `kprod_frailty` / `ksuppress_frailty_repair` / `kprod_bioagegap` drive `frailty` / `bioagegap`, and `drug_d` / `drug_r` are `fixed()` time-averaged combination-therapy scalars. Founding example: `Goryanin_2026_semaglutide_aging_qsp.R`.
 - `vd` — body-weight-normalized volume of distribution (L/kg) when the paper uses it that way. Don't rename to `vc` if the paper's mechanism makes `vd` meaningful.
 
 Pulsatile hormone secretion (`vanEsdonk_2020_bim23b065_gh.R`): Gaussian pulses
@@ -1247,7 +1272,7 @@ shape of the rise:
 
 | Form | Roles |
 |---|---|
-| Weibull: `ka <- kamax * (1 - exp(-(ra * tad(depot))^gam1))` | `lkamax`, `lra`, `lgam1`. Founding example: `Desai_2016_isavuconazole.R` |
+| Weibull: `ka <- kamax * (1 - exp(-(rate_weibull * tad(depot))^shape_weibull))` | `lkamax`, `lrate_weibull`, `lshape_weibull`. Founding example: `Desai_2016_isavuconazole.R` |
 | Hill: `ka <- kamax * tad(depot)^ka_time_hill / (ka_t50^ka_time_hill + tad(depot)^ka_time_hill)` | `lkamax`, `lka_t50`, `ka_time_hill` (bare unless the source estimated its log, as for `cl_time_hill`); `tad` resets at each dose. Founding example: `Alhadab_2020_venetoclax_ritonavir.R` |
 
 Guard `tad(depot)` with `if (tad(depot) >= 0)`: it is NA before the first dose

@@ -100,12 +100,12 @@ The table below collects them in one place for review.
 | `lvc_cepm` (CEPM V/Fm) | log(1.1) L/kg | Campagne 2019 Table 2 (5.3% RSE) |
 | `lq_cepm` (CEPM Q/Fm) | log(1.6) L/h/kg | Campagne 2019 Table 2 (9.0% RSE) |
 | `lvp_cepm` (CEPM Vp/Fm) | log(1.7) L/kg | Campagne 2019 Table 2 (7.1% RSE) |
-| `lclin` (CTX CLin) | log(4.3e-4) L/h/kg | Campagne 2019 Table 2 (16% RSE) |
-| `lclef` (CTX CLef) | log(2.4e-3) L/h/kg | Campagne 2019 Table 2 (7.0% RSE) |
-| `lclin_4ohctx` (4OH-CTX CLin) | log(2.3e-4) L/h/kg | Campagne 2019 Table 2 (25% RSE) |
-| `lclef_4ohctx` (4OH-CTX CLef) | log(3.3e-3) L/h/kg | Campagne 2019 Table 2 (4.9% RSE) |
-| `lclin_cepm` (CEPM CLin) | log(8.8e-5) L/h/kg | Campagne 2019 Table 2 (17% RSE) |
-| `lclef_cepm` (CEPM CLef) | log(1.5e-3) L/h/kg | Campagne 2019 Table 2 (7.2% RSE) |
+| `lcl_influx_ecf` (CTX CLin) | log(4.3e-4) L/h/kg | Campagne 2019 Table 2 (16% RSE) |
+| `lcl_efflux_ecf` (CTX CLef) | log(2.4e-3) L/h/kg | Campagne 2019 Table 2 (7.0% RSE) |
+| `lcl_influx_ecf_4ohctx` (4OH-CTX CLin) | log(2.3e-4) L/h/kg | Campagne 2019 Table 2 (25% RSE) |
+| `lcl_efflux_ecf_4ohctx` (4OH-CTX CLef) | log(3.3e-3) L/h/kg | Campagne 2019 Table 2 (4.9% RSE) |
+| `lcl_influx_ecf_cepm` (CEPM CLin) | log(8.8e-5) L/h/kg | Campagne 2019 Table 2 (17% RSE) |
+| `lcl_efflux_ecf_cepm` (CEPM CLef) | log(1.5e-3) L/h/kg | Campagne 2019 Table 2 (7.2% RSE) |
 | `lv_ecf` (ECF volume, FIXED) | log(0.001) L/kg | Campagne 2019 Methods, citing Stewart 2010 (ref 26) |
 | `fu` (CTX FU, FIXED) | 0.26 | Campagne 2019 Results, "Plasma protein binding studies" (median, range 0.24-0.28) |
 | `fu_4ohctx` (4OH-CTX FU, FIXED) | 0.39 | Campagne 2019 Results (median, range 0.28-0.48) |
@@ -114,11 +114,11 @@ The table below collects them in one place for review.
 | `etalcl_4ohctx` (eta-CL_4OH-CTX) | SD = 0.13 -> var = 0.0169 | Campagne 2019 Table 2 (19% RSE) |
 | `etalcl_cepm` (eta-CL_CEPM) | SD = 0.094 -> var = 0.008836 | Campagne 2019 Table 2 (25% RSE) |
 | `etalvc_cepm` (eta-V_CEPM) | SD = 0.22 -> var = 0.0484 | Campagne 2019 Table 2 (21% RSE) |
-| `etalclin` (eta-CLin_CTX) | SD = 0.31 -> var = 0.0961 | Campagne 2019 Table 2 (51% RSE) |
-| `etalclef` (eta-CLef_CTX) | SD = 0.23 -> var = 0.0529 | Campagne 2019 Table 2 (22% RSE) |
-| `etalclin_4ohctx` (eta-CLin_4OH-CTX) | SD = 0.86 -> var = 0.7396 | Campagne 2019 Table 2 (19% RSE) |
-| `etalclin_cepm` (eta-CLin_CEPM) | SD = 0.62 -> var = 0.3844 | Campagne 2019 Table 2 (19% RSE) |
-| `etalclef_cepm` (eta-CLef_CEPM) | SD = 0.20 -> var = 0.04 | Campagne 2019 Table 2 (38% RSE) |
+| `etalcl_influx_ecf` (eta-CLin_CTX) | SD = 0.31 -> var = 0.0961 | Campagne 2019 Table 2 (51% RSE) |
+| `etalcl_efflux_ecf` (eta-CLef_CTX) | SD = 0.23 -> var = 0.0529 | Campagne 2019 Table 2 (22% RSE) |
+| `etalcl_influx_ecf_4ohctx` (eta-CLin_4OH-CTX) | SD = 0.86 -> var = 0.7396 | Campagne 2019 Table 2 (19% RSE) |
+| `etalcl_influx_ecf_cepm` (eta-CLin_CEPM) | SD = 0.62 -> var = 0.3844 | Campagne 2019 Table 2 (19% RSE) |
+| `etalcl_efflux_ecf_cepm` (eta-CLef_CEPM) | SD = 0.20 -> var = 0.04 | Campagne 2019 Table 2 (38% RSE) |
 | `propSd` (CTX plasma RUV) | 0.24 | Campagne 2019 Table 2 (11% RSE) |
 | `propSd_4ohctx` (4OH-CTX plasma RUV) | 0.29 | Campagne 2019 Table 2 (11% RSE) |
 | `propSd_cepm` (CEPM plasma RUV) | 0.18 | Campagne 2019 Table 2 (12% RSE) |

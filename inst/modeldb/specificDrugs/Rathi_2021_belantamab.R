@@ -168,7 +168,7 @@ Rathi_2021_belantamab <- function() {
     lvc_mcmmaf <- log(30.4); label("cys-mcMMAF central volume V3 (L)") # Table S4 TVV3 30.4
     lk12_mcmmaf <- log(74.9); label("cys-mcMMAF central-to-peripheral rate constant K34 (1/day)") # Table S4 K34 74.9
     lk21_mcmmaf <- log(5.62); label("cys-mcMMAF peripheral-to-central rate constant K43 (1/day)") # Table S4 K43 5.62
-    lkdar <- log(0.067); label("First-order decline rate of the drug-to-antibody ratio with time after dose, RATE-DAR (1/day)") # Table S4 RATE-DAR 0.067; Results 'time to 50% reduction in DAR was 10.3 days'
+    lkdecay_dar <- log(0.067); label("First-order decline rate of the drug-to-antibody ratio with time after dose, RATE-DAR (1/day)") # Table S4 RATE-DAR 0.067; Results 'time to 50% reduction in DAR was 10.3 days'
     # Product DAR0 is read from a dataset column (control stream DAR0 = DAR)
     # and no value is printed anywhere in the paper or supplement. Back-solved
     # by the maintainers from the paper's typical-patient cys-mcMMAF Cavg of
@@ -305,9 +305,9 @@ Rathi_2021_belantamab <- function() {
     # Empirical drug-to-antibody ratio, reset to DAR0 at every dose and
     # declining exponentially with the time after the most recent dose
     # (Results equation; control stream DARF = DAR0 * EXP(-BETA * TAD)).
-    kdar <- exp(lkdar)
+    kdecay_dar <- exp(lkdecay_dar)
     tad_dar <- tad()
-    dar <- mdar * exp(-kdar * tad_dar)
+    dar <- mdar * exp(-kdecay_dar * tad_dar)
 
     # ------------------------------------------------------------
     # ODEs. Dose (mg ADC) goes into central.

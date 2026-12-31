@@ -38,7 +38,12 @@ AlZubi_2020_doxorubicin_implant_qsp <- function() {
     "ke_cell",
     "kc_cell",
     "f_volume_extracellular",
-    "kcrowd"
+    "kcrowd",
+    "permeability_tumor_unbound",
+    "permeability_normal_unbound",
+    "permeability_tumor_bound",
+    "permeability_normal_bound",
+    "hydraulic_conductivity_normal"
   )
 
   compartmentData <- list(
@@ -2912,16 +2917,16 @@ AlZubi_2020_doxorubicin_implant_qsp <- function() {
     d_normal_bound <- fixed(4.17e-12); label("Diffusivity of albumin-bound doxorubicin in normal tissue D_n (m^2/s)") # Table 5 D_n bound = 4.17 x 10^-12 m^2/s
     kbind_alb <- fixed(0.833); label("Doxorubicin-albumin association rate constant k_a (1/s)") # Table 5 k_a = 0.833 1/s
     kunbind_alb <- fixed(0.278); label("Doxorubicin-albumin dissociation rate constant k_d (1/s)") # Table 5 k_d = 0.278 1/s
-    p_tumor_unbound <- fixed(1e-6); label("Microvascular permeability to free doxorubicin in tumour P_t (m/s)") # Table 5 P_t free = 1 x 10^-6 m/s
-    p_normal_unbound <- fixed(3.33e-7); label("Microvascular permeability to free doxorubicin in normal tissue P_n (m/s)") # Table 5 P_n free = 3.33 x 10^-7 m/s
-    p_tumor_bound <- fixed(7.8e-9); label("Microvascular permeability to bound doxorubicin in tumour P_t (m/s)") # Table 5 P_t bound = 7.8 x 10^-9 m/s
-    p_normal_bound <- fixed(2.6e-9); label("Microvascular permeability to bound doxorubicin in normal tissue P_n (m/s)") # Table 5 P_n bound = 2.6 x 10^-9 m/s
+    permeability_tumor_unbound <- fixed(1e-6); label("Microvascular permeability to free doxorubicin in tumour P_t (m/s)") # Table 5 P_t free = 1 x 10^-6 m/s
+    permeability_normal_unbound <- fixed(3.33e-7); label("Microvascular permeability to free doxorubicin in normal tissue P_n (m/s)") # Table 5 P_n free = 3.33 x 10^-7 m/s
+    permeability_tumor_bound <- fixed(7.8e-9); label("Microvascular permeability to bound doxorubicin in tumour P_t (m/s)") # Table 5 P_t bound = 7.8 x 10^-9 m/s
+    permeability_normal_bound <- fixed(2.6e-9); label("Microvascular permeability to bound doxorubicin in normal tissue P_n (m/s)") # Table 5 P_n bound = 2.6 x 10^-9 m/s
 
     # Interstitial fluid transport (Table 4; SI units)
     sv_tum <- fixed(10000); label("Microvascular surface area per tissue volume in tumour S_v/V (1/m)") # Table 4 S_v/V tumour = 10,000 1/m
     sv_nor <- fixed(7000); label("Microvascular surface area per tissue volume in normal tissue S_v/V (1/m)") # Table 4 S_v/V normal = 7000 1/m
     lhydraulic_conductivity_tumor <- fixed(2.1e-11); label("Hydraulic conductivity of the tumour microvessel wall L_v (m/(Pa*s))") # Table 4 L_v tumour = 2.10 x 10^-11 m/(Pa s)
-    lp_nor <- fixed(2.7e-12); label("Hydraulic conductivity of the normal-tissue microvessel wall L_v (m/(Pa*s))") # Table 4 L_v normal = 2.70 x 10^-12 m/(Pa s)
+    hydraulic_conductivity_normal <- fixed(2.7e-12); label("Hydraulic conductivity of the normal-tissue microvessel wall L_v (m/(Pa*s))") # Table 4 L_v normal = 2.70 x 10^-12 m/(Pa s)
     lsv_nor <- fixed(4.17e-7); label("Lymphatic filtration coefficient of normal tissue L_l S_l/V (1/(Pa*s))") # Table 4 L_l S_l/V normal = 4.17 x 10^-7 1/(Pa s); tumour = 0
     khyd_tum <- fixed(3.1e-14); label("Interstitial hydraulic conductivity of tumour k (m^2/(Pa*s))") # Table 4 k tumour = 3.10 x 10^-14 m^2/(Pa s)
     khyd_nor <- fixed(6.4e-15); label("Interstitial hydraulic conductivity of normal tissue k (m^2/(Pa*s))") # Table 4 k normal = 6.40 x 10^-15 m^2/(Pa s)
@@ -2970,7 +2975,7 @@ AlZubi_2020_doxorubicin_implant_qsp <- function() {
     # of the spherically symmetric problem: u = r (P - Pe) obeys u'' = alpha^2 u.
     pe_tum <- pressure_microvascular - reflection_vascular_tumor * (oncotic_pressure_plasma - oncotic_pressure_interstitium_tumor)
     lvs_tum <- lhydraulic_conductivity_tumor * sv_tum
-    lvs_nor <- lp_nor * sv_nor
+    lvs_nor <- hydraulic_conductivity_normal * sv_nor
     pe_nor <- (lvs_nor * (pressure_microvascular - reflection_vascular_normal * (oncotic_pressure_plasma - oncotic_pressure_interstitium_normal)) + lsv_nor * pressure_lymphatic) / (lvs_nor + lsv_nor)
     alp <- sqrt(lvs_tum / khyd_tum)
     bet <- sqrt((lvs_nor + lsv_nor) / khyd_nor)
@@ -2992,10 +2997,10 @@ AlZubi_2020_doxorubicin_implant_qsp <- function() {
     ccc <- c0 - cdd * eb
 
     # Region rates (1/s)
-    g_tumor_unbound <- p_tumor_unbound * sv_tum
-    g_tumor_bound <- p_tumor_bound * sv_tum
-    g_normal_unbound <- p_normal_unbound * sv_nor
-    g_normal_bound <- p_normal_bound * sv_nor
+    g_tumor_unbound <- permeability_tumor_unbound * sv_tum
+    g_tumor_bound <- permeability_tumor_bound * sv_tum
+    g_normal_unbound <- permeability_normal_unbound * sv_nor
+    g_normal_bound <- permeability_normal_bound * sv_nor
     kecell <- ke_cell * f_volume_extracellular
 
     # Shell region indicators (ablated / viable tumour) and pressures

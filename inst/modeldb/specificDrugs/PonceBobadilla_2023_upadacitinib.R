@@ -217,7 +217,7 @@ PonceBobadilla_2023_upadacitinib <- function() {
     label("First-order absorption rate constant of the extended-release tablet (1/h)") # OSM Table 6 'Extended-Release KA (1/h)' = 0.114 (95% CI 0.102-0.128)
     ltlag_er <- log(0.159)
     label("First-order absorption lag time of the extended-release tablet (h)") # OSM Table 6 'Extended-Release Absorption Lag Time (h)' = 0.159 (95% CI 0.150-0.169)
-    logitffo <- log(0.275 / 0.725)
+    logitf_first_order <- log(0.275 / 0.725)
     label("Logit of the fraction of the extended-release dose taking the first-order depot route (unitless)") # OSM Table 6 'Fraction of Extended-Release Dose Absorbed through Zero-Order Process (%)' = 72.5 (95% CI 71.8-73.2); first-order share 1 - 0.725 = 0.275
     ld2 <- log(3.39)
     label("Duration of the zero-order extended-release input into the central compartment (h)") # OSM Table 6 'Zero-Order Absorption Duration (h)' = 3.39 (95% CI 3.32-3.45)
@@ -288,7 +288,7 @@ PonceBobadilla_2023_upadacitinib <- function() {
     ka <- ka_er * FORM_UPA_ER + ka_ir * (1 - FORM_UPA_ER)
     tlag <- exp(ltlag_er * FORM_UPA_ER + ltlag_ir * (1 - FORM_UPA_ER))
     frel <- exp(lfrel_er * FORM_UPA_ER)
-    ffo <- expit(logitffo) * FORM_UPA_ER + (1 - FORM_UPA_ER)
+    f_first_order <- expit(logitf_first_order) * FORM_UPA_ER + (1 - FORM_UPA_ER)
 
     # Individual parameters (OSM Methods: power functions of median-normalized
     # continuous covariates and exp(cov * theta) for binary covariates).
@@ -318,8 +318,8 @@ PonceBobadilla_2023_upadacitinib <- function() {
     d/dt(central) <- ka * depot - (kel + k12) * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
-    f(depot) <- frel * ffo
-    f(central) <- frel * (1 - ffo)
+    f(depot) <- frel * f_first_order
+    f(central) <- frel * (1 - f_first_order)
     dur(central) <- d2
     # The paper describes the lag time as applying to the first-order
     # absorption, so the zero-order arm starts at the dose time.

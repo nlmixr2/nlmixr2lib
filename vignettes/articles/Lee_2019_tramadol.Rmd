@@ -116,7 +116,7 @@ give the same profile to solver precision.
 ```{r dosing-helper}
 # Fraction of the dose taking the first-order route; no IIV was reported on Fr,
 # so this is a single number for every subject.
-FFO <- plogis(as.numeric(ui$theta[["logitffo"]]))
+FFO <- plogis(as.numeric(ui$theta[["logitf_first_order"]]))
 stopifnot(abs(FFO - 0.88) < 1e-8)
 
 # knitr::kable() emits markdown and pandoc reads a bare '*' as an emphasis
@@ -197,7 +197,7 @@ naming its source location; they are collected here for review.
 | `lka` (ka) | 0.095 1/h | Table 2, row "ka (hr-1)" |
 | `ld1` (D2) | 1.93 h | Table 2, row "D2 (hr)" |
 | `ltlag` (ALAG2) | 1.63 h | Table 2, row "ALAG2 (hr)" |
-| `logitffo` (Fr) | 0.88 | Table 2, row "Fr" |
+| `logitf_first_order` (Fr) | 0.88 | Table 2, row "Fr" |
 | `lcl_form_m1` (CLPM/F) | 4.11 L/h | Table 2, row "CLPM/F (L/hr)" |
 | `lcl_m1` (CLM/F) | 15.8 L/h | Table 2, row "CLM/F (L/hr)" |
 | `lvc_m1` (Vm/F) | 8.63 L | Table 2, row "Vm/F (L)" |

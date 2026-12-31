@@ -98,7 +98,7 @@ Saporta_2024_afabicin_invitro <- function() {
     # Starting inoculum is set by the experiment, not estimated. Default is
     # the round value nearest the median starting inoculum drawn in Figure 2
     # (upper broken line, about 6 log10 CFU/mL).
-    linoc <- fixed(log(1e6)); label("Log starting bacterial inoculum; design input (CFU/mL)")      # Methods: target inocula 1.6e5 to 2.0e7 CFU/mL; Figure 2 median starting inoculum about 6 log10 CFU/mL
+    linoculum <- fixed(log(1e6)); label("Log starting bacterial inoculum; design input (CFU/mL)")      # Methods: target inocula 1.6e5 to 2.0e7 CFU/mL; Figure 2 median starting inoculum about 6 log10 CFU/mL
 
     # ---- Bacterial growth (Table 1, in vitro column) --------------------
     lkgrow <- fixed(log(1.13)); label("Log bacterial growth rate constant kgrowth (1/h)")        # Table 1: kgrowth = 1.13 1/h (RSE 2.0%), footnote a: fixed from the growth-control fit
@@ -162,7 +162,7 @@ Saporta_2024_afabicin_invitro <- function() {
 
     # ---- 7. Initial conditions --------------------------------------------
     # Methods: all bacteria start in S; ASoff = 1 and ASon = 0 at start.
-    bact_s(0) <- exp(linoc)
+    bact_s(0) <- exp(linoculum)
     aroff(0) <- 1
 
     # ---- 8. Observation ----------------------------------------------------

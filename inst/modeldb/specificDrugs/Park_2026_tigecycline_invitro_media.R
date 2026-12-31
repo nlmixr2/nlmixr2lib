@@ -62,7 +62,7 @@ Park_2026_tigecycline_invitro_media <- function() {
     lkdeg_mhb <- fixed(log(0.017)); label("Log first-order degradation rate constant of tigecycline in MHB II, Kdeg.MHB II (1/h)") # Table 3: Kdeg.MHB II = 0.017 1/h, footnote b (stability study)
 
     # ---- Bacterial growth (Table 3) ---------------------------------------
-    linoc <- log(5.11e5); label("Log initial bacterial count N0 (CFU/mL)") # Table 3: N0 = 5.11 x 10^5 (RSE 11.3%)
+    linoculum <- log(5.11e5); label("Log initial bacterial count N0 (CFU/mL)") # Table 3: N0 = 5.11 x 10^5 (RSE 11.3%)
     lkgrow <- log(0.19); label("Log net bacterial growth rate constant K0 in 7H9 (1/h)") # Table 3: K0 = 0.19 1/h (RSE 11.3%)
     cov_mhb_kgrow <- -0.73; label("Effect of MHB II medium on log K0, CovK0 (unitless)") # Table 3: CovK0 = -0.73 (RSE 18.7%); footnote d: K0,MHB = K0 x exp(CovK0)
     lbmax <- log(2.68e9); label("Log maximum bacterial count Nmax (CFU/mL)") # Table 3: Nmax = 2.68 x 10^9 (RSE 20%)
@@ -83,7 +83,7 @@ Park_2026_tigecycline_invitro_media <- function() {
     # ---- Individual parameters --------------------------------------------
     vc <- exp(lvc)
     kdeg <- exp(lkdeg_7h9 * (1 - MEDIUM_MHB) + lkdeg_mhb * MEDIUM_MHB)
-    n0 <- exp(linoc)
+    n0 <- exp(linoculum)
     kgrow <- exp(lkgrow + cov_mhb_kgrow * MEDIUM_MHB + etalkgrow)
     bmax <- exp(lbmax)
     kmax <- exp(lkkill)

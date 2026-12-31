@@ -172,7 +172,6 @@ Courlet_2023_cabamiquine <- function() {
   paper_specific_parameters <- c(
     "lt50_release_liver",
     "lscale_release_liver",
-    "linoculum",
     "lk_liver_blood",
     "lf_invasion_sporozoite"
   )
@@ -195,7 +194,7 @@ Courlet_2023_cabamiquine <- function() {
     lka    <- log(8.27);   label("First-order absorption rate constant ka, depot to central (1/h)")               # Suppl. Material 1 row 'Absorption rate constant (ka /h) = 8.27 (RSE 21.7%)'
     lktr   <- log(13.7);   label("Transit rate between absorption compartments ktr (1/h)")                        # Suppl. Material 1 row 'Transit rate between compartments (ktr /h) = 13.7 (RSE 5.66%)'
     lmtt   <- log(0.21);   label("Mean transit time MTT through the transit chain (h)")                           # Suppl. Material 1 row 'Mean transit time (MTT, h) = 0.21 (RSE 11.6%)'
-    lkbm   <- fixed(log(0.0039)); label("Central to recycling (biliary) transfer rate constant k2g (1/h)")        # Suppl. Material 1 row 'Central to depot transfer rate constant (k2g /h) = 0.0039 Fixed'
+    lk_central_gallbladder   <- fixed(log(0.0039)); label("Central to recycling (biliary) transfer rate constant k2g (1/h)")        # Suppl. Material 1 row 'Central to depot transfer rate constant (k2g /h) = 0.0039 Fixed'
     lkehc  <- fixed(log(15));     label("Recycling to depot release rate constant kg1; gated at MTIME (1/h)")     # Suppl. Material 1 row 'Depot to absorption transfer rate constant (kg1 /h) = 15 Fixed*' (footnote: 'Fixed to a high number; transfer is near-instant.')
     lt_ehc <- log(25.05);         label("Depot emptying time MTIME, onset of the recycling release (h)")          # Suppl. Material 1 row 'Depot emptying time (h) = 25.05 (RSE 13.0%)'
     lfdepot <- fixed(log(1));     label("Reference relative oral bioavailability F (fraction)")                   # Apparent-parameter anchor; Suppl. Material 1 reports IIV on F but no typical value
@@ -244,7 +243,7 @@ Courlet_2023_cabamiquine <- function() {
     etalcl     ~ log(1 + 0.27^2)  # Suppl. Material 1 'IIV on CL/F = 27%'
     etalvc     ~ 0.06062  # Suppl. Material 1 'IIV on V2/F = 25%'  -> omega^2 = log(1 + 0.25^2) = 0.06062
     etalka     ~ log(1 + 3.4^2)  # Suppl. Material 1 'IIV on ka = 340%'
-    etalkbm    ~ log(1 + 0.82^2)  # Suppl. Material 1 'IIV on k2g = 82%'
+    etalk_central_gallbladder    ~ log(1 + 0.82^2)  # Suppl. Material 1 'IIV on k2g = 82%'
     etalktr    ~ 0.06062  # Suppl. Material 1 'IIV on ktr = 25%'   -> omega^2 = log(1 + 0.25^2) = 0.06062
     etalmtt    ~ log(1 + 1.1^2)  # Suppl. Material 1 'IIV on MTT = 110%'
     etalfdepot ~ log(1 + 0.23^2)  # Suppl. Material 1 'IIV on F = 23%'
@@ -294,7 +293,7 @@ Courlet_2023_cabamiquine <- function() {
     ka     <- exp(lka  + etalka)
     ktr    <- exp(lktr + etalktr)
     mtt    <- exp(lmtt + etalmtt)
-    kbm    <- exp(lkbm + etalkbm)
+    k_central_gallbladder    <- exp(lk_central_gallbladder + etalk_central_gallbladder)
     kehc   <- exp(lkehc)
     # Bare name is tmtime, not mtime: `mtime` is a reserved rxode2 keyword.
     tmtime <- exp(lt_ehc)
@@ -364,10 +363,10 @@ Courlet_2023_cabamiquine <- function() {
                             cl * central / vc -
                             q  * central / vc + q  * peripheral1 / vp -
                             q2 * central / vc + q2 * peripheral2 / vp2 -
-                            kbm * central
+                            k_central_gallbladder * central
     d/dt(peripheral1) <-  q  * central / vc - q  * peripheral1 / vp
     d/dt(peripheral2) <-  q2 * central / vc - q2 * peripheral2 / vp2
-    d/dt(gallbladder) <-  kbm * central - gate * kehc * gallbladder
+    d/dt(gallbladder) <-  k_central_gallbladder * central - gate * kehc * gallbladder
 
     f(depot) <- 0
 

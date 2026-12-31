@@ -114,7 +114,7 @@ Ke_2018_grazoprevir_subject5_qsp <- function() {
     ec50_ratio_s2 <- fixed(1.6 / 0.35); label("In vitro EC50 fold-resistance of strain 2 D168E vs wild-type, from Romano 2012 and Summa 2012 (unitless)") # Table S2: 1.6 nM / 0.35 nM
 
     # ---- Fitted Subject 5 Full Model parameters (SI Table S7, Full Model column) ----
-    lp_virus <- log(20.8); label("Wild-type viral production rate per infected cell (1/day)") # Table S7 Full Model: p = 20.8 day^-1
+    lprod_virus <- log(20.8); label("Wild-type viral production rate per infected cell (1/day)") # Table S7 Full Model: p = 20.8 day^-1
     lkel_virus <- log(11.59); label("Free-virus plasma clearance rate constant (1/day)") # Table S7 Full Model: c = 11.59 day^-1
     lkcure <- log(0.14); label("Rate constant for grazoprevir-induced cure of infected cells (1/day)") # Table S7 Full Model: kcure = 0.14 day^-1
     lksuper <- log(4.80); label("Efficiency constant for superinfection intracellular competition (unitless)") # Table S7 Full Model: ksuper = 4.80
@@ -126,7 +126,7 @@ Ke_2018_grazoprevir_subject5_qsp <- function() {
 
   model({
     # 1. Back-transformed kinetic and strain parameters
-    p_virus <- exp(lp_virus)
+    prod_virus <- exp(lprod_virus)
     kel_virus <- exp(lkel_virus)
     kcure <- exp(lkcure)
     ksuper <- exp(lksuper)
@@ -136,13 +136,13 @@ Ke_2018_grazoprevir_subject5_qsp <- function() {
     phi_s2 <- phi_s1 / ec50_ratio_s2
 
     # 2. Pre-treatment chronic steady-state initial conditions
-    t0_ss <- kdeath_infected * kel_virus / (kinfect * p_virus)
+    t0_ss <- kdeath_infected * kel_virus / (kinfect * prod_virus)
     i0_s1 <- (kgrow_target * t0_ss * (1 - (t0_ss + n_nontarget) / tmax_hep) - d_target * t0_ss) /
       (kdeath_infected + kgrow_target * t0_ss / tmax_hep)
     i0_s2 <- i0_s1 * 10^log10_i0_s2
 
-    v0_s1 <- fitness_s1 * p_virus / kel_virus * i0_s1
-    v0_s2 <- fitness_s2 * p_virus / kel_virus * i0_s2
+    v0_s1 <- fitness_s1 * prod_virus / kel_virus * i0_s1
+    v0_s2 <- fitness_s2 * prod_virus / kel_virus * i0_s2
     v0_total <- v0_s1 + v0_s2
 
     target(0) <- t0_ss
@@ -181,8 +181,8 @@ Ke_2018_grazoprevir_subject5_qsp <- function() {
     d/dt(infected_s2) <- kinfect * target * virus_s2 - kdeath_infected * infected_s2 -
       ksuper * m12 - cure_s2 * infected_s2
 
-    d/dt(virus_s1) <- er1 * p_virus * infected_s1 - kel_virus * virus_s1
-    d/dt(virus_s2) <- er2 * p_virus * infected_s2 - kel_virus * virus_s2
+    d/dt(virus_s1) <- er1 * prod_virus * infected_s1 - kel_virus * virus_s1
+    d/dt(virus_s2) <- er2 * prod_virus * infected_s2 - kel_virus * virus_s2
 
     # 6. Derived outputs
     log10_viral_load <- log10(max(virus_total, 1e-30))

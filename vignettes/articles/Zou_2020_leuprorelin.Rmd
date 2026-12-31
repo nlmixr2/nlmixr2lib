@@ -86,9 +86,9 @@ trace <- tibble::tribble(
   "lkge (GR)", "6.54e-4 1/day", "Table 2",
   "etalkse", "omega^2 = 0.453", "Table 2",
   "etalkge_sens", "omega^2 = 2.59", "Table 2",
-  "etalrp", "omega^2 = 0.944", "Table 2",
+  "etalneg_log_f_resistant", "omega^2 = 0.944", "Table 2",
   "etalkge", "omega^2 = 3.76 (row labelled 'DR')", "Table 2",
-  "cov_hgb_rp", "2.30", "Table 2",
+  "cov_hgb_neg_log_f_resistant", "2.30", "Table 2",
   "cov_psa_bl_kse", "0.174", "Table 2",
   "cov_antiandrogen_kse", "0.677", "Table 2",
   "expSd", "0.201", "Table 2"
@@ -157,7 +157,7 @@ same percentiles of baseline PSA. These are deterministic functions of Table 2.
 
 ```{r covariate-gate}
 th <- mod$theta
-rp_typ <- function(hgb) exp(th[["lrp"]]) * (hgb / 13.6)^th[["cov_hgb_rp"]]
+rp_typ <- function(hgb) exp(th[["lneg_log_f_resistant"]]) * (hgb / 13.6)^th[["cov_hgb_neg_log_f_resistant"]]
 ds_typ <- function(bas, and = 0) {
   exp(th[["lkse"]]) * (bas / 8.5)^th[["cov_psa_bl_kse"]] *
     exp(th[["cov_antiandrogen_kse"]] * and)
@@ -278,14 +278,14 @@ cost.
 
 ```{r pcwg-sim}
 om <- mod$omega
-eta_names <- c("etalkse", "etalkge_sens", "etalrp", "etalkge")
+eta_names <- c("etalkse", "etalkge_sens", "etalneg_log_f_resistant", "etalkge")
 sim_scenario <- function(n, hgb = 13.6, bas = 8.5, and = 0, days = 0:1095) {
   # The four etas are uncorrelated (diagonal omega, Table 2).
   eta <- vapply(eta_names, function(nm) rnorm(n, 0, sqrt(om[nm, nm])), numeric(n))
   kse <- ds_typ(bas, and) * exp(eta[, "etalkse"])
-  rp <- rp_typ(hgb) * exp(eta[, "etalrp"])
+  neg_log_f_resistant <- rp_typ(hgb) * exp(eta[, "etalneg_log_f_resistant"])
   kge <- exp(th[["lkge"]] + eta[, "etalkge"])
-  fres <- exp(-rp)
+  fres <- exp(-neg_log_f_resistant)
   psa <- bas * (fres * exp(outer(kge, days)) + (1 - fres) * exp(-outer(kse, days)))
   nadir <- apply(psa, 1, min)
   t_nadir <- days[apply(psa, 1, which.min)]

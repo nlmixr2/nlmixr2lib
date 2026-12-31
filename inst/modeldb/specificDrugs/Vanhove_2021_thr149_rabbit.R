@@ -74,7 +74,7 @@ Vanhove_2021_thr149_rabbit <- function() {
 
   ini({
     # Vitreal disposition from single-dose rabbit IVT PK (Eq. 1, Fig. 1, Table 1)
-    lktr <- log(0.0195); label("Vitreous-to-ocular-tissues elimination rate constant k1 (1/h)") # Table 1 row 'k1 (h-1)' = 0.0195 [95% CI 0.0177-0.0214]
+    lkel_vitreous <- log(0.0195); label("Vitreous-to-ocular-tissues elimination rate constant k1 (1/h)") # Table 1 row 'k1 (h-1)' = 0.0195 [95% CI 0.0177-0.0214]
     lv_vitreous <- log(1.66); label("Vitreal apparent volume of distribution VD,VH (mL)") # Table 1 row 'VD,VH (mL)' = 1.66 [95% CI 1.46-1.92]
 
     # Ocular-tissues transit to systemic circulation from global fit to bilateral IVT plasma PK (Eq. 13, Fig. 5b, Table 1)
@@ -87,7 +87,7 @@ Vanhove_2021_thr149_rabbit <- function() {
 
   model({
     # 1. Structural parameters (typical-value model; no IIV reported in Vanhove 2021)
-    ktr <- exp(lktr)
+    kel_vitreous <- exp(lkel_vitreous)
     v_vitreous <- exp(lv_vitreous)
     ka <- exp(lka)
     kel <- exp(lkel)
@@ -100,8 +100,8 @@ Vanhove_2021_thr149_rabbit <- function() {
     #   central  (paper: C, systemic plasma compartment; IV dosing compartment)
     # For bilateral IVT dosing, pass the total dose across both eyes into vitreous
     # (assuming identical, additive elimination from each eye per Results).
-    d/dt(vitreous) <- -ktr * vitreous
-    d/dt(transit1) <- ktr * vitreous - ka * transit1
+    d/dt(vitreous) <- -kel_vitreous * vitreous
+    d/dt(transit1) <- kel_vitreous * vitreous - ka * transit1
     d/dt(central) <- ka * transit1 - kel * central
 
     # 3. Concentrations (ng/mL)

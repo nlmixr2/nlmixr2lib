@@ -951,10 +951,10 @@ reproduction of the published response and toxicity endpoints.
   so explicitly: Ibrahim 2023 Table 2 footnote c gives
   `MTTsBP = e^(LN(79.9) - 5.04*LN(Age/63))` with 63 years the mean baseline age
   of that population.
-- **`sc_kdb` is derived, not published.** Table 1 footnote b states a 100%
+- **`sf_eta_kdeath_blood` is derived, not published.** Table 1 footnote b states a 100%
   correlation between the `CLLtiss,baseline` and `kd,bld,TN` random effects, and
   Data S1 implements it by reusing the `CLLtiss,baseline` eta scaled by an
-  untabulated `sc_kdb`. The scaling is pinned by the two reported CV%:
+  untabulated `sf_eta_kdeath_blood`. The scaling is pinned by the two reported CV%:
   `omega(CLLtiss,baseline) = sqrt(ln(1+1.52^2)) = 1.0942` and
   `omega(kd,bld,TN) = sqrt(ln(1+1.12^2)) = 0.9016`, giving
   `sc_kdb = 0.824`. It is encoded as `fixed()` because it is a derived

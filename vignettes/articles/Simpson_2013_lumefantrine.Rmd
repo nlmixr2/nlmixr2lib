@@ -34,7 +34,7 @@ This is an in vitro pharmacodynamic model of lumefantrine effect on Plasmodium f
 
 | nlmixr2 parameter        | Value (typical) | Source location |
 |--------------------------|-----------------|-----------------|
-| `e0` (fixed)             | 0.01            | Table 3 footnote `#E0 fixed to 0.01` |
+| `emin` (fixed)             | 0.01            | Table 3 footnote `#E0 fixed to 0.01` |
 | `emax` (fixed)           | 0.98            | Table 3 footnote `#Emax fixed to 0.98` |
 | `lec50` (EC50 35.7 nM)   | log(35.7)       | Table 3, Lumefantrine Genotype 1 (WT reference) row, Estimated value (nM): 35.7 (95% CI 31.4, 39.9) |
 | `lhill` (gamma 2.73)    | log(2.73)       | Table 1, NLME row lumefantrine, slope estimate 2.73 (95% reference range 1.22-6.10) |

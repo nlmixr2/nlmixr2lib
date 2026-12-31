@@ -206,8 +206,8 @@ Ooi_2023_bevurogant <- function() {
 
     # Slow absorption path: zero-order into central after a long lag.
     # ffo = 1 - Fslow is the fraction of the bioavailable dose on the main path.
-    logitffo <- -logit(0.218); label("Logit of the fraction of the bioavailable dose on the main path, 1 - Fslow (unitless)") # Table 2 'F slow' = 0.218; logit(1 - x) = -logit(x)
-    cov_study0033_ffo <- 0.850; label("Additive shift of study 1407-0033 on logit(1 - Fslow) (unitless)") # Table 2 'Additive shift of study 1407-0033 on F slow' = -0.850, sign reversed for the complement
+    logitf_first_order <- -logit(0.218); label("Logit of the fraction of the bioavailable dose on the main path, 1 - Fslow (unitless)") # Table 2 'F slow' = 0.218; logit(1 - x) = -logit(x)
+    cov_study0033_f_first_order <- 0.850; label("Additive shift of study 1407-0033 on logit(1 - Fslow) (unitless)") # Table 2 'Additive shift of study 1407-0033 on F slow' = -0.850, sign reversed for the complement
     ltlag2 <- log(11.5); label("Lag time of the slow absorption path (h)") # Table 2 't lagslow (h)' = 11.5
     ld2 <- log(17.9); label("Zero-order input duration of the slow absorption path (h)") # Table 2 'D 0slow (h)' = 17.9
 
@@ -217,7 +217,7 @@ Ooi_2023_bevurogant <- function() {
     etalka ~ 0.081342 # Table 2 IIV k a 0.285 (SD); $OMEGA OM5_KA 0.081342
     etalogitfdepot ~ 0.176443 # Table 2 IIV F 0.420 (SD, logit scale); $OMEGA OM6_LF1 0.176443
     etald1 ~ 0.576859 # Table 2 IIV D 0main 0.760 (SD); $OMEGA OM7_D1 0.576859
-    etalogitffo ~ 0.599612 # Table 2 IIV F slow 0.774 (SD, logit scale); $OMEGA OM12_LABS4 0.599612; same variance on the complement
+    etalogitf_first_order ~ 0.599612 # Table 2 IIV F slow 0.774 (SD, logit scale); $OMEGA OM12_LABS4 0.599612; same variance on the complement
     etaRUV ~ 0.166522 # Table 2 'Proportional residual unexplained variability (CV)' 0.408 (SD); $OMEGA OM11_RUV 0.166522, on the proportional SD only
 
     # Residual error, one combined error per stratum. Additive SDs are in units
@@ -257,7 +257,7 @@ Ooi_2023_bevurogant <- function() {
     ft <- expit(logit_ft)
 
     # Split between the main (depot) and slow (central) paths
-    ffo <- expit(logitffo + cov_study0033_ffo * STUDY_1407_0033 + etalogitffo)
+    f_first_order <- expit(logitf_first_order + cov_study0033_f_first_order * STUDY_1407_0033 + etalogitf_first_order)
 
     # Absorption parameters; the dose effect on D1 applies to fed doses only
     ka <- exp(lka + etalka) * cov_fed_ka^FED *
@@ -289,10 +289,10 @@ Ooi_2023_bevurogant <- function() {
 
     # Each oral administration is two dose records with the same amt and
     # rate = -2: one into depot, one into central.
-    f(depot) <- ft * ffo
+    f(depot) <- ft * f_first_order
     dur(depot) <- d1
     alag(depot) <- tlag
-    f(central) <- ft * (1 - ffo)
+    f(central) <- ft * (1 - f_first_order)
     dur(central) <- d2
     alag(central) <- tlag2
 

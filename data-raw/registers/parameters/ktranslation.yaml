@@ -28,5 +28,13 @@ former_names:
   now: lktranslation
   models: 1
   step: short-names
+- name: lk2
+  now: lktranslation
+  models: 1
+  step: short-stems
+- name: lksyn
+  now: lktranslation
+  models: 7
+  step: short-stems
 gloss: mRNA translation rate constant
 section: Parameters shared within one model lineage

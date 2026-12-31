@@ -468,7 +468,7 @@ surv <- as.data.frame(rxode2::rxSolve(ui_tte, ev_tte, keep = "AUC_RIF")) |>
   dplyr::mutate(group = factor(fig2_auc$group[id], levels = fig2_auc$group))
 
 # Closed-form check (same parameters on both sides: pure numerical error).
-haz_base <- exp(th[["lhaz_base"]]); kd <- exp(th[["lkdec"]]); ec50 <- exp(th[["lec50_auc"]])
+haz_base <- exp(th[["lhaz_base"]]); kd <- exp(th[["lkdecay_haz"]]); ec50 <- exp(th[["lec50_auc"]])
 surv$closed <- exp(-haz_base / kd * (1 - exp(-kd * surv$time)) * (1 - surv$AUC_RIF / (ec50 + surv$AUC_RIF)))
 stopifnot(max(abs(surv$sur - surv$closed)) < 1e-6)
 

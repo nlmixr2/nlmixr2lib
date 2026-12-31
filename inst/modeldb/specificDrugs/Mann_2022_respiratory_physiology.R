@@ -67,7 +67,12 @@ Mann_2022_respiratory_physiology <- function() {
     "po2_depression_upper",
     "sf_spencer_dissociation",
     "gain_chemoreflex_peripheral",
-    "gain_chemoreflex_central"
+    "gain_chemoreflex_central",
+    "pco2_inspired",
+    "po2_inspired",
+    "p50_spencer_o2",
+    "p50_spencer_co2",
+    "po2_arterial_mid_peripheral_drive"
   )
 
   compartmentData <- list(
@@ -295,9 +300,9 @@ Mann_2022_respiratory_physiology <- function() {
     # ===== Alveolar / gas-exchange parameters =====
     v_alveolar         <- fixed(3.28)
     label("Alveolar volume V_A (L)")                                                         # FDA delaypars.R: V_A = 3.28
-    p_i_co2     <- fixed(0.0)
+    pco2_inspired     <- fixed(0.0)
     label("Inspired CO2 partial pressure P_I_co2; room-air = 0 (mmHg)")                     # FDA delaypars.R: P_I_co2 = 0
-    p_i_o2_init <- fixed(149.0)
+    po2_inspired <- fixed(149.0)
     label("Inspired O2 partial pressure P_I_o2; room-air sea-level (mmHg)")                 # FDA delaystates.R initial state P_I_o2 = 149
     lumbda      <- fixed(863.0)
     label("Blood-to-gas partition coefficient lambda; Henry's law family (unitless)")        # FDA delaypars.R: lumbda = 863
@@ -315,9 +320,9 @@ Mann_2022_respiratory_physiology <- function() {
     label("Brain bicarbonate buffer concentration C_B_hco3; Spencer (not stated)")                      # FDA delaypars.R: C_B_hco3 = 0.5824
     c_t_hco3    <- fixed(0.5824)
     label("Tissue bicarbonate buffer concentration C_T_hco3; Spencer (not stated)")                     # FDA delaypars.R: C_T_hco3 = 0.5824
-    k1_spencer  <- fixed(14.99)
+    p50_spencer_o2  <- fixed(14.99)
     label("Spencer constant K1 for O2 dissociation (mmHg)")                                       # FDA delaypars.R: K1 = 14.99
-    k2_spencer  <- fixed(194.4)
+    p50_spencer_co2  <- fixed(194.4)
     label("Spencer constant K2 for CO2 dissociation (mmHg)")                                      # FDA delaypars.R: K2 = 194.4
     a1_spencer  <- fixed(0.3836)
     label("Spencer exponent a1 for O2 dissociation (unitless)")                                       # FDA delaypars.R: a1 = 0.3836
@@ -382,7 +387,7 @@ Mann_2022_respiratory_physiology <- function() {
     label("O2 chemoreflex exponential prefactor c1o2 (not stated)")                                     # FDA delaypars.R: c1o2 = 17
     c2o2_drive  <- fixed(11.0)
     label("O2 chemoreflex exponential length scale c2o2 (mmHg)")                           # FDA delaypars.R: c2o2 = 11
-    p_a_o2_0    <- fixed(95.0)
+    rbase_po2_arterial    <- fixed(95.0)
     label("Baseline arterial O2 partial pressure P_a_o2_0 (mmHg)")                         # FDA delaypars.R: P_a_o2_0 = 95
     time_constant_chemoreflex_o2  <- fixed(0.1667)
     label("O2 chemoreflex filtering time-constant tau_o2; = 10 s (min)")                   # FDA delaypars.R: tau_o2 = 10 s = 0.1667 min
@@ -398,7 +403,7 @@ Mann_2022_respiratory_physiology <- function() {
     label("Peripheral-drive O2-modulation lower f_pc_min (not stated)")                                 # FDA delaypars.R: f_pc_min = 0.8352
     f_pc_0      <- fixed(3.67)
     label("Peripheral-drive baseline f_pc_0 (not stated)")                                              # FDA delaypars.R: f_pc_0 = 3.67
-    p_a_o2_c    <- fixed(45.0)
+    po2_arterial_mid_peripheral_drive    <- fixed(45.0)
     label("Peripheral-drive O2-modulation midpoint P_a_o2_c (mmHg)")                       # FDA delaypars.R: P_a_o2_c = 45
     k_pc_steep  <- fixed(29.27)
     label("Peripheral-drive O2-modulation steepness K_pc (mmHg)")                          # FDA delaypars.R: K_pc = 29.27
@@ -423,9 +428,9 @@ Mann_2022_respiratory_physiology <- function() {
     label("Central chemoreflex transport delay; = 11 s / 60 (min)")                         # FDA: K_Dc = 0.9239, Q_baseline => 11 s
 
     # ===== Brain CO2 / O2 baselines for central-drive feedback =====
-    p_b_co2_0   <- fixed(45.27)
+    rbase_pco2_brain   <- fixed(45.27)
     label("Baseline brain CO2 partial pressure P_B_co2_0 (mmHg)")                          # FDA delaypars.R: P_B_co2_0 = 45.27
-    p_b_o2_0    <- fixed(32.0)
+    rbase_po2_brain    <- fixed(32.0)
     label("Baseline brain O2 partial pressure P_B_o2_0 (mmHg)")                            # FDA delaypars.R: P_B_o2_0 = 32
 
     # ===== Central ventilatory depression factor alphaH (Mann 2022 eqs 6-9) =====
@@ -514,36 +519,36 @@ Mann_2022_respiratory_physiology <- function() {
 
     # Spencer-curve mapping from brain venous P_co2, P_o2 -> C_Vb_co2, C_Vb_o2
     f2_b   <- p_b_co2 * (1 + coef_spencer_o2_co2_numerator * p_b_o2) /
-              (k2_spencer * (1 + coef_spencer_o2_co2_denominator * p_b_o2))
+              (p50_spencer_co2 * (1 + coef_spencer_o2_co2_denominator * p_b_o2))
     f2_b_p <- (f2_b > 0) * f2_b
     c_vb_co2 <- sf_spencer_dissociation * c2_spencer * (f2_b_p^(1 / a2_spencer)) /
                 (1 + f2_b_p^(1 / a2_spencer))
     f1_b   <- p_b_o2 * (1 + coef_spencer_co2_o2_numerator * p_b_co2) /
-              (k1_spencer * (1 + coef_spencer_co2_o2_denominator * p_b_co2))
+              (p50_spencer_o2 * (1 + coef_spencer_co2_o2_denominator * p_b_co2))
     f1_b_p <- (f1_b > 0) * f1_b
     c_vb_o2  <- sf_spencer_dissociation * c1_spencer * (f1_b_p^(1 / a1_spencer)) /
                 (1 + f1_b_p^(1 / a1_spencer))
 
     # Tissue venous concentrations from P_t_co2 and P_t_o2
     f2_t   <- p_t_co2 * (1 + coef_spencer_o2_co2_numerator * p_t_o2) /
-              (k2_spencer * (1 + coef_spencer_o2_co2_denominator * p_t_o2))
+              (p50_spencer_co2 * (1 + coef_spencer_o2_co2_denominator * p_t_o2))
     f2_t_p <- (f2_t > 0) * f2_t
     c_vt_co2 <- sf_spencer_dissociation * c2_spencer * (f2_t_p^(1 / a2_spencer)) /
                 (1 + f2_t_p^(1 / a2_spencer))
     f1_t   <- p_t_o2 * (1 + coef_spencer_co2_o2_numerator * p_t_co2) /
-              (k1_spencer * (1 + coef_spencer_co2_o2_denominator * p_t_co2))
+              (p50_spencer_o2 * (1 + coef_spencer_co2_o2_denominator * p_t_co2))
     f1_t_p <- (f1_t > 0) * f1_t
     c_vt_o2  <- sf_spencer_dissociation * c1_spencer * (f1_t_p^(1 / a1_spencer)) /
                 (1 + f1_t_p^(1 / a1_spencer))
 
     # End-tidal (alveolar) blood-gas concentrations from palv_co2 / palv_o2
     f2_e   <- palv_co2 * (1 + coef_spencer_o2_co2_numerator * palv_o2) /
-              (k2_spencer * (1 + coef_spencer_o2_co2_denominator * palv_o2))
+              (p50_spencer_co2 * (1 + coef_spencer_o2_co2_denominator * palv_o2))
     f2_e_p <- (f2_e > 0) * f2_e
     c_e_co2 <- sf_spencer_dissociation * c2_spencer * (f2_e_p^(1 / a2_spencer)) /
                (1 + f2_e_p^(1 / a2_spencer))
     f1_e   <- palv_o2 * (1 + coef_spencer_co2_o2_numerator * palv_co2) /
-              (k1_spencer * (1 + coef_spencer_co2_o2_denominator * palv_co2))
+              (p50_spencer_o2 * (1 + coef_spencer_co2_o2_denominator * palv_co2))
     f1_e_p <- (f1_e > 0) * f1_e
     c_e_o2  <- sf_spencer_dissociation * c1_spencer * (f1_e_p^(1 / a1_spencer)) /
                (1 + f1_e_p^(1 / a1_spencer))
@@ -575,8 +580,8 @@ Mann_2022_respiratory_physiology <- function() {
     c_a_co2_pos <- (c_a_co2 > 1e-9) * c_a_co2 + (c_a_co2 <= 1e-9) * 1e-9
     c_a_o2_pos  <- (c_a_o2  > 1e-9) * c_a_o2  + (c_a_o2  <= 1e-9) * 1e-9
 
-    d2 <- k2_spencer * (c_a_co2_pos / asat_co2_pos)^a2_spencer
-    d1 <- k1_spencer * (c_a_o2_pos  / asat_o2_pos )^a1_spencer
+    d2 <- p50_spencer_co2 * (c_a_co2_pos / asat_co2_pos)^a2_spencer
+    d1 <- p50_spencer_o2 * (c_a_o2_pos  / asat_o2_pos )^a1_spencer
     s2_rev <- -(d2 + coef_spencer_o2_co2_denominator * d2 * d1) / (coef_spencer_co2_o2_numerator + coef_spencer_co2_o2_denominator * coef_spencer_o2_co2_numerator * d1)
     s1_rev <- -(d1 + coef_spencer_co2_o2_denominator * d1 * d2) / (coef_spencer_o2_co2_numerator + coef_spencer_o2_co2_denominator * coef_spencer_co2_o2_numerator * d2)
     r1_rev <- -(1 + coef_spencer_co2_o2_numerator * d2 - coef_spencer_o2_co2_numerator * d1 - coef_spencer_co2_o2_denominator * coef_spencer_o2_co2_denominator * d1 * d2) /
@@ -599,7 +604,7 @@ Mann_2022_respiratory_physiology <- function() {
 
     # psai_o2: O2 exponential input to peripheral chemoreflex.
     psai_o2_raw <- c1o2_drive * (exp(-p_a_o2 / c2o2_drive) -
-                                 exp(-p_a_o2_0 / c2o2_drive))
+                                 exp(-rbase_po2_arterial / c2o2_drive))
     psai_o2     <- (psai_o2_raw > 2) * 2 + (psai_o2_raw <= 2) * psai_o2_raw
 
     # ===== Chemoreflex transport-delay lookups via lagState (true delay) =====
@@ -612,22 +617,22 @@ Mann_2022_respiratory_physiology <- function() {
     # delay paths. init_val arguments give the steady-state seed used when
     # t - lag < 0 (the pre-history window during the first few seconds of
     # solving).
-    plag_p_a_o2  <- lagState(t, p_a_o2,  peripheral_delay_min, 0, p_a_o2_0)
+    plag_p_a_o2  <- lagState(t, p_a_o2,  peripheral_delay_min, 0, rbase_po2_arterial)
     plag_p_a_co2 <- lagState(t, p_a_co2, peripheral_delay_min, 1, 40)
-    clag_p_b_co2 <- lagState(t, p_b_co2, central_delay_min,    2, p_b_co2_0)
+    clag_p_b_co2 <- lagState(t, p_b_co2, central_delay_min,    2, rbase_pco2_brain)
 
     # ===== Peripheral chemoreflex drive (uses lagged arterial gases) =====
-    f_pc_o2_mod_num <- (f_pc_max + f_pc_min * exp((plag_p_a_o2 - p_a_o2_c) / k_pc_steep))
-    f_pc_o2_mod_den <- 1 + exp((plag_p_a_o2 - p_a_o2_c) / k_pc_steep)
+    f_pc_o2_mod_num <- (f_pc_max + f_pc_min * exp((plag_p_a_o2 - po2_arterial_mid_peripheral_drive) / k_pc_steep))
+    f_pc_o2_mod_den <- 1 + exp((plag_p_a_o2 - po2_arterial_mid_peripheral_drive) / k_pc_steep)
     plag_p_a_co2_safe <- (plag_p_a_co2 > 1e-6) * plag_p_a_co2 + (plag_p_a_co2 <= 1e-6) * 1e-6
     log_arg <- plag_p_a_co2_safe / bp_log
     log_arg_safe <- (log_arg > 1e-6) * log_arg + (log_arg <= 1e-6) * 1e-6
     plag_f_pc <- k_fpc * log(log_arg_safe) * f_pc_o2_mod_num / f_pc_o2_mod_den
 
     # ===== alphaH dynamics (Mann 2022 eqs 6-9) =====
-    hstat_low  <- 1 + slope_hypoxic_depression * (po2_depression_lower - p_b_o2_0) / p_b_o2_0
-    hstat_mid  <- 1 + slope_hypoxic_depression * (p_b_o2 - p_b_o2_0) / p_b_o2_0
-    hstat_high <- 1 + slope_hypoxic_depression * (po2_depression_upper - p_b_o2_0) / p_b_o2_0
+    hstat_low  <- 1 + slope_hypoxic_depression * (po2_depression_lower - rbase_po2_brain) / rbase_po2_brain
+    hstat_mid  <- 1 + slope_hypoxic_depression * (p_b_o2 - rbase_po2_brain) / rbase_po2_brain
+    hstat_high <- 1 + slope_hypoxic_depression * (po2_depression_upper - rbase_po2_brain) / rbase_po2_brain
     hstat <- (p_b_o2 <= po2_depression_lower) * hstat_low +
              (p_b_o2 >  po2_depression_lower) * (p_b_o2 <= po2_depression_upper) * hstat_mid +
              (p_b_o2 >  po2_depression_upper) * hstat_high
@@ -673,9 +678,9 @@ Mann_2022_respiratory_physiology <- function() {
     # ~40 mm Hg, putting the pre-equilibrated state at the wrong CO2
     # operating point and over-stressing the chemoreflex when opioid hits.
     venti_alveolar <- venti * b_max
-    d/dt(palv_co2) <- (venti_alveolar * (p_i_co2 - palv_co2) +
+    d/dt(palv_co2) <- (venti_alveolar * (pco2_inspired - palv_co2) +
                       lumbda * q_total * (1 - s1_shunt) * (c_v_co2 - c_e_co2)) / v_alveolar
-    d/dt(palv_o2)  <- (venti_alveolar * (p_i_o2_init - palv_o2) +
+    d/dt(palv_o2)  <- (venti_alveolar * (po2_inspired - palv_o2) +
                       lumbda * q_total * (1 - s1_shunt) * (c_v_o2 - c_e_o2)) / v_alveolar
 
     # Brain blood-gas concentrations (FDA lines 599-600). Metabolism
@@ -698,7 +703,7 @@ Mann_2022_respiratory_physiology <- function() {
     # plag_f_pc (which itself uses lagState-delayed plag_p_a_o2 and
     # plag_p_a_co2). Central drive consumes lagged clag_p_b_co2.
     d/dt(dp_state) <- (-dp_state + av1 * gain_chemoreflex_peripheral * (plag_f_pc - f_pc_0)) / time_constant_drive_peripheral
-    d/dt(dc_state) <- (-dc_state + av2 * gain_chemoreflex_central * (clag_p_b_co2 - p_b_co2_0)) / time_constant_drive_central
+    d/dt(dc_state) <- (-dc_state + av2 * gain_chemoreflex_central * (clag_p_b_co2 - rbase_pco2_brain)) / time_constant_drive_central
 
     # alphaH dynamics (Mann 2022 eq 9, in min)
     d/dt(alpha_h) <- (hstat - alpha_h) / time_constant_depression_central

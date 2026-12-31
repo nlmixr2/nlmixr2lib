@@ -140,7 +140,7 @@ Mann_2022_carfentanil_iv <- function() {
     label("Inter-compartmental clearance Q2 (L/min)")                       # FDA: k12 (= Q2/V1) unchanged; Q2 = fentanyl Q2 = 2.04 L/min.
     lq2  <- log(0.228)
     label("Inter-compartmental clearance Q3 (L/min)")                       # FDA: k13 / 10 implies Q3 / 10; Q3 = fentanyl Q3 / 10 = 2.28 / 10 = 0.228 L/min.
-    lk1  <- fixed(log(10))
+    lke0  <- fixed(log(10))
     label("Biophase equilibration rate k1; faster than fentanyl (1/min)") # FDA: useFasterBiophaseEquilibriumForCarfentanil = yes -> k1 = 10/min (replaces fentanyl 0.18/min).
 
     # Fixed allometric exponents (inherited from Algera 2021 fentanyl PK)
@@ -177,7 +177,7 @@ Mann_2022_carfentanil_iv <- function() {
     vp2 <- exp(lvp2 + etalvp2) * wt_ratio^cov_wt_vc
     q   <- exp(lq   + etalq)   * wt_ratio^cov_wt_cl
     q2  <- exp(lq2  + etalq2)  * wt_ratio^cov_wt_cl
-    k1  <- exp(lk1)
+    ke0  <- exp(lke0)
 
     # Carfentanil free base 394.5 g/mol per FDA delaymymod.c (Mmass
     # parameter when simulateToGetOD_IM.R sets opioid = "carfentanil").
@@ -200,7 +200,7 @@ Mann_2022_carfentanil_iv <- function() {
                           q2 / vp2 * peripheral2
     d/dt(peripheral1) <-  q  / vc * central - q  / vp  * peripheral1
     d/dt(peripheral2) <-  q2 / vc * central - q2 / vp2 * peripheral2
-    d/dt(effect)      <-  k1 * (central / vc_eff - effect)
+    d/dt(effect)      <-  ke0 * (central / vc_eff - effect)
 
     # Outputs
     Cc    <- (central / vc) * 1000                                          # plasma carfentanil (ng/mL) = (mg/L) * 1000

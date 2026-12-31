@@ -3,7 +3,7 @@ Wilbaux_2014_ovarianCancer_ca125 <- function() {
   reference <- "Wilbaux M, Henin E, Oza A, Colomban O, Pujade-Lauraine E, Freyer G, Tod M, You B. Prediction of tumour response induced by chemotherapy using modelling of CA-125 kinetics in recurrent ovarian cancer patients. Br J Cancer. 2014;110(6):1517-1524. doi:10.1038/bjc.2014.75"
   vignette <- "Wilbaux_2014_ovarianCancer_ca125"
   paper_specific_compartments <- c("ca125")
-  paper_specific_parameters <- c("lkprol")
+  paper_specific_parameters <- c("lkprol", "lcoef_kprod_tumor_growth_rate")
 
   paper_specific_etas <- c(
     "etalkprol",
@@ -11,7 +11,7 @@ Wilbaux_2014_ovarianCancer_ca125 <- function() {
     "etalkreduc",
     "etalkprod1",
     "etalkprod2",
-    "etalk2",
+    "etalcoef_kprod_tumor_growth_rate",
     "etalrbase_ca125"
   )
   paper_specific_residual_sds <- c("addSd_ca125", "boxcox_resid_ca125")
@@ -186,7 +186,7 @@ Wilbaux_2014_ovarianCancer_ca125 <- function() {
     # exp(K2*VARTS) - KELIM*CA125".
     lkprod1     <- log(0.452) ; label("CA-125 basal production rate KPROD1 (U/mL/day)")                   # Table 2 (KPROD1 = 0.452)
     lkprod2     <- log(0.615) ; label("CA-125 stationary-tumour production rate KPROD2 (U/mL/day)")        # Table 2 (KPROD2 = 0.615)
-    lk2         <- log(21.4)  ; label("Exponential factor linking KPROD2 to dTS/dt K2 (day/mm)")               # Table 2 (K2 = 21.4)
+    lcoef_kprod_tumor_growth_rate         <- log(21.4)  ; label("Exponential factor linking KPROD2 to dTS/dt K2 (day/mm)")               # Table 2 (K2 = 21.4)
     lkout       <- log(0.037) ; label("CA-125 elimination rate constant KELIM (1/day)")                       # Table 2 (KELIM = 0.037)
 
     # Estimated baseline initial conditions; logit-constrained TS0 to be less
@@ -203,7 +203,7 @@ Wilbaux_2014_ovarianCancer_ca125 <- function() {
     etalkreduc           ~ log(1.404^2 + 1)   # Table 2 (KREDUC IIV 140.4 %CV)
     etalkprod1           ~ log(0.870^2 + 1)   # Table 2 (KPROD1 IIV 87.0 %CV)
     etalkprod2           ~ log(2.258^2 + 1)   # Table 2 (KPROD2 IIV 225.8 %CV)
-    etalk2               ~ log(1.086^2 + 1)   # Table 2 (K2 IIV 108.6 %CV)
+    etalcoef_kprod_tumor_growth_rate               ~ log(1.086^2 + 1)   # Table 2 (K2 IIV 108.6 %CV)
     etalkout             ~ log(0.636^2 + 1)   # Table 2 (KELIM IIV 63.6 %CV)
     etalrbase_tumor_size ~ log(0.756^2 + 1)   # Table 2 (TS0 IIV 75.6 %CV)
     etalrbase_ca125      ~ log(1.127^2 + 1)   # Table 2 (CA0 IIV 112.7 %CV)
@@ -232,7 +232,7 @@ Wilbaux_2014_ovarianCancer_ca125 <- function() {
     kreduc <- exp(lkreduc + etalkreduc)
     kprod1 <- exp(lkprod1 + etalkprod1)
     kprod2 <- exp(lkprod2 + etalkprod2)
-    k2     <- exp(lk2     + etalk2)
+    coef_kprod_tumor_growth_rate     <- exp(lcoef_kprod_tumor_growth_rate     + etalcoef_kprod_tumor_growth_rate)
     kout   <- exp(lkout   + etalkout)
 
     # Initial conditions for the dynamic states
@@ -259,7 +259,7 @@ Wilbaux_2014_ovarianCancer_ca125 <- function() {
     # exp(K2 * VARTS) so growing tumours (VARTS > 0) exponentially
     # upregulate CA-125 shedding and shrinking tumours (VARTS < 0)
     # exponentially downregulate it. Elimination is first-order at KELIM.
-    d/dt(ca125) <- kprod1 + kprod2 * exp(k2 * varts) - kout * ca125
+    d/dt(ca125) <- kprod1 + kprod2 * exp(coef_kprod_tumor_growth_rate * varts) - kout * ca125
 
     # Observations and error model
     tumor_size ~ lnorm(expSd_tumor_size)

@@ -50,7 +50,7 @@ Park_2026_tigecycline_invitro <- function() {
     lkdeg <- fixed(log(0.041)); label("Log first-order degradation rate constant of tigecycline in 7H9, Kdeg (1/h)") # Table 2: Kdeg = 0.041 1/h, footnote b 'Fixed based on the results of TGC stability study in 7H9'
 
     # ---- Bacterial growth (Table 2) ---------------------------------------
-    linoc <- log(6.70e5); label("Log initial bacterial count N0 (CFU/mL)") # Table 2: N0 = 6.70 x 10^5 (RSE 10.8%)
+    linoculum <- log(6.70e5); label("Log initial bacterial count N0 (CFU/mL)") # Table 2: N0 = 6.70 x 10^5 (RSE 10.8%)
     lkgrow <- log(0.12); label("Log net bacterial growth rate constant K0 (1/h)") # Table 2: K0 = 0.12 1/h (RSE 1.83%)
     lbmax <- log(1.40e9); label("Log maximum bacterial count Nmax (CFU/mL)") # Table 2: Nmax = 1.40 x 10^9 (RSE 6.15%)
 
@@ -62,7 +62,7 @@ Park_2026_tigecycline_invitro <- function() {
 
     # ---- Between-well variability (Table 2, CV%) --------------------------
     # Monolix log-normal random effects reported as CV%; omega^2 = log(1 + CV^2).
-    etalinoc ~ 0.1844 # Table 2: [N0] 45.0 CV% -> log(1 + 0.450^2)
+    etalinoculum ~ 0.1844 # Table 2: [N0] 45.0 CV% -> log(1 + 0.450^2)
     etalbmax ~ 0.01996 # Table 2: [Nmax] 14.2 CV% -> log(1 + 0.142^2)
     etalkdecay_ec50 ~ 0.04038 # Table 2: [alpha] 20.3 CV% -> log(1 + 0.203^2)
     etalkonset_kill ~ 0.2874 # Table 2: [beta] 57.7 CV% -> log(1 + 0.577^2)
@@ -76,7 +76,7 @@ Park_2026_tigecycline_invitro <- function() {
     # ---- Individual parameters --------------------------------------------
     vc <- exp(lvc)
     kdeg <- exp(lkdeg)
-    n0 <- exp(linoc + etalinoc)
+    n0 <- exp(linoculum + etalinoculum)
     kgrow <- exp(lkgrow)
     bmax <- exp(lbmax + etalbmax)
     kmax <- exp(lkkill)

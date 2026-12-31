@@ -217,9 +217,9 @@ Cheng_2011_btex_rat_pbpk <- function() {
     label("Benzene richly perfused/blood partition coefficient (unitless)") # Table 2, richly perfused/blood 1.13
     pc_pp_benzene <- fixed(1.0)
     label("Benzene poorly perfused/blood partition coefficient (unitless)") # Table 2, poorly perfused/blood 1.0
-    k1_benzene <- fixed(3.92453e7)
+    kon_benzene <- fixed(3.92453e7)
     label("Benzene CYP2E1 association microconstant k1 (1/(mmol*min))") # MPV; Table 3 mode 39 (1/(nmol*min)) = 3.9e7 1/(mmol*min)
-    k2_benzene <- fixed(1040.53)
+    koff_benzene <- fixed(1040.53)
     label("Benzene CYP2E1 dissociation microconstant k2 (1/min)") # MPV; Table 3 mode 1040
     k3_benzene <- fixed(7.81025)
     label("Benzene product-formation microconstant k3 (1/min)") # MPV; Table 3 mode 7.8
@@ -239,9 +239,9 @@ Cheng_2011_btex_rat_pbpk <- function() {
     label("Toluene richly perfused/blood partition coefficient (unitless)") # Table 2, richly perfused/blood 4.64
     pc_pp_toluene <- fixed(1.539)
     label("Toluene poorly perfused/blood partition coefficient (unitless)") # Table 2, poorly perfused/blood 1.54
-    k1_toluene <- fixed(2.61712e7)
+    kon_toluene <- fixed(2.61712e7)
     label("Toluene CYP2E1 association microconstant k1 (1/(mmol*min))") # MPV; Table 3 mode 26 (1/(nmol*min))
-    k2_toluene <- fixed(2903.68)
+    koff_toluene <- fixed(2903.68)
     label("Toluene CYP2E1 dissociation microconstant k2 (1/min)") # MPV; Table 3 mode 2900
     k3_toluene <- fixed(11.8675)
     label("Toluene product-formation microconstant k3 (1/min)") # MPV; Table 3 mode 12
@@ -261,9 +261,9 @@ Cheng_2011_btex_rat_pbpk <- function() {
     label("Ethylbenzene richly perfused/blood partition coefficient (unitless)") # Table 2, richly perfused/blood 1.41
     pc_pp_ethylbenzene <- fixed(0.609)
     label("Ethylbenzene poorly perfused/blood partition coefficient (unitless)") # Table 2, poorly perfused/blood 0.61
-    k1_ethylbenzene <- fixed(9.36286e7)
+    kon_ethylbenzene <- fixed(9.36286e7)
     label("Ethylbenzene CYP2E1 association microconstant k1 (1/(mmol*min))") # MPV; Table 3 mode 94 (1/(nmol*min))
-    k2_ethylbenzene <- fixed(22129)
+    koff_ethylbenzene <- fixed(22129)
     label("Ethylbenzene CYP2E1 dissociation microconstant k2 (1/min)") # MPV; Table 3 mode 22000
     k3_ethylbenzene <- fixed(17.1924)
     label("Ethylbenzene product-formation microconstant k3 (1/min)") # MPV; Table 3 mode 17
@@ -283,9 +283,9 @@ Cheng_2011_btex_rat_pbpk <- function() {
     label("m-Xylene richly perfused/blood partition coefficient (unitless)") # MCSim prediction input; Table 2 richly perfused/blood 1.97
     pc_pp_mxylene <- fixed(0.911)
     label("m-Xylene poorly perfused/blood partition coefficient (unitless)") # Table 2, poorly perfused/blood 0.91
-    k1_mxylene <- fixed(6.11068e7)
+    kon_mxylene <- fixed(6.11068e7)
     label("m-Xylene CYP2E1 association microconstant k1 (1/(mmol*min))") # MPV; Table 3 mode 61 (1/(nmol*min))
-    k2_mxylene <- fixed(6759.77)
+    koff_mxylene <- fixed(6759.77)
     label("m-Xylene CYP2E1 dissociation microconstant k2 (1/min)") # MPV; Table 3 mode 6800
     k3_mxylene <- fixed(17.986)
     label("m-Xylene product-formation microconstant k3 (1/min)") # MPV; Table 3 mode 18
@@ -372,20 +372,20 @@ Cheng_2011_btex_rat_pbpk <- function() {
     #    j_prod = k3 * complex. All four chemicals draw on one free-CYP2E1
     #    pool, so the mixture interaction is the depletion of that pool.
     # -------------------------------------------------------------------
-    j_assoc_benzene <- k1_benzene * benzene_liver * cyp2e1
-    j_dissoc_benzene <- k2_benzene * benzene_complex
+    j_assoc_benzene <- kon_benzene * benzene_liver * cyp2e1
+    j_dissoc_benzene <- koff_benzene * benzene_complex
     j_prod_benzene <- k3_benzene * benzene_complex
 
-    j_assoc_toluene <- k1_toluene * toluene_liver * cyp2e1
-    j_dissoc_toluene <- k2_toluene * toluene_complex
+    j_assoc_toluene <- kon_toluene * toluene_liver * cyp2e1
+    j_dissoc_toluene <- koff_toluene * toluene_complex
     j_prod_toluene <- k3_toluene * toluene_complex
 
-    j_assoc_ethylbenzene <- k1_ethylbenzene * ethylbenzene_liver * cyp2e1
-    j_dissoc_ethylbenzene <- k2_ethylbenzene * ethylbenzene_complex
+    j_assoc_ethylbenzene <- kon_ethylbenzene * ethylbenzene_liver * cyp2e1
+    j_dissoc_ethylbenzene <- koff_ethylbenzene * ethylbenzene_complex
     j_prod_ethylbenzene <- k3_ethylbenzene * ethylbenzene_complex
 
-    j_assoc_mxylene <- k1_mxylene * mxylene_liver * cyp2e1
-    j_dissoc_mxylene <- k2_mxylene * mxylene_complex
+    j_assoc_mxylene <- kon_mxylene * mxylene_liver * cyp2e1
+    j_dissoc_mxylene <- koff_mxylene * mxylene_complex
     j_prod_mxylene <- k3_mxylene * mxylene_complex
 
     # -------------------------------------------------------------------

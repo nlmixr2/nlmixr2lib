@@ -109,7 +109,7 @@ Khera_2024_dyp688_mouse_tgi <- function() {
     label("Central-to-peripheral distribution rate constant k12 (1/h)") # Supplement PK-TGI Monolix output k12_pop = 0.035 (no SE); Table 1
     lk21 <- fixed(log(0.036))
     label("Peripheral-to-central distribution rate constant k21 (1/h)") # Supplement PK-TGI Monolix output k21_pop = 0.036 (no SE); Table 1
-    lkdec <- fixed(log(0.013))
+    lkdeg_payload <- fixed(log(0.013))
     label("On-antibody inactivation rate constant of each active payload ki.a. (1/h)") # Supplement PK-TGI Monolix output kia1_pop = 0.013 (no SE); Table 1
     lvc <- fixed(log(1.53))
     label("Plasma volume of distribution Vc (mL)") # Supplement PK-TGI Monolix output Vc_pop = 1.53 (no SE); Table 1
@@ -144,7 +144,7 @@ Khera_2024_dyp688_mouse_tgi <- function() {
     etalkel ~ fixed(0.2025) # PK-TGI Monolix output omega_kel = 0.45 (no SE)
     etalk12 ~ fixed(0.0225) # PK-TGI Monolix output omega_k12 = 0.15 (no SE)
     etalk21 ~ fixed(0.0676) # PK-TGI Monolix output omega_k21 = 0.26 (no SE)
-    etalkdec ~ fixed(0.005625) # PK-TGI Monolix output omega_kia1 = 0.075 (no SE)
+    etalkdeg_payload ~ fixed(0.005625) # PK-TGI Monolix output omega_kia1 = 0.075 (no SE)
     etalvc ~ fixed(0.0009) # PK-TGI Monolix output omega_Vc = 0.03 (no SE)
     etalkkill ~ 0.804609 # PK-TGI Monolix output omega_kkill = 0.897 (RSE 19.4%); Table 3 IISD 0.9
     etalmtt_effect ~ fixed(0.01) # PK-TGI Monolix output omega_tau = 0.1 (no SE); Table 3 IISD 0.1
@@ -158,7 +158,7 @@ Khera_2024_dyp688_mouse_tgi <- function() {
     kel <- exp(lkel + etalkel)
     k12 <- exp(lk12 + etalk12)
     k21 <- exp(lk21 + etalk21)
-    kdec <- exp(lkdec + etalkdec)
+    kdeg_payload <- exp(lkdeg_payload + etalkdeg_payload)
     vc <- exp(lvc + etalvc)
     kgrow <- exp(lkgrow)
     tsmax <- exp(ltsmax)
@@ -173,12 +173,12 @@ Khera_2024_dyp688_mouse_tgi <- function() {
     kkill <- exp(lkkill + cov_dose3_kkill * dose3 + cov_dose6_kkill * dose6 + etalkkill)
 
     # PK (Supplement 'Mouse PK-TGI model structure file', TGI model).
-    d/dt(dar2_central) <- -k12 * dar2_central + k21 * dar2_peripheral1 - 2 * kdec * dar2_central - kel * dar2_central
-    d/dt(dar1_central) <- -k12 * dar1_central + k21 * dar1_peripheral1 + 2 * kdec * dar2_central - kdec * dar1_central - kel * dar1_central
-    d/dt(dar0_central) <- -k12 * dar0_central + k21 * dar0_peripheral1 + kdec * dar1_central - kel * dar0_central
-    d/dt(dar2_peripheral1) <- k12 * dar2_central - k21 * dar2_peripheral1 - 2 * kdec * dar2_peripheral1
-    d/dt(dar1_peripheral1) <- k12 * dar1_central - k21 * dar1_peripheral1 + 2 * kdec * dar2_peripheral1 - kdec * dar1_peripheral1
-    d/dt(dar0_peripheral1) <- k12 * dar0_central - k21 * dar0_peripheral1 + kdec * dar1_peripheral1
+    d/dt(dar2_central) <- -k12 * dar2_central + k21 * dar2_peripheral1 - 2 * kdeg_payload * dar2_central - kel * dar2_central
+    d/dt(dar1_central) <- -k12 * dar1_central + k21 * dar1_peripheral1 + 2 * kdeg_payload * dar2_central - kdeg_payload * dar1_central - kel * dar1_central
+    d/dt(dar0_central) <- -k12 * dar0_central + k21 * dar0_peripheral1 + kdeg_payload * dar1_central - kel * dar0_central
+    d/dt(dar2_peripheral1) <- k12 * dar2_central - k21 * dar2_peripheral1 - 2 * kdeg_payload * dar2_peripheral1
+    d/dt(dar1_peripheral1) <- k12 * dar1_central - k21 * dar1_peripheral1 + 2 * kdeg_payload * dar2_peripheral1 - kdeg_payload * dar1_peripheral1
+    d/dt(dar0_peripheral1) <- k12 * dar0_central - k21 * dar0_peripheral1 + kdeg_payload * dar1_peripheral1
 
     f(dar2_central) <- 1 - f_inactive_adc
     f(dar1_central) <- (1 - f_dar0_inactive_adc) * f_inactive_adc

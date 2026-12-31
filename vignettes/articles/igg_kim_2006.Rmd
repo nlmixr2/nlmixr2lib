@@ -30,7 +30,7 @@ Table 1 is on p. 18, and Figs 2-4 are on pp. 14-17.
 
 Kim et al. describe the plasma IgG concentration with a single vascular
 compartment (Fig. 1B). IgG is produced at a constant absolute rate `Jpro`, is
-taken up into endothelial endosomes at a fractional intrinsic rate `kint`, and
+taken up into endothelial endosomes at a fractional intrinsic rate `kdeg_igg_intrinsic`, and
 a saturable FcRn-mediated process returns part of it to plasma with
 Michaelis-Menten kinetics (maximal rate `Jmax`, plasma concentration at half
 maximum `Km`). The measured fractional catabolic rate is what is left:
@@ -48,7 +48,7 @@ concentration (Eq. 3 with `igg` in place of `Css`):
 
 # Population
 
-No subjects were studied. `Jmax` (0.98 umol/d/kg = 147 mg/d/kg) and `kint`
+No subjects were studied. `Jmax` (0.98 umol/d/kg = 147 mg/d/kg) and `kdeg_igg_intrinsic`
 (0.18 1/d) are literature values from Waldmann and Strober (1969), `V1`
 (42.0 mL/kg) is from Wani et al. (2006), and `Km` was fitted by nonlinear least
 squares (WinNonlin 4.0) to the relationship between the IgG fractional
@@ -70,7 +70,7 @@ mod$meta$dosing
 |---|---|---|
 | `lvmax_fcrn_recycling` | log(147) mg/day/kg | Table 1 'Jmax' (0.98 umol/d/kg); Methods p. 4 |
 | `lkm` | log(21) mg/mL | Table 1 'Km' (140 umol/L, 21.0 +/- 0.337 mg/mL); Results p. 5 |
-| `kint` | 0.18 1/day | Table 1 'kint' (0.180); Methods p. 4 |
+| `kdeg_igg_intrinsic` | 0.18 1/day | Table 1 'kint' (0.180); Methods p. 4 |
 | `lvc` | log(42) mL/kg | Table 1 'V1' (42.0); Methods p. 4 |
 | `rbase_igg` | 12.1 mg/mL | Table 1 'Css' (80.7 umol/L); Results p. 5 |
 | `krmr_0 <- jmax/(vc*(km + css))` | | Eq. 2, p. 3 |
@@ -87,7 +87,7 @@ Every term of the ODE must come out in mg/mL/day.
 | `igg`, `rbase_igg`, `km` | mg/mL |
 | `vmax_fcrn_recycling`, `jpro_0`, `jrmr` | mg/day/kg |
 | `vc` (V1) | mL/kg |
-| `kint`, `krmr`, `kcat` | 1/day |
+| `kdeg_igg_intrinsic`, `krmr`, `kcat` | 1/day |
 | `jmax / (vc * (km + igg))` | (mg/day/kg) / ((mL/kg) * (mg/mL)) = 1/day |
 | `jpro_0 / vc` | (mg/day/kg) / (mL/kg) = mg/mL/day |
 | `kcat * igg` | (1/day) * (mg/mL) = mg/mL/day |
@@ -99,7 +99,7 @@ compartment) is a concentration increment: a dose of `D` mg/kg is entered as
 ## Parameter table: paper versus file
 
 ```{r param-table}
-paper <- c(lvmax_fcrn_recycling = 147, lkm = 21.0, kint = 0.180, lvc = 42.0, rbase_igg = 12.1)
+paper <- c(lvmax_fcrn_recycling = 147, lkm = 21.0, kdeg_igg_intrinsic = 0.180, lvc = 42.0, rbase_igg = 12.1)
 ini_df <- mod$iniDf
 ini_df <- ini_df[!is.na(ini_df$ntheta), ]
 file_val <- setNames(ini_df$est, ini_df$name)
@@ -182,7 +182,7 @@ stopifnot(abs(100 * (s0$kcat_0 - 0.067) / 0.067 - 10) < 2)
 
 The paper attributes the IgG hypercatabolism of myotonic dystrophy to a lower
 FcRn affinity for IgG: `Km` rises to 533 umol/L (80.0 mg/mL) with `Jmax`,
-`kint` and `V1` unchanged, and the DM steady state is `Css` = 7.5 mg/mL
+`kdeg_igg_intrinsic` and `V1` unchanged, and the DM steady state is `Css` = 7.5 mg/mL
 (Table 1 'DM IgG' column, p. 18). Setting `lkm` and `rbase_igg` accordingly gives the
 DM column.
 
@@ -226,7 +226,7 @@ normal-IgG column.
 
 # Fig. 2: fractional catabolic rate versus serum IgG
 
-Fig. 2 shows the fitted Eq. 3 over 0-100 mg/mL with its asymptote at `kint`.
+Fig. 2 shows the fitted Eq. 3 over 0-100 mg/mL with its asymptote at `kdeg_igg_intrinsic`.
 Each point on the curve is the steady state the model holds when started at
 that `rbase_igg`.
 
@@ -250,7 +250,7 @@ ggplot(fig2, aes(rbase_igg, kcat)) +
 ```
 
 Read off the published curve, `kcat` is about 0.15 1/day at 100 mg/mL and
-approaches `kint` = 0.18 1/day as the concentration grows (the 'asymptote'
+approaches `kdeg_igg_intrinsic` = 0.18 1/day as the concentration grows (the 'asymptote'
 of Fig. 2). Eq. 3 gives:
 
 ```{r fig2-check}
@@ -297,7 +297,7 @@ recovery
 stopifnot(all(abs(recovery$final - 12.1) / 12.1 < 0.005), all(recovery$monotone))
 ```
 
-After the bolus FcRn recycling saturates and `kcat` rises toward `kint`, so
+After the bolus FcRn recycling saturates and `kcat` rises toward `kdeg_igg_intrinsic`, so
 the excess IgG is cleared at a higher fractional rate than at normal
 concentrations; after halving, recycling is less saturated and `kcat` falls.
 This is the mechanism the paper invokes for IVIG therapy (p. 8).
@@ -316,7 +316,7 @@ stopifnot(
 # Fig. 4: step changes in Km, Jmax, Jpro and kint
 
 Fig. 4 (top row) simulates the plasma IgG concentration after a step change
-at day 30 in one of `Km`, `Jmax`, `Jpro` or `kint`, to 0.125-, 0.25-, 0.5-, 2-,
+at day 30 in one of `Km`, `Jmax`, `Jpro` or `kdeg_igg_intrinsic`, to 0.125-, 0.25-, 0.5-, 2-,
 4- or 8-fold its normal value, with production otherwise unchanged.
 
 In this model the production rate is not a parameter of its own: it is Eq. 1
@@ -336,15 +336,15 @@ and the time courses are not.
 
 ```{r fig4-sim}
 jpro_normal <- s0$jpro_0
-new_css <- function(vmax_fcrn_recycling = 147, km = 21, kint = 0.18, vc = 42, jpro = jpro_normal) {
+new_css <- function(vmax_fcrn_recycling = 147, km = 21, kdeg_igg_intrinsic = 0.18, vc = 42, jpro = jpro_normal) {
   uniroot(
-    function(cc) (kint - vmax_fcrn_recycling / (vc * (km + cc))) * vc * cc - jpro,
+    function(cc) (kdeg_igg_intrinsic - vmax_fcrn_recycling / (vc * (km + cc))) * vc * cc - jpro,
     c(1e-9, 1e5),
     tol = 1e-12
   )$root
 }
 folds <- c(0.125, 0.25, 0.5, 2, 4, 8)
-scen <- expand.grid(fold = folds, panel = c("Km", "Jmax", "Jpro", "kint"), stringsAsFactors = FALSE)
+scen <- expand.grid(fold = folds, panel = c("Km", "Jmax", "Jpro", "kdeg_igg_intrinsic"), stringsAsFactors = FALSE)
 scen$id <- seq_len(nrow(scen))
 scen$css_new <- mapply(
   function(panel, fold) {
@@ -352,7 +352,7 @@ scen$css_new <- mapply(
       Km = new_css(km = 21 * fold),
       Jmax = new_css(vmax_fcrn_recycling = 147 * fold),
       Jpro = new_css(jpro = jpro_normal * fold),
-      kint = new_css(kint = 0.18 * fold)
+      kdeg_igg_intrinsic = new_css(kdeg_igg_intrinsic = 0.18 * fold)
     )
   },
   scen$panel,
@@ -369,7 +369,7 @@ fig4_data <- do.call(rbind, lapply(seq_len(nrow(scen)), function(i) {
     evid = 0L,
     lvmax_fcrn_recycling = log(147 * ifelse(post & sc$panel == "Jmax", sc$fold, 1)),
     lkm = log(21 * ifelse(post & sc$panel == "Km", sc$fold, 1)),
-    kint = 0.18 * ifelse(post & sc$panel == "kint", sc$fold, 1),
+    kdeg_igg_intrinsic = 0.18 * ifelse(post & sc$panel == "kdeg_igg_intrinsic", sc$fold, 1),
     rbase_igg = ifelse(post, sc$css_new, 12.1)
   )
 }))
@@ -396,19 +396,19 @@ The day-150 values below were read by eye from a 300 dpi render of Fig. 4
 (p. 17): the y pixel of each series' last marker, converted with the panel's
 axis (linear for `Km`, log2 for the others). As a check on the reading, the
 solid 'normal' line of each panel, which is 12.1 mg/mL by construction, read as
-12.19 (`Km`), 12.3 (`Jmax`), 12.38 (`Jpro`) and 12.13 (`kint`) mg/mL, so the
+12.19 (`Km`), 12.3 (`Jmax`), 12.38 (`Jpro`) and 12.13 (`kdeg_igg_intrinsic`) mg/mL, so the
 reading error is up to about 2-3%.
 
 Some series had not reached their plateau by day 150 in the paper's
 two-compartment simulation: `Jpro` at 0.125- and 0.25-fold (still falling) and
-`kint` at 0.125- and 0.25-fold (still rising). For those the model's steady
-state must lie beyond the day-150 reading, in the direction of travel. `kint`
+`kdeg_igg_intrinsic` at 0.125- and 0.25-fold (still rising). For those the model's steady
+state must lie beyond the day-150 reading, in the direction of travel. `kdeg_igg_intrinsic`
 at 0.5-fold is still rising slightly at day 150 but is within the reading
 error of its plateau, so it is compared directly with the others.
 
 ```{r fig4-compare}
 fig4_read <- data.frame(
-  panel = rep(c("Km", "Jmax", "Jpro", "kint"), each = 6),
+  panel = rep(c("Km", "Jmax", "Jpro", "kdeg_igg_intrinsic"), each = 6),
   fold = rep(folds, 4),
   read_day150 = c(
     22.59, 20.72, 17.16, 8.21, 6.49, 5.65, # Km (linear axis)
@@ -426,7 +426,7 @@ fig4_read <- data.frame(
 fig4_cmp <- merge(scen, fig4_read, by = c("panel", "fold"))
 fig4_cmp$model_day150 <- fig4_sim$igg[fig4_sim$time == 150][match(fig4_cmp$id, fig4_sim$id[fig4_sim$time == 150])]
 fig4_cmp$pct_diff <- 100 * (fig4_cmp$css_new - fig4_cmp$read_day150) / fig4_cmp$read_day150
-fig4_cmp <- fig4_cmp[order(match(fig4_cmp$panel, c("Km", "Jmax", "Jpro", "kint")), fig4_cmp$fold), ]
+fig4_cmp <- fig4_cmp[order(match(fig4_cmp$panel, c("Km", "Jmax", "Jpro", "kdeg_igg_intrinsic")), fig4_cmp$fold), ]
 knitr::kable(
   fig4_cmp[, c("panel", "fold", "read_day150", "plateaued", "css_new", "model_day150", "pct_diff")],
   digits = 3, row.names = FALSE,
@@ -444,7 +444,7 @@ stopifnot(
 )
 
 # Unfinished series: the steady state lies beyond the day-150 reading.
-rising <- fig4_cmp[!fig4_cmp$plateaued & fig4_cmp$panel == "kint", ]
+rising <- fig4_cmp[!fig4_cmp$plateaued & fig4_cmp$panel == "kdeg_igg_intrinsic", ]
 falling <- fig4_cmp[!fig4_cmp$plateaued & fig4_cmp$panel == "Jpro", ]
 stopifnot(all(rising$css_new > rising$read_day150), all(falling$css_new < falling$read_day150))
 
@@ -459,7 +459,7 @@ stopifnot(all(abs(plat$model_day150 - plat$css_new) / plat$css_new < 0.01))
   paper's Fig. 4 simulation used. Steady states and all Table 1 quantities are
   unaffected; time courses after a perturbation are faster than in the paper.
 * **Production is set by `rbase_igg`.** `Jpro` is computed from Eq. 1 at `rbase_igg`
-  rather than being a parameter. Changing `lvmax_fcrn_recycling`, `lkm`, `kint` or `lvc`
+  rather than being a parameter. Changing `lvmax_fcrn_recycling`, `lkm`, `kdeg_igg_intrinsic` or `lvc`
   without changing `rbase_igg` therefore moves `Jpro` so that `rbase_igg` stays the steady
   state; a perturbation with production held fixed needs the `rbase_igg` of the new
   steady state, as in the Fig. 4 section above.

@@ -149,7 +149,7 @@ Jian_2025_peginterferon_alfa_2b <- function() {
     lkint  <- log(0.0827);         label("Internalization rate constant of the drug-receptor complex kint (1/h)")              # Jian 2025 Table 2 final model: kint = 0.0827 /h (RSE 10.5%; bootstrap median 0.0822, 95% CI 0.0706-0.0999)
     lkdeg  <- fixed(log(0.544));   label("First-order IFN-receptor degradation rate constant kdeg (1/h)")                      # Jian 2025 Table 2 final model: kdeg = 0.544 /h FIXED. Table 2 footnote (a): "fixed according to the PopPK modeling result of another similar PegIFNalpha" (ropeginterferon alfa-2b / Besremi, reference [1]); Discussion confirms the TMDD parameters were fixed to Besremi values.
     lkd    <- fixed(log(0.0493));  label("Quasi-equilibrium dissociation constant KD (ug/L)")                                  # Jian 2025 Table 2 final model: KD = 0.0493 ug/L FIXED. Table 2 footnote (b): "fixed according to the PopPK model in healthy subjects". Discussion: "The lower KD of Pegbing (0.0493 v.s. 0.142 ug/L) indicates a higher binding affinity to the IFN receptor compared to Besremi."
-    lkdes  <- log(0.0068);         label("Exponential decay rate of IFN-receptor synthesis kR (1/day)")                        # Jian 2025 Table 2 final model: kR = 0.0068 /day (RSE 19.9%; bootstrap median 0.0066, 95% CI 0.0054-0.0095). NOTE the published units are 1/DAY while the model time unit is hours; the /24 conversion is applied in model().
+    lkdecay_ksyn  <- log(0.0068);         label("Exponential decay rate of IFN-receptor synthesis kR (1/day)")                        # Jian 2025 Table 2 final model: kR = 0.0068 /day (RSE 19.9%; bootstrap median 0.0066, 95% CI 0.0054-0.0095). NOTE the published units are 1/DAY while the model time unit is hours; the /24 conversion is applied in model().
 
     # ---- Covariate effects (Jian 2025 Table 2, final model) -----------------
     cov_crcl_cl <-  0.00504;  label("Linear coefficient of CrCL on CL/F; centered at 110.38 mL/min (1/(mL/min))")       # Jian 2025 Table 2 = 0.00504 (RSE 34.0%; bootstrap median 0.00490, 95% CI 0.00228-0.00794); THETA(11) of the Data S2 control stream, applied there as the LINEAR relation CLB_CLCR=(1+THETA(11)*(B_CLCR-110.38)). The Table 2 row LABEL prints the exponential form instead; the executed control stream governs. See the vignette Errata.
@@ -208,7 +208,7 @@ Jian_2025_peginterferon_alfa_2b <- function() {
     kint  <- exp(lkint + etalkint)
     kdeg  <- exp(lkdeg)
     kd    <- exp(lkd)
-    kdes  <- exp(lkdes)
+    kdecay_ksyn  <- exp(lkdecay_ksyn)
 
     # ---- 2. IFN-receptor synthesis with exponential downregulation ----------
     # Jian 2025 Eq. 10 (ksyn = kdeg * R0) sets the baseline receptor level at
@@ -241,7 +241,7 @@ Jian_2025_peginterferon_alfa_2b <- function() {
     # added to explain (higher exposure at week 48 than week 8, Figure 1c).
     # The decay form is therefore used. See the vignette's "Assumptions and
     # deviations" section.
-    ksyn <- kdeg * rbase_target * exp(-kdes * t / 24)
+    ksyn <- kdeg * rbase_target * exp(-kdecay_ksyn * t / 24)
 
     # ---- 3. Quasi-equilibrium free-drug algebra (Jian 2025 Eq. 7) -----------
     # central holds a drug AMOUNT (ug); total_target holds a drug-equivalent

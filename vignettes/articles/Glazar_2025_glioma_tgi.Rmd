@@ -45,7 +45,7 @@ The tumor volume `tumor_size` (cm^3) obeys
 
 `d/dt(tumor_size) = p * tumor_size - kkill * exp(-res * t) * tumor_size`
 
-from treatment initiation (`t = 0`), where `p` is the exponential growth rate
+from treatment initiation (`t = 0`), where `kgrow` is the exponential growth rate
 (the paper's `k_ge`), `kkill` the initial kill rate and `kdecay_drug_effect` the rate of
 evolution of resistance (the paper's `lambda`). Before treatment the tumor
 grows as `TS0 * exp(p * t)`. A patient progresses when the tumor volume
@@ -79,12 +79,12 @@ The same information is available programmatically via
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lrbase` (TS0) | log(101.12 cm^3) | Table 1; Data S3 `TS0_pop` |
-| `lp` (k_ge) | log(0.0020 1/day) | Table 1; Data S3 `kge_pop` |
+| `lkgrow` (k_ge) | log(0.0020 1/day) | Table 1; Data S3 `kge_pop` |
 | `lkkill` (k_kill) | log(0.0245 1/day) | Table 1; Data S3 `kkill_pop` |
 | `lkdecay_drug_effect` (lambda) | log(0.0474 1/day) | Table 1; Data S3 `lambda_pop` |
 | `ratio_progression_nadir` | 1.4 (fixed) | Methods, Progression-free survival; Data S1 section 2; Data S2 |
 | `etalrbase` | 0.65^2 = 0.4225 | Table 1 omega (SD of log-parameter, Equation 2) |
-| `etalp` | 0.56^2 = 0.3136 | Table 1 omega |
+| `etalkgrow` | 0.56^2 = 0.3136 | Table 1 omega |
 | `etalkkill` | 0.20^2 = 0.04 | Table 1 omega |
 | `etalkdecay_drug_effect` | 0.73^2 = 0.5329 | Table 1 omega |
 | `expSd` | 0.01 (fixed) | Equation 3 (`a = 0.01`); Data S3 `sigma` |
@@ -126,7 +126,7 @@ stopifnot(length(unique(sim$id)) == n_sub, !anyNA(sim$tumor_size))
 
 subj <- sim |>
   dplyr::filter(time == 0) |>
-  dplyr::select(id, rbase, p, kkill, kdecay_drug_effect, ttp)
+  dplyr::select(id, rbase, kgrow, kkill, kdecay_drug_effect, ttp)
 ```
 
 # Check 1: the ODE matches the analytic tumor-volume solution
@@ -135,13 +135,13 @@ Data S1 Equation S2 gives the solution of Equation 1 for `t >= 0`:
 `TS(t) = TS0 * exp(p * t + kkill / res * (exp(-res * t) - 1))`.
 
 ```{r check-analytic}
-ts_analytic <- function(t, ts0, p, kkill, kdecay_drug_effect) {
-  ts0 * exp(p * t + kkill / kdecay_drug_effect * (exp(-kdecay_drug_effect * t) - 1))
+ts_analytic <- function(t, ts0, kgrow, kkill, kdecay_drug_effect) {
+  ts0 * exp(kgrow * t + kkill / kdecay_drug_effect * (exp(-kdecay_drug_effect * t) - 1))
 }
 
 chk1 <- sim |>
   dplyr::mutate(
-    ts_closed = ts_analytic(time, rbase, p, kkill, kdecay_drug_effect),
+    ts_closed = ts_analytic(time, rbase, kgrow, kkill, kdecay_drug_effect),
     rel_err = abs(tumor_size / ts_closed - 1)
   )
 
@@ -161,9 +161,9 @@ found numerically from the analytic solution, on the log scale so it cannot
 overflow.
 
 ```{r ttp-root}
-ttp_root <- function(ts0, p, kkill, kdecay_drug_effect, ratio_progression_nadir = 1.4) {
-  log_ts <- function(t) p * t + kkill / kdecay_drug_effect * (exp(-kdecay_drug_effect * t) - 1)
-  tstar <- if (p < kkill) log(kkill / p) / kdecay_drug_effect else 0
+ttp_root <- function(ts0, kgrow, kkill, kdecay_drug_effect, ratio_progression_nadir = 1.4) {
+  log_ts <- function(t) kgrow * t + kkill / kdecay_drug_effect * (exp(-kdecay_drug_effect * t) - 1)
+  tstar <- if (kgrow < kkill) log(kkill / kgrow) / kdecay_drug_effect else 0
   target <- log_ts(tstar) + log(ratio_progression_nadir)
   stats::uniroot(
     function(t) log_ts(t) - target,
@@ -173,10 +173,10 @@ ttp_root <- function(ts0, p, kkill, kdecay_drug_effect, ratio_progression_nadir 
   )$root
 }
 
-subj$ttp_root <- mapply(ttp_root, subj$rbase, subj$p, subj$kkill, subj$kdecay_drug_effect)
+subj$ttp_root <- mapply(ttp_root, subj$rbase, subj$kgrow, subj$kkill, subj$kdecay_drug_effect)
 subj$ttp_rel_err <- abs(subj$ttp / subj$ttp_root - 1)
 
-c(n_branch_shrink = sum(subj$p < subj$kkill), max_rel_err = max(subj$ttp_rel_err))
+c(n_branch_shrink = sum(subj$kgrow < subj$kkill), max_rel_err = max(subj$ttp_rel_err))
 # Deterministic given the drawn parameters; the residual is the error of the
 # Lambert W approximation (realised below 1e-7 in 2000 draws).
 stopifnot(max(subj$ttp_rel_err) < 1e-6)
@@ -190,7 +190,7 @@ patient whose growth outpaces the kill rate.
 ```{r ttp-branches}
 mod_typ <- rxode2::zeroRe(mod)
 branch_par <- data.frame(
-  lp = log(c(0.0020, 0.010, 0.030, 0.050)),
+  lkgrow = log(c(0.0020, 0.010, 0.030, 0.050)),
   lkkill = log(c(0.0245, 0.0245, 0.0245, 0.0245))
 )
 branch_ev <- rxode2::et(0, cmt = "tumor_size") |> rxode2::et(id = 1:4)
@@ -200,19 +200,19 @@ branch <- rxode2::rxSolve(
   params = branch_par,
   returnType = "data.frame"
 )
-branch$ttp_root <- mapply(ttp_root, branch$rbase, branch$p, branch$kkill, branch$kdecay_drug_effect)
+branch$ttp_root <- mapply(ttp_root, branch$rbase, branch$kgrow, branch$kkill, branch$kdecay_drug_effect)
 branch_tab <- branch |>
   dplyr::transmute(
-    p,
+    kgrow,
     kkill,
-    branch = ifelse(p < kkill, "shrinks first", "never shrinks"),
+    branch = ifelse(kgrow < kkill, "shrinks first", "never shrinks"),
     ttp_model = ttp,
     ttp_root,
     rel_err = abs(ttp / ttp_root - 1)
   )
 branch_tab |>
   dplyr::rename(
-    "Growth rate p (1/day)" = p,
+    "Growth rate p (1/day)" = kgrow,
     "Kill rate kkill (1/day)" = kkill,
     "Branch of Equation 4" = branch,
     "Model ttp (day)" = ttp_model,
@@ -222,7 +222,7 @@ branch_tab |>
   knitr::kable(digits = c(4, 4, 0, 2, 2, 10))
 
 stopifnot(
-  sum(branch_tab$p >= branch_tab$kkill) == 2,
+  sum(branch_tab$kgrow >= branch_tab$kkill) == 2,
   max(branch_tab$rel_err) < 1e-6
 )
 # The typical patient of Table 1 progresses 242.2 days after treatment
@@ -236,7 +236,7 @@ stopifnot(abs(branch$ttp[1] - 242.19) < 0.01)
 # Pre-treatment baseline scan at day -14 from the pre-treatment course of
 # Equation 1 (no kill term before treatment), then the on-treatment scans.
 baseline_scan <- subj |>
-  dplyr::transmute(id, time = -14, tumor_size = rbase * exp(-14 * p))
+  dplyr::transmute(id, time = -14, tumor_size = rbase * exp(-14 * kgrow))
 scans <- dplyr::bind_rows(
   baseline_scan,
   sim |>
@@ -363,7 +363,7 @@ and because the analytic nadir lies below the smallest scanned volume.
   obtained from the pre-treatment growth `TS0 * exp(p * t)` rather than by
   solving the model at negative times.
 * **Parameter names.** The paper's `k_ge` is the generic TGI growth constant
-  `p` of the package conventions, and the paper's `lambda` (rate of
+  `kgrow` of the package conventions, and the paper's `lambda` (rate of
   evolution of resistance) is `kdecay_drug_effect`, the name used by the other Claret-type
   models in the package. `TS0` is the baseline `rbase`.
 * **Continuous TTP.** The `TTE()` function of Data S2 rounds TTP up to whole

@@ -154,7 +154,11 @@ MethvenJeknic_2026_attrcm_qsp <- function() {
     "tsil_heliosb",
     "s0_heliosa",
     "lksil_heliosa",
-    "tsil_heliosa"
+    "tsil_heliosa",
+    "lk_ttr_monomer_unfolded",
+    "lk_ttr_unfolded_monomer_attrwt",
+    "lk_ttr_unfolded_monomer_attrv",
+    "lk_ttr_unfolded_monomer_t139m"
   )
 
   ini({
@@ -174,10 +178,10 @@ MethvenJeknic_2026_attrcm_qsp <- function() {
     lkdt_t139m <- log(4.520e-4); label("Tetramer dissociation into monomers, p.Thr139Met, kdT (1/h)") # Table S6 kdT p.Thr139Met = 4.520e-4 (Fit)
 
     # ---- Monomer unfolding / folding (Table S6) ----
-    lku <- log(8.567e-2); label("Monomer unfolding, ku, shared by all genotypes (1/h)") # Table S6 ku = 8.567e-2 for ATTRwt, ATTRv and p.Thr139Met (Fit)
-    lkf_attrwt <- log(50.971); label("Unfolded-monomer refolding, ATTRwt, kf (1/h)") # Table S6 kf ATTRwt = 50.971 (Fit)
-    lkf_attrv <- log(303.746); label("Unfolded-monomer refolding, ATTRv, kf (1/h)") # Table S6 kf ATTRv = 303.746 (Fit)
-    lkf_t139m <- log(945.83); label("Unfolded-monomer refolding, p.Thr139Met, kf (1/h)") # Table S6 kf p.Thr139Met = 945.83 (Fit)
+    lk_ttr_monomer_unfolded <- log(8.567e-2); label("Monomer unfolding, ku, shared by all genotypes (1/h)") # Table S6 ku = 8.567e-2 for ATTRwt, ATTRv and p.Thr139Met (Fit)
+    lk_ttr_unfolded_monomer_attrwt <- log(50.971); label("Unfolded-monomer refolding, ATTRwt, kf (1/h)") # Table S6 kf ATTRwt = 50.971 (Fit)
+    lk_ttr_unfolded_monomer_attrv <- log(303.746); label("Unfolded-monomer refolding, ATTRv, kf (1/h)") # Table S6 kf ATTRv = 303.746 (Fit)
+    lk_ttr_unfolded_monomer_t139m <- log(945.83); label("Unfolded-monomer refolding, p.Thr139Met, kf (1/h)") # Table S6 kf p.Thr139Met = 945.83 (Fit)
     k_ttr_unfolded_amyloid <- fixed(3.6e3); label("Amyloid formation from unfolded monomer, kY (1/h)") # Table S6 kY = 3.6e3 (Assumed)
 
     # ---- Stabiliser binding at 37 C (Table S6) ----
@@ -231,8 +235,8 @@ MethvenJeknic_2026_attrcm_qsp <- function() {
     kout_mon <- exp(lkout_mon)
     kat <- (g_attrwt * exp(lkat_attrwt) + g_attrv * exp(lkat_attrv) + g_t139m * exp(lkat_t139m)) * 1e-27
     kdt <- g_attrwt * exp(lkdt_attrwt) + g_attrv * exp(lkdt_attrv) + g_t139m * exp(lkdt_t139m)
-    ku <- exp(lku)
-    kf <- g_attrwt * exp(lkf_attrwt) + g_attrv * exp(lkf_attrv) + g_t139m * exp(lkf_t139m)
+    k_ttr_monomer_unfolded <- exp(lk_ttr_monomer_unfolded)
+    kf <- g_attrwt * exp(lk_ttr_unfolded_monomer_attrwt) + g_attrv * exp(lk_ttr_unfolded_monomer_attrv) + g_t139m * exp(lk_ttr_unfolded_monomer_t139m)
     kdtd1 <- exp(lkdtd1)
     kdtd2 <- exp(lkdtd2)
 
@@ -273,8 +277,8 @@ MethvenJeknic_2026_attrcm_qsp <- function() {
       (2 * koff2 + kout_tet + kdtd2) * ttr_tetramer_drug2
     d/dt(ttr_monomer) <- kf * ttr_unfolded +
       4 * (kdt * ttr_tetramer + kdtd1 * ttr_tetramer_drug1 + kdtd2 * ttr_tetramer_drug2) -
-      (ku + kout_mon + 4 * kat * ttr_monomer^3) * ttr_monomer
-    d/dt(ttr_unfolded) <- ku * ttr_monomer - (kout_mon + k_ttr_unfolded_amyloid + kf) * ttr_unfolded
+      (k_ttr_monomer_unfolded + kout_mon + 4 * kat * ttr_monomer^3) * ttr_monomer
+    d/dt(ttr_unfolded) <- k_ttr_monomer_unfolded * ttr_monomer - (kout_mon + k_ttr_unfolded_amyloid + kf) * ttr_unfolded
     d/dt(amyloid) <- k_ttr_unfolded_amyloid * ttr_unfolded
     d/dt(albumin) <- koffa * complex_albumin - kona * albumin * central
     d/dt(complex_albumin) <- kona * albumin * central - koffa * complex_albumin

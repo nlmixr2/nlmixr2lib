@@ -205,7 +205,7 @@ Cerou_2024_amcenestrant <- function() {
     cov_premenopausal_rbase <- 0.34; label("Effect of pre/peri-menopausal status on log TS0 (unitless)") # Table 3: beta TS0 MENOPAUSAL pre/peri = 0.34
 
     # Tumor cell kinetics
-    lks <- fixed(log(0.09)); label("Tumor cell apoptosis rate Ks (1/day)") # Table 3: Ks = 0.09 (fixed)
+    lkdeath <- fixed(log(0.09)); label("Tumor cell apoptosis rate Ks (1/day)") # Table 3: Ks = 0.09 (fixed)
     logitratio_kdeath_kgrow <- logit(0.992); label("Logit of RE = Ks/Kg (unitless; RE in; 0, 1] (unitless)") # Table 3: RE = 0.992
     cov_ast_ratio_kdeath_kgrow <- -0.57; label("Effect of log(AST/median) on logit RE (unitless)") # Table 3: beta RE logtASTN = -0.57
     cov_lmet_ratio_kdeath_kgrow <- -0.78; label("Effect of liver metastasis on logit RE (unitless)") # Table 3: beta RE LIVMET yes = -0.78
@@ -247,7 +247,7 @@ Cerou_2024_amcenestrant <- function() {
       lrbase + cov_nmet1_rbase * nmet1 + cov_nmet2_rbase * nmet2 +
         cov_lmet_rbase * LMET + cov_premenopausal_rbase * PREMENOPAUSAL + etalrbase
     )
-    ks <- exp(lks)
+    kdeath <- exp(lkdeath)
     ratio_kdeath_kgrow <- expit(logitratio_kdeath_kgrow + cov_ast_ratio_kdeath_kgrow * logt_ast + cov_lmet_ratio_kdeath_kgrow * LMET + etalogitratio_kdeath_kgrow)
     fres <- expit(logitfres + cov_age_fres * logt_age + etalogitfres)
     imax <- exp(limax)
@@ -279,11 +279,11 @@ Cerou_2024_amcenestrant <- function() {
     inhibition <- imax * effect2 / (effect2 + ic50)
 
     # Resistant / sensitive tumor cells (sum of longest diameters, mm)
-    kg <- ks / ratio_kdeath_kgrow
+    kg <- kdeath / ratio_kdeath_kgrow
     tumor_resistant(0) <- ts0 * fres
     tumor_sensitive(0) <- ts0 * (1 - fres)
-    dres <- (kg - ks) * tumor_resistant
-    dsens <- (kg * (1 - inhibition) - ks) * tumor_sensitive
+    dres <- (kg - kdeath) * tumor_resistant
+    dsens <- (kg * (1 - inhibition) - kdeath) * tumor_sensitive
     d/dt(tumor_resistant) <- dres
     d/dt(tumor_sensitive) <- dsens
     TS <- tumor_resistant + tumor_sensitive

@@ -165,7 +165,8 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
     "int_sd_rif_inh_emb",
     "lk_fbugs_nbugs",
     "lk_sbugs_nbugs",
-    "lk_sbugs_fbugs"
+    "lk_sbugs_fbugs",
+    "lk_nbugs_sbugs"
   )
 
   ini({
@@ -197,7 +198,7 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
     label("kSF -- first-order S->F transfer (1/day)")
     # Clewe 2018 Table 1: kSF = 0.0145 fixed^b from Clewe 2016.
 
-    lkns <- fixed(log(0.123e-2))
+    lk_nbugs_sbugs <- fixed(log(0.123e-2))
     label("kNS -- first-order N->S transfer (1/day)")
     # Clewe 2018 Table 1: kNS = 0.123e-2, fixed^b from Clewe 2016.
 
@@ -428,7 +429,7 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
     k_fbugs_nbugs      <- exp(lk_fbugs_nbugs)
     k_sbugs_nbugs      <- exp(lk_sbugs_nbugs)
     k_sbugs_fbugs      <- exp(lk_sbugs_fbugs)
-    kns      <- exp(lkns)
+    k_nbugs_sbugs      <- exp(lk_nbugs_sbugs)
     rbase_fbugs       <- exp(lrbase_fbugs)
     rbase_sbugs       <- exp(lrbase_sbugs)
 
@@ -593,9 +594,9 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
 
     d/dt(fbugs) <- fbugs * kgrow * e_fg_rif + k_sbugs_fbugs * sbugs -
                    kfs * fbugs - k_fbugs_nbugs * fbugs - e_fd * fbugs
-    d/dt(sbugs) <- kfs * fbugs - k_sbugs_fbugs * sbugs + kns * nbugs -
+    d/dt(sbugs) <- kfs * fbugs - k_sbugs_fbugs * sbugs + k_nbugs_sbugs * nbugs -
                    k_sbugs_nbugs * sbugs - e_sd * sbugs
-    d/dt(nbugs) <- k_sbugs_nbugs * sbugs + k_fbugs_nbugs * fbugs - kns * nbugs -
+    d/dt(nbugs) <- k_sbugs_nbugs * sbugs + k_fbugs_nbugs * fbugs - k_nbugs_sbugs * nbugs -
                    e_nd * nbugs
 
     # ================================================================

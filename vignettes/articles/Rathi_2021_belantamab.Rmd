@@ -91,7 +91,7 @@ rounds to its Table 1 value.
 | `expSd_tab` | sqrt(0.0516) | Table S3 |
 | cys-mcMMAF input `(CL/V1) x A_ADC x DAR(t)` | n/a | Supplementary Methods cys-mcMMAF `$DES` |
 | `DAR(t) = DAR0 exp(-RATE x TAD)`, reset at each dose | n/a | Results equation; control stream `DARF` |
-| `lkdar` (RATE-DAR) | log(0.067) /day | Table S4 |
+| `lkdecay_dar` (RATE-DAR) | log(0.067) /day | Table S4 |
 | `mdar` (DAR0) | 3.93 (held constant) | back-solved from the Results cys-mcMMAF Cavg (see Assumptions) |
 | `lcl_mcmmaf`, `lvc_mcmmaf` | log(648) L/day, log(30.4) L | Table S4 |
 | `lk12_mcmmaf` (K34), `lk21_mcmmaf` (K43) | log(74.9), log(5.62) /day | Table S4 |

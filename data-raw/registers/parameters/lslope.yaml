@@ -937,5 +937,49 @@ former_names:
   now: slope_vmax_muscle_uptake_insulin
   models: 2
   step: short-names
+- name: cpr_slope_female
+  now: slope_maturation_kprod_creatinine_female
+  models: 1
+  step: short-stems
+- name: cpr_slope_male
+  now: slope_maturation_kprod_creatinine_male
+  models: 1
+  step: short-stems
+- name: ks
+  now: slope_kel_hsya_per_calycosin
+  models: 1
+  step: short-stems
+- name: ks_calycosin
+  now: slope_kel_calycosin_per_hsya
+  models: 1
+  step: short-stems
+- name: lcpa
+  now: lslope_inhibition_cyproterone
+  models: 1
+  step: short-stems
+- name: lk1
+  now: lslope_brain_vol
+  models: 1
+  step: short-stems
+- name: lks
+  now: lslope_kel_effect_sugammadex
+  models: 1
+  step: short-stems
+- name: lks_harmaline_ddi
+  now: lslope_heat_loss_harmaline_ddi
+  models: 1
+  step: short-stems
+- name: lks_harmaline_single
+  now: lslope_heat_loss_harmaline_single
+  models: 1
+  step: short-stems
+- name: lslp_kge
+  now: lslope_gastric_emptying
+  models: 1
+  step: short-stems
+- name: lsmod
+  now: lslope_stimulation_kout
+  models: 1
+  step: short-stems
 gloss: canonical log-transformed steepness of a logistic exposure-response sigmoid
 section: Paper-named mechanistic parameters

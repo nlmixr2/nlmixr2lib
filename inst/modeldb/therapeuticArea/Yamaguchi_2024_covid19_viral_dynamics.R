@@ -52,7 +52,7 @@ Yamaguchi_2024_covid19_viral_dynamics <- function() {
     "ltinf_vaccinated"
   )
 
-  paper_specific_etas <- c("etaltime_infection_to_symptom_onset", "etalp", "etalimmpow")
+  paper_specific_etas <- c("etaltime_infection_to_symptom_onset", "etalprod_virus", "etalimmpow")
 
   units <- list(
     time = "day",
@@ -159,7 +159,7 @@ Yamaguchi_2024_covid19_viral_dynamics <- function() {
 
     lkinfect <- log(1.78e-3)
     label("Infection rate of target cells by infectious virus beta (mL/virion/day)") # Table 2: beta = 1.78 x 10^-3 /day (NONMEM THETA(2)*10^-3)
-    lp <- log(2.89e3)
+    lprod_virus <- log(2.89e3)
     label("Production rate of infectious virus per productively infected cell p (virions/cell/day)") # Table 2: p = 2.89 x 10^3 /day (NONMEM THETA(3)*10^4)
     lkdeath_infected <- log(0.0266)
     label("Loss rate of productively infected cells delta (1/day)") # Table 2: delta = 0.0266 /day
@@ -183,7 +183,7 @@ Yamaguchi_2024_covid19_viral_dynamics <- function() {
     # log-normal variance omega^2 = log(1 + CV^2). tinf 19.3%, p 15.9%,
     # theta 9.5%.
     etaltime_infection_to_symptom_onset ~ 0.03657202
-    etalp ~ 0.02496672
+    etalprod_virus ~ 0.02496672
     etalimmpow ~ 0.008984518
 
     addSd_viral_load <- 0.676
@@ -205,7 +205,7 @@ Yamaguchi_2024_covid19_viral_dynamics <- function() {
     )
 
     kinfect <- exp(lkinfect)
-    p <- exp(lp + etalp)
+    prod_virus <- exp(lprod_virus + etalprod_virus)
     kdeath_infected <- exp(lkdeath_infected)
     kinactivate_virus <- exp(lkinactivate_virus)
     kel_virus <- exp(lkel_virus)
@@ -221,7 +221,7 @@ Yamaguchi_2024_covid19_viral_dynamics <- function() {
     d/dt(target) <- -kinfect * virus_inf * target
     d/dt(eclipse) <- kinfect * virus_inf * target - ktr_eclipse * eclipse
     d/dt(infected) <- ktr_eclipse * eclipse - kdeath_infected * (1 + immune^immpow) * infected
-    d/dt(virus_inf) <- p * infected - kinactivate_virus * virus_inf - kel_virus * virus_inf
+    d/dt(virus_inf) <- prod_virus * infected - kinactivate_virus * virus_inf - kel_virus * virus_inf
     d/dt(virus_noninf) <- kinactivate_virus * virus_inf - kel_virus * virus_noninf
     d/dt(immune) <- 24 * infected - dF * immune
 

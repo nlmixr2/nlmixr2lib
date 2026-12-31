@@ -75,5 +75,21 @@ former_names:
   now: ka_sc
   models: 2
   step: short-names
+- name: ku_oral
+  now: ka
+  models: 3
+  step: short-stems
+- name: p_ka_duodenum
+  now: ka_duodenum_perpetrator
+  models: 1
+  step: short-stems
+- name: p_ka_ileum
+  now: ka_ileum_perpetrator
+  models: 1
+  step: short-stems
+- name: p_ka_jejunum
+  now: ka_jejunum_perpetrator
+  models: 1
+  step: short-stems
 gloss: canonical bare absorption rate constant
 section: Bare structural PK parameters

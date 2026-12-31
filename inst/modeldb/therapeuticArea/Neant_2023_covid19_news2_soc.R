@@ -130,7 +130,7 @@ Neant_2023_covid19_news2_soc <- function() {
     label("Loss rate of productively infected cells, age < 65 years (1/day)") # Table S3: delta<65 = 0.89 1/day (RSE 6.02%)
     lkdeath_infected_agege65 <- log(0.80)
     label("Loss rate of productively infected cells, age >= 65 years (1/day)") # Table S3: delta>=65 = 0.80 1/day (RSE 55.60%)
-    lp <- log(1.42e5)
+    lprod_virus <- log(1.42e5)
     label("Viral production rate per productively infected cell (virions/cell/day)") # Table S3: p = 1.42 x 10^5 virus/cell/day (RSE 35.00%)
 
     # Viral-kinetic constants held at literature values (Methods, 'Assumptions on parameter values'; the same constants are used for the supplementary fits)
@@ -163,7 +163,7 @@ Neant_2023_covid19_news2_soc <- function() {
     # the variances below are their squares.
     etalreproduction_basic ~ fixed(0.25) # Table S3: SD of the R0 random effect 0.50, held at 50% per Methods; 0.50^2
     etaldelta ~ 0.1024 # Table S3: SD 0.32 (RSE 14.01%), shared by delta<65 and delta>=65; 0.32^2
-    etalp ~ 2.89 # Table S3: SD 1.70 (RSE 13.60%); 1.70^2
+    etalprod_virus ~ 2.89 # Table S3: SD 1.70 (RSE 13.60%); 1.70^2
     etalke0 ~ 2.5921 # Table S3: SD 1.61 (RSE 13.00%), shared by ke0<65 and ke0>=65; 1.61^2
     etalhill ~ 0.0784 # Table S3: SD 0.28 (RSE 33.70%); 0.28^2
     etallvl50 ~ 0.5184 # Table S3: SD 0.72 (RSE 10.70%); 0.72^2
@@ -184,7 +184,7 @@ Neant_2023_covid19_news2_soc <- function() {
     # of delta and ke0 (Table S3), with one random effect shared by both strata.
     R0 <- exp(lreproduction_basic + etalreproduction_basic)
     delta <- exp(lkdeath_infected_agelt65 * (1 - AGE_GE65) + lkdeath_infected_agege65 * AGE_GE65 + etaldelta)
-    p <- exp(lp + etalp)
+    prod_virus <- exp(lprod_virus + etalprod_virus)
     ktr_eclipse <- exp(lktr_eclipse)
     kel_virus <- exp(lkel_virus)
     ke0 <- exp(lke0_agelt65 * (1 - AGE_GE65) + lke0_agege65 * AGE_GE65 + etalke0)
@@ -196,14 +196,14 @@ Neant_2023_covid19_news2_soc <- function() {
     tdelay_symptom_onset <- exp(ltdelay_symptom_onset + etaltdelay_symptom_onset)
 
     # Infection rate constant from R0 = beta * p * T0 * mu / (c * delta) (Methods)
-    beta <- R0 * kel_virus * delta / (p * target0 * f_virus_infectious)
+    beta <- R0 * kel_virus * delta / (prod_virus * target0 * f_virus_infectious)
 
     # Equation 1 (no antiviral treatment in the SoC arm)
     d/dt(target) <- -beta * virus * target
     d/dt(eclipse) <- beta * virus * target - ktr_eclipse * eclipse
     d/dt(infected) <- ktr_eclipse * eclipse - delta * infected
-    d/dt(virus) <- f_virus_infectious * p * infected - kel_virus * virus
-    d/dt(virus_ni) <- (1 - f_virus_infectious) * p * infected - kel_virus * virus_ni
+    d/dt(virus) <- f_virus_infectious * prod_virus * infected - kel_virus * virus
+    d/dt(virus_ni) <- (1 - f_virus_infectious) * prod_virus * infected - kel_virus * virus_ni
 
     # Normalised (observed-scale) viral load, Vobs = f * (Vi + Vni)
     vl_obs <- fscale * (virus + virus_ni)

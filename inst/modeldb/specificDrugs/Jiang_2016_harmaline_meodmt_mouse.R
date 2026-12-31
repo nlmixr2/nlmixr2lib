@@ -214,9 +214,9 @@ Jiang_2016_harmaline_meodmt_mouse <- function() {
     label("5-MeO-DMT concentration giving half-maximal thermogenesis when dosed alone or after vehicle; SC50-M-non-DDI (umol/L)")
     lec50_meodmt_ddi <- log(0.496)
     label("5-MeO-DMT concentration giving half-maximal thermogenesis when dosed after harmaline; SC50-M-DDI (umol/L)")
-    lks_harmaline_single <- log(0.0347)
+    lslope_heat_loss_harmaline_single <- log(0.0347)
     label("Harmaline sensitivity constant on heat loss after a single injection; kS-H-single (L/umol)")
-    lks_harmaline_ddi <- log(0.0136)
+    lslope_heat_loss_harmaline_ddi <- log(0.0136)
     label("Harmaline sensitivity constant on heat loss after a repeat-handling regimen; kS-H-DDI (L/umol)")
 
     # Eq. (10) defines the variance model as VARi = (sigma1 + sigma2 * Y)^2,
@@ -302,8 +302,8 @@ Jiang_2016_harmaline_meodmt_mouse <- function() {
     emax_meodmt <- exp(lemax_meodmt)
     ec50_meodmt <- exp(lec50_meodmt_nonddi) * (1 - CONMED_HARMALINE) +
       exp(lec50_meodmt_ddi) * CONMED_HARMALINE
-    ks_harmaline <- exp(lks_harmaline_single) * (1 - INJ_REPEAT) +
-      exp(lks_harmaline_ddi) * INJ_REPEAT
+    ks_harmaline <- exp(lslope_heat_loss_harmaline_single) * (1 - INJ_REPEAT) +
+      exp(lslope_heat_loss_harmaline_ddi) * INJ_REPEAT
 
     # Eq. (4). Carried as a state so that repeated injections superpose, which
     # is what Fig. 2 contrasts (single vs double saline injection). Dose one

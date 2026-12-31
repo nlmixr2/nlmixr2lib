@@ -34,7 +34,8 @@ Sinek_2009_doxorubicin_qsp <- function() {
     "k_cytosol_medium",
     "k_cytosol_dna_bound",
     "k_cytosol_lysosome",
-    "k_lysosome_cytosol"
+    "k_lysosome_cytosol",
+    "pow_nutrient"
   )
   units <- list(time = "min", dosing = "uM", concentration = "uM")
 
@@ -119,7 +120,7 @@ Sinek_2009_doxorubicin_qsp <- function() {
     label("Hill PD scale parameter A (unitless)")
     hill <- fixed(1.14) # Table 1 'Phenomenological PD parameter' m Dox = 1.14 (Eq. 4 Hill exponent)
     label("Hill PD exponent m (unitless)")
-    p <- fixed(0.4) # Table 1 'Nutrient effect parameter' p Dox = 0.4 (N = n^p, derived from Durand 1990 data [19])
+    pow_nutrient <- fixed(0.4) # Table 1 'Nutrient effect parameter' p Dox = 0.4 (N = n^p, derived from Durand 1990 data [19])
     label("Nutrient-effect exponent p (unitless)")
     # Experimental inputs (imposed exposure conditions); override per simulation
     # via rxSolve(params=). Defaults reproduce the monolayer IC50 reference.
@@ -162,7 +163,7 @@ Sinek_2009_doxorubicin_qsp <- function() {
     # fraction. Printed as E = N / (1 + A^-1 * x^-m); rewritten algebraically
     # as N * A * x^m / (1 + A * x^m) to avoid a negative power at x = 0 (there
     # E = 0). N = n^p is the nutrient-effect factor (1 at full nutrient).
-    Nn <- nutrient^p
+    Nn <- nutrient^pow_nutrient
     E <- Nn * hill_scale * auc_dna_bound^hill / (1 + hill_scale * auc_dna_bound^hill)
   })
 }

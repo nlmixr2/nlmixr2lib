@@ -64,14 +64,14 @@ The model structure follows Figure 1 and Equations 1-7 of the main text.
 |----------------------|-------|-----------------|
 | `kgrowth` (bacterial growth rate constant) | 2.00 /h | Table 1 |
 | `kdeath` (natural death rate constant; fixed) | 0.179 /h | Table 1 (fix; from Nielsen 2007 ref 36) |
-| `bpr` (breakpoint for non-zero S->R transfer) | 2.09e6 CFU/mL | Table 1 |
-| `bmax` (stationary-phase total count) | 8.26e8 CFU/mL | Table 1 |
+| `bact_total_breakpoint` (breakpoint for non-zero S->R transfer) | 2.09e6 CFU/mL | Table 1 |
+| `popmax` (stationary-phase total count) | 8.26e8 CFU/mL | Table 1 |
 | `emax_kill_unadapted` (max kill rate at zero AR) | 51.0 /h | Table 1 |
 | `ec50` (gentamicin EC50) | 9.93 mg/L | Table 1 |
 | `ic50_adaptive_resistance` (AR_on at half-max E_max inhibition) | 0.113 | Table 1 |
 | `k_resistance_on` (AR development rate constant) | 0.0426 L/(mg*h) | Table 1 |
 | `koff` (return-to-susceptibility rate constant; fixed) | 0.0139 /h | Table 1 (fix) |
-| `inoc` (initial inoculum used in predictions) | 4.83e5 CFU/mL | Methods (average across experiments) |
+| `inoculum` (initial inoculum used in predictions) | 4.83e5 CFU/mL | Methods (average across experiments) |
 | `lkel` (log in-vitro flask elimination; fixed input) | log(0.037) default | Methods (set to 0 for static, 0.33 then 0.037 /h for dynamic) |
 | `addSd` (residual SD on ln(CFU/mL)) | 1.69 | Table 1 (RE_static); RE_dynamic = 2.80 and RRE = 0.618 also reported |
 | ODEs for bact_growing / bact_resting (Eqs 1 + 5) | n/a | Main text Eqs 1, 5 |
@@ -165,7 +165,7 @@ With no gentamicin, the population grows exponentially from the inoculum
 (`s0 = 4.83e5`) and approaches the stationary `bmax = 8.26e8` CFU/mL plateau
 once the total exceeds `bpr = 2.09e6`. The paper reports a plateau "of
 approximately 1e9 CFU/mL" in growth-control experiments -- consistent with
-the model's `bmax` of 8.26e8.
+the model's `popmax` of 8.26e8.
 
 ```{r growth-control}
 ev_gc <- rxode2::et(seq(0, 24, by = 0.25))
@@ -349,7 +349,7 @@ ggplot(ar_run, aes(time)) +
   experimental start inocula (Methods) and the value the paper used for its
   dosing-schedule predictions. The high-inoculum subset (12 h pre-growth to
   ~1e9 CFU/mL) used to study the inoculum effect is not packaged as a separate
-  scenario; users can simulate it by changing `inoc` or by initializing
+  scenario; users can simulate it by changing `inoculum` or by initializing
   `bact_resting` non-zero.
 * **Three residual-error magnitudes were estimated.** Mohamed 2012 fit
   `RE_static = 1.69`, `RE_dynamic = 2.80`, and a replicate-specific

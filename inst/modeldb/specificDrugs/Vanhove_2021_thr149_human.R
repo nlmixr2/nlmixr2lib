@@ -71,7 +71,7 @@ Vanhove_2021_thr149_human <- function() {
 
   ini({
     # All parameters are interspecies projections or assumed constants (not fitted to human data)
-    lktr <- fixed(log(0.014)); label("Projected human vitreous-to-ocular-tissues elimination rate constant k1 (1/h)") # Results 'Extrapolation to human' and Fig. 8 caption: k1 = 0.014 h-1 (t1/2 = 51 h; from Eqs. 3, 18, 19)
+    lkel_vitreous <- fixed(log(0.014)); label("Projected human vitreous-to-ocular-tissues elimination rate constant k1 (1/h)") # Results 'Extrapolation to human' and Fig. 8 caption: k1 = 0.014 h-1 (t1/2 = 51 h; from Eqs. 3, 18, 19)
     lv_vitreous <- fixed(log(6.294)); label("Projected human vitreal apparent volume of distribution VD,VH (mL)") # Results Eq. 19: 1.66 mL * (4.36 mL / 1.15 mL) = 6.2936 mL
     lka <- fixed(log(0.056)); label("Ocular-tissues-to-systemic transfer rate constant k2, assumed equal to rabbit (1/h)") # Results 'Extrapolation to human' and Fig. 8 caption: k2 = 0.056 h-1 (conserved from rabbit Table 1)
     lkel <- fixed(log(0.20)); label("Projected human systemic first-order elimination rate constant k3 (1/h)") # Results 'Extrapolation to human' and Fig. 8 caption: k3 = 0.20 h-1 (from GFR 120 mL/min at 70 kg and VD,syst 0.51 L/kg via Eq. 6)
@@ -80,7 +80,7 @@ Vanhove_2021_thr149_human <- function() {
 
   model({
     # 1. Structural parameters (typical-value interspecies projection; no IIV)
-    ktr <- exp(lktr)
+    kel_vitreous <- exp(lkel_vitreous)
     v_vitreous <- exp(lv_vitreous)
     ka <- exp(lka)
     kel <- exp(lkel)
@@ -91,8 +91,8 @@ Vanhove_2021_thr149_human <- function() {
     #   vitreous (paper: A, vitreous humor; IVT dosing compartment)
     #   transit1 (paper: B, ocular tissues transit compartment; no defined volume)
     #   central  (paper: C, systemic plasma compartment; IV dosing compartment)
-    d/dt(vitreous) <- -ktr * vitreous
-    d/dt(transit1) <- ktr * vitreous - ka * transit1
+    d/dt(vitreous) <- -kel_vitreous * vitreous
+    d/dt(transit1) <- kel_vitreous * vitreous - ka * transit1
     d/dt(central) <- ka * transit1 - kel * central
 
     # 3. Concentrations (ng/mL)

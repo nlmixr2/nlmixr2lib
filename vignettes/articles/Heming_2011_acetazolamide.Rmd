@@ -77,7 +77,7 @@ equations are from the Methods ("Pharmacodynamic modeling").
 | `lkel` (acetazolamide K-PD elimination rate) | `log(2.7726)` 1/day | Methods: half-life fixed at 6 h = 0.25 day; kel = ln(2)/0.25 |
 | `lrbase` (Bicar0, baseline) | `log(35.5)` mmol/L | Table 2 'Bicar0, mmol/L' = 35.5 (2% rse) |
 | `lkout` (bicarbonate turnover-loss rate) | `log(0.395)` 1/day | Table 2 'kout' = 0.395 (17% rse) |
-| `lea50` (A50, half-maximal amount) | `log(117)` mg | Table 2 'A50' = 117 (18% rse) |
+| `led50` (A50, half-maximal amount) | `log(117)` mg | Table 2 'A50' = 117 (18% rse) |
 | `led50_furosemide` (Fur50) | `log(187)` mg/day | Table 2 'Fur50' = 187 (21% rse) |
 | `lemax` (Emax) | `fixed(log(1))` | Results: Emax assigned a value of 1 |
 | `cov_saps_ii_rbase` | `-0.112` | Table 2 'SAPS II effect (SAPS II/50)' (39% rse) |

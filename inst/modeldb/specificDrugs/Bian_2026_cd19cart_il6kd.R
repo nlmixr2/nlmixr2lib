@@ -78,7 +78,7 @@ Bian_2026_cd19cart_il6kd <- function() {
     lfoldx <- log(127.480); label("Fold expansion from baseline to Cmax (unitless)") # Table 2, Foldx = 127.480
     lalpha <- log(0.225); label("Rapid contraction rate constant after Tmax (1/day)") # Table 2, Alpha = 0.225 1/day
     lbeta <- fixed(log(0.001)); label("Slow persistence rate constant after Tmax (1/day)") # Table 2, Beta = 0.001 1/day, fixed (Results, CAR-T cellular kinetics)
-    lfb <- log(0.050); label("Fraction of Cmax declining at the slow rate beta (unitless)") # Table 2, FB = 0.050
+    lf_peak_persistent <- log(0.050); label("Fraction of Cmax declining at the slow rate beta (unitless)") # Table 2, FB = 0.050
 
     cov_cd4cd8_tpeak_expansion <- 0.092; label("Power exponent of product CD4+/CD8+ ratio on Tmax (unitless)") # Table 2, 'Covariate effect on Tmax' CD4+/CD8+ T Cell ratio = 0.092
 
@@ -102,7 +102,7 @@ Bian_2026_cd19cart_il6kd <- function() {
     foldx <- exp(lfoldx + etalfoldx)
     alpha <- exp(lalpha)
     beta <- exp(lbeta)
-    FB <- exp(lfb)
+    FB <- exp(lf_peak_persistent)
 
     # Derived quantities (Bian 2026 Equations 2-5)
     rho <- log(foldx) / tpeak_expansion # Equation 5: Foldx = exp(rho * Tmax)

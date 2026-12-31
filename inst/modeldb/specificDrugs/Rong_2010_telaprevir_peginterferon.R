@@ -91,7 +91,7 @@ Rong_2010_telaprevir_peginterferon <- function() {
     label("Combined telaprevir + interferon efficacy against drug-resistant virus eps_total_r (fraction)") # Table 3, Average row: eps_total_r = 0.82 +/- 0.11
     lbetainf <- log(5.49e-8)
     label("Infection rate constant of target cells by free virus beta (mL/virion/day)") # Table 3, Average row: beta = 5.49 +/- 4.26 (x 1e-8 mL/day/virion)
-    lp <- log(45.17)
+    lprod_virus <- log(45.17)
     label("Production rate of drug-sensitive virions per infected cell ps (virions/cell/day)") # Table 3, Average row: ps = 45.17 +/- 42.79 virions/cell/day
 
     lf_virus_resistant <- fixed(log(6.14e-6))
@@ -115,7 +115,7 @@ Rong_2010_telaprevir_peginterferon <- function() {
     kdeath_infected <- exp(lkdeath_infected)
     f_virus_resistant <- exp(lf_virus_resistant)
     betainf <- exp(lbetainf)
-    ps <- exp(lp)
+    ps <- exp(lprod_virus)
     pr <- r_fit * ps
     kel_virus <- exp(lkel_virus)
     kdeath_target <- exp(lkdeath_target)

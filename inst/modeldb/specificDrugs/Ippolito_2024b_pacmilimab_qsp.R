@@ -296,7 +296,9 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     "k_m1p1_tcr_nonsignal",
     "unit_cell",
     "unit_day",
-    "n_generations_tcr"
+    "n_generations_tcr",
+    "kexternalization_mhc",
+    "k_unmasking"
   )
 
   units <- list(
@@ -414,8 +416,8 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     apc0_t <- fixed(4e+08); label("Steady state density of CD103+ APCs in the tumor, calculated to fit basal APC... (cell/L)")  # ESM 2 Parameters (APC0_T = 4e+05 cell/milliliter)
     apc0_ln <- fixed(1.2e+09); label("Steady state density of all APC subtypes in the LN (Catron 2004, PMID: 153579... (cell/L)")  # ESM 2 Parameters (APC0_LN = 1200000 cell/milliliter)
     n_sites_apc <- fixed(10); label("Maxium number of T Cells an APC can interact with (De Boer and Perelson 1995,... (unitless)")  # ESM 2 Parameters (n_sites_APC = 10 dimensionless)
-    kin <- fixed(14.4); label("Rate of MHC internalization; Chen 2014, PMID: 25184733 (1/day)")  # ESM 2 Parameters (kin = 14.4 1/day)
-    kout <- fixed(28.8); label("Rate of MHC externalization; Chen 2014, PMID: 25184733 (1/day)")  # ESM 2 Parameters (kout = 28.8 1/day)
+    kint_mhc <- fixed(14.4); label("Rate of MHC internalization; Chen 2014, PMID: 25184733 (1/day)")  # ESM 2 Parameters (kin = 14.4 1/day)
+    kexternalization_mhc <- fixed(28.8); label("Rate of MHC externalization; Chen 2014, PMID: 25184733 (1/day)")  # ESM 2 Parameters (kout = 28.8 1/day)
     k_p0_up <- fixed(14.4); label("Rate of antigen uptake by APCs; Chen 2014, PMID: 25184733 (1/(cell*day))")  # ESM 2 Parameters (k_P0_up = 14.4 1/day/cell)
     k_xp0_deg <- fixed(2); label("Rate of extracellular antigen degradation; Palsson 2013, PMID: 24074340 (1/day)")  # ESM 2 Parameters (k_xP0_deg = 2 1/day)
     k_antigen0_deg <- fixed(17.28); label("Rate of endosomal antigen degradation; Chen 2014, PMID: 25184733 (1/day)")  # ESM 2 Parameters (k_P0_deg = 17.28 1/day)
@@ -458,7 +460,7 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     f_volume_available_ln_apdl1 <- fixed(0.2); label("Volume fraction of interstitial space available to aPDL1 in TDLN compartment(... (fraction)")  # ESM 2 Parameters (gamma_LN_aPDL1 = 0.2 dimensionless)
     k_cvg <- fixed(0.00864); label("tumor cleavage rate (1/day)")  # ESM 2 Parameters (k_cvg = 0.00864 1/day)
     k_fac <- fixed(100); label("Reduced cleavage outside tumor (unitless)")  # ESM 2 Parameters (kFac = 100 dimensionless)
-    km <- fixed(1002.24); label("Mask opening rate of aPDL1; Stroh 2019, doi: 10.1002/psp4.1244B (1/day)")  # ESM 2 Parameters (km = 1002.24 1/day)
+    k_unmasking <- fixed(1002.24); label("Mask opening rate of aPDL1; Stroh 2019, doi: 10.1002/psp4.1244B (1/day)")  # ESM 2 Parameters (km = 1002.24 1/day)
     keq_unmasking <- fixed(0.00571428571428571); label("Mask opening rate over closing rate aPDL1; Stroh 2019, doi: 10.1002/psp4.1244B (unitless)")  # ESM 2 Parameters (K_m = 0.00571428571428571 dimensionless)
     vmax_apdl1 <- fixed(5.6); label("Non-linear clearance rate of aPDL1 from central compartment; fitted (nmol/day)")  # ESM 2 Parameters (k_cln_aPDL1 = 5.6 nanomole/day)
     km_apdl1 <- fixed(1.69); label("Half-maximal concentration of aPDL1 in central compartment for nonlinear clea... (nmol/L)")  # ESM 2 Parameters (Kc_aPDL1 = 1.69 nanomole/liter)
@@ -874,19 +876,19 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     v63 <- k_apc_mig * x_V_T_mAPC   # R63 APC migration to the lymph node
     v64 <- k_mapc_death * x_V_T_mAPC   # R64 mAPC death in the tumour
     v65 <- k_mapc_death * x_V_LN_mAPC   # R65 mAPC death in the lymph node
-    v68 <- kout * x_A_e_M1 * vol_a_e - kin * x_A_s_M1 * vol_a_s   # R68 MHC translocation
+    v68 <- kexternalization_mhc * x_A_e_M1 * vol_a_e - kint_mhc * x_A_s_M1 * vol_a_s   # R68 MHC translocation
     v73 <- k_antigen0_deg * x_V_e_P0 * vol_v_e   # R73 Antigen degradation in APC endosomes
     v74 <- k_epitope0_deg * x_V_e_p0 * vol_v_e   # R74 Epitope degradation in APC endosomes
     v75 <- k_p0_on * x_V_e_p0 * x_A_e_M1 * vol_a_e   # R75 Antigen-MHC binding in endosome
     v76 <- k_p0_d1 * k_p0_on * x_A_e_M1p0 * vol_a_e   # R76 Antigen-MHC unbinding in endosome
     v77 <- k_p0_d1 * k_p0_on * x_A_s_M1p0 * vol_a_s   # R77 Antigen-MHC unbinding on APC surface
-    v78 <- kout * x_A_e_M1p0 * vol_a_e   # R78 Antigen-MHC translocation
+    v78 <- kexternalization_mhc * x_A_e_M1p0 * vol_a_e   # R78 Antigen-MHC translocation
     v83 <- k_antigen1_deg * x_V_e_P1 * vol_v_e   # R83 Antigen degradation in APC endosomes
     v84 <- k_epitope1_deg * x_V_e_p1 * vol_v_e   # R84 Epitope degradation in APC endosomes
     v85 <- k_p1_on * x_V_e_p1 * x_A_e_M1 * vol_a_e   # R85 Antigen-MHC binding in endosome
     v86 <- k_p1_d1 * k_p1_on * x_A_e_M1p1 * vol_a_e   # R86 Antigen-MHC unbinding in endosome
     v87 <- k_p1_d1 * k_p1_on * x_A_s_M1p1 * vol_a_s   # R87 Antigen-MHC unbinding on APC surface
-    v88 <- kout * x_A_e_M1p1 * vol_a_e   # R88 Antigen-MHC translocation
+    v88 <- kexternalization_mhc * x_A_e_M1p1 * vol_a_e   # R88 Antigen-MHC translocation
     v89 <- q_P_aPDL1 * (x_V_C_aPDL1cc/f_volume_available_c_apdl1 - x_V_P_aPDL1cc/f_volume_available_p_apdl1)   # R89 aPDL1_cc diffusive transport to peripheral compartment
     v90 <- q_P_aPDL1 * (x_V_C_aPDL1co/f_volume_available_c_apdl1 - x_V_P_aPDL1co/f_volume_available_p_apdl1)   # R90 aPDL1_co diffusive transport to peripheral compartment
     v91 <- q_P_aPDL1 * (x_V_C_aPDL1c/f_volume_available_c_apdl1 - x_V_P_aPDL1c/f_volume_available_p_apdl1)   # R91 aPDL1_c diffusive transport to peripheral compartment
@@ -905,31 +907,31 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     v122 <- k_cl_apdl1 * x_V_C_aPDL1c   # R122 Drug clearance from central compartment
     v123 <- k_cl_apdl1 * x_V_C_aPDL1o   # R123 Drug clearance from central compartment
     v124 <- k_cl_apdl1 * x_V_C_aPDL1   # R124 Drug clearance from central compartment
-    v134 <- km * (2 * x_V_C_aPDL1cc - x_V_C_aPDL1co/keq_unmasking) * vol_v_c   # R134 cc mask opening to co in C
+    v134 <- k_unmasking * (2 * x_V_C_aPDL1cc - x_V_C_aPDL1co/keq_unmasking) * vol_v_c   # R134 cc mask opening to co in C
     v135 <- 2 * k_cvg/k_fac * x_V_C_aPDL1cc * vol_v_c   # R135 cc mask cleavage to c in C
-    v136 <- km * (x_V_C_aPDL1co - 2 * x_V_C_aPDL1oo/keq_unmasking) * vol_v_c   # R136 co mask opening to oo in C
+    v136 <- k_unmasking * (x_V_C_aPDL1co - 2 * x_V_C_aPDL1oo/keq_unmasking) * vol_v_c   # R136 co mask opening to oo in C
     v137 <- k_cvg/k_fac * x_V_C_aPDL1co * vol_v_c   # R137 co mask cleavage to c in C
     v138 <- k_cvg/k_fac * x_V_C_aPDL1co * vol_v_c   # R138 co mask cleavage to o in C
     v139 <- 2 * k_cvg/k_fac * x_V_C_aPDL1oo * vol_v_c   # R139 oo mask cleavage to o in C
-    v140 <- km * (x_V_C_aPDL1c - x_V_C_aPDL1o/keq_unmasking) * vol_v_c   # R140 c mask opening to o in C
+    v140 <- k_unmasking * (x_V_C_aPDL1c - x_V_C_aPDL1o/keq_unmasking) * vol_v_c   # R140 c mask opening to o in C
     v141 <- k_cvg/k_fac * x_V_C_aPDL1c * vol_v_c   # R141 c mask cleavage to free in C
     v142 <- k_cvg/k_fac * x_V_C_aPDL1o * vol_v_c   # R142 o mask cleavage to free in C
-    v143 <- km * (2 * x_V_P_aPDL1cc - x_V_P_aPDL1co/keq_unmasking) * vol_v_p   # R143 cc mask opening to co in P
+    v143 <- k_unmasking * (2 * x_V_P_aPDL1cc - x_V_P_aPDL1co/keq_unmasking) * vol_v_p   # R143 cc mask opening to co in P
     v144 <- 2 * k_cvg/k_fac * x_V_P_aPDL1cc * vol_v_p   # R144 cc mask cleavage to c in P
-    v145 <- km * (x_V_P_aPDL1co - 2 * x_V_P_aPDL1oo/keq_unmasking) * vol_v_p   # R145 co mask opening to oo in P
+    v145 <- k_unmasking * (x_V_P_aPDL1co - 2 * x_V_P_aPDL1oo/keq_unmasking) * vol_v_p   # R145 co mask opening to oo in P
     v146 <- k_cvg/k_fac * x_V_P_aPDL1co * vol_v_p   # R146 co mask cleavage to c in P
     v147 <- k_cvg/k_fac * x_V_P_aPDL1co * vol_v_p   # R147 co mask cleavage to o in P
     v148 <- 2 * k_cvg/k_fac * x_V_P_aPDL1oo * vol_v_p   # R148 oo mask cleavage to o in P
-    v149 <- km * (x_V_P_aPDL1c - x_V_P_aPDL1o/keq_unmasking) * vol_v_p   # R149 c mask opening to o in P
+    v149 <- k_unmasking * (x_V_P_aPDL1c - x_V_P_aPDL1o/keq_unmasking) * vol_v_p   # R149 c mask opening to o in P
     v150 <- k_cvg/k_fac * x_V_P_aPDL1c * vol_v_p   # R150 c mask cleavage to free in P
     v151 <- k_cvg/k_fac * x_V_P_aPDL1o * vol_v_p   # R151 o mask cleavage to free in P
-    v152 <- km * (2 * x_V_LN_aPDL1cc - x_V_LN_aPDL1co/keq_unmasking) * v_lymph_node_compartment   # R152 cc mask opening to co in LN
+    v152 <- k_unmasking * (2 * x_V_LN_aPDL1cc - x_V_LN_aPDL1co/keq_unmasking) * v_lymph_node_compartment   # R152 cc mask opening to co in LN
     v153 <- 2 * k_cvg/k_fac * x_V_LN_aPDL1cc * v_lymph_node_compartment   # R153 cc mask cleavage to c in LN
-    v154 <- km * (x_V_LN_aPDL1co - 2 * x_V_LN_aPDL1oo/keq_unmasking) * v_lymph_node_compartment   # R154 co mask opening to oo in LN
+    v154 <- k_unmasking * (x_V_LN_aPDL1co - 2 * x_V_LN_aPDL1oo/keq_unmasking) * v_lymph_node_compartment   # R154 co mask opening to oo in LN
     v155 <- k_cvg/k_fac * x_V_LN_aPDL1co * v_lymph_node_compartment   # R155 co mask cleavage to c in LN
     v156 <- k_cvg/k_fac * x_V_LN_aPDL1co * v_lymph_node_compartment   # R156 co mask cleavage to o in LN
     v157 <- 2 * k_cvg/k_fac * x_V_LN_aPDL1oo * v_lymph_node_compartment   # R157 oo mask cleavage to o in LN
-    v158 <- km * (x_V_LN_aPDL1c - x_V_LN_aPDL1o/keq_unmasking) * v_lymph_node_compartment   # R158 c mask opening to o in LN
+    v158 <- k_unmasking * (x_V_LN_aPDL1c - x_V_LN_aPDL1o/keq_unmasking) * v_lymph_node_compartment   # R158 c mask opening to o in LN
     v159 <- k_cvg/k_fac * x_V_LN_aPDL1c * v_lymph_node_compartment   # R159 c mask cleavage to free in LN
     v160 <- k_cvg/k_fac * x_V_LN_aPDL1o * v_lymph_node_compartment   # R160 o mask cleavage to free in LN
     v161 <- vmax_apdl1 * x_V_C_aPDL1cc/(x_V_C_aPDL1cc + km_apdl1)   # R161 Nonlinear clearance of aPDL1 from central compartment
@@ -956,31 +958,31 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     v200 <- k_cl_apd1 * x_V_C_aPD1c   # R200 Drug clearance from central compartment
     v201 <- k_cl_apd1 * x_V_C_aPD1o   # R201 Drug clearance from central compartment
     v202 <- k_cl_apd1 * x_V_C_aPD1   # R202 Drug clearance from central compartment
-    v212 <- km * (2 * x_V_C_aPD1cc - x_V_C_aPD1co/keq_unmasking) * vol_v_c   # R212 cc mask opening to co in C
+    v212 <- k_unmasking * (2 * x_V_C_aPD1cc - x_V_C_aPD1co/keq_unmasking) * vol_v_c   # R212 cc mask opening to co in C
     v213 <- 2 * k_cvg/k_fac * x_V_C_aPD1cc * vol_v_c   # R213 cc mask cleavage to c in C
-    v214 <- km * (x_V_C_aPD1co - 2 * x_V_C_aPD1oo/keq_unmasking) * vol_v_c   # R214 co mask opening to oo in C
+    v214 <- k_unmasking * (x_V_C_aPD1co - 2 * x_V_C_aPD1oo/keq_unmasking) * vol_v_c   # R214 co mask opening to oo in C
     v215 <- k_cvg/k_fac * x_V_C_aPD1co * vol_v_c   # R215 co mask cleavage to c in C
     v216 <- k_cvg/k_fac * x_V_C_aPD1co * vol_v_c   # R216 co mask cleavage to o in C
     v217 <- 2 * k_cvg/k_fac * x_V_C_aPD1oo * vol_v_c   # R217 oo mask cleavage to o in C
-    v218 <- km * (x_V_C_aPD1c - x_V_C_aPD1o/keq_unmasking) * vol_v_c   # R218 c mask opening to o in C
+    v218 <- k_unmasking * (x_V_C_aPD1c - x_V_C_aPD1o/keq_unmasking) * vol_v_c   # R218 c mask opening to o in C
     v219 <- k_cvg/k_fac * x_V_C_aPD1c * vol_v_c   # R219 c mask cleavage to free in C
     v220 <- k_cvg/k_fac * x_V_C_aPD1o * vol_v_c   # R220 o mask cleavage to free in C
-    v221 <- km * (2 * x_V_P_aPD1cc - x_V_P_aPD1co/keq_unmasking) * vol_v_p   # R221 cc mask opening to co in P
+    v221 <- k_unmasking * (2 * x_V_P_aPD1cc - x_V_P_aPD1co/keq_unmasking) * vol_v_p   # R221 cc mask opening to co in P
     v222 <- 2 * k_cvg/k_fac * x_V_P_aPD1cc * vol_v_p   # R222 cc mask cleavage to c in P
-    v223 <- km * (x_V_P_aPD1co - 2 * x_V_P_aPD1oo/keq_unmasking) * vol_v_p   # R223 co mask opening to oo in P
+    v223 <- k_unmasking * (x_V_P_aPD1co - 2 * x_V_P_aPD1oo/keq_unmasking) * vol_v_p   # R223 co mask opening to oo in P
     v224 <- k_cvg/k_fac * x_V_P_aPD1co * vol_v_p   # R224 co mask cleavage to c in P
     v225 <- k_cvg/k_fac * x_V_P_aPD1co * vol_v_p   # R225 co mask cleavage to o in P
     v226 <- 2 * k_cvg/k_fac * x_V_P_aPD1oo * vol_v_p   # R226 oo mask cleavage to o in P
-    v227 <- km * (x_V_P_aPD1c - x_V_P_aPD1o/keq_unmasking) * vol_v_p   # R227 c mask opening to o in P
+    v227 <- k_unmasking * (x_V_P_aPD1c - x_V_P_aPD1o/keq_unmasking) * vol_v_p   # R227 c mask opening to o in P
     v228 <- k_cvg/k_fac * x_V_P_aPD1c * vol_v_p   # R228 c mask cleavage to free in P
     v229 <- k_cvg/k_fac * x_V_P_aPD1o * vol_v_p   # R229 o mask cleavage to free in P
-    v230 <- km * (2 * x_V_LN_aPD1cc - x_V_LN_aPD1co/keq_unmasking) * v_lymph_node_compartment   # R230 cc mask opening to co in LN
+    v230 <- k_unmasking * (2 * x_V_LN_aPD1cc - x_V_LN_aPD1co/keq_unmasking) * v_lymph_node_compartment   # R230 cc mask opening to co in LN
     v231 <- 2 * k_cvg/k_fac * x_V_LN_aPD1cc * v_lymph_node_compartment   # R231 cc mask cleavage to c in LN
-    v232 <- km * (x_V_LN_aPD1co - 2 * x_V_LN_aPD1oo/keq_unmasking) * v_lymph_node_compartment   # R232 co mask opening to oo in LN
+    v232 <- k_unmasking * (x_V_LN_aPD1co - 2 * x_V_LN_aPD1oo/keq_unmasking) * v_lymph_node_compartment   # R232 co mask opening to oo in LN
     v233 <- k_cvg/k_fac * x_V_LN_aPD1co * v_lymph_node_compartment   # R233 co mask cleavage to c in LN
     v234 <- k_cvg/k_fac * x_V_LN_aPD1co * v_lymph_node_compartment   # R234 co mask cleavage to o in LN
     v235 <- 2 * k_cvg/k_fac * x_V_LN_aPD1oo * v_lymph_node_compartment   # R235 oo mask cleavage to o in LN
-    v236 <- km * (x_V_LN_aPD1c - x_V_LN_aPD1o/keq_unmasking) * v_lymph_node_compartment   # R236 c mask opening to o in LN
+    v236 <- k_unmasking * (x_V_LN_aPD1c - x_V_LN_aPD1o/keq_unmasking) * v_lymph_node_compartment   # R236 c mask opening to o in LN
     v237 <- k_cvg/k_fac * x_V_LN_aPD1c * v_lymph_node_compartment   # R237 c mask cleavage to free in LN
     v238 <- k_cvg/k_fac * x_V_LN_aPD1o * v_lymph_node_compartment   # R238 o mask cleavage to free in LN
     v239 <- q_P_aCTLA4 * (x_V_C_aCTLA4cc/f_volume_available_c_actla4 - x_V_P_aCTLA4cc/f_volume_available_p_actla4)   # R239 aCTLA4_cc diffusive transport to peripheral compartment
@@ -1001,42 +1003,42 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     v272 <- k_cl_actla4 * x_V_C_aCTLA4c   # R272 Drug clearance from central compartment
     v273 <- k_cl_actla4 * x_V_C_aCTLA4o   # R273 Drug clearance from central compartment
     v274 <- k_cl_actla4 * x_V_C_aCTLA4   # R274 Drug clearance from central compartment
-    v284 <- km * (2 * x_V_C_aCTLA4cc - x_V_C_aCTLA4co/keq_unmasking) * vol_v_c   # R284 cc mask opening to co in C
+    v284 <- k_unmasking * (2 * x_V_C_aCTLA4cc - x_V_C_aCTLA4co/keq_unmasking) * vol_v_c   # R284 cc mask opening to co in C
     v285 <- 2 * k_cvg/k_fac * x_V_C_aCTLA4cc * vol_v_c   # R285 cc mask cleavage to c in C
-    v286 <- km * (x_V_C_aCTLA4co - 2 * x_V_C_aCTLA4oo/keq_unmasking) * vol_v_c   # R286 co mask opening to oo in C
+    v286 <- k_unmasking * (x_V_C_aCTLA4co - 2 * x_V_C_aCTLA4oo/keq_unmasking) * vol_v_c   # R286 co mask opening to oo in C
     v287 <- k_cvg/k_fac * x_V_C_aCTLA4co * vol_v_c   # R287 co mask cleavage to c in C
     v288 <- k_cvg/k_fac * x_V_C_aCTLA4co * vol_v_c   # R288 co mask cleavage to o in C
     v289 <- 2 * k_cvg/k_fac * x_V_C_aCTLA4oo * vol_v_c   # R289 oo mask cleavage to o in C
-    v290 <- km * (x_V_C_aCTLA4c - x_V_C_aCTLA4o/keq_unmasking) * vol_v_c   # R290 c mask opening to o in C
+    v290 <- k_unmasking * (x_V_C_aCTLA4c - x_V_C_aCTLA4o/keq_unmasking) * vol_v_c   # R290 c mask opening to o in C
     v291 <- k_cvg/k_fac * x_V_C_aCTLA4c * vol_v_c   # R291 c mask cleavage to free in C
     v292 <- k_cvg/k_fac * x_V_C_aCTLA4o * vol_v_c   # R292 o mask cleavage to free in C
-    v293 <- km * (2 * x_V_P_aCTLA4cc - x_V_P_aCTLA4co/keq_unmasking) * vol_v_p   # R293 cc mask opening to co in P
+    v293 <- k_unmasking * (2 * x_V_P_aCTLA4cc - x_V_P_aCTLA4co/keq_unmasking) * vol_v_p   # R293 cc mask opening to co in P
     v294 <- 2 * k_cvg/k_fac * x_V_P_aCTLA4cc * vol_v_p   # R294 cc mask cleavage to c in P
-    v295 <- km * (x_V_P_aCTLA4co - 2 * x_V_P_aCTLA4oo/keq_unmasking) * vol_v_p   # R295 co mask opening to oo in P
+    v295 <- k_unmasking * (x_V_P_aCTLA4co - 2 * x_V_P_aCTLA4oo/keq_unmasking) * vol_v_p   # R295 co mask opening to oo in P
     v296 <- k_cvg/k_fac * x_V_P_aCTLA4co * vol_v_p   # R296 co mask cleavage to c in P
     v297 <- k_cvg/k_fac * x_V_P_aCTLA4co * vol_v_p   # R297 co mask cleavage to o in P
     v298 <- 2 * k_cvg/k_fac * x_V_P_aCTLA4oo * vol_v_p   # R298 oo mask cleavage to o in P
-    v299 <- km * (x_V_P_aCTLA4c - x_V_P_aCTLA4o/keq_unmasking) * vol_v_p   # R299 c mask opening to o in P
+    v299 <- k_unmasking * (x_V_P_aCTLA4c - x_V_P_aCTLA4o/keq_unmasking) * vol_v_p   # R299 c mask opening to o in P
     v300 <- k_cvg/k_fac * x_V_P_aCTLA4c * vol_v_p   # R300 c mask cleavage to free in P
     v301 <- k_cvg/k_fac * x_V_P_aCTLA4o * vol_v_p   # R301 o mask cleavage to free in P
-    v302 <- km * (2 * x_V_LN_aCTLA4cc - x_V_LN_aCTLA4co/keq_unmasking) * v_lymph_node_compartment   # R302 cc mask opening to co in LN
+    v302 <- k_unmasking * (2 * x_V_LN_aCTLA4cc - x_V_LN_aCTLA4co/keq_unmasking) * v_lymph_node_compartment   # R302 cc mask opening to co in LN
     v303 <- 2 * k_cvg/k_fac * x_V_LN_aCTLA4cc * v_lymph_node_compartment   # R303 cc mask cleavage to c in LN
-    v304 <- km * (x_V_LN_aCTLA4co - 2 * x_V_LN_aCTLA4oo/keq_unmasking) * v_lymph_node_compartment   # R304 co mask opening to oo in LN
+    v304 <- k_unmasking * (x_V_LN_aCTLA4co - 2 * x_V_LN_aCTLA4oo/keq_unmasking) * v_lymph_node_compartment   # R304 co mask opening to oo in LN
     v305 <- k_cvg/k_fac * x_V_LN_aCTLA4co * v_lymph_node_compartment   # R305 co mask cleavage to c in LN
     v306 <- k_cvg/k_fac * x_V_LN_aCTLA4co * v_lymph_node_compartment   # R306 co mask cleavage to o in LN
     v307 <- 2 * k_cvg/k_fac * x_V_LN_aCTLA4oo * v_lymph_node_compartment   # R307 oo mask cleavage to o in LN
-    v308 <- km * (x_V_LN_aCTLA4c - x_V_LN_aCTLA4o/keq_unmasking) * v_lymph_node_compartment   # R308 c mask opening to o in LN
+    v308 <- k_unmasking * (x_V_LN_aCTLA4c - x_V_LN_aCTLA4o/keq_unmasking) * v_lymph_node_compartment   # R308 c mask opening to o in LN
     v309 <- k_cvg/k_fac * x_V_LN_aCTLA4c * v_lymph_node_compartment   # R309 c mask cleavage to free in LN
     v310 <- k_cvg/k_fac * x_V_LN_aCTLA4o * v_lymph_node_compartment   # R310 o mask cleavage to free in LN
-    v314 <- km * x_syn_T_C1_PDL1_aPDL1cRo * vol_syn_t_c1 - km/keq_unmasking * x_syn_T_C1_PDL1_aPDL1oRo * vol_syn_t_c1   # R314 breathing of probody on C1 surface in synapse
-    v316 <- km * x_syn_T_C1_TPDL1_aPDL1cRo * vol_syn_t_c1 - km/keq_unmasking * x_syn_T_C1_TPDL1_aPDL1oRo * vol_syn_t_c1   # R316 breathing of probody on C1 surface in synapse
+    v314 <- k_unmasking * x_syn_T_C1_PDL1_aPDL1cRo * vol_syn_t_c1 - k_unmasking/keq_unmasking * x_syn_T_C1_PDL1_aPDL1oRo * vol_syn_t_c1   # R314 breathing of probody on C1 surface in synapse
+    v316 <- k_unmasking * x_syn_T_C1_TPDL1_aPDL1cRo * vol_syn_t_c1 - k_unmasking/keq_unmasking * x_syn_T_C1_TPDL1_aPDL1oRo * vol_syn_t_c1   # R316 breathing of probody on C1 surface in synapse
     v317 <- (crossarm_efficiency_pdl1_apdl1 * kon_pdl1_apdl1 * x_syn_T_C1_PDL1 * x_syn_T_C1_PDL1_aPDL1oRo * vol_syn_t_c1)/avogadro_per_nmol - 2 * koff_pdl1_apdl1 * x_syn_T_C1_PDL1_aPDL1RoRo_PDL1 * vol_syn_t_c1   # R317 binding and unbinding of PDL1 to PDL1-aPDL1oRo on C1 surface in synapse
     v318 <- (crossarm_efficiency_pdl1_apdl1 * kon_pdl1_apdl1 * x_syn_T_C1_TPDL1 * x_syn_T_C1_TPDL1_aPDL1oRo * vol_syn_t_c1)/avogadro_per_nmol - 2 * koff_pdl1_apdl1 * x_syn_T_C1_TPDL1_aPDL1RoRo_TPDL1 * vol_syn_t_c1   # R318 binding and unbinding of PDL1 to PDL1-aPDL1oRo on C1 surface in synapse
     v320 <- k_cvg * x_syn_T_C1_PDL1_aPDL1cRo * vol_syn_t_c1   # R320 cleaving of probody on C1 surface in synapse
     v322 <- k_cvg * x_syn_T_C1_TPDL1_aPDL1cRo * vol_syn_t_c1   # R322 cleaving of probody on C1 surface in synapse
-    v324 <- km * x_syn_T_C1_PDL1_aPDL1Rmc * vol_syn_t_c1 - km/keq_unmasking * x_syn_T_C1_PDL1_aPDL1Rmo * vol_syn_t_c1   # R324 breathing of probody on C1 surface in synapse
+    v324 <- k_unmasking * x_syn_T_C1_PDL1_aPDL1Rmc * vol_syn_t_c1 - k_unmasking/keq_unmasking * x_syn_T_C1_PDL1_aPDL1Rmo * vol_syn_t_c1   # R324 breathing of probody on C1 surface in synapse
     v325 <- k_cvg * x_syn_T_C1_PDL1_aPDL1oRo * vol_syn_t_c1   # R325 cleaving of probody on C1 surface in synapse
-    v327 <- km * x_syn_T_C1_TPDL1_aPDL1Rmc * vol_syn_t_c1 - km/keq_unmasking * x_syn_T_C1_TPDL1_aPDL1Rmo * vol_syn_t_c1   # R327 breathing of probody on C1 surface in synapse
+    v327 <- k_unmasking * x_syn_T_C1_TPDL1_aPDL1Rmc * vol_syn_t_c1 - k_unmasking/keq_unmasking * x_syn_T_C1_TPDL1_aPDL1Rmo * vol_syn_t_c1   # R327 breathing of probody on C1 surface in synapse
     v328 <- k_cvg * x_syn_T_C1_TPDL1_aPDL1oRo * vol_syn_t_c1   # R328 cleaving of probody on C1 surface in synapse
     v330 <- k_cvg * x_syn_T_C1_PDL1_aPDL1cRo * vol_syn_t_c1   # R330 cleaving of probody on C1 surface in synapse
     v332 <- k_cvg * x_syn_T_C1_TPDL1_aPDL1cRo * vol_syn_t_c1   # R332 cleaving of probody on C1 surface in synapse
@@ -1077,9 +1079,9 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     v375 <- kon_pdl1_apdl1 * (x_syn_T_APC_PDL1 * x_V_LN_aPDL1co/f_volume_available_ln_apdl1) * vol_syn_t_apc - koff_pdl1_apdl1 * x_syn_T_APC_PDL1_aPDL1cRo * vol_syn_t_apc   # R375 binding and unbinding of PDL1 to aPDL1co on APC surface in synapse
     v376 <- kon_pdl1_apdl1 * (x_syn_T_APC_TPDL1 * x_V_LN_aPDL1co/f_volume_available_ln_apdl1) * vol_syn_t_apc - koff_pdl1_apdl1 * x_syn_T_APC_TPDL1_aPDL1cRo * vol_syn_t_apc   # R376 binding and unbinding of PDL1 to aPDL1co on APC surface in synapse
     v377 <- 2 * kon_pdl1_apdl1 * (x_syn_T_APC_PDL1 * x_V_LN_aPDL1oo/f_volume_available_ln_apdl1) * vol_syn_t_apc - koff_pdl1_apdl1 * x_syn_T_APC_PDL1_aPDL1oRo * vol_syn_t_apc   # R377 binding and unbinding of PDL1 to aPDL1 on APC surface in synapse
-    v378 <- km * x_syn_T_APC_PDL1_aPDL1cRo * vol_syn_t_apc - km/keq_unmasking * x_syn_T_APC_PDL1_aPDL1oRo * vol_syn_t_apc   # R378 breathing of probody on APC surface in synapse
+    v378 <- k_unmasking * x_syn_T_APC_PDL1_aPDL1cRo * vol_syn_t_apc - k_unmasking/keq_unmasking * x_syn_T_APC_PDL1_aPDL1oRo * vol_syn_t_apc   # R378 breathing of probody on APC surface in synapse
     v379 <- 2 * kon_pdl1_apdl1 * (x_syn_T_APC_TPDL1 * x_V_LN_aPDL1oo/f_volume_available_ln_apdl1) * vol_syn_t_apc - koff_pdl1_apdl1 * x_syn_T_APC_TPDL1_aPDL1oRo * vol_syn_t_apc   # R379 binding and unbinding of PDL1 to aPDL1 on APC surface in synapse
-    v380 <- km * x_syn_T_APC_TPDL1_aPDL1cRo * vol_syn_t_apc - km/keq_unmasking * x_syn_T_APC_TPDL1_aPDL1oRo * vol_syn_t_apc   # R380 breathing of probody on APC surface in synapse
+    v380 <- k_unmasking * x_syn_T_APC_TPDL1_aPDL1cRo * vol_syn_t_apc - k_unmasking/keq_unmasking * x_syn_T_APC_TPDL1_aPDL1oRo * vol_syn_t_apc   # R380 breathing of probody on APC surface in synapse
     v381 <- (crossarm_efficiency_pdl1_apdl1 * kon_pdl1_apdl1 * x_syn_T_APC_PDL1 * x_syn_T_APC_PDL1_aPDL1oRo * vol_syn_t_apc)/avogadro_per_nmol - 2 * koff_pdl1_apdl1 * x_syn_T_APC_PDL1_aPDL1RoRo_PDL1 * vol_syn_t_apc   # R381 binding and unbinding of PDL1 to PDL1-aPDL1oRo on APC surface in synapse
     v382 <- (crossarm_efficiency_pdl1_apdl1 * kon_pdl1_apdl1 * x_syn_T_APC_TPDL1 * x_syn_T_APC_TPDL1_aPDL1oRo * vol_syn_t_apc)/avogadro_per_nmol - 2 * koff_pdl1_apdl1 * x_syn_T_APC_TPDL1_aPDL1RoRo_TPDL1 * vol_syn_t_apc   # R382 binding and unbinding of PDL1 to PDL1-aPDL1oRo on APC surface in synapse
     v383 <- kon_pdl1_apdl1 * (x_syn_T_APC_PDL1 * x_V_LN_aPDL1c/f_volume_available_ln_apdl1) * vol_syn_t_apc - koff_pdl1_apdl1 * x_syn_T_APC_PDL1_aPDL1Rmc * vol_syn_t_apc   # R383 binding and unbinding of PDL1 to aPDL1 on APC surface in synapse
@@ -1087,10 +1089,10 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     v385 <- kon_pdl1_apdl1 * (x_syn_T_APC_TPDL1 * x_V_LN_aPDL1c/f_volume_available_ln_apdl1) * vol_syn_t_apc - koff_pdl1_apdl1 * x_syn_T_APC_TPDL1_aPDL1Rmc * vol_syn_t_apc   # R385 binding and unbinding of PDL1 to aPDL1 on APC surface in synapse
     v386 <- k_cvg/k_fac * x_syn_T_APC_TPDL1_aPDL1cRo * vol_syn_t_apc   # R386 cleaving of probody on APC surface in synapse
     v387 <- kon_pdl1_apdl1 * (x_syn_T_APC_PDL1 * x_V_LN_aPDL1o/f_volume_available_ln_apdl1) * vol_syn_t_apc - koff_pdl1_apdl1 * x_syn_T_APC_PDL1_aPDL1Rmo * vol_syn_t_apc   # R387 binding and unbinding of PDL1 to aPDL1 on APC surface in synapse
-    v388 <- km * x_syn_T_APC_PDL1_aPDL1Rmc * vol_syn_t_apc - km/keq_unmasking * x_syn_T_APC_PDL1_aPDL1Rmo * vol_syn_t_apc   # R388 breathing of probody on APC surface in synapse
+    v388 <- k_unmasking * x_syn_T_APC_PDL1_aPDL1Rmc * vol_syn_t_apc - k_unmasking/keq_unmasking * x_syn_T_APC_PDL1_aPDL1Rmo * vol_syn_t_apc   # R388 breathing of probody on APC surface in synapse
     v389 <- k_cvg/k_fac * x_syn_T_APC_PDL1_aPDL1oRo * vol_syn_t_apc   # R389 cleaving of probody on APC surface in synapse
     v390 <- kon_pdl1_apdl1 * (x_syn_T_APC_TPDL1 * x_V_LN_aPDL1o/f_volume_available_ln_apdl1) * vol_syn_t_apc - koff_pdl1_apdl1 * x_syn_T_APC_TPDL1_aPDL1Rmo * vol_syn_t_apc   # R390 binding and unbinding of PDL1 to aPDL1 on APC surface in synapse
-    v391 <- km * x_syn_T_APC_TPDL1_aPDL1Rmc * vol_syn_t_apc - km/keq_unmasking * x_syn_T_APC_TPDL1_aPDL1Rmo * vol_syn_t_apc   # R391 breathing of probody on APC surface in synapse
+    v391 <- k_unmasking * x_syn_T_APC_TPDL1_aPDL1Rmc * vol_syn_t_apc - k_unmasking/keq_unmasking * x_syn_T_APC_TPDL1_aPDL1Rmo * vol_syn_t_apc   # R391 breathing of probody on APC surface in synapse
     v392 <- k_cvg/k_fac * x_syn_T_APC_TPDL1_aPDL1oRo * vol_syn_t_apc   # R392 cleaving of probody on APC surface in synapse
     v393 <- kon_pdl1_apdl1 * (x_syn_T_APC_PDL1 * x_V_LN_aPDL1o/f_volume_available_ln_apdl1) * vol_syn_t_apc - koff_pdl1_apdl1 * x_syn_T_APC_PDL1_aPDL1mRo * vol_syn_t_apc   # R393 binding and unbinding of PDL1 to aPDL1 on APC surface in synapse
     v394 <- k_cvg/k_fac * x_syn_T_APC_PDL1_aPDL1cRo * vol_syn_t_apc   # R394 cleaving of probody on APC surface in synapse
@@ -1271,13 +1273,13 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     v110 <- q_LD_aPDL1 * vol_V_T * x_V_T_aPDL1c/f_volume_available_t_apdl1   # R110 aPDL1_c convective transport from tumor to lymph node
     v111 <- q_LD_aPDL1 * vol_V_T * x_V_T_aPDL1o/f_volume_available_t_apdl1   # R111 aPDL1_o convective transport from tumor to lymph node
     v112 <- q_LD_aPDL1 * vol_V_T * x_V_T_aPDL1/f_volume_available_t_apdl1   # R112 aPDL1 convective transport from tumor to lymph node
-    v125 <- km * (2 * x_V_T_aPDL1cc - x_V_T_aPDL1co/keq_unmasking) * vol_V_T   # R125 cc mask opening to co in T
+    v125 <- k_unmasking * (2 * x_V_T_aPDL1cc - x_V_T_aPDL1co/keq_unmasking) * vol_V_T   # R125 cc mask opening to co in T
     v126 <- 2 * k_cvg * x_V_T_aPDL1cc * vol_V_T   # R126 cc mask cleavage to c in T
-    v127 <- km * (x_V_T_aPDL1co - 2 * x_V_T_aPDL1oo/keq_unmasking) * vol_V_T   # R127 co mask opening to oo in T
+    v127 <- k_unmasking * (x_V_T_aPDL1co - 2 * x_V_T_aPDL1oo/keq_unmasking) * vol_V_T   # R127 co mask opening to oo in T
     v128 <- k_cvg * x_V_T_aPDL1co * vol_V_T   # R128 co mask cleavage to c in T
     v129 <- k_cvg * x_V_T_aPDL1co * vol_V_T   # R129 co mask cleavage to o in T
     v130 <- 2 * k_cvg * x_V_T_aPDL1oo * vol_V_T   # R130 oo mask cleavage to o in T
-    v131 <- km * (x_V_T_aPDL1c - x_V_T_aPDL1o/keq_unmasking) * vol_V_T   # R131 c mask opening to o in T
+    v131 <- k_unmasking * (x_V_T_aPDL1c - x_V_T_aPDL1o/keq_unmasking) * vol_V_T   # R131 c mask opening to o in T
     v132 <- k_cvg * x_V_T_aPDL1c * vol_V_T   # R132 c mask cleavage to free in T
     v133 <- k_cvg * x_V_T_aPDL1o * vol_V_T   # R133 o mask cleavage to free in T
     v173 <- q_T_aPD1 * (x_V_C_aPD1cc/f_volume_available_c_apd1 - x_V_T_aPD1cc/f_volume_available_t_apd1)   # R173 aPD1_cc diffusive transport to tumor compartment
@@ -1292,13 +1294,13 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     v188 <- q_LD_aPD1 * vol_V_T * x_V_T_aPD1c/f_volume_available_t_apd1   # R188 aPD1_c convective transport from tumor to lymph node
     v189 <- q_LD_aPD1 * vol_V_T * x_V_T_aPD1o/f_volume_available_t_apd1   # R189 aPD1_o convective transport from tumor to lymph node
     v190 <- q_LD_aPD1 * vol_V_T * x_V_T_aPD1/f_volume_available_t_apd1   # R190 aPD1 convective transport from tumor to lymph node
-    v203 <- km * (2 * x_V_T_aPD1cc - x_V_T_aPD1co/keq_unmasking) * vol_V_T   # R203 cc mask opening to co in T
+    v203 <- k_unmasking * (2 * x_V_T_aPD1cc - x_V_T_aPD1co/keq_unmasking) * vol_V_T   # R203 cc mask opening to co in T
     v204 <- 2 * k_cvg * x_V_T_aPD1cc * vol_V_T   # R204 cc mask cleavage to c in T
-    v205 <- km * (x_V_T_aPD1co - 2 * x_V_T_aPD1oo/keq_unmasking) * vol_V_T   # R205 co mask opening to oo in T
+    v205 <- k_unmasking * (x_V_T_aPD1co - 2 * x_V_T_aPD1oo/keq_unmasking) * vol_V_T   # R205 co mask opening to oo in T
     v206 <- k_cvg * x_V_T_aPD1co * vol_V_T   # R206 co mask cleavage to c in T
     v207 <- k_cvg * x_V_T_aPD1co * vol_V_T   # R207 co mask cleavage to o in T
     v208 <- 2 * k_cvg * x_V_T_aPD1oo * vol_V_T   # R208 oo mask cleavage to o in T
-    v209 <- km * (x_V_T_aPD1c - x_V_T_aPD1o/keq_unmasking) * vol_V_T   # R209 c mask opening to o in T
+    v209 <- k_unmasking * (x_V_T_aPD1c - x_V_T_aPD1o/keq_unmasking) * vol_V_T   # R209 c mask opening to o in T
     v210 <- k_cvg * x_V_T_aPD1c * vol_V_T   # R210 c mask cleavage to free in T
     v211 <- k_cvg * x_V_T_aPD1o * vol_V_T   # R211 o mask cleavage to free in T
     v245 <- q_T_aCTLA4 * (x_V_C_aCTLA4cc/f_volume_available_c_actla4 - x_V_T_aCTLA4cc/f_volume_available_t_actla4)   # R245 aCTLA4_cc diffusive transport to tumor compartment
@@ -1313,13 +1315,13 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     v260 <- q_LD_aCTLA4 * vol_V_T * x_V_T_aCTLA4c/f_volume_available_t_actla4   # R260 aCTLA4_c convective transport from tumor to lymph node
     v261 <- q_LD_aCTLA4 * vol_V_T * x_V_T_aCTLA4o/f_volume_available_t_actla4   # R261 aCTLA4_o convective transport from tumor to lymph node
     v262 <- q_LD_aCTLA4 * vol_V_T * x_V_T_aCTLA4/f_volume_available_t_actla4   # R262 aCTLA4 convective transport from tumor to lymph node
-    v275 <- km * (2 * x_V_T_aCTLA4cc - x_V_T_aCTLA4co/keq_unmasking) * vol_V_T   # R275 cc mask opening to co in T
+    v275 <- k_unmasking * (2 * x_V_T_aCTLA4cc - x_V_T_aCTLA4co/keq_unmasking) * vol_V_T   # R275 cc mask opening to co in T
     v276 <- 2 * k_cvg * x_V_T_aCTLA4cc * vol_V_T   # R276 cc mask cleavage to c in T
-    v277 <- km * (x_V_T_aCTLA4co - 2 * x_V_T_aCTLA4oo/keq_unmasking) * vol_V_T   # R277 co mask opening to oo in T
+    v277 <- k_unmasking * (x_V_T_aCTLA4co - 2 * x_V_T_aCTLA4oo/keq_unmasking) * vol_V_T   # R277 co mask opening to oo in T
     v278 <- k_cvg * x_V_T_aCTLA4co * vol_V_T   # R278 co mask cleavage to c in T
     v279 <- k_cvg * x_V_T_aCTLA4co * vol_V_T   # R279 co mask cleavage to o in T
     v280 <- 2 * k_cvg * x_V_T_aCTLA4oo * vol_V_T   # R280 oo mask cleavage to o in T
-    v281 <- km * (x_V_T_aCTLA4c - x_V_T_aCTLA4o/keq_unmasking) * vol_V_T   # R281 c mask opening to o in T
+    v281 <- k_unmasking * (x_V_T_aCTLA4c - x_V_T_aCTLA4o/keq_unmasking) * vol_V_T   # R281 c mask opening to o in T
     v282 <- k_cvg * x_V_T_aCTLA4c * vol_V_T   # R282 c mask cleavage to free in T
     v283 <- k_cvg * x_V_T_aCTLA4o * vol_V_T   # R283 o mask cleavage to free in T
     v311 <- kon_pdl1_apdl1 * (x_syn_T_C1_PDL1 * x_V_T_aPDL1co/f_volume_available_t_apdl1) * vol_syn_t_c1 - koff_pdl1_apdl1 * x_syn_T_C1_PDL1_aPDL1cRo * vol_syn_t_c1   # R311 binding and unbinding of PDL1 to aPDL1co on C1 surface in synapse

@@ -65,7 +65,8 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     "k_m1p1_tcr_nonsignal",
     "unit_cell",
     "unit_day",
-    "n_generations_tcr"
+    "n_generations_tcr",
+    "kexternalization_mhc"
   )
 
   population <- list(
@@ -178,8 +179,8 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     ec50_apc_maturation <- fixed(1); label("Cytokine concentration for half-maximal APC maturation (Chen 2014, PMID: 25184733) (nM)")  # Ippolito Table S2 (c50 = 1e-09 molarity)
     damps <- fixed(1.34e-05); label("Concentration of cytokines released per dying cancer cell (Milo 2013, PMID: 24114984,... (nmol/cell)")  # Ippolito Table S2 (DAMPs = 1.34e-14 mole/cell)
     n_sites_apc <- fixed(10); label("Maxium number of T Cells an APC can interact with (De Boer and Perelson 1995, PMID: 7... (unitless)")  # Ippolito Table S2 (n_sites_APC = 10 dimensionless)
-    kin <- fixed(14.4); label("Rate of MHC internalization (Chen 2014, PMID: 25184733) (1/day)")  # Ippolito Table S2 (kin = 14.4 1/day)
-    kout <- fixed(28.8); label("Rate of MHC externalization (Chen 2014, PMID: 25184733) (1/day)")  # Ippolito Table S2 (kout = 28.8 1/day)
+    kint_mhc <- fixed(14.4); label("Rate of MHC internalization (Chen 2014, PMID: 25184733) (1/day)")  # Ippolito Table S2 (kin = 14.4 1/day)
+    kexternalization_mhc <- fixed(28.8); label("Rate of MHC externalization (Chen 2014, PMID: 25184733) (1/day)")  # Ippolito Table S2 (kout = 28.8 1/day)
     k_p0_up <- fixed(14.4); label("Rate of antigen uptake by APCs (Chen 2014, PMID: 25184733) (1/day/cell)")  # Ippolito Table S2 (k_P0_up = 14.4 1/day/cell)
     k_xp0_deg <- fixed(2); label("Rate of extracellular antigen degradation (Palsson 2013, PMID: 24074340) (1/day)")  # Ippolito Table S2 (k_xP0_deg = 2 1/day)
     k_antigen0_deg <- fixed(17.28); label("Rate of endosomal antigen degradation (Chen 2014, PMID: 25184733) (1/day)")  # Ippolito Table S2 (k_P0_deg = 17.28 1/day)
@@ -431,8 +432,8 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     p_c50 <- ec50_apc_maturation
     p_DAMPs <- damps
     p_n_sites_APC <- n_sites_apc
-    p_kin <- kin
-    p_kout <- kout
+    p_kin <- kint_mhc
+    p_kout <- kexternalization_mhc
     p_k_P0_up <- k_p0_up
     p_k_xP0_deg <- k_xp0_deg
     p_k_P0_deg <- k_antigen0_deg

@@ -138,7 +138,7 @@ Peng_2014_MK3577_t2dm <- function() {
     # estimated here) per the T2DM assumption.
     # =====================================================================
     lcl_glucose_insulin_independent      <- log(0.463)    ; label("Insulin-independent glucose clearance CL_G (dL/kg/h)")             # Peng 2014 Table III: CL_G = 0.463 (%RSE 36)
-    lclgi     <- log(0.102)    ; label("Healthy insulin-dependent glucose clearance CL_GI; scaled to 11% in model() (dL/kg/h/(uU/mL))")  # Peng 2014 Table III: CL_GI = 0.102 (%RSE 30); T2DM uses 0.11 * CL_GI
+    lcl_glucose_insulin_dependent     <- log(0.102)    ; label("Healthy insulin-dependent glucose clearance CL_GI; scaled to 11% in model() (dL/kg/h/(uU/mL))")  # Peng 2014 Table III: CL_GI = 0.102 (%RSE 30); T2DM uses 0.11 * CL_GI
     lq_glucose       <- log(0.180)    ; label("Glucose intercompartmental clearance Q_G (dL/kg/h)")               # Peng 2014 Table III: Q_G = 0.180 (%RSE 14)
     lvc_glucose      <- log(0.845)    ; label("Glucose central volume V_GC (dL/kg)")                              # Peng 2014 Table III: V_GC = 0.845 (%RSE 23)
     lvp_glucose      <- log(0.301)    ; label("Glucose peripheral volume V_GP (dL/kg)")                           # Peng 2014 Table III: V_GP = 0.301 (%RSE 15)
@@ -215,7 +215,7 @@ Peng_2014_MK3577_t2dm <- function() {
     # Individual structural parameters.
     # ---------------------------------------------------------------------
     cl_glucose_insulin_independent       <- exp(lcl_glucose_insulin_independent)
-    clgi_h    <- exp(lclgi)            # healthy insulin-dependent clearance
+    clgi_h    <- exp(lcl_glucose_insulin_dependent)            # healthy insulin-dependent clearance
     clgi_t    <- 0.11 * clgi_h          # T2DM scaled value (Peng 2014 Methods p. 1264)
     q_glucose        <- exp(lq_glucose)
     vc_glucose       <- exp(lvc_glucose + etalvc_glucose)

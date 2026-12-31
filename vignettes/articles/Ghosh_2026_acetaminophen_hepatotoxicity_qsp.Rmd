@@ -81,7 +81,7 @@ main text.
 
 | Parameter | Value | Unit | Source location |
 |---|---|---|---|
-| `ku` (APAP uptake) | 8.33e-05 | 1/s | Table S1 `k_u` (approximated); Table 2 H1 0% |
+| `kuptake_hepatocyte` (APAP uptake) | 8.33e-05 | 1/s | Table S1 `k_u` (approximated); Table 2 H1 0% |
 | `ksulf` (sulfation) | 2.62e+09 | cell/mol/s | Table S1 `k_s`; Table 2 H2 0% |
 | `kgluc` (glucuronidation) | 3.46e-05 | 1/s | Table S1 `k_G`; Table 2 H3 portal 0% |
 | `kcyp1a2` | 2.60e-06 | 1/s | Table S1 `k_CYP1A2`; Table 3 0% |

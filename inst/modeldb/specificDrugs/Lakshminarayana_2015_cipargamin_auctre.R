@@ -44,7 +44,7 @@ Lakshminarayana_2015_cipargamin_auctre <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lparasitemia_min", "conc_threshold_pkpd")
+  paper_specific_parameters <- c("lparasitemia_min", "conc_threshold_pkpd", "lparasitemia_max")
 
   compartmentData <- list(
     parasites = list(
@@ -81,7 +81,7 @@ Lakshminarayana_2015_cipargamin_auctre <- function() {
   ini({
     lparasitemia_min <- log(0.13)
     label("Minimum percent parasitemia Pmin (%)") # Table 5, AUC0-48/TRE column, Pmin = 0.13 (0.09 to 0.20)
-    lpmax <- log(32.66)
+    lparasitemia_max <- log(32.66)
     label("Maximum percent parasitemia Pmax (%)") # Table 5, AUC0-48/TRE column, Pmax = 32.66 (25.06 to 42.56)
     lec50 <- log(52.72)
     label("AUC0-48/TRE index producing half the maximal log10-parasitemia reduction EC50 (h)") # Table 5, AUC0-48/TRE column, EC50 = 52.72 (44.16 to 62.95)
@@ -99,7 +99,7 @@ Lakshminarayana_2015_cipargamin_auctre <- function() {
 
   model({
     parasitemia_min <- exp(lparasitemia_min)
-    pmax <- exp(lpmax)
+    parasitemia_max <- exp(lparasitemia_max)
     ec50 <- exp(lec50)
 
     # Equation 1 with x = AUC0-48/TRE. With s < 0,
@@ -107,7 +107,7 @@ Lakshminarayana_2015_cipargamin_auctre <- function() {
     # which stays defined at x = 0 (vehicle control).
     auc_tre <- AUC_CIPARGAMIN / conc_threshold_pkpd
     h <- -hill
-    log10_par <- log10(parasitemia_min) + (log10(pmax) - log10(parasitemia_min)) * ec50^h / (ec50^h + auc_tre^h)
+    log10_par <- log10(parasitemia_min) + (log10(parasitemia_max) - log10(parasitemia_min)) * ec50^h / (ec50^h + auc_tre^h)
     parasites <- 10^log10_par
 
     parasites ~ lnorm(expSd)

@@ -107,7 +107,7 @@ The table collects the trail in one place.
 | `lkgrow`                                                          | 0.00155 1/day     | ER Supplemental Table 3                                                         |
 | `lkdmax`                                                          | 0.00125 1/day     | ER Supplemental Table 3                                                         |
 | `lkdmax_attenuating`                                                       | 0.00835 1/day     | ER Supplemental Table 3                                                         |
-| `lktol`                                                           | 0.0271 1/day      | ER Supplemental Table 3 (half-life log(2)/k_tol = 25.6 d in Results)            |
+| `lkdecay_drug_effect`                                                           | 0.0271 1/day      | ER Supplemental Table 3 (half-life log(2)/k_tol = 25.6 d in Results)            |
 | `lec50`                                                           | 251 ng/mL         | ER Supplemental Table 3 (paper Results: EC80 ~ 1000 ng/mL confirms)             |
 | Tumor `addSd`                                                     | 5.75 mm           | ER Supplemental Table 3 ("Residual Variability (SD) (mm)")                      |
 | Tumor IIVs                                                        | see model file    | ER Supplemental Table 3                                                         |

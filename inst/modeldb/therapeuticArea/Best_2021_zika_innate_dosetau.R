@@ -135,7 +135,7 @@ Best_2021_zika_innate_dosetau <- function() {
     label("Basic reproductive ratio R0 (unitless)") # S6 Table: R0 = 3.77 (14%)
     lkdeath_infected <- log(2.77)
     label("Productively-infected cell death rate delta (1/day)") # S6 Table: delta = 2.77 /day (19%)
-    lp <- log(530)
+    lprod_virus <- log(530)
     label("Virus production rate per productively-infected cell p (copies/cell/day)") # S6 Table: p = 530 /day (22%)
     lslope_inhibition_immune <- log(0.043)
     label("Innate immune strength on viral production gamma (unitless)") # S6 Table: gamma = 0.043 (59%)
@@ -166,7 +166,7 @@ Best_2021_zika_innate_dosetau <- function() {
     # Between-animal variability (omega^2 = reported SD^2; diagonal).
     etalreproduction_basic ~ 0.00117649 # S6 Table: R0 variability 0.0343 -> 0.0343^2
     etalkdeath_infected ~ 0.010816 # S6 Table: delta variability 0.104 -> 0.104^2
-    etalp ~ 0.288369 # S6 Table: p variability 0.537 -> 0.537^2
+    etalprod_virus ~ 0.288369 # S6 Table: p variability 0.537 -> 0.537^2
     etalslope_inhibition_immune ~ 0.769129 # S6 Table: gamma variability 0.877 -> 0.877^2
     etaltdelay_immune ~ 0.083521 # S6 Table: tau variability 0.289 -> 0.289^2
     etalog10v0 ~ 0.106929 # S6 Table: log10 V0 variability 0.327 -> 0.327^2
@@ -176,7 +176,7 @@ Best_2021_zika_innate_dosetau <- function() {
     # Back-transform typical values.
     R0 <- exp(lreproduction_basic + etalreproduction_basic)
     kdeath_infected <- exp(lkdeath_infected + etalkdeath_infected)
-    p <- exp(lp + etalp)
+    prod_virus <- exp(lprod_virus + etalprod_virus)
     slope_inhibition_immune <- exp(lslope_inhibition_immune + etalslope_inhibition_immune)
     ktr_eclipse <- exp(lktr_eclipse)
     kel_virus <- exp(lkel_virus)
@@ -192,10 +192,10 @@ Best_2021_zika_innate_dosetau <- function() {
     V0 <- 10^(log10v0 + b_inoc_v0 * INOC_LOG10PFU + etalog10v0)
 
     # Infection rate constant from R0 = beta * p * T0 / (delta * c).
-    beta <- R0 * kdeath_infected * kel_virus / (p * T0)
+    beta <- R0 * kdeath_infected * kel_virus / (prod_virus * T0)
 
     # Immune-reduced viral production rate (p_hat = p/(1+gamma*X)).
-    p_hat <- p / (1 + slope_inhibition_immune * immune)
+    p_hat <- prod_virus / (1 + slope_inhibition_immune * immune)
 
     # Innate immune model with delayed immune production (Best 2021 Eq 2).
     d/dt(target) <- -beta * virus * target

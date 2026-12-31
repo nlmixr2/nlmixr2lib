@@ -38,7 +38,7 @@ Wang_2024_risperidone_rykindo <- function() {
     )
   )
 
-  paper_specific_parameters <- c("ldur_depot2", "logitfburst", "ldur_central")
+  paper_specific_parameters <- c("ldur_depot2", "logitf_burst_release", "ldur_central", "logitf_main_release")
 
   compartmentData <- list(
     depot = list(
@@ -120,8 +120,8 @@ Wang_2024_risperidone_rykindo <- function() {
     # exactly: F1 = 0.430, F2 = (1 - 0.430) * 0.2596 = 0.148 and
     # F3 = 0.422 (Table 2 reports F3 = 0.421 from the rounded values).
     # See the vignette 'Assumptions and deviations' section.
-    logitffo <- qlogis(0.430); label("Logit of the main-release dose fraction F1 (unitless)")  # Wang 2024 Table 2 Rykindo: F1 = 0.430 (%RSE 5.45)
-    logitfburst <- qlogis(0.148 / (1 - 0.430)); label("Logit of the immediate-release dose fraction F2 expressed relative to the non-main-release remainder, so F2 = (1 - F1) * expit(logitfburst) (unitless)")  # Wang 2024 Table 2 Rykindo: F2 = 0.148 (%RSE 7.59); 0.148 / (1 - 0.430) = 0.2596
+    logitf_main_release <- qlogis(0.430); label("Logit of the main-release dose fraction F1 (unitless)")  # Wang 2024 Table 2 Rykindo: F1 = 0.430 (%RSE 5.45)
+    logitf_burst_release <- qlogis(0.148 / (1 - 0.430)); label("Logit of the immediate-release dose fraction F2 expressed relative to the non-main-release remainder, so F2 = (1 - F1) * expit(logitfburst) (unitless)")  # Wang 2024 Table 2 Rykindo: F2 = 0.148 (%RSE 7.59); 0.148 / (1 - 0.430) = 0.2596
 
     # --- Between-subject variability ---------------------------------
     # Wang 2024 Table 2 reports IIV for Rykindo as CV%; converted to
@@ -135,8 +135,8 @@ Wang_2024_risperidone_rykindo <- function() {
     etalcl ~ log(1 + 0.35^2)  # Wang 2024 Table 2 Rykindo: IIV on CL = 35% CV (shrinkage 5.38%)
     etalka ~ log(1 + 0.27^2)  # Wang 2024 Table 2 Rykindo: IIV on KA = 27% CV (shrinkage 7.84%)
     etaldur_central ~ log(1 + 0.52^2)  # Wang 2024 Table 2 Rykindo: IIV on D2 = 52% CV (shrinkage 19.8%)
-    etalogitffo ~ 1.3958  # Wang 2024 Table 2 Rykindo: IIV on F1 = 52% CV (shrinkage 12.0%); logit-scale variance moment-matched to CV(F1) = 0.52
-    etalogitfburst ~ 0.2605  # Wang 2024 Table 2 Rykindo: IIV on F2 = 57% CV (shrinkage 14.7%); logit-scale variance moment-matched to CV(F2) = 0.57
+    etalogitf_main_release ~ 1.3958  # Wang 2024 Table 2 Rykindo: IIV on F1 = 52% CV (shrinkage 12.0%); logit-scale variance moment-matched to CV(F1) = 0.52
+    etalogitf_burst_release ~ 0.2605  # Wang 2024 Table 2 Rykindo: IIV on F2 = 57% CV (shrinkage 14.7%); logit-scale variance moment-matched to CV(F2) = 0.57
     etaltlag_main ~ fixed(0)  # Wang 2024 Table 2 Rykindo: IIV on ALAG1 'Fix to 0'
     etaltlag_mid ~ fixed(0)  # Wang 2024 Table 2 Rykindo: IIV on ALAG3 'Fix to 0'
     etaldur_depot2 ~ fixed(0)  # Wang 2024 Table 2 Rykindo: IIV on D3 'Fix to 0'
@@ -161,9 +161,9 @@ Wang_2024_risperidone_rykindo <- function() {
 
     # Release fractions. Stick-breaking keeps F1 + F2 <= 1 so the
     # derived middle-release fraction F3 is never negative.
-    ffo <- expit(logitffo + etalogitffo)
-    fburst <- (1 - ffo) * expit(logitfburst + etalogitfburst)
-    fmid <- 1 - ffo - fburst
+    f_main_release <- expit(logitf_main_release + etalogitf_main_release)
+    f_burst_release <- (1 - f_main_release) * expit(logitf_burst_release + etalogitf_burst_release)
+    fmid <- 1 - f_main_release - f_burst_release
 
     # ==================================================================
     # 2. Micro-constants. Wang 2024 Results: the initial fit gave an
@@ -201,9 +201,9 @@ Wang_2024_risperidone_rykindo <- function() {
     # 1e-4 day, about 9 seconds) in the event table. See the vignette
     # for a worked event-table recipe.
     # ==================================================================
-    f(depot) <- ffo
+    f(depot) <- f_main_release
     alag(depot) <- tlag_main
-    f(central) <- fburst
+    f(central) <- f_burst_release
     dur(central) <- dur_central
     f(depot2) <- fmid
     alag(depot2) <- tlag_mid

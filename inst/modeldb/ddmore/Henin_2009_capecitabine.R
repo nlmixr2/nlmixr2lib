@@ -26,7 +26,14 @@ Henin_2009_capecitabine <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("lemax1", "lemax2", "lemax0", "llogit_increment_le1_pdv1", "llogit_increment_le1_pdv2")
+  paper_specific_parameters <- c(
+    "lemax1",
+    "lemax2",
+    "lemax0",
+    "llogit_increment_le1_pdv1",
+    "llogit_increment_le1_pdv2",
+    "llogit_increment_le1_pdv0"
+  )
 
   compartmentData <- list(
     central = list(analyte = "capecitabine", units = "mg", specimen = "plasma", verified = FALSE)
@@ -87,7 +94,7 @@ Henin_2009_capecitabine <- function() {
     led50  <- log(12900)  ; label("Effective rate ED50 at half-Emax; in K*central units (mg/week)")                                    # Output_real_HFSmodel.lst FINAL THETA TH 6 (ED50)
 
     # Markov-state-conditional log-cumulative-logit increments for P(grade <= 1) - P(grade <= 0)
-    lb01   <- log(0.626)  ; label("Log of cumulative-logit increment B01 between grade <= 0 and grade <= 1, previous grade 0; log scale (unitless)")  # Output_real_HFSmodel.lst FINAL THETA TH 7 (B01)
+    llogit_increment_le1_pdv0   <- log(0.626)  ; label("Log of cumulative-logit increment B01 between grade <= 0 and grade <= 1, previous grade 0; log scale (unitless)")  # Output_real_HFSmodel.lst FINAL THETA TH 7 (B01)
     llogit_increment_le1_pdv1   <- log(7.24)   ; label("Log of cumulative-logit increment B11 between grade <= 0 and grade <= 1, previous grade 1; log scale (unitless)")  # Output_real_HFSmodel.lst FINAL THETA TH 8 (B11)
     llogit_increment_le1_pdv2   <- log(0.330)  ; label("Log of cumulative-logit increment B21 between grade <= 0 and grade <= 1, previous grade 2; log scale (unitless)")  # Output_real_HFSmodel.lst FINAL THETA TH 9 (B21)
 
@@ -113,7 +120,7 @@ Henin_2009_capecitabine <- function() {
     emax1 <- exp(lemax1)
     emax2 <- exp(lemax2)
     ed50  <- exp(led50)
-    bb01  <- exp(lb01)
+    bb01  <- exp(llogit_increment_le1_pdv0)
     bb11  <- exp(llogit_increment_le1_pdv1)
     bb21  <- exp(llogit_increment_le1_pdv2)
 

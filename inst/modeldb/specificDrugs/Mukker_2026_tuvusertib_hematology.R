@@ -159,8 +159,8 @@ Mukker_2026_tuvusertib_hematology <- function() {
     # The published bootstrap CIs are printed in reversed order
     # (-0.0533, -2.67) because the transform is monotone decreasing in GAM,
     # which independently confirms the exponent reading.
-    lgam1 <- log(0.09306); label("Reticulocyte negative-feedback exponent (unitless)")  # Table 2: GAM1 = -0.883% per 10% rise in RET (-0.0533, -2.67) -> exponent 0.09306
-    lgam2 <- log(0.20447); label("Red-blood-cell negative-feedback exponent (unitless)") # Table 2: GAM2 = -1.93% per 10% rise in RBC (-0.129, -3.46) -> exponent 0.20447
+    lpow_feedback_reticulocyte <- log(0.09306); label("Reticulocyte negative-feedback exponent (unitless)")  # Table 2: GAM1 = -0.883% per 10% rise in RET (-0.0533, -2.67) -> exponent 0.09306
+    lpow_feedback_rbc <- log(0.20447); label("Red-blood-cell negative-feedback exponent (unitless)") # Table 2: GAM2 = -1.93% per 10% rise in RBC (-0.129, -3.46) -> exponent 0.20447
 
     lemaxpd <- log(59.8); label("Maximum fractional inhibition of progenitor production (%)") # Table 2: EMAXPD = 59.8% (10.9, 1040)
     lec50pd <- log(736);  label("Tuvusertib concentration at half-maximal effect (ng/mL)")    # Table 2: EC50PD = 736 ng/mL (69.7, 68,700)
@@ -204,8 +204,8 @@ Mukker_2026_tuvusertib_hematology <- function() {
     ktr_reticulocytes   <- exp(lktr_reticulocytes) / 24
     ktr_erythrocytes   <- exp(lktr_erythrocytes + etalktr_erythrocytes) / 24
     sf_hemoglobin    <- exp(lsf_hemoglobin + etalsf_hemoglobin)
-    gam1   <- exp(lgam1)
-    gam2   <- exp(lgam2)
+    pow_feedback_reticulocyte   <- exp(lpow_feedback_reticulocyte)
+    pow_feedback_rbc   <- exp(lpow_feedback_rbc)
     emaxpd <- exp(lemaxpd + etalemaxpd)
     ec50pd <- exp(lec50pd)
 
@@ -246,7 +246,7 @@ Mukker_2026_tuvusertib_hematology <- function() {
     # --- Drug effect and negative feedback (Zhang 2017 Eq. 33) ----------------
     # EMAXPD is tabulated as a percent, so it enters as a fraction.
     edrug <- (emaxpd / 100) * Cc / (ec50pd + Cc)
-    fb    <- (retbl / RET)^gam1 * (rbcbl / RBC)^gam2
+    fb    <- (retbl / RET)^pow_feedback_reticulocyte * (rbcbl / RBC)^pow_feedback_rbc
 
     # --- Erythropoiesis cascade (Zhang 2017 Equations 8-19) -------------------
     # Three serial four-compartment chains: progenitors (prol + precursor1-3),

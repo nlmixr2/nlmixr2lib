@@ -122,7 +122,7 @@ Tarek_2020_hydroxychloroquine_qsp <- function() {
     label("Eclipse-to-productive transition rate constant k (1/day)")  # Methods: k = 1/day; Figs 1-2 headers: k=1
     lkdeath_infected <- fixed(log(0.55))
     label("Baseline death rate constant of productively infected cells delta (1/day)")  # Methods: delta = 0.55/day (Goncalves 2020); Fig 1 headers: d=0.55 (Fig 1 caption misprints 1.65/day)
-    lp <- fixed(log(20000))
+    lprod_virus <- fixed(log(20000))
     label("Baseline viral production rate constant p per productively infected cell; paper also simulates 2000 (1/day)")  # Methods: p = 20,000/day; Figs 1-2 headers: p=20000; Figs S1-S2: p=2000
     lkel_virus <- fixed(log(12))
     label("Free-virion clearance rate constant c (1/day)")  # Methods: c = 12/day (Chang 2020); Figs 1-2 headers: c=12
@@ -145,7 +145,7 @@ Tarek_2020_hydroxychloroquine_qsp <- function() {
     kinfect <- exp(lkinfect)
     k_eclipse_infected <- exp(lk_eclipse_infected)
     kdeath_infected <- exp(lkdeath_infected) * fold_delta
-    p <- exp(lp)
+    prod_virus <- exp(lprod_virus)
     kel_virus <- exp(lkel_virus)
 
     # Equations 1a-1c and Equation 3 (Methods): target-cell-limited viral
@@ -154,7 +154,7 @@ Tarek_2020_hydroxychloroquine_qsp <- function() {
     d/dt(target) <- -(1 - efficacy) * kinfect * virus * target
     d/dt(eclipse) <- (1 - efficacy) * kinfect * virus * target - k_eclipse_infected * eclipse
     d/dt(infected) <- k_eclipse_infected * eclipse - kdeath_infected * infected
-    d/dt(virus) <- (1 - efficacy / 2) * p * infected - kel_virus * virus
+    d/dt(virus) <- (1 - efficacy / 2) * prod_virus * infected - kel_virus * virus
 
     # Initial conditions (Methods and Figs 1, 2, S1-S4 panel headers)
     target(0) <- target0

@@ -86,7 +86,7 @@ quantities; the full per-parameter trace is in
 | Arterial-blood lung equation (Eq. 1) | n/a | mol/L | main text Eq. 1 |
 | Venous equilibrium (Eq. 3) | n/a | mol/L | main text Eq. 3 |
 | Tissue ODE (Eq. 4) | n/a | mol/L/min | main text Eq. 4 |
-| Total pressure `p_total` | 1.01325e5 | Pa | Eq. 2 text (1 atm) |
+| Total pressure `pressure_total` | 1.01325e5 | Pa | Eq. 2 text (1 atm) |
 | Gas constant `gas_constant` | 8314.4621 | Pa*L/mol/K | Eq. 2 text |
 | Temperature `temp_k` | 298 | K | Eq. 2 text |
 | Body weight `bw` | 70 | kg | Table 1 |

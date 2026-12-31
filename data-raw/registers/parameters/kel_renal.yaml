@@ -9,5 +9,10 @@ example_models:
 - Liu_2020_cefepime.R
 - Bulitta_2011_cefpirome.R
 - Borghardt_2016_olodaterol.R
+former_names:
+- name: k1_mehtp
+  now: kel_renal_mehtp
+  models: 1
+  step: short-stems
 gloss: canonical bare renal elimination rate constant arm
 section: Bare structural PK parameters

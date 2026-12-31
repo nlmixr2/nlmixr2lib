@@ -167,7 +167,7 @@ Inauen_2026_pfos_chicken_pbpk <- function() {
     is_gompertz <- fixed(1)      ; label("Growth-curve selector, 1 = Gompertz broiler / 0 = Richards laying (unitless)")  # Table 1 chicken d = 'Gompertz (Broiler)', '0.75 (Laying chicken)'
     bwmax       <- fixed(5.06)    ; label("Growth asymptotic (adult) body weight A (kg)")           # Table 1 chicken A = 5.06 (Broiler) (Inauen et al. 2025)
     bw0      <- fixed(0.04)    ; label("Growth birth weight W0 (kg)")                            # Table 1 chicken W0 = 0.04 (Broiler) (Inauen et al. 2025)
-    ku      <- fixed(0.0207)  ; label("Growth slope at inflection kU (1/day)")                  # Table 1 chicken kU = 0.0207 (Broiler) (Inauen et al. 2025)
+    kgrow_max_relative      <- fixed(0.0207)  ; label("Growth slope at inflection kU (1/day)")                  # Table 1 chicken kU = 0.0207 (Broiler) (Inauen et al. 2025)
     dshape       <- fixed(0.75)    ; label("Richards shape parameter d, used only when isGompertz = 0 (unitless)")  # Table 1 chicken d = 0.75 (Laying chicken)
     age_study_start       <- fixed(25.0)    ; label("Animal age at study start t0 (day)")                     # root of Growth(t0) = 1.5 kg (Tarazona et al. 2015 broiler; Table S5 estimated age 25 d)
   })
@@ -189,10 +189,10 @@ Inauen_2026_pfos_chicken_pbpk <- function() {
     # isGompertz, evaluated at absolute age t0 + t (days).
     tday <- age_study_start + time / 24
     if (is_gompertz == 1) {
-      bw <- bwmax * (bw0 / bwmax)^(exp(-exp(1) * ku * tday))
+      bw <- bwmax * (bw0 / bwmax)^(exp(-exp(1) * kgrow_max_relative * tday))
     } else {
       bw <- bwmax * (1 + ((bw0 / bwmax)^(1 - dshape) - 1) *
-        exp(-ku * tday / dshape^(dshape / (1 - dshape))))^(1 / (1 - dshape))
+        exp(-kgrow_max_relative * tday / dshape^(dshape / (1 - dshape))))^(1 / (1 - dshape))
     }
 
     # Volumes (L) and flows (L/h) scaled to the current body weight.

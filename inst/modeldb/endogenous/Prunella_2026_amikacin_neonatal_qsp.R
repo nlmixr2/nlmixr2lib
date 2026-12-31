@@ -51,7 +51,8 @@ Prunella_2026_amikacin_neonatal_qsp <- function() {
     "coef_resistance_cost",
     "ec50r0",
     "ec50s0",
-    "k_evolution_utrait"
+    "k_evolution_utrait",
+    "coef_ec50_utrait"
   )
 
   units <- list(
@@ -136,7 +137,7 @@ Prunella_2026_amikacin_neonatal_qsp <- function() {
     coef_resistance_cost   <- fixed(0.16)  ; label("Metabolic cost of the resistance trait (unitless)") # Fig. 2b caption c = 0.16; Table 1 range [0.02, 0.6]
     kgrow_susceptible     <- fixed(1.45)  ; label("Intrinsic growth rate of susceptible strain (1/h)") # Fig. 2b caption rS = 1.45; Table 1 range [0.4, 1.5], labelled 1/day
     kgrow_resistant     <- fixed(0.67)  ; label("Intrinsic growth rate of resistant strain (1/h)")   # Fig. 2b caption rR = 0.67; Table 1 range [0.1, 0.7], labelled 1/day
-    ku     <- fixed(0.87)  ; label("Pharmacodynamic sensitivity of EC50 to trait (unitless)") # Fig. 2b caption ku = 0.87; Table 1 range [0.2, 1.0]
+    coef_ec50_utrait     <- fixed(0.87)  ; label("Pharmacodynamic sensitivity of EC50 to trait (unitless)") # Fig. 2b caption ku = 0.87; Table 1 range [0.2, 1.0]
     k_evolution_utrait  <- fixed(0.29)  ; label("Evolutionary rate of the resistance trait (1/h)")   # Fig. 2b caption sigma = 0.29; Table 1 range [0.05, 0.3], labelled 1/day
     kdeath <- fixed(0.14)  ; label("Natural death rate of both strains (1/h)")          # Fig. 2b caption d = 0.14; Table 1 range [0.05, 0.18], labelled 1/day; named kdeath (not 'd') to avoid the d/dt() parser
 
@@ -187,7 +188,7 @@ Prunella_2026_amikacin_neonatal_qsp <- function() {
 
     # Free amikacin driving the PD and the resistant effective EC50.
     Cf  <- fu * Cb
-    ECr <- ec50r0 * exp(ku * utrait)
+    ECr <- ec50r0 * exp(coef_ec50_utrait * utrait)
 
     # ===================================================================
     # 2. Four-compartment perfusion-limited PBPK (paper Fig. 11). States
@@ -209,7 +210,7 @@ Prunella_2026_amikacin_neonatal_qsp <- function() {
     # ===================================================================
     d/dt(utrait) <- k_evolution_utrait * (
       -kgrow_resistant * coef_resistance_cost * exp(-coef_resistance_cost * utrait) * (1 - (nr + coef_competition_resistant_on_susceptible * ns) / popmax_bacteria) +
-        emax * Cf * ec50r0 * ku * exp(ku * utrait) / ((ECr + Cf)^2)
+        emax * Cf * ec50r0 * coef_ec50_utrait * exp(coef_ec50_utrait * utrait) / ((ECr + Cf)^2)
     )
     d/dt(ns) <- (kgrow_susceptible * (1 - (ns + coef_competition_susceptible_on_resistant * nr) / popmax_bacteria) -
       emax * Cf / (ec50s0 + Cf) - kdeath) * ns

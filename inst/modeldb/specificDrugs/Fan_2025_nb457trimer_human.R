@@ -112,7 +112,7 @@ Fan_2025_nb457trimer_human <- function() {
     label("Allometric exponent on central volume for log(WT/70) (unitless)")    # Methods, human extrapolation: "The allometric exponent for the volume of distribution (V3) was set to 1"
 
     # ---- Target binding and turnover - assumed equal to the mouse -------
-    lkm <- log(0.14)
+    lkd <- log(0.14)
     label("Quasi-equilibrium drug-receptor dissociation constant K_M (ug/mL)")  # Table 1, Nb457 row "K M (ug/mL)" = 0.14; assumed unchanged in humans
     lrbase_target_total <- log(174.7)
     label("Baseline total CD4 receptor RTOT0, in drug-equivalent concentration (ug/mL)")  # Table 1, Nb457 row "RTOT 0 (ug/mL)" = 174.7; assumed unchanged in humans
@@ -166,7 +166,7 @@ Fan_2025_nb457trimer_human <- function() {
     ka_sc <- exp(lka_sc)
     cl    <- exp(lcl + cov_wt_cl * log(WT / 70) + etalcl)
     vc    <- exp(lvc + cov_wt_vc * log(WT / 70) + etalvc)
-    km    <- exp(lkm)
+    kd    <- exp(lkd)
     kint  <- exp(lkint)
     kdeg  <- kint
 
@@ -185,8 +185,8 @@ Fan_2025_nb457trimer_human <- function() {
     # central is in mg and vc in L, so ctot and Cc are in mg/L, numerically
     # identical to the ug/mL used by the target parameters.
     Cc_total   <- central / vc
-    qeDisc <- Cc_total - target_total - km
-    Cc     <- 0.5 * (qeDisc + sqrt(qeDisc * qeDisc + 4 * km * Cc_total))
+    qeDisc <- Cc_total - target_total - kd
+    Cc     <- 0.5 * (qeDisc + sqrt(qeDisc * qeDisc + 4 * kd * Cc_total))
 
     inhVirus <- imax * Cc / (ic50 + Cc)
 

@@ -77,10 +77,10 @@ Gomeni_2023_paliperidone_pp3m <- function() {
     # Table 1 prints TD and TD1 with the unit '(h)', but the analysis time
     # unit is days (Supplementary Material 1 doses every 30 * 3 days). The
     # rate scalers are the reciprocals of the printed 63.2%-release times.
-    lra <- log(1 / 12.6); label("First-process Weibull release rate scaler 1/TD (1/day)") # Table 1 PP3M: TD = 12.6 (RSE 0.10%), unit printed '(h)', analysed in days (control stream THETA(1) = 12.7)
-    lgam1 <- log(1.66); label("First-process Weibull release shape SS (unitless)") # Table 1 PP3M: SS = 1.66 (RSE 0.30%) (control stream THETA(4) = 1.64)
-    lra2 <- log(1 / 6.32); label("Second-process Weibull release rate scaler 1/TD1 (1/day)") # Table 1 PP3M: TD1 = 6.32 (RSE 0.10%), unit printed '(h)', analysed in days (control stream $PK TD1 = THETA(6))
-    lgam2 <- log(2.16); label("Second-process Weibull release shape SS1 (unitless)") # Table 1 PP3M: SS1 = 2.16 (RSE 0.10%) (control stream $PK SS1 = THETA(7))
+    lrate_weibull <- log(1 / 12.6); label("First-process Weibull release rate scaler 1/TD (1/day)") # Table 1 PP3M: TD = 12.6 (RSE 0.10%), unit printed '(h)', analysed in days (control stream THETA(1) = 12.7)
+    lshape_weibull <- log(1.66); label("First-process Weibull release shape SS (unitless)") # Table 1 PP3M: SS = 1.66 (RSE 0.30%) (control stream THETA(4) = 1.64)
+    lrate_weibull_depot2 <- log(1 / 6.32); label("Second-process Weibull release rate scaler 1/TD1 (1/day)") # Table 1 PP3M: TD1 = 6.32 (RSE 0.10%), unit printed '(h)', analysed in days (control stream $PK TD1 = THETA(6))
+    lshape_weibull_depot2 <- log(2.16); label("Second-process Weibull release shape SS1 (unitless)") # Table 1 PP3M: SS1 = 2.16 (RSE 0.10%) (control stream $PK SS1 = THETA(7))
     logitfrel <- log(0.676 / (1 - 0.676)); label("Fraction of the dose released by the first process FF; logit scale (unitless)") # Table 1 PP3M: FF = 0.676 (RSE 0.10%), printed '(%)' but a 0-1 fraction (control stream THETA(8) = 0.67, bounded 0-1)
 
     # Unit impulse response (apparent disposition)
@@ -92,10 +92,10 @@ Gomeni_2023_paliperidone_pp3m <- function() {
     # enters as ra = 1/TD, so the eta changes sign on lra with the same
     # variance. Etas on SS, SS1 and FF are fixed to 0 in the control stream
     # and are omitted.
-    etalra ~ 0.0599 # Supplementary Material 1 $OMEGA, ETA(1) on TD = 0.0599 (control-stream value; final estimate not published)
+    etalrate_weibull ~ 0.0599 # Supplementary Material 1 $OMEGA, ETA(1) on TD = 0.0599 (control-stream value; final estimate not published)
     etalcl ~ 0.0106 # Supplementary Material 1 $OMEGA, ETA(2) on CL = 0.0106 (control-stream value; final estimate not published)
     etalvc ~ 0.0592 # Supplementary Material 1 $OMEGA, ETA(3) on V = 0.0592 (control-stream value; final estimate not published)
-    etalra2 ~ 0.0135 # Supplementary Material 1 $OMEGA, ETA(5) on TD1 = 0.0135 (control-stream value; final estimate not published)
+    etalrate_weibull_depot2 ~ 0.0135 # Supplementary Material 1 $OMEGA, ETA(5) on TD1 = 0.0135 (control-stream value; final estimate not published)
 
     # $ERROR: W = SQRT(ERR0^2 + ERR1^2 * IPRED^2), Y = IPRED + W * EPS(1)
     # with $SIGMA 1 FIX, i.e. combined error on the variance scale.
@@ -104,10 +104,10 @@ Gomeni_2023_paliperidone_pp3m <- function() {
   })
 
   model({
-    ra <- exp(lra + etalra)
-    gam1 <- exp(lgam1)
-    ra2 <- exp(lra2 + etalra2)
-    gam2 <- exp(lgam2)
+    rate_weibull <- exp(lrate_weibull + etalrate_weibull)
+    shape_weibull <- exp(lshape_weibull)
+    rate_weibull_depot2 <- exp(lrate_weibull_depot2 + etalrate_weibull_depot2)
+    shape_weibull_depot2 <- exp(lshape_weibull_depot2)
     frel <- expit(logitfrel)
     cl <- exp(lcl + etalcl)
     vc <- exp(lvc + etalvc)
@@ -124,8 +124,8 @@ Gomeni_2023_paliperidone_pp3m <- function() {
     # of a PP3M dose is released within the 90-day dosing interval).
     tr1 <- max(tad(depot), 1e-6)
     tr2 <- max(tad(depot2), 1e-6)
-    h1 <- gam1 * ra * (ra * tr1)^(gam1 - 1)
-    h2 <- gam2 * ra2 * (ra2 * tr2)^(gam2 - 1)
+    h1 <- shape_weibull * rate_weibull * (rate_weibull * tr1)^(shape_weibull - 1)
+    h2 <- shape_weibull_depot2 * rate_weibull_depot2 * (rate_weibull_depot2 * tr2)^(shape_weibull_depot2 - 1)
 
     d/dt(depot) <- -h1 * depot
     d/dt(depot2) <- -h2 * depot2

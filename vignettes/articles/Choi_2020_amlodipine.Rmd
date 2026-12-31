@@ -70,7 +70,7 @@ collects every parameter and structural equation in one place for review.
 | `lq` (`Q/F`) | `log(118)` (118 L/h, RSE 13.0%) | Choi 2020 Table 2; Results "Amlodipine PK Model" |
 | `lvp` (`Vp/F`) | `log(910)` (910 L, RSE 7.33%) | Choi 2020 Table 2; Results "Amlodipine PK Model" |
 | `lka` (`ka`) | `log(0.563)` (0.563 1/h, RSE 10.6%) | Choi 2020 Table 2; Results "Amlodipine PK Model" |
-| `lffo` (`F1`) | `log(0.762)` (0.762, RSE 4.00%) | Choi 2020 Table 2; Results "Amlodipine PK Model" |
+| `lf_first_order` (`F1`) | `log(0.762)` (0.762, RSE 4.00%) | Choi 2020 Table 2; Results "Amlodipine PK Model" |
 | `ld2` (`D2`) | `log(2.36)` (2.36 h, RSE 4.58%) | Choi 2020 Table 2; Results "Amlodipine PK Model" |
 | `ltlag` (`ALAG1`) | `log(0.51)` (0.51 h, RSE 4.22%) | Choi 2020 Table 2; Results "Amlodipine PK Model" |
 | `ltlag2` (`ALAG2`) | `log(3.85)` (3.85 h, RSE 4.81%) | Choi 2020 Table 2; Results "Amlodipine PK Model" |
@@ -79,7 +79,7 @@ collects every parameter and structural equation in one place for review.
 | `etalvp` (`omega_Vp/F^2`) | `0.0481` (variance, RSE 27.5%) | Choi 2020 Table 2; Methods "Population PK Modeling" |
 | `etalka` (`omega_ka^2`) | `0.308` (variance, RSE 18.1%) | Choi 2020 Table 2; Methods "Population PK Modeling" |
 | `etaltlag` (`omega_ALAG1^2`) | `0.0555` (variance, RSE 34.7%) | Choi 2020 Table 2; Methods "Population PK Modeling" |
-| `etalffo` (`omega_F1^2`) | `0.0178` (variance, RSE 36.6%) | Choi 2020 Table 2; Methods "Population PK Modeling" |
+| `etalf_first_order` (`omega_F1^2`) | `0.0178` (variance, RSE 36.6%) | Choi 2020 Table 2; Methods "Population PK Modeling" |
 | `propSd` (`sigma_prop`) | `0.118` (SD, 11.8% CV, RSE 7.69%) | Choi 2020 Table 2 |
 | `P_i = P_TV * exp(eta_i)` | Log-normal IIV | Choi 2020 Methods "Population PK Modeling" (unnumbered equation) |
 | `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)` | 2-cmt with parallel 1st-order + zero-order absorption | Choi 2020 Figure 2; Results "Amlodipine PK Model" |

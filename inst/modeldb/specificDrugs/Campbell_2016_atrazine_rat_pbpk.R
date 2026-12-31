@@ -466,13 +466,13 @@ Campbell_2016_atrazine_rat_pbpk <- function() {
     label("Molecular weight of DEA (ug/umol)") # Appendix 1 MWETHYL
     mw_dact <- fixed(145.0)
     label("Molecular weight of DACT (ug/umol)") # Appendix 1 MWDACT
-    p_atra <- fixed(0.7)
+    kp_tissue_atra <- fixed(0.7)
     label("Atrazine tissue:blood partition coefficient, all tissues (unitless)") # Methods: all partition coefficients 0.7 (Tremblay 2012)
-    p_dia <- fixed(0.7)
+    kp_tissue_dia <- fixed(0.7)
     label("DIA tissue:blood partition coefficient, all tissues (unitless)") # Methods: all partition coefficients 0.7
-    p_dea <- fixed(0.7)
+    kp_tissue_dea <- fixed(0.7)
     label("DEA tissue:blood partition coefficient, all tissues (unitless)") # Methods: all partition coefficients 0.7
-    p_dact <- fixed(0.7)
+    kp_tissue_dact <- fixed(0.7)
     label("DACT tissue:blood partition coefficient, all tissues (unitless)") # Methods: all partition coefficients 0.7
     km_atra <- fixed(30.0)
     label("Michaelis affinity constant, atrazine oxidation (umol/L)") # Table 3 KMATRA
@@ -587,51 +587,51 @@ Campbell_2016_atrazine_rat_pbpk <- function() {
 
     # ---- liver concentrations and venous-effluent conc (= C / partition) ----
     cl_atra <- atra_liver / vl
-    cvl_atra <- cl_atra / p_atra
+    cvl_atra <- cl_atra / kp_tissue_atra
     cl_dia <- dia_liver / vl
-    cvl_dia <- cl_dia / p_dia
+    cvl_dia <- cl_dia / kp_tissue_dia
     cl_dea <- dea_liver / vl
-    cvl_dea <- cl_dea / p_dea
+    cvl_dea <- cl_dea / kp_tissue_dea
     cl_dact <- dact_liver / vl
-    cvl_dact <- cl_dact / p_dact
+    cvl_dact <- cl_dact / kp_tissue_dact
 
     # ---- distribution-tissue venous-effluent concentrations ----
-    cv_atra_brain <- atra_brain / vbr / p_atra
-    cv_atra_pit <- atra_pit / vpit / p_atra
-    cv_atra_hypo <- atra_hypo / vhtl / p_atra
-    cv_atra_fat <- atra_fat / vf / p_atra
-    cv_atra_mamm <- atra_mamm / vma / p_atra
-    cv_atra_gonad <- atra_gonad / vro / p_atra
-    cv_atra_adrenal <- atra_adrenal / vad / p_atra
-    cv_atra_rp <- atra_rp / vrp / p_atra
-    cv_atra_sp <- atra_sp / vsp / p_atra
-    cv_dia_brain <- dia_brain / vbr / p_dia
-    cv_dia_pit <- dia_pit / vpit / p_dia
-    cv_dia_hypo <- dia_hypo / vhtl / p_dia
-    cv_dia_fat <- dia_fat / vf / p_dia
-    cv_dia_mamm <- dia_mamm / vma / p_dia
-    cv_dia_gonad <- dia_gonad / vro / p_dia
-    cv_dia_adrenal <- dia_adrenal / vad / p_dia
-    cv_dia_rp <- dia_rp / vrp / p_dia
-    cv_dia_sp <- dia_sp / vsp / p_dia
-    cv_dea_brain <- dea_brain / vbr / p_dea
-    cv_dea_pit <- dea_pit / vpit / p_dea
-    cv_dea_hypo <- dea_hypo / vhtl / p_dea
-    cv_dea_fat <- dea_fat / vf / p_dea
-    cv_dea_mamm <- dea_mamm / vma / p_dea
-    cv_dea_gonad <- dea_gonad / vro / p_dea
-    cv_dea_adrenal <- dea_adrenal / vad / p_dea
-    cv_dea_rp <- dea_rp / vrp / p_dea
-    cv_dea_sp <- dea_sp / vsp / p_dea
-    cv_dact_brain <- dact_brain / vbr / p_dact
-    cv_dact_pit <- dact_pit / vpit / p_dact
-    cv_dact_hypo <- dact_hypo / vhtl / p_dact
-    cv_dact_fat <- dact_fat / vf / p_dact
-    cv_dact_mamm <- dact_mamm / vma / p_dact
-    cv_dact_gonad <- dact_gonad / vro / p_dact
-    cv_dact_adrenal <- dact_adrenal / vad / p_dact
-    cv_dact_rp <- dact_rp / vrp / p_dact
-    cv_dact_sp <- dact_sp / vsp / p_dact
+    cv_atra_brain <- atra_brain / vbr / kp_tissue_atra
+    cv_atra_pit <- atra_pit / vpit / kp_tissue_atra
+    cv_atra_hypo <- atra_hypo / vhtl / kp_tissue_atra
+    cv_atra_fat <- atra_fat / vf / kp_tissue_atra
+    cv_atra_mamm <- atra_mamm / vma / kp_tissue_atra
+    cv_atra_gonad <- atra_gonad / vro / kp_tissue_atra
+    cv_atra_adrenal <- atra_adrenal / vad / kp_tissue_atra
+    cv_atra_rp <- atra_rp / vrp / kp_tissue_atra
+    cv_atra_sp <- atra_sp / vsp / kp_tissue_atra
+    cv_dia_brain <- dia_brain / vbr / kp_tissue_dia
+    cv_dia_pit <- dia_pit / vpit / kp_tissue_dia
+    cv_dia_hypo <- dia_hypo / vhtl / kp_tissue_dia
+    cv_dia_fat <- dia_fat / vf / kp_tissue_dia
+    cv_dia_mamm <- dia_mamm / vma / kp_tissue_dia
+    cv_dia_gonad <- dia_gonad / vro / kp_tissue_dia
+    cv_dia_adrenal <- dia_adrenal / vad / kp_tissue_dia
+    cv_dia_rp <- dia_rp / vrp / kp_tissue_dia
+    cv_dia_sp <- dia_sp / vsp / kp_tissue_dia
+    cv_dea_brain <- dea_brain / vbr / kp_tissue_dea
+    cv_dea_pit <- dea_pit / vpit / kp_tissue_dea
+    cv_dea_hypo <- dea_hypo / vhtl / kp_tissue_dea
+    cv_dea_fat <- dea_fat / vf / kp_tissue_dea
+    cv_dea_mamm <- dea_mamm / vma / kp_tissue_dea
+    cv_dea_gonad <- dea_gonad / vro / kp_tissue_dea
+    cv_dea_adrenal <- dea_adrenal / vad / kp_tissue_dea
+    cv_dea_rp <- dea_rp / vrp / kp_tissue_dea
+    cv_dea_sp <- dea_sp / vsp / kp_tissue_dea
+    cv_dact_brain <- dact_brain / vbr / kp_tissue_dact
+    cv_dact_pit <- dact_pit / vpit / kp_tissue_dact
+    cv_dact_hypo <- dact_hypo / vhtl / kp_tissue_dact
+    cv_dact_fat <- dact_fat / vf / kp_tissue_dact
+    cv_dact_mamm <- dact_mamm / vma / kp_tissue_dact
+    cv_dact_gonad <- dact_gonad / vro / kp_tissue_dact
+    cv_dact_adrenal <- dact_adrenal / vad / kp_tissue_dact
+    cv_dact_rp <- dact_rp / vrp / kp_tissue_dact
+    cv_dact_sp <- dact_sp / vsp / kp_tissue_dact
 
     # ---------------------------------------------------------------
     # Oral absorption: Oral 1 (insoluble, ATZ only) and Oral 2 (free,

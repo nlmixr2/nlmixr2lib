@@ -361,6 +361,8 @@ Hanan_2026_peginterferon_alfa_24wk_mbma <- function() {
     )
   )
 
+  paper_specific_parameters <- c("logitprob_hbsag_loss_mono", "logitprob_hbsag_loss_comb")
+
   ini({
     # ================================================================
     # Hanan 2026 Section 2.3.3 final covariate model, 24-week
@@ -377,7 +379,7 @@ Hanan_2026_peginterferon_alfa_24wk_mbma <- function() {
     # in the vignette.
     # ================================================================
 
-    logitp_mono <- -2.08
+    logitprob_hbsag_loss_mono <- -2.08
     label("Peg-IFNalpha monotherapy logit-scale 24-week post-treatment HBsAg-loss intercept in the reference population (baseline HBsAg 3 log10 IU/mL, 48 weeks of Peg-IFNalpha; no HBeAg qualifier - HBeAg was not retained in this model); back-transform logit^-1(-2.08) = 11.1% (unitless)")
     # Table 2, 24-week post-treatment model, "Drug effect
     # (Peg-IFNalpha)": estimate (logit) -2.08, transformed estimate
@@ -385,7 +387,7 @@ Hanan_2026_peginterferon_alfa_24wk_mbma <- function() {
     # column: "11.1% HBsAg loss in reference population (baseline HBsAg
     # 3 log10 IU/mL, 48 weeks Peg-IFNalpha)."
 
-    logitp_comb <- -1.81
+    logitprob_hbsag_loss_comb <- -1.81
     label("Peg-IFNalpha + nucleos(t)ide analogue logit-scale 24-week post-treatment HBsAg-loss intercept in the reference population; back-transform logit^-1(-1.81) = 14.1% (unitless)")
     # Table 2, 24-week post-treatment model, "Drug effect
     # (Peg-IFNalpha +NA)": estimate (logit) -1.81, transformed estimate
@@ -463,8 +465,8 @@ Hanan_2026_peginterferon_alfa_24wk_mbma <- function() {
     # drug.eff_d: one fixed effect per regimen d, selected by the
     # combination-therapy indicator rather than estimated as a
     # contrast.
-    drug_eff <- logitp_mono * (1 - CONMED_NUC) +
-                logitp_comb * CONMED_NUC
+    drug_eff <- logitprob_hbsag_loss_mono * (1 - CONMED_NUC) +
+                logitprob_hbsag_loss_comb * CONMED_NUC
 
     # -------- Final covariate model on the logit scale --------------
     # No HBeAg term: baseline HBeAg status was screened in this model

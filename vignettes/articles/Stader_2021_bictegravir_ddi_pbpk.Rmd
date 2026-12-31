@@ -716,7 +716,7 @@ regardless.
   drug, and the 1-h dosing lag of ritonavir and efavirenz) are part of the
   deposited code and change its output, so they are kept.
 * **Voriconazole tissue scalar.** The voriconazole drug file sets a global
-  tissue-partition scalar of 2.75 (`sfkp`, citing Li et al.), which
+  tissue-partition scalar of 2.75 (`sf_kp`, citing Li et al.), which
   Table S1 does not list; the model uses it as deposited.
 * **Clarithromycin library index.** Clarithromycin has a drug file but is not
   registered in the framework's drug list (`PBPK_DefineParameters.m`); it is

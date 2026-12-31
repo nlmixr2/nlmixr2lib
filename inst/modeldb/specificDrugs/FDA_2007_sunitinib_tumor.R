@@ -74,7 +74,7 @@ FDA_2007_sunitinib_tumor <- function() {
   )
 
   ini({
-    lp <- log(0.00308); label("Exponential tumour growth rate constant KL (1/day)") # Table PM6 'KL (day-1)' 0.00308 (SE 0.00122)
+    lkgrow <- log(0.00308); label("Exponential tumour growth rate constant KL (1/day)") # Table PM6 'KL (day-1)' 0.00308 (SE 0.00122)
     lkkill <- log(0.00558); label("Tumour kill rate constant per unit exposure KD (mL/(ug*h*day))") # Table PM6 'KD (ng.hr.ml-1.day-1)' 0.00558 (SE 0.00076)
     lkdecay_drug_effect <- log(0.00652); label("Rate constant of resistance lambda, R(t) = exp(-lambda*t) (1/day)") # Table PM6 'lambda (day-1)' 0.00652 (SE 0.00235)
 
@@ -85,13 +85,13 @@ FDA_2007_sunitinib_tumor <- function() {
   })
 
   model({
-    p <- exp(lp)
+    kgrow <- exp(lkgrow)
     kkill <- exp(lkkill + etalkkill)
     kdecay_drug_effect <- exp(lkdecay_drug_effect + etalkdecay_drug_effect)
 
     # Review page 63: dy/dt = KL*y(t) - KD*AUC*R(t)*y(t), R(t) = exp(-lambda*t),
     # with t the time since the start of sunitinib treatment.
-    d/dt(tumor_size) <- p * tumor_size - kkill * AUC_SUNITOT * exp(-kdecay_drug_effect * t) * tumor_size
+    d/dt(tumor_size) <- kgrow * tumor_size - kkill * AUC_SUNITOT * exp(-kdecay_drug_effect * t) * tumor_size
     tumor_size(0) <- TUM_SLD
 
     tumor_size ~ add(addSd)

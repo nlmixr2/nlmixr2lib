@@ -67,7 +67,7 @@ table collects them.
 | Parameter / equation | Value | Source location |
 |---|---|---|
 | `lrbase_core` (Q0) | log(3.83) mm | Table 2, Q0 = 3.83 (RSE 2%) |
-| `lp` (lambda) | log(0.239) 1/day | Table 2, lambda = 0.239 (RSE 3%) |
+| `lkgrow_rim` (lambda) | log(0.239) 1/day | Table 2, lambda = 0.239 (RSE 3%) |
 | `lkprod_apc_rt` (alpha) | log(3.06) | Table 2, alpha = 3.06 (RSE 2%) |
 | `lk_exhaustion_cd8` (beta) | log(0.278) 1/day | Table 2, beta = 0.278 (RSE 23%) |
 | `cov_trt_olaparib_k_exhaustion_cd8` (gamma_PARPi) | 2.03 | Table 2 (RSE 46%) |
@@ -139,7 +139,7 @@ ev_ctrl <- data.frame(
   TRT_RADIOTHERAPY = 0, TRT_OLAPARIB = 0, TRT_AZD0156 = 0, TRT_ANTIPDL1 = 0
 )
 sim_ctrl <- rxode2::rxSolve(mod_typ, ev_ctrl, returnType = "data.frame")
-closed_form <- th[["rbase_rim"]] + q0 + exp(th[["lp"]]) * th[["kcap_rim"]] * sim_ctrl$time
+closed_form <- th[["rbase_rim"]] + q0 + exp(th[["lkgrow_rim"]]) * th[["kcap_rim"]] * sim_ctrl$time
 rel_err <- abs(sim_ctrl$tumor_size - closed_form) / closed_form
 max(rel_err)
 # A solve against its own closed form (same parameters on both sides), so a

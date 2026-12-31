@@ -170,7 +170,7 @@ Esmaeili_2024_nirmatrelvir_covid19 <- function() {
     # ln(x) = log10(x) * log(10), so ln-scale SDs are log10-scale SDs * log(10).
     lkinfect <- log(10^-7.30607)
     label("Viral infectivity beta (mL/copies/day)") # Table S1 'log10 beta' = -7.31; deposit log10beta_pop = -7.30607
-    lp <- log(10^2.73847)
+    lprod_virus <- log(10^2.73847)
     label("Virion production rate per productively infected cell pi (copies/mL/cell/day)") # Table S1 'log10 pi' = 2.74; deposit log10pi_pop = 2.73847
     lk_refractory_target <- log(10^-1.62033)
     label("Reversion rate of refractory to susceptible cells rho (1/day)") # Table S1 'log10 rho' = -1.62; deposit log10rho_pop = -1.62033
@@ -229,7 +229,7 @@ Esmaeili_2024_nirmatrelvir_covid19 <- function() {
 
     # ---- IIV ----
     etalkinfect ~ 0.0116506 # Table S1 log10 beta random-effect SD 0.047 (deposit 0.0468769) x log(10), squared
-    etalp + etalk_target_refractory + etalkdeath_infected ~ c(
+    etalprod_virus + etalk_target_refractory + etalkdeath_infected ~ c(
       0.529643,
       0.371338, 7.61999,
       0.134380, -0.380018, 0.319114
@@ -258,7 +258,7 @@ Esmaeili_2024_nirmatrelvir_covid19 <- function() {
     # 1. Individual viral-dynamic parameters. Covariate shifts on phi are on the
     # log10 scale in the source, hence the log(10) factor.
     kinfect <- exp(lkinfect + etalkinfect)
-    p <- exp(lp + etalp)
+    prod_virus <- exp(lprod_virus + etalprod_virus)
     k_refractory_target <- exp(lk_refractory_target + etalk_refractory_target)
     k_target_refractory <- exp(lk_target_refractory + log(10) * (cov_omicron_k_target_refractory * SARS_VARIANT_OMICRON + cov_unknownvariant_k_target_refractory * SARS_VARIANT_UNKNOWN) + etalk_target_refractory)
     kdeath_infected <- exp(lkdeath_infected + etalkdeath_infected)
@@ -302,7 +302,7 @@ Esmaeili_2024_nirmatrelvir_covid19 <- function() {
     d/dt(refractory) <- k_target_refractory * infected * target - k_refractory_target * refractory
     d/dt(eclipse) <- kinfect * target * virus_pos - ktr_eclipse * eclipse
     d/dt(infected) <- ktr_eclipse * eclipse - kdeath_infected * infected - madapt_t * infected
-    d/dt(virus) <- (1 - eps) * p * infected - kel_virus * virus
+    d/dt(virus) <- (1 - eps) * prod_virus * infected - kel_virus * virus
 
     target(0) <- exp(ltarget0)
     virus(0) <- exp(lvirus0)

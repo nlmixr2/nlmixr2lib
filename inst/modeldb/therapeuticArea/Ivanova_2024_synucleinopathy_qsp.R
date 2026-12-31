@@ -299,7 +299,7 @@ Ivanova_2024_synucleinopathy_qsp <- function() {
     nh_im_aggr     <- fixed(2);         label("Hill coefficient, IM on aggregation (unitless)")       # Const!Nh_IM_aggr
 
     # ---------------- Dopaminergic neurodegeneration ----------------
-    k0_neurodeg         <- fixed(1e-05); label("Baseline dopaminergic neurodegeneration hazard (1/h)")   # Const!k0_neurodeg
+    kdeath_dopaminergic_neuron         <- fixed(1e-05); label("Baseline dopaminergic neurodegeneration hazard (1/h)")   # Const!k0_neurodeg
     emax_asyno_neurodeg <- fixed(25.9);  label("Emax of oligomers on neurodegeneration (unitless)")      # Const!Emax_aSynO_neurodeg
     ec50_asyno_neurodeg <- fixed(10);    label("EC50 of aggregates on neurodegeneration (nM)")           # Const!EC50_aSynO_neurodeg
     k_neurodeg_im       <- fixed(67.2);  label("Microglial neurotoxicity coefficient (unitless)")        # Const!k_neurodeg_IM
@@ -587,7 +587,7 @@ Ivanova_2024_synucleinopathy_qsp <- function() {
          emax_asyno_im * ((aSynO_STR + aSynO_BIFstr) * fu_asyn^sw_mab_im / ec50_asyno_im)^nh_asyno_im) /
       (1 + ((aSynFm_STR + aSynFm_BIFstr) * fu_asyn^sw_mab_im / ec50_asynfm_im)^nh_asynfm_im +
          ((aSynO_STR + aSynO_BIFstr) * fu_asyn^sw_mab_im / ec50_asyno_im)^nh_asyno_im)
-    V_haz_deg <- -k0_neurodeg *
+    V_haz_deg <- -kdeath_dopaminergic_neuron *
       (1 + aSynFm_STR * fu_asyn^sw_mab_neurodeg * k_neurodeg_aSynFm / ec50_asyno_neurodeg +
          k_neurodeg_im * (IM_BIFstr / ec50_neurodeg_im) +
          emax_asyno_neurodeg * aSynO_STR * fu_asyn^sw_mab_neurodeg / ec50_asyno_neurodeg) /

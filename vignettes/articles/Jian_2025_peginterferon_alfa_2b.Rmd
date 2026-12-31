@@ -95,7 +95,7 @@ reported variability percentages. Each is flagged below and detailed under
 | `lkint` (kint) | 0.0827 1/h | Table 2, RSE 10.5%, bootstrap 95% CI 0.0706-0.0999 |
 | `lkdeg` (kdeg) | 0.544 1/h **FIXED** | Table 2 + footnote (a): fixed to the Besremi (ropeginterferon alfa-2b) popPK result, reference [1] |
 | `lkd` (KD) | 0.0493 ug/L **FIXED** | Table 2 + footnote (b): fixed from the healthy-subject model |
-| `lkdes` (kR) | 0.0068 1/day | Table 2, RSE 19.9%, bootstrap 95% CI 0.0054-0.0095 |
+| `lkdecay_ksyn` (kR) | 0.0068 1/day | Table 2, RSE 19.9%, bootstrap 95% CI 0.0054-0.0095 |
 | `cov_crcl_cl` | 0.00504 per mL/min | Table 2 value; **linear** form `(1 + theta*(CrCL-110.38))` from Data S2 `CLB_CLCR` (the Table 2 row label misprints it as `exp()`); reference 110.38 mL/min also named in the Figure 4 caption |
 | `cov_chb_ka` | -0.405 | Table 2 row `theta CHB on ka [(1 + theta) x ka for CHB patients]`; Section 3.4 "CHB patients had a 40.5% lower ka"; Data S2 `KAPHASE` block |
 | `etalcl` | 0.118 (reported 34.4%) | Data S2 `$OMEGA` 1; `100*sqrt(0.118)` = Table 2 IIV CL/F |
@@ -119,7 +119,7 @@ theta <- ui$theta
 ka_healthy <- exp(unname(theta[["lka"]]))
 e_chb      <- unname(theta[["cov_chb_ka"]])
 e_crcl     <- unname(theta[["cov_crcl_cl"]])
-kdes       <- exp(unname(theta[["lkdes"]]))
+kdecay_ksyn       <- exp(unname(theta[["lkdecay_ksyn"]]))
 
 # (1) CHB absorption is 40.5% slower than healthy (Section 3.4).
 ka_chb <- ka_healthy * (1 + e_chb)
@@ -127,8 +127,8 @@ stopifnot(isTRUE(all.equal(ka_chb / ka_healthy, 0.595, tolerance = 1e-12)))
 
 # (2) Receptor-synthesis decay: Jian 2025 Discussion states a half-decay of
 #     14.5 weeks and ~10% of baseline remaining after 48 weeks of dosing.
-half_decay_weeks <- log(2) / kdes / 7
-frac_at_48wk     <- exp(-kdes * 48 * 7)
+half_decay_weeks <- log(2) / kdecay_ksyn / 7
+frac_at_48wk     <- exp(-kdecay_ksyn * 48 * 7)
 stopifnot(abs(half_decay_weeks - 14.5) < 0.1, abs(frac_at_48wk - 0.10) < 0.01)
 
 # (3) CrCL forest-plot ratios (Section 3.5): 0.904 and 1.21 relative to the

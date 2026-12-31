@@ -49,7 +49,7 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 | `lk_fbugs_nbugs`            | `THETA(3)` kFN (/1e6)     | 0.9                                  | TH 3 = 8.97E-01     | kFN = 8.97e-7 /day     |
 | `lk_sbugs_fbugs`            | `THETA(4)` kSF (/10)      | 0.14478                              | TH 4 = 1.45E-01     | kSF = 0.0145 /day      |
 | `lk_sbugs_nbugs`            | `THETA(5)` kSN            | 0.185568                             | TH 5 = 1.86E-01     | kSN = 0.186 /day       |
-| `lkns`            | `THETA(6)` kNS (/100)     | 0.1227                               | TH 6 = 1.23E-01     | kNS = 1.23e-3 /day     |
+| `lk_nbugs_sbugs`            | `THETA(6)` kNS (/100)     | 0.1227                               | TH 6 = 1.23E-01     | kNS = 1.23e-3 /day     |
 | `lbmax`           | `THETA(7)` Bmax (*1e6)    | 241.6170                             | TH 7 = 2.42E+02     | Bmax = 2.42e8 CFU/mL   |
 | `lrbase_fbugs`             | `THETA(8)` F0             | 4.109880                             | TH 8 = 4.10E+00     | F0 = 4.10 CFU/mL       |
 | `ls0`             | `THETA(9)` S0             | 9770.730                             | TH 9 = 9.77E+03     | S0 = 9770 CFU/mL       |

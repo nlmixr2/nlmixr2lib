@@ -95,7 +95,7 @@ clearance terms by age. That simulated population is not the fitted one.
 | `lic50` | log(2.18) mg/L | PD `$THETA(1)`; Supplementary Table 1 |
 | `hill` | 3.05 | PD `$THETA(2)`; Supplementary Table 1 |
 | `lrbase` | log(22.2) oocysts | PD `$THETA(3)`; Supplementary Table 1 |
-| `lovdp` | log(0.445) | PD `$THETA(4)`; Supplementary Table 1 |
+| `loverdispersion` | log(0.445) | PD `$THETA(4)`; Supplementary Table 1 |
 | `etalrbase` | 0.618 | PD `$OMEGA`; Supplementary Table 1 (92.5% CV) |
 | Mean count `lambda = rbase * (1 - TRA)`, negative binomial with size `1/ovdp` | -- | Supplementary Methods; PD `$PRED` (`LAMB`, `LTRM1`, `LTRM2`) |
 
@@ -316,10 +316,10 @@ The likelihood that rxode2 and nlmixr2 use for this endpoint is checked first
 against R's `dnbinom()` with that non-integer size:
 
 ```{r oocyst-llik}
-ovdp <- exp(ui_pd$iniDf$est[ui_pd$iniDf$name == "lovdp"])
+overdispersion <- exp(ui_pd$iniDf$est[ui_pd$iniDf$name == "loverdispersion"])
 counts <- c(0, 1, 5, 22, 60, 150)
-ll_rx <- rxode2::llikNbinomMu(counts, size = 1 / ovdp, mu = 22.2)$fx
-ll_r <- dnbinom(counts, size = 1 / ovdp, mu = 22.2, log = TRUE)
+ll_rx <- rxode2::llikNbinomMu(counts, size = 1 / overdispersion, mu = 22.2)$fx
+ll_r <- dnbinom(counts, size = 1 / overdispersion, mu = 22.2, log = TRUE)
 stopifnot(all(abs(ll_rx - ll_r) < 1e-8))
 ```
 
@@ -344,7 +344,7 @@ pd_sum <- pd_sim |>
     lambda = dplyr::first(lambda),
     mean_count = mean(sim),
     var_count = var(sim),
-    var_model = dplyr::first(lambda + ovdp * lambda^2),
+    var_model = dplyr::first(lambda + overdispersion * lambda^2),
     var_size2 = dplyr::first(lambda + lambda^2 / 2),
     .groups = "drop"
   )

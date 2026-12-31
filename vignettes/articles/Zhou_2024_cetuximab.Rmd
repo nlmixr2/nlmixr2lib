@@ -37,7 +37,7 @@ The model describes LIM1215 colorectal cancer cells exposed to repeated
 72-hour challenges of cetuximab (1 ug/mL) with NK-CD16 effector cells at an
 effector-to-target ratio of 1:1. Cells are either ADCC-sensitive
 (`sensitive_cells`) or ADCC-resistant (`resistant_cells`), and both grow at
-the same rate `p`. While a challenge is on (`TRT_PHASE = 1`, Equations 3-4)
+the same rate `kgrow`. While a challenge is on (`TRT_PHASE = 1`, Equations 3-4)
 sensitive cells switch to resistant at `kmut`, and both states are killed at
 first-order rates that fall with the effector efficacy,
 `exp(-kdecay * (t - T_ADCC_START))`. The resistant-cell kill rate also falls
@@ -45,7 +45,7 @@ with the accumulated challenge time, `exp(-res * (T_ADCC_PRIOR + t -
 T_ADCC_START))`, which is the paper's resistance evolution. While a challenge
 is off (`TRT_PHASE = 0`, Equations 5-6), resistant cells revert to sensitive
 at `k_resistant_sensitive`. The observation is percent ADCC viability relative to an untreated
-control growing at `p`.
+control growing at `kgrow`.
 
 # Population (biological context)
 
@@ -75,7 +75,7 @@ characterised in the paper but were not modelled.
 | Initial conditions `S(0) = f N`, `R(0) = (1 - f) N` | Eq 3-6 | same section |
 | `w` from the R20 and parental `dr` over 60 days | Eq 7 | same section |
 | Viability `100 (S + R) / (N exp(g t))` | - | deposited Monolix model `SRcell` |
-| `p` (g) | 0.4 /day, fixed | Table 1 |
+| `kgrow` (g) | 0.4 /day, fixed | Table 1 |
 | `kmut` (mu_SR) | 0.347 /day | Table 1 (RSE 944%) |
 | `k_resistant_sensitive` (mu_RS) | 0.0014 /day, fixed | Table 1 (separate fit to the S fractions) |
 | `kkill_sens` (ds) | 5 /day, fixed | Table 1 |
@@ -423,7 +423,7 @@ stopifnot(
 # Mechanistic checks
 
 Without a challenge the two states only exchange cells, so the total grows
-exactly at `p` and the viability stays at 100%. This holds both off
+exactly at `kgrow` and the viability stays at 100%. This holds both off
 challenge and for an untreated well:
 
 ```{r mass-balance}
@@ -457,13 +457,13 @@ analysis does not apply.
   deposited full-precision coefficients are -1.7036 and -0.1265.
 - **Residual error.** The proportional residual error (0.152) is not printed
   in the paper; it is the deposited Monolix estimate `b`.
-- **Fixed values.** `p`, `kkill_sens`, `k_resistant_sensitive`, `kdecay_resistant_kill_exposure` and `rbase` are fixed:
+- **Fixed values.** `kgrow`, `kkill_sens`, `k_resistant_sensitive`, `kdecay_resistant_kill_exposure` and `rbase` are fixed:
   they were calculated from separate experiments (g from proliferation data,
   mu_RS from a separate fit to the S fractions, w from Equation 7), fixed per
   a prior analysis (ds), or set by the assay (N = 5,000 cells per well).
 - **Viability definition.** The observation `100 * (S + R) / (N * exp(p * t))`
   comes from the deposited Monolix model; the paper describes it only as ADCC
-  viability. It assumes the untreated control grows at the same rate `p` from
+  viability. It assumes the untreated control grows at the same rate `kgrow` from
   model time zero, so it is meaningful within the first challenge.
 - **No between-well variability.** The Monolix fit has no random effects
   (`no-variability` on every parameter), so the model has none.

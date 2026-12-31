@@ -59,7 +59,6 @@ ONE_MEANING_TWO_ROLES <- c(
 # renaming both sides to disambiguated forms, not a convention to keep. Remove
 # a name from this list when it is fixed; never add one.
 KNOWN_AMBIGUOUS <- c(
-  "sc", # sieving coefficient (parameter) vs subcutaneous (route stratum level)
   "bw", # reference body weight, an input, vs the modelled body-weight PD state
   "capsule", # implanted capsule count (compartment) vs capsule formulation (stratum level)
   "papp_ab", # the same apparent permeability registered as a compartment and a parameter

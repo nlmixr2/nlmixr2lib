@@ -78,14 +78,14 @@ Papasouliotis_2022b_evobrutinib_t2 <- function() {
     cov_auc_t2_lesion_count <- -0.00086; label("Change in the log mean lesion count per unit AUC0-24,SS (mL/(h*ng))") # Table S2 'b1' = -0.00086 (SE 0.000258)
 
     # Negative-binomial overdispersion, variance = lambda + ovdp * lambda^2
-    lovdp <- log(3.1824); label("Negative-binomial overdispersion (unitless)") # Table S2 'OVDP' = 3.1824 (SE 0.3898)
+    loverdispersion <- log(3.1824); label("Negative-binomial overdispersion (unitless)") # Table S2 'OVDP' = 3.1824 (SE 0.3898)
   })
 
   model({
     # Equation 2: log(lambda) = b0 + b1 * AUC0-24,SS
     lambda <- exp(lrbase + cov_auc_t2_lesion_count * AUC_EVOBRUTINIB)
-    ovdp <- exp(lovdp)
-    size <- 1 / ovdp
+    overdispersion <- exp(loverdispersion)
+    size <- 1 / overdispersion
     t2_lesion_count ~ dnbinomMu(size, lambda)
   })
 }

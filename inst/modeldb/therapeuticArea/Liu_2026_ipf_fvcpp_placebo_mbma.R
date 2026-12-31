@@ -126,7 +126,7 @@ Liu_2026_ipf_fvcpp_placebo_mbma <- function() {
     lemax <- log(13.2)
     label("Log of the maximal placebo-arm decline in FVC percent predicted at a baseline of 73.1% predicted (%)") # Supplementary Material 2 Table S5 (FVC%) 'theta Emax' = 13.2 (RSE 6.5%; bootstrap median 13.2, 95% CI 11.9-14.8); main-text Equation 1.
 
-    lkel <- fixed(log(0.0452))
+    lkonset <- fixed(log(0.0452))
     label("Log of the first-order rate constant of the approach to the plateau decline (1/month)") # Supplementary Material 2 Table S5 'theta K' = 0.0452 (Fixed); control stream '$THETA 0.0452,Fixed;k'. Discussion: half of the maximal decline at 15.3 months = log(2)/0.0452.
 
     cov_fvc_pctpred_emax <- 2.09
@@ -139,10 +139,10 @@ Liu_2026_ipf_fvcpp_placebo_mbma <- function() {
   })
 
   model({
-    kel <- exp(lkel)
+    konset <- exp(lkonset)
     emax <- exp(lemax + etalemax) * (FVC_PCTPRED / 73.1)^cov_fvc_pctpred_emax
 
-    fvcppcfb <- -emax * (1 - exp(-kel * time))
+    fvcppcfb <- -emax * (1 - exp(-konset * time))
 
     addSdArm <- addSd / sqrt(N_ARM)
     fvcppcfb ~ add(addSdArm)

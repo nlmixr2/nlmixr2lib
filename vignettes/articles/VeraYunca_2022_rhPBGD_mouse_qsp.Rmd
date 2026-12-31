@@ -79,12 +79,12 @@ parameters, random effects, and governing ODEs against Vera-Yunca et al. (2022).
 | `lk21` (`K21`) | `log(3.52e-2)` | 1/h | Table 1 (95% CI `2.07e-2` to `6.51e-2`) |
 | `lka` (`Ka`, SC) | `log(1.66e-2)` | 1/h | Table 1 (95% CI `1.05e-2` to `2.35e-2`) |
 | `ld1` (`D`, SC zero-order) | `log(15.0)` | h | Table 1 (95% CI `13.6` to `16.3`) |
-| `lffo` (`F1st order`, SC) | `log(0.33)` | fraction | Table 1 (95% CI `0.28` to `0.42`; Results text 33.4%) |
+| `lf_first_order` (`F1st order`, SC) | `log(0.33)` | fraction | Table 1 (95% CI `0.28` to `0.42`; Results text 33.4%) |
 | `lfdepot` (`Fsubc`, SC) | `log(0.94)` | fraction | Table 1 (95% CI `0.88` to `0.99`; Results text 93.5%) |
 | `lke0` (`Ke0`) | `log(2.78e-3)` | 1/h | Table 2 (95% CI `2.25e-3` to `3.42e-3`); Eq. 14 |
 | `cl_phe` (`CL_Phe`, fixed) | `7.4e-2` | L/h/kg | Methods (Iven & Feldbusch 1983); Supplement Table |
 | `vc_phe` (`V_Phe`, fixed) | `0.78` | L/kg | Methods (Iven & Feldbusch 1983) |
-| `lkenz` (`Kenz`) | `log(0.47)` | 1/h | Table 2 (95% CI `0.37` to `0.59`); Eqs. 1-4 |
+| `lk_heme_pathway_turnover` (`Kenz`) | `log(0.47)` | 1/h | Table 2 (95% CI `0.37` to `0.59`); Eqs. 1-4 |
 | `pow_feedback_heme` | `8.08e-2` | unitless | Table 2 (95% CI `2.42e-2` to `0.16`); Eq. 5 |
 | `pow_feedback_pbgd` | `0.73` | unitless | Table 2 (95% CI `0.64` to `0.85`); Eq. 6 |
 | `lvmax` (`Vmax`, fixed) | `log(1.5)` | 1/h (arb. u./h) | Table 2 (no CI; local sensitivity analysis); Eq. 7 |
@@ -100,7 +100,7 @@ parameters, random effects, and governing ODEs against Vera-Yunca et al. (2022).
 | `slope_conversion_pbgd_liver` | `1.03e-4` | uL\*h/pmol | Table 2 (95% CI `4.24e-5` to `1.63e-4`); Eq. 12 |
 | `offset_por1_baseline` (fixed) | `0.10` | unitless | Table 2 (no CI; baseline `FPOR1 = 1/1.10 = 0.909`); Eq. 13 |
 | `s_serum_liver` (`S_S->L`) | `2.32` | unitless | Table 2 (95% CI `1.75` to `3.06`; applies to `rhApoAI-PBGD` and `rhApoAI-PBGDMS`) |
-| `etalkel`, `etalvc`, `etalk21`, `etalka`, `etalffo` | 10.1%, 40.2%, 61.3%, 50.1%, 60.3% CV | variance `log(CV^2 + 1)` | Table 1 footnote (`sqrt(exp(omega^2) - 1)`); PD IAV non-significant |
+| `etalkel`, `etalvc`, `etalk21`, `etalka`, `etalf_first_order` | 10.1%, 40.2%, 61.3%, 50.1%, 60.3% CV | variance `log(CV^2 + 1)` | Table 1 footnote (`sqrt(exp(omega^2) - 1)`); PD IAV non-significant |
 | `expSd`, `expSd_urine_ala`, `expSd_urine_pbg`, `expSd_urine_tpor` | `0.329`, `0.748`, `0.751`, `0.799` | log-scale SD | Tables 1-2; Methods (additive on log-transformed observations) |
 | ODEs and initial conditions | 12 states | see dimensional table below | Equations 1-14 and Supplementary Figure S2 |
 
@@ -996,7 +996,7 @@ ggplot(fig6_df, aes(x = dose_day, y = pct_reduction, colour = regimen, shape = r
   and Supplementary Figure S4. Phenobarbital disposition (`CL_Phe = 0.074 L/h/kg`,
   `V_Phe = 0.78 L/kg`) is body-weight normalised, so phenobarbital challenge
   doses are entered directly in `mg/kg` into `central_phe`.
-* **Exponential IAV upper-tail guard on `ffo`:** Vera-Yunca et al. (2022)
+* **Exponential IAV upper-tail guard on `f_first_order`:** Vera-Yunca et al. (2022)
   modelled all inter-animal variability exponentially (`CV = 60.3%` on
   `F1st order = 0.33`). Without clamping, ~2.3% of random draws exceed 1, which
   would yield a negative zero-order fraction `1 - ffo`. The implementation

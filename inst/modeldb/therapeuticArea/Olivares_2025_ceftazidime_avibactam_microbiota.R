@@ -127,7 +127,7 @@ Olivares_2025_ceftazidime_avibactam_microbiota <- function() {
     lk21 <- log(0.83); label("Ceftazidime peripheral-to-central transfer rate (1/h)")  # Table S2 k21_CEF = 0.83 (3.2%)
     lk_central_transit1 <- log(0.0017); label("Ceftazidime central-to-intestinal-tract elimination rate (1/h)")  # Table S2 kct_CEF = 0.0017 (42.4%)
     lktr_intestine <- log(0.24); label("Ceftazidime inter-transit rate between intestinal compartments (1/h)")  # Table S2 kt_CEF = 0.24 (28.3%)
-    lkf <- log(0.086); label("Ceftazidime elimination rate from the lower intestinal tract (1/h)")  # Table S2 kf_CEF = 0.086 (23%)
+    lkfeces <- log(0.086); label("Ceftazidime elimination rate from the lower intestinal tract (1/h)")  # Table S2 kf_CEF = 0.086 (23%)
     lk_adsorption_charcoal <- log(0.00019); label("Ceftazidime adsorption rate onto charcoal (1/(mg*h))")  # Table S2 kad_CEF = 0.00019 (67.5%)
 
     # Avibactam PK (Supplementary Table S2, _avi suffix)
@@ -137,7 +137,7 @@ Olivares_2025_ceftazidime_avibactam_microbiota <- function() {
     lk21_avi <- log(0.73); label("Avibactam peripheral-to-central transfer rate (1/h)")  # Table S2 k21_AVI = 0.73 (2.8%)
     lkct_avi <- log(0.00054); label("Avibactam central-to-intestinal-tract elimination rate (1/h)")  # Table S2 kct_AVI = 0.00054 (30.1%)
     lktr_intestine_avibactam <- log(0.38); label("Avibactam inter-transit rate between intestinal compartments (1/h)")  # Table S2 kt_AVI = 0.38 (42%)
-    lkf_avi <- log(0.083); label("Avibactam elimination rate from the lower intestinal tract (1/h)")  # Table S2 kf_AVI = 0.083 (14.9%)
+    lkfeces_avi <- log(0.083); label("Avibactam elimination rate from the lower intestinal tract (1/h)")  # Table S2 kf_AVI = 0.083 (14.9%)
     k_adsorption_charcoal_avibactam <- fixed(0); label("Avibactam adsorption rate onto charcoal (1/(mg*h))")  # Table S2 kad_AVI = 0 (fixed; avibactam poorly adsorbed)
 
     # DAV132 activated-charcoal sub-model, fixed from Khoudour et al.
@@ -162,13 +162,13 @@ Olivares_2025_ceftazidime_avibactam_microbiota <- function() {
     etalk21 ~ 0.0121  # Table S2 SD(k21_CEF) = 0.11 (22.5%)
     etalk_central_transit1 ~ 3.2041  # Table S2 SD(kct_CEF) = 1.79 (13.9%)
     etalktr_intestine ~ 2.0736  # Table S2 SD(kt_CEF) = 1.44 (15.7%)
-    etalkf ~ 0.36  # Table S2 SD(kf_CEF) = 0.60 (27.9%)
+    etalkfeces ~ 0.36  # Table S2 SD(kf_CEF) = 0.60 (27.9%)
     etalk_adsorption_charcoal ~ 4.3681  # Table S2 SD(kad_CEF) = 2.09 (28%)
     etalvc_avi ~ 0.09  # Table S2 SD(V_AVI) = 0.30 (27.7%)
     etalk21_avi ~ 0.0169  # Table S2 SD(k21_AVI) = 0.13 (18.7%)
     etalkct_avi ~ 2.6244  # Table S2 SD(kct_AVI) = 1.62 (13.4%)
     etalktr_intestine_avibactam ~ 3.8809  # Table S2 SD(kt_AVI) = 1.97 (18.3%)
-    etalkf_avi ~ 0.3721  # Table S2 SD(kf_AVI) = 0.61 (47.2%)
+    etalkfeces_avi ~ 0.3721  # Table S2 SD(kf_AVI) = 0.61 (47.2%)
     etalrbase ~ 0.0121  # Table S4 SD(SI0) = 0.11 (8.4%)
     etalkout ~ 0.1521  # Table S4 SD(kout_S) = 0.39 (27.9%)
     etalemax ~ 1.0201  # Table S4 SD(Emax_CEF) = 1.01 (21.1%)
@@ -193,7 +193,7 @@ Olivares_2025_ceftazidime_avibactam_microbiota <- function() {
     k21 <- exp(lk21 + etalk21)
     k_central_transit1 <- exp(lk_central_transit1 + etalk_central_transit1)
     ktr_intestine <- exp(lktr_intestine + etalktr_intestine)
-    kf <- exp(lkf + etalkf)
+    kfeces <- exp(lkfeces + etalkfeces)
     k_adsorption_charcoal <- exp(lk_adsorption_charcoal + etalk_adsorption_charcoal)
 
     # Avibactam individual parameters
@@ -203,7 +203,7 @@ Olivares_2025_ceftazidime_avibactam_microbiota <- function() {
     k21_avi <- exp(lk21_avi + etalk21_avi)
     kct_avi <- exp(lkct_avi + etalkct_avi)
     ktr_intestine_avibactam <- exp(lktr_intestine_avibactam + etalktr_intestine_avibactam)
-    kf_avi <- exp(lkf_avi + etalkf_avi)
+    kfeces_avi <- exp(lkfeces_avi + etalkfeces_avi)
 
     # Shared / PD parameters
     kt_dav <- exp(lkt_dav)
@@ -219,7 +219,7 @@ Olivares_2025_ceftazidime_avibactam_microbiota <- function() {
     d/dt(transit1) <- k_central_transit1 * central - ktr_intestine * transit1
     d/dt(transit2) <- ktr_intestine * transit1 - ktr_intestine * transit2
     d/dt(transit3) <- ktr_intestine * transit2 - ktr_intestine * transit3
-    d/dt(feces) <- ktr_intestine * transit3 - kf * feces - k_adsorption_charcoal * charcoal * feces
+    d/dt(feces) <- ktr_intestine * transit3 - kfeces * feces - k_adsorption_charcoal * charcoal * feces
 
     # Avibactam disposition and intestinal transit to feces (no charcoal
     # adsorption: kad_avi = 0)
@@ -228,7 +228,7 @@ Olivares_2025_ceftazidime_avibactam_microbiota <- function() {
     d/dt(transit1_avi) <- kct_avi * central_avi - ktr_intestine_avibactam * transit1_avi
     d/dt(transit2_avi) <- ktr_intestine_avibactam * transit1_avi - ktr_intestine_avibactam * transit2_avi
     d/dt(transit3_avi) <- ktr_intestine_avibactam * transit2_avi - ktr_intestine_avibactam * transit3_avi
-    d/dt(feces_avi) <- ktr_intestine_avibactam * transit3_avi - kf_avi * feces_avi - k_adsorption_charcoal_avibactam * charcoal * feces_avi
+    d/dt(feces_avi) <- ktr_intestine_avibactam * transit3_avi - kfeces_avi * feces_avi - k_adsorption_charcoal_avibactam * charcoal * feces_avi
 
     # DAV132 activated-charcoal delivery and elimination (inert unless dosed)
     d/dt(dav_transit1) <- -kt_dav * dav_transit1

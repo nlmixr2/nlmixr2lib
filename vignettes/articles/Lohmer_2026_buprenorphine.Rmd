@@ -136,8 +136,8 @@ the same reference as an in-file comment.
 
 | Parameter | Value | Source |
 |---|---|---|
-| `lhaz0_drug`, `lhaz0_placebo` | log(0.00332), log(0.00860) 1/day | Table 4, beta0 BUP-XR / placebo |
-| `lkhaz_drug`, `lkhaz_placebo` | log(0.00271), log(0.00906) 1/day | Table 4, ke BUP-XR / placebo |
+| `lhaz_base_drug`, `lhaz_base_placebo` | log(0.00332), log(0.00860) 1/day | Table 4, beta0 BUP-XR / placebo |
+| `lkdecay_haz_drug`, `lkdecay_haz_placebo` | log(0.00271), log(0.00906) 1/day | Table 4, ke BUP-XR / placebo |
 | `cov_opioid_craving_cat2_haz` ... `cat4` | 0.897, 1.04, 2.28 | Table 4, beta1 craving 1-5 / 6-20 / >20 |
 | `cov_age_haz_drug`, `cov_age_haz_placebo` | -0.581, -1.70 | Table 4, beta2 age |
 | `cov_race_black_haz` | 0.663 | Table 4, beta3 race |

@@ -225,5 +225,29 @@ former_names:
   now: lkd_payload_target
   models: 3
   step: short-names
+- name: kd
+  now: kd_half_igg4
+  models: 1
+  step: short-stems
+- name: lkd0
+  now: lkd_equimolar
+  models: 1
+  step: short-stems
+- name: lkd0
+  now: lkd_omalizumab_ige_ref
+  models: 1
+  step: short-stems
+- name: lkd0
+  now: lkd_ref
+  models: 1
+  step: short-stems
+- name: lkm
+  now: lkd
+  models: 4
+  step: short-stems
+- name: lks
+  now: lkd_substrate
+  models: 2
+  step: short-stems
 gloss: canonical mechanistic dissociation / dissociation-like rate
 section: Paper-named mechanistic parameters

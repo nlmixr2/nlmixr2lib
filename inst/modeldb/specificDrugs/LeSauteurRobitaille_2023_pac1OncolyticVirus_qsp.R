@@ -206,7 +206,7 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     #     tau = 0.7097 d). ---
     k_quiescent_g1 <- fixed(3.3498)  ; label("Quiescent-to-G1 transition rate (1/day)")        # Supp Table 1 a1 = 3.3498, 'Fit from data'
     k_g1_active1 <- fixed(1.44)    ; label("G1-to-active-phase transition rate (1/day)")      # Supp Table 1 a2 = 1.44, 'Fit from data'
-    d2 <- fixed(0.2)     ; label("G1 apoptotic rate (1/day)")                       # Supp Table 1 d2 = 0.2, 'Fit from data'
+    kdeath_g1 <- fixed(0.2)     ; label("G1 apoptotic rate (1/day)")                       # Supp Table 1 d2 = 0.2, 'Fit from data'
     kdeath_active <- fixed(0.1732)  ; label("Active-phase apoptotic rate (1/day)")             # Supp Table 1 d3 = 0.1732, 'Calculated'
     ktr <- fixed(8.4540) ; label("Active-phase transit rate (1/day)")              # Supp Table 1 ktr = 8.4540, 'Calculated' (= 6 / 0.7097)
 
@@ -223,7 +223,7 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     #     tabulated numeric value. ---
     k_contact_phagocyte_tumor <- fixed(9.23)      ; label("Phagocyte-tumour cell contact rate (1/day)")             # Supp Table 1 kp = 9.23, 'Jenner et al.'
     slope_inhibition_phagocytosis_quiescent <- fixed(0.064)     ; label("Phagocyte digestion constant, quiescent cells (unitless)")          # Supp Table 1 kQ = 0.064, 'Jenner et al.'
-    ks <- fixed(0.064)     ; label("Phagocyte digestion constant, cycling cells (unitless)")            # Supp Table 1 ks = 0.064, 'Jenner et al.' (kq = ks)
+    slope_inhibition_phagocytosis_cycling <- fixed(0.064)     ; label("Phagocyte digestion constant, cycling cells (unitless)")            # Supp Table 1 ks = 0.064, 'Jenner et al.' (kq = ks)
     psihalf <- fixed(0.00011) ; label("Cytokine production half-effect (10^10 cells/day)")   # Supp Table 1 Psi_1/2 = 0.00011, 'Jenner et al.'
     kprod_immune_cell <- fixed(4.6754)   ; label("Maximal immune cell production rate (10^10 cells/day)")   # Supp Table 1 k_cp = 4.6754, 'Jenner et al.'
     chalf <- fixed(0.739)  ; label("Phagocyte production half-effect (ng/mL)")               # Supp Table 1 C_1/2 = 0.739, 'Jenner et al.'
@@ -281,7 +281,7 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
 
     # Innate immune phagocytosis pressures, Eqs 9-10.
     psi_q <- k_contact_phagocyte_tumor * phagocyte / (1 + slope_inhibition_phagocytosis_quiescent * quiescent)
-    psi_g <- k_contact_phagocyte_tumor * phagocyte / (1 + ks * g1)
+    psi_g <- k_contact_phagocyte_tumor * phagocyte / (1 + slope_inhibition_phagocytosis_cycling * g1)
     # Total immune pressure, Eq 12.
     psi_total <- psi_g * (g1 + n_active) + psi_q * quiescent
     # Cytokine production, Eq 11 (rho = 1).
@@ -310,7 +310,7 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     # ===================================================================
     d/dt(quiescent) <- 2 * ktr * active6 - k_quiescent_g1 * quiescent - psi_q * quiescent
     d/dt(g1) <- k_quiescent_g1 * quiescent -
-      (k_g1_active1 + d2 * (1 + e_combo) + inf_rate + psi_g) * g1
+      (k_g1_active1 + kdeath_g1 * (1 + e_combo) + inf_rate + psi_g) * g1
     d/dt(active1) <- k_g1_active1 * g1 - ktr * active1 - cycling_death * active1
     d/dt(active2) <- ktr * (active1 - active2) - cycling_death * active2
     d/dt(active3) <- ktr * (active2 - active3) - cycling_death * active3

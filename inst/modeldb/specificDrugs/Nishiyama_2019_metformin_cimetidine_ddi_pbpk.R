@@ -312,7 +312,7 @@ Nishiyama_2019_metformin_cimetidine_ddi_pbpk <- function() {
     # ---------------------------------------------------------------
     clint_all_met <- fixed(10.7)
     label("Overall hepatic intrinsic clearance (L/h)") # Table S1: CLint,all 10.7 L/h, held constant; back-calculated from the 250 mg intravenous data of Tucker 1981
-    rdif_met <- fixed(0.186)
+    ratio_ps_dif_active_met <- fixed(0.186)
     label("Hepatic passive-to-active uptake clearance ratio (unitless)") # Table S1: Rdif 0.186
     f_elimination_liver_met <- fixed(0.5)
     label("Hepatic elimination fraction beta (unitless)") # Table S1: beta,liver 0.5, held constant; fitting was insensitive to 0.2 / 0.5 / 0.8
@@ -447,7 +447,7 @@ Nishiyama_2019_metformin_cimetidine_ddi_pbpk <- function() {
     # ---------------------------------------------------------------
     ps_act_cim <- fixed(12.0)
     label("Hepatic active uptake clearance (L/h)") # Table S4: PSact 12.0 L/h
-    rdif_cim <- fixed(1.16)
+    ratio_ps_dif_active_cim <- fixed(1.16)
     label("Hepatic passive-to-active uptake clearance ratio (unitless)") # Table S4: Rdif 1.16
     cl_met_h_cim <- fixed(11.3)
     label("Hepatic metabolic intrinsic clearance (L/h)") # Table S4: CLmet 11.3 L/h
@@ -560,7 +560,7 @@ Nishiyama_2019_metformin_cimetidine_ddi_pbpk <- function() {
 
 
     gamma_h_cim <- (fr_union_cim + lam_cim * fr_ion_cim) / (fc_union_cim + enh * lam_cim * fc_ion_cim)
-    ps_h_difinf_cim <- rdif_cim * ps_act_cim
+    ps_h_difinf_cim <- ratio_ps_dif_active_cim * ps_act_cim
     ps_h_difeff_cim <- ps_h_difinf_cim / gamma_h_cim
 
     pd_union_cim <- pd_cim / (fr_ion_cim * lam_cim + fr_union_cim)
@@ -746,11 +746,11 @@ Nishiyama_2019_metformin_cimetidine_ddi_pbpk <- function() {
 
     gamma_h_met <- 1 / enh
 
-    ps_h_act_met <- clint_all_met / (f_elimination_liver_met * (1 + rdif_met))
-    ps_h_difinf_met <- ps_h_act_met * rdif_met
+    ps_h_act_met <- clint_all_met / (f_elimination_liver_met * (1 + ratio_ps_dif_active_met))
+    ps_h_difinf_met <- ps_h_act_met * ratio_ps_dif_active_met
     ps_h_difeff_met <- ps_h_difinf_met / gamma_h_met
     # Erratum eq. 1, as the authors ran it; see the metformin model file.
-    cl_met_met <- clint_all_met / (1 - f_elimination_liver_met) * rdif_met / ((1 + rdif_met) * gamma_h_met)
+    cl_met_met <- clint_all_met / (1 - f_elimination_liver_met) * ratio_ps_dif_active_met / ((1 + ratio_ps_dif_active_met) * gamma_h_met)
     km_oct1_met <- km_oct1_um_met * mw_met
     vmax_oct1_met <- ps_h_act_met * km_oct1_met
 

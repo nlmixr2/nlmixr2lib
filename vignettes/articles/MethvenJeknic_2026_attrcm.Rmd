@@ -85,8 +85,8 @@ below collect them.
 | `lkout_mon` (kLM) | 1.3005 1/h | Table S6 |
 | `lkat_attrwt` / `_attrv` / `_t139m` (kaT) | 2.791e19 / 8.912e15 / 1.101e26 1/M^3/h | Table S6 |
 | `lkdt_attrwt` / `_attrv` / `_t139m` (kdT) | 2.080e-3 / 8.196e-3 / 4.520e-4 1/h | Table S6 |
-| `lku` (ku) | 8.567e-2 1/h (all genotypes) | Table S6 |
-| `lkf_attrwt` / `_attrv` / `_t139m` (kf) | 50.971 / 303.746 / 945.83 1/h | Table S6 |
+| `lk_ttr_monomer_unfolded` (ku) | 8.567e-2 1/h (all genotypes) | Table S6 |
+| `lk_ttr_unfolded_monomer_attrwt` / `_attrv` / `_t139m` (kf) | 50.971 / 303.746 / 945.83 1/h | Table S6 |
 | `k_ttr_unfolded_amyloid` (kY) | 3.6e3 1/h, assumed | Table S6 |
 | `kon_ttr` (kaD1 = kaD2) | 3.6e10 1/M/h, assumed | Table S6 |
 | `kon_alb` (kaDA) | 3.6e7 1/M/h, assumed | Table S6 |

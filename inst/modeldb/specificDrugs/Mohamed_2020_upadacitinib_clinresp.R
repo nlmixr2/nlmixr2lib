@@ -139,7 +139,7 @@ Mohamed_2020_upadacitinib_clinresp <- function() {
     label("First-order absorption rate constant Ka, ER formulation (1/h)") # Table S4 'KA ER (1/h)' = 0.100
     ltlag_er <- fixed(log(0.225))
     label("Absorption lag time of both ER input routes (h)") # Table S4 'ALAG1 ER (h)' = 0.225
-    logitffo <- fixed(log(0.446 / (1 - 0.446)))
+    logitf_first_order <- fixed(log(0.446 / (1 - 0.446)))
     label("Logit of the fraction of the ER dose absorbed by the first-order route (unitless)") # Table S4 first-order fraction (%) = 44.6
     ld2 <- fixed(log(6.11))
     label("Duration of the zero-order ER input into the central compartment (h)") # Table S4 'Zero-Order Infusion duration D2 (h)' = 6.11
@@ -176,7 +176,7 @@ Mohamed_2020_upadacitinib_clinresp <- function() {
     etalka ~ fixed(1.2769) # Table S3 'ISV KA (%)' = 113; 1.13^2
     etalka_er ~ fixed(1.2321) # Table S4 'KA ER' %ISV = 111; 1.11^2
     etaltlag_er ~ fixed(0.218089) # Table S4 'ALAG1 ER' %ISV = 46.7; 0.467^2
-    etalogitffo ~ fixed(1.49) # Table S4 variance of the ISV on the first-order fraction = 1.49
+    etalogitf_first_order ~ fixed(1.49) # Table S4 variance of the ISV on the first-order fraction = 1.49
     etald2 ~ fixed(1.4641) # Table S4 'D2' %ISV = 121; 1.21^2
     etalfrel_er ~ fixed(0.0289) # Table S4 relative bioavailability %ISV = 17.0; 0.170^2
 
@@ -196,13 +196,13 @@ Mohamed_2020_upadacitinib_clinresp <- function() {
     ka_ir <- exp(lka + etalka)
     ka_er <- exp(lka_er + etalka_er)
     tlag_er <- exp(ltlag_er + etaltlag_er)
-    ffo_er <- expit(logitffo + etalogitffo)
+    ffo_er <- expit(logitf_first_order + etalogitf_first_order)
     frel_er <- exp(lfrel_er + etalfrel_er)
 
     ka <- ka_er * FORM_UPA_ER + ka_ir * (1 - FORM_UPA_ER)
     tlag <- tlag_er * FORM_UPA_ER + exp(ltlag) * (1 - FORM_UPA_ER)
     frel <- frel_er * FORM_UPA_ER + (1 - FORM_UPA_ER)
-    ffo <- ffo_er * FORM_UPA_ER + (1 - FORM_UPA_ER)
+    f_first_order <- ffo_er * FORM_UPA_ER + (1 - FORM_UPA_ER)
     d2 <- exp(ld2 + etald2)
 
     kel <- cl / vc
@@ -212,8 +212,8 @@ Mohamed_2020_upadacitinib_clinresp <- function() {
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - (kel + k12) * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
-    f(depot) <- frel * ffo
-    f(central) <- frel * (1 - ffo)
+    f(depot) <- frel * f_first_order
+    f(central) <- frel * (1 - f_first_order)
     dur(central) <- d2
     alag(depot) <- tlag
     alag(central) <- tlag

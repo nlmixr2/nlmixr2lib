@@ -68,11 +68,11 @@ and the method of verification). Representative entries:
 | `kd_iec` (IEC death) | 0.015462 | 1/h | Table 2, reaction 4,6 (in vitro ref 14, Fig S9) |
 | `ka_iec` (IEC activation) | 0.5 | 1/h | Table 2, reaction 5 |
 | `Kact_iec`, `P`, `N` (occupancy) | 5000, 3, 10 | pM, -, - | Table 2, reaction 5 (ref 29, 30) |
-| `kd_il15` (IL-15 breakdown) | 0.5794 | 1/h | Table 2, reaction 8 (in vitro ref 11, Fig S5) |
+| `kdeg_il15` (IL-15 breakdown) | 0.5794 | 1/h | Table 2, reaction 8 (in vitro ref 11, Fig S5) |
 | `ktransport_gluten`, `ec50_zonulin_permeability`, `kperm` (transport) | 0.6411, 1.13, 0.8 | 1/h, pM, - | Table 2, reaction 13 (ref 15, 19-21) |
 | `EC50_muc / EC50_deam / EC50_tg` | 3.5e6 / 7e5 / 7e5 | pM | Table 2, reaction 18,25 (ref 32,33) |
 | `ks2_if21` (IF-21 by T cells) | 12071 | 1/h | Table 2, reaction 23 (sum IFN-g 9256.74 + IL-21 2814.39) |
-| `ks_ab` / `kab_ta` / `Kab_ta` | 1.66 / 114703 / 0.0042 | pM/h, -, pM | Table 2, reaction 25 |
+| `ksyn_antibody` / `kab_ta` / `Kab_ta` | 1.66 / 114703 / 0.0042 | pM/h, -, pM | Table 2, reaction 25 |
 | `kcat_tg` / `e0_tg` / `Km_tg` | 1140 / 35087.72 / 2.5e8 | 1/h, pM, pM | Table 2, reaction 33 (ref 37, 38) |
 | `shape_villous_area` (villous area) | 48.23 | - | Table 2, VA function (in vivo ref 28, Fig S14) |
 | compartment volumes `v_gut_lumen` / `v_lamina_propria` | 4.95 / 2.18 | L | Additional file 1, 'Estimation of compartmental volumes' |
@@ -234,7 +234,7 @@ drug_ss <- function(extra) {
 scenarios <- list(
   "TG-2 inhibitor"            = c(e0_tg = 0),
   "anti-IFN-gamma"            = c(kd_if21 = 1e5),
-  "anti-IL-15"                = c(kd_il15 = 1e5),
+  "anti-IL-15"                = c(kdeg_il15 = 1e5),
   "Permeability inhibitor"    = c(ka_iec = 0),
   "DQ2-blocking peptide"      = c(ka_apc = 0)
 )

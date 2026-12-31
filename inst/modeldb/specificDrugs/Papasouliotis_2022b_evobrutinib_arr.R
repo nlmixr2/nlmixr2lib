@@ -58,7 +58,7 @@ Papasouliotis_2022b_evobrutinib_arr <- function() {
   )
 
   # B0 / B1 are the two plateaus of this paper's sigmoid step in log ARR.
-  paper_specific_parameters <- c("lrbase_arr", "larr_inf")
+  paper_specific_parameters <- c("larr_inf")
 
   ini({
     # Table S3 final estimates (Equation 3)
@@ -68,12 +68,12 @@ Papasouliotis_2022b_evobrutinib_arr <- function() {
     hill <- fixed(100); label("Exponent of the AUC step (unitless)") # Equation 3 exponent 100, a constant (not in Table S3)
 
     # Negative-binomial overdispersion, variance = lambda + ovdp * lambda^2
-    lovdp <- log(2.8986); label("Negative-binomial overdispersion (unitless)") # Table S3 'OVDP' = 2.8986 (SE 1.3180)
+    loverdispersion <- log(2.8986); label("Negative-binomial overdispersion (unitless)") # Table S3 'OVDP' = 2.8986 (SE 1.3180)
   })
 
   model({
     auc50 <- exp(lauc50)
-    ovdp <- exp(lovdp)
+    overdispersion <- exp(loverdispersion)
 
     # Equation 3: log(ARR) = B0 + (B1 - B0) / (1 + (STEP_AUC / AUC)^100).
     # Written as a ratio so that it stays finite for any AUC; at AUC = 0 the
@@ -86,7 +86,7 @@ Papasouliotis_2022b_evobrutinib_arr <- function() {
 
     # Log time in trial (years) is the offset: expected relapses over t years.
     lambda <- arr * t
-    size <- 1 / ovdp
+    size <- 1 / overdispersion
     relapse_count ~ dnbinomMu(size, lambda)
   })
 }

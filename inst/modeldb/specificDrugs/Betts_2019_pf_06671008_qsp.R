@@ -24,7 +24,8 @@ Betts_2019_pf_06671008_qsp <- function() {
     "d_diff",
     "mpcad",
     "tumor_cells_g",
-    "tcellst_tumor"
+    "tcellst_tumor",
+    "permeability_tumor"
   )
 
   compartmentData <- list(
@@ -104,7 +105,7 @@ Betts_2019_pf_06671008_qsp <- function() {
     koff_pcad  <- fixed(0.74);   label("Dissociation rate for PF-06671008 to P-cadherin (1/h)")            # Table II p6
 
     # Tumor-penetration system parameters (Betts 2019 Table II p6; source ref 19)
-    p_perm     <- fixed(334);    label("Drug permeability into tumor (um/day)")                              # Table II p6
+    permeability_tumor     <- fixed(334);    label("Drug permeability into tumor (um/day)")                              # Table II p6
     d_diff     <- fixed(0.022);  label("Drug diffusivity into tumor (cm^2/day)")                             # Table II p6
     void_frac  <- fixed(0.24);   label("Tumor void fraction for drug (unitless)")                            # Table II p6
     r_capillary      <- fixed(8);      label("Capillary radius (um)")                                              # Table II p6
@@ -188,7 +189,7 @@ Betts_2019_pf_06671008_qsp <- function() {
     # (6 D / Rtumor^2)        units: cm^2/day / cm^2   = 1/day
     # Multiplied by (C1 - C3/eps) [nM] -> nM/day. C3 == state 'tumor'.
     # ============================================================
-    perm_term <- 2.0 * p_perm * r_capillary / (r_krogh * r_krogh)              # 1/day
+    perm_term <- 2.0 * permeability_tumor * r_capillary / (r_krogh * r_krogh)              # 1/day
     diff_term <- 6.0 * d_diff / (r_tumor_cm * r_tumor_cm)                # 1/day
     kdisp     <- perm_term + diff_term                                   # 1/day
     tumor_disposition <- kdisp * (central - tumor / void_frac)           # nM/day

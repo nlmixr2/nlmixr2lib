@@ -103,7 +103,7 @@ the structural equations and species parameters against the main text
 |-----------|-------|-------|-----|--------|-------|--------|
 | `lfcrn` (linear) | mol/L | `4.982e-5` | `4.982e-5` | `4.982e-5` | `4.982e-5` | MOESM1 `p.FcRn_Conc` (Table 1: `4.98e-5`) |
 | `lkdeg` (linear) | 1/h | `26.6` | `26.6` | `26.6` | `26.6` | Table 1; MOESM1 `p.Kdeg_IgG` |
-| `fr_tissue`, `fr_brain` | fraction | `0.715` | `0.715` | `0.715` | `0.715` | Table 1; MOESM1 `p.FR`, `p.BR_FR` |
+| `f_recycled_vascular_tissue`, `f_recycled_vascular_brain` | fraction | `0.715` | `0.715` | `0.715` | `0.715` | Table 1; MOESM1 `p.FR`, `p.BR_FR` |
 | `lkon_fcrn` (linear) | 1/(M*h) | `8.06e7` | `8.00e8` | `7.92e8` | `5.59e8` | Table 1; MOESM1 `p.FcRn_Kon` |
 | `lkoff_fcrn` (linear) | 1/h | `6.55` | `144` | `46.8` | `23.85` | MOESM1 `p.FcRn_Koff` (Table 1 human: `23.9`) |
 | `lkclup_t` (linear) | 1/h | `0.55` | `0.55` | `0.55` | `0.55` | Table 1; MOESM1 `p.kCLUP` |
@@ -388,13 +388,13 @@ sa_params <- tibble::tribble(
   ~param,       ~label,          ~is_log, ~cap1,
   "v_tissue_e", "VTe",           FALSE,   FALSE,
   "reflection_vascular_tissue",   "sigma_Tv",      FALSE,   TRUE,
-  "fr_tissue",  "FR",            FALSE,   TRUE,
+  "f_recycled_vascular_tissue",  "FR",            FALSE,   TRUE,
   "lkon_fcrn",  "kon_FcRn",      TRUE,    FALSE,
   "lkdeg",      "kdeg",          TRUE,    FALSE,
   "lkoff_fcrn", "koff_FcRn",     TRUE,    FALSE,
   "v_plasma",   "VP",            FALSE,   FALSE,
   "lkclup_t",   "kCLUPT",        TRUE,    FALSE,
-  "fr_brain",   "FRB",           FALSE,   TRUE,
+  "f_recycled_vascular_brain",   "FRB",           FALSE,   TRUE,
   "lkclup_b",   "kCLUPB",        TRUE,    FALSE,
   "q_brain_extracellular",     "QB_ECF",        FALSE,   FALSE,
   "q_brain_csf",     "QB_CSF",        FALSE,   FALSE,

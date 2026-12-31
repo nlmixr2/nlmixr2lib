@@ -1,0 +1,124 @@
+names:
+- rate_weibull
+type: log-transformed-pk
+role: Log of the rate-scaling parameter inside a Weibull absorption / release function
+  (1 / time). Serves two related structures. (1) The Piotrovskij-style time-dependent
+  ka, `ka(t) = kamax * (1 - exp(-(ra * tad)^gam1))`, where the product `(ra * tad)^gam1`
+  drives the time-dependence of ka and larger `rate_weibull` shifts the ka rise earlier. (2)
+  A prescribed Weibull *release* input function of the form `S(t) = exp(-(ra * t)^gam1)`
+  giving the fraction of a depot dose still unreleased, whose hazard `h(t) = gam1
+  * ra * (ra * t)^(gam1 - 1)` empties a depot compartment. Both are the same one-parameter
+  Weibull time scale. The bare counterpart inside `model` is `rate_weibull`.
+source_aliases:
+- alias: RA
+  note: '`RA` -- NONMEM `$THETA` convention used in Weibull-absorption control streams.'
+  from: bullet
+- alias: TD
+  note: '`TD` -- release-function papers commonly report the **time to release 63.2%**
+    of the dose rather than the rate scaler; the two are exact reciprocals, `rate_weibull =
+    1 / TD`, so a source reporting `TD = 117 h` becomes `lrate_weibull <- log(1/117)`. Always
+    spell the reciprocal out in the in-file comment, because the `ini` value is then
+    not the number printed in the source table.'
+  from: bullet
+example_models:
+- Desai_2016_isavuconazole.R
+- Perlstein_2026_olanzapine_lai.R
+notes: Distinct from `lka` (simple first-order absorption) and from any infusion-rate
+  parameter. Used together with `lkamax` and `lgam1` in the saturating-ka form, and
+  with `lgam1` alone (plus the second-process partners `lra2` / `lgam2`) in the release-input
+  form.
+former_names:
+- name: lra
+  now: lrate_weibull
+  models: 35
+  step: short-stems
+- name: lra2
+  now: lrate_weibull_depot2
+  models: 7
+  step: short-stems
+- name: lra2_fast
+  now: lrate_weibull_extended_fast
+  models: 1
+  step: short-stems
+- name: lra2_medium
+  now: lrate_weibull_extended_medium
+  models: 1
+  step: short-stems
+- name: lra2_slow
+  now: lrate_weibull_extended_slow
+  models: 1
+  step: short-stems
+- name: lra_cr10
+  now: lrate_weibull_cr10
+  models: 1
+  step: short-stems
+- name: lra_cr15
+  now: lrate_weibull_cr15
+  models: 1
+  step: short-stems
+- name: lra_cr20
+  now: lrate_weibull_cr20
+  models: 1
+  step: short-stems
+- name: lra_cr25
+  now: lrate_weibull_cr25
+  models: 1
+  step: short-stems
+- name: lra_cr25fed
+  now: lrate_weibull_cr25fed
+  models: 1
+  step: short-stems
+- name: lra_cr40
+  now: lrate_weibull_cr40
+  models: 1
+  step: short-stems
+- name: lra_dose1
+  now: lrate_weibull_dose1
+  models: 1
+  step: short-stems
+- name: lra_dose2
+  now: lrate_weibull_dose2
+  models: 1
+  step: short-stems
+- name: lra_fast
+  now: lrate_weibull_fast
+  models: 1
+  step: short-stems
+- name: lra_ir
+  now: lrate_weibull_ir
+  models: 1
+  step: short-stems
+- name: lra_medium
+  now: lrate_weibull_medium
+  models: 1
+  step: short-stems
+- name: lra_mesh125
+  now: lrate_weibull_mesh125
+  models: 1
+  step: short-stems
+- name: lra_mesh230
+  now: lrate_weibull_mesh230
+  models: 1
+  step: short-stems
+- name: lra_mesh686
+  now: lrate_weibull_mesh686
+  models: 1
+  step: short-stems
+- name: lra_mups225
+  now: lrate_weibull_mups225
+  models: 1
+  step: short-stems
+- name: lra_mups30
+  now: lrate_weibull_mups30
+  models: 1
+  step: short-stems
+- name: lra_slow
+  now: lrate_weibull_slow
+  models: 1
+  step: short-stems
+- name: lra_solution
+  now: lrate_weibull_solution
+  models: 1
+  step: short-stems
+gloss: canonical log-transformed Weibull-absorption rate-scaling parameter
+section: Log-transformed structural PK parameters

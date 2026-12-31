@@ -118,7 +118,7 @@ Mestareehi_2026_cefquinome_NI <- function() {
     label("Hill coefficient h of the concentration-killing relationship (unitless)") # Mestareehi 2026 Table 2, NI: h = 1.2 (SD 0.2)
     lpopmax <- log(1.66e7)
     label("Carrying capacity (maximum bacterial density) Nmax (CFU/mL)") # Mestareehi 2026 Table 2, NI: Nmax = 1.66e7 CFU/mL
-    linoc <- fixed(log(5e5))
+    linoculum <- fixed(log(5e5))
     label("Initial bacterial inoculum N0 (CFU/mL)") # Mestareehi 2026 Section 2.7: normal inoculum about 5e5 CFU/mL
 
     # ================================================================
@@ -138,7 +138,7 @@ Mestareehi_2026_cefquinome_NI <- function() {
     kmax <- exp(lkkill)
     ec50 <- exp(lec50)
     popmax <- exp(lpopmax)
-    inoc <- exp(linoc)
+    inoculum <- exp(linoculum)
 
     # ---- PK: two-compartment with first-order IM absorption ----------
     kel <- cl / vc
@@ -158,7 +158,7 @@ Mestareehi_2026_cefquinome_NI <- function() {
     # effective from t = 0.
     kill <- kmax * cc_pos^hill / (ec50^hill + cc_pos^hill)
     d/dt(bact) <- kgrow * (1 - bact / popmax) * bact - kill * bact
-    bact(0) <- inoc
+    bact(0) <- inoculum
 
     log_cfu <- log10(bact + 1e-6)
     log_cfu ~ add(addSd)

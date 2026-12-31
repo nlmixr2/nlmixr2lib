@@ -196,7 +196,7 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lk_decay_surgery", "lspmax", "lsf_splen_ks")
+  paper_specific_parameters <- c("lk_decay_surgery", "lspmax", "lsf_splen_kdeath_platelet")
 
   ini({
     # ------------------------------------------------------------------
@@ -211,7 +211,7 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
     lktr <- log(7.09e-3)
     label("Platelet-progenitor maturation / first-order transit rate constant ktr; At steady state kprol equals ktr per the paper's balance for dProl/dt = 0 (1/h)")   # Perez-Ruixo 2015 Table I: ktr = 7.09e-3 /h (RSE 35.5%)
 
-    lks <- log(8.86e-3)
+    lkdeath_platelet <- log(8.86e-3)
     label("First-order random destruction rate constant ks for circulating platelets in patients with an intact spleen (1/h)")                                   # Perez-Ruixo 2015 Table I: ks = 8.86e-3 /h (RSE 16.8%)
 
     lpow_feedback <- log(0.621)
@@ -248,7 +248,7 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
     # PRIOR_SPLEN = 0 -> ks_i = ks; PRIOR_SPLEN = 1 -> ks_i = 0.475 * ks.
     # ------------------------------------------------------------------
 
-    lsf_splen_ks <- log(0.475)
+    lsf_splen_kdeath_platelet <- log(0.475)
     label("Log-multiplicative splenectomy factor Phi on ks; ks_i = ks * exp(lphi_splen * PRIOR_SPLEN) so splenectomized patients (PRIOR_SPLEN = 1) have ks_i = 0.475 * ks (unitless)")                                                          # Perez-Ruixo 2015 Table I: Phi = 0.475 (RSE 26.2%)
 
     # ------------------------------------------------------------------
@@ -274,7 +274,7 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
 
     etalcirc0  ~ log(1 + 0.329^2)  # PLT0 CV 32.9%
     etalktr   ~ log(1 + 0.471^2)  # ktr CV 47.1%
-    etalks    ~ 0.4947     # ks CV 80.0%: omega2 = log(0.80^2 + 1)
+    etalkdeath_platelet    ~ 0.4947     # ks CV 80.0%: omega2 = log(0.80^2 + 1)
     etalk_decay_surgery    ~ 0.5497     # kp CV 85.6%: omega2 = log(0.856^2 + 1)
     etalslope_drug_effect ~ log(1 + 0.569^2)  # alpha CV 56.9%
 
@@ -304,8 +304,8 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
     # ---- 2. Individual parameters ----
     circ0  <- exp(lcirc0  + etalcirc0)
     ktr   <- exp(lktr   + etalktr)
-    ks_ref <- exp(lks   + etalks)                       # reference (spleen-intact) ks
-    ks    <- ks_ref * exp(lsf_splen_ks * PRIOR_SPLEN)     # splenectomy-adjusted ks
+    ks_ref <- exp(lkdeath_platelet   + etalkdeath_platelet)                       # reference (spleen-intact) ks
+    kdeath_platelet    <- ks_ref * exp(lsf_splen_kdeath_platelet * PRIOR_SPLEN)     # splenectomy-adjusted ks
     pow_feedback <- exp(lpow_feedback)
     spmax <- exp(lspmax)
     k_decay_surgery    <- exp(lk_decay_surgery    + etalk_decay_surgery)
@@ -341,14 +341,14 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
     # plt0 / N_PLT initialization; the exact geometric-decay form is used
     # here so PLT_total(0) = plt0 holds without transient drift. See
     # vignette Assumptions and deviations.
-    r_ss <- ktr / (ktr + ks)
+    r_ss <- ktr / (ktr + kdeath_platelet)
     t1_ss <- circ0 * (1 - r_ss) / (1 - r_ss^5)
     transit1(0) <- t1_ss
     transit2(0) <- t1_ss * r_ss
     transit3(0) <- t1_ss * r_ss^2
     transit4(0) <- t1_ss * r_ss^3
     transit5(0) <- t1_ss * r_ss^4
-    prol(0)     <- t1_ss * (ktr + ks) / (eta_plt * ktr)
+    prol(0)     <- t1_ss * (ktr + kdeath_platelet) / (eta_plt * ktr)
 
     # ---- 6. ODE system ----
     # Progenitor pool (Perez-Ruixo 2015 Eq. 1):
@@ -356,11 +356,11 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
 
     # Five-compartment Friberg-Bulitta transit chain with per-compartment
     # random destruction ks (Perez-Ruixo 2015 Eqs. 2-3):
-    d/dt(transit1) <- eta_plt * ktr * prol     - ktr * transit1 - ks * transit1
-    d/dt(transit2) <- ktr * transit1           - ktr * transit2 - ks * transit2
-    d/dt(transit3) <- ktr * transit2           - ktr * transit3 - ks * transit3
-    d/dt(transit4) <- ktr * transit3           - ktr * transit4 - ks * transit4
-    d/dt(transit5) <- ktr * transit4           - ktr * transit5 - ks * transit5
+    d/dt(transit1) <- eta_plt * ktr * prol     - ktr * transit1 - kdeath_platelet * transit1
+    d/dt(transit2) <- ktr * transit1           - ktr * transit2 - kdeath_platelet * transit2
+    d/dt(transit3) <- ktr * transit2           - ktr * transit3 - kdeath_platelet * transit3
+    d/dt(transit4) <- ktr * transit3           - ktr * transit4 - kdeath_platelet * transit4
+    d/dt(transit5) <- ktr * transit4           - ktr * transit5 - kdeath_platelet * transit5
 
     # ---- 7. Observation ----
     # Observed PLT is the sum of the five transit compartments (Perez-Ruixo

@@ -71,5 +71,21 @@ former_names:
   now: lke0_tolerance
   models: 1
   step: short-names
+- name: ke0
+  now: lke0_p24
+  models: 1
+  step: short-stems
+- name: lk1
+  now: lke0
+  models: 3
+  step: short-stems
+- name: lk1e_haz
+  now: lke0_haz
+  models: 1
+  step: short-stems
+- name: lkge
+  now: lke0_glucose
+  models: 2
+  step: short-stems
 gloss: canonical effect-compartment equilibration rate constant
 section: Paper-named mechanistic parameters

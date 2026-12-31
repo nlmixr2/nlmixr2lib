@@ -190,7 +190,7 @@ Mi_2023_cefquinome_pbpk <- function() {
     lk_tissue_isf <- log(2.60)
     label("Lung tissue to interstitial fluid transfer KTI; printed as 1/h (L/h)")          # Mi 2023 Table 3 (KTI = 2.60); S1 Text `KTI = 2.6`
 
-    lfb_lung <- log(0.30)
+    lf_lung_bound <- log(0.30)
     label("Fraction of cefquinome bound to lung tissue protein PT (unitless)")             # Mi 2023 Table 3 (PT = 0.3, Model fitting); Discussion "PT was defined as 0.3 for the final model". The S1 Text lung equations call this quantity `PBtissue`, which is never assigned in the code; see vignette Errata E3
 
     # ---------------------------------------------------------------
@@ -271,7 +271,7 @@ Mi_2023_cefquinome_pbpk <- function() {
     # Mi 2023 Table 4 (KTI, Lognormal, CV 0.3)
     etalcl_renal ~ fixed(0.0861777)
     # Mi 2023 Table 4 (KurineC, Lognormal, CV 0.3)
-    etalfb_lung ~ fixed(0.0861777)
+    etalf_lung_bound ~ fixed(0.0861777)
     # Mi 2023 Table 4 (PT, Lognormal, CV 0.3)
 
     # ---------------------------------------------------------------
@@ -344,7 +344,7 @@ Mi_2023_cefquinome_pbpk <- function() {
     k_isf_blood <- exp(lk_isf_blood)
     k_isf_tissue <- exp(lk_isf_tissue + etalk_isf_tissue)
     k_tissue_isf <- exp(lk_tissue_isf + etalk_tissue_isf)
-    fb_lung <- exp(lfb_lung + etalfb_lung)
+    f_lung_bound <- exp(lf_lung_bound + etalf_lung_bound)
 
     # Per-kg clearances scaled to the individual (L/h).
     cl_renal <- exp(lcl_renal + etalcl_renal) * WT
@@ -392,7 +392,7 @@ Mi_2023_cefquinome_pbpk <- function() {
     # S1 Text `KIB*ALUI/VLUI`
     r_isf_tissue <- k_isf_tissue * is_lung / v_is_lung
     # S1 Text `KIT*ALUI/VLUI`
-    r_tissue_isf <- k_tissue_isf * (int_lung * (1 - fb_lung) / v_int_lung)
+    r_tissue_isf <- k_tissue_isf * (int_lung * (1 - f_lung_bound) / v_int_lung)
     # S1 Text `KTI*(ALUT*(1-PBtissue)/VLUT)`
 
     # =================================================================

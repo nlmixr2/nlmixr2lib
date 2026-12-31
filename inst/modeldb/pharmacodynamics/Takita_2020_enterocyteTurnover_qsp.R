@@ -79,7 +79,7 @@ Takita_2020_enterocyteTurnover_qsp <- function() {
   # member of the Lagrangian cell population, not a spatial or transit stage.
   paper_specific_compartment_pattern <- "^(enterocyte|complex)_cell[0-9]+$"
   paper_specific_compartments <- c("lamina_propria", "a_liver_eliminated")
-  paper_specific_parameters <- c("bl_target", "s_apical", "s_basal")
+  paper_specific_parameters <- c("s_apical", "s_basal", "perm_enterocyte_membrane")
 
   # The 100 per-cell entries of each enterocyte state are identical apart from
   # the cell index carried in the state name.
@@ -160,7 +160,7 @@ Takita_2020_enterocyteTurnover_qsp <- function() {
     kin_lumen <- fixed(4); label("Gastric emptying rate constant, depot to gut lumen (1/h)") # Table S1 k_in,lumen = 4 /h; NEWE_run.m psa(3) = 4
     kout_lumen <- fixed(0.21); label("Small-intestinal transit rate constant, gut lumen to faeces (1/h)") # Table S1 k_out,lumen = 0.21 /h; NEWE_run.m psa(4) = 0.21
 
-    p_single <- fixed(0.1); label("Passive permeability of a single enterocyte membrane (cm/h)") # Table S1 P_single = 0.001 or 0.1 cm/h; NEWE_run.m psa(6) = 0.1; Fig 1 caption 0.1 cm/h
+    perm_enterocyte_membrane <- fixed(0.1); label("Passive permeability of a single enterocyte membrane (cm/h)") # Table S1 P_single = 0.001 or 0.1 cm/h; NEWE_run.m psa(6) = 0.1; Fig 1 caption 0.1 cm/h
     kon <- fixed(100); label("Drug-target association rate constant (1/nM/h)") # Fig 1 caption k_on = 10^2 /nM/h; NEWE_run.m psa(7) = 100000 L/umol/h
     koff <- fixed(0.1); label("Drug-target dissociation rate constant (1/h)") # Fig 1 caption k_off = 10^-1 /h; NEWE_run.m psa(8) = 0.1
     thalf_target <- fixed(300); label("Half-life of target protein and drug-target complex (h)") # Fig 1 caption 300 hours; NEWE_run.m psa(10) = 300
@@ -188,10 +188,10 @@ Takita_2020_enterocyteTurnover_qsp <- function() {
     v_ent <- v_ent_total / n_cells # NEWE_ODE.m: volume of each enterocyte (L)
     # Membrane permeability clearances per enterocyte (Eqs. 5-6; NEWE_ODE.m):
     # cm/h * cm^2 = mL/h, /1000 -> L/h, shared equally by the n_cells cells.
-    cl_p1 <- p_single * s_apical / 1000 / n_cells # apical influx
-    cl_p2 <- p_single * s_apical / 1000 / n_cells # apical efflux
-    cl_p3 <- p_single * s_basal / 1000 / n_cells # basolateral efflux
-    cl_p4 <- p_single * s_basal / 1000 / n_cells # basolateral influx
+    cl_p1 <- perm_enterocyte_membrane * s_apical / 1000 / n_cells # apical influx
+    cl_p2 <- perm_enterocyte_membrane * s_apical / 1000 / n_cells # apical efflux
+    cl_p3 <- perm_enterocyte_membrane * s_basal / 1000 / n_cells # basolateral efflux
+    cl_p4 <- perm_enterocyte_membrane * s_basal / 1000 / n_cells # basolateral influx
     kdeg_target <- log(2) / thalf_target # NEWE_ODE.m kdeg_target = log(2)/psa(10)
     # kon is per nM; the states are in umol and volumes in L (umol/L = 1000 nM)
     kon_um <- kon * 1000

@@ -28,5 +28,17 @@ former_names:
   now: lkfeces
   models: 5
   step: one-meaning
+- name: lkf
+  now: lkfeces
+  models: 4
+  step: short-stems
+- name: lkf_avi
+  now: lkfeces_avi
+  models: 1
+  step: short-stems
+- name: lkf_taz
+  now: lkfeces_taz
+  models: 1
+  step: short-stems
 gloss: canonical log-transformed faecal excretion rate constant
 section: Log-transformed structural PK parameters

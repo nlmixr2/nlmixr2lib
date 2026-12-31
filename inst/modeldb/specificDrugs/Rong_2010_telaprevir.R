@@ -91,7 +91,7 @@ Rong_2010_telaprevir <- function() {
     label("Telaprevir efficacy in blocking production of drug-resistant virus eps_r (fraction)") # Table 2, Average row: eps_r = 0.011 +/- 0.017
     lbetainf <- log(8.88e-8)
     label("Infection rate constant of target cells by free virus beta (mL/virion/day)") # Table 2, Average row: beta = 8.88 +/- 8.29 (x 1e-8 mL/day/virion)
-    lp <- log(47.05)
+    lprod_virus <- log(47.05)
     label("Production rate of drug-sensitive virions per infected cell ps (virions/cell/day)") # Table 2, Average row: ps = 47.05 +/- 58.81 virions/cell/day
     r_fit <- 0.83
     label("Relative fitness of resistant to sensitive virus r = pr/ps (unitless)") # Table 2, Average row: r = 0.83 +/- 0.11
@@ -113,7 +113,7 @@ Rong_2010_telaprevir <- function() {
     kdeath_infected <- exp(lkdeath_infected)
     f_virus_resistant <- exp(lf_virus_resistant)
     betainf <- exp(lbetainf)
-    ps <- exp(lp)
+    ps <- exp(lprod_virus)
     pr <- r_fit * ps
     kel_virus <- exp(lkel_virus)
     kdeath_target <- exp(lkdeath_target)

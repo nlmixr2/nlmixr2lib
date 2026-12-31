@@ -151,7 +151,7 @@ Italia_2023_vincristine_cyclophosphamide_qsp <- function() {
     # Simulation.m; Table 1 prints the rounded rates r0,0 = 8.5e-3,
     # r1,0 = r0,1 = 7.7e-3, r2,0 = r0,2 = 7.5e-3, r1,1 = 7e-3,
     # r1,2 = r2,1 = 6.8e-3, r2,2 = 6.6e-3 1/h, which these reproduce.
-    lp <- fixed(log(0.008506304804128)); label("Growth rate of the fully sensitive clone r0,0 (1/h)") # Table 1: r0,0 = 8.5e-3; code r_00 = 0.008506304804128
+    lkgrow_sensitive <- fixed(log(0.008506304804128)); label("Growth rate of the fully sensitive clone r0,0 (1/h)") # Table 1: r0,0 = 8.5e-3; code r_00 = 0.008506304804128
     fgrow_mild <- fixed(0.905192485664634); label("Growth-rate multiplier, no to mild resistance (fraction)") # code a = alpha_01/alpha_00 = 0.028724723932730/0.031733277051719; Table 1 r1,0/r0,0 = 7.7e-3/8.5e-3
     fgrow_strong <- fixed(0.971584698330661); label("Growth-rate multiplier, mild to strong resistance (fraction)") # code b = alpha_02/alpha_01 = 0.027908502236813/0.028724723932730; Table 1 r2,0/r1,0 = 7.5e-3/7.7e-3
     lcarrycap <- fixed(log(1e10)); label("Tumour carrying capacity K (cells)") # Table 1: K = 1e10 cells; code K = 1e10
@@ -194,7 +194,7 @@ Italia_2023_vincristine_cyclophosphamide_qsp <- function() {
     bsa <- sqrt(HT * WT / 3600)
     vd <- exp(lv_total_body_water) * WT
 
-    p <- exp(lp)
+    kgrow_sensitive <- exp(lkgrow_sensitive)
     carrycap <- exp(lcarrycap)
     taumax <- exp(ltaumax)
 
@@ -203,15 +203,15 @@ Italia_2023_vincristine_cyclophosphamide_qsp <- function() {
     # resistance and j CPM resistance (code Step 2).
     g1 <- fgrow_mild
     g2 <- fgrow_mild * fgrow_strong
-    r_v0_c0 <- p
-    r_v1_c0 <- p * g1
-    r_v2_c0 <- p * g2
-    r_v0_c1 <- p * g1
-    r_v1_c1 <- p * g1 * g1
-    r_v2_c1 <- p * g2 * g1
-    r_v0_c2 <- p * g2
-    r_v1_c2 <- p * g1 * g2
-    r_v2_c2 <- p * g2 * g2
+    r_v0_c0 <- kgrow_sensitive
+    r_v1_c0 <- kgrow_sensitive * g1
+    r_v2_c0 <- kgrow_sensitive * g2
+    r_v0_c1 <- kgrow_sensitive * g1
+    r_v1_c1 <- kgrow_sensitive * g1 * g1
+    r_v2_c1 <- kgrow_sensitive * g2 * g1
+    r_v0_c2 <- kgrow_sensitive * g2
+    r_v1_c2 <- kgrow_sensitive * g1 * g2
+    r_v2_c2 <- kgrow_sensitive * g2 * g2
 
     # PK: elimination rate constants (1/h) and concentrations.
     kel_vcr <- exp(lcl_vcr) * bsa / vd

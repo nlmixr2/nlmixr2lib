@@ -76,7 +76,7 @@ The same information is available programmatically via
 | `lkdeath_infected` | log(3.04e-2 1/day) | Table 2 |
 | `lrbase` (V0) | log(10^5.93 IU/mL) | Table 2 |
 | `lkel_virus` | fixed log(0.24 1/day) | Methods |
-| `lp` | fixed log(10 IU/cell/day) | Methods |
+| `lprod_virus` | fixed log(10 IU/cell/day) | Methods |
 | `beta` | 1e-7 mL/(IU*day), cancels | Methods (see Assumptions) |
 | `lkout_alt` (ca) | log(1.56 1/day) | Table 2 |
 | `lrbase_alt` (A0) | log(102 U/L) | Table 2 |

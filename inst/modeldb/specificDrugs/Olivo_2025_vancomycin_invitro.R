@@ -121,7 +121,7 @@ Olivo_2025_vancomycin_invitro <- function() {
     hill <- 5.74; label("Hill coefficient of the sigmoidal vancomycin effect (unitless)")        # Table 4: Hill factor = 5.74, RSE 3.4%, SIR 5.72 (5.41-6.05)
 
     # ---- Adaptive resistance (Table 4, Equations S4-S7) ------------------
-    lkon <- log(0.021); label("Log adaptive-resistance activation rate constant (L/(mg*h))")     # Table 4: k ON = 0.021 1/h, RSE 3.7%, SIR 0.022 (0.021-0.023). Equations S4-S5 multiply kON by a concentration, so the dimension is L/(mg*h); Table 4's "h-1" omits the concentration term
+    lk_resistance_on <- log(0.021); label("Log adaptive-resistance activation rate constant (L/(mg*h))")     # Table 4: k ON = 0.021 1/h, RSE 3.7%, SIR 0.022 (0.021-0.023). Equations S4-S5 multiply kON by a concentration, so the dimension is L/(mg*h); Table 4's "h-1" omits the concentration term
     slope_ar <- 3.24; label("Linear slope of adaptive resistance on EC50 (unitless)")             # Table 4: Slope = 3.24, RSE 1.4%, SIR 3.23 (3.17-3.31). Equation S6: AReff = 1 + Slope * ARon
 
     # ---- Strain MIC (Results 3.3, Equation 4) ----------------------------
@@ -162,7 +162,7 @@ Olivo_2025_vancomycin_invitro <- function() {
     kgrow <- exp(lkgrow)
     kdeath <- exp(lkdeath)
     k_pers_gro <- exp(lk_pers_gro)
-    kon <- exp(lkon)
+    k_resistance_on <- exp(lk_resistance_on)
     emax <- exp(lemax)
 
     # ---- 2. Potency at this strain's MIC (Equation 4) ---------------------
@@ -193,8 +193,8 @@ Olivo_2025_vancomycin_invitro <- function() {
     d/dt(pers) <- kad * gro - kdeath * pers - k_pers_gro * pers
 
     # ---- 7. Adaptive-resistance states (Eq S4, S5) ------------------------
-    d/dt(aroff) <- -kon * CONC_VANCOMYCIN_MGL * aroff
-    d/dt(aron) <- kon * CONC_VANCOMYCIN_MGL * aroff
+    d/dt(aroff) <- -k_resistance_on * CONC_VANCOMYCIN_MGL * aroff
+    d/dt(aron) <- k_resistance_on * CONC_VANCOMYCIN_MGL * aroff
 
     # ---- 8. Initial conditions --------------------------------------------
     # All bacteria start active; the dormant state fills through kad. The

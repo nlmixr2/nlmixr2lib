@@ -139,7 +139,7 @@ entry. Collected here for review.
 | `lka` | 8.27 /h | Suppl. Material 1, "Absorption rate constant (ka /h)" (RSE 21.7%) |
 | `lktr` | 13.7 /h | Suppl. Material 1, "Transit rate between compartments" (RSE 5.66%) |
 | `lmtt` | 0.21 h | Suppl. Material 1, "Mean transit time (MTT, h)" (RSE 11.6%) |
-| `lkbm` (k2g) | 0.0039 /h, fixed | Suppl. Material 1, "Central to depot transfer rate constant (k2g /h)" |
+| `lk_central_gallbladder` (k2g) | 0.0039 /h, fixed | Suppl. Material 1, "Central to depot transfer rate constant (k2g /h)" |
 | `lkehc` (kg1) | 15 /h, fixed | Suppl. Material 1, "Depot to absorption transfer rate constant (kg1 /h)"; footnote "Fixed to a high number; transfer is near-instant" |
 | `lt_ehc` (MTIME) | 25.05 h | Suppl. Material 1, "Depot emptying time (h)" (RSE 13.0%) |
 | `cov_wt_cl` | 0.75, fixed | Suppl. Material 1, "Weight on CL/F", "Weight on Q2/F", "Weight on Q3/F" |

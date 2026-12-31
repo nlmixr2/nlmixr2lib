@@ -152,7 +152,7 @@ Jayachandran_2021_tenofovir <- function() {
     # MMC (rectal mucosal mononuclear cells), TFVdp
     lke0_mmc_oral <- log(0.0102); label("MMC TFVdp equilibration rate, oral (1/h)")    # Table 1 'k o_P-MMC' = 0.0102 (RSE 13%)
     lke0_mmc_rectal <- log(0.0606); label("MMC TFVdp equilibration rate, rectal (1/h)") # Table 1 'k r_P-MMC' = 0.0606 (RSE 71%)
-    lppc_mmc_oral <- log(11.4); label("MMC:plasma TFVdp ratio, oral; (fmol/million cells)/(mcg/L) (fmol/10^6 cells/(ug/L))")    # Table 1 'R o_P-MMC' = 11.4 (RSE 16%)
+    lkp_mmc_tfvdp_oral <- log(11.4); label("MMC:plasma TFVdp ratio, oral; (fmol/million cells)/(mcg/L) (fmol/10^6 cells/(ug/L))")    # Table 1 'R o_P-MMC' = 11.4 (RSE 16%)
     lkp_mmc_tfvdp_rectal <- log(1530); label("MMC:plasma TFVdp ratio, rectal; (fmol/million cells)/(mcg/L) (fmol/10^6 cells/(ug/L))") # Table 1 'R r_P-MMC' = 1530 (RSE 24%)
 
     # PBMC (peripheral blood mononuclear cells), TFVdp -- oral only; the
@@ -205,7 +205,7 @@ Jayachandran_2021_tenofovir <- function() {
     ke0_rtm <- exp(lke0_rtm_oral * ROUTE_ORAL + lke0_rtm_rectal * (1 - ROUTE_ORAL))
     ppc_rtm <- exp(lkp_rectal_tissue_tfvdp_oral * ROUTE_ORAL + lkp_rectal_tissue_tfvdp_rectal * (1 - ROUTE_ORAL))
     ke0_mmc <- exp(lke0_mmc_oral * ROUTE_ORAL + lke0_mmc_rectal * (1 - ROUTE_ORAL))
-    ppc_mmc <- exp(lppc_mmc_oral * ROUTE_ORAL + lkp_mmc_tfvdp_rectal * (1 - ROUTE_ORAL))
+    ppc_mmc <- exp(lkp_mmc_tfvdp_oral * ROUTE_ORAL + lkp_mmc_tfvdp_rectal * (1 - ROUTE_ORAL))
     ke0_pbmc <- exp(lke0_pbmc_oral)
     ppc_pbmc <- exp(lkp_pbmc_tfvdp_oral) * ROUTE_ORAL
 

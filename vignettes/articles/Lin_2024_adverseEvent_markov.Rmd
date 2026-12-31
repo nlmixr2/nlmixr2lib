@@ -74,7 +74,7 @@ Scenario"). Equations come from Methods 2.1 and Figure 1A.
 | `lcl` | Table 1, `CL` | 17.7 L/h (IIV 54.0% CV) |
 | `lvc` | Table 1, `V` | 229 L (IIV 34.1% CV) |
 | `ltlag` | Table 1, `Alag` | 0.154 h (no IIV reported) |
-| `b01`, `dlogit_grade_ge2_prev0` | Table 1, `B01`, `B02` | -6.59, -1.80 (IIV 10.0% CV each) |
+| `logit_grade_ge1_prev0`, `dlogit_grade_ge2_prev0` | Table 1, `B01`, `B02` | -6.59, -1.80 (IIV 10.0% CV each) |
 | `logit_grade_ge1_prev1`, `dlogit_grade_ge2_prev1` | Table 1, `B11`, `B12` | 0.311, -6.70 (IIV 10.0% CV each) |
 | `logit_grade_ge1_prev2`, `dlogit_grade_ge2_prev2` | Table 1, `B21`, `B22` | -0.563, -0.684 (IIV 10.0% CV each) |
 | `lemax_px0` | Table 1, `Emax0` | 4.73 (IIV 10.0% CV) |

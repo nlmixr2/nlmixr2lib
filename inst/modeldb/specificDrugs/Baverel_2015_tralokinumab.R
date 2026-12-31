@@ -75,7 +75,7 @@ Baverel_2015_tralokinumab <- function() {
     ld1      <- log(5.7);              label("Zero-order absorption duration (day)")           # Table 3: D0 5.7 days
     ltlag    <- log(0.8);              label("First-order absorption lag time (day)")        # Table 3: Tlag 0.8 day
     lfdepot  <- log(0.8);              label("Subcutaneous bioavailability (fraction)")       # Table 3: Fsc 0.8
-    logitffo  <- log(0.7 / (1 - 0.7));  label("Logit of fraction of SC dose absorbed first-order (unitless)")  # Table 3: Fr 0.7 (logit-transformed per Eqs. 2-3)
+    logitf_first_order  <- log(0.7 / (1 - 0.7));  label("Logit of fraction of SC dose absorbed first-order (unitless)")  # Table 3: Fr 0.7 (logit-transformed per Eqs. 2-3)
 
     # Allometric exponents on disposition parameters (Baverel 2015 Equation 5,
     # reference weight 73 kg). Fixed to canonical mAb values per the paper's
@@ -119,7 +119,7 @@ Baverel_2015_tralokinumab <- function() {
     # Fr IIV on the logit-transformed scale (Equation 2-3, Table 3 row 'Fr',
     # 23.2%, marked as logit-scale): read as the SD of eta_logitfr on the
     # logit scale, so omega^2 = 0.232^2.
-    etalogitffo ~ 0.232^2  # Table 3 IIV row 'Fr', 23.2% (95% CI 8.6-32.8) on logit scale
+    etalogitf_first_order ~ 0.232^2  # Table 3 IIV row 'Fr', 23.2% (95% CI 8.6-32.8) on logit scale
 
     # Combined additive + proportional residual error (Baverel 2015 Equation 4,
     # Table 3 rows 'Additive residual error' and 'Proportional residual error').
@@ -143,7 +143,7 @@ Baverel_2015_tralokinumab <- function() {
     d1     <- exp(ld1)
     tlag   <- exp(ltlag)
     fdepot <- exp(lfdepot)
-    fr     <- expit(logitffo + etalogitffo)
+    fr     <- expit(logitf_first_order + etalogitf_first_order)
 
     # Two-compartment disposition micro-constants.
     kel <- cl / vc

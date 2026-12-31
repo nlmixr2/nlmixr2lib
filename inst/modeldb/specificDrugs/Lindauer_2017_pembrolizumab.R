@@ -39,7 +39,7 @@ Lindauer_2017_pembrolizumab <- function() {
     "target_tumor",
     "tumor_vol"
   )
-  paper_specific_parameters <- c("n_pd1_tc")
+  paper_specific_parameters <- c("n_pd1_tc", "f_recycling_vascular")
 
   units <- list(time = "day", dosing = "mg", concentration = "ug/mL")
 
@@ -136,7 +136,7 @@ Lindauer_2017_pembrolizumab <- function() {
     v_ref      <- fixed(0.842); label("Vascular reflection coefficient (unitless)")                                           # Lindauer 2017 Table 1 row v_ref = 0.842 (Shah & Betts)
     v_ref_is   <- fixed(0.2);   label("Lymph / interstitial reflection coefficient (unitless)")                               # Lindauer 2017 Table 1 row v_ref_is = 0.2 (Shah & Betts)
     fcrn_init  <- fixed(49800); label("Initial endosomal FcRn concentration; = 49.8 uM (nM)")                                 # Lindauer 2017 Table 1 row FcRni = 49.8 uM (Shah & Betts)
-    fr_recycle <- fixed(0.715); label("Fraction of endosomal FcRn-bound antibody recycled to vascular space (unitless)")      # Lindauer 2017 Table 1 row FR = 0.715 (Shah & Betts)
+    f_recycling_vascular <- fixed(0.715); label("Fraction of endosomal FcRn-bound antibody recycled to vascular space (unitless)")      # Lindauer 2017 Table 1 row FR = 0.715 (Shah & Betts)
 
     # ----------------------------------------------------------------------
     # FcRn-antibody binding kinetics -- HUMAN values from Shah & Betts 2012.
@@ -337,7 +337,7 @@ Lindauer_2017_pembrolizumab <- function() {
       (plq_total - l_total)    * Cvs -
       (1 - v_ref)   * l_total  * Cvs -
       clup_total               * Cvs +
-      clup_total * fr_recycle  * c_es_bound
+      clup_total * f_recycling_vascular  * c_es_bound
 
     # Tumor endosomal unbound (amount, nmol/day; Lindauer 2017 supplement
     # "Endosomal space mAb unbound to FcRn")
@@ -362,7 +362,7 @@ Lindauer_2017_pembrolizumab <- function() {
         (1 - v_ref)    * l_total * Cvs -
       (1 - v_ref_is) * l_total * Cis -
       clup_total * Cis +
-      clup_total * (1 - fr_recycle) * c_es_bound -
+      clup_total * (1 - f_recycling_vascular) * c_es_bound -
       v_is * kon_pd1  * Cis * (C_PD1_t - PD1t) +
       v_is * koff_pd1 * PD1t
 

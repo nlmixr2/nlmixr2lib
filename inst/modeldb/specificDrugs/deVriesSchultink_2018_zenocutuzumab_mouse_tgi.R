@@ -90,7 +90,7 @@ deVriesSchultink_2018_zenocutuzumab_mouse_tgi <- function() {
     # Note: Table 2 prints swapped units for KG ('hr-1') and KD ('mm3/h');
     # dimensional analysis and Figures 4-5 confirm KG is mm^3/h and KD is 1/h.
     lrbase <- log(177);           label("Baseline tumor volume Base (mm^3)")                                # Table 2: Base = 177 mm^3 (RSE 6.7%)
-    lp     <- log(0.338);         label("Zero-order tumor growth rate KG (mm^3/h)")                         # Table 2: KG = 0.338 (RSE 22.2%; unit printed as hr^-1, confirmed mm^3/h)
+    lkgrow     <- log(0.338);         label("Zero-order tumor growth rate KG (mm^3/h)")                         # Table 2: KG = 0.338 (RSE 22.2%; unit printed as hr^-1, confirmed mm^3/h)
     lkkill_max  <- log(0.004);         label("Maximum first-order drug-induced tumor dying rate KD (1/h)")       # Table 2: KD = 0.004 (RSE 15.9%; unit printed as mm^3/h, confirmed 1/h)
     lkout  <- log(0.143);         label("Indirect-response turnover rate constant Kio for drug effect on KG (1/h)") # Table 2: Kio = 0.143 h^-1 (RSE 18.3%)
     imax   <- fixed(1);           label("Maximum fractional inhibition Emax of Kio (fraction)")             # Figure 2 caption: Emax = 1 (fixed)
@@ -101,7 +101,7 @@ deVriesSchultink_2018_zenocutuzumab_mouse_tgi <- function() {
     # Between-subject variability on PD parameters (Table 2 reports %CV;
     # converted via omega^2 = log(1 + CV^2)).
     etalrbase ~ log(1 + 0.206^2) # Table 2: BSV Baseline = 20.6% CV (shrinkage 16.8%)
-    etalp     ~ log(1 + 0.551^2) # Table 2: BSV KG = 55.1% CV (shrinkage 1.10%)
+    etalkgrow     ~ log(1 + 0.551^2) # Table 2: BSV KG = 55.1% CV (shrinkage 1.10%)
     etalkkill_max  ~ log(1 + 0.355^2) # Table 2: BSV KD = 35.5% CV (shrinkage 24.8%)
 
     # Proportional residual error on tumor volume (Table 2: 25.6% CV, RSE 7.4%, shrinkage 5.9%).
@@ -123,7 +123,7 @@ deVriesSchultink_2018_zenocutuzumab_mouse_tgi <- function() {
 
     # Individual PD parameters
     rbase <- exp(lrbase + etalrbase)
-    p     <- exp(lp     + etalp)
+    kgrow     <- exp(lkgrow     + etalkgrow)
     kkill_max  <- exp(lkkill_max  + etalkkill_max)
     kout  <- exp(lkout)
     kin   <- kout
@@ -144,7 +144,7 @@ deVriesSchultink_2018_zenocutuzumab_mouse_tgi <- function() {
     # Tumor volume compartment with exponentially accelerating zero-order growth
     # inhibited by effect and direct Emax stimulation of first-order death (Figure 2 & Results)
     tumor(0)    <- rbase
-    d/dt(tumor) <- p * exp(kprog * time) * effect - kkill_max * (Cc / (kc50 + Cc)) * tumor
+    d/dt(tumor) <- kgrow * exp(kprog * time) * effect - kkill_max * (Cc / (kc50 + Cc)) * tumor
 
     tumor ~ prop(propSd)
   })

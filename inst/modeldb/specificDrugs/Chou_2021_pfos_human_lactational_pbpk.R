@@ -56,7 +56,14 @@ Chou_2021_pfos_human_lactational_pbpk <- function() {
     "auc_plasma",
     "auc_plasma_neo"
   )
-  paper_specific_parameters <- c("lk_ptc_plasma", "lkunabs", "lk_ptc_neo_plasma_neo", "lpmilk_m", "lkdif_neo")
+  paper_specific_parameters <- c(
+    "lk_ptc_plasma",
+    "lkunabs",
+    "lk_ptc_neo_plasma_neo",
+    "lpmilk_m",
+    "lkdif_neo",
+    "lk_stomach_liver"
+  )
 
   compartmentData <- list(
     stomach = list(analyte = "PFOS", units = "mg", specimen = "administration site", verified = TRUE),
@@ -143,7 +150,7 @@ Chou_2021_pfos_human_lactational_pbpk <- function() {
     # ---------------------------------------------------------------------
     lfu <- fixed(log(0.0371512)); label("Free fraction of PFOS in maternal plasma (unitless)")  # LFit_H calibrated 'Free' = 0.0371512 (Table 2 human lactating 0.037)
 
-    lk0     <- fixed(log(1.000));   label("Stomach absorption rate constant K0C (1/h/kg^-0.25)")           # HMod LHumanPBPK 'K0C' = 1
+    lk_stomach_liver     <- fixed(log(1.000));   label("Stomach absorption rate constant K0C (1/h/kg^-0.25)")           # HMod LHumanPBPK 'K0C' = 1
     lka   <- fixed(log(2.120));   label("Small-intestine absorption rate constant KabsC (1/h/kg^-0.25)") # HMod LHumanPBPK 'KabsC' = 2.12
     lkunabs <- fixed(log(7.05e-5)); label("Unabsorbed-to-faeces rate constant KunabsC (1/h/kg^-0.25)")     # HMod LHumanPBPK 'KunabsC' = 7.05e-5
     lkst     <- fixed(log(3.510));   label("Gastric emptying rate constant GEC (1/h/kg^0.25)")              # HMod LHumanPBPK 'GEC' = 3.510
@@ -189,7 +196,7 @@ Chou_2021_pfos_human_lactational_pbpk <- function() {
     # 0. Back-transforms
     # =====================================================================
     fu       <- exp(lfu)
-    K0C      <- exp(lk0)
+    K0C      <- exp(lk_stomach_liver)
     KabsC    <- exp(lka)
     KunabsC  <- exp(lkunabs)
     GEC      <- exp(lkst)

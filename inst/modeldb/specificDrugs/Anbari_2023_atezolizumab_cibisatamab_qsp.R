@@ -59,7 +59,8 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     "k_m1p1_tcr_nonsignal",
     "unit_cell",
     "unit_day",
-    "n_generations_tcr"
+    "n_generations_tcr",
+    "kexternalization_mhc"
   )
 
   population <- list(
@@ -177,8 +178,8 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     ec50_apc_maturation <- fixed(1); label("Cytokine concentration for half-maximal APC maturation (Chen 2014, PMID:... (nM)")  # Table S4 (c50 = 1e-09 molarity)
     damps <- fixed(1.34e-05); label("Concentration of cytokines released per dying cancer cell (Milo 2013, PMID:... (nmol/cell)")  # Table S4 (DAMPs = 1.34e-14 mole/cell)
     n_sites_apc <- fixed(10); label("Maxium number of T Cells an APC can interact with (De Boer and Perelson... (unitless)")  # Table S4 (n_sites_APC = 10 dimensionless)
-    kin <- fixed(14.4); label("Rate of MHC internalization (Chen 2014, PMID: 25184733) (1/day)")  # Table S4 (kin = 14.4 1/day)
-    kout <- fixed(28.8); label("Rate of MHC externalization (Chen 2014, PMID: 25184733) (1/day)")  # Table S4 (kout = 28.8 1/day)
+    kint_mhc <- fixed(14.4); label("Rate of MHC internalization (Chen 2014, PMID: 25184733) (1/day)")  # Table S4 (kin = 14.4 1/day)
+    kexternalization_mhc <- fixed(28.8); label("Rate of MHC externalization (Chen 2014, PMID: 25184733) (1/day)")  # Table S4 (kout = 28.8 1/day)
 
     # ---- Antigen processing / MHC presentation (P0 self-antigen) ----
     k_p0_up <- fixed(14.4); label("Rate of antigen uptake by APCs (Chen 2014, PMID: 25184733) (1/day/cell)")  # Table S4 (k_P0_up = 14.4 1/day/cell)
@@ -552,7 +553,7 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     v68 <- (k_mapc_death*x_V_LN_mAPC)   # R68 mAPC death in the lymph node
     v69 <- (kdeg_cytokine*(c0-x_V_T_c))   # R69 Baseline cytokine secretion/degradation
     v70 <- (R_Tcell*damps)   # R70 Cytokine release in response to the tumour
-    v71 <- (((kout*x_A_e_M1)*m_A_e)-((kin*x_A_s_M1)*m_A_s))   # R71 MHC translocation
+    v71 <- (((kexternalization_mhc*x_A_e_M1)*m_A_e)-((kint_mhc*x_A_s_M1)*m_A_s))   # R71 MHC translocation
     v72 <- (n_t0_clones*(((((((((p0_c1*(a_k_C1_death+a_k_C1_therapy))*x_V_T_C1)+((((((((p0_c1*k_c_t1)*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*(1-H_TGF_CTL))*(1-H_PD1_C1)))+(((((((p0_c1*k_c_btcell)*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*H_CEA_C1_T1))+((((((((p0_c1*k_c_btreg)*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*H_CEA_C1_T0)*(1-H_MDSC_C1)))+((p0_c2*(a_k_C2_death+a_k_C2_therapy))*x_V_T_C2))+((((((((p0_c2*k_c_t1)*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*(1-H_TGF_CTL))*(1-H_PD1_C1)))+(((((((p0_c2*k_c_btcell)*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*H_CEA_C1_T1))+((((((((p0_c2*k_c_btreg)*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*H_CEA_C1_T0)*(1-H_MDSC_C1))))   # R72 Antigen deposition from dying cancer cells
     v73 <- ((k_xp0_deg*x_V_T_P0)*vol_V_T)   # R73 Free antigen degradation
     v74 <- (((k_p0_up*x_V_T_APC)*x_V_T_P0)*vol_V_T)   # R74 Antigen uptake by mature antigen presenting cells
@@ -562,8 +563,8 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     v78 <- (((k_p0_on*x_V_e_p0)*x_A_e_M1)*m_A_e)   # R78 Antigen-MHC binding in endosome
     v79 <- (((k_p0_d1*k_p0_on)*x_A_e_M1p0)*m_A_e)   # R79 Antigen-MHC unbinding in endosome
     v80 <- (((k_p0_d1*k_p0_on)*x_A_s_M1p0)*m_A_s)   # R80 Antigen-MHC unbinding on APC surface
-    v81 <- ((kout*x_A_e_M1p0)*m_A_e)   # R81 Antigen-MHC translocation
-    v81b <- ((kout*x_A_e_M1p1)*m_A_e)   # R81b Antigen-MHC translocation (P1 mirror of R81; omitted from 
+    v81 <- ((kexternalization_mhc*x_A_e_M1p0)*m_A_e)   # R81 Antigen-MHC translocation
+    v81b <- ((kexternalization_mhc*x_A_e_M1p1)*m_A_e)   # R81b Antigen-MHC translocation (P1 mirror of R81; omitted from 
     v82 <- (n_t1_clones*(((((((((p1_c1*(a_k_C1_death+a_k_C1_therapy))*x_V_T_C1)+((((((((p1_c1*k_c_t1)*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*(1-H_TGF_CTL))*(1-H_PD1_C1)))+(((((((p1_c1*k_c_btcell)*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*H_CEA_C1_T1))+((((((((p1_c1*k_c_btreg)*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*H_CEA_C1_T0)*(1-H_MDSC_C1)))+((p1_c2*(a_k_C2_death+a_k_C2_therapy))*x_V_T_C2))+((((((((p1_c2*k_c_t1)*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*(1-H_TGF_CTL))*(1-H_PD1_C1)))+(((((((p1_c2*k_c_btcell)*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*H_CEA_C1_T1))+((((((((p1_c2*k_c_btreg)*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*H_CEA_C1_T0)*(1-H_MDSC_C1))))   # R82 Antigen deposition from dying cancer cells
     v83 <- ((k_xp1_deg*x_V_T_P1)*vol_V_T)   # R83 Free antigen degradation
     v84 <- (((k_p1_up*x_V_T_APC)*x_V_T_P1)*vol_V_T)   # R84 Antigen uptake by mature antigen presenting cells

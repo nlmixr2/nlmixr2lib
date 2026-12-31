@@ -103,7 +103,7 @@ and `dead_cells` are cell counts (`cells`).
 
 | State / ODE | Units | RHS flux units | Source equation |
 |-------------|-------|----------------|-----------------|
-| `mcl1` | `nM` | `nM/h` (`k_mcl1`, `k0_mcl1` in `nM/h`; `kf*[X]*[Y]` in `1/(nM*h)*nM^2 = nM/h`; `kr*[XY]`, `d*[X]` in `1/h*nM`) | S1 Text Eq. (A.18) |
+| `mcl1` | `nM` | `nM/h` (`k_mcl1`, `ksyn_mcl1_basal` in `nM/h`; `kf*[X]*[Y]` in `1/(nM*h)*nM^2 = nM/h`; `kr*[XY]`, `d*[X]` in `1/h*nM`) | S1 Text Eq. (A.18) |
 | `bcl2` | `nM` | `nM/h` (includes venetoclax binding `-kf_ven_bcl2*bcl2*ven_int + kr_ven_bcl2*bcl2_ven`) | S1 Text Eq. (A.19) |
 | `bim` | `nM` | `nM/h` (c-Myc dual inhibition/activation + Chop activation + complex turnover) | S1 Text Eq. (A.20) |
 | `bax` | `nM` | `nM/h` (includes venetoclax off-target inhibition `1/(1 + (ven_tot_norm/K13)^n13)`) | S1 Text Eq. (A.21) |
@@ -154,18 +154,18 @@ and (3) exact Eq. (B.1) derived production rates.
 th <- setNames(mod$iniDf$est, mod$iniDf$name)
 
 # 1. Verify S1 Text Eq. (B.1) TF-dependent maximal production rates (nM/min)
-k_mcl1_min <- (th["d_mcl1"] * th["mcl1_0"] - th["k0_mcl1"]) *
+k_mcl1_min <- (th["kdeg_mcl1"] * th["mcl1_0"] - th["ksyn_mcl1_basal"]) *
   (1 + th["khalf_myc_mcl1"]^th["hill_cmyc_mcl1"]) * (1 + 1 / th["khalf_chop_mcl1"]^th["hill_chop_mcl1"]) / 60
-k_bcl2_min <- (th["d_bcl2"] * th["bcl2_0"] - th["k0_bcl2"]) *
+k_bcl2_min <- (th["kdeg_bcl2"] * th["bcl2_0"] - th["ksyn_bcl2_basal"]) *
   (1 + 1 / th["khalf_myc_bcl2_inhibition"]^th["hill_cmyc_bcl2_inhibition"]) * (1 + 1 / th["khalf_chop_bcl2"]^th["hill_chop_bcl2"]) * (1 + th["khalf_myc_bcl2"]^th["hill_cmyc_bcl2"]) / 60
-k_bim_min <- (th["d_bim"] * th["bim_0"] - th["k0_bim"]) / (
+k_bim_min <- (th["kdeg_bim"] * th["bim_0"] - th["ksyn_bim_basal"]) / (
   (1 - 1 / (th["khalf_myc_bim"]^th["hill_cmyc_bim"] + 1)) * (1 / (th["khalf_chop_bim"]^th["hill_chop_bim"] + 1)) /
     (1 + (1 / th["khalf_myc_bim_inhibition"])^th["hill_cmyc_bim_inhibition"]) + 1 / (th["khalf_myc_bim"]^th["hill_cmyc_bim"] + 1)
 ) / 60
-k_bax_min <- (th["d_bax"] * th["bax_0"] - th["k0_bax"]) *
+k_bax_min <- (th["kdeg_bax"] * th["bax_0"] - th["ksyn_bax_basal"]) *
   (1 + 1 / th["khalf_chop_bax"]^th["hill_chop_bax"] + 1 / th["khalf_myc_bax"]^th["hill_cmyc_bax"] + 1 / (th["khalf_chop_bax"]^th["hill_chop_bax"] * th["khalf_myc_bax"]^th["hill_cmyc_bax"])) /
   (1 / th["khalf_chop_bax"]^th["hill_chop_bax"] + 1 / th["khalf_myc_bax"]^th["hill_cmyc_bax"] + 1 / (th["khalf_chop_bax"]^th["hill_chop_bax"] * th["khalf_myc_bax"]^th["hill_cmyc_bax"])) / 60
-k_bak_min <- (th["d_bak"] * th["bak_0"] - th["k0_bak"]) *
+k_bak_min <- (th["kdeg_bak"] * th["bak_0"] - th["ksyn_bak_basal"]) *
   (1 + 1 / th["khalf_chop_bak"]^th["hill_chop_bak"] + 1 / th["khalf_myc_bak"]^th["hill_cmyc_bak"] + 1 / (th["khalf_chop_bak"]^th["hill_chop_bak"] * th["khalf_myc_bak"]^th["hill_cmyc_bak"])) /
   (1 / th["khalf_chop_bak"]^th["hill_chop_bak"] + 1 / th["khalf_myc_bak"]^th["hill_cmyc_bak"] + 1 / (th["khalf_chop_bak"]^th["hill_chop_bak"] * th["khalf_myc_bak"]^th["hill_cmyc_bak"])) / 60
 
@@ -689,13 +689,13 @@ print(p7d)
    are printed as `-k_{-2} [Bcl-2:Bim]` (`kr_bcl2_bim = 0.504 /h`) and
    `-k_{-4} [Bim:Bak]` (`kr_bak_bim = 0.9252 /h`), and the authors'
    untreated equilibration script (`integratingfunction_equilibrium_no_feedback.m`)
-   uses `kr_bcl2_bim` and `kr_bak_bim`. However, all four treatment
+   uses `koff_bcl2_bim` and `koff_bak_bim`. However, all four treatment
    integrating functions in the authors' repository
    (`integratingfunction_ABT199_no_feedback.m`,
    `integratingfunction_Tedizolid_no_feedback.m`,
    `integratingfunction_combination_ABT_Ted_no_feedback.m`,
-   `integratingfunction_mcl1_inhibitor.m`) use `kf_bcl2_bim` (`0.108`) and
-   `kf_bak_bim` (`0.009252`) in those two dissociation terms. Because the
+   `integratingfunction_mcl1_inhibitor.m`) use `kon_bcl2_bim` (`0.108`) and
+   `kon_bak_bim` (`0.009252`) in those two dissociation terms. Because the
    published fits and figures were generated with those treatment files,
    the packaged model retains the authors' deposited treatment equations
    verbatim. To quantify the impact, the chunk below compares Day-5

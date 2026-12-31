@@ -91,7 +91,7 @@ Bartelink_2017_tuberculosis_mouse <- function() {
     label("Natural bacterial death rate constant Kd (1/day)") # Methods Eq. 3-5: Kd = Kg - Knet = 0.78 - 0.65
     lbmax <- log(10^7.91)
     label("Maximum (carrying-capacity) bacterial burden Bmax (CFU)") # S1b Bmax = 7.91 log10 CFU [RSE 1%]
-    linoc <- log(10^3.78)
+    linoculum <- log(10^3.78)
     label("Baseline bacterial burden at inoculation (CFU)") # S1b Baseline = 3.78 log10 CFU
 
     # Time-varying adaptive-immune killing (untreated animals), Eq. 2 left term:
@@ -107,7 +107,7 @@ Bartelink_2017_tuberculosis_mouse <- function() {
     # Supplement Table S1c reports CV%: Baseline 65%, Bmax 172%, correlation
     # 74%. Encoded as log-normal variances omega^2 = ln(1 + CV^2):
     # ln(1+0.65^2)=0.3524, ln(1+1.72^2)=1.376, covariance 0.74*0.593*1.173=0.515.
-    etalinoc + etalbmax ~ c(0.3524, 0.515, 1.376) # S1c Baseline 65% CV, Bmax 172% CV, correlation 74%
+    etalinoculum + etalbmax ~ c(0.3524, 0.515, 1.376) # S1c Baseline 65% CV, Bmax 172% CV, correlation 74%
 
     # Residual error on the log10 CFU observation. Supplement Table S1c reports a
     # split residual: shared error 41% and replicate-specific error 77% (CV on
@@ -127,7 +127,7 @@ Bartelink_2017_tuberculosis_mouse <- function() {
     # viable bacterial count in CFU (not log CFU); the growth term alone carries
     # the (1 - B/Bmax) capacity limit, as in Bartelink 2017 Eq. 1-3.
     d/dt(bacteria) <- kgrow * (1 - bacteria / bmax) * bacteria - (kdeath + kimmune) * bacteria
-    bacteria(0) <- exp(linoc + etalinoc)
+    bacteria(0) <- exp(linoculum + etalinoculum)
 
     # 1-CFU floor keeps log10 finite if the burden is driven below 1 CFU (the
     # paper's cure boundary is CFU < 1).

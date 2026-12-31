@@ -122,7 +122,7 @@ Zhou_2024_cetuximab_invitro <- function() {
   )
 
   ini({
-    lp <- fixed(log(0.4))
+    lkgrow <- fixed(log(0.4))
     label("Cell growth rate g, both subpopulations (1/day)") # Table 1 'g' = 0.4, 'Calculated from cell proliferation data'; fixed in the deposited Monolix model
     lkmut <- log(0.347)
     label("Sensitive-to-resistant switching rate mu_SR while ADCC is on (1/day)") # Table 1 'mu_SR' = 0.347 (RSE 944%)
@@ -146,7 +146,7 @@ Zhou_2024_cetuximab_invitro <- function() {
     label("Proportional residual error on ADCC viability (fraction)") # deposited model_estimation/test1/populationParameters.txt 'b' = 0.1516 (not printed in the paper)
   })
   model({
-    p <- exp(lp)
+    kgrow <- exp(lkgrow)
     kmut <- exp(lkmut)
     k_resistant_sensitive <- exp(lk_resistant_sensitive)
     kkill_sens <- exp(lkkill_sens)
@@ -164,17 +164,17 @@ Zhou_2024_cetuximab_invitro <- function() {
     resistant_cells(0) <- (1 - FRACTION_SENSITIVE_BASE) * rbase
 
     # Equations 3-4 while TRT_PHASE = 1, Equations 5-6 while TRT_PHASE = 0
-    d/dt(sensitive_cells) <- p * sensitive_cells -
+    d/dt(sensitive_cells) <- kgrow * sensitive_cells -
       TRT_PHASE * (kmut + kkill_sens * exp(-kdecay * tchal)) * sensitive_cells +
       (1 - TRT_PHASE) * k_resistant_sensitive * resistant_cells
-    d/dt(resistant_cells) <- p * resistant_cells +
+    d/dt(resistant_cells) <- kgrow * resistant_cells +
       TRT_PHASE * (kmut * sensitive_cells - kkill_resist * exp(-kdecay_resistant_kill_exposure * tres) * exp(-kdecay * tchal) * resistant_cells) -
       (1 - TRT_PHASE) * k_resistant_sensitive * resistant_cells
 
     cells_total <- sensitive_cells + resistant_cells
     # ADCC viability relative to an untreated control growing at p
     # (deposited SRcell: V = 100*(S+R)/(N*exp(g*t)))
-    viability <- 100 * cells_total / (rbase * exp(p * t))
+    viability <- 100 * cells_total / (rbase * exp(kgrow * t))
     viability ~ prop(propSd)
   })
 }

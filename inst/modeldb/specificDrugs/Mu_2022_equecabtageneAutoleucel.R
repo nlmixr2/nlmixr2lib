@@ -79,7 +79,7 @@ Mu_2022_equecabtageneAutoleucel <- function() {
     # which carries the Table 2 values at full precision.
     lfoldx <- log(5460.4)
     label("Fold expansion of transgene from time 0 to Tmax, foldx (unitless)") # Control stream THETA(1) = 5460.4; Table 2 'foldx' = 5,460
-    lfb <- log(0.117207)
+    lf_peak_persistent <- log(0.117207)
     label("Fraction of the transgene at Tmax contracting at the slow rate beta, fb (unitless)") # Control stream THETA(2) = 0.117207; Table 2 'fb' = 0.1172
     lalpha <- log(0.109265)
     label("Rapid (effector) contraction rate constant, alpha (1/day)") # Control stream THETA(3) = 0.109265; Table 2 'Alpha' = 0.1093 1/day
@@ -96,7 +96,7 @@ Mu_2022_equecabtageneAutoleucel <- function() {
     # $OMEGA carries the final variances; Table 2's random-effect column
     # is 100*sqrt(omega^2) (e.g. 100*sqrt(4.64825) = 215.6).
     etalfoldx ~ 4.64825 # Control stream $OMEGA PPV_foldx = 4.64825; Table 2 random effect 'foldx' = 215.6
-    etalfb ~ 2.37135 # Control stream $OMEGA PPV_fb = 2.37135; Table 2 random effect 'fb' = 154
+    etalf_peak_persistent ~ 2.37135 # Control stream $OMEGA PPV_fb = 2.37135; Table 2 random effect 'fb' = 154
     etalalpha ~ 0.540133 # Control stream $OMEGA PPV_alpha = 0.540133; Table 2 random effect 'Alpha' = 73.49
     etalbeta ~ 1.1511 # Control stream $OMEGA PPV_beta = 1.1511; Table 2 random effect 'Beta' = 107.3
     etalcmax ~ 0.353954 # Control stream $OMEGA PPV_Cmax = 0.353954; Table 2 random effect 'Cmax' = 59.49
@@ -112,7 +112,7 @@ Mu_2022_equecabtageneAutoleucel <- function() {
   model({
     # Individual parameters (control stream $PRED)
     foldx <- exp(lfoldx + etalfoldx)
-    fb <- exp(lfb + etalfb)
+    f_peak_persistent <- exp(lf_peak_persistent + etalf_peak_persistent)
     alpha <- exp(lalpha + etalalpha)
     beta <- exp(lbeta + etalbeta)
     cmax <- exp(lcmax + etalcmax) * cov_emd_cmax^DIS_EMD
@@ -130,14 +130,14 @@ Mu_2022_equecabtageneAutoleucel <- function() {
       effector <- Cc
       memory <- 0
     } else {
-      Cc <- cmax * (1 - fb) * exp(-alpha * (t - tpeak_expansion)) +
-        cmax * fb * exp(-beta * (t - tpeak_expansion))
+      Cc <- cmax * (1 - f_peak_persistent) * exp(-alpha * (t - tpeak_expansion)) +
+        cmax * f_peak_persistent * exp(-beta * (t - tpeak_expansion))
       # Effector / memory split (Methods 'Calculation of effector and memory
       # CT103A'): the effector pool decays at alpha from Cmax and feeds the
       # memory pool at fb*(alpha - beta)*effector, which decays at beta.
       # Their sum equals Cc.
       effector <- cmax * exp(-alpha * (t - tpeak_expansion))
-      memory <- cmax * fb * (exp(-beta * (t - tpeak_expansion)) - exp(-alpha * (t - tpeak_expansion)))
+      memory <- cmax * f_peak_persistent * (exp(-beta * (t - tpeak_expansion)) - exp(-alpha * (t - tpeak_expansion)))
     }
 
     Cc ~ add(addSd) + prop(propSd)

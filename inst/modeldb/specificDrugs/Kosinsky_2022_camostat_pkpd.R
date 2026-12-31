@@ -120,7 +120,7 @@ Kosinsky_2022_camostat_pkpd <- function() {
     label("TMPRSS2 activity recovery rate kdis from covalent complex (1/h)") # Table 2 kdis = 0.049 (fixed; 14 h complex half-life)
     kdeg <- fixed(0.0575)
     label("TMPRSS2 degradation rate kdeg (1/h)") # Methods kdeg = log(2)/12 h = 0.0575 (assumed 12 h enzyme half-life)
-    lki50 <- fixed(log(0.047))
+    lec50_tmprss2_activity <- fixed(log(0.047))
     label("TMPRSS2 activity at half-maximal viral entry ki50 (fraction)") # Table 2 Ksp = 0.047 (RSE 42.4%)
     hill <- fixed(0.59)
     label("Hill coefficient of viral entry vs TMPRSS2 activity (unitless)") # Table 2 h = 0.59 (RSE 16.6%)
@@ -143,7 +143,7 @@ Kosinsky_2022_camostat_pkpd <- function() {
 
     # PD constants.
     ki_inact_tmprss2 <- exp(lki_inact_tmprss2)
-    ksp <- exp(lki50)
+    ksp <- exp(lec50_tmprss2_activity)
 
     # 4. PK ODE system (Equation 1). FOY-251 amount in nmol.
     d/dt(depot) <- -ka * depot

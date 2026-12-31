@@ -134,7 +134,7 @@ Ji_2025_TDI01 <- function() {
 
     # Hepato-enteral (enterohepatic) circulation rate constants. Both were
     # held FIX by the authors, so both carry fixed().
-    lkbm  <- fixed(log(0.023)); label("Central -> gallbladder biliary transfer rate constant k2G/F (1/h)")            # Table 1 k2G/F = 0.023 (FIX)
+    lk_central_gallbladder  <- fixed(log(0.023)); label("Central -> gallbladder biliary transfer rate constant k2G/F (1/h)")            # Table 1 k2G/F = 0.023 (FIX)
     lkehc <- fixed(log(2));     label("Gallbladder -> depot release rate constant kG1/F; open only while FLAG = 1 (1/h)") # Table 1 kG1/F = 2 (FIX)
 
     # FLAG time switch bounds. Results: "the starting and ending time of
@@ -167,7 +167,7 @@ Ji_2025_TDI01 <- function() {
     cl   <- exp(lcl + etalcl)
     vc   <- exp(lvc + etalvc)
     ka   <- exp(lka + etalka)
-    kbm  <- exp(lkbm)
+    k_central_gallbladder  <- exp(lk_central_gallbladder)
     kehc <- exp(lkehc)
     t_ehc  <- exp(lt_ehc)
     dur_ehc  <- exp(ldur_ehc)
@@ -190,8 +190,8 @@ Ji_2025_TDI01 <- function() {
     # ODE system, Ji 2025 Equations 3-5 (see the compartment-indexing note
     # above for the mapping of the source's A / A(1) / A(2) onto these states).
     d/dt(depot)       <- -ka * depot + flag * kehc * gallbladder
-    d/dt(central)     <-  ka * depot - kel * central - kbm * central
-    d/dt(gallbladder) <-  kbm * central - flag * kehc * gallbladder
+    d/dt(central)     <-  ka * depot - kel * central - k_central_gallbladder * central
+    d/dt(gallbladder) <-  k_central_gallbladder * central - flag * kehc * gallbladder
 
     # TDI01 plasma concentration. `central` is in mg (dose units) and vc is in
     # L, so central/vc is mg/L; 1 mg/L = 1,000 ng/mL, hence the factor 1000 to

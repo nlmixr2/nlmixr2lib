@@ -59,7 +59,7 @@ reviewer use.
 | MTP growth | `lk_fbugs_nbugs`      | log(8.97e-7) FIX | 1/day | Clewe 2018 Table 1 footnote b |
 | MTP growth | `lk_sbugs_nbugs`      | log(0.186) FIX   | 1/day | Clewe 2018 Table 1 footnote b |
 | MTP growth | `lk_sbugs_fbugs`      | log(0.0145) FIX  | 1/day | Clewe 2018 Table 1 footnote b |
-| MTP growth | `lkns`      | log(1.23e-3) FIX | 1/day | Clewe 2018 Table 1 footnote b |
+| MTP growth | `lk_nbugs_sbugs`      | log(1.23e-3) FIX | 1/day | Clewe 2018 Table 1 footnote b |
 | MTP init   | `lrbase_fbugs`       | log(209000)    | CFU/mL | Clewe 2018 Table 1 (RSE 17%) |
 | MTP init   | `lrbase_sbugs`       | log(324000)    | CFU/mL | Clewe 2018 Table 1 (RSE 12%) |
 | RIF mono   | `lemax_fg_rif` | log(1) FIX   | 1/day  | Clewe 2018 Table 1 (Emax fixed at 1) |

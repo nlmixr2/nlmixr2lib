@@ -185,7 +185,7 @@ Taubert_2018_finafloxacin <- function() {
     # ------------------------------------------------------------------------
     lfdepot   <- log(0.75) ;     label("Oral bioavailability F (unitless)")
     # Paper Table 3 oral: F = 0.75 (IIV 33%, IOV 32%)
-    logitffo <- logit(0.77) ;   label("Logit fraction of oral dose entering first-order arm; f1st (unitless)")
+    logitf_first_order <- logit(0.77) ;   label("Logit fraction of oral dose entering first-order arm; f1st (unitless)")
     # Paper Table 3 oral: f1st = 0.77 (IIV 39%, IOV 36%)
     lka       <- log(6.61) ;     label("First-order oral absorption rate constant Ka (1/h)")
     # Paper Table 3 oral: Ka = 6.61 1/h (IIV 33%, IOV 168%)
@@ -227,7 +227,7 @@ Taubert_2018_finafloxacin <- function() {
 
     # Oral absorption IIVs (sequential fit on Trial I oral data)
     etalfdepot    ~ log(1 + 0.33 ^ 2)    # paper Table 3 oral: F IIV = 33%
-    etalogitffo  ~ log(1 + 0.39 ^ 2)    # paper Table 3 oral: f1st IIV = 39%
+    etalogitf_first_order  ~ log(1 + 0.39 ^ 2)    # paper Table 3 oral: f1st IIV = 39%
     etalka        ~ log(1 + 0.33 ^ 2)    # paper Table 3 oral: Ka IIV = 33%
     etaltlag     ~ log(1 + 0.30 ^ 2)    # paper Table 3 oral: LAG1 IIV = 30%
     etald1        ~ log(1 + 0.31 ^ 2)    # paper Table 3 oral: D0 IIV = 31%
@@ -274,7 +274,7 @@ Taubert_2018_finafloxacin <- function() {
 
     # Oral absorption (individual)
     fdepot <- exp(lfdepot + etalfdepot)
-    f1st   <- expit(logitffo + etalogitffo)
+    f1st   <- expit(logitf_first_order + etalogitf_first_order)
     ka     <- exp(lka + etalka)
     tlag  <- exp(ltlag + etaltlag)
     d1     <- exp(ld1 + etald1)

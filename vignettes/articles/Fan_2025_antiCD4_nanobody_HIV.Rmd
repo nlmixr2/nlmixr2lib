@@ -162,7 +162,7 @@ table below collects them.
 | `lvc` | 0.73 mL | 0.54 mL | Table 1, row `V 3 (mL)` |
 | `lq` | not applicable | 1.86 mL/h | Table 1, row `Q (mL/h)` |
 | `lvp` | not applicable | 0.12 mL | Table 1, row `V 4 (mL)` |
-| `lkm` | 0.14 ug/mL | 12.73 ug/mL | Table 1, row `K M (ug/mL)` |
+| `lkd` | 0.14 ug/mL | 12.73 ug/mL | Table 1, row `K M (ug/mL)` |
 | `lrbase_target_total` | 174.7 ug/mL | 11.73 ug/mL | Table 1, row `RTOT 0 (ug/mL)` |
 | `lkint` (= `kdeg`) | 0.0027 /h | 0.0036 /h | Table 1, row `k int (1/h)`; equality with `kdeg` from the text after eq 5 |
 | `ksyn` | derived | derived | `kdeg * RTOT0`, implied by the eq 4 initial condition `A4(0) = RTOT0` |
@@ -198,9 +198,9 @@ ev  <- evt(0, 400, "depot_ip", seq(0, 240, by = 0.5))
 chk <- solveIt(zNb, ev)
 
 rtot0 <- 174.7
-km    <- 0.14
+kd    <- 0.14
 maxReceptorDrift <- max(abs(chk$target_total - rtot0))
-bound     <- chk$target_total * chk$Cc / (km + chk$Cc)
+bound     <- chk$target_total * chk$Cc / (kd + chk$Cc)
 ctotModel <- chk$central / 0.73   # vc, Table 1 Nb457 row "V 3 (mL)"
 maxMassBalanceError <- max(abs(ctotModel - (chk$Cc + bound)) / pmax(ctotModel, 1e-12))
 

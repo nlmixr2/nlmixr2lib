@@ -99,6 +99,8 @@ Kawuma_2023_tenofovir <- function() {
     notes = "Pharmacokinetic substudy nested within the ADVANCE trial (NCT03122262), an open-label phase III randomized noninferiority trial. Rich sampling predose and at 1, 2, 4, 6, 8 and 24 h postdose. Baseline demographics are in Kawuma 2023 Table 1. None of the 279 samples was below the 0.0005 mg/L limit of quantification."
   )
 
+  paper_specific_parameters <- c("logitf_taf_fast")
+
   ini({
     # =========================================================================
     # Tenofovir disposition -- shared by both prodrugs. Kawuma 2023 Table 2,
@@ -140,7 +142,7 @@ Kawuma_2023_tenofovir <- function() {
     # =========================================================================
     lfdepot_taf <- log(0.822)
     label("Bioavailability of tenofovir given as TAF, relative to TDF (fraction)")  # Table 2: F_TAF 0.822 (0.723-0.939); Results: "relative bioavailability of tenofovir when given as TAF, was estimated to be 82.2% (95% CI, 72.3-93.9)"
-    logitffo <- log(0.324 / (1 - 0.324))
+    logitf_taf_fast <- log(0.324 / (1 - 0.324))
     label("Logit of the fraction of the bioavailable TAF dose entering the fast (first-order) pathway (fraction)")  # Table 2: Frac_TAF-Fast 32.4% (27.0-37.7)
     lka_taf_fast <- log(1.45)
     label("First-order rate constant for the fast TAF pathway (1/h)")  # Table 2: Ka_TAF 1.45 (0.924-2.60) 1/h
@@ -220,7 +222,7 @@ Kawuma_2023_tenofovir <- function() {
 
     fdepot_tdf <- exp(lfdepot_tdf + iov_fdepot_tdf)
     fdepot_taf <- exp(lfdepot_taf)
-    ffo <- expit(logitffo)
+    f_taf_fast <- expit(logitf_taf_fast)
 
     # ---- 4. Micro-constants -------------------------------------------------
     kel <- cl / vc
@@ -250,8 +252,8 @@ Kawuma_2023_tenofovir <- function() {
     # amounts (Methods: 300 mg TDF provides 136 mg tenofovir; 25 mg TAF
     # provides 15 mg tenofovir).
     f(depot) <- fdepot_tdf
-    f(depot2) <- fdepot_taf * ffo
-    f(depot3) <- fdepot_taf * (1 - ffo)
+    f(depot2) <- fdepot_taf * f_taf_fast
+    f(depot3) <- fdepot_taf * (1 - f_taf_fast)
 
     # ---- 7. Observation and residual error ----------------------------------
     Cc <- central / vc

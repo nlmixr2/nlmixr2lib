@@ -69,7 +69,8 @@ Decrane_2023_oxyfluorfen_rat <- function() {
     "loss_srm",
     "f_vd_t4",
     "f_vd_t3",
-    "f_vd_tsh"
+    "f_vd_tsh",
+    "f_conversion_t4_t3"
   )
 
   compartmentData <- list(
@@ -217,7 +218,7 @@ Decrane_2023_oxyfluorfen_rat <- function() {
     # un-fixed(). Footnotes 3, 5, 7 and 8 are literature citations -> fixed().
     # See the vignette Errata for this inference.
     # =====================================================================
-    fr_t4_t3           <- fixed(0.22)      ; label("Fraction of T4 that converts to T3 (unitless)")            # Table 5, fr (footnote 8: Silva and Matthews 1984)
+    f_conversion_t4_t3           <- fixed(0.22)      ; label("Fraction of T4 that converts to T3 (unitless)")            # Table 5, fr (footnote 8: Silva and Matthews 1984)
 
     # Thyroidal synthesis and interconversion
     prod_t4_coef       <- 3.68e-4          ; label("Thyroidal T4 zero-order production coefficient (mg/h/kg^0.66)")  # Table 5, T4prod rat = 3.68e-4*rat_BW^0.66 (footnote 1: calibrated)
@@ -490,12 +491,12 @@ Decrane_2023_oxyfluorfen_rat <- function() {
 
     # dAT4thy/dt = prodT4*Inhib*stim - metT4thy*AT4thy*fr - fT4srm*AT4thy
     d/dt(t4_thyroid) <- prod_t4 * inhib * stim -
-                        met_t4thy * t4_thyroid * fr_t4_t3 -
+                        met_t4thy * t4_thyroid * f_conversion_t4_t3 -
                         f_t4srm * t4_thyroid
 
     # dAT3thy/dt = prodT3*Inhib + metT4thy*AT4thy*fr - metT3thy*AT3thy - fT3srm*AT3thy
     d/dt(t3_thyroid) <- prod_t3 * inhib +
-                        met_t4thy * t4_thyroid * fr_t4_t3 -
+                        met_t4thy * t4_thyroid * f_conversion_t4_t3 -
                         met_t3thy * t3_thyroid -
                         f_t3srm * t3_thyroid
 
@@ -504,12 +505,12 @@ Decrane_2023_oxyfluorfen_rat <- function() {
 
     # dAT4srm/dt = fT4srm*AT4thy - metT4srm*AT4srm*fr - losssrm*AT4srm
     d/dt(t4_serum) <- f_t4srm * t4_thyroid -
-                      met_t4srm * t4_serum * fr_t4_t3 -
+                      met_t4srm * t4_serum * f_conversion_t4_t3 -
                       loss_srm * t4_serum
 
     # dAT3srm/dt = fT3srm*AT3thy + metT4srm*AT4srm*fr - metT3srm*AT3srm
     d/dt(t3_serum) <- f_t3srm * t3_thyroid +
-                      met_t4srm * t4_serum * fr_t4_t3 -
+                      met_t4srm * t4_serum * f_conversion_t4_t3 -
                       met_t3srm * t3_serum
 
     # -------------------------------------------------------------------

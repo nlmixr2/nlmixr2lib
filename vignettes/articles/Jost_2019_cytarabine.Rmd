@@ -43,7 +43,7 @@ Every parameter in `ini()` carries an in-file trailing comment pointing to its s
 | `lvc` (fixed) | `log(37.6571)` L | Table 2 (*Ours*): `Vc = 37.6571 L` (RSE 21.30%) |
 | `lq` (fixed) | `log(4.1761 * 24)` L/day | Table 2 (*Ours*): `Q = 4.1761 L/h` (`k12 = 0.1109 1/h`, RSE 67.64%) |
 | `lvp` (fixed) | `log(7.7825)` L | Table 2 (*Ours*): `Vp = 7.7825 L` (`k21 = 0.5366 1/h`, RSE 69.50%) |
-| `lkout` (fixed) | `log(2.3765)` 1/day | S3 Table: `Death rate k_ma = 2.3765 1/day` |
+| `lkdeath_circ` (fixed) | `log(2.3765)` 1/day | S3 Table: `Death rate k_ma = 2.3765 1/day` |
 | `lrbase` | `log(5.1939)` 10^9/L | S4 Table, M10 (with I1): `B = 5.1939` (RSE 9%) |
 | `lktr` | `log(0.19383)` 1/day | S4 Table, M10 (with I1): `k_tr = 0.19383` (RSE 4%) |
 | `lpow_feedback` | `log(0.46885)` (unitless) | S4 Table, M10 (with I1): `gamma = 0.46885` (RSE 5%) |

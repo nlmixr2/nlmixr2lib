@@ -306,7 +306,7 @@ Schirm_2020_pneumococcus_mouse_qsp <- function() {
     label("Seeding efficacy EffInf, applied CFU to CFU/uL of BAL; dosing f() into pneumo (unitless)")  # Table S2 (set)
     kgrow_pneumococcus <- fixed(2)
     label("Initial bacterial growth rate kP (1/h)")  # Table S2 (fitted)
-    pmax <- fixed(5000)
+    popmax_pneumococcus <- fixed(5000)
     label("Maximal bacterial density Pmax (CFU/uL)")  # Table S2 (set)
     kkill_pneumococcus_neutrophil <- fixed(2.45e-5)
     label("Bacterial clearance by neutrophils kP_N (not stated)")  # Table S2 (fitted)
@@ -511,7 +511,7 @@ Schirm_2020_pneumococcus_mouse_qsp <- function() {
     # minus barrier migration to blood, minus the antibiotic effect.
     # Infection enters here as a bolus dose (f = effinf).
     # ================================================================
-    d/dt(pneumo) <- kgrow_pneumococcus * pneumo * (1 - pneumo / pmax) -
+    d/dt(pneumo) <- kgrow_pneumococcus * pneumo * (1 - pneumo / popmax_pneumococcus) -
       (kp_am * rbase_macrophage_alveolar + kkill_pneumococcus_neutrophil * neut + kp_im * im) * pneumo / (km_immune_killing + pneumo) -
       kcfub_p * pneumo * epi_a - abx_eff * pneumo
 

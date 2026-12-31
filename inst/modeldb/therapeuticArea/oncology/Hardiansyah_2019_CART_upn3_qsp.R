@@ -149,9 +149,9 @@ Hardiansyah_2019_CART_upn3_qsp <- function() {
     label("Memory CART death rate constant in peripheral blood (1/day)") # Table S1, d_CARTM = 4.08e-1 1/d
     lk_cartm_carte <- fixed(log(1))
     label("Activation rate constant, memory CART to effector CART (1/day)") # Table S1, a_M = 1 1/d
-    lkin <- fixed(log(76.78))
+    lkin_tissue <- fixed(log(76.78))
     label("CART distribution rate constant, peripheral blood to tissue (1/day)") # Table S1, k_in = 76.78 1/d
-    lkout <- fixed(log(1.84))
+    lkout_tissue <- fixed(log(1.84))
     label("CART distribution rate constant, tissue to peripheral blood (1/day)") # Table S1, k_out = 1.84 1/d
     lkm_b_cell_saturation <- fixed(log(1e5))
     label("Half-saturation constant of the B-cell saturation function f(B) (1e9 cells)") # Table S1, h = 1e5; see Errata on the printed 'Cells/ml' unit
@@ -208,8 +208,8 @@ Hardiansyah_2019_CART_upn3_qsp <- function() {
     rm_ <- exp(lkgrow_cartm)
     dcartm <- exp(ldcartm)
     k_cartm_carte <- exp(lk_cartm_carte)
-    kin <- exp(lkin)
-    kout <- exp(lkout)
+    kin_tissue <- exp(lkin_tissue)
+    kout_tissue <- exp(lkout_tissue)
     km_b_cell_saturation <- exp(lkm_b_cell_saturation)
     kgrow_cll <- exp(lkgrow_cll)
     kdeath_cll <- exp(lkdeath_cll)
@@ -246,10 +246,10 @@ Hardiansyah_2019_CART_upn3_qsp <- function() {
     # Eq. 5: activated (effector) CART in peripheral blood. The infusion
     # term D_inj is supplied as a dose record on this compartment.
     d/dt(carte_pb) <- kgrow_carte * carte_pb * b_pb - dcarte * carte_pb -
-      kin * carte_pb + kout * carte_t -
+      kin_tissue * carte_pb + kout_tissue * carte_t -
       k_carte_cartm * carte_pb * (1 - fb) + k_cartm_carte * cartm_pb * fb
     # Eq. 6: activated CART in tissue.
-    d/dt(carte_t) <- kin * carte_pb - kout * carte_t
+    d/dt(carte_t) <- kin_tissue * carte_pb - kout_tissue * carte_t
 
     # Eq. 7: memory CART in peripheral blood. The gain term is
     # + a_E * carte_pb * (1 - f(B)), i.e. the exact flux Eq. 5 loses.
@@ -262,10 +262,10 @@ Hardiansyah_2019_CART_upn3_qsp <- function() {
     # non-zero CART Memory curve in Figure 1b. Figure 1a labels this
     # arrow a_E*CARTE_PB*(1-f(B)) and is the arbiter. See Errata.
     d/dt(cartm_pb) <- rm_ * cartm_pb - dcartm * cartm_pb -
-      kin * cartm_pb + kout * cartm_t +
+      kin_tissue * cartm_pb + kout_tissue * cartm_t +
       k_carte_cartm * carte_pb * (1 - fb) - k_cartm_carte * cartm_pb * fb
     # Eq. 8: memory CART in tissue.
-    d/dt(cartm_t) <- kin * cartm_pb - kout * cartm_t
+    d/dt(cartm_t) <- kin_tissue * cartm_pb - kout_tissue * cartm_t
 
     # Eqs. 2-4: pro-inflammatory cytokines. P_endo = d * baseline, per
     # the supplement's definition, so each cytokine starts and returns to

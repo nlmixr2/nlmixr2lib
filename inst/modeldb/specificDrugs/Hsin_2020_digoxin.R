@@ -110,7 +110,7 @@ Hsin_2020_digoxin <- function() {
     ltlag2     <- log(0.0955); label("Lag time for zero-order absorption ALAG2 (h)")                            # Table 3 'ALAG2' = 0.0955 h (bootstrap median 0.0940, 95% CI 0.0781 to 0.105)
     lka        <- log(0.636);  label("First-order absorption rate constant Ka for reference periods (1/h)")     # Table 3 'Ka' = 0.636 1/h (bootstrap median 0.658, 95% CI 0.500 to 1.04)
     ltlag      <- log(2.43);   label("Lag time for first-order absorption ALAG1 (h)")                           # Table 3 'ALAG1' = 2.43 h (bootstrap median 2.42, 95% CI 2.20 to 2.71)
-    lffo       <- log(0.267);  label("Fraction of bioavailable dose absorbed by the first-order route FF1 (fraction)") # Table 3 'FF1' = 0.267 (bootstrap median 0.278, 95% CI 0.217 to 0.343)
+    lf_first_order       <- log(0.267);  label("Fraction of bioavailable dose absorbed by the first-order route FF1 (fraction)") # Table 3 'FF1' = 0.267 (bootstrap median 0.278, 95% CI 0.217 to 0.343)
     lfdepot    <- fixed(log(1)); label("Reference apparent oral bioavailability for Trial II and ABCB1 CGC/CGC (fraction)") # Table 3 structural reference anchor F = 1
 
     # Allometric scaling exponents -- Methods 'Digoxin empirical model' states
@@ -140,7 +140,7 @@ Hsin_2020_digoxin <- function() {
     etaltlag2    ~ log(1 + 0.480^2) # Table 3 'ALAG2' IIV 48.0% CV -> omega^2 = 0.20734
     etalka       ~ log(1 + 0.685^2) # Table 3 'Ka' IIV 68.5% CV -> omega^2 = 0.38473
     etaltlag     ~ log(1 + 0.118^2) # Table 3 'ALAG1' IIV 11.8% CV -> omega^2 = 0.01383
-    etalffo      ~ log(1 + 0.184^2) # Table 3 'FF1' IIV 18.4% CV -> omega^2 = 0.03329
+    etalf_first_order      ~ log(1 + 0.184^2) # Table 3 'FF1' IIV 18.4% CV -> omega^2 = 0.03329
     etalfdepot   ~ log(1 + 0.131^2) # Table 3 'BIO' IIV 13.1% CV -> omega^2 = 0.01702
 
     # Residual error -- Methods 'Digoxin empirical model' states that a
@@ -180,7 +180,7 @@ Hsin_2020_digoxin <- function() {
     tlag2 <- exp(ltlag2 + etaltlag2)
     ka    <- exp(lka + etalka) * (1 + cov_study_nct02743260_test_ka * STUDY_NCT02743260_TEST)
     tlag  <- exp(ltlag + etaltlag)
-    ffo   <- min(exp(lffo + etalffo), 1)
+    f_first_order   <- min(exp(lf_first_order + etalf_first_order), 1)
 
     fdepot <- exp(lfdepot + etalfdepot) *
       (1 + cov_study_nct02515526_fdepot * STUDY_NCT02515526) *
@@ -206,9 +206,9 @@ Hsin_2020_digoxin <- function() {
     #    amt (mg): one bolus into cmt = "depot" (lagged first-order arm,
     #    fraction ffo) and one zero-order infusion into cmt = "central" with
     #    rate = -2 (lagged zero-order arm, fraction 1 - ffo, duration d2).
-    f(depot)      <- fdepot * ffo
+    f(depot)      <- fdepot * f_first_order
     alag(depot)   <- tlag
-    f(central)    <- fdepot * (1 - ffo)
+    f(central)    <- fdepot * (1 - f_first_order)
     dur(central)  <- d2
     alag(central) <- tlag2
 

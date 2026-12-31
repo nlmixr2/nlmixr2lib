@@ -54,7 +54,7 @@ Yamaguchi_2024_ensitrelvir_lowEC50 <- function() {
   # etaltinf, etalp, etalimmpow are the viral-dynamic IIVs (fixed from Ref 17);
   # etalEmax is the drug-effect IIV (estimated here). etalka, etalcl, etalvc
   # are canonical PK IIVs.
-  paper_specific_etas <- c("etaltime_infection_to_symptom_onset", "etalp", "etalimmpow", "etalEmax")
+  paper_specific_etas <- c("etaltime_infection_to_symptom_onset", "etalprod_virus", "etalimmpow", "etalEmax")
 
   paper_specific_parameters <- c(
     "limmpow",
@@ -249,7 +249,7 @@ Yamaguchi_2024_ensitrelvir_lowEC50 <- function() {
     label("Time from infection to symptom onset, vaccinated (day)") # Table S1: tinf_vaccinated = 86 h (fixed)
     lkinfect <- fixed(log(1.78e-3))
     label("Infection rate of target cells by infectious virus beta (mL/virion/day)") # Table S1: beta = 1.78e-3 /day (fixed)
-    lp <- fixed(log(2.89e3))
+    lprod_virus <- fixed(log(2.89e3))
     label("Production rate of infectious virus per infected cell p (virions/cell/day)") # Table S1: p = 2.89e3 /day (fixed)
     lkdeath_infected <- fixed(log(0.0266))
     label("Loss rate of productively infected cells delta (1/day)") # Table S1: delta = 0.0266 /day (fixed)
@@ -285,7 +285,7 @@ Yamaguchi_2024_ensitrelvir_lowEC50 <- function() {
     # converted to log-normal variance omega^2 = log(1 + CV^2): tinf 19.3%,
     # p 15.9%, theta 9.5%.
     etaltime_infection_to_symptom_onset ~ fixed(0.03657202)
-    etalp ~ fixed(0.02496672)
+    etalprod_virus ~ fixed(0.02496672)
     etalimmpow ~ fixed(0.008984518)
     # PK IIV (FIXED from Ishibashi 2024 / Table S2), reported as SD on the log
     # scale: Ka 72.9% (0.729^2), CL/F 21.3%, Vc/F 14.7%, cov(CL,Vc) 0.0216.
@@ -330,7 +330,7 @@ Yamaguchi_2024_ensitrelvir_lowEC50 <- function() {
         etalimmpow
     )
     kinfect <- exp(lkinfect)
-    p <- exp(lp + etalp)
+    prod_virus <- exp(lprod_virus + etalprod_virus)
     kdeath_infected <- exp(lkdeath_infected)
     kinactivate_virus <- exp(lkinactivate_virus)
     kel_virus <- exp(lkel_virus)
@@ -354,7 +354,7 @@ Yamaguchi_2024_ensitrelvir_lowEC50 <- function() {
     d/dt(target) <- -kinfect * virus_inf * target
     d/dt(eclipse) <- kinfect * virus_inf * target - ktr_eclipse * eclipse
     d/dt(infected) <- ktr_eclipse * eclipse - kdeath_infected * (1 + immune^immpow) * infected
-    d/dt(virus_inf) <- p * infected - kinactivate_virus * virus_inf - ceff * virus_inf
+    d/dt(virus_inf) <- prod_virus * infected - kinactivate_virus * virus_inf - ceff * virus_inf
     d/dt(virus_noninf) <- kinactivate_virus * virus_inf - ceff * virus_noninf
     d/dt(immune) <- 24 * infected - kdeath_effector * immune
 

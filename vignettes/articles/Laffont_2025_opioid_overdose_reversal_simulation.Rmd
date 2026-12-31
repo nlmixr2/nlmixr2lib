@@ -185,7 +185,7 @@ build_overdose_chain <- function(opioid = c("fentanyl", "carfentanil")) {
     d/dt(peripheral2) <-  q2 / vc * central - q2 / vp2 * peripheral2
     # FDA delaymymod.c line 594: ydot[8] = k1 * y[5] / VPC ... - k1*y[8].
     # The effect-site sees the SCALED central volume, not vc.
-    d/dt(effect)      <-  k1 * (central / vc_eff - effect)
+    d/dt(effect)      <-  ke0 * (central / vc_eff - effect)
     # Opioid effect-site concentration in pM (feeds binding)
     Ce_pM <- effect * 1e9 / mw_opioid
 
@@ -438,11 +438,11 @@ chain_params <- function(opioid = c("fentanyl", "carfentanil"),
   antagonist <- match.arg(antagonist)
   if (opioid == "fentanyl") {
     pk <- list(cl = 1.26, vc = 10.5, vp = 14.4, vp2 = 166,
-               q = 2.04, q2 = 2.28, k1 = 0.18, mw_op = 336.4)
+               q = 2.04, q2 = 2.28, ke0 = 0.18, mw_op = 336.4)
     bind <- list(kon_op = 3.08e-05, koff_op = 4.33e-03, n_op = 0.844)
   } else {
     pk <- list(cl = 0.126, vc = 10.5, vp = 1.44, vp2 = 1.66,
-               q = 2.04, q2 = 0.228, k1 = 10, mw_op = 394.5)
+               q = 2.04, q2 = 0.228, ke0 = 10, mw_op = 394.5)
     bind <- list(kon_op = 9.95e-06, koff_op = 2.47e-04, n_op = 1.023)
   }
   # Mann 2022 Table S2 naloxone OR Laffont 2024 Supp Table S3 nalmefene
@@ -454,7 +454,7 @@ chain_params <- function(opioid = c("fentanyl", "carfentanil"),
   )
   c(
     cl        = pk$cl,    vc  = pk$vc,  vp  = pk$vp,  vp2 = pk$vp2,
-    q         = pk$q,     q2  = pk$q2,  k1  = pk$k1,
+    q         = pk$q,     q2  = pk$q2,  ke0  = pk$ke0,
     mw_opioid = pk$mw_op,
     kon_op_s  = bind$kon_op, koff_op_s = bind$koff_op, n_op_par = bind$n_op,
     kon_an_s  = ant$kon_an,  koff_an_s = ant$koff_an,  n_an_par = ant$n_an,

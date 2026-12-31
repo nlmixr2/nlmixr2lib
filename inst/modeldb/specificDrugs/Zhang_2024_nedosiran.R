@@ -97,6 +97,8 @@ Zhang_2024_nedosiran <- function() {
     notes = "PK: 1978 plasma nedosiran concentrations from 143 participants across PHYOX1, PHYOX2, PHYOX3, PHYOX5 and PHYOX6. PD: 588 24-h urinary oxalate observations from the 46 PH1 patients in PHYOX1, PHYOX2 and PHYOX3 (adjusted per 1.73 m^2 body surface area in participants aged <18 years). Placebo-arm PD data (n = 11) were excluded after showing no apparent change in 24-h Uox for up to 28 weeks. 13.1% of PK observations were below the 1.0 ng/mL LLOQ and were excluded. Baseline demographics are tabulated in Supporting Information Table S1, which was not available when this model was built. Estimation: NONMEM VII level 4.0 with PsN 5.0.0; standard errors by importance sampling."
   )
 
+  paper_specific_parameters <- c("logitf_absorption_slow")
+
   ini({
     # ==========================================================================
     # Disposition -- Zhang 2024 Table 1 (POP-PK model parameter estimates).
@@ -126,7 +128,7 @@ Zhang_2024_nedosiran <- function() {
     # values stay inside (0, 1); see the etalogitffo comment for the evidence
     # that the paper estimated it on a bounded scale too.
     # ==========================================================================
-    logitffo <- qlogis(0.698) ; label("Logit of FR1, the fraction of dose absorbed via the slow pathway (unitless)")  # Table 1: FR1 = 69.80% (%RSE 1.3)
+    logitf_absorption_slow <- qlogis(0.698) ; label("Logit of FR1, the fraction of dose absorbed via the slow pathway (unitless)")  # Table 1: FR1 = 69.80% (%RSE 1.3)
     lktr     <- log(0.22)     ; label("Slow-pathway transit rate constant ka1 at 70 kg, non-PH1 (1/h)")                  # Table 1: ka1 = 0.22 1/h (%RSE 4.9)
     lktr_depot2     <- log(16.7)     ; label("Fast-pathway transit rate constant ka2 at 70 kg (1/h)")                           # Table 1: ka2 = 16.7 1/h (%RSE 2.5)
 
@@ -188,7 +190,7 @@ Zhang_2024_nedosiran <- function() {
     # added directly to FR1 = 0.698 would put ~22% of subjects outside [0, 1]
     # and send the fast-pathway fraction (1 - FR1) negative. Carried here on the
     # logit scale, giving FR1 5th-95th percentiles of 0.565 to 0.804.
-    etalogitffo ~ 0.35^2
+    etalogitf_absorption_slow ~ 0.35^2
 
     etalrbase     ~ 0.317^2  # Table 2: BSV baseline 24-h Uox = 31.7 %CV (%RSE  9.3, shrinkage  4.9%)
     etalic50      ~ 0.86^2   # Table 2: BSV IC50              = 86   %CV (%RSE 15.5, shrinkage 28.3%)
@@ -235,7 +237,7 @@ Zhang_2024_nedosiran <- function() {
     # ------------------------------------------------------------------------
     ktr <- exp(lktr + etalktr) * (WT / 70)^cov_wt_ka * cov_dis_ph1_ktr^DIS_PH1
     ktr_depot2 <- exp(lktr_depot2 + etalktr_depot2) * (WT / 70)^cov_wt_ka
-    ffo <- expit(logitffo + etalogitffo)
+    f_absorption_slow <- expit(logitf_absorption_slow + etalogitf_absorption_slow)
 
     # ------------------------------------------------------------------------
     # 3. PD parameters. kin is not estimated directly: Figure 3 defines the
@@ -299,8 +301,8 @@ Zhang_2024_nedosiran <- function() {
     #    supplied as two records at the same time with the same amt, one to
     #    depot1 and one to depot2 (the Baverel 2015 tralokinumab idiom).
     # ------------------------------------------------------------------------
-    f(depot1) <- ffo
-    f(depot2) <- 1 - ffo
+    f(depot1) <- f_absorption_slow
+    f(depot2) <- 1 - f_absorption_slow
 
     # ------------------------------------------------------------------------
     # 7. Observations.

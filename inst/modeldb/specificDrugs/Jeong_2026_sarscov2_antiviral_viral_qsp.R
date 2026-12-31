@@ -116,7 +116,7 @@ Jeong_2026_sarscov2_antiviral_viral_qsp <- function() {
     # ==================================================================
     lkinfect <- fixed(log(2e-7 / 24))
     label("Infection rate constant beta; viral load in arbitrary (unitless) assay units (1/h)") # Table 1: beta = 2e-7/24
-    lp_virus <- fixed(log(5e3 / 24))
+    lprod_virus <- fixed(log(5e3 / 24))
     label("Viral production rate per infected cell, p; viral load in arbitrary (unitless) assay units (1/(cells*h))") # Table 1: p = 5e3/24 (fix)
     lkdeath_infected <- fixed(log(0.5 / 24))
     label("Infected-cell death rate constant delta (1/h)") # Table 1: delta = 0.5/24 (fix)
@@ -163,7 +163,7 @@ Jeong_2026_sarscov2_antiviral_viral_qsp <- function() {
 
   model({
     kinfect <- exp(lkinfect)
-    p_virus <- exp(lp_virus)
+    prod_virus <- exp(lprod_virus)
     kdeath_infected <- exp(lkdeath_infected)
     kel_virus <- exp(lkel_virus)
 
@@ -186,7 +186,7 @@ Jeong_2026_sarscov2_antiviral_viral_qsp <- function() {
     # Camostat lowers infectivity; brequinar and EIDD-1931 lower
     # production.
     beta_eff <- kinfect * f_unaffected_camostat^pow_interaction_bliss
-    p_eff <- p_virus * (f_unaffected_brequinar * f_unaffected_eidd1931)^pow_interaction_bliss
+    p_eff <- prod_virus * (f_unaffected_brequinar * f_unaffected_eidd1931)^pow_interaction_bliss
 
     # Target cell-infected cell-virus system (Methods; Wang et al. 2020).
     d/dt(target) <- -beta_eff * target * virus

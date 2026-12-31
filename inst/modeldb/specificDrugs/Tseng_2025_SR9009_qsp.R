@@ -114,8 +114,8 @@ Tseng_2025_SR9009_qsp <- function() {
     "ktl_dbp",
     "ktl_pc",
     "ktl_rev",
-    "kf_cbc",
-    "kf_pcc",
+    "k_cb_prot_cbc",
+    "k_pc_prot_pcc",
     "ki_cb_rev",
     "ki_dbp_pcc",
     "ki_pc_pcc",
@@ -161,9 +161,9 @@ Tseng_2025_SR9009_qsp <- function() {
     label("REV-ERB translation rate constant k_REV (1/h)") # Table S1 k_REV = 0.6
     ktranslation_ror <- 0.3
     label("ROR translation rate constant k_ROR (1/h)") # Table S1 k_ROR = 0.3
-    kf_cbc <- 0.3
+    k_cb_prot_cbc <- 0.3
     label("CLOCK:BMAL1 complex formation rate constant k_CBC (1/h)") # Table S1 k_CBC = 0.3
-    kf_pcc <- 0.5
+    k_pc_prot_pcc <- 0.5
     label("PER:CRY complex formation rate constant k_PCC (1/h)") # Table S1 k_PCC = 0.5
 
     # ==================================================================
@@ -355,13 +355,13 @@ Tseng_2025_SR9009_qsp <- function() {
       sr9009_rev_tx - kdeg_rev_mrna * rev_mrna
 
     # Clock proteins and complexes, Data S1 Eqs. 6-12.
-    d/dt(cb_prot) <- ktl_cb * cb_mrna - kf_cbc * cb_prot - kdeg_cb_prot * cb_prot
-    d/dt(pc_prot) <- ktl_pc * pc_mrna - kf_pcc * pc_prot - kdeg_pc_prot * pc_prot
+    d/dt(cb_prot) <- ktl_cb * cb_mrna - k_cb_prot_cbc * cb_prot - kdeg_cb_prot * cb_prot
+    d/dt(pc_prot) <- ktl_pc * pc_mrna - k_pc_prot_pcc * pc_prot - kdeg_pc_prot * pc_prot
     d/dt(rev_prot) <- ktl_rev * rev_mrna - kdeg_rev_prot * rev_prot
     d/dt(ror_prot) <- ktranslation_ror * ror_mrna - kdeg_ror_prot * ror_prot
     d/dt(dbp_prot) <- ktl_dbp * dbp_mrna - kdeg_dbp_prot * dbp_prot
-    d/dt(cbc) <- kf_cbc * cb_prot - kdeg_cbc * cbc
-    d/dt(pcc) <- kf_pcc * pc_prot - kdeg_pcc * pcc
+    d/dt(cbc) <- k_cb_prot_cbc * cb_prot - kdeg_cbc * cbc
+    d/dt(pcc) <- k_pc_prot_pcc * pc_prot - kdeg_pcc * pcc
 
     # Infection layer, Data S1 Eqs. 13-16. Free virus is an input that entry
     # does not deplete: Data S1 adds four ODEs and uses [Vfree] only as a

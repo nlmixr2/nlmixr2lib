@@ -79,7 +79,7 @@ authors simulated and fitted, was followed (see *Assumptions and deviations*).
 | `kprod_t_cells`, `kdeath_t_cells` | 55, 1.51 /day | Table 1 |
 | `il172`, `il1720`, `il232`, `il2320` | 0.5, 36.5, 1, 36.5 | Table 1 |
 | `kprod_tnf`, `tnf20`, `sc2gf`, `ta2gf`, `kdeg_growth_factor` | 0.5, 36.5, 1, 1, 36.5 | Table 1 |
-| `p_growth` (`p`) | 2 | Table 1; Section 2.1.3 |
+| `pow_density_limit` (`p`) | 2 | Table 1; Section 2.1.3 |
 | `slope_apoptosis_uvb` | 0.24 (cohort median) | Section 3.3 |
 | Keratinocyte, immune, cytokine and GF ODEs | -- | Eq. (1); SBML reactions |
 | UVB apoptosis `STIM_UVB_JCM2 * uvbs * (X - X_H)` on SC, TA, DC, T | -- | Eq. (3); SBML reactions 12, 22, 23, 35 |

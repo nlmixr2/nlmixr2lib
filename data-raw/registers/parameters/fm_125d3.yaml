@@ -1,9 +1,11 @@
 names:
 - fm_125d3
 - fm_aat
+- fm_acinh
 - fm_bibf1202
 - fm_eddp
 - fm_hydroxy
+- fm_ina
 - fm_measured_metabolites
 - fm_napa
 - fm_1ohm
@@ -170,5 +172,13 @@ former_names:
   now: fm_aat
   models: 2
   step: short-names
+- name: logitfr_acinh
+  now: logitfm_acinh
+  models: 1
+  step: short-stems
+- name: logitfr_ina
+  now: logitfm_ina
+  models: 1
+  step: short-stems
 gloss: canonical fraction metabolised by a named pathway
 section: Paper-named mechanistic parameters

@@ -59,9 +59,9 @@ readModelDb("Wang_2021_tetracosactide")()$population |> str()
 | `lka` (Ka) | 0.2 1/h | Table S1 |
 | `ltlag` (lag of the first-order input) | 1 h | Table S1 |
 | `ld1` (duration of the zero-order input) | 0.2 h | Table S1 |
-| `logitffo` | logit(1 - 0.3) | Table S1, F0 = 0.3 (zero-order fraction) |
+| `logitf_first_order` | logit(1 - 0.3) | Table S1, F0 = 0.3 (zero-order fraction) |
 | `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 (fixed) | Table S1 covariate expressions |
-| `etalcl`, `etalvc`, `etalka`, `etalogitffo` | 29%, 38%, 22%, 24% | Table S1 BSV column |
+| `etalcl`, `etalvc`, `etalka`, `etalogitf_first_order` | 29%, 38%, 22%, 24% | Table S1 BSV column |
 | `etaiov_cl_1`, `etaiov_cl_2` | 27% | Table S1 IOV column (day 1 / day 5) |
 | `propSd`, `addSd` | 26%, 0.2 pg/mL | Table S1 residual rows |
 | `lemax` (Emax = Kin x E'max) | 21 ng/mL/h | Table S2 |
@@ -80,7 +80,7 @@ drawn from a normal distribution with the Table 1 cohort mean and SD, truncated
 to the 53-96 kg range of the modelling data set.
 
 Every dose of the depot is split into two records of the full amount: one into
-`depot` (the lagged first-order fraction `ffo`) and one into `central` with
+`depot` (the lagged first-order fraction `f_first_order`) and one into `central` with
 `rate = -2` (the zero-order fraction `1 - ffo` over `dur(central)`). The model's
 `f()` on each compartment apportions the dose.
 
@@ -486,7 +486,7 @@ sim_biw |>
   whereas one compartment would put AUC0-inf (650 pg h/mL) almost entirely
   inside 24 h.
 - **Zero-order fraction.** Table S1 estimates F0, the zero-order fraction, with
-  BSV 'on the logit for F0'. The library's canonical `logitffo` is the
+  BSV 'on the logit for F0'. The library's canonical `logitf_first_order` is the
   complementary first-order fraction, so `logitffo = logit(1 - 0.3)` and the
   eta on it is the paper's eta with its sign reversed (same variance).
 - **Relative bioavailability.** Table S1 reports Frel for the day-1 dose,

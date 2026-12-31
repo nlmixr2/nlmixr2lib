@@ -17,7 +17,8 @@ Han_2018_methionineMetabolismCycle <- function() {
     "lk_met_methep",
     "lk_methep_met",
     "lk_hcyhep_methep",
-    "lk_homocysteine_plasma_liver"
+    "lk_homocysteine_plasma_liver",
+    "lk_sam_sah"
   )
 
   compartmentData <- list(
@@ -55,7 +56,7 @@ Han_2018_methionineMetabolismCycle <- function() {
     lk_met_methep <- log(0.13);          label("Rate constant: methionine plasma -> hepatic (1/h)")     # Han 2018 Table 1 (point estimate 0.13, RSE 16.8 %)
     lk_methep_met <- fixed(log(0.0629)); label("Rate constant: methionine hepatic -> plasma (1/h)")     # Han 2018 Table 1 (no RSE reported; fixed during estimation)
     lk_methep_sam <- log(0.605);         label("Rate constant: methionine hepatic -> SAM via MAT (1/h)")# Han 2018 Table 1 (point estimate 0.605, RSE 9.5 %)
-    lkss <- fixed(log(3220));   label("Rate constant: SAM -> SAH via methyltransferases (1/h)")# Han 2018 Table 1 (no RSE reported; fixed during estimation)
+    lk_sam_sah <- fixed(log(3220));   label("Rate constant: SAM -> SAH via methyltransferases (1/h)")# Han 2018 Table 1 (no RSE reported; fixed during estimation)
     lkel <- fixed(log(0.245));  label("Methionine elimination rate constant (1/h)")            # Han 2018 Table 1 (no RSE reported; fixed during estimation)
     lvc  <- fixed(log(0.15));   label("Apparent volume of distribution for plasma compartments (L/kg)")  # Han 2018 Table 1 (no RSE reported; fixed during estimation)
 
@@ -95,7 +96,7 @@ Han_2018_methionineMetabolismCycle <- function() {
     k_met_methep <- exp(lk_met_methep)
     k_methep_met <- exp(lk_methep_met)
     k_methep_sam <- exp(lk_methep_sam)
-    kss <- exp(lkss)
+    k_sam_sah <- exp(lk_sam_sah)
     kel <- exp(lkel)
     vc  <- exp(lvc)
 
@@ -122,8 +123,8 @@ Han_2018_methionineMetabolismCycle <- function() {
     # compartments. Documented in the vignette Errata.
     d/dt(met)    <- -k_met_methep * met    + k_methep_met * methep
     d/dt(methep) <-  k_met_methep * met    - k_methep_met * methep - k_methep_sam * methep - kel * methep + k_hcyhep_methep * hcyhep
-    d/dt(sam)    <-  k_methep_sam * methep - kss * sam
-    d/dt(sah)    <-  kss * sam    - k_sah_hcyhep * sah
+    d/dt(sam)    <-  k_methep_sam * methep - k_sam_sah * sam
+    d/dt(sah)    <-  k_sam_sah * sam    - k_sah_hcyhep * sah
     d/dt(hcyhep) <-  k_sah_hcyhep * sah    - k_hcyhep_methep * hcyhep - k_hcyhep_cys * hcyhep - k_hcyhep_hcy * hcyhep + k_homocysteine_plasma_liver * hcy
     d/dt(cys)    <-  k_hcyhep_cys * hcyhep
     d/dt(hcy)    <-  k_hcyhep_hcy * hcyhep - k_homocysteine_plasma_liver * hcy

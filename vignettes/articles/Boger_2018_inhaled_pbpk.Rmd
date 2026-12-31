@@ -106,7 +106,7 @@ no breath hold.
 | `peff` | Table 2 `P_app = 1.5e-6` cm/s, converted to effective permeability by the Sjogren 2013 relation implemented in Appendix S2 `+drug/CalcPeffFromPapp.m` |
 | `vdiff` | Table 2 `v_diff = 8.5e-6` cm^2/s (Stokes-Einstein, MW 250) |
 | `kp_spleen` ... `kp_gut` | Table 2, recomputed at full precision by Appendix S2 `+drug/GetUpdatedKpValues_human.m` (Rodgers/Simcyp values rescaled so `Vss` = 140 L) |
-| `fafg` | Appendix S2 `+drug/loadData.m` (`data.F = 0.05`); Table 2 prints `F = 0.20` - see Errata |
+| `fdepot` | Appendix S2 `+drug/loadData.m` (`data.F = 0.05`); Table 2 prints `F = 0.20` - see Errata |
 | `csol`, `mean_radius_particle`, `sd_radius_particle`, lung-deposited dose | Table 1 and the case-study definitions in Results |
 | `mccvel` | Eq. 2, `alpha_0 = 3.6` mm/min (Yeates 1975) |
 | tissue volumes / blood flows | Table S1 fractions x 70 kg / x 5.2 L/min |
@@ -488,7 +488,7 @@ conservative two-moment particle discretisation was introduced to satisfy.
 ```{r gate-mass}
 pf1 <- particle_field(3, 0.6, 100)
 closed <- rxSolve(mod, et(seq(0, 36, by = 1)),
-  params = c(mean_radius_particle = pf1$mean_radius_particle, sd_radius_particle = pf1$sd_radius_particle, csol = 100, mccvel = 2.16, lcl = -30, fafg = 1),
+  params = c(mean_radius_particle = pf1$mean_radius_particle, sd_radius_particle = pf1$sd_radius_particle, csol = 100, mccvel = 2.16, lcl = -30, fdepot = 1),
   inits = make_inits(pf1), returnType = "data.frame", atol = 1e-12, rtol = 1e-10)
 
 sys_states <- c("a_spleen", "a_rapidly_perfused", "a_slowly_perfused", "a_fat",

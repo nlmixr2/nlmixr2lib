@@ -43,7 +43,7 @@ Foerster_2016_cefixime <- function() {
   )
 
   ini({
-    zmic <- 2e-04
+    mic_pharmacodynamic <- 2e-04
     label("Pharmacodynamic MIC zMIC, net growth zero (ug/mL)") # Foerster 2016 Table 1, cefixime, zMIC = 2e-04 +/- 0.0002 ug/mL
     hill <- 1.7
     label("Hill steepness coefficient kappa of the net-growth curve (unitless)") # Foerster 2016 Table 1, cefixime, k = 1.7 +/- 0.5
@@ -63,7 +63,7 @@ Foerster_2016_cefixime <- function() {
     # Antimicrobial concentration a (ug/mL), held static in the central
     # compartment (no PK in an in-vitro time-kill assay).
     amp <- central
-    ratio <- (amp / zmic)^hill
+    ratio <- (amp / mic_pharmacodynamic)^hill
 
     # Regoes (2004) net-growth Hill function (Foerster 2016 Pharmacodynamic model
     # equation): psi(a) = psimax - mu(a).

@@ -40,7 +40,9 @@ Srinivasula_2023_tenofovir_kinase_monkey_pbpk <- function() {
     "lk_int_lnode_pbmc_late",
     "lk_pbmc_int_lnode",
     "lk_pbmc_int_lnode_late",
-    "t50_transition"
+    "t50_transition",
+    "lk_tfvmp_tfv",
+    "lk_tfvdp_tfvmp"
   )
 
   compartmentData <- list(
@@ -101,9 +103,9 @@ Srinivasula_2023_tenofovir_kinase_monkey_pbpk <- function() {
     # Reversible two-step phosphorylation, same rates in PBMC and LNMC
     lkmet_tfvmp <- fixed(log(0.0045)); label("Phosphorylation rate constant TFV to TFV-mp kf1 at ART initiation (1/min)") # Suppl. Table 5 'kf1' at ART initiation = 0.0045 min^-1
     lkmet_tfvmp_late <- fixed(log(0.01)); label("Phosphorylation rate constant TFV to TFV-mp kf1 at month 3 of ART (1/min)") # Suppl. Table 5 'kf1' at month 3, scenario i = 0.01 min^-1
-    lkicv <- fixed(log(0.05)); label("Dephosphorylation rate constant TFV-mp to TFV kb1 (1/min)") # Suppl. Table 5 'kb1' = 0.05 min^-1
+    lk_tfvmp_tfv <- fixed(log(0.05)); label("Dephosphorylation rate constant TFV-mp to TFV kb1 (1/min)") # Suppl. Table 5 'kb1' = 0.05 min^-1
     lkmet_tfvdp <- fixed(log(0.25)); label("Phosphorylation rate constant TFV-mp to TFV-dp kf2 (1/min)") # Suppl. Table 5 'kf2' = 0.25 min^-1
-    lkicv_tfvmp <- fixed(log(0.066)); label("Dephosphorylation rate constant TFV-dp to TFV-mp kb2 (1/min)") # Suppl. Table 5 'kb2' = 0.066 min^-1
+    lk_tfvdp_tfvmp <- fixed(log(0.066)); label("Dephosphorylation rate constant TFV-dp to TFV-mp kb2 (1/min)") # Suppl. Table 5 'kb2' = 0.066 min^-1
 
     # Mononuclear-cell migration between blood (PBMC) and lymph node (LNMC)
     lk_pbmc_int_lnode <- fixed(log(4e-3)); label("Cell migration rate constant blood to lymph node kmigration,in at ART initiation (1/min)") # Suppl. Table 5 'kmigration_in' at ART initiation = 4.00E-03 min^-1
@@ -137,9 +139,9 @@ Srinivasula_2023_tenofovir_kinase_monkey_pbpk <- function() {
     kin_pbmc <- exp(lkin_pbmc)
     kout_pbmc <- exp(lkout_pbmc)
     kout_int_lnode <- exp(lkout_int_lnode)
-    kicv <- exp(lkicv)
+    k_tfvmp_tfv <- exp(lk_tfvmp_tfv)
     kmet_tfvdp <- exp(lkmet_tfvdp)
-    kicv_tfvmp <- exp(lkicv_tfvmp)
+    k_tfvdp_tfvmp <- exp(lk_tfvdp_tfvmp)
 
     # Empirical logistic time course (Supplement): Y = Bottom + (Top - Bottom)
     # / (1 + exp(-S * (t - HW))) with t in days, Bottom the value at ART
@@ -166,19 +168,19 @@ Srinivasula_2023_tenofovir_kinase_monkey_pbpk <- function() {
     d/dt(a_kidney) <- q_kidney * c_plasma - q_kidney * c_kidney / kp_kidney - cl * c_kidney / kp_kidney
     d/dt(a_remainder) <- q_remainder * c_plasma - (q_remainder - q_lymph) * c_remainder / kp_rest -
       q_lymph * c_remainder / kp_rest
-    d/dt(pbmc) <- kin_pbmc * central - kout_pbmc * pbmc - kmet_tfvmp * pbmc + kicv * pbmc_tfvmp +
+    d/dt(pbmc) <- kin_pbmc * central - kout_pbmc * pbmc - kmet_tfvmp * pbmc + k_tfvmp_tfv * pbmc_tfvmp +
       k_int_lnode_pbmc * int_lnode - k_pbmc_int_lnode * pbmc
-    d/dt(pbmc_tfvmp) <- kmet_tfvmp * pbmc - kicv * pbmc_tfvmp - kmet_tfvdp * pbmc_tfvmp +
-      kicv_tfvmp * pbmc_tfvdp + k_int_lnode_pbmc * int_lnode_tfvmp - k_pbmc_int_lnode * pbmc_tfvmp
-    d/dt(pbmc_tfvdp) <- kmet_tfvdp * pbmc_tfvmp - kicv_tfvmp * pbmc_tfvdp +
+    d/dt(pbmc_tfvmp) <- kmet_tfvmp * pbmc - k_tfvmp_tfv * pbmc_tfvmp - kmet_tfvdp * pbmc_tfvmp +
+      k_tfvdp_tfvmp * pbmc_tfvdp + k_int_lnode_pbmc * int_lnode_tfvmp - k_pbmc_int_lnode * pbmc_tfvmp
+    d/dt(pbmc_tfvdp) <- kmet_tfvdp * pbmc_tfvmp - k_tfvdp_tfvmp * pbmc_tfvdp +
       k_int_lnode_pbmc * int_lnode_tfvdp - k_pbmc_int_lnode * pbmc_tfvdp
     d/dt(is_lnode) <- q_lymph * c_remainder / kp_rest - q_lymph * c_sinus -
       kin_int_lnode * is_lnode + kout_int_lnode * int_lnode
     d/dt(int_lnode) <- kin_int_lnode * is_lnode - kout_int_lnode * int_lnode - kmet_tfvmp * int_lnode +
-      kicv * int_lnode_tfvmp - k_int_lnode_pbmc * int_lnode + k_pbmc_int_lnode * pbmc
-    d/dt(int_lnode_tfvmp) <- kmet_tfvmp * int_lnode - kicv * int_lnode_tfvmp - kmet_tfvdp * int_lnode_tfvmp +
-      kicv_tfvmp * int_lnode_tfvdp - k_int_lnode_pbmc * int_lnode_tfvmp + k_pbmc_int_lnode * pbmc_tfvmp
-    d/dt(int_lnode_tfvdp) <- kmet_tfvdp * int_lnode_tfvmp - kicv_tfvmp * int_lnode_tfvdp -
+      k_tfvmp_tfv * int_lnode_tfvmp - k_int_lnode_pbmc * int_lnode + k_pbmc_int_lnode * pbmc
+    d/dt(int_lnode_tfvmp) <- kmet_tfvmp * int_lnode - k_tfvmp_tfv * int_lnode_tfvmp - kmet_tfvdp * int_lnode_tfvmp +
+      k_tfvdp_tfvmp * int_lnode_tfvdp - k_int_lnode_pbmc * int_lnode_tfvmp + k_pbmc_int_lnode * pbmc_tfvmp
+    d/dt(int_lnode_tfvdp) <- kmet_tfvdp * int_lnode_tfvmp - k_tfvdp_tfvmp * int_lnode_tfvdp -
       k_int_lnode_pbmc * int_lnode_tfvdp + k_pbmc_int_lnode * pbmc_tfvdp
 
     # Outputs. mg/mL x 1e6 = ng/mL.

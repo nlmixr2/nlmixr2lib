@@ -14,7 +14,7 @@ Hyland_2009_midazolam_rugt1a4 <- function() {
   dosing <- c("midazolam")
 
   paper_specific_compartments <- c("midazolam", "mdzg")
-  paper_specific_parameters <- c("fold_ks_second_site", "sf_turnover_doubly_bound")
+  paper_specific_parameters <- c("fold_kd_substrate_second_site", "sf_turnover_doubly_bound")
 
   compartmentData <- list(
     midazolam = list(analyte = "midazolam", units = "umol/L", specimen = "administration site", verified = TRUE),
@@ -54,9 +54,9 @@ Hyland_2009_midazolam_rugt1a4 <- function() {
     # scale. Every value is an estimate from the Grafit fit, reported +/- its
     # standard error, except beta.
     lvmax <- log(427); label("Log maximum catalytic rate at full saturation; per mg protein (pmol/min/mg)")  # Table 4, rUGT1A4: Vmax = 427 +/- 0.5 pmol min-1 mg-1
-    lks <- log(64); label("Log dissociation constant for productive substrate binding to the enzyme (umol/L)")  # Table 4, rUGT1A4: Ks = 64 +/- 6.4 uM. Called "Km (64 uM)" in the Abstract
+    lkd_substrate <- log(64); label("Log dissociation constant for productive substrate binding to the enzyme (umol/L)")  # Table 4, rUGT1A4: Ks = 64 +/- 6.4 uM. Called "Km (64 uM)" in the Abstract
     lk_substrateinh <- log(79); label("Log dissociation constant for inhibitory substrate binding to the enzyme (umol/L)")  # Table 4, rUGT1A4: Ki = 79 +/- 8 uM
-    fold_ks_second_site <- 14.9; label("Ks modifying factor for binding at the second site (unitless)")  # Table 4, rUGT1A4: a = 14.9 +/- 0.0008
+    fold_kd_substrate_second_site <- 14.9; label("Ks modifying factor for binding at the second site (unitless)")  # Table 4, rUGT1A4: a = 14.9 +/- 0.0008
     hill <- 2.6; label("Hill coefficient, the slope of the allosteric effect (unitless)")  # Table 4, rUGT1A4: n = 2.6 +/- 0.07
 
     # The one parameter the authors did NOT estimate; beta was fixed for both
@@ -73,7 +73,7 @@ Hyland_2009_midazolam_rugt1a4 <- function() {
   model({
     # ---- 1. Back-transform ------------------------------------------------
     vmax <- exp(lvmax)
-    ks <- exp(lks)
+    kd_substrate <- exp(lkd_substrate)
     k_substrateinh <- exp(lk_substrateinh)
 
     # ---- 2. Equation 2 ----------------------------------------------------
@@ -95,12 +95,12 @@ Hyland_2009_midazolam_rugt1a4 <- function() {
     #
     # Written below multiplied through by [S]^n, which is algebraically
     # identical and well behaved at [S] = 0.
-    ksn <- ks^hill
+    ksn <- kd_substrate^hill
     kin <- k_substrateinh^hill
     sn <- midazolam^hill
 
-    v <- vmax * (sn / ksn + sf_turnover_doubly_bound * sn * sn / (fold_ks_second_site * ksn * kin)) /
-      (1 + sn / ksn + sn / kin + sn * sn / (fold_ks_second_site * ksn * kin))
+    v <- vmax * (sn / ksn + sf_turnover_doubly_bound * sn * sn / (fold_kd_substrate_second_site * ksn * kin)) /
+      (1 + sn / ksn + sn / kin + sn * sn / (fold_kd_substrate_second_site * ksn * kin))
 
     # ---- 3. The incubation ------------------------------------------------
     # Initial-rate assay: the 20 min incubation consumes only a small fraction

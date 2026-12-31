@@ -75,7 +75,7 @@ Supplementary Table S3. Paper parameter K numbers are kept in each `label()`.
 |---|---|---|---|
 | `lktr` (K1a, OP dissolution delay) | log(6.412) 1/h | same | Table S2 |
 | `lka` (K1b, OP absorption) | log(0.3652) 1/h | same | Table S2 |
-| `lkm` (K2, OP to OC conversion) | log(1.768) 1/h | same | Table S2 |
+| `lk_central_central_oselcarb` (K2, OP to OC conversion) | log(1.768) 1/h | same | Table S2 |
 | `lcl` / `lvc` (CLOP / VDOP) | log(78060) mL/h / log(212600) mL | same | Table S2 |
 | `lcl_oselcarb` / `lvc_oselcarb` (CLOC / VDOC) | log(26460) mL/h / log(115000) mL | same | Table S2 |
 | `lktr_amantadine` (K19, AMT dissolution delay) | log(62.69) 1/h | same | Table S2 |
@@ -86,7 +86,7 @@ Supplementary Table S3. Paper parameter K numbers are kept in each `label()`.
 | `lkinfect` (K11, epithelial infection) | log(1.04e-5) | log(4.74e-6) | Table S2 |
 | `lktr_eclipse` (K13, eclipse transition) | log(0.06191) 1/h | log(0.11661) | Table S2 |
 | `lkdeath_infected` (K14, infected-cell death) | log(0.4196) 1/h | log(0.35438) | Table S2 |
-| `lp_virus` (K16, virus release) | log(0.00231) | log(0.000933) | Table S2 |
+| `lprod_virus` (K16, virus release) | log(0.00231) | log(0.000933) | Table S2 |
 | `lkel_virus` (K18, virus elimination) | log(0.6007) 1/h | log(0.31658) | Table S2 |
 | `lk_ifn_ctl` (K24) | log(0.01439) | -- | Table S2 |
 | `lkdeg_ifn` (K25) | log(1.856) 1/h | -- | Table S2 |

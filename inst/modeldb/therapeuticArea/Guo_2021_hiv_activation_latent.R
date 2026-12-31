@@ -200,7 +200,7 @@ Guo_2021_hiv_activation_latent <- function() {
     scale_kernel_switch <- fixed(0.1); label("Scale of the status-switch kernel gamma(y, x) (unitless)") # Section 5.1, Eq. 12 and Table 1: r2 = 0.1
     efficacy_cellfree <- fixed(1); label("Overall drug efficacy blocking cell-free virus infection xi (fraction)") # Section 5.3: 'we assume xi = 1 in the simulation'
     a_eps <- fixed(0.2); label("Decay constant of the cell-to-cell efficacy eps(y) = exp(-a y) (unitless)") # Section 5.4 and Figure 3: a = 0.2 (a = 0.1 also shown); Figure 2 uses a = 1.05687 and 1.05686 with p = 0
-    p <- fixed(1); label("Maximum homeostatic proliferation rate of latent cells p (1/day)") # Section 5.4, Eq. 14: p = 1 day-1 (Rong and Perelson 2009c); 0 gives model (13)
+    kgrow_latent <- fixed(1); label("Maximum homeostatic proliferation rate of latent cells p (1/day)") # Section 5.4, Eq. 14: p = 1 day-1 (Rong and Perelson 2009c); 0 gives model (13)
     llatmax <- fixed(log(64)); label("Carrying capacity of the latent-cell density Imax (cells/mL)") # Section 5.4, Eq. 14: Imax = 64 cells/ml (Rong and Perelson 2009c)
     kact <- fixed(0); label("Antigen-driven activation rate of latent cells r (1/day)") # Section 5.3: r = 0 outside activation; 0.3 day-1 during it (Figure 2), 0.2 day-1 (Figure 3)
   })
@@ -379,7 +379,7 @@ Guo_2021_hiv_activation_latent <- function() {
       g16 * (infected17 - infected1) + g17 * (infected18 - infected1) +
       g18 * (infected19 - infected1) + g19 * (infected20 - infected1) +
       (-alpha1) * infected1 + (-kact) * infected1 +
-      p * infected1 * (1 - infected1 / (latmax * h))
+      kgrow_latent * infected1 * (1 - infected1 / (latmax * h))
     d/dt(infected2) <- bw2 * infrate * target + g1 * (infected1 - infected2) +
       g1 * (infected3 - infected2) + g2 * (infected4 - infected2) +
       g3 * (infected5 - infected2) + g4 * (infected6 - infected2) +
@@ -391,7 +391,7 @@ Guo_2021_hiv_activation_latent <- function() {
       g15 * (infected17 - infected2) + g16 * (infected18 - infected2) +
       g17 * (infected19 - infected2) + g18 * (infected20 - infected2) +
       (-alpha2) * infected2 + (-kact) * infected2 +
-      p * infected2 * (1 - infected2 / (latmax * h))
+      kgrow_latent * infected2 * (1 - infected2 / (latmax * h))
     d/dt(infected3) <- bw3 * infrate * target + g2 * (infected1 - infected3) +
       g1 * (infected2 - infected3) + g1 * (infected4 - infected3) +
       g2 * (infected5 - infected3) + g3 * (infected6 - infected3) +
@@ -403,7 +403,7 @@ Guo_2021_hiv_activation_latent <- function() {
       g14 * (infected17 - infected3) + g15 * (infected18 - infected3) +
       g16 * (infected19 - infected3) + g17 * (infected20 - infected3) +
       (-alpha3) * infected3 + (-kact) * infected3 +
-      p * infected3 * (1 - infected3 / (latmax * h))
+      kgrow_latent * infected3 * (1 - infected3 / (latmax * h))
     d/dt(infected4) <- bw4 * infrate * target + g3 * (infected1 - infected4) +
       g2 * (infected2 - infected4) + g1 * (infected3 - infected4) +
       g1 * (infected5 - infected4) + g2 * (infected6 - infected4) +
@@ -415,7 +415,7 @@ Guo_2021_hiv_activation_latent <- function() {
       g13 * (infected17 - infected4) + g14 * (infected18 - infected4) +
       g15 * (infected19 - infected4) + g16 * (infected20 - infected4) +
       (-alpha4) * infected4 + (-kact) * infected4 +
-      p * infected4 * (1 - infected4 / (latmax * h))
+      kgrow_latent * infected4 * (1 - infected4 / (latmax * h))
     d/dt(infected5) <- bw5 * infrate * target + g4 * (infected1 - infected5) +
       g3 * (infected2 - infected5) + g2 * (infected3 - infected5) +
       g1 * (infected4 - infected5) + g1 * (infected6 - infected5) +
@@ -427,7 +427,7 @@ Guo_2021_hiv_activation_latent <- function() {
       g12 * (infected17 - infected5) + g13 * (infected18 - infected5) +
       g14 * (infected19 - infected5) + g15 * (infected20 - infected5) +
       (-alpha5) * infected5 + (-kact) * infected5 +
-      p * infected5 * (1 - infected5 / (latmax * h))
+      kgrow_latent * infected5 * (1 - infected5 / (latmax * h))
     d/dt(infected6) <- bw6 * infrate * target + g5 * (infected1 - infected6) +
       g4 * (infected2 - infected6) + g3 * (infected3 - infected6) +
       g2 * (infected4 - infected6) + g1 * (infected5 - infected6) +
@@ -439,7 +439,7 @@ Guo_2021_hiv_activation_latent <- function() {
       g11 * (infected17 - infected6) + g12 * (infected18 - infected6) +
       g13 * (infected19 - infected6) + g14 * (infected20 - infected6) +
       (-alpha6) * infected6 + (-kact) * infected6 +
-      p * infected6 * (1 - infected6 / (latmax * h))
+      kgrow_latent * infected6 * (1 - infected6 / (latmax * h))
     d/dt(infected7) <- bw7 * infrate * target + g6 * (infected1 - infected7) +
       g5 * (infected2 - infected7) + g4 * (infected3 - infected7) +
       g3 * (infected4 - infected7) + g2 * (infected5 - infected7) +
@@ -451,7 +451,7 @@ Guo_2021_hiv_activation_latent <- function() {
       g10 * (infected17 - infected7) + g11 * (infected18 - infected7) +
       g12 * (infected19 - infected7) + g13 * (infected20 - infected7) +
       (-alpha7) * infected7 + (-kact) * infected7 +
-      p * infected7 * (1 - infected7 / (latmax * h))
+      kgrow_latent * infected7 * (1 - infected7 / (latmax * h))
     d/dt(infected8) <- bw8 * infrate * target + g7 * (infected1 - infected8) +
       g6 * (infected2 - infected8) + g5 * (infected3 - infected8) +
       g4 * (infected4 - infected8) + g3 * (infected5 - infected8) +
@@ -463,7 +463,7 @@ Guo_2021_hiv_activation_latent <- function() {
       g9 * (infected17 - infected8) + g10 * (infected18 - infected8) +
       g11 * (infected19 - infected8) + g12 * (infected20 - infected8) +
       (-alpha8) * infected8 + (-kact) * infected8 +
-      p * infected8 * (1 - infected8 / (latmax * h))
+      kgrow_latent * infected8 * (1 - infected8 / (latmax * h))
     d/dt(infected9) <- bw9 * infrate * target + g8 * (infected1 - infected9) +
       g7 * (infected2 - infected9) + g6 * (infected3 - infected9) +
       g5 * (infected4 - infected9) + g4 * (infected5 - infected9) +
@@ -475,7 +475,7 @@ Guo_2021_hiv_activation_latent <- function() {
       g8 * (infected17 - infected9) + g9 * (infected18 - infected9) +
       g10 * (infected19 - infected9) + g11 * (infected20 - infected9) +
       (-alpha9) * infected9 + (-kact) * infected9 +
-      p * infected9 * (1 - infected9 / (latmax * h))
+      kgrow_latent * infected9 * (1 - infected9 / (latmax * h))
     d/dt(infected10) <- bw10 * infrate * target + g9 * (infected1 - infected10) +
       g8 * (infected2 - infected10) + g7 * (infected3 - infected10) +
       g6 * (infected4 - infected10) + g5 * (infected5 - infected10) +
@@ -487,7 +487,7 @@ Guo_2021_hiv_activation_latent <- function() {
       g7 * (infected17 - infected10) + g8 * (infected18 - infected10) +
       g9 * (infected19 - infected10) + g10 * (infected20 - infected10) +
       (-alpha10) * infected10 + (-kact) * infected10 +
-      p * infected10 * (1 - infected10 / (latmax * h))
+      kgrow_latent * infected10 * (1 - infected10 / (latmax * h))
 
     # Productive bins (x > 1/2): as model (1), plus the inflow of activated
     # latent cells from status x - 1/2.

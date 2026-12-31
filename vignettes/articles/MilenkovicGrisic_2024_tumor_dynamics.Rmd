@@ -42,7 +42,7 @@ $$TS_i(t) = BTS_i \cdot e^{-k_{s,i} t} + k_{g,i} \cdot t$$
 
 and the log-transform-both-sides residual error of Eq 2,
 $\ln Y_{ij} = \ln TS_{ij} + \varepsilon_{ij}$. In the package `BTS` is
-`rbase`, `ks` is `kse` and `kg` is `p`; the output is `tumor_size` (mm).
+`rbase`, `ks` is `kse` and `kg` is `kgrow_linear`; the output is `tumor_size` (mm).
 
 # Population
 
@@ -52,10 +52,10 @@ pops <- lapply(
     "MilenkovicGrisic_2024_bintrafuspAlfa_nsclc",
     "MilenkovicGrisic_2024_pembrolizumab_nsclc"),
   function(nm) {
-    p <- rxode2::rxode(readModelDb(nm))$population
+    kgrow_linear <- rxode2::rxode(readModelDb(nm))$population
     tibble::tibble(
-      Model = nm, N = p$n_subjects, Age = p$age_range, Weight = p$weight_range,
-      `Female (%)` = p$sex_female_pct
+      Model = nm, N = kgrow_linear$n_subjects, Age = kgrow_linear$age_range, Weight = kgrow_linear$weight_range,
+      `Female (%)` = kgrow_linear$sex_female_pct
     )
   }
 )
@@ -104,7 +104,7 @@ published numbers.
 ```{r iiv-check}
 iivTable <- function(nm, cvPub, corPub) {
   om <- rxode2::rxode(readModelDb(nm))$omega
-  om <- om[c("etalrbase", "etalkse", "etalp"), c("etalrbase", "etalkse", "etalp")]
+  om <- om[c("etalrbase", "etalkse", "etalkgrow_linear"), c("etalrbase", "etalkse", "etalkgrow_linear")]
   cv <- 100 * sqrt(exp(diag(om)) - 1)
   cr <- stats::cov2cor(om)
   tibble::tibble(
@@ -155,11 +155,11 @@ typ <- dplyr::bind_rows(lapply(names(models), function(a) {
 
 # Structural identity: the solved profile equals Eq 1 evaluated with the same
 # individual parameters (pure floating-point difference).
-stopifnot(max(abs(typ$tumor_size - (typ$rbase * exp(-typ$kse * typ$time) + typ$p * typ$time))) < 1e-8)
+stopifnot(max(abs(typ$tumor_size - (typ$rbase * exp(-typ$kse * typ$time) + typ$kgrow_linear * typ$time))) < 1e-8)
 
 # At the reference profile every covariate multiplier is exactly 1, so the
 # typical parameters are the published Table 1 / Table 2 values.
-anchors <- typ |> dplyr::filter(time == 0) |> dplyr::select(Arm, BTS = rbase, ks = kse, kg = p)
+anchors <- typ |> dplyr::filter(time == 0) |> dplyr::select(Arm, BTS = rbase, ks = kse, kg = kgrow_linear)
 knitr::kable(anchors, digits = 4)
 stopifnot(
   isTRUE(all.equal(anchors$BTS, c(51.3, 81.1, 80.4), tolerance = 1e-8)),
@@ -172,7 +172,7 @@ nadir <- typ |>
   dplyr::group_by(Arm) |>
   dplyr::summarise(
     t_grid = time[which.min(tumor_size)], ts_min = min(tumor_size),
-    t_closed = log(rbase[1] * kse[1] / p[1]) / kse[1], .groups = "drop"
+    t_closed = log(rbase[1] * kse[1] / kgrow_linear[1]) / kse[1], .groups = "drop"
   )
 nadir |>
   dplyr::rename(
@@ -304,7 +304,7 @@ indiv <- sims |>
   dplyr::filter(time == 0) |>
   dplyr::group_by(Arm) |>
   dplyr::summarise(
-    kg_med = stats::median(p), kg_q25 = stats::quantile(p, 0.25), kg_q75 = stats::quantile(p, 0.75),
+    kg_med = stats::median(kgrow_linear), kg_q25 = stats::quantile(kgrow_linear, 0.25), kg_q75 = stats::quantile(kgrow_linear, 0.75),
     ks_med = stats::median(kse), ks_q25 = stats::quantile(kse, 0.25), ks_q75 = stats::quantile(kse, 0.75),
     .groups = "drop"
   ) |>

@@ -70,9 +70,9 @@ entry of `inst/modeldb/specificDrugs/Robatel_2003_meropenem.R`. Collected here:
 | `v_filter` (Vf)       | 0.066 L | Methods: inner filter blood volume |
 | `v_dialysate` (Vc)    | 0.095 L | Methods: outer filtrate-dialysate cartridge |
 | `q_blood_circuit` (QBlood)      | 7.1 L/h | Abstract / Table I mean blood flow |
-| `qpfr` (QUF)         | 0.13 L/h | Table I mean pure ultrafiltration |
+| `q_fluid_removal` (QUF)         | 0.13 L/h | Table I mean pure ultrafiltration |
 | `q_pre_blood_pump` (QPredilution) | 0.5 L/h | Table I mean predilution flow |
-| `qdia` (QD)          | 1.2 L/h | Table I mean dialysate flow |
+| `q_dialysate` (QD)          | 1.2 L/h | Table I mean dialysate flow |
 | `HCT` (Ht)           | 29 %    | Table I mean hematocrit |
 | k13 = QPlasma / V | n/a | Methods, Compartmental Modeling |
 | k31 = (QPlasma - QUF) / Vf | n/a | Methods, Compartmental Modeling |

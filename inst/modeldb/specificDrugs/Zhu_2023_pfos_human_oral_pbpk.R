@@ -47,7 +47,14 @@ Zhu_2023_pfos_human_oral_pbpk <- function() {
     "intestine",
     "filtrate"
   )
-  paper_specific_parameters <- c("k_gastric_emptying_scaled", "kabsc", "kunabsc", "perfused_frac", "qfilc")
+  paper_specific_parameters <- c(
+    "k_gastric_emptying_scaled",
+    "kabsc",
+    "kunabsc",
+    "perfused_frac",
+    "qfilc",
+    "k_stomach_liver"
+  )
 
   compartmentData <- list(
     plasma = list(analyte = "PFOS", units = "ng", specimen = "plasma", verified = TRUE),
@@ -99,7 +106,7 @@ Zhu_2023_pfos_human_oral_pbpk <- function() {
     kurine_scaled <- fixed(10.59)   ; label("Urinary elimination rate constant (1/h/g^-0.25)")      # Table S7 PFOS mouse oral 10.59 (retained)
     vmax_renal_reabsorption_scaled     <- fixed(1.20e5)  ; label("Maximal renal reabsorption rate (ng/h/g^0.75)")        # Table S7 PFOS mouse oral 1.20E+05 (retained)
     km_renal_reabsorption      <- fixed(1.67e4)  ; label("Renal transporter affinity constant (ng/mL)")          # Table S7 PFOS mouse oral 1.67E+04 (retained)
-    k0     <- fixed(0.10)    ; label("Gastric uptake rate constant into liver (1/h/g^-0.25)")   # Table S7 PFOS mouse oral 0.10 (retained)
+    k_stomach_liver     <- fixed(0.10)    ; label("Gastric uptake rate constant into liver (1/h/g^-0.25)")   # Table S7 PFOS mouse oral 0.10 (retained)
     kabsc   <- fixed(5.34)    ; label("Intestinal absorption rate constant into liver (1/h/g^-0.25)")  # Table S7 PFOS mouse oral 5.34 (retained)
     kunabsc <- fixed(7.05e-5) ; label("Unabsorbed (fecal) rate constant (1/h/g^-0.25)")       # Table S7 PFOS mouse oral 7.05E-5 (retained)
 
@@ -138,7 +145,7 @@ Zhu_2023_pfos_human_oral_pbpk <- function() {
     VLung <- fvol_lung * bw
     VSkin <- fvol_skin * bw
     VRest <- (perfused_frac - (fvol_plasma + fvol_liver + fvol_kidney + fvol_lung + fvol_skin + fvol_stomach + fvol_small_intestine)) * bw
-    K0     <- k0 * bw^(-0.25)
+    K0     <- k_stomach_liver * bw^(-0.25)
     Kabs   <- kabsc * bw^(-0.25)
     Kunabs <- kunabsc * bw^(-0.25)
     GE     <- k_gastric_emptying_scaled * bw^(-0.25)

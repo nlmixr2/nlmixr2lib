@@ -117,7 +117,7 @@ Zou_2026_pembrolizumab_qol_mbma <- function() {
     logitemax <- log(0.0268 / (1 - 0.0268))
     label("Maximal treatment-related toxicity decrement in QoL, on the logit-of-fraction scale; back-transforms to 0.0268, i.e. 2.68 points on the 0-100 GHS/QoL scale (unitless)")  # Zou 2026 Table S1 'Maximal toxicity reducing QoL (Emax)' = 0.0268 (RSE 36.2%; bootstrap median 0.023, 10th/90th 0.011-0.04). Value is the 0-1 fraction EmaxFE_pop; logit applied here because Monolix declares EmaxFE as distribution=logitNormal.
 
-    lkel <- log(0.0705)
+    lkonset <- log(0.0705)
     label("First-order rate constant for the onset of the toxicity decline; back-transforms to 0.0705 /week, so the toxicity reaches half its maximum at ln(2)/Kp = 9.8 weeks (1/week)")  # Zou 2026 Table S1 'Toxicity offset rate (Kp, 1/week)' = 0.0705 (RSE 30.4%; bootstrap median 0.069, 10th/90th 0.036-0.526). Named lkel rather than lkp to follow the Mercier_2014_tramadol_tapentadol_mbma precedent for the rate constant of an exponential approach-to-plateau in an MBMA time course, and to avoid colliding with the lkp_<tissue> partition-coefficient family.
 
     lslope_qol_improvement <- log(9.98e-4)
@@ -195,7 +195,7 @@ Zou_2026_pembrolizumab_qol_mbma <- function() {
 
     # 3. Toxicity onset rate. No covariate and no random effect were
     #    retained on Kp (Monolix: no-variability, no covariate).
-    kel <- exp(lkel)
+    konset <- exp(lkonset)
 
     # 4. QoL improvement rate for this study arm. Treatment acts on
     #    the log scale (Monolix log-normal SLP with a TRT
@@ -203,7 +203,7 @@ Zou_2026_pembrolizumab_qol_mbma <- function() {
     slope_qol_improvement <- exp(lslope_qol_improvement + cov_trt_slope_qol_improvement * TRT + eta_arm_slp)
 
     # 5. QoL trajectory on the 0-1 fraction scale (Zou 2026 Eq. 1).
-    qFrac <- e0Arm - emaxArm * (1 - exp(-kel * time)) + slope_qol_improvement * time
+    qFrac <- e0Arm - emaxArm * (1 - exp(-konset * time)) + slope_qol_improvement * time
 
     # 6. Saturation guard, verbatim from Supplementary Codes section A
     #    ("adding a saturation to avoid taking logit(0) (undefined)").

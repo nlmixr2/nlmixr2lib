@@ -325,6 +325,8 @@ Hanan_2026_peginterferon_alfa_eot_mbma <- function() {
     )
   )
 
+  paper_specific_parameters <- c("logitprob_hbsag_loss_mono", "logitprob_hbsag_loss_comb")
+
   ini({
     # ================================================================
     # Hanan 2026 Section 2.3.3 final covariate model, EOT endpoint:
@@ -340,7 +342,7 @@ Hanan_2026_peginterferon_alfa_eot_mbma <- function() {
     # vignette.
     # ================================================================
 
-    logitp_mono <- -2.37
+    logitprob_hbsag_loss_mono <- -2.37
     label("Peg-IFNalpha monotherapy logit-scale EOT HBsAg-loss intercept in the reference population (HBeAg-negative, baseline HBsAg 3 log10 IU/mL, 48 weeks of Peg-IFNalpha); back-transform logit^-1(-2.37) = 8.5% (unitless)")
     # Table 2, EOT model, "Drug effect (Peg-IFNalpha)": estimate
     # (logit) -2.37, transformed estimate 8.54%, %RSE 7.7, 95% PI
@@ -348,7 +350,7 @@ Hanan_2026_peginterferon_alfa_eot_mbma <- function() {
     # reference population (HBeAg-, baseline HBsAg 3 log10 IU/mL,
     # 48 weeks Peg-IFNalpha)."
 
-    logitp_comb <- -2.02
+    logitprob_hbsag_loss_comb <- -2.02
     label("Peg-IFNalpha + nucleos(t)ide analogue logit-scale EOT HBsAg-loss intercept in the reference population; back-transform logit^-1(-2.02) = 11.7% (unitless)")
     # Table 2, EOT model, "Drug effect (Peg-IFNalpha +NA)": estimate
     # (logit) -2.02, transformed estimate 11.7%, %RSE 10.3, 95% PI
@@ -424,8 +426,8 @@ Hanan_2026_peginterferon_alfa_eot_mbma <- function() {
     # drug.eff_d: one fixed effect per regimen d, selected by the
     # combination-therapy indicator rather than estimated as a
     # contrast.
-    drug_eff <- logitp_mono * (1 - CONMED_NUC) +
-                logitp_comb * CONMED_NUC
+    drug_eff <- logitprob_hbsag_loss_mono * (1 - CONMED_NUC) +
+                logitprob_hbsag_loss_comb * CONMED_NUC
 
     # -------- Final covariate model on the logit scale --------------
     logit_p <- drug_eff +

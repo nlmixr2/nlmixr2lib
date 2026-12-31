@@ -112,8 +112,8 @@ Wilbaux_2015_prostate <- function() {
     lrbase <- fix(log(1)); label("Log of latent tumour-variable initial / baseline value LV0; per Wilbaux 2015 Methods; .mod TH(1) = 1 FIX (unitless)")  # .lst FINAL TH 1 = 1.00E+00 (FIX)
 
     # --- K-PD elimination rates (1/day) ---
-    lk1 <- log(0.248);  label("Log of chemotherapy K-PD elimination rate constant Kc (1/day)") # .lst FINAL TH 2 = 2.48E-01; paper Table 1 Kc = 0.248
-    lk2 <- log(0.449);  label("Log of hormonotherapy K-PD elimination rate constant Kh (1/day)") # .lst FINAL TH 3 = 4.49E-01; paper Table 1 Kh = 0.449
+    lkel_chemo <- log(0.248);  label("Log of chemotherapy K-PD elimination rate constant Kc (1/day)") # .lst FINAL TH 2 = 2.48E-01; paper Table 1 Kc = 0.248
+    lkel_hormonotherapy <- log(0.449);  label("Log of hormonotherapy K-PD elimination rate constant Kh (1/day)") # .lst FINAL TH 3 = 4.49E-01; paper Table 1 Kh = 0.449
 
     # --- Half-maximal-effect amounts in the K-PD compartments (AU) ---
     # Saturable Emax inhibition of LV production; Q501 = A50c, Q502 = A50h
@@ -158,7 +158,7 @@ Wilbaux_2015_prostate <- function() {
     # --- Negative-binomial overdispersion (AU, dimensionless) ---
     # OVDP > 0 increases variance of the count distribution above its mean
     # (Var = mu + OVDP * mu^2). OVDP -> 0 reduces to Poisson.
-    lovdp <- log(4.89); label("Log of negative-binomial overdispersion parameter OVDP (unitless)")  # .lst FINAL TH13 = 4.89E+00; paper Table 1 OVDP = 4.9
+    loverdispersion <- log(4.89); label("Log of negative-binomial overdispersion parameter OVDP (unitless)")  # .lst FINAL TH13 = 4.89E+00; paper Table 1 OVDP = 4.9
 
     # --- Log-PSA exponential residual error SD (W1; unitless on log scale) ---
     # NONMEM .mod $ERROR: Y = LOG(PSA) + W1 * ERR(1) with $SIGMA 1 FIX,
@@ -178,7 +178,7 @@ Wilbaux_2015_prostate <- function() {
     #   Row 4: cov(Q501, K1), cov(Q501, K2), var(Q501)
     #   ... etc.
     # ------------------------------------------------------------------
-    etalk1 + etalk2 + etalec50_chemo + etalec50_hormo + etalkoutts + etalsf_steady_state_latent_tumor + etalkinpsa + etalkoutpsa + etalrbase_psa ~ c(
+    etalkel_chemo + etalkel_hormonotherapy + etalec50_chemo + etalec50_hormo + etalkoutts + etalsf_steady_state_latent_tumor + etalkinpsa + etalkoutpsa + etalrbase_psa ~ c(
       # NOTE: the published OMEGA block is not jointly positive-definite
       # (min eigenvalue -2.4e-3, a rounding artifact in the source table),
       # so chol() fails when simulating IIV. Adjusted to the nearest
@@ -200,7 +200,7 @@ Wilbaux_2015_prostate <- function() {
     etakin_ctc + etatlag_ctc_lifespan ~ c(1430, 294, 61.9)  # OMEGA(11,11), OMEGA(12,11), OMEGA(12,12)
 
     # Diagonal $OMEGA on ETA(13) -- log-scale IIV on OVDP.
-    etalovdp ~ 2.25  # OMEGA(13,13)
+    etaloverdispersion ~ 2.25  # OMEGA(13,13)
 
     # The .mod also declares ETA(1) on LV0 (FIX 1e-7) and ETA(14) on W1
     # (FIX 1e-7). Both are treated as fixed-typical-only here: LV0 is
@@ -236,8 +236,8 @@ Wilbaux_2015_prostate <- function() {
     # to match the .mod's MU-reference (no LOG() on THETA(11), THETA(12)).
     # ------------------------------------------------------------------
     rbase       <- exp(lrbase)
-    k1        <- exp(lk1     + etalk1)
-    k2        <- exp(lk2     + etalk2)
+    kel_chemo        <- exp(lkel_chemo     + etalkel_chemo)
+    kel_hormonotherapy        <- exp(lkel_hormonotherapy     + etalkel_hormonotherapy)
     ec50_chemo      <- exp(lec50_chemo   + etalec50_chemo)
     ec50_hormo      <- exp(lec50_hormo   + etalec50_hormo)
     koutts    <- exp(lkoutts + etalkoutts)
@@ -247,7 +247,7 @@ Wilbaux_2015_prostate <- function() {
     rbase_psa      <- exp(lrbase_psa   + etalrbase_psa)
     kin_ctc_ind    <- kin_ctc   + etakin_ctc                   # additive ETA on linear scale
     lag5_ind  <- tlag_ctc_lifespan + etatlag_ctc_lifespan                 # additive ETA on linear scale
-    ovdp      <- exp(lovdp + etalovdp)
+    overdispersion      <- exp(loverdispersion + etaloverdispersion)
     sd_log_psa        <- exp(lsd_log_psa)                       # no IIV (OMEGA fix at 1e-7)
 
     # Latent-variable production rate. .mod $PK: KINTS = TS0 * KOUTTS /
@@ -281,10 +281,10 @@ Wilbaux_2015_prostate <- function() {
     # ------------------------------------------------------------------
 
     # CMT 1: chemotherapy K-PD compartment. AMT = 1 dose per cycle.
-    d/dt(chemo) <- -k1 * chemo
+    d/dt(chemo) <- -kel_chemo * chemo
 
     # CMT 2: hormonotherapy K-PD compartment. AMT = 1 dose per cycle.
-    d/dt(hormo) <- -k2 * hormo
+    d/dt(hormo) <- -kel_hormonotherapy * hormo
 
     # CMT 3: latent tumour variable LV(t). Indirect-response ODE with
     # saturable Emax inhibition by both K-PD compartments.
@@ -309,13 +309,13 @@ Wilbaux_2015_prostate <- function() {
     # dataset issues parallel AMT = 1 doses to CMT 5 alongside the CMT 1
     # doses (same time, same amount); the alag(chemo_d) <- lag5_ind
     # declaration delays each dose's arrival in the chemo_d compartment.
-    d/dt(chemo_d) <- -k1 * chemo_d
+    d/dt(chemo_d) <- -kel_chemo * chemo_d
     alag(chemo_d) <- lag5_ind
 
     # CMT 6: lagged hormonotherapy K-PD compartment. Same as CMT 5 for
     # hormo. Doses to CMT 6 arrive in the compartment after a delay of
     # lag5_ind (= LS).
-    d/dt(hormo_d) <- -k2 * hormo_d
+    d/dt(hormo_d) <- -kel_hormonotherapy * hormo_d
     alag(hormo_d) <- lag5_ind
 
     # CMT 7: lagged latent variable. Same dynamics as latent_tumor but

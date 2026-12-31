@@ -28,7 +28,8 @@ Girard_2012_pimasertib <- function() {
     "intercept_logit_ge1_prev_grade1_2",
     "diff_logit_ge2_prev_grade1_2",
     "intercept_logit_ge1_prev_grade3plus",
-    "diff_logit_ge2_prev_grade3plus"
+    "diff_logit_ge2_prev_grade3plus",
+    "logit_grade_ge1_prev0"
   )
 
   compartmentData <- list(
@@ -108,7 +109,7 @@ Girard_2012_pimasertib <- function() {
     # Cumulative-logit thresholds for P(AE >= 1) (Markov-conditioned on the
     # previous score grouping FPS0/FPS1/FPS2 = (PREV == 0) / (PREV in {1,2}) /
     # (PREV >= 3)).
-    b01 <- -6.12
+    logit_grade_ge1_prev0 <- -6.12
     label("Logit intercept for P(ocular AE >= grade 1) given PREV_AE_SCORE = 0 (unitless)")
     # .lst TH 1 = -6.12E+00 (B01).
 
@@ -203,7 +204,7 @@ Girard_2012_pimasertib <- function() {
     fps2 <- (PREV_AE_SCORE >= 2.5)
 
     # 2. Per-stratum cumulative-logit intercepts for AE >= 1 and AE >= 2.
-    a1 <- fps0 * b01 + fps1 * intercept_logit_ge1_prev_grade1_2 + fps2 * intercept_logit_ge1_prev_grade3plus
+    a1 <- fps0 * logit_grade_ge1_prev0 + fps1 * intercept_logit_ge1_prev_grade1_2 + fps2 * intercept_logit_ge1_prev_grade3plus
     a2 <- a1 + (fps0 * dlogit_grade_ge2_prev0 + fps1 * diff_logit_ge2_prev_grade1_2 + fps2 * diff_logit_ge2_prev_grade3plus)
 
     # 3. Per-stratum Emax (the source comments out the IF(PREVSCOR.GE.3) branch

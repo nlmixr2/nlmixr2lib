@@ -136,7 +136,7 @@ collects them.
 | `cov_sexf_vc`, `cov_wt_vc` | log(0.748), 0.490 | PK | Table S3 footnote c |
 | `cov_pat_ka` | log(1.63) | `Mohamed_2020_upadacitinib` | Table S3 footnote d |
 | `bc_tlag` | fixed(8) | `Mohamed_2020_upadacitinib` | Table S3 'Box-cox Skewness Parameter' |
-| `lka_er`, `ltlag_er`, `logitffo`, `ld2`, `lfrel_er` | log(0.100), log(0.225), logit(0.446), log(6.11), log(0.742) | PK, `_clinresp` | Table S4; control stream F1/F2/D2/ALAG2 lines (Table S7) |
+| `lka_er`, `ltlag_er`, `logitf_first_order`, `ld2`, `lfrel_er` | log(0.100), log(0.225), logit(0.446), log(6.11), log(0.742) | PK, `_clinresp` | Table S4; control stream F1/F2/D2/ALAG2 lines (Table S7) |
 | `etalcl_hv` / `_ra` / `_cd` | 0.162^2, 0.272^2, 0.412^2 | `Mohamed_2020_upadacitinib` | Table S3 %ISV |
 | `etalvc_hv` / `_pat` | 0.134^2, 0.286^2 | `Mohamed_2020_upadacitinib` | Table S3 %ISV |
 | `etalka`, `etaltlag`, `etaiov_ltlag` | 1.13^2, 0.366^2, 0.0936 | `Mohamed_2020_upadacitinib` | Table S3 |

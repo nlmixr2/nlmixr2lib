@@ -172,7 +172,14 @@ Yu_2026_dexamethasone_horse_poppkpd <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lfconv_iso", "lfconv_pho", "ldur_stress")
+  paper_specific_parameters <- c(
+    "lfconv_iso",
+    "lfconv_pho",
+    "ldur_stress",
+    "lk_blood_iso_a_blood",
+    "lk_blood_pho_a_blood",
+    "lk_joint_pho_joint"
+  )
 
   ini({
     # Structure: Yu 2026 Eqs. 1-14 and the NONMEM control streams in the
@@ -202,9 +209,9 @@ Yu_2026_dexamethasone_horse_poppkpd <- function() {
     bpr <- 0.852; label("Blood-to-plasma concentration ratio Rb (unitless)") # Table 2: 0.852 (RSE 1.3%)
 
     # ---- Prodrug conversion in blood (Table 2) ----
-    lkf_iso <- log(22.8); label("Formation rate constant of DEX from DEX isonicotinate in blood kf,b_ISO (1/h)") # Table 2: 22.8 (RSE 16.8%)
+    lk_blood_iso_a_blood <- log(22.8); label("Formation rate constant of DEX from DEX isonicotinate in blood kf,b_ISO (1/h)") # Table 2: 22.8 (RSE 16.8%)
     lfconv_iso <- log(0.812); label("Conversion bioavailability of DEX isonicotinate in blood Ff,b_ISO (fraction)") # Table 2: 81.2% (RSE 10.3%)
-    lkf_pho <- fixed(log(16.7)); label("Formation rate constant of DEX from DEX sodium phosphate in blood kf,b_PHO (1/h)") # Table 2: 16.7 FIX
+    lk_blood_pho_a_blood <- fixed(log(16.7)); label("Formation rate constant of DEX from DEX sodium phosphate in blood kf,b_PHO (1/h)") # Table 2: 16.7 FIX
     lfconv_pho <- fixed(log(1)); label("Conversion bioavailability of DEX sodium phosphate in blood Ff,b_PHO (fraction)") # Table 2: 100% FIX
 
     # ---- IM absorption (Table 2) ----
@@ -212,7 +219,7 @@ Yu_2026_dexamethasone_horse_poppkpd <- function() {
     lka_im <- log(0.131); label("IM absorption rate constant of DEX alcohol ka,m_DEX (1/h)") # Table 2: 0.131 (RSE 19%)
 
     # ---- Intra-articular dosing (Table 2) ----
-    lkf_ia_pho <- fixed(log(30)); label("Formation rate constant of DEX from DEX sodium phosphate in the joint kf,j_PHO (1/h)") # Table 2: 30 FIX
+    lk_joint_pho_joint <- fixed(log(30)); label("Formation rate constant of DEX from DEX sodium phosphate in the joint kf,j_PHO (1/h)") # Table 2: 30 FIX
     lka_ia <- log(4.94); label("Absorption rate constant of DEX from the joint ka,j_DEX (1/h)") # Table 2: 4.94 (RSE 6.9%)
     lfdepot_intraarticular <- fixed(log(1)); label("Bioavailability of DEX from the joint Fj_DEX (fraction)") # Table 2: 100% FIX
 
@@ -264,13 +271,13 @@ Yu_2026_dexamethasone_horse_poppkpd <- function() {
     kd_liver <- exp(lkd_liver + etalclint)
     kp_remainder <- exp(lkp_remainder)
 
-    kf_iso <- exp(lkf_iso)
+    k_blood_iso_a_blood <- exp(lk_blood_iso_a_blood)
     fconv_iso <- exp(lfconv_iso)
-    kf_pho <- exp(lkf_pho)
+    k_blood_pho_a_blood <- exp(lk_blood_pho_a_blood)
     fconv_pho <- exp(lfconv_pho)
     ka_im_iso <- exp(lka_im_iso)
     ka_im <- exp(lka_im)
-    kf_ia_pho <- exp(lkf_ia_pho)
+    k_joint_pho_joint <- exp(lk_joint_pho_joint)
     ka_ia <- exp(lka_ia)
     fdepot_intraarticular <- exp(lfdepot_intraarticular)
 
@@ -295,20 +302,20 @@ Yu_2026_dexamethasone_horse_poppkpd <- function() {
     }
 
     # Inputs to blood (Eq. 6 input terms)
-    input_iv_im <- kf_iso * fconv_iso * blood_iso * mw_dex / mw_iso +
-      kf_pho * fconv_pho * blood_pho * mw_dex / mw_pho +
+    input_iv_im <- k_blood_iso_a_blood * fconv_iso * blood_iso * mw_dex / mw_iso +
+      k_blood_pho_a_blood * fconv_pho * blood_pho * mw_dex / mw_pho +
       ka_im * depot_im
     input_ia <- fdepot_intraarticular * ka_ia * joint
 
     # Prodrugs in blood after IV or IM dosing (Eqs. 1 and 3)
-    d/dt(blood_iso) <- ka_im_iso * depot_im_iso - kf_iso * blood_iso
-    d/dt(blood_pho) <- -kf_pho * blood_pho
+    d/dt(blood_iso) <- ka_im_iso * depot_im_iso - k_blood_iso_a_blood * blood_iso
+    d/dt(blood_pho) <- -k_blood_pho_a_blood * blood_pho
     # IM depots (Eq. 2); DEX alcohol is absorbed straight into blood ($PK DOSE 4)
     d/dt(depot_im_iso) <- -ka_im_iso * depot_im_iso
     d/dt(depot_im) <- -ka_im * depot_im
     # Joint: prodrug conversion then DEX absorption (Eqs. 4-5)
-    d/dt(joint_pho) <- -kf_ia_pho * joint_pho
-    d/dt(joint) <- kf_ia_pho * joint_pho * mw_dex / mw_pho - ka_ia * joint
+    d/dt(joint_pho) <- -k_joint_pho_joint * joint_pho
+    d/dt(joint) <- k_joint_pho_joint * joint_pho * mw_dex / mw_pho - ka_ia * joint
 
     # Blood, liver and remainder tissue (Eqs. 6-8 as coded in $DES)
     d/dt(a_blood) <- input_iv_im + input_ia +

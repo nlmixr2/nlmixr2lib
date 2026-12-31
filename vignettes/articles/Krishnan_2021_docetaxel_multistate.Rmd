@@ -91,7 +91,7 @@ baseline SLD 56 mm (range 10-221), ECOG 0/1 in 108/75 patients. Docetaxel
 | `lk_s_response_s_progression` | 0.0372 /week | Table 3 |
 | `lk_s_progression_s_second_line_secondline`, `lk_s_progression_s_second_line_nosecondline` | 0.171 /week; 0.001 /week fixed | Table 3 rows 'lambda45_POP1' (transition column 'Progression -> Second line') and 'lambda45_POP2' |
 | `lk_s_progression_s_death` (= lambda45) | 0.050 /week at `T_PROGRESSION = 0` | Table 3; Results (`lambda45 = lambda35`); TTP centring adjudicated below |
-| `p_mix_second_line`, `cov_age_mix_second_line` | 0.445; -0.0512 per year on `AGE - 54` | Table 3; Supplementary S3 `$MIX` |
+| `prob_mix_second_line_ref`, `cov_age_mix_second_line` | 0.445; -0.0512 per year on `AGE - 54` | Table 3; Supplementary S3 `$MIX` |
 | `cov_rcfb_sld_k_s_stable_s_response` | -6.42 on `RCFB_SLD + 0.142` | Table 3; Equation 8; centring back-solved below |
 | `cov_sld_relative_change_previous_k_s_response_s_progression` | 1.36, uncentred | Table 3; Supplementary S3 `K23` |
 | `cov_ttp_k_s_progression_s_death` | -0.0477 per week, uncentred | Table 3; adjudicated below |

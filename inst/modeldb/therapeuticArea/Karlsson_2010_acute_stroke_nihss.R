@@ -99,7 +99,17 @@ Karlsson_2010_acute_stroke_nihss <- function() {
     )
   )
 
-  paper_specific_parameters <- c("logitimpr_dlt14", "logitimpr_dge14", "logitf_decline")
+  paper_specific_parameters <- c(
+    "logitimpr_dlt14",
+    "logitimpr_dge14",
+    "logitf_decline",
+    "logitprob_improve",
+    "logitprob_notmax",
+    "logitprob_notmax_dgt45",
+    "logitprob_dropout",
+    "logitprob_dropout_d14to45",
+    "logitprob_dropout_dgt45"
+  )
 
   ini({
     # ==================================================================
@@ -120,38 +130,38 @@ Karlsson_2010_acute_stroke_nihss <- function() {
     # ==================================================================
 
     # ----- Probability of improvement (vs decline); source P1 ---------
-    logitp_improve              <- 0.419
+    logitprob_improve              <- 0.419
     label("Logit of the probability of score improvement at a visit, at the reference age of 73 years (unitless)")
     # Supplement A NIHSS table, "PrIM (1)" = 0.419 (rel SE 0.1286; LLP 95% CI 0.31601-0.52343); source THETA(1)
-    cov_age_p_improve             <- -0.0225
+    cov_age_prob_improve             <- -0.0225
     label("Change in the improvement logit per year of age above 73 years (1/year)")
     # Supplement A NIHSS table, "A1AGE (12)" = -0.0225 (rel SE 0.1969; LLP 95% CI -0.0314 to -0.01373); source THETA(12), A1AGE = THETA(12)*(AGE-73)
 
     # ----- Probability of NOT reaching the maximum (recovered) score;
     #       source P2. Break point at day 45. -------------------------
-    logitp_notmax               <- -1.73
+    logitprob_notmax               <- -1.73
     label("Logit of the probability of not reaching a fully recovered score, on days <= 45 since stroke (unitless)")
     # Supplement A NIHSS table, "PrMAX (2)" = -1.73 (rel SE 0.3884; LLP 95% CI -2.84178 to -0.67416); source THETA(2)
-    logitp_notmax_dgt45         <- -2.64
+    logitprob_notmax_dgt45         <- -2.64
     label("Logit of the probability of not reaching a fully recovered score, on days > 45 since stroke (unitless)")
     # Supplement A NIHSS table, "PrMAX Day > 45 (15)" = -2.64 (rel SE 0.5455; LLP 95% CI -5.00496 to -0.36735); source THETA(15)
-    cov_score_nihss_prev_p_notmax <- 0.474
+    cov_score_nihss_prev_prob_notmax <- 0.474
     label("Change in the not-maximum logit per NIHSS point of the previous score (unitless)")
     # Supplement A NIHSS table, "A2PNH (8)" = 0.474 (rel SE 0.3161; LLP 95% CI 0.38347-0.57751); source THETA(8), A2PNH = THETA(8)*PNH
-    cov_t_prevobs_p_notmax        <- 0.0277
+    cov_t_prevobs_prob_notmax        <- 0.0277
     label("Change in the not-maximum logit per day since the previous observation (1/day)")
     # Supplement A NIHSS table, "A2TLS (11)" = 0.0277 (rel SE 0.7834; LLP 95% CI -0.00613 to 0.06297 -- spans zero, retained by the authors); source THETA(11), A2TLS = THETA(11)*TLS
 
     # ----- Probability of dropout; source P3. Three day intervals and a
     #       PROPORTIONAL informative-dropout term on the predicted
     #       declined score. -----------------------------------------
-    logitp_dropout              <- -4.14
+    logitprob_dropout              <- -4.14
     label("Baseline dropout logit multiplier on days <= 14 since stroke (unitless)")
     # Supplement A NIHSS table, "PrDO (3)" = -4.14 (rel SE 0.09734; LLP 95% CI -4.92048 to -3.42328); source THETA(3)
-    logitp_dropout_d14to45      <- -2.97
+    logitprob_dropout_d14to45      <- -2.97
     label("Baseline dropout logit multiplier on days 14-45 since stroke (unitless)")
     # Supplement A NIHSS table, "PrDO Interval 2 (13)" = -2.97 (rel SE 0.1886; LLP 95% CI -4.06983 to -2.07763); source THETA(13)
-    logitp_dropout_dgt45        <- -4.05
+    logitprob_dropout_dgt45        <- -4.05
     label("Baseline dropout logit multiplier on days > 45 since stroke (unitless)")
     # Supplement A NIHSS table, "PrDO Interval 3 (14)" = -4.05 (rel SE 0.1237; LLP 95% CI -5.29258 to -3.08706); source THETA(14)
     slope_score_p_dropout       <- -0.0334
@@ -200,13 +210,13 @@ Karlsson_2010_acute_stroke_nihss <- function() {
     # parameter. rxode2 requires an error model per endpoint, so each
     # probability is emitted with a tiny fixed additive residual, as in
     # Fukae_2024_valemetostat_orr_investigator.
-    addSd_p_improve             <- fixed(0.001)
+    addSd_prob_improve             <- fixed(0.001)
     label("Placeholder additive residual SD on the improvement probability (unitless)")
     # not from source; the source likelihood is Bernoulli (see vignette Assumptions and deviations)
-    addSd_p_notmax              <- fixed(0.001)
+    addSd_prob_notmax              <- fixed(0.001)
     label("Placeholder additive residual SD on the not-maximum probability (unitless)")
     # not from source; the source likelihood is Bernoulli (see vignette Assumptions and deviations)
-    addSd_p_dropout             <- fixed(0.001)
+    addSd_prob_dropout             <- fixed(0.001)
     label("Placeholder additive residual SD on the dropout probability (unitless)")
     # not from source; the source likelihood is Bernoulli (see vignette Assumptions and deviations)
 
@@ -273,23 +283,23 @@ Karlsson_2010_acute_stroke_nihss <- function() {
     # 4. Probability submodels (source P1, P2, P3).
     # ------------------------------------------------------------------
     # TVA1 = A1COV + THETA(1), with A1COV = THETA(12)*(AGE - 73)
-    p_improve <- expit(logitp_improve + cov_age_p_improve * (AGE - 73))
+    prob_improve <- expit(logitprob_improve + cov_age_prob_improve * (AGE - 73))
 
     # TVA2 = A2COV + THETA(2); IF(DAY.GT.45) TVA2 = A2COV + THETA(15)
     # with A2COV = THETA(8)*PNH + THETA(11)*TLS
-    p_notmax <- expit(
-      (1 - dgt45) * logitp_notmax + dgt45 * logitp_notmax_dgt45 +
-        cov_score_nihss_prev_p_notmax * SCORE_NIHSS_PREV +
-        cov_t_prevobs_p_notmax * T_PREVOBS
+    prob_notmax <- expit(
+      (1 - dgt45) * logitprob_notmax + dgt45 * logitprob_notmax_dgt45 +
+        cov_score_nihss_prev_prob_notmax * SCORE_NIHSS_PREV +
+        cov_t_prevobs_prob_notmax * T_PREVOBS
     )
 
     # Informative dropout, PROPORTIONAL form (Karlsson 2010 Table II
     # footnote b): TVA3 = THETA(3 | 13 | 14) * (1 + THETA(7)*NDE)
     prop_dropout <- 1 + slope_score_p_dropout * nihss_decline
-    p_dropout <- expit(
-      (dle14 * logitp_dropout +
-         d14to45 * logitp_dropout_d14to45 +
-         dgt45 * logitp_dropout_dgt45) * prop_dropout
+    prob_dropout <- expit(
+      (dle14 * logitprob_dropout +
+         d14to45 * logitprob_dropout_d14to45 +
+         dgt45 * logitprob_dropout_dgt45) * prop_dropout
     )
 
     # ------------------------------------------------------------------
@@ -298,9 +308,9 @@ Karlsson_2010_acute_stroke_nihss <- function() {
     #    source adds RV = THETA(6)*EPS(1) INSIDE the logit before the
     #    expit, which is exactly rxode2's logitNorm(sd, low, hi).
     # ------------------------------------------------------------------
-    p_improve ~ add(addSd_p_improve)
-    p_notmax  ~ add(addSd_p_notmax)
-    p_dropout ~ add(addSd_p_dropout)
+    prob_improve ~ add(addSd_prob_improve)
+    prob_notmax  ~ add(addSd_prob_notmax)
+    prob_dropout ~ add(addSd_prob_dropout)
     imz       ~ logitNorm(addSd_imz, 0, 1)
     dez       ~ logitNorm(addSd_dez, 0, 1)
   })

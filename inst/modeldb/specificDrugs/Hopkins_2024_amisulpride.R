@@ -356,27 +356,27 @@ Hopkins_2024_amisulpride <- function() {
     # decimal places; Table 5 rounds two of them differently (RGN9 TKA1 to
     # 0.80 and RGN10 TGAMA1 to 0.70).
     # ---------------------------------------------------------------------
-    lra_cr10     <- fixed(log(1.6536)); label("Weibull dissolution rate scaling, 10% CR tablet (1/h)")      # PK $PK IF (RGN.EQ.1) TKA1 = 1.6536
-    lra_cr25     <- fixed(log(0.1824)); label("Weibull dissolution rate scaling, 25% CR tablet (1/h)")      # PK $PK IF (RGN.EQ.2) TKA1 = 0.1824
-    lra_ir       <- fixed(log(5.7466)); label("Weibull dissolution rate scaling, IR tablet (1/h)")          # PK $PK IF (RGN.EQ.3) TKA1 = 5.7466
-    lra_solution <- fixed(log(7.98));   label("Weibull dissolution rate scaling, oral solution (1/h)")      # PK $PK IF (RGN.EQ.4) TKA1 = 7.98 (unused; solution bypasses the term)
-    lra_cr15     <- fixed(log(0.3276)); label("Weibull dissolution rate scaling, 15% CR tablet (1/h)")      # PK $PK IF (RGN.EQ.5) TKA1 = 0.3276
-    lra_cr25fed  <- fixed(log(1.1305)); label("Weibull dissolution rate scaling, 25% CR tablet fed (1/h)")  # PK $PK IF (RGN.EQ.6) TKA1 = 1.1305 (interpolated)
-    lra_mups30   <- fixed(log(0.18));   label("Weibull dissolution rate scaling, MUPS capsule 30% polymer (1/h)")   # PK $PK IF (RGN.EQ.7) TKA1 = 0.1800
-    lra_mups225  <- fixed(log(0.687));  label("Weibull dissolution rate scaling, MUPS capsule 22.5% polymer (1/h)") # PK $PK IF (RGN.EQ.8) TKA1 = 0.6870
-    lra_cr20     <- fixed(log(0.8457)); label("Weibull dissolution rate scaling, 20% CR tablet (1/h)")      # PK $PK IF (RGN.EQ.9) TKA1 = 0.8457
-    lra_cr40     <- fixed(log(0.1411)); label("Weibull dissolution rate scaling, 40% CR tablet (1/h)")      # PK $PK IF (RGN.EQ.10) TKA1 = 0.1411
+    lrate_weibull_cr10     <- fixed(log(1.6536)); label("Weibull dissolution rate scaling, 10% CR tablet (1/h)")      # PK $PK IF (RGN.EQ.1) TKA1 = 1.6536
+    lrate_weibull_cr25     <- fixed(log(0.1824)); label("Weibull dissolution rate scaling, 25% CR tablet (1/h)")      # PK $PK IF (RGN.EQ.2) TKA1 = 0.1824
+    lrate_weibull_ir       <- fixed(log(5.7466)); label("Weibull dissolution rate scaling, IR tablet (1/h)")          # PK $PK IF (RGN.EQ.3) TKA1 = 5.7466
+    lrate_weibull_solution <- fixed(log(7.98));   label("Weibull dissolution rate scaling, oral solution (1/h)")      # PK $PK IF (RGN.EQ.4) TKA1 = 7.98 (unused; solution bypasses the term)
+    lrate_weibull_cr15     <- fixed(log(0.3276)); label("Weibull dissolution rate scaling, 15% CR tablet (1/h)")      # PK $PK IF (RGN.EQ.5) TKA1 = 0.3276
+    lrate_weibull_cr25fed  <- fixed(log(1.1305)); label("Weibull dissolution rate scaling, 25% CR tablet fed (1/h)")  # PK $PK IF (RGN.EQ.6) TKA1 = 1.1305 (interpolated)
+    lrate_weibull_mups30   <- fixed(log(0.18));   label("Weibull dissolution rate scaling, MUPS capsule 30% polymer (1/h)")   # PK $PK IF (RGN.EQ.7) TKA1 = 0.1800
+    lrate_weibull_mups225  <- fixed(log(0.687));  label("Weibull dissolution rate scaling, MUPS capsule 22.5% polymer (1/h)") # PK $PK IF (RGN.EQ.8) TKA1 = 0.6870
+    lrate_weibull_cr20     <- fixed(log(0.8457)); label("Weibull dissolution rate scaling, 20% CR tablet (1/h)")      # PK $PK IF (RGN.EQ.9) TKA1 = 0.8457
+    lrate_weibull_cr40     <- fixed(log(0.1411)); label("Weibull dissolution rate scaling, 40% CR tablet (1/h)")      # PK $PK IF (RGN.EQ.10) TKA1 = 0.1411
 
-    lgam1_cr10     <- fixed(log(1.3732)); label("Weibull dissolution shape, 10% CR tablet (unitless)")      # PK $PK IF (RGN.EQ.1) TGAMA1 = 1.3732
-    lgam1_cr25     <- fixed(log(1.1305)); label("Weibull dissolution shape, 25% CR tablet (unitless)")      # PK $PK IF (RGN.EQ.2) TGAMA1 = 1.1305
-    lgam1_ir       <- fixed(log(1.4364)); label("Weibull dissolution shape, IR tablet (unitless)")          # PK $PK IF (RGN.EQ.3) TGAMA1 = 1.4364
-    lgam1_solution <- fixed(log(0.905));  label("Weibull dissolution shape, oral solution (unitless)")      # PK $PK IF (RGN.EQ.4) TGAMA1 = 0.905 (unused; solution bypasses the term)
-    lgam1_cr15     <- fixed(log(1.0949)); label("Weibull dissolution shape, 15% CR tablet (unitless)")      # PK $PK IF (RGN.EQ.5) TGAMA1 = 1.0949
-    lgam1_cr25fed  <- fixed(log(5.7466)); label("Weibull dissolution shape, 25% CR tablet fed (unitless)")  # PK $PK IF (RGN.EQ.6) TGAMA1 = 5.7466 (interpolated)
-    lgam1_mups30   <- fixed(log(0.6988)); label("Weibull dissolution shape, MUPS capsule 30% polymer (unitless)")   # PK $PK IF (RGN.EQ.7) TGAMA1 = 0.6988
-    lgam1_mups225  <- fixed(log(1.0411)); label("Weibull dissolution shape, MUPS capsule 22.5% polymer (unitless)") # PK $PK IF (RGN.EQ.8) TGAMA1 = 1.0411
-    lgam1_cr20     <- fixed(log(0.5496)); label("Weibull dissolution shape, 20% CR tablet (unitless)")      # PK $PK IF (RGN.EQ.9) TGAMA1 = 0.5496
-    lgam1_cr40     <- fixed(log(0.7764)); label("Weibull dissolution shape, 40% CR tablet (unitless)")      # PK $PK IF (RGN.EQ.10) TGAMA1 = 0.7764
+    lshape_weibull_cr10     <- fixed(log(1.3732)); label("Weibull dissolution shape, 10% CR tablet (unitless)")      # PK $PK IF (RGN.EQ.1) TGAMA1 = 1.3732
+    lshape_weibull_cr25     <- fixed(log(1.1305)); label("Weibull dissolution shape, 25% CR tablet (unitless)")      # PK $PK IF (RGN.EQ.2) TGAMA1 = 1.1305
+    lshape_weibull_ir       <- fixed(log(1.4364)); label("Weibull dissolution shape, IR tablet (unitless)")          # PK $PK IF (RGN.EQ.3) TGAMA1 = 1.4364
+    lshape_weibull_solution <- fixed(log(0.905));  label("Weibull dissolution shape, oral solution (unitless)")      # PK $PK IF (RGN.EQ.4) TGAMA1 = 0.905 (unused; solution bypasses the term)
+    lshape_weibull_cr15     <- fixed(log(1.0949)); label("Weibull dissolution shape, 15% CR tablet (unitless)")      # PK $PK IF (RGN.EQ.5) TGAMA1 = 1.0949
+    lshape_weibull_cr25fed  <- fixed(log(5.7466)); label("Weibull dissolution shape, 25% CR tablet fed (unitless)")  # PK $PK IF (RGN.EQ.6) TGAMA1 = 5.7466 (interpolated)
+    lshape_weibull_mups30   <- fixed(log(0.6988)); label("Weibull dissolution shape, MUPS capsule 30% polymer (unitless)")   # PK $PK IF (RGN.EQ.7) TGAMA1 = 0.6988
+    lshape_weibull_mups225  <- fixed(log(1.0411)); label("Weibull dissolution shape, MUPS capsule 22.5% polymer (unitless)") # PK $PK IF (RGN.EQ.8) TGAMA1 = 1.0411
+    lshape_weibull_cr20     <- fixed(log(0.5496)); label("Weibull dissolution shape, 20% CR tablet (unitless)")      # PK $PK IF (RGN.EQ.9) TGAMA1 = 0.5496
+    lshape_weibull_cr40     <- fixed(log(0.7764)); label("Weibull dissolution shape, 40% CR tablet (unitless)")      # PK $PK IF (RGN.EQ.10) TGAMA1 = 0.7764
 
     # ---------------------------------------------------------------------
     # Distribution Model (brain) layer. Final estimates from supplement
@@ -496,28 +496,28 @@ Hopkins_2024_amisulpride <- function() {
     is_tablet   <- 1 - is_solution - is_capsule
 
     ra <-
-      exp(lra_cr10)     * FORM_SEP4199_CR10 +
-      exp(lra_cr25)     * FORM_SEP4199_CR25 +
-      exp(lra_ir)       * FORM_SEP4199_IR +
-      exp(lra_solution) * FORM_SEP4199_SOLUTION +
-      exp(lra_cr15)     * FORM_SEP4199_CR15 +
-      exp(lra_cr25fed)  * FORM_SEP4199_CR25_FED +
-      exp(lra_mups30)   * FORM_SEP4199_MUPS30 +
-      exp(lra_mups225)  * FORM_SEP4199_MUPS225 +
-      exp(lra_cr20)     * FORM_SEP4199_CR20 +
-      exp(lra_cr40)     * FORM_SEP4199_CR40
+      exp(lrate_weibull_cr10)     * FORM_SEP4199_CR10 +
+      exp(lrate_weibull_cr25)     * FORM_SEP4199_CR25 +
+      exp(lrate_weibull_ir)       * FORM_SEP4199_IR +
+      exp(lrate_weibull_solution) * FORM_SEP4199_SOLUTION +
+      exp(lrate_weibull_cr15)     * FORM_SEP4199_CR15 +
+      exp(lrate_weibull_cr25fed)  * FORM_SEP4199_CR25_FED +
+      exp(lrate_weibull_mups30)   * FORM_SEP4199_MUPS30 +
+      exp(lrate_weibull_mups225)  * FORM_SEP4199_MUPS225 +
+      exp(lrate_weibull_cr20)     * FORM_SEP4199_CR20 +
+      exp(lrate_weibull_cr40)     * FORM_SEP4199_CR40
 
     gam1 <-
-      exp(lgam1_cr10)     * FORM_SEP4199_CR10 +
-      exp(lgam1_cr25)     * FORM_SEP4199_CR25 +
-      exp(lgam1_ir)       * FORM_SEP4199_IR +
-      exp(lgam1_solution) * FORM_SEP4199_SOLUTION +
-      exp(lgam1_cr15)     * FORM_SEP4199_CR15 +
-      exp(lgam1_cr25fed)  * FORM_SEP4199_CR25_FED +
-      exp(lgam1_mups30)   * FORM_SEP4199_MUPS30 +
-      exp(lgam1_mups225)  * FORM_SEP4199_MUPS225 +
-      exp(lgam1_cr20)     * FORM_SEP4199_CR20 +
-      exp(lgam1_cr40)     * FORM_SEP4199_CR40
+      exp(lshape_weibull_cr10)     * FORM_SEP4199_CR10 +
+      exp(lshape_weibull_cr25)     * FORM_SEP4199_CR25 +
+      exp(lshape_weibull_ir)       * FORM_SEP4199_IR +
+      exp(lshape_weibull_solution) * FORM_SEP4199_SOLUTION +
+      exp(lshape_weibull_cr15)     * FORM_SEP4199_CR15 +
+      exp(lshape_weibull_cr25fed)  * FORM_SEP4199_CR25_FED +
+      exp(lshape_weibull_mups30)   * FORM_SEP4199_MUPS30 +
+      exp(lshape_weibull_mups225)  * FORM_SEP4199_MUPS225 +
+      exp(lshape_weibull_cr20)     * FORM_SEP4199_CR20 +
+      exp(lshape_weibull_cr40)     * FORM_SEP4199_CR40
 
     # -------------------------------------------------------------------
     # 2. Occasion indicators and the inter-occasion variability terms.

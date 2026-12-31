@@ -82,7 +82,7 @@ Every `ini()` value carries an in-file comment pointing to its source.
 | `lkout_hr` (1/day) | 7.51 | 14.3 | Table 1 |
 | `lrbase_hr` (HRss, bpm) | 64.3 | 64.1 | Table 1 |
 | `lsstim_glucose_hr` (SHR, dL/mg) | 0.00407 | 0.00103 | Table 1 |
-| `lqtb` (QTint, ms) | 406 | 409 | Table 1 |
+| `lrbase_qt` (QTint, ms) | 406 | 409 | Table 1 |
 | `lqt_rr_exponent` (alpha) | 0.362 | 0.425 | Table 1 |
 | `kin_circ_famp1`, `tacro1` (AMP1, ph1 h) | none | 0.062, 17.3 | Table 1 |
 | `kin_circ_famp2`, `tacro2` (AMP2, ph2 h) | none | 0.039, 10.7 | Table 1 |
@@ -337,7 +337,7 @@ mQTcG removes both the HR and the glucose terms. Its value is therefore
 exactly `QTint` for every subject at every time, and the mean change is zero.
 
 ```{r qtcg-identity}
-stopifnot(max(abs(s_fed$qtc_hr_glucose - s_fed$qtb)) < 1e-6)
+stopifnot(max(abs(s_fed$qtc_hr_glucose - s_fed$rbase_qt)) < 1e-6)
 ```
 
 # Breakfast-window model

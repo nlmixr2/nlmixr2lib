@@ -144,7 +144,7 @@ Dubois_2016_moxifloxacin_human <- function() {
     # Cirincione 2017 mealQT QT-RR parameterisation already in the
     # package.
     # ================================================================
-    lqtb <- log(399)
+    lrbase_qt <- log(399)
     label("Baseline corrected QT interval QTc0 at RR = 1 s (ms)") # Table IV Healthy subjects moxifloxacin: QTc0 = 399 ms (394-403)
 
     lpow_rr <- log(0.40)
@@ -164,7 +164,7 @@ Dubois_2016_moxifloxacin_human <- function() {
     label("Linear moxifloxacin concentration-effect slope on QT (ms/nM)") # Table IV: slope = 0.0039 ms/nM (0.0033-0.0044)
 
     # Additive sex effect on the baseline QTc0 (human moxifloxacin only).
-    cov_sexf_qtb <- 8
+    cov_sexf_rbase_qt <- 8
     label("Additive baseline QTc0 shift for females (ms)") # Table IV: Sex effect = 8 ms (5-12); applied to females, reference male
 
     # ================================================================
@@ -174,7 +174,7 @@ Dubois_2016_moxifloxacin_human <- function() {
     # slope the between-subject SD is CV/100 * slope so the variance is
     # (CV/100 * slope)^2.
     # ================================================================
-    etalqtb ~ 0.0025069 # Table IV BSV(QT0) = 5.01% -> log(1 + 0.0501^2)
+    etalrbase_qt ~ 0.0025069 # Table IV BSV(QT0) = 5.01% -> log(1 + 0.0501^2)
     etalpow_rr ~ 0.1553785 # Table IV BSV(alpha) = 41% -> log(1 + 0.41^2)
     etalamp ~ 0.0028051 # Table IV BSV(A) = 5.3% -> log(1 + 0.053^2)
     etaltacro ~ 0.0318862 # Table IV BSV(phi) = 18% -> log(1 + 0.18^2)
@@ -188,7 +188,7 @@ Dubois_2016_moxifloxacin_human <- function() {
   })
 
   model({
-    qtb <- exp(lqtb + etalqtb) + cov_sexf_qtb * SEXF
+    rbase_qt <- exp(lrbase_qt + etalrbase_qt) + cov_sexf_rbase_qt * SEXF
     pow_rr <- exp(lpow_rr + etalpow_rr)
     amp <- exp(lamp + etalamp)
     tacro <- exp(ltacro + etaltacro)
@@ -200,7 +200,7 @@ Dubois_2016_moxifloxacin_human <- function() {
     # Dubois 2016 Eq. 1: QT-RR power correction + 24-h circadian baseline
     # + linear concentration-effect term. t is clock time (h); phi
     # (tacro) is the clock time at which the circadian rhythm peaks.
-    qt <- qtb * rr^pow_rr +
+    qt <- rbase_qt * rr^pow_rr +
       amp * cos(2 * pi * (t - tacro) / 24) +
       slope_i * CP_MOXIFLOXACIN_NM
 

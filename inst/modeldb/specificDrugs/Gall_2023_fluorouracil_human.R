@@ -52,7 +52,6 @@ Gall_2023_fluorouracil_human <- function() {
     "kfluorouridine_diphosphate",
     "kfluorouridine_triphosphate",
     "kefluorouridine_triphosphate",
-    "citss",
     "clcitru",
     "loss50",
     "kdetach_apo",
@@ -183,7 +182,7 @@ Gall_2023_fluorouracil_human <- function() {
     label("Steady-state proliferative-progenitor number p_ss (cells)") # Table 1: 19.446, human value [30]
     n_nonproliferative_ss <- fixed(11.154)
     label("Steady-state non-proliferative crypt-cell number d_ss (cells)") # Table 1: 11.154, human value [30]
-    vss <- fixed(4 * 32.6)
+    rbase_villus <- fixed(4 * 32.6)
     label("Steady-state villus-cell number v_ss (cells)") # Table 1: 4 x 32.6, scaled using the mouse villus/crypt ratio
 
     # ==================================================================
@@ -204,7 +203,7 @@ Gall_2023_fluorouracil_human <- function() {
     # citrulline half-life of 0.65 h [56]; the production rate is derived at
     # the human steady state in model().
     # ==================================================================
-    citss <- fixed(7175.064)
+    rbase_citrulline <- fixed(7175.064)
     label("Steady-state plasma citrulline concentration citru_ss (ng/mL)") # Table 1: 7175.064, human value [18]
     clcitru <- fixed(1.066380278)
     label("Plasma citrulline elimination rate Cl_Citru (1/h)") # Table 1: 1.066380278, human value [56]
@@ -224,8 +223,8 @@ Gall_2023_fluorouracil_human <- function() {
     delta_sp <- kgrow_stem
     delta_pd <- kgrow_proliferative * (1 + gain_feedback_villus / 2) + delta_sp * n_stem_ss / n_proliferative_ss
     delta_dv <- delta_pd * n_proliferative_ss / n_nonproliferative_ss
-    tau_v <- delta_dv * n_nonproliferative_ss / vss
-    kcitru <- clcitru * citss / vss^2
+    tau_v <- delta_dv * n_nonproliferative_ss / rbase_villus
+    kcitru <- clcitru * rbase_citrulline / rbase_villus^2
 
     # --- Intracellular 5-FU metabolism driven by external plasma 5-FU
     # (Eqs S3-S5). ------------------------------------------------------
@@ -239,7 +238,7 @@ Gall_2023_fluorouracil_human <- function() {
     kill <- kkill * emax_fluorouridine_triphosphate
 
     # --- Human epithelial cell dynamics (Eqs S10-S18). ------------------
-    feedback <- gain_feedback_villus * vss / (vss + villus)
+    feedback <- gain_feedback_villus * rbase_villus / (rbase_villus + villus)
     migration <- ((stem + prolif) / (n_stem_ss + n_proliferative_ss))^pow_crypt_villus_crowding
     d/dt(stem) <- kgrow_stem * stem * (1 - arrest - kill) - delta_sp * stem * stem / n_stem_ss
     d/dt(prolif) <- delta_sp * stem * stem / n_stem_ss +
@@ -258,12 +257,12 @@ Gall_2023_fluorouracil_human <- function() {
     stem(0) <- n_stem_ss
     prolif(0) <- n_proliferative_ss
     nonprolif(0) <- n_nonproliferative_ss
-    villus(0) <- vss
-    citr(0) <- citss
+    villus(0) <- rbase_villus
+    citr(0) <- rbase_citrulline
 
     # --- Clinical-readout observables. ----------------------------------
     villus_total <- villus + varr + vapo
-    cellloss <- max(0, 1 - villus_total / vss)
+    cellloss <- max(0, 1 - villus_total / rbase_villus)
     prob_diarrhea <- 1 - expit(logite0_diarrhea + slope_diarrhea * cellloss / (cellloss + loss50))
   })
 }

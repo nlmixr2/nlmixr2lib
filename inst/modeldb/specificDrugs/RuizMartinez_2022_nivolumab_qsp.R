@@ -176,7 +176,8 @@ RuizMartinez_2022_nivolumab_qsp <- function() {
     "vol_v_c",
     "vol_v_p",
     "k_m1p1_tcr_nonsignal",
-    "n_generations_tcr"
+    "n_generations_tcr",
+    "krecycle_mhc"
   )
 
   units <- list(
@@ -969,8 +970,8 @@ RuizMartinez_2022_nivolumab_qsp <- function() {
     ec50_apc_maturation <- fixed(6.02214199e+14); label("Cytokine concentration for half-maximal APC maturation (count/L)")  # S2 Table, sheet 'QSP default parameters' (c50 = 1e-09 molarity)
     damps <- fixed(8069670266.6); label("Concentration of cytokines released per dying cancer cell (unitless)")  # S2 Table, sheet 'QSP default parameters' (DAMPs = 1.34e-14 mole/cell)
     n_sites_apc <- fixed(10); label("Maxium number of T Cells an APC can interact with (unitless)")  # S2 Table, sheet 'QSP default parameters' (n_sites_APC = 10 dimensionless)
-    kin <- fixed(14.4); label("Rate of MHC internalization (1/day)")  # S2 Table, sheet 'QSP default parameters' (kin = 14.4 1/day)
-    kout <- fixed(28.8); label("Rate of MHC externalization (1/day)")  # S2 Table, sheet 'QSP default parameters' (kout = 28.8 1/day)
+    kint_mhc <- fixed(14.4); label("Rate of MHC internalization (1/day)")  # S2 Table, sheet 'QSP default parameters' (kin = 14.4 1/day)
+    krecycle_mhc <- fixed(28.8); label("Rate of MHC externalization (1/day)")  # S2 Table, sheet 'QSP default parameters' (kout = 28.8 1/day)
     k_p0_up <- fixed(14.4); label("Rate of antigen uptake by APCs (1/(count*day))")  # S2 Table, sheet 'QSP default parameters' (k_P0_up = 14.4 1/day/cell)
     k_xp0_deg <- fixed(2); label("Rate of extracellular antigen degradation (1/day)")  # S2 Table, sheet 'QSP default parameters' (k_xP0_deg = 2 1/day)
     k_antigen0_deg <- fixed(17.28); label("Rate of endosomal antigen degradation (1/day)")  # S2 Table, sheet 'QSP default parameters' (k_P0_deg = 17.28 1/day)
@@ -1334,7 +1335,7 @@ RuizMartinez_2022_nivolumab_qsp <- function() {
     v43 <- k_mapc_death*x_V_LN_mAPC   # R43 mAPC death in the lymph node
     v44 <- kdeg_cytokine*(c0-x_V_T_c)*vol_V_T   # R44 Baseline cytokine secretion/degradation
     v45 <- R_Tcell*damps   # R45 Cytokine release in response to the tumour
-    v46 <- (kout*x_A_e_M1*m_A_e)-(kin*x_A_s_M1*m_A_s)   # R46 MHC translocation
+    v46 <- (krecycle_mhc*x_A_e_M1*m_A_e)-(kint_mhc*x_A_s_M1*m_A_s)   # R46 MHC translocation
     v47 <- n_t0_clones*p0_c1*(a_k_C1_death+a_k_C1_therapy+(((k_c_t1*x_V_T_T1)/(C_total+T_total+1))*(1-H_PD1_C1)))*x_V_T_C1*vol_V_T   # R47 Antigen deposition from dying cancer cells
     v48 <- k_xp0_deg*x_V_LN_P0*m_V_LN   # R48 Free antigen degradation
     v49 <- k_p0_up*x_V_LN_mAPC*x_V_LN_P0*m_V_LN   # R49 Antigen uptake by mature antigen presenting cells
@@ -1344,7 +1345,7 @@ RuizMartinez_2022_nivolumab_qsp <- function() {
     v53 <- k_p0_on*x_V_e_p0*x_A_e_M1*m_A_e   # R53 Antigen-MHC binding in endosome
     v54 <- k_p0_d1*k_p0_on*x_A_e_M1p0*m_A_e   # R54 Antigen-MHC unbinding in endosome
     v55 <- k_p0_d1*k_p0_on*x_A_s_M1p0*m_A_s   # R55 Antigen-MHC unbinding on APC surface
-    v56 <- kout*x_A_e_M1p0*m_A_e   # R56 Antigen-MHC translocation
+    v56 <- krecycle_mhc*x_A_e_M1p0*m_A_e   # R56 Antigen-MHC translocation
     v57 <- n_t1_clones*p1_c1*(a_k_C1_death+a_k_C1_therapy+(((k_c_t1*x_V_T_T1)/(C_total+T_total+1))*(1-H_PD1_C1)))*x_V_T_C1*vol_V_T   # R57 Antigen deposition from dying cancer cells
     v58 <- k_xp1_deg*x_V_LN_P1*m_V_LN   # R58 Free antigen degradation
     v59 <- k_p1_up*x_V_LN_mAPC*x_V_LN_P1*m_V_LN   # R59 Antigen uptake by mature antigen presenting cells
@@ -1354,7 +1355,7 @@ RuizMartinez_2022_nivolumab_qsp <- function() {
     v63 <- k_p1_on*x_V_e_p1*x_A_e_M1*m_A_e   # R63 Antigen-MHC binding in endosome
     v64 <- k_p1_d1*k_p1_on*x_A_e_M1p1*m_A_e   # R64 Antigen-MHC unbinding in endosome
     v65 <- k_p1_d1*k_p1_on*x_A_s_M1p1*m_A_s   # R65 Antigen-MHC unbinding on APC surface
-    v66 <- kout*x_A_e_M1p1*m_A_e   # R66 Antigen-MHC translocation
+    v66 <- krecycle_mhc*x_A_e_M1p1*m_A_e   # R66 Antigen-MHC translocation
     v67 <- q_P_nivo*((x_V_C_nivo/f_volume_available_c_nivo)-(x_V_P_nivo/f_volume_available_p_nivo))   # R67 nivo diffusive transport to peripheral compartment
     v68 <- q_T_nivo*((x_V_C_nivo/f_volume_available_c_nivo)-(x_V_T_nivo/f_volume_available_t_nivo))   # R68 nivo diffusive transport to tumor compartment
     v69 <- q_lymph_node_nivo*((x_V_C_nivo/f_volume_available_c_nivo)-(x_V_LN_nivo/f_volume_available_ln_nivo))   # R69 nivo diffusive transport to lymph node compartment

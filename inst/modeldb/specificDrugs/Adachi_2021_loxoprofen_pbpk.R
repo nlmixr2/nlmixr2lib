@@ -154,7 +154,7 @@ Adachi_2021_loxoprofen_pbpk <- function() {
     #      volumes). ----
     v_liver <- fixed(1.5)
     label("Liver volume Vh (L)") # Methods 'V h and V r are the liver (1.5 L) and kidney (0.28 L) volumes'
-    vr <- fixed(0.28)
+    v_kidney <- fixed(0.28)
     label("Kidney volume Vr (L)") # Methods 'the liver (1.5 L) and kidney (0.28 L) volumes'
     q_hepatic <- fixed(96.6)
     label("Hepatic blood flow Qh (L/h)") # Methods 'Q h /Q r are the blood flow rates ... (96.6 L/h)'
@@ -183,10 +183,10 @@ Adachi_2021_loxoprofen_pbpk <- function() {
     # concentration whose plasma-referenced value is C/Kp (Eqs 1-7 of Methods).
     Ch <- liver / v_liver # loxoprofen liver concentration
     Cb <- central / vc # loxoprofen systemic blood concentration
-    Cr <- kidney / vr # loxoprofen kidney concentration
+    Cr <- kidney / v_kidney # loxoprofen kidney concentration
     Ch_m1 <- liver_m1 / v_liver # metabolite liver concentration
     Cb_m1 <- central_m1 / vc_m1 # metabolite systemic blood concentration
-    Cr_m1 <- kidney_m1 / vr # metabolite kidney concentration
+    Cr_m1 <- kidney_m1 / v_kidney # metabolite kidney concentration
 
     # ---- Loxoprofen ODEs (Eqs 1-4) ----
     # Eq 1: first-order loss of gut amount; dose enters gut scaled by Fa*Fg.

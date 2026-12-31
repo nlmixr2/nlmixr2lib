@@ -64,10 +64,8 @@ VegaVilla_2013_sodium_nitrite_qsp <- function() {
     "lk_nitrite_t_nitrate_t",
     "lcl0_no2",
     "ls_no2",
-    "lvno2_p",
     "lcl0_no3",
     "ls_no3",
-    "lvno3_p",
     "lkpr_no2",
     "lkrp_no3",
     "lkno3_r",
@@ -108,11 +106,11 @@ VegaVilla_2013_sodium_nitrite_qsp <- function() {
     # (Vega-Villa 2013 Eq. 5 and Eq. 6).
     lcl0_no2 <- log(0.382);    label("Basal clearance for endogenous nitrite (L/min)")  # Table 1
     ls_no2   <- log(4.524);    label("Slope factor on nitrite clearance (L/umol)")      # Table 1
-    lvno2_p  <- log(12.418);   label("Volume of distribution of nitrite in central compartment (L)")  # Table 1
+    lv_plasma_no2  <- log(12.418);   label("Volume of distribution of nitrite in central compartment (L)")  # Table 1
 
     lcl0_no3 <- log(9.41e-3);  label("Basal clearance for endogenous nitrate (L/min)")  # Table 1
     ls_no3   <- log(0.017);    label("Slope factor on nitrate clearance (L/umol)")      # Table 1
-    lvno3_p  <- log(12.418);   label("Volume of distribution of nitrate in central compartment (L)")  # Table 1
+    lv_plasma_no3  <- log(12.418);   label("Volume of distribution of nitrate in central compartment (L)")  # Table 1
 
     # Plasma <-> RBC exchange.
     lkpr_no2 <- log(0.019);    label("Nitrite uptake rate constant from plasma into RBC (1/min)")  # Table 1
@@ -138,9 +136,9 @@ VegaVilla_2013_sodium_nitrite_qsp <- function() {
     lsmethb <- log(0.045);     label("Slope factor on methemoglobin-induced reductase production (L/umol)")     # Table 1
 
     # RBC volumes of distribution.
-    lvr_no2   <- log(5.816);   label("Volume of distribution of nitrite in RBC (L)")        # Table 1
-    lvr_no3   <- log(4.391);   label("Volume of distribution of nitrate in RBC (L)")        # Table 1
-    lvr_methb <- log(3.284);   label("Volume of distribution of methemoglobin in RBC (L)")  # Table 1
+    lv_rbc_no2   <- log(5.816);   label("Volume of distribution of nitrite in RBC (L)")        # Table 1
+    lv_rbc_no3   <- log(4.391);   label("Volume of distribution of nitrate in RBC (L)")        # Table 1
+    lv_rbc_methb <- log(3.284);   label("Volume of distribution of methemoglobin in RBC (L)")  # Table 1
 
     # Direct plasma nitrite-to-nitrate conversion (supplement THETA(7) TVKNO3P,
     # fixed to zero in the final model; included for structural completeness).
@@ -156,14 +154,14 @@ VegaVilla_2013_sodium_nitrite_qsp <- function() {
     etalkpt_no2  ~ 0.00807   # 9% CV (Table 1, on kPT_NO2 / supplement TVQ)
     etalktp_no2  ~ 1.0851    # 140% CV (Table 1, on kTP_NO2 / supplement TVV4)
     etalkno2_rdt ~ log(1 + 1.8^2)  # 180% CV (Table 1, on kNO2_RDT / supplement KNO2RDT)
-    etalvno2_p   ~ 0.5139    # 82% CV (Table 1, on VNO2_P / supplement V1)
+    etalv_plasma_no2   ~ 0.5139    # 82% CV (Table 1, on VNO2_P / supplement V1)
     etalcl0_no3  ~ 1.1787    # 150% CV (Table 1, on CL(0)_NO3 / supplement CLR3)
     etalkpr_no2  ~ 0.7932    # 110% CV (Table 1, on kPR_NO2 / supplement KPRNO2)
     etalkrp_no3  ~ log(1 + 0.96^2)  # 96% CV (Table 1, on kRP_NO3 / supplement KRPNO3)
     etalkno3_r   ~ 0.1907    # 46% CV (Table 1, on kNO3_R / supplement KNO3R)
     etalsmethb   ~ 1.0851    # 140% CV (Table 1, on SMetHb / supplement STIM)
-    etalvr_no2   ~ 0.1284    # 37% CV (Table 1, on VR_NO2 / supplement VRBC_NO2)
-    etalvr_methb ~ 0.2231    # 50% CV (Table 1, on VR_MethHb / supplement V5)
+    etalv_rbc_no2   ~ 0.1284    # 37% CV (Table 1, on VR_NO2 / supplement VRBC_NO2)
+    etalv_rbc_methb ~ 0.2231    # 50% CV (Table 1, on VR_MethHb / supplement V5)
 
     # ---- Residual error (Vega-Villa 2013 Table 1, final estimates) ----
     # Combined additive + proportional on each endpoint; nitrate plasma and
@@ -217,10 +215,10 @@ VegaVilla_2013_sodium_nitrite_qsp <- function() {
     k_nitrite_t_nitrate_t     <- exp(lk_nitrite_t_nitrate_t)
     cl0_no2  <- exp(lcl0_no2)
     s_no2    <- exp(ls_no2)
-    vno2_p   <- exp(lvno2_p + etalvno2_p)
+    v_plasma_no2   <- exp(lv_plasma_no2 + etalv_plasma_no2)
     cl0_no3  <- exp(lcl0_no3 + etalcl0_no3)
     s_no3    <- exp(ls_no3)
-    vno3_p   <- exp(lvno3_p)
+    v_plasma_no3   <- exp(lv_plasma_no3)
     kpr_no2  <- exp(lkpr_no2 + etalkpr_no2)
     krp_no3  <- exp(lkrp_no3 + etalkrp_no3)
     kno3_r   <- exp(lkno3_r + etalkno3_r)
@@ -229,19 +227,19 @@ VegaVilla_2013_sodium_nitrite_qsp <- function() {
     khbno2   <- exp(lkhbno2)
     kdeg     <- exp(lkdeg)
     smethb   <- exp(lsmethb + etalsmethb)
-    vr_no2   <- exp(lvr_no2 + etalvr_no2)
-    vr_no3   <- exp(lvr_no3)
-    vr_methb <- exp(lvr_methb + etalvr_methb)
+    v_rbc_no2   <- exp(lv_rbc_no2 + etalv_rbc_no2)
+    v_rbc_no3   <- exp(lv_rbc_no3)
+    v_rbc_methb <- exp(lv_rbc_methb + etalv_rbc_methb)
 
     # ---- Baseline hemoglobin pools (computed once at t = 0) ----
     # Supplement $PK Eq. 13 and 14: oxyHb and deoxyHb are fractions of
     # (HBT - MetHb_amount). 77/23 split per Roberson 2012 (ref 45).
-    bl_methb_amt   <- bl_methb_conc * vr_methb     # umol
+    bl_methb_amt   <- bl_methb_conc * v_rbc_methb     # umol
     oxy_hb_0       <- (hbt - bl_methb_amt) * 0.77  # umol
     deoxy_hb_0     <- (hbt - bl_methb_amt) * 0.23  # umol
 
     # ---- Steady-state initial conditions (supplement $PK closed forms) ----
-    bl_nitrite_p_amt <- bl_nitrite_p_conc * vno2_p
+    bl_nitrite_p_amt <- bl_nitrite_p_conc * v_plasma_no2
     bl_nitrite_r_amt <- kpr_no2 * bl_nitrite_p_amt /
       (kno_r * deoxy_hb_0 + kno3_r * oxy_hb_0)
     bl_no_r_amt <- kno_r * deoxy_hb_0 * bl_nitrite_r_amt /
@@ -249,8 +247,8 @@ VegaVilla_2013_sodium_nitrite_qsp <- function() {
     bl_nitrate_r_amt <- (kno3_r * bl_nitrite_r_amt * oxy_hb_0 +
                          khbno2 * bl_no_r_amt * oxy_hb_0) / krp_no3
 
-    kel_no2 <- cl0_no2 / vno2_p
-    kel_no3 <- cl0_no3 / vno3_p
+    kel_no2 <- cl0_no2 / v_plasma_no2
+    kel_no3 <- cl0_no3 / v_plasma_no3
     ss_b <- kel_no3 + kno2_rdt + kpt_no3
     ss_d <- ktp_no2 + k_nitrite_t_nitrate_t
     # Note: supplement E_ss has a KNO3P term that drops because KNO3P is
@@ -278,23 +276,23 @@ VegaVilla_2013_sodium_nitrite_qsp <- function() {
     deoxy_hb <- (hbt - methb) * 0.23
 
     # ---- Time-varying renal clearances (linear in concentration above baseline) ----
-    nitrite_p_conc <- nitrite_p / vno2_p
-    nitrate_p_conc <- nitrate_p / vno3_p
+    nitrite_p_conc <- nitrite_p / v_plasma_no2
+    nitrate_p_conc <- nitrate_p / v_plasma_no3
     cl_no2_t <- cl0_no2 * (1 + s_no2 * (nitrite_p_conc - bl_nitrite_p_conc))
-    cl_no3_t <- cl0_no3 * (1 + s_no3 * (nitrate_p_conc - bl_nitrate_p_amt / vno3_p))
+    cl_no3_t <- cl0_no3 * (1 + s_no3 * (nitrate_p_conc - bl_nitrate_p_amt / v_plasma_no3))
 
     # ---- Methemoglobin reductase stimulation ----
-    methb_conc <- methb / vr_methb
+    methb_conc <- methb / v_rbc_methb
 
     # ---- ODE system (Vega-Villa 2013 Eq. 1-12, supplement $DES; amounts in umol) ----
     d/dt(nitrite_p) <- kin_no2 + kno2_rdt * nitrate_p + ktp_no2 * nitrite_t -
                        kpt_no2 * nitrite_p - kno3_p * nitrite_p - kpr_no2 * nitrite_p -
-                       cl_no2_t / vno2_p * nitrite_p
+                       cl_no2_t / v_plasma_no2 * nitrite_p
     d/dt(nitrite_r) <- kpr_no2 * nitrite_p - kno_r * nitrite_r * deoxy_hb -
                        kno3_r * nitrite_r * oxy_hb
     d/dt(nitrate_p) <- kno3_p * nitrite_p + krp_no3 * nitrate_r + ktp_no3 * nitrate_t -
                        kno2_rdt * nitrate_p - kpt_no3 * nitrate_p -
-                       cl_no3_t / vno3_p * nitrate_p
+                       cl_no3_t / v_plasma_no3 * nitrate_p
     d/dt(nitrate_r) <- kno3_r * nitrite_r * oxy_hb - krp_no3 * nitrate_r +
                        khbno2 * no_r * oxy_hb
     d/dt(methb)     <- kno_r * nitrite_r * deoxy_hb + kno3_r * nitrite_r * oxy_hb -
@@ -320,11 +318,11 @@ VegaVilla_2013_sodium_nitrite_qsp <- function() {
     no_r(0)      <- bl_no_r_amt
 
     # ---- Observation variables (concentrations, umol/L) ----
-    Cc_nitrite_p <- nitrite_p / vno2_p
-    Cc_nitrite_r <- nitrite_r / vr_no2
-    Cc_nitrate_p <- nitrate_p / vno3_p
-    Cc_nitrate_r <- nitrate_r / vr_no3
-    Cc_methb     <- methb / vr_methb
+    Cc_nitrite_p <- nitrite_p / v_plasma_no2
+    Cc_nitrite_r <- nitrite_r / v_rbc_no2
+    Cc_nitrate_p <- nitrate_p / v_plasma_no3
+    Cc_nitrate_r <- nitrate_r / v_rbc_no3
+    Cc_methb     <- methb / v_rbc_methb
 
     # ---- Residual error ----
     Cc_nitrite_p ~ add(addSd_Cc_nitrite_p) + prop(propSd_Cc_nitrite_p)

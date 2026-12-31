@@ -76,6 +76,8 @@ Winter_2024_oxytetracycline_cattle <- function() {
     notes = "Meta-analysis of eight data sets pooled by the authors. Sampling was rich (11-27 samples per animal per administration, at least 2 within the first hour and 7 within 24 h); sampling windows ran 0-48 h to 0-288 h. Twelve of 1,730 samples (0.7%) were below the limit of quantification and were discarded (Beal M1). Breed was 24 dairy / 45 beef (Friesian Holstein, Jersey, Aberdeen Angus cross, Polled Hereford and unspecified); breed, sex and health status were screened and rejected as covariates. A 'source' covariate (formulation plus analytical method, seven levels) was explored on Ka2 only, as a formulation-comparison exercise reported in Supplementary Table S4; it is NOT part of the final model and was deliberately excluded from the authors' Monte Carlo simulations so that the simulated variability reflects the diversity of EU formulations. Routes are carried in the rxode2 cmt column: 'central' for an intravenous dose; a simultaneous pair of dose records to 'depot1' and 'depot2', each carrying the full nominal dose, for an intramuscular dose (bioavailability is applied per depot by f(), exactly as the two Phoenix dosepoint() statements do). All parameters are body-weight-normalised, so amt is a per-kilogram amount in microg/kg (20 mg/kg = 20000). The rapid-site fraction Frapid carries the paper's exponential IIV, which has no upper bound, so the simulated fraction is capped at 1: 1.4% of animals sit at the cap and the SD of Frapid is 1.9% below that of the fitted lognormal."
   )
 
+  paper_specific_parameters <- c("lf_rapid_absorption")
+
   ini({
     # ------------------------------------------------------------------
     # Structural parameters -- Winter 2024 Table 1, "Single run Estimates"
@@ -124,7 +126,7 @@ Winter_2024_oxytetracycline_cattle <- function() {
     # so 1.4% of animals sit at the cap (Frapid = 1, slow depot empty), and the
     # SD of Frapid falls from 0.0967 (lognormal) to 0.0949 (capped), 1.9%
     # lower; the mean falls 0.08%. The eta stays in its published full block.
-    lffo       <- log(0.757) ; label("Fraction of the bioavailable dose entering the rapid (Ka1) absorption site (fraction)")   # Winter 2024 Table 1 tvFrapid = 0.757
+    lf_rapid_absorption       <- log(0.757) ; label("Fraction of the bioavailable dose entering the rapid (Ka1) absorption site (fraction)")   # Winter 2024 Table 1 tvFrapid = 0.757
     logitfdepot <- 1.281      ; label("Total intramuscular bioavailability on the ilogit scale; F1; expit(1.281) = 0.783 (unitless)")              # Winter 2024 Table 1 tvF1 = 1.281 (ilogit scale; the table annotates the back-transform as a total F of 78.6%)
 
     # ------------------------------------------------------------------
@@ -155,7 +157,7 @@ Winter_2024_oxytetracycline_cattle <- function() {
     # Block 1 (Table 2 order nKa1, nKa2, nF1, nTlag, nFrapid). Eta shrinkage
     # 16.7%, 20.0%, 25.6%, 43.9%, 18.2%.
     # ------------------------------------------------------------------
-    etalka + etalka_depot2 + etalogitfdepot + etaltlag + etalffo ~
+    etalka + etalka_depot2 + etalogitfdepot + etaltlag + etalf_rapid_absorption ~
       c(0.080095,
         0.103949, 0.19011,
         -0.095537, -0.138489, 0.331033,
@@ -203,8 +205,8 @@ Winter_2024_oxytetracycline_cattle <- function() {
     # Frapid is a plain fraction with exponential IIV, capped at 1 where it
     # splits the dose (see the bound note in ini()); F1 is on the ilogit
     # scale (see the ini() note and the vignette Errata).
-    ffo        <- exp(lffo + etalffo)
-    ffo_capped <- min(ffo, 1)
+    f_rapid_absorption        <- exp(lf_rapid_absorption + etalf_rapid_absorption)
+    ffo_capped <- min(f_rapid_absorption, 1)
     fdepot     <- expit(logitfdepot + etalogitfdepot)
 
     # Three-compartment disposition with two parallel absorption depots.

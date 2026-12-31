@@ -53,7 +53,7 @@ target-mediated drug disposition (TMDD) model with first-order subcutaneous
 absorption (`ka`, bioavailability `F`), linear free-drug clearance (`CL`),
 intercompartmental exchange (`Q`, `Vp`), complex elimination (`ke(P)`), and a
 monotonically declining target synthesis rate `ksyn(t)` decaying from `ksyn_target_initial`
-toward `ksyn_inf` at rate `kdes` (`1/year`).
+toward `ksyn_inf` at rate `kdecay_ksyn_target` (`1/year`).
 
 **Relationship to `Yu_2022_ofatumumab`:** A later peer-reviewed publication by
 the sponsor (Yu et al., 2022, *CNS Drugs* 36(3):283-300; packaged separately as
@@ -130,11 +130,11 @@ BLA 125326 SUPPL-70, PDF pp. 350-363):
 | `beta(ksyn0, WT70)` | -0.387 (19.4%) | -0.387 | Table 2-1, p. 12 (PDF p. 352) |
 | `beta(ksyn0, IV)` | 1.68 (4.28%) | 1.68 | Table 2-1, p. 12 (PDF p. 352) |
 | `ksyn_inf` (asymptotic synth.) | 0.0431 nmol/L/day (16.5%) | `log(0.0064219)` mg/L/day | Table 2-1, p. 12; MW PDF p. 260 |
-| `kdes` (synth. decay rate) | 2.65 /year (6.03%) | `log(2.65)` | Table 2-1, p. 12 (PDF p. 352) |
+| `kdecay_ksyn_target` (synth. decay rate) | 2.65 /year (6.03%) | `log(2.65)` | Table 2-1, p. 12 (PDF p. 352) |
 | `KD` (dissociation constant) | 0.167 nmol/L (fixed) | `fixed(log(0.024883))` mg/L | Table 2-1, p. 12; MW PDF p. 260 |
 | `koff` (dissociation rate) | 5.53 /day (fixed) | `fixed(log(5.53))` | Table 2-1, p. 12 (PDF p. 352) |
-| IIV SD: `ka`, `CL`, `kdes` | 0.829, 0.57, 1.09 | `0.829^2`, `0.57^2`, `1.09^2` | Table 2-1, p. 12 (PDF p. 352) |
-| Correlations `(ka, CL, kdes)` | -0.169, 0.802, 0.239 | covariances `rho * sd_i * sd_j` | Table 2-1, p. 12 (PDF p. 352) |
+| IIV SD: `ka`, `CL`, `kdecay_ksyn_target` | 0.829, 0.57, 1.09 | `0.829^2`, `0.57^2`, `1.09^2` | Table 2-1, p. 12 (PDF p. 352) |
+| Correlations `(ka, CL, kdecay_ksyn_target)` | -0.169, 0.802, 0.239 | covariances `rho * sd_i * sd_j` | Table 2-1, p. 12 (PDF p. 352) |
 | IIV SD: `F`, `Q`, `Vc`, `ke(P)`, `R0`, `ksyn_target_initial` | 0.252, 0.425, 0.2, 1.07, 0.434, 0.159 | squared variances `SD^2` | Table 2-1, p. 12 (PDF p. 352) |
 | Residual error: `a` (add), `b` (prop) | 0.0322 mg/L, 0.267 | `addSd = 0.0322`, `propSd = 0.267` | Table 2-1, p. 12 (PDF p. 352) |
 | Structural model (2-cmt QSS TMDD, `ksyn(t)`) | n/a | 4 ODE states (`depot`, `central`, `peripheral1`, `target_total`) | Appendix 1 Results, p. 11 (PDF p. 351) |

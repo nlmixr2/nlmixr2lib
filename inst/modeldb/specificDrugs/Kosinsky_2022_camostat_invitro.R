@@ -100,7 +100,7 @@ Kosinsky_2022_camostat_invitro <- function() {
     label("FOY-251 covalent-binding catalytic rate kcat (1/h)") # Table 2 kcat = 400 (fixed)
     k_recovery_tmprss2 <- fixed(0.049)
     label("TMPRSS2 activity recovery rate kdis from covalent complex (1/h)") # Table 2 kdis = 0.049 (fixed; 14 h complex half-life)
-    lki50 <- log(0.047)
+    lec50_tmprss2_activity <- log(0.047)
     label("TMPRSS2 activity at half-maximal viral entry ki50 (fraction)") # Table 2 Ksp = 0.047 (RSE 42.4%)
     hill <- 0.59
     label("Hill coefficient of viral entry vs TMPRSS2 activity (unitless)") # Table 2 h = 0.59 (RSE 16.6%)
@@ -118,7 +118,7 @@ Kosinsky_2022_camostat_invitro <- function() {
   model({
     # PD constants.
     ki_inact_tmprss2 <- exp(lki_inact_tmprss2)
-    ksp <- exp(lki50)
+    ksp <- exp(lec50_tmprss2_activity)
 
     # Applied FOY-251 concentration in the assay well (nM), static during
     # incubation; 0 for the drug-free control.

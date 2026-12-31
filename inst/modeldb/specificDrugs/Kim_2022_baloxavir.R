@@ -115,7 +115,7 @@ Kim_2022_baloxavir <- function() {
     # Absorption: parallel first-order (depot) and zero-order (central) inputs
     lka      <- log(0.917);    label("First-order absorption rate constant ka (1/h)")                              # Kim 2022 Table 2: Ka = 0.917 1/h (RSE 11.3%)
     ltlag    <- log(0.233);    label("Absorption lag time of the first-order input ALAG1 (h)")                    # Kim 2022 Table 2: ALAG1 = 0.233 h (RSE 12.7%)
-    logitffo <- qlogis(0.625); label("Logit of the fraction of the dose absorbed by the first-order route F1 (unitless)") # Kim 2022 Table 2: F1 = 0.625 (RSE 9.6%); F2 = 1 - F1 (Figure 2)
+    logitf_first_order <- qlogis(0.625); label("Logit of the fraction of the dose absorbed by the first-order route F1 (unitless)") # Kim 2022 Table 2: F1 = 0.625 (RSE 9.6%); F2 = 1 - F1 (Figure 2)
     ld2      <- log(2.49);     label("Duration of the zero-order input into the central compartment D2 (h)")      # Kim 2022 Table 2: D2 = 2.49 h (RSE 8.3%)
     ltlag2   <- log(1.42);     label("Absorption lag time of the zero-order input ALAG2 (h)")                     # Kim 2022 Table 2: ALAG2 = 1.42 h (RSE 8.7%)
 
@@ -157,7 +157,7 @@ Kim_2022_baloxavir <- function() {
 
     ka    <- exp(lka + etalka)
     tlag  <- exp(ltlag + etaltlag)
-    ffo   <- expit(logitffo)
+    f_first_order   <- expit(logitf_first_order)
     d2    <- exp(ld2)
     tlag2 <- exp(ltlag2)
 
@@ -174,9 +174,9 @@ Kim_2022_baloxavir <- function() {
 
     # Each administration is two dose records with the same amt: one into
     # depot and one into central with rate = -2 (modelled duration D2).
-    f(depot)      <- ffo
+    f(depot)      <- f_first_order
     alag(depot)   <- tlag
-    f(central)    <- 1 - ffo
+    f(central)    <- 1 - f_first_order
     dur(central)  <- d2
     alag(central) <- tlag2
 

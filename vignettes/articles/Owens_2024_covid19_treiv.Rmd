@@ -69,7 +69,7 @@ second vaccine dose or a booster before infection.
 | Production switched off when IP < 1 | -- | Methods ("viral production was zero when IP was less than 1"); `deriv()` |
 | `m` acts once time since detection > `tdelay_adapt` | -- | Table S4 ("onset of acquired immunity relative to detection"); `Simulate()` / `deriv()` integrate from `-tzero` and test `t > tau` |
 | `lkinfect` | log10 beta = -7.31 | Table S4; `log10beta_pop` |
-| `lp` | log10 pi = 2.74 | Table S4; `log10pi_pop` |
+| `lprod_virus` | log10 pi = 2.74 | Table S4; `log10pi_pop` |
 | `lk_refractory_target` | log10 rho = -1.62 | Table S4; `log10rho_pop` |
 | `lk_target_refractory` | log10 phi = -5.29 | Table S4; `log10phi_pop` |
 | `lkdeath_infected` | delta = 1.38 /day | Table S4; `delta_pop` |
@@ -131,7 +131,7 @@ mod_typ <- rxode2::zeroRe(mod)
 ka_params <- ka_ref |>
   dplyr::transmute(
     id = seq_len(dplyr::n()),
-    lkinfect = log10beta * log(10), lp = log10pi * log(10),
+    lkinfect = log10beta * log(10), lprod_virus = log10pi * log(10),
     lk_refractory_target = log10rho * log(10), lk_target_refractory = log10phi * log(10),
     lkdeath_infected = log(kdeath_infected), lm_adapt = log(m), ltdelay_adapt = log(tdelay_adapt),
     logitt_detection = log(tzero / (20 - tzero))

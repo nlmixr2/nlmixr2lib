@@ -75,7 +75,7 @@ Widmer_2008_imatinib_ae_cml <- function() {
     # printed value the curves give logit P(score >= 1, 2, 3) at
     # AUCu = 500 of 1.738, 0.352 and -0.995 (spread of each curve about
     # its fitted line 0.01 logit).
-    logite0 <- -1.738
+    logit_ref <- -1.738
     label("Cumulative logit of P(side-effect score = 0) at AUCu = 500 ug*h/L (unitless)") # Figure 1 upper right (CML), curve P(score >= 1): logit 1.738 at AUCu 500, sign-flipped; digitised, not printed
     logitstep1 <- 1.386
     label("Increment from the cumulative logit of P(score <= 0) to that of P(score <= 1) (unitless)") # Figure 1 upper right (CML), curves P(score >= 1) and P(score >= 2): 1.738 - 0.352; digitised, not printed
@@ -91,9 +91,9 @@ Widmer_2008_imatinib_ae_cml <- function() {
     drug <- cov_auc_imatinib_unbound_ae_count * lauc
 
     # Cumulative probabilities P(score <= m).
-    cum0 <- expit(logite0 - drug)
-    cum1 <- expit(logite0 + logitstep1 - drug)
-    cum2 <- expit(logite0 + logitstep1 + logitstep2 - drug)
+    cum0 <- expit(logit_ref - drug)
+    cum1 <- expit(logit_ref + logitstep1 - drug)
+    cum2 <- expit(logit_ref + logitstep1 + logitstep2 - drug)
 
     # Per-score probabilities: no, one, two, three or more side effects.
     p0 <- cum0

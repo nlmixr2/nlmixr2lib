@@ -44,7 +44,7 @@ Yu_2016_cecropinA_LL1729_pexiganan <- function() {
   )
 
   ini({
-    zmic <- 0.28
+    mic_pharmacodynamic <- 0.28
     label("Pharmacodynamic MIC zMIC, net growth zero, in multiples of MIC (unitless)") # Yu 2016 Table S2, row 'CecLLPex', zMIC = 0.28 (95% CI 0.12,0.31); multiples of the measured MIC
     hill <- 7.5
     label("Hill steepness coefficient kappa of the net-growth curve (unitless)") # Yu 2016 Table S2, row 'CecLLPex', kappa = 7.5 (95% CI 6.75,8.27)
@@ -64,7 +64,7 @@ Yu_2016_cecropinA_LL1729_pexiganan <- function() {
     # AMP(s) concentration a, held static in the central compartment (no PK);
     # expressed in multiples of the broth-microdilution MIC.
     amp <- central
-    ratio <- (amp / zmic)^hill
+    ratio <- (amp / mic_pharmacodynamic)^hill
 
     # Regoes (2004) net-growth Hill function (Yu 2016 equations 3-4).
     mu <- (psimax - psimin) * ratio / (ratio - psimin / psimax)

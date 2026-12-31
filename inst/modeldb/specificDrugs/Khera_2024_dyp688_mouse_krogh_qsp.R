@@ -983,7 +983,7 @@ Khera_2024_dyp688_mouse_krogh_qsp <- function() {
     label("Central-to-peripheral distribution rate constant k12 (1/h)") # Supplement Monolix output k12_pop = 0.0355; Table 1 0.035
     lk21 <- log(0.0356)
     label("Peripheral-to-central distribution rate constant k21 (1/h)") # Supplement Monolix output k21_pop = 0.0356; Table 1 0.036
-    lkdec <- log(0.0125)
+    lkdeg_payload <- log(0.0125)
     label("On-antibody inactivation rate constant of each active payload in plasma ki.a. (1/h)") # Supplement Monolix output kia1_pop = 0.0125; Table 1 0.013
     lvc <- log(1.53)
     label("Plasma volume of distribution Vc (mL)") # Supplement Monolix output Vc_pop = 1.53; Table 1 1.53
@@ -1050,15 +1050,15 @@ Khera_2024_dyp688_mouse_krogh_qsp <- function() {
     kel <- exp(lkel)
     k12 <- exp(lk12)
     k21 <- exp(lk21)
-    kdec <- exp(lkdec)
+    kdeg_payload <- exp(lkdeg_payload)
     vc <- exp(lvc)
 
-    d/dt(dar2_central) <- -k12 * dar2_central + k21 * dar2_peripheral1 - 2 * kdec * dar2_central - kel * dar2_central
-    d/dt(dar1_central) <- -k12 * dar1_central + k21 * dar1_peripheral1 + 2 * kdec * dar2_central - kdec * dar1_central - kel * dar1_central
-    d/dt(dar0_central) <- -k12 * dar0_central + k21 * dar0_peripheral1 + kdec * dar1_central - kel * dar0_central
-    d/dt(dar2_peripheral1) <- k12 * dar2_central - k21 * dar2_peripheral1 - 2 * kdec * dar2_peripheral1
-    d/dt(dar1_peripheral1) <- k12 * dar1_central - k21 * dar1_peripheral1 + 2 * kdec * dar2_peripheral1 - kdec * dar1_peripheral1
-    d/dt(dar0_peripheral1) <- k12 * dar0_central - k21 * dar0_peripheral1 + kdec * dar1_peripheral1
+    d/dt(dar2_central) <- -k12 * dar2_central + k21 * dar2_peripheral1 - 2 * kdeg_payload * dar2_central - kel * dar2_central
+    d/dt(dar1_central) <- -k12 * dar1_central + k21 * dar1_peripheral1 + 2 * kdeg_payload * dar2_central - kdeg_payload * dar1_central - kel * dar1_central
+    d/dt(dar0_central) <- -k12 * dar0_central + k21 * dar0_peripheral1 + kdeg_payload * dar1_central - kel * dar0_central
+    d/dt(dar2_peripheral1) <- k12 * dar2_central - k21 * dar2_peripheral1 - 2 * kdeg_payload * dar2_peripheral1
+    d/dt(dar1_peripheral1) <- k12 * dar1_central - k21 * dar1_peripheral1 + 2 * kdeg_payload * dar2_peripheral1 - kdeg_payload * dar1_peripheral1
+    d/dt(dar0_peripheral1) <- k12 * dar0_central - k21 * dar0_peripheral1 + kdeg_payload * dar1_peripheral1
 
     f(dar2_central) <- 1 - f_inactive_adc
     f(dar1_central) <- (1 - f_dar0_inactive_adc) * f_inactive_adc

@@ -104,24 +104,24 @@ Lee_2023_amikacin <- function() {
     label("Maximal net bacterial growth rate with no drug (log10 CFU/mL/h)") # Table 3 (AKN): psimax = 0.55 +/- 0.13
     psimin <- -0.99
     label("Minimal net bacterial growth rate at saturating drug (log10 CFU/mL/h)") # Table 3 (AKN): psimin = -0.99 +/- 0.15
-    lzmic <- log(0.13)
+    lmic_pharmacodynamic <- log(0.13)
     label("Log pharmacodynamic MIC zMIC, the concentration giving zero net growth (ug/mL)") # Table 3 (AKN): zMIC = 0.13 +/- 0.02; microdilution MIC = 0.25 (Table 1)
     hill <- 0.53
     label("Hill coefficient: steepness of the net-growth-rate curve (unitless)") # Table 3 (AKN): Hill = -0.53 +/- 0.14; magnitude used (printed sign is a GraphPad decreasing-slope convention; Regoes eq 3 needs hill > 0). See vignette Errata
-    linoc <- fixed(log(10^6.21))
+    linoculum <- fixed(log(10^6.21))
     label("Log initial bacterial density (CFU/mL)") # Results 2.2: 6.21 log10 CFU/mL at 0 h, all arms
     addSd <- fixed(0)
     label("Additive residual SD on log10 CFU/mL; no fittable residual reported (log10 CFU/mL)") # Methods 4.6: only a fixed Gaussian scatter (SD 0.1) on generated data; no estimated residual error
   })
 
   model({
-    zmic <- exp(lzmic)
-    inoc <- exp(linoc)
+    mic_pharmacodynamic <- exp(lmic_pharmacodynamic)
+    inoculum <- exp(linoculum)
 
     # Static bath concentration (ug/mL): the state holds the concentration
     # directly, so no volume term is needed.
     a <- amikacin
-    frac <- (a / zmic)^hill
+    frac <- (a / mic_pharmacodynamic)^hill
 
     # Regoes multiparameter pharmacodynamic function (Lee 2023 eq 3): net
     # growth rate in log10 CFU/mL per h. At a = 0, frac = 0 and psi = psimax;
@@ -135,7 +135,7 @@ Lee_2023_amikacin <- function() {
 
     # d(log10 bact)/dt = psi, so d(bact)/dt = ln(10) * psi * bact.
     d/dt(bact) <- log(10) * psi * bact
-    bact(0) <- inoc
+    bact(0) <- inoculum
 
     # Observation: log10 CFU/mL. The 1e-6 floor guards log10 against solver
     # undershoot deep in the kill phase.

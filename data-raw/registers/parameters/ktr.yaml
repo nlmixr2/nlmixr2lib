@@ -31,5 +31,13 @@ former_names:
   now: ktr_leukocyte
   models: 1
   step: short-names
+- name: kin
+  now: ktr_intestine
+  models: 1
+  step: short-stems
+- name: kin
+  now: ktr_small_intestine
+  models: 2
+  step: short-stems
 gloss: canonical transit-chain rate constant
 section: Paper-named mechanistic parameters

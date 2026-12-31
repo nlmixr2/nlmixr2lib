@@ -72,7 +72,7 @@ supplement is multiplied by its compartment volume.
 | Total FcRn (`lc_fcrn_t`) | -- | 40 uM | Table 1 (Ferl 2005), fixed |
 | kup, endosomal uptake (`lkup`) | 4.012 1/h | 0.5296 1/h | Table 3, rank 1 |
 | kpi, plasma to ISF (`lk_central_isf`) | 2.126e-9 1/h | 1.191 1/h | Table 3, rank 1 |
-| FR, fraction recycled to plasma (`fr_recycle`) | 0.3061 | 0.8497 | Table 3, rank 1 |
+| FR, fraction recycled to plasma (`f_recycling_vascular`) | 0.3061 | 0.8497 | Table 3, rank 1 |
 | kon, FcRn association (`lkon_fcrn`) | -- | 6.729e-5 1/nM/h | Table 3, rank 1 |
 | koff = KD x kon (derived) | -- | 9.690e-6 1/h | Table 3 footnote a |
 | Residual error (`expSd`) | not reported | not reported | Methods (SSR of log10 concentrations); fixed to 0 |

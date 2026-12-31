@@ -48,7 +48,7 @@ Mi_2024_aditoprim_pbpkpd <- function() {
   # canonical susceptible / resistant bacterial subpopulations and need
   # no declaration.
   paper_specific_compartments <- c("metabolized")
-  paper_specific_parameters <- c("lk_depot2_depot")
+  paper_specific_parameters <- c("lk_depot2_depot", "lf_plasma_bound")
 
   # Time in hours, doses in mg, concentrations in ug/mL. Drug states hold
   # amounts in mg and volumes are in L, so amount/volume is mg/L == ug/mL.
@@ -160,7 +160,7 @@ Mi_2024_aditoprim_pbpkpd <- function() {
     lpc_other <- log(0.18)
     label("Rest-of-body-to-blood partition coefficient PT (unitless)")                  # Mi 2024 Table 2 (PT = 0.18, Calculated/optimized)
 
-    lfb <- log(0.82)
+    lf_plasma_bound <- log(0.82)
     label("Fraction of aditoprim bound to plasma protein PB (unitless)")                # Mi 2024 Table 2 (PB = 0.82, Model fitting); Suppl 3.1 `CAfree = CA*(1-PB)`
 
     lcl_renal <- log(0.1)
@@ -227,7 +227,7 @@ Mi_2024_aditoprim_pbpkpd <- function() {
     # Mi 2024 Table 3 (PF, Lognormal, CV 0.40)
     etalcl_renal ~ fixed(0.1484200)
     # Mi 2024 Table 3 (KurineC, Lognormal, CV 0.40)
-    etalfb ~ fixed(0.1484200)
+    etalf_plasma_bound ~ fixed(0.1484200)
     # Mi 2024 Table 3 (PB, Lognormal, CV 0.40)
     etalfrac ~ fixed(0.00995033)
     # Mi 2024 Table 3 (Frac, Lognormal, CV 0.10): log(1 + 0.10^2) = 0.00995033
@@ -277,7 +277,7 @@ Mi_2024_aditoprim_pbpkpd <- function() {
     k_depot2_depot <- exp(lk_depot2_depot)
 
     frac <- min(max(exp(lfrac + etalfrac), 0.75), 1)          # Mi 2024 Table 3 (Frac bounds 0.75, 1.00)
-    pb <- min(max(exp(lfb + etalfb), 0.36), 0.99)             # Mi 2024 Table 3 (PB bounds 0.36, 0.99)
+    pb <- min(max(exp(lf_plasma_bound + etalf_plasma_bound), 0.36), 0.99)             # Mi 2024 Table 3 (PB bounds 0.36, 0.99)
     fu <- 1 - pb                                              # Suppl 3.1 `CAfree = CA*(1-PB)`
 
     pc_liver <- min(max(exp(lpc_liver + etalpc_liver), 2.29), 10.37)      # Mi 2024 Table 3 (PL bounds)

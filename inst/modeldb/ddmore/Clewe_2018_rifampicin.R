@@ -51,7 +51,8 @@ Clewe_2018_rifampicin <- function() {
     "fdire",
     "sdier",
     "sdire",
-    "sdierh"
+    "sdierh",
+    "k_nbugs_sbugs"
   )
 
   compartmentData <- list(
@@ -148,7 +149,7 @@ Clewe_2018_rifampicin <- function() {
     k_fbugs_nbugs     <- fixed(0.897 / 1e6)  ; label("First-order F-to-N transfer rate kFN (1/day)")                                                    # .mod $THETA(3)/1e6 FIX
     k_sbugs_fbugs     <- fixed(0.145 / 10)   ; label("First-order S-to-F transfer rate kSF (1/day)")                                                    # .mod $THETA(4)/10 FIX
     k_sbugs_nbugs     <- fixed(0.186)        ; label("First-order S-to-N transfer rate kSN (1/day)")                                                    # .mod $THETA(5) FIX
-    kns     <- fixed(0.123 / 100)  ; label("First-order N-to-S transfer rate kNS (1/day)")                                                    # .mod $THETA(6)/100 FIX
+    k_nbugs_sbugs     <- fixed(0.123 / 100)  ; label("First-order N-to-S transfer rate kNS (1/day)")                                                    # .mod $THETA(6)/100 FIX
     rbase_fbugs      <- fixed(209 * 1000)   ; label("Initial F (fast-multiplying) bacterial number F0 (CFU/mL)")                                     # .mod $THETA(7)*1000 FIX
     rbase_sbugs      <- fixed(324 * 1000)   ; label("Initial S (slow-multiplying) bacterial number S0 (CFU/mL)")                                     # .mod $THETA(8)*1000 FIX
 
@@ -336,8 +337,8 @@ Clewe_2018_rifampicin <- function() {
     aroff(0) <- 1            # .mod $PK A_0(6) = 1
 
     d/dt(Fbugs) <- Fbugs * fg * growthfunc + k_sbugs_fbugs * Sbugs - kfs * Fbugs - k_fbugs_nbugs * Fbugs - fd * Fbugs
-    d/dt(Sbugs) <- kfs * Fbugs + kns * Nbugs - k_sbugs_nbugs * Sbugs - k_sbugs_fbugs * Sbugs - sd * Sbugs
-    d/dt(Nbugs) <- k_sbugs_nbugs * Sbugs + k_fbugs_nbugs * Fbugs - kns * Nbugs - nd * Nbugs
+    d/dt(Sbugs) <- kfs * Fbugs + k_nbugs_sbugs * Nbugs - k_sbugs_nbugs * Sbugs - k_sbugs_fbugs * Sbugs - sd * Sbugs
+    d/dt(Nbugs) <- k_sbugs_nbugs * Sbugs + k_fbugs_nbugs * Fbugs - k_nbugs_sbugs * Nbugs - nd * Nbugs
     d/dt(aron)  <- k_resistance_on * aroff * CONMED_INH_CC - k_resistance_off * aron
     d/dt(aroff) <- k_resistance_off * aron - k_resistance_on * aroff * CONMED_INH_CC
 

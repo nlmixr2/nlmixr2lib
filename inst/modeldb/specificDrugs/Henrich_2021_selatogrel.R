@@ -51,7 +51,12 @@ Henrich_2021_selatogrel <- function() {
   )
   paper_specific_parameters <- c(
     "ldur_clopidogrel",
-    "ldur_prasugrel"
+    "ldur_prasugrel",
+    "lkform_oxoclop_ld",
+    "lkform_oxoclop_md",
+    "lkform_h4",
+    "lkform_prasam_direct",
+    "kform_prasint"
   )
 
   covariateData <- list(
@@ -402,11 +407,11 @@ Henrich_2021_selatogrel <- function() {
     label("Duration of zero-order input into the clopidogrel depot, CoD (h)") # Supplementary PK/PD code: CoD = 0.479
     lfdepot_clopidogrel_ld <- fixed(log(0.491))
     label("Clopidogrel loading-dose bioavailability relative to maintenance, CoF (fraction)") # Supplementary PK/PD code: CoF = 0.491 if DFLCO == 2
-    lkf_oxoclop_ld <- fixed(log(1.86))
+    lkform_oxoclop_ld <- fixed(log(1.86))
     label("Formation rate constant of 2-oxo-clopidogrel after a loading dose, Cok13 (1/h)") # Supplementary PK/PD code: Cok13 = 1.86 if DFLCO == 2
-    lkf_oxoclop_md <- fixed(log(3.93))
+    lkform_oxoclop_md <- fixed(log(3.93))
     label("Formation rate constant of 2-oxo-clopidogrel after a maintenance dose, Cok13 (1/h)") # Supplementary PK/PD code: Cok13 = 3.93 otherwise
-    lkf_h4 <- fixed(log(27.4))
+    lkform_h4 <- fixed(log(27.4))
     label("Formation rate constant of the clopidogrel active metabolite, Cok32 (1/h)") # Supplementary PK/PD code: Cok32 = 27.4
     lkel_h4 <- fixed(log(2.33))
     label("Elimination rate constant of the clopidogrel active metabolite, Cok20 (1/h)") # Supplementary PK/PD code: Cok20 = 2.33
@@ -423,11 +428,11 @@ Henrich_2021_selatogrel <- function() {
     # ---------------------------------------------------------------
     ldur_prasugrel <- fixed(log(0.473))
     label("Duration of zero-order input into the prasugrel depot, PrD (h)") # Supplementary PK/PD code: PrD = 0.473 (PrF = 1)
-    lkf_prasam_direct <- fixed(log(6.55))
+    lkform_prasam_direct <- fixed(log(6.55))
     label("Direct formation rate constant of the prasugrel active metabolite from the depot, Prk12 (1/h)") # Supplementary PK/PD code: Prk12 = 6.55
-    kf_prasint <- fixed(3.86)
+    kform_prasint <- fixed(3.86)
     label("Formation rate constant of the prasugrel precursor at zero dose, Prk13 intercept (1/h)") # Supplementary PK/PD code: Prk13 = 3.86 - 0.0123 * PrDose
-    cov_dose_kf_prasint <- fixed(-0.0123)
+    cov_dose_kform_prasint <- fixed(-0.0123)
     label("Linear dose slope of the prasugrel precursor formation rate constant (1/h/mg)") # Supplementary PK/PD code: Prk13 = 3.86 - 0.0123 * PrDose
     cl_prasam <- fixed(169)
     label("Prasugrel active-metabolite clearance at zero dose and 85 kg, PrCL20X intercept (L/h)") # Supplementary PK/PD code: PrCL20X = 169 - 0.334 * PrDose
@@ -552,16 +557,16 @@ Henrich_2021_selatogrel <- function() {
       ld_clo <- 1
     }
     f_clo <- ld_clo * exp(lfdepot_clopidogrel_ld) + (1 - ld_clo)
-    k_oxoclop <- ld_clo * exp(lkf_oxoclop_ld) + (1 - ld_clo) * exp(lkf_oxoclop_md)
-    kf_h4 <- exp(lkf_h4)
+    k_oxoclop <- ld_clo * exp(lkform_oxoclop_ld) + (1 - ld_clo) * exp(lkform_oxoclop_md)
+    kform_h4 <- exp(lkform_h4)
     kel_h4 <- exp(lkel_h4)
     vc_h4 <- exp(lvc_h4)
     k12_oxoclop <- exp(lk12_oxoclop)
     k21_oxoclop <- exp(lk21_oxoclop)
 
     # Prasugrel: dose-dependent precursor formation and active-metabolite clearance
-    kf_prasam_direct <- exp(lkf_prasam_direct)
-    k_prasint_form <- kf_prasint + cov_dose_kf_prasint * DOSE_PRASUGREL_MG
+    kform_prasam_direct <- exp(lkform_prasam_direct)
+    k_prasint_form <- kform_prasint + cov_dose_kform_prasint * DOSE_PRASUGREL_MG
     cl_prasam_i <- (cl_prasam + cov_dose_cl_prasam * DOSE_PRASUGREL_MG) * exp((WT - 85) * cov_wt_cl_prasam)
     vc_prasam <- exp(lvc_prasam)
     vc_prasint <- exp(lvc_prasint)
@@ -633,17 +638,17 @@ Henrich_2021_selatogrel <- function() {
 
     # Clopidogrel PK
     d/dt(depot_clopidogrel) <- -k_oxoclop * depot_clopidogrel
-    d/dt(central_oxoclop) <- k_oxoclop * depot_clopidogrel - kf_h4 * central_oxoclop -
+    d/dt(central_oxoclop) <- k_oxoclop * depot_clopidogrel - kform_h4 * central_oxoclop -
       k12_oxoclop * central_oxoclop + k21_oxoclop * peripheral1_oxoclop
     d/dt(peripheral1_oxoclop) <- k12_oxoclop * central_oxoclop - k21_oxoclop * peripheral1_oxoclop
-    d/dt(central_h4) <- kf_h4 * central_oxoclop - kel_h4 * central_h4
+    d/dt(central_h4) <- kform_h4 * central_oxoclop - kel_h4 * central_h4
 
     # Prasugrel PK
-    d/dt(depot_prasugrel) <- -k_prasint_form * depot_prasugrel - kf_prasam_direct * depot_prasugrel
+    d/dt(depot_prasugrel) <- -k_prasint_form * depot_prasugrel - kform_prasam_direct * depot_prasugrel
     d/dt(central_prasint) <- k_prasint_form * depot_prasugrel - k_prasam * central_prasint -
       k12_prasint * central_prasint + k21_prasint * peripheral1_prasint
     d/dt(peripheral1_prasint) <- k12_prasint * central_prasint - k21_prasint * peripheral1_prasint
-    d/dt(central_prasam) <- kf_prasam_direct * depot_prasugrel + k_prasam * central_prasint -
+    d/dt(central_prasam) <- kform_prasam_direct * depot_prasugrel + k_prasam * central_prasint -
       kel_prasam * central_prasam
 
     # Ticagrelor PK

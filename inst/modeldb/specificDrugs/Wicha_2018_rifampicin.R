@@ -38,7 +38,8 @@ Wicha_2018_rifampicin <- function() {
     "lke_out_50",
     "lk_fast_nonm",
     "lk_slow_nonm",
-    "lk_slow_fast"
+    "lk_slow_fast",
+    "lk_nonm_slow"
   )
 
   compartmentData <- list(
@@ -195,7 +196,7 @@ Wicha_2018_rifampicin <- function() {
     # to a 1-minute equilibration half-life; ELF concentration tracks plasma at
     # the steady-state ratio R_ELF/plasma.
 
-    lrelf   <- fixed(log(0.26))
+    lratio_elf_plasma   <- fixed(log(0.26))
     label("ELF / total-plasma concentration ratio at pseudo steady-state (unitless)")
     # Wicha 2018 Table 1 R_ELF/plasma = 0.26 FIX (Clewe 2015 Table 1).
 
@@ -248,7 +249,7 @@ Wicha_2018_rifampicin <- function() {
     label("Transfer rate from slow- to fast-multiplying state kSF (1/day)")
     # Wicha 2018 Table 1 kSF = 0.0145/day FIX (Clewe 2016 ref 4).
 
-    lkns     <- fixed(log(0.00123))
+    lk_nonm_slow     <- fixed(log(0.00123))
     label("Transfer rate from non- to slow-multiplying state kNS (1/day)")
     # Wicha 2018 Table 1 kNS = 0.123e-2/day FIX (Clewe 2016 ref 4).
 
@@ -369,7 +370,7 @@ Wicha_2018_rifampicin <- function() {
 
     # Fixed structural and PD parameters back-transformed from log-scale.
     k_plasma_elf       <- exp(lk_plasma_elf)
-    relf       <- exp(lrelf)
+    ratio_elf_plasma       <- exp(lratio_elf_plasma)
     fu_plasma       <- exp(lfu_plasma)
     ke_in      <- exp(lke_in)
     ke_out_max <- exp(lke_out_max)
@@ -377,7 +378,7 @@ Wicha_2018_rifampicin <- function() {
     k_fast_nonm        <- exp(lk_fast_nonm)
     k_slow_nonm        <- exp(lk_slow_nonm)
     k_slow_fast        <- exp(lk_slow_fast)
-    kns        <- exp(lkns)
+    k_nonm_slow        <- exp(lk_nonm_slow)
     kfslin     <- exp(lkfslin)
     kgrow         <- exp(lkgrow)
     rbase_fast         <- exp(lrbase_fast)
@@ -442,7 +443,7 @@ Wicha_2018_rifampicin <- function() {
     #    (998/day) input rate gives a ~1-minute equilibration half-life so
     #    Celf tracks plasma rapidly.
     # -----------------------------------------------------------------------
-    d/dt(effect1) <- k_plasma_elf * (relf * Cc - effect1)
+    d/dt(effect1) <- k_plasma_elf * (ratio_elf_plasma * Cc - effect1)
     Celf <- effect1
 
     # -----------------------------------------------------------------------
@@ -501,9 +502,9 @@ Wicha_2018_rifampicin <- function() {
     d/dt(fast) <- kgrow * fast * log(bmax / bact_total) * fg_inhib -
                   kfs * fast - k_fast_nonm * fast + k_slow_fast * slow -
                   fd_drug * fast
-    d/dt(slow) <- kfs * fast - k_slow_fast * slow - k_slow_nonm * slow + kns * nonm -
+    d/dt(slow) <- kfs * fast - k_slow_fast * slow - k_slow_nonm * slow + k_nonm_slow * nonm -
                   sd_drug * slow
-    d/dt(nonm) <- k_fast_nonm * fast + k_slow_nonm * slow - kns * nonm -
+    d/dt(nonm) <- k_fast_nonm * fast + k_slow_nonm * slow - k_nonm_slow * nonm -
                   nd_drug * nonm
 
     fast(0) <- rbase_fast

@@ -368,7 +368,7 @@ knitr::kable(cmp, digits = 4,
   the parameter ACR (accumulation ratio) but the point estimate of 11.2%
   means raltegravir does NOT accumulate intracellularly. The packaged
   model maps this parameter onto the canonical paper-named bare
-  parameter `frac` (a unitless fraction in (0, 1)); the label and inline
+  parameter `ratio_intracellular_plasma` (a unitless fraction in (0, 1)); the label and inline
   comments preserve the paper's "accumulation ratio" name and emphasise
   the (0, 1) interpretation. The paper itself states "this result is
   consistent with simple diffusion of unbound RAL into cells" (Discussion,

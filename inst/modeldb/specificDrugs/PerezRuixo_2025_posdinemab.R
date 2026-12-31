@@ -74,7 +74,7 @@ PerezRuixo_2025_posdinemab <- function() {
     lq_csf  <- log(4.02e-6);  label("Posdinemab intercompartmental clearance central<->CSF; 70 kg ref (L/h)") # Table 2: 4.02 x 10^-6 L/h
     lv_csf  <- log(229e-3);   label("Posdinemab CSF volume of distribution; 70 kg ref (L)")        # Table 2: 229 x 10^-3 L = 0.229 L
     lq_isf  <- log(1.83e-3);  label("Posdinemab intercompartmental clearance CSF<->ISF; 70 kg ref (L/h)") # Table 2: 1.83 x 10^-3 L/h
-    lvisf  <- log(43.4e-3);  label("Posdinemab ISF volume of distribution; 70 kg ref (L)")        # Table 2: 43.4 x 10^-3 L = 0.0434 L
+    lv_isf  <- log(43.4e-3);  label("Posdinemab ISF volume of distribution; 70 kg ref (L)")        # Table 2: 43.4 x 10^-3 L = 0.0434 L
 
     # ----- Allometric exponents (Results: fixed; Germovsek 2021 priors) ------
     cov_wt_cl_q  <- fixed(0.75);  label("Allometric WT exponent shared across all clearance-like terms CL, Q, QCSF, QISF; Results: estimating exponents did not improve MOFV (unitless)")
@@ -107,7 +107,7 @@ PerezRuixo_2025_posdinemab <- function() {
     etalvp   ~ 0.04764  # V2 CV 22.1%
     etalq_csf ~ 0.08300  # QCSF CV 29.4%
     etalv_csf ~ log(1 + 0.255^2)  # VCSF CV 25.5%
-    etalvisf ~ log(1 + 0.91^2)  # VISF CV 91.0%
+    etalv_isf ~ log(1 + 0.91^2)  # VISF CV 91.0%
     etalrbase_target   ~ log(1 + 0.677^2)  # R0   CV 67.7%
     etalkdeg   ~ 0.26156  # kc   CV 54.7%
     etalkint ~ log(1 + 0.382^2)  # kint CV 38.2%
@@ -135,7 +135,7 @@ PerezRuixo_2025_posdinemab <- function() {
     q_csf  <- exp(lq_csf + etalq_csf) * wt_cl
     v_csf  <- exp(lv_csf + etalv_csf) * wt_v
     q_isf  <- exp(lq_isf)            * wt_cl
-    visf  <- exp(lvisf + etalvisf) * wt_v
+    v_isf  <- exp(lv_isf + etalv_isf) * wt_v
 
     # Mechanistic parameters.
     kdeg    <- exp(lkdeg   + etalkdeg)
@@ -166,7 +166,7 @@ PerezRuixo_2025_posdinemab <- function() {
     Cc   <- central    / vc
     Cp   <- peripheral1 / vp
     Ccsf <- csf        / v_csf
-    Cisf <- isf        / visf
+    Cisf <- isf        / v_isf
 
     # ODE system. Drug compartments (central, peripheral1, csf, isf) are in
     # pmol; target species (target, complex in CSF; target_isf, complex_isf
@@ -181,7 +181,7 @@ PerezRuixo_2025_posdinemab <- function() {
     d/dt(csf)        <-  q_csf * Cc - q_csf * Ccsf - q_isf * Ccsf + q_isf * Cisf -
                           kon * target * csf + koff * complex * v_csf
     d/dt(isf)        <-  q_isf * Ccsf - q_isf * Cisf -
-                          kon_isf * target_isf * isf + koff_isf * complex_isf * visf
+                          kon_isf * target_isf * isf + koff_isf * complex_isf * v_isf
 
     # Free p217+tau in CSF (pmol/L).
     d/dt(target)     <-  ksyn_csf - kdeg * target - kon * target * Ccsf + koff * complex

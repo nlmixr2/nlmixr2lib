@@ -79,7 +79,7 @@ NONMEM volumes and clearances in mL and mL/day are divided by 1000.
 | `cov_sexf_vc` | 0.909 | Table 3, theta17; `theta17^SEXF` on VC (Table S5) |
 | `cov_bmi_ka` | -1.01 | Table 3, theta18; `(BMI/27)^theta18` on ka (Table S5) |
 | `cov_bmi_fdepot` | -0.465 | Table 3, theta19; `(BMI/27)^theta19` on F_SC (Table S5) |
-| `sdL`, `sdH`, `sd50` | 0.81, 0.134, 6.35 ug/mL | Table 3, theta9-theta11 |
+| `sdL`, `sdH`, `conc_sd_resid_50` | 0.81, 0.134, 6.35 ug/mL | Table 3, theta9-theta11 |
 | `cov_study_reach_ruv`, `cov_study_sawyer1_ruv` | 1.42, 0.568 | Table 3, theta12-theta13 |
 | `etalcl_exp_kdes`, `etalcl_exp_component` | 0.357, 0.691 | Table 3, Omega(1,1), Omega(2,2) |
 | `etalcl_exp_inf + etalvc` | 0.106, 0.0277, 0.0323 | Table 3, Omega(3,3), Omega(3,4), Omega(4,4) |
@@ -155,7 +155,7 @@ stopifnot(max(abs(scen$model - scen$published)) < 0.2)
 
 The Results state that the initial `CL_T` was 7.5 times `CL_inf` and decayed
 with a half-life of 17.4 days. The residual SD equation gives the stated
-residual variability of about 50% at `sd50`; its low-concentration limit
+residual variability of about 50% at `conc_sd_resid_50`; its low-concentration limit
 (81%) is the "maximum of 80% for concentrations near the LLOQ".
 
 ```{r clearance-checks}
@@ -165,7 +165,7 @@ t_half_clt <- log(2) / ref_par$cl_exp_kdes
 
 theta <- rxode2::rxode(mod)$theta
 w_at <- function(conc) {
-  theta[["sdl"]] - (theta[["sdl"]] - theta[["sdh"]]) * conc / (theta[["sd50"]] + conc)
+  theta[["sd_resid_low"]] - (theta[["sd_resid_low"]] - theta[["sd_resid_high"]]) * conc / (theta[["conc_sd_resid_50"]] + conc)
 }
 knitr::kable(data.frame(
   Quantity = c(
@@ -188,7 +188,7 @@ stopifnot(
 )
 ```
 
-The last row does not match: at 9 x `sd50` the equation gives about 20%, and it
+The last row does not match: at 9 x `conc_sd_resid_50` the equation gives about 20%, and it
 only approaches `sdH` = 13.4% at much higher concentrations. The equation and
 its parameters are taken from the control stream, so the "~13% for
 concentrations above 60 ug/ml" phrase in the Results is read as a description

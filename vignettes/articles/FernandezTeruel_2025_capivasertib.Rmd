@@ -233,7 +233,7 @@ claim("Maximal reduction in CL/F after multiple doses at 640 mg",
 # 3. Fraction absorbed by the first-order route at the 67 kg normalisation
 #    weight. The paper does not state this directly, but expit(1.6) is a
 #    one-line consequence of Table 2 and confirms the logit encoding.
-ffo_ref <- 1 / (1 + exp(-p[["logitffo"]]))
+ffo_ref <- 1 / (1 + exp(-p[["logitf_first_order"]]))
 claim("Fraction of the dose absorbed by the first-order route at 67 kg",
       0.832, ffo_ref, 0.001, "fraction")
 ```

@@ -101,8 +101,8 @@ wrapped in `fixed()`); only the two Table 4 rows were estimated here.
 | `km_tfvdp` | Km = 29.3 ug/L | Table 3, row "K m" | no (literature) |
 | `lvmax_tfvdp` | Vmax = 1.44 fmol/10^6 cells/h | Table 3, row "V max" | no (literature) |
 | `lkel_tfvdp` | Ke(TFV-DP) = 0.006 /h | Table 3, row "K e (TFV-DP)" | no (literature) |
-| `lra` (Weibull) | 1/MDT, MDT = 6390 h | Table 5, "MDT" median, Overall (N = 30) | descriptive median |
-| `lgam1` (Weibull) | b = 1.36 | Table 5, "b" median, Overall (N = 30) | descriptive median |
+| `lrate_weibull` (Weibull) | 1/MDT, MDT = 6390 h | Table 5, "MDT" median, Overall (N = 30) | descriptive median |
+| `lshape_weibull` (Weibull) | b = 1.36 | Table 5, "b" median, Overall (N = 30) | descriptive median |
 | `lfdepot` (Weibull) | F_inf = 1.46 | Table 5, "F inf" median, Overall (N = 30) | descriptive median |
 
 Model equations: the TAF mono-exponential decline and TFV bi-exponential

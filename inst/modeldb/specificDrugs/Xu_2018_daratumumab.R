@@ -89,7 +89,7 @@ Xu_2018_daratumumab <- function() {
 
     # Parallel Michaelis-Menten elimination with time-decaying Vmax
     lvmax <- log(0.843); label("Baseline maximum velocity of the saturable elimination Vmax (mg/h)") # Supplemental Table 5: Vmax 0.843 mg/hr, RSE 9.8%
-    lkdes <- log(0.0003); label("First-order rate constant for the decrease of Vmax KDES (1/h)") # Supplemental Table 5: KDES 0.0003 1/hr, RSE 17.3%
+    lvmax_exp_kdes <- log(0.0003); label("First-order rate constant for the decrease of Vmax KDES (1/h)") # Supplemental Table 5: KDES 0.0003 1/hr, RSE 17.3%
     lkm <- log(0.305); label("Michaelis-Menten constant KM (ug/mL)") # Supplemental Table 5: KM 0.305 ug/mL, RSE 13.2%
 
     # Covariate effects (Supplemental Table 5 and its TVCL / TVV1 footnote equations)
@@ -106,7 +106,7 @@ Xu_2018_daratumumab <- function() {
     etalcl ~ 0.11246 # Supplemental Table 5: IIV CL 34.5% CV -> log(0.345^2 + 1)
     etalvc ~ 0.11308 # Supplemental Table 5: IIV V1 34.6% CV -> log(0.346^2 + 1)
     etalvmax ~ 0.48106 # Supplemental Table 5: IIV Vmax 78.6% CV -> log(0.786^2 + 1)
-    etalkdes ~ 0.93610 # Supplemental Table 5: IIV KDES 124.5% CV -> log(1.245^2 + 1)
+    etalvmax_exp_kdes ~ 0.93610 # Supplemental Table 5: IIV KDES 124.5% CV -> log(1.245^2 + 1)
 
     # Residual error: 'ADD ERR, additive error term on the log-scale' 32.2 %CV
     # -> log-normal error in nlmixr2.
@@ -130,12 +130,12 @@ Xu_2018_daratumumab <- function() {
     vp <- exp(lvp)
     q <- exp(lq)
     vmax <- exp(lvmax + etalvmax)
-    kdes <- exp(lkdes + etalkdes)
+    vmax_exp_kdes <- exp(lvmax_exp_kdes + etalvmax_exp_kdes)
     km <- exp(lkm)
 
     # Vmax decays mono-exponentially from its baseline at rate KDES; t is the
     # time since the first daratumumab dose (dose the first infusion at t = 0).
-    vmax_t <- vmax * exp(-kdes * t)
+    vmax_t <- vmax * exp(-vmax_exp_kdes * t)
 
     Cc <- central / vc
 

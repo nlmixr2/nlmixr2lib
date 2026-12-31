@@ -89,7 +89,7 @@ GarrazaObaldia_2024_propofol_remifentanil <- function() {
     notes = "Final model fitted to the 56-patient training group, who underwent hysteroscopy; the 21-patient test group (other procedures) was used for external validation (Section 2.2, Results, Table 1). MAP measured non-invasively every 1 min; HR from continuous ECG."
   )
 
-  paper_specific_parameters <- c("lkstim")
+  paper_specific_parameters <- c("lkstim", "lpow_hr_map_production")
 
   ini({
     # ---- Propofol effect on MAP production (Equation 3; gamma removed) ----
@@ -105,7 +105,7 @@ GarrazaObaldia_2024_propofol_remifentanil <- function() {
     lrbase_map <- log(88.2); label("Baseline mean arterial pressure before drug administration, MAP0 (mmHg)") # Table 2, MAP0 = 88.2 mmHg
     lrbase_hr <- log(70.8); label("Baseline heart rate before drug administration, HR0 (beats/min)") # Table 2, HR0 = 70.8 bpm
     lkout <- log(0.123); label("First-order dissipation rate constant shared by MAP and HR, kout (1/min)") # Table 2, kout = 0.123 1/min (one typical value for both responses, Section 3.1)
-    lfb_hr <- log(0.806); label("Exponent of the relative-HR feedback on MAP production, FBHR (unitless)") # Table 2, FBHR = 0.806
+    lpow_hr_map_production <- log(0.806); label("Exponent of the relative-HR feedback on MAP production, FBHR (unitless)") # Table 2, FBHR = 0.806
 
     # ---- Surgical stimulus (hysteroscopy) on MAP production (Equation 7) ----
     lkstim <- log(0.021); label("First-order dissipation rate constant of the surgical stimulus effect, kStim (1/min)") # Table 2, kStim = 0.021 1/min
@@ -138,7 +138,7 @@ GarrazaObaldia_2024_propofol_remifentanil <- function() {
     rbase_hr <- exp(lrbase_hr + etalrbase_hr)
     kout_map <- exp(lkout + etalkout_map)
     kout_hr <- exp(lkout + etalkout_hr)
-    fb_hr <- exp(lfb_hr)
+    pow_hr_map_production <- exp(lpow_hr_map_production)
     kstim <- exp(lkstim + etalkstim)
     emax_stim <- exp(lemax_stim)
 
@@ -160,7 +160,7 @@ GarrazaObaldia_2024_propofol_remifentanil <- function() {
     # Turnover ODEs (Equations 1, 2 and 5; final model per Figure 2B)
     map(0) <- rbase_map
     hr(0) <- rbase_hr
-    d/dt(map) <- kin_map * (1 - f_propofol) * (hr / rbase_hr)^fb_hr * h_stim - kout_map * map
+    d/dt(map) <- kin_map * (1 - f_propofol) * (hr / rbase_hr)^pow_hr_map_production * h_stim - kout_map * map
     d/dt(hr) <- kin_hr * (1 - g_remifentanil) - kout_hr * hr
 
     map ~ add(addSd_map)

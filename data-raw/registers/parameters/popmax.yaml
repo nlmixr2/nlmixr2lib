@@ -74,5 +74,13 @@ former_names:
   now: popmax_memory_cd4_t_cell
   models: 1
   step: short-names
+- name: bmax
+  now: popmax
+  models: 1
+  step: short-stems
+- name: pmax
+  now: popmax_pneumococcus
+  models: 1
+  step: short-stems
 gloss: canonical logistic carrying-capacity level of a growth state
 section: Paper-named mechanistic parameters

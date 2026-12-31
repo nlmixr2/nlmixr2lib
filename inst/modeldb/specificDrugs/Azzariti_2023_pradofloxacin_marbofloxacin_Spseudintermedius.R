@@ -83,7 +83,7 @@ Azzariti_2023_pradofloxacin_marbofloxacin_Spseudintermedius <- function() {
 
   ini({
     # ---- Experimental design input -----------------------------------------
-    inoc <- fixed(5e5); label("Starting inoculum; experimental design input (CFU/mL)") # Methods 4.2: final inoculum of 5 x 10^5 CFU/mL
+    inoculum <- fixed(5e5); label("Starting inoculum; experimental design input (CFU/mL)") # Methods 4.2: final inoculum of 5 x 10^5 CFU/mL
 
     # ---- Bacterial growth system (Table 1, S. pseudintermedius) ------------
     lkgrow <- log(1.41); label("Maximal growth rate constant kgrowthmax (1/h)") # Table 1: KGROWTHMAX = 1.41 1/h (bootstrap median 1.36, 1.22-1.56)
@@ -163,7 +163,7 @@ Azzariti_2023_pradofloxacin_marbofloxacin_Spseudintermedius <- function() {
       ksp * bact_susceptible
     d/dt(bact_resting) <- ksp * bact_susceptible - kdeath * bact_resting
 
-    bact_susceptible(0) <- inoc
+    bact_susceptible(0) <- inoculum
 
     # Viable count (S + P) in CFU/mL; Phoenix fitted the exponential error
     # Y = F * exp(eps) as an additive error on log(CFU/mL) (Text S1). The

@@ -138,7 +138,7 @@ Heming_2014_acetazolamide <- function() {
     label("Typical serum bicarbonate baseline Bicar0 (mmol/L)") # Table 1 'Bicar0, mmol l-1' = 35.4 (2% rse)
     lkout <- log(0.314)
     label("Typical bicarbonate turnover-loss rate kout (1/day)") # Table 1 'kout, day-1' = 0.314 (20% rse)
-    lea50 <- log(163)
+    led50 <- log(163)
     label("Acetazolamide amount for half-maximal effect A50 (mg)") # Table 1 'A50' = 163 (27% rse)
     led50_furosemide <- log(204)
     label("Furosemide daily dose halving kout Furosemide50 (mg/day)") # Table 1 'Furosemide50' = 204 (%rse not printed; re-estimated from 187 in Heming 2011)
@@ -186,7 +186,7 @@ Heming_2014_acetazolamide <- function() {
     # Structural constants back-transformed to the natural scale.
     kel <- exp(lkel)
     emax <- exp(lemax)
-    ea50 <- exp(lea50)
+    ed50 <- exp(led50)
     ed50_furosemide <- exp(led50_furosemide)
 
     # Covariate-adjusted individual bicarbonate baseline (mmol/L):
@@ -208,7 +208,7 @@ Heming_2014_acetazolamide <- function() {
     d/dt(depot_kpd) <- -kel * depot_kpd
 
     # Acetazolamide stimulates first-order bicarbonate elimination (Heming 2014 Eq. 1).
-    eacet <- 1 + emax * depot_kpd / (depot_kpd + ea50)
+    eacet <- 1 + emax * depot_kpd / (depot_kpd + ed50)
 
     # Serum bicarbonate turnover (mmol/L).
     d/dt(bicarbonate) <- kin - eacet * kout * bicarbonate

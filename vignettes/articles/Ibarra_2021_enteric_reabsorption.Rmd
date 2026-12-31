@@ -67,7 +67,7 @@ class; they were not fitted to any of the example drugs.
 There is no study population. The authors simulated N = 1000 virtual subjects
 per scenario with log-normal variability on every first-order rate constant
 (30% on `ka`, 20% on the elimination constants `kel_liver`, `kel_gut_lumen` and `kel_renal`, 10% on the
-other distribution constants and 100% on `khb` and `ks`; Methods and
+other distribution constants and 100% on `khb` and `k_int_stomach_stomach`; Methods and
 Supplementary Tables Ia / Ib). The central volume is fixed at 10 L. The packaged
 `ini()` blocks carry those variabilities as the IIV, with no residual error,
 because the paper never adds measurement noise. The same information is
@@ -85,7 +85,7 @@ available from `rxode2::rxode(readModelDb("Ibarra_2021_enterohepatic_drugA"))$po
 | `durrel` (d2) | 0.2 h | Supplementary R scripts, `d2 <- 0.2` |
 | `vc` | 10 L | Supplementary Tables Ia / Ib captions; R scripts `V1 <- 10` |
 | EHR `kel_liver`, `kel_gut_lumen`, `kel_renal`, `ka`, `k_central_liver`, `k_liver_central`, `k_central_gut_lumen`, `k_gut_lumen_liver`, `khb` (drugs A, B, C) | see `ini()` | Supplementary Table Ia (mean values) |
-| EGR `kel_liver`, `kel_gut_lumen`, `kel_renal`, `ka`, `k_central_liver`, `k_liver_central`, `k_central_gut_lumen`, `k_gut_lumen_liver`, `ks`, `k_int_stomach_central`, `k_central_int_stomach`, `k_int_stomach_liver` (drugs A, B, C) | see `ini()` | Supplementary Table Ib (mean values) |
+| EGR `kel_liver`, `kel_gut_lumen`, `kel_renal`, `ka`, `k_central_liver`, `k_liver_central`, `k_central_gut_lumen`, `k_gut_lumen_liver`, `k_int_stomach_stomach`, `k_int_stomach_central`, `k_central_int_stomach`, `k_int_stomach_liver` (drugs A, B, C) | see `ini()` | Supplementary Table Ib (mean values) |
 | IIV variances | SD^2 of the log-normal distribution | Supplementary Tables Ia / Ib (standard deviations in parentheses) |
 
 The drug-A values match the parameter vectors written into the authors' R
@@ -351,8 +351,8 @@ rate_matrix <- function(n, krel = 1, over = NULL) {
     rbind(
       c(-(k("k_central_liver") + k("k_central_gut_lumen") + k("k_central_int_stomach") + k("kel_renal")), k("k_liver_central"), k("k_int_stomach_central"), 0, k("ka")),
       c(k("k_central_liver"), -(k("k_liver_central") + k("kel_liver")), k("k_int_stomach_liver"), 0, k("k_gut_lumen_liver")),
-      c(k("k_central_int_stomach"), 0, -(k("k_int_stomach_central") + k("k_int_stomach_liver") + k("ks")), 0, 0),
-      c(0, 0, k("ks"), -krel, 0),
+      c(k("k_central_int_stomach"), 0, -(k("k_int_stomach_central") + k("k_int_stomach_liver") + k("k_int_stomach_stomach")), 0, 0),
+      c(0, 0, k("k_int_stomach_stomach"), -krel, 0),
       c(k("k_central_gut_lumen"), 0, 0, krel, -(k("ka") + k("k_gut_lumen_liver") + k("kel_gut_lumen")))
     )
   }

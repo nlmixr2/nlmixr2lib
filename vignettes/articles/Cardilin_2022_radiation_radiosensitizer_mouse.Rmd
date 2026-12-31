@@ -87,7 +87,7 @@ table below collects them.
 | LQ surviving fraction with `(1 + a_j C_j)` | -- | Eq. 3 |
 | Initial conditions `V_i(0) = V0 (kk/kg)^(i-1)` | -- | Eq. 4 |
 | Total volume = sum of six states | -- | Eq. 5 |
-| `lp` (kg) | 0.50 /day | Table 2 |
+| `lkgrow` (kg) | 0.50 /day | Table 2 |
 | `lkdeath` (kk) | 0.34 /day | Table 2 |
 | `lrbase` (V0) | 26.0 mm^3 | Table 2 |
 | `lradiosensitivity_linear` (alpha) | 0.11 /Gy | Table 2 |
@@ -97,7 +97,7 @@ table below collects them.
 | `lkel_compounda1` / `_compounda2` / `_compounda3` (ke) | 0.092 / 0.35 / 0.27 /h (x 24 -> /day) | Table 1 |
 | `lvc_compounda1` / `_compounda2` / `_compounda3` (V) | 110 / 12 / 2.6 L/kg | Table 1 |
 | `radDose` (fixed, experimental input) | 2 Gy | Methods, Experimental data |
-| `etalp` / `etalrbase` | 7% / 53% (variances 0.0049 / 0.2809) | Table 2, values interchanged (see Assumptions) |
+| `etalkgrow` / `etalrbase` | 7% / 53% (variances 0.0049 / 0.2809) | Table 2, values interchanged (see Assumptions) |
 | `etalkel_compound*` | 63% / 18% / 6% | Table 1 |
 | `etalvc_compound*` | 26% / 14% / 2% | Table 1 |
 | `propSd_tumor_vol` | 0.28 | Table 2 (sigma_V 28.0%) |
@@ -300,7 +300,7 @@ radiation parameters:
 
 ```{r closed-form}
 th <- setNames(mod_ui$iniDf$est, mod_ui$iniDf$name)
-kg <- exp(th[["lp"]])
+kg <- exp(th[["lkgrow"]])
 kk <- exp(th[["lkdeath"]])
 radiosensitivity_linear <- exp(th[["lradiosensitivity_linear"]])
 beta <- radiosensitivity_linear / th[["abratio"]]
@@ -434,9 +434,9 @@ three compounds are equally toxic. When A1 is ten times as toxic
 (`q_1 = 10`), A2 and A3 cost less.
 
 ```{r fig6}
-psi_lin <- function(s, a, q = 1, p = 100, rho = 0) {
+psi_lin <- function(s, a, q = 1, kgrow = 100, rho = 0) {
   C <- 25 * s / (1 - s)
-  p * tse_dose(C, a, rho = rho) + q * C
+  kgrow * tse_dose(C, a, rho = rho) + q * C
 }
 cost_grid <- expand.grid(s = seq(0, 0.9, by = 0.005), compound = names(a_j),
                          scenario = c("Equal toxicity", "A1 toxicity x 10"),
@@ -564,7 +564,7 @@ the 10th/90th percentiles of 200 mice: their sampling error is a few percent,
 while the two BSV assignments differ several-fold.
 
 ```{r bsv-check}
-mod_printed <- mod |> ini(etalp ~ 0.2809, etalrbase ~ 0.0049)
+mod_printed <- mod |> ini(etalkgrow ~ 0.2809, etalrbase ~ 0.0049)
 ev_veh <- make_arm(1, n = n_vpc, id_offset = 0, obs_times = c(0, 7, 20))
 vehicle_q <- function(m, label) {
   rxSolve(m, ev_veh, returnType = "data.frame") |>

@@ -133,9 +133,9 @@ Goyal_2020_bnab <- function() {
     # treatment time), not fitted parameters, so they live in the dosing
     # event, not ini() (see units$dosing and the description).
     # =======================================================================
-    lk1 <- fixed(log(1.1))
+    lkdecay_bnab_distribution <- fixed(log(1.1))
     label("bNAb distribution rate k1 (1/day)") # Methods: k1 = 1.1 1/day (fixed)
-    lk2 <- fixed(log(0.69 / 180))
+    lkdecay_bnab_terminal <- fixed(log(0.69 / 180))
     label("bNAb terminal elimination rate k2 (1/day)") # Methods: k2 = 0.69/180 1/day (fixed; long half-life)
 
     lec50 <- fixed(log(150))
@@ -177,8 +177,8 @@ Goyal_2020_bnab <- function() {
   })
 
   model({
-    k1 <- exp(lk1)
-    k2 <- exp(lk2)
+    kdecay_bnab_distribution <- exp(lkdecay_bnab_distribution)
+    kdecay_bnab_terminal <- exp(lkdecay_bnab_terminal)
     EC50 <- exp(lec50)
     kinfect <- exp(lkinfect)
     kdeath_infected <- exp(lkdeath_infected)
@@ -200,8 +200,8 @@ Goyal_2020_bnab <- function() {
     # The single infusion is dosed as amt = Y1 into ab1 and amt = Y2 into
     # ab2 at the treatment time.
     # =======================================================================
-    d/dt(ab1) <- -k1 * ab1
-    d/dt(ab2) <- -k2 * ab2
+    d/dt(ab1) <- -kdecay_bnab_distribution * ab1
+    d/dt(ab2) <- -kdecay_bnab_terminal * ab2
     CB <- ab1 + ab2
 
     # Emax antiviral efficacy on infectivity (Methods 'PD modeling': bNAbs

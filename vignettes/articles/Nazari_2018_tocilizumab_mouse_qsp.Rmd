@@ -89,8 +89,8 @@ equations, and state dimensions in one place for review.
 | `lk12` | `k12` | `14.30` | `1/day` | Estimated | Table 5 |
 | `lk21` | `k21` | `5.55` | `1/day` | Estimated | Table 5 |
 | `lkel` | `kel` | `0.004` | `1/day` | Estimated | Table 5 |
-| `lkf_tcz` | `kfI * VolT` | `8.5` | `uL/fmol/day` | Fixed (literature) | S1 Appendix Table S2 |
-| `lkr_tcz` | `krI` | `21.6` | `1/day` | Fixed (literature) | S1 Appendix Table S2 |
+| `lkon_tcz` | `kfI * VolT` | `8.5` | `uL/fmol/day` | Fixed (literature) | S1 Appendix Table S2 |
+| `lkoff_tcz` | `krI` | `21.6` | `1/day` | Fixed (literature) | S1 Appendix Table S2 |
 | `a_out` | `Aout` | `2` | `unitless` | Fixed (literature) | Table 2 |
 | `lsf_amplification_csc_progenitor` | `Ain` | `2` | `unitless` | Estimated (best fit) | Table 3 |
 | `lkgrow_csc` | `alphaS` | `0.6` | `1/day` | Fixed (literature) | Table 2 |
@@ -104,11 +104,11 @@ equations, and state dimensions in one place for review.
 | `hill_niche` | `n` | `2.6` | `unitless` | Fixed (assumed) | Table 3 |
 | `lemax_il6_ps_min` | `mu` (`muS`) | `0.04` | `unitless` | Estimated (best fit) | Table 3 |
 | `lslope_inhibition_il6` | `gamma_i` | `2.38` | `unitless` | Estimated (best fit) | Table 3 |
-| `lkf_il6` | `kf` | `2.35` | `1/fmol/day` | Fixed (literature) | Table 2 |
-| `lkr_il6` | `kr` | `2.24` | `1/day` | Fixed (literature) | Table 2 |
+| `lkon_il6` | `kf` | `2.35` | `1/fmol/day` | Fixed (literature) | Table 2 |
+| `lkoff_il6` | `kr` | `2.24` | `1/day` | Fixed (literature) | Table 2 |
 | `lkdeg_il6` | `lambda` (`lambda_L`) | `0.4152` | `1/day` | Fixed (literature) | Table 2 |
 | `ksyn_il6_cell` | `rho` | `7e-7` | `fmol/cell/day` | Fixed (literature) | Table 2 |
-| `lkp_il6` | `kp` | `24.95` | `1/day` | Estimated (best fit) | Table 3 |
+| `lkint_il6` | `kp` | `24.95` | `1/day` | Estimated (best fit) | Table 3 |
 | `lreceptor_il6_total_csc` | `RTS` | `1.66e-6` | `fmol/cell` | Fixed (literature) | Table 2 |
 | `lreceptor_il6_total_progenitor` | `RTE` | `1.66e-6 / 8` (`2.075e-7`) | `fmol/cell` | Fixed (literature) | Table 2 |
 | `lreceptor_il6_total_differentiated` | `RTD` | `1.66e-6 / 8` (`2.075e-7`) | `fmol/cell` | Fixed (literature) | Table 2 |

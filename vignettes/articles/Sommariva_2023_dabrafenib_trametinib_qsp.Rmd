@@ -75,11 +75,11 @@ fluxes combine `(1/(nM*s)) * nM * nM = nM/s`.
 | `kon_braf` (`DBF + Raf -> DBF_Raf`) | `0.000106` | `1/(nM*s)` | Supplement Appendix S1 (`0.106e-3 nM^-1 s^-1`, Hamis et al. 2021); `main_NLPC_DBF_effects.m` |
 | `koff_braf` (`DBF_Raf -> DBF + Raf`) | `5.93e-05` | `1/s` | Supplement Appendix S1 (`0.593e-4 s^-1`, Hamis et al. 2021); `main_NLPC_DBF_effects.m` |
 | `kdeg_dbf` (`DBF -> null`) | `0` (default; `5.79e-06` in Figs 7-8) | `1/s` | Supplement Appendix S1, Discussion (`5.79e-6 s^-1`, Anderson et al. 2019); `main_dyn_DBF_effects.m` |
-| `kf_tmt_mekpp` (`MEKPP + TMT -> TMT_MEKPP`) | `0.000106` | `1/(nM*s)` | Supplement Appendix S1 (`kf = 0.106e-3`); `funcs/f_add_drug_Raf_from_file.m` (`cd_3`) |
+| `kon_tmt_mekpp` (`MEKPP + TMT -> TMT_MEKPP`) | `0.000106` | `1/(nM*s)` | Supplement Appendix S1 (`kf = 0.106e-3`); `funcs/f_add_drug_Raf_from_file.m` (`cd_3`) |
 | `kb_tmt_mekpp` (`TMT_MEKPP -> MEKPP + TMT`) | `0.0012296` | `1/s` | Supplement Appendix S1 (`kb = 0.12296e-2`); `funcs/f_add_drug_Raf_from_file.m` (`cd_4`) |
-| `kf_tmt_erk_mekpp` (`ERK_MEKPP + TMT -> TMT_ERK_MEKPP`) | `0.0012296` (code; App. S1 prints `0.000106`) | `1/(nM*s)` | Published MATLAB code `f_add_drug_Raf_from_file.m` line 81 (`cd_4`); see Assumptions and deviations |
+| `kon_tmt_erk_mekpp` (`ERK_MEKPP + TMT -> TMT_ERK_MEKPP`) | `0.0012296` (code; App. S1 prints `0.000106`) | `1/(nM*s)` | Published MATLAB code `f_add_drug_Raf_from_file.m` line 81 (`cd_4`); see Assumptions and deviations |
 | `kb_tmt_erk_mekpp` (`TMT_ERK_MEKPP -> ERK_MEKPP + TMT`) | `0.0012296` | `1/s` | Supplement Appendix S1 (`kb = 0.12296e-2`); `f_add_drug_Raf_from_file.m` (`cd_4`) |
-| `kf_erk_tmt_mekpp` (`TMT_MEKPP + ERK -> TMT_ERK_MEKPP`) | `0.000106` (code; App. S1 prints `0.01`) | `1/(nM*s)` | Published MATLAB code `f_add_drug_Raf_from_file.m` line 81 (`cd_5`); see Assumptions and deviations |
+| `kon_erk_tmt_mekpp` (`TMT_MEKPP + ERK -> TMT_ERK_MEKPP`) | `0.000106` (code; App. S1 prints `0.01`) | `1/(nM*s)` | Published MATLAB code `f_add_drug_Raf_from_file.m` line 81 (`cd_5`); see Assumptions and deviations |
 | `kb_erk_tmt_mekpp` (`TMT_ERK_MEKPP -> TMT_MEKPP + ERK`) | `0.0012296` (code; App. S1 prints `0.0033`) | `1/s` | Published MATLAB code `f_add_drug_Raf_from_file.m` line 89 (`cd_4`); see Assumptions and deviations |
 | `ERK_frac_act` (`ERKPP / init_erk`) | derived (`init_erk = 200 nM`) | `fraction` | Section 3.3, Figures 6-8 |
 
@@ -704,8 +704,8 @@ s_app <- rxSolve(
   ui, ev_cmp,
   params = c(
     kras_gof_scale = 0,
-    kf_tmt_erk_mekpp = 0.000106,
-    kf_erk_tmt_mekpp = 0.01,
+    kon_tmt_erk_mekpp = 0.000106,
+    kon_erk_tmt_mekpp = 0.01,
     kb_erk_tmt_mekpp = 0.0033
   ),
   atol = 1e-8, rtol = 1e-6, maxsteps = 1e6, returnType = "data.frame"

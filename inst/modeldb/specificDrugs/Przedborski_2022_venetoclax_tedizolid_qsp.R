@@ -69,11 +69,6 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
     "n_221",
     "K_224",
     "n_224",
-    "d_mcl1",
-    "d_bcl2",
-    "d_bim",
-    "d_bax",
-    "d_bak",
     "d_casp3",
     "d_mcl1_bim",
     "d_bcl2_bim",
@@ -83,24 +78,6 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
     "d_mcl1_abak",
     "d_bcl2_abax",
     "d_bcl2_abak",
-    "kf_mcl1_bim",
-    "kr_mcl1_bim",
-    "kf_bcl2_bim",
-    "kr_bcl2_bim",
-    "kf_bax_bim",
-    "kr_bax_bim",
-    "kf_bak_bim",
-    "kr_bak_bim",
-    "kf_mcl1_bax",
-    "kr_mcl1_bax",
-    "kf_mcl1_bak",
-    "kr_mcl1_bak",
-    "kf_bcl2_bax",
-    "kr_bcl2_bax",
-    "kf_bcl2_bak",
-    "kr_bcl2_bak",
-    "kf_ven_bcl2",
-    "kr_ven_bcl2",
     "k_activation_casp3",
     "k_cleavage_bcl2_mcl1",
     "mcl1_0",
@@ -387,15 +364,15 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
     # 3. Literature decay rates of apoptosis proteins and complexes -- S1 Text
     #    Table E & Make_manuscript_plots.m lines 282-291. All converted to 1/h.
     # =========================================================================
-    d_mcl1 <- fixed(log(2) / (45 / 60))
+    kdeg_mcl1 <- fixed(log(2) / (45 / 60))
     label("Decay rate of free and cleaved Mcl-1; literature value from Table E (1/h)") # Table E: ln(2)/45 min^-1 = 0.9242 /h
-    d_bcl2 <- fixed(log(2) / (300 / 60))
+    kdeg_bcl2 <- fixed(log(2) / (300 / 60))
     label("Decay rate of free and cleaved Bcl-2; literature value from Table E (1/h)") # Table E: ln(2)/300 min^-1 = 0.1386 /h
-    d_bim <- fixed(log(2) / (240 / 60))
+    kdeg_bim <- fixed(log(2) / (240 / 60))
     label("Decay rate of free Bim; literature value from Table E (1/h)") # Table E: ln(2)/240 min^-1 = 0.1733 /h
-    d_bax <- fixed(log(2) / 24)
+    kdeg_bax <- fixed(log(2) / 24)
     label("Decay rate of free and activated Bax; literature value from Table E (1/h)") # Table E: ln(2)/24 h^-1 = 0.02888 /h
-    d_bak <- fixed(log(2) / 24)
+    kdeg_bak <- fixed(log(2) / 24)
     label("Decay rate of free and activated Bak; literature value from Table E (1/h)") # Table E: ln(2)/24 h^-1 = 0.02888 /h
     d_casp3 <- fixed(log(2) / 8)
     label("Decay rate of inactive and active Caspase-3; literature value from Table E (1/h)") # Table E: ln(2)/8 h^-1 = 0.08664 /h
@@ -421,45 +398,45 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
     #    S1 Text Table F & Make_manuscript_plots.m lines 296-313. Converted
     #    from s^-1 to h^-1 (* 3600).
     # =========================================================================
-    kf_mcl1_bim <- fixed(1.3e-3 * 3600)
+    kon_mcl1_bim <- fixed(1.3e-3 * 3600)
     label("Forward binding rate of Mcl-1 and Bim, k1; literature value from Table F (1/(nM*h))") # Table F: k1 = 1.3e-3 nM^-1 s^-1
-    kr_mcl1_bim <- fixed(2.6e-4 * 3600)
+    koff_mcl1_bim <- fixed(2.6e-4 * 3600)
     label("Reverse dissociation rate of Mcl-1:Bim, k-1; literature value from Table F (1/h)") # Table F: k-1 = 2.6e-4 s^-1
-    kf_bcl2_bim <- fixed(3.0e-5 * 3600)
+    kon_bcl2_bim <- fixed(3.0e-5 * 3600)
     label("Forward binding rate of Bcl-2 and Bim, k2; literature value from Table F (1/(nM*h))") # Table F: k2 = 3.0e-5 nM^-1 s^-1
-    kr_bcl2_bim <- fixed(1.4e-4 * 3600)
+    koff_bcl2_bim <- fixed(1.4e-4 * 3600)
     label("Reverse dissociation rate of Bcl-2:Bim, k-2; literature value from Table F (1/h)") # Table F: k-2 = 1.4e-4 s^-1
-    kf_bax_bim <- fixed(2.57e-6 * 3600)
+    kon_bax_bim <- fixed(2.57e-6 * 3600)
     label("Forward binding rate of Bim and Bax, k3; literature value from Table F (1/(nM*h))") # Table F: k3 = 2.57e-6 nM^-1 s^-1
-    kr_bax_bim <- fixed(2.57e-4 * 3600)
+    koff_bax_bim <- fixed(2.57e-4 * 3600)
     label("Reverse dissociation rate of Bim:Bax, k-3; literature value from Table F (1/h)") # Table F: k-3 = 2.57e-4 s^-1
     kcat_bax_bim <- fixed(1.16e-1 * 3600)
     label("Catalytic activation rate of Bax from Bim:Bax, kappa3; literature value from Table F (1/h)") # Table F: kappa3 = 1.16e-1 s^-1
-    kf_bak_bim <- fixed(2.57e-6 * 3600)
+    kon_bak_bim <- fixed(2.57e-6 * 3600)
     label("Forward binding rate of Bim and Bak, k4; literature value from Table F (1/(nM*h))") # Table F: k4 = 2.57e-6 nM^-1 s^-1
-    kr_bak_bim <- fixed(2.57e-4 * 3600)
+    koff_bak_bim <- fixed(2.57e-4 * 3600)
     label("Reverse dissociation rate of Bim:Bak, k-4; literature value from Table F (1/h)") # Table F: k-4 = 2.57e-4 s^-1
     kcat_bak_bim <- fixed(1.16e-1 * 3600)
     label("Catalytic activation rate of Bak from Bim:Bak, kappa4; literature value from Table F (1/h)") # Table F: kappa4 = 1.16e-1 s^-1
-    kf_mcl1_bax <- fixed(2.6e-8 * 3600)
+    kon_mcl1_bax <- fixed(2.6e-8 * 3600)
     label("Forward binding rate of Mcl-1 and Bax*, k5; literature value from Table F (1/(nM*h))") # Table F: k5 = 2.6e-8 nM^-1 s^-1
-    kr_mcl1_bax <- fixed(2.6e-4 * 3600)
+    koff_mcl1_bax <- fixed(2.6e-4 * 3600)
     label("Reverse dissociation rate of Mcl-1:Bax*, k-5; literature value from Table F (1/h)") # Table F: k-5 = 2.6e-4 s^-1
-    kf_mcl1_bak <- fixed(3.25e-5 * 3600)
+    kon_mcl1_bak <- fixed(3.25e-5 * 3600)
     label("Forward binding rate of Mcl-1 and Bak*, k6; literature value from Table F (1/(nM*h))") # Table F: k6 = 3.25e-5 nM^-1 s^-1
-    kr_mcl1_bak <- fixed(2.6e-4 * 3600)
+    koff_mcl1_bak <- fixed(2.6e-4 * 3600)
     label("Reverse dissociation rate of Mcl-1:Bak*, k-6; literature value from Table F (1/h)") # Table F: k-6 = 2.6e-4 s^-1
-    kf_bcl2_bax <- fixed(9.33e-6 * 3600)
+    kon_bcl2_bax <- fixed(9.33e-6 * 3600)
     label("Forward binding rate of Bcl-2 and Bax*, k7; literature value from Table F (1/(nM*h))") # Table F: k7 = 9.33e-6 nM^-1 s^-1
-    kr_bcl2_bax <- fixed(1.4e-4 * 3600)
+    koff_bcl2_bax <- fixed(1.4e-4 * 3600)
     label("Reverse dissociation rate of Bcl-2:Bax*, k-7; literature value from Table F (1/h)") # Table F: k-7 = 1.4e-4 s^-1
-    kf_bcl2_bak <- fixed(1.4e-8 * 3600)
+    kon_bcl2_bak <- fixed(1.4e-8 * 3600)
     label("Forward binding rate of Bcl-2 and Bak*, k8; literature value from Table F (1/(nM*h))") # Table F: k8 = 1.4e-8 nM^-1 s^-1
-    kr_bcl2_bak <- fixed(1.4e-4 * 3600)
+    koff_bcl2_bak <- fixed(1.4e-4 * 3600)
     label("Reverse dissociation rate of Bcl-2:Bak*, k-8; literature value from Table F (1/h)") # Table F: k-8 = 1.4e-4 s^-1
-    kf_ven_bcl2 <- fixed(3.85e-4 * 3600)
+    kon_ven_bcl2 <- fixed(3.85e-4 * 3600)
     label("Forward binding rate of Bcl-2 and venetoclax, k13; literature value from Table F (1/(nM*h))") # Table F: k13 = 3.85e-4 nM^-1 s^-1
-    kr_ven_bcl2 <- fixed(1.93e-4 * 3600)
+    koff_ven_bcl2 <- fixed(1.93e-4 * 3600)
     label("Reverse dissociation rate of Bcl-2:venetoclax, k-13; literature value from Table F (1/h)") # Table F: k-13 = 1.93e-4 s^-1
 
     # =========================================================================
@@ -487,15 +464,15 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
     casp3_0 <- 0.161810685573990
     label("Reference untreated total Caspase-3 concentration, [Casp-3]_0 (nM)") # Table G: 0.162 nM; myPars(8)
 
-    k0_mcl1 <- 3808.779122436302714 / 12
+    ksyn_mcl1_basal <- 3808.779122436302714 / 12
     label("Basal Mcl-1 production rate, k_0_Mcl1 (nM/h)") # Table G: 5.29 nM/min (= 317.40 nM/h); myPars(9)/12
-    k0_bcl2 <- 129.902673437969696 / 12
+    ksyn_bcl2_basal <- 129.902673437969696 / 12
     label("Basal Bcl-2 production rate, k_0_Bcl2 (nM/h)") # Table G: 0.180 nM/min (= 10.825 nM/h); myPars(10)/12
-    k0_bim <- 2.320021253551643 / 12
+    ksyn_bim_basal <- 2.320021253551643 / 12
     label("Basal Bim production rate, k_0_Bim (nM/h)") # Table G: 3.22e-3 nM/min (= 0.19334 nM/h); myPars(11)/12
-    k0_bax <- 11.452565945560234 / 12
+    ksyn_bax_basal <- 11.452565945560234 / 12
     label("Basal Bax production rate, k_0_Bax (nM/h)") # Table G: 1.59e-2 nM/min (= 0.95438 nM/h); myPars(12)/12
-    k0_bak <- 84.164288956134570 / 12
+    ksyn_bak_basal <- 84.164288956134570 / 12
     label("Basal Bak production rate, k_0_Bak (nM/h)") # Table G: 1.17e-1 nM/min (= 7.0137 nM/h); myPars(13)/12
 
     khalf_myc_mcl1 <- 1.729787988695099
@@ -655,15 +632,15 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
     # Transcription-factor-dependent maximal production rates from uncoupled
     # QSS at [c-Myc] = [Chop] = 1 (S1 Text Eq. B.1; Make_manuscript_plots.m
     # lines 363-393).
-    k_mcl1 <- (d_mcl1 * mcl1_0 - k0_mcl1) * (1 + khalf_myc_mcl1^hill_cmyc_mcl1) * (1 + 1 / khalf_chop_mcl1^hill_chop_mcl1)
-    k_bcl2 <- (d_bcl2 * bcl2_0 - k0_bcl2) * (1 + 1 / khalf_myc_bcl2_inhibition^hill_cmyc_bcl2_inhibition) * (1 + 1 / khalf_chop_bcl2^hill_chop_bcl2) * (1 + khalf_myc_bcl2^hill_cmyc_bcl2)
-    k_bim <- (d_bim * bim_0 - k0_bim) / (
+    k_mcl1 <- (kdeg_mcl1 * mcl1_0 - ksyn_mcl1_basal) * (1 + khalf_myc_mcl1^hill_cmyc_mcl1) * (1 + 1 / khalf_chop_mcl1^hill_chop_mcl1)
+    k_bcl2 <- (kdeg_bcl2 * bcl2_0 - ksyn_bcl2_basal) * (1 + 1 / khalf_myc_bcl2_inhibition^hill_cmyc_bcl2_inhibition) * (1 + 1 / khalf_chop_bcl2^hill_chop_bcl2) * (1 + khalf_myc_bcl2^hill_cmyc_bcl2)
+    k_bim <- (kdeg_bim * bim_0 - ksyn_bim_basal) / (
       (1 - 1 / (khalf_myc_bim^hill_cmyc_bim + 1)) * (1 / (khalf_chop_bim^hill_chop_bim + 1)) / (1 + (1 / khalf_myc_bim_inhibition)^hill_cmyc_bim_inhibition) + 1 / (khalf_myc_bim^hill_cmyc_bim + 1)
     )
-    k_bax <- (d_bax * bax_0 - k0_bax) *
+    k_bax <- (kdeg_bax * bax_0 - ksyn_bax_basal) *
       (1 + 1 / khalf_chop_bax^hill_chop_bax + 1 / khalf_myc_bax^hill_cmyc_bax + 1 / (khalf_chop_bax^hill_chop_bax * khalf_myc_bax^hill_cmyc_bax)) /
       (1 / khalf_chop_bax^hill_chop_bax + 1 / khalf_myc_bax^hill_cmyc_bax + 1 / (khalf_chop_bax^hill_chop_bax * khalf_myc_bax^hill_cmyc_bax))
-    k_bak <- (d_bak * bak_0 - k0_bak) *
+    k_bak <- (kdeg_bak * bak_0 - ksyn_bak_basal) *
       (1 + 1 / khalf_chop_bak^hill_chop_bak + 1 / khalf_myc_bak^hill_cmyc_bak + 1 / (khalf_chop_bak^hill_chop_bak * khalf_myc_bak^hill_cmyc_bak)) /
       (1 / khalf_chop_bak^hill_chop_bak + 1 / khalf_myc_bak^hill_cmyc_bak + 1 / (khalf_chop_bak^hill_chop_bak * khalf_myc_bak^hill_cmyc_bak))
 
@@ -719,51 +696,51 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
     #    integratingfunction_combination_ABT_Ted_no_feedback.m)
     # -------------------------------------------------------------------------
     # (1) Free Mcl-1 (Eq. A.18)
-    d/dt(mcl1) <- k_mcl1 * cm^hill_cmyc_mcl1 / (khalf_myc_mcl1^hill_cmyc_mcl1 + cm^hill_cmyc_mcl1) / (1 + (ch / khalf_chop_mcl1)^hill_chop_mcl1) + k0_mcl1 -
-      kf_mcl1_bim * mcl1 * bim + kr_mcl1_bim * mcl1_bim -
-      kf_mcl1_bax * mcl1 * abax + kr_mcl1_bax * mcl1_abax -
-      kf_mcl1_bak * mcl1 * abak + kr_mcl1_bak * mcl1_abak -
-      k_cleavage_bcl2_mcl1 * mcl1 * acasp3 - d_mcl1 * mcl1
+    d/dt(mcl1) <- k_mcl1 * cm^hill_cmyc_mcl1 / (khalf_myc_mcl1^hill_cmyc_mcl1 + cm^hill_cmyc_mcl1) / (1 + (ch / khalf_chop_mcl1)^hill_chop_mcl1) + ksyn_mcl1_basal -
+      kon_mcl1_bim * mcl1 * bim + koff_mcl1_bim * mcl1_bim -
+      kon_mcl1_bax * mcl1 * abax + koff_mcl1_bax * mcl1_abax -
+      kon_mcl1_bak * mcl1 * abak + koff_mcl1_bak * mcl1_abak -
+      k_cleavage_bcl2_mcl1 * mcl1 * acasp3 - kdeg_mcl1 * mcl1
 
     # (2) Free Bcl-2 (Eq. A.19)
     d/dt(bcl2) <- k_bcl2 * cm^hill_cmyc_bcl2 / (khalf_myc_bcl2^hill_cmyc_bcl2 + cm^hill_cmyc_bcl2) / (1 + (cm / khalf_myc_bcl2_inhibition)^hill_cmyc_bcl2_inhibition) / (1 + (ch / khalf_chop_bcl2)^hill_chop_bcl2) +
-      k0_bcl2 -
-      kf_bcl2_bim * bcl2 * bim + kr_bcl2_bim * bcl2_bim -
-      kf_bcl2_bax * bcl2 * abax + kr_bcl2_bax * bcl2_abax -
-      kf_bcl2_bak * bcl2 * abak + kr_bcl2_bak * bcl2_abak -
-      k_cleavage_bcl2_mcl1 * bcl2 * acasp3 - d_bcl2 * bcl2 -
-      kf_ven_bcl2 * bcl2 * ven_int + kr_ven_bcl2 * bcl2_ven
+      ksyn_bcl2_basal -
+      kon_bcl2_bim * bcl2 * bim + koff_bcl2_bim * bcl2_bim -
+      kon_bcl2_bax * bcl2 * abax + koff_bcl2_bax * bcl2_abax -
+      kon_bcl2_bak * bcl2 * abak + koff_bcl2_bak * bcl2_abak -
+      k_cleavage_bcl2_mcl1 * bcl2 * acasp3 - kdeg_bcl2 * bcl2 -
+      kon_ven_bcl2 * bcl2 * ven_int + koff_ven_bcl2 * bcl2_ven
 
     # (3) Free Bim (Eq. A.20)
     h_myc_bim <- cm^hill_cmyc_bim / (khalf_myc_bim^hill_cmyc_bim + cm^hill_cmyc_bim)
     d/dt(bim) <- k_bim * ((1 - h_myc_bim) * ch^hill_chop_bim / (khalf_chop_bim^hill_chop_bim + ch^hill_chop_bim) / (1 + (cm / khalf_myc_bim_inhibition)^hill_cmyc_bim_inhibition) + h_myc_bim) +
-      k0_bim - d_bim * bim -
-      kf_mcl1_bim * mcl1 * bim + kr_mcl1_bim * mcl1_bim -
-      kf_bcl2_bim * bcl2 * bim + kr_bcl2_bim * bcl2_bim -
-      kf_bax_bim * bax * bim + (kr_bax_bim + kcat_bax_bim) * bim_bax -
-      kf_bak_bim * bak * bim + (kr_bak_bim + kcat_bak_bim) * bim_bak
+      ksyn_bim_basal - kdeg_bim * bim -
+      kon_mcl1_bim * mcl1 * bim + koff_mcl1_bim * mcl1_bim -
+      kon_bcl2_bim * bcl2 * bim + koff_bcl2_bim * bcl2_bim -
+      kon_bax_bim * bax * bim + (koff_bax_bim + kcat_bax_bim) * bim_bax -
+      kon_bak_bim * bak * bim + (koff_bak_bim + kcat_bak_bim) * bim_bak
 
     # (4) Free inactive Bax (Eq. A.21)
     bax_tf <- (ch / khalf_chop_bax)^hill_chop_bax + (cm / khalf_myc_bax)^hill_cmyc_bax + (ch / khalf_chop_bax)^hill_chop_bax * (cm / khalf_myc_bax)^hill_cmyc_bax
-    d/dt(bax) <- k_bax * bax_tf / (1 + bax_tf) / (1 + (ven_norm_total / khalf_ven_bax)^hill_venetoclax_bax) + k0_bax -
-      d_bax * bax - kf_bax_bim * bim * bax + kr_bax_bim * bim_bax
+    d/dt(bax) <- k_bax * bax_tf / (1 + bax_tf) / (1 + (ven_norm_total / khalf_ven_bax)^hill_venetoclax_bax) + ksyn_bax_basal -
+      kdeg_bax * bax - kon_bax_bim * bim * bax + koff_bax_bim * bim_bax
 
     # (5) Free inactive Bak (Eq. A.22)
     bak_tf <- (ch / khalf_chop_bak)^hill_chop_bak + (cm / khalf_myc_bak)^hill_cmyc_bak + (ch / khalf_chop_bak)^hill_chop_bak * (cm / khalf_myc_bak)^hill_cmyc_bak
-    d/dt(bak) <- k_bak * bak_tf / (1 + bak_tf) + k0_bak -
-      d_bak * bak - kf_bak_bim * bim * bak + kr_bak_bim * bim_bak
+    d/dt(bak) <- k_bak * bak_tf / (1 + bak_tf) + ksyn_bak_basal -
+      kdeg_bak * bak - kon_bak_bim * bim * bak + koff_bak_bim * bim_bak
 
     # (6) Activated Bax* (Eq. A.23)
     d/dt(abax) <- kcat_bax_bim * bim_bax -
-      kf_bcl2_bax * bcl2 * abax + kr_bcl2_bax * bcl2_abax -
-      kf_mcl1_bax * mcl1 * abax + kr_mcl1_bax * mcl1_abax -
-      d_bax * abax
+      kon_bcl2_bax * bcl2 * abax + koff_bcl2_bax * bcl2_abax -
+      kon_mcl1_bax * mcl1 * abax + koff_mcl1_bax * mcl1_abax -
+      kdeg_bax * abax
 
     # (7) Activated Bak* (Eq. A.24)
     d/dt(abak) <- kcat_bak_bim * bim_bak -
-      kf_bcl2_bak * bcl2 * abak + kr_bcl2_bak * bcl2_abak -
-      kf_mcl1_bak * mcl1 * abak + kr_mcl1_bak * mcl1_abak -
-      d_bak * abak
+      kon_bcl2_bak * bcl2 * abak + koff_bcl2_bak * bcl2_abak -
+      kon_mcl1_bak * mcl1 * abak + koff_mcl1_bak * mcl1_abak -
+      kdeg_bak * abak
 
     # (8) Inactive Caspase-3 (Eq. A.25)
     d/dt(casp3) <- k0_casp3 - d_casp3 * casp3 - k_activation_casp3 * (abax + abak) * casp3
@@ -772,41 +749,41 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
     d/dt(acasp3) <- k_activation_casp3 * (abax + abak) * casp3 - d_casp3 * acasp3
 
     # (10) Cleaved inactive Mcl-1- (Eq. A.27)
-    d/dt(mcl1_cleaved) <- k_cleavage_bcl2_mcl1 * mcl1 * acasp3 - d_mcl1 * mcl1_cleaved
+    d/dt(mcl1_cleaved) <- k_cleavage_bcl2_mcl1 * mcl1 * acasp3 - kdeg_mcl1 * mcl1_cleaved
 
     # (11) Mcl-1:Bim complex (Eq. A.29)
-    d/dt(mcl1_bim) <- kf_mcl1_bim * mcl1 * bim - kr_mcl1_bim * mcl1_bim - d_mcl1_bim * mcl1_bim
+    d/dt(mcl1_bim) <- kon_mcl1_bim * mcl1 * bim - koff_mcl1_bim * mcl1_bim - d_mcl1_bim * mcl1_bim
 
     # (12) Bcl-2:Bim complex (Eq. A.30; authors' treatment code uses
     #      kf_bcl2_bim rather than kr_bcl2_bim in the dissociation term --
     #      retained verbatim to match all published treatment figures; see
     #      vignette Assumptions and deviations for the corrected form and
     #      sensitivity quantification).
-    d/dt(bcl2_bim) <- kf_bcl2_bim * bcl2 * bim - kf_bcl2_bim * bcl2_bim - d_bcl2_bim * bcl2_bim
+    d/dt(bcl2_bim) <- kon_bcl2_bim * bcl2 * bim - kon_bcl2_bim * bcl2_bim - d_bcl2_bim * bcl2_bim
 
     # (13) Bim:Bax complex (Eq. A.31)
-    d/dt(bim_bax) <- kf_bax_bim * bim * bax - (kr_bax_bim + kcat_bax_bim + d_bim_bax) * bim_bax
+    d/dt(bim_bax) <- kon_bax_bim * bim * bax - (koff_bax_bim + kcat_bax_bim + d_bim_bax) * bim_bax
 
     # (14) Bim:Bak complex (Eq. A.32; authors' treatment code uses kf_bak_bim
     #      rather than kr_bak_bim in the dissociation term -- retained verbatim
     #      to match the published simulations; see vignette Assumptions and
     #      deviations).
-    d/dt(bim_bak) <- kf_bak_bim * bim * bak - (kf_bak_bim + kcat_bak_bim + d_bim_bak) * bim_bak
+    d/dt(bim_bak) <- kon_bak_bim * bim * bak - (kon_bak_bim + kcat_bak_bim + d_bim_bak) * bim_bak
 
     # (15) Mcl-1:Bax* complex (Eq. A.33)
-    d/dt(mcl1_abax) <- kf_mcl1_bax * mcl1 * abax - (kr_mcl1_bax + d_mcl1_abax) * mcl1_abax
+    d/dt(mcl1_abax) <- kon_mcl1_bax * mcl1 * abax - (koff_mcl1_bax + d_mcl1_abax) * mcl1_abax
 
     # (16) Mcl-1:Bak* complex (Eq. A.34)
-    d/dt(mcl1_abak) <- kf_mcl1_bak * mcl1 * abak - (kr_mcl1_bak + d_mcl1_abak) * mcl1_abak
+    d/dt(mcl1_abak) <- kon_mcl1_bak * mcl1 * abak - (koff_mcl1_bak + d_mcl1_abak) * mcl1_abak
 
     # (17) Bcl-2:Bax* complex (Eq. A.35)
-    d/dt(bcl2_abax) <- kf_bcl2_bax * bcl2 * abax - (kr_bcl2_bax + d_bcl2_abax) * bcl2_abax
+    d/dt(bcl2_abax) <- kon_bcl2_bax * bcl2 * abax - (koff_bcl2_bax + d_bcl2_abax) * bcl2_abax
 
     # (18) Bcl-2:Bak* complex (Eq. A.36)
-    d/dt(bcl2_abak) <- kf_bcl2_bak * bcl2 * abak - (kr_bcl2_bak + d_bcl2_abak) * bcl2_abak
+    d/dt(bcl2_abak) <- kon_bcl2_bak * bcl2 * abak - (koff_bcl2_bak + d_bcl2_abak) * bcl2_abak
 
     # (19) Cleaved inactive Bcl-2- (Eq. A.28)
-    d/dt(bcl2_cleaved) <- k_cleavage_bcl2_mcl1 * bcl2 * acasp3 - d_bcl2 * bcl2_cleaved
+    d/dt(bcl2_cleaved) <- k_cleavage_bcl2_mcl1 * bcl2 * acasp3 - kdeg_bcl2 * bcl2_cleaved
 
     # (20) c-Myc transcription factor (Eq. A.6)
     d/dt(cmyc) <- k_cmyc_0 * (1 + k_cmyc_1 * c_myc_f1 / (1 + c_myc_f1)) -
@@ -819,8 +796,8 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
     # (22)-(24) Venetoclax extracellular, free intracellular, and Bcl-2-bound (Eqs. A.1, A.37)
     d/dt(ven_ext) <- -d_ven_e * ven_ext
     d/dt(ven_int) <- k_ven_up * ven_ext -
-      kf_ven_bcl2 * bcl2 * ven_int + kr_ven_bcl2 * bcl2_ven - d_ven_i * ven_int
-    d/dt(bcl2_ven) <- kf_ven_bcl2 * bcl2 * ven_int - kr_ven_bcl2 * bcl2_ven - d_ven_i * bcl2_ven
+      kon_ven_bcl2 * bcl2 * ven_int + koff_ven_bcl2 * bcl2_ven - d_ven_i * ven_int
+    d/dt(bcl2_ven) <- kon_ven_bcl2 * bcl2 * ven_int - koff_ven_bcl2 * bcl2_ven - d_ven_i * bcl2_ven
 
     # (25)-(26) Tedizolid extracellular and intracellular (Eq. A.1)
     d/dt(ted_ext) <- -d_ted_e * ted_ext

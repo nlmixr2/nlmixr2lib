@@ -206,24 +206,24 @@ Fan_2026_cyclophosphamide_mouse_qsp <- function() {
     lvc <- fixed(log(0.65)); label("Cyclophosphamide central volume Vc (L/kg)") # Table S2: CY Vc = 0.65
     lq <- fixed(log(0.18)); label("Cyclophosphamide peripheral clearance Q (L/h/kg)") # Table S2: CY Q = 0.18
     lvp <- fixed(log(0.062)); label("Cyclophosphamide peripheral volume Vp (L/kg)") # Table S2: CY Vp = 0.062
-    lclin <- fixed(log(4.3e-4)); label("Cyclophosphamide ECF influx clearance CLin (L/h/kg)") # Table S2: CY CLin = 4.3e-4
-    lclef <- fixed(log(2.4e-3)); label("Cyclophosphamide ECF efflux clearance CLef (L/h/kg)") # Table S2: CY CLef = 2.4e-3
+    lcl_influx_brain_ecf <- fixed(log(4.3e-4)); label("Cyclophosphamide ECF influx clearance CLin (L/h/kg)") # Table S2: CY CLin = 4.3e-4
+    lcl_efflux_brain_ecf <- fixed(log(2.4e-3)); label("Cyclophosphamide ECF efflux clearance CLef (L/h/kg)") # Table S2: CY CLef = 2.4e-3
     fu <- fixed(0.26); label("Cyclophosphamide plasma fraction unbound (fraction)") # Table S2: CY Fu = 0.26
 
     lcl_4ohctx <- fixed(log(11)); label("4HCY central clearance CL (L/h/kg)") # Table S2: 4HCY CL = 11
     lvc_4ohctx <- fixed(log(2.4)); label("4HCY central volume Vc (L/kg)") # Table S2: 4HCY Vc = 2.4
     lq_4ohctx <- fixed(log(0.075)); label("4HCY peripheral clearance Q (L/h/kg)") # Table S2: 4HCY Q = 0.075
     lvp_4ohctx <- fixed(log(0.22)); label("4HCY peripheral volume Vp (L/kg)") # Table S2: 4HCY Vp = 0.22
-    lclin_4ohctx <- fixed(log(2.3e-4)); label("4HCY ECF influx clearance CLin (L/h/kg)") # Table S2: 4HCY CLin = 2.3e-4
-    lclef_4ohctx <- fixed(log(3.3e-3)); label("4HCY ECF efflux clearance CLef (L/h/kg)") # Table S2: 4HCY CLef = 3.3e-3
+    lcl_influx_brain_ecf_4ohctx <- fixed(log(2.3e-4)); label("4HCY ECF influx clearance CLin (L/h/kg)") # Table S2: 4HCY CLin = 2.3e-4
+    lcl_efflux_brain_ecf_4ohctx <- fixed(log(3.3e-3)); label("4HCY ECF efflux clearance CLef (L/h/kg)") # Table S2: 4HCY CLef = 3.3e-3
     fu_4ohctx <- fixed(0.39); label("4HCY plasma fraction unbound (fraction)") # Table S2: 4HCY Fu = 0.39
 
     lcl_cepm <- fixed(log(6.4)); label("CEPM central clearance CL (L/h/kg)") # Table S2: CEPM CL = 6.4
     lvc_cepm <- fixed(log(1.1)); label("CEPM central volume Vc (L/kg)") # Table S2: CEPM Vc = 1.1
     lq_cepm <- fixed(log(1.6)); label("CEPM peripheral clearance Q (L/h/kg)") # Table S2: CEPM Q = 1.6
     lvp_cepm <- fixed(log(1.7)); label("CEPM peripheral volume Vp (L/kg)") # Table S2: CEPM Vp = 1.7
-    lclin_cepm <- fixed(log(8.8e-5)); label("CEPM ECF influx clearance CLin (L/h/kg)") # Table S2: CEPM CLin = 8.8e-5
-    lclef_cepm <- fixed(log(1.5e-3)); label("CEPM ECF efflux clearance CLef (L/h/kg)") # Table S2: CEPM CLef = 1.5e-3
+    lcl_influx_brain_ecf_cepm <- fixed(log(8.8e-5)); label("CEPM ECF influx clearance CLin (L/h/kg)") # Table S2: CEPM CLin = 8.8e-5
+    lcl_efflux_brain_ecf_cepm <- fixed(log(1.5e-3)); label("CEPM ECF efflux clearance CLef (L/h/kg)") # Table S2: CEPM CLef = 1.5e-3
     fu_cepm <- fixed(0.31); label("CEPM plasma fraction unbound (fraction)") # Table S2: CEPM Fu = 0.31
 
     lv_brain_ecf <- fixed(log(0.001)); label("Brain extracellular-fluid volume Vecf, all three compounds (L/kg)") # Table S2: Vecf = 0.001
@@ -309,20 +309,20 @@ Fan_2026_cyclophosphamide_mouse_qsp <- function() {
     vc <- exp(lvc)
     q <- exp(lq) * 24
     vp <- exp(lvp)
-    clin <- exp(lclin) * 24
-    clef <- exp(lclef) * 24
+    cl_influx_brain_ecf <- exp(lcl_influx_brain_ecf) * 24
+    cl_efflux_brain_ecf <- exp(lcl_efflux_brain_ecf) * 24
     cl_4ohctx <- exp(lcl_4ohctx) * 24
     vc_4ohctx <- exp(lvc_4ohctx)
     q_4ohctx <- exp(lq_4ohctx) * 24
     vp_4ohctx <- exp(lvp_4ohctx)
-    clin_4ohctx <- exp(lclin_4ohctx) * 24
-    clef_4ohctx <- exp(lclef_4ohctx) * 24
+    cl_influx_brain_ecf_4ohctx <- exp(lcl_influx_brain_ecf_4ohctx) * 24
+    cl_efflux_brain_ecf_4ohctx <- exp(lcl_efflux_brain_ecf_4ohctx) * 24
     cl_cepm <- exp(lcl_cepm) * 24
     vc_cepm <- exp(lvc_cepm)
     q_cepm <- exp(lq_cepm) * 24
     vp_cepm <- exp(lvp_cepm)
-    clin_cepm <- exp(lclin_cepm) * 24
-    clef_cepm <- exp(lclef_cepm) * 24
+    cl_influx_brain_ecf_cepm <- exp(lcl_influx_brain_ecf_cepm) * 24
+    cl_efflux_brain_ecf_cepm <- exp(lcl_efflux_brain_ecf_cepm) * 24
     v_brain_ecf <- exp(lv_brain_ecf)
 
     Cc <- central / vc
@@ -334,19 +334,19 @@ Fan_2026_cyclophosphamide_mouse_qsp <- function() {
 
     # All of CY clearance forms 4HCY and all of 4HCY clearance forms CEPM
     # (molar, Fm = 1), as in the authors' code.
-    d/dt(central) <- -cl * Cc - q * (Cc - peripheral1 / vp) - fu * clin * Cc + clef * Cecf
+    d/dt(central) <- -cl * Cc - q * (Cc - peripheral1 / vp) - fu * cl_influx_brain_ecf * Cc + cl_efflux_brain_ecf * Cecf
     d/dt(peripheral1) <- q * (Cc - peripheral1 / vp)
-    d/dt(ecf) <- fu * clin * Cc - clef * Cecf
+    d/dt(ecf) <- fu * cl_influx_brain_ecf * Cc - cl_efflux_brain_ecf * Cecf
     d/dt(central_4ohctx) <- cl * Cc - cl_4ohctx * Cc_4ohctx -
       q_4ohctx * (Cc_4ohctx - peripheral1_4ohctx / vp_4ohctx) -
-      fu_4ohctx * clin_4ohctx * Cc_4ohctx + clef_4ohctx * Cecf_4ohctx
+      fu_4ohctx * cl_influx_brain_ecf_4ohctx * Cc_4ohctx + cl_efflux_brain_ecf_4ohctx * Cecf_4ohctx
     d/dt(peripheral1_4ohctx) <- q_4ohctx * (Cc_4ohctx - peripheral1_4ohctx / vp_4ohctx)
-    d/dt(ecf_4ohctx) <- fu_4ohctx * clin_4ohctx * Cc_4ohctx - clef_4ohctx * Cecf_4ohctx
+    d/dt(ecf_4ohctx) <- fu_4ohctx * cl_influx_brain_ecf_4ohctx * Cc_4ohctx - cl_efflux_brain_ecf_4ohctx * Cecf_4ohctx
     d/dt(central_cepm) <- cl_4ohctx * Cc_4ohctx - cl_cepm * Cc_cepm -
       q_cepm * (Cc_cepm - peripheral1_cepm / vp_cepm) -
-      fu_cepm * clin_cepm * Cc_cepm + clef_cepm * Cecf_cepm
+      fu_cepm * cl_influx_brain_ecf_cepm * Cc_cepm + cl_efflux_brain_ecf_cepm * Cecf_cepm
     d/dt(peripheral1_cepm) <- q_cepm * (Cc_cepm - peripheral1_cepm / vp_cepm)
-    d/dt(ecf_cepm) <- fu_cepm * clin_cepm * Cc_cepm - clef_cepm * Cecf_cepm
+    d/dt(ecf_cepm) <- fu_cepm * cl_influx_brain_ecf_cepm * Cc_cepm - cl_efflux_brain_ecf_cepm * Cecf_cepm
 
     # ---- Drug effect (Eqs. 2-4): transit4 is the removal rate M4 (1/day) ----
     emax <- exp(lemax)

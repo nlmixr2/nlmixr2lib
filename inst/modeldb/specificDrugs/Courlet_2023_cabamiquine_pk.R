@@ -156,7 +156,7 @@ Courlet_2023_cabamiquine_pk <- function() {
     # drug from central into the recycling (bile) compartment continuously;
     # kg1 releases it back into the absorption depot, gated on the depot
     # emptying time MTIME. Both rate constants were fixed during estimation.
-    lkbm   <- fixed(log(0.0039)); label("Central to recycling (biliary) transfer rate constant k2g (1/h)")        # Suppl. Material 1 row 'Central to depot transfer rate constant (k2g /h) = 0.0039 Fixed'
+    lk_central_gallbladder   <- fixed(log(0.0039)); label("Central to recycling (biliary) transfer rate constant k2g (1/h)")        # Suppl. Material 1 row 'Central to depot transfer rate constant (k2g /h) = 0.0039 Fixed'
     lkehc  <- fixed(log(15));     label("Recycling to depot release rate constant kg1; gated at MTIME (1/h)")     # Suppl. Material 1 row 'Depot to absorption transfer rate constant (kg1 /h) = 15 Fixed*' (footnote: 'Fixed to a high number; transfer is near-instant.')
     lt_ehc <- log(25.05);         label("Depot emptying time MTIME, onset of the recycling release (h)")          # Suppl. Material 1 row 'Depot emptying time (h) = 25.05 (RSE 13.0%)'
 
@@ -191,7 +191,7 @@ Courlet_2023_cabamiquine_pk <- function() {
     etalcl     ~ log(1 + 0.27^2)  # Suppl. Material 1 'IIV on CL/F = 27%'
     etalvc     ~ 0.06062  # Suppl. Material 1 'IIV on V2/F = 25%'  -> omega^2 = log(1 + 0.25^2) = 0.06062
     etalka     ~ log(1 + 3.4^2)  # Suppl. Material 1 'IIV on ka = 340%'
-    etalkbm    ~ log(1 + 0.82^2)  # Suppl. Material 1 'IIV on k2g = 82%'
+    etalk_central_gallbladder    ~ log(1 + 0.82^2)  # Suppl. Material 1 'IIV on k2g = 82%'
     etalktr    ~ 0.06062  # Suppl. Material 1 'IIV on ktr = 25%'   -> omega^2 = log(1 + 0.25^2) = 0.06062
     etalmtt    ~ log(1 + 1.1^2)  # Suppl. Material 1 'IIV on MTT = 110%'
     etalfdepot ~ log(1 + 0.23^2)  # Suppl. Material 1 'IIV on F = 23%'
@@ -223,7 +223,7 @@ Courlet_2023_cabamiquine_pk <- function() {
     ka     <- exp(lka  + etalka)
     ktr    <- exp(lktr + etalktr)
     mtt    <- exp(lmtt + etalmtt)
-    kbm    <- exp(lkbm + etalkbm)
+    k_central_gallbladder    <- exp(lk_central_gallbladder + etalk_central_gallbladder)
     kehc   <- exp(lkehc)
     # Bare name is tmtime, not mtime: `mtime` is a reserved rxode2 keyword
     # (the modeled-event-time function) and cannot be used as a variable.
@@ -291,10 +291,10 @@ Courlet_2023_cabamiquine_pk <- function() {
                             cl * central / vc -
                             q  * central / vc + q  * peripheral1 / vp -
                             q2 * central / vc + q2 * peripheral2 / vp2 -
-                            kbm * central
+                            k_central_gallbladder * central
     d/dt(peripheral1) <-  q  * central / vc - q  * peripheral1 / vp
     d/dt(peripheral2) <-  q2 * central / vc - q2 * peripheral2 / vp2
-    d/dt(gallbladder) <-  kbm * central - gate * kehc * gallbladder
+    d/dt(gallbladder) <-  k_central_gallbladder * central - gate * kehc * gallbladder
 
     # 4. The bolus into depot is suppressed; the transit chain above delivers
     #    the whole dose (scaled by the individual bioavailability fdepot).

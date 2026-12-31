@@ -135,7 +135,7 @@ Canini_2015_danoprevir <- function() {
     lhill <- fixed(log(1))
     label("Hill exponent for the Emax effectiveness function; in Canini 2015 after AICc/BIC selection (unitless)")  # Canini 2015 Results, PK/VK model: 'Fitting the PK/VK model for h=1 (AICc=6097), h=2 (AICc=6123) and h=3 (AICc=6154), showed that h=1 provided the best model'.
 
-    lp    <- fixed(log(1))
+    lprod_virus    <- fixed(log(1))
     label("Virion production rate p; per infected cell per unit time; 1 as a Neumann-family scaling because Canini 2015 does not identify p separately (virions/cell/h)")
 
     # =========================================================================
@@ -192,7 +192,7 @@ Canini_2015_danoprevir <- function() {
     v0_indiv   <- exp(lrbase + etalrbase)
     ec50_indiv <- exp(lec50 + etalec50)
     hill_indiv <- exp(lhill)
-    p_indiv    <- exp(lp)
+    p_indiv    <- exp(lprod_virus)
 
     # =========================================================================
     # 3. PK ODE system: two-compartment disposition with zero-order absorption

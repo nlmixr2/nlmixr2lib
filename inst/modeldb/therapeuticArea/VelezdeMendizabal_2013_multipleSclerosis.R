@@ -73,7 +73,7 @@ VelezdeMendizabal_2013_multipleSclerosis <- function() {
     label("Log of typical baseline monthly CEL count rate lambda_0 -- intercept of the equation 5 linearized Markov mean; CELs/month (lesions/month)")
     # Table 3 lambda_0 = 0.923, RSE 26.54 percent.
 
-    lovdp <- log(0.132)
+    loverdispersion <- log(0.132)
     label("Log of typical negative-binomial overdispersion OVDP; exposed for downstream NB post-processing but not used by the nlmixr2 Poisson observation likelihood; see model() and the validation vignette's Assumptions and deviations section (unitless)")
     # Table 3 OVDP = 0.132, RSE 25.37 percent. No IIV reported in Table 3.
 
@@ -127,7 +127,7 @@ VelezdeMendizabal_2013_multipleSclerosis <- function() {
     coef_pdv  <- exp(lcoef_pdv  + etalcoef_pdv)
     coef_pdv_steroid <- exp(lcoef_pdv_steroid)
     coef_ppdv <- exp(lcoef_ppdv)
-    ovdp       <- exp(lovdp)
+    overdispersion       <- exp(loverdispersion)
 
     # Corticosteroid switch on the first-order Markov coefficient. The
     # source paper replaces theta_PDV by the (smaller) theta_PDV_S in months

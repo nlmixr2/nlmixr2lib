@@ -27,5 +27,9 @@ former_names:
   now: q_urine_pt_dt
   models: 2
   step: binding-state
+- name: lfu
+  now: lq_urine
+  models: 1
+  step: short-stems
 gloss: canonical urine flow through the renal tubule
 section: Paper-named mechanistic parameters

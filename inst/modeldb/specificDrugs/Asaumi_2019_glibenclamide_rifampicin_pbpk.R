@@ -354,7 +354,7 @@ Asaumi_2019_glibenclamide_rifampicin_pbpk <- function() {
     label("Rifampicin unbound fraction in hepatocytes (unitless)") # Table 1 Rifampicin fH 0.0814
     fu_enterocyte_rifampicin <- fixed(0.115)
     label("Rifampicin unbound fraction in enterocytes fE (unitless)") # Table 1 footnote: fE (0.115)
-    sfkp_rif <- fixed(6.65)
+    sf_kp_rif <- fixed(6.65)
     label("Rifampicin common scaling factor on in silico Kp values (unitless)") # Table 1 Rifampicin SF Kp 6.65
     lpc_muscle_rif <- fixed(log(0.0947))
     label("Rifampicin muscle-to-blood partition coefficient (unitless)") # Table 1 Rifampicin Kp,muscle 0.0947
@@ -366,7 +366,7 @@ Asaumi_2019_glibenclamide_rifampicin_pbpk <- function() {
     label("Rifampicin serosa-to-blood partition coefficient (unitless)") # Table 1 Rifampicin Kp,serosa 0.200
     fbclint_all_rif <- fixed(0.251)
     label("Rifampicin unbound-blood overall hepatic intrinsic clearance fB*CLint,all (L/h/kg)") # Table 1 Rifampicin fB CLint,all 0.251
-    rdif_rif <- fixed(0.129)
+    ratio_ps_dif_active_rif <- fixed(0.129)
     label("Rifampicin Rdif = PSdif,inf / PSact,inf (unitless)") # Table 1 Rifampicin Rdif 0.129
     f_elimination_liver_rifampicin <- fixed(0.2)
     label("Rifampicin beta, rate-determining fraction of hepatic clearance (unitless)") # Table 1 Rifampicin beta 0.2
@@ -413,7 +413,7 @@ Asaumi_2019_glibenclamide_rifampicin_pbpk <- function() {
     label("Glibenclamide absorption rate constant (1/h)") # Table 1 Glibenclamide ka 0.445
     fa <- fixed(1)
     label("Glibenclamide fraction absorbed Fa (unitless)") # Table 1 footnote: Fa (1)
-    sfkp <- fixed(0.57)
+    sf_kp <- fixed(0.57)
     label("Glibenclamide common scaling factor on in silico Kp values (unitless)") # Table 1 Glibenclamide SF Kp 0.57
     lpc_muscle <- fixed(log(0.104))
     label("Glibenclamide muscle-to-blood partition coefficient (unitless)") # Table 1 Glibenclamide Kp,muscle 0.104
@@ -427,7 +427,7 @@ Asaumi_2019_glibenclamide_rifampicin_pbpk <- function() {
     label("Glibenclamide unbound fraction in blood (unitless)") # Table 1 Glibenclamide fB 0.000774
     fu_hepatocyte <- fixed(0.0221)
     label("Glibenclamide unbound fraction in hepatocytes (unitless)") # Table 1 Glibenclamide fH 0.0221
-    rdif <- fixed(0.246)
+    ratio_ps_dif_active <- fixed(0.246)
     label("Glibenclamide Rdif = PSdif,inf / PSact,inf (unitless)") # Table 1 Glibenclamide Rdif 0.246
     f_elimination_liver <- fixed(0.2)
     label("Glibenclamide beta, rate-determining fraction of hepatic clearance (unitless)") # Table 1 Glibenclamide beta 0.2/0.5/0.8 (sensitivity values); 0.2 used here
@@ -482,10 +482,10 @@ Asaumi_2019_glibenclamide_rifampicin_pbpk <- function() {
     # ------------------------------------------------------------------
     kin_rif <- exp(lkin_rif)
     cl_int_all_rif <- fbclint_all_rif * WT / fu_blood_rifampicin
-    vmax_oatp_rif <- 1 / (1 + rdif_rif) * cl_int_all_rif / f_elimination_liver_rifampicin * km_oatp_rif
-    ps_dif_inf_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / f_elimination_liver_rifampicin
-    ps_dif_eff_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / f_elimination_liver_rifampicin / ps_dif_ratio_liver_rifampicin
-    cl_int_met_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / (1 - f_elimination_liver_rifampicin) / ps_dif_ratio_liver_rifampicin
+    vmax_oatp_rif <- 1 / (1 + ratio_ps_dif_active_rif) * cl_int_all_rif / f_elimination_liver_rifampicin * km_oatp_rif
+    ps_dif_inf_rif <- ratio_ps_dif_active_rif / (1 + ratio_ps_dif_active_rif) * cl_int_all_rif / f_elimination_liver_rifampicin
+    ps_dif_eff_rif <- ratio_ps_dif_active_rif / (1 + ratio_ps_dif_active_rif) * cl_int_all_rif / f_elimination_liver_rifampicin / ps_dif_ratio_liver_rifampicin
+    cl_int_met_rif <- ratio_ps_dif_active_rif / (1 + ratio_ps_dif_active_rif) * cl_int_all_rif / (1 - f_elimination_liver_rifampicin) / ps_dif_ratio_liver_rifampicin
     ps_ent_rif <- ps_dif_ent_rif * WT
     q_gut_rif <- fu_enterocyte_rifampicin * ps_ent_rif * qvilli / (qvilli + fu_blood_rifampicin * ps_ent_rif)
     cl_met_ent_rif <- (q_gut_rif * (1 / fg_rif - 1) - (1 - fa_rif) * fu_enterocyte_rifampicin * ps_ent_rif) / fu_enterocyte_rifampicin
@@ -511,12 +511,12 @@ Asaumi_2019_glibenclamide_rifampicin_pbpk <- function() {
     met5_rif <- fu_hepatocyte_rifampicin * cl_int_met_rif * (1 + fm_ugt * (enzyme_ugt_liver5 - 1)) * int_liver5_rif
 
     d/dt(central_rif) <- (qh * is_liver5_rif +
-      qm * (muscle_rif / (sfkp_rif * pc_muscle_rif) - central_rif) +
-      qs * (skin_rif / (sfkp_rif * pc_skin_rif) - central_rif) +
-      qa * (adipose_rif / (sfkp_rif * pc_adipose_rif) - central_rif) -
+      qm * (muscle_rif / (sf_kp_rif * pc_muscle_rif) - central_rif) +
+      qs * (skin_rif / (sf_kp_rif * pc_skin_rif) - central_rif) +
+      qa * (adipose_rif / (sf_kp_rif * pc_adipose_rif) - central_rif) -
       (qhart + qser + qvilli) * central_rif - clr_rif * central_rif) / vb # code y51
     d/dt(is_liver1_rif) <- (qhart * central_rif + qvilli * intestine_muc_rif +
-      qser * serosa_rif / (sfkp_rif * pc_serosa_rif) - qh * is_liver1_rif +
+      qser * serosa_rif / (sf_kp_rif * pc_serosa_rif) - qh * is_liver1_rif +
       (eff1_rif - upt1_rif) / 5) / (vi / 5) # code y52
     d/dt(int_liver1_rif) <- (upt1_rif - eff1_rif - met1_rif) / vh # code y53
     d/dt(is_liver2_rif) <- (qh * (is_liver1_rif - is_liver2_rif) + (eff2_rif - upt2_rif) / 5) / (vi / 5) # code y54
@@ -527,10 +527,10 @@ Asaumi_2019_glibenclamide_rifampicin_pbpk <- function() {
     d/dt(int_liver4_rif) <- (upt4_rif - eff4_rif - met4_rif) / vh # code y59
     d/dt(is_liver5_rif) <- (qh * (is_liver4_rif - is_liver5_rif) + (eff5_rif - upt5_rif) / 5) / (vi / 5) # code y60
     d/dt(int_liver5_rif) <- (upt5_rif - eff5_rif - met5_rif) / vh # code y61
-    d/dt(serosa_rif) <- qser * (central_rif - serosa_rif / (sfkp_rif * pc_serosa_rif)) / vser # code y62
-    d/dt(muscle_rif) <- qm * (central_rif - muscle_rif / (sfkp_rif * pc_muscle_rif)) / vm # code y63
-    d/dt(skin_rif) <- qs * (central_rif - skin_rif / (sfkp_rif * pc_skin_rif)) / vs # code y64
-    d/dt(adipose_rif) <- qa * (central_rif - adipose_rif / (sfkp_rif * pc_adipose_rif)) / va # code y65
+    d/dt(serosa_rif) <- qser * (central_rif - serosa_rif / (sf_kp_rif * pc_serosa_rif)) / vser # code y62
+    d/dt(muscle_rif) <- qm * (central_rif - muscle_rif / (sf_kp_rif * pc_muscle_rif)) / vm # code y63
+    d/dt(skin_rif) <- qs * (central_rif - skin_rif / (sf_kp_rif * pc_skin_rif)) / vs # code y64
+    d/dt(adipose_rif) <- qa * (central_rif - adipose_rif / (sf_kp_rif * pc_adipose_rif)) / va # code y65
     # Segregated-flow intestine: lumen amount (umol), enterocyte and
     # mucosal-blood concentrations (umol/L).
     d/dt(gut_lumen_rif) <- -kin_rif / fa_rif * gut_lumen_rif + fu_enterocyte_rifampicin * ps_ent_rif * intestine_ent_rif # code y66
@@ -607,10 +607,10 @@ Asaumi_2019_glibenclamide_rifampicin_pbpk <- function() {
     q_gut <- qvilli * cl_perm / (qvilli + cl_perm)
     fecl_ent <- fecl_int_ent * WT
     cl_int_all <- fbclint_all * WT / fu_blood
-    ps_act_inf <- 1 / (1 + rdif) * cl_int_all / f_elimination_liver
-    ps_dif_inf <- rdif / (1 + rdif) * cl_int_all / f_elimination_liver
-    ps_dif_eff <- rdif / (1 + rdif) * cl_int_all / f_elimination_liver / ratio_passive_diffusion_influx_efflux
-    cl_int_h <- rdif / (1 + rdif) * cl_int_all / (1 - f_elimination_liver) / ratio_passive_diffusion_influx_efflux
+    ps_act_inf <- 1 / (1 + ratio_ps_dif_active) * cl_int_all / f_elimination_liver
+    ps_dif_inf <- ratio_ps_dif_active / (1 + ratio_ps_dif_active) * cl_int_all / f_elimination_liver
+    ps_dif_eff <- ratio_ps_dif_active / (1 + ratio_ps_dif_active) * cl_int_all / f_elimination_liver / ratio_passive_diffusion_influx_efflux
+    cl_int_h <- ratio_ps_dif_active / (1 + ratio_ps_dif_active) * cl_int_all / (1 - f_elimination_liver) / ratio_passive_diffusion_influx_efflux
     upt1 <- fu_blood * (ps_act_inf * (1 + f_oatp1b * (oatp1b_liver1 - 1)) / (1 + fu_blood_rifampicin * is_liver1_rif / ki_oatp_rif) + ps_dif_inf) * is_liver1
     eff1 <- fu_hepatocyte * ps_dif_eff * int_liver1
     elim1 <- fu_hepatocyte * cl_int_h * (1 + fm_cyp3a4 * (enzyme_3a4_liver1 - 1) + fm_cyp2c9 * (enzyme_2c9_liver1 - 1)) * int_liver1
@@ -628,9 +628,9 @@ Asaumi_2019_glibenclamide_rifampicin_pbpk <- function() {
     elim5 <- fu_hepatocyte * cl_int_h * (1 + fm_cyp3a4 * (enzyme_3a4_liver5 - 1) + fm_cyp2c9 * (enzyme_2c9_liver5 - 1)) * int_liver5
 
     d/dt(central) <- (qh * is_liver5 - (qh - qpv) * central - qpv * central +
-      qm * (muscle / (sfkp * pc_muscle) - central) +
-      qs * (skin / (sfkp * pc_skin) - central) +
-      qa * (adipose / (sfkp * pc_adipose) - central) - clr * central) / vb # code y1
+      qm * (muscle / (sf_kp * pc_muscle) - central) +
+      qs * (skin / (sf_kp * pc_skin) - central) +
+      qa * (adipose / (sf_kp * pc_adipose) - central) - clr * central) / vb # code y1
     d/dt(is_liver1) <- ((qh - qpv) * central + qpv * portal - qh * is_liver1 + (eff1 - upt1) / 5) / (vi / 5) # code y2
     d/dt(int_liver1) <- (upt1 - eff1 - elim1) / vh # code y3
     d/dt(is_liver2) <- (qh * (is_liver1 - is_liver2) + (eff2 - upt2) / 5) / (vi / 5) # code y4
@@ -641,9 +641,9 @@ Asaumi_2019_glibenclamide_rifampicin_pbpk <- function() {
     d/dt(int_liver4) <- (upt4 - eff4 - elim4) / vh # code y9
     d/dt(is_liver5) <- (qh * (is_liver4 - is_liver5) + (eff5 - upt5) / 5) / (vi / 5) # code y10
     d/dt(int_liver5) <- (upt5 - eff5 - elim5) / vh # code y11
-    d/dt(muscle) <- qm * (central - muscle / (sfkp * pc_muscle)) / vm # code y12
-    d/dt(skin) <- qs * (central - skin / (sfkp * pc_skin)) / vs # code y13
-    d/dt(adipose) <- qa * (central - adipose / (sfkp * pc_adipose)) / va # code y14
+    d/dt(muscle) <- qm * (central - muscle / (sf_kp * pc_muscle)) / vm # code y12
+    d/dt(skin) <- qs * (central - skin / (sf_kp * pc_skin)) / vs # code y13
+    d/dt(adipose) <- qa * (central - adipose / (sf_kp * pc_adipose)) / va # code y14
     d/dt(portal) <- (qpv * (central - portal) +
       ka * q_gut / (q_gut + fecl_ent * (1 + frac_ent_cyp3a4 * (enzyme_3a4_gut - 1))) * gut_lumen) / vpv # code y15
     d/dt(gut_lumen) <- -ka / fa * gut_lumen # code y16

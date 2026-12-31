@@ -95,7 +95,7 @@ estimated value equals the "Observed value - Median" column of Table 1.
 | `lvabs_im` (V_I, IM) | 442 L | Text S1 `$THETA` 11; Table 1 |
 | `lvabs_sc` (V_I, SC) | 1680 L | Text S1 `$THETA` 12; Table 1 |
 | `c_fcrn_t` (FcRn) | 91,950,000 pmol/L, fixed | Text S1 `$PK`; Table S1 (Barber 2023) |
-| `fr_recycle` (FR) | 0.715, fixed | Text S1 `$PK`; Table S1 (Zhao 2013, Garg 2007) |
+| `f_recycling_central` (FR) | 0.715, fixed | Text S1 `$PK`; Table S1 (Zhao 2013, Garg 2007) |
 | `koff_fcrn`, `kon_fcrn` | 12.132 1/h, 4.068e-4 L/pmol/h | Text S1 `$PK` (`KOFF1`, `KON1`); Methods 2.1 (biolayer interferometry) |
 | `koff_il7r`, `kon_il7r` | 59.76 1/h, 2.0196e-3 L/pmol/h | Text S1 `$PK` (`KOFF2`, `KON2`) |
 | `etalcl` | 0.347 (64.4 % CV) | Text S1 `$OMEGA` 1; Table 1 |

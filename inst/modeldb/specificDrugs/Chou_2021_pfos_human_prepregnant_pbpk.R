@@ -44,10 +44,7 @@ Chou_2021_pfos_human_prepregnant_pbpk <- function() {
     "rest",
     "feces"
   )
-  paper_specific_parameters <- c(
-    "lk_ptc_plasma",
-    "lkunabs"
-  )
+  paper_specific_parameters <- c("lk_ptc_plasma", "lkunabs", "lk_stomach_liver")
 
   compartmentData <- list(
     stomach = list(analyte = "PFOS", units = "mg", specimen = "administration site", verified = TRUE),
@@ -120,7 +117,7 @@ Chou_2021_pfos_human_prepregnant_pbpk <- function() {
     # ---------------------------------------------------------------------
     lfu <- fixed(log(0.014)); label("Free fraction of PFOS in plasma (unitless)")  # Table 2 human before-pregnancy 'Free' = 0.014
 
-    lk0     <- fixed(log(1.000));   label("Stomach absorption rate constant K0C (1/h/kg^-0.25)")           # Table 2 'K0C' = 1
+    lk_stomach_liver     <- fixed(log(1.000));   label("Stomach absorption rate constant K0C (1/h/kg^-0.25)")           # Table 2 'K0C' = 1
     lka   <- fixed(log(2.120));   label("Small-intestine absorption rate constant KabsC (1/h/kg^-0.25)") # Table 2 'KabsC' = 2.12
     lkunabs <- fixed(log(7.05e-5)); label("Unabsorbed-to-faeces rate constant KunabsC (1/h/kg^-0.25)")     # Table 2 'KunabsC' = 7.05e-5
     lkst     <- fixed(log(3.510));   label("Gastric emptying rate constant GEC (1/h/kg^0.25)")              # HMod.R PreGHumanPBPK 'GEC' = 3.510 (Yang et al. 2014)
@@ -155,7 +152,7 @@ Chou_2021_pfos_human_prepregnant_pbpk <- function() {
     # 0. Back-transforms
     # =====================================================================
     fu      <- exp(lfu)
-    K0C     <- exp(lk0)
+    K0C     <- exp(lk_stomach_liver)
     KabsC   <- exp(lka)
     KunabsC <- exp(lkunabs)
     GEC     <- exp(lkst)

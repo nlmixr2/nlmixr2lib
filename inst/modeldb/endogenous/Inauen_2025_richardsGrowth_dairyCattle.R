@@ -49,7 +49,7 @@ Inauen_2025_richardsGrowth_dairyCattle <- function() {
     label("Mature (asymptotic adult) body weight A (kg)") # Table 3, row 'Dairy cattle / Richpool': A (kg) = 743.7 +/- 96.8
     bw0 <- 41.5
     label("Body weight at age 0 (birth or hatch weight) W0 (kg)") # Table 3, row 'Dairy cattle / Richpool': W0 (kg) = 41.5 +/- 2.7
-    lku <- log(0.001)
+    lkgrow_max_relative <- log(0.001)
     label("Maximal growth rate relative to A, kU (1/day)") # Table 3, row 'Dairy cattle / Richpool': kU (10^-3 day^-1) = 1.0 +/- 0.1
     dshape <- 0.48
     label("Richards shape parameter d (unitless)") # Table 3, row 'Dairy cattle / Richpool': d = 0.48 +/- 0.16
@@ -65,11 +65,11 @@ Inauen_2025_richardsGrowth_dairyCattle <- function() {
     age <- time
 
     bwmax <- exp(lbwmax)
-    ku <- exp(lku)
+    kgrow_max_relative <- exp(lkgrow_max_relative)
 
     # Table 2, Richards curve, weight W(t)
     bw <- bwmax * (1 + ((bw0 / bwmax)^(1 - dshape) - 1) *
-      exp(-ku * age / dshape^(dshape / (1 - dshape))))^(1 / (1 - dshape))
+      exp(-kgrow_max_relative * age / dshape^(dshape / (1 - dshape))))^(1 / (1 - dshape))
 
     bw ~ pow(propSd, powExp)
   })

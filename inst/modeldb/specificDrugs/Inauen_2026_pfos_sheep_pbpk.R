@@ -176,7 +176,7 @@ Inauen_2026_pfos_sheep_pbpk <- function() {
     # weight. Override t0 per study/animal through rxSolve(params = ...).
     bwmax       <- fixed(88)     ; label("Richards asymptotic (adult) body weight A (kg)")          # Table 1 sheep A = 88 (Inauen et al. 2025)
     bw0      <- fixed(4)      ; label("Richards birth weight W0 (kg)")                           # Table 1 sheep W0 = 4 (Inauen et al. 2025)
-    ku      <- fixed(0.003)  ; label("Richards slope at inflection kU (1/day)")                 # Table 1 sheep kU = 0.003 (Inauen et al. 2025)
+    kgrow_max_relative      <- fixed(0.003)  ; label("Richards slope at inflection kU (1/day)")                 # Table 1 sheep kU = 0.003 (Inauen et al. 2025)
     age_study_start       <- fixed(404.0)  ; label("Animal age at study start t0 (day)")                      # root of Growth(t0) = 63 kg (Kowalczyk et al. 2012 sheep 2; Table S5 estimated age 404 d)
   })
 
@@ -197,7 +197,7 @@ Inauen_2026_pfos_sheep_pbpk <- function() {
     # Body weight (kg) along the unified Richards curve at the d = 0
     # (monomolecular) special case, evaluated at absolute age t0 + t (days).
     tday <- age_study_start + time / 24
-    bw <- bwmax * (1 + (bw0 / bwmax - 1) * exp(-ku * tday))
+    bw <- bwmax * (1 + (bw0 / bwmax - 1) * exp(-kgrow_max_relative * tday))
 
     # Volumes (L) and flows (L/h) scaled to the current body weight.
     vblood   <- fvol_blood * bw

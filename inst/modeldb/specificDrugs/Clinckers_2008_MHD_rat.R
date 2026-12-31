@@ -144,7 +144,7 @@ Clinckers_2008_MHD_rat <- function() {
     ltlag <- log(3.23)
     label("Lag time for first-order absorption ALAG1 (min)")                          # Clinckers 2008 Table 2: ALAG1 = 3.23 min
 
-    lfr  <- log(0.347)
+    lf_zero_order  <- log(0.347)
     label("Log fraction of dose absorbed via zero-order route F1 (unitless)")         # Clinckers 2008 Table 2: F1 = 0.347 (the lognormal IIV form may exceed 1 in tails -- matches NONMEM ADVAN6 parameterisation)
 
     ld2  <- log(12.6)
@@ -164,7 +164,7 @@ Clinckers_2008_MHD_rat <- function() {
     etalk_effect_central ~ 0.153                                                                   # Clinckers 2008 Table 2: omega^2(k32) = 0.153
     etalv_biophase_control ~ 0.078                                                                   # Clinckers 2008 Table 2: omega^2(V3a) = 0.078
     etalv_biophase_efflux_inhibited ~ 0.0187                                                                  # Clinckers 2008 Table 2: omega^2(V3c) = 0.0187
-    etalfr  ~ 0.0975                                                                  # Clinckers 2008 Table 2: omega^2(F1) = 0.0975
+    etalf_zero_order  ~ 0.0975                                                                  # Clinckers 2008 Table 2: omega^2(F1) = 0.0975
     etald2  ~ 0.0575                                                                  # Clinckers 2008 Table 2: omega^2(D2) = 0.0575
 
     # --------------------------------------------------------------------
@@ -230,7 +230,7 @@ Clinckers_2008_MHD_rat <- function() {
 
     # Absorption modifiers
     alag <- exp(ltlag)
-    fr   <- exp(lfr + etalfr)
+    f_zero_order   <- exp(lf_zero_order + etalf_zero_order)
     d2   <- exp(ld2 + etald2)
 
     # ------------------------------------------------------------------
@@ -251,10 +251,10 @@ Clinckers_2008_MHD_rat <- function() {
     #    each compartment, both with the full IP amt; the bioavailability
     #    fractions handle the actual split.
     # ------------------------------------------------------------------
-    f(depot)   <- 1 - fr
+    f(depot)   <- 1 - f_zero_order
     lag(depot) <- alag
 
-    f(central)   <- fr
+    f(central)   <- f_zero_order
     dur(central) <- d2
 
     # ------------------------------------------------------------------

@@ -151,7 +151,7 @@ Sheng_2020_mycophenolic_acid <- function() {
     # %EHC = kGG / (kGG + ke0) * 100, estimated; kGG (kbm here) is derived.
     lf_ehc  <- log(0.0553);  label("Fraction of MPAG recycled via the gallbladder (fraction)")  # Table 2 %EHC = 5.53 (RSE 26.2%)
     lkehc  <- fixed(log(3.708)); label("Gallbladder emptying rate constant (1/h)")           # Methods: kGB held at 3.708 /h (Guiastrennec 2016); Figure 1
-    dge    <- fixed(0.5);   label("Duration of gallbladder emptying after each meal (h)")      # Methods: DGB held at 0.5 h; Figure 1
+    dur_gallbladder_emptying    <- fixed(0.5);   label("Duration of gallbladder emptying after each meal (h)")      # Methods: DGB held at 0.5 h; Figure 1
     tmeal1 <- fixed(4);     label("First meal time after each dose (h)")                      # Methods: low-fat meals after the 4 and 10 h samples (study 1)
     tmeal2 <- fixed(10);    label("Second meal time after each dose (h)")                     # Methods: low-fat meals after the 4 and 10 h samples (study 1)
 
@@ -205,8 +205,8 @@ Sheng_2020_mycophenolic_acid <- function() {
     # ---- Meal-triggered gallbladder emptying ----
     # The gate opens for dge hours at tmeal1 and tmeal2 after every dose.
     tdose   <- tad()
-    meal    <- (tdose >= tmeal1) * (tdose < tmeal1 + dge) +
-      (tdose >= tmeal2) * (tdose < tmeal2 + dge)
+    meal    <- (tdose >= tmeal1) * (tdose < tmeal1 + dur_gallbladder_emptying) +
+      (tdose >= tmeal2) * (tdose < tmeal2 + dur_gallbladder_emptying)
     kgb_act <- kehc * meal
 
     # ---- ODEs ----

@@ -211,7 +211,7 @@ Chudasama_2026_enfortumab_mmae <- function() {
     lq_mmae <- log(6.78); label("MMAE intercompartmental clearance QM (L/h)") # Table S1: QM 6.78 L/hr
     lvp_mmae <- log(44.1); label("MMAE peripheral volume VMP (L)") # Table S1: VMP 44.1 L
     mdar <- fixed(3.8); label("Drug-to-antibody ratio at the time of dosing DAR0 (unitless)") # Table S1: DAR0 3.8 (fixed); Zuo 2024 Figure S1: DAR(t) = 3.8 * exp(-BETA * TAD)
-    lkdar <- log(0.000432); label("Decline rate of the time-varying drug-to-antibody ratio BETA (1/h)") # Table S1: BETA 0.000432 (1/h)
+    lkdecay_dar <- log(0.000432); label("Decline rate of the time-varying drug-to-antibody ratio BETA (1/h)") # Table S1: BETA 0.000432 (1/h)
     form_time_max <- -0.6; label("Asymptotic change in log MMAE formation rate TMAX (unitless)") # Table S1: TMAX -0.6
     lform_t50 <- log(309); label("Time since first dose to half of the maximal formation decline TC50 (h)") # Table S1: TC50 309 hr
 
@@ -271,7 +271,7 @@ Chudasama_2026_enfortumab_mmae <- function() {
     vc_mmae <- exp(lvc_mmae + etalvc_mmae) * cov_vc_mmae
     q_mmae <- exp(lq_mmae)
     vp_mmae <- exp(lvp_mmae)
-    kdar <- exp(lkdar)
+    kdecay_dar <- exp(lkdecay_dar)
 
     kel <- cl / vc
     k12 <- q / vc
@@ -290,7 +290,7 @@ Chudasama_2026_enfortumab_mmae <- function() {
     if (is.na(tad_dar)) {
       tad_dar <- 0
     }
-    dar <- mdar * exp(-kdar * tad_dar)
+    dar <- mdar * exp(-kdecay_dar * tad_dar)
 
     # Table S1: EMPIR(t) = TMAX * t / (TC50 + t) applied to the formation
     # rate, with t the time since the first dose. Entered as exp(EMPIR),

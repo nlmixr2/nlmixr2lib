@@ -95,8 +95,8 @@ each `ini()` line.
 | `lrbase_TPR` | BSL_TPR  | 2.32 mmHg/(mL/min) | | 0.132 | 5.69 | 2.06 - 2.58 | Table 5 |
 | `lkout_CO`   | kout_CO  | 99 1/h | FIX | | | | Table 5; Results ("could not be estimated accurately ... fixed to a high value") |
 | `lkout_TPR`  | kout_TPR | 0.260 1/h | | 0.129 | 49.6 | 0.00716 - 0.513 | Table 5 |
-| `lfb_co`     | FB1      | 0.00378 1/mmHg | | 0.000148 | 3.92 | 0.00349 - 0.00407 | Table 5 |
-| `lfb_tpr`    | FB2      | 0.00492 1/mmHg | | 0.00101 | 20.5 | 0.00294 - 0.00690 | Table 5 |
+| `lgain_feedback_map_co`     | FB1      | 0.00378 1/mmHg | | 0.000148 | 3.92 | 0.00349 - 0.00407 | Table 5 |
+| `lgain_feedback_map_tpr`    | FB2      | 0.00492 1/mmHg | | 0.00101 | 20.5 | 0.00294 - 0.00690 | Table 5 |
 
 BSL_CO is **derived**, not estimated: `BSL_CO = BSL_MAP / BSL_TPR` =
 147 / 2.32 = 63.36 mL/min.

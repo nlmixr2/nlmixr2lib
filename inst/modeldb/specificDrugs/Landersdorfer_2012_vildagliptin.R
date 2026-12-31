@@ -46,7 +46,13 @@ Landersdorfer_2012_vildagliptin <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lk_depot_transit1", "lrmaxc", "lrmaxp", "lsf_activity_dpp4")
+  paper_specific_parameters <- c(
+    "lk_depot_transit1",
+    "lrmaxc",
+    "lrmaxp",
+    "lsf_activity_dpp4",
+    "lkform_complex_high_affinity"
+  )
 
   ini({
     # Structural PK parameters (typical values, log-transformed)
@@ -60,7 +66,7 @@ Landersdorfer_2012_vildagliptin <- function() {
 
     # TMDD slow-tight-binding parameters
     lkd     <- log(71.9)         ; label("Equilibrium dissociation constant K_d (nmol/L)")           # Table 1: K_d = 71.9 nmol/L (BSV 54%, SE 16%)
-    lk2     <- log(23.4)         ; label("Conversion rate weak -> high-affinity complex k_2 (1/h)")  # Table 1: k_2 = 23.4 h^-1 (BSV 70%, SE 22%)
+    lkform_complex_high_affinity     <- log(23.4)         ; label("Conversion rate weak -> high-affinity complex k_2 (1/h)")  # Table 1: k_2 = 23.4 h^-1 (BSV 70%, SE 22%)
     lkoff   <- log(0.612)        ; label("Dissociation rate of vildagliptin from DPP-4 k_off (1/h)") # Table 1: k_off = 0.612 h^-1 (BSV 94%, SE 27%)
     lkdeg   <- log(0.110)        ; label("Hydrolysis rate of vildagliptin by DPP-4 k_deg (1/h)")     # Table 1: k_deg = 0.110 h^-1 (BSV 81%, SE 26%)
 
@@ -81,7 +87,7 @@ Landersdorfer_2012_vildagliptin <- function() {
     etalvp    ~ 0.1369                                                                                # BSV V_P 37%
     etalq     ~ 0.1156                                                                                # BSV CL_ic 34%
     etalkd    ~ 0.2916                                                                                # BSV K_d 54%
-    etalk2    ~ 0.4900                                                                                # BSV k_2 70%
+    etalkform_complex_high_affinity    ~ 0.4900                                                                                # BSV k_2 70%
     etalkoff  ~ 0.8836                                                                                # BSV k_off 94%
     etalkdeg  ~ 0.6561                                                                                # BSV k_deg 81%
     etalrmaxc ~ 0.0144                                                                                # BSV R_maxC 12%
@@ -110,7 +116,7 @@ Landersdorfer_2012_vildagliptin <- function() {
     q     <- exp(lq     + etalq)
     fdep  <- exp(lfdepot)
     kd    <- exp(lkd    + etalkd)
-    k2    <- exp(lk2    + etalk2)
+    kform_complex_high_affinity    <- exp(lkform_complex_high_affinity    + etalkform_complex_high_affinity)
     koff  <- exp(lkoff  + etalkoff)
     kdeg  <- exp(lkdeg  + etalkdeg)
     rmaxc <- exp(lrmaxc + etalrmaxc)
@@ -128,8 +134,8 @@ Landersdorfer_2012_vildagliptin <- function() {
     # Slow-tight binding rate (Michaelis-Menten form, paper Methods Eq for V_maxC / V_maxP):
     #   V_max = k_2 * C_drug * (R_max - DR) / (K_d + C_drug)
     # Units: (1/h) * (nmol/L) * (nmol) / (nmol/L) = nmol/h, i.e. amount of complex formed per hour.
-    v_maxc <- k2 * Cc_nM * central_dpp4_unbound / (kd + Cc_nM)
-    v_maxp <- k2 * Cp_nM * peripheral1_dpp4_unbound / (kd + Cp_nM)
+    v_maxc <- kform_complex_high_affinity * Cc_nM * central_dpp4_unbound / (kd + Cc_nM)
+    v_maxp <- kform_complex_high_affinity * Cp_nM * peripheral1_dpp4_unbound / (kd + Cp_nM)
 
     # ODE system (all amounts in nmol; volumes in L). Paper Methods "Structural models".
     d/dt(depot)              <- -k_depot_transit1 * depot

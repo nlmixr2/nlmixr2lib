@@ -61,8 +61,10 @@ Watson_2022_covid19_exponential <- function() {
     )
   )
 
+  paper_specific_parameters <- c("viral_load_peak")
+
   ini({
-    e0 <- 4.967
+    viral_load_peak <- 4.967
     label("Population peak log10 viral load at time zero A0 (log10 copies/mL)") # Model 1 posterior mean of 'intercept' = 4.967 (deposited Rout/mod_1.RData); Suppl. Figure 1 panel A0, green
     lkdecay_viral <- log(0.6269)
     label("Population viral clearance rate alpha (1/day)") # Model 1 posterior mean of 'coef' = 0.6269 (deposited Rout/mod_1.RData); Suppl. Figure 1 panel alpha, green
@@ -72,7 +74,7 @@ Watson_2022_covid19_exponential <- function() {
     # 0.3961: cov = 0.3961 * 0.8489 * 0.3995. theta_1 is additive on A0,
     # theta_2 multiplies alpha by exp(theta_2). Suppl. Figure 1 panels
     # sigma_u1 and sigma_u2, green.
-    etae0 + etalkdecay_viral ~ c(0.72063, 0.13433, 0.15960)
+    etaviral_load_peak + etalkdecay_viral ~ c(0.72063, 0.13433, 0.15960)
 
     addSd <- 0.8785
     label("Scale of the Student-t residual error on log10 viral load sigma (log10 copies/mL)") # Model 1 posterior mean of 'sigma_vl' = 0.8785; Suppl. Figure 1 panel sigma, green
@@ -81,7 +83,7 @@ Watson_2022_covid19_exponential <- function() {
   })
 
   model({
-    e0_i <- e0 + etae0
+    e0_i <- viral_load_peak + etaviral_load_peak
     kdecay_viral <- exp(lkdecay_viral + etalkdecay_viral)
 
     # Equation 2 with the random effects of the hierarchical model:

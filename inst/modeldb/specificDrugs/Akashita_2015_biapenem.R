@@ -79,7 +79,7 @@ Akashita_2015_biapenem <- function() {
 
     # Sieving coefficient of the polysulfone membrane by non-compartmental
     # analysis (AUC_FD / AUC_plasma); enters k13 = (QF + QD) x SC / V1.
-    sc <- fixed(1.00); label("Sieving coefficient of the hemofilter membrane (fraction)") # Table 2 mean SC = 1.00 (SD 0.06); Results 'SC of the PS membrane was calculated to be 1.00 +/- 0.06'
+    sieving <- fixed(1.00); label("Sieving coefficient of the hemofilter membrane (fraction)") # Table 2 mean SC = 1.00 (SD 0.06); Results 'SC of the PS membrane was calculated to be 1.00 +/- 0.06'
 
     # Between-subject variability: Table 3 two-stage SD / mean, carried as
     # log-normal with omega^2 = log(CV^2 + 1). The paper's own Monte Carlo
@@ -108,7 +108,7 @@ Akashita_2015_biapenem <- function() {
 
     # CHDF clearance (Methods: CL_CHDF = (QF + QD) x SC; k13 = CL_CHDF / V1);
     # effluent flow converted from mL/h to L/h.
-    cl_crrt <- RRT_CRRT_EFFLUENT_FLOW / 1000 * sc
+    cl_crrt <- RRT_CRRT_EFFLUENT_FLOW / 1000 * sieving
 
     kel <- cl / vc
     k12 <- q / vc

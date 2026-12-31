@@ -229,7 +229,7 @@ AranzanaCliment_2024_colistin_meropenem <- function() {
     fu_mero <- fixed(0.98); label("Unbound fraction of meropenem in plasma (fraction)") # Methods, PD predictions: 0.98 (ref 18); Data S1 Cmer = (MEM_CENT/MV1) * 0.98
 
     # ---- A. baumannii time-kill model (Bian et al.), shared inputs
-    inoc <- fixed(1e6); label("Starting bacterial density at the first CMS dose (CFU/mL)") # Methods, PD predictions: 1 x 10^6 CFU/mL; Data S1 logistic_regression.R inoculum <- 10^6
+    inoculum <- fixed(1e6); label("Starting bacterial density at the first CMS dose (CFU/mL)") # Methods, PD predictions: 1 x 10^6 CFU/mL; Data S1 logistic_regression.R inoculum <- 10^6
     log10_cfumax <- fixed(8.76); label("Maximal bacterial density, set per isolate to its untreated mouse-thigh burden at 24 h; cohort median (log10 CFU/mL)") # Table 1: in vivo fitness at 24 h median 8.76 log10 CFU/mL (5.23-10.1); Methods: Bmax fixed per isolate to this value
 
     # ---- Strain AB1845 kill-model parameters (Data S1 run173.mod $PK and
@@ -359,8 +359,8 @@ AranzanaCliment_2024_colistin_meropenem <- function() {
 
     d/dt(cfu_1845) <- (kgrow_1845 * (1 - cfu_1845 / bmax) - kcomb_1845) * cfu_1845
     d/dt(cfu_2092) <- (kgrow_2092 * (1 - cfu_2092 / bmax) - kcomb_2092) * cfu_2092
-    cfu_1845(0) <- inoc
-    cfu_2092(0) <- inoc
+    cfu_1845(0) <- inoculum
+    cfu_2092(0) <- inoculum
 
     # ---- Model-averaged bacterial density. Each strain's log10 count is
     # floored at -3 (Data S1 LOQ = log10(0.001)) and the counts are averaged
@@ -369,7 +369,7 @@ AranzanaCliment_2024_colistin_meropenem <- function() {
     log_cfu_2092 <- log10(max(cfu_2092, 1e-3))
     w_1845 <- ofv_1845 / (ofv_1845 + ofv_2092)
     log_cfu <- log10(w_1845 * 10^log_cfu_1845 + (1 - w_1845) * 10^log_cfu_2092)
-    dlog_cfu <- log_cfu - log10(inoc)
+    dlog_cfu <- log_cfu - log10(inoculum)
 
     # ---- Day-14 outcome probabilities. The bacterial predictor is the
     # change from the inoculum read at t = 24 h after the first CMS dose;

@@ -77,7 +77,7 @@ Okada_2025_rocatinlimab <- function() {
     lq      <- log(0.775);   label("Intercompartmental clearance (L/day)")
     lvmax   <- log(0.968);   label("Maximum velocity of saturable Michaelis-Menten clearance for a 70 kg patient (mg/day)")
     lkm     <- log(0.289);   label("Michaelis-Menten constant of rocatinlimab serum concentration (ug/mL)")
-    lkdes   <- log(0.00439); label("First-order rate of decline of Vmax over time (1/day)")
+    lkdecay_vmax   <- log(0.00439); label("First-order rate of decline of Vmax over time (1/day)")
     lka     <- log(0.312);   label("First-order absorption rate after subcutaneous administration (1/day)")
     lfdepot <- log(0.855);   label("Subcutaneous bioavailability (fraction)")
 
@@ -94,7 +94,7 @@ Okada_2025_rocatinlimab <- function() {
     etalvc   ~ 0.02949  # 17.3% CV
     etalvp   ~ 0.08075  # 29.0% CV
     etalvmax ~ 0.50151  # 80.7% CV
-    etalkdes ~ 0.13356  # 37.8% CV
+    etalkdecay_vmax ~ 0.13356  # 37.8% CV
     etalka   ~ 0.16319  # 42.1% CV
 
     # Residual error: NONMEM additive on log scale.
@@ -117,7 +117,7 @@ Okada_2025_rocatinlimab <- function() {
     q    <- exp(lq)
     vmax <- exp(lvmax + etalvmax) * vmax_cov
     km   <- exp(lkm)
-    kdes <- exp(lkdes + etalkdes)
+    kdecay_vmax <- exp(lkdecay_vmax + etalkdecay_vmax)
     ka   <- exp(lka + etalka)
 
     kel <- cl / vc
@@ -127,7 +127,7 @@ Okada_2025_rocatinlimab <- function() {
     # Time-dependent saturable clearance: TDVM = Vmax * exp(-Kdes * t).
     # `t` is simulation time (days from t = 0); align dosing so the first
     # rocatinlimab dose is at t = 0 to reproduce the supplement's profile.
-    tdvm <- vmax * exp(-kdes * t)
+    tdvm <- vmax * exp(-kdecay_vmax * t)
 
     Cc <- central / vc
 

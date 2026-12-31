@@ -27,7 +27,8 @@ Aborig_2019_goldNanoparticle_rat_pbpk <- function() {
     "fportal",
     "f_exocytosis_plasma",
     "lkphagocytosis_max",
-    "radius_nanoparticle"
+    "radius_nanoparticle",
+    "f_pinocytosis_plasma"
   )
 
   compartmentData <- list(
@@ -131,7 +132,7 @@ Aborig_2019_goldNanoparticle_rat_pbpk <- function() {
     radius_nanoparticle <- fixed(30) ; label("Nanoparticle hydrodynamic radius (nm)")                                   # Balasubramanian 30 nm; set rnp = 23 for the Fraga dataset
     kp_interstitial <- fixed(0.96) ; label("Interstitial:plasma partition coefficient (unitless)")                # Table S7 K
     k_pinocytosis <- fixed(0.05) ; label("Pinocytosis/exocytosis rate per unit cell volume (mL/h/mL)")           # Table S7 CLup
-    fu <- fixed(0.5) ; label("Fraction of pinocytic uptake from organ plasma space (fraction)")        # Table S7 F_up
+    f_pinocytosis_plasma <- fixed(0.5) ; label("Fraction of pinocytic uptake from organ plasma space (fraction)")        # Table S7 F_up
     f_exocytosis_plasma <- fixed(0.5) ; label("Fraction of exocytosis into organ plasma space (fraction)")             # Table S7 F_rec
     f_phagocytosis_plasma_liver <- fixed(0.5) ; label("Fraction of liver phagocytic uptake drawn from plasma (fraction)")      # Table S7 F_Mup
     fmrec <- fixed(0.5) ; label("Fraction of liver macrophage exocytosis returned to plasma (fraction)")  # Table S7 F_Mrec
@@ -351,39 +352,39 @@ Aborig_2019_goldNanoparticle_rat_pbpk <- function() {
 
     # Organ plasma spaces. Arterial inflow is lung plasma (S5); the lung draws
     # from blood plasma (S6); the liver additionally receives portal venous inflow (S7).
-    d/dt(ap_heart) <- plq_heart * cp_lung - (plq_heart - lf_heart) * cp_heart - extrav_heart - k_pinocytosis * ve_heart * cp_heart * fu + k_pinocytosis * ve_heart * ce_heart * f_exocytosis_plasma
-    d/dt(ap_kidney) <- plq_kidney * cp_lung - (plq_kidney - lf_kidney) * cp_kidney - extrav_kidney - k_pinocytosis * ve_kidney * cp_kidney * fu + k_pinocytosis * ve_kidney * ce_kidney * f_exocytosis_plasma
-    d/dt(ap_muscle) <- plq_muscle * cp_lung - (plq_muscle - lf_muscle) * cp_muscle - extrav_muscle - k_pinocytosis * ve_muscle * cp_muscle * fu + k_pinocytosis * ve_muscle * ce_muscle * f_exocytosis_plasma
-    d/dt(ap_skin) <- plq_skin * cp_lung - (plq_skin - lf_skin) * cp_skin - extrav_skin - k_pinocytosis * ve_skin * cp_skin * fu + k_pinocytosis * ve_skin * ce_skin * f_exocytosis_plasma
-    d/dt(ap_brain) <- plq_brain * cp_lung - (plq_brain - lf_brain) * cp_brain - extrav_brain - k_pinocytosis * ve_brain * cp_brain * fu + k_pinocytosis * ve_brain * ce_brain * f_exocytosis_plasma
-    d/dt(ap_adipose) <- plq_adipose * cp_lung - (plq_adipose - lf_adipose) * cp_adipose - extrav_adipose - k_pinocytosis * ve_adipose * cp_adipose * fu + k_pinocytosis * ve_adipose * ce_adipose * f_exocytosis_plasma
-    d/dt(ap_gonads) <- plq_gonads * cp_lung - (plq_gonads - lf_gonads) * cp_gonads - extrav_gonads - k_pinocytosis * ve_gonads * cp_gonads * fu + k_pinocytosis * ve_gonads * ce_gonads * f_exocytosis_plasma
-    d/dt(ap_stomach) <- plq_stomach * cp_lung - (plq_stomach - lf_stomach) * cp_stomach - extrav_stomach - k_pinocytosis * ve_stomach * cp_stomach * fu + k_pinocytosis * ve_stomach * ce_stomach * f_exocytosis_plasma
-    d/dt(ap_spleen) <- plq_spleen * cp_lung - (plq_spleen - lf_spleen) * cp_spleen - extrav_spleen - k_pinocytosis * ve_spleen * cp_spleen * fu + k_pinocytosis * ve_spleen * ce_spleen * f_exocytosis_plasma
-    d/dt(ap_pancreas) <- plq_pancreas * cp_lung - (plq_pancreas - lf_pancreas) * cp_pancreas - extrav_pancreas - k_pinocytosis * ve_pancreas * cp_pancreas * fu + k_pinocytosis * ve_pancreas * ce_pancreas * f_exocytosis_plasma
-    d/dt(ap_small_intestine) <- plq_small_intestine * cp_lung - (plq_small_intestine - lf_small_intestine) * cp_small_intestine - extrav_small_intestine - k_pinocytosis * ve_small_intestine * cp_small_intestine * fu + k_pinocytosis * ve_small_intestine * ce_small_intestine * f_exocytosis_plasma
-    d/dt(ap_large_intestine) <- plq_large_intestine * cp_lung - (plq_large_intestine - lf_large_intestine) * cp_large_intestine - extrav_large_intestine - k_pinocytosis * ve_large_intestine * cp_large_intestine * fu + k_pinocytosis * ve_large_intestine * ce_large_intestine * f_exocytosis_plasma
-    d/dt(ap_bone) <- plq_bone * cp_lung - (plq_bone - lf_bone) * cp_bone - extrav_bone - k_pinocytosis * ve_bone * cp_bone * fu + k_pinocytosis * ve_bone * ce_bone * f_exocytosis_plasma
-    d/dt(ap_lung) <- plq_lung * cplasma - (plq_lung - lf_lung) * cp_lung - extrav_lung - k_pinocytosis * ve_lung * cp_lung * fu + k_pinocytosis * ve_lung * ce_lung * f_exocytosis_plasma
-    d/dt(ap_liver) <- plq_liver * cp_lung + (plq_stomach - lf_stomach) * cp_stomach + (plq_spleen - lf_spleen) * cp_spleen + (plq_pancreas - lf_pancreas) * cp_pancreas + (plq_small_intestine - lf_small_intestine) * cp_small_intestine + (plq_large_intestine - lf_large_intestine) * cp_large_intestine - (plq_liver - lf_liver + plq_stomach - lf_stomach + plq_spleen - lf_spleen + plq_pancreas - lf_pancreas + plq_small_intestine - lf_small_intestine + plq_large_intestine - lf_large_intestine) * cp_liver - extrav_liver - k_pinocytosis * ve_liver * cp_liver * fu + k_pinocytosis * ve_liver * ce_liver * f_exocytosis_plasma - kphagocytosis_max * mm_liver * vm_liver * cp_liver * f_phagocytosis_plasma_liver + k_pinocytosis * vm_liver * cm_liver * fmrec
+    d/dt(ap_heart) <- plq_heart * cp_lung - (plq_heart - lf_heart) * cp_heart - extrav_heart - k_pinocytosis * ve_heart * cp_heart * f_pinocytosis_plasma + k_pinocytosis * ve_heart * ce_heart * f_exocytosis_plasma
+    d/dt(ap_kidney) <- plq_kidney * cp_lung - (plq_kidney - lf_kidney) * cp_kidney - extrav_kidney - k_pinocytosis * ve_kidney * cp_kidney * f_pinocytosis_plasma + k_pinocytosis * ve_kidney * ce_kidney * f_exocytosis_plasma
+    d/dt(ap_muscle) <- plq_muscle * cp_lung - (plq_muscle - lf_muscle) * cp_muscle - extrav_muscle - k_pinocytosis * ve_muscle * cp_muscle * f_pinocytosis_plasma + k_pinocytosis * ve_muscle * ce_muscle * f_exocytosis_plasma
+    d/dt(ap_skin) <- plq_skin * cp_lung - (plq_skin - lf_skin) * cp_skin - extrav_skin - k_pinocytosis * ve_skin * cp_skin * f_pinocytosis_plasma + k_pinocytosis * ve_skin * ce_skin * f_exocytosis_plasma
+    d/dt(ap_brain) <- plq_brain * cp_lung - (plq_brain - lf_brain) * cp_brain - extrav_brain - k_pinocytosis * ve_brain * cp_brain * f_pinocytosis_plasma + k_pinocytosis * ve_brain * ce_brain * f_exocytosis_plasma
+    d/dt(ap_adipose) <- plq_adipose * cp_lung - (plq_adipose - lf_adipose) * cp_adipose - extrav_adipose - k_pinocytosis * ve_adipose * cp_adipose * f_pinocytosis_plasma + k_pinocytosis * ve_adipose * ce_adipose * f_exocytosis_plasma
+    d/dt(ap_gonads) <- plq_gonads * cp_lung - (plq_gonads - lf_gonads) * cp_gonads - extrav_gonads - k_pinocytosis * ve_gonads * cp_gonads * f_pinocytosis_plasma + k_pinocytosis * ve_gonads * ce_gonads * f_exocytosis_plasma
+    d/dt(ap_stomach) <- plq_stomach * cp_lung - (plq_stomach - lf_stomach) * cp_stomach - extrav_stomach - k_pinocytosis * ve_stomach * cp_stomach * f_pinocytosis_plasma + k_pinocytosis * ve_stomach * ce_stomach * f_exocytosis_plasma
+    d/dt(ap_spleen) <- plq_spleen * cp_lung - (plq_spleen - lf_spleen) * cp_spleen - extrav_spleen - k_pinocytosis * ve_spleen * cp_spleen * f_pinocytosis_plasma + k_pinocytosis * ve_spleen * ce_spleen * f_exocytosis_plasma
+    d/dt(ap_pancreas) <- plq_pancreas * cp_lung - (plq_pancreas - lf_pancreas) * cp_pancreas - extrav_pancreas - k_pinocytosis * ve_pancreas * cp_pancreas * f_pinocytosis_plasma + k_pinocytosis * ve_pancreas * ce_pancreas * f_exocytosis_plasma
+    d/dt(ap_small_intestine) <- plq_small_intestine * cp_lung - (plq_small_intestine - lf_small_intestine) * cp_small_intestine - extrav_small_intestine - k_pinocytosis * ve_small_intestine * cp_small_intestine * f_pinocytosis_plasma + k_pinocytosis * ve_small_intestine * ce_small_intestine * f_exocytosis_plasma
+    d/dt(ap_large_intestine) <- plq_large_intestine * cp_lung - (plq_large_intestine - lf_large_intestine) * cp_large_intestine - extrav_large_intestine - k_pinocytosis * ve_large_intestine * cp_large_intestine * f_pinocytosis_plasma + k_pinocytosis * ve_large_intestine * ce_large_intestine * f_exocytosis_plasma
+    d/dt(ap_bone) <- plq_bone * cp_lung - (plq_bone - lf_bone) * cp_bone - extrav_bone - k_pinocytosis * ve_bone * cp_bone * f_pinocytosis_plasma + k_pinocytosis * ve_bone * ce_bone * f_exocytosis_plasma
+    d/dt(ap_lung) <- plq_lung * cplasma - (plq_lung - lf_lung) * cp_lung - extrav_lung - k_pinocytosis * ve_lung * cp_lung * f_pinocytosis_plasma + k_pinocytosis * ve_lung * ce_lung * f_exocytosis_plasma
+    d/dt(ap_liver) <- plq_liver * cp_lung + (plq_stomach - lf_stomach) * cp_stomach + (plq_spleen - lf_spleen) * cp_spleen + (plq_pancreas - lf_pancreas) * cp_pancreas + (plq_small_intestine - lf_small_intestine) * cp_small_intestine + (plq_large_intestine - lf_large_intestine) * cp_large_intestine - (plq_liver - lf_liver + plq_stomach - lf_stomach + plq_spleen - lf_spleen + plq_pancreas - lf_pancreas + plq_small_intestine - lf_small_intestine + plq_large_intestine - lf_large_intestine) * cp_liver - extrav_liver - k_pinocytosis * ve_liver * cp_liver * f_pinocytosis_plasma + k_pinocytosis * ve_liver * ce_liver * f_exocytosis_plasma - kphagocytosis_max * mm_liver * vm_liver * cp_liver * f_phagocytosis_plasma_liver + k_pinocytosis * vm_liver * cm_liver * fmrec
 
     # Vascular endothelium (S10): pinocytosis from plasma (fup) and interstitium
     # (1 - fup), exocytosis at clup.
-    d/dt(ae_heart) <- k_pinocytosis * ve_heart * (cp_heart * fu + cis_heart * (1 - fu)) - k_pinocytosis * ae_heart
-    d/dt(ae_kidney) <- k_pinocytosis * ve_kidney * (cp_kidney * fu + cis_kidney * (1 - fu)) - k_pinocytosis * ae_kidney
-    d/dt(ae_muscle) <- k_pinocytosis * ve_muscle * (cp_muscle * fu + cis_muscle * (1 - fu)) - k_pinocytosis * ae_muscle
-    d/dt(ae_skin) <- k_pinocytosis * ve_skin * (cp_skin * fu + cis_skin * (1 - fu)) - k_pinocytosis * ae_skin
-    d/dt(ae_brain) <- k_pinocytosis * ve_brain * (cp_brain * fu + cis_brain * (1 - fu)) - k_pinocytosis * ae_brain
-    d/dt(ae_adipose) <- k_pinocytosis * ve_adipose * (cp_adipose * fu + cis_adipose * (1 - fu)) - k_pinocytosis * ae_adipose
-    d/dt(ae_gonads) <- k_pinocytosis * ve_gonads * (cp_gonads * fu + cis_gonads * (1 - fu)) - k_pinocytosis * ae_gonads
-    d/dt(ae_liver) <- k_pinocytosis * ve_liver * (cp_liver * fu + cis_liver * (1 - fu)) - k_pinocytosis * ae_liver
-    d/dt(ae_stomach) <- k_pinocytosis * ve_stomach * (cp_stomach * fu + cis_stomach * (1 - fu)) - k_pinocytosis * ae_stomach
-    d/dt(ae_spleen) <- k_pinocytosis * ve_spleen * (cp_spleen * fu + cis_spleen * (1 - fu)) - k_pinocytosis * ae_spleen
-    d/dt(ae_pancreas) <- k_pinocytosis * ve_pancreas * (cp_pancreas * fu + cis_pancreas * (1 - fu)) - k_pinocytosis * ae_pancreas
-    d/dt(ae_small_intestine) <- k_pinocytosis * ve_small_intestine * (cp_small_intestine * fu + cis_small_intestine * (1 - fu)) - k_pinocytosis * ae_small_intestine
-    d/dt(ae_large_intestine) <- k_pinocytosis * ve_large_intestine * (cp_large_intestine * fu + cis_large_intestine * (1 - fu)) - k_pinocytosis * ae_large_intestine
-    d/dt(ae_bone) <- k_pinocytosis * ve_bone * (cp_bone * fu + cis_bone * (1 - fu)) - k_pinocytosis * ae_bone
-    d/dt(ae_lung) <- k_pinocytosis * ve_lung * (cp_lung * fu + cis_lung * (1 - fu)) - k_pinocytosis * ae_lung
+    d/dt(ae_heart) <- k_pinocytosis * ve_heart * (cp_heart * f_pinocytosis_plasma + cis_heart * (1 - f_pinocytosis_plasma)) - k_pinocytosis * ae_heart
+    d/dt(ae_kidney) <- k_pinocytosis * ve_kidney * (cp_kidney * f_pinocytosis_plasma + cis_kidney * (1 - f_pinocytosis_plasma)) - k_pinocytosis * ae_kidney
+    d/dt(ae_muscle) <- k_pinocytosis * ve_muscle * (cp_muscle * f_pinocytosis_plasma + cis_muscle * (1 - f_pinocytosis_plasma)) - k_pinocytosis * ae_muscle
+    d/dt(ae_skin) <- k_pinocytosis * ve_skin * (cp_skin * f_pinocytosis_plasma + cis_skin * (1 - f_pinocytosis_plasma)) - k_pinocytosis * ae_skin
+    d/dt(ae_brain) <- k_pinocytosis * ve_brain * (cp_brain * f_pinocytosis_plasma + cis_brain * (1 - f_pinocytosis_plasma)) - k_pinocytosis * ae_brain
+    d/dt(ae_adipose) <- k_pinocytosis * ve_adipose * (cp_adipose * f_pinocytosis_plasma + cis_adipose * (1 - f_pinocytosis_plasma)) - k_pinocytosis * ae_adipose
+    d/dt(ae_gonads) <- k_pinocytosis * ve_gonads * (cp_gonads * f_pinocytosis_plasma + cis_gonads * (1 - f_pinocytosis_plasma)) - k_pinocytosis * ae_gonads
+    d/dt(ae_liver) <- k_pinocytosis * ve_liver * (cp_liver * f_pinocytosis_plasma + cis_liver * (1 - f_pinocytosis_plasma)) - k_pinocytosis * ae_liver
+    d/dt(ae_stomach) <- k_pinocytosis * ve_stomach * (cp_stomach * f_pinocytosis_plasma + cis_stomach * (1 - f_pinocytosis_plasma)) - k_pinocytosis * ae_stomach
+    d/dt(ae_spleen) <- k_pinocytosis * ve_spleen * (cp_spleen * f_pinocytosis_plasma + cis_spleen * (1 - f_pinocytosis_plasma)) - k_pinocytosis * ae_spleen
+    d/dt(ae_pancreas) <- k_pinocytosis * ve_pancreas * (cp_pancreas * f_pinocytosis_plasma + cis_pancreas * (1 - f_pinocytosis_plasma)) - k_pinocytosis * ae_pancreas
+    d/dt(ae_small_intestine) <- k_pinocytosis * ve_small_intestine * (cp_small_intestine * f_pinocytosis_plasma + cis_small_intestine * (1 - f_pinocytosis_plasma)) - k_pinocytosis * ae_small_intestine
+    d/dt(ae_large_intestine) <- k_pinocytosis * ve_large_intestine * (cp_large_intestine * f_pinocytosis_plasma + cis_large_intestine * (1 - f_pinocytosis_plasma)) - k_pinocytosis * ae_large_intestine
+    d/dt(ae_bone) <- k_pinocytosis * ve_bone * (cp_bone * f_pinocytosis_plasma + cis_bone * (1 - f_pinocytosis_plasma)) - k_pinocytosis * ae_bone
+    d/dt(ae_lung) <- k_pinocytosis * ve_lung * (cp_lung * f_pinocytosis_plasma + cis_lung * (1 - f_pinocytosis_plasma)) - k_pinocytosis * ae_lung
 
     # Organ macrophages: saturable phagocytosis from interstitium (S8); Kupffer
     # cells in liver also phagocytose directly from plasma (fmup) (S9).
@@ -405,24 +406,24 @@ Aborig_2019_goldNanoparticle_rat_pbpk <- function() {
 
     # Organ interstitial spaces (S12): two-pore influx, lymph drainage,
     # endothelial and macrophage exchange.
-    d/dt(ais_heart) <- extrav_heart - (1 - reflection_lymph) * lf_heart * cis_heart - k_pinocytosis * ve_heart * cis_heart * (1 - fu) + k_pinocytosis * ve_heart * ce_heart * (1 - f_exocytosis_plasma) - kphagocytosis_max * mm_heart * vm_heart * cis_heart + k_pinocytosis * vm_heart * cm_heart
-    d/dt(ais_kidney) <- extrav_kidney - (1 - reflection_lymph) * lf_kidney * cis_kidney - k_pinocytosis * ve_kidney * cis_kidney * (1 - fu) + k_pinocytosis * ve_kidney * ce_kidney * (1 - f_exocytosis_plasma) - kphagocytosis_max * mm_kidney * vm_kidney * cis_kidney + k_pinocytosis * vm_kidney * cm_kidney
-    d/dt(ais_muscle) <- extrav_muscle - (1 - reflection_lymph) * lf_muscle * cis_muscle - k_pinocytosis * ve_muscle * cis_muscle * (1 - fu) + k_pinocytosis * ve_muscle * ce_muscle * (1 - f_exocytosis_plasma) - kphagocytosis_max * mm_muscle * vm_muscle * cis_muscle + k_pinocytosis * vm_muscle * cm_muscle
-    d/dt(ais_skin) <- extrav_skin - (1 - reflection_lymph) * lf_skin * cis_skin - k_pinocytosis * ve_skin * cis_skin * (1 - fu) + k_pinocytosis * ve_skin * ce_skin * (1 - f_exocytosis_plasma) - kphagocytosis_max * mm_skin * vm_skin * cis_skin + k_pinocytosis * vm_skin * cm_skin
-    d/dt(ais_brain) <- extrav_brain - (1 - reflection_lymph) * lf_brain * cis_brain - k_pinocytosis * ve_brain * cis_brain * (1 - fu) + k_pinocytosis * ve_brain * ce_brain * (1 - f_exocytosis_plasma) - kphagocytosis_max * mm_brain * vm_brain * cis_brain + k_pinocytosis * vm_brain * cm_brain
-    d/dt(ais_adipose) <- extrav_adipose - (1 - reflection_lymph) * lf_adipose * cis_adipose - k_pinocytosis * ve_adipose * cis_adipose * (1 - fu) + k_pinocytosis * ve_adipose * ce_adipose * (1 - f_exocytosis_plasma) - kphagocytosis_max * mm_adipose * vm_adipose * cis_adipose + k_pinocytosis * vm_adipose * cm_adipose
-    d/dt(ais_gonads) <- extrav_gonads - (1 - reflection_lymph) * lf_gonads * cis_gonads - k_pinocytosis * ve_gonads * cis_gonads * (1 - fu) + k_pinocytosis * ve_gonads * ce_gonads * (1 - f_exocytosis_plasma) - kphagocytosis_max * mm_gonads * vm_gonads * cis_gonads + k_pinocytosis * vm_gonads * cm_gonads
-    d/dt(ais_bone) <- extrav_bone - (1 - reflection_lymph) * lf_bone * cis_bone - k_pinocytosis * ve_bone * cis_bone * (1 - fu) + k_pinocytosis * ve_bone * ce_bone * (1 - f_exocytosis_plasma) - kphagocytosis_max * mm_bone * vm_bone * cis_bone + k_pinocytosis * vm_bone * cm_bone
-    d/dt(ais_lung) <- extrav_lung - (1 - reflection_lymph) * lf_lung * cis_lung - k_pinocytosis * ve_lung * cis_lung * (1 - fu) + k_pinocytosis * ve_lung * ce_lung * (1 - f_exocytosis_plasma) - kphagocytosis_max * mm_lung * vm_lung * cis_lung + k_pinocytosis * vm_lung * cm_lung
+    d/dt(ais_heart) <- extrav_heart - (1 - reflection_lymph) * lf_heart * cis_heart - k_pinocytosis * ve_heart * cis_heart * (1 - f_pinocytosis_plasma) + k_pinocytosis * ve_heart * ce_heart * (1 - f_exocytosis_plasma) - kphagocytosis_max * mm_heart * vm_heart * cis_heart + k_pinocytosis * vm_heart * cm_heart
+    d/dt(ais_kidney) <- extrav_kidney - (1 - reflection_lymph) * lf_kidney * cis_kidney - k_pinocytosis * ve_kidney * cis_kidney * (1 - f_pinocytosis_plasma) + k_pinocytosis * ve_kidney * ce_kidney * (1 - f_exocytosis_plasma) - kphagocytosis_max * mm_kidney * vm_kidney * cis_kidney + k_pinocytosis * vm_kidney * cm_kidney
+    d/dt(ais_muscle) <- extrav_muscle - (1 - reflection_lymph) * lf_muscle * cis_muscle - k_pinocytosis * ve_muscle * cis_muscle * (1 - f_pinocytosis_plasma) + k_pinocytosis * ve_muscle * ce_muscle * (1 - f_exocytosis_plasma) - kphagocytosis_max * mm_muscle * vm_muscle * cis_muscle + k_pinocytosis * vm_muscle * cm_muscle
+    d/dt(ais_skin) <- extrav_skin - (1 - reflection_lymph) * lf_skin * cis_skin - k_pinocytosis * ve_skin * cis_skin * (1 - f_pinocytosis_plasma) + k_pinocytosis * ve_skin * ce_skin * (1 - f_exocytosis_plasma) - kphagocytosis_max * mm_skin * vm_skin * cis_skin + k_pinocytosis * vm_skin * cm_skin
+    d/dt(ais_brain) <- extrav_brain - (1 - reflection_lymph) * lf_brain * cis_brain - k_pinocytosis * ve_brain * cis_brain * (1 - f_pinocytosis_plasma) + k_pinocytosis * ve_brain * ce_brain * (1 - f_exocytosis_plasma) - kphagocytosis_max * mm_brain * vm_brain * cis_brain + k_pinocytosis * vm_brain * cm_brain
+    d/dt(ais_adipose) <- extrav_adipose - (1 - reflection_lymph) * lf_adipose * cis_adipose - k_pinocytosis * ve_adipose * cis_adipose * (1 - f_pinocytosis_plasma) + k_pinocytosis * ve_adipose * ce_adipose * (1 - f_exocytosis_plasma) - kphagocytosis_max * mm_adipose * vm_adipose * cis_adipose + k_pinocytosis * vm_adipose * cm_adipose
+    d/dt(ais_gonads) <- extrav_gonads - (1 - reflection_lymph) * lf_gonads * cis_gonads - k_pinocytosis * ve_gonads * cis_gonads * (1 - f_pinocytosis_plasma) + k_pinocytosis * ve_gonads * ce_gonads * (1 - f_exocytosis_plasma) - kphagocytosis_max * mm_gonads * vm_gonads * cis_gonads + k_pinocytosis * vm_gonads * cm_gonads
+    d/dt(ais_bone) <- extrav_bone - (1 - reflection_lymph) * lf_bone * cis_bone - k_pinocytosis * ve_bone * cis_bone * (1 - f_pinocytosis_plasma) + k_pinocytosis * ve_bone * ce_bone * (1 - f_exocytosis_plasma) - kphagocytosis_max * mm_bone * vm_bone * cis_bone + k_pinocytosis * vm_bone * cm_bone
+    d/dt(ais_lung) <- extrav_lung - (1 - reflection_lymph) * lf_lung * cis_lung - k_pinocytosis * ve_lung * cis_lung * (1 - f_pinocytosis_plasma) + k_pinocytosis * ve_lung * ce_lung * (1 - f_exocytosis_plasma) - kphagocytosis_max * mm_lung * vm_lung * cis_lung + k_pinocytosis * vm_lung * cm_lung
     # Portal organs (S13) add the IP-absorbed dose partitioned by organ volume.
-    d/dt(ais_stomach) <- ka * aip * fportal * (v_stomach / vportal) + extrav_stomach - (1 - reflection_lymph) * lf_stomach * cis_stomach - k_pinocytosis * ve_stomach * cis_stomach * (1 - fu) + k_pinocytosis * ve_stomach * ce_stomach * (1 - f_exocytosis_plasma) - kphagocytosis_max * mm_stomach * vm_stomach * cis_stomach + k_pinocytosis * vm_stomach * cm_stomach
-    d/dt(ais_spleen) <- ka * aip * fportal * (v_spleen / vportal) + extrav_spleen - (1 - reflection_lymph) * lf_spleen * cis_spleen - k_pinocytosis * ve_spleen * cis_spleen * (1 - fu) + k_pinocytosis * ve_spleen * ce_spleen * (1 - f_exocytosis_plasma) - kphagocytosis_max * mm_spleen * vm_spleen * cis_spleen + k_pinocytosis * vm_spleen * cm_spleen
-    d/dt(ais_pancreas) <- ka * aip * fportal * (v_pancreas / vportal) + extrav_pancreas - (1 - reflection_lymph) * lf_pancreas * cis_pancreas - k_pinocytosis * ve_pancreas * cis_pancreas * (1 - fu) + k_pinocytosis * ve_pancreas * ce_pancreas * (1 - f_exocytosis_plasma) - kphagocytosis_max * mm_pancreas * vm_pancreas * cis_pancreas + k_pinocytosis * vm_pancreas * cm_pancreas
-    d/dt(ais_small_intestine) <- ka * aip * fportal * (v_small_intestine / vportal) + extrav_small_intestine - (1 - reflection_lymph) * lf_small_intestine * cis_small_intestine - k_pinocytosis * ve_small_intestine * cis_small_intestine * (1 - fu) + k_pinocytosis * ve_small_intestine * ce_small_intestine * (1 - f_exocytosis_plasma) - kphagocytosis_max * mm_small_intestine * vm_small_intestine * cis_small_intestine + k_pinocytosis * vm_small_intestine * cm_small_intestine
-    d/dt(ais_large_intestine) <- ka * aip * fportal * (v_large_intestine / vportal) + extrav_large_intestine - (1 - reflection_lymph) * lf_large_intestine * cis_large_intestine - k_pinocytosis * ve_large_intestine * cis_large_intestine * (1 - fu) + k_pinocytosis * ve_large_intestine * ce_large_intestine * (1 - f_exocytosis_plasma) - kphagocytosis_max * mm_large_intestine * vm_large_intestine * cis_large_intestine + k_pinocytosis * vm_large_intestine * cm_large_intestine
+    d/dt(ais_stomach) <- ka * aip * fportal * (v_stomach / vportal) + extrav_stomach - (1 - reflection_lymph) * lf_stomach * cis_stomach - k_pinocytosis * ve_stomach * cis_stomach * (1 - f_pinocytosis_plasma) + k_pinocytosis * ve_stomach * ce_stomach * (1 - f_exocytosis_plasma) - kphagocytosis_max * mm_stomach * vm_stomach * cis_stomach + k_pinocytosis * vm_stomach * cm_stomach
+    d/dt(ais_spleen) <- ka * aip * fportal * (v_spleen / vportal) + extrav_spleen - (1 - reflection_lymph) * lf_spleen * cis_spleen - k_pinocytosis * ve_spleen * cis_spleen * (1 - f_pinocytosis_plasma) + k_pinocytosis * ve_spleen * ce_spleen * (1 - f_exocytosis_plasma) - kphagocytosis_max * mm_spleen * vm_spleen * cis_spleen + k_pinocytosis * vm_spleen * cm_spleen
+    d/dt(ais_pancreas) <- ka * aip * fportal * (v_pancreas / vportal) + extrav_pancreas - (1 - reflection_lymph) * lf_pancreas * cis_pancreas - k_pinocytosis * ve_pancreas * cis_pancreas * (1 - f_pinocytosis_plasma) + k_pinocytosis * ve_pancreas * ce_pancreas * (1 - f_exocytosis_plasma) - kphagocytosis_max * mm_pancreas * vm_pancreas * cis_pancreas + k_pinocytosis * vm_pancreas * cm_pancreas
+    d/dt(ais_small_intestine) <- ka * aip * fportal * (v_small_intestine / vportal) + extrav_small_intestine - (1 - reflection_lymph) * lf_small_intestine * cis_small_intestine - k_pinocytosis * ve_small_intestine * cis_small_intestine * (1 - f_pinocytosis_plasma) + k_pinocytosis * ve_small_intestine * ce_small_intestine * (1 - f_exocytosis_plasma) - kphagocytosis_max * mm_small_intestine * vm_small_intestine * cis_small_intestine + k_pinocytosis * vm_small_intestine * cm_small_intestine
+    d/dt(ais_large_intestine) <- ka * aip * fportal * (v_large_intestine / vportal) + extrav_large_intestine - (1 - reflection_lymph) * lf_large_intestine * cis_large_intestine - k_pinocytosis * ve_large_intestine * cis_large_intestine * (1 - f_pinocytosis_plasma) + k_pinocytosis * ve_large_intestine * ce_large_intestine * (1 - f_exocytosis_plasma) - kphagocytosis_max * mm_large_intestine * vm_large_intestine * cis_large_intestine + k_pinocytosis * vm_large_intestine * cm_large_intestine
     # Liver interstitium (S14) also exchanges with hepatocytes and splits the
     # macrophage flux (1 - fmup / 1 - fmrec), the fmup share going via plasma (S7/S9).
-    d/dt(ais_liver) <- extrav_liver - (1 - reflection_lymph) * lf_liver * cis_liver - k_pinocytosis * ve_liver * cis_liver * (1 - fu) + k_pinocytosis * ve_liver * ce_liver * (1 - f_exocytosis_plasma) - kphagocytosis_max * mm_liver * vm_liver * cis_liver * (1 - f_phagocytosis_plasma_liver) + k_pinocytosis * vm_liver * cm_liver * (1 - fmrec) - k_pinocytosis * vh_liver * cis_liver + k_pinocytosis * vh_liver * ch_liver
+    d/dt(ais_liver) <- extrav_liver - (1 - reflection_lymph) * lf_liver * cis_liver - k_pinocytosis * ve_liver * cis_liver * (1 - f_pinocytosis_plasma) + k_pinocytosis * ve_liver * ce_liver * (1 - f_exocytosis_plasma) - kphagocytosis_max * mm_liver * vm_liver * cis_liver * (1 - f_phagocytosis_plasma_liver) + k_pinocytosis * vm_liver * cm_liver * (1 - fmrec) - k_pinocytosis * vh_liver * cis_liver + k_pinocytosis * vh_liver * ch_liver
     # Liver hepatocytes (S11): pinocytosis from interstitium, exocytosis, biliary excretion.
     d/dt(ah_liver) <- k_pinocytosis * vh_liver * cis_liver - k_pinocytosis * ah_liver - kbile * ah_liver
 

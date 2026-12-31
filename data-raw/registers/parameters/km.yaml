@@ -507,5 +507,9 @@ former_names:
   now: km_gut_ca_absorption
   models: 2
   step: short-names
+- name: k2
+  now: km_shp2_activation
+  models: 2
+  step: short-stems
 gloss: canonical bare Michaelis-Menten constant
 section: Bare structural PK parameters

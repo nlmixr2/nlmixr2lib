@@ -103,7 +103,8 @@ Wang_2018_alzheimer_progression <- function() {
     "dpm_alpha_p14",
     "dpm_alpha_p15",
     "dpm_gamma",
-    "dpm_delta"
+    "dpm_delta",
+    "lratio_cognitive_progression"
   )
 
   ini({
@@ -145,7 +146,7 @@ Wang_2018_alzheimer_progression <- function() {
     # the paper: it is the quantity a trial analysis estimates. Default
     # CPR = 1 gives the natural-history / placebo trajectory; the paper's
     # Figure 1 uses CPR = 0.7 and 0.3 and Figure 2 a range of 0.2 to 1.
-    lcpr <- fixed(log(1)); label("Log cognitive progression ratio theta; CPR = exp(theta) multiplies the rate of decline after treatment start (unitless)") # Section 2.6 'The value of e^theta ... is referred as the cognitive progression ratio (CPR)'; not estimated, 1 = no effect
+    lratio_cognitive_progression <- fixed(log(1)); label("Log cognitive progression ratio theta; CPR = exp(theta) multiplies the rate of decline after treatment start (unitless)") # Section 2.6 'The value of e^theta ... is referred as the cognitive progression ratio (CPR)'; not estimated, 1 = no effect
 
     # Subject-level random effects (Section 2.4): gamma_i is the healthy-state
     # composite, delta_i the shift of the EYO axis for age-of-onset
@@ -164,8 +165,8 @@ Wang_2018_alzheimer_progression <- function() {
     # Individual parameters
     gamma_i <- dpm_gamma + etadpm_gamma
     delta_i <- dpm_delta + etadpm_delta
-    cpr <- exp(lcpr)
-    cpr_i <- 1 + (cpr - 1) * TRT
+    ratio_cognitive_progression <- exp(lratio_cognitive_progression)
+    cpr_i <- 1 + (ratio_cognitive_progression - 1) * TRT
 
     # Equation (1): f(x) is linear interpolation between the knots
     # dpm_alpha_<EYO>, 0 for x <= -15 and dpm_alpha_p15 for x > 15. Clamping

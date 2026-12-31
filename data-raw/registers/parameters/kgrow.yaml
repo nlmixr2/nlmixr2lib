@@ -293,5 +293,49 @@ former_names:
   now: kgrow_tumor_max
   models: 3
   step: short-names
+- name: ks
+  now: kgrow_antigen_regenerating
+  models: 1
+  step: short-stems
+- name: p
+  now: kgrow
+  models: 2
+  step: short-stems
+- name: p
+  now: kgrow_latent
+  models: 1
+  step: short-stems
+- name: p_B_lnl
+  now: kgrow_B_lnl
+  models: 1
+  step: short-stems
+- name: p_B_lnua
+  now: kgrow_B_lnua
+  models: 1
+  step: short-stems
+- name: p_CD4_lnl
+  now: kgrow_CD4_lnl
+  models: 1
+  step: short-stems
+- name: p_CD8_lnl
+  now: kgrow_CD8_lnl
+  models: 1
+  step: short-stems
+- name: p_CD8_lnua
+  now: kgrow_CD8_lnua
+  models: 1
+  step: short-stems
+- name: p_IDC_l
+  now: kgrow_IDC_l
+  models: 1
+  step: short-stems
+- name: p_IDC_ua
+  now: kgrow_IDC_ua
+  models: 1
+  step: short-stems
+- name: probitp
+  now: probitkgrow
+  models: 9
+  step: short-stems
 gloss: canonical growth-rate parameter
 section: Paper-named mechanistic parameters

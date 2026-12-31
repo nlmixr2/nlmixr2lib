@@ -176,7 +176,7 @@ Lingas_2021_lassa_viraldynamics <- function() {
     label("Maximal rate of conversion to refractory cells phi (1/day)") # Table 2: phi = 0.43 (0.31-0.54) 1/day
     lkdeath_infected <- log(0.11)
     label("Loss rate of productively infected cells delta (1/day)") # Table 2: delta = 1.1 x 10^-1 = 0.11 (0.105-0.112) 1/day
-    lp <- log(58600)
+    lprod_virus <- log(58600)
     label("Viral production rate per infected cell p (copies/cell/day)") # Table 2: p = 5.86 x 10^4 (2.01-12.4 x 10^4) RNA copies/cell/day
     lec50_refractory_immune <- log(121.8)
     label("Immune-effector level for half-maximal refractory effect theta (unitless)") # Table 2: theta = 121.8 (0-393.7)
@@ -210,7 +210,7 @@ Lingas_2021_lassa_viraldynamics <- function() {
     # and EC50_FPV retained a random effect (R0, phi, theta, mu and EC50_RBV
     # have SD 0). SD values are on the log scale, so variance = SD^2.
     etalkdeath_infected ~ 0.0169
-    etalp ~ 0.1089
+    etalprod_virus ~ 0.1089
     etalEC50FPV ~ 0.9025
 
     addSd_log10_rna <- 0.642
@@ -223,7 +223,7 @@ Lingas_2021_lassa_viraldynamics <- function() {
     R0 <- exp(lbasic_reproduction_number)
     k_target_refractory <- exp(lk_target_refractory)
     kdeath_infected <- exp(lkdeath_infected + etalkdeath_infected)
-    p <- exp(lp + etalp)
+    prod_virus <- exp(lprod_virus + etalprod_virus)
     ec50_refractory_immune <- exp(lec50_refractory_immune)
     f_virus_infectious <- exp(lf_virus_infectious)
     EC50FPV <- exp(lEC50FPV + etalEC50FPV)
@@ -239,7 +239,7 @@ Lingas_2021_lassa_viraldynamics <- function() {
 
     # R0 = beta*mu*p*T0 / (c*delta) (Eq 7), solved for the infection rate beta.
     # delta and p carry IIV, so beta is individual.
-    beta <- R0 * kel_virus * kdeath_infected / (f_virus_infectious * p * target0)
+    beta <- R0 * kel_virus * kdeath_infected / (f_virus_infectious * prod_virus * target0)
 
     # Emax concentration-effect on infectivity (Eq 7-8); sigmoid for FPV,
     # kappa=1 for RBV. Covariates default to 0 (untreated) -> efficacy 0.
@@ -256,8 +256,8 @@ Lingas_2021_lassa_viraldynamics <- function() {
     d/dt(eclipse) <- beta * virus_inf * target - k_eclipse_infected * eclipse
     d/dt(infected) <- k_eclipse_infected * eclipse - kdeath_infected * infected
     d/dt(virus_inf) <- (a / v_plasma) * D * exp(-(a + kel_virus_transport) * t) +
-      p * infFrac * infected - kel_virus * virus_inf
-    d/dt(virus_non) <- p * (1 - infFrac) * infected - kel_virus * virus_non
+      prod_virus * infFrac * infected - kel_virus * virus_inf
+    d/dt(virus_non) <- prod_virus * (1 - infFrac) * infected - kel_virus * virus_non
     d/dt(immune) <- infected - kdeath_immune * immune
 
     # Methods 'Biological model': infection seeded only by the inoculum source

@@ -120,7 +120,7 @@ Nielsen_2011_benzylpenicillin <- function() {
     # The experimental target is 10^6 CFU/mL at t = 0 per Methods
     # ("Time-kill curve experiments"). Treated as a model parameter
     # so users can override per simulation.
-    linoc <- fixed(log(1e6))
+    linoculum <- fixed(log(1e6))
     label("Log starting bacterial inoculum; per Methods (CFU/mL)")  # Methods: "starting inoculum of 10^6 CFU/ml"
 
     # =============================================================
@@ -155,7 +155,7 @@ Nielsen_2011_benzylpenicillin <- function() {
     ec50    <- exp(lec50)
     hill    <- exp(lhill)
     ke0     <- exp(lke0)
-    inoc    <- exp(linoc)
+    inoculum    <- exp(linoculum)
 
     # =============================================================
     # Time-varying derived quantities
@@ -206,8 +206,8 @@ Nielsen_2011_benzylpenicillin <- function() {
     # subpopulation has no resting cells (fmix1 = 0.88), so this
     # mean is small (~0.0078).
     f_resting_t0 <- (1 - fmix1) * fpers
-    bact_sensitive(0) <- inoc * (1 - f_resting_t0)
-    bact_resting(0)   <- inoc * f_resting_t0
+    bact_sensitive(0) <- inoculum * (1 - f_resting_t0)
+    bact_resting(0)   <- inoculum * f_resting_t0
 
     # =============================================================
     # Observation: natural-log total CFU/mL

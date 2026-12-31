@@ -44,7 +44,7 @@ Yu_2016_indolicidin_pexiganan <- function() {
   )
 
   ini({
-    zmic <- 1.94
+    mic_pharmacodynamic <- 1.94
     label("Pharmacodynamic MIC zMIC, net growth zero, in multiples of MIC (unitless)") # Yu 2016 Table S2, row 'IndPex', zMIC = 1.94 (95% CI 1.67,2.12); multiples of the measured MIC
     hill <- 7.39
     label("Hill steepness coefficient kappa of the net-growth curve (unitless)") # Yu 2016 Table S2, row 'IndPex', kappa = 7.39 (95% CI 5.39,8.93)
@@ -64,7 +64,7 @@ Yu_2016_indolicidin_pexiganan <- function() {
     # AMP(s) concentration a, held static in the central compartment (no PK);
     # expressed in multiples of the broth-microdilution MIC.
     amp <- central
-    ratio <- (amp / zmic)^hill
+    ratio <- (amp / mic_pharmacodynamic)^hill
 
     # Regoes (2004) net-growth Hill function (Yu 2016 equations 3-4).
     mu <- (psimax - psimin) * ratio / (ratio - psimin / psimax)

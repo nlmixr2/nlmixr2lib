@@ -206,9 +206,9 @@ Cerou_2026_tusamitamab_tgi_pfs <- function() {
 
     # ----- Tumour size (Claret TGI): Cerou 2026 Table 3, efficacy model -----
     lrbase <- log(64.064); label("Typical baseline tumour size TS0 (mm)") # Cerou 2026 Table 3: TS0 = 64.064 mm (RSE 8%)
-    lp <- log(0.002); label("Exponential tumour growth rate kge (1/day)") # Cerou 2026 Table 3: kge = 0.002 day-1 (RSE 15%)
-    cov_tbilir_p <- -0.516; label("Power exponent of normalized bilirubin on the growth rate (unitless)") # Cerou 2026 Table 3: beta logtBILN = -0.516 (RSE 50%)
-    cov_bmi_p <- -2.796; label("Power exponent of BMI on the growth rate (unitless)") # Cerou 2026 Table 3: beta logtBMI = -2.796 (RSE 26%)
+    lkgrow <- log(0.002); label("Exponential tumour growth rate kge (1/day)") # Cerou 2026 Table 3: kge = 0.002 day-1 (RSE 15%)
+    cov_tbilir_kgrow <- -0.516; label("Power exponent of normalized bilirubin on the growth rate (unitless)") # Cerou 2026 Table 3: beta logtBILN = -0.516 (RSE 50%)
+    cov_bmi_kgrow <- -2.796; label("Power exponent of BMI on the growth rate (unitless)") # Cerou 2026 Table 3: beta logtBMI = -2.796 (RSE 26%)
     lkkill <- log(0.031); label("Log-kill rate constant per uM of conjugated ADC (1/uM/day)") # Cerou 2026 Table 3: kkill = 0.031 day-1 (RSE 20%)
     lkdecay_drug_effect <- log(0.024); label("Resistance rate damping the drug effect over time, lambda (1/day)") # Cerou 2026 Table 3: lambda = 0.024 day-1 (RSE 27%)
 
@@ -237,7 +237,7 @@ Cerou_2026_tusamitamab_tgi_pfs <- function() {
 
     # ----- Tumour-size IIV (Cerou 2026 Table 3 SDs squared) -----
     etalrbase ~ 0.571536 # Cerou 2026 Table 3: omega TS0 = 0.756 (RSE 8%)
-    etalp ~ 0.829921 # Cerou 2026 Table 3: omega kge = 0.911 (RSE 12%)
+    etalkgrow ~ 0.829921 # Cerou 2026 Table 3: omega kge = 0.911 (RSE 12%)
     etalkkill ~ 0.815409 # Cerou 2026 Table 3: omega kkill = 0.903 (RSE 17%)
     etalkdecay_drug_effect ~ 1.705636 # Cerou 2026 Table 3: omega lambda = 1.306 (RSE 19%)
 
@@ -310,7 +310,7 @@ Cerou_2026_tusamitamab_tgi_pfs <- function() {
     cm_adc <- Cc / 150000 * 1000 # Data S3 'CM_ADC = C_ADC/MW_ADC*1000', MW_ADC = 150000 g/mol: ug/mL -> uM
 
     # ----- Tumour size: Claret model with log-kill drug effect (Data S3) -----
-    p <- exp(lp + etalp + cov_tbilir_p * log(TBILIR / 0.296) + cov_bmi_p * log(BMI / 22.747))
+    kgrow <- exp(lkgrow + etalkgrow + cov_tbilir_kgrow * log(TBILIR / 0.296) + cov_bmi_kgrow * log(BMI / 22.747))
     kkill <- exp(lkkill + etalkkill)
     kdecay_drug_effect <- exp(lkdecay_drug_effect + etalkdecay_drug_effect)
     kill <- kkill * cm_adc * exp(-kdecay_drug_effect * t) # Data S3: K = kkill * EXPOSURE * exp(-lambda * (t - Tstart)), Tstart = 0 at the first dose
@@ -319,7 +319,7 @@ Cerou_2026_tusamitamab_tgi_pfs <- function() {
     if (tumor_size > 1e12) {
       dts <- 0
     } else {
-      dts <- (p - kill) * tumor_size
+      dts <- (kgrow - kill) * tumor_size
     }
     d/dt(tumor_size) <- dts
 

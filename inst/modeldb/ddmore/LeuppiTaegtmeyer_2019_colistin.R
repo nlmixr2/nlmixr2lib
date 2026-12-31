@@ -102,14 +102,14 @@ LeuppiTaegtmeyer_2019_colistin <- function() {
     lvc       <- log(12.1);  label("CMS systemic distribution volume V1 (L)")               # .lst TH 2 = 1.21E+01; .mod L117
 
     # CMS sieving coefficient (dimensionless, bounded [0, 1.2] per .mod L118)
-    sc_cms    <- c(0, 1.05, 1.2); label("CMS sieving coefficient SC_CMS through CRRT filter; 0..1.2 (unitless)") # .lst TH 3 = 1.05E+00; .mod L118
+    sieving_cms    <- c(0, 1.05, 1.2); label("CMS sieving coefficient SC_CMS through CRRT filter; 0..1.2 (unitless)") # .lst TH 3 = 1.05E+00; .mod L118
 
     # Colistin structural PK
     lcl_col   <- log(1.93);  label("Colistin metabolic-elimination clearance CL2M (L/h)")   # .lst TH 4 = 1.93E+00; .mod L119
     lvc_col   <- log(70.1);  label("Colistin systemic distribution volume V2 (L)")          # .lst TH 5 = 7.01E+01; .mod L120
 
     # Colistin sieving coefficient (dimensionless, bounded [0, 1.2] per .mod L121)
-    sc_col    <- c(0, 0.454, 1.2); label("Colistin sieving coefficient SC_COL through CRRT filter; 0..1.2 (unitless)") # .lst TH 6 = 4.54E-01; .mod L121
+    sieving_colistin    <- c(0, 0.454, 1.2); label("Colistin sieving coefficient SC_COL through CRRT filter; 0..1.2 (unitless)") # .lst TH 6 = 4.54E-01; .mod L121
 
     # Inter-individual variability (diagonal $OMEGA, .mod L125-129).
     # NONMEM stores omega^2 on the internal log scale because the .mod
@@ -178,7 +178,7 @@ LeuppiTaegtmeyer_2019_colistin <- function() {
     # CMS to colistin metabolic conversion (.mod L33):
     k12 <- cl / vc                              # CMS central -> Col central (1/h)
     # CMS filter -> CMS cartridge (sieving-modulated; .mod L44):
-    k35 <- sc_cms * qeff_lph / v_filter        # CMS filter -> CMS cartridge (1/h)
+    k35 <- sieving_cms * qeff_lph / v_filter        # CMS filter -> CMS cartridge (1/h)
     # CMS cartridge -> effluent waste (.mod L45):
     k50 <- qeff_lph / v_cart                    # CMS cartridge -> effluent (1/h)
 
@@ -189,7 +189,7 @@ LeuppiTaegtmeyer_2019_colistin <- function() {
     # Col metabolic elimination (.mod L51):
     k20 <- cl_col / vc_col                      # Col central -> elimination (1/h)
     # Col filter -> Col cartridge (.mod L62):
-    k46 <- sc_col * qeff_lph / v_filter        # Col filter -> Col cartridge (1/h)
+    k46 <- sieving_colistin * qeff_lph / v_filter        # Col filter -> Col cartridge (1/h)
     # Col cartridge -> effluent waste (.mod L63):
     k60 <- qeff_lph / v_cart                    # Col cartridge -> effluent (1/h)
 

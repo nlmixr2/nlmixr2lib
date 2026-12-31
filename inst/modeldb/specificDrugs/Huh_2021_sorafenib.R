@@ -76,7 +76,7 @@ Huh_2021_sorafenib <- function() {
 
     # Enterohepatic recirculation (Table 2, Figure 3, Equation 3)
     f_central_gallbladder <- 0.215; label("Fraction of central outflow routed to the gallbladder Fent (unitless)") # Table 2: Fent = 0.215 (RSE 13.5%)
-    lkbm <- log(7.7); label("Central-to-gallbladder transfer rate constant kgb (1/h)")          # NOT in the paper (Figure 3 arrow 'Fent kgb' carries no value); back-solved by the maintainers to the digitised Figure 2 Nexavar 200 mg mean profile (population-mean fit, all other parameters at Table 2), see vignette
+    lk_central_gallbladder <- log(7.7); label("Central-to-gallbladder transfer rate constant kgb (1/h)")          # NOT in the paper (Figure 3 arrow 'Fent kgb' carries no value); back-solved by the maintainers to the digitised Figure 2 Nexavar 200 mg mean profile (population-mean fit, all other parameters at Table 2), see vignette
     lkehc <- log(0.212); label("Gallbladder-to-absorption-compartment release rate constant kEhc (1/h)") # Table 2: kEhc = 0.212 1/h (RSE 6.8%)
     ltdelay_gallbladder_emptying_early <- log(8.14); label("Early gallbladder emptying time Tgb1; after dose (h)")            # Table 2: Tgb1 = 8.14 h (RSE 0.3%)
     ltdelay_gallbladder_emptying_late <- log(12.2); label("Late gallbladder emptying time Tgb2; after dose (h)")             # Table 2: Tgb2 = 12.2 h (RSE 0.5%)
@@ -111,7 +111,7 @@ Huh_2021_sorafenib <- function() {
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl + iov_cl)
     vc <- exp(lvc + etalvc)
-    kbm <- exp(lkbm)
+    k_central_gallbladder <- exp(lk_central_gallbladder)
     kehc <- exp(lkehc)
     tdelay_gallbladder_emptying_early <- exp(ltdelay_gallbladder_emptying_early)
     tdelay_gallbladder_emptying_late <- exp(ltdelay_gallbladder_emptying_late)
@@ -136,8 +136,8 @@ Huh_2021_sorafenib <- function() {
     # f(depot) <- 0 suppresses the ordinary bolus so the transit input is the
     # only dose pathway; transit() carries the bioavailability itself.
     d/dt(depot) <- transit(ntr, mtt, fdepot) - ka * depot + ehc * kehc * gallbladder
-    d/dt(central) <- ka * depot - (1 - f_central_gallbladder) * kel * central - f_central_gallbladder * kbm * central
-    d/dt(gallbladder) <- f_central_gallbladder * kbm * central - ehc * kehc * gallbladder
+    d/dt(central) <- ka * depot - (1 - f_central_gallbladder) * kel * central - f_central_gallbladder * k_central_gallbladder * central
+    d/dt(gallbladder) <- f_central_gallbladder * k_central_gallbladder * central - ehc * kehc * gallbladder
     f(depot) <- 0
 
     # Dose in mg and volume in L give mg/L; x 1000 for ng/mL.

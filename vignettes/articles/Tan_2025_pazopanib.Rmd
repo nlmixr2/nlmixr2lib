@@ -84,11 +84,11 @@ structures and the final values.
 | Tumor: `dSLD/dt = p * SLD - kkill * exp(-res * t) * SLD` | n/a | Fig. 2, Eqs. 7-8; supplement tumor control streams `$DES` |
 | `tumor_size(0) = TUM_SLD` | n/a | Methods; control stream `A_0(3) = BASE` |
 | `kkill` = 0 in the resistant class | n/a | Fig. 2 legend; control stream `IF(MIXNUM.EQ.2) KD = THETA(2)` (0 FIX) |
-| mRCC `lp`, `lkkill`, `lkdecay_drug_effect` | log(0.0005), log(0.004), log(0.008) 1/day | Table 4 mRCC column |
-| mRCC `etalp`, `etalkkill` | 1.30^2, 0.54^2 | Table 4 'IIV_KG' 130%, 'IIV_KD' 54% (control stream `$OMEGA` 1.69, 0.29) |
+| mRCC `lkgrow`, `lkkill`, `lkdecay_drug_effect` | log(0.0005), log(0.004), log(0.008) 1/day | Table 4 mRCC column |
+| mRCC `etalkgrow`, `etalkkill` | 1.30^2, 0.54^2 | Table 4 'IIV_KG' 130%, 'IIV_KD' 54% (control stream `$OMEGA` 1.69, 0.29) |
 | mRCC `propSd`, `addSd` | 0.138, 1.24 mm | Table 4 residual-error rows |
 | mRCC resistant fraction | 0.27 | Table 4 'Subpopulation of primary resistance'; control stream `P(1) = THETA(7)` = 0.73 |
-| STS `lp`, `lkkill`, `lkdecay_drug_effect` | log(0.0086), log(0.008), log(0.0003) 1/day | Table 4 STS column |
+| STS `lkgrow`, `lkkill`, `lkdecay_drug_effect` | log(0.0086), log(0.008), log(0.0003) 1/day | Table 4 STS column |
 | STS `etalkkill` | 0.017 | Table 4 'IIV_KD' 13%; control stream `$OMEGA` 0.017 (IIV on KG 0 FIX) |
 | STS `propSd`, `addSd` | 0.166, 8.1 mm | Table 4 residual-error rows |
 | STS resistant fraction | 0.134 | Table 4; control stream `P(1)` = 0.866 |
@@ -356,8 +356,8 @@ mod_sts <- readModelDb("Tan_2025_pazopanib_tumor_sts")
 tumor_check_events <- expand.grid(id = 1:2, time = seq(0, 360, by = 30)) |>
   mutate(evid = 0L, cmt = "tumor_size", TUM_SLD = 80, MIX_PRIM_RESIST = id - 1L) |>
   arrange(id, time)
-closed_pct <- function(time, p, kkill, kdecay_drug_effect, resist) {
-  100 * (exp(p * time - (1 - resist) * kkill / kdecay_drug_effect * (1 - exp(-kdecay_drug_effect * time))) - 1)
+closed_pct <- function(time, kgrow, kkill, kdecay_drug_effect, resist) {
+  100 * (exp(kgrow * time - (1 - resist) * kkill / kdecay_drug_effect * (1 - exp(-kdecay_drug_effect * time))) - 1)
 }
 tumor_check <- bind_rows(
   rxode2::rxSolve(rxode2::zeroRe(mod_mrcc), events = tumor_check_events, keep = "MIX_PRIM_RESIST") |>

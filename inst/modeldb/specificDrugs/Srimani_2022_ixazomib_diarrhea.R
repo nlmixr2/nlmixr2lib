@@ -31,7 +31,8 @@ Srimani_2022_ixazomib_diarrhea <- function() {
     "ldlogit_grade_ge2_prev3",
     "ldlogit_grade_ge3_prev3",
     "lk_time_g10",
-    "slp_aucwk_g0"
+    "slp_aucwk_g0",
+    "logit_grade_ge1_prev0"
   )
 
   compartmentData <- list(
@@ -96,7 +97,7 @@ Srimani_2022_ixazomib_diarrhea <- function() {
     # are log-decrements, so logit(>= 2) = b<i>1 - exp(b<i>2) and
     # logit(>= 3) = logit(>= 2) - exp(b<i>3) (Equation 14). With no drug,
     # time or covariate terms these reproduce Supplementary Equation S3.
-    b01 <- -5.28; label("Logit of moving from diarrhea grade 0 to grade >= 1 (unitless)") # Table 3 B01 = -5.28
+    logit_grade_ge1_prev0 <- -5.28; label("Logit of moving from diarrhea grade 0 to grade >= 1 (unitless)") # Table 3 B01 = -5.28
     ldlogit_grade_ge2_prev0 <- 0.211; label("Log decrement from the grade >= 1 to the grade >= 2 logit, from grade 0 (unitless)") # Table 3 B02 = 0.211
     ldlogit_grade_ge3_prev0 <- 0.657; label("Log decrement from the grade >= 2 to the grade >= 3 logit, from grade 0 (unitless)") # Table 3 B03 = 0.657
     logit_grade_ge1_prev1 <- 0.677; label("Logit of moving from diarrhea grade 1 to grade >= 1 (unitless)") # Table 3 B11 = 0.677
@@ -122,7 +123,7 @@ Srimani_2022_ixazomib_diarrhea <- function() {
 
     # Random intercepts on b<i>1, diagonal; Table 3 prints the variance
     # (sqrt(1.86) = 1.364 -> 136%CV).
-    etab01 ~ 1.86 # Table 3 eta0 = 1.86 (136%CV)
+    etalogit_grade_ge1_prev0 ~ 1.86 # Table 3 eta0 = 1.86 (136%CV)
     etalogit_grade_ge1_prev1 ~ 3.72 # Table 3 eta1 = 3.72 (193%CV)
     etalogit_grade_ge1_prev2 ~ 3.24 # Table 3 eta2 = 3.24 (180%CV)
     etalogit_grade_ge1_prev3 ~ 2.74 # Table 3 eta3 = 2.74 (165%CV)
@@ -170,7 +171,7 @@ Srimani_2022_ixazomib_diarrhea <- function() {
     week1_g01 <- cov_week1_g01 * (t <= 168)
 
     # Cumulative logits by current grade (Equation 14)
-    lg0 <- b01 + etab01 + slp_aucwk_g0 * aucwk
+    lg0 <- logit_grade_ge1_prev0 + etalogit_grade_ge1_prev0 + slp_aucwk_g0 * aucwk
     lg0_ge1 <- lg0 + week1_g01
     lg0_ge2 <- lg0 - exp(ldlogit_grade_ge2_prev0)
     lg0_ge3 <- lg0_ge2 - exp(ldlogit_grade_ge3_prev0)

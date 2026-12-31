@@ -27,7 +27,13 @@ Bloomingdale_2021_mab_brain_mpbpk_rat <- function() {
   units <- list(time = "h", dosing = "nmol", concentration = "nmol/L")
   dosing <- "central"
 
-  paper_specific_parameters <- c("f_bbb", "lkclup_b", "lkclup_t")
+  paper_specific_parameters <- c(
+    "f_bbb",
+    "lkclup_b",
+    "lkclup_t",
+    "f_recycled_vascular_tissue",
+    "f_recycled_vascular_brain"
+  )
 
   compartmentData <- list(
     central = list(analyte = "mAb", units = "nmol", specimen = "plasma", verified = TRUE),
@@ -81,8 +87,8 @@ Bloomingdale_2021_mab_brain_mpbpk_rat <- function() {
     # Drug and FcRn kinetics (Table 1 Rat column; MOESM1 parameters_rat_mPBPKv2.m)
     lfcrn      <- fixed(log(4.982e-5)); label("Endosomal free-FcRn baseline concentration FcRn (mol/L)")         # MOESM1 p.FcRn_Conc = 0.4982e-4 (Table 1: 4.98e-5)
     lkdeg      <- fixed(log(26.6));     label("Endosomal degradation rate of FcRn-unbound mAb kdeg (1/h)")         # Table 1 & MOESM1 p.Kdeg_IgG = 26.6
-    fr_tissue  <- fixed(0.715);         label("Fraction of FcRn-bound mAb recycled to tissue vasculature FR (fraction)") # Table 1 & MOESM1 p.FR = 0.715
-    fr_brain   <- fixed(0.715);         label("Fraction of FcRn-bound mAb recycled to brain vasculature FRB (fraction)") # Table 1 & MOESM1 p.BR_FR = 0.715
+    f_recycled_vascular_tissue  <- fixed(0.715);         label("Fraction of FcRn-bound mAb recycled to tissue vasculature FR (fraction)") # Table 1 & MOESM1 p.FR = 0.715
+    f_recycled_vascular_brain   <- fixed(0.715);         label("Fraction of FcRn-bound mAb recycled to brain vasculature FRB (fraction)") # Table 1 & MOESM1 p.BR_FR = 0.715
     lkon_fcrn  <- fixed(log(8.00e8));   label("FcRn-mAb association rate constant konFcRn (1/(M*h))")              # Table 1 & MOESM1 p.FcRn_Kon = 8.00e8
     lkoff_fcrn <- fixed(log(144));      label("FcRn-mAb dissociation rate constant koffFcRn (1/h)")                # Table 1 & MOESM1 p.FcRn_Koff = 144
 
@@ -175,7 +181,7 @@ Bloomingdale_2021_mab_brain_mpbpk_rat <- function() {
       (q_tissue - lt) * c_tissue_vasc -
       (1 - reflection_vascular_tissue) * lt * c_tissue_vasc -
       clup_t * c_tissue_vasc +
-      clup_t * fr_tissue * c_tissue_endosome_bound
+      clup_t * f_recycled_vascular_tissue * c_tissue_endosome_bound
 
     # 3. Tissue endosomal (unbound mAb)
     d/dt(tissue_endosome_unbound) <- clup_t * (c_tissue_vasc + c_tissue_isf) -
@@ -189,7 +195,7 @@ Bloomingdale_2021_mab_brain_mpbpk_rat <- function() {
     # 5. Tissue interstitial
     d/dt(tissue_isf) <- (1 - reflection_vascular_tissue) * lt * c_tissue_vasc -
       (1 - reflection_lymph_tissue) * lt * c_tissue_isf +
-      clup_t * (1 - fr_tissue) * c_tissue_endosome_bound -
+      clup_t * (1 - f_recycled_vascular_tissue) * c_tissue_endosome_bound -
       clup_t * c_tissue_isf
 
     # 6. Brain vascular
@@ -198,8 +204,8 @@ Bloomingdale_2021_mab_brain_mpbpk_rat <- function() {
       (1 - reflection_vascular_bbb) * q_brain_extracellular * c_brain_vasc -
       (1 - reflection_vascular_bcsfb) * q_brain_csf * c_brain_vasc -
       clup_b * c_brain_vasc +
-      clup_bbb * fr_brain * c_bbb_endosome_bound +
-      clup_bcsfb * fr_brain * c_bcsfb_endosome_bound
+      clup_bbb * f_recycled_vascular_brain * c_bbb_endosome_bound +
+      clup_bcsfb * f_recycled_vascular_brain * c_bcsfb_endosome_bound
 
     # 7. BBB endosomal (unbound mAb)
     d/dt(bbb_endosome_unbound) <- clup_bbb * (c_brain_vasc + c_brain_isf) -
@@ -213,7 +219,7 @@ Bloomingdale_2021_mab_brain_mpbpk_rat <- function() {
     # 9. Brain interstitial fluid (ISF)
     d/dt(brain_isf) <- (1 - reflection_vascular_bbb) * q_brain_extracellular * c_brain_vasc -
       (1 - reflection_glymphatic_brain_isf) * q_brain_extracellular * c_brain_isf +
-      clup_bbb * (1 - fr_brain) * c_bbb_endosome_bound -
+      clup_bbb * (1 - f_recycled_vascular_brain) * c_bbb_endosome_bound -
       clup_bbb * c_brain_isf -
       q_brain_extracellular * c_brain_isf +
       q_brain_extracellular * c_csf
@@ -230,7 +236,7 @@ Bloomingdale_2021_mab_brain_mpbpk_rat <- function() {
     # 12. Brain CSF
     d/dt(csf) <- (1 - reflection_vascular_bcsfb) * q_brain_csf * c_brain_vasc -
       clup_bcsfb * c_csf +
-      clup_bcsfb * (1 - fr_brain) * c_bcsfb_endosome_bound +
+      clup_bcsfb * (1 - f_recycled_vascular_brain) * c_bcsfb_endosome_bound +
       q_brain_extracellular * c_brain_isf -
       (1 - reflection_glymphatic_csf) * q_brain_csf * c_csf -
       q_brain_extracellular * c_csf

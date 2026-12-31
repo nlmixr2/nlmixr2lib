@@ -150,9 +150,9 @@ Gibiansky_2021_rituximab <- function() {
     # and Supplementary Table S5 $ERROR). Log-scale SD
     # W = sdL - (sdL - sdH) * C / (sd50 + C), multiplied by the study factors
     # and by exp(etaRUV); sigma^2 is fixed to 1 in NONMEM, so W is the SD.
-    sdl <- 0.81; label("Log-scale residual SD at low concentrations (unitless)") # Table 3 theta9 sigma_L = 0.81
-    sdh <- 0.134; label("Log-scale residual SD at high concentrations (unitless)") # Table 3 theta10 sigma_H = 0.134
-    sd50 <- 6.35; label("Concentration at which the residual SD is (sdL + sdH)/2 (ug/mL)") # Table 3 theta11 sigma_50 = 6.35 ug/mL
+    sd_resid_low <- 0.81; label("Log-scale residual SD at low concentrations (unitless)") # Table 3 theta9 sigma_L = 0.81
+    sd_resid_high <- 0.134; label("Log-scale residual SD at high concentrations (unitless)") # Table 3 theta10 sigma_H = 0.134
+    conc_sd_resid_50 <- 6.35; label("Concentration at which the residual SD is (sdL + sdH)/2 (ug/mL)") # Table 3 theta11 sigma_50 = 6.35 ug/mL
     cov_study_reach_ruv <- 1.42; label("Multiplicative factor on the residual SD for the REACH study (unitless)") # Table 3 theta12 sigma_17072 = 1.42
     cov_study_sawyer1_ruv <- 0.568; label("Multiplicative factor on the residual SD for SAWYER part 1 (unitless)") # Table 3 theta13 sigma_CohA = 0.568
 
@@ -206,7 +206,7 @@ Gibiansky_2021_rituximab <- function() {
     Cc <- central / vc
 
     # Log-scale residual error: Y = log(IPRED) + W * EPS with EPS ~ N(0, 1).
-    w <- (sdl - (sdl - sdh) * Cc / (sd50 + Cc)) *
+    w <- (sd_resid_low - (sd_resid_low - sd_resid_high) * Cc / (conc_sd_resid_50 + Cc)) *
       cov_study_reach_ruv^STUDY_REACH * cov_study_sawyer1_ruv^STUDY_SAWYER_PART1 * exp(etaRUV)
     Cc ~ lnorm(w)
   })

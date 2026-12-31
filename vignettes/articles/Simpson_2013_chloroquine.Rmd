@@ -41,7 +41,7 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 
 | nlmixr2 parameter        | Value (typical) | Source location |
 |--------------------------|-----------------|-----------------|
-| `e0` (fixed)             | 0.01            | Table 3 footnote `#E0 fixed to 0.01` |
+| `emin` (fixed)             | 0.01            | Table 3 footnote `#E0 fixed to 0.01` |
 | `emax` (fixed)           | 0.98            | Table 3 footnote `#Emax fixed to 0.98` |
 | `lec50` (EC50 242 nM)    | log(242)        | Table 3, Chloroquine Genotype 1 (WT reference) row, Estimated value (nM): 242 (95% CI 223, 260) |
 | `lhill` (gamma 4.14)    | log(4.14)       | Table 1, NLME row chloroquine, slope estimate 4.14 (95% reference range 1.85-9.25) |

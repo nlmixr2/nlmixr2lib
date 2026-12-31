@@ -57,7 +57,7 @@ Chou_2021_pfos_rat_lactational_pbpk <- function() {
     "auc_plasma",
     "auc_plasma_pup"
   )
-  paper_specific_parameters <- c("lk_ptc_plasma", "lkunabs", "lpmilk_m", "lkmilk0", "lkdif_pup")
+  paper_specific_parameters <- c("lk_ptc_plasma", "lkunabs", "lpmilk_m", "lkmilk0", "lkdif_pup", "lk_stomach_liver")
 
   compartmentData <- list(
     stomach = list(analyte = "PFOS", units = "mg", specimen = "administration site", verified = TRUE),
@@ -142,7 +142,7 @@ Chou_2021_pfos_rat_lactational_pbpk <- function() {
     # ---------------------------------------------------------------------
     lfu <- fixed(log(0.00373148)); label("Free fraction of PFOS in dam plasma (unitless)")  # LFit_R calibrated 'Free' = 0.00373148 (Table 2 rat lactating 0.0037)
 
-    lk0     <- fixed(log(1.000));   label("Stomach absorption rate constant K0C (1/h/kg^-0.25)")           # RMod LRatPBPK 'K0C' = 1
+    lk_stomach_liver     <- fixed(log(1.000));   label("Stomach absorption rate constant K0C (1/h/kg^-0.25)")           # RMod LRatPBPK 'K0C' = 1
     lka   <- fixed(log(2.12));    label("Small-intestine absorption rate constant KabsC (1/h/kg^-0.25)") # RMod LRatPBPK 'KabsC' = 2.12
     lkunabs <- fixed(log(7.05e-5)); label("Unabsorbed-to-faeces rate constant KunabsC (1/h/kg^-0.25)")     # RMod LRatPBPK 'KunabsC' = 7.05e-5
     lkst     <- fixed(log(1.4));     label("Gastric emptying rate constant GEC (1/h/kg^0.25)")              # RMod LRatPBPK 'GEC' = 1.4
@@ -188,7 +188,7 @@ Chou_2021_pfos_rat_lactational_pbpk <- function() {
     # 0. Back-transforms
     # =====================================================================
     fu       <- exp(lfu)
-    K0C      <- exp(lk0)
+    K0C      <- exp(lk_stomach_liver)
     KabsC    <- exp(lka)
     KunabsC  <- exp(lkunabs)
     GEC      <- exp(lkst)

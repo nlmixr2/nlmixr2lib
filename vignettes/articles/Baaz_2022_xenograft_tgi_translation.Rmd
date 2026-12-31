@@ -318,23 +318,23 @@ par_crc <- ini_values(mod_crc)
 par_cm <- ini_values(mod_cm)
 
 # Probability that dSLD <= thr given eta(aBini) = eb
-cond_prob <- function(eb, thr, tt, lp, om_p, kfix, lkb, cb, sa, sb) {
+cond_prob <- function(eb, thr, tt, lkgrow, om_p, kfix, lkb, cb, sa, sb) {
   kb <- if (cb > 0) exp(lkb + eb) * cb else 0
   rhs <- (log(1 + thr) / tt + sb * (kfix + kb)) / sa
-  ifelse(rhs <= 0, 0, pnorm((log(pmax(rhs, 1e-300)) - lp) / sqrt(om_p)))
+  ifelse(rhs <= 0, 0, pnorm((log(pmax(rhs, 1e-300)) - lkgrow) / sqrt(om_p)))
 }
-integrand <- function(eb, thr, tt, lp, om_p, kfix, lkb, cb, sa, sb, om_b) {
-  cond_prob(eb, thr, tt, lp, om_p, kfix, lkb, cb, sa, sb) * dnorm(eb, 0, sqrt(om_b))
+integrand <- function(eb, thr, tt, lkgrow, om_p, kfix, lkb, cb, sa, sb, om_b) {
+  cond_prob(eb, thr, tt, lkgrow, om_p, kfix, lkb, cb, sa, sb) * dnorm(eb, 0, sqrt(om_b))
 }
-prob_le <- function(thr, tt, lp, om_p, kfix, lkb = 0, om_b = 0, cb = 0, sa = 1, sb = 1) {
+prob_le <- function(thr, tt, lkgrow, om_p, kfix, lkb = 0, om_b = 0, cb = 0, sa = 1, sb = 1) {
   if (cb > 0 && om_b > 0) {
     integrate(
       integrand, -Inf, Inf,
-      thr = thr, tt = tt, lp = lp, om_p = om_p, kfix = kfix, lkb = lkb, cb = cb,
+      thr = thr, tt = tt, lkgrow = lkgrow, om_p = om_p, kfix = kfix, lkb = lkb, cb = cb,
       sa = sa, sb = sb, om_b = om_b
     )$value
   } else {
-    cond_prob(0, thr, tt, lp, om_p, kfix, lkb, cb, sa, sb)
+    cond_prob(0, thr, tt, lkgrow, om_p, kfix, lkb, cb, sa, sb)
   }
 }
 # CR/PR and CR/PR+SD (dSLD < 20%) for one clinical arm
@@ -344,14 +344,14 @@ recist <- function(model, tt, cet = 0, enc = 0, rib = 0, bini = 0, sa = 1, sb = 
     om <- par_crc$omega
     kfix <- exp(th[["lkdrug_cetuximab"]]) * cet +
       (sc / sb) * exp(th[["lkdrug_cetuximab_encorafenib"]]) * cet * enc
-    args <- list(tt = tt, lp = th[["lp"]], om_p = om[["etalp"]], kfix = kfix, sa = sa, sb = sb)
+    args <- list(tt = tt, lkgrow = th[["lkgrow"]], om_p = om[["etalkgrow"]], kfix = kfix, sa = sa, sb = sb)
   } else {
     th <- par_cm$theta
     om <- par_cm$omega
     # Clinical CM arms are BRAF-mutant whenever encorafenib is given
     kfix <- exp(th[["lkdrug_encorafenib"]]) * enc + exp(th[["lkdrug_ribociclib"]]) * rib
     args <- list(
-      tt = tt, lp = th[["lp"]], om_p = om[["etalp"]], kfix = kfix,
+      tt = tt, lkgrow = th[["lkgrow"]], om_p = om[["etalkgrow"]], kfix = kfix,
       lkb = th[["lkdrug_binimetinib"]], om_b = om[["etalkdrug_binimetinib"]],
       cb = bini, sa = sa, sb = sb
     )

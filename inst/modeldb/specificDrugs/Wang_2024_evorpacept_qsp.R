@@ -63,7 +63,8 @@ Wang_2024_evorpacept_qsp <- function() {
     "k_m1p1_tcr_nonsignal",
     "unit_cell",
     "unit_day",
-    "n_generations_tcr"
+    "n_generations_tcr",
+    "kexternalization_mhc"
   )
 
   population <- list(
@@ -168,8 +169,8 @@ Wang_2024_evorpacept_qsp <- function() {
     apc0_t <- fixed(6.642156268695386e-07); label("Steady state density of CD103+ APCs in the tumor, calculated to fit basal APC equ... (nmol/L)")  # Table S2 (APC0_T = 400000 cell/milliliter)
     apc0_ln <- fixed(1.9926468806086156e-06); label("Steady state density of all APC subtypes in the LN (Catron 2004, PMID: 15357945)-... (nmol/L)")  # Table S2 (APC0_LN = 1200000 cell/milliliter)
     n_sites_apc <- fixed(10.0); label("Maxium number of T Cells an APC can interact with (De Boer and Perelson 1995, PMI... (unitless)")  # Table S2 (n_sites_APC = 10 dimensionless)
-    kin <- fixed(14.4); label("Rate of MHC internalization (Chen 2014, PMID: 25184733) (1/day)")  # Table S2 (kin = 14.4 1/day)
-    kout <- fixed(28.8); label("Rate of MHC externalization (Chen 2014, PMID: 25184733) (1/day)")  # Table S2 (kout = 28.8 1/day)
+    kint_mhc <- fixed(14.4); label("Rate of MHC internalization (Chen 2014, PMID: 25184733) (1/day)")  # Table S2 (kin = 14.4 1/day)
+    kexternalization_mhc <- fixed(28.8); label("Rate of MHC externalization (Chen 2014, PMID: 25184733) (1/day)")  # Table S2 (kout = 28.8 1/day)
     k_p0_up <- fixed(8671882694400000.0); label("Rate of antigen uptake by APCs (Chen 2014, PMID: 25184733) (1/day/nmol)")  # Table S2 (k_P0_up = 14.4 1/day/cell)
     k_xp0_deg <- fixed(2.0); label("Rate of extracellular antigen degradation (Palsson 2013, PMID: 24074340) (1/day)")  # Table S2 (k_xP0_deg = 2 1/day)
     k_antigen0_deg <- fixed(17.28); label("Rate of endosomal antigen degradation (Chen 2014, PMID: 25184733) (1/day)")  # Table S2 (k_P0_deg = 17.28 1/day)
@@ -702,7 +703,7 @@ Wang_2024_evorpacept_qsp <- function() {
     v63 <- k_apc_mig*x_V_T_mAPC   # R63 APC migration to the lymph node
     v64 <- k_mapc_death*x_V_T_mAPC   # R64 mAPC death in the tumour
     v65 <- k_mapc_death*x_V_LN_mAPC   # R65 mAPC death in the lymph node
-    v66 <- kout*x_A_e_M1*m_A_e-kin*x_A_s_M1*m_A_s   # R66 MHC translocation
+    v66 <- kexternalization_mhc*x_A_e_M1*m_A_e-kint_mhc*x_A_s_M1*m_A_s   # R66 MHC translocation
     v67 <- n_t0_clones*(p0_c1*(a_k_C1_death+k_C1_therapy)*x_V_T_C1+p0_c1*k_c_t1*x_V_T_C1*x_V_T_T1/(k_t_c*x_V_T_C1+x_V_T_T1+a_cell)*x_V_T_T1/(x_V_T_T1+k_t_treg*Tregs_+a_cell)*(1-H_TGFb_Teff)*(1-H_PD1_C1)*(1-H_MDSC))   # R67 Antigen deposition from dying cancer cells
     v68 <- k_xp0_deg*x_V_T_P0*vol_V_T   # R68 Free antigen degradation
     v69 <- k_p0_up*x_V_T_APC*x_V_T_P0*vol_V_T   # R69 Antigen uptake by mature antigen presenting cells
@@ -712,7 +713,7 @@ Wang_2024_evorpacept_qsp <- function() {
     v73 <- k_p0_on*x_V_e_p0*x_A_e_M1*m_A_e   # R73 Antigen-MHC binding in endosome
     v74 <- k_p0_d1*k_p0_on*x_A_e_M1p0*m_A_e   # R74 Antigen-MHC unbinding in endosome
     v75 <- k_p0_d1*k_p0_on*x_A_s_M1p0*m_A_s   # R75 Antigen-MHC unbinding on APC surface
-    v76 <- kout*x_A_e_M1p0*m_A_e   # R76 Antigen-MHC translocation
+    v76 <- kexternalization_mhc*x_A_e_M1p0*m_A_e   # R76 Antigen-MHC translocation
     v77 <- n_t1_clones*(p1_c1*(a_k_C1_death+k_C1_therapy)*x_V_T_C1+p1_c1*k_c_t1*x_V_T_C1*x_V_T_T1/(k_t_c*x_V_T_C1+x_V_T_T1+a_cell)*x_V_T_T1/(x_V_T_T1+k_t_treg*Tregs_+a_cell)*(1-H_TGFb_Teff)*(1-H_PD1_C1)*(1-H_MDSC))   # R77 Antigen deposition from dying cancer cells
     v78 <- k_xp1_deg*x_V_T_P1*vol_V_T   # R78 Free antigen degradation
     v79 <- k_p1_up*x_V_T_APC*x_V_T_P1*vol_V_T   # R79 Antigen uptake by mature antigen presenting cells
@@ -722,7 +723,7 @@ Wang_2024_evorpacept_qsp <- function() {
     v83 <- k_p1_on*x_V_e_p1*x_A_e_M1*m_A_e   # R83 Antigen-MHC binding in endosome
     v84 <- k_p1_d1*k_p1_on*x_A_e_M1p1*m_A_e   # R84 Antigen-MHC unbinding in endosome
     v85 <- k_p1_d1*k_p1_on*x_A_s_M1p1*m_A_s   # R85 Antigen-MHC unbinding on APC surface
-    v86 <- kout*x_A_e_M1p1*m_A_e   # R86 Antigen-MHC translocation
+    v86 <- kexternalization_mhc*x_A_e_M1p1*m_A_e   # R86 Antigen-MHC translocation
     v87 <- q_P_aPD1*(x_V_C_aPD1/f_volume_available_c_apd1-x_V_P_aPD1/f_volume_available_p_apd1)   # R87 aPD1 diffusive transport to peripheral compartment
     v88 <- q_T_aPD1*(x_V_C_aPD1/f_volume_available_c_apd1-x_V_T_aPD1/f_volume_available_t_apd1)   # R88 aPD1 diffusive transport to tumor compartment
     v89 <- q_lymph_node_apd1*(x_V_C_aPD1/f_volume_available_c_apd1-x_V_LN_aPD1/f_volume_available_ln_apd1)   # R89 aPD1 diffusive transport to lymph node compartment

@@ -65,9 +65,9 @@ re-estimating it.
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `lra_dose1` = log(1/ALPHA) | ALPHA 1.68 h | van Eijk Table 1, ALPHA 1st daily dose |
-| `lra_dose2` = log(1/ALPHA) | ALPHA 1.97 h | Table 1, ALPHA 2nd daily dose |
-| `lgam1_sol` / `lgam1_asd` | BETA 2.53 / 3.57 | Table 1, BETA drinking solution / tablet+capsule |
+| `lrate_weibull_dose1` = log(1/ALPHA) | ALPHA 1.68 h | van Eijk Table 1, ALPHA 1st daily dose |
+| `lrate_weibull_dose2` = log(1/ALPHA) | ALPHA 1.97 h | Table 1, ALPHA 2nd daily dose |
+| `lshape_weibull_sol` / `lshape_weibull_asd` | BETA 2.53 / 3.57 | Table 1, BETA drinking solution / tablet+capsule |
 | `lfdepot` | 1 (fixed) | Table 1, rF drinking solution 1 FIX |
 | `cov_form_tablet_fdepot` / `cov_form_capsule_fdepot` | 0.97 / 0.46 | Table 1, rF tablet / rF capsule |
 | `cov_dose2_fdepot` | 0.59 | Table 1, rF 2nd/1st |

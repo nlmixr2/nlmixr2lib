@@ -255,7 +255,7 @@ Beaulieu_2024_tixagevimab_cilgavimab <- function() {
     # =========================================================================
     lreproduction_basic <- log(4.51)
     label("Within-host basic reproductive number R0 (unitless)") # Table S1: R0 = 4.51 (RSE 21%); Results p. 2890: 4.51 (95% CI 2.69-6.33)
-    lp <- log(2.86e7)
+    lprod_virus <- log(2.86e7)
     label("Viral production rate per productively infected cell p (1/day)") # Table S1: p = 2.86 x 10^7 virus cells^-1 day^-1 (RSE 47%)
     lkdeath_infected <- log(2.37)
     label("Loss rate of productively infected cells delta (1/day)") # Table S1: delta = 2.37 day^-1 (RSE 53%)
@@ -316,7 +316,7 @@ Beaulieu_2024_tixagevimab_cilgavimab <- function() {
         etald_evusheld
     )
     R0 <- exp(lreproduction_basic + etalreproduction_basic)
-    p <- exp(lp)
+    prod_virus <- exp(lprod_virus)
     kdeath_infected <- exp(lkdeath_infected)
     k_target_refractory <- exp(lk_target_refractory)
     k_refractory_target <- exp(lk_refractory_target)
@@ -331,7 +331,7 @@ Beaulieu_2024_tixagevimab_cilgavimab <- function() {
     # beta*c*delta/(p*T0*mu), a typographical inversion of the standard Baccam/Guedj
     # dimensionless reproductive ratio; beta = R0 * c * delta / (p * T0 * mu) is
     # required for dimensional consistency and reproduces Figures 5-7.
-    beta <- R0 * kel_virus * kdeath_infected / (p * target0 * f_virus_infectious)
+    beta <- R0 * kel_virus * kdeath_infected / (prod_virus * target0 * f_virus_infectious)
 
     # 3. Serum neutralization activity ED50(t) -- Equation 1
     ed50 <- ed50_max * exp(-exp(-k_gompertz * (t - tinflection_ed50))) + d_evusheld * ON_TREATMENT
@@ -341,8 +341,8 @@ Beaulieu_2024_tixagevimab_cilgavimab <- function() {
     d/dt(refractory) <- k_target_refractory * infected * target - k_refractory_target * refractory
     d/dt(eclipse) <- beta * virus * target - ktr_eclipse * eclipse
     d/dt(infected) <- ktr_eclipse * eclipse - kdeath_infected * infected
-    d/dt(virus) <- p * f_virus_infectious * infected - kon * ed50 * virus + koff * complex - kel_virus * virus
-    d/dt(virus_ni) <- p * (1 - f_virus_infectious) * infected - kon * ed50 * virus_ni + koff * complex_ni - kel_virus * virus_ni
+    d/dt(virus) <- prod_virus * f_virus_infectious * infected - kon * ed50 * virus + koff * complex - kel_virus * virus
+    d/dt(virus_ni) <- prod_virus * (1 - f_virus_infectious) * infected - kon * ed50 * virus_ni + koff * complex_ni - kel_virus * virus_ni
     d/dt(complex) <- kon * ed50 * virus - koff * complex - kel_complex * complex
     d/dt(complex_ni) <- kon * ed50 * virus_ni - koff * complex_ni - kel_complex * complex_ni
 

@@ -40,5 +40,9 @@ former_names:
   now: led50
   models: 3
   step: short-names
+- name: lea50
+  now: led50
+  models: 2
+  step: short-stems
 gloss: canonical log-transformed half-maximal DOSE
 section: Paper-named mechanistic parameters

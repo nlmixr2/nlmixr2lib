@@ -68,5 +68,17 @@ former_names:
   now: lic50_engagement_grp
   models: 2
   step: short-names
+- name: ldr50
+  now: lic50_downregulation
+  models: 1
+  step: short-stems
+- name: lki50
+  now: lic50_pcsk9
+  models: 1
+  step: short-stems
+- name: lki50_apoc3
+  now: lic50_apoc3
+  models: 1
+  step: short-stems
 gloss: canonical log-transformed half-maximal inhibitory concentration
 section: Paper-named mechanistic parameters

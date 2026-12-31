@@ -52,7 +52,7 @@ Mi_2024_aditoprim_pbpk <- function() {
   # way.
   paper_specific_compartments <- c("metabolized")
   paper_specific_parameters <- c(
-    "lfb",
+    "lf_plasma_bound",
     "lk_depot2_depot"
   )
 
@@ -184,7 +184,7 @@ Mi_2024_aditoprim_pbpk <- function() {
     # total arterial concentration -- so it rescales the free plasma
     # output (and hence the PD driver and fAUC/MIC) only.
     # ---------------------------------------------------------------
-    lfb <- log(0.82)
+    lf_plasma_bound <- log(0.82)
     label("Fraction of aditoprim bound to plasma protein PB (unitless)")                # Mi 2024 Table 2 (PB = 0.82, Model fitting); Suppl 3.1 has the pre-optimisation `PB=0.87`, `CAfree = CA*(1-PB)`
 
     # ---------------------------------------------------------------
@@ -237,7 +237,7 @@ Mi_2024_aditoprim_pbpk <- function() {
     # Mi 2024 Table 3 (PF, Lognormal, CV 0.40)
     etalcl_renal ~ fixed(0.1484200)
     # Mi 2024 Table 3 (KurineC, Lognormal, CV 0.40)
-    etalfb ~ fixed(0.1484200)
+    etalf_plasma_bound ~ fixed(0.1484200)
     # Mi 2024 Table 3 (PB, Lognormal, CV 0.40)
     etalfrac ~ fixed(0.00995033)
     # Mi 2024 Table 3 (Frac, Lognormal, CV 0.10): log(1 + 0.10^2) = 0.00995033
@@ -317,7 +317,7 @@ Mi_2024_aditoprim_pbpk <- function() {
     # support -- this matters most for Frac and PB, which are fractions
     # and whose Table 3 upper bounds are truncated at 1.00 and 0.99.
     frac <- min(max(exp(lfrac + etalfrac), 0.75), 1)          # Mi 2024 Table 3 (Frac bounds 0.75, 1.00)
-    pb <- min(max(exp(lfb + etalfb), 0.36), 0.99)             # Mi 2024 Table 3 (PB bounds 0.36, 0.99)
+    pb <- min(max(exp(lf_plasma_bound + etalf_plasma_bound), 0.36), 0.99)             # Mi 2024 Table 3 (PB bounds 0.36, 0.99)
     fu <- 1 - pb                                              # Suppl 3.1 `CAfree = CA*(1-PB)`
 
     pc_liver <- min(max(exp(lpc_liver + etalpc_liver), 2.29), 10.37)      # Mi 2024 Table 3 (PL bounds)

@@ -106,7 +106,7 @@ ElMessaoudi_2024_bulevirtide <- function() {
     label("Pre-treatment HDV RNA V0; source 5.93 log10 IU/mL (IU/mL)") # Table 2: V0 = 5.93 log IU/ml (RSE 1.90%), estimated on the log10 scale
     lkel_virus <- fixed(log(0.24))
     label("Clearance rate of free HDV virions c (1/day)") # Methods: c fixed to 0.24 day-1
-    lp <- fixed(log(10))
+    lprod_virus <- fixed(log(10))
     label("HDV RNA production rate per infected cell p (IU/cell/day)") # Methods: p fixed to 10 RNA cell-1 day-1
 
     # ALT dynamics (Table 2)
@@ -155,7 +155,7 @@ ElMessaoudi_2024_bulevirtide <- function() {
     kdeath_infected <- exp(lkdeath_infected + etalkdeath_infected)
     v0 <- exp(lrbase + etalrbase)
     kel_virus <- exp(lkel_virus)
-    p <- exp(lp)
+    prod_virus <- exp(lprod_virus)
 
     # Logit-normal drug effectiveness, active only while on treatment
     efficacy_blv <- expit(logitefficacy_blv + etalogitefficacy_blv)
@@ -166,11 +166,11 @@ ElMessaoudi_2024_bulevirtide <- function() {
     # Target cells are held at their steady state T0 = c * delta / (beta * p),
     # so the infection term beta * T0 * V reduces to (c * delta / p) * V and the
     # fixed infectivity beta = 1e-7 mL/(IU*day) cancels (Methods).
-    d/dt(infected) <- (1 - eps_infection) * (kel_virus * kdeath_infected / p) * virus - kdeath_infected * infected
-    d/dt(virus) <- p * (1 - eps_production) * infected - kel_virus * virus
+    d/dt(infected) <- (1 - eps_infection) * (kel_virus * kdeath_infected / prod_virus) * virus - kdeath_infected * infected
+    d/dt(virus) <- prod_virus * (1 - eps_production) * infected - kel_virus * virus
 
     # Pre-treatment steady state (Monolix code: IC_0 = beta*V0*T0/delta = c*V0/p)
-    infected(0) <- kel_virus * v0 / p
+    infected(0) <- kel_virus * v0 / prod_virus
     virus(0) <- v0
 
     # ALT: closed form of Eq. 4, written exactly as in the supplementary Monolix

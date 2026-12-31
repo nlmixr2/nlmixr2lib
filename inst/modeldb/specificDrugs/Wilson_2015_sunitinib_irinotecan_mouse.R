@@ -81,7 +81,7 @@ Wilson_2015_sunitinib_irinotecan_mouse <- function() {
     lb_cap    <- log(0.0027);  label("Carrying-capacity rate constant b (1/(mm*day))")                         # Wilson 2015 Table 1: b = 0.0027 mm^-1 day^-1 (RSE 0.04%)
     lslope_sunitinib   <- log(0.0317);  label("Sunitinib effect coefficient on carrying-capacity loss; conc.unit^-1 (unitless)")  # Wilson 2015 Table 1: beta_S = 0.0317 conc.unit^-1 (RSE 0.31%)
     lkkill_irinotecan   <- log(0.3847);  label("Irinotecan effect coefficient on cycling-cell killing; conc.unit^-1 (unitless)")   # Wilson 2015 Table 1: beta_C = 0.3847 conc.unit^-1 (RSE 5%)
-    lks       <- log(0.155);   label("Sunitinib-irinotecan interaction coefficient k_S (1/day)")               # Wilson 2015 Table 1: k_S = 0.155 (RSE 6%); replaces the noninteraction kC
+    lktr_damaged_cells       <- log(0.155);   label("Sunitinib-irinotecan interaction coefficient k_S (1/day)")               # Wilson 2015 Table 1: k_S = 0.155 (RSE 6%); replaces the noninteraction kC
 
     # Fixed structural parameters (Wilson 2015 Table 1 marks D0/K0/p_S/p_C as
     # "fixed"; alpha = 0.1 is fixed per page 723 prose, "the growth law is
@@ -112,7 +112,7 @@ Wilson_2015_sunitinib_irinotecan_mouse <- function() {
     b_cap            <- exp(lb_cap)
     slope_sunitinib           <- exp(lslope_sunitinib)
     kkill_irinotecan           <- exp(lkkill_irinotecan)
-    k_s              <- exp(lks)
+    k_s              <- exp(lktr_damaged_cells)
     kel_sunitinib    <- exp(lkel_sunitinib)
     kel_irinotecan   <- exp(lkel_irinotecan)
 

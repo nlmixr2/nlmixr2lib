@@ -21,7 +21,7 @@ Levitt_2023_bilirubin <- function() {
   vignette <- "Levitt_2023_bilirubin"
   units <- list(time = "day", dosing = "mg", concentration = "mg/dL")
 
-  paper_specific_parameters <- c("fold_kin")
+  paper_specific_parameters <- c("fold_kin", "f_liver_function")
 
   compartmentData <- list(
     central_unconjugated = list(
@@ -77,21 +77,21 @@ Levitt_2023_bilirubin <- function() {
     fold_kin <- fixed(1); label("Fold increase in bilirubin production M, hemolysis (unitless)") # Table 5 'Fraction Increase in M' (1.0 = normal)
     frac_cl_ugt <- fixed(1); label("Fraction of normal glucuronidation clearance RGlu (fraction)") # Table 4 'Fraction Decrease in RGlu' (1.0 = normal)
     frac_cl_bile <- fixed(1); label("Fraction of normal biliary secretion clearance RBile (fraction)") # Table 3 'Fractional Decrease in RBile' (1.0 = normal)
-    fr_liver <- fixed(1); label("Cirrhosis functional impairment parameter FR (fraction)") # Eqs. 15-16 and Table 6 'Functional Impairment (FR)' (1.0 = normal)
+    f_liver_function <- fixed(1); label("Cirrhosis functional impairment parameter FR (fraction)") # Eqs. 15-16 and Table 6 'Functional Impairment (FR)' (1.0 = normal)
   })
 
   model({
     # Cirrhosis (eqs. 15-16): VM and RBile scale by FR; P, RGlu and RMRP scale by the
     # milder kappa * FR, with kappa = 8 / (1 + 7 * FR). FR = 1 leaves every rate normal.
-    kappa <- 8 / (1 + 7 * fr_liver)
+    kappa <- 8 / (1 + 7 * f_liver_function)
 
     kin <- exp(lkin) * fold_kin
     cl_renal <- exp(lcl_renal)
-    vmax <- exp(lvmax) * fr_liver
-    cl_bile <- exp(lcl_bile) * frac_cl_bile * fr_liver
-    cl_ugt <- exp(lcl_ugt) * frac_cl_ugt * kappa * fr_liver
-    cl_liver_efflux <- exp(lcl_liver_efflux) * kappa * fr_liver
-    ps_liver <- exp(lps_liver) * kappa * fr_liver
+    vmax <- exp(lvmax) * f_liver_function
+    cl_bile <- exp(lcl_bile) * frac_cl_bile * f_liver_function
+    cl_ugt <- exp(lcl_ugt) * frac_cl_ugt * kappa * f_liver_function
+    cl_liver_efflux <- exp(lcl_liver_efflux) * kappa * f_liver_function
+    ps_liver <- exp(lps_liver) * kappa * f_liver_function
     km_unconjugated <- exp(lkm_unconjugated)
     km_conjugated <- exp(lkm_conjugated)
 

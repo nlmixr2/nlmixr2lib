@@ -93,7 +93,7 @@ net-growth Hill function of the Pharmacodynamic model section.
 
 ```{r source-trace}
 pd_tab <- tibble::tribble(
-  ~model, ~strain, ~source, ~hill, ~psimax, ~psimin, ~zmic,
+  ~model, ~strain, ~source, ~hill, ~psimax, ~psimin, ~mic_pharmacodynamic,
   "Foerster_2016_ciprofloxacin", "DG666", "Table 1", 1.1, 0.7, -8.9, 0.002,
   "Foerster_2016_gentamicin", "DG666", "Table 1", 1.0, 0.9, -106.9, 0.2,
   "Foerster_2016_spectinomycin", "DG666", "Table 1", 2.0, 0.7, -9.6, 5,
@@ -114,7 +114,7 @@ pd_tab |>
   dplyr::rename(
     "Model" = model, "Strain" = strain, "Source" = source,
     "kappa" = hill, "psimax (1/h)" = psimax, "psimin (1/h)" = psimin,
-    "zMIC (ug/mL)" = zmic
+    "zMIC (ug/mL)" = mic_pharmacodynamic
   ) |>
   knitr::kable(caption = "Foerster 2016 Table 1 (nine DG666 antimicrobials) and Table S2 (ciprofloxacin, five WHO strains), with the packaged model each row maps to.")
 ```
@@ -128,14 +128,14 @@ stopifnot(all(pd_tab$model %in% nlmixr2lib::modeldb$name))
 read_par <- function(nm) {
   th <- rxode2::rxode(readModelDb(nm))$theta
   c(
-    zmic = th[["zmic"]], hill = th[["hill"]],
+    mic_pharmacodynamic = th[["mic_pharmacodynamic"]], hill = th[["hill"]],
     psimax = th[["psimax"]], psimin = th[["psimin"]],
     log10_cfu0 = th[["log10_cfu0"]]
   )
 }
 pars <- t(vapply(pd_tab$model, read_par, numeric(5)))
 stopifnot(
-  all(abs(pars[, "zmic"] - pd_tab$zmic) < 1e-9),
+  all(abs(pars[, "mic_pharmacodynamic"] - pd_tab$mic_pharmacodynamic) < 1e-9),
   all(abs(pars[, "hill"] - pd_tab$hill) < 1e-9),
   all(abs(pars[, "psimax"] - pd_tab$psimax) < 1e-9),
   all(abs(pars[, "psimin"] - pd_tab$psimin) < 1e-9),
@@ -151,17 +151,17 @@ zero the net growth rate is `psimax`; at `a = zMIC` it is exactly zero (the
 definition of `zMIC`); and at saturating concentration it tends to `psimin`.
 
 ```{r asymptotes-closedform}
-psi_fun <- function(a, zmic, hill, psimax, psimin) {
-  ratio <- (a / zmic)^hill
+psi_fun <- function(a, mic_pharmacodynamic, hill, psimax, psimin) {
+  ratio <- (a / mic_pharmacodynamic)^hill
   psimax - (psimax - psimin) * ratio / (ratio - psimin / psimax)
 }
 shape <- pd_tab |>
   dplyr::mutate(
-    psi_at_0 = psi_fun(0, zmic, hill, psimax, psimin),
-    psi_at_zmic = psi_fun(zmic, zmic, hill, psimax, psimin),
+    psi_at_0 = psi_fun(0, mic_pharmacodynamic, hill, psimax, psimin),
+    psi_at_zmic = psi_fun(mic_pharmacodynamic, mic_pharmacodynamic, hill, psimax, psimin),
     # Approach to psimin is O((zmic/a)^kappa); use a far-saturating multiple so
     # even the shallowest Hill (WHO G, kappa = 0.69) is within tolerance.
-    psi_at_inf = psi_fun(1e15 * zmic, zmic, hill, psimax, psimin)
+    psi_at_inf = psi_fun(1e15 * mic_pharmacodynamic, mic_pharmacodynamic, hill, psimax, psimin)
   )
 stopifnot(
   all(abs(shape$psi_at_0 - shape$psimax) < 1e-9), # psi(0) = psimax
@@ -199,7 +199,7 @@ check <- tibble::tribble(
 check$ode_slope <- mapply(psi_slope, check$model, check$a)
 check$closed_form <- mapply(function(nm, a) {
   th <- rxode2::rxode(readModelDb(nm))$theta
-  psi_fun(a, th[["zmic"]], th[["hill"]], th[["psimax"]], th[["psimin"]])
+  psi_fun(a, th[["mic_pharmacodynamic"]], th[["hill"]], th[["psimax"]], th[["psimin"]])
 }, check$model, check$a)
 stopifnot(all(abs(check$ode_slope - check$closed_form) < 1e-2))
 check |>
@@ -222,7 +222,7 @@ curves4d <- dg |>
   dplyr::reframe(
     drug = sub("Foerster_2016_", "", model),
     a = conc_grid,
-    psi = psi_fun(conc_grid, zmic, hill, psimax, psimin)
+    psi = psi_fun(conc_grid, mic_pharmacodynamic, hill, psimax, psimin)
   )
 ggplot(curves4d, aes(a, psi, colour = drug)) +
   geom_line() +
@@ -258,7 +258,7 @@ curves4c <- cipro |>
   dplyr::reframe(
     strain = label,
     a = conc_grid,
-    psi = psi_fun(conc_grid, zmic, hill, psimax, psimin)
+    psi = psi_fun(conc_grid, mic_pharmacodynamic, hill, psimax, psimin)
   )
 ggplot(curves4c, aes(a, psi, colour = strain)) +
   geom_line() +

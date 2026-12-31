@@ -33,7 +33,8 @@ Lee_2022_IDP73152_dog_pbpk <- function() {
     "fscale_absorption_species",
     "sf_absorption_large_intestine",
     "kt_cecum",
-    "kt_colon"
+    "kt_colon",
+    "k_stomach_duodenum"
   )
 
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
@@ -168,7 +169,7 @@ Lee_2022_IDP73152_dog_pbpk <- function() {
     label("Inter-species absorption scaling factor (unitless)") # Section 3.3.2 fitted (Eq 17)
     sf_absorption_large_intestine <- fixed(1)
     label("Large-intestine absorption scale factor (unitless)") # not applied for this species, ASF=1 (Section 2.4.2)
-    ks <- fixed(4)
+    k_stomach_duodenum <- fixed(4)
     label("Gastric emptying rate constant (1/h)") # Table S2 Stomach emptying
     kt_duodenum <- fixed(3.57)
     label("duodenum transit rate constant (1/h)") # Table S2 Duodenum
@@ -233,8 +234,8 @@ Lee_2022_IDP73152_dog_pbpk <- function() {
     c_testis <- testis / v_testis
 
     # Gastrointestinal lumen transit + absorption (Eqs 12-13), amounts in mg.
-    d/dt(stomach) <- -ks * stomach
-    d/dt(duodenum) <- ks * stomach - (kt_duodenum + ka_si) * duodenum
+    d/dt(stomach) <- -k_stomach_duodenum * stomach
+    d/dt(duodenum) <- k_stomach_duodenum * stomach - (kt_duodenum + ka_si) * duodenum
     d/dt(jejunum) <- kt_duodenum * duodenum - (kt_jejunum + ka_si) * jejunum
     d/dt(ileum) <- kt_jejunum * jejunum - (kt_ileum + ka_si) * ileum
     d/dt(cecum) <- kt_ileum * ileum - (kt_cecum + ka_li) * cecum

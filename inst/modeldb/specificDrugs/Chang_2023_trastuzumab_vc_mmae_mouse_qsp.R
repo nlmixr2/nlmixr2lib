@@ -169,7 +169,8 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
     "ltubulin",
     "lsf_deconjugation_tumor",
     "lf_retained_tumor",
-    "lpermeability_adc"
+    "lpermeability_adc",
+    "lpermeability_mmae"
   )
 
   ini({
@@ -201,7 +202,7 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
     # Permeabilities in mm/h, diffusivities in mm^2/h, radii in mm.         #
     # --------------------------------------------------------------------- #
     lpermeability_adc <- fixed(log(0.01)); label("Tumor vascular permeability of ADC PADC (mm/h)") # Table 1: 0.01 [40]
-    lp_mmae <- fixed(log(0.0875)); label("Tumor vascular permeability of MMAE PMMAE (mm/h)") # Table 1: 0.0875 [41]
+    lpermeability_mmae <- fixed(log(0.0875)); label("Tumor vascular permeability of MMAE PMMAE (mm/h)") # Table 1: 0.0875 [41]
     ldiffusivity_adc <- fixed(log(0.00054)); label("Diffusion rate of ADC DADC (mm^2/h)") # Table 1: 0.00054 [42]
     ld_mmae <- fixed(log(1.04)); label("Diffusion rate of MMAE DMMAE (mm^2/h)") # Table 1: 1.04 [41]
     lr_capillary <- fixed(log(0.008)); label("Tumor blood-capillary radius Rcap (mm)") # Table 1: 0.008 [43]
@@ -267,7 +268,7 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
     kdec_pl <- exp(lkdecpl)
 
     p_adc <- exp(lpermeability_adc)
-    p_mmae <- exp(lp_mmae)
+    permeability_mmae <- exp(lpermeability_mmae)
     d_adc <- exp(ldiffusivity_adc)
     d_mmae <- exp(ld_mmae)
     r_capillary <- exp(lr_capillary)
@@ -305,7 +306,7 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
 
     # ---- vascular (2*P*Rcap/Rkrogh^2) + surface (6*D/Rtumor^2) exchange, 1/h ----
     kx_adc <- 2 * p_adc * r_capillary / r_krogh^2 + 6 * d_adc / rtumor^2
-    kx_mmae <- 2 * p_mmae * r_capillary / r_krogh^2 + 6 * d_mmae / rtumor^2
+    kx_mmae <- 2 * permeability_mmae * r_capillary / r_krogh^2 + 6 * d_mmae / rtumor^2
 
     # ---- plasma concentrations (nM) ----
     c_adc <- adc_central / vc_mab

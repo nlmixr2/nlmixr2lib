@@ -35,8 +35,8 @@ model, and all three are reproduced here:
 
 1. **Explicit albumin binding.** Rather than assuming a fixed unbound fraction,
    the model carries protein-bound ceftriaxone as its own state and exchanges it
-   with unbound drug through second-order association (`k1`) and first-order
-   dissociation (`k2`) rate constants. Both total and unbound plasma
+   with unbound drug through second-order association (`kon_alb`) and first-order
+   dissociation (`koff_alb`) rate constants. Both total and unbound plasma
    concentrations are model outputs. This matters because the measured unbound
    fraction in this cohort (median 0.29) was far higher than in healthy
    individuals (0.04-0.17).
@@ -81,8 +81,8 @@ file reproduced in the supplementary data.
 | `lcl` (CLnHD) | 0.83 L/h | Table 2, Mean column (SD 0.28, CV 33.33%, median 0.77) |
 | `lcl_hemodialysis` (CLHD) | 8.76 L/h | Table 2, Mean column (SD 1.85, CV 21.10%, median 9.13) |
 | `lvc` (Vc) | 2.25 L | Table 2, Mean column (SD 1.71, CV 75.81%, median 1.91) |
-| `lk1` (Kon) | 1.18 L/mg/h | Table 2, Mean column (SD 0.33, CV 27.76%, median 1.18) |
-| `lk2` (Koff) | 206.37 1/h | Table 2, Mean column (SD 48.38, CV 23.44%, median 202.36) |
+| `lkon_alb` (Kon) | 1.18 L/mg/h | Table 2, Mean column (SD 0.33, CV 27.76%, median 1.18) |
+| `lkoff_alb` (Koff) | 206.37 1/h | Table 2, Mean column (SD 48.38, CV 23.44%, median 202.36) |
 | `lk12` (Kcp) | 15.37 1/h | Table 2, Mean column (SD 7.24, CV 47.10%, median 17.01) |
 | `lk21` (Kpc) | 0.78 1/h | Table 2, Mean column (SD 0.50, CV 64.05%, median 0.55) |
 | `cov_tbili_cl` | 0.5 (fixed) | Table S2 secondary variables: `CL=CL_nHD*(14.1/Bili)**0.5`; same form in Results |

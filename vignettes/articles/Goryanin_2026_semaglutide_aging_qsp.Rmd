@@ -88,7 +88,7 @@ information is available as `readModelDb("Goryanin_2026_semaglutide_aging_qsp")(
 | `knausea`, `ktol` | 0.35, 0.04 /week | Table 2 `k_N`, `k_T`; SBML |
 | `kout_nausea` | 0.15 /week | Methods nausea equation; SBML R03 literal |
 | `kdam`, `krep_clear`, `krep_deg`, `krapa` | 0.10, 0.80, 0.25, 0.45 | Table 2 `k_dam`, `k_rep`, `k_Rdeg`, `k_Rap`; SBML |
-| `kfra`, `kfra_rep`, `kbag` | 0.30, 0.50, 0.40 /week | S6 aging-layer RSE table `k_F`, `k_Frep`, `k_B`; S7 R5 (`k_F`); SBML |
+| `kprod_frailty`, `ksuppress_frailty_repair`, `kprod_bioagegap` | 0.30, 0.50, 0.40 /week | S6 aging-layer RSE table `k_F`, `k_Frep`, `k_B`; S7 R5 (`k_F`); SBML |
 | `drug_d`, `drug_r` | 0.50, 0.60 (aging); 0.40, 0.10 (metabolic) | Methods "Layer Coupling Architecture"; SBML `drug_D_ageing`, `drug_R_ageing` |
 | `kin_cysc`, `kout_cysc` | 6.8, 0.48 /week | SBML `k_CysC_prod`, `k_CysC_deg` |
 | `kin_leptin`, `kout_leptin` | 14.1, 0.55 /week | SBML `k_Leptin_prod`, `k_Leptin_deg` |
@@ -442,7 +442,7 @@ deposited model is complete as published.
 
 - **Source of truth.** The model follows the deposited SBML (S2). Its parameter
   values equal Table 2 of the paper and the S6 / S7 tables. Three rate
-  constants, `kfra` (k_F), `kfra_rep` (k_Frep) and `kbag` (k_B), are not in
+  constants, `kprod_frailty` (k_F), `ksuppress_frailty_repair` (k_Frep) and `kprod_bioagegap` (k_B), are not in
   the main text; they come from the S6 identifiability table and the SBML.
   The biomarker constants come from the SBML only.
 - **Exposure function.** The main text prints `E = D / (EC50 + D)`, while

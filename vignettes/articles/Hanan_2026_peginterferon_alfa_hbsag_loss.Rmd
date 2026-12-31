@@ -147,8 +147,8 @@ Table 2, "Estimate (logit)" column.
 
 | Parameter | EOT model | 24-week model | Source |
 |---|---|---|---|
-| `logitp_mono` | -2.37 | -2.08 | Table 2, "Drug effect (Peg-IFNa)" |
-| `logitp_comb` | -2.02 | -1.81 | Table 2, "Drug effect (Peg-IFNa +NA)" |
+| `logitprob_hbsag_loss_mono` | -2.37 | -2.08 | Table 2, "Drug effect (Peg-IFNa)" |
+| `logitprob_hbsag_loss_comb` | -2.02 | -1.81 | Table 2, "Drug effect (Peg-IFNa +NA)" |
 | `cov_t_pegifn_logitp` | 0.0133 | 0.0303 | Table 2, "Peg-IFNa treatment duration (per week, ref.=48 weeks)" |
 | `cov_hbsag_bl_log10_logitp` | -1.57 | -1.58 | Table 2, "Baseline HBsAg (per log10 IU/mL, ref.=3)" |
 | `cov_hbeag_pos_logitp` | 0.863 | not retained | Table 2, "HBeAg status (ref = negative)" |
@@ -342,8 +342,8 @@ omega_24wk <- getpar(ui_24wk, "eta_study")
 check3 <- tibble::tibble(
   quantity = c("EOT, monotherapy", "EOT, combination",
                "24-week, monotherapy", "24-week, combination"),
-  est = c(getpar(ui_eot, "logitp_mono"), getpar(ui_eot, "logitp_comb"),
-          getpar(ui_24wk, "logitp_mono"), getpar(ui_24wk, "logitp_comb")),
+  est = c(getpar(ui_eot, "logitprob_hbsag_loss_mono"), getpar(ui_eot, "logitprob_hbsag_loss_comb"),
+          getpar(ui_24wk, "logitprob_hbsag_loss_mono"), getpar(ui_24wk, "logitprob_hbsag_loss_comb")),
   # Table 2 %RSE column.
   rse_pct   = c(7.7, 10.3, 9.1, 11.9),
   omega_var = c(omega_eot, omega_eot, omega_24wk, omega_24wk),
@@ -381,7 +381,7 @@ stopifnot(
 
 # The discriminating counterfactual: if 0.484 were a standard deviation, the
 # EOT monotherapy upper bound would be nowhere near the published 27.7%.
-as_sd <- pi_recon(getpar(ui_eot, "logitp_mono"), 7.7, omega_eot^2)[2]
+as_sd <- pi_recon(getpar(ui_eot, "logitprob_hbsag_loss_mono"), 7.7, omega_eot^2)[2]
 stopifnot(abs(as_sd - 27.7) > 5)
 ```
 
@@ -563,7 +563,7 @@ compare it to the baseline the row prints.
 logit <- function(p) log(p / (1 - p))
 
 backsolve_bl <- function(rate_pct, conmed_nuc) {
-  intercept <- if (conmed_nuc == 1) getpar(ui_24wk, "logitp_comb") else getpar(ui_24wk, "logitp_mono")
+  intercept <- if (conmed_nuc == 1) getpar(ui_24wk, "logitprob_hbsag_loss_comb") else getpar(ui_24wk, "logitprob_hbsag_loss_mono")
   # duration is 48 weeks throughout Table 3, so the duration term is zero
   3 + (logit(rate_pct / 100) - intercept) / getpar(ui_24wk, "cov_hbsag_bl_log10_logitp")
 }

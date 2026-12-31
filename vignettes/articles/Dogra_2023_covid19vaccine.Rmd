@@ -88,7 +88,7 @@ Endogenous / QSP models require an explicit unit audit for every state and every
 | `bcell`, `bcell_active` | cell/mL | `kgrow_b` (1/d); `kact_bcell`, `kdifferentiation_plasma` (mL/cell/d) |
 | `plasma_cell` | cell/mL | `kdeath_plasma_b` (1/d); `kdifferentiation_plasma` (mL/cell/d) |
 | `antibody` | U/mL | `kprod_antibody` (U/cell/d); `cl_ab` (1/d) |
-| `ifn1`, `ifn2`, `il6` | pg/mL | `p_ifn1`, `p_ifn2`, `p_il6` (pg/cell/d); `kdeg_cytokine` (1/d) |
+| `ifn1`, `ifn2`, `il6` | pg/mL | `kprod_ifn1`, `kprod_ifn2`, `kprod_il6` (pg/cell/d); `kdeg_cytokine` (1/d) |
 | `healthy_cell`, `infected_cell` | cell/mL | `kinfect` (mL/GE/d); `kdeath_infected` (1/d); `kkill_infected_cd8` (mL/cell/d) |
 | `virus` | GE/mL | `prod_virus` (GE/cell/d); `kneutralization_virus` (mL/U/d); `k_apc` (mL/cell/d) |
 

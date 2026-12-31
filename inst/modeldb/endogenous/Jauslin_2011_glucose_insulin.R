@@ -113,7 +113,7 @@ Jauslin_2011_glucose_insulin <- function() {
     lvc_glucose <- fixed(log(9.33)); label("Central glucose volume of distribution VG (L)") # Table I 'VG' 9.33 L (Silber 2007)
     lvp <- fixed(log(8.56)); label("Peripheral glucose volume of distribution VP (L)") # Table I 'VP' 8.56 L (Silber 2007)
     lcl_glucose_insulin_independent <- fixed(log(1.722)); label("Insulin-independent glucose clearance CLG (L/h)") # Table I 'CLG' 1.722 L/h (Silber 2007)
-    lclgi <- log(0.0743); label("Insulin-dependent glucose clearance CLGI ((L/h)/(pmol/L))") # Table I 'CLGI' 0.0743 (L/h)/(pmol/L) (estimated)
+    lcl_glucose_insulin_dependent <- log(0.0743); label("Insulin-dependent glucose clearance CLGI ((L/h)/(pmol/L))") # Table I 'CLGI' 0.0743 (L/h)/(pmol/L) (estimated)
     lq <- fixed(log(26.52)); label("Glucose intercompartmental clearance Q (L/h)") # Table I 'Q' 26.52 L/h (Silber 2007)
     lke0_glucose <- log(0.738); label("Glucose effect-compartment equilibration rate constant kGE (1/h)") # Table I 'kGE' 0.738 /h (estimated)
     lfdepot <- log(0.776); label("Bioavailability of meal carbohydrate as glucose BIOG (fraction)") # Table I 'BIOG' 77.6% (estimated)
@@ -153,7 +153,7 @@ Jauslin_2011_glucose_insulin <- function() {
     etalcl_insulin ~ fixed(0.0841) # Table I CLI IIV 29% (Silber 2007)
     etalpow_glucose_insulin_secretion ~ fixed(0.1225) # Table I IPRG IIV 35% (Silber 2007)
     etalrbase_glucose ~ 0.0196 # Table I GSS IIV 14%
-    etalclgi ~ 0.2304 # Table I CLGI IIV 48%
+    etalcl_glucose_insulin_dependent ~ 0.2304 # Table I CLGI IIV 48%
     etalke0_glucose ~ 0.2809 # Table I kGE IIV 53%
     etalka ~ 0.0361 # Table I ka IIV 19%
     etalsincr ~ 0.1225 # Table I Sincr IIV 35%
@@ -174,7 +174,7 @@ Jauslin_2011_glucose_insulin <- function() {
     vc_glucose <- exp(lvc_glucose + etalvc_glucose)
     vp <- exp(lvp + etalvp)
     cl_glucose_insulin_independent <- exp(lcl_glucose_insulin_independent + etalcl_glucose_insulin_independent)
-    clgi <- exp(lclgi + etalclgi)
+    cl_glucose_insulin_dependent <- exp(lcl_glucose_insulin_dependent + etalcl_glucose_insulin_dependent)
     q <- exp(lq + etalq)
     ke0_glucose <- exp(lke0_glucose + etalke0_glucose)
     fdepot <- exp(lfdepot)
@@ -194,7 +194,7 @@ Jauslin_2011_glucose_insulin <- function() {
 
     # Constant endogenous glucose production at the fasting steady state
     # (Appendix Eq 5) and baseline insulin secretion (Eq 9).
-    gprod <- gss * (cl_glucose_insulin_independent + clgi * iss)
+    gprod <- gss * (cl_glucose_insulin_independent + cl_glucose_insulin_dependent * iss)
     isec0 <- iss * cl_insulin
 
     # Surge-function modulator (Methods Eqs 2-3). The paper evaluates it at
@@ -220,7 +220,7 @@ Jauslin_2011_glucose_insulin <- function() {
     d/dt(depot) <- -ka * depot
     d/dt(transit1) <- ka * depot - ka * transit1
     d/dt(glucose) <- ka * transit1 * 1000 / mw_glucose + gprod + q / vp * peripheral1 -
-      (cl_glucose_insulin_independent + clgi * effect_insulin + q) * glucose / vc_glucose
+      (cl_glucose_insulin_independent + cl_glucose_insulin_dependent * effect_insulin + q) * glucose / vc_glucose
     d/dt(peripheral1) <- q * (glucose / vc_glucose - peripheral1 / vp)
     d/dt(effect_glucose) <- ke0_glucose * glucose / vc_glucose - ke0_glucose * effect_glucose
 

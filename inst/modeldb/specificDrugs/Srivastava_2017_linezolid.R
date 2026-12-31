@@ -62,7 +62,7 @@ Srivastava_2017_linezolid <- function() {
     label("Apparent volume of distribution V (L)") # Table 2, 'Vol (liters)' mean 54.53 (435 patients)
 
     # Site-of-action translation used for target attainment (Methods, 'Dose selection').
-    lrelf <- fixed(log(3.29))
+    lratio_elf_plasma <- fixed(log(3.29))
     label("ELF:serum AUC0-24 penetration ratio (unitless)") # Methods, 'The linezolid ELF-to-serum AUC0-24 penetration ratio of 3.29 was also taken into account' (sensitivity analysis: 1.52)
     fu <- fixed(0.7)
     label("Fraction unbound in serum (unitless)") # Methods, 'as was the 30% protein binding'
@@ -80,7 +80,7 @@ Srivastava_2017_linezolid <- function() {
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl)
     vc <- exp(lvc + etalvc)
-    relf <- exp(lrelf)
+    ratio_elf_plasma <- exp(lratio_elf_plasma)
     kel <- cl / vc
 
     d / dt(depot) <- -ka * depot
@@ -92,7 +92,7 @@ Srivastava_2017_linezolid <- function() {
     # Free epithelial-lining-fluid concentration, the driver of the EC80
     # target. The paper applies both the ELF:serum ratio and the 30% protein
     # binding, so this is relf x the UNBOUND serum concentration.
-    Celf <- relf * Cc_unbound
+    Celf <- ratio_elf_plasma * Cc_unbound
 
     Cc ~ prop(propSd)
   })

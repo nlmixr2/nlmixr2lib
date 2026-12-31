@@ -29,7 +29,8 @@ Stamatelos_2011_arsenic_hepatocyte <- function() {
     "iasiii_threshold",
     "f_inact_second_methylation",
     "k_thioredoxin_reductase",
-    "kbase_aqp9_efflux"
+    "kbase_aqp9_efflux",
+    "fold_mma_efflux"
   )
   units <- list(time = "min", dosing = "umol/L", concentration = "umol/L")
 
@@ -255,7 +256,7 @@ Stamatelos_2011_arsenic_hepatocyte <- function() {
 
     # ---- First-order efflux of methylated arsenicals (eqs 13-16) ----------
     kMMAext <- fixed(0.0006); label("First-order efflux rate constant of MMA (1/min)") # Table 1 #21 kMMAext = 0.0006
-    fm <- fixed(0.2);         label("Coefficient of MMA efflux modulation by S (unitless)")   # Table 1 #22 fm = 0.2
+    fold_mma_efflux <- fixed(0.2);         label("Coefficient of MMA efflux modulation by S (unitless)")   # Table 1 #22 fm = 0.2
     kDMAext <- fixed(0.002);  label("First-order efflux rate constant of DMA (1/min)") # Table 1 #25 kDMAext = 0.002
     fold_dma_efflux <- fixed(3);           label("Coefficient of DMA efflux modulation by S (unitless)")   # Table 1 #26 fd = 3
 
@@ -323,8 +324,8 @@ Stamatelos_2011_arsenic_hepatocyte <- function() {
     effMADG <- MRPm * MADGint / (1 + MADGint / km_madg_efflux)
 
     # ---- First-order efflux of methylated arsenicals (eqs 13-16) ---------
-    effMMAV <- ((fm - 1) * tanhS + 1) * kMMAext * MMAVint
-    effMMAIII <- ((fm - 1) * tanhS + 1) * kMMAext * MMAIIIint
+    effMMAV <- ((fold_mma_efflux - 1) * tanhS + 1) * kMMAext * MMAVint
+    effMMAIII <- ((fold_mma_efflux - 1) * tanhS + 1) * kMMAext * MMAIIIint
     effDMAV <- ((fold_dma_efflux - 1) * tanhS + 1) * kDMAext * DMAVint
     effDMAIII <- ((fold_dma_efflux - 1) * tanhS + 1) * kDMAext * DMAIIIint
 

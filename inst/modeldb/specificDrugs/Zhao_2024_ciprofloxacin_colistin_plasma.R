@@ -253,7 +253,7 @@ Zhao_2024_ciprofloxacin_colistin_plasma <- function() {
     # Exposed as fixed ini() entries so a scenario can be set with
     # rxSolve(params = c(...)). Defaults reproduce the C47 panel of Fig. 4 at
     # the lowest simulated ciprofloxacin MIC.
-    inoc   <- fixed(1e6); label("Bacterial density at the time of the first dose (CFU/mL)")                 # Fig. 4 caption: "Antibiotics were administered at a bacterial concentration of 6 log10 CFU/mL"
+    inoculum   <- fixed(1e6); label("Bacterial density at the time of the first dose (CFU/mL)")                 # Fig. 4 caption: "Antibiotics were administered at a bacterial concentration of 6 log10 CFU/mL"
     mic_cip <- fixed(1);   label("Ciprofloxacin MIC of the simulated strain (mg/L)")                          # Predictions of clinical drug effect: strains with MIC_CIP 1-8 mg/L were simulated in plasma
     mic_cst <- fixed(2);   label("Colistin MIC of the simulated strain (mg/L)")                               # Predictions of clinical drug effect: MIC_CST 2 or 4 mg/L, 2 mg/L being the EUCAST epidemiological cut-off
 
@@ -581,11 +581,11 @@ Zhao_2024_ciprofloxacin_colistin_plasma <- function() {
     d/dt(bact_pr) <- -(kdeath_bacteria + kTotPr) * bact_pr
 
     # ---- 14. Initial conditions (Eqs. 1-5) ------------------------------
-    bact_s1(0) <- inoc * (1 - fmut_cip) * (1 - fmut_cst) * (1 - fmutPr)
-    bact_s2(0) <- inoc * (1 - fmut_cip) * fmut_cst * (1 - fmutPr)
-    bact_s3(0) <- inoc * fmut_cip * (1 - fmut_cst) * (1 - fmutPr)
-    bact_s4(0) <- inoc * fmut_cip * fmut_cst * (1 - fmutPr)
-    bact_pr(0) <- inoc * fmutPr
+    bact_s1(0) <- inoculum * (1 - fmut_cip) * (1 - fmut_cst) * (1 - fmutPr)
+    bact_s2(0) <- inoculum * (1 - fmut_cip) * fmut_cst * (1 - fmutPr)
+    bact_s3(0) <- inoculum * fmut_cip * (1 - fmut_cst) * (1 - fmutPr)
+    bact_s4(0) <- inoculum * fmut_cip * fmut_cst * (1 - fmutPr)
+    bact_pr(0) <- inoculum * fmutPr
 
     # ---- 15. Outputs ----------------------------------------------------
     # Nc bacteria are viable but do not form colonies and are excluded from the

@@ -15,5 +15,9 @@ former_names:
   now: kdeath_bacteria
   models: 5
   step: one-meaning
+- name: lkd
+  now: lkdeath_bacteria
+  models: 1
+  step: short-stems
 gloss: canonical untreated bacterial loss rate constant
 section: Paper-named mechanistic parameters

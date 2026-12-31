@@ -356,7 +356,7 @@ quantitative claims are (Results, "Population PK model selection"):
   (`k23 != k32`) and three condition-specific biophase volumes
   (`V3a`, `V3b`, `V3c`), there is no single equivalent `Q` that captures the
   paper's structure. The non-canonical log-parameter names (`lkel`, `lk_central_effect`,
-  `lk_effect_central`, `lv_biophase_control`, `lv_biophase_seizure`, `lv_biophase_efflux_inhibited`, `lalag`, `lfr`, `ld2`) reproduce the
+  `lk_effect_central`, `lv_biophase_control`, `lv_biophase_seizure`, `lv_biophase_efflux_inhibited`, `lalag`, `lf_zero_order`, `ld2`) reproduce the
   paper's THETA values 1:1 at the cost of `checkModelConventions()` flagging
   them as outside the canonical `lcl` / `lq` / `lvp` set.
 

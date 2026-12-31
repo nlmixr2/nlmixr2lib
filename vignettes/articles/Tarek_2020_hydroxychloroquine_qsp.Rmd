@@ -94,7 +94,7 @@ inline source-trace comment and is collected below.
 | `kinfect` (`lkinfect`) | `0.00824` (`(copies/mL)^-1*day^-1`; also `0.55` in S3-S4) | Figs 1-2 panel headers (`b=0.00824`; caption prints `8.24 x 10e-3`); Figs S3-S4 (`b=0.55`) |
 | `k_eclipse_infected` (`lk_eclipse_infected`) | `1` /day | Methods (`k values considered were 1/day`); Figs 1-2 panel headers (`k=1`) |
 | `kdeath_infected` (`lkdeath_infected`) | `0.55` /day (baseline) | Methods (`by default considered to be 0.55/day`); Fig 1 panel headers (`d=0.55`) |
-| `p` (`lp`) | `20000` /day (baseline; also `2000` in S1-S2) | Methods (`assumed under baseline conditions to be 20,000/day`); Figs 1-2 headers (`p=20000`); Figs S1-S2 (`p=2000`) |
+| `prod_virus` (`lprod_virus`) | `20000` /day (baseline; also `2000` in S1-S2) | Methods (`assumed under baseline conditions to be 20,000/day`); Figs 1-2 headers (`p=20000`); Figs S1-S2 (`p=2000`) |
 | `kel_virus` (`lkel_virus`) | `12` /day | Methods (`assumed to be 12/day`); Figs 1-2 panel headers (`c=12`) |
 | `efficacy` | `0` (untreated; scenarios `0.33`, `0.623`, `0.70`, `0.78`) | Methods ('Calculation of Antiviral Efficacy'); Figs 1-2 panel headers (`eps=0.0, 0.33, 0.623, 0.7, 0.78`) |
 | `fold_delta` | `1` (baseline `0.55` /day; `3` gives `1.65` /day) | Methods ('Modeling the Death Rate of Infected Cells': threefold increase); Fig 2 headers (`d=1.65`) |
@@ -150,7 +150,7 @@ default_params <- c(
   lkinfect = log(0.00824),
   lk_eclipse_infected = log(1),
   lkdeath_infected = log(0.55),
-  lp = log(20000),
+  lprod_virus = log(20000),
   lkel_virus = log(12),
   efficacy = 0,
   fold_delta = 1
@@ -267,7 +267,7 @@ run_grid <- function(fold_delta_val, p_val = 20000, beta_val = 0.00824,
       p_vec["efficacy"] <- eps_vals[i]
       p_vec["lvirus0"] <- log(v0_vals[j])
       p_vec["fold_delta"] <- fold_delta_val
-      p_vec["lp"] <- log(p_val)
+      p_vec["lprod_virus"] <- log(p_val)
       p_vec["lkinfect"] <- log(beta_val)
 
       # Use tight tolerances (rtol = atol = 1e-10) and elevated step budget for
@@ -457,7 +457,7 @@ in Figure 1 and `k = 1 /day` in Figure 2), so the exact crossing back below
 `V(0)` occurs later (e.g., 27.4 vs 50.4 days for `V0 = 1`, ratio 0.54; 13.6 vs
 25.3 days for `V0 = 1e6`, ratio 0.54).
 
-## Supplementary Figures S1-S4: Sensitivity to `p` and `kinfect`
+## Supplementary Figures S1-S4: Sensitivity to `prod_virus` and `kinfect`
 
 Replicate the four supplementary sensitivity analyses in Supplementary Material
 1: tenfold lower viral production (`p = 2000 /day` in Figures S1 and S2) and

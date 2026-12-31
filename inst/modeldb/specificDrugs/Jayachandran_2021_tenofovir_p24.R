@@ -89,6 +89,8 @@ Jayachandran_2021_tenofovir_p24 <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lratio_p24_virus")
+
   ini({
     # ------------------------------------------------------------------
     # HIV-1 viral dynamics (Methods Eqs 5-6, total-MMC cell type Table 2).
@@ -103,15 +105,15 @@ Jayachandran_2021_tenofovir_p24 <- function() {
     # ------------------------------------------------------------------
     lkgrow <- fixed(log(0.0320)); label("HIV-1 viral growth rate (1/h)")                       # Table 2 'k growth' = 0.0320 /h (fixed to literature value)
     lkdeath <- fixed(log(0.0193)); label("HIV-1 viral death rate (1/h)")                       # Table 2 'k death' = 0.0193 /h (fixed from baseline model)
-    ke0 <- fixed(log(0.00400)); label("p24 antigen expression rate (1/h)")                     # Table 2 'k p24' = 0.00400 /h (fixed to literature value); log scale
-    ppc <- fixed(log(0.0404)); label("Virus-to-p24 antigen conversion ratio (pg/virions)")     # Table 2 'Ratio' = 0.0404 pg/virions (fixed from baseline model); log scale
+    lke0_p24 <- fixed(log(0.00400)); label("p24 antigen expression rate (1/h)")                     # Table 2 'k p24' = 0.00400 /h (fixed to literature value); log scale
+    lratio_p24_virus <- fixed(log(0.0404)); label("Virus-to-p24 antigen conversion ratio (pg/virions)")     # Table 2 'Ratio' = 0.0404 pg/virions (fixed from baseline model); log scale
     lkdeg <- fixed(log(0.0018)); label("Ex vivo drug degradation rate (1/h)")                  # Table 2 'k degradation' = 0.0018 /h (fixed; TFV degradation kinetics, ref 29)
     lslope <- log(0.00011); label("Linear drug-effect slope, total MMC (pg/mL/(fmol/10^6 cells))") # Table 2 TOTAL 'Slope' = 0.00011 (RSE 11%)
 
     # Between-subject variability on the p24 expression rate only; the
     # source $OMEGA gives the variance (0.525) directly and the Table 2
     # %CV of 72.5% is sqrt(0.525). Fixed for modelling the treatment effect.
-    etake0 ~ fixed(0.525)  # variance 0.525; sqrt(0.525) = 0.725 = Table 2 'IIV k p24 72.5%'
+    etalke0_p24 ~ fixed(0.525)  # variance 0.525; sqrt(0.525) = 0.725 = Table 2 'IIV k p24 72.5%'
 
     # Combined additive + proportional residual error (Table 2, TOTAL).
     propSd <- 0.876; label("Proportional residual error, cumulative p24 (fraction)")  # Table 2 TOTAL 'Proportional error' 87.6% CV (RSE 6%)
@@ -121,8 +123,8 @@ Jayachandran_2021_tenofovir_p24 <- function() {
   model({
     kgrow <- exp(lkgrow)
     kdeath <- exp(lkdeath)
-    kp24 <- exp(ke0 + etake0)
-    ratio <- exp(ppc)
+    kp24 <- exp(lke0_p24 + etalke0_p24)
+    ratio <- exp(lratio_p24_virus)
     kdeg <- exp(lkdeg)
     slope <- exp(lslope)
 

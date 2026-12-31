@@ -73,12 +73,12 @@ Jager_2011_gemtuzumab <- function() {
 
     # CD33-directed binding kinetics -- drug binds free receptor to form an internalized complex.
     lkon    <- log(9.24e5);  label("Drug-receptor association (binding) rate kb; MDL native rate units (not stated)")                   # parObj POP_kb
-    lku    <- log(310);     label("Drug-receptor dissociation (unbinding) rate ku (1/h)")                                  # parObj POP_ku
+    lkoff    <- log(310);     label("Drug-receptor dissociation (unbinding) rate ku (1/h)")                                  # parObj POP_ku
     lkint    <- log(0.624);   label("Drug-receptor complex internalization rate ki (1/h)")                                   # parObj POP_ki
 
     # Free CD33 receptor turnover (zero-order production rp, first-order elimination kel).
     lkel    <- log(0.199);   label("Free receptor first-order elimination rate kel (1/h)")                                   # parObj POP_ke
-    lrp    <- log(823);     label("Free receptor zero-order production rate rp; MDL native receptor units / h (not stated)")           # parObj POP_rp
+    lksyn_target    <- log(823);     label("Free receptor zero-order production rate rp; MDL native receptor units / h (not stated)")           # parObj POP_rp
 
     # Leukemic blast cell dynamics (linear depletion at typical-population rate alph).
     lkdeath_blast  <- log(0.0755);  label("Leukemic blast first-order depletion rate alpha (1/h)")                                 # parObj POP_alph
@@ -93,7 +93,7 @@ Jager_2011_gemtuzumab <- function() {
     # vignette Errata.
     etalkint ~ 0.258^2  # parObj omega_ki (sd 0.258 -> variance 0.0666)
     etalkel ~ 0.281^2  # parObj omega_ke (sd 0.281 -> variance 0.0790)
-    etalrp ~ 0.611^2  # parObj omega_rp (sd 0.611 -> variance 0.3733)
+    etalksyn_target ~ 0.611^2  # parObj omega_rp (sd 0.611 -> variance 0.3733)
 
     # Residual error - additive on the predicted central concentration output1 = central / vc.
     # MDL: Y = additiveError(additive = a, eps = EPS_Y, prediction = output1) with EPS_Y ~ N(0, 1).
@@ -108,10 +108,10 @@ Jager_2011_gemtuzumab <- function() {
     km   <- exp(lkm)
     k21   <- exp(lk21)
     kon   <- exp(lkon)
-    ku   <- exp(lku)
+    koff   <- exp(lkoff)
     kint   <- exp(lkint + etalkint)
     kel   <- exp(lkel + etalkel)
-    rp   <- exp(lrp + etalrp)
+    ksyn_target   <- exp(lksyn_target + etalksyn_target)
     kdeath_blast <- exp(lkdeath_blast)
     rbase_cells   <- exp(lrbase_cells)
 
@@ -125,7 +125,7 @@ Jager_2011_gemtuzumab <- function() {
     # Initial conditions per the MDL DEQ block. The free receptor starts at the steady-state
     # baseline rp / kel; the drug-receptor complex starts empty; leukemic blasts start at n0;
     # both drug compartments start empty (dosing populates `central` via amt).
-    target(0)      <- rp / kel
+    target(0)      <- ksyn_target / kel
     complex(0)     <- 0
     cells(0)       <- rbase_cells
     central(0)     <- 0
@@ -137,9 +137,9 @@ Jager_2011_gemtuzumab <- function() {
     #   A3 -> complex       drug-receptor complex (TMDD-canonical name)
     #   A4 -> cells         leukemic blast cell population
     #   A5 -> peripheral1   drug peripheral compartment (Monolix re-fit addition)
-    d/dt(central)     <- (-kon * central * target + vc * ku * complex) * cells / (vblood * nav) - kel_central * central - km * central + k21 * peripheral1
-    d/dt(target)      <- -(kon / vc) * central * target + ku * complex + rp - kel * target
-    d/dt(complex)     <-  (kon / vc) * central * target - ku * complex - kint * complex
+    d/dt(central)     <- (-kon * central * target + vc * koff * complex) * cells / (vblood * nav) - kel_central * central - km * central + k21 * peripheral1
+    d/dt(target)      <- -(kon / vc) * central * target + koff * complex + ksyn_target - kel * target
+    d/dt(complex)     <-  (kon / vc) * central * target - koff * complex - kint * complex
     d/dt(cells)       <- -kdeath_blast * cells
     d/dt(peripheral1) <-  km * central - k21 * peripheral1
 

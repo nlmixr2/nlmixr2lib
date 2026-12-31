@@ -968,5 +968,57 @@ former_names:
   now: kdeath_t_cells
   models: 1
   step: short-names
+- name: d2
+  now: kdeath_g1
+  models: 1
+  step: short-stems
+- name: k0_neurodeg
+  now: kdeath_dopaminergic_neuron
+  models: 1
+  step: short-stems
+- name: lkd
+  now: lkdeath
+  models: 2
+  step: short-stems
+- name: lkdel_anc
+  now: lkdeath_anc
+  models: 1
+  step: short-stems
+- name: lkdel_plt
+  now: lkdeath_plt
+  models: 1
+  step: short-stems
+- name: lkdel_prol_anc
+  now: lkdeath_prol_anc
+  models: 1
+  step: short-stems
+- name: lkdel_prol_plt
+  now: lkdeath_prol_plt
+  models: 1
+  step: short-stems
+- name: lkdel_prol_rbc
+  now: lkdeath_prol_rbc
+  models: 1
+  step: short-stems
+- name: lkdel_rbc
+  now: lkdeath_rbc
+  models: 1
+  step: short-stems
+- name: lkout
+  now: lkdeath_circ
+  models: 1
+  step: short-stems
+- name: lkout
+  now: lkdeath_target
+  models: 1
+  step: short-stems
+- name: lks
+  now: lkdeath
+  models: 2
+  step: short-stems
+- name: lks
+  now: lkdeath_platelet
+  models: 1
+  step: short-stems
 gloss: canonical constitutive cell-death / loss rate
 section: Paper-named mechanistic parameters

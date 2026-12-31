@@ -75,7 +75,7 @@ $THETA initial values are the operating final estimates for this scenario.
 | `k_fbugs_nbugs`             | THETA(3)/1e6 FIX | 8.97e-7 1/day                 | F-to-N transfer rate |
 | `k_sbugs_fbugs`             | THETA(4)/10 FIX  | 0.0145 1/day                  | S-to-F transfer rate |
 | `k_sbugs_nbugs`             | THETA(5) FIX     | 0.186 1/day                   | S-to-N transfer rate |
-| `kns`             | THETA(6)/100 FIX | 0.00123 1/day                 | N-to-S transfer rate |
+| `k_nbugs_sbugs`             | THETA(6)/100 FIX | 0.00123 1/day                 | N-to-S transfer rate |
 | `rbase_fbugs`              | THETA(7)*1000 FIX | 209,000 CFU/mL               | Initial fast-subpopulation count |
 | `rbase_sbugs`              | THETA(8)*1000 FIX | 324,000 CFU/mL               | Initial slow-subpopulation count |
 | `hfdemax`         | THETA(9) FIX     | 22.2209                       | INH Emax on Fbugs (Bliss-scaled) |

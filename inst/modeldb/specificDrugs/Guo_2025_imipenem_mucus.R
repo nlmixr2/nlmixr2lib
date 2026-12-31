@@ -573,7 +573,7 @@ Guo_2025_imipenem_mucus <- function() {
     lvc <- fixed(log(9.37)); label("Central volume of distribution (L)") # Table S2 V1 = 9.37 L
     lvp <- fixed(log(6.41)); label("Peripheral volume of distribution (L)") # Table S2 V2 = 6.41 L
     lq <- fixed(log(13.68)); label("Inter-compartmental clearance (L/h)") # Table S2 Q = 0.228 L/min x 60
-    relf <- fixed(0.444); label("ELF:plasma penetration coefficient setting the mucus boundary concentration (unitless)") # Table S2 P_ELF = 0.444
+    ratio_elf_plasma <- fixed(0.444); label("ELF:plasma penetration coefficient setting the mucus boundary concentration (unitless)") # Table S2 P_ELF = 0.444
 
     # Diffusion coefficient (Eq. 2, Eq. S1, Table S1); imipenem treated as a small molecule
     r_hyd <- fixed(1); label("Hydrodynamic radius of imipenem (nm)") # deposited code scripts/03 Diffusion_coeff(1, vis(2e-5)); gives D = 78.6 um^2/s (Table S2 D = 79 um^2/s, rounded)
@@ -637,7 +637,7 @@ Guo_2025_imipenem_mucus <- function() {
 
     # Boundary condition at the blood-mucus interface (x = 0): plasma
     # concentration corrected by the ELF penetration coefficient
-    Cmucus_bc <- relf * Cc
+    Cmucus_bc <- ratio_elf_plasma * Cc
 
     # Diffusion coefficient: modified Stokes-Einstein equation (Eq. 2) with the
     # mucin-dependent micro-viscosity of Eq. S1; c = 2/3 for r <= 1 nm, else 1.

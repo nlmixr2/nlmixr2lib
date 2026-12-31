@@ -158,7 +158,7 @@ Chigutsa_2025_tirzepatide <- function() {
     )
   )
 
-  paper_specific_parameters <- c("plac_ffm", "plac_fat", "lthalfwane")
+  paper_specific_parameters <- c("f_placebo_reduction_kin_ffm", "f_placebo_reduction_kin_fat", "lthalfwane")
 
   ini({
     # ================================================================
@@ -221,9 +221,9 @@ Chigutsa_2025_tirzepatide <- function() {
     # Placebo effects carry an ADDITIVE (not log-normal) random effect in
     # Supplementary Material S1 -- PLAC = MU_6 + ETA(6) -- so they are
     # parameterised on the natural scale rather than log-transformed.
-    plac_ffm <- 0.0658
+    f_placebo_reduction_kin_ffm <- 0.0658
     label("Placebo fractional reduction in fat-free mass Kin at time zero (unitless)")     # Chigutsa 2025 Table 1: 0.0658 (3.63% RSE)
-    plac_fat <- 0.213
+    f_placebo_reduction_kin_fat <- 0.213
     label("Placebo fractional reduction in fat mass Kin at time zero (unitless)")          # Chigutsa 2025 Table 1: 0.213 (3.60% RSE)
     lthalfwane <- log(40.3)
     label("Log of the half-life of the waning placebo effect (week)")                     # Chigutsa 2025 Table 1: 40.3 weeks (4.32% RSE)
@@ -270,7 +270,7 @@ Chigutsa_2025_tirzepatide <- function() {
     # Chigutsa 2025 Table 1: CV 84.5% and 69.6%, correlation 0.993.
     # Suppl S1 $OMEGA BLOCK(2) initials: 0.488297 / 0.376389 0.301214.
 
-    etaplac_ffm + etaplac_fat ~ c(0.00404023, 0.01252643, 0.04068733)
+    etaf_placebo_reduction_kin_ffm + etaf_placebo_reduction_kin_fat ~ c(0.00404023, 0.01252643, 0.04068733)
     # Chigutsa 2025 Table 1: CV 96.6% and 94.7%, correlation 0.977, on
     # ADDITIVE etas: SD = 0.966*0.0658 = 0.06356 and 0.947*0.213 = 0.20171.
     # Suppl S1 $OMEGA BLOCK(2) initials: 0.00386354 / 0.0122032 0.0402101
@@ -334,8 +334,8 @@ Chigutsa_2025_tirzepatide <- function() {
 
     # Placebo effects use additive random effects (Suppl S1 PLAC = MU_6 +
     # ETA(6)), so no exponentiation here.
-    placeff_ffm <- plac_ffm + etaplac_ffm
-    placeff_fat <- plac_fat + etaplac_fat
+    placeff_ffm <- f_placebo_reduction_kin_ffm + etaf_placebo_reduction_kin_ffm
+    placeff_fat <- f_placebo_reduction_kin_fat + etaf_placebo_reduction_kin_fat
     wane <- log(2) / exp(lthalfwane + etalthalfwane)
 
     # ---- 2. Body-size descriptor and individual PK parameters ---------

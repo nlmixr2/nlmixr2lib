@@ -74,8 +74,8 @@ tribble(
   "etalcl_pt",                  "62.44% CV",        "Table 5, Variability: CL (patients)",
   "etalvp",                     "31.78% CV",        "Table 5, Variability: V p",
   "etalq",                      "49.09% CV",        "Table 5, Variability: Q",
-  "etalra",                     "40.24% CV",        "Table 5, Variability: RA",
-  "etalgam1",                   "45.71% CV",        "Table 5, Variability: GAM1",
+  "etalrate_weibull",                     "40.24% CV",        "Table 5, Variability: RA",
+  "etalshape_weibull",                   "45.71% CV",        "Table 5, Variability: GAM1",
   "expSd (theta_8, W)",         "44.94%",           "Table 5, Residual error"
 ) |>
   knitr::kable()

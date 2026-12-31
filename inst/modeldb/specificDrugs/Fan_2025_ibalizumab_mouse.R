@@ -98,7 +98,7 @@ Fan_2025_ibalizumab_mouse <- function() {
     label("Volume of distribution of the peripheral compartment V4 (mL)")        # Table 1, Ibalizumab row "V 4 (mL)" = 0.12 (%RSE 14.25)
 
     # ---- Target binding and turnover (Table 1, Ibalizumab rows) ---------
-    lkm <- log(12.73)
+    lkd <- log(12.73)
     label("Quasi-equilibrium drug-receptor dissociation constant K_M (ug/mL)")  # Table 1, Ibalizumab row "K M (ug/mL)" = 12.73 (%RSE 308.5)
 
     lrbase_target_total <- log(11.73)
@@ -163,7 +163,7 @@ Fan_2025_ibalizumab_mouse <- function() {
     vc    <- exp(lvc + etalvc)
     q     <- exp(lq)
     vp    <- exp(lvp)
-    km    <- exp(lkm)
+    kd    <- exp(lkd)
     kint  <- exp(lkint)
 
     # Paper assumption (text after eq 5): kint == kdeg.
@@ -182,8 +182,8 @@ Fan_2025_ibalizumab_mouse <- function() {
 
     # ---- Quasi-equilibrium free-drug concentration (eq 5) ---------------
     Cc_total   <- central / vc
-    qeDisc <- Cc_total - target_total - km
-    Cc     <- 0.5 * (qeDisc + sqrt(qeDisc * qeDisc + 4 * km * Cc_total))
+    qeDisc <- Cc_total - target_total - kd
+    Cc     <- 0.5 * (qeDisc + sqrt(qeDisc * qeDisc + 4 * kd * Cc_total))
 
     # Peripheral distribution is driven by the FREE central concentration,
     # the only species available to leave the vascular space; the paper adds

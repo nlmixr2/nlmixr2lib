@@ -375,7 +375,7 @@ CalvoGallego_2022_alendronate_qsp <- function() {
     # =====================================================================
     # Fixed PMO disease-progression constants (Eq. 29; Supp Table S1; fu_modelparameters.m 57-60)
     # =====================================================================
-    p_rankl_pmo_max <- fixed(8.0)
+    kprod_rankl_pmo_max <- fixed(8.0)
     label("Maximum PMO-induced RANKL production rate, P_RANKL^PMO,max (pM/day)") # fu_modelparameters.m(57) = 8; Supp Table S1
     time_constant_decay_pmo <- fixed(20.0)
     label("Characteristic decay time of sclerostin degradation in PMO, tau_PMO (year)") # fu_modelparameters.m(58) = 20 years; Supp Table S1
@@ -497,7 +497,7 @@ CalvoGallego_2022_alendronate_qsp <- function() {
     # 3. Postmenopausal osteoporosis (PMO) disease progression (Eq. 29; fu_bonecelldynamics_wSclAb.m)
     if (t > t_pmo_onset) {
       t_pmo <- max(t - t_pmo_onset, 0.0)
-      p_rankl_pmo <- p_rankl_pmo_max * (t_pmo^hill_pmo) / (t50_pmo^hill_pmo + t_pmo^hill_pmo)
+      p_rankl_pmo <- kprod_rankl_pmo_max * (t_pmo^hill_pmo) / (t50_pmo^hill_pmo + t_pmo^hill_pmo)
       deg_scl <- deg_scl_0 * exp(-t_pmo / (time_constant_decay_pmo * 365.0))
     } else {
       p_rankl_pmo <- 0.0

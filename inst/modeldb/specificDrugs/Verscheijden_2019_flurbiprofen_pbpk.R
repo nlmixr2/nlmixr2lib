@@ -175,7 +175,7 @@ Verscheijden_2019_flurbiprofen_pbpk <- function() {
     pka <- fixed(4.42); label("Flurbiprofen acidic pKa (unitless)") # S2 Table, pKa = 4.42 (monoprotic acid)
     kp_rbc <- fixed(1); label("Flurbiprofen erythrocyte:plasma concentration ratio (unitless)") # S2 Table, EP = 1 (no value reported)
     bp_fu <- fixed(1); label("Flurbiprofen blood:plasma ratio used to convert fu plasma to fu blood (unitless)") # S2 Table, BP = 1
-    sfkp <- fixed(0.33); label("Scalar applied to all tissue partition coefficients (unitless)") # Results: 'a Kp scalar of 0.33 (Kp of every compartment multiplied by 0.33)'
+    sf_kp <- fixed(0.33); label("Scalar applied to all tissue partition coefficients (unitless)") # Results: 'a Kp scalar of 0.33 (Kp of every compartment multiplied by 0.33)'
     kprest <- fixed(0.231); label("Partition coefficient of the rest-of-body compartment (unitless)") # 0.7 * 0.33: the paracetamol rest-of-body Kp scaled by the flurbiprofen Kp scalar
 
     # ---- Binding (S2 Table).
@@ -466,16 +466,16 @@ Verscheijden_2019_flurbiprofen_pbpk <- function() {
     xa74 <- 1 + 10^(7.4 - pka)
     hsa <- (33.746 + 1.1287 * log10(365 * AGE)) * (1 - adult) + 45 * adult
     kapr <- ((1 / fu_brain_blood) - 1 - ((pow * fnl_pl + (0.3 * pow + 0.7) * fnp_pl) / xa74)) * (1 / hsa)
-    kp_adipose <- (few_ad + ((1 + 10^(7 - pka)) / xa74) * fiw_ad + (povo * fnl_ad + (0.3 * povo + 0.7) * fnp_ad) / xa74 + 0.037 * hsa * kapr) * fu * sfkp
-    kp_lung <- (few_lu + ((1 + 10^(6.69 - pka)) / xa74) * fiw_lu + (pow * fnl_lu + (0.3 * pow + 0.7) * fnp_lu) / xa74 + 0.212 * hsa * kapr) * fu * sfkp
-    kp_bone <- (few_bo + ((1 + 10^(7 - pka)) / xa74) * fiw_bo + (pow * fnl_bo + (0.3 * pow + 0.7) * fnp_bo) / xa74 + 0.1 * hsa * kapr) * fu * sfkp
-    kp_heart <- (few_he + ((1 + 10^(7 - pka)) / xa74) * fiw_he + (pow * fnl_he + (0.3 * pow + 0.7) * fnp_he) / xa74 + 0.157 * hsa * kapr) * fu * sfkp
-    kp_kidney <- (few_ki + ((1 + 10^(7.2 - pka)) / xa74) * fiw_ki + (pow * fnl_ki + (0.3 * pow + 0.7) * fnp_ki) / xa74 + 0.13 * hsa * kapr) * fu * sfkp
-    kp_muscle <- (few_mu + ((1 + 10^(7 - pka)) / xa74) * fiw_mu + (pow * fnl_mu + (0.3 * pow + 0.7) * fnp_mu) / xa74 + 0.034 * hsa * kapr) * fu * sfkp
-    kp_skin <- (few_sk + ((1 + 10^(7 - pka)) / xa74) * fiw_sk + (pow * fnl_sk + (0.3 * pow + 0.7) * fnp_sk) / xa74 + 0.277 * hsa * kapr) * fu * sfkp
-    kp_spleen <- (few_sp + ((1 + 10^(7 - pka)) / xa74) * fiw_sp + (pow * fnl_sp + (0.3 * pow + 0.7) * fnp_sp) / xa74 + 0.097 * hsa * kapr) * fu * sfkp
-    kp_gut <- (few_gu + ((1 + 10^(7 - pka)) / xa74) * fiw_gu + (pow * fnl_gu + (0.3 * pow + 0.7) * fnp_gu) / xa74 + 0.158 * hsa * kapr) * fu * sfkp
-    kp_liver <- (few_li + ((1 + 10^(7 - pka)) / xa74) * fiw_li + (pow * fnl_li + (0.3 * pow + 0.7) * fnp_li) / xa74 + 0.086 * hsa * kapr) * fu * sfkp
+    kp_adipose <- (few_ad + ((1 + 10^(7 - pka)) / xa74) * fiw_ad + (povo * fnl_ad + (0.3 * povo + 0.7) * fnp_ad) / xa74 + 0.037 * hsa * kapr) * fu * sf_kp
+    kp_lung <- (few_lu + ((1 + 10^(6.69 - pka)) / xa74) * fiw_lu + (pow * fnl_lu + (0.3 * pow + 0.7) * fnp_lu) / xa74 + 0.212 * hsa * kapr) * fu * sf_kp
+    kp_bone <- (few_bo + ((1 + 10^(7 - pka)) / xa74) * fiw_bo + (pow * fnl_bo + (0.3 * pow + 0.7) * fnp_bo) / xa74 + 0.1 * hsa * kapr) * fu * sf_kp
+    kp_heart <- (few_he + ((1 + 10^(7 - pka)) / xa74) * fiw_he + (pow * fnl_he + (0.3 * pow + 0.7) * fnp_he) / xa74 + 0.157 * hsa * kapr) * fu * sf_kp
+    kp_kidney <- (few_ki + ((1 + 10^(7.2 - pka)) / xa74) * fiw_ki + (pow * fnl_ki + (0.3 * pow + 0.7) * fnp_ki) / xa74 + 0.13 * hsa * kapr) * fu * sf_kp
+    kp_muscle <- (few_mu + ((1 + 10^(7 - pka)) / xa74) * fiw_mu + (pow * fnl_mu + (0.3 * pow + 0.7) * fnp_mu) / xa74 + 0.034 * hsa * kapr) * fu * sf_kp
+    kp_skin <- (few_sk + ((1 + 10^(7 - pka)) / xa74) * fiw_sk + (pow * fnl_sk + (0.3 * pow + 0.7) * fnp_sk) / xa74 + 0.277 * hsa * kapr) * fu * sf_kp
+    kp_spleen <- (few_sp + ((1 + 10^(7 - pka)) / xa74) * fiw_sp + (pow * fnl_sp + (0.3 * pow + 0.7) * fnp_sp) / xa74 + 0.097 * hsa * kapr) * fu * sf_kp
+    kp_gut <- (few_gu + ((1 + 10^(7 - pka)) / xa74) * fiw_gu + (pow * fnl_gu + (0.3 * pow + 0.7) * fnp_gu) / xa74 + 0.158 * hsa * kapr) * fu * sf_kp
+    kp_liver <- (few_li + ((1 + 10^(7 - pka)) / xa74) * fiw_li + (pow * fnl_li + (0.3 * pow + 0.7) * fnp_li) / xa74 + 0.086 * hsa * kapr) * fu * sf_kp
 
     # =====================================================================
     # Clearance, brain transfer.

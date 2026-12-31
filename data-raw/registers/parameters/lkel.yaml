@@ -250,5 +250,21 @@ former_names:
   now: lkel_fetal_cotyledon
   models: 1
   step: short-names
+- name: lk1
+  now: lkel_chemo
+  models: 1
+  step: short-stems
+- name: lk2
+  now: lkel_hormonotherapy
+  models: 1
+  step: short-stems
+- name: lks
+  now: lkel_effect_sugammadex
+  models: 1
+  step: short-stems
+- name: lktr
+  now: lkel_vitreous
+  models: 2
+  step: short-stems
 gloss: canonical log-transformed elimination rate constant (K-PD)
 section: Log-transformed structural PK parameters

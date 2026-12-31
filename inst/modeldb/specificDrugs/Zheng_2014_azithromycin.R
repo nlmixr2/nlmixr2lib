@@ -150,10 +150,10 @@ Zheng_2014_azithromycin <- function() {
     # 'with the same kon (0.56 h-1) and koff (0.05 h-1) values for the
     # different tissue sites'.
     # ------------------------------------------------------------------
-    lkin <- log(0.16)
+    lk_central_tissue <- log(0.16)
     label("Plasma-to-tissue first-order distribution rate constant (1/h)")     # Zheng 2014 Table 1: 0.16 1/h
 
-    lkout <- log(0.15)
+    lk_tissue_central <- log(0.15)
     label("Tissue-to-plasma first-order distribution rate constant (1/h)")     # Zheng 2014 Table 1: 0.15 1/h
 
     lkon <- log(0.56)
@@ -190,7 +190,7 @@ Zheng_2014_azithromycin <- function() {
     etaltlag      ~ log(1 + 0.176^2)  # 17.6%  CV (Tlag)
     etalcl        ~ log(1 + 0.293^2)  # 29.3%  CV (CL/F)
     etalvc        ~ log(1 + 1.683^2)  # 168.3% CV (V_central/F)
-    etalkin       ~ 4.84e-06   # 0.22%  CV (kin);               log(0.0022^2 + 1) = 4.84e-06 (boundary)
+    etalk_central_tissue       ~ 4.84e-06   # 0.22%  CV (kin);               log(0.0022^2 + 1) = 4.84e-06 (boundary)
     etaldf_muscle ~ log(1 + 0.269^2)  # 26.9%  CV (DF_muscle)
     etaldf_adipose ~ log(1 + 0.315^2)  # 31.5%  CV (DF_subcutis)
     etaldf_pmn    ~ 4.84e-06   # 0.22%  CV (DF_PML(cytosol));   log(0.0022^2 + 1) = 4.84e-06 (boundary)
@@ -239,8 +239,8 @@ Zheng_2014_azithromycin <- function() {
     vp2        <- exp(lvp2)
     q2         <- exp(lq2)
 
-    kin        <- exp(lkin + etalkin)
-    kout       <- exp(lkout)
+    k_central_tissue        <- exp(lk_central_tissue + etalk_central_tissue)
+    k_tissue_central       <- exp(lk_tissue_central)
     kon        <- exp(lkon)
     koff       <- exp(lkoff)
 
@@ -256,9 +256,9 @@ Zheng_2014_azithromycin <- function() {
     # observed concentration as A_tissue / V_tissue. For PML cytosol the
     # 'plasma amount' is the unionized amount, so DF approximates the
     # tissue:plasma UNIONIZED ratio (Equation 7).
-    v_muscle  <- vc * (kin / kout) / df_muscle
-    v_adipose <- vc * (kin / kout) / df_adipose
-    v_pmn     <- vc * (kin / kout) / df_pmn
+    v_muscle  <- vc * (k_central_tissue / k_tissue_central) / df_muscle
+    v_adipose <- vc * (k_central_tissue / k_tissue_central) / df_adipose
+    v_pmn     <- vc * (k_central_tissue / k_tissue_central) / df_pmn
 
     # ----------------------------------------------------------------
     # Saturable plasma protein binding (Equation 1)
@@ -302,13 +302,13 @@ Zheng_2014_azithromycin <- function() {
     # central * fu_p * funi_plasma (unionized amount in plasma); the
     # output concentration is the unionized concentration in the PML
     # cytosol (matches Figure 2B 'PML (cytosolic unionized)').
-    d/dt(muscle)       <-  kin * fu_plasma * central               - kout * muscle  + koff * muscle_deep  - kon * muscle
+    d/dt(muscle)       <-  k_central_tissue * fu_plasma * central               - k_tissue_central * muscle  + koff * muscle_deep  - kon * muscle
     d/dt(muscle_deep)  <-  kon * muscle  - koff * muscle_deep
 
-    d/dt(adipose)      <-  kin * fu_plasma * central               - kout * adipose + koff * adipose_deep - kon * adipose
+    d/dt(adipose)      <-  k_central_tissue * fu_plasma * central               - k_tissue_central * adipose + koff * adipose_deep - kon * adipose
     d/dt(adipose_deep) <-  kon * adipose - koff * adipose_deep
 
-    d/dt(pmn)          <-  kin * fu_plasma * f_unionized_plasma * central - kout * pmn     + koff * pmn_deep     - kon * pmn
+    d/dt(pmn)          <-  k_central_tissue * fu_plasma * f_unionized_plasma * central - k_tissue_central * pmn     + koff * pmn_deep     - kon * pmn
     d/dt(pmn_deep)     <-  kon * pmn     - koff * pmn_deep
 
     # ----------------------------------------------------------------

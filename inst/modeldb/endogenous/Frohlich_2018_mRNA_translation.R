@@ -26,7 +26,7 @@ Frohlich_2018_mRNA_translation <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("loffset", "lfracr0_m0")
+  paper_specific_parameters <- c("loffset", "lfracr0_m0", "lktranslation_m0_scale", "lktranslation")
 
   compartmentData <- list(
     mrna = list(analyte = "mRNA", units = NA_character_, specimen = "not applicable", verified = FALSE),
@@ -69,12 +69,12 @@ Frohlich_2018_mRNA_translation <- function() {
     lkdeg_mrna    <- log(0.80958);    label("mRNA degradation rate (1/h)")                                 # results_ribo.mat M_delta1: log10 = -0.0917
     lkdeg_egfp     <- log(0.03031);    label("eGFP protein degradation rate (1/h)")                          # results_ribo.mat M_pbeta:  log10 = -1.5184
     lkdeg_d2egfp   <- log(0.10546);    label("d2eGFP protein degradation rate (1/h)")                        # results_ribo.mat M_pbetad2: log10 = -0.9769
-    lk2_m0_scale   <- log(6.198e8);    label("Translation rate x m0 x fluorescence scale; a.u./(h * complex_normunit) (not stated)")  # results_ribo.mat M_k2_m0_scale: log10 = 8.7923
+    lktranslation_m0_scale   <- log(6.198e8);    label("Translation rate x m0 x fluorescence scale; a.u./(h * complex_normunit) (not stated)")  # results_ribo.mat M_k2_m0_scale: log10 = 8.7923
     ltlag_mrna            <- log(0.87294);    label("Effective transfection-onset time; after start of imaging (h)") # results_ribo.mat M_t0:     log10 = -0.0590
     loffset        <- log(8.1489);     label("Fluorescence background offset (unitless)")                        # results_ribo.mat M_offset: log10 =  0.9111
-    lk1_m0         <- log(2010.07);    label("Ribosome-mRNA binding rate constant x m0; 1/(h * ribosome_normunit) (not stated)")  # results_ribo.mat M_k1_m0:  log10 = 3.3032
+    lkon_ribosome_m0         <- log(2010.07);    label("Ribosome-mRNA binding rate constant x m0; 1/(h * ribosome_normunit) (not stated)")  # results_ribo.mat M_k1_m0:  log10 = 3.3032
     lfracr0_m0     <- log(6.235e-7);   label("Initial free-ribosome concentration / m0 ratio; ribosome_normunit (unitless)")     # results_ribo.mat M_frac_R0_m0: log10 = -6.2052
-    lk2            <- log(0.58577);    label("Ribosome-mRNA complex catalytic rate; translation + dissociation (1/h)") # results_ribo.mat M_k2:     log10 = -0.2323
+    lktranslation            <- log(0.58577);    label("Ribosome-mRNA complex catalytic rate; translation + dissociation (1/h)") # results_ribo.mat M_k2:     log10 = -0.2323
 
     # Inter-individual (cell-to-cell) variability.
     # MEMOIR parameterises diag(D) on the log10 scale via D = diag(exp(C)) (xi2D.m
@@ -84,11 +84,11 @@ Frohlich_2018_mRNA_translation <- function() {
     etalkdeg_mrna   ~ 5.30190 * 0.15494   # exp(-1.8647) = 0.15494 -> 0.8214
     etalkdeg_egfp    ~ 5.30190 * 0.21267   # exp(-1.5480) = 0.21267 -> 1.1276
     etalkdeg_d2egfp  ~ 5.30190 * 0.06133   # exp(-2.7914) = 0.06133 -> 0.3252
-    etalk2_m0_scale  ~ 5.30190 * 0.14599   # exp(-1.9242) = 0.14599 -> 0.7741
+    etalktranslation_m0_scale  ~ 5.30190 * 0.14599   # exp(-1.9242) = 0.14599 -> 0.7741
     etaltlag_mrna           ~ 5.30190 * 0.02848   # exp(-3.5587) = 0.02848 -> 0.1510
-    etalk1_m0        ~ 5.30190 * 10.5161   # exp( 2.3529) = 10.5161 -> 55.7556
+    etalkon_ribosome_m0        ~ 5.30190 * 10.5161   # exp( 2.3529) = 10.5161 -> 55.7556
     etalfracr0_m0    ~ 5.30190 * 0.01972   # exp(-3.9263) = 0.01972 -> 0.1045
-    etalk2           ~ 5.30190 * 0.29135   # exp(-1.2332) = 0.29135 -> 1.5446
+    etalktranslation           ~ 5.30190 * 0.29135   # exp(-1.2332) = 0.29135 -> 1.5446
     # No IIV on offset: in the source per-experiment phi mapping
     # (experiments_transfection_ribo.m), offset uses beta(6) alone with no
     # random-effect b -- it is a population-common parameter only.
@@ -112,12 +112,12 @@ Frohlich_2018_mRNA_translation <- function() {
     lkdeg_gfp_i <- lkdeg_egfp    * (1 - STUDY_d2eGFP) + lkdeg_d2egfp     * STUDY_d2eGFP +
                    etalkdeg_egfp * (1 - STUDY_d2eGFP) + etalkdeg_d2egfp  * STUDY_d2eGFP
     kdeg_gfp    <- exp(lkdeg_gfp_i)
-    k2_m0_scale <- exp(lk2_m0_scale + etalk2_m0_scale)
+    ktranslation_m0_scale <- exp(lktranslation_m0_scale + etalktranslation_m0_scale)
     tlag_mrna          <- exp(ltlag_mrna          + etaltlag_mrna)
     offset      <- exp(loffset)
-    k1_m0       <- exp(lk1_m0       + etalk1_m0)
+    kon_ribosome_m0       <- exp(lkon_ribosome_m0       + etalkon_ribosome_m0)
     fracr0_m0   <- exp(lfracr0_m0   + etalfracr0_m0)
-    k2          <- exp(lk2          + etalk2)
+    ktranslation          <- exp(lktranslation          + etalktranslation)
 
     # ODE system -- Frohlich 2018 model (ii), as encoded in
     # project/models/transfection_ribo_syms.m. State 'mrna' is the free
@@ -125,9 +125,9 @@ Frohlich_2018_mRNA_translation <- function() {
     # protein concentration; 'ribo' is the free ribosome concentration. The
     # bound mRNA-ribosome complex is the conservation residual
     # (fracr0_m0 - ribo) -- ribosome total = free + bound = fracr0_m0.
-    d/dt(mrna) <- -kdeg_mrna * mrna - k1_m0 * mrna * ribo + k2 * (fracr0_m0 - ribo)
-    d/dt(gfp)  <-  k2_m0_scale * (fracr0_m0 - ribo) - kdeg_gfp * gfp
-    d/dt(ribo) <- -k1_m0 * mrna * ribo + k2 * (fracr0_m0 - ribo)
+    d/dt(mrna) <- -kdeg_mrna * mrna - kon_ribosome_m0 * mrna * ribo + ktranslation * (fracr0_m0 - ribo)
+    d/dt(gfp)  <-  ktranslation_m0_scale * (fracr0_m0 - ribo) - kdeg_gfp * gfp
+    d/dt(ribo) <- -kon_ribosome_m0 * mrna * ribo + ktranslation * (fracr0_m0 - ribo)
 
     # Initial conditions: pre-transfection, only free ribosomes exist.
     mrna(0) <- 0

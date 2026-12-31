@@ -75,7 +75,8 @@ Ghosh_2026_acetaminophen_hepatotoxicity_qsp <- function() {
     "klyse",
     "krevox",
     "ksulf",
-    "rregen"
+    "rregen",
+    "kuptake_hepatocyte"
   )
 
   # APAP enters the standalone module as a bolus into the extracellular pool
@@ -179,7 +180,7 @@ Ghosh_2026_acetaminophen_hepatotoxicity_qsp <- function() {
   )
 
   ini({
-    ku <- fixed(8.33e-05); label("APAP uptake rate into the hepatocyte (1/s)") # Table S1 'k_u' 8.33e-05 /s (approximated); Table 2 H1 0% zonation 8.33e-05
+    kuptake_hepatocyte <- fixed(8.33e-05); label("APAP uptake rate into the hepatocyte (1/s)") # Table S1 'k_u' 8.33e-05 /s (approximated); Table 2 H1 0% zonation 8.33e-05
     ksulf <- fixed(2.62e+09); label("Sulfation rate constant, APAP + PAPS (cell/mol/s)") # Table S1 'k_s' 2.62e+09 cell/mol/s (Reddyhoff 2015); Table 2 H2 0% zonation 2.62e09
     kgluc <- fixed(3.46e-05); label("Glucuronidation rate constant of APAP (1/s)") # Table S1 'k_G' 3.46e-05 /s (Reith 2009; Reddyhoff 2015); Table 2 H3 portal 0% zonation 3.46e-05
     kcyp1a2 <- fixed(2.60e-06); label("CYP1A2 oxidation rate constant of APAP to NAPQI (1/s)") # Table S1 'k_CYP1A2' 2.60e-06 /s (calculated from Laine 2009); Table 3 0% zonation 2.60e-06
@@ -221,7 +222,7 @@ Ghosh_2026_acetaminophen_hepatotoxicity_qsp <- function() {
     kcyp <- (kcyp1a2 + kcyp2e1 + kcyp3a4) / 3
 
     # Metabolic fluxes (fmol/cell/s).
-    flux_uptake <- ku * hep_apap_ext # Eq 2: extracellular -> intracellular
+    flux_uptake <- kuptake_hepatocyte * hep_apap_ext # Eq 2: extracellular -> intracellular
     flux_sulf <- ksulf_f * hep_paps * hep_apap # sulfation (consumes PAPS)
     flux_gluc <- kgluc * hep_apap # glucuronidation
     flux_ox <- kcyp * hep_apap # oxidation APAP -> NAPQI

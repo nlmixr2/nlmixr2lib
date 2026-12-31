@@ -113,5 +113,9 @@ former_names:
   now: e0_anc_fourier_sin2
   models: 1
   step: numbered-series
+- name: logitp_dropout
+  now: logite0_dropout
+  models: 1
+  step: short-stems
 gloss: canonical bare PD baseline parameter
 section: Paper-named mechanistic parameters

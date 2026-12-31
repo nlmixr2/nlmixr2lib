@@ -112,10 +112,10 @@ knitr::kable(pop_table(mod_pd$population), caption = "Hemoglobin model populatio
 | `lkin_rbc` | log(0.0351) 10^12/L/day | Table 2 |
 | `lemax` | log(0.552) | Table 2 |
 | `lauc50` | log(43500) nmol*h/L | Table 2 |
-| `fb` | -1.41 | Table 2 |
+| `pow_hemoglobin_rbc_production` | -1.41 | Table 2 |
 | `cov_age_kin_mch`, `cov_bmi_kin_mch`, `cov_race_black_kin_mch` | 0.0235, -0.0583, 0.948 | Table 2; control stream THETA(15), (12), (10) |
 | `cov_sexm_kin_rbc`, `cov_age_kin_rbc`, `cov_bmi_kin_rbc`, `cov_race_asian_kin_rbc`, `cov_alt_kin_rbc` | 1.07, -0.0592, 0.0451, 0.970, 0.0169 | Table 2; control stream THETA(7), (11), (13), (14), (16) |
-| `etalkin_mch`, `etalkin_rbc`, `etalauc50`, `etafb` | log(1 + CV^2) of 5.76, 7.49, 83.0, 79.7 % | Table 2 (CV% footnote) |
+| `etalkin_mch`, `etalkin_rbc`, `etalauc50`, `etapow_hemoglobin_rbc_production` | log(1 + CV^2) of 5.76, 7.49, 83.0, 79.7 % | Table 2 (CV% footnote) |
 | `addSd_MCH`, `addSd_RBC` | 0.522 pg, 0.159 10^12/L | Table 2; control stream THETA(8), THETA(9) with $SIGMA 1 FIX |
 | `ktr = 4 / lifespan` | n/a | Results "Final model"; control stream $PK |
 | `d/dt(mch1) = Kin_MCH (1 - Emax AUC / (AUC50 + AUC)) - ktr mch1` | n/a | Results equation; control stream DADT(1) |
@@ -169,7 +169,7 @@ ref_patient <- function(id = 1L, SEXF = 0L) {
 # Typical-value solve: every eta supplied as a zero column with omega = NA,
 # which is deterministic for any number of subjects.
 pd_solve_typ <- function(events) {
-  events[c("etalkin_mch", "etalkin_rbc", "etalauc50", "etafb")] <- 0
+  events[c("etalkin_mch", "etalkin_rbc", "etalauc50", "etapow_hemoglobin_rbc_production")] <- 0
   rxode2::rxSolve(
     mod_pd, events = events, omega = NA, sigma = NA,
     covsInterpolation = "locf", returnType = "data.frame"

@@ -105,5 +105,17 @@ former_names:
   now: lhaz_base_day100plus
   models: 1
   step: short-names
+- name: lhaz0_drug
+  now: lhaz_base_drug
+  models: 1
+  step: short-stems
+- name: lhaz0_placebo
+  now: lhaz_base_placebo
+  models: 1
+  step: short-stems
+- name: logithaz0
+  now: logithaz_base
+  models: 1
+  step: short-stems
 gloss: canonical log-transformed baseline hazard of a time-to-event model
 section: Paper-named mechanistic parameters

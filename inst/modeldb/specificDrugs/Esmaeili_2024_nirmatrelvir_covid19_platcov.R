@@ -152,7 +152,7 @@ Esmaeili_2024_nirmatrelvir_covid19_platcov <- function() {
     # ln(x) = log10(x) * log(10); ln-scale SDs are log10-scale SDs * log(10).
     lkinfect <- log(10^-7.28)
     label("Viral infectivity beta (mL/copies/day)") # Table S5 'log10 beta' = -7.28
-    lp <- log(10^2.72)
+    lprod_virus <- log(10^2.72)
     label("Virion production rate per productively infected cell pi (copies/mL/cell/day)") # Table S5 'log10 pi' = 2.72
     lk_refractory_target <- log(10^-1.57)
     label("Reversion rate of refractory to susceptible cells rho (1/day)") # Table S5 'log10 rho' = -1.57
@@ -207,7 +207,7 @@ Esmaeili_2024_nirmatrelvir_covid19_platcov <- function() {
 
     # ---- IIV (Table S5 SDs; log10-scale SDs x log(10), squared) ----
     etalkinfect ~ 0.0169849 # Table S5 log10 beta SD 5.66e-2
-    etalp ~ 0.512805 # Table S5 log10 pi SD 0.311
+    etalprod_virus ~ 0.512805 # Table S5 log10 pi SD 0.311
     etalk_refractory_target ~ 4.60536 # Table S5 log10 rho SD 0.932
     etalk_target_refractory ~ 7.38236 # Table S5 log10 phi SD 1.18
     etalkdeath_infected ~ 0.309136 # Table S5 delta SD 0.556
@@ -224,7 +224,7 @@ Esmaeili_2024_nirmatrelvir_covid19_platcov <- function() {
   model({
     # 1. Individual viral-dynamic parameters
     kinfect <- exp(lkinfect + etalkinfect)
-    p <- exp(lp + etalp)
+    prod_virus <- exp(lprod_virus + etalprod_virus)
     k_refractory_target <- exp(lk_refractory_target + etalk_refractory_target)
     k_target_refractory <- exp(lk_target_refractory + etalk_target_refractory)
     kdeath_infected <- exp(lkdeath_infected + etalkdeath_infected)
@@ -264,7 +264,7 @@ Esmaeili_2024_nirmatrelvir_covid19_platcov <- function() {
     d/dt(refractory) <- k_target_refractory * infected * target - k_refractory_target * refractory
     d/dt(eclipse) <- kinfect * target * virus_pos - ktr_eclipse * eclipse
     d/dt(infected) <- ktr_eclipse * eclipse - kdeath_infected * infected - madapt_t * infected
-    d/dt(virus) <- (1 - eps) * p * infected - kel_virus * virus
+    d/dt(virus) <- (1 - eps) * prod_virus * infected - kel_virus * virus
 
     target(0) <- exp(ltarget0)
     virus(0) <- exp(lvirus0)

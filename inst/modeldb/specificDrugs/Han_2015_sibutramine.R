@@ -98,10 +98,10 @@ Han_2015_sibutramine <- function() {
     # to match the source paper's additive IIV structure on the female placebo
     # coefficient (`p_fem + eta`); bex is left on linear scale because the
     # estimate is negative (Table 2 BEX = -4.74).
-    lmw     <- log(89.1)         ; label("Typical baseline body weight in males (kg)")  # Han 2015 Table 2: MW = 89.1 kg (Baseline body weight; BASE = MW - SEX * FWC)
+    lrbase_bw     <- log(89.1)         ; label("Typical baseline body weight in males (kg)")  # Han 2015 Table 2: MW = 89.1 kg (Baseline body weight; BASE = MW - SEX * FWC)
     lwt_offset_female    <- log(11.4)         ; label("Female weight correction subtracted from MW for females (kg)")  # Han 2015 Table 2: FWC = 11.4 kg
     lkout  <- log(0.00947)      ; label("Body-weight loss rate constant (1/day)")  # Han 2015 Table 2: k_out = 0.00947 day^-1 (asymptotic-weight-loss half-life = ln(2)/k_out = 73.2 days; Discussion)
-    p_fem   <- 0.0327            ; label("Placebo-effect coefficient in females at reference BMI 30.1; fraction of k_in inhibited (fraction)")  # Han 2015 Table 2: P_fem = 0.0327
+    imax_placebo_female   <- 0.0327            ; label("Placebo-effect coefficient in females at reference BMI 30.1; fraction of k_in inhibited (fraction)")  # Han 2015 Table 2: P_fem = 0.0327
     pow_bmi_placebo     <- -4.74             ; label("Exponent of mean-normalised baseline BMI on placebo effect (unitless)")  # Han 2015 Table 2: BEX = -4.74; negative exponent gives larger placebo effect at lower BMI (Discussion)
     lemax   <- log(0.0735)       ; label("Maximal drug inhibition of weight gain (fraction)")  # Han 2015 Table 2: E_max = 0.0735 (paper Discussion: 'Empirical maximal efficacy was 7.35%')
     lauc50  <- log(106)          ; label("Sum-AUC at half-maximal drug inhibition AUC_50 (h*ng/mL)")  # Han 2015 Table 2: AUC_50 = 106 h*ng/mL
@@ -120,8 +120,8 @@ Han_2015_sibutramine <- function() {
     etalq     ~ log(1 + 0.820^2)        # Han 2015 Table 2: Q_M1 CV 82.0 %
     etalcl_m2 ~ log(1 + 0.296^2)        # Han 2015 Table 2: CL_M2 CV 29.6 %
     etalka    ~ log(1 + 1.172^2)        # Han 2015 Table 2: k_a CV 117.2 %
-    etalmw    ~ log(1 + 0.125^2)        # Han 2015 Table 2: BASE (MW) CV 12.5 %; eta is applied to log MW so the same eta is shared by males (BASE = MW * exp(eta)) and females (BASE = MW * exp(eta) - FWC) per the source equation BASE = MW - SEX*FWC
-    etap_fem  ~ (0.0435 * 0.0327)^2     # Han 2015 Table 2: P_fem additive BSV CV 4.35 % (NONMEM CV% = 100 * sigma / theta -> sigma = 0.0435 * 0.0327 = 1.42e-3; omega^2 = sigma^2 = 2.02e-6)
+    etalrbase_bw    ~ log(1 + 0.125^2)        # Han 2015 Table 2: BASE (MW) CV 12.5 %; eta is applied to log MW so the same eta is shared by males (BASE = MW * exp(eta)) and females (BASE = MW * exp(eta) - FWC) per the source equation BASE = MW - SEX*FWC
+    etaimax_placebo_female  ~ (0.0435 * 0.0327)^2     # Han 2015 Table 2: P_fem additive BSV CV 4.35 % (NONMEM CV% = 100 * sigma / theta -> sigma = 0.0435 * 0.0327 = 1.42e-3; omega^2 = sigma^2 = 2.02e-6)
 
     # Residual error. Han 2015 Results: 'For both metabolites, only a
     # proportional error model was chosen'. Table 2 reports a single
@@ -183,9 +183,9 @@ Han_2015_sibutramine <- function() {
     # exponential between-subject spread of the typical male baseline weight;
     # for females the same eta shifts MW in log-space before the additive
     # female-weight correction FWC is subtracted.
-    mw    <- exp(lmw + etalmw)
+    rbase_bw    <- exp(lrbase_bw + etalrbase_bw)
     wt_offset_female   <- exp(lwt_offset_female)
-    base  <- mw - SEXF * wt_offset_female
+    base  <- rbase_bw - SEXF * wt_offset_female
     kout <- exp(lkout)
     k_in  <- kout * base
 
@@ -193,7 +193,7 @@ Han_2015_sibutramine <- function() {
     # female subjects'; SEXF gates the term to zero in males. The additive
     # eta is applied to p_fem so that the additive variability lives only on
     # the female-side coefficient (consistent with the paper's structure).
-    p_fem_i <- p_fem + etap_fem
+    p_fem_i <- imax_placebo_female + etaimax_placebo_female
     p_max   <- p_fem_i * SEXF * (BMI / 30.1)^pow_bmi_placebo
 
     # Drug effect (sigmoidal Emax on AUC_ss,sum).

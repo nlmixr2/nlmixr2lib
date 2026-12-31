@@ -84,7 +84,7 @@ Simpson_2013_chloroquine <- function() {
     # Simpson 2013 study because the paper's structural equation and the
     # normalised-uptake range are common across all four drugs.
     # ---------------------------------------------------------------------
-    e0   <- fixed(0.01); label("Minimum normalised hypoxanthine uptake at maximal drug inhibition (fraction)") # Table 3 footnote (#E0 fixed to 0.01)
+    emin   <- fixed(0.01); label("Minimum normalised hypoxanthine uptake at maximal drug inhibition (fraction)") # Table 3 footnote (#E0 fixed to 0.01)
     emax <- fixed(0.98); label("Maximum normalised hypoxanthine uptake at zero drug (fraction)") # Table 3 footnote (#Emax fixed to 0.98)
 
     # ---------------------------------------------------------------------
@@ -169,7 +169,7 @@ Simpson_2013_chloroquine <- function() {
     # approaches Emax - E0 and E -> E0. Maximum inhibition occurs at E = 0
     # corresponding to no parasite growth.
     # ---------------------------------------------------------------------
-    effect <- emax - (emax - e0) * conc^hill / (conc^hill + ec50^hill)
+    effect <- emax - (emax - emin) * conc^hill / (conc^hill + ec50^hill)
 
     # ---------------------------------------------------------------------
     # Observation model: combined additive + proportional residual error

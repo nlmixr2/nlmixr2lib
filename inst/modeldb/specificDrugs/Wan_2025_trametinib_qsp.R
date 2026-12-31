@@ -192,15 +192,15 @@ Wan_2025_trametinib_qsp <- function() {
     lkout_tpr <- fixed(log(0.875)); label("Dissipation rate constant of TPR, kout_TPR (1/h)") # Sang 2021 Table 1 human 0.875
     lgain_feedback_map <- fixed(log(0.0029)); label("MAP feedback constant at the reference MAP, FB_MAP_0 (1/mmHg)") # Sang 2021 Table 1 FB_MAP_0 2.9e-3
     cov_mean_arterial_pressure_bl_fb <- fixed(-1.98); label("Power exponent of baseline MAP on the MAP feedback constant (unitless)") # Sang 2021 Eq. 8 exponent -1.98
-    lfb_lvesv <- fixed(log(0.0042)); label("Feedback of LVESV on LVEDV dissipation, FB_LVESV, cardiovascular healthy (1/mL)") # Wan 2025 Table 2 FB_LVESV Healthy 0.0042
-    lfb_lvesv_hypert <- fixed(log(0.0045)); label("FB_LVESV in hypertension (1/mL)") # Wan 2025 Table 2 FB_LVESV Hypertension 0.0045
-    lfb_lvesv_dcm <- fixed(log(0.0028)); label("FB_LVESV in dilated cardiomyopathy (1/mL)") # Wan 2025 Table 2 FB_LVESV Dilated Cardiomyopathy 0.0028
+    lgain_feedback_lvesv <- fixed(log(0.0042)); label("Feedback of LVESV on LVEDV dissipation, FB_LVESV, cardiovascular healthy (1/mL)") # Wan 2025 Table 2 FB_LVESV Healthy 0.0042
+    lgain_feedback_lvesv_hypertension <- fixed(log(0.0045)); label("FB_LVESV in hypertension (1/mL)") # Wan 2025 Table 2 FB_LVESV Hypertension 0.0045
+    lgain_feedback_lvesv_dilated_cardiomyopathy <- fixed(log(0.0028)); label("FB_LVESV in dilated cardiomyopathy (1/mL)") # Wan 2025 Table 2 FB_LVESV Dilated Cardiomyopathy 0.0028
 
     # Between-patient variability: Table S2 CVs (log-normal, omega^2 = log(1 + CV^2))
     # and Table 2 CV_FB_LVESV.
     etalcl ~ fixed(0.0861777) # Table S2 Trametinib CVCL = 0.3 -> log(1 + 0.3^2)
     etalq ~ fixed(0.494696) # Table S2 Trametinib CVQ = 0.8 -> log(1 + 0.8^2)
-    etalfb_lvesv ~ fixed(0.015259) # Table 2 CV_FB_LVESV 0.124 -> log(1 + 0.124^2)
+    etalgain_feedback_lvesv ~ fixed(0.015259) # Table 2 CV_FB_LVESV 0.124 -> log(1 + 0.124^2)
 
     # Simulation-only model: no residual error is reported.
     propSd <- fixed(0); label("Proportional residual SD on Cc; not reported (fraction)") # simulation-only model, no residual error reported
@@ -284,14 +284,14 @@ Wan_2025_trametinib_qsp <- function() {
     kout_edv <- exp(lkout_edv)
     kout_hr <- exp(lkout_hr)
     kout_tpr <- exp(lkout_tpr)
-    lfb_pop <- lfb_lvesv
+    lfb_pop <- lgain_feedback_lvesv
     if (DIS_HYPERT == 1) {
-      lfb_pop <- lfb_lvesv_hypert
+      lfb_pop <- lgain_feedback_lvesv_hypertension
     }
     if (DIS_DILATED_CARDIOMYOPATHY == 1) {
-      lfb_pop <- lfb_lvesv_dcm
+      lfb_pop <- lgain_feedback_lvesv_dilated_cardiomyopathy
     }
-    fb_lvesv <- exp(lfb_pop + etalfb_lvesv)
+    gain_feedback_lvesv <- exp(lfb_pop + etalgain_feedback_lvesv)
 
     # 106.596 mmHg is the reference MAP of the Sang 2021 MAP-feedback relation
     sv_bl <- LVEDV_BL - LVESV_BL
@@ -299,7 +299,7 @@ Wan_2025_trametinib_qsp <- function() {
     fb_map <- exp(lgain_feedback_map) * (MEAN_ARTERIAL_PRESSURE_BL / 106.596)^cov_mean_arterial_pressure_bl_fb
 
     kin_sv <- kout_sv * sv_bl / (1 - fb_map * MEAN_ARTERIAL_PRESSURE_BL)
-    kin_edv <- kout_edv * (1 - fb_lvesv * LVESV_BL) * LVEDV_BL / (1 + fb_map * MEAN_ARTERIAL_PRESSURE_BL)
+    kin_edv <- kout_edv * (1 - gain_feedback_lvesv * LVESV_BL) * LVEDV_BL / (1 + fb_map * MEAN_ARTERIAL_PRESSURE_BL)
     kin_hr <- kout_hr * HR_BL / (1 - fb_map * MEAN_ARTERIAL_PRESSURE_BL)
     kin_tpr <- kout_tpr * tpr_bl / (1 - fb_map * MEAN_ARTERIAL_PRESSURE_BL)
 
@@ -320,7 +320,7 @@ Wan_2025_trametinib_qsp <- function() {
 
     # ETKI replaces the Sang 2021 drug effect on SV production (Eq. 15)
     d/dt(sv) <- (kin_sv * (1 - fb_map * MAP) * etki - kout_sv * sv) * flag
-    d/dt(edv) <- (kin_edv * (1 + fbmap_clamped) - kout_edv * (1 - fb_lvesv * LVESV) * edv) * flag
+    d/dt(edv) <- (kin_edv * (1 + fbmap_clamped) - kout_edv * (1 - gain_feedback_lvesv * LVESV) * edv) * flag
     d/dt(hr) <- (kin_hr * (1 - fbmap_clamped) - kout_hr * hr) * flag
     d/dt(tpr) <- (kin_tpr * (1 - fbmap_clamped) - kout_tpr * tpr) * flag
 

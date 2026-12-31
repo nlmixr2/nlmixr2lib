@@ -125,7 +125,7 @@ collects them in one place. "S1 Text" is the published Berkeley Madonna code.
 | `lk_isf_blood` (KIB) | 0.052 | Table 3; Discussion |
 | `lk_isf_tissue` (KIT) | 3.56 | Table 3; Discussion |
 | `lk_tissue_isf` (KTI) | 2.60 | Table 3; Discussion |
-| `lfb_lung` (PT) | 0.30 | Table 3; Discussion "PT was defined as 0.3" |
+| `lf_lung_bound` (PT) | 0.30 | Table 3; Discussion "PT was defined as 0.3" |
 | `fu` (= 1 - PB) | 0.812 | Table 3 (PB = 0.188 bound), ref [31] |
 | `lcl_renal` (KurineC) | 0.3 L/h/kg | Table 3; Discussion |
 | `lcl_nonrenal` (KbileC) | 0.01 L/h/kg | Table 3; Discussion |
@@ -253,7 +253,7 @@ mc_params <- function(n, seed) {
     lk_isf_tissue = log(rtrunclnorm(n, 3.56, 0.30)),
     lk_tissue_isf = log(rtrunclnorm(n, 2.60, 0.30)),
     lcl_renal     = log(rtrunclnorm(n, 0.30, 0.30)),
-    lfb_lung      = log(rtrunclnorm(n, 0.30, 0.30))
+    lf_lung_bound      = log(rtrunclnorm(n, 0.30, 0.30))
   )
 }
 
@@ -908,7 +908,7 @@ not weight-invariant.
 equations of S1 Text use a symbol `PBtissue` that is never assigned anywhere in
 the listing. It is `PT`, the lung-tissue bound fraction of Table 3 (0.3): it
 appears exactly where a lung-tissue binding term belongs, and the Discussion
-states "PT was defined as 0.3 for the final model". Encoded as `lfb_lung`.
+states "PT was defined as 0.3 for the final model". Encoded as `lf_lung_bound`.
 
 **E4 -- Table 3 point estimate vs Table 4 lognormal mean.** Table 4
 parameterises each lognormal so its *arithmetic mean* equals the Table 3 value,

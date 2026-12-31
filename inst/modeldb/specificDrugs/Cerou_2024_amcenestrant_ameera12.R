@@ -195,7 +195,7 @@ Cerou_2024_amcenestrant_ameera12 <- function() {
     cov_lmet_rbase <- 0.41; label("Effect of liver metastasis on log TS0 (unitless)") # Table 3: beta TS0 LIVMET yes = 0.41
 
     # Tumor cell kinetics
-    lks <- fixed(log(0.09)); label("Tumor cell apoptosis rate Ks (1/day)") # Table 3: Ks = 0.09 (fixed)
+    lkdeath <- fixed(log(0.09)); label("Tumor cell apoptosis rate Ks (1/day)") # Table 3: Ks = 0.09 (fixed)
     logitratio_kdeath_kgrow <- logit(0.988); label("Logit of RE = Ks/Kg (unitless; RE in; 0, 1] (unitless)") # Table 3: RE = 0.988
     cov_albr_ratio_kdeath_kgrow <- 5.77; label("Effect of log(ALBR/0.74) on logit RE (unitless)") # Table 3: beta RE logtALBN = 5.77
     cov_met_lymphnode_ratio_kdeath_kgrow <- -0.90; label("Effect of lymph-node metastasis on logit RE (unitless)") # Table 3: beta RE LYMMET yes = -0.90
@@ -232,7 +232,7 @@ Cerou_2024_amcenestrant_ameera12 <- function() {
 
     # Individual parameters
     ts0 <- exp(lrbase + cov_nmetlt3_rbase * nmetlt3 + cov_lmet_rbase * LMET + etalrbase)
-    ks <- exp(lks)
+    kdeath <- exp(lkdeath)
     ratio_kdeath_kgrow <- expit(
       logitratio_kdeath_kgrow + cov_albr_ratio_kdeath_kgrow * logt_albr + cov_met_lymphnode_ratio_kdeath_kgrow * MET_LYMPHNODE +
         cov_noprior_cdk46i_ratio_kdeath_kgrow * (1 - PRIOR_CDK46I) + etalogitratio_kdeath_kgrow
@@ -267,11 +267,11 @@ Cerou_2024_amcenestrant_ameera12 <- function() {
     inhibition <- imax * effect2 / (effect2 + ic50)
 
     # Resistant / sensitive tumor cells (sum of longest diameters, mm)
-    kg <- ks / ratio_kdeath_kgrow
+    kg <- kdeath / ratio_kdeath_kgrow
     tumor_resistant(0) <- ts0 * fres
     tumor_sensitive(0) <- ts0 * (1 - fres)
-    dres <- (kg - ks) * tumor_resistant
-    dsens <- (kg * (1 - inhibition) - ks) * tumor_sensitive
+    dres <- (kg - kdeath) * tumor_resistant
+    dsens <- (kg * (1 - inhibition) - kdeath) * tumor_sensitive
     d/dt(tumor_resistant) <- dres
     d/dt(tumor_sensitive) <- dsens
     TS <- tumor_resistant + tumor_sensitive

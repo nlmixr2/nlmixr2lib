@@ -155,7 +155,7 @@ Peng_2014_MK3577 <- function() {
     # paper-reported point estimates are used here for forward simulation.
     # =====================================================================
     lcl_glucose_insulin_independent      <- log(0.463)    ; label("Insulin-independent glucose clearance CL_G (dL/kg/h)")            # Peng 2014 Table III: CL_G = 0.463 (%RSE 36)
-    lclgi     <- log(0.102)    ; label("Insulin-dependent glucose clearance CL_GI (dL/kg/h/(uU/mL))")    # Peng 2014 Table III: CL_GI = 0.102 (%RSE 30)
+    lcl_glucose_insulin_dependent     <- log(0.102)    ; label("Insulin-dependent glucose clearance CL_GI (dL/kg/h/(uU/mL))")    # Peng 2014 Table III: CL_GI = 0.102 (%RSE 30)
     lq_glucose       <- log(0.180)    ; label("Glucose intercompartmental clearance Q_G (dL/kg/h)")              # Peng 2014 Table III: Q_G = 0.180 (%RSE 14)
     lvc_glucose      <- log(0.845)    ; label("Glucose central volume V_GC (dL/kg)")                             # Peng 2014 Table III: V_GC = 0.845 (%RSE 23)
     lvp_glucose      <- log(0.301)    ; label("Glucose peripheral volume V_GP (dL/kg)")                          # Peng 2014 Table III: V_GP = 0.301 (%RSE 15)
@@ -254,7 +254,7 @@ Peng_2014_MK3577 <- function() {
     # typical-value only).
     # ---------------------------------------------------------------------
     cl_glucose_insulin_independent       <- exp(lcl_glucose_insulin_independent)
-    clgi      <- exp(lclgi)
+    cl_glucose_insulin_dependent      <- exp(lcl_glucose_insulin_dependent)
     q_glucose        <- exp(lq_glucose)
     vc_glucose       <- exp(lvc_glucose + etalvc_glucose)
     vp_glucose       <- exp(lvp_glucose)
@@ -303,7 +303,7 @@ Peng_2014_MK3577 <- function() {
     # baseline glucose Gss and baseline insulin Iss, derived from total
     # insulin-independent + insulin-dependent clearance contributions
     # (Peng 2014 Eq. 3).
-    gprod0    <- rbase_glucose * (cl_glucose_insulin_independent + clgi * rbase_insulin)
+    gprod0    <- rbase_glucose * (cl_glucose_insulin_independent + cl_glucose_insulin_dependent * rbase_insulin)
 
     # GPROD modulates GPROD0 through (1) glucose-self negative feedback
     # via the effect compartment GE, (2) MK-3577 inhibition of the
@@ -325,7 +325,7 @@ Peng_2014_MK3577 <- function() {
     # ---------------------------------------------------------------------
     d/dt(glucose)            <- gprod +
                                 (q_glucose / vp_glucose) * glucose_peripheral -
-                                (q_glucose / vc_glucose + cl_glucose_insulin_independent / vc_glucose + (clgi / vc_glucose) * ci) * glucose
+                                (q_glucose / vc_glucose + cl_glucose_insulin_independent / vc_glucose + (cl_glucose_insulin_dependent / vc_glucose) * ci) * glucose
     d/dt(glucose_peripheral) <- (q_glucose / vc_glucose) * glucose - (q_glucose / vp_glucose) * glucose_peripheral
     d/dt(effect)             <- ke0 * (cgc - effect)
     d/dt(insulin)            <- rbase_insulin * cl_insulin * (cgc / rbase_glucose)^pow_glucose_insulin_secretion *

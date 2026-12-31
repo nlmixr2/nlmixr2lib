@@ -91,7 +91,7 @@ Supplementary Material 1 (Table S1), and the authors' MATLAB implementation
 | Bone cell kinetics (`d_obu`..`ratio_ocy_bone_matrix`) | 15 fixed values | various | Supp Table S1, `fu_modelparameters.m(1-7, 26, 40)` |
 | TGF-beta / PTH / NO / M-CSF | 16 fixed values | various | Supp Table S1, `fu_PTH.m`, `fu_TGFbe.m`, `fu_bi_NO_PTH.m` |
 | RANK-RANKL-OPG & Wnt-Scl-LRP5/6 | 19 fixed values | various | Supp Table S1, `fu_WNT.m`, `fu_Scl.m`, `fu_modelparameters.m` |
-| PMO progression (`p_rankl_pmo_max`..`t50_pmo`) | 4 fixed values | various | Eq. 29, Supp Table S1, `fu_modelparameters.m(57-60)` |
+| PMO progression (`kprod_rankl_pmo_max`..`t50_pmo`) | 4 fixed values | various | Eq. 29, Supp Table S1, `fu_modelparameters.m(57-60)` |
 | Micromechanics, mineralization & damage | 19 fixed values | various | Supp 1 Sections 3.5-3.9, `fu_micromech_V3.m`, `fu_modelparameters.m` |
 | Site-specific stress & steady-state ICs | 18 fixed values | various | `Main_bone_model.m` lines 42-61, `fu_modelparameters.m(28)` |
 | PK ODEs (`depot`, `central`, `peripheral1`, `bone`, `urine`) | 5 ODEs | `mg/day` | Eqs. 3-5, 20-21; `fu_bonecelldynamics_wSclAb.m` lines 191-200 |

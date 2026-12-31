@@ -127,7 +127,8 @@ Chen_2017_TB_MTP_GPDI_mouse <- function() {
     "int_n_re",
     "lk_sbugs_fbugs",
     "lk_fbugs_nbugs",
-    "lk_sbugs_nbugs"
+    "lk_sbugs_nbugs",
+    "lk_nbugs_sbugs"
   )
 
   ini({
@@ -236,7 +237,7 @@ Chen_2017_TB_MTP_GPDI_mouse <- function() {
     label("kSN -- first-order S->N transfer; from Clewe 2016 (1/h)")
     # Chen 2017 Table 2 footnote a: kSN = 7.73e-3, FIXED to in vitro Clewe 2016.
 
-    lkns <- fixed(log(5.11e-5))
+    lk_nbugs_sbugs <- fixed(log(5.11e-5))
     label("kNS -- first-order N->S transfer; from Clewe 2016 (1/h)")
     # Chen 2017 Table 2 footnote a: kNS = 5.11e-5, FIXED to in vitro Clewe 2016.
 
@@ -369,7 +370,7 @@ Chen_2017_TB_MTP_GPDI_mouse <- function() {
     k_sbugs_fbugs     <- exp(lk_sbugs_fbugs)
     k_fbugs_nbugs     <- exp(lk_fbugs_nbugs)
     k_sbugs_nbugs     <- exp(lk_sbugs_nbugs)
-    kns     <- exp(lkns)
+    k_nbugs_sbugs     <- exp(lk_nbugs_sbugs)
     kfs     <- kfs_lin * t   # time-dependent F->S transfer (Chen 2017 Methods)
 
     # ================================================================
@@ -436,9 +437,9 @@ Chen_2017_TB_MTP_GPDI_mouse <- function() {
 
     d/dt(fbugs) <- (kgrow - fg_drug) * fbugs - kfs * fbugs + k_sbugs_fbugs * sbugs -
                    fd_drug * fbugs - k_fbugs_nbugs * fbugs
-    d/dt(sbugs) <- kfs * fbugs - k_sbugs_fbugs * sbugs + kns * nbugs - k_sbugs_nbugs * sbugs -
+    d/dt(sbugs) <- kfs * fbugs - k_sbugs_fbugs * sbugs + k_nbugs_sbugs * nbugs - k_sbugs_nbugs * sbugs -
                    sd_drug * sbugs
-    d/dt(nbugs) <- k_sbugs_nbugs * sbugs + k_fbugs_nbugs * fbugs - kns * nbugs - nd_drug * nbugs
+    d/dt(nbugs) <- k_sbugs_nbugs * sbugs + k_fbugs_nbugs * fbugs - k_nbugs_sbugs * nbugs - nd_drug * nbugs
 
     # ================================================================
     # 7. Observation: log(F + S + N) in CFU/lungs, additive residual

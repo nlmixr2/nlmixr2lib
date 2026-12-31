@@ -75,7 +75,7 @@ check for audit.
 | `d/dt(antibody)` ($A$) | Eq. 1 / Eq. 6 | Eq. 1 / Eq. 6 | molecules/mL/day | Eq. 1 and Eq. 6 with Heaviside $G(t - \tau)$ |
 | `R0`, `Rc` | Eq. 2 / Eq. 7 | Eq. 2 / Eq. 7 | unitless | Theorem 1 (Eq. 2); Model with Antiviral Treatment (Eq. 7) |
 | `lkinfect` ($\beta$, est.) | `1.7505e-6` | `5.561e-7` | mL/(copies*day) | Model Validation Using Real Data |
-| `lk1` ($k_1$, est.) | `379` | `128` | 1/day | Model Validation Using Real Data; Table 1 |
+| `lprod_virus` ($k_1$, est.) | `379` | `128` | 1/day | Model Validation Using Real Data; Table 1 |
 | `lk_neutralization_cytokine` ($p_2$, est.) | `0.2805` | `0.9403` | mL/(cells*day) | Model Validation Using Real Data; Table 1 |
 | `lk_neutralization_antibody` ($p_3$, est.) | `0.0316` | `0.0057` | mL/(molecules*day) | Model Validation Using Real Data; Table 1 |
 | `lkel_virus` ($\mu_3$, est.) | `0.8108` | `0.99` | 1/day | Model Validation Using Real Data; Table 1 |
@@ -84,7 +84,7 @@ check for audit.
 | `lkkill_tcell` ($p_1$) | `0.001` | `0.001` | mL/(cells*day) | Table 1 (assumed) |
 | `lkdeg_antibody_virus` ($p_4$) | `3e-7` | `3e-7` | mL/(copies*day) | Table 1 (assumed) |
 | `lkkill_nkcell` ($p_5$) | `5.74e-4` | `5.74e-4` | mL/(cells*day) | Table 1 [37] |
-| `lk2` ($k_2$) | `5` | `5` | 1/day | Table 1 range 0-10; Model Validation Using Real Data (`k2 = 5`) |
+| `lkprod_cytokine` ($k_2$) | `5` | `5` | 1/day | Table 1 range 0-10; Model Validation Using Real Data (`k2 = 5`) |
 | `lkprod_nkcell` ($r$) | `0.52` | `0.52` | 1/day | Table 1 [37] |
 | `lkgrow_tcell` ($\lambda_1$) | `0.1` | `0.1` | mL/(cells*day) | Table 1 [35] |
 | `lkgrow_bcell` ($\lambda_2$) | `0.01` | `0.01` | mL/(cells*day) | Table 1 [35] |
@@ -113,7 +113,7 @@ declared in "Numerical Simulation" and the parameter units in Table 1:
 | `target` (cells/mL) | `mu1 * target` | `[1/day] * [cells/mL]` = `cells/mL/day` | Yes |
 | `infected` (cells/mL) | `p1 * tcell * infected`, `p5 * nkcell * infected` | `[mL/(cells*day)] * [cells/mL] * [cells/mL]` = `cells/mL/day` | Yes |
 | `infected` (cells/mL) | `mu2 * infected` | `[1/day] * [cells/mL]` = `cells/mL/day` | Yes |
-| `virus` (copies/mL) | `(1 - eps2) * k1 * infected` | `1 * [copies/(cell*day)] * [cells/mL]` = `copies/mL/day` | Yes (Table 1 writes `k1` as `day^-1`, folding copies/cell into the rate) |
+| `virus` (copies/mL) | `(1 - eps2) * k1 * infected` | `1 * [copies/(cell*day)] * [cells/mL]` = `copies/mL/day` | Yes (Table 1 writes `prod_virus` as `day^-1`, folding copies/cell into the rate) |
 | `virus` (copies/mL) | `p2 * cytokine * virus` | `[mL/(cells*day)] * [cells/mL] * [copies/mL]` = `copies/mL/day` | Yes |
 | `virus` (copies/mL) | `p3 * antibody * virus` | `[mL/(molecules*day)] * [molecules/mL] * [copies/mL]` = `copies/mL/day` | Yes |
 | `virus` (copies/mL) | `mu3 * virus` | `[1/day] * [copies/mL]` = `copies/mL/day` | Yes |
@@ -201,7 +201,7 @@ stopifnot(
 mod_subcrit <- mod_a |>
   ini(
     lkinfect = log(2e-8),
-    lk1 = log(500),
+    lprod_virus = log(500),
     lkel_virus = log(0.9),
     lk_neutralization_cytokine = log(0.001),
     lk_neutralization_antibody = log(0.05)
@@ -471,7 +471,7 @@ antiviral drugs that block infection ($\epsilon_1$) or block viral production
 mod_avg <- mod_a |>
   ini(
     lkinfect = log((1.7505e-6 + 5.561e-7) / 2),
-    lk1 = log((379 + 128) / 2),
+    lprod_virus = log((379 + 128) / 2),
     lk_neutralization_cytokine = log((0.2805 + 0.9403) / 2),
     lk_neutralization_antibody = log((0.0316 + 0.0057) / 2),
     lkel_virus = log((0.8108 + 0.99) / 2)
@@ -591,7 +591,7 @@ ggplot(sim_vax, aes(time, log10_viral_load, color = tau_label)) +
   nlmixr2's `eta*` random-effect naming convention, and healthy-cell influx
   $\Pi$ is named `kprod_target` (`lkprod_target` in `ini()`) to avoid shadowing the built-in
   mathematical constant `pi`.
-* **Unit shorthand in Table 1:** Ghosh (2021) Table 1 prints `k1` (viral
+* **Unit shorthand in Table 1:** Ghosh (2021) Table 1 prints `prod_virus` (viral
   production rate from infected cells) and `eta` (antibody production rate from
   B cells) with unit `day^-1` rather than explicit per-cell stoichiometry
   (`copies/(cell*day)` and `molecules/(cell*day)`), and assigns cytokine state

@@ -68,7 +68,7 @@ tribble(
   "Treatment covariate", "cov_trt_emax, cov_trt_slp", "Eq. 5; Suppl. Codes B [INDIVIDUAL] coefficient={0, beta_*_TRT_Placebo}", "exponential on the parameter's own scale",
   "Baseline QoL E0", "logite0", "Table S1 'Baseline QoL score (E0)'", "0.656 (RSE 5.16%)",
   "Maximal toxicity Emax", "logitemax", "Table S1 'Maximal toxicity reducing QoL (Emax)'", "0.0268 (RSE 36.2%)",
-  "Toxicity rate Kp", "lkel", "Table S1 'Toxicity offset rate (Kp, 1/week)'", "0.0705 /week (RSE 30.4%)",
+  "Toxicity rate Kp", "lkonset", "Table S1 'Toxicity offset rate (Kp, 1/week)'", "0.0705 /week (RSE 30.4%)",
   "Improvement rate SLP", "lslope_qol_improvement", "Table S1 'QoL improvement rate (SLP, 1/week)'", "9.98e-4 /week (RSE 24.1%)",
   "Control effect on Emax", "cov_trt_emax", "Table S1 'Effect of control arm on Emax'", "-0.758 (RSE 32.6%)",
   "Control effect on SLP", "cov_trt_slope_qol_improvement", "Table S1 'Effect of control arm on SLP'", "-1.4 (RSE 32.2%)",
@@ -88,7 +88,7 @@ theta <- mod$theta
 published <- c(
   logite0    = log(0.656 / (1 - 0.656)),
   logitemax  = log(0.0268 / (1 - 0.0268)),
-  lkel       = log(0.0705),
+  lkonset       = log(0.0705),
   lslope_qol_improvement       = log(9.98e-4),
   cov_trt_emax = -0.758,
   cov_trt_slope_qol_improvement  = -1.4,
@@ -189,7 +189,7 @@ closed <- as.data.frame(sim) |>
   mutate(id = as.integer(id)) |>
   left_join(etas, by = "id") |>
   mutate(
-    q_ref   = e0Arm - emaxArm * (1 - exp(-kel * time)) + slope_qol_improvement * time,
+    q_ref   = e0Arm - emaxArm * (1 - exp(-konset * time)) + slope_qol_improvement * time,
     sat_ref = pmin(pmax(q_ref, 0.01), 0.99)
   )
 
@@ -223,7 +223,7 @@ stopifnot(
   max(abs(closed$slope_qol_improvement - exp(published[["lslope_qol_improvement"]] +
                              published[["cov_trt_slope_qol_improvement"]] * closed$TRT +
                              closed$eta_arm_slp))) < 1e-12,
-  max(abs(closed$kel - 0.0705)) < 1e-12
+  max(abs(closed$konset - 0.0705)) < 1e-12
 )
 ```
 

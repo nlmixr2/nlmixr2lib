@@ -159,13 +159,13 @@ Li_2026_PF06804103 <- function() {
     etalslope_lam_haz ~ 0.0205 # Table 2 'omega2 log(alpha)' = 0.0205 (CV 14%)
 
     # ---- Tumor dynamics (Li 2026 Table 3) ----
-    lp <- log(1.958e-5); label("Tumor growth rate KG for a 63.45-kg patient with baseline SLD exp(3.98) mm (1/h)") # Table 3 'ThetaKG (hr-1)' = 0.00001958 (RSE 54%)
+    lkgrow <- log(1.958e-5); label("Tumor growth rate KG for a 63.45-kg patient with baseline SLD exp(3.98) mm (1/h)") # Table 3 'ThetaKG (hr-1)' = 0.00001958 (RSE 54%)
     lkkill <- log(4.079e-5); label("Tumor kill rate constant KD per unit concentration (1/h/(ug/mL))") # Table 3 'ThetaKD (1/[hr * ug/mL])' = 0.00004079 (RSE 37%)
     lkdecay_drug_effect <- log(0.0015); label("Resistance rate constant lambda, exponential decay of the kill rate (1/h)") # Table 3 'Thetalambda (hr-1)' = 0.0015 (RSE 77%)
-    cov_wt_p <- 5.097; label("Power exponent of body weight (WT/63.45) on KG (unitless)") # Table 3 'ThetaKG-BWT' = 5.097 (RSE 22%)
-    cov_tum_sld_p <- 4.536; label("Power exponent of log baseline SLD (log(TUM_SLD)/3.98) on KG (unitless)") # Table 3 'ThetaKG-BSLD' = 4.536 (RSE 38%)
+    cov_wt_kgrow <- 5.097; label("Power exponent of body weight (WT/63.45) on KG (unitless)") # Table 3 'ThetaKG-BWT' = 5.097 (RSE 22%)
+    cov_tum_sld_kgrow <- 4.536; label("Power exponent of log baseline SLD (log(TUM_SLD)/3.98) on KG (unitless)") # Table 3 'ThetaKG-BSLD' = 4.536 (RSE 38%)
 
-    etalp ~ 2.04 # Table 3 'omega2 KG' = 2.04 (CV 143%)
+    etalkgrow ~ 2.04 # Table 3 'omega2 KG' = 2.04 (CV 143%)
     etalkkill ~ 0.894 # Table 3 'omega2 KD' = 0.894 (CV 95%)
     etalkdecay_drug_effect ~ 1.31 # Table 3 'omega2 lambda' = 1.31 (CV 114%)
 
@@ -214,12 +214,12 @@ Li_2026_PF06804103 <- function() {
     # KG covariate model from the authors' code: (BWT/63.45)^e * (LBSLD/3.98)^e,
     # with LBSLD = log(BSLD in mm). Time in the resistance term is time since
     # the first dose.
-    p <- exp(lp + etalp) * (WT / 63.45)^cov_wt_p * (log(TUM_SLD) / 3.98)^cov_tum_sld_p
+    kgrow <- exp(lkgrow + etalkgrow) * (WT / 63.45)^cov_wt_kgrow * (log(TUM_SLD) / 3.98)^cov_tum_sld_kgrow
     kkill <- exp(lkkill + etalkkill)
     kdecay_drug_effect <- exp(lkdecay_drug_effect + etalkdecay_drug_effect)
 
     tumor_size(0) <- TUM_SLD
-    d/dt(tumor_size) <- p * tumor_size - kkill * exp(-kdecay_drug_effect * t) * Cc * tumor_size
+    d/dt(tumor_size) <- kgrow * tumor_size - kkill * exp(-kdecay_drug_effect * t) * Cc * tumor_size
 
     Cc ~ lnorm(expSd)
     tumor_size ~ lnorm(expSd_tumor_size)

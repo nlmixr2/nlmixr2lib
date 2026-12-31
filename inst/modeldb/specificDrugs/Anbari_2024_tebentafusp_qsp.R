@@ -179,7 +179,8 @@ Anbari_2024_tebentafusp_qsp <- function() {
     "k_m1p1_tcr_nonsignal",
     "unit_cell",
     "unit_day",
-    "n_generations_tcr"
+    "n_generations_tcr",
+    "kexternalization_mhc"
   )
 
   units <- list(
@@ -589,8 +590,8 @@ Anbari_2024_tebentafusp_qsp <- function() {
     apc0_t <- fixed(4e+08); label("Steady state density of CD103+ APCs in the tumor, calculated to fit basal APC... (cell/L)")  # Supplementary Data 2 (APC0_T = 4e+05 cell/milliliter)
     apc0_ln <- fixed(1.2e+09); label("Steady state density of all APC subtypes in the LN Catron 2004, PMID: 1535794... (cell/L)")  # Supplementary Data 2 (APC0_LN = 1200000 cell/milliliter)
     n_sites_apc <- fixed(10); label("Maxium number of T Cells an APC can interact with De Boer and Perelson 1995, ... (unitless)")  # Supplementary Data 2 (n_sites_APC = 10 dimensionless)
-    kin <- fixed(14.4); label("Rate of MHC internalization Chen 2014, PMID: 25184733 (1/day)")  # Supplementary Data 2 (kin = 14.4 1/day)
-    kout <- fixed(28.8); label("Rate of MHC externalization Chen 2014, PMID: 25184733 (1/day)")  # Supplementary Data 2 (kout = 28.8 1/day)
+    kint_mhc <- fixed(14.4); label("Rate of MHC internalization Chen 2014, PMID: 25184733 (1/day)")  # Supplementary Data 2 (kin = 14.4 1/day)
+    kexternalization_mhc <- fixed(28.8); label("Rate of MHC externalization Chen 2014, PMID: 25184733 (1/day)")  # Supplementary Data 2 (kout = 28.8 1/day)
     k_p0_up <- fixed(14.4); label("Rate of antigen uptake by APCs Chen 2014, PMID: 25184733 (1/day/cell)")  # Supplementary Data 2 (k_P0_up = 14.4 1/day/cell)
     k_xp0_deg <- fixed(2); label("Rate of extracellular antigen degradation Palsson 2013, PMID: 24074340 (1/day)")  # Supplementary Data 2 (k_xP0_deg = 2 1/day)
     k_antigen0_deg <- fixed(17.28); label("Rate of endosomal antigen degradation Chen 2014, PMID: 25184733 (1/day)")  # Supplementary Data 2 (k_P0_deg = 17.28 1/day)
@@ -916,19 +917,19 @@ Anbari_2024_tebentafusp_qsp <- function() {
     v58 <- k_apc_mig * x_V_T_mAPC   # Supplementary Data 5 R58: APC migration to the lymph node
     v59 <- k_mapc_death * x_V_T_mAPC   # Supplementary Data 5 R59: mAPC death in the tumour
     v60 <- k_mapc_death * x_V_LN_mAPC   # Supplementary Data 5 R60: mAPC death in the lymph node
-    v61 <- kout * x_A_e_M1 * vol_a_e - kin * x_A_s_M1 * vol_a_s   # Supplementary Data 5 R61: MHC translocation
+    v61 <- kexternalization_mhc * x_A_e_M1 * vol_a_e - kint_mhc * x_A_s_M1 * vol_a_s   # Supplementary Data 5 R61: MHC translocation
     v65 <- k_antigen0_deg * x_V_e_P0 * vol_v_e   # Supplementary Data 5 R65: Antigen degradation in APC endosomes
     v66 <- k_epitope0_deg * x_V_e_p0 * vol_v_e   # Supplementary Data 5 R66: Epitope degradation in APC endosomes
     v67 <- k_p0_on * x_V_e_p0 * x_A_e_M1 * vol_a_e   # Supplementary Data 5 R67: Antigen-MHC binding in endosome
     v68 <- k_p0_d1 * k_p0_on * x_A_e_M1p0 * vol_a_e   # Supplementary Data 5 R68: Antigen-MHC unbinding in endosome
     v69 <- k_p0_d1 * k_p0_on * x_A_s_M1p0 * vol_a_s   # Supplementary Data 5 R69: Antigen-MHC unbinding on APC surface
-    v70 <- kout * x_A_e_M1p0 * vol_a_e   # Supplementary Data 5 R70: Antigen-MHC translocation
+    v70 <- kexternalization_mhc * x_A_e_M1p0 * vol_a_e   # Supplementary Data 5 R70: Antigen-MHC translocation
     v74 <- k_antigen1_deg * x_V_e_P1 * vol_v_e   # Supplementary Data 5 R74: Antigen degradation in APC endosomes
     v75 <- k_epitope1_deg * x_V_e_p1 * vol_v_e   # Supplementary Data 5 R75: Epitope degradation in APC endosomes
     v76 <- k_p1_on * x_V_e_p1 * x_A_e_M1 * vol_a_e   # Supplementary Data 5 R76: Antigen-MHC binding in endosome
     v77 <- k_p1_d1 * k_p1_on * x_A_e_M1p1 * vol_a_e   # Supplementary Data 5 R77: Antigen-MHC unbinding in endosome
     v78 <- k_p1_d1 * k_p1_on * x_A_s_M1p1 * vol_a_s   # Supplementary Data 5 R78: Antigen-MHC unbinding on APC surface
-    v79 <- kout * x_A_e_M1p1 * vol_a_e   # Supplementary Data 5 R79: Antigen-MHC translocation
+    v79 <- kexternalization_mhc * x_A_e_M1p1 * vol_a_e   # Supplementary Data 5 R79: Antigen-MHC translocation
     v80 <- q_P_teben * (x_V_C_teben/f_volume_available_c_teben - x_V_P_teben/f_volume_available_p_teben)   # Supplementary Data 5 R80: teben diffusive transport to peripheral compartment
     v82 <- q_lymph_node_teben * (x_V_C_teben/f_volume_available_c_teben - x_V_LN_teben/f_volume_available_ln_teben)   # Supplementary Data 5 R82: teben diffusive transport to lymph node compartment
     v85 <- k_cl_teben * x_V_C_teben   # Supplementary Data 5 R85: Drug clearance from central compartment

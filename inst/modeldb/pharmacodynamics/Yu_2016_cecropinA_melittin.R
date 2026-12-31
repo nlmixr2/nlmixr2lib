@@ -44,7 +44,7 @@ Yu_2016_cecropinA_melittin <- function() {
   )
 
   ini({
-    zmic <- 0.37
+    mic_pharmacodynamic <- 0.37
     label("Pharmacodynamic MIC zMIC, net growth zero, in multiples of MIC (unitless)") # Yu 2016 Table S2, row 'CecMel', zMIC = 0.37 (95% CI 0.27,0.46); multiples of the measured MIC
     hill <- 5.12
     label("Hill steepness coefficient kappa of the net-growth curve (unitless)") # Yu 2016 Table S2, row 'CecMel', kappa = 5.12 (95% CI 3.69,7.06)
@@ -64,7 +64,7 @@ Yu_2016_cecropinA_melittin <- function() {
     # AMP(s) concentration a, held static in the central compartment (no PK);
     # expressed in multiples of the broth-microdilution MIC.
     amp <- central
-    ratio <- (amp / zmic)^hill
+    ratio <- (amp / mic_pharmacodynamic)^hill
 
     # Regoes (2004) net-growth Hill function (Yu 2016 equations 3-4).
     mu <- (psimax - psimin) * ratio / (ratio - psimin / psimax)

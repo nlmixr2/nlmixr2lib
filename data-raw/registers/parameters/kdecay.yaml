@@ -72,10 +72,6 @@ former_names:
   models: 2
   step: greek-letters
 - name: lbeta
-  now: lkdecay_dar
-  models: 1
-  step: greek-letters
-- name: lbeta
   now: lkdecay_growth
   models: 7
   step: greek-letters
@@ -227,5 +223,57 @@ former_names:
   now: lkdecay_resistant_kill_exposure
   models: 1
   step: short-names
+- name: lk1
+  now: lkdecay_bnab_distribution
+  models: 1
+  step: short-stems
+- name: lk2
+  now: lkdecay_bnab_terminal
+  models: 1
+  step: short-stems
+- name: lkdec
+  now: lkdecay_haz
+  models: 1
+  step: short-stems
+- name: lkdel
+  now: lkdecay_anaesthesia
+  models: 1
+  step: short-stems
+- name: lkdes
+  now: lkdecay_autoinduction
+  models: 1
+  step: short-stems
+- name: lkdes
+  now: lkdecay_ksyn
+  models: 5
+  step: short-stems
+- name: lkdes
+  now: lkdecay_ksyn_target
+  models: 1
+  step: short-stems
+- name: lkdes
+  now: lkdecay_vmax
+  models: 2
+  step: short-stems
+- name: lkhaz_drug
+  now: lkdecay_haz_drug
+  models: 1
+  step: short-stems
+- name: lkhaz_placebo
+  now: lkdecay_haz_placebo
+  models: 1
+  step: short-stems
+- name: lkint
+  now: lkdecay_intercept
+  models: 1
+  step: short-stems
+- name: lks
+  now: lkdecay_bnp_tmab
+  models: 1
+  step: short-stems
+- name: lktol
+  now: lkdecay_drug_effect
+  models: 1
+  step: short-stems
 gloss: canonical decay rate
 section: Paper-named mechanistic parameters

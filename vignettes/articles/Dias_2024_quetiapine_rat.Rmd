@@ -109,7 +109,7 @@ log-scale SD. The file therefore encodes variances as `(CV% / 100)^2`.
 
 | ODE term | Units multiplied out | Required |
 |---|---|---|
-| `kpin` | ng/mL/h | ng/mL/h |
+| `kprod_precursor` | ng/mL/h | ng/mL/h |
 | `kpout * deff * precursor1` | (1/h)(1)(ng/mL) = ng/mL/h | ng/mL/h |
 | `kout * dopamine * modulator` | (1/h)(ng/mL)(1) = ng/mL/h | ng/mL/h |
 | `dopamine` (into `auc_dopamine`) | ng/mL | (ng/mL h)/h = ng/mL |
@@ -219,7 +219,7 @@ solveGroup <- function(g, times = seq(0, 6.3, by = 0.02), inits = NULL) {
   )
   pars <- c(
     lrbase_precursor1 = log(gp$Pool0),
-    lkpin = log(gp$Kin),
+    lkprod_precursor = log(gp$Kin),
     lrbase_dopamine = log(gp$DA0),
     lslope_dopamine_release = log(gp$EQTP),
     lke0 = log(gp$Keo),
@@ -561,7 +561,7 @@ nanoCompare <- dplyr::bind_rows(lapply(c(0, 1), function(q) {
   )
   s <- rxode2::rxSolve(
     mod, ev, omega = NA, returnType = "data.frame", covsInterpolation = "linear",
-    params = c(lrbase_precursor1 = log(gp$Pool0), lkpin = log(gp$Kin),
+    params = c(lrbase_precursor1 = log(gp$Pool0), lkprod_precursor = log(gp$Kin),
                lrbase_dopamine = log(gp$DA0), lslope_dopamine_release = log(gp$EQTP),
                lke0 = log(gp$Keo), lkout_modulator = log(gp$Kmod),
                lkdeg_nanoparticle = log(gp$KNP), lrbase_nanoparticle = log(gp$NP0),

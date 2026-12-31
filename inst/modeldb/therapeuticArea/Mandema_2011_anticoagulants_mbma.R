@@ -348,7 +348,9 @@ Mandema_2011_anticoagulants_mbma <- function() {
     "ratio_edbld_uthr",
     "ratio_edbld_bthr",
     "ratio_edbld_mixed",
-    "ratio_edbld_heparin"
+    "ratio_edbld_heparin",
+    "coef_slope_bld_crnm",
+    "coef_slope_bld_total"
   )
 
   ini({
@@ -584,10 +586,10 @@ Mandema_2011_anticoagulants_mbma <- function() {
     # slope of the dose-response relationship for total bleeding was smaller
     # than that for major bleeding". The shift is common to all drugs.
     # ------------------------------------------------------------------------
-    sc_bld_crnm <- -0.291
+    coef_slope_bld_crnm <- -0.291
     label("Fractional change in the bleeding dose-response slope for major + CRNM bleeding (unitless)")  # Mandema 2011 Supplementary Data parameter table, Scbld,CRNM+major -0.291 [-0.501 to -0.0804]
 
-    sc_bld_total <- -0.369
+    coef_slope_bld_total <- -0.369
     label("Fractional change in the bleeding dose-response slope for total bleeding (unitless)")  # Mandema 2011 Supplementary Data parameter table, Scbld,total bleed -0.369 [-0.494 to -0.243]
 
     # ========================================================================
@@ -723,8 +725,8 @@ Mandema_2011_anticoagulants_mbma <- function() {
       r_hep   / ratio_edbld_heparin
 
     g_majorbld <- s_bld
-    g_crnmbld  <- s_bld * (1 + sc_bld_crnm)
-    g_bld_total <- s_bld * (1 + sc_bld_total)
+    g_crnmbld  <- s_bld * (1 + coef_slope_bld_crnm)
+    g_bld_total <- s_bld * (1 + coef_slope_bld_total)
 
     # ---- Log odds ratios versus the trial's control arm --------------------
     # These are the source's stated primary response variable and are the

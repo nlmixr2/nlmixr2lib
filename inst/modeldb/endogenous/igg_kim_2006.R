@@ -40,7 +40,7 @@ igg_kim_2006 <- function() {
     # literature values (asterisked in Table 1); Km is the paper's fit.
     lvmax_fcrn_recycling <- log(147); label("Maximal rate of FcRn-mediated recycling (Jmax); i.e., in vivo recycling capacity (mg/day/kg)") # Table 1 'Jmax' row, 147 mg/d/kg (0.98 umol/d/kg); Methods p. 4
     lkm <- log(21); label("Plasma concentration at which a half Jmax reached (Km); The Michaelis constant (mg/mL)") # Table 1 'Km' row, 21.0 mg/mL (140 umol/L); Results p. 5
-    kint <- 0.18; label("Fractional intrinsic catabolic rate (1/day)") # Table 1 'kint' row, 0.180 1/d; Methods p. 4
+    kdeg_igg_intrinsic <- 0.18; label("Fractional intrinsic catabolic rate (1/day)") # Table 1 'kint' row, 0.180 1/d; Methods p. 4
     lvc <- log(42); label("Vascular compartment volume (mL/kg)") # Table 1 'V1' row, 42.0 mL/kg; Methods p. 4
     rbase_igg <- 12.1; label("Steady-state plasma concentration (mg/mL)") # Table 1 'Css' row, 12.1 mg/mL (80.7 umol/L); Results p. 5
   })
@@ -52,13 +52,13 @@ igg_kim_2006 <- function() {
     krmr_0 <- vmax_fcrn_recycling/(vc*(km + rbase_igg))
     jrmr <- krmr_0 * vc * rbase_igg
     # Equation 3
-    kcat_0 <- kint - krmr_0
+    kcat_0 <- kdeg_igg_intrinsic - krmr_0
     # Equation 1
     jcat_0 <- kcat_0 * vc * rbase_igg
     jpro_0 <- jcat_0
 
     krmr <- vmax_fcrn_recycling/(vc*(km + igg))
-    kcat <- kint - krmr
+    kcat <- kdeg_igg_intrinsic - krmr
     d/dt(igg) <- jpro_0/vc - kcat*igg
     igg(0) <- rbase_igg
   })

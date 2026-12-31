@@ -59,7 +59,8 @@ Goyal_2022_eCD4Ig_shiv <- function() {
     "betastar",
     "diestar",
     "artflag",
-    "atiflag"
+    "atiflag",
+    "prod_virus"
   )
 
   units <- list(
@@ -167,7 +168,7 @@ Goyal_2022_eCD4Ig_shiv <- function() {
     label("Productively infected cell death rate dI (1/day)") # Table S9: d_I = 0.4 (fixed)
     delIE <- fixed(11.0)
     label("Effector-mediated infected-cell killing rate delIE (uL/day/cell)") # Table S9 median: delta_IE = 11.0
-    p <- fixed(50000)
+    prod_virus <- fixed(50000)
     label("Virion production rate p (virions/day/cell)") # Table S9: p = 50000 (fixed)
     kclear_virion <- fixed(23)
     label("Virion clearance rate c (1/day)") # Table S9: c = 23 (fixed)
@@ -229,7 +230,7 @@ Goyal_2022_eCD4Ig_shiv <- function() {
     d/dt(eclipse) <- betaeff * virus * target - k_eclipse_productive * eclipse - kdeath_target * eclipse
     d/dt(infected) <- kprod_infected_reactivation + k_eclipse_productive * eclipse - dIeff * infected -
       delIEphase * infected * effector
-    d/dt(virus) <- p * infected - kclear_virion * virus
+    d/dt(virus) <- prod_virus * infected - kclear_virion * virus
     d/dt(effector) <- lambdaE + Omega * infected * effector / (infected + icells50_effector) -
       kdeath_effector * effector
 

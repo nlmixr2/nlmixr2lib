@@ -85,14 +85,14 @@ str(rxode2::rxode(readModelDb("Thai_2023_isatuximab"))$population)
 | `cov_alpr_rbase` (beta3, ALKN) | -0.233 | Table 3 |
 | `cov_lines_rbase` (beta4, LINE) | 0.21 | Table 3 |
 | `cov_japan_rbase` (beta5, Japanese study) | -0.216 | Table 3 |
-| `lp` (KL) | 0.00531 /day | Table 3 |
-| `cov_nonrefractory_len_p` (beta6, REF_Len = N) | -0.514 | Table 3 |
+| `lkgrow` (KL) | 0.00531 /day | Table 3 |
+| `cov_nonrefractory_len_kgrow` (beta6, REF_Len = N) | -0.514 | Table 3 |
 | `lkkill_max` (KD) | 0.0396 /day | Table 3 |
 | `cov_mcprot_kkill_max` (beta7, MPROT) | -0.56 | Table 3 |
 | `lk_resistance_on` (R) | 0.0192 /day | Table 3 |
 | `lec50` (EC50) | 1.13 umol/L (170 mg/L) | Table 3; Results text |
 | `lslope_dexamethasone` (k) | 5.47 L/umol | Table 3 |
-| `etalrbase`, `etalp`, `etalkkill_max`, `etalk_resistance_on`, `etalec50` | omega 39.8, 94.7, 87, 113, 123% | Table 3 |
+| `etalrbase`, `etalkgrow`, `etalkkill_max`, `etalk_resistance_on`, `etalec50` | omega 39.8, 94.7, 87, 113, 123% | Table 3 |
 | `addSd`, `propSd` | 0.477 g/L, 7.21% | Table 3 |
 | `ltime_haz_pfs` (Te) | 272 days | Table 3 |
 | `lshape_haz_pfs` (s) | 1.56 | Table 3 |

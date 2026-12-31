@@ -155,7 +155,10 @@ Yu_2026_dexamethasone_horse_mpbpk <- function() {
     "ffrac_sf1",
     "ffrac_sf2",
     "ffrac_sf3",
-    "ldur_stress"
+    "ldur_stress",
+    "lk_blood_pho_a_blood",
+    "lk_blood_iso_a_blood",
+    "lk_joint_pho_joint"
   )
 
   ini({
@@ -181,8 +184,8 @@ Yu_2026_dexamethasone_horse_mpbpk <- function() {
     lcl_renal <- log(5.69); label("Renal clearance CLr per kg body weight (mL/h/kg)") # Table II: 5.69 (CV 10%)
 
     # ---- Prodrug conversion in blood after IV (and IM) prodrug doses (Table II) ----
-    lkf_pho <- log(16.67); label("Formation rate constant of DEX from DEX sodium phosphate in blood kf,VM_PHO (1/h)") # Table II: 16.67 (CV 34%)
-    lkf_iso <- log(20.59); label("Formation rate constant of DEX from DEX isonicotinate in blood kf,VM_ISO (1/h)") # Table II: 20.59 (CV 27%)
+    lk_blood_pho_a_blood <- log(16.67); label("Formation rate constant of DEX from DEX sodium phosphate in blood kf,VM_PHO (1/h)") # Table II: 16.67 (CV 34%)
+    lk_blood_iso_a_blood <- log(20.59); label("Formation rate constant of DEX from DEX isonicotinate in blood kf,VM_ISO (1/h)") # Table II: 20.59 (CV 27%)
     lfconv_pho <- fixed(log(1)); label("Prodrug conversion bioavailability of DEX sodium phosphate Fc_PHO (fraction)") # Table II: 100% (fixed)
     lfconv_iso <- log(0.695); label("Prodrug conversion bioavailability of DEX isonicotinate Fc_ISO (fraction)") # Table II: 69.5% (CV 8%)
 
@@ -199,7 +202,7 @@ Yu_2026_dexamethasone_horse_mpbpk <- function() {
     lfgi_liquid <- log(0.682); label("Gastrointestinal bioavailability, suspension or solution FGI (fraction)") # Table II: 68.2% (CV 9%)
 
     # ---- Intra-articular dosing (Table II; Results text for the inflamed joint) ----
-    lkf_ia_pho <- fixed(log(30)); label("Formation rate constant of DEX from DEX sodium phosphate in the joint kf,IA_PHO (1/h)") # Table II: 30 (fixed)
+    lk_joint_pho_joint <- fixed(log(30)); label("Formation rate constant of DEX from DEX sodium phosphate in the joint kf,IA_PHO (1/h)") # Table II: 30 (fixed)
     lka_ia <- log(2.61); label("Absorption rate constant of DEX from healthy joints ka,IA (1/h)") # Table II: 2.61 (CV 24%)
     lfdepot_intraarticular <- log(0.830); label("Bioavailability after IA injection into healthy joints FIA (fraction)") # Table II: 83.0% (CV 11%)
     lka_ia_inflamed <- log(5.13); label("Absorption rate constant of DEX from inflamed joints ka,IA (1/h)") # Table II: 5.13 (CV 7%)
@@ -271,8 +274,8 @@ Yu_2026_dexamethasone_horse_mpbpk <- function() {
     clint <- exp(lclint) * bw_typ / 1000
     cl_renal <- exp(lcl_renal) * bw_typ / 1000
 
-    kf_pho <- exp(lkf_pho)
-    kf_iso <- exp(lkf_iso)
+    k_blood_pho_a_blood <- exp(lk_blood_pho_a_blood)
+    k_blood_iso_a_blood <- exp(lk_blood_iso_a_blood)
     fconv_pho <- exp(lfconv_pho)
     fconv_iso <- exp(lfconv_iso)
     ka_im <- exp(lka_im)
@@ -283,7 +286,7 @@ Yu_2026_dexamethasone_horse_mpbpk <- function() {
     ka_oral_liquid <- exp(lka_oral_liquid)
     fgi_solid <- exp(lfgi_solid)
     fgi_liquid <- exp(lfgi_liquid)
-    kf_ia_pho <- exp(lkf_ia_pho)
+    k_joint_pho_joint <- exp(lk_joint_pho_joint)
     ka_ia <- exp(lka_ia)
     fdepot_intraarticular <- exp(lfdepot_intraarticular)
     ka_ia_inflamed <- exp(lka_ia_inflamed)
@@ -314,8 +317,8 @@ Yu_2026_dexamethasone_horse_mpbpk <- function() {
     }
 
     # Inputs to blood (Eq. 8) and liver (Eq. 9)
-    input_iv_im <- kf_pho * fconv_pho * blood_pho * mw_dex / mw_pho +
-      kf_iso * fconv_iso * blood_iso * mw_dex / mw_iso +
+    input_iv_im <- k_blood_pho_a_blood * fconv_pho * blood_pho * mw_dex / mw_pho +
+      k_blood_iso_a_blood * fconv_iso * blood_iso * mw_dex / mw_iso +
       ka_im * fdepot_im * depot_im
     input_ia <- fdepot_intraarticular * ka_ia * joint +
       fia_inflamed * ka_ia_inflamed * (joint_inflamed1 + joint_inflamed2 + joint_inflamed3)
@@ -323,8 +326,8 @@ Yu_2026_dexamethasone_horse_mpbpk <- function() {
       fgi_liquid * ka_oral_liquid * depot_oral_liquid
 
     # Prodrugs in blood after IV or IM dosing (Eqs. 1 and 3)
-    d/dt(blood_pho) <- ka_im_pho * depot_im_pho - kf_pho * blood_pho
-    d/dt(blood_iso) <- ka_im_iso * depot_im_iso - kf_iso * blood_iso
+    d/dt(blood_pho) <- ka_im_pho * depot_im_pho - k_blood_pho_a_blood * blood_pho
+    d/dt(blood_iso) <- ka_im_iso * depot_im_iso - k_blood_iso_a_blood * blood_iso
     # IM depots (Eq. 2; DEX alcohol from the ADAPT code, Dose 14)
     d/dt(depot_im) <- -ka_im * depot_im
     d/dt(depot_im_pho) <- -ka_im_pho * depot_im_pho
@@ -333,8 +336,8 @@ Yu_2026_dexamethasone_horse_mpbpk <- function() {
     d/dt(depot_oral_solid) <- -ka_oral_solid * depot_oral_solid
     d/dt(depot_oral_liquid) <- -ka_oral_liquid * depot_oral_liquid
     # Healthy joint: prodrug conversion then DEX absorption (Eqs. 5-6)
-    d/dt(joint_pho) <- -kf_ia_pho * joint_pho
-    d/dt(joint) <- kf_ia_pho * joint_pho * mw_dex / mw_pho - ka_ia * joint
+    d/dt(joint_pho) <- -k_joint_pho_joint * joint_pho
+    d/dt(joint) <- k_joint_pho_joint * joint_pho * mw_dex / mw_pho - ka_ia * joint
     # Inflamed joint: DEX amount in synovial fluid follows the tri-exponential
     # Eq. 7, carried as three parallel first-order pools whose bioavailability
     # fractions are the intercepts f1-f3 (prodrug dose -> DEX-equivalent dose).

@@ -159,8 +159,8 @@ below collects them.
 | `ratio_edbld_bthr` | 3.72 | Supplement, `EDbld bivalent thrombin inhibitor` [0.652 to 21.3] |
 | `ratio_edbld_mixed` | 0.841 | Supplement, `EDbld mixed FXa and thrombin inhibitors` [0.231 to 3.07] |
 | `ratio_edbld_heparin` | 0.312 | Supplement, `EDbld Heparin` [0.142 to 0.687] |
-| `sc_bld_crnm` | -0.291 | Supplement, `Scbld,CRNM+major` [-0.501 to -0.0804] |
-| `sc_bld_total` | -0.369 | Supplement, `Scbld,total bleed` [-0.494 to -0.243] |
+| `coef_slope_bld_crnm` | -0.291 | Supplement, `Scbld,CRNM+major` [-0.501 to -0.0804] |
+| `coef_slope_bld_total` | -0.369 | Supplement, `Scbld,total bleed` [-0.494 to -0.243] |
 | `e0_pe` | -4.768 | **Figure 1, PE panel** - digitized (see Assumptions) |
 | `e0_majorvte` | -1.964 | **Figure 1, major VTE panel** - digitized |
 | `e0_vte_total` | -0.644 | **Figure 1, VTE panel** - digitized |

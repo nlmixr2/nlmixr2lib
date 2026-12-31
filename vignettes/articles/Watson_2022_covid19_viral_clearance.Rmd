@@ -75,7 +75,7 @@ The same information is available programmatically via the model's
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | Up-and-down trajectory | `A0 + log(x + y) - log(y exp(-x (t - tmax)) + x exp(y (t - tmax)))` | Equation 1; `model_up_down_tdist.stan` |
-| Up-down `e0` (A0) | 4.583 log10 copies/mL | posterior mean of `A0`, `stan_fit_prelim.RData` |
+| Up-down `viral_load_peak` (A0) | 4.583 log10 copies/mL | posterior mean of `A0`, `stan_fit_prelim.RData` |
 | Up-down `lkgrow` (x) | log(1.615) /day | posterior mean of `coef[1]` |
 | Up-down `lkdecay_viral` (y) | log(0.6234) /day | posterior mean of `coef[2]` |
 | Up-down `tpeak_viral_load` (tmax) | -0.5225 day | posterior mean of `t_max_pop` |
@@ -83,7 +83,7 @@ The same information is available programmatically via the model's
 | Up-down correlations | r12 0.4585, r13 0.2434, r14 0.1989, r23 -0.2013, r24 0.7392, r34 0.0821 | posterior mean of `L_Omega %*% t(L_Omega)` |
 | Up-down `addSd`, `dof_resid` | 0.8820; 5 (fixed) | posterior mean of `sigma_vl`; `student_t(5, ...)` in the Stan code |
 | Model 1 | `(A0 + theta1) - alpha exp(theta2) t` | Equation 2 and its hierarchical form; `model_exp_tdist.stan` |
-| Model 1 `e0` (A0) | 4.967 log10 copies/mL | posterior mean of `intercept`, `mod_1.RData`; Suppl. Fig. 1 |
+| Model 1 `viral_load_peak` (A0) | 4.967 log10 copies/mL | posterior mean of `intercept`, `mod_1.RData`; Suppl. Fig. 1 |
 | Model 1 `lkdecay_viral` | log(0.6269) /day | posterior mean of `coef`; Suppl. Fig. 1 |
 | Model 1 random-effect SDs, correlation | 0.8489, 0.3995; 0.3961 | posterior means of `sigmasq_u` and of the correlation; Suppl. Fig. 1 (`sigma_u1`, `sigma_u2`) |
 | Model 1 `addSd`, `dof_resid` | 0.8785; 8.680 | posterior means of `sigma_vl`, `t_dof`; Suppl. Fig. 1 |
@@ -324,7 +324,7 @@ stopifnot(
 
 The up-and-down model describes the whole trajectory, with time measured
 from each episode's sample with the lowest Ct. Its typical value peaks at
-`e0` at `tpeak_viral_load`, and well after the peak it declines log-linearly
+`viral_load_peak` at `tpeak_viral_load`, and well after the peak it declines log-linearly
 at the rate `kdecay_viral`. Its fitted decline rate (0.62 /day) is close to the
 clearance rate of Model 1 (0.63 /day), which was fitted to the post-peak
 samples only.

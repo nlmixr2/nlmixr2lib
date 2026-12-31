@@ -49,7 +49,7 @@ Inauen_2025_richardsGrowth_broilerFemale <- function() {
     label("Mature (asymptotic adult) body weight A (kg)") # Table 3, row 'Broiler F / Richpool': A (kg) = 6.76 +/- 0.33
     bw0 <- 0.06
     label("Body weight at age 0 (birth or hatch weight) W0 (kg)") # Table 3, row 'Broiler F / Richpool': W0 (kg) = 0.06 +/- 0.1
-    lku <- log(0.0122)
+    lkgrow_max_relative <- log(0.0122)
     label("Maximal growth rate relative to A, kU (1/day)") # Table 3, row 'Broiler F / Richpool': kU (10^-3 day^-1) = 12.2 +/- 0.3
     dshape <- 0.77
     label("Richards shape parameter d (unitless)") # Table 3, row 'Broiler F / Richpool': d = 0.77 +/- 0.01
@@ -65,11 +65,11 @@ Inauen_2025_richardsGrowth_broilerFemale <- function() {
     age <- time
 
     bwmax <- exp(lbwmax)
-    ku <- exp(lku)
+    kgrow_max_relative <- exp(lkgrow_max_relative)
 
     # Table 2, Richards curve, weight W(t)
     bw <- bwmax * (1 + ((bw0 / bwmax)^(1 - dshape) - 1) *
-      exp(-ku * age / dshape^(dshape / (1 - dshape))))^(1 / (1 - dshape))
+      exp(-kgrow_max_relative * age / dshape^(dshape / (1 - dshape))))^(1 / (1 - dshape))
 
     bw ~ pow(propSd, powExp)
   })

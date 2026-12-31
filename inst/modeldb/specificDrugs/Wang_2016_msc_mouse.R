@@ -158,15 +158,15 @@ Wang_2016_msc_mouse <- function() {
     # Volume fraction of blood within each organ (its vascular space).
     fvasc_lung <- fixed(0.50)
     label("Vascular blood fraction of lung volume (unitless)") # Table S1 mouse
-    fb_liver <- fixed(0.31)
+    fvasc_liver <- fixed(0.31)
     label("Vascular blood fraction of liver volume (unitless)") # Table S1 mouse
-    fb_spleen <- fixed(0.17)
+    fvasc_spleen <- fixed(0.17)
     label("Vascular blood fraction of spleen volume (unitless)") # Table S1 mouse
-    fb_kidney <- fixed(0.24)
+    fvasc_kidney <- fixed(0.24)
     label("Vascular blood fraction of kidney volume (unitless)") # Table S1 mouse
-    fb_heart <- fixed(0.26)
+    fvasc_heart <- fixed(0.26)
     label("Vascular blood fraction of heart volume (unitless)") # Table S1 mouse
-    fb_rest <- fixed(0.04)
+    fvasc_rest <- fixed(0.04)
     label("Vascular blood fraction of rest-of-body volume (unitless)") # Table S1 mouse
 
     # Arterial fraction of total blood volume. The paper tabulates only the
@@ -181,17 +181,17 @@ Wang_2016_msc_mouse <- function() {
     # ================================================================
     # Partition coefficients P relate the vascular concentration to the
     # venous-leaving concentration (CV = CV_organ / P).
-    p_lung <- fixed(742.733)
+    kp_lung <- fixed(742.733)
     label("Lung partition coefficient (unitless)") # Table 1
-    p_liver <- fixed(262.699)
+    kp_liver <- fixed(262.699)
     label("Liver partition coefficient (unitless)") # Table 1
-    p_spleen <- fixed(1633.24)
+    kp_spleen <- fixed(1633.24)
     label("Spleen partition coefficient (unitless)") # Table 1
-    p_kidney <- fixed(305.351)
+    kp_kidney <- fixed(305.351)
     label("Kidney partition coefficient (unitless)") # Table 1
-    p_heart <- fixed(3.097)
+    kp_heart <- fixed(3.097)
     label("Heart partition coefficient (unitless)") # Table 1
-    p_rest <- fixed(6.765)
+    kp_rest <- fixed(6.765)
     label("Rest-of-body partition coefficient (unitless)") # Table 1
 
     karrest_lung <- fixed(5.434)
@@ -273,11 +273,11 @@ Wang_2016_msc_mouse <- function() {
 
     # Vascular sub-volumes (blood within each organ) and arterial/venous blood.
     vvlu <- vlu * fvasc_lung
-    vvli <- vli * fb_liver
-    vvsp <- vsp * fb_spleen
-    vvki <- vki * fb_kidney
-    vvhe <- vhe * fb_heart
-    vvrest <- vrest * fb_rest
+    vvli <- vli * fvasc_liver
+    vvsp <- vsp * fvasc_spleen
+    vvki <- vki * fvasc_kidney
+    vvhe <- vhe * fvasc_heart
+    vvrest <- vrest * fvasc_rest
     va <- f_arterial * vbl
     vvb <- (1 - f_arterial) * vbl
 
@@ -286,12 +286,12 @@ Wang_2016_msc_mouse <- function() {
     cvb <- venous / vvb
     ca <- arterial / va
     # Venous-leaving concentration of each organ = vascular concentration / P.
-    cv_lung <- (vp_lung / vvlu) / p_lung
-    cv_liver <- (vp_liver / vvli) / p_liver
-    cv_spleen <- (vp_spleen / vvsp) / p_spleen
-    cv_kidney <- (vp_kidney / vvki) / p_kidney
-    cv_heart <- (vp_heart / vvhe) / p_heart
-    cv_rest <- (vp_remainder / vvrest) / p_rest
+    cv_lung <- (vp_lung / vvlu) / kp_lung
+    cv_liver <- (vp_liver / vvli) / kp_liver
+    cv_spleen <- (vp_spleen / vvsp) / kp_spleen
+    cv_kidney <- (vp_kidney / vvki) / kp_kidney
+    cv_heart <- (vp_heart / vvhe) / kp_heart
+    cv_rest <- (vp_remainder / vvrest) / kp_rest
 
     # ---- Mass-balance ODEs (Supplementary Information) ----
     # Venous blood receives the venous-leaving flows of liver (which carries the

@@ -1,0 +1,29 @@
+names:
+- ratio_milk_plasma
+type: bare-pk
+role: Bare counterpart of `lratio_milk_plasma`. Unitless ratio of breast-milk to maternal-plasma
+  drug concentration, used inside `model` after being exponentiated from `lratio_milk_plasma` (`ratio_milk_plasma
+  <- exp(lcmpr + etalcmpr) * <covariate terms>`) and then applied to derive the milk
+  observable, `Cmilk <- cmpr * Cc`.
+source_aliases:
+- alias: MPRcon
+  note: '`MPRcon` -- Li 2023 ornidazole notation.'
+  from: bullet
+example_models: Li_2023_ornidazole.R
+notes: See `lratio_milk_plasma` above for the distinction from the `kp_<tissue>` partition-coefficient
+  family and for why an AUC-based ratio is not encoded as a model parameter.
+former_names:
+- name: lcmpr
+  now: lratio_milk_plasma
+  models: 3
+  step: short-stems
+- name: lppc
+  now: lratio_milk_plasma
+  models: 2
+  step: short-stems
+- name: lppc_desrpt
+  now: lratio_milk_plasma_desrpt
+  models: 1
+  step: short-stems
+gloss: canonical bare milk-to-plasma concentration ratio
+section: Bare structural PK parameters

@@ -90,7 +90,7 @@ the cross-walk for review.
 | `konma_mero_atcc` (FIX)     | THETA(20) FIX| 0.113                                   | .mod L504, .lst L856 |
 | `konmp_mero_aru` (FIX)      | THETA(21) FIX| 0.0821                                  | .mod L505, .lst L856 |
 | `gam3c_col`                 | THETA(22)    | 1.08                                    | .mod L506, .lst L856 |
-| `gam1_col`                  | THETA(23)    | 0.0245                                  | .mod L507, .lst L856 |
+| `pow_resistance_col`                  | THETA(23)    | 0.0245                                  | .mod L507, .lst L856 |
 | `gamp_mero_aru`             | THETA(26)    | 2.79                                    | .mod L510, .lst L857 |
 | `inter_atcc`                | THETA(27)    | -2.58                                   | .mod L511, .lst L857 |
 | `inter_aru`                 | THETA(28)    | 1.30                                    | .mod L512, .lst L857 |

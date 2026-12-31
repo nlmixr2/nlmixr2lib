@@ -55,9 +55,9 @@ alone. Placebo is the absence of a drug dose.
 ```{r load}
 mod <- rxode2::rxode(readModelDb("SheikhGhadzi_2017_T2DM_IGI_OGTT"))
 mod_typ <- rxode2::zeroRe(mod)
-moas <- c("incr", "bins", "clg", "clgi", "egp", "gabs", "gsen")
+moas <- c("incr", "bins", "clg", "cl_glucose_insulin_dependent", "egp", "gabs", "gsen")
 moa_label <- c(
-  incr = "INCR", bins = "BINS", clg = "CLG", clgi = "CLGI",
+  incr = "INCR", bins = "BINS", clg = "CLG", cl_glucose_insulin_dependent = "CLGI",
   egp = "EGP", gabs = "GABS", gsen = "GSEN"
 )
 
@@ -85,8 +85,8 @@ subjects. The model carries no covariates.
 |---|---|---|
 | `lrbase_glucose`, `etalrbase_glucose` | 169 mg/dL, IIV 14 | Table 1 'Gss'; Supplement 3 '$OMEGA 0.0196 ;OM1 GSS' |
 | `lvc_glucose`, `lvp_glucose`, `lq_glucose` | 9.33 L, 8.56 L, 0.442 L/min | Table 1 'VG', 'Vp', 'Q' (footnote a) |
-| `lcl_glucose`, `lclgi` | 0.0287 L/min, 0.0059 L/min per mU/L | Table 1 'CLG', 'CLGI' |
-| `lkge`, `lpow_glucose_secretion` | 0.0289 1/min, 1.42 | Table 1 'KGE', 'IPRG' (footnote a) |
+| `lcl_glucose`, `lcl_glucose_insulin_dependent` | 0.0287 L/min, 0.0059 L/min per mU/L | Table 1 'CLG', 'CLGI' |
+| `lke0_glucose`, `lpow_glucose_secretion` | 0.0289 1/min, 1.42 | Table 1 'KGE', 'IPRG' (footnote a) |
 | `lfdepot_glucose`, `lka_glucose` | 0.811, 0.0364 1/min | Table 1 'BIOG', 'KABS' (footnote a) |
 | `lincrmax`, `lincr50` | 1.47, 14.8 | Table 1 'INCRmax', 'INCR50' (footnote a) |
 | `lrbase_insulin`, `lcl_insulin` | 8.71 mU/L, 1.22 L/min | Table 1 'Iss', 'CLI' (footnote c) |

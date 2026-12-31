@@ -408,6 +408,26 @@ former_names:
   now: kkill_nbugs_rifampicin
   models: 1
   step: short-names
+- name: k2_Bcl2_I
+  now: kkill_Bcl2
+  models: 1
+  step: short-stems
+- name: k2_Bclxl_I
+  now: kkill_Bclxl
+  models: 1
+  step: short-stems
+- name: k2_Mcl1_I
+  now: kkill_Mcl1
+  models: 1
+  step: short-stems
+- name: lkd
+  now: lkkill
+  models: 2
+  step: short-stems
+- name: lkd0
+  now: lkkill_psa
+  models: 1
+  step: short-stems
 gloss: canonical log-transformed maximal drug-induced kill rate of a tumour or cell
   state
 section: Paper-named mechanistic parameters

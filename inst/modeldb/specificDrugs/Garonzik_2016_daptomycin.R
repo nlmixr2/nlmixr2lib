@@ -119,7 +119,9 @@ Garonzik_2016_daptomycin <- function() {
     "fri_log10",
     "frr_log10",
     "pow_lag",
-    "cfum_log10"
+    "cfum_log10",
+    "ratio_kgrow_intermediate_susceptible",
+    "ratio_kgrow_resistant_susceptible"
   )
 
   ini({
@@ -150,8 +152,8 @@ Garonzik_2016_daptomycin <- function() {
     cfum_log10  <- 9.20;                     label("CFU/mL at which probability of successful replication is 50%; log10 CFU_M (log10 CFU/mL)") # Garonzik 2016 Table 2 (Log10 CFU_M)
 
     # ---- Subpopulation k12 ratios (relative to susceptible) ----
-    fr_k12i     <- fixed(1.00);              label("Ratio k12_intermediate / k12_susceptible (unitless)") # Garonzik 2016 Table 2 (FR_K12i; FIXED -- estimated close to 1)
-    fr_k12r     <- 0.0442;                   label("Ratio k12_resistant / k12_susceptible (unitless)")           # Garonzik 2016 Table 2 (FR_K12r)
+    ratio_kgrow_intermediate_susceptible     <- fixed(1.00);              label("Ratio k12_intermediate / k12_susceptible (unitless)") # Garonzik 2016 Table 2 (FR_K12i; FIXED -- estimated close to 1)
+    ratio_kgrow_resistant_susceptible     <- 0.0442;                   label("Ratio k12_resistant / k12_susceptible (unitless)")           # Garonzik 2016 Table 2 (FR_K12r)
 
     # ---- Stimulation of probability of death (per subpopulation) ----
     smax_s      <- fixed(0.99);              label("Maximum stimulation of death probability, susceptible (unitless)") # Garonzik 2016 Table 2 footnote: "Smax_s was estimated to be very close to 1 so was fixed to 0.99"
@@ -193,8 +195,8 @@ Garonzik_2016_daptomycin <- function() {
 
     kgrow_lag    <- 1 / exp(lmtt_lag)
     k12_s   <- 1 / exp(lmtt_k12)
-    k12_i   <- fr_k12i * k12_s
-    k12_r   <- fr_k12r * k12_s
+    k12_i   <- ratio_kgrow_intermediate_susceptible * k12_s
+    k12_r   <- ratio_kgrow_resistant_susceptible * k12_s
     k21     <- exp(lk21)
 
     sc50    <- exp(lsc50)

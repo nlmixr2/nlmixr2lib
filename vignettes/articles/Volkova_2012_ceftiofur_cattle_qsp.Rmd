@@ -92,7 +92,7 @@ entry is wrapped in `fixed()`.
 | `fitcost` | `alpha` (`a`) | `fixed(0.05)` | `fraction` | Table 1, AMR (`0.05` fraction of `r`) |
 | `f_res_inflow` | `upsilon` | `fixed(0.0042)` | `fraction` | Table 1, AMR (adult dairy `0.0042`; post-partum & 6-mo beef `0.0110`; 6-mo dairy `0.0310`) |
 | `f_bile` | `p` | `fixed(0.37)` | `fraction` | Table 1, Biliary ceftiofur metabolites (`0.37`) |
-| `ltlag` | `T_delta` | `fixed(log(6))` | `h` | Table 1, Biliary ceftiofur metabolites (`6 h`) |
+| `ltlag_gut_lumen` | `T_delta` | `fixed(log(6))` | `h` | Table 1, Biliary ceftiofur metabolites (`6 h`) |
 | `lv_gut_lumen` | `V` | `fixed(log(20))` | `L` | Table 1, Biliary ceftiofur metabolites (`20 L` adult; `5 L` 6-mo calf) |
 | `lkdecay` | `lambda` | `fixed(log(0.2))` | `1/h` | Table 1, Biliary ceftiofur metabolites (`0.2 h^-1`) |
 | `emax` | `Emax` | `fixed(2)` | `unitless` | Methods, Pharmacodynamic effect, after Eq. 8 (`Emax = 2`) |

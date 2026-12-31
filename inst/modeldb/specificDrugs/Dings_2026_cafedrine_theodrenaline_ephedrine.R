@@ -290,7 +290,7 @@ Dings_2026_cafedrine_theodrenaline_ephedrine <- function() {
     # in full and MAP receives one third of it (Eqs A13-A14). Section 3.2
     # confirms the arithmetic: 2.39/3 = 0.797 ~ the reported 0.8 mmHg MAP
     # rise, against 2.39 mmHg for SBP.
-    lkdel <- log(0.171); label("Rate constant of the anaesthesia blood-pressure effect (1/min)")  # Table A1 "Rate of BP effect of anesthesia" Kdel, RSE 47.3%
+    lkdecay_anaesthesia <- log(0.171); label("Rate constant of the anaesthesia blood-pressure effect (1/min)")  # Table A1 "Rate of BP effect of anesthesia" Kdel, RSE 47.3%
     eff_anaes_bp <- -9.78; label("Anaesthesia effect on MAP and SBP at a T5 block (mmHg)")        # Table A1 "Anesthesia effect on BP" EffBP, RSE 29.7%
     eff_event_hr <- 2.75; label("Incision / uterotomy effect on heart rate, per event (beats/min)")  # Table A1 "Incision/uterotomy effect on HR" EffHR, RSE 18.9%
     eff_event_pp <- 2.39; label("Incision / uterotomy effect on pulse pressure, per event (mmHg)")   # Table A1 "Incision/uterotomy effect on PP" EffPP, RSE 21.7%
@@ -338,7 +338,7 @@ Dings_2026_cafedrine_theodrenaline_ephedrine <- function() {
     kel <- cl / vc
     ktr_slow <- exp(lktr_slow)
     ktr_fast <- exp(lktr_fast + etalktr_fast)
-    kdel <- exp(lkdel)
+    kdecay_anaesthesia <- exp(lkdecay_anaesthesia)
 
     # ---- Ceilings and potencies ----------------------------------------
     # Categorical covariate model, Dings 2026 Eq. (2): Effect = 1 + COV*theta.
@@ -382,9 +382,9 @@ Dings_2026_cafedrine_theodrenaline_ephedrine <- function() {
     # event times. `anaes_eff` then rises from 0 at t = 0 toward that
     # value, so only the anaesthesia-driven fall STILL TO COME is added -
     # the part already realised is absorbed in the observed BL anchors.
-    d/dt(effect_anaesthesia) <- -kdel * effect_anaesthesia
-    effect_anaesthesia(0) <- exp(-kdel * T_ANAESTHESIA)
-    anaes_eff <- exp(-kdel * T_ANAESTHESIA) - effect_anaesthesia
+    d/dt(effect_anaesthesia) <- -kdecay_anaesthesia * effect_anaesthesia
+    effect_anaesthesia(0) <- exp(-kdecay_anaesthesia * T_ANAESTHESIA)
+    anaes_eff <- exp(-kdecay_anaesthesia * T_ANAESTHESIA) - effect_anaesthesia
 
     # ---- Effect driver (Eq. A10) ---------------------------------------
     # Printed as "CONC = A4 + A9", which is a typo for A4 + A8: A9 is the

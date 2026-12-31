@@ -64,7 +64,7 @@ Lacy_2018_cabozantinib_tumor <- function() {
     lkgrow       <- log(0.00155) ; label("First-order tumor growth rate constant k_grow (1/day)")                        # ER Supplemental Table 3: k_grow (1/day) = 0.00155 (90% CI 0.00133, 0.0018)
     lkdmax       <- log(0.00125) ; label("Maximum non-attenuating drug-induced tumor decay rate k_dmax (1/day)")         # ER Supplemental Table 3: k_dmax (1/day) = 0.00125 (90% CI 0.000984, 0.00158)
     lkdmax_attenuating    <- log(0.00835) ; label("Magnitude of attenuating drug-induced decay-rate loss k_dmax_tot (1/day)")     # ER Supplemental Table 3: k_dmax_tot (1/day) = 0.00835 (90% CI 0.00689, 0.0101)
-    lktol        <- log(0.0271)  ; label("Attenuation (resistance) rate constant k_tol (1/day)")                         # ER Supplemental Table 3: k_tol (1/day) = 0.0271 (90% CI 0.0238, 0.0308); attenuation half-life = log(2)/k_tol = 25.6 days
+    lkdecay_drug_effect        <- log(0.0271)  ; label("Attenuation (resistance) rate constant k_tol (1/day)")                         # ER Supplemental Table 3: k_tol (1/day) = 0.0271 (90% CI 0.0238, 0.0308); attenuation half-life = log(2)/k_tol = 25.6 days
     lec50        <- log(251)     ; label("Half-maximal effective cabozantinib concentration EC50 (ng/mL)")               # ER Supplemental Table 3: EC50 (ng/mL) = 251 (90% CI 169, 375)
 
     # ---- Inter-individual variability ----
@@ -79,7 +79,7 @@ Lacy_2018_cabozantinib_tumor <- function() {
     etalkdmax       ~ 0.353                                  # ER Supplemental Table 3: IIV k_dmax (omega) = 0.353 (90% CI 0.224, 0.482)
     etalkdmax_attenuating    ~ 0.641                                  # ER Supplemental Table 3: IIV k_dmax_tol (omega) = 0.641 (90% CI 0.469, 0.814); supplement spells the IIV row k_dmax_tol but the structural row is k_dmax_tot -- treated here as a supplement typo for the same parameter
     etalec50        ~ fixed(0.02)                            # ER Supplemental Table 3 footnote b: IIV EC50 (omega) = 0.02 (value)
-    etalktol        ~ fixed(0.02)                            # ER Supplemental Table 3 footnote b: IIV k_tol (omega) = 0.02 (value)
+    etalkdecay_drug_effect        ~ fixed(0.02)                            # ER Supplemental Table 3 footnote b: IIV k_tol (omega) = 0.02 (value)
 
     # ---- Residual error ----
     # Paper Methods: "an additive error model for residual variability"
@@ -95,7 +95,7 @@ Lacy_2018_cabozantinib_tumor <- function() {
     kgrow       <- exp(lkgrow       + etalkgrow)
     kdmax       <- exp(lkdmax       + etalkdmax)
     kdmax_attenuating    <- exp(lkdmax_attenuating    + etalkdmax_attenuating)
-    ktol        <- exp(lktol        + etalktol)
+    kdecay_drug_effect        <- exp(lkdecay_drug_effect        + etalkdecay_drug_effect)
     ec50        <- exp(lec50        + etalec50)
 
     # ---- Time-dependent drug-effect decay rate ----
@@ -109,7 +109,7 @@ Lacy_2018_cabozantinib_tumor <- function() {
     # The simulation-time variable `t` is rxode2's running solver time and
     # should be aligned with t = 0 at the start of cabozantinib therapy in
     # downstream simulations.
-    decay_rate <- kdmax + kdmax_attenuating * exp(-ktol * t)
+    decay_rate <- kdmax + kdmax_attenuating * exp(-kdecay_drug_effect * t)
 
     # ---- Saturable cabozantinib drug effect ----
     # Cavg enters as a Hill-1 / Michaelis-Menten function with EC50:

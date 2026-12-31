@@ -61,8 +61,8 @@ place.
 | `dbp2_drop` (log delta BP2-BP1)       | `log(9.76)`           | Table 2 D(BP2-BP1) = 9.76 d      |
 | `dbp3_drop` (log delta BP3-BP2)       | `log(105)`            | Table 2 D(BP3-BP2) = 105 d       |
 | `dbp4_drop` (log delta BP4-BP3)       | `log(340)`            | Table 2 D(BP4-BP3) = 340 d       |
-| `lk1_drop`                            | `log(0.00205)`        | Table 2 k1 = 0.00205 /day        |
-| `lk2_drop`                            | `log(0.00358)`        | Table 2 k2 = 0.00358 /day        |
+| `lhaz_drop_interval1`                            | `log(0.00205)`        | Table 2 k1 = 0.00205 /day        |
+| `lhaz_drop_interval2`                            | `log(0.00358)`        | Table 2 k2 = 0.00358 /day        |
 | `lk3_drop`                            | `log(0.000946)`       | Table 2 k3 = 0.000946 /day       |
 | `lk4_drop`                            | `log(0.000613)`       | Table 2 k4 = 0.000613 /day       |
 | `lk5_drop`                            | `log(0.00221)`        | Table 2 k5 = 0.00221 /day        |
@@ -81,9 +81,9 @@ first-seizure and p2 for subsequent-seizure sub-models).
 | Parameter (canonical) | Value | Source location |
 |---|---|---|
 | `llam_1st` | `log(0.000733)` | Table 3 k1 = 0.000733 /day |
-| `lp_1st`   | `log(0.493)`    | Table 3 p1 = 0.493 |
+| `lalfa_haz_1st`   | `log(0.493)`    | Table 3 p1 = 0.493 |
 | `llam_2nd` | `log(0.00889)`  | Table 3 k2 = 0.00889 /day |
-| `lp_2nd`   | `log(0.713)`    | Table 3 p2 = 0.713 |
+| `lalfa_haz_2nd`   | `log(0.713)`    | Table 3 p2 = 0.713 |
 | `cov_nsp3m_lt2_1st`  | `-1.12` | Table 3 NSP3M(<2)*k1 (HR = 0.58 per Table 4) |
 | `cov_nsp3m_7_50_1st` | `+1.94` | Table 3 NSP3M(7-50)*k1 (HR = 2.60 per Table 4) |
 | `cov_nsp3m_gt50_1st` | `+3.30` | Table 3 NSP3M(>50)*k1 (HR = 5.09 per Table 4) |

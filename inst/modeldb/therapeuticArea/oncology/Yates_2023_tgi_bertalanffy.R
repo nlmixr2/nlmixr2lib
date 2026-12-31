@@ -60,7 +60,7 @@ Yates_2023_tgi_bertalanffy <- function() {
     # V = (k / kd)^3 (p. 1599; Appendix S1 "Analytical solution of
     # Bertanlanffy growth law").
     lrbase <- fixed(log(1))    ; label("Initial tumor volume V0 (L)")                              # Figure 7 caption (V0 = 1)
-    lp     <- fixed(log(0.005)); label("Von Bertalanffy proliferation constant k; L^(1/3)/day (not stated)")   # Figure 7 caption (k = 0.005)
+    lkgrow     <- fixed(log(0.005)); label("Von Bertalanffy proliferation constant k; L^(1/3)/day (not stated)")   # Figure 7 caption (k = 0.005)
     lkdeath <- fixed(log(0.004)); label("Von Bertalanffy natural cell-death rate kd (1/day)")      # Figure 7 caption (kd = 0.004)
 
     # ---- Emax drug effect on the proliferation term ----------------------
@@ -73,7 +73,7 @@ Yates_2023_tgi_bertalanffy <- function() {
     cl     <- exp(lcl)
     vc     <- exp(lvc)
     rbase  <- exp(lrbase)
-    p      <- exp(lp)
+    kgrow      <- exp(lkgrow)
     kdeath <- exp(lkdeath)
     emax   <- exp(lemax)
     ec50   <- exp(lec50)
@@ -89,6 +89,6 @@ Yates_2023_tgi_bertalanffy <- function() {
 
     # Paper Eq. dV/dT = (k - Emax * C(t) / (EC50 + C(t))) * V^(2/3) - kd * V,
     # p. 1599.
-    d/dt(tumor_vol) <- (p - drugEffect) * tumor_vol^(2 / 3) - kdeath * tumor_vol
+    d/dt(tumor_vol) <- (kgrow - drugEffect) * tumor_vol^(2 / 3) - kdeath * tumor_vol
   })
 }

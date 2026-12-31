@@ -79,7 +79,9 @@ Wright_2020_hormonalContraception_qsp <- function() {
     "coef_estradiol_lut4",
     "prog_base",
     "pdose",
-    "edose"
+    "edose",
+    "k_sc1_sc2",
+    "k_sc2_lut1"
   )
 
   units <- list(
@@ -181,8 +183,8 @@ Wright_2020_hormonalContraception_qsp <- function() {
     k_rcf_grf <- fixed(0.07) ; label("LH-driven RcF->GrF transition rate ((L/IU)^0.79/day)") # Table 1 c2 = 0.07
     k_grf_domf <- fixed(0.027) ; label("LH-driven GrF->DomF transition rate (L/(IU*day))") # Table 1 c3 = 0.027
     k_domf_sc1 <- fixed(0.51) ; label("LH-driven DomF->ovulation transition rate ((L/IU)^0.02/day)") # Table 1 c4 = 0.51
-    d1 <- fixed(0.5) ; label("Sc1->Sc2 ovulation transition rate (1/day)") # Table 1 d1 = 0.5 /day
-    d2 <- fixed(0.56) ; label("Sc2->Lut1 ovulation transition rate (1/day)") # Table 1 d2 = 0.56 /day
+    k_sc1_sc2 <- fixed(0.5) ; label("Sc1->Sc2 ovulation transition rate (1/day)") # Table 1 d1 = 0.5 /day
+    k_sc2_lut1 <- fixed(0.56) ; label("Sc2->Lut1 ovulation transition rate (1/day)") # Table 1 d2 = 0.56 /day
     k_lut1_lut2 <- fixed(0.69) ; label("Lut1->Lut2 luteal transition rate (1/day)") # Table 1 k1 = 0.69 /day (estimated)
     k_lut2_lut3 <- fixed(0.86) ; label("Lut2->Lut3 luteal transition rate (1/day)") # Table 1 k2 = 0.86 /day (estimated)
     k_lut3_lut4 <- fixed(0.85) ; label("Lut3->Lut4 luteal transition rate (1/day)") # Table 1 k3 = 0.85 /day
@@ -265,9 +267,9 @@ Wright_2020_hormonalContraception_qsp <- function() {
       k_rcf_grf * lh_pos^pow_lh_rcf_grf * rcf
     d/dt(grf) <- k_rcf_grf * lh_pos^pow_lh_rcf_grf * rcf - k_grf_domf * lh * grf
     d/dt(domf) <- k_grf_domf * lh * grf - k_domf_sc1 * lh_pos^pow_lh_domf * domf
-    d/dt(sc1) <- k_domf_sc1 * lh_pos^pow_lh_domf * domf - d1 * sc1
-    d/dt(sc2) <- d1 * sc1 - d2 * sc2
-    d/dt(lut1) <- d2 * sc2 - k_lut1_lut2 * lut1
+    d/dt(sc1) <- k_domf_sc1 * lh_pos^pow_lh_domf * domf - k_sc1_sc2 * sc1
+    d/dt(sc2) <- k_sc1_sc2 * sc1 - k_sc2_lut1 * sc2
+    d/dt(lut1) <- k_sc2_lut1 * sc2 - k_lut1_lut2 * lut1
     d/dt(lut2) <- k_lut1_lut2 * lut1 - k_lut2_lut3 * lut2
     d/dt(lut3) <- k_lut2_lut3 * lut2 - k_lut3_lut4 * lut3
     d/dt(lut4) <- k_lut3_lut4 * lut3 - kdeg_lut4 * lut4

@@ -56,7 +56,7 @@ Clewe_2016_rifampicin <- function() {
     notes = "In vitro time-kill experiments on Mycobacterium tuberculosis H37Rv (St George's University strain). The bundled DDMODEL00000240 .mod fits 12 replicate cultures (per the Output_real_MTP.lst ETABAR N = 12) followed for ~200 days under untreated growth conditions. Initial F (fast-multiplying), S (slow-multiplying) and N (non-multiplying) bacterial counts and the inter-state transfer rate constants are estimated from the CFU/mL trajectory; only IIV on initial F is identifiable. The Clewe 2016 publication then uses this scaffold + a separate rifampicin exposure-response layer (scenario 4 in Model_Accomodations.txt), but the rifampicin layer is NOT shipped in the DDMORE bundle; the model file therefore contains only the natural-growth scaffold."
   )
 
-  paper_specific_parameters <- c("lk_fbugs_nbugs", "lk_sbugs_fbugs", "lk_sbugs_nbugs")
+  paper_specific_parameters <- c("lk_fbugs_nbugs", "lk_sbugs_fbugs", "lk_sbugs_nbugs", "lk_nbugs_sbugs")
 
   ini({
     # All values are FINAL PARAMETER ESTIMATES from
@@ -86,7 +86,7 @@ Clewe_2016_rifampicin <- function() {
     label("Transfer rate S->N; kSN (1/day)")
     # Output_real_MTP.lst TH 5 = 1.86E-01; .mod $THETA(5) = 0.185568.
 
-    lkns <- log(0.123 / 100)
+    lk_nbugs_sbugs <- log(0.123 / 100)
     label("Transfer rate N->S; kNS, scaled /100 in .mod (1/day)")
     # Output_real_MTP.lst TH 6 = 1.23E-01; .mod $THETA(6) = 0.1227 with KNS = THETA(6)/100.
 
@@ -125,7 +125,7 @@ Clewe_2016_rifampicin <- function() {
     k_fbugs_nbugs    <- exp(lk_fbugs_nbugs)
     k_sbugs_fbugs    <- exp(lk_sbugs_fbugs)
     k_sbugs_nbugs    <- exp(lk_sbugs_nbugs)
-    kns    <- exp(lkns)
+    k_nbugs_sbugs    <- exp(lk_nbugs_sbugs)
     bmax   <- exp(lbmax)
     rbase_fbugs     <- exp(lrbase_fbugs + etalrbase_fbugs)
     rbase     <- exp(lrbase)
@@ -147,8 +147,8 @@ Clewe_2016_rifampicin <- function() {
 
     # Three-state ODE system from .mod $DES.
     d/dt(fbugs) <- fbugs * growthfunc + k_sbugs_fbugs * sbugs - kfs * fbugs - k_fbugs_nbugs * fbugs
-    d/dt(sbugs) <- kfs * fbugs + kns * nbugs - k_sbugs_nbugs * sbugs - k_sbugs_fbugs * sbugs
-    d/dt(nbugs) <- k_sbugs_nbugs * sbugs + k_fbugs_nbugs * fbugs - kns * nbugs
+    d/dt(sbugs) <- kfs * fbugs + k_nbugs_sbugs * nbugs - k_sbugs_nbugs * sbugs - k_sbugs_fbugs * sbugs
+    d/dt(nbugs) <- k_sbugs_nbugs * sbugs + k_fbugs_nbugs * fbugs - k_nbugs_sbugs * nbugs
 
     # Observation: culturable CFU = F + S (matches IPRED = LOG(A(1)+A(2))
     # in .mod $ERROR; non-multiplying N bacteria do not form colonies).

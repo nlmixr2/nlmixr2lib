@@ -242,7 +242,8 @@ Shcherbatova_2020_hiv1_qsp <- function() {
     "dcomb",
     "k_Vprevirion_Vbud",
     "V0_unbound",
-    "kmat_virion"
+    "kmat_virion",
+    "k_DNAnuc_DNAint"
   )
 
   ini({
@@ -262,7 +263,7 @@ Shcherbatova_2020_hiv1_qsp <- function() {
     # Integration (Eqs 5-6)
     kDNAt <- fixed(0.12); label("Transport rate of DNA from cytoplasm to nucleus (1/h)") # Table 1
     dDNAnuc <- fixed(0.001); label("Degradation rate of DNA in nucleus (1/h)") # Table 1
-    kint <- fixed(0.14); label("Integration rate of proviral DNA into chromosome (1/h)") # Table 1 (range 0.07-10)
+    k_DNAnuc_DNAint <- fixed(0.14); label("Integration rate of proviral DNA into chromosome (1/h)") # Table 1 (range 0.07-10)
     dDNAint <- fixed(0.00002); label("Degradation rate of integrated DNA (1/h)") # Table 1
 
     # Transcription and Tat/Rev regulation (Eqs 7-14)
@@ -333,8 +334,8 @@ Shcherbatova_2020_hiv1_qsp <- function() {
     d/dt(DNAcor) <- k_RNAcor_DNAcor * RNAcor - (kDNAt + dDNAcor) * DNAcor
 
     # --- Integration (Eqs 5-6) ---
-    d/dt(DNAnuc) <- kDNAt * DNAcor - (kint + dDNAnuc) * DNAnuc
-    d/dt(DNAint) <- kint * DNAnuc - dDNAint * DNAint
+    d/dt(DNAnuc) <- kDNAt * DNAcor - (k_DNAnuc_DNAint + dDNAnuc) * DNAnuc
+    d/dt(DNAint) <- k_DNAnuc_DNAint * DNAnuc - dDNAint * DNAint
 
     # --- Transcription, splicing, export (Eqs 7-12) ---
     d/dt(mRNAg) <- TR * DNAint -

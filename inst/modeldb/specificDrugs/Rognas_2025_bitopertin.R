@@ -76,7 +76,7 @@ Rognas_2025_bitopertin <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lfb", "mech_mch", "mech_kinpre", "mech_ktrpre", "mech_fb")
+  paper_specific_parameters <- c("mech_mch", "mech_kinpre", "mech_ktrpre", "mech_fb")
 
   compartmentData <- list(
     precursor1 = list(
@@ -217,7 +217,7 @@ Rognas_2025_bitopertin <- function() {
     cov_sexf_rbase_rbc <- 0.59      ; label("Female minus male shift in baseline erythrocyte count; subtracted (10^12/L)")  # Table 2 RBCdiff,female row prints THETA(10) = 1.59 (RSE 3.18%); $PK TVRBC0 = (THETA(3) - THETA(10)**SEXF) * 1000 so the actual difference is THETA(10) - 1 = 0.59 (Table 2 footnote a definition)
 
     # ---- Homeostatic feedback and empirical tolerance ----------------------
-    lfb   <- log(2.42)            ; label("Hemoglobin feedback amplification factor; unitless exponent multiplier (unitless)")  # Table 2 Feedback: 2.42 (RSE 8.84%); functional form in Table 2 footnote b / $DES HB_STIM
+    lgain_feedback_hemoglobin   <- log(2.42)            ; label("Hemoglobin feedback amplification factor; unitless exponent multiplier (unitless)")  # Table 2 Feedback: 2.42 (RSE 8.84%); functional form in Table 2 footnote b / $DES HB_STIM
     lktol <- log(0.022)           ; label("Moderator (tolerance) chain turnover rate constant kTOL (1/day)")          # Table 2: 0.022 /day (RSE 12.86%); $THETA(17) init 0.0234
 
     # ---- Bitopertin exposure-response -------------------------------------
@@ -283,7 +283,7 @@ Rognas_2025_bitopertin <- function() {
     ret0   <- exp(lrbase_ret + etalrbase_ret)
     irf0   <- exp(lrbase_irf + etalrbase_irf)
     ktol   <- exp(lktol)
-    fb     <- exp(lfb)
+    gain_feedback_hemoglobin     <- exp(lgain_feedback_hemoglobin)
     imax   <- exp(limax)
     auc50  <- exp(lauc50 + etalauc50)
     hill   <- exp(lhill)
@@ -333,7 +333,7 @@ Rognas_2025_bitopertin <- function() {
     # Mechanism D1 fully switches the feedback off while on treatment; the
     # default mech_fb = 0 leaves it intact for bitopertin.
     trt <- (AUC_BTP > 0)
-    stim <- exp((thb0 - thbNow) / thb0 * fb * (1 - mech_fb * trt))
+    stim <- exp((thb0 - thbNow) / thb0 * gain_feedback_hemoglobin * (1 - mech_fb * trt))
 
     # Bitopertin inhibition of the hemoglobin production rate ($DES INH_BTP,
     # with GAM_BTP fixed to 1). AUC_BTP already carries the treatment-window

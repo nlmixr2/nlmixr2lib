@@ -21,7 +21,7 @@ Mohamed_2012_colistin <- function() {
     "bact_s",
     "bact_r"
   )
-  paper_specific_parameters <- c("inoc", "ratio_ab")
+  paper_specific_parameters <- c("ratio_ab")
 
   paper_specific_residual_sds <- c(
     "addSd_Ccms",
@@ -232,7 +232,7 @@ Mohamed_2012_colistin <- function() {
     k_resistance_on      <- fixed(6.0e-5); label("Colistin-driven emergence of resistance (L/mg/h)") # Methods, Predictions of bacterial kill
     k_resistance_off     <- fixed(0.15);   label("Reversal of resistance rate constant (1/h)")       # Methods, Predictions of bacterial kill
     popmax    <- fixed(1.8e8);  label("Maximum bacterial count at stationary phase (CFU/mL)") # Methods, Predictions of bacterial kill
-    inoc      <- fixed(4.5e5);  label("Initial inoculum (CFU/mL)")                        # Methods, Predictions of bacterial kill
+    inoculum      <- fixed(4.5e5);  label("Initial inoculum (CFU/mL)")                        # Methods, Predictions of bacterial kill
   })
 
   model({
@@ -277,7 +277,7 @@ Mohamed_2012_colistin <- function() {
     d/dt(bact_s) <- kgrow * plat * bact_s - kdeath * bact_s - kill * bact_s - SR_rate * bact_s + k_resistance_off * bact_r
     d/dt(bact_r) <-                       - kdeath * bact_r                + SR_rate * bact_s - k_resistance_off * bact_r
 
-    bact_s(0) <- inoc
+    bact_s(0) <- inoculum
     bact_r(0) <- 0.0
 
     # log10 bacterial count for plotting (no residual error -- deterministic prediction).

@@ -192,9 +192,9 @@ Ide_2022_elotuzumab <- function() {
     # Residual error: saturable log-scale SD (Supplementary Table S2; control
     # stream $ERROR W = (SDL-(SDL-SDH)*TY/(SD50+TY))*THETA(16)**STOTHER*EXP(ETA(9)),
     # Y = LOG(TY) + W*EPS(1), $SIGMA 1 FIXED).
-    sdl <- 2.46; label("Log-scale residual SD at low concentrations SDL (unitless)") # Table S2: SDL = theta13 = 2.46
-    sdh <- 0.0976; label("Log-scale residual SD at high concentrations SDH (unitless)") # Table S2: SDH = theta14 = 0.0976
-    sd50 <- 6.17; label("Concentration at which the residual SD is (SDL+SDH)/2, SD50 (ug/mL)") # Table S2: SD50 = theta15 = 6.17 ug/mL
+    sd_resid_low <- 2.46; label("Log-scale residual SD at low concentrations SDL (unitless)") # Table S2: SDL = theta13 = 2.46
+    sd_resid_high <- 0.0976; label("Log-scale residual SD at high concentrations SDH (unitless)") # Table S2: SDH = theta14 = 0.0976
+    conc_sd_resid_50 <- 6.17; label("Concentration at which the residual SD is (SDL+SDH)/2, SD50 (ug/mL)") # Table S2: SD50 = theta15 = 6.17 ug/mL
     cov_phase12_sd <- 0.843; label("Multiplier on the residual SD for the phase 1/2 studies (unitless)") # Table S2: SDphase1,2 = theta16 = 0.843
   })
 
@@ -231,7 +231,7 @@ Ide_2022_elotuzumab <- function() {
 
     # ---- Residual error (control stream $ERROR) --------------------------
     # Y = log(Cc) + W * EPS with EPS ~ N(0, 1) is lnorm(W) on Cc.
-    W <- (sdl - (sdl - sdh) * Cc / (sd50 + Cc)) * cov_phase12_sd^(1 - STUDY_PHASE3) * exp(etaruv)
+    W <- (sd_resid_low - (sd_resid_low - sd_resid_high) * Cc / (conc_sd_resid_50 + Cc)) * cov_phase12_sd^(1 - STUDY_PHASE3) * exp(etaruv)
     Cc ~ lnorm(W)
   })
 }

@@ -274,9 +274,9 @@ fixed_fit <- optim(c(1, 0, -1),
 )
 ini_gist <- as.list(mod$Widmer_2008_imatinib_ae_gist$theta)
 packaged_ge <- -c(
-  ini_gist$logite0,
-  ini_gist$logite0 + ini_gist$logitstep1,
-  ini_gist$logite0 + ini_gist$logitstep1 + ini_gist$logitstep2
+  ini_gist$logit_ref,
+  ini_gist$logit_ref + ini_gist$logitstep1,
+  ini_gist$logit_ref + ini_gist$logitstep1 + ini_gist$logitstep2
 )
 tab_ae <- data.frame(
   quantity = c("OR per doubling (free refit)", "logit P(score >= 1) at 500", "logit P(score >= 2) at 500", "logit P(score >= 3) at 500"),

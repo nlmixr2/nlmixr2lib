@@ -71,7 +71,7 @@ upstream) source location. The table below collects them for reviewer use.
 | MTP | `lk_sbugs_fbugs` | log(6.03e-4) FIX | 1/h | Chen 2017 Table 2 footnote a (fixed from Clewe 2016) |
 | MTP | `lk_fbugs_nbugs` | log(3.74e-8) FIX | 1/h | Chen 2017 Table 2 footnote a |
 | MTP | `lk_sbugs_nbugs` | log(7.73e-3) FIX | 1/h | Chen 2017 Table 2 footnote a |
-| MTP | `lkns` | log(5.11e-5) FIX | 1/h | Chen 2017 Table 2 footnote a |
+| MTP | `lk_nbugs_sbugs` | log(5.11e-5) FIX | 1/h | Chen 2017 Table 2 footnote a |
 | RIF drug effects | `lslope_growth_inhibition_rif` | log(0.0022) | mL/(h*ug) | Chen 2017 Table 2 (linear F-growth inhibition) |
 | RIF drug effects | `loo_f_r` | log(0.019) | 1/h | Chen 2017 Table 2 (on/off F-death) |
 | RIF drug effects | `lslope_kill_sbugs_rifampicin` | log(0.0137) | mL/(h*ug) | Chen 2017 Table 2 (linear S-death) |

@@ -62,7 +62,7 @@ in the model file for the derivation.
 | `cov_creat_cl` (CREAT^-0.542 on CL/F) | -0.542 | Table 4 row "theta_ke^Cr" (SE 0.288) |
 | `cov_age_cl` (AGE^-1.13 on CL/F) | -1.13 | Table 4 row "theta_ke^Age" (SE 0.69) |
 | `lrbase` (apparent E1/F endogenous production) | `log(76.1)` (= 76.1 IU/h) | Table 4 row "theta_E1/F" (SE 5.1) |
-| `lra` (circadian amplitude) | `log(0.0986)` (= 9.86%) | Table 4 row "theta_Amp" (SE 0.0200) |
+| `lamp` (circadian amplitude) | `log(0.0986)` (= 9.86%) | Table 4 row "theta_Amp" (SE 0.0200) |
 | `ltacro` (acrophase, h after midnight) | `log(0.256)` | Derived: T_peak = 15 - 24/(2*pi)*3.86 = 0.256 h; Table 4 row "theta_Ph" t_0 = 3.86 (SE 0.18) |
 | `etalka` variance | 0.0889 = log(0.305^2 + 1) | Table 4 row "IIV(k_a)" = 30.5 percent |
 | `etalcl + etalvc` block variances | (0.01604, 0.00335, 0.00335) | Reparameterised: var_lcl = log(0.113^2+1)+log(0.0579^2+1), cov = log(0.0579^2+1); Table 4 IIV(k_e) = 11.3 percent, IIV(V/F) = 5.79 percent |

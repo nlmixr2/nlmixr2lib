@@ -72,7 +72,7 @@ The same information is available programmatically via `mod_cfu$meta$population`
 | `lk_fast_nonm` kFN | 8.97e-7 /day FIX | Table 1 |
 | `lk_slow_fast` kSF | 0.0145 /day FIX | Table 1 |
 | `lk_slow_nonm` kSN | 0.186 /day FIX | Table 1 |
-| `lkns` kNS | 0.00123 /day FIX | Table 1 |
+| `lk_nonm_slow` kNS | 0.00123 /day FIX | Table 1 |
 | `lrbase_fast` F0 | 4.1 /mL FIX | Table 1 |
 | `lrbase` S0 | 9770 /mL FIX | Table 1 |
 | `etalbmax` IIV Bmax | 83.4% CV | Table 1 |

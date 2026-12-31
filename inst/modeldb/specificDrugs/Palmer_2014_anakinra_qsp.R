@@ -70,7 +70,7 @@ Palmer_2014_anakinra_qsp <- function() {
   paper_specific_parameters <- c(
     "il1b_healthy",
     "k_rep",
-    "kf_pi",
+    "sf_proinsulin_secretion_basal",
     "kglucose",
     "ki_il1ra",
     "kmf_pi",
@@ -84,7 +84,10 @@ Palmer_2014_anakinra_qsp <- function() {
     "vs_isc",
     "xfg_pi",
     "kequil_isc",
-    "kequil_pi"
+    "kequil_pi",
+    "sf_insulin_secretion_max",
+    "ksuppression_il1b",
+    "krebound_il1b"
   )
   units <- list(
     time = "day",
@@ -276,13 +279,13 @@ Palmer_2014_anakinra_qsp <- function() {
     ki_il1ra <- fixed(1.7); label("IL-1Ra and anakinra inhibition constant kii for IL-1R (ng/mL)") # Table S2 kii = 1.7 ng/mL (Dinarello 1996); Supplement 5 ki -> 1.7
 
     # --- Beta-cell insulin secretion capacity (Supplement 4 Eq 5, Table S2, Supplement 5 paramsFunction) ---
-    ks_isc  <- fixed(0.291008087106099); label("Maximal insulin secretion scaling factor ks (pM/(min*%))")        # Table S2 ks = 0.291; Supplement 5 exact SS = 0.2910080871060985
+    sf_insulin_secretion_max  <- fixed(0.291008087106099); label("Maximal insulin secretion scaling factor ks (pM/(min*%))")        # Table S2 ks = 0.291; Supplement 5 exact SS = 0.2910080871060985
     vs_isc  <- fixed(0.7);               label("Maximal fractional inhibition of insulin secretion vs (unitless)") # Table S2 vs = 0.7 (Maedler 2002, 2006); Supplement 5
     kms_isc <- fixed(0.021);             label("Half-maximal IL-1R modulation for secretion inhibition kms (unitless)") # Table S2 kms = 0.021; Supplement 5
     kequil_isc <- fixed(0.5);               label("Equilibration rate constant for insulin secretion capacity taus (1/day)") # Table S2 tau_s = 0.5 day^-1; Supplement 5 taus -> 0.5
 
     # --- Proinsulin-to-insulin secretion factor (Supplement 4 Eq 9, Table S2, Supplement 5 paramsFunction) ---
-    kf_pi   <- fixed(0.00957753808779191); label("Basal proinsulin secretion scaling factor kf (unitless)")              # Table S2 kf = 0.00958; Supplement 5 exact SS = 0.009577538087791911
+    sf_proinsulin_secretion_basal   <- fixed(0.00957753808779191); label("Basal proinsulin secretion scaling factor kf (unitless)")              # Table S2 kf = 0.00958; Supplement 5 exact SS = 0.009577538087791911
     vf_pi   <- fixed(0.4);                 label("Maximal IL-1R fractional increase in PI/I secretion vf (unitless)")    # Table S2 vf = 0.4 (Hostens 1999); Supplement 5
     kmf_pi  <- fixed(0.021);               label("Half-maximal IL-1R modulation for PI/I factor kmf; assumed equal to kms (unitless)") # Table S2 kmf = 0.021; Supplement 5
     vfg_pi  <- fixed(4);                   label("Maximal glucose-driven fold increase in PI/I secretion vfg (unitless)") # Table S2 vfg = 4 (Borjesson 2007); Supplement 5
@@ -312,8 +315,8 @@ Palmer_2014_anakinra_qsp <- function() {
     bl_il1b      <- fixed(4.834255667607401); label("Baseline diseased local IL-1beta concentration il1b0 (ng/mL)")  # Table S1 ~5 ng/mL; Supplement 5 il1b0 -> 4.834255667607401
     bl_il1ra     <- fixed(40);                label("Baseline diseased local IL-1Ra concentration il1ra0; healthy is 25 (ng/mL)") # Table S1 40 ng/mL; Supplement 5 dState 0.25*100*1.6
     slope_placebo    <- fixed(0.00137);           label("Zero-order placebo local IL-1beta progression rate kplacebo (ng/mL/day)") # Table S2 kplacebo = 0.00137 ng/mL/day; Supplement 5
-    k1_il1b      <- fixed(0.2);               label("First-order IL-1beta suppression rate during anakinra treatment k1 (1/day)") # Table S2 k1 = 0.2 day^-1 (Lachmann 2009); Supplement 5
-    k2_il1b      <- fixed(0.0025);            label("First-order IL-1beta rebound rate after treatment cessation k2 (1/day)") # Table S2 k2 = 0.0025 day^-1 (Larsen 2007, 2009); Supplement 5
+    ksuppression_il1b      <- fixed(0.2);               label("First-order IL-1beta suppression rate during anakinra treatment k1 (1/day)") # Table S2 k1 = 0.2 day^-1 (Lachmann 2009); Supplement 5
+    krebound_il1b      <- fixed(0.0025);            label("First-order IL-1beta rebound rate after treatment cessation k2 (1/day)") # Table S2 k2 = 0.0025 day^-1 (Larsen 2007, 2009); Supplement 5
 
     # --- Baseline diseased state initial conditions (Table S1, Supplement 5 initConds) ---
     bl_beta_cell <- fixed(40);                  label("Baseline diseased beta-cell mass b(0); healthy is 100 (%)")       # Table S1 40%; Supplement 5 dState b[0] == 40
@@ -427,9 +430,9 @@ Palmer_2014_anakinra_qsp <- function() {
 
     # 7. Beta-cell mass, insulin secretion capacity, and PI/I factor ODEs (Eqs 5, 6, 9)
     d/dt(beta_cell) <- (replication - apoptosis) * beta_cell
-    d/dt(isc)       <- kequil_isc * (ks_isc * (1 - vs_isc * il1r / (kms_isc + il1r)) - isc)
+    d/dt(isc)       <- kequil_isc * (sf_insulin_secretion_max * (1 - vs_isc * il1r / (kms_isc + il1r)) - isc)
     d/dt(f_pi)      <- kequil_pi * (
-      kf_pi *
+      sf_proinsulin_secretion_basal *
         (1 + vf_pi * il1r / (kmf_pi + il1r)) *
         (1 + vfg_pi * glucose^xfg_pi / (kmfg_pi^xfg_pi + glucose^xfg_pi)) -
         f_pi
@@ -439,9 +442,9 @@ Palmer_2014_anakinra_qsp <- function() {
     d_il1b <- slope_placebo
     if (PLACEBO == 0) {
       if (TRT_PHASE == 1) {
-        d_il1b <- k1_il1b * (il1b_healthy - il1b)
+        d_il1b <- ksuppression_il1b * (il1b_healthy - il1b)
       } else {
-        d_il1b <- k2_il1b * ((bl_il1b + slope_placebo * t) - il1b)
+        d_il1b <- krebound_il1b * ((bl_il1b + slope_placebo * t) - il1b)
       }
     }
     d/dt(il1b)  <- d_il1b
@@ -481,6 +484,6 @@ Palmer_2014_anakinra_qsp <- function() {
     sum_rbc <- rbc1 + rbc2 + rbc3 + rbc4 + rbc5 + rbc6 +
       rbc7 + rbc8 + rbc9 + rbc10 + rbc11 + rbc12
     hba1c   <- 100 * sum_a1c / (sum_a1c + sum_rbc)
-    isc_pct <- 100 * isc / ks_isc
+    isc_pct <- 100 * isc / sf_insulin_secretion_max
   })
 }

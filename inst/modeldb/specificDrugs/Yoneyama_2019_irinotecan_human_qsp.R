@@ -232,7 +232,7 @@ Yoneyama_2019_irinotecan_human_qsp <- function() {
     # Human intestinal crypt-villus cell dynamics & citrulline TD (Table 2).
     # nPPC = 5 is encoded structurally by compartments ppc1..ppc5.
     # ------------------------------------------------------------------
-    lsc_ss <- fixed(log(10))
+    lrbase_stem <- fixed(log(10))
     label("Steady-state number of stem cells per crypt, literature value (cells)") # Table 2 SCss = 10 cells (Shankaran 2018)
     lkgrow_stem <- fixed(log(0.333))
     label("Stem cell doubling rate constant, literature value (1/day)") # Table 2 k1 = 0.333 1/day (Shankaran 2018)
@@ -268,7 +268,7 @@ Yoneyama_2019_irinotecan_human_qsp <- function() {
     k12_sn38 <- exp(lk12_sn38)
     k21_sn38 <- exp(lk21_sn38)
 
-    sc_ss <- exp(lsc_ss)
+    rbase_stem <- exp(lrbase_stem)
     kgrow_stem <- exp(lkgrow_stem)
     k_ppc <- exp(lk_ppc)
     k_ent <- exp(lk_ent)
@@ -279,8 +279,8 @@ Yoneyama_2019_irinotecan_human_qsp <- function() {
 
     # 2. Steady-state constants (nPPC = 5 -> 2^5 = 32 cells per stem cell)
     kin <- rbase * kout
-    ppc1_ss <- sc_ss * (kgrow_stem / k_ppc)
-    enbl <- 32 * sc_ss * (kgrow_stem / k_ent) * cv_ratio
+    ppc1_ss <- rbase_stem * (kgrow_stem / k_ppc)
+    enbl <- 32 * rbase_stem * (kgrow_stem / k_ent) * cv_ratio
 
     # 3. Concentrations and derived cytotoxicity / feedback terms
     # Amounts are in umol and volumes in L -> amount/V is in uM;
@@ -303,7 +303,7 @@ Yoneyama_2019_irinotecan_human_qsp <- function() {
     d/dt(peripheral1_sn38) <- k12_sn38 * central_sn38 - k21_sn38 * peripheral1_sn38
 
     # 5. ODE system -- Human intestinal crypt-villus cell dynamics (nPPC = 5)
-    d/dt(stem) <- kgrow_stem * sc_ss * fdbc - kgrow_stem * stem - kl_tadc * stem * (abs(sc_ss / stem))^hill
+    d/dt(stem) <- kgrow_stem * rbase_stem * fdbc - kgrow_stem * stem - kl_tadc * stem * (abs(rbase_stem / stem))^hill
     d/dt(ppc1) <- kgrow_stem * stem - k_ppc * ppc1 - kl_tadc * ppc1 * (abs(ppc1_ss / ppc1))^hill
     d/dt(ppc2) <- 2 * k_ppc * ppc1 - k_ppc * ppc2 - kl_tadc * ppc2 * (abs(2 * ppc1_ss / ppc2))^hill
     d/dt(ppc3) <- 2 * k_ppc * ppc2 - k_ppc * ppc3 - kl_tadc * ppc3 * (abs(4 * ppc1_ss / ppc3))^hill
@@ -320,7 +320,7 @@ Yoneyama_2019_irinotecan_human_qsp <- function() {
     d/dt(citrulline) <- ent_res_frac * kin - kout * citrulline
 
     # 7. Initial conditions
-    stem(0) <- sc_ss
+    stem(0) <- rbase_stem
     ppc1(0) <- ppc1_ss
     ppc2(0) <- 2 * ppc1_ss
     ppc3(0) <- 4 * ppc1_ss

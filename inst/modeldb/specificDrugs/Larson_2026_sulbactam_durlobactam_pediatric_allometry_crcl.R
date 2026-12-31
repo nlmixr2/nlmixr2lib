@@ -357,8 +357,8 @@ Larson_2026_sulbactam_durlobactam_pediatric_allometry_crcl <- function() {
     # not a covariate relationship, so it is unaffected by the covariate
     # removal.
     # =====================================================================
-    lrelf     <- log(0.372); label("Durlobactam ELF / total-drug plasma concentration ratio (unitless)") # Cammarata 2024 Table S6: PLASMA-ELF ratio (durlobactam) = 0.372 (%SEM 3.6)
-    lrelf_sbt <- log(0.533); label("Sulbactam ELF / total-drug plasma concentration ratio (unitless)")   # Cammarata 2024 Table S6: PLASMA-ELF ratio (sulbactam) = 0.533 (%SEM 5.41)
+    lratio_elf_plasma     <- log(0.372); label("Durlobactam ELF / total-drug plasma concentration ratio (unitless)") # Cammarata 2024 Table S6: PLASMA-ELF ratio (durlobactam) = 0.372 (%SEM 3.6)
+    lratio_elf_plasma_sbt <- log(0.533); label("Sulbactam ELF / total-drug plasma concentration ratio (unitless)")   # Cammarata 2024 Table S6: PLASMA-ELF ratio (sulbactam) = 0.533 (%SEM 5.41)
 
     # =====================================================================
     # Inter-individual variability. The poster prints typical-value equations
@@ -450,8 +450,8 @@ Larson_2026_sulbactam_durlobactam_pediatric_allometry_crcl <- function() {
     Cc     <- central     / vc
     Cc_sbt <- central_sbt / vc_sbt
 
-    Celf     <- Cc     * exp(lrelf)
-    Celf_sbt <- Cc_sbt * exp(lrelf_sbt)
+    Celf     <- Cc     * exp(lratio_elf_plasma)
+    Celf_sbt <- Cc_sbt * exp(lratio_elf_plasma_sbt)
 
     phase1 <- 1 - STUDY_SULDUR_PHASE2 - STUDY_SULDUR_PHASE3
     propSd <- propSd_Cc_phase1 * phase1 +

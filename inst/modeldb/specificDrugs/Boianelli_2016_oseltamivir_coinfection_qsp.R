@@ -188,7 +188,7 @@ Boianelli_2016_oseltamivir_coinfection_qsp <- function() {
     # ==================================================================
     lka <- fixed(log(1.01 * 24))
     label("OP absorption rate constant ka (1/day)") # Table 1: ka = 1.01 /h
-    lkf <- fixed(log(0.684 * 24))
+    lkmet_oselcarb <- fixed(log(0.684 * 24))
     label("OP->OC conversion rate constant kf (1/day)") # Table 1: kf = 0.684 /h
     lkel_oselcarb <- fixed(log(0.136 * 24))
     label("OC elimination rate constant ke (1/day)") # Table 1: ke = 0.136 /h
@@ -213,7 +213,7 @@ Boianelli_2016_oseltamivir_coinfection_qsp <- function() {
     label("Eclipse-phase transition rate k (1/day)") # Table 1: k = 4.0
     lkdeath_infected <- fixed(log(0.89))
     label("Productively-infected cell clearance rate delta (1/day)") # Table 1: delta = 0.89
-    lp <- fixed(log(25.1))
+    lprod_virus <- fixed(log(25.1))
     label("Viral replication rate p ((TCID50/mL)*day^-1)") # Table 1: p = 25.1
     lkel_virus <- fixed(log(28.4))
     label("Viral clearance rate c (1/day)") # Table 1: c = 28.4
@@ -257,14 +257,14 @@ Boianelli_2016_oseltamivir_coinfection_qsp <- function() {
 
   model({
     ka <- exp(lka)
-    kf <- exp(lkf)
+    kmet_oselcarb <- exp(lkmet_oselcarb)
     kel_oselcarb <- exp(lkel_oselcarb)
     ec50s <- exp(lec50s)
     ec50r <- ec50r_ratio * ec50s
     kinfect <- exp(lkinfect)
     k_eclipse_infected <- exp(lk_eclipse_infected)
     kdeath_infected <- exp(lkdeath_infected)
-    p <- exp(lp)
+    prod_virus <- exp(lprod_virus)
     c_vir <- exp(lkel_virus)
     kkill_infected_bacteria <- exp(lkkill_infected_bacteria)
     f_virus_resistant <- exp(lf_virus_resistant)
@@ -284,8 +284,8 @@ Boianelli_2016_oseltamivir_coinfection_qsp <- function() {
     # as the effect-site concentration driving the saturating efficacy.
     # ------------------------------------------------------------------
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot - kf * central
-    d/dt(central_oselcarb) <- kf * central - kel_oselcarb * central_oselcarb
+    d/dt(central) <- ka * depot - kmet_oselcarb * central
+    d/dt(central_oselcarb) <- kmet_oselcarb * central - kel_oselcarb * central_oselcarb
     oc <- central_oselcarb
 
     # Time-varying antiviral efficacies (Equation 4).
@@ -306,8 +306,8 @@ Boianelli_2016_oseltamivir_coinfection_qsp <- function() {
     d/dt(infected) <- k_eclipse_infected * eclipse - kdeath_infected * infected - kkill_infected_bacteria * bacteria * infected
     d/dt(eclipse_resistant) <- kinfect * target * virus_resistant - k_eclipse_infected * eclipse_resistant - kkill_infected_bacteria * bacteria * eclipse_resistant
     d/dt(infected_resistant) <- k_eclipse_infected * eclipse_resistant - kdeath_infected * infected_resistant - kkill_infected_bacteria * bacteria * infected_resistant
-    d/dt(virus) <- (1 - f_virus_resistant) * p * repl_feedback * (1 - eps_s) * infected - c_vir * virus
-    d/dt(virus_resistant) <- f_virus_resistant * p * repl_feedback * ((1 - eps_s) * infected + (1 - eps_r) * infected_resistant) - c_vir * virus_resistant
+    d/dt(virus) <- (1 - f_virus_resistant) * prod_virus * repl_feedback * (1 - eps_s) * infected - c_vir * virus
+    d/dt(virus_resistant) <- f_virus_resistant * prod_virus * repl_feedback * ((1 - eps_s) * infected + (1 - eps_r) * infected_resistant) - c_vir * virus_resistant
 
     # Phagocytosis (Equation 12): saturating in B, reduced by virus. The
     # n^2*MA* term appears in both numerator and denominator.

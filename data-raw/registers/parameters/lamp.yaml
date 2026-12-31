@@ -17,6 +17,14 @@ former_names:
   now: lamp_ksyn_dht
   models: 1
   step: short-names
+- name: lra
+  now: lamp
+  models: 9
+  step: short-stems
+- name: lra
+  now: lamp_erfe
+  models: 2
+  step: short-stems
 gloss: canonical amplitude of a circadian cosine oscillation, log-transformed and
   bare
 section: Paper-named mechanistic parameters

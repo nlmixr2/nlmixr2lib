@@ -32,7 +32,8 @@ Srimani_2022_ixazomib_rash <- function() {
     "ldlogit_grade_ge3_prev3",
     "lk_time_g10",
     "lk_transient_g0",
-    "slp_aucwk_g0"
+    "slp_aucwk_g0",
+    "logit_grade_ge1_prev0"
   )
 
   compartmentData <- list(
@@ -97,7 +98,7 @@ Srimani_2022_ixazomib_rash <- function() {
     # and b<i>3 are log-decrements, so logit(>= 2) = b<i>1 - exp(b<i>2) and
     # logit(>= 3) = logit(>= 2) - exp(b<i>3) (main-text Equation 14). With no
     # drug, time or covariate terms these reproduce Supplementary Equation 14.
-    b01 <- -7.37; label("Logit of moving from rash grade 0 to grade >= 1 (unitless)") # Suppl. Table 5 B01 = -7.37
+    logit_grade_ge1_prev0 <- -7.37; label("Logit of moving from rash grade 0 to grade >= 1 (unitless)") # Suppl. Table 5 B01 = -7.37
     ldlogit_grade_ge2_prev0 <- 0.269; label("Log decrement from the grade >= 1 to the grade >= 2 logit, from grade 0 (unitless)") # Suppl. Table 5 B02 = 0.269
     ldlogit_grade_ge3_prev0 <- 0.436; label("Log decrement from the grade >= 2 to the grade >= 3 logit, from grade 0 (unitless)") # Suppl. Table 5 B03 = 0.436
     logit_grade_ge1_prev1 <- 0.402; label("Logit of moving from rash grade 1 to grade >= 1 (unitless)") # Suppl. Table 5 B11 = 0.402
@@ -124,7 +125,7 @@ Srimani_2022_ixazomib_rash <- function() {
 
     # Random intercepts on b01, b11 and b21 (none on b31); Supplementary
     # Table 5 prints the variance (sqrt(1.80) = 1.342 -> 134%cv).
-    etab01 ~ 1.80 # Suppl. Table 5 eta0 = 1.80 (134%cv)
+    etalogit_grade_ge1_prev0 ~ 1.80 # Suppl. Table 5 eta0 = 1.80 (134%cv)
     etalogit_grade_ge1_prev1 ~ 0.685 # Suppl. Table 5 eta1 = 0.685 (82.8%cv)
     etalogit_grade_ge1_prev2 ~ 0.523 # Suppl. Table 5 eta2 = 0.523 (72.3%cv)
   })
@@ -171,7 +172,7 @@ Srimani_2022_ixazomib_rash <- function() {
     transient_g0 <- cov_transient_g0 * exp(-exp(lk_transient_g0) * t)
 
     # Cumulative logits by current grade (main-text Equation 14)
-    lg0 <- b01 + etab01 + slp_aucwk_g0 * aucwk + cov_asian_b0 * RACE_ASIAN + transient_g0
+    lg0 <- logit_grade_ge1_prev0 + etalogit_grade_ge1_prev0 + slp_aucwk_g0 * aucwk + cov_asian_b0 * RACE_ASIAN + transient_g0
     lg0_ge1 <- lg0
     lg0_ge2 <- lg0 - exp(ldlogit_grade_ge2_prev0)
     lg0_ge3 <- lg0_ge2 - exp(ldlogit_grade_ge3_prev0)

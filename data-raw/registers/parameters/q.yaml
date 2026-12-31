@@ -143,5 +143,37 @@ former_names:
   now: q_replacement_fluid
   models: 1
   step: short-names
+- name: clef_adipose
+  now: q_lymph_adipose
+  models: 1
+  step: short-stems
+- name: clef_bone
+  now: q_lymph_bone
+  models: 1
+  step: short-stems
+- name: clef_gut
+  now: q_lymph_gut
+  models: 1
+  step: short-stems
+- name: clef_heart
+  now: q_lymph_heart
+  models: 1
+  step: short-stems
+- name: clef_lung
+  now: q_lymph_lung
+  models: 1
+  step: short-stems
+- name: clef_muscle
+  now: q_lymph_muscle
+  models: 1
+  step: short-stems
+- name: clef_skin
+  now: q_lymph_skin
+  models: 1
+  step: short-stems
+- name: qc_per_kg
+  now: q_cardiac_output_per_kg
+  models: 1
+  step: short-stems
 gloss: canonical bare first inter-compartmental clearance
 section: Bare structural PK parameters

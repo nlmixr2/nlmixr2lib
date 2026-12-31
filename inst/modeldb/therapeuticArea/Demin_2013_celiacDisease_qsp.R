@@ -190,11 +190,11 @@ Demin_2013_celiacDisease_qsp <- function() {
     label("IEC inactivation, activated to resting (1/h)")
 
     # === IL-15, reactions 7-8 ===
-    ks_iec_il15 <- fixed(219) # reaction 7
+    ksyn_il15_iec <- fixed(219) # reaction 7
     label("IL-15 synthesis by activated IEC (1/h)")
-    ks_apc_il15 <- fixed(275) # reaction 7
+    ksyn_il15_apc <- fixed(275) # reaction 7
     label("IL-15 synthesis by activated APC (1/h)")
-    kd_il15 <- fixed(0.5794) # reaction 8 [in vitro ref 11, Fig S5]
+    kdeg_il15 <- fixed(0.5794) # reaction 8 [in vitro ref 11, Fig S5]
     label("IL-15 breakdown (1/h)")
 
     # === IEL (intraepithelial lymphocytes), reactions 9-12 ===
@@ -262,13 +262,13 @@ Demin_2013_celiacDisease_qsp <- function() {
     label("IF-21 breakdown (1/h)")
 
     # === Antibodies, reactions 25-26, 29-30 ===
-    ks_ab <- fixed(1.66) # reaction 25
+    ksyn_antibody <- fixed(1.66) # reaction 25
     label("base antibody synthesis (pM/h)")
     kab_ta <- fixed(114703) # reaction 25
     label("activated-T-cell stimulation factor of Ab synthesis (unitless)")
     Kab_ta <- fixed(0.0042) # reaction 25
     label("activated-T half-saturation for Ab synthesis (pM)")
-    kd_ab <- fixed(0.001375) # reaction 26 [ref 34]
+    kdeg_antibody <- fixed(0.001375) # reaction 26 [ref 34]
     label("antibody breakdown (1/h)")
     kdeg_antibody_antigen_complex <- fixed(0.00811) # reaction 29 [ref 35,36]
     label("Ab-native-peptide complex turnover (1/h)")
@@ -278,9 +278,9 @@ Demin_2013_celiacDisease_qsp <- function() {
     label("deamidated-peptide greater Ab affinity factor (unitless)")
 
     # === Zonulin, reactions 31-32 ===
-    ks_zln <- fixed(3327155) # reaction 31
+    ksyn_zonulin <- fixed(3327155) # reaction 31
     label("zonulin synthesis by activated IEC (1/h)")
-    kd_zln <- fixed(0.56) # reaction 32
+    kdeg_zonulin <- fixed(0.56) # reaction 32
     label("zonulin breakdown (1/h)")
 
     # === TG-2 deamidation (Michaelis-Menten), reaction 33 ===
@@ -339,8 +339,8 @@ Demin_2013_celiacDisease_qsp <- function() {
     v4 <- kd_iec * iec * iecDeath
     v5 <- ka_iec * iec * focc
     v6 <- kd_iec * ieca * iecDeath
-    v7 <- ks_iec_il15 * ieca + ks_apc_il15 * apca
-    v8 <- kd_il15 * il15
+    v7 <- ksyn_il15_iec * ieca + ksyn_il15_apc * apca
+    v8 <- kdeg_il15 * il15
     v9 <- km_iel
     v10 <- kd_iel * iel * il15Inh
     v11 <- ka_iel * il15 * iel / (il15 + Ka_iel)
@@ -356,14 +356,14 @@ Demin_2013_celiacDisease_qsp <- function() {
     v22 <- kact_tcell * tcell * apca * (1 + if21 / Kstim_t)
     v23 <- ks1_if21 * iela + ks2_if21 * ta
     v24 <- kd_if21 * if21
-    v25 <- ks_ab * (1 + kab_ta * ta / (Kab_ta + ta)) * agLoad
-    v26 <- kd_ab * ab
+    v25 <- ksyn_antibody * (1 + kab_ta * ta / (Kab_ta + ta)) * agLoad
+    v26 <- kdeg_antibody * ab
     v27 <- k_ieca_iec * ieca
     v28 <- kdeath_tcell * ta
     v29 <- kdeg_antibody_antigen_complex * gmuc * ab / kd_antibody_antigen
     v30 <- kdeg_antibody_antigen_complex * kaff * gd * ab / kd_antibody_antigen
-    v31 <- ks_zln * ieca
-    v32 <- kd_zln * zln
+    v31 <- ksyn_zonulin * ieca
+    v32 <- kdeg_zonulin * zln
     v33 <- kcat_tg * e0_tg * gmuc * tgInh / (Km_tg + gmuc)
     v34 <- ka_t2 * ti
 

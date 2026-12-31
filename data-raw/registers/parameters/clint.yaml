@@ -36,5 +36,9 @@ former_names:
   now: lclint_uninhibited
   models: 1
   step: short-names
+- name: p_clmet
+  now: clint_hepatic_metabolism_perpetrator
+  models: 1
+  step: short-stems
 gloss: canonical unbound intrinsic clearance
 section: Paper-named mechanistic parameters

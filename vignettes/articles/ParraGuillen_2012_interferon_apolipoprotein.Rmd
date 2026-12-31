@@ -236,7 +236,7 @@ the mean transit time is `(n + 1) / kTRAN = 4 / kTRAN`; the packaged `kTRAN`
 values reproduce both reported figures, confirming the chain length and `kTRAN`.
 
 ```{r mtt}
-mtt <- function(ktran) 4 / ktran
+mtt <- function(ktr) 4 / ktr
 stopifnot(
   abs(mtt(1.45) - 2.76) < 0.05, # IFNGFP: 4/1.45 = 2.76 h
   abs(mtt(0.266) - 15.0) < 0.1 # IFNGFPApo: 4/0.266 = 15.0 h

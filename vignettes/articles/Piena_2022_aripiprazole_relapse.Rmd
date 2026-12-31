@@ -70,11 +70,11 @@ or AM 300/400 mg (Methods, "Pharmacodynamic Model").
 
 | Element | Value | Source |
 |---|---|---|
-| `p_relapse_lai_ge95` | 0.63% per cycle | Table 1, 'For all LAIs, C min > 95 ng/mL' |
-| `p_relapse_lai_lt95` | 2.68% per cycle | Table 1, 'For all LAIs, C min < 95 ng/mL' |
-| `p_relapse_soc` | 1.03% per cycle | Table 1, 'For SoC' (from Aigbogun 2018) |
-| `p_remission` | 29.3% per cycle | Table 1, 'Relapse to remission' (median relapse of 4 weeks) |
-| `p_discontinue` | 5.2% per cycle | Table 1, 'Treatment discontinuation LAI'; Methods, 'Discontinuation and Mortality' (75.2% per year) |
+| `prob_relapse_lai_ge95` | 0.63% per cycle | Table 1, 'For all LAIs, C min > 95 ng/mL' |
+| `prob_relapse_lai_lt95` | 2.68% per cycle | Table 1, 'For all LAIs, C min < 95 ng/mL' |
+| `prob_relapse_soc` | 1.03% per cycle | Table 1, 'For SoC' (from Aigbogun 2018) |
+| `prob_remission` | 29.3% per cycle | Table 1, 'Relapse to remission' (median relapse of 4 weeks) |
+| `prob_discontinue` | 5.2% per cycle | Table 1, 'Treatment discontinuation LAI'; Methods, 'Discontinuation and Mortality' (75.2% per year) |
 | Cycle length 14 days | `tcycle` | Methods, "Model" |
 | Cmin cut-off 95 ng/mL | `cminThreshold` | Methods, "Pharmacodynamic Model"; Table 1 |
 | Health states and transitions | ODEs | Methods, "Model"; Figure 1 (health-state diagram) |
@@ -122,9 +122,9 @@ expm_ss <- function(A) {
 
 closed_form <- function(p_lai, t) {
   krl <- rate_of(p_lai)
-  krs <- rate_of(th[["p_relapse_soc"]])
-  km <- rate_of(th[["p_remission"]])
-  kd <- rate_of(th[["p_discontinue"]])
+  krs <- rate_of(th[["prob_relapse_soc"]])
+  km <- rate_of(th[["prob_remission"]])
+  kd <- rate_of(th[["prob_discontinue"]])
   # State order: remission LAI, relapse LAI, remission SoC, relapse SoC,
   # cumulative relapses. x' = A x.
   A <- rbind(
@@ -149,8 +149,8 @@ sol <- rxSolve(mod, ev_const, returnType = "data.frame")
 state_cols <- c("s_remission_lai", "s_relapse_lai", "s_remission_soc",
                 "s_relapse_soc", "cum_relapse")
 cf <- rbind(
-  closed_form(th[["p_relapse_lai_ge95"]], 364),
-  closed_form(th[["p_relapse_lai_lt95"]], 364)
+  closed_form(th[["prob_relapse_lai_ge95"]], 364),
+  closed_form(th[["prob_relapse_lai_lt95"]], 364)
 )
 ode <- as.matrix(sol[sol$time == 364, state_cols])
 stopifnot(max(abs(ode - cf)) < 1e-6)

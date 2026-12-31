@@ -118,13 +118,13 @@ Imperial_2022_linezolid_neuropathy <- function() {
     # Supp Table 2 IIV ka 85% CV -> 0.543777 (fixed)
 
     # ---- Peripheral neuropathy proportional-odds layer (Supp Table 3) ----
-    logite0 <- -1.9
+    logit_grade_ge1 <- -1.9
     label("Base cumulative logit for a neuropathy score >= minimal, theta1 (unitless)")
     # Supp Table 3 'Base logit value for score >= minimal, theta1' = -1.9 (RSE 18)
-    logitstep1 <- -1.2
+    dlogit_grade_ge2 <- -1.2
     label("Additive logit increment for a score >= modest, theta2 (unitless)")
     # Supp Table 3 'Additive base logit value for score >= modest, theta2' = -1.2 (RSE 9)
-    logitstep2 <- -1.9
+    dlogit_grade_ge3 <- -1.9
     label("Additive logit increment for a score = severe, theta3 (unitless)")
     # Supp Table 3 'Additive base logit value for score = severe, theta3' = -1.9 (RSE 9)
     lke0 <- log(5.2e-5)
@@ -140,7 +140,7 @@ Imperial_2022_linezolid_neuropathy <- function() {
     label("Hill coefficient of the effect-site exposure response, HILL_PN (unitless)")
     # Supp Table 3 'HILL_PN' = 2.4 (RSE 39)
 
-    etalogite0 ~ 3.61
+    etalogit_grade_ge1 ~ 3.61
     # Supp Table 3 inter-individual SD of the base logit = 1.9 (RSE 10) -> variance 1.9^2 = 3.61
   })
 
@@ -170,9 +170,9 @@ Imperial_2022_linezolid_neuropathy <- function() {
 
     # Proportional-odds cumulative logits (Supplemental Methods):
     #   B1 = theta1 + E_PN + eta; B2 = B1 + theta2; B3 = B2 + theta3.
-    b1 <- logite0 + e_pn + etalogite0
-    b2 <- b1 + logitstep1
-    b3 <- b2 + logitstep2
+    b1 <- logit_grade_ge1 + e_pn + etalogit_grade_ge1
+    b2 <- b1 + dlogit_grade_ge2
+    b3 <- b2 + dlogit_grade_ge3
     l1 <- expit(b1)
     l2 <- expit(b2)
     l3 <- expit(b3)

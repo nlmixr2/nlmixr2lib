@@ -116,7 +116,7 @@ Wang_2026_oseltamivir <- function() {
     limax <- fixed(log(1)); label("Maximal antiviral signal Imax (fraction)") # Results: 'The Imax and Vmax were fixed to 1 and 10^9 copies/mL'
     lmtt_effect <- log(0.274); label("Transit time T1 of each of the three effect-delay compartments (day)") # Table 1 T1 = 0.274 d (RSE 23.3%)
     lkkill <- log(3.11); label("Maximal virion death rate c (1/day)") # Table 1 c = 3.11 (RSE 17.5%); unit printed as mL/d
-    lp <- log(0.515); label("Net virion production rate over natural death c1 (1/day)") # Table 1 c1 = 0.515 (RSE 42.0%); unit printed as mL/d
+    lkgrow_virus <- log(0.515); label("Net virion production rate over natural death c1 (1/day)") # Table 1 c1 = 0.515 (RSE 42.0%); unit printed as mL/d
     lvirus_max <- fixed(log(1e9)); label("Maximal viral load vmax (copies/mL)") # Table 1 Vmax = 10^9 copies/mL, held constant; Results 'fixed to 1 and 10^9 copies/mL'
 
     # Inter-individual variability: Table 1 'IIV CV%' of log-normal parameters,
@@ -132,7 +132,7 @@ Wang_2026_oseltamivir <- function() {
     etalic50 ~ 0.338773 # Table 1 IC50 IIV CV 63.5%
     etalmtt_effect ~ 0.891998 # Table 1 T1 IIV CV 120%
     etalkkill ~ 0.363423 # Table 1 c IIV CV 66.2%
-    etalp ~ 0.578424 # Table 1 c1 IIV CV 88.5%
+    etalkgrow_virus ~ 0.578424 # Table 1 c1 IIV CV 88.5%
 
     # Residual error: Results state 'A proportional model with fixed additive
     # error' for the concentrations but report no magnitudes; the viral-load
@@ -166,7 +166,7 @@ Wang_2026_oseltamivir <- function() {
     imax <- exp(limax)
     mtt_effect <- exp(lmtt_effect + etalmtt_effect) * 24
     kkill <- exp(lkkill + etalkkill) / 24
-    p <- exp(lp + etalp) / 24
+    kgrow_virus <- exp(lkgrow_virus + etalkgrow_virus) / 24
     virus_max <- exp(lvirus_max)
 
     # Equations 1-6 (A2 = depot, A1 = central, A3 = peripheral1,
@@ -186,7 +186,7 @@ Wang_2026_oseltamivir <- function() {
     d/dt(effect1) <- (imax * Cc_oselcarb / (ic50 + Cc_oselcarb) - effect1) / mtt_effect
     d/dt(effect2) <- (effect1 - effect2) / mtt_effect
     d/dt(effect3) <- (effect2 - effect3) / mtt_effect
-    d/dt(virus) <- (p * (1 - virus / virus_max) - kkill * effect3) * virus
+    d/dt(virus) <- (kgrow_virus * (1 - virus / virus_max) - kkill * effect3) * virus
     virus(0) <- INFLUENZA_VLOAD
 
     log10_viral_load <- log10(virus)

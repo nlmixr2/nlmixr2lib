@@ -221,19 +221,19 @@ Nielsen_2015_vigabatrin <- function() {
 
     # -- Negative-binomial overdispersion (Equation 1) -----------------
     # variance = lambda * (1 + ovdp * lambda); ovdp -> 0 collapses to Poisson.
-    lovdp <- 0.0924
+    loverdispersion <- 0.0924
     label("Typical log negative-binomial overdispersion for the adult studies (unitless)")
     # Table 3 'LN OVDP - Adults' = 0.0924 (SE 0.0195)
 
-    cov_study_118_ovdp <- -0.6710
+    cov_study_118_overdispersion <- -0.6710
     label("Shift on log overdispersion for pediatric Study 118 (unitless)")
     # Table 3 'D LN OVDP - Study 118' = -0.6710 (SE 0.0412)
 
-    cov_study_192_ovdp <- -0.9400
+    cov_study_192_overdispersion <- -0.9400
     label("Shift on log overdispersion for pediatric Study 192 (unitless)")
     # Table 3 'D LN OVDP - Study 192' = -0.9400 (SE 0.0743)
 
-    cov_study_221_ovdp <- -1.4200
+    cov_study_221_overdispersion <- -1.4200
     label("Shift on log overdispersion for pediatric Study 221 (unitless)")
     # Table 3 'D LN OVDP - Study 221' = -1.4200 (SE 0.0730)
 
@@ -386,10 +386,10 @@ Nielsen_2015_vigabatrin <- function() {
 
     # -- Mean seizure rate and overdispersion (Equations 1, 10a) -------
     lambda <- rbase * ftime * fdrug
-    ovdp <- exp(lovdp +
-                  cov_study_118_ovdp * STUDY_118 +
-                  cov_study_192_ovdp * STUDY_192 +
-                  cov_study_221_ovdp * STUDY_221)
+    overdispersion <- exp(loverdispersion +
+                  cov_study_118_overdispersion * STUDY_118 +
+                  cov_study_192_overdispersion * STUDY_192 +
+                  cov_study_221_overdispersion * STUDY_221)
 
     # -- Observation ----------------------------------------------------
     # The source likelihood is negative-binomial with mean lambda and

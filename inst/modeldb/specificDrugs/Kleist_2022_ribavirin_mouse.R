@@ -127,7 +127,7 @@ Kleist_2022_ribavirin_mouse <- function() {
     label("Basic reproduction number R0 (unitless)") # Poster Table 1 'basic reproduction number (R0)*' = 4.96
     lkdeath_infected <- fixed(log(0.025))
     label("Death rate constant of infected cells deltaI (1/h)") # Poster Table 1 'death rate of infected cells (deltaI) [h-1]*' = 0.025
-    lp <- fixed(log(0.0758))
+    lprod_virus <- fixed(log(0.0758))
     label("Production rate of new infectious virions p; poster prints FFU/mL (FFU/cell/h)") # Poster Table 1 'production rate new infectious virions (p) [FFU/mL]*' = 0.0758
 
     # =========================================================================
@@ -174,14 +174,14 @@ Kleist_2022_ribavirin_mouse <- function() {
     kout_ast <- exp(lkout_ast)
     reproduction_basic <- exp(lreproduction_basic)
     kdeath_infected <- exp(lkdeath_infected)
-    p <- exp(lp)
+    prod_virus <- exp(lprod_virus)
     prod_ast <- exp(lprod_ast + etalprod_ast)
     rbase_ast <- exp(lrbase_ast + etalrbase_ast)
     ec50 <- exp(lec50 + etalec50)
 
     # 3. Derived infection rate beta from basic reproduction number R0
     #    R0 = beta * p * T0 / (c * deltaI)  =>  beta = R0 * c * deltaI / (p * T0)
-    beta <- reproduction_basic * kel_virus * kdeath_infected / (p * target0)
+    beta <- reproduction_basic * kel_virus * kdeath_infected / (prod_virus * target0)
 
     # 4. Ribavirin plasma concentration (mg / mL * 1e6 = ng/mL) and cell-
     #    protective Emax effect (Poster Figure 1: E = conc / (conc + EC50))
@@ -202,7 +202,7 @@ Kleist_2022_ribavirin_mouse <- function() {
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
     d/dt(target) <- -beta * virus * target
     d/dt(infected) <- beta * virus * target - delta_eff * infected
-    d/dt(virus) <- p * infected - kel_virus * virus
+    d/dt(virus) <- prod_virus * infected - kel_virus * virus
     d/dt(ast) <- kin_ast + prod_ast * delta_eff * infected - kout_ast * ast
 
     # 7. Initial conditions (Poster Table 1; AST at pre-infection steady state)

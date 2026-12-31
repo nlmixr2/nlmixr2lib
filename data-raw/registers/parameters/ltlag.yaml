@@ -78,5 +78,9 @@ former_names:
   now: ltlag_growth_exponential
   models: 1
   step: short-names
+- name: ltlag
+  now: ltlag_gut_lumen
+  models: 1
+  step: short-stems
 gloss: canonical log-transformed absorption lag time
 section: Log-transformed structural PK parameters

@@ -231,7 +231,7 @@ Hendriks_2012_doxorubicin_liposomal_mouse_qsp <- function() {
     "tvf_out_tumor_dox",
     "tvf_in_tumor_lipo",
     "tvf_out_tumor_lipo",
-    "kf_ol",
+    "kmass_transfer_outer_leaflet",
     "kflippase_in",
     "kflippase_out",
     "frxnvol_ol",
@@ -310,7 +310,7 @@ Hendriks_2012_doxorubicin_liposomal_mouse_qsp <- function() {
     # ==================================================================
     # Cellular doxorubicin transport (modified Eytan-Kuchel model).
     # ==================================================================
-    kf_ol <- 3.3e-6
+    kmass_transfer_outer_leaflet <- 3.3e-6
     label("Doxorubicin mass-transfer coefficient medium/cytosol to membrane kf_ol (dm/min)") # Table 1 kf_ol = 3.30E-05 cm/min (median cell-line fit)
     kflippase_in <- fixed(1)
     label("Inward flippase rate constant kflippase_in (1/min)") # Table 1 kflippase_in = 1 1/min (ref 20)
@@ -411,7 +411,7 @@ Hendriks_2012_doxorubicin_liposomal_mouse_qsp <- function() {
     mm_per_dm <- 100
 
     kf_dna <- kr_dna / kd_dna
-    kf_il <- kf_ol
+    kf_il <- kmass_transfer_outer_leaflet
 
     # --- Tumor geometry (assignment rules of the authors' code). ----------
     # The effective capillary radius excludes the non-permeable arterioles
@@ -476,7 +476,7 @@ Hendriks_2012_doxorubicin_liposomal_mouse_qsp <- function() {
       capsa_tumor * tumorweight
     tv_tumor_lipid <- (tvf_in_tumor_lipo * c_cap_tumor_lipid - tvf_out_tumor_lipo * c_int_tumor_lipid) *
       capsa_tumor * tumorweight
-    part_tumor_ol <- kf_ol * cellsa_tumor * ncell_tumor *
+    part_tumor_ol <- kmass_transfer_outer_leaflet * cellsa_tumor * ncell_tumor *
       (c_int_tumor_dox - c_cell_tumor_ol / pc_dox / frxnvol_ol)
     flip_tumor <- kflippase_in / frxnvol_ol * cell_tumor_ol - kflippase_out / frxnvol_il * cell_tumor_il
     part_tumor_il <- kf_il * cellsa_tumor * ncell_tumor *
@@ -494,7 +494,7 @@ Hendriks_2012_doxorubicin_liposomal_mouse_qsp <- function() {
       capsa_heart * heartweight
     tv_heart_lipid <- (tvf_in_heart_lipo * c_cap_heart_lipid - tvf_out_heart_lipo * c_int_heart_lipid) *
       capsa_heart * heartweight
-    part_heart_ol <- kf_ol * cellsa_heart * ncell_heart *
+    part_heart_ol <- kmass_transfer_outer_leaflet * cellsa_heart * ncell_heart *
       (c_int_heart_dox - c_cell_heart_ol / pc_dox / frxnvol_ol)
     flip_heart <- kflippase_in / frxnvol_ol * cell_heart_ol - kflippase_out / frxnvol_il * cell_heart_il
     part_heart_il <- kf_il * cellsa_heart * ncell_heart *

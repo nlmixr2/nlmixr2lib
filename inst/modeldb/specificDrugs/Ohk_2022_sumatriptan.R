@@ -91,6 +91,8 @@ Ohk_2022_sumatriptan <- function() {
   #   administration with the same amount, one to depot and one to depot2.
   #   f(depot) = 1 - fr and f(depot2) = 0 perform the dose split.
 
+  paper_specific_parameters <- c("lf_transit")
+
   ini({
     # Structural parameters - Ohk 2022 Table 4 ('Parameter estimates from the
     # final population pharmacokinetic model'). BSV enters exponentially
@@ -104,7 +106,7 @@ Ohk_2022_sumatriptan <- function() {
     lmtt <- log(1.52); label("Mean transit time of the transit-compartment chain (h)") # Table 4 MTT = 1.52 h (RSE 11%)
     lntr <- log(6.7); label("Number of transit compartments; continuous (unitless)") # Table 4 NN = 6.7 (RSE 48%)
     ltlag <- log(0.239); label("Lag time for the first-order absorption arm (h)") # Table 4 ALAG1 = 0.239 h (RSE 1%)
-    lfr <- log(0.558); label("Fraction of the dose absorbed through the transit-compartment arm (unitless)") # Table 4 f = 0.558 (RSE 7%)
+    lf_transit <- log(0.558); label("Fraction of the dose absorbed through the transit-compartment arm (unitless)") # Table 4 f = 0.558 (RSE 7%)
 
     # Between-subject variability: Table 4 reports BSV as CV% for an
     # exponential (log-normal) eta (Section 2.4), converted here with
@@ -130,7 +132,7 @@ Ohk_2022_sumatriptan <- function() {
     mtt <- exp(lmtt + etalmtt)
     ntr <- exp(lntr)
     tlag <- exp(ltlag)
-    fr <- exp(lfr)
+    f_transit <- exp(lf_transit)
 
     kel <- cl / vc
 
@@ -138,10 +140,10 @@ Ohk_2022_sumatriptan <- function() {
     # f * Dose * ktr * (ktr * t)^n / n! * exp(-ktr * t), ktr = (n + 1) / MTT
     # (Section 2.4 equations).
     d/dt(depot) <- -ka * depot
-    d/dt(depot2) <- transit(ntr, mtt, fr) - ka_depot2 * depot2
+    d/dt(depot2) <- transit(ntr, mtt, f_transit) - ka_depot2 * depot2
     d/dt(central) <- ka * depot + ka_depot2 * depot2 - kel * central
 
-    f(depot) <- 1 - fr
+    f(depot) <- 1 - f_transit
     f(depot2) <- 0
     alag(depot) <- tlag
 

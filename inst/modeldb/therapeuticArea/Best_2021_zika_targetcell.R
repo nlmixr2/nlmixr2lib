@@ -127,7 +127,7 @@ Best_2021_zika_targetcell <- function() {
     label("Basic reproductive ratio R0 (unitless)") # Table 1: R0 = 2.59 (16%)
     lkdeath_infected <- log(8.83)
     label("Productively-infected cell death rate delta (1/day)") # Table 1: delta = 8.83 /day (57%)
-    lp <- log(1724)
+    lprod_virus <- log(1724)
     label("Virus production rate per productively-infected cell p (copies/cell/day)") # Table 1: p = 1724 /day (65%)
 
     # Fixed structural parameters (Best 2021 Table 1 footnote: k = 8 /day,
@@ -151,7 +151,7 @@ Best_2021_zika_targetcell <- function() {
     # fitted no parameter correlations).
     etalreproduction_basic ~ 0.000524 # Table 1: R0 variability 0.0229 -> 0.0229^2
     etalkdeath_infected ~ 0.044521 # Table 1: delta variability 0.211 -> 0.211^2
-    etalp ~ 0.355216 # Table 1: p variability 0.596 -> 0.596^2
+    etalprod_virus ~ 0.355216 # Table 1: p variability 0.596 -> 0.596^2
     etalog10v0 ~ 0.108241 # Table 1: log10 V0 variability 0.329 -> 0.329^2
   })
 
@@ -159,7 +159,7 @@ Best_2021_zika_targetcell <- function() {
     # Back-transform typical values.
     R0 <- exp(lreproduction_basic + etalreproduction_basic)
     kdeath_infected <- exp(lkdeath_infected + etalkdeath_infected)
-    p <- exp(lp + etalp)
+    prod_virus <- exp(lprod_virus + etalprod_virus)
     ktr_eclipse <- exp(lktr_eclipse)
     kel_virus <- exp(lkel_virus)
     T0 <- exp(ltarget0)
@@ -171,13 +171,13 @@ Best_2021_zika_targetcell <- function() {
 
     # Infection rate constant from the R0 reparametrisation
     # (Best 2021 Methods: R0 = beta * p * T0 / (delta * c)).
-    beta <- R0 * kdeath_infected * kel_virus / (p * T0)
+    beta <- R0 * kdeath_infected * kel_virus / (prod_virus * T0)
 
     # Target-cell-limited model with eclipse phase (Best 2021 Eq 1).
     d/dt(target) <- -beta * virus * target
     d/dt(eclipse) <- beta * virus * target - ktr_eclipse * eclipse
     d/dt(infected) <- ktr_eclipse * eclipse - kdeath_infected * infected
-    d/dt(virus) <- p * infected - kel_virus * virus
+    d/dt(virus) <- prod_virus * infected - kel_virus * virus
 
     # Initial conditions (Best 2021 Eq 1): all target cells uninfected, no
     # infected cells, viral inoculum V0 seeds the infection.

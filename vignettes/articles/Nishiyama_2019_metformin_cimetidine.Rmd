@@ -681,7 +681,7 @@ longer reproduces the paper's simulated 1,500 mg AUC0-24 of 20.1 mg*h/L.
 ```{r erratum-liver}
 met_eq2 <- rxode2::model(
   met,
-  cl_met <- clint_all / ((1 - f_elimination_liver) * (1 + rdif)) * (rdif / gamma_h + enh / r_oct1)
+  cl_met <- clint_all / ((1 - f_elimination_liver) * (1 + ratio_ps_dif_active)) * (ratio_ps_dif_active / gamma_h + enh / r_oct1)
 )
 erratum_run <- function(mod) {
   # beta_liver = CLint,met / (total hepatocyte efflux + CLint,met), counting

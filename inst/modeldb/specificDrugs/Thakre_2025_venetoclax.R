@@ -425,11 +425,11 @@ Thakre_2025_venetoclax <- function() {
     # natural-log scale; the IIV variances are converted to the natural-log
     # scale further down.
     lmtt_plt <- log(57.7); label("Mean transit time of the platelet lineage MTTP (h)") # Table 2 'MTTP' = 57.7 h
-    lkdel_plt <- log(0.0220); label("Elimination rate of circulating platelets kdel,P (1/day)") # Table 2 'kdel,P' = 0.0220 1/day
+    lkdeath_plt <- log(0.0220); label("Elimination rate of circulating platelets kdel,P (1/day)") # Table 2 'kdel,P' = 0.0220 1/day
     lmtt_anc <- log(287); label("Mean transit time of the neutrophil lineage MTTN (h)") # Table 2 'MTTN' = 287 h
-    lkdel_anc <- log(0.536); label("Elimination rate of circulating neutrophils kdel,N (1/day)") # Table 2 'kdel,N' = 0.536 1/day
+    lkdeath_anc <- log(0.536); label("Elimination rate of circulating neutrophils kdel,N (1/day)") # Table 2 'kdel,N' = 0.536 1/day
     lmtt_rbc <- log(36.7); label("Mean transit time of the red blood cell lineage MTTR (h)") # Table 2 'MTTR' = 36.7 h
-    lkdel_rbc <- log(0.00183); label("Elimination rate of circulating red blood cells kdel,R (1/day)") # Table 2 'kdel,R' = 0.00183 1/day
+    lkdeath_rbc <- log(0.00183); label("Elimination rate of circulating red blood cells kdel,R (1/day)") # Table 2 'kdel,R' = 0.00183 1/day
     lkprol_stem <- log(0.781); label("Proliferation rate of normal stem cells kprol,S (1/day)") # Table 2 'kprol,S' = 0.781 1/day
     lkmat_plt <- log(2.02e-5); label("Stem-cell maturation rate to the platelet precursor kmat,P (1/day)") # Table 2 'kmat,P' = 2.02 x 10^-5 1/day
     lkmat_anc <- log(0.00292); label("Stem-cell maturation rate to the neutrophil precursor kmat,N (1/day)") # Table 2 'kmat,N' = 0.00292 1/day
@@ -441,9 +441,9 @@ Thakre_2025_venetoclax <- function() {
     lslope_prol_plt <- log(0.543); label("Venetoclax slope on platelet precursor apoptosis SLPP1 (L/mg)") # Table 2 'SLPP1' = 0.543
     laza_stem <- log(1 / 0.760 - 1); label("Azacitidine effect on stem cells, log of (1/alphaSMDS - 1) (unitless)") # Table 2 'alphaSMDS' = 0.760 = 1/(1 + 10^THETA15); inverted to the log scale
     laza_prol <- log(1 / (1 - 0.788) - 2); label("Azacitidine effect on neutrophil and platelet precursors, log of (1/(1 - alphaN1P1) - 2) (unitless)") # Table 2 'alphaN1P1' = 0.788 = 1 - 1/(2 + 10^THETA19); inverted to the log scale
-    lkdel_prol_plt <- log(32.7); label("Elimination rate of platelet precursors kdel,P1 (1/day)") # Table 2 'kdel,P1' = 32.7 1/day
-    lkdel_prol_anc <- log(0.690); label("Elimination rate of neutrophil precursors kdel,N1 (1/day)") # Table 2 'kdel,N1' = 0.690 1/day
-    lkdel_prol_rbc <- log(0.460); label("Elimination rate of red blood cell precursors kdel,R1 (1/day)") # Table 2 'kdel,R1' = 0.460 1/day
+    lkdeath_prol_plt <- log(32.7); label("Elimination rate of platelet precursors kdel,P1 (1/day)") # Table 2 'kdel,P1' = 32.7 1/day
+    lkdeath_prol_anc <- log(0.690); label("Elimination rate of neutrophil precursors kdel,N1 (1/day)") # Table 2 'kdel,N1' = 0.690 1/day
+    lkdeath_prol_rbc <- log(0.460); label("Elimination rate of red blood cell precursors kdel,R1 (1/day)") # Table 2 'kdel,R1' = 0.460 1/day
 
     # Fixed structural constants of the hematopoiesis model.
     pow_feedback_platelet_erythrocyte <- fixed(0.125); label("Feedback and crowding exponent for platelets and red blood cells (unitless)") # Methods 'gamma = 0.125'; control stream 'GAM = 0.125 ; fixed'
@@ -465,11 +465,11 @@ Thakre_2025_venetoclax <- function() {
     # base-10 ETA, so omega^2(log10) = log(1 + CV^2), and the natural-log
     # variance used here is omega^2(log10) x log(10)^2.
     etalmtt_plt ~ 2.4786 # Table 2 MTTP IIV 77.2 %CV
-    etalkdel_plt ~ 2.8830 # Table 2 kdel,P IIV 85.0 %CV
+    etalkdeath_plt ~ 2.8830 # Table 2 kdel,P IIV 85.0 %CV
     etalmtt_anc ~ 0.4281 # Table 2 MTTN IIV 29.0 %CV
-    etalkdel_anc ~ 1.8782 # Table 2 kdel,N IIV 65.2 %CV
+    etalkdeath_anc ~ 1.8782 # Table 2 kdel,N IIV 65.2 %CV
     etalmtt_rbc ~ 0.9579 # Table 2 MTTR IIV 44.5 %CV
-    etalkdel_rbc ~ 2.9459 # Table 2 kdel,R IIV 86.2 %CV
+    etalkdeath_rbc ~ 2.9459 # Table 2 kdel,R IIV 86.2 %CV
     etalkprol_stem ~ 1.0787 # Table 2 kprol,S IIV 47.5 %CV
     etalkmat_plt ~ 1.3082 # Table 2 kmat,P IIV 52.9 %CV
     etalkmat_anc ~ 7.1557 # Table 2 kmat,N IIV 169 %CV
@@ -479,9 +479,9 @@ Thakre_2025_venetoclax <- function() {
     etalslope_mds ~ 0.7906 # Table 2 SLPMDS IIV 40.1 %CV
     etalslope_prol_anc ~ 4.5725 # Table 2 SLPN1 IIV 117 %CV
     etalaza_stem ~ 0.8164 # Table 2 alphaSMDS IIV 40.8 %CV
-    etalkdel_prol_plt ~ 3.4153 # Table 2 kdel,P1 IIV 95.1 %CV
-    etalkdel_prol_anc ~ 1.6961 # Table 2 kdel,N1 IIV 61.4 %CV
-    etalkdel_prol_rbc ~ 1.9073 # Table 2 kdel,R1 IIV 65.8 %CV
+    etalkdeath_prol_plt ~ 3.4153 # Table 2 kdel,P1 IIV 95.1 %CV
+    etalkdeath_prol_anc ~ 1.6961 # Table 2 kdel,N1 IIV 61.4 %CV
+    etalkdeath_prol_rbc ~ 1.9073 # Table 2 kdel,R1 IIV 65.8 %CV
     etalaza_prol ~ 2.1692 # Table 2 alphaN1P1 IIV 71.1 %CV
     etalslope_prol_plt ~ 8.4480 # Table 2 SLPP1 IIV 198 %CV
 
@@ -525,14 +525,14 @@ Thakre_2025_venetoclax <- function() {
 
     # ---- Hematopoiesis PD parameters ----
     mtt_plt <- exp(lmtt_plt + etalmtt_plt)
-    kdel_plt <- exp(lkdel_plt + etalkdel_plt)
-    kdel_prol_plt <- exp(lkdel_prol_plt + etalkdel_prol_plt)
+    kdeath_plt <- exp(lkdeath_plt + etalkdeath_plt)
+    kdeath_prol_plt <- exp(lkdeath_prol_plt + etalkdeath_prol_plt)
     mtt_anc <- exp(lmtt_anc + etalmtt_anc)
-    kdel_anc <- exp(lkdel_anc + etalkdel_anc)
-    kdel_prol_anc <- exp(lkdel_prol_anc + etalkdel_prol_anc)
+    kdeath_anc <- exp(lkdeath_anc + etalkdeath_anc)
+    kdeath_prol_anc <- exp(lkdeath_prol_anc + etalkdeath_prol_anc)
     mtt_rbc <- exp(lmtt_rbc + etalmtt_rbc)
-    kdel_rbc <- exp(lkdel_rbc + etalkdel_rbc)
-    kdel_prol_rbc <- exp(lkdel_prol_rbc + etalkdel_prol_rbc)
+    kdeath_rbc <- exp(lkdeath_rbc + etalkdeath_rbc)
+    kdeath_prol_rbc <- exp(lkdeath_prol_rbc + etalkdeath_prol_rbc)
     kprol_stem <- exp(lkprol_stem + etalkprol_stem)
     kmat_plt <- exp(lkmat_plt + etalkmat_plt)
     kmat_anc <- exp(lkmat_anc + etalkmat_anc)
@@ -572,18 +572,18 @@ Thakre_2025_venetoclax <- function() {
     kdel_mds <- kprol_stem - fdiff * (kmat_plt * fb0_plt + kmat_anc * fb0_anc + kmat_rbc * fb0_rbc)
     # Precursor proliferation rates that hold each lineage at its observed
     # baseline count (control stream KPROLP / KPROLN / KPROLR).
-    kprol_plt <- (a0_circ_plt * kdel_prol_plt * kdel_plt * mtt_plt +
-      (-96 * a0_hsc_mds * fdiff - 96 * a0_hsc) * fb0_plt * kmat_plt + 96 * a0_circ_plt * kdel_plt) /
-      (a0_circ_plt * kdel_plt * fb0_plt * mtt_plt)
-    kprol_anc <- (a0_circ_anc * kdel_prol_anc * kdel_anc * mtt_anc +
-      (-96 * a0_hsc_mds * fdiff - 96 * a0_hsc) * fb0_anc * kmat_anc + 96 * a0_circ_anc * kdel_anc) /
-      (a0_circ_anc * kdel_anc * fb0_anc * mtt_anc)
-    kprol_rbc <- (a0_circ_rbc * kdel_prol_rbc * kdel_rbc * mtt_rbc +
-      (-96 * a0_hsc_mds * fdiff - 96 * a0_hsc) * fb0_rbc * kmat_rbc + 96 * a0_circ_rbc * kdel_rbc) /
-      (a0_circ_rbc * kdel_rbc * fb0_rbc * mtt_rbc)
-    a0_prol_anc <- ((a0_hsc_mds * fdiff + a0_hsc) * fb0_anc * kmat_anc) / (ktr_anc - fb0_anc * kprol_anc + kdel_prol_anc)
-    a0_prol_plt <- ((a0_hsc_mds * fdiff + a0_hsc) * fb0_plt * kmat_plt) / (ktr_plt - fb0_plt * kprol_plt + kdel_prol_plt)
-    a0_prol_rbc <- ((a0_hsc_mds * fdiff + a0_hsc) * fb0_rbc * kmat_rbc) / (ktr_rbc - fb0_rbc * kprol_rbc + kdel_prol_rbc)
+    kprol_plt <- (a0_circ_plt * kdeath_prol_plt * kdeath_plt * mtt_plt +
+      (-96 * a0_hsc_mds * fdiff - 96 * a0_hsc) * fb0_plt * kmat_plt + 96 * a0_circ_plt * kdeath_plt) /
+      (a0_circ_plt * kdeath_plt * fb0_plt * mtt_plt)
+    kprol_anc <- (a0_circ_anc * kdeath_prol_anc * kdeath_anc * mtt_anc +
+      (-96 * a0_hsc_mds * fdiff - 96 * a0_hsc) * fb0_anc * kmat_anc + 96 * a0_circ_anc * kdeath_anc) /
+      (a0_circ_anc * kdeath_anc * fb0_anc * mtt_anc)
+    kprol_rbc <- (a0_circ_rbc * kdeath_prol_rbc * kdeath_rbc * mtt_rbc +
+      (-96 * a0_hsc_mds * fdiff - 96 * a0_hsc) * fb0_rbc * kmat_rbc + 96 * a0_circ_rbc * kdeath_rbc) /
+      (a0_circ_rbc * kdeath_rbc * fb0_rbc * mtt_rbc)
+    a0_prol_anc <- ((a0_hsc_mds * fdiff + a0_hsc) * fb0_anc * kmat_anc) / (ktr_anc - fb0_anc * kprol_anc + kdeath_prol_anc)
+    a0_prol_plt <- ((a0_hsc_mds * fdiff + a0_hsc) * fb0_plt * kmat_plt) / (ktr_plt - fb0_plt * kprol_plt + kdeath_prol_plt)
+    a0_prol_rbc <- ((a0_hsc_mds * fdiff + a0_hsc) * fb0_rbc * kmat_rbc) / (ktr_rbc - fb0_rbc * kprol_rbc + kdeath_prol_rbc)
 
     hsc(0) <- a0_hsc
     hsc_mds(0) <- a0_hsc_mds
@@ -631,27 +631,27 @@ Thakre_2025_venetoclax <- function() {
 
     d/dt(prol_anc) <- faza_prol^CONMED_AZACITIDINE * fb_anc * kprol_anc * prol_anc - ktr_anc * prol_anc +
       kmat_anc * fb_anc * hsc + fdiff * kmat_anc * fb_anc * hsc_mds -
-      kdel_prol_anc * prol_anc * (1 + slope_prol_anc * cp) * crowd
+      kdeath_prol_anc * prol_anc * (1 + slope_prol_anc * cp) * crowd
     d/dt(transit1_anc) <- ktr_anc * prol_anc - ktr_anc * transit1_anc
     d/dt(transit2_anc) <- ktr_anc * transit1_anc - ktr_anc * transit2_anc
     d/dt(transit3_anc) <- ktr_anc * transit2_anc - ktr_anc * transit3_anc
-    d/dt(circ_anc) <- ktr_anc * transit3_anc - kdel_anc * circ_anc
+    d/dt(circ_anc) <- ktr_anc * transit3_anc - kdeath_anc * circ_anc
 
     d/dt(prol_plt) <- faza_prol^CONMED_AZACITIDINE * fb_plt * kprol_plt * prol_plt - ktr_plt * prol_plt +
       kmat_plt * fb_plt * hsc + fdiff * kmat_plt * fb_plt * hsc_mds -
-      kdel_prol_plt * (1 + slope_prol_plt * cp) * prol_plt * crowd
+      kdeath_prol_plt * (1 + slope_prol_plt * cp) * prol_plt * crowd
     d/dt(transit1_plt) <- ktr_plt * prol_plt - ktr_plt * transit1_plt
     d/dt(transit2_plt) <- ktr_plt * transit1_plt - ktr_plt * transit2_plt
     d/dt(transit3_plt) <- ktr_plt * transit2_plt - ktr_plt * transit3_plt
-    d/dt(circ_plt) <- ktr_plt * transit3_plt - kdel_plt * circ_plt
+    d/dt(circ_plt) <- ktr_plt * transit3_plt - kdeath_plt * circ_plt
 
     d/dt(prol_rbc) <- fb_rbc * kprol_rbc * prol_rbc - ktr_rbc * prol_rbc +
       kmat_rbc * fb_rbc * hsc + fdiff * kmat_rbc * fb_rbc * hsc_mds -
-      kdel_prol_rbc * prol_rbc * crowd
+      kdeath_prol_rbc * prol_rbc * crowd
     d/dt(transit1_rbc) <- ktr_rbc * prol_rbc - ktr_rbc * transit1_rbc
     d/dt(transit2_rbc) <- ktr_rbc * transit1_rbc - ktr_rbc * transit2_rbc
     d/dt(transit3_rbc) <- ktr_rbc * transit2_rbc - ktr_rbc * transit3_rbc
-    d/dt(circ_rbc) <- ktr_rbc * transit3_rbc - kdel_rbc * circ_rbc
+    d/dt(circ_rbc) <- ktr_rbc * transit3_rbc - kdeath_rbc * circ_rbc
 
     # ---- Observations ----
     bmblast <- 100 * hsc_mds / ncell_mononuclear_bone_marrow # percent blasts in the bone marrow

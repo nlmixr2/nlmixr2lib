@@ -104,7 +104,7 @@ yield serum concentrations in `ug/mL` (matching NONMEM `S2 = V2/1000`).
 | `cov_age_ka` | `-2.40` | Table 1, theta12; `(max(AGE, 60)/60)^theta12` on `ka` (Table S2 `AGE1`, Table S3) |
 | `cov_bsa_cl_q` | `1.54` | Table 1, theta13; `(BSA/1.9)^theta13` on `CL_inf`, `CL_T`, `Q` (Table S2) |
 | `cov_bsa_vc_vp` | `1.25` | Table 1, theta14; `(BSA/1.9)^theta14` on `VC`, `VP` (Table S2) |
-| `sdl`, `sdh`, `sd50` | `0.602`, `0.113`, `4.41 ug/mL` | Table 1, theta15-theta17 (RSE 6.94%, 3.00%, 12.6%) |
+| `sd_resid_low`, `sd_resid_high`, `conc_sd_resid_50` | `0.602`, `0.113`, `4.41 ug/mL` | Table 1, theta15-theta17 (RSE 6.94%, 3.00%, 12.6%) |
 | `cov_tumsz_cl_exp_kdes` | `-0.424` | Table 1, theta18; `(TUMSZ/4420)^theta18` on `k_des` (Table S2) |
 | `cov_tumsz_cl_exp_component` | `0.355` | Table 1, theta19; `(TUMSZ/4420)^theta19` on `CL_T` (Table S2) |
 | `cov_blbcell_cl_exp_component` | `0.683` | Table 1, theta20; `max(1, BLBCELL/74)^theta20` on `CL_T` (Table S2 `BBCER`, Table S3) |

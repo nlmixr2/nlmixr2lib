@@ -61,9 +61,9 @@ Per Figure 1 of the paper:
   compartment.
 * Each analyte has a two-compartment disposition **plus a gallbladder
   reservoir**. Drug leaves the central compartment for the gallbladder at a
-  constant first-order rate `kbm` (the paper's `k_CG`), independent of food.
+  constant first-order rate `k_central_gallbladder` (the paper's `k_CG`), independent of food.
 * Release back to the central compartment is **gated by food intake**: it
-  happens only during the `dge` = 0.5 h window after each of three daily meals,
+  happens only during the `dur_gallbladder_emptying` = 0.5 h window after each of three daily meals,
   and is then essentially instantaneous (`kehc` = 100 1/h). This is the
   "Not during meal" / "During meal" pair of ODE systems in the Figure 1 caption.
 * M-5 is formed **systemically**, as the fraction `fm_m5` of parent clearance
@@ -123,10 +123,10 @@ source row. Collected here:
 | `lvc` | 10.7 L, Fixed | 10.7 L, Fixed | Table 2 / 3 row "VC P /(1-FRM2)" |
 | `lq` | 11.0 L/h, Fixed | 11.0 L/h, Fixed | Table 2 / 3 row "Q P /(1-FRM2)" |
 | `lvp` | 162 L, Fixed | 162 L, Fixed | Table 2 / 3 row "VP P /(1-FRM2)" |
-| `lkbm` (paper `k_CG`) | 0.141 1/h, Fixed | 0.141 1/h, Fixed | Table 2 / 3 row "k CG, h-1" |
+| `lk_central_gallbladder` (paper `k_CG`) | 0.141 1/h, Fixed | 0.141 1/h, Fixed | Table 2 / 3 row "k CG, h-1" |
 | `lkehc` (paper `k_GE`) | 100 1/h, Fixed | 100 1/h, Fixed | Table 2 / 3 row "k GE, h-1"; section 2.3.1 |
 | `tmeal1` / `tmeal2` / `tmeal3` | 8 / 12 / 18 h, Fixed | same | Table 2 / 3 rows "Breakfast / Lunch / Dinner, h"; section 2.2 |
-| `dge` | 0.5 h, Fixed | 0.5 h, Fixed | Table 2 / 3 row "DGE, h"; section 2.3.1 "approximately 30 min" |
+| `dur_gallbladder_emptying` | 0.5 h, Fixed | 0.5 h, Fixed | Table 2 / 3 row "DGE, h"; section 2.3.1 "approximately 30 min" |
 | `lcl_m2` | 2.45 L/h (RSE 4.98%) | 1.99 L/h (RSE 0.255%) | Table 2 / 3 row "CL M-2" |
 | `lcl_m5` | 0.746 L/h (RSE 28.8%) | 1.42 L/h (RSE 3.76%) | Table 2 / 3 row "CL M-5" |
 | `cov_sexf_cl` | n/a | 0.169, Fixed | Table 3 row "Sex on regorafenib clearance"; Appendix Section 3.1 |
@@ -200,7 +200,7 @@ absorption step 3-4 h later". Appendix Figure A1 shows the same thing per
 patient, with the gallbladder-emptying windows shaded.
 
 Below, the same typical phase 1 patient is simulated with EHC as published and
-with the central-to-gallbladder transfer switched off (`kbm` set to
+with the central-to-gallbladder transfer switched off (`k_central_gallbladder` set to
 effectively zero), over day 21 of once-daily dosing.
 
 ```{r ehc-mechanism, fig.height = 5}
@@ -213,7 +213,7 @@ solve_typ <- function(mod, ev, ...) {
 }
 
 sim_ehc  <- solve_typ(mod_p1, ev_typ_p1)
-sim_noehc <- solve_typ(mod_p1, ev_typ_p1, params = c(lkbm = log(1e-8)))
+sim_noehc <- solve_typ(mod_p1, ev_typ_p1, params = c(lk_central_gallbladder = log(1e-8)))
 
 ehc_cmp <- bind_rows(
   sim_ehc  |> mutate(model = "EHC model (as published)"),

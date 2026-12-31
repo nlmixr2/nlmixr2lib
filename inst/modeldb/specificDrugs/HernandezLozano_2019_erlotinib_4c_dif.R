@@ -153,6 +153,8 @@ HernandezLozano_2019_erlotinib_4c_dif <- function() {
     )
   )
 
+  paper_specific_parameters <- c("f_portal_vein")
+
   ini({
     # Mean of the six per-subject estimates printed in Hernandez Lozano 2019 Table II / Table IV,
     # 4C model, 'Dual input function' columns, 'Mean +/- SD' rows. The per-subject fits are a
@@ -210,9 +212,9 @@ HernandezLozano_2019_erlotinib_4c_dif <- function() {
     # Fixed physiological constants (not estimated)
     fvasc_liver <- fixed(0.25)
     label("Blood volume fraction of the liver, Vb; mL blood / mL liver (fraction)") # Methods Eq. 7 and Eq. 11: Vb set to 0.25 (reference 24)
-    fha <- fixed(0.25)
+    f_hepatic_artery <- fixed(0.25)
     label("Hepatic-artery fraction of liver blood supply, fHA (fraction)") # Methods Eq. 3: fHA fixed at 0.25
-    fpv <- fixed(0.75)
+    f_portal_vein <- fixed(0.75)
     label("Portal-vein fraction of liver blood supply, fPV (fraction)") # Methods Eq. 3: fPV fixed at 0.75
 
     # No residual-error model is reported (weighted least squares with frame-length and
@@ -253,7 +255,7 @@ HernandezLozano_2019_erlotinib_4c_dif <- function() {
       pvconv8 + pvconv9 + pvconv10 + pvconv11 + pvconv12 + pvconv13 + pvconv14
 
     # Dual input function, Eq. 3.
-    cin <- fha * CP_ERLOTINIB_KBQML + fpv * cpv
+    cin <- f_hepatic_artery * CP_ERLOTINIB_KBQML + f_portal_vein * cpv
 
     # Amount of tracer in the hepatic blood space, Eq. 7: X_blood = V_blood * C_in with
     # V_blood = Vb * V_liver.

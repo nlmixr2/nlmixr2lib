@@ -200,7 +200,7 @@ Every value is `fixed()` in the model files, because none was estimated.
 | `b_eps` (`b`), model (1) | 1 | Section 5.2 sweeps `b` over 0-3 (Figure 1); 1 is an illustrative default |
 | `flag_linear_efficacy_c2c` | 0 | Selects the exponential (0) or linear (1) `eps(y)` of Section 5.2 |
 | `a_eps` (`a`), models (13)-(14) | 0.2 | Section 5.4, Figure 3 (0.1 also shown) |
-| `p` | 1 1/day | Section 5.4, Eq. 14 (Rong and Perelson 2009c) |
+| `kgrow_latent` | 1 1/day | Section 5.4, Eq. 14 (Rong and Perelson 2009c) |
 | `llatmax` (`Imax`) | `log(64)` cells/mL | Section 5.4, Eq. 14 (Rong and Perelson 2009c) |
 | `kact` (`r`) | 0 1/day | Section 5.3: 0 outside activation; 0.3 (Figure 2) or 0.2 (Figure 3) during it |
 | Model equations | | Eq. 1, Eq. 13, Eq. 14; Section 5.1 functional forms |
@@ -430,7 +430,7 @@ equilibriumInits <- function(eq) {
 
 fig2 <- bind_rows(lapply(seq_len(nrow(fig2a)), function(i) {
   a <- fig2a$model_a[i]
-  sim <- runEpisode(uiL, c(a_eps = a, p = 0), equilibriumInits(eqL(a)),
+  sim <- runEpisode(uiL, c(a_eps = a, kgrow_latent = 0), equilibriumInits(eqL(a)),
                     50, 55, 400, 0.3)
   sim$scenario <- sprintf("VL0 = %g (paper a = %.5f)", fig2a$virus[i], fig2a$paper_a[i])
   sim

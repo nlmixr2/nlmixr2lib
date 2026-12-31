@@ -105,7 +105,7 @@ collects them.
 | `lr_cl_k` (r_CL,K) | log(0.0065) 1/h | Table 1, median (IQR 0.0036, 0.011) |
 | `lr_cl_szc` (r_CL,SZC) | log(0.42) 1/h | Table 1, median (IQR 0.26, 0.79) |
 | `lr_renal` (r_renal) | log(0.18) 1/h | Table 1, median (IQR 0.13, 0.29) |
-| `p_diurnal` (p) | 0.20 | Table 1, median (IQR 0.073, 0.49) |
+| `amp_diurnal` (p) | 0.20 | Table 1, median (IQR 0.073, 0.49) |
 | `lkon_szc` (r_on) | log(1503.36) 1/(mM h) | Figure S2c small-intestine k_on 69.6 /(M s), x 3.6 for units, x 6 in vivo (Methods; Figure 2) |
 | `lr_off` (r_off) | log(7704) 1/h | Figure S2c small-intestine k_off 2.14 /s |
 | `mw_szc` | 410 g/mol | Figure S2 legend ("ZS-9 molecular weight of 410 g/mol") |
@@ -195,7 +195,7 @@ Figure S1 initial conditions are the exact steady state, so the solution
 must not move.
 
 ```{r steady-state}
-mod_flat <- mod_fun |> rxode2::ini(p_diurnal = 0)
+mod_flat <- mod_fun |> rxode2::ini(amp_diurnal = 0)
 ev_ss <- data.frame(
   id = 1L, time = c(0, seq(0, 20 * 24, by = 6)),
   amt = c(100 * 20, rep(0, 81)), rate = c(100 / 24, rep(0, 81)),

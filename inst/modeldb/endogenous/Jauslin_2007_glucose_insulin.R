@@ -154,10 +154,10 @@ Jauslin_2007_glucose_insulin <- function() {
     lvc_glucose <- fixed(log(9.33)); label("Central glucose volume of distribution VG (L)") # Table I 'VG, L' 9.33 (fixed, Silber)
     lvp_glucose <- fixed(log(8.56)); label("Peripheral glucose volume of distribution VP (L)") # Table I 'VP, L' 8.56 (fixed, Silber)
     lcl_glucose_insulin_independent <- fixed(log(0.0287)); label("Insulin-independent glucose clearance CLG (L/min)") # Table I 'CLG, L/min' 0.0287 (fixed, Silber patient value)
-    lclgi_iv <- fixed(log(0.00297)); label("Insulin-dependent glucose clearance, IVGTT CLGI-IV (L/min/(mU/L))") # Table I 'CLGI-IV' 0.00297 (typical fixed, Silber; IIV estimated)
-    lclgi_po <- log(0.0059); label("Insulin-dependent glucose clearance, OGTT CLGI-PO (L/min/(mU/L))") # Table I 'CLGI-PO' 0.0059 (estimated)
+    lcl_glucose_insulin_dependent_iv <- fixed(log(0.00297)); label("Insulin-dependent glucose clearance, IVGTT CLGI-IV (L/min/(mU/L))") # Table I 'CLGI-IV' 0.00297 (typical fixed, Silber; IIV estimated)
+    lcl_glucose_insulin_dependent_po <- log(0.0059); label("Insulin-dependent glucose clearance, OGTT CLGI-PO (L/min/(mU/L))") # Table I 'CLGI-PO' 0.0059 (estimated)
     lq_glucose <- fixed(log(0.442)); label("Glucose intercompartmental clearance Q (L/min)") # Table I 'Q, L/min' 0.442 (fixed, Silber)
-    lkge <- fixed(log(0.0289)); label("Effect-delay rate constant, glucose on insulin secretion kGE (1/min)") # Table I 'kGE, /min' 0.0289 (= Silber kGE2, fixed)
+    lke0_glucose <- fixed(log(0.0289)); label("Effect-delay rate constant, glucose on insulin secretion kGE (1/min)") # Table I 'kGE, /min' 0.0289 (= Silber kGE2, fixed)
     lgscale <- fixed(log(0.891)); label("Scaling factor for the patient baseline glucose GScale (unitless)") # Table I 'GScale' 0.891 (fixed, Silber)
     lfdepot_glucose <- log(0.811); label("Oral glucose bioavailability BIOG (fraction)") # Table I 'BIOG' 0.811 (estimated)
     lmtt <- log(34.9); label("Mean transit time of glucose absorption MTT (min)") # Table I 'MTT, min' 34.9 (estimated)
@@ -184,13 +184,13 @@ Jauslin_2007_glucose_insulin <- function() {
       -0.19125, 0.7225,
       0.08733, -0.121975, 0.1681
     )) # Table I VG (30%), Q (85%), VI (41%) IIV with the VG/Q/VI correlations (Silber value)
-    etalclgi_iv + etalclgi_po ~ c(
+    etalcl_glucose_insulin_dependent_iv + etalcl_glucose_insulin_dependent_po ~ c(
       0.2304,
       0.170016, 0.2116
     ) # Table I CLGI-IV (48%), CLGI-PO (46%) IIV with CorrCLGI-IV-CLGI-PO = 0.77 (estimated)
     etalvp_glucose ~ fixed(0.09) # Table I VP IIV 30% -> 0.30^2 (Silber value)
     etalcl_glucose_insulin_independent ~ fixed(0.3481) # Table I CLG IIV 59% -> 0.59^2 (Silber value)
-    etalkge ~ fixed(0.7225) # Table I kGE IIV 85% -> 0.85^2 (Silber value)
+    etalke0_glucose ~ fixed(0.7225) # Table I kGE IIV 85% -> 0.85^2 (Silber value)
     etalcl_insulin ~ fixed(0.0841) # Table I CLI IIV 29% -> 0.29^2 (Silber value)
     etalke0_insulin ~ fixed(0.3364) # Table I kIE IIV 58% -> 0.58^2 (Silber value)
     etalpow_glucose_insulin_secretion ~ fixed(0.1225) # Table I IPRG IIV 35% -> 0.35^2 (Silber value)
@@ -225,10 +225,10 @@ Jauslin_2007_glucose_insulin <- function() {
     vc_glucose <- exp(lvc_glucose + etalvc_glucose)
     vp_glucose <- exp(lvp_glucose + etalvp_glucose + iov_vpg)
     cl_glucose_insulin_independent <- exp(lcl_glucose_insulin_independent + etalcl_glucose_insulin_independent)
-    clgi_iv <- exp(lclgi_iv + etalclgi_iv)
-    clgi_po <- exp(lclgi_po + etalclgi_po)
+    cl_glucose_insulin_dependent_iv <- exp(lcl_glucose_insulin_dependent_iv + etalcl_glucose_insulin_dependent_iv)
+    cl_glucose_insulin_dependent_po <- exp(lcl_glucose_insulin_dependent_po + etalcl_glucose_insulin_dependent_po)
     q_glucose <- exp(lq_glucose + etalq_glucose)
-    kge <- exp(lkge + etalkge)
+    ke0_glucose <- exp(lke0_glucose + etalke0_glucose)
     gscale <- exp(lgscale)
     fdepot_glucose <- exp(lfdepot_glucose)
     mtt <- exp(lmtt + etalmtt)
@@ -243,7 +243,7 @@ Jauslin_2007_glucose_insulin <- function() {
 
     # Route-dependent insulin-dependent glucose clearance (ROUTE_ORAL = 1
     # selects CLGI-PO, 0 selects CLGI-IV).
-    clgi <- clgi_po * ROUTE_ORAL + clgi_iv * (1 - ROUTE_ORAL)
+    clgi <- cl_glucose_insulin_dependent_po * ROUTE_ORAL + cl_glucose_insulin_dependent_iv * (1 - ROUTE_ORAL)
 
     # Per-subject fasting baselines. The Silber 2007 GScale / IScale correct
     # the patient IVGTT concentrations, which fall below the first-sample
@@ -297,7 +297,7 @@ Jauslin_2007_glucose_insulin <- function() {
     d/dt(glucose_hot_peripheral) <- (q_glucose / vc_glucose) * glucose_hot - (q_glucose / vp_glucose) * glucose_hot_peripheral
 
     # Effect compartments and insulin.
-    d/dt(glucose_effect) <- kge * (glucose / vc_glucose - glucose_effect)
+    d/dt(glucose_effect) <- ke0_glucose * (glucose / vc_glucose - glucose_effect)
     d/dt(insulin) <- isec - (cl_insulin / vc_insulin) * insulin
     d/dt(insulin_effect) <- ke0_insulin * (insulin / vc_insulin - insulin_effect)
 

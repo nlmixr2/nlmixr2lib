@@ -75,7 +75,7 @@ article; the supplement is the authors' SAS code.
 | `lic50` (EL50) | log(0.9) 10^9/L | Table 2, Model 2 |
 | `imax` (IEmax) | 0.5 | Table 2, Model 2 |
 | `lhill` (h) | log(16.6) | Table 2, Model 2 |
-| `lovdp` (k) | log(0.7) | Table 2, Model 2; NB2 form from the supplement log-likelihood |
+| `loverdispersion` (k) | log(0.7) | Table 2, Model 2; NB2 form from the supplement log-likelihood |
 
 # Model 1: lymphocyte count against fingolimod-phosphate
 
@@ -274,7 +274,7 @@ because both arms sit on the upper plateau of Model 2.
 # Simulated relapse counts
 
 rxode2 has no negative-binomial endpoint, so `relapse_count` is declared
-Poisson and the dispersion is exposed as `ovdp`. Negative-binomial counts are
+Poisson and the dispersion is exposed as `overdispersion`. Negative-binomial counts are
 drawn in R with `rnbinom(mu = arr * t, size = 1 / ovdp)`, which has variance
 `mu * (1 + ovdp * mu)` as in the supplement log-likelihood. Below, 200
 patients per arm are followed for 2 years with exposure and residual
@@ -283,13 +283,13 @@ lymphocyte variability drawn as above.
 ```{r nb-sim}
 set.seed(20130801)
 n_per_arm <- 200
-ovdp <- exp(rxode2::rxode(mod_arr)$theta[["lovdp"]])
+overdispersion <- exp(rxode2::rxode(mod_arr)$theta[["loverdispersion"]])
 cohort <- expo |>
   dplyr::slice(rep(seq_len(dplyr::n()), each = n_per_arm)) |>
   dplyr::mutate(conc = rlnorm(dplyr::n(), log(median), sdlog))
 cohort$lymph <- pmin(pmax(typ_lym(cohort$conc) + rnorm(nrow(cohort), 0, addSd), 0.11), 5.15)
 cohort$arr <- typ_arr(cohort$lymph)
-cohort$relapses <- rnbinom(nrow(cohort), mu = cohort$arr * 2, size = 1 / ovdp)
+cohort$relapses <- rnbinom(nrow(cohort), mu = cohort$arr * 2, size = 1 / overdispersion)
 
 cohort |>
   dplyr::group_by(arm) |>
@@ -348,6 +348,6 @@ deterministic, and the quadrature expectation of Table 1.
   patients; the interferon effect enters through `TRT_IFNB1A`.
 * **Negative binomial as Poisson.** rxode2 has no negative-binomial endpoint;
   `relapse_count ~ pois(lambda)` is declared and the dispersion is exposed as
-  `ovdp`. Estimation with this file would fit a Poisson likelihood.
+  `overdispersion`. Estimation with this file would fit a Poisson likelihood.
 * No errata or corrections for this article were found (Europe PMC
   comment/correction links and Crossref update records checked 2026-11-20).

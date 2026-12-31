@@ -25,5 +25,10 @@ notes: When a model carries regional `elf_<region>` pools alongside the bare `el
   a single `v_elf` normally serves all of them and the whole-lung ELF concentration
   is the summed amount over that one volume; a model that gives each region its own
   volume should register `lv_elf_<region>` names.
+former_names:
+- name: lvelf
+  now: lv_elf
+  models: 4
+  step: short-stems
 gloss: canonical log-transformed lung-ELF volume
 section: Paper-named mechanistic parameters

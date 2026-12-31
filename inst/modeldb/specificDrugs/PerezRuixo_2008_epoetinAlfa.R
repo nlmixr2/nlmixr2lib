@@ -170,7 +170,7 @@ PerezRuixo_2008_epoetinAlfa <- function() {
     ltlag2  <- log(2.72);            label("Slower-pathway lag time tlag2 (h)")                   # Perez-Ruixo 2008 Table I prior mean
     lfdepot <- log(0.62);            label("Minimum absolute bioavailability F0 (fraction)")      # Perez-Ruixo 2008 Table I prior mean
     lrbase  <- log(13.9);            label("Baseline endogenous EPO concentration BSL (IU/L)")    # Perez-Ruixo 2008 Table I prior mean
-    logitffo <- logit(0.60);          label("Fast/slow absorption split fraction fr; logit scale (unitless)") # Perez-Ruixo 2008 Table I prior mean
+    logitf_first_order <- logit(0.60);          label("Fast/slow absorption split fraction fr; logit scale (unitless)") # Perez-Ruixo 2008 Table I prior mean
 
     # PK structural parameters held fixed from Olsson-Gisleskog 2007
     # (Perez-Ruixo 2008 Table I footnote a). All six were fixed during
@@ -201,7 +201,7 @@ PerezRuixo_2008_epoetinAlfa <- function() {
     etaltlag2  ~ log(1 + 0.53^2)  # Table I prior CV(tlag2) = 53%
     etalfdepot ~ log(1 + 0.35^2)  # Table I prior CV(F0)    = 35%
     etalrbase  ~ 0.0862  # log(0.30^2 + 1) = 0.0862; Table I prior CV(BSL)   = 30%
-    etalogitffo ~ log(1 + 0.45^2)  # Table I prior CV(fr)    = 45% (logit-domain approximation)
+    etalogitf_first_order ~ log(1 + 0.45^2)  # Table I prior CV(fr)    = 45% (logit-domain approximation)
 
     # =================================================================
     # PD STRUCTURAL PARAMETERS (Perez-Ruixo 2008 Table II Model D,
@@ -267,7 +267,7 @@ PerezRuixo_2008_epoetinAlfa <- function() {
     tlag2  <- exp(ltlag2  + etaltlag2)
     f0     <- exp(lfdepot + etalfdepot)
     bsl    <- exp(lrbase  + etalrbase)
-    fr     <- expit(logitffo + etalogitffo)
+    fr     <- expit(logitf_first_order + etalogitf_first_order)
 
     km     <- exp(lkm)
     q      <- exp(lq)

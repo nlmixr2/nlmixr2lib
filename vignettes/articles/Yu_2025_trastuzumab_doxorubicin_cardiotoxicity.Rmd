@@ -103,7 +103,7 @@ files carry the same code.
 | `lslope_inhibition_doxorubicin` | log(0.022) 1/nM | Table 1 `slope_inhibition_doxorubicin` |
 | `etalslope_inhibition_doxorubicin` | 0.69^2 | Table 1 `IIVkd2` |
 | `propSd_viability` | 0.36 | Table 1 death-model `Ba` |
-| `lks` | log(1) 1/h | Table 1 `k s` |
+| `lkdecay_bnp_tmab` | log(1) 1/h | Table 1 `k s` |
 | `lkturnover_bnp` | log(0.202) 1/h, fixed | Table 1 `k bnp` 0.20 (fix); Supplement `Kbnp = 0.202` |
 | `lsbnp1`, `lsbnp2` | log(0.086), log(0.005) 1/nM | Table 1 (fixed in the human model) |
 | `propSd_bnp3` (in vitro) | 0.44 | Table 1 BNP-model `B` |

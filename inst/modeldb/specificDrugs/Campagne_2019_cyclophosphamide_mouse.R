@@ -21,8 +21,6 @@ Campagne_2019_cyclophosphamide_mouse <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lv_ecf")
-
   compartmentData <- list(
     central = list(analyte = "cyclophosphamide (CTX)", units = "umol", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "cyclophosphamide (CTX)", units = "umol", specimen = "plasma", verified = FALSE),
@@ -116,12 +114,12 @@ Campagne_2019_cyclophosphamide_mouse <- function() {
     # ECF (brain / tumor extracellular fluid) model
     # -- Campagne 2019 Table 2 lower block. CLin / CLef in L/h/kg.
     # ============================================================
-    lclin    <- log(4.3e-4);   label("Cyclophosphamide ECF influx clearance CLin (L/h/kg)")     # Table 2: CLin = 4.3e-4 (16% RSE)
-    lclef    <- log(2.4e-3);   label("Cyclophosphamide ECF efflux clearance CLef (L/h/kg)")     # Table 2: CLef = 2.4e-3 (7.0% RSE)
-    lclin_4ohctx <- log(2.3e-4); label("4OH-CTX ECF influx clearance CLin (L/h/kg)")               # Table 2: CLin = 2.3e-4 (25% RSE)
-    lclef_4ohctx <- log(3.3e-3); label("4OH-CTX ECF efflux clearance CLef (L/h/kg)")               # Table 2: CLef = 3.3e-3 (4.9% RSE)
-    lclin_cepm   <- log(8.8e-5); label("CEPM ECF influx clearance CLin (L/h/kg)")                  # Table 2: CLin = 8.8e-5 (17% RSE)
-    lclef_cepm   <- log(1.5e-3); label("CEPM ECF efflux clearance CLef (L/h/kg)")                  # Table 2: CLef = 1.5e-3 (7.2% RSE)
+    lcl_influx_ecf    <- log(4.3e-4);   label("Cyclophosphamide ECF influx clearance CLin (L/h/kg)")     # Table 2: CLin = 4.3e-4 (16% RSE)
+    lcl_efflux_ecf    <- log(2.4e-3);   label("Cyclophosphamide ECF efflux clearance CLef (L/h/kg)")     # Table 2: CLef = 2.4e-3 (7.0% RSE)
+    lcl_influx_ecf_4ohctx <- log(2.3e-4); label("4OH-CTX ECF influx clearance CLin (L/h/kg)")               # Table 2: CLin = 2.3e-4 (25% RSE)
+    lcl_efflux_ecf_4ohctx <- log(3.3e-3); label("4OH-CTX ECF efflux clearance CLef (L/h/kg)")               # Table 2: CLef = 3.3e-3 (4.9% RSE)
+    lcl_influx_ecf_cepm   <- log(8.8e-5); label("CEPM ECF influx clearance CLin (L/h/kg)")                  # Table 2: CLin = 8.8e-5 (17% RSE)
+    lcl_efflux_ecf_cepm   <- log(1.5e-3); label("CEPM ECF efflux clearance CLef (L/h/kg)")                  # Table 2: CLef = 1.5e-3 (7.2% RSE)
 
     # ECF volume fixed -- shared across the three compounds; Stewart
     # 2010 reference 26 of the source paper.
@@ -151,11 +149,11 @@ Campagne_2019_cyclophosphamide_mouse <- function() {
     etalcl_4ohctx  ~ 0.13^2     # Table 2: eta-CL_4OH-CTX SD = 0.13 (19% RSE)
     etalcl_cepm    ~ 0.094^2    # Table 2: eta-CL_CEPM SD = 0.094 (25% RSE)
     etalvc_cepm    ~ 0.22^2     # Table 2: eta-V_CEPM SD = 0.22 (21% RSE); CTX and 4OH-CTX V have no reported IIV
-    etalclin       ~ 0.31^2     # Table 2: eta-CLin_CTX SD = 0.31 (51% RSE)
-    etalclef       ~ 0.23^2     # Table 2: eta-CLef_CTX SD = 0.23 (22% RSE)
-    etalclin_4ohctx ~ 0.86^2    # Table 2: eta-CLin_4OH-CTX SD = 0.86 (19% RSE); CLef_4OH-CTX has no reported IIV
-    etalclin_cepm  ~ 0.62^2     # Table 2: eta-CLin_CEPM SD = 0.62 (19% RSE)
-    etalclef_cepm  ~ 0.20^2     # Table 2: eta-CLef_CEPM SD = 0.20 (38% RSE)
+    etalcl_influx_ecf       ~ 0.31^2     # Table 2: eta-CLin_CTX SD = 0.31 (51% RSE)
+    etalcl_efflux_ecf       ~ 0.23^2     # Table 2: eta-CLef_CTX SD = 0.23 (22% RSE)
+    etalcl_influx_ecf_4ohctx ~ 0.86^2    # Table 2: eta-CLin_4OH-CTX SD = 0.86 (19% RSE); CLef_4OH-CTX has no reported IIV
+    etalcl_influx_ecf_cepm  ~ 0.62^2     # Table 2: eta-CLin_CEPM SD = 0.62 (19% RSE)
+    etalcl_efflux_ecf_cepm  ~ 0.20^2     # Table 2: eta-CLef_CEPM SD = 0.20 (38% RSE)
 
     # ============================================================
     # Residual error -- proportional only (Campagne 2019 Table 2).
@@ -190,12 +188,12 @@ Campagne_2019_cyclophosphamide_mouse <- function() {
     vp_cepm <- exp(lvp_cepm)
 
     # ECF influx / efflux clearances
-    clin         <- exp(lclin + etalclin)
-    clef         <- exp(lclef + etalclef)
-    clin_4ohctx  <- exp(lclin_4ohctx + etalclin_4ohctx)
-    clef_4ohctx  <- exp(lclef_4ohctx)
-    clin_cepm    <- exp(lclin_cepm + etalclin_cepm)
-    clef_cepm    <- exp(lclef_cepm + etalclef_cepm)
+    cl_influx_ecf         <- exp(lcl_influx_ecf + etalcl_influx_ecf)
+    cl_efflux_ecf         <- exp(lcl_efflux_ecf + etalcl_efflux_ecf)
+    cl_influx_ecf_4ohctx  <- exp(lcl_influx_ecf_4ohctx + etalcl_influx_ecf_4ohctx)
+    cl_efflux_ecf_4ohctx  <- exp(lcl_efflux_ecf_4ohctx)
+    cl_influx_ecf_cepm    <- exp(lcl_influx_ecf_cepm + etalcl_influx_ecf_cepm)
+    cl_efflux_ecf_cepm    <- exp(lcl_efflux_ecf_cepm + etalcl_efflux_ecf_cepm)
 
     v_ecf <- exp(lv_ecf)
 
@@ -228,31 +226,31 @@ Campagne_2019_cyclophosphamide_mouse <- function() {
     d/dt(central) <-
       -cl * Cc -
       q * (Cc - peripheral1 / vp) -
-      clin * fu * Cc + clef * Cecf
+      cl_influx_ecf * fu * Cc + cl_efflux_ecf * Cecf
     d/dt(peripheral1) <-
       q * (Cc - peripheral1 / vp)
     d/dt(ecf) <-
-      clin * fu * Cc - clef * Cecf
+      cl_influx_ecf * fu * Cc - cl_efflux_ecf * Cecf
 
     d/dt(central_4ohctx) <-
       cl * Cc -
       cl_4ohctx * Cc_4ohctx -
       q_4ohctx * (Cc_4ohctx - peripheral1_4ohctx / vp_4ohctx) -
-      clin_4ohctx * fu_4ohctx * Cc_4ohctx + clef_4ohctx * Cecf_4ohctx
+      cl_influx_ecf_4ohctx * fu_4ohctx * Cc_4ohctx + cl_efflux_ecf_4ohctx * Cecf_4ohctx
     d/dt(peripheral1_4ohctx) <-
       q_4ohctx * (Cc_4ohctx - peripheral1_4ohctx / vp_4ohctx)
     d/dt(ecf_4ohctx) <-
-      clin_4ohctx * fu_4ohctx * Cc_4ohctx - clef_4ohctx * Cecf_4ohctx
+      cl_influx_ecf_4ohctx * fu_4ohctx * Cc_4ohctx - cl_efflux_ecf_4ohctx * Cecf_4ohctx
 
     d/dt(central_cepm) <-
       cl_4ohctx * Cc_4ohctx -
       cl_cepm * Cc_cepm -
       q_cepm * (Cc_cepm - peripheral1_cepm / vp_cepm) -
-      clin_cepm * fu_cepm * Cc_cepm + clef_cepm * Cecf_cepm
+      cl_influx_ecf_cepm * fu_cepm * Cc_cepm + cl_efflux_ecf_cepm * Cecf_cepm
     d/dt(peripheral1_cepm) <-
       q_cepm * (Cc_cepm - peripheral1_cepm / vp_cepm)
     d/dt(ecf_cepm) <-
-      clin_cepm * fu_cepm * Cc_cepm - clef_cepm * Cecf_cepm
+      cl_influx_ecf_cepm * fu_cepm * Cc_cepm - cl_efflux_ecf_cepm * Cecf_cepm
 
     # ---- Residual error ------------------------------------------
     Cc            ~ prop(propSd)

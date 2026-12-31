@@ -2389,7 +2389,7 @@ Boger_2018_inhaled_pbpk <- function() {
     bpr <- fixed(1); label("Blood/plasma ratio (unitless)")                                      # Table 2, blood/plasma ratio = 1
     fu <- fixed(0.75); label("Unbound fraction in plasma (fraction)")                          # Table 2, f_u,p = 0.75
     fu_elf <- fixed(1); label("Unbound fraction in the epithelial lining fluid (fraction)")      # Table 2, f_u,fluid = 1
-    fafg <- fixed(0.05); label("Oral bioavailability of the swallowed fraction (fraction)")      # Appendix S2 +drug/loadData.m (data.F); Table 2 prints F = 0.20
+    fdepot <- fixed(0.05); label("Oral bioavailability of the swallowed fraction (fraction)")      # Appendix S2 +drug/loadData.m (data.F); Table 2 prints F = 0.20
     lka <- fixed(log(0.6)); label("Log oral absorption rate constant (1/h)")          # Table 2, k_a = 0.6 hour-1
     csol <- fixed(100); label("Aqueous solubility (nM)")                                # Table 1, case study 1 and 3: C_s = 100 nM (case study 2 uses 250 nM)
     peff <- fixed(0.01510974984); label("Effective airway permeability (dm/h)")                  # Table 2 P_app = 1.5e-6 cm/s, converted per Sjogren 2013 (Appendix S2 +drug/CalcPeffFromPapp.m)
@@ -3031,7 +3031,7 @@ Boger_2018_inhaled_pbpk <- function() {
     d/dt(a_liver) <- q_hepatic_artery * cart + q_gut * bpr * cgut / kp_gut +
       q_spleen * bpr * csp / kp_spleen -
       (q_hepatic_artery + q_spleen + q_gut) * bpr * chep / kp_liver
-    d/dt(a_gut) <- q_gut * (cart - bpr * cgut / kp_gut) + fafg * ka * depot
+    d/dt(a_gut) <- q_gut * (cart - bpr * cgut / kp_gut) + fdepot * ka * depot
     d/dt(depot) <- -ka * depot + mgut
     d/dt(a_arterial) <- ql1 * bpr * cls1 / kplung +
       ql2 * bpr * cls2 / kplung +

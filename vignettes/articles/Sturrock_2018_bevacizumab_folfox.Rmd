@@ -76,7 +76,7 @@ str(readModelDb("Sturrock_2018_bevacizumab_folfox_ts1")()$population)
 | `d/dt(tumor_size)` | n/a | n/a | Eq. 5 with the threshold function of Eq. 8 |
 | `d/dt(carrying_capacity)` | n/a | n/a | Eq. 6, with the stimulation numerator of Argyri 2016 Eqs. 5-6 (see Assumptions) |
 | two-compartment PK ODEs | n/a | n/a | equivalent to the closed-form infusion solution I_i(t) in Methods |
-| `p` (lambda1) | 0.17 | 0.085 | Fig. 4 / Fig. 5 caption |
+| `kgrow` (lambda1) | 0.17 | 0.085 | Fig. 4 / Fig. 5 caption |
 | `kloss_cap` (lambda2) | 1.51e-3 | 2.51e-3 | Fig. 4 / Fig. 5 caption |
 | `kstim_cap` (c) | 0.063 | 0.60 | Fig. 4 / Fig. 5 caption |
 | `clearance_vasc_stimulator` (alpha) | 3.86e-3 | 5.59e-3 | Fig. 4 / Fig. 5 caption |
@@ -84,7 +84,7 @@ str(readModelDb("Sturrock_2018_bevacizumab_folfox_ts1")()$population)
 | `offset_vasc_abnormal` (beta), fixed | 1 | 1 | Table 1 |
 | `pow_vasc` (p), fixed | 0 | 0 | Table 1 |
 | `tumor_prevasc` (V\*), fixed | 0.52 | 0.52 | Argyri 2016 Methods (1 mm diameter sphere); not printed by Sturrock 2018 |
-| `k0_ratio`, fixed | 5 | 5 | Fig. 4 / Fig. 5 caption, K(0) = 5 V(0) |
+| `ratio_popmax_tumor_baseline`, fixed | 5 | 5 | Fig. 4 / Fig. 5 caption, K(0) = 5 V(0) |
 | `kkill_folfox` (KF) | 0.94 | 1.65 | Fig. 4 / Fig. 5 caption |
 | `cap50_folfox` (alpha2) | 188.37 | 720.8 | Fig. 4 / Fig. 5 caption |
 | `hill` (p1) | 19.56 | 12.24 | Fig. 4 / Fig. 5 caption |
@@ -398,9 +398,9 @@ K(0) = 10 mm^3 at day 0.
 ```{r fig3, fig.cap = "Figure 3 of Sturrock 2018 (threshold model, prior-sampled parameters): vehicle and bevacizumab TS1 schedule."}
 mod_fig3 <- mod_ts1 |>
   rxode2::ini(
-    p = 0.17, kloss_cap = 3.39e-3, kstim_cap = 0.04, clearance_vasc_stimulator = 1.46e-3,
+    kgrow = 0.17, kloss_cap = 3.39e-3, kstim_cap = 0.04, clearance_vasc_stimulator = 1.46e-3,
     kinh_cap = 0.19, kkill_folfox = 1.12, cap50_folfox = 768.1, hill = 17.95,
-    k0_ratio = fixed(10),
+    ratio_popmax_tumor_baseline = fixed(10),
     lk12_bevacizumab = log(0.56), lk21_bevacizumab = log(0.012), lkel_bevacizumab = log(0.95),
     lk12_folfox = log(0.22), lk21_folfox = log(0.038), lkel_folfox = log(0.86)
   )

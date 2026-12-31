@@ -43,7 +43,10 @@ Levitt_2004_thiopental_pbpk <- function() {
   vignette <- "Levitt_2004_arterial_antecubital_pbpk"
   paper_specific_parameters <- c(
     "dn_liver",
-    "fu_plasma"
+    "f_antecubital_muscle",
+    "f_antecubital_skin",
+    "f_antecubital_adipose",
+    "f_antecubital_other"
   )
 
   units <- list(time = "min", dosing = "mg", concentration = "mg/L")
@@ -136,10 +139,10 @@ Levitt_2004_thiopental_pbpk <- function() {
     lkp_rest <- fixed(log(1.0)); label("Tissue-to-plasma partition coefficient ktiss for all other tissues (unitless)") # Levitt 2004 Methods ('1 for all other tissues') and Supp 1 (ktiss[i] := 1.0)
 
     # ---- Standard-arm antecubital vein parameters (Levitt 2004 Fig 1, Results) --
-    fr_muscle <- fixed(0.05); label("Fraction of antecubital vein blood flow draining skeletal muscle (fraction)") # Levitt 2004 Fig 1 and Results ('standard arm' frmuscle = 0.05)
-    fr_skin <- fixed(0.25); label("Fraction of antecubital vein blood flow draining skin (fraction)") # Levitt 2004 Fig 1 and Results ('standard arm' frskin = 0.25)
-    fr_adipose <- fixed(0.075); label("Fraction of antecubital vein blood flow draining adipose tissue (fraction)") # Levitt 2004 Fig 1 and Results ('standard arm' fradipose = 0.075)
-    fr_other <- fixed(0.10); label("Fraction of antecubital vein blood flow draining other connective tissue (fraction)") # Levitt 2004 Fig 1 and Results ('standard arm' frother = 0.1)
+    f_antecubital_muscle <- fixed(0.05); label("Fraction of antecubital vein blood flow draining skeletal muscle (fraction)") # Levitt 2004 Fig 1 and Results ('standard arm' frmuscle = 0.05)
+    f_antecubital_skin <- fixed(0.25); label("Fraction of antecubital vein blood flow draining skin (fraction)") # Levitt 2004 Fig 1 and Results ('standard arm' frskin = 0.25)
+    f_antecubital_adipose <- fixed(0.075); label("Fraction of antecubital vein blood flow draining adipose tissue (fraction)") # Levitt 2004 Fig 1 and Results ('standard arm' fradipose = 0.075)
+    f_antecubital_other <- fixed(0.10); label("Fraction of antecubital vein blood flow draining other connective tissue (fraction)") # Levitt 2004 Fig 1 and Results ('standard arm' frother = 0.1)
     lq_shunt_per_kg <- fixed(log(1.0)); label("Arteriovenous shunt blood flow per unit shunt tissue mass, 1/vshunt (L/min/kg)") # Levitt 2004 Results ('vshunt = 1 ml/min/gm' = 1 L/min/kg)
 
     # ---- Residual error placeholders (deterministic mean-data fit) ---------
@@ -246,9 +249,9 @@ Levitt_2004_thiopental_pbpk <- function() {
     d/dt(shunt) <- (q_shunt_per_kg * 1.0) * (cb_arterial - cb_shunt)
 
     # ---- 5. Observations: arterial (Cc) & antecubital vein (Carm) plasma ---
-    fr_shunt <- 1 - fr_muscle - fr_skin - fr_adipose - fr_other
-    cb_arm <- fr_skin * cb_skin + fr_muscle * cb_muscle + fr_other * cb_other +
-      fr_adipose * cb_adipose + fr_shunt * cb_shunt
+    fr_shunt <- 1 - f_antecubital_muscle - f_antecubital_skin - f_antecubital_adipose - f_antecubital_other
+    cb_arm <- f_antecubital_skin * cb_skin + f_antecubital_muscle * cb_muscle + f_antecubital_other * cb_other +
+      f_antecubital_adipose * cb_adipose + fr_shunt * cb_shunt
 
     # Convert whole-blood to plasma concentration (concunit = 4: Cp = Cb / bpr)
     Cc <- cb_arterial / bpr

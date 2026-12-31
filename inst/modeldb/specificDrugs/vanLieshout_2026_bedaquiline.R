@@ -91,7 +91,7 @@ vanLieshout_2026_bedaquiline <- function() {
 
     # --- Absorption: two transit compartments then first-order absorption.
     lmat <- fixed(log(6 * 0.662045)); label("Mean absorption time, delay plus absorption (h)") # THETA(9) TVMAT = 0.662045, a fraction of 6 h: MAT = 6*expit(logit(TVMAT)) with IOV fixed to 0
-    fr <- fixed(0.466443); label("Fraction of the mean absorption time spent in the transit delay (unitless)") # THETA(10) FR
+    f_mat_transit <- fixed(0.466443); label("Fraction of the mean absorption time spent in the transit delay (unitless)") # THETA(10) FR
 
     # --- Bedaquiline and M2 disposition (apparent values, 70 kg, mg/L units).
     lcl <- fixed(log(2.61592)); label("Bedaquiline clearance CL/F (L/h)") # THETA(11)
@@ -182,8 +182,8 @@ vanLieshout_2026_bedaquiline <- function() {
     # Absorption: MAT = delay (fraction fr, two transit compartments with rate
     # ktr) plus first-order absorption whose half-life is 1/3.3 of the rest.
     mat <- exp(lmat)
-    mtt <- mat * fr
-    ka <- log(2) / (mat * (1 - fr) / 3.3)
+    mtt <- mat * f_mat_transit
+    ka <- log(2) / (mat * (1 - f_mat_transit) / 3.3)
     ktr <- 2 / mtt
 
     cl <- exp(lcl + etalcl) * blackcl * agecl * allcl * cov_alb

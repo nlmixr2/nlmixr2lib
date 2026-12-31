@@ -75,7 +75,7 @@ str(mod()$population[c("species", "n_subjects", "n_observations", "disease_state
 | viral load `log10(Vi + Vni)`, viral titer `log10(Vi)` | outputs | Eqs. 7-8; Data S1 `$ERROR` |
 | `time_infection_to_symptom_onset` unvaccinated / vaccinated | 73 h / 86 h | Table 2 |
 | `kinfect` (mL/virion/day) | 1.78e-3 | Table 2 |
-| `p` (virions/cell/day) | 2.89e3 | Table 2 |
+| `prod_virus` (virions/cell/day) | 2.89e3 | Table 2 |
 | `kdeath_infected` (1/day) | 0.0266 | Table 2 |
 | `c` (1/day) | 3.92 | Table 2 |
 | `kinactivate_virus` (1/day) | 9.32e4 | Table 2 (0.0932) x 10^6 per Data S1 MU_7 (see deviations) |
@@ -83,7 +83,7 @@ str(mod()$population[c("species", "n_subjects", "n_observations", "disease_state
 | `k` (1/day) | 3 fixed | Table 2 |
 | `dF` (1/day) | 0.4 fixed | Table 2 |
 | `T0` (cells/mL) | 1.33e5 fixed | Methods |
-| IIV CV% on `time_infection_to_symptom_onset`, `p`, `immpow` | 19.3, 15.9, 9.5 | Table 2 |
+| IIV CV% on `time_infection_to_symptom_onset`, `prod_virus`, `immpow` | 19.3, 15.9, 9.5 | Table 2 |
 | Additive residual SD, viral load / titer | 0.676 / 0.902 | Table 2 |
 
 # Deterministic typical-value dynamics
@@ -231,7 +231,7 @@ ggplot(fig5, aes(time, promotion, colour = status)) +
 
 Simulate 150 patients per vaccination stratum (the paper used 1000 per
 covariate; 150 is ample for the mean and 90% interval and keeps the vignette
-within its time budget). The IIV acts on `time_infection_to_symptom_onset`, `p` and `immpow`.
+within its time budget). The IIV acts on `time_infection_to_symptom_onset`, `prod_virus` and `immpow`.
 
 ```{r cohort, fig.width = 8, fig.height = 3.5}
 rxode2::rxSetSeed(20240524)
@@ -281,7 +281,7 @@ stopifnot(
 * **`kinactivate_virus` is `0.0932 x 10^6 = 9.32e4` /day, not the `0.0932` printed in Table
   2.** The NONMEM control stream (Data S1, `MU_7 = LOG(THETA(7)*10**6)`) applies
   a `x 10^6` scaling that Table 2 omits for this parameter (it keeps the
-  scalings for `kinfect`, `x 10^-3`, and `p`, `x 10^4`). The paper's own
+  scalings for `kinfect`, `x 10^-3`, and `prod_virus`, `x 10^4`). The paper's own
   quasi-steady-state identity fixes it: the simulated Vi/Vni ratio of about
   `4.3e-5` equals `c / kia = 3.92 / 9.32e4`, whereas the printed `0.0932` would
   give a ratio of about 42 (Vi larger than Vni), contradicting both the figures
@@ -296,7 +296,7 @@ stopifnot(
   from the printed Eq. 6 (which writes the coefficient as 1 per day); the as-run
   form is reproduced because the published figures come from it.
 * **IIV reported as CV% was converted to log-normal variance** by
-  `omega^2 = log(1 + CV^2)`: `time_infection_to_symptom_onset` 19.3% -> 0.0366, `p` 15.9% -> 0.0250,
+  `omega^2 = log(1 + CV^2)`: `time_infection_to_symptom_onset` 19.3% -> 0.0366, `prod_virus` 15.9% -> 0.0250,
   `immpow` 9.5% -> 0.0090 (Table 2 footnote: CV%). The control stream's
   `$OMEGA` carries only the 0.1 initial variances, not the final estimates.
 * **Time from infection to symptom onset.** The control stream estimates `time_infection_to_symptom_onset`

@@ -424,7 +424,7 @@ Chelcea_2022_bisphenolZ_zebrafish_pbpk <- function() {
     label("BPZ brain-to-blood partition coefficient Pbb (unitless)") # Table S15 Pbb = 0.42 (fitted on BPZ brain data in current study)
     pc_egg_gonad <- fixed(1.58)
     label("Egg-to-gonad partition coefficient Pegg inherited from TBBPA fit (unitless)") # Table S15 Pegg = 1.58
-    ku_oral <- fixed(0)
+    ka <- fixed(0)
     label("BPZ oral absorption diffusion coefficient Ku from GI lumen to GI tract (1/day)") # Tables S10-S11 Ku = 0
     kfeces <- fixed(0.83)
     label("Parent fecal excretion rate constant Ke_feces (1/day)") # Tables S10-S11 Ke_feces = 0.83
@@ -522,7 +522,7 @@ Chelcea_2022_bisphenolZ_zebrafish_pbpk <- function() {
       ((a_gonads / v_gon) / pc_gonads - (a_egg / v_egg) / pc_egg_gonad)
 
     d/dt(a_water) <- r_excr_gill + r_feces - r_admin_gill
-    d/dt(gut_lumen) <- -ku_oral * gut_lumen - r_feces
+    d/dt(gut_lumen) <- -ka * gut_lumen - r_feces
     d/dt(a_arterial) <- q_card * (a_venous / v_ven) - q_card * (a_arterial / v_art)
     d/dt(a_venous) <- r_admin_gill - r_excr_gill - q_card * (a_venous / v_ven) +
       q_fat * ((a_fat / v_fat) / pc_fat) +
@@ -535,7 +535,7 @@ Chelcea_2022_bisphenolZ_zebrafish_pbpk <- function() {
 
     d/dt(a_fat) <- q_fat * (a_arterial / v_art - (a_fat / v_fat) / pc_fat)
     d/dt(a_skin) <- q_skin * (a_arterial / v_art - (a_skin / v_skin) / pc_skin)
-    d/dt(a_gut) <- ku_oral * gut_lumen + q_git * (a_arterial / v_art - (a_gut / v_git) / pc_gut)
+    d/dt(a_gut) <- ka * gut_lumen + q_git * (a_arterial / v_art - (a_gut / v_git) / pc_gut)
     d/dt(a_egg) <- r_egg
     d/dt(a_egg_cum) <- r_egg
     d/dt(a_gonads) <- q_gon * (a_arterial / v_art - (a_gonads / v_gon) / pc_gonads) - r_egg

@@ -4,8 +4,6 @@ names:
 - fbclint_all_rif
 - fent_rif
 - fh_rif
-- rdif_rif
-- sfkp_rif
 type: model-family-param
 role: Parameters of one mechanism that these papers reuse.
 name_notes:
@@ -15,8 +13,6 @@ name_notes:
     clearance.
   fent_rif: unbound fraction in enterocytes.
   fh_rif: unbound fraction in hepatocytes.
-  rdif_rif: hepatic passive-to-active uptake clearance ratio.
-  sfkp_rif: common scaling factor on in silico tissue-to-plasma partition coefficients.
 example_models:
 - Asaumi_2019_coproporphyrin_I_rifampicin_pbpk.R
 - Asaumi_2022_quinidine_rifampicin_pbpk.R

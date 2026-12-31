@@ -74,7 +74,7 @@ study.
 | MTP | `lk_sbugs_fbugs` | log(6.042e-4) FIX | 1/h | Table 1 / S2 $THETA(12) (Clewe 2016, 0.0145/day /24) |
 | MTP | `lk_fbugs_nbugs` | log(3.7375e-8) FIX | 1/h | Table 1 / S2 $THETA(11) (Clewe 2016, 0.897e-6/day /24) |
 | MTP | `lk_sbugs_nbugs` | log(7.75e-3) FIX | 1/h | Table 1 / S2 $THETA(13) (Clewe 2016, 0.186/day /24) |
-| MTP | `lkns` | log(5.125e-5) FIX | 1/h | Table 1 / S2 $THETA(14) (Clewe 2016, 0.123e-2/day /24) |
+| MTP | `lk_nbugs_sbugs` | log(5.125e-5) FIX | 1/h | Table 1 / S2 $THETA(14) (Clewe 2016, 0.123e-2/day /24) |
 | RIF effect | `lemax_fg_rif` | log(0.716) | fraction | Table 1 (FGImax), RSE 16.2%; Eq. 3 |
 | RIF effect | `lec50_fg_rif` | log(0.0397) | ug/mL | Table 1 (FGIC50), RSE 50.2% |
 | RIF effect | `hill_fd_r` | 2.19 | unitless | Table 1 (sigmoidicity), RSE 7.2% |

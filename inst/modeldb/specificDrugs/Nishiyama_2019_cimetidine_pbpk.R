@@ -198,7 +198,7 @@ Nishiyama_2019_cimetidine_pbpk <- function() {
     # ---------------------------------------------------------------
     ps_act <- fixed(12.0)
     label("Hepatic active uptake clearance (L/h)") # Table S4: PSact 12.0 L/h
-    rdif <- fixed(1.16)
+    ratio_ps_dif_active <- fixed(1.16)
     label("Hepatic passive-to-active uptake clearance ratio (unitless)") # Table S4: Rdif 1.16
     cl_met_h <- fixed(11.3)
     label("Hepatic metabolic intrinsic clearance (L/h)") # Table S4: CLmet 11.3 L/h
@@ -340,7 +340,7 @@ Nishiyama_2019_cimetidine_pbpk <- function() {
 
     # --- Liver: linear uptake, Suppl. Text eqs. (5) and (7) ---
     gamma_h <- (fr_union + ratio_pd_ion_union * fr_ion) / (fc_union + enh * ratio_pd_ion_union * fc_ion)
-    ps_h_difinf <- rdif * ps_act
+    ps_h_difinf <- ratio_ps_dif_active * ps_act
     ps_h_difeff <- ps_h_difinf / gamma_h
 
     # --- Kidney passive diffusion. Pd is measured on the mixture present

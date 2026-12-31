@@ -35,7 +35,7 @@ This is an in vitro pharmacodynamic model of mefloquine effect on Plasmodium fal
 
 | nlmixr2 parameter        | Value (typical) | Source location |
 |--------------------------|-----------------|-----------------|
-| `e0` (fixed)             | 0.01            | Table 3 footnote `#E0 fixed to 0.01` |
+| `emin` (fixed)             | 0.01            | Table 3 footnote `#E0 fixed to 0.01` |
 | `emax` (fixed)           | 0.98            | Table 3 footnote `#Emax fixed to 0.98` |
 | `lec50` (EC50 53.0 nM)   | log(53.0)       | Table 3, Mefloquine Genotype 1 (WT reference) row, Estimated value (nM): 53.0 (95% CI 48.0, 58.1) |
 | `lhill` (gamma 3.10)    | log(3.10)       | Table 1, NLME row mefloquine, slope estimate 3.10 (95% reference range 1.39-6.92) |

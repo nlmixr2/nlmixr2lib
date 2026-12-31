@@ -86,21 +86,21 @@ Han_2023_budesonide_dissolution <- function() {
     # alpha dividing t^beta. That is the canonical Weibull release input
     # S(t) = exp(-(ra * t)^gam1) with gam1 = beta and ra = alpha^(-1/beta),
     # so neither ini() value below is a number printed in the source.
-    lra <- log(3.1196^(-1 / 0.93998)); label("Weibull dissolution rate-scaling parameter, alpha^(-1/beta) (1/h)") # Table S1 'Alpha' = 3.1196 with 'Beta' = 0.93998 (Table 2, Entocort EC: alpha = 3.12, beta = 0.94); ra = 3.1196^(-1/0.93998) = 0.298 1/h
-    lgam1 <- log(0.93998); label("Weibull dissolution shape parameter beta (unitless)") # Table S1 'Beta' = 0.93998 (Table 2, Entocort EC: beta = 0.94)
+    lrate_weibull <- log(3.1196^(-1 / 0.93998)); label("Weibull dissolution rate-scaling parameter, alpha^(-1/beta) (1/h)") # Table S1 'Alpha' = 3.1196 with 'Beta' = 0.93998 (Table 2, Entocort EC: alpha = 3.12, beta = 0.94); ra = 3.1196^(-1/0.93998) = 0.298 1/h
+    lshape_weibull <- log(0.93998); label("Weibull dissolution shape parameter beta (unitless)") # Table S1 'Beta' = 0.93998 (Table 2, Entocort EC: beta = 0.94)
     lfdepot <- fixed(log(1)); label("Maximum fraction dissolved, Fmax / 100 (fraction)") # Table S1 'Fmax' = 100 and Table 2 'Fmax' = 100 for every formulation
   })
 
   model({
-    ra <- exp(lra)
-    gam1 <- exp(lgam1)
+    rate_weibull <- exp(lrate_weibull)
+    shape_weibull <- exp(lshape_weibull)
     fdepot <- exp(lfdepot)
 
     # Weibull hazard of S(t) = exp(-(ra * t)^gam1). Time after dose is floored
     # at a small positive number because (ra * t)^(gam1 - 1) is not finite at
     # t = 0 for gam1 < 1 and is evaluated on every record.
     tr <- max(tad(depot), 1e-6)
-    hz <- gam1 * ra * (ra * tr)^(gam1 - 1)
+    hz <- shape_weibull * rate_weibull * (rate_weibull * tr)^(shape_weibull - 1)
 
     d/dt(depot) <- -hz * depot
     d/dt(released) <- hz * depot

@@ -114,7 +114,7 @@ Mo_2025_everolimus <- function() {
     # process" -- it is a bounded proportion, NOT a bioavailability, so it is
     # carried on the logit scale (canonical fr_zo, founding example
     # Horita_2018_rifampicin.R) so that simulated values respect 0 < F < 1.
-    logitfr_zo <- qlogis(0.62) ; label("Logit of the fraction of dose absorbed via the zero-order arm (unitless)")  # Mo 2025 Table 4: F = 0.62 (SE 0.05), %RSE 8.0
+    logitf_zero_order <- qlogis(0.62) ; label("Logit of the fraction of dose absorbed via the zero-order arm (unitless)")  # Mo 2025 Table 4: F = 0.62 (SE 0.05), %RSE 8.0
 
     # ====================================================================
     # Inter-individual variability -- Mo 2025 Table 4 'Random effects'.
@@ -150,7 +150,7 @@ Mo_2025_everolimus <- function() {
     etalvp        ~ 0.0676  # Mo 2025 Table 4: omega_Vp   = 0.26 (SE 0.04), %RSE 15.0, C.V.  26.38% -- 0.26^2 = 0.0676
     etaldur_zero_order       ~ 0.2304  # Mo 2025 Table 4: omega_Tk0  = 0.48 (SE 0.10), %RSE 20.9, C.V.  50.82% -- 0.48^2 = 0.2304
     etaltlag      ~ 0.6084  # Mo 2025 Table 4: omega_Tlag = 0.78 (SE 0.15), %RSE 18.8, C.V.  91.25% -- 0.78^2 = 0.6084
-    etalogitfr_zo ~ 0.5776  # Mo 2025 Table 4: omega_F    = 0.76 (SE 0.19), %RSE 24.5, C.V.  27.05% -- 0.76^2 = 0.5776 (logit scale; see the note above)
+    etalogitf_zero_order ~ 0.5776  # Mo 2025 Table 4: omega_F    = 0.76 (SE 0.19), %RSE 24.5, C.V.  27.05% -- 0.76^2 = 0.5776 (logit scale; see the note above)
 
     # Residual error -- proportional only. Mo 2025 Table 4 'Error model
     # parameter' lists a single row, sigma_prop; no additive or combined
@@ -173,7 +173,7 @@ Mo_2025_everolimus <- function() {
 
     dur_zero_order   <- exp(ldur_zero_order  + etaldur_zero_order)
     tlag  <- exp(ltlag + etaltlag)
-    fr_zo <- expit(logitfr_zo + etalogitfr_zo)
+    f_zero_order <- expit(logitf_zero_order + etalogitf_zero_order)
 
     # Micro-constants for the 2-compartment disposition, matching the
     # displayed ODEs of Mo 2025 p. 161 term for term.
@@ -210,9 +210,9 @@ Mo_2025_everolimus <- function() {
     # first-order arm, not the zero-order arm. The vignette simulates both
     # readings and shows only this one reproduces the observed median
     # Tmax of 1.50 h.
-    f(central)   <- fr_zo
+    f(central)   <- f_zero_order
     dur(central) <- dur_zero_order
-    f(depot)     <- 1 - fr_zo
+    f(depot)     <- 1 - f_zero_order
     alag(depot)  <- tlag
 
     # Whole-blood everolimus concentration. Doses are in mg and Vc/F is in

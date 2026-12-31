@@ -320,5 +320,9 @@ former_names:
   now: mtt_small_intestine
   models: 1
   step: short-names
+- name: lmat
+  now: lmtt
+  models: 1
+  step: short-stems
 gloss: canonical mean transit time
 section: Paper-named mechanistic parameters

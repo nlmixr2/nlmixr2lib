@@ -104,14 +104,14 @@ FDA_2018_desvenlafaxine <- function() {
     lcl <- log(23.4); label("Apparent clearance CL/F at 70 kg (L/h)") # Table 2: theta1 CL/F = 23.4 L/h (SE 3.1%)
     lvc <- log(415); label("Apparent volume V/F at 70 kg and 12 years (L)") # Table 2: theta2 V/F = 415 L (SE 6.2%)
     lka <- fixed(log(0.486)); label("First-order absorption rate constant (1/h)") # Table 2: theta3 KA = 0.486 1/h FIXED
-    logitffo <- fixed(log(0.727 / (1 - 0.727))); label("Logit of the fraction of the dose absorbed first-order, F1 (unitless)") # Table 2: theta4 F1 = 0.727 FIXED
+    logitf_first_order <- fixed(log(0.727 / (1 - 0.727))); label("Logit of the fraction of the dose absorbed first-order, F1 (unitless)") # Table 2: theta4 F1 = 0.727 FIXED
     ld2 <- fixed(log(25.6)); label("Duration of the zero-order absorption, D2 (h)") # Table 2: theta5 D2 = 25.6 h FIXED
     ltlag <- log(0.276); label("Lag time of the first-order absorption (h)") # Table 2: theta6 LAG = 0.276 h (SE 5.6%)
 
     # Covariate effects -- Table 2 (p. 20)
     cov_wt_cl_vc <- 0.599; label("Power exponent of WT/70 on CL/F and V/F (unitless)") # Table 2: theta8 'Weight on CL/F, V/F' = 0.599 (SE 11.2%)
     cov_age_vc <- 0.804; label("Power exponent of AGE/12 on V/F (unitless)") # Table 2: theta14 'Age on V/F' = 0.804 (SE 27.5%)
-    cov_ae_emesis_ffo <- 1.32; label("Multiplicative factor on F1 with emesis (unitless)") # Table 2: theta26 'Emesis on F1' = 1.32 (SE 6.0%)
+    cov_ae_emesis_f_first_order <- 1.32; label("Multiplicative factor on F1 with emesis (unitless)") # Table 2: theta26 'Emesis on F1' = 1.32 (SE 6.0%)
 
     # IIV -- Table 2 reports IIV as 100*sqrt(omega^2) (70.7% = sqrt(0.50); 10% = sqrt(0.01)),
     # so omega^2 = (CV)^2. Table 2 prints IIV F1, D2 and Lag as fractions (1.79, 0.1, 0.1)
@@ -119,7 +119,7 @@ FDA_2018_desvenlafaxine <- function() {
     # Table 2: IIV CL 24%, IIV V 27.4%, Corr(CL,V) = -0.2 -> cov = -0.2 * 0.24 * 0.274
     etalcl + etalvc ~ c(0.0576, -0.013152, 0.075076)
     # Table 2: IIV Ka 70.7% FIXED, IIV F1 1.79 FIXED (logit scale), Corr(Ka,F1) = -0.712 FIXED -> cov = -0.712 * sqrt(0.5 * 3.2041)
-    etalka + etalogitffo ~ fixed(c(0.5, -0.9011935, 3.2041))
+    etalka + etalogitf_first_order ~ fixed(c(0.5, -0.9011935, 3.2041))
     etald2 ~ fixed(0.01) # Table 2: IIV D2 0.1 (Table 1: 10%)
     etaltlag ~ fixed(0.01) # Table 2: IIV Lag 0.1 (Table 1: 10%)
 
@@ -136,8 +136,8 @@ FDA_2018_desvenlafaxine <- function() {
     tlag <- exp(ltlag + etaltlag)
 
     # First-order fraction F1 on the logit scale, scaled by the emesis factor and capped at 1
-    logitffo_ind <- logitffo + etalogitffo
-    ffo <- min(1, expit(logitffo_ind) * cov_ae_emesis_ffo^AE_EMESIS)
+    logitffo_ind <- logitf_first_order + etalogitf_first_order
+    f_first_order <- min(1, expit(logitffo_ind) * cov_ae_emesis_f_first_order^AE_EMESIS)
 
     kel <- cl / vc
 
@@ -147,9 +147,9 @@ FDA_2018_desvenlafaxine <- function() {
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central
 
-    f(depot) <- ffo
+    f(depot) <- f_first_order
     lag(depot) <- tlag
-    f(central) <- 1 - ffo
+    f(central) <- 1 - f_first_order
     dur(central) <- d2
 
     # Dose in mg, volume in L: mg/L * 1000 = ng/mL

@@ -294,7 +294,7 @@ Asaumi_2019_pioglitazone_rifampicin_pbpk <- function() {
     label("Rifampicin unbound fraction in hepatocytes (unitless)") # Table 1 Rifampicin fH 0.0814
     fu_enterocyte_rifampicin <- fixed(0.115)
     label("Rifampicin unbound fraction in enterocytes fE (unitless)") # Table 1 footnote: fE (0.115)
-    sfkp_rif <- fixed(6.65)
+    sf_kp_rif <- fixed(6.65)
     label("Rifampicin common scaling factor on in silico Kp values (unitless)") # Table 1 Rifampicin SF Kp 6.65
     lpc_muscle_rif <- fixed(log(0.0947))
     label("Rifampicin muscle-to-blood partition coefficient (unitless)") # Table 1 Rifampicin Kp,muscle 0.0947
@@ -306,7 +306,7 @@ Asaumi_2019_pioglitazone_rifampicin_pbpk <- function() {
     label("Rifampicin serosa-to-blood partition coefficient (unitless)") # Table 1 Rifampicin Kp,serosa 0.200
     fbclint_all_rif <- fixed(0.251)
     label("Rifampicin unbound-blood overall hepatic intrinsic clearance fB*CLint,all (L/h/kg)") # Table 1 Rifampicin fB CLint,all 0.251
-    rdif_rif <- fixed(0.129)
+    ratio_ps_dif_active_rif <- fixed(0.129)
     label("Rifampicin Rdif = PSdif,inf / PSact,inf (unitless)") # Table 1 Rifampicin Rdif 0.129
     f_elimination_liver_rifampicin <- fixed(0.2)
     label("Rifampicin beta, rate-determining fraction of hepatic clearance (unitless)") # Table 1 Rifampicin beta 0.2
@@ -348,7 +348,7 @@ Asaumi_2019_pioglitazone_rifampicin_pbpk <- function() {
     label("Pioglitazone lag time in intestinal absorption (h)") # Table S2A Pioglitazone Tlag 0.87 +/- 1.50
     lka <- log(3.9)
     label("Pioglitazone absorption rate constant (1/h)") # Table S2A Pioglitazone ka 3.9 +/- 21.1
-    sfkp <- 1.6
+    sf_kp <- 1.6
     label("Pioglitazone common scaling factor on in silico Kp values (unitless)") # Table S2A Pioglitazone SF Kp 1.6 +/- 0.15
     clint_hepatic_metabolic <- 0.050
     label("Pioglitazone unbound-blood hepatic metabolic intrinsic clearance fB*CLint,met (L/h/kg)") # Table S2A Pioglitazone fB CLint,met 0.050 +/- 0.003
@@ -399,10 +399,10 @@ Asaumi_2019_pioglitazone_rifampicin_pbpk <- function() {
     # ------------------------------------------------------------------
     kin_rif <- exp(lkin_rif)
     cl_int_all_rif <- fbclint_all_rif * WT / fu_blood_rifampicin
-    vmax_oatp_rif <- 1 / (1 + rdif_rif) * cl_int_all_rif / f_elimination_liver_rifampicin * km_oatp_rif
-    ps_dif_inf_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / f_elimination_liver_rifampicin
-    ps_dif_eff_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / f_elimination_liver_rifampicin / ps_dif_ratio_liver_rifampicin
-    cl_int_met_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / (1 - f_elimination_liver_rifampicin) / ps_dif_ratio_liver_rifampicin
+    vmax_oatp_rif <- 1 / (1 + ratio_ps_dif_active_rif) * cl_int_all_rif / f_elimination_liver_rifampicin * km_oatp_rif
+    ps_dif_inf_rif <- ratio_ps_dif_active_rif / (1 + ratio_ps_dif_active_rif) * cl_int_all_rif / f_elimination_liver_rifampicin
+    ps_dif_eff_rif <- ratio_ps_dif_active_rif / (1 + ratio_ps_dif_active_rif) * cl_int_all_rif / f_elimination_liver_rifampicin / ps_dif_ratio_liver_rifampicin
+    cl_int_met_rif <- ratio_ps_dif_active_rif / (1 + ratio_ps_dif_active_rif) * cl_int_all_rif / (1 - f_elimination_liver_rifampicin) / ps_dif_ratio_liver_rifampicin
     ps_ent_rif <- ps_dif_ent_rif * WT
     q_gut_rif <- fu_enterocyte_rifampicin * ps_ent_rif * qvilli / (qvilli + fu_blood_rifampicin * ps_ent_rif)
     cl_met_ent_rif <- (q_gut_rif * (1 / fg_rif - 1) - (1 - fa_rif) * fu_enterocyte_rifampicin * ps_ent_rif) / fu_enterocyte_rifampicin
@@ -428,12 +428,12 @@ Asaumi_2019_pioglitazone_rifampicin_pbpk <- function() {
     met5_rif <- fu_hepatocyte_rifampicin * cl_int_met_rif * (1 + fm_ugt * (enzyme_ugt_liver5 - 1)) * int_liver5_rif
 
     d/dt(central_rif) <- (qh * is_liver5_rif +
-      qm * (muscle_rif / (sfkp_rif * pc_muscle_rif) - central_rif) +
-      qs * (skin_rif / (sfkp_rif * pc_skin_rif) - central_rif) +
-      qa * (adipose_rif / (sfkp_rif * pc_adipose_rif) - central_rif) -
+      qm * (muscle_rif / (sf_kp_rif * pc_muscle_rif) - central_rif) +
+      qs * (skin_rif / (sf_kp_rif * pc_skin_rif) - central_rif) +
+      qa * (adipose_rif / (sf_kp_rif * pc_adipose_rif) - central_rif) -
       (qhart + qser + qvilli) * central_rif - clr_rif * central_rif) / vb # code y51
     d/dt(is_liver1_rif) <- (qhart * central_rif + qvilli * intestine_muc_rif +
-      qser * serosa_rif / (sfkp_rif * pc_serosa_rif) - qh * is_liver1_rif +
+      qser * serosa_rif / (sf_kp_rif * pc_serosa_rif) - qh * is_liver1_rif +
       (eff1_rif - upt1_rif) / 5) / (vi / 5) # code y52
     d/dt(int_liver1_rif) <- (upt1_rif - eff1_rif - met1_rif) / vh # code y53
     d/dt(is_liver2_rif) <- (qh * (is_liver1_rif - is_liver2_rif) + (eff2_rif - upt2_rif) / 5) / (vi / 5) # code y54
@@ -444,10 +444,10 @@ Asaumi_2019_pioglitazone_rifampicin_pbpk <- function() {
     d/dt(int_liver4_rif) <- (upt4_rif - eff4_rif - met4_rif) / vh # code y59
     d/dt(is_liver5_rif) <- (qh * (is_liver4_rif - is_liver5_rif) + (eff5_rif - upt5_rif) / 5) / (vi / 5) # code y60
     d/dt(int_liver5_rif) <- (upt5_rif - eff5_rif - met5_rif) / vh # code y61
-    d/dt(serosa_rif) <- qser * (central_rif - serosa_rif / (sfkp_rif * pc_serosa_rif)) / vser # code y62
-    d/dt(muscle_rif) <- qm * (central_rif - muscle_rif / (sfkp_rif * pc_muscle_rif)) / vm # code y63
-    d/dt(skin_rif) <- qs * (central_rif - skin_rif / (sfkp_rif * pc_skin_rif)) / vs # code y64
-    d/dt(adipose_rif) <- qa * (central_rif - adipose_rif / (sfkp_rif * pc_adipose_rif)) / va # code y65
+    d/dt(serosa_rif) <- qser * (central_rif - serosa_rif / (sf_kp_rif * pc_serosa_rif)) / vser # code y62
+    d/dt(muscle_rif) <- qm * (central_rif - muscle_rif / (sf_kp_rif * pc_muscle_rif)) / vm # code y63
+    d/dt(skin_rif) <- qs * (central_rif - skin_rif / (sf_kp_rif * pc_skin_rif)) / vs # code y64
+    d/dt(adipose_rif) <- qa * (central_rif - adipose_rif / (sf_kp_rif * pc_adipose_rif)) / va # code y65
     # Segregated-flow intestine: lumen amount (umol), enterocyte and
     # mucosal-blood concentrations (umol/L).
     d/dt(gut_lumen_rif) <- -kin_rif / fa_rif * gut_lumen_rif + fu_enterocyte_rifampicin * ps_ent_rif * intestine_ent_rif # code y66
@@ -513,7 +513,7 @@ Asaumi_2019_pioglitazone_rifampicin_pbpk <- function() {
     pc_adipose <- exp(lpc_adipose)
     pc_liver <- exp(lpc_liver)
     vliv <- 0.2 * (vh + vi)
-    kpl <- sfkp * pc_liver
+    kpl <- sf_kp * pc_liver
     fbcl_met <- clint_hepatic_metabolic * WT
     ind1 <- 1 + fm_cyp3a4 * (enzyme_3a4_liver1 - 1) + fm_cyp2c8 * (enzyme_2c8_liver1 - 1)
     ind2 <- 1 + fm_cyp3a4 * (enzyme_3a4_liver2 - 1) + fm_cyp2c8 * (enzyme_2c8_liver2 - 1)
@@ -522,18 +522,18 @@ Asaumi_2019_pioglitazone_rifampicin_pbpk <- function() {
     ind5 <- 1 + fm_cyp3a4 * (enzyme_3a4_liver5 - 1) + fm_cyp2c8 * (enzyme_2c8_liver5 - 1)
 
     d/dt(central) <- (qh * liver5 / kpl - qh * central +
-      qm * (muscle / (sfkp * pc_muscle) - central) +
-      qs * (skin / (sfkp * pc_skin) - central) +
-      qa * (adipose / (sfkp * pc_adipose) - central) - clr * central) / vb # code y1
+      qm * (muscle / (sf_kp * pc_muscle) - central) +
+      qs * (skin / (sf_kp * pc_skin) - central) +
+      qa * (adipose / (sf_kp * pc_adipose) - central) - clr * central) / vb # code y1
     d/dt(liver1) <- (qh * central - qh * liver1 / kpl - fbcl_met / 5 * liver1 / kpl * ind1 +
       ka * fafg * gut_lumen) / vliv # code y2
     d/dt(liver2) <- (qh * (liver1 - liver2) - fbcl_met / 5 * liver2 * ind2) / kpl / vliv # code y3
     d/dt(liver3) <- (qh * (liver2 - liver3) - fbcl_met / 5 * liver3 * ind3) / kpl / vliv # code y4
     d/dt(liver4) <- (qh * (liver3 - liver4) - fbcl_met / 5 * liver4 * ind4) / kpl / vliv # code y5
     d/dt(liver5) <- (qh * (liver4 - liver5) - fbcl_met / 5 * liver5 * ind5) / kpl / vliv # code y6
-    d/dt(muscle) <- qm * (central - muscle / (sfkp * pc_muscle)) / vm # code y7
-    d/dt(skin) <- qs * (central - skin / (sfkp * pc_skin)) / vs # code y8
-    d/dt(adipose) <- qa * (central - adipose / (sfkp * pc_adipose)) / va # code y9
+    d/dt(muscle) <- qm * (central - muscle / (sf_kp * pc_muscle)) / vm # code y7
+    d/dt(skin) <- qs * (central - skin / (sf_kp * pc_skin)) / vs # code y8
+    d/dt(adipose) <- qa * (central - adipose / (sf_kp * pc_adipose)) / va # code y9
     d/dt(gut_lumen) <- -ka * fafg * gut_lumen # code y10
 
     # Oral victim doses go into gut_lumen after the lag time.

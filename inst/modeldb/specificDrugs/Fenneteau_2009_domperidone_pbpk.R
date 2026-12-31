@@ -39,8 +39,6 @@ Fenneteau_2009_domperidone_pbpk <- function() {
   )
   vignette <- "Fenneteau_2009_domperidone_pbpk"
   paper_specific_parameters <- c(
-    "clout_ot_brain",
-    "clout_ot_heart",
     "clpgp_brain",
     "clpgp_heart",
     "amount_cyp450_liver",
@@ -316,13 +314,13 @@ Fenneteau_2009_domperidone_pbpk <- function() {
     label("Brain P-gp-mediated efflux clearance (L/min)") # Table 3 brain ClP-gp 3.71e-4 L/min
     clpgp_heart <- fixed(2.61e-4)
     label("Heart P-gp-mediated efflux clearance (L/min)") # Table 3 heart ClP-gp 2.61e-4 L/min
-    clout_ot_brain <- fixed(2.8e-4)
+    cl_efflux_brain_other_transporters <- fixed(2.8e-4)
     label("Brain additional (non-P-gp) efflux clearance; fitted (L/min)") # Table 3 brain Clout,OT 2.8e-4 L/min (footnote f: fitted to in vivo brain data)
-    clout_ot_heart <- fixed(0)
+    cl_efflux_heart_other_transporters <- fixed(0)
     label("Heart additional (non-P-gp) efflux clearance (L/min)") # Table 3 heart Clout,OT '--' (none)
-    clin_ot_brain <- fixed(0)
+    cl_influx_brain_other_transporters <- fixed(0)
     label("Brain influx clearance of other transporters (L/min)") # Methods: CLin,OT set to 0 (only passive + P-gp + additional efflux considered)
-    clin_ot_heart <- fixed(0)
+    cl_influx_heart_other_transporters <- fixed(0)
     label("Heart influx clearance of other transporters (L/min)") # Methods: CLin,OT set to 0
   })
 
@@ -458,24 +456,24 @@ Fenneteau_2009_domperidone_pbpk <- function() {
     # move unbound drug tissue -> blood; influx moves plasma -> tissue.
     # ==================================================================
     d/dt(brain_tissue) <- psa_brain * (fu_plasma * cp_brain - fu_brain * c_brain_ev) -
-      fu_brain * c_brain_ev * (clpgp_brain_eff + clout_ot_brain) +
-      fu_plasma * cp_brain * clin_ot_brain # Eq. 16
+      fu_brain * c_brain_ev * (clpgp_brain_eff + cl_efflux_brain_other_transporters) +
+      fu_plasma * cp_brain * cl_influx_brain_other_transporters # Eq. 16
     d/dt(brain_blood) <- q_brain * (cab - cv_brain) +
       psa_brain * (fu_brain * c_brain_ev - fu_plasma * cp_brain) +
-      fu_brain * c_brain_ev * (clpgp_brain_eff + clout_ot_brain) -
-      fu_plasma * cp_brain * clin_ot_brain # Eq. 17
+      fu_brain * c_brain_ev * (clpgp_brain_eff + cl_efflux_brain_other_transporters) -
+      fu_plasma * cp_brain * cl_influx_brain_other_transporters # Eq. 17
 
     # ==================================================================
     # MTB heart: extravascular tissue (Eq. 16) and vascular blood (Eq. 17).
     # No additional efflux or influx transporters for heart.
     # ==================================================================
     d/dt(heart_tissue) <- psa_heart * (fu_plasma * cp_heart - fu_heart * c_heart_ev) -
-      fu_heart * c_heart_ev * (clpgp_heart_eff + clout_ot_heart) +
-      fu_plasma * cp_heart * clin_ot_heart # Eq. 16
+      fu_heart * c_heart_ev * (clpgp_heart_eff + cl_efflux_heart_other_transporters) +
+      fu_plasma * cp_heart * cl_influx_heart_other_transporters # Eq. 16
     d/dt(heart_blood) <- q_heart * (cab - cv_heart) +
       psa_heart * (fu_heart * c_heart_ev - fu_plasma * cp_heart) +
-      fu_heart * c_heart_ev * (clpgp_heart_eff + clout_ot_heart) -
-      fu_plasma * cp_heart * clin_ot_heart # Eq. 17
+      fu_heart * c_heart_ev * (clpgp_heart_eff + cl_efflux_heart_other_transporters) -
+      fu_plasma * cp_heart * cl_influx_heart_other_transporters # Eq. 17
 
     # ==================================================================
     # Output concentrations (mg/L). Plasma = venous blood / BP. The brain

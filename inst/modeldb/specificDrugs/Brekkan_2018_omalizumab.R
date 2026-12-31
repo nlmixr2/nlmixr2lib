@@ -71,7 +71,7 @@ Brekkan_2018_omalizumab <- function() {
     lcl_complex <- log(0.00586 * 24); label("Clearance of the omalizumab-IgE complex; source: 5.86 mL/h (L/day)") # Supplement Table 1A, CLComp
     lvc_complex <- log(3.63); label("Central volume of the omalizumab-IgE complex; source: 3630 mL (L)") # Supplement Table 1A, VCOMP
     lksyn <- log(0.158 * 24); label("Zero-order IgE synthesis rate; source: 0.158 nmol/h (nmol/day)") # Supplement Table 1A, ksyn
-    lkd0 <- log(1.07); label("Equilibrium dissociation constant when total omalizumab equals total IgE; source: 0.00107 nmol/mL (nM)") # Supplement Table 1A, Kd0
+    lkd_equimolar <- log(1.07); label("Equilibrium dissociation constant when total omalizumab equals total IgE; source: 0.00107 nmol/mL (nM)") # Supplement Table 1A, Kd0
     pow_kd_omalizumab_ige_ratio <- 0.157; label("Exponent scaling Kd by the ratio of total omalizumab to total IgE (unitless)") # Supplement Table 1A, alpha
 
     # -----------------------------------------------------------------------
@@ -140,7 +140,7 @@ Brekkan_2018_omalizumab <- function() {
     cl_complex <- exp(lcl_complex + etalcl_complex)
     vc_complex <- exp(lvc_complex + etalvc_complex)
     ksyn <- exp(lksyn + etalksyn)
-    kd0 <- exp(lkd0)
+    kd_equimolar <- exp(lkd_equimolar)
 
     # ------------------------------------------------------------------
     # 2. Concentration-ratio-dependent dissociation constant
@@ -151,7 +151,7 @@ Brekkan_2018_omalizumab <- function() {
     #    At t = 0 there is no drug, so the ratio and hence Kd are 0 and no
     #    complex forms.
     # ------------------------------------------------------------------
-    kd <- kd0 * (central / target_total)^pow_kd_omalizumab_ige_ratio
+    kd <- kd_equimolar * (central / target_total)^pow_kd_omalizumab_ige_ratio
 
     # ------------------------------------------------------------------
     # 3. Equilibrium-binding solution for the complex amount

@@ -75,7 +75,7 @@ their clinical UB and CB values). The same information is available as
 | `fold_kin` | 1 (normal) | Table 5 multiplier on M |
 | `frac_cl_ugt` | 1 (normal) | Table 4 fraction of RGlu |
 | `frac_cl_bile` | 1 (normal) | Table 3 fraction of RBile |
-| `fr_liver` | 1 (normal) | Eqs. 15-16, Table 6 |
+| `f_liver_function` | 1 (normal) | Eqs. 15-16, Table 6 |
 | OATP uptake `j_unconjugated`, `j_conjugated` | n/a | Eq. 1 |
 | Passive UB flux `j_p` | n/a | Eq. 2 (as used in eqs. 7, 11, 13) |
 | Renal, MRP, glucuronidation, biliary fluxes | n/a | Eqs. 3-6 |
@@ -317,21 +317,21 @@ printed 0.07, a two-significant-figure rounding).
 ## Table 6: alcoholic cirrhosis
 
 ```{r table6}
-t6 <- solveSteadyState(data.frame(fr_liver = c(1, 0.5, 0.2, 0.15, 0.1, 0.05, 0.025))) |>
+t6 <- solveSteadyState(data.frame(f_liver_function = c(1, 0.5, 0.2, 0.15, 0.1, 0.05, 0.025))) |>
   compareTable(
     printed_ub = c(0.35, 0.79, 2.45, 3.15, 4.1, 6.62, 11.6),
     printed_cb = c(0.02, 0.060, 1.125, 3.08, 6.45, 10.17, 12.0)
   ) |>
   dplyr::mutate(
-    reduction_vm = fr_liver,
-    reduction_p = 8 / (1 + 7 * fr_liver) * fr_liver,
-    misprint = fr_liver == 1
+    reduction_vm = f_liver_function,
+    reduction_p = 8 / (1 + 7 * f_liver_function) * f_liver_function,
+    misprint = f_liver_function == 1
   )
 knitr::kable(
   t6 |>
-    dplyr::select(fr_liver, reduction_vm, reduction_p, Cc_unconjugated, ub_printed, Cc_conjugated, cb_printed, misprint) |>
+    dplyr::select(f_liver_function, reduction_vm, reduction_p, Cc_unconjugated, ub_printed, Cc_conjugated, cb_printed, misprint) |>
     dplyr::rename(
-      "FR" = fr_liver,
+      "FR" = f_liver_function,
       "VM, RBile factor" = reduction_vm,
       "P, RGlu, RMRP factor" = reduction_p,
       "UB simulated" = Cc_unconjugated, "UB Table 6" = ub_printed,
@@ -382,7 +382,7 @@ ggplot(fig2, aes(fold, conc, colour = species)) +
 
 ```{r figure3, fig.width = 7, fig.height = 4.5, fig.cap = "Replicates Figure 3 of Levitt 2023: alcoholic cirrhosis, plasma UB and CB against 1/FR."}
 inv_fr <- seq(1, 40, by = 0.5)
-fig3 <- solveSteadyState(data.frame(fr_liver = 1 / inv_fr)) |>
+fig3 <- solveSteadyState(data.frame(f_liver_function = 1 / inv_fr)) |>
   dplyr::mutate(inv_fr = inv_fr)
 fig3 |>
   tidyr::pivot_longer(c(Cc_unconjugated, Cc_conjugated), names_to = "species", values_to = "conc") |>
@@ -425,10 +425,10 @@ paper does not print its equation.
   by calculation and, for cirrhosis, by trial and error against a published
   regression; there are no variance parameters to carry.
 * **Disease scenarios as fixed multipliers.** `fold_kin` (Table 5),
-  `frac_cl_ugt` (Table 4), `frac_cl_bile` (Table 3) and `fr_liver` (eqs. 15-16,
+  `frac_cl_ugt` (Table 4), `frac_cl_bile` (Table 3) and `f_liver_function` (eqs. 15-16,
   Table 6) are `fixed(1)` in `ini()` and are overridden to simulate a
   pathology. Rotor syndrome (OATP absent) is simulated by setting `lvmax` to a
-  negligible value. `fr_liver` and `frac_cl_*` multiply each other where they
+  negligible value. `f_liver_function` and `frac_cl_*` multiply each other where they
   act on the same rate; the paper never combines them.
 * **States start at zero.** The model has no initial conditions; the
   equilibrium is reached from any start (shown above).

@@ -112,7 +112,7 @@ Bilous_2019_nsclc_bm_dormancy_patient2 <- function() {
 
     # Tumor growth inhibition model of the primary tumor after diagnosis
     # (equation 1), fitted to the patient 2 primary tumor sizes.
-    lp <- log(0.0101)
+    lkgrow <- log(0.0101)
     label("Primary tumor exponential growth rate during treatment alpha1 (1/day)") # Table 2 alpha1 patient 2 = 0.0101 day-1 (RSE 5.28e-3%)
     lkkill <- log(0.0439)
     label("Primary tumor log-kill rate at treatment start kappa (1/day)") # Table 2 kappa patient 2 = 0.0439 day-1 (RSE 1803%, poorly identified per Results)
@@ -153,7 +153,7 @@ Bilous_2019_nsclc_bm_dormancy_patient2 <- function() {
     # (Table 2 'T_d' = 2.1 years for patient 2).
     td <- -log(1 - log(s_diag) / ltsmax) / beta_gomp
 
-    p <- exp(lp)
+    kgrow <- exp(lkgrow)
     kkill <- exp(lkkill)
     thalf_res <- exp(lthalf_res)
     res <- log(2) / thalf_res
@@ -164,7 +164,7 @@ Bilous_2019_nsclc_bm_dormancy_patient2 <- function() {
     if (t < td) {
       rate_tumor <- alpha_gomp - beta_gomp * log(tumor)
     } else {
-      rate_tumor <- p - kkill * exp(-res * (t - td))
+      rate_tumor <- kgrow - kkill * exp(-res * (t - td))
     }
     tumor(0) <- 1
     d/dt(tumor) <- rate_tumor * tumor
@@ -187,7 +187,7 @@ Bilous_2019_nsclc_bm_dormancy_patient2 <- function() {
     } else if (t_lag < td) {
       dissem_lag <- k_formation_metastases * exp(alpha_gomp / beta_gomp * (1 - exp(-beta_gomp * t_lag)))^pow_tumor_dissemination
     } else {
-      dissem_lag <- k_formation_metastases * (s_diag * exp(p * (t_lag - td) - kkill / res * (1 - exp(-res * (t_lag - td)))))^pow_tumor_dissemination
+      dissem_lag <- k_formation_metastases * (s_diag * exp(kgrow * (t_lag - td) - kkill / res * (1 - exp(-res * (t_lag - td)))))^pow_tumor_dissemination
     }
     d/dt(metastases_visible) <- dissem_lag
 

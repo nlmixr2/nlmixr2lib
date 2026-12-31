@@ -120,8 +120,8 @@ tibble::tribble(
   "lec50", "log(3.51)", "log(2.14)", "Table 3, EC50 (mg/l)",
   "lhill", "log(1.43)", "log(6.85)", "Table 3, gamma",
   "lke0", "log(0.102)", "log(0.067)", "Table 3, k_eo (min^-1)",
-  "lke12", "log(0.121)", "not in the cAAI model", "Table 3, k_e12",
-  "lke21", "log(0.172)", "not in the cAAI model", "Table 3, k_e21",
+  "lk_effect1_effect2", "log(0.121)", "not in the cAAI model", "Table 3, k_e12",
+  "lk_effect2_effect1", "log(0.172)", "not in the cAAI model", "Table 3, k_e21",
   "etalec50", "0.059", "0.159", "Table 3, omega_EC50^2",
   "etalhill", "0.117", "0.952", "Table 3, omega_gamma^2",
   "etalke0", "0.192", "0.498", "Table 3, omega_keo^2",
@@ -221,7 +221,7 @@ effect compartment.
 # compartment biophase to Eq. 3 exactly.
 tp_bis_1cmt <- rxode2::rxSolve(
   mod_bis, tp_ev,
-  params = c(lke12 = log(1e-12), lke21 = log(1e-12)),
+  params = c(lk_effect1_effect2 = log(1e-12), lk_effect2_effect1 = log(1e-12)),
   returnType = "data.frame", useLinCmt = FALSE, omega = NA, sigma = NA
 )
 
@@ -840,7 +840,7 @@ against 1.72 L/min for a 70 kg standardised (morbidly) obese adolescent and
   Pharmacodynamic model section, which state that `ke0` is both the rate
   constant from the central pharmacokinetic compartment into the central
   effect-site compartment and the rate constant for drug loss from it, and that
-  `ke12` / `ke21` connect the central and peripheral effect-site compartments.
+  `k_effect1_effect2` / `k_effect2_effect1` connect the central and peripheral effect-site compartments.
   The reconstruction is confirmed by the paper's own reported Tmax of 2.63 min,
   which it reproduces to the printed precision (see the structural check above).
 
@@ -921,8 +921,8 @@ against 1.72 L/min for a 70 kg standardised (morbidly) obese adolescent and
   closed-form identities of the published compartmental model (`D / CL`,
   `V1 + V2`, and the terminal eigenvalue) rather than against a published table.
 
-* **New canonical parameter names.** `ke12` / `ke21` (with the `lke12` /
-  `lke21` log forms) are registered in `data-raw/registers/parameters/` by
+* **New canonical parameter names.** `k_effect1_effect2` / `k_effect2_effect1` (with the `lk_effect1_effect2` /
+  `lk_effect2_effect1` log forms) are registered in `data-raw/registers/parameters/` by
   this extraction as the inter-compartmental rate constants of a
   two-compartment biophase. They are deliberately distinct from the
   pharmacokinetic `k12` / `k21`, which this same model also uses for

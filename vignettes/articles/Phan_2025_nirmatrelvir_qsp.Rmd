@@ -112,7 +112,7 @@ Materials and Methods ("Data fitting") and reproduced in that code. Each
 Each ODE term resolves to `[state] / day`. `beta` carries units of
 `(copies/mL)^-1 day^-1` so `beta*T*V` is `cells/day`; `phi` is
 `(cells)^-1 day^-1` so `phi*I*T` is `cells/day`; `rho`, `k`, `c`, `delta` and
-`k_immune_on` are `1/day`; `p` is `copies/mL/cell/day` so `p*I` is `copies/mL/day`;
+`k_immune_on` are `1/day`; `prod_virus` is `copies/mL/cell/day` so `p*I` is `copies/mL/day`;
 `Krho` is in cells (same as `I`); `EC50` and `C` are both nM so `eff` is
 dimensionless. The states `target`, `refractory`, `eclipse` and `infected` are
 cell counts and `virus` is copies/mL (the authors' mixed cell/concentration

@@ -64,7 +64,7 @@ its printed counterpart.
 | Clone ODE (growth, mutation, kill, adaptation) | `d/dt(cells_v<i>_c<j>)` | Paper Eq. 1 and the G, M, D definitions; Supplementary Eq. S3; code `logistic_growth()` |
 | PK ODE | `d/dt(central_*) = -kel * central`, zero-order input | Paper Eq. 2; code `dot y1`, `dot y2` |
 | Adaptation memory | `d/dt(tau_adapt)`, +-1 day/day | Supplementary S1 and S3.4; code `days under drug stress` |
-| `lp` | log(0.008506304804128) 1/h | Table 1 r0,0 = 8.5e-3; code `r_00` |
+| `lkgrow_sensitive` | log(0.008506304804128) 1/h | Table 1 r0,0 = 8.5e-3; code `r_00` |
 | `fgrow_mild`, `fgrow_strong` | 0.90519, 0.97158 | code `a`, `b`; Table 1 r1,0 / r0,0 = 7.7/8.5, r2,0 / r1,0 = 7.5/7.7; Supplementary S3.1 (r1,1 / r1,0 = r1,0 / r0,0) |
 | `lcarrycap` | log(1e10) cells | Table 1 K; code `K` |
 | `f_mutation` | 1e-4 | Table 1 mu; Supplementary S3.2; code `mu` |

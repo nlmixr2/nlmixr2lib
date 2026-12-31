@@ -87,11 +87,11 @@ param_trace <- tibble::tribble(
   "kglucose",      "Kglucose",    "0.000292",               "1/(mM^0.743*day)","Suppl. 5 paramsHbA1C (Hamren 2008)",
   "km_il1b",       "kmi / km",    "8.5",                    "ng/mL",           "Table S2; Suppl. 5 paramsModulation (Dinarello 1996)",
   "ki_il1ra",      "kii / ki",    "1.7",                    "ng/mL",           "Table S2; Suppl. 5 paramsModulation (Dinarello 1996)",
-  "ks_isc",        "ks",          "0.291008087106099",      "pM/(min*%)",      "Table S2 (0.291); Suppl. 5 exact non-diseased SS",
+  "sf_insulin_secretion_max",        "ks",          "0.291008087106099",      "pM/(min*%)",      "Table S2 (0.291); Suppl. 5 exact non-diseased SS",
   "vs_isc",        "vs",          "0.7",                    "unitless",        "Table S2; Suppl. 5 (Maedler 2002, 2006)",
   "kms_isc",       "kms",         "0.021",                  "unitless",        "Table S2; Suppl. 4 p. 3; Suppl. 5",
   "kequil_isc",       "taus",        "0.5",                    "1/day",           "Table S2; Suppl. 5",
-  "kf_pi",         "kf",          "0.00957753808779191",    "unitless",        "Table S2 (0.00958); Suppl. 5 exact non-diseased SS",
+  "sf_proinsulin_secretion_basal",         "kf",          "0.00957753808779191",    "unitless",        "Table S2 (0.00958); Suppl. 5 exact non-diseased SS",
   "vf_pi",         "vf",          "0.4",                    "unitless",        "Table S2; Suppl. 5 (Hostens 1999)",
   "kmf_pi",        "kmf",         "0.021",                  "unitless",        "Table S2 (assumed equal to kms); Suppl. 5",
   "vfg_pi",        "vfg",         "4",                      "unitless",        "Table S2; Suppl. 5 (Borjesson 2007)",
@@ -108,8 +108,8 @@ param_trace <- tibble::tribble(
   "bl_il1b",       "il1b0",       "4.834255667607401",      "ng/mL",           "Table S1 (~5); Suppl. 5 initConds / paramsIl1b",
   "bl_il1ra",      "il1ra(0)",    "40",                     "ng/mL",           "Table S1 (healthy 25); Suppl. 5 dState",
   "slope_placebo",     "kplacebo",    "0.00137",                "ng/mL/day",       "Table S2; Suppl. 5 paramsIl1b (Larsen 2007, 2009)",
-  "k1_il1b",       "k1",          "0.2",                    "1/day",           "Table S2; Suppl. 5 paramsIl1b (Lachmann 2009)",
-  "k2_il1b",       "k2",          "0.0025",                 "1/day",           "Table S2; Suppl. 5 paramsIl1b (Larsen 2007, 2009)",
+  "ksuppression_il1b",       "k1",          "0.2",                    "1/day",           "Table S2; Suppl. 5 paramsIl1b (Lachmann 2009)",
+  "krebound_il1b",       "k2",          "0.0025",                 "1/day",           "Table S2; Suppl. 5 paramsIl1b (Larsen 2007, 2009)",
   "bl_beta_cell",  "b(0)",        "40",                     "%",               "Table S1 (healthy 100); Suppl. 5 dState",
   "bl_isc",        "isc(0)",      "0.18528163580246915",    "pM/(min*%)",      "Suppl. 5 initConds (63.7% of ks)",
   "bl_f_pi",       "f(0)",        "0.04277755700003506",    "unitless",        "Suppl. 5 initConds (PI/I = 10*f = 0.428)",
@@ -491,7 +491,7 @@ emax_il1r_proapoptotic <- 4.6; ec50_il1r_proapoptotic <- 0.155; hill_il1r_proapo
 k_rep <- 0.000376392848101598; emax_il1r_proreplicative <- 1.8; ec50_il1r_proreplicative <- 0.0011; hill_il1r_proreplicative <- 3
 emax_il1r_antireplicative <- 2.7; ec50_il1r_antireplicative <- 0.018; hill_il1r_antireplicative <- 0.5
 vs_isc <- 0.7; kms_isc <- 0.021
-kf_pi <- 0.00957753808779191; vf_pi <- 0.4; kmf_pi <- 0.021
+sf_proinsulin_secretion_basal <- 0.00957753808779191; vf_pi <- 0.4; kmf_pi <- 0.021
 vfg_pi <- 4; kmfg_pi <- 9; xfg_pi <- 4
 
 apop_g <- k_apop_beta_cell * (1 - emax_il1r_antiapoptotic * il1r_grid^hill_il1r_antiapoptotic / (ec50_il1r_antiapoptotic^hill_il1r_antiapoptotic + il1r_grid^hill_il1r_antiapoptotic) +
@@ -529,7 +529,7 @@ fig2_c <- tidyr::crossing(
 ) |>
   dplyr::mutate(
     il1r_pct = 100 * il1r,
-    f_ratio = kf_pi * (1 + vf_pi * il1r / (kmf_pi + il1r)) *
+    f_ratio = sf_proinsulin_secretion_basal * (1 + vf_pi * il1r / (kmf_pi + il1r)) *
       (1 + vfg_pi * glucose^xfg_pi / (kmfg_pi^xfg_pi + glucose^xfg_pi)),
     Glucose = factor(paste0(glucose, " mmol/L"), levels = paste0(c(5, 10, 15, 20), " mmol/L"))
   )

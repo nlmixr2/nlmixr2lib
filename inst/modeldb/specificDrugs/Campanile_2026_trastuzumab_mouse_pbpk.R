@@ -40,7 +40,14 @@ Campanile_2026_trastuzumab_mouse_pbpk <- function() {
     "lnp_other5",
     "lnp_other6"
   )
-  paper_specific_parameters <- c("sf_v_interstitial", "lkchain", "lk_recycling_fcrn", "lktransfer", "lktranslate")
+  paper_specific_parameters <- c(
+    "sf_v_interstitial",
+    "lkchain",
+    "lk_recycling_fcrn",
+    "lktransfer",
+    "lktranslate",
+    "f_endosomal_escape"
+  )
 
   # All antibody and LNP/mRNA ODE states are amounts in ug; free endosomal
   # FcRn states (when present) are amounts in pmol.
@@ -172,7 +179,7 @@ Campanile_2026_trastuzumab_mouse_pbpk <- function() {
     lktranslate <- log(23.016); label("Hepatic mRNA translation and secretion efficacy rate (1/h)")  # Table 3 ktranslate = 23.02 1/h (95% CI [19.257, 26.774]); deposit keff_mRna = 23.016
 
     # --- Literature-fixed LNP-mRNA parameters (Table 1) ---
-    fr_escape <- fixed(0.02); label("Endosomal escape fraction of LNP-delivered mRNA in hepatocytes (fraction)")  # Table 1 FRescape = 0.02 (Liu et al.); deposit k_escape_LNP = 0.02
+    f_endosomal_escape <- fixed(0.02); label("Endosomal escape fraction of LNP-delivered mRNA in hepatocytes (fraction)")  # Table 1 FRescape = 0.02 (Liu et al.); deposit k_escape_LNP = 0.02
     lkdeg_mrna <- fixed(log(0.0693)); label("Hepatic mRNA degradation rate constant (1/h)")  # Table 1 kdegmRNA = 0.0693 1/h (Yang et al.); deposit kdeg_mRna = 0.0693
 
     # --- Upstream Sepp et al. (2019) system constants (from authors deposit) ---
@@ -460,7 +467,7 @@ Campanile_2026_trastuzumab_mouse_pbpk <- function() {
     d/dt(lnp_other4) <- kchain * lnp_other3 - kchain * lnp_other4
     d/dt(lnp_other5) <- kchain * lnp_other4 - kchain * lnp_other5
     d/dt(lnp_other6) <- kchain * lnp_other5 - kchain * lnp_other6
-    d/dt(mrna_liver) <- fr_escape * ktransfer * lnp_blood - kdeg_mrna * mrna_liver
+    d/dt(mrna_liver) <- f_endosomal_escape * ktransfer * lnp_blood - kdeg_mrna * mrna_liver
 
     # === 5. Observation =======================================================
     # Blood antibody concentration in ug/mL, matching SimBiology Plasma_g_L.

@@ -71,8 +71,6 @@ NA_NA_paracetamol <- function() {
     "lapapbl",
     "lgss_h",
     "lgss_d",
-    "lclg_h",
-    "lclg_d",
     "fpg_h",
     "fpg_d",
     "lramax_d",
@@ -194,14 +192,14 @@ NA_NA_paracetamol <- function() {
     lgss_h    <- log(5.27)           ; label("Glucose baseline (healthy) GSSH (mM)")                  # `.lst` FINAL TH 7 = 5.27E+00
     lgss_d    <- log(7.48)           ; label("Glucose baseline (DIS_DIAB) GSSD (mM)")                     # `.lst` FINAL TH 8 = 7.48E+00
     lvc_glucose       <- fixed(log(9.33))    ; label("Glucose central volume VG (L)")                 # `.lst` FINAL TH 9 = 9.33E+00 (FIX)
-    lclg_h    <- fixed(log(0.0894))  ; label("Glucose insulin-independent clearance (healthy) CLGH (L/min)")  # `.lst` FINAL TH 10 = 8.94E-02 (FIX)
-    lclgi_h   <- log(0.00663)        ; label("Glucose insulin-dependent clearance (healthy) CLGIH (L/min/(uU/mL))")    # `.lst` FINAL TH 11 = 6.63E-03 (bounded at upper 8.3E-03)
+    lcl_glucose_insulin_independent_healthy    <- fixed(log(0.0894))  ; label("Glucose insulin-independent clearance (healthy) CLGH (L/min)")  # `.lst` FINAL TH 10 = 8.94E-02 (FIX)
+    lcl_glucose_insulin_dependent_healthy   <- log(0.00663)        ; label("Glucose insulin-dependent clearance (healthy) CLGIH (L/min/(uU/mL))")    # `.lst` FINAL TH 11 = 6.63E-03 (bounded at upper 8.3E-03)
     lq_glucose      <- fixed(log(0.442))   ; label("Glucose inter-compartmental clearance Q (L/min)")  # `.lst` FINAL TH 12 = 4.42E-01 (FIX)
     lvp_glucose     <- fixed(log(8.56))    ; label("Glucose peripheral volume VP (L)")              # `.lst` FINAL TH 13 = 8.56E+00 (FIX)
     lke0_glucose_production     <- fixed(log(0.0573))  ; label("Glucose-on-production effect rate KGE1 (1/min)") # `.lst` FINAL TH 14 = 5.73E-02 (FIX)
     lke0_insulin      <- fixed(log(0.0213))  ; label("Insulin-on-elimination effect rate KIE (1/min)") # `.lst` FINAL TH 15 = 2.13E-02 (FIX)
-    lclg_d    <- fixed(log(0.0287))  ; label("Glucose insulin-independent clearance (DIS_DIAB) CLGD (L/min)")  # `.lst` FINAL TH 16 = 2.87E-02 (FIX)
-    lclgi_d   <- log(0.00547)        ; label("Glucose insulin-dependent clearance (DIS_DIAB) CLGID (L/min/(uU/mL))")    # `.lst` FINAL TH 17 = 5.47E-03 (bounded at upper 8.3E-03)
+    lcl_glucose_insulin_independent_diabetic    <- fixed(log(0.0287))  ; label("Glucose insulin-independent clearance (DIS_DIAB) CLGD (L/min)")  # `.lst` FINAL TH 16 = 2.87E-02 (FIX)
+    lcl_glucose_insulin_dependent_diabetic   <- log(0.00547)        ; label("Glucose insulin-dependent clearance (DIS_DIAB) CLGID (L/min/(uU/mL))")    # `.lst` FINAL TH 17 = 5.47E-03 (bounded at upper 8.3E-03)
     fpg_h     <- 0.909               ; label("Glucose bioavailability into central (healthy) FPGH; bounded [0,1] (fraction)")  # `.lst` FINAL TH 18 = 9.09E-01 (bounded at upper 1)
     fpg_d     <- fixed(1)            ; label("Glucose bioavailability into central (DIS_DIAB) FPGD (fraction)")  # `.lst` FINAL TH 19 = 1.00E+00 (FIX)
     lramax_d  <- log(0.576)          ; label("Glucose duodenal-segment max absorption rate RAMAXD (g/min)")  # `.lst` FINAL TH 20 = 5.76E-01
@@ -264,10 +262,10 @@ NA_NA_paracetamol <- function() {
     etalapapbl ~ 0.0338              # `.lst` FINAL OMEGA ETA3..5 (BLOCK(1) SAME) = 3.38E-02
     etalgss_h  ~ 0.00177             # `.lst` FINAL OMEGA ETA6 (diagonal) = 1.77E-03
     etalgss_d  ~ 0.00762             # `.lst` FINAL OMEGA ETA7 (diagonal) = 7.62E-03
-    etalclg_h  ~ fixed(0.348)        # `.lst` FINAL OMEGA ETA8 (diagonal) = 3.48E-01 (FIX)
-    etalclgi_h ~ 0.226               # `.lst` FINAL OMEGA ETA9 (diagonal) = 2.26E-01
-    etalclg_d  ~ fixed(0.348)        # `.lst` FINAL OMEGA ETA10 (diagonal) = 3.48E-01 (FIX)
-    etalclgi_d ~ 0.209               # `.lst` FINAL OMEGA ETA11 (diagonal) = 2.09E-01
+    etalcl_glucose_insulin_independent_healthy  ~ fixed(0.348)        # `.lst` FINAL OMEGA ETA8 (diagonal) = 3.48E-01 (FIX)
+    etalcl_glucose_insulin_dependent_healthy ~ 0.226               # `.lst` FINAL OMEGA ETA9 (diagonal) = 2.26E-01
+    etalcl_glucose_insulin_independent_diabetic  ~ fixed(0.348)        # `.lst` FINAL OMEGA ETA10 (diagonal) = 3.48E-01 (FIX)
+    etalcl_glucose_insulin_dependent_diabetic ~ 0.209               # `.lst` FINAL OMEGA ETA11 (diagonal) = 2.09E-01
     etalkst     ~ fixed(0.25)         # `.lst` FINAL OMEGA ETA12 (diagonal) = 2.50E-01 (FIX)
     etaligd50  ~ 0.114               # `.lst` FINAL OMEGA ETA13 (diagonal) = 1.14E-01
     etalt50_lag_gastric_emptying    ~ 0.0538              # `.lst` FINAL OMEGA ETA14..16 (BLOCK(1) SAME) = 5.38E-02
@@ -313,14 +311,14 @@ NA_NA_paracetamol <- function() {
     gss_h    <- exp(lgss_h    + etalgss_h)
     gss_d    <- exp(lgss_d    + etalgss_d)
     vc_glucose       <- exp(lvc_glucose) * WT / 70           # BW scaling per `.mod` $PK line 43 (VG = THETA(9)*BW/70)
-    clg_h    <- exp(lclg_h    + etalclg_h)
-    clgi_h   <- exp(lclgi_h   + etalclgi_h)
+    cl_glucose_insulin_independent_healthy    <- exp(lcl_glucose_insulin_independent_healthy    + etalcl_glucose_insulin_independent_healthy)
+    cl_glucose_insulin_dependent_healthy   <- exp(lcl_glucose_insulin_dependent_healthy   + etalcl_glucose_insulin_dependent_healthy)
     q_glucose      <- exp(lq_glucose)
     vp_glucose     <- exp(lvp_glucose)
     ke0_glucose_production     <- exp(lke0_glucose_production)
     ke0_insulin      <- exp(lke0_insulin)
-    clg_d    <- exp(lclg_d    + etalclg_d)
-    clgi_d   <- exp(lclgi_d   + etalclgi_d)
+    cl_glucose_insulin_independent_diabetic    <- exp(lcl_glucose_insulin_independent_diabetic    + etalcl_glucose_insulin_independent_diabetic)
+    cl_glucose_insulin_dependent_diabetic   <- exp(lcl_glucose_insulin_dependent_diabetic   + etalcl_glucose_insulin_dependent_diabetic)
     ramax_d  <- exp(lramax_d)
     ramax_j  <- exp(lramax_j)
     ramax_i  <- exp(lramax_i)
@@ -351,8 +349,8 @@ NA_NA_paracetamol <- function() {
     # exponent; DIS_DIAB = 0 selects the healthy values.
     # -------------------------------------------------------------------
     gss      <- gss_h   * (1 - DIS_DIAB) + gss_d   * DIS_DIAB
-    clg      <- clg_h   * (1 - DIS_DIAB) + clg_d   * DIS_DIAB
-    clgi     <- clgi_h  * (1 - DIS_DIAB) + clgi_d  * DIS_DIAB
+    clg      <- cl_glucose_insulin_independent_healthy   * (1 - DIS_DIAB) + cl_glucose_insulin_independent_diabetic   * DIS_DIAB
+    clgi     <- cl_glucose_insulin_dependent_healthy  * (1 - DIS_DIAB) + cl_glucose_insulin_dependent_diabetic  * DIS_DIAB
     fpg      <- fpg_h   * (1 - DIS_DIAB) + fpg_d   * DIS_DIAB
     gprg     <- -2.79   * (1 - DIS_DIAB) + 0       * DIS_DIAB      # `.mod` $PK lines 67-68
 

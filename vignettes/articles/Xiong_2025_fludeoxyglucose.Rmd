@@ -91,7 +91,7 @@ collects every structural equation, parameter, and unit check in one place.
 | `keff_liver_norm` / `keff_liver_hcc` (`k2`) | 1.103 / 1.535 | 1/min | Table 1, DPMO-BO |
 | `kphos_liver_norm` / `kphos_liver_hcc` (`k3`) | 0.005 / 0.04 | 1/min | Table 1, DPMO-BO |
 | `kdephos_liver_norm` / `kdephos_liver_hcc` (`k4`) | 0.168 / 0.11 | 1/min | Table 1, DPMO-BO |
-| `fha_norm` / `fq_hepatic_artery_hcc` (`fa`) | 0.293 (29.3%) / 0.824 (82.4%) | fraction | Table 1, DPMO-BO |
+| `f_hepatic_artery_norm` / `f_hepatic_artery_hcc` (`fa`) | 0.293 (29.3%) / 0.824 (82.4%) | fraction | Table 1, DPMO-BO |
 | `fvasc_liver_norm` / `fvasc_liver_hcc` (`vb`) | 0.024 / 0.062 | fraction | Table 1, DPMO-BO |
 | `addSd` | 0 (not reported; unweighted RMSE objective) | kBq/mL | Methods Eq. 7, Table 2 |
 
@@ -169,13 +169,13 @@ expected <- c(
   keff_liver_norm = 1.103,
   kphos_liver_norm = 0.005,
   kdephos_liver_norm = 0.168,
-  fha_norm = 0.293,
+  f_hepatic_artery_norm = 0.293,
   fvasc_liver_norm = 0.024,
   kup_liver_hcc = 1.307,
   keff_liver_hcc = 1.535,
   kphos_liver_hcc = 0.04,
   kdephos_liver_hcc = 0.11,
-  fq_hepatic_artery_hcc = 0.824,
+  f_hepatic_artery_hcc = 0.824,
   fvasc_liver_hcc = 0.062,
   addSd = 0
 )

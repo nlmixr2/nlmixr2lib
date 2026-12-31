@@ -85,7 +85,8 @@ Kim_2026_lenacapavir <- function() {
     "fc_q67h_k70r_t107n",
     "fit_q67h_k70r_t107n",
     "prod_virus_tcell",
-    "prod_virus_macrophage"
+    "prod_virus_macrophage",
+    "prob_infection_success"
   )
 
   covariateData <- list(
@@ -299,7 +300,7 @@ Kim_2026_lenacapavir <- function() {
     prod_virus_macrophage <- fixed(67); label("Infectious virions released per productively infected macrophage NM (virions/(cell*day))") # Table S3, NM = 67
     kel_virus <- fixed(23); label("Clearance rate of free virus in infected individuals CL (1/day)") # Table S3 caption, CL = 23 (simulation of treatment effects)
     cl_virus_naive <- fixed(2.3); label("Clearance rate of free virus in virus-naive individuals, prophylaxis setting (1/day)") # Table S3 caption, CL = 2.3 (PrEP simulations)
-    p_infect_success <- fixed(0.5); label("Probability that a virion-target-cell encounter infects; sets CLT = (1/p - 1) * beta (unitless)") # Table S3 caption, CLT/M = (1/0.5 - 1) * betaT/M
+    prob_infection_success <- fixed(0.5); label("Probability that a virion-target-cell encounter infects; sets CLT = (1/p - 1) * beta (unitless)") # Table S3 caption, CLT/M = (1/0.5 - 1) * betaT/M
 
     # ---- Plasma viral load conversion (Figure 3 caption) --------------------
     kp_interstitial_virus <- fixed(50); label("Interstitial-to-plasma virus partition coefficient Kint:plas (unitless)") # Figure 3 caption, Kint:plas approx 50
@@ -401,8 +402,8 @@ Kim_2026_lenacapavir <- function() {
     # LEN converts infectious into non-infectious virion production: NT and
     # NM are scaled by (1 - eta) and the total output NhatT / NhatM is
     # unchanged (deposit utils.py ode_complex()).
-    cl_t <- (1 / p_infect_success - 1) * kinfect_tcell
-    cl_m <- (1 / p_infect_success - 1) * kinfect_macrophage
+    cl_t <- (1 / prob_infection_success - 1) * kinfect_tcell
+    cl_m <- (1 / prob_infection_success - 1) * kinfect_macrophage
     n_t_drug <- (1 - eta_wt) * prod_virus_tcell
     n_m_drug <- (1 - eta_wt) * prod_virus_macrophage
 

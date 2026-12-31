@@ -70,7 +70,7 @@ Nolan_2024_tocilizumab <- function() {
     lrbase_target <- fixed(log(0.87)); label("Target steady-state concentration Tss (nM)") # Table 1, Tss = 0.87 from reference 41 (measured soluble target)
     lkdeg <- fixed(log(8.32)); label("Free target degradation rate constant kdeg (1/day)") # Table 1, kdeg = 8.32 [C] = ln(2)/t1/2 with target half-life t1/2 = 0.08 day from reference 49 (printed t1/2 is rounded; the printed kdeg is used)
     lkd <- fixed(log(1.34)); label("Equilibrium dissociation constant Kd (nM)") # Table 1, Kd = 1.34 from reference 58
-    lk1 <- fixed(log(86.4)); label("Antibody-target association rate constant kon (1/(nM*day))") # Table 1, kon = 86.4, footnote c: assumed diffusion-limited rate of 1e6 1/(M*s)
+    lkon <- fixed(log(86.4)); label("Antibody-target association rate constant kon (1/(nM*day))") # Table 1, kon = 86.4, footnote c: assumed diffusion-limited rate of 1e6 1/(M*s)
   })
 
   model({
@@ -86,7 +86,7 @@ Nolan_2024_tocilizumab <- function() {
     rbase_target <- exp(lrbase_target)
     kdeg <- exp(lkdeg)
     kd <- exp(lkd)
-    k1 <- exp(lk1)
+    kon <- exp(lkon)
 
     # Table 1 derivations: kel = CL/V1, k12 = Q/V1, k21 = Q/V2,
     # ksyn = Tss*kdeg, koff = Kd*kon.
@@ -94,7 +94,7 @@ Nolan_2024_tocilizumab <- function() {
     k12 <- q / vc
     k21 <- q / vp
     ksyn <- rbase_target * kdeg
-    k2 <- kd * k1
+    k2 <- kd * kon
     # Table 1 footnote b says (s)IL6R was treated as a soluble target, for
     # which the Methods set kdeg2 = kel; Table 1 nevertheless prints
     # kdeg2 = 8.32 1/day = kdeg, the cell-surface rule. The printed value is
@@ -108,10 +108,10 @@ Nolan_2024_tocilizumab <- function() {
     # k21*A2*(V2/V1) term of dA1/dt becomes k21*peripheral1 in amounts.
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - k12 * central + k21 * peripheral1 - kel * central -
-      k1 * central * target / vc + k2 * complex
+      kon * central * target / vc + k2 * complex
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
-    d/dt(target) <- -k1 * central * target / vc + k2 * complex + ksyn * vc - kdeg * target
-    d/dt(complex) <- k1 * central * target / vc - k2 * complex - kint * complex
+    d/dt(target) <- -kon * central * target / vc + k2 * complex + ksyn * vc - kdeg * target
+    d/dt(complex) <- kon * central * target / vc - k2 * complex - kint * complex
 
     f(depot) <- fdepot
 

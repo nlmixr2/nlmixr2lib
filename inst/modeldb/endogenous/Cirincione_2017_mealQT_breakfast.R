@@ -96,7 +96,7 @@ Cirincione_2017_mealQT_breakfast <- function() {
     label("Linear stimulation of heart-rate production by the change in glucose SHR (dL/mg)") # Table 1 SHR = 0.00407 ([mg/dL]-1) (RSE 25.5%)
 
     # QT-RR relationship and delayed glucose effect on QT (Eqs. 4, 5, 7, 8b)
-    lqtb <- log(406)
+    lrbase_qt <- log(406)
     label("Intercept of the QT-RR relationship QTint; at RR = 1 s (ms)") # Table 1 QTint = 406 ms (RSE 0.68%)
     lqt_rr_exponent <- log(0.362)
     label("QT-RR correction exponent alpha (unitless)") # Table 1 alpha = 0.362 (RSE 10.3%)
@@ -111,7 +111,7 @@ Cirincione_2017_mealQT_breakfast <- function() {
     etalkout_glucose ~ 0.164025 # Table 1 kout_glu IIV 40.5% -> 0.405^2
     etalkout_hr ~ 1.2769 # Table 1 kout_HR IIV 113% -> 1.13^2
     etalrbase_hr ~ 0.00743044 # Table 1 HRss IIV 8.62% -> 0.0862^2
-    etalqtb ~ 0.00081225 # Table 1 QTint IIV 2.85% -> 0.0285^2
+    etalrbase_qt ~ 0.00081225 # Table 1 QTint IIV 2.85% -> 0.0285^2
 
     # Residual error: proportional on each endpoint (Methods 'Interindividual
     # and Residual Error Models').
@@ -137,7 +137,7 @@ Cirincione_2017_mealQT_breakfast <- function() {
     kin_hr <- kout_hr * rbase_hr
     sstim_glucose_hr <- exp(lsstim_glucose_hr)
 
-    qtb <- exp(lqtb + etalqtb)
+    rbase_qt <- exp(lrbase_qt + etalrbase_qt)
     qt_rr_exponent <- exp(lqt_rr_exponent)
     ktr <- exp(lktr)
 
@@ -152,7 +152,7 @@ Cirincione_2017_mealQT_breakfast <- function() {
     # RR interval in seconds (Eq. 5)
     rr <- 60 / hr
     # Eq. 8b: uncorrected QT
-    qt <- qtb * rr^qt_rr_exponent + slope_effect_qt * effect
+    qt <- rbase_qt * rr^qt_rr_exponent + slope_effect_qt * effect
     # Eq. 6: heart-rate-corrected QT (mQTc)
     qtc_hr <- qt / rr^qt_rr_exponent
     # Heart-rate- and glucose-corrected QT (mQTcG); Eq. 8a is printed with

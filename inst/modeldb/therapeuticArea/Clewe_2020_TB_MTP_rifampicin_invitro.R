@@ -45,7 +45,8 @@ Clewe_2020_TB_MTP_rifampicin_invitro <- function() {
     "lsd_emax",
     "lk_fbugs_nbugs",
     "lk_sbugs_fbugs",
-    "lk_sbugs_nbugs"
+    "lk_sbugs_nbugs",
+    "lk_nbugs_sbugs"
   )
 
   compartmentData <- list(
@@ -120,7 +121,7 @@ Clewe_2020_TB_MTP_rifampicin_invitro <- function() {
     lk_sbugs_nbugs <- fixed(log(0.185543))
     label("First-order S->N transfer rate kSN (1/day)") # S2 NMcode THETA(5) = 0.185543; Table 1 kSN = 0.186
 
-    lkns <- fixed(log(0.122668 / 100))
+    lk_nbugs_sbugs <- fixed(log(0.122668 / 100))
     label("First-order N->S transfer rate kNS (1/day)") # S2 NMcode THETA(6) = 0.122668, /100; Table 1 kNS = 0.123 x 10^-2
 
     lrbase_fbugs <- fixed(log(4.1044))
@@ -171,7 +172,7 @@ Clewe_2020_TB_MTP_rifampicin_invitro <- function() {
     k_fbugs_nbugs <- exp(lk_fbugs_nbugs)
     k_sbugs_fbugs <- exp(lk_sbugs_fbugs)
     k_sbugs_nbugs <- exp(lk_sbugs_nbugs)
-    kns <- exp(lkns)
+    k_nbugs_sbugs <- exp(lk_nbugs_sbugs)
     rbase_fbugs <- exp(lrbase_fbugs)
     s0 <- exp(lrbase)
     bmax <- exp(lbmax)
@@ -201,8 +202,8 @@ Clewe_2020_TB_MTP_rifampicin_invitro <- function() {
     end_rif <- nd_emax * crif / (nd_ec50 + crif)
 
     d/dt(fbugs) <- fbugs * efg * growthfunc + k_sbugs_fbugs * sbugs - kfs * fbugs - k_fbugs_nbugs * fbugs - efd * fbugs
-    d/dt(sbugs) <- kfs * fbugs + kns * nbugs - k_sbugs_nbugs * sbugs - k_sbugs_fbugs * sbugs - esd * sbugs
-    d/dt(nbugs) <- k_sbugs_nbugs * sbugs + k_fbugs_nbugs * fbugs - kns * nbugs - end_rif * nbugs
+    d/dt(sbugs) <- kfs * fbugs + k_nbugs_sbugs * nbugs - k_sbugs_nbugs * sbugs - k_sbugs_fbugs * sbugs - esd * sbugs
+    d/dt(nbugs) <- k_sbugs_nbugs * sbugs + k_fbugs_nbugs * fbugs - k_nbugs_sbugs * nbugs - end_rif * nbugs
 
     log_cfu <- log(fbugs + sbugs)
     log_bacteria_total <- log(fbugs + sbugs + nbugs)

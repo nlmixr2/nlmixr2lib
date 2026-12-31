@@ -140,7 +140,7 @@ Williams_2026_cabozantinib <- function() {
     ld1 <- fixed(log(0.385)); label("Duration D1 of the zero-order release into depot (h)") # Table 2 D1 = 0.385 h (fix)
     ltlag2 <- fixed(log(22.2)); label("Lag time ALAG2 of the direct zero-order input into central (h)") # Table 2 ALAG2 = 22.2 h (fix)
     ld2 <- fixed(log(5.94)); label("Duration D2 of the direct zero-order input into central (h)") # Table 2 D2 = 5.94 h (fix)
-    logitffo <- fixed(logit(0.708)); label("Logit of F1, the fraction of the dose on the depot pathway (unitless)") # Table 2 F1 = 0.708 (fix); control stream LGF = LOG(THETA(10)/(1-THETA(10)))
+    logitf_first_order <- fixed(logit(0.708)); label("Logit of F1, the fraction of the dose on the depot pathway (unitless)") # Table 2 F1 = 0.708 (fix); control stream LGF = LOG(THETA(10)/(1-THETA(10)))
 
     # Covariate effects (Table 2)
     cov_wt_cl <- 0.0885; label("Power exponent of WT/78 on CL/F (unitless)") # Table 2 'Weight on CL/F' = 0.0885 (RSE 49.1%)
@@ -155,7 +155,7 @@ Williams_2026_cabozantinib <- function() {
     ) # Table 2 omega2 CL/F = 0.169, omega2 V2/F x CL/F = 0.130, omega2 V2/F = 0.576
     etalka ~ 0.373 # Table 2 omega2 Ka = 0.373
     etald1 ~ 1.59 # Table 2 omega2 D1 = 1.59
-    etalogitffo ~ 0.424 # Table 2 omega2 F1 = 0.424 (logit scale, control stream LGF)
+    etalogitf_first_order ~ 0.424 # Table 2 omega2 F1 = 0.424 (logit scale, control stream LGF)
 
     # Residual error (Table 2): combined proportional + additive, by cohort
     propSd_Cc_hv <- 0.217; label("Proportional residual SD, healthy volunteers (fraction)") # Table 2 sigma proportional HV = 21.7%
@@ -177,7 +177,7 @@ Williams_2026_cabozantinib <- function() {
     tlag <- exp(ltlag)
     tlag2 <- exp(ltlag2)
     d2 <- exp(ld2)
-    ffo <- expit(logitffo + etalogitffo * DIS_HEALTHY)
+    f_first_order <- expit(logitf_first_order + etalogitf_first_order * DIS_HEALTHY)
 
     kel <- cl / vc
     k12 <- q / vc
@@ -187,10 +187,10 @@ Williams_2026_cabozantinib <- function() {
     d/dt(central) <- ka * depot - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
-    f(depot) <- ffo
+    f(depot) <- f_first_order
     alag(depot) <- tlag
     dur(depot) <- d1
-    f(central) <- 1 - ffo
+    f(central) <- 1 - f_first_order
     alag(central) <- tlag2
     dur(central) <- d2
 

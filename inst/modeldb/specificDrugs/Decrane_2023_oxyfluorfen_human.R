@@ -71,7 +71,8 @@ Decrane_2023_oxyfluorfen_human <- function() {
     "loss_srm",
     "f_vd_t4",
     "f_vd_t3",
-    "f_vd_tsh"
+    "f_vd_tsh",
+    "f_conversion_t4_t3"
   )
 
   compartmentData <- list(
@@ -219,7 +220,7 @@ Decrane_2023_oxyfluorfen_human <- function() {
     # the rat calibrated values. Those four are left un-fixed() to match the
     # rat file's encoding of the same numbers.
     # =====================================================================
-    fr_t4_t3           <- fixed(0.22)      ; label("Fraction of T4 that converts to T3 (unitless)")            # Table 5, fr (footnote 8: Silva and Matthews 1984)
+    f_conversion_t4_t3           <- fixed(0.22)      ; label("Fraction of T4 that converts to T3 (unitless)")            # Table 5, fr (footnote 8: Silva and Matthews 1984)
 
     # Thyroidal synthesis and interconversion. NB the human production rates
     # are ABSOLUTE (mg/h), not body-weight scaled as in the rat model.
@@ -436,22 +437,22 @@ Decrane_2023_oxyfluorfen_human <- function() {
     kin_tsh <- tsh_bl * vd_tsh * k_tsh
 
     d/dt(t4_thyroid) <- prod_t4 * inhib * stim -
-                        met_t4thy * t4_thyroid * fr_t4_t3 -
+                        met_t4thy * t4_thyroid * f_conversion_t4_t3 -
                         f_t4srm * t4_thyroid
 
     d/dt(t3_thyroid) <- prod_t3 * inhib +
-                        met_t4thy * t4_thyroid * fr_t4_t3 -
+                        met_t4thy * t4_thyroid * f_conversion_t4_t3 -
                         met_t3thy * t3_thyroid -
                         f_t3srm * t3_thyroid
 
     d/dt(tsh_serum) <- kin_tsh * feed1 - k_tsh * feed2 * tsh_serum
 
     d/dt(t4_serum) <- f_t4srm * t4_thyroid -
-                      met_t4srm * t4_serum * fr_t4_t3 -
+                      met_t4srm * t4_serum * f_conversion_t4_t3 -
                       loss_srm * t4_serum
 
     d/dt(t3_serum) <- f_t3srm * t3_thyroid +
-                      met_t4srm * t4_serum * fr_t4_t3 -
+                      met_t4srm * t4_serum * f_conversion_t4_t3 -
                       met_t3srm * t3_serum
 
     # -------------------------------------------------------------------

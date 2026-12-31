@@ -116,7 +116,7 @@ Tan_2025_pazopanib_tumor_sts <- function() {
   )
 
   ini({
-    lp <- log(0.0086); label("Exponential tumor growth rate KG (1/day)") # Table 4 STS row 'Growth rate KG (day-1)' 0.0086 (RSE 22%); control stream THETA(1)
+    lkgrow <- log(0.0086); label("Exponential tumor growth rate KG (1/day)") # Table 4 STS row 'Growth rate KG (day-1)' 0.0086 (RSE 22%); control stream THETA(1)
     lkkill <- log(0.008); label("First-order tumor decay rate KD in the primary-sensitive class (1/day)") # Table 4 STS row 'Decay rate KD (day-1)' 0.008 (RSE 24%); control stream THETA(3)
     lkdecay_drug_effect <- log(0.0003); label("Acquired resistance rate lambda, the exponential decline of KD over time (1/day)") # Table 4 STS row 'Acquired resistant rate (day-1)' 0.0003 (RSE 59%); control stream THETA(6)
 
@@ -129,13 +129,13 @@ Tan_2025_pazopanib_tumor_sts <- function() {
     addSd <- 8.1; label("Additive residual error (mm)") # Table 4 STS row 'Additive error (mm)' 8.1 (RSE 71%); control stream THETA(5)
   })
   model({
-    p <- exp(lp)
+    kgrow <- exp(lkgrow)
     # Primary-resistant class: KD = THETA(2) = 0 FIX (control stream $PK, MIXNUM = 2).
     kkill <- exp(lkkill + etalkkill) * (1 - MIX_PRIM_RESIST)
     kdecay_drug_effect <- exp(lkdecay_drug_effect)
 
     # Figure 2 Eq. 7 (sensitive) and Eq. 8 (resistant, kkill = 0).
-    d/dt(tumor_size) <- p * tumor_size - kkill * exp(-kdecay_drug_effect * t) * tumor_size
+    d/dt(tumor_size) <- kgrow * tumor_size - kkill * exp(-kdecay_drug_effect * t) * tumor_size
     tumor_size(0) <- TUM_SLD
 
     # Control stream W = SQRT(THETA(4)**2 * IPRED**2 + THETA(5)**2): combined2.

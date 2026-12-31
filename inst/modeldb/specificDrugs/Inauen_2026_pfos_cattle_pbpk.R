@@ -164,7 +164,7 @@ Inauen_2026_pfos_cattle_pbpk <- function() {
     # through rxSolve(params = ...).
     bwmax       <- fixed(714)    ; label("Richards asymptotic (adult) body weight A (kg)")          # Table 1 cattle A = 714 (Inauen et al. 2025)
     bw0      <- fixed(38)     ; label("Richards birth weight W0 (kg)")                           # Table 1 cattle W0 = 38 (Inauen et al. 2025)
-    ku      <- fixed(0.0014) ; label("Richards slope at inflection kU (1/day)")                 # Table 1 cattle kU = 0.0014 (Inauen et al. 2025)
+    kgrow_max_relative      <- fixed(0.0014) ; label("Richards slope at inflection kU (1/day)")                 # Table 1 cattle kU = 0.0014 (Inauen et al. 2025)
     dshape       <- fixed(0.67)   ; label("Richards shape parameter d (unitless)")                   # Table 1 cattle d = 0.67 (Inauen et al. 2025)
     age_study_start       <- fixed(320.30) ; label("Animal age at study start t0 (day)")                      # root of Growth(t0) = 329 kg (Lupton et al. 2014 study start; Table S5 estimated age 320 d)
   })
@@ -187,7 +187,7 @@ Inauen_2026_pfos_cattle_pbpk <- function() {
     # quantities as fixed fractions of this time-varying body weight.
     tday <- age_study_start + time / 24
     bw <- bwmax * (1 + ((bw0 / bwmax)^(1 - dshape) - 1) *
-      exp(-ku * tday / dshape^(dshape / (1 - dshape))))^(1 / (1 - dshape))
+      exp(-kgrow_max_relative * tday / dshape^(dshape / (1 - dshape))))^(1 / (1 - dshape))
 
     # Volumes (L) and flows (L/h) scaled to the current body weight.
     vblood   <- fvol_blood * bw

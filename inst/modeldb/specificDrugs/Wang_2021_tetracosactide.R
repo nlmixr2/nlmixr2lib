@@ -106,7 +106,7 @@ Wang_2021_tetracosactide <- function() {
     label("Duration of the zero-order absorption into central (h)") # Table S1 '0-order: Dur (h)' 0.2 (RSE 0.3%)
     # The paper estimates F0, the zero-order fraction; the canonical logitffo
     # is the complementary first-order fraction, logit(1 - F0) = -logit(F0).
-    logitffo <- qlogis(1 - 0.3)
+    logitf_first_order <- qlogis(1 - 0.3)
     label("Logit of the first-order (lagged) fraction of the dose, 1 - F0 (unitless)") # Table S1 'F0' 0.3 (RSE 4%)
 
     cov_wt_cl <- fixed(0.75)
@@ -121,7 +121,7 @@ Wang_2021_tetracosactide <- function() {
     etalka ~ log(1 + 0.22^2) # Table S1 BSV Ka 22% (shrinkage 23%)
     # The paper's eta sits on logit(F0); on logitffo = -logit(F0) it has the
     # same variance with opposite sign.
-    etalogitffo ~ log(1 + 0.24^2) # Table S1 BSV F0 24% (shrinkage 26%), 'BSV on the logit for F0'
+    etalogitf_first_order ~ log(1 + 0.24^2) # Table S1 BSV F0 24% (shrinkage 26%), 'BSV on the logit for F0'
     etaiov_cl_1 ~ log(1 + 0.27^2) # Table S1 IOV CL 27% (shrinkage day 1 15%)
     etaiov_cl_2 ~ fixed(log(1 + 0.27^2)) # same IOV variance on the day-5 occasion (shrinkage 22%)
 
@@ -164,7 +164,7 @@ Wang_2021_tetracosactide <- function() {
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag)
     d1 <- exp(ld1)
-    ffo <- expit(logitffo + etalogitffo)
+    f_first_order <- expit(logitf_first_order + etalogitf_first_order)
 
     kel <- cl / vc
     k12 <- q / vc
@@ -176,9 +176,9 @@ Wang_2021_tetracosactide <- function() {
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
-    f(depot) <- ffo
+    f(depot) <- f_first_order
     alag(depot) <- tlag
-    f(central) <- 1 - ffo
+    f(central) <- 1 - f_first_order
     dur(central) <- d1
 
     # mg/L -> pg/mL: x 1e9 pg/mg / 1e3 mL/L

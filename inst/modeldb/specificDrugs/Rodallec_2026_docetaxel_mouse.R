@@ -96,7 +96,7 @@ Rodallec_2026_docetaxel_mouse <- function() {
 
     # Reduced-Gompertz + Simeoni-resistance PD (Rodallec 2026 Table S3,
     # free drugs). Structural parameters lognormal (Eq. 6).
-    lp <- log(0.0705); label("Reduced-Gompertz growth rate beta (1/day)") # Table S3 free drugs: beta = 0.0705 (RSE 5.37%)
+    lkgrow <- log(0.0705); label("Reduced-Gompertz growth rate beta (1/day)") # Table S3 free drugs: beta = 0.0705 (RSE 5.37%)
     ldrug_slope <- log(0.196); label("Linear drug potency e0 on plasma docetaxel amount (1/(day*mg/kg))") # Table S3 free drugs: e0 = 0.196 (RSE 0.726%), no random effect
     lkdecay_drug_effect <- log(1 / 4.71); label("Resistance decay rate 1/lambda of the drug effect (1/day)") # Table S3 free drugs: lambda = 4.71 day (RSE 61%); res = 1 / lambda
     gomp_ceiling <- fixed(10.4); label("Reduced-Gompertz ceiling k = log(K/Vinj) (unitless)") # Results: k = log(2600/0.08) ~ 10.4, fixed
@@ -106,7 +106,7 @@ Rodallec_2026_docetaxel_mouse <- function() {
 
     # Between-animal variability: Monolix omega is the random-effect SD, so
     # the nlmixr2 variance is its square.
-    etalp ~ 0.0229^2 # Table S3 free drugs: omega beta = 0.0229 (SD)
+    etalkgrow ~ 0.0229^2 # Table S3 free drugs: omega beta = 0.0229 (SD)
     etalkdecay_drug_effect ~ 0.0009^2 # Table S3 free drugs: omega lambda = 0.0009 (SD); same variance on 1/lambda
     etaldamage_transit ~ fixed(0.141^2) # Results: omega k1 = 0.141 (SD), from ref [26]
 
@@ -114,7 +114,7 @@ Rodallec_2026_docetaxel_mouse <- function() {
   })
   model({
     kel <- exp(lkel)
-    p <- exp(lp + etalp)
+    kgrow <- exp(lkgrow + etalkgrow)
     drugSlope <- exp(ldrug_slope)
     kdecay_drug_effect <- exp(lkdecay_drug_effect + etalkdecay_drug_effect)
     rbase_cycling_cells <- exp(lrbase_cycling_cells)
@@ -132,7 +132,7 @@ Rodallec_2026_docetaxel_mouse <- function() {
     drugEffect <- drugSlope * exp(-kdecay_drug_effect * (t - t0adm) * (t > t0adm)) * central * cycling_cells
     tumor_vol <- cycling_cells + damaged_cells1 + damaged_cells2 + damaged_cells3
     cycling_cells(0) <- rbase_cycling_cells
-    d/dt(cycling_cells) <- p * (gomp_ceiling - log(cycling_cells / rbase_cycling_cells)) * cycling_cells - drugEffect
+    d/dt(cycling_cells) <- kgrow * (gomp_ceiling - log(cycling_cells / rbase_cycling_cells)) * cycling_cells - drugEffect
     d/dt(damaged_cells1) <- drugEffect - damageTransit * damaged_cells1
     d/dt(damaged_cells2) <- damageTransit * (damaged_cells1 - damaged_cells2)
     d/dt(damaged_cells3) <- damageTransit * (damaged_cells2 - damaged_cells3)

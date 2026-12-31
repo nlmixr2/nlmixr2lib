@@ -77,7 +77,7 @@ VasquezBahena_2009_lumiracoxib_rat <- function() {
     # (p. 183, "Experiment I and II" columns, fit to pooled latency-time data).
     # ------------------------------------------------------------------
     # Constant COX-2 synthesis rate for the saline-only group (Table 3 footnote a).
-    lks_cox2_saline <- log(0.21) ; label("Constant COX-2 synthesis rate in saline-injected rats; COX-2/h (not stated)")  # Table 3 footnote a: ks_COX-2 (saline) = 0.21 (RSE 38%)
+    lksyn_cox2_saline <- log(0.21) ; label("Constant COX-2 synthesis rate in saline-injected rats; COX-2/h (not stated)")  # Table 3 footnote a: ks_COX-2 (saline) = 0.21 (RSE 38%)
 
     # Gamma-function carrageenan-induced COX-2 synthesis: ks(t) = A * t^alpha * exp(-beta * t).
     la_cox2     <- log(1.42) ; label("Gamma-function amplitude A for carrageenan-induced COX-2 synthesis; COX-2/h^(1+alpha) (not stated)") # Table 3: A = 1.42 (RSE 15%)
@@ -133,7 +133,7 @@ VasquezBahena_2009_lumiracoxib_rat <- function() {
     # ------------------------------------------------------------------
     # Individual PD parameters
     # ------------------------------------------------------------------
-    ks_cox2_saline <- exp(lks_cox2_saline)
+    ksyn_cox2_saline <- exp(lksyn_cox2_saline)
     a_cox2         <- exp(la_cox2)
     pow_time_ks_cox2     <- exp(lpow_time_ks_cox2)
     kdecay_ks_cox2      <- exp(lkdecay_ks_cox2)
@@ -147,7 +147,7 @@ VasquezBahena_2009_lumiracoxib_rat <- function() {
     # paper's assumption that COX-2 expression is below detection prior
     # to the inflammatory stimulus (Methods, COX-2 model, paragraph 2).
     ks_cox2_gamma <- a_cox2 * t^pow_time_ks_cox2 * exp(-kdecay_ks_cox2 * t)
-    ks_cox2       <- (1 - CARRAGEENAN) * ks_cox2_saline + CARRAGEENAN * ks_cox2_gamma
+    ks_cox2       <- (1 - CARRAGEENAN) * ksyn_cox2_saline + CARRAGEENAN * ks_cox2_gamma
 
     # ------------------------------------------------------------------
     # ODE system

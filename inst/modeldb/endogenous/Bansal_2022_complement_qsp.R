@@ -1830,19 +1830,19 @@ Bansal_2022_complement_qsp <- function() {
     kd_C3bBbC3b_fluid <- fixed(0.000240625); label("kd_C3bBbC3b_fluid [Degradation rate] (1/min)")  # Supplement 1 Parameters; MAT P0(100) kd_C3bBbC3b_fluid
     kd_FP_fluid <- fixed(0.000156666666667); label("kd_FP_fluid [Degradation rate] (1/min)")  # Supplement 1 Parameters; MAT P0(101) kd_FP_fluid; ref [30]
     kd_iC3biC3b_fluid <- fixed(0.00770163533955); label("kd_iC3biC3b_fluid [Degradation rate] (1/min)")  # Supplement 1 Parameters; MAT P0(102) kd_iC3biC3b_fluid; ref [40]
-    ks_C3_fluid <- fixed(0.00251307692308); label("ks_C3_fluid [Synthesis rate] (umol/(L*min))")  # Supplement 1 Parameters; MAT P0(103) ks_C3_fluid
-    ks_C5_fluid <- fixed(0.00013158); label("ks_C5_fluid [Synthesis rate] (umol/(L*min))")  # Supplement 1 Parameters; MAT P0(104) ks_C5_fluid
-    ks_C6_fluid <- fixed(0.01056); label("ks_C6_fluid [Synthesis rate] (umol/(L*min))")  # Supplement 1 Parameters; MAT P0(105) ks_C6_fluid
-    ks_C7_fluid <- fixed(0.00011590154); label("ks_C7_fluid [Synthesis rate] (umol/(L*min))")  # Supplement 1 Parameters; MAT P0(106) ks_C7_fluid
-    ks_C8_fluid <- fixed(8.3262655e-05); label("ks_C8_fluid [Synthesis rate] (umol/(L*min))")  # Supplement 1 Parameters; MAT P0(107) ks_C8_fluid
-    ks_C9_fluid <- fixed(0.000203345070423); label("ks_C9_fluid [Synthesis rate] (umol/(L*min))")  # Supplement 1 Parameters; MAT P0(108) ks_C9_fluid
-    ks_FB_fluid <- fixed(0.000756); label("ks_FB_fluid [Synthesis rate] (umol/(L*min))")  # Supplement 1 Parameters; MAT P0(109) ks_FB_fluid
-    ks_FD_fluid <- fixed(0.000777777777778); label("ks_FD_fluid [Synthesis rate] (umol/(L*min))")  # Supplement 1 Parameters; MAT P0(110) ks_FD_fluid
-    ks_FH_fluid <- fixed(0.000258737); label("ks_FH_fluid [Synthesis rate] (umol/(L*min))")  # Supplement 1 Parameters; MAT P0(111) ks_FH_fluid
-    ks_FI_fluid <- fixed(9.91666666667e-05); label("ks_FI_fluid [Synthesis rate] (umol/(L*min))")  # Supplement 1 Parameters; MAT P0(112) ks_FI_fluid
-    ks_FP_fluid <- fixed(8.62166666667e-05); label("ks_FP_fluid [Synthesis rate] (umol/(L*min))")  # Supplement 1 Parameters; MAT P0(113) ks_FP_fluid
-    ks_Vn_fluid <- fixed(0.0016328125); label("ks_Vn_fluid [Synthesis rate] (umol/(L*min))")  # Supplement 1 Parameters; MAT P0(114) ks_Vn_fluid
-    ks_Cn_fluid <- fixed(0.00090234375); label("ks_Cn_fluid [Synthesis rate] (umol/(L*min))")  # Supplement 1 Parameters; MAT P0(115) ks_Cn_fluid
+    ksyn_C3_fluid <- fixed(0.00251307692308); label("ks_C3_fluid [Synthesis rate] (umol/(L*min))")  # Supplement 1 Parameters; MAT P0(103) ks_C3_fluid
+    ksyn_C5_fluid <- fixed(0.00013158); label("ks_C5_fluid [Synthesis rate] (umol/(L*min))")  # Supplement 1 Parameters; MAT P0(104) ks_C5_fluid
+    ksyn_C6_fluid <- fixed(0.01056); label("ks_C6_fluid [Synthesis rate] (umol/(L*min))")  # Supplement 1 Parameters; MAT P0(105) ks_C6_fluid
+    ksyn_C7_fluid <- fixed(0.00011590154); label("ks_C7_fluid [Synthesis rate] (umol/(L*min))")  # Supplement 1 Parameters; MAT P0(106) ks_C7_fluid
+    ksyn_C8_fluid <- fixed(8.3262655e-05); label("ks_C8_fluid [Synthesis rate] (umol/(L*min))")  # Supplement 1 Parameters; MAT P0(107) ks_C8_fluid
+    ksyn_C9_fluid <- fixed(0.000203345070423); label("ks_C9_fluid [Synthesis rate] (umol/(L*min))")  # Supplement 1 Parameters; MAT P0(108) ks_C9_fluid
+    ksyn_FB_fluid <- fixed(0.000756); label("ks_FB_fluid [Synthesis rate] (umol/(L*min))")  # Supplement 1 Parameters; MAT P0(109) ks_FB_fluid
+    ksyn_FD_fluid <- fixed(0.000777777777778); label("ks_FD_fluid [Synthesis rate] (umol/(L*min))")  # Supplement 1 Parameters; MAT P0(110) ks_FD_fluid
+    ksyn_FH_fluid <- fixed(0.000258737); label("ks_FH_fluid [Synthesis rate] (umol/(L*min))")  # Supplement 1 Parameters; MAT P0(111) ks_FH_fluid
+    ksyn_FI_fluid <- fixed(9.91666666667e-05); label("ks_FI_fluid [Synthesis rate] (umol/(L*min))")  # Supplement 1 Parameters; MAT P0(112) ks_FI_fluid
+    ksyn_FP_fluid <- fixed(8.62166666667e-05); label("ks_FP_fluid [Synthesis rate] (umol/(L*min))")  # Supplement 1 Parameters; MAT P0(113) ks_FP_fluid
+    ksyn_Vn_fluid <- fixed(0.0016328125); label("ks_Vn_fluid [Synthesis rate] (umol/(L*min))")  # Supplement 1 Parameters; MAT P0(114) ks_Vn_fluid
+    ksyn_Cn_fluid <- fixed(0.00090234375); label("ks_Cn_fluid [Synthesis rate] (umol/(L*min))")  # Supplement 1 Parameters; MAT P0(115) ks_Cn_fluid
     Kf_ocs <- fixed(0.424); label("Kf_ocs [Alternative pathway] (1/min)")  # Supplement 1 Parameters; MAT P0(116) Kf_ocs; ref [6]* (Table 1)
     Kr_ocs <- fixed(0.212); label("Kr_ocs [Alternative pathway] (1/min)")  # Supplement 1 Parameters; MAT P0(117) Kr_ocs; ref [6]* (Table 1)
     Kf_ocf <- fixed(0.424); label("Kf_ocf [Alternative pathway] (1/min)")  # Supplement 1 Parameters; MAT P0(118) Kf_ocf; ref [6]* (Table 1)
@@ -2040,19 +2040,19 @@ Bansal_2022_complement_qsp <- function() {
     Flux_145 <- (kd_C3bBbC3b_fluid*fluid_C3bBbC3b)*V_fluid
     Flux_146 <- (kd_FP_fluid*fluid_FPn)*V_fluid
     Flux_147 <- (kd_iC3biC3b_fluid*fluid_iC3biC3b)*V_fluid
-    Flux_148 <- ks_C3_fluid*V_fluid
-    Flux_149 <- ks_C5_fluid*V_fluid
-    Flux_150 <- ks_C6_fluid*V_fluid
-    Flux_151 <- ks_C7_fluid*V_fluid
-    Flux_152 <- ks_C8_fluid*V_fluid
-    Flux_153 <- ks_C9_fluid*V_fluid
-    Flux_154 <- ks_FB_fluid*V_fluid
-    Flux_155 <- ks_FD_fluid*V_fluid
-    Flux_156 <- ks_FH_fluid*V_fluid
-    Flux_157 <- ks_FI_fluid*V_fluid
-    Flux_158 <- ks_FP_fluid*V_fluid
-    Flux_159 <- ks_Vn_fluid*V_fluid
-    Flux_160 <- ks_Cn_fluid*V_fluid
+    Flux_148 <- ksyn_C3_fluid*V_fluid
+    Flux_149 <- ksyn_C5_fluid*V_fluid
+    Flux_150 <- ksyn_C6_fluid*V_fluid
+    Flux_151 <- ksyn_C7_fluid*V_fluid
+    Flux_152 <- ksyn_C8_fluid*V_fluid
+    Flux_153 <- ksyn_C9_fluid*V_fluid
+    Flux_154 <- ksyn_FB_fluid*V_fluid
+    Flux_155 <- ksyn_FD_fluid*V_fluid
+    Flux_156 <- ksyn_FH_fluid*V_fluid
+    Flux_157 <- ksyn_FI_fluid*V_fluid
+    Flux_158 <- ksyn_FP_fluid*V_fluid
+    Flux_159 <- ksyn_Vn_fluid*V_fluid
+    Flux_160 <- ksyn_Cn_fluid*V_fluid
     Flux_161 <- k_C3b_off_surface*surface_iC3b*V_fluid
     Flux_162 <- k_C3b_off_surface*surface_iC3biC3b*V_fluid
     Flux_163 <- k_C3b_off_surface*surface_C3bH*V_fluid

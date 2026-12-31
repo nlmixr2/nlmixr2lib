@@ -56,7 +56,7 @@ Straube_2025_caplacizumab_2cmt <- function() {
     lq     <- log(0.871);          label("Intercompartmental clearance (L/day)")                   # Table S1, ALX-0081: Q = 0.871 L/day
 
     # Drug-target binding: koff and Kd fixed, kon = koff/Kd derived (Equation 7).
-    lk2    <- fixed(log(83.76));   label("Dissociation (off) rate constant of drug-target binding (1/day)")  # Table S1 footnote #: koff fixed at 83.76 1/day from Glassman and Muzykantov
+    lkoff    <- fixed(log(83.76));   label("Dissociation (off) rate constant of drug-target binding (1/day)")  # Table S1 footnote #: koff fixed at 83.76 1/day from Glassman and Muzykantov
     lkd    <- fixed(log(0.0036));  label("Equilibrium dissociation constant; Kd = koff/kon (nM)")     # Table S1 footnote #: Kd fixed at 0.0036 nM from Glassman and Muzykantov. Table S1 reports the derived kon = koff/Kd = 2.3e4 1/(nM*day)
 
     # Target turnover (Figure 1): ksyn = keR*Rb, baseline Rb = ksyn/keR.
@@ -71,14 +71,14 @@ Straube_2025_caplacizumab_2cmt <- function() {
     vp    <- exp(lvp)
     cl    <- exp(lcl)
     q     <- exp(lq)
-    k2    <- exp(lk2)
+    koff    <- exp(lkoff)
     kd    <- exp(lkd)
     rbase_target <- exp(lrbase_target)
     kdeg  <- exp(lkdeg)
     kint  <- exp(lkint)
 
     kel  <- cl / vc      # keD = CL/Vc
-    k1   <- k2 / kd      # kon = koff/Kd (Equation 7)
+    k1   <- koff / kd      # kon = koff/Kd (Equation 7)
     ksyn <- kdeg * rbase_target # ksyn = keR*Rb (Figure 1)
 
     # Two-compartment TMDD system, Straube 2025 Equations (S18)-(S19),
@@ -87,11 +87,11 @@ Straube_2025_caplacizumab_2cmt <- function() {
     # and peripheral1 within vp, so the distribution terms are q*(central/vc)
     # and q*(peripheral1/vp). Only free drug distributes: Equation (S18) gives
     # the periphery no target and no binding.
-    d/dt(central)     <- -k1 * central * target / vc + k2 * complex - kel * central +
+    d/dt(central)     <- -k1 * central * target / vc + koff * complex - kel * central +
                           q * (peripheral1 / vp - central / vc)
     d/dt(peripheral1) <-  q * (central / vc - peripheral1 / vp)
-    d/dt(target)      <- -k1 * central * target / vc + k2 * complex + ksyn * vc - kdeg * target
-    d/dt(complex)     <-  k1 * central * target / vc - k2 * complex - kint * complex
+    d/dt(target)      <- -k1 * central * target / vc + koff * complex + ksyn * vc - kdeg * target
+    d/dt(complex)     <-  k1 * central * target / vc - koff * complex - kint * complex
 
     # Equation (S19): the target starts at its drug-free steady state Rb.
     target(0) <- rbase_target * vc

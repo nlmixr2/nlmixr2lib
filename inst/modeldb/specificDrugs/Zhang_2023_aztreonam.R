@@ -165,7 +165,7 @@ Zhang_2023_aztreonam <- function() {
     # Section 2.4: plasma protein binding of aztreonam is 56%, so fu = 1 - 0.56.
     # Suppl. Materials script: res$free <- res$value*(1-0.56)
 
-    relf <- fixed(0.40); label("Epithelial lining fluid to TOTAL plasma concentration ratio (unitless)")
+    ratio_elf_plasma <- fixed(0.40); label("Epithelial lining fluid to TOTAL plasma concentration ratio (unitless)")
     # Section 3.4: a 40% penetration into the ELF was assumed for aztreonam.
     # Section 2.4 says 55%; 40% is the value that reproduces Table 5, and the
     # ratio is applied to TOTAL (not unbound) plasma concentration. See the
@@ -208,7 +208,7 @@ Zhang_2023_aztreonam <- function() {
     # because Section 2.4 assumed no mucin binding in the ELF.
     Cc     <- central / vc
     Cc_unbound <- Cc * fu
-    Celf   <- Cc * relf
+    Celf   <- Cc * ratio_elf_plasma
 
     Cc ~ prop(propSd)
   })

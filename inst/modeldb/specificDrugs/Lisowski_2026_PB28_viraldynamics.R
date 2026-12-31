@@ -144,7 +144,7 @@ Lisowski_2026_PB28_viraldynamics <- function() {
     label("Mean duration of the infectious phase tauI (h)") # Table 2 tauI = 4.50 (joint); 95% CI [1.12, 85.51]
     n_transit_eclipse <- fixed(4)
     label("Number of latent-phase compartments nL (unitless)") # Table 2 nL = 4 (joint; discrete, 95% CI [2, 48])
-    lp_virus <- log(3.09e5)
+    lprod_virus <- log(3.09e5)
     label("Virus production rate constant p (PFUe/(h*mL))") # Table 2 p = 3.09e5 (joint); 95% CI [0.38, 11.77]e5
     larea_kwash <- log(0.62)
     label("Washing rate constant omega0 (unitless)") # Table 2 omega0 = 0.62 (joint); 95% CI [0.41, 0.86]
@@ -169,7 +169,7 @@ Lisowski_2026_PB28_viraldynamics <- function() {
     kinfect <- exp(lkinfect)
     tauL <- exp(lmtt_eclipse)
     tauI <- exp(lmtt_infected)
-    p_virus <- exp(lp_virus)
+    prod_virus <- exp(lprod_virus)
     area_kwash <- exp(larea_kwash)
     ic50 <- exp(lic50)
 
@@ -194,7 +194,7 @@ Lisowski_2026_PB28_viraldynamics <- function() {
     d/dt(lat3) <- ktr * (lat2 - lat3)
     d/dt(lat4) <- ktr * (lat3 - lat4)
     d/dt(infected) <- ktr * lat4 - infected / tauI
-    d/dt(virus) <- (1 - eff) * p_virus * infected - wash * virus
+    d/dt(virus) <- (1 - eff) * prod_virus * infected - wash * virus
 
     # Susceptible cells start at proportion 1; the latent/infected states
     # start at 0 (rxode2 default) and virus starts from the inoculum bolus.

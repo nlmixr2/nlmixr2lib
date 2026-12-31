@@ -40,12 +40,12 @@ Final parameter values come from the authors' Zenodo deposit (doi:10.5281/zenodo
 | `kdeg_mrna` (mRNA degradation, 1/h) | 0.8096 (=> ln(2)/0.8096 = 0.857 h half-life) | results_ribo.mat M_delta1 (log10 = -0.0917). Paper Table S2 reports 0.8 h. |
 | `kdeg_egfp` (gamma_eGFP, 1/h)        | 0.03031 (=> 22.87 h half-life)              | results_ribo.mat M_pbeta (log10 = -1.5184). Paper Table S2 reports 22.8 h. |
 | `kdeg_d2egfp` (gamma_d2eGFP, 1/h)    | 0.1055 (=> 6.57 h half-life)                | results_ribo.mat M_pbetad2 (log10 = -0.9769). Paper Table S2 reports 6.6 h. |
-| `k2_m0_scale`                         | 6.198e8                                     | results_ribo.mat M_k2_m0_scale (log10 = 8.7923). Combined identifiable parameter `k2 * m0 * scale`; not separately reported in the paper. |
+| `ktranslation_m0_scale`                         | 6.198e8                                     | results_ribo.mat M_k2_m0_scale (log10 = 8.7923). Combined identifiable parameter `k2 * m0 * scale`; not separately reported in the paper. |
 | `tlag_mrna` (transfection-onset, h)         | 0.873                                       | results_ribo.mat M_t0 (log10 = -0.0590). Matches the paper's 1-h lipoplex-incubation washout. |
 | `offset` (fluorescence background, a.u.) | 8.149                                   | results_ribo.mat M_offset (log10 = 0.9111). |
-| `k1_m0` (1/h x m0)                   | 2010                                        | results_ribo.mat M_k1_m0 (log10 = 3.3032). Combined identifiable parameter `k1 * m0`. |
+| `kon_ribosome_m0` (1/h x m0)                   | 2010                                        | results_ribo.mat M_k1_m0 (log10 = 3.3032). Combined identifiable parameter `k1 * m0`. |
 | `fracr0_m0` (R0/m0 ratio)             | 6.235e-7                                    | results_ribo.mat M_frac_R0_m0 (log10 = -6.2052). Free-ribosome / m0 ratio. |
-| `k2` (ribosome catalytic rate, 1/h)  | 0.586                                       | results_ribo.mat M_k2 (log10 = -0.2323). |
+| `ktranslation` (ribosome catalytic rate, 1/h)  | 0.586                                       | results_ribo.mat M_k2 (log10 = -0.2323). |
 | `D[kdeg_mrna]` (variance log10)      | 0.1549 (=> Var[ln] = 0.821)                 | results_ribo.mat C_delta1 = -1.8647 -> exp(-1.8647). |
 | `D[kdeg_egfp]` (variance log10)        | 0.2127 (=> Var[ln] = 1.128)                 | results_ribo.mat C_pbeta = -1.5480. |
 | `D[kdeg_d2egfp]` (variance log10)     | 0.06133 (=> Var[ln] = 0.325)                | results_ribo.mat C_pbetad2 = -2.7914. |

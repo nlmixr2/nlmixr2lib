@@ -87,7 +87,7 @@ str(mod_fun()$population)
 | `fu_col`, `fu_mero` | 0.34, 0.98 | Methods, PD predictions |
 | Growth and kill model | Eq. 1-6 | Methods, Drug interaction model; Data S1 `run173.mod` / `run174.mod` `$DES` |
 | MIC scaling of EC50 | Eq. 8 | Methods, PD predictions |
-| `inoc` | 1e6 CFU/mL | Methods, PD predictions |
+| `inoculum` | 1e6 CFU/mL | Methods, PD predictions |
 | `log10_cfumax` | 8.76 log10 CFU/mL (per isolate) | Table 1 (median in vivo fitness); Methods |
 | AB1845: `kg`, `emax_col`, `ec50_col`, `hill_col`, `fada`, `kada`, `emax_mero`, `ec50_mero`, `hill_mero` | 1.01, 0.998, 0.374, 1.05, 3.60, 0.156, 0.947, 14.8, 0.773 | Data S1 `run173.mod` `$PK` and `logistic_regression.R` |
 | AB2092: same parameters | 0.640, 4.66, 0.730, 1.55, 9.54, 0.444, 0.095, 13.5, 7.30 | Data S1 `run174.mod` `$PK` and `logistic_regression.R` |

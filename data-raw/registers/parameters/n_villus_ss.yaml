@@ -8,5 +8,10 @@ name_notes:
 example_models:
 - Gall_2023_doxorubicin_human.R
 - Pin_2026_abemaciclib_human.R
+former_names:
+- name: vss
+  now: n_villus_ss
+  models: 4
+  step: short-stems
 gloss: canonical parameters shared by the Gall 2023 and Pin 2026 models
 section: Parameters shared within one model lineage

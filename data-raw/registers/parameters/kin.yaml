@@ -122,5 +122,9 @@ former_names:
   now: kin_rbc
   models: 1
   step: short-names
+- name: lkin
+  now: lkin_tissue
+  models: 2
+  step: short-stems
 gloss: canonical indirect-response production rate
 section: Paper-named mechanistic parameters

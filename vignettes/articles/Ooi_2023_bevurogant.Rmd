@@ -83,7 +83,7 @@ str(mod_pd()$population)
 | `ltlag` | 0.167 h (fixed) | Table 2 't lagmain' |
 | `ld1`, `cov_fed_d1`, `cov_dose_d1` | 0.538 h, 3.52, -0.591 | Table 2; dose power on fed doses only, Appendix S1 `TVD1` |
 | `lka`, `cov_fed_ka`, `cov_icf_ka`, `cov_study0032_ka` | 0.203 /h, 1.25, 0.391, 0.575 | Table 2; Appendix S1 `KAFORM`, `KASTUD` |
-| `logitffo`, `cov_study0033_ffo` | 1 - 0.218, +0.850 | Table 2 'F slow' 0.218 and its study 1407-0033 shift -0.850, written for the complement |
+| `logitf_first_order`, `cov_study0033_f_first_order` | 1 - 0.218, +0.850 | Table 2 'F slow' 0.218 and its study 1407-0033 shift -0.850, written for the complement |
 | `ltlag2`, `ld2` | 11.5 h, 17.9 h | Table 2 't lagslow', 'D 0slow' |
 | IIV CL, Vc, ka, F, D1, Fslow | SD 0.417, 0.739, 0.285, 0.420, 0.760, 0.774 | Table 2; Appendix S1 `$OMEGA` |
 | `etaRUV` | SD 0.408 | Table 2; on the proportional residual only (Appendix S1 `IIVRUV`) |

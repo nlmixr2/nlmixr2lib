@@ -91,8 +91,8 @@ below collect every equation, parameter, and dimensional unit in one place.
 | `log10_viral_load_X = log10(max(V_X^I + V_X^NI, 1e-5))` | Observation equation | Methods, Eq. (6); S2 Text lines 50-51 |
 | `lkinfect_nasopharynx` (`beta_N`) | `log(1.2e-3)` mL/copies/day | Table 1 (RSE 12%); S3 Text Table B |
 | `lkinfect_trachea` (`beta_T`) | `log(1.8e-3)` mL/copies/day | Table 1 (RSE 42%); S3 Text Table C |
-| `lp_nasopharynx` (`p_N`) | `log(4.8e4)` copies/cell/day | Table 1 (RSE 40%); S3 Text Table B |
-| `lp_trachea` (`p_T`) | `log(2.2e4)` copies/cell/day | Table 1 (RSE 49%) |
+| `lprod_virus_nasopharynx` (`p_N`) | `log(4.8e4)` copies/cell/day | Table 1 (RSE 40%); S3 Text Table B |
+| `lprod_virus_trachea` (`p_T`) | `log(2.2e4)` copies/cell/day | Table 1 (RSE 49%) |
 | `lV0_nasopharynx` (`V_N,0`) | `log(1.7e6)` copies/mL | Table 1 (RSE 9%); S8 Text rebuttal |
 | `lV0_trachea` (`V_T,0`) | `log(8.0e7)` copies/mL | Table 1 (RSE 9%); S8 Text rebuttal |
 | `lkdeath_infected` (`kdeath_infected`) | `log(1.9)` 1/day | Table 1 (RSE 9%); S4 Text Table B |
@@ -197,8 +197,8 @@ derived_tbl <- tibble::tribble(
   "R0, trachea", "3.8 (CI95% 0.7-18)", sprintf("%.2f", sim_det$R0_trachea[1]), "unitless",
   "Burst size N, nasopharynx", "25,000 (CI95% 5,900-72,000)", sprintf("%.0f", sim_det$burst_size_nasopharynx[1]), "copies/cell",
   "Burst size N, trachea", "11,000 (CI95% 4,000-19,000)", sprintf("%.0f", sim_det$burst_size_trachea[1]), "copies/cell",
-  "p_N * T_N0", "9.5e8 (CI95% 2.0-17e8)", sprintf("%.2e", sim_det$p_nasopharynx[1] * 1.98e4), "copies/mL/day",
-  "p_T * T_T0", "3.9e8 (CI95% 1.2-17.7e8)", sprintf("%.2e", sim_det$p_trachea[1] * 1.88e4), "copies/mL/day",
+  "p_N * T_N0", "9.5e8 (CI95% 2.0-17e8)", sprintf("%.2e", sim_det$prod_virus_nasopharynx[1] * 1.98e4), "copies/mL/day",
+  "p_T * T_T0", "3.9e8 (CI95% 1.2-17.7e8)", sprintf("%.2e", sim_det$prod_virus_trachea[1] * 1.88e4), "copies/mL/day",
   "Infected-cell half-life (log(2)/delta)", "9 (CI95% 7-13)", sprintf("%.2f", log(2) / sim_det$kdeath_infected[1] * 24), "h",
   "Max cell mass-balance error (nasopharynx)", "0", sprintf("%.2e", mass_err_N), "relative",
   "Max cell mass-balance error (trachea)", "0", sprintf("%.2e", mass_err_T), "relative"

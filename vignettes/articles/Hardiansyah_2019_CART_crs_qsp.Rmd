@@ -433,20 +433,20 @@ eq7_printed <- rxode2::rxode2({
   fb <- b_pb / (b_pb + h)
   d/dt(b_pb) <- kgrow_cll * b_pb - kdeath_cll * b_pb - kkill_cll * carte_pb * b_pb
   d/dt(carte_pb) <- kgrow_carte * carte_pb * b_pb - dcarte * carte_pb -
-    kin * carte_pb + kout * carte_t -
+    kin_tissue * carte_pb + kout_tissue * carte_t -
     ae * carte_pb * (1 - fb) + k_cartm_carte * cartm_pb * fb
-  d/dt(carte_t) <- kin * carte_pb - kout * carte_t
+  d/dt(carte_t) <- kin_tissue * carte_pb - kout_tissue * carte_t
   # Eq. 7 exactly as printed in the supplement:
   d/dt(cartm_pb) <- rm_ * cartm_pb - dcartm * cartm_pb -
-    kin * cartm_pb + kout * cartm_t +
+    kin_tissue * cartm_pb + kout_tissue * cartm_t +
     ae * cartm_pb * (1 - fb) - k_cartm_carte * cartm_pb * fb
-  d/dt(cartm_t) <- kin * cartm_pb - kout * cartm_t
+  d/dt(cartm_t) <- kin_tissue * cartm_pb - kout_tissue * cartm_t
 })
 
 pars_printed <- c(
   kgrow_cll = 9.30e-3, kdeath_cll = 7.60e-3, kkill_cll = 0.19, kgrow_carte = 16.16, dcarte = 23.04,
   ae = 2.4e-2, k_cartm_carte = 1, rm_ = 5.09e-2, dcartm = 4.08e-1,
-  kin = 76.78, kout = 1.84, h = 1e5
+  kin_tissue = 76.78, kout_tissue = 1.84, h = 1e5
 )
 out_printed <- rxode2::rxSolve(
   eq7_printed, pars_printed, cart_events(doses[["UPN1"]]),

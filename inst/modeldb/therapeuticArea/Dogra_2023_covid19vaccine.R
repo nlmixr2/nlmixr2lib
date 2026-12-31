@@ -178,10 +178,10 @@ Dogra_2023_covid19vaccine <- function() {
     cl_ab      <- 0.0027;   label("Antibody first-order clearance rate; VCH -- IC calibration reports 0.254 (1/day)")                                                                # Dogra 2023 Table 1 Cl_Ab row VCH column (estimated); IC value 0.254 documented but VCH used here
 
     # ---- Immunity mediator (cytokine) parameters -------------------------------
-    p_ifn1     <- 4.2;      label("Production rate of type-I interferon per infected or vaccine-affected cell (pg/cell/day)")                                                        # Dogra 2023 Table 1 P_IFN1 row (estimated)
+    kprod_ifn1     <- 4.2;      label("Production rate of type-I interferon per infected or vaccine-affected cell (pg/cell/day)")                                                        # Dogra 2023 Table 1 P_IFN1 row (estimated)
     kdeg_cytokine  <- 1.71;     label("First-order degradation rate of cytokines IFN1, IFN2, IL-6 (1/day)")                                                                              # Dogra 2023 Table 1 delta_cyt row (estimated)
-    p_ifn2     <- 0.174;    label("Production rate of type-II interferon per effector CD4+ or CD8+ T-cell (pg/cell/day)")                                                            # Dogra 2023 Table 1 P_IFN2 row (estimated)
-    p_il6      <- 0.273;    label("Production rate of IL-6 per effector CD4+ / CD8+ T-cell or activated APC (pg/cell/day)")                                                          # Dogra 2023 Table 1 P_IL6 row (estimated)
+    kprod_ifn2     <- 0.174;    label("Production rate of type-II interferon per effector CD4+ or CD8+ T-cell (pg/cell/day)")                                                            # Dogra 2023 Table 1 P_IFN2 row (estimated)
+    kprod_il6      <- 0.273;    label("Production rate of IL-6 per effector CD4+ / CD8+ T-cell or activated APC (pg/cell/day)")                                                          # Dogra 2023 Table 1 P_IL6 row (estimated)
 
     # ---- Immune-status modulation factor (patient-specific parameter) ---------
     # Paper Table 1 patient-specific parameter f: dimensionless factor in [0,1]
@@ -241,9 +241,9 @@ Dogra_2023_covid19vaccine <- function() {
     d/dt(antibody)      <- kprod_antibody * plasma_cell - cl_ab * antibody
 
     # ---- Cytokines (Eq S12-S14) -----------------------------------------------
-    d/dt(ifn1) <- p_ifn1 * (infected_cell + depot_antigen) - kdeg_cytokine * ifn1
-    d/dt(ifn2) <- p_ifn2 * (cd4_effector + cd8_effector) - kdeg_cytokine * ifn2
-    d/dt(il6)  <- p_il6  * (cd4_effector + cd8_effector + apc_active) - kdeg_cytokine * il6
+    d/dt(ifn1) <- kprod_ifn1 * (infected_cell + depot_antigen) - kdeg_cytokine * ifn1
+    d/dt(ifn2) <- kprod_ifn2 * (cd4_effector + cd8_effector) - kdeg_cytokine * ifn2
+    d/dt(il6)  <- kprod_il6  * (cd4_effector + cd8_effector + apc_active) - kdeg_cytokine * il6
 
     # ---- SARS-CoV-2 infection subsystem (Eq S15-S17) --------------------------
     # For a pure vaccine simulation set healthy_cell(0) = infected_cell(0) =

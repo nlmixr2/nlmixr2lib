@@ -47,7 +47,7 @@ Inauen_2025_westGrowth_broilerMale <- function() {
     label("Mature (asymptotic adult) body weight A (kg)") # Table 3, row 'Broiler M / Westpool': A (kg) = 8.28 +/- 0.31
     bw0 <- 0.03
     label("Body weight at age 0 (birth or hatch weight) W0 (kg)") # Table 3, row 'Broiler M / Westpool': W0 (kg) = 0.03 +/- 0.1
-    lku <- log(0.0118)
+    lkgrow_max_relative <- log(0.0118)
     label("Maximal growth rate relative to A, kU (1/day)") # Table 3, row 'Broiler M / Westpool': kU (10^-3 day^-1) = 11.8 +/- 0.2
 
     # gnls varPower(): residual SD = sigma * |W(t)|^theta (Methods, Fitting; Additional file 1, Pooled model)
@@ -61,10 +61,10 @@ Inauen_2025_westGrowth_broilerMale <- function() {
     age <- time
 
     bwmax <- exp(lbwmax)
-    ku <- exp(lku)
+    kgrow_max_relative <- exp(lkgrow_max_relative)
 
     # Table 2, West curve, weight W(t)
-    bw <- bwmax * (1 + ((bw0 / bwmax)^(1 / 4) - 1) * exp(-64 / 27 * ku * age))^4
+    bw <- bwmax * (1 + ((bw0 / bwmax)^(1 / 4) - 1) * exp(-64 / 27 * kgrow_max_relative * age))^4
 
     bw ~ pow(propSd, powExp)
   })

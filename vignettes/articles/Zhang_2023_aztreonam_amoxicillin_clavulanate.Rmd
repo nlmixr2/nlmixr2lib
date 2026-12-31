@@ -91,7 +91,7 @@ Materials PDF.
 | Aztreonam `q` | 9.26 L/h | Section 2.4; Suppl. aztreonam equation |
 | Aztreonam IIV on `cl`, `vc`, `vp` | 0.241, 0.509, 0.277 (log SD) | Section 2.4 (24.1%, 50.9%, 27.7% CV); Suppl. `rnorm(sd = )` arguments |
 | Aztreonam `fu` | 0.44 | Section 2.4 ("plasma protein binding of aztreonam is 56%"); Suppl. `res$free <- res$value*(1-0.56)` |
-| Aztreonam `relf` | 0.40 | Section 3.4 ("A 40% penetration into the ELF was assumed"); see Errata for the conflict with Section 2.4 |
+| Aztreonam `ratio_elf_plasma` | 0.40 | Section 3.4 ("A 40% penetration into the ELF was assumed"); see Errata for the conflict with Section 2.4 |
 | Amoxicillin `cl` at CRCL 102 | 10.3 L/h, linear in CRCL | Section 2.4; Suppl. amoxicillin equation |
 | Amoxicillin `vc`, `vp`, `q` | 13.5 L, 14.1 L, 15.7 L/h | Section 2.4; Suppl. amoxicillin equation |
 | Amoxicillin IIV on `cl`, `vc` | 0.399, 0.387 (log SD) | Section 2.4 (39.9%, 38.7% CV); Suppl. amoxicillin equation |
@@ -100,7 +100,7 @@ Materials PDF.
 | Clavulanic acid `vc`, `vp`, `q` | 7.6 L, 11.6 L, 10.4 L/h | Section 2.4; Suppl. clavulanate equation |
 | Clavulanic acid IIV on `cl`, `vc` | 0.578, 0.347 (log SD) | Section 2.4 (57.8%, 34.7% CV); Suppl. clavulanate equation |
 | Clavulanic acid `fu` | 0.75 | Section 2.4 ("Clavulanate is approximately 25% protein bound"), so 1 - 0.25 |
-| Amoxicillin / clavulanate `relf` | 0.30 | Sections 2.4 and 3.4 |
+| Amoxicillin / clavulanate `ratio_elf_plasma` | 0.30 | Sections 2.4 and 3.4 |
 | Dosing regimens by renal category | see below | Table 1; Suppl. `add.dosing` calls |
 | Virtual population height and weight | see below | Suppl., "Detailed description of pharmacokinetic models" |
 | Combination MIC per isolate | see below | Table 2, ATM/AMC/CA column |

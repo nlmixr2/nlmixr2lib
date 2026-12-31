@@ -82,7 +82,7 @@ entry. Equations are from the article (Equations 1-6) and its Appendix
 | `lq_c_p1` (k21), `lq_p1_c` (k12), `lcl` (ketot) | per patient, L/min | Table 2 |
 | Constant oral input over the rising period | 100 mg | Methods, "Modeling the levodopa pharmacokinetics" |
 | Effect compartment `d effect/dt = k1e Cc - ke0 effect` | -- | Equations 3-4 divided by V3 |
-| `lk1e` (k31/V3) | 0.01 1/min, fixed | Table 3 footnote |
+| `lkin_effect` (k31/V3) | 0.01 1/min, fixed | Table 3 footnote |
 | `lke0` (ke3/V3) | per patient, 1/min | Table 3 |
 | `tdelay` (T), `Ce_delay = delay(effect, tdelay)` | 0 or 15 min | Table 3; Equation 5 |
 | `le0` (D0), `lrmax_dopaminergic_input` (Dmax), `lec50` (Dc50), `hill` (N) | per patient | Table 3; Equation 6 (as-run form, see below) |

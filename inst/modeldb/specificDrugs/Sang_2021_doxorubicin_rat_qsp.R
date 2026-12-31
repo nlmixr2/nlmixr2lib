@@ -156,7 +156,7 @@ Sang_2021_doxorubicin_rat_qsp <- function() {
     cov_mean_arterial_pressure_bl_fb <- fixed(-1.98); label("Power exponent of baseline MAP on the MAP feedback constant (unitless)") # Eq. 8 and Methods 'a fixed exponent of -1.98' (Snelder 2014)
 
     # Estimated QSP / PD parameters (Table S5)
-    lfb_lvesv <- log(1.43); label("Feedback of LVESV on LVEDV dissipation, FB_LVESV (1/mL)") # Table S5 FB_LVESV = 1.43 (RSE 12.4%)
+    lgain_feedback_lvesv <- log(1.43); label("Feedback of LVESV on LVEDV dissipation, FB_LVESV (1/mL)") # Table S5 FB_LVESV = 1.43 (RSE 12.4%)
     lktr <- log(0.021); label("Transit rate constant of the myocardial-compliance effect, kt (1/h)") # Table S5 kt = 0.021 (RSE 10.0%)
     lauc50_ep <- log(1390); label("Heart AUC at half-maximal bioenergy-production impairment, AUC50_EP (ug*h/mL)") # Table S5 AUC50_EP = 1390 (RSE 7.06%; unit printed as mg*h/mL)
     lauc50_mc <- log(1704); label("Heart AUC at half-maximal myocardial-compliance impairment, AUC50_MC (ug*h/mL)") # Table S5 AUC50_MC = 1704 (RSE 14.5%; unit printed as mg*h/mL)
@@ -188,7 +188,7 @@ Sang_2021_doxorubicin_rat_qsp <- function() {
     kout_tpr <- exp(lkout_tpr)
     kout_edv <- exp(lkout_edv)
     kout_sv <- exp(lkout_sv)
-    fb_lvesv <- exp(lfb_lvesv)
+    gain_feedback_lvesv <- exp(lgain_feedback_lvesv)
     ktr <- exp(lktr)
     auc50_ep <- exp(lauc50_ep)
     auc50_mc <- exp(lauc50_mc)
@@ -202,7 +202,7 @@ Sang_2021_doxorubicin_rat_qsp <- function() {
 
     # Zero-order production rates from the pre-dose steady state
     kin_sv <- kout_sv * sv_bl / (1 - fb_map * MEAN_ARTERIAL_PRESSURE_BL)
-    kin_edv <- kout_edv * (1 - fb_lvesv * LVESV_BL) * LVEDV_BL / (1 + fb_map * MEAN_ARTERIAL_PRESSURE_BL)
+    kin_edv <- kout_edv * (1 - gain_feedback_lvesv * LVESV_BL) * LVEDV_BL / (1 + fb_map * MEAN_ARTERIAL_PRESSURE_BL)
     kin_hr <- kout_hr * hr0 / (1 - fb_map * MEAN_ARTERIAL_PRESSURE_BL)
     kin_tpr <- kout_tpr * tpr_bl / (1 - fb_map * MEAN_ARTERIAL_PRESSURE_BL)
 
@@ -254,7 +254,7 @@ Sang_2021_doxorubicin_rat_qsp <- function() {
 
     # Turnover states (Eqs. 1, 4, 5, 6)
     d/dt(sv) <- (kin_sv * (1 - fb_map * MAP) * e_ep_sv * e_mc_sv - kout_sv * sv) * flag
-    d/dt(edv) <- (kin_edv * (1 + fbmap_clamped) * e_mc_edv - kout_edv * (1 - fb_lvesv * LVESV) * edv) * flag
+    d/dt(edv) <- (kin_edv * (1 + fbmap_clamped) * e_mc_edv - kout_edv * (1 - gain_feedback_lvesv * LVESV) * edv) * flag
     d/dt(hr) <- (kin_hr * (1 - fbmap_clamped) - kout_hr * hr) * flag
     d/dt(tpr) <- (kin_tpr * (1 - fbmap_clamped) - kout_tpr * tpr) * flag
 

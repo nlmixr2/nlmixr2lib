@@ -75,7 +75,6 @@ Kolodkin_2013_cortisol_qsp <- function() {
     "tatgene_grdex"
   )
   paper_specific_parameters <- c(
-    "koff_alb",
     "ktx_cyp",
     "ktl_cyp",
     "ktx_pxr",
@@ -89,8 +88,8 @@ Kolodkin_2013_cortisol_qsp <- function() {
     "ktx_gr_act",
     "ktx_tat_act",
     "cortisone",
-    "kf_cort_syn",
-    "kb_cort_syn",
+    "k_cortisone_cort",
+    "k_cort_cortisone",
     "vratio_blood"
   )
 
@@ -318,8 +317,8 @@ Kolodkin_2013_cortisol_qsp <- function() {
     #    value is used: it gives the free blood cortisol of about 15 nM that
     #    Supplementary Figure S3 quotes ('doubling free cortisol
     #    concentration from 15-30nM'). See vignette Errata.
-    kf_cort_syn <- fixed(0.016) ; label("Cortisol synthesis from cortisone (1/min)")  # Table S1/S5 v42 kf42 = 0.016 min-1 (fitted to give a realistic cortisol concentration)
-    kb_cort_syn <- fixed(0.016) ; label("Cortisol conversion back to cortisone (1/min)")  # Table S1/S5 v42 kb42 = 0.016 min-1
+    k_cortisone_cort <- fixed(0.016) ; label("Cortisol synthesis from cortisone (1/min)")  # Table S1/S5 v42 kf42 = 0.016 min-1 (fitted to give a realistic cortisol concentration)
+    k_cort_cortisone <- fixed(0.016) ; label("Cortisol conversion back to cortisone (1/min)")  # Table S1/S5 v42 kb42 = 0.016 min-1
     kin_cort <- fixed(1000) ; label("Free cortisol transport, blood to cell (1/min)")  # Table S1/S5 V_cortisolTransport kctf = 1000 min-1
     kout_cort <- fixed(1000) ; label("Free cortisol transport, cell to blood (1/min)")  # Table S1/S5 V_cortisolTransport kctb = 1000 min-1
     kdist_cort <- fixed(1000) ; label("Distribution of added cortisol into free blood cortisol (1/min)")  # Table S1/S5 V_cort_distribution k = 1000 min-1
@@ -391,7 +390,7 @@ Kolodkin_2013_cortisol_qsp <- function() {
     v39 <- kon_tatgene * tat_gene * gr_dex - koff_tatgene * tatgene_grdex
     v40 <- ktx_tat_act * tatgene_grdex
     v41 <- kin_dex * dex_out - kout_dex * dex
-    v42 <- kf_cort_syn * cortisone - kb_cort_syn * cort
+    v42 <- k_cortisone_cort * cortisone - k_cort_cortisone * cort
     v43 <- ktl_tat * tat_mrna
     v44 <- kdeg_tat * tat_prot
 

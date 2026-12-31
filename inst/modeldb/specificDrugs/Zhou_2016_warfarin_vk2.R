@@ -94,7 +94,7 @@ Zhou_2016_warfarin_vk2 <- function() {
     # Drug-free steady-state TT = ksyn / kd.
     # ===================================================================
     lksyn <- log(3.97);    label("Zero-order clotting-factor synthesis rate (%/h)")  # Zhou 2016 Table 2 (ks = 3.97 %/h, RSE 17.5%)
-    lkd   <- log(0.0611);  label("First-order clotting-factor degradation rate (1/h)")  # Zhou 2016 Table 2 (kd = 0.0611 1/h, RSE 9.90%)
+    lkdeg   <- log(0.0611);  label("First-order clotting-factor degradation rate (1/h)")  # Zhou 2016 Table 2 (kd = 0.0611 1/h, RSE 9.90%)
     lic50 <- log(0.604);   label("Warfarin 50% inhibitory concentration on synthesis (ug/mL)")  # Zhou 2016 Table 2 (IC50 = 0.604 ug/mL, RSE 24.5%)
     lemax <- log(0.324);   label("Vitamin K2 maximum stimulatory effect on synthesis (unitless)")  # Zhou 2016 Table 2 (Emax = 0.324, RSE 15.9%)
     lec50 <- log(5.30);    label("Vitamin K2 50% effective concentration on synthesis (ug/mL)")  # Zhou 2016 Table 2 (EC50 = 5.30 ug/mL, RSE 17.6%)
@@ -157,7 +157,7 @@ Zhou_2016_warfarin_vk2 <- function() {
     # Individual PD parameters.
     # -----------------------------------------------------------------
     ksyn  <- exp(lksyn + etalksyn)
-    kd    <- exp(lkd)
+    kdeg    <- exp(lkdeg)
     ic50  <- exp(lic50 + etalic50) * exp(cov_creat_ic50 * rf)
     emax  <- exp(lemax)
     ec50  <- exp(lec50)
@@ -187,12 +187,12 @@ Zhou_2016_warfarin_vk2 <- function() {
     inhibition  <- 1 - Cc / (Cc + ic50)
     stimulation <- emax * Cc_vk2 / (Cc_vk2 + ec50)
 
-    d/dt(effect) <- ksyn * (inhibition + stimulation) - kd * effect
+    d/dt(effect) <- ksyn * (inhibition + stimulation) - kdeg * effect
 
     # Drug-free steady-state baseline TT = ksyn / kd. The simulation
     # warms up on chronic warfarin maintenance dosing to reach the
     # treated steady state before any perioperative perturbation.
-    effect(0) <- ksyn / kd
+    effect(0) <- ksyn / kdeg
 
     # -----------------------------------------------------------------
     # Observation: thrombotest (TT, %). INR is recovered from TT in

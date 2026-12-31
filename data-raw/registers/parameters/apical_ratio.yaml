@@ -1,7 +1,6 @@
 names:
 - apical_ratio
 - lumen_ratio
-- sf_kp
 type: model-family-param
 role: Parameters of one mechanism that these papers reuse.
 name_notes:
@@ -9,7 +8,6 @@ name_notes:
     or surface-area scaling ratio.
   lumen_ratio: lumen-to-enterocyte relative to basolateral passive diffusion clearance
     or surface-area scaling ratio.
-  sf_kp: global scaling factor applied to tissue-to-blood partition coefficients.
 example_models:
 - Tsuchitani_2024_telmisartan_pbpk.R
 - Yoshikado_2025_grazoprevir_pbpk.R

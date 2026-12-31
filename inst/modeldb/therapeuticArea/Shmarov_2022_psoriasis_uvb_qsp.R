@@ -57,7 +57,8 @@ Shmarov_2022_psoriasis_uvb_qsp <- function() {
     "il2320",
     "tnf20",
     "sc2gf",
-    "ta2gf"
+    "ta2gf",
+    "pow_density_limit"
   )
 
   units <- list(
@@ -216,7 +217,7 @@ Shmarov_2022_psoriasis_uvb_qsp <- function() {
     sc2gf <- fixed(1); label("GF production rate constant by SC, arbitrary units per cell (1/(cells*day))") # Table 1 'sc2gf' = 1
     ta2gf <- fixed(1); label("GF production rate constant by TA, arbitrary units per cell (1/(cells*day))") # Table 1 'ta2gf' = 1
     kdeg_growth_factor <- fixed(36.5); label("GF degradation rate constant (1/day)") # Table 1 'gf20' = 36.5
-    p_growth <- fixed(2); label("Growth-limiting exponent on keratinocyte density (unitless)") # Table 1 'p' = 2; Section 2.1.3
+    pow_density_limit <- fixed(2); label("Growth-limiting exponent on keratinocyte density (unitless)") # Table 1 'p' = 2; Section 2.1.3
     # Patient-specific UVB sensitivity: estimated per patient by grid search,
     # not as a population parameter. Default is the cohort median.
     slope_apoptosis_uvb <- 0.24; label("UVB sensitivity, printed as J^-1 d^-1 (cm^2/(J*day))") # Section 3.3: 'median 0.24 and IQR range [0.16, 0.34]'
@@ -243,9 +244,9 @@ Shmarov_2022_psoriasis_uvb_qsp <- function() {
     apo_d <- abase * differentiating_cells
 
     # Eq. (1)/(3)
-    d/dt(stem_cells) <- kgrow_stem_cells * cytokine * stem_cells - k_density_limit_stem_cells * stem_cells^p_growth - apo_sc
-    d/dt(ta_cells) <- cytokine * (sc2ta * stem_cells + kgrow_ta_cells * ta_cells) - k_density_limit_ta_cells * ta_cells^p_growth - apo_ta
-    d/dt(differentiating_cells) <- kprod_differentiating_cells * cytokine * ta_cells - k_density_limit_differentiating_cells * differentiating_cells^p_growth -
+    d/dt(stem_cells) <- kgrow_stem_cells * cytokine * stem_cells - k_density_limit_stem_cells * stem_cells^pow_density_limit - apo_sc
+    d/dt(ta_cells) <- cytokine * (sc2ta * stem_cells + kgrow_ta_cells * ta_cells) - k_density_limit_ta_cells * ta_cells^pow_density_limit - apo_ta
+    d/dt(differentiating_cells) <- kprod_differentiating_cells * cytokine * ta_cells - k_density_limit_differentiating_cells * differentiating_cells^pow_density_limit -
       apo_d - ddesq * differentiating_cells
     d/dt(dendritic_cells) <- vmax_dendritic_activation * growth_factor^hill_dc / (kd_dendritic_activation + growth_factor^hill_dc) +
       dcact + STIM_DC_CELLSDAY - kdeath_dendritic_cells * dendritic_cells - apo_dc

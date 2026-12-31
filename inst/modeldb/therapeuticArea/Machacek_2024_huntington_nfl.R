@@ -33,7 +33,7 @@ Machacek_2024_huntington_nfl <- function() {
   # Two novel observation states with no canonical compartment name yet;
   # a second model of either quantity is the trigger to register it.
   paper_specific_compartments <- c("brain_vol", "nfl_csf")
-  paper_specific_parameters <- c("lcnfl_brain")
+  paper_specific_parameters <- c("lcnfl_brain", "lcoef_quadratic_brain_vol_hv", "lcoef_quadratic_brain_vol_patient")
 
   covariateData <- list(
     DIS_HUNTINGTON_PREMANIFEST = list(
@@ -81,10 +81,10 @@ Machacek_2024_huntington_nfl <- function() {
   ini({
     # Machacek 2024 Supplementary Table S1 (final estimates, Monolix 2023R1 SAEM).
     # Individual parameters are log-normal, phi_i = phi_pop * exp(eta_i) (Eq. S1).
-    lk0 <- log(1190); label("Intercept of the whole-brain-volume polynomial, k0 (mL)") # Table S1 k0 = 1190 mL (RSE 1.3%)
-    lk1 <- log(4.84); label("Linear coefficient of the brain-volume polynomial, k1 (mL/year)") # Table S1 k1 = 4.84 mL/yr (RSE 6%); Section 3.2
-    lk2_hv <- log(0.0902); label("Quadratic coefficient of the brain-volume polynomial in healthy controls, k2_HC (mL/year^2)") # Table S1 k2_HC = 0.0902 mL/yr/yr (RSE 6.8%); Section 3.2
-    lk2_patient <- log(0.125); label("Quadratic coefficient of the brain-volume polynomial in HD at CAG 42.5, k2_HD,Pop (mL/year^2)") # Table S1 k2_HD = 0.125 mL/yr/yr (RSE 2%); Eq. 6
+    lrbase_brain_vol <- log(1190); label("Intercept of the whole-brain-volume polynomial, k0 (mL)") # Table S1 k0 = 1190 mL (RSE 1.3%)
+    lslope_brain_vol <- log(4.84); label("Linear coefficient of the brain-volume polynomial, k1 (mL/year)") # Table S1 k1 = 4.84 mL/yr (RSE 6%); Section 3.2
+    lcoef_quadratic_brain_vol_hv <- log(0.0902); label("Quadratic coefficient of the brain-volume polynomial in healthy controls, k2_HC (mL/year^2)") # Table S1 k2_HC = 0.0902 mL/yr/yr (RSE 6.8%); Section 3.2
+    lcoef_quadratic_brain_vol_patient <- log(0.125); label("Quadratic coefficient of the brain-volume polynomial in HD at CAG 42.5, k2_HD,Pop (mL/year^2)") # Table S1 k2_HD = 0.125 mL/yr/yr (RSE 2%); Eq. 6
     cov_htt_cag_repeats_k2 <- 2.74; label("Power exponent of CAG repeat length on k2 in HD, betaCAG (unitless)") # Table S1 coeffCAG = 2.74 (RSE 23%); Eq. 6
     lcnfl_brain <- log(15.5); label("NfL concentration in brain tissue, cNfLBrain (ug/g)") # Table S1 cNfL_Brain = 15.5 ug/g (RSE 8.1%); Section 3.5
     lcl <- fixed(log(303)); label("NfL clearance from CSF (net CSF flow) in healthy controls, CLNfL (uL/min)") # Table S1 Cl_NfL = 303 uL/min fixed; Section 3.3 (Hett 2023 median)
@@ -92,10 +92,10 @@ Machacek_2024_huntington_nfl <- function() {
     cov_huntington_manifest_cl <- fixed(-1.03); label("Log-scale effect of manifest HD on CLNfL (unitless)") # Table S1 beta_Cl_NfL_GROUP_manifest = -1.03 fixed (303*exp(-1.03) = 108 uL/min)
 
     # Table S1 reports omega as standard deviations; variances = omega^2.
-    etalk0 ~ 0.00163216 # Table S1 omega_k0 = 0.0404 (SD); 0.0404^2
-    etalk1 ~ 0.00804609 # Table S1 omega_k1 = 0.0897 (SD); 0.0897^2
-    etalk2_hv ~ 0.00625681 # Table S1 omega_k2_HC = 0.0791 (SD); 0.0791^2
-    etalk2_patient ~ 0.00373321 # Table S1 omega_k2_HD = 0.0611 (SD); 0.0611^2
+    etalrbase_brain_vol ~ 0.00163216 # Table S1 omega_k0 = 0.0404 (SD); 0.0404^2
+    etalslope_brain_vol ~ 0.00804609 # Table S1 omega_k1 = 0.0897 (SD); 0.0897^2
+    etalcoef_quadratic_brain_vol_hv ~ 0.00625681 # Table S1 omega_k2_HC = 0.0791 (SD); 0.0791^2
+    etalcoef_quadratic_brain_vol_patient ~ 0.00373321 # Table S1 omega_k2_HD = 0.0611 (SD); 0.0611^2
     etalcl ~ 0.088209 # Table S1 omega_Cl_NfL = 0.297 (SD); 0.297^2
 
     # Residual error (Eq. S2): additive for brain volume, proportional for CSF NfL.
@@ -106,13 +106,13 @@ Machacek_2024_huntington_nfl <- function() {
     # Pooled HD indicator: k2_HD applies to premanifest and manifest HD alike.
     hd <- DIS_HUNTINGTON_PREMANIFEST + DIS_HUNTINGTON_MANIFEST
 
-    k0 <- exp(lk0 + etalk0)
-    k1 <- exp(lk1 + etalk1)
-    k2_hv <- exp(lk2_hv + etalk2_hv)
+    rbase_brain_vol <- exp(lrbase_brain_vol + etalrbase_brain_vol)
+    slope_brain_vol <- exp(lslope_brain_vol + etalslope_brain_vol)
+    coef_quadratic_brain_vol_hv <- exp(lcoef_quadratic_brain_vol_hv + etalcoef_quadratic_brain_vol_hv)
     # Eq. 6: k2_HD,i = k2_HD,Pop * (CAG_i / 42.5)^betaCAG
-    k2_patient <- exp(lk2_patient + etalk2_patient) *
+    coef_quadratic_brain_vol_patient <- exp(lcoef_quadratic_brain_vol_patient + etalcoef_quadratic_brain_vol_patient) *
       (HTT_CAG_REPEATS / 42.5)^cov_htt_cag_repeats_k2
-    k2 <- (1 - hd) * k2_hv + hd * k2_patient
+    k2 <- (1 - hd) * coef_quadratic_brain_vol_hv + hd * coef_quadratic_brain_vol_patient
 
     cnfl_brain <- exp(lcnfl_brain)
     # CLNfL in uL/min; categorical group effects per Eq. S4.
@@ -124,8 +124,8 @@ Machacek_2024_huntington_nfl <- function() {
     )
 
     # Model time is age (years). Eq. 4 and Eq. 5.
-    brain_vol <- k0 + k1 * t - k2 * t^2
-    ndr <- -k1 + 2 * k2 * t # neurodegeneration rate -dVBrain/dt (mL/yr)
+    brain_vol <- rbase_brain_vol + slope_brain_vol * t - k2 * t^2
+    ndr <- -slope_brain_vol + 2 * k2 * t # neurodegeneration rate -dVBrain/dt (mL/yr)
 
     # Eq. 3, quasi-steady-state CSF NfL. cNfLBrain is reported in ug/g at a
     # brain tissue density of 1.03 g/mL (Section 3.5; Berger 2017), so the

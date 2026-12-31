@@ -166,11 +166,11 @@ Bois_1996_benzene <- function() {
     lrkmbm <- log(2.8)
     label("First-order metabolic rate in bone marrow, Vmax,bm/Km,bm (1/min)") # Table 2 Kmbm scaling coefficient exp(mu) = 2.8
 
-    lkf <- log(0.014)
+    lkprod_metab_endogenous <- log(0.014)
     label("Endogenous phenolic-metabolite formation rate in liver (mg/min)") # Table 2 Kf exp(mu) = 0.014
     lkurine_metab <- log(0.0016)
     label("Metabolite excretion rate constant to urine (1/min)") # Table 2 Ke exp(mu) = 0.0016
-    lfu <- log(0.0025)
+    lq_urine <- log(0.0025)
     label("Urine formation rate (L/min)") # Table 2 Fu exp(mu) = 0.0025
     lf_urine_phenol <- log(0.78)
     label("Phenol fraction of excreted urinary metabolites (unitless)") # Table 2 fp exp(mu) = 0.78
@@ -197,9 +197,9 @@ Bois_1996_benzene <- function() {
     etalscvmaxbm ~ 0.118054 # Table 2 Vmaxbm exp(Sigma) = 1.41
     etalk_met_liver ~ 0.108441 # Table 2 Kml exp(Sigma) = 1.39
     etalrkmbm ~ 0.118054 # Table 2 Kmbm exp(Sigma) = 1.41
-    etalkf ~ 0.049793 # Table 2 Kf exp(Sigma) = 1.25
+    etalkprod_metab_endogenous ~ 0.049793 # Table 2 Kf exp(Sigma) = 1.25
     etalkurine_metab ~ 0.060940 # Table 2 Ke exp(Sigma) = 1.28
-    etalfu ~ 0.039542 # Table 2 Fu exp(Sigma) = 1.22
+    etalq_urine ~ 0.039542 # Table 2 Fu exp(Sigma) = 1.22
     etalf_urine_phenol ~ 0.017168 # Table 2 fp exp(Sigma) = 1.14
 
     # Inhalation exposure scenario (overridden per scenario in the
@@ -244,9 +244,9 @@ Bois_1996_benzene <- function() {
     scvmaxbm <- exp(lscvmaxbm + etalscvmaxbm)
     k_met_liver <- exp(lk_met_liver + etalk_met_liver)
     rkmbm <- exp(lrkmbm + etalrkmbm)
-    kf <- exp(lkf + etalkf)
+    kprod_metab_endogenous <- exp(lkprod_metab_endogenous + etalkprod_metab_endogenous)
     kurine_metab <- exp(lkurine_metab + etalkurine_metab)
-    fu <- exp(lfu + etalfu)
+    q_urine <- exp(lq_urine + etalq_urine)
     f_urine_phenol <- exp(lf_urine_phenol + etalf_urine_phenol)
 
     # ================================================================
@@ -316,11 +316,11 @@ Bois_1996_benzene <- function() {
     #    benzene metabolized and inhaled for the fraction-metabolized
     #    check. The pool starts at its endogenous steady state Kf/Ke.
     # ================================================================
-    d / dt(Amet) <- metabL * Vliv + metabBM * Vbm + kf - kurine_metab * Amet
+    d / dt(Amet) <- metabL * Vliv + metabBM * Vbm + kprod_metab_endogenous - kurine_metab * Amet
     d / dt(AmetL) <- metabL * Vliv
     d / dt(AmetBM) <- metabBM * Vbm
     d / dt(Ainh) <- Qalv * Cinh
-    Amet(0) <- kf / kurine_metab
+    Amet(0) <- kprod_metab_endogenous / kurine_metab
 
     # ================================================================
     # 6. Observations: venous blood benzene, exhaled (alveolar) air
@@ -329,7 +329,7 @@ Bois_1996_benzene <- function() {
     # ================================================================
     Cc <- Cven
     Cexh <- Cart / pc_blood_air
-    Cphu <- f_urine_phenol * kurine_metab * Amet / fu
+    Cphu <- f_urine_phenol * kurine_metab * Amet / q_urine
 
     Cc ~ lnorm(expSd)
     Cexh ~ lnorm(expSd_Cexh)

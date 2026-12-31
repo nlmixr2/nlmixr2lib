@@ -75,7 +75,7 @@ equations are equations 1-4 of Materials and Methods.
 
 ```{r source-trace}
 amp_tab <- tibble::tribble(
-  ~model, ~label, ~n_amp, ~zmic, ~hill, ~psimax_printed, ~psimax, ~psimin,
+  ~model, ~label, ~n_amp, ~mic_pharmacodynamic, ~hill, ~psimax_printed, ~psimax, ~psimin,
   "Yu_2016_apidaecin", "Api", 1L, 46.4, 4.82, 0.18, 0.18, -3.29,
   "Yu_2016_apidaecin_cecropinA", "ApiCec", 2L, 0.59, 3.97, 0.25, 0.25, -5.86,
   "Yu_2016_apidaecin_LL1729", "ApiLL", 2L, 13.73, 2.42, 0.25, 0.25, -7.29,
@@ -122,7 +122,7 @@ amp_tab <- tibble::tribble(
 amp_tab |>
   dplyr::rename(
     "Model" = model, "Table S2 row" = label, "AMPs" = n_amp,
-    "zMIC (xMIC)" = zmic, "kappa" = hill, "psimax (printed)" = psimax_printed,
+    "zMIC (xMIC)" = mic_pharmacodynamic, "kappa" = hill, "psimax (printed)" = psimax_printed,
     "psimax (used)" = psimax, "psimin" = psimin
   ) |>
   knitr::kable(caption = "Yu 2016 Table S2 (all 41 fits) and the packaged model each row maps to.")
@@ -139,12 +139,12 @@ stopifnot(all(amp_tab$model %in% nlmixr2lib::modeldb$name))
 # Read each packaged model's parameters back and confirm they equal Table S2.
 read_par <- function(nm) {
   th <- rxode2::rxode(readModelDb(nm))$theta
-  c(zmic = th[["zmic"]], hill = th[["hill"]], psimax = th[["psimax"]],
+  c(mic_pharmacodynamic = th[["mic_pharmacodynamic"]], hill = th[["hill"]], psimax = th[["psimax"]],
     psimin = th[["psimin"]], log10_cfu0 = th[["log10_cfu0"]])
 }
 pars <- t(vapply(amp_tab$model, read_par, numeric(5)))
 stopifnot(
-  all(abs(pars[, "zmic"] - amp_tab$zmic) < 1e-9),
+  all(abs(pars[, "mic_pharmacodynamic"] - amp_tab$mic_pharmacodynamic) < 1e-9),
   all(abs(pars[, "hill"] - amp_tab$hill) < 1e-9),
   all(abs(pars[, "psimax"] - amp_tab$psimax) < 1e-9),
   all(abs(pars[, "psimin"] - amp_tab$psimin) < 1e-9),
@@ -163,15 +163,15 @@ is the definition of `zMIC`); and at saturating concentration it tends to
 correctly.
 
 ```{r asymptotes-closedform}
-psi_fun <- function(a, zmic, hill, psimax, psimin) {
-  ratio <- (a / zmic)^hill
+psi_fun <- function(a, mic_pharmacodynamic, hill, psimax, psimin) {
+  ratio <- (a / mic_pharmacodynamic)^hill
   psimax - (psimax - psimin) * ratio / (ratio - psimin / psimax)
 }
 shape <- amp_tab |>
   dplyr::mutate(
-    psi_at_0    = psi_fun(0, zmic, hill, psimax, psimin),
-    psi_at_zmic = psi_fun(zmic, zmic, hill, psimax, psimin),
-    psi_at_inf  = psi_fun(1e6 * zmic, zmic, hill, psimax, psimin)
+    psi_at_0    = psi_fun(0, mic_pharmacodynamic, hill, psimax, psimin),
+    psi_at_zmic = psi_fun(mic_pharmacodynamic, mic_pharmacodynamic, hill, psimax, psimin),
+    psi_at_inf  = psi_fun(1e6 * mic_pharmacodynamic, mic_pharmacodynamic, hill, psimax, psimin)
   )
 stopifnot(
   all(abs(shape$psi_at_0 - shape$psimax) < 1e-9),   # psi(0) = psimax
@@ -207,8 +207,8 @@ for (nm in reps) {
   mod <- readModelDb(nm)
   stopifnot(
     abs(psi_slope(mod, 0) - p$psimax) < 1e-4,
-    abs(psi_slope(mod, p$zmic)) < 1e-3,
-    abs(psi_slope(mod, 100 * p$zmic) - p$psimin) < 0.06
+    abs(psi_slope(mod, p$mic_pharmacodynamic)) < 1e-3,
+    abs(psi_slope(mod, 100 * p$mic_pharmacodynamic) - p$psimin) < 0.06
   )
 }
 cat("ODE reproduces psi(a) for the four representative fits.\n")
@@ -229,7 +229,7 @@ examples <- c("Yu_2016_cecropinA", "Yu_2016_LL1729", "Yu_2016_melittin",
 curve_one <- function(nm) {
   p <- amp_tab[amp_tab$model == nm, ]
   a <- 10^seq(-2, 2.5, length.out = 120)   # multiples of MIC
-  ratio <- (a / p$zmic)^p$hill
+  ratio <- (a / p$mic_pharmacodynamic)^p$hill
   mu <- (p$psimax - p$psimin) * ratio / (ratio - p$psimin / p$psimax)
   data.frame(model = nm, label = p$label, a = a, psi = p$psimax - mu)
 }

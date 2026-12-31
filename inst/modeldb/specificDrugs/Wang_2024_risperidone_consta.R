@@ -49,7 +49,7 @@ Wang_2024_risperidone_consta <- function() {
     )
   )
 
-  paper_specific_parameters <- c("ldur_depot2", "logitfburst", "ldur_central")
+  paper_specific_parameters <- c("ldur_depot2", "logitf_burst_release", "ldur_central", "logitf_main_release")
 
   compartmentData <- list(
     depot = list(
@@ -126,8 +126,8 @@ Wang_2024_risperidone_consta <- function() {
     # in the companion Rykindo model. At eta = 0 this reproduces the
     # published point estimates: F1 = 0.755, F2 = (1 - 0.755) * 0.4857
     # = 0.119 and F3 = 0.126 (Table 2 reports F3 = 0.126).
-    logitffo <- qlogis(0.755); label("Logit of the main-release dose fraction F1 (unitless)")  # Wang 2024 Table 2 Consta: F1 = 0.755 (%RSE 2.12)
-    logitfburst <- qlogis(0.119 / (1 - 0.755)); label("Logit of the immediate-release dose fraction F2 expressed relative to the non-main-release remainder, so F2 = (1 - F1) * expit(logitfburst) (unitless)")  # Wang 2024 Table 2 Consta: F2 = 0.119 (%RSE 8.74); 0.119 / (1 - 0.755) = 0.4857
+    logitf_main_release <- qlogis(0.755); label("Logit of the main-release dose fraction F1 (unitless)")  # Wang 2024 Table 2 Consta: F1 = 0.755 (%RSE 2.12)
+    logitf_burst_release <- qlogis(0.119 / (1 - 0.755)); label("Logit of the immediate-release dose fraction F2 expressed relative to the non-main-release remainder, so F2 = (1 - F1) * expit(logitfburst) (unitless)")  # Wang 2024 Table 2 Consta: F2 = 0.119 (%RSE 8.74); 0.119 / (1 - 0.755) = 0.4857
 
     # --- Between-subject variability ---------------------------------
     # Wang 2024 Table 2 reports IIV for KA and CL in the Consta column
@@ -151,8 +151,8 @@ Wang_2024_risperidone_consta <- function() {
     etalcl ~ log(1 + 0.34^2)  # Wang 2024 Table 2 Consta: IIV on CL = 34% CV (shrinkage 0.82%)
     etalka ~ log(1 + 0.26^2)  # Wang 2024 Table 2 Consta: IIV on KA = 26% CV (shrinkage 14.4%)
     etaldur_central ~ fixed(0)  # Wang 2024 Table 2 Consta: IIV on D2 'Fix to 0'
-    etalogitffo ~ fixed(0)  # Wang 2024 Table 2 Consta: IIV on F1 reported as 0.57 with no scale; see the note above
-    etalogitfburst ~ fixed(0)  # Wang 2024 Table 2 Consta: IIV on F2 reported as 0.67 with no scale; see the note above
+    etalogitf_main_release ~ fixed(0)  # Wang 2024 Table 2 Consta: IIV on F1 reported as 0.57 with no scale; see the note above
+    etalogitf_burst_release ~ fixed(0)  # Wang 2024 Table 2 Consta: IIV on F2 reported as 0.67 with no scale; see the note above
     etaltlag_main ~ fixed(0)  # Wang 2024 Table 2 Consta: IIV on ALAG1 reported as 0.87 with no scale; see the note above
     etaltlag_mid ~ fixed(0)  # Wang 2024 Table 2 Consta: IIV on ALAG3 'Fix to 0'
     etaldur_depot2 ~ fixed(0)  # Wang 2024 Table 2 Consta: IIV on D3 'Fix to 0'
@@ -177,9 +177,9 @@ Wang_2024_risperidone_consta <- function() {
 
     # Release fractions. Stick-breaking keeps F1 + F2 <= 1 so the
     # derived middle-release fraction F3 is never negative.
-    ffo <- expit(logitffo + etalogitffo)
-    fburst <- (1 - ffo) * expit(logitfburst + etalogitfburst)
-    fmid <- 1 - ffo - fburst
+    f_main_release <- expit(logitf_main_release + etalogitf_main_release)
+    f_burst_release <- (1 - f_main_release) * expit(logitf_burst_release + etalogitf_burst_release)
+    fmid <- 1 - f_main_release - f_burst_release
 
     # ==================================================================
     # 2. Micro-constants. Wang 2024 Results: the initial fit gave an
@@ -217,9 +217,9 @@ Wang_2024_risperidone_consta <- function() {
     # 1e-4 day, about 9 seconds) in the event table. See the vignette
     # for a worked event-table recipe.
     # ==================================================================
-    f(depot) <- ffo
+    f(depot) <- f_main_release
     alag(depot) <- tlag_main
-    f(central) <- fburst
+    f(central) <- f_burst_release
     dur(central) <- dur_central
     f(depot2) <- fmid
     alag(depot2) <- tlag_mid

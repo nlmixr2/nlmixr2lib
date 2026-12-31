@@ -64,11 +64,11 @@ exposure) gives the acute infection the paper simulates.
 # The system spans rate constants from 0 (drainage) to 214/day (IL-6) and
 # states from 0 to 1.6e8 cell/mL, so it is stiff. Tight tolerances are
 # required for the uninfected steady-state assertions below to be meaningful.
-solve_hbv <- function(hbv0 = 0.333, times = seq(0, 450, by = 1), ...) {
+solve_hbv <- function(rbase_hbv = 0.333, times = seq(0, 450, by = 1), ...) {
   rxode2::rxSolve(
     ui,
     rxode2::et(times),
-    params     = c(hbv0 = hbv0, ...),
+    params     = c(rbase_hbv = rbase_hbv, ...),
     returnType = "data.frame",
     atol       = 1e-10,
     rtol       = 1e-8
@@ -229,7 +229,7 @@ them are at steady state. This is the strongest single check available on the
 transcription, because it exercises every homeostatic term simultaneously.
 
 ```{r steady-state}
-ss <- solve_hbv(hbv0 = 0, times = seq(0, 450, by = 10))
+ss <- solve_hbv(rbase_hbv = 0, times = seq(0, 450, by = 10))
 
 tableS2 <- tibble::tribble(
   ~species,     ~compartment, ~tableS2,
@@ -341,7 +341,7 @@ horizon <- 3500
 recover <- function(state, factor) {
   ic <- setNames(ss[[state]][1] * factor, state)
   s  <- rxode2::rxSolve(
-    ui, rxode2::et(seq(0, horizon, by = 10)), params = c(hbv0 = 0),
+    ui, rxode2::et(seq(0, horizon, by = 10)), params = c(rbase_hbv = 0),
     inits = ic, returnType = "data.frame", atol = 1e-10, rtol = 1e-8
   )
   tibble::tibble(time = s$time, value = s[[state]], state = state,
@@ -459,7 +459,7 @@ discussed under *Errata*.
 Setting `HBV0 = 0.333` virion/mL reproduces the paper's reference simulation.
 
 ```{r reference-simulation}
-ref <- solve_hbv(hbv0 = 0.333, times = seq(0, 450, by = 0.5))
+ref <- solve_hbv(rbase_hbv = 0.333, times = seq(0, 450, by = 0.5))
 ```
 
 ```{r figure2, fig.height = 7}
@@ -654,7 +654,7 @@ scenarios <- list(
 )
 
 perturb <- lapply(names(scenarios), function(nm) {
-  s <- solve_hbv(hbv0 = 0.333, times = seq(0, 450, by = 1), scenarios[[nm]])
+  s <- solve_hbv(rbase_hbv = 0.333, times = seq(0, 450, by = 1), scenarios[[nm]])
   tibble::tibble(scenario = nm, time = s$time, HBV_DNA_IU = s$HBV_DNA_IU,
                  ALT_UL = s$ALT_UL, HBsAg_IU = s$HBsAg_IU)
 }) |> bind_rows() |>

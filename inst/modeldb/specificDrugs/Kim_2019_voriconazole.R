@@ -191,7 +191,7 @@ Kim_2019_voriconazole <- function() {
     label("Fraction of CL0 that cannot be inhibited, RCLF, CYP2C19 EM (unitless)") # Kim 2019 Table 2: RCLF = 0.162 (RSE 9.7%)
     lic50 <- fixed(log(0.01))
     label("Inhibition-compartment concentration giving 50% of maximum CL inhibition, IC50 (mg/L)") # Kim 2019 Table 2: IC50 = 0.01 FIX
-    lke0 <- log(0.002)
+    lkin_effect <- log(0.002)
     label("Rate constant into the inhibition compartment, KIC (1/h)") # Kim 2019 Table 2: KIC = 0.002 1/h (RSE 14.9%)
 
     # ----- Covariate effects (Kim 2019 Table 3) -----
@@ -272,7 +272,7 @@ Kim_2019_voriconazole <- function() {
           cov_cyp2c19_pm_fcl_noinh * CYP2C19_PM
       )
     ic50 <- exp(lic50)
-    ke0 <- exp(lke0)
+    kin_effect <- exp(lkin_effect)
 
     # ----- Plasma concentration and the inhibition factor -----
     Cc <- central / vc
@@ -295,7 +295,7 @@ Kim_2019_voriconazole <- function() {
     # form (Kim 2019 Figure 1: a single KIC arrow into the compartment, no
     # return or elimination arrow; Table 2 lists no second rate constant).
     # The state holds the driving concentration Cinh in mg/L.
-    d/dt(effect) <- ke0 * Cc
+    d/dt(effect) <- kin_effect * Cc
 
     alag(depot) <- tlag
     f(depot) <- fdepot

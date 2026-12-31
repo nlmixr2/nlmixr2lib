@@ -79,7 +79,7 @@ Widmer_2008_imatinib_ae_gist <- function() {
     # Table 2 free-exposure n) refitted by ordered logistic regression
     # give OR 2.66 +- 0.63 (printed 2.7 +- 0.6) and, with the slope at the
     # printed value, cutpoint logits 1.301, 0.042 and -1.457.
-    logite0 <- -1.301
+    logit_ref <- -1.301
     label("Cumulative logit of P(side-effect score = 0) at AUCu = 500 ug*h/L (unitless)") # Figure 1 lower right (GIST), curve P(score >= 1): logit 1.301 at AUCu 500, sign-flipped; digitised, not printed
     logitstep1 <- 1.258
     label("Increment from the cumulative logit of P(score <= 0) to that of P(score <= 1) (unitless)") # Figure 1 lower right (GIST), curves P(score >= 1) and P(score >= 2): 1.301 - 0.043; digitised, not printed
@@ -95,9 +95,9 @@ Widmer_2008_imatinib_ae_gist <- function() {
     drug <- cov_auc_imatinib_unbound_ae_count * lauc
 
     # Cumulative probabilities P(score <= m).
-    cum0 <- expit(logite0 - drug)
-    cum1 <- expit(logite0 + logitstep1 - drug)
-    cum2 <- expit(logite0 + logitstep1 + logitstep2 - drug)
+    cum0 <- expit(logit_ref - drug)
+    cum1 <- expit(logit_ref + logitstep1 - drug)
+    cum2 <- expit(logit_ref + logitstep1 + logitstep2 - drug)
 
     # Per-score probabilities: no, one, two, three or more side effects.
     p0 <- cum0

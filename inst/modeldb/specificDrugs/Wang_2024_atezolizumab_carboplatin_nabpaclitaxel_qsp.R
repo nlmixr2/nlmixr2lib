@@ -75,7 +75,8 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     "k_m1p1_tcr_nonsignal",
     "unit_cell",
     "unit_day",
-    "n_generations_tcr"
+    "n_generations_tcr",
+    "kexternalization_mhc"
   )
 
   population <- list(
@@ -191,8 +192,8 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     ec50_apc_maturation <- fixed(1); label("Cytokine concentration for half-maximal APC maturation (Chen 2014, PMID: 25184733) (nmol/dm^3)")  # Table S4 (c50 = 1e-09 molarity)
     damps <- fixed(1.34e-05); label("Concentration of cytokines released per dying cancer cell (Milo 2013, PMID: 24114984, Ponomarenko 2016, PMID: 27298622) (nmol/cell)")  # Table S4 (DAMPs = 1.34e-14 mole/cell)
     n_sites_apc <- fixed(10); label("Maxium number of T Cells an APC can interact with (De Boer and Perelson 1995, PMID: 7475092) (unitless)")  # Table S4 (n_sites_APC = 10 dimensionless)
-    kin <- fixed(14.4); label("Rate of MHC internalization (Chen 2014, PMID: 25184733) (1/day)")  # Table S4 (kin = 14.4 1/day)
-    kout <- fixed(28.8); label("Rate of MHC externalization (Chen 2014, PMID: 25184733) (1/day)")  # Table S4 (kout = 28.8 1/day)
+    kint_mhc <- fixed(14.4); label("Rate of MHC internalization (Chen 2014, PMID: 25184733) (1/day)")  # Table S4 (kin = 14.4 1/day)
+    kexternalization_mhc <- fixed(28.8); label("Rate of MHC externalization (Chen 2014, PMID: 25184733) (1/day)")  # Table S4 (kout = 28.8 1/day)
     k_p0_up <- fixed(14.4); label("Rate of antigen uptake by APCs (Chen 2014, PMID: 25184733) (1/(day*cell))")  # Table S4 (k_P0_up = 14.4 1/day/cell)
     k_xp0_deg <- fixed(2); label("Rate of extracellular antigen degradation (Palsson 2013, PMID: 24074340) (1/day)")  # Table S4 (k_xP0_deg = 2 1/day)
     k_antigen0_deg <- fixed(17.28); label("Rate of endosomal antigen degradation (Chen 2014, PMID: 25184733) (1/day)")  # Table S4 (k_P0_deg = 17.28 1/day)
@@ -698,7 +699,7 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     v67 <- (k_mapc_death*x_V_LN_mAPC)   # R67 V_LN.mAPC -> null: mAPC death in the lymph node
     v68 <- (kdeg_cytokine*(a_c0-x_V_T_c))   # R68 null -> V_T.c: Baseline cytokine secretion/degradation
     v69 <- (R_Tcell*damps)   # R69 null -> V_T.c: Cytokine release in response to the tumour
-    v70 <- (((kout*x_A_e_M1)*m_A_e)-((kin*x_A_s_M1)*m_A_s))   # R70 A_e.M1 -> A_s.M1: MHC translocation
+    v70 <- (((kexternalization_mhc*x_A_e_M1)*m_A_e)-((kint_mhc*x_A_s_M1)*m_A_s))   # R70 A_e.M1 -> A_s.M1: MHC translocation
     v71 <- (n_t0_clones*(((((p0_c1*(a_k_C1_death+k_C1_therapy))*x_V_T_C1)+(((((((((p0_c1*k_c_t1)*x_V_T_C1)*x_V_T_T1)/(((1.2*x_V_T_C1)+x_V_T_T1)+a_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+a_cell))*(1-H_TGF_CTL))*(1-H_PD1_C1))*(1-H_MDSC_C1)))+((p0_c2*(k_C2_death+k_C2_therapy))*x_V_T_C2))+(((((((((p0_c2*k_c_t1)*x_V_T_C2)*x_V_T_T1)/(((1.2*x_V_T_C2)+x_V_T_T1)+a_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+a_cell))*(1-H_TGF_CTL))*(1-H_PD1_C1))*(1-H_MDSC_C1))))   # R71 null -> V_T.P0: Antigen deposition from dying cancer cells
     v72 <- ((k_xp0_deg*x_V_T_P0)*vol_V_T)   # R72 V_T.P0 -> null: Free antigen degradation
     v73 <- (((k_p0_up*x_V_T_APC)*x_V_T_P0)*vol_V_T)   # R73 V_T.P0 -> null: Antigen uptake by mature antigen presenting cells
@@ -708,7 +709,7 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     v77 <- (((k_p0_on*x_V_e_p0)*x_A_e_M1)*m_A_e)   # R77 V_e.p0 + A_e.M1 -> A_e.M1p0: Antigen-MHC binding in endosome
     v78 <- (((k_p0_d1*k_p0_on)*x_A_e_M1p0)*m_A_e)   # R78 A_e.M1p0 -> V_e.p0 + A_e.M1: Antigen-MHC unbinding in endosome
     v79 <- (((k_p0_d1*k_p0_on)*x_A_s_M1p0)*m_A_s)   # R79 A_s.M1p0 -> A_s.M1: Antigen-MHC unbinding on APC surface
-    v80 <- ((kout*x_A_e_M1p0)*m_A_e)   # R80 A_e.M1p0 -> A_s.M1p0: Antigen-MHC translocation
+    v80 <- ((kexternalization_mhc*x_A_e_M1p0)*m_A_e)   # R80 A_e.M1p0 -> A_s.M1p0: Antigen-MHC translocation
     v81 <- (n_t1_clones*(((((p1_c1*(a_k_C1_death+k_C1_therapy))*x_V_T_C1)+(((((((((p1_c1*k_c_t1)*x_V_T_C1)*x_V_T_T1)/(((1.2*x_V_T_C1)+x_V_T_T1)+a_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+a_cell))*(1-H_TGF_CTL))*(1-H_PD1_C1))*(1-H_MDSC_C1)))+((p1_c2*(k_C2_death+k_C2_therapy))*x_V_T_C2))+(((((((((p1_c2*k_c_t1)*x_V_T_C2)*x_V_T_T1)/(((1.2*x_V_T_C2)+x_V_T_T1)+a_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+a_cell))*(1-H_TGF_CTL))*(1-H_PD1_C1))*(1-H_MDSC_C1))))   # R81 null -> V_T.P1: Antigen deposition from dying cancer cells
     v82 <- ((k_xp1_deg*x_V_T_P1)*vol_V_T)   # R82 V_T.P1 -> null: Free antigen degradation
     v83 <- (((k_p1_up*x_V_T_APC)*x_V_T_P1)*vol_V_T)   # R83 V_T.P1 -> null: Antigen uptake by mature antigen presenting cells
@@ -718,7 +719,7 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     v87 <- (((k_p1_on*x_V_e_p1)*x_A_e_M1)*m_A_e)   # R87 V_e.p1 + A_e.M1 -> A_e.M1p1: Antigen-MHC binding in endosome
     v88 <- (((k_p1_d1*k_p1_on)*x_A_e_M1p1)*m_A_e)   # R88 A_e.M1p1 -> V_e.p1 + A_e.M1: Antigen-MHC unbinding in endosome
     v89 <- (((k_p1_d1*k_p1_on)*x_A_s_M1p1)*m_A_s)   # R89 A_s.M1p1 -> A_s.M1: Antigen-MHC unbinding on APC surface
-    v90 <- ((kout*x_A_e_M1p1)*m_A_e)   # R90 A_e.M1p1 -> A_s.M1p1: Antigen-MHC translocation
+    v90 <- ((kexternalization_mhc*x_A_e_M1p1)*m_A_e)   # R90 A_e.M1p1 -> A_s.M1p1: Antigen-MHC translocation
     v91 <- (q_P_nivo*((x_V_C_nivo/f_volume_available_c_nivo)-(x_V_P_nivo/f_volume_available_p_nivo)))   # R91 V_C.nivo <-> V_P.nivo: nivo diffusive transport to peripheral compartment
     v92 <- (q_T_nivo*((x_V_C_nivo/f_volume_available_c_nivo)-(x_V_T_nivo/f_volume_available_t_nivo)))   # R92 V_C.nivo <-> V_T.nivo: nivo diffusive transport to tumor compartment
     v93 <- (q_lymph_node_nivo*((x_V_C_nivo/f_volume_available_c_nivo)-(x_V_LN_nivo/f_volume_available_ln_nivo)))   # R93 V_C.nivo <-> V_LN.nivo: nivo diffusive transport to lymph node compartment

@@ -33,7 +33,8 @@ AyounAlsoud_2023_rifampicin <- function() {
     "lsd_emax",
     "lk_fast_nonm",
     "lk_slow_fast",
-    "lk_slow_nonm"
+    "lk_slow_nonm",
+    "lk_nonm_slow"
   )
 
   compartmentData <- list(
@@ -153,7 +154,7 @@ AyounAlsoud_2023_rifampicin <- function() {
     lk_fast_nonm <- fixed(log(8.97e-7)); label("Transfer rate from fast- to non-multiplying state kFN (1/day)") # Table 1 kFN = 8.97e-7 FIX
     lk_slow_fast <- fixed(log(0.0145)); label("Transfer rate from slow- to fast-multiplying state kSF (1/day)") # Table 1 kSF = 0.0145 FIX
     lk_slow_nonm <- fixed(log(0.186)); label("Transfer rate from slow- to non-multiplying state kSN (1/day)") # Table 1 kSN = 0.186 FIX
-    lkns <- fixed(log(0.00123)); label("Transfer rate from non- to slow-multiplying state kNS (1/day)") # Table 1 kNS = 0.00123 FIX
+    lk_nonm_slow <- fixed(log(0.00123)); label("Transfer rate from non- to slow-multiplying state kNS (1/day)") # Table 1 kNS = 0.00123 FIX
     lbmax <- log(4.997e4); label("System carrying capacity Bmax; estimated typical value (1/mL)") # Table 1 Bmax = 4.997e4 (RSE 5.27%); only MTP structural parameter estimated
     lrbase_fast <- fixed(log(4.1)); label("Initial bacterial number of fast-multiplying state F0 (1/mL)") # Table 1 F0 = 4.1 FIX (Clewe 2016)
     lrbase <- fixed(log(9770)); label("Initial bacterial number of slow-multiplying state S0 (1/mL)") # Table 1 S0 = 9770 FIX (Clewe 2016)
@@ -234,7 +235,7 @@ AyounAlsoud_2023_rifampicin <- function() {
     k_fast_nonm <- exp(lk_fast_nonm)
     k_slow_fast <- exp(lk_slow_fast)
     k_slow_nonm <- exp(lk_slow_nonm)
-    kns <- exp(lkns)
+    k_nonm_slow <- exp(lk_nonm_slow)
     bmax <- exp(lbmax + etalbmax)
     kkill_fast <- exp(lkkill_fast)
     sd_emax <- exp(lsd_emax)
@@ -262,8 +263,8 @@ AyounAlsoud_2023_rifampicin <- function() {
     bact_total <- fast + slow + nonm + 1e-6
     d/dt(fast) <- kgrow * fast * log(bmax / bact_total) -
       kfs * fast - k_fast_nonm * fast + k_slow_fast * slow - fd_drug * fast
-    d/dt(slow) <- kfs * fast - k_slow_fast * slow - k_slow_nonm * slow + kns * nonm - sd_drug * slow
-    d/dt(nonm) <- k_fast_nonm * fast + k_slow_nonm * slow - kns * nonm - nd_drug * nonm
+    d/dt(slow) <- kfs * fast - k_slow_fast * slow - k_slow_nonm * slow + k_nonm_slow * nonm - sd_drug * slow
+    d/dt(nonm) <- k_fast_nonm * fast + k_slow_nonm * slow - k_nonm_slow * nonm - nd_drug * nonm
     fast(0) <- exp(lrbase_fast)
     slow(0) <- exp(lrbase)
     nonm(0) <- 0

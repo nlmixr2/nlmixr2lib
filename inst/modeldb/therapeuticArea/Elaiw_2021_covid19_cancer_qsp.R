@@ -48,7 +48,8 @@ Elaiw_2021_covid19_cancer_qsp <- function() {
     "lkupt_tumor",
     "lkneut",
     "lnutrient0",
-    "lantibody0"
+    "lantibody0",
+    "lyield_virus_infection"
   )
 
   units <- list(
@@ -136,7 +137,7 @@ Elaiw_2021_covid19_cancer_qsp <- function() {
     label("Growth yield of epithelial cells per nutrient consumed sigma1 (unitless)") # Table 2: sigma1 = 0.8 (ref [37])
     lyield_tumor <- fixed(log(0.8))
     label("Growth yield of cancer cells per nutrient consumed sigma2 (unitless)") # Table 2: sigma2 = 0.8 (ref [37])
-    lp_virus <- fixed(log(0.24))
+    lyield_virus_infection <- fixed(log(0.24))
     label("Virus produced per infection event sigma3 (unitless)") # Table 2: sigma3 = 0.24 (ref [33])
     lkstim_ctl <- fixed(log(0.1))
     label("CTL stimulation per cancer cell killed sigma4 (unitless)") # Table 2: sigma4 = 0.1 (ref [34])
@@ -190,7 +191,7 @@ Elaiw_2021_covid19_cancer_qsp <- function() {
     kinfect <- exp(lkinfect)
     yield_target <- exp(lyield_target)
     yield_tumor <- exp(lyield_tumor)
-    p_virus <- exp(lp_virus)
+    yield_virus_infection <- exp(lyield_virus_infection)
     kstim_ctl <- exp(lkstim_ctl)
     kstim_antibody <- exp(lkstim_antibody)
     kupt_target <- exp(lkupt_target)
@@ -218,7 +219,7 @@ Elaiw_2021_covid19_cancer_qsp <- function() {
       kinfect * target * virus - (kdilution + kdeath_target) * target
     d/dt(tumor) <- yield_tumor * kupt_tumor * nutrient * tumor -
       kkill_ctl * tumor * ctl - (kdilution + kdeath_tumor) * tumor
-    d/dt(virus) <- p_virus * kinfect * target * virus -
+    d/dt(virus) <- yield_virus_infection * kinfect * target * virus -
       kneut * virus * antibody - (kdilution + kdeath_virus) * virus
     d/dt(ctl) <- kstim_ctl * kkill_ctl * (1 - f_lymph_ctl) * tumor * ctl -
       (kdilution + kdeath_ctl) * ctl

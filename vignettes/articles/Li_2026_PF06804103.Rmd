@@ -65,12 +65,12 @@ str(readModelDb("Li_2026_PF06804103")()$population)
 | `lslope_lam_haz` | -15.2 | Table 2, Thetalog(alpha) |
 | `lgam_haz` | -0.959 | Table 2, Thetalog(gamma) |
 | `etalslope_lam_haz` | 0.0205 | Table 2, omega2 log(alpha) |
-| `lp` | log(1.958e-5 1/h) | Table 3, ThetaKG |
+| `lkgrow` | log(1.958e-5 1/h) | Table 3, ThetaKG |
 | `lkkill` | log(4.079e-5 1/h per ug/mL) | Table 3, ThetaKD |
 | `lkdecay_drug_effect` | log(0.0015 1/h) | Table 3, Thetalambda |
-| `cov_wt_p` | 5.097 | Table 3, ThetaKG-BWT |
-| `cov_tum_sld_p` | 4.536 | Table 3, ThetaKG-BSLD |
-| `etalp`, `etalkkill`, `etalkdecay_drug_effect` | 2.04, 0.894, 1.31 | Table 3, omega2 |
+| `cov_wt_kgrow` | 5.097 | Table 3, ThetaKG-BWT |
+| `cov_tum_sld_kgrow` | 4.536 | Table 3, ThetaKG-BSLD |
+| `etalkgrow`, `etalkkill`, `etalkdecay_drug_effect` | 2.04, 0.894, 1.31 | Table 3, omega2 |
 | `expSd_tumor_size` | 0.132 | Table 3, ThetaRes. Err (SD on the log scale) |
 | Two-compartment PK ODEs | n/a | Supporting Information S1, `$DES` DADT(1), DADT(2) |
 | Transit and effect compartments | n/a | S2 eq 1-2; S1 DADT(5), DADT(3) |

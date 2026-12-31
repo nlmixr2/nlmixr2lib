@@ -52,7 +52,7 @@ decreased susceptibility (2), each carry a growing drug-susceptible state
 `S` and a dormant drug-insusceptible state `D`:
 
 * growth of `S` at `kg` (reduced by `Redukg` percent in subpopulation 2);
-* natural death of both states at `kd`;
+* natural death of both states at `kdeath_bacteria`;
 * density-dependent transfer `S -> D` at `ksr = (kg - kd) * Btot / Bmax`, which
   drives the total count to `Bmax` at stationary phase; no back transfer;
 * apramycin adds to the death rate of the `S` states only, through a power
@@ -113,9 +113,9 @@ tables below collect them for review.
 |---|---|---|
 | `lkgrow_en591`, `lkgrow_atcc` | 1.64, 2.27 /h | Table 1, in vitro `kg` |
 | `redukg` | 0.63 % | Table 1, in vitro `Redukg` |
-| `lkd` | 0.179 /h FIXED | Table 1, in vitro `kd`; Methods cite Nielsen 2011 (reference 23) |
+| `lkdeath_bacteria` | 0.179 /h FIXED | Table 1, in vitro `kdeath_bacteria`; Methods cite Nielsen 2011 (reference 23) |
 | `lbmax` | 9.18 log10 CFU/mL | Table 1, in vitro `Bmax` |
-| `linoc` | 5.53 log10 CFU/mL | Table 1, in vitro `Inoc` |
+| `linoculum` | 5.53 log10 CFU/mL | Table 1, in vitro `Inoc` |
 | `pow_drug_effect` | 1 FIXED | Table 1, in vitro `gamma` |
 | `slope_s_en591_ph6/ph74`, `slope_s_atcc` | 1.31, 2.37, 2.99 /h | Table 1, in vitro `SlopeS` |
 | `slope_r_en591_ph6/ph74`, `slope_r_atcc` | 0.385, 0.254, 0.776 /h | Table 1, in vitro `SlopeR` |
@@ -425,8 +425,8 @@ pH 6.
 th_iv <- mod_invitro$theta
 th_mo <- mod_mouse$theta
 
-knet <- function(kg, kd) kg - kd
-kd_invitro <- exp(th_iv[["lkd"]])
+knet <- function(kg, kdeath_bacteria) kg - kdeath_bacteria
+kd_invitro <- exp(th_iv[["lkdeath_bacteria"]])
 
 translation <- tibble::tribble(
   ~Strain,        ~Organ,   ~knet_invitro, ~knet_invivo, ~slope_invitro, ~slope_invivo,

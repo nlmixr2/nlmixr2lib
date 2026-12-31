@@ -231,5 +231,13 @@ former_names:
   now: kel
   models: 1
   step: short-names
+- name: kemet
+  now: kel_metabolite
+  models: 4
+  step: short-stems
+- name: keprod
+  now: kel_prodrug
+  models: 4
+  step: short-stems
 gloss: canonical bare elimination rate constant (K-PD)
 section: Bare structural PK parameters

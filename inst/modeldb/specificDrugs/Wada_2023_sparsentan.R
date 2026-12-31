@@ -392,7 +392,7 @@ Wada_2023_sparsentan <- function() {
     # log(2) / 0.001 = 693.147 /day. Results notes that when the half-life was
     # estimated instead it came out at 0.3 day (Discussion says 0.2 day),
     # which the authors took as justifying the arbitrary fixed setting.
-    lkdes <- fixed(log(693.147)); label("CYP3A auto-induction first-order onset rate constant (1/day)")  # Wada 2023 Table 2: Induction t1/2 = 0.001 day (fixed) -> log(2)/0.001 = 693.147 /day
+    lcl_exp_kdes <- fixed(log(693.147)); label("CYP3A auto-induction first-order onset rate constant (1/day)")  # Wada 2023 Table 2: Induction t1/2 = 0.001 day (fixed) -> log(2)/0.001 = 693.147 /day
 
     lvc <- log(49.3); label("Apparent central volume of distribution Vc/F (L)")            # Wada 2023 Table 2: Vc/F = 49.3 L (RSE 4.3%)
     lq  <- log(2.03); label("Apparent intercompartmental clearance Q/F (L/h)")             # Wada 2023 Table 2: Q/F = 2.03 L/h (RSE 12.0%)
@@ -479,8 +479,8 @@ Wada_2023_sparsentan <- function() {
     # derived from the simulation clock, which assumes time = 0 is the first
     # dose; see the vignette's Assumptions section.
     day <- floor(time / 24)   # 24 h per day; model time unit is hours
-    kdes <- exp(lkdes)        # 1/day
-    induction <- 1 - exp(-kdes * day)
+    cl_exp_kdes <- exp(lcl_exp_kdes)        # 1/day
+    induction <- 1 - exp(-cl_exp_kdes * day)
 
     # ---- 2. Individual PK parameters --------------------------------------
     # The eta on clearance multiplies the whole typical-value expression

@@ -50,8 +50,6 @@ CortesRios_2022_enalapril <- function() {
     "acro24",
     "acro_ka",
     "ratio_fdepot_vc",
-    "keprod",
-    "kemet",
     "acro_kemet"
   )
   population <- list(
@@ -89,11 +87,11 @@ CortesRios_2022_enalapril <- function() {
     label("Amplitude of the circadian absorption rate (1/h)") # Table E, enalapril 'Aa' = 0.595
     acro_ka <- -107.938
     label("Acrophase of the circadian absorption rate, radians (unitless)") # Table E, enalapril 'Oa' = -107.938
-    keprod <- 0.74
+    kel_prodrug <- 0.74
     label("Mean prodrug elimination rate constant (1/h)") # Table E, enalapril 'Ke1' = 0.74
-    km <- 0.288
+    kmet <- 0.288
     label("Prodrug-to-metabolite conversion rate constant (1/h)") # Table E, enalapril 'Km' = 0.288
-    kemet <- 0.127
+    kel_metabolite <- 0.127
     label("Mean active-metabolite elimination rate constant (1/h)") # Table E, enalapril 'Ke2' = 0.127
     amp_kemet <- 0.013
     label("Amplitude of the circadian metabolite-elimination rate (1/h)") # Table E, enalapril 'Ae2' = 0.013
@@ -120,12 +118,12 @@ CortesRios_2022_enalapril <- function() {
     # Circadian PK rate constants (Eq 13); constants without a retained circadian
     # term are held at their mean value for the selected model.
     kat <- ka + amp_ka * cos(2 * pi / 24 * t + acro_ka)
-    keprod_t <- keprod
-    kemet_t <- kemet + amp_kemet * cos(2 * pi / 24 * t + acro_kemet)
+    keprod_t <- kel_prodrug
+    kemet_t <- kel_metabolite + amp_kemet * cos(2 * pi / 24 * t + acro_kemet)
     # Two-compartment prodrug/metabolite PK (Eqs 8-10); concentrations lumped with F/Vd.
     d/dt(depot) <- -kat * depot
-    d/dt(central) <- ratio_fdepot_vc * depot * kat - (keprod_t + km) * central
-    d/dt(metabolite) <- km * central - kemet_t * metabolite
+    d/dt(central) <- ratio_fdepot_vc * depot * kat - (keprod_t + kmet) * central
+    d/dt(metabolite) <- kmet * central - kemet_t * metabolite
     # Fractional inhibition of BP production by the ACTIVE METABOLITE (Eqs 11-12).
     inh <- imax * metabolite^hill / (ic50^hill + metabolite^hill)
     # Indirect-response systolic and diastolic blood pressure.

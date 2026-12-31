@@ -137,12 +137,12 @@ Kathman_2022_bentracimab <- function() {
     # the Table 2 estimates (-0.770, 1.24); the as-run Table 3 values are used.
     lcl_target <- fixed(0.631); label("PB2452 clearance CL_ant, shared by uncomplexed PB2452 and both PB2452 complexes (L/h)") # Kathman 2022 Table 3, CL_ant = EXP(0.631), 'Fixed in model'
     lvc_target <- fixed(1.05); label("PB2452 central volume V_ant (L)") # Kathman 2022 Table 3, V_ant = EXP(1.05), 'Fixed in model'
-    lqp <- fixed(-0.765); label("PB2452 intercompartmental clearance Q_ant (L/h)") # Kathman 2022 Table 3, Q_ant = EXP(-0.765), 'Fixed in model'
+    lq_target <- fixed(-0.765); label("PB2452 intercompartmental clearance Q_ant (L/h)") # Kathman 2022 Table 3, Q_ant = EXP(-0.765), 'Fixed in model'
     lvp_target <- fixed(1.28); label("PB2452 peripheral volume V_ant_perp (L)") # Kathman 2022 Table 3, V_ant_perp = EXP(1.28), 'Fixed in model'
 
     # PB2452 binding to TICA and TAM
-    lk1 <- -5.56; label("Second-order association rate constant of PB2452 with TICA, Kon (1/(nmol/L)/h)") # Kathman 2022 Table 3, Kon = EXP(THETA2), THETA2 = -5.56
-    lk1_tam <- -3.74; label("Second-order association rate constant of PB2452 with TAM, Kon2 (1/(nmol/L)/h)") # Kathman 2022 Table 3, Kon2 = EXP(THETA5), THETA5 = -3.74
+    lkon_tica <- -5.56; label("Second-order association rate constant of PB2452 with TICA, Kon (1/(nmol/L)/h)") # Kathman 2022 Table 3, Kon = EXP(THETA2), THETA2 = -5.56
+    lkon_tam <- -3.74; label("Second-order association rate constant of PB2452 with TAM, Kon2 (1/(nmol/L)/h)") # Kathman 2022 Table 3, Kon2 = EXP(THETA5), THETA5 = -3.74
     lkd <- fixed(-4); label("Equilibrium dissociation constant Kd setting the plasma-complex off-rate Koff = Kon * Kd (nmol/L)") # Kathman 2022 Table 3, Kd = EXP(-4), 'Fixed in model' (from the preclinical model, reference 11)
     lkd_complex_delayed <- 2.04; label("Dissociation constant Kd2 setting the release rate from the delayed complex pools Koff2 = Kon * Kd2 (nmol/L)") # Kathman 2022 Table 3, Kd2 = EXP(THETA3), THETA3 = 2.04
     lktr <- -1.22; label("Transfer rate constant of the plasma complexes into the delayed complex pools at WT = 77.5 kg, Ktr (1/h)") # Kathman 2022 Table 3, Ktr = EXP(THETA4 + THETA13*(LOG(WT)-4.35)), THETA4 = -1.22
@@ -165,10 +165,10 @@ Kathman_2022_bentracimab <- function() {
     # 0.0025 as '5%'). The OMEGA BLOCK(10) covariances were not reported, so the
     # estimated etas are encoded as uncorrelated.
     etalec50 ~ 0.054289 # Kathman 2022 Table 3, EC50 IIV 23.3% -> 0.233^2 (ETA1)
-    etalk1 ~ 0.190096 # Kathman 2022 Table 3, Kon IIV 43.6% -> 0.436^2 (ETA2)
+    etalkon_tica ~ 0.190096 # Kathman 2022 Table 3, Kon IIV 43.6% -> 0.436^2 (ETA2)
     etalkd_complex_delayed ~ 0.067081 # Kathman 2022 Table 3, Kd2 IIV 25.9% -> 0.259^2 (ETA3)
     etalktr ~ 0.0625 # Kathman 2022 Table 3, Ktr IIV 25.0% -> 0.250^2 (ETA4)
-    etalk1_tam ~ 0.092416 # Kathman 2022 Table 3, Kon2 IIV 30.4% -> 0.304^2 (ETA5)
+    etalkon_tam ~ 0.092416 # Kathman 2022 Table 3, Kon2 IIV 30.4% -> 0.304^2 (ETA5)
     etalemax_fm ~ 0.055696 # Kathman 2022 Table 3, Emaxf IIV 23.6% -> 0.236^2 (ETA6)
     etalec50_fm ~ 0.357604 # Kathman 2022 Table 3, ECf IIV 59.8% -> 0.598^2 (ETA7)
     etalec50_tam ~ 0.064009 # Kathman 2022 Table 3, EC502 IIV 25.3% -> 0.253^2 (ETA8)
@@ -180,7 +180,7 @@ Kathman_2022_bentracimab <- function() {
     etalrbase ~ fixed(0.01) # Kathman 2022 Table 3, Base IIV 10%; Supplementary Material S1 OMEGA(14,14) = 0.01
     etalvp_tam ~ fixed(0.01) # Kathman 2022 Table 3, VM2 IIV 10%; Supplementary Material S1 OMEGA(15,15) = 0.01
     etalcl_target ~ fixed(0.0025) # Kathman 2022 Table 3, CL_ant IIV 5%; Supplementary Material S1 OMEGA(16,16) = 0.0025
-    etalqp ~ fixed(0.0025) # Kathman 2022 Table 3, Q_ant IIV 5%; Supplementary Material S1 OMEGA(17,17) = 0.0025
+    etalq_target ~ fixed(0.0025) # Kathman 2022 Table 3, Q_ant IIV 5%; Supplementary Material S1 OMEGA(17,17) = 0.0025
     etalvc_target ~ fixed(0.0025) # Kathman 2022 Table 3, V_ant IIV 5%; Supplementary Material S1 OMEGA(18,18) = 0.0025
     etalvp_target ~ fixed(0.0025) # Kathman 2022 Table 3, V_ant_perp IIV 5%; Supplementary Material S1 OMEGA(19,19) = 0.0025
 
@@ -211,19 +211,19 @@ Kathman_2022_bentracimab <- function() {
     # PB2452
     cl_target <- exp(lcl_target + etalcl_target)
     vc_target <- exp(lvc_target + etalvc_target)
-    qp <- exp(lqp + etalqp)
+    q_target <- exp(lq_target + etalq_target)
     vp_target <- exp(lvp_target + etalvp_target)
 
     # Binding
-    k1 <- exp(lk1 + etalk1)
-    k1_tam <- exp(lk1_tam + etalk1_tam)
+    kon_tica <- exp(lkon_tica + etalkon_tica)
+    kon_tam <- exp(lkon_tam + etalkon_tam)
     kd <- exp(lkd)
     kd_complex_delayed <- exp(lkd_complex_delayed + etalkd_complex_delayed)
     ktr <- exp(lktr + cov_wt_ktr * (log(WT) - 4.35) + etalktr)
     # Both off-rates use the TICA association constant Kon, including the TAM
     # complexes (Supplementary Material S1: koff = kon*Kd, koff2 = kon*Kd2).
-    k2 <- k1 * kd
-    k2_rec <- k1 * kd_complex_delayed
+    k2 <- kon_tica * kd
+    k2_rec <- kon_tica * kd_complex_delayed
 
     # PD
     ec50 <- exp(lec50 + etalec50)
@@ -253,8 +253,8 @@ Kathman_2022_bentracimab <- function() {
     kmet <- frac_met * kel
 
     # Binding fluxes (nmol/h), Supplementary Material S1: kon * A(8) * A(4) / V1
-    bind_tica <- k1 * target * ctica
-    bind_tam <- k1_tam * target * ctam
+    bind_tica <- kon_tica * target * ctica
+    bind_tam <- kon_tam * target * ctam
 
     d/dt(depot) <- -ka * depot
     d/dt(transit1) <- ka * depot - ka * transit1
@@ -266,13 +266,13 @@ Kathman_2022_bentracimab <- function() {
       kel_tam * central_tam - bind_tam + k2 * complex_tam + k2_rec * complex_peripheral1_tam
     d/dt(peripheral1_tam) <- k12_tam * central_tam - k21_tam * peripheral1_tam
     # PB2452 released by dissociation does not return to circulation (Figure 1).
-    d/dt(target) <- -cl_target * ctarget - qp * (ctarget - target_peripheral1 / vp_target) -
+    d/dt(target) <- -cl_target * ctarget - q_target * (ctarget - target_peripheral1 / vp_target) -
       bind_tica - bind_tam
     d/dt(complex) <- bind_tica - k2 * complex - ktr * complex - cl_target / vc_target * complex
     d/dt(complex_tam) <- bind_tam - k2 * complex_tam - ktr * complex_tam - cl_target / vc_target * complex_tam
     # The control stream carries the PB2452 peripheral state A(11) as a
     # concentration; here it is an amount (A(11) * V_ant_perp), which is exact.
-    d/dt(target_peripheral1) <- qp * (ctarget - target_peripheral1 / vp_target)
+    d/dt(target_peripheral1) <- q_target * (ctarget - target_peripheral1 / vp_target)
     d/dt(complex_peripheral1) <- ktr * complex - k2_rec * complex_peripheral1
     d/dt(complex_peripheral1_tam) <- ktr * complex_tam - k2_rec * complex_peripheral1_tam
 

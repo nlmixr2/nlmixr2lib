@@ -70,7 +70,7 @@ FDA_1995_saquinavir <- function() {
   ini({
     int_max <- 84.3
     label("Asymptotic magnitude A of the time-dependent intercept, Int = -A at t -> infinity (cells/uL)") # Review p. 39: 'A = 84.3'
-    lkint <- log(0.264)
+    lkdecay_intercept <- log(0.264)
     label("Rate constant B of the intercept time course (1/day)") # Review p. 39: 'B = 0.264'
     slope_drug <- 38.6
     label("Asymptotic slope C of CD4 change per unit log10 AUC (cells/uL)") # Review p. 39: 'C = 38.6'
@@ -84,10 +84,10 @@ FDA_1995_saquinavir <- function() {
     # Time t is days since the start of saquinavir; the unit is not printed
     # and is inferred from the review's statement that the maximum change
     # occurs on day 7 (see the vignette).
-    kint <- exp(lkint)
+    kdecay_intercept <- exp(lkdecay_intercept)
     kslope_drug <- exp(lkslope_drug)
     # Int = A * (exp(-B * t) - 1); Grad = C * (1 - exp(-K * t)) (review p. 39)
-    intercept <- int_max * (exp(-kint * t) - 1)
+    intercept <- int_max * (exp(-kdecay_intercept * t) - 1)
     gradient <- slope_drug * (1 - exp(-kslope_drug * t))
     cd4cfb <- intercept + gradient * log10(AUC_SAQUINAVIR)
     cd4cfb ~ add(addSd)

@@ -96,7 +96,7 @@ Schmidt_2009_rwj416457 <- function() {
     # Table 1; the model equations are stated in Materials and Methods
     # 'Mathematical modeling', Eqs 1-3).
     # =================================================================
-    lks   <- log(1.19);   label("Log growth-rate constant ks (1/h)")                    # Table 1: ks = 1.19 +/- 0.061
+    lkgrow   <- log(1.19);   label("Log growth-rate constant ks (1/h)")                    # Table 1: ks = 1.19 +/- 0.061
     lkkill <- log(1.65);   label("Log maximum drug-induced kill-rate constant kmax (1/h)") # Table 1: kmax = 1.65 +/- 0.065
 
     # EC50 is the only structural parameter that differs between the two
@@ -124,7 +124,7 @@ Schmidt_2009_rwj416457 <- function() {
 
     # Natural-death rate of both pools (estimated from the growth-control
     # fit and then held fixed in the joint fit).
-    lkd   <- fixed(log(0.015));   label("Log natural death-rate kd; from growth control (1/h)")  # Table 1: kd FIXED to 0.015
+    lkdeath   <- fixed(log(0.015));   label("Log natural death-rate kd; from growth control (1/h)")  # Table 1: kd FIXED to 0.015
 
     # Initial fraction of the inoculum in the susceptible pool F (the
     # rest 1-F seeds the persister pool). Logit-transformed to keep F in
@@ -152,7 +152,7 @@ Schmidt_2009_rwj416457 <- function() {
     # convention; the bootstrap column in Table 1 prints the matching SD
     # (sqrt(omega^2)) which is how each value below was checked.
     # =================================================================
-    etalks    ~ 0.013   # Table 1: eta(ks)   = 0.013 +/- 0.005 (bootstrap SD 0.11 ~ sqrt(0.013))
+    etalkgrow    ~ 0.013   # Table 1: eta(ks)   = 0.013 +/- 0.005 (bootstrap SD 0.11 ~ sqrt(0.013))
     etalpopmax  ~ 0.219   # Table 1: eta(Nmax) = 0.219 +/- 0.082 (bootstrap SD 0.51 ~ sqrt(0.219))
     etalkdecay_growth_delay   ~ 0.184   # Table 1: eta(dgs)  = 0.184 +/- 0.071 (bootstrap SD 0.43 ~ sqrt(0.184))
     etalkdecay_kill_delay   ~ 0.079   # Table 1: eta(dks)  = 0.079 +/- 0.029 (bootstrap SD 0.26 ~ sqrt(0.079))
@@ -174,14 +174,14 @@ Schmidt_2009_rwj416457 <- function() {
 
   model({
     # ---- Back-transform structural parameters from the log scale ----
-    ks    <- exp(lks   + etalks)
+    kgrow    <- exp(lkgrow   + etalkgrow)
     kmax  <- exp(lkkill)
     ec50  <- exp(lec50)
     popmax  <- exp(lpopmax + etalpopmax)
     kdecay_growth_delay   <- exp(lkdecay_growth_delay  + etalkdecay_growth_delay)
     kdecay_kill_delay   <- exp(lkdecay_kill_delay  + etalkdecay_kill_delay)
     k_susceptible_persister   <- exp(lk_susceptible_persister)
-    kd    <- exp(lkd)
+    kdeath    <- exp(lkdeath)
     fsusc <- expit(logitfsen)   # back-transform logit -> initial susceptible fraction
     ninit <- exp(lninit)
 
@@ -200,8 +200,8 @@ Schmidt_2009_rwj416457 <- function() {
     kill <- kmax * central / (ec50 + central) * delay_kill
 
     # ---- Susceptible pool (Schmidt 2009 Eq 2) ----
-    d/dt(bact_susceptible) <- ks  * plat * delay_growth * bact_susceptible -
-                              kd  * bact_susceptible -
+    d/dt(bact_susceptible) <- kgrow  * plat * delay_growth * bact_susceptible -
+                              kdeath  * bact_susceptible -
                               k_susceptible_persister * bact_susceptible +
                               k_persister_susceptible * bact_persister -
                               kill * bact_susceptible
@@ -210,7 +210,7 @@ Schmidt_2009_rwj416457 <- function() {
     # Insusceptible to the antibiotic; only S<->P transfer and natural death apply.
     d/dt(bact_persister)   <- k_susceptible_persister * bact_susceptible -
                               k_persister_susceptible * bact_persister -
-                              kd  * bact_persister
+                              kdeath  * bact_persister
 
     # ---- Antibiotic concentration in the MHB medium (first-order) ----
     # The central state numerically equals the broth concentration (no

@@ -96,11 +96,11 @@ str(readModelDb("Lakshminarayana_2015_cipargamin_auctre")()$population, max.leve
 | PK `propSd` | 0 (FIXED) | Not reported (naive-pooled fit) |
 | Index and dose models: `log10 P = log10 Pmin + (log10 Pmax - log10 Pmin) / (1 + 10^((log10 EZ50 - log10 x) * s))` | n/a | Equation 1; x untransformed for %T>TRE (Methods, 'PK-PD relationship analysis of KAE609') |
 | `conc_threshold_pkpd` | 0.048 ug/mL (FIXED) | Results: IC99 61.6 nM; 2 x IC99 = 123 nM or 48 ng/mL |
-| Cmax/TRE: `lparasitemia_min`, `lpmax`, `lec50`, `hill` | 0.12, 34.51, 5.43, -1.87 | Table 5 |
-| AUC0-48/TRE: `lparasitemia_min`, `lpmax`, `lec50`, `hill` | 0.13, 32.66, 52.72, -1.63 | Table 5 |
-| %T>TRE: `lparasitemia_min`, `lpmax`, `lec50`, `hill` | 0.15, 53.09, 32.06, -0.031 | Table 5 |
+| Cmax/TRE: `lparasitemia_min`, `lparasitemia_max`, `lec50`, `hill` | 0.12, 34.51, 5.43, -1.87 | Table 5 |
+| AUC0-48/TRE: `lparasitemia_min`, `lparasitemia_max`, `lec50`, `hill` | 0.13, 32.66, 52.72, -1.63 | Table 5 |
+| %T>TRE: `lparasitemia_min`, `lparasitemia_max`, `lec50`, `hill` | 0.15, 53.09, 32.06, -0.031 | Table 5 |
 | Index-model `expSd` | 0.34, 0.22, 0.17 x ln(10) | Results: standard error of the estimate Sy.x (log10 units) |
-| Dose models: `lparasitemia_min`, `lpmax`, `led90`, `hill` | per compound | Table 3 |
+| Dose models: `lparasitemia_min`, `lparasitemia_max`, `led90`, `hill` | per compound | Table 3 |
 | Dose models: `ez50 = ed90 / 9^(1 / -hill)` | n/a | Derived; see 'ED90 and EZ50' below |
 | Dose-model `expSd` | 0 (FIXED) | Not reported |
 
@@ -400,7 +400,7 @@ dose_summary <- bind_rows(lapply(names(dose_models), function(cmpd) {
   p <- setNames(ini$est, ini$name)
   ed90 <- exp(p[["led90"]])
   out <- solve_dose(dose_models[[cmpd]], c(0, ed90, 1e4))
-  lo <- log10(exp(p[["lparasitemia_min"]])); hi <- log10(exp(p[["lpmax"]]))
+  lo <- log10(exp(p[["lparasitemia_min"]])); hi <- log10(exp(p[["lparasitemia_max"]]))
   tibble(
     compound = cmpd, ED90 = ed90, hill = p[["hill"]],
     EZ50 = ed90 / 9^(1 / -p[["hill"]]),

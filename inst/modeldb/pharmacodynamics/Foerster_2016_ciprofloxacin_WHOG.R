@@ -43,7 +43,7 @@ Foerster_2016_ciprofloxacin_WHOG <- function() {
   )
 
   ini({
-    zmic <- 0.0327
+    mic_pharmacodynamic <- 0.0327
     label("Pharmacodynamic MIC zMIC, net growth zero (ug/mL)") # Foerster 2016 Table S2, WHO G, zMIC = 0.0327 +/- 0.0094 ug/mL
     hill <- 0.69
     label("Hill steepness coefficient kappa of the net-growth curve (unitless)") # Foerster 2016 Table S2, WHO G, k = 0.69 +/- 0.14
@@ -63,7 +63,7 @@ Foerster_2016_ciprofloxacin_WHOG <- function() {
     # Antimicrobial concentration a (ug/mL), held static in the central
     # compartment (no PK in an in-vitro time-kill assay).
     amp <- central
-    ratio <- (amp / zmic)^hill
+    ratio <- (amp / mic_pharmacodynamic)^hill
 
     # Regoes (2004) net-growth Hill function (Foerster 2016 Pharmacodynamic model
     # equation): psi(a) = psimax - mu(a).

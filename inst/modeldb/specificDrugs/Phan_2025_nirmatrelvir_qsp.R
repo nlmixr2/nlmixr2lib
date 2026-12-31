@@ -144,7 +144,7 @@ Phan_2025_nirmatrelvir_qsp <- function() {
     # Materials and Methods 'Data fitting' and reproduced in that code.
     nlbeta <- 8.06
     label("Negative log10 infection-rate constant -log10(beta), logit-normal on [7.5, 9] (unitless)") # Pop_est(1) = 8.06; beta = 10^-nlbeta
-    lp <- 2.65
+    lprod_virus <- 2.65
     label("log10 viral production rate per infected cell log10(p), log-normal (unitless)") # Pop_est(2) = 2.65; p = 10^lp copies/cell/day
     k_refractory_target_pop <- 0.17
     label("Maximum return rate of refractory cells to susceptible rho, logit-normal on [0, 1] (1/day)") # Pop_est(3) = 0.17
@@ -183,7 +183,7 @@ Phan_2025_nirmatrelvir_qsp <- function() {
     # Between-subject variances = SD_RE^2 (SD_RE is the reported random-effect
     # SD; see Errata on the code applying it as SD_RE^2 in simulation).
     etanlbeta ~ 0.2704 # SD_RE(1) = 0.52; 0.52^2
-    etalp ~ 0.001225 # SD_RE(2) = 0.035; 0.035^2
+    etalprod_virus ~ 0.001225 # SD_RE(2) = 0.035; 0.035^2
     etarho ~ 0.9801 # SD_RE(3) = 0.99; 0.99^2
     etanlphi ~ 0.005929 # SD_RE(4) = 0.077; 0.077^2
     etakdeath_infected_base ~ 0.0784 # SD_RE(5) = 0.28; 0.28^2
@@ -206,7 +206,7 @@ Phan_2025_nirmatrelvir_qsp <- function() {
     beta <- 10^(-nlbeta_i)
 
     # p: log10(p) carries multiplicative log-normal IIV (authors' code).
-    p <- 10^(lp * exp(etalp))
+    prod_virus <- 10^(lprod_virus * exp(etalprod_virus))
 
     # rho: logit-normal on [0, 1].
     rho <- expit(log(k_refractory_target_pop / (1 - k_refractory_target_pop)) + etarho)
@@ -260,7 +260,7 @@ Phan_2025_nirmatrelvir_qsp <- function() {
     d/dt(refractory) <- phi * infected * target - rhoI * refractory
     d/dt(eclipse) <- beta * target * virus - ktr_eclipse * eclipse
     d/dt(infected) <- ktr_eclipse * eclipse - delta * infected
-    d/dt(virus) <- (1 - eff) * p * infected - kel_virus * virus
+    d/dt(virus) <- (1 - eff) * prod_virus * infected - kel_virus * virus
 
     target(0) <- target0
     refractory(0) <- 0

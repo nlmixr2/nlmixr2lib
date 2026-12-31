@@ -50,7 +50,8 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     "lspdnrm",
     "logit_flymphocyte",
     "logitf_slow_detaching",
-    "logitf_released"
+    "logitf_released",
+    "sf_eta_kdeath_blood"
   )
 
   units <- list(
@@ -278,7 +279,7 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     #   omega(CLLtiss,baseline) = sqrt(ln(1 + 1.52^2)) = 1.0942  (CV 152%)
     #   omega(kd,bld,TN)        = sqrt(ln(1 + 1.12^2)) = 0.9016  (CV 112%)
     #   sc_kdb = 0.9016 / 1.0942 = 0.824
-    sc_kdb <- fixed(0.824)
+    sf_eta_kdeath_blood <- fixed(0.824)
     label("Scaling of the shared CLLtiss,baseline random effect onto kd,bld, reproducing their 100% correlation (unitless)")  # derived from Table 1 CV% for CLLtiss,baseline (152%) and kd,bld,TN (112%); Table 1 footnote b
 
     # --- IIV ------------------------------------------------------------
@@ -385,8 +386,8 @@ Ibrahim_2025_ibrutinib_cll <- function() {
 
     # kd,bld reuses the CLLtiss,baseline random effect, scaled, which is how
     # the authors encoded the 100% correlation of Table 1 footnote b.
-    kd_bld_tn <- exp(lkd_bld + etalrbase_clltiss * sc_kdb)
-    kd_bld_rr <- exp((lkd_bld + cov_rr_kd_bld) + etalrbase_clltiss * sc_kdb)
+    kd_bld_tn <- exp(lkd_bld + etalrbase_clltiss * sf_eta_kdeath_blood)
+    kd_bld_rr <- exp((lkd_bld + cov_rr_kd_bld) + etalrbase_clltiss * sf_eta_kdeath_blood)
 
     odds_f1 <- exp(logitf_slow_detaching + etalogitf_slow_detaching)
     f1      <- odds_f1 / (1 + odds_f1)

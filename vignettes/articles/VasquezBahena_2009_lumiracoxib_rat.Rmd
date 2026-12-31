@@ -59,7 +59,7 @@ table below collects them in one place for review.
 | `imax_frel`                    | 0.67                   | Table 1                      |
 | `fdepot_dose50`                     | 4.3 mg/kg              | Table 1                      |
 | `lfrel` IIV anchor             | fixed at log(1)        | Table 1 IIV row              |
-| `ks_cox2_saline` (saline-only) | 0.21 COX-2/h           | Table 3 footnote a (p. 183)  |
+| `ksyn_cox2_saline` (saline-only) | 0.21 COX-2/h           | Table 3 footnote a (p. 183)  |
 | `a_cox2` (gamma amplitude)     | 1.42                   | Table 3 'Experiment I and II' |
 | `pow_time_ks_cox2` (gamma shape)     | 1.3                    | Table 3                      |
 | `kdecay_ks_cox2` (gamma decay)      | 0.33 1/h               | Table 3                      |
@@ -391,7 +391,7 @@ knitr::kable(
   `data-raw/registers/covariates/` alongside this extraction. CARRAGEENAN
   = 1 selects the gamma-function synthesis rate
   `ks_cox2(t) = A * t^alpha * exp(-beta * t)` (Eq. 3); CARRAGEENAN = 0 selects
-  the constant saline rate `ks_cox2_saline` (Table 3 footnote a). Both
+  the constant saline rate `ksyn_cox2_saline` (Table 3 footnote a). Both
   scenarios start at `cox2(0) = 0` per the explicit assumption in Methods,
   COX-2 model, paragraph 2.
 

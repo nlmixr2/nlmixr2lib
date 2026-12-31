@@ -53,7 +53,7 @@ Chatelut_1999_interferon_alfa_2b <- function() {
     # of alpha interferon"). Typical values are reported as the mean estimate
     # with 95% confidence interval; values below are the mean point estimates.
 
-    lfr_zo <- log(0.24);   label("Fraction of bioavailable dose absorbed via the zero-order arm, Fz (unitless)")  # Table 3: Fz = 0.24 (95% CI 0.16-0.32)
+    lf_zero_order <- log(0.24);   label("Fraction of bioavailable dose absorbed via the zero-order arm, Fz (unitless)")  # Table 3: Fz = 0.24 (95% CI 0.16-0.32)
     ld1   <- log(2.5);    label("Duration of zero-order absorption phase, tk0 (h)")                              # Table 3: tk0 = 2.5 h (95% CI 1.9-3.0)
     lka    <- log(0.18);   label("First-order absorption rate constant for the post-zero-order phase, ka (1/h)")  # Table 3: ka = 0.18 1/h (95% CI 0.14-0.22)
     lvc    <- log(91);     label("Apparent central volume of distribution per m^2 of BSA, V/F (L/m^2)")           # Table 3: V/F = 91 L/m^2 (95% CI 72-110)
@@ -70,7 +70,7 @@ Chatelut_1999_interferon_alfa_2b <- function() {
     # as %CV with 95% CI. The paper Methods state 'A proportional error model
     # was used for the interpatient variabilities', i.e. theta_i = theta * exp(eta).
     # Convert CV% to log-scale variance: omega^2 = log(1 + CV^2).
-    etalfr_zo ~ 0.1034   # Table 3: Fz IIV 33% CV -> log(1 + 0.33^2) = log(1.1089) = 0.1034
+    etalf_zero_order ~ 0.1034   # Table 3: Fz IIV 33% CV -> log(1 + 0.33^2) = log(1.1089) = 0.1034
     etald1   ~ 0.1034   # Table 3: tk0 IIV 33% CV -> same calculation
     etalka    ~ 0.1484   # Table 3: ka IIV 40% CV -> log(1 + 0.40^2) = log(1.1600) = 0.1484
     etalvc    ~ 0.03922  # Table 3: V/F IIV 20% CV -> log(1 + 0.20^2) = log(1.04)   = 0.03922
@@ -87,7 +87,7 @@ Chatelut_1999_interferon_alfa_2b <- function() {
 
   model({
     # Individual PK parameters.
-    fr_zo <- exp(lfr_zo + etalfr_zo)
+    f_zero_order <- exp(lf_zero_order + etalf_zero_order)
     d1   <- exp(ld1 + etald1)
     ka    <- exp(lka  + etalka)
 
@@ -111,7 +111,7 @@ Chatelut_1999_interferon_alfa_2b <- function() {
     # model.
     mtime(tk_switch) <- d1
 
-    kzero <- fr_zo * podo(depot) / d1
+    kzero <- f_zero_order * podo(depot) / d1
     if (tad(depot) > d1) kzero <- 0.0
 
     ka_eff <- ka

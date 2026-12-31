@@ -140,7 +140,7 @@ Faraj_2020_pyrazinamide <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lk_fast_nonm", "lk_slow_nonm", "lk_slow_fast")
+  paper_specific_parameters <- c("lk_fast_nonm", "lk_slow_nonm", "lk_slow_fast", "lk_nonm_slow")
 
   ini({
     # =========================================================================
@@ -187,7 +187,7 @@ Faraj_2020_pyrazinamide <- function() {
     lk_slow_fast <- fixed(log(0.0145))
     label("Transfer rate from slow- to fast-multiplying state kSF, from Clewe 2016 (1/day)") # Table 1: kSF = 0.0145 day^-1 (FIX)
 
-    lkns <- fixed(log(0.00123))
+    lk_nonm_slow <- fixed(log(0.00123))
     label("Transfer rate from non- to slow-multiplying state kNS, from Clewe 2016 (1/day)") # Table 1: kNS = 0.00123 day^-1 (FIX); Eq. 2-3 and Text 3 confirm N->S
 
     lkfslin <- fixed(log(0.00166))
@@ -276,7 +276,7 @@ Faraj_2020_pyrazinamide <- function() {
     k_fast_nonm <- exp(lk_fast_nonm)
     k_slow_nonm <- exp(lk_slow_nonm)
     k_slow_fast <- exp(lk_slow_fast)
-    kns <- exp(lkns)
+    k_nonm_slow <- exp(lk_nonm_slow)
     kfslin <- exp(lkfslin)
     rbase_fast <- exp(lrbase_fast)
     rbase <- exp(lrbase)
@@ -301,8 +301,8 @@ Faraj_2020_pyrazinamide <- function() {
     # 7. MTP PD ODE system (Eqs. 1-3, 5; Supplementary Text 3 divides day^-1
     #    rates by 24 to integrate on the hour time grid).
     d/dt(fast) <- (fast * growth + k_slow_fast * slow - kfs * fast - k_fast_nonm * fast) / 24
-    d/dt(slow) <- (kfs * fast + kns * nonm - k_slow_nonm * slow - k_slow_fast * slow - sd_eff * slow) / 24
-    d/dt(nonm) <- (k_slow_nonm * slow + k_fast_nonm * fast - kns * nonm) / 24
+    d/dt(slow) <- (kfs * fast + k_nonm_slow * nonm - k_slow_nonm * slow - k_slow_fast * slow - sd_eff * slow) / 24
+    d/dt(nonm) <- (k_slow_nonm * slow + k_fast_nonm * fast - k_nonm_slow * nonm) / 24
 
     # 8. Initial conditions and zero-order depot input duration.
     dur(depot) <- d1

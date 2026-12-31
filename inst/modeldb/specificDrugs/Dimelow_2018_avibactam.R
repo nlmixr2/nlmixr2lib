@@ -70,7 +70,7 @@ Dimelow_2018_avibactam <- function() {
     # Plasma-to-ELF link -- Table 2, avibactam rows. Direct response with a
     # power link function, selected over the proportional (22 OFV units worse)
     # and saturable (6 OFV units worse) link functions in Sect. 3.3.
-    lrelf <- log(0.472); label("ELF / total-plasma penetration ratio at a plasma concentration of 1 mg/L (unitless)") # Table 2 avibactam 'EPR (1 mg/l)' = 0.472 (RSE 11%)
+    lratio_elf_plasma <- log(0.472); label("ELF / total-plasma penetration ratio at a plasma concentration of 1 mg/L (unitless)") # Table 2 avibactam 'EPR (1 mg/l)' = 0.472 (RSE 11%)
     lpow_elf <- log(0.860); label("Power exponent of total plasma concentration in the plasma-to-ELF link (unitless)") # Table 2 avibactam POW = 0.860 (RSE 5%)
 
     # Between-subject variability. Sect. 2.2: 'Between-subject variability in
@@ -86,7 +86,7 @@ Dimelow_2018_avibactam <- function() {
     etalvp2 ~ log(1 + 0.20^2) # Table 1 avibactam V3, BSV CV = 20% (1.15-2.17 L)
     etalq ~ log(1 + 0.60^2) # Table 1 avibactam Q12, BSV CV = 60% (2.19-13.45 L/h)
     etalq2 ~ log(1 + 0.75^2) # Table 1 avibactam Q13, BSV CV = 75% (0.05-0.43 L/h)
-    etalrelf ~ log(1 + 0.68^2) # Table 2 avibactam EPR (1 mg/l), BSV CV = 68% (0.172-1.298)
+    etalratio_elf_plasma ~ log(1 + 0.68^2) # Table 2 avibactam EPR (1 mg/l), BSV CV = 68% (0.172-1.298)
     etalpow_elf ~ log(1 + 0.23^2) # Table 2 avibactam POW, BSV CV = 23% (0.588-1.259)
 
     # Residual error. Sect. 2.2: plasma residual noise is proportional to the
@@ -112,7 +112,7 @@ Dimelow_2018_avibactam <- function() {
     q2 <- exp(lq2 + etalq2)
 
     # Individual plasma-to-ELF link parameters
-    relf <- exp(lrelf + etalrelf)
+    ratio_elf_plasma <- exp(lratio_elf_plasma + etalratio_elf_plasma)
     pow_elf <- exp(lpow_elf + etalpow_elf)
 
     # Micro-constants
@@ -135,7 +135,7 @@ Dimelow_2018_avibactam <- function() {
     # max(Cc, 0): past washout, integration noise can take the concentration
     # slightly negative, where the non-integer partition power is NaN.
     cc_pos <- max(Cc, 0)
-    Celf <- relf * cc_pos^pow_elf
+    Celf <- ratio_elf_plasma * cc_pos^pow_elf
 
     # The plasma proportional SD is itself a per-subject quantity (Table 1
     # reports a median RESMp with 45% CV), so the residual magnitude is scaled

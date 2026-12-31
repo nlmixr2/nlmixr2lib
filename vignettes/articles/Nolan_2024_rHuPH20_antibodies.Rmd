@@ -98,7 +98,7 @@ param_rows <- c(
   lka = "kaPH20 (1/day)", lka_hyaluronidase = "kaPH20 (1/day)",
   lfdepot = "FPH20", lfdepot_hyaluronidase = "FPH20",
   lrbase_target = "Tss (nM)", lkdeg = "kdeg (1/day)", lkd = "Kd (nM)",
-  lk1 = "kon (1/(nM*day))"
+  lkon = "kon (1/(nM*day))"
 )
 packaged <- bind_rows(lapply(names(uis), function(d) {
   ini <- uis[[d]]$iniDf

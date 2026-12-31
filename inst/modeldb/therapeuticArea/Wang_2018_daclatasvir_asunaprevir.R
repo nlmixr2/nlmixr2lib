@@ -191,9 +191,9 @@ Wang_2018_daclatasvir_asunaprevir <- function() {
 
     # ---- Estimated VD system parameters ----
     lkel_virus       <- log(20.4); label("Virion clearance rate constant c (1/day)")                          # Wang 2018 Table 4: c = 20.4 /day
-    lp       <- log(148);  label("Virion production rate constant p (virions/cells/day)")             # Wang 2018 Table 4: p = 148 virions/cells/day
+    lprod_virus       <- log(148);  label("Virion production rate constant p (virions/cells/day)")             # Wang 2018 Table 4: p = 148 virions/cells/day
     etalkel_virus    ~ log(1 + 0.221^2)  # Wang 2018 Table 4: c IIV CV = 22.1 percent -> omega^2 = log(1 + 0.221^2) = 0.0479
-    etalp    ~ log(1 + 1.411^2)  # Wang 2018 Table 4: p IIV CV = 141.1 percent -> omega^2 = log(1 + 1.411^2) = 1.0972
+    etalprod_virus    ~ log(1 + 1.411^2)  # Wang 2018 Table 4: p IIV CV = 141.1 percent -> omega^2 = log(1 + 1.411^2) = 1.0972
 
     # ---- Effect-compartment rate constants (drug-specific) ----
     lkce_dcv <- log(0.0041)
@@ -318,7 +318,7 @@ Wang_2018_daclatasvir_asunaprevir <- function() {
     R0_vd     <- exp(lreproduction_basic)
     delta_vd  <- exp(lkdeath_infected)
     c_vd      <- exp(lkel_virus + etalkel_virus)
-    p_vd      <- exp(lp + etalp)
+    p_vd      <- exp(lprod_virus + etalprod_virus)
 
     # Derived VD constants. s = d * Tmax (Wang 2018 sets s/d = Tmax = 18.5e6
     # at the pre-infection steady state). beta is the infection rate

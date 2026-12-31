@@ -101,7 +101,7 @@ Seurat_2020_cetuximab_drugM_tgi <- function() {
     # Tumor growth inhibition model (Equation 3).
     lrbase <- log(100)
     label("Typical baseline tumor size TS0 (mm)") # Table 1 TS0 = 100 mm (a)
-    lp <- fixed(log(0.001))
+    lkgrow <- fixed(log(0.001))
     label("Natural tumor growth rate KS (1/week)") # Table 1 KS = 0.001 week-1
     lkkill_soc <- fixed(log(0.015))
     label("Standard-of-care (chemotherapy, incl. placebo response) kill rate KDSoC (1/week)") # Table 1 KDSoC = 0.015 week-1
@@ -146,7 +146,7 @@ Seurat_2020_cetuximab_drugM_tgi <- function() {
     auc_m <- DOSE_DRUGM_MG / cl_drugm
 
     rbase <- exp(lrbase + etalrbase)
-    p <- exp(lp)
+    kgrow <- exp(lkgrow)
     kkill_soc_i <- exp(lkkill_soc + etalkkill_soc)
     kkill_cetuximab_i <- exp(lkkill_cetuximab + etalkkill_cetuximab)
     kkill_drugm_i <- kkill_drugm * exp(etakkill_drugm)
@@ -160,7 +160,7 @@ Seurat_2020_cetuximab_drugM_tgi <- function() {
     kd <- kkill_soc_i + kkill_cetuximab_i * auc_c +
       kkill_drugm_i * auc_m * (1 + int_i * auc_c / (auc50_int + auc_c))
     tumor_size(0) <- rbase
-    d/dt(tumor_size) <- p * tumor_size - kd * exp(-kdecay_drug_effect * t) * tumor_size
+    d/dt(tumor_size) <- kgrow * tumor_size - kd * exp(-kdecay_drug_effect * t) * tumor_size
 
     tumor_size ~ prop(propSd)
   })

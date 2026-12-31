@@ -44,7 +44,7 @@ Horita_2018_rifampicin <- function() {
     # Structural PK parameters -- Horita 2018 Table 2 final population pharmacokinetic
     # model for rifampin. Typical values are at the cohort median weight 14.3 kg (see
     # the WT covariate notes for the reference-weight derivation).
-    logitfr_zo <- logit(0.0878); label("Fraction of dose absorbed via zero-order (fraction)")   # Table 2: Fr (proportion) = 0.0878 (RSE 34%) -- 'About 9% was explained by zero-order absorption'
+    logitf_zero_order <- logit(0.0878); label("Fraction of dose absorbed via zero-order (fraction)")   # Table 2: Fr (proportion) = 0.0878 (RSE 34%) -- 'About 9% was explained by zero-order absorption'
     ld1       <- log(0.342);    label("Duration of zero-order absorption phase, Tk0 (h)")        # Table 2: Tk0 = 0.342 h (RSE 19%)
     lka        <- log(0.645);    label("First-order absorption rate constant after zero-order phase, ka (1/h)")  # Table 2: ka = 0.645 1/h (RSE 14%)
     lvc        <- log(13.8);     label("Apparent central volume of distribution V/F at WT = 14.3 kg (L)")  # Table 2: V/F = 13.8 L (RSE 10%)
@@ -58,7 +58,7 @@ Horita_2018_rifampicin <- function() {
     # Inter-individual variability. Table 2 IIV column reports 'omega (CV%)' on the
     # log scale (back-transformed via CV% = sqrt(exp(omega^2) - 1) * 100). Encode
     # variance = omega^2.
-    etalogitfr_zo ~ 1.166   # Table 2: 1.08 (148.7% CV)  -- 1.08^2 = 1.166 (logit-scale variance for the zero-order fraction)
+    etalogitf_zero_order ~ 1.166   # Table 2: 1.08 (148.7% CV)  -- 1.08^2 = 1.166 (logit-scale variance for the zero-order fraction)
     etald1       ~ 0.835   # Table 2: 0.914 (114.3% CV) -- 0.914^2 = 0.835
     etalka        ~ 0.215   # Table 2: 0.464 (49% CV)    -- 0.464^2 = 0.215
     etalvc        ~ 0.0471  # Table 2: 0.217 (22% CV)    -- 0.217^2 = 0.0471
@@ -75,7 +75,7 @@ Horita_2018_rifampicin <- function() {
 
   model({
     # Individual PK parameters with allometric weight scaling (reference 14.3 kg).
-    fr_zo <- expit(logitfr_zo + etalogitfr_zo)
+    f_zero_order <- expit(logitf_zero_order + etalogitf_zero_order)
     d1   <- exp(ld1 + etald1)
     ka    <- exp(lka  + etalka)
     cl    <- exp(lcl  + etalcl) * (WT / 14.3)^cov_wt_cl
@@ -91,7 +91,7 @@ Horita_2018_rifampicin <- function() {
     # This follows the rxode2 idiom used in Cirincione_2017_exenatide.R.
     mtime(tk_switch) <- d1
 
-    kzero <- fr_zo * podo(depot) / d1
+    kzero <- f_zero_order * podo(depot) / d1
     if (tad(depot) > d1) kzero <- 0.0
 
     ka_eff <- ka

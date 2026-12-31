@@ -117,7 +117,7 @@ Olivares_2025_ceftriaxone_microbiota <- function() {
     lk21 <- log(0.47); label("Peripheral-to-central transfer rate (1/h)")  # Table S1 k21_CRO = 0.47 (3.8%)
     lk_central_transit1 <- log(0.00030); label("Central-to-intestinal-tract elimination rate (1/h)")  # Table S1 kct_CRO = 0.00030 (50.1%)
     lktr_intestine <- log(0.14); label("Inter-transit rate between intestinal compartments (1/h)")  # Table S1 kt_CRO = 0.14 (17.6%)
-    lkf <- log(0.10); label("Elimination rate from the lower intestinal tract (1/h)")  # Table S1 kf_CRO = 0.10 (18.1%)
+    lkfeces <- log(0.10); label("Elimination rate from the lower intestinal tract (1/h)")  # Table S1 kf_CRO = 0.10 (18.1%)
 
     # DAV132 activated-charcoal sub-model, fixed from Khoudour et al.
     # (reference 12). Inert unless charcoal is dosed.
@@ -139,7 +139,7 @@ Olivares_2025_ceftriaxone_microbiota <- function() {
     etalk21 ~ 0.0144  # Table S1 SD(k21_CRO) = 0.12 (54.3%)
     etalk_central_transit1 ~ 7.4529  # Table S1 SD(kct_CRO) = 2.73 (13.5%)
     etalktr_intestine ~ 0.7225  # Table S1 SD(kt_CRO) = 0.85 (21.7%)
-    etalkf ~ 0.1225  # Table S1 SD(kf_CRO) = 0.35 (50.7%)
+    etalkfeces ~ 0.1225  # Table S1 SD(kf_CRO) = 0.35 (50.7%)
     etalkt_dav ~ fixed(0.1156)  # Table S1 SD(kt_DAV132) = 0.34, from Khoudour et al.
     etalkcharc ~ fixed(2.0164)  # Table S1 SD(kcharc) = 1.42, from Khoudour et al.
     etalk_adsorption_charcoal ~ 3.4969  # Table S1 SD(kad_CRO) = 1.87 (27.9%)
@@ -166,7 +166,7 @@ Olivares_2025_ceftriaxone_microbiota <- function() {
     k21 <- exp(lk21 + etalk21)
     k_central_transit1 <- exp(lk_central_transit1 + etalk_central_transit1)
     ktr_intestine <- exp(lktr_intestine + etalktr_intestine)
-    kf <- exp(lkf + etalkf)
+    kfeces <- exp(lkfeces + etalkfeces)
     kt_dav <- exp(lkt_dav + etalkt_dav)
     kcharc <- exp(lkcharc + etalkcharc)
     k_adsorption_charcoal <- exp(lk_adsorption_charcoal + etalk_adsorption_charcoal)
@@ -181,7 +181,7 @@ Olivares_2025_ceftriaxone_microbiota <- function() {
     d/dt(transit1) <- k_central_transit1 * central - ktr_intestine * transit1
     d/dt(transit2) <- ktr_intestine * transit1 - ktr_intestine * transit2
     d/dt(transit3) <- ktr_intestine * transit2 - ktr_intestine * transit3
-    d/dt(feces) <- ktr_intestine * transit3 - kf * feces - k_adsorption_charcoal * charcoal * feces
+    d/dt(feces) <- ktr_intestine * transit3 - kfeces * feces - k_adsorption_charcoal * charcoal * feces
 
     # DAV132 activated-charcoal delivery and elimination (inert unless dosed)
     d/dt(dav_transit1) <- -kt_dav * dav_transit1

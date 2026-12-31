@@ -19,5 +19,9 @@ former_names:
   now: k_resistance_on
   models: 1
   step: short-names
+- name: lkon
+  now: lk_resistance_on
+  models: 1
+  step: short-stems
 gloss: canonical rate constant of the onset of adaptive resistance
 section: Paper-named mechanistic parameters

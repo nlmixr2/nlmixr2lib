@@ -187,7 +187,7 @@ DeGaetano_2012_cyclosporine_qsp <- function() {
     kdeg_antigen_environmental <- fixed(1) ; label("E first-order elimination rate (1/year)")                     # Table 2 kxe = 1
 
     # --- Regenerating allograft antigen S / L (Eq 3, 4) ---
-    ks <- fixed(2) ; label("S logistic self-regeneration rate (1/year)")                   # Table 2 ks = 2
+    kgrow_antigen_regenerating <- fixed(2) ; label("S logistic self-regeneration rate (1/year)")                   # Table 2 ks = 2
     Sstar <- fixed(7) ; label("S carrying capacity (ug/L)")                                # Table 2 S* = 7
     kkill_antigen_regenerating <- fixed(0.15) ; label("S elimination by Cl, second order (10^-3 uL/cell/year)")  # Table 2 kxsc = 0.15 (x10^-3)
     k_s_l <- fixed(1.5) ; label("S to L processing (transfer) rate (1/year)")                # Table 2 kls = 1.5
@@ -249,7 +249,7 @@ DeGaetano_2012_cyclosporine_qsp <- function() {
     # (Eq 3, 4, 5). S regenerates logistically toward Sstar; L is its
     # processed form; Cl are the T-cells it primes.
     # ===================================================================
-    d/dt(S) <- ks * S * (1 - S / Sstar) - kkill_antigen_regenerating * Cl * S                             # Eq 3 (kstau impulse via event)
+    d/dt(S) <- kgrow_antigen_regenerating * S * (1 - S / Sstar) - kkill_antigen_regenerating * Cl * S                             # Eq 3 (kstau impulse via event)
     d/dt(L) <- k_s_l * S - kkill_antigen_regenerating_processed * Cl * L - kdeg_antigen_regenerating_processed * L                                    # Eq 4
     d/dt(Cl) <- kin_tcell + kcac * Cl * L - kdeath_tcell_regenerating * S * Cl - kdeath_tcell_regenerating_processed * L * Cl - kdeath_tcell * Cl       # Eq 5
 

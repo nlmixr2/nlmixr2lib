@@ -77,7 +77,9 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     "vpe_adc",
     "vpe_pay",
     "her2_per_cell",
-    "ratio_agneg_agpos"
+    "ratio_agneg_agpos",
+    "perm_capillary_adc",
+    "perm_capillary_payload"
   )
 
   covariateData <- list()
@@ -205,9 +207,9 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     label("Spontaneous linker deconjugation rate (1/h)") # Table D 'kdc'; 0 except Fig 4
 
     # ---- Permeability ----------------------------------------------------
-    p_adc_cap <- fixed(10.8)
+    perm_capillary_adc <- fixed(10.8)
     label("ADC permeability across tumor capillary (um/h)") # Table D 'PA'
-    p_pay_cap <- fixed(3600)
+    perm_capillary_payload <- fixed(3600)
     label("Payload permeability across tumor capillary (um/h)") # Table D 'PE'
     pmemb <- fixed(123.2)
     label("Payload permeability across Ag+ cell membrane (um/h)") # Table D 'PE,c'
@@ -286,10 +288,10 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     kel_pay <- cl_pay / vce_pay
 
     # --- Krogh-cylinder plasma<->tumor permeation ------------------------
-    perm_pl_ADC <- 2 * p_adc_cap * r_capillary / r_krogh^2 * (Vtu / vce_adc)
-    perm_tu_ADC <- 2 * p_adc_cap * r_capillary / r_krogh^2 * (1 / void_frac_adc)
-    perm_pl_pay <- 2 * p_pay_cap * r_capillary / r_krogh^2 * (Vtu / vce_pay)
-    perm_tu_pay <- 2 * p_pay_cap * r_capillary / r_krogh^2 * (1 / void_frac_payload)
+    perm_pl_ADC <- 2 * perm_capillary_adc * r_capillary / r_krogh^2 * (Vtu / vce_adc)
+    perm_tu_ADC <- 2 * perm_capillary_adc * r_capillary / r_krogh^2 * (1 / void_frac_adc)
+    perm_pl_pay <- 2 * perm_capillary_payload * r_capillary / r_krogh^2 * (Vtu / vce_pay)
+    perm_tu_pay <- 2 * perm_capillary_payload * r_capillary / r_krogh^2 * (1 / void_frac_payload)
 
     # --- Intracellular payload per cell and Hill killing -----------------
     # flag_one_cell guard keeps the Ag- denominator nonzero in the One-Cell

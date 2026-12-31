@@ -64,7 +64,7 @@ below collects them in one place for review.
 | Final CL_o equation TVCL = theta_CL * (1 + RACE * theta_ASIANS_CL) * (1 - (theta_CL^TIME1/theta_CL) * exp(-theta_CL^TIME2 * TIME))    factored equivalently as `(cl_ss - cl_time * exp(-kdes * time_wk)) * (1 + cov_race_asian_cl * RACE_ASIAN)` | n/a | Hussein 1997 Table 4 'Structural models' block, p. 464 |
 | `lcl_ss` -> exp = 2.28 L/h | 2.28 | Table 4 row 'Oral clearance (CL_o)' theta_CL, p. 464 |
 | `lcl_time` -> exp = 0.338 L/h | 0.338 | Table 4 row 'Effect of duration of therapy on CL_o' theta_CL^TIME1, p. 464 |
-| `lkdes` -> exp = 0.119 /week | 0.119 | Table 4 row 'Effect of duration of therapy on CL_o' theta_CL^TIME2, p. 464 |
+| `lkdecay_autoinduction` -> exp = 0.119 /week | 0.119 | Table 4 row 'Effect of duration of therapy on CL_o' theta_CL^TIME2, p. 464 |
 | `lvc` -> exp = 77.4 L | 77.4 | Table 4 row 'Apparent volume of distribution (V/F)' theta_V, p. 464 |
 | `lka` -> exp = 3.18 /h | 3.18 | Table 4 row 'First-order absorption rate constant (K_a)' theta_Ka, p. 464 |
 | `cov_race_asian_cl` (Asian effect on CL_o) | -0.287 | Table 4 row 'Effect of Asians on CL_o' theta_CL^ASIANS, p. 464 |

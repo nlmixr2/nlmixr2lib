@@ -45,7 +45,7 @@ Saporta_2026_afabicin_invitro_mouse <- function() {
     "lamplitude_neutrophil_surge",
     "lwidth_neutrophil_surge",
     "strain_atcc33591",
-    "finoc_atcc33591",
+    "f_inoculum_atcc33591",
     "lratio_emax_thigh",
     "ltime_peak_neutrophil_surge"
   )
@@ -189,8 +189,8 @@ Saporta_2026_afabicin_invitro_mouse <- function() {
     mic <- fixed(0.008); label("Afabicin desphosphono MIC of the strain in the in vitro system (mg/L)")   # Saporta 2024 Supplementary Table S1: ATCC 29213 MIC 0.004 - 0.008 mg/L
     mic_thigh <- fixed(0.008); label("Afabicin desphosphono MIC of the strain in the thigh system (mg/L)") # Supplementary Table S1: ATCC 29213 MIC 0.008 mg/L
     # Starting inocula are set by the experiment, not estimated.
-    linoc <- fixed(log(1e6)); label("Log starting in vitro bacterial inoculum; design input (CFU/mL)")    # Saporta 2024 Methods: in vitro inocula about 6 log10 CFU/mL
-    linoc_thigh <- fixed(log(10^7.2)); label("Log thigh bacterial count at infection; design input (CFU/g)") # Table 2: treatment-group inoculum sizes 7.14 to 7.36 log10 CFU/g
+    linoculum <- fixed(log(1e6)); label("Log starting in vitro bacterial inoculum; design input (CFU/mL)")    # Saporta 2024 Methods: in vitro inocula about 6 log10 CFU/mL
+    linoculum_thigh <- fixed(log(10^7.2)); label("Log thigh bacterial count at infection; design input (CFU/g)") # Table 2: treatment-group inoculum sizes 7.14 to 7.36 log10 CFU/g
     strain_atcc33591 <- fixed(0); label("Indicator that the thigh strain is S. aureus ATCC 33591 or another strain (0); design input (unitless)") # Results: F33591 applies to ATCC 33591 only ('did not improve the model fit when evaluated for other strains')
     fu <- fixed(0.02); label("Unbound fraction of afabicin desphosphono in mouse plasma (fraction)")      # Saporta 2024 (reference 28) Methods: 'The unbound (fu = 0.02) afabicin desphosphono concentration'
 
@@ -201,7 +201,7 @@ Saporta_2026_afabicin_invitro_mouse <- function() {
     lbmax_thigh <- fixed(log(10^9.08)); label("Log maximum system capacity in the thigh, Bmax vivo (CFU/g)")   # Table 1: Bmax vivo = 9.08 log10 CFU/g (Fixed)
 
     # ---- Immune response (Table 1) -----------------------------------------
-    finoc_atcc33591 <- 0.437; label("Inoculum bioavailability for S. aureus ATCC 33591 in immunocompetent mice (fraction)") # Table 1: F33591 = 0.437 (RSE 6.2%)
+    f_inoculum_atcc33591 <- 0.437; label("Inoculum bioavailability for S. aureus ATCC 33591 in immunocompetent mice (fraction)") # Table 1: F33591 = 0.437 (RSE 6.2%)
     lcirc0 <- fixed(log(10^6.23)); label("Log baseline circulating neutrophil count Ncirc,T0 (cells/mL)")       # Table 1: Ncirc,T0 = 6.23 log10 N/mL (Fixed)
     lmtt <- fixed(log(37.7)); label("Log neutrophil maturation mean transit time MTT (h)")                      # Table 1: MTT = 37.7 h (Fixed)
     lpow_feedback <- fixed(log(0.149)); label("Log feedback exponent on (Ncirc,T0 / Ncirc) (unitless)")               # Supplementary text 1: dNprol/dt feedback exponent 0.149
@@ -321,10 +321,10 @@ Saporta_2026_afabicin_invitro_mouse <- function() {
     # All bacteria start in S; ASoff = 1 and ASon = 0. Every neutrophil state
     # starts at Ncirc,T0 (Supplementary text 1). The ATCC 33591 inoculum
     # enters with bioavailability F33591.
-    bact_s(0) <- exp(linoc)
+    bact_s(0) <- exp(linoculum)
     aroff(0) <- 1
-    finoc <- 1 + strain_atcc33591 * (finoc_atcc33591 - 1)
-    bact_s_thigh(0) <- finoc * exp(linoc_thigh)
+    finoc <- 1 + strain_atcc33591 * (f_inoculum_atcc33591 - 1)
+    bact_s_thigh(0) <- finoc * exp(linoculum_thigh)
     aroff_thigh(0) <- 1
     prol(0) <- circ0
     transit1(0) <- circ0

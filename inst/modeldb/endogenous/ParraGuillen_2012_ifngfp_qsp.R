@@ -45,7 +45,7 @@ ParraGuillen_2012_ifngfp_qsp <- function() {
     "oas_brain"
   )
 
-  paper_specific_parameters <- c("lifn50_isg15", "lifn50_oas", "lknunc", "lktran")
+  paper_specific_parameters <- c("lifn50_isg15", "lifn50_oas", "lk_DNA_DNA2")
   units <- list(
     time = "h",
     dosing = "none (plasmid is not an estimable dose; the active-DNA state starts at the arbitrary value 1 fixed in model())",
@@ -155,17 +155,17 @@ ParraGuillen_2012_ifngfp_qsp <- function() {
     # =====================================================================
 
     # --- Hepatic transcription from pDNA to mRNA (eqs 1-3; Berraondo 2009). ---
-    lknunc <- log(1.60) ; label("First-order degradation rate of active DNA, kNUNC (1/h)")           # Table 1 kNUNC = 1.60 (CV 0.0049)
-    lkint <- log(0.112) ; label("First-order conversion/degradation rate of DNA', kINT (1/h)")       # Table 1 kINT = 0.112 (CV 13.21)
+    lkdeg_DNA <- log(1.60) ; label("First-order degradation rate of active DNA, kNUNC (1/h)")           # Table 1 kNUNC = 1.60 (CV 0.0049)
+    lk_DNA_DNA2 <- log(0.112) ; label("First-order conversion/degradation rate of DNA', kINT (1/h)")       # Table 1 kINT = 0.112 (CV 13.21)
     lksyn_mrna_dna <- log(1080) ; label("mRNA transcription rate constant from DNA, kS1 (1/h)") # Table 1 kS1 = 1080 (CV 15.93)
     lkdeg <- log(2.12) ; label("First-order degradation rate of mRNA, kDEG (1/h)")                   # Table 1 kDEG = 2.12 (CV 1.24)
     lksyn_mrna_dna2 <- log(2.96) ; label("mRNA transcription rate constant from DNA', kS2 (1/h)") # Table 1 kS2 = 2.96 (CV 16.32)
 
     # --- Liver protein synthesis, transit delay and liver<->serum transfer
     #     (eqs 4-7). ---
-    lks <- log(769) ; label("Hepatic protein synthesis rate constant, kS (pg/h)")          # Table 1 kS = 769 (CV 0.4)
-    lkd <- log(22.4) ; label("Hepatic protein degradation rate constant, kD (1/h)")                  # Table 1 kD = 22.4 (CV 2.35)
-    lktran <- log(1.45) ; label("Transit rate constant delaying liver synthesis, kTRAN (1/h)")        # Table 1 kTRAN = 1.45 (CV 0.86)
+    lksyn_liver <- log(769) ; label("Hepatic protein synthesis rate constant, kS (pg/h)")          # Table 1 kS = 769 (CV 0.4)
+    lkdeg_liver <- log(22.4) ; label("Hepatic protein degradation rate constant, kD (1/h)")                  # Table 1 kD = 22.4 (CV 2.35)
+    lktr <- log(1.45) ; label("Transit rate constant delaying liver synthesis, kTRAN (1/h)")        # Table 1 kTRAN = 1.45 (CV 0.86)
     lk_liver_central <- log(120) ; label("Distribution rate constant liver to serum, kls (1/h)")                 # Table 1 kls = 120 (CV 11.75)
     lk_central_liver <- log(0.406) ; label("Distribution rate constant serum to liver, ksl (1/h)")               # Table 1 ksl = 0.406 (CV 11.85)
 
@@ -176,50 +176,50 @@ ParraGuillen_2012_ifngfp_qsp <- function() {
 
     # --- Liver ISG dynamics (eq 12, saturable synthesis). Same for both
     #     molecules (Table 2, liver common column). ---
-    lks_isg15_liver <- log(491) ; label("Liver ISG15 synthesis rate constant, kS_ISG (1/h)")  # Table 2 ISG15 liver kS_ISG = 491 (CV 7.31)
-    lkd_isg15_liver <- log(491) ; label("Liver ISG15 degradation rate constant, kD_ISG (1/h)")        # Table 2 ISG15 liver kD_ISG = 491 (CV 7.31)
+    lksyn_isg15_liver <- log(491) ; label("Liver ISG15 synthesis rate constant, kS_ISG (1/h)")  # Table 2 ISG15 liver kS_ISG = 491 (CV 7.31)
+    lkdeg_isg15_liver <- log(491) ; label("Liver ISG15 degradation rate constant, kD_ISG (1/h)")        # Table 2 ISG15 liver kD_ISG = 491 (CV 7.31)
     lifn50_isg15 <- log(151) ; label("Liver IFN concentration for half-maximal ISG15 synthesis (pg/mL)") # Table 2 IFN50_ISG15 = 151 (CV 0.47)
-    lks_oas_liver <- log(0.0366) ; label("Liver OAS synthesis rate constant, kS_OAS (1/h)")   # Table 2 OAS liver kS_OAS = 0.0366 (CV 81.69)
-    lkd_oas_liver <- log(1.18) ; label("Liver OAS degradation rate constant, kD_OAS (1/h)")           # Table 2 OAS liver kD_OAS = 1.18 (CV 87.29)
+    lksyn_oas_liver <- log(0.0366) ; label("Liver OAS synthesis rate constant, kS_OAS (1/h)")   # Table 2 OAS liver kS_OAS = 0.0366 (CV 81.69)
+    lkdeg_oas_liver <- log(1.18) ; label("Liver OAS degradation rate constant, kD_OAS (1/h)")           # Table 2 OAS liver kD_OAS = 1.18 (CV 87.29)
     lifn50_oas <- log(255) ; label("Liver IFN concentration for half-maximal OAS synthesis (pg/mL)")  # Table 2 IFN50_OAS = 255 (CV 43.14)
 
     # --- Brain ISG dynamics (eq 12, linear synthesis). IFNGFP column of
     #     Table 2; the degradation constants are shared with IFNGFPApo. ---
-    lks_isg15_brain <- log(2.05e-3) ; label("Brain ISG15 synthesis rate constant, kS_ISG (mL/pg/h)") # Table 2 ISG15 brain IFNGFP kS_ISG = 2.05e-3 (CV 21.12)
-    lkd_isg15_brain <- log(0.127) ; label("Brain ISG15 degradation rate constant, kD_ISG (1/h)")      # Table 2 ISG15 brain kD_ISG = 0.127 (CV 24.33)
-    lks_oas_brain <- log(7.37e-5) ; label("Brain OAS synthesis rate constant, kS_OAS (mL/pg/h)") # Table 2 OAS brain IFNGFP kS_OAS = 7.37e-5 (CV 23.47)
-    lkd_oas_brain <- log(0.101) ; label("Brain OAS degradation rate constant, kD_OAS (1/h)")          # Table 2 OAS brain kD_OAS = 0.101 (CV 23.76)
+    lksyn_isg15_brain <- log(2.05e-3) ; label("Brain ISG15 synthesis rate constant, kS_ISG (mL/pg/h)") # Table 2 ISG15 brain IFNGFP kS_ISG = 2.05e-3 (CV 21.12)
+    lkdeg_isg15_brain <- log(0.127) ; label("Brain ISG15 degradation rate constant, kD_ISG (1/h)")      # Table 2 ISG15 brain kD_ISG = 0.127 (CV 24.33)
+    lksyn_oas_brain <- log(7.37e-5) ; label("Brain OAS synthesis rate constant, kS_OAS (mL/pg/h)") # Table 2 OAS brain IFNGFP kS_OAS = 7.37e-5 (CV 23.47)
+    lkdeg_oas_brain <- log(0.101) ; label("Brain OAS degradation rate constant, kD_OAS (1/h)")          # Table 2 OAS brain kD_OAS = 0.101 (CV 23.76)
   })
 
   model({
     # --- Back-transform the log-scale typical values. ---
-    knunc <- exp(lknunc)
-    kint <- exp(lkint)
+    kdeg_DNA <- exp(lkdeg_DNA)
+    k_DNA_DNA2 <- exp(lk_DNA_DNA2)
     ksyn_mrna_dna <- exp(lksyn_mrna_dna)
     kdeg <- exp(lkdeg)
     ksyn_mrna_dna2 <- exp(lksyn_mrna_dna2)
-    ks <- exp(lks)
-    kd <- exp(lkd)
-    ktran <- exp(lktran)
+    ksyn_liver <- exp(lksyn_liver)
+    kdeg_liver <- exp(lkdeg_liver)
+    ktr <- exp(lktr)
     k_liver_central <- exp(lk_liver_central)
     k_central_liver <- exp(lk_central_liver)
     k_central_brain <- exp(lk_central_brain)
     kel_brain <- exp(lkel_brain)
-    ks_isg15_liver <- exp(lks_isg15_liver)
-    kd_isg15_liver <- exp(lkd_isg15_liver)
+    ksyn_isg15_liver <- exp(lksyn_isg15_liver)
+    kdeg_isg15_liver <- exp(lkdeg_isg15_liver)
     ifn50_isg15 <- exp(lifn50_isg15)
-    ks_oas_liver <- exp(lks_oas_liver)
-    kd_oas_liver <- exp(lkd_oas_liver)
+    ksyn_oas_liver <- exp(lksyn_oas_liver)
+    kdeg_oas_liver <- exp(lkdeg_oas_liver)
     ifn50_oas <- exp(lifn50_oas)
-    ks_isg15_brain <- exp(lks_isg15_brain)
-    kd_isg15_brain <- exp(lkd_isg15_brain)
-    ks_oas_brain <- exp(lks_oas_brain)
-    kd_oas_brain <- exp(lkd_oas_brain)
+    ksyn_isg15_brain <- exp(lksyn_isg15_brain)
+    kdeg_isg15_brain <- exp(lkdeg_isg15_brain)
+    ksyn_oas_brain <- exp(lksyn_oas_brain)
+    kdeg_oas_brain <- exp(lkdeg_oas_brain)
 
     # --- (i) Hepatic transcription from pDNA to mRNA (eqs 1-3). DNA' (DNA2) is
     #     formed from DNA and degrades, both at kINT (eq 2 uses kINT twice). ---
-    d/dt(DNA) <- -(knunc + kint) * DNA
-    d/dt(DNA2) <- kint * DNA - kint * DNA2
+    d/dt(DNA) <- -(kdeg_DNA + k_DNA_DNA2) * DNA
+    d/dt(DNA2) <- k_DNA_DNA2 * DNA - k_DNA_DNA2 * DNA2
     d/dt(mRNA) <- ksyn_mrna_dna * DNA + ksyn_mrna_dna2 * DNA2 - kdeg * mRNA
 
     # --- (ii) Transit chain delaying liver synthesis (eqs 4-5), then liver and
@@ -227,10 +227,10 @@ ParraGuillen_2012_ifngfp_qsp <- function() {
     #     transit time (n+1)/kTRAN = 4/1.45 = 2.76 h matches the paper's 2.76 h.
     #     Eq 6 as printed reads kS*mRNA; liver synthesis is driven by the LAST
     #     transit compartment (text + eq 8), which is used here. ---
-    d/dt(transit1) <- ktran * mRNA - ktran * transit1
-    d/dt(transit2) <- ktran * transit1 - ktran * transit2
-    d/dt(transit3) <- ktran * transit2 - ktran * transit3
-    d/dt(liver) <- ks * transit3 - (kd + k_liver_central) * liver + k_central_liver * central
+    d/dt(transit1) <- ktr * mRNA - ktr * transit1
+    d/dt(transit2) <- ktr * transit1 - ktr * transit2
+    d/dt(transit3) <- ktr * transit2 - ktr * transit3
+    d/dt(liver) <- ksyn_liver * transit3 - (kdeg_liver + k_liver_central) * liver + k_central_liver * central
     d/dt(central) <- k_liver_central * liver - (k_central_liver + k_central_brain) * central
 
     # --- (iii) Brain protein distribution (eq 11). ---
@@ -238,10 +238,10 @@ ParraGuillen_2012_ifngfp_qsp <- function() {
 
     # --- (iv) ISG dynamics (eq 12). Liver: saturable synthesis driven by liver
     #     protein. Brain: linear synthesis driven by brain protein. ---
-    d/dt(isg15_liver) <- ks_isg15_liver * liver / (liver + ifn50_isg15) - kd_isg15_liver * isg15_liver
-    d/dt(oas_liver) <- ks_oas_liver * liver / (liver + ifn50_oas) - kd_oas_liver * oas_liver
-    d/dt(isg15_brain) <- ks_isg15_brain * brain - kd_isg15_brain * isg15_brain
-    d/dt(oas_brain) <- ks_oas_brain * brain - kd_oas_brain * oas_brain
+    d/dt(isg15_liver) <- ksyn_isg15_liver * liver / (liver + ifn50_isg15) - kdeg_isg15_liver * isg15_liver
+    d/dt(oas_liver) <- ksyn_oas_liver * liver / (liver + ifn50_oas) - kdeg_oas_liver * oas_liver
+    d/dt(isg15_brain) <- ksyn_isg15_brain * brain - kdeg_isg15_brain * isg15_brain
+    d/dt(oas_brain) <- ksyn_oas_brain * brain - kdeg_oas_brain * oas_brain
 
     # Effective amount of plasmid DNA reaching the liver is not identifiable and
     # was set to the arbitrary value 1 (Methods, sub-model i; initial conditions

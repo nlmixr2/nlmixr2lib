@@ -73,6 +73,8 @@ Zhang_2025_nedosiran <- function() {
     notes = "Pooled from PHYOX1 (NCT03392896), PHYOX2 (NCT03847909), PHYOX3 (NCT04042402), PHYOX5, PHYOX6 and PHYOX8 (NCT05001269). Age subgroups: 0 to <2 y (n=1), 2 to <6 y (n=12), 6 to <9 y (n=6), 9 to <12 y (n=5), 12 to <18 y (n=10), >=18 y (n=114). Baseline demographics are Supplementary Table S1 of Zhang 2025."
   )
 
+  paper_specific_parameters <- c("logitf_absorption_slow")
+
   ini({
     # ---------------------------------------------------------------
     # Structural disposition (Zhang 2025 Table 2), reference subject:
@@ -93,7 +95,7 @@ Zhang_2025_nedosiran <- function() {
     # ---------------------------------------------------------------
     lktr     <- log(0.212);   label("First-order absorption/transit rate constant, slow pathway (1/h)") # Table 2: ka1 = 0.212 1/h (RSE 6.78%, 95% CI 0.184-0.240)
     lktr_depot2     <- log(14.9);    label("First-order absorption/transit rate constant, fast pathway (1/h)") # Table 2: ka2 = 14.9 1/h (RSE 4.48%, 95% CI 13.6-16.2)
-    logitffo <- 0.8094862;    label("Logit of the fraction of the dose absorbed via the slow pathway (unitless)") # Table 2: FR1 = 0.692 (RSE 2.20%, 95% CI 0.662-0.721); qlogis(0.692) = 0.8094862
+    logitf_absorption_slow <- 0.8094862;    label("Logit of the fraction of the dose absorbed via the slow pathway (unitless)") # Table 2: FR1 = 0.692 (RSE 2.20%, 95% CI 0.662-0.721); qlogis(0.692) = 0.8094862
 
     # ---------------------------------------------------------------
     # Covariate effects (Zhang 2025 Table 2 and its covariate-formula
@@ -116,7 +118,7 @@ Zhang_2025_nedosiran <- function() {
     etalktr      ~ 0.2175672   # Table 2: ka1.IIV  = 49.3 CV% (shrinkage 16.8%); log(1 + 0.493^2)
     etalktr_depot2      ~ 0.2508801   # Table 2: ka2.IIV  = 53.4 CV% (shrinkage 8.94%); log(1 + 0.534^2)
     etalvmax     ~ 0.1161826   # Table 2: Vmax.IIV = 35.1 CV% (shrinkage 11.5%); log(1 + 0.351^2)
-    etalogitffo  ~ 0.116964    # Table 2: FR1.IIV = 0.342 SD, additive on the logit scale (shrinkage 35.4%); 0.342^2
+    etalogitf_absorption_slow  ~ 0.116964    # Table 2: FR1.IIV = 0.342 SD, additive on the logit scale (shrinkage 35.4%); 0.342^2
 
     # ---------------------------------------------------------------
     # Residual unexplained variability (Zhang 2025 Table 2).
@@ -148,7 +150,7 @@ Zhang_2025_nedosiran <- function() {
     ktr_depot2  <- exp(lktr_depot2 + etalktr_depot2)      * (WT / 70)^cov_wt_ka
     vmax <- exp(lvmax + etalvmax)    * (WT / 70)^cov_wt_vmax
     km   <- exp(lkm)
-    ffo  <- expit(logitffo + etalogitffo)
+    f_absorption_slow  <- expit(logitf_absorption_slow + etalogitf_absorption_slow)
 
     # ==================================================================
     # 2. Plasma concentration. Doses are in mg and vc in L, so
@@ -183,8 +185,8 @@ Zhang_2025_nedosiran <- function() {
     #    multipliers below perform the FR1 / (1 - FR1) split. See the
     #    vignette for a worked event-table recipe.
     # ==================================================================
-    f(depot)  <- ffo
-    f(depot2) <- 1 - ffo
+    f(depot)  <- f_absorption_slow
+    f(depot2) <- 1 - f_absorption_slow
 
     # ==================================================================
     # 5. Observation and residual error.

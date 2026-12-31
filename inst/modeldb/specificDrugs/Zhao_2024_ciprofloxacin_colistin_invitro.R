@@ -200,7 +200,7 @@ Zhao_2024_ciprofloxacin_colistin_invitro <- function() {
     # CIPMIC), not estimated parameters. They are exposed here as fixed ini()
     # entries so a user can set them per simulated time-kill curve with
     # rxSolve(params = c(...)). Defaults reproduce a C47 combination curve.
-    inoc        <- fixed(1e6);   label("Start inoculum; experimental design input, AMT column (CFU/mL)") # Methods, Time-kill experiments: start inoculum around 10^6 CFU/mL
+    inoculum        <- fixed(1e6);   label("Start inoculum; experimental design input, AMT column (CFU/mL)") # Methods, Time-kill experiments: start inoculum around 10^6 CFU/mL
     cip_nominal  <- fixed(0.047); label("Nominal (constant) ciprofloxacin concentration; experimental design input, CIPT column (mg/L)") # run422b_clean.mod $DES: CIPC = CIPT, i.e. ciprofloxacin is held at its nominal concentration
     cst_nominal  <- fixed(0.75);  label("Nominal colistin concentration added at time zero; experimental design input, CSTT column (mg/L)") # run422b_clean.mod $PK: A_0(13) = CSTT*FF
     mic_cip      <- fixed(0.047); label("Ciprofloxacin MIC of the strain; experimental design input, CIPMIC column (mg/L)") # Methods: MIC_CIP 0.047 (C47), 0.023 (LM347), 0.38 (LM378), 1.0 (LM421) mg/L
@@ -471,11 +471,11 @@ Zhao_2024_ciprofloxacin_colistin_invitro <- function() {
     d/dt(cst_bound) <- cst_unbound * kbin - koff_labware_colistin * cst_bound
 
     # ---- 14. Initial conditions (Eqs. 1-5) ------------------------------
-    bact_s1(0) <- inoc * (1 - fmut_cip) * (1 - fmut_cst) * (1 - fmutPr)
-    bact_s2(0) <- inoc * (1 - fmut_cip) * fmut_cst * (1 - fmutPr)
-    bact_s3(0) <- inoc * fmut_cip * (1 - fmut_cst) * (1 - fmutPr)
-    bact_s4(0) <- inoc * fmut_cip * fmut_cst * (1 - fmutPr)
-    bact_pr(0) <- inoc * fmutPr
+    bact_s1(0) <- inoculum * (1 - fmut_cip) * (1 - fmut_cst) * (1 - fmutPr)
+    bact_s2(0) <- inoculum * (1 - fmut_cip) * fmut_cst * (1 - fmutPr)
+    bact_s3(0) <- inoculum * fmut_cip * (1 - fmut_cst) * (1 - fmutPr)
+    bact_s4(0) <- inoculum * fmut_cip * fmut_cst * (1 - fmutPr)
+    bact_pr(0) <- inoculum * fmutPr
     cst_unbound(0) <- cst_nominal * fu0
     cst_bound(0) <- 0
 

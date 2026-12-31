@@ -73,7 +73,8 @@ Yang_2007_arachidonicAcid_qsp <- function() {
     "ki_lox5_hete15",
     "pl_substrate",
     "ri_cox2",
-    "ri_lox5"
+    "ri_lox5",
+    "ki_product"
   )
 
   units <- list(
@@ -186,7 +187,7 @@ Yang_2007_arachidonicAcid_qsp <- function() {
     pl_substrate <- fixed(12) ; label("Membrane phospholipid substrate of PLA2, held constant (uM)")  # SBML parameter lin = 12 (not in Tables S1-S2)
     k_aa_exo <- fixed(0.5) ; label("Rate constant of exogenous AA entry into the cell (1/min)")  # SBML reaction R1 term 0.5 * x25
     kdeg_aa <- fixed(0.1) ; label("First-order loss of free AA (1/min)")  # SBML reaction R1 term -0.1 * x1
-    ks_prod <- fixed(500) ; label("Competitive product-inhibition constant shared by every enzyme (uM)")  # SBML parameter ks = 500 'feedback inhibition by products' (not in Tables S1-S2)
+    ki_product <- fixed(500) ; label("Competitive product-inhibition constant shared by every enzyme (uM)")  # SBML parameter ks = 500 'feedback inhibition by products' (not in Tables S1-S2)
 
     # --- Non-enzymatic decay of metabolites and 15-LOX (1/min).
     kdeg_hpete15 <- fixed(0.05) ; label("Decay of 15-HPETE (1/min)")  # SBML kd2 = 0.05
@@ -240,26 +241,26 @@ Yang_2007_arachidonicAcid_qsp <- function() {
     # ===================================================================
     v_pla2 <- kcat_pla2 * pla2 * pl_substrate *
       (1 + hpete12 / kact_pla2_hpete12 + hpete15 / kact_pla2_hpete15 + ltb4 / kact_pla2_ltb4 + hete5 / kact_pla2_hete5) /
-      (pl_substrate + km_pla2 * (1 + aa / ks_prod))
-    v_lox15 <- kcat_lox15 * lox15 * aa / (aa + km_lox15 * (1 + hpete15 / ks_prod))
+      (pl_substrate + km_pla2 * (1 + aa / ki_product))
+    v_lox15 <- kcat_lox15 * lox15 * aa / (aa + km_lox15 * (1 + hpete15 / ki_product))
     v_lox12 <- kcat_lox12 * lox12 * aa /
-      (aa + km_lox12 * (1 + hpete12 / ki_lox12_hpete12 + hete15 / ki_lox12_hete15 + hpete12 / ks_prod))
+      (aa + km_lox12 * (1 + hpete12 / ki_lox12_hpete12 + hete15 / ki_lox12_hete15 + hpete12 / ki_product))
     v_cox2 <- kcat_cox2 * cox2 * aa /
-      (aa + km_cox2 * (1 + pge2 / ki_cox2_pge2 + pgh2 / ks_prod + ri_cox2))
+      (aa + km_cox2 * (1 + pge2 / ki_cox2_pge2 + pgh2 / ki_product + ri_cox2))
     # The two 5-LOX steps (AA -> 5-HPETE and 5-HPETE -> LTA4) share the
     # enzyme and its inhibitors; only the product term differs.
     lox5_inh <- 1 + hete12 / ki_lox5_hete12 + hete15 / ki_lox5_hete15 + pge2 / ki_lox5_pge2 + hete5 / ki_lox5_hete5 + ri_lox5
-    v_lox5_aa <- kcat_lox5 * lox5 * aa / (aa + km_lox5 * (lox5_inh + hpete5 / ks_prod))
-    v_lox5_hpete <- kcat_lox5 * lox5 * hpete5 / (hpete5 + km_lox5 * (lox5_inh + lta4 / ks_prod))
-    v_phgpx_15 <- kcat_phgpx * phgpx * hpete15 / (hpete15 + km_phgpx * (1 + hete15 / ks_prod))
-    v_phgpx_12 <- kcat_phgpx * phgpx * hpete12 / (hpete12 + km_phgpx * (1 + hete12 / ks_prod))
-    v_phgpx_5 <- kcat_phgpx * phgpx * hpete5 / (hpete5 + km_phgpx * (1 + hete5 / ks_prod))
+    v_lox5_aa <- kcat_lox5 * lox5 * aa / (aa + km_lox5 * (lox5_inh + hpete5 / ki_product))
+    v_lox5_hpete <- kcat_lox5 * lox5 * hpete5 / (hpete5 + km_lox5 * (lox5_inh + lta4 / ki_product))
+    v_phgpx_15 <- kcat_phgpx * phgpx * hpete15 / (hpete15 + km_phgpx * (1 + hete15 / ki_product))
+    v_phgpx_12 <- kcat_phgpx * phgpx * hpete12 / (hpete12 + km_phgpx * (1 + hete12 / ki_product))
+    v_phgpx_5 <- kcat_phgpx * phgpx * hpete5 / (hpete5 + km_phgpx * (1 + hete5 / ki_product))
     v_pges <- kcat_pges * pges * pgh2 /
-      (pgh2 + km_pges * (1 + aa / ki_pges_aa + hete15 / ki_pges_hete15 + pge2 / ks_prod))
-    v_txas <- kcat_txas * txas * pgh2 / (pgh2 + km_txas * (1 + txa2 / ks_prod))
-    v_lta4h <- kcat_lta4h * lta4h * lta4 / (lta4 + km_lta4h * (1 + ltb4 / ks_prod))
+      (pgh2 + km_pges * (1 + aa / ki_pges_aa + hete15 / ki_pges_hete15 + pge2 / ki_product))
+    v_txas <- kcat_txas * txas * pgh2 / (pgh2 + km_txas * (1 + txa2 / ki_product))
+    v_lta4h <- kcat_lta4h * lta4h * lta4 / (lta4 + km_lta4h * (1 + ltb4 / ki_product))
     v_cyp4f3 <- kcat_cyp4f3 * cyp4f3 * ltb4 /
-      (ltb4 + km_cyp4f3 * (1 + hete12 / ki_cyp4f3_hete12 + hete5 / ki_cyp4f3_hete5 + ltb4_omega / ks_prod))
+      (ltb4 + km_cyp4f3 * (1 + hete12 / ki_cyp4f3_hete12 + hete5 / ki_cyp4f3_hete5 + ltb4_omega / ki_product))
 
     # ===================================================================
     # 2. Balance equations (SBML reactions R1-R24, one per species).

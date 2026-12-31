@@ -37,7 +37,12 @@ Alexandre_2025_delafloxacin <- function() {
   vignette <- "Alexandre_2025_delafloxacin_ciprofloxacin"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
-  paper_specific_parameters <- c("cfu0r")
+  paper_specific_parameters <- c(
+    "cfu0r",
+    "ratio_kgrow_resistant_susceptible_atcc",
+    "ratio_kgrow_resistant_susceptible_ec02",
+    "ratio_kgrow_resistant_susceptible_ec11"
+  )
 
   compartmentData <- list(
     central = list(
@@ -114,9 +119,9 @@ Alexandre_2025_delafloxacin <- function() {
     fu   <- fixed(0.16)       ; label("Unbound fraction of delafloxacin in plasma, from Shiu 2019 (fraction)") # Table S2: Free fraction of drug = 0.16 (footnote a)
 
     # ---- Strain-specific bacterial growth parameters (Table S2, shared across drug and pH) ----
-    linoc_atcc <- log(2.6e5)  ; label("Initial susceptible bacterial population, ATCC 25922 (CFU/mL)") # Table S2: Initial S population = 2.6e5 CFU/mL (2.1% RSE)
-    linoc_ec02 <- log(2.29e5) ; label("Initial susceptible bacterial population, EC02 (CFU/mL)")       # Table S2: Initial S population = 2.29e5 CFU/mL (2.6% RSE)
-    linoc_ec11 <- log(1.06e5) ; label("Initial susceptible bacterial population, EC11 (CFU/mL)")       # Table S2: Initial S population = 1.06e5 CFU/mL (1.4% RSE)
+    linoculum_atcc <- log(2.6e5)  ; label("Initial susceptible bacterial population, ATCC 25922 (CFU/mL)") # Table S2: Initial S population = 2.6e5 CFU/mL (2.1% RSE)
+    linoculum_ec02 <- log(2.29e5) ; label("Initial susceptible bacterial population, EC02 (CFU/mL)")       # Table S2: Initial S population = 2.29e5 CFU/mL (2.6% RSE)
+    linoculum_ec11 <- log(1.06e5) ; label("Initial susceptible bacterial population, EC11 (CFU/mL)")       # Table S2: Initial S population = 1.06e5 CFU/mL (1.4% RSE)
     cfu0r     <- fixed(1)    ; label("Initial pre-existing resistant bacterial population (CFU/mL)")  # Methods and Text S1: R_0 = 1 CFU/mL (low spontaneous mutation frequency <= 10^-8)
 
     lkgrow_atcc <- log(1.03) ; label("Specific growth rate constant of susceptible population, ATCC 25922 (1/h)") # Table S2: Growth rate S population = 1.03 h-1 (5.5% RSE)
@@ -127,9 +132,9 @@ Alexandre_2025_delafloxacin <- function() {
     lbmax_ec02 <- log(9.67e8) ; label("Maximum bacterial population capacity, EC02 (CFU/mL)")       # Table S2: Maximum S population = 9.67e8 CFU/mL (10.8% RSE)
     lbmax_ec11 <- log(7.35e8) ; label("Maximum bacterial population capacity, EC11 (CFU/mL)")       # Table S2: Maximum S population = 7.35e8 CFU/mL (11.2% RSE)
 
-    fr_atcc <- 0.95 ; label("Relative growth rate ratio of resistant to susceptible population, ATCC 25922 (fraction)") # Table S2: Relative growth rate of R compared to S = 0.95 (0.16% RSE)
-    fr_ec02 <- 0.95 ; label("Relative growth rate ratio of resistant to susceptible population, EC02 (fraction)")       # Table S2: Relative growth rate of R compared to S = 0.95 (0.15% RSE)
-    fr_ec11 <- 0.97 ; label("Relative growth rate ratio of resistant to susceptible population, EC11 (fraction)")       # Table S2: Relative growth rate of R compared to S = 0.97 (0.20% RSE)
+    ratio_kgrow_resistant_susceptible_atcc <- 0.95 ; label("Relative growth rate ratio of resistant to susceptible population, ATCC 25922 (fraction)") # Table S2: Relative growth rate of R compared to S = 0.95 (0.16% RSE)
+    ratio_kgrow_resistant_susceptible_ec02 <- 0.95 ; label("Relative growth rate ratio of resistant to susceptible population, EC02 (fraction)")       # Table S2: Relative growth rate of R compared to S = 0.95 (0.15% RSE)
+    ratio_kgrow_resistant_susceptible_ec11 <- 0.97 ; label("Relative growth rate ratio of resistant to susceptible population, EC11 (fraction)")       # Table S2: Relative growth rate of R compared to S = 0.97 (0.20% RSE)
 
     # ---- Delafloxacin drug-activity parameters: ATCC 25922 (Table S2, DEL columns) ----
     lemax_atcc_ph73  <- log(3.5)    ; label("Maximum killing rate constant, ATCC 25922 at pH 7.3 (1/h)")               # Table S2 (ATCC25922 DEL pH 7.3): Maximum Effect = 3.5 h-1 (0.1% RSE)
@@ -175,10 +180,10 @@ Alexandre_2025_delafloxacin <- function() {
 
     # ---- 1. Strain and medium-pH parameter selection (BACT x PH_MEDIUM) ----
     if (BACT == 25922) {
-      inoc <- exp(linoc_atcc)
+      inoc <- exp(linoculum_atcc)
       kg_s <- exp(lkgrow_atcc)
       bmax <- exp(lbmax_atcc)
-      fr_r <- fr_atcc
+      fr_r <- ratio_kgrow_resistant_susceptible_atcc
       if (PH_MEDIUM < 6.15) {
         emax   <- exp(lemax_atcc_ph50)
         hill   <- hill_atcc_ph50
@@ -191,10 +196,10 @@ Alexandre_2025_delafloxacin <- function() {
         ec50_r <- exp(lec50_r_atcc_ph73)
       }
     } else if (BACT == 2) {
-      inoc <- exp(linoc_ec02)
+      inoc <- exp(linoculum_ec02)
       kg_s <- exp(lkgrow_ec02)
       bmax <- exp(lbmax_ec02)
-      fr_r <- fr_ec02
+      fr_r <- ratio_kgrow_resistant_susceptible_ec02
       if (PH_MEDIUM < 6.15) {
         emax   <- exp(lemax_ec02_ph50)
         hill   <- hill_ec02_ph50
@@ -207,10 +212,10 @@ Alexandre_2025_delafloxacin <- function() {
         ec50_r <- exp(lec50_r_ec02_ph73)
       }
     } else {
-      inoc <- exp(linoc_ec11)
+      inoc <- exp(linoculum_ec11)
       kg_s <- exp(lkgrow_ec11)
       bmax <- exp(lbmax_ec11)
-      fr_r <- fr_ec11
+      fr_r <- ratio_kgrow_resistant_susceptible_ec11
       if (PH_MEDIUM < 6.15) {
         emax   <- exp(lemax_ec11_ph50)
         hill   <- hill_ec11_ph50

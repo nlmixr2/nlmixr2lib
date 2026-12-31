@@ -211,8 +211,8 @@ Pitoy_2024_isatuximab <- function() {
     cov_lines_rbase <- 0.21; label("Power exponent of N_PRIOR_LINES/4 on M0 (unitless)") # Table 3: beta_M0,LINE = 0.21 (RSE 33%)
     cov_nigg_rbase <- -0.26; label("Exponential coefficient of non-IgG MM on M0 (unitless)") # Table 3: beta_M0,IGGTYPE_nonIgG = -0.26 (RSE 25%)
     cov_study_ted10893_rbase <- -0.36; label("Exponential coefficient of study TED10893 on M0 (unitless)") # Table 3: beta_M0,STUD_TED10893 = -0.36 (RSE 25%)
-    lp <- log(0.003); label("Serum M-protein net tumor growth rate kg for IgG MM (1/day)") # Table 3: kg = 0.003 day-1 (RSE 12%)
-    cov_nigg_p <- 0.58; label("Exponential coefficient of non-IgG MM on kg (unitless)") # Table 3: beta_kg,IGGTYPE_nonIgG = 0.58 (RSE 33%)
+    lkgrow <- log(0.003); label("Serum M-protein net tumor growth rate kg for IgG MM (1/day)") # Table 3: kg = 0.003 day-1 (RSE 12%)
+    cov_nigg_kgrow <- 0.58; label("Exponential coefficient of non-IgG MM on kg (unitless)") # Table 3: beta_kg,IGGTYPE_nonIgG = 0.58 (RSE 33%)
     lkkill <- log(0.017); label("Serum M-protein drug-induced shrinkage rate ks for IgG MM (1/day)") # Table 3: ks = 0.017 (RSE 11%; unit is 1/day under Emax Exposure(t))
     cov_nigg_kkill <- 0.634; label("Exponential coefficient of non-IgG MM on ks (unitless)") # Table 3: beta_ks,IGGTYPE_nonIgG = 0.634 (RSE 29%)
     lk_resistance_on <- log(0.015); label("Rate constant of drug resistance appearance R for standard-risk cytogenetics (1/day)") # Table 3: R = 0.015 day-1 (RSE 12%)
@@ -225,7 +225,7 @@ Pitoy_2024_isatuximab <- function() {
     # (Table 3 prints decimal omega values despite the column header; confirmed
     # by External validation text defining omega_M0 as SD of log M0); variance = omega^2.
     etalrbase ~ 0.4^2 # Table 3: omega_M0 = 0.4 (RSE 4%)
-    etalp ~ 1.11^2 # Table 3: omega_kg = 1.11 (RSE 8%)
+    etalkgrow ~ 1.11^2 # Table 3: omega_kg = 1.11 (RSE 8%)
     etalkkill ~ 0.92^2 # Table 3: omega_ks = 0.92 (RSE 8%)
     etalk_resistance_on ~ 1.12^2 # Table 3: omega_R = 1.12 (RSE 8%)
     etalec50 ~ 2.77^2 # Table 3: omega_EC50 = 2.77 (RSE 37%)
@@ -291,7 +291,7 @@ Pitoy_2024_isatuximab <- function() {
       (N_PRIOR_LINES / 4)^cov_lines_rbase *
       exp(cov_nigg_rbase * MM_NIGG) *
       exp(cov_study_ted10893_rbase * STUDY_TED10893)
-    p <- exp(lp + etalp) * exp(cov_nigg_p * MM_NIGG)
+    kgrow <- exp(lkgrow + etalkgrow) * exp(cov_nigg_kgrow * MM_NIGG)
     kkill <- exp(lkkill + etalkkill) * exp(cov_nigg_kkill * MM_NIGG)
     k_resistance_on <- exp(lk_resistance_on + etalk_resistance_on) * exp(cov_cyto_high_risk_k_resistance_on * TUM_CYTOGENETIC_HIGH_RISK)
     ec50 <- exp(lec50 + etalec50)
@@ -302,7 +302,7 @@ Pitoy_2024_isatuximab <- function() {
     # Upper cap M < 150 g/L from Supplement IV mlxtran prevents unbounded
     # exponential growth in extreme simulated subjects.
     if (mprotein < 150) {
-      dmdt <- p * mprotein - kkill * exp(-k_resistance_on * t) *
+      dmdt <- kgrow * mprotein - kkill * exp(-k_resistance_on * t) *
         (cisa_um / (ec50 + cisa_um) +
           slope_dexamethasone * cdex_um +
           slope_pomalidomide * cpom_um) * mprotein

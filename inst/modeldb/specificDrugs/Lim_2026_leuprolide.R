@@ -211,7 +211,7 @@ Lim_2026_leuprolide <- function() {
     label("Delayed first-order absorption rate constant Ka2 out of depot2 (1/day)")
     # Table 2: Ka2 = 0.00879 1/day (%RSE 29.6; bootstrap median 0.00892, 5th-95th 0.00424-0.0196)
 
-    logitffo <- log(0.920 / (1 - 0.920))
+    logitf_first_order <- log(0.920 / (1 - 0.920))
     label("Fraction of dose absorbed via the immediate first-order process FRAC; logit scale (unitless)")
     # Table 2: FRAC = 0.920 (%RSE 3.77; bootstrap median 0.919, 5th-95th 0.866-0.940).
     # Fig. 1 names this F1; the delayed fraction is F2 = 1 - FRAC = 0.080.
@@ -284,7 +284,7 @@ Lim_2026_leuprolide <- function() {
     ntr <- exp(lntr)
 
     # FRAC on the natural scale; F2 = 1 - FRAC is the delayed fraction.
-    ffo <- expit(logitffo)
+    f_first_order <- expit(logitf_first_order)
 
     # ---------------- Micro-constants ---------------------------------------
     kel <- cl / vc # Results: K30_i = CL_i / V_i
@@ -310,7 +310,7 @@ Lim_2026_leuprolide <- function() {
     # administered dose amount BEFORE bioavailability, matching NONMEM's PODO.
     tad_dose <- tad(depot)
     lfact_ntr <- 0.5 * log(2 * pi) + (ntr + 0.5) * log(ntr) - ntr
-    transit_in <- podo(depot) * (1 - ffo) * ktr *
+    transit_in <- podo(depot) * (1 - f_first_order) * ktr *
       exp(ntr * log(ktr * tad_dose) - ktr * tad_dose - lfact_ntr)
 
     # ---------------- ODE system --------------------------------------------
@@ -321,7 +321,7 @@ Lim_2026_leuprolide <- function() {
 
     # Fig. 1: F1 = fraction of dose absorbed via the immediate first-order
     # process = FRAC. The delayed fraction F2 enters through transit_in above.
-    f(depot) <- ffo
+    f(depot) <- f_first_order
 
     # ---------------- Observation and residual error ------------------------
     Cc <- central / vc

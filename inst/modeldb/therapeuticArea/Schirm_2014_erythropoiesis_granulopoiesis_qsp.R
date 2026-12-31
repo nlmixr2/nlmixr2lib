@@ -273,7 +273,8 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     "sf_proliferation_feedback_stem_cell",
     "f_commit_myeloid",
     "f_commit_erythroid",
-    "cycle_duration_stem_cell"
+    "cycle_duration_stem_cell",
+    "prob_self_renewal_half_range"
   )
   units <- list(
     time = "h",
@@ -615,7 +616,7 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     f_commit_myeloid <- fixed(0.8)   ; label("Fraction of stem cells committing to myeloid lineage (fraction)")         # Supp Table A.3, p. 18 (set; [1])
     f_commit_erythroid <- fixed(0.15)  ; label("Fraction of stem cells committing to erythroid lineage (fraction)")       # Supp Table A.3, p. 18 (set; [1])
     cycle_duration_stem_cell   <- fixed(8)     ; label("Stem cell cycle duration; from Wichmann and Loeffler 1985 (h)")           # Supp Table A.3, p. 18 ([1], p. 70)
-    p_delta <- fixed(0.1)   ; label("Stem cell self-renewal half-range; from Wichmann and Loeffler 1985 (fraction)") # Supp Table A.3, p. 18 ([1], p. 70)
+    prob_self_renewal_half_range <- fixed(0.1)   ; label("Stem cell self-renewal half-range; from Wichmann and Loeffler 1985 (fraction)") # Supp Table A.3, p. 18 ([1], p. 70)
 
     a_S_min <- fixed(0.01)  ; label("Stem cell proliferative fraction under minimal stimulation (fraction)")   # Supp Table A.3, p. 18 ([1], p. 70)
     a_S_nor <- fixed(0.15)  ; label("Stem cell proliferative fraction under normal stimulation (fraction)")    # Supp Table A.3, p. 18 ([1], p. 70)
@@ -1033,7 +1034,7 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     # 5. Common stem cell compartment S (Supplement Eq. A.8-A.12)
     # =========================================================================
     theta_S <- ifelse(CS_rel <= 1, 2 / (CS_rel^0.6), 2)
-    p_self  <- p_delta * tanh(
+    p_self  <- prob_self_renewal_half_range * tanh(
       -theta_S * (CS_rel - 1) - gain_feedback_self_renewal_erythroid * (CE_rel - 1) - gain_feedback_self_renewal_granuloid * (CG_rel - 1)
     ) + 0.5
 

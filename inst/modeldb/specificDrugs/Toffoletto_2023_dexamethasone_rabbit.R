@@ -62,7 +62,15 @@ Toffoletto_2023_dexamethasone_rabbit <- function() {
     )
   )
 
-  paper_specific_parameters <- c("f_aqueous_humour", "a_globe", "a_palpebral", "a_bulbar")
+  paper_specific_parameters <- c(
+    "f_aqueous_humour",
+    "a_globe",
+    "a_palpebral",
+    "a_bulbar",
+    "perm_conjunctiva",
+    "perm_retinal_pigment_epithelium",
+    "perm_inner_limiting_membrane"
+  )
 
   ini({
     # Lens release (Eqs. 12-13): f = M_Released * (1 - exp(-t/T)), so the
@@ -75,9 +83,9 @@ Toffoletto_2023_dexamethasone_rabbit <- function() {
     f_aqueous_humour <- 0.0208; label("Fraction of released drug entering the aqueous humour directly across the cornea, F (fraction)") # Table III 'F' = 2.08 (percent), calculated by Eq. 14
 
     # Drug-specific permeabilities (Table III, cm/s)
-    p_conj <- fixed(2.5e-6); label("Conjunctival permeability P_Conj (cm/s)") # Table III 'PConj' = 2.50E-06 cm/s
-    p_rpe <- fixed(10e-6); label("Retinal-pigment-epithelium permeability P_ScCh-Ret (cm/s)") # Table III 'PScCh-Ret' = 10E-06 cm/s
-    p_ilm <- fixed(13e-6); label("Inner-limiting-membrane permeability P_Ret-Vit (cm/s)") # Table III 'PRet-Vit' = 13E-06 cm/s (30 percent above PScCh-Ret)
+    perm_conjunctiva <- fixed(2.5e-6); label("Conjunctival permeability P_Conj (cm/s)") # Table III 'PConj' = 2.50E-06 cm/s
+    perm_retinal_pigment_epithelium <- fixed(10e-6); label("Retinal-pigment-epithelium permeability P_ScCh-Ret (cm/s)") # Table III 'PScCh-Ret' = 10E-06 cm/s
+    perm_inner_limiting_membrane <- fixed(13e-6); label("Inner-limiting-membrane permeability P_Ret-Vit (cm/s)") # Table III 'PRet-Vit' = 13E-06 cm/s (30 percent above PScCh-Ret)
 
     # Partition coefficients, tissue with respect to buffer (unitless). KScCh
     # and KRet were adapted for dexamethasone and tuned by hand during the
@@ -109,10 +117,10 @@ Toffoletto_2023_dexamethasone_rabbit <- function() {
     ka <- exp(lka)
 
     # Barrier conductances: cm/s x cm^2 = mL/s; x 86400 s/day gives mL/day
-    ps_palpebral <- p_conj * a_palpebral * 86400
-    ps_bulbar <- p_conj * a_bulbar * 86400
-    ps_rpe <- p_rpe * a_globe * 86400
-    ps_ilm <- p_ilm * a_globe * 86400
+    ps_palpebral <- perm_conjunctiva * a_palpebral * 86400
+    ps_bulbar <- perm_conjunctiva * a_bulbar * 86400
+    ps_rpe <- perm_retinal_pigment_epithelium * a_globe * 86400
+    ps_ilm <- perm_inner_limiting_membrane * a_globe * 86400
 
     # Flows: uL/min x 1440 min/day / 1000 uL/mL = mL/day; mL/min x 1440
     q_uv <- q_uveoscleral * 1.44

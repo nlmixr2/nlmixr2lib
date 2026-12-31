@@ -127,7 +127,7 @@ Fan_2025_ibalizumab_human <- function() {
     label("Allometric exponent on peripheral volume for log(WT/70) (unitless)")          # Assumed equal to the published volume exponent; V4 is not named in the Methods
 
     # ---- Target binding and turnover - assumed equal to the mouse -------
-    lkm <- log(12.73)
+    lkd <- log(12.73)
     label("Quasi-equilibrium drug-receptor dissociation constant K_M (ug/mL)")  # Table 1, Ibalizumab row "K M (ug/mL)" = 12.73; assumed unchanged in humans
     lrbase_target_total <- log(11.73)
     label("Baseline total CD4 receptor RTOT0, in drug-equivalent concentration (ug/mL)")  # Table 1, Ibalizumab row "RTOT 0 (ug/mL)" = 11.73; assumed unchanged in humans
@@ -177,7 +177,7 @@ Fan_2025_ibalizumab_human <- function() {
     vc    <- exp(lvc + cov_wt_vc * log(WT / 70) + etalvc)
     q     <- exp(lq  + cov_wt_q  * log(WT / 70))
     vp    <- exp(lvp + cov_wt_vp * log(WT / 70))
-    km    <- exp(lkm)
+    kd    <- exp(lkd)
     kint  <- exp(lkint)
     kdeg  <- kint
 
@@ -194,8 +194,8 @@ Fan_2025_ibalizumab_human <- function() {
 
     # ---- Quasi-equilibrium free-drug concentration (eq 5) ---------------
     Cc_total   <- central / vc
-    qeDisc <- Cc_total - target_total - km
-    Cc     <- 0.5 * (qeDisc + sqrt(qeDisc * qeDisc + 4 * km * Cc_total))
+    qeDisc <- Cc_total - target_total - kd
+    Cc     <- 0.5 * (qeDisc + sqrt(qeDisc * qeDisc + 4 * kd * Cc_total))
     cp     <- peripheral1 / vp
 
     inhVirus <- imax * Cc / (ic50 + Cc)

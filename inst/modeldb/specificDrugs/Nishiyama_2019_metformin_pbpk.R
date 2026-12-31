@@ -260,7 +260,7 @@ Nishiyama_2019_metformin_pbpk <- function() {
     # ---------------------------------------------------------------
     clint_all <- fixed(10.7)
     label("Overall hepatic intrinsic clearance (L/h)") # Table S1: CLint,all 10.7 L/h, held constant; back-calculated from the 250 mg intravenous data of Tucker 1981
-    rdif <- fixed(0.186)
+    ratio_ps_dif_active <- fixed(0.186)
     label("Hepatic passive-to-active uptake clearance ratio (unitless)") # Table S1: Rdif 0.186
     f_elimination_liver <- fixed(0.5)
     label("Hepatic elimination fraction beta (unitless)") # Table S1: beta,liver 0.5, held constant; fitting was insensitive to 0.2 / 0.5 / 0.8
@@ -396,15 +396,15 @@ Nishiyama_2019_metformin_pbpk <- function() {
 
     # --- Liver: hybrid CLint,all / Rdif / beta / gamma to elementary PS ---
     # Suppl. Text eqs. (1)-(5) and Suppl. S2 'Other equations'.
-    ps_h_act <- clint_all / (f_elimination_liver * (1 + rdif))
-    ps_h_difinf <- ps_h_act * rdif
+    ps_h_act <- clint_all / (f_elimination_liver * (1 + ratio_ps_dif_active))
+    ps_h_difinf <- ps_h_act * ratio_ps_dif_active
     ps_h_difeff <- ps_h_difinf / gamma_h
     # Erratum (doi:10.1002/psp4.12539) eq. 1 -- the form the authors' software
     # actually used for every published result. The erratum's corrected eq. 2
     # multiplies by (rdif / gamma_h + enh / r_oct1) instead of rdif / gamma_h,
     # i.e. it adds OCT1-mediated efflux; it needs refitted ka, ktrans and
     # r_mate_dif that the erratum does not print. See vignette "Published erratum".
-    cl_met <- clint_all / (1 - f_elimination_liver) * rdif / ((1 + rdif) * gamma_h)
+    cl_met <- clint_all / (1 - f_elimination_liver) * ratio_ps_dif_active / ((1 + ratio_ps_dif_active) * gamma_h)
     km_oct1 <- km_oct1_um * mw
     vmax_oct1 <- ps_h_act * km_oct1
 

@@ -145,7 +145,7 @@ Desai_2024_crisprCas9_mouse <- function() {
     )
   )
 
-  paper_specific_parameters <- c("ldlr_total", "k_deopsonization", "k_opsonization", "krelease")
+  paper_specific_parameters <- c("ldlr_total", "k_deopsonization", "k_opsonization", "krelease", "kphagocytosis_lnp")
 
   ini({
     # ---------------------------------------------------------------
@@ -168,7 +168,7 @@ Desai_2024_crisprCas9_mouse <- function() {
     kdeg_sgrna <- fixed(0.378); label("Rate of degradation of sgRNA; assumed the same as the mRNA degradation rate (1/h)")  # Table 2, mice footnote e
     koff_rnp <- fixed(0.00188); label("Rate of dissociation of the RNP complex; taken from the step-1 mechanistic model (1/h)")  # Table 2, mice footnote c
     kd <- fixed(0.49); label("Equilibrium dissociation constant for Cas9-sgRNA; literature value from Sternberg 2014 (nM)")      # Table 2
-    kint <- fixed(0.9063); label("Rate of phagocytosis into the mononuclear phagocyte system; literature value from Miyazawa 2024 (1/h)")  # Table 2
+    kphagocytosis_lnp <- fixed(0.9063); label("Rate of phagocytosis into the mononuclear phagocyte system; literature value from Miyazawa 2024 (1/h)")  # Table 2
     kon_lnp <- fixed(0.18); label("Rate of association of LNP with the LDL receptor; literature value from Harwood 1997 (mL/ug/h)")       # Table 2
     koff_lnp <- fixed(33.12); label("Rate of dissociation of the LNP-LDL receptor complex; literature value from Harwood 1997 (1/h)")     # Table 2
     fu_lnp <- fixed(0.002); label("Plasma free fraction of LNP; calculated from the renal clearance of mice reported by Mager 2012 (unitless)")  # Table 2 footnote f
@@ -317,13 +317,13 @@ Desai_2024_crisprCas9_mouse <- function() {
       ql * c_lnp_plasma - (ql - ll) * c_lnp_livervas -
       clin_livervas * c_lnp_livervas -
       ll * (1 - sigma_v) * c_lnp_livervas -
-      kint * vlivervas * c_lnp_livervas -
+      kphagocytosis_lnp * vlivervas * c_lnp_livervas -
       k_opsonization * vlivervas * c_lnp_livervas +
       k_deopsonization * lnp_opsonin +
       clout_endo * c_lnp_ldlr
 
     d/dt(lnp_mps) <-
-      kint * vlivervas * c_lnp_livervas - kdeg_lnp * vmps * c_lnp_mps
+      kphagocytosis_lnp * vlivervas * c_lnp_livervas - kdeg_lnp * vmps * c_lnp_mps
 
     d/dt(lnp_opsonin) <-
       k_opsonization * vlivervas * c_lnp_livervas - k_deopsonization * lnp_opsonin

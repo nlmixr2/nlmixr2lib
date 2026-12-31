@@ -75,7 +75,7 @@ Clewe_2020_TB_MTP_invitro <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lk_fbugs_nbugs", "lk_sbugs_fbugs", "lk_sbugs_nbugs")
+  paper_specific_parameters <- c("lk_fbugs_nbugs", "lk_sbugs_fbugs", "lk_sbugs_nbugs", "lk_nbugs_sbugs")
 
   ini({
     # All structural values are carried from Clewe 2016 and held constant in
@@ -96,7 +96,7 @@ Clewe_2020_TB_MTP_invitro <- function() {
     lk_sbugs_nbugs <- fixed(log(0.185568))
     label("First-order S->N transfer rate kSN (1/day)") # S1 NMcode THETA(5) = 0.185568; Table 1 kSN = 0.186
 
-    lkns <- fixed(log(0.1227 / 100))
+    lk_nbugs_sbugs <- fixed(log(0.1227 / 100))
     label("First-order N->S transfer rate kNS (1/day)") # S1 NMcode THETA(6) = 0.1227, KNS = THETA(6)/100; Table 1 kNS = 0.123 x 10^-2
 
     lbmax <- fixed(log(241.6170 * 1e6))
@@ -126,7 +126,7 @@ Clewe_2020_TB_MTP_invitro <- function() {
     k_fbugs_nbugs <- exp(lk_fbugs_nbugs)
     k_sbugs_fbugs <- exp(lk_sbugs_fbugs)
     k_sbugs_nbugs <- exp(lk_sbugs_nbugs)
-    kns <- exp(lkns)
+    k_nbugs_sbugs <- exp(lk_nbugs_sbugs)
     bmax <- exp(lbmax)
     rbase_fbugs <- exp(lrbase_fbugs + etalrbase_fbugs)
     s0 <- exp(lrbase)
@@ -144,8 +144,8 @@ Clewe_2020_TB_MTP_invitro <- function() {
     kfs <- kfslin * t
 
     d/dt(fbugs) <- fbugs * growthfunc + k_sbugs_fbugs * sbugs - kfs * fbugs - k_fbugs_nbugs * fbugs
-    d/dt(sbugs) <- kfs * fbugs + kns * nbugs - k_sbugs_nbugs * sbugs - k_sbugs_fbugs * sbugs
-    d/dt(nbugs) <- k_sbugs_nbugs * sbugs + k_fbugs_nbugs * fbugs - kns * nbugs
+    d/dt(sbugs) <- kfs * fbugs + k_nbugs_sbugs * nbugs - k_sbugs_nbugs * sbugs - k_sbugs_fbugs * sbugs
+    d/dt(nbugs) <- k_sbugs_nbugs * sbugs + k_fbugs_nbugs * fbugs - k_nbugs_sbugs * nbugs
 
     # Eq. 5: CFU counts see the culturable F + S states; Eq. 4: MPN counts
     # after resuscitation see the total F + S + N.

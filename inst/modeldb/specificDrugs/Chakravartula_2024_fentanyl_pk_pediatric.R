@@ -146,7 +146,7 @@ Chakravartula_2024_fentanyl_pk_pediatric <- function() {
     label("Adult inter-compartmental clearance Q2 (L/min)")                 # Mann 2022 Table S1: Q2 = 0.034 L/s = 2.04 L/min
     lq2  <- log(2.28)
     label("Adult inter-compartmental clearance Q3 (L/min)")                 # Mann 2022 Table S1: Q3 = 0.038 L/s = 2.28 L/min
-    lk1  <- fixed(log(0.18))
+    lke0  <- fixed(log(0.18))
     label("Biophase equilibration rate k1; no IIV reported (1/min)")       # Mann 2022 Table S1: k1 = 0.003 1/s = 0.18/min; omega^2 = 0
 
     # Pediatric allometric scaling (Chakravartula 2024 Methods)
@@ -191,7 +191,7 @@ Chakravartula_2024_fentanyl_pk_pediatric <- function() {
     vp2 <- exp(lvp2 + etalvp2) * wt_ratio^cov_wt_vp
     q   <- exp(lq   + etalq)   * wt_ratio^cov_wt_cl
     q2  <- exp(lq2  + etalq2)  * wt_ratio^cov_wt_cl
-    k1  <- exp(lk1)
+    ke0  <- exp(lke0)
 
     # Fentanyl free base 336.4 g/mol (matches FDA delaymymod.c Mmass).
     fentanyl_mw_g_mol <- 336.4
@@ -210,7 +210,7 @@ Chakravartula_2024_fentanyl_pk_pediatric <- function() {
                           q2 / vp2 * peripheral2
     d/dt(peripheral1) <-  q  / vc * central - q  / vp  * peripheral1
     d/dt(peripheral2) <-  q2 / vc * central - q2 / vp2 * peripheral2
-    d/dt(effect)      <-  k1 * (central / vc_eff - effect)
+    d/dt(effect)      <-  ke0 * (central / vc_eff - effect)
 
     # Outputs
     Cc    <- (central / vc) * 1000                                          # plasma fentanyl (ng/mL) = (mg/L) * 1000

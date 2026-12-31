@@ -93,7 +93,7 @@ collected here.
 | `pow_tumor_dissemination` | 1 (fixed) | Table 2 (both patients); Methods, Population level 'set gamma = 1' |
 | `diam_vis` patient 1 | 3 mm (fixed) | Table 2 'Visibility threshold'; Figure 5A |
 | `diam_vis` patient 2 | 5 mm (fixed) | Methods 'S_vis ... 5 mm'; Figure S7A bins (Table 2 prints 3 mm; see Assumptions) |
-| `lp` (alpha1) patient 1 / 2 | 5.72e-4 / 0.0101 1/day | Table 2 |
+| `lkgrow` (alpha1) patient 1 / 2 | 5.72e-4 / 0.0101 1/day | Table 2 |
 | `lkkill` (kappa) patient 1 / 2 | 4.46e-3 / 0.0439 1/day | Table 2 |
 | `lthalf_res` (t_res) patient 1 / 2 | 149 / 35.4 day | Table 2 |
 | `lk_formation_metastases` patient 1 / 2 | 2.00e-12 / 1.02e-12 1/(cell day) | Table 2 |

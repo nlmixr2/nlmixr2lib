@@ -100,7 +100,7 @@ Lee_2013_fingolimod_arr <- function() {
     #   lgamma(Y + 1/k) - lgamma(Y + 1) - lgamma(1/k) + Y * log(k * mean)
     #     - (Y + 1/k) * log(1 + k * mean)
     # is the NB2 form with variance = mean + k * mean^2, so k is ovdp.
-    lovdp <- log(0.7)
+    loverdispersion <- log(0.7)
     label("Negative-binomial overdispersion k (unitless)") # Table 2 Model 2: 'Dispersion parameter (k)' = 0.7 (SE 0.11)
   })
 
@@ -108,7 +108,7 @@ Lee_2013_fingolimod_arr <- function() {
     arr_zero_lymphocyte <- exp(larr_zero_lymphocyte)
     el50 <- exp(lic50)
     hill <- exp(lhill)
-    ovdp <- exp(lovdp)
+    overdispersion <- exp(loverdispersion)
 
     f_arr <- imax * LYMPH_ABS^hill / (el50^hill + LYMPH_ABS^hill)
     arr <- exp(larr_zero_lymphocyte * (1 - f_arr))

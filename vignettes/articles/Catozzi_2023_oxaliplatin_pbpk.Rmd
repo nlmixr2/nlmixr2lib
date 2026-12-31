@@ -74,14 +74,14 @@ The per-parameter provenance is documented inline on every `ini()` entry of
 
 | Equation / parameter | Value | Source location |
 |---|---|---|
-| `lkb_plasma_human` | `log(1.18)` (1/h) | Table 1, Joint inter-species fits (full datasets), Human `kbp` = 1.18 [0.92, 2.85] |
-| `lkb_plasma_mouse` | `log(0.49)` (1/h) | Table 1, Joint inter-species fits (full datasets), Mouse `kbp` = 0.49 [0.06, 1.36] |
-| `lkb_plasma_rat` | `log(0.39)` (1/h) | Table 1, Joint inter-species fits (full datasets), Rat `kbp` = 0.39 [0.21, 0.62] |
-| `lkb_rbc_human` | `log(8.95)` (1/h) | Table 1, Joint inter-species fits (full datasets), Human `kb` = 8.95 [2.95, 67.09] (scaled by Eq. 2: Mouse 7.70, Rat 7.76) |
-| `lku_plasma` | `log(0.14)` (1/h) | Table 1, Joint inter-species fits (full datasets), `kup` = 0.14 [0.00, 0.37] |
-| `lku_rbc` | `log(1.31)` (1/h) | Table 1, Joint inter-species fits (full datasets), `ku` = 1.31 [0.17, 5.48] |
-| `lclin_rbc_human` | `log(2.12)` (mL/h) | Table 1, Joint inter-species fits (full datasets), Human `kin` = 2.12 [1.35, 3.28] (scaled by Eq. 3: Mouse 2.29, Rat 1.94) |
-| `lclef_rbc_human` | `log(1.61)` (mL/h) | Table 1, Joint inter-species fits (full datasets), Human `kout` = 1.61 [0.11, 9.35] (scaled by Eq. 4: Mouse 1.73, Rat 1.47) |
+| `lkon_plasma_human` | `log(1.18)` (1/h) | Table 1, Joint inter-species fits (full datasets), Human `kbp` = 1.18 [0.92, 2.85] |
+| `lkon_plasma_mouse` | `log(0.49)` (1/h) | Table 1, Joint inter-species fits (full datasets), Mouse `kbp` = 0.49 [0.06, 1.36] |
+| `lkon_plasma_rat` | `log(0.39)` (1/h) | Table 1, Joint inter-species fits (full datasets), Rat `kbp` = 0.39 [0.21, 0.62] |
+| `lkon_rbc_human` | `log(8.95)` (1/h) | Table 1, Joint inter-species fits (full datasets), Human `kb` = 8.95 [2.95, 67.09] (scaled by Eq. 2: Mouse 7.70, Rat 7.76) |
+| `lkoff_plasma` | `log(0.14)` (1/h) | Table 1, Joint inter-species fits (full datasets), `kup` = 0.14 [0.00, 0.37] |
+| `lkoff_rbc` | `log(1.31)` (1/h) | Table 1, Joint inter-species fits (full datasets), `ku` = 1.31 [0.17, 5.48] |
+| `lcl_influx_rbc_human` | `log(2.12)` (mL/h) | Table 1, Joint inter-species fits (full datasets), Human `kin` = 2.12 [1.35, 3.28] (scaled by Eq. 3: Mouse 2.29, Rat 1.94) |
+| `lcl_efflux_rbc_human` | `log(1.61)` (mL/h) | Table 1, Joint inter-species fits (full datasets), Human `kout` = 1.61 [0.11, 9.35] (scaled by Eq. 4: Mouse 1.73, Rat 1.47) |
 | `v_blood` | `fixed(5)` (mL) | Supplement S1 Table S1, Blood volume `V` (in vitro) |
 | `hct_human`, `hct_mouse`, `hct_rat` | `fixed(0.42)`, `fixed(0.396)`, `fixed(0.36)` | Supplement S1 Table S2, Hematocrit (%) |
 | `hemoglobin_rbc_*` (human, mouse, rat) | `fixed(15.0)`, `fixed(12.9)`, `fixed(13.0)` (g/dL) | Supplement S1 Table S2, RBC hemoglobin |
@@ -96,9 +96,9 @@ The per-parameter provenance is documented inline on every `ini()` entry of
 | `lps_liver` | `log(5558.8866)` (mL/h) | Supplement S2 `invivo_plot.m` `k_lp = k_pl = 5558.88662352992` (Results p. 231 prints `5589` [4184, 7106]) |
 | `lps_other` | `log(88393.0577)` (mL/h) | Supplement S2 `invivo_plot.m` `k_po = k_op = 88393.0576669774` (Results p. 231: `88393` [87600, 91552]) |
 | `lkel` | `log(1.376324)` (1/h) | Supplement S2 `invivo_plot.m` `c_p = 1.37632445750443` (Results p. 231: `1.376` [1.375, 1.377]) |
-| `lkb_plasma`, `lku_plasma` | `fixed(log(1.45))`, `fixed(log(0.24))` (1/h) | Supplement S2 `ODEs_invivo.m`; Table 1 Independent fits (Human all) |
-| `lkb_tissue`, `lku_tissue` | `fixed(log(2.61))`, `fixed(log(0.39))` (1/h) | Supplement S2 `ODEs_invivo.m`; Table 1 Independent fits (Human all) |
-| `lclin_rbc_exvivo`, `lclef_rbc_exvivo` | `fixed(log(3.40))`, `fixed(log(3.80))` (mL/h) | Supplement S2 `ODEs_invivo.m` (scaled by `V_eryth_WB / Ve_invitro = 1020`); Table 1 Independent fits (Human all) |
+| `lkon_plasma`, `lkoff_plasma` | `fixed(log(1.45))`, `fixed(log(0.24))` (1/h) | Supplement S2 `ODEs_invivo.m`; Table 1 Independent fits (Human all) |
+| `lkon_tissue`, `lkoff_tissue` | `fixed(log(2.61))`, `fixed(log(0.39))` (1/h) | Supplement S2 `ODEs_invivo.m`; Table 1 Independent fits (Human all) |
+| `lcl_influx_rbc_exvivo`, `lcl_efflux_rbc_exvivo` | `fixed(log(3.40))`, `fixed(log(3.80))` (mL/h) | Supplement S2 `ODEs_invivo.m` (scaled by `V_eryth_WB / Ve_invitro = 1020`); Table 1 Independent fits (Human all) |
 | `v_blood`, `v_blood_exvivo`, `hct` | `fixed(5100)` mL, `fixed(5)` mL, `fixed(0.42)` | Supplement S1 Tables S1-S2 (`Vp = 2958 mL`, `Vr = 2142 mL`) |
 | `v_liver`, `v_other` | `fixed(1057)` mL, `fixed(73900)` mL | Supplement S1 Table S1; Supplement S2 `global_variables_invivo.m` |
 | `d/dt(plasma_free..urine)` | 9-state mass-balance ODEs | Supplement S1 Section 1.2; Supplement S2 `ODEs_invivo.m` |
@@ -110,7 +110,7 @@ initial Pt when dosed with `amt = 100` in the linear ex vivo system). Every
 concentration inside `model()` is `amount / volume` (`umol / mL`), transport
 clearances (`clin_rbc`, `clef_rbc`, `ps_liver`, `ps_other`) have units `mL / h`,
 so each transport flux has units `(mL / h) * (umol / mL) = umol / h`. First-order
-binding, unbinding, and renal elimination rate constants (`kb_*`, `ku_*`, `kel`)
+binding, unbinding, and renal elimination rate constants (`kon_*`, `koff_*`, `kel`)
 have units `1 / h`, so each reaction or clearance flux has units
 `(1 / h) * umol = umol / h`. Output concentrations multiply `umol / mL` by
 `1000 mL / L` to yield `umol / L` (`uM`, identical to `nmol / mL` in

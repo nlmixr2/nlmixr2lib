@@ -91,8 +91,8 @@ Chen_2021_neutrophil_qsp <- function() {
     "ll_liver",
     "ll_spleen",
     "ll_other",
-    "lk3_pc",
-    "lk4_pc",
+    "lk_bm_g2m_bm_g1",
+    "lk_bm_g1_bm_m1",
     "lk_band_seg",
     "lk_marg_seg",
     "lk_extravasation",
@@ -109,7 +109,9 @@ Chen_2021_neutrophil_qsp <- function() {
     "lv1_cpt",
     "lv2_cpt",
     "lk_cpt",
-    "lk_cptd"
+    "lk_cptd",
+    "lk_bm_g1_bm_s",
+    "lk_bm_s_bm_g2m"
   )
 
   units <- list(
@@ -344,10 +346,10 @@ Chen_2021_neutrophil_qsp <- function() {
     lcl_bone_marrow_el     <- log(0.0672) ; label("Bone marrow neutrophil elimination clearance (L/h)")       # Table 1 CLbmel = 0.0672 (RSE 11%)
 
     # --- 5. Bone marrow cell-cycle & maturation -- Table S3-1 & Table 2 ------
-    lk1_pc    <- fixed(log(0.840))  ; label("Progenitor transition rate constant from G1 to S (1/h)")            # Table S3-1 k1 = 0.840 /h (ref 7)
-    lk2_pc    <- fixed(log(0.333))  ; label("Progenitor transition rate constant from S to G2/M (1/h)")          # Table S3-1 k2 = 0.333 /h (ref 7)
-    lk3_pc    <- fixed(log(0.708))  ; label("Progenitor transition rate constant from G2/M to G1 (1/h)")         # Table S3-1 k3 = 0.708 /h (ref 7)
-    lk4_pc    <- fixed(log(0.0629)) ; label("Progenitor differentiation rate constant to metamyelocytes (1/h)")  # Table S3-1 k4 = 0.0629 /h (ref 7)
+    lk_bm_g1_bm_s    <- fixed(log(0.840))  ; label("Progenitor transition rate constant from G1 to S (1/h)")            # Table S3-1 k1 = 0.840 /h (ref 7)
+    lk_bm_s_bm_g2m    <- fixed(log(0.333))  ; label("Progenitor transition rate constant from S to G2/M (1/h)")          # Table S3-1 k2 = 0.333 /h (ref 7)
+    lk_bm_g2m_bm_g1    <- fixed(log(0.708))  ; label("Progenitor transition rate constant from G2/M to G1 (1/h)")         # Table S3-1 k3 = 0.708 /h (ref 7)
+    lk_bm_g1_bm_m1    <- fixed(log(0.0629)) ; label("Progenitor differentiation rate constant to metamyelocytes (1/h)")  # Table S3-1 k4 = 0.0629 /h (ref 7)
     lmtt_meta <- fixed(log(40.0))   ; label("Mean maturation time of metamyelocytes (h)")                        # Table S3-1 taumeta = 40.0 h (ref 7)
     lmtt_band <- fixed(log(66.0))   ; label("Mean maturation time of band cells (h)")                            # Table S3-1 tauband = 66.0 h (ref 7)
     lmtt_seg  <- fixed(log(95.0))   ; label("Mean maturation time of segmented neutrophils (h)")                 # Table S3-1 tauseg = 95.0 h (ref 7)
@@ -428,10 +430,10 @@ Chen_2021_neutrophil_qsp <- function() {
     etall_spleen      ~ fixed(log(0.20^2 + 1))    # Table S3-1 Lspleen CV = 20%
     etalq_lymph_bone_marrow          ~ fixed(log(0.19^2 + 1))    # Table S3-1 Lbm CV = 19%
     etall_other       ~ fixed(log(0.26^2 + 1))    # Table S3-1 Lother CV = 26%
-    etalk1_pc         ~ fixed(log(0.10^2 + 1))    # Table S3-1 k1 CV = 10%
-    etalk2_pc         ~ fixed(log(0.10^2 + 1))    # Table S3-1 k2 CV = 10%
-    etalk3_pc         ~ fixed(log(0.10^2 + 1))    # Table S3-1 k3 CV = 10%
-    etalk4_pc         ~ fixed(log(0.45^2 + 1))    # Table S3-1 k4 CV = 45%
+    etalk_bm_g1_bm_s         ~ fixed(log(0.10^2 + 1))    # Table S3-1 k1 CV = 10%
+    etalk_bm_s_bm_g2m         ~ fixed(log(0.10^2 + 1))    # Table S3-1 k2 CV = 10%
+    etalk_bm_g2m_bm_g1         ~ fixed(log(0.10^2 + 1))    # Table S3-1 k3 CV = 10%
+    etalk_bm_g1_bm_m1         ~ fixed(log(0.45^2 + 1))    # Table S3-1 k4 CV = 45%
     etalmtt_meta      ~ fixed(log(0.59^2 + 1))    # Table S3-1 taumeta CV = 59%
     etalmtt_band      ~ fixed(log(0.58^2 + 1))    # Table S3-1 tauband CV = 58%
     etalmtt_seg       ~ fixed(log(0.59^2 + 1))    # Table S3-1 tauseg CV = 59%
@@ -504,10 +506,10 @@ Chen_2021_neutrophil_qsp <- function() {
     cl_spleen_el <- exp(lcl_spleen_el)
     cl_bm_el     <- exp(lcl_bone_marrow_el)
 
-    k1_pc    <- exp(lk1_pc + etalk1_pc)
-    k2_pc    <- exp(lk2_pc + etalk2_pc)
-    k3_pc    <- exp(lk3_pc + etalk3_pc)
-    k4_pc    <- exp(lk4_pc + etalk4_pc)
+    k_bm_g1_bm_s    <- exp(lk_bm_g1_bm_s + etalk_bm_g1_bm_s)
+    k_bm_s_bm_g2m    <- exp(lk_bm_s_bm_g2m + etalk_bm_s_bm_g2m)
+    k_bm_g2m_bm_g1    <- exp(lk_bm_g2m_bm_g1 + etalk_bm_g2m_bm_g1)
+    k_bm_g1_bm_m1    <- exp(lk_bm_g1_bm_m1 + etalk_bm_g1_bm_m1)
     mtt_meta <- exp(lmtt_meta + etalmtt_meta)
     mtt_band <- exp(lmtt_band + etalmtt_band)
     mtt_seg  <- exp(lmtt_seg + etalmtt_seg)
@@ -573,9 +575,9 @@ Chen_2021_neutrophil_qsp <- function() {
     mob_b_0  <- emax_gcsf_band * c0_gcsf / (ec50_gcsf_bm + c0_gcsf)
     mob_s_0  <- emax_gcsf_seg * c0_gcsf / (ec50_gcsf_bm + c0_gcsf)
 
-    bm_g1_0  <- (kprod_progenitor * fs2_0) / (k4_pc * fs1_0)
-    bm_s_0   <- (k1_pc / k2_pc) * bm_g1_0
-    bm_g2m_0 <- (k1_pc / k3_pc) * bm_g1_0
+    bm_g1_0  <- (kprod_progenitor * fs2_0) / (k_bm_g1_bm_m1 * fs1_0)
+    bm_s_0   <- (k_bm_g1_bm_s / k_bm_s_bm_g2m) * bm_g1_0
+    bm_g2m_0 <- (k_bm_g1_bm_s / k_bm_g2m_bm_g1) * bm_g1_0
 
     km_0     <- 3 / (mtt_meta * mat_f_0)
     bm_m1_0  <- (kprod_progenitor * fs2_0) / km_0
@@ -685,12 +687,12 @@ Chen_2021_neutrophil_qsp <- function() {
     # 5. ODE system -- Main Paper Eqs 1-3 & Supplementary Information S1
     # =========================================================================
     # Bone marrow proliferating progenitor cell cycle (G1, S, G2/M)
-    d/dt(bm_g1)  <- kprod_progenitor * fs2 + k3_pc * bm_g2m - k1_pc * bm_g1 - k4_pc * bm_g1 * fs1 - edrug_cpt * bm_g1
-    d/dt(bm_s)   <- k1_pc * bm_g1 - k2_pc * bm_s - edrug_cpt * bm_s
-    d/dt(bm_g2m) <- k2_pc * bm_s - k3_pc * bm_g2m - edrug_cpt * bm_g2m - edrug_ptx * bm_g2m
+    d/dt(bm_g1)  <- kprod_progenitor * fs2 + k_bm_g2m_bm_g1 * bm_g2m - k_bm_g1_bm_s * bm_g1 - k_bm_g1_bm_m1 * bm_g1 * fs1 - edrug_cpt * bm_g1
+    d/dt(bm_s)   <- k_bm_g1_bm_s * bm_g1 - k_bm_s_bm_g2m * bm_s - edrug_cpt * bm_s
+    d/dt(bm_g2m) <- k_bm_s_bm_g2m * bm_s - k_bm_g2m_bm_g1 * bm_g2m - edrug_cpt * bm_g2m - edrug_ptx * bm_g2m
 
     # Bone marrow metamyelocytes (M1, M2, M3)
-    d/dt(bm_m1) <- k4_pc * bm_g1 * fs1 - (3 / (mtt_meta * mat_f)) * bm_m1
+    d/dt(bm_m1) <- k_bm_g1_bm_m1 * bm_g1 * fs1 - (3 / (mtt_meta * mat_f)) * bm_m1
     d/dt(bm_m2) <- (3 / (mtt_meta * mat_f)) * bm_m1 - (3 / (mtt_meta * mat_f)) * bm_m2
     d/dt(bm_m3) <- (3 / (mtt_meta * mat_f)) * bm_m2 - (3 / (mtt_meta * mat_f)) * bm_m3
 

@@ -56,9 +56,10 @@ Goncalves_2021_sarscov2_macaque <- function() {
     "lV0_trachea",
     "lT0_nasopharynx",
     "lT0_trachea",
-    "inoculum_scale",
     "f_virus_infectious",
-    "lk_eclipse_infected"
+    "lk_eclipse_infected",
+    "lprod_virus_nasopharynx",
+    "lprod_virus_trachea"
   )
 
   units <- list(
@@ -171,9 +172,9 @@ Goncalves_2021_sarscov2_macaque <- function() {
     label("Viral infectivity rate in nasopharynx beta_N (mL/copies/day)") # Table 1: beta_N = 1.2e-3 (RSE 12%); S3 Text Table B: mL.copies^-1.d^-1
     lkinfect_trachea <- log(1.8e-3)
     label("Viral infectivity rate in trachea beta_T (mL/copies/day)") # Table 1: beta_T = 1.8e-3 (RSE 42%); S3 Text Table C: mL.copies^-1.d^-1
-    lp_nasopharynx <- log(4.8e4)
+    lprod_virus_nasopharynx <- log(4.8e4)
     label("Viral production rate per productively infected cell in nasopharynx p_N (copies/cell/day)") # Table 1: p_N = 4.8e4 copies/cell/d (RSE 40%)
-    lp_trachea <- log(2.2e4)
+    lprod_virus_trachea <- log(2.2e4)
     label("Viral production rate per productively infected cell in trachea p_T (copies/cell/day)") # Table 1: p_T = 2.2e4 copies/cell/d (RSE 49%)
     lV0_nasopharynx <- log(1.7e6)
     label("Initial effective total viral load in nasopharynx V_N0 (copies/mL)") # Table 1: V_N,0 = 1.7e6 copies/mL (RSE 9%)
@@ -224,8 +225,8 @@ Goncalves_2021_sarscov2_macaque <- function() {
     # 1. Individual viral kinetic parameters (Eq. 7 and S2 Text)
     kinfect_nasopharynx <- exp(lkinfect_nasopharynx + etalbeta)
     kinfect_trachea <- exp(lkinfect_trachea + etalbeta)
-    p_nasopharynx <- exp(lp_nasopharynx + etalp)
-    p_trachea <- exp(lp_trachea + etalp)
+    prod_virus_nasopharynx <- exp(lprod_virus_nasopharynx + etalp)
+    prod_virus_trachea <- exp(lprod_virus_trachea + etalp)
     V0_nasopharynx <- exp(lV0_nasopharynx) * inoculum_scale
     V0_trachea <- exp(lV0_trachea) * inoculum_scale
     kdeath_infected <- exp(lkdeath_infected + etalkdeath_infected)
@@ -237,8 +238,8 @@ Goncalves_2021_sarscov2_macaque <- function() {
     # 2. Prophylactic antiviral modifiers (default 0 -> no treatment)
     beta_nasopharynx_eff <- kinfect_nasopharynx * (1 - imax_beta)
     beta_trachea_eff <- kinfect_trachea * (1 - imax_beta)
-    p_nasopharynx_eff <- p_nasopharynx * (1 - imax_p)
-    p_trachea_eff <- p_trachea * (1 - imax_p)
+    p_nasopharynx_eff <- prod_virus_nasopharynx * (1 - imax_p)
+    p_trachea_eff <- prod_virus_trachea * (1 - imax_p)
     mu_eff <- f_virus_infectious * (1 - imax_f_infectious)
 
     # 3. Derived epidemiological summary quantities (Methods, Eqs. before Eq. 1)

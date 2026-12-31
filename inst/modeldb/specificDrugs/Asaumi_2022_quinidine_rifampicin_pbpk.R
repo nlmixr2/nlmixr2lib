@@ -490,7 +490,7 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     label("Rifampicin unbound fraction in hepatocytes (fraction)") # Table 1 Rifampicin f_hepatocytes 0.0814
     fu_enterocyte_rifampicin <- fixed(0.115)
     label("Rifampicin unbound fraction in enterocytes (fraction)") # Table 1 Rifampicin f_enterocytes 0.115
-    sfkp_rif <- fixed(6.65)
+    sf_kp_rif <- fixed(6.65)
     label("Rifampicin common scaling factor on in silico Kp values (unitless)") # Table 1 Rifampicin SF_Kp 6.65
     lpc_muscle_rif <- fixed(log(0.0947))
     label("Rifampicin muscle-to-blood partition coefficient (unitless)") # Table 1 Rifampicin K_p,muscle 0.0947
@@ -502,7 +502,7 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     label("Rifampicin serosa-to-blood partition coefficient (unitless)") # Table 1 Rifampicin K_p,serosa 0.200
     fbclint_all_rif <- fixed(0.251)
     label("Rifampicin unbound-blood overall hepatic intrinsic clearance fB*CLint,all (L/h/kg)") # Table 1 Rifampicin f_B CL_int,all 0.251
-    rdif_rif <- fixed(0.129)
+    ratio_ps_dif_active_rif <- fixed(0.129)
     label("Rifampicin Rdif,inf,liver (unitless)") # Table 1 Rifampicin R_dif,inf,liver 0.129
     f_elimination_liver_rifampicin <- fixed(0.2)
     label("Rifampicin hepatic beta (unitless)") # Table 1 Rifampicin beta_liver 0.2
@@ -545,13 +545,13 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     label("Quinidine unbound fraction in enterocytes (fraction)") # Table 1 Quinidine f_enterocytes 0.215
     frenal <- fixed(0.856)
     label("Quinidine unbound fraction in renal cells (fraction)") # Table 1 Quinidine f_renal cell 0.856
-    sfkp <- 6.1
+    sf_kp <- 6.1
     label("Quinidine common scaling factor on in silico Kp values, Maeda 2011 (unitless)") # Table S2B Maeda (2011) SF_Kp 6.1
-    sfkp_twiv <- 5.5
+    sf_kp_twum1981_iv <- 5.5
     label("Quinidine SF_Kp, Twum 1981 infusion (unitless)") # Table S2B Twum (1981) (infusion) SF_Kp 5.5
-    sfkp_twpo <- 1.2
+    sf_kp_twum1981_po <- 1.2
     label("Quinidine SF_Kp, Twum 1981 oral (unitless)") # Table S2B Twum (1981) (p.o.) SF_Kp 1.2
-    sfkp_dam <- 6.2
+    sf_kp_damkier1999 <- 6.2
     label("Quinidine SF_Kp, Damkier 1999 (unitless)") # Table S2B Damkier (1999) SF_Kp 6.2
     lpc_liver <- fixed(log(0.409))
     label("Quinidine liver-to-blood partition coefficient (unitless)") # Table 1 Quinidine K_p,liver 0.409
@@ -577,19 +577,19 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     label("Quinidine passive gut-lumen-to-enterocyte clearance, whole intestine (L/h/kg)") # Table 1 Quinidine PS_dif,gut lumen to enterocytes 0.011 (footnote h)
     cl_met_ent <- fixed(0.008)
     label("Quinidine enterocyte metabolic intrinsic clearance, whole intestine (L/h/kg)") # Table 1 Quinidine CL_int,met,enterocytes 0.008 (footnote h)
-    rdif_eff_duo <- fixed(1.38)
+    ratio_ps_dif_active_efflux_duodenum <- fixed(1.38)
     label("Quinidine Rdif,eff in the duodenum (unitless)") # Table 1 Quinidine R_dif,eff,duodenum 1.38
-    rdif_eff_jej <- fixed(0.385)
+    ratio_ps_dif_active_efflux_jejunum <- fixed(0.385)
     label("Quinidine Rdif,eff in the jejunum (unitless)") # Table 1 Quinidine R_dif,eff,jejunum 0.385
-    rdif_eff_ile <- fixed(0.315)
+    ratio_ps_dif_active_efflux_ileum <- fixed(0.315)
     label("Quinidine Rdif,eff in the ileum (unitless)") # Table 1 Quinidine R_dif,eff,ileum 0.315
     ps_dif_ratio_enterocyte <- fixed(1)
     label("Quinidine enterocyte gamma_inf = gamma_eff (unitless)") # Table 1 Quinidine gamma_inf,enterocytes 1
     fpgp_ent <- fixed(1)
     label("Quinidine P-gp fraction of enterocyte apical efflux (fraction)") # Table 1 Quinidine f_P-gp,enterocytes 1
-    rdif_inf_kidney <- fixed(0.02)
+    ratio_ps_dif_active_influx_kidney <- fixed(0.02)
     label("Quinidine Rdif,inf,kidney (unitless)") # Table 1 Quinidine R_dif,inf,kidney 0.02 (footnote k)
-    rdif_eff_kidney <- fixed(0.3)
+    ratio_ps_dif_active_efflux_kidney <- fixed(0.3)
     label("Quinidine Rdif,eff,kidney (unitless)") # Table 1 Quinidine R_dif,eff,kidney 0.3 (footnote k)
     fpgp_kidney <- fixed(1)
     label("Quinidine P-gp fraction of proximal-tubule apical efflux (fraction)") # Table 1 Quinidine f_P-gp,kidney 1
@@ -665,15 +665,15 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     # 2. Rifampicin (Supplementary Material S1 'Case 1: rifampicin').
     # ------------------------------------------------------------------
     cl_int_all_rif <- fbclint_all_rif * WT / fu_blood_rifampicin
-    vmax_oatp_rif <- 1 / (1 + rdif_rif) * cl_int_all_rif / f_elimination_liver_rifampicin * km_oatp_rif
-    ps_dif_inf_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / f_elimination_liver_rifampicin
-    ps_dif_eff_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / f_elimination_liver_rifampicin / ps_dif_ratio_liver_rifampicin
-    cl_met_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / (1 - f_elimination_liver_rifampicin) / ps_dif_ratio_liver_rifampicin
+    vmax_oatp_rif <- 1 / (1 + ratio_ps_dif_active_rif) * cl_int_all_rif / f_elimination_liver_rifampicin * km_oatp_rif
+    ps_dif_inf_rif <- ratio_ps_dif_active_rif / (1 + ratio_ps_dif_active_rif) * cl_int_all_rif / f_elimination_liver_rifampicin
+    ps_dif_eff_rif <- ratio_ps_dif_active_rif / (1 + ratio_ps_dif_active_rif) * cl_int_all_rif / f_elimination_liver_rifampicin / ps_dif_ratio_liver_rifampicin
+    cl_met_rif <- ratio_ps_dif_active_rif / (1 + ratio_ps_dif_active_rif) * cl_int_all_rif / (1 - f_elimination_liver_rifampicin) / ps_dif_ratio_liver_rifampicin
     clr_rif <- exp(lcl_renal_rif) * WT
-    pc_muscle_rif <- sfkp_rif * exp(lpc_muscle_rif)
-    pc_skin_rif <- sfkp_rif * exp(lpc_skin_rif)
-    pc_adipose_rif <- sfkp_rif * exp(lpc_adipose_rif)
-    pc_serosa_rif <- sfkp_rif * exp(lpc_serosa_rif)
+    pc_muscle_rif <- sf_kp_rif * exp(lpc_muscle_rif)
+    pc_skin_rif <- sf_kp_rif * exp(lpc_skin_rif)
+    pc_adipose_rif <- sf_kp_rif * exp(lpc_adipose_rif)
+    pc_serosa_rif <- sf_kp_rif * exp(lpc_serosa_rif)
     psd_rif <- ps_dif_gut_rif * WT * fsa_duo
     psj_rif <- ps_dif_gut_rif * WT * fsa_jej
     psi_rif <- ps_dif_gut_rif * WT * fsa_ile
@@ -819,10 +819,10 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     #    Perfusion-limited liver with saturable, induced CYP3A metabolism;
     #    saturable intestinal CYP3A and P-gp; no enterohepatic circulation.
     # ------------------------------------------------------------------
-    sfkp_study <- sfkp +
-      STUDY_TWUM1981_IV * (sfkp_twiv - sfkp) +
-      STUDY_TWUM1981_PO * (sfkp_twpo - sfkp) +
-      STUDY_DAMKIER1999 * (sfkp_dam - sfkp)
+    sfkp_study <- sf_kp +
+      STUDY_TWUM1981_IV * (sf_kp_twum1981_iv - sf_kp) +
+      STUDY_TWUM1981_PO * (sf_kp_twum1981_po - sf_kp) +
+      STUDY_DAMKIER1999 * (sf_kp_damkier1999 - sf_kp)
     fbclint_study <- clint_hepatic +
       STUDY_TWUM1981_IV * (fbclint_twiv - clint_hepatic) +
       STUDY_TWUM1981_PO * (fbclint_twpo - clint_hepatic) +
@@ -840,12 +840,12 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     psd <- ps_dif_gut * WT * fsa_duo
     psj <- ps_dif_gut * WT * fsa_jej
     psi <- ps_dif_gut * WT * fsa_ile
-    pgpd <- psd / ps_dif_ratio_enterocyte / rdif_eff_duo * fpgp_ent
-    pgpj <- psj / ps_dif_ratio_enterocyte / rdif_eff_jej * fpgp_ent
-    pgpi <- psi / ps_dif_ratio_enterocyte / rdif_eff_ile * fpgp_ent
-    npgpd <- psd / ps_dif_ratio_enterocyte / rdif_eff_duo * (1 - fpgp_ent)
-    npgpj <- psj / ps_dif_ratio_enterocyte / rdif_eff_jej * (1 - fpgp_ent)
-    npgpi <- psi / ps_dif_ratio_enterocyte / rdif_eff_ile * (1 - fpgp_ent)
+    pgpd <- psd / ps_dif_ratio_enterocyte / ratio_ps_dif_active_efflux_duodenum * fpgp_ent
+    pgpj <- psj / ps_dif_ratio_enterocyte / ratio_ps_dif_active_efflux_jejunum * fpgp_ent
+    pgpi <- psi / ps_dif_ratio_enterocyte / ratio_ps_dif_active_efflux_ileum * fpgp_ent
+    npgpd <- psd / ps_dif_ratio_enterocyte / ratio_ps_dif_active_efflux_duodenum * (1 - fpgp_ent)
+    npgpj <- psj / ps_dif_ratio_enterocyte / ratio_ps_dif_active_efflux_jejunum * (1 - fpgp_ent)
+    npgpi <- psi / ps_dif_ratio_enterocyte / ratio_ps_dif_active_efflux_ileum * (1 - fpgp_ent)
     # Intestinal CYP3A metabolic clearance per segment (CYP3A share fractions
     # 0.138 / 0.545 / 0.317). The enterocyte f_m,CYP3A is 1 (Table 1), so all
     # intestinal metabolism is the induced CYP3A term with no non-CYP3A part.
@@ -855,11 +855,11 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
 
     ps_pcv <- ps_dif_pc_v * sf_renal * WT
     ps_vpc <- ps_pcv * ps_dif_ratio_inf_pc
-    ps_act_vpc <- ps_pcv * ps_dif_ratio_inf_pc / rdif_inf_kidney
+    ps_act_vpc <- ps_pcv * ps_dif_ratio_inf_pc / ratio_ps_dif_active_influx_kidney
     ps_pct <- ps_dif_pc_t * sf_renal * WT
     ps_tpc <- ps_pct * ps_dif_ratio_eff_pc
-    pgp_pc <- ps_pct / rdif_eff_kidney * fpgp_kidney
-    npgp_pc <- ps_pct / rdif_eff_kidney * (1 - fpgp_kidney)
+    pgp_pc <- ps_pct / ratio_ps_dif_active_efflux_kidney * fpgp_kidney
+    npgp_pc <- ps_pct / ratio_ps_dif_active_efflux_kidney * (1 - fpgp_kidney)
     ps_dcv <- ps_dif_dc * sf_renal * WT
     ps_vdc <- ps_dcv * ps_dif_ratio_inf_dc
     ps_dct <- ps_dif_dc * sf_renal * WT

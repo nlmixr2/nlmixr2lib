@@ -148,7 +148,7 @@ Fu_2022_atenolol_qsp <- function() {
     lrbase_tpr <- log(0.0743)             ; label("Baseline total peripheral resistance BSL_TPR (mmHg*min/mL)")                # Fu 2022 Table 2 (final model column) 0.0743 (RSE 4.55%)
     lrbase_edv <- fixed(log(31.13))       ; label("Baseline end-diastolic volume BSL_EDV; literature value (mL)")     # Fu 2022 Table 2 (fixed; the paper attributes the value to reference 29 and notes it must be fixed to avoid over-parameterization)
     lkout    <- log(0.830)              ; label("Shared turnover elimination rate Kout for HR / EDV / TPR / CTR (1/h)")      # Fu 2022 Table 2 (final model column) 0.830 (RSE 21.8%); Kout_HR = Kout_EDV = Kout_TPR = Kout_CTR = Kout (Table 2 footnote a)
-    lfb      <- log(0.00558)            ; label("MAP-mediated negative-feedback strength FB (1/mmHg)")                       # Fu 2022 Table 2 (final model column) 0.00558 (RSE 12.5%)
+    lgain_feedback_map      <- log(0.00558)            ; label("MAP-mediated negative-feedback strength FB (1/mmHg)")                       # Fu 2022 Table 2 (final model column) 0.00558 (RSE 12.5%)
     ldur_isovolumic_contraction     <- fixed(log(0.256))       ; label("Isovolumic contraction time TIC; from Templeton 1979 (s)")           # Fu 2022 Methods Eq 7 (TIC = 0.256 s reported for a typical young Beagle by Templeton 1979; kept in seconds so the CTRM = CTR * EDV / TIC identity retains the source's mmHg/s units for dP/dtmax)
 
     # Circadian: horizontal displacement of TPR is shared across studies (24-h period; but TPR uses a 3x-frequency cosine ==> effective period = 8 h per Fu 2022 Methods 'Circadian rhythms in hemodynamic variables' -- the paper tested 8/12/24 h and identified the optimal period per variable).
@@ -251,7 +251,7 @@ Fu_2022_atenolol_qsp <- function() {
     bsl_ctrm <- exp(lbsl_ctrm_typ + etalbsl_ctrm)
     rbase_edv  <- exp(lrbase_edv)                      # FIXED at 31.13 mL per Fu 2022 Table 2
     kout     <- exp(lkout)
-    fb       <- exp(lfb)
+    gain_feedback_map       <- exp(lgain_feedback_map)
     dur_isovolumic_contraction      <- exp(ldur_isovolumic_contraction)                          # 0.256 s -- Fu 2022 CTL keeps TIC in s; CTRM is mmHg/s and CTR is mmHg/mL so tic_s in seconds keeps the identity CTRM = CTR * EDV / TIC in mmHg/s
     amp      <- exp(lamp_typ)
 
@@ -283,9 +283,9 @@ Fu_2022_atenolol_qsp <- function() {
     #    baseline MAP (bsl_map); EDV has no MAP feedback in the source CTL
     #    (KINEDV = KOUTEDV * BSLEDV, no `/ (1 - FB*MAP)` term).
     # ---------------------------------------------------------------------
-    kin_hr  <- kout * bsl_hr  / (1 - fb * bsl_map)
-    kin_tpr <- kout * rbase_tpr / (1 - fb * bsl_map)
-    kin_ctr <- kout * bsl_ctr / (1 - fb * bsl_map)
+    kin_hr  <- kout * bsl_hr  / (1 - gain_feedback_map * bsl_map)
+    kin_tpr <- kout * rbase_tpr / (1 - gain_feedback_map * bsl_map)
+    kin_ctr <- kout * bsl_ctr / (1 - gain_feedback_map * bsl_map)
     kin_edv <- kout * rbase_edv
 
     # ---------------------------------------------------------------------
@@ -336,7 +336,7 @@ Fu_2022_atenolol_qsp <- function() {
     #    cap never triggers (fb approximately 0.006, MAP approximately 100
     #    mmHg -> fb*MAP approximately 0.6).
     # ---------------------------------------------------------------------
-    fdb <- min(fb * MAP, 0.99)
+    fdb <- min(gain_feedback_map * MAP, 0.99)
 
     # ---------------------------------------------------------------------
     # 9. ODE system (Fu 2022 Methods Eqs 8 and 'Incorporation of drug

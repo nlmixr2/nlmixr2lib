@@ -35,5 +35,13 @@ former_names:
   now: kmet_liver_t3_base
   models: 1
   step: numbered-series
+- name: km
+  now: kmet
+  models: 4
+  step: short-stems
+- name: lkf
+  now: lkmet_oselcarb
+  models: 1
+  step: short-stems
 gloss: canonical metabolite-formation rate constant
 section: Paper-named mechanistic parameters

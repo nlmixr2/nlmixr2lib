@@ -83,7 +83,7 @@ The same information is available programmatically via
 | `lvp` | 39 L (IIV 55%) | Table 4 |
 | `lq2` | 23.5 L/h (IIV 40%) | Table 4 |
 | `lvp2` | 122 L (IIV 40%) | Table 4 |
-| `lrelf` | 8.26, applied to total plasma | Table 4, "ELF-to-plasma ratio"; scaling pinned by Figure 3 (see Assumptions) |
+| `lratio_elf_plasma` | 8.26, applied to total plasma | Table 4, "ELF-to-plasma ratio"; scaling pinned by Figure 3 (see Assumptions) |
 | `eta*` variances | log(1 + CV^2) | IIV percentages read as log-normal CVs |
 | `propSd`, `propSd_Celf` | 0 (fixed) | not reported |
 | Exposure index (HFS) | AUC0-24/MIC = `AUC_ERAVACYCLINE` / `mic` | Methods, "PK/PD analyses"; Table 1 |
@@ -470,12 +470,12 @@ Figure 3C and D, and the MIC distribution is that of Table 3.
 ```{r pta}
 ui <- rxode2::rxode(mod_pk)
 cl_typ <- exp(ui$theta[["lcl"]])
-relf <- exp(ui$theta[["lrelf"]])
+ratio_elf_plasma <- exp(ui$theta[["lratio_elf_plasma"]])
 omega_cl <- sqrt(ui$omega["etalcl", "etalcl"])
 target <- 3588
 
 pta_fun <- function(daily_mgkg, mic) {
-  pnorm((log(relf * daily_mgkg * wt / cl_typ) - log(target * mic)) / omega_cl)
+  pnorm((log(ratio_elf_plasma * daily_mgkg * wt / cl_typ) - log(target * mic)) / omega_cl)
 }
 
 # Table 3: 60 isolates (1 ATCC + 59 clinical)
@@ -568,7 +568,7 @@ lowest MICs:
 
 ```{r free-vs-total}
 fu_label <- 0.77 / 4.31
-cfr_free_8 <- sum(pnorm((log(relf * fu_label * 8 * wt / cl_typ) - log(target * mic_tab$bin)) / omega_cl) * mic_tab$frac)
+cfr_free_8 <- sum(pnorm((log(ratio_elf_plasma * fu_label * 8 * wt / cl_typ) - log(target * mic_tab$bin)) / omega_cl) * mic_tab$frac)
 c(cfr_total_scaling = cfr_8, cfr_free_scaling = cfr_free_8, published = 0.3056)
 stopifnot(cfr_free_8 < 0.15)
 ```
@@ -583,7 +583,7 @@ plasma.
   8.26, and the Methods describe it as relative to free plasma concentration.
   Figure 3A-E is reproduced only when it multiplies the total concentration
   (see above), so the packaged model uses `Celf = 8.26 x Cc` with the
-  `lrelf` canonical for a total-plasma ratio. For ELF predictions based on
+  `lratio_elf_plasma` canonical for a total-plasma ratio. For ELF predictions based on
   unbound plasma concentrations, use `Ji_2025_eravacycline`.
 * **No weight scaling; 70 kg for mg/kg doses.** The prior has the Ji 2025
   typical values (at 81.4 kg) for every patient, with no weight relationship.

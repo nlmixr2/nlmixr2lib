@@ -188,8 +188,8 @@ Chun_2025_tramadol_rr <- function() {
     # Table S6 (i): KA = 1 - EXP(-((TIME - GAMMA) / BETA)**ALPHA)). Table 1 swaps the
     # 'scale' and 'location' labels of gamma and beta; the code fixes the roles:
     # gamma is the location (lag) and beta the scale.
-    lgam1 <- log(2.96); label("Weibull shape parameter alpha (unitless)") # Table 1 'alpha' = 2.96 (RSE 0.9%)
-    lra <- log(1 / 0.762); label("Weibull rate-scaling parameter, reciprocal of the scale beta (1/h)") # Table 1 'beta' = 0.762 h (RSE 4.2%); ra = 1/beta
+    lshape_weibull <- log(2.96); label("Weibull shape parameter alpha (unitless)") # Table 1 'alpha' = 2.96 (RSE 0.9%)
+    lrate_weibull <- log(1 / 0.762); label("Weibull rate-scaling parameter, reciprocal of the scale beta (1/h)") # Table 1 'beta' = 0.762 h (RSE 4.2%); ra = 1/beta
     ltlag <- log(0.147); label("Weibull location parameter gamma, absorption lag (h)") # Table 1 'gamma' = 0.147 h (RSE 4.5%)
 
     # Unbound tramadol disposition (apparent values)
@@ -224,7 +224,7 @@ Chun_2025_tramadol_rr <- function() {
     lcl_bile_m1 <- log(382); label("Apparent unbound biliary clearance of M1 into the gallbladder, CLbile,u/F (L/h)") # Table 1 'CLbile u/F' = 382 L/h (RSE 2.9%)
     lkehc_m1 <- log(0.0019); label("Gallbladder release rate constant of M1, Krel,u (1/h)") # Table 1 'Krel u' = 0.0019 1/h (RSE 4.9%)
     tmeal1 <- 2.85; label("Start of gallbladder release after each dose, STARTTIME (h)") # Table 1 'STARTTIME' = 2.85 h (RSE 1.3%)
-    dge <- 6.15; label("Duration of gallbladder release, DURATION (h)") # Table 1 'DURATION' = 6.15 h (RSE 3.2%)
+    dur_gallbladder_emptying <- 6.15; label("Duration of gallbladder release, DURATION (h)") # Table 1 'DURATION' = 6.15 h (RSE 3.2%)
 
     # M2 formation (Michaelis-Menten on the central unbound AMOUNT) and disposition
     lvmax_m2 <- log(98.6); label("Maximum rate of M2 formation, Vmax (nmol/h)") # Table 1 'Vmax' = 98.6 nmol/h (RSE 0.3%)
@@ -244,8 +244,8 @@ Chun_2025_tramadol_rr <- function() {
     # IIV (variances). Exponential on the PK parameters; additive on the logit
     # scale for Imax and PD0 (Equation 8). The eta on beta is carried on ra = 1/beta
     # (same variance, opposite sign of eta).
-    etalgam1 ~ 0.1 # Table 1 'omega2 alpha' = 0.1 (RSE 29.7%)
-    etalra ~ 0.441 # Table 1 'omega2 beta' = 0.441 (RSE 47.4%)
+    etalshape_weibull ~ 0.1 # Table 1 'omega2 alpha' = 0.1 (RSE 29.7%)
+    etalrate_weibull ~ 0.441 # Table 1 'omega2 beta' = 0.441 (RSE 47.4%)
     etalvc ~ 1.29 # Table 1 'omega2 Vp parent,u/F' = 1.29; on V2 (central) in NONMEM Table S6 (i) and Table S3
     etalkns ~ 0.693 # Table 1 'omega2 Kb parent' = 0.693 (RSE 46.6%)
     etalcl_form_m1 ~ 0.726 # Table 1 'omega2 CLF M1,u/F' = 0.726 (RSE 73.8%)
@@ -273,8 +273,8 @@ Chun_2025_tramadol_rr <- function() {
     t2dm <- DIS_DIAB * DIS_DIAB_TYPE2
 
     # Weibull absorption parameters
-    gam1 <- exp(lgam1 + etalgam1)
-    ra <- exp(lra + etalra)
+    shape_weibull <- exp(lshape_weibull + etalshape_weibull)
+    rate_weibull <- exp(lrate_weibull + etalrate_weibull)
     tlag <- exp(ltlag)
 
     # Unbound tramadol
@@ -318,10 +318,10 @@ Chun_2025_tramadol_rr <- function() {
     tdose <- tad()
     ka <- 0
     if (tdose > tlag) {
-      ka <- 1 - exp(-(ra * (tdose - tlag))^gam1)
+      ka <- 1 - exp(-(rate_weibull * (tdose - tlag))^shape_weibull)
     }
     ehc <- 0
-    if (tdose >= tmeal1 && tdose < tmeal1 + dge) {
+    if (tdose >= tmeal1 && tdose < tmeal1 + dur_gallbladder_emptying) {
       ehc <- 1
     }
 

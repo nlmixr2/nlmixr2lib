@@ -48,7 +48,7 @@ Nasim_2022_irinotecan_diffusionLimited_sw620_mouse <- function() {
     # Population values: Table 2 (DL model). nlmefitsa estimated every parameter
     # on the probit scale of a (0, 1) box (Supplementary Information, Numerical
     # implementation), so each typical value is stored as qnorm(value).
-    probitp <- -1.17499; label("Net tumour growth rate kp - kd of proliferating cells, probit-transformed on (0, 1) (1/day)") # Table 2 DL 'Net growth rate (day-1)' = 0.12; qnorm(0.12)
+    probitkgrow <- -1.17499; label("Net tumour growth rate kp - kd of proliferating cells, probit-transformed on (0, 1) (1/day)") # Table 2 DL 'Net growth rate (day-1)' = 0.12; qnorm(0.12)
     probitknecrosis <- -1.64485; label("Removal rate kn of the necrotic core, probit-transformed on (0, 1) (1/day)") # Table 2 DL 'Necrotic loss rate (day-1)' = 0.05; qnorm(0.05)
     probitdrug_slope <- -2.53019; label("Irinotecan potency Kkill on proliferating cells, probit-transformed on (0, 1) (kg/(mg*day))") # Table 2 DL 'Drug potency (kg mg-1 day-1)' = 0.0057; qnorm(0.0057)
     probitrcrit <- -0.227545; label("Critical tumour radius R* at which necrosis starts, probit-transformed on (0, 1) (cm)") # Table 2 DL 'Critical radius (cm)' = 0.41; qnorm(0.41)
@@ -60,7 +60,7 @@ Nasim_2022_irinotecan_diffusionLimited_sw620_mouse <- function() {
     # scale. Each variance below is the probit-scale variance of a normal eta
     # whose back-transformed individual values have that SD around the
     # reported population value (median); derivation in the vignette.
-    etaprobitp ~ 0.009893 # derived: probit-scale variance whose natural-scale SD equals the Table 2 DL iiv SD 0.02
+    etaprobitkgrow ~ 0.009893 # derived: probit-scale variance whose natural-scale SD equals the Table 2 DL iiv SD 0.02
     etaprobitknecrosis ~ 0.06995 # derived: probit-scale variance whose natural-scale SD equals the Table 2 DL iiv SD 0.03
     etaprobitdrug_slope ~ 0.0002177 # derived: probit-scale variance whose natural-scale SD equals the Table 2 DL iiv SD 0.00024
     etaprobitrcrit ~ 0.03342 # derived: probit-scale variance whose natural-scale SD equals the Table 2 DL iiv SD 0.07
@@ -68,7 +68,7 @@ Nasim_2022_irinotecan_diffusionLimited_sw620_mouse <- function() {
   })
 
   model({
-    p <- probitInv(probitp + etaprobitp)
+    kgrow <- probitInv(probitkgrow + etaprobitkgrow)
     knecrosis <- probitInv(probitknecrosis + etaprobitknecrosis)
     drugSlope <- probitInv(probitdrug_slope + etaprobitdrug_slope)
     rcrit <- probitInv(probitrcrit + etaprobitrcrit)
@@ -92,7 +92,7 @@ Nasim_2022_irinotecan_diffusionLimited_sw620_mouse <- function() {
 
     tumor_vol(0) <- rbase_tumor
     # Eq. 2 with Eq. 4: dV/dt = [(kp - kd) GF - kn (1 - GF)] V - Kkill GF w V
-    d/dt(tumor_vol) <- ((p - drugSlope * depot_kpd) * gf - knecrosis * (1 - gf)) * tumor_vol
+    d/dt(tumor_vol) <- ((kgrow - drugSlope * depot_kpd) * gf - knecrosis * (1 - gf)) * tumor_vol
 
     tumor_vol ~ add(addSd_tumor_vol)
   })

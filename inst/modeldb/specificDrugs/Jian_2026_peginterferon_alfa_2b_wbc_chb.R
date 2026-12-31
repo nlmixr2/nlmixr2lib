@@ -95,7 +95,7 @@ Jian_2026_peginterferon_alfa_2b_wbc_chb <- function() {
     lkint <- fixed(log(0.0827)); label("Internalization rate constant of the drug-receptor complex (1/h)") # Jian 2025 Table 2 final model kint = 0.0827 /h
     lkdeg <- fixed(log(0.544)); label("First-order IFN-receptor degradation rate constant (1/h)") # Jian 2025 Table 2 final model kdeg = 0.544 /h (fixed there too)
     lkd <- fixed(log(0.0493)); label("Quasi-equilibrium dissociation constant KD (ug/L)") # Jian 2025 Table 2 final model KD = 0.0493 ug/L (fixed there too)
-    lkdes <- fixed(log(0.0068)); label("Exponential decay rate of IFN-receptor synthesis kR (1/day)") # Jian 2025 Table 2 final model kR = 0.0068 /day; /24 applied in model()
+    lkdecay_ksyn <- fixed(log(0.0068)); label("Exponential decay rate of IFN-receptor synthesis kR (1/day)") # Jian 2025 Table 2 final model kR = 0.0068 /day; /24 applied in model()
     cov_crcl_cl <- fixed(0.00504); label("Linear coefficient of CrCL on CL/F, centred at 110.38 mL/min (1/(mL/min))") # Jian 2025 Table 2 = 0.00504; linear form per the Jian 2025 Data S2 control stream
     cov_chb_ka <- fixed(-0.405); label("Linear fractional effect of CHB disease status on ka (unitless)") # Jian 2025 Table 2 theta CHB on ka = -0.405
 
@@ -139,11 +139,11 @@ Jian_2026_peginterferon_alfa_2b_wbc_chb <- function() {
     kint <- exp(lkint + etalkint)
     kdeg <- exp(lkdeg)
     kd <- exp(lkd)
-    kdes <- exp(lkdes)
+    kdecay_ksyn <- exp(lkdecay_ksyn)
 
     # Receptor synthesis decays from the start of treatment (Jian 2025 Data
     # S2: KSYN = REC0*KDEG*EXP(-THETA(9)*TIME)); kdes is per day, t in hours.
-    ksyn <- kdeg * rbase_target * exp(-kdes * t / 24)
+    ksyn <- kdeg * rbase_target * exp(-kdecay_ksyn * t / 24)
 
     Cc_total <- central / vc
     qecore <- Cc_total - target_total - kd

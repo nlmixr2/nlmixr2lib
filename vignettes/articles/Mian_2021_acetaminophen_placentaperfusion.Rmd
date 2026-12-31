@@ -103,10 +103,10 @@ model 2 and is out of scope.
 | Interstitial and perfusate water content (`fwater_int`, `fwater_perf`) | 0.935 / 0.926 | Text below Equation 5 |
 | Interstitial-to-perfusate protein ratio (`fprot_int_perf`) | 0.37 | Text below Equation 5 |
 | Interstitial partition coefficients (`kp_mint`, `kp_fint`) | Equation 5 (Schmitt) | Equation 5 |
-| Endothelial permeability (`p_endo`) | 100 cm/min | Text below Equation 4 |
+| Endothelial permeability (`perm_endothelium`) | 100 cm/min | Text below Equation 4 |
 | Endothelial surface areas | 9500 1/dm x fraction vascular x volume | MoBi project (not printed); paper: "scaling the local surface area from the cotyledon volume" |
 | Basolateral surface area (`sa_fint_cell`) | (V [mL] / 1.2)^0.75 x 7.54 x 100 dm^2 | MoBi project (not printed); paper: "calculated as already described above" |
-| Trophoblast permeability (`p_tro`) | 4.29 x 10^-2 cm/min | Text below Equation 11 |
+| Trophoblast permeability (`perm_trophoblast`) | 4.29 x 10^-2 cm/min | Text below Equation 11 |
 | Apical villous surface area (`sa_villi`) | 1178 dm^2 / 35 cotyledons | Text below Equation 11 |
 | `f_in` (`lsf_permeability_apical_influx`) | 0.060 (95% CI half-width 0.0058) | Results |
 | `f_out` (`lsf_permeability_apical_efflux`) | 0.051 (95% CI half-width 0.0061) | Results |

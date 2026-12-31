@@ -112,7 +112,7 @@ Jang_2021_imipenem <- function() {
     label("Weight-normalized central volume of distribution (L/kg)") # Table 2, Imipenem 'Vd (L/kg)' = 0.34 +/- 0.1 (limits 0.21-0.63); median = 0.34 / sqrt(1 + (0.1/0.34)^2)
     lcl_nonrenal <- log(5.808769)
     label("Non-renal clearance (L/h)") # Table 2, Imipenem 'NR CL (mL/min)' = 100.5 +/- 28 (limits 53-160), converted to 6.03 +/- 1.68 L/h (* 60/1000); median = 6.03 / sqrt(1 + (28/100.5)^2)
-    lsc_crrt <- log(0.980581)
+    lsieving_crrt <- log(0.980581)
     label("CRRT hemodiafilter sieving coefficient (unitless)") # Table 2, Imipenem 'Sieving coefficient' = 1 +/- 0.2 (limits 0-1); median = 1 / sqrt(1 + (0.2/1)^2)
     lfu <- log(0.784465)
     label("Fraction of imipenem unbound in plasma (unitless)") # Table 2, Imipenem 'Free Fraction' = 0.8 +/- 0.16 (limits 0-1); median = 0.8 / sqrt(1 + (0.16/0.8)^2)
@@ -123,7 +123,7 @@ Jang_2021_imipenem <- function() {
     # with NR CL), which are applied at cohort generation in the vignette.
     etalvc ~ 0.082966 # Table 2, Imipenem 'Vd (L/kg)' 0.34 +/- 0.1 (CV 29.41%) -> log(1 + (0.1/0.34)^2)
     etalcl_nonrenal ~ 0.074757 # Table 2, Imipenem 'NR CL (mL/min)' 100.5 +/- 28 (CV 27.86%) -> log(1 + (28/100.5)^2)
-    etalsc_crrt ~ 0.039221 # Table 2, Imipenem 'Sieving coefficient' 1 +/- 0.2 (CV 20.00%) -> log(1 + (0.2/1)^2)
+    etalsieving_crrt ~ 0.039221 # Table 2, Imipenem 'Sieving coefficient' 1 +/- 0.2 (CV 20.00%) -> log(1 + (0.2/1)^2)
     etalfu ~ 0.039221 # Table 2, Imipenem 'Free Fraction' 0.8 +/- 0.16 (CV 20.00%) -> log(1 + (0.16/0.8)^2)
 
     # Residual error: Monte Carlo simulation study; no assay error reported.
@@ -135,12 +135,12 @@ Jang_2021_imipenem <- function() {
     # 1. Individual PK parameters
     vc <- exp(lvc + etalvc) * WT
     cl_nonren <- exp(lcl_nonrenal + etalcl_nonrenal)
-    sc_crrt <- min(exp(lsc_crrt + etalsc_crrt), 1)
+    sieving_crrt <- min(exp(lsieving_crrt + etalsieving_crrt), 1)
     fu <- min(exp(lfu + etalfu), 1)
 
     # CRRT transmembrane clearance (L/h): post-filter CVVH CLTM = SC * Qeff
     # (Section 4.3, Table 2), gated on RRT_CRRT_ACTIVE.
-    cl_crrt <- sc_crrt * (RRT_CRRT_EFFLUENT_FLOW / 1000) * RRT_CRRT_ACTIVE
+    cl_crrt <- sieving_crrt * (RRT_CRRT_EFFLUENT_FLOW / 1000) * RRT_CRRT_ACTIVE
     cl <- cl_nonren + cl_crrt
 
     # 2. Micro-constant and ODE system (one-compartment linear IV PK)

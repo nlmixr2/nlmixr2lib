@@ -109,12 +109,12 @@ tibble::tribble(
   "rbase_tg",                     "1940 mg/dL",    "Table 2, BASE_TG; RSE 7.39%",
   "kdeg_tg",                      "0.724 /h",      "Table 2, kdeg,TG; fixed",
   "imax_apoc3",                   "1 (100%)",      "Table 2, Imax,APOC3; fixed",
-  "ki50_apoc3",                   "17.4 mg/dL",    "Table 2, IC50,APOC3; RSE 59.9%",
+  "ic50_apoc3",                   "17.4 mg/dL",    "Table 2, IC50,APOC3; RSE 59.9%",
   "cov_apoc3_rbase_apoc3",          "0.888",         "Table 2, (baseline APOC3/34)^theta",
   "cov_trig_rbase_tg",              "1.05",          "Table 2, (baseline TG/2048)^theta",
   "cov_bmi_kel",                    "1.39",          "Table 2, (BMI/25)^theta on ke",
-  "cov_bmi_ki50_apoc3",             "-7.17",         "Table 2, (BMI/25)^theta on IC50,APOC3",
-  "cov_conmed_tglower_ki50_apoc3",  "-1.79",         "Table 2, TG-lowering therapy on IC50,APOC3, exp(theta)",
+  "cov_bmi_ic50_apoc3",             "-7.17",         "Table 2, (BMI/25)^theta on IC50,APOC3",
+  "cov_conmed_tglower_ic50_apoc3",  "-1.79",         "Table 2, TG-lowering therapy on IC50,APOC3, exp(theta)",
   "IIV on kel",                   "SD 0.316 (32.4% CV)",  "Table 2, between-subject variability",
   "IIV on rbase_apoc3",           "SD 0.176 (17.7% CV)",  "Table 2",
   "IIV on ic50_ploz",             "SD 0.984 (128% CV)",   "Table 2",
@@ -134,9 +134,9 @@ reading is confirmed by reproducing the printed CV% exactly:
 
 ```{r iiv-check}
 sd_pub <- c(kel = 0.316, rbase_apoc3 = 0.176, ic50_ploz = 0.984,
-            rbase_tg = 0.337, ki50_apoc3 = 0.765)
+            rbase_tg = 0.337, ic50_apoc3 = 0.765)
 cv_pub <- c(kel = 32.4, rbase_apoc3 = 17.7, ic50_ploz = 128,
-            rbase_tg = 34.6, ki50_apoc3 = 89.2)
+            rbase_tg = 34.6, ic50_apoc3 = 89.2)
 cv_derived <- 100 * sqrt(exp(sd_pub^2) - 1)
 round(rbind(published = cv_pub, `from SD` = cv_derived), 1)
 
@@ -384,7 +384,7 @@ target: because 25 mg is more than ten times `ic50_ploz`, the APOC3 response is
 almost saturated and therefore almost insensitive to the covariate and IIV
 distributions, so the typical-value prediction and the cohort median nearly
 coincide. The triglyceride arm is not -- it depends strongly on
-`ki50_apoc3`, which carries both a large IIV and the two retained covariate
+`ic50_apoc3`, which carries both a large IIV and the two retained covariate
 effects -- so it is validated against the cohort simulation in the next
 section instead.
 
@@ -788,7 +788,7 @@ reduction around -90% in the lowest tertile.
 
 Because this is a *paired* comparison across BMI at otherwise identical
 parameters, it is tested on typical-value subjects rather than on the cohort,
-where the 89% CV IIV on `ki50_apoc3` would swamp the covariate signal.
+where the 89% CV IIV on `ic50_apoc3` would swamp the covariate signal.
 
 ```{r bmi-tertiles}
 # Tertile midpoints from Supplementary Figure S3 (active arms):
@@ -870,7 +870,7 @@ stopifnot(all(tert$apoc3_avg_pct < -80), all(tert$tg_avg_pct < -40))
   at roughly the central 99%, then truncated to that range. In reality BMI,
   body weight and the two baseline lipids are correlated, and background
   therapy status is likely correlated with baseline triglycerides. This matters
-  for the triglyceride arm specifically, because `ki50_apoc3` carries a BMI
+  for the triglyceride arm specifically, because `ic50_apoc3` carries a BMI
   exponent of -7.17 -- an unusually steep power -- so its cohort median is
   sensitive to the BMI distribution's shape. It is the reason the triglyceride
   gate above is banded at 15 percentage points while the APOC3 gate is banded
@@ -881,7 +881,7 @@ stopifnot(all(tert$apoc3_avg_pct < -80), all(tert$tg_avg_pct < -40))
   what those records contribute to the fit. Only the 12-month double-blinded
   period was modelled by the authors.
 
-- **Between-subject variability on `ki50_apoc3` and `ic50_ploz` is
+- **Between-subject variability on `ic50_apoc3` and `ic50_ploz` is
   population-wide.** The paper notes that "Estimates of IIV from placebo
   subjects were omitted from the shrinkage calculations of ke, IC50,ploz, and
   IC50,APOC3", since those parameters are unidentifiable without drug. The

@@ -132,7 +132,7 @@ Owens_2024_covid19_treiv <- function() {
     # they are carried here on the natural-log scale, value * log(10).
     lkinfect <- -7.30607420630409 * log(10)
     label("Viral infectivity beta ((copies/mL)^-1*day^-1)") # Table S4 log10 beta = -7.31; populationParameters.txt log10beta_pop = -7.30607
-    lp <- 2.73846784020757 * log(10)
+    lprod_virus <- 2.73846784020757 * log(10)
     label("Viral production rate pi per productive cell (copies/mL/cell/day)") # Table S4 log10 pi = 2.74; populationParameters.txt log10pi_pop = 2.73847
     lk_refractory_target <- -1.62033020291191 * log(10)
     label("Reversion rate of refractory cells to susceptible, rho (1/day)") # Table S4 log10 rho = -1.62; populationParameters.txt log10rho_pop = -1.62033
@@ -177,7 +177,7 @@ Owens_2024_covid19_treiv <- function() {
     etalkinfect ~ 0.01165063675 # omega_log10beta = 0.0468769 (Table S4 4.69e-2); (0.0468769 * log(10))^2
     # Block (pi, phi, delta): SDs omega_log10pi = 0.316065, omega_log10phi = 1.19884 (log10), omega_delta = 0.564902 (log);
     # corr_log10pi_log10phi = 0.184842, corr_log10pi_delta = 0.326866, corr_log10phi_delta = -0.243699
-    etalp + etalk_target_refractory + etalkdeath_infected ~ c(
+    etalprod_virus + etalk_target_refractory + etalkdeath_infected ~ c(
       0.5296429597,
       0.3713382784, 7.619992267,
       0.1343798662, -0.3800176959, 0.3191140212
@@ -196,7 +196,7 @@ Owens_2024_covid19_treiv <- function() {
 
   model({
     kinfect <- exp(lkinfect + etalkinfect)
-    p <- exp(lp + etalp)
+    prod_virus <- exp(lprod_virus + etalprod_virus)
     k_refractory_target <- exp(lk_refractory_target + etalk_refractory_target)
     k_target_refractory <- exp(lk_target_refractory + cov_omicron_lk_target_refractory * SARS_VARIANT_OMICRON +
       cov_variant_unknown_lk_target_refractory * SARS_VARIANT_UNKNOWN + etalk_target_refractory)
@@ -219,7 +219,7 @@ Owens_2024_covid19_treiv <- function() {
     time_detect <- t - t_detection
     m_acq <- m_adapt * (time_detect > tdelay_adapt)
     # Methods: viral production is zero when IP < 1
-    prod_virus <- p * infected * (infected >= 1)
+    virus_production_rate <- prod_virus * infected * (infected >= 1)
 
     # Solver round-off drives virus to about -1e-10 once it is cleared;
     # the infection flux uses the non-negative part (identical whenever
@@ -230,7 +230,7 @@ Owens_2024_covid19_treiv <- function() {
     d/dt(refractory) <- k_target_refractory * infected * target - k_refractory_target * refractory
     d/dt(eclipse) <- kinfect * target * virus_pos - ktr_eclipse * eclipse
     d/dt(infected) <- ktr_eclipse * eclipse - kdeath_infected * infected - m_acq * infected
-    d/dt(virus) <- prod_virus - kel_virus * virus
+    d/dt(virus) <- virus_production_rate - kel_virus * virus
     target(0) <- T0
     virus(0) <- V0
 

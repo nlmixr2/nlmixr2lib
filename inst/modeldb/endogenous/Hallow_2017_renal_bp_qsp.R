@@ -203,7 +203,9 @@ Hallow_2017_renal_bp_qsp <- function() {
     "tubular_compliance",
     "tubular_fluid_viscosity",
     "venous_compliance",
-    "viscosity_length_constant"
+    "viscosity_length_constant",
+    "pressure_venous",
+    "pressure_interstitial_mmhg"
   )
   units <- list(
     time = "min",
@@ -394,7 +396,7 @@ Hallow_2017_renal_bp_qsp <- function() {
     nom_water_intake <- fixed(2.1); label("Nominal daily water intake nom_water_intake (L/day)") # Supplement 3 line 14 (Table 1 prints 2 L/day; Table 4 24 h urine volume = 2.1 L/day)
     ref_na_concentration <- fixed(140); label("Reference plasma sodium concentration ref_Na_concentration (mEq/L)") # Supplement 3 line 15; Table 1 CNa,0 = 140 mEq/L
     plasma_protein_concentration <- fixed(7); label("Plasma protein concentration plasma_protein_concentration (g/dL)") # Supplement 3 line 16; Table 1 Cprot = 7 g/dL
-    p_venous <- fixed(4); label("Renal and systemic venous pressure P_venous (mmHg)") # Supplement 3 line 18; Table 1 Pvenous = 4 mmHg
+    pressure_venous <- fixed(4); label("Renal and systemic venous pressure P_venous (mmHg)") # Supplement 3 line 18; Table 1 Pvenous = 4 mmHg
     r_venous <- fixed(3.4); label("Venous resistance R_venous (mmHg*min/L)") # Supplement 3 line 19
     nom_mean_filling_pressure <- fixed(7); label("Nominal mean cardiac filling pressure nom_mean_filling_pressure (mmHg)") # Supplement 3 line 21
     venous_compliance <- fixed(0.13); label("Venous compliance venous_compliance (L/mmHg)") # Supplement 3 line 22 (Table 1 prints 135 mmHg/L; Eq. 25 divides delta-Vb by venous_compliance)
@@ -422,7 +424,7 @@ Hallow_2017_renal_bp_qsp <- function() {
     pc_lh_asc_mmhg <- fixed(7); label("Ascending loop of Henle control transmural pressure Pc_lh_asc_mmHg (mmHg)") # Supplement 3 line 54; Table 1 Pc_asc_loh = 7 mmHg
     pc_dt_mmhg <- fixed(3); label("Distal convoluted tubule control transmural pressure Pc_dt_mmHg (mmHg)") # Supplement 3 line 55 (Table 1 prints 6 mmHg)
     pc_cd_mmhg <- fixed(2); label("CNT/CD control transmural pressure Pc_cd_mmHg (mmHg)") # Supplement 3 line 56 (Table 1 prints 5 mmHg)
-    p_interstitial_mmhg <- fixed(5); label("Renal interstitial pressure offset P_interstitial_mmHg (mmHg)") # Supplement 3 line 57
+    pressure_interstitial_mmhg <- fixed(5); label("Renal interstitial pressure offset P_interstitial_mmHg (mmHg)") # Supplement 3 line 57
     nominal_pt_na_reabsorption <- fixed(0.7); label("Nominal PT fractional sodium reabsorption nominal_pt_na_reabsorption (fraction)") # Supplement 3 line 58; Table 1 eta_pt = 0.7
     nominal_loh_na_reabsorption <- fixed(0.8); label("Nominal LoH fractional sodium reabsorption nominal_loh_na_reabsorption (fraction)") # Supplement 3 line 59 (Table 1 prints 0.88)
     nominal_dt_na_reabsorption <- fixed(0.5); label("Nominal DCT fractional sodium reabsorption nominal_dt_na_reabsorption (fraction)") # Supplement 3 line 60; Table 1 eta_dt = 0.5
@@ -609,7 +611,7 @@ Hallow_2017_renal_bp_qsp <- function() {
     renal_vascular_resistance <- preafferent_arteriole_resistance +
       (afferent_arteriole_resistance + efferent_arteriole_resistance + peritubular_resistance) / baseline_nephrons
 
-    renal_blood_flow_l_min <- (mean_arterial_pressure_map - p_venous) / renal_vascular_resistance
+    renal_blood_flow_l_min <- (mean_arterial_pressure_map - pressure_venous) / renal_vascular_resistance
 
     preafferent_pressure <- mean_arterial_pressure_map -
       renal_blood_flow_l_min * preafferent_arteriole_resistance
@@ -786,7 +788,7 @@ Hallow_2017_renal_bp_qsp <- function() {
     pc_lh_asc <- pc_lh_asc_mmhg * mmhg_to_pa
     pc_dt <- pc_dt_mmhg * mmhg_to_pa
     pc_cd <- pc_cd_mmhg * mmhg_to_pa
-    p_interstitial <- p_interstitial_mmhg * mmhg_to_pa
+    p_interstitial <- pressure_interstitial_mmhg * mmhg_to_pa
 
     exp_comp <- 4 * tubular_compliance + 1
     b1 <- exp_comp * 128 * tubular_fluid_viscosity / 3.14

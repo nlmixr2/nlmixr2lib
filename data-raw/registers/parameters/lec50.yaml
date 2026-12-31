@@ -154,5 +154,25 @@ former_names:
   now: lec50_antigen_immunosuppressive_infiltration
   models: 1
   step: short-names
+- name: la50
+  now: lec50_allee
+  models: 2
+  step: short-stems
+- name: la50
+  now: lec50_growth_mprotein
+  models: 1
+  step: short-stems
+- name: ldr50
+  now: lec50_dose_rate
+  models: 1
+  step: short-stems
+- name: lki50
+  now: lec50_pakt_inhibition
+  models: 2
+  step: short-stems
+- name: lki50
+  now: lec50_tmprss2_activity
+  models: 2
+  step: short-stems
 gloss: canonical log-transformed effect-compartment EC50
 section: Paper-named mechanistic parameters

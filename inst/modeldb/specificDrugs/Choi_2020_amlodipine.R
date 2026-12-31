@@ -86,7 +86,7 @@ Choi_2020_amlodipine <- function() {
     lq <- log(118); label("Apparent intercompartmental clearance Q/F (L/h)") # Choi 2020 Table 2: Q/F = 118 L/h (RSE 13.0%, bootstrap median 119, 95% CI 91.8-154)
     lvp <- log(910); label("Apparent peripheral volume Vp/F (L)") # Choi 2020 Table 2: Vp/F = 910 L (RSE 7.33%, bootstrap median 922, 95% CI 791-1049)
     lka <- log(0.563); label("First-order absorption rate constant ka (1/h)") # Choi 2020 Table 2: ka = 0.563 /h (RSE 10.6%, bootstrap median 0.562, 95% CI 0.459-0.691)
-    lffo <- log(0.762); label("Fraction of dose absorbed via first-order pathway F1 (fraction)") # Choi 2020 Table 2: F1 = 0.762 (RSE 4.00%, bootstrap median 0.755, 95% CI 0.717-0.802)
+    lf_first_order <- log(0.762); label("Fraction of dose absorbed via first-order pathway F1 (fraction)") # Choi 2020 Table 2: F1 = 0.762 (RSE 4.00%, bootstrap median 0.755, 95% CI 0.717-0.802)
     ld2 <- log(2.36); label("Duration of zero-order absorption D2 (h)") # Choi 2020 Table 2: D2 = 2.36 h (RSE 4.58%, bootstrap median 2.35, 95% CI 0.0328-2.73)
     ltlag <- log(0.51); label("Lag time of first-order absorption ALAG1 (h)") # Choi 2020 Table 2: ALAG1 = 0.51 h (RSE 4.22%, bootstrap median 0.515, 95% CI 0.461-0.576)
     ltlag2 <- log(3.85); label("Lag time of zero-order absorption ALAG2 (h)") # Choi 2020 Table 2: ALAG2 = 3.85 h (RSE 4.81%, bootstrap median 3.85, 95% CI 3.63-4.00)
@@ -107,7 +107,7 @@ Choi_2020_amlodipine <- function() {
     etalvp ~ 0.0481 # Choi 2020 Table 2: omega_Vp/F^2 = 0.0481 (RSE 27.5%, bootstrap median 0.0474, 95% CI 0.0216-0.0750)
     etalka ~ 0.308 # Choi 2020 Table 2: omega_ka^2 = 0.308 (RSE 18.1%, bootstrap median 0.299, 95% CI 0.202-0.418)
     etaltlag ~ 0.0555 # Choi 2020 Table 2: omega_ALAG1^2 = 0.0555 (RSE 34.7%, bootstrap median 0.0512, 95% CI 0.0224-0.0985)
-    etalffo ~ 0.0178 # Choi 2020 Table 2: omega_F1^2 = 0.0178 (RSE 36.6%, bootstrap median 0.0150, 95% CI 0.00480-0.0253)
+    etalf_first_order ~ 0.0178 # Choi 2020 Table 2: omega_F1^2 = 0.0178 (RSE 36.6%, bootstrap median 0.0150, 95% CI 0.00480-0.0253)
 
     # ====================================================================
     # Residual error -- Choi 2020 Table 2 (proportional only, SD scale).
@@ -122,8 +122,8 @@ Choi_2020_amlodipine <- function() {
     q <- exp(lq)
     vp <- exp(lvp + etalvp)
     ka <- exp(lka + etalka)
-    ffo <- exp(lffo + etalffo)
-    ffo_capped <- min(ffo, 1)
+    f_first_order <- exp(lf_first_order + etalf_first_order)
+    ffo_capped <- min(f_first_order, 1)
     d2 <- exp(ld2)
     tlag <- exp(ltlag + etaltlag)
     tlag2 <- exp(ltlag2)

@@ -63,7 +63,7 @@ Zhang_2024_f53b_mouse_pbpk <- function() {
     "trans_mf",
     "trans_fm"
   )
-  paper_specific_parameters <- c("lk_ptc_plasma", "lkunabs", "n_fetus")
+  paper_specific_parameters <- c("lk_ptc_plasma", "lkunabs", "n_fetus", "lk_stomach_liver")
 
   compartmentData <- list(
     stomach = list(analyte = "F-53B", units = "mg", specimen = "administration site", verified = TRUE),
@@ -174,7 +174,7 @@ Zhang_2024_f53b_mouse_pbpk <- function() {
     lfu_plasma_fetal <- fixed(log(0.076)); label("Free fraction of F-53B in fetal plasma (unitless)")     # Zhang 2024 Table S7, Free_Fet = 0.076 (calibrated)
 
     # Absorption / gastric emptying
-    lk0     <- fixed(log(5.42));     label("Stomach absorption rate constant K0C (1/h/kg^-0.25)")           # Zhang 2024 Table S7, K0C = 5.42 (calibrated)
+    lk_stomach_liver     <- fixed(log(5.42));     label("Stomach absorption rate constant K0C (1/h/kg^-0.25)")           # Zhang 2024 Table S7, K0C = 5.42 (calibrated)
     lka   <- fixed(log(2.430));    label("Small-intestine absorption rate constant KabsC (1/h/kg^-0.25)") # Zhang 2024 Table S7, KabsC = 2.430
     lkunabs <- fixed(log(5.400e-4)); label("Unabsorbed-to-faeces rate constant KunabsC (1/h/kg^-0.25)")     # Zhang 2024 Table S7, KunabsC = 5.400E-04
     lkst     <- fixed(log(0.54));     label("Gastric emptying rate constant GEC (1/h/kg^-0.25)")             # Zhang 2024 Table S4, mouse GEC = 0.54
@@ -235,7 +235,7 @@ Zhang_2024_f53b_mouse_pbpk <- function() {
     # =====================================================================
     fu     <- exp(lfu)
     fu_plasma_fetal <- exp(lfu_plasma_fetal)
-    K0C    <- exp(lk0)
+    K0C    <- exp(lk_stomach_liver)
     KabsC  <- exp(lka)
     KunabsC <- exp(lkunabs)
     GEC    <- exp(lkst)

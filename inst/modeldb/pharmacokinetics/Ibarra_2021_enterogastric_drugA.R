@@ -32,7 +32,13 @@ Ibarra_2021_enterogastric_drugA <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
   dosing <- c("central", "gut_lumen")
 
-  paper_specific_parameters <- c("lk_int_stomach_liver", "lk_gut_lumen_liver", "ltmeal", "ldurrel")
+  paper_specific_parameters <- c(
+    "lk_int_stomach_liver",
+    "lk_gut_lumen_liver",
+    "ltmeal",
+    "ldurrel",
+    "lk_int_stomach_stomach"
+  )
 
   compartmentData <- list(
     central = list(
@@ -106,7 +112,7 @@ Ibarra_2021_enterogastric_drugA <- function() {
     lk_liver_central <- fixed(log(2.5)); label("Hepatocyte to central transfer rate constant, khc (1/h)") # Supplementary Table Ib drug A khc = 2.5 1/h
     lk_central_gut_lumen <- fixed(log(0.2)); label("Central to gut (basolateral enterocyte uptake) transfer rate constant, kcg (1/h)") # Supplementary Table Ib drug A kcg = 0.2 1/h
     lk_gut_lumen_liver <- fixed(log(0.1)); label("Gut to hepatocyte transfer via portal venous blood, kgh (1/h)") # Supplementary Table Ib drug A kgh = 0.1 1/h
-    lks <- fixed(log(0.5)); label("Gastric secretion rate constant, parietal cells to stomach lumen, ks (1/h)") # Supplementary Table Ib drug A ks = 0.5 1/h
+    lk_int_stomach_stomach <- fixed(log(0.5)); label("Gastric secretion rate constant, parietal cells to stomach lumen, ks (1/h)") # Supplementary Table Ib drug A ks = 0.5 1/h
     lk_int_stomach_central <- fixed(log(0.5)); label("Parietal cell to central transfer rate constant, ksc (1/h)") # Supplementary Table Ib drug A ksc = 0.5 1/h
     lk_central_int_stomach <- fixed(log(0.15)); label("Central to parietal cell transfer rate constant, kcs (1/h)") # Supplementary Table Ib drug A kcs = 0.15 1/h
     lk_int_stomach_liver <- fixed(log(0.1)); label("Parietal cell to hepatocyte transfer via the gastric vein, ksh (1/h)") # Supplementary Table Ib drug A ksh = 0.1 1/h
@@ -123,7 +129,7 @@ Ibarra_2021_enterogastric_drugA <- function() {
     etalk_liver_central ~ 0.01 # Supplementary Table Ib drug A khc SD 0.1
     etalk_central_gut_lumen ~ 0.01 # Supplementary Table Ib drug A kcg SD 0.1
     etalk_gut_lumen_liver ~ 0.01 # Supplementary Table Ib drug A kgh SD 0.1
-    etalks ~ 1 # Supplementary Table Ib drug A ks SD 1
+    etalk_int_stomach_stomach ~ 1 # Supplementary Table Ib drug A ks SD 1
     etalk_int_stomach_central ~ 0.01 # Supplementary Table Ib drug A ksc SD 0.1
     etalk_central_int_stomach ~ 0.01 # Supplementary Table Ib drug A kcs SD 0.1
     etalk_int_stomach_liver ~ 0.01 # Supplementary Table Ib drug A ksh SD 0.1
@@ -138,7 +144,7 @@ Ibarra_2021_enterogastric_drugA <- function() {
     k_liver_central <- exp(lk_liver_central + etalk_liver_central)
     k_central_gut_lumen <- exp(lk_central_gut_lumen + etalk_central_gut_lumen)
     k_gut_lumen_liver <- exp(lk_gut_lumen_liver + etalk_gut_lumen_liver)
-    ks <- exp(lks + etalks)
+    k_int_stomach_stomach <- exp(lk_int_stomach_stomach + etalk_int_stomach_stomach)
     k_int_stomach_central <- exp(lk_int_stomach_central + etalk_int_stomach_central)
     k_central_int_stomach <- exp(lk_central_int_stomach + etalk_central_int_stomach)
     k_int_stomach_liver <- exp(lk_int_stomach_liver + etalk_int_stomach_liver)
@@ -162,8 +168,8 @@ Ibarra_2021_enterogastric_drugA <- function() {
     # (Supplementary Mlxtran: Relst * B * Ajg).
     d/dt(central) <- ka * gut_lumen + k_liver_central * liver + k_int_stomach_central * int_stomach - (k_central_liver + k_central_gut_lumen + k_central_int_stomach + kel_renal) * central
     d/dt(liver) <- k_central_liver * central + k_gut_lumen_liver * gut_lumen + k_int_stomach_liver * int_stomach - (k_liver_central + kel_liver) * liver
-    d/dt(int_stomach) <- k_central_int_stomach * central - (k_int_stomach_central + k_int_stomach_liver + ks) * int_stomach
-    d/dt(stomach) <- ks * int_stomach - relopen * krel * stomach
+    d/dt(int_stomach) <- k_central_int_stomach * central - (k_int_stomach_central + k_int_stomach_liver + k_int_stomach_stomach) * int_stomach
+    d/dt(stomach) <- k_int_stomach_stomach * int_stomach - relopen * krel * stomach
     d/dt(gut_lumen) <- k_central_gut_lumen * central + relopen * krel * stomach - (ka + k_gut_lumen_liver + kel_gut_lumen) * gut_lumen
 
     Cc <- central / vc

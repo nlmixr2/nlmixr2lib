@@ -109,7 +109,7 @@ comments as supporting evidence but are not the encoded values.
 | `lvc` (Vd/F) | 7.11 L (%RSE 35.2) | Table 2 |
 | `lka` (Ka1) | 0.441 1/day (%RSE 7.81) | Table 2 |
 | `lka_depot2` (Ka2) | 0.00879 1/day (%RSE 29.6) | Table 2 |
-| `logitffo` (FRAC) | 0.920 (%RSE 3.77) | Table 2; Fig. 1 `F1` |
+| `logitf_first_order` (FRAC) | 0.920 (%RSE 3.77) | Table 2; Fig. 1 `F1` |
 | `lmtt` (MTT) | 34.1 day (%RSE 8.89) | Table 2 |
 | `lntr` (N) | 3, fixed | Table 2 ("3 (FIXED)"); Results paragraph on the structural model |
 | `etalcl`, `etalvc` block | 0.163 / 0.127 / 0.323 | Table 2, IIV CL/F, covariance of CL/F and Vd/F, IIV Vd/F |
@@ -141,7 +141,7 @@ ka_t <- exp(th[["lka"]])
 ka2_t <- exp(th[["lka_depot2"]])
 mtt_t <- exp(th[["lmtt"]])
 ntr_t <- exp(th[["lntr"]])
-ffo_t <- 1 / (1 + exp(-th[["logitffo"]]))
+ffo_t <- 1 / (1 + exp(-th[["logitf_first_order"]]))
 kel_t <- cl_t / vc_t
 ktr_t <- (ntr_t + 1) / mtt_t
 

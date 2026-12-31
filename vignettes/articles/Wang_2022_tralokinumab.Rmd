@@ -90,8 +90,8 @@ The same information is available programmatically via
 | `lvp` (Vp) | 3.18 L | Table 2 |
 | `lcl_half_ratio` (CLhf / CL) | 20.9 | Table 2 |
 | `lbl_igg` (IgG4 baseline) | 2330 nM | Table 2 |
-| `lk1` (kon) | 0.260 1/(nM*day) | Table 2 |
-| `kd` (Kd) | 3.8 nM, fixed | Table 2; Methods (in-vitro FRET value) |
+| `lkon_half_igg4` (kon) | 0.260 1/(nM*day) | Table 2 |
+| `kd_half_igg4` (Kd) | 3.8 nM, fixed | Table 2; Methods (in-vitro FRET value) |
 | `cal_slope_hybrid` (scaling factor, hybrid) | 0.685 | Table 2; Results |
 | `etalcl`, `etalvc`, `etalvp`, `etalbl_igg` | 15.0, 17.1, 32.4, 91.2 %CV | Table 2 (see Assumptions for the scale) |
 | `expSd`, `expSd_tab`, `expSd_igg4_total` | 0.122, 0.150, 0.155 | Table 2 residual %CV; Methods 'Data analysis' (log-transformed data, additive error) |
@@ -115,7 +115,7 @@ ini_df <- rxode2::rxode2(mod)$iniDf
 theta <- setNames(ini_df$est, ini_df$name)
 
 # koff = kon * Kd (Discussion: 0.988 1/day)
-koff <- exp(theta[["lk1"]]) * theta[["kd"]]
+koff <- exp(theta[["lkon_half_igg4"]]) * theta[["kd_half_igg4"]]
 stopifnot(abs(koff - 0.988) < 1e-9)
 
 # Observation rows nominate the intact-drug endpoint; every endpoint comes

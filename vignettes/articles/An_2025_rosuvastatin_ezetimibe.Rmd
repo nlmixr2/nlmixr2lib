@@ -89,10 +89,10 @@ vector artwork, so they do not survive plain-text extraction of the PDF (even
 | `lvc_ezetimibe` | 31.98 L | Table 2, Vc,E (RSE 9.8%) |
 | `lq_ezetimibe` | 44.53 L/h | Table 2, Q,E (RSE 8.9%) |
 | `lvp_ezetimibe` | 363.06 L | Table 2, Vp,E (RSE 9.5%) |
-| `lkbm_ezetimibe` | 0.013 1/h | Table 2, kb,E (RSE 5.3%) |
+| `lk_central_gallbladder_ezetimibe` | 0.013 1/h | Table 2, kb,E (RSE 5.3%) |
 | `lkehc_ezetimibe` | 1.33 1/h, fixed | Table 2, ke,E ("Fix"); Results p. 4782, "fixed as the inverse of duration" |
 | `tmeal1`, `tmeal2`, `tmeal3` | 4, 10, 24 h, fixed | Methods p. 4778, "A standard meal was provided at 4, 10, and 24 h after the final dose"; Results p. 4783, "Three intermittent bile release periods (at 4, 10, and 24 h post-dose)" |
-| `dge` | 0.75 h, fixed | Results p. 4782, "the duration of bile release in each EHC cycle was set to 0.75 h" |
+| `dur_gallbladder_emptying` | 0.75 h, fixed | Results p. 4782, "the duration of bile release in each EHC cycle was set to 0.75 h" |
 | `lrbase` | 92.2 mg/dL | Table 2, Baseline LDL (RSE 3.9%) |
 | `lkin` | 1.9 mg/dL/h | Table 2, kin (RSE 22.2%) |
 | `kout` | derived | Not tabulated; recovered as `kin / rbase` from the drug-free steady state of Equation 1 |

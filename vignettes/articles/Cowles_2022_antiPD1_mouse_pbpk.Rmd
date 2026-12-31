@@ -101,7 +101,7 @@ below consolidates the provenance of all parameters and equations.
 | `r_cap` | `8` | um | Supplementary Table 1 (`8 um`, range 5-15 um, ref 58) |
 | `r_krogh` | `75` | um | Supplementary Table 1 (`75 um`, range 20-150 um, ref 58) |
 | `void_frac` | `0.24` | unitless | Supplementary Table 1 (`0.24`, refs 33, 56) |
-| `p_perm` | `3e-9` | m/s | Supplementary Table 1 (`3 x 10^-9 m/s`, ref 58) |
+| `permeability_vascular_antibody` | `3e-9` | m/s | Supplementary Table 1 (`3 x 10^-9 m/s`, ref 58) |
 | `k_clear_fast` | `3.089e-5` | 1/s | Supplementary Table 1 (median fast clearance, Fig 2c) |
 | `k_clear_slow` | `1.964e-6` | 1/s | Supplementary Table 1 (median slow clearance, Fig 2c) |
 | `frac_fast` | `0.2` | fraction | Reconciled from Figure 3 Source Data (`0.2*k_clear_fast + 0.8*k_clear_slow = 7.7492e-6 1/s`) |

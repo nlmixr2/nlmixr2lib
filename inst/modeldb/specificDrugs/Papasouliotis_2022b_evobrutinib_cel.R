@@ -78,8 +78,8 @@ Papasouliotis_2022b_evobrutinib_cel <- function() {
     cov_auc_cel <- 0.000923; label("Decrease in the log mean lesion count per unit AUC0-24,SS (mL/(h*ng))") # Table S1 'b1' = 0.000923 (SE 0.000289); Equation 1 subtracts b1 x AUC
 
     # Negative-binomial overdispersion, variance = lambda + ovdp * lambda^2
-    lovdp_gd0 <- log(5.9176); label("Negative-binomial overdispersion, no Gd+ lesions at baseline (unitless)") # Table S1 'OVDP1' = 5.9176 (SE 1.4938)
-    lovdp_gdpos <- log(1.9445); label("Negative-binomial overdispersion, > 0 Gd+ lesions at baseline (unitless)") # Table S1 'OVDP2' = 1.9445 (SE 0.3636)
+    loverdispersion_gd0 <- log(5.9176); label("Negative-binomial overdispersion, no Gd+ lesions at baseline (unitless)") # Table S1 'OVDP1' = 5.9176 (SE 1.4938)
+    loverdispersion_gdpos <- log(1.9445); label("Negative-binomial overdispersion, > 0 Gd+ lesions at baseline (unitless)") # Table S1 'OVDP2' = 1.9445 (SE 0.3636)
   })
 
   model({
@@ -90,7 +90,7 @@ Papasouliotis_2022b_evobrutinib_cel <- function() {
     }
 
     lrbase_cel <- (1 - gdpos) * lrbase_gd0 + gdpos * lrbase_gdpos
-    ovdp <- exp((1 - gdpos) * lovdp_gd0 + gdpos * lovdp_gdpos)
+    ovdp <- exp((1 - gdpos) * loverdispersion_gd0 + gdpos * loverdispersion_gdpos)
 
     # Equation 1: log(lambda) = b0x - b1 * AUC0-24,SS
     lambda <- exp(lrbase_cel - cov_auc_cel * AUC_EVOBRUTINIB)

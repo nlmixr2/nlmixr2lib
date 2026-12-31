@@ -139,9 +139,9 @@ OlssonGisleskog_2021_nicotine_transdermal <- function() {
     label("First-order release rate constant from the patch Krel (1/h)") # Table 6 'Krel (h-1)' 0.146
     lktr <- log(3.62)
     label("Skin transit rate constant Ktrs (1/h)") # Table 6 'Ktrs (h-1)' 3.62
-    logitffo_nicorette <- logit(0.400)
+    logitf_first_order_nicorette <- logit(0.400)
     label("Fraction released by the first-order pathway, Nicorette patch, Fr1; logit scale (unitless)") # Table 6 'Fr1 Nicorette (%)' 40.0
-    logitffo_invisipatch <- logit(0.719)
+    logitf_first_order_invisipatch <- logit(0.719)
     label("Fraction released by the first-order pathway, Invisipatch, Fr1; logit scale (unitless)") # Table 6 'Fr1 Invisipatch (%)' 71.9
     logitfrdur_nicorette <- logit(0.445)
     label("Duration of first-order release as a fraction of 16 h, Nicorette patch, Frdur1; logit scale (unitless)") # Table 6 'Frdur1 Nicorette (%)' 44.5
@@ -220,8 +220,8 @@ OlssonGisleskog_2021_nicotine_transdermal <- function() {
       FORM_NICOTINE_INVISIPATCH * logitfrdur_invisipatch + etalogitfrdur
     frdur <- expit(logit_frdur)
     dur_ffo <- frdur * 16
-    logit_ffo <- (1 - FORM_NICOTINE_INVISIPATCH) * logitffo_nicorette +
-      FORM_NICOTINE_INVISIPATCH * logitffo_invisipatch + etalogitffo
+    logit_ffo <- (1 - FORM_NICOTINE_INVISIPATCH) * logitf_first_order_nicorette +
+      FORM_NICOTINE_INVISIPATCH * logitf_first_order_invisipatch + etalogitffo
     ffo <- expit(logit_ffo)
 
     # 4. Time since application. rxode2's tad()/tafd() count from the

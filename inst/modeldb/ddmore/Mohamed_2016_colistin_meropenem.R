@@ -157,7 +157,8 @@ Mohamed_2016_colistin_meropenem <- function() {
     "concshift_mut",
     "kg_decrease_atcc",
     "kg_decrease_aru",
-    "kg_dyn_increase"
+    "kg_dyn_increase",
+    "pow_resistance_col"
   )
 
   ini({
@@ -202,7 +203,7 @@ Mohamed_2016_colistin_meropenem <- function() {
     konca_col_atcc <- c(0, 0.779, 100); label("KONCA Emax of colistin-resistance development for ATCC (1/h)") # TH18, .mod L502
     koncp_col_aru  <- c(0, 2.68, 100); label("KONCP Emax of colistin-resistance development for ARU (1/h)") # TH19, .mod L503
     gam3c_col      <- c(0, 1.08, 10); label("GAM3C Hill exponent of colistin-resistance development (unitless)") # TH22, .mod L506
-    gam1_col       <- c(0, 0.0245, 10); label("GAM1 inhibition exponent of colistin drug effect by adaptive resistance (unitless)") # TH23, .mod L507
+    pow_resistance_col       <- c(0, 0.0245, 10); label("GAM1 inhibition exponent of colistin drug effect by adaptive resistance (unitless)") # TH23, .mod L507
 
     # Meropenem adaptive-resistance parameters (declared but not used in this version of the model)
     koffm_mero     <- fixed(0);     label("KOFFM return-to-susceptibility rate meropenem; FIX 0; meropenem adaptive-resistance branch unused (1/h)") # TH17 FIX, .mod L501
@@ -350,7 +351,7 @@ Mohamed_2016_colistin_meropenem <- function() {
     GAM3C <- 0
     if (COL == 1) GAM3C <- gam3c_col               # .mod L121
     GAM1  <- 0
-    if (COL == 1) GAM1 <- gam1_col                 # .mod L123
+    if (COL == 1) GAM1 <- pow_resistance_col                 # .mod L123
 
     # Meropenem adaptive-resistance branch (declared but unused; .mod $DES leaves DADT(4)=DADT(5)=0)
     KOFFM <- 0

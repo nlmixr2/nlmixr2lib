@@ -37,5 +37,21 @@ former_names:
   now: kbile
   models: 2
   step: grandfathered-list
+- name: k1_dehtp_liver
+  now: kbile_dehtp
+  models: 1
+  step: short-stems
+- name: k1_dphp_liver
+  now: kbile_dphp
+  models: 1
+  step: short-stems
+- name: k1_mehtp_liver
+  now: kbile_mehtp
+  models: 1
+  step: short-stems
+- name: k1_mphp_liver
+  now: kbile_mphp
+  models: 1
+  step: short-stems
 gloss: canonical bare gastrointestinal transit and enterohepatic rate constants
 section: Bare structural PK parameters

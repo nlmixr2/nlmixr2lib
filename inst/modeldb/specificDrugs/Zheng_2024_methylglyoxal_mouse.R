@@ -255,7 +255,7 @@ Zheng_2024_methylglyoxal_mouse <- function() {
     label("Volume of each small-intestine lumen sub-compartment (L)") # mouse code, Vin = 0.00012
     sa_small_intestine_segment <- fixed(0.013)
     label("Surface area of each small-intestine lumen sub-compartment (dm^2)") # mouse code, SAin = 0.013
-    kin <- fixed(4.17)
+    ktr_small_intestine <- fixed(4.17)
     label("Transfer rate between small-intestine lumen sub-compartments (1/h)") # mouse code, kin = 4.17
     fa <- fixed(1)
     label("Fraction absorbed (fraction)") # mouse code, fa = 1; set to 0.45 to fit the 200 mg/kg dose
@@ -330,14 +330,14 @@ Zheng_2024_methylglyoxal_mouse <- function() {
     # =====================================================================
     # ---- stomach and seven-compartment intestinal lumen transit --------
     d/dt(stomach) <- -kst * stomach
-    d/dt(intestine1) <- kst * stomach - kin * intestine1 - kabin * Cin1
-    d/dt(intestine2) <- kin * intestine1 - kin * intestine2 - kabin * Cin2
-    d/dt(intestine3) <- kin * intestine2 - kin * intestine3 - kabin * Cin3
-    d/dt(intestine4) <- kin * intestine3 - kin * intestine4 - kabin * Cin4
-    d/dt(intestine5) <- kin * intestine4 - kin * intestine5 - kabin * Cin5
-    d/dt(intestine6) <- kin * intestine5 - kin * intestine6 - kabin * Cin6
-    d/dt(intestine7) <- kin * intestine6 - kin * intestine7 - kabin * Cin7
-    d/dt(colon) <- kin * intestine7 - k_colon_feces * colon
+    d/dt(intestine1) <- kst * stomach - ktr_small_intestine * intestine1 - kabin * Cin1
+    d/dt(intestine2) <- ktr_small_intestine * intestine1 - ktr_small_intestine * intestine2 - kabin * Cin2
+    d/dt(intestine3) <- ktr_small_intestine * intestine2 - ktr_small_intestine * intestine3 - kabin * Cin3
+    d/dt(intestine4) <- ktr_small_intestine * intestine3 - ktr_small_intestine * intestine4 - kabin * Cin4
+    d/dt(intestine5) <- ktr_small_intestine * intestine4 - ktr_small_intestine * intestine5 - kabin * Cin5
+    d/dt(intestine6) <- ktr_small_intestine * intestine5 - ktr_small_intestine * intestine6 - kabin * Cin6
+    d/dt(intestine7) <- ktr_small_intestine * intestine6 - ktr_small_intestine * intestine7 - kabin * Cin7
+    d/dt(colon) <- ktr_small_intestine * intestine7 - k_colon_feces * colon
     d/dt(a_feces) <- k_colon_feces * colon
 
     # ---- tissue compartments; absorbed MGO enters the liver directly ----

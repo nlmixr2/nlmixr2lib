@@ -91,15 +91,15 @@ param_trace <- tibble::tribble(
   "la_disc", "log(2.53)", "um^2", "0%", "Table S1 (2*pi*(1.27/2)^2)",
   "lsurface_density_ros", "log(94000)", "1/mm^2 (ROS/mm^2)", "20%", "Table S1",
   "f_recycling", "0.5 (range 0-1)", "fraction", "swept", "Table 1, Fig. 5B, S1 Eq. S1.13",
-  "lp_in_ldl", "log(1.2e-7)", "cm/s", "7%", "Table 2, S2 p. 6",
-  "p_out_in_ratio", "1 (range 0.1-1)", "unitless", "swept", "Table 2, S2 p. 6, Fig. 6",
+  "lperm_ldl_choriocapillaris_influx", "log(1.2e-7)", "cm/s", "7%", "Table 2, S2 p. 6",
+  "ratio_perm_ldl_efflux_influx", "1 (range 0.1-1)", "unitless", "swept", "Table 2, S2 p. 6, Fig. 6",
   "lvmax_ldlr", "log(13.1)", "pg/(mm^2*min)", "50%", "Table 2, S3 p. 7 (90% downregulated)",
   "lkm_ldlr", "log(5.4)", "mg/dL", "9%", "Table 2, S3 p. 7",
   "lh_brm", "log(3)", "um", "n/a", "S3 p. 7 (physiological BrM thickness)",
   "c_ldl_cc", "100 (range 0-200)", "mg/dL", "swept", "Results p. 1331, Fig. 6",
   "lkin_abca1", "log(6.73)", "pg/(mm^2*min)", "50%", "Table 2, S4 p. 7",
   "lf_apical_basal", "log(6.37)", "unitless", "50% on Kout", "S5 Eq. S5.1, Fig. S5.1 p. 8",
-  "lp_apoa1_cc", "log(1.2e-4)", "cm/s", "41%", "Table 3, S6 Eqs. S6.1-S6.4 p. 10",
+  "lperm_apoa1_choriocapillaris", "log(1.2e-4)", "cm/s", "41%", "Table 3, S6 Eqs. S6.1-S6.4 p. 10",
   "ldensity_cholesterol", "log(1.0)", "g/cm^3", "n/a", "S8 Eq. S8.1 p. 12",
   "ldensity_cholesteryl_ester", "log(0.991)", "g/cm^3", "n/a", "S8 Eq. S8.1 p. 12",
   "lmw_ce", "log(650)", "g/mol", "n/a", "S8 Eq. S8.1 p. 12",
@@ -418,7 +418,7 @@ fig6_df <- dplyr::bind_rows(lapply(ratios, function(rat) {
     s <- rxode2::rxSolve(
       mod,
       ev_1pt,
-      params = c(p_out_in_ratio = rat, c_ldl_cc = cldl),
+      params = c(ratio_perm_ldl_efflux_influx = rat, c_ldl_cc = cldl),
       returnType = "data.frame"
     )
     tibble::tibble(

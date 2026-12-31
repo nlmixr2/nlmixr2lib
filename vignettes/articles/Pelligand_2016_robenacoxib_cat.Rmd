@@ -130,10 +130,10 @@ so the modelled `dur(central)` is applied -- both carrying `ROUTE_IV = 0`. An
 | `lka` (ka) | 0.68 1/h | Table 2, "Absorption rate" (RSE 5%) |
 | `ld1` (Tk0) | 1.78 h | Table 2, "Absorption duration (0-order)" (RSE 5%) |
 | `logitfdepot` (Ftot) | 0.78 | Table 2, "Bioavailability" (RSE 3%); logit transform per Methods "PK model development" |
-| `logitffo` (1 - F0) | 0.50 | Table 2, "Fraction absorbed through 0-order" F0 = 0.50 (RSE 10%) |
+| `logitf_first_order` (1 - F0) | 0.50 | Table 2, "Fraction absorbed through 0-order" F0 = 0.50 (RSE 10%) |
 | `cov_anesth_ga_vc` | log(0.33/0.166) = 0.687 | Table 2 V1 rows at ANEST = 0 / 1; Figure S4 `beta_ANEST,V1` trace reads 0.684 |
 | `etalcl`, `etalvc`, `etalvp`, `etalq` | 0.16, 0.41, 0.01, 0.08 | Table 2 "IIV (%)" column; each confirmed against its Figure S4 omega trace |
-| `etalogitfdepot`, `etalogitffo`, `etalka`, `etald1` | 0.57, 0.93, 0.21, 0.35 | Table 2 "IIV (%)" column; each confirmed against its Figure S4 omega trace |
+| `etalogitfdepot`, `etalogitf_first_order`, `etalka`, `etald1` | 0.57, 0.93, 0.21, 0.35 | Table 2 "IIV (%)" column; each confirmed against its Figure S4 omega trace |
 | `corr(etalka, etald1)` | -0.24 | Results "PKs" |
 | `addSd` (`a`) | 2.79 ng/mL | Figure S4 panel `a` final-estimate marker (not printed in the article) |
 | `propSd` (`b`) | 0.21 | Figure S4 panel `b` final-estimate marker (not printed in the article) |

@@ -79,9 +79,9 @@ population-SD column.
 | Liver `Vmax` coefficient `scvmaxl` | 5.8 (`Vmax = scvmaxl*LM^0.7`) | Table 2, Vmaxl `exp(mu)` |
 | Marrow `Vmax` fraction `scvmaxbm` | 0.16 | Table 2, Vmaxbm `exp(mu)` |
 | Liver / marrow first-order rates `rkml/rkmbm` (= Vmax/Km) | 0.60 / 2.8 /min | Table 2, Kml / Kmbm `exp(mu)` |
-| Endogenous phenol formation `kf` | 0.014 mg/min | Table 2, Kf `exp(mu)` |
+| Endogenous phenol formation `kprod_metab_endogenous` | 0.014 mg/min | Table 2, Kf `exp(mu)` |
 | Metabolite excretion `kurine_metab` | 0.0016 /min | Table 2, Ke `exp(mu)` |
-| Urine formation `fu` | 0.0025 L/min | Table 2, Fu `exp(mu)` |
+| Urine formation `q_urine` | 0.0025 L/min | Table 2, Fu `exp(mu)` |
 | Phenol fraction `f_urine_phenol` | 0.78 | Table 2, fp `exp(mu)` |
 | Residual (log-scale SD) blood / air / urine | 0.22 / 0.17 / 0.22 | Results (CV ~24 / 19 / 24%) |
 

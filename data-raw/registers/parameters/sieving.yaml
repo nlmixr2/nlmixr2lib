@@ -15,5 +15,26 @@ notes: Bare `sc` is reserved as the subcutaneous route stratum level, so the hem
   sieving coefficient uses `sieving`. Stored as a unitless fraction (0-1) even when
   a source table prints a percentage. Ratified by the maintainers 2026-12-19 with
   the Wang 2021 meropenem extraction.
+former_names:
+- name: lsc_crrt
+  now: lsieving_crrt
+  models: 5
+  step: short-stems
+- name: sc
+  now: sieving
+  models: 1
+  step: short-stems
+- name: sc_cms
+  now: sieving_cms
+  models: 1
+  step: short-stems
+- name: sc_col
+  now: sieving_colistin
+  models: 1
+  step: short-stems
+- name: sc_crrt
+  now: sieving_crrt
+  models: 2
+  step: short-stems
 gloss: canonical extracorporeal hemofilter sieving coefficient
 section: Extracorporeal circuit parameters (CRRT / ECMO / apheresis)

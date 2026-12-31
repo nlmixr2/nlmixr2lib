@@ -1048,7 +1048,8 @@ Hadjigeorgiou_2026_abscopal_mouse_qsp <- function() {
     "treg_v_max_blood",
     "f_maturation_apc_dc",
     "f_maturation_apc_m1",
-    "x_m1_to_m2"
+    "x_m1_to_m2",
+    "splenocyte_i_max_spleen"
   )
 
   population <- list(
@@ -1364,7 +1365,7 @@ Hadjigeorgiou_2026_abscopal_mouse_qsp <- function() {
     bc_v_max_blood <- fixed(6e3)
     label("Maximum total immune cell density in lung vasculature (1/cm^3)")  # Abscopal_model.pdf: BC_v_max_blood = 6e3 [1/cm^3]
 
-    sc_i_max_spleen <- fixed(65e7)
+    splenocyte_i_max_spleen <- fixed(65e7)
     label("Maximum immune cell density in spleen interstitial space (1/cm^3)")  # Abscopal_model.pdf: SC_i_max_spleen = 65e7 [1/cm^3]
 
     bmc_i_max_bone <- fixed(89.1e6)
@@ -1646,7 +1647,7 @@ Hadjigeorgiou_2026_abscopal_mouse_qsp <- function() {
     sat_muscle <- 0.5 * (x_sat_muscle + sqrt(x_sat_muscle^2 + eps_sat))
     x_sat_skin <- 1 - im_i_skin / im_i_max_other
     sat_skin <- 0.5 * (x_sat_skin + sqrt(x_sat_skin^2 + eps_sat))
-    x_sat_spleen <- 1 - im_i_spleen / sc_i_max_spleen
+    x_sat_spleen <- 1 - im_i_spleen / splenocyte_i_max_spleen
     sat_spleen <- 0.5 * (x_sat_spleen + sqrt(x_sat_spleen^2 + eps_sat))
     x_sat_gi <- 1 - im_i_gi / im_i_max_other
     sat_gi <- 0.5 * (x_sat_gi + sqrt(x_sat_gi^2 + eps_sat))

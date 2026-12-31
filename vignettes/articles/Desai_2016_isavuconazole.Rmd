@@ -83,9 +83,9 @@ nlmixr2lib units convention (time = h, concentration = mg/L).
 | F1                   | `exp(lfdepot)` (fixed) | 1.00 fraction       | Table 4 ('F1 = 1.00 (fixed)') |
 | omega^2 (CL)         | `etalcl`            | 43.47% CV -> 0.17308  | Table 4 Variability section |
 | omega^2 (V2)         | `etalvc`            | 21.23% CV -> 0.04409  | Table 4 Variability section |
-| omega^2 (RA)         | `etalra`            | 32.55% CV -> 0.10070  | Table 4 Variability section |
+| omega^2 (RA)         | `etalrate_weibull`            | 32.55% CV -> 0.10070  | Table 4 Variability section |
 | omega^2 (KAMAX)      | `etalkamax`         | 31.78% CV -> 0.09622  | Table 4 Variability section |
-| omega^2 (GAM1)       | `etalgam1`          | 38.07% CV -> 0.13535  | Table 4 Variability section |
+| omega^2 (GAM1)       | `etalshape_weibull`          | 38.07% CV -> 0.13535  | Table 4 Variability section |
 | omega^2 (V3)         | `etalvp`            | 27.05% CV -> 0.07062  | Table 4 Variability section |
 | omega^2 (Q)          | `etalq`             | 36.46% CV -> 0.12481  | Table 4 Variability section |
 | sigma (residual)     | `expSd`            | 17.88% CV / 0.1788    | Table 4 'Residual error sigma^2 = 17.88' |

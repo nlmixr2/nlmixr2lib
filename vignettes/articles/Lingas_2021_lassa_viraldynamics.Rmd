@@ -95,7 +95,7 @@ tables below collect the equations and parameters in one place.
 | `R0` | 38.6 | Table 2 |
 | `k_target_refractory` (1/day) | 0.43 | Table 2 |
 | `kdeath_infected` (1/day) | 0.11 | Table 2 (1.1 x 10^-1) |
-| `p` (copies/cell/day) | 58600 | Table 2 (5.86 x 10^4) |
+| `prod_virus` (copies/cell/day) | 58600 | Table 2 (5.86 x 10^4) |
 | `ec50_refractory_immune` | 121.8 | Table 2 |
 | `f_virus_infectious` | 0.005 | Table 2 |
 | `EC50FPV` (ug/mL) | 2.89 | Table 2 |
@@ -109,13 +109,13 @@ tables below collect the equations and parameters in one place.
 | `target0` (cells/mL) | 1e7 (fixed) | Table 2 (only `p*T0` identifiable) |
 | `kdeath_immune` (1/day) | 0.4 (fixed) | Table 2 |
 | `D` (TCID50) | 1e4 (fixed) | Methods (inoculum) |
-| IIV SD on `kdeath_infected`, `p`, `EC50FPV` | 0.13, 0.33, 0.95 | Table 2 (random-effect SD) |
+| IIV SD on `kdeath_infected`, `prod_virus`, `EC50FPV` | 0.13, 0.33, 0.95 | Table 2 (random-effect SD) |
 | Residual SD `log10_rna` | 0.642 | Table 2 (sigma_RNA) |
 | Residual SD `log10_titer` | 0.571 | Table 2 (sigma_TCID50) |
 
 Units table for `d/dt(virus_inf)` (TCID50 mL^-1 day^-1), the term most prone to
 a transcription error: `a` [1/day] `/ vol` [mL] `* D` [TCID50] gives the
-inoculum source in TCID50 mL^-1 day^-1; `p` [copies cell^-1 day^-1] `* mu`
+inoculum source in TCID50 mL^-1 day^-1; `prod_virus` [copies cell^-1 day^-1] `* mu`
 [fraction] `* infected` [cells/mL] gives production in TCID50 mL^-1 day^-1
 (1 TCID50 == 1 infectious virus by assumption); `kel_virus` [1/day] `* virus_inf`
 [TCID50/mL] gives clearance in the same units.
@@ -127,7 +127,7 @@ inoculum source in TCID50 mL^-1 day^-1; `p` [copies cell^-1 day^-1] `* mu`
 The model is parameterised by the published basic reproduction number
 `R0 = 38.6`. The infection rate `beta` is solved from
 `R0 = beta*mu*p*T0/(c*delta)`. Recomputing `R0` from the solved `beta` must
-return the Table 2 value exactly (`kdeath_infected` and `p` carry IIV, so with the random
+return the Table 2 value exactly (`kdeath_infected` and `prod_virus` carry IIV, so with the random
 effects zeroed this is an algebraic identity).
 
 ```{r r0-check}
@@ -140,7 +140,7 @@ typ <- rxode2::rxSolve(
   ),
   returnType = "data.frame"
 )
-r0_back <- with(typ[1, ], beta * f_virus_infectious * p * target0 / (kel_virus * kdeath_infected))
+r0_back <- with(typ[1, ], beta * f_virus_infectious * prod_virus * target0 / (kel_virus * kdeath_infected))
 c(beta = typ$beta[1], R0_back = r0_back)
 stopifnot(abs(r0_back / 38.6 - 1) < 1e-8)
 ```
@@ -396,7 +396,7 @@ stopifnot(rbv_cured >= cure_boundary) # RBV does not reach extinction
 
 # Stochastic cohort
 
-The model retains between-subject variability on `kdeath_infected`, `p` and `EC50FPV`
+The model retains between-subject variability on `kdeath_infected`, `prod_virus` and `EC50FPV`
 (Table 2). A small untreated cohort illustrates the spread of the peak viral
 load.
 

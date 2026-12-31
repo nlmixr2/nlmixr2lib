@@ -177,13 +177,13 @@ AlfoseaCuadrado_2024_reserpine_rat <- function() {
     # -- Precursor-pool pharmacodynamics (Table 2) ----------------------------
     # Region-specific typical values of the precursor production rate. Amygdala is
     # the reference level; the three rows share one inter-animal variability term.
-    lkpin <- log(6.97)
+    lkprod_precursor <- log(6.97)
     label("Precursor production rate, amygdala (mg/L/h)")  # Table 2: kin AMY = 6.97 (RSE 18%)
 
-    lkpin_pfc <- log(2.10)
+    lkprod_precursor_pfc <- log(2.10)
     label("Precursor production rate, prefrontal cortex (mg/L/h)")  # Table 2: kin PFC = 2.10 (RSE 18%)
 
-    lkpin_sc <- log(1.78)
+    lkprod_precursor_spinal_cord <- log(1.78)
     label("Precursor production rate, spinal cord (mg/L/h)")  # Table 2: kin SC = 1.78 (RSE 19%)
 
     lkin <- log(8.6e-4)
@@ -208,7 +208,7 @@ AlfoseaCuadrado_2024_reserpine_rat <- function() {
     etalogitfdepot  ~ log(1 + 1.79^2)  # Table 2: F1 IAV 179%
     etalvc          ~ log(1 + 0.59^2)  # Table 2: V IAV 59%
     etalcl          ~ log(1 + 0.37^2)  # Table 2: CL IAV 37%
-    etalkpin        ~ log(1 + 0.97^2)  # Table 2: kin IAV 97%; shared by all three regions
+    etalkprod_precursor        ~ log(1 + 0.97^2)  # Table 2: kin IAV 97%; shared by all three regions
     etalkin         ~ 0.08075   # Table 2: kp IAV 29%   -> log(1 + 0.29^2)
     etalkout        ~ 0.04727   # Table 2: kout IAV 22% -> log(1 + 0.22^2)
     etalktr         ~ 0.00807   # Table 2: k0 IAV 9%    -> log(1 + 0.09^2)
@@ -233,9 +233,9 @@ AlfoseaCuadrado_2024_reserpine_rat <- function() {
 
     # Amygdala is the reference region (both indicators 0); the shared
     # inter-animal variability term applies to whichever region is selected.
-    kpin <- (exp(lkpin) * (1 - CNSREG_PFC - CNSREG_SC) +
-               exp(lkpin_pfc) * CNSREG_PFC +
-               exp(lkpin_sc) * CNSREG_SC) * exp(etalkpin)
+    kprod_precursor <- (exp(lkprod_precursor) * (1 - CNSREG_PFC - CNSREG_SC) +
+               exp(lkprod_precursor_pfc) * CNSREG_PFC +
+               exp(lkprod_precursor_spinal_cord) * CNSREG_SC) * exp(etalkprod_precursor)
 
     kin  <- exp(lkin + etalkin)
     kout <- exp(lkout + etalkout)
@@ -267,7 +267,7 @@ AlfoseaCuadrado_2024_reserpine_rat <- function() {
     d/dt(depot)   <- -ka * depot
     d/dt(central) <- ka * depot - kel * central
 
-    d/dt(precursor1) <- kpin - kin * (1 + slope_kin * Cc) * precursor1
+    d/dt(precursor1) <- kprod_precursor - kin * (1 + slope_kin * Cc) * precursor1
     d/dt(effect)     <- kin * (1 + slope_kin * Cc) * precursor1 - kout * transit3 * effect
 
     d/dt(transit1) <- ktr * (1 + slope_ktr * Cc) - ktr * transit1
@@ -278,8 +278,8 @@ AlfoseaCuadrado_2024_reserpine_rat <- function() {
     #    effect(0) follow from setting the derivatives to zero. The paper states the
     #    transit-chain initial condition M10 = M20 = M30 = 1 (Section 3.2.2), which
     #    also makes the chain's own production and loss balance at ktr.
-    precursor1(0) <- kpin / kin
-    effect(0)     <- kpin / kout
+    precursor1(0) <- kprod_precursor / kin
+    effect(0)     <- kprod_precursor / kout
     transit1(0)   <- 1
     transit2(0)   <- 1
     transit3(0)   <- 1

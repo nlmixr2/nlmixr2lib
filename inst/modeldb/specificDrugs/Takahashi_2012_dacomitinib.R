@@ -91,7 +91,7 @@ Takahashi_2012_dacomitinib <- function() {
     # Time unit is weeks: Table 5 prints 'day-1' and 'cm/day', which contradict
     # Table 4 times to progression and Figure 3 population predictions (see vignette).
     lkse <- log(0.063) ; label("Typical exponential tumor-shrinkage rate constant SR in EGFR-mutant patients (1/week)") # Table 5: theta_SR = 0.063 (RSE 52.3%); printed 'day-1' treated as 1/week
-    lp   <- log(0.187) ; label("Typical linear tumor-progression rate TPR (cm/week)") # Table 5: theta_TPR = 0.187 (RSE 41.3%); printed 'cm/day' treated as cm/week
+    lkgrow_linear   <- log(0.187) ; label("Typical linear tumor-progression rate TPR (cm/week)") # Table 5: theta_TPR = 0.187 (RSE 41.3%); printed 'cm/day' treated as cm/week
 
     # Dichotomous covariate effect (Methods Eq 4, Results text, Table 5):
     # theta = theta_0 * (1 + theta_x * x), with x = 1 for EGFR wild-type/untested.
@@ -101,7 +101,7 @@ Takahashi_2012_dacomitinib <- function() {
     # Methods states IIV estimates are presented as SD = sqrt(omega^2); Table 5
     # reports 76 and 58 (percent SD = 0.76 and 0.58), so omega^2 = SD^2.
     etalkse ~ 0.5776 # Table 5: IIV on SR = 76 (shrinkage 5.48%); omega^2 = 0.76^2 = 0.5776
-    etalp   ~ 0.3364 # Table 5: IIV on TPR = 58 (shrinkage 5.49%); omega^2 = 0.58^2 = 0.3364
+    etalkgrow_linear   ~ 0.3364 # Table 5: IIV on TPR = 58 (shrinkage 5.49%); omega^2 = 0.58^2 = 0.3364
 
     # Residual variability (Methods Eq 3, Table 5):
     # Y_ij = F_ij * exp(eps_ij), eps_ij ~ N(0, sigma^2), sigma = 0.084.
@@ -115,11 +115,11 @@ Takahashi_2012_dacomitinib <- function() {
     # Individual tumor shrinkage rate (SR) and linear progression rate (TPR)
     # Methods Eq 2 and Eq 4: x = 1 - TUM_EGFR_MUT (0 = mutant, 1 = wild-type/untested)
     kse <- exp(lkse + etalkse) * (1 + cov_tum_egfr_mut_kse * (1 - TUM_EGFR_MUT))
-    p   <- exp(lp + etalp)
+    kgrow_linear   <- exp(lkgrow_linear + etalkgrow_linear)
 
     # Methods Eq 1 (Wang 2009 form): TS_i(t) = BASE_i * exp(-SR_i * t) + TPR_i * t
     # Time t is in weeks from treatment start; tumor_size is in cm
-    tumor_size <- rbase * exp(-kse * t) + p * t
+    tumor_size <- rbase * exp(-kse * t) + kgrow_linear * t
 
     # Methods Eq 3: homoscedastic exponential residual error
     tumor_size ~ lnorm(expSd)

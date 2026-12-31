@@ -72,7 +72,9 @@ Zhou_2021_remimazolam_moaas <- function() {
     "logit_tr_light_rescue",
     "logit_tr_moderate_awake",
     "logit_tr_moderate_deep",
-    "logit_tr_moderate_light"
+    "logit_tr_moderate_light",
+    "prob_transition_moderate_rescue",
+    "prob_transition_deep_rescue"
   )
 
   compartmentData <- list(
@@ -299,9 +301,9 @@ Zhou_2021_remimazolam_moaas <- function() {
     # Rescue from moderate and deep sedation: fixed empirical probabilities
     # outside the multinomial logit (Figure S1 'P26 = 9/7823 ;fixed
     # probability based on the observations', 'P16 = 1/2438').
-    p_tr_moderate_rescue <- fixed(9 / 7823)
+    prob_transition_moderate_rescue <- fixed(9 / 7823)
     label("Probability of moving from moderate sedation to rescue per scoring (fraction)") # Figure S1 'P26 = 9/7823'
-    p_tr_deep_rescue <- fixed(1 / 2438)
+    prob_transition_deep_rescue <- fixed(1 / 2438)
     label("Probability of moving from deep sedation to rescue per scoring (fraction)") # Figure S1 'P16 = 1/2438'
 
     # Covariate effects on the transition logits.
@@ -462,8 +464,8 @@ Zhou_2021_remimazolam_moaas <- function() {
     # Rows 2 and 1 of the source sum to 1 plus the fixed rescue probability
     # (P26 and P16 sit outside the softmax); they are normalised so that the
     # five categories sum to 1.
-    norm_moderate <- 1 + p_tr_moderate_rescue
-    norm_deep <- 1 + p_tr_deep_rescue
+    norm_moderate <- 1 + prob_transition_moderate_rescue
+    norm_deep <- 1 + prob_transition_deep_rescue
     prob_rcmoaa_deep <- p_tr_awake_deep
     prob_rcmoaa_moderate <- p_tr_awake_moderate
     prob_rcmoaa_light <- p_tr_awake_light
@@ -481,14 +483,14 @@ Zhou_2021_remimazolam_moaas <- function() {
       prob_rcmoaa_moderate <- p_tr_moderate_moderate / norm_moderate
       prob_rcmoaa_light <- p_tr_moderate_light / norm_moderate
       prob_rcmoaa_awake <- p_tr_moderate_awake / norm_moderate
-      prob_rcmoaa_rescue <- p_tr_moderate_rescue / norm_moderate
+      prob_rcmoaa_rescue <- prob_transition_moderate_rescue / norm_moderate
     }
     if (PDV == 1) {
       prob_rcmoaa_deep <- p_tr_deep_deep / norm_deep
       prob_rcmoaa_moderate <- p_tr_deep_moderate / norm_deep
       prob_rcmoaa_light <- p_tr_deep_light / norm_deep
       prob_rcmoaa_awake <- p_tr_deep_awake / norm_deep
-      prob_rcmoaa_rescue <- p_tr_deep_rescue / norm_deep
+      prob_rcmoaa_rescue <- prob_transition_deep_rescue / norm_deep
     }
 
     # Ordinal endpoint: category k = 1..4 is RCMOAA k (deep, moderate,

@@ -122,7 +122,7 @@ Jost_2019_cytarabine <- function() {
     # per Methods ('Mature cells xma die by apoptosis with a death rate
     # constant kma... we fixed kma to a constant value').
     # -------------------------------------------------------------------------
-    lkout <- fixed(log(2.3765)); label("Mature circulating WBC apoptosis rate constant k_ma (1/day)") # S3 Table: Death rate k_ma = 2.3765 1/day
+    lkdeath_circ <- fixed(log(2.3765)); label("Mature circulating WBC apoptosis rate constant k_ma (1/day)") # S3 Table: Death rate k_ma = 2.3765 1/day
 
     # -------------------------------------------------------------------------
     # Extended Friberg myelosuppression PD -- S4 Table, model M10 (with I1),
@@ -152,7 +152,7 @@ Jost_2019_cytarabine <- function() {
     vc    <- exp(lvc)
     q     <- exp(lq)
     vp    <- exp(lvp)
-    kout  <- exp(lkout)
+    kdeath_circ  <- exp(lkdeath_circ)
 
     rbase <- exp(lrbase + etalrbase)
     ktr   <- exp(lktr   + etalktr)
@@ -188,11 +188,11 @@ Jost_2019_cytarabine <- function() {
     # precursor1 = x_pr (proliferating), precursor2 = x_tr,1 (transit), circ = x_ma (mature WBC).
     d/dt(precursor1) <- ((1 - edrug) * ktr * fb - ktr) * xpr_pos
     d/dt(precursor2) <- ktr * (xpr_pos - precursor2)
-    d/dt(circ)       <- ktr * precursor2 - kout * circ
+    d/dt(circ)       <- ktr * precursor2 - kdeath_circ * circ
 
     # 5. Steady-state initial conditions I1 (Equations 13-14)
-    precursor1(0) <- rbase * kout / ktr
-    precursor2(0) <- rbase * kout / ktr
+    precursor1(0) <- rbase * kdeath_circ / ktr
+    precursor2(0) <- rbase * kdeath_circ / ktr
     circ(0)       <- rbase
 
     # 6. Observations and error model

@@ -81,7 +81,7 @@ Simpson_2013_lumefantrine <- function() {
     # Emax and E0 fixed per Table 3 footnote (#Emax fixed to 0.98;
     # #E0 fixed to 0.01).
     # ---------------------------------------------------------------------
-    e0   <- fixed(0.01); label("Minimum normalised hypoxanthine uptake at maximal drug inhibition (fraction)") # Table 3 footnote (#E0 fixed to 0.01)
+    emin   <- fixed(0.01); label("Minimum normalised hypoxanthine uptake at maximal drug inhibition (fraction)") # Table 3 footnote (#E0 fixed to 0.01)
     emax <- fixed(0.98); label("Maximum normalised hypoxanthine uptake at zero drug (fraction)") # Table 3 footnote (#Emax fixed to 0.98)
 
     # ---------------------------------------------------------------------
@@ -141,7 +141,7 @@ Simpson_2013_lumefantrine <- function() {
     # ---------------------------------------------------------------------
     # Sigmoid Emax inhibition (Methods Eq. 1).
     # ---------------------------------------------------------------------
-    effect <- emax - (emax - e0) * conc^hill / (conc^hill + ec50^hill)
+    effect <- emax - (emax - emin) * conc^hill / (conc^hill + ec50^hill)
 
     # ---------------------------------------------------------------------
     # Observation model.

@@ -64,7 +64,7 @@ individual animals: plasma PK of free doxorubicin (0.5-20 mg/kg IV) and of
 deposition time courses in subcutaneous xenografts (HepG2, Li-7, BT-474, 4T1,
 NCI-N87 for doxorubicin; BT-474, NCI-N87, KB, A375, B16F10, HepG2, Li-7, 4T1
 and M190-FR for liposomes), all normalised to percent injected dose
-(Figure 3a-f). The cellular parameters `kf_ol` and `kflippase_out` are the
+(Figure 3a-f). The cellular parameters `kmass_transfer_outer_leaflet` and `kflippase_out` are the
 medians of fits to doxorubicin uptake time courses in 21 cancer cell lines
 (Figure 2).
 
@@ -138,7 +138,7 @@ Parameter values (Table 1 reports lengths in cm; the model works in dm, so
 | `tvf_in_tumor_dox` (dm/min) | 2.96e-5 | 3.63e-4 | Table 1 (mouse Fit; human Ktrans) |
 | `tvf_out_tumor_dox` (dm/min) | 1.1771e-4 | 8.45e-5 | Table 1 (mouse); human workbook and SBML (see Errata) |
 | `tvf_in_tumor_lipo`, `tvf_out_tumor_lipo` (dm/min) | 2.64e-7, 7.14e-7 | same | Table 1 |
-| `kf_ol` (dm/min), `kflippase_in`, `kflippase_out` (1/min) | 3.3e-6, 1, 0.37 | same | Table 1 |
+| `kmass_transfer_outer_leaflet` (dm/min), `kflippase_in`, `kflippase_out` (1/min) | 3.3e-6, 1, 0.37 | same | Table 1 |
 | Partition coefficient, leaflet volume fractions | 40,000; 5e-5; 5e-5 | same | Table 1 |
 | `Kd_DNA` (nM), `kr_DNA` (1/min) | 1000, 1200 | same | Table 1 |
 | Nucleotides per cell, sites per nucleotide | 4.58e7, 0.18 | same | Table 1 |

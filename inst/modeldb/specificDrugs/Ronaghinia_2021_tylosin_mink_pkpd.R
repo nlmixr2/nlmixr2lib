@@ -124,7 +124,7 @@ Ronaghinia_2021_tylosin_mink_pkpd <- function() {
     label("Free tylosin concentration producing half the maximum kill rate at MIC 0.25 mg/L, EC50 (mg/L)") # Table 1: EC50 = 0.55 mg/L
     lhill <- log(2.73)
     label("Sigmoidicity coefficient gamma (unitless)") # Table 1: Gamma = 2.73
-    linoc <- fixed(log(5e5))
+    linoculum <- fixed(log(5e5))
     label("Simulated initial bacterial load, all in the susceptible state (CFU/mL)") # Methods 'Prediction of the TYL PKPD index': initial load of 5 x 10^5 CFU/mL
 
     # ---- Between-animal variability (Table 2) ----
@@ -179,7 +179,7 @@ Ronaghinia_2021_tylosin_mink_pkpd <- function() {
     ksp <- (kgrow - kdeath) / bmax * bact_total
     d/dt(bact_s) <- kgrow * bact_s - (kdeath + kdrug) * bact_s - ksp * bact_s
     d/dt(bact_r) <- ksp * bact_s - kdeath * bact_r
-    bact_s(0) <- exp(linoc)
+    bact_s(0) <- exp(linoculum)
 
     log_cfu <- log(bact_total)
 

@@ -206,8 +206,8 @@ Thai_2023_isatuximab <- function() {
     cov_alpr_rbase <- -0.233; label("Power exponent of ALPR/1 on M0 (unitless)") # Table 3: beta3~ALKN = -0.233
     cov_lines_rbase <- 0.21; label("Power exponent of N_PRIOR_LINES/4 on M0 (unitless)") # Table 3: beta4~LINE = 0.21
     cov_japan_rbase <- -0.216; label("Exponential coefficient of the Japanese study on M0 (unitless)") # Table 3: beta5~Japanese study = -0.216
-    lp <- log(0.00531); label("Serum M-protein growth rate KL for a lenalidomide-refractory patient (1/day)") # Table 3: KL = 0.00531 day-1
-    cov_nonrefractory_len_p <- -0.514; label("Exponential coefficient of not being lenalidomide-refractory on KL (unitless)") # Table 3: beta6~REF_Len = N = -0.514
+    lkgrow <- log(0.00531); label("Serum M-protein growth rate KL for a lenalidomide-refractory patient (1/day)") # Table 3: KL = 0.00531 day-1
+    cov_nonrefractory_len_kgrow <- -0.514; label("Exponential coefficient of not being lenalidomide-refractory on KL (unitless)") # Table 3: beta6~REF_Len = N = -0.514
     lkkill_max <- log(0.0396); label("Serum M-protein shrinkage rate KD at the reference baseline M-protein (1/day)") # Table 3: KD = 0.0396
     cov_mcprot_kkill_max <- -0.56; label("Power exponent of MCPROT/28.1 on KD (unitless)") # Table 3: beta7~MPROT = -0.56
     lk_resistance_on <- log(0.0192); label("Rate constant of resistance appearance R (1/day)") # Table 3: R = 0.0192 day-1
@@ -217,7 +217,7 @@ Thai_2023_isatuximab <- function() {
     # Monolix omegas are standard deviations of the log-normal random effects
     # (Table 3 'Interindividual variability (%)' = 100 * omega); variance = omega^2.
     etalrbase ~ 0.398^2 # Table 3: omega_M0 = 39.8%
-    etalp ~ 0.947^2 # Table 3: omega_KL = 94.7%
+    etalkgrow ~ 0.947^2 # Table 3: omega_KL = 94.7%
     etalkkill_max ~ 0.87^2 # Table 3: omega_KD = 87%
     etalk_resistance_on ~ 1.13^2 # Table 3: omega_R = 113%
     etalec50 ~ 1.23^2 # Table 3: omega_EC50 = 123%
@@ -275,14 +275,14 @@ Thai_2023_isatuximab <- function() {
     rbase <- exp(lrbase + etalrbase) * exp(cov_nigg_rbase * MM_NIGG) *
       (ALB / 35)^cov_alb_rbase * (ALPR / 1)^cov_alpr_rbase *
       (N_PRIOR_LINES / 4)^cov_lines_rbase * exp(cov_japan_rbase * REGION_JAPAN)
-    p <- exp(lp + etalp) * exp(cov_nonrefractory_len_p * (1 - REFRACTORY_LEN))
+    kgrow <- exp(lkgrow + etalkgrow) * exp(cov_nonrefractory_len_kgrow * (1 - REFRACTORY_LEN))
     kkill_max <- exp(lkkill_max + etalkkill_max) * (MCPROT / 28.1)^cov_mcprot_kkill_max
     k_resistance_on <- exp(lk_resistance_on + etalk_resistance_on)
     ec50 <- exp(lec50 + etalec50)
     slope_dexamethasone <- exp(lslope_dexamethasone)
 
     mprotein(0) <- rbase
-    dmdt <- p * mprotein - kkill_max * exp(-k_resistance_on * t) *
+    dmdt <- kgrow * mprotein - kkill_max * exp(-k_resistance_on * t) *
       (cisa_um / (ec50 + cisa_um) + slope_dexamethasone * cdex_um) * mprotein
     d/dt(mprotein) <- dmdt
 

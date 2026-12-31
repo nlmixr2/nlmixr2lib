@@ -99,7 +99,7 @@ Clewe_2015_rifampicin <- function() {
     # plasma free fraction (Clewe 2015 ref [23]). ELF / AC protein binding
     # is assumed negligible.
     # =========================================================================
-    lrelf   <- log(0.26)                ; label("ELF / plasma concentration ratio at pseudo steady-state (unitless)")                       # Clewe 2015 Table 1: R_ELF/plasma = 0.26 (95% CI 0.21-0.31; RSE 4.3%); R_ELF/unbound-plasma = 1.28 after dividing by fu = 0.2
+    lratio_elf_plasma   <- log(0.26)                ; label("ELF / plasma concentration ratio at pseudo steady-state (unitless)")                       # Clewe 2015 Table 1: R_ELF/plasma = 0.26 (95% CI 0.21-0.31; RSE 4.3%); R_ELF/unbound-plasma = 1.28 after dividing by fu = 0.2
     lkp_alveolar_cell    <- log(1.1)                 ; label("AC / plasma concentration ratio at pseudo steady-state (unitless)")                         # Clewe 2015 Table 1: R_AC/plasma = 1.1 (95% CI 0.92-1.35; RSE 6.2%); R_AC/unbound-plasma = 5.5 after dividing by fu = 0.2
 
     # =========================================================================
@@ -141,7 +141,7 @@ Clewe_2015_rifampicin <- function() {
     ec50  <- exp(lec50)
     ke0_elf  <- exp(lke0_elf)
     ke0_alveolar_cell   <- exp(lke0_alveolar_cell)
-    relf  <- exp(lrelf)
+    ratio_elf_plasma  <- exp(lratio_elf_plasma)
     kp_alveolar_cell   <- exp(lkp_alveolar_cell)
 
     # --- 3. Transit-compartment rate constant. Savic-Karlsson convention:
@@ -178,7 +178,7 @@ Clewe_2015_rifampicin <- function() {
     #        The state variables effect1 and effect2 hold the ELF and AC
     #        concentrations directly (mg/L), so the observation outputs
     #        Celf and Cac below are bare aliases.
-    d/dt(effect1) <- ke0_elf * (relf * Cc - effect1)
+    d/dt(effect1) <- ke0_elf * (ratio_elf_plasma * Cc - effect1)
     d/dt(effect2) <- ke0_alveolar_cell  * (kp_alveolar_cell  * Cc - effect2)
 
     # --- 7. Bioavailability (anchor at 1; CL/F and V/F are apparent

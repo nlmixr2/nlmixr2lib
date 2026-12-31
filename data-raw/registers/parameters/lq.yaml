@@ -110,5 +110,13 @@ former_names:
   now: lq_subcutis
   models: 2
   step: short-names
+- name: lqp
+  now: lq_il1b
+  models: 1
+  step: short-stems
+- name: lqp
+  now: lq_target
+  models: 2
+  step: short-stems
 gloss: canonical log-transformed first inter-compartmental clearance
 section: Log-transformed structural PK parameters

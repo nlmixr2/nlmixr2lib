@@ -76,7 +76,7 @@ Schoemaker_2018_levetiracetam <- function() {
     notes = "Population field detail is intentionally sparse: the DDMORE bundle for DDMODEL00000239 ships the .ctl, the .res, and the simulated dataset (39065 rows; 6107 adult monthly-count records and 32958 pediatric daily-count records by the bundle's own PED column), but not a baseline-demographics table. The Schoemaker 2018 publication PDF was not available when this model was built, so subject counts, study counts, and demographic distributions are not populated. The publication abstract (reproduced verbatim in the bundle's DDMODEL00000239.rdf model-has-description block) confirms the model fit is to a combined adult + pediatric (4-16 years) LEV cohort and reports 33.5% as the mixture-responder fraction. Update population fields when the publication PDF becomes available."
   )
 
-  paper_specific_parameters <- c("lbase_ped")
+  paper_specific_parameters <- c("lbase_ped", "lsf_seizure_rate_placebo", "prob_responder")
 
   ini({
     # ------------------------------------------------------------------
@@ -109,21 +109,21 @@ Schoemaker_2018_levetiracetam <- function() {
     lrbase   <- -1.09;        label("Typical log baseline seizure rate (seizures/day)")             # Output_real_P241.res TH 1
     ec50_previous_seizure_count    <- 2.75;         label("Markov ES50; seizures-per-record at which Markov amplitude is half-max (seizures)") # Output_real_P241.res TH 2
     lsmax   <- 1.28;         label("Maximum Markov amplitude on log-rate scale; added to log baseline rate as PDV -> Inf, only when CHILD = 1 (unitless)") # Output_real_P241.res TH 3
-    lplac   <- -0.16;        label("Typical log placebo effect during active treatment phase; added to log rate when TRT_PHASE = 1 (unitless)") # Output_real_P241.res TH 4
+    lsf_seizure_rate_placebo   <- -0.16;        label("Typical log placebo effect during active treatment phase; added to log rate when TRT_PHASE = 1 (unitless)") # Output_real_P241.res TH 4
     lemax   <- -3.13;        label("Typical log Emax; Emax drug effect on log rate; negative because increased exposure suppresses count (unitless)") # Output_real_P241.res TH 5
     lec50   <- 3.45;         label("Typical log EC50 of LEV; exp(lec50) approximately 31.5 mg/L (mg/L)") # Output_real_P241.res TH 6
-    lovdp   <- -2.24;        label("Typical log overdispersion alpha (log of NB dispersion) for the negative-binomial likelihood (unitless)")  # Output_real_P241.res TH 7
+    loverdispersion   <- -2.24;        label("Typical log overdispersion alpha (log of NB dispersion) for the negative-binomial likelihood (unitless)")  # Output_real_P241.res TH 7
     boxcox_baseline_rate <- 0.442;       label("Box-Cox shape parameter for the IIV transform on the baseline-rate eta (unitless)") # Output_real_P241.res TH 8
-    p_responder <- 0.335;    label("Mixture probability of 'responder' subpopulation; 1 - p_responder is the 'placebo-like' subpopulation (fraction)") # Output_real_P241.res TH 9
+    prob_responder <- 0.335;    label("Mixture probability of 'responder' subpopulation; 1 - p_responder is the 'placebo-like' subpopulation (fraction)") # Output_real_P241.res TH 9
 
     # FIXED pediatric offsets -- the .ctl declares four 'Peds on ...' THETAs
     # of which only TH11 (peds offset on log baseline rate) is freely
     # estimated. The other three are FIXED 0 in the source; we keep them
     # FIXED 0 here so the structural form is preserved verbatim and a
     # downstream user can free them if they re-fit with a different cohort.
-    p_responder_ped <- fixed(0); label("Peds offset on mixture-logit; 0 in source (unitless)") # Output_real_P241.res TH10 (FIXED)
+    cov_child_prob_responder <- fixed(0); label("Peds offset on mixture-logit; 0 in source (unitless)") # Output_real_P241.res TH10 (FIXED)
     lbase_ped       <- 0.420;    label("Peds offset on log baseline seizure rate; added when CHILD = 1 (unitless)") # Output_real_P241.res TH11
-    lplac_ped       <- fixed(0); label("Peds offset on log placebo effect; 0 in source (unitless)")           # Output_real_P241.res TH12 (FIXED)
+    cov_child_sf_seizure_rate_placebo       <- fixed(0); label("Peds offset on log placebo effect; 0 in source (unitless)")           # Output_real_P241.res TH12 (FIXED)
     lemax_ped       <- fixed(0); label("Peds offset on log Emax; 0 in source (unitless)")                     # Output_real_P241.res TH13 (FIXED)
     lec50_ped       <- fixed(0); label("Peds offset on log EC50; 0 in source (unitless)")                     # Output_real_P241.res TH14 (FIXED)
 
@@ -139,9 +139,9 @@ Schoemaker_2018_levetiracetam <- function() {
     # ------------------------------------------------------------------
     etalrbase ~ 0.755    # ETA1 -- Box-Cox-transformed iid eta on baseline   # Output_real_P241.res OMEGA(1,1)
     etalsmax ~ 1.44     # ETA2 -- additive eta on log Markov amplitude      # Output_real_P241.res OMEGA(2,2)
-    etalplac ~ 0.166    # ETA3 -- additive eta on log placebo               # Output_real_P241.res OMEGA(3,3)
+    etalsf_seizure_rate_placebo ~ 0.166    # ETA3 -- additive eta on log placebo               # Output_real_P241.res OMEGA(3,3)
     etalemax ~ 0.640    # ETA4 -- multiplicative eta on log Emax            # Output_real_P241.res OMEGA(4,4)
-    etalovdp ~ 8.47     # ETA5 -- eta on log overdispersion (CHILD = 1 only) # Output_real_P241.res OMEGA(5,5)
+    etaloverdispersion ~ 8.47     # ETA5 -- eta on log overdispersion (CHILD = 1 only) # Output_real_P241.res OMEGA(5,5)
   })
 
   model({
@@ -165,7 +165,7 @@ Schoemaker_2018_levetiracetam <- function() {
     lsmax_subject <- lsmax + etalsmax
 
     # Subject-level log placebo effect, with the pediatric offset.
-    lplac_subject <- lplac + etalplac + CHILD * lplac_ped
+    lplac_subject <- lsf_seizure_rate_placebo + etalsf_seizure_rate_placebo + CHILD * cov_child_sf_seizure_rate_placebo
 
     # Subject-level log Emax. The .ctl uses a multiplicative eta on the
     # negative typical value (`LEMAX = TVLEMAX * EXP(ETA(4)) + PED*LEMAXP`),
@@ -180,8 +180,8 @@ Schoemaker_2018_levetiracetam <- function() {
     # Subject-level log overdispersion. The .ctl multiplies ETA(5) by PED,
     # so adults (CHILD = 0) have no IIV on overdispersion in the source
     # (typical-value alpha = exp(-2.24) approximately 0.106 for adults).
-    lovdp_subject <- lovdp + CHILD * etalovdp
-    ovdp <- exp(lovdp_subject)
+    lovdp_subject <- loverdispersion + CHILD * etaloverdispersion
+    overdispersion <- exp(lovdp_subject)
 
     # ------------------------------------------------------------------
     # Per-record terms.
@@ -215,7 +215,7 @@ Schoemaker_2018_levetiracetam <- function() {
     # the FIXED-0 peds offset can be freed by a re-fitter without
     # restructuring the model.
     p_responder_subject <-
-      expit(log(p_responder / (1 - p_responder)) + CHILD * p_responder_ped)
+      expit(log(prob_responder / (1 - prob_responder)) + CHILD * cov_child_prob_responder)
 
     # ------------------------------------------------------------------
     # Observation models -- Plan_2012_pain precedent.

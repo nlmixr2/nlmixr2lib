@@ -120,9 +120,9 @@ Moein_2024_apitolisib_mouse <- function() {
     #   d(Tumor)/dt = p*Tumor - ks*Tumor
     #   ks = kmax * I^gamma2 / (ki50^gamma2 + I^gamma2),  I = 100 - %pAkt
     # ------------------------------------------------------------------
-    lp       <- log(0.0057); label("Net tumor growth rate constant p; Kg in the paper (1/h)")                                       # Table 3: Kg = 0.0057 1/h (RSE 3.9%)
+    lkgrow       <- log(0.0057); label("Net tumor growth rate constant p; Kg in the paper (1/h)")                                       # Table 3: Kg = 0.0057 1/h (RSE 3.9%)
     lkkill     <- log(0.0194); label("Maximum tumor shrinkage rate constant kmax (1/h)")                              # Table 3: Kmax = 0.0194 1/h (RSE 43.2%)
-    lki50     <- log(67.2);   label("Percent pAkt inhibition giving 50% of kmax, ki50 (%)")          # Table 3: KI50 = 67.2 %pAkt inhibition (RSE 12.6%)
+    lec50_pakt_inhibition     <- log(67.2);   label("Percent pAkt inhibition giving 50% of kmax, ki50 (%)")          # Table 3: KI50 = 67.2 %pAkt inhibition (RSE 12.6%)
     lhill_ks  <- log(9.4);    label("Sigmoidicity factor of the pAkt-inhibition/shrinkage curve, gamma2 (unitless)") # Table 3: gamma2 = 9.4 (RSE 208.5%)
 
     # Baseline tumor volume. The authors used each mouse's OWN observed
@@ -143,7 +143,7 @@ Moein_2024_apitolisib_mouse <- function() {
     # (sqrt(0.0276) = 16.6%, sqrt(0.0529) = 23.0%), which confirms the
     # values are variances and not SDs.
     # ------------------------------------------------------------------
-    etalp   ~ 0.0276  # Table 3: IIV Kg variance = 0.0276 (RSE 29.6%, Variability 16.6%, shrinkage 22.6%)
+    etalkgrow   ~ 0.0276  # Table 3: IIV Kg variance = 0.0276 (RSE 29.6%, Variability 16.6%, shrinkage 22.6%)
     etalkkill ~ 0.0529  # Table 3: IIV Kmax variance = 0.0529 (RSE 54.6%, Variability 23.0%, shrinkage 45.8%)
 
     # ------------------------------------------------------------------
@@ -169,9 +169,9 @@ Moein_2024_apitolisib_mouse <- function() {
     ic50         <- exp(lic50)
     kin          <- exp(lkin)
     hill_pakt    <- exp(lhill_pakt)
-    p            <- exp(lp + etalp)
+    kgrow            <- exp(lkgrow + etalkgrow)
     kmax         <- exp(lkkill + etalkkill)
-    ki50         <- exp(lki50)
+    ec50_pakt_inhibition         <- exp(lec50_pakt_inhibition)
     hill_ks      <- exp(lhill_ks)
     rbase_tumor  <- exp(lrbase_tumor)
 
@@ -205,8 +205,8 @@ Moein_2024_apitolisib_mouse <- function() {
     # IF (R.LT.0) R = 0") so a transient overshoot of %pAkt above baseline
     # cannot produce a negative base for the non-integer power below.
     inhib_pakt_pct <- max(0, 100 - pakt)
-    ks <- kmax * inhib_pakt_pct^hill_ks / (ki50^hill_ks + inhib_pakt_pct^hill_ks)
-    d/dt(tumor_vol) <- p * tumor_vol - ks * tumor_vol
+    ks <- kmax * inhib_pakt_pct^hill_ks / (ec50_pakt_inhibition^hill_ks + inhib_pakt_pct^hill_ks)
+    d/dt(tumor_vol) <- kgrow * tumor_vol - ks * tumor_vol
     tumor_vol(0)    <- rbase_tumor                                  # mm^3
 
     # ----- 5. Observations (three independent endpoints) ----------------

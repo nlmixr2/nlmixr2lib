@@ -80,11 +80,11 @@ Duke_2024_cefazolin <- function() {
     label("Central volume of distribution Vc (L)")
     # Duke 2024 Table 3: Vc mean 6.51, SD 1.30, CV 20.02%, median 6.74 L
 
-    lk1 <- log(2.17)
+    lkon_alb <- log(2.17)
     label("Second-order cefazolin-albumin association rate constant Kon (L/mg/h)")
     # Duke 2024 Table 3: Kon mean 2.17, SD 0.56, CV 25.86%, median 2.39 L/mg/h
 
-    lk2 <- log(92.13)
+    lkoff_alb <- log(92.13)
     label("First-order cefazolin-albumin dissociation rate constant Koff (1/h)")
     # Duke 2024 Table 3: Koff mean 92.13, SD 15.15, CV 16.44%, median 89.83 1/h
     # Implied KD = Koff / Kon = 92.13 / 2.17 = 42.46 mg/L (Methods: KD = 1/KA = Koff/Kon)
@@ -127,8 +127,8 @@ Duke_2024_cefazolin <- function() {
     etalcl              ~ 0.191942  # Duke 2024 Table 3 (CLnHD, CV 46.00%)
     etalcl_hemodialysis ~ 0.065608  # Duke 2024 Table 3 (CLHD,  CV 26.04%)
     etalvc              ~ 0.039298  # Duke 2024 Table 3 (Vc,    CV 20.02%)
-    etalk1              ~ 0.064733  # Duke 2024 Table 3 (Kon,   CV 25.86%)
-    etalk2              ~ 0.026669  # Duke 2024 Table 3 (Koff,  CV 16.44%)
+    etalkon_alb              ~ 0.064733  # Duke 2024 Table 3 (Kon,   CV 25.86%)
+    etalkoff_alb              ~ 0.026669  # Duke 2024 Table 3 (Koff,  CV 16.44%)
     etalk12             ~ 0.336332  # Duke 2024 Table 3 (Kcp,   CV 63.23%)
     etalk21             ~ 0.555831  # Duke 2024 Table 3 (Kpc,   CV 86.22%)
 
@@ -179,8 +179,8 @@ Duke_2024_cefazolin <- function() {
     cl              <- exp(lcl + etalcl) * (toh_ref / T_HEMODIAL_INIT)^cov_t_hemodial_init_cl
     cl_hemodialysis <- exp(lcl_hemodialysis + etalcl_hemodialysis)
     vc              <- exp(lvc + etalvc)
-    k1              <- exp(lk1 + etalk1)
-    k2              <- exp(lk2 + etalk2)
+    kon_alb              <- exp(lkon_alb + etalkon_alb)
+    koff_alb              <- exp(lkoff_alb + etalkoff_alb)
     k12             <- exp(lk12 + etalk12)
     k21             <- exp(lk21 + etalk21)
 
@@ -211,9 +211,9 @@ Duke_2024_cefazolin <- function() {
     # relation Ctotal = Cunbound + Bmax * Cunbound / (KD + Cunbound) with
     # KD = Koff / Kon and Bmax = Alb * 4.1 mg/L.
     d/dt(central) <- -(kel + k12) * central -
-      (k1 / vc) * (bmax - complex) * central + k2 * complex + k21 * peripheral1
+      (kon_alb / vc) * (bmax - complex) * central + koff_alb * complex + k21 * peripheral1
     d/dt(complex) <-
-      (k1 / vc) * (bmax - complex) * central - k2 * complex
+      (kon_alb / vc) * (bmax - complex) * central - koff_alb * complex
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
     # Output equations (Table S3 '#Output equations').

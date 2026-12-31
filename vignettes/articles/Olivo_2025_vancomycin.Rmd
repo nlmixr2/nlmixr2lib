@@ -73,7 +73,7 @@ Every structural equation and every `ini()` value, with where it comes from.
 | EC50 proportional to MIC | Results 3.3, Eq. (4) |
 | `lkgrow`, `lkdeath`, `nmax`, `lk_pers_gro` | Table 4 |
 | `lemax`, `lec50_ref`, `hill` | Table 4 |
-| `lkon`, `slopeAr` | Table 4 |
+| `lk_resistance_on`, `slopeAr` | Table 4 |
 | `addSd` | Table 4, "Proportional error" row (see Errata) |
 | `mic_ref`, `mic` | Results 3.3 (MIC 2 mg/L; 4 and 8 mg/L simulated) |
 | `bact0` | Figure 3, digitised (see Errata) |
@@ -99,12 +99,12 @@ every term of Eq. S1 and S2 must reduce to `log10 CFU/mL per h`.
 | `kgrow`, `kdeath`, `k_pers_gro`, `kad`, `emax`, `effect` | 1/h |
 | `ec50`, `ec500`, `CONC_VANCOMYCIN_MGL`, `mic`, `mic_ref` | mg/L |
 | `aroff`, `aron`, `areff`, `hill`, `slopeAr` | dimensionless |
-| `kon` | L/(mg*h) |
+| `k_resistance_on` | L/(mg*h) |
 | `addSd` | log10 CFU/mL |
 
 `kad = (kgrow - kdeath) * (gro + pers) / nmax` is `(1/h) * (log10 CFU/mL) /
 (log10 CFU/mL) = 1/h`, so `kad * gro` is `log10 CFU/mL per h` as required.
-`kon * CONC_VANCOMYCIN_MGL` is `L/(mg*h) * mg/L = 1/h`, which is why `kon` cannot be
+`kon * CONC_VANCOMYCIN_MGL` is `L/(mg*h) * mg/L = 1/h`, which is why `k_resistance_on` cannot be
 the bare `1/h` that Table 4's unit column prints for it.
 
 # The scale of the bacterial states
@@ -522,7 +522,7 @@ Figure 3 start between about 6.8 and 7.5 log10 CFU/mL; 7.2 is their mean and is
 used for every arm. Per-arm inoculum differences are the largest single
 contributor to the residuals in the Figure 3 gate above.
 
-**`kon` is dimensioned L/(mg*h).** Table 4 prints "h-1" for it, but Equations
+**`k_resistance_on` is dimensioned L/(mg*h).** Table 4 prints "h-1" for it, but Equations
 S4 and S5 multiply `kON` by a concentration, so a bare 1/h would leave those
 equations dimensionally inconsistent. The value is unchanged; only the unit
 label in `label()` differs from the table.

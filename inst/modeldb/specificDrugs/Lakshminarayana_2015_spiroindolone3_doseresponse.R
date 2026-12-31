@@ -43,7 +43,7 @@ Lakshminarayana_2015_spiroindolone3_doseresponse <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lparasitemia_min", "led90")
+  paper_specific_parameters <- c("lparasitemia_min", "led90", "lparasitemia_max")
 
   compartmentData <- list(
     parasites = list(
@@ -78,7 +78,7 @@ Lakshminarayana_2015_spiroindolone3_doseresponse <- function() {
   ini({
     lparasitemia_min <- log(0.12)
     label("Minimum percent parasitemia Pmin (%)") # Table 3, (+)-3 row, Pmin = 0.12
-    lpmax <- log(24.55)
+    lparasitemia_max <- log(24.55)
     label("Maximum percent parasitemia Pmax (%)") # Table 3, (+)-3 row, Pmax = 24.55
     led90 <- log(17.9)
     label("Dose giving 90% of the maximal log10-parasitemia reduction ED90 (mg/kg)") # Table 3, (+)-3 row, ED90 = 17.9 mg/kg
@@ -92,7 +92,7 @@ Lakshminarayana_2015_spiroindolone3_doseresponse <- function() {
 
   model({
     parasitemia_min <- exp(lparasitemia_min)
-    pmax <- exp(lpmax)
+    parasitemia_max <- exp(lparasitemia_max)
     ed90 <- exp(led90)
     h <- -hill
 
@@ -102,7 +102,7 @@ Lakshminarayana_2015_spiroindolone3_doseresponse <- function() {
 
     # Equation 1, written in the algebraically equivalent Hill form
     # EZ50^h / (EZ50^h + x^h) so that it stays defined at DOSE = 0.
-    log10_par <- log10(parasitemia_min) + (log10(pmax) - log10(parasitemia_min)) * ez50^h / (ez50^h + DOSE^h)
+    log10_par <- log10(parasitemia_min) + (log10(parasitemia_max) - log10(parasitemia_min)) * ez50^h / (ez50^h + DOSE^h)
     parasites <- 10^log10_par
 
     parasites ~ lnorm(expSd)

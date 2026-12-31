@@ -66,5 +66,13 @@ former_names:
   now: lkonset_supplement
   models: 1
   step: short-names
+- name: lkel
+  now: lkonset
+  models: 7
+  step: short-stems
+- name: lkrel
+  now: lkonset_lsi
+  models: 1
+  step: short-stems
 gloss: canonical log-transformed first-order pharmacodynamic effect onset rate constant
 section: Paper-named mechanistic parameters

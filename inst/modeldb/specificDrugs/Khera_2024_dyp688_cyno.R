@@ -77,7 +77,7 @@ Khera_2024_dyp688_cyno <- function() {
     label("Central-to-peripheral distribution rate constant k12 (1/h)") # Supplement Monolix output k12_pop = 0.0637; Table 2 0.064 (RSE 0.288%)
     lk21 <- log(0.0386)
     label("Peripheral-to-central distribution rate constant k21 (1/h)") # Supplement Monolix output k21_pop = 0.0386; Table 2 0.039 (RSE 11.8%)
-    lkdec <- log(0.0114)
+    lkdeg_payload <- log(0.0114)
     label("On-antibody inactivation rate constant of each active payload ki.a. (1/h)") # Supplement Monolix output kia1_pop = 0.0114; Table 2 0.0114 (RSE 1.62%)
     lvc <- log(0.0829)
     label("Plasma volume of distribution Vc (L)") # Supplement Monolix output V_pop = 0.0829; Table 2 0.083 (RSE 4.83%)
@@ -90,7 +90,7 @@ Khera_2024_dyp688_cyno <- function() {
     # IIV (Monolix SD of the log-scale random effect; variances = omega^2).
     # omega_k21 and omega_V carry no standard error (fixed).
     etalk21 ~ fixed(0.2304) # Supplement Monolix output omega_k21 = 0.48 (no SE); Table 2 IISD 0.48
-    etalkdec ~ 0.00389376 # Supplement Monolix output omega_kia1 = 0.0624 (RSE 22.1%); Table 2 IISD 0.06
+    etalkdeg_payload ~ 0.00389376 # Supplement Monolix output omega_kia1 = 0.0624 (RSE 22.1%); Table 2 IISD 0.06
     etalvc ~ fixed(0.042436) # Supplement Monolix output omega_V = 0.206 (no SE); Table 2 IISD 0.21
 
     # Residual error: Monolix proportional error b1, b2, b3 on the three
@@ -107,17 +107,17 @@ Khera_2024_dyp688_cyno <- function() {
     kel <- exp(lkel)
     k12 <- exp(lk12)
     k21 <- exp(lk21 + etalk21)
-    kdec <- exp(lkdec + etalkdec)
+    kdeg_payload <- exp(lkdeg_payload + etalkdeg_payload)
     vc <- exp(lvc + etalvc)
 
     # Supplement 'NHP PK model structure file' (Monolix EQUATION block),
     # written on amounts; identical to the mouse structure.
-    d/dt(dar2_central) <- -k12 * dar2_central + k21 * dar2_peripheral1 - 2 * kdec * dar2_central - kel * dar2_central
-    d/dt(dar1_central) <- -k12 * dar1_central + k21 * dar1_peripheral1 + 2 * kdec * dar2_central - kdec * dar1_central - kel * dar1_central
-    d/dt(dar0_central) <- -k12 * dar0_central + k21 * dar0_peripheral1 + kdec * dar1_central - kel * dar0_central
-    d/dt(dar2_peripheral1) <- k12 * dar2_central - k21 * dar2_peripheral1 - 2 * kdec * dar2_peripheral1
-    d/dt(dar1_peripheral1) <- k12 * dar1_central - k21 * dar1_peripheral1 + 2 * kdec * dar2_peripheral1 - kdec * dar1_peripheral1
-    d/dt(dar0_peripheral1) <- k12 * dar0_central - k21 * dar0_peripheral1 + kdec * dar1_peripheral1
+    d/dt(dar2_central) <- -k12 * dar2_central + k21 * dar2_peripheral1 - 2 * kdeg_payload * dar2_central - kel * dar2_central
+    d/dt(dar1_central) <- -k12 * dar1_central + k21 * dar1_peripheral1 + 2 * kdeg_payload * dar2_central - kdeg_payload * dar1_central - kel * dar1_central
+    d/dt(dar0_central) <- -k12 * dar0_central + k21 * dar0_peripheral1 + kdeg_payload * dar1_central - kel * dar0_central
+    d/dt(dar2_peripheral1) <- k12 * dar2_central - k21 * dar2_peripheral1 - 2 * kdeg_payload * dar2_peripheral1
+    d/dt(dar1_peripheral1) <- k12 * dar1_central - k21 * dar1_peripheral1 + 2 * kdeg_payload * dar2_peripheral1 - kdeg_payload * dar1_peripheral1
+    d/dt(dar0_peripheral1) <- k12 * dar0_central - k21 * dar0_peripheral1 + kdeg_payload * dar1_peripheral1
 
     f(dar2_central) <- 1 - f_inactive_adc
     f(dar1_central) <- (1 - f_dar0_inactive_adc) * f_inactive_adc

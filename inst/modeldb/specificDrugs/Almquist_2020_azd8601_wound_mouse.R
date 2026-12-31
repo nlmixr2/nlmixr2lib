@@ -24,11 +24,7 @@ Almquist_2020_azd8601_wound_mouse <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "lkrecoil",
-    "lwidth_proliferating",
-    "lwidth_recoil"
-  )
+  paper_specific_parameters <- c("lwidth_proliferating", "lwidth_recoil")
 
   compartmentData <- list(
     area_healed = list(
@@ -67,9 +63,9 @@ Almquist_2020_azd8601_wound_mouse <- function() {
     lrbase_study2 <- log(1.000); label("Initial wound area A0, Study 2 (cm^2)") # Table S2 'A0 Study 2' = 1.000 (RSE 1%)
     lrbase_study3 <- log(1.149); label("Initial wound area A0, Study 3 (cm^2)") # Table S2 'A0 Study 3' = 1.149 (RSE 1%); Table 2 1.15
 
-    lp_study1 <- log(0.157); label("Basal (vehicle) healing rate r, Study 1 (1/day)") # Table S2 'r Study 1' = 0.157 (RSE 17%); Table 2 0.16
-    lp_study2 <- log(0.100); label("Basal (vehicle) healing rate r, Study 2 (1/day)") # Table S2 'r Study 2' = 0.100 (RSE 18%)
-    lp_study3 <- log(0.185); label("Basal (vehicle) healing rate r, Study 3 (1/day)") # Table S2 'r Study 3' = 0.185 (RSE 15%); Table 2 0.19
+    lkgrow_healing_study1 <- log(0.157); label("Basal (vehicle) healing rate r, Study 1 (1/day)") # Table S2 'r Study 1' = 0.157 (RSE 17%); Table 2 0.16
+    lkgrow_healing_study2 <- log(0.100); label("Basal (vehicle) healing rate r, Study 2 (1/day)") # Table S2 'r Study 2' = 0.100 (RSE 18%)
+    lkgrow_healing_study3 <- log(0.185); label("Basal (vehicle) healing rate r, Study 3 (1/day)") # Table S2 'r Study 3' = 0.185 (RSE 15%); Table 2 0.19
 
     lwidth_proliferating <- log(0.086); label("Annulus width of the initially proliferating region, DeltaP (cm)") # Table S2 'Delta P' = 0.086 (RSE 29%)
     lwidth_recoil <- log(0.032); label("Annulus width of the wound recoil region, DeltaR (cm)") # Table S2 'Delta R' = 0.032 (RSE 21%)
@@ -100,7 +96,7 @@ Almquist_2020_azd8601_wound_mouse <- function() {
     rbase_study3 <- exp(lrbase_study3 + etalrbase_study3)
     rbase <- rbase_study1 * study1 + rbase_study2 * STUDY_AZD8601_S2 + rbase_study3 * STUDY_AZD8601_S3
 
-    lp_study <- lp_study1 * study1 + lp_study2 * STUDY_AZD8601_S2 + lp_study3 * STUDY_AZD8601_S3
+    lp_study <- lkgrow_healing_study1 * study1 + lkgrow_healing_study2 * STUDY_AZD8601_S2 + lkgrow_healing_study3 * STUDY_AZD8601_S3
     p <- exp(lp_study + etalp)
 
     emax <- exp(lemax_study1 * study1 + lemax_study2 * STUDY_AZD8601_S2 + lemax_study3 * STUDY_AZD8601_S3)

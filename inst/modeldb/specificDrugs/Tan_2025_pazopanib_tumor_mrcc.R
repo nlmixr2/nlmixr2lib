@@ -116,27 +116,27 @@ Tan_2025_pazopanib_tumor_mrcc <- function() {
   )
 
   ini({
-    lp <- log(0.0005); label("Exponential tumor growth rate KG (1/day)") # Table 4 mRCC row 'Growth rate KG (day-1)' 0.0005 (RSE 31%); control stream THETA(1)
+    lkgrow <- log(0.0005); label("Exponential tumor growth rate KG (1/day)") # Table 4 mRCC row 'Growth rate KG (day-1)' 0.0005 (RSE 31%); control stream THETA(1)
     lkkill <- log(0.004); label("First-order tumor decay rate KD in the primary-sensitive class (1/day)") # Table 4 mRCC row 'Decay rate KD (day-1)' 0.004 (RSE 15%); control stream THETA(3)
     lkdecay_drug_effect <- log(0.008); label("Acquired resistance rate lambda, the exponential decline of KD over time (1/day)") # Table 4 mRCC row 'Acquired resistant rate (day-1)' 0.008 (RSE 16%); control stream THETA(6)
 
     # Table 4 reports IIV as CV% = sqrt(omega): the control stream $OMEGA
     # finals 1.69 (KG) and 0.29 (KD) give 130% and 53.9%, matching the table.
     # IIV on lambda was 0 FIX and is omitted.
-    etalp ~ 1.69 # Table 4 mRCC row 'IIV_KG' 130% -> 1.30^2; control stream $OMEGA 1.69
+    etalkgrow ~ 1.69 # Table 4 mRCC row 'IIV_KG' 130% -> 1.30^2; control stream $OMEGA 1.69
     etalkkill ~ 0.2916 # Table 4 mRCC row 'IIV_KD' 54% -> 0.54^2; control stream $OMEGA 0.29
 
     propSd <- 0.138; label("Proportional residual error (fraction)") # Table 4 mRCC row 'Proportional error (%)' 13.8% (RSE 3%); control stream THETA(4)
     addSd <- 1.24; label("Additive residual error (mm)") # Table 4 mRCC row 'Additive error (mm)' 1.24 (RSE 33%); control stream THETA(5)
   })
   model({
-    p <- exp(lp + etalp)
+    kgrow <- exp(lkgrow + etalkgrow)
     # Primary-resistant class: KD = THETA(2) = 0 FIX (control stream $PK, MIXNUM = 2).
     kkill <- exp(lkkill + etalkkill) * (1 - MIX_PRIM_RESIST)
     kdecay_drug_effect <- exp(lkdecay_drug_effect)
 
     # Figure 2 Eq. 7 (sensitive) and Eq. 8 (resistant, kkill = 0).
-    d/dt(tumor_size) <- p * tumor_size - kkill * exp(-kdecay_drug_effect * t) * tumor_size
+    d/dt(tumor_size) <- kgrow * tumor_size - kkill * exp(-kdecay_drug_effect * t) * tumor_size
     tumor_size(0) <- TUM_SLD
 
     # Control stream W = SQRT(THETA(4)**2 * IPRED**2 + THETA(5)**2): combined2.

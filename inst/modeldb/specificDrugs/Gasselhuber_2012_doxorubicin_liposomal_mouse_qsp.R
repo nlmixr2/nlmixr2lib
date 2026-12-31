@@ -69,7 +69,8 @@ Gasselhuber_2012_doxorubicin_liposomal_mouse_qsp <- function() {
     "theat_on",
     "flag_thermosensitive_liposome",
     "k_tissue_central",
-    "k_central_tissue"
+    "k_central_tissue",
+    "kflow_tumor_plasma"
   )
   units <- list(
     time = "h",
@@ -144,7 +145,7 @@ Gasselhuber_2012_doxorubicin_liposomal_mouse_qsp <- function() {
     label("Permeability-surface-area product for free DOX (1/h)") # Table 1 PSDOX = 4.9e-3 s^-1 * 3600 = 17.64 1/h
     ps_liposome <- fixed(0.2448)
     label("Permeability-surface-area product for liposomes (1/h)") # Supporting-Information table PLS = 6.8e-5 s^-1 * 3600 = 0.2448 1/h (main-text Table 1 prints 4e-6 s^-1; the SI 'complete list' value is used, see vignette)
-    fpv_t <- fixed(970.4)
+    kflow_tumor_plasma <- fixed(970.4)
     label("Tumor plasma flow per tumor plasma volume Fpv (1/h)") # Fpv = w0/BV = (108 mL/100 mL/min)/0.06678 = 16.17 1/min * 60 = 970.4 1/h
     k_central_tissue <- fixed(33.84)
     label("Transfer rate constant systemic plasma to lumped tissue (1/h)") # SI table kp = 9.4e-3 s^-1 * 3600 = 33.84 1/h
@@ -228,7 +229,7 @@ Gasselhuber_2012_doxorubicin_liposomal_mouse_qsp <- function() {
     # exchange with systemic plasma, release from liposomes in tumor plasma.
     d/dt(tumor_plasma) <-
       -(1 / frac_vpt) * ps_dox * (tumor_plasma - tumor_ees) -
-      fpv_t * tumor_plasma + fpv_t * central + lipo_central * rrel_tumor
+      kflow_tumor_plasma * tumor_plasma + kflow_tumor_plasma * central + lipo_central * rrel_tumor
     # Tumor EES (Eq 5): transvascular diffusion in, cellular uptake out,
     # release from liposomes in the EES.
     d/dt(tumor_ees) <-
@@ -239,7 +240,7 @@ Gasselhuber_2012_doxorubicin_liposomal_mouse_qsp <- function() {
     # Systemic plasma (Eq 9): perfusion exchange with tumor plasma,
     # clearance, exchange with lumped tissue, release at body temperature.
     d/dt(central) <-
-      (v_tumor_plasma / v_plasma) * fpv_t * (tumor_plasma - central) -
+      (v_tumor_plasma / v_plasma) * kflow_tumor_plasma * (tumor_plasma - central) -
       ke_cl * central - k_central_tissue * central + k_tissue_central * tissue + lipo_central * rrel_sys
     # Lumped body tissue (Eq 10).
     d/dt(tissue) <- k_central_tissue * central - k_tissue_central * tissue

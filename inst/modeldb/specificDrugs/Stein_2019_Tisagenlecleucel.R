@@ -23,7 +23,7 @@ Stein_2019_Tisagenlecleucel <- function() {
     # equals the base model and exposes no covariate columns.
   )
 
-  paper_specific_parameters <- c("lfb", "ltmax_expansion")
+  paper_specific_parameters <- c("ltmax_expansion")
 
   population <- list(
     n_subjects = 90,
@@ -50,7 +50,7 @@ Stein_2019_Tisagenlecleucel <- function() {
     ltmax_expansion  <- log(9.3);    label("Time to maximal expansion (day)")                                # Stein 2019 Table 1
     lcmax  <- log(24000);  label("Maximum transgene-copy level after expansion (copies/ug)")        # Stein 2019 Table 1
     lalpha <- log(0.16);   label("Rapid contraction rate constant (1/day)")                        # Stein 2019 Table 1
-    lfb    <- log(0.0079); label("Fraction of transgene copies surviving from peak into slow decline (unitless)")  # Stein 2019 Table 1
+    lf_peak_persistent    <- log(0.0079); label("Fraction of transgene copies surviving from peak into slow decline (unitless)")  # Stein 2019 Table 1
     lbeta  <- log(0.0032); label("Slow terminal decline rate constant (1/day)")                     # Stein 2019 Table 1
 
     # Inter-individual variability. Stein 2019 Table 1 reports the random-effect
@@ -60,7 +60,7 @@ Stein_2019_Tisagenlecleucel <- function() {
     etaltmax_expansion  ~ 0.38   # Stein 2019 Table 1 (Random effect Tmax)
     etalcmax  ~ 0.65   # Stein 2019 Table 1 (Random effect Cmax)
     etalalpha ~ 0.91   # Stein 2019 Table 1 (Random effect alpha)
-    etalfb    ~ 0.8    # Stein 2019 Table 1 (Random effect FB)
+    etalf_peak_persistent    ~ 0.8    # Stein 2019 Table 1 (Random effect FB)
     etalbeta  ~ 0.86   # Stein 2019 Table 1 (Random effect beta)
 
     # Residual error. Stein 2019 used a "constant error model in log-scale"
@@ -74,7 +74,7 @@ Stein_2019_Tisagenlecleucel <- function() {
     tmax_expansion  <- exp(ltmax_expansion  + etaltmax_expansion)
     cmax  <- exp(lcmax  + etalcmax)
     alpha <- exp(lalpha + etalalpha)
-    FB    <- exp(lfb    + etalfb)
+    FB    <- exp(lf_peak_persistent    + etalf_peak_persistent)
     beta  <- exp(lbeta  + etalbeta)
 
     # Derived rate constants (Stein 2019 Figure 2 Definitions)

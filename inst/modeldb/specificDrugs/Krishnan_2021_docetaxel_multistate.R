@@ -49,7 +49,8 @@ Krishnan_2021_docetaxel_multistate <- function() {
     "lshape_s_stable_s_progression",
     "lk_s_response_s_progression",
     "cov_sld_relative_change_previous_k_s_response_s_progression",
-    "cov_rcfb_sld_k_s_stable_s_response"
+    "cov_rcfb_sld_k_s_stable_s_response",
+    "prob_mix_second_line_ref"
   )
 
   units <- list(
@@ -265,7 +266,7 @@ Krishnan_2021_docetaxel_multistate <- function() {
     label("Log hazard progression -> second line in the no-second-line subpopulation (1/week)") # Table 3: lambda45_POP2 = 0.001, fixed parameter; Supplementary S3 THETA(6) MTT34_POP2 = 1000 FIX
     lk_s_progression_s_death <- log(0.050)
     label("Log hazard progression -> death lambda35 at T_PROGRESSION = 0, shared by second line -> death (1/week)") # Table 3: lambda35 = 0.050 /week (RSE 23%); lambda45 = lambda35 (Results); read as the hazard at TTP = 0, see the T_PROGRESSION notes
-    p_mix_second_line <- 0.445
+    prob_mix_second_line_ref <- 0.445
     label("Probability of the second-line subpopulation at age 54 years (fraction)") # Table 3: PPOP1 = 0.445 (RSE 11%)
 
     cov_rcfb_sld_k_s_stable_s_response <- -6.42
@@ -326,7 +327,7 @@ Krishnan_2021_docetaxel_multistate <- function() {
     k_s_response_s_death <- k_s_stable_s_death
 
     # Probability of the second-line subpopulation (Supplementary S3 $MIX).
-    lgt_mix <- log(p_mix_second_line / (1 - p_mix_second_line)) +
+    lgt_mix <- log(prob_mix_second_line_ref / (1 - prob_mix_second_line_ref)) +
       cov_age_mix_second_line * (AGE - 54)
     prob_mix_second_line <- expit(lgt_mix)
 

@@ -83,7 +83,7 @@ Chen_2017_atenolol_rat <- function() {
     label("Arterial-venous inter-compartmental clearance QAV (mL/min)") # Table 1 QAV = 15.4 (RSE 9.2%)
 
     # ---- Blood-brain barrier transport (Table 1; Eqs. 7-9) ----
-    lclin <- log(0.017)
+    lcl_influx_brain <- log(0.017)
     label("Influx clearance into brain CLin, per gram brain (mL/min/g)") # Table 1 CLin = 17.0 uL/min/gbrain = 0.017 mL/min/g (RSE 48.8%)
     lkpuu_ecf <- log(0.040)
     label("Unbound brain-ECF-to-plasma partition Kp,uu,brain, CLout = CLin/Kp,uu,brain (unitless)") # Table 1 Kp,uu,brain = 0.040 (RSE 11.3%)
@@ -106,7 +106,7 @@ Chen_2017_atenolol_rat <- function() {
     # Eq. 6; reported as CV%, so omega^2 = log(1 + CV^2) for a log-normal) ----
     etalcl ~ log(1 + 0.075^2) # Table 1 IIV CL = 7.5% (RSE 16.9%)
     etalvc ~ log(1 + 0.303^2) # Table 1 IIV V1 = 30.3% (RSE 28.4%)
-    etalclin ~ log(1 + 1.342^2) # Table 1 IIV CLin = 134.2% (RSE 27.5%)
+    etalcl_influx_brain ~ log(1 + 1.342^2) # Table 1 IIV CLin = 134.2% (RSE 27.5%)
     etalkpuu_ecf ~ log(1 + 0.355^2) # Table 1 IIV Kp,uu,brain = 35.5% (RSE 18.0%)
     etalrr_md_blood ~ log(1 + 0.122^2) # Table 1 IIV RECblood = 12.2% (RSE 24.8%)
     etalrr_md_brain ~ log(1 + 0.279^2) # Table 1 IIV RECbrain = 27.9% (RSE 17.2%)
@@ -132,9 +132,9 @@ Chen_2017_atenolol_rat <- function() {
     vp <- exp(lvp)
     qav <- exp(lq_arterial_venous)
     v_brain_unbound <- exp(lv_brain_unbound)
-    clin <- exp(lclin + etalclin) # mL/min/g brain
+    cl_influx_brain <- exp(lcl_influx_brain + etalcl_influx_brain) # mL/min/g brain
     kpuu <- exp(lkpuu_ecf + etalkpuu_ecf)
-    clout <- clin / kpuu # mL/min/g brain (Eq. 8)
+    clout <- cl_influx_brain / kpuu # mL/min/g brain (Eq. 8)
     rr_md_blood <- exp(lrr_md_blood + etalrr_md_blood)
     rr_md_brain <- exp(lrr_md_brain + etalrr_md_brain)
 
@@ -143,7 +143,7 @@ Chen_2017_atenolol_rat <- function() {
     vv <- vc / 2
 
     # Whole-brain BBB clearances (per-gram-brain value x brain weight)
-    clin_abs <- clin * w_brain # mL/min
+    clin_abs <- cl_influx_brain * w_brain # mL/min
     clout_abs <- clout * w_brain # mL/min
 
     # Unbound concentrations. The arterial and venous compartments carry unbound

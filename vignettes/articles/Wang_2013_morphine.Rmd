@@ -58,7 +58,7 @@ blocks.
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `lkdec`              | `log(0.594)` (KDEC, unitless) | `Output_real_ModelI_Morphine.lst` THETA TH 1 |
+| `lpow_wt_cl_decrease`              | `log(0.594)` (KDEC, unitless) | `Output_real_ModelI_Morphine.lst` THETA TH 1 |
 | `lpow_wt_cl_min`              | `log(0.872)` (KMAX - KDEC, unitless) | `Output_real_ModelI_Morphine.lst` THETA TH 2 |
 | `lwt50_pow_wt_cl`              | `log(4.01)` (KHAL, kg) | `Output_real_ModelI_Morphine.lst` THETA TH 3 |
 | `lgamma`             | `log(4.62)` (GAMMA, unitless) | `Output_real_ModelI_Morphine.lst` THETA TH 4 |

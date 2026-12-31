@@ -76,7 +76,7 @@ Daryaee_2016_PT119 <- function() {
     # 1 h drug exposure (log-phase culture diluted 100-fold; Methods
     # 'Post-antibiotic effect'). The model has no carrying capacity (eqn S14
     # is a pure exponential), so simulate only over the PAE window.
-    linoc <- fixed(log(1e6))
+    linoculum <- fixed(log(1e6))
     label("Log starting bacterial count N0; design input (CFU/mL)")
 
     # Initial enzyme-substrate complex fraction [ES]0 (eqn S14). Default is the
@@ -131,7 +131,7 @@ Daryaee_2016_PT119 <- function() {
     # ---- Initial conditions ----------------------------------------------
     # es starts at [ES]0 (default = uninhibited 1/beta); bact at the design N0.
     es(0) <- rbase_enzyme_substrate_complex
-    bact(0) <- exp(linoc)
+    bact(0) <- exp(linoculum)
 
     # ---- Output ----------------------------------------------------------
     # Deterministic model; log10 viable count is the reported readout

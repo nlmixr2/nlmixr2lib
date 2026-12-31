@@ -145,7 +145,7 @@ Deng_2025_mpxv_iv_macaque_qsp <- function() {
     label("Cell-free monocyte infection rate constant beta, IV T409F (mL/copies/day)") # Table 2, 10^6 TCID50 IV T409F: beta = 5.12 [3.22-7.02] x 10^-6
     lkdeath_infected <- log(0.41)
     label("Death rate of productively infected monocytes delta, IV T409F (1/day)") # Table 2, 10^6 TCID50 IV T409F: delta = 0.41 [0.14-0.73] day^-1
-    lp <- log(1280)
+    lprod_virus <- log(1280)
     label("Viral production rate per productively infected monocyte p, IV T409F (copies/cell/day)") # Table 2, 10^6 TCID50 IV T409F: p = 1280 [774-1783]
     lslope_inhibition_ifn <- log(0.96)
     label("Quasi-steady-state IFN infectivity-inhibition constant gamma, IV T409F (mL/cell)") # Table 2, 10^6 TCID50 IV T409F: gamma = 0.96 [0.39-1.57]
@@ -183,7 +183,7 @@ Deng_2025_mpxv_iv_macaque_qsp <- function() {
     c0 <- exp(lc0)
     kinfect <- exp(lkinfect)
     kdeath_infected <- exp(lkdeath_infected)
-    p <- exp(lp)
+    prod_virus <- exp(lprod_virus)
     slope_inhibition_ifn <- exp(lslope_inhibition_ifn)
     tdelay_adapt <- exp(ltdelay_adapt)
     c_max <- exp(lc_max)
@@ -201,8 +201,8 @@ Deng_2025_mpxv_iv_macaque_qsp <- function() {
     d/dt(target) <- kprod_target - kdeath_target * target - inf_flux
     d/dt(eclipse) <- inf_flux - ktr_eclipse * eclipse
     d/dt(infected) <- ktr_eclipse * eclipse - kdeath_infected * infected
-    d/dt(virus) <- (1 - eps_eff) * p * infected - c_t * virus
-    d/dt(virus_ni) <- eps_eff * p * infected - c_t * virus_ni
+    d/dt(virus) <- (1 - eps_eff) * prod_virus * infected - c_t * virus
+    d/dt(virus_ni) <- eps_eff * prod_virus * infected - c_t * virus_ni
 
     # 5. Initial conditions (Materials and methods 'Parameter identification')
     target(0) <- T0

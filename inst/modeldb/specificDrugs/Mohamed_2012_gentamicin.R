@@ -56,12 +56,14 @@ Mohamed_2012_gentamicin <- function() {
     )
   )
 
+  paper_specific_parameters <- c("bact_total_breakpoint")
+
   ini({
     # --- Bacterial population dynamics (Table 1) -----------------------------
     kgrow <- 2.00          ; label("Rate constant of bacterial growth (1/h)")                              # Table 1: k_growth = 2.00 (95% CI 1.89-2.27)
     kdeath  <- fixed(0.179)  ; label("Rate constant of natural bacterial death (1/h)")               # Table 1: k_death = 0.179 (fix; from Nielsen 2007 / ref 36)
-    bpr      <- 2.09e6        ; label("Breakpoint total bacteria for k_SR > 0 (CFU/mL)")                     # Table 1: BP = 2.09e6 (95% CI 1.01e6-3.32e6)
-    bmax    <- 8.26e8        ; label("Stationary-phase total bacterial count B_max (CFU/mL)")               # Table 1: B_max = 8.26e8 (95% CI 6.18e8-11.10e8)
+    bact_total_breakpoint      <- 2.09e6        ; label("Breakpoint total bacteria for k_SR > 0 (CFU/mL)")                     # Table 1: BP = 2.09e6 (95% CI 1.01e6-3.32e6)
+    popmax    <- 8.26e8        ; label("Stationary-phase total bacterial count B_max (CFU/mL)")               # Table 1: B_max = 8.26e8 (95% CI 6.18e8-11.10e8)
 
     # --- Gentamicin Emax model on the susceptible compartment (Table 1) ------
     emax_kill_unadapted   <- 51.0          ; label("Maximum gentamicin kill rate constant at zero adaptive resistance (1/h)") # Table 1: E_max(0) = 51.0 (95% CI 44.6-61.6)
@@ -73,7 +75,7 @@ Mohamed_2012_gentamicin <- function() {
     k_resistance_off    <- fixed(0.0139) ; label("Rate constant for return to susceptibility; ~50 h half-life (1/h)") # Table 1: k_off = 0.0139 (fix; ln(2)/0.0139 ~= 49.9 h)
 
     # --- Initial bacterial inoculum (typical value used in the paper's predictions) ---
-    inoc      <- 4.83e5        ; label("Initial susceptible-bacteria inoculum S(0) (CFU/mL)")                 # Methods: avg of all experimental start inocula 4.83e5; predictions used this value
+    inoculum      <- 4.83e5        ; label("Initial susceptible-bacteria inoculum S(0) (CFU/mL)")                 # Methods: avg of all experimental start inocula 4.83e5; predictions used this value
 
     # --- In-vitro flask gentamicin elimination (input, not estimated) --------
     # The paper used three values depending on experimental setting:
@@ -108,8 +110,8 @@ Mohamed_2012_gentamicin <- function() {
     #    else 0. beta is derived from the steady-state identity
     #    B_max = (k_growth - k_death) / beta.
     bact_total <- bact_growing + bact_resting
-    beta <- (kgrow - kdeath) / bmax
-    ksr  <- beta * bact_total * (bact_total > bpr)
+    beta <- (kgrow - kdeath) / popmax
+    ksr  <- beta * bact_total * (bact_total > bact_total_breakpoint)
 
     # 4. Bacterial population ODEs (Eqs 1 + 5: drug acts only on S; no
     #    transfer R -> S, paper fixed k_RS = 0).
@@ -132,7 +134,7 @@ Mohamed_2012_gentamicin <- function() {
     # 7. Initial conditions: all bacteria start in the susceptible/growing
     #    compartment at the typical inoculum; adaptive resistance starts
     #    in the off state (paper Methods: ar_off(0) = 1, ar_on(0) = 0).
-    bact_growing(0) <- inoc
+    bact_growing(0) <- inoculum
     bact_resting(0) <- 0
     ar_off(0)       <- 1
     ar_on(0)        <- 0

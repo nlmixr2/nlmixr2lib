@@ -57,5 +57,9 @@ former_names:
   now: slope_inhibition_ibrutinib
   models: 3
   step: short-names
+- name: ks
+  now: slope_inhibition_phagocytosis_cycling
+  models: 1
+  step: short-stems
 gloss: canonical inhibition per unit of the inhibitor
 section: Paper-named mechanistic parameters

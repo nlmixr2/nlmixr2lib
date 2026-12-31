@@ -75,7 +75,7 @@ control stream of the final PK model, published as supporting information.
 | `etalcl` | `~ 0.0298` | S1 Code `$OMEGA` IIV_CL = 0.0298; Table 2 reports the back-transform 17.4 %CV |
 | `etalvc` | `~ 0.0271` | S1 Code `$OMEGA` IIV_V2 = 0.0271; Table 2 reports the back-transform 16.6 %CV |
 | `expSd` | `sqrt(0.122)` | Table 2: sigma = 0.122 (95% CI 0.087-0.188); S1 Code `$SIGMA 0.122` (a variance) |
-| `mic` | `fixed(6.427)` ug/mL | Table 1 footnote: "T>IC90, Time above IC90 in plasma (6.427 ug/mL...)"; Methods: IC90,plasma = 24.7 uM; derivation in S1 Text |
+| `ic90_amastigote` | `fixed(6.427)` ug/mL | Table 1 footnote: "T>IC90, Time above IC90 in plasma (6.427 ug/mL...)"; Methods: IC90,plasma = 24.7 uM; derivation in S1 Text |
 | `logite0_cure_auc` | `-2.170` | Table 4, AUCinf column: Intercept (SE 0.566) |
 | `cov_auc_cure` | `0.0033` | Table 4, AUCinf column: LogOdds (SE 0.0006) |
 | `logite0_cure_tmic` | `-1.859` | Table 4, T>IC90 column: Intercept (SE 0.521) |

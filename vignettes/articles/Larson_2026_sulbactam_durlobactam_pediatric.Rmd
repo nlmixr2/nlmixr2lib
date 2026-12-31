@@ -164,7 +164,7 @@ str(readModelDb("Larson_2026_sulbactam_durlobactam_pediatric_allometry")()$popul
 | Reference weight | 75 kg | Poster P-444 panels, `[WTKG/75]` |
 | Sulbactam outer `[WTKG/75]^1.03` (model 2) | not encoded | Poster P-444 Allometry + CL~CR~ sulbactam panel; see *Errata* |
 | Infection-type shifts (model 1) | see model file | Printed as `Theta(...)` only; values from Cammarata 2024 Table 1 |
-| `lrelf`, `lrelf_sbt` | log(0.372), log(0.533) | Not in the poster's equations; Cammarata 2024 Table S6 |
+| `lratio_elf_plasma`, `lratio_elf_plasma_sbt` | log(0.372), log(0.533) | Not in the poster's equations; Cammarata 2024 Table S6 |
 | All IIV and residual-error terms | see model file | Not in the poster; Cammarata 2024 Tables 1 and S6 |
 | Infection type = bacteremia, region = non-East-Asian in the simulations | n/a | Poster P-444 Figure 1 notes |
 | CL~CR~ units mL/min/1.73 m^2 | n/a | Poster P-444 Figure 1 notes ("CL CR represents GFR normalized to BSA") |
@@ -251,7 +251,7 @@ not_printed <- c("cov_habp_vabp_vc", "cov_cuti_vc", "cov_bacteremia_vc",
                  "cov_bacteremia_cl_sbt", "cov_ap_cl_sbt",
                  "cov_habp_vc_sbt", "cov_vabp_vc_sbt", "cov_cuti_vc_sbt",
                  "cov_bacteremia_vc_sbt", "cov_ap_vc_sbt",
-                 "lrelf", "lrelf_sbt")
+                 "lratio_elf_plasma", "lratio_elf_plasma_sbt")
 stopifnot(
   setequal(setdiff(names(b), names(poster_allo)),
            c(not_printed, grep("Sd", names(b), value = TRUE))),

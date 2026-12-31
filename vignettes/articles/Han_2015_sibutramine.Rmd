@@ -359,7 +359,7 @@ PK-simulation accuracy and the Dose/CL algebra (no discrepancy > 5%).
   coefficient (`P_fem,i = P_fem + eta_i`). Table 2 reports the BSV column as
   CV%, which is converted in `ini()` as:
   - Exponential BSV: `omega^2 = log(1 + (CV/100)^2)`.
-  - Additive BSV on `p_fem`: NONMEM convention `CV% = 100 * sigma / theta`,
+  - Additive BSV on `imax_placebo_female`: NONMEM convention `CV% = 100 * sigma / theta`,
     giving `sigma = (CV/100) * theta = 0.0435 * 0.0327 = 1.42e-3` and
     `omega^2 = sigma^2 = 2.02e-6`. The resulting per-subject SD of the
     placebo-response coefficient (~0.14 percentage points of body-weight

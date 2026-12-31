@@ -125,7 +125,7 @@ Ghosh_2021_covid19_patientA_qsp <- function() {
     # ------------------------------------------------------------------
     lkinfect <- log(1.7505e-6)
     label("Infection rate of healthy cells by free virus beta (mL/(copies*day))") # Model Validation Using Real Data: Patient A beta = 1.7505e-6 mL/(RNA copies*day)
-    lk1 <- log(379)
+    lprod_virus <- log(379)
     label("Viral production rate from infected cells k1 (1/day)") # Model Validation Using Real Data: Patient A k1 = 379 day^-1 (Table 1 unit day^-1)
     lk_neutralization_cytokine <- log(0.2805)
     label("Viral neutralization rate by cytokines p2 (mL/(cells*day))") # Model Validation Using Real Data: Patient A p2 = 0.2805 mL/(cells*day)
@@ -148,7 +148,7 @@ Ghosh_2021_covid19_patientA_qsp <- function() {
     label("Rate of antibody neutralization by virus p4; assumed (mL/(copies*day))") # Table 1: p4 = 3e-7 mL (RNA copies)^-1 day^-1 (assumed)
     lkkill_nkcell <- fixed(log(5.74e-4))
     label("Rate of infected-cell killing by NK cells p5 (mL/(cells*day))") # Table 1: p5 = 5.74e-4 mL cells^-1 day^-1 [37]
-    lk2 <- fixed(log(5))
+    lkprod_cytokine <- fixed(log(5))
     label("Cytokine production rate by infected cells k2; assumed (1/day)") # Table 1 range (0-10) day^-1 (assumed); Model Validation Using Real Data: k2 = 5
     lkprod_nkcell <- fixed(log(0.52))
     label("Activation rate of NK cells by cytokines r (1/day)") # Table 1: r = 0.52 day^-1 [37]
@@ -207,7 +207,7 @@ Ghosh_2021_covid19_patientA_qsp <- function() {
   model({
     # Back-transform log-scale positive rate constants
     kinfect <- exp(lkinfect)
-    k1 <- exp(lk1)
+    prod_virus <- exp(lprod_virus)
     k_neutralization_cytokine <- exp(lk_neutralization_cytokine)
     k_neutralization_antibody <- exp(lk_neutralization_antibody)
     kel_virus <- exp(lkel_virus)
@@ -217,7 +217,7 @@ Ghosh_2021_covid19_patientA_qsp <- function() {
     kkill_tcell <- exp(lkkill_tcell)
     kdeg_antibody_virus <- exp(lkdeg_antibody_virus)
     kkill_nkcell <- exp(lkkill_nkcell)
-    k2 <- exp(lk2)
+    kprod_cytokine <- exp(lkprod_cytokine)
     kprod_nkcell <- exp(lkprod_nkcell)
     kgrow_tcell <- exp(lkgrow_tcell)
     kgrow_bcell <- exp(lkgrow_bcell)
@@ -248,9 +248,9 @@ Ghosh_2021_covid19_patientA_qsp <- function() {
     d/dt(target) <- kprod_target - (1 - efficacy_infection) * kinfect * target * virus - kdeath_target * target
     d/dt(infected) <- (1 - efficacy_infection) * kinfect * target * virus -
       kkill_tcell * tcell * infected - kkill_nkcell * nkcell * infected - kdeath_infected * infected
-    d/dt(virus) <- (1 - efficacy_production) * k1 * infected -
+    d/dt(virus) <- (1 - efficacy_production) * prod_virus * infected -
       k_neutralization_cytokine * cytokine * virus - k_neutralization_antibody * antibody * virus - kel_virus * virus
-    d/dt(cytokine) <- k2 * infected / (1 + slope_inhibition_virus * virus) - kdeg_cytokine * cytokine
+    d/dt(cytokine) <- kprod_cytokine * infected / (1 + slope_inhibition_virus * virus) - kdeg_cytokine * cytokine
     d/dt(nkcell) <- kprod_nkcell * cytokine - kdeath_nkcell * nkcell
     d/dt(tcell) <- kgrow_tcell * cytokine * tcell - kdeath_tcell * tcell
     d/dt(bcell) <- kgrow_bcell * tcell * bcell - kdeath_bcell * bcell
@@ -258,7 +258,7 @@ Ghosh_2021_covid19_patientA_qsp <- function() {
       kdeg_antibody_virus * antibody * virus - kdeg_antibody * antibody
 
     # Derived reproduction numbers (Eq. 2 and Eq. 7) and log10 viral load
-    R0 <- kprod_target * kinfect * k1 / (kdeath_target * kdeath_infected * kel_virus)
+    R0 <- kprod_target * kinfect * prod_virus / (kdeath_target * kdeath_infected * kel_virus)
     Rc <- (1 - efficacy_infection) * (1 - efficacy_production) * R0
     log10_viral_load <- log10(max(virus, 1e-12))
   })

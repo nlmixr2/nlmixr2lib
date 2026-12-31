@@ -218,7 +218,7 @@ Bosch_2024_cotadutide_qsp <- function() {
     # concentrations in mmol/L.
     # =====================================================================
     lclglc   <- fixed(log(1.72))   ; label("Insulin-independent glucose clearance CLglc T2DM; from Bosch 2022 Table S1 (L/h)")           # Bosch 2024 supplement Table S1; THETA(1)
-    lclgi    <- fixed(log(0.0256)) ; label("Insulin-dependent glucose clearance CLglci T2DM; from Bosch 2022 Table S1 ((L/h)/(pmol/L))") # Bosch 2024 supplement Table S1; THETA(2)
+    lcl_glucose_insulin_dependent    <- fixed(log(0.0256)) ; label("Insulin-dependent glucose clearance CLglci T2DM; from Bosch 2022 Table S1 ((L/h)/(pmol/L))") # Bosch 2024 supplement Table S1; THETA(2)
     lq_glucose    <- fixed(log(26.5))   ; label("Glucose inter-compartmental clearance Qglc; from Bosch 2022 Table S1 (L/h)")                  # Bosch 2024 supplement Table S1; THETA(3)
     lvcglc   <- fixed(log(9.33))   ; label("Glucose central volume VCglc; from Bosch 2022 Table S1 (L)")                                  # Bosch 2024 supplement Table S1; THETA(4)
     lvpglc   <- fixed(log(8.56))   ; label("Glucose peripheral volume VPglc; from Bosch 2022 Table S1 (L)")                               # Bosch 2024 supplement Table S1; THETA(5)
@@ -385,7 +385,7 @@ Bosch_2024_cotadutide_qsp <- function() {
     kel <- cl / vc
 
     clglc  <- exp(lclglc)
-    clgi   <- exp(lclgi)
+    cl_glucose_insulin_dependent   <- exp(lcl_glucose_insulin_dependent)
     q_glucose   <- exp(lq_glucose)
     vcglc  <- exp(lvcglc)
     vpglc  <- exp(lvpglc)
@@ -543,7 +543,7 @@ Bosch_2024_cotadutide_qsp <- function() {
     #     steady-state ODE balance reproduces baseline at t = 0 with no
     #     cotadutide on board.
     # ---------------------------------------------------------------------
-    kinglc <- bslglc * (clglc + clgi * bslins)
+    kinglc <- bslglc * (clglc + cl_glucose_insulin_dependent * bslins)
     kinins <- bslins * clins / (1 + stglc0 * bslglc^glcins_s)
     kinglp <- vmax_glp1 * (bslglp * vcglp) / (km_glp1 + bslglp)
     kinglg <- bslglg * clglg
@@ -580,7 +580,7 @@ Bosch_2024_cotadutide_qsp <- function() {
     d/dt(glucose_tr3)    <-  kelglc * (glucose_tr2 - glucose_tr3)
 
     d/dt(glucose)     <-  kaglc * glucose_buffer + kinglc * glgEFFglc * LSCeff -
-                          k27 * glucose - clglc * Cglc - clgi * insulin_eff * Cglc +
+                          k27 * glucose - clglc * Cglc - cl_glucose_insulin_dependent * insulin_eff * Cglc +
                           k72 * glucose_per
     d/dt(glucose_per) <-  k27 * glucose - k72 * glucose_per
 

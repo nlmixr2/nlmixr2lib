@@ -9,7 +9,14 @@ Jeon_2025_efineptakin_alfa <- function() {
   )
   dosing <- "abs_site"
 
-  paper_specific_parameters <- c("lc_il7r_t", "lk_recycling_fcrn", "lkup", "lvabs_im", "lvabs_sc", "c_fcrn_t")
+  paper_specific_parameters <- c(
+    "lc_il7r_t",
+    "lk_recycling_fcrn",
+    "lvabs_im",
+    "lvabs_sc",
+    "c_fcrn_t",
+    "f_recycling_central"
+  )
 
   compartmentData <- list(
     abs_site = list(
@@ -103,7 +110,7 @@ Jeon_2025_efineptakin_alfa <- function() {
     # Jeon 2025 Methods 2.1 and Table S1. Binding rate constants were measured by
     # Genexine by biolayer interferometry.
     c_fcrn_t <- fixed(91950000); label("Total endosomal FcRn concentration (pmol/L)") # Text S1 $PK 'FcRn = 91950000'; Table S1 FcRn = 91,950,000 pmol/L (Barber 2023)
-    fr_recycle <- fixed(0.715); label("Fraction of the FcRn-bound drug recycled to central; the rest returns to the injection site (unitless)") # Text S1 $PK 'FR = 0.715'; Table S1 FR = 0.715 (Zhao 2013, Garg 2007)
+    f_recycling_central <- fixed(0.715); label("Fraction of the FcRn-bound drug recycled to central; the rest returns to the injection site (unitless)") # Text S1 $PK 'FR = 0.715'; Table S1 FR = 0.715 (Zhao 2013, Garg 2007)
     koff_fcrn <- fixed(12.132); label("Drug-FcRn dissociation rate constant (1/h)") # Text S1 $PK 'KOFF1 = 12.132'
     kon_fcrn <- fixed(0.0004068); label("Drug-FcRn association rate constant (L/pmol/h)") # Text S1 $PK 'KON1 = 4.068/10000'
     koff_il7r <- fixed(59.76); label("Drug-IL-7R dissociation rate constant (1/h)") # Text S1 $PK 'KOFF2 = 59.76'
@@ -160,8 +167,8 @@ Jeon_2025_efineptakin_alfa <- function() {
     c_cpx <- c_il7r_t * Cc_unbound / (kss_il7r + Cc_unbound)
 
     # Text S1 $DES: A(1) injection site, A(2) central, A(3) FcRn-recycling endosome
-    d/dt(abs_site) <- -kup * abs_site + k_recycling_fcrn * a_cpx * vendosome * (1 - fr_recycle) - k12 * abs_site + k21 * Cc_unbound * vc
-    d/dt(central) <- k12 * abs_site - k21 * Cc_unbound * vc + k_recycling_fcrn * a_cpx * vendosome * fr_recycle - kel * Cc_unbound * vc - kint * c_cpx * vc
+    d/dt(abs_site) <- -kup * abs_site + k_recycling_fcrn * a_cpx * vendosome * (1 - f_recycling_central) - k12 * abs_site + k21 * Cc_unbound * vc
+    d/dt(central) <- k12 * abs_site - k21 * Cc_unbound * vc + k_recycling_fcrn * a_cpx * vendosome * f_recycling_central - kel * Cc_unbound * vc - kint * c_cpx * vc
     d/dt(endosome) <- kup * abs_site - k_recycling_fcrn * a_cpx * vendosome
 
     f(abs_site) <- n_il7

@@ -4,7 +4,7 @@ type: paper-named-param
 role: Mean number of payload molecules per antibody in the administered ADC drug product
   (unitless). Scales the conjugated-payload amount at dosing, or the payload released
   per unit of ADC eliminated. In a time-varying DAR model it is the value the ratio
-  resets to at each dose (see [[kdar]]). Carried on the linear scale; usually `fixed()`
+  resets to at each dose (see [[kdecay_dar]]). Carried on the linear scale; usually `fixed()`
   because it is a measured product attribute rather than an estimate.
 source_aliases:
 - alias: DAR0

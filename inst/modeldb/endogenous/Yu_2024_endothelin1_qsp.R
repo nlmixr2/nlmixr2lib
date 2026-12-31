@@ -735,7 +735,7 @@ Yu_2024_endothelin1_qsp <- function() {
     "k_interstitium_high",
     "k_interstitium_low",
     "k_na_ratio_effect_on_aldo",
-    "kf_ic",
+    "coef_filtration_interstitial_intracellular",
     "ki_co",
     "ki_vp",
     "ki_inhibitor_et_a",
@@ -913,7 +913,9 @@ Yu_2024_endothelin1_qsp <- function() {
     "e_ece_biget",
     "viscosity_tubular_fluid",
     "coef_glomeruli_loss_tubular_fibrosis",
-    "coef_glomeruli_loss_glomerulosclerosis"
+    "coef_glomeruli_loss_glomerulosclerosis",
+    "pressure_renal_venous_fixed",
+    "sf_cardiac_output_venous_return"
   )
 
   ini({
@@ -941,18 +943,18 @@ Yu_2024_endothelin1_qsp <- function() {
     plasma_urea <- fixed(0); label("plasma urea (mmol/L)") # calcNomParams.R line 64: 0; 'mmol/L'
     equilibrium_serum_creatinine <- fixed(0.92); label("equilibrium serum creatinine (mg/dL)") # calcNomParams.R line 66: 0.92; 'mg/dl'
     creatinine_secretion_scale <- fixed(0.75); label("creatinine secretion scale (unitless)") # calcNomParams.R line 67: 0.75
-    p_venous <- fixed(4); label("P venous (mmHg)") # calcNomParams.R line 69: 4; 'mmHg'
+    pressure_renal_venous_fixed <- fixed(4); label("P venous (mmHg)") # calcNomParams.R line 69: 4; 'mmHg'
     r_venous <- fixed(3.4); label("R venous (mmHg)") # calcNomParams.R line 70: 3.4; 'mmHg'
     nom_right_atrial_pressure <- fixed(3); label("nom right atrial pressure (mmHg)") # calcNomParams.R line 71: 3; 'mmHg'
     nom_mean_filling_pressure <- fixed(7); label("nom mean filling pressure (mmHg)") # calcNomParams.R line 72: 7; 'mmHg'
     nom_venous_capacity <- fixed(5); label("nom venous capacity (not stated)") # calcNomParams.R line 73: derived, blood_volume_nom
     venous_compliance <- fixed(1.534); label("venous compliance (not stated)") # calcNomParams.R line 74: 1.534; 'Fit to Schmidlin and Molstrom RSE 25.1%'
-    vr_co_scale <- fixed(1); label("VR CO scale (unitless)") # calcNomParams.R line 75: 1; 'scale between venous return and cardiac output'
+    sf_cardiac_output_venous_return <- fixed(1); label("VR CO scale (unitless)") # calcNomParams.R line 75: 1; 'scale between venous return and cardiac output'
     venous_pressure_stiffness_scale <- fixed(0); label("venous pressure stiffness scale (unitless)") # calcNomParams.R line 76: 0; 'Fit to Schmidlin, unidentifiable so set to zero'
     plasma_protein_amount <- fixed(350); label("plasma protein amount (g)") # calcNomParams.R line 81: derived, plasma_protein_concentration_nom * blood_volume_nom * L_dL; 'g'
     isf_protein_amount <- fixed(412.8); label("ISF protein amount (not stated)") # calcNomParams.R line 83: derived, ISF_protein_concentration_nom * IF_nom * L_dL
     sodium_protein_filtration_rate_kf <- fixed(1000); label("Sodium protein filtration rate Kf (unitless)") # calcNomParams.R line 85: 1000
-    kf_ic <- fixed(-1); label("Kf IC (not stated)") # calcNomParams.R line 86: -1
+    coef_filtration_interstitial_intracellular <- fixed(-1); label("Kf IC (not stated)") # calcNomParams.R line 86: -1
     ifv_piecewise_pressure <- fixed(15); label("IFV piecewise pressure (not stated)") # calcNomParams.R line 90: 15; 'L  ISF volume at which ISF pressure starts to rise exponentially'
     isf_pressure0 <- fixed(-8.35); label("ISF pressure0 (mmHg)") # calcNomParams.R line 91: -8.35; 'mmHg    average pressure in ISF stable range'
     a_interstitium_low <- fixed(0.0654); label("A interstitium low (not stated)") # calcNomParams.R line 92: 0.0654
@@ -1636,7 +1638,7 @@ Yu_2024_endothelin1_qsp <- function() {
 
     rsna_HR_int <- 1 -rsna_hr_scale/2
     rsna_effect_on_HR <- rsna_HR_int + rsna_hr_scale/(1+exp((1 - rsna_delayed2)/rsna_hr_slope))
-    cardiac_output <- vr_co_scale*venous_return*rsna_effect_on_HR
+    cardiac_output <- sf_cardiac_output_venous_return*venous_return*rsna_effect_on_HR
 
     peripheral_resistance_total <- systemic_arterial_resistance + venous_resistance
 
@@ -1728,7 +1730,7 @@ Yu_2024_endothelin1_qsp <- function() {
     Protein_sodium_filtration_pressure_grad <- (mean_filling_pressure  - ISF_pressure - Blood_volume_osmotic_pressure + ISF_osmotic_pressure)
     blood_interstitium_flux <- sodium_protein_filtration_rate_kf*(Protein_sodium_filtration_pressure_grad)*0.001
 
-    interstitial_intracellular_flux <- kf_ic*(ISF_osmotic_pressure - IC_osmotic_pressure)
+    interstitial_intracellular_flux <- coef_filtration_interstitial_intracellular*(ISF_osmotic_pressure - IC_osmotic_pressure)
 
     # Renal Vasculature #####################################
 
@@ -1833,7 +1835,7 @@ Yu_2024_endothelin1_qsp <- function() {
     if (fix_ren_venous_pressure == 0 ) {
     renal_venous_pressure <- right_atrial_pressure
     } else {
-    renal_venous_pressure <- p_venous
+    renal_venous_pressure <- pressure_renal_venous_fixed
     }
     renal_blood_flow_L_min <- ((mean_arterial_pressure_MAP - renal_venous_pressure) / renal_vascular_resistance)
     renal_blood_flow_ml_hr <- renal_blood_flow_L_min * 1000 * 60

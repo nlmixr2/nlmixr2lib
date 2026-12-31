@@ -63,7 +63,7 @@ Wang_2024_patisiran_human_pbpk <- function() {
     )
   )
 
-  paper_specific_parameters <- c("creceptor_liver")
+  paper_specific_parameters <- c("creceptor_liver", "lperm_liver", "lperm_other", "lkuptake_lnp", "perm_spleen")
 
   ini({
     # ================================================================
@@ -72,9 +72,9 @@ Wang_2024_patisiran_human_pbpk <- function() {
     # The permeability x surface-area product is used directly on the mL/h
     # scale; see the rat model file for the sensitivity-analysis evidence.
     # ================================================================
-    lp_liver        <- log(5.7e-4)   ; label("Liver endothelial permeability (cm/s)")                        # Fig 7, "P to liver"
-    lp_other        <- log(3.6e-5)   ; label("'Other organs' endothelial permeability (cm/s)")               # Fig 7, "P to other"
-    lkin            <- log(10.8241)  ; label("Receptor-mediated LNP uptake rate (mL/mmol/h)")                # Fig 7, "Kin"
+    lperm_liver        <- log(5.7e-4)   ; label("Liver endothelial permeability (cm/s)")                        # Fig 7, "P to liver"
+    lperm_other        <- log(3.6e-5)   ; label("'Other organs' endothelial permeability (cm/s)")               # Fig 7, "P to other"
+    lkuptake_lnp            <- log(10.8241)  ; label("Receptor-mediated LNP uptake rate (mL/mmol/h)")                # Fig 7, "Kin"
 
     # ================================================================
     # Switched-off routes. Section 3.1.4: "the model structure was further
@@ -83,7 +83,7 @@ Wang_2024_patisiran_human_pbpk <- function() {
     # deleted so that the human file stays structurally comparable to its
     # rat and mouse siblings.
     # ================================================================
-    p_spleen        <- fixed(0)      ; label("Spleen endothelial permeability, route switched off (cm/s)")   # Section 3.1.4, "shutting off the LNP entry into the spleen"
+    perm_spleen        <- fixed(0)      ; label("Spleen endothelial permeability, route switched off (cm/s)")   # Section 3.1.4, "shutting off the LNP entry into the spleen"
     kel_other       <- fixed(0)      ; label("Lipid elimination rate in 'other organs', route switched off (1/h)") # Section 3.1.4, "the elimination route in the 'other' compartment"
 
     # Uptake-receptor anchor. Table 1 marks both receptor rows "not
@@ -121,13 +121,13 @@ Wang_2024_patisiran_human_pbpk <- function() {
     sa_other       <- 1805000  # Other organs' endothelium surface area (cm^2)  # Table 1
     hct            <- 0.4700   # Hematocrit (unitless)                          # Table 1
 
-    p_liver <- exp(lp_liver)
-    p_other <- exp(lp_other)
-    kin     <- exp(lkin)
+    perm_liver <- exp(lperm_liver)
+    perm_other <- exp(lperm_other)
+    kuptake_lnp     <- exp(lkuptake_lnp)
 
-    ps_liver  <- p_liver  * sa_liver
-    ps_spleen <- p_spleen * sa_spleen
-    ps_other  <- p_other  * sa_other
+    ps_liver  <- perm_liver  * sa_liver
+    ps_spleen <- perm_spleen * sa_spleen
+    ps_other  <- perm_other  * sa_other
 
     # ------------------------------------------------------------------
     # 2. Sub-space concentrations (mg/mL).
@@ -164,8 +164,8 @@ Wang_2024_patisiran_human_pbpk <- function() {
     d/dt(vp_liver_np)  <-  q_spleen * c_spleen_vas + q_hepart * c_arterial -
       q_liver * c_liver_vas - ps_liver * (c_liver_vas - c_liver_inter)
     d/dt(is_liver_np)  <-  ps_liver * (c_liver_vas - c_liver_inter) -
-      kin * c_liver_inter * creceptor_liver * v_liver_inter
-    d/dt(int_liver_np) <-  kin * c_liver_inter * creceptor_liver * v_liver_inter
+      kuptake_lnp * c_liver_inter * creceptor_liver * v_liver_inter
+    d/dt(int_liver_np) <-  kuptake_lnp * c_liver_inter * creceptor_liver * v_liver_inter
 
     d/dt(vp_spleen_np) <-  q_spleen * c_arterial - q_spleen * c_spleen_vas -
       ps_spleen * (c_spleen_vas - c_spleen_inter)

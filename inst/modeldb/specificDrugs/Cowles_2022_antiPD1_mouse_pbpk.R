@@ -38,7 +38,8 @@ Cowles_2022_antiPD1_mouse_pbpk <- function() {
     "k_clear_slow",
     "pd1_ss",
     "k_growth_pd1",
-    "pdl1_ss"
+    "pdl1_ss",
+    "permeability_vascular_antibody"
   )
 
   units <- list(
@@ -125,7 +126,7 @@ Cowles_2022_antiPD1_mouse_pbpk <- function() {
     r_cap     <- fixed(8);    label("Average tumor capillary radius R_cap (um)")                      # Sup Table 1: 8 um, range 5-15 um (ref 58)
     r_krogh   <- fixed(75);   label("Krogh cylinder tissue radius R_krogh (um)")                      # Sup Table 1: 75 um, range 20-150 um (ref 58)
     void_frac <- fixed(0.24); label("Tumor interstitial void fraction epsilon (unitless)")            # Sup Table 1: 0.24 (refs 33, 56)
-    p_perm    <- fixed(3e-9); label("Tumor capillary permeability P (m/s)")                           # Sup Table 1: 3 x 10^-9 m/s (ref 58)
+    permeability_vascular_antibody    <- fixed(3e-9); label("Tumor capillary permeability P (m/s)")                           # Sup Table 1: 3 x 10^-9 m/s (ref 58)
 
     # =========================================================================
     # Experimentally determined antibody PK, binding, and internalization
@@ -170,7 +171,7 @@ Cowles_2022_antiPD1_mouse_pbpk <- function() {
 
     # Krogh cylinder vascular permeability-surface rate constant (1/s):
     # S/V = 2 * R_cap / R_krogh^2; k_perm = P * (S/V) = 8.5333e-6 1/s
-    k_perm <- 2 * p_perm * r_cap_m / (r_krogh_m * r_krogh_m)
+    k_perm <- 2 * permeability_vascular_antibody * r_cap_m / (r_krogh_m * r_krogh_m)
 
     # Effective plasma clearance rate constant (1/s)
     k_clear <- frac_fast * k_clear_fast + (1 - frac_fast) * k_clear_slow

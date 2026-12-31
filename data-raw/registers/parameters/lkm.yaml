@@ -163,5 +163,9 @@ former_names:
   now: lkm_reabsorption
   models: 1
   step: short-names
+- name: lkm
+  now: lkm_absorption
+  models: 1
+  step: short-stems
 gloss: canonical log-transformed Michaelis-Menten constant
 section: Log-transformed structural PK parameters

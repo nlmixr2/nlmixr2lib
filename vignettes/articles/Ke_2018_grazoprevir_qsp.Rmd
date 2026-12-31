@@ -270,7 +270,7 @@ ss_results <- lapply(seq_along(models), function(idx) {
   t0 <- sol$target[1]
   i0 <- sol$infected_s1[1]
   v0 <- sol$virus_s1[1]
-  p_v <- exp(th[["lp_virus"]])
+  p_v <- exp(th[["lprod_virus"]])
   c_v <- exp(th[["lkel_virus"]])
   dT0 <- th[["kgrow_target"]] * t0 * (1 - (t0 + i0 + th[["n_nontarget"]]) / th[["tmax_hep"]]) -
     th[["d_target"]] * t0 - th[["kinfect"]] * t0 * v0
@@ -580,7 +580,7 @@ fold-resistance scaling, and pairwise superinfection fluxes `M_ij`:
 
 ```{r figure-s11-check, fig.width = 7.5, fig.height = 4.0}
 mod4_sup <- models[[4]] |> rxode2::ini(c(
-  lp_virus = log(27.8),
+  lprod_virus = log(27.8),
   lkel_virus = log(7.87),
   lkcure = -100,
   lksuper = log(2.00),

@@ -67,7 +67,7 @@ Glazar_2025_glioma_tgi <- function() {
     lrbase <- log(101.12)
     label("Tumor volume at treatment initiation TS0 (cm^3)") # Table 1 TS0 typical value 101.12 cm3; Data S3 TS0_pop = 101.12
 
-    lp <- log(0.0020)
+    lkgrow <- log(0.0020)
     label("Exponential tumor growth rate kge (1/day)") # Table 1 kge typical value 0.0020 day-1; Data S3 kge_pop = 0.0020
 
     lkkill <- log(0.0245)
@@ -87,7 +87,7 @@ Glazar_2025_glioma_tgi <- function() {
     # variances below are omega^2. Diagonal omega (Methods: 'the covariance
     # matrix is assumed to be diagonal').
     etalrbase ~ 0.4225 # Table 1 TS0 omega 0.65 -> 0.65^2
-    etalp ~ 0.3136 # Table 1 kge omega 0.56 -> 0.56^2
+    etalkgrow ~ 0.3136 # Table 1 kge omega 0.56 -> 0.56^2
     etalkkill ~ 0.04 # Table 1 kkill omega 0.20 -> 0.20^2
     etalkdecay_drug_effect ~ 0.5329 # Table 1 lambda omega 0.73 -> 0.73^2
 
@@ -99,7 +99,7 @@ Glazar_2025_glioma_tgi <- function() {
   })
   model({
     rbase <- exp(lrbase + etalrbase)
-    p <- exp(lp + etalp)
+    kgrow <- exp(lkgrow + etalkgrow)
     kkill <- exp(lkkill + etalkkill)
     kdecay_drug_effect <- exp(lkdecay_drug_effect + etalkdecay_drug_effect)
 
@@ -107,7 +107,7 @@ Glazar_2025_glioma_tgi <- function() {
     # treatment indicator [t >= 0] of Equation 1 is always 1 here. The
     # pre-treatment course is TS0 * exp(p * t) for t < 0 (Data S2 TGI()).
     tumor_size(0) <- rbase
-    d/dt(tumor_size) <- p * tumor_size - kkill * exp(-kdecay_drug_effect * t) * tumor_size
+    d/dt(tumor_size) <- kgrow * tumor_size - kkill * exp(-kdecay_drug_effect * t) * tumor_size
 
     # Time to progression, Equation 4 / Data S1 Equation S8: the time at
     # which tumor_size reaches kappa times its nadir (kge < kkill) or kappa
@@ -116,20 +116,20 @@ Glazar_2025_glioma_tgi <- function() {
     # (Data S1 section 4, epsilon = 1e-12), transcribed from the TTE()
     # function of Data S2. Data S2 additionally rounds TTP up to whole days
     # with ceil(); ttp here is the unrounded time.
-    if (p < kkill) {
-      w_arg <- -exp(-(kdecay_drug_effect / p) * log(ratio_progression_nadir) - 1)
+    if (kgrow < kkill) {
+      w_arg <- -exp(-(kdecay_drug_effect / kgrow) * log(ratio_progression_nadir) - 1)
     } else {
-      w_arg <- -kkill / p * exp((-kdecay_drug_effect * log(ratio_progression_nadir) - kkill) / p)
+      w_arg <- -kkill / kgrow * exp((-kdecay_drug_effect * log(ratio_progression_nadir) - kkill) / kgrow)
     }
     w_r <- exp(-1) - 1e-12
     w_s <- w_arg + w_r + 1e-12
     w_z0 <- sqrt(2 * w_r * w_s)
     w_z <- w_z0 * sqrt(1 + w_z0 / (3 * w_r))
     lambert_w <- w_arg * log(1 + exp(1) * w_z) / (w_s + w_z)
-    if (p < kkill) {
-      ttp <- (lambert_w + log(kkill / p) + 1) / kdecay_drug_effect + log(ratio_progression_nadir) / p
+    if (kgrow < kkill) {
+      ttp <- (lambert_w + log(kkill / kgrow) + 1) / kdecay_drug_effect + log(ratio_progression_nadir) / kgrow
     } else {
-      ttp <- lambert_w / kdecay_drug_effect + log(ratio_progression_nadir) / p + kkill / (kdecay_drug_effect * p)
+      ttp <- lambert_w / kdecay_drug_effect + log(ratio_progression_nadir) / kgrow + kkill / (kdecay_drug_effect * kgrow)
     }
 
     tumor_size ~ lnorm(expSd)

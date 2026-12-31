@@ -72,7 +72,7 @@ Viral dynamics model (`Lisowski_2026_PB28_viraldynamics`), joint
 | `ltauL` (tauL)       | 11.96 h    | Table 2 |
 | `ltauI` (tauI)       | 4.50 h     | Table 2 |
 | `n_transit_eclipse` (nL, fixed)   | 4          | Table 2 |
-| `lp_virus` (p)       | 3.09e5 PFUe/(h*mL) | Table 2 |
+| `lprod_virus` (p)       | 3.09e5 PFUe/(h*mL) | Table 2 |
 | `larea_kwash` (omega0)   | 0.62       | Table 2 |
 | `emax` (fixed)       | 1          | Table 2 |
 | `lic50` (IC50,eps)   | 0.257 uM   | Table 2 |

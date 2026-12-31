@@ -62,10 +62,7 @@ Senek_2018_levodopa_carbidopa <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "lmtt_fast",
-    "lmtt_slow"
-  )
+  paper_specific_parameters <- c("logitf_fast", "logitf_fast_carbidopa")
 
   compartmentData <- list(
     depot = list(analyte = "levodopa", units = "mg", specimen = "administration site", verified = TRUE),
@@ -192,7 +189,7 @@ Senek_2018_levodopa_carbidopa <- function() {
     # Levodopa absorption: two parallel transit chains (5 and 6 transit compartments, Results 'Base model')
     lmtt_fast <- log(16.1); label("Levodopa fast-chain mean transit time MTT1 (min)") # Table 2 'MTT1 (min)' levodopa 16.1
     lmtt_slow <- log(86.2); label("Levodopa slow-chain mean transit time MTT2 (min)") # Table 2 'MTT2 (min)' levodopa 86.2
-    logitffo <- log(0.749 / (1 - 0.749)); label("Logit of the levodopa dose fraction entering the fast chain, fa1 = 0.749 (unitless)") # Table 2 'fa1' levodopa 0.749, estimated on the logit scale (footnote double-dagger)
+    logitf_fast <- log(0.749 / (1 - 0.749)); label("Logit of the levodopa dose fraction entering the fast chain, fa1 = 0.749 (unitless)") # Table 2 'fa1' levodopa 0.749, estimated on the logit scale (footnote double-dagger)
     lfdepot <- fixed(log(1)); label("Levodopa relative bioavailability Frel (unitless)") # Table 2 'FREL' levodopa '1 FIX'
     lc0 <- log(0.120); label("Levodopa pre-dose concentration in patients (ug/mL)") # Table 2 'Pre-dose concentration (ug/mL)' levodopa 0.120; Results 'estimated to 0.12'
 
@@ -210,7 +207,7 @@ Senek_2018_levodopa_carbidopa <- function() {
     # Carbidopa absorption: two parallel transit chains (3 and 10 transit compartments, Results 'Base model')
     lmtt_fast_carbidopa <- log(34.6); label("Carbidopa fast-chain mean transit time MTT1 (min)") # Table 2 'MTT1 (min)' carbidopa 34.6
     lmtt_slow_carbidopa <- log(121); label("Carbidopa slow-chain mean transit time MTT2 at the mean sex fraction 0.389 (min)") # Table 2 'MTT2 (min)' carbidopa 121
-    logitffo_carbidopa <- log(0.570 / (1 - 0.570)); label("Logit of the carbidopa dose fraction entering the fast chain, fa1 = 0.570 (unitless)") # Table 2 'fa1' carbidopa 0.570, logit scale (footnote double-dagger)
+    logitf_fast_carbidopa <- log(0.570 / (1 - 0.570)); label("Logit of the carbidopa dose fraction entering the fast chain, fa1 = 0.570 (unitless)") # Table 2 'fa1' carbidopa 0.570, logit scale (footnote double-dagger)
     lfdepot_carbidopa <- fixed(log(1)); label("Carbidopa relative bioavailability Frel (unitless)") # Table 2 'FREL' carbidopa '1 FIX'
     lc0_carbidopa <- log(0.0256); label("Carbidopa pre-dose concentration in patients (ug/mL)") # Table 2 'Pre-dose concentration (ug/mL)' carbidopa 0.0256
 
@@ -229,13 +226,13 @@ Senek_2018_levodopa_carbidopa <- function() {
     etalvc ~ 0.156025 # Table 2 'IIV VC/F' levodopa 39.5; 0.395^2
     etalmtt_fast ~ 0.119025 # Table 2 'IIV MTT1' levodopa 34.5; 0.345^2
     etalmtt_slow ~ 0.023104 # Table 2 'IIV MTT2' levodopa 15.2; 0.152^2
-    etalogitffo ~ 0.992016 # Table 2 'IIV fa1' levodopa 99.6 on the logit scale; 0.996^2
+    etalogitf_fast ~ 0.992016 # Table 2 'IIV fa1' levodopa 99.6 on the logit scale; 0.996^2
     etalfdepot ~ 0.080089 # Table 2 'IIV Frel' levodopa 28.3; 0.283^2
     etalc0 ~ 3.24 # Table 2 'IIV Pre-dose concentration' levodopa 180; 1.80^2
     etalcl_carbidopa ~ 0.043681 # Table 2 'IIV CL/F' carbidopa 20.9; 0.209^2
     etalmtt_fast_carbidopa ~ 0.101761 # Table 2 'IIV MTT1' carbidopa 31.9; 0.319^2
     etalmtt_slow_carbidopa ~ 0.073984 # Table 2 'IIV MTT2' carbidopa 27.2; 0.272^2
-    etalogitffo_carbidopa ~ 0.659344 # Table 2 'IIV fa1' carbidopa 81.2 on the logit scale; 0.812^2
+    etalogitf_fast_carbidopa ~ 0.659344 # Table 2 'IIV fa1' carbidopa 81.2 on the logit scale; 0.812^2
     etalfdepot_carbidopa ~ 0.231361 # Table 2 'IIV Frel' carbidopa 48.1; 0.481^2
     etalc0_carbidopa ~ 0.802816 # Table 2 'IIV Pre-dose concentration' carbidopa 89.6; 0.896^2
 
@@ -267,8 +264,8 @@ Senek_2018_levodopa_carbidopa <- function() {
     vp <- exp(lvp) * wtn^cov_wt_vc
     mtt_fast <- exp(lmtt_fast + etalmtt_fast)
     mtt_slow <- exp(lmtt_slow + etalmtt_slow)
-    logitffo_ind <- logitffo + etalogitffo
-    ffo <- expit(logitffo_ind)
+    logitffo_ind <- logitf_fast + etalogitf_fast
+    f_fast <- expit(logitffo_ind)
     fdepot <- exp(lfdepot + etalfdepot) * (1 + cov_age_fdepot * (AGE - 48.7))
     c0 <- exp(lc0 + etalc0)
 
@@ -280,8 +277,8 @@ Senek_2018_levodopa_carbidopa <- function() {
     mtt_fast_carbidopa <- exp(lmtt_fast_carbidopa + etalmtt_fast_carbidopa)
     mtt_slow_carbidopa <- exp(lmtt_slow_carbidopa + etalmtt_slow_carbidopa) *
       (1 + cov_sexf_mtt_slow_carbidopa * (SEXF - 0.389))
-    logitffo_carbidopa_ind <- logitffo_carbidopa + etalogitffo_carbidopa
-    ffo_carbidopa <- expit(logitffo_carbidopa_ind)
+    logitffo_carbidopa_ind <- logitf_fast_carbidopa + etalogitf_fast_carbidopa
+    f_fast_carbidopa <- expit(logitffo_carbidopa_ind)
     fdepot_carbidopa <- exp(lfdepot_carbidopa + etalfdepot_carbidopa)
     c0_carbidopa <- exp(lc0_carbidopa + etalc0_carbidopa)
 
@@ -340,10 +337,10 @@ Senek_2018_levodopa_carbidopa <- function() {
     d/dt(central_carbidopa) <- ktr1_carbidopa * transit_fast3_carbidopa +
       ktr2_carbidopa * transit_slow10_carbidopa - kel_carbidopa * central_carbidopa
 
-    f(depot) <- fdepot * ffo
-    f(depot2) <- fdepot * (1 - ffo)
-    f(depot_carbidopa) <- fdepot_carbidopa * ffo_carbidopa
-    f(depot2_carbidopa) <- fdepot_carbidopa * (1 - ffo_carbidopa)
+    f(depot) <- fdepot * f_fast
+    f(depot2) <- fdepot * (1 - f_fast)
+    f(depot_carbidopa) <- fdepot_carbidopa * f_fast_carbidopa
+    f(depot2_carbidopa) <- fdepot_carbidopa * (1 - f_fast_carbidopa)
 
     # Pre-dose concentration (patients only) as residual drug from prior dosing, decaying
     # at the individual terminal slope (Methods 'Base model'). Placing the residual

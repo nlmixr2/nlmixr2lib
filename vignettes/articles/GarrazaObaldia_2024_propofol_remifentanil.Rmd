@@ -78,7 +78,7 @@ position and stimulus type were screened as covariates and none was retained.
 | `lrbase_map` | log(88.2) mmHg | Table 2, MAP0 |
 | `lrbase_hr` | log(70.8) bpm | Table 2, HR0 |
 | `lkout` | log(0.123) 1/min | Table 2, kout (one typical value for MAP and HR, Section 3.1) |
-| `lfb_hr` | log(0.806) | Table 2, FBHR |
+| `lpow_hr_map_production` | log(0.806) | Table 2, FBHR |
 | `lkstim` | log(0.021) 1/min | Table 2, kStim |
 | `lemax_stim` | log(0.284) | Table 2, thetaStim |
 | `etalec50_propofol`, `etalkout_map` block | 0.733137, 0.76, 1.109710 | Table 2: IIV 104.0% and 142.6% CV; covariance 0.76 |
@@ -155,7 +155,7 @@ ec50_p <- exp(th[["lec50_propofol"]])
 emax_r <- plogis(th[["logitemax_remifentanil"]])
 ec50_r <- exp(th[["lec50_remifentanil"]])
 hill_r <- exp(th[["lhill_remifentanil"]])
-fb <- exp(th[["lfb_hr"]])
+fb <- exp(th[["lpow_hr_map_production"]])
 
 ss_check <- ss_grid |>
   mutate(

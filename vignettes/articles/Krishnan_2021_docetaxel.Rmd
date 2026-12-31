@@ -107,8 +107,8 @@ str(readModelDb("Krishnan_2021_docetaxel")()$population)
 | `etalrbase_lesion`, `etalrbase_lesion_other` | 0.40^2, 0.67^2 | Table 2 ILV CV% |
 | `expSd` | 0.205 (log scale) | Table 2 RUV; control stream `Y = IPRED + W*EPS(1)` |
 | New-lesion and dropout logits, P = exp(DR) / (1 + exp(DR)) | Equation 5 | Methods, New lesion appearance and dropout |
-| `logitp_new_lesion`, `cov_ld_largest_p_new_lesion`, `cov_liver_lesions_ge3_p_new_lesion`, `cov_time_p_new_lesion` | -7.07, 0.488, 0.481, 0.502 | Table 3 |
-| `logitp_dropout`, `cov_new_lesion_p_dropout`, `cov_progression_sld_p_dropout` | -4.59, 2.88, 1.99 | Table 3 |
+| `logitprob_new_lesion`, `cov_ld_largest_prob_new_lesion`, `cov_liver_lesions_ge3_prob_new_lesion`, `cov_time_prob_new_lesion` | -7.07, 0.488, 0.481, 0.502 | Table 3 |
+| `logitprob_dropout`, `cov_new_lesion_prob_dropout`, `cov_progression_sld_prob_dropout` | -4.59, 2.88, 1.99 | Table 3 |
 | Progression = SLD 20% and 5 mm above nadir | definition | Table 3 footnote |
 | Weibull hazard of death with log-linear predictors | form | Methods, Overall survival model; Table S2 |
 | `llam_haz`, `lalfa_haz` | 1.55e-3 /week, 0.993 | Table S2 (lambda_OS printed as 1.55; see below) |
@@ -644,7 +644,7 @@ weekly (next section).
 nl_unit <- function(hours_per_unit) {
   suppressMessages(rxode2::ini(
     mod_nl,
-    logitp_new_lesion = -7.07 - 0.502 * log(hours_per_unit)
+    logitprob_new_lesion = -7.07 - 0.502 * log(hours_per_unit)
   ))
 }
 unit_cands <- c("hours (packaged)" = 1, "days" = 24, "weeks" = 168)

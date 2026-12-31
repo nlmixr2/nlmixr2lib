@@ -31,36 +31,36 @@ Delage_2021_1C1mFc <- function() {
   )
   vignette <- "Delage_2021_1C1mFc"
   paper_specific_parameters <- c(
-    "kf_rest",
-    "kf_tumor",
-    "kf_lung",
-    "kf_liver",
-    "kf_spleen",
-    "kf_kidney",
-    "kf_heart",
-    "kf_muscle",
-    "kf_bone",
-    "kf_stomach",
-    "kf_si",
-    "kf_colon",
-    "kf_ovaries",
-    "kf_uterus",
-    "kf_bladder",
-    "kb_rest",
-    "kb_tumor",
-    "kb_lung",
-    "kb_liver",
-    "kb_spleen",
-    "kb_kidney",
-    "kb_heart",
-    "kb_muscle",
-    "kb_bone",
-    "kb_stomach",
-    "kb_si",
-    "kb_colon",
-    "kb_ovaries",
-    "kb_uterus",
-    "kb_bladder",
+    "k_blood_rest",
+    "k_blood_tumor",
+    "k_blood_lung",
+    "k_blood_liver",
+    "k_blood_spleen",
+    "k_blood_kidney",
+    "k_blood_heart",
+    "k_blood_muscle",
+    "k_blood_bone",
+    "k_blood_stomach",
+    "k_blood_small_intestine",
+    "k_blood_colon",
+    "k_blood_ovaries",
+    "k_blood_uterus",
+    "k_blood_bladder",
+    "k_rest_blood",
+    "k_tumor_blood",
+    "k_lung_blood",
+    "k_liver_blood",
+    "k_spleen_blood",
+    "k_kidney_blood",
+    "k_heart_blood",
+    "k_muscle_blood",
+    "k_bone_blood",
+    "k_stomach_blood",
+    "k_small_intestine_blood",
+    "k_colon_blood",
+    "k_ovaries_blood",
+    "k_uterus_blood",
+    "k_bladder_blood",
     "k_elim",
     "a_ir_tumor",
     "a_ir_spleen",
@@ -279,70 +279,70 @@ Delage_2021_1C1mFc <- function() {
     # blood (no organ mass); for every sampled tissue the flux is
     # kf_<organ> * w_<organ> * blood (Appendix A, Figure A2).
     # =====================================================================
-    kf_rest <- fixed(1.08e-1)
+    k_blood_rest <- fixed(1.08e-1)
     label("Blood-to-rest-of-body rate constant, K2:1 (1/h)") # Table A1, row K2:1, Simultaneous Fit
-    kf_tumor <- fixed(9.27e-3)
+    k_blood_tumor <- fixed(9.27e-3)
     label("Blood-to-tumour baseline rate constant, K3:1 (1/(g*h))") # Table A1, row K3:1, Simultaneous Fit
-    kf_lung <- fixed(7.97e-3)
+    k_blood_lung <- fixed(7.97e-3)
     label("Blood-to-lung rate constant, K4:1 (1/(g*h))") # Table A1, row K4:1, Simultaneous Fit
-    kf_liver <- fixed(7.62e-3)
+    k_blood_liver <- fixed(7.62e-3)
     label("Blood-to-liver baseline rate constant, K5:1 (1/(g*h))") # Table A1, row K5:1, Simultaneous Fit
-    kf_spleen <- fixed(6.36e-2)
+    k_blood_spleen <- fixed(6.36e-2)
     label("Blood-to-spleen baseline rate constant, K6:1 (1/(g*h))") # Table A1, row K6:1, Simultaneous Fit
-    kf_kidney <- fixed(4.91e-3)
+    k_blood_kidney <- fixed(4.91e-3)
     label("Blood-to-kidney rate constant, K7:1 (1/(g*h))") # Table A1, row K7:1, Simultaneous Fit
-    kf_heart <- fixed(3.28e-3)
+    k_blood_heart <- fixed(3.28e-3)
     label("Blood-to-heart rate constant, K8:1 (1/(g*h))") # Table A1, row K8:1, Simultaneous Fit
-    kf_muscle <- fixed(1.46e-3)
+    k_blood_muscle <- fixed(1.46e-3)
     label("Blood-to-muscle rate constant, K9:1 (1/(g*h))") # Table A1, row K9:1, Simultaneous Fit
-    kf_bone <- fixed(1.09e-2)
+    k_blood_bone <- fixed(1.09e-2)
     label("Blood-to-bone baseline rate constant, K10:1 (1/(g*h))") # Table A1, row K10:1, Simultaneous Fit
-    kf_stomach <- fixed(1.78e-3)
+    k_blood_stomach <- fixed(1.78e-3)
     label("Blood-to-stomach rate constant, K11:1 (1/(g*h))") # Table A1, row K11:1, Simultaneous Fit
-    kf_si <- fixed(1.49e-3)
+    k_blood_small_intestine <- fixed(1.49e-3)
     label("Blood-to-small-intestine rate constant, K12:1 (1/(g*h))") # Table A1, row K12:1, Simultaneous Fit
-    kf_colon <- fixed(1.72e-3)
+    k_blood_colon <- fixed(1.72e-3)
     label("Blood-to-colon rate constant, K13:1 (1/(g*h))") # Table A1, row K13:1, Simultaneous Fit
-    kf_ovaries <- fixed(4.80e-3)
+    k_blood_ovaries <- fixed(4.80e-3)
     label("Blood-to-ovaries rate constant, K14:1 (1/(g*h))") # Table A1, row K14:1, Simultaneous Fit
-    kf_uterus <- fixed(9.90e-3)
+    k_blood_uterus <- fixed(9.90e-3)
     label("Blood-to-uterus baseline rate constant, K15:1 (1/(g*h))") # Table A1, row K15:1, Simultaneous Fit
-    kf_bladder <- fixed(6.38e-3)
+    k_blood_bladder <- fixed(6.38e-3)
     label("Blood-to-bladder rate constant, K16:1 (1/(g*h))") # Table A1, row K16:1, Simultaneous Fit
 
     # =====================================================================
     # Tissue-to-blood first-order rate constants, K1:i (Table A1,
     # Simultaneous Fit); flux is kb_<organ> * <organ>, no organ mass.
     # =====================================================================
-    kb_rest <- fixed(8.11e-2)
+    k_rest_blood <- fixed(8.11e-2)
     label("Rest-of-body-to-blood rate constant, K1:2 (1/h)") # Table A1, row K1:2, Simultaneous Fit
-    kb_tumor <- fixed(2.33e-2)
+    k_tumor_blood <- fixed(2.33e-2)
     label("Tumour-to-blood rate constant, K1:3 (1/h)") # Table A1, row K1:3, Simultaneous Fit
-    kb_lung <- fixed(3.98e-2)
+    k_lung_blood <- fixed(3.98e-2)
     label("Lung-to-blood rate constant, K1:4 (1/h)") # Table A1, row K1:4, Simultaneous Fit
-    kb_liver <- fixed(1.76e-2)
+    k_liver_blood <- fixed(1.76e-2)
     label("Liver-to-blood rate constant, K1:5 (1/h)") # Table A1, row K1:5, Simultaneous Fit
-    kb_spleen <- fixed(1.77e-2)
+    k_spleen_blood <- fixed(1.77e-2)
     label("Spleen-to-blood rate constant, K1:6 (1/h)") # Table A1, row K1:6, Simultaneous Fit
-    kb_kidney <- fixed(1.32e-2)
+    k_kidney_blood <- fixed(1.32e-2)
     label("Kidney-to-blood rate constant, K1:7 (1/h)") # Table A1, row K1:7, Simultaneous Fit
-    kb_heart <- fixed(3.68e-2)
+    k_heart_blood <- fixed(3.68e-2)
     label("Heart-to-blood rate constant, K1:8 (1/h)") # Table A1, row K1:8, Simultaneous Fit
-    kb_muscle <- fixed(1.49e-2)
+    k_muscle_blood <- fixed(1.49e-2)
     label("Muscle-to-blood rate constant, K1:9 (1/h)") # Table A1, row K1:9, Simultaneous Fit
-    kb_bone <- fixed(7.62e-3)
+    k_bone_blood <- fixed(7.62e-3)
     label("Bone-to-blood rate constant, K1:10 (1/h)") # Table A1, row K1:10, Simultaneous Fit
-    kb_stomach <- fixed(1.80e-2)
+    k_stomach_blood <- fixed(1.80e-2)
     label("Stomach-to-blood rate constant, K1:11 (1/h)") # Table A1, row K1:11, Simultaneous Fit
-    kb_si <- fixed(1.30e-2)
+    k_small_intestine_blood <- fixed(1.30e-2)
     label("Small-intestine-to-blood rate constant, K1:12 (1/h)") # Table A1, row K1:12, Simultaneous Fit
-    kb_colon <- fixed(1.52e-2)
+    k_colon_blood <- fixed(1.52e-2)
     label("Colon-to-blood rate constant, K1:13 (1/h)") # Table A1, row K1:13, Simultaneous Fit
-    kb_ovaries <- fixed(1.57e-2)
+    k_ovaries_blood <- fixed(1.57e-2)
     label("Ovaries-to-blood rate constant, K1:14 (1/h)") # Table A1, row K1:14, Simultaneous Fit
-    kb_uterus <- fixed(1.01e-2)
+    k_uterus_blood <- fixed(1.01e-2)
     label("Uterus-to-blood rate constant, K1:15 (1/h)") # Table A1, row K1:15, Simultaneous Fit
-    kb_bladder <- fixed(1.10e-2)
+    k_bladder_blood <- fixed(1.10e-2)
     label("Bladder-to-blood rate constant, K1:16 (1/h)") # Table A1, row K1:16, Simultaneous Fit
 
     k_elim <- fixed(4.53e-2)
@@ -451,66 +451,66 @@ Delage_2021_1C1mFc <- function() {
     # Covariate-adjusted blood-to-tissue rate constants (Appendix A text and
     # Figure A2). DOTA scales liver uptake; IR raises tumour / uterus uptake
     # and lowers spleen / bone uptake.
-    kf_liver_e <- kf_liver * DOTA
-    kf_tumor_e <- kf_tumor + a_ir_tumor * IR
-    kf_uterus_e <- kf_uterus + a_ir_uterus * IR
-    kf_spleen_e <- kf_spleen - a_ir_spleen * IR
-    kf_bone_e <- kf_bone - a_ir_bone * IR
+    kf_liver_e <- k_blood_liver * DOTA
+    kf_tumor_e <- k_blood_tumor + a_ir_tumor * IR
+    kf_uterus_e <- k_blood_uterus + a_ir_uterus * IR
+    kf_spleen_e <- k_blood_spleen - a_ir_spleen * IR
+    kf_bone_e <- k_blood_bone - a_ir_bone * IR
 
     # Total first-order loss coefficient from blood: transfer to every tissue
     # (mass-weighted) plus elimination.
-    blood_loss <- kf_rest +
+    blood_loss <- k_blood_rest +
       kf_tumor_e * w_tumor +
-      kf_lung * w_lung +
+      k_blood_lung * w_lung +
       kf_liver_e * w_liver +
       kf_spleen_e * w_spleen +
-      kf_kidney * w_kidney +
-      kf_heart * w_heart +
-      kf_muscle * w_muscle +
+      k_blood_kidney * w_kidney +
+      k_blood_heart * w_heart +
+      k_blood_muscle * w_muscle +
       kf_bone_e * w_bone +
-      kf_stomach * w_stomach +
-      kf_si * w_small_intestine +
-      kf_colon * w_colon +
-      kf_ovaries * w_ovaries +
+      k_blood_stomach * w_stomach +
+      k_blood_small_intestine * w_small_intestine +
+      k_blood_colon * w_colon +
+      k_blood_ovaries * w_ovaries +
       kf_uterus_e * w_uterus +
-      kf_bladder * w_bladder +
+      k_blood_bladder * w_bladder +
       k_elim
 
     # Central blood (F1): dose enters here as %IA.
     d/dt(blood) <- -blood_loss * blood +
-      kb_rest * rest +
-      kb_tumor * tumor +
-      kb_lung * lung +
-      kb_liver * liver +
-      kb_spleen * spleen +
-      kb_kidney * kidney +
-      kb_heart * heart +
-      kb_muscle * muscle +
-      kb_bone * bone +
-      kb_stomach * stomach +
-      kb_si * small_intestine +
-      kb_colon * colon +
-      kb_ovaries * ovaries +
-      kb_uterus * uterus +
-      kb_bladder * bladder
+      k_rest_blood * rest +
+      k_tumor_blood * tumor +
+      k_lung_blood * lung +
+      k_liver_blood * liver +
+      k_spleen_blood * spleen +
+      k_kidney_blood * kidney +
+      k_heart_blood * heart +
+      k_muscle_blood * muscle +
+      k_bone_blood * bone +
+      k_stomach_blood * stomach +
+      k_small_intestine_blood * small_intestine +
+      k_colon_blood * colon +
+      k_ovaries_blood * ovaries +
+      k_uterus_blood * uterus +
+      k_bladder_blood * bladder
 
     # Tissue compartments (F2..F16): mass-weighted influx minus first-order
     # return to blood.
-    d/dt(rest) <- kf_rest * blood - kb_rest * rest
-    d/dt(tumor) <- kf_tumor_e * w_tumor * blood - kb_tumor * tumor
-    d/dt(lung) <- kf_lung * w_lung * blood - kb_lung * lung
-    d/dt(liver) <- kf_liver_e * w_liver * blood - kb_liver * liver
-    d/dt(spleen) <- kf_spleen_e * w_spleen * blood - kb_spleen * spleen
-    d/dt(kidney) <- kf_kidney * w_kidney * blood - kb_kidney * kidney
-    d/dt(heart) <- kf_heart * w_heart * blood - kb_heart * heart
-    d/dt(muscle) <- kf_muscle * w_muscle * blood - kb_muscle * muscle
-    d/dt(bone) <- kf_bone_e * w_bone * blood - kb_bone * bone
-    d/dt(stomach) <- kf_stomach * w_stomach * blood - kb_stomach * stomach
-    d/dt(small_intestine) <- kf_si * w_small_intestine * blood - kb_si * small_intestine
-    d/dt(colon) <- kf_colon * w_colon * blood - kb_colon * colon
-    d/dt(ovaries) <- kf_ovaries * w_ovaries * blood - kb_ovaries * ovaries
-    d/dt(uterus) <- kf_uterus_e * w_uterus * blood - kb_uterus * uterus
-    d/dt(bladder) <- kf_bladder * w_bladder * blood - kb_bladder * bladder
+    d/dt(rest) <- k_blood_rest * blood - k_rest_blood * rest
+    d/dt(tumor) <- kf_tumor_e * w_tumor * blood - k_tumor_blood * tumor
+    d/dt(lung) <- k_blood_lung * w_lung * blood - k_lung_blood * lung
+    d/dt(liver) <- kf_liver_e * w_liver * blood - k_liver_blood * liver
+    d/dt(spleen) <- kf_spleen_e * w_spleen * blood - k_spleen_blood * spleen
+    d/dt(kidney) <- k_blood_kidney * w_kidney * blood - k_kidney_blood * kidney
+    d/dt(heart) <- k_blood_heart * w_heart * blood - k_heart_blood * heart
+    d/dt(muscle) <- k_blood_muscle * w_muscle * blood - k_muscle_blood * muscle
+    d/dt(bone) <- kf_bone_e * w_bone * blood - k_bone_blood * bone
+    d/dt(stomach) <- k_blood_stomach * w_stomach * blood - k_stomach_blood * stomach
+    d/dt(small_intestine) <- k_blood_small_intestine * w_small_intestine * blood - k_small_intestine_blood * small_intestine
+    d/dt(colon) <- k_blood_colon * w_colon * blood - k_colon_blood * colon
+    d/dt(ovaries) <- k_blood_ovaries * w_ovaries * blood - k_ovaries_blood * ovaries
+    d/dt(uterus) <- kf_uterus_e * w_uterus * blood - k_uterus_blood * uterus
+    d/dt(bladder) <- k_blood_bladder * w_bladder * blood - k_bladder_blood * bladder
 
     # Observations (%IA/g): tissue content plus a fraction of blood signal,
     # normalised by organ mass (Appendix A, Figure A3). Cc is blood %IA/g.

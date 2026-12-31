@@ -151,7 +151,7 @@ Clegg_2024_sodiumZirconiumCyclosilicate <- function() {
     lr_cl_k <- log(0.0065); label("Faecal K+ clearance from the GI tract r_CL,K (1/h)") # Table 1 r_CL,K median 0.0065 (IQR 0.0036, 0.011)
     lr_cl_szc <- log(0.42); label("Faecal clearance of free and K+-bound SZC r_CL,SZC (1/h)") # Table 1 r_CL,SZC median 0.42 (IQR 0.26, 0.79)
     lr_renal <- log(0.18); label("Renal K+ clearance from blood r_renal at eGFR 60 mL/min/1.73 m^2 (1/h)") # Table 1 r_renal median 0.18 (IQR 0.13, 0.29)
-    p_diurnal <- 0.20; label("Magnitude p of the diurnal variation in renal K+ clearance; 0-1 (unitless)") # Table 1 p median 0.20 (IQR 0.073, 0.49)
+    amp_diurnal <- 0.20; label("Magnitude p of the diurnal variation in renal K+ clearance; 0-1 (unitless)") # Table 1 p median 0.20 (IQR 0.073, 0.49)
 
     # K+-SZC binding: the same for all subjects. Figure S2c small-intestine
     # (pH 4.5) row k_on = 69.6 /(s*M), k_off = 2.14 /s, then r_on was
@@ -204,7 +204,7 @@ Clegg_2024_sodiumZirconiumCyclosilicate <- function() {
     # cos() has a 24-h period, so model time t is used directly. Model time 0
     # must therefore be a midnight.
     r_f <- r_renal * CRCL / 60
-    m_diurnal <- 1 - p_diurnal * cos(pi * t / 12)
+    m_diurnal <- 1 - amp_diurnal * cos(pi * t / 12)
 
     # Steady-state initial conditions under constant K+ intake and no SZC
     # (Figure S1), written as amounts (concentration x volume).

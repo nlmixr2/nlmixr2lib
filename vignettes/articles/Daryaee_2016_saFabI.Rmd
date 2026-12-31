@@ -82,7 +82,7 @@ global fit). `koff` is stored in 1/h (the table reports 1/min).
 | `ratio_km_substrate` | 0.45 | Table 2, PT119 output `M (Km/[S])` |
 | `kgrow` (lambda) | 1.2 /h | Table 2, PT119 output `lambda (kgrowth)` |
 | `kkillmax` (epsilon) | 2.1 /h | Table 2, PT119 output `epsilon (kkillmax)` |
-| `linoc` | log(1e6) | Methods: log-phase culture diluted 100-fold (~1e6 CFU/mL at exposure) |
+| `linoculum` | log(1e6) | Methods: log-phase culture diluted 100-fold (~1e6 CFU/mL at exposure) |
 | `rbase_enzyme_substrate_complex` | 1/(1+M) = 0.690 | Supplementary eqn S14 initial `[ES]0`; default = uninhibited equilibrium |
 | `d[ES]/dt`, `dN/dt` | n/a | Eqn 5; Supplementary eqns S10, S12-S14 |
 

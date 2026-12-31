@@ -67,7 +67,7 @@ The same information is available programmatically via
 | `fu_mpag` | 0.18 (fixed) | Methods |
 | `lf_ehc` (%EHC / 100) | 0.0553 | Table 2; Eq 4 `%EHC = kGG / (kGG + ke0) * 100` |
 | `lkehc` (kGB) | 3.708 1/h (fixed) | Methods; Figure 1 |
-| `dge` (DGB) | 0.5 h (fixed) | Methods; Figure 1 |
+| `dur_gallbladder_emptying` (DGB) | 0.5 h (fixed) | Methods; Figure 1 |
 | `tmeal1`, `tmeal2` | 4, 10 h after dose (fixed) | Methods, 'Study Design and Patients' (study 1) |
 | BSV (omega^2 = (CV/100)^2) | CL 51.0%, Q 45.5%, VC 80.0%, ka 46.5%, Tlag 107.7%, kB 10% (fixed), CLuMPAG 31.8%, VCuMPAG 48.4% (r = 0.574), %EHC 61.6% | Table 2; Results (kB variance 0.01) |
 | `expSd`, `expSd_Cc_unbound`, `expSd_mpag` | 0.459, 0.470, 0.220 | Table 2 (exponential RUV) |

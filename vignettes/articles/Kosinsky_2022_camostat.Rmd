@@ -77,7 +77,7 @@ In-vivo PK/PD model (`Kosinsky_2022_camostat_pkpd`):
 | `kcat` (fixed)       | 400 1/h    | Table 2 (fixed) |
 | `k_recovery_tmprss2` (fixed)       | 0.049 1/h  | Table 2 (fixed; 14 h complex half-life) |
 | `kdeg` (fixed)       | 0.0575 1/h | Methods = log(2)/12 h (assumed enzyme half-life) |
-| `lki50` (Ksp)        | 0.047      | Table 2 (RSE 42.4%) |
+| `lec50_tmprss2_activity` (Ksp)        | 0.047      | Table 2 (RSE 42.4%) |
 | `hill` (h)           | 0.59       | Table 2 (RSE 16.6%) |
 | `d/dt(depot)`, `d/dt(central)` | n/a | Equation 1 |
 | `d/dt(target)`, `d/dt(complex)` | n/a | Equation 5 |

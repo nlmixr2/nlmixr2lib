@@ -96,8 +96,8 @@ str(claret_fun()$population)
 | Linear progression PR, placebo (mm/week) | 1.14 | -- | -- | `lslope_grow_placebo` |
 | Growth rate KG, sugemalimab (1/week) | -- | 0.00792 | -- | `lkge_drug` |
 | Growth rate KG, placebo (1/week) | -- | 0.0132 | -- | `lkge_placebo` |
-| Growth rate KL, sugemalimab (1/week) | -- | -- | printed 0.587, used 0.00587 | `lp_drug` |
-| Growth rate KL, placebo (1/week) | -- | -- | printed 0.995, used 0.00995 | `lp_placebo` |
+| Growth rate KL, sugemalimab (1/week) | -- | -- | printed 0.587, used 0.00587 | `lkgrow_drug` |
+| Growth rate KL, placebo (1/week) | -- | -- | printed 0.995, used 0.00995 | `lkgrow_placebo` |
 | Inhibition rate KDE, sugemalimab (1/week) | -- | -- | 0.0691 | `lkkill_drug` |
 | Inhibition rate KDE, placebo (1/week) | -- | -- | 0.0697 | `lkkill_placebo` |
 | Resistance rate lambda, sugemalimab (1/week) | -- | -- | 0.0894 | `lres_drug` |

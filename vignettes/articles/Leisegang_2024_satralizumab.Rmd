@@ -33,11 +33,11 @@ satralizumab with a three-state mixed hidden Markov model (mHMM, Figure 1):
 * state 3, **non-ADA developer**, an absorbing state.
 
 At the first assessment a subject is in state 1 with probability
-`p_init_adaneg` (65.2% at BMI 24.22 kg/m^2, rising with BMI) and otherwise in
+`prob_init_adaneg` (65.2% at BMI 24.22 kg/m^2, rising with BMI) and otherwise in
 state 3. Between two assessments the chain moves 1 -> 2 with probability
-`p_neg_pos`, whose logit falls linearly with time on treatment (half-life 270
+`prob_adaneg_adapos`, whose logit falls linearly with time on treatment (half-life 270
 days at the reference covariates, longer with higher BMI and shorter with
-higher exposure), and 2 -> 1 with the time-constant probability `p_pos_neg`,
+higher exposure), and 2 -> 1 with the time-constant probability `prob_adapos_adaneg`,
 which falls with BMI and with the subject's own titer rate. The observed
 log2 ADA titer is Poisson with rate 0.001 in states 1 and 3 and `lam_adapos`
 (2.97, with between-subject variability and an exposure effect) in state 2,
@@ -95,19 +95,19 @@ re-estimated population PK model that also used 72 healthy volunteers
 | `llam_adapos` | log(2.97) | Table 2 'ADA titers in transient ADA-positive state' |
 | `etallam_adapos` | 0.81 | Table 2 between-subject variability of the same row; File S1 ETA(2) on LAM2 |
 | `lthalf_autocorr` | log(10.2 day) | Table 2 auto-correlation half-life |
-| `logitp_init_adaneg` | logit(0.652) | Table 2 'Probability of starting in transient ADA negative' |
-| `cov_bmi_logitp_init_adaneg` | 0.119 | Table 2; linear on the logit per File S1 DELTA1BMI |
-| `logitp_neg_pos` | logit(0.216) | Table 2 'Probability of switching ... at time = 0' |
+| `logitprob_init_adaneg` | logit(0.652) | Table 2 'Probability of starting in transient ADA negative' |
+| `cov_bmi_logitprob_init_adaneg` | 0.119 | Table 2; linear on the logit per File S1 DELTA1BMI |
+| `logitprob_adaneg_adapos` | logit(0.216) | Table 2 'Probability of switching ... at time = 0' |
 | `lthalf_neg_pos` | log(270 day) | Table 2 half-life of the negative-to-positive probability |
 | `cov_bmi_thalf_neg_pos` | 0.127 | Table 2 'Power coefficient of BMI effect ...'; exponential per File S1 G12HLBMI |
 | `cov_cav_thalf_neg_pos` | -1.08 | Table 2 'Power coefficient of satralizumab exposure effect ...'; exponential per File S1 G12HLEXPO |
-| `logitp_pos_neg` | logit(0.155) | Table 2 'Probability of switching from transient ADA positive to transient ADA negative' |
-| `cov_lam_adapos_logitp_pos_neg` | -0.466 | Table 2 'Linear effect of ADA titer ...'; File S1 G21 = TVG21 + THETA(8) * (LAM2 - THETA(2)) |
-| `cov_bmi_logitp_pos_neg` | -0.0457 | Table 2; linear on the logit per File S1 G21BMI |
+| `logitprob_adapos_adaneg` | logit(0.155) | Table 2 'Probability of switching from transient ADA positive to transient ADA negative' |
+| `cov_lam_adapos_logitprob_adapos_adaneg` | -0.466 | Table 2 'Linear effect of ADA titer ...'; File S1 G21 = TVG21 + THETA(8) * (LAM2 - THETA(2)) |
+| `cov_bmi_logitprob_adapos_adaneg` | -0.0457 | Table 2; linear on the logit per File S1 G21BMI |
 | `cov_cav_lam_adapos` | 0.42, fixed | Not in Table 2; File S1 LAM2EXPO = exp(THETA(12) * (EXPO - 1.42)); value back-solved from Figure 2 (see Assumptions) |
 | BMI centre 24.22 kg/m^2 | -- | File S1 `(BMI - 24.22)` |
 | Exposure `expo = CAV * 28 / 1000`, centre 1.42 | -- | File S1 `(EXPO - 1.42)`; scale established from Figure 2 (see Assumptions) |
-| `p_neg_pos` logit decline `- log(2) / thalf_neg_pos * time` | -- | File S1 G12 = TVG12 - LOG(2)/G12HL*TIME |
+| `prob_adaneg_adapos` logit decline `- log(2) / thalf_neg_pos * time` | -- | File S1 G12 = TVG12 - LOG(2)/G12HL*TIME |
 | Auto-correlation factor `1 - exp(-T_PREVOBS * log(2) / thalf_autocorr)` | -- | File S1 GAMMA(1,2), GAMMA(2,1) for TIME > 0 (commented out there; see Assumptions) |
 | Initial state 1 or 3, no direct entry into state 2 | -- | Figure 1 (0% arrow); File S1 DELTA(2) = 0 |
 | Poisson emission, right-censored at 10 | -- | Methods 'Population ADA dynamics model'; File S1 PROBONEG / PROBOPOS and the simulation block (`IF(N.GT.10) NS=10`) |
@@ -148,11 +148,11 @@ fig2_sim <- solve_ui(rxode2::zeroRe(ui), as.data.frame(fig2_events)) |>
 
 ```{r fig2-plot, fig.height = 7}
 fig2_long <- fig2_sim |>
-  dplyr::select(scenario, time, p_neg_pos, p_pos_neg) |>
-  tidyr::pivot_longer(c(p_neg_pos, p_pos_neg), names_to = "transition", values_to = "prob") |>
+  dplyr::select(scenario, time, prob_adaneg_adapos, prob_adapos_adaneg) |>
+  tidyr::pivot_longer(c(prob_adaneg_adapos, prob_adapos_adaneg), names_to = "transition", values_to = "prob") |>
   dplyr::mutate(
     panel = ifelse(grepl("^BMI", scenario), "BMI varied (CAV 50 ug/mL)", "CAV varied (BMI 25 kg/m^2)"),
-    transition = ifelse(transition == "p_neg_pos", "transient ADA- to ADA+", "transient ADA+ to ADA-")
+    transition = ifelse(transition == "prob_adaneg_adapos", "transient ADA- to ADA+", "transient ADA+ to ADA-")
   )
 fig2_long <- dplyr::bind_rows(
   fig2_long,
@@ -175,7 +175,7 @@ init_sim <- solve_ui(
   rxode2::zeroRe(ui),
   data.frame(id = seq_along(bmi_grid), time = 0, evid = 0, BMI = bmi_grid, CAV = 50, T_PREVOBS = 1e6)
 )
-ggplot(init_sim, aes(BMI, 100 * p_init_adaneg)) +
+ggplot(init_sim, aes(BMI, 100 * prob_init_adaneg)) +
   geom_line() +
   geom_hline(yintercept = 65.2, linetype = "dashed", colour = "grey60") +
   labs(x = "Body mass index (kg/m^2)", y = "Probability of starting transient ADA negative (%)") +
@@ -195,16 +195,16 @@ at_time <- function(df, sc, t_days) {
 }
 fig2_ref <- tibble::tribble(
   ~quantity,                     ~scenario,  ~t_years, ~published,
-  "p_pos_neg",                   "BMI 18.5", 0,        19.4,
-  "p_pos_neg",                   "BMI 25",   0,        15.2,
-  "p_pos_neg",                   "BMI 31.5", 0,        11.7,
-  "p_pos_neg",                   "CAV 30",   0,        19.3,
-  "p_pos_neg",                   "CAV 80",   0,        9.1,
-  "p_neg_pos",                   "BMI 31.5", 1,        16,
-  "p_neg_pos",                   "BMI 31.5", 4,        6,
-  "p_neg_pos",                   "BMI 25",   4,        1,
-  "p_neg_pos",                   "CAV 30",   1,        15,
-  "p_neg_pos",                   "CAV 30",   4,        4.2
+  "prob_adapos_adaneg",                   "BMI 18.5", 0,        19.4,
+  "prob_adapos_adaneg",                   "BMI 25",   0,        15.2,
+  "prob_adapos_adaneg",                   "BMI 31.5", 0,        11.7,
+  "prob_adapos_adaneg",                   "CAV 30",   0,        19.3,
+  "prob_adapos_adaneg",                   "CAV 80",   0,        9.1,
+  "prob_adaneg_adapos",                   "BMI 31.5", 1,        16,
+  "prob_adaneg_adapos",                   "BMI 31.5", 4,        6,
+  "prob_adaneg_adapos",                   "BMI 25",   4,        1,
+  "prob_adaneg_adapos",                   "CAV 30",   1,        15,
+  "prob_adaneg_adapos",                   "CAV 30",   4,        4.2
 )
 fig2_ref$model <- vapply(seq_len(nrow(fig2_ref)), function(i) {
   r <- at_time(fig2_sim, fig2_ref$scenario[i], fig2_ref$t_years[i] * 365.25)
@@ -219,7 +219,7 @@ fig2_ref |>
   knitr::kable()
 
 p_init_ref <- c(`16` = 40, `30` = 78, `40` = 92, `60` = 99)
-p_init_mod <- 100 * init_sim$p_init_adaneg[match(as.numeric(names(p_init_ref)), init_sim$BMI)]
+p_init_mod <- 100 * init_sim$prob_init_adaneg[match(as.numeric(names(p_init_ref)), init_sim$BMI)]
 
 stopifnot(
   # Deterministic typical-value curves read off the figure: a mis-transcribed
@@ -252,9 +252,9 @@ forward_occupancy <- function(sim) {
   ids <- unique(sim$id)
   n_t <- nrow(sim) / length(ids)
   stopifnot(n_t == round(n_t))
-  p12 <- by_subject(sim, "p_neg_pos", length(ids))
-  p21 <- by_subject(sim, "p_pos_neg", length(ids))
-  s1 <- by_subject(sim, "p_init_adaneg", length(ids))[, 1]
+  p12 <- by_subject(sim, "prob_adaneg_adapos", length(ids))
+  p21 <- by_subject(sim, "prob_adapos_adaneg", length(ids))
+  s1 <- by_subject(sim, "prob_init_adaneg", length(ids))[, 1]
   s2 <- rep(0, length(ids))
   occ <- matrix(0, nrow = length(ids), ncol = n_t)
   for (k in seq_len(n_t)[-1]) {
@@ -416,7 +416,7 @@ first_rec <- dplyr::filter(chain, is.na(prev))
 init_cmp <- first_rec |>
   dplyr::summarise(
     simulated = mean(state_ada == 1),
-    expected = mean(p_init_adaneg),
+    expected = mean(prob_init_adaneg),
     never_state2 = mean(state_ada == 2)
   )
 knitr::kable(init_cmp, digits = 3)
@@ -425,10 +425,10 @@ trans <- dplyr::filter(chain, !is.na(prev))
 trans_cmp <- dplyr::bind_rows(
   trans |>
     dplyr::filter(prev == 1) |>
-    dplyr::summarise(transition = "1 -> 2", simulated = mean(state_ada == 2), expected = mean(p_neg_pos)),
+    dplyr::summarise(transition = "1 -> 2", simulated = mean(state_ada == 2), expected = mean(prob_adaneg_adapos)),
   trans |>
     dplyr::filter(prev == 2) |>
-    dplyr::summarise(transition = "2 -> 1", simulated = mean(state_ada == 1), expected = mean(p_pos_neg)),
+    dplyr::summarise(transition = "2 -> 1", simulated = mean(state_ada == 1), expected = mean(prob_adapos_adaneg)),
   trans |>
     dplyr::filter(prev == 3) |>
     dplyr::summarise(transition = "3 -> other", simulated = mean(state_ada != 3), expected = 0)
@@ -547,7 +547,7 @@ of the same model.
   1, Figure 2 and the File S1 code (`LAM2EXPO = EXP(THETA(12)*(EXPO-1.42))`)
   all contain. The `$THETA` block of File S1 prints 0.453 for it, but that
   block belongs to a different run (its other values, for example 3.44 for
-  the titer rate and -2.96 for the BMI effect on `p_pos_neg`, differ from the
+  the titer rate and -2.96 for the BMI effect on `prob_adapos_adaneg`, differ from the
   final Table 2 estimates of 2.97 and -0.0457). The maintainers back-solved
   0.42 from Figure 2 bottom-right with the other Table 2 estimates: it gives
   19.3%, 15.2% and 9.1% at `CAV` 30, 50 and 80 ug/mL against 19.2%, 15.2% and
@@ -560,12 +560,12 @@ of the same model.
   and reproduces the `CAV` panels of Figure 2 (the middle-right panel is
   independent of the back-solved exposure effect above).
 * **Covariate-effect forms.** Table 2 calls the BMI and exposure effects on
-  the half-life of `p_neg_pos` 'power coefficients', but File S1 applies
+  the half-life of `prob_adaneg_adapos` 'power coefficients', but File S1 applies
   them as exponentials of the centred covariate
   (`G12HLBMI = EXP(THETA(10)*(BMI-24.22))`). The code is followed. The
   'linear' effects of BMI and titer are linear on the logit scale, as in File
   S1.
-* **Half-life of `p_neg_pos`.** In File S1 the time effect subtracts
+* **Half-life of `prob_adaneg_adapos`.** In File S1 the time effect subtracts
   `log(2) / G12HL * TIME` from the logit, so the ODDS of the 1 -> 2
   transition halve every `thalf_neg_pos` days; the probability itself halves
   only approximately when it is small.
@@ -578,7 +578,7 @@ of the same model.
   section above shows both.
 * **Between-subject variability and Figure 5.** File S1 simulates `ETA(2)`
   on the titer rate (variance 0.81, Table 2), and the titer feedback on
-  `p_pos_neg` uses the individual rate. With that variability the decline
+  `prob_adapos_adaneg` uses the individual rate. With that variability the decline
   of the transient ADA-positive prevalence is slower than in Figure 5, which
   is matched instead by the typical subject. The model follows Table 2 and
   File S1; the figure comparison uses the typical subject.

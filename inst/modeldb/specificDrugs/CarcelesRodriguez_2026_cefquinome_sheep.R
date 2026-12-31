@@ -78,10 +78,10 @@ CarcelesRodriguez_2026_cefquinome_sheep <- function() {
     # Monolix final estimates, Table 1 ('Lactating sheep') with the
     # standard deviations of the random effects from Table S1.
     logitfdepot <- log(0.64 / (1 - 0.64)); label("Logit of subcutaneous bioavailability (unitless)") # Table 1 F = 0.64; Table S1 F_pop = 0.64
-    lra <- log(0.25); label("Weibull absorption rate scaler ra, conventional SC (1/h)") # Table 1 ka = 0.25 1/h; Table S1 ka_pop = 0.25
-    cov_form_la_ra <- -1.26; label("Long-acting formulation effect on log(ra) (unitless)") # Table 1 beta_ka = -1.26; Table S1 beta_ka_tFORMULATION_G_C = -1.26
-    lgam1 <- log(1.53); label("Weibull absorption shape gam1, conventional SC (unitless)") # Table 1 gamma = 1.53; Table S1 gamma_pop = 1.53
-    cov_form_la_gam1 <- -0.28; label("Long-acting formulation effect on log(gam1) (unitless)") # Table 1 beta_gamma = -0.28 (Table S1 prints -0.29)
+    lrate_weibull <- log(0.25); label("Weibull absorption rate scaler ra, conventional SC (1/h)") # Table 1 ka = 0.25 1/h; Table S1 ka_pop = 0.25
+    cov_form_la_rate_weibull <- -1.26; label("Long-acting formulation effect on log(ra) (unitless)") # Table 1 beta_ka = -1.26; Table S1 beta_ka_tFORMULATION_G_C = -1.26
+    lshape_weibull <- log(1.53); label("Weibull absorption shape gam1, conventional SC (unitless)") # Table 1 gamma = 1.53; Table S1 gamma_pop = 1.53
+    cov_form_la_shape_weibull <- -0.28; label("Long-acting formulation effect on log(gam1) (unitless)") # Table 1 beta_gamma = -0.28 (Table S1 prints -0.29)
     lcl <- log(0.18); label("Clearance of unbound drug (L/h/kg)") # Table 1 Cl = 0.18 L/h/kg
     lvc <- log(0.16); label("Central volume V1, referenced to total concentration (L/kg)") # Table 1 V1 = 0.16 L/kg
     lq <- log(0.17); label("Intercompartmental clearance of unbound drug (L/h/kg)") # Table 1 Q = 0.17 L/h/kg
@@ -91,8 +91,8 @@ CarcelesRodriguez_2026_cefquinome_sheep <- function() {
     # IIV: Table S1 'Standard Deviation of the Random Effects' omega_*
     # (SD on the logit scale for F, log scale otherwise); variance = SD^2.
     etalogitfdepot ~ 0.2209 # Table S1 omega_F = 0.47
-    etalra ~ 0.0081 # Table S1 omega_ka = 0.09
-    etalgam1 ~ 0.007056 # Table S1 omega_gamma = 0.084
+    etalrate_weibull ~ 0.0081 # Table S1 omega_ka = 0.09
+    etalshape_weibull ~ 0.007056 # Table S1 omega_gamma = 0.084
     etalcl ~ 0.0289 # Table S1 omega_Cl = 0.17
     etalvc ~ 0.0144 # Table S1 omega_V1 = 0.12
     etalq ~ 0.2209 # Table S1 omega_Q2 = 0.47
@@ -118,14 +118,14 @@ CarcelesRodriguez_2026_cefquinome_sheep <- function() {
     occ2 <- (OCC == 2)
     occ3 <- (OCC == 3)
     iov_fdepot <- occ1 * etaiov_fdepot_1 + occ2 * etaiov_fdepot_2 + occ3 * etaiov_fdepot_3
-    iov_ra <- occ1 * etaiov_ra_1 + occ2 * etaiov_ra_2 + occ3 * etaiov_ra_3
-    iov_gam1 <- occ1 * etaiov_gam1_1 + occ2 * etaiov_gam1_2 + occ3 * etaiov_gam1_3
+    iov_rate_weibull <- occ1 * etaiov_ra_1 + occ2 * etaiov_ra_2 + occ3 * etaiov_ra_3
+    iov_shape_weibull <- occ1 * etaiov_gam1_1 + occ2 * etaiov_gam1_2 + occ3 * etaiov_gam1_3
 
     # Monolix logit-normal bioavailability and Equation 6 covariate form
     logitf_ind <- logitfdepot + etalogitfdepot + iov_fdepot
     fdepot <- expit(logitf_ind)
-    ra <- exp(lra + etalra + iov_ra + cov_form_la_ra * FORM_CEFQUINOME_LA)
-    gam1 <- exp(lgam1 + etalgam1 + iov_gam1 + cov_form_la_gam1 * FORM_CEFQUINOME_LA)
+    rate_weibull <- exp(lrate_weibull + etalrate_weibull + iov_rate_weibull + cov_form_la_rate_weibull * FORM_CEFQUINOME_LA)
+    shape_weibull <- exp(lshape_weibull + etalshape_weibull + iov_shape_weibull + cov_form_la_shape_weibull * FORM_CEFQUINOME_LA)
     cl <- exp(lcl + etalcl)
     vc <- exp(lvc + etalvc)
     q <- exp(lq + etalq)
@@ -138,7 +138,7 @@ CarcelesRodriguez_2026_cefquinome_sheep <- function() {
     # individual gam1 falls below 1.
     hazard <- 0
     if (tad(depot) > 0) {
-      hazard <- gam1 * ra * (ra * max(tad(depot), 1e-6))^(gam1 - 1)
+      hazard <- shape_weibull * rate_weibull * (rate_weibull * max(tad(depot), 1e-6))^(shape_weibull - 1)
     }
 
     # MLXTRAN code: C1 = fu * A1 / V1 is the unbound concentration and

@@ -72,7 +72,7 @@ Every parameter has a trailing in-file comment in `inst/modeldb/specificDrugs/Li
 | Tumor PBPK       | `kdeg_endo`          | 1029.6 /day            | Lindauer 2017 Table 1, "Value in mouse" row Kdeg = 42.9 1/h     |
 | Tumor PBPK       | `v_ref`, `v_ref_is`  | 0.842, 0.2             | Lindauer 2017 Table 1, "Value in mouse" rows v_ref / v_ref_is   |
 | Tumor PBPK       | `fcrn_init`          | 49800 nM (= 49.8 uM)   | Lindauer 2017 Table 1, "Value in mouse" row FcRni               |
-| Tumor PBPK       | `fr_recycle`         | 0.715                  | Lindauer 2017 Table 1, "Value in mouse" row FR                  |
+| Tumor PBPK       | `f_recycling_vascular`         | 0.715                  | Lindauer 2017 Table 1, "Value in mouse" row FR                  |
 | FcRn binding     | `kon_fcrn`, `koff_fcrn` | 19.008 /(nM*day), 573.6 /day | Lindauer 2017 Table 1, human row Kon_FcRn (= Shah & Betts) |
 | PD-1 binding     | `kon_pd1`, `koff_pd1` | 69.12 /(nM*day), 3.456 /day | Lindauer 2017 Table 1, human row Kon_PD-1 / Koff_PD-1 (Merck data on file) |
 | PD-1 expression  | `n_tcell`, `n_pd1_tc` | 792 /uL, 10000 /cell  | Lindauer 2017 Table 1, "Value in man" row N_Tcell (Merck Manuals normal) and assumed N_PD-1_TC |

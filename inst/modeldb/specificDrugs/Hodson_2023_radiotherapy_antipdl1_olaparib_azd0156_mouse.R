@@ -122,7 +122,7 @@ Hodson_2023_radiotherapy_antipdl1_olaparib_azd0156_mouse <- function() {
   ini({
     # --- Estimated structural parameters (Table 2, model 4) ---
     lrbase_core <- log(3.83); label("Initial quiescent-core depth Q0 (mm)") # Table 2 Q0 = 3.83 (RSE 2%)
-    lp <- log(0.239); label("Baseline logistic rim growth rate lambda (1/day)") # Table 2 lambda = 0.239 (RSE 3%)
+    lkgrow_rim <- log(0.239); label("Baseline logistic rim growth rate lambda (1/day)") # Table 2 lambda = 0.239 (RSE 3%)
     lkprod_apc_rt <- log(3.06); label("APC recruitment by RT alpha; cells/(Gy*mm*day) per mm rim (cells/(Gy*mm*day)/mm)") # Table 2 alpha = 3.06 (RSE 2%)
     lk_exhaustion_cd8 <- log(0.278); label("Natural CD8 T-cell exhaustion rate beta (1/day)") # Table 2 beta = 0.278 (RSE 23%)
 
@@ -159,7 +159,7 @@ Hodson_2023_radiotherapy_antipdl1_olaparib_azd0156_mouse <- function() {
     # Variances 0.0429 / 0.064 / 1.25; correlations -0.27 (Q0,lambda),
     # -0.04 (Q0,beta), -0.11 (lambda,beta), each written as the covariance
     # r * sqrt(var_i * var_j).
-    etalrbase_core + etalp + etalk_exhaustion_cd8 ~ c(
+    etalrbase_core + etalkgrow_rim + etalk_exhaustion_cd8 ~ c(
       0.0429,
       -0.27 * sqrt(0.0429 * 0.064), 0.064,
       -0.04 * sqrt(0.0429 * 1.25), -0.11 * sqrt(0.064 * 1.25), 1.25
@@ -173,7 +173,7 @@ Hodson_2023_radiotherapy_antipdl1_olaparib_azd0156_mouse <- function() {
   model({
     # Individual parameters
     q0 <- exp(lrbase_core + etalrbase_core)
-    lambda <- exp(lp + etalp)
+    lambda <- exp(lkgrow_rim + etalkgrow_rim)
     kprod_apc_rt <- exp(lkprod_apc_rt)
     k_exhaustion_cd8 <- exp(lk_exhaustion_cd8 + etalk_exhaustion_cd8)
 

@@ -55,7 +55,7 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 | nlmixr2 parameter | Linear-scale value | Source location | Table 3 RSE |
 |-------------------|--------------------|-----------------|-------------|
 | `lrbase`        | $\lambda_0 = 0.923$ | Table 3, row 1 | 26.54% |
-| `lovdp`           | $\mathrm{OVDP} = 0.132$ | Table 3, row 2 | 25.37% |
+| `loverdispersion`           | $\mathrm{OVDP} = 0.132$ | Table 3, row 2 | 25.37% |
 | `lcoef_pdv`      | $\theta_{\mathrm{PDV}} = 0.447$ | Table 3, row 3 | 21.40% |
 | `lcoef_pdv_steroid`    | $\theta_{\mathrm{PDV\_S}} = 0.145$ | Table 3, row 4 | 32.06% |
 | `lcoef_ppdv`     | $\theta_{\mathrm{PPDV}} = 0.150$ | Table 3, row 5 | 48.00% |

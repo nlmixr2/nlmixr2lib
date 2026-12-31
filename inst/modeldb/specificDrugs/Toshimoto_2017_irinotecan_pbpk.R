@@ -163,7 +163,10 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     "inv_beta_sn38g",
     "inv_beta_npc",
     "inv_fbile_npc",
-    "inv_beta_apc"
+    "inv_beta_apc",
+    "ratio_ps_active_dif_enterocyte",
+    "ratio_ps_active_dif_enterocyte_sn38",
+    "ratio_ps_active_dif_enterocyte_sn38g"
   )
 
   # Time in hours. Every volume, flow and clearance in Supplementary Tables 1
@@ -640,7 +643,7 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     label("Hepatic-to-intestinal ratio of CES-mediated SN-38 formation (unitless)") # Suppl Table 4A ID 2: CL SN-38,h / CL SN-38,ent 1.379
     lps_dif_eff_ent <- log(0.085)
     label("Irinotecan enterocyte basolateral passive-diffusion clearance (L/h/kg)") # Suppl Table 4A ID 2: PSdif,eff,ent 0.085
-    rdif_ent <- 0.399
+    ratio_ps_active_dif_enterocyte <- 0.399
     label("Irinotecan enterocyte active-to-passive apical efflux ratio (unitless)") # Suppl Table 4A ID 2: Rdif,ent 0.399
     lr_met_cyp3a <- log(1.106)
     label("Hepatic-to-intestinal ratio of CYP3A-mediated NPC and APC formation (unitless)") # Suppl Table 4A ID 2: CL NPC,h / CL NPC,ent 1.106
@@ -650,7 +653,7 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     label("SN-38 central (blood) volume (L/kg)") # Suppl Table 4B ID 2: Vcentral 0.078
     lka_sn38 <- log(6.454)
     label("SN-38 lumen-to-enterocyte absorption rate constant (1/h)") # Suppl Table 4B ID 2: ka 6.454
-    rdif_h_sn38 <- 0.188
+    ratio_ps_dif_active_liver_sn38 <- 0.188
     label("SN-38 hepatic passive-to-active uptake ratio Rdif,h (unitless)") # Suppl Table 4B ID 2: Rdif,h 0.188
     inv_beta_sn38 <- 1.388
     label("SN-38 reciprocal of the hepatic elimination fraction beta (unitless)") # Suppl Table 4B ID 2: 1/beta 1.388
@@ -662,7 +665,7 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     label("SN-38 biliary transit rate constant (1/h)") # Suppl Table 4B ID 2: kbile 0.053
     lkfeces_sn38 <- log(1.053)
     label("SN-38 faecal transit rate constant (1/h)") # Suppl Table 4B ID 2: kfeces 1.053
-    rdif_ent_sn38 <- 7.277
+    ratio_ps_active_dif_enterocyte_sn38 <- 7.277
     label("SN-38 enterocyte active-to-passive apical efflux ratio (unitless)") # Suppl Table 4B ID 2: Rdif,ent 7.277
     lr_ugt_h_ent_sn38 <- log(1.852)
     label("Hepatic-to-intestinal ratio of UGT1A1-mediated SN-38G formation (unitless)") # Suppl Table 4B ID 2: CL SN-38G,h / CL SN-38G,ent 1.852
@@ -672,7 +675,7 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     label("SN-38G central (blood) volume (L/kg)") # Suppl Table 4C ID 2: Vcentral 0.289
     lka_sn38g <- log(1.527)
     label("SN-38G lumen-to-enterocyte absorption rate constant (1/h)") # Suppl Table 4C ID 2: ka 1.527
-    rdif_h_sn38g <- 0.924
+    ratio_ps_dif_active_liver_sn38g <- 0.924
     label("SN-38G hepatic passive-to-active uptake ratio Rdif,h (unitless)") # Suppl Table 4C ID 2: Rdif,h 0.924
     inv_beta_sn38g <- 9.95
     label("SN-38G reciprocal of the hepatic elimination fraction beta (unitless)") # Suppl Table 4C ID 2: 1/beta 9.950
@@ -682,7 +685,7 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     label("SN-38G biliary transit rate constant (1/h)") # Suppl Table 4C ID 2: kbile 0.156
     lkfeces_sn38g <- log(0.224)
     label("SN-38G faecal transit rate constant (1/h)") # Suppl Table 4C ID 2: kfeces 0.224
-    rdif_ent_sn38g <- 3.103
+    ratio_ps_active_dif_enterocyte_sn38g <- 3.103
     label("SN-38G enterocyte active-to-passive apical efflux ratio (unitless)") # Suppl Table 4C ID 2: Rdif,ent 3.103
     lkdec_sn38g <- log(0.083)
     label("Luminal deconjugation rate constant, SN-38G to SN-38 (1/h)") # Suppl Table 4C ID 2: kdec 0.083
@@ -1129,7 +1132,7 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     #          LOWER it by 0.6-3.5 percent, which would falsify that figure.
     #    The supplement form is therefore what the authors ran, and is used
     #    here. See the vignette Errata.
-    ps_act_eff_ent_pop <- rdif_ent * apical_ratio * ps_dif_eff_ent
+    ps_act_eff_ent_pop <- ratio_ps_active_dif_enterocyte * apical_ratio * ps_dif_eff_ent
     #    SAR, the common hepatic-to-intestinal ratio of passive
     #    diffusional permeability (Supplementary Text, "Optional
     #    equation"), is shared by all five compounds. It is identified
@@ -1149,13 +1152,13 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     #    Table 4 footnote a: fglu = 1 - fbile).
     beta_sn38 <- 1 / inv_beta_sn38
     fglu_sn38 <- 1 / inv_fglu_sn38
-    ps_act_inf_h_sn38_pop <- clint_hepatic_overall_sn38 / beta_sn38 / (1 + rdif_h_sn38)
-    ps_dif_eff_h_sn38_pop <- ps_act_inf_h_sn38_pop * rdif_h_sn38
+    ps_act_inf_h_sn38_pop <- clint_hepatic_overall_sn38 / beta_sn38 / (1 + ratio_ps_dif_active_liver_sn38)
+    ps_dif_eff_h_sn38_pop <- ps_act_inf_h_sn38_pop * ratio_ps_dif_active_liver_sn38
     cl_elim_h_sn38 <- ps_dif_eff_h_sn38_pop * beta_sn38 / (1 - beta_sn38)
     cl_glu_h_pop <- cl_elim_h_sn38 * fglu_sn38
     cl_bile_sn38_pop <- cl_elim_h_sn38 * (1 - fglu_sn38)
     ps_dif_eff_ent_sn38_pop <- ps_dif_eff_h_sn38_pop / sar
-    ps_act_eff_ent_sn38_pop <- rdif_ent_sn38 * apical_ratio * ps_dif_eff_ent_sn38_pop
+    ps_act_eff_ent_sn38_pop <- ratio_ps_active_dif_enterocyte_sn38 * apical_ratio * ps_dif_eff_ent_sn38_pop
     cl_glu_ent_pop <- cl_glu_h_pop / r_ugt_h_ent_sn38
 
     #    SN-38G: active OATP1B1 uptake, biliary excretion only. It is not
@@ -1163,11 +1166,11 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     #    fbile = 1 by Equation 4 and is not an optimised unknown -- which
     #    is why Table I leaves the 1/fbile cell for SN-38G empty.
     beta_sn38g <- 1 / inv_beta_sn38g
-    ps_act_inf_h_sn38g_pop <- clint_hepatic_overall_sn38g / beta_sn38g / (1 + rdif_h_sn38g)
-    ps_dif_eff_h_sn38g_pop <- ps_act_inf_h_sn38g_pop * rdif_h_sn38g
+    ps_act_inf_h_sn38g_pop <- clint_hepatic_overall_sn38g / beta_sn38g / (1 + ratio_ps_dif_active_liver_sn38g)
+    ps_dif_eff_h_sn38g_pop <- ps_act_inf_h_sn38g_pop * ratio_ps_dif_active_liver_sn38g
     cl_bile_sn38g_pop <- ps_dif_eff_h_sn38g_pop * beta_sn38g / (1 - beta_sn38g)
     ps_dif_eff_ent_sn38g_pop <- ps_dif_eff_h_sn38g_pop / sar
-    ps_act_eff_ent_sn38g_pop <- rdif_ent_sn38g * apical_ratio * ps_dif_eff_ent_sn38g_pop
+    ps_act_eff_ent_sn38g_pop <- ratio_ps_active_dif_enterocyte_sn38g * apical_ratio * ps_dif_eff_ent_sn38g_pop
 
     #    NPC: no active uptake, so Equation 1 collapses to CLint,all =
     #    PSdif,inf,h * beta. NPC is both hydrolysed to SN-38 and excreted

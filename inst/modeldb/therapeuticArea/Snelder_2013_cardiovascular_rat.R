@@ -140,8 +140,8 @@ Snelder_2013_cardiovascular_rat <- function() {
     # `lfb` of Fu_2023_cardiovascular_qsp.R (which has one shared
     # feedback constant) with the same _<STATE> suffix that file already
     # uses for lkout_<STATE> and lrbase_<STATE>.
-    lfb_co     <- log(0.00378)      ; label("Magnitude of the negative feedback of MAP on CO production, FB1 (1/mmHg)")   # Snelder 2013 Table 5 (FB1 = 0.00378 1/mmHg, SE 0.000148, CV 3.92%, 95% CI 0.00349-0.00407). The Results text quotes 0.00379 for the same estimate when contrasting it with the amlodipine-omitted value of 0.00454; Table 5 is the final-model number and is used here.
-    lfb_tpr    <- log(0.00492)      ; label("Magnitude of the negative feedback of MAP on TPR production, FB2 (1/mmHg)")  # Snelder 2013 Table 5 (FB2 = 0.00492 1/mmHg, SE 0.00101, CV 20.5%, 95% CI 0.00294-0.00690)
+    lgain_feedback_map_co     <- log(0.00378)      ; label("Magnitude of the negative feedback of MAP on CO production, FB1 (1/mmHg)")   # Snelder 2013 Table 5 (FB1 = 0.00378 1/mmHg, SE 0.000148, CV 3.92%, 95% CI 0.00349-0.00407). The Results text quotes 0.00379 for the same estimate when contrasting it with the amlodipine-omitted value of 0.00454; Table 5 is the final-model number and is used here.
+    lgain_feedback_map_tpr    <- log(0.00492)      ; label("Magnitude of the negative feedback of MAP on TPR production, FB2 (1/mmHg)")  # Snelder 2013 Table 5 (FB2 = 0.00492 1/mmHg, SE 0.00101, CV 20.5%, 95% CI 0.00294-0.00690)
 
     # ==================================================================
     # CIRCADIAN RHYTHM ON MAP -- Snelder 2013 Equation 2 and Results.
@@ -274,8 +274,8 @@ Snelder_2013_cardiovascular_rat <- function() {
     bsl_CO   <- bsl_MAP / bsl_TPR
     kout_CO  <- exp(lkout_CO)
     kout_TPR <- exp(lkout_TPR)
-    fb1      <- exp(lfb_co)
-    fb2      <- exp(lfb_tpr)
+    fb1      <- exp(lgain_feedback_map_co)
+    fb2      <- exp(lgain_feedback_map_tpr)
 
     # ==================================================================
     # 2. Steady-state production rate constants -- Snelder 2013

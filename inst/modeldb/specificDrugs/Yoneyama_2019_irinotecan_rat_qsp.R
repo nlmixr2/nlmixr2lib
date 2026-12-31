@@ -282,7 +282,7 @@ Yoneyama_2019_irinotecan_rat_qsp <- function() {
     # Intestinal crypt-villus cell dynamics & citrulline TD (Table 1).
     # nPPC = 4 is encoded structurally by compartments ppc1..ppc4.
     # ------------------------------------------------------------------
-    lsc_ss <- fixed(log(10))
+    lrbase_stem <- fixed(log(10))
     label("Steady-state number of stem cells per crypt (cells)") # Table 1 SCss = 10 cells (NA); Supp 6 TH16 = 10 FIX (Shankaran 2018)
     lkgrow_stem <- fixed(log(1.5))
     label("Stem cell doubling rate constant (1/day)") # Table 1 k1 = 1.5 1/day (NA); Supp 6 TH17 = 1.5 FIX (Shankaran 2018)
@@ -346,7 +346,7 @@ Yoneyama_2019_irinotecan_rat_qsp <- function() {
     dmaxm <- exp(ldmaxm)
     ed50_presystemic_sn38 <- exp(led50_presystemic_sn38)
 
-    sc_ss <- exp(lsc_ss)
+    rbase_stem <- exp(lrbase_stem)
     kgrow_stem <- exp(lkgrow_stem)
     k_ppc <- exp(lk_ppc)
     k_ent <- exp(lk_ent)
@@ -363,8 +363,8 @@ Yoneyama_2019_irinotecan_rat_qsp <- function() {
     kel_sn38 <- cl_sn38 / vc_sn38
 
     kin <- rbase * kout
-    ppc1_ss <- sc_ss * (kgrow_stem / k_ppc)
-    enbl <- 16 * sc_ss * (kgrow_stem / k_ent) * cv_ratio
+    ppc1_ss <- rbase_stem * (kgrow_stem / k_ppc)
+    enbl <- 16 * rbase_stem * (kgrow_stem / k_ent) * cv_ratio
 
     # Saturable presystemic loss and SN-38 formation (Eqs. 6-7; Supp 6)
     f_loss <- dmaxp / (ed50_presystemic_irinotecan + DOSE)
@@ -392,7 +392,7 @@ Yoneyama_2019_irinotecan_rat_qsp <- function() {
     d/dt(central_sn38) <- ka_sn38 * depot_sn38 + (vmax / (km + Cc) + fm_sn38 * cl) * central / vc - kel_sn38 * central_sn38
 
     # 5. ODE system -- Intestinal crypt-villus cell dynamics (Eqs. 8-17)
-    d/dt(stem) <- kgrow_stem * sc_ss * fdbc - kgrow_stem * stem - kl_tadc * stem * (abs(sc_ss / stem))^hill
+    d/dt(stem) <- kgrow_stem * rbase_stem * fdbc - kgrow_stem * stem - kl_tadc * stem * (abs(rbase_stem / stem))^hill
     d/dt(ppc1) <- kgrow_stem * stem - k_ppc * ppc1 - kl_tadc * ppc1 * (abs(ppc1_ss / ppc1))^hill
     d/dt(ppc2) <- 2 * k_ppc * ppc1 - k_ppc * ppc2 - kl_tadc * ppc2 * (abs(2 * ppc1_ss / ppc2))^hill
     d/dt(ppc3) <- 2 * k_ppc * ppc2 - k_ppc * ppc3 - kl_tadc * ppc3 * (abs(4 * ppc1_ss / ppc3))^hill
@@ -413,7 +413,7 @@ Yoneyama_2019_irinotecan_rat_qsp <- function() {
     d/dt(moderator4) <- ktol * (moderator3 - moderator4)
 
     # 7. Initial conditions (Supplement 7 lines 38-42; Supp 6 lines 82-92)
-    stem(0) <- sc_ss
+    stem(0) <- rbase_stem
     ppc1(0) <- ppc1_ss
     ppc2(0) <- 2 * ppc1_ss
     ppc3(0) <- 4 * ppc1_ss

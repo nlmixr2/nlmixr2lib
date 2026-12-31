@@ -44,7 +44,7 @@ Yu_2016_melittin_pexiganan_apidaecin <- function() {
   )
 
   ini({
-    zmic <- 2.71
+    mic_pharmacodynamic <- 2.71
     label("Pharmacodynamic MIC zMIC, net growth zero, in multiples of MIC (unitless)") # Yu 2016 Table S2, row 'MelPexApi', zMIC = 2.71 (95% CI 2.18,3.18); multiples of the measured MIC
     hill <- 5.21
     label("Hill steepness coefficient kappa of the net-growth curve (unitless)") # Yu 2016 Table S2, row 'MelPexApi', kappa = 5.21 (95% CI 4.02,6.60)
@@ -64,7 +64,7 @@ Yu_2016_melittin_pexiganan_apidaecin <- function() {
     # AMP(s) concentration a, held static in the central compartment (no PK);
     # expressed in multiples of the broth-microdilution MIC.
     amp <- central
-    ratio <- (amp / zmic)^hill
+    ratio <- (amp / mic_pharmacodynamic)^hill
 
     # Regoes (2004) net-growth Hill function (Yu 2016 equations 3-4).
     mu <- (psimax - psimin) * ratio / (ratio - psimin / psimax)

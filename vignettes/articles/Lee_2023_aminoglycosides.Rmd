@@ -106,11 +106,11 @@ is the quantity the packaged ODE reproduces.
 
 ```{r psi-fn}
 psi_fn <- function(a, pars) {
-  zmic <- exp(pars[["lzmic"]])
+  mic_pharmacodynamic <- exp(pars[["lmic_pharmacodynamic"]])
   h <- pars[["hill"]]
   pmax <- pars[["psimax"]]
   pmin <- pars[["psimin"]]
-  frac <- (a / zmic)^h
+  frac <- (a / mic_pharmacodynamic)^h
   pmax - (pmax - pmin) * frac / (frac - pmin / pmax)
 }
 pars <- lapply(mods, function(m) m$theta)
@@ -123,12 +123,12 @@ psi_df <- do.call(rbind, lapply(drugs, function(d) {
 }))
 zmic_df <- data.frame(
   drug = drugs,
-  zmic = vapply(drugs, function(d) exp(pars[[d]][["lzmic"]]), numeric(1))
+  mic_pharmacodynamic = vapply(drugs, function(d) exp(pars[[d]][["lmic_pharmacodynamic"]]), numeric(1))
 )
 ggplot(psi_df, aes(conc, psi, colour = drug)) +
   geom_hline(yintercept = 0, linetype = "dashed") +
   geom_line() +
-  geom_vline(data = zmic_df, aes(xintercept = zmic, colour = drug),
+  geom_vline(data = zmic_df, aes(xintercept = mic_pharmacodynamic, colour = drug),
              linetype = "dotted") +
   scale_x_log10() +
   labs(x = "Concentration (ug/mL)", y = "Net growth rate psi (log10 CFU/mL/h)",
@@ -185,7 +185,7 @@ simulation held at `a = zMIC` must stay at the 6.21 log10 CFU/mL baseline for al
 
 ```{r check-zmic}
 zmic_flat <- vapply(drugs, function(d) {
-  z <- exp(pars[[d]][["lzmic"]])
+  z <- exp(pars[[d]][["lmic_pharmacodynamic"]])
   s <- sim_tk(d, z)
   max(abs(s$log_cfu - 6.21))
 }, numeric(1))
@@ -237,10 +237,10 @@ two-fold dilution step of the measured MIC.
 ```{r check-mic}
 mic_cmp <- data.frame(
   drug = drugs,
-  zmic = vapply(drugs, function(d) exp(pars[[d]][["lzmic"]]), numeric(1)),
+  mic_pharmacodynamic = vapply(drugs, function(d) exp(pars[[d]][["lmic_pharmacodynamic"]]), numeric(1)),
   mic = unname(mic_tab[drugs])
 )
-mic_cmp$ratio <- mic_cmp$zmic / mic_cmp$mic
+mic_cmp$ratio <- mic_cmp$mic_pharmacodynamic / mic_cmp$mic
 mic_cmp
 stopifnot(all(mic_cmp$ratio > 0.4 & mic_cmp$ratio < 2))
 ```

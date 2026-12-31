@@ -86,7 +86,13 @@ Landersdorfer_2012_vildagliptin_qsp <- function() {
     "glucose",
     "insulin"
   )
-  paper_specific_parameters <- c("lk_depot_transit1", "lrmaxc", "lrmaxp", "lsf_activity_dpp4")
+  paper_specific_parameters <- c(
+    "lk_depot_transit1",
+    "lrmaxc",
+    "lrmaxp",
+    "lsf_activity_dpp4",
+    "lkform_complex_high_affinity"
+  )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. The four glucose_gut_* states hold GRAMS of glucose
@@ -171,7 +177,7 @@ Landersdorfer_2012_vildagliptin_qsp <- function() {
     lq      <- log(40.1)         ; label("Inter-compartmental clearance CL_ic (L/h)")                  # Companion Table 1: CL_ic = 40.1 (BSV 34%, SE 11%)
     lfdepot <- fixed(log(0.772)) ; label("Oral bioavailability F (fraction)")                          # Companion Table 1 footnote *: F = 77.2%, fixed from the model including i.v. data
     lkd     <- log(71.9)         ; label("Equilibrium dissociation constant K_d (nmol/L)")             # Companion Table 1: K_d = 71.9 (BSV 54%, SE 16%)
-    lk2     <- log(23.4)         ; label("Conversion rate weak -> high-affinity complex k_2 (1/h)")    # Companion Table 1: k_2 = 23.4 (BSV 70%, SE 22%)
+    lkform_complex_high_affinity     <- log(23.4)         ; label("Conversion rate weak -> high-affinity complex k_2 (1/h)")    # Companion Table 1: k_2 = 23.4 (BSV 70%, SE 22%)
     lkoff   <- log(0.612)        ; label("Dissociation rate of vildagliptin from DPP-4 k_off (1/h)")   # Companion Table 1: k_off = 0.612 (BSV 94%, SE 27%)
     lkdeg   <- log(0.110)        ; label("Hydrolysis rate of vildagliptin by DPP-4 k_deg (1/h)")       # Companion Table 1: k_deg = 0.110 (BSV 81%, SE 26%)
     lrmaxc  <- log(5.0)          ; label("Total DPP-4 in the central compartment R_maxC (nmol)")       # Companion Table 1: R_maxC = 5.0 (BSV 12%, SE 4%)
@@ -245,7 +251,7 @@ Landersdorfer_2012_vildagliptin_qsp <- function() {
     etalvp    ~ 0.1369     # Companion Table 1: BSV V_P 37%
     etalq     ~ 0.1156     # Companion Table 1: BSV CL_ic 34%
     etalkd    ~ 0.2916     # Companion Table 1: BSV K_d 54%
-    etalk2    ~ 0.4900     # Companion Table 1: BSV k_2 70%
+    etalkform_complex_high_affinity    ~ 0.4900     # Companion Table 1: BSV k_2 70%
     etalkoff  ~ 0.8836     # Companion Table 1: BSV k_off 94%
     etalkdeg  ~ 0.6561     # Companion Table 1: BSV k_deg 81%
     etalrmaxc ~ 0.0144     # Companion Table 1: BSV R_maxC 12%
@@ -323,7 +329,7 @@ Landersdorfer_2012_vildagliptin_qsp <- function() {
     q     <- exp(lq     + etalq)
     fdep  <- exp(lfdepot)
     kd    <- exp(lkd    + etalkd)
-    k2    <- exp(lk2    + etalk2)
+    kform_complex_high_affinity    <- exp(lkform_complex_high_affinity    + etalkform_complex_high_affinity)
     koff  <- exp(lkoff  + etalkoff)
     kdegv <- exp(lkdeg  + etalkdeg)
     rmaxc <- exp(lrmaxc + etalrmaxc)
@@ -368,8 +374,8 @@ Landersdorfer_2012_vildagliptin_qsp <- function() {
 
     # Slow tight-binding rate, V_max = k_2 * C * (R_max - DR) / (K_d + C),
     # in nmol/h of complex formed.
-    v_maxc <- k2 * Cc_nM * central_dpp4_unbound / (kd + Cc_nM)
-    v_maxp <- k2 * Cp_nM * peripheral1_dpp4_unbound / (kd + Cp_nM)
+    v_maxc <- kform_complex_high_affinity * Cc_nM * central_dpp4_unbound / (kd + Cc_nM)
+    v_maxp <- kform_complex_high_affinity * Cp_nM * peripheral1_dpp4_unbound / (kd + Cp_nM)
 
     d/dt(depot)              <- -k_depot_transit1 * depot
     d/dt(transit1)           <-  k_depot_transit1 * depot - k_transit1_central * transit1

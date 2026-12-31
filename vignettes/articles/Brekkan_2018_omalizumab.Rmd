@@ -101,7 +101,7 @@ convention (`x_per_day = x_per_h * 24`, `V_L = V_mL / 1000`).
 | Complex clearance | `lcl_complex` | 5.86 mL/h | Appendix 1 Table 1A, `CLComp` |
 | Complex central volume | `lvc_complex` | 3630 mL | Appendix 1 Table 1A, `VCOMP` |
 | IgE synthesis rate | `lksyn` | 0.158 nmol/h | Appendix 1 Table 1A, `ksyn` |
-| Dissociation constant at ratio 1 | `lkd0` | 0.00107 nmol/mL = 1.07 nM | Appendix 1 Table 1A, `Kd0` |
+| Dissociation constant at ratio 1 | `lkd_equimolar` | 0.00107 nmol/mL = 1.07 nM | Appendix 1 Table 1A, `Kd0` |
 | Kd ratio exponent | `pow_kd_omalizumab_ige_ratio` | 0.157 | Appendix 1 Table 1A, `pow_kd_omalizumab_ige_ratio` |
 | IIV on ka / CLOMA / VOMA | `etalka`, `etalcl`, `etalvc` | CV 0.40 / 0.20 / 0.13 | Appendix 1 Table 1A, footnote b |
 | IIV on CLIGE / ksyn | `etalcl_ige`, `etalksyn` | CV 0.25 / 0.23 | Appendix 1 Table 1A, footnote b |

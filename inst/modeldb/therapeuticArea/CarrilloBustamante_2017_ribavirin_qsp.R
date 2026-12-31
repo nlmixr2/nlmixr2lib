@@ -160,7 +160,7 @@ CarrilloBustamante_2017_ribavirin_qsp <- function() {
     label("Basic reproductive number R0 (unitless)") # Table 1 Model C: R0 = 4.96 (r.s.e 13%)
     lkdeath_infected <- log(0.60)
     label("Infected-cell death rate delta (1/day)") # Table 1 Model C: delta_I = 0.60 /day (16%)
-    lp <- log(1.82)
+    lprod_virus <- log(1.82)
     label("Viral production rate p (FFU/day)") # Table 1 Model C: p = 1.82 FFU/day (22%)
     lyield_ast_infected <- log(18.0e-4)
     label("AST released per dying infected cell alpha (U*mL/L/cells)") # Table 1 Model C: alpha = 18.0 x10^-4 (15%)
@@ -214,7 +214,7 @@ CarrilloBustamante_2017_ribavirin_qsp <- function() {
     # =========================================================================
     reproduction_basic <- exp(lreproduction_basic)
     kdeath_infected <- exp(lkdeath_infected)
-    p <- exp(lp)
+    prod_virus <- exp(lprod_virus)
     yield_ast_infected <- exp(lyield_ast_infected)
     ksyn_ast <- exp(lksyn_ast)
     ED50F <- exp(lED50F)
@@ -229,7 +229,7 @@ CarrilloBustamante_2017_ribavirin_qsp <- function() {
     # / (p * T0)). Only the product p * T0 is identifiable, so beta uses the
     # baseline (untreated) p and delta.
     # =========================================================================
-    beta <- reproduction_basic * kel_virus * kdeath_infected / (p * target0)
+    beta <- reproduction_basic * kel_virus * kdeath_infected / (prod_virus * target0)
 
     # =========================================================================
     # 3. Dose-dependent Emax (Hill = 1) drug effectiveness, gated to the
@@ -243,7 +243,7 @@ CarrilloBustamante_2017_ribavirin_qsp <- function() {
     eps <- on_treat * DOSE_FAVIPIRAVIR_MGKG / (DOSE_FAVIPIRAVIR_MGKG + ED50F)
     gamma <- on_treat * DOSE_RIBAVIRIN_MGKG / (DOSE_RIBAVIRIN_MGKG + ED50R)
 
-    p_eff <- p * (1 - eps) # favipiravir reduces viral production
+    p_eff <- prod_virus * (1 - eps) # favipiravir reduces viral production
     delta_eff <- kdeath_infected * (1 - gamma) # Model C: ribavirin protects infected cells
 
     # =========================================================================

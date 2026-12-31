@@ -73,7 +73,7 @@ Clewe_2020_TB_MTP_mouse <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lk_fbugs_nbugs", "lk_sbugs_fbugs", "lk_sbugs_nbugs")
+  paper_specific_parameters <- c("lk_fbugs_nbugs", "lk_sbugs_fbugs", "lk_sbugs_nbugs", "lk_nbugs_sbugs")
 
   ini({
     lkgrow <- log(2.61529)
@@ -91,7 +91,7 @@ Clewe_2020_TB_MTP_mouse <- function() {
     lk_sbugs_nbugs <- log(0.183026)
     label("First-order S->N transfer rate kSN (1/day)") # S3 NMcode THETA(5) = 0.183026; Table 2 kSN (CFU + MPN) = 0.183, RSE 18
 
-    lkns <- log(0.490188 / 100)
+    lk_nbugs_sbugs <- log(0.490188 / 100)
     label("First-order N->S transfer rate kNS (1/day)") # S3 NMcode THETA(6) = 0.490188, KNS = THETA(6)/100; Table 2 kNS (CFU + MPN) = 0.49 x 10^-2, RSE 16
 
     lrbase_fbugs <- fixed(log(558.008))
@@ -117,7 +117,7 @@ Clewe_2020_TB_MTP_mouse <- function() {
     k_fbugs_nbugs <- exp(lk_fbugs_nbugs)
     k_sbugs_fbugs <- exp(lk_sbugs_fbugs)
     k_sbugs_nbugs <- exp(lk_sbugs_nbugs)
-    kns <- exp(lkns)
+    k_nbugs_sbugs <- exp(lk_nbugs_sbugs)
     rbase_fbugs <- exp(lrbase_fbugs)
     s0 <- exp(lrbase)
 
@@ -131,8 +131,8 @@ Clewe_2020_TB_MTP_mouse <- function() {
     # Eqs. 9-11 as coded in S3 NMcode: exponential growth of F
     # (GROWTHFUNC = KG); no N->F transfer.
     d/dt(fbugs) <- fbugs * kgrow + k_sbugs_fbugs * sbugs - kfs * fbugs - k_fbugs_nbugs * fbugs
-    d/dt(sbugs) <- kfs * fbugs + kns * nbugs - k_sbugs_nbugs * sbugs - k_sbugs_fbugs * sbugs
-    d/dt(nbugs) <- k_sbugs_nbugs * sbugs + k_fbugs_nbugs * fbugs - kns * nbugs
+    d/dt(sbugs) <- kfs * fbugs + k_nbugs_sbugs * nbugs - k_sbugs_nbugs * sbugs - k_sbugs_fbugs * sbugs
+    d/dt(nbugs) <- k_sbugs_nbugs * sbugs + k_fbugs_nbugs * fbugs - k_nbugs_sbugs * nbugs
 
     log_cfu <- log(fbugs + sbugs)
     log_bacteria_total <- log(fbugs + sbugs + nbugs)

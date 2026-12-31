@@ -132,7 +132,7 @@ Held_2019_compoundA_rat <- function() {
     # ---- LPS challenge & TNF-alpha turnover PD (Table 3; Eqs. 3-5, 7) ------
     lkel_lps <- log(8.36)
     label("First-order elimination rate constant of LPS from biophase, kLPS (1/h)") # Table 3: kLPS = 8.36 h^-1 (CV 29%, t1/2 5 min)
-    lks <- log(3.28)
+    lktr_signal <- log(3.28)
     label("First-order signal transduction rate constant across S1-S3, ks (1/h)") # Table 3: ks = 3.28 h^-1 (CV 8.1%, t1/2 13 min)
     lkm_lps <- log(0.0789)
     label("LPS biophase amount at half-maximal signal stimulation, Km,LPS (ug/kg)") # Table 3: Km,LPS = 0.0789 ug/kg (CV 19%)
@@ -181,7 +181,7 @@ Held_2019_compoundA_rat <- function() {
 
     # Individual LPS challenge and TNF-alpha turnover parameters (Eqs. 3-5, 7, Table 3, Appendix 1)
     kel_lps <- exp(lkel_lps + etalkel_lps)
-    ks <- exp(lks)
+    ktr_signal <- exp(lktr_signal)
     km_lps <- exp(lkm_lps)
     smax <- exp(lsmax)
     sc50 <- exp(lsc50 + etalsc50)
@@ -205,9 +205,9 @@ Held_2019_compoundA_rat <- function() {
     d/dt(lps) <- -kel_lps * lps
 
     # Eq. 4: Three-compartment LPS signal transduction chain (S1 -> S2 -> S3)
-    d/dt(signal1) <- ks * (lps / (km_lps + lps) - signal1)
-    d/dt(signal2) <- ks * (signal1 - signal2)
-    d/dt(signal3) <- ks * (signal2 - signal3)
+    d/dt(signal1) <- ktr_signal * (lps / (km_lps + lps) - signal1)
+    d/dt(signal2) <- ktr_signal * (signal1 - signal2)
+    d/dt(signal3) <- ktr_signal * (signal2 - signal3)
 
     # Eq. 5: Sigmoidal LPS stimulation of TNF-alpha release (ng/L/h)
     stim <- smax * (signal3^hill) / (sc50^hill + signal3^hill)

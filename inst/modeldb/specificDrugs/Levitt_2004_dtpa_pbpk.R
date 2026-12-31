@@ -113,15 +113,22 @@ Levitt_2004_dtpa_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "f_antecubital_muscle",
+    "f_antecubital_skin",
+    "f_antecubital_adipose",
+    "f_antecubital_other"
+  )
+
   ini({
     # ---- DTPA-specific parameter (Levitt 2004 Methods, Supp 1) -------------
     lcl_renal <- log(0.096); label("Renal clearance rclr on free kidney water (L/min)") # Levitt 2004 Methods ('renal clearance was adjusted') and Supp 1 (rclr := 0.096; fitted)
 
     # ---- Standard-arm antecubital vein parameters (Levitt 2004 Fig 1, Results) --
-    fr_muscle <- fixed(0.05); label("Fraction of antecubital vein blood flow draining skeletal muscle (fraction)") # Levitt 2004 Fig 1 and Results ('standard arm' frmuscle = 0.05)
-    fr_skin <- fixed(0.25); label("Fraction of antecubital vein blood flow draining skin (fraction)") # Levitt 2004 Fig 1 and Results ('standard arm' frskin = 0.25)
-    fr_adipose <- fixed(0.075); label("Fraction of antecubital vein blood flow draining adipose tissue (fraction)") # Levitt 2004 Fig 1 and Results ('standard arm' fradipose = 0.075)
-    fr_other <- fixed(0.10); label("Fraction of antecubital vein blood flow draining other connective tissue (fraction)") # Levitt 2004 Fig 1 and Results ('standard arm' frother = 0.1)
+    f_antecubital_muscle <- fixed(0.05); label("Fraction of antecubital vein blood flow draining skeletal muscle (fraction)") # Levitt 2004 Fig 1 and Results ('standard arm' frmuscle = 0.05)
+    f_antecubital_skin <- fixed(0.25); label("Fraction of antecubital vein blood flow draining skin (fraction)") # Levitt 2004 Fig 1 and Results ('standard arm' frskin = 0.25)
+    f_antecubital_adipose <- fixed(0.075); label("Fraction of antecubital vein blood flow draining adipose tissue (fraction)") # Levitt 2004 Fig 1 and Results ('standard arm' fradipose = 0.075)
+    f_antecubital_other <- fixed(0.10); label("Fraction of antecubital vein blood flow draining other connective tissue (fraction)") # Levitt 2004 Fig 1 and Results ('standard arm' frother = 0.1)
     lq_shunt_per_kg <- fixed(log(1.0)); label("Arteriovenous shunt blood flow per unit shunt tissue mass, 1/vshunt (L/min/kg)") # Levitt 2004 Results ('vshunt = 1 ml/min/gm' = 1 L/min/kg)
 
     # ---- Residual error placeholders (deterministic single-subject fit) ----
@@ -215,9 +222,9 @@ Levitt_2004_dtpa_pbpk <- function() {
     d/dt(shunt) <- qw_shunt * (c_arterial - c_shunt)
 
     # ---- 4. Observations: arterial (Cc) & antecubital vein (Carm) plasma ---
-    fr_shunt <- 1 - fr_muscle - fr_skin - fr_adipose - fr_other
-    c_arm <- fr_skin * c_skin + fr_muscle * c_muscle + fr_other * c_other +
-      fr_adipose * c_adipose + fr_shunt * c_shunt
+    fr_shunt <- 1 - f_antecubital_muscle - f_antecubital_skin - f_antecubital_adipose - f_antecubital_other
+    c_arm <- f_antecubital_skin * c_skin + f_antecubital_muscle * c_muscle + f_antecubital_other * c_other +
+      f_antecubital_adipose * c_adipose + fr_shunt * c_shunt
 
     # Convert free plasma-water concentration to plasma concentration (concunit = 4)
     Cc <- watfrpl * c_arterial

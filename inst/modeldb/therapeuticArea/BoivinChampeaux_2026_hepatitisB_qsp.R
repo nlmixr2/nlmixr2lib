@@ -538,7 +538,7 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     # Not one of the paper's 319 parameters; exposed so the uninfected
     # baseline (HBV0 = 0) and the acute infection (HBV0 = 0.333) are the
     # same model with one parameter changed.
-    hbv0 <- 0.333 ; label("Initial plasma HBV inoculum; 1000 copies / 3000 mL (virion/mL)")     # SM1 section 1
+    rbase_hbv <- 0.333 ; label("Initial plasma HBV inoculum; 1000 copies / 3000 mL (virion/mL)")     # SM1 section 1
 
     # =====================================================================
     # Synthesis, proliferation, recruitment & activation rate constants (T3)
@@ -1607,7 +1607,7 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     IL4_LV(0)      <- 0           # pg/mL
     IL2_LV(0)      <- 0           # pg/mL
     IL12_LV(0)     <- 0           # pg/mL
-    HBV_PL(0)      <- hbv0        # virion/mL; 0 = uninfected, 0.333 = acute inoculum
+    HBV_PL(0)      <- rbase_hbv        # virion/mL; 0 = uninfected, 0.333 = acute inoculum
     SVP_PL(0)      <- 0           # item/mL
     HBeAg_PL(0)    <- 0           # IU/mL
     HBcAg_PL(0)    <- 0           # molecule/mL

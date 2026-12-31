@@ -145,5 +145,13 @@ former_names:
   now: pow_feedback_systemic
   models: 1
   step: short-names
+- name: lgam1
+  now: lpow_feedback_reticulocyte
+  models: 1
+  step: short-stems
+- name: lgam2
+  now: lpow_feedback_rbc
+  models: 1
+  step: short-stems
 gloss: canonical feedback exponent of a Friberg-type model
 section: Paper-named mechanistic parameters

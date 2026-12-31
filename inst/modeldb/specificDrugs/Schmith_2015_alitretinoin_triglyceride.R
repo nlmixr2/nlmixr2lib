@@ -80,6 +80,8 @@ Schmith_2015_alitretinoin_triglyceride <- function() {
     co_medication = "statins in about 8-9% of subjects; 5-6% diabetic",
     notes = "Schmith 2015 Results ('Triglycerides dose-response analyses') and Figure 1. Triglycerides were sampled fasted (65%), fed (18%) or with unknown fed status (17%). The model was developed on a random 70% model-development subset and validated on the remaining 30%. The sex split (56% male) is reported for the efficacy dataset."
   )
+  paper_specific_parameters <- c("prob_fasted")
+
   ini({
     # Figure S6 control stream ($PRED) with the final estimates of Table S6.
     # Units: triglycerides in mmol/L (Figure S7 GoF axes run to 30; the
@@ -91,7 +93,7 @@ Schmith_2015_alitretinoin_triglyceride <- function() {
     label("Maximal triglyceride increase coefficient per mg^1.17 at BMI = 0, AGE = 0; AL1, THETA(2) (mmol/L)") # Table S6 AL1 = 0.0011 (RSE 76%)
     lkdelay <- log(0.131)
     label("First-order rate constant of the approach to the maximal increase; AL2, THETA(3) (1/day)") # Table S6 AL2 = 0.131 (RSE 65%)
-    p_fasted <- 0.574
+    prob_fasted <- 0.574
     label("Mixture probability that a sample of unknown fed status is fasted; $MIX P(1), THETA(4) (fraction)") # Table S6 'PROB (Fed or Fasted)' = 0.574 (RSE 38%)
     cov_fed_rbase <- 0.111
     label("Additive fed-state shift of the baseline coefficient; THETA(5) (mmol/L)") # Table S6 'Effect of Food on BAS' = 0.111 (RSE 16%)
@@ -124,7 +126,7 @@ Schmith_2015_alitretinoin_triglyceride <- function() {
     # Fed state of the sample: recorded (FED) or, when unrecorded, a per-subject
     # draw from the two-subpopulation mixture (Figure S6 $MIX: MIXNUM 1 =
     # fasted with P(1) = THETA(4), MIXNUM 2 = fed).
-    fed_mix <- mix(0, p_fasted, 1)
+    fed_mix <- mix(0, prob_fasted, 1)
     fed <- FED * (1 - FED_MISSING) + fed_mix * FED_MISSING
 
     # Figure S6: B1 = B0 + THETA(5)*fed, A1 = A0 + THETA(6)*fed

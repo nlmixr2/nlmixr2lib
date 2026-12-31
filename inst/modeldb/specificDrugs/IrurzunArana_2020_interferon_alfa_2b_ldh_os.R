@@ -102,7 +102,7 @@ IrurzunArana_2020_interferon_alfa_2b_ldh_os <- function() {
     # dynamics after performing a sensitivity analysis'.
     la50 <- fixed(log(23.7)); label("TR50: transit-compartment amount giving half the maximal kill rate (MU)") # Table 3 LDH: TR50 = 23.7 U*10^6, no CI (fixed)
     lrbase <- log(225); label("LDH baseline at diagnosis (U/L)") # Table 3 LDH: LDH baseline = 225 U/L (90% CI 167.082-261.393)
-    lp <- log(0.0029); label("kprol: first-order tumour-activity proliferation rate (1/week)") # Table 3 LDH: kprol = 0.0029 1/week (90% CI 0.00196-0.0053)
+    lkgrow_tumor <- log(0.0029); label("kprol: first-order tumour-activity proliferation rate (1/week)") # Table 3 LDH: kprol = 0.0029 1/week (90% CI 0.00196-0.0053)
     lkkill <- log(0.0077); label("kkill_max: maximal interferon-induced tumour-activity kill rate (1/week)") # Table 3 LDH: kkill_max = 0.0077 1/week (90% CI 0.0056-0.012)
     lkout <- log(0.321); label("kout: first-order LDH elimination rate (1/week)") # Table 3 LDH: kout = 0.321 1/week (90% CI 0.189-0.822)
 
@@ -113,7 +113,7 @@ IrurzunArana_2020_interferon_alfa_2b_ldh_os <- function() {
     # ---- IIV: exponential; Table 3 CV% converted with omega^2 = log(CV^2 + 1) ----
     etalmtt ~ log(1 + 0.598^2) # Table 3 LDH: BSV MTT = 59.8% CV
     etalrbase ~ log(1 + 0.313^2) # Table 3 LDH: BSV LDH baseline = 31.3% CV
-    etalp ~ log(1 + 0.58^2) # Table 3 LDH: BSV kprol = 58% CV
+    etalkgrow_tumor ~ log(1 + 0.58^2) # Table 3 LDH: BSV kprol = 58% CV
     etalkkill ~ log(1 + 0.34^2) # Table 3 LDH: BSV kkill_max = 34% CV
 
     # ---- Residual error ----
@@ -128,7 +128,7 @@ IrurzunArana_2020_interferon_alfa_2b_ldh_os <- function() {
     mtt <- exp(lmtt + etalmtt)
     a50 <- exp(la50)
     rbase <- exp(lrbase + etalrbase)
-    p <- exp(lp + etalp)
+    kgrow_tumor <- exp(lkgrow_tumor + etalkgrow_tumor)
     kkill <- exp(lkkill + etalkkill)
     kout <- exp(lkout)
     haz_base_os <- exp(lhaz_base_os)
@@ -147,7 +147,7 @@ IrurzunArana_2020_interferon_alfa_2b_ldh_os <- function() {
 
     # ---- 3. Tumour activity (Equations 14-15); TA0 = 1 at diagnosis ----
     fdrug <- kkill * transit1 / (a50 + transit1)
-    d/dt(tumor) <- p * tumor - fdrug * tumor
+    d/dt(tumor) <- kgrow_tumor * tumor - fdrug * tumor
     tumor(0) <- 1
 
     # ---- 4. LDH turnover (Equation 16); initial condition = baseline ----

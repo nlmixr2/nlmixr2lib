@@ -650,7 +650,7 @@ would be `d/dt(Bclxl_BAKa) <- R37_complex_Bclxl_BAKa - Bclxl_BAKa * kelim_baxbak
 **6. Mixed concentration units in the drug-effect term.** The deposited model
 computes both `Veneto_plasma` (mg/L) and `Veneto_plasma_microMolai` (uM) but
 feeds the **mg/L** value into `Veneto_tumor`, which is then multiplied by
-`k2_Bcl2_I` in 1/uM/h. The two differ by the molar mass factor
+`kkill_Bcl2` in 1/uM/h. The two differ by the molar mass factor
 868.44/1000 = 0.868. In practice this is absorbed by the plasma-to-tumor
 conversion factor, which the authors themselves describe as carrying "very high
 uncertainty" (they assume 0.3). Retained as deposited; noted so a downstream

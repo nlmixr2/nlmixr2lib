@@ -14,11 +14,6 @@ Abduljalil_2009_clarithromycin <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c(
-    "lke0",
-    "lgam1"
-  )
-
   compartmentData <- list(
     depot = list(analyte = "clarithromycin", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "clarithromycin", units = "mg", specimen = "plasma", verified = FALSE),
@@ -120,7 +115,7 @@ Abduljalil_2009_clarithromycin <- function() {
     # but the same canonical name is reused because the role
     # ("absorption rate constant") matches.
     lka      <- log(0.56);  label("Weibull absorption rate constant kw (1/h)")         # Abduljalil 2009 Table 1: kw = 0.56 (95% CI 0.42-0.69)
-    lgam1  <- log(2.23);  label("Weibull shape parameter lambda (unitless)")         # Abduljalil 2009 Table 1: lambda = 2.23 (95% CI 1.67-2.77)
+    lshape_weibull  <- log(2.23);  label("Weibull shape parameter lambda (unitless)")         # Abduljalil 2009 Table 1: lambda = 2.23 (95% CI 1.67-2.77)
 
     # Parent disposition. CLp here is the basic (uninhibited) apparent
     # total clearance; the effective clearance at any instant is
@@ -160,7 +155,7 @@ Abduljalil_2009_clarithromycin <- function() {
 
     # ----- Individual parameters (allometric WT scaling, exponents fixed) -----
     kw      <- exp(lka     + etalka)
-    gam1  <- exp(lgam1)
+    shape_weibull  <- exp(lshape_weibull)
     vc      <- exp(lvc     + etalvc) * (WT / ref_wt)^cov_wt_vc
     cl      <- exp(lcl     + etalcl) * (WT / ref_wt)^cov_wt_cl
     ke0      <- exp(lke0)
@@ -186,7 +181,7 @@ Abduljalil_2009_clarithromycin <- function() {
     # k_abs(tad) = lambda * kw * (kw*tad)^(lambda - 1). With lambda > 1
     # the rate is 0 at tad = 0 and rises through the absorption window.
     kw_tad      <- kw * tad()
-    k_abs       <- gam1 * kw * kw_tad^(gam1 - 1)
+    k_abs       <- shape_weibull * kw * kw_tad^(shape_weibull - 1)
 
     # ----- ODE system -----
     # Parent absorption + linear distribution + inhibited elimination.

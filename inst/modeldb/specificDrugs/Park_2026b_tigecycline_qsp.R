@@ -36,8 +36,7 @@ Park_2026b_tigecycline_qsp <- function() {
     "lvcart",
     "lvcent",
     "micls",
-    "ltime_weibull_bf",
-    "lshape_weibull_bf"
+    "ltime_weibull_bf"
   )
 
   compartmentData <- list(
@@ -132,9 +131,9 @@ Park_2026b_tigecycline_qsp <- function() {
     label("Log first-order biofilm formation rate constant per bacterium, kBF,form (%/CFU/h)") # Table 1: kBF.form = 8.7e-10 %/CFU/h, 'Fixed' (calibrated from Li 2022)
 
     # ---- Bacterial growth, killing and relocation (Table 1) ---------------
-    linoc <- log(10^5.68)
+    linoculum <- log(10^5.68)
     label("Log initial M. abscessus density in the cartridge, N0 (CFU/mL)") # Table 1: N0 = 5.68 log10(CFU/mL) (RSE 13.2%)
-    lk0 <- log(0.12)
+    lkgrow <- log(0.12)
     label("Log net bacterial growth rate constant, k0 (1/h)") # Table 1: K0 = 0.12 1/h (RSE 9.56%)
     lpopmax <- log(10^9.43)
     label("Log maximum M. abscessus density in cartridge media, Nmax (CFU/mL)") # Table 1: Nmax = 9.43 log10(CFU/mL) (RSE 81.5%)
@@ -161,7 +160,7 @@ Park_2026b_tigecycline_qsp <- function() {
 
     # ---- Between-experiment variability (Table 1, CV%) --------------------
     # Monolix log-normal random effects reported as CV%; omega^2 = log(1 + CV^2).
-    etalk0 ~ 0.008050 # Table 1: [K0] 8.99 CV% -> log(1 + 0.0899^2)
+    etalkgrow ~ 0.008050 # Table 1: [K0] 8.99 CV% -> log(1 + 0.0899^2)
     etalpopmax ~ 0.010030 # Table 1: [Nmax] 10.04 CV% -> log(1 + 0.1004^2)
     etalkkill_max ~ 0.009174 # Table 1: [Kkill.max] 9.60 CV% -> log(1 + 0.0960^2)
   })
@@ -179,8 +178,8 @@ Park_2026b_tigecycline_qsp <- function() {
     vbfmax <- exp(lvbfmax)
     kbfform <- exp(lkbfform)
     kbfel <- 0 # fixed to a negligible value (biofilm persists once formed; Methods, Biofilm formation)
-    n0 <- exp(linoc)
-    k0 <- exp(lk0 + etalk0)
+    n0 <- exp(linoculum)
+    kgrow <- exp(lkgrow + etalkgrow)
     popmax <- exp(lpopmax + etalpopmax)
     kkill_max <- exp(lkkill_max + etalkkill_max)
     kc50s <- exp(lkc50s)
@@ -224,10 +223,10 @@ Park_2026b_tigecycline_qsp <- function() {
 
     # ---- Bacterial growth, killing, transition and relocation (Eq 12-19) ---
     nmaxbf <- popmax * adjnmax # Eq 14
-    k0bf <- k0 * adjk0 # Eq 15
+    k0bf <- kgrow * adjk0 # Eq 15
     # Susceptible -> less-susceptible transition occurs only under local TGC
     # exposure (Eq 12, 13).
-    ktr_cart <- k0 * (Ncart / popmax) * (Ccart > 1e-8)
+    ktr_cart <- kgrow * (Ncart / popmax) * (Ccart > 1e-8)
     ktr_bf <- k0bf * (Nbf / nmaxbf) * (Cbf > 1e-8)
     kill_s_cart <- kkill_max * Ccart / (kc50s + Ccart)
     kill_ls_cart <- kkill_max * Ccart / (kc50ls + Ccart)
@@ -235,10 +234,10 @@ Park_2026b_tigecycline_qsp <- function() {
     kill_ls_bf <- kkill_max * Cbf / (kc50ls + Cbf)
 
     d/dt(Ns_cart) <- Ns_cart *
-      (k0 * (1 - Ncart / popmax) - kill_s_cart - ktr_cart) -
+      (kgrow * (1 - Ncart / popmax) - kill_s_cart - ktr_cart) -
       Ns_cart * kctob + Ns_bf * kbtoc * vbf / vcart
     d/dt(Nls_cart) <- Ns_cart * ktr_cart +
-      Nls_cart * (k0 * (1 - Ncart / popmax) - kill_ls_cart) -
+      Nls_cart * (kgrow * (1 - Ncart / popmax) - kill_ls_cart) -
       Nls_cart * kctob + Nls_bf * kbtoc * vbf / vcart
     d/dt(Ns_bf) <- Ns_bf *
       (k0bf * (1 - Nbf / nmaxbf) - kill_s_bf - ktr_bf) -

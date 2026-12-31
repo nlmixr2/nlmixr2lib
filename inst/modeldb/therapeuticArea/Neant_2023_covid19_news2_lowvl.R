@@ -147,7 +147,7 @@ Neant_2023_covid19_news2_lowvl <- function() {
     label("Loss rate of productively infected cells, age < 65 years (1/day)") # Table S2: delta<65 = 0.63 1/day (RSE 7.18%)
     lkdeath_infected_agege65 <- log(0.62)
     label("Loss rate of productively infected cells, age >= 65 years (1/day)") # Table S2: delta>=65 = 0.62 1/day (RSE 100%)
-    lp <- log(2.55e3)
+    lprod_virus <- log(2.55e3)
     label("Viral production rate per productively infected cell (virions/cell/day)") # Table S2: p = 2.55 x 10^3 virus/cell/day (RSE 29.70%)
 
     # Viral-kinetic constants held at literature values (Methods, 'Assumptions on parameter values'; the same constants are used for the supplementary fits)
@@ -184,7 +184,7 @@ Neant_2023_covid19_news2_lowvl <- function() {
     # the variances below are their squares.
     etalreproduction_basic ~ fixed(0.25) # Table S2: SD of the R0 random effect 0.50, held at 50% per Methods; 0.50^2
     etaldelta ~ 0.0324 # Table S2: SD 0.18 (RSE 41.90%), shared by delta<65 and delta>=65; 0.18^2
-    etalp ~ 1.8225 # Table S2: SD 1.35 (RSE 19.30%); 1.35^2
+    etalprod_virus ~ 1.8225 # Table S2: SD 1.35 (RSE 19.30%); 1.35^2
     etalke0 ~ 2.7225 # Table S2: SD 1.65 (RSE 13.80%), shared by ke0<65 and ke0>=65; 1.65^2
     etalhill ~ 1.3225 # Table S2: SD 1.15 (RSE 224%); 1.15^2
     etallvl50 ~ 0.5929 # Table S2: SD 0.77 (RSE 15.70%); 0.77^2
@@ -206,7 +206,7 @@ Neant_2023_covid19_news2_lowvl <- function() {
     # of delta and ke0 (Table S2), with one random effect shared by both strata.
     R0 <- exp(lreproduction_basic + etalreproduction_basic)
     delta <- exp(lkdeath_infected_agelt65 * (1 - AGE_GE65) + lkdeath_infected_agege65 * AGE_GE65 + etaldelta)
-    p <- exp(lp + etalp)
+    prod_virus <- exp(lprod_virus + etalprod_virus)
     ktr_eclipse <- exp(lktr_eclipse)
     kel_virus <- exp(lkel_virus)
     ke0 <- exp(lke0_agelt65 * (1 - AGE_GE65) + lke0_agege65 * AGE_GE65 + etalke0)
@@ -220,10 +220,10 @@ Neant_2023_covid19_news2_lowvl <- function() {
     tdelay_symptom_onset <- exp(ltdelay_symptom_onset + etaltdelay_symptom_onset)
 
     # Infection rate constant from R0 = beta * p * T0 * mu / (c * delta) (Methods)
-    beta <- R0 * kel_virus * delta / (p * target0 * f_virus_infectious)
+    beta <- R0 * kel_virus * delta / (prod_virus * target0 * f_virus_infectious)
 
     # Remdesivir reduces viral production by the fraction eps (Equation 4)
-    p_eff <- p * (1 - efficacy * TRT_REMDESIVIR)
+    p_eff <- prod_virus * (1 - efficacy * TRT_REMDESIVIR)
 
     # Equation 1 with Equation 4 production terms
     d/dt(target) <- -beta * virus * target

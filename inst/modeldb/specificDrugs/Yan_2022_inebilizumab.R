@@ -89,7 +89,7 @@ Yan_2022_inebilizumab <- function() {
     # Time-dependent Michaelis-Menten elimination (Yan 2022 Eqs. 6 and 8):
     # TDVM = VMAX * exp(-Kdec * time). Vmax converted from ug/day to mg/day.
     lvmax <- log(0.832); label("Baseline Michaelis-Menten Vmax, studies 1102/1155 (mg/day)") # Yan 2022 Table 6: Vmax 832 ug/day (RSE 5.3%)
-    lkdes <- log(0.00294); label("First-order rate of decrease of Vmax with time, Kdec (1/day)") # Yan 2022 Table 6: Kdec 0.00294 /day (RSE 55.1%)
+    lvmax_exp_kdes <- log(0.00294); label("First-order rate of decrease of Vmax with time, Kdec (1/day)") # Yan 2022 Table 6: Kdec 0.00294 /day (RSE 55.1%)
     lkm <- log(5.89); label("Michaelis-Menten Km (ug/mL)") # Yan 2022 Table 6: Km 5.89 ug/mL (RSE 25.5%)
 
     # Subcutaneous absorption (Yan 2022 Section 3.4, six MS subjects combined
@@ -129,12 +129,12 @@ Yan_2022_inebilizumab <- function() {
     q <- exp(lq) * (WT / 66.2)^cov_wt_q
     vp <- exp(lvp + etalvp) * (WT / 66.2)^cov_wt_vp
     vmax <- exp(lvmax + etalvmax) * (1 + cov_study_micp200_vmax * STUDY_MICP200)
-    kdes <- exp(lkdes)
+    vmax_exp_kdes <- exp(lvmax_exp_kdes)
     km <- exp(lkm)
     ka <- exp(lka)
 
     # Time-dependent Vmax (Yan 2022 Eq. 8); t is time since the first dose.
-    vmax_t <- vmax * exp(-kdes * t)
+    vmax_t <- vmax * exp(-vmax_exp_kdes * t)
 
     Cc <- central / vc
 

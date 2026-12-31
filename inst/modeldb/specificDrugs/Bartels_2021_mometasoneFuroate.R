@@ -98,7 +98,7 @@ Bartels_2021_mometasoneFuroate <- function() {
     # Table 5 reports Fr, the fraction absorbed by the zero-order route. The
     # canonical logitffo is the complementary first-order fraction, so
     # logitffo = logit(1 - Fr) = -logit(Fr); see the eta line below.
-    logitffo <- qlogis(1 - 0.37); label("Logit of the fraction of the dose absorbed by the first-order route, 1 - Fr (unitless)") # Table 5 MF 'Fraction absorbed via zero-order absorption, Fr' 0.37 (RSE 3.3%)
+    logitf_first_order <- qlogis(1 - 0.37); label("Logit of the fraction of the dose absorbed by the first-order route, 1 - Fr (unitless)") # Table 5 MF 'Fraction absorbed via zero-order absorption, Fr' 0.37 (RSE 3.3%)
 
     # Covariate effects: Table 5 MF column. Continuous covariates are power
     # functions of WT / 75 kg and FEV1 / 2 L (Sect. 2.4 Eq. 1); categorical
@@ -124,7 +124,7 @@ Bartels_2021_mometasoneFuroate <- function() {
     etalvp ~ 4 # Table 5 MF 'BSV on Vp/F' SD 2
     # BSV on Fr, taken as normal on the logit scale (see vignette); the variance
     # on logitffo equals the variance on logit(Fr).
-    etalogitffo ~ 0.0484 # Table 5 MF 'BSV on Fr' SD 0.22
+    etalogitf_first_order ~ 0.0484 # Table 5 MF 'BSV on Fr' SD 0.22
 
     # Residual error: proportional only (Table 5).
     propSd <- 0.36; label("Proportional residual error (fraction)") # Table 5 MF 'Proportional error, b (fraction)' 0.36 (RSE 1.4%)
@@ -140,7 +140,7 @@ Bartels_2021_mometasoneFuroate <- function() {
     vp <- exp(lvp + etalvp) * (WT / 75)^cov_wt_vp
     ka <- exp(lka)
     d1 <- exp(ld1)
-    ffo <- expit(logitffo + etalogitffo)
+    f_first_order <- expit(logitf_first_order + etalogitf_first_order)
 
     # Relative bioavailability of the nominal MF dose (Sect. 2.3; Table 5).
     frel <- cov_form_mf_indglymf_f^FORM_MF_INDGLYMF * exp(cov_form_mf_medium_f * FORM_MF_MEDIUM)
@@ -159,9 +159,9 @@ Bartels_2021_mometasoneFuroate <- function() {
     # same amt, both at the dosing time: one on cmt = "central" with rate = -2
     # (the zero-order fraction Fr = 1 - ffo, infused over d1) and one on
     # cmt = "depot" (the first-order fraction ffo).
-    f(central) <- frel * (1 - ffo)
+    f(central) <- frel * (1 - f_first_order)
     dur(central) <- d1
-    f(depot) <- frel * ffo
+    f(depot) <- frel * f_first_order
 
     Cc <- 1000 * central / vc
     Cc ~ prop(propSd)

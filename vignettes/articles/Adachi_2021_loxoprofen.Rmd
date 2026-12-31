@@ -90,7 +90,7 @@ paragraph following the equations.
 | `kp_liver` / `kph_m1`     | 1.15 / 1.49 | Table 2, 'Liver-plasma concentration ratio' |
 | `kp_kidney` / `kpr_m1`     | 1.15 / 1.49 | not tabulated; set equal to `kp_liver` (single in silico Kp, see Errata) |
 | `cl_renal` / `clr_m1`     | 0.10 / 1.1 L/h | Table 2, 'Renal clearance' |
-| `v_liver` / `vr`          | 1.5 / 0.28 L | Methods: 'liver (1.5 L) and kidney (0.28 L) volumes' |
+| `v_liver` / `v_kidney`          | 1.5 / 0.28 L | Methods: 'liver (1.5 L) and kidney (0.28 L) volumes' |
 | `q_hepatic` / `q_renal`          | 96.6 / 96.6 L/h | Methods: 'blood flow rates ... (96.6 L/h)' |
 | Eqs 1-7 (gut/liver/central/kidney, parent + metabolite) | n/a | Methods equation images 1-7 |
 

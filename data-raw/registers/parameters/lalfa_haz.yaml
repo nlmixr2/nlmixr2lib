@@ -41,5 +41,13 @@ former_names:
   now: lalfa_haz
   models: 1
   step: greek-letters
+- name: lp_1st
+  now: lalfa_haz_1st
+  models: 1
+  step: short-stems
+- name: lp_2nd
+  now: lalfa_haz_2nd
+  models: 1
+  step: short-stems
 gloss: canonical log-transformed Weibull shape of a baseline hazard
 section: Paper-named mechanistic parameters

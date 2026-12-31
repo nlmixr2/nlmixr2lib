@@ -81,7 +81,7 @@ cells.
 | `kint` | 0.005 1/h | Table 2, `kdegRC` |
 | `mw` | 148000 g/mol | Table 2, `MWmAbs` |
 | `f_recy_cyno`, `f_kint_cyno` | 4, 1/4 | Table 2 footnote |
-| `egf` | 2.36e-3 nM | Text after Eq. 6 |
+| `conc_egf` | 2.36e-3 nM | Text after Eq. 6 |
 | `avogadro` | 6.02e23 1/mol | Text after Eq. 11 |
 | `kon` | `= konL` | Table 2, `konC = konL` |
 | `kd_invitro` | 7 nM | Table 4, zalutumumab 7e-9 M |
@@ -156,7 +156,7 @@ kdegRC_min <- th$kint / 60
 koffC_min <- th$kd_invitro * th$kon_egf
 drug_part <- (kdegRC_min + koffC_min) / (kdegRC_min * th$kon_egf)
 system_part <- th$kdeg_target_int * kdegR / (th$kdeg_target_int + krecy) +
-  th$egf * th$kon_egf * th$kint_egf / (th$koff_egf + th$kint_egf)
+  th$conc_egf * th$kon_egf * th$kint_egf / (th$koff_egf + th$kint_egf)
 km_cell <- drug_part * system_part # nM
 km_pk <- 0.5e-3 / th$mw * 1e9 # Table 1: KM,PK = 0.5e-3 mg/mL, in nM
 

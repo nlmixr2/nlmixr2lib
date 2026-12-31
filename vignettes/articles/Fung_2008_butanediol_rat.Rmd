@@ -98,7 +98,7 @@ mod_typical <- rxode2::zeroRe(mod)
 Helper to build an event table. The IV doses use a 5-min constant-rate
 infusion matching the source paper's experimental design; the oral BD
 dose enters the `depot` compartment and is split between systemic BD
-and systemic ALD via `fr_butanediol`. Doses are in mmol (the model's molar
+and systemic ALD via `f_absorbed_as_butanediol`. Doses are in mmol (the model's molar
 units); for a 300 g rat at 6.34 mmol/kg the dose is 6.34 * 0.3 = 1.902
 mmol per rat.
 
@@ -269,7 +269,7 @@ concentrations after oral BD dosing at 1.58 mmol/kg (panel a) and
 6.34 mmol/kg (panel b). The model defaults to the low-dose
 `fr_bd = 0.30` (i.e. 30% of the absorbed dose enters systemic
 circulation as BD, 70% as ALD). For the high-dose profile we override
-the loaded model's `fr_butanediol` via the `logitfr_butanediol` parameter so that
+the loaded model's `f_absorbed_as_butanediol` via the `logitf_absorbed_as_butanediol` parameter so that
 `fr_bd = 0.55`.
 
 ```{r figure-7-oral-typical}
@@ -281,7 +281,7 @@ qlogis55 <- qlogis(0.55)
 
 sim_po_low  <- as.data.frame(rxSolve(mod_typical, ev_po_low_default))
 sim_po_high <- as.data.frame(rxSolve(mod_typical, ev_po_high_default,
-                                     params = c(logitfr_butanediol = qlogis55)))
+                                     params = c(logitf_absorbed_as_butanediol = qlogis55)))
 
 po_long <- dplyr::bind_rows(
   sim_po_low  %>% dplyr::mutate(dose = "1.58 mmol/kg (fr_bd = 0.30)"),

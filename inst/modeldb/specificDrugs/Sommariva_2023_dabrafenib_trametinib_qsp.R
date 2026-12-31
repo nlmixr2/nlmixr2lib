@@ -574,9 +574,6 @@ Sommariva_2023_dabrafenib_trametinib_qsp <- function() {
     "kb_erk_tmt_mekpp",
     "kb_tmt_erk_mekpp",
     "kb_tmt_mekpp",
-    "kf_erk_tmt_mekpp",
-    "kf_tmt_erk_mekpp",
-    "kf_tmt_mekpp",
     "kras_gof_scale",
     "pten_lof_scale",
     "tp53_deg"
@@ -2977,11 +2974,11 @@ Sommariva_2023_dabrafenib_trametinib_qsp <- function() {
     # Dabrafenib (DBF) and trametinib (TMT) binding rate constants
     kon_braf <- fixed(0.000106); label("Dabrafenib-B-Raf association rate constant (1/(nM*s))") # Supplement Appendix S1 kdf = 0.106e-3 nM^-1 s^-1 (Hamis et al. 2021); main_NLPC_DBF_effects.m k1_drug
     koff_braf <- fixed(5.93e-05); label("Dabrafenib-B-Raf dissociation rate constant (1/s)") # Supplement Appendix S1 kdr = 0.593e-4 s^-1 (Hamis et al. 2021); main_NLPC_DBF_effects.m k2_drug
-    kf_tmt_mekpp <- fixed(0.000106); label("Trametinib-p-p-MEK association rate constant (1/(nM*s))") # Supplement Appendix S1 kf = 0.106e-3 nM^-1 s^-1 (Hamis et al. 2021); f_add_drug_Raf_from_file.m cd_3
+    kon_tmt_mekpp <- fixed(0.000106); label("Trametinib-p-p-MEK association rate constant (1/(nM*s))") # Supplement Appendix S1 kf = 0.106e-3 nM^-1 s^-1 (Hamis et al. 2021); f_add_drug_Raf_from_file.m cd_3
     kb_tmt_mekpp <- fixed(0.0012296); label("Trametinib-p-p-MEK dissociation rate constant (1/s)") # Supplement Appendix S1 kb = 0.12296e-2 s^-1 (Hamis et al. 2021); f_add_drug_Raf_from_file.m cd_4
-    kf_tmt_erk_mekpp <- fixed(0.0012296); label("Trametinib binding to ERK-p-p-MEK association rate constant; published MATLAB code value (1/(nM*s))") # Published MATLAB code f_add_drug_Raf_from_file.m line 81 evaluates cd_4 = 1.2296e-3; Supplement Appendix S1 prints kf = 0.106e-3
+    kon_tmt_erk_mekpp <- fixed(0.0012296); label("Trametinib binding to ERK-p-p-MEK association rate constant; published MATLAB code value (1/(nM*s))") # Published MATLAB code f_add_drug_Raf_from_file.m line 81 evaluates cd_4 = 1.2296e-3; Supplement Appendix S1 prints kf = 0.106e-3
     kb_tmt_erk_mekpp <- fixed(0.0012296); label("Trametinib-ERK-p-p-MEK dissociation to TMT and ERK-p-p-MEK rate constant (1/s)") # Supplement Appendix S1 kb = 0.12296e-2 s^-1; f_add_drug_Raf_from_file.m cd_4
-    kf_erk_tmt_mekpp <- fixed(0.000106); label("ERK binding to TMT-p-p-MEK association rate constant; published MATLAB code value (1/(nM*s))") # Published MATLAB code f_add_drug_Raf_from_file.m line 81 evaluates cd_5 = 0.106e-3; Supplement Appendix S1 prints k83 = 0.01
+    kon_erk_tmt_mekpp <- fixed(0.000106); label("ERK binding to TMT-p-p-MEK association rate constant; published MATLAB code value (1/(nM*s))") # Published MATLAB code f_add_drug_Raf_from_file.m line 81 evaluates cd_5 = 0.106e-3; Supplement Appendix S1 prints k83 = 0.01
     kb_erk_tmt_mekpp <- fixed(0.0012296); label("TMT-ERK-p-p-MEK dissociation to ERK and TMT-p-p-MEK rate constant; published MATLAB code value (1/s)") # Published MATLAB code f_add_drug_Raf_from_file.m line 89 evaluates cd_4 = 1.2296e-3; Supplement Appendix S1 prints k84 = 0.0033
 
     # Base CR-CRN kinetic rate constants (851 reactions; CRC_CRN_nodrug_complete.mat CMIM.rates)
@@ -4789,11 +4786,11 @@ Sommariva_2023_dabrafenib_trametinib_qsp <- function() {
     v_dbf_f <- kon_braf * Raf * DBF
     v_dbf_r <- koff_braf * DBF_Raf
     v_dbf_deg <- kdeg_dbf * DBF
-    v_tmt1_f <- kf_tmt_mekpp * MEKPP * TMT
+    v_tmt1_f <- kon_tmt_mekpp * MEKPP * TMT
     v_tmt1_r <- kb_tmt_mekpp * TMT_MEKPP
-    v_tmt2_f <- kf_tmt_erk_mekpp * ERK_MEKPP * TMT
+    v_tmt2_f <- kon_tmt_erk_mekpp * ERK_MEKPP * TMT
     v_tmt2_r <- kb_tmt_erk_mekpp * TMT_ERK_MEKPP
-    v_tmt3_f <- kf_erk_tmt_mekpp * TMT_MEKPP * ERK
+    v_tmt3_f <- kon_erk_tmt_mekpp * TMT_MEKPP * ERK
     v_tmt3_r <- kb_erk_tmt_mekpp * TMT_ERK_MEKPP
 
     # ODEs for the 411 dynamic physiological CR-CRN species (dX/dt = S * v)

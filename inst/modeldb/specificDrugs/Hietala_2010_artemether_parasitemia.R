@@ -193,7 +193,7 @@ Hietala_2010_artemether_parasitemia <- function() {
     # the parasite population grows REPL_p ^ 4 ~ 200-fold (Discussion: REPL_p
     # = 4 corresponds to a ~12-fold per-cycle multiplication factor) to reach
     # clinically realistic admission parasitemia of order 10^3-10^5 / microL.
-    p_init   <- fixed(1)         ; label("Initial parasitemia introduced into PTR at simulation start (parasites/uL)") # Hietala 2010 Table 3: P_init = 1 (fixed)
+    rbase_parasites   <- fixed(1)         ; label("Initial parasitemia introduced into PTR at simulation start (parasites/uL)") # Hietala 2010 Table 3: P_init = 1 (fixed)
 
     # Mean visible parasite transit time (VPT, h) and mean intraerythrocytic
     # cycle time (MTT, h). Inside model() the visible-stage rate constant is
@@ -232,7 +232,7 @@ Hietala_2010_artemether_parasitemia <- function() {
 
     # === PD IIV (Hietala 2010 Table 3) ===
     # P_init carries the only PD-side IIV; CV = 119.2% -> omega^2 = log(1.192^2 + 1).
-    etap_init ~ log(1 + 1.192^2)  # Hietala 2010 Table 3: IIV on P_init = 119.2% CV (95% CI 98-161)
+    etarbase_parasites ~ log(1 + 1.192^2)  # Hietala 2010 Table 3: IIV on P_init = 119.2% CV (95% CI 98-161)
 
     # === Residual error (Hietala 2010 Tables 1 and 3) ===
     # ARM / DHA plasma concentrations: combined additive + proportional, with
@@ -284,7 +284,7 @@ Hietala_2010_artemether_parasitemia <- function() {
     # PMT) is three visible-stage transitions each at the same rate;
     # k_IPT = 1 / (MTT - VPT) is the single mean rate from sequestered PMT
     # back to PTR (Methods / Results).
-    p_init_i <- p_init * exp(etap_init)
+    p_init_i <- rbase_parasites * exp(etarbase_parasites)
     mtt_visible_parasite      <- exp(lmtt_visible_parasite)
     mtt      <- exp(lmtt)
     kspleen  <- exp(lkspleen)

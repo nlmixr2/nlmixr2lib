@@ -44,7 +44,8 @@ Lin_2024_adverseEvent_markov <- function() {
     "logit_grade_ge1_prev1",
     "dlogit_grade_ge2_prev1",
     "logit_grade_ge1_prev2",
-    "dlogit_grade_ge2_prev2"
+    "dlogit_grade_ge2_prev2",
+    "logit_grade_ge1_prev0"
   )
 
   compartmentData <- list(
@@ -141,7 +142,7 @@ Lin_2024_adverseEvent_markov <- function() {
     #       alternative, -1.80, gives ~100% incidence at every drug-effect
     #       level against an observed 8.5%-99.5%). See vignette.
     # ------------------------------------------------------------------
-    b01 <- -6.59  ; label("Baseline cumulative logit for AE grade >= 1 given previous grade 0 (unitless)")                  # Table 1 B01 = -6.59
+    logit_grade_ge1_prev0 <- -6.59  ; label("Baseline cumulative logit for AE grade >= 1 given previous grade 0 (unitless)")                  # Table 1 B01 = -6.59
     dlogit_grade_ge2_prev0 <- -1.80  ; label("Increment to the cumulative logit for AE grade >= 2 given previous grade 0 (unitless)")          # Table 1 B02 = -1.80
     logit_grade_ge1_prev1 <-  0.311 ; label("Baseline cumulative logit for AE grade >= 1 given previous grade 1 (unitless)")                  # Table 1 B11 = 0.311
     dlogit_grade_ge2_prev1 <- -6.70  ; label("Increment to the cumulative logit for AE grade >= 2 given previous grade 1 (unitless)")          # Table 1 B12 = -6.70
@@ -160,7 +161,7 @@ Lin_2024_adverseEvent_markov <- function() {
     # IIV with omega^2 = log(1 + 0.10^2), applied multiplicatively so each
     # parameter keeps its sign (the b-parameters are logits and may be
     # negative). See vignette Assumptions and deviations.
-    etab01       ~ 0.0099503  # Table 1 B01   IIV 10.0% CV -> log(1 + 0.10^2)
+    etalogit_grade_ge1_prev0       ~ 0.0099503  # Table 1 B01   IIV 10.0% CV -> log(1 + 0.10^2)
     etadlogit_grade_ge2_prev0       ~ 0.0099503  # Table 1 B02   IIV 10.0% CV
     etalogit_grade_ge1_prev1       ~ 0.0099503  # Table 1 B11   IIV 10.0% CV
     etadlogit_grade_ge2_prev1       ~ 0.0099503  # Table 1 B12   IIV 10.0% CV
@@ -218,7 +219,7 @@ Lin_2024_adverseEvent_markov <- function() {
     eff_px1 <- emax_px1 * cavg / (ec50 + cavg)
 
     # --- 5. Individual transition parameters (multiplicative 10% CV IIV) --
-    i_b01 <- b01 * exp(etab01)
+    i_b01 <- logit_grade_ge1_prev0 * exp(etalogit_grade_ge1_prev0)
     i_b02 <- dlogit_grade_ge2_prev0 * exp(etadlogit_grade_ge2_prev0)
     i_b11 <- logit_grade_ge1_prev1 * exp(etalogit_grade_ge1_prev1)
     i_b12 <- dlogit_grade_ge2_prev1 * exp(etadlogit_grade_ge2_prev1)

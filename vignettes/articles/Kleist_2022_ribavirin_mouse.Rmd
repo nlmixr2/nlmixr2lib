@@ -90,7 +90,7 @@ below collect every equation, parameter, and dimensional check in one place.
 | `lkout_ast` | `kel_ast` | `log(0.0417)` 1/h | Fixed | Poster Table 1 (`cA [h-1]* = 0.0417`) |
 | `lreproduction_basic` | `R0` | `log(4.96)` (unitless) | Fixed | Poster Table 1 (`R0* = 4.96`) |
 | `lkdeath_infected` | `deltaI` | `log(0.025)` 1/h | Fixed | Poster Table 1 (`deltaI [h-1]* = 0.025`) |
-| `lp` | `p` | `log(0.0758)` FFU/cell/h | Fixed | Poster Table 1 (`p [FFU/mL]* = 0.0758`; see Errata) |
+| `lprod_virus` | `prod_virus` | `log(0.0758)` FFU/cell/h | Fixed | Poster Table 1 (`p [FFU/mL]* = 0.0758`; see Errata) |
 | `lprod_ast` | `yield_ast_infected` | `log(0.00141)` U*mL/L/cells (16%) | Estimated | Poster Table 1; Abstract Results (`alpha = 0.00141`) |
 | `lrbase_ast` | `Sx` | `log(79.8)` U/L (9%) | Estimated | Poster Table 1; Abstract Results (`s_x = 79.8 U/L`) |
 | `lec50` | `EC50` | `log(40.9)` ng/mL (61%) | Estimated | Poster Table 1 (`40.9 ng/mL`); Abstract Results (`0.0409 ug/mL`) |
@@ -147,7 +147,7 @@ stopifnot(
 R0 <- exp(th[["lreproduction_basic"]])
 c_vir <- exp(th[["lkel_virus"]])
 kdeath_infected <- exp(th[["lkdeath_infected"]])
-p_vir <- exp(th[["lp"]])
+p_vir <- exp(th[["lprod_virus"]])
 T0 <- exp(th[["ltarget0"]])
 beta <- R0 * c_vir * kdeath_infected / (p_vir * T0)
 R0_back <- beta * p_vir * T0 / (c_vir * kdeath_infected)
@@ -532,7 +532,7 @@ for (i in seq_len(nrow(analytic_ref))) {
   source flux to `kin_ast <- kout_ast * rbase_ast` (`3.328 U/L/h`, within 0.08%
   of `79.8 / 24 = 3.325 U/L/h`), which preserves dimensional consistency and
   reproduces the Poster Figure 3 baseline and rebound peaks (~393-435 U/L).
-- **Printed unit typo for viral production rate `p`.** Poster Table 1 prints
+- **Printed unit typo for viral production rate `prod_virus`.** Poster Table 1 prints
   `production rate new infectious virions (p) [FFU/mL]* = 0.0758`. Because
   `p = 1.82 / 24 = 0.0758` is the hourly conversion of Carrillo-Bustamante et
   al. (2017) `p = 1.82 FFU/day` per infected cell, the dimensionally consistent

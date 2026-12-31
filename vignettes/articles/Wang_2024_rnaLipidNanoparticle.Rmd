@@ -124,20 +124,20 @@ the published figure panels.
 | all in vivo | `Creceptor,spleen = Creceptor,liver * Scale_receptor` | n/a | Eq. (9) |
 | all in vivo | full compartmental ODE set | n/a | Supporting Information sections 1.2 and 2.2 |
 | all in vivo | whole-organ and blood observation formulas | n/a | Supporting Information sections 1.1 and 2.1 |
-| rat | `lp_liver_mc3`, `lp_liver_lipid5` | 2.6112, 0.5222 | Figure 4A, "P to liver" |
+| rat | `lperm_liver_mc3`, `lperm_liver_lipid5` | 2.6112, 0.5222 | Figure 4A, "P to liver" |
 | rat | `lp_spleen_*` | 0.0026, 0.0020, 5.0e-4 | Figure 4A, "P to spleen" |
 | rat | `lp_other_*` | 0.0135, 2.1e-5, 0.0020 | Figure 4A, "P to other" |
 | rat | `lkel_liver`, `lkel_spleen` | 3.7943, 0.0627 | Figure 4A, "kel in liver / spleen" |
 | rat | `lkel_other_*` | 0.0143, 0.0200, 0.0495 | Figure 4A, "kel in other" |
-| rat | `lkin`, `lk_disassembly_lnp` | 20.0013, 0.0193 | Figure 4A, "kin", "kdis" |
+| rat | `lkuptake_lnp`, `lk_disassembly_lnp` | 20.0013, 0.0193 | Figure 4A, "kin", "kdis" |
 | rat | `lscale_kin_*`, `lscale_kdis_*`, `lscale_kel_*` | see file | Figure 4A, "Scale of ..." |
 | rat, mouse | `creceptor_liver` | 1.000 | Table 1, footnote b (assumed) |
 | rat, mouse | `lscale_receptor` | 0.3729, 0.1217 | Table 1, "Receptor scaling from the liver to spleen" |
 | mouse | `lp_liver_*`, `lp_spleen_*`, `lp_other_*` | see file | Figures 5A, 5B, 5C |
 | mouse | `lkel_other_*`, `lkin_*` | see file | Figures 5A, 5B, 5C |
-| mouse | `lkf_dmap78`, `lkf_dmap45` | 0.0414, 0.1089 | Figure 6A |
-| human | `lp_liver`, `lp_other`, `lkin` | 5.7e-4, 3.6e-5, 10.8241 | Figure 7 |
-| human | `p_spleen`, `kel_other` switched off | 0 | Section 3.1.4 |
+| mouse | `lk_disassembly_lnp_dmap78`, `lk_disassembly_lnp_dmap45` | 0.0414, 0.1089 | Figure 6A |
+| human | `lperm_liver`, `lperm_other`, `lkuptake_lnp` | 5.7e-4, 3.6e-5, 10.8241 | Figure 7 |
+| human | `perm_spleen`, `kel_other` switched off | 0 | Section 3.1.4 |
 | cell | trafficking chain `dM/dt` | n/a | Eqs. (10)-(17); Supporting Information section 4.2 |
 | cell | `lkee_le`, `lkle_ly`, `lk_le_medium` | 3.3820, 0.2094, 0.5222 | Figure 8C, "Reduced model" column |
 | cell | `lkrel_c12200`, `lkrel_mc3`, `lkrel_l319` | 0.0080, 0.0058, 0.0157 | Figures 8C and 9D |
@@ -303,7 +303,7 @@ other liver curve collapses under the 3600 factor:
 
 ```{r ps-convention}
 ps_arms <- tibble::tribble(
-  ~lipid,    ~sm102, ~lipid5, ~dose,           ~p_liver, ~p_spleen, ~p_other, ~published,
+  ~lipid,    ~sm102, ~lipid5, ~dose,           ~perm_liver, ~perm_spleen, ~perm_other, ~published,
   "MC3",     0L,     0L,      dose_rat_mc3,    2.6112,   0.0026,    0.0135,   0.037,
   "SM-102",  1L,     0L,      dose_rat_other,  2.6112,   0.0020,    2.1e-5,   0.017,
   "Lipid 5", 0L,     1L,      dose_rat_other,  0.5222,   5.0e-4,    0.0020,   0.0060
@@ -313,11 +313,11 @@ ps_scan <- lapply(seq_len(nrow(ps_arms)), function(i) {
   a <- ps_arms[i, ]
   peaks <- vapply(c(1, 3600), function(sc) {
     d <- rat_arm(a$lipid, a$sm102, a$lipid5, a$dose)
-    p <- c(lp_liver_mc3 = log(2.6112 * sc), lp_liver_lipid5 = log(0.5222 * sc),
-           lp_spleen_mc3 = log(0.0026 * sc), lp_spleen_sm102 = log(0.0020 * sc),
-           lp_spleen_lipid5 = log(5.0e-4 * sc),
-           lp_other_mc3 = log(0.0135 * sc), lp_other_sm102 = log(2.1e-5 * sc),
-           lp_other_lipid5 = log(0.0020 * sc))
+    p <- c(lperm_liver_mc3 = log(2.6112 * sc), lperm_liver_lipid5 = log(0.5222 * sc),
+           lperm_spleen_mc3 = log(0.0026 * sc), lperm_spleen_sm102 = log(0.0020 * sc),
+           lperm_spleen_lipid5 = log(5.0e-4 * sc),
+           lperm_other_mc3 = log(0.0135 * sc), lperm_other_sm102 = log(2.1e-5 * sc),
+           lperm_other_lipid5 = log(0.0020 * sc))
     max(as.data.frame(rxode2::rxSolve(mod_rat, d, params = p,
                                       useLinCmt = FALSE))$Cliver)
   }, numeric(1))
@@ -336,8 +336,8 @@ mouse_ps_events <- rxode2::et(amt = dose_mouse_mc3, cmt = "venous_np") |>
 
 mouse_ps <- vapply(c(1, 3600), function(sc) {
   d <- mouse_ps_events
-  p <- c(lp_liver_mc3 = log(5.7086 * sc), lp_spleen_mc3 = log(5.0e-4 * sc),
-         lp_other_mc3 = log(6.6e-4 * sc))
+  p <- c(lperm_liver_mc3 = log(5.7086 * sc), lperm_spleen_mc3 = log(5.0e-4 * sc),
+         lperm_other_mc3 = log(6.6e-4 * sc))
   r <- as.data.frame(rxode2::rxSolve(mod_mouse, d, params = p, useLinCmt = FALSE))
   r$Cliver[which.max(r$time)]
 }, numeric(1))
@@ -853,7 +853,7 @@ model, so it is recorded here rather than packaged.
 * **Human receptor anchor.** Table 1 marks both receptor rows "not applicable"
   for the human column because the spleen route is switched off. The liver
   anchor keeps the assumed 1 mmol/mL used for rat and mouse; it is an arbitrary
-  scale absorbed into the fitted `kin`, so the choice does not affect the
+  scale absorbed into the fitted `kuptake_lnp`, so the choice does not affect the
   predictions.
 * **No residual error and no between-subject variability.** The models were
   fitted with `lsqnonlin` to pooled mean profiles. Section 2.1.3 records that
@@ -880,7 +880,7 @@ gap_res <- lapply(seq_len(nrow(gap)), function(i) {
   d <- mouse_arm("MC3, 80 nm", 0L, 0L, dose_mouse_mc3)
   r <- rxode2::rxSolve(
     mod_mouse, d,
-    params = c(lp_spleen_mc3   = log(5.0e-4 * gap$p_scale[i]),
+    params = c(lperm_spleen_mc3   = log(5.0e-4 * gap$p_scale[i]),
                lscale_receptor = log(gap$receptor_scale[i])),
     useLinCmt = FALSE) |> as.data.frame() |> dplyr::slice_max(time, n = 1)
   tibble::tibble(`Spleen P scaling` = gap$p_scale[i],

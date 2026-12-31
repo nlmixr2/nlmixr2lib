@@ -126,11 +126,11 @@ Sang_2021_doxorubicin_human_qsp <- function() {
     hill_ep <- fixed(3); label("Hill coefficient of the bioenergy-production effect (unitless)") # Results 'bioenergy production (h = 3)'
 
     # FB_LVESV scaled by the baseline-LVESV ratio (Eq. 15): 1.43 * 0.085 / 48
-    lfb_lvesv <- fixed(log(2.532e-3)); label("Feedback of LVESV on LVEDV dissipation, FB_LVESV (1/mL)") # Table 1 FB_LVESV human 2.532e-3
+    lgain_feedback_lvesv <- fixed(log(2.532e-3)); label("Feedback of LVESV on LVEDV dissipation, FB_LVESV (1/mL)") # Table 1 FB_LVESV human 2.532e-3
 
     # Between-patient variability used in the virtual trials (Table 1 CV
     # column); log-normal variance = log(1 + CV^2).
-    etalfb_lvesv ~ fixed(0.015259) # Table 1 FB_LVESV CV 12.4% -> log(1 + 0.124^2)
+    etalgain_feedback_lvesv ~ fixed(0.015259) # Table 1 FB_LVESV CV 12.4% -> log(1 + 0.124^2)
     etalauc50_ep ~ fixed(0.004972) # Table 1 AUC50_EP CV 7.06% -> log(1 + 0.0706^2)
 
     # No residual error was used or reported for the human simulations.
@@ -145,7 +145,7 @@ Sang_2021_doxorubicin_human_qsp <- function() {
     kout_edv <- exp(lkout_edv)
     kout_hr <- exp(lkout_hr)
     kout_tpr <- exp(lkout_tpr)
-    fb_lvesv <- exp(lfb_lvesv + etalfb_lvesv)
+    gain_feedback_lvesv <- exp(lgain_feedback_lvesv + etalgain_feedback_lvesv)
     auc50_ep <- exp(lauc50_ep + etalauc50_ep)
 
     # Baselines; 106.596 mmHg is the Eq. 8 reference MAP of the rat code,
@@ -155,7 +155,7 @@ Sang_2021_doxorubicin_human_qsp <- function() {
     fb_map <- exp(lgain_feedback_map) * (MEAN_ARTERIAL_PRESSURE_BL / 106.596)^cov_mean_arterial_pressure_bl_fb
 
     kin_sv <- kout_sv * sv_bl / (1 - fb_map * MEAN_ARTERIAL_PRESSURE_BL)
-    kin_edv <- kout_edv * (1 - fb_lvesv * LVESV_BL) * LVEDV_BL / (1 + fb_map * MEAN_ARTERIAL_PRESSURE_BL)
+    kin_edv <- kout_edv * (1 - gain_feedback_lvesv * LVESV_BL) * LVEDV_BL / (1 + fb_map * MEAN_ARTERIAL_PRESSURE_BL)
     kin_hr <- kout_hr * HR_BL / (1 - fb_map * MEAN_ARTERIAL_PRESSURE_BL)
     kin_tpr <- kout_tpr * tpr_bl / (1 - fb_map * MEAN_ARTERIAL_PRESSURE_BL)
 
@@ -181,7 +181,7 @@ Sang_2021_doxorubicin_human_qsp <- function() {
     }
 
     d/dt(sv) <- (kin_sv * (1 - fb_map * MAP) * e_ep_sv - kout_sv * sv) * flag
-    d/dt(edv) <- (kin_edv * (1 + fbmap_clamped) - kout_edv * (1 - fb_lvesv * LVESV) * edv) * flag
+    d/dt(edv) <- (kin_edv * (1 + fbmap_clamped) - kout_edv * (1 - gain_feedback_lvesv * LVESV) * edv) * flag
     d/dt(hr) <- (kin_hr * (1 - fbmap_clamped) - kout_hr * hr) * flag
     d/dt(tpr) <- (kin_tpr * (1 - fbmap_clamped) - kout_tpr * tpr) * flag
 

@@ -91,12 +91,12 @@ table collects the equations and the parameters.
 | `slp_ixa`, `k_ixa`, `lkel`, `slp_len` | 0.000859, 8.18e-5, log(0.0483), 0.0134 | Table 3 |
 | `propSd_PLT`, `addSd_PLT` | 0.160, 28.1 | Table 3 |
 | Diarrhea and rash cumulative logits | n/a | Equation 14; Supplementary Equations S1-S2 |
-| Diarrhea `b01` ... `ldlogit_grade_ge3_prev3` | -5.28 ... -1.78 | Table 3 |
+| Diarrhea `logit_grade_ge1_prev0` ... `ldlogit_grade_ge3_prev3` | -5.28 ... -1.78 | Table 3 |
 | Diarrhea `lemax_time_g10`, `lk_time_g10`, `cov_week1_g01`, `slp_aucwk_g0`, `cov_imidnaive_b3` | 2.25, -10.4, 0.933, 0.000715, -2.87 | Table 3 |
-| Diarrhea `etab01`, `etalogit_grade_ge1_prev1`, `etalogit_grade_ge1_prev2`, `etalogit_grade_ge1_prev3` (variances) | 1.86, 3.72, 3.24, 2.74 | Table 3 |
-| Rash `b01` ... `ldlogit_grade_ge3_prev3` | -7.37 ... -2.19 | Supplementary Table 5 |
+| Diarrhea `etalogit_grade_ge1_prev0`, `etalogit_grade_ge1_prev1`, `etalogit_grade_ge1_prev2`, `etalogit_grade_ge1_prev3` (variances) | 1.86, 3.72, 3.24, 2.74 | Table 3 |
+| Rash `logit_grade_ge1_prev0` ... `ldlogit_grade_ge3_prev3` | -7.37 ... -2.19 | Supplementary Table 5 |
 | Rash `lemax_time_g10`, `lk_time_g10`, `cov_transient_g0`, `lk_transient_g0`, `slp_aucwk_g0`, `cov_asian_b0` | 0.921, -7.83, 3.81, -7.13, 0.000929, 1.19 | Supplementary Table 5 |
-| Rash `etab01`, `etalogit_grade_ge1_prev1`, `etalogit_grade_ge1_prev2` (variances) | 1.80, 0.685, 0.523 | Supplementary Table 5 |
+| Rash `etalogit_grade_ge1_prev0`, `etalogit_grade_ge1_prev1`, `etalogit_grade_ge1_prev2` (variances) | 1.80, 0.685, 0.523 | Supplementary Table 5 |
 
 # Helpers
 
@@ -571,16 +571,16 @@ stopifnot(max(rel_err_dia) < 0.05, max(rel_err_rash) < 0.05)
 ## Transitions out of grade 0 versus weekly AUC (Supplementary Figures S10 and S12)
 
 The ixazomib effect is linear in the weekly AUC on the logits out of grade 0.
-Shifting `b01` by `slp_aucwk_g0 * AUC` for a drug-free patient traces the curves
+Shifting `logit_grade_ge1_prev0` by `slp_aucwk_g0 * AUC` for a drug-free patient traces the curves
 of Supplementary Figures S10 and S12.
 
 ```{r auc-curves}
 auc_grid <- seq(0, 2500, by = 250)
 grid_ev <- data.frame(id = seq_along(auc_grid), time = 1000, amt = 0, evid = 0L, cmt = "central", BSA = 1.87, PRIOR_IMMUNOMODULATORY_DRUG = 1, RACE_ASIAN = 0)
-curve_one <- function(mod, b01, slp, label, asian = 0) {
+curve_one <- function(mod, logit_grade_ge1_prev0, slp, label, asian = 0) {
   ev <- grid_ev
   ev$RACE_ASIAN <- asian
-  p <- data.frame(id = ev$id, b01 = b01 + slp * auc_grid, lemax_time_g10 = -Inf)
+  p <- data.frame(id = ev$id, logit_grade_ge1_prev0 = logit_grade_ge1_prev0 + slp * auc_grid, lemax_time_g10 = -Inf)
   if ("cov_week1_g01" %in% rxode2::rxode(mod)$iniDf$name) p$cov_week1_g01 <- 0
   if ("cov_transient_g0" %in% rxode2::rxode(mod)$iniDf$name) p$cov_transient_g0 <- 0
   s <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod), ev, params = p, returnType = "data.frame"))

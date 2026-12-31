@@ -96,7 +96,7 @@ same source pointer as an in-file comment. Time is in **years** throughout.
 | `ke`    | 1      | Table 2 (ug/L/year) |
 | `kkill_antigen_environmental`  | 1.5    | Table 2 (x10^-3 uL/cell/year) |
 | `kdeg_antigen_environmental`   | 1      | Table 2 (1/year) |
-| `ks`    | 2      | Table 2 (1/year) |
+| `kgrow_antigen_regenerating`    | 2      | Table 2 (1/year) |
 | `Sstar` | 7      | Table 2 (ug/L) |
 | `kkill_antigen_regenerating`  | 0.15   | Table 2 (x10^-3 uL/cell/year) |
 | `k_s_l`   | 1.5    | Table 2 (1/year) |

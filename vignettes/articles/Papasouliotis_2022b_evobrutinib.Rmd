@@ -88,9 +88,9 @@ Every `ini()` value carries an in-file comment pointing to its source. Summary:
 | Dose -> zero-order (D1) into depot after ALAG -> Ka -> central; two compartments | n/a | Figure S1; Methods |
 | `d/dt(target) = kin - kout*target - kirrev*Cc*target`, `kin = kout` | n/a | Figure S2 |
 | `lrbase_gd0`, `lrbase_gdpos`, `cov_auc_cel` | 0.1697, 1.9688, 0.000923 | Table S1; Equation 1 |
-| `lovdp_gd0`, `lovdp_gdpos` | log(5.9176), log(1.9445) | Table S1 (OVDP1, OVDP2) |
-| `lrbase`, `cov_auc_t2_lesion_count`, `lovdp` (T2) | 1.7985, -0.00086, log(3.1824) | Table S2; Equation 2 |
-| `lrbase_arr`, `larr_inf`, `lauc50`, `lovdp` (ARR) | -0.6622, -2.1946, log(355.09), log(2.8986) | Table S3; Equation 3 |
+| `loverdispersion_gd0`, `loverdispersion_gdpos` | log(5.9176), log(1.9445) | Table S1 (OVDP1, OVDP2) |
+| `lrbase`, `cov_auc_t2_lesion_count`, `loverdispersion` (T2) | 1.7985, -0.00086, log(3.1824) | Table S2; Equation 2 |
+| `lrbase_arr`, `larr_inf`, `lauc50`, `loverdispersion` (ARR) | -0.6622, -2.1946, log(355.09), log(2.8986) | Table S3; Equation 3 |
 | `hill` (ARR) | 100, fixed | Equation 3 exponent |
 | log(ARR) offset by log(time in trial, years) | n/a | Equation 3 text |
 

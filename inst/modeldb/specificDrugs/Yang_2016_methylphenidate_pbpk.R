@@ -476,7 +476,6 @@ Yang_2016_methylphenidate_pbpk <- function() {
     "rparticle",
     "thickness_diffusion_layer",
     "scale_weibull_release",
-    "shape_weibull_release",
     "wb_a_mlr",
     "wb_b_mlr"
   )
@@ -614,8 +613,8 @@ Yang_2016_methylphenidate_pbpk <- function() {
     vmax_liver_lc <- fixed(52404); label("l-MPH hepatic hydrolysis Vmax (ug/h/kg^0.75)") # Table 2 VmaxliverlC = 52,404
     kmet_dc <- fixed(0.43); label("d-MPH hepatic oxidation clearance (L/h/kg^0.75)") # Table 2 KmetdC = 0.43
     kmet_lc <- fixed(0.43); label("l-MPH hepatic oxidation clearance (L/h/kg^0.75)") # Table 2 KmetlC = 0.43
-    ku_ra_dc <- fixed(0.305); label("d-ritalinic acid urinary clearance (L/h/kg^0.75)") # S1 File Ku_RAdC = 0.305
-    ku_ra_lc <- fixed(0.168); label("l-ritalinic acid urinary clearance (L/h/kg^0.75)") # S1 File Ku_RAlC = 0.168
+    cl_renal_ra_dc <- fixed(0.305); label("d-ritalinic acid urinary clearance (L/h/kg^0.75)") # S1 File Ku_RAdC = 0.305
+    cl_renal_ra_lc <- fixed(0.168); label("l-ritalinic acid urinary clearance (L/h/kg^0.75)") # S1 File Ku_RAlC = 0.168
 
     # ---- ER bead release (Weibull, Eq 2; Table 2 'Visual Fit') ----
     tlag_er <- fixed(4); label("ER release lag time (h)") # Table 2 Tlag = 4 h (all ER products)
@@ -669,8 +668,8 @@ Yang_2016_methylphenidate_pbpk <- function() {
     vmax_liver_l <- vmax_liver_lc * bw075
     kmet_d <- kmet_dc * bw075
     kmet_l <- kmet_lc * bw075
-    ku_ra_d <- ku_ra_dc * bw075
-    ku_ra_l <- ku_ra_lc * bw075
+    ku_ra_d <- cl_renal_ra_dc * bw075
+    ku_ra_l <- cl_renal_ra_lc * bw075
 
     # ---- Fed-state switches (Table 1 footnote f) ----
     mtt_stomach_i <- mtt_stomach * (1 - FED) + mtt_stomach_fed * FED

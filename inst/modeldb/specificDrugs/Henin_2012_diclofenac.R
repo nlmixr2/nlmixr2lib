@@ -91,6 +91,8 @@ Henin_2012_diclofenac <- function() {
     notes = "Bioequivalence sub-study with three formulations (enteric-coated tablet, soluble tablet, suspension); the GITT model was applied to the enteric-coated arm only. Disposition parameters were fixed from a separate IV pediatric study (Korpela 1990; 10 children age 4-6 y receiving 0.5 mg/kg IV over 5-15 min) with allometric extrapolation to 70 kg adult weight. Absorption parameters (KA_PSI, KA_DSI, KA_Col, FA) were estimated from the adult bioequivalence data using the GITT step-function tablet-transit model. LOQ = 10 ng/mL (33.767 nmol/L); 58% of enteric-coated observations were below LOQ and were handled via the M3 likelihood-based method (paper Methods)."
   )
 
+  paper_specific_parameters <- c("logitf_gut_availability")
+
   ini({
     # ------------------------------------------------------------------
     # Region-specific first-order absorption rates from the intact
@@ -103,7 +105,7 @@ Henin_2012_diclofenac <- function() {
     lka_col     <- fixed(log(1))  ; label("Log absorption rate from tablet in colon KA_Col (1/h)")          # Table III: KA_Col = 1 1/h FIXED
 
     # Gut-wall bioavailability, logit-parameterized.
-    logitfa     <- log(0.61 / (1 - 0.61))  ; label("Logit gut-wall bioavailability FA (unitless)")                 # Table III: FA = 0.61 (RSE 15%); logit(0.61) = 0.4479
+    logitf_gut_availability     <- log(0.61 / (1 - 0.61))  ; label("Logit gut-wall bioavailability FA (unitless)")                 # Table III: FA = 0.61 (RSE 15%); logit(0.61) = 0.4479
 
     # ------------------------------------------------------------------
     # Disposition (Table III). Reference weight 70 kg per Table III
@@ -144,7 +146,7 @@ Henin_2012_diclofenac <- function() {
     # ------------------------------------------------------------------
     etalka_psi   ~ log(1.09^2 + 1)          # Table III: KA_PSI IIV = 109% CV (RSE 370%)
     etalka_dsi   ~ log(0.53^2 + 1)          # Table III: KA_DSI IIV = 53% CV (RSE 227%)
-    etalogitfa   ~ log(0.08^2 + 1)          # Table III: FA IIV = 8% CV (RSE 13%); on logit scale approximation
+    etalogitf_gut_availability   ~ log(0.08^2 + 1)          # Table III: FA IIV = 8% CV (RSE 13%); on logit scale approximation
     etalcl       ~ log(0.169^2 + 1)         # Table III: CL IIV = 16.9% (RSE 9%)
     etalvc       ~ log(0.201^2 + 1)         # Table III: V1 IIV = 20.1% (RSE 18%)
     etalq        ~ log(0.375^2 + 1)         # Table III: Q2 IIV = 37.5% (RSE 32%)
@@ -161,8 +163,8 @@ Henin_2012_diclofenac <- function() {
     ka_dsi      <- exp(lka_dsi + etalka_dsi)
     ka_col      <- exp(lka_col)
 
-    logitfa_i   <- logitfa + etalogitfa
-    fa          <- expit(logitfa_i)
+    logitfa_i   <- logitf_gut_availability + etalogitf_gut_availability
+    f_gut_availability          <- expit(logitfa_i)
 
     # Allometric scaling to 70 kg reference.
     cl          <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
@@ -200,7 +202,7 @@ Henin_2012_diclofenac <- function() {
     # The remaining (1 - FA) is treated as a bioavailability loss.
     # ------------------------------------------------------------------
     d/dt(depot)       <- -ka_eff * depot
-    d/dt(central)     <-  fa * ka_eff * depot - (cl / vc) * central -
+    d/dt(central)     <-  f_gut_availability * ka_eff * depot - (cl / vc) * central -
                           (q  / vc) * central + (q  / vp) * peripheral1 -
                           (q2 / vc) * central + (q2 / vp2) * peripheral2
     d/dt(peripheral1) <-  (q  / vc) * central - (q  / vp) * peripheral1

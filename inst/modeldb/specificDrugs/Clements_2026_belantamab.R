@@ -234,7 +234,7 @@ Clements_2026_belantamab <- function() {
     lkdeg <- log(0.671); label("Free sBCMA degradation rate constant, KDEG (1/day)") # Table 2: KDEG = 0.671 1/day (RSE 9.69%)
     lkd <- log(1.11); label("Belantamab mafodotin-sBCMA equilibrium dissociation constant, KD (nM)") # Table 2: KD = 1.11 'nM/L' (RSE 3.85%)
     lkkill <- log(0.00019); label("Second-order M-protein kill rate constant per unit free drug, KDEATH (1/(nM*day))") # Table 2: KDEATH = 0.00019 1/(nM*day) (RSE 10.3%)
-    lp <- log(0.00319); label("M-protein logistic growth rate constant, KGR (1/day)") # Table 2: KGR = 0.00319 1/day (RSE 17.2%)
+    lkgrow <- log(0.00319); label("M-protein logistic growth rate constant, KGR (1/day)") # Table 2: KGR = 0.00319 1/day (RSE 17.2%)
     lkpout <- log(4.45); label("Rate constant for sBCMA diffusion out of the reservoir, KDIFF (1/day)") # Table 2: KDIFF = 4.45 1/day (RSE 9.55%)
 
     # ------------------------------------------------------------------
@@ -261,7 +261,7 @@ Clements_2026_belantamab <- function() {
     etalvc ~ 0.06300 # Table 2: BSV CV% VC = 25.5 -> log(1 + 0.255^2)
     etalvp ~ 1.03762 # Table 2: BSV CV% VP = 135 -> log(1 + 1.35^2)
     etalkkill ~ 1.02805 # Table 2: BSV CV% KDEATH = 134 -> log(1 + 1.34^2)
-    etalp ~ 2.38505 # Table 2: BSV CV% KGR = 314 -> log(1 + 3.14^2)
+    etalkgrow ~ 2.38505 # Table 2: BSV CV% KGR = 314 -> log(1 + 3.14^2)
     # The control stream also carries etas on QA, KDEG, KD and KDIFF with
     # variances fixed to 0.0225 (15% CV); Table 2 lists only estimated
     # variances, so these come from the Supporting Information $OMEGA.
@@ -296,7 +296,7 @@ Clements_2026_belantamab <- function() {
     kd <- exp(lkd + etalkd)
     kkill <- exp(lkkill + etalkkill) * (SBCMA / 72.85)^cov_sbcma_kkill *
       (1 + cov_dis_emd_kkill * DIS_EMD)
-    p <- exp(lp + etalp)
+    kgrow <- exp(lkgrow + etalkgrow)
     kpout <- exp(lkpout + etalkpout)
 
     # 2. Micro-constants. KINT is forced equal to KEL (Results; Figure 2).
@@ -327,7 +327,7 @@ Clements_2026_belantamab <- function() {
       kdeg * target_total
     # Logistic M-protein growth with the 150 g/L carrying capacity hard-coded
     # in the control stream, and a kill term linear in free drug.
-    d/dt(mprotein) <- p * (1 - mp / 150) * mp - kkill * Cc_unbound * mp
+    d/dt(mprotein) <- kgrow * (1 - mp / 150) * mp - kkill * Cc_unbound * mp
     d/dt(precursor1) <- ksyn * (mp / MCPROT) - kpout * precursor1
 
     # Initial conditions (control stream A_0). The reservoir starts at the

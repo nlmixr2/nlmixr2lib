@@ -45,7 +45,7 @@ ui_ss <- rxode2::rxode2(mod_ss)
 
 * **Tramadol**: two-compartment disposition of the unbound drug with a Weibull
   time-dependent absorption rate, `ka(t) = 1 - exp(-(ra * (t - tlag))^gam1)`
-  per hour (Equation 4; `ra` is the reciprocal of the paper's scale `beta`,
+  per hour (Equation 4; `rate_weibull` is the reciprocal of the paper's scale `beta`,
   `tlag` its location `gamma`). Unbound tramadol leaves the central compartment
   by M1 formation (`fm_m1 * CLF,M1`), an "other" route (`0.3 * CLother`) and
   Michaelis-Menten formation of M2.
@@ -102,7 +102,7 @@ only in the (1R,2R) model.
 
 | Parameter | (1R,2R) | (1S,2S) | Source |
 |---|---|---|---|
-| Weibull shape `gam1` (alpha) | 2.96 | 3.63 | Table 1 |
+| Weibull shape `shape_weibull` (alpha) | 2.96 | 3.63 | Table 1 |
 | Weibull scale beta (h), `ra = 1/beta` | 0.762 | 0.779 | Table 1 (row labels swapped; roles from Table S6/S7 code) |
 | Weibull location `tlag` (gamma, h) | 0.147 | 0.087 | Table 1 |
 | `vc`, Vc,u/F (L) | 63.4 | 78.1 | Table 1 |
@@ -125,7 +125,7 @@ only in the (1R,2R) model.
 | `cl_bile_m1`, CLbile,u/F (L/h) | 382 | 406 | Table 1 |
 | `kehc_m1`, Krel,u (1/h) | 0.0019 | 0.039 | Table 1 |
 | `tmeal1`, STARTTIME (h) | 2.85 | 2.53 | Table 1 |
-| `dge`, DURATION (h) | 6.15 | 7.99 | Table 1 |
+| `dur_gallbladder_emptying`, DURATION (h) | 6.15 | 7.99 | Table 1 |
 | `vmax_m2` (nmol/h) | 98.6 | 139 | Table 1 |
 | `km_m2` (nmol, amount) | 16,300 | 21,500 | Table 1; Table S6/S7 (iii) code |
 | `vc_m2`, VM2,u/F (L) | 3.13 | 2.03 | Table 1 |
@@ -618,7 +618,7 @@ Figure S18 for both tramadol and M1 at the first and the fourth dose.
 * **Weibull parameter labels.** Table 1 labels gamma "scale" and beta
   "location"; the NONMEM code uses gamma as the location (lag) and beta as the
   scale, and the model follows the code. The IIV on beta is carried on its
-  reciprocal `ra`, which has the same variance.
+  reciprocal `rate_weibull`, which has the same variance.
 * **IIV on the central volume.** Table 1 labels the 1.29 / 1.09 variance and
   the BMI exponent as applying to Vp; the NONMEM code, Table S3 and the
   Results text place both on the central volume.

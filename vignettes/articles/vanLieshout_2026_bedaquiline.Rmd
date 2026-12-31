@@ -79,7 +79,7 @@ code's own comments trace THETA(9)-THETA(24) to Svensson 2016 Table 3.
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `lmat` (MAT) | 6 x 0.662045 = 3.972 h | Model code THETA(9); `MAT = 6*EXP(PHI)/(EXP(PHI)+1)` with IOV = 0 |
-| `fr` | 0.466443 | THETA(10) |
+| `f_mat_transit` | 0.466443 | THETA(10) |
 | `lcl`, `lvc` | 2.61592 L/h, 198.34 L | THETA(11), THETA(12) |
 | `lq`, `lvp` | 3.658 L/h, 8549.06 L | THETA(13), THETA(14) |
 | `lq2`, `lvp2` | 7.33504 L/h, 2690.91 L | THETA(15), THETA(16) |

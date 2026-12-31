@@ -93,7 +93,7 @@ naming its source. They are collected here for review.
 | `lvp` (Vp/F) | 5300 L | Table 1 |
 | `lvmax` (Vmax) | 3.94 mg/h | Table 1 |
 | `lkm` (KM) | 293 ng/mL | Table 1 |
-| `logitffo` (FR1) | 69.80% | Table 1 |
+| `logitf_absorption_slow` (FR1) | 69.80% | Table 1 |
 | `lktr` | 0.22 1/h | Table 1 |
 | `lktr_depot2` | 16.7 1/h | Table 1 |
 | `cov_wt_cl` | 0.75 FIX | Table 1 ("Exponent for WT on CL/F and Q/F") |
@@ -109,7 +109,7 @@ naming its source. They are collected here for review.
 | `lhill` (gamma) | 2.56 | Table 2 |
 | `lke0` | ln(2) / 21.9 weeks | Table 2 (lambda = 21.9 weeks); Figure 3 (`ke0 = ln(2)/lambda`) |
 | `etalvc`, `etalktr`, `etalktr_depot2`, `etalvmax` | 27.1, 42.1, 27.6, 35.3 %CV | Table 1 |
-| `etalogitffo` | 0.35 (additive) | Table 1 -- see "Recovering the variability scale" |
+| `etalogitf_absorption_slow` | 0.35 (additive) | Table 1 -- see "Recovering the variability scale" |
 | `etalrbase`, `etalic50`, `etalogitimax` | 31.7, 86, 29.4 %CV | Table 2 |
 | `expSd` | 27.70% | Table 1; Results 3.2 ("an additive error model on the log-scale") |
 | `addSd_uox` | 205 umol/24 h SD | Table 2 |

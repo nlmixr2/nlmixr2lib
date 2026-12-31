@@ -43,5 +43,33 @@ former_names:
   now: lgain_feedback_synthesis
   models: 1
   step: short-names
+- name: lfb
+  now: lgain_feedback_hemoglobin
+  models: 1
+  step: short-stems
+- name: lfb
+  now: lgain_feedback_map
+  models: 2
+  step: short-stems
+- name: lfb_co
+  now: lgain_feedback_map_co
+  models: 1
+  step: short-stems
+- name: lfb_lvesv
+  now: lgain_feedback_lvesv
+  models: 21
+  step: short-stems
+- name: lfb_lvesv_dcm
+  now: lgain_feedback_lvesv_dilated_cardiomyopathy
+  models: 19
+  step: short-stems
+- name: lfb_lvesv_hypert
+  now: lgain_feedback_lvesv_hypertension
+  models: 19
+  step: short-stems
+- name: lfb_tpr
+  now: lgain_feedback_map_tpr
+  models: 1
+  step: short-stems
 gloss: canonical gain of a linear feedback
 section: Paper-named mechanistic parameters

@@ -31,12 +31,12 @@ ui <- rxode2::rxode(mod)
 This is the first lamivudine lactation population PK model. The maternal plasma
 disposition is a one-compartment model with first-order absorption; breast-milk
 transfer is a *partitioned effect compartment* whose concentration state
-equilibrates at first-order rate `ke0` towards `ppc` times the plasma
+equilibrates at first-order rate `ke0` towards `ratio_milk_plasma` times the plasma
 concentration (Ojara 2024 Equation 3):
 
 $$\frac{\mathrm{d}A_3}{\mathrm{d}t} = K_{cb}\left(R_{cb}\frac{A_2}{V_C} - A_3\right)$$
 
-`ppc` (the paper's `Rcb`) is therefore the milk-to-plasma **concentration**
+`ratio_milk_plasma` (the paper's `Rcb`) is therefore the milk-to-plasma **concentration**
 ratio, and `ke0` (the paper's `Kcb`) sets how fast that ratio is approached,
 which is what produces the observed lag between the plasma and the breast-milk
 concentration peaks.
@@ -87,11 +87,11 @@ for review.
 | `lvc`  | `log(184)`   | Table 2, `VC (L)` 184 (7.00% RSE) |
 | `lka`  | `log(1.87)`  | Table 2, `Ka (h-1)` 1.87 (19.0% RSE) |
 | `lke0` | `log(0.245)` | Table 2, `Kcb (h-1)` 0.245 (12.0% RSE) |
-| `lppc` | `log(1.77)`  | Table 2, `Rcb` 1.77 (6.00% RSE) |
+| `lratio_milk_plasma` | `log(1.77)`  | Table 2, `Rcb` 1.77 (6.00% RSE) |
 | `etalcl` variance  | 0.043681 | Table 2, `IIV CL, %CV` 20.9; footnote `CV = 100 * sqrt(omega^2)` |
 | `etalvc` variance  | 0.583696 | Table 2, `IIV VC, %CV` 76.4; same footnote |
 | `etalcl`-`etalvc` covariance | 0.06706392 | Table 2, `IIV CL-VC, %CV` 42.0% read as a correlation (see Errata) |
-| `etalppc` variance | 0.025281 | Table 2, `IIV Rcb, %CV` 15.9; same footnote |
+| `etalratio_milk_plasma` variance | 0.025281 | Table 2, `IIV Rcb, %CV` 15.9; same footnote |
 | no `etalka` | n/a | Results: IIV on Ka "was fixed to zero" (75% shrinkage) |
 | `propSd`       | 0.383 | Table 2, `RUV, PROP, PLASMA, %CV` 38.3 |
 | `propSd_Cmilk` | 0.305 | Table 2, `RUV, PROP, BM %CV` 30.5 |
@@ -151,7 +151,7 @@ theta_vec <- setNames(ui$theta, names(ui$theta))
 
 solve_typical <- function(rcb) {
   th <- theta_vec
-  th[["lppc"]] <- log(rcb)
+  th[["lratio_milk_plasma"]] <- log(rcb)
   out <- rxode2::rxSolve(mod, events = ev_typ, params = th, omega = NA,
                          keep = "treatment") |>
     as.data.frame()
@@ -237,7 +237,7 @@ stopifnot(all(abs(gate_auc$pct_diff) < 0.5))
 
 **Gate 2 -- Equation 4 identity.** Integrating Equation 3 over a complete
 steady-state dosing interval makes the left-hand side zero, so the average milk
-concentration must equal `ppc` times the average plasma concentration. That is
+concentration must equal `ratio_milk_plasma` times the average plasma concentration. That is
 exactly the paper's Equation 4 (`ConcMilk = Rcb * ConcAve`), which is what the
 daily infant dose is built from -- so this gate confirms that the packaged ODE
 and the paper's infant-exposure arithmetic are the same model.
@@ -514,7 +514,7 @@ knitr::kable(
 The paper's headline quantity is the milk-to-plasma ratio, reported as 1.77
 with an interquartile range of 1.64 to 1.87 over a 24-hour dosing interval. In
 this model structure the individual AUC ratio over a complete steady-state
-interval is exactly that individual's `ppc`, so this is a direct check on both
+interval is exactly that individual's `ratio_milk_plasma`, so this is a direct check on both
 the point estimate and its interindividual variability.
 
 ```{r mp-ratio}
@@ -542,7 +542,7 @@ stopifnot(abs(stats::median(mp$ratio) - 1.77) / 1.77 < 0.05)
 ```
 
 The simulated interquartile range is wider than the published 1.64 to 1.87.
-That is expected rather than a discrepancy: the packaged `etalppc` variance
+That is expected rather than a discrepancy: the packaged `etalratio_milk_plasma` variance
 draws individuals from the full estimated IIV distribution
 (`1.77 * exp(+/-0.6745 * 0.159)` = 1.59 to 1.97 at the quartiles), whereas the
 paper's interquartile range is computed over empirical-Bayes estimates, which
@@ -618,7 +618,7 @@ rec_infant_dose <- 8  # mg/kg/day = 4 mg/kg twice daily, >=4 weeks and <3 months
 
 # Individual Rcb: rxSolve returns the individual parameter, so read it back
 # rather than re-deriving it.
-rcb_indiv <- sim |> dplyr::distinct(id, ppc)
+rcb_indiv <- sim |> dplyr::distinct(id, ratio_milk_plasma)
 
 infant <- nca_all |>
   dplyr::filter(matrix == "Maternal plasma", PPTESTCD == "cav") |>
@@ -626,7 +626,7 @@ infant <- nca_all |>
   dplyr::left_join(rcb_indiv, by = "id") |>
   dplyr::left_join(subjects, by = c("id", "treatment")) |>
   dplyr::mutate(
-    conc_milk = ppc * conc_ave,                                  # Eq 4, mg/L
+    conc_milk = ratio_milk_plasma * conc_ave,                                  # Eq 4, mg/L
     dose_infant = conc_milk * milk_intake,                       # Eq 5, mg/kg/day
     dose_infant_ug = dose_infant * 1000,                         # ug/kg/day
     maternal_dose_per_kg = 300 / WT,                             # mg/kg/day
@@ -651,7 +651,7 @@ infant <- infant |>
 # Typical-value (deterministic) versions, evaluated at the Table 1 medians. These
 # are exactly reproducible -- no cohort draw enters them -- so they carry the
 # tight regression assertions below.
-dose_infant_typ <- exp(theta_vec[["lppc"]]) *
+dose_infant_typ <- exp(theta_vec[["lratio_milk_plasma"]]) *
   (300 / exp(theta_vec[["lcl"]]) / 24) * milk_intake   # mg/kg/day
 css_v1_typ <- infant_css(dose_infant_typ, 3.60, 13.0)
 css_v2_typ <- infant_css(dose_infant_typ, 5.17, 73.5)

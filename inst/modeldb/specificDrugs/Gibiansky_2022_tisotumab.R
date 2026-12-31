@@ -164,7 +164,7 @@ Gibiansky_2022_tisotumab <- function() {
     lktr <- log(0.271); label("Rate constant of the MMAE delay compartment ktr (1/day)") # Table 2 theta9 = 0.271
     lcl_mmae <- log(42.8); label("Apparent MMAE clearance CL_MMAE (L/day)") # Table 2 theta10 = 42.8
     lvc_mmae <- log(2.09); label("Apparent MMAE central volume V_MMAE (L)") # Table 2 theta11 = 2.09
-    lkdar <- log(0.0189); label("Rate constant of drug-to-antibody ratio decay with time after dose kdar (1/day)") # Table 2 theta12 = 0.0189
+    lkdecay_dar <- log(0.0189); label("Rate constant of drug-to-antibody ratio decay with time after dose kdar (1/day)") # Table 2 theta12 = 0.0189
     fm_mmae_ns <- 0.0205; label("Fraction FR1 of DAR-scaled nonspecific ADC elimination delivered directly to central MMAE (unitless)") # Table 2 theta15 = 0.0205
     fm_mmae_mm <- 0.0508; label("Fraction FR2 of DAR-scaled Michaelis-Menten ADC elimination delivered to the MMAE delay compartment (unitless)") # Table 2 theta16 = 0.0508
     dar_excess_initial <- fixed(3); label("Initial excess of the drug-to-antibody ratio over its floor of 1, DAR = 1 + dar0 * exp(-kdar * tad) (unitless)") # Table S1 'DAR0 = 3' (DAR 4 at dosing, 1 at the floor)
@@ -246,7 +246,7 @@ Gibiansky_2022_tisotumab <- function() {
     ktr <- exp(lktr + etalktr) * cov_ktr
     cl_mmae <- exp(lcl_mmae + etalcl_mmae) * cov_cl_mmae
     vc_mmae <- exp(lvc_mmae + etalvc_mmae) * cov_vc_mmae
-    kdar <- exp(lkdar)
+    kdecay_dar <- exp(lkdecay_dar)
 
     # 3. Micro-constants and the drug-to-antibody ratio, which decays from 4
     # at each dose towards 1 with time after the most recent dose
@@ -260,7 +260,7 @@ Gibiansky_2022_tisotumab <- function() {
     if (is.na(tad_dar)) {
       tad_dar <- 0
     }
-    dar <- 1 + dar_excess_initial * exp(-kdar * tad_dar)
+    dar <- 1 + dar_excess_initial * exp(-kdecay_dar * tad_dar)
 
     # Michaelis-Menten elimination flux (mg/day); vmax is a concentration rate,
     # so the amount rate is vmax * central / (km + Cc)

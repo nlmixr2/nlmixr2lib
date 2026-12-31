@@ -28,7 +28,7 @@ Watson_2022_covid19_updown <- function() {
   )
   vignette <- "Watson_2022_covid19_viral_clearance"
 
-  paper_specific_parameters <- c("tpeak_viral_load")
+  paper_specific_parameters <- c("tpeak_viral_load", "viral_load_peak")
 
   units <- list(
     time = "day",
@@ -64,7 +64,7 @@ Watson_2022_covid19_updown <- function() {
   )
 
   ini({
-    e0 <- 4.583
+    viral_load_peak <- 4.583
     label("Population peak log10 viral load A0 (log10 copies/mL)") # Up-down model posterior mean of 'A0' = 4.583 (deposited Rout/stan_fit_prelim.RData)
     lkgrow <- log(1.615)
     label("Population viral load growth rate before the peak x (1/day)") # posterior mean of 'coef[1]' = 1.615 (deposited Rout/stan_fit_prelim.RData)
@@ -77,7 +77,7 @@ Watson_2022_covid19_updown <- function() {
     # 0.8454, 0.6843, 0.4461, 0.4267 for (A0, log x, log y, tmax), with
     # posterior-mean correlations r12 0.4585, r13 0.2434, r14 0.1989,
     # r23 -0.2013, r24 0.7392, r34 0.0821; cov_ij = r_ij * sd_i * sd_j.
-    etae0 + etalkgrow + etalkdecay_viral + etatpeak_viral_load ~ c(
+    etaviral_load_peak + etalkgrow + etalkdecay_viral + etatpeak_viral_load ~ c(
       0.71470,
       0.26525, 0.46827,
       0.091794, -0.061450, 0.19901,
@@ -91,7 +91,7 @@ Watson_2022_covid19_updown <- function() {
   })
 
   model({
-    e0_i <- e0 + etae0
+    e0_i <- viral_load_peak + etaviral_load_peak
     kgrow <- exp(lkgrow + etalkgrow)
     kdecay_viral <- exp(lkdecay_viral + etalkdecay_viral)
     tpeak_i <- tpeak_viral_load + etatpeak_viral_load

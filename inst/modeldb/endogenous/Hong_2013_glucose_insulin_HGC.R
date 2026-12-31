@@ -104,7 +104,7 @@ Hong_2013_glucose_insulin_HGC <- function() {
     # destabilised the variance-covariance matrix.
     # ---------------------------------------------------------------------
     lcl_glucose_insulin_independent       <- log(0.164)            ; label("Insulin-independent glucose clearance CLG (L/min)")                          # Hong 2013 Table I: CL_G = 0.164
-    lclgi_hgc  <- log(0.0111)           ; label("Insulin-dependent glucose clearance for HGC CLGI_HGC (L/min/(mU/L))")        # Hong 2013 Table I: CL_GI_HGC = 0.0111
+    lcl_glucose_insulin_dependent_hgc  <- log(0.0111)           ; label("Insulin-dependent glucose clearance for HGC CLGI_HGC (L/min/(mU/L))")        # Hong 2013 Table I: CL_GI_HGC = 0.0111
     lvc_glucose        <- log(23.7)             ; label("Glucose volume of distribution VG (L)")                                       # Hong 2013 Table I: V_G = 23.7
     lslope_secretion_phase2     <- log(0.000431)         ; label("Second-phase insulin-secretion slope gamma (mU/(min^2*(mg/L)))")             # Hong 2013 Table I: gamma = 0.000431
     lamplitude <- log(32.2)             ; label("Amplitude of the Gaussian first-phase insulin pulse (mU)")                    # Hong 2013 Table I: Amplitude = 32.2
@@ -168,7 +168,7 @@ Hong_2013_glucose_insulin_HGC <- function() {
     # standard mu-reference form `exp(lX + etalX)`; CLG and VG additionally
     # carry the per-occasion IOV term.
     cl_glucose_insulin_independent       <- exp(lcl_glucose_insulin_independent       + etalcl_glucose_insulin_independent + iov_cl_glucose_insulin_independent)
-    clgi_hgc  <- exp(lclgi_hgc)
+    cl_glucose_insulin_dependent_hgc  <- exp(lcl_glucose_insulin_dependent_hgc)
     vc_glucose        <- exp(lvc_glucose        + etalvc_glucose + iov_vc_glucose)
     slope_secretion_phase2     <- exp(lslope_secretion_phase2)
     amplitude <- exp(lamplitude + etalamplitude)
@@ -191,7 +191,7 @@ Hong_2013_glucose_insulin_HGC <- function() {
     # ICss, so GP balances total elimination: GP = GCss*CLG +
     # CLGI_HGC*GCss*ICss (mg/min). The factor VG cancels because
     # CLG/VG*G_ss = CLG*GCss when G_ss = GCss*VG.
-    gp <- gcss * (cl_glucose_insulin_independent + clgi_hgc * icss)
+    gp <- gcss * (cl_glucose_insulin_independent + cl_glucose_insulin_dependent_hgc * icss)
 
     # Insulin-secretion components (paper Methods, "Model for
     # Hyperglycemia Glucose Clamp Test"). Baseline insulin secretion is
@@ -218,7 +218,7 @@ Hong_2013_glucose_insulin_HGC <- function() {
     # the dataset (amt + rate columns on cmt = glucose); no infusion
     # term is hard-coded in the ODE so downstream users can supply any
     # GIR profile.
-    d/dt(glucose) <- gp - (cl_glucose_insulin_independent / vc_glucose) * glucose - (clgi_hgc / vc_glucose) * glucose * effect
+    d/dt(glucose) <- gp - (cl_glucose_insulin_independent / vc_glucose) * glucose - (cl_glucose_insulin_dependent_hgc / vc_glucose) * glucose * effect
     d/dt(insulin) <- ir_base + ir_first + ir_second - (cl_insulin / vc_insulin) * insulin
     d/dt(effect)  <- ke0_insulin * (insulin / vc_insulin - effect)
 

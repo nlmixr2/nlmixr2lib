@@ -1,0 +1,128 @@
+names:
+- shape_weibull
+type: bare-pk
+role: Bare counterpart of `lshape_weibull`. Unitless Weibull shape (sigmoidicity) parameter
+  inside a Piotrovskij-style time-dependent ka, or of the first process of a Weibull
+  release input function.
+source_aliases:
+- alias: GAM1
+  note: '`GAM1` / `GAMMA1` -- NONMEM convention.'
+  from: bullet
+- alias: SS
+  note: '`SS` -- release-function "sigmoidicity factor"; cannot be carried across
+    literally because `ss` is a reserved rxode2 symbol.'
+  from: bullet
+example_models:
+- Desai_2016_isavuconazole.R
+- Perlstein_2026_olanzapine_lai.R
+former_names:
+- name: lbeta_bf
+  now: lshape_weibull_bf
+  models: 1
+  step: greek-letters
+- name: wb1
+  now: shape_weibull_slow
+  models: 1
+  step: short-names
+- name: wb2
+  now: shape_weibull_fast
+  models: 1
+  step: short-names
+- name: wb_b
+  now: shape_weibull_release
+  models: 1
+  step: short-names
+- name: lgam1
+  now: lshape_weibull
+  models: 36
+  step: short-stems
+- name: lgam1_asd
+  now: lshape_weibull_asd
+  models: 1
+  step: short-stems
+- name: lgam1_cr10
+  now: lshape_weibull_cr10
+  models: 1
+  step: short-stems
+- name: lgam1_cr15
+  now: lshape_weibull_cr15
+  models: 1
+  step: short-stems
+- name: lgam1_cr20
+  now: lshape_weibull_cr20
+  models: 1
+  step: short-stems
+- name: lgam1_cr25
+  now: lshape_weibull_cr25
+  models: 1
+  step: short-stems
+- name: lgam1_cr25fed
+  now: lshape_weibull_cr25fed
+  models: 1
+  step: short-stems
+- name: lgam1_cr40
+  now: lshape_weibull_cr40
+  models: 1
+  step: short-stems
+- name: lgam1_fast
+  now: lshape_weibull_fast
+  models: 1
+  step: short-stems
+- name: lgam1_ir
+  now: lshape_weibull_ir
+  models: 1
+  step: short-stems
+- name: lgam1_medium
+  now: lshape_weibull_medium
+  models: 1
+  step: short-stems
+- name: lgam1_mesh125
+  now: lshape_weibull_mesh125
+  models: 1
+  step: short-stems
+- name: lgam1_mesh230
+  now: lshape_weibull_mesh230
+  models: 1
+  step: short-stems
+- name: lgam1_mesh686
+  now: lshape_weibull_mesh686
+  models: 1
+  step: short-stems
+- name: lgam1_mups225
+  now: lshape_weibull_mups225
+  models: 1
+  step: short-stems
+- name: lgam1_mups30
+  now: lshape_weibull_mups30
+  models: 1
+  step: short-stems
+- name: lgam1_slow
+  now: lshape_weibull_slow
+  models: 1
+  step: short-stems
+- name: lgam1_sol
+  now: lshape_weibull_sol
+  models: 1
+  step: short-stems
+- name: lgam1_solution
+  now: lshape_weibull_solution
+  models: 1
+  step: short-stems
+- name: lgam2
+  now: lshape_weibull_depot2
+  models: 7
+  step: short-stems
+- name: lgam2_fast
+  now: lshape_weibull_extended_fast
+  models: 1
+  step: short-stems
+- name: lgam2_medium
+  now: lshape_weibull_extended_medium
+  models: 1
+  step: short-stems
+- name: lgam2_slow
+  now: lshape_weibull_extended_slow
+  models: 1
+  step: short-stems
+gloss: canonical bare Weibull-absorption shape parameter
+section: Bare structural PK parameters

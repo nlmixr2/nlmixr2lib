@@ -227,5 +227,29 @@ former_names:
   now: emax_death_fluorouracil
   models: 1
   step: short-names
+- name: k1
+  now: emax_nf1_activation
+  models: 2
+  step: short-stems
+- name: p_fem
+  now: imax_placebo_female
+  models: 1
+  step: short-stems
+- name: plac_drsd
+  now: emax_placebo_drsd
+  models: 1
+  step: short-stems
+- name: plac_drss
+  now: emax_placebo_drss
+  models: 1
+  step: short-stems
+- name: plac_ndrs
+  now: emax_placebo_ndrs
+  models: 1
+  step: short-stems
+- name: plac_prs
+  now: emax_placebo_prs
+  models: 1
+  step: short-stems
 gloss: canonical bare maximal drug-effect increment
 section: Paper-named mechanistic parameters

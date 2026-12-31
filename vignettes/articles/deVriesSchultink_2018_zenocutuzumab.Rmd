@@ -75,7 +75,7 @@ Every parameter in `ini()` carries a trailing source-location comment in `inst/m
 | `lvmax` (0.02 kg mouse) | `fixed(log(1.10e-3))` mg/h | Table 1, Scaled parameters mice |
 | `lkm` (unscaled) | `fixed(log(0.219))` mg/L | Table 1, Scaled parameters mice |
 | `lrbase` (`Base`) | `log(177)` mm^3 (RSE 6.7%) | Table 2 |
-| `lp` (`KG`) | `log(0.338)` mm^3/h (RSE 22.2%; unit transposed in Table 2) | Table 2; Results ("PK-PD model") |
+| `lkgrow` (`KG`) | `log(0.338)` mm^3/h (RSE 22.2%; unit transposed in Table 2) | Table 2; Results ("PK-PD model") |
 | `lkkill_max` (`KD`) | `log(0.004)` 1/h (RSE 15.9%; unit transposed in Table 2) | Table 2; Results ("PK-PD model") |
 | `lkout` (`Kio`) | `log(0.143)` 1/h (RSE 18.3%) | Table 2; Figure 2 |
 | `imax` (`Emax` on `Kio`) | `fixed(1)` | Figure 2 caption |
@@ -83,7 +83,7 @@ Every parameter in `ini()` carries a trailing source-location comment in `inst/m
 | `lkc50` (`EC50_KD` on `KD`) | `log(0.0102 / 1000)` mg/L (= 0.0102 ug/L, RSE 25.1%) | Table 2; Figure 2 |
 | `lkprog` (`lambda`) | `log(0.172 / 168)` 1/h (= 0.172 week^-1, RSE 23%) | Table 2; Results ("PK-PD model") |
 | `etalrbase` | `log(1 + 0.206^2)` (20.6% CV, shrinkage 16.8%) | Table 2, Between-subject variability |
-| `etalp` | `log(1 + 0.551^2)` (55.1% CV, shrinkage 1.10%) | Table 2, Between-subject variability |
+| `etalkgrow` | `log(1 + 0.551^2)` (55.1% CV, shrinkage 1.10%) | Table 2, Between-subject variability |
 | `etalkkill_max` | `log(1 + 0.355^2)` (35.5% CV, shrinkage 24.8%) | Table 2, Between-subject variability |
 | `propSd` (tumor volume) | `0.256` (25.6% CV, RSE 7.4%, shrinkage 5.9%) | Table 2, Residual variability |
 | `d/dt(effect)` | `kin * (1 - imax * Cc / (ec50 + Cc)) - kout * effect`, `effect(0) = 1` | Figure 2; Results ("PK-PD model") |

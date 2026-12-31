@@ -353,7 +353,7 @@ Wang_2021_benzoapyrene_rat_pbpk <- function() {
     label("Volume of each of 7 intestinal sub-compartments (L)") # Supp 1, Vin = 0.0012 L (Zhang et al. 2018)
     sa_intestine_segment <- fixed(0.134)
     label("Surface area of each of 7 intestinal sub-compartments (dm^2)") # Supp 1, SAin = 0.134 dm^2 (Zhang et al. 2018)
-    kin <- fixed(4.17)
+    ktr_intestine <- fixed(4.17)
     label("Intestinal sub-compartment transit rate constant (1/h)") # Supp 1, kin = 4.17 /h (Zhang et al. 2018)
     lkst <- fixed(log(1))
     label("Gastric emptying rate constant from stomach to GI tract; assumed maximum (1/h)") # Supp 1, ka = 1 /h
@@ -514,14 +514,14 @@ Wang_2021_benzoapyrene_rat_pbpk <- function() {
     # =====================================================================
     d/dt(trachea) <- -k_trachea_lung * trachea
     d/dt(stomach) <- -kst * stomach
-    d/dt(int1) <- kst * stomach - kin * int1 - kabin * Cin1
-    d/dt(int2) <- kin * int1 - kin * int2 - kabin * Cin2
-    d/dt(int3) <- kin * int2 - kin * int3 - kabin * Cin3
-    d/dt(int4) <- kin * int3 - kin * int4 - kabin * Cin4
-    d/dt(int5) <- kin * int4 - kin * int5 - kabin * Cin5
-    d/dt(int6) <- kin * int5 - kin * int6 - kabin * Cin6
-    d/dt(int7) <- kin * int6 - kin * int7 - kabin * Cin7
-    d/dt(colon) <- kin * int7 - kfeces * colon
+    d/dt(int1) <- kst * stomach - ktr_intestine * int1 - kabin * Cin1
+    d/dt(int2) <- ktr_intestine * int1 - ktr_intestine * int2 - kabin * Cin2
+    d/dt(int3) <- ktr_intestine * int2 - ktr_intestine * int3 - kabin * Cin3
+    d/dt(int4) <- ktr_intestine * int3 - ktr_intestine * int4 - kabin * Cin4
+    d/dt(int5) <- ktr_intestine * int4 - ktr_intestine * int5 - kabin * Cin5
+    d/dt(int6) <- ktr_intestine * int5 - ktr_intestine * int6 - kabin * Cin6
+    d/dt(int7) <- ktr_intestine * int6 - ktr_intestine * int7 - kabin * Cin7
+    d/dt(colon) <- ktr_intestine * int7 - kfeces * colon
     d/dt(feces) <- kfeces * colon + kbile * liver
 
     d/dt(liver) <- kabin * (Cin1 + Cin2 + Cin3 + Cin4 + Cin5 + Cin6 + Cin7) +

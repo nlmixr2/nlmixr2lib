@@ -120,8 +120,8 @@ all three packaged models.
 | IL-6 & TNF QSP | `ec50_kill` | `1` | `ug/mL` | Fixed | Table 1 (adapted from Staflin et al.) |
 | IL-6 Pool | `lemax` | `log(95.5)` (`95.5`) | `unitless` | Estimated (RSE 35.7%) | Supplementary Table S.III (`Emax,cyt`) |
 | IL-6 Pool | `lec50` | `log(1.2)` (`1.2`) | `ug/mL` | Estimated (RSE 33.6%) | Supplementary Table S.III (`EC50`) |
-| IL-6 Pool | `lkpin` | `log(3.92)` (`3.92`) | `pg/mL/h` | Estimated (RSE 4.90%) | Supplementary Table S.III (`kin,cyt`; `kin,pool` in Eqs S2-S3) |
-| IL-6 Pool | `lkpout` | `log(0.02)` (`0.02`) | `1/h` | Estimated (RSE 8.09%) | Supplementary Table S.III (`kbaseline`) |
+| IL-6 Pool | `lksyn_il6_precursor` | `log(3.92)` (`3.92`) | `pg/mL/h` | Estimated (RSE 4.90%) | Supplementary Table S.III (`kin,cyt`; `kin,pool` in Eqs S2-S3) |
+| IL-6 Pool | `lk_il6_release` | `log(0.02)` (`0.02`) | `1/h` | Estimated (RSE 8.09%) | Supplementary Table S.III (`kbaseline`) |
 | IL-6 Pool | `lkdeg` | `log(0.41)` (`0.41`) | `1/h` | Fixed | Supplementary Table S.III (`kdeg`) |
 | IL-6 Pool | `propSd_il6` | `0.06` | `fraction` | Estimated (RSE 28.9%) | Supplementary Table S.III (`b`) |
 
@@ -139,7 +139,7 @@ all three packaged models.
 | Eq 9 | `d/dt(tdesens)` | `cells/uL/h` | `k_desensitization * tactdelay5 - k_apop * tdesens + il2_effect * tdesens` | Main text Eq 9 |
 | Eq 10-13 | `d/dt(cycling_cells)`, `d/dt(damaged_cells1..3)` | `cells/uL/h` | `(kg - fKkill) * cycling_cells` (`1/h * cells/uL`); transit at `kdelay_tumor` (`1/h`) | Main text Eqs 10-13 |
 | Eq 14-15 | `fKkill` | `1/h` | `emax_kill` (`1/(cells/uL)/h`) `*` Hill ratio (`unitless`) `* t_kill` (`cells/uL`) | Main text Eqs 14-15 |
-| Eq S2 | `d/dt(precursor1)` | `pg/mL/h` | `kpin` (`pg/mL/h`) `- kpout * fKCyt_pool * precursor1` (`1/h * 1 * pg/mL`) | Supp Eq S2 |
+| Eq S2 | `d/dt(precursor1)` | `pg/mL/h` | `ksyn_il6_precursor` (`pg/mL/h`) `- kpout * fKCyt_pool * precursor1` (`1/h * 1 * pg/mL`) | Supp Eq S2 |
 | Eq S3 | `d/dt(il6)` (pool) | `pg/mL/h` | `kpout * fKCyt_pool * precursor1 - kdeg * il6` (`pg/mL/h`) | Supp Eq S3 |
 | Eq S4 | `fKCyt_pool` | `unitless` | `1 + emax * (Cc / (Cc + ec50))` | Supp Eq S4 |
 

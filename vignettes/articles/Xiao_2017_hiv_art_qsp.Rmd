@@ -94,7 +94,7 @@ str(mod$population)
 | `lkdeath_target` (d) | 0.02 1/day | Table 1 |
 | `lkinfect` (k) | 2.1818e-7 uL/virion/day | Table 1 |
 | `lkdeath_infected` (delta) | 0.35 1/day | Table 1 |
-| `lp_virus` (lambda) | 3928.6 virions/cell/day | Table 1 |
+| `lprod_virus` (lambda) | 3928.6 virions/cell/day | Table 1 |
 | `lkel_virus` (c) | 2.4 1/day | Table 1 |
 | `lwscale_infect`, `lwshape_infect` (beta_k, alpha_k) | 1500 day, 1.1 | Table 1 |
 | `lwscale_prod`, `lwshape_prod` (beta_lambda, alpha_lambda) | 200 day, 0.04 | Table 1 |

@@ -115,7 +115,7 @@ Harrold_2020_filgrastim <- function() {
     lkdecay_radiation      <- fixed(log(0.0141 * 0.72)); label("Radiation-effect elimination rate K_PDE; NHP value 0.0141 scaled by 0.72 (1/h)")     # Harrold 2020 Table 2 (K_PDE = 0.0141) and Methods 1.2 (scaling factor 0.72); supplement Table S2 TKPDE
     lkpdkill   <- fixed(log(0.425  * 0.72)); label("Radiation cell-kill rate K_PDKILL -- NHP value 0.425 scaled by 0.72; 1/h KPD^-gamma (not stated)") # Harrold 2020 Table 2 (K_PDKILL = 0.425) and Methods 1.2 (scaling factor 0.72); supplement Table S2 TKPDKILL
     ltgamma    <- fixed(log(2.20))         ; label("Maximum radiation-sensitivity exponent TGAMMA (unitless)")                            # Harrold 2020 Table 2 footnote c and Eq. 2 (TGAMMA = 2.20)
-    ldr50      <- fixed(log(0.028))        ; label("Dose rate at 50% of TGAMMA (Gy/h)")                                                   # Harrold 2020 Table 2 footnote c and Eq. 2 (dose rate at half-max = 0.028 Gy/h)
+    lec50_dose_rate      <- fixed(log(0.028))        ; label("Dose rate at 50% of TGAMMA (Gy/h)")                                                   # Harrold 2020 Table 2 footnote c and Eq. 2 (dose rate at half-max = 0.028 Gy/h)
     ldose_rate_radiation        <- fixed(log(1))            ; label("Radiation dose rate DR; base scenario = 1, override per simulation (Gy/h)")            # Harrold 2020 Methods 1.3 base scenario (DR = 1 Gy/h); see Table 1 for other DR-scenario values
 
     # ------------------------------------------------------------------
@@ -194,9 +194,9 @@ Harrold_2020_filgrastim <- function() {
     kdecay_radiation     <- exp(lkdecay_radiation     + etalkdecay_radiation)
     kpdkill  <- exp(lkpdkill  + etalkpdkill)
     tgamma   <- exp(ltgamma)
-    dr50     <- exp(ldr50)
+    ec50_dose_rate     <- exp(lec50_dose_rate)
     dose_rate_radiation       <- exp(ldose_rate_radiation)                                                  # radiation dose rate (Gy/h); override per simulation
-    gamma    <- tgamma * dose_rate_radiation / (dose_rate_radiation + dr50)                                 # Harrold 2020 Eq. 2 (Hill on dose rate)
+    gamma    <- tgamma * dose_rate_radiation / (dose_rate_radiation + ec50_dose_rate)                                 # Harrold 2020 Eq. 2 (Hill on dose rate)
     ke0      <- exp(lke0)
 
     # ------------------------------------------------------------------

@@ -237,7 +237,7 @@ Dias_2024_quetiapine_rat <- function() {
     label("Baseline dopamine precursor pool concentration Pool0 (ng/mL)")
     # Table S1: Pool0 1.16 ng/mL (29% RSE); bootstrap median 1.16 (0.82-1.47); no IIV
 
-    lkpin <- log(0.313)
+    lkprod_precursor <- log(0.313)
     label("Zero-order dopamine precursor synthesis rate Kin (ng/mL/h)")
     # Table S1: Kin 0.313 ng/mL*h (22% RSE); bootstrap median 0.311 (0.225-0.428)
 
@@ -290,7 +290,7 @@ Dias_2024_quetiapine_rat <- function() {
     # so the nlmixr2 variance is (CV% / 100)^2. Shrinkage from the same table
     # is noted per line.
 
-    etalkpin ~ 0.36^2            # Table S1: Kin IIV 36% (27% RSE), shrinkage 29%
+    etalkprod_precursor ~ 0.36^2            # Table S1: Kin IIV 36% (27% RSE), shrinkage 29%
     etalrbase_dopamine ~ 0.16^2  # Table S1: DA0 IIV 16% (16% RSE), shrinkage 8%
     etalslope_dopamine_release ~ 0.51^2            # Table S1: EQTP IIV 51% (45% RSE), shrinkage 43%
     etalke0 ~ 0.54^2             # Table S1: Keo IIV 54% (49% RSE), shrinkage 38%
@@ -326,7 +326,7 @@ Dias_2024_quetiapine_rat <- function() {
 
     # ---- Individual parameters -------------------------------------------
     rbase_precursor1 <- exp(lrbase_precursor1)          # BASEPOOL (no IIV)
-    kpin <- exp(lkpin + etalkpin)                       # RFORM = Kin
+    kprod_precursor <- exp(lkprod_precursor + etalkprod_precursor)                       # RFORM = Kin
     kdeg_nanoparticle <- exp(lkdeg_nanoparticle)                                    # KELNANO (no IIV)
 
     # Covariate effects are applied to the typical value exactly as in
@@ -348,8 +348,8 @@ Dias_2024_quetiapine_rat <- function() {
     # Results: "the parameters Kin and Kout are derived from the expressions
     # Krel x Pool0, and Krel x Pool0 / DA0", i.e. Krel = Kin / Pool0 and
     # Kout = Kin / DA0. NM-TRAN: KBASE = RFORM / BASEPOOL, KEL = RFORM / BASE.
-    kpout <- kpin / rbase_precursor1                    # KBASE = Krel (1/h)
-    kout <- kpin / rbase_dopamine                       # KEL = Kout (1/h)
+    kpout <- kprod_precursor / rbase_precursor1                    # KBASE = Krel (1/h)
+    kout <- kprod_precursor / rbase_dopamine                       # KEL = Kout (1/h)
 
     # ---- Initial conditions ----------------------------------------------
     # NM-TRAN: A_0(1) = BASEPOOL, A_0(2) = BASE, A_0(4) = 1, A_0(6) = DNANO.
@@ -374,7 +374,7 @@ Dias_2024_quetiapine_rat <- function() {
 
     # ---- ODE system --------------------------------------------------------
     # Eq (1) / DADT(1)
-    d/dt(precursor1) <- kpin - kpout * deff * precursor1
+    d/dt(precursor1) <- kprod_precursor - kpout * deff * precursor1
     # Eq (2) / DADT(2)
     d/dt(dopamine) <- kpout * deff * precursor1 - kout * dopamine * modulator
     # DADT(3): running integral of dopamine. NM-TRAN forms the predicted

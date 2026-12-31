@@ -117,7 +117,20 @@ Wang_2024_ionizableLipid_mouse_pbpk <- function() {
     )
   )
 
-  paper_specific_parameters <- c("creceptor_liver", "lscale_receptor")
+  paper_specific_parameters <- c(
+    "creceptor_liver",
+    "lscale_receptor",
+    "lperm_liver_mc3",
+    "lperm_liver_dmap45",
+    "lperm_spleen_mc3",
+    "lperm_spleen_dmap78",
+    "lperm_spleen_dmap45",
+    "lperm_other_mc3",
+    "lperm_other_dmap78",
+    "lperm_other_dmap45",
+    "lk_disassembly_lnp_dmap78",
+    "lk_disassembly_lnp_dmap45"
+  )
 
   ini({
     # ================================================================
@@ -127,14 +140,14 @@ Wang_2024_ionizableLipid_mouse_pbpk <- function() {
     # The 78 nm arm reuses the 80 nm liver permeability, uptake rate and
     # 'other'-organ elimination rate under the Figure 5B '#' footnote.
     # ================================================================
-    lp_liver_mc3        <- log(5.7086) ; label("Liver endothelial permeability, MC3 80 nm and DMAP-BLP 78 nm (cm/s)") # Fig 5A "P to liver"; Fig 5B carries the same value with footnote #
-    lp_liver_dmap45     <- log(0.4650) ; label("Liver endothelial permeability, DMAP-BLP 45 nm (cm/s)")               # Fig 5C, "P to liver"
-    lp_spleen_mc3       <- log(5.0e-4) ; label("Spleen endothelial permeability, MC3 80 nm (cm/s)")                   # Fig 5A, "P to spleen"
-    lp_spleen_dmap78    <- log(0.0012) ; label("Spleen endothelial permeability, DMAP-BLP 78 nm (cm/s)")              # Fig 5B, "P to spleen"
-    lp_spleen_dmap45    <- log(2.3e-4) ; label("Spleen endothelial permeability, DMAP-BLP 45 nm (cm/s)")              # Fig 5C, "P to spleen"
-    lp_other_mc3        <- log(6.6e-4) ; label("'Other organs' endothelial permeability, MC3 80 nm (cm/s)")           # Fig 5A, "P to other"
-    lp_other_dmap78     <- log(5.4e-4) ; label("'Other organs' endothelial permeability, DMAP-BLP 78 nm (cm/s)")      # Fig 5B, "P to other"
-    lp_other_dmap45     <- log(3.6e-4) ; label("'Other organs' endothelial permeability, DMAP-BLP 45 nm (cm/s)")      # Fig 5C, "P to other"
+    lperm_liver_mc3        <- log(5.7086) ; label("Liver endothelial permeability, MC3 80 nm and DMAP-BLP 78 nm (cm/s)") # Fig 5A "P to liver"; Fig 5B carries the same value with footnote #
+    lperm_liver_dmap45     <- log(0.4650) ; label("Liver endothelial permeability, DMAP-BLP 45 nm (cm/s)")               # Fig 5C, "P to liver"
+    lperm_spleen_mc3       <- log(5.0e-4) ; label("Spleen endothelial permeability, MC3 80 nm (cm/s)")                   # Fig 5A, "P to spleen"
+    lperm_spleen_dmap78    <- log(0.0012) ; label("Spleen endothelial permeability, DMAP-BLP 78 nm (cm/s)")              # Fig 5B, "P to spleen"
+    lperm_spleen_dmap45    <- log(2.3e-4) ; label("Spleen endothelial permeability, DMAP-BLP 45 nm (cm/s)")              # Fig 5C, "P to spleen"
+    lperm_other_mc3        <- log(6.6e-4) ; label("'Other organs' endothelial permeability, MC3 80 nm (cm/s)")           # Fig 5A, "P to other"
+    lperm_other_dmap78     <- log(5.4e-4) ; label("'Other organs' endothelial permeability, DMAP-BLP 78 nm (cm/s)")      # Fig 5B, "P to other"
+    lperm_other_dmap45     <- log(3.6e-4) ; label("'Other organs' endothelial permeability, DMAP-BLP 45 nm (cm/s)")      # Fig 5C, "P to other"
 
     # 'Other organs' first-order elimination, the only elimination route
     # retained in the mouse model.
@@ -151,8 +164,8 @@ Wang_2024_ionizableLipid_mouse_pbpk <- function() {
     # a one-compartment model. Not measured for the MC3 80 nm arm, which is
     # therefore encoded with no dissociation.
     # ================================================================
-    lkf_dmap78          <- log(0.0414)   ; label("LNP dissociation rate in blood and interstitium, DMAP-BLP 78 nm (1/h)")        # Fig 6A, "kdis_plasma" 78 nm curve
-    lkf_dmap45          <- log(0.1089)   ; label("LNP dissociation rate in blood and interstitium, DMAP-BLP 45 nm (1/h)")        # Fig 6A, "kdis_plasma" 45 nm curve
+    lk_disassembly_lnp_dmap78          <- log(0.0414)   ; label("LNP dissociation rate in blood and interstitium, DMAP-BLP 78 nm (1/h)")        # Fig 6A, "kdis_plasma" 78 nm curve
+    lk_disassembly_lnp_dmap45          <- log(0.1089)   ; label("LNP dissociation rate in blood and interstitium, DMAP-BLP 45 nm (1/h)")        # Fig 6A, "kdis_plasma" 45 nm curve
 
     # Uptake-receptor concentration, Eq. (9).
     creceptor_liver     <- fixed(1.000)  ; label("LDL-receptor concentration in liver, assumed anchor (mmol/mL)")                # Table 1, "Receptor concentration in liver" + footnote b
@@ -194,24 +207,24 @@ Wang_2024_ionizableLipid_mouse_pbpk <- function() {
 
     # The 78 nm arm inherits the 80 nm liver permeability, uptake rate and
     # 'other'-organ elimination rate (Figure 5B footnote #).
-    p_liver   <- exp(lp_liver_mc3) * (1 - FORM_LNP_DMAPBLP45) +
-      exp(lp_liver_dmap45) * FORM_LNP_DMAPBLP45
+    p_liver   <- exp(lperm_liver_mc3) * (1 - FORM_LNP_DMAPBLP45) +
+      exp(lperm_liver_dmap45) * FORM_LNP_DMAPBLP45
     kel_other <- exp(lkel_other_mc3) * (1 - FORM_LNP_DMAPBLP45) +
       exp(lkel_other_dmap45) * FORM_LNP_DMAPBLP45
     kin       <- exp(lkin_mc3) * (1 - FORM_LNP_DMAPBLP45) +
       exp(lkin_dmap45) * FORM_LNP_DMAPBLP45
 
-    p_spleen  <- exp(lp_spleen_mc3) * is_mc3 +
-      exp(lp_spleen_dmap78) * FORM_LNP_DMAPBLP78 +
-      exp(lp_spleen_dmap45) * FORM_LNP_DMAPBLP45
-    p_other   <- exp(lp_other_mc3) * is_mc3 +
-      exp(lp_other_dmap78) * FORM_LNP_DMAPBLP78 +
-      exp(lp_other_dmap45) * FORM_LNP_DMAPBLP45
+    p_spleen  <- exp(lperm_spleen_mc3) * is_mc3 +
+      exp(lperm_spleen_dmap78) * FORM_LNP_DMAPBLP78 +
+      exp(lperm_spleen_dmap45) * FORM_LNP_DMAPBLP45
+    p_other   <- exp(lperm_other_mc3) * is_mc3 +
+      exp(lperm_other_dmap78) * FORM_LNP_DMAPBLP78 +
+      exp(lperm_other_dmap45) * FORM_LNP_DMAPBLP45
 
     # No plasma dissociation was measured for the MC3 80 nm arm, so kf is
     # zero there and the Figure 5A simulation is recovered exactly.
-    kf <- exp(lkf_dmap78) * FORM_LNP_DMAPBLP78 +
-      exp(lkf_dmap45) * FORM_LNP_DMAPBLP45
+    kf <- exp(lk_disassembly_lnp_dmap78) * FORM_LNP_DMAPBLP78 +
+      exp(lk_disassembly_lnp_dmap45) * FORM_LNP_DMAPBLP45
 
     creceptor_spleen <- creceptor_liver * exp(lscale_receptor)
 

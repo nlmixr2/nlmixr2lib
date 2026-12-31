@@ -156,7 +156,7 @@ Phan_2024_bamlanivimab_proliferation_qsp <- function() {
     label("Maximal-to-baseline infected-cell death-rate ratio deltaM/delta (unitless)") # Methods Eq. 3: 'For simplicity, we set deltaM = 10 delta'
     lktr_eclipse <- fixed(log(4))
     label("Eclipse-to-productive infection transition rate k (1/day)") # Methods 'Population fitting' and Supplement Table C: k = 4 per day, fixed
-    lp_virus <- log(1175.5)
+    lprod_virus <- log(1175.5)
     label("Virus production and sampling rate per productively infected cell pi (copies/mL/day)") # Supplement Table C: pi = 1175.5 (logistic proliferation model)
     lkel_virus <- fixed(log(10))
     label("Free-virus clearance rate c (1/day)") # Methods 'Population fitting' and Supplement Table C: c = 10 per day, fixed
@@ -191,7 +191,7 @@ Phan_2024_bamlanivimab_proliferation_qsp <- function() {
     etalkinfect ~ fixed(0)
     etalogitratio_kinfect_resistant_sensitive ~ fixed(0)
     etalkdeath_infected ~ fixed(0)
-    etalp_virus ~ fixed(0)
+    etalprod_virus ~ fixed(0)
     etalkgrow_target_cell ~ fixed(0)
     etalrbase_eclipse_resistant ~ fixed(0)
     etalkadapt_immune ~ fixed(0)
@@ -210,7 +210,7 @@ Phan_2024_bamlanivimab_proliferation_qsp <- function() {
     kdeath_infected <- exp(lkdeath_infected + etalkdeath_infected)
     delta_max <- ratio_kdeath_infected_max * kdeath_infected
     ktr_eclipse <- exp(lktr_eclipse)
-    p_virus <- exp(lp_virus + etalp_virus)
+    prod_virus <- exp(lprod_virus + etalprod_virus)
     kel_virus <- exp(lkel_virus)
     kgrow_target_cell <- exp(lkgrow_target_cell + etalkgrow_target_cell)
     T0 <- exp(ltarget0)
@@ -257,12 +257,12 @@ Phan_2024_bamlanivimab_proliferation_qsp <- function() {
     d/dt(infected_sensitive) <- ktr_eclipse * eclipse_sensitive - delta_t * infected_sensitive
     d/dt(infected_resistant) <- ktr_eclipse * eclipse_resistant - delta_t * infected_resistant
     # Eq. 5, with kon,2 negligible so the resistant complex C2 is not tracked.
-    d/dt(virus_sensitive) <- p_virus * (1 - f_mutation) * infected_sensitive -
+    d/dt(virus_sensitive) <- prod_virus * (1 - f_mutation) * infected_sensitive -
       kon * virus_sensitive * central + koff * complex - kel_virus * virus_sensitive
     d/dt(complex) <- kon * virus_sensitive * central - koff * complex -
       kel_complex * complex
-    d/dt(virus_resistant) <- p_virus * infected_resistant +
-      f_mutation * p_virus * infected_sensitive - kel_virus * virus_resistant
+    d/dt(virus_resistant) <- prod_virus * infected_resistant +
+      f_mutation * prod_virus * infected_sensitive - kel_virus * virus_resistant
 
     target(0) <- T0
     eclipse_sensitive(0) <- E10

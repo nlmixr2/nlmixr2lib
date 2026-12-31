@@ -401,7 +401,7 @@ stopifnot(
 - **Qualitative model.** The model tracks mean daily blood concentrations and
   carries no between-subject variability or residual error; it is a qualitative,
   population-level description (Wright 2020, Abstract and Discussion), not a
-  patient-level PK/PD model. The `d1`/`d2` luteal/ovulation transition-rate
+  patient-level PK/PD model. The `k_sc1_sc2`/`k_sc2_lut1` luteal/ovulation transition-rate
   constants are plain first-order rates on the linear scale, not log-scale PK
   parameters.
 - **FSH over-prediction under contraception.** As Wright 2020 notes (Figs 4-7

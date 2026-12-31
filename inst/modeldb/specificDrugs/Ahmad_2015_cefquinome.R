@@ -111,7 +111,7 @@ Ahmad_2015_cefquinome <- function() {
     label("Serum cefquinome concentration giving half the maximum kill rate EC50 (ug/mL)") # Results, ex vivo fit: 'EC50 = 0.06 ug/mL'
     lhill <- log(0.70)
     label("Steepness of the concentration-kill relationship gamma (unitless)") # Results, ex vivo fit: 'gamma = 0.70'
-    linoc <- fixed(log(1e6))
+    linoculum <- fixed(log(1e6))
     label("Initial bacterial density (CFU/mL)") # Materials and methods, ex vivo killing curves: 'final suspension of approximately 10^6 cfu/mL'; Figures 4 and 5 start at Log(B) = 6
 
     # Not reported: the PK was fitted to mean data per calf and the PD to
@@ -132,7 +132,7 @@ Ahmad_2015_cefquinome <- function() {
     emax_kill <- exp(lemax_kill)
     ec50 <- exp(lec50)
     hill <- exp(lhill)
-    inoc <- exp(linoc)
+    inoculum <- exp(linoculum)
 
     d/dt(central) <- -kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
@@ -144,7 +144,7 @@ Ahmad_2015_cefquinome <- function() {
     cc_pos <- max(Cc, 0)
     kill <- emax_kill * cc_pos^hill / (ec50^hill + cc_pos^hill)
     d/dt(bact) <- kgrow * (1 - bact / bmax) * bact - kill * bact
-    bact(0) <- inoc
+    bact(0) <- inoculum
 
     # log10 CFU/mL. No floor at 1 CFU/mL: the authors' regimen simulations
     # (Figure 5) go below 0 on this scale. The 1e-12 offset only keeps the

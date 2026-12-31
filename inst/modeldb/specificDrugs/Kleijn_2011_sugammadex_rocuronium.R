@@ -295,7 +295,7 @@ Kleijn_2011_sugammadex_rocuronium <- function() {
     # kinetics are estimated; kd is fixed from in-vitro.
     # ============================================================
     kd  <- fixed(0.0559);  label("Equilibrium dissociation constant of the sugammadex-rocuronium complex; from in-vitro per Bom 2002 (uM)")  # Table 4 complex: kd = 0.0559 uM, FIXED
-    lk2 <- -3.38;          label("Log of complex dissociation rate constant k2 (1/min)")                                                          # Table 4 complex: log_e(k2) = -3.38, RSE 16.5%; k2 = exp(-3.38) = 0.034 1/min, association t1/2 = 1.1 min, dissociation t1/2 = 20.4 min
+    lkoff_rocuronium <- -3.38;          label("Log of complex dissociation rate constant k2 (1/min)")                                                          # Table 4 complex: log_e(k2) = -3.38, RSE 16.5%; k2 = exp(-3.38) = 0.034 1/min, association t1/2 = 1.1 min, dissociation t1/2 = 20.4 min
 
     # ============================================================
     # ROCURONIUM PD (Table 4 'Pharmacodynamic model rocuronium'
@@ -321,7 +321,7 @@ Kleijn_2011_sugammadex_rocuronium <- function() {
     # required (Bom 2002 framework). ks is allometrically scaled
     # with exponent -0.25, same as keo.
     # ============================================================
-    lks <- -3.43;  label("Log of sugammadex-mediated rocuronium effect-compartment elimination rate ks at BW = 70 kg (1/(min*uM))")  # Table 4 sug PD: log_e(ks) = -3.43, RSE 0.222%; ks = exp(-3.43) = 0.0324 1/(min*uM) (paper text rounds to 0.033); reversal t1/2 at sug 2 mg/kg = 1.43 min, sug 4 mg/kg = 0.71 min
+    lslope_kel_effect_sugammadex <- -3.43;  label("Log of sugammadex-mediated rocuronium effect-compartment elimination rate ks at BW = 70 kg (1/(min*uM))")  # Table 4 sug PD: log_e(ks) = -3.43, RSE 0.222%; ks = exp(-3.43) = 0.0324 1/(min*uM) (paper text rounds to 0.033); reversal t1/2 at sug 2 mg/kg = 1.43 min, sug 4 mg/kg = 0.71 min
 
     # ============================================================
     # IIV (Table 4 'IIV ... (shrinkage XX%)' rows reported in CV%).
@@ -350,7 +350,7 @@ Kleijn_2011_sugammadex_rocuronium <- function() {
     etahill ~ log(1 + 0.411^2)  # Table 4 roc PD: IIV Hill = 41.1% CV; shrinkage 2%
     etale0   ~ log(1 + 0.111^2)  # Table 4 roc PD: IIV E0 = 11.1% CV; shrinkage 2%
 
-    etalks ~ log(1 + 1.14^2)  # Table 4 sug PD: IIV ks = 114% CV; shrinkage 3%
+    etalslope_kel_effect_sugammadex ~ log(1 + 1.14^2)  # Table 4 sug PD: IIV ks = 114% CV; shrinkage 3%
 
     # ============================================================
     # Residual error (Table 4 'Residual error' rows). The paper used
@@ -425,8 +425,8 @@ Kleijn_2011_sugammadex_rocuronium <- function() {
     # estimated on the log-scale; k1 is derived to maintain the
     # equilibrium constraint kd = k2 / k1.
     # ---------------------------------------------------------------
-    k2 <- exp(lk2)
-    k1 <- k2 / kd
+    koff_rocuronium <- exp(lkoff_rocuronium)
+    k1 <- koff_rocuronium / kd
 
     # ---------------------------------------------------------------
     # ROCURONIUM PD individual parameters
@@ -443,7 +443,7 @@ Kleijn_2011_sugammadex_rocuronium <- function() {
     # ---------------------------------------------------------------
     # SUGAMMADEX PD individual parameter
     # ---------------------------------------------------------------
-    ks <- exp(lks + etalks) * wt_ratio^(-0.25)
+    slope_kel_effect_sugammadex <- exp(lslope_kel_effect_sugammadex + etalslope_kel_effect_sugammadex) * wt_ratio^(-0.25)
 
     # ---------------------------------------------------------------
     # Plasma concentrations (uM = umol / L). Free / complex are
@@ -463,7 +463,7 @@ Kleijn_2011_sugammadex_rocuronium <- function() {
     # central volume, which equals the sugammadex central volume).
     # ---------------------------------------------------------------
     flux_form <- k1 * Cc_unbound * Cc_roc_unbound * vc
-    flux_diss <- k2 * central_complex
+    flux_diss <- koff_rocuronium * central_complex
 
     # ---------------------------------------------------------------
     # ODEs -- amounts in umol. Both drugs are IV bolus; dose lands
@@ -499,7 +499,7 @@ Kleijn_2011_sugammadex_rocuronium <- function() {
     # appears as an extra first-order elimination of the effect-site
     # rocuronium driven by central free-sugammadex concentration.
     d/dt(effect_roc) <- ke0 * (Cc_roc_unbound - effect_roc) -
-                        ks * Cc_unbound * effect_roc
+                        slope_kel_effect_sugammadex * Cc_unbound * effect_roc
 
     # ---------------------------------------------------------------
     # Outputs. Plasma assays measured total drug (free + complex);

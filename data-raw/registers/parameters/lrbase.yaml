@@ -428,5 +428,21 @@ former_names:
   now: lrbase_tumor_radius
   models: 1
   step: short-names
+- name: lk0
+  now: lrbase_brain_vol
+  models: 1
+  step: short-stems
+- name: lmw
+  now: lrbase_bw
+  models: 1
+  step: short-stems
+- name: lqtb
+  now: lrbase_qt
+  models: 8
+  step: short-stems
+- name: lsc_ss
+  now: lrbase_stem
+  models: 2
+  step: short-stems
 gloss: canonical log-transformed baseline level of a PD / turnover state
 section: Paper-named mechanistic parameters

@@ -127,7 +127,7 @@ FDA_2020_ofatumumab <- function() {
     lrbase_target <- log(1.6688);              label("Baseline CD20 receptor concentration R0 in drug-eq; Table 2-1: 11.2 nmol/L (mg/L)")          # Table 2-1, p. 12
     lksyn_target_initial        <- log(0.07301);             label("Target synthesis rate at t=0 ksyn0 in drug-eq; Table 2-1: 0.49 nmol/L/day (mg/L/day)")       # Table 2-1, p. 12
     lksyn_target_asymptotic      <- log(0.0064219);           label("Asymptotic target synthesis rate ksyn_inf in drug-eq; Table 2-1: 0.0431 nmol/L/day (mg/L/day)") # Table 2-1, p. 12
-    lkdes         <- log(2.65);                label("Time-decay rate constant on target synthesis rate kdes (1/year)")                              # Table 2-1, p. 12
+    lkdecay_ksyn_target         <- log(2.65);                label("Time-decay rate constant on target synthesis rate kdes (1/year)")                              # Table 2-1, p. 12
     lkd           <- fixed(log(0.024883));     label("Equilibrium dissociation constant KD in drug-eq; Table 2-1: 0.167 nmol/L (mg/L)")              # Table 2-1, p. 12 (fixed)
     lkoff         <- fixed(log(5.53));         label("Drug-target dissociation rate constant koff (1/day)")                                          # Table 2-1, p. 12 (fixed)
 
@@ -149,7 +149,7 @@ FDA_2020_ofatumumab <- function() {
     #   cov(ka, CL)   = -0.169 * 0.829 * 0.57 = -0.07985757
     #   cov(ka, kdes) =  0.239 * 0.829 * 1.09 =  0.21596279
     #   cov(CL, kdes) =  0.802 * 0.57  * 1.09 =  0.49828260
-    etalka + etalcl + etalkdes ~ c(
+    etalka + etalcl + etalkdecay_ksyn_target ~ c(
       0.829^2,
       -0.07985757, 0.57^2,
        0.21596279, 0.49828260, 1.09^2
@@ -180,7 +180,7 @@ FDA_2020_ofatumumab <- function() {
     rbase_target <- exp(lrbase_target + etalrbase_target)
     ksyn_target_initial        <- exp(lksyn_target_initial + etalksyn_target_initial) * (WT / 70)^cov_wt_ksyn_target_initial * exp(cov_iv_ksyn_target_initial * ROUTE_IV)
     ksyn_target_asymptotic      <- exp(lksyn_target_asymptotic)
-    kdes         <- exp(lkdes + etalkdes)
+    kdecay_ksyn_target         <- exp(lkdecay_ksyn_target + etalkdecay_ksyn_target)
     kd           <- exp(lkd)
     koff         <- exp(lkoff)
 
@@ -191,7 +191,7 @@ FDA_2020_ofatumumab <- function() {
 
     # Monotonically declining time effect on target synthesis rate ksyn(t).
     # t is in days; kdes is in 1/year (/ 365.25 converts days to years).
-    ksyn_t <- ksyn_target_asymptotic + (ksyn_target_initial - ksyn_target_asymptotic) * exp(-kdes * t / 365.25)
+    ksyn_t <- ksyn_target_asymptotic + (ksyn_target_initial - ksyn_target_asymptotic) * exp(-kdecay_ksyn_target * t / 365.25)
     kdeg_t <- ksyn_t / rbase_target
 
     # Total central and peripheral drug concentrations (mg/L)

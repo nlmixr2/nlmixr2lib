@@ -117,7 +117,7 @@ and drug-specific `ini()` parameters across the four files.
 | Shared physiology (`standardhuman2`) | Reference 70 kg, 20% lipid (= 17.5 kg adipose at 80% lipid, 52.5 kg lean); organ weights, water fractions `wfract`, ECF fractions, flows (CO = 5.6184 L/min, TBW = 41.84 L, ECFW = 17.46 L) | Table 6 values | Levitt 2003 (PMC194216) Table 6; cited in Levitt 2004 Methods |
 | Shared physiology | Blood density `rho_b`, plasma water fraction `watfrpl` | `1.05 kg/L`, `0.93 L/L` | PKQuest standard physiological constants (Levitt 2002 App I) |
 | Shared whole-body ODEs | Perfusion-limited organ, arterial, venous mass balance | Flow-limited (`fclear = 1`) | Levitt 2002 (PMC126244) Appendix I Eqs 4, 11, 14 |
-| Shared arm sub-model | `fr_muscle`, `fr_skin`, `fr_adipose`, `fr_other`, `fr_shunt` | `0.05`, `0.25`, `0.075`, `0.10`, `0.525` | Levitt 2004 Fig 1 and Results ("standard arm") |
+| Shared arm sub-model | `f_antecubital_muscle`, `f_antecubital_skin`, `f_antecubital_adipose`, `f_antecubital_other`, `fr_shunt` | `0.05`, `0.25`, `0.075`, `0.10`, `0.525` | Levitt 2004 Fig 1 and Results ("standard arm") |
 | Shared arm sub-model | `lq_shunt_per_kg` (`1/vshunt`) and shunt ODE | `log(1.0)` (1 L/min/kg = 1 mL/min/g) | Levitt 2004 Eqs 1-2 and Results |
 | Shared arm observable | `Carm` flow-weighted sum | `sum(fr_i * C_i)` | Levitt 2004 Eq 4 |
 | Ethanol | `lvmax` (70 kg ref, fitted) | `log(2.45331)` (2.45 mmol/min) | Levitt 2004 Methods, Fig 2, Supp 1 (`Vm[liver]`) |
@@ -582,7 +582,7 @@ print(p6_top)
 print(p6_bot)
 ```
 
-## Figure 7 -- Sensitivity of the antecubital/arterial ratio to muscle flow fraction (`fr_muscle`)
+## Figure 7 -- Sensitivity of the antecubital/arterial ratio to muscle flow fraction (`f_antecubital_muscle`)
 
 Levitt (2004) Figure 7 evaluates `fr_muscle = 0.05` (standard, black),
 `0.15` (green), and `0.25` (blue) for ethanol, thiopental (Barratt 1984), and
@@ -595,13 +595,13 @@ fr_vals <- c(0.05, 0.15, 0.25)
 sim_fig7 <- dplyr::bind_rows(lapply(fr_vals, function(frm) {
   lbl <- sprintf("fr_muscle = %.2f", frm)
   dplyr::bind_rows(
-    solve_det(readModelDb("Levitt_2004_ethanol_pbpk"), ev_eth, params = c(fr_muscle = frm)) |>
+    solve_det(readModelDb("Levitt_2004_ethanol_pbpk"), ev_eth, params = c(f_antecubital_muscle = frm)) |>
       dplyr::filter(time >= 5) |>
       dplyr::transmute(solute = "Ethanol", fr_label = lbl, time, ratio = Carm / Cc),
-    solve_det(readModelDb("Levitt_2004_thiopental_pbpk"), ev_tb, params = c(fr_muscle = frm)) |>
+    solve_det(readModelDb("Levitt_2004_thiopental_pbpk"), ev_tb, params = c(f_antecubital_muscle = frm)) |>
       dplyr::filter(time >= 1) |>
       dplyr::transmute(solute = "Thiopental (Barratt)", fr_label = lbl, time, ratio = Carm / Cc),
-    solve_det(readModelDb("Levitt_2004_ketamine_pbpk"), ev_ket, params = c(fr_muscle = frm)) |>
+    solve_det(readModelDb("Levitt_2004_ketamine_pbpk"), ev_ket, params = c(f_antecubital_muscle = frm)) |>
       dplyr::filter(time >= 5) |>
       dplyr::transmute(solute = "R-ketamine", fr_label = lbl, time, ratio = Carm / Cc)
   )
@@ -798,10 +798,10 @@ stopifnot(eth_30$ratio[1] > eth_30$ratio[2], eth_30$ratio[2] > eth_30$ratio[3])
   deterministic mean-data or single-subject fits with no inter-individual
   variability or residual-error variance. No `eta` terms are included, and
   `propSd` and `propSd_Carm` are fixed at `0.10` as placeholders.
-* **Scope exclusions.** The non-standard high-`fr_muscle` (0.4-0.5) arm state
+* **Scope exclusions.** The non-standard high-`f_antecubital_muscle` (0.4-0.5) arm state
   used for D2O and the three inhaled volatile solutes (acetone, methylene
   chloride, toluene) is not packaged as separate models, although users can
-  explore higher `fr_muscle` directly by overriding `fr_muscle` in `rxSolve()`.
+  explore higher `f_antecubital_muscle` directly by overriding `f_antecubital_muscle` in `rxSolve()`.
   The Verotta cubic-spline deconvolution algorithm (Equations 5-7) is a
   post-processing inversion method and is not packaged.
 * **Erratum check.** CrossRef (`10.1186/1472-6904-4-2`) and PubMed

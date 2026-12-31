@@ -117,9 +117,9 @@ Drusano_2014_linezolid_rifampicin <- function() {
 
     # --- Shared carrying capacity and initial inocula (Table 1 & Figures 1/3) ---
     lbmax <- log(7.24e8); label("Maximum bacterial carrying capacity POPMAX (CFU/mL)") # Table 1: POPMAX median 7.24e8 CFU/mL (mean 7.85e9, SD 1.75e10)
-    linoc_s <- fixed(log(1e6)); label("Initial susceptible bacterial inoculum; figure-derived from Figures 1 and 3 (CFU/mL)") # Figures 1A, 1B, 3A, 3B: t=0 total/susceptible count = 6.0 log10 CFU/mL = 1e6 CFU/mL (not tabulated in Table 1)
-    linoc_lzd <- log(2.72); label("Initial linezolid-resistant subpopulation inoculum INIT4 (CFU/mL)") # Table 1: INIT4 median 2.72 CFU/mL (mean 1.88, SD 1.87)
-    linoc_rif <- log(1.98); label("Initial rifampicin-resistant subpopulation inoculum INIT5 (CFU/mL)") # Table 1: INIT5 median 1.98 CFU/mL (mean 1.50, SD 1.14)
+    linoculum_susceptible <- fixed(log(1e6)); label("Initial susceptible bacterial inoculum; figure-derived from Figures 1 and 3 (CFU/mL)") # Figures 1A, 1B, 3A, 3B: t=0 total/susceptible count = 6.0 log10 CFU/mL = 1e6 CFU/mL (not tabulated in Table 1)
+    linoculum_linezolid_resistant <- log(2.72); label("Initial linezolid-resistant subpopulation inoculum INIT4 (CFU/mL)") # Table 1: INIT4 median 2.72 CFU/mL (mean 1.88, SD 1.87)
+    linoculum_rifampicin_resistant <- log(1.98); label("Initial rifampicin-resistant subpopulation inoculum INIT5 (CFU/mL)") # Table 1: INIT5 median 1.98 CFU/mL (mean 1.50, SD 1.14)
 
     # --- Fully susceptible subpopulation S (Table 1 medians) ---
     lkgrow <- log(0.107); label("Maximal growth rate constant of susceptible subpopulation Kgs (1/h)") # Table 1: Kgs median 0.107 h^-1 (mean 0.100, SD 0.0464)
@@ -483,9 +483,9 @@ Drusano_2014_linezolid_rifampicin <- function() {
     cfu_total <- s_pos + rlzd_pos + rrif_pos
     g_cap <- 1 - cfu_total / bmax
 
-    S(0) <- exp(linoc_s)
-    R_lzd(0) <- exp(linoc_lzd)
-    R_rif(0) <- exp(linoc_rif)
+    S(0) <- exp(linoculum_susceptible)
+    R_lzd(0) <- exp(linoculum_linezolid_resistant)
+    R_rif(0) <- exp(linoculum_rifampicin_resistant)
 
     d/dt(S) <- kgrow * s_pos * g_cap - emax * ms_m * s_pos
     d/dt(R_lzd) <- kgrow_lzd * rlzd_pos * g_cap - emax_lzd * mr1_m * rlzd_pos

@@ -595,5 +595,9 @@ former_names:
   now: lfu_plasma_asymptote
   models: 1
   step: short-names
+- name: p_fu_blood
+  now: fu_blood_perpetrator
+  models: 1
+  step: short-stems
 gloss: canonical fraction unbound in plasma
 section: Paper-named mechanistic parameters

@@ -281,9 +281,9 @@ Derippe_2024_venetoclax_apoptosis_qsp <- function() {
     # 3. Drug action. Second-order kill constants set to 10 /uM/h for all
     #    three BH3-mimetics; no intrinsic drug elimination in vitro.
     # =====================================================================
-    k2_Bcl2_I  <- fixed(10); label("Second-order kill rate of venetoclax on BCL2 (1/uM/h)")     # Supplement "QSP model: Modification from original version"; config parameters_default_values
-    k2_Bclxl_I <- fixed(10); label("Second-order kill rate of A-1155463 on BCL-XL (1/uM/h)")    # Supplement, as above
-    k2_Mcl1_I  <- fixed(10); label("Second-order kill rate of A-1210477 on MCL-1 (1/uM/h)")     # Supplement, as above
+    kkill_Bcl2  <- fixed(10); label("Second-order kill rate of venetoclax on BCL2 (1/uM/h)")     # Supplement "QSP model: Modification from original version"; config parameters_default_values
+    kkill_Bclxl <- fixed(10); label("Second-order kill rate of A-1155463 on BCL-XL (1/uM/h)")    # Supplement, as above
+    kkill_Mcl1  <- fixed(10); label("Second-order kill rate of A-1210477 on MCL-1 (1/uM/h)")     # Supplement, as above
     ke_bcl2_i  <- fixed(0);  label("Elimination rate of venetoclax in the in vitro system (1/h)")  # config parameters_default_values (no drug elimination in vitro)
     ke_bclxl_i <- fixed(0);  label("Elimination rate of A-1155463 in the in vitro system (1/h)")   # config parameters_default_values
     ke_mcl1_i  <- fixed(0);  label("Elimination rate of A-1210477 in vitro; also the A-1592668 K-PD elimination rate (1/h)")  # config parameters_default_values; reused for d/dt(A15) -- see vignette Errata
@@ -527,15 +527,15 @@ Derippe_2024_venetoclax_apoptosis_qsp <- function() {
     #    venetoclax concentration (Bcl2_I) and the in vivo tumor exposure
     #    (Veneto_tumor); only one of the two is non-zero in practice.
     # -------------------------------------------------------------------
-    d/dt(Bcl2) <- -Veneto_tumor * k2_Bcl2_I * Bcl2 * drug_act + R1_deg_Bcl2 + R2_prod_Bcl2 -
+    d/dt(Bcl2) <- -Veneto_tumor * kkill_Bcl2 * Bcl2 * drug_act + R1_deg_Bcl2 + R2_prod_Bcl2 -
       R12_complex_Bcl2_BIM - R18_complex_Bcl2_tBID - R24_complex_Bcl2_PUMA - R30_complex_Bcl2_NOXA -
-      R35_complex_Bcl2_BAKa - R36_complex_Bcl2_BAXma - Bcl2_I * k2_Bcl2_I * Bcl2 * drug_act
+      R35_complex_Bcl2_BAKa - R36_complex_Bcl2_BAXma - Bcl2_I * kkill_Bcl2 * Bcl2 * drug_act
     d/dt(Bclxl) <- R3_deg_Bclxl + R4_prod_Bclxl - R14_complex_Bclxl_BIM - R20_complex_Bclxl_tBID -
       R26_complex_Bclxl_PUMA - R32_complex_Bclxl_NOXA - R37_complex_Bclxl_BAKa -
-      R38_complex_Bclxl_BAXma - Bclxl_I * k2_Bclxl_I * Bclxl * drug_act
+      R38_complex_Bclxl_BAXma - Bclxl_I * kkill_Bclxl * Bclxl * drug_act
     d/dt(Mcl1) <- R5_deg_Mcl1 + R6_prod_Mcl1 - R16_complex_Mcl1_BIM - R22_complex_Mcl1_tBID -
       R28_complex_Mcl1_PUMA - R34_complex_Mcl1_NOXA - R39_complex_Mcl1_BAKa -
-      R40_complex_Mcl1_BAXma - Mcl1_I * k2_Mcl1_I * Mcl1 * drug_act
+      R40_complex_Mcl1_BAXma - Mcl1_I * kkill_Mcl1 * Mcl1 * drug_act
 
     # -------------------------------------------------------------------
     # 6. BH3-only proteins. BIM, PUMA and NOXA carry the zero-order

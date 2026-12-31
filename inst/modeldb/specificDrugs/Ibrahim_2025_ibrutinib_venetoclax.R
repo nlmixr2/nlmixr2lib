@@ -45,7 +45,8 @@ Ibrahim_2025_ibrutinib_venetoclax <- function() {
     "lspdnrm",
     "logit_flymphocyte",
     "logitf_slow_detaching",
-    "logitf_released"
+    "logitf_released",
+    "sf_eta_kdeath_blood"
   )
 
   units <- list(
@@ -242,7 +243,7 @@ Ibrahim_2025_ibrutinib_venetoclax <- function() {
     # --- Box-Cox shape and shared-eta scaling ---------------------------
     boxcox_cllbld <- -0.199
     label("Box-Cox shape parameter for the baseline peripheral-blood CLL count random effects (unitless)")  # Table 1 'Box-Cox for CLLbld,baseline random effects' = -0.199 (95% CI -0.329 to -0.0684)
-    sc_kdb <- fixed(0.824)
+    sf_eta_kdeath_blood <- fixed(0.824)
     label("Scaling of the shared CLLtiss,baseline random effect onto kd,bld, reproducing their 100% correlation (unitless)")  # derived from Table 1 CV% for CLLtiss,baseline (152%) and kd,bld,TN (112%); Table 1 footnote b
 
     # ------------------------------------------------------------------
@@ -337,8 +338,8 @@ Ibrahim_2025_ibrutinib_venetoclax <- function() {
     iauc50_pbtk  <- exp(lauc50_pbtk + etalauc50_pbtk)
     kdecay_drug_effect   <- exp(lkdecay_drug_effect + etalkdecay_drug_effect)
 
-    kd_bld_tn <- exp(lkd_bld + etalrbase_clltiss * sc_kdb)
-    kd_bld_rr <- exp((lkd_bld + cov_rr_kd_bld) + etalrbase_clltiss * sc_kdb)
+    kd_bld_tn <- exp(lkd_bld + etalrbase_clltiss * sf_eta_kdeath_blood)
+    kd_bld_rr <- exp((lkd_bld + cov_rr_kd_bld) + etalrbase_clltiss * sf_eta_kdeath_blood)
 
     odds_f1 <- exp(logitf_slow_detaching + etalogitf_slow_detaching)
     f1      <- odds_f1 / (1 + odds_f1)

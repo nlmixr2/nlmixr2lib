@@ -51,7 +51,7 @@ knitr::kable(
 All four models describe the same four-state backbone: uninfected target cells
 `target` (T) are infected by free virus `virus` (V) under mass action at rate
 `beta`, pass through an eclipse phase `eclipse` (I1) before maturing into
-productively infected cells `infected` (I2), which produce virus at rate `p` and
+productively infected cells `infected` (I2), which produce virus at rate `prod_virus` and
 die at rate `kdeath_infected`; virus is cleared at rate `c`. The model is reparameterised
 in terms of the basic reproductive ratio R0 = beta * p * T0 / (delta * c), so
 `beta` is derived inside `model()`. The three immune models add a generic innate

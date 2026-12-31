@@ -69,7 +69,7 @@ from Table 2 and are its initial estimates, so Table 2 is used.
 |---|---|---|
 | ARR: ponesimod mean (`lrbase_ponesimod`) | 0.174 relapses/year | Table 2; ARR THETA(1) |
 | ARR: teriflunomide mean (`lrbase_teriflunomide`) | 0.226 relapses/year | Table 2; ARR THETA(2) |
-| ARR: overdispersion (`lovdp`) | 0.639 | Table 2; ARR THETA(3) |
+| ARR: overdispersion (`loverdispersion`) | 0.639 | Table 2; ARR THETA(3) |
 | ARR: CUAL slope (`cov_cual_rbase`) | 0.0801 per lesion/year | Table 2; ARR THETA(4) |
 | ARR: EDSS on ponesimod mean (`cov_edss_rbase_ponesimod`) | 31.1% per point | Table 2; ARR THETA(5) |
 | ARR: EDSS on teriflunomide mean (`cov_edss_rbase_teriflunomide`) | 14.7% per point | Table 2; ARR THETA(6) |
@@ -79,7 +79,7 @@ from Table 2 and are its initial estimates, so Table 2 is used.
 | ARR covariate centring: EDSS 2.5, weight 69 kg | | Table 2 footnote; ARR `$PRED` |
 | CUAL: ponesimod mean (`lrbase_ponesimod`) | 0.874 lesions/year | Table 3; CUAL THETA(1) |
 | CUAL: teriflunomide mean (`lrbase_teriflunomide`) | 1.56 lesions/year | Table 3; CUAL THETA(2) |
-| CUAL: overdispersion (`lovdp`) | 1.98 | Table 3; CUAL THETA(3) |
+| CUAL: overdispersion (`loverdispersion`) | 1.98 | Table 3; CUAL THETA(3) |
 | CUAL: log AUCss slope (`cov_auc_rbase`) | -0.700 | Table 3; CUAL THETA(4) |
 | CUAL: age (`cov_age_rbase`) | -4.22% per year | Table 3; CUAL THETA(5) |
 | CUAL: baseline Gd+ T1 lesions (`cov_t1gd_rbase`) | 55.2% per lesion | Table 3; CUAL THETA(6) |

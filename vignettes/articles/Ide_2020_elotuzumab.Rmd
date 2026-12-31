@@ -150,7 +150,7 @@ S2; ODE structure is from Ide 2020 supplement 7 NONMEM control stream.
 | `cov_mcprot_vmax`                      | 0.277                       | Table 2, VMAXMCPROT = 0.277 (un-log-transformed; coefficient of MCPROT in g/dL inside exp(·)) |
 | ω² CL / VC / Q / VP / Rmax / KINT / KM | 0.156 / 0.0355 / 0.427 / 0.137 / 0.193 / 1.84 / 0.392 | Table 2, Interindividual variability |
 | ω² VMAX                              | 1e-4 (FIXED)                | Table 2, footnote d |
-| `sdL`, `sdH`, `sd50` (residual SD)   | 2.78, 0.0984, 5.56          | Table 2, Intraindividual variability |
+| `sdL`, `sdH`, `conc_sd_resid_50` (residual SD)   | 2.78, 0.0984, 5.56          | Table 2, Intraindividual variability |
 | `d/dt(central)` ODE                  | -kel·c - k12·c + k21·p - Vmax·c/(Cc+Km) | Supplement 7 `$DES`: `DADT(1) = -K12*A(1) + K21*A(2) - K10*A(1) - VMAX*A(1)/(CONC1+KM)` |
 | `d/dt(peripheral1)` ODE              | k12·c - k21·p - kirrev·p·target | Supplement 7 `$DES`: `DADT(2) = K12*A(1) - K21*A(2) - KINT*A(2)*A(3)` |
 | `d/dt(target)` ODE                   | -kirrev · Cp · target         | Supplement 7 `$DES`: `DADT(3) = -KINT*A(2)/VP*A(3)`; supplement S2 footnote on units |

@@ -123,7 +123,7 @@ cisplatin columns) unless noted.
 | `Vc` (fL/cell) | 520 | 520 | Table 1 'Cell volume' |
 | `A` | 0.188 | 7.75 | Table 1 'Phenomenological PD parameter'; Eq. 4 |
 | `hill` | 1.14 | 1.58 | Table 1 'Phenomenological PD parameter'; Eq. 4 |
-| `p` | 0.4 | 0 (N/A) | Table 1 'Nutrient effect parameter' |
+| `pow_nutrient` | 0.4 | 0 (N/A) | Table 1 'Nutrient effect parameter' |
 | ODE system | Eq. 2 (4-cmt) | Eq. 2 (3-cmt) | Section 2.1 |
 | Hill PD | Eq. 4 | Eq. 4 | Section 2.1 |
 | IC50,mono | 0.175 uM | 7.05 uM | Table 2 |

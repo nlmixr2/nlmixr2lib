@@ -81,7 +81,7 @@ Baaz_2022_binimetinib_encorafenib_ribociclib_mouse <- function() {
   ini({
     # Baaz 2022 Table 2, cutaneous melanoma rows. Log-normal BSV; Table 2
     # 'BSV' column read as CV%: omega^2 = log(1 + CV^2).
-    lp <- log(0.06)
+    lkgrow <- log(0.06)
     label("Net tumor growth rate constant kng (1/day)") # Table 2 CM: kng = 0.06 1/day (RSE 6%)
     lrbase <- log(200)
     label("Initial tumor volume V0 (mm^3)") # Table 2 CM: Vo = 200 mm3 (RSE 2%)
@@ -92,7 +92,7 @@ Baaz_2022_binimetinib_encorafenib_ribociclib_mouse <- function() {
     lkdrug_binimetinib <- log(1.7)
     label("Binimetinib potency aBini, kill rate per unit unbound Cmax (mL/(ug*day))") # Table 2 CM: aBini = 1.7 mL/(ug day) (RSE 19%)
 
-    etalp ~ 0.24761 # Table 2 CM: BSV kng = 53% (RSE 15%) -> log(1 + 0.53^2)
+    etalkgrow ~ 0.24761 # Table 2 CM: BSV kng = 53% (RSE 15%) -> log(1 + 0.53^2)
     etalrbase ~ 0.04727 # Table 2 CM: BSV Vo = 22% (RSE 14%) -> log(1 + 0.22^2)
     etalkdrug_binimetinib ~ 0.31634 # Table 2 CM: BSV aBini = 61% (RSE 35%) -> log(1 + 0.61^2)
 
@@ -102,7 +102,7 @@ Baaz_2022_binimetinib_encorafenib_ribociclib_mouse <- function() {
     label("Proportional residual error on tumor volume; magnitude not reported (fraction)")
   })
   model({
-    p <- exp(lp + etalp)
+    kgrow <- exp(lkgrow + etalkgrow)
     rbase <- exp(lrbase + etalrbase)
     kdrug_encorafenib <- exp(lkdrug_encorafenib)
     kdrug_ribociclib <- exp(lkdrug_ribociclib)
@@ -112,7 +112,7 @@ Baaz_2022_binimetinib_encorafenib_ribociclib_mouse <- function() {
     # encorafenib CRC model required one).
     kkill <- kdrug_encorafenib * TUM_BRAF_MUT * AUC_ENCORAFENIB_UNBOUND +
       kdrug_ribociclib * AUC_RIBOCICLIB_UNBOUND + kdrug_binimetinib * CMAX_BINIMETINIB_UNBOUND
-    d/dt(tumor) <- (p - kkill) * tumor
+    d/dt(tumor) <- (kgrow - kkill) * tumor
     tumor(0) <- rbase
 
     tumor ~ prop(propSd)

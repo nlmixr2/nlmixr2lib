@@ -135,7 +135,7 @@ Pin_2026_osimertinib_human <- function() {
     label("Steady-state proliferative-progenitor number p_ss (cells)") # deposited code P_ss = 19.446 (Table S3 prints 17.446)
     n_nonproliferative_ss <- fixed(11.154)
     label("Steady-state non-proliferative crypt-cell number d_ss (cells)") # Table S3 and deposited code: 11.154
-    vss <- fixed(4 * 32.6)
+    n_villus_ss <- fixed(4 * 32.6)
     label("Steady-state villus-cell number v_ss (cells)") # Table S3 and deposited code: 4 x 32.6
 
     # Osimertinib toxicity function -- hSIO estimates (Table 1, Osimertinib
@@ -174,7 +174,7 @@ Pin_2026_osimertinib_human <- function() {
     delta_sp <- kgrow_stem
     delta_pd <- kgrow_proliferative * (1 + gain_feedback_villus / 2) + delta_sp * n_stem_ss / n_proliferative_ss
     delta_dv <- delta_pd * n_proliferative_ss / n_nonproliferative_ss
-    tau_v <- delta_dv * n_nonproliferative_ss / vss
+    tau_v <- delta_dv * n_nonproliferative_ss / n_villus_ss
 
     # Drug-induced arrest and killing of proliferative cells (Eqs 5-6).
     farrest <- karrest * CEFFECT^hillarrest / (CEFFECT^hillarrest + c50arrest^hillarrest)
@@ -183,7 +183,7 @@ Pin_2026_osimertinib_human <- function() {
     # Villus-to-crypt feedback and crypt-to-villus crowding. The crowding term
     # follows the deposited code; Eq E15 prints the arrested and dead cells in
     # the numerator instead (see vignette).
-    feedback <- gain_feedback_villus * vss / (vss + villus)
+    feedback <- gain_feedback_villus * n_villus_ss / (n_villus_ss + villus)
     crowd <- ((stem + prolif + nonprolif) / (n_stem_ss + n_proliferative_ss + n_nonproliferative_ss + carr + cdead))^pow_crypt_villus_crowding
 
     # Epithelial cell dynamics (Eqs E7-E14).
@@ -201,10 +201,10 @@ Pin_2026_osimertinib_human <- function() {
     stem(0) <- n_stem_ss
     prolif(0) <- n_proliferative_ss
     nonprolif(0) <- n_nonproliferative_ss
-    villus(0) <- vss
+    villus(0) <- n_villus_ss
 
     # Villus injury, the fraction of missing villus cells (Eq E16).
-    injury <- max(0, min(1, 1 - (villus + varr + vdead) / vss))
+    injury <- max(0, min(1, 1 - (villus + varr + vdead) / n_villus_ss))
 
     # Cumulative-logit diarrhea model (Eq E17): P(grade <= k) for k = 0, 2.
     hill0 <- injury^hill_inj / (injury^hill_inj + inj50_0^hill_inj)

@@ -118,7 +118,7 @@ Dubois_2016_moxifloxacin_dog <- function() {
     # is the QT at RR = 1 s (see vignette Errata on the Table I 'ms' RR
     # label).
     # ================================================================
-    lqtb <- log(240)
+    lrbase_qt <- log(240)
     label("Baseline corrected QT interval QTc0 at RR = 1 s (ms)") # Table IV Dogs moxifloxacin: QTc0 = 240 ms (238-242)
 
     lpow_rr <- log(0.28)
@@ -139,7 +139,7 @@ Dubois_2016_moxifloxacin_dog <- function() {
     # omega^2 = log(1 + (CV/100)^2); the additive-eta slope gives
     # variance (CV/100 * slope)^2.
     # ================================================================
-    etalqtb ~ 0.0041645 # Table IV BSV(QT0) = 6.46% -> log(1 + 0.0646^2)
+    etalrbase_qt ~ 0.0041645 # Table IV BSV(QT0) = 6.46% -> log(1 + 0.0646^2)
     etalpow_rr ~ 0.5536552 # Table IV BSV(alpha) = 86% -> log(1 + 0.86^2)
     etalamp ~ 0.0095582 # Table IV BSV(A) = 9.8% -> log(1 + 0.098^2)
     etaltacro ~ 0.0167588 # Table IV BSV(phi) = 13% -> log(1 + 0.13^2)
@@ -153,7 +153,7 @@ Dubois_2016_moxifloxacin_dog <- function() {
   })
 
   model({
-    qtb <- exp(lqtb + etalqtb)
+    rbase_qt <- exp(lrbase_qt + etalrbase_qt)
     pow_rr <- exp(lpow_rr + etalpow_rr)
     amp <- exp(lamp + etalamp)
     tacro <- exp(ltacro + etaltacro)
@@ -165,7 +165,7 @@ Dubois_2016_moxifloxacin_dog <- function() {
     # Dubois 2016 Eq. 1: QT-RR power correction + 24-h circadian baseline
     # + linear concentration-effect term. t is clock time (h); phi
     # (tacro) is the clock time at which the circadian rhythm peaks.
-    qt <- qtb * rr^pow_rr +
+    qt <- rbase_qt * rr^pow_rr +
       amp * cos(2 * pi * (t - tacro) / 24) +
       slope_i * CP_MOXIFLOXACIN_NM
 

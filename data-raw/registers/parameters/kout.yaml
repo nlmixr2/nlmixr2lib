@@ -77,5 +77,13 @@ former_names:
   now: lkout_modulator
   models: 1
   step: short-names
+- name: lkout
+  now: lkout_tissue
+  models: 2
+  step: short-stems
+- name: lkpout
+  now: lkout_precursor
+  models: 2
+  step: short-stems
 gloss: canonical indirect-response elimination rate
 section: Paper-named mechanistic parameters

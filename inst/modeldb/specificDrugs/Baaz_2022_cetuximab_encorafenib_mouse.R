@@ -62,7 +62,7 @@ Baaz_2022_cetuximab_encorafenib_mouse <- function() {
   ini({
     # Baaz 2022 Table 2, colorectal cancer rows. Log-normal BSV; Table 2 'BSV'
     # column read as CV%: omega^2 = log(1 + CV^2).
-    lp <- log(0.05)
+    lkgrow <- log(0.05)
     label("Net tumor growth rate constant kng (1/day)") # Table 2 CRC: kng = 0.05 1/day (RSE 6%)
     lrbase <- log(235)
     label("Initial tumor volume V0 (mm^3)") # Table 2 CRC: Vo = 235 mm3 (RSE 2%)
@@ -73,7 +73,7 @@ Baaz_2022_cetuximab_encorafenib_mouse <- function() {
     lkdrug_cetuximab_encorafenib <- log(2.6e-5)
     label("Cetuximab x encorafenib interaction potency gamma (mL^2/(ug^2*h^2*day))") # Table 2 CRC: gamma Cetu,Enco = 2.6e-5 mL2/(ug2 day) (RSE 9%)
 
-    etalp ~ 0.40820 # Table 2 CRC: BSV kng = 71% (RSE 12%) -> log(1 + 0.71^2)
+    etalkgrow ~ 0.40820 # Table 2 CRC: BSV kng = 71% (RSE 12%) -> log(1 + 0.71^2)
     etalrbase ~ 0.05600 # Table 2 CRC: BSV Vo = 24% (RSE 12%) -> log(1 + 0.24^2)
 
     # Methods: 'a proportional observation error was used'; its magnitude is
@@ -82,7 +82,7 @@ Baaz_2022_cetuximab_encorafenib_mouse <- function() {
     label("Proportional residual error on tumor volume; magnitude not reported (fraction)")
   })
   model({
-    p <- exp(lp + etalp)
+    kgrow <- exp(lkgrow + etalkgrow)
     rbase <- exp(lrbase + etalrbase)
     kdrug_cetuximab <- exp(lkdrug_cetuximab)
     kdrug_cetuximab_encorafenib <- exp(lkdrug_cetuximab_encorafenib)
@@ -90,7 +90,7 @@ Baaz_2022_cetuximab_encorafenib_mouse <- function() {
     # Eq. 3: dV/dt = (kng - a_i C_i - a_j C_j - gamma_ij C_i C_j) V
     kkill <- kdrug_cetuximab * AUC_CETUXIMAB_UNBOUND + kdrug_encorafenib * AUC_ENCORAFENIB_UNBOUND +
       kdrug_cetuximab_encorafenib * AUC_CETUXIMAB_UNBOUND * AUC_ENCORAFENIB_UNBOUND
-    d/dt(tumor) <- (p - kkill) * tumor
+    d/dt(tumor) <- (kgrow - kkill) * tumor
     tumor(0) <- rbase
 
     tumor ~ prop(propSd)

@@ -126,7 +126,7 @@ the drug-specific values.
 | `ke` (1/day) | 9.98 | 1.91 | 2.98 | Table 2 |
 | `k12`, `k21` (1/day) | 0.0059, 0.0051 | same (assumed) | same (assumed) | Table 2 |
 | `kon` (1/M/s) | 5E+05 | 5E+05 (assumed) | 12,000 | Table 2 |
-| `fb` | 0.996 | 0.9926 | 0.9926 (assumed) | Table 2 |
+| `f_plasma_bound` | 0.996 | 0.9926 | 0.9926 (assumed) | Table 2 |
 | `V2` tumor volume (L) | 1E-4 | 0.1 | 0.1 | Table S1; supplement script and VPOP.mat |
 | `Fa` | 1 | 1 | 1 | Table S1; supplement script |
 | Molecular weight (g/mol) | 747.85 | 747.85 | 560.6 | Supplement script (ASP2453); PubChem CID 137278711 (sotorasib) |
@@ -208,7 +208,7 @@ set_params <- function(sets, p = NULL, kdeath = NULL, id = seq_along(sets)) {
   out <- param_sets[match(sets, param_sets$set), setdiff(names(param_sets), "set")]
   if (!is.null(p)) out$p <- p
   if (!is.null(kdeath)) out$kdeath <- kdeath
-  out$lp <- log(out$p)
+  out$lkgrow_tumor <- log(out$p)
   out$lkdeath <- log(out$kdeath)
   out$p <- NULL
   out$kdeath <- NULL

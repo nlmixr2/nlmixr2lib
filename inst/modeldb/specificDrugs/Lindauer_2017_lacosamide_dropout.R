@@ -59,7 +59,17 @@ Lindauer_2017_lacosamide_dropout <- function() {
     notes = "Randomised 883 patients (LCM 443, CBZ-CR 440) analysed for dropout. 205 dropped out for reasons other than lack of efficacy (LCM 111, CBZ-CR 94). Baseline demographics from Lindauer 2017 Table 1. Dropout model was originally developed on the historic N01061 dataset (comparing levetiracetam and CBZ-CR; NCT00150735) and re-estimated on SP0993 as described in Lindauer 2017 Section 2.2 'Modeling Strategy and Software'."
   )
 
-  paper_specific_parameters <- c("bp1_drop", "dbp2_drop", "dbp3_drop", "dbp4_drop", "lk3_drop", "lk4_drop", "lk5_drop")
+  paper_specific_parameters <- c(
+    "bp1_drop",
+    "dbp2_drop",
+    "dbp3_drop",
+    "dbp4_drop",
+    "lk3_drop",
+    "lk4_drop",
+    "lk5_drop",
+    "lhaz_drop_interval1",
+    "lhaz_drop_interval2"
+  )
 
   ini({
     # ----------------------------------------------------------------------
@@ -78,8 +88,8 @@ Lindauer_2017_lacosamide_dropout <- function() {
     dbp3_drop <- log(105);   label("Log delta between BP3 and BP2 (day)")                  # Lindauer 2017 Table 2 D(BP3-BP2) = 105 (90% CI 95.7-140)
     dbp4_drop <- log(340);   label("Log delta between BP4 and BP3 (day)")                  # Lindauer 2017 Table 2 D(BP4-BP3) = 340 (90% CI 251-357)
 
-    lk1_drop <- log(0.00205);  label("Log dropout hazard from t=0 to BP1 (1/day)")         # Lindauer 2017 Table 2 k1 = 0.00205 (90% CI 0.0014-0.00267)
-    lk2_drop <- log(0.00358);  label("Log dropout hazard from BP1 to BP2 (1/day)")         # Lindauer 2017 Table 2 k2 = 0.00358 (90% CI 0.00254-0.00601)
+    lhaz_drop_interval1 <- log(0.00205);  label("Log dropout hazard from t=0 to BP1 (1/day)")         # Lindauer 2017 Table 2 k1 = 0.00205 (90% CI 0.0014-0.00267)
+    lhaz_drop_interval2 <- log(0.00358);  label("Log dropout hazard from BP1 to BP2 (1/day)")         # Lindauer 2017 Table 2 k2 = 0.00358 (90% CI 0.00254-0.00601)
     lk3_drop <- log(0.000946); label("Log dropout hazard from BP2 to BP3 (1/day)")         # Lindauer 2017 Table 2 k3 = 0.000946 (90% CI 0.000759-0.00123)
     lk4_drop <- log(0.000613); label("Log dropout hazard from BP3 to BP4 (1/day)")         # Lindauer 2017 Table 2 k4 = 0.000613 (90% CI 0.000456-0.00074)
     lk5_drop <- log(0.00221);  label("Log dropout hazard from BP4 to end of trial (1/day)") # Lindauer 2017 Table 2 k5 = 0.00221 (90% CI 0.00134-0.00358)
@@ -110,8 +120,8 @@ Lindauer_2017_lacosamide_dropout <- function() {
     bp4 <- bp3 + exp(dbp4_drop)
 
     # Back-transform hazard levels.
-    k1 <- exp(lk1_drop)
-    k2 <- exp(lk2_drop)
+    k1 <- exp(lhaz_drop_interval1)
+    k2 <- exp(lhaz_drop_interval2)
     k3 <- exp(lk3_drop)
     k4 <- exp(lk4_drop)
     k5 <- exp(lk5_drop)

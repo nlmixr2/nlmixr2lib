@@ -155,5 +155,17 @@ former_names:
   now: lktr_transit9
   models: 1
   step: short-names
+- name: lks
+  now: lktr_damaged_cells
+  models: 1
+  step: short-stems
+- name: lks
+  now: lktr_signal
+  models: 1
+  step: short-stems
+- name: lktran
+  now: lktr
+  models: 2
+  step: short-stems
 gloss: canonical log-transformed first-order transit / effect-delay rate constant
 section: Paper-named mechanistic parameters

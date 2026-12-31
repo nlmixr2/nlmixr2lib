@@ -105,7 +105,7 @@ Liu_2024_nirmatrelvir_invitro <- function() {
     label("Death rate constant of infected cells delta; from control-group fit (1/day)") # Results: delta = 8 day^-1 (fix)
     lkel_virus <- fixed(log(3.46))
     label("Free-virus clearance rate constant c; from control-group fit (1/day)") # Results: c = 3.46 day^-1 (fix)
-    lp_virus <- log(980)
+    lprod_virus <- log(980)
     label("Viral production rate per infected cell rho (PFU/cell/day)") # Results: rho = 980 (2.81% RSE) PFU/cell/day
 
     # Nirmatrelvir Emax inhibition on viral production rho (Liu 2024 Results).
@@ -138,7 +138,7 @@ Liu_2024_nirmatrelvir_invitro <- function() {
     kinfect <- exp(lkinfect)
     kdeath_infected <- exp(lkdeath_infected)
     kel_virus <- exp(lkel_virus)
-    p_virus <- exp(lp_virus)
+    prod_virus <- exp(lprod_virus)
     emax <- exp(lemax)
     ec50 <- exp(lec50)
 
@@ -150,7 +150,7 @@ Liu_2024_nirmatrelvir_invitro <- function() {
     virus_pos <- max(virus, 0)
     d/dt(target) <- -kinfect * target * virus_pos
     d/dt(infected) <- kinfect * target * virus_pos - kdeath_infected * infected
-    d/dt(virus) <- (1 - eff) * p_virus * infected - kel_virus * virus
+    d/dt(virus) <- (1 - eff) * prod_virus * infected - kel_virus * virus
 
     # 4. Initial conditions (infected cells start at 0)
     target(0) <- target0

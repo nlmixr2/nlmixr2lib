@@ -104,6 +104,8 @@ Riglet_2020_mycophenolic_acid <- function() {
     )
   )
 
+  paper_specific_parameters <- c("cov_snp_abcb1_rs1045642_hom_cl_efflux_pbmc")
+
   ini({
     # Structural parameters (Riglet 2020 Table 3, 'Covariate model' columns).
     # The reference subject has CrCL = 54.81 mL/min, baseline albumin 37 g/L
@@ -114,15 +116,15 @@ Riglet_2020_mycophenolic_acid <- function() {
     lq <- log(2040); label("Apparent intercompartmental clearance of unbound MPA Qu/F (L/h)") # Table 3 Qu/F = 2040 L/h (RSE 15%)
     lvp <- log(19400); label("Apparent peripheral volume of unbound MPA Vpu/F (L)") # Table 3 Vpu/F = 19,400 L (RSE 29%)
     lkns <- log(56.5); label("Linear protein-binding ratio theta_pb, bound/unbound plasma MPA (unitless)") # Table 3 theta_pb = 56.5 (RSE 3%)
-    lclin <- log(1200); label("Apparent influx clearance from unbound plasma into PBMC CLin/F (L/h)") # Table 3 CLin/F = 1200 L/h (RSE 12%)
-    lclef <- log(43.8); label("Apparent efflux clearance from PBMC to unbound plasma CLout/F (L/h)") # Table 3 CLout/F = 43.8 L/h (RSE 16%)
+    lcl_influx_pbmc <- log(1200); label("Apparent influx clearance from unbound plasma into PBMC CLin/F (L/h)") # Table 3 CLin/F = 1200 L/h (RSE 12%)
+    lcl_efflux_pbmc <- log(43.8); label("Apparent efflux clearance from PBMC to unbound plasma CLout/F (L/h)") # Table 3 CLout/F = 43.8 L/h (RSE 16%)
     lv_pbmc <- log(1980); label("Apparent PBMC volume Vcell/F (L)") # Table 3 Vcell/F = 1980 L (RSE 18%)
 
     # Covariate effects (Table 3 'Covariate model'; forms Eq. 5 and Eq. 6)
     cov_crcl_cl <- 0.38; label("Power exponent of CrCL on CLu/F, reference 54.81 mL/min (unitless)") # Table 3 beta CLu/F,CrCL = 0.38 (RSE 19%)
     cov_crcl_vp <- -1.03; label("Power exponent of CrCL on Vpu/F, reference 54.81 mL/min (unitless)") # Table 3 beta Vpu/F,CrCL = -1.03 (RSE 40%)
     cov_alb_kns <- 1.46; label("Power exponent of baseline albumin on theta_pb, reference 37 g/L (unitless)") # Table 3 beta theta_pb,HSA = 1.46 (RSE 15%)
-    cov_snp_abcb1_rs1045642_hom_clef <- -0.64; label("log-scale effect of ABCB1 3435TT on CLout/F; exp(-0.64) = 0.527 (unitless)") # Table 3 beta CLout/F,ABCB1 = -0.64 (RSE 44%)
+    cov_snp_abcb1_rs1045642_hom_cl_efflux_pbmc <- -0.64; label("log-scale effect of ABCB1 3435TT on CLout/F; exp(-0.64) = 0.527 (unitless)") # Table 3 beta CLout/F,ABCB1 = -0.64 (RSE 44%)
 
     # Inter-individual variability. Table 3 prints IIV as CV%; converted to
     # log-normal variances with omega^2 = log(CV^2 + 1). Vcu/F, Qu/F, CLin/F
@@ -131,7 +133,7 @@ Riglet_2020_mycophenolic_acid <- function() {
     etalcl ~ 0.086178 # Table 3 CLu/F IIV 30%: log(0.30^2 + 1)
     etalvp ~ 0.39878 # Table 3 Vpu/F IIV 70%: log(0.70^2 + 1)
     etalkns ~ 0.025278 # Table 3 theta_pb IIV 16%: log(0.16^2 + 1)
-    etalclef ~ 0.39878 # Table 3 CLout/F IIV 70%: log(0.70^2 + 1)
+    etalcl_efflux_pbmc ~ 0.39878 # Table 3 CLout/F IIV 70%: log(0.70^2 + 1)
 
     # Inter-occasion variability (Methods Eq. 4, kappa_ik ~ N(0, Gamma)), one
     # eta per occasion; occasions 2-4 are fixed to the occasion-1 variance so
@@ -178,7 +180,7 @@ Riglet_2020_mycophenolic_acid <- function() {
     iov_cl <- occ1 * etaiov_cl_1 + occ2 * etaiov_cl_2 + occ3 * etaiov_cl_3 + occ4 * etaiov_cl_4
     iov_q <- occ1 * etaiov_q_1 + occ2 * etaiov_q_2 + occ3 * etaiov_q_3 + occ4 * etaiov_q_4
     iov_vp <- occ1 * etaiov_vp_1 + occ2 * etaiov_vp_2 + occ3 * etaiov_vp_3 + occ4 * etaiov_vp_4
-    iov_clef <- occ1 * etaiov_clef_1 + occ2 * etaiov_clef_2 + occ3 * etaiov_clef_3 + occ4 * etaiov_clef_4
+    iov_cl_efflux_pbmc <- occ1 * etaiov_clef_1 + occ2 * etaiov_clef_2 + occ3 * etaiov_clef_3 + occ4 * etaiov_clef_4
     iov_vpbmc <- occ1 * etaiov_vpbmc_1 + occ2 * etaiov_vpbmc_2 + occ3 * etaiov_vpbmc_3 + occ4 * etaiov_vpbmc_4
 
     # Individual parameters. Continuous covariates enter as powers of
@@ -190,8 +192,8 @@ Riglet_2020_mycophenolic_acid <- function() {
     q <- exp(lq + iov_q)
     vp <- exp(lvp + etalvp + iov_vp) * (CRCL / 54.81)^cov_crcl_vp
     kns <- exp(lkns + etalkns) * (ALB / 37)^cov_alb_kns
-    clin <- exp(lclin)
-    clef <- exp(lclef + etalclef + iov_clef + cov_snp_abcb1_rs1045642_hom_clef * SNP_ABCB1_RS1045642_HOM)
+    cl_influx_pbmc <- exp(lcl_influx_pbmc)
+    cl_efflux_pbmc <- exp(lcl_efflux_pbmc + etalcl_efflux_pbmc + iov_cl_efflux_pbmc + cov_snp_abcb1_rs1045642_hom_cl_efflux_pbmc * SNP_ABCB1_RS1045642_HOM)
     v_pbmc <- exp(lv_pbmc + iov_vpbmc)
 
     # The central compartment holds unbound MPA (Figure 2): its volume Vcu/F
@@ -200,9 +202,9 @@ Riglet_2020_mycophenolic_acid <- function() {
     Cc_unbound <- central / vc
     Cpbmc <- pbmc / v_pbmc
 
-    d/dt(central) <- -cl * Cc_unbound - q * Cc_unbound + q * peripheral1 / vp - clin * Cc_unbound + clef * Cpbmc
+    d/dt(central) <- -cl * Cc_unbound - q * Cc_unbound + q * peripheral1 / vp - cl_influx_pbmc * Cc_unbound + cl_efflux_pbmc * Cpbmc
     d/dt(peripheral1) <- q * Cc_unbound - q * peripheral1 / vp
-    d/dt(pbmc) <- clin * Cc_unbound - clef * Cpbmc
+    d/dt(pbmc) <- cl_influx_pbmc * Cc_unbound - cl_efflux_pbmc * Cpbmc
 
     # Zero-order absorption straight into the central compartment; dose
     # records must carry rate = -2.

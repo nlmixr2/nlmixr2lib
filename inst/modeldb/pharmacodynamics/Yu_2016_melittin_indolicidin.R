@@ -44,7 +44,7 @@ Yu_2016_melittin_indolicidin <- function() {
   )
 
   ini({
-    zmic <- 3.32
+    mic_pharmacodynamic <- 3.32
     label("Pharmacodynamic MIC zMIC, net growth zero, in multiples of MIC (unitless)") # Yu 2016 Table S2, row 'MelInd', zMIC = 3.32 (95% CI 2.78,3.86); multiples of the measured MIC
     hill <- 2.69
     label("Hill steepness coefficient kappa of the net-growth curve (unitless)") # Yu 2016 Table S2, row 'MelInd', kappa = 2.69 (95% CI 2.30,3.05)
@@ -64,7 +64,7 @@ Yu_2016_melittin_indolicidin <- function() {
     # AMP(s) concentration a, held static in the central compartment (no PK);
     # expressed in multiples of the broth-microdilution MIC.
     amp <- central
-    ratio <- (amp / zmic)^hill
+    ratio <- (amp / mic_pharmacodynamic)^hill
 
     # Regoes (2004) net-growth Hill function (Yu 2016 equations 3-4).
     mu <- (psimax - psimin) * ratio / (ratio - psimin / psimax)

@@ -100,7 +100,14 @@ Chen_2017_TB_MTP_rifampicin_mouse <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lf0_untreated", "lksd_rif", "lk_sbugs_fbugs", "lk_fbugs_nbugs", "lk_sbugs_nbugs")
+  paper_specific_parameters <- c(
+    "lf0_untreated",
+    "lksd_rif",
+    "lk_sbugs_fbugs",
+    "lk_fbugs_nbugs",
+    "lk_sbugs_nbugs",
+    "lk_nbugs_sbugs"
+  )
 
   ini({
     # ---- Rifampicin PK: all FIXED from the upstream mouse popPK (S2 $THETA 1-6) ----
@@ -164,7 +171,7 @@ Chen_2017_TB_MTP_rifampicin_mouse <- function() {
     label("First-order S->N transfer rate kSN (1/h)")
     # Table 1: 7.75e-3 FIX; S2 $THETA(13) = 0.007750 FIX (in vitro 0.186 1/day / 24).
 
-    lkns <- fixed(log(5.125e-5))
+    lk_nbugs_sbugs <- fixed(log(5.125e-5))
     label("First-order N->S transfer rate kNS (1/h)")
     # Table 1: 5.12e-5 FIX; S2 $THETA(14) = 0.005125 FIX with KNS = THETA(14)/100 (in vitro 0.123e-2 1/day / 24).
 
@@ -239,7 +246,7 @@ Chen_2017_TB_MTP_rifampicin_mouse <- function() {
     k_sbugs_fbugs <- exp(lk_sbugs_fbugs)
     k_fbugs_nbugs <- exp(lk_fbugs_nbugs)
     k_sbugs_nbugs <- exp(lk_sbugs_nbugs)
-    kns <- exp(lkns)
+    k_nbugs_sbugs <- exp(lk_nbugs_sbugs)
     kfs <- kfslin * t # time-dependent F->S transfer (Eq. 1)
 
     # ---- Rifampicin exposure-response (Eqs. 3-5) ----
@@ -265,9 +272,9 @@ Chen_2017_TB_MTP_rifampicin_mouse <- function() {
 
     d/dt(fbugs) <- kgrow * (1 - ifg) * fbugs - efd * fbugs -
       kfs * fbugs + k_sbugs_fbugs * sbugs - k_fbugs_nbugs * fbugs
-    d/dt(sbugs) <- kfs * fbugs - k_sbugs_fbugs * sbugs + kns * nbugs -
+    d/dt(sbugs) <- kfs * fbugs - k_sbugs_fbugs * sbugs + k_nbugs_sbugs * nbugs -
       k_sbugs_nbugs * sbugs - esd * sbugs
-    d/dt(nbugs) <- k_fbugs_nbugs * fbugs + k_sbugs_nbugs * sbugs - kns * nbugs
+    d/dt(nbugs) <- k_fbugs_nbugs * fbugs + k_sbugs_nbugs * sbugs - k_nbugs_sbugs * nbugs
 
     # ---- Observation: natural log of culturable CFU (F + S) ----
     # S2 $ERROR: IPRED = LOG(A(3)+A(4)); non-multiplying N bacteria do not

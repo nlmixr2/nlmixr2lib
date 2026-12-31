@@ -100,8 +100,8 @@ Table 2.
 | Imax_K12 (FIXED)         | `imax_k12`       | 0.99     | (unitless)   | Table 2 |
 | K21 (FIXED)              | `lk21`           | 50.0     | 1/h          | Table 2 |
 | Log10 CFU_M              | `cfum_log10`     | 9.20     | log10 CFU/mL | Table 2 |
-| FR_K12i (FIXED)          | `fr_k12i`        | 1.00     | (unitless)   | Table 2 |
-| FR_K12r                  | `fr_k12r`        | 0.0442   | (unitless)   | Table 2 |
+| FR_K12i (FIXED)          | `ratio_kgrow_intermediate_susceptible`        | 1.00     | (unitless)   | Table 2 |
+| FR_K12r                  | `ratio_kgrow_resistant_susceptible`        | 0.0442   | (unitless)   | Table 2 |
 | Smax_s (FIXED)           | `smax_s`         | 0.99     | (unitless)   | Table 2 (footnote: "estimated very close to 1; fixed to 0.99") |
 | Smax_i                   | `smax_i`         | 0.515    | (unitless)   | Table 2 |
 | Smax_r (FIXED)           | `smax_r`         | 0        | (unitless)   | Table 2 (footnote: "estimated close to zero; fixed to 0") |

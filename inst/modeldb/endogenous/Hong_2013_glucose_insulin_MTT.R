@@ -106,7 +106,7 @@ Hong_2013_glucose_insulin_MTT <- function() {
     lntr          <- log(0.781)            ; label("Number of absorption transit compartments n; continuous (unitless)")           # Hong 2013 Table II: N = 0.781
     lmtt        <- log(62.5)             ; label("Mean transit time MTT (min)")                                                       # Hong 2013 Table II: Mean transit time = 62.5
     lfdepot        <- log(0.252)            ; label("Bioavailability factor BIO on the dummy 100 g meal-glucose dose (fraction)")        # Hong 2013 Table II: BIO = 0.252
-    lclgi_mtt   <- log(0.00425)          ; label("Insulin-dependent glucose clearance for MTT CLGI_MTT (L/min/(mU/L))")               # Hong 2013 Table II: CL_GI_MTT = 0.00425
+    lcl_glucose_insulin_dependent_mtt   <- log(0.00425)          ; label("Insulin-dependent glucose clearance for MTT CLGI_MTT (L/min/(mU/L))")               # Hong 2013 Table II: CL_GI_MTT = 0.00425
     lemax       <- log(2.02)             ; label("Maximal incretin-driven insulin-secretion stimulation Emax (unitless)")             # Hong 2013 Table II: E_max = 2.02
     labsg50     <- fixed(log(14.8))      ; label("Glucose absorption rate giving 50 percent of maximal incretin effect ABSG50; Jauslin 2007 (mg/min)")  # Hong 2013 Table II: ABSG_50 = 14.8 (FIXED, footnote a)
     lpow_glucose_insulin_secretion       <- log(3.06)             ; label("Power coefficient on (G/(VG*GCss)) for second-phase insulin secretion IPRG (unitless)")  # Hong 2013 Table II: IPRG = 3.06
@@ -134,7 +134,7 @@ Hong_2013_glucose_insulin_MTT <- function() {
     # ---------------------------------------------------------------------
     etalmtt      ~ 0.306^2    # MTT     IIV 30.6% CV -> var = 0.0936
     etalfdepot      ~ 0.415^2    # BIO     IIV 41.5% CV -> var = 0.172
-    etalclgi_mtt ~ 0.476^2    # CLGI_MTT IIV 47.6% CV -> var = 0.227
+    etalcl_glucose_insulin_dependent_mtt ~ 0.476^2    # CLGI_MTT IIV 47.6% CV -> var = 0.227
     etalemax     ~ 0.568^2    # Emax    IIV 56.8% CV -> var = 0.323
     etalpow_glucose_insulin_secretion     ~ 0.389^2    # IPRG    IIV 38.9% CV -> var = 0.151
 
@@ -174,7 +174,7 @@ Hong_2013_glucose_insulin_MTT <- function() {
     nn        <- exp(lntr)
     mtt       <- exp(lmtt       + etalmtt)
     fdepot       <- exp(lfdepot       + etalfdepot)
-    clgi_mtt  <- exp(lclgi_mtt  + etalclgi_mtt)
+    cl_glucose_insulin_dependent_mtt  <- exp(lcl_glucose_insulin_dependent_mtt  + etalcl_glucose_insulin_dependent_mtt)
     emax      <- exp(lemax      + etalemax)
     absg50    <- exp(labsg50)
     pow_glucose_insulin_secretion      <- exp(lpow_glucose_insulin_secretion      + etalpow_glucose_insulin_secretion)
@@ -209,7 +209,7 @@ Hong_2013_glucose_insulin_MTT <- function() {
     # insulin-dependent arm of the baseline balance because all
     # baseline-rate quantities in the MTT model use the MTT-specific
     # disposition assumption (CLGI_MTT replaces CLGI_HGC).
-    gp <- gcss * (cl_glucose_insulin_independent + clgi_mtt * icss)
+    gp <- gcss * (cl_glucose_insulin_independent + cl_glucose_insulin_dependent_mtt * icss)
 
     # Glucose absorption rate ABSG (mg/min), paper Eqs 5-6: the Savic 2007
     # analytical transit form, with ktr = (n + 1) / MTT and the meal amount
@@ -252,7 +252,7 @@ Hong_2013_glucose_insulin_MTT <- function() {
     # insulin-independent and insulin-dependent elimination. Insulin
     # dynamics: secretion (power x incretin) minus first-order
     # elimination. Effect compartment as in HGC.
-    d/dt(glucose) <- gp + absg - (cl_glucose_insulin_independent / vc_glucose) * glucose - (clgi_mtt / vc_glucose) * glucose * effect
+    d/dt(glucose) <- gp + absg - (cl_glucose_insulin_independent / vc_glucose) * glucose - (cl_glucose_insulin_dependent_mtt / vc_glucose) * glucose * effect
     d/dt(insulin) <- ir - (cl_insulin / vc_insulin) * insulin
     d/dt(effect)  <- ke0_insulin * (insulin / vc_insulin - effect)
 

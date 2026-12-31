@@ -99,7 +99,7 @@ Fan_2025_nb457trimer_mouse <- function() {
     # dissociation constant under the quasi-equilibrium assumption (eq 5 and
     # the text following eq 5); Table 1 labels the same row "Michaelis
     # constant".
-    lkm <- log(0.14)
+    lkd <- log(0.14)
     label("Quasi-equilibrium drug-receptor dissociation constant K_M (ug/mL)")  # Table 1, Nb457 row "K M (ug/mL)" = 0.14 (%RSE 19.25)
 
     lrbase_target_total <- log(174.7)
@@ -174,7 +174,7 @@ Fan_2025_nb457trimer_mouse <- function() {
     ka_sc <- exp(lka_sc)
     cl    <- exp(lcl + etalcl)
     vc    <- exp(lvc + etalvc)
-    km    <- exp(lkm)
+    kd    <- exp(lkd)
     kint  <- exp(lkint)
 
     # Paper assumption (text after eq 5): kint == kdeg.
@@ -200,8 +200,8 @@ Fan_2025_nb457trimer_mouse <- function() {
     # positive root of the QE binding quadratic and is the quantity fitted
     # against the observed serum ELISA data.
     Cc_total   <- central / vc
-    qeDisc <- Cc_total - target_total - km
-    Cc     <- 0.5 * (qeDisc + sqrt(qeDisc * qeDisc + 4 * km * Cc_total))
+    qeDisc <- Cc_total - target_total - kd
+    Cc     <- 0.5 * (qeDisc + sqrt(qeDisc * qeDisc + 4 * kd * Cc_total))
 
     # ---- Drug effect on infected-cell expansion (eq 6 bracket) ----------
     inhVirus <- imax * Cc / (ic50 + Cc)

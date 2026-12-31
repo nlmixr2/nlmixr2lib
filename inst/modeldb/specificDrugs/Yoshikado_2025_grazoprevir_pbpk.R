@@ -85,7 +85,13 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     "a_metabolized_gut",
     "auc_blood"
   )
-  paper_specific_parameters <- c("f_oatp1b1", "ratio_km_oatp1b3_oatp1b1", "k_stomach", "sf_transit_intestine")
+  paper_specific_parameters <- c(
+    "f_oatp1b1",
+    "ratio_km_oatp1b3_oatp1b1",
+    "k_stomach",
+    "sf_transit_intestine",
+    "ratio_oatp1b1_activity_variant_wild_type"
+  )
 
   # Time in hours. The deposited code works in molar units: the blood,
   # tissue, liver, lumen and enterocyte states hold concentrations in
@@ -232,7 +238,7 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     label("Scaling factor applied to every tissue-to-blood partition coefficient (unitless)") # Table S1A SF_Kp 1
     cl_renal <- fixed(0)
     label("Renal clearance of grazoprevir from blood (L/h)") # Table S1A CLr 0
-    ra_oatp1b1_mt <- fixed(0.344)
+    ratio_oatp1b1_activity_variant_wild_type <- fixed(0.344)
     label("OATP1B1 activity of the c.521C variant relative to wild type (unitless)") # Table S1A RA OATP1B1_mt/wt 0.344
     vmax_ratio_cyp3a <- fixed(0.00741)
     label("Intestinal-to-hepatic CYP3A activity ratio (unitless)") # Table S1A RA CYP3A_gut/liver 0.00741
@@ -401,7 +407,7 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
 
     # OATP1B1 activity is reduced in c.521 CC subjects (the deposited
     # code's MT_GZR states multiply only this term by RA_mt).
-    ra_oatp1b1 <- 1 - SNP_SLCO1B1_RS4149056_HOM * (1 - ra_oatp1b1_mt)
+    ra_oatp1b1 <- 1 - SNP_SLCO1B1_RS4149056_HOM * (1 - ratio_oatp1b1_activity_variant_wild_type)
     km_oatp1b3 <- ratio_km_oatp1b3_oatp1b1 * km_oatp1b1
     vmax_oatp1b1 <- ra_oatp1b1 * km_oatp1b1 * f_oatp1b1 * ps_act_inf
     vmax_oatp1b3 <- km_oatp1b3 * (1 - f_oatp1b1) * ps_act_inf

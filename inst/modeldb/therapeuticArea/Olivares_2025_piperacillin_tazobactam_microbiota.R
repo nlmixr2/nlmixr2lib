@@ -128,7 +128,7 @@ Olivares_2025_piperacillin_tazobactam_microbiota <- function() {
     lk21 <- log(1.36); label("Piperacillin peripheral-to-central transfer rate (1/h)")  # Table S3 k21_PIP = 1.36 (12.7%)
     lk_central_transit1 <- log(0.01); label("Piperacillin central-to-intestinal-tract elimination rate (1/h)")  # Table S3 kct_PIP = 0.01 (123.6%)
     lktr_intestine <- log(0.29); label("Piperacillin inter-transit rate between intestinal compartments (1/h)")  # Table S3 kt_PIP = 0.29 (29.6%)
-    lkf <- log(0.65); label("Piperacillin elimination rate from the lower intestinal tract (1/h)")  # Table S3 kf_PIP = 0.65 (144%)
+    lkfeces <- log(0.65); label("Piperacillin elimination rate from the lower intestinal tract (1/h)")  # Table S3 kf_PIP = 0.65 (144%)
     lk_adsorption_charcoal <- log(0.32); label("Piperacillin adsorption rate onto charcoal (1/(mg*h))")  # Table S3 kad_PIP = 0.32 (246.4%)
 
     # Tazobactam PK (Supplementary Table S3, _taz suffix)
@@ -138,7 +138,7 @@ Olivares_2025_piperacillin_tazobactam_microbiota <- function() {
     lk21_taz <- log(1.53); label("Tazobactam peripheral-to-central transfer rate (1/h)")  # Table S3 k21_TZB = 1.53 (8.4%)
     lkct_taz <- log(0.0043); label("Tazobactam central-to-intestinal-tract elimination rate (1/h)")  # Table S3 kct_TZB = 0.0043 (44.1%)
     lktr_intestine_tazobactam <- log(0.43); label("Tazobactam inter-transit rate between intestinal compartments (1/h)")  # Table S3 kt_TZB = 0.43 (26.2%)
-    lkf_taz <- log(0.41); label("Tazobactam elimination rate from the lower intestinal tract (1/h)")  # Table S3 kf_TZB = 0.41 (46.7%)
+    lkfeces_taz <- log(0.41); label("Tazobactam elimination rate from the lower intestinal tract (1/h)")  # Table S3 kf_TZB = 0.41 (46.7%)
     lk_adsorption_charcoal_tazobactam <- log(0.00032); label("Tazobactam adsorption rate onto charcoal (1/(mg*h))")  # Table S3 kad_TZB = 0.00032 (81.9%)
 
     # DAV132 activated-charcoal sub-model, fixed from Khoudour et al.
@@ -158,14 +158,14 @@ Olivares_2025_piperacillin_tazobactam_microbiota <- function() {
     etalk21 ~ 0.3136  # Table S3 SD(k21_PIP) = 0.56 (17.1%)
     etalk_central_transit1 ~ 3.3124  # Table S3 SD(kct_PIP) = 1.82 (62.7%)
     etalktr_intestine ~ 1.1664  # Table S3 SD(kt_PIP) = 1.08 (22%)
-    etalkf ~ 3.3489  # Table S3 SD(kf_PIP) = 1.83 (54.8%)
+    etalkfeces ~ 3.3489  # Table S3 SD(kf_PIP) = 1.83 (54.8%)
     etalk_adsorption_charcoal ~ 76.5625  # Table S3 SD(kad_PIP) = 8.75 (25.4%)
     etalkel_tazobactam ~ 0.0576  # Table S3 SD(ke_TZB) = 0.24 (13%)
     etalk12_taz ~ 0.1444  # Table S3 SD(k12_TZB) = 0.38 (23.1%)
     etalk21_taz ~ 0.16  # Table S3 SD(k21_TZB) = 0.40 (19.7%)
     etalkct_taz ~ 1.4161  # Table S3 SD(kct_TZB) = 1.19 (37.4%)
     etalktr_intestine_tazobactam ~ 1.8225  # Table S3 SD(kt_TZB) = 1.35 (15.7%)
-    etalkf_taz ~ 2.1609  # Table S3 SD(kf_TZB) = 1.47 (31.3%)
+    etalkfeces_taz ~ 2.1609  # Table S3 SD(kf_TZB) = 1.47 (31.3%)
     etalk_adsorption_charcoal_tazobactam ~ 7.8961  # Table S3 SD(kad_TZB) = 2.81 (29%)
     etalrbase ~ 0.0121  # Table S4 SD(SI0) = 0.11 (8.4%)
     etalkout ~ 0.1521  # Table S4 SD(kout_S) = 0.39 (27.9%)
@@ -190,7 +190,7 @@ Olivares_2025_piperacillin_tazobactam_microbiota <- function() {
     k21 <- exp(lk21 + etalk21)
     k_central_transit1 <- exp(lk_central_transit1 + etalk_central_transit1)
     ktr_intestine <- exp(lktr_intestine + etalktr_intestine)
-    kf <- exp(lkf + etalkf)
+    kfeces <- exp(lkfeces + etalkfeces)
     k_adsorption_charcoal <- exp(lk_adsorption_charcoal + etalk_adsorption_charcoal)
 
     # Tazobactam individual parameters (no IIV on vc_taz)
@@ -200,7 +200,7 @@ Olivares_2025_piperacillin_tazobactam_microbiota <- function() {
     k21_taz <- exp(lk21_taz + etalk21_taz)
     kct_taz <- exp(lkct_taz + etalkct_taz)
     ktr_intestine_tazobactam <- exp(lktr_intestine_tazobactam + etalktr_intestine_tazobactam)
-    kf_taz <- exp(lkf_taz + etalkf_taz)
+    kfeces_taz <- exp(lkfeces_taz + etalkfeces_taz)
     k_adsorption_charcoal_tazobactam <- exp(lk_adsorption_charcoal_tazobactam + etalk_adsorption_charcoal_tazobactam)
 
     # Shared / PD parameters
@@ -218,7 +218,7 @@ Olivares_2025_piperacillin_tazobactam_microbiota <- function() {
     d/dt(transit2) <- ktr_intestine * transit1 - ktr_intestine * transit2
     d/dt(transit3) <- ktr_intestine * transit2 - ktr_intestine * transit3
     d/dt(transit4) <- ktr_intestine * transit3 - ktr_intestine * transit4
-    d/dt(feces) <- ktr_intestine * transit4 - kf * feces - k_adsorption_charcoal * charcoal * feces
+    d/dt(feces) <- ktr_intestine * transit4 - kfeces * feces - k_adsorption_charcoal * charcoal * feces
 
     # Tazobactam disposition and intestinal transit to feces (4 transit)
     d/dt(central_taz) <- k21_taz * peripheral1_taz - (kel_tazobactam + k12_taz + kct_taz) * central_taz
@@ -227,7 +227,7 @@ Olivares_2025_piperacillin_tazobactam_microbiota <- function() {
     d/dt(transit2_taz) <- ktr_intestine_tazobactam * transit1_taz - ktr_intestine_tazobactam * transit2_taz
     d/dt(transit3_taz) <- ktr_intestine_tazobactam * transit2_taz - ktr_intestine_tazobactam * transit3_taz
     d/dt(transit4_taz) <- ktr_intestine_tazobactam * transit3_taz - ktr_intestine_tazobactam * transit4_taz
-    d/dt(feces_taz) <- ktr_intestine_tazobactam * transit4_taz - kf_taz * feces_taz - k_adsorption_charcoal_tazobactam * charcoal * feces_taz
+    d/dt(feces_taz) <- ktr_intestine_tazobactam * transit4_taz - kfeces_taz * feces_taz - k_adsorption_charcoal_tazobactam * charcoal * feces_taz
 
     # DAV132 activated-charcoal delivery and elimination (inert unless dosed)
     d/dt(dav_transit1) <- -kt_dav * dav_transit1

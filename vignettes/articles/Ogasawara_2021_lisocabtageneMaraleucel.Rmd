@@ -47,7 +47,7 @@ Every parameter value in `ini()` and every structural and covariate equation in 
 | `ltgrowth` (`Tgro`) | `log(6.02)` day (RSE 5.6%, 95% CI 5.27-6.53) | Table 2 |
 | `lcmax` (`Cmax`) | `log(23600)` copies/ug (RSE 10.4%, 95% CI 18,900-29,900) | Table 2 |
 | `ltdoubling` (`Tdbl`) | `log(0.755)` day (RSE 5.3%, 95% CI 0.667-0.821) | Table 2 |
-| `lfb` (`Fbeta`) | `log(0.00659)` fraction (RSE 12.1%, 95% CI 0.00529-0.00820) | Table 2 |
+| `lf_peak_persistent` (`Fbeta`) | `log(0.00659)` fraction (RSE 12.1%, 95% CI 0.00529-0.00820) | Table 2 |
 | `lthalf_alpha` (`HLalpha`) | `log(5.00)` day (RSE 9.1%, 95% CI 4.15-5.90) | Table 2 |
 | `lthalf_beta` (`HLbeta`) | `log(352)` day (RSE 23.0%, 95% CI 241-647) | Table 2 |
 | `cov_age_cmax` (`Cmax~Age`) | `-0.0330` 1/year (RSE 14.4%, ref 63 years) | Table 2, Eq. 2 |
@@ -136,7 +136,7 @@ mod_typical <- mod |> rxode2::zeroRe()
 
 # Independent closed-form implementation of Eqs. 4-6
 closed_form_liso <- function(t, tlag = 3.27, tgro = 6.02, cmax = 23600,
-                             tdbl = 0.755, fb = 0.00659, hla = 5.00, hlb = 352) {
+                             tdbl = 0.755, f_peak_persistent = 0.00659, hla = 5.00, hlb = 352) {
   tmax <- tlag + tgro
   c0 <- cmax / (2^(tgro / tdbl))
   ifelse(
@@ -145,7 +145,7 @@ closed_form_liso <- function(t, tlag = 3.27, tgro = 6.02, cmax = 23600,
     ifelse(
       t < tmax,
       c0 * 2^((t - tlag) / tdbl),
-      cmax * ((1 - fb) * 2^(-(t - tmax) / hla) + fb * 2^(-(t - tmax) / hlb))
+      cmax * ((1 - f_peak_persistent) * 2^(-(t - tmax) / hla) + f_peak_persistent * 2^(-(t - tmax) / hlb))
     )
   )
 }
@@ -491,5 +491,5 @@ ggplot(forest_df, aes(x = q50, y = level)) +
 * **SPD units (`TUMSZ`).** Table 1 and Table 2 report baseline SPD in `cm^2` (median 22.5 cm^2, range 0.8-419 cm^2). The model converts SPD to the canonical `TUMSZ` unit `mm^2` (median 2,250 mm^2, range 80-41,900 mm^2). Because SPD enters as `log(TUMSZ) - log(2250) = log(TUMSZ / 2250)`, the covariate effect is invariant to this unit conversion.
 * **Linear age domain.** Because `AGE` enters `Cmax` linearly as `1 - 0.0330 * (AGE - 63)`, the formula is strictly positive across the entire TRANSCEND study range (18-86 years) but becomes non-positive above 93.3 years; simulations should stay within the studied adult age range.
 * **Virtual cohort sampling.** The paper's Figure 4 simulations conditioned on the 261 observed TRANSCEND covariate vectors (preserving empirical correlations among LDH, SPD, age, and CRS/NE management). The virtual cohort here samples covariates independently from the exact Figure 4 quartile bins, which explains minor differences in the simulated covariate-stratified medians (for example, the slight correlation between SPD and Cmax in the original dataset that is absent under independent sampling).
-* **Canonical naming.** The maintainers ratified the composite covariate `CONMED_TOCILIZUMAB_OR_STEROID` (covering the single combined `Toci|CS` effect that cannot be decomposed into separate tocilizumab and corticosteroid terms) and the piecewise cellular-kinetic parameters `ltgrowth`, `lcmax`, `ltdoubling`, `lfb`, `lthalf_alpha`, and `lthalf_beta` (reusing existing `ltlag` and registering `lcmax`/`lfb` alongside `Stein_2019_Tisagenlecleucel`).
+* **Canonical naming.** The maintainers ratified the composite covariate `CONMED_TOCILIZUMAB_OR_STEROID` (covering the single combined `Toci|CS` effect that cannot be decomposed into separate tocilizumab and corticosteroid terms) and the piecewise cellular-kinetic parameters `ltgrowth`, `lcmax`, `ltdoubling`, `lf_peak_persistent`, `lthalf_alpha`, and `lthalf_beta` (reusing existing `ltlag` and registering `lcmax`/`lf_peak_persistent` alongside `Stein_2019_Tisagenlecleucel`).
 * **Nominal PKNCA dose record.** Administered liso-cel dose (43.9-156 x 10^6 CAR+ T cells) was screened and not retained in the final model, so `model()` takes no dose input. The PKNCA chunk supplies a nominal dose of `100` (`10^6 CAR+ T cells`) at `time = 0` solely to anchor the `[0, 28]`-day NCA interval.

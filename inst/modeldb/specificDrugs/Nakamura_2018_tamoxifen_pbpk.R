@@ -433,7 +433,7 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     # -- Tamoxifen (Supplementary Table S2a, row ID 1).
     lv_central <- log(0.410)
     label("Tamoxifen central (blood + rapid tissue) volume (L/kg)") # Suppl Table S2a ID 1: Vcentral 0.410
-    lsfkp <- log(5.92)
+    lsf_kp <- log(5.92)
     label("Tamoxifen Kp scaling factor SFKp (unitless)") # Suppl Table S2a ID 1: SFKp 5.92
     lka <- log(3.70)
     label("Tamoxifen lumen-to-enterocyte absorption rate constant (1/h)") # Suppl Table S2a ID 1: ka 3.70
@@ -465,7 +465,7 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     #    deemed negligible from a human mass-balance study).
     lv_central_ndmtam <- log(0.129)
     label("NDMT central (blood + rapid tissue) volume (L/kg)") # Suppl Table S2b ID 1: Vcentral 0.129
-    lsfkp_ndmtam <- log(1.01)
+    lsf_kp_ndmtam <- log(1.01)
     label("NDMT Kp scaling factor SFKp (unitless)") # Suppl Table S2b ID 1: SFKp 1.01
     lka_ndmtam <- log(1.50)
     label("NDMT lumen-to-enterocyte absorption rate constant (1/h)") # Suppl Table S2b ID 1: ka 1.50
@@ -487,7 +487,7 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     # -- 4-OHT (Supplementary Table S2c, row ID 1).
     lv_central_ohtam <- log(0.0876)
     label("4-OHT central (blood + rapid tissue) volume (L/kg)") # Suppl Table S2c ID 1: Vcentral 0.0876
-    lsfkp_ohtam <- log(1.01)
+    lsf_kp_ohtam <- log(1.01)
     label("4-OHT Kp scaling factor SFKp (unitless)") # Suppl Table S2c ID 1: SFKp 1.01
     lka_ohtam <- log(0.651)
     label("4-OHT lumen-to-enterocyte absorption rate constant (1/h)") # Suppl Table S2c ID 1: ka 0.651
@@ -521,7 +521,7 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     #    '(0)'). kdeg is the luminal deconjugation rate 4-OHT-G -> 4-OHT.
     lv_central_ohtamg <- log(0.0812)
     label("4-OHT-G central (blood + rapid tissue) volume (L/kg)") # Suppl Table S2d ID 1: Vcentral 0.0812
-    lsfkp_ohtamg <- log(1.45)
+    lsf_kp_ohtamg <- log(1.45)
     label("4-OHT-G Kp scaling factor SFKp (unitless)") # Suppl Table S2d ID 1: SFKp 1.45
     lka_ohtamg <- log(3.28)
     label("4-OHT-G lumen-to-enterocyte absorption rate constant (1/h)") # Suppl Table S2d ID 1: ka 3.28
@@ -540,7 +540,7 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     #    compound with active intestinal efflux (P-glycoprotein), PSact,ent.
     lv_central_endox <- log(0.0779)
     label("Endoxifen central (blood + rapid tissue) volume (L/kg)") # Suppl Table S2e ID 1: Vcentral 0.0779
-    lsfkp_endox <- log(1.04)
+    lsf_kp_endox <- log(1.04)
     label("Endoxifen Kp scaling factor SFKp (unitless)") # Suppl Table S2e ID 1: SFKp 1.04
     lka_endox <- log(0.427)
     label("Endoxifen lumen-to-enterocyte absorption rate constant (1/h)") # Suppl Table S2e ID 1: ka 0.427
@@ -778,53 +778,53 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     #    "Optional equation"); the effective partition coefficients fold in
     #    the per-compound SFKp (every Kp appears as Kp * SFKp in the ODEs).
     # ===============================================================
-    sfkp <- exp(lsfkp)
+    sf_kp <- exp(lsf_kp)
     fb <- fu_plasma / bpr
-    kpl <- exp(lpc_liver) * sfkp
-    kpm <- exp(lpc_muscle) * sfkp
-    kps <- exp(lpc_skin) * sfkp
-    kpa <- exp(lpc_adipose) * sfkp
-    kpg <- exp(lpc_gut) * sfkp
+    kpl <- exp(lpc_liver) * sf_kp
+    kpm <- exp(lpc_muscle) * sf_kp
+    kps <- exp(lpc_skin) * sf_kp
+    kpa <- exp(lpc_adipose) * sf_kp
+    kpg <- exp(lpc_gut) * sf_kp
     fliver <- fb / kpl
     v_central <- exp(lv_central) * WT * exp(etalv_central)
 
-    sfkp_ndmtam <- exp(lsfkp_ndmtam)
+    sf_kp_ndmtam <- exp(lsf_kp_ndmtam)
     fb_ndmtam <- fp_ndmtam / bpr_ndmtam
-    kpl_ndmtam <- exp(lpc_liver_ndmtam) * sfkp_ndmtam
-    kpm_ndmtam <- exp(lpc_muscle_ndmtam) * sfkp_ndmtam
-    kps_ndmtam <- exp(lpc_skin_ndmtam) * sfkp_ndmtam
-    kpa_ndmtam <- exp(lpc_adipose_ndmtam) * sfkp_ndmtam
-    kpg_ndmtam <- exp(lpc_gut_ndmtam) * sfkp_ndmtam
+    kpl_ndmtam <- exp(lpc_liver_ndmtam) * sf_kp_ndmtam
+    kpm_ndmtam <- exp(lpc_muscle_ndmtam) * sf_kp_ndmtam
+    kps_ndmtam <- exp(lpc_skin_ndmtam) * sf_kp_ndmtam
+    kpa_ndmtam <- exp(lpc_adipose_ndmtam) * sf_kp_ndmtam
+    kpg_ndmtam <- exp(lpc_gut_ndmtam) * sf_kp_ndmtam
     fliver_ndmtam <- fb_ndmtam / kpl_ndmtam
     v_central_ndmtam <- exp(lv_central_ndmtam) * WT * exp(etalv_central)
 
-    sfkp_ohtam <- exp(lsfkp_ohtam)
+    sf_kp_ohtam <- exp(lsf_kp_ohtam)
     fb_ohtam <- fp_ohtam / bpr_ohtam
-    kpl_ohtam <- exp(lpc_liver_ohtam) * sfkp_ohtam
-    kpm_ohtam <- exp(lpc_muscle_ohtam) * sfkp_ohtam
-    kps_ohtam <- exp(lpc_skin_ohtam) * sfkp_ohtam
-    kpa_ohtam <- exp(lpc_adipose_ohtam) * sfkp_ohtam
-    kpg_ohtam <- exp(lpc_gut_ohtam) * sfkp_ohtam
+    kpl_ohtam <- exp(lpc_liver_ohtam) * sf_kp_ohtam
+    kpm_ohtam <- exp(lpc_muscle_ohtam) * sf_kp_ohtam
+    kps_ohtam <- exp(lpc_skin_ohtam) * sf_kp_ohtam
+    kpa_ohtam <- exp(lpc_adipose_ohtam) * sf_kp_ohtam
+    kpg_ohtam <- exp(lpc_gut_ohtam) * sf_kp_ohtam
     fliver_ohtam <- fb_ohtam / kpl_ohtam
     v_central_ohtam <- exp(lv_central_ohtam) * WT * exp(etalv_central)
 
-    sfkp_ohtamg <- exp(lsfkp_ohtamg)
+    sf_kp_ohtamg <- exp(lsf_kp_ohtamg)
     fb_ohtamg <- fp_ohtamg / bpr_ohtamg
-    kpl_ohtamg <- exp(lpc_liver_ohtamg) * sfkp_ohtamg
-    kpm_ohtamg <- exp(lpc_muscle_ohtamg) * sfkp_ohtamg
-    kps_ohtamg <- exp(lpc_skin_ohtamg) * sfkp_ohtamg
-    kpa_ohtamg <- exp(lpc_adipose_ohtamg) * sfkp_ohtamg
-    kpg_ohtamg <- exp(lpc_gut_ohtamg) * sfkp_ohtamg
+    kpl_ohtamg <- exp(lpc_liver_ohtamg) * sf_kp_ohtamg
+    kpm_ohtamg <- exp(lpc_muscle_ohtamg) * sf_kp_ohtamg
+    kps_ohtamg <- exp(lpc_skin_ohtamg) * sf_kp_ohtamg
+    kpa_ohtamg <- exp(lpc_adipose_ohtamg) * sf_kp_ohtamg
+    kpg_ohtamg <- exp(lpc_gut_ohtamg) * sf_kp_ohtamg
     fliver_ohtamg <- fb_ohtamg / kpl_ohtamg
     v_central_ohtamg <- exp(lv_central_ohtamg) * WT * exp(etalv_central)
 
-    sfkp_endox <- exp(lsfkp_endox)
+    sf_kp_endox <- exp(lsf_kp_endox)
     fb_endox <- fp_endox / bpr_endox
-    kpl_endox <- exp(lpc_liver_endox) * sfkp_endox
-    kpm_endox <- exp(lpc_muscle_endox) * sfkp_endox
-    kps_endox <- exp(lpc_skin_endox) * sfkp_endox
-    kpa_endox <- exp(lpc_adipose_endox) * sfkp_endox
-    kpg_endox <- exp(lpc_gut_endox) * sfkp_endox
+    kpl_endox <- exp(lpc_liver_endox) * sf_kp_endox
+    kpm_endox <- exp(lpc_muscle_endox) * sf_kp_endox
+    kps_endox <- exp(lpc_skin_endox) * sf_kp_endox
+    kpa_endox <- exp(lpc_adipose_endox) * sf_kp_endox
+    kpg_endox <- exp(lpc_gut_endox) * sf_kp_endox
     fliver_endox <- fb_endox / kpl_endox
     v_central_endox <- exp(lv_central_endox) * WT * exp(etalv_central)
 

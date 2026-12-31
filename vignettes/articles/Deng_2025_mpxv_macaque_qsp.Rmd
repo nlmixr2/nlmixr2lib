@@ -102,7 +102,7 @@ Deng et al. (2025) below and in inline comments inside each `inst/modeldb/therap
 | `ratio_t50_tdelay_adapt` (`mu`) | `fixed(1.7)` unitless | Table 1 `mu = 1.7`; S1 Text `c_t`: `exp(-(t - 1.7 * tau_1))` |
 | `lkinfect` (`kinfect`) | IV `log(5.12e-6)`, ID `log(5.75e-7)`, IR `log(8.82e-8)` | Table 2 rows `T409F`, `T464M`, `T465M` |
 | `lkdeath_infected` (`kdeath_infected`) | IV `log(0.41)`, ID `log(0.32)`, IR `log(0.21)` 1/day | Table 2 rows `T409F`, `T464M`, `T465M` |
-| `lp` (`p`) | IV `log(1280)`, ID `log(934)`, IR `log(1085)` | Table 2 rows `T409F`, `T464M`, `T465M` |
+| `lprod_virus` (`prod_virus`) | IV `log(1280)`, ID `log(934)`, IR `log(1085)` | Table 2 rows `T409F`, `T464M`, `T465M` |
 | `lslope_inhibition_ifn` (`slope_inhibition_ifn`) | IV `log(0.96)`, ID `log(0.04)`, IR `log(0.04)` | Table 2 rows `T409F`, `T464M`, `T465M` |
 | `ltdelay_adapt` (`tdelay_adapt`) | IV `log(10)`, ID `log(9)`, IR `log(7)` day | Table 2 rows `T409F`, `T464M`, `T465M` |
 | `lc_max` (`c*`) | IV `log(467)`, ID `log(290)`, IR `log(323)` 1/day | Table 2 rows `T409F`, `T464M`, `T465M` |
@@ -126,7 +126,7 @@ are marked in the `Packaged` column.
 
 ```{r table2-data}
 table2 <- tibble::tribble(
-  ~cohort,         ~route, ~dose_tcid50, ~macaque, ~kinfect,    ~kdeath_infected, ~p,   ~slope_inhibition_ifn, ~tdelay_adapt, ~c_max, ~packaged,
+  ~cohort,         ~route, ~dose_tcid50, ~macaque, ~kinfect,    ~kdeath_infected, ~prod_virus,   ~slope_inhibition_ifn, ~tdelay_adapt, ~c_max, ~packaged,
   "10^6 TCID50 IV", "IV",   1e6,          "T409F",  5.12e-6,  0.41,   1280, 0.96,   10,   467,    "Deng_2025_mpxv_iv_macaque_qsp",
   "10^6 TCID50 IV", "IV",   1e6,          "T411F",  6.14e-7,  0.32,   1076, 0.07,    9,   466,    "",
   "10^6 TCID50 IV", "IV",   1e6,          "T433F",  11.01e-7, 0.33,    858, 0.08,   10,   490,    "",
@@ -149,13 +149,13 @@ table2 <- tibble::tribble(
 
 table2 |>
   dplyr::mutate(beta_fmt = sprintf("%.2e", kinfect)) |>
-  dplyr::select(cohort, macaque, beta_fmt, kdeath_infected, p, slope_inhibition_ifn, tdelay_adapt, c_max, packaged) |>
+  dplyr::select(cohort, macaque, beta_fmt, kdeath_infected, prod_virus, slope_inhibition_ifn, tdelay_adapt, c_max, packaged) |>
   dplyr::rename(
     "Cohort"            = cohort,
     "Macaque"           = macaque,
     "beta (mL/copy/d)"  = beta_fmt,
     "delta (1/d)"       = kdeath_infected,
-    "p (copy/cell/d)"   = p,
+    "p (copy/cell/d)"   = prod_virus,
     "gamma (mL/cell)"   = slope_inhibition_ifn,
     "tau (d)"           = tdelay_adapt,
     "c* (1/d)"          = c_max,
@@ -187,7 +187,7 @@ and `day` for time.
 
 Two printed-unit simplifications in Deng 2025 Tables 1 and 2 are noted:
 
-1. `kinfect` is printed as `ml*day^-1` rather than `mL/(copies*day)`, and `p` is
+1. `kinfect` is printed as `ml*day^-1` rather than `mL/(copies*day)`, and `prod_virus` is
    printed as `day^-1` rather than `copies/(cell*day)`; `slope_inhibition_ifn` is printed
    without units rather than `mL/cell`. The numerical values are unchanged and
    internally consistent under the exact units above.
@@ -215,12 +215,12 @@ make_ev <- function(times) {
 
 # Helper to override a subset of theta values while keeping all others intact.
 with_params <- function(ui, overrides = numeric()) {
-  p <- ui$theta
+  prod_virus <- ui$theta
   if (length(overrides) > 0L) {
-    stopifnot(all(names(overrides) %in% names(p)))
-    p[names(overrides)] <- overrides
+    stopifnot(all(names(overrides) %in% names(prod_virus)))
+    prod_virus[names(overrides)] <- overrides
   }
-  p
+  prod_virus
 }
 
 # 1. Symbolic and numerical mass-balance / flux check at uninfected steady state:
@@ -306,7 +306,7 @@ solve_macaque <- function(row_df, times = seq(0, 50, by = 0.2), extra = numeric(
   ov <- c(
     lkinfect  = log(row_df$kinfect),
     lkdeath_infected = log(row_df$kdeath_infected),
-    lp     = log(row_df$p),
+    lprod_virus     = log(row_df$prod_virus),
     lslope_inhibition_ifn = log(row_df$slope_inhibition_ifn),
     ltdelay_adapt   = log(row_df$tdelay_adapt),
     lc_max = log(row_df$c_max),
@@ -382,7 +382,7 @@ ggplot(sim_s3, aes(time, log10_viral_load)) +
 Note on Table 2 cohort means versus representative macaques: for the 10^6 TCID50
 ID group, macaque `T445F` has a ~700-fold higher infection rate `beta = 4.88e-4`
 paired with an ~8-fold lower production rate `p = 122` relative to `T444F` and
-`T464M`. Taking the arithmetic mean of `kinfect` (`1.63e-4`) and `p` (`692`)
+`T464M`. Taking the arithmetic mean of `kinfect` (`1.63e-4`) and `prod_virus` (`692`)
 independently destroys that parameter trade-off and predicts an unrepresentative
 viral peak of 6.37 log10 copies/mL (more than 1.3 log10 above every observed ID
 animal) that fails to clear below 10^3 copies/mL by day 50. Packaging the
@@ -697,7 +697,7 @@ ggplot(sim_fig78, aes(t1, peak_log10V, colour = immunity, linetype = immunity)) 
   (Figures 5-8). Packaging those three representative parameter sets avoids
   the nonlinear arithmetic-mean distortion in the ID cohort (where `T445F`
   pulls the arithmetic mean of `kinfect` up by two orders of magnitude without
-  compensating `p`). All 18 individual macaque parameter sets from Table 2
+  compensating `prod_virus`). All 18 individual macaque parameter sets from Table 2
   are tabulated and simulated in this article.
 - **Unified Eq. 6 and Eq. 7 encoding.** Each model file carries the fifth state
   `virus_ni` and the Heaviside-gated tecovirimat parameters `efficacy_tecovirimat`
@@ -711,7 +711,7 @@ ggplot(sim_fig78, aes(t1, peak_log10V, colour = immunity, linetype = immunity)) 
   a PK compartment, and adaptive immunity `c(t)` is held unaffected by
   treatment-induced viral suppression.
 - **Printed unit and table typographical notes.** Tables 1 and 2 of Deng 2025
-  print `ml*day^-1` for `kinfect`, `day^-1` for `p`, and omit units for `slope_inhibition_ifn`;
+  print `ml*day^-1` for `kinfect`, `day^-1` for `prod_virus`, and omit units for `slope_inhibition_ifn`;
   the model labels and dimensional analysis above give the dimensionally exact
   units (`mL/copies/day`, `copies/cell/day`, `mL/cell`) while retaining the
   printed numerical values identically. In Table 2 row `T433F`, the 95% CI for

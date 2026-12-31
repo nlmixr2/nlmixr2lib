@@ -26,5 +26,17 @@ former_names:
   now: dlogit_grade_ge3
   models: 3
   step: grandfathered-list
+- name: logite0
+  now: logit_grade_ge1
+  models: 1
+  step: short-stems
+- name: logitstep1
+  now: dlogit_grade_ge2
+  models: 1
+  step: short-stems
+- name: logitstep2
+  now: dlogit_grade_ge3
+  models: 1
+  step: short-stems
 gloss: 'baseline cumulative logits of a proportional-odds graded score, as a first logit and increments'
 section: Parameters shared within one model lineage

@@ -109,7 +109,7 @@ SchaedeliStark_2024_balovaptan <- function() {
     label("Gut-extraction turnover pool loss rate constant (1/h)")
     # Table 2: S = 22.0 (95% CI 13.8-30.5), the factor by which the amount in
     # the absorption compartment stimulates Kout. Units 1/mg (depot is in mg).
-    lsmod <- log(22.0)
+    lslope_stimulation_kout <- log(22.0)
     label("Scaling factor for the depot-amount stimulation of the turnover loss rate (1/mg)")
     # Table 2: WT on V0 = 1.00 (Fixed) -- "Scaling of Vc/F was directly
     # proportional to total body weight and fixed as such".
@@ -204,7 +204,7 @@ SchaedeliStark_2024_balovaptan <- function() {
     kgutex <- exp(lkgutex)
     kout <- exp(lkout)
     kin <- kout
-    smod <- exp(lsmod)
+    slope_stimulation_kout <- exp(lslope_stimulation_kout)
 
     moderator1(0) <- 1
 
@@ -216,7 +216,7 @@ SchaedeliStark_2024_balovaptan <- function() {
     d/dt(transit5) <- ktr * transit4 - ktr * transit5
     d/dt(transit6) <- ktr * transit5 - ktr * transit6
     d/dt(central) <- ktr * transit6 - ke * central
-    d/dt(moderator1) <- kin - kout * moderator1 * (1 + smod * depot)
+    d/dt(moderator1) <- kin - kout * moderator1 * (1 + slope_stimulation_kout * depot)
 
     # `central` is in mg and `vc` in L, so central/vc is mg/L = ug/mL; the
     # factor 1000 converts to the ng/mL used throughout the paper.

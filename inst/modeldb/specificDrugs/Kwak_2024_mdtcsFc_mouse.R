@@ -26,11 +26,7 @@ Kwak_2024_mdtcsFc_mouse <- function() {
   # endosome by recycling without returning its FcRn to the free pool, so free
   # FcRn is not total minus bound.
   paper_specific_compartments <- c("fcrn")
-  paper_specific_parameters <- c(
-    "lc_fcrn_t",
-    "lk_recycling_fcrn",
-    "lkup"
-  )
+  paper_specific_parameters <- c("lc_fcrn_t", "lk_recycling_fcrn", "f_recycling_vascular")
 
   compartmentData <- list(
     central = list(analyte = "MDTCS-Fc", units = "nmol", specimen = "plasma", verified = TRUE),
@@ -80,7 +76,7 @@ Kwak_2024_mdtcsFc_mouse <- function() {
     lkup <- log(0.5296); label("Uptake rate constant into the endosome from plasma and ISF kup,MDTCS-Fc (1/h)") # Table 3 MDTCS-Fc kup rank 1 = 0.5296 1/h
     lk_central_isf <- log(1.191); label("Plasma-to-ISF transfer rate constant kpi,MDTCS-Fc (1/h)") # Table 3 MDTCS-Fc kpi rank 1 = 1.191 1/h
     lkon_fcrn <- log(6.729e-5); label("MDTCS-Fc-FcRn association rate constant kon in vivo (1/nM/h)") # Table 3 MDTCS-Fc kon rank 1 = 6.729e-5 1/nM/h
-    fr_recycle <- 0.8497; label("Fraction of complex recycling returned to plasma FR,complex (fraction)") # Table 3 MDTCS-Fc FRcomplex rank 1 = 0.8497
+    f_recycling_vascular <- 0.8497; label("Fraction of complex recycling returned to plasma FR,complex (fraction)") # Table 3 MDTCS-Fc FRcomplex rank 1 = 0.8497
 
     # The fit minimised the sum of squared log10 residuals of mean concentrations;
     # no residual variance is reported.
@@ -108,13 +104,13 @@ Kwak_2024_mdtcsFc_mouse <- function() {
     # Supplementary Method [MDTCS-Fc] equations, written in amounts (C x V2 for
     # the endosomal species); kon x V2 x C2 x FcRn_free = kon x endosome x fcrn / V2.
     binding <- kon_fcrn * endosome * fcrn / vendosome
-    d/dt(central) <- fr_recycle * k_recycling_fcrn * complex_fcrn + q_lymph * lymph / v_lymph -
+    d/dt(central) <- f_recycling_vascular * k_recycling_fcrn * complex_fcrn + q_lymph * lymph / v_lymph -
       (kup + k_central_isf) * central
-    d/dt(complex_fcrn) <- binding - fr_recycle * k_recycling_fcrn * complex_fcrn -
-      (1 - fr_recycle) * k_recycling_fcrn * complex_fcrn - koff_fcrn * complex_fcrn
+    d/dt(complex_fcrn) <- binding - f_recycling_vascular * k_recycling_fcrn * complex_fcrn -
+      (1 - f_recycling_vascular) * k_recycling_fcrn * complex_fcrn - koff_fcrn * complex_fcrn
     d/dt(endosome) <- kup * central + kup * isf + koff_fcrn * complex_fcrn - binding -
       kdeg * endosome
-    d/dt(isf) <- (1 - fr_recycle) * k_recycling_fcrn * complex_fcrn + k_central_isf * central -
+    d/dt(isf) <- (1 - f_recycling_vascular) * k_recycling_fcrn * complex_fcrn + k_central_isf * central -
       kup * isf - q_lymph * isf / visf
     d/dt(lymph) <- q_lymph * isf / visf - q_lymph * lymph / v_lymph
     d/dt(fcrn) <- koff_fcrn * complex_fcrn - binding

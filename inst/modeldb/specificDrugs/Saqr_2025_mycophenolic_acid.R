@@ -220,9 +220,9 @@ Saqr_2025_mycophenolic_acid <- function() {
     # Enterohepatic circulation
     logitfrehc <- qlogis(0.39); label("Fraction of MPAG recirculated to MPA, FrEHC, at median community abundances; logit scale (unitless)") # Table 3 'FrEHC' = 0.39; main text Eq.1-2
     lmtime1 <- log(4.35); label("Gallbladder emptying start time after each dose, MTIME(1) (h)") # Table 3 'Gallbladder emptying time (h)' = 4.35
-    dge <- fixed(0.5); label("Duration of gallbladder emptying (h)") # Suppl. File 3: MTIME(2) is 30 minutes after MTIME(1); Figure 1a
+    dur_gallbladder_emptying <- fixed(0.5); label("Duration of gallbladder emptying (h)") # Suppl. File 3: MTIME(2) is 30 minutes after MTIME(1); Figure 1a
     lkehc <- fixed(log(3.71)); label("Gallbladder-to-gut emptying rate constant KGG; 70 kg (1/h)") # Table 3 'K45 (h-1) [fixed]' = 3.71; Figure 1 legend 'KGG ... fixed at 3.71 h-1'
-    lkicv <- log(0.18); label("Gut MPAG-to-MPA central reactivation rate constant K51; 70 kg (1/h)") # Table 3 'K51 (h-1)' = 0.18
+    lk_gut_mpag_central <- log(0.18); label("Gut MPAG-to-MPA central reactivation rate constant K51; 70 kg (1/h)") # Table 3 'K51 (h-1)' = 0.18
 
     # Microbiome community effects on logit(FrEHC)
     cov_stool_community_bacteroides_uniformis_pct_frehc <- 0.19; label("Community 1 log-abundance effect on logit(FrEHC) (unitless)") # Table 3 'Bacterial community 1' = 0.19
@@ -267,7 +267,7 @@ Saqr_2025_mycophenolic_acid <- function() {
     vc_acmpag <- exp(lvc_acmpag) * wt_v
     q_acmpag <- exp(lq_acmpag) * wt_cl
     vp_acmpag <- exp(lvp_acmpag) * wt_v
-    kicv <- exp(lkicv) * wt_k
+    k_gut_mpag_central <- exp(lk_gut_mpag_central) * wt_k
     kehc <- exp(lkehc) * wt_k
     mtime1 <- exp(lmtime1 + etalmtime1)
 
@@ -294,9 +294,9 @@ Saqr_2025_mycophenolic_acid <- function() {
     # mtime1 + dge after each dose (Figure 1a inset, 'time after dose').
     # tad() is measured from the start of the most recent infusion.
     tafterdose <- tad()
-    gb_open <- (tafterdose >= mtime1) * (tafterdose < (mtime1 + dge))
+    gb_open <- (tafterdose >= mtime1) * (tafterdose < (mtime1 + dur_gallbladder_emptying))
 
-    d/dt(central) <- -kel * central + kicv * gut_mpag
+    d/dt(central) <- -kel * central + k_gut_mpag_central * gut_mpag
     d/dt(central_mpag) <- fm_mpag * kel * central - kel_mpag * central_mpag -
       kbm * central_mpag
     d/dt(central_acmpag) <- fm_acmpag * kel * central -
@@ -309,7 +309,7 @@ Saqr_2025_mycophenolic_acid <- function() {
     d/dt(gallbladder_mpag) <- 0.75 * kbm * central_mpag -
       kehc * gb_open * gallbladder_mpag
     d/dt(gut_mpag) <- 0.25 * kbm * central_mpag +
-      kehc * gb_open * gallbladder_mpag - kicv * gut_mpag
+      kehc * gb_open * gallbladder_mpag - k_gut_mpag_central * gut_mpag
 
     # Concentrations in mg/L (= ug/mL) of each analyte
     Cc <- central / vc * mw_mpa / mw_mmf

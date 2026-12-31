@@ -126,7 +126,7 @@ table collects them.
 |---|---|---|
 | `lk_depot_transit1`, `lk_transit1_central`, `lcl`, `lvc`, `lvp`, `lq` | 1.26, 1.05 /h; 36.4 L/h; 22.2, 97.3 L; 40.1 L/h | Companion (04108.x) Table 1 |
 | `lfdepot` | 0.772 (fixed) | Companion Table 1, footnote * |
-| `lkd`, `lk2`, `lkoff`, `lkdeg` | 71.9 nmol/L; 23.4, 0.612, 0.110 /h | Companion Table 1 |
+| `lkd`, `lkform_complex_high_affinity`, `lkoff`, `lkdeg` | 71.9 nmol/L; 23.4, 0.612, 0.110 /h | Companion Table 1 |
 | `lrmaxc`, `lrmaxp`, `lsf_activity_dpp4` | 5.0, 13000 nmol; 2.80 | Companion Table 1 (`R_maxP` printed "13.0 mmol"; see below) |
 | `lkout_glp_lin`, `lslope_glc_gut_glp1`, `lkdeg_glp1_dpp4`, `lrbase_glp` | 2.07 /h; 0.049 /g; 0.641; 1.68 pmol/L | Table 1, p. 380 |
 | `lfdepot_breakfast/lunch/dinner/snack` | 0.796, 0.865, 0.817, 0.342 | Table 1 (`F_B`, `F_L`, `F_D`, `F_S`) |

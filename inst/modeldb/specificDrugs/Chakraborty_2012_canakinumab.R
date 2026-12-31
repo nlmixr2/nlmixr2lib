@@ -87,7 +87,7 @@ Chakraborty_2012_canakinumab <- function() {
     lcl_ligand  <- log(14.2);   label("Free IL-1b clearance CLL; CAPS (L/day)")                                          # Chakraborty 2012 Table IV
     lksyn  <- log(9.57);   label("Endogenous IL-1b production rate RLI; CAPS (ng/day)")                             # Chakraborty 2012 Table IV
     lkd   <- log(1.07);   label("Apparent IL-1b dissociation constant KD; CAPS (nmol/L)")                          # Chakraborty 2012 Table IV
-    lqp  <- log(0.386);  label("Free-ligand permeability-surface area coefficient PSL (L/day)")                   # Chakraborty 2012 Table IV
+    lq_il1b  <- log(0.386);  label("Free-ligand permeability-surface area coefficient PSL (L/day)")                   # Chakraborty 2012 Table IV
 
     # Subcutaneous bioavailability F1 (Sp2/0 cell-line, commercial product).
     # Reported as 70.0% (back-calculated from a logit-scale estimate;
@@ -122,7 +122,7 @@ Chakraborty_2012_canakinumab <- function() {
     etalcl_ligand ~ 0.371     # Chakraborty 2012 Table IV (CLL CV 61%)
     etalksyn ~ 0.261     # Chakraborty 2012 Table IV (RLI CV 51%)
     etalkd  ~ 0.395     # Chakraborty 2012 Table IV (KD  CV 63%)
-    etalqp ~ 0.254     # Chakraborty 2012 Table IV (PSL CV 50%)
+    etalq_il1b ~ 0.254     # Chakraborty 2012 Table IV (PSL CV 50%)
 
     # ------------------------------------------------------------------
     # Residual error -- the source paper used Y = log(IPRED) + e
@@ -154,7 +154,7 @@ Chakraborty_2012_canakinumab <- function() {
     cll   <- exp(lcl_ligand + etalcl_ligand)
     ksyn   <- exp(lksyn + etalksyn)
     kd    <- exp(lkd  + etalkd)
-    qp   <- exp(lqp + etalqp)
+    q_il1b   <- exp(lq_il1b + etalq_il1b)
     cl_x  <- cl                    # Complex clearance assumed equal to free-drug clearance (Chakraborty 2012 page e7)
     fdepot <- expit(lfdepot)
 
@@ -187,8 +187,8 @@ Chakraborty_2012_canakinumab <- function() {
     d/dt(depot)             <- -ka * depot
     d/dt(central)           <-  ka * depot * (1000 / MWX) - fdC * cl / vc - xC * cl_x / vc + (peripheral1 / vp - central / vc) * q
     d/dt(peripheral1)       <-  (central / vc - peripheral1 / vp) * q
-    d/dt(central_il1b)    <- -flC * cll / vc - xC * cl_x / vc + (flP / vp - flC / vc) * qp + (xP / vp - xC / vc) * q
-    d/dt(peripheral1_il1b) <-  ksyn / (MWE * 1000) + (flC / vc - flP / vp) * qp + (xC / vc - xP / vp) * q
+    d/dt(central_il1b)    <- -flC * cll / vc - xC * cl_x / vc + (flP / vp - flC / vc) * q_il1b + (xP / vp - xC / vc) * q
+    d/dt(peripheral1_il1b) <-  ksyn / (MWE * 1000) + (flC / vc - flP / vp) * q_il1b + (xC / vc - xP / vp) * q
 
     # ------------------------------------------------------------------
     # 4. Steady-state initial conditions for endogenous IL-1b.
@@ -198,7 +198,7 @@ Chakraborty_2012_canakinumab <- function() {
     #    FLP = (VP/VC) * FLC * (1 + CLL/PSL).
     # ------------------------------------------------------------------
     central_il1b(0)    <- ksyn * vc / (MWE * 1000 * cll)
-    peripheral1_il1b(0) <- (vp / vc) * (ksyn * vc / (MWE * 1000 * cll)) * (1 + cll / qp)
+    peripheral1_il1b(0) <- (vp / vc) * (ksyn * vc / (MWE * 1000 * cll)) * (1 + cll / q_il1b)
 
     # ------------------------------------------------------------------
     # 5. Bioavailability for SC depot (Chakraborty 2012 page e9: F

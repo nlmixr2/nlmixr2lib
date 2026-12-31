@@ -79,8 +79,8 @@ Sessler_2025_bupivacaine <- function() {
     # The paper parameterizes Weibull dissolution by mean dissolution time
     # MDT = 58.1 h and shape factor B = 1.85; canonical lra = log(1/MDT) and
     # lgam1 = log(B) reproduce kd = (B/MDT) * (t/MDT)^(B - 1) identically.
-    lra <- log(1 / 58.1); label("Weibull liposome dissolution rate-scaling parameter, 1/MDT (1/h)") # Sessler 2025 Table S1: MDT = 58.1 h (RSE 4.7%, 95% CI 53-63.7); ra = 1/MDT
-    lgam1 <- log(1.85); label("Weibull liposome dissolution shape factor, B (unitless)") # Sessler 2025 Table S1: B = 1.85 (RSE 3.3%, 95% CI 1.74-1.98)
+    lrate_weibull <- log(1 / 58.1); label("Weibull liposome dissolution rate-scaling parameter, 1/MDT (1/h)") # Sessler 2025 Table S1: MDT = 58.1 h (RSE 4.7%, 95% CI 53-63.7); ra = 1/MDT
+    lshape_weibull <- log(1.85); label("Weibull liposome dissolution shape factor, B (unitless)") # Sessler 2025 Table S1: B = 1.85 (RSE 3.3%, 95% CI 1.74-1.98)
     logitfrel <- log(0.928 / (1 - 0.928)); label("Logit liposomal retention fraction, Fret (fraction)") # Sessler 2025 Table S1: Fret = 0.928 (RSE 1.8%, 95% CI 0.889-0.954; symmetric on logit scale)
 
     # Free bupivacaine absorption and two-compartment disposition (Table S1).
@@ -96,7 +96,7 @@ Sessler_2025_bupivacaine <- function() {
     # Inter-individual variability variances (Table S1).
     # Since ra = 1/MDT and etalra is independent of other etas,
     # Var(log(1/MDT)) = Var(-log(MDT)) = omega^2_MDT = 0.0609.
-    etalra ~ 0.0609 # Sessler 2025 Table S1: 'omega^2 MDT' = 0.0609 (RSE 23.7%, 95% CI 0.0326-0.0892)
+    etalrate_weibull ~ 0.0609 # Sessler 2025 Table S1: 'omega^2 MDT' = 0.0609 (RSE 23.7%, 95% CI 0.0326-0.0892)
     etalvc ~ 0.321 # Sessler 2025 Table S1: 'omega^2 Vc' = 0.321 (RSE 36.1%, 95% CI 0.0934-0.548)
     etalcl ~ 0.115 # Sessler 2025 Table S1: 'omega^2 CL' = 0.115 (RSE 33.9%, 95% CI 0.0387-0.191)
     etalogitfrel ~ 1.23 # Sessler 2025 Table S1: 'omega^2 Fret' = 1.23 (RSE 44.6%, 95% CI 0.154-2.3; logit-normal variance)
@@ -108,8 +108,8 @@ Sessler_2025_bupivacaine <- function() {
 
   model({
     # 1. Individual parameters
-    ra <- exp(lra + etalra)
-    gam1 <- exp(lgam1)
+    rate_weibull <- exp(lrate_weibull + etalrate_weibull)
+    shape_weibull <- exp(lshape_weibull)
     logitfrel_ind <- logitfrel + etalogitfrel
     frel <- expit(logitfrel_ind)
     ka <- exp(lka)
@@ -124,7 +124,7 @@ Sessler_2025_bupivacaine <- function() {
     k21 <- q / vp
     kd <- 0
     if (t > 0) {
-      kd <- gam1 * ra * (ra * t)^(gam1 - 1)
+      kd <- shape_weibull * rate_weibull * (rate_weibull * t)^(shape_weibull - 1)
     }
 
     # 3. ODE system (Eq. 1): depot = LB, depot2 = FB, depot3 = B, central = C, peripheral1 = P

@@ -124,7 +124,9 @@ Kir_2025_metoprolol_rat_pbpk <- function() {
     "k01_control",
     "k01_malnourished",
     "k02_control",
-    "k02_malnourished"
+    "k02_malnourished",
+    "f_clint_control",
+    "f_clint_malnourished"
   )
 
   ini({
@@ -190,8 +192,8 @@ Kir_2025_metoprolol_rat_pbpk <- function() {
     # unrounded estimates. Enters the liver ODE as CLint * fr (Monolix
     # writes this factor as `b`). Set to 1 to simulate the IV reference arm.
     # ------------------------------------------------------------------
-    fr_control          <- 0.336        ; label("Fraction of intrinsic clearance, oral control (unitless)")      # Table 3 fr C: 0.336 (SE 0.0611, RSE 18.2%)
-    fr_malnourished     <- 0.256        ; label("Fraction of intrinsic clearance, oral malnourished (unitless)") # Table 3 fr M: 0.256 (SE 0.0387, RSE 15.1%)
+    f_clint_control          <- 0.336        ; label("Fraction of intrinsic clearance, oral control (unitless)")      # Table 3 fr C: 0.336 (SE 0.0611, RSE 18.2%)
+    f_clint_malnourished     <- 0.256        ; label("Fraction of intrinsic clearance, oral malnourished (unitless)") # Table 3 fr M: 0.256 (SE 0.0387, RSE 15.1%)
 
     # ------------------------------------------------------------------
     # Apparent zero-order absorption rate constants (Table 3), in the units
@@ -234,7 +236,7 @@ Kir_2025_metoprolol_rat_pbpk <- function() {
     bpr    <- bpr_control + (bpr_malnourished - bpr_control) * MAL_NOURISH
     k01    <- k01_control + (k01_malnourished - k01_control) * MAL_NOURISH
     k02    <- k02_control + (k02_malnourished - k02_control) * MAL_NOURISH
-    fr     <- fr_control  + (fr_malnourished  - fr_control)  * MAL_NOURISH
+    fr     <- f_clint_control  + (f_clint_malnourished  - f_clint_control)  * MAL_NOURISH
     t_abs2 <- t_abs2_control + (t_abs2_malnourished - t_abs2_control) * MAL_NOURISH
     addSd  <- addSd_control  + (addSd_malnourished  - addSd_control)  * MAL_NOURISH
 

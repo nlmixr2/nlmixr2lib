@@ -82,7 +82,8 @@ Michelet_2025_BI754111_mpbpk <- function() {
     "st_force",
     "n_lag3_tc",
     "krec_lag3",
-    "lw0_sld"
+    "lw0_sld",
+    "f_recycled_fcrn"
   )
 
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
@@ -239,7 +240,7 @@ Michelet_2025_BI754111_mpbpk <- function() {
     kdeg_endo  <- fixed(42.9);   label("Endosomal degradation rate constant of free antibody (1/h)")                  # Table S1 row K_deg = 42.9 1/h
     v_ref_is   <- fixed(0.2);    label("Lymph / interstitial reflection coefficient (unitless)")                      # Table S1 row V_ref,is = 0.2
     fcrn_init  <- fixed(49800);  label("Initial endosomal FcRn concentration; = 49.8 uM (nM)")                        # Table S1 row FcRni = 49.8 uM
-    fr_recycle <- fixed(0.715);  label("Fraction of FcRn-bound antibody recycled to the vascular space (unitless)")   # Table S1 row FR = 0.715
+    f_recycled_fcrn <- fixed(0.715);  label("Fraction of FcRn-bound antibody recycled to the vascular space (unitless)")   # Table S1 row FR = 0.715
     kon_fcrn   <- fixed(0.792);  label("FcRn-antibody association rate constant; = 792 x 1e6 /M/h (1/(nM*h))")        # Table S1 row K_on,FcRn = 792 x 1e6 /M/h -> x1e6/1e9
     koff_fcrn  <- fixed(23.9);   label("FcRn-antibody dissociation rate constant (1/h)")                              # Table S1 row K_off,FcRn = 23.9 1/h
 
@@ -426,7 +427,7 @@ Michelet_2025_BI754111_mpbpk <- function() {
 
     d/dt(tumor_vs_zr89) <-
       plq * Cp_h - (plq - lymph) * Cvs_h - cl_vs_is * Cvs_h -
-      clup * Cvs_h + clup * fr_recycle * tumor_es_zr89_bound
+      clup * Cvs_h + clup * f_recycled_fcrn * tumor_es_zr89_bound
 
     d/dt(tumor_es_zr89_unbound) <-
       clup / v_es * (Cvs_h + Cis_h) - kon_fcrn * tumor_es_zr89_unbound * fcrn +
@@ -438,7 +439,7 @@ Michelet_2025_BI754111_mpbpk <- function() {
 
     d/dt(tumor_is_zr89) <-
       cl_vs_is * Cvs_h - (1 - v_ref_is) * lymph * Cis_h - clup * Cis_h +
-      clup * (1 - fr_recycle) * tumor_es_zr89_bound -
+      clup * (1 - f_recycled_fcrn) * tumor_es_zr89_bound -
       kon_lag3 * Cis_h * v_is * tumor_lag3_unbound + koff_lag3 * complex_tumor_zr89 * v_is
 
     d/dt(complex_tumor_zr89) <-
@@ -470,7 +471,7 @@ Michelet_2025_BI754111_mpbpk <- function() {
 
     d/dt(tumor_vs) <-
       plq * Cp - (plq - lymph) * Cvs - cl_vs_is * Cvs -
-      clup * Cvs + clup * fr_recycle * tumor_es_bound
+      clup * Cvs + clup * f_recycled_fcrn * tumor_es_bound
 
     d/dt(tumor_es_unbound) <-
       clup / v_es * (Cvs + Cis) - kon_fcrn * tumor_es_unbound * fcrn +
@@ -482,7 +483,7 @@ Michelet_2025_BI754111_mpbpk <- function() {
 
     d/dt(tumor_is) <-
       cl_vs_is * Cvs - (1 - v_ref_is) * lymph * Cis - clup * Cis +
-      clup * (1 - fr_recycle) * tumor_es_bound -
+      clup * (1 - f_recycled_fcrn) * tumor_es_bound -
       kon_lag3 * Cis * v_is * tumor_lag3_unbound + koff_lag3 * complex_tumor * v_is
 
     d/dt(complex_tumor) <-

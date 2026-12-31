@@ -157,7 +157,7 @@ table below collects them.
 | Proportional shift for all covariates except CLcr and weight (power) | n/a | Results, covariate-analysis paragraph |
 | `cov_hemodial_active_cl`, `cov_hemodial_active_cl_sbt` | log(6.24), log(8.19) | Table S4, `CL-HDEFFECT` (durlobactam / sulbactam); Results, HD paragraph |
 | `etacov_hemodial_active_cl(_sbt)` | 0.124, 0.316 | Table S4, `omega^2 CL-HDEFFECT` |
-| `lrelf`, `lrelf_sbt` | log(0.372), log(0.533) | Table S6, `PLASMA-ELF ratio`; Results, ELF paragraph |
+| `lratio_elf_plasma`, `lratio_elf_plasma_sbt` | log(0.372), log(0.533) | Table S6, `PLASMA-ELF ratio`; Results, ELF paragraph |
 | `propSd_Celf`, `propSd_Celf_sbt` | sqrt(0.0322), sqrt(0.0628) | Table S6, `sigma^2 ELF, Proportional` |
 | Infection-type counts in `population` | 35 / 17 / 38 / 56 / 16 | Table S12 column headers |
 
