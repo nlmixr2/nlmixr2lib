@@ -1,0 +1,797 @@
+---
+title: "Ritonavir-boosted atazanavir + rifampicin interaction (Kengo 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ritonavir-boosted atazanavir + rifampicin interaction (Kengo 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kengo_2024_atazanavir"))$reference`
+* Abstract page: <https://www.page-meeting.org/?abstract=11045>
+* Poster PDF: <https://www.page-meeting.org/wp-content/uploads/pdf_abstracts/11045-abstract.pdf>
+
+This entry packages the interim DERIVE trial population pharmacokinetic models
+presented at PAGE 32 (2024, Abstr 11045) for ritonavir-boosted atazanavir
+(ATV/r) co-administered with rifampicin in plasma and peripheral blood
+mononuclear cells (PBMCs). Two separate models sharing the same structural form
+were fitted in NONMEM (v7.5.1):
+
+```{r models}
+mods <- subset(nlmixr2lib::modeldb, name %in% c("Kengo_2024_atazanavir", "Kengo_2024_ritonavir"))
+knitr::kable(
+  dplyr::tibble(
+    Model = mods$name,
+    Role = c(
+      "DERIVE interim atazanavir: plasma + PBMC, ritonavir-boosted, rifampicin regimen covariates",
+      "DERIVE interim ritonavir: plasma + PBMC, rifampicin regimen covariates"
+    )
+  )
+)
+
+atv <- readModelDb("Kengo_2024_atazanavir")
+rtv <- readModelDb("Kengo_2024_ritonavir")
+```
+
+**Relationship to the published final DERIVE models (`Kengo_2025_atazanavir`,
+`Kengo_2025_atazanavir_a5231`, `Kengo_2025_ritonavir`).** This PAGE 2024
+abstract and poster report an interim fit to the DERIVE trial (848 plasma
+samples per drug) with the same compartment structure and covariate set as the
+subsequent peer-reviewed publication (`Kengo_2025_atazanavir` and
+`Kengo_2025_ritonavir`, 857 plasma samples), but with materially different
+parameter estimates: for atazanavir, disposition parameters (CL 7.55 vs
+7.57 L/h, Vc 77.3 vs 77.5 L, Q 3.51 vs 3.13 L/h, Vp 48.9 vs 42.1 L -- which
+match the values later carried fixed into `Kengo_2025_atazanavir_a5231`),
+rifampicin effects (CL 3.12- vs 3.05-fold on OD; ka -71.0% vs -67.3%), MTT
+(0.501 vs 0.499 h), and PBMC parameters (equilibration half-life 1.13 vs
+0.963 h, PPC 0.533 vs 0.653, PBMC proportional error 52.0% vs 74.9%) all differ
+from the 2025 final model; for ritonavir, plasma disposition and absorption
+estimates are identical to `Kengo_2025_ritonavir`, while PBMC parameters
+(equilibration half-life 1.50 vs 1.40 h, PPC 1.09 vs 1.68, PBMC proportional
+error 51.2% vs 51.4%, PBMC additive error 0.0015 vs 0.003 mg/L) differ.
+
+# Population
+
+The DERIVE trial (NCT04121195, EDCTP / VirTUAL consortium) was an open-label,
+single-arm, dose-escalation study at the Joint Clinical Research Centre in
+Kampala, Uganda. It enrolled 26 Ugandan adults living with HIV (without
+tuberculosis) who had been on ATV/r-based second-line antiretroviral therapy
+for at least six months.
+
+Baseline characteristics (poster Table 1 and abstract Results): 23 female and
+3 male participants (88% female), median age 44 years (range 23-61 in abstract;
+26-61 in poster Table 1), median weight 67 kg (50-75 kg), and median BMI
+26.1 kg/m2 (19.9-31.6 kg/m2). All participants received lamivudine (3TC), with
+17 (65%) on tenofovir disoproxil fumarate (TDF), 8 (31%) on zidovudine (AZT),
+and 1 (4%) on abacavir (ABC).
+
+Intensive plasma sampling occurred across four sequential visits (poster
+Figure 1):
+
+| Visit | Study days | Regimen | `CONMED_RIF` | `REGI_BID` |
+|---|---|---|---|---|
+| PK1 | Days 1-7 | ATV/r 300/100 mg once daily | 0 | 0 |
+| PK2 | Days 8-21 | + rifampicin 600 mg once daily, + dolutegravir 50 mg twice daily | 1 | 0 |
+| PK3 | Days 22-28 | ATV/r doubled to 300/100 mg twice daily | 1 | 1 |
+| PK4 | Days 29-35 | rifampicin doubled to 1200 mg once daily | 1 | 1 |
+
+Plasma samples were collected pre-dose and at 0.5, 1, 2, 4, 6, 8, and 12 h
+post-dose at PK1-PK4, plus 24 h at PK1, yielding 848 plasma samples per drug.
+Intracellular PBMC trough samples (104 per drug) were collected at 24 h at
+visit 1 and at 12 h at visits 2-4 (poster Figure 2). The same demographic
+summary is available programmatically via
+`rxode2::rxode(readModelDb("Kengo_2024_atazanavir"))$population`.
+
+# Source trace
+
+Every `ini()` value in `Kengo_2024_atazanavir.R` and `Kengo_2024_ritonavir.R`
+is traced below to Kengo 2024 poster Table 2. Variability percentages follow
+Table 2 footnote d (`%CV = sqrt(omega^2) * 100`), so the models store
+`(percentage / 100)^2`.
+
+```{r source-trace}
+knitr::kable(dplyr::tribble(
+  ~Quantity,                               ~`Kengo_2024_atazanavir`, ~`Kengo_2024_ritonavir`, ~Source,
+  "CL/F (L/h) at FFM 42 kg",               "7.55",                   "9.67",                  "Poster Table 2 (abstract rounds to 7.6 / 9.7)",
+  "Vc/F (L)",                              "77.3",                   "55.4",                  "Poster Table 2",
+  "Q/F (L/h)",                             "3.51",                   "1.56",                  "Poster Table 2",
+  "Vp/F (L)",                              "48.9",                   "70.1",                  "Poster Table 2",
+  "ka (1/h; printed '/L')",                "6 fixed",                "1.02",                  "Poster Table 2",
+  "MTT (h)",                               "0.501",                  "0.483",                 "Poster Table 2",
+  "NN transit compartments",               "10 fixed",               "12.3",                  "Poster Table 2",
+  "F (fraction)",                          "1 fixed",                "1 fixed",               "Poster Table 2",
+  "PBMC equilibration half-life (h)",      "1.13",                   "1.50",                  "Poster Table 2 (abstract: 1.1 / 1.7 h)",
+  "PBMC pseudo-partition coefficient",     "0.533",                  "1.09",                  "Poster Table 2 (abstract: 54% / 109%)",
+  "Fold-increase in CL, OD + RIF",         "3.12",                   "2.12",                  "Poster Table 2",
+  "Fold-increase in CL, BD + RIF",         "2.04",                   "same as OD + RIF",      "Poster Table 2 / Discussion",
+  "Change in F, OD + RIF",                 "-53.0%",                 "-68.8%",                "Poster Table 2",
+  "Change in F, BD + RIF",                 "0 (restored)",           "-33.3%",                "Poster Table 2 / Abstract Results",
+  "Change in ka on RIF",                   "-71.0%",                 "none",                  "Poster Table 2",
+  "BSV in CL (%CV = sqrt(omega^2)*100)",   "28.0%",                  "16.4%",                 "Poster Table 2, footnote d",
+  "BVV in CL",                             "19.3%",                  "none",                  "Poster Table 2, footnote d",
+  "BOV in ka / MTT / F",                   "101% / 60.1% / 45.8%",   "82.3% / 43.6% / 55.5%", "Poster Table 2, footnote d",
+  "BOV scaling factor, unobserved dose",   "1.7",                    "none",                  "Poster Table 2, footnote e",
+  "Proportional error, plasma",            "18.8%",                  "25.6%",                 "Poster Table 2",
+  "Additive error, plasma (mg/L)",         "0.006 fixed",            "0.001 fixed",           "Poster Table 2, footnote c (20% LLOQ)",
+  "Proportional error, PBMC",              "52.0%",                  "51.2%",                 "Poster Table 2",
+  "Additive error, PBMC (mg/L)",           "0.003 fixed",            "0.0015 fixed",          "Poster Table 2, footnote c (20% LLOQ)",
+  "Allometric exponent on CL and Q (FFM)", "0.75 fixed (assumed)",   "0.75 fixed (assumed)",  "Poster Table 2, footnote a (standard theory)",
+  "Allometric exponent on Vc and Vp (FFM)","1 fixed (assumed)",      "1 fixed (assumed)",     "Poster Table 2, footnote a (standard theory)",
+  "ODE: depot, central, peripheral1, effect", "Savic transit + 2-cmt + PBMC effect cmt", "Same", "Poster Results & Abstract Results"
+))
+```
+
+# Virtual cohort
+
+Original participant-level data are not publicly available. The virtual DERIVE
+cohort below matches the sex balance (23/26 female), weight (median 67 kg,
+50-75 kg), and BMI (median 26.1 kg/m2, 19.9-31.6 kg/m2) of poster Table 1,
+derives height as `sqrt(WT / BMI)`, and calculates fat-free mass via the
+Janmahasatian (2005) equation.
+
+```{r cohort}
+# `set.seed()` seeds R's RNG (covariate generation), not rxode2's per-thread
+# simulation RNG; downstream cohort assertions are written to hold across
+# solver thread counts.
+set.seed(202411045)
+
+n_per_arm <- 200L
+
+janmahasatian_ffm <- function(wt, ht_m, sexf) {
+  whsmax <- ifelse(sexf == 1, 37.99, 42.92)
+  whs50 <- ifelse(sexf == 1, 35.98, 30.93)
+  ht2 <- ht_m^2
+  whsmax * ht2 * wt / (whs50 * ht2 + wt)
+}
+
+rtrunc <- function(n, mean, sd, lo, hi) {
+  x <- stats::rnorm(n, mean, sd)
+  pmin(pmax(x, lo), hi)
+}
+
+subjects <- dplyr::tibble(
+  subject = seq_len(n_per_arm),
+  SEXF = stats::rbinom(n_per_arm, 1L, 23 / 26),
+  WT = rtrunc(n_per_arm, 66, 7, 50, 75),
+  BMI = rtrunc(n_per_arm, 26.1, 3.5, 19.9, 31.6)
+) |>
+  dplyr::mutate(
+    HT = sqrt(WT / BMI),
+    FFM = janmahasatian_ffm(WT, HT, SEXF)
+  )
+
+knitr::kable(
+  dplyr::tibble(
+    Characteristic = c("Female (%)", "Weight (kg)", "BMI (kg/m2)", "Derived height (m)", "Derived FFM (kg)"),
+    `Virtual cohort, median (range)` = c(
+      sprintf("%.0f", 100 * mean(subjects$SEXF)),
+      sprintf("%.1f (%.1f-%.1f)", stats::median(subjects$WT), min(subjects$WT), max(subjects$WT)),
+      sprintf("%.1f (%.1f-%.1f)", stats::median(subjects$BMI), min(subjects$BMI), max(subjects$BMI)),
+      sprintf("%.2f (%.2f-%.2f)", stats::median(subjects$HT), min(subjects$HT), max(subjects$HT)),
+      sprintf("%.1f (%.1f-%.1f)", stats::median(subjects$FFM), min(subjects$FFM), max(subjects$FFM))
+    ),
+    `Poster Table 1` = c("88", "67 (50-75)", "26.1 (19.9-31.6)", "not tabulated", "not tabulated (ref 42 kg)")
+  ),
+  caption = "Virtual cohort against Kengo 2024 poster Table 1 baseline characteristics."
+)
+
+stopifnot(abs(stats::median(subjects$FFM) - 41.5) < 3.0)
+```
+
+# Simulation
+
+Each dosing scenario is simulated to 720 h (30 days, more than 10 terminal
+half-lives for both drugs across all scenarios) and observed densely over the
+final dosing interval. Dosing events target `cmt = "depot"` and observation
+records target the ODE state `cmt = "central"` with `dvid = 1L` (both `Cc` and
+`Cpbmc` are returned as output columns). Occasions cycle modulo 8 across doses
+with `SELFADMIN = 0` (directly observed doses) and `covsInterpolation = "locf"`.
+
+```{r events}
+t_end <- 720
+n_occ <- 8L
+
+make_arm <- function(subj_df, dose, ii, rif, bid, label, id_offset, by = 0.25) {
+  n_dose <- t_end / ii
+  ids <- id_offset + subj_df$subject
+  cov <- subj_df |>
+    dplyr::mutate(id = ids) |>
+    dplyr::select(id, FFM, WT, SEXF)
+
+  dosing <- tidyr::expand_grid(id = ids, time = seq(0, ii * (n_dose - 1), by = ii)) |>
+    dplyr::mutate(amt = dose, evid = 1L, cmt = "depot", dvid = NA_integer_)
+  obs <- tidyr::expand_grid(id = ids, time = seq(ii * (n_dose - 1), t_end, by = by)) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
+
+  dplyr::bind_rows(dosing, obs) |>
+    dplyr::left_join(cov, by = "id") |>
+    dplyr::mutate(
+      CONMED_RIF = rif,
+      REGI_BID = bid,
+      SELFADMIN = 0,
+      OCC = as.integer(floor(time / ii)) %% n_occ + 1L,
+      treatment = label,
+      tau = ii,
+      last_dose_time = ii * (n_dose - 1)
+    ) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+arms <- dplyr::bind_rows(
+  make_arm(subjects, 300, 24, 0, 0, "ATV/r OD",           0L),
+  make_arm(subjects, 300, 24, 1, 0, "ATV/r OD + RIF",  1000L),
+  make_arm(subjects, 300, 12, 1, 1, "ATV/r BD + RIF",  2000L)
+)
+stopifnot(!anyDuplicated(arms[, c("id", "time", "evid")]))
+```
+
+```{r simulate}
+sim_atv <- rxode2::rxSolve(
+  atv, events = arms,
+  keep = c("treatment", "FFM", "WT", "SEXF", "tau", "last_dose_time"),
+  useLinCmt = FALSE,
+  covsInterpolation = "locf",
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+sim_rtv <- rxode2::rxSolve(
+  rtv, events = dplyr::mutate(arms, amt = ifelse(evid == 1L, 100, amt)),
+  keep = c("treatment", "FFM", "WT", "SEXF", "tau", "last_dose_time"),
+  useLinCmt = FALSE,
+  covsInterpolation = "locf",
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_atv$Cc), !anyNA(sim_atv$Cpbmc),
+  !anyNA(sim_rtv$Cc), !anyNA(sim_rtv$Cpbmc),
+  dplyr::n_distinct(sim_atv$id) == 3L * n_per_arm,
+  dplyr::n_distinct(sim_rtv$id) == 3L * n_per_arm,
+  all(sim_atv$Cc >= -1e-6 * max(sim_atv$Cc)),
+  all(sim_atv$Cpbmc >= -1e-6 * max(sim_atv$Cpbmc)),
+  all(sim_rtv$Cc >= -1e-6 * max(sim_rtv$Cc)),
+  all(sim_rtv$Cpbmc >= -1e-6 * max(sim_rtv$Cpbmc))
+)
+```
+
+Typical-value profiles use `rxode2::zeroRe()` on a single reference individual
+(`FFM = 42 kg`) per arm with a fine 0.02 h grid and tight ODE tolerances
+(`rtol = 1e-10, atol = 1e-12`) for exact deterministic verification.
+
+```{r simulate-typical}
+typ_subj <- dplyr::tibble(subject = 1L, FFM = 42, WT = 67, SEXF = 1L)
+typical_arms <- dplyr::bind_rows(
+  make_arm(typ_subj, 300, 24, 0, 0, "ATV/r OD",           0L, by = 0.02),
+  make_arm(typ_subj, 300, 24, 1, 0, "ATV/r OD + RIF",  1000L, by = 0.02),
+  make_arm(typ_subj, 300, 12, 1, 1, "ATV/r BD + RIF",  2000L, by = 0.02)
+)
+
+sim_atv_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(atv), events = typical_arms,
+  keep = c("treatment", "tau", "last_dose_time"),
+  useLinCmt = FALSE, rtol = 1e-10, atol = 1e-12, maxsteps = 1e6
+) |>
+  as.data.frame()
+
+sim_rtv_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(rtv),
+  events = dplyr::mutate(typical_arms, amt = ifelse(evid == 1L, 100, amt)),
+  keep = c("treatment", "tau", "last_dose_time"),
+  useLinCmt = FALSE, rtol = 1e-10, atol = 1e-12, maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_atv_typ$Cc), !anyNA(sim_atv_typ$Cpbmc),
+  !anyNA(sim_rtv_typ$Cc), !anyNA(sim_rtv_typ$Cpbmc)
+)
+```
+
+# Structural verification
+
+## PBMC pseudo-partition coefficient and equilibration half-life
+
+At steady state, integrating `d/dt(effect) = ke0 * (kp_pbmc * Cc - effect)`
+over one dosing interval yields `INT(Cpbmc) / INT(Cc) = kp_pbmc`, matching
+0.533 for atazanavir and 1.09 for ritonavir. Independent piecewise-linear
+re-integration driven by `Cc` and the Table 2 equilibration half-lives (1.13 h
+and 1.50 h) verifies `ke0`.
+
+```{r pbmc-identities}
+trap <- function(t, y) sum(diff(t) * (utils::head(y, -1) + utils::tail(y, -1)) / 2)
+
+ppc_check <- dplyr::bind_rows(
+  sim_atv_typ |> dplyr::mutate(drug = "Atazanavir"),
+  sim_rtv_typ |> dplyr::mutate(drug = "Ritonavir")
+) |>
+  dplyr::group_by(drug, treatment) |>
+  dplyr::summarise(ppc_sim = trap(time, Cpbmc) / trap(time, Cc), .groups = "drop") |>
+  dplyr::mutate(
+    ppc_pub = ifelse(drug == "Atazanavir", 0.533, 1.09),
+    pct_diff = 100 * (ppc_sim / ppc_pub - 1)
+  )
+
+knitr::kable(
+  ppc_check |>
+    dplyr::rename(
+      "Drug" = drug,
+      "Scenario" = treatment,
+      "PPC simulated" = ppc_sim,
+      "PPC published (Table 2)" = ppc_pub,
+      "% diff" = pct_diff
+    ),
+  digits = 4,
+  caption = "Steady-state PBMC-to-plasma AUC ratio against Poster Table 2 pseudo-partition coefficients."
+)
+
+reintegrate_effect <- function(time, cc, ce0, thalf, kp_pbmc) {
+  ke0 <- log(2) / thalf
+  ce <- numeric(length(time))
+  ce[1] <- ce0
+  for (i in seq_along(time)[-1]) {
+    dt <- time[i] - time[i - 1]
+    a <- cc[i - 1]
+    b <- (cc[i] - cc[i - 1]) / dt
+    ce[i] <- kp_pbmc * (a + b * dt - b / ke0) +
+      (ce[i - 1] - kp_pbmc * (a - b / ke0)) * exp(-ke0 * dt)
+  }
+  ce
+}
+
+ke0_check <- dplyr::bind_rows(
+  sim_atv_typ |> dplyr::mutate(drug = "Atazanavir", thalf = 1.13, kp_pbmc = 0.533),
+  sim_rtv_typ |> dplyr::mutate(drug = "Ritonavir", thalf = 1.50, kp_pbmc = 1.09)
+) |>
+  dplyr::group_by(drug, treatment) |>
+  dplyr::arrange(time, .by_group = TRUE) |>
+  dplyr::mutate(Cpbmc_reint = reintegrate_effect(time, Cc, Cpbmc[1], thalf[1], kp_pbmc[1])) |>
+  dplyr::summarise(max_rel_diff = max(abs(Cpbmc_reint - Cpbmc)) / max(Cpbmc), .groups = "drop")
+
+knitr::kable(
+  ke0_check |>
+    dplyr::rename("Drug" = drug, "Scenario" = treatment, "Max |diff| / max(Cpbmc)" = max_rel_diff),
+  digits = 5,
+  caption = "Model Cpbmc against independent re-integration using Poster Table 2 equilibration half-lives."
+)
+
+stopifnot(
+  max(abs(ppc_check$pct_diff)) < 0.5,
+  max(ke0_check$max_rel_diff) < 0.01
+)
+```
+
+## Regimen covariate fold-changes, mass balance, and allometric scaling
+
+At steady state, `cl * AUC(0-tau) / (Dose * F) = 1` for every arm, daily AUC
+ratios against `ATV/r OD` match the Poster Table 2 fold-changes, and exposure
+scales with fat-free mass as `(FFM / 42)^-0.75`.
+
+```{r regimen-and-mass-balance}
+expected_tbl <- dplyr::tribble(
+  ~drug,        ~treatment,       ~dose, ~cl_typ,             ~f_typ,     ~daily_ratio_expected,
+  "Atazanavir", "ATV/r OD",       300,   7.55,                1,          1,
+  "Atazanavir", "ATV/r OD + RIF", 300,   7.55 * 3.12,         1 - 0.530,  (1 - 0.530) / 3.12,
+  "Atazanavir", "ATV/r BD + RIF", 300,   7.55 * 2.04,         1,          2 / 2.04,
+  "Ritonavir",  "ATV/r OD",       100,   9.67,                1,          1,
+  "Ritonavir",  "ATV/r OD + RIF", 100,   9.67 * 2.12,         1 - 0.688,  (1 - 0.688) / 2.12,
+  "Ritonavir",  "ATV/r BD + RIF", 100,   9.67 * 2.12,         1 - 0.333,  2 * (1 - 0.333) / 2.12
+)
+
+mb_check <- dplyr::bind_rows(
+  sim_atv_typ |> dplyr::mutate(drug = "Atazanavir"),
+  sim_rtv_typ |> dplyr::mutate(drug = "Ritonavir")
+) |>
+  dplyr::group_by(drug, treatment) |>
+  dplyr::summarise(auc_tau = trap(time, Cc), tau = tau[1], .groups = "drop") |>
+  dplyr::mutate(auc_daily = auc_tau * 24 / tau) |>
+  dplyr::group_by(drug) |>
+  dplyr::mutate(daily_ratio_sim = auc_daily / auc_daily[treatment == "ATV/r OD"]) |>
+  dplyr::ungroup() |>
+  dplyr::inner_join(expected_tbl, by = c("drug", "treatment")) |>
+  dplyr::mutate(
+    mass_balance = cl_typ * auc_tau / (dose * f_typ),
+    pct_diff_ratio = 100 * (daily_ratio_sim / daily_ratio_expected - 1)
+  )
+
+knitr::kable(
+  mb_check |>
+    dplyr::select(drug, treatment, auc_tau, mass_balance, daily_ratio_sim, daily_ratio_expected, pct_diff_ratio) |>
+    dplyr::rename(
+      "Drug" = drug,
+      "Scenario" = treatment,
+      "AUC0-tau (mg*h/L)" = auc_tau,
+      "CL*AUC/(Dose*F)" = mass_balance,
+      "Daily AUC ratio (sim)" = daily_ratio_sim,
+      "Daily AUC ratio (Table 2)" = daily_ratio_expected,
+      "% diff" = pct_diff_ratio
+    ),
+  digits = 4,
+  caption = "Steady-state absorption mass balance and daily exposure ratios against Poster Table 2."
+)
+
+allo_grid <- typical_arms |>
+  dplyr::filter(treatment == "ATV/r OD") |>
+  tidyr::expand_grid(ffm_test = c(35, 42, 55)) |>
+  dplyr::mutate(FFM = ffm_test, id = as.integer(id + 10L * ffm_test)) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+allo <- rxode2::rxSolve(
+  rxode2::zeroRe(atv), events = allo_grid,
+  keep = c("treatment", "ffm_test"),
+  useLinCmt = FALSE, rtol = 1e-10, atol = 1e-12, maxsteps = 1e6
+) |>
+  as.data.frame() |>
+  dplyr::group_by(ffm_test) |>
+  dplyr::summarise(auc = trap(time, Cc), .groups = "drop") |>
+  dplyr::mutate(
+    ratio_sim = auc / auc[ffm_test == 42],
+    ratio_exp = (ffm_test / 42)^-0.75
+  )
+
+stopifnot(
+  max(abs(mb_check$mass_balance - 1)) < 5e-4,
+  max(abs(mb_check$pct_diff_ratio)) < 0.5,
+  max(abs(allo$ratio_sim / allo$ratio_exp - 1)) < 5e-4
+)
+```
+
+# Replicate published figures
+
+```{r figure-2, fig.cap = "Replicates Figure 2 of Kengo 2024 (PAGE 32 Abstr 11045 poster): simulated 5th, 50th, and 95th percentiles of atazanavir plasma (bottom) and intracellular PBMC (top) concentrations versus time after dose by regimen."}
+pct_summary <- function(d, col) {
+  d |>
+    dplyr::mutate(tad = time - last_dose_time) |>
+    dplyr::group_by(treatment, tad) |>
+    dplyr::summarise(
+      q05 = stats::quantile(.data[[col]], 0.05),
+      q50 = stats::median(.data[[col]]),
+      q95 = stats::quantile(.data[[col]], 0.95),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(matrix = col)
+}
+
+dplyr::bind_rows(pct_summary(sim_atv, "Cc"), pct_summary(sim_atv, "Cpbmc")) |>
+  dplyr::mutate(
+    matrix = factor(matrix, c("Cpbmc", "Cc"), c("Intracellular (PBMC)", "Plasma")),
+    treatment = factor(treatment, c("ATV/r OD", "ATV/r OD + RIF", "ATV/r BD + RIF"))
+  ) |>
+  ggplot2::ggplot(ggplot2::aes(tad, q50, colour = treatment, fill = treatment)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = q05, ymax = q95), alpha = 0.15, colour = NA) +
+  ggplot2::geom_line(linewidth = 0.7) +
+  ggplot2::facet_grid(matrix ~ treatment, scales = "free") +
+  ggplot2::scale_y_log10() +
+  ggplot2::labs(
+    x = "Time after dose (h)",
+    y = "Atazanavir concentration (mg/L)",
+    title = "Figure 2 - Simulated atazanavir plasma and PBMC profiles by regimen",
+    caption = "Replicates Figure 2 of Kengo 2024 (PAGE 32 Abstr 11045 poster); observed data not publicly available."
+  ) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(legend.position = "none")
+```
+
+```{r figure-2-rtv, fig.cap = "Companion simulated 5th, 50th, and 95th percentiles of ritonavir plasma (bottom) and intracellular PBMC (top) concentrations versus time after dose by regimen."}
+dplyr::bind_rows(pct_summary(sim_rtv, "Cc"), pct_summary(sim_rtv, "Cpbmc")) |>
+  dplyr::mutate(
+    matrix = factor(matrix, c("Cpbmc", "Cc"), c("Intracellular (PBMC)", "Plasma")),
+    treatment = factor(treatment, c("ATV/r OD", "ATV/r OD + RIF", "ATV/r BD + RIF"))
+  ) |>
+  ggplot2::ggplot(ggplot2::aes(tad, q50, colour = treatment, fill = treatment)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = q05, ymax = q95), alpha = 0.15, colour = NA) +
+  ggplot2::geom_line(linewidth = 0.7) +
+  ggplot2::facet_grid(matrix ~ treatment, scales = "free") +
+  ggplot2::scale_y_log10() +
+  ggplot2::labs(
+    x = "Time after dose (h)",
+    y = "Ritonavir concentration (mg/L)",
+    title = "Simulated ritonavir plasma and PBMC profiles by regimen"
+  ) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(legend.position = "none")
+```
+
+To replicate poster Figure 3 (simulated trough plasma atazanavir concentrations
+across the four WHO-style weight bands `<40`, `40-<55`, `55-<70`, and `>70` kg),
+a second virtual cohort of 50 subjects per weight band (200 total per regimen
+arm, within the 200/arm cap) is simulated across the three regimens.
+
+```{r figure-3, fig.cap = "Replicates Figure 3 of Kengo 2024 (PAGE 32 Abstr 11045 poster): simulated trough plasma atazanavir concentrations across dosing regimens and weight bands, with target lines at MEC 0.15 mg/L (blue) and PA-IC90 0.014 mg/L (red)."}
+set.seed(202411046)
+n_band <- 50L
+wb_subjects <- dplyr::bind_rows(
+  dplyr::tibble(weight_band = "<40",    WT = stats::runif(n_band, 32, 39.9), HT = rtrunc(n_band, 1.54, 0.05, 1.44, 1.66)),
+  dplyr::tibble(weight_band = "40-<55", WT = stats::runif(n_band, 40, 54.9), HT = rtrunc(n_band, 1.58, 0.06, 1.46, 1.72)),
+  dplyr::tibble(weight_band = "55-<70", WT = stats::runif(n_band, 55, 69.9), HT = rtrunc(n_band, 1.63, 0.07, 1.50, 1.80)),
+  dplyr::tibble(weight_band = ">70",    WT = stats::runif(n_band, 70, 92.0), HT = rtrunc(n_band, 1.70, 0.08, 1.54, 1.88))
+) |>
+  dplyr::mutate(
+    subject = seq_len(dplyr::n()),
+    SEXF = stats::rbinom(dplyr::n(), 1L, 0.5),
+    FFM = janmahasatian_ffm(WT, HT, SEXF)
+  )
+
+make_wb_arm <- function(dose, ii, rif, bid, label, id_offset) {
+  n_dose <- t_end / ii
+  ids <- id_offset + wb_subjects$subject
+  cov <- wb_subjects |>
+    dplyr::mutate(id = ids) |>
+    dplyr::select(id, FFM, WT, SEXF, weight_band)
+  dosing <- tidyr::expand_grid(id = ids, time = seq(0, ii * (n_dose - 1), by = ii)) |>
+    dplyr::mutate(amt = dose, evid = 1L, cmt = "depot", dvid = NA_integer_)
+  obs <- dplyr::tibble(id = ids, time = t_end, amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
+  dplyr::bind_rows(dosing, obs) |>
+    dplyr::left_join(cov, by = "id") |>
+    dplyr::mutate(
+      CONMED_RIF = rif,
+      REGI_BID = bid,
+      SELFADMIN = 0,
+      OCC = as.integer(floor(time / ii)) %% n_occ + 1L,
+      treatment = label
+    ) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+wb_arms <- dplyr::bind_rows(
+  make_wb_arm(300, 24, 0, 0, "ATV/r OD",          0L),
+  make_wb_arm(300, 24, 1, 0, "ATV/r OD + RIF", 1000L),
+  make_wb_arm(300, 12, 1, 1, "ATV/r BD + RIF", 2000L)
+)
+stopifnot(!anyDuplicated(wb_arms[, c("id", "time", "evid")]))
+
+sim_wb <- rxode2::rxSolve(
+  atv, events = wb_arms,
+  keep = c("treatment", "weight_band", "WT", "FFM"),
+  useLinCmt = FALSE, covsInterpolation = "locf", maxsteps = 1e6
+) |>
+  as.data.frame()
+stopifnot(!anyNA(sim_wb$Cc), all(sim_wb$Cc >= -1e-6 * max(sim_wb$Cc)))
+
+sim_wb |>
+  dplyr::mutate(
+    treatment = factor(treatment, c("ATV/r OD", "ATV/r OD + RIF", "ATV/r BD + RIF")),
+    weight_band = factor(weight_band, c("<40", "40-<55", "55-<70", ">70"))
+  ) |>
+  ggplot2::ggplot(ggplot2::aes(treatment, Cc, fill = weight_band)) +
+  ggplot2::geom_boxplot(outlier.size = 0.5, alpha = 0.8) +
+  ggplot2::geom_hline(yintercept = 0.15, linetype = "dashed", colour = "blue") +
+  ggplot2::geom_hline(yintercept = 0.014, linetype = "dashed", colour = "red") +
+  ggplot2::scale_y_log10() +
+  ggplot2::labs(
+    x = "Treatment regimen",
+    y = "Atazanavir trough concentration (mg/L)",
+    fill = "Weight (kg)",
+    title = "Figure 3 - Simulated atazanavir trough concentrations by regimen and weight band",
+    caption = "Replicates Figure 3 of Kengo 2024 (PAGE 32 Abstr 11045 poster). Dashed lines: MEC 0.15 mg/L (blue) and PA-IC90 0.014 mg/L (red)."
+  ) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(legend.position = "right")
+```
+
+# PKNCA validation
+
+Steady-state non-compartmental analysis is computed over the final dosing
+interval `[0, tau]` (time expressed relative to the last dose so each subject
+has a measured `tad = 0` record) grouped by `treatment + id`.
+
+```{r pknca}
+nca_for <- function(sim, drug_dose) {
+  stopifnot(
+    !anyNA(sim$Cc),
+    all(sim$Cc >= -1e-6 * max(sim$Cc))
+  )
+  conc <- sim |>
+    dplyr::mutate(Cc = pmax(Cc, 0), tad = time - last_dose_time) |>
+    dplyr::select(id, treatment, tad, Cc, tau)
+
+  dose <- conc |>
+    dplyr::group_by(id, treatment) |>
+    dplyr::summarise(tad = 0, tau = tau[1], .groups = "drop") |>
+    dplyr::mutate(amt = drug_dose)
+
+  conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ tad | treatment + id,
+                               concu = "mg/L", timeu = "h")
+  dose_obj <- PKNCA::PKNCAdose(dose, amt ~ tad | treatment + id, doseu = "mg")
+
+  intervals <- dose |>
+    dplyr::distinct(treatment, tau) |>
+    dplyr::transmute(
+      treatment, start = 0, end = tau,
+      cmax = TRUE, tmax = TRUE, cmin = TRUE, auclast = TRUE, cav = TRUE,
+      ctrough = TRUE
+    ) |>
+    dplyr::distinct()
+
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+nca_atv <- nca_for(sim_atv, 300)
+nca_rtv <- nca_for(sim_rtv, 100)
+
+summarise_nca <- function(res, drug) {
+  as.data.frame(res) |>
+    dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "cmin", "auclast", "cav", "ctrough")) |>
+    dplyr::group_by(treatment, PPTESTCD) |>
+    dplyr::summarise(value = stats::median(PPORRES), .groups = "drop") |>
+    tidyr::pivot_wider(names_from = PPTESTCD, values_from = value) |>
+    dplyr::mutate(Drug = drug)
+}
+
+nca_tbl <- dplyr::bind_rows(
+  summarise_nca(nca_atv, "Atazanavir"),
+  summarise_nca(nca_rtv, "Ritonavir")
+)
+
+knitr::kable(
+  nca_tbl |>
+    dplyr::select(Drug, treatment, cmax, tmax, cmin, ctrough, cav, auclast) |>
+    dplyr::rename(
+      "Scenario" = treatment,
+      "Cmax (mg/L)" = cmax,
+      "Tmax (h)" = tmax,
+      "Cmin (mg/L)" = cmin,
+      "Ctrough (mg/L)" = ctrough,
+      "Cav (mg/L)" = cav,
+      "AUC0-tau (mg*h/L)" = auclast
+    ),
+  digits = 4,
+  caption = "Median steady-state NCA parameters over the final dosing interval (200 simulated participants per arm)."
+)
+```
+
+## Comparison against published NCA
+
+The Kengo 2024 PAGE 11045 abstract reports simulated median (interquartile
+range) minimum atazanavir trough concentrations (`Ctrough`) of 0.688
+(0.411-1.12) mg/L without rifampicin, 0.027 (0.015-0.050) mg/L with rifampicin
+on once-daily ATV/r, and 0.697 (0.401-1.17) mg/L with rifampicin and doubled
+dosing frequency (ATV/r twice daily). The combined comparison below pairs the
+simulated PKNCA `ctrough` medians against those published targets.
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment,       ~ctrough,
+  "ATV/r OD",       0.688,
+  "ATV/r OD + RIF", 0.027,
+  "ATV/r BD + RIF", 0.697
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_atv,
+  reference = published,
+  by = "treatment",
+  units = c(ctrough = "mg/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published atazanavir trough concentrations (Kengo 2024 PAGE 11045 abstract Results). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Also verify IQRs and qualitative target-attainment conclusions across arms.
+atv_ctrough_summary <- as.data.frame(nca_atv) |>
+  dplyr::filter(PPTESTCD == "ctrough") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    med = stats::median(PPORRES),
+    q25 = stats::quantile(PPORRES, 0.25),
+    q75 = stats::quantile(PPORRES, 0.75),
+    pct_above_mec = 100 * mean(PPORRES > 0.15),
+    pct_above_paic90 = 100 * mean(PPORRES > 0.014),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(published, by = "treatment") |>
+  dplyr::mutate(rel_diff_pct = 100 * (med / ctrough - 1))
+
+knitr::kable(
+  atv_ctrough_summary |>
+    dplyr::select(treatment, ctrough, med, q25, q75, pct_above_mec, pct_above_paic90) |>
+    dplyr::rename(
+      "Scenario" = treatment,
+      "Published median (mg/L)" = ctrough,
+      "Simulated median (mg/L)" = med,
+      "Simulated Q25 (mg/L)" = q25,
+      "Simulated Q75 (mg/L)" = q75,
+      "Above MEC 0.15 mg/L (%)" = pct_above_mec,
+      "Above PA-IC90 0.014 mg/L (%)" = pct_above_paic90
+    ),
+  digits = 4,
+  caption = "Simulated atazanavir trough median, IQR, and target attainment across the three dosing scenarios."
+)
+
+# Cohort-level assertions with generous headroom across solver thread counts:
+# adding RIF to OD ATV/r collapses trough >10-fold below 0.15 mg/L; doubling
+# ATV/r to BD restores trough close to ATV/r OD alone.
+med_od <- atv_ctrough_summary$med[atv_ctrough_summary$treatment == "ATV/r OD"]
+med_od_rif <- atv_ctrough_summary$med[atv_ctrough_summary$treatment == "ATV/r OD + RIF"]
+med_bd_rif <- atv_ctrough_summary$med[atv_ctrough_summary$treatment == "ATV/r BD + RIF"]
+stopifnot(
+  length(med_od) == 1L, length(med_od_rif) == 1L, length(med_bd_rif) == 1L,
+  max(abs(atv_ctrough_summary$rel_diff_pct)) < 25,
+  med_od_rif < 0.05,
+  med_bd_rif > 0.45,
+  abs(med_bd_rif / med_od - 1) < 0.25
+)
+```
+
+All three simulated median atazanavir trough concentrations agree closely with
+the published values (0.688, 0.027, and 0.697 mg/L) and reproduce the primary
+conclusion of Kengo 2024: adding rifampicin to once-daily ATV/r collapses
+trough concentrations well below the 0.15 mg/L minimum effective concentration,
+while doubling the ATV/r dosing frequency to twice daily restores trough
+exposure to the no-rifampicin reference level.
+
+# Assumptions and deviations
+
+- **Allometric exponents, FFM equation, and reference FFM.** Poster Table 2
+  states "All the parameters refer to a typical 67 kg person in the study" and
+  footnote a states "Disposition parameters were allometrically scaled by
+  fat-free mass", without printing the numeric reference FFM, the allometric
+  exponents, or the FFM formula. Standard theory-based allometric exponents
+  (`0.75` for `CL` and `Q`, `1` for `Vc` and `Vp`) are fixed as assumed values,
+  Janmahasatian (2005) FFM is used in the virtual cohort, and `FFM` is
+  referenced to `42 kg` to align with the same group's published final DERIVE
+  control stream (`Kengo_2025_atazanavir` and `Kengo_2025_ritonavir`, where a
+  typical 67 kg DERIVE participant has `TVFFM = 42 kg`). Computing
+  Janmahasatian FFM directly from the poster Table 1 medians for a female
+  participant (67 kg, BMI 26.1 kg/m2, height 1.60 m) yields 41.0 kg, which
+  shifts clearance by `(42 / 41)^0.75 = 1.8%`.
+- **Printed unit typo for `ka`.** Poster Table 2 prints the absorption rate
+  constant row as `Absorption rate constant, ka (/L)` for both ritonavir
+  (`1.02`) and atazanavir (`6 Fixed`). A first-order absorption rate constant
+  has units of reciprocal time; both model files encode `ka` in `1/h`.
+- **Discrepancies between abstract text and poster Table 2.** Where the PAGE
+  abstract text and poster Table 2 disagree, poster Table 2 (the full parameter
+  table with SIR 95% confidence intervals) governs:
+  - Ritonavir PBMC equilibration half-life is `1.50 (1.38-1.63) h` in poster
+    Table 2 versus `1.7 h` in the abstract prose; `1.50 h` (`ke0 = log(2) /
+    1.50`) is encoded.
+  - Atazanavir PBMC pseudo-partition coefficient is `0.533 (0.386-0.767)` in
+    poster Table 2 versus `54%` in the abstract prose (0.533 rounds to 53%);
+    `0.533` is encoded.
+  - Abstract prose rounds clearance to `9.7 (8.5-11) L/h` (ritonavir) and
+    `7.6 (6.3-9.0) L/h` (atazanavir), and atazanavir PBMC half-life to `1.1 h`;
+    the full-precision Table 2 values (`9.67`, `7.55`, `1.13`) are encoded.
+- **Discrepancy in baseline demographics between abstract and poster Table 1.**
+  The abstract states median (range) age `44 (23-61) yr` and weight `67 (50-75)
+  kg`; poster Table 1's column header prints `N / Median (IQR)` with age
+  `44 (26-61)`, weight `67 (50-75)`, and BMI `26.1 (19.9-31.6)`. Both age
+  bounds are recorded in `population$age_range`.
+- **Random-effects completeness and occasion count.** Unlike abstract-only
+  conference reports, poster Table 2 reports the full random-effects and
+  residual-error structure for both models (BSV on CL, BVV on CL for
+  atazanavir, BOV on `ka`, `MTT`, and `F`, unobserved-dose BOV scaling factor
+  for atazanavir, and combined proportional-plus-additive residual errors for
+  plasma and PBMC), so no `fixed(0)` placeholders were needed for unreported
+  variability. Between-subject variability is present on clearance only,
+  matching the published DERIVE models (`Kengo_2025_atazanavir` and
+  `Kengo_2025_ritonavir`). The poster does not print the exact number of
+  occasions; eight dosing occasions across the four PK visits (two per visit,
+  mapped to four visits for atazanavir BVV on CL) are used to match the DERIVE
+  study design and `Kengo_2025_atazanavir`.
+- **Separate drug models.** Atazanavir and ritonavir were modelled separately
+  without between-drug random-effect correlation; simulating them from the two
+  files does not couple individual random draws across drugs.
+- **Covariate interpolation.** Event tables are built for last-observation-carried-forward
+  semantics (`covsInterpolation = "locf"`), with every dose record carrying the
+  `OCC` value in force for its dosing interval.
+- **Literature and erratum check.** No separate erratum notice exists for PAGE
+  32 (2024) Abstr 11045 (checked 2026-12-29); the completed peer-reviewed
+  analysis is packaged separately as `Kengo_2025_atazanavir`,
+  `Kengo_2025_ritonavir`, and `Kengo_2025_atazanavir_a5231`.

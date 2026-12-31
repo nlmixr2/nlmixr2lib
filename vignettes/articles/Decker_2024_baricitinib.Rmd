@@ -90,9 +90,9 @@ PK model"), *Population mean (%SEE)* column, unless noted.
 | `lvc` (V1/F) | 92.6 L | Table 2, V1/F (%SEE 1.89) |
 | `lq` (Q) | 2.67 L/h | Table 2, Q (%SEE 7.64) |
 | `lvp` (V2/F) | 25.6 L | Table 2, V2/F (%SEE 12.1) |
-| `e_wt_cl_q` | 0.75 (fixed) | Table 2, "Allometric Scaling CL" = 0.75 (FIX); footnotes b, d |
-| `e_wt_vc_vp` | 1 (fixed) | Table 2, "Allometric Scaling V" = 1 (FIX); footnotes c, e |
-| `e_dcrcl_cl_renal` | 0.00586 | Table 2, "Covariate for change in eGFR on CLr/F" (%SEE 29.0) |
+| `cov_wt_cl_q` | 0.75 (fixed) | Table 2, "Allometric Scaling CL" = 0.75 (FIX); footnotes b, d |
+| `cov_wt_vc_vp` | 1 (fixed) | Table 2, "Allometric Scaling V" = 1 (FIX); footnotes c, e |
+| `cov_dcrcl_cl_renal` | 0.00586 | Table 2, "Covariate for change in eGFR on CLr/F" (%SEE 29.0) |
 | `etalcl_nonrenal` variance | 0.539830 | Table 2 BSV 84.6% CV, via footnote a |
 | `etalcl_renal` variance | 0.144987 | Table 2 BSV 39.5% CV, via footnote a |
 | `etalvc` variance | 0.108176 | Table 2 BSV 33.8% CV, via footnote a |

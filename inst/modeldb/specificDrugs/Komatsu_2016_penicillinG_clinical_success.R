@@ -5,7 +5,7 @@ Komatsu_2016_penicillinG_clinical_success <- function() {
     "group streptococci (Komatsu 2016, n = 21 of the 25 patients in the ",
     "companion population PK analysis -- the 21 with an isolate and a ",
     "measured MIC). The probability of a positive clinical outcome is ",
-    "expit(logit_ref + e_cminmic_success * CTROUGH / mic), i.e. the ",
+    "expit(logit_ref + cov_cminmic_success * CTROUGH / mic), i.e. the ",
     "published form 1 / {1 + exp(1.609 - 0.0524 x <penicillin G ",
     "Cmin/MIC>)}, where the exposure driver is the RATIO of the trough ",
     "serum penicillin G concentration to the MIC of the infecting isolate. ",
@@ -114,7 +114,7 @@ Komatsu_2016_penicillinG_clinical_success <- function() {
     # fixed().
     # ==================================================================
     logit_ref          <- -1.609;  label("Logit of clinical success at a penicillin G Cmin/MIC ratio of zero (unitless)")               # Komatsu 2016 Results, clinical outcome equation: the printed intercept is +1.609 inside exp(1.609 - 0.0524 x ratio), which is -1.609 on the logit scale
-    e_cminmic_success  <-  0.0524; label("Log-odds of clinical success per one-unit increase in the penicillin G Cmin/MIC ratio (unitless)")  # Komatsu 2016 Results, clinical outcome equation: the printed slope 0.0524 inside exp(1.609 - 0.0524 x ratio)
+    cov_cminmic_success  <-  0.0524; label("Log-odds of clinical success per one-unit increase in the penicillin G Cmin/MIC ratio (unitless)")  # Komatsu 2016 Results, clinical outcome equation: the printed slope 0.0524 inside exp(1.609 - 0.0524 x ratio)
 
     # ==================================================================
     # MIC of the infecting isolate. Carried as a model parameter, not a
@@ -153,7 +153,7 @@ Komatsu_2016_penicillinG_clinical_success <- function() {
     # Linear predictor. The ratio is UNCENTRED, so logit_ref is the
     # logit at a ratio of zero (probability 0.167) rather than at a
     # typical patient's exposure.
-    logit_clinical_success <- logit_ref + e_cminmic_success * cminmic
+    logit_clinical_success <- logit_ref + cov_cminmic_success * cminmic
     prob_clinical_success  <- expit(logit_clinical_success)
 
     # Deterministic probability of a positive clinical outcome.

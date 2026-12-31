@@ -82,8 +82,8 @@ Plan_2012_bmd_fracture <- function() {
         "Centred form per the source paper. The reference (centring) ",
         "value is not reported in the poster; the typical NHANES ",
         "postmenopausal-women cohort BMI is approximately 28-30 kg/m^2. ",
-        "Per-parameter coefficient magnitudes (e_bmi_b, e_bmi_s_tr, ",
-        "e_bmi_s_po, e_bmi_s_fi) are not reported in the source PAGE ",
+        "Per-parameter coefficient magnitudes (cov_bmi_b, cov_bmi_s_tr, ",
+        "cov_bmi_s_po, cov_bmi_s_fi) are not reported in the source PAGE ",
         "2012 poster and would need to be obtained from the authors' ",
         "underlying WinBUGS run for forward simulation."
       ),
@@ -110,7 +110,7 @@ Plan_2012_bmd_fracture <- function() {
         "Health questionnaire (age at last natural menstrual period). ",
         "Per-parameter coefficient magnitudes are not reported in the ",
         "source PAGE 2012 poster. No canonical column exists in ",
-        "inst/references/covariate-columns.md for 'age at FMP' (distinct ",
+        "data-raw/registers/covariates/ for 'age at FMP' (distinct ",
         "from the canonical AGE = subject current age); the paper-",
         "specific name AGE_FMP is used here in covariatesDataExcluded ",
         "for documentation only and is not validated against the ",
@@ -139,7 +139,7 @@ Plan_2012_bmd_fracture <- function() {
         "covariatesDataExcluded for documentation only; a re-extraction ",
         "with author-supplied coefficient magnitudes would replace this ",
         "with the canonical RACE_BLACK / RACE_HISPANIC / RACE_ASIAN ",
-        "indicators registered in inst/references/covariate-columns.md."
+        "indicators registered in data-raw/registers/covariates/."
       ),
       source_name = "ethnicity"
     )

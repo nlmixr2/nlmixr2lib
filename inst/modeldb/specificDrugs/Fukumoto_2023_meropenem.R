@@ -46,7 +46,7 @@ Fukumoto_2023_meropenem <- function() {
         "makes the value BSA-normalized despite the paper labeling the",
         "units simply 'mL/min'; it is therefore stored under the canonical",
         "CRCL column in its BSA-normalized sense per",
-        "inst/references/covariate-columns.md (precedent:",
+        "data-raw/registers/covariates/ (precedent:",
         "Xu_2019_sarilumab.R, MedellinGaribay_2015_gentamicin.R).",
         "Most patients had indwelling urinary catheters, so urine output",
         "was collected accurately; 8-hour rather than 24-hour collection",
@@ -155,7 +155,7 @@ Fukumoto_2023_meropenem <- function() {
         "estimate. Cohort median 8 (range 2-15) on admission and 6 (range",
         "0-11) at the time of blood collection, Table 1. No canonical",
         "covariate column exists for SOFA in",
-        "inst/references/covariate-columns.md; because the covariate is",
+        "data-raw/registers/covariates/; because the covariate is",
         "documentation-only here (never referenced in model()), no new",
         "canonical is proposed by this extraction."
       )
@@ -243,7 +243,7 @@ Fukumoto_2023_meropenem <- function() {
     # clearance, centered at the cohort-median 87.6 mL/min/1.73 m^2 (the
     # centering value is printed inside the Table 2 row heading and matches
     # the Table 1 median exactly).
-    e_crcl_cl <- 0.66; label("Power exponent on (CRCL / 87.6) for CL (unitless)")   # Table 2 theta5 = 0.66 (RSE 11.9%); bootstrap median 0.67, 95% CI 0.52-0.84
+    cov_crcl_cl <- 0.66; label("Power exponent on (CRCL / 87.6) for CL (unitless)")   # Table 2 theta5 = 0.66 (RSE 11.9%); bootstrap median 0.67, 95% CI 0.52-0.84
 
     # Interindividual variability. Fukumoto 2023 Methods (p. 394): "The
     # interindividual variability was evaluated using an exponential error
@@ -273,7 +273,7 @@ Fukumoto_2023_meropenem <- function() {
     # CL = theta2 * (measured CCr / 87.6)^theta5. No weight / allometric
     # scaling appears in the final model -- body weight was screened and not
     # retained -- so V1, V2 and Q are absolute for this cohort.
-    cl <- exp(lcl + etalcl) * (CRCL / 87.6)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 87.6)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp + etalvp)
     q  <- exp(lq  + etalq)

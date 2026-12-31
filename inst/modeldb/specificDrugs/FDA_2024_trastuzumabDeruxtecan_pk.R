@@ -124,20 +124,20 @@ FDA_2024_trastuzumabDeruxtecan_pk <- function() {
     lq <- fixed(log(8.04)); label("Intercompartmental clearance of intact T-DXd (mL/h)") # Table 37 'Q(TH3)' 8.04, FIXED
     lvp <- fixed(log(5852)); label("Peripheral volume of intact T-DXd (mL)") # Table 37 'V2(TH4)' 5852, FIXED
 
-    e_alb_cl <- fixed(-0.478); label("Power exponent of baseline albumin on CL (unitless)") # Table 37 '7 CLBALB1' -0.478, FIXED
-    e_japan_cl <- fixed(-0.0965); label("Fractional effect of Japanese (Asian from Japan) on CL (unitless)") # Table 37 '8 CLJPGRP1' -0.0965, FIXED
-    e_male_cl <- fixed(0); label("Fractional effect of male sex on CL (unitless)") # Table 37 '9 CLSEX1' 0, FIXED
-    e_tumsz_cl <- fixed(0.0667); label("Power exponent of baseline tumour size on CL (unitless)") # Table 37 '10 CLBTSBL' 0.0667, FIXED
-    e_wt_cl <- fixed(0.424); label("Power exponent of baseline body weight on CL (unitless)") # Table 37 '11 CLBWT1' 0.424, FIXED
-    e_male_vc <- fixed(0.112); label("Fractional effect of male sex on V1 (unitless)") # Table 37 '12 V1SEX1' 0.112, FIXED
-    e_wt_vc <- fixed(0.462); label("Power exponent of baseline body weight on V1 (unitless)") # Table 37 '13 V1BWT1' 0.462, FIXED
-    e_japan_vp <- fixed(-0.187); label("Fractional effect of Japanese (Asian from Japan) on V2 (unitless)") # Table 37 '14 V2JPGRP1' -0.187, FIXED
-    e_gastric_cl <- fixed(0.12230); label("Fractional effect of gastric cancer on CL (unitless)") # Table 37 '15 CLPOP1 GC' 0.12230, FIXED
-    e_nsclc_cl <- fixed(0); label("Fractional effect of NSCLC on CL (unitless)") # Table 37 '16 CLPOP2 NSCLC' 0, FIXED
-    e_crc_cl <- fixed(0.156); label("Fractional effect of colorectal cancer on CL (unitless)") # Table 37 '17 CLPOP2 CRC' 0.156, FIXED
-    e_gastric_vc <- fixed(0.0783); label("Fractional effect of gastric cancer on V1 (unitless)") # Table 37 '18 VPOP1 GC' 0.0783, FIXED
-    e_nsclc_vc <- fixed(-0.0646); label("Fractional effect of NSCLC on V1 (unitless)") # Table 37 '19 VPOP2 NSCLC' -0.0646, FIXED
-    e_crc_vc <- fixed(0.0256); label("Fractional effect of colorectal cancer on V1 (unitless)") # Table 37 '20 VPOP4 CRC' 0.0256, FIXED
+    cov_alb_cl <- fixed(-0.478); label("Power exponent of baseline albumin on CL (unitless)") # Table 37 '7 CLBALB1' -0.478, FIXED
+    cov_japan_cl <- fixed(-0.0965); label("Fractional effect of Japanese (Asian from Japan) on CL (unitless)") # Table 37 '8 CLJPGRP1' -0.0965, FIXED
+    cov_male_cl <- fixed(0); label("Fractional effect of male sex on CL (unitless)") # Table 37 '9 CLSEX1' 0, FIXED
+    cov_tumsz_cl <- fixed(0.0667); label("Power exponent of baseline tumour size on CL (unitless)") # Table 37 '10 CLBTSBL' 0.0667, FIXED
+    cov_wt_cl <- fixed(0.424); label("Power exponent of baseline body weight on CL (unitless)") # Table 37 '11 CLBWT1' 0.424, FIXED
+    cov_male_vc <- fixed(0.112); label("Fractional effect of male sex on V1 (unitless)") # Table 37 '12 V1SEX1' 0.112, FIXED
+    cov_wt_vc <- fixed(0.462); label("Power exponent of baseline body weight on V1 (unitless)") # Table 37 '13 V1BWT1' 0.462, FIXED
+    cov_japan_vp <- fixed(-0.187); label("Fractional effect of Japanese (Asian from Japan) on V2 (unitless)") # Table 37 '14 V2JPGRP1' -0.187, FIXED
+    cov_gastric_cl <- fixed(0.12230); label("Fractional effect of gastric cancer on CL (unitless)") # Table 37 '15 CLPOP1 GC' 0.12230, FIXED
+    cov_nsclc_cl <- fixed(0); label("Fractional effect of NSCLC on CL (unitless)") # Table 37 '16 CLPOP2 NSCLC' 0, FIXED
+    cov_crc_cl <- fixed(0.156); label("Fractional effect of colorectal cancer on CL (unitless)") # Table 37 '17 CLPOP2 CRC' 0.156, FIXED
+    cov_gastric_vc <- fixed(0.0783); label("Fractional effect of gastric cancer on V1 (unitless)") # Table 37 '18 VPOP1 GC' 0.0783, FIXED
+    cov_nsclc_vc <- fixed(-0.0646); label("Fractional effect of NSCLC on V1 (unitless)") # Table 37 '19 VPOP2 NSCLC' -0.0646, FIXED
+    cov_crc_vc <- fixed(0.0256); label("Fractional effect of colorectal cancer on V1 (unitless)") # Table 37 '20 VPOP4 CRC' 0.0256, FIXED
 
     # Table 37 (review p. 190) prints the IIV as standard deviations of the
     # log-normal etas (IIV_CL 0.255 matches the 26% CV in the review text)
@@ -157,18 +157,18 @@ FDA_2024_trastuzumabDeruxtecan_pk <- function() {
     sex_male <- 1 - SEXF
 
     cl <- exp(lcl + etalcl) *
-      (WT / 61)^e_wt_cl *
-      (ALB / 40)^e_alb_cl *
-      (TUMSZ / 56)^e_tumsz_cl *
-      (1 + e_japan_cl * REGION_JAPAN) *
-      (1 + e_male_cl * sex_male) *
-      (1 + e_gastric_cl * TUMTP_GASTRIC + e_nsclc_cl * TUMTP_NSCLC + e_crc_cl * TUMTP_CRC)
+      (WT / 61)^cov_wt_cl *
+      (ALB / 40)^cov_alb_cl *
+      (TUMSZ / 56)^cov_tumsz_cl *
+      (1 + cov_japan_cl * REGION_JAPAN) *
+      (1 + cov_male_cl * sex_male) *
+      (1 + cov_gastric_cl * TUMTP_GASTRIC + cov_nsclc_cl * TUMTP_NSCLC + cov_crc_cl * TUMTP_CRC)
     vc <- exp(lvc + etalvc) *
-      (WT / 61)^e_wt_vc *
-      (1 + e_male_vc * sex_male) *
-      (1 + e_gastric_vc * TUMTP_GASTRIC + e_nsclc_vc * TUMTP_NSCLC + e_crc_vc * TUMTP_CRC)
+      (WT / 61)^cov_wt_vc *
+      (1 + cov_male_vc * sex_male) *
+      (1 + cov_gastric_vc * TUMTP_GASTRIC + cov_nsclc_vc * TUMTP_NSCLC + cov_crc_vc * TUMTP_CRC)
     q <- exp(lq + etalq)
-    vp <- exp(lvp + etalvp) * (1 + e_japan_vp * REGION_JAPAN)
+    vp <- exp(lvp + etalvp) * (1 + cov_japan_vp * REGION_JAPAN)
 
     kel <- cl / vc
     k12 <- q / vc

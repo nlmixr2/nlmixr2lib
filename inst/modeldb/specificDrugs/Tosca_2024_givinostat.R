@@ -190,7 +190,7 @@ Tosca_2024_givinostat <- function() {
     lq <- log(33.3); label("Apparent inter-compartmental clearance Q/F (L/h)") # Table S2.1 'Q/F' = 33.3 L/h
     lvp <- log(491); label("Apparent peripheral volume V3/F (L)") # Table S2.1 'V3/F' = 491 L
     ltlag <- log(0.221); label("Absorption lag time ALAG (h)") # Table S2.1 'ALAG' = 0.221 h
-    e_wt_cl <- 0.402; label("Power exponent of (WT / 70) on CL/F (unitless)") # Table S2.1 'Cov Weight' = 0.402
+    cov_wt_cl <- 0.402; label("Power exponent of (WT / 70) on CL/F (unitless)") # Table S2.1 'Cov Weight' = 0.402
 
     # ---- PD typical values, Table 1 ----
     lmtt_plt <- log(297); label("Platelet mean transit time MTT_PLT (h)") # Table 1 'MTT' PLT = 297 h (RSE 8.96%)
@@ -211,7 +211,7 @@ Tosca_2024_givinostat <- function() {
     # ---- Phlebotomy, Methods and Material S2 ----
     lkout_phlebotomy <- fixed(log(-log(0.9) / 0.5)); label("First-order hematocrit loss rate while a phlebotomy is in progress (1/h)") # Methods: 'lasting 30 min and with a total reduction of 10%'; exp(-k * 0.5) = 0.9
     logit_ref <- -29.957; label("Intercept b0 of the logistic phlebotomy-probability model (unitless)") # Results, Probabilistic model: b0 = -29.957 (SE 5.951)
-    e_hct_logit <- 0.601; label("Slope b1 of the logistic phlebotomy-probability model per percentage point of hematocrit (1/%)") # Results, Probabilistic model: b1 = 0.601 (SE 0.124)
+    cov_hct_logit <- 0.601; label("Slope b1 of the logistic phlebotomy-probability model per percentage point of hematocrit (1/%)") # Results, Probabilistic model: b1 = 0.601 (SE 0.124)
 
     # ---- PK IIV, Table S2.1 (variances; no covariances printed) ----
     etalka ~ 0.058 # Table S2.1 'KA' omega = 0.058
@@ -238,7 +238,7 @@ Tosca_2024_givinostat <- function() {
   model({
     # Givinostat PK (Material S3 $PK / $DES)
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp + etalvp)
@@ -333,7 +333,7 @@ Tosca_2024_givinostat <- function() {
     # (Equations 1 and 2); the logistic coefficients are per percentage point.
     hct_pct <- 100 * hct
     prob_phlebotomy <- 0
-    if (hct_pct >= 45) prob_phlebotomy <- expit(logit_ref + e_hct_logit * hct_pct)
+    if (hct_pct >= 45) prob_phlebotomy <- expit(logit_ref + cov_hct_logit * hct_pct)
 
     Cc ~ prop(propSd)
     PLT ~ prop(propSd_PLT)

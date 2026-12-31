@@ -15,7 +15,7 @@ example_models:
 - GarrazaObaldia_2024_propofol_remifentanil.R
 notes: 'Holds a blood-pressure value (mmHg), not a drug concentration. Distinct from
   the raw absolute-value *covariate* anchors `MEAN_ARTERIAL_PRESSURE_PRESURG` / `MEAN_ARTERIAL_PRESSURE_BL`
-  in `covariate-columns.md`: those are pre-treatment data values used to centre and
+  in `data-raw/registers/covariates/`: those are pre-treatment data values used to centre and
   anchor the model, whereas `map` is the model''s predicted output at any time.'
 gloss: canonical mean arterial pressure PD state
 section: Paper-specific PD-endpoint output states

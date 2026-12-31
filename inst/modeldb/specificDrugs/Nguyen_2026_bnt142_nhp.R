@@ -75,13 +75,13 @@ Nguyen_2026_bnt142_nhp <- function() {
 
     # Single-species projection exponents (Results, Interspecies Translational
     # Mechanistic Modeling).
-    e_wt_kel_mrna <- fixed(-0.10)
+    cov_wt_kel_mrna <- fixed(-0.10)
     label("Single-species allometric exponent on the mRNA-LNP elimination rate constant (unitless)") # Results: -0.10, mean of Table 3 exponents
-    e_wt_ksyn <- fixed(0)
+    cov_wt_ksyn <- fixed(0)
     label("Single-species allometric exponent on the translation rate, NHP-based projection (unitless)") # Results: no adjustment (exponent 0) for NHP-based projection
-    e_wt_cl <- fixed(0.80)
+    cov_wt_cl <- fixed(0.80)
     label("Single-species allometric exponent on RiboMab02.1 clearance (unitless)") # Results: 0.80, mean of Table 3 exponents
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Single-species allometric exponent on RiboMab02.1 central volume (unitless)") # Results: 1 for V1
 
     propSd <- fixed(0)
@@ -92,10 +92,10 @@ Nguyen_2026_bnt142_nhp <- function() {
     # Typical NHP weight used in the fit (Methods).
     wt_ref <- 2.5
 
-    kel_mrna <- exp(lkel_mrna) * wt_ref * (WT / wt_ref)^e_wt_kel_mrna
-    ksyn <- exp(lksyn) * wt_ref * (WT / wt_ref)^e_wt_ksyn
-    cl <- exp(lcl) * wt_ref * (WT / wt_ref)^e_wt_cl
-    vc <- exp(lvc) * wt_ref * (WT / wt_ref)^e_wt_vc
+    kel_mrna <- exp(lkel_mrna) * wt_ref * (WT / wt_ref)^cov_wt_kel_mrna
+    ksyn <- exp(lksyn) * wt_ref * (WT / wt_ref)^cov_wt_ksyn
+    cl <- exp(lcl) * wt_ref * (WT / wt_ref)^cov_wt_cl
+    vc <- exp(lvc) * wt_ref * (WT / wt_ref)^cov_wt_vc
 
     # Table 2, eqs 2-3 without the peripheral term.
     d/dt(lnp_mrna) <- -kel_mrna * lnp_mrna

@@ -106,9 +106,9 @@ Zhao_2024_tacrolimus <- function() {
     # voriconazole concentration lowers CL/F and V/F, and higher serum
     # creatinine lowers CL/F.
     # -------------------------------------------------------------------------
-    e_conc_vori_ngml_cl <- -0.28; label("Exponential coefficient of voriconazole concentration (ug/mL) on CL/F (unitless)")  # Zhao 2024 Table 3/4: Theta VRC-CL = -0.28 (Stderr 0.03; bootstrap mean -0.34, 95% CI -0.99 to -0.21)
-    e_conc_vori_ngml_vc <- -0.20; label("Exponential coefficient of voriconazole concentration (ug/mL) on V/F (unitless)")   # Zhao 2024 Table 3/4: Theta VRC-V  = -0.20 (Stderr 0.04; bootstrap mean -0.20, 95% CI -0.36 to -0.03)
-    e_creat_cl          <- -0.40; label("Power exponent of (CREAT / 237 umol/L) on CL/F (unitless)")                          # Zhao 2024 Table 3/4: Theta CREA = -0.40 (Stderr 0.11; bootstrap mean -0.40, 95% CI -0.72 to -0.05); placed on CL/F, see vignette Assumptions
+    cov_conc_vori_ngml_cl <- -0.28; label("Exponential coefficient of voriconazole concentration (ug/mL) on CL/F (unitless)")  # Zhao 2024 Table 3/4: Theta VRC-CL = -0.28 (Stderr 0.03; bootstrap mean -0.34, 95% CI -0.99 to -0.21)
+    cov_conc_vori_ngml_vc <- -0.20; label("Exponential coefficient of voriconazole concentration (ug/mL) on V/F (unitless)")   # Zhao 2024 Table 3/4: Theta VRC-V  = -0.20 (Stderr 0.04; bootstrap mean -0.20, 95% CI -0.36 to -0.03)
+    cov_creat_cl          <- -0.40; label("Power exponent of (CREAT / 237 umol/L) on CL/F (unitless)")                          # Zhao 2024 Table 3/4: Theta CREA = -0.40 (Stderr 0.11; bootstrap mean -0.40, 95% CI -0.72 to -0.05); placed on CL/F, see vignette Assumptions
 
     # -------------------------------------------------------------------------
     # Inter-individual variability. Zhao 2024 Table 4 reports these as
@@ -143,10 +143,10 @@ Zhao_2024_tacrolimus <- function() {
     cvrc <- CONC_VORI_NGML / 1000
 
     ka <- exp(lka)
-    vc <- exp(lvc + etalvc) * exp(e_conc_vori_ngml_vc * cvrc)
+    vc <- exp(lvc + etalvc) * exp(cov_conc_vori_ngml_vc * cvrc)
     cl <- exp(lcl + etalcl) *
-      exp(e_conc_vori_ngml_cl * cvrc) *
-      (CREAT / 237)^e_creat_cl
+      exp(cov_conc_vori_ngml_cl * cvrc) *
+      (CREAT / 237)^cov_creat_cl
 
     kel <- cl / vc
 

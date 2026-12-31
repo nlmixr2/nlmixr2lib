@@ -8,7 +8,7 @@ description: Per-subject (time-fixed) celecoxib plasma AUC over the 12 h twice-d
   to an exposure-response model that carries no PK compartments.
 example_models: FDA_2006_celecoxib_er_auc.R
 notes: 'Reference: enters a linear slope on the logit of the JRA-30 DOI response probability,
-  `e_auc_logit * AUC_CELECOXIB` (FDA 2006 celecoxib pharmacometrics review, E-R Model
+  `cov_auc_logit * AUC_CELECOXIB` (FDA 2006 celecoxib pharmacometrics review, E-R Model
   7, slope 0.253 per ug*h/mL). Member of the `AUC_<DRUG>` family. The source model
   used the TYPICAL-individual AUC (no eta); the Bayes-predicted AUC gave a non-significant
   slope (Model 6, 0.106) and is a different column definition. Compute from `modellib(''FDA_2006_celecoxib_pk'')`

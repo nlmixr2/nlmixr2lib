@@ -1,0 +1,33 @@
+names:
+- AUC_DANOFLOXACIN_ILEUM
+type: continuous
+scope: specific
+units: h*ug/mL
+description: 'Danofloxacin area under the concentration-time curve over 24 h (AUC24h)
+  in ileum ultrafiltrate, the luminal fluid drawn through an ultrafiltration probe
+  implanted in the ileum, used as the numerator of the AUC24h/MIC index that drives
+  an ex vivo inhibitory sigmoid Emax PK/PD-index model with no PK ODE of its own;
+  the model divides it by its own `mic` parameter. Ultrafiltrate holds free (unbound)
+  drug only. In the founding ex vivo design each ultrafiltrate sample is incubated
+  with the inoculum at its own constant concentration for 24 h, so the value is 24
+  times the sample concentration; an in vivo non-compartmental AUC0-24 in the same
+  matrix is the quantity it stands for when the model is used to compare regimens.
+  Units: equivalently `mg*h/L`. Document per-model via `covariateData[[AUC_DANOFLOXACIN_ILEUM]]$units`
+  if a different unit is used.'
+source_aliases:
+- alias: AUC24h
+  note: '`AUC24h` -- numerator of the `AUC24h/MIC` index in Yang 2021 (Sci Rep 11:681)
+    Materials and methods, ''PK-PD integration for DAN in ileum ultrafiltrate'', Table
+    5 and Figure 4A; the in vivo `AUC0-24` of Table 2 (Ultrafiltrate column, 85.32
+    +/- 8.57 h*ug/mL after 2.5 mg/kg intramuscularly).'
+  from: bullet
+example_models: Yang_2021_danofloxacin_pig_ileum_aucmic.R
+notes: 'Reference: set to 0 for the drug-free control so the sigmoid term vanishes
+  and the prediction reduces to the zero-exposure value `e0`. Specific scope -- danofloxacin-specific,
+  ileum-ultrafiltrate (free luminal drug) matrix. Member of the `AUC_<DRUG>` family
+  with the matrix suffix of its siblings `AUC_DANOFLOXACIN_LUNG` (lung tissue) and
+  `AUC_DANOFLOXACIN_SERUM` (serum). Absolute form plus a model `mic` parameter per
+  the `AUCMIC_TYLO` rule: the strain MIC of 0.5 ug/mL splits the source''s own index
+  (85.32 / 0.5 = 170.64 h, Yang 2021 Table 4). Peak-concentration twin: `CMAX_DANOFLOXACIN_ILEUM`.'
+gloss: canonical for danofloxacin AUC over 24 h in ileum ultrafiltrate
+section: Drug exposure metrics

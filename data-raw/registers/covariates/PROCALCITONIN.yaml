@@ -41,7 +41,7 @@ notes: 'Reference: used with power scaling `(PROCALCITONIN / ref)^exponent` or e
   `CRP`, `IL6`, `IL8` and `AAG`, and is **not** an alias of any of them. The name
   is spelled out in full rather than abbreviated to `PCT` for the collision reasons
   given under Source aliases; the matching covariate-effect parameter is therefore
-  `e_procalcitonin_<param>` (e.g. `e_procalcitonin_cl`), not `e_pct_<param>`. Procalcitonin
+  `cov_procalcitonin_<param>` (e.g. `cov_procalcitonin_cl`), not `cov_pct_<param>`. Procalcitonin
   is induced far more selectively by bacterial infection than C-reactive protein is
   (CRP rises in viral infection, autoimmune flare and tissue injury alike), rises
   and falls faster than CRP, and is measured on a separate immunoassay -- papers routinely

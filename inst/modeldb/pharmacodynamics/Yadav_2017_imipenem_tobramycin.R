@@ -69,7 +69,7 @@ Yadav_2017_imipenem_tobramycin <- function() {
       units = "mg/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying covariate supplied externally; the murine experiment delivered humanized exposure via imipenem 60 or 77 mg/kg s.c. every 2 h (total daily doses 720 or 924 mg/kg), targeting the plasma unbound concentration profiles of 4 or 5 g/day continuous infusion (with a 1 g loading dose) in critically ill patients. The driver PK is the one-compartment s.c. model of equations 1-3 with ka, ke, V/F and fu from the murine imipenem PK reference (Katsube 2008) -- numerical PK parameter values not reported in the present paper. Preclinical experimental input -- not in inst/references/covariate-columns.md (the canonical register is for human pop-PK covariates and does not apply to this in-vivo murine PD model).",
+      notes = "Time-varying covariate supplied externally; the murine experiment delivered humanized exposure via imipenem 60 or 77 mg/kg s.c. every 2 h (total daily doses 720 or 924 mg/kg), targeting the plasma unbound concentration profiles of 4 or 5 g/day continuous infusion (with a 1 g loading dose) in critically ill patients. The driver PK is the one-compartment s.c. model of equations 1-3 with ka, ke, V/F and fu from the murine imipenem PK reference (Katsube 2008) -- numerical PK parameter values not reported in the present paper. Preclinical experimental input -- not in data-raw/registers/covariates/ (the canonical register is for human pop-PK covariates and does not apply to this in-vivo murine PD model).",
       source_name = "Imipenem concentration (paper Methods, Eqs 1-3; Fig. 1 legend)"
     ),
     CU_TOBRAMYCIN_MGL = list(
@@ -77,7 +77,7 @@ Yadav_2017_imipenem_tobramycin <- function() {
       units = "mg/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying covariate supplied externally; the murine experiment delivered humanized exposure via tobramycin s.c. fractionated doses (33.3 percent at 0 h; 16.65 percent at 4, 8, and 12 h; 8.37 percent at 16 and 20 h; total daily 73 mg/kg) targeting the plasma unbound profile of 7 mg/kg q24h as a 0.5 h infusion in humans. The driver PK is the one-compartment s.c. model of equations 1-3 with ka, ke, V/F and fu from the murine tobramycin PK reference (Moffie 1993) -- numerical PK parameter values not reported in the present paper. Preclinical experimental input -- not in inst/references/covariate-columns.md.",
+      notes = "Time-varying covariate supplied externally; the murine experiment delivered humanized exposure via tobramycin s.c. fractionated doses (33.3 percent at 0 h; 16.65 percent at 4, 8, and 12 h; 8.37 percent at 16 and 20 h; total daily 73 mg/kg) targeting the plasma unbound profile of 7 mg/kg q24h as a 0.5 h infusion in humans. The driver PK is the one-compartment s.c. model of equations 1-3 with ka, ke, V/F and fu from the murine tobramycin PK reference (Moffie 1993) -- numerical PK parameter values not reported in the present paper. Preclinical experimental input -- not in data-raw/registers/covariates/.",
       source_name = "Tobramycin concentration (paper Methods, Eqs 1-3; Fig. 1 legend)"
     )
   )

@@ -1,0 +1,9 @@
+names:
+- triglyceride
+role: Serum or plasma triglyceride concentration PD output (units stated per model;
+  mmol/L in the founding model).
+example_models: Schmith_2015_alitretinoin_triglyceride.R
+notes: Spelled out, as a sibling of `ldl` and `hdl`; the abbreviations `tg` / `TG`
+  are rejected as ambiguous (see `thyroglobulin`).
+gloss: canonical triglyceride PD output
+section: Lab values and endogenous biomarker compartments

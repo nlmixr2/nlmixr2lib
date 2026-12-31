@@ -91,9 +91,9 @@ to give the variances nlmixr2 expects.
 | `lvc` = log(7.97) | 7.97 L | Table 1, `V1 (L)` (S.E. 1.25, R.S.E. 15.71%, P2.5-P97.5 5.89-10.79) |
 | `lq` = log(2.54) | 2.54 L/h | Table 1, `Q (L/hr)` (S.E. 0.46, R.S.E. 18.08%, P2.5-P97.5 1.8-3.59) |
 | `lvp` = log(9.59) | 9.59 L | Table 1, `V2 (L)` (S.E. 1.45, R.S.E. 15.09%, P2.5-P97.5 7.17-12.83) |
-| `e_crcl_cl` | 0.85 | Table 1, `Theta_U25 GFR` (S.E. 0.064, R.S.E. 7.6%, P2.5-P97.5 0.72-0.97) |
-| `e_wt_cl_q` | 0.75 (fixed) | Table 1 equations, `(Wt/28.4)^0.75` on Cl and Q; no S.E. row |
-| `e_wt_vc_vp` | 1 (fixed) | Table 1 equations, `(Wt/28.4)^1` on V1 and V2; no S.E. row |
+| `cov_crcl_cl` | 0.85 | Table 1, `Theta_U25 GFR` (S.E. 0.064, R.S.E. 7.6%, P2.5-P97.5 0.72-0.97) |
+| `cov_wt_cl_q` | 0.75 (fixed) | Table 1 equations, `(Wt/28.4)^0.75` on Cl and Q; no S.E. row |
+| `cov_wt_vc_vp` | 1 (fixed) | Table 1 equations, `(Wt/28.4)^1` on V1 and V2; no S.E. row |
 | `etalcl` | 0.53^2 = 0.2809 | Table 1, `omega_Cl` = 0.53 (C.V. 57.37%) |
 | `etalvc` | 0.67^2 = 0.4489 | Table 1, `omega_V1` = 0.67 (C.V. 75.05%) |
 | `etalq` | 0.68^2 = 0.4624 | Table 1, `omega_Q` = 0.68 (C.V. 76.89%) |

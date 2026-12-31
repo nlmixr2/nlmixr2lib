@@ -104,12 +104,12 @@ review. "Table 1" and "Table 2" are the main paper; "Table S*n*" is Data S1.
 | `fm_cyp3a4` | 0.8 | Table 1 `fm CYP3A4` (remainder 0.2 to CYP2D6). |
 | `fumin`, `fumax`, `cup50` | 0.0283, 0.0628, 5.337 mg/L | Fitted to the five printed `fu`-vs-concentration points in Table 1. |
 | `eh`, `egut` | 0.2199, 0.1490 | Jointly pinned by the printed CL/F = 29 L/h (with f_a 0.8, B:P 0.778, Q_H 90 L/h) and the calibrated baseline bioavailability. |
-| `e_conmed_itraconazole_cyp3a4` | log(0.1378) | Back-solved from the Table S6 AUC ratio 4.62 (125 mg). |
-| `e_conmed_erythromycin_cyp3a4` | log(0.3722) | Back-solved from the AUC ratio 2.68 (Abstract; Figure 3). |
-| `e_conmed_fluconazole_cyp3a4` | log(0.4102) | Back-solved from the AUC ratio 2.48 (Abstract; Figure 3). |
-| `e_conmed_cimetidine_cyp3a4` | log(0.7386) | Back-solved from the AUC ratio 1.42 (Abstract; Figure 3). |
-| `e_conmed_efv_cyp3a4` | log(2.0791) | Back-solved from the AUC ratio 0.349 (Figure 3; Abstract and Discussion round to 0.35). |
-| `e_conmed_rifampicin_cyp3a4` | log(3.1347) | Back-solved from the AUC ratio 0.167 (Figure 3; Abstract and Discussion round to 0.17). |
+| `cov_conmed_itraconazole_cyp3a4` | log(0.1378) | Back-solved from the Table S6 AUC ratio 4.62 (125 mg). |
+| `cov_conmed_erythromycin_cyp3a4` | log(0.3722) | Back-solved from the AUC ratio 2.68 (Abstract; Figure 3). |
+| `cov_conmed_fluconazole_cyp3a4` | log(0.4102) | Back-solved from the AUC ratio 2.48 (Abstract; Figure 3). |
+| `cov_conmed_cimetidine_cyp3a4` | log(0.7386) | Back-solved from the AUC ratio 1.42 (Abstract; Figure 3). |
+| `cov_conmed_efv_cyp3a4` | log(2.0791) | Back-solved from the AUC ratio 0.349 (Figure 3; Abstract and Discussion round to 0.35). |
+| `cov_conmed_rifampicin_cyp3a4` | log(3.1347) | Back-solved from the AUC ratio 0.167 (Figure 3; Abstract and Discussion round to 0.17). |
 | `propSd` | fixed(0) | No residual-error model is reported; this is a simulation model. |
 | ODE structure | n/a | Figure 1 (modeling-strategy schematic) and Section 2.3. |
 

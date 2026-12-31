@@ -26,7 +26,7 @@ Poels_2025_elranatamab_qsp <- function() {
 
   # Every ODE state maps onto a canonical compartment name, except the
   # cumulative cytokine exposure bookkeeping state. The eleven new canonicals
-  # this model founds are registered in inst/references/compartment-names.md;
+  # this model founds are registered in data-raw/registers/compartments/;
   # the naming was approved by the maintainers, with the cytokine chain
   # deliberately kept in the generic `cytokine_*` namespace rather than `il6_*`,
   # because the paper models a generic pro-inflammatory cytokine and IL-6 is

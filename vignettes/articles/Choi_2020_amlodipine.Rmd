@@ -1,0 +1,683 @@
+---
+title: "Amlodipine (Choi 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Amlodipine (Choi 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod <- readModelDb("Choi_2020_amlodipine")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Drug Des Devel Ther 2020;14:811-821](https://doi.org/10.2147/DDDT.S236701) ([PMC7049277](https://pmc.ncbi.nlm.nih.gov/articles/PMC7049277/))
+
+# Population
+
+The population pharmacokinetic (PK) model was developed from plasma amlodipine
+concentration-time data collected in 30 adult participants enrolled in a
+single-center human pharmacology study at Seoul St. Mary's Hospital, Seoul,
+Republic of Korea (ClinicalTrials.gov identifier NCT02205151; IRB approval
+KC14MDSF0427; Choi 2020, Materials and Methods, "Actual Data"). Each participant
+received a single oral 5 mg amlodipine tablet with 150 mL of water at 09:00
+after overnight fasting, co-administered with fimasartan (no PK interaction
+between amlodipine and fimasartan per Yi et al. 2011).
+
+Plasma samples were collected pre-dose and at 1, 2, 3, 4, 6, 8, 12, 24, 48, 72,
+96, and 144 h post-dose and assayed by HPLC-MS/MS over a validated range of
+0.2 ng/mL (lower limit of quantification, LLOQ) to 32.0 ng/mL. Baseline
+demographics (age, body weight, sex, and race/ethnicity) were not tabulated in
+Choi 2020, and no covariates were included in the final structural model. The
+authors fitted the model in NONMEM 7.4 (FOCE-I) with a 1,000-replicate
+bootstrap and then used the final model as the reference ("true") model for a
+7-day multiple-dose stochastic simulation and estimation (SSE) evaluation of
+trough-sampling designs in PsN 4.9.0.
+
+The same information is available programmatically via the model's `population`
+metadata (`rxode2::rxode(readModelDb("Choi_2020_amlodipine"))$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Choi_2020_amlodipine.R`. The table below
+collects every parameter and structural equation in one place for review.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (`CL/F`) | `log(36.4)` (36.4 L/h, RSE 3.30%) | Choi 2020 Table 2; Results "Amlodipine PK Model" |
+| `lvc` (`Vc/F`) | `log(1150)` (1,150 L, RSE 5.89%) | Choi 2020 Table 2; Results "Amlodipine PK Model" |
+| `lq` (`Q/F`) | `log(118)` (118 L/h, RSE 13.0%) | Choi 2020 Table 2; Results "Amlodipine PK Model" |
+| `lvp` (`Vp/F`) | `log(910)` (910 L, RSE 7.33%) | Choi 2020 Table 2; Results "Amlodipine PK Model" |
+| `lka` (`ka`) | `log(0.563)` (0.563 1/h, RSE 10.6%) | Choi 2020 Table 2; Results "Amlodipine PK Model" |
+| `lffo` (`F1`) | `log(0.762)` (0.762, RSE 4.00%) | Choi 2020 Table 2; Results "Amlodipine PK Model" |
+| `ld2` (`D2`) | `log(2.36)` (2.36 h, RSE 4.58%) | Choi 2020 Table 2; Results "Amlodipine PK Model" |
+| `ltlag` (`ALAG1`) | `log(0.51)` (0.51 h, RSE 4.22%) | Choi 2020 Table 2; Results "Amlodipine PK Model" |
+| `ltlag2` (`ALAG2`) | `log(3.85)` (3.85 h, RSE 4.81%) | Choi 2020 Table 2; Results "Amlodipine PK Model" |
+| `etalcl` (`omega_CL/F^2`) | `0.0781` (variance, RSE 17.6%) | Choi 2020 Table 2; Methods "Population PK Modeling" |
+| `etalvc` (`omega_Vc/F^2`) | `0.0714` (variance, RSE 19.4%) | Choi 2020 Table 2; Methods "Population PK Modeling" |
+| `etalvp` (`omega_Vp/F^2`) | `0.0481` (variance, RSE 27.5%) | Choi 2020 Table 2; Methods "Population PK Modeling" |
+| `etalka` (`omega_ka^2`) | `0.308` (variance, RSE 18.1%) | Choi 2020 Table 2; Methods "Population PK Modeling" |
+| `etaltlag` (`omega_ALAG1^2`) | `0.0555` (variance, RSE 34.7%) | Choi 2020 Table 2; Methods "Population PK Modeling" |
+| `etalffo` (`omega_F1^2`) | `0.0178` (variance, RSE 36.6%) | Choi 2020 Table 2; Methods "Population PK Modeling" |
+| `propSd` (`sigma_prop`) | `0.118` (SD, 11.8% CV, RSE 7.69%) | Choi 2020 Table 2 |
+| `P_i = P_TV * exp(eta_i)` | Log-normal IIV | Choi 2020 Methods "Population PK Modeling" (unnumbered equation) |
+| `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)` | 2-cmt with parallel 1st-order + zero-order absorption | Choi 2020 Figure 2; Results "Amlodipine PK Model" |
+| `f(depot) = min(F1, 1)`, `f(central) = 1 - min(F1, 1)` | Parallel split of oral dose; capped at 1 | Choi 2020 Table 2 and Figure 2 (see Assumptions and deviations) |
+| `alag(depot) = ALAG1`, `alag(central) = ALAG2`, `dur(central) = D2` | Lag times and zero-order duration | Choi 2020 Table 2 and Figure 2 |
+| `Cc = (central / vc) * 1000` | mg / L converted to ng/mL | Choi 2020 Methods (5 mg dose, LLOQ 0.2 ng/mL) and Table 2 (Vc/F in L) |
+
+# Virtual cohort
+
+Original individual observed data from NCT02205151 are not publicly available
+(Choi 2020, Materials and Methods, "Actual Data"). Because the final model
+includes no covariates, two virtual cohorts of 150 subjects each (disjoint
+subject IDs, within the 200-per-arm cap) are constructed to match the two
+regimens evaluated in Choi 2020:
+
+1. **Single dose 5 mg** (0-144 h, matching Figure 1 and the clinical study
+   sampling schedule, plus denser grid points around absorption).
+2. **Multiple dose 5 mg QD for 7 days** (doses at 0, 24, 48, 72, 96, 120, and
+   144 h, with Day-7 full-PK sampling from 144 to 168 h matching Table 1 and
+   Figure 5).
+
+Each oral dose is supplied as two parallel dose records at the same dosing
+time: one targeting `cmt = "depot"` (`rate = 0`) for the first-order arm and
+one targeting `cmt = "central"` with `rate = -2` so `rxode2` applies the
+modelled zero-order duration `dur(central) <- d2`.
+
+```{r cohort}
+set.seed(20200301)
+
+make_amlodipine_cohort <- function(n, dose_times, obs_times, treatment_label,
+                                   dose_mg = 5, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+
+  doses_fo <- tidyr::crossing(id = ids, time = dose_times) |>
+    dplyr::mutate(
+      evid = 1L,
+      amt = dose_mg,
+      cmt = "depot",
+      rate = 0,
+      treatment = treatment_label
+    )
+
+  doses_zo <- tidyr::crossing(id = ids, time = dose_times) |>
+    dplyr::mutate(
+      evid = 1L,
+      amt = dose_mg,
+      cmt = "central",
+      rate = -2,
+      treatment = treatment_label
+    )
+
+  obs <- tidyr::crossing(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      evid = 0L,
+      amt = 0,
+      cmt = "central",
+      rate = 0,
+      treatment = treatment_label
+    )
+
+  dplyr::bind_rows(doses_fo, doses_zo, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid), cmt)
+}
+
+# Exact clinical study timepoints (Figure 1) plus fine absorption points
+sd_study_times <- c(0, 1, 2, 3, 4, 6, 8, 12, 24, 48, 72, 96, 144)
+sd_obs_times <- sort(unique(c(
+  sd_study_times,
+  0.5, 1.5, 2.5, 3.5, 4.5, 5, 5.5, 6.21, 7, 10, 16, 36, 60, 120
+)))
+
+# Exact Day-7 sampling times (Table 1 / Figure 5) plus daily pre-dose troughs
+md_d7_study_times <- c(
+  144, 144.33, 144.66, 145, 145.5, 146, 147, 148,
+  149, 150, 151, 152, 154, 156, 168
+)
+md_trough_times <- c(0, 24, 48, 72, 96, 120)
+md_obs_times <- sort(unique(c(
+  md_trough_times,
+  seq(6, 126, by = 24),
+  md_d7_study_times,
+  150.21, 160, 164
+)))
+
+n_per_arm <- 150L
+ev_sd <- make_amlodipine_cohort(
+  n = n_per_arm,
+  dose_times = 0,
+  obs_times = sd_obs_times,
+  treatment_label = "Single dose 5 mg",
+  id_offset = 0L
+)
+ev_md <- make_amlodipine_cohort(
+  n = n_per_arm,
+  dose_times = seq(0, 144, by = 24),
+  obs_times = md_obs_times,
+  treatment_label = "Multiple dose 5 mg QD (7 days)",
+  id_offset = n_per_arm
+)
+
+events <- dplyr::bind_rows(ev_sd, ev_md)
+
+# Guard against duplicate IDs across cohorts or duplicate records per compartment
+stopifnot(length(intersect(unique(ev_sd$id), unique(ev_md$id))) == 0L)
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid", "cmt")]))
+```
+
+# Simulation
+
+We run both a stochastic population simulation (with between-subject
+variability on individual predicted plasma concentrations `Cc`) and a
+deterministic typical-value simulation (`rxode2::zeroRe()`) to verify exact
+two-compartment mass balance and terminal elimination kinetics.
+
+```{r simulate}
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment"),
+  addlKeepsCov = FALSE,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+# Typical-value (zero random effects) single-dose and Day-7 profiles, plus an
+# extended single-dose horizon (0-336 h) for deterministic AUC0-inf / t1/2 checks
+mod_typical <- ui |> rxode2::zeroRe()
+
+ev_typ_sd <- make_amlodipine_cohort(
+  n = 1L,
+  dose_times = 0,
+  obs_times = sort(unique(c(sd_obs_times, 168, 192, 240, 288, 336))),
+  treatment_label = "Single dose 5 mg",
+  id_offset = 0L
+)
+ev_typ_md <- make_amlodipine_cohort(
+  n = 1L,
+  dose_times = seq(0, 144, by = 24),
+  obs_times = md_obs_times,
+  treatment_label = "Multiple dose 5 mg QD (7 days)",
+  id_offset = 1L
+)
+ev_typ <- dplyr::bind_rows(ev_typ_sd, ev_typ_md)
+
+sim_typ <- rxode2::rxSolve(
+  mod_typical,
+  events = ev_typ,
+  keep = c("treatment"),
+  addlKeepsCov = FALSE,
+  rtol = 1e-10,
+  atol = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+# Deterministic verification of non-negativity, terminal half-life, and mass balance
+stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc, na.rm = TRUE), na.rm = TRUE))
+stopifnot(all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc, na.rm = TRUE), na.rm = TRUE))
+
+typ_sd <- sim_typ |>
+  dplyr::filter(treatment == "Single dose 5 mg") |>
+  dplyr::arrange(time)
+
+# Analytic 2-compartment terminal elimination rate beta and half-life
+k10 <- 36.4 / 1150
+k12 <- 118 / 1150
+k21 <- 118 / 910
+beta_analytic <- ((k10 + k12 + k21) -
+  sqrt((k10 + k12 + k21)^2 - 4 * k10 * k21)) / 2
+thalf_analytic <- log(2) / beta_analytic
+
+# Numeric terminal half-life from 96-336 h (well after distributional equilibrium)
+term_fit <- stats::lm(log(Cc) ~ time, data = dplyr::filter(typ_sd, time >= 96))
+thalf_numeric <- -log(2) / unname(stats::coef(term_fit)[["time"]])
+stopifnot(abs(thalf_numeric / thalf_analytic - 1) < 1e-3)
+
+# Theoretical AUC0-inf = Dose / (CL/F) = 5e6 ng / 36400 mL/h = 137.36 ng*h/mL
+auc_inf_analytic <- (5 * 1e6) / (36.4 * 1000)
+```
+
+For the typical subject receiving a single 5 mg oral dose, the packaged model
+produces a terminal elimination half-life of `r round(thalf_numeric, 2)` h
+(analytic two-compartment `t1/2,beta =` `r round(thalf_analytic, 2)` h,
+consistent with the 40-50 h literature range stated in Choi 2020 Introduction),
+a peak concentration (`Cmax`) of `r round(max(typ_sd$Cc), 2)` ng/mL at
+`Tmax =` `r typ_sd$time[which.max(typ_sd$Cc)]` h (coinciding with the end of
+the delayed zero-order absorption burst at `ALAG2 + D2 = 3.85 + 2.36 = 6.21` h),
+and a 144 h plasma concentration of
+`r round(typ_sd$Cc[typ_sd$time == 144], 3)` ng/mL (near the 0.2 ng/mL assay
+LLOQ).
+
+# Replicate published figures
+
+## Figure 1: Single-dose 5 mg plasma concentration-time profile
+
+Figure 1 of Choi 2020 shows the observed mean (+/- SD) plasma concentration
+profile after a single 5 mg oral dose of amlodipine over 0-144 h on both linear
+and semilogarithmic scales. The panels below plot the simulated median, 90%
+prediction interval (5th-95th percentiles), and simulated mean +/- SD at the
+clinical study sampling times.
+
+```{r figure-1}
+sd_summary <- sim |>
+  dplyr::filter(treatment == "Single dose 5 mg") |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    mean_cc = mean(Cc, na.rm = TRUE),
+    sd_cc = stats::sd(Cc, na.rm = TRUE),
+    q05 = stats::quantile(Cc, 0.05, na.rm = TRUE),
+    q50 = stats::quantile(Cc, 0.50, na.rm = TRUE),
+    q95 = stats::quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+sd_study_pts <- sd_summary |>
+  dplyr::filter(time %in% sd_study_times)
+
+p_fig1_lin <- ggplot(sd_summary, aes(x = time)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "grey75", alpha = 0.6) +
+  geom_line(aes(y = q50), linewidth = 0.8) +
+  geom_point(data = sd_study_pts, aes(y = mean_cc), size = 1.8) +
+  geom_errorbar(
+    data = sd_study_pts,
+    aes(ymin = pmax(mean_cc - sd_cc, 0), ymax = mean_cc + sd_cc),
+    width = 2.5,
+    linewidth = 0.4
+  ) +
+  geom_hline(yintercept = 0.2, linetype = "dashed", colour = "grey40") +
+  labs(
+    x = "Time after dose (h)",
+    y = "Plasma amlodipine concentration (ng/mL)",
+    title = "Figure 1A - Single-dose 5 mg amlodipine (linear scale)",
+    caption = paste(
+      "Replicates Figure 1A of Choi 2020. Solid line: simulated median;",
+      "shaded band: 90% PI; points/bars: simulated mean +/- SD at study",
+      "sampling times; dashed line: 0.2 ng/mL LLOQ."
+    )
+  ) +
+  theme_bw()
+
+sd_summary_pos <- sd_summary[sd_summary$q05 > 0, , drop = FALSE]
+sd_study_pts_pos <- sd_study_pts[sd_study_pts$mean_cc > 0, , drop = FALSE]
+
+p_fig1_log <- ggplot(sd_summary_pos, aes(x = time)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "grey75", alpha = 0.6) +
+  geom_line(aes(y = q50), linewidth = 0.8) +
+  geom_point(data = sd_study_pts_pos, aes(y = mean_cc), size = 1.8) +
+  geom_hline(yintercept = 0.2, linetype = "dashed", colour = "grey40") +
+  scale_y_log10() +
+  labs(
+    x = "Time after dose (h)",
+    y = "Plasma amlodipine concentration (ng/mL, log10)",
+    title = "Figure 1B - Single-dose 5 mg amlodipine (semilogarithmic scale)",
+    caption = "Replicates Figure 1B of Choi 2020. Dashed line: 0.2 ng/mL LLOQ."
+  ) +
+  theme_bw()
+
+print(p_fig1_lin)
+print(p_fig1_log)
+```
+
+## Figure 5: Day-7 multiple-dose plasma concentration-time profile
+
+Figure 5 of Choi 2020 shows the predicted Day-7 (144-168 h, following seven
+consecutive daily 5 mg doses) median concentration curve and 90% prediction
+interval alongside the virtual observations generated from the true PK
+parameters at 144, 144.33, 144.66, 145, 145.5, 146, 147, 148, 149, 150, 151,
+152, 154, 156, and 168 h on linear (A) and semilogarithmic (B) scales.
+
+```{r figure-5}
+md_d7_summary <- sim |>
+  dplyr::filter(
+    treatment == "Multiple dose 5 mg QD (7 days)",
+    time >= 144,
+    time <= 168
+  ) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    q05 = stats::quantile(Cc, 0.05, na.rm = TRUE),
+    q50 = stats::quantile(Cc, 0.50, na.rm = TRUE),
+    q95 = stats::quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+typ_md_d7 <- sim_typ |>
+  dplyr::filter(
+    treatment == "Multiple dose 5 mg QD (7 days)",
+    time %in% md_d7_study_times
+  )
+
+p_fig5_lin <- ggplot(md_d7_summary, aes(x = time)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "grey75", alpha = 0.6) +
+  geom_line(aes(y = q50), linewidth = 0.8) +
+  geom_point(data = typ_md_d7, aes(y = Cc), size = 1.8) +
+  labs(
+    x = "Time after first dose (h)",
+    y = "Plasma amlodipine concentration (ng/mL)",
+    title = "Figure 5A - Day-7 multiple-dose 5 mg QD profile (linear scale)",
+    caption = paste(
+      "Replicates Figure 5A of Choi 2020 (144-168 h after 7 daily 5 mg doses).",
+      "Solid line: simulated median; grey band: 90% PI; points: typical-value",
+      "predictions at the Table 1 / Figure 5 sampling times."
+    )
+  ) +
+  theme_bw()
+
+p_fig5_log <- ggplot(md_d7_summary, aes(x = time)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "grey75", alpha = 0.6) +
+  geom_line(aes(y = q50), linewidth = 0.8) +
+  geom_point(data = typ_md_d7, aes(y = Cc), size = 1.8) +
+  scale_y_log10() +
+  labs(
+    x = "Time after first dose (h)",
+    y = "Plasma amlodipine concentration (ng/mL, log10)",
+    title = "Figure 5B - Day-7 multiple-dose 5 mg QD profile (semilogarithmic scale)",
+    caption = "Replicates Figure 5B of Choi 2020 (144-168 h)."
+  ) +
+  theme_bw()
+
+print(p_fig5_lin)
+print(p_fig5_log)
+```
+
+## Multi-day trough accumulation (Days 1-7)
+
+To illustrate the central finding of Choi 2020 -- that early pre-dose troughs
+(24 h and 48 h, scenario 2s1) carry strong information about distribution and
+accumulation before steady state is reached -- the figure below shows the
+simulated pre-dose trough trajectory across Days 1 through 7.
+
+```{r trough-accumulation}
+trough_summary <- sim |>
+  dplyr::filter(
+    treatment == "Multiple dose 5 mg QD (7 days)",
+    time %in% c(24, 48, 72, 96, 120, 144, 168)
+  ) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    q05 = stats::quantile(Cc, 0.05, na.rm = TRUE),
+    q50 = stats::quantile(Cc, 0.50, na.rm = TRUE),
+    q95 = stats::quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(trough_summary, aes(x = time, y = q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "grey80", alpha = 0.6) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2) +
+  scale_x_continuous(breaks = seq(24, 168, by = 24)) +
+  labs(
+    x = "Time after first dose (h)",
+    y = "Pre-dose trough concentration (ng/mL)",
+    title = "Pre-dose trough accumulation during 5 mg QD dosing",
+    caption = "Median and 90% PI of simulated trough concentrations across 7 daily doses."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Noncompartmental pharmacokinetic parameters are computed with `PKNCA` for both
+regimens (single-dose 5 mg over 0-144 h with extrapolation to infinity, and
+multiple-dose 5 mg QD over the Day-7 dosing interval 144-168 h). For the
+dual-record dosing table, `PKNCAdose()` uses one nominal 5 mg row per
+administration (`cmt == "depot"`) so each oral dose is counted once.
+
+```{r pknca}
+# Single-dose NCA (0-144 h, with infinity extrapolation)
+sim_nca_sd <- sim |>
+  dplyr::filter(treatment == "Single dose 5 mg", !is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time = 0 guarantee per PKNCA convention
+sim_nca_sd <- dplyr::bind_rows(
+  sim_nca_sd,
+  sim_nca_sd |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sd <- ev_sd |>
+  dplyr::filter(evid == 1L, cmt == "depot") |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj_sd <- PKNCA::PKNCAconc(
+  sim_nca_sd,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_obj_sd <- PKNCA::PKNCAdose(
+  dose_sd,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_sd <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE,
+  clast.obs = TRUE
+)
+
+nca_res_sd <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj_sd, dose_obj_sd, intervals = intervals_sd)
+)
+
+# Multiple-dose Day-7 NCA (144-168 h interval; pass full 0-168 h profile and
+# let PKNCA slice the Day-7 interval cleanly)
+sim_nca_md <- sim |>
+  dplyr::filter(treatment == "Multiple dose 5 mg QD (7 days)", !is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_md <- ev_md |>
+  dplyr::filter(evid == 1L, cmt == "depot") |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj_md <- PKNCA::PKNCAconc(
+  sim_nca_md,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_obj_md <- PKNCA::PKNCAdose(
+  dose_md,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_md <- data.frame(
+  start = 144,
+  end = 168,
+  cmax = TRUE,
+  tmax = TRUE,
+  cmin = TRUE,
+  clast.obs = TRUE,
+  auclast = TRUE,
+  cav = TRUE
+)
+
+nca_res_md <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj_md, dose_obj_md, intervals = intervals_md)
+)
+
+# Typical-value single-dose NCA for deterministic AUC0-inf / t1/2 check
+typ_nca_sd <- typ_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+typ_dose_sd <- ev_typ_sd |>
+  dplyr::filter(evid == 1L, cmt == "depot") |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_typ_sd <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(typ_nca_sd, Cc ~ time | treatment + id,
+                     concu = "ng/mL", timeu = "h"),
+    PKNCA::PKNCAdose(typ_dose_sd, amt ~ time | treatment + id,
+                     doseu = "mg"),
+    intervals = intervals_sd
+  )
+)
+
+typ_res_df <- as.data.frame(nca_typ_sd$result)
+typ_aucinf <- typ_res_df$PPORRES[typ_res_df$PPTESTCD == "aucinf.obs"]
+typ_thalf <- typ_res_df$PPORRES[typ_res_df$PPTESTCD == "half.life"]
+stopifnot(length(typ_aucinf) == 1L, abs(typ_aucinf / auc_inf_analytic - 1) < 0.02)
+stopifnot(length(typ_thalf) == 1L, abs(typ_thalf / thalf_analytic - 1) < 0.02)
+```
+
+```{r pknca-tables}
+summarise_nca <- function(nca_obj) {
+  as.data.frame(nca_obj$result) |>
+    dplyr::filter(!is.na(PPORRES)) |>
+    dplyr::group_by(treatment, PPTESTCD) |>
+    dplyr::summarise(
+      n = dplyr::n(),
+      median = stats::median(PPORRES),
+      q05 = stats::quantile(PPORRES, 0.05),
+      q95 = stats::quantile(PPORRES, 0.95),
+      .groups = "drop"
+    )
+}
+
+sd_nca_tbl <- summarise_nca(nca_res_sd) |>
+  dplyr::mutate(
+    parameter = vapply(PPTESTCD, nlmixr2lib::ncaParamLabel, character(1)),
+    units = dplyr::case_when(
+      PPTESTCD %in% c("cmax", "clast.obs") ~ "ng/mL",
+      PPTESTCD %in% c("tmax", "half.life") ~ "h",
+      PPTESTCD %in% c("auclast", "aucinf.obs") ~ "ng*h/mL",
+      TRUE ~ ""
+    )
+  ) |>
+  dplyr::select(treatment, parameter, units, n, median, q05, q95)
+
+sd_nca_tbl |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "NCA parameter" = parameter,
+    "Units" = units,
+    "N" = n,
+    "Median" = median,
+    "5th pct" = q05,
+    "95th pct" = q95
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Simulated single-dose 5 mg amlodipine PKNCA summary (0-144 h, N = 150)."
+  )
+
+md_nca_tbl <- summarise_nca(nca_res_md) |>
+  dplyr::mutate(
+    parameter = vapply(PPTESTCD, nlmixr2lib::ncaParamLabel, character(1)),
+    units = dplyr::case_when(
+      PPTESTCD %in% c("cmax", "cmin", "cav", "clast.obs") ~ "ng/mL",
+      PPTESTCD == "tmax" ~ "h",
+      PPTESTCD == "auclast" ~ "ng*h/mL",
+      TRUE ~ ""
+    )
+  ) |>
+  dplyr::select(treatment, parameter, units, n, median, q05, q95)
+
+md_nca_tbl |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "NCA parameter" = parameter,
+    "Units" = units,
+    "N" = n,
+    "Median" = median,
+    "5th pct" = q05,
+    "95th pct" = q95
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Simulated Day-7 multiple-dose 5 mg QD amlodipine PKNCA summary (144-168 h, N = 150)."
+  )
+```
+
+## Comparison against published NCA
+
+Choi 2020 does not tabulate observed NCA summary statistics (such as Cmax,
+Tmax, or AUC) for the clinical study cohort; instead, the paper reports
+amlodipine's literature terminal half-life of 40-50 h and time to
+distributional equilibrium of 16-24 h (Introduction) alongside the model
+parameter estimates in Table 2 and concentration-time profiles in Figures 1
+and 5. The simulated single-dose terminal half-life (typical-value PKNCA
+`r round(typ_thalf, 2)` h; stochastic cohort median
+`r round(sd_nca_tbl$median[sd_nca_tbl$parameter == nlmixr2lib::ncaParamLabel("half.life")], 2)` h)
+falls squarely within the 40-50 h range stated in the Introduction, and the
+typical-value single-dose `AUC0-inf` (`r round(typ_aucinf, 2)` ng*h/mL) agrees
+with the theoretical `Dose / (CL/F) =` `r round(auc_inf_analytic, 2)` ng*h/mL
+to within `r round(100 * abs(typ_aucinf / auc_inf_analytic - 1), 2)`%.
+
+# Assumptions and deviations
+
+- **Parallel two-record oral dosing.** The structural model splits each oral
+  dose between a lagged first-order depot arm (`F1`, `ka`, `ALAG1`) and a
+  lagged zero-order central infusion arm (`1 - F1`, `D2`, `ALAG2`), matching
+  NONMEM ADVAN4 dual-input dosing (Choi 2020 Figure 2 and Table 2). Users must
+  provide two parallel dose records per oral administration: one targeting
+  `cmt = "depot"` (`rate = 0`) and one targeting `cmt = "central"` with
+  `rate = -2`.
+- **Upper bound on log-normal `F1`.** Choi 2020 Methods states that every PK
+  parameter follows `P_i = P_TV * exp(eta_i)`, and Table 2 reports
+  `F1 = 0.762` with `omega_F1^2 = 0.0178` (SD 0.1334) without a logit
+  transformation. Under a pure log-normal distribution, approximately 2.08% of
+  simulated draws exceed 1. The packaged model retains the published log-normal
+  form (`ffo <- exp(lffo + etalffo)`) and caps the split at
+  `ffo_capped <- min(ffo, 1)` so the zero-order arm fraction
+  `1 - ffo_capped` stays non-negative and total absorbed dose fraction remains
+  exactly 1 for every subject.
+- **Typographical discrepancy in Choi 2020 Discussion (`Q/F` vs. `Vp/F`).** In
+  the Discussion (p. 819), the text states "the results of Q/F, the only
+  distribution parameter that allowed estimation of BSV". However, Table 2,
+  Results ("Comparison of the Scenarios"), and Table 3 all consistently assign
+  between-subject variability to `Vp/F` (`omega_Vp/F^2 = 0.0481`, RSE 27.5%)
+  and estimate no BSV on `Q/F`. The packaged model follows Table 2 and Table 3
+  (`etalvp ~ 0.0481`, no eta on `lq`).
+- **Residual error scale.** Table 2 reports `sigma_prop = 0.118` (without a
+  square) immediately below IIV variances explicitly written with squares
+  (`omega^2`). Accordingly, `0.118` is implemented on the proportional SD scale
+  (`propSd <- 0.118`, i.e., 11.8% CV), matching the convention used in prior
+  publications from the same research group (`Choi_2018_metformin`,
+  `Kim_2017_fimasartan`).
+- **Baseline demographics and covariates.** Choi 2020 does not tabulate age,
+  weight, sex, or race/ethnicity for the 30 study participants and includes no
+  covariates in the final model (`covariateData <- list()`).
+- **Supplements and errata.** No supplementary files are associated with the
+  published article (`PMC7049277`), and the PMC XML carries no erratum,
+  corrigendum, or retraction notice (online journal erratum lookup was not
+  available in the offline build environment).

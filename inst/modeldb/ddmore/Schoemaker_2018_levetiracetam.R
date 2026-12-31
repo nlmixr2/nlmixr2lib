@@ -34,7 +34,7 @@ Schoemaker_2018_levetiracetam <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (baseline / off-treatment)",
-      notes = "Source column Q2 (renamed to canonical TRT_PHASE; new entry registered alongside this model in inst/references/covariate-columns.md). The .ctl computes LE = LS0 + Q2 * LTRTE, so TRT_PHASE multiplies the entire treatment effect (placebo + drug). New canonical because Q2 the column name collides with the canonical PK parameter q2 (inter-compartmental clearance to peripheral2).",
+      notes = "Source column Q2 (renamed to canonical TRT_PHASE; new entry registered alongside this model in data-raw/registers/covariates/). The .ctl computes LE = LS0 + Q2 * LTRTE, so TRT_PHASE multiplies the entire treatment effect (placebo + drug). New canonical because Q2 the column name collides with the canonical PK parameter q2 (inter-compartmental clearance to peripheral2).",
       source_name = "Q2"
     ),
     PDV = list(

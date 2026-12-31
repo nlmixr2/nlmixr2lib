@@ -74,7 +74,7 @@ S.1-S.3 and Table 5) are passed via `rxSolve(params = ...)`.
 
 | Symbol / equation | Default value | Units (stored) | Source location |
 |---|---|---|---|
-| `kgrowth` (`k`) | `0.83` | `1/day` | Table 2 & Table S.1 median (7 control sets, range 0.36-1.12) |
+| `kgrow` (`k`) | `0.83` | `1/day` | Table 2 & Table S.1 median (7 control sets, range 0.36-1.12) |
 | `theta_cc` (`theta`) | `0.67` | `fraction` | Table 2 & Table S.1 median (range 0.44-0.91); scaled by `cell_num_convert` in `rhsinvitro.m` |
 | `eta_a` (`eta_A`) | `2.51` | `unitless` | Table 2 & Table S.3 median (25 ug/mL; range 1.82-4.29); multiplied by `100 / her2_exp` in `rhsinvitro.m` |
 | `t_delay_a` (`t_A*`) | `1.93` | `day` | Table 2 & Table S.3 median (50 ug/mL; range 1.80-1.99) |
@@ -102,7 +102,7 @@ S.1-S.3 and Table 5) are passed via `rxSolve(params = ...)`.
 | `ab_adjust = 1 - I(t >= t_A* + t_start_a - 1) * eta_a * 100 * Ab / her2_exp` | `1 - (unitless) * (molecules / (receptors/cell))` (scaled in `rhsinvitro.m`) | `unitless` |
 | `pi_effect = delta_p * (exp(-gamma_p * (t - (t_P* + t_start_p - 1))) + syn) * Pi` | `(1/pmol) * (unitless) * pmol` | `fraction` (confluence reduction) |
 | `pi_adjust = (theta_cc - pi_effect) * cell_num_convert` | `(fraction) * cells` | `cells` (effective carrying capacity) |
-| `d/dt(tumor) = kgrowth * eff_ab_adjust * (1 - tumor / pi_adjust) * tumor` | `(1/day) * (unitless) * (unitless) * cells` | `cells/day` |
+| `d/dt(tumor) = kgrow * eff_ab_adjust * (1 - tumor / pi_adjust) * tumor` | `(1/day) * (unitless) * (unitless) * cells` | `cells/day` |
 | `d/dt(bound_trastuzumab) = beta_a * 1e-19 * (Af - Ab) * (T * her2_exp - Ab) * a_on` | `(1 / (molecules * day)) * molecules * receptors` (1:1 stoichiometry) | `molecules/day` |
 | `d/dt(internalized_paclitaxel) = alpha_p * (Pf - Pi) * (T / cell_num_convert) * p_on` | `(1/day) * pmol * fraction` | `pmol/day` |
 | `confluence = tumor / cell_num_convert` | `cells / cells` | `fraction` |
@@ -195,7 +195,7 @@ dplyr::bind_rows(sim_low, sim_high) |>
 At equilibrium (`tumor = K`, `af_free = 0`, `pf_free = 0`), every right-hand
 side is identically zero:
 
-* `d/dt(tumor) = kgrowth * 1 * (1 - K / K) * K = 0`
+* `d/dt(tumor) = kgrow * 1 * (1 - K / K) * K = 0`
 * `d/dt(bound_trastuzumab) = 0` (`a_on = 0`)
 * `d/dt(internalized_paclitaxel) = 0` (`p_on = 0`)
 
@@ -275,7 +275,7 @@ sim_fig5a <- rxode2::rxSolve(
   ui,
   events = ev_dense,
   params = c(
-    kgrowth = 0.84, theta_cc = 0.91,
+    kgrow = 0.84, theta_cc = 0.91,
     delta_p = 93, gamma_p = 6.68, t_delay_p = 1.48, alpha_p = 0.67,
     t0_cells = 1.6e4, af_free = 0, pf_free = pac_nM_to_pf(25), t_start_p = 1, syn = 1
   )
@@ -288,7 +288,7 @@ sim_fig5b <- rxode2::rxSolve(
   ui,
   events = ev_dense,
   params = c(
-    kgrowth = 0.79, theta_cc = 0.71,
+    kgrow = 0.79, theta_cc = 0.71,
     eta_a = 2.51, t_delay_a = 1.99, beta_a = 8.78,
     t0_cells = 1.5e4, af_free = tmab_ugmL_to_af(25), t_start_a = 1, pf_free = 0
   )
@@ -352,7 +352,7 @@ sim_d4 <- vapply(seq_len(nrow(pac_sets)), function(i) {
     ui,
     events = ev_4d,
     params = c(
-      kgrowth = r$k, theta_cc = r$theta,
+      kgrow = r$k, theta_cc = r$theta,
       delta_p = r$dP, gamma_p = r$gP, t_delay_p = r$tP, alpha_p = r$aP,
       t0_cells = r$t0_conf * cell_num_convert,
       af_free = 0, pf_free = pac_nM_to_pf(r$dose_nM), t_start_p = 1, syn = 1
@@ -413,7 +413,7 @@ sim_combo <- dplyr::bind_rows(lapply(seq_len(nrow(combo_specs)), function(i) {
     ui,
     events = ev_dense,
     params = c(
-      kgrowth = 0.36, theta_cc = 0.91,
+      kgrow = 0.36, theta_cc = 0.91,
       eta_a = 2.51, t_delay_a = 1.99, beta_a = 8.78,
       delta_p = 93, gamma_p = 6.68, t_delay_p = 1.48, alpha_p = 0.67,
       t0_cells = 1.8e4,
@@ -507,7 +507,7 @@ combo_tbl |>
      produce spurious positive tumor growth.
   5. **Variable typo in uploaded `rhsinvitro.m`.** Lines 107 and 113 of the
      GitHub copy of `rhsinvitro.m` reference `g0` where `k = params(1)` is
-     assigned on line 37; `kgrowth` (`k`) is used here.
+     assigned on line 37; `kgrow` (`k`) is used here.
   6. **Trastuzumab dose volume (`Adosevolume`).** Although Methods specifies
      100 uL media per well, `invitroMultiGuessTmAbOnly.m` converts trastuzumab
      concentration (`ug/mL`) to free antibody molecules using `Adosevolume =

@@ -82,12 +82,12 @@ Thakre_2022_risankizumab <- function() {
 
     # Covariate effects from Thakre 2022 Table 1 and Eq. 2 / Eq. 3. All are
     # power exponents on covariates normalized to their reference values.
-    e_wt_cl    <-  0.869;  label("Power exponent of body weight on CL (unitless)")        # Thakre 2022 Table 1
-    e_alb_cl   <- -0.703;  label("Power exponent of serum albumin on CL (unitless)")      # Thakre 2022 Table 1
-    e_creat_cl <- -0.201;  label("Power exponent of serum creatinine on CL (unitless)")   # Thakre 2022 Table 1
-    e_crp_cl   <-  0.0471; label("Power exponent of CRP on CL (unitless)")                # Thakre 2022 Table 1
-    e_age_cl   <- -0.138;  label("Power exponent of age on CL (unitless)")                # Thakre 2022 Table 1
-    e_wt_vc    <-  1.46;   label("Power exponent of body weight on Vc (unitless)")        # Thakre 2022 Table 1
+    cov_wt_cl    <-  0.869;  label("Power exponent of body weight on CL (unitless)")        # Thakre 2022 Table 1
+    cov_alb_cl   <- -0.703;  label("Power exponent of serum albumin on CL (unitless)")      # Thakre 2022 Table 1
+    cov_creat_cl <- -0.201;  label("Power exponent of serum creatinine on CL (unitless)")   # Thakre 2022 Table 1
+    cov_crp_cl   <-  0.0471; label("Power exponent of CRP on CL (unitless)")                # Thakre 2022 Table 1
+    cov_age_cl   <- -0.138;  label("Power exponent of age on CL (unitless)")                # Thakre 2022 Table 1
+    cov_wt_vc    <-  1.46;   label("Power exponent of body weight on Vc (unitless)")        # Thakre 2022 Table 1
 
     # Inter-individual variability. Table 1 reports variances directly
     # (omega^2 on the log scale) and the implied %CV = sqrt(exp(omega^2) - 1) * 100.
@@ -106,13 +106,13 @@ Thakre_2022_risankizumab <- function() {
     # Thakre 2022 Eq. 2 (CL) and Eq. 3 (V1) are power models normalized to
     # each covariate's reference value.
     cl <- exp(lcl + etalcl) *
-      (WT    / 70)^e_wt_cl *
-      (ALB   / 45)^e_alb_cl *
-      (CREAT / 70.73)^e_creat_cl *
-      (CRP   / 5.21)^e_crp_cl *
-      (AGE   / 52)^e_age_cl
+      (WT    / 70)^cov_wt_cl *
+      (ALB   / 45)^cov_alb_cl *
+      (CREAT / 70.73)^cov_creat_cl *
+      (CRP   / 5.21)^cov_crp_cl *
+      (AGE   / 52)^cov_age_cl
 
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     vp <- exp(lvp)
     q  <- exp(lq)

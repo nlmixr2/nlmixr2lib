@@ -88,9 +88,9 @@ Usman_2022_valproic_acid <- function() {
 
     # Covariate effects (PsN scm linear relations, S1 Table 'CLCENT-2',
     # 'CLWT-2', 'VWT-2').
-    e_nonkorean_cl <- 0.386; label("Fractional change in CL for Pakistani vs South Korean patients (unitless)") # Table 2: CL-CENT = 0.386 (RSE 28%); Eqs 1-2
-    e_wt_cl <- 0.0143; label("Linear effect of body weight on CL, centred at 67 kg (1/kg)") # Table 2: CL-WT = 0.0143 (RSE 17%); Eq 3
-    e_wt_vc <- 0.009; label("Linear effect of body weight on V, centred at 67 kg (1/kg)") # Table 2: Vd-WT = 0.009 (RSE 19%); Eq 4
+    cov_nonkorean_cl <- 0.386; label("Fractional change in CL for Pakistani vs South Korean patients (unitless)") # Table 2: CL-CENT = 0.386 (RSE 28%); Eqs 1-2
+    cov_wt_cl <- 0.0143; label("Linear effect of body weight on CL, centred at 67 kg (1/kg)") # Table 2: CL-WT = 0.0143 (RSE 17%); Eq 3
+    cov_wt_vc <- 0.009; label("Linear effect of body weight on V, centred at 67 kg (1/kg)") # Table 2: Vd-WT = 0.009 (RSE 19%); Eq 4
 
     # IIV. Table 2 gives IIV as %. Its RSE is on the variance scale: the
     # bootstrap half-width / (1.96 * estimate * RSE) is 0.51 for CL and 0.50
@@ -112,12 +112,12 @@ Usman_2022_valproic_acid <- function() {
     # paper's Eq 2 prints the Pakistani CL as 0.931 + 0.386 = 1.317 L/h; the
     # fitted scm code gives 0.931 * 1.386 = 1.290 L/h (see vignette Errata).
     cl <- exp(lcl + etalcl) *
-      (1 + e_nonkorean_cl * (1 - RACE_KOREAN)) *
-      (1 + e_wt_cl * (WT - 67))
+      (1 + cov_nonkorean_cl * (1 - RACE_KOREAN)) *
+      (1 + cov_wt_cl * (WT - 67))
 
     # Eq 4. The paper writes the V random effect as eta1; Table 2 reports a
     # separate IIV on Vd, so it is its own eta here.
-    vc <- exp(lvc + etalvc) * (1 + e_wt_vc * (WT - 67))
+    vc <- exp(lvc + etalvc) * (1 + cov_wt_vc * (WT - 67))
 
     kel <- cl / vc
 

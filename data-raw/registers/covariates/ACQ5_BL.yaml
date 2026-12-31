@@ -17,7 +17,7 @@ example_models:
 - Singh_2023_asthma_exacerbation.R
 - Singh_2023_asthma_acq5.R
 notes: 'Reference: the initial condition of a modelled ACQ-5 state, or a centred linear
-  term `1 + e_acq5_bl_<param> * (ACQ5_BL - <ref>)`. Reference value observed: 2 points
+  term `1 + cov_acq5_bl_<param> * (ACQ5_BL - <ref>)`. Reference value observed: 2 points
   (Singh 2023 / Oosterholt 2023 time-to-exacerbation hazard). Member of the `_BL`
   per-subject-baseline instrument-readout family (`IPSS_BL`, `PANSS_BL`, `KSQ_LUNG_BL`):
   an observed pre-treatment readout of the instrument the model predicts, used as

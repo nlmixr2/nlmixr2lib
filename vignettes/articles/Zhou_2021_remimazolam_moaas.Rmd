@@ -70,9 +70,9 @@ follows the Figure S1 control stream and the estimates Table 1.
 | Remimazolam PK (`lcl`, `lvc`, `lq`, `lvp`, `lq2`, `lvp2`, allometry, sex and race effects, IIV block) | fixed | `modellib("Zhou_2021_remimazolam")` (ref. 19, Table 2 of that paper); Methods "Remimazolam exposure" |
 | `lcl_fentanyl`, `lvc_fentanyl`, `lvp_fentanyl`, `lvp2_fentanyl`, `lq_fentanyl`, `lq2_fentanyl` | 0.574 L/min, 12.7, 54.2, 272 L, 4.93, 2.53 L/min (fixed) | Methods "Fentanyl exposure" (ref. 20, Scott and Stanski 1987) |
 | `lke0` | log(0.619) 1/min | Table 1, keo for remimazolam; THETA(1) |
-| `e_bmi_gt25_ke0` | log(1.29) | Table 1; Figure S1 `BMIEFF=THETA(24)**BMIC` |
-| `e_procedure_colonoscopy_ke0` | log(1.78) | Table 1; Figure S1 `PTEFF1 = THETA(25)**PTI1` |
-| `e_procedure_bronchoscopy_ke0` | log(1.25) | Table 1; Figure S1 `PTEFF2 = THETA(26)**PTI2` |
+| `cov_bmi_gt25_ke0` | log(1.29) | Table 1; Figure S1 `BMIEFF=THETA(24)**BMIC` |
+| `cov_procedure_colonoscopy_ke0` | log(1.78) | Table 1; Figure S1 `PTEFF1 = THETA(25)**PTI1` |
+| `cov_procedure_bronchoscopy_ke0` | log(1.25) | Table 1; Figure S1 `PTEFF2 = THETA(26)**PTI2` |
 | `lec50` | log(0.258) ug/mL | Table 1; THETA(3) |
 | `lke0_fentanyl` | log(0.569) 1/min | Table 1; THETA(18) |
 | `lec50_fentanyl` | log(2.30) ng/mL | Table 1; THETA(19) |
@@ -80,8 +80,8 @@ follows the Figure S1 control stream and the estimates Table 1.
 | `emax_trdown`, `emax_trup` | 11.6, 5.12 | Table 1; Figure S1 `PD1`, `PD2` (Hill = 1) |
 | `logit_tr_<from>_<to>` (14) | Table 1 G41 ... G14 | Table 1; Figure S1 `G41 = THETA(4)+PD1` etc. |
 | `p_tr_moderate_rescue`, `p_tr_deep_rescue` | 9/7823, 1/2438 (fixed) | Figure S1 `P26`, `P16` |
-| `e_age_logit_trup` | -1.19 | Table 1; Figure S1 `AGEEFF = SLOPE*(AGE-54)/54` |
-| `e_placebo_logit_trrescue` | 2.81 | Table 1, placebo dropout; Figure S1 `G46`, `G36` |
+| `cov_age_logit_trup` | -1.19 | Table 1; Figure S1 `AGEEFF = SLOPE*(AGE-54)/54` |
+| `cov_placebo_logit_trrescue` | 2.81 | Table 1, placebo dropout; Figure S1 `G46`, `G36` |
 | `etalke0`, `etalec50` | 36.8%, 35.3% CV | Table 1; Figure S1 `EXP(ETA(1))`, `EXP(ETA(2))` |
 | `etalogit_trdown`, `etalogit_trup` | SD 0.453, 0.594 | Table 1; Figure S1 `ETA(3)`, `ETA(4)` |
 | Effect compartments | n/a | Figure S1 `DADT(4)`, `DADT(5)` |

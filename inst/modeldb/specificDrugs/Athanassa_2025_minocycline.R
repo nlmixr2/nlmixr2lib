@@ -112,7 +112,7 @@ Athanassa_2025_minocycline <- function() {
       description = "Sequential Organ Failure Assessment score at ICU admission, a 0-24 composite of six organ-system sub-scores.",
       units = "(score)",
       type = "continuous",
-      notes = "Athanassa 2025 Table 1: median 9 (IQR 8-10), indicating severe organ dysfunction. Screened on CL/F and V/F; not retained. SOFA is NOT currently a canonical entry in inst/references/covariate-columns.md (the registered ICU severity scores are SAPS_II and APACHE_II). No new canonical is proposed here because the covariate was rejected by the source authors and is never referenced in model(); covariatesDataExcluded is documentation only and is not validated against the register. A future extraction that RETAINS a SOFA effect should propose SOFA as a canonical at that time."
+      notes = "Athanassa 2025 Table 1: median 9 (IQR 8-10), indicating severe organ dysfunction. Screened on CL/F and V/F; not retained. SOFA is NOT currently a canonical entry in data-raw/registers/covariates/ (the registered ICU severity scores are SAPS_II and APACHE_II). No new canonical is proposed here because the covariate was rejected by the source authors and is never referenced in model(); covariatesDataExcluded is documentation only and is not validated against the register. A future extraction that RETAINS a SOFA effect should propose SOFA as a canonical at that time."
     )
   )
 

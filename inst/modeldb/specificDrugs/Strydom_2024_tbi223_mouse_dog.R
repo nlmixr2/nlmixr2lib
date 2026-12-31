@@ -71,8 +71,8 @@ Strydom_2024_tbi223_mouse_dog <- function() {
     lvp <- log(0.20); label("Peripheral volume at the 10.3 kg median weight (L)") # Appendix A Table 1A 'Vp (L)' = 0.20 (5.66)
     lq <- log(0.026); label("Intercompartmental clearance at the 10.3 kg median weight (L/h)") # Appendix A Table 1A 'Q (L/hr)' = 0.026 (2.85)
     lka <- log(3.9); label("Absorption rate constant (1/h)") # Appendix A Table 1A 'ka (hr-1)' = 3.9 (58.0)
-    e_wt_clint_q <- fixed(0.75); label("Allometric exponent of body weight on CLint and Q (unitless)") # Appendix A Table 1A 'beta-scaling factor' 0.75 for CLint and Q (no RSE; text: exponents fixed, Delta OFV 4.41 if estimated)
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent of body weight on Vc and Vp (unitless)") # Appendix A Table 1A 'beta-scaling factor' 1.00 for Vc and Vp (no RSE; text: linear scaling)
+    cov_wt_clint_q <- fixed(0.75); label("Allometric exponent of body weight on CLint and Q (unitless)") # Appendix A Table 1A 'beta-scaling factor' 0.75 for CLint and Q (no RSE; text: exponents fixed, Delta OFV 4.41 if estimated)
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent of body weight on Vc and Vp (unitless)") # Appendix A Table 1A 'beta-scaling factor' 1.00 for Vc and Vp (no RSE; text: linear scaling)
     lfdepot_dose25mgkg <- log(0.638); label("Oral bioavailability at 25 mg/kg, relative to IV (fraction)") # Appendix A Table 1A 'F25 mg/kg' = 0.638 (52.0)
     lfdepot_dose100mgkg <- log(0.317); label("Oral bioavailability at 100 mg/kg, relative to IV (fraction)") # Appendix A Table 1A 'F100 mg/kg' = 0.317 (27.1)
     lfdepot_dose250mgkg <- log(0.150); label("Oral bioavailability at 250 mg/kg, relative to IV (fraction)") # Appendix A Table 1A 'F250 mg/kg' = 0.150 (12.6)
@@ -82,10 +82,10 @@ Strydom_2024_tbi223_mouse_dog <- function() {
   })
   model({
     # Allometric scaling around the median weight (Appendix A Eq. 6).
-    clint <- exp(lclint) * (WT / 10.3)^e_wt_clint_q
-    q <- exp(lq) * (WT / 10.3)^e_wt_clint_q
-    vc <- exp(lvc) * (WT / 10.3)^e_wt_vc_vp
-    vp <- exp(lvp) * (WT / 10.3)^e_wt_vc_vp
+    clint <- exp(lclint) * (WT / 10.3)^cov_wt_clint_q
+    q <- exp(lq) * (WT / 10.3)^cov_wt_clint_q
+    vc <- exp(lvc) * (WT / 10.3)^cov_wt_vc_vp
+    vp <- exp(lvp) * (WT / 10.3)^cov_wt_vc_vp
     km <- exp(lkm)
     ka <- exp(lka)
 

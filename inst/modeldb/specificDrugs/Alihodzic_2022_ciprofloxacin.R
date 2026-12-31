@@ -202,10 +202,10 @@ Alihodzic_2022_ciprofloxacin <- function() {
     # Table 2 row 'V 2 (L)' final 87.6 (16)
 
     # Linear covariate slopes on CL (Equation 1).
-    e_bicarbonate_cl <- 0.0571
+    cov_bicarbonate_cl <- 0.0571
     label("Fractional change in CL per mmol/L of plasma bicarbonate (L/mmol)")
     # Table 2 row 'COV_CL_BICARB (L/mmol)' 0.0571 (12)
-    e_crcl_cl <- 0.0038
+    cov_crcl_cl <- 0.0038
     label("Fractional change in CL per mL/min of CKD-EPI eGFR (min/mL)")
     # Table 2 row 'COV_CL_eGFR (min/mL)' 0.0038 (29)
 
@@ -284,8 +284,8 @@ Alihodzic_2022_ciprofloxacin <- function() {
     # Equation 1: CL = CLtyp * (1 + 0.0571 * (BICARB - 25.7)) *
     # (1 + 0.0038 * (eGFR - 40.83)), with lognormal IIV and IOV on CL.
     cl <- exp(lcl + etalcl + iov_cl) *
-      (1 + e_bicarbonate_cl * (BICARBONATE - 25.7)) *
-      (1 + e_crcl_cl * (CRCL - 40.83))
+      (1 + cov_bicarbonate_cl * (BICARBONATE - 25.7)) *
+      (1 + cov_crcl_cl * (CRCL - 40.83))
     vc <- exp(lvc + etalvc)
     q <- exp(lq + etalq)
     vp <- exp(lvp)

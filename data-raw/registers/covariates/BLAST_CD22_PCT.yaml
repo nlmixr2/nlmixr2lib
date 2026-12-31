@@ -17,7 +17,7 @@ example_models:
 - Chen_2021_inotuzumabOzogamicin_crcri_er.R
 - Chen_2021_inotuzumabOzogamicin_mrd_er.R
 notes: 'Reference: enters uncentred on the percentage scale (0-100) in linear-logit
-  terms (`e_blast_cd22_pct_logit * BLAST_CD22_PCT`). In Chen 2021 Table 1 (N = 377),
+  terms (`cov_blast_cd22_pct_logit * BLAST_CD22_PCT`). In Chen 2021 Table 1 (N = 377),
   66% of patients had >= 90% CD22-positive blasts, 14% had 70-90%, 7% had < 70%, and
   12% were missing. Distinct from `BMBLAST_PCT` (total percentage of blasts in bone
   marrow irrespective of CD22 surface antigen expression) and `BLSTPB` (percentage

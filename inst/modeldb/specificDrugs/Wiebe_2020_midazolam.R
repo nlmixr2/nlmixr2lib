@@ -262,34 +262,34 @@ Wiebe_2020_midazolam <- function() {
     fm <- fixed(1)
     label("Fraction of systemic midazolam clearance forming 1'-OH-midazolam (fraction)")  # Online Resource 2 $PK 'FM = 1 ; systemic fraction metabolized, fixed to 1'; Methods 'systemic fraction of midazolam metabolized fixed to 1'
 
-    e_wt_q_1ohm <- fixed(0.9863)
+    cov_wt_q_1ohm <- fixed(0.9863)
     label("Power exponent of body weight on 1'-OH-midazolam Q1 (unitless)")      # Online Resource 2 THETA(24) = 0.9863 FIX ';QMP~WT'; Table 3 'QMP,WT' 0.986
 
     # ---- Treatment effects: additive shifts on the typical values ----
     # Reversible inhibition (ketoconazole, voriconazole; control stream INH1)
-    e_inh_rev_cl <- -16.336
+    cov_inh_rev_cl <- -16.336
     label("Additive shift in midazolam clearance, reversible inhibition (L/h)")  # Online Resource 2 THETA(26) = -16.336 ';QMET~INH1'; Table 3 'Qmet,INH1' -16.3
-    e_inh_rev_fdepot <- 0.378806
+    cov_inh_rev_fdepot <- 0.378806
     label("Additive shift in bioavailability, reversible inhibition (fraction)")  # Online Resource 2 THETA(29) = 0.378806 ';F~INH1'; Table 3 'F INH1 [%]' 37.9
-    e_inh_rev_cl_1ohm <- -64.1022
+    cov_inh_rev_cl_1ohm <- -64.1022
     label("Additive shift in 1'-OH-midazolam clearance, reversible inhibition (L/h)")  # Online Resource 2 THETA(34) = -64.1022 ';CLM~INH1'; Table 3 'CLmet,INH1' -64.1
     # Irreversible inhibition (ritonavir; control stream INH2)
-    e_conmed_rtv_vc <- 51.8404
+    cov_conmed_rtv_vc <- 51.8404
     label("Additive shift in midazolam central volume, ritonavir (L)")           # Online Resource 2 THETA(25) = 51.8404 ';VC~INH2'; Table 3 'Vc,INH2' 51.8
-    e_conmed_rtv_cl <- -12.67
+    cov_conmed_rtv_cl <- -12.67
     label("Additive shift in midazolam clearance, ritonavir (L/h)")              # Online Resource 2 THETA(27) = -12.67 ';QMET~INH2'; Table 3 'Qmet,INH2' -12.7
-    e_conmed_rtv_fdepot <- 1.34248
+    cov_conmed_rtv_fdepot <- 1.34248
     label("Additive shift in bioavailability, ritonavir (fraction)")             # Online Resource 2 THETA(30) = 1.34248 ';F~INH2'; Table 3 'F INH2 [%]' 134
-    e_conmed_rtv_k_1ohm_form <- -5.23662
+    cov_conmed_rtv_k_1ohm_form <- -5.23662
     label("Additive shift in pre-systemic formation rate constant, ritonavir (1/h)")  # Online Resource 2 THETA(32) = -5.23662 ';KMET~INH2'; Table 3 'kmet,INH2' -5.24
-    e_conmed_rtv_cl_1ohm <- 1117.36
+    cov_conmed_rtv_cl_1ohm <- 1117.36
     label("Additive shift in 1'-OH-midazolam clearance, ritonavir (L/h)")        # Online Resource 2 THETA(35) = 1117.36 ';CLM~INH2'; Table 3 'CLmet,INH2' 1117
     # Induction (efavirenz; control stream IND)
-    e_conmed_cyp3a4_ind_cl <- 37.9834
+    cov_conmed_cyp3a4_ind_cl <- 37.9834
     label("Additive shift in midazolam clearance, induction (L/h)")              # Online Resource 2 THETA(28) = 37.9834 ';QMET~IND'; Table 3 'Qmet,IND' 38.0
-    e_conmed_cyp3a4_ind_fdepot <- -0.200032
+    cov_conmed_cyp3a4_ind_fdepot <- -0.200032
     label("Additive shift in bioavailability, induction (fraction)")             # Online Resource 2 THETA(31) = -0.200032 ';F~IND'; Table 3 'F IND [%]' -20.0
-    e_conmed_cyp3a4_ind_k_1ohm_form <- 12.4264
+    cov_conmed_cyp3a4_ind_k_1ohm_form <- 12.4264
     label("Additive shift in pre-systemic formation rate constant, induction (1/h)")  # Online Resource 2 THETA(33) = 12.4264 ';KMET~IND'; Table 3 'kmet,IND' 12.4
 
     # ---- Between-subject variability (control stream $OMEGA variances) ----
@@ -369,29 +369,29 @@ Wiebe_2020_midazolam <- function() {
     #    TVQMET = THETA(10)+INH1*THETA(26)+INH2*THETA(27)+IND*THETA(28).
     # ---------------------------------------------------------------
     ka <- exp(lka)
-    vc <- (exp(lvc) + e_conmed_rtv_vc * CONMED_RTV) * exp(etalvc)
+    vc <- (exp(lvc) + cov_conmed_rtv_vc * CONMED_RTV) * exp(etalvc)
     vp <- exp(lvp + etalvp)
     vp2 <- exp(lvp2)
     q <- exp(lq + etalq)
     q2 <- exp(lq2)
-    cl <- (exp(lcl) + e_inh_rev_cl * inh_rev + e_conmed_rtv_cl * CONMED_RTV +
-      e_conmed_cyp3a4_ind_cl * CONMED_CYP3A4_IND) * exp(etalcl + iov_cl)
-    fdepot <- (exp(lfdepot) + e_inh_rev_fdepot * inh_rev +
-      e_conmed_rtv_fdepot * CONMED_RTV +
-      e_conmed_cyp3a4_ind_fdepot * CONMED_CYP3A4_IND) *
+    cl <- (exp(lcl) + cov_inh_rev_cl * inh_rev + cov_conmed_rtv_cl * CONMED_RTV +
+      cov_conmed_cyp3a4_ind_cl * CONMED_CYP3A4_IND) * exp(etalcl + iov_cl)
+    fdepot <- (exp(lfdepot) + cov_inh_rev_fdepot * inh_rev +
+      cov_conmed_rtv_fdepot * CONMED_RTV +
+      cov_conmed_cyp3a4_ind_fdepot * CONMED_CYP3A4_IND) *
       exp(etalfdepot + iov_fdepot)
 
     k_1ohm_form <- (exp(lk_1ohm_form) +
-      e_conmed_rtv_k_1ohm_form * CONMED_RTV +
-      e_conmed_cyp3a4_ind_k_1ohm_form * CONMED_CYP3A4_IND) *
+      cov_conmed_rtv_k_1ohm_form * CONMED_RTV +
+      cov_conmed_cyp3a4_ind_k_1ohm_form * CONMED_CYP3A4_IND) *
       exp(etalk_1ohm_form)
     vc_1ohm <- exp(lvc_1ohm + etalvc_1ohm)
     vp_1ohm <- exp(lvp_1ohm)
     vp2_1ohm <- exp(lvp2_1ohm)
-    q_1ohm <- exp(lq_1ohm + etalq_1ohm) * (WT / 70)^e_wt_q_1ohm
+    q_1ohm <- exp(lq_1ohm + etalq_1ohm) * (WT / 70)^cov_wt_q_1ohm
     q2_1ohm <- exp(lq2_1ohm)
-    cl_1ohm <- (exp(lcl_1ohm) + e_inh_rev_cl_1ohm * inh_rev +
-      e_conmed_rtv_cl_1ohm * CONMED_RTV) * exp(etalcl_1ohm + iov_cl_1ohm)
+    cl_1ohm <- (exp(lcl_1ohm) + cov_inh_rev_cl_1ohm * inh_rev +
+      cov_conmed_rtv_cl_1ohm * CONMED_RTV) * exp(etalcl_1ohm + iov_cl_1ohm)
 
     # ---------------------------------------------------------------
     # 3. Micro-constants (control stream K23 ... KM0).

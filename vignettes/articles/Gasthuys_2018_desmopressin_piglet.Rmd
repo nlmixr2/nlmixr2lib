@@ -97,8 +97,8 @@ table below collects them in one place for review.
 | `lka2` (Ka2) | 0.399 1/h | Table 2, `Ka2 = theta7` (SE 0.0677, RSE 17.0%) |
 | `logitfdepot` (Bio) | 86% | Table 2, `Bio = theta8` (SE 0.0488, RSE 5.67%) |
 | `ltlag` (Tlag) | 1 h | Table 2, `Tlag = theta9` (SE 0.00196, RSE 0.20%) |
-| `e_wt_cl` | 1.03 | Table 2, "Influence of BW on CL" (SE 0.0627, RSE 6.09%) |
-| `e_wt_vc` | 0.691 | Table 2, "Influence of BW on V1" (SE 0.135, RSE 19.54%) |
+| `cov_wt_cl` | 1.03 | Table 2, "Influence of BW on CL" (SE 0.0627, RSE 6.09%) |
+| `cov_wt_vc` | 0.691 | Table 2, "Influence of BW on V1" (SE 0.135, RSE 19.54%) |
 | `etalcl` | 0.175 | Table 2, "IIV CL/F" (shrinkage 1.97%, RSE 13.20%) |
 | `etalvc` | 0.641 | Table 2, "IIV V1/F" (shrinkage 25.4%, RSE 20.59%) |
 | `etalka` | 0.0903 | Table 2, "IIV Ka1" (shrinkage 16.0%, RSE 18.77%) |
@@ -106,7 +106,7 @@ table below collects them in one place for review.
 | `etald1` | 0.485 | Table 2, "IIV D1" (shrinkage 47.4%, RSE 26.29%) |
 | `etalogitfdepot` | 0.627 | Table 2, "IIV Bio" (shrinkage 42.9%, RSE 31.18%) |
 | IIV on Q/F, Ka2, Tlag | 0 (FIX) | Table 2; Supplementary Table 1 run 7 |
-| `propSd` | 0.228 | Table 2, `ADD = theta10` = 22.8% CV (SE 0.0291, RSE 12.76%) |
+| `expSd` | 0.228 | Table 2, `ADD = theta10` = 22.8% CV (SE 0.0291, RSE 12.76%) |
 | Dual-input structure, dose split, `D1`, `Tlag` | n/a | Figure 3 (model scheme) and Results, "Pharmacokinetic Analysis" |
 | Body-weight centering on 10 kg | n/a | Table 2 caption |
 | Reference AUC0-inf and T-half by age group | see below | Table 3 |

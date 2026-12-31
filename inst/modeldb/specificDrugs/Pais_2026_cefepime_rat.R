@@ -92,8 +92,8 @@ Pais_2026_cefepime_rat <- function() {
 
     # Weight effects: Monolix log-transformed covariate logtWT = log(WT / WTref).
     # Neither coefficient carries an RSE, so both were fixed.
-    e_wt_kel <- fixed(0.75); label("Exponent of WT/0.282 kg on kel (unitless)") # Table 2 beta_kel_logtWT = 0.75, no RSE (fixed)
-    e_wt_vc <- fixed(1); label("Exponent of WT/0.282 kg on Vcentral (unitless)") # Table 2 beta_Vcentral_logtWT = 1, no RSE (fixed)
+    cov_wt_kel <- fixed(0.75); label("Exponent of WT/0.282 kg on kel (unitless)") # Table 2 beta_kel_logtWT = 0.75, no RSE (fixed)
+    cov_wt_vc <- fixed(1); label("Exponent of WT/0.282 kg on Vcentral (unitless)") # Table 2 beta_Vcentral_logtWT = 1, no RSE (fixed)
 
     # Between-animal variability: Table 2 reports only the correlation
     # corr_kel_Vhippocampus = 0.92 (RSE 20.8%) between the kel and Vhippocampus
@@ -113,8 +113,8 @@ Pais_2026_cefepime_rat <- function() {
   model({
     # Weight scaling centred on the cohort weight (0.282 kg; see covariateData).
     lwtn <- log(WT / 0.282)
-    kel <- exp(lkel + e_wt_kel * lwtn)
-    vc <- exp(lvc + e_wt_vc * lwtn)
+    kel <- exp(lkel + cov_wt_kel * lwtn)
+    vc <- exp(lvc + cov_wt_vc * lwtn)
     v_brain_cortex <- exp(lv_brain_cortex)
     v_brain_hippocampus <- exp(lv_brain_hippocampus)
     k_central_brain_cortex <- exp(lk_central_brain_cortex)

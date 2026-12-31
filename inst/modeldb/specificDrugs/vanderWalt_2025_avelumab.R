@@ -99,10 +99,10 @@ vanderWalt_2025_avelumab <- function() {
     lvp <- fixed(log(0.582)); label("Peripheral volume of distribution V2 for a 70 kg patient (L)") # Table 5: peripheral volume = 0.582 L, fixed
     lq <- fixed(log(0.0128)); label("Intercompartmental clearance Q for a 70 kg patient (L/h)") # Table 5: intercompartmental clearance = 0.0128 L/h, fixed
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Supplementary Table 7: weight on clearance = 0.75, fixed
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on V1 (unitless)") # Supplementary Table 7: weight on central volume = 1, fixed
-    e_wt_vp <- fixed(1); label("Allometric exponent of body weight on V2 (unitless)") # Supplementary Table 7: weight on peripheral volume = 1, fixed
-    e_wt_q <- fixed(0.75); label("Allometric exponent of body weight on Q (unitless)") # Supplementary Table 7: weight on intercompartmental clearance = 0.75, fixed
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Supplementary Table 7: weight on clearance = 0.75, fixed
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on V1 (unitless)") # Supplementary Table 7: weight on central volume = 1, fixed
+    cov_wt_vp <- fixed(1); label("Allometric exponent of body weight on V2 (unitless)") # Supplementary Table 7: weight on peripheral volume = 1, fixed
+    cov_wt_q <- fixed(0.75); label("Allometric exponent of body weight on Q (unitless)") # Supplementary Table 7: weight on intercompartmental clearance = 0.75, fixed
 
     # Sigmoid time-varying clearance, CL(t) = CL * exp(Imax * t^g / (T50^g + t^g))
     # (Methods equation), with additive IIV on Imax.
@@ -113,14 +113,14 @@ vanderWalt_2025_avelumab <- function() {
     # Two-state continuous-time Markov model of ADA status (Table 5)
     llambda01 <- log(0.00406); label("ADA-negative to ADA-positive transition rate constant, NSCLC, ADA-negative at baseline (1/h)") # Table 5 'ADA on CL + C1 on ADA': lambda01 = 0.00406 /h
     llambda10 <- fixed(log(0.146)); label("ADA-positive to ADA-negative transition rate constant (1/h)") # Table 5: lambda10 = 0.146 /h, fixed
-    e_ada_pos_base_lambda01 <- fixed(4.38); label("Fractional change in lambda01 when ADA-positive at baseline (unitless)") # Table 5: 'Baseline ADA+: change in K34' = 4.38, fixed
-    e_tumtp_gastric_lambda01 <- fixed(1.17); label("Fractional change in lambda01 for GC/GEJC vs NSCLC (unitless)") # Table 5: change in lambda01 relative to NSCLC, GC/GEJC = 1.17, fixed
-    e_tumtp_bladder_lambda01 <- fixed(-0.404); label("Fractional change in lambda01 for UC vs NSCLC (unitless)") # Table 5: change in lambda01 relative to NSCLC, UC = -0.404, fixed
-    e_tumtp_mcc_lambda01 <- fixed(-0.373); label("Fractional change in lambda01 for MCC vs NSCLC (unitless)") # Table 5: change in lambda01 relative to NSCLC, MCC = -0.373, fixed
-    e_tumtp_other_lambda01 <- fixed(-0.99); label("Fractional change in lambda01 for other solid tumors vs NSCLC (unitless)") # Table 5: change in lambda01 relative to NSCLC, other solid tumors = -0.99, fixed
+    cov_ada_pos_base_lambda01 <- fixed(4.38); label("Fractional change in lambda01 when ADA-positive at baseline (unitless)") # Table 5: 'Baseline ADA+: change in K34' = 4.38, fixed
+    cov_tumtp_gastric_lambda01 <- fixed(1.17); label("Fractional change in lambda01 for GC/GEJC vs NSCLC (unitless)") # Table 5: change in lambda01 relative to NSCLC, GC/GEJC = 1.17, fixed
+    cov_tumtp_bladder_lambda01 <- fixed(-0.404); label("Fractional change in lambda01 for UC vs NSCLC (unitless)") # Table 5: change in lambda01 relative to NSCLC, UC = -0.404, fixed
+    cov_tumtp_mcc_lambda01 <- fixed(-0.373); label("Fractional change in lambda01 for MCC vs NSCLC (unitless)") # Table 5: change in lambda01 relative to NSCLC, MCC = -0.373, fixed
+    cov_tumtp_other_lambda01 <- fixed(-0.99); label("Fractional change in lambda01 for other solid tumors vs NSCLC (unitless)") # Table 5: change in lambda01 relative to NSCLC, other solid tumors = -0.99, fixed
 
     # Link 1: probability of ADA+ on clearance (linear, P1eff = 1 + sl * p1)
-    e_p_adapos_cl <- 0.15; label("Slope of the fractional clearance increase on the probability of ADA positivity (unitless)") # Table 5 'ADA on CL + C1 on ADA': slope of ADA effect on CL = 0.15
+    cov_p_adapos_cl <- 0.15; label("Slope of the fractional clearance increase on the probability of ADA positivity (unitless)") # Table 5 'ADA on CL + C1 on ADA': slope of ADA effect on CL = 0.15
 
     # Link 2: avelumab concentration on lambda01 (sigmoid Emax)
     emax_lambda01 <- -0.374; label("Maximal fractional change in lambda01 at high avelumab concentration (unitless)") # Table 5 'ADA on CL + C1 on ADA': effect of exposure on ADA, maximum change = -0.374
@@ -139,10 +139,10 @@ vanderWalt_2025_avelumab <- function() {
   })
   model({
     # Allometric scaling (reference 70 kg)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    vp <- exp(lvp) * (WT / 70)^e_wt_vp
-    q <- exp(lq) * (WT / 70)^e_wt_q
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vp
+    q <- exp(lq) * (WT / 70)^cov_wt_q
 
     # Time-varying clearance; T50 is in days and model time in hours
     tday <- t / 24
@@ -152,7 +152,7 @@ vanderWalt_2025_avelumab <- function() {
 
     # Probability of ADA positivity and its effect on clearance
     p_adapos <- s_adapos / (s_adaneg + s_adapos)
-    adapos_cl <- 1 + e_p_adapos_cl * p_adapos
+    adapos_cl <- 1 + cov_p_adapos_cl * p_adapos
 
     kel <- cl * td_cl * adapos_cl / vc
     k12 <- q / vc
@@ -168,11 +168,11 @@ vanderWalt_2025_avelumab <- function() {
     conc_lambda01 <- 1 + emax_lambda01 * cpos^hill_lambda01 / (ec50_lambda01^hill_lambda01 + cpos^hill_lambda01)
 
     lambda01 <- exp(llambda01 + etallambda01) *
-      (1 + e_ada_pos_base_lambda01 * ADA_POS_BASE) *
-      (1 + e_tumtp_gastric_lambda01 * TUMTP_GASTRIC) *
-      (1 + e_tumtp_bladder_lambda01 * TUMTP_BLADDER) *
-      (1 + e_tumtp_mcc_lambda01 * TUMTP_MCC) *
-      (1 + e_tumtp_other_lambda01 * TUMTP_OTHER) *
+      (1 + cov_ada_pos_base_lambda01 * ADA_POS_BASE) *
+      (1 + cov_tumtp_gastric_lambda01 * TUMTP_GASTRIC) *
+      (1 + cov_tumtp_bladder_lambda01 * TUMTP_BLADDER) *
+      (1 + cov_tumtp_mcc_lambda01 * TUMTP_MCC) *
+      (1 + cov_tumtp_other_lambda01 * TUMTP_OTHER) *
       conc_lambda01
     lambda10 <- exp(llambda10)
 

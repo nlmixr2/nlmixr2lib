@@ -86,9 +86,9 @@ Offman_2023_XTMAB16 <- function() {
     lq  <- log(0.0119)  ; label("Inter-compartmental clearance Q (L/h)")                        # Table S4: Q = 0.0119 L/h (RSE 22.5%, 95% CI 0.007-0.017)
 
     # One weight exponent is printed for both volumes in Table S4.
-    e_wt_vc <- 0.426 ; label("Power exponent on (WT/72.4) for V and V2 (unitless)")             # Table S4: (Weight/72.4)^0.426 on both V and V2
+    cov_wt_vc <- 0.426 ; label("Power exponent on (WT/72.4) for V and V2 (unitless)")             # Table S4: (Weight/72.4)^0.426 on both V and V2
 
-    e_ada_pos_cl <- 1.274 ; label("Multiplicative factor on CL for ADA-positive subjects (unitless)")  # Table S4: CL x 1.274 if subject is ADA positive
+    cov_ada_pos_cl <- 1.274 ; label("Multiplicative factor on CL for ADA-positive subjects (unitless)")  # Table S4: CL x 1.274 if subject is ADA positive
 
     # IIV, reported as variances (Table S4 footnote a).
     etalcl ~ 0.0246   # Table S4: IIV on CL = 0.0246 (RSE 6.7%, shrinkage 7.1%)
@@ -103,9 +103,9 @@ Offman_2023_XTMAB16 <- function() {
   model({
     # Individual parameters. Weight scales only the volumes; ADA_POS is the
     # subject-level ever-positive indicator.
-    cl <- exp(lcl + etalcl) * e_ada_pos_cl^ADA_POS
-    vc <- exp(lvc + etalvc) * (WT / 72.4)^e_wt_vc
-    vp <- exp(lvp + etalvp) * (WT / 72.4)^e_wt_vc
+    cl <- exp(lcl + etalcl) * cov_ada_pos_cl^ADA_POS
+    vc <- exp(lvc + etalvc) * (WT / 72.4)^cov_wt_vc
+    vp <- exp(lvp + etalvp) * (WT / 72.4)^cov_wt_vc
     q  <- exp(lq)
 
     kel <- cl / vc

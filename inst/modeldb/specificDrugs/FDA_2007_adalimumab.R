@@ -70,7 +70,7 @@ FDA_2007_adalimumab <- function() {
     lka <- fixed(log(0.648)); label("First-order SC absorption rate constant Ka (1/day)") # Table 1 Ka = 0.648 1/day, fixed (from the RA population PK analysis, p. 87)
     lcl <- log(12.7 * 24 / 1000); label("Apparent clearance CL/F (L/day)") # Table 1 CL/F = 12.7 mL/h (= 0.3048 L/day)
     lvc <- log(9.39); label("Apparent volume V/F for a 72 kg subject (L)") # Table 1 V/F intercept = 9.39 L
-    e_wt_vc <- 0.126; label("Linear change in V/F per kg of body weight from 72 kg (L/kg)") # Table 1 V/F row '+ 0.126 * (WT - 72)'
+    cov_wt_vc <- 0.126; label("Linear change in V/F per kg of body weight from 72 kg (L/kg)") # Table 1 V/F row '+ 0.126 * (WT - 72)'
 
     etalcl ~ 0.227 # Table 1 'Intersubject variance (omega^2 for eta) for CL/F' = 0.227
     etalvc ~ 0.123 # Table 1 'Intersubject variance (omega^2 for eta) for V/F' = 0.123
@@ -78,7 +78,7 @@ FDA_2007_adalimumab <- function() {
     # ---- PD: indirect response on CDAI (Humira PM review Table 2, p. 88) ----
     lkin <- log(0.175); label("CDAI production rate constant Kin, equal to Kout (1/day)") # Table 2 Kin = 0.175 1/day; Kout = Kin per p. 86
     lic50 <- log(45.6); label("IC50 at ln CRP = -3.82, CRP in mg/dL (ug/mL)") # Table 2 IC50 intercept = 45.6 ug/mL
-    e_crp_ic50 <- -5.74; label("Linear change in IC50 per unit of (ln CRP + 3.82), CRP in mg/dL (ug/mL)") # Table 2 IC50 row '-5.74 * (Ln CRP + 3.82)'
+    cov_crp_ic50 <- -5.74; label("Linear change in IC50 per unit of (ln CRP + 3.82), CRP in mg/dL (ug/mL)") # Table 2 IC50 row '-5.74 * (Ln CRP + 3.82)'
     limax <- fixed(log(1)); label("Maximum fractional inhibition of CDAI production Imax (fraction)") # Table 2 Imax = 1, fixed
 
     etalic50 ~ 2.29 # Table 2 'Intersubject variance (omega^2 for eta) for IC50' = 2.29
@@ -92,14 +92,14 @@ FDA_2007_adalimumab <- function() {
     # Individual PK parameters; V/F is linear in body weight (Table 1)
     ka <- exp(lka)
     cl <- exp(lcl + etalcl)
-    vc <- (exp(lvc) + e_wt_vc * (WT - 72)) * exp(etalvc)
+    vc <- (exp(lvc) + cov_wt_vc * (WT - 72)) * exp(etalvc)
     kel <- cl / vc
 
     # Individual PD parameters; IC50 is linear in ln CRP (Table 2)
     kin <- exp(lkin)
     kout <- kin
     imax <- exp(limax)
-    ic50 <- (exp(lic50) + e_crp_ic50 * (log(CRP) + 3.82)) * exp(etalic50)
+    ic50 <- (exp(lic50) + cov_crp_ic50 * (log(CRP) + 3.82)) * exp(etalic50)
 
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central

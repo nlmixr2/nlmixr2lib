@@ -74,14 +74,14 @@ Narwal_2013_sifalimumab <- function() {
     lq  <- log(0.171);  label("Intercompartmental clearance Q (L/day)")                                   # Narwal 2013 Table 2: theta4 = 0.171 L/day
 
     # Covariate effects on CL (Eq. 3)
-    e_wt_cl       <- 0.481;  label("Body-weight exponent on CL (unitless)")                               # Narwal 2013 Table 2: theta5
-    e_bgene21_cl  <- 0.0558; label("BGENE21 exponent on CL (unitless)")                                   # Narwal 2013 Table 2: theta6
-    e_cohdose_cl  <- 0.0542; label("Dose (mg/kg) exponent on CL (unitless)")                              # Narwal 2013 Table 2: theta7
-    e_conmed_steroid_cl  <- 0.195;  label("Fractional change in CL for baseline conmed_steroid users (unitless)")       # Narwal 2013 Table 2: theta8
+    cov_wt_cl       <- 0.481;  label("Body-weight exponent on CL (unitless)")                               # Narwal 2013 Table 2: theta5
+    cov_bgene21_cl  <- 0.0558; label("BGENE21 exponent on CL (unitless)")                                   # Narwal 2013 Table 2: theta6
+    cov_cohdose_cl  <- 0.0542; label("Dose (mg/kg) exponent on CL (unitless)")                              # Narwal 2013 Table 2: theta7
+    cov_conmed_steroid_cl  <- 0.195;  label("Fractional change in CL for baseline conmed_steroid users (unitless)")       # Narwal 2013 Table 2: theta8
 
     # Covariate effects on volumes (Eqs. 4-5)
-    e_wt_vc       <- 0.489;  label("Body-weight exponent on Vc (unitless)")                               # Narwal 2013 Table 2: theta9
-    e_wt_vp       <- 0.646;  label("Body-weight exponent on Vp (unitless)")                               # Narwal 2013 Table 2: theta10
+    cov_wt_vc       <- 0.489;  label("Body-weight exponent on Vc (unitless)")                               # Narwal 2013 Table 2: theta9
+    cov_wt_vp       <- 0.646;  label("Body-weight exponent on Vp (unitless)")                               # Narwal 2013 Table 2: theta10
 
     # Inter-individual variability. CL, V1, V2 form a 3x3 log-normal block with
     # correlations CL-V1 = 0.557 and V1-V2 = 0.131 (Narwal 2013 Table 2).
@@ -108,12 +108,12 @@ Narwal_2013_sifalimumab <- function() {
   model({
     # Covariate-adjusted individual PK parameters (Eqs. 3-6).
     cl <- exp(lcl + etalcl) *
-      (WT / 75)^e_wt_cl *
-      (BGENE21 / 32)^e_bgene21_cl *
-      (COHDOSE / 1)^e_cohdose_cl *
-      (1 + e_conmed_steroid_cl * CONMED_STEROID)
-    vc <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc
-    vp <- exp(lvp + etalvp) * (WT / 75)^e_wt_vp
+      (WT / 75)^cov_wt_cl *
+      (BGENE21 / 32)^cov_bgene21_cl *
+      (COHDOSE / 1)^cov_cohdose_cl *
+      (1 + cov_conmed_steroid_cl * CONMED_STEROID)
+    vc <- exp(lvc + etalvc) * (WT / 75)^cov_wt_vc
+    vp <- exp(lvp + etalvp) * (WT / 75)^cov_wt_vp
     q  <- exp(lq  + etalq)
 
     # Two-compartment micro-constants

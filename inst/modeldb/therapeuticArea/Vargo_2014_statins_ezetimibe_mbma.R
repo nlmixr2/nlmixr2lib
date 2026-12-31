@@ -22,7 +22,7 @@ Vargo_2014_statins_ezetimibe_mbma <- function() {
       units = "mg/day",
       type = "continuous",
       reference_category = NULL,
-      notes = "MBMA study-arm-level covariate (study-arm mean daily dose). The canonical register in inst/references/covariate-columns.md is for individual-level pop-PK covariates and does not directly fit MBMA study-arm-level dosing columns; this column mirrors the multi-drug Sadouki_2025 precedent (drug-specific dose / presence covariates documented inline rather than registered). Vargo 2014 Table 2 atorvastatin dose range across the 99 atorvastatin-monotherapy trials was 2.5-80 mg/day (median 20 mg/day).",
+      notes = "MBMA study-arm-level covariate (study-arm mean daily dose). The canonical register in data-raw/registers/covariates/ is for individual-level pop-PK covariates and does not directly fit MBMA study-arm-level dosing columns; this column mirrors the multi-drug Sadouki_2025 precedent (drug-specific dose / presence covariates documented inline rather than registered). Vargo 2014 Table 2 atorvastatin dose range across the 99 atorvastatin-monotherapy trials was 2.5-80 mg/day (median 20 mg/day).",
       source_name = "Atorvastatin Dose (Vargo 2014 Table 2)"
     ),
     CONMED_FLV_DOSE = list(
@@ -110,7 +110,7 @@ Vargo_2014_statins_ezetimibe_mbma <- function() {
       units = "%",
       type = "continuous",
       reference_category = NULL,
-      notes = "MBMA study-arm-level covariate; the canonical register in inst/references/covariate-columns.md is for individual-level pop-PK covariates and does not directly fit MBMA study-arm aggregate-percentage columns. DIS_CHD_PERCENT enters Vargo 2014 Eq 4 with linear coefficient Emax,4 = -0.000649 per percentage point (so a 24-percent CHD arm reduces statin Emax by 0.000649 x 24 = 0.016). Default 0 in simulation = healthy adult cohort; the paper's typical-patient definition (Figure 2 caption) uses 24 percent CHD.",
+      notes = "MBMA study-arm-level covariate; the canonical register in data-raw/registers/covariates/ is for individual-level pop-PK covariates and does not directly fit MBMA study-arm aggregate-percentage columns. DIS_CHD_PERCENT enters Vargo 2014 Eq 4 with linear coefficient Emax,4 = -0.000649 per percentage point (so a 24-percent CHD arm reduces statin Emax by 0.000649 x 24 = 0.016). Default 0 in simulation = healthy adult cohort; the paper's typical-patient definition (Figure 2 caption) uses 24 percent CHD.",
       source_name = "CHD% (Vargo 2014 Eq 4 / Table 3)"
     ),
     DIS_ACS = list(
@@ -174,19 +174,19 @@ Vargo_2014_statins_ezetimibe_mbma <- function() {
     emax_statin_int <- -0.758
     label("Statin Emax intercept; fractional change in LDL-C, signed (unitless)")  # Vargo 2014 Table 3
 
-    e_ldlc_emax_statin <- -0.14
+    cov_ldlc_emax_statin <- -0.14
     label("LDL.base coefficient on statin Emax; per natural-log unit of LDL/180 (unitless)")  # Vargo 2014 Table 3 Emax,2 (LDL.base)
 
-    e_trig_emax_statin <- 0.0506
+    cov_trig_emax_statin <- 0.0506
     label("TG.base coefficient on statin Emax; per natural-log unit of TG/180 (unitless)")  # Vargo 2014 Table 3 Emax,3 (TG.base)
 
-    e_chd_emax_statin <- -0.000649
+    cov_chd_emax_statin <- -0.000649
     label("CHD% coefficient on statin Emax; per percentage point of CHD (1/%)")  # Vargo 2014 Table 3 Emax,4 (CHD%)
 
-    e_acs_emax_statin <- -0.117
+    cov_acs_emax_statin <- -0.117
     label("DIS_ACS=yes additive shift on statin Emax; signed fractional (unitless)")  # Vargo 2014 Table 3 Emax,5 (DIS_ACS)
 
-    e_hefh_emax_statin <- 0.127
+    cov_hefh_emax_statin <- 0.127
     label("HeFH=yes additive shift on statin Emax; signed fractional (unitless)")  # Vargo 2014 Table 3 Emax,6 (HeFH)
 
     # ============================================================
@@ -305,11 +305,11 @@ Vargo_2014_statins_ezetimibe_mbma <- function() {
     # ----- Statin Emax (Eq 4) on the signed fractional scale -----
     # Negative values mean LDL-C reduction.
     emax_statin_signed <- emax_statin_int +
-      e_ldlc_emax_statin * log(LDLC / ref_ldlc_mgdl) +
-      e_trig_emax_statin * log(TRIG / ref_trig_mgdl) +
-      e_chd_emax_statin  * DIS_CHD_PERCENT +
-      e_acs_emax_statin  * DIS_ACS +
-      e_hefh_emax_statin * DIS_HEFH
+      cov_ldlc_emax_statin * log(LDLC / ref_ldlc_mgdl) +
+      cov_trig_emax_statin * log(TRIG / ref_trig_mgdl) +
+      cov_chd_emax_statin  * DIS_CHD_PERCENT +
+      cov_acs_emax_statin  * DIS_ACS +
+      cov_hefh_emax_statin * DIS_HEFH
 
     # Convert to MAGNITUDE (positive) for use in Eq 3. The paper's
     # Methods says ezetimibe Emax is also reported as a signed negative

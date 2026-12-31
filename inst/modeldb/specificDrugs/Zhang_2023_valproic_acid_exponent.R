@@ -85,8 +85,8 @@ Zhang_2023_valproic_acid_exponent <- function() {
     # respectively". Oral syrup is the reference formulation.
     # ----------------------------------------------------------------
     lka <- fixed(log(2.64)); label("Absorption rate constant, oral syrup reference (1/h)")            # Zhang 2023 Supplementary Table S3 footnote (syrup Ka = 2.64 1/h)
-    e_form_tablet_ka <- fixed(log(1.57 / 2.64)); label("Log-ratio shift on Ka for conventional tablet vs syrup (unitless)") # Zhang 2023 Supplementary Table S3 footnote (conventional tablet Ka = 1.57 1/h)
-    e_form_vpa_sr_ka <- fixed(log(0.46 / 2.64)); label("Log-ratio shift on Ka for sustained-release tablet vs syrup (unitless)") # Zhang 2023 Supplementary Table S3 footnote (SR tablet Ka = 0.46 1/h)
+    cov_form_tablet_ka <- fixed(log(1.57 / 2.64)); label("Log-ratio shift on Ka for conventional tablet vs syrup (unitless)") # Zhang 2023 Supplementary Table S3 footnote (conventional tablet Ka = 1.57 1/h)
+    cov_form_vpa_sr_ka <- fixed(log(0.46 / 2.64)); label("Log-ratio shift on Ka for sustained-release tablet vs syrup (unitless)") # Zhang 2023 Supplementary Table S3 footnote (SR tablet Ka = 0.46 1/h)
 
     # ----------------------------------------------------------------
     # Structural parameters (Zhang 2023 Supplementary Table S3, "Model
@@ -102,7 +102,7 @@ Zhang_2023_valproic_acid_exponent <- function() {
     # Supplementary Table S3 as the row "CL_DD". Estimated on the
     # authors' own dataset (the only parameter in Eq. 7 not FIXED).
     # ----------------------------------------------------------------
-    e_dose_vpa_mgkgd_cl <- 0.658; label("Power exponent of daily dose (mg/kg/day) on CL/F (unitless)")  # Zhang 2023 Supplementary Table S3 Model V (CL_DD = 0.658, 7.7% RSE); form from Eq. 7
+    cov_dose_vpa_mgkgd_cl <- 0.658; label("Power exponent of daily dose (mg/kg/day) on CL/F (unitless)")  # Zhang 2023 Supplementary Table S3 Model V (CL_DD = 0.658, 7.7% RSE); form from Eq. 7
 
     # ----------------------------------------------------------------
     # IIV - diagonal (no correlation reported). Zhang 2023 reports
@@ -124,12 +124,12 @@ Zhang_2023_valproic_acid_exponent <- function() {
   model({
     # 1. Formulation-specific absorption rate constant. Syrup is the
     #    reference (both indicators 0).
-    ka <- exp(lka + e_form_tablet_ka * FORM_TABLET + e_form_vpa_sr_ka * FORM_VPA_SR)
+    ka <- exp(lka + cov_form_tablet_ka * FORM_TABLET + cov_form_vpa_sr_ka * FORM_VPA_SR)
 
     # 2. Individual PK parameters. CL/F is a power function of the
     #    patient's own daily dose per kg, referenced to 25 mg/kg/day
     #    (Zhang 2023 Eq. 7).
-    cl <- exp(lcl + etalcl) * (DOSE_VPA_MGKGD / 25)^e_dose_vpa_mgkgd_cl
+    cl <- exp(lcl + etalcl) * (DOSE_VPA_MGKGD / 25)^cov_dose_vpa_mgkgd_cl
     vc <- exp(lvc + etalvc)
 
     # 3. Micro-constant

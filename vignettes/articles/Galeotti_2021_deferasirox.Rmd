@@ -56,8 +56,8 @@ The same information is available programmatically via
 | `lcl` (theta1) | log(1.39 L/h) | Table 3 |
 | `lvc` (theta2) | log(1.40 L/kg^0.75) | Table 3 |
 | `lka` (theta3) | log(1.02 1/h) | Table 3 |
-| `e_dbil_alt_creat_cl` (theta4) | 0.0916 | Table 3 |
-| `e_wt_vc` | 0.75 (fixed) | Eq. 3 |
+| `cov_dbil_alt_creat_cl` (theta4) | 0.0916 | Table 3 |
+| `cov_wt_vc` | 0.75 (fixed) | Eq. 3 |
 | `etalcl` | 0.55^2 | Table 3, omega1 |
 | `etalvc` | 0.48^2 | Table 3, omega2 |
 | `etalka` | 0.48^2 | Table 3, omega3 |

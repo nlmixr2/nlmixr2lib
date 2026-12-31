@@ -71,7 +71,7 @@ collects them in one place for review.
 | `lvc` (V at reference covariates, L)    | log(14.80) | Yuan 2021 Table 3 final model (V 14.80 L) |
 | `covbsa_cl` (BSA power on CL)           | 0.83  | Yuan 2021 Table 3 'Cov BSA (CL)'; Equation 8 |
 | `covast_cl` (AST power on CL)           | -0.21 | Yuan 2021 Table 3 'Cov AST (CL)'; Equation 8 |
-| `e_gsta1_pm_cl` (log CL coeff, *A/*B)   | -0.19 | Yuan 2021 Table 3 'Cov GSTA1 (CL)'; Equation 8 (exp(-0.19) = 0.827) |
+| `cov_gsta1_pm_cl` (log CL coeff, *A/*B)   | -0.19 | Yuan 2021 Table 3 'Cov GSTA1 (CL)'; Equation 8 (exp(-0.19) = 0.827) |
 | `covbsa_vc` (BSA power on V)            | 0.92  | Yuan 2021 Table 3 'Cov BSA (V)'; Equation 9 |
 | `etalcl` variance                       | 0.0341910 | Yuan 2021 Table 3 (IIV CL 18.65%; omega^2 = log(0.1865^2 + 1)) |
 | `etalvc` variance                       | 0.0543345 | Yuan 2021 Table 3 (IIV V 23.63%; omega^2 = log(0.2363^2 + 1)) |

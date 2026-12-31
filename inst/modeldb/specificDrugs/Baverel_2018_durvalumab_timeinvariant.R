@@ -149,17 +149,17 @@ Baverel_2018_durvalumab_timeinvariant <- function() {
 
     # Covariate effects (Table 2 covariates 1-11; functional forms from the
     # Results equation and the Supplementary Methods)
-    e_alb_cl <- -0.0272; label("Fractional change in CL per g/L of albumin from 38 g/L (1/(g/L))") # Table 2 covariate 1: ALB on CL = -0.0272
-    e_wt_cl <- 0.400; label("Power exponent of body weight on CL (unitless)") # Table 2 covariate 2: WT on CL = 0.400
-    e_ada_pos_cl <- 0.256; label("Fractional change in CL for ADA-positive patients (unitless)") # Table 2 covariate 3: ADA on CL = 0.256
-    e_crcl_cl <- 0.00128; label("Fractional change in CL per mL/min of CRCL from 85.65 mL/min (1/(mL/min))") # Table 2 covariate 4: CRCL on CL = 0.00128
-    e_ecog0_cl <- -0.0802; label("Fractional change in CL for ECOG 0 vs ECOG >= 1 (unitless)") # Table 2 covariate 5: ECOG (0 score) on CL = -0.0802
-    e_tumsld_cl <- 0.00169; label("Fractional change in CL per mm of tumour size from 74.8 mm (1/mm)") # Table 2 covariate 6: tumor size on CL = 0.00169
-    e_sexf_cl <- -0.129; label("Fractional change in CL for female patients (unitless)") # Table 2 covariate 7: SEX on CL = -0.129
-    e_spdl1_vmax <- 0.00397; label("Fractional change in Vmax per pg/mL of sPD-L1 from 124.8 pg/mL (1/(pg/mL))") # Table 2 covariate 8: sPD-L1 on Vmax = 0.00397
-    e_sexf_vc <- -0.166; label("Fractional change in V1 for female patients (unitless)") # Table 2 covariate 9: SEX on V1 = -0.166
-    e_wt_vc <- 0.406; label("Power exponent of body weight on V1 (unitless)") # Table 2 covariate 10: WT on V1 = 0.406
-    e_sexf_vp <- -0.236; label("Fractional change in V2 for female patients (unitless)") # Table 2 covariate 11: SEX on V2 = -0.236
+    cov_alb_cl <- -0.0272; label("Fractional change in CL per g/L of albumin from 38 g/L (1/(g/L))") # Table 2 covariate 1: ALB on CL = -0.0272
+    cov_wt_cl <- 0.400; label("Power exponent of body weight on CL (unitless)") # Table 2 covariate 2: WT on CL = 0.400
+    cov_ada_pos_cl <- 0.256; label("Fractional change in CL for ADA-positive patients (unitless)") # Table 2 covariate 3: ADA on CL = 0.256
+    cov_crcl_cl <- 0.00128; label("Fractional change in CL per mL/min of CRCL from 85.65 mL/min (1/(mL/min))") # Table 2 covariate 4: CRCL on CL = 0.00128
+    cov_ecog0_cl <- -0.0802; label("Fractional change in CL for ECOG 0 vs ECOG >= 1 (unitless)") # Table 2 covariate 5: ECOG (0 score) on CL = -0.0802
+    cov_tumsld_cl <- 0.00169; label("Fractional change in CL per mm of tumour size from 74.8 mm (1/mm)") # Table 2 covariate 6: tumor size on CL = 0.00169
+    cov_sexf_cl <- -0.129; label("Fractional change in CL for female patients (unitless)") # Table 2 covariate 7: SEX on CL = -0.129
+    cov_spdl1_vmax <- 0.00397; label("Fractional change in Vmax per pg/mL of sPD-L1 from 124.8 pg/mL (1/(pg/mL))") # Table 2 covariate 8: sPD-L1 on Vmax = 0.00397
+    cov_sexf_vc <- -0.166; label("Fractional change in V1 for female patients (unitless)") # Table 2 covariate 9: SEX on V1 = -0.166
+    cov_wt_vc <- 0.406; label("Power exponent of body weight on V1 (unitless)") # Table 2 covariate 10: WT on V1 = 0.406
+    cov_sexf_vp <- -0.236; label("Fractional change in V2 for female patients (unitless)") # Table 2 covariate 11: SEX on V2 = -0.236
 
     # Banded IIV block: CL-V1 and V1-V2 correlated, CL-V2 covariance zero.
     # omega CL = 0.293, V1 = 0.209, V2 = 0.384; correlations CL.V1 = 0.269
@@ -181,18 +181,18 @@ Baverel_2018_durvalumab_timeinvariant <- function() {
     # common category (female, ECOG 0, ADA positive).
     ecog0 <- 1 - ECOG_GE1
     cl <- exp(lcl + etalcl) *
-      (1 + e_ada_pos_cl * ADA_POS) *
-      (1 + e_alb_cl * (ALB - 38)) *
-      (1 + e_crcl_cl * (CRCL - 85.65)) *
-      (1 + e_ecog0_cl * ecog0) *
-      (1 + e_sexf_cl * SEXF) *
-      (1 + e_tumsld_cl * (TUM_SLD - 74.8)) *
-      (WT / 69.8)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (1 + e_sexf_vc * SEXF) * (WT / 69.8)^e_wt_vc
-    vp <- exp(lvp + etalvp) * (1 + e_sexf_vp * SEXF)
+      (1 + cov_ada_pos_cl * ADA_POS) *
+      (1 + cov_alb_cl * (ALB - 38)) *
+      (1 + cov_crcl_cl * (CRCL - 85.65)) *
+      (1 + cov_ecog0_cl * ecog0) *
+      (1 + cov_sexf_cl * SEXF) *
+      (1 + cov_tumsld_cl * (TUM_SLD - 74.8)) *
+      (WT / 69.8)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (1 + cov_sexf_vc * SEXF) * (WT / 69.8)^cov_wt_vc
+    vp <- exp(lvp + etalvp) * (1 + cov_sexf_vp * SEXF)
     q <- exp(lq)
     km <- exp(lkm)
-    vmax <- exp(lvmax) * (1 + e_spdl1_vmax * (SPDL1 - 124.8))
+    vmax <- exp(lvmax) * (1 + cov_spdl1_vmax * (SPDL1 - 124.8))
 
     kel <- cl / vc
     k12 <- q / vc

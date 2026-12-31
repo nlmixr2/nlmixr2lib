@@ -236,11 +236,11 @@ Romano_2023_nadroparin <- function() {
 
     # Covariate effects on CL/F (Table 2 equation for CL_i; Appendix SA
     # COV_CL, COV_DDMR, COV_VASO, COV_CL2, COV_CORT).
-    e_crp_cl <- 0.182; label("Power exponent of (CRP / 100 mg/L) on CL/F (unitless)") # Romano 2023 Table 2 'CL-CRP' 0.182 (RSE 21%); Appendix SA THETA(6)
-    e_ddimer_cl <- 0.117; label("Power exponent of (D-dimer / 10 mg/L) on CL/F (unitless)") # Romano 2023 Table 2 'CL-D-dimer' 0.117 (RSE 56%); Appendix SA THETA(7)
-    e_inotrope_cl <- 0.749; label("Multiplicative factor on CL/F with vasopressor use; theta^CONMED_INOTROPE (unitless)") # Romano 2023 Table 2 'CL-use of vasopressors' 0.749 (RSE 8%); Appendix SA THETA(8)
-    e_crcl_cl <- 0.368; label("Power exponent of (CKD-EPI eGFR / 80 mL/min/1.73 m^2) on CL/F (unitless)") # Romano 2023 Table 2 'CL-GFR CKD-EPI' 0.368 (RSE 33%); Appendix SA THETA(9)
-    e_steroid_cl <- 0.775; label("Multiplicative factor on CL/F with corticosteroid use; theta^CONMED_STEROID (unitless)") # Romano 2023 Table 2 'CL-use of corticosteroids' 0.775 (RSE 11%); Appendix SA THETA(10)
+    cov_crp_cl <- 0.182; label("Power exponent of (CRP / 100 mg/L) on CL/F (unitless)") # Romano 2023 Table 2 'CL-CRP' 0.182 (RSE 21%); Appendix SA THETA(6)
+    cov_ddimer_cl <- 0.117; label("Power exponent of (D-dimer / 10 mg/L) on CL/F (unitless)") # Romano 2023 Table 2 'CL-D-dimer' 0.117 (RSE 56%); Appendix SA THETA(7)
+    cov_inotrope_cl <- 0.749; label("Multiplicative factor on CL/F with vasopressor use; theta^CONMED_INOTROPE (unitless)") # Romano 2023 Table 2 'CL-use of vasopressors' 0.749 (RSE 8%); Appendix SA THETA(8)
+    cov_crcl_cl <- 0.368; label("Power exponent of (CKD-EPI eGFR / 80 mL/min/1.73 m^2) on CL/F (unitless)") # Romano 2023 Table 2 'CL-GFR CKD-EPI' 0.368 (RSE 33%); Appendix SA THETA(9)
+    cov_steroid_cl <- 0.775; label("Multiplicative factor on CL/F with corticosteroid use; theta^CONMED_STEROID (unitless)") # Romano 2023 Table 2 'CL-use of corticosteroids' 0.775 (RSE 11%); Appendix SA THETA(10)
 
     # IIV on CL/F only (Results 3.2). Appendix SA $OMEGA 0.115 is the variance;
     # it matches Table 2's 34.9% CV as log(1 + 0.349^2) = 0.1149.
@@ -267,11 +267,11 @@ Romano_2023_nadroparin <- function() {
     # with D-dimer in mg/L; DDIMER here is in ng/mL, so 10 mg/L = 10000 ng/mL.
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) *
-      (CRP / 100)^e_crp_cl *
-      (DDIMER / 10000)^e_ddimer_cl *
-      (egfr / 80)^e_crcl_cl *
-      e_inotrope_cl^CONMED_INOTROPE *
-      e_steroid_cl^CONMED_STEROID
+      (CRP / 100)^cov_crp_cl *
+      (DDIMER / 10000)^cov_ddimer_cl *
+      (egfr / 80)^cov_crcl_cl *
+      cov_inotrope_cl^CONMED_INOTROPE *
+      cov_steroid_cl^CONMED_STEROID
     vc <- exp(lvc)
 
     kel <- cl / vc

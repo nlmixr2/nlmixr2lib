@@ -406,3 +406,8 @@ knitr::kable(f_auc, caption = "Simulated 0-24 h AUC by treatment.")
   for a standard mouse and are not scaled; for a substantially
   different body weight an allometric correction (Q_i ~ WT^0.75)
   would be appropriate.
+
+* **Scale of the residual error is not stated.** Table 2 reports a residual
+  error of 35.6% without stating whether it is additive on log-transformed
+  concentrations or proportional. The model uses a proportional error with SD
+  0.356.

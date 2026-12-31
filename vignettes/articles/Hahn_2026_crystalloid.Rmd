@@ -50,13 +50,13 @@ States are excess fluid volumes (mL) above baseline (`central` $= v_c - V_c$, `p
 | `lk21` | 0.0635 /min | Table 3 `tvk21` ($63.5\times10^{-3}$) |
 | `lk_peripheral1_peripheral2` ($k_{23}$) | 4.47e-5 /min | Table 3 `tvk23` ($4.47\times10^{-5}$) |
 | `lk_peripheral2_peripheral1` ($k_{32}$) | 8.69e-4 /min | Table 3 `tvk32` ($86.9\times10^{-5}$) |
-| `e_score_adrenergic_beta1_k12` | 0.0628 | Supplement eq.: `k12 = 0.0567 (1 + 0.0628 (beta1 - 0.62))` |
-| `e_score_adrenergic_beta1_k21` | -0.16 | Table 3 / Supplement eq.: `k21 = 0.0635 (1 - 0.16 (beta1 - 0.62))` |
-| `e_dis_sepsis_k_peripheral1_peripheral2` | 7.43 | Table 3 / Supplement eq.: `k23 = 4.47e-5 exp(7.43 sepsis) ...` |
-| `e_infusion_k_peripheral1_peripheral2` | -6.40 | Table 3 / Supplement eq.: `k23 = ... exp(-6.40 during_infusion)` |
-| `e_dis_sepsis_kel` | -2.94 | Table 3 / Supplement eq.: `k10 = 0.0474 exp(-2.94 sepsis) ...` |
-| `e_score_adrenergic_beta1_kel` | -0.40 | Table 3 / Supplement eq.: `k10 = ... (1 - 0.40 (beta1 - 0.62)) ...` |
-| `e_score_adrenergic_alpha1_kel` | 0.45 | Table 3 / Supplement eq.: `k10 = ... (1 + 0.45 (alpha1 - 0.94))` |
+| `cov_score_adrenergic_beta1_k12` | 0.0628 | Supplement eq.: `k12 = 0.0567 (1 + 0.0628 (beta1 - 0.62))` |
+| `cov_score_adrenergic_beta1_k21` | -0.16 | Table 3 / Supplement eq.: `k21 = 0.0635 (1 - 0.16 (beta1 - 0.62))` |
+| `cov_dis_sepsis_k_peripheral1_peripheral2` | 7.43 | Table 3 / Supplement eq.: `k23 = 4.47e-5 exp(7.43 sepsis) ...` |
+| `cov_infusion_k_peripheral1_peripheral2` | -6.40 | Table 3 / Supplement eq.: `k23 = ... exp(-6.40 during_infusion)` |
+| `cov_dis_sepsis_kel` | -2.94 | Table 3 / Supplement eq.: `k10 = 0.0474 exp(-2.94 sepsis) ...` |
+| `cov_score_adrenergic_beta1_kel` | -0.40 | Table 3 / Supplement eq.: `k10 = ... (1 - 0.40 (beta1 - 0.62)) ...` |
+| `cov_score_adrenergic_alpha1_kel` | 0.45 | Table 3 / Supplement eq.: `k10 = ... (1 + 0.45 (alpha1 - 0.94))` |
 | Centring means $\beta_1 = 0.62$, $\alpha_1 = 0.94$ | | Table 3 footnote |
 | `addSd`, `addSd_urine` | 0.03996, 283.1 mL | Supplement Phoenix code `error(CEps = ...)`, `error(A0Eps = ...)` |
 
@@ -153,7 +153,7 @@ k12 <- exp(th[["lk12"]])
 k21 <- exp(th[["lk21"]])
 k32 <- exp(th[["lk_peripheral2_peripheral1"]])
 k23_control <- exp(th[["lk_peripheral1_peripheral2"]])            # non-septic, after infusion
-k23_septic  <- k23_control * exp(th[["e_dis_sepsis_k_peripheral1_peripheral2"]])
+k23_septic  <- k23_control * exp(th[["cov_dis_sepsis_k_peripheral1_peripheral2"]])
 
 vt2 <- function(k23) vc * k12 * k23 / (k21 * k32)
 vt2_control_mL <- vt2(k23_control)
@@ -170,7 +170,7 @@ tibble::tibble(
 stopifnot(
   abs(vt2_control_mL - 55) < 3,       # paper 55 mL
   abs(vt2_septic_L - 93) < 5,         # paper 93 L
-  abs(exp(th[["e_dis_sepsis_k_peripheral1_peripheral2"]]) - 1686) < 5  # e^7.43 ~ 1686-fold
+  abs(exp(th[["cov_dis_sepsis_k_peripheral1_peripheral2"]]) - 1686) < 5  # e^7.43 ~ 1686-fold
 )
 ```
 
@@ -304,7 +304,7 @@ The septic scenario shows a higher and more sustained plasma dilution (lower $k_
 - **Table 3 `k12 / beta1` coefficient.** Table 3 prints this slope as "62.8" in the covariate rows while the Supplement's explicit equation gives `k12 = 0.0567 (1 + 0.0628 (beta1 - 0.62))`. The packaged value follows the explicit Supplement equation (0.0628); Table 3's "62.8" is the same number on the $\times10^{-3}$ scale used for the structural `k12` row directly above it.
 - **Inter-individual variability (IIV) not packaged.** Table 3's "CV (%)" column is the precision (relative standard error) of each fixed-effect estimate, not an IIV: for `tvVc = 1.22` (95% CI 1.10-1.35) the CI-derived RSE is 0.125/1.96/1.22 = 5.2%, matching the printed 5.3%, and `tvk10` likewise (8.1%). The only IIV figures on disk are the Phoenix `ranef()` *initial* estimates (e.g. `nk32 = 72`, an implausible converged variance), so no final IIV is available. The model is packaged as typical-value (structural) only, following the human Hahn (2024) crystalloid siblings.
 - **Residual error transcribed from the Phoenix code.** The final residual SDs are not separately tabulated. The additive residual SDs embedded in the Supplement's Phoenix program -- `error(CEps = 0.03996)` on plasma dilution and `error(A0Eps = 283.1 mL)` on cumulative urine -- are transcribed literally as `addSd` and `addSd_urine`. They correspond to the same program whose fixed-effect initials differ slightly from the Table 3 finals, so they are best regarded as approximate.
-- **During-infusion window.** The paper's binary `Underefter` (Swedish "under/efter" = during/after) flag inhibits $k_{23}$ while the crystalloid infusion is running. rxode2 does not expose the infusion duration to `model()`, so the window is reconstructed from the `TINF` covariate (infusion duration, h) as `tad(central) < TINF * 60`, following the human Hahn (2024) sibling convention; the effect parameter is `e_infusion_k_peripheral1_peripheral2 = -6.40`.
+- **During-infusion window.** The paper's binary `Underefter` (Swedish "under/efter" = during/after) flag inhibits $k_{23}$ while the crystalloid infusion is running. rxode2 does not expose the infusion duration to `model()`, so the window is reconstructed from the `TINF` covariate (infusion duration, h) as `tad(central) < TINF * 60`, following the human Hahn (2024) sibling convention; the effect parameter is `cov_infusion_k_peripheral1_peripheral2 = -6.40`.
 - **Screened-but-unretained covariates.** Body weight, mean arterial pressure, cardiac output, central venous pressure, and the dopamine-receptor score were carried as candidate covariates in the Phoenix model but not retained in the final fit (cardiac output featured only in the separate exploratory hemodynamic analysis, Supplementary Figure S1). They are documented in the model's `covariatesDataExcluded` to preserve the provenance of the covariate screen.
 - **Species.** The model was fitted to sheep (non-septic awake and septic anaesthetised); the `population$species` field and the `description` prefix record this. No human-scaled projection is provided in the paper.
 - **Errata check.** No published erratum or corrigendum was located for this article as of 2026-12-24.

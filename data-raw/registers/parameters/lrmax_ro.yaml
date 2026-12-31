@@ -1,0 +1,23 @@
+names:
+- lrmax_ro
+type: paper-named-param
+role: 'Log of the plateau receptor occupancy (%) reached at saturating drug concentration,
+  in the output''s own units. A member of the `lrmax_<output>` family on the registered
+  output `ro`: the source estimates the attained ceiling of the occupancy, not the
+  increment above baseline, so the Emax term is written `ro = e0 + (rmax_ro - e0)
+  * C^hill / (ec50^hill + C^hill)`. Inside `model()` the bare name is `rmax_ro`.'
+source_aliases:
+- alias: Emax
+  note: '`Emax` -- Modi 2021 Table 7 (107.2%) and the Methods equation `RO = E0 + (Emax
+    - E0) / (1 + (EC50 / C)^gamma)`, i.e. the Prism `Top` of a sigmoid fit with a free
+    `Bottom`.'
+example_models: Modi_2021_PN943.R
+notes: 'Do not encode the source''s `Emax` as `lemax`: that name is an increment,
+  and reading 107.2 as the occupancy added above a 12.5% baseline would predict a
+  ceiling near 120% rather than near 107%. The increment (the Prism "span", 94.7%
+  in Modi 2021) is `rmax_ro - e0`. A plateau above 100% is a property of the
+  unconstrained least-squares fit, not a physical occupancy; the paper''s observed
+  occupancies stay at or below 100% over its concentration range.'
+gloss: canonical log-transformed plateau level of receptor occupancy under saturating
+  drug
+section: Paper-named mechanistic parameters

@@ -81,12 +81,12 @@ knitr::kable(
     "lq", "Q/F = 0.924 L/h", "Table 2, row 'Q/F (liters/h)' (%RSE 13.3, 90% CI 0.770-1.21)",
     "lvp", "Vp/F = 111 L", "Table 2, row 'Vp/F (liters)' (%RSE 8.69, 90% CI 96.5-129)",
     "boxcox_lfdepot", "lambda = -0.605", "Table 2, row 'Box-Cox shape parameter for BSV on F' (%RSE 34.9); Methods Eq. 3",
-    "e_wt_cl / e_wt_vc", "0.75 / 1.0 (fixed)", "Methods 'For body size descriptors...': allometric power exponents 0.75 for clearances and 1 for volumes, scaled to median total body weight 59 kg",
+    "cov_wt_cl / cov_wt_vc", "0.75 / 1.0 (fixed)", "Methods 'For body size descriptors...': allometric power exponents 0.75 for clearances and 1 for volumes, scaled to median total body weight 59 kg",
     "etalmtt", "BSV MTT 132% CV -> var 1.7424", "Table 2 BSV column (%RSE 37.9); footnote a scale",
     "etalvc", "BSV Vc 48.7% CV -> var 0.2372", "Table 2 BSV column (%RSE 56.8); footnote a scale",
     "etaiov_fdepot_*", "BOV F 144% CV -> var 2.0736", "Table 2 BOV column, footnote b (%RSE 19.7)",
     "etaiov_mtt_*", "BOV MTT 46.0% CV -> var 0.2116", "Table 2 BOV column, footnote b (%RSE 43.6)",
-    "propSd", "RUV 48.7% -> 0.487", "Table 2, row 'RUV (%)' (%RSE 4.82); Methods: additive on the log scale"
+    "expSd", "RUV 48.7% -> 0.487", "Table 2, row 'RUV (%)' (%RSE 4.82); Methods: additive on the log scale"
   ),
   caption = "Source trace for LohyDas_2018_lumefantrine."
 )
@@ -105,13 +105,13 @@ knitr::kable(
     "lemax", "Emax = 0.986", "Table 2, row 'Emax' (%RSE 22.8); Eq. 1",
     "lec50", "EC50 = 9.37 nM", "Table 2, row 'EC50 (nM)' (%RSE 25.4); Results 'the EC50 was 9.37 nM'",
     "lkenz", "K_ENZ = ln(2)/30.4 h = 0.02280 /h", "Table 2, row 'TIME_ENZ (h)' = 30.4 (%RSE 42.1) combined with Eq. 6",
-    "e_wt_cl / e_wt_vc", "0.75 / 1.0 (fixed)", "Methods: allometric exponents on CL_ARM/F, CL_DHA/F and V_ARM/F, V_DHA/F; median 59 kg",
+    "cov_wt_cl / cov_wt_vc", "0.75 / 1.0 (fixed)", "Methods: allometric exponents on CL_ARM/F, CL_DHA/F and V_ARM/F, V_DHA/F; median 59 kg",
     "etalfdepot", "BSV F 57.6% CV -> var 0.3318", "Table 2 BSV column (%RSE 36.8)",
     "etalmtt", "BSV MTT 110% CV -> var 1.2100", "Table 2 BSV column (%RSE 32.5)",
     "etalcl / etalvc", "BSV 27.9% / 20.5% CV -> var 0.0778 / 0.0420", "Table 2 BSV column (%RSE 44.1 / 43.1)",
     "etalcl_dihydroart / etalvc_dihydroart", "BSV 20.7% / 40.5% CV -> var 0.0428 / 0.1640", "Table 2 BSV column (%RSE 50.2 / 48.9)",
     "etaiov_fdepot_* / etaiov_mtt_*", "BOV 48.2% / 53.2% CV -> var 0.2323 / 0.2830", "Table 2 BOV column, footnote b",
-    "propSd / propSd_dihydroart", "RUV 98.4% / 113% -> 0.984 / 1.13", "Table 2 'RUV (%)' rows (%RSE 5.54 / 6.01)"
+    "expSd / expSd_dihydroart", "RUV 98.4% / 113% -> 0.984 / 1.13", "Table 2 'RUV (%)' rows (%RSE 5.54 / 6.01)"
   ),
   caption = "Source trace for LohyDas_2018_artemether."
 )

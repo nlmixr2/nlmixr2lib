@@ -76,7 +76,7 @@ Yamamoto_2017b_risperidone_rat <- function() {
     lq_diff <- log(0.0254); label("Drug dispersion flow through brain ECF and CSF Q_DIFF (mL/min)") # Table III QDIFF 0.0254 (RSE 15.0%)
 
     # P-gp inhibition, Eq. 3: P = P_PAT * (1 + theta * CONMED_TARIQUIDAR)
-    e_conmed_tariquidar_cl_plasma_brain_ecf <- 1.24; label("Fractional increase in Q_PL_ECF with tariquidar (fraction)") # Table III impact on QPL_ECF 1.24 (RSE 16.3%), footnote b GF120918 or tariquidar
+    cov_conmed_tariquidar_cl_plasma_brain_ecf <- 1.24; label("Fractional increase in Q_PL_ECF with tariquidar (fraction)") # Table III impact on QPL_ECF 1.24 (RSE 16.3%), footnote b GF120918 or tariquidar
 
     # Rat physiological volumes, fixed (Table III footnote e)
     v_brain_ecf <- fixed(0.29); label("Brain ECF volume V_ECF (mL)") # Table III VECF 0.29 FIX
@@ -94,7 +94,7 @@ Yamamoto_2017b_risperidone_rat <- function() {
   model({
     cl <- exp(lcl)
     vc <- exp(lvc)
-    cl_plasma_brain_ecf <- exp(lcl_plasma_brain_ecf) * (1 + e_conmed_tariquidar_cl_plasma_brain_ecf * CONMED_TARIQUIDAR)
+    cl_plasma_brain_ecf <- exp(lcl_plasma_brain_ecf) * (1 + cov_conmed_tariquidar_cl_plasma_brain_ecf * CONMED_TARIQUIDAR)
     q_diff <- exp(lq_diff)
 
     C_PL <- central / vc

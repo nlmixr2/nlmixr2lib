@@ -121,7 +121,7 @@ Shah_2025_clarithromycin <- function() {
         "count of affected participants; Table 1 reports ALT (median 34",
         "U/L, IQR 24-48, range 9-166) but no liver-disease indicator.",
         "Documentation-only label -- LIVER_DISEASE is deliberately NOT",
-        "registered in inst/references/covariate-columns.md because the",
+        "registered in data-raw/registers/covariates/ because the",
         "final model does not use it and the source supplies no operational",
         "definition to register. It is NOT the same concept as the",
         "registered LIVER_RESECT_MAJOR canonical (major hepatic resection)."
@@ -227,9 +227,9 @@ Shah_2025_clarithromycin <- function() {
     # clearance parameters and 1 for compartment volumes, as previously
     # described". One exponent is shared across the two clearance parameters
     # (CL, Q) and one across the two volumes (V1, V2), hence the paired
-    # e_<cov>_<param1>_<param2> canonical form.
-    e_wt_cl_q  <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)")   # Section 4, Materials and Methods
-    e_wt_vc_vp <- fixed(1);    label("Allometric exponent on Vc and Vp (unitless)")  # Section 4, Materials and Methods
+    # cov_<cov>_<param1>_<param2> canonical form.
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)")   # Section 4, Materials and Methods
+    cov_wt_vc_vp <- fixed(1);    label("Allometric exponent on Vc and Vp (unitless)")  # Section 4, Materials and Methods
 
     # IIV: Shah 2025 Table 2, 'OMEGA'. The row labels are "eta^2 CL" and
     # "eta^2 V1", i.e. the values are already log-scale VARIANCES and need no
@@ -253,10 +253,10 @@ Shah_2025_clarithromycin <- function() {
   model({
     # Individual parameters. Reference weight 70 kg -- every Table 2 theta is
     # reported "/70 kg".
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q  <- exp(lq)           * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp)          * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q  <- exp(lq)           * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp)          * (WT / 70)^cov_wt_vc_vp
 
     # Micro-constants
     kel <- cl / vc

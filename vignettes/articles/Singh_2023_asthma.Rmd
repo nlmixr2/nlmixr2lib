@@ -88,30 +88,30 @@ mean of 1.9 and a median of 1.8 (5th-95th percentiles 0.6-3.6).
 | Hazard form (product of `1 + theta * x` factors, seasonal sine) | `hazard` | footnote equation | Table 1 footnote |
 | Survival from cumulative hazard | `cumhaz`, `sur` | $S = e^{-H}$ | standard; Fig. 2 '1-year probability' |
 | Base hazard (FP, reference covariates) | `llam_haz` | log(0.188) per year | Table 1 |
-| ACQ-5 effect (centred at 2) | `e_acq5_bl_haz` | 0.207 | Table 1 |
-| Female sex | `e_sexf_haz` | 0.327 | Table 1 |
-| BMI (centred at 27.6) | `e_bmi_haz` | 0.0279 | Table 1 |
-| FEV1 % predicted (centred at 73) | `e_fev1_pctpred_haz` | -0.00834 | Table 1 |
-| Current smoker | `e_smoke_current_haz` | 0.51 | Table 1 |
-| Former smoker | `e_smoke_former_haz` | 0.268 | Table 1 |
+| ACQ-5 effect (centred at 2) | `cov_acq5_bl_haz` | 0.207 | Table 1 |
+| Female sex | `cov_sexf_haz` | 0.327 | Table 1 |
+| BMI (centred at 27.6) | `cov_bmi_haz` | 0.0279 | Table 1 |
+| FEV1 % predicted (centred at 73) | `cov_fev1_pctpred_haz` | -0.00834 | Table 1 |
+| Current smoker | `cov_smoke_current_haz` | 0.51 | Table 1 |
+| Former smoker | `cov_smoke_former_haz` | 0.268 | Table 1 |
 | Seasonal amplitude | `haz_seasonal_amp` | 0.304 | Table 1 |
 | Seasonal phase shift | `haz_seasonal_phase` | 0.27 year | Table 1 |
-| BUD/FOR vs FP | `e_trt_budesonide_formoterol_haz` | 0.321 | Table 1 |
-| FP/SAL vs FP | `e_trt_fluticasone_salmeterol_haz` | -0.308 | Table 1 |
+| BUD/FOR vs FP | `cov_trt_budesonide_formoterol_haz` | 0.321 | Table 1 |
+| FP/SAL vs FP | `cov_trt_fluticasone_salmeterol_haz` | -0.308 | Table 1 |
 | Residual | `addSd` | 0.001, fixed placeholder | not from the source |
 | **ACQ-5 model** | | | |
 | Turnover equation and initial condition | `d/dt(asthma_control_questionnaire_5)` | $k_{in} - k_{out} ACQ5$, $ACQ5(0) = ACQ5_{BL}$ | Table S3 Eq. 1-2; control stream `PACQ5` |
 | Covariate model | `kin`, `kout` | products of `1 + theta * x` | Table S3 Eq. 3-4; Appendix Eq. 11-12; control stream |
 | kin (FP/SAL) | `lkin` | log(6.26) per year | Table S3; THETA(1) |
 | kout (FP/SAL) | `lkout` | log(12.4) per year | Table S3; THETA(2) |
-| Age (centred at 41) | `e_age_kin` | 0.00759 | Table S3; THETA(4) |
-| BMI (centred at 26.26) | `e_bmi_kin` | 0.0121 | Table S3; THETA(5) |
-| Former smoker (SMOKN 3) | `e_smoke_former_kin` | 0.271 | Table S3; THETA(6) |
-| Current smoker (SMOKN 2) | `e_smoke_current_kin` | 0.791 | Table S3; THETA(7) |
-| FP vs FP/SAL on kin (TRTNUM 19) | `e_trt_fluticasone_kin` | -0.200 | Table S3 (row label, see below); THETA(8) |
-| BUD/FOR vs FP/SAL on kin (TRTNUM 5) | `e_trt_budesonide_formoterol_kin` | 0.777 | Table S3; THETA(9) |
-| FP vs FP/SAL on kout | `e_trt_fluticasone_kout` | -0.355 | Table S3 (row label, see below); THETA(10) |
-| BUD/FOR vs FP/SAL on kout | `e_trt_budesonide_formoterol_kout` | 0.433 | Table S3; THETA(11) |
+| Age (centred at 41) | `cov_age_kin` | 0.00759 | Table S3; THETA(4) |
+| BMI (centred at 26.26) | `cov_bmi_kin` | 0.0121 | Table S3; THETA(5) |
+| Former smoker (SMOKN 3) | `cov_smoke_former_kin` | 0.271 | Table S3; THETA(6) |
+| Current smoker (SMOKN 2) | `cov_smoke_current_kin` | 0.791 | Table S3; THETA(7) |
+| FP vs FP/SAL on kin (TRTNUM 19) | `cov_trt_fluticasone_kin` | -0.200 | Table S3 (row label, see below); THETA(8) |
+| BUD/FOR vs FP/SAL on kin (TRTNUM 5) | `cov_trt_budesonide_formoterol_kin` | 0.777 | Table S3; THETA(9) |
+| FP vs FP/SAL on kout | `cov_trt_fluticasone_kout` | -0.355 | Table S3 (row label, see below); THETA(10) |
+| BUD/FOR vs FP/SAL on kout | `cov_trt_budesonide_formoterol_kout` | 0.433 | Table S3; THETA(11) |
 | IIV kin, covariance, IIV kout | `etalkin`, `etalkout` | 2.45, 1.76, 1.68 | NONMEM output OMEGA COV matrix; Table S3 |
 | Additive residual SD | `addSd` | 0.479 | Table S3; THETA(3), `Y = IPRED + THETA(3) * EPS(1)` |
 
@@ -131,14 +131,14 @@ th <- tte$theta
 # Covariate part of the hazard (1/year), built from the model's own parameters.
 h_cov <- function(d) {
   exp(th[["llam_haz"]]) *
-    (1 + th[["e_smoke_former_haz"]] * d$SMOKE_FORMER) *
-    (1 + th[["e_smoke_current_haz"]] * d$SMOKE_CURRENT) *
-    (1 + th[["e_bmi_haz"]] * (d$BMI - 27.6)) *
-    (1 + th[["e_fev1_pctpred_haz"]] * (d$FEV1_PCTPRED - 73)) *
-    (1 + th[["e_acq5_bl_haz"]] * (d$ACQ5_BL - 2)) *
-    (1 + th[["e_sexf_haz"]] * d$SEXF) *
-    (1 + th[["e_trt_budesonide_formoterol_haz"]] * d$TRT_BUDESONIDE_FORMOTEROL) *
-    (1 + th[["e_trt_fluticasone_salmeterol_haz"]] * d$TRT_FLUTICASONE_SALMETEROL)
+    (1 + th[["cov_smoke_former_haz"]] * d$SMOKE_FORMER) *
+    (1 + th[["cov_smoke_current_haz"]] * d$SMOKE_CURRENT) *
+    (1 + th[["cov_bmi_haz"]] * (d$BMI - 27.6)) *
+    (1 + th[["cov_fev1_pctpred_haz"]] * (d$FEV1_PCTPRED - 73)) *
+    (1 + th[["cov_acq5_bl_haz"]] * (d$ACQ5_BL - 2)) *
+    (1 + th[["cov_sexf_haz"]] * d$SEXF) *
+    (1 + th[["cov_trt_budesonide_formoterol_haz"]] * d$TRT_BUDESONIDE_FORMOTEROL) *
+    (1 + th[["cov_trt_fluticasone_salmeterol_haz"]] * d$TRT_FLUTICASONE_SALMETEROL)
 }
 # Integral of the seasonal factor from model time 0 to t for a start TCAL_START.
 season_int <- function(t0, t, amp = th[["haz_seasonal_amp"]]) {
@@ -514,10 +514,10 @@ $k_{in}/k_{out}$, with a half-time of $\ln 2 / k_{out}$.
 tha <- acq$theta
 ss <- acq_arms |>
   mutate(
-    kin = exp(tha[["lkin"]]) * (1 + tha[["e_trt_fluticasone_kin"]] * TRT_FLUTICASONE) *
-      (1 + tha[["e_trt_budesonide_formoterol_kin"]] * TRT_BUDESONIDE_FORMOTEROL),
-    kout = exp(tha[["lkout"]]) * (1 + tha[["e_trt_fluticasone_kout"]] * TRT_FLUTICASONE) *
-      (1 + tha[["e_trt_budesonide_formoterol_kout"]] * TRT_BUDESONIDE_FORMOTEROL),
+    kin = exp(tha[["lkin"]]) * (1 + tha[["cov_trt_fluticasone_kin"]] * TRT_FLUTICASONE) *
+      (1 + tha[["cov_trt_budesonide_formoterol_kin"]] * TRT_BUDESONIDE_FORMOTEROL),
+    kout = exp(tha[["lkout"]]) * (1 + tha[["cov_trt_fluticasone_kout"]] * TRT_FLUTICASONE) *
+      (1 + tha[["cov_trt_budesonide_formoterol_kout"]] * TRT_BUDESONIDE_FORMOTEROL),
     steady_state = kin / kout,
     half_time_days = log(2) / kout * 365.25
   )
@@ -548,17 +548,17 @@ om <- acq$omega
 eta <- MASS::mvrnorm(nrow(big), mu = c(0, 0), Sigma = om)
 responders <- function(f_kin, f_kout, t = 0.25) {
   kin <- exp(tha[["lkin"]] + eta[, "etalkin"]) *
-    (1 + tha[["e_age_kin"]] * (big$AGE - 41)) *
-    (1 + tha[["e_bmi_kin"]] * (big$BMI - 26.26)) *
-    (1 + tha[["e_smoke_former_kin"]] * big$SMOKE_FORMER) *
-    (1 + tha[["e_smoke_current_kin"]] * big$SMOKE_CURRENT) * f_kin
+    (1 + tha[["cov_age_kin"]] * (big$AGE - 41)) *
+    (1 + tha[["cov_bmi_kin"]] * (big$BMI - 26.26)) *
+    (1 + tha[["cov_smoke_former_kin"]] * big$SMOKE_FORMER) *
+    (1 + tha[["cov_smoke_current_kin"]] * big$SMOKE_CURRENT) * f_kin
   kout <- exp(tha[["lkout"]] + eta[, "etalkout"]) * f_kout
   acq_t <- big$ACQ5_BL * exp(-kout * t) + kin / kout * (1 - exp(-kout * t))
   mean(acq_t < 0.75)
 }
 fr <- c(
-  control_stream = responders(1 + tha[["e_trt_fluticasone_kin"]],
-                              1 + tha[["e_trt_fluticasone_kout"]]),
+  control_stream = responders(1 + tha[["cov_trt_fluticasone_kin"]],
+                              1 + tha[["cov_trt_fluticasone_kout"]]),
   table_label = responders(1, 1),
   published = 4846 / 16000
 )

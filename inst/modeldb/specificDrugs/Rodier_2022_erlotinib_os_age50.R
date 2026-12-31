@@ -116,19 +116,19 @@ Rodier_2022_erlotinib_os_age50 <- function() {
     # the misprint is recorded in the vignette Errata.
     #
     # NO BASELINE HAZARD IS ENCODED; see the description.
-    e_ctrough_haz <- log(1.19); label("Log hazard ratio for death per 100 ng/mL of the mean steady-state erlotinib trough; HR 1.19 (1/(100 ng/mL))") # Table 7, multivariate, risk of death: 'Cmin,ss/100' HR 1.19 (1.08-1.30), p < 0.001
-    e_ecog_ge2_haz <- log(2.97); label("Log hazard ratio for death with ECOG performance status >= 2 versus 0-1; HR 2.97 (unitless)") # Table 7, multivariate, risk of death: 'ECOG PS >= 2' HR 2.97 (printed 1.32-1.30), p < 0.001
-    e_age_ge50_haz <- log(0.08); label("Log hazard ratio for death at age >= 50 years versus younger; HR 0.08 (unitless)") # Table 7, multivariate, risk of death: 'Age >= 50' HR 0.08 (0.02-0.34), p = 0.001
-    e_smoke_ever_haz <- log(2.29); label("Log hazard ratio for death in ex- or current smokers versus non-smokers; HR 2.29 (unitless)") # Table 7, multivariate, risk of death: 'Smoking status (ex-smoker and current smoker vs. non-smoker)' HR 2.29 (1.12-4.69), p = 0.023
+    cov_ctrough_haz <- log(1.19); label("Log hazard ratio for death per 100 ng/mL of the mean steady-state erlotinib trough; HR 1.19 (1/(100 ng/mL))") # Table 7, multivariate, risk of death: 'Cmin,ss/100' HR 1.19 (1.08-1.30), p < 0.001
+    cov_ecog_ge2_haz <- log(2.97); label("Log hazard ratio for death with ECOG performance status >= 2 versus 0-1; HR 2.97 (unitless)") # Table 7, multivariate, risk of death: 'ECOG PS >= 2' HR 2.97 (printed 1.32-1.30), p < 0.001
+    cov_age_ge50_haz <- log(0.08); label("Log hazard ratio for death at age >= 50 years versus younger; HR 0.08 (unitless)") # Table 7, multivariate, risk of death: 'Age >= 50' HR 0.08 (0.02-0.34), p = 0.001
+    cov_smoke_ever_haz <- log(2.29); label("Log hazard ratio for death in ex- or current smokers versus non-smokers; HR 2.29 (unitless)") # Table 7, multivariate, risk of death: 'Smoking status (ex-smoker and current smoker vs. non-smoker)' HR 2.29 (1.12-4.69), p = 0.023
   })
 
   model({
     # Linear predictor against the reference patient (trough 1387 ng/mL (the cohort median), ECOG 0-1, younger than 50 years, non-smoker);
     # h(t) = h0(t) * hr for an unspecified baseline h0(t).
-    lhr <- e_ctrough_haz * (CTROUGH - 1387) / 100 +
-      e_ecog_ge2_haz * ECOG_GE2 +
-      e_age_ge50_haz * (AGE >= 50) +
-      e_smoke_ever_haz * (1 - SMOKE_NEVER)
+    lhr <- cov_ctrough_haz * (CTROUGH - 1387) / 100 +
+      cov_ecog_ge2_haz * ECOG_GE2 +
+      cov_age_ge50_haz * (AGE >= 50) +
+      cov_smoke_ever_haz * (1 - SMOKE_NEVER)
 
     hr <- exp(lhr)
   })

@@ -228,8 +228,8 @@ He_2026_busulfan <- function() {
     # Equation 4: CL = 4.3 * (WT/23)^0.671 * (AST/22.2)^(-0.442) * exp(eta_CL).
     # Table 3 reports the magnitude 0.442 for AST on CL (RSE 43.0%), while Eq. 4
     # specifies the negative exponent -0.442 (higher AST decreases CL).
-    e_wt_cl <- 0.671; label("Power exponent of body weight on CL (unitless)") # Table 3 final model 'Weight on CL' = 0.671 (RSE 18.0%, bootstrap median 0.658, 5th-95th 0.468-0.874); Eq. 4
-    e_ast_cl <- -0.442; label("Power exponent of aspartate aminotransferase on CL (unitless)") # Eq. 4 exponent -0.442; Table 3 final model 'AST on CL' magnitude = 0.442 (RSE 43.0%, bootstrap median 0.446, 5th-95th 0.134-0.841)
+    cov_wt_cl <- 0.671; label("Power exponent of body weight on CL (unitless)") # Table 3 final model 'Weight on CL' = 0.671 (RSE 18.0%, bootstrap median 0.658, 5th-95th 0.468-0.874); Eq. 4
+    cov_ast_cl <- -0.442; label("Power exponent of aspartate aminotransferase on CL (unitless)") # Eq. 4 exponent -0.442; Table 3 final model 'AST on CL' magnitude = 0.442 (RSE 43.0%, bootstrap median 0.446, 5th-95th 0.134-0.841)
 
     # ---- Inter-individual variability -------------------------------------
     # Equations 4 and 5 print the NONMEM omega^2 variance estimates directly
@@ -247,7 +247,7 @@ He_2026_busulfan <- function() {
 
   model({
     # 1. Individual PK parameters (Equations 4 and 5)
-    cl <- exp(lcl + etalcl) * (WT / 23)^e_wt_cl * (AST / 22.2)^e_ast_cl
+    cl <- exp(lcl + etalcl) * (WT / 23)^cov_wt_cl * (AST / 22.2)^cov_ast_cl
     vc <- exp(lvc + etalvc)
 
     # 2. Micro-constant

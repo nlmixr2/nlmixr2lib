@@ -62,11 +62,11 @@ compartmental population central estimates reported in the Results section
 | `emax` (maximum MAP change) | -27 mmHg | Results: Emax -27 +/- 5.4 mmHg (MAP Emax model) |
 | `lec50` (MAP half-effect concentration) | 9.1 ng/mL | Results: EC50 9.1 +/- 4.23 ng/mL |
 | `slope` (linear HR effect) | 0.24 beats/min per ng/mL | Results: HR slope 0.24 +/- 0.05 beats/min per ng/mL |
-| `MAP_BL` (baseline MAP covariate) | per subject | Results: baseline MAP a significant covariate on the Emax model |
+| `MEAN_ARTERIAL_PRESSURE_BL` (baseline MAP covariate) | per subject | Results: baseline MAP a significant covariate on the Emax model |
 | `HR_BL` (baseline HR covariate) | per subject | Results: baseline HR a significant covariate on the linear HR model |
 | `d/dt(central) = -kel * central` | n/a | one-compartment IV disposition |
 | `Cc = central / vc`, `vc = cl / kel` | n/a | V derived as CL/ke (not reported separately) |
-| `map = MAP_BL + emax * Cc/(ec50 + Cc)` | n/a | direct Emax effect on MAP |
+| `map = MEAN_ARTERIAL_PRESSURE_BL + emax * Cc/(ec50 + Cc)` | n/a | direct Emax effect on MAP |
 | `hr = HR_BL + slope * Cc` | n/a | direct linear effect on HR |
 
 # Virtual cohort
@@ -91,7 +91,7 @@ make_arm <- function(rate_mcgkgmin, n, id_offset) {
   cov <- tibble(
     id = id_offset + seq_len(n),
     WT = runif(n, 5, 40), # kg, spanning the pediatric weight range
-    MAP_BL = rnorm(n, 70, 8), # mmHg, typical pediatric MAP under anesthesia
+    MEAN_ARTERIAL_PRESSURE_BL = rnorm(n, 70, 8), # mmHg, typical pediatric MAP under anesthesia
     HR_BL = rnorm(n, 110, 12), # beats/min
     rate_mcgkgmin = rate_mcgkgmin,
     arm = sprintf("%.2f mcg/kg/min", rate_mcgkgmin)
@@ -109,7 +109,7 @@ make_arm <- function(rate_mcgkgmin, n, id_offset) {
     mutate(amt = NA_real_, rate = NA_real_, evid = 0L, cmt = NA_character_, dvid = 1L)
   bind_rows(dose, obs) |>
     arrange(id, time, desc(evid)) |>
-    select(id, time, amt, rate, evid, cmt, dvid, WT, MAP_BL, HR_BL, arm)
+    select(id, time, amt, rate, evid, cmt, dvid, WT, MEAN_ARTERIAL_PRESSURE_BL, HR_BL, arm)
 }
 
 events <- bind_rows(
@@ -124,7 +124,7 @@ stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
 
 ```{r simulate}
 mod <- readModelDb("Hammer_2008_fenoldopam")
-sim <- rxode2::rxSolve(mod, events = events, keep = c("arm", "WT", "MAP_BL", "HR_BL"),
+sim <- rxode2::rxSolve(mod, events = events, keep = c("arm", "WT", "MEAN_ARTERIAL_PRESSURE_BL", "HR_BL"),
                        addDosing = FALSE, returnType = "data.frame")
 head(sim)
 ```
@@ -158,7 +158,7 @@ Figure 1.
 ```{r figure-1}
 sim |>
   dplyr::filter(time <= 0.5) |>
-  dplyr::mutate(dMAP = map - MAP_BL) |>
+  dplyr::mutate(dMAP = map - MEAN_ARTERIAL_PRESSURE_BL) |>
   dplyr::group_by(arm, time) |>
   dplyr::summarise(dMAP = mean(dMAP), .groups = "drop") |>
   ggplot(aes(time * 60, dMAP, colour = arm)) +

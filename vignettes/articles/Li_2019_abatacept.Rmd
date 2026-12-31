@@ -63,16 +63,16 @@ concomitant NSAIDs, treated with the phase-3 (commercial) SC formulation.
 | `lvp` (VP)                                        | `log(4.26)` L                         | Table 1A, VP~TV,ref~ = 4.26 L |
 | `lka` (KA~TV~)                                    | `log(0.00305 * 24)` 1/day             | Table 1A, KA~TV~ = 0.00305 1/h |
 | `logitfdepot` (logit F~TV,ref~)                   | `1.42`                                | Table 1A, SC F~TV,ref~ = 1.42 (logit scale) |
-| `e_wt_cl` ((WT/70)^exp^ on CL)                    | `0.651`                               | Table 1B, CL~BWT~ = 0.651 |
-| `e_wt_vc` ((WT/70)^exp^ on VC)                    | `0.452`                               | Table 1B, VC~BWT~ = 0.452 |
-| `e_wt_vp` ((WT/70)^exp^ on VP)                    | `0.457`                               | Table 1B, VP~BWT~ = 0.457 |
-| `e_age_cl` ((AGE/50)^exp^ on CL)                  | `-0.186`                              | Table 1B, CL~AGE~ = -0.186 |
-| `e_alb_cl` ((ALB/4.0)^exp^ on CL)                 | `-0.687`                              | Table 1B, CL~ALB~ = -0.687 |
-| `e_crcl_cl` ((CRCL/90)^exp^ on CL)                | `0.162`                               | Table 1B, CL~cGFR~ = 0.162 |
-| `e_swol_cl` (((SWOL+1)/17)^exp^ on CL)            | `0.0965`                              | Table 1B, CL~SWOL~ = 0.0965 |
-| `e_sexf_cl` (exp(SEXF·coef) on CL)                | `-0.0722`                             | Table 1B, CL~SEX~ = -0.0722 |
-| `e_nsaid_cl` (exp(CONMED_NSAID·coef) on CL)       | `0.0640`                              | Table 1B, CL~NSAID~ = 0.0640 |
-| `e_form_f` (+coef·FORM on logit-F)                | `-1.16`                               | Table 1B, F~FORM~ = -1.16 |
+| `cov_wt_cl` ((WT/70)^exp^ on CL)                    | `0.651`                               | Table 1B, CL~BWT~ = 0.651 |
+| `cov_wt_vc` ((WT/70)^exp^ on VC)                    | `0.452`                               | Table 1B, VC~BWT~ = 0.452 |
+| `cov_wt_vp` ((WT/70)^exp^ on VP)                    | `0.457`                               | Table 1B, VP~BWT~ = 0.457 |
+| `cov_age_cl` ((AGE/50)^exp^ on CL)                  | `-0.186`                              | Table 1B, CL~AGE~ = -0.186 |
+| `cov_alb_cl` ((ALB/4.0)^exp^ on CL)                 | `-0.687`                              | Table 1B, CL~ALB~ = -0.687 |
+| `cov_crcl_cl` ((CRCL/90)^exp^ on CL)                | `0.162`                               | Table 1B, CL~cGFR~ = 0.162 |
+| `cov_swol_cl` (((SWOL+1)/17)^exp^ on CL)            | `0.0965`                              | Table 1B, CL~SWOL~ = 0.0965 |
+| `cov_sexf_cl` (exp(SEXF·coef) on CL)                | `-0.0722`                             | Table 1B, CL~SEX~ = -0.0722 |
+| `cov_nsaid_cl` (exp(CONMED_NSAID·coef) on CL)       | `0.0640`                              | Table 1B, CL~NSAID~ = 0.0640 |
+| `cov_form_f` (+coef·FORM on logit-F)                | `-1.16`                               | Table 1B, F~FORM~ = -1.16 |
 | `var(etalcl)`                                     | `0.0991`                              | Table 1A, var(ZCL) |
 | `var(etalvc)`                                     | `0.0632`                              | Table 1A, var(ZVC) |
 | `var(etalq)`                                      | `0.429`                               | Table 1A, var(ZQ) |
@@ -96,7 +96,7 @@ concomitant NSAIDs, treated with the phase-3 (commercial) SC formulation.
   multiplied by 24 inside `log(...)` in `ini()`.
 - **Logit-F parameterisation.** Li 2019 constrains absolute bioavailability
   to (0, 1) via an inverse-logit link: `F_abs = 1 / (1 + exp(-F_TV))` with
-  `F_TV = logitfdepot + etalogitfdepot + FORM_ABA_PHASE2 * e_form_f`. The
+  `F_TV = logitfdepot + etalogitfdepot + FORM_ABA_PHASE2 * cov_form_f`. The
   reference value `logitfdepot = 1.42` gives `F_abs ~= 0.805` for the
   phase-3 commercial formulation; the phase-2 formulation shifts `F_TV` by
   -1.16, giving `F_abs ~= 0.565`.

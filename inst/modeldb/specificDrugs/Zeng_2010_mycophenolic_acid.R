@@ -36,7 +36,7 @@ Zeng_2010_mycophenolic_acid <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (concomitant tacrolimus; lower MPA CL/F)",
-      notes = "Time-fixed per patient in the Zeng 2010 cohort because subjects were on one CNI regimen across the sampling window. Source column CYTA in Zeng 2010 carries the INVERTED value convention: CYTA = 0 if patient is on ciclosporin, CYTA = 1 if patient is without ciclosporin (i.e. on tacrolimus); the canonical CONMED_CSA flips this so that 1 = ciclosporin, matching the deWinter 2009 mycophenolic-acid precedent and the broader CONMED_* register convention (1 = exposed to the named conmed). The source paper's covariate coefficient e_csa_cl = theta_8 = -0.60 acts on the absence-of-ciclosporin indicator, so the model() block applies it via (1 - CONMED_CSA) to recover the paper's CYTA encoding. Ciclosporin inhibits MRP2-mediated biliary efflux of MPAG and suppresses enterohepatic recirculation of MPA, producing approximately 2.5x higher MPA CL/F under ciclosporin than under tacrolimus in this paediatric cohort (Zeng 2010 Discussion: 'co-administered ciclosporin as opposed to tacrolimus resulted in a mean increase in MPA CL of 63%'; the 2.5x ratio reflects both the direct CNI effect on EHC and the WT * CYTA interaction at the median weight). Cohort distribution: 23 patients on ciclosporin, 15 on tacrolimus (Table 1).",
+      notes = "Time-fixed per patient in the Zeng 2010 cohort because subjects were on one CNI regimen across the sampling window. Source column CYTA in Zeng 2010 carries the INVERTED value convention: CYTA = 0 if patient is on ciclosporin, CYTA = 1 if patient is without ciclosporin (i.e. on tacrolimus); the canonical CONMED_CSA flips this so that 1 = ciclosporin, matching the deWinter 2009 mycophenolic-acid precedent and the broader CONMED_* register convention (1 = exposed to the named conmed). The source paper's covariate coefficient cov_csa_cl = theta_8 = -0.60 acts on the absence-of-ciclosporin indicator, so the model() block applies it via (1 - CONMED_CSA) to recover the paper's CYTA encoding. Ciclosporin inhibits MRP2-mediated biliary efflux of MPAG and suppresses enterohepatic recirculation of MPA, producing approximately 2.5x higher MPA CL/F under ciclosporin than under tacrolimus in this paediatric cohort (Zeng 2010 Discussion: 'co-administered ciclosporin as opposed to tacrolimus resulted in a mean increase in MPA CL of 63%'; the 2.5x ratio reflects both the direct CNI effect on EHC and the WT * CYTA interaction at the median weight). Cohort distribution: 23 patients on ciclosporin, 15 on tacrolimus (Table 1).",
       source_name = "CYTA (inverted: CYTA = 1 - CONMED_CSA)"
     )
   )
@@ -83,10 +83,10 @@ Zeng_2010_mycophenolic_acid <- function() {
     #   TVCL = theta_1 * (1 + theta_7 * WT/27.9) * (1 + theta_8 * CYTA)
     # where CYTA = 0 if on ciclosporin and CYTA = 1 if on tacrolimus.
     # Canonical CONMED_CSA inverts this convention (CONMED_CSA = 1 if on
-    # ciclosporin) so the model() block applies e_csa_cl via the absence
+    # ciclosporin) so the model() block applies cov_csa_cl via the absence
     # indicator (1 - CONMED_CSA) to recover the paper's CYTA encoding.
-    e_wt_cl  <- 1.09;        label("Linear scaling slope of CL/F on WT/27.9 (unitless)")                                       # Zeng 2010 Table 3 final theta_7 (Weight factor) = 1.09
-    e_csa_cl <- -0.60;       label("Additive effect of (1 - CONMED_CSA) on CL/F; 0.60 means 60% lower CL on tacrolimus relative to ciclosporin (unitless)") # Zeng 2010 Table 3 final theta_8 (Concomitant ciclosporin factor) = -0.60
+    cov_wt_cl  <- 1.09;        label("Linear scaling slope of CL/F on WT/27.9 (unitless)")                                       # Zeng 2010 Table 3 final theta_7 (Weight factor) = 1.09
+    cov_csa_cl <- -0.60;       label("Additive effect of (1 - CONMED_CSA) on CL/F; 0.60 means 60% lower CL on tacrolimus relative to ciclosporin (unitless)") # Zeng 2010 Table 3 final theta_8 (Concomitant ciclosporin factor) = -0.60
 
     # Inter-individual variability. Zeng 2010 used an exponential IIV model
     # (theta_i = theta * exp(eta_i)) and reported per-parameter omega values
@@ -116,8 +116,8 @@ Zeng_2010_mycophenolic_acid <- function() {
     # CONMED_CSA = 1 means ciclosporin, so (1 - CONMED_CSA) reproduces the
     # source paper's CYTA indicator without further transformation.
     ka      <- exp(lka + etalka)
-    cl      <- exp(lcl + etalcl) * (1 + e_wt_cl * (WT / ref_wt)) *
-               (1 + e_csa_cl * (1 - CONMED_CSA))
+    cl      <- exp(lcl + etalcl) * (1 + cov_wt_cl * (WT / ref_wt)) *
+               (1 + cov_csa_cl * (1 - CONMED_CSA))
     vc      <- exp(lvc)
     q       <- exp(lq)
     vp      <- exp(lvp)

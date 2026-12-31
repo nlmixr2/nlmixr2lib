@@ -114,11 +114,11 @@ Jung_2024_vancomycin <- function() {
     # equations without an RSE (0.75 on CL and Q; an implicit 1 on Vc and Vp),
     # and eTable 2 names the reference model "2-compartment model with
     # allometric scaling", so both are canonical fixed allometric exponents.
-    e_wt_cl_q  <- fixed(0.75); label("Allometric exponent on (WT/20) for CL and Q (unitless)")   # Jung 2024 Table 2: (WT/20)^0.75 on CL and on Q
-    e_wt_vc_vp <- fixed(1);    label("Allometric exponent on (WT/20) for Vc and Vp (unitless)")  # Jung 2024 Table 2: (WT/20) on Vc and on Vp
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric exponent on (WT/20) for CL and Q (unitless)")   # Jung 2024 Table 2: (WT/20)^0.75 on CL and on Q
+    cov_wt_vc_vp <- fixed(1);    label("Allometric exponent on (WT/20) for Vc and Vp (unitless)")  # Jung 2024 Table 2: (WT/20) on Vc and on Vp
 
     # Renal-function effect on clearance. Estimated, so not wrapped in fixed().
-    e_crcl_cl <- 0.5259; label("Power exponent on (CRCL/141) for CL (unitless)")  # Jung 2024 Table 2: (eGFR/141)^0.5259 (RSE 14.92%)
+    cov_crcl_cl <- 0.5259; label("Power exponent on (CRCL/141) for CL (unitless)")  # Jung 2024 Table 2: (eGFR/141)^0.5259 (RSE 14.92%)
 
     # Between-subject variability (Jung 2024 Table 2, reported as %CV).
     # eMethods section 4.1 defines the exponential BSV model X_i = Xtilde_i *
@@ -141,10 +141,10 @@ Jung_2024_vancomycin <- function() {
     #   Vc = 8.63  * (WT/20)
     #   Q  = 3.808 * (WT/20)^0.75
     #   Vp = 9.566 * (WT/20)
-    cl <- exp(lcl + etalcl) * (WT / 20)^e_wt_cl_q * (CRCL / 141)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (WT / 20)^e_wt_vc_vp
-    q  <- exp(lq)           * (WT / 20)^e_wt_cl_q
-    vp <- exp(lvp)          * (WT / 20)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 20)^cov_wt_cl_q * (CRCL / 141)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 20)^cov_wt_vc_vp
+    q  <- exp(lq)           * (WT / 20)^cov_wt_cl_q
+    vp <- exp(lvp)          * (WT / 20)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q  / vc

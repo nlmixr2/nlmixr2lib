@@ -431,7 +431,7 @@ knitr::kable(
   per-record column in the source dataset
   (`Export_PK_Nonmem_urine.csv`). To keep the packaged model
   self-contained and free of a per-observation external column not
-  registered in `inst/references/covariate-columns.md`, the urine output
+  registered in `data-raw/registers/covariates/`, the urine output
   here is the cumulative amount excreted (mg). The proportional residual
   error `propSd_Aurine = 0.433` carries over unchanged: a purely
   proportional CV is identical whether applied to amount or to

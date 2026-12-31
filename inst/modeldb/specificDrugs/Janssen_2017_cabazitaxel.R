@@ -108,7 +108,7 @@ Janssen_2017_cabazitaxel <- function() {
     # Table 2A). The slope is linear on the L/h scale, not log-scale or
     # power-form; the linear form was selected over power and exponential
     # alternatives (Methods 'Modelling'; Results).
-    e_cyp3a4_cl <- 1.71
+    cov_cyp3a4_cl <- 1.71
     label("Linear slope of cabazitaxel CL on (midazolam CL - 26 L/h) (L/h/(L/h))")            # Table 2B metab-phenotype: y_clearance = 1.71, RSE 69%
 
     # IIV is reported as %CV; convert to internal log-scale variance via
@@ -131,7 +131,7 @@ Janssen_2017_cabazitaxel <- function() {
     # from CLbase as the individual midazolam clearance (CYP3A4 column,
     # L/h) deviates from the population reference 26 L/h. The IIV (etalcl)
     # then applies multiplicatively to the covariate-adjusted typical CL.
-    cl_typ <- exp(lcl) + e_cyp3a4_cl * (CYP3A4 - 26)
+    cl_typ <- exp(lcl) + cov_cyp3a4_cl * (CYP3A4 - 26)
     cl     <- cl_typ * exp(etalcl)
     vc     <- exp(lvc)
     vp     <- exp(lvp)

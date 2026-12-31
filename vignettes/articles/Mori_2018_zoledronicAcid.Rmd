@@ -444,7 +444,7 @@ and deviations below).
 - **Scale covariate gating only in the active arm.** Mori 2018 Results
   states that the TRACP-5b baseline effect on Scale was significant only in
   the ZOL arm. The model file encodes this as `scale_bmd_i <- (scale_bmd +
-  etascale_bmd) * exp(ON_TREATMENT * e_tracp5b_bl_scale * log(TRACP5B_BL /
+  etascale_bmd) * exp(ON_TREATMENT * cov_tracp5b_bl_scale * log(TRACP5B_BL /
   ref))`, so the exponent collapses to 0 in the placebo arm and recovers
   the typical Scale value exactly.
 - **Eta scales mixed within the Emax / Slope / T50 IIV block.** Emax (which

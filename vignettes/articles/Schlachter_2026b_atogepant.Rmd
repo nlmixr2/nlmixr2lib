@@ -74,11 +74,11 @@ With `C` the individual steady-state atogepant trough concentration (nM) and
 | `pbo` | 0.852 | Table 4 'Placebo effect'; Data S1 THETA(2) |
 | `lt50` | log(0.407 month) | Table 4 'TEF50 (month)'; Data S1 THETA(3) |
 | `emax` | 0.665 | Table 4 'Atogepant Cmin Emax'; Data S1 THETA(4) |
-| `e_migraine_days_bl_emax` | -0.0166 per day/month | Table 4 'Baseline MMD on atogepant Emax'; Data S1 THETA(5) |
-| `e_migraine_oral_preventive_ir_eff` | -0.410 | Table 4 'Previously failed treatments on combined placebo & atogepant effect'; Data S1 THETA(6) |
-| `e_migraine_days_bl_t50` | log(1.02) per day/month | Table 4 'Baseline MMD on TEF50' (printed as exp(THETA(7))) |
-| `e_migraine_oral_preventive_ir_t50` | log(0.628) | Table 4 'Previously failed treatments on TEF50' (printed as exp(THETA(8))) |
-| `e_race_asian_eff` | -0.326 | Table 4 'Asian race on combined placebo & atogepant effect'; Data S1 THETA(9) |
+| `cov_migraine_days_bl_emax` | -0.0166 per day/month | Table 4 'Baseline MMD on atogepant Emax'; Data S1 THETA(5) |
+| `cov_migraine_oral_preventive_ir_eff` | -0.410 | Table 4 'Previously failed treatments on combined placebo & atogepant effect'; Data S1 THETA(6) |
+| `cov_migraine_days_bl_t50` | log(1.02) per day/month | Table 4 'Baseline MMD on TEF50' (printed as exp(THETA(7))) |
+| `cov_migraine_oral_preventive_ir_t50` | log(0.628) | Table 4 'Previously failed treatments on TEF50' (printed as exp(THETA(8))) |
+| `cov_race_asian_eff` | -0.326 | Table 4 'Asian race on combined placebo & atogepant effect'; Data S1 THETA(9) |
 | `etapbo` | 0.793 (variance) | Table 4 'IIV on placebo effect' (110 %CV) |
 | `etaemax` | 1.67 (variance) | Table 4 'IIV on atogepant Emax' (208 %CV) |
 | `addSdEpisodic` | sqrt(3.34) days/month | Table 4 'Additive error episodic (days2)' |

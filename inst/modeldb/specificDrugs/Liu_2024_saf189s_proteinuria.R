@@ -136,7 +136,7 @@ Liu_2024_saf189s_proteinuria <- function() {
     logit_ref <- -6.297 ; label("Logit of the probability of any-grade proteinuria at AUC_SAF189S = 1 ng*h/mL (unitless)")  # figure-derived: Liu 2024 Figure 10C fitted curve, intercept recovered with the slope held at the printed log(2.031); cross-checks P(event) = 0.303 at the median 2,233 ng*h/mL vs the observed 30.41% in Table 5
 
     # ----- Exposure slope on the logit -----
-    e_auc_saf189s_logit <- log(2.031) ; label("Log-odds of any-grade proteinuria per e-fold increase in SAF-189s steady-state daily AUC (unitless)")  # Liu 2024 Results, Exposure-safety analysis: OR 2.031 (95% CI 1.112-3.711), p = 0.021; free-fit digitisation of Figure 10C independently returns OR 2.032
+    cov_auc_saf189s_logit <- log(2.031) ; label("Log-odds of any-grade proteinuria per e-fold increase in SAF-189s steady-state daily AUC (unitless)")  # Liu 2024 Results, Exposure-safety analysis: OR 2.031 (95% CI 1.112-3.711), p = 0.021; free-fit digitisation of Figure 10C independently returns OR 2.032
 
     # ----- No between-subject variability, no residual error -----
     # Bernoulli-likelihood logistic regression; no omega or sigma is
@@ -151,7 +151,7 @@ Liu_2024_saf189s_proteinuria <- function() {
     # Linear predictor. The exposure is NOT centred, so logit_ref is the
     # logit at AUC_SAF189S = 1 ng*h/mL.
     # ------------------------------------------------------------------
-    logit_proteinuria <- logit_ref + e_auc_saf189s_logit * log(AUC_SAF189S)
+    logit_proteinuria <- logit_ref + cov_auc_saf189s_logit * log(AUC_SAF189S)
 
     prob_proteinuria <- expit(logit_proteinuria)
 

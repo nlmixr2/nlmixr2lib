@@ -99,9 +99,9 @@ Willmann_2021_fxiLica <- function() {
     # uptake. These are fixed here (no IIV, values transcribed from
     # Table S2 for PK effects and Table S4 for the effect-site factor).
     # ---------------------------------------------------------------------
-    e_esrd_cl <- fixed(0.530) ; label("Borrowed fractional reduction in CL for ESRD subjects; CL_ESRD = CL_HV * (1 - e_esrd_cl) (unitless)")     # Willmann 2021 Table S2: ESRD on CL = 0.530; carried into FXI-LICA ESRD simulations
-    e_esrd_vp <- fixed(0.379) ; label("Borrowed fractional reduction in V3 for ESRD subjects; V3_ESRD = V3_HV * (1 - e_esrd_vp) (unitless)")     # Willmann 2021 Table S2: ESRD on V3 = 0.379; carried into FXI-LICA ESRD simulations
-    le_esrd_effect <- fixed(log(0.329)) ; label("Borrowed log of the ESRD multiplicative factor keoPAT on the effect-site driving concentration (unitless)") # Willmann 2021 Table S4: keoPAT = 0.329; carried into FXI-LICA ESRD simulations
+    cov_esrd_cl <- fixed(0.530) ; label("Borrowed fractional reduction in CL for ESRD subjects; CL_ESRD = CL_HV * (1 - cov_esrd_cl) (unitless)")     # Willmann 2021 Table S2: ESRD on CL = 0.530; carried into FXI-LICA ESRD simulations
+    cov_esrd_vp <- fixed(0.379) ; label("Borrowed fractional reduction in V3 for ESRD subjects; V3_ESRD = V3_HV * (1 - cov_esrd_vp) (unitless)")     # Willmann 2021 Table S2: ESRD on V3 = 0.379; carried into FXI-LICA ESRD simulations
+    lcov_esrd_effect <- fixed(log(0.329)) ; label("Borrowed log of the ESRD multiplicative factor keoPAT on the effect-site driving concentration (unitless)") # Willmann 2021 Table S4: keoPAT = 0.329; carried into FXI-LICA ESRD simulations
 
     # ---------------------------------------------------------------------
     # PD STRUCTURAL PARAMETERS -- Willmann 2021 Supplementary Table S4
@@ -157,10 +157,10 @@ Willmann_2021_fxiLica <- function() {
     # simulation scenario; when RRT_HEMODIAL_STATUS = 0 the factors
     # reduce to 1 and this arm matches the pure LICA-CS1 fit.
     # -------------------------------------------------------------------
-    cl <- exp(lcl + etalcl) * (1 - e_esrd_cl * RRT_HEMODIAL_STATUS)
+    cl <- exp(lcl + etalcl) * (1 - cov_esrd_cl * RRT_HEMODIAL_STATUS)
     vc <- exp(lvc + etalvc)
     q  <- exp(lq  + etalq)
-    vp <- exp(lvp + etalvp) * (1 - e_esrd_vp * RRT_HEMODIAL_STATUS)
+    vp <- exp(lvp + etalvp) * (1 - cov_esrd_vp * RRT_HEMODIAL_STATUS)
     ka <- exp(lka + etalka)
     d1 <- exp(ld1)
     # Depot (first-order absorbed) fraction: F1 = plogis(logitfdepot),
@@ -182,7 +182,7 @@ Willmann_2021_fxiLica <- function() {
     # IONIS-FXIRX per Willmann 2021 Methods / Discussion): equals 1 for
     # healthy volunteers and 0.329 for ESRD subjects when the borrowed
     # factor is applied.
-    keo_esrd_factor <- exp(le_esrd_effect * RRT_HEMODIAL_STATUS)
+    keo_esrd_factor <- exp(lcov_esrd_effect * RRT_HEMODIAL_STATUS)
 
     kin <- rbase * kout
 

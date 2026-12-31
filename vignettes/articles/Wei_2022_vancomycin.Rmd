@@ -60,9 +60,9 @@ Every value below is recorded as an in-file comment next to the corresponding
 |---|---|---|
 | `lcl` | log(7.98) | Table 3, final model: CL = 7.98 L/h (RSE 1.90%); Eq. (5) |
 | `lvc` | fixed(log(60.2)) | Table 3: V = 60.2 L with no RSE or CI; Eq. (6); Methods 2.2.1 (fixed from Jing 2020) |
-| `e_crcl_cl` | 0.80 | Table 3 'eGFR on CL' = 0.80 (RSE 4.30%); exponent in Eq. (5) |
-| `e_wt_cl` | 0.30 | Table 3 'BW on CL' = 0.30 (RSE 20.19%); exponent in Eq. (5) |
-| `e_conmed_mannitol_cl` | 0.13 | Table 3 'Mannitol on CL' = 0.13 (RSE 17.85%); Eq. (5) `e^A`, A = 0.13 with mannitol |
+| `cov_crcl_cl` | 0.80 | Table 3 'eGFR on CL' = 0.80 (RSE 4.30%); exponent in Eq. (5) |
+| `cov_wt_cl` | 0.30 | Table 3 'BW on CL' = 0.30 (RSE 20.19%); exponent in Eq. (5) |
+| `cov_conmed_mannitol_cl` | 0.13 | Table 3 'Mannitol on CL' = 0.13 (RSE 17.85%); Eq. (5) `e^A`, A = 0.13 with mannitol |
 | `etalcl` | 0.044983 = log(1 + 0.2145^2) | Table 3 'IIV CL (CV%)' = 21.45; exponential IIV, Eq. (1) |
 | `propSd` | 0.25 | Table 3 sigma1 (multiplicative, CV) = 0.25 (RSE 6.45%) |
 | `addSd` | 1.51 mg/L | Table 3 sigma2 (additive) = 1.51 mg/L (RSE 25.83%) |
@@ -86,7 +86,7 @@ checks <- tibble::tibble(
     "Typical CL per kg at 70 kg (L/h/kg)",
     "CL ratio with vs without mannitol"
   ),
-  Computed = c(cl_typ / 70, exp(th[["e_conmed_mannitol_cl"]])),
+  Computed = c(cl_typ / 70, exp(th[["cov_conmed_mannitol_cl"]])),
   Published = c(0.11, 1.14),
   `Source (Wei 2022)` = c(
     "Discussion: 'the typical value of vancomycin CL (0.11 L/h/kg)'",
@@ -95,7 +95,7 @@ checks <- tibble::tibble(
 )
 stopifnot(
   abs(cl_typ / 70 - 0.11) < 0.005,
-  abs(exp(th[["e_conmed_mannitol_cl"]]) - 1.14) < 0.005
+  abs(exp(th[["cov_conmed_mannitol_cl"]]) - 1.14) < 0.005
 )
 knitr::kable(checks, digits = 3)
 ```
@@ -156,8 +156,8 @@ typical value, so it can be compared directly with the Table 4 point values
 ```{r table4-typical}
 typ <- table4 |>
   mutate(
-    cl = cl_typ * (egfr / 115.2)^th[["e_crcl_cl"]] * (wt / 70)^th[["e_wt_cl"]] *
-      exp(th[["e_conmed_mannitol_cl"]] * mannitol),
+    cl = cl_typ * (egfr / 115.2)^th[["cov_crcl_cl"]] * (wt / 70)^th[["cov_wt_cl"]] *
+      exp(th[["cov_conmed_mannitol_cl"]] * mannitol),
     auc_typ = 2 * dose / cl,
     pct_diff = 100 * (auc_typ - auc) / auc
   )

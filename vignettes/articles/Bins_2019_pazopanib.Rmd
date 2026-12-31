@@ -66,7 +66,7 @@ The same information is available programmatically via
 | `logitfrel` (fast fraction) | logit(0.36) | Table 4 'Fraction of fast absorption' 36%; THETA(10) is the odds, `F1 = TVFR / (1 + TVFR) * TVF` |
 | `ltlag` (slow-route lag) | 0.97 h | Table 4; THETA(5) `ALAG3` |
 | `lcl` | 0.28 L/h | Table 4; THETA(1) |
-| `e_snp_cyp3a4_rs35599367_cl` | 0.18 / 0.28 = 0.643 | Table 4 'Clearance CYP3A4\*22' 0.18 L/h; Methods `Ppop = theta_x * theta_y^pg`; THETA(13) |
+| `cov_snp_cyp3a4_rs35599367_cl` | 0.18 / 0.28 = 0.643 | Table 4 'Clearance CYP3A4\*22' 0.18 L/h; Methods `Ppop = theta_x * theta_y^pg`; THETA(13) |
 | `lvc` | 2.4 L | Table 4; THETA(2) |
 | `lq` | 0.97 L/h | Table 4; THETA(6) |
 | `lvp` | 24.3 L | Table 4; THETA(7) |

@@ -3,5 +3,8 @@ names:
 type: paper-named-param
 role: First-order rate constant for transit-absorption chains; equals `n_transit /
   mtt` for a chain of length `n_transit`.
+example_models:
+- Abdelgawad_2022_isoniazid.R
+- Horita_2018_pyrazinamide.R
 gloss: canonical transit-chain rate constant
 section: Paper-named mechanistic parameters

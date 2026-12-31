@@ -41,7 +41,7 @@ Canini_2018_setrobuvir <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (HCV GT1A; 12 of 27 treated patients in Canini 2018 study D, 44 percent).",
-      notes = "Time-fixed per subject (HCV subtype is determined at infection and does not change over the 3-day treatment window). Switches EC50, Hill coefficient h, and viral clearance rate c between the two independently-estimated typical values and their independent IIVs. Encoding inside model(): ec50_ind = exp(lec50_1a + etalec50_1a) * (1 - HCV_GT1B) + exp(lec50_1b + etalec50_1b) * HCV_GT1B, and analogous switches for hill_ind and c_ind. Registered canonical (see inst/references/covariate-columns.md).",
+      notes = "Time-fixed per subject (HCV subtype is determined at infection and does not change over the 3-day treatment window). Switches EC50, Hill coefficient h, and viral clearance rate c between the two independently-estimated typical values and their independent IIVs. Encoding inside model(): ec50_ind = exp(lec50_1a + etalec50_1a) * (1 - HCV_GT1B) + exp(lec50_1b + etalec50_1b) * HCV_GT1B, and analogous switches for hill_ind and c_ind. Registered canonical (see data-raw/registers/covariates/).",
       source_name = "Genotype 1a / 1b column in Table 2; the indicator encodes GT1B = 1 to match the naming of HCV_GT1B in the covariate register."
     )
   )
@@ -125,7 +125,7 @@ Canini_2018_setrobuvir <- function() {
     # Discussion cites 163% for d. The packaged model follows the table:
     # V0 (via lrbase) carries the 167% IIV, and c and d are typical-value
     # only. The 163-167% text mention for d is documented in the vignette
-    # Errata section. See parameter-names.md policy on unreported IIV: never
+    # Errata section. See data-raw/registers/parameters/ policy on unreported IIV: never
     # invent variances.
     # =========================================================================
 

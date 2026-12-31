@@ -1,0 +1,22 @@
+names:
+- FTMIC_TULATHROMYCIN
+type: continuous
+scope: specific
+units: percent
+description: 'Percentage of a 24 h interval during which the tulathromycin concentration
+  exceeds the MIC of the challenge organism (%T > MIC), supplied to an antibacterial
+  sigmoid Emax PK/PD-index model. Member of the `FTMIC_<DRUG>` family (siblings `FTMIC_CEFQ`,
+  `FTMIC_TILM`, `FTMIC_NEMONOXACIN`); see the `FTMIC_CEFQ` entry for why this index
+  is always carried whole rather than split into an exposure and a `mic` parameter.
+  On the PERCENT scale (0-100), not the 0-1 fraction scale. Units: 0-100. Document
+  per-model via `covariateData[[FTMIC_TULATHROMYCIN]]$units` if a source reports the
+  fraction rather than the percentage.'
+example_models: Yao_2022_tulathromycin_tmic.R
+notes: 'Reference: set to 0 for untreated control records so the sigmoid term vanishes
+  and the predicted 24 h change reduces to the zero-exposure value `e0`. Specific
+  scope -- tulathromycin-specific, tied to a 24 h interval convention. The matrix
+  in the founding model is tissue cage fluid; a later model whose index is computed
+  in a different matrix (plasma, lung) should add a matrix suffix rather than reuse
+  this name. Uses the full INN as the drug token, matching `AUC_TULATHROMYCIN`.'
+gloss: canonical for the tulathromycin percentage-of-interval-above-MIC PK/PD index
+section: Drug exposure metrics

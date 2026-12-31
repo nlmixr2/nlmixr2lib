@@ -1,0 +1,566 @@
+---
+title: "E7 long peptide + poly(I:C) + anti-PD-1 in cold murine tumors (Sancho-Araiz 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{E7 long peptide + poly(I:C) + anti-PD-1 in cold murine tumors (Sancho-Araiz 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7.5, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-load}
+model_name <- "SanchoAraiz_2021_e7peptide_polyic_antipd1_mouse_qsp"
+mod_fun <- readModelDb(model_name)
+mod <- rxode2::rxode2(mod_fun)
+```
+
+* Citation: `r mod$reference`
+* Description: `r mod$description`
+* Article: <https://doi.org/10.3390/cancers13205049> (open access; PMC8534053)
+
+Sancho-Araiz et al. (2021) developed a semi-mechanistic kinetic-pharmacodynamic
+(K-PD) immuno-oncology model for longitudinal tumor volume in immunocompetent
+mice bearing non-inflamed (cold) TC-1/A9 tumors treated with monotherapy,
+bi-therapy, or triple-therapy combinations of an HPV E7 long-peptide antigen
+(`Ag`), the synthetic TLR-3 agonist polyinosinic-polycytidylic acid (`PIC`),
+and an anti-PD-1 monoclonal antibody (`aPD1`, clone RMP1-14). Because drug
+plasma concentrations were not measured, each agent enters a K-PD treatment
+compartment as a unit bolus (`amt = 1` au) driving a first-order transit
+cascade: one transit compartment for `Ag` (representing activated
+antigen-presenting cells, `APC`), one transit compartment for `PIC` (`tr_pic`),
+and two transit compartments for `aPD1` (`tr1_apd1` -> `tr2_apd1`). `APC`
+activates cytolytic CD8+ T cells (`cd8_act`), which drive second-order tumor
+cell kill; `PIC` inhibits both `APC` and `cd8_act` turnover via
+`E_PIC = 1 / (1 + theta_PIC * tr_pic)`; and `aPD1` reduces constant tumor
+resistance (`Resistance = 1`) via `E_aPD1 = 1 + theta_aPD1 * tr2_apd1`,
+lowering CD8+ T-cell exhaustion and increasing tumor-killing potency.
+
+# Population
+
+The study enrolled `r mod$population$n_subjects` five-week-old female
+immunocompetent C57BL/6J mice inoculated subcutaneously on the right flank on
+day 0 with `1 x 10^5` TC-1/A9 tumor cells expressing the HPV E7 protein
+(low MHC-I, very low tumor-infiltrating lymphocytes, and low PD-L1 expression).
+When average tumor diameter reached 5 mm, mice were randomized across eight
+arms (Table 1 of Sancho-Araiz 2021):
+
+| Treatment arm | Animals (n) | Observations | % BQL (<= 4 mm^3) | Ag (ug, IT) | PIC (ug, IT) | aPD1 (ug, IV) | Role |
+|---|---:|---:|---:|---:|---:|---:|---|
+| Control | 27 | 190 | 39.2 | -- | -- | -- | Model build |
+| Ag | 6 | 61 | 0.0 | 100 | -- | -- | Model build |
+| PIC | 6 | 56 | 0.0 | -- | 50 | -- | Model build |
+| aPD1 | 12 | 124 | 0.0 | -- | -- | 200 | Model build |
+| Ag + PIC | 12 | 256 | 33.2 | 100 | 50 | -- | Model build |
+| Ag + aPD1 | 12 | 241 | 33.1 | 100 | -- | 200 | Model build |
+| PIC + aPD1 | 12 | 142 | 0.0 | -- | 50 | 200 | External validation |
+| Ag + PIC + aPD1 | 34 | 894 | 39.2 | 100 | 50 | 200 | External validation |
+
+Ag and PIC were administered intratumorally on days 7 and 14; anti-PD-1 was
+administered as an intravenous bolus on days 7, 10, and 14 (with one group
+receiving an additional dose on day 17). Tumor volume was calculated as
+`Length * Width^2 / 2` (Equation 1) twice weekly; animals with tumor shrinkage
+were monitored for 3 months for possible relapse. Measurements <= 4 mm^3 (~33%
+overall) were treated as censored (M3 method) in Monolix Suite 2019R2.
+
+```{r population}
+str(mod$population)
+```
+
+# Source trace and dimensional analysis
+
+Every `ini()` entry carries an inline comment citing its exact location in
+Sancho-Araiz et al. (2021). The table below collects all parameters and ODEs.
+
+| Parameter / equation | Packaged value | Paper value (RSE %) | Source location |
+|---|---|---|---|
+| `lrbase` (`TS0`) | `log(19.5)` | 19.5 mm^3 (6.88%) | Table 3, Section 3.1 |
+| `lkgrow` (`lambda`) | `log(0.194)` | 0.194 day^-1 (3.32%) | Table 3, Section 3.1 |
+| `lk_ag` (`K_Ag = K_CD8`) | `fixed(log(4.93))` | 4.93 day^-1 (NE, fine-tuned) | Table 3, Sections 2.3.6 & 3.1 |
+| `ltheta_cd8` (`theta_CD8`) | `log(1.63)` | 1.63 (17.2%) | Table 3, Section 3.1 |
+| `lk_pic` (`K_PIC`) | `log(0.721)` | 0.721 day^-1 (42.4%) | Table 3, Section 3.1 |
+| `ltheta_pic` (`theta_PIC`) | `log(1200)` | 1200 au^-1 (4.48%) | Table 3, Section 3.1 |
+| `lk_apd1` (`K_aPD1`) | `log(2.3e-3)` | 2.3 x 10^-3 day^-1 (79.1%) | Table 3, Section 3.1 |
+| `ltheta_apd1` (`theta_aPD1`) | `log(821)` | 821 au^-1 (2.17%) | Table 3, Section 3.1 |
+| `resistance` (`Resistance`) | `fixed(1)` | 1 (assumed constant) | Section 2.3.7 |
+| `etalkgrow` (IAV `lambda`) | `log(0.557^2 + 1) = 0.2702` | CV = 0.557 (15.8%) | Table 3 & footnote |
+| `etaltheta_cd8` (IAV `theta_CD8`) | `log(1.24^2 + 1) = 0.9312` | CV = 1.24 (43.2%) | Table 3 & footnote |
+| `etalk_pic` (IAV `K_PIC`) | `log(3.17^2 + 1) = 2.4023` | CV = 3.17 (67.7%) | Table 3 & footnote |
+| `etalk_apd1` (IAV `K_aPD1`) | `log(5.16^2 + 1) = 3.3187` | CV = 5.16 (42.5%) | Table 3 & footnote |
+| `expSd` (residual error) | `0.597` | 0.597 Log(mm^3) (4.12%) | Table 3, Section 2.3 |
+| `d/dt(trt_i)`, `d/dt(tr_i)` | K-PD cascades (1 transit Ag/PIC; 2 transits aPD1) | -- | Equations 3-4, Section 3.1 |
+| `d/dt(apc)` | `K_Ag * trt_ag - K_Ag * apc * E_PIC` | -- | Equation 7 |
+| `d/dt(cd8_act)` | `K_CD8 * apc * E_PIC - K_CD8 * cd8_act * E_PIC * (Resistance / E_aPD1)` | -- | Equation 8 |
+| `d/dt(tumor_size)` | `lambda * TS - theta_CD8 * (cd8_act / (Resistance / E_aPD1)) * TS` | -- | Equation 9 |
+
+## Dimensional analysis
+
+Each ODE right-hand side is checked below for unit consistency (`au` denotes
+the dimensionless K-PD unit-bolus scale):
+
+| ODE / derived expression | State / output unit | RHS term units | Consistent? |
+|---|---|---|---|
+| `e_pic = 1 / (1 + theta_pic * tr_pic)` | unitless | `1 / (1 + (1/au) * au)` = unitless | Yes |
+| `e_apd1 = 1 + theta_apd1 * tr2_apd1` | unitless | `1 + (1/au) * au` = unitless | Yes |
+| `res_eff = resistance / e_apd1` | unitless | `unitless / unitless` = unitless | Yes |
+| `d/dt(trt_i) = -k_i * trt_i` | `au/day` | `(1/day) * au` = `au/day` | Yes |
+| `d/dt(tr_i) = k_i * tr_prev - k_i * tr_i` | `au/day` | `(1/day) * au` = `au/day` | Yes |
+| `d/dt(apc) = k_ag * trt_ag - k_ag * apc * e_pic` | `au/day` | `(1/day) * au * unitless` = `au/day` | Yes |
+| `d/dt(cd8_act) = k_cd8 * apc * e_pic - k_cd8 * cd8_act * e_pic * res_eff` | `au/day` | `(1/day) * au * unitless` = `au/day` | Yes |
+| `d/dt(tumor_size) = kgrow * TS - theta_cd8 * (cd8_act / res_eff) * TS` | `mm^3/day` | `(1/day) * mm^3 - (1/(au*day)) * au * mm^3` = `mm^3/day` | Yes (note Table 3 prints `au x day^-1` for `theta_CD8`, a typographical inversion of `au^-1 x day^-1`) |
+
+# Mechanistic and closed-form checks
+
+Before simulating treatment arms, we verify three deterministic properties
+quoted in the paper:
+
+1. **Unperturbed exponential growth (Control):** with no doses, `apc = cd8_act = 0`
+   and `tumor_size(t) = TS0 * exp(lambda * t)`, with doubling time
+   `log(2) / 0.194 = 3.57` days (reported as 3.6 days in the Abstract and
+   Section 3.1).
+2. **APC activation requirement:** administering `PIC` alone, `aPD1` alone, or
+   `PIC + aPD1` without `Ag` yields identically zero `apc` and `cd8_act`, so
+   tumor growth equals unperturbed control (core finding of Section 3.1 and
+   Figure 1).
+3. **Derived parameter ratios in Section 3.1:** `K_Ag / K_PIC = 6.84` ("~7 times
+   lower") and `theta_aPD1 / theta_PIC = 0.684` (68% of `theta_PIC`).
+
+```{r mechanistic-checks}
+mod_typ <- rxode2::zeroRe(mod)
+th <- setNames(mod$iniDf$est, mod$iniDf$name)
+
+# 1. Derived quantities quoted in text
+doubling_time <- log(2) / exp(th[["lkgrow"]])
+k_ratio_ag_pic <- exp(th[["lk_ag"]]) / exp(th[["lk_pic"]])
+theta_ratio_apd1_pic <- exp(th[["ltheta_apd1"]]) / exp(th[["ltheta_pic"]])
+
+derived_tbl <- tibble::tribble(
+  ~Quantity, ~Packaged, ~Paper,
+  "Unperturbed tumor doubling time (day)", doubling_time, 3.6,
+  "Ratio K_Ag / K_PIC (fold)", k_ratio_ag_pic, 7.0,
+  "Ratio theta_aPD1 / theta_PIC (fraction)", theta_ratio_apd1_pic, 0.68
+)
+knitr::kable(derived_tbl, digits = 3, caption = "Derived parameter quantities compared with Sancho-Araiz et al. (2021) Section 3.1.")
+
+stopifnot(
+  abs(doubling_time - 3.6) < 0.05,
+  abs(k_ratio_ag_pic - 6.84) < 0.05,
+  abs(theta_ratio_apd1_pic - 0.684) < 0.01
+)
+
+# Helper to build event tables for any arm combination
+make_arm_events <- function(n, ag = FALSE, pic = FALSE, apd1 = FALSE,
+                            tmax = 60, dt = 1, id_offset = 0L,
+                            label = "Arm", apd1_days = c(7, 10, 14)) {
+  ids <- id_offset + seq_len(n)
+  times <- seq(0, tmax, by = dt)
+  obs <- tidyr::expand_grid(id = ids, time = times) |>
+    mutate(evid = 0L, amt = 0, cmt = "tumor_size", treatment = label)
+  doses <- list()
+  if (ag) {
+    doses[[length(doses) + 1L]] <- tidyr::expand_grid(id = ids, time = c(7, 14)) |>
+      mutate(evid = 1L, amt = 1, cmt = "trt_ag", treatment = label)
+  }
+  if (pic) {
+    doses[[length(doses) + 1L]] <- tidyr::expand_grid(id = ids, time = c(7, 14)) |>
+      mutate(evid = 1L, amt = 1, cmt = "trt_pic", treatment = label)
+  }
+  if (apd1) {
+    doses[[length(doses) + 1L]] <- tidyr::expand_grid(id = ids, time = apd1_days) |>
+      mutate(evid = 1L, amt = 1, cmt = "trt_apd1", treatment = label)
+  }
+  bind_rows(c(doses, list(obs))) |>
+    arrange(id, time, desc(evid))
+}
+
+# 2. Closed-form exponential growth check for Control and non-Ag arms
+ev_no_ag <- bind_rows(
+  make_arm_events(1L, label = "Control", tmax = 25, dt = 1, id_offset = 0L),
+  make_arm_events(1L, pic = TRUE, label = "PIC", tmax = 25, dt = 1, id_offset = 1L),
+  make_arm_events(1L, apd1 = TRUE, label = "aPD1", tmax = 25, dt = 1, id_offset = 2L),
+  make_arm_events(1L, pic = TRUE, apd1 = TRUE, label = "PIC + aPD1", tmax = 25, dt = 1, id_offset = 3L)
+)
+
+sim_no_ag <- rxode2::rxSolve(
+  mod_typ, ev_no_ag, keep = "treatment",
+  rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+) |>
+  mutate(closed_form = exp(th[["lrbase"]]) * exp(exp(th[["lkgrow"]]) * time),
+         rel_err = abs(tumor_size - closed_form) / closed_form)
+
+cat("Max relative error vs closed-form exponential across all 4 non-Ag arms:",
+    max(sim_no_ag$rel_err), "\n")
+cat("Max CD8_act across all 4 non-Ag arms:", max(abs(sim_no_ag$cd8_act)), "\n")
+
+stopifnot(
+  max(sim_no_ag$rel_err) < 1e-7,
+  max(abs(sim_no_ag$apc)) < 1e-12,
+  max(abs(sim_no_ag$cd8_act)) < 1e-12
+)
+```
+
+# Typical-value trajectories (Figure 3)
+
+Figure 3 of Sancho-Araiz et al. (2021) compares typical-value `CD8_act` (Panel
+A) and `tumor_size` (Panel B) trajectories across sequential steps of the model
+building:
+
+* **Ag monotherapy (non-responder, `K_Ag = 4.93 /day`):** fast antigen
+  elimination yields minimal `CD8_act` and nearly unperturbed tumor growth.
+* **Ag monotherapy (responder calibration, `K_Ag = 0.931 /day`, Section 3.1):**
+  slower antigen decay produces transient `CD8_act` peaks above 0.25 au and
+  delayed tumor growth reaching ~935 mm^3 by day 38.
+* **Ag + PIC bi-therapy (Table 3 typical parameters):** `PIC` suppresses `APC`
+  and `CD8_act` turnover, pushing `CD8_act` to a peak of ~0.73 au around day
+  23.5 and driving tumor shrinkage below LLOQ before relapse to ~288 mm^3 by
+  day 60.
+* **Ag + aPD1 bi-therapy:** plotted at both the Table 3 population median
+  (`K_aPD1 = 0.0023 /day`, where typical-value `TR2_aPD1` builds slowly) and at
+  `K_aPD1 = 0.010 /day` (within +1 SD of the 516% CV IAV, matching the red
+  curve in Figure 3 where `CD8_act` spikes to ~0.47 au at day 15 and tumor
+  volume drops to near zero without relapse).
+* **Triple therapy (Ag + PIC + aPD1, Table 3 typical parameters):** synergistic
+  sustained `CD8_act` elevation drives durable tumor regression below LLOQ
+  through day 60.
+
+```{r figure-3, fig.width = 8.5, fig.height = 4.5}
+ev_fig3 <- bind_rows(
+  make_arm_events(1L, ag = TRUE, label = "Ag (non-responder, K_Ag=4.93)", tmax = 60, dt = 0.5, id_offset = 0L),
+  make_arm_events(1L, ag = TRUE, pic = TRUE, label = "Ag + PIC (final)", tmax = 60, dt = 0.5, id_offset = 1L),
+  make_arm_events(1L, ag = TRUE, apd1 = TRUE, label = "Ag + aPD1 (final median)", tmax = 60, dt = 0.5, id_offset = 2L),
+  make_arm_events(1L, ag = TRUE, pic = TRUE, apd1 = TRUE, label = "Triple (final)", tmax = 60, dt = 0.5, id_offset = 3L)
+)
+sim_fig3_main <- rxode2::rxSolve(
+  mod_typ, ev_fig3, keep = "treatment",
+  rtol = 1e-8, atol = 1e-10, returnType = "data.frame"
+)
+
+# Additional step-2 Ag responder (K_Ag = 0.931) and responder-like Ag + aPD1 (K_aPD1 = 0.010)
+ev_ag_resp <- make_arm_events(1L, ag = TRUE, label = "Ag (responder, K_Ag=0.931)", tmax = 60, dt = 0.5, id_offset = 10L)
+sim_ag_resp <- rxode2::rxSolve(
+  mod_typ, ev_ag_resp, params = c(lk_ag = log(0.931)),
+  keep = "treatment", rtol = 1e-8, atol = 1e-10, returnType = "data.frame"
+)
+
+ev_apd1_hi <- make_arm_events(1L, ag = TRUE, apd1 = TRUE, label = "Ag + aPD1 (K_aPD1=0.010)", tmax = 60, dt = 0.5, id_offset = 11L)
+sim_apd1_hi <- rxode2::rxSolve(
+  mod_typ, ev_apd1_hi, params = c(lk_apd1 = log(0.010)),
+  keep = "treatment", rtol = 1e-8, atol = 1e-10, returnType = "data.frame"
+)
+
+sim_fig3 <- bind_rows(sim_fig3_main, sim_ag_resp, sim_apd1_hi)
+
+# Deterministic assertions matching Figure 3 landmarks
+ag_pic_typ <- filter(sim_fig3, treatment == "Ag + PIC (final)")
+ag_resp_typ <- filter(sim_fig3, treatment == "Ag (responder, K_Ag=0.931)")
+triple_typ <- filter(sim_fig3, treatment == "Triple (final)")
+apd1_hi_typ <- filter(sim_fig3, treatment == "Ag + aPD1 (K_aPD1=0.010)")
+
+stopifnot(
+  abs(max(ag_pic_typ$cd8_act) - 0.730) < 0.01,
+  abs(ag_pic_typ$tumor_size[ag_pic_typ$time == 60] - 287.8) < 2,
+  abs(ag_resp_typ$tumor_size[ag_resp_typ$time == 38] - 935.2) < 2,
+  triple_typ$tumor_size[triple_typ$time == 60] < 1,
+  abs(apd1_hi_typ$tumor_size[apd1_hi_typ$time == 14] - 208.9) < 2,
+  apd1_hi_typ$tumor_size[apd1_hi_typ$time == 60] < 4
+)
+
+fig3_long <- sim_fig3 |>
+  select(time, treatment, cd8_act, tumor_size) |>
+  mutate(tumor_size = ifelse(tumor_size > 1000, NA_real_, tumor_size)) |>
+  pivot_longer(c(cd8_act, tumor_size), names_to = "panel", values_to = "value") |>
+  mutate(panel = factor(
+    panel,
+    levels = c("cd8_act", "tumor_size"),
+    labels = c("A. Activated CD8+ T cells (au)", "B. Tumor size (mm^3)")
+  ))
+
+ggplot(fig3_long, aes(time, value, colour = treatment)) +
+  geom_line(linewidth = 0.8, na.rm = TRUE) +
+  geom_vline(xintercept = c(7, 14), linetype = "dotted", colour = "grey60") +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(
+    x = "Time (day)", y = NULL, colour = NULL,
+    title = "Figure 3 -- Typical-value CD8+ T-cell and tumor-size profiles",
+    caption = paste(
+      "Replicates Figure 3 of Sancho-Araiz et al. (2021). Dotted lines mark",
+      "Ag/PIC dosing days (7, 14); anti-PD-1 is dosed on days 7, 10, and 14."
+    )
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Virtual cohort and simulation-based diagnostics (Figure 5)
+
+To replicate Figure 5 of Sancho-Araiz et al. (2021), we simulate a virtual
+cohort of 200 mice per treatment arm across all eight experimental groups
+(1,600 mice total, disjoint IDs across arms) out to day 90 (matching the
+three-month relapse follow-up window described in Section 2.1). Following
+Section 2.2 and Section 2.3.2, each simulated mouse is classified using its
+structural trajectory (and the 4 mm^3 LLOQ) as:
+
+* **Responder (cure):** `tumor_size(day 90) <= 4` mm^3.
+* **Partial responder:** `tumor_size(day 90) > 4` mm^3 after having achieved a
+  transient response (`min(tumor_size)` for `time >= 7` days `<= 4` mm^3).
+* **Non-responder:** neither responder nor partial responder.
+
+```{r figure-5, fig.width = 8, fig.height = 5.5}
+arm_specs <- tibble::tribble(
+  ~treatment,        ~ag,   ~pic,  ~apd1, ~role,
+  "Control",         FALSE, FALSE, FALSE, "Model build",
+  "Ag",              TRUE,  FALSE, FALSE, "Model build",
+  "PIC",             FALSE, TRUE,  FALSE, "Model build",
+  "aPD1",            FALSE, FALSE, TRUE,  "Model build",
+  "Ag & PIC",        TRUE,  TRUE,  FALSE, "Model build",
+  "Ag & aPD1",       TRUE,  FALSE, TRUE,  "Model build",
+  "PIC & aPD1",      FALSE, TRUE,  TRUE,  "External validation",
+  "Ag & PIC & aPD1", TRUE,  TRUE,  TRUE,  "External validation"
+)
+arm_levels <- arm_specs$treatment
+n_per_arm <- 200L
+
+events_vpc <- bind_rows(lapply(seq_len(nrow(arm_specs)), function(i) {
+  a <- arm_specs[i, ]
+  make_arm_events(
+    n = n_per_arm, ag = a$ag, pic = a$pic, apd1 = a$apd1,
+    tmax = 90, dt = 1, id_offset = (i - 1L) * n_per_arm,
+    label = a$treatment
+  )
+}))
+stopifnot(!anyDuplicated(events_vpc[, c("id", "time", "evid", "cmt")]))
+
+rxode2::rxSetSeed(20211009)
+sim_vpc <- rxode2::rxSolve(
+  mod, events_vpc, keep = "treatment",
+  maxsteps = 1e5, returnType = "data.frame"
+)
+
+# Classify each simulated mouse using predicted tumor volume (ipred / tumor_size)
+mouse_class <- sim_vpc |>
+  group_by(treatment, id) |>
+  summarise(
+    ts_end = tumor_size[time == 90],
+    ts_min_post = min(tumor_size[time >= 7]),
+    responder = ts_end <= 4,
+    partial = (!responder) & (ts_min_post <= 4),
+    .groups = "drop"
+  )
+
+sim_rates <- mouse_class |>
+  group_by(treatment) |>
+  summarise(
+    sim_resp_pct = 100 * mean(responder),
+    sim_part_pct = 100 * mean(partial),
+    .groups = "drop"
+  )
+
+# Figure 5 reference values (observed dots and simulated medians read from Figure 5)
+fig5_paper <- tibble::tribble(
+  ~treatment,        ~obs_resp_pct, ~paper_med_resp_pct, ~obs_part_pct, ~paper_med_part_pct,
+  "Control",          0.0,           0.0,                 0.0,           0.0,
+  "Ag",               0.0,           0.0,                 0.0,           0.0,
+  "PIC",              0.0,           0.0,                 0.0,           0.0,
+  "aPD1",             0.0,           0.0,                 0.0,           0.0,
+  "Ag & PIC",        33.3,          25.0,                41.7,          33.3,
+  "Ag & aPD1",       33.3,          16.7,                 0.0,           0.0,
+  "PIC & aPD1",       0.0,           0.0,                 0.0,           0.0,
+  "Ag & PIC & aPD1", 55.9,          61.8,                14.7,          17.6
+)
+
+fig5_cmp <- left_join(fig5_paper, sim_rates, by = "treatment") |>
+  left_join(select(arm_specs, treatment, role), by = "treatment") |>
+  mutate(treatment = factor(treatment, levels = arm_levels))
+
+fig5_cmp |>
+  select(treatment, role, obs_resp_pct, paper_med_resp_pct, sim_resp_pct,
+         obs_part_pct, paper_med_part_pct, sim_part_pct) |>
+  rename(
+    "Treatment" = treatment,
+    "Dataset role" = role,
+    "Obs. Resp (%)" = obs_resp_pct,
+    "Paper Sim. Resp (%)" = paper_med_resp_pct,
+    "Packaged Sim. Resp (%)" = sim_resp_pct,
+    "Obs. Partial (%)" = obs_part_pct,
+    "Paper Sim. Partial (%)" = paper_med_part_pct,
+    "Packaged Sim. Partial (%)" = sim_part_pct
+  ) |>
+  knitr::kable(
+    digits = 1,
+    caption = "Simulated response and partial-response rates (n = 200/arm, day 90) vs. Sancho-Araiz et al. (2021) Figure 5."
+  )
+
+# Assertions sized with wide Monte Carlo headroom (binomial SE at n = 200 is ~3.5%;
+# verified across 2 and 16 rxode2 solver threads).
+get_rate <- function(arm, col) fig5_cmp[[col]][fig5_cmp$treatment == arm]
+stopifnot(
+  # Non-Ag arms have identically zero CD8_act -> exact 0% responders & partial responders
+  all(fig5_cmp$sim_resp_pct[fig5_cmp$treatment %in% c("Control", "PIC", "aPD1", "PIC & aPD1")] == 0),
+  all(fig5_cmp$sim_part_pct[fig5_cmp$treatment %in% c("Control", "PIC", "aPD1", "PIC & aPD1")] == 0),
+  # Ag monotherapy has near-zero response (< 5%)
+  get_rate("Ag", "sim_resp_pct") < 5,
+  # Bi-therapies and triple-therapy fall inside Figure 5 90% prediction intervals
+  get_rate("Ag & PIC", "sim_resp_pct") > 15 && get_rate("Ag & PIC", "sim_resp_pct") < 50,
+  get_rate("Ag & aPD1", "sim_resp_pct") > 8 && get_rate("Ag & aPD1", "sim_resp_pct") < 38,
+  get_rate("Ag & PIC & aPD1", "sim_resp_pct") > 47 && get_rate("Ag & PIC & aPD1", "sim_resp_pct") < 77,
+  # Triple therapy improves cure probability by >= 15 percentage points over both bi-therapies
+  get_rate("Ag & PIC & aPD1", "sim_resp_pct") - max(get_rate("Ag & PIC", "sim_resp_pct"), get_rate("Ag & aPD1", "sim_resp_pct")) >= 15
+)
+
+fig5_plot_df <- fig5_cmp |>
+  select(treatment, role, obs_resp_pct, sim_resp_pct, obs_part_pct, sim_part_pct) |>
+  pivot_longer(-c(treatment, role), names_to = "metric", values_to = "pct") |>
+  mutate(
+    panel = ifelse(grepl("resp", metric), "A. Responders (cure, TS <= 4 mm^3)", "B. Partial responders (transient <= 4 mm^3)"),
+    source = ifelse(grepl("^obs_", metric), "Observed (Figure 5)", "Simulated (packaged model)")
+  )
+
+ggplot(fig5_plot_df, aes(treatment, pct, fill = source)) +
+  geom_col(position = position_dodge(width = 0.75), width = 0.65) +
+  facet_wrap(~panel, ncol = 1) +
+  scale_y_continuous(limits = c(0, 100)) +
+  labs(
+    x = "Treatment group", y = "Probability (%)", fill = NULL,
+    title = "Figure 5 -- Simulated vs. observed responder and partial-responder rates",
+    caption = "Replicates Figure 5 of Sancho-Araiz et al. (2021) (n = 200 simulated mice per arm, evaluated through day 90)."
+  ) +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 25, hjust = 1), legend.position = "bottom")
+```
+
+The packaged model captures all eight arms cleanly: zero response in Control,
+PIC, anti-PD-1, and PIC + anti-PD-1; near-zero response in Ag monotherapy;
+intermediate cure rates in Ag + PIC and Ag + anti-PD-1; and a substantial jump
+to ~60% cure in the triple-therapy external-validation arm (reproducing the
+published 23-percentage-point observed increase from bi-therapy to
+triple-therapy).
+
+# Immune exposure and synergy exploration (Figure 6)
+
+Section 3.3 and Figure 6 of the source examine how activated CD8+ T-cell
+exposure (`AUC_CD8`) and anti-PD-1 resistance inhibition drive response rates.
+Using the 200-mouse-per-arm virtual cohort above, we compute `AUC_CD8` over
+days 0-60 (trapezoidal rule) for the four Ag-containing arms and verify that
+co-administering `PIC` and `aPD1` shifts `AUC_CD8` sharply upward and drives
+higher complete-response rates.
+
+```{r figure-6, fig.width = 7.5, fig.height = 4}
+trapz <- function(x, y) sum(diff(x) * (head(y, -1) + tail(y, -1)) / 2)
+
+cd8_exp <- sim_vpc |>
+  filter(treatment %in% c("Ag", "Ag & PIC", "Ag & aPD1", "Ag & PIC & aPD1"), time <= 60) |>
+  group_by(treatment, id) |>
+  summarise(auc_cd8 = trapz(time, cd8_act), .groups = "drop") |>
+  left_join(select(mouse_class, treatment, id, responder, partial), by = c("treatment", "id")) |>
+  mutate(
+    outcome = case_when(
+      responder ~ "Responder",
+      partial ~ "Partial responder",
+      TRUE ~ "Non-responder"
+    ),
+    treatment = factor(treatment, levels = c("Ag", "Ag & aPD1", "Ag & PIC", "Ag & PIC & aPD1"))
+  )
+
+cd8_summary <- cd8_exp |>
+  group_by(treatment) |>
+  summarise(
+    median_auc_cd8 = median(auc_cd8),
+    q90_auc_cd8 = quantile(auc_cd8, 0.90),
+    resp_pct = 100 * mean(responder),
+    .groups = "drop"
+  )
+
+cd8_summary |>
+  rename(
+    "Treatment" = treatment,
+    "Median AUC_CD8 (au*day)" = median_auc_cd8,
+    "90th pct AUC_CD8 (au*day)" = q90_auc_cd8,
+    "Responders (%)" = resp_pct
+  ) |>
+  knitr::kable(digits = 3, caption = "Activated CD8+ T-cell exposure (days 0-60) and response across Ag-containing arms.")
+
+stopifnot(
+  # Triple therapy achieves higher median AUC_CD8 than Ag monotherapy and Ag + aPD1
+  cd8_summary$median_auc_cd8[cd8_summary$treatment == "Ag & PIC & aPD1"] >
+    cd8_summary$median_auc_cd8[cd8_summary$treatment == "Ag & aPD1"],
+  cd8_summary$median_auc_cd8[cd8_summary$treatment == "Ag & PIC"] >
+    cd8_summary$median_auc_cd8[cd8_summary$treatment == "Ag"]
+)
+
+ggplot(cd8_exp, aes(treatment, auc_cd8, fill = outcome)) +
+  geom_boxplot(outlier.size = 0.8, alpha = 0.75) +
+  scale_y_log10() +
+  labs(
+    x = "Treatment group", y = "AUC_CD8, days 0-60 (au*day, log scale)", fill = NULL,
+    title = "Figure 6 concept -- CD8+ T-cell exposure by treatment and response status",
+    caption = "Illustrates the exposure-response relationship of Figure 6 in Sancho-Araiz et al. (2021)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Non-compartmental analysis
+
+No drug plasma concentrations were measured in Sancho-Araiz et al. (2021):
+all three immunomodulators are represented by K-PD unit-bolus cascades with no
+pharmacokinetic observation compartment. Standard PKNCA pharmacokinetic NCA
+therefore does not apply. Model fidelity is verified instead through the
+closed-form exponential growth check, the APC-requirement check, dimensional
+analysis, and the Figure 3, Figure 5, and Figure 6 replications above.
+
+# Assumptions and deviations
+
+* **Supplementary files and errata:** The published PMC JATS record carries no
+  supplementary material (`has-supplement = no`) and no linked erratum or
+  corrigendum as of 2026-12-26; all equations and parameter estimates come
+  directly from the main article (Sections 2.3 and 3.1, Equations 2-9, and
+  Table 3).
+* **K-PD unit-bolus dosing:** Although the experimental doses were 100 ug Ag,
+  50 ug PIC, and 200 ug anti-PD-1 (Table 1), Section 2.3.5 sets the treatment
+  compartment initial condition to 1 au upon administration. Each dosing event
+  in the event table therefore delivers `amt = 1` into `trt_ag`, `trt_pic`, or
+  `trt_apd1`.
+* **Transit compartment counts:** Section 3.1 selects one transit compartment
+  each for Ag (`apc`) and PIC (`tr_pic`), and two transit compartments for
+  anti-PD-1 (`tr1_apd1` -> `tr2_apd1`, Delta AIC = -91.71 vs. one transit
+  compartment).
+* **Fixed parameters:** `K_Ag = 4.93 day^-1` (fine-tuned without RSE in Section
+  3.1 and marked `NE` in Table 3) and `Resistance = 1` (assumed constant for
+  all mice in Section 2.3.7) are wrapped in `fixed()`.
+* **IAV variance conversion:** Table 3 reports inter-animal variability as
+  decimal CV (`sqrt(exp(omega^2) - 1)`); each diagonal entry in `ini()` is
+  encoded as `log(CV^2 + 1)`. Section 3.1 mentions 13.5% IAV for `lambda` from
+  the preliminary control-only step, whereas the final joint model in Table 3
+  reports 0.557 (55.7% CV), which is used here.
+* **Dimensional note on `theta_CD8`:** Table 3 prints `theta_CD8` with units
+  `au x day^-1`, whereas Equations 6 and 9 require `1/(au*day)` for dimensional
+  consistency with `dTS/dt` (`mm^3/day`) and `CD8_act * TS` (`au * mm^3`). The
+  numerical estimate (`1.63`) is unchanged.
+* **Prose ratio wording in Section 3.1:** Section 3.1 states that `theta_aPD1`
+  was "68% lower" than `theta_PIC`, whereas the tabulated estimates (`821` and
+  `1200`) satisfy `821 / 1200 = 0.684` (68% of `theta_PIC`, or 32% lower). The
+  packaged model uses the tabulated estimates directly.
+* **Residual error:** Section 2.3 models residual variability as additive on
+  log-transformed tumor volume (`0.597 Log(mm^3)`, Table 3). This is encoded in
+  nlmixr2 as `tumor_size ~ lnorm(expSd)` with `expSd = 0.597`.
+* **Figure 3 red profile (`Ag + aPD1`):** Figure 3 illustrates sequential
+  model-building steps; at the final Table 3 median `K_aPD1 = 2.3e-3 day^-1`
+  the typical `Ag + aPD1` mouse does not achieve durable regression, whereas a
+  mouse with `K_aPD1 = 0.010 day^-1` (well within the estimated 516% CV IAV,
+  `omega = 1.82`) reproduces the Figure 3 red curve closely. The final Table 3
+  parameter set reproduces all eight arms of Figure 5 simultaneously.
+* **Virtual cohort size and follow-up horizon:** Figure 5 in the source used
+  1,000 simulated studies; the vignette uses 200 simulated mice per arm
+  (evaluated through the 90-day / 3-month relapse monitoring window of Section
+  2.1) to keep rendering fast while preserving stable response-rate estimates.
+  Observed dots and paper simulated medians in the Figure 5 comparison table
+  were read off Figure 5 by the maintainers.

@@ -71,10 +71,10 @@ file 2, which carries the full precision that Table 2 rounds; both agree.
 | `lk21` (tvk21) | log(0.0548265 1/min) | Additional file 2 row `tvK21`; Table 2 54.8 x 10^-3 1/min |
 | `lkel_renal` (tvk10) | log(0.0282096 1/min) | Additional file 2 row `tvKe`; Table 2 28.2 x 10^-3 1/min |
 | `lkel_nonren` (tvkb) | log(0.00897557 1/min) | Additional file 2 row `tvkb`; Table 2 9.0 x 10^-3 1/min |
-| `e_dose_vc` | 0.385322 | Additional file 2 row `dVdDosemlkgmi`; Table 2 'tvVc Dose/min/kg' 0.39 |
-| `e_sexf_vc` | 0.506813 | Additional file 2 row `dVdGender1`; Table 2 'tvVc Male gender' 0.51 |
-| `e_sexf_k21` | 0.50077 | Additional file 2 row `dK21dGender1`; Table 2 'tvk21 Male gender' 0.50 |
-| `e_sexf_kel_renal` | -0.449572 | Additional file 2 row `dKedGender1`; Table 2 'tvk10 Male gender' -0.44 |
+| `cov_dose_vc` | 0.385322 | Additional file 2 row `dVdDosemlkgmi`; Table 2 'tvVc Dose/min/kg' 0.39 |
+| `cov_sexf_vc` | 0.506813 | Additional file 2 row `dVdGender1`; Table 2 'tvVc Male gender' 0.51 |
+| `cov_sexf_k21` | 0.50077 | Additional file 2 row `dK21dGender1`; Table 2 'tvk21 Male gender' 0.50 |
+| `cov_sexf_kel_renal` | -0.449572 | Additional file 2 row `dKedGender1`; Table 2 'tvk10 Male gender' -0.44 |
 | `addSd` | 0.0229295 | Additional file 2 row `stdev0` (plasma dilution, additive) |
 | `addSd_urine` | 235.59 mL | Additional file 2 row `stdev1` (urine volume, additive) |
 | `d/dt(central)`, `d/dt(peripheral1)` | n/a | Methods, differential equations (Fig. 1a) |
@@ -92,9 +92,9 @@ the typical values (mean infusion rate).
 ```{r closed-form}
 typ <- tibble(sex = c("Female", "Male"), male = c(0, 1)) |>
   mutate(
-    vc = exp(p[["lvc"]] + p[["e_sexf_vc"]] * male),
-    k21 = exp(p[["lk21"]] + p[["e_sexf_k21"]] * male),
-    k10 = exp(p[["lkel_renal"]] + p[["e_sexf_kel_renal"]] * male),
+    vc = exp(p[["lvc"]] + p[["cov_sexf_vc"]] * male),
+    k21 = exp(p[["lk21"]] + p[["cov_sexf_k21"]] * male),
+    k10 = exp(p[["lkel_renal"]] + p[["cov_sexf_kel_renal"]] * male),
     t_half = log(2) / k10,
     vt = vc * exp(p[["lk12"]]) / k21,
     t_half_paper = c(24, 38),
@@ -254,7 +254,7 @@ shown per sex; the paper's single curve lies between them.
 tidyr::expand_grid(rate = seq(0.1, 2, by = 0.01), sex = c("Female", "Male")) |>
   mutate(
     male = as.integer(sex == "Male"),
-    vc = exp(p[["lvc"]] + p[["e_sexf_vc"]] * male) * (rate / 0.82)^p[["e_dose_vc"]]
+    vc = exp(p[["lvc"]] + p[["cov_sexf_vc"]] * male) * (rate / 0.82)^p[["cov_dose_vc"]]
   ) |>
   ggplot(aes(rate, vc, colour = sex)) +
   geom_line() +

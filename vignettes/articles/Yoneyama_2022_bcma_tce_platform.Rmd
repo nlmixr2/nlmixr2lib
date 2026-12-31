@@ -1,0 +1,645 @@
+---
+title: "BCMA-targeting bispecific T cell engager platform (Yoneyama 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{BCMA-targeting bispecific T cell engager platform (Yoneyama 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7.2, fig.height = 4.6)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Yoneyama_2022_PF06863135_qsp"))$reference`
+* Article: [PLoS Comput Biol. 2022;18(7):e1009715](https://doi.org/10.1371/journal.pcbi.1009715)
+* Supplements: S1 Text (supporting equations, Tables A-C, Figures A-M) and S1 Code (SimBiology SBML Level 2 Version 4 implementation of the human platform model, `CD3bsAb_two pore mPBPK platform.1`).
+
+Yoneyama et al. (2022) built a physiologically-based quantitative translational modeling platform for bispecific T-cell engagers (TCEs) across four progressive stages. Following the authors' modeling structure, the seven independently calibrated models are packaged separately in `nlmixr2lib` and validated together in this article:
+
+| Model name | Species / system | ODEs | Role in Yoneyama (2022) |
+|---|---|---|---|
+| `Yoneyama_2022_PF06863135_invitro` | In vitro (L-363 + human T cells, E:T = 5:1) | 10 | Section 2.1, Table 1, Fig 2A: estimate `kd_sbcma` (0.0319 nM) and cytotoxicity parameters for PF-06863135 |
+| `Yoneyama_2022_AMG420_invitro` | In vitro (L-363 + human T cells, E:T = 6:1) | 10 | Section 2.1, Table 1, Fig 2B: estimate `kd_sbcma` (5.36 nM) and cytotoxicity parameters for AMG420 |
+| `Yoneyama_2022_mAb_mouse_pbpk` | Preclinical (mouse) | 5 | Section 2.2, S1 Text Tables A-B, Fig 3A: simplified two-pore mPBPK for 150 kDa mAb |
+| `Yoneyama_2022_dAb2_mouse_pbpk` | Preclinical (mouse) | 5 | Section 2.2, S1 Text Tables A-B, Fig 3B: simplified two-pore mPBPK for 25.6 kDa dAb2 |
+| `Yoneyama_2022_AMG211_qsp` | Human (GI adenocarcinoma PET cohort) | 15 | Section 2.3, Tables 2-3, Fig 4: human two-pore + T-cell biodistribution verification via `[89Zr]AMG211` PET |
+| `Yoneyama_2022_PF06863135_qsp` | Human (multiple myeloma) | 46 | Section 2.4, Tables 2-3, S1 Code SBML, Figs 5-7: IgG-format (150 kDa) BCMA x CD3 TCE platform |
+| `Yoneyama_2022_AMG420_qsp` | Human (multiple myeloma) | 45 | Section 2.4, Tables 2-3, S1 Text Fig G, Fig 7: BiTE-format (54 kDa) BCMA x CD3 TCE platform |
+
+# Population and biological context
+
+The platform integrates four literature datasets without subject-level inter-individual variability (deterministic systems-pharmacology framework):
+
+1. **In vitro cytotoxicity assays (Section 4.1, Table 1)**: L-363 multiple myeloma cells co-cultured with human CD3+ T cells at E:T = 5:1 (25,000 T cells, 5,000 myeloma cells; 48 h luminescence viability with 0, 1.2, 5 or 20 nM added shed BCMA for PF-06863135; Panowski et al. 2019) and E:T = 6:1 (24 h flow-cytometry target depletion with 0 or 23 nM [115 ng/mL] shed BCMA for AMG420; Hipp et al. 2017).
+2. **Mouse two-pore biodistribution (Section 4.2, S1 Text Tables A-B)**: Single IV bolus of nonspecific 150 kDa mAb (3.8 ug; Shah and Betts 2012) and 25.6 kDa domain antibody dAb2 (10 mg/kg; Sepp et al. 2015) in mice, measuring plasma, bone marrow and spleen concentrations.
+3. **Human `[89Zr]AMG211` PET imaging (Section 4.3, Tables 2-3)**: Four patients (`n = 4`) infused with 37 MBq / 200 ug `[89Zr]AMG211` plus 1800 ug cold AMG211 (2000 ug total) IV over 3 h, with whole-body PET scans at 3, 6 and 24 h post-infusion (Moek et al. 2019).
+4. **Multiple myeloma patients (Section 4.4, Tables 2-3, S1 Text Table C)**: Virtual patient physiology normalized per kg body weight (20% myeloma cells in bone marrow, baseline bone marrow E:T = 0.555, 12,590 BCMA receptors/myeloma cell, 100,000 CD3 receptors/T cell, baseline plasma shed BCMA = 100 nM). AMG420 clearance was calibrated to 28-day continuous IV infusion PK at 400 ug/day (0.04 mg/kg/week; Topp et al. 2020); PF-06863135 uses typical IgG clearance (0.00372 L/day/kg) with SC Q1W dosing (`ka = 0.7 /day`, `F = 1`, matching 3-7 day Tmax).
+
+Programmatic metadata are stored on every model function, e.g., `rxode2::rxode(readModelDb("Yoneyama_2022_PF06863135_qsp"))$population`.
+
+# Source trace and dimensional analysis
+
+Per-parameter origins are recorded inline next to each `ini()` entry across all seven model files. The tables below consolidate the structural equations, parameter provenance and ODE unit balance.
+
+## Structural equations and parameter trace
+
+| Component / parameter | Value(s) | Units | Source location |
+|---|---|---|---|
+| In vitro binding & killing ODEs (10 states) | Eqs S1-S13 | nM, 1/day | S1 Text Section 1.1; Table 1 |
+| In vitro `kon`, `kd_bcma`, `kd_cd3` | 86; 0.04 / 0.1; 17 / 20 | 1/(nM*day), nM | Table 1 (PF-06863135 / AMG420) |
+| In vitro `kd_sbcma` (estimated) | 0.0319 (45.0% RSE) / 5.36 (14.1% RSE) | nM | Table 1 & Table 2 |
+| In vitro `bl_sbcma` (PF-06863135 only) | 0.321 (56.2% RSE) | nM | Table 1 |
+| In vitro `kg`, `kkillmax`, `kkill50`, `hill`, `base_frac` | 0.291; 2.38 / 2.93; 12.0 / 0.0229; 5.89 / 1; 1.01 / 1 | 1/day, 1/day, complexes/cell, unitless | Table 1 (units corrected per Eqs S2, S10-S11) |
+| Two-pore transport `Q'_j`, `(Q-L)'_j`, `PS`, `J`, `Pe`, `Xp` | Eqs 1-2; S1 Text Eqs S11-S23 | L/day/kg (human), L/h/kg (mouse) | Main text Section 4.2; S1 Text Section 1.2; S1 Code SBML |
+| Mouse mAb / dAb2 `CL` (estimated) & prop error | 0.000600 (20.2% RSE), 0.165 / 0.254 (6.9% RSE), 0.39 | L/h/kg, fraction | S1 Text Table A |
+| Mouse volumes, plasma & Sepp lymphatic flows | Plasma 0.0337; BM IS 0.0188; SP IS 0.000907; Tis IS 0.156; LN 0.00404 | L/kg, L/h/kg | S1 Text Table B |
+| Human AMG211 `CL` (estimated) & prop error | 0.164 (52.1% RSE), 0.330 | L/day/kg, fraction | Table 2, Section 4.3, Fig 4 |
+| Human AMG420 `CL` (estimated) & prop error | 0.540 (11.5% RSE), 0.458 | L/day/kg, fraction | Table 2, Section 2.4, S1 Text Fig G |
+| Human PF-06863135 `CL`, `ka`, `F` | 0.00372; 0.7; 1 | L/day/kg, 1/day, fraction | Table 2, Section 4.4, S1 Code SBML |
+| Human 150 kDa & 5 kDa `XpL`, `XpS`, `PeL`, `PeS` | 0.0772, 1.24e-4, 4.48, 9.82; 0.681, 104, 0.61, 0.00386 | unitless | S1 Code SBML (`XpL_A1`..`PeS_F1`) |
+| Human 54 kDa two-pore constants | `ae=3.24`, `sigvL=0.0865`, `sigvS=0.902`, `AL/A0L=0.524`, `AS/A0S=0.00267` | nm, unitless | Table 2; `Xp`/`Pe` via S1 Text Eqs S15-S18 |
+| Human physiological volumes, flows & baselines | `V_BL=0.044`, `V_totBL=0.0801`, `Q_Tis=58.47`, `BLt_BM=0.830`, `kdegf=31.8` | L/kg, L/day/kg, nM, 1/day | Table 3, S1 Text Table C, S1 Code SBML |
+
+## Dimensional analysis of ODE state classes
+
+| Model family | State class | State units | Rate term example | RHS units |
+|---|---|---|---|---|
+| Human QSP (46/45/15 ODEs) | Free TCE (`depot`, `central`, `bonemarrow`, `spleen`, `other`, `lymph`) | nmol/kg | `(Q' * C_bl - (Q-L)' * C_bm)` and `(kon * C * R - koff * DR) * V` | `(L/day/kg)*(nmol/L) = nmol/kg/day` |
+| Human QSP (46/45/15 ODEs) | Receptors, dimers, trimers, sBCMA | nM (= nmol/L) | `(Q'' * R_bl - L * R_bm / kp) / V_bm` and `kon * C * R` | `(L/day/kg * nM)/(L/kg) = nM/day` |
+| Human QSP (46/45/15 ODEs) | `trimer_per_cell_*` | complexes/cell | `(trimer / (T + TA + TAE)) * 12590` | `(nM / nM) * (receptors/cell) = complexes/cell` |
+| In vitro QSP (10 ODEs) | All 10 species (`central`, `target_*`, `drug_*`, `trimer`, ...) | nM | `kon * TCE * TAA`, `kg * tot_bcma`, `kkill * TAA` | `nM/day` |
+| Mouse mPBPK (5 ODEs) | Free protein (`central`, `bonemarrow`, `spleen`, `other`, `lymph`) | nmol/kg | `(Q' * C_bl - (Q-L)' * C_j)`, `-(CL / V_bl) * central` | `(L/h/kg)*(nmol/L) = nmol/kg/h` |
+
+# Steady-state hold and mass-balance verification (S1 Text Fig F and Table C)
+
+Before dosing any TCE, we solve the human platform model drug-free for 70 days (reproducing S1 Text Fig F and Table C: `BM sBCMA = 345 nM`, `SP = 100 nM`, `Tis = 100 nM`, `LN = 91.9 nM`). Shed BCMA and membrane BCMA hold at their algebraic equilibria to machine precision (`< 1e-12` relative drift). For CD3, the authors' SBML defines `kp_E1_SP = ((L_SP * BLe_SP) / Qpp_SP) / BLe_BL` without subtracting the splenic degradation term `kdege * V_SP` while routing total T-cell synthesis into `other`, producing a small 0.41% relaxation of splenic CD3 (98.26 to 97.86 nM) and 0.056% shift in bone-marrow CD3 (3.660 to 3.662 nM) as total T-cell production and degradation equilibrate.
+
+```{r steady-state-check}
+mod_pf <- rxode2::rxode(readModelDb("Yoneyama_2022_PF06863135_qsp"))
+ev_ss  <- rxode2::et(amt = 0, cmt = "central") |> rxode2::et(seq(0, 70, by = 1))
+sim_ss <- rxode2::rxSolve(mod_pf, events = ev_ss, method = "lsoda", rtol = 1e-9, atol = 1e-13) |>
+  as.data.frame()
+
+ss_tab <- tibble::tibble(
+  State = c(
+    "Plasma free sBCMA (target)",
+    "Bone marrow free sBCMA (target_bonemarrow)",
+    "Spleen free sBCMA (target_spleen)",
+    "Other tissue free sBCMA (target_other)",
+    "Lymph node free sBCMA (target_lymph)",
+    "Bone marrow free BCMA (target_bcma_bonemarrow)",
+    "Bone marrow free CD3 (target_cd3_bonemarrow)",
+    "Spleen free CD3 (target_cd3_spleen)"
+  ),
+  Species = c(rep("sBCMA", 5), "BCMA", "CD3", "CD3"),
+  Day_0 = c(
+    sim_ss$target[1], sim_ss$target_bonemarrow[1], sim_ss$target_spleen[1],
+    sim_ss$target_other[1], sim_ss$target_lymph[1],
+    sim_ss$target_bcma_bonemarrow[1], sim_ss$target_cd3_bonemarrow[1],
+    sim_ss$target_cd3_spleen[1]
+  ),
+  Day_70 = c(
+    tail(sim_ss$target, 1), tail(sim_ss$target_bonemarrow, 1), tail(sim_ss$target_spleen, 1),
+    tail(sim_ss$target_other, 1), tail(sim_ss$target_lymph, 1),
+    tail(sim_ss$target_bcma_bonemarrow, 1), tail(sim_ss$target_cd3_bonemarrow, 1),
+    tail(sim_ss$target_cd3_spleen, 1)
+  ),
+  Table_C_Ref = c(100, 345, 100, 100, 91.9, 0.830, 3.66, 98.26)
+) |>
+  dplyr::mutate(
+    Max_Rel_Drift = abs(Day_70 - Day_0) / Day_0
+  )
+
+# Exact hold (< 1e-12) for sBCMA and membrane BCMA; < 1% relaxation for CD3 per SBML retention rule
+stopifnot(max(ss_tab$Max_Rel_Drift[ss_tab$Species != "CD3"]) < 1e-12)
+stopifnot(max(ss_tab$Max_Rel_Drift[ss_tab$Species == "CD3"]) < 0.01)
+stopifnot(max(abs(ss_tab$Day_70 / ss_tab$Table_C_Ref - 1)) < 0.01)
+
+ss_tab |>
+  dplyr::select(-Species) |>
+  dplyr::rename(
+    "Physiological state" = State,
+    "Day 0 (nM)" = Day_0,
+    "Day 70 (nM)" = Day_70,
+    "S1 Text Table C (nM)" = Table_C_Ref,
+    "Rel. drift" = Max_Rel_Drift
+  ) |>
+  knitr::kable(digits = c(0, 3, 3, 3, 6),
+               caption = "Drug-free steady-state hold over 70 days vs. S1 Text Table C.")
+```
+
+# Replicate published figures
+
+## Figure 2 - In vitro cytotoxicity of PF-06863135 and AMG420 in the presence of shed BCMA
+
+```{r figure-2}
+# Replicates Figure 2A (PF-06863135, 48 h) and Figure 2B (AMG420, 24 h) of Yoneyama 2022.
+mod_pf_iv  <- rxode2::rxode(readModelDb("Yoneyama_2022_PF06863135_invitro"))
+mod_amg_iv <- rxode2::rxode(readModelDb("Yoneyama_2022_AMG420_invitro"))
+
+# Figure 2A: PF-06863135 concentrations 1e-4 to 20 nM across 4 added sBCMA levels
+pf_grid <- tidyr::crossing(
+  conc = 10^seq(-4, log10(20), length.out = 35),
+  sbcma_add = c(0, 1.2, 5, 20)
+) |>
+  dplyr::mutate(id = dplyr::row_number())
+
+ev_pf_iv <- dplyr::bind_rows(
+  pf_grid |> dplyr::transmute(id, time = 0, amt = conc,      evid = 1L, cmt = "central", conc, sbcma_add),
+  pf_grid |> dplyr::filter(sbcma_add > 0) |>
+    dplyr::transmute(id, time = 0, amt = sbcma_add, evid = 1L, cmt = "target",  conc, sbcma_add),
+  pf_grid |> dplyr::transmute(id, time = 2, amt = NA_real_,  evid = 0L, cmt = "central", conc, sbcma_add)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_pf_iv <- rxode2::rxSolve(mod_pf_iv, events = ev_pf_iv, keep = c("conc", "sbcma_add"),
+                             method = "lsoda", rtol = 1e-9, atol = 1e-13) |>
+  as.data.frame() |>
+  dplyr::filter(time == 2)
+
+# Figure 2B: AMG420 concentrations 1e-7 to 0.1 nM across 0 and 23 nM sBCMA
+amg_grid <- tidyr::crossing(
+  conc = 10^seq(-7, -1, length.out = 35),
+  sbcma_add = c(0, 23)
+) |>
+  dplyr::mutate(id = dplyr::row_number())
+
+ev_amg_iv <- dplyr::bind_rows(
+  amg_grid |> dplyr::transmute(id, time = 0, amt = conc,      evid = 1L, cmt = "central", conc, sbcma_add),
+  amg_grid |> dplyr::filter(sbcma_add > 0) |>
+    dplyr::transmute(id, time = 0, amt = sbcma_add, evid = 1L, cmt = "target",  conc, sbcma_add),
+  amg_grid |> dplyr::transmute(id, time = 1, amt = NA_real_,  evid = 0L, cmt = "central", conc, sbcma_add)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_amg_iv <- rxode2::rxSolve(mod_amg_iv, events = ev_amg_iv, keep = c("conc", "sbcma_add"),
+                              method = "lsoda", rtol = 1e-9, atol = 1e-13) |>
+  as.data.frame() |>
+  dplyr::filter(time == 1)
+
+# Verify paper claims: sBCMA strongly right-shifts PF-06863135 IC50 (~100x at 20 nM)
+# while weakly shifting AMG420 EC50 (~3-5x at 23 nM).
+ic50_pf0  <- approx(sim_pf_iv$viability[sim_pf_iv$sbcma_add == 0],
+                    sim_pf_iv$conc[sim_pf_iv$sbcma_add == 0], xout = 0.5)$y
+ic50_pf20 <- approx(sim_pf_iv$viability[sim_pf_iv$sbcma_add == 20],
+                    sim_pf_iv$conc[sim_pf_iv$sbcma_add == 20], xout = 0.5)$y
+ec50_amg0  <- approx(sim_amg_iv$lysed_frac[sim_amg_iv$sbcma_add == 0],
+                     sim_amg_iv$conc[sim_amg_iv$sbcma_add == 0], xout = 0.5)$y
+ec50_amg23 <- approx(sim_amg_iv$lysed_frac[sim_amg_iv$sbcma_add == 23],
+                     sim_amg_iv$conc[sim_amg_iv$sbcma_add == 23], xout = 0.5)$y
+stopifnot(ic50_pf0 > 0.08 && ic50_pf0 < 0.25)
+stopifnot(ic50_pf20 / ic50_pf0 > 40)
+stopifnot(ec50_amg0 > 1e-5 && ec50_amg0 < 8e-5)
+stopifnot(ec50_amg23 / ec50_amg0 > 2 && ec50_amg23 / ec50_amg0 < 10)
+
+fig2_df <- dplyr::bind_rows(
+  sim_pf_iv |> dplyr::transmute(
+    Panel = "A) PF-06863135 (48 h, fraction viable)",
+    conc, y = viability, sBCMA = paste0("sBCMA ", sbcma_add, " nM")
+  ),
+  sim_amg_iv |> dplyr::transmute(
+    Panel = "B) AMG420 (24 h, fraction lysed)",
+    conc, y = lysed_frac, sBCMA = paste0("sBCMA ", sbcma_add, " nM")
+  )
+)
+
+ggplot(fig2_df, aes(conc, y, color = sBCMA)) +
+  geom_line(linewidth = 0.9) +
+  scale_x_log10() +
+  facet_wrap(~Panel, scales = "free_x") +
+  labs(
+    x = "TCE concentration (nM)",
+    y = "Response fraction",
+    color = "Added sBCMA",
+    title = "Figure 2 - In vitro cytotoxicity of PF-06863135 and AMG420",
+    caption = "Replicates Figure 2A and 2B of Yoneyama et al. (2022)."
+  ) +
+  theme_bw()
+```
+
+## Figure 3 - Simplified two-pore biodistribution of mAb and dAb2 in mice
+
+```{r figure-3}
+# Replicates Figure 3A (mAb 150 kDa, 3.8 ug IV) and Figure 3B (dAb2 25.6 kDa, 10 mg/kg IV) in mice.
+mod_m_mab <- rxode2::rxode(readModelDb("Yoneyama_2022_mAb_mouse_pbpk"))
+mod_m_dab <- rxode2::rxode(readModelDb("Yoneyama_2022_dAb2_mouse_pbpk"))
+
+# 3.8 ug of 150 kDa mAb in a 0.028 kg mouse = 0.9048 nmol/kg
+ev_mab <- rxode2::et(amt = (3.8 / 150) / 0.028, cmt = "central") |>
+  rxode2::et(c(0, 0.5, 1, 2, 6, 12, 24, 48, 72, 96, 120, 150))
+sim_mab <- rxode2::rxSolve(mod_m_mab, events = ev_mab, method = "lsoda", rtol = 1e-8, atol = 1e-12) |>
+  as.data.frame()
+if (is.null(sim_mab$id)) sim_mab$id <- 1L
+
+# 10 mg/kg of 25.6 kDa dAb2 = 390.625 nmol/kg
+ev_dab <- rxode2::et(amt = 10e6 / 25600, cmt = "central") |>
+  rxode2::et(seq(0, 6, by = 0.1))
+sim_dab <- rxode2::rxSolve(mod_m_dab, events = ev_dab, method = "lsoda", rtol = 1e-8, atol = 1e-12) |>
+  as.data.frame()
+if (is.null(sim_dab$id)) sim_dab$id <- 1L
+
+stopifnot(sim_mab$Cc[sim_mab$time == 150] > 2 && sim_mab$Cc[sim_mab$time == 150] < 6)
+stopifnot(sim_dab$Cc[sim_dab$time == 6] > 2 && sim_dab$Cc[sim_dab$time == 6] < 10)
+
+fig3_df <- dplyr::bind_rows(
+  sim_mab |>
+    dplyr::select(time, Plasma = Cc, `Bone marrow` = Ctot_bm, Spleen = Ctot_sp) |>
+    tidyr::pivot_longer(-time, names_to = "Tissue", values_to = "conc") |>
+    dplyr::mutate(Protein = "A) mAb (150 kDa, 3.8 ug IV)"),
+  sim_dab |>
+    dplyr::select(time, Plasma = Cc, `Bone marrow` = Ctot_bm, Spleen = Ctot_sp) |>
+    tidyr::pivot_longer(-time, names_to = "Tissue", values_to = "conc") |>
+    dplyr::mutate(Protein = "B) dAb2 (25.6 kDa, 10 mg/kg IV)")
+) |>
+  dplyr::filter(conc >= 1e-3)
+
+ggplot(fig3_df, aes(time, conc, color = Tissue)) +
+  geom_line(linewidth = 0.9) +
+  scale_y_log10() +
+  facet_wrap(~Protein, scales = "free") +
+  labs(
+    x = "Time (h)",
+    y = "Concentration (nM)",
+    title = "Figure 3 - Mouse two-pore mPBPK biodistribution (Sepp et al. lymph flows)",
+    caption = "Replicates Figure 3A and 3B of Yoneyama et al. (2022)."
+  ) +
+  theme_bw()
+```
+
+## Figure 4 - Human `[89Zr]AMG211` PET biodistribution in blood, bone marrow and spleen
+
+```{r figure-4}
+# Replicates Figure 4 of Yoneyama 2022: 2000 ug AMG211 (54 kDa) 3-h IV infusion in 70 kg patients.
+mod_211 <- rxode2::rxode(readModelDb("Yoneyama_2022_AMG211_qsp"))
+amt_211 <- (2 / 70) * 1e6 / 54000 # nmol/kg
+ev_211  <- rxode2::et(amt = amt_211, dur = 3 / 24, cmt = "central") |>
+  rxode2::et(seq(0, 2, by = 0.025))
+sim_211 <- rxode2::rxSolve(mod_211, events = ev_211, method = "lsoda", rtol = 1e-8, atol = 1e-12) |>
+  as.data.frame()
+if (is.null(sim_211$id)) sim_211$id <- 1L
+
+# Verify visual match to Fig 4 (peak blood ~3.5-4 nM; BM plateau ~0.5 nM; spleen peak ~1 nM)
+stopifnot(max(sim_211$Cimg_bl) > 3.0 && max(sim_211$Cimg_bl) < 4.5)
+stopifnot(max(sim_211$Cimg_bm) > 0.5 && max(sim_211$Cimg_bm) < 0.9)
+stopifnot(max(sim_211$Cimg_sp) > 0.8 && max(sim_211$Cimg_sp) < 1.4)
+
+fig4_df <- sim_211 |>
+  dplyr::select(time, Blood = Cimg_bl, `Bone marrow` = Cimg_bm, Spleen = Cimg_sp) |>
+  tidyr::pivot_longer(-time, names_to = "Tissue", values_to = "conc") |>
+  dplyr::filter(conc >= 1e-3)
+
+ggplot(fig4_df, aes(time, conc, color = Tissue)) +
+  geom_line(linewidth = 0.9) +
+  scale_y_log10(limits = c(0.01, 10)) +
+  facet_wrap(~Tissue) +
+  labs(
+    x = "Time (day)",
+    y = "Total AMG211 concentration (nM)",
+    title = "Figure 4 - Translated human two-pore + T-cell biodistribution of [89Zr]AMG211",
+    caption = "Replicates Figure 4 of Yoneyama et al. (2022)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+## Figure 5 - Blood species dynamics after weekly SC dosing of PF-06863135
+
+```{r figure-5, fig.height = 6.2}
+# Replicates Figure 5 of Yoneyama 2022: PF-06863135 SC Q1W at 0.01-100 mg/kg over 80 days.
+doses_fig5 <- c(0.01, 0.1, 1, 10, 100)
+ev_fig5 <- dplyr::bind_rows(lapply(seq_along(doses_fig5), function(i) {
+  d_mgkg <- doses_fig5[i]
+  amt_nmolkg <- d_mgkg * 1e6 / 150000
+  doses <- tibble::tibble(
+    id = i, time = seq(0, 77, by = 7), amt = amt_nmolkg,
+    evid = 1L, cmt = "depot", dose_label = paste0(d_mgkg, " mg/kg/wk")
+  )
+  obs <- tibble::tibble(
+    id = i, time = seq(0.5, 80, by = 0.5), amt = NA_real_,
+    evid = 0L, cmt = "central", dose_label = paste0(d_mgkg, " mg/kg/wk")
+  )
+  dplyr::bind_rows(doses, obs)
+})) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_fig5 <- rxode2::rxSolve(mod_pf, events = ev_fig5, keep = "dose_label",
+                            method = "lsoda", rtol = 1e-8, atol = 1e-12, maxsteps = 1e5) |>
+  as.data.frame()
+
+# Verify nonmonotonic bell-shaped trimer response in blood: 1 mg/kg/wk > 100 mg/kg/wk at day 80
+trimer_d80 <- sim_fig5 |>
+  dplyr::filter(time == 80) |>
+  dplyr::select(dose_label, trimer_central)
+t_1   <- trimer_d80$trimer_central[trimer_d80$dose_label == "1 mg/kg/wk"]
+t_100 <- trimer_d80$trimer_central[trimer_d80$dose_label == "100 mg/kg/wk"]
+stopifnot(t_1 > 10 * t_100)
+
+fig5_long <- sim_fig5 |>
+  dplyr::transmute(
+    time,
+    dose_label = factor(dose_label, levels = paste0(doses_fig5, " mg/kg/wk")),
+    `free TCE` = Cc,
+    `Trimer (TAA-TCE-CD3)` = pmax(trimer_central, 1e-12),
+    `TAA-TCE` = pmax(drug_bcma_central, 1e-12),
+    `free CD3` = target_cd3_central,
+    `CD3-TCE` = pmax(drug_cd3_central, 1e-12),
+    `free TAA` = target_bcma_central,
+    `free shed target` = target,
+    `shed target-TCE` = pmax(complex, 1e-12),
+    `shed target-TCE-CD3` = pmax(complex_cd3_sbcma, 1e-12)
+  ) |>
+  tidyr::pivot_longer(c(-time, -dose_label), names_to = "Species", values_to = "conc")
+
+ggplot(fig5_long, aes(time, conc, color = dose_label)) +
+  geom_line(linewidth = 0.7) +
+  scale_y_log10() +
+  facet_wrap(~Species, scales = "free_y", ncol = 3) +
+  labs(
+    x = "Time (day)",
+    y = "Blood concentration (nM)",
+    color = "PF-06863135 dose",
+    title = "Figure 5 - Blood bispecific binding species across weekly SC PF-06863135 doses",
+    caption = "Replicates Figure 5 of Yoneyama et al. (2022)."
+  ) +
+  theme_bw()
+```
+
+## Figure 7 - Clinical dose-to-immune-synapse benchmarking of PF-06863135 vs. AMG420
+
+```{r figure-7}
+# Replicates Figure 7 of Yoneyama 2022: immune synapses per tumor cell across
+# 0.001 to 1000 mg/kg/week in the absence (0 nM) or presence (100 nM) of sBCMA.
+mod_amg <- rxode2::rxode(readModelDb("Yoneyama_2022_AMG420_qsp"))
+
+dose_grid <- sort(unique(c(10^seq(-3, 3, length.out = 19), 0.04, 0.191, 0.215, 1.0)))
+
+run_pf_sweep <- function(sbcma_val) {
+  mod_tmp <- mod_pf
+  p_vec <- mod_tmp$theta
+  p_vec["bl_sbcma_bl"] <- sbcma_val
+  ev <- dplyr::bind_rows(lapply(seq_along(dose_grid), function(i) {
+    amt_nmolkg <- dose_grid[i] * 1e6 / 150000
+    doses <- tibble::tibble(id = i, time = seq(0, 63, by = 7), amt = amt_nmolkg,
+                            evid = 1L, cmt = "depot", dose_mgkg_wk = dose_grid[i])
+    obs   <- tibble::tibble(id = i, time = seq(56, 70, by = 0.5), amt = NA_real_,
+                            evid = 0L, cmt = "central", dose_mgkg_wk = dose_grid[i])
+    dplyr::bind_rows(doses, obs)
+  })) |> dplyr::arrange(id, time, dplyr::desc(evid))
+  rxode2::rxSolve(mod_tmp, params = p_vec, events = ev, keep = "dose_mgkg_wk",
+                  method = "lsoda", rtol = 1e-7, atol = 1e-11, maxsteps = 1e6) |>
+    as.data.frame() |>
+    dplyr::filter(time >= 56 & time <= 70) |>
+    dplyr::group_by(dose_mgkg_wk) |>
+    dplyr::summarise(
+      Blood = mean(trimer_per_cell_bl),
+      `Bone marrow` = mean(trimer_per_cell_bm),
+      `Lymph node` = mean(trimer_per_cell_ln),
+      Spleen = mean(trimer_per_cell_sp),
+      `Other tissue` = mean(trimer_per_cell_other),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(Drug = "PF-06863135 (IgG, SC Q1W)", sBCMA = paste0(sbcma_val, " nM"))
+}
+
+run_amg_sweep <- function(sbcma_val) {
+  mod_tmp <- mod_amg
+  p_vec <- mod_tmp$theta
+  p_vec["bl_sbcma_bl"] <- sbcma_val
+  ev <- dplyr::bind_rows(lapply(seq_along(dose_grid), function(i) {
+    amt_total <- (dose_grid[i] * 4) * 1e6 / 54000 # 4 weeks = 28-day CIV
+    doses <- tibble::tibble(id = i, time = 0, amt = amt_total, dur = 28,
+                            evid = 1L, cmt = "central", dose_mgkg_wk = dose_grid[i])
+    obs   <- tibble::tibble(id = i, time = seq(0, 28, by = 0.5), amt = NA_real_,
+                            evid = 0L, cmt = "central", dose_mgkg_wk = dose_grid[i])
+    dplyr::bind_rows(doses, obs)
+  })) |> dplyr::arrange(id, time, dplyr::desc(evid))
+  rxode2::rxSolve(mod_tmp, params = p_vec, events = ev, keep = "dose_mgkg_wk",
+                  method = "lsoda", rtol = 1e-7, atol = 1e-11, maxsteps = 1e6) |>
+    as.data.frame() |>
+    dplyr::group_by(dose_mgkg_wk) |>
+    dplyr::summarise(
+      Blood = mean(trimer_per_cell_bl),
+      `Bone marrow` = mean(trimer_per_cell_bm),
+      `Lymph node` = mean(trimer_per_cell_ln),
+      Spleen = mean(trimer_per_cell_sp),
+      `Other tissue` = mean(trimer_per_cell_other),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(Drug = "AMG420 (BiTE, 28d CIV)", sBCMA = paste0(sbcma_val, " nM"))
+}
+
+fig7_df <- dplyr::bind_rows(
+  run_pf_sweep(100), run_pf_sweep(0),
+  run_amg_sweep(100), run_amg_sweep(0)
+)
+stopifnot(!anyNA(fig7_df))
+
+# Benchmark check against paper Section 2.4 values in bone marrow (sBCMA = 100 nM)
+bm_pf_0191 <- fig7_df$`Bone marrow`[fig7_df$Drug == "PF-06863135 (IgG, SC Q1W)" & fig7_df$sBCMA == "100 nM" & abs(fig7_df$dose_mgkg_wk - 0.191) < 1e-6]
+bm_pf_0215 <- fig7_df$`Bone marrow`[fig7_df$Drug == "PF-06863135 (IgG, SC Q1W)" & fig7_df$sBCMA == "100 nM" & abs(fig7_df$dose_mgkg_wk - 0.215) < 1e-6]
+bm_pf_1000 <- fig7_df$`Bone marrow`[fig7_df$Drug == "PF-06863135 (IgG, SC Q1W)" & fig7_df$sBCMA == "100 nM" & abs(fig7_df$dose_mgkg_wk - 1.0)   < 1e-6]
+bm_amg_004 <- fig7_df$`Bone marrow`[fig7_df$Drug == "AMG420 (BiTE, 28d CIV)"    & fig7_df$sBCMA == "100 nM" & abs(fig7_df$dose_mgkg_wk - 0.04)  < 1e-6]
+
+stopifnot(abs(bm_pf_0191 - 55.0) < 1.5)  # paper: 55.0 at 0.191 mg/kg/wk
+stopifnot(abs(bm_pf_0215 - 58.3) < 2.0)  # paper: 58.3 at 0.215 mg/kg/wk
+stopifnot(abs(bm_pf_1000 - 73.9) < 2.0)  # paper: 73.9 at 1.0 mg/kg/wk
+stopifnot(abs(bm_amg_004 - 55.0) < 4.0)  # paper: 55.0 at 0.04 mg/kg/wk (day 0-28 mean ~52.3, steady state ~55.3)
+
+bench_tab <- tibble::tibble(
+  Regimen = c(
+    "AMG420 0.04 mg/kg/wk (400 ug/day, 28d CIV)",
+    "PF-06863135 0.191 mg/kg/wk (SC Q1W, projected)",
+    "PF-06863135 0.215 mg/kg/wk (SC Q1W, clinical low)",
+    "PF-06863135 1.0 mg/kg/wk (SC Q1W, clinical high)"
+  ),
+  Simulated = c(bm_amg_004, bm_pf_0191, bm_pf_0215, bm_pf_1000),
+  Published = c(55.0, 55.0, 58.3, 73.9)
+) |>
+  dplyr::mutate(Pct_Diff = 100 * (Simulated - Published) / Published)
+
+bench_tab |>
+  dplyr::rename(
+    "Clinical regimen (sBCMA = 100 nM)" = Regimen,
+    "Simulated BM trimers/cell" = Simulated,
+    "Published BM trimers/cell" = Published,
+    "Difference (%)" = Pct_Diff
+  ) |>
+  knitr::kable(digits = c(0, 2, 1, 1),
+               caption = "Bone marrow immune synapse benchmark vs. Section 2.4 of Yoneyama et al. (2022).")
+
+fig7_long <- fig7_df |>
+  tidyr::pivot_longer(c(Blood, `Bone marrow`, `Lymph node`, Spleen, `Other tissue`),
+                      names_to = "Tissue", values_to = "trimers") |>
+  dplyr::filter(trimers >= 1)
+
+ggplot(fig7_long, aes(dose_mgkg_wk, trimers, color = Drug, linetype = sBCMA)) +
+  geom_line(linewidth = 0.85) +
+  scale_x_log10() +
+  scale_y_log10(limits = c(1, 1e4)) +
+  facet_wrap(~Tissue) +
+  labs(
+    x = "Dose (mg/kg/week)",
+    y = "Immune synapses (trimers / tumor cell)",
+    title = "Figure 7 - Dose-to-immune-synapse curves with and without 100 nM sBCMA",
+    caption = "Replicates Figure 7 of Yoneyama et al. (2022)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA exposure validation
+
+We use `PKNCA` to summarize systemic exposure metrics across the in vivo models (single SC dose of PF-06863135 to verify the 3-7 day `Tmax` reported in Section 4.4; 28-day continuous IV infusion of AMG420 at 400 ug/day; 3-h IV infusion of AMG211; and mouse IV bolus mAb and dAb2).
+
+```{r pknca}
+# 1. Human PF-06863135 single SC dose (0.215 and 1.0 mg/kg) over 60 days
+ev_pf_sd <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, time = 0, amt = 0.215 * 1e6 / 150000, evid = 1L, cmt = "depot", treatment = "PF-06863135 0.215 mg/kg SC"),
+  tibble::tibble(id = 1L, time = seq(0, 60, by = 0.25), amt = NA_real_, evid = 0L, cmt = "central", treatment = "PF-06863135 0.215 mg/kg SC"),
+  tibble::tibble(id = 2L, time = 0, amt = 1.0   * 1e6 / 150000, evid = 1L, cmt = "depot", treatment = "PF-06863135 1.0 mg/kg SC"),
+  tibble::tibble(id = 2L, time = seq(0, 60, by = 0.25), amt = NA_real_, evid = 0L, cmt = "central", treatment = "PF-06863135 1.0 mg/kg SC")
+) |> dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_pf_sd <- rxode2::rxSolve(mod_pf, events = ev_pf_sd, keep = "treatment",
+                             method = "lsoda", rtol = 1e-8, atol = 1e-12, maxsteps = 1e5) |>
+  as.data.frame()
+
+sim_420_pk <- rxode2::rxSolve(
+  mod_amg,
+  events = dplyr::bind_rows(
+    tibble::tibble(id = 3L, time = 0, amt = (0.04 * 4) * 1e6 / 54000, dur = 28, evid = 1L, cmt = "central", treatment = "AMG420 0.04 mg/kg/wk 28d CIV"),
+    tibble::tibble(id = 3L, time = seq(0, 28, by = 0.25), amt = NA_real_, dur = NA_real_, evid = 0L, cmt = "central", treatment = "AMG420 0.04 mg/kg/wk 28d CIV")
+  ) |> dplyr::arrange(time, dplyr::desc(evid)),
+  keep = "treatment", method = "lsoda", rtol = 1e-8, atol = 1e-12
+) |> as.data.frame()
+if (is.null(sim_420_pk$id)) sim_420_pk$id <- 3L
+
+sim_211_pk <- sim_211 |>
+  dplyr::mutate(id = 4L, treatment = "AMG211 2000 ug 3h IV (blood total)")
+
+conc_human <- dplyr::bind_rows(
+  sim_pf_sd |> dplyr::transmute(id, time, Cc = pmax(Cc_total, 0), treatment),
+  sim_420_pk |> dplyr::transmute(id, time, Cc = pmax(Cc, 0), treatment),
+  sim_211_pk |> dplyr::transmute(id, time, Cc = pmax(Cc, 0), treatment)
+) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_human <- dplyr::bind_rows(
+  ev_pf_sd |> dplyr::filter(evid == 1L) |> dplyr::select(id, time, amt, treatment),
+  tibble::tibble(id = 3L, time = 0, amt = (0.04 * 4) * 1e6 / 54000, treatment = "AMG420 0.04 mg/kg/wk 28d CIV"),
+  tibble::tibble(id = 4L, time = 0, amt = amt_211, treatment = "AMG211 2000 ug 3h IV (blood total)")
+)
+
+intervals_human <- tibble::tibble(
+  treatment = c(
+    "PF-06863135 0.215 mg/kg SC",
+    "PF-06863135 1.0 mg/kg SC",
+    "AMG420 0.04 mg/kg/wk 28d CIV",
+    "AMG211 2000 ug 3h IV (blood total)"
+  ),
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  half.life = c(TRUE, TRUE, FALSE, TRUE)
+)
+
+nca_human <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_human, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_human, amt ~ time | treatment + id),
+  intervals = intervals_human
+))
+
+nca_human_tab <- as.data.frame(nca_human) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+# Verify PF-06863135 SC Tmax falls within the 3-7 day clinical range reported in Section 4.4
+pf_tmax <- nca_human_tab$tmax[grepl("^PF-06863135", nca_human_tab$treatment)]
+stopifnot(all(pf_tmax >= 3 & pf_tmax <= 7))
+
+nca_human_tab |>
+  dplyr::select(treatment, cmax, tmax, auclast, half.life) |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "Cmax (nM)" = cmax,
+    "Tmax (day)" = tmax,
+    "AUClast (nM*day)" = auclast,
+    "t1/2 (day)" = half.life
+  ) |>
+  knitr::kable(digits = 3, caption = "PKNCA summary for human TCE platform simulations.")
+```
+
+```{r pknca-mouse}
+# Mouse two-pore mPBPK NCA comparison (mAb 150 kDa vs dAb2 25.6 kDa; time in h)
+conc_mouse <- dplyr::bind_rows(
+  sim_mab |> dplyr::transmute(id = 1L, time, Cc = pmax(Cc, 0), treatment = "Mouse mAb (150 kDa, 3.8 ug IV)"),
+  sim_dab |> dplyr::transmute(id = 2L, time, Cc = pmax(Cc, 0), treatment = "Mouse dAb2 (25.6 kDa, 10 mg/kg IV)")
+) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_mouse <- tibble::tibble(
+  id = c(1L, 2L),
+  time = c(0, 0),
+  amt = c((3.8 / 150) / 0.028, 10e6 / 25600),
+  treatment = c("Mouse mAb (150 kDa, 3.8 ug IV)", "Mouse dAb2 (25.6 kDa, 10 mg/kg IV)")
+)
+
+nca_mouse <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_mouse, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_mouse, amt ~ time | treatment + id),
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, auclast = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+))
+
+nca_mouse_tab <- as.data.frame(nca_mouse) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+# Verify 150 kDa mAb has much longer half-life than 25.6 kDa dAb2 (> 50x)
+t12_mab <- nca_mouse_tab$half.life[grepl("mAb", nca_mouse_tab$treatment)]
+t12_dab <- nca_mouse_tab$half.life[grepl("dAb2", nca_mouse_tab$treatment)]
+stopifnot(t12_mab > 50 * t12_dab)
+
+nca_mouse_tab |>
+  dplyr::select(treatment, cmax, auclast, aucinf.obs, half.life) |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "Cmax (nM)" = cmax,
+    "AUClast (nM*h)" = auclast,
+    "AUCinf (nM*h)" = aucinf.obs,
+    "t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(digits = 2, caption = "PKNCA summary for mouse simplified two-pore mPBPK models.")
+```
+
+# Assumptions and deviations
+
+- **S1 Code SBML vs. printed Table 2 / Table 3 reconciliation**:
+  - *PF-06863135 shed-BCMA affinity (`kd_sbcma`)*: Table 1 and Table 2 report the final in vitro estimate `0.0319 nM` (45.0% RSE), whereas the deposited S1 Code SBML carries a pre-final value `0.0262 nM`. `Yoneyama_2022_PF06863135_qsp` uses the final Table 1/2 estimate (`0.0319 nM`), which reproduces Section 2.4's published bone-marrow immune-synapse benchmarks (55.02 vs. 55.0 at 0.191 mg/kg/wk and 73.75 vs. 73.9 at 1 mg/kg/wk; `0.0262 nM` yields 45.6 and 62.7).
+  - *Shed BCMA elimination (`kdeg_sbcma`)*: S1 Code SBML uses `kdegf = 31.8 /day` (equivalent to `CL = 1.40 L/day/kg` at `V_BL = 0.044 L/kg`), whereas Table 2 prints `CL = 1.55 L/day/kg` (`35.2 /day`). Both human multiple-myeloma models retain the SBML fixed constant `31.8 /day`, which reproduces S1 Text Table C (`BM sBCMA = 344.6 vs. 345 nM`, `LN = 91.94 vs. 91.9 nM`) and Figure 7.
+  - *Bone marrow baseline BCMA (`bl_bcma_bm`)*: Table 3 and S1 Text Table C print `0.830 nM` (`6.59e-5 nM * 12,590`), whereas S1 Code SBML carries `0.823 nM`; the models use `0.830 nM` (< 0.9% difference).
+  - *Other-tissue plasma flow (`q_other`) and total blood volume (`v_totbl`)*: Retained directly from S1 Code SBML (`58.47 L/day/kg` vs. rounded `58.5` in Table 3; `v_totbl = 0.0801 L/kg` for whole-blood imaging concentration `Cimg_bl`).
+  - *T-cell and tumor-cell transmigration (`Q''_j`)*: S1 Code SBML uses `(Q_j * J_j) / (Q_j + J_j)`, whereas S1 Text Eq S25 prints `(Q_j * T_j) / (Q_j - L_j + T_j)` (< 0.2% difference because `L_j << Q_j + J_j`); the SBML form is used.
+- **Two-pore `XpL`/`XpS` evaluation for 54 kDa (AMG420, AMG211) and 25.6 kDa (dAb2)**: S1 Code SBML tabulates pre-computed `XpL`, `XpS`, `PeL`, `PeS` for 150 kDa PF-06863135 and 5 kDa sBCMA; those exact SBML values are used verbatim. For 54 kDa and 25.6 kDa proteins not stored in the PF-06863135 SBML, `XpL`, `XpS`, `PeL` and `PeS` are evaluated directly inside `model()` from the printed Table 2 / Table A parameters (`ae`, `AL/A0L`, `AS/A0S`, `sigvL`, `sigvS`, `rL`, `rS`, `alphaL`, `alphaS`, `xj`, `DeltaP`) via S1 Text Eqs S15-S18 at body temperature `T = 310.15 K` (`R = 8.3144626 J/(mol*K)`, `N = 6.02214076e23 /mol`, `1 mmHg = 133.322368 Pa`). The resulting `Xp` values differ by ~3.2% from the ~300 K constant implied by the SBML's rounded 150 kDa / 5 kDa entries, shifting predicted immune synapses by < 0.5%.
+- **Printed typographical corrections in S1 Text and Table 1**:
+  - S1 Text Eqs S8-S9 print `+koff_TAA * [TAA-TCE-CD3]` and `+koff_sTAA * [shed target-TCE-CD3]`; corrected to `-koff` per mass balance and S1 Code SBML.
+  - S1 Text Eq S16 prints `(alphaS + xj)` in `PeS`; corrected to `(alphaS - xj) = 0.578`, matching Eq S14 and S1 Code SBML `Jgen`.
+  - S1 Text Eq S23 omits a leading zero in its exponential decay coefficients; the printed Table 2 and Table A `AS/A0S` values are used directly.
+  - S1 Text Table A prints `alphaL = 0.024` (transposed digits); corrected to `0.042` (`0.042 + 0.958 = 1`), matching Table 2 and main text Section 1.
+  - Table 1 prints unit column labels `nM/day`, `1/nM/day`, and `nM` for `kg`, `kkillmax`, and `kkill50`; dimensional analysis of S1 Text Eqs S2, S10 and S11 establishes `1/day`, `1/day`, and `complexes/cell`.
+- **In vitro AMG420 observation scale**: `Yoneyama_2022_AMG420_invitro` uses the canonical `viability` observation variable with additive residual SD `0.0250` (identical in variance to `lysed_frac = 1 - viability`, which is also exported as a derived column and plotted in Figure 2B).
+- **Deterministic simulations**: No inter-individual variability (`eta`) was estimated in Yoneyama et al. (2022); all simulations are deterministic.
+- **Literature check**: No correction or erratum notice was present in the PMC JATS publication record as of 2026-12-27.

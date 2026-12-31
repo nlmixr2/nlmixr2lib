@@ -86,19 +86,19 @@ knitr::kable(models, caption = "Models contributed by Li 2025.")
 | `_cr` | `logite0`, `emax`, `lec50` | -2.58, 3.36, log(9.18) | Table S7, CR row |
 | `_orr` | `logite0`, `emax`, `lec50` | -4.76, 6.23, log(3.12) | Table S7, OR row |
 | `_cr_cov` | `logite0` | -6.23 | back-solved from Figure S3 curves |
-| `_cr_cov` | `emax`, `e_acd20_emax` | 7.394, -0.3363 | back-solved from Figure S3 'Max CR' 76.2% / 52.3% |
-| `_cr_cov` | `lec50`, `e_tumsz_e50`, `e_acd20_e50` | log(2.346), 2.207, 0.0061 | back-solved from Figure S3 E90 annotations |
-| `_crs_groupa_astct` | `logite0`, `e_romax_logit` | -5.89, 1.32 | Table S12, Group A, ASTCT |
-| `_crs_groupa_lee` | `logite0`, `e_romax_logit` | -2.14, 0.194 | Table S12, Group A, Lee |
-| `_crs_groupb_astct` | `logite0`, `e_romax_logit` | -2.64, 0.0196 | Table S12, Group B, ASTCT |
-| `_crs_groupb_lee` | `logite0`, `e_romax_logit` | -2.44, 0.0180 | Table S12, Group B, Lee |
-| `_crs_cov` | `e_romax_logit` | log(1.289)/10 | Figure S4, 'ROmax (day 42, per 10%)' |
-| `_crs_cov` | `e_age_gt64_logit` | log(0.323) | Figure S4, 'Baseline age (>64 y)' |
-| `_crs_cov` | `e_tumtp_other_nhl_logit` | log(6.193) | Figure S4, 'Histology: other' |
+| `_cr_cov` | `emax`, `cov_acd20_emax` | 7.394, -0.3363 | back-solved from Figure S3 'Max CR' 76.2% / 52.3% |
+| `_cr_cov` | `lec50`, `cov_tumsz_e50`, `cov_acd20_e50` | log(2.346), 2.207, 0.0061 | back-solved from Figure S3 E90 annotations |
+| `_crs_groupa_astct` | `logite0`, `cov_romax_logit` | -5.89, 1.32 | Table S12, Group A, ASTCT |
+| `_crs_groupa_lee` | `logite0`, `cov_romax_logit` | -2.14, 0.194 | Table S12, Group A, Lee |
+| `_crs_groupb_astct` | `logite0`, `cov_romax_logit` | -2.64, 0.0196 | Table S12, Group B, ASTCT |
+| `_crs_groupb_lee` | `logite0`, `cov_romax_logit` | -2.44, 0.0180 | Table S12, Group B, Lee |
+| `_crs_cov` | `cov_romax_logit` | log(1.289)/10 | Figure S4, 'ROmax (day 42, per 10%)' |
+| `_crs_cov` | `cov_age_gt64_logit` | log(0.323) | Figure S4, 'Baseline age (>64 y)' |
+| `_crs_cov` | `cov_tumtp_other_nhl_logit` | log(6.193) | Figure S4, 'Histology: other' |
 | `_crs_cov` | `logite0` | -2.77 | digitised from the Figure S10 plateaus |
-| `_crs_stepup1` | `logite0`, `e_romax_logit` | -4.03, 0.461 | digitised from Figure 3a, 1st dose |
-| `_crs_stepup2` | `logite0`, `e_romax_logit` | -3.59, -1.03 | digitised from Figure 3a, 2nd dose |
-| `_crs_fulldose1` | `logite0`, `e_romax_logit` | -3.00, 0.0277 | digitised from Figure 3a, 3rd dose |
+| `_crs_stepup1` | `logite0`, `cov_romax_logit` | -4.03, 0.461 | digitised from Figure 3a, 1st dose |
+| `_crs_stepup2` | `logite0`, `cov_romax_logit` | -3.59, -1.03 | digitised from Figure 3a, 2nd dose |
+| `_crs_fulldose1` | `logite0`, `cov_romax_logit` | -3.00, 0.0277 | digitised from Figure 3a, 3rd dose |
 
 Each model also carries a placeholder `addSd_<output> = fixed(0.001)` because
 rxode2 needs an observation declaration; the source likelihood is Bernoulli.
@@ -390,7 +390,7 @@ ggplot(s9, aes(ROMAX, p)) +
   labs(x = "ROmax0-42 (%)", y = "Probability of grade >= 2 CRS",
        caption = "Replicates the fitted curves of Figure S9 of Li 2025 (x-range: Table S11 ROmax range of each group).")
 
-crs_fits$model_or <- vapply(crs_fits$model, function(m) exp(ini_val(m, "e_romax_logit")), numeric(1))
+crs_fits$model_or <- vapply(crs_fits$model, function(m) exp(ini_val(m, "cov_romax_logit")), numeric(1))
 crs_fits |>
   dplyr::select(group, grading, published_or, model_or) |>
   dplyr::rename(Group = group, Grading = grading, `OR per 1% (Table S12)` = published_or,
@@ -521,8 +521,8 @@ ggplot(s3_grid, aes(AUC_MOSUNETUZUMAB, p)) +
   labs(x = "AUC0-42 (day*ug/mL)", y = "Probability of CR", caption = "Replicates Figure S3 of Li 2025.")
 
 p_cov <- function(par, acd20, spds, auc) {
-  emax_i <- par[["emax"]] + par[["e_acd20_emax"]] * log(acd20 / 0.5)
-  e50 <- exp(par[["lec50"]]) * (spds / 55.4)^par[["e_tumsz_e50"]] * (acd20 / 0.5)^par[["e_acd20_e50"]]
+  emax_i <- par[["emax"]] + par[["cov_acd20_emax"]] * log(acd20 / 0.5)
+  e50 <- exp(par[["lec50"]]) * (spds / 55.4)^par[["cov_tumsz_e50"]] * (acd20 / 0.5)^par[["cov_acd20_e50"]]
   plogis(par[["logite0"]] + emax_i * auc / (e50 + auc))
 }
 ini_cov <- rxode2::rxode(readModelDb("Li_2025_mosunetuzumab_cr_cov"))$iniDf

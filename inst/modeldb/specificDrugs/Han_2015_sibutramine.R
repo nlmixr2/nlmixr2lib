@@ -30,7 +30,7 @@ Han_2015_sibutramine <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Linear deviation around a reference of 35 years applied to M1 clearance: `cl = cl_typ * (1 + e_age_cl * (AGE - 35))` with estimated coefficient 0.0120 1/year (Han 2015 Methods, CL_M1 equation; Table 2 C_AGE = 0.0120 yr^-1). Older patients have higher CL_M1 (i.e., faster M1-to-M2 metabolism), consistent with Hind et al. 2007 finding that the M1/M2 AUC ratio rises with age (Han 2015 Discussion).",
+      notes = "Linear deviation around a reference of 35 years applied to M1 clearance: `cl = cl_typ * (1 + cov_age_cl * (AGE - 35))` with estimated coefficient 0.0120 1/year (Han 2015 Methods, CL_M1 equation; Table 2 C_AGE = 0.0120 yr^-1). Older patients have higher CL_M1 (i.e., faster M1-to-M2 metabolism), consistent with Hind et al. 2007 finding that the M1/M2 AUC ratio rises with age (Han 2015 Discussion).",
       source_name = "AGE"
     ),
     SEXF = list(
@@ -88,7 +88,7 @@ Han_2015_sibutramine <- function() {
     lvc_m2  <- log(43.9)         ; label("M2 central volume of distribution (L)")  # Han 2015 Table 2: V_M2 = 43.9 L
 
     # PK covariate effect (linear deviation around reference age 35 years).
-    e_age_cl <- 0.0120           ; label("Linear age effect on M1 clearance; reference age 35 years (1/year)")  # Han 2015 Table 2: C_AGE = 0.0120 yr^-1; Methods: CL_M1 = CL_M1,t * (1 + C_AGE * (AGE - 35))
+    cov_age_cl <- 0.0120           ; label("Linear age effect on M1 clearance; reference age 35 years (1/year)")  # Han 2015 Table 2: C_AGE = 0.0120 yr^-1; Methods: CL_M1 = CL_M1,t * (1 + C_AGE * (AGE - 35))
 
     # PD structural parameters. Time unit = day. BASE-related parameters in kg;
     # k_out in 1/day; placebo and drug-effect parameters in their published
@@ -135,7 +135,7 @@ Han_2015_sibutramine <- function() {
   model({
     # Individual PK parameters. Time axis is days; the age covariate is a
     # linear deviation around 35 years applied to CL_M1.
-    age_cl <- 1 + e_age_cl * (AGE - 35)
+    age_cl <- 1 + cov_age_cl * (AGE - 35)
     ka     <- exp(lka + etalka)
     cl     <- exp(lcl + etalcl) * age_cl
     vc     <- exp(lvc + etalvc)

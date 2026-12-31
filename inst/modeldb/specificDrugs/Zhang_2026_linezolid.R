@@ -298,9 +298,9 @@ Zhang_2026_linezolid <- function() {
     # Power exponents of the retained covariates.
     # Table 2 / Eq. 6: CL = theta1 * (WT/20.00)^theta3 * (eGFR/126.39)^theta4.
     # Table 2 / Eq. 7: V  = theta2 * (WT/20.00)^theta5.
-    e_wt_cl   <- 0.69; label("Power exponent of (WT/20.00) on CL (unitless)")                # Zhang 2026 Table 2 theta3 = 0.69 (RSE 12.60%; bootstrap median 0.69, 95% CI 0.48-0.90). Estimated, not fixed at an allometric 0.75.
-    e_crcl_cl <- 0.34; label("Power exponent of (eGFR/126.39) on CL (unitless)")             # Zhang 2026 Table 2 theta4 = 0.34 (RSE 23.10%; bootstrap median 0.34, 95% CI 0.20-0.54)
-    e_wt_vc   <- 0.89; label("Power exponent of (WT/20.00) on central volume (unitless)")    # Zhang 2026 Table 2 theta5 = 0.89 (RSE 17.50%; bootstrap median 0.89, 95% CI 0.43-1.30). Estimated, not fixed at an allometric 1.
+    cov_wt_cl   <- 0.69; label("Power exponent of (WT/20.00) on CL (unitless)")                # Zhang 2026 Table 2 theta3 = 0.69 (RSE 12.60%; bootstrap median 0.69, 95% CI 0.48-0.90). Estimated, not fixed at an allometric 0.75.
+    cov_crcl_cl <- 0.34; label("Power exponent of (eGFR/126.39) on CL (unitless)")             # Zhang 2026 Table 2 theta4 = 0.34 (RSE 23.10%; bootstrap median 0.34, 95% CI 0.20-0.54)
+    cov_wt_vc   <- 0.89; label("Power exponent of (WT/20.00) on central volume (unitless)")    # Zhang 2026 Table 2 theta5 = 0.89 (RSE 17.50%; bootstrap median 0.89, 95% CI 0.43-1.30). Estimated, not fixed at an allometric 1.
 
     # Inter-individual variability. Zhang 2026 Methods 2.4: "Inter-individual
     # variability was described using an exponential error model", i.e.
@@ -334,8 +334,8 @@ Zhang_2026_linezolid <- function() {
     # Individual PK parameters.
     # CL = 2.80 * (WT/20.00)^0.69 * (eGFR/126.39)^0.34   (Eq. 6)
     # V  = 14.48 * (WT/20.00)^0.89                        (Eq. 7)
-    cl <- exp(lcl + etalcl) * wt_norm^e_wt_cl * crcl_norm^e_crcl_cl
-    vc <- exp(lvc) * wt_norm^e_wt_vc
+    cl <- exp(lcl + etalcl) * wt_norm^cov_wt_cl * crcl_norm^cov_crcl_cl
+    vc <- exp(lvc) * wt_norm^cov_wt_vc
 
     kel <- cl / vc
 

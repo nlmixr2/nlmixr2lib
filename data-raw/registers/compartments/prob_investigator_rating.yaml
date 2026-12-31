@@ -11,7 +11,7 @@ notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape, v
   of what the endpoint means, not a gate. Chen 2025 fitted each endpoint as a SEPARATE
   univariate frequentist logistic regression in R 3.4.2 (Methods 2.9, Equation 3),
   independently of the NONMEM population PK run, with the single regressor `AUC_HEMO`
-  (registered in `covariate-columns.md`) -- hemoporfin AUC(0-30min) over the photodynamic-therapy
+  (registered in `data-raw/registers/covariates/`) -- hemoporfin AUC(0-30min) over the photodynamic-therapy
   treatment window, supplied as a per-subject covariate column derived from the population
   PK model''s empirical Bayes estimates. The model carries no PK layer and no ODE
   state, so the probability is algebraic and is evaluated once per subject. Founding

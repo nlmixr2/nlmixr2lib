@@ -1,0 +1,594 @@
+---
+title: "Amoxicillin in naive and superinfected mice (Happ 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Amoxicillin in naive and superinfected mice (Happ 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+```{r model}
+mod <- rxode2::rxode(readModelDb("Happ_2024_amoxicillin_mouse"))
+```
+
+# Model and source
+
+* Citation: `r mod$reference`
+* Description: `r mod$description`
+* Conference abstract: <https://www.page-meeting.org/?abstract=10809>
+* Conference poster PDF: <https://www.page-meeting.org/wp-content/uploads/pdf_abstracts/10809-abstract.pdf>
+
+Happ et al. (PAGE 32, 2024, Abstr 10809) developed a preclinical population
+pharmacokinetic (PK) model of single-dose intragastric amoxicillin in C57BL/6J
+mice as part of the FAIR translational framework investigating adjunct flagellin
+immunomodulatory therapy (FLAMOD) for bacterial pneumonia. The model quantifies
+how viral-bacterial superinfection (*Influenza A* followed by *Streptococcus
+pneumoniae*) alters systemic amoxicillin exposure relative to naive uninfected
+mice.
+
+The final model (Poster Figure 1) is a classical two-compartment disposition
+model with first-order absorption from the gut (`depot`) into the central serum
+compartment (`central`), first-order distribution between central and peripheral
+(`peripheral1`) compartments, and first-order elimination from the central
+compartment. All volumes and clearances are apparent oral parameters (`/F`),
+and peripheral volume (`Vp/F`) was fixed to 36 mL during model development.
+Superinfection (`DIS_INFECT_ACTIVE = 1`) reduces `CL/F` to 66.7% and increases
+`Vc/F` to 203.4% (204% in abstract prose) of the naive estimates (p < 0.01),
+prolonging the central elimination half-life `ln(2) * (Vc/F) / (CL/F)` 3.1-fold.
+
+# Population
+
+```{r population, echo = FALSE}
+pop <- mod$meta$population
+tibble::tibble(
+  Field = c(
+    "Species",
+    "Animals (n)",
+    "Serum samples (n)",
+    "Age",
+    "Female (%)",
+    "Disease state",
+    "Dosing",
+    "Regions"
+  ),
+  Value = c(
+    pop$species,
+    as.character(pop$n_subjects),
+    as.character(pop$n_observations),
+    pop$age_range,
+    paste0(pop$sex_female_pct, "%"),
+    pop$disease_state,
+    pop$dose_range,
+    pop$regions
+  )
+) |>
+  knitr::kable()
+```
+
+Serum amoxicillin concentrations were collected up to 8 h after single
+intragastric administration from 76 C57BL/6J mice (76 samples total; 1 sample
+per mouse): 26 naive female mice (7 weeks old; 10 ug [n = 2], 50 ug [n = 22],
+or 350 ug [n = 2]) and 50 superinfected male mice (8 weeks old; 150 ug). In the
+superinfection protocol, mice received intranasal *Influenza A* virus (H3N2,
+70 PFU) 7 days before intranasal *Streptococcus pneumoniae* D39 (5 x 10^4 CFU),
+followed by amoxicillin 12 h after bacterial inoculation. Serum concentrations
+were assayed by LC-MS/MS-ESI with a lower limit of quantification (LLOQ) of
+0.05 ug/mL; 7 of 76 samples (9.21%) were below LLOQ and handled via the Beal M3
+method in NONMEM 7.5.1.
+
+The same population metadata are available programmatically via
+`readModelDb("Happ_2024_amoxicillin_mouse")()$population`.
+
+# Source trace
+
+Every model equation and parameter in
+`inst/modeldb/specificDrugs/Happ_2024_amoxicillin_mouse.R` carries an inline
+source comment. The table below consolidates the provenance across the PAGE
+abstract and poster.
+
+| Model element | Value in file | Source location |
+|---|---|---|
+| `d/dt(depot)` | `-ka * depot` | Abstract Results; Poster Figure 1 (Gut, first-order absorption) |
+| `d/dt(central)` | `ka * depot - kel * central - k12 * central + k21 * peripheral1` | Abstract Results; Poster Figure 1 (2-compartment first-order disposition) |
+| `d/dt(peripheral1)` | `k12 * central - k21 * peripheral1` | Abstract Results; Poster Figure 1 (peripheral distribution) |
+| `Cc` | `central / vc` | Poster Figure 1 (dose in ug, volume in mL -> ug/mL) |
+| `lka` | `log(4.71)` (1/h) | Poster Figure 1: Absorption rate constant = 4.71 h^-1 (RSE < 36%) |
+| `lcl` | `log(35.7)` (mL/h) | Poster Figure 1: Clearance/F naive = 35.7 mL/h (RSE < 36%) |
+| `lvc` | `log(14.8)` (mL) | Poster Figure 1: Central distribution volume/F naive = 14.8 mL (RSE < 36%) |
+| `lq` | `log(5.65)` (mL/h) | Poster Figure 1: Distributional clearance = 5.65 mL/h (RSE < 36%) |
+| `lvp` | `fixed(log(36))` (mL) | Poster Figure 1: Peripheral distribution volume/F = 36 mL* (fixed during model development) |
+| `cov_dis_infect_active_cl` | `log(23.8 / 35.7)` (unitless) | Poster Figure 1: CL/F superinfection = 23.8 vs naive 35.7 mL/h (66.7%, Abstract Results, p < 0.01) |
+| `cov_dis_infect_active_vc` | `log(30.1 / 14.8)` (unitless) | Poster Figure 1: Vc/F superinfection = 30.1 vs naive 14.8 mL (203.4%; 204% in Abstract Results, p < 0.01) |
+| `etalka`, `etalcl`, `etalvc`, `etalq`, `etalvp` | `fixed(0)` | Not reported in abstract or poster (76 serum samples from 76 mice) |
+| `expSd` | `0.433` (unitless) | Poster Figure 1: SD additive residual error, log scale = 0.433 |
+| `Cc ~ lnorm(expSd)` | Log-additive residual error | Poster Figure 1: SD additive residual error, log scale |
+
+Dimensional check: intragastric doses are entered in ug (`amt`), compartment
+amounts (`depot`, `central`, `peripheral1`) are in ug, apparent volumes (`vc`,
+`vp`) are in mL, apparent clearances (`cl`, `q`) are in mL/h, and rate constants
+(`ka`, `kel`, `k12`, `k21`) are in 1/h. Therefore `Cc = central / vc` has units
+of `ug / mL = ug/mL` with no conversion factor.
+
+# Virtual cohort
+
+Original individual observations are not publicly available. We construct two
+simulation sets:
+
+1. A **deterministic typical-value cohort** covering all four experimental arms
+   from the abstract and poster (naive 10, 50, and 350 ug; superinfected
+   150 ug), sampled densely over 0-36 h for PKNCA and dose-linearity checks.
+2. A **virtual VPC cohort** of 200 mice per arm for the two Poster Figure 2
+   regimens (naive 50 ug and superinfected 150 ug), sampled over the 0-8 h
+   study window to replicate the concentration percentiles and % BLQ panels
+   (LLOQ = 0.05 ug/mL). Because IIV is fixed at 0, simulated observation spread
+   (`sim`) reflects the log-additive residual error (`expSd = 0.433`).
+
+```{r cohort}
+# Deterministic four-arm event table (1 typical mouse per experimental dose arm)
+obs_dense <- sort(unique(c(
+  0,
+  seq(0.05, 1, by = 0.05),
+  seq(1.1, 4, by = 0.1),
+  seq(4.25, 8, by = 0.25),
+  seq(8.5, 36, by = 0.5)
+)))
+
+arms_typ <- tibble::tribble(
+  ~treatment,               ~dose_ug, ~DIS_INFECT_ACTIVE,
+  "Naive (10 ug)",          10,       0L,
+  "Naive (50 ug)",          50,       0L,
+  "Naive (350 ug)",         350,      0L,
+  "Superinfected (150 ug)", 150,      1L
+) |>
+  mutate(treatment = factor(treatment, levels = treatment))
+
+make_arm_events <- function(n, dose_ug, infected, treatment_label, times, id_offset = 0L) {
+  doses <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    time = 0,
+    amt = dose_ug,
+    evid = 1L,
+    cmt = "depot",
+    DIS_INFECT_ACTIVE = infected,
+    dose_ug = dose_ug,
+    treatment = treatment_label
+  )
+  obs <- tidyr::expand_grid(
+    id = id_offset + seq_len(n),
+    time = times
+  ) |>
+    mutate(
+      amt = 0,
+      evid = 0L,
+      cmt = "central",
+      DIS_INFECT_ACTIVE = infected,
+      dose_ug = dose_ug,
+      treatment = treatment_label
+    )
+  dplyr::bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid))
+}
+
+ev_typ <- dplyr::bind_rows(lapply(seq_len(nrow(arms_typ)), function(i) {
+  a <- arms_typ[i, ]
+  make_arm_events(
+    n = 1L,
+    dose_ug = a$dose_ug,
+    infected = a$DIS_INFECT_ACTIVE,
+    treatment_label = as.character(a$treatment),
+    times = obs_dense,
+    id_offset = i - 1L
+  )
+}))
+stopifnot(!anyDuplicated(unique(ev_typ[, c("id", "time", "evid")])))
+
+# Virtual VPC cohort: 200 mice per arm (Poster Figure 2 regimens)
+n_vpc <- 200L
+vpc_times <- c(0, 0.167, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8)
+
+ev_vpc <- dplyr::bind_rows(
+  make_arm_events(n_vpc, 50,  0L, "Naive mice (50 ug)",     vpc_times, id_offset = 0L),
+  make_arm_events(n_vpc, 150, 1L, "Infected mice (150 ug)", vpc_times, id_offset = n_vpc)
+)
+stopifnot(!anyDuplicated(unique(ev_vpc[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+# Typical-value solve across all four experimental arms
+sim_typ <- rxode2::rxSolve(
+  mod,
+  events = ev_typ,
+  keep = c("treatment", "DIS_INFECT_ACTIVE", "dose_ug"),
+  omega = NA,
+  sigma = NA,
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+if (is.null(sim_typ$id)) sim_typ$id <- 1L
+sim_typ$treatment <- factor(sim_typ$treatment, levels = levels(arms_typ$treatment))
+
+stopifnot(
+  !anyNA(sim_typ$Cc),
+  all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc))
+)
+
+# Stochastic VPC solve (200 mice per arm; residual variability from expSd = 0.433)
+rxode2::rxSetSeed(202410809)
+sim_vpc <- rxode2::rxSolve(
+  mod,
+  events = ev_vpc,
+  keep = c("treatment", "DIS_INFECT_ACTIVE", "dose_ug")
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_vpc$Cc),
+  !anyNA(sim_vpc$sim),
+  all(sim_vpc$Cc >= -1e-6 * max(sim_vpc$Cc))
+)
+```
+
+# Replicate published figures
+
+## Poster Figure 1: central elimination half-life comparison
+
+Poster Figure 1 reports the central elimination half-life defined as
+`t1/2 = ln(2) * (Vc/F) / (CL/F)` (5th, 50th, and 95th percentiles from 500
+bootstrap samples), showing a 3.1-fold prolongation in superinfected mice
+(0.874 h vs 0.290 h in naive mice). The table below compares the model's
+typical values against the poster's bootstrap medians.
+
+```{r fig1-halflife}
+hl_model <- sim_typ |>
+  distinct(DIS_INFECT_ACTIVE, cl, vc, kel) |>
+  mutate(
+    Group = ifelse(DIS_INFECT_ACTIVE == 0L, "Naive mouse model", "Superinfection model"),
+    t12_model_h = log(2) * vc / cl
+  )
+
+hl_pub <- tibble::tribble(
+  ~Group,                 ~t12_pub_h, ~ci90_pub,
+  "Naive mouse model",    0.290,      "0.198 - 0.357",
+  "Superinfection model", 0.874,      "0.720 - 1.07"
+)
+
+hl_cmp <- hl_pub |>
+  inner_join(hl_model, by = "Group") |>
+  mutate(
+    pct_diff = 100 * (t12_model_h - t12_pub_h) / t12_pub_h
+  )
+
+hl_cmp |>
+  transmute(
+    Group,
+    `CL/F (mL/h)` = round(cl, 2),
+    `Vc/F (mL)` = round(vc, 2),
+    `Poster t1/2 median (h)` = t12_pub_h,
+    `Poster 90% CI (h)` = ci90_pub,
+    `Model t1/2 = ln(2)*Vc/CL (h)` = round(t12_model_h, 3),
+    `Diff (%)` = round(pct_diff, 2)
+  ) |>
+  knitr::kable(
+    caption = "Central elimination half-life t1/2 = ln(2)*(Vc/CL): Poster Figure 1 bootstrap medians versus model typical values."
+  )
+
+# Deterministic check: model central t1/2 reproduces poster bootstrap medians within 2%
+# and gives a ~3.05-fold prolongation (poster reports 3.1-fold; abstract states 1/3 k10).
+fold_hl <- hl_cmp$t12_model_h[hl_cmp$Group == "Superinfection model"] /
+  hl_cmp$t12_model_h[hl_cmp$Group == "Naive mouse model"]
+stopifnot(
+  nrow(hl_cmp) == 2L,
+  all(abs(hl_cmp$pct_diff) < 2),
+  fold_hl > 3.0 && fold_hl < 3.1
+)
+```
+
+## Poster Figure 2: visual predictive check and % BLQ
+
+Poster Figure 2 displays a stratified visual predictive check (top: 10th, 50th,
+and 90th percentiles of serum amoxicillin concentration on a log scale with
+LLOQ = 0.05 ug/mL; bottom: percentage of samples below LLOQ) for naive mice
+dosed at 50 ug (plotted up to 3 h, where 100% of samples fall below LLOQ) and
+superinfected mice dosed at 150 ug (plotted up to 8 h).
+
+```{r figure-2-vpc, fig.height = 4.5, fig.cap = "Replicates Figure 2 (top) of Happ 2024: simulated 10th, 50th, and 90th percentiles of serum amoxicillin concentration (200 virtual mice per arm) with LLOQ = 0.05 ug/mL."}
+lloq <- 0.05
+
+vpc_sum <- sim_vpc |>
+  filter(
+    (treatment == "Naive mice (50 ug)" & dplyr::between(time, 0.1, 3)) |
+      (treatment == "Infected mice (150 ug)" & dplyr::between(time, 0.1, 8))
+  ) |>
+  group_by(treatment, time) |>
+  summarise(
+    Cc_typ = first(Cc),
+    q10 = quantile(sim, 0.10),
+    q50 = quantile(sim, 0.50),
+    q90 = quantile(sim, 0.90),
+    pct_blq_sim = 100 * mean(sim < lloq),
+    pct_blq_exact = 100 * stats::pnorm(log(lloq / first(Cc)) / 0.433),
+    .groups = "drop"
+  ) |>
+  mutate(treatment = factor(treatment, levels = c("Naive mice (50 ug)", "Infected mice (150 ug)")))
+
+ggplot(vpc_sum, aes(time, q50)) +
+  geom_ribbon(aes(ymin = q10, ymax = q90), fill = "#4E9A4E", alpha = 0.25) +
+  geom_line(colour = "#2D6A2D", linewidth = 0.9) +
+  geom_line(aes(y = q10), colour = "#2D6A2D", linetype = "dashed") +
+  geom_line(aes(y = q90), colour = "#2D6A2D", linetype = "dashed") +
+  geom_hline(yintercept = lloq, linetype = "dotted", linewidth = 0.8) +
+  facet_wrap(~treatment) +
+  scale_y_log10(limits = c(0.005, 15)) +
+  scale_x_continuous(breaks = seq(0, 8, by = 2), limits = c(0, 8.2)) +
+  labs(
+    x = "Time (h)",
+    y = "Amoxicillin concentration (ug/mL)",
+    title = "Figure 2 (top) -- Simulated VPC by infection status",
+    caption = "Replicates Figure 2 (top) of Happ 2024. Solid line: 50th percentile; dashed/shaded: 10th-90th percentiles; dotted line: LLOQ (0.05 ug/mL)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-2-blq, fig.height = 3.8, fig.cap = "Replicates Figure 2 (bottom) of Happ 2024: simulated percentage of serum amoxicillin concentrations below LLOQ (0.05 ug/mL) by infection status."}
+ggplot(vpc_sum, aes(time, pct_blq_sim)) +
+  geom_line(colour = "#2D6A2D", linewidth = 0.9) +
+  geom_line(aes(y = pct_blq_exact), colour = "black", linetype = "dashed") +
+  facet_wrap(~treatment) +
+  scale_x_continuous(breaks = seq(0, 8, by = 2), limits = c(0, 8.2)) +
+  scale_y_continuous(limits = c(0, 100), breaks = seq(0, 100, by = 25)) +
+  labs(
+    x = "Time (h)",
+    y = "% BLQ (< 0.05 ug/mL)",
+    title = "Figure 2 (bottom) -- Percentage of samples BLQ",
+    caption = "Replicates Figure 2 (bottom) of Happ 2024. Solid green: simulated % BLQ (n = 200/arm); dashed black: exact log-normal P(sim < 0.05 ug/mL)."
+  ) +
+  theme_bw()
+```
+
+```{r vpc-key-points}
+vpc_table <- vpc_sum |>
+  filter(time %in% c(0.167, 0.5, 1, 2, 3, 6, 8)) |>
+  transmute(
+    Arm = treatment,
+    `Time (h)` = time,
+    `Typical Cc (ug/mL)` = signif(Cc_typ, 3),
+    `Sim P10 (ug/mL)` = signif(q10, 3),
+    `Sim P50 (ug/mL)` = signif(q50, 3),
+    `Sim P90 (ug/mL)` = signif(q90, 3),
+    `Exact % BLQ` = round(pct_blq_exact, 1),
+    `Sim % BLQ` = round(pct_blq_sim, 1)
+  )
+
+knitr::kable(
+  vpc_table,
+  caption = "Key time-point summary corresponding to Poster Figure 2 (LLOQ = 0.05 ug/mL)."
+)
+
+# Deterministic checks on the exact typical concentration and analytical BLQ rate:
+# In Poster Figure 2, naive 50 ug crosses LLOQ = 0.05 ug/mL right at 2 h (~50% BLQ)
+# and is nearly all BLQ by 3 h, whereas infected 150 ug remains well above LLOQ
+# through 6 h and reaches ~15-25% BLQ by 8 h.
+naive_2h <- vpc_sum |> filter(treatment == "Naive mice (50 ug)", time == 2)
+naive_3h <- vpc_sum |> filter(treatment == "Naive mice (50 ug)", time == 3)
+inf_6h   <- vpc_sum |> filter(treatment == "Infected mice (150 ug)", time == 6)
+inf_8h   <- vpc_sum |> filter(treatment == "Infected mice (150 ug)", time == 8)
+
+stopifnot(
+  nrow(naive_2h) == 1L, nrow(naive_3h) == 1L,
+  nrow(inf_6h) == 1L, nrow(inf_8h) == 1L,
+  abs(naive_2h$Cc_typ - 0.05) < 0.01,
+  naive_2h$pct_blq_exact > 40 && naive_2h$pct_blq_exact < 60,
+  naive_3h$pct_blq_exact > 95,
+  inf_6h$pct_blq_exact < 10,
+  inf_8h$pct_blq_exact > 10 && inf_8h$pct_blq_exact < 30
+)
+```
+
+## Typical-value profiles across all studied doses
+
+```{r fig-all-doses, fig.height = 4.2, fig.cap = "Typical-value serum amoxicillin concentration-time profiles across all four studied dose regimens over the 8 h sampling window."}
+sim_typ |>
+  filter(dplyr::between(time, 0.05, 8)) |>
+  ggplot(aes(time, Cc, colour = treatment)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = lloq, linetype = "dotted", linewidth = 0.7) +
+  scale_y_log10(limits = c(0.002, 20)) +
+  labs(
+    x = "Time (h)",
+    y = "Typical serum amoxicillin Cc (ug/mL)",
+    colour = "Arm",
+    caption = "Dotted line marks LLOQ = 0.05 ug/mL. Naive arms scale linearly with dose; superinfection slows initial decline and raises exposure per unit dose."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+We run non-compartmental analysis with `PKNCA` on the four typical-value
+profiles (`Naive 10 ug`, `Naive 50 ug`, `Naive 350 ug`, and
+`Superinfected 150 ug`). Because the model is linear with apparent oral
+clearance `CL/F`, exact mass balance requires `AUC0-inf = Dose / (CL/F)`, and
+exact two-compartment kinetics require the terminal half-life `t1/2,beta` to
+equal `ln(2) / beta`, where `beta` is the smaller eigenvalue of the central-
+peripheral disposition matrix.
+
+```{r pknca}
+stopifnot(
+  !anyNA(sim_typ$Cc),
+  all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc))
+)
+
+sim_nca <- sim_typ |>
+  mutate(Cc = pmax(Cc, 0)) |>
+  select(id, time, Cc, treatment) |>
+  group_by(id, treatment) |>
+  filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  ungroup()
+
+# Guarantee a time = 0 row per (id, treatment) for extravascular AUC anchoring
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    distinct(id, treatment) |>
+    mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, treatment, time, .keep_all = TRUE) |>
+  arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+
+dose_df <- ev_typ |>
+  filter(evid == 1L) |>
+  select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "ug"
+)
+
+intervals <- data.frame(
+  start      = c(0, 0),
+  end        = c(8, Inf),
+  cmax       = c(FALSE, TRUE),
+  tmax       = c(FALSE, TRUE),
+  auclast    = c(TRUE, FALSE),
+  aucinf.obs = c(FALSE, TRUE),
+  half.life  = c(FALSE, TRUE),
+  lambda.z   = c(FALSE, TRUE)
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res  <- PKNCA::pk.nca(nca_data)
+
+nca_wide <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "aucinf.obs", "half.life")) |>
+  select(treatment, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+# Exact analytical reference values for linear 2-compartment mass balance
+theo <- sim_typ |>
+  distinct(treatment, dose_ug, cl, vc, q, vp, kel, k12, k21) |>
+  mutate(
+    k_sum = kel + k12 + k21,
+    beta = (k_sum - sqrt(k_sum^2 - 4 * kel * k21)) / 2,
+    aucinf_exact = dose_ug / cl,
+    t12_beta_exact = log(2) / beta,
+    t12_k10_exact = log(2) / kel
+  )
+
+nca_check <- nca_wide |>
+  inner_join(theo, by = "treatment") |>
+  mutate(
+    aucinf_pct_diff = 100 * (aucinf.obs - aucinf_exact) / aucinf_exact,
+    t12_beta_pct_diff = 100 * (half.life - t12_beta_exact) / t12_beta_exact
+  )
+
+nca_check |>
+  transmute(
+    treatment,
+    cmax = round(cmax, 3),
+    tmax = round(tmax, 2),
+    auclast = round(auclast, 3),
+    aucinf.obs = round(aucinf.obs, 3),
+    aucinf_exact = round(aucinf_exact, 3),
+    half.life = round(half.life, 2),
+    t12_beta_exact = round(t12_beta_exact, 2),
+    t12_k10_exact = round(t12_k10_exact, 3)
+  ) |>
+  dplyr::rename(
+    "Treatment arm" = treatment,
+    "Cmax (ug/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-8 (ug*h/mL)" = auclast,
+    "AUC0-inf PKNCA (ug*h/mL)" = aucinf.obs,
+    "Dose/(CL/F) (ug*h/mL)" = aucinf_exact,
+    "Terminal t1/2 PKNCA (h)" = half.life,
+    "Exact t1/2,beta (h)" = t12_beta_exact,
+    "Central t1/2,k10 (h)" = t12_k10_exact
+  ) |>
+  knitr::kable(
+    caption = "PKNCA summary of typical-value profiles (0-8 h and 0-Inf) verified against exact two-compartment analytical identities."
+  )
+
+# Assert exact mass balance (AUC0-inf == Dose / (CL/F)) and terminal slope (t1/2,beta)
+# as well as exact dose proportionality across the naive 10 / 50 / 350 ug arms.
+stopifnot(
+  nrow(nca_check) == 4L,
+  !anyNA(nca_check$aucinf.obs),
+  !anyNA(nca_check$half.life),
+  max(abs(nca_check$aucinf_pct_diff)) < 1,
+  max(abs(nca_check$t12_beta_pct_diff)) < 1
+)
+
+# Dose-normalised AUC0-inf ratio: superinfected / naive == 35.7 / 23.8 == 1.50
+dn_auc_naive <- nca_check$aucinf.obs[nca_check$treatment == "Naive (50 ug)"] / 50
+dn_auc_inf   <- nca_check$aucinf.obs[nca_check$treatment == "Superinfected (150 ug)"] / 150
+stopifnot(abs(dn_auc_inf / dn_auc_naive - 35.7 / 23.8) < 0.01)
+```
+
+Notice the distinction between the two half-life columns:
+
+* **Central elimination half-life `t1/2,k10 = ln(2) * (Vc/F) / (CL/F)`**
+  (0.287 h naive; 0.877 h superinfected) is the metric printed on Poster
+  Figure 1 (0.290 h naive; 0.874 h superinfected) and drives the rapid initial
+  decline through the quantifiable 0-3 h concentration window (`>= 0.05 ug/mL`).
+* **Two-compartment terminal half-life `t1/2,beta = ln(2) / beta`**
+  (5.16 h naive; 5.66 h superinfected) is governed by slow return from the
+  peripheral compartment (`k21 = Q/Vp = 5.65 / 36 = 0.157 h^-1`). In naive mice
+  dosed at 50 ug, this terminal phase occurs entirely below the 0.05 ug/mL
+  LLOQ; in superinfected mice dosed at 150 ug, it produces the shallowing
+  between 6 and 8 h visible in Poster Figure 2 (right panel).
+
+# Assumptions and deviations
+
+* **Unreported inter-individual variability (`fixed(0)` erratum).** Neither the
+  PAGE 32 (2024) abstract nor the accompanying poster reports inter-individual
+  variability (`OMEGA`) estimates. Because the dataset comprises 76 serum
+  concentrations from 76 mice (one sample per mouse), between-animal
+  variability is confounded with residual unexplained variability. Rather than
+  inserting class-typical placeholders, all five structural etas (`etalka`,
+  `etalcl`, `etalvc`, `etalq`, `etalvp`) are encoded as `fixed(0)`. The
+  log-additive residual error (`expSd = 0.433`) reproduces the full simulated
+  10th-90th percentile spread and % BLQ curves of Poster Figure 2.
+* **Covariate encoding and rounding.** Poster Figure 1 tabulates separate
+  typical values for naive and superinfected mice (`CL/F`: 35.7 vs 23.8 mL/h;
+  `Vc/F`: 14.8 vs 30.1 mL), while the abstract text quotes infected `CL` as
+  66.7% and `Vc` as 204% of naive estimates. Encoding
+  `cov_dis_infect_active_cl = log(23.8 / 35.7)` (`66.67%`) and
+  `cov_dis_infect_active_vc = log(30.1 / 14.8)` (`203.38%`, consistent with 204%
+  within three-significant-figure rounding of 14.8 and 30.1) reproduces the
+  printed Figure 1 point estimates exactly.
+* **Fixed peripheral volume.** `Vp/F = 36 mL` is wrapped in `fixed(log(36))`
+  per the Poster Figure 1 footnote (*"Parameter was fixed to respective value
+  during model development"*).
+* **Log-additive residual error.** Poster Figure 1 specifies *"SD additive
+  residual error, log scale: 0.433"*, encoded as `Cc ~ lnorm(expSd)` with
+  `expSd = 0.433` on the natural-log scale.
+* **Sex and age confounding in source cohorts.** In the source study, naive
+  mice were 7-week-old females (n = 26) and superinfected mice were 8-week-old
+  males (n = 50); body weight was not reported. Following the authors' model,
+  the between-group PK difference is attributed to infection status via
+  `DIS_INFECT_ACTIVE`.
+* **Conference abstract and poster source.** This model was extracted from the
+  PAGE 32 (2024) conference abstract and poster (no DOI or full peer-reviewed
+  journal article / erratum notice associated with the abstract record).

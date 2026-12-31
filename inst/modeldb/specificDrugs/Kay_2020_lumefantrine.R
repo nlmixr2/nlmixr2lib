@@ -20,10 +20,8 @@ Kay_2020_lumefantrine <- function() {
     "reduced F). Three ART drug-drug interactions are encoded as linear-",
     "deviation effects on apparent oral clearance CL/F and on first-order",
     "absorption KA: efavirenz, lopinavir/ritonavir, and nevirapine.",
-    "Diagonal IIV is retained on CL/F, V2/F, Q/F, V3/F, and KA. The",
-    "NONMEM additive-on-log-scale residual is encoded as a proportional",
-    "residual in linear concentration space (consistent with the related",
-    "Hoglund 2015 Ugandan-adult lumefantrine model).",
+    "Diagonal IIV is retained on CL/F, V2/F, Q/F, V3/F, and KA.",
+    "The residual error is proportional, as labelled in the poster's Table 1.",
     sep = " "
   )
   reference <- paste(
@@ -97,9 +95,9 @@ Kay_2020_lumefantrine <- function() {
         "HIV+ children genotyped for the pfcrt K76 sub-population).",
         "Time-fixed per episode. EFV is a CYP3A4 inducer and enters the",
         "model as a linear-deviation multiplier on apparent oral",
-        "lumefantrine clearance (CL/F *= 1 + e_efv_cl * CONMED_EFV with",
-        "e_efv_cl = +0.982) and on the first-order absorption rate",
-        "constant (KA *= 1 + e_efv_ka * CONMED_EFV with e_efv_ka =",
+        "lumefantrine clearance (CL/F *= 1 + cov_efv_cl * CONMED_EFV with",
+        "cov_efv_cl = +0.982) and on the first-order absorption rate",
+        "constant (KA *= 1 + cov_efv_ka * CONMED_EFV with cov_efv_ka =",
         "+0.484). The CL/F coefficient corresponds to an approximate 2x",
         "increase in clearance, consistent with the 2.1- to 3.4-fold",
         "EFV-driven reduction in LF exposure reported by Parikh 2016",
@@ -121,9 +119,9 @@ Kay_2020_lumefantrine <- function() {
         "sub-population). Time-fixed per episode. LPV/r is a CYP3A4",
         "inhibitor (ritonavir-driven) and enters the model as a linear-",
         "deviation multiplier on apparent oral lumefantrine clearance",
-        "(CL/F *= 1 + e_lpv_cl * CONMED_LPV with e_lpv_cl = -0.514) and",
-        "on the first-order absorption rate constant (KA *= 1 + e_lpv_ka",
-        "* CONMED_LPV with e_lpv_ka = -0.212). The CL/F coefficient",
+        "(CL/F *= 1 + cov_lpv_cl * CONMED_LPV with cov_lpv_cl = -0.514) and",
+        "on the first-order absorption rate constant (KA *= 1 + cov_lpv_ka",
+        "* CONMED_LPV with cov_lpv_ka = -0.212). The CL/F coefficient",
         "corresponds to an approximate 2x increase in LF exposure,",
         "consistent with the 2.1-fold LPV/r-driven increase in LF",
         "exposure reported by Parikh 2016 (reference [1] of the poster).",
@@ -143,9 +141,9 @@ Kay_2020_lumefantrine <- function() {
         "HIV+ children genotyped for the pfcrt K76 sub-population).",
         "Time-fixed per episode. NVP is a CYP3A4 inducer and enters the",
         "model as a linear-deviation multiplier on apparent oral",
-        "lumefantrine clearance (CL/F *= 1 + e_nvp_cl * CONMED_NVP with",
-        "e_nvp_cl = +0.0191) and on the first-order absorption rate",
-        "constant (KA *= 1 + e_nvp_ka * CONMED_NVP with e_nvp_ka =",
+        "lumefantrine clearance (CL/F *= 1 + cov_nvp_cl * CONMED_NVP with",
+        "cov_nvp_cl = +0.0191) and on the first-order absorption rate",
+        "constant (KA *= 1 + cov_nvp_ka * CONMED_NVP with cov_nvp_ka =",
         "-0.0589). Both NVP coefficients are small and statistically",
         "non-significant (95% CIs span zero) but the indicators are",
         "retained in the final model as reported in Table 1.",
@@ -218,19 +216,19 @@ Kay_2020_lumefantrine <- function() {
     label("Relative bioavailability F; 1 at AGE_REF = 5 yr in the no-ART reference (unitless)")
     # Anchor: F = 1 by convention in the relative-bioavailability
     # parameterization. The AGE and ART effects are deviations from this
-    # anchor (see e_age_f, e_*_cl, e_*_ka entries below). Anchor is fixed
+    # anchor (see cov_age_f, cov_*_cl, cov_*_ka entries below). Anchor is fixed
     # in the standard apparent-CL/F lumefantrine convention (cf.
     # Hoglund_2015_lumefantrine.R lfdepot <- fixed(log(1))).
 
     # Covariate effects on bioavailability F. Linear-deviation form
-    # extended from binary to continuous: F = F_anchor * (1 + e_age_f *
+    # extended from binary to continuous: F = F_anchor * (1 + cov_age_f *
     # (AGE/AGE_REF - 1)) with AGE_REF = 5 yr. This continuous-deviation
     # form is the natural extension of the binary linear-deviation form
     # used by the Hoglund 2015 Ugandan-adult lumefantrine model from the
     # same Aweeka / Kampala lineage. The exact functional form is not
     # printed in the Kay 2020 poster (Table 1 lists only the coefficient
     # value); the assumption is documented in the vignette Errata.
-    e_age_f <- 0.204
+    cov_age_f <- 0.204
     label("Linear-deviation effect of (AGE/AGE_REF - 1) on relative bioavailability F (fraction)")
     # Kay 2020 Table 1: AGE_F = theta_6 = 0.204 (95% CI -0.0586, 0.467).
     # 95% CI spans zero -> effect retained in model but not significant.
@@ -239,29 +237,29 @@ Kay_2020_lumefantrine <- function() {
     # TVCL * (1 + e * IND), consistent with Hoglund 2015 (same group,
     # same drug, Ugandan adults). Table 1 reports each coefficient on
     # the same linear scale as the CL/F apparent value.
-    e_efv_cl <- 0.982
+    cov_efv_cl <- 0.982
     label("Linear-deviation effect of efavirenz on lumefantrine CL/F (fraction)")
     # Kay 2020 Table 1: EFV_CL/F = theta_7 = 0.982 (95% CI 0.163, 1.80)
 
-    e_lpv_cl <- -0.514
+    cov_lpv_cl <- -0.514
     label("Linear-deviation effect of lopinavir/ritonavir on lumefantrine CL/F (fraction)")
     # Kay 2020 Table 1: LPV/r_CL/F = theta_8 = -0.514 (95% CI -0.696, -0.332)
 
-    e_nvp_cl <- 0.0191
+    cov_nvp_cl <- 0.0191
     label("Linear-deviation effect of nevirapine on lumefantrine CL/F (fraction)")
     # Kay 2020 Table 1: NVP_CL/F = theta_9 = 0.0191 (95% CI -0.324, 0.362).
     # 95% CI spans zero -> retained but not significant.
 
     # ART covariate effects on KA: same linear-deviation form as CL/F.
-    e_efv_ka <- 0.484
+    cov_efv_ka <- 0.484
     label("Linear-deviation effect of efavirenz on lumefantrine KA (fraction)")
     # Kay 2020 Table 1: EFV_KA = theta_10 = 0.484 (95% CI 0.282, 0.685)
 
-    e_lpv_ka <- -0.212
+    cov_lpv_ka <- -0.212
     label("Linear-deviation effect of lopinavir/ritonavir on lumefantrine KA (fraction)")
     # Kay 2020 Table 1: LPV/r_KA = theta_11 = -0.212 (95% CI -0.305, -0.120)
 
-    e_nvp_ka <- -0.0589
+    cov_nvp_ka <- -0.0589
     label("Linear-deviation effect of nevirapine on lumefantrine KA (fraction)")
     # Kay 2020 Table 1: NVP_KA = theta_12 = -0.0589 (95% CI -0.207, 0.0891).
     # 95% CI spans zero -> retained but not significant.
@@ -339,9 +337,9 @@ Kay_2020_lumefantrine <- function() {
     # effects, mirroring Hoglund_2015_lumefantrine.R).
     cl <- exp(lcl + etalcl) *
             (WT / WT_REF)^allo_cl_eff *
-            (1 + e_efv_cl * CONMED_EFV) *
-            (1 + e_lpv_cl * CONMED_LPV) *
-            (1 + e_nvp_cl * CONMED_NVP)
+            (1 + cov_efv_cl * CONMED_EFV) *
+            (1 + cov_lpv_cl * CONMED_LPV) *
+            (1 + cov_nvp_cl * CONMED_NVP)
 
     vc <- exp(lvc + etalvc) * (WT / WT_REF)
 
@@ -351,16 +349,16 @@ Kay_2020_lumefantrine <- function() {
     vp <- exp(lvp + etalvp) * (WT / WT_REF)
 
     ka <- exp(lka + etalka) *
-            (1 + e_efv_ka * CONMED_EFV) *
-            (1 + e_lpv_ka * CONMED_LPV) *
-            (1 + e_nvp_ka * CONMED_NVP)
+            (1 + cov_efv_ka * CONMED_EFV) *
+            (1 + cov_lpv_ka * CONMED_LPV) *
+            (1 + cov_nvp_ka * CONMED_NVP)
 
     # Typical relative bioavailability with the AGE-on-F covariate
     # effect. Continuous-covariate linear-deviation form anchored at
     # AGE = AGE_REF (centered), bounded to remain positive. Functional
     # form not printed in the source poster; documented as an
     # assumption in the vignette Errata.
-    fdepot_typ <- exp(lfdepot) * (1 + e_age_f * (AGE / AGE_REF - 1))
+    fdepot_typ <- exp(lfdepot) * (1 + cov_age_f * (AGE / AGE_REF - 1))
 
     # Disposition micro-constants.
     kel <- cl / vc

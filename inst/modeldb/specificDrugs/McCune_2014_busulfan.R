@@ -141,7 +141,7 @@ McCune_2014_busulfan <- function() {
     label("Hill coefficient of the clearance maturation function (unitless)") # Table 2 HILLCL = 2.3 (RSE 9.7%)
 
     # Female effect on total volume, applied to V1 and V2.
-    e_sexf_vc_vp <- 1.07
+    cov_sexf_vc_vp <- 1.07
     label("Multiplicative factor on V1 and V2 in females (unitless)") # Table 2 FFEMV = 1.07 (RSE 1.2%)
 
     # Stepwise decline in clearance over the course: relative to the 0-6 h
@@ -152,9 +152,9 @@ McCune_2014_busulfan <- function() {
     label("Time after the first dose at which clearance takes its first step down (h)") # Table 2 FT1_CL row label 'Fraction of 0-6 h clearance >6 and <36 h'; a period boundary, not estimated
     ltclchange2 <- fixed(log(36))
     label("Time after the first dose at which clearance takes its second step down (h)") # Table 2 FT2_CL row label 'Fraction of 0-6 h clearance >=36 h'; a period boundary, not estimated
-    e_time_cl <- 0.932
+    cov_time_cl <- 0.932
     label("Clearance after 6 h and before 36 h as a fraction of the 0-6 h clearance (unitless)") # Table 2 FT1_CL = 0.932 (RSE 1.2%)
-    e_time2_cl <- 0.919
+    cov_time2_cl <- 0.919
     label("Clearance from 36 h onward as a fraction of the 0-6 h clearance (unitless)") # Table 2 FT2_CL = 0.919 (RSE 1.4%)
 
     # Between-subject variability. Table 2 footnote: 'Random effects are
@@ -235,7 +235,7 @@ McCune_2014_busulfan <- function() {
     fmat <- 1 / (1 + (PAGE / tm50_mat)^(-hill_mat))
 
     # Female factor on both volumes.
-    fsex_v <- e_sexf_vc_vp^SEXF
+    fsex_v <- cov_sexf_vc_vp^SEXF
 
     # Clearance period after the first dose; t must be time since the start of
     # the first infusion.
@@ -243,7 +243,7 @@ McCune_2014_busulfan <- function() {
     tclchange2 <- exp(ltclchange2)
     clStep1 <- (t >= tclchange) * (t < tclchange2)
     clStep2 <- (t >= tclchange2)
-    ftime_cl <- 1 + clStep1 * (e_time_cl - 1) + clStep2 * (e_time2_cl - 1)
+    ftime_cl <- 1 + clStep1 * (cov_time_cl - 1) + clStep2 * (cov_time2_cl - 1)
 
     # Between-occasion random effects.
     oc1 <- (OCC == 1)

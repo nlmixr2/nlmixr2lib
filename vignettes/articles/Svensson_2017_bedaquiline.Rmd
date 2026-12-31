@@ -58,9 +58,9 @@ The same information is available programmatically via
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lmbl0` MBL_0 (typical) | 2.14e3 n bacteria/inoculum | Svensson 2017 Table 2 |
-| `e_ttp_mbl0` baseline-TTP power exponent on MBL_0 | -3.69 (95% CI -4.15 to -3.30) | Svensson 2017 Table 2 |
+| `cov_ttp_mbl0` baseline-TTP power exponent on MBL_0 | -3.69 (95% CI -4.15 to -3.30) | Svensson 2017 Table 2 |
 | `lhl` typical half-life of MBL decline | 0.81 weeks (95% CI 0.71-0.93) | Svensson 2017 Table 2 |
-| `e_xdr_hl` pre-XDR/XDR effect on HL | +28.1% (95% CI 9.1-51.5) | Svensson 2017 Table 2 |
+| `cov_xdr_hl` pre-XDR/XDR effect on HL | +28.1% (95% CI 9.1-51.5) | Svensson 2017 Table 2 |
 | `lec50_bdq` bedaquiline EC50 for HL effect | 1.42 mg/L (95% CI 1.00-2.05) | Svensson 2017 Table 2 |
 | `emax_bdq` bedaquiline maximum effect on HL | 1 FIX (= -100%) | Svensson 2017 Table 2 |
 | `lambda_bc` Box-Cox shape | 0.66 (95% CI 0.34-1.05) | Svensson 2017 Table 2 |
@@ -275,13 +275,13 @@ the cohort table above. The 5th percentile CAV (~0.69 mg/L) is close to the "low
 ```{r mbl0-vs-ttp}
 mbl0_typ_p     <- 2.14e3
 ttp_ref_days   <- 6.8
-e_ttp_mbl0     <- -3.69
+cov_ttp_mbl0     <- -3.69
 
 ttp_grid <- tibble::tibble(
   TTP_MGIT_BASE = c(2.3, 4.0, 6.8, 10.0, 20.0, 42.0)
 ) |>
   dplyr::mutate(
-    mbl0       = mbl0_typ_p * (TTP_MGIT_BASE / ttp_ref_days) ^ e_ttp_mbl0,
+    mbl0       = mbl0_typ_p * (TTP_MGIT_BASE / ttp_ref_days) ^ cov_ttp_mbl0,
     rel_to_med = mbl0 / mbl0_typ_p
   )
 
@@ -294,10 +294,10 @@ knitr::kable(
 
 A subject with `TTP_MGIT_BASE = 2.3` days (cohort minimum, fast-growing inoculum)
 has a starting MBL approximately
-`r round(mbl0_typ_p * (2.3 / ttp_ref_days)^e_ttp_mbl0 / mbl0_typ_p)`x larger than the
+`r round(mbl0_typ_p * (2.3 / ttp_ref_days)^cov_ttp_mbl0 / mbl0_typ_p)`x larger than the
 typical (median-TTP) subject; conversely a subject with `TTP_MGIT_BASE = 42` days
 (cohort maximum, slow-growing inoculum) has a starting MBL approximately
-`r round(mbl0_typ_p * (42 / ttp_ref_days)^e_ttp_mbl0, 5)` n bacteria / inoculum --
+`r round(mbl0_typ_p * (42 / ttp_ref_days)^cov_ttp_mbl0, 5)` n bacteria / inoculum --
 essentially zero. This matches Svensson 2017 Discussion paragraph 3 ('the estimated
 effect predicted a four times longer median TSCC in patients with the lowest
 observed mTTP_0 compared with those with the highest').

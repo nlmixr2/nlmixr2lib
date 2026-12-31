@@ -55,14 +55,14 @@ Tran_2026_pioglitazone_inflammation_mbma <- function() {
     logitstep2 <- 3.06
     label("Increment from the logit of P(score <= 1) to the logit of P(score <= 2); beta_2 (unitless)") # Tran 2026 Table 1, Inflammation beta2 = 3.06 (RSE 2.6%)
 
-    e_dose_pio_mgd_inflammation <- 0.413
+    cov_dose_pio_mgd_inflammation <- 0.413
     label("Slope of the cumulative logit on the natural log of the daily dose; alpha; per log(mg/day) (unitless)") # Tran 2026 Table 1, Inflammation alpha = 0.413 (RSE 10%)
 
     # Table 1 OMEGA rows. IIV_beta is additive on the logit (the Methods
     # 2.2.1 equation adds eta to the linear predictor); IIV_alpha is taken as
     # exponential (see vignette).
     etalogite0 ~ 0.35 # Tran 2026 Table 1, Inflammation 'IIV_beta' = 0.35 (RSE 18.2%)
-    etae_dose_pio_mgd_inflammation ~ 0.329 # Tran 2026 Table 1, Inflammation 'IIV_alpha' = 0.329 (RSE 17.1%)
+    etacov_dose_pio_mgd_inflammation ~ 0.329 # Tran 2026 Table 1, Inflammation 'IIV_alpha' = 0.329 (RSE 17.1%)
   })
 
   model({
@@ -71,7 +71,7 @@ Tran_2026_pioglitazone_inflammation_mbma <- function() {
     if (DOSE_PIO_MGD > 0) {
       ldose <- log(DOSE_PIO_MGD)
     }
-    drug <- e_dose_pio_mgd_inflammation * exp(etae_dose_pio_mgd_inflammation) * ldose
+    drug <- cov_dose_pio_mgd_inflammation * exp(etacov_dose_pio_mgd_inflammation) * ldose
 
     # Cumulative probabilities P(score <= m), then per-grade probabilities
     # (Tran 2026 Methods 2.2.1).

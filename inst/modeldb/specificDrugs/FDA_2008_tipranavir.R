@@ -99,9 +99,9 @@ FDA_2008_tipranavir <- function() {
     label("Apparent clearance CL/F at 70 kg (L/h)") # Table 13 'CL (theta2)' = 1.25 (SE 4.7%)
     lvc <- log(13.0)
     label("Apparent volume V/F at 70 kg (L)") # Table 13 'V (theta3)' printed 1.30 (SE 10.5%); encoded x10 = 13.0 L, see vignette Assumptions
-    e_wt_cl <- 0.83
+    cov_wt_cl <- 0.83
     label("Power exponent of WT/70 on CL/F (unitless)") # Table 13 '(WTkg/70)^theta4' = 0.83 (SE 6.1%)
-    e_wt_vc <- 0.88
+    cov_wt_vc <- 0.88
     label("Power exponent of WT/70 on V/F (unitless)") # Table 13 '(WTkg/70)^theta5' = 0.88 (SE 10.4%)
 
     # Table 13 'Omega_ka' = 0 (fixed): no random effect on ka.
@@ -114,8 +114,8 @@ FDA_2008_tipranavir <- function() {
 
   model({
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     kel <- cl / vc
 
     d/dt(depot) <- -ka * depot

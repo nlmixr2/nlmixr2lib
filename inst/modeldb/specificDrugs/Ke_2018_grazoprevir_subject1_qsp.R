@@ -29,7 +29,7 @@ Ke_2018_grazoprevir_subject1_qsp <- function() {
 
   # Multistrain infected-hepatocyte (I1..I5) and plasma free-virion (V1..V5)
   # states have no strain-indexed canonical counterpart in
-  # inst/references/compartment-names.md; `target` (uninfected hepatocytes) is
+  # data-raw/registers/compartments/; `target` (uninfected hepatocytes) is
   # canonical.
   paper_specific_compartments <- c(
     "infected_s1",

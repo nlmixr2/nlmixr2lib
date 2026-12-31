@@ -146,8 +146,8 @@ Abrantes_2020_octocogAlfa_jointBleed <- function() {
     lvc <- log(30.3); label("Central volume of distribution at LBW 51.1 kg (dL)") # Abrantes 2020 Table 2 'V1, dL' = 30.3 (RSE 1.72%)
     lq <- log(1.69); label("Intercompartmental clearance (dL/h)") # Abrantes 2020 Table 2 'Q, dL/h' = 1.69 (RSE 23.0%)
     lvp <- log(6.29); label("Peripheral volume of distribution (dL)") # Abrantes 2020 Table 2 'V2, dL' = 6.29 (RSE 8.79%)
-    e_lbm_cl <- 0.646; label("Power exponent of lean body weight on CL, centred at 51.1 kg (unitless)") # Abrantes 2020 Table 2 'Effect of LBW on CL' = 0.646 (RSE 10.0%); 2019 Suppl. eq. 1 prints 0.65
-    e_lbm_vc <- 0.958; label("Power exponent of lean body weight on V1, centred at 51.1 kg (unitless)") # Abrantes 2020 Table 2 'Effect of LBW on V1' = 0.958 (RSE 3.13%); 2019 Suppl. eq. 2 prints 0.96
+    cov_lbm_cl <- 0.646; label("Power exponent of lean body weight on CL, centred at 51.1 kg (unitless)") # Abrantes 2020 Table 2 'Effect of LBW on CL' = 0.646 (RSE 10.0%); 2019 Suppl. eq. 1 prints 0.65
+    cov_lbm_vc <- 0.958; label("Power exponent of lean body weight on V1, centred at 51.1 kg (unitless)") # Abrantes 2020 Table 2 'Effect of LBW on V1' = 0.958 (RSE 3.13%); 2019 Suppl. eq. 2 prints 0.96
 
     # IIV variances (Abrantes 2019 Supplemental Text); Abrantes 2020 Table 2
     # reports %CV = 100 * sqrt(omega^2).
@@ -186,8 +186,8 @@ Abrantes_2020_octocogAlfa_jointBleed <- function() {
 
   model({
     # --- PK ---------------------------------------------------------------
-    cl <- exp(lcl + etalcl) * (LBM / 51.1)^e_lbm_cl
-    vc <- exp(lvc + etalvc) * (LBM / 51.1)^e_lbm_vc
+    cl <- exp(lcl + etalcl) * (LBM / 51.1)^cov_lbm_cl
+    vc <- exp(lvc + etalvc) * (LBM / 51.1)^cov_lbm_vc
     q <- exp(lq)
     vp <- exp(lvp)
 

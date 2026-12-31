@@ -50,9 +50,9 @@ The same information is available programmatically via
 | `lcl` (CL at 70 kg, mature, eGFR 127.3) | log(6.17) L/h | Table 3 |
 | `lvc` (V at 70 kg) | log(15.5) L | Table 3 |
 | `ld1` (infusion duration D1) | log(0.801) h | Table 3 |
-| `e_wt_cl` | 0.663 | Table 3 (WTCL) |
-| `e_wt_vc` | 0.744 | Table 3 (WTV) |
-| `e_egfr_cl` | 0.4, fixed | Table 3 (eGFRCL) |
+| `cov_wt_cl` | 0.663 | Table 3 (WTCL) |
+| `cov_wt_vc` | 0.744 | Table 3 (WTV) |
+| `cov_egfr_cl` | 0.4, fixed | Table 3 (eGFRCL) |
 | `tm50_cl` | 47.7 weeks, fixed | Supplementary Eq. 4; Eq. 1; Rhodin 2009 Table 3 |
 | `hill` | 3.4, fixed | Supplementary Eq. 4; Eq. 1; Rhodin 2009 Table 3 |
 | `etalcl` | 0.170^2 | Table 3 (omega CL, SD) |

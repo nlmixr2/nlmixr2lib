@@ -1,0 +1,435 @@
+---
+title: "Ibrutinib and dihydrodiol-ibrutinib (Le Louedec 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ibrutinib and dihydrodiol-ibrutinib (Le Louedec 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("LeLouedec_2021_ibrutinib"))$reference`
+* Description: `r rxode2::rxode(readModelDb("LeLouedec_2021_ibrutinib"))$description`
+* Article: <https://doi.org/10.3390/ph14020162> (open access; Supplementary
+  Table S2 holds the NONMEM control stream)
+* Model development: Gallais 2020, <https://doi.org/10.1007/s40262-020-00884-0>
+
+Le Louedec et al. used a joint population PK model of ibrutinib and its main
+metabolite, dihydrodiol-ibrutinib (DHD, PCI-45227), to derive limited sampling
+strategies for MAP-Bayesian estimation of ibrutinib AUC. The model was
+developed by the same group (Gallais 2020) on the same PK-E3i cohort; Le
+Louedec 2021 publishes its full NONMEM control stream with every final
+estimate (Supplementary Table S2), which is the source packaged here.
+
+# Population
+
+The model was developed on 89 adults of the PK-E3i study (NCT02824159,
+Toulouse, France) treated with oral ibrutinib for lymphoid malignancies. Le
+Louedec 2021 Table 1 describes the 85 retained for the limited-sampling
+analysis: 73 chronic lymphocytic leukaemia, 10 mantle cell lymphoma and 2
+Waldenstrom macroglobulinaemia; median age 69 years (31-84), median weight
+70 kg (40-106), 58 female and 27 male as printed, 78% previously treated.
+On the PK day 82% received 420 mg once daily (range 140-560 mg). Profiles were
+sampled at steady state about one month after initiation, before the dose and
+0.5, 1, 2, 4 and 6 h after it. A validation cohort of 27 patients (140-420 mg)
+is described in the same table.
+
+The same information is available programmatically via
+`readModelDb("LeLouedec_2021_ibrutinib")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing at Supplementary
+Table S2. All values are flagged `FIXED` there only because that control
+stream is the MAP-Bayesian run (`MAXEVAL=0`); they are the final estimates of
+the Gallais 2020 fit and are therefore not wrapped in `fixed()`.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` (KAIBRU, depot to ibrutinib central) | log(1.55664) 1/h | Table S2 THETA(3), `K12 = KA` |
+| `lka_pci` (KADHD, depot to DHD central) | log(1.20812) 1/h | Table S2 THETA(10), `K14` |
+| `ltlag` (ALAG1) | log(0.238192) h | Table S2 THETA(6) |
+| `ld1` (D1, zero-order input duration) | log(0.988671) h | Table S2 THETA(7) |
+| `lcl` (CLIBRU/F) | log(241.899) L/h | Table S2 THETA(8) |
+| `lcl_form_pci` (CLMET/F) | log(149.622) L/h | Table S2 THETA(1) |
+| `lvc` (V2/F; also DHD V4) | log(1005.03) L | Table S2 THETA(2); `V4 = V2` |
+| `lvp` (V3/F; also DHD V5) | log(1481.01) L | Table S2 THETA(5); `V5 = V3` |
+| `lq` (Q/F) | log(171.094) L/h | Table S2 THETA(4) |
+| `lcl_pci` (CLDHD/F) | log(180.972) L/h | Table S2 THETA(9) |
+| `lq_pci` (QDHD/F) | log(50.3012) L/h | Table S2 THETA(11) |
+| IIV block V3, V2, CLDHD, CLIBRU, K14, CLMET | 6 x 6 lower triangle | Table S2 `$OMEGA BLOCK(6)` |
+| IIV block ALAG1, D1 | 0.501473, 0.282336, 0.844851 | Table S2 `$OMEGA BLOCK(2)` |
+| `etaiov_lcl` (IOV CLIBRU) | 0.197216 | Table S2 `$OMEGA BLOCK(1)` + 3 x `SAME` |
+| `etaiov_lcl_pci` (IOV CLDHD) | 0.0637684 | Table S2 `$OMEGA BLOCK(1)` + 3 x `SAME` |
+| `propSd` | sqrt(0.128496) = 0.358 | Table S2 `$SIGMA` 1, `Y = F + F*EPS(1)` |
+| `propSd_pci` | sqrt(0.0639887) = 0.253 | Table S2 `$SIGMA` 2, `Y = F + F*EPS(2)` |
+| Depot, two parallel first-order exits | `-(ka + ka_pci) * depot` | Table S2 ADVAN5 `K12`, `K14`; Supplementary Figure S1 |
+| Ibrutinib disposition | 2-cmt with `K20`, `K24`, `K23`, `K32` | Table S2 `$PK`; Methods 4.3 |
+| DHD disposition | 2-cmt with `K40`, `K45`, `K54` | Table S2 `$PK`; Methods 4.3 |
+| Lag and zero-order input | `alag(depot)`, `dur(depot)` | Table S2 `ALAG1`, `D1` |
+| Concentration scaling | `central / vc * 1000` (ng/mL) | Table S2 `S2 = V2/1000`, `S4 = V4/1000` |
+| Ibrutinib AUC | `Dose / (CLMET + CLIBRU) * KA / (KA + K14)` | Methods 4.4, Eq. 1 |
+| DHD AUC | `Dose / CLDHD * (K14/(KA+K14) + KA/(KA+K14) * CLMET/(CLMET+CLIBRU))` | Methods 4.4, Eq. 2 |
+| Anti-BTK AUC | `0.03 * AUCIBRU + (1/15) * 0.09 * AUCDHD` | Methods 4.4, Eq. 3 (bound fractions 97% and 91%) |
+
+# Typical-value steady state against the closed-form AUCs
+
+The paper derives ibrutinib and DHD AUCs from the apparent parameters with
+Eqs. 1 and 2. At steady state the AUC over one dosing interval equals the
+single-dose AUC to infinity, so a typical-value simulation of 420 mg once daily
+must reproduce those formulae. Both sides use the same parameters, so the
+difference is numerical error only and a tight bound is appropriate.
+
+```{r typical}
+mod <- readModelDb("LeLouedec_2021_ibrutinib")
+mod_typ <- rxode2::zeroRe(mod)
+
+tau <- 24
+n_dose <- 14
+t_last <- (n_dose - 1) * tau
+nca_times <- c(0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 10, 12, 16, 20, 24)
+
+# Closed-form AUCs (Methods 4.4, Eqs. 1-3).
+auc_closed <- function(dose, ka, ka_pci, cl, clm, cl_pci) {
+  ibru <- dose / (clm + cl) * ka / (ka_pci + ka) * 1000
+  dhd <- dose / cl_pci *
+    (ka_pci / (ka_pci + ka) + ka / (ka_pci + ka) * clm / (clm + cl)) * 1000
+  data.frame(auc_ibru = ibru, auc_dhd = dhd,
+             auc_antibtk = 0.03 * ibru + (1 / 15) * 0.09 * dhd)
+}
+
+trap <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+# A 0.01 h grid makes the trapezoidal error negligible for the identity check.
+ev_fine <- dplyr::bind_rows(
+  data.frame(id = 1L, time = (seq_len(n_dose) - 1) * tau, evid = 1L,
+             amt = 420, rate = -2, cmt = "depot", dvid = NA_integer_, OCC = 1L),
+  data.frame(id = 1L, time = t_last + seq(0, 24, by = 0.01), evid = 0L,
+             amt = 0, rate = 0, cmt = "central", dvid = 1L, OCC = 1L)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+# `omega = NA` makes the solve ignore any omega cached from an earlier solve,
+# including the occasion-level variances.
+sim_fine <- rxode2::rxSolve(mod_typ, events = ev_fine, returnType = "data.frame",
+                            omega = NA, addlKeepsCov = FALSE,
+                            covsInterpolation = "locf",
+                            atol = 1e-10, rtol = 1e-10) |>
+  dplyr::filter(time >= t_last) |>
+  dplyr::distinct(time, .keep_all = TRUE)
+# The typical parameters are read back from the solve rather than re-typed.
+closed <- with(sim_fine[1, ],
+               auc_closed(420, ka, ka_pci, cl, cl_form_pci, cl_pci))
+num <- data.frame(
+  auc_ibru = trap(sim_fine$time, sim_fine$Cc),
+  auc_dhd = trap(sim_fine$time, sim_fine$Cc_pci)
+)
+num$auc_antibtk <- 0.03 * num$auc_ibru + (1 / 15) * 0.09 * num$auc_dhd
+
+typ_tbl <- data.frame(
+  quantity = c("Ibrutinib AUC0-24,ss (ng*h/mL)", "DHD AUC0-24,ss (ng*h/mL)",
+               "Anti-BTK AUC0-24,ss (ng*h/mL)"),
+  closed = unname(unlist(closed[1, ])),
+  simulated = unname(unlist(num[1, ]))
+) |>
+  dplyr::mutate(pct_diff = 100 * (simulated / closed - 1))
+typ_tbl |>
+  dplyr::rename(
+    "Quantity" = quantity, "Eqs. 1-3" = closed,
+    "Simulated (day 14)" = simulated, "% diff" = pct_diff
+  ) |>
+  knitr::kable(digits = c(0, 1, 1, 2),
+               caption = "Typical patient, 420 mg once daily.")
+
+stopifnot(all(abs(typ_tbl$pct_diff) < 1))
+```
+
+The typical ibrutinib AUC of about 604 ng\*h/mL at 420 mg sits just below the
+development cohort's mean actual AUC of 672 ng\*h/mL (Table 2), as expected
+for a log-normal exposure whose mean exceeds its median.
+
+# Virtual cohorts
+
+Two virtual cohorts of 200 patients mirror the dose mix on the PK day in the
+development (Table 1: 140 / 280 / 420 / 560 mg in 1 / 5 / 70 / 9 patients) and
+validation cohorts (140 / 280 / 420 mg in 6 / 7 / 14 patients). Each patient
+takes the dose once daily for 28 days. Days 1-14 are occasion 1 and days 15-28
+occasion 2, so the inter-occasion effect on both clearances is drawn twice per
+patient; the day 14 and day 28 profiles are both at steady state. The model
+has no covariates other than the occasion, so no demographic columns are
+needed.
+
+```{r cohort}
+set.seed(2021)
+n_per <- 200L
+
+make_cohort <- function(n, doses, probs, label, id_offset) {
+  pts <- data.frame(
+    id = id_offset + seq_len(n),
+    dose = sample(doses, n, replace = TRUE, prob = probs),
+    cohort = label
+  )
+  dose_times <- (seq_len(28) - 1) * tau
+  obs_times <- c(13 * tau + nca_times, 27 * tau + nca_times)
+  dosing <- tidyr::expand_grid(pts, time = dose_times) |>
+    dplyr::mutate(evid = 1L, amt = dose, rate = -2, cmt = "depot", dvid = NA_integer_)
+  obs <- tidyr::expand_grid(pts, time = obs_times) |>
+    dplyr::mutate(evid = 0L, amt = 0, rate = 0, cmt = "central", dvid = 1L)
+  dplyr::bind_rows(dosing, obs) |>
+    dplyr::mutate(OCC = ifelse(time < 14 * tau, 1L, 2L)) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events <- dplyr::bind_rows(
+  make_cohort(n_per, c(140, 280, 420, 560), c(1, 5, 70, 9), "Development",
+              id_offset = 0L),
+  make_cohort(n_per, c(140, 280, 420), c(6, 7, 14), "Validation",
+              id_offset = n_per)
+)
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+```
+
+```{r simulate}
+rxode2::rxSetSeed(2021)
+sim_all <- rxode2::rxSolve(
+  mod, events = events, keep = c("dose", "cohort"),
+  returnType = "data.frame", addlKeepsCov = FALSE, covsInterpolation = "locf"
+)
+# Each patient carries occasions 1 and 2, so the occasion effects must be
+# drawn per patient and occasion.
+nlmixr2lib:::assertDrawsPerLevel(sim_all, eta = "etaiov_lcl", by = "OCC")
+nlmixr2lib:::assertDrawsPerLevel(sim_all, eta = "etaiov_lcl_pci", by = "OCC")
+
+sim <- sim_all |>
+  dplyr::distinct(id, time, .keep_all = TRUE) |>
+  dplyr::mutate(
+    day = ifelse(time < 14 * tau, "Day 14 (occasion 1)", "Day 28 (occasion 2)"),
+    t_start = ifelse(time < 14 * tau, 13 * tau, 27 * tau),
+    tad = time - t_start
+  )
+```
+
+```{r vpc, fig.height = 5, fig.width = 7}
+sim |>
+  dplyr::filter(day == "Day 14 (occasion 1)", dose == 420) |>
+  tidyr::pivot_longer(c(Cc, Cc_pci), names_to = "analyte", values_to = "conc") |>
+  dplyr::mutate(analyte = ifelse(analyte == "Cc", "Ibrutinib", "DHD")) |>
+  dplyr::group_by(analyte, tad) |>
+  dplyr::summarise(q05 = quantile(conc, 0.05), q50 = median(conc),
+                   q95 = quantile(conc, 0.95), .groups = "drop") |>
+  ggplot(aes(tad, q50, colour = analyte, fill = analyte)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.2, colour = NA) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time after dose (h)", y = "Concentration (ng/mL)",
+       colour = NULL, fill = NULL,
+       title = "Steady state at 420 mg once daily (both virtual cohorts)",
+       caption = "Median and 90% interval of simulated profiles.")
+```
+
+# PKNCA
+
+NCA over the day 14 and day 28 dosing intervals, one block per analyte, with
+cohort and day as grouping variables.
+
+```{r pknca}
+run_nca <- function(conc_col) {
+  d <- sim |>
+    dplyr::filter(!is.na(.data[[conc_col]])) |>
+    dplyr::transmute(id, cohort, day, tad, conc = .data[[conc_col]])
+  dose_df <- sim |>
+    dplyr::distinct(id, cohort, day, dose) |>
+    dplyr::mutate(tad = 0)
+  o_conc <- PKNCA::PKNCAconc(d, conc ~ tad | cohort + day + id)
+  o_dose <- PKNCA::PKNCAdose(dose_df, dose ~ tad | cohort + day + id)
+  intervals <- data.frame(start = 0, end = 24, auclast = TRUE, cmax = TRUE,
+                          tmax = TRUE, cmin = TRUE)
+  as.data.frame(PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose,
+                                                intervals = intervals)))
+}
+nca_ibru <- run_nca("Cc")
+nca_dhd <- run_nca("Cc_pci")
+
+nca_ibru |>
+  dplyr::group_by(cohort, day, PPTESTCD) |>
+  dplyr::summarise(median = median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  dplyr::rename("Cohort" = cohort, "Occasion" = day, "AUC0-24 (ng*h/mL)" = auclast,
+                "Cmax (ng/mL)" = cmax, "Cmin (ng/mL)" = cmin, "Tmax (h)" = tmax) |>
+  knitr::kable(digits = 1, caption = "Simulated ibrutinib NCA, medians.")
+```
+
+# Comparison against published exposures
+
+Table 2 reports a mean actual ibrutinib AUC of 672 ng\*h/mL in the development
+cohort, and Supplementary Table S1 mean anti-BTK AUCs of 31.2 and
+27.2 ng\*h/mL in the development and validation cohorts. These "actual" AUCs
+are individual Bayesian estimates from full profiles, so they also carry some
+shrinkage toward the typical value. The simulated values are cohort means of
+the occasion-1 (day 14) AUCs, computed with PKNCA and combined with Eq. 3.
+
+```{r compare}
+auc_ss <- dplyr::bind_rows(
+  nca_ibru |> dplyr::mutate(analyte = "ibru"),
+  nca_dhd |> dplyr::mutate(analyte = "dhd")
+) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::select(id, cohort, day, analyte, PPORRES) |>
+  tidyr::pivot_wider(names_from = analyte, values_from = PPORRES) |>
+  dplyr::mutate(antibtk = 0.03 * ibru + (1 / 15) * 0.09 * dhd,
+                ratio = antibtk / (0.03 * ibru))
+
+occ1 <- auc_ss |> dplyr::filter(day == "Day 14 (occasion 1)")
+sim_means <- occ1 |>
+  dplyr::group_by(cohort) |>
+  dplyr::summarise(auclast = mean(ibru), aucabtk = mean(antibtk),
+                   .groups = "drop")
+ref_means <- data.frame(cohort = c("Development", "Validation"),
+                        auclast = c(672, NA), aucabtk = c(31.2, 27.2))
+
+cmp_long <- function(df, src) {
+  df |>
+    tidyr::pivot_longer(-cohort, names_to = "quantity") |>
+    dplyr::mutate(source = src)
+}
+cmp <- dplyr::bind_rows(cmp_long(ref_means, "Reference"),
+                        cmp_long(sim_means, "Simulated")) |>
+  tidyr::pivot_wider(names_from = source, values_from = value) |>
+  dplyr::filter(!is.na(Reference)) |>
+  dplyr::mutate(
+    quantity = dplyr::recode(quantity,
+      auclast = "Mean ibrutinib AUC0-24,ss (ng*h/mL)",
+      aucabtk = "Mean anti-BTK AUC0-24,ss (ng*h/mL)"),
+    pct_diff = 100 * (Simulated / Reference - 1)
+  )
+cmp |>
+  dplyr::rename("Exposure" = quantity, "Cohort" = cohort, "% diff" = pct_diff) |>
+  knitr::kable(digits = 1, caption = paste(
+    "Reference: Table 2 (ibrutinib) and Supplementary Table S1 (anti-BTK)."))
+
+# Cohort means of 200 log-normal exposures move a few percent between
+# rxode2 builds; a mis-transcribed clearance or a missed unit factor moves them
+# by tens of percent or by orders of magnitude.
+stopifnot(all(abs(cmp$pct_diff) < 30))
+```
+
+## Anti-BTK to free-ibrutinib AUC ratio (Figure 4)
+
+The paper reports a median ratio of anti-BTK AUC to free ibrutinib AUC of 1.56
+with a 22% coefficient of variation, and 16% of development patients outside
+the +/-25% band around the median (1.17-1.95).
+
+```{r figure-4, fig.height = 4, fig.width = 6}
+dev1 <- occ1 |> dplyr::filter(cohort == "Development")
+ratio_med <- median(dev1$ratio)
+ratio_cv <- 100 * sd(dev1$ratio) / mean(dev1$ratio)
+outside <- 100 * mean(dev1$ratio < 0.75 * ratio_med | dev1$ratio > 1.25 * ratio_med)
+data.frame(
+  statistic = c("Median ratio", "CV (%)", "Outside +/-25% of median (%)"),
+  published = c(1.56, 22, 16),
+  simulated = c(ratio_med, ratio_cv, outside)
+) |>
+  dplyr::rename("Statistic" = statistic, "Published" = published,
+                "Simulated" = simulated) |>
+  knitr::kable(digits = 2)
+
+ggplot(dev1, aes(ratio)) +
+  geom_histogram(bins = 30, fill = "grey60", colour = "white") +
+  geom_vline(xintercept = ratio_med * c(0.75, 1.25), linetype = "dashed") +
+  labs(x = "Anti-BTK AUC / free ibrutinib AUC", y = "Patients",
+       title = "Ratio of anti-BTK to free ibrutinib AUC",
+       caption = "Replicates Figure 4 of Le Louedec 2021 (virtual development cohort).")
+
+# The typical patient gives 1.50; the median moves only slightly with the
+# cohort draw.
+stopifnot(abs(ratio_med / 1.56 - 1) < 0.15)
+```
+
+The median and the share of patients outside the band agree with the paper.
+The simulated spread of the ratio is somewhat wider than the published 22% CV,
+as expected when comparing simulated individual parameters with Bayesian
+estimates, which shrink toward the typical value.
+
+## Trough concentration against AUC (Figure 1)
+
+Figure 1 regresses actual ibrutinib AUC on the steady-state trough: AUC =
+391 + 64.5 x Cmin,ss with r^2 = 0.25 (n = 85). The weak relationship follows
+from the short half-life and the large variability of the absorption and
+clearance terms.
+
+```{r figure-1, fig.height = 4, fig.width = 6}
+cmin1 <- nca_ibru |>
+  dplyr::filter(PPTESTCD == "cmin", day == "Day 14 (occasion 1)",
+                cohort == "Development") |>
+  dplyr::select(id, cmin = PPORRES)
+fig1 <- dev1 |> dplyr::inner_join(cmin1, by = "id")
+fit <- lm(ibru ~ cmin, data = fig1)
+data.frame(
+  statistic = c("Intercept (ng*h/mL)", "Slope (h)", "r^2"),
+  published = c(391, 64.5, 0.25),
+  simulated = c(coef(fit)[[1]], coef(fit)[[2]], summary(fit)$r.squared)
+) |>
+  dplyr::rename("Statistic" = statistic, "Published" = published,
+                "Simulated" = simulated) |>
+  knitr::kable(digits = 2)
+
+ggplot(fig1, aes(cmin, ibru)) +
+  geom_point(alpha = 0.5) +
+  geom_abline(intercept = 391, slope = 64.5, linetype = "dashed") +
+  geom_smooth(method = "lm", formula = y ~ x, se = FALSE) +
+  labs(x = "Trough ibrutinib concentration (ng/mL)",
+       y = "Ibrutinib AUC0-24,ss (ng*h/mL)",
+       title = "AUC against steady-state trough",
+       caption = paste("Replicates Figure 1 of Le Louedec 2021. Dashed: published",
+                       "regression; solid: regression on the virtual cohort."))
+```
+
+The simulated regression is shown for comparison only. The published one is
+fitted to Bayesian AUC estimates of 85 patients and is dominated by a few
+high-trough patients; it is not used as a pass/fail check.
+
+# Assumptions and deviations
+
+* **Source of the values.** All parameters come from the NONMEM control stream
+  in Supplementary Table S2. They are flagged `FIXED` there because that run
+  is a MAP-Bayesian estimation with fixed population values; they were
+  estimated in the original Gallais 2020 fit, so they are not wrapped in
+  `fixed()` here. The typical values and variances agree with the %CV values
+  quoted in the Discussion (64%, 64% and 50% for KADHD, CLMET and CLDHD).
+* **Inter-occasion variability.** The control stream builds indicators for
+  months 1, 2, 3 and 6 of treatment from a `MONTH` data column and adds one
+  occasion eta per indicator (variances `SAME`). The packaged model uses
+  nlmixr2's nested random effect `| OCC` with one occasion level per sampling
+  visit. In the source, a record whose `MONTH` is none of 1, 2, 3, 6 carries no
+  occasion effect; with `| OCC` every occasion level draws one.
+* **DHD mass units.** The DHD compartments are scaled with the ibrutinib
+  volumes (`S4 = V4/1000`, `V4 = V2`) and no molecular-weight factor, so DHD
+  amounts are in mg of ibrutinib dosed and DHD concentrations come out in
+  ng/mL as fitted.
+* **Residual error.** `$ERROR` sets `W = F` (or 1 when `F = 0`) and
+  `Y = F + W*EPS`, i.e. proportional error; the `F = 0` guard only avoids a
+  zero weight and is not reproduced.
+* **Dose records.** `D1` is a modelled duration, so dose records use
+  `rate = -2`. The occasion is the only covariate and does not act on the lag,
+  the duration or the bioavailability, so the lagged-dose covariate pairing
+  issue does not arise; `addlKeepsCov = FALSE` and `covsInterpolation =
+  "locf"` are passed explicitly.
+* **Not reproduced.** Figures 2 and 3 and Table 2 evaluate limited sampling
+  strategies by MAP-Bayesian re-estimation on the observed patients' data,
+  which are not public. The model can be used for the same purpose with
+  `nlmixr2` posthoc estimation, but that is not repeated here.
+* **Virtual cohort.** The dose mix follows Table 1; the model has no
+  demographic covariates. The development cohort table lists 58 female and
+  27 male patients; the percentages printed beside them (68% and 31%) are
+  reproduced as is in the `population` metadata.
+* **Errata.** No correction notice is linked to Le Louedec 2021 in its
+  PubMed Central record (checked 2026-12-26).

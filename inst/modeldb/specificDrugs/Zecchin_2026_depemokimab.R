@@ -99,13 +99,13 @@ Zecchin_2026_depemokimab <- function() {
     lic50 <- -2.34; label("Depemokimab concentration at half-maximal inhibition IC50 (ug/mL)") # Table 2 'IC50 (ug/mL)' theta -2.34 (SE 0.0789) -> 0.0960 ug/mL; estimated on depemokimab Phase I data
     limax <- fixed(-1.77); label("Residual fraction of BEC production at maximal inhibition Imax, BEOS = 0.26 GI/L (fraction)") # Table 2 'I max' theta -1.77 (SE 0.0265) -> 0.170; grey row (fixed)
     lhill <- fixed(log(1.61)); label("Hill coefficient of the inhibition GAMA (unitless)") # Table 2 'GAMA' theta 1.61 (SE 0.0559), untransformed; grey row and Supplementary Methods ('fixed to the value estimated for mepolizumab')
-    e_eos_imax <- fixed(-0.380); label("Exponent of BEOS/0.26 on Imax, BEOS2 (unitless)") # Table 2 'BEOS2 on I max' -0.380 (SE 0.0339); grey row (fixed)
-    e_eos_rbase <- fixed(0.563); label("Exponent of BEOS/0.26 on KRO, BEOS1 (unitless)") # Table 2 'BEOS1 on KRO' 0.563 (SE 0.0226); grey row (fixed)
-    e_dis_severe_asthma_rbase <- fixed(0.438); label("Log-scale additive effect of severe asthma on KRO (unitless)") # Table 2 'SA KRO' 0.438 (SE 0.0546); grey row (fixed)
-    e_dis_chronic_rhinosinusitis_nasal_polyps_rbase <- fixed(0.132); label("Log-scale additive effect of CRSwNP on KRO (unitless)") # Table 2 'CRSwNP KRO' 0.132 (SE 0); grey row (fixed)
-    e_dis_eosinophilic_granulomatosis_polyangiitis_rbase <- fixed(0.208); label("Log-scale additive effect of EGPA on KRO (unitless)") # Table 2 'EGPA KRO' 0.208 (SE 0); grey row (fixed)
-    e_dis_hypereosinophilic_syndrome_rbase <- fixed(1.27); label("Log-scale additive effect of HES on KRO (unitless)") # Table 2 'HES KRO' 1.27 (SE 0.103); grey row (fixed)
-    e_study_200622_rbase <- fixed(0.5); label("Multiplier on KRO for mepolizumab Study 200622 participants (unitless)") # Table 2 'Mepolizumab (Study 200622) HES KRO' 0.5 (SE 0); grey row (fixed)
+    cov_eos_imax <- fixed(-0.380); label("Exponent of BEOS/0.26 on Imax, BEOS2 (unitless)") # Table 2 'BEOS2 on I max' -0.380 (SE 0.0339); grey row (fixed)
+    cov_eos_rbase <- fixed(0.563); label("Exponent of BEOS/0.26 on KRO, BEOS1 (unitless)") # Table 2 'BEOS1 on KRO' 0.563 (SE 0.0226); grey row (fixed)
+    cov_dis_severe_asthma_rbase <- fixed(0.438); label("Log-scale additive effect of severe asthma on KRO (unitless)") # Table 2 'SA KRO' 0.438 (SE 0.0546); grey row (fixed)
+    cov_dis_chronic_rhinosinusitis_nasal_polyps_rbase <- fixed(0.132); label("Log-scale additive effect of CRSwNP on KRO (unitless)") # Table 2 'CRSwNP KRO' 0.132 (SE 0); grey row (fixed)
+    cov_dis_eosinophilic_granulomatosis_polyangiitis_rbase <- fixed(0.208); label("Log-scale additive effect of EGPA on KRO (unitless)") # Table 2 'EGPA KRO' 0.208 (SE 0); grey row (fixed)
+    cov_dis_hypereosinophilic_syndrome_rbase <- fixed(1.27); label("Log-scale additive effect of HES on KRO (unitless)") # Table 2 'HES KRO' 1.27 (SE 0.103); grey row (fixed)
+    cov_study_200622_rbase <- fixed(0.5); label("Multiplier on KRO for mepolizumab Study 200622 participants (unitless)") # Table 2 'Mepolizumab (Study 200622) HES KRO' 0.5 (SE 0); grey row (fixed)
 
     # Exponential between-patient variability (Table 2 footnote c: %CV = sqrt(exp(OMEGA) - 1)).
     etalrbase ~ 0.0853 # Table 2 'BPV KRO' OMEGA2 0.0853 (SE 0.0161), 29.8% CV
@@ -124,16 +124,16 @@ Zecchin_2026_depemokimab <- function() {
 
     # PD (Zecchin 2026 Table 2 'PD parameter estimation')
     leos_rel <- log(EOS / 260)
-    study_mult <- 1 + (e_study_200622_rbase - 1) * STUDY_200622
-    rbase <- exp(lrbase + e_eos_rbase * leos_rel +
-      e_dis_severe_asthma_rbase * DIS_SEVERE_ASTHMA +
-      e_dis_hypereosinophilic_syndrome_rbase * DIS_HYPEREOSINOPHILIC_SYNDROME +
-      e_dis_eosinophilic_granulomatosis_polyangiitis_rbase * DIS_EOSINOPHILIC_GRANULOMATOSIS_POLYANGIITIS +
-      e_dis_chronic_rhinosinusitis_nasal_polyps_rbase * DIS_CHRONIC_RHINOSINUSITIS_NASAL_POLYPS +
+    study_mult <- 1 + (cov_study_200622_rbase - 1) * STUDY_200622
+    rbase <- exp(lrbase + cov_eos_rbase * leos_rel +
+      cov_dis_severe_asthma_rbase * DIS_SEVERE_ASTHMA +
+      cov_dis_hypereosinophilic_syndrome_rbase * DIS_HYPEREOSINOPHILIC_SYNDROME +
+      cov_dis_eosinophilic_granulomatosis_polyangiitis_rbase * DIS_EOSINOPHILIC_GRANULOMATOSIS_POLYANGIITIS +
+      cov_dis_chronic_rhinosinusitis_nasal_polyps_rbase * DIS_CHRONIC_RHINOSINUSITIS_NASAL_POLYPS +
       etalrbase) * study_mult
     kout <- exp(lkout)
     ic50 <- exp(lic50)
-    imax <- exp(limax + e_eos_imax * leos_rel + etalimax)
+    imax <- exp(limax + cov_eos_imax * leos_rel + etalimax)
     hill <- exp(lhill)
 
     d/dt(depot) <- -ka * depot

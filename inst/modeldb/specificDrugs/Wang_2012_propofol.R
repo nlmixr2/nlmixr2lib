@@ -91,7 +91,7 @@ Wang_2012_propofol <- function() {
     # both use a linear (BW/70) scaling -- exponent fixed at 1 -- so they
     # do not carry a separate estimated exponent parameter here; their
     # scaling is encoded directly in model().
-    e_wt_vp <- 0.55;            label("Allometric exponent of WT/70 on V2 (unitless)")          # Wang 2012 Table IV Final model: m = 0.55 (CV% 17.5)
+    cov_wt_vp <- 0.55;            label("Allometric exponent of WT/70 on V2 (unitless)")          # Wang 2012 Table IV Final model: m = 0.55 (CV% 17.5)
 
     # Inter-individual variability (log-normal eta on log-scale parameters).
     # Wang 2012 Table IV Final model reports IIV directly as the variance
@@ -109,10 +109,9 @@ Wang_2012_propofol <- function() {
     # log-transformed concentrations (Methods, Statistical Model Eq.
     # following Eq. for log-normal IIV): log(C_ij) = log(C_pred,ij) +
     # eps_ij with eps ~ N(0, sigma^2). The text explicitly notes that
-    # this 'corresponds to proportional error on untransformed data',
-    # so the equivalent linear-scale proportional SD is sqrt(sigma^2) =
-    # sqrt(0.06) = 0.2449.
-    propSd  <- sqrt(0.06);  label("Proportional residual error on linear concentration (fraction)")  # Wang 2012 Table IV Final model: sigma^2 = 0.06 (CV% 10.3); propSd = sqrt(0.06) = 0.2449
+    # this 'corresponds to proportional error on untransformed data'. The SD
+    # on the log scale is sqrt(sigma^2).
+    expSd  <- sqrt(0.06);  label("Residual SD on the log scale (unitless)")  # Wang 2012 Table IV Final model: sigma^2 = 0.06 (CV% 10.3); expSd = sqrt(0.06) = 0.2449
   })
 
   model({
@@ -136,7 +135,7 @@ Wang_2012_propofol <- function() {
     cl  <- exp(lcl  + etalcl)  * (WT / 70)^k_cl
     vc  <- exp(lvc  + etalvc)  * v1_scale
     q   <- exp(lq)
-    vp  <- exp(lvp  + etalvp)  * (WT / 70)^e_wt_vp
+    vp  <- exp(lvp  + etalvp)  * (WT / 70)^cov_wt_vp
     q2  <- exp(lq2  + etalq2)  * (WT / 70)
     vp2 <- exp(lvp2 + etalvp2) * (WT / 70)
 
@@ -153,6 +152,6 @@ Wang_2012_propofol <- function() {
     # Propofol plasma / whole-blood concentration in the central
     # compartment. Dose units mg, vc units L -> Cc units mg/L (= ug/mL).
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

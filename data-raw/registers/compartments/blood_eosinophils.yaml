@@ -3,7 +3,7 @@ names:
 role: Absolute blood eosinophil count (BEC), in 10^9 cells/L (GI/L) or cells/uL as
   the source reports it, used as a turnover ODE state and/or a PD output of anti-IL-5
   / anti-IL-5R exposure-response models. The output-name sibling of the `EOS` covariate
-  column in `covariate-columns.md` (which carries the *baseline* count as a covariate).
+  column in `data-raw/registers/covariates/` (which carries the *baseline* count as a covariate).
   A change-from-baseline or percent-reduction endpoint is a different quantity and
   needs its own name. Spelled out rather than the clinical abbreviation `bec` / `eos`,
   following the 2026-10-08 maintainer ruling on new PD output names.

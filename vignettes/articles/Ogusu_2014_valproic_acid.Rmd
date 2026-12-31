@@ -84,14 +84,14 @@ here for review.
 | `d/dt(depot)`, `d/dt(central)`, `alag(depot)` | n/a | Methods, "Population PK and PK-PD Modeling": NONMEM `ADVAN2 TRANS2`, "a one-compartment model with first-order absorption and elimination" |
 | `lka` | 0.109 1/h | Equation 5; Table 2 "Ka (h-1)" |
 | `lvc` | 21.4 L | Equation 6; Table 2 "Vd/F (L)" |
-| `e_dose_vc` | 1.52 | Equation 6; Table 2 "Dose on Vd/F" |
+| `cov_dose_vc` | 1.52 | Equation 6; Table 2 "Dose on Vd/F" |
 | `lcl` | 0.559 L/h | Equation 7; Table 2 "CL/F (L/h)" |
-| `e_dose_cl` | 0.596 | Equation 7; Table 2 "Dose on CL/F" |
-| `e_sexf_cl` | 0.917 | Equation 7; Table 2 "Gender on CL/F" |
-| `e_cbz_cl` | 1.19 | Equation 7; Table 2 "CBZ on CL/F" |
-| `e_pb_cl` | 1.12 | Equation 7; Table 2 "PB on CL/F" |
-| `e_pht_cl` | 1.43 | Equation 7; Table 2 "PHT on CL/F" |
-| `e_clb_cl` | 0.906 | Equation 7; Table 2 "CLB on CL/F" |
+| `cov_dose_cl` | 0.596 | Equation 7; Table 2 "Dose on CL/F" |
+| `cov_sexf_cl` | 0.917 | Equation 7; Table 2 "Gender on CL/F" |
+| `cov_cbz_cl` | 1.19 | Equation 7; Table 2 "CBZ on CL/F" |
+| `cov_pb_cl` | 1.12 | Equation 7; Table 2 "PB on CL/F" |
+| `cov_pht_cl` | 1.43 | Equation 7; Table 2 "PHT on CL/F" |
+| `cov_clb_cl` | 0.906 | Equation 7; Table 2 "CLB on CL/F" |
 | `ltlag` | 3.00 h, fixed | Equation 8; Table 2 "ALAG (h) -- 3.00 (Fixed)" |
 | `etaltlag` | 4.48e-9 | Table 2 "omega^2 on ALAG", NONMEM column |
 | `etalka` | 7.77e-7 | Table 2 "omega^2 on Ka", NONMEM column |
@@ -100,9 +100,9 @@ here for review.
 | `propSd` | 0.248 | Table 2 "sigma^2 (proportional error)" = 0.0617; SD = sqrt(0.0617) |
 | `logit_ggt_elevation` (form) | n/a | Equations 1, 2 and 9; covariates enter additively per equation 4 |
 | `logit_ref` | -6.63 | Equation 9; Table 3 "Base" |
-| `e_intelldis_logit` | 3.62 | Equation 9; Table 3 "Intellectual disability on BASE" |
-| `e_sod2_vv_logit` | 1.96 | Equation 9; Table 3 "SOD2 genotype on BASE" |
-| `e_dose_slope` | 1.55 | Equation 9; Table 3 "Dose on SLOPE" |
+| `cov_intelldis_logit` | 3.62 | Equation 9; Table 3 "Intellectual disability on BASE" |
+| `cov_sod2_vv_logit` | 1.96 | Equation 9; Table 3 "SOD2 genotype on BASE" |
+| `cov_dose_slope` | 1.55 | Equation 9; Table 3 "Dose on SLOPE" |
 | `etalogit_ref` | 12.3 | Table 3 "omega^2 on logit (Pr)", NONMEM column |
 | `auc_ss` (form) | n/a | Equation 9 text: "AUC is the individual AUC value of VPA that was simulated based on the population PK analysis"; at steady state this is the daily dose divided by CL/F |
 
@@ -165,7 +165,7 @@ ggplot(sim_typ, aes(time / 24, Cc)) +
 
 Table 1 reports an observed mean VPA concentration of 68.15 +/- 26.54 ug/mL at
 a mean daily dose of 934.3 mg/day. The model's typical-value average steady-state
-concentration at that dose is a structural check on `lcl` and `e_dose_cl`
+concentration at that dose is a structural check on `lcl` and `cov_dose_cl`
 together: a mis-transcribed clearance coefficient, a dropped dose exponent or a
 unit error moves it by tens of percent.
 
@@ -804,7 +804,7 @@ therapeutic-drug-monitoring data. Encoded as `propSd = 0.248`.
   does.** Carbamazepine, phenobarbital and phenytoin were each individually
   significant on the PD logit but were removed from the final PK-PD model
   because intellectual disability was strongly associated with the number of
-  co-administered enzyme-inducing drugs (P < 0.0001). The `e_intelldis_logit`
+  co-administered enzyme-inducing drugs (P < 0.0001). The `cov_intelldis_logit`
   coefficient should therefore be read as partly a proxy for that polytherapy.
   Both facts are recorded in the `DIS_INTELLDIS_MODSEV` register entry.
 * **`addSd_prob_ggt_elevation` is not a published value.** The PD endpoint is

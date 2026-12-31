@@ -65,7 +65,7 @@ Yellepeddi_2025_sotalol <- function() {
       reference_category = NULL,
       notes = paste(
         "Time-fixed per subject (a single admission weight was recorded).",
-        "Enters the central volume as the power term (WT / 104)^e_wt_vc.",
+        "Enters the central volume as the power term (WT / 104)^cov_wt_vc.",
         "The reference 104 kg is the cohort median body weight",
         "(Yellepeddi 2025 Table 1: mean 107 +/- 29.9 kg, median 104 kg,",
         "range 68.7-185 kg) and is written literally into the source",
@@ -101,7 +101,7 @@ Yellepeddi_2025_sotalol <- function() {
         "'Adding BSA-normalized CrCl on CL did not show any influence on",
         "the model' (Results 3.2), so the BSA-normalized column is listed",
         "in covariatesDataExcluded and must not be substituted here.",
-        "Enters clearance as the power term (CRCL / 92.4)^e_crcl_cl. The",
+        "Enters clearance as the power term (CRCL / 92.4)^cov_crcl_cl. The",
         "reference 92.4 mL/min is the cohort median (Table 1: mean",
         "116 +/- 57.4, median 92.4, range 64.3-306 mL/min) and is written",
         "literally into the source control stream as",
@@ -372,7 +372,7 @@ Yellepeddi_2025_sotalol <- function() {
     # be evaluated further in future studies' (Discussion). It is kept as
     # published because it is load-bearing for the oral-dose predictions.
 
-    e_crcl_cl <- 0.65
+    cov_crcl_cl <- 0.65
     label("Power exponent of creatinine clearance on CL, referenced to 92.4 mL/min (unitless)")
     # Yellepeddi 2025 Datafile S1 $THETA (0, 0.65) ; CRCL on CL, entering
     # as CRCLCOV = (CRCL/92.4)**THETA(8). Table 2 prints 0.7 (%RSE 31.8)
@@ -381,7 +381,7 @@ Yellepeddi_2025_sotalol <- function() {
     # one-decimal rendering of 0.65. Retained in the covariate model with
     # delta OFV 9.7 alone (Table S2 model 9) and p < 0.001.
 
-    e_wt_vc <- 1.2
+    cov_wt_vc <- 1.2
     label("Power exponent of body weight on Vc, referenced to 104 kg (unitless)")
     # Yellepeddi 2025 Datafile S1 $THETA (0, 1.2) ; WT on V, entering as
     # WTCOVVOL = (WTKG/104)**THETA(7), and Table 3 'Power coefficient WT
@@ -443,7 +443,7 @@ Yellepeddi_2025_sotalol <- function() {
     # (440 ms).' Consistent with the observed baseline QTc median of
     # 435 ms (Results 3.1).
 
-    e_sotalol_qtc <- 0.015
+    cov_sotalol_qtc <- 0.015
     label("Slope of the linear concentration-QTc regression (ms/(ng/mL))")
     # Yellepeddi 2025 Results 3.3, same sentence as e0_qtc. Equivalent to
     # 15 ms per ug/mL; for comparison the healthy-volunteer
@@ -456,7 +456,7 @@ Yellepeddi_2025_sotalol <- function() {
     # sotalol plasma levels, model the R^2 = 0.29, p = 1.1e-07 with slope
     # (0.019) and intercept (11 ms).'
 
-    e_sotalol_dqtc <- 0.019
+    cov_sotalol_dqtc <- 0.019
     label("Slope of the linear concentration-versus-change-from-baseline-QTc regression (ms/(ng/mL))")
     # Yellepeddi 2025 Results 3.3, same sentence as e0_dqtc. Equivalent
     # to 19 ms per ug/mL.
@@ -467,7 +467,7 @@ Yellepeddi_2025_sotalol <- function() {
     # plasma levels, model has R^2 = 0.27, p = 1.6e-08 with slope
     # (0.0045) and intercept (1.7%; Figure 4).'
 
-    e_sotalol_pctqtc <- 0.0045
+    cov_sotalol_pctqtc <- 0.0045
     label("Slope of the linear concentration-versus-percent-change-from-baseline-QTc regression (%/(ng/mL))")
     # Yellepeddi 2025 Results 3.3, same sentence as e0_pctqtc. Internally
     # consistent with the absolute change model: 0.019 ms per ng/mL over
@@ -483,8 +483,8 @@ Yellepeddi_2025_sotalol <- function() {
     #    Q, Vp and Foral carry no covariate.
     # ==================================================================
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (CRCL / 92.4)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (WT / 104)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (CRCL / 92.4)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 104)^cov_wt_vc
     q  <- exp(lq)
     vp <- exp(lvp)
 
@@ -526,9 +526,9 @@ Yellepeddi_2025_sotalol <- function() {
     #    the baseline. Each comes from its own regression, so the three
     #    are not algebraically consistent with one another.
     # ==================================================================
-    QTc    <- e0_qtc    + e_sotalol_qtc    * Cc
-    dQTc   <- e0_dqtc   + e_sotalol_dqtc   * Cc
-    pctQTc <- e0_pctqtc + e_sotalol_pctqtc * Cc
+    QTc    <- e0_qtc    + cov_sotalol_qtc    * Cc
+    dQTc   <- e0_dqtc   + cov_sotalol_dqtc   * Cc
+    pctQTc <- e0_pctqtc + cov_sotalol_pctqtc * Cc
 
     Cc ~ prop(propSd)
   })

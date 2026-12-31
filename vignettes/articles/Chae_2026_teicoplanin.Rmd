@@ -78,8 +78,8 @@ the column the paper's own Discussion quotes ("V1 was estimated at 4.71 L",
 | `lvc` (theta2) | `log(4.71)` L | Table 4, theta2 median (mean 4.71 +/- 0.114, RSE 5.8%) |
 | `lvp` (theta3) | `log(46.4)` L | Table 4, theta3 median (mean 46.3 +/- 0.058, RSE 2.97%) |
 | `lq` (theta4) | `log(5.50)` L/h | Table 4, theta4 median (mean 5.50 +/- 0.051, RSE 2.59%) |
-| `e_crcl_cl` (theta5) | `0.574` | Table 4, theta5 median (mean 0.582 +/- 0.05, RSE 2.55%) |
-| `e_alb_cl` (theta6) | `-0.793` | Table 4, theta6 median (mean -0.795 +/- 0.027, RSE 1.39%) |
+| `cov_crcl_cl` (theta5) | `0.574` | Table 4, theta5 median (mean 0.582 +/- 0.05, RSE 2.55%) |
+| `cov_alb_cl` (theta6) | `-0.793` | Table 4, theta6 median (mean -0.795 +/- 0.027, RSE 1.39%) |
 | `etalcl` | `0.118` | Table 4, omega_CL median; variance (RSE 2.09%) |
 | `etalvp` | `0.458` | Table 4, omega_V2 median; variance (RSE 6.81%) |
 | `addSd` | `sqrt(0.672) = 0.8198` mg/L | Table 4, sigma_add median read as a variance (RSE 8.88%) |

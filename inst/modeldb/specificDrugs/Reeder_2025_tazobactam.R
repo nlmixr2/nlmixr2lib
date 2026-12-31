@@ -194,7 +194,7 @@ Reeder_2025_tazobactam <- function() {
     # Covariate exponent. Table 2 prints it with no RSE and no bootstrap
     # interval (dashes in both columns), as a round theory value, so it is
     # encoded as held constant rather than estimated.
-    e_crcl_cl_renal <- fixed(1.00); label("Power exponent of CLcr,LBW / 51 on renal clearance (unitless)") # Table 2 row 'CLR * (CLCR,LBW/51 mL/min)^theta' = 1.00
+    cov_crcl_cl_renal <- fixed(1.00); label("Power exponent of CLcr,LBW / 51 on renal clearance (unitless)") # Table 2 row 'CLR * (CLCR,LBW/51 mL/min)^theta' = 1.00
 
     # Interindividual variability, exponential model (Methods 'IIV of CL and
     # V were estimated using an exponential model'), so the tabulated CV%
@@ -213,7 +213,7 @@ Reeder_2025_tazobactam <- function() {
 
   model({
     # 1. Clearance arms (Table 2 and footnote b).
-    cl_renal <- exp(lcl_renal) * (CRCL / 51)^e_crcl_cl_renal
+    cl_renal <- exp(lcl_renal) * (CRCL / 51)^cov_crcl_cl_renal
     cl_nonrenal <- exp(lcl_nonrenal)
     cl_crrt <- exp(lcl_crrt)
 

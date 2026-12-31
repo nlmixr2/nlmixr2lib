@@ -20,6 +20,7 @@ scale: '`ini()` carries the coefficient on the scale the source paper estimated 
 example_models:
 - Kata_2025_ganciclovir_maturation.R
 - Wu_2024_gfr_maturation.R
+- FDA_2014_levetiracetam.R
 notes: Codified 2026-05-28 per the naming audit. Distinct from `gamma` for Friberg
   myelosuppression feedback / TGI power-law growth exponents, which retain `gamma`
   as a mechanistic-role designator. The maturation example models were added 2026-09-11

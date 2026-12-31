@@ -717,7 +717,7 @@ stopifnot(frac_over < 20)
 
 - **New canonical parameter names ratified alongside this extraction.**
   `lk_central_csf` / `lk_csf_central` (with the bare `k_central_csf` /
-  `k_csf_central`) are registered in `inst/references/parameter-names.md` as
+  `k_csf_central`) are registered in `data-raw/registers/parameters/` as
   members of the existing `k_<from>_<to>` directional-transfer family, which
   already carries `k_central_elf` / `k_elf_central` and `k_central_milk` /
   `k_milk_central`. The paper's own `K23` / `K32` subscripts index its own

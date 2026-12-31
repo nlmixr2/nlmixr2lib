@@ -269,14 +269,14 @@ Chandorkar_2015_tazobactam <- function() {
     # is what Table 3B prints as "x1.47". The categorical ini() coefficient
     # is therefore the log of the printed factor.
     # =====================================================================
-    e_crcl_cl <- 0.67; label("Power exponent of baseline CrCL on tazobactam CL, CRCL/115 (unitless)")
+    cov_crcl_cl <- 0.67; label("Power exponent of baseline CrCL on tazobactam CL, CRCL/115 (unitless)")
     # Table 3B: 18.0*(CrCL/115)^0.67, RSE 11.1% on the exponent. Cross-checked
     # against the Figure 1B tornado panel, whose six printed relative-CL
     # values (19.1 -> 0.29, 15 -> 0.25, 30 -> 0.40, 50 -> 0.57, 90 -> 0.84,
     # 308.5 -> 1.93) are reproduced by (CrCL/115)^0.67 to within the panel's
     # two-decimal rounding.
 
-    e_ciai_vc <- log(1.47); label("Effect of cIAI on tazobactam Vc; log multiplicative factor (unitless)")   # Table 3B: Vc, With cIAI = x1.47 (RSE 21.9%)
+    cov_ciai_vc <- log(1.47); label("Effect of cIAI on tazobactam Vc; log multiplicative factor (unitless)")   # Table 3B: Vc, With cIAI = x1.47 (RSE 21.9%)
 
     # =====================================================================
     # BETWEEN-SUBJECT VARIABILITY -- Table 3B, "BSV % (RSE %)" column.
@@ -313,8 +313,8 @@ Chandorkar_2015_tazobactam <- function() {
     # 14.2 L with a multiplicative factor of 1.47 for patients with cIAI."
     # Clearance carries no infection term and volume carries no renal term.
     # ------------------------------------------------------------------
-    cl <- exp(lcl + etalcl) * (CRCL / 115)^e_crcl_cl
-    vc <- exp(lvc + etalvc + e_ciai_vc * DIS_CIAI)
+    cl <- exp(lcl + etalcl) * (CRCL / 115)^cov_crcl_cl
+    vc <- exp(lvc + etalvc + cov_ciai_vc * DIS_CIAI)
 
     q  <- exp(lq)
     vp <- exp(lvp)

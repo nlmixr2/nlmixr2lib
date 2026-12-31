@@ -65,14 +65,14 @@ Archary_2018_lopinavir <- function() {
     # Allometric exponents fixed per Archary 2018 Methods page 4 ("Allometric exponents
     # were fixed to 0.75 for CL/F and 1 for Vd/F, when testing use of weight or fat-free
     # mass (FFM) to account for size").
-    e_ffm_cl <- fixed(0.75); label("Allometric exponent on CL with FFM (unitless)")  # Methods page 4
-    e_ffm_vc <- fixed(1.00); label("Allometric exponent on Vd with FFM (unitless)")  # Methods page 4
+    cov_ffm_cl <- fixed(0.75); label("Allometric exponent on CL with FFM (unitless)")  # Methods page 4
+    cov_ffm_vc <- fixed(1.00); label("Allometric exponent on Vd with FFM (unitless)")  # Methods page 4
 
     # Cholesterol linear effect on apparent CL/F (paper Table 2 footnote equation):
     #   CL = 3.1 * (FFM/5.6)^0.75 * (1 + 0.207 * (CHOL - 3))
     # Paper text describes this as "20.7% increase in F per 1 mmol/L above 3 mmol/L"
     # (Results page 6); see vignette Assumptions and deviations for direction note.
-    e_tchol_cl <- 0.207; label("Linear coefficient on (TCHOL - 3 mmol/L) for apparent CL/F (1/(mmol/L))")  # Table 2 footnote
+    cov_tchol_cl <- 0.207; label("Linear coefficient on (TCHOL - 3 mmol/L) for apparent CL/F (1/(mmol/L))")  # Table 2 footnote
 
     # Inter-individual variability. Archary 2018 reports the only IIV term on relative
     # bioavailability F (logit-transformed, IIV = 69.5% per Table 2 row 4 / Results page
@@ -95,8 +95,8 @@ Archary_2018_lopinavir <- function() {
     # Individual PK parameters. Apparent CL/F is allometrically scaled with FFM
     # (reference 5.6 kg) and modified linearly by total cholesterol per the equation
     # in Archary 2018 Table 2 footnote.
-    cl <- exp(lcl + etalcl) * (FFM / 5.6)^e_ffm_cl * (1 + e_tchol_cl * (TCHOL - 3))
-    vc <- exp(lvc) * (FFM / 5.6)^e_ffm_vc
+    cl <- exp(lcl + etalcl) * (FFM / 5.6)^cov_ffm_cl * (1 + cov_tchol_cl * (TCHOL - 3))
+    vc <- exp(lvc) * (FFM / 5.6)^cov_ffm_vc
     ka <- exp(lka)
 
     # Micro-constant

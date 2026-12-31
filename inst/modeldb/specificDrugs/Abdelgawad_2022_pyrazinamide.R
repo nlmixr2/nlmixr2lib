@@ -139,17 +139,17 @@ Abdelgawad_2022_pyrazinamide <- function() {
     lfdepot <- fixed(log(1))
     label("Oral bioavailability F (fraction)") # Table 3 'Bioavailability, F (%)' = 100 fixed; control stream $THETA 1 FIX ; 3 BIO
 
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent of fat-free mass on CL (unitless)") # control stream ALLMCLFFM = (FFM/TVFFM)**0.75
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of fat-free mass on V (unitless)") # control stream ALLMVFFM = FFM/TVFFM
 
     # Fold change of the CL eta (control stream BSVCL = ETA(1) * PATETACL),
     # so the SD of log CL is 19.9% x factor (Table 3 footnote f: 33.8% and
     # 70.8%).
-    e_hosp_surv_etalcl <- 1.70
+    cov_hosp_surv_etalcl <- 1.70
     label("Fold change in the between-subject SD of log CL in hospitalized patients who survived (unitless)") # Table 3 'Fold change in BSVCL for hospitalized survivors' = 1.70 (1.26-2.65); control stream $THETA 1.69826 ; 9 SURVIV_PATETACL
-    e_hosp_death_etalcl <- 3.56
+    cov_hosp_death_etalcl <- 3.56
     label("Fold change in the between-subject SD of log CL in hospitalized patients who died within 12 weeks (unitless)") # Table 3 'Fold change in BSVCL for hospitalized deaths' = 3.56 (1.64-6.53); control stream $THETA 3.56122 ; 10 DIED_PATETACL
 
     # Random effects. Table 3 percentages are log-scale omega SDs:
@@ -186,10 +186,10 @@ Abdelgawad_2022_pyrazinamide <- function() {
     # hospitalized deaths).
     hosp_surv <- (1 - OUTPATIENT) * (1 - DEATH_WITHIN_12WK)
     hosp_death <- (1 - OUTPATIENT) * DEATH_WITHIN_12WK
-    patetacl <- OUTPATIENT + hosp_surv * e_hosp_surv_etalcl + hosp_death * e_hosp_death_etalcl
+    patetacl <- OUTPATIENT + hosp_surv * cov_hosp_surv_etalcl + hosp_death * cov_hosp_death_etalcl
 
-    allm_cl <- (FFM / 43.5)^e_ffm_cl
-    allm_v <- (FFM / 43.5)^e_ffm_vc
+    allm_cl <- (FFM / 43.5)^cov_ffm_cl
+    allm_v <- (FFM / 43.5)^cov_ffm_vc
 
     cl <- exp(lcl + etalcl * patetacl) * allm_cl
     vc <- exp(lvc) * allm_v

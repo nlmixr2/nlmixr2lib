@@ -14,7 +14,7 @@ source_aliases:
 example_models:
 - Ribba_2022_ctdna.R
 - Ribba_2022_ctdna_sld_joint.R
-notes: See `kge` for the underlying Stein decomposition and `growth_ctdna` in `compartment-names.md`
+notes: See `kge` for the underlying Stein decomposition and `growth_ctdna` in `data-raw/registers/compartments/`
   for the paired state.
 gloss: canonical Stein ctDNA growth-rate constant
 section: Paper-named mechanistic parameters

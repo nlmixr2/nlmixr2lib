@@ -1,0 +1,22 @@
+names:
+- prob_pr_investigator
+role: Probability (0..1) that a patient's best confirmed RECIST response, as reported
+  by the study investigators, is a partial response, in a static landmark exposure-response
+  logistic model. Follows the `prob_<endpoint>` shape; this entry is documentation,
+  not a gate.
+source_aliases:
+- alias: PR
+  note: '`probability of partial response`, `PR` (FDA 2007 sunitinib Pharmacometrics
+    Review, Table PM4 and Figures PM2-PM4).'
+  from: header
+example_models:
+- FDA_2007_sunitinib_pr_all.R
+- FDA_2007_sunitinib_pr_1l.R
+- FDA_2007_sunitinib_pr_2l.R
+notes: 'Distinct from `prob_orr_investigator`, which counts complete and partial responses
+  together: the founding analysis modelled partial response alone because it was the
+  major response seen (1 complete response among 188 response-evaluable patients).
+  See `prob_orr_central` for the shared conventions (placeholder additive residual,
+  Bernoulli source likelihood).'
+gloss: canonical investigator-assessed partial-response probability output
+section: Paper-specific PD-endpoint output states

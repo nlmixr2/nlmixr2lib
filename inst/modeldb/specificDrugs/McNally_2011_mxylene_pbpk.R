@@ -136,7 +136,7 @@ McNally_2011_mxylene_pbpk <- function() {
     # --- Cardiac output and ventilation --------------------------------------
     qc_per_kg <- fixed(12); label("Cardiac output (L/h/kg^0.75)") # Table 1, QCC
     qp_per_kg <- fixed(12); label("Respiratory rate (L/h/kg^0.75)") # Table 1, QPC
-    e_wt_flow <- fixed(0.75); label("Allometric exponent on cardiac output and ventilation (unitless)") # Table 1, units 'L h-1 BW0.75'; Appendix CSL, CAE = RAE = 0.75
+    cov_wt_flow <- fixed(0.75); label("Allometric exponent on cardiac output and ventilation (unitless)") # Table 1, units 'L h-1 BW0.75'; Appendix CSL, CAE = RAE = 0.75
     # Table 1 also lists a respiratory dead space DS = 0.3. The CSL listing
     # computes QPa = QP*(1 - DS) but never uses it (gas exchange runs on the
     # undiminished ventilation), and the paper's own sensitivity results
@@ -194,8 +194,8 @@ McNally_2011_mxylene_pbpk <- function() {
     #    masses are divided by the sum of all fractional masses, while the
     #    liver mass is VliC * BW without renormalisation.
     # -------------------------------------------------------------------
-    qc <- qc_per_kg * WT^e_wt_flow # CSL, QC = QCC*BWc
-    qp <- qp_per_kg * WT^e_wt_flow # CSL, BWr = BW**RAE; ventilation entering gas exchange (CSL QPMC)
+    qc <- qc_per_kg * WT^cov_wt_flow # CSL, QC = QCC*BWc
+    qp <- qp_per_kg * WT^cov_wt_flow # CSL, BWr = BW**RAE; ventilation entering gas exchange (CSL QPMC)
 
     fq_total <- fq_rapidly_perfused + fq_slowly_perfused + fq_fat + fq_liver # CSL, qcci
     q_rapidly_perfused <- fq_rapidly_perfused / fq_total * qc

@@ -1,0 +1,17 @@
+names:
+- T_DIAG_T1D
+type: continuous
+scope: general
+units: years
+description: Time elapsed since the diagnosis of type 1 diabetes mellitus, in years.
+  Continuous, time-fixed per subject. Member of the auto-approved `T_<event>` family;
+  the type 1 counterpart of `T_DIAG_DIAB` (type 2 diabetes), whose Notes reserved
+  this name.
+example_models: Goudie_2015_insulinAspart.R
+notes: 'Reference: enters as a centred log-linear effect `exp(e * (T_DIAG_T1D - ref))`.
+  Reference value observed: 18 years (Goudie 2015 Table 1 mean, SD 8.6). Distinct
+  from `T_DIAG_DIAB` (type 2 diabetes) because the two diseases differ in residual
+  beta-cell function, which the Goudie 2015 discussion cites as a possible mechanism
+  (loss of residual C-peptide activity).'
+gloss: canonical for duration of type 1 diabetes
+section: Disease / treatment history

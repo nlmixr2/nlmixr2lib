@@ -70,12 +70,12 @@ Gupta_2017b_ixazomib_anemia_grade3 <- function() {
   )
 
   ini({
-    # Gupta 2017 Figure 4a: logit(p) = logit_ref + e_auc_logit * AUC_IXAZ_EVT.
+    # Gupta 2017 Figure 4a: logit(p) = logit_ref + cov_auc_logit * AUC_IXAZ_EVT.
     # The intercept is read off the fitted (black) curve of the panel with
     # the slope held at the value below; the vignette checks it against
     # the observed event total and the per-quartile counts.
     logit_ref <- -3.256; label("Logit of the probability of grade >= 3 anemia at zero ixazomib exposure (unitless)") # figure-derived: Figure 4a fitted curve with the slope fixed; observed 31/347; quartiles 7/87, 5/87, 7/87, 12/86
-    e_auc_logit <- log(1.278) / 35; label("Log-odds of grade >= 3 anemia per 1 ng*h/mL/day increase in AUC_IXAZ_EVT (unitless)") # Gupta 2017 Results, Exposure-Safety Analysis: OR 1.007 (95 percent CI 1.002-1.013) per 1 ng*h/mL/day (p = 0.0117); slope = log(1.278) / 35 from the printed OR 1.278 per 35 ng*h/mL/day increase, the more precise of the two
+    cov_auc_logit <- log(1.278) / 35; label("Log-odds of grade >= 3 anemia per 1 ng*h/mL/day increase in AUC_IXAZ_EVT (unitless)") # Gupta 2017 Results, Exposure-Safety Analysis: OR 1.007 (95 percent CI 1.002-1.013) per 1 ng*h/mL/day (p = 0.0117); slope = log(1.278) / 35 from the printed OR 1.278 per 35 ng*h/mL/day increase, the more precise of the two
 
     # The source is a binomial logistic regression (Bernoulli likelihood, no
     # random effects). This residual exists only so rxode2 has an error
@@ -86,7 +86,7 @@ Gupta_2017b_ixazomib_anemia_grade3 <- function() {
   model({
     # Exposure enters linearly and uncentred, so logit_ref is the logit at
     # zero exposure, an extrapolation below the observed range.
-    logit_anemia_grade3 <- logit_ref + e_auc_logit * AUC_IXAZ_EVT
+    logit_anemia_grade3 <- logit_ref + cov_auc_logit * AUC_IXAZ_EVT
 
     prob_anemia_grade3 <- expit(logit_anemia_grade3)
 

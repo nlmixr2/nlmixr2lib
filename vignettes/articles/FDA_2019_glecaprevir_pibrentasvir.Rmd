@@ -1,0 +1,504 @@
+---
+title: "Glecaprevir and pibrentasvir in adolescents with HCV (FDA 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Glecaprevir and pibrentasvir in adolescents with HCV (FDA 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+options(cli.progress_show_after = Inf)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This article validates two independent two-compartment population PK models for
+glecaprevir (GLE) and pibrentasvir (PIB), the two direct-acting antiviral
+components of the fixed-dose combination tablet Mavyret (100 mg GLE / 40 mg
+PIB), in HCV-infected adolescents aged 12 to <18 years from Study M16-123
+(DORA Part 1).
+
+Both models were **fitted independently by the FDA Office of Clinical
+Pharmacology (OCP) review team** during the review of Pediatric Efficacy
+Supplement NDA 209394 SUPPL-6 (Section 3.3, "Review Team's Independent
+Analysis", Table 3, p. 10). The applicant (AbbVie Inc.) originally submitted
+separate one-compartment models with first-order absorption and lag time for
+GLE and PIB (Section 3-2, p. 7), whose parameter estimates are not printed in
+the review. The FDA review team reproduced the applicant's models and found
+that adding a peripheral compartment improved the fit for both drugs (objective
+function value drop of 18 units for GLE and 22 units for PIB), producing the
+final two-compartment models packaged here.
+
+* Citation: `r rxode2::rxode(readModelDb("FDA_2019_glecaprevir"))$reference`
+* Glecaprevir: `r rxode2::rxode(readModelDb("FDA_2019_glecaprevir"))$description`
+* Pibrentasvir: `r rxode2::rxode(readModelDb("FDA_2019_pibrentasvir"))$description`
+* Regulatory review: [FDA OCP Review, NDA 209394 SUPPL-6 (PDF)](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/209394S6%20mavyret%20clinpharm%20prea.pdf)
+
+**Related models in `nlmixr2lib`:** The sponsor later published a pooled
+pediatric population PK analysis combining DORA Part 1 adolescents (n = 47) and
+Part 2 children aged 3 to <12 years (n = 79; total n = 126, ages 3-17 years)
+using body-weight allometric scaling and a pediatric coated-granule formulation
+bioavailability factor, with glecaprevir kept one-compartment and pibrentasvir
+two-compartment. Those sponsor models are packaged separately as
+`Thakre_2026_glecaprevir` and `Thakre_2026_pibrentasvir`.
+
+# Population
+
+The FDA review team's models were fitted to data from Study M16-123 (DORA, Part
+1, Cohort 1), an open-label, multicenter Phase 2/3 trial in adolescents aged 12
+to <18 years with chronic hepatitis C virus (HCV) genotypes 1-6 infection. Of
+48 adolescents enrolled, 47 received at least one dose of Mavyret (300 mg GLE /
+120 mg PIB, given as three 100/40 mg tablets once daily with food for 8, 12, or
+16 weeks) and were included in the population PK analysis (Section 3 Results,
+p. 4). Subjects were mostly White (74.5%), with a median age of 14 years
+(range 12-17 years), predominantly HCV genotype 1a (51%) or 1b (28%), and none
+had cirrhosis. Three subjects (6%) weighed less than the protocol-defined
+minimum enrollment weight of 45 kg. Both Japanese and non-Japanese adolescents
+were enrolled.
+
+Intensive PK samples (Week 2: pre-dose, 2, 4, 6, and 12 h post-dose) were
+collected in 17 subjects, and sparse PK samples (Day 1 at 4 h; Weeks 4, 8, 12,
+or 16; plus Week 2 pre-dose, 2, and 4 h in Japanese subjects) were collected
+in all 47 subjects. Intensive PK data from 3 subjects at one clinical site
+(Children's Hospital of Pittsburgh) were excluded from both intensive NCA and
+the popPK analysis because of suspected IV-line sample dilution, whereas their
+venipuncture sparse samples were retained (Table 1 footnotes, p. 4-5; Key Review
+Issue 1, p. 5-6).
+
+The same metadata are stored in each model's `population` slot:
+
+```{r population}
+str(readModelDb("FDA_2019_glecaprevir")()$population)
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file trailing comment pointing to its source
+location in `inst/modeldb/specificDrugs/FDA_2019_glecaprevir.R` and
+`inst/modeldb/specificDrugs/FDA_2019_pibrentasvir.R`. Table 3 (p. 10) reports
+bootstrap median estimates and 95% confidence intervals from the FDA review
+team's NONMEM 7 analysis.
+
+| Equation / parameter | Glecaprevir (95% CI) | Pibrentasvir (95% CI) | Source location |
+|---|---|---|---|
+| `lcl` (CL/F, L/day) | `log(1769)` (1338, 2391) | `log(2240)` (1702, 2870) | Section 3.3, Table 3, p. 10 |
+| `lvc` (Vc/F, L) | `log(213)` (137, 341) | `log(372)` (269, 537) | Section 3.3, Table 3, p. 10 |
+| `lvp` (Vp/F, L) | `log(28.6)` (14.2, 68.2) | `log(3710)` (1083, 6397) | Section 3.3, Table 3, p. 10 |
+| `lq` (Q/F, L/day) | `log(90.9)` (50.6, 191) | `log(1040)` (789, 1351) | Section 3.3, Table 3, p. 10 |
+| `lkaratio` (Absorption factor, unitless) | `log(1.63)` (1.09, 2.91) | `log(1.07)` (0.53, 2.61) | Section 3.3, Table 3, p. 10; Section 3-2, p. 7 |
+| `ltlag` (ALAG, day) | `log(0.072)` (0.06, 0.08) | `log(0.070)` (0.06, 0.08) | Section 3.3, Table 3, p. 10 |
+| `etalcl` (Variance on CL/F) | `0.96` (0.47, 1.73) | `0.21` (0.14, 0.33) | Section 3.3, Table 3, p. 10 |
+| `etalvc` (Variance on Vc/F) | `1.1` (0.65, 1.94) | `0.22` (0.13, 0.36) | Section 3.3, Table 3, p. 10 |
+| `propSd` (Proportional error, fraction) | `0.505` (50.5%; 28.1, 69.0%) | `0.249` (24.9%; 11.0, 41.1%) | Section 3.3, Table 3, p. 10 |
+| `ka = karatio * (cl / vc)` | derived typical: 13.5 /day | derived typical: 6.44 /day | Section 3-2, p. 7; Section 3.3, p. 10 |
+| Two-compartment linear ODE with `alag(depot)` | n/a | n/a | Section 3.3, p. 10 |
+| `Cc = 1000 * central / vc` (ng/mL) | n/a | n/a | Units mg, L -> ng/mL (Table 4, p. 11) |
+
+# Virtual cohort
+
+Original observed subject-level data are not publicly available. Neither final
+model includes covariates (WT, AGE, and Japanese heritage were evaluated in
+Figure 3, p. 12, and not retained). To replicate the Week 2 steady-state
+exposure evaluation (Table 4, p. 11) and the Visual Predictive Check (Figure 2,
+p. 11), we simulate a virtual cohort of 200 adolescents dosed with 300 mg
+glecaprevir and 120 mg pibrentasvir once daily for 14 days (days 0 to 13), with
+observations over the Week 2 dosing interval (day 13 to day 14 at 0.25 h
+increments for NCA, plus 24-28 h post-last-dose to match Figure 2's 0-28 h
+x-axis).
+
+```{r cohort}
+set.seed(20190430)
+
+n_sub <- 200L
+treatment_label <- "Adolescents 300/120 mg QD"
+
+make_events <- function(n, dose_mg, treatment) {
+  subj <- tibble::tibble(
+    id = seq_len(n),
+    treatment = treatment
+  )
+  dose_days <- 0:13
+  obs_days <- 13 + c(seq(0, 24, by = 0.25), seq(24.5, 28, by = 0.5)) / 24
+  dplyr::bind_rows(
+    subj |>
+      tidyr::crossing(time = dose_days) |>
+      dplyr::mutate(evid = 1L, cmt = "depot", amt = dose_mg),
+    subj |>
+      tidyr::crossing(time = obs_days) |>
+      dplyr::mutate(evid = 0L, cmt = "central", amt = 0)
+  ) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_gle <- make_events(n_sub, 300, treatment_label)
+events_pib <- make_events(n_sub, 120, treatment_label)
+stopifnot(!anyDuplicated(events_gle[, c("id", "time", "evid")]))
+stopifnot(!anyDuplicated(events_pib[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+We solve both models stochastically (retaining IIV and simulating proportional
+residual error for the VPC figure) and deterministically (`omega = NA`) for the
+closed-form steady-state check. Because both models carry `alag(depot)`,
+`addlKeepsCov = FALSE` is stated explicitly on every `rxSolve()` call.
+
+```{r simulate}
+mod_gle <- readModelDb("FDA_2019_glecaprevir")
+mod_pib <- readModelDb("FDA_2019_pibrentasvir")
+
+rxode2::rxSetSeed(20190430)
+sim_gle <- rxode2::rxSolve(
+  mod_gle,
+  events = events_gle,
+  keep = c("treatment"),
+  addlKeepsCov = FALSE
+) |>
+  as.data.frame() |>
+  dplyr::mutate(drug = "Glecaprevir")
+
+sim_pib <- rxode2::rxSolve(
+  mod_pib,
+  events = events_pib,
+  keep = c("treatment"),
+  addlKeepsCov = FALSE
+) |>
+  as.data.frame() |>
+  dplyr::mutate(drug = "Pibrentasvir")
+
+sim_all <- dplyr::bind_rows(sim_gle, sim_pib) |>
+  dplyr::mutate(
+    time_h = 24 * time,
+    tad_h = time_h - 13 * 24
+  )
+
+stopifnot(all(is.finite(sim_all$Cc)))
+# Check that any numerical integrator undershoot is negligible before flooring.
+# Measured worst undershoot is on the order of -1e-7 against peaks > 1e3 ng/mL.
+stopifnot(all(sim_all$Cc >= -1e-6 * max(sim_all$Cc)))
+sim_all <- dplyr::mutate(sim_all, Cc = pmax(Cc, 0))
+
+# Confirm IIV was active in both population solves (expected SD sqrt(0.96) = 0.98
+# for GLE and sqrt(0.21) = 0.46 for PIB).
+iiv_sd <- sim_all |>
+  dplyr::distinct(drug, id, cl) |>
+  dplyr::group_by(drug) |>
+  dplyr::summarise(sd_log_cl = sd(log(cl)), .groups = "drop")
+stopifnot(nrow(iiv_sd) == 2L, all(iiv_sd$sd_log_cl > 0.30))
+```
+
+# Replicate published figures
+
+## Figure 2 -- Visual Predictive Check (GLE and PIB)
+
+Figure 2 of the FDA review (p. 11) displays Visual Predictive Checks for
+glecaprevir and pibrentasvir plasma concentrations (in mg/L on a log10 scale)
+versus time after dose (0 to 28 hours). Because individual observed data are
+not published, the plot below reproduces the simulated median (50th percentile)
+and 90% prediction interval (5th to 95th percentiles) of model-predicted
+concentrations (`sim`, including proportional residual error) alongside the
+typical-value curve (`Cc / 1000` in mg/L). Values below 0.001 mg/L (the lower
+limit of the bioanalytical calibration range, 1 ng/mL, p. 3) are floored at
+0.001 mg/L to match Figure 2's y-axis.
+
+```{r figure-2, fig.width = 7.5, fig.height = 4.2}
+# Replicates Figure 2 of FDA NDA 209394 SUPPL-6 OCP Review (p. 11)
+set.seed(20190430)
+vpc_df <- sim_all |>
+  dplyr::mutate(
+    prop_sd = ifelse(drug == "Glecaprevir", 0.505, 0.249),
+    conc_obs_mgL = pmax(Cc / 1000 * (1 + rnorm(dplyr::n(), 0, prop_sd)), 0.001)
+  ) |>
+  dplyr::group_by(drug, tad_h) |>
+  dplyr::summarise(
+    Q05 = quantile(conc_obs_mgL, 0.05, na.rm = TRUE),
+    Q50 = quantile(conc_obs_mgL, 0.50, na.rm = TRUE),
+    Q95 = quantile(conc_obs_mgL, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_df, aes(x = tad_h, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "#3B6FB6", alpha = 0.25) +
+  geom_line(colour = "#C0282D", linewidth = 0.8) +
+  facet_wrap(~drug, scales = "free_y") +
+  scale_y_log10() +
+  scale_x_continuous(breaks = seq(0, 30, by = 5), limits = c(0, 28)) +
+  labs(
+    x = "Time after dose (hours)",
+    y = "Plasma concentration (mg/L)",
+    title = "Simulated VPC (5th, 50th, and 95th percentiles) at Week 2",
+    caption = "Replicates Figure 2 of FDA NDA 209394 SUPPL-6 OCP Review (p. 11); floored at 0.001 mg/L (LLOQ = 1 ng/mL)."
+  ) +
+  theme_bw()
+```
+
+Visually, the simulated median profiles match Figure 2 of the review closely:
+glecaprevir peaks near 0.4-0.6 mg/L around 4 h after dosing and declines to
+approximately 0.005-0.006 mg/L at 24 h (with a 5th-95th band spanning roughly
+0.05-6 mg/L at 4 h), while pibrentasvir peaks near 0.11 mg/L at 4-5 h and
+declines to approximately 0.017-0.018 mg/L at 24 h.
+
+# PKNCA validation
+
+Steady-state Week 2 NCA parameters (`cmax`, `tmax`, `auclast` = AUC0-24, and
+`cmin`) are computed with `PKNCA` over the 24-hour dosing interval on day 14
+(hours 312 to 336, expressed as `tad_h` from 0 to 24 h after the day-14 dose),
+grouped by `drug` and `treatment` before `id`.
+
+```{r pknca}
+sim_nca <- sim_all |>
+  dplyr::filter(!is.na(Cc), tad_h >= 0, tad_h <= 24) |>
+  dplyr::select(id, time = tad_h, Cc, drug, treatment)
+
+# Ensure every (drug, treatment, id) carries a time = 0 row (present from the
+# day-14 pre-dose observation grid; defensive guard avoids PKNCA start=0 warnings).
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(drug, treatment, id) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(drug, treatment, id, time, .keep_all = TRUE) |>
+  dplyr::arrange(drug, treatment, id, time)
+
+dose_nca <- dplyr::bind_rows(
+  tibble::tibble(id = seq_len(n_sub), time = 0, amt = 300,
+                 drug = "Glecaprevir", treatment = treatment_label),
+  tibble::tibble(id = seq_len(n_sub), time = 0, amt = 120,
+                 drug = "Pibrentasvir", treatment = treatment_label)
+)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | drug + treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_nca,
+  amt ~ time | drug + treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = 24,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  cmin = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published NCA
+
+Table 4 (p. 11; also Table 1, p. 4) of the FDA review reports model-predicted
+steady-state exposures (geometric mean, %CV, and range) in the 47 HCV-infected
+adolescents from the review team's independent 2-compartment PopPK analysis.
+The table below compares the simulated cohort medians from `PKNCA` against the
+FDA Table 4 geometric means side by side.
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~drug,          ~treatment,                ~cmax, ~auclast, ~cmin,
+  "Glecaprevir",  "Adolescents 300/120 mg QD", 525,     4504,   6.3,
+  "Pibrentasvir", "Adolescents 300/120 mg QD",  98,     1375,  13.2
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = c("drug", "treatment"),
+  units = c(cmax = "ng/mL", auclast = "ng*h/mL", cmin = "ng/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated Week 2 medians (n = 200 virtual adolescents) vs. FDA Table 4",
+    "PopPK geometric means (N = 47 adolescents). * differs from reference by >20%."
+  ),
+  align = c("l", "l", "l", "r", "r", "r")
+)
+```
+
+Several rows can carry the `>20%` flag for transparent structural and sampling
+reasons documented in Assumptions and deviations below:
+
+- **Post-hoc EBEs vs. population distribution and Monte Carlo noise.** Table 4
+  summarizes post-hoc empirical Bayes estimates from the 47 observed
+  adolescents, whose geometric mean `AUC24` (`4504` ng*h/mL for GLE, `1375`
+  ng*h/mL for PIB) lies 7-10% above the population closed-form `Dose / CL`
+  (`4070` and `1286` ng*h/mL; deterministic check below). With GLE `CL/F` IIV
+  variance `0.96`, a 200-subject simulated median carries a Monte Carlo SE of
+  about `1.25 * sqrt(0.96 / 200) = 8.7%`, so an individual cohort draw for GLE
+  `AUClast` can fall just past -20% relative to Table 4 even though the
+  population typical value agrees within 10%.
+- **Missing `CL/F`-`Vc/F` covariance.** Table 3 prints only the marginal
+  variances on `CL/F` and `Vc/F` with no covariance term. Drawing independent
+  random effects widens the individual distribution of `kel = CL/Vc` and
+  `ka = karatio * kel`, shifting simulated GLE `Cmax` upward relative to
+  Table 4 (deterministic typical `Cmax` is `639` ng/mL vs. `525` ng/mL in
+  Table 4 and `1040` ng/mL in Table 1 intensive NCA).
+- **Pibrentasvir `Cmin`.** Simulated steady-state PIB `Cmin` (`17.5` ng/mL
+  typical, ~`18-20` ng/mL cohort median) closely matches both Figure 2 of the
+  review (simulated 24 h median ~`0.018` mg/L = `18` ng/mL, p. 11) and Table 1
+  adolescent intensive NCA (`15.0` ng/mL, p. 4), while exceeding the Table 4
+  post-hoc geometric mean (`13.2` ng/mL).
+
+## Deterministic steady-state check
+
+At exact steady state, linear elimination implies `AUC0-24 = Dose / (CL/F) *
+24 * 1000` (ng*h/mL): `4070.1 ng*h/mL` for glecaprevir (`300 / 1769 * 24000`)
+and `1285.7 ng*h/mL` for pibrentasvir (`120 / 2240 * 24000`). Both are within
+10% of the FDA Table 4 adolescent PopPK geometric means (`4504` and `1375
+ng*h/mL`). Because pibrentasvir has a slow peripheral compartment
+(`k21 = Q/Vp = 1040 / 3710 = 0.28 /day`), we verify typical-value solves at
+both day 14 (Week 2) and day 60 (asymptotic steady state) with tight ODE
+tolerances (`rtol = 1e-10, atol = 1e-12`).
+
+```{r closed-form}
+make_typ_events <- function(dose_mg) {
+  doses <- tibble::tibble(
+    id = 1L, time = 0:59, evid = 1L, cmt = "depot", amt = dose_mg
+  )
+  obs <- tibble::tibble(
+    id = 1L,
+    time = c(13 + seq(0, 24, by = 0.25) / 24, 59 + seq(0, 24, by = 0.25) / 24),
+    evid = 0L, cmt = "central", amt = 0
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+}
+
+solve_typ <- function(mod, ev) {
+  rxode2::rxSolve(
+    mod, events = ev, omega = NA,
+    rtol = 1e-10, atol = 1e-12,
+    addlKeepsCov = FALSE
+  ) |>
+    as.data.frame()
+}
+
+sim_typ_gle <- solve_typ(mod_gle, make_typ_events(300)) |>
+  dplyr::mutate(drug = "Glecaprevir")
+sim_typ_pib <- solve_typ(mod_pib, make_typ_events(120)) |>
+  dplyr::mutate(drug = "Pibrentasvir")
+
+trap <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+
+typ_summary <- dplyr::bind_rows(sim_typ_gle, sim_typ_pib) |>
+  dplyr::group_by(drug) |>
+  dplyr::summarise(
+    auc_day14 = trap(24 * time[time <= 14], Cc[time <= 14]),
+    auc_day60 = trap(24 * time[time >= 59], Cc[time >= 59]),
+    cmax_day14 = max(Cc[time <= 14]),
+    tmax_day14_h = 24 * (time[time <= 14][which.max(Cc[time <= 14])] - 13),
+    cmin_day14 = Cc[time == 14],
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    auc_closed = ifelse(drug == "Glecaprevir", 300 / 1769 * 24000, 120 / 2240 * 24000),
+    table4_auc = ifelse(drug == "Glecaprevir", 4504, 1375),
+    pct_diff_day60_vs_closed = 100 * (auc_day60 / auc_closed - 1),
+    pct_diff_closed_vs_table4 = 100 * (auc_closed / table4_auc - 1)
+  )
+
+typ_summary |>
+  dplyr::select(
+    drug, auc_closed, auc_day60, pct_diff_day60_vs_closed,
+    auc_day14, cmax_day14, tmax_day14_h, cmin_day14,
+    table4_auc, pct_diff_closed_vs_table4
+  ) |>
+  dplyr::rename(
+    "Drug" = drug,
+    "Dose/CL (ng*h/mL)" = auc_closed,
+    "Day 60 AUC24" = auc_day60,
+    "% diff vs Dose/CL" = pct_diff_day60_vs_closed,
+    "Day 14 AUC24" = auc_day14,
+    "Day 14 Cmax (ng/mL)" = cmax_day14,
+    "Day 14 Tmax (h)" = tmax_day14_h,
+    "Day 14 Cmin (ng/mL)" = cmin_day14,
+    "FDA Table 4 AUC24" = table4_auc,
+    "% diff Dose/CL vs Table 4" = pct_diff_closed_vs_table4
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Deterministic typical-value check against closed-form Dose/CL and FDA Table 4 AUC24."
+  )
+
+# Deterministic: day-60 trapezoid on 0.25 h grid agrees with Dose/CL within <0.5%
+# (measured ~0.04% for GLE and ~0.02% for PIB). Closed-form Dose/CL agrees with
+# Table 4 post-hoc adolescent geometric means within 10% (-9.6% GLE, -6.5% PIB).
+stopifnot(all(abs(typ_summary$pct_diff_day60_vs_closed) < 1))
+stopifnot(all(abs(typ_summary$pct_diff_closed_vs_table4) < 15))
+```
+
+# Assumptions and deviations
+
+- **FDA reviewer-fitted models only.** Section 3-2 of the review summarizes the
+  applicant's one-compartment GLE and PIB models (VPC in Figure 1, predicted
+  AUC24 in Table 2) but does not print their parameter estimates. Only the FDA
+  review team's revised two-compartment models (Section 3.3, Table 3, p. 10)
+  have published parameter estimates and are packaged here.
+- **Bootstrap medians as point estimates.** Table 3 (p. 10) reports bootstrap
+  medians and 95% confidence intervals rather than NONMEM point estimates and
+  RSEs. Those printed medians are entered directly in `ini()`.
+- **Absorption factor parameterization (`lkaratio`).** Section 3-2 (p. 7)
+  states that the applicant constrained the absorption rate constant `ka` to
+  exceed the elimination rate constant `K = CL/V2` to avoid flip-flop kinetics,
+  and Section 3.3 (p. 10) states that the review team extended the applicant's
+  models by adding a peripheral compartment. Following the same sponsor's DORA
+  parameterization (confirmed numerically in `Thakre_2026_glecaprevir` and
+  `Thakre_2026_pibrentasvir`), `Absorption factor` is implemented as
+  `ka <- karatio * (cl / vc)` via canonical `lkaratio`. This parameterization
+  closely matches both Figure 2 (median peaks near 0.5 mg/L for GLE at 4 h and
+  0.11 mg/L for PIB at 4-5 h) and Table 4. Note that for pibrentasvir the
+  bootstrap 95% CI `(0.53, 2.61)` extends below 1; in a two-compartment model
+  with `k10 = 6.02 /day`, `k12 = 2.80 /day`, and `k21 = 0.28 /day`, the
+  terminal elimination rate `beta` is `0.19 /day`, so `ka` remains well above
+  `beta` across the entire confidence interval.
+- **CL/F-Vc/F IIV covariance not reported.** Table 3 prints only the marginal
+  variances on `CL/F` (`0.96` GLE, `0.21` PIB) and `Vc/F` (`1.1` GLE, `0.22`
+  PIB) with no covariance term. Both models therefore use diagonal IIV. Steady-
+  state `AUC24` is unaffected by a missing `CL`-`Vc` correlation, whereas the
+  spread of individual `kel = CL/Vc` (and hence `Cmax` and `Cmin`, especially
+  for glecaprevir with its large variances) is wider than under positively
+  correlated random effects.
+- **Proportional residual error units.** Table 3 reports `Proportional error
+  (%)` as `50.5%` (GLE) and `24.9%` (PIB); these are encoded as proportional
+  error standard deviations `propSd = 0.505` and `0.249` (fractions).
+- **Relative bioavailability `F1`.** Section 3-2 (p. 7) notes that `F1` was
+  fixed to 1; since all subjects in DORA Part 1 took the adult tablet
+  formulation and structural parameters are apparent (`CL/F`, `Vc/F`, `Vp/F`,
+  `Q/F`), no separate `f(depot)` parameter is needed.
+- **No covariates retained.** The FDA review team evaluated `WT` (`WTKG`),
+  `AGE`, and `RACE_JAPANESE` (`JPN`) graphically against individual clearances
+  (Figure 3, p. 12) and retained none. Those three covariates are documented in
+  `covariatesDataExcluded`.
+- **Time and concentration units.** Model time is kept in `day` to match Table
+  3 (`L/day`, `ALAG` in days); `Cc` is scaled to `ng/mL` (`1000 * central / vc`)
+  to match Table 1, Table 4, and the bioanalytical calibration range (p. 3),
+  and converted to `mg/L` in the Figure 2 VPC plot.
+- **Lagged dose event-table convention.** Both models include `alag(depot)`,
+  and `addlKeepsCov = FALSE` is passed explicitly on every `rxSolve()` call.
+  Neither model carries time-varying covariates, so covariate interpolation does
+  not affect predictions.
+- **Redactions in the regulatory review.** FOIA redactions `(b)(4)` and `(b)(6)`
+  in the source PDF obscure portions of the indication summary (p. 1), the three
+  excluded subject IDs (p. 5), and internal weight-cutoff commentary (p. 6). No
+  model equation, parameter estimate, or exposure table entry was redacted.
+- **Correction check.** No erratum or addendum to the FDA NDA 209394 SUPPL-6
+  Office of Clinical Pharmacology review was identified as of 2026-12-25.

@@ -71,7 +71,7 @@ Bulitta_2010_colistin_PAO1 <- function() {
       units = "mg/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Static concentration in supplemented LB broth held constant over the 24 h experiment (the in vitro PD design supplies colistin once at t = 0 and replication of the experiments confirmed negligible degradation; the paper's Discussion notes 'drug degradation was not the primary reason for the inoculum effect of colistin'). PAO1 was studied at 11 colistin concentrations up to 256 mg/L (64x the LB-broth MIC of 4 mg/L). In-vitro experimental input -- not in inst/references/covariate-columns.md (the canonical register is for human pop-PK covariates and does not apply to this in-vitro PD model).",
+      notes = "Static concentration in supplemented LB broth held constant over the 24 h experiment (the in vitro PD design supplies colistin once at t = 0 and replication of the experiments confirmed negligible degradation; the paper's Discussion notes 'drug degradation was not the primary reason for the inoculum effect of colistin'). PAO1 was studied at 11 colistin concentrations up to 256 mg/L (64x the LB-broth MIC of 4 mg/L). In-vitro experimental input -- not in data-raw/registers/covariates/ (the canonical register is for human pop-PK covariates and does not apply to this in-vitro PD model).",
       source_name = "Ccolistin (Bulitta 2010 Methods, paragraph on Time-kill experiments)"
     ),
     CONC_DIVALENT_CATION_UM = list(
@@ -79,7 +79,7 @@ Bulitta_2010_colistin_PAO1 <- function() {
       units = "umol/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Sum of the supplemented Mg2+ and Ca2+ concentrations in LB broth. Per Bulitta 2010 Table 1 footnote (f) the supplemented concentrations were 0.514 mmol/L Mg2+ and 0.624 mmol/L Ca2+ (sum 1.138 mmol/L = 1138 umol/L), and the sum was used in the receptor-occupancy model. Set to 1138 by default to recover the published fits; set to a smaller value (e.g. the EDTA-derived free-ion estimate of 0.06 mmol/L = 60 umol/L, paper Results paragraph 5) to simulate cation-chelated conditions. In-vitro experimental input -- not in inst/references/covariate-columns.md.",
+      notes = "Sum of the supplemented Mg2+ and Ca2+ concentrations in LB broth. Per Bulitta 2010 Table 1 footnote (f) the supplemented concentrations were 0.514 mmol/L Mg2+ and 0.624 mmol/L Ca2+ (sum 1.138 mmol/L = 1138 umol/L), and the sum was used in the receptor-occupancy model. Set to 1138 by default to recover the published fits; set to a smaller value (e.g. the EDTA-derived free-ion estimate of 0.06 mmol/L = 60 umol/L, paper Results paragraph 5) to simulate cation-chelated conditions. In-vitro experimental input -- not in data-raw/registers/covariates/.",
       source_name = "Ccations (Bulitta 2010 Methods receptor-occupancy paragraph + Table 1 footnote f)"
     )
   )

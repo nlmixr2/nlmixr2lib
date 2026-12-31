@@ -301,24 +301,24 @@ Xu_2017_daptomycin <- function() {
   ini({
     # ---- Clearance, not-on-dialysis stratum (Xu 2017 Eq 6) ----
     lcl <- log(0.751); label("Clearance, not on dialysis (L/h)")  # Table S2, CL NOT-ON-DIALYSIS = theta 6 = 0.751 (3% RSE); Table 2 prints 0.75
-    e_crcl_cl <- 0.540; label("Exponent on (CRCL / 80 mL/min) for clearance, not-on-dialysis only (unitless)")  # Table S2, *(CLC0/80)^theta 7 = 0.540 (7% RSE)
+    cov_crcl_cl <- 0.540; label("Exponent on (CRCL / 80 mL/min) for clearance, not-on-dialysis only (unitless)")  # Table S2, *(CLC0/80)^theta 7 = 0.540 (7% RSE)
 
     # ---- Clearance, dialysis strata (Xu 2017 Eq 1; replacement rule) ----
     lcl_hemodialysis <- log(0.219); label("Clearance, intermittent haemodialysis (L/h)")  # Table S2, CL HD = theta 20 = 0.219 (6% RSE); Table 2 prints 0.22
     lcl_capd <- log(0.237); label("Clearance, continuous ambulatory peritoneal dialysis (L/h)")  # Table S2, CL CAPD = theta 21 = 0.237 (8% RSE); Table 2 prints 0.24
     lcl_cvvhd <- log(0.936); label("Clearance, CVVHD (L/h)")  # Table S2, CL CVVHD = theta 22 = 0.936 (6% RSE); Table 2 prints 0.94
     lcl_cvvhdf <- log(0.528); label("Clearance, CVVHDF (L/h)")  # Table S2, CL CVVHDF = theta 23 = 0.528 (14% RSE); Table 2 prints 0.53
-    e_filt_flux_low_cl <- 0.96; label("Low-flux dialysis membrane factor on clearance (unitless)")  # Table S2, *theta 13 DIAM [Low Flux] = 0.96 (14% RSE)
-    e_filt_flux_high_cl <- 1.36; label("High-flux dialysis membrane factor on clearance (unitless)")  # Table S2, *theta 14 DIAM [High Flux] = 1.36 (8% RSE)
+    cov_filt_flux_low_cl <- 0.96; label("Low-flux dialysis membrane factor on clearance (unitless)")  # Table S2, *theta 13 DIAM [Low Flux] = 0.96 (14% RSE)
+    cov_filt_flux_high_cl <- 1.36; label("High-flux dialysis membrane factor on clearance (unitless)")  # Table S2, *theta 14 DIAM [High Flux] = 1.36 (8% RSE)
 
     # ---- Clearance covariates shared by Eq 1 and Eq 6 ----
-    e_bodytemp_cl <- 2.28; label("Exponent on (BODYTEMP / 37 degC) for clearance (unitless)")  # Table S2, *(TEMP/37)^theta 9 = 2.28 (60% RSE)
-    e_sexf_cl <- 0.867; label("Female factor on clearance (unitless)")  # Table S2, *theta 8 SEX [Female] = 0.867 (3% RSE)
-    e_ieac_left_cl <- 1.16; label("Left-sided infective endocarditis factor on clearance (unitless)")  # Table S2, *theta 15 IEAC [LIE] = 1.16 (12% RSE)
-    e_ieac_right_comp_cl <- 1.3; label("Complicated right-sided infective endocarditis factor on clearance (unitless)")  # Table S2, *theta 16 IEAC [Complicated RIE] = 1.3 (9% RSE)
-    e_ieac_right_uncomp_cl <- 1.3; label("Uncomplicated right-sided infective endocarditis factor on clearance (unitless)")  # Table S2, *theta 17 IEAC [Uncomplicated RIE] = 1.3 (10% RSE)
-    e_bacteremia_comp_cl <- 1.10; label("Complicated bacteraemia factor on clearance (unitless)")  # Table S2, *theta 18 IEAC [Complicated Bacteraemia] = 1.10 (4% RSE)
-    e_bacteremia_uncomp_cl <- 1.13; label("Uncomplicated bacteraemia factor on clearance (unitless)")  # Table S2, *theta 19 IEAC [Uncomplicated Bacteraemia] = 1.13 (5% RSE)
+    cov_bodytemp_cl <- 2.28; label("Exponent on (BODYTEMP / 37 degC) for clearance (unitless)")  # Table S2, *(TEMP/37)^theta 9 = 2.28 (60% RSE)
+    cov_sexf_cl <- 0.867; label("Female factor on clearance (unitless)")  # Table S2, *theta 8 SEX [Female] = 0.867 (3% RSE)
+    cov_ieac_left_cl <- 1.16; label("Left-sided infective endocarditis factor on clearance (unitless)")  # Table S2, *theta 15 IEAC [LIE] = 1.16 (12% RSE)
+    cov_ieac_right_comp_cl <- 1.3; label("Complicated right-sided infective endocarditis factor on clearance (unitless)")  # Table S2, *theta 16 IEAC [Complicated RIE] = 1.3 (9% RSE)
+    cov_ieac_right_uncomp_cl <- 1.3; label("Uncomplicated right-sided infective endocarditis factor on clearance (unitless)")  # Table S2, *theta 17 IEAC [Uncomplicated RIE] = 1.3 (10% RSE)
+    cov_bacteremia_comp_cl <- 1.10; label("Complicated bacteraemia factor on clearance (unitless)")  # Table S2, *theta 18 IEAC [Complicated Bacteraemia] = 1.10 (4% RSE)
+    cov_bacteremia_uncomp_cl <- 1.13; label("Uncomplicated bacteraemia factor on clearance (unitless)")  # Table S2, *theta 19 IEAC [Uncomplicated Bacteraemia] = 1.13 (5% RSE)
 
     # ---- Central volume (Xu 2017 Eq 2) ----
     lvc <- log(4.86); label("Central volume, all strata except CVVHD and CVVHDF (L)")  # Table S2, V1 other = theta 2 = 4.86 (4% RSE)
@@ -329,14 +329,14 @@ Xu_2017_daptomycin <- function() {
     lq <- log(3.69); label("Inter-compartmental clearance, all strata except CVVHD and CVVHDF (L/h)")  # Table S2, Q other = theta 3 = 3.69 (6% RSE)
     lq_cvvhd <- log(7.111); label("Inter-compartmental clearance, CVVHD (L/h)")  # Table S2, Q CVVHD = theta 26 = 7.111 (15% RSE); Table 2 prints 7.11
     lq_cvvhdf <- log(2.879); label("Inter-compartmental clearance, CVVHDF (L/h)")  # Table S2, Q CVVHDF = theta 27 = 2.879 (35% RSE); Table 2 prints 2.88
-    e_wt_q <- 0.797; label("Exponent on (WT / 70 kg) for inter-compartmental clearance (unitless)")  # Table S2, *(WT/70)^theta 10 = 0.797 (28% RSE)
+    cov_wt_q <- 0.797; label("Exponent on (WT / 70 kg) for inter-compartmental clearance (unitless)")  # Table S2, *(WT/70)^theta 10 = 0.797 (28% RSE)
 
     # ---- Peripheral volume (Xu 2017 Eq 4) ----
     lvp <- log(3.2); label("Peripheral volume, all strata except CVVHD and CVVHDF (L)")  # Table S2, V2 other = theta 4 = 3.2 (3% RSE)
     lvp_cvvhd <- log(4.891); label("Peripheral volume, CVVHD (L)")  # Table S2, V2 CVVHD = theta 28 = 4.891 (7% RSE); Table 2 prints 4.89
     lvp_cvvhdf <- log(3.846); label("Peripheral volume, CVVHDF (L)")  # Table S2, V2 CVVHDF = theta 29 = 3.846 (16% RSE); Table 2 prints 3.85
-    e_wt_vp <- 0.764; label("Exponent on (WT / 70 kg) for peripheral volume (unitless)")  # Table S2, *(WT/70)^theta 11 = 0.764 (14% RSE)
-    e_infect_active_vp <- 1.75; label("Confirmed Gram-positive infection factor on peripheral volume (unitless)")  # Table S2, *theta 12 INFN [INFN1] = 1.75 (6% RSE)
+    cov_wt_vp <- 0.764; label("Exponent on (WT / 70 kg) for peripheral volume (unitless)")  # Table S2, *(WT/70)^theta 11 = 0.764 (14% RSE)
+    cov_infect_active_vp <- 1.75; label("Confirmed Gram-positive infection factor on peripheral volume (unitless)")  # Table S2, *theta 12 INFN [INFN1] = 1.75 (6% RSE)
 
     # ---- Zero-order input duration (Xu 2017 Eq 5) ----
     ld1 <- log(0.41); label("Zero-order intravenous input duration D1 (h)")  # Table S2, D1 (h) = theta 5 = 0.41 (0.2% RSE)
@@ -365,24 +365,24 @@ Xu_2017_daptomycin <- function() {
     otherStratum <- 1 - onCvvhd - onCvvhdf
 
     # Covariate multipliers shared by Eq 1 and Eq 6.
-    covTempCl <- (BODYTEMP / 37)^e_bodytemp_cl
-    covSexCl <- e_sexf_cl^SEXF
-    covIeacCl <- e_ieac_left_cl^DIS_IEAC_LEFT *
-      e_ieac_right_comp_cl^DIS_IEAC_RIGHT_COMP *
-      e_ieac_right_uncomp_cl^DIS_IEAC_RIGHT_UNCOMP *
-      e_bacteremia_comp_cl^DIS_BACTEREMIA_COMP *
-      e_bacteremia_uncomp_cl^DIS_BACTEREMIA_UNCOMP
+    covTempCl <- (BODYTEMP / 37)^cov_bodytemp_cl
+    covSexCl <- cov_sexf_cl^SEXF
+    covIeacCl <- cov_ieac_left_cl^DIS_IEAC_LEFT *
+      cov_ieac_right_comp_cl^DIS_IEAC_RIGHT_COMP *
+      cov_ieac_right_uncomp_cl^DIS_IEAC_RIGHT_UNCOMP *
+      cov_bacteremia_comp_cl^DIS_BACTEREMIA_COMP *
+      cov_bacteremia_uncomp_cl^DIS_BACTEREMIA_UNCOMP
 
     # Eq 1: dialysis clearance, modality-specific and scaled by membrane flux.
     clDialysis <- (RRT_HEMODIAL_STATUS * exp(lcl_hemodialysis) +
       PERIT_DIAL * exp(lcl_capd) +
       onCvvhd * exp(lcl_cvvhd) +
       onCvvhdf * exp(lcl_cvvhdf)) *
-      e_filt_flux_low_cl^FILT_FLUX_LOW *
-      e_filt_flux_high_cl^FILT_FLUX_HIGH
+      cov_filt_flux_low_cl^FILT_FLUX_LOW *
+      cov_filt_flux_high_cl^FILT_FLUX_HIGH
 
     # Eq 6: not-on-dialysis clearance, driven by baseline creatinine clearance.
-    clNotOnDialysis <- exp(lcl) * (CRCL / 80)^e_crcl_cl
+    clNotOnDialysis <- exp(lcl) * (CRCL / 80)^cov_crcl_cl
 
     cl <- (onDialysis * clDialysis + (1 - onDialysis) * clNotOnDialysis) *
       covTempCl * covSexCl * covIeacCl * exp(etalcl)
@@ -396,14 +396,14 @@ Xu_2017_daptomycin <- function() {
     q <- (otherStratum * exp(lq) +
       onCvvhd * exp(lq_cvvhd) +
       onCvvhdf * exp(lq_cvvhdf)) *
-      (WT / 70)^e_wt_q * exp(etalq)
+      (WT / 70)^cov_wt_q * exp(etalq)
 
     # Eq 4: peripheral volume, allometric on body weight and raised by infection.
     vp <- (otherStratum * exp(lvp) +
       onCvvhd * exp(lvp_cvvhd) +
       onCvvhdf * exp(lvp_cvvhdf)) *
-      (WT / 70)^e_wt_vp *
-      e_infect_active_vp^DIS_INFECT_ACTIVE * exp(etalvp)
+      (WT / 70)^cov_wt_vp *
+      cov_infect_active_vp^DIS_INFECT_ACTIVE * exp(etalvp)
 
     # Eq 5: estimated zero-order input duration. Dose records must carry
     # rate = -2 for rxode2 to honour dur(); a plain bolus ignores it.

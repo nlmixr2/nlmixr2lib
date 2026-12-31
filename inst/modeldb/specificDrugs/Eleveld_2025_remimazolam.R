@@ -142,11 +142,11 @@ Eleveld_2025_remimazolam <- function() {
     lq2 <- fixed(-1.211240); label("Remimazolam intercompartmental clearance Q3ref (L/min)") # Table 1 Q3ref = 0.298 L/min; $THETA(6) 'remimazolam log(q3)' = -1.211240 FIXED
     lfven_delay <- fixed(-2.022110); label("Mixing fraction of the delayed venous state in venous plasma (fraction)") # Table 1 Fven = 13.2%; $THETA(9) 'venous log(fraction)' = -2.022110 FIXED
     lkdelay_ven <- fixed(-4.237270); label("Arterio-venous first-order delay rate constant Kdelayref at 70 kg (1/min)") # Table 1 Kdelayref = 0.0144 1/min; $THETA(10) 'venous log(ke0)' = -4.237270 FIXED
-    e_age_vp2 <- fixed(7.308170); label("Age effect on remimazolam V3, K/1000 per year (unitless)") # Table 1 KV3~age = 7.31; $THETA(11) = 7.308170 FIXED
-    e_sexf_cl <- fixed(16.28020); label("Female sex effect on remimazolam CL, K/100 (unitless)") # Table 1 KCL~sex = 16.3; $THETA(12) = 16.28020 FIXED
-    e_sexf_vp2 <- fixed(28.70370); label("Female sex effect on remimazolam V3, K/100 (unitless)") # Table 1 KV3~sex = 28.7; $THETA(13) = 28.70370 FIXED
-    e_opioid_cl <- fixed(-13.93400); label("Concomitant opioid effect on remimazolam CL, K/100 (unitless)") # Table 1 KCL~opiates = -13.9; $THETA(14) = -13.93400 FIXED
-    e_hepimp_vp2 <- fixed(82.37880); label("Child-Pugh score > 8 effect on remimazolam V3, K/100 (unitless)") # Table 1 KV3~Pugh = 82.4; $THETA(15) = 82.37880 FIXED
+    cov_age_vp2 <- fixed(7.308170); label("Age effect on remimazolam V3, K/1000 per year (unitless)") # Table 1 KV3~age = 7.31; $THETA(11) = 7.308170 FIXED
+    cov_sexf_cl <- fixed(16.28020); label("Female sex effect on remimazolam CL, K/100 (unitless)") # Table 1 KCL~sex = 16.3; $THETA(12) = 16.28020 FIXED
+    cov_sexf_vp2 <- fixed(28.70370); label("Female sex effect on remimazolam V3, K/100 (unitless)") # Table 1 KV3~sex = 28.7; $THETA(13) = 28.70370 FIXED
+    cov_opioid_cl <- fixed(-13.93400); label("Concomitant opioid effect on remimazolam CL, K/100 (unitless)") # Table 1 KCL~opiates = -13.9; $THETA(14) = -13.93400 FIXED
+    cov_hepimp_vp2 <- fixed(82.37880); label("Child-Pugh score > 8 effect on remimazolam V3, K/100 (unitless)") # Table 1 KV3~Pugh = 82.4; $THETA(15) = 82.37880 FIXED
     f_venonly_etalcl <- fixed(1.861520); label("Multiplier of the remimazolam CL random-effect SD for venous-only sampling (unitless)") # Table 1 Kw2CL~ven = 1.86; $THETA(16) 'venous variance CL' = 1.861520 FIXED
 
     # CNS 7054 PK -- Table 1 ('CNS7054') and the supplementary $THETA block.
@@ -155,11 +155,11 @@ Eleveld_2025_remimazolam <- function() {
     lvp_cns7054 <- fixed(1.633100); label("CNS 7054 peripheral volume V2ref at 70 kg (L)") # Table 1 V2ref = 5.12 L; $THETA(24) 'CNS7054 log(v2)' = 1.633100 FIXED
     lcl_cns7054 <- fixed(-2.710040); label("CNS 7054 clearance CLref at 70 kg (L/min)") # Table 1 CLref = 0.0665 L/min; $THETA(20) 'CNS7054 log(cl)' = -2.710040 FIXED
     lq_cns7054 <- fixed(-1.961730); label("CNS 7054 intercompartmental clearance Q2ref (L/min)") # Table 1 Q2ref = 0.141 L/min; $THETA(25) 'CNS7054 log(q2)' = -1.961730 FIXED
-    e_esrd_cl_cns7054 <- fixed(-218.2610); label("End-stage renal disease effect on CNS 7054 CL, K/100 (unitless)") # Table 1 KCL~renal = -218; $THETA(26) = -218.2610 FIXED
-    e_wt_cns7054 <- fixed(0.5184820); label("CNS 7054 weight size exponent Kscale (unitless)") # Table 1 Kscale = 0.518; $THETA(27) 'CNS7054 size power' = 0.5184820 FIXED
-    e_opioid_cl_cns7054 <- fixed(-32.75030); label("Concomitant opioid effect on CNS 7054 CL, K/100 (unitless)") # Table 1 KCL~opiates = -32.8; $THETA(28) = -32.75030 FIXED
-    e_hepimp_q_cns7054 <- fixed(188.2800); label("Child-Pugh score > 8 effect on CNS 7054 Q2, K/100 (unitless)") # Table 1 KQ2~Pugh = 188; $THETA(29) = 188.2800 FIXED
-    e_age_q_cns7054 <- fixed(15.74090); label("Age effect on CNS 7054 Q2, K/1000 per year (unitless)") # Table 1 KQ2~age = 15.7; $THETA(30) = 15.74090 FIXED
+    cov_esrd_cl_cns7054 <- fixed(-218.2610); label("End-stage renal disease effect on CNS 7054 CL, K/100 (unitless)") # Table 1 KCL~renal = -218; $THETA(26) = -218.2610 FIXED
+    cov_wt_cns7054 <- fixed(0.5184820); label("CNS 7054 weight size exponent Kscale (unitless)") # Table 1 Kscale = 0.518; $THETA(27) 'CNS7054 size power' = 0.5184820 FIXED
+    cov_opioid_cl_cns7054 <- fixed(-32.75030); label("Concomitant opioid effect on CNS 7054 CL, K/100 (unitless)") # Table 1 KCL~opiates = -32.8; $THETA(28) = -32.75030 FIXED
+    cov_hepimp_q_cns7054 <- fixed(188.2800); label("Child-Pugh score > 8 effect on CNS 7054 Q2, K/100 (unitless)") # Table 1 KQ2~Pugh = 188; $THETA(29) = 188.2800 FIXED
+    cov_age_q_cns7054 <- fixed(15.74090); label("Age effect on CNS 7054 Q2, K/1000 per year (unitless)") # Table 1 KQ2~age = 15.7; $THETA(30) = 15.74090 FIXED
 
     # Inter-individual variability, Table 1 'IIV (omega2)' column (variances
     # in the log domain).
@@ -193,19 +193,19 @@ Eleveld_2025_remimazolam <- function() {
     # Size factors (reference individual 70 kg, 35 years).
     vsiz <- WT / 70
     csiz <- vsiz^0.75
-    vsiz_cns7054 <- vsiz^e_wt_cns7054
+    vsiz_cns7054 <- vsiz^cov_wt_cns7054
 
     # Remimazolam disposition. Q2 and Q3 use compartmental allometry on the
     # individual V2 and V3, as in the supplementary $PK.
     vc <- vsiz * exp(lvc + etalvc)
     vp <- vsiz * exp(lvp + etalvp)
-    vp2 <- vsiz * exp(lvp2 + etalvp2 + e_age_vp2 / 1000 * (AGE - 35) +
-      e_sexf_vp2 / 100 * SEXF + e_hepimp_vp2 / 100 * HEPIMP_MODSEV)
+    vp2 <- vsiz * exp(lvp2 + etalvp2 + cov_age_vp2 / 1000 * (AGE - 35) +
+      cov_sexf_vp2 / 100 * SEXF + cov_hepimp_vp2 / 100 * HEPIMP_MODSEV)
     # Venous-only sampling scales the SD of the CL random effect by 1.86
     # (supplementary $PK ETA(4)*ETCLV).
     etacl_scale <- 1 + (f_venonly_etalcl - 1) * SAMPLE_VENOUS_ONLY
-    cl <- csiz * exp(lcl + etalcl * etacl_scale + e_sexf_cl / 100 * SEXF +
-      e_opioid_cl / 100 * CONMED_OPIOID)
+    cl <- csiz * exp(lcl + etalcl * etacl_scale + cov_sexf_cl / 100 * SEXF +
+      cov_opioid_cl / 100 * CONMED_OPIOID)
     q <- (vp / exp(lvp))^0.75 * exp(lq + etalq)
     q2 <- (vp2 / exp(lvp2))^0.75 * exp(lq2 + etalq2)
 
@@ -217,10 +217,10 @@ Eleveld_2025_remimazolam <- function() {
     vc_cns7054 <- exp(lvc_cns7054 + etalvc_cns7054) * vsiz_cns7054
     vp_cns7054 <- exp(lvp_cns7054 + etalvp_cns7054) * vsiz_cns7054
     cl_cns7054 <- exp(lcl_cns7054 + etalcl_cns7054 +
-      e_esrd_cl_cns7054 / 100 * RENALIMP_ESRD +
-      e_opioid_cl_cns7054 / 100 * CONMED_OPIOID) * vsiz_cns7054^0.75
+      cov_esrd_cl_cns7054 / 100 * RENALIMP_ESRD +
+      cov_opioid_cl_cns7054 / 100 * CONMED_OPIOID) * vsiz_cns7054^0.75
     q_cns7054 <- exp(lq_cns7054 + etalq_cns7054 +
-      e_hepimp_q_cns7054 / 100 * HEPIMP_MODSEV + e_age_q_cns7054 / 1000 * (AGE - 35)) *
+      cov_hepimp_q_cns7054 / 100 * HEPIMP_MODSEV + cov_age_q_cns7054 / 1000 * (AGE - 35)) *
       (vp_cns7054 / exp(lvp_cns7054))^0.75
     ktr <- exp(lktr + etalktr) * vsiz_cns7054^(-0.25)
 

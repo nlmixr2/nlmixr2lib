@@ -79,7 +79,7 @@ below collects them.
 | Model | Parameter | Value | Source location |
 |-------|-----------|-------|-----------------|
 | both | PK `lka`, `ltlag`, `lcl`, `lvc`, `lq`, `lvp` | see files | S2 Table (infected NHP column; uninfected human column) |
-| cyno | `e_dose_tecovirimat_mgkg_ka/_cl/_vc` | 0.160 / 0.093 / 0.623 | S2 Table, infected NHP formulae |
+| cyno | `cov_dose_tecovirimat_mgkg_ka/_cl/_vc` | 0.160 / 0.093 / 0.623 | S2 Table, infected NHP formulae |
 | both | PK IIV (`etalka`, `etalcl`, ...) | (IIV%/100)^2 | S2 Table 'IIV (%)' |
 | both | PK `addSd`, `propSd` | 0.133 ng/mL, 30% (cyno); 10.92 ng/mL, 27% (human) | S2 Table error rows |
 | both | `lke0` | log(0.004) 1/day | S1 Table; Table 1 |

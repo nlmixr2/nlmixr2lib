@@ -410,7 +410,7 @@ knitr::kable(
   appears in the model.
 * **Creatinine clearance.** Computed via Cockcroft-Gault (raw mL/min) on the
   virtual cohort, matching the source paper's covariate assay. Per the
-  covariate-columns register, the canonical CRCL column accepts raw
+  covariate register, the canonical CRCL column accepts raw
   Cockcroft-Gault mL/min when the per-model description records the assay
   form -- this model records it as such.
 * **Reference dose for the comparison ratio.** The paper computes AUC and

@@ -79,12 +79,12 @@ Bartels_2021_glycopyrronium <- function() {
     lvp <- fixed(log(1300)); label("Apparent peripheral volume Vp/F (L)") # Table 5 GLY 'Vp/F (L)' 1300 (fixed)
 
     # Covariate effects: Table 5 GLY column and Sect. 3.4 text.
-    e_wt_cl <- fixed(0.75); label("Power exponent of (WT/75) on CL/F (unitless)") # Table 5 GLY 'Body weight on CL/F' 0.75 (fixed)
-    e_wt_vc <- fixed(1); label("Power exponent of (WT/75) on Vc/F (unitless)") # Table 5 GLY 'Body weight on Vc/F' 1 (fixed)
-    e_wt_q <- fixed(0.75); label("Power exponent of (WT/75) on Q/F (unitless)") # Table 5 GLY 'Body weight on Q/F' 0.75 (fixed)
-    e_wt_vp <- fixed(1); label("Power exponent of (WT/75) on Vp/F (unitless)") # Table 5 GLY 'Body weight on Vp/F' 1 (fixed)
-    e_race_japanese_vc <- -0.65; label("Log-scale effect of Japanese ethnicity on Vc/F (unitless)") # Table 5 GLY 'Japanese ethnicity on Vc/F' -0.65 (RSE 32%)
-    e_race_other_vc <- -0.063; label("Log-scale effect of grouped-race 'other' on Vc/F (unitless)") # Sect. 3.4 text: effect of non-Caucasian/Japanese patients -0.063 (RSE 320%)
+    cov_wt_cl <- fixed(0.75); label("Power exponent of (WT/75) on CL/F (unitless)") # Table 5 GLY 'Body weight on CL/F' 0.75 (fixed)
+    cov_wt_vc <- fixed(1); label("Power exponent of (WT/75) on Vc/F (unitless)") # Table 5 GLY 'Body weight on Vc/F' 1 (fixed)
+    cov_wt_q <- fixed(0.75); label("Power exponent of (WT/75) on Q/F (unitless)") # Table 5 GLY 'Body weight on Q/F' 0.75 (fixed)
+    cov_wt_vp <- fixed(1); label("Power exponent of (WT/75) on Vp/F (unitless)") # Table 5 GLY 'Body weight on Vp/F' 1 (fixed)
+    cov_race_japanese_vc <- -0.65; label("Log-scale effect of Japanese ethnicity on Vc/F (unitless)") # Table 5 GLY 'Japanese ethnicity on Vc/F' -0.65 (RSE 32%)
+    cov_race_other_vc <- -0.063; label("Log-scale effect of grouped-race 'other' on Vc/F (unitless)") # Sect. 3.4 text: effect of non-Caucasian/Japanese patients -0.063 (RSE 320%)
 
     # Between-subject variability: Table 5 reports SDs of the random effects.
     # Variances are SD^2; the CL/F-Vc/F covariance is r * SD_CL * SD_Vc
@@ -98,10 +98,10 @@ Bartels_2021_glycopyrronium <- function() {
   model({
     # Individual parameters (Sect. 2.4 Eqs. 1-2; multiplicative exponential BSV,
     # Sect. 2.3).
-    cl <- exp(lcl + etalcl) * (WT / 75)^e_wt_cl
-    vc <- exp(lvc + etalvc + e_race_japanese_vc * RACE_JAPANESE + e_race_other_vc * RACE_OTHER) * (WT / 75)^e_wt_vc
-    q <- exp(lq) * (WT / 75)^e_wt_q
-    vp <- exp(lvp) * (WT / 75)^e_wt_vp
+    cl <- exp(lcl + etalcl) * (WT / 75)^cov_wt_cl
+    vc <- exp(lvc + etalvc + cov_race_japanese_vc * RACE_JAPANESE + cov_race_other_vc * RACE_OTHER) * (WT / 75)^cov_wt_vc
+    q <- exp(lq) * (WT / 75)^cov_wt_q
+    vp <- exp(lvp) * (WT / 75)^cov_wt_vp
 
     kel <- cl / vc
     k12 <- q / vc

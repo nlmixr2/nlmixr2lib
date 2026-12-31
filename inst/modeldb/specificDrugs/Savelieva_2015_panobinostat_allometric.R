@@ -184,24 +184,24 @@ Savelieva_2015_panobinostat_allometric <- function() {
     # writes the same two numbers as literal constants on Q3, V3, Q4 and V4, so
     # these two parameters carry the exponents for every clearance and every
     # volume in the model.
-    e_wt_cl <- fixed(0.750); label("Allometric exponent on weight relative to 70 kg for all clearances (unitless)")  # Suppl Table S3b, Theta 10 'CL.WT' = 0.750, SE and bootstrap reported as NA; same value hardcoded on Q3 and Q4 in Suppl Table S3a
-    e_wt_vc <- fixed(1.000); label("Allometric exponent on weight relative to 70 kg for all volumes (unitless)")     # Suppl Table S3b, Theta 11 'V2.WT' = 1.000, SE and bootstrap reported as NA; same value hardcoded on V3 and V4 in Suppl Table S3a
+    cov_wt_cl <- fixed(0.750); label("Allometric exponent on weight relative to 70 kg for all clearances (unitless)")  # Suppl Table S3b, Theta 10 'CL.WT' = 0.750, SE and bootstrap reported as NA; same value hardcoded on Q3 and Q4 in Suppl Table S3a
+    cov_wt_vc <- fixed(1.000); label("Allometric exponent on weight relative to 70 kg for all volumes (unitless)")     # Suppl Table S3b, Theta 11 'V2.WT' = 1.000, SE and bootstrap reported as NA; same value hardcoded on V3 and V4 in Suppl Table S3a
 
     # Age effects, one per disposition parameter.
-    e_age_cl  <- 0.137;  label("Power exponent on age relative to 61 years for clearance (unitless)")                          # Suppl Table S3b, Theta 12 'CL.AGE' = 0.137, PctSE 63.06, bootstrap Q10-Q90 0.018-0.243
-    e_age_vc  <- -0.005; label("Power exponent on age relative to 61 years for central volume (unitless)")                     # Suppl Table S3b, Theta 13 'V2.AGE' = -0.005, PctSE 213.48, bootstrap Q10-Q90 -0.146 to 0.410
-    e_age_q   <- 0.410;  label("Power exponent on age relative to 61 years for intercompartmental clearance Q3 (unitless)")    # Suppl Table S3b, Theta 22 'Q3.AGE' = 0.410, PctSE 59.43, bootstrap Q10-Q90 0.098-0.742
-    e_age_vp  <- 0.713;  label("Power exponent on age relative to 61 years for peripheral1 volume V3 (unitless)")              # Suppl Table S3b, Theta 23 'V3.AGE' = 0.713, PctSE 43.37, bootstrap Q10-Q90 0.395-1.145
-    e_age_q2  <- 0.212;  label("Power exponent on age relative to 61 years for intercompartmental clearance Q4 (unitless)")    # Suppl Table S3b, Theta 24 'Q4.AGE' = 0.212, PctSE 78.25, bootstrap Q10-Q90 0.008-0.345
-    e_age_vp2 <- 0.530;  label("Power exponent on age relative to 61 years for peripheral2 volume V4 (unitless)")              # Suppl Table S3b, Theta 25 'V4.AGE' = 0.530, PctSE 28.50, bootstrap Q10-Q90 0.331-0.698
+    cov_age_cl  <- 0.137;  label("Power exponent on age relative to 61 years for clearance (unitless)")                          # Suppl Table S3b, Theta 12 'CL.AGE' = 0.137, PctSE 63.06, bootstrap Q10-Q90 0.018-0.243
+    cov_age_vc  <- -0.005; label("Power exponent on age relative to 61 years for central volume (unitless)")                     # Suppl Table S3b, Theta 13 'V2.AGE' = -0.005, PctSE 213.48, bootstrap Q10-Q90 -0.146 to 0.410
+    cov_age_q   <- 0.410;  label("Power exponent on age relative to 61 years for intercompartmental clearance Q3 (unitless)")    # Suppl Table S3b, Theta 22 'Q3.AGE' = 0.410, PctSE 59.43, bootstrap Q10-Q90 0.098-0.742
+    cov_age_vp  <- 0.713;  label("Power exponent on age relative to 61 years for peripheral1 volume V3 (unitless)")              # Suppl Table S3b, Theta 23 'V3.AGE' = 0.713, PctSE 43.37, bootstrap Q10-Q90 0.395-1.145
+    cov_age_q2  <- 0.212;  label("Power exponent on age relative to 61 years for intercompartmental clearance Q4 (unitless)")    # Suppl Table S3b, Theta 24 'Q4.AGE' = 0.212, PctSE 78.25, bootstrap Q10-Q90 0.008-0.345
+    cov_age_vp2 <- 0.530;  label("Power exponent on age relative to 61 years for peripheral2 volume V4 (unitless)")              # Suppl Table S3b, Theta 25 'V4.AGE' = 0.530, PctSE 28.50, bootstrap Q10-Q90 0.331-0.698
 
     # Race factors, on CL and V2 only.
-    e_race_asian_cl <- 1.203; label("Multiplicative factor on clearance for Asian relative to Caucasian patients (unitless)")        # Suppl Table S3b, Theta 14 'CL.ASIAN' = 1.203, PctSE 8.44, bootstrap Q10-Q90 1.087-1.333
-    e_race_asian_vc <- 2.060; label("Multiplicative factor on central volume for Asian relative to Caucasian patients (unitless)")   # Suppl Table S3b, Theta 15 'V2.ASIAN' = 2.060, PctSE 30.75, bootstrap Q10-Q90 1.253-2.817
-    e_race_black_cl <- 0.941; label("Multiplicative factor on clearance for Black relative to Caucasian patients (unitless)")        # Suppl Table S3b, Theta 16 'CL.BLACK' = 0.941, PctSE 14.31, bootstrap Q10-Q90 0.802-1.125
-    e_race_black_vc <- 1.817; label("Multiplicative factor on central volume for Black relative to Caucasian patients (unitless)")   # Suppl Table S3b, Theta 17 'V2.BLACK' = 1.817, PctSE 36.95, bootstrap Q10-Q90 1.080-2.928
-    e_race_other_cl <- 0.665; label("Multiplicative factor on clearance for race category 'other' relative to Caucasian (unitless)")      # Suppl Table S3b, Theta 18 'CL.OTHER' = 0.665, PctSE 20.98, bootstrap Q10-Q90 0.513-0.877
-    e_race_other_vc <- 0.835; label("Multiplicative factor on central volume for race category 'other' relative to Caucasian (unitless)") # Suppl Table S3b, Theta 19 'V2.OTHER' = 0.835, PctSE 30.76, bootstrap Q10-Q90 0.609-1.300
+    cov_race_asian_cl <- 1.203; label("Multiplicative factor on clearance for Asian relative to Caucasian patients (unitless)")        # Suppl Table S3b, Theta 14 'CL.ASIAN' = 1.203, PctSE 8.44, bootstrap Q10-Q90 1.087-1.333
+    cov_race_asian_vc <- 2.060; label("Multiplicative factor on central volume for Asian relative to Caucasian patients (unitless)")   # Suppl Table S3b, Theta 15 'V2.ASIAN' = 2.060, PctSE 30.75, bootstrap Q10-Q90 1.253-2.817
+    cov_race_black_cl <- 0.941; label("Multiplicative factor on clearance for Black relative to Caucasian patients (unitless)")        # Suppl Table S3b, Theta 16 'CL.BLACK' = 0.941, PctSE 14.31, bootstrap Q10-Q90 0.802-1.125
+    cov_race_black_vc <- 1.817; label("Multiplicative factor on central volume for Black relative to Caucasian patients (unitless)")   # Suppl Table S3b, Theta 17 'V2.BLACK' = 1.817, PctSE 36.95, bootstrap Q10-Q90 1.080-2.928
+    cov_race_other_cl <- 0.665; label("Multiplicative factor on clearance for race category 'other' relative to Caucasian (unitless)")      # Suppl Table S3b, Theta 18 'CL.OTHER' = 0.665, PctSE 20.98, bootstrap Q10-Q90 0.513-0.877
+    cov_race_other_vc <- 0.835; label("Multiplicative factor on central volume for race category 'other' relative to Caucasian (unitless)") # Suppl Table S3b, Theta 19 'V2.OTHER' = 0.835, PctSE 30.76, bootstrap Q10-Q90 0.609-1.300
 
     # Interindividual variability. Exponential parameterization throughout
     # (Savelieva 2015 Methods), so the tabulated OMEGA entries are variances on
@@ -236,18 +236,18 @@ Savelieva_2015_panobinostat_allometric <- function() {
     #   Q4  = THETA(5)*(WT0/70)**0.75*EXP(ETA(5))*(AGE0/61)**THETA(24)
     #   V4  = THETA(6)*(WT0/70)     *EXP(ETA(6))*(AGE0/61)**THETA(25)
     # The literal 0.75 and 1 on the peripheral parameters are the same two
-    # allometric exponents carried by e_wt_cl and e_wt_vc.
-    wt_cl   <- (WT / 70)^e_wt_cl
-    wt_vc   <- (WT / 70)^e_wt_vc
-    race_cl <- e_race_asian_cl^RACE_ASIAN * e_race_black_cl^RACE_BLACK * e_race_other_cl^RACE_OTHER
-    race_vc <- e_race_asian_vc^RACE_ASIAN * e_race_black_vc^RACE_BLACK * e_race_other_vc^RACE_OTHER
+    # allometric exponents carried by cov_wt_cl and cov_wt_vc.
+    wt_cl   <- (WT / 70)^cov_wt_cl
+    wt_vc   <- (WT / 70)^cov_wt_vc
+    race_cl <- cov_race_asian_cl^RACE_ASIAN * cov_race_black_cl^RACE_BLACK * cov_race_other_cl^RACE_OTHER
+    race_vc <- cov_race_asian_vc^RACE_ASIAN * cov_race_black_vc^RACE_BLACK * cov_race_other_vc^RACE_OTHER
 
-    cl  <- exp(lcl  + etalcl)  * wt_cl * (AGE / 61)^e_age_cl * race_cl
-    vc  <- exp(lvc  + etalvc)  * wt_vc * (AGE / 61)^e_age_vc * race_vc
-    q   <- exp(lq   + etalq)   * wt_cl * (AGE / 61)^e_age_q
-    vp  <- exp(lvp  + etalvp)  * wt_vc * (AGE / 61)^e_age_vp
-    q2  <- exp(lq2  + etalq2)  * wt_cl * (AGE / 61)^e_age_q2
-    vp2 <- exp(lvp2 + etalvp2) * wt_vc * (AGE / 61)^e_age_vp2
+    cl  <- exp(lcl  + etalcl)  * wt_cl * (AGE / 61)^cov_age_cl * race_cl
+    vc  <- exp(lvc  + etalvc)  * wt_vc * (AGE / 61)^cov_age_vc * race_vc
+    q   <- exp(lq   + etalq)   * wt_cl * (AGE / 61)^cov_age_q
+    vp  <- exp(lvp  + etalvp)  * wt_vc * (AGE / 61)^cov_age_vp
+    q2  <- exp(lq2  + etalq2)  * wt_cl * (AGE / 61)^cov_age_q2
+    vp2 <- exp(lvp2 + etalvp2) * wt_vc * (AGE / 61)^cov_age_vp2
 
     # Formulation-dependent absorption, written as the source's linear switches
     # 'KA = THETA(7)*(1-FORM) + THETA(8)*FORM' and

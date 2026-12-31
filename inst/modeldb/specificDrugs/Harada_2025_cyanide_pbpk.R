@@ -22,7 +22,7 @@ Harada_2025_cyanide_pbpk <- function() {
 
   # The endogenous sulfane-sulfur donor pool that rhodanese consumes when
   # converting CN to thiocyanate. Cyanide-specific detoxification mechanism
-  # with no canonical counterpart in inst/references/compartment-names.md, so
+  # with no canonical counterpart in data-raw/registers/compartments/, so
   # it is declared paper-specific rather than forced onto an unrelated name.
   paper_specific_compartments <- c("sulfur_donor")
 

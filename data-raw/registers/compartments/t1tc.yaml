@@ -9,6 +9,6 @@ role: Ratio of the first evoked electromyographic twitch response to train-of-fo
 example_models: Chae_2024_rocuronium.R
 notes: Ratified by the maintainers 2026-12-19. A fraction in `[0, 1]`, distinct from
   the T4/T1 train-of-four ratio (`NMB` on the x100 scale in `Kleijn_2011_sugammadex_rocuronium.R`).
-  Paired with `lec50_t1tc` and `hill_t1tc` in `parameter-names.md`.
+  Paired with `lec50_t1tc` and `hill_t1tc` in `data-raw/registers/parameters/`.
 gloss: canonical train-of-four first-twitch-to-control-twitch ratio PD output
 section: Paper-specific PD-endpoint output states

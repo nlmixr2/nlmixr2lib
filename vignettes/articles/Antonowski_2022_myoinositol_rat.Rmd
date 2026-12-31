@@ -1,0 +1,339 @@
+---
+title: "Myo-inositol (Antonowski 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Myo-inositol (Antonowski 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Antonowski_2022_myoinositol_rat"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Antonowski_2022_myoinositol_rat"))$description`
+* Article: [Int J Mol Sci. 2022;23(19):11246](https://doi.org/10.3390/ijms231911246)
+
+This is a preclinical (Wistar rat) one-compartment oral PK model for
+myo-inositol, a ubiquitous endogenous sugar alcohol. The distinctive feature is
+a zero-order endogenous input `kin` that holds the pre-dose baseline serum
+concentration `C0`: after an oral dose the serum concentration relaxes back to
+`C0`, not to zero (Antonowski 2022, Figure 2). The apparent clearance and volume
+(`CL/F`, `V/F`) absorb the uncertain oral bioavailability.
+
+# Population
+
+Nine healthy male Wistar rats (6 weeks old, body weight 302-391 g) each received
+a single 2 g/kg oral gavage of myo-inositol in distilled water after a 12 h
+fast. To limit the blood volume drawn per animal, the rats were split into three
+sparse-sampling groups of three (Antonowski 2022, Table 2): group 1 sampled at
+0, 0.25, 0.5, 1 and 24 h; group 2 at 0, 2, 4, 8, 12 and 24 h; group 3 at 0, 1.5,
+36 and 48 h. Serum myo-inositol was quantified as its TMS derivative by
+high-resolution gas chromatography with xylitol as internal standard. The PK
+model was fit in NONMEM 7.3.0 (Wings for NONMEM).
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Antonowski_2022_myoinositol_rat")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/endogenous/Antonowski_2022_myoinositol_rat.R`. The table
+below collects them in one place for review.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` (Ka)           | 1.89 1/h | Table 1 (10.7% CV) |
+| `lcl` (CL/F)         | 0.853 L/h | Table 1 (10.1% CV) |
+| `lvc` (V/F)          | 5.1 L | Table 1 (6.5% CV) |
+| `lrbase` (C0)        | 10 mg/L | Table 1 (4.0% CV) |
+| `propSd`             | 0.4930 | Table 1: sigma^2 = 24.3% (11.6% CV) |
+| `d/dt(depot) = -ka*depot` | n/a | Section 4.3, Figure 4 |
+| `d/dt(central) = ka*depot + kin - kel*central` | n/a | Section 4.3, Figure 4 |
+| `kel = (CL/F)/(V/F)` | 0.17 1/h | Table 1 secondary parameter |
+| `kin = C0*(CL/F)`    | 8.53 | Section 4.3, Table 1 secondary parameter |
+| `central(0) = C0*(V/F)` | n/a | Section 4.3 |
+| `Cc = central/(V/F)` | n/a | Section 4.3 |
+
+## Units of each ODE term
+
+| Term | Units |
+|------|-------|
+| `depot`, `central` (states) | mg |
+| `ka * depot` | (1/h) * mg = mg/h |
+| `kel * central` | (1/h) * mg = mg/h |
+| `kin` | mg/L * L/h = mg/h |
+| `Cc = central / vc` | mg / L = mg/L |
+
+All three right-hand-side terms of `d/dt(central)` are in mg/h, matching
+`d/dt(central)` = [mg]/[h]. `kin = C0 * (CL/F)` has units (mg/L)*(L/h) = mg/h,
+confirming the zero-order endogenous input is a mass rate.
+
+# Virtual cohort
+
+Original observed concentration-time data are not publicly available. The nine
+rats are reconstructed from their Table 2 body weights; each receives its
+weight-based 2 g/kg oral dose. The model carries no between-subject variability
+(Antonowski 2022 Table 1 reports typical values only), so each rat's predicted
+profile differs only through its dose (body weight).
+
+```{r cohort}
+rats <- tibble::tribble(
+  ~id, ~group,     ~wt_g,
+  1L,  "group 1", 328,
+  2L,  "group 1", 316,
+  3L,  "group 1", 302,
+  4L,  "group 2", 309,
+  5L,  "group 2", 317,
+  6L,  "group 2", 330,
+  7L,  "group 3", 391,
+  8L,  "group 3", 361,
+  9L,  "group 3", 359
+) |>
+  dplyr::mutate(
+    wt_kg   = wt_g / 1000,
+    dose_mg = 2000 * wt_kg # 2 g/kg = 2000 mg/kg
+  )
+
+obs_grid <- seq(0, 48, by = 0.25)
+
+make_rat <- function(id, group, wt_kg, dose_mg, obs_grid) {
+  dplyr::bind_rows(
+    data.frame(id = id, time = 0, evid = 1L, amt = dose_mg, cmt = "depot"),
+    data.frame(
+      id = id, time = obs_grid, evid = 0L, amt = 0, cmt = "central"
+    )
+  ) |>
+    dplyr::mutate(group = group, wt_kg = wt_kg, dose_mg = dose_mg)
+}
+
+events <- do.call(
+  rbind,
+  Map(
+    make_rat, rats$id, rats$group, rats$wt_kg, rats$dose_mg,
+    MoreArgs = list(obs_grid = obs_grid)
+  )
+)
+
+# Disjoint subject keys (one dose event each): guards the multi-subject merge.
+stopifnot(!anyDuplicated(unique(events[events$evid == 1L, c("id", "time")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Antonowski_2022_myoinositol_rat")
+sim <- rxode2::rxSolve(
+  mod, events,
+  keep = c("group", "wt_kg", "dose_mg")
+) |>
+  as.data.frame()
+# A subject rxode2 could not solve comes back as NA in every row, with only a
+# warning. Fail here rather than let a later summary hide it.
+stopifnot(!anyNA(sim$Cc))
+```
+
+# Replicate Figure 2 (observed vs individual-predicted profiles)
+
+```{r figure-2, fig.width = 7, fig.height = 6}
+# Replicates Figure 2 of Antonowski 2022: each rat's myo-inositol serum
+# concentration rises to a peak within the first hour, then declines back toward
+# the endogenous baseline C0 = 10 mg/L over 48 h.
+ggplot(sim, aes(time, Cc, group = id)) +
+  geom_line() +
+  geom_hline(yintercept = 10, linetype = "dashed", colour = "grey50") +
+  facet_wrap(~id, labeller = labeller(id = \(x) paste("ID:", x))) +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Myo-inositol concentration (mg/L)",
+    title = "Figure 2 - predicted serum profiles by rat",
+    caption = paste(
+      "Replicates Figure 2 of Antonowski 2022.",
+      "Dashed line: endogenous baseline C0 = 10 mg/L."
+    )
+  )
+```
+
+The predicted profiles reproduce the published behaviour: a sharp peak around
+1-1.5 h (~100-150 mg/L, varying with the rat's weight-based dose) and a decline
+back to the ~10-11 mg/L endogenous plateau by 48 h.
+
+```{r figure-2-checks}
+# Peak within the first ~2 h and in the published 100-150 mg/L envelope.
+peak_tbl <- sim |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(
+    cmax  = max(Cc),
+    tmax  = time[which.max(Cc)],
+    c48   = Cc[which.min(abs(time - 48))],
+    .groups = "drop"
+  )
+stopifnot(
+  all(peak_tbl$tmax > 1 & peak_tbl$tmax < 2),
+  all(peak_tbl$cmax > 90 & peak_tbl$cmax < 160),
+  # Serum returns to the endogenous baseline, not to zero.
+  all(abs(peak_tbl$c48 - 10) < 1)
+)
+```
+
+# Endogenous baseline checks
+
+Myo-inositol has a non-zero endogenous steady state. Two structural checks
+confirm the zero-order input `kin` and the initial condition are encoded
+correctly.
+
+## Steady-state hold (no dose)
+
+With no oral dose, the serum concentration must sit at the baseline `C0` for all
+time: the endogenous input exactly balances elimination.
+
+```{r steady-state}
+hold_ev <- data.frame(
+  id = 1L, time = seq(0, 48, by = 1), evid = 0L, amt = 0, cmt = "central"
+)
+hold <- rxode2::rxSolve(mod, hold_ev) |> as.data.frame()
+stopifnot(max(abs(hold$Cc - 10)) < 1e-6)
+```
+
+## Secondary-parameter identities
+
+The model's derived micro-constants must reproduce the secondary parameters in
+Table 1: `kel = (CL/F)/(V/F)`, `kin = C0*(CL/F)`, and `t1/2 = ln(2)/kel`.
+
+```{r secondary-params}
+kel_mod   <- unique(sim$kel)
+kin_mod   <- unique(sim$kin)
+thalf_mod <- log(2) / kel_mod
+
+secondary <- tibble::tibble(
+  Parameter = c("kel (1/h)", "t1/2 (h)", "kin"),
+  Simulated = c(kel_mod, thalf_mod, kin_mod),
+  `Table 1` = c(0.17, 4.08, 8.53)
+)
+knitr::kable(secondary, digits = 3, caption = "Secondary parameters vs Table 1.")
+
+stopifnot(
+  isTRUE(all.equal(kel_mod, 0.853 / 5.1, tolerance = 1e-6)),
+  isTRUE(all.equal(kin_mod, 8.53, tolerance = 1e-6)),
+  # Table rounds kel to 0.17 -> t1/2 = 4.08 h; the un-rounded model gives 4.14 h.
+  abs(kel_mod - 0.17) < 0.01,
+  abs(thalf_mod - 4.08) < 0.1
+)
+```
+
+# PKNCA validation (dose contribution above baseline)
+
+The paper's secondary AUC is `AUC = F*D/CL`, the exposure the oral dose adds
+above the endogenous baseline, integrated to infinity. Subtracting `C0` from the
+simulated serum concentration yields an extravascular profile that starts and
+ends at zero, so standard NCA applies. Its terminal slope is `kel`, and its
+dose-normalised `AUCinf` equals `(dose/kg)/(CL/F)`.
+
+```{r pknca}
+c0 <- 10
+sim_nca_raw <- sim |>
+  dplyr::transmute(
+    id, time, group, wt_kg, dose_mg,
+    Cc = Cc - c0 # dose contribution above the endogenous baseline
+  )
+# NA here would be a failed subject; the relative floor allows only solver
+# undershoot in the far tail.
+stopifnot(
+  !anyNA(sim_nca_raw$Cc),
+  all(sim_nca_raw$Cc >= -1e-6 * max(sim_nca_raw$Cc))
+)
+
+# Trim each profile's post-peak tail where it has decayed into solver noise.
+sim_nca <- sim_nca_raw |>
+  dplyr::group_by(id, group) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | group + id)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, group)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | group + id)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+)
+
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(dplyr::distinct(rats, id, wt_kg), by = "id") |>
+  dplyr::mutate(
+    # Dose-normalise AUCinf per kg body weight: (mg*h/L)/kg, then to g*h/L/kg.
+    auc_perkg_g = aucinf.obs / wt_kg / 1000
+  )
+```
+
+## Comparison against Table 1
+
+```{r nca_compare}
+comparison <- tibble::tribble(
+  ~`NCA parameter`,            ~Simulated,                    ~`Table 1`,
+  "t1/2 (h)",                  stats::median(nca_wide$half.life),  4.08,
+  "Tmax (h)",                  stats::median(nca_wide$tmax),       1.0,
+  "AUCinf / dose (g*h/L/kg)",  stats::median(nca_wide$auc_perkg_g), 2.34
+)
+knitr::kable(
+  comparison, digits = 3,
+  caption = paste(
+    "Simulated (median over 9 rats) vs Antonowski 2022 Table 1.",
+    "Tmax is the published qualitative peak (~1 h, Figure 2);",
+    "AUC is F*D/CL dose-normalised per kg."
+  )
+)
+
+stopifnot(
+  # Terminal half-life reproduces the paper within rounding.
+  abs(stats::median(nca_wide$half.life) - 4.08) < 0.25,
+  # Dose-normalised AUCinf reproduces F*D/CL = 2.345 g*h/L/kg.
+  abs(stats::median(nca_wide$auc_perkg_g) - 2.34) / 2.34 < 0.05
+)
+```
+
+# Assumptions and deviations
+
+- **No between-subject variability.** Antonowski 2022 Table 1 reports only
+  typical values with their estimation precision (% CV = relative standard
+  error); no IIV (omega) terms are reported. The model is therefore encoded with
+  no etas, and the nine rats differ only through their weight-based dose.
+- **Proportional residual error magnitude.** Table 1 tabulates the proportional
+  residual as "sigma^2 (%) = 24.3". The maintainers read this as a variance
+  (sigma^2 = 0.243), giving a proportional residual SD of sqrt(0.243) = 0.4930.
+  An alternative reading (24.3% as a CV, propSd = 0.243) is possible; the choice
+  changes only the width of a residual-error band and does not affect any
+  typical-value prediction or the NCA checks above.
+- **AUC unit label.** Table 1 labels the secondary AUC as "mg/L*h/kg" with value
+  2.34, but `F*D/CL` with the dose in g/kg (2 / 0.853) gives 2.34 only in
+  **g*h/L/kg**; the "mg" in the printed unit appears to be a typographical slip.
+  The comparison above uses g*h/L/kg.
+- **Allometric size.** The Discussion mentions "allometric size based on
+  weight", but Table 1 reports no allometric exponent and the Section 4.3
+  equations carry no weight term. Body weight enters the model only through the
+  per-kg oral dose (2 g/kg x weight); no allometric scaling of CL/F or V/F is
+  applied, because the paper publishes no exponent to apply.
+- **Observed data.** The individual observed concentration-time points are shown
+  only in Figures 2 and 3 and are not tabulated, so the figure replication shows
+  the model-predicted curves (which match the published red individual-prediction
+  lines) rather than an overlay of digitised points. Table 2's "Mean MI in rat
+  serum" is a per-rat mean across that rat's sampling times, not a profile, and
+  is not used as a validation target.
+- No correction or erratum notice was found for this article as of 2026-12-27.

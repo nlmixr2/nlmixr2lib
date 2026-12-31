@@ -222,7 +222,7 @@ Li_2025_lacosamide <- function() {
     # higher BW necessitates increased LCM doses". Positive exponent.
     # Consistent.
     # ================================================================
-    e_wt_cl <- 0.294; label("Power exponent on (WT/30 kg) for CL/F (unitless)")              # Table 2 Model I: "CL-BW" = 0.294, RSE 14.1% (bootstrap median 0.296, 95% CI 0.207-0.380). Also the exponent printed in Results Eq. 1.
+    cov_wt_cl <- 0.294; label("Power exponent on (WT/30 kg) for CL/F (unitless)")              # Table 2 Model I: "CL-BW" = 0.294, RSE 14.1% (bootstrap median 0.296, 95% CI 0.207-0.380). Also the exponent printed in Results Eq. 1.
 
     # ================================================================
     # Inter-individual variability -- Li 2025 Table 2, "IIV in CL/F,
@@ -281,7 +281,7 @@ Li_2025_lacosamide <- function() {
     # cohort median of 30 kg (Results Eq. 1). V/F carries no covariate
     # and no eta (Results Eq. 2); ka is fixed.
     ka  <- exp(lka)
-    cl  <- exp(lcl + etalcl) * (WT / 30)^e_wt_cl
+    cl  <- exp(lcl + etalcl) * (WT / 30)^cov_wt_cl
     vc  <- exp(lvc)
 
     # ---- Micro-constant -------------------------------------------

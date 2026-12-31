@@ -53,7 +53,7 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
 
   # Compartment vocabulary. `central`, `muscle`, `skin`, `adipose`,
   # `gut_lumen`, `a_feces` and `a_urine` are canonical
-  # (inst/references/compartment-names.md); the metabolite suffixes
+  # (data-raw/registers/compartments/); the metabolite suffixes
   # `ndmtam` (N-desmethyltamoxifen), `ohtam` (4-hydroxytamoxifen),
   # `ohtamg` (4-OHT-glucuronide) and `endox` (endoxifen) are registered in
   # that same file, and tamoxifen itself is the parent analyte so its states

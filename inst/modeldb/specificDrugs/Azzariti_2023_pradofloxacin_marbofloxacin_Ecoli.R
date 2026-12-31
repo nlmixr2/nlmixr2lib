@@ -136,7 +136,7 @@ Azzariti_2023_pradofloxacin_marbofloxacin_Ecoli <- function() {
     expSd <- 2.17; label("Exponential residual error SD on the natural-log viable count (unitless)") # Supplementary Table S5: 'Error term stdev (Ln domain)' = 2.17
   })
   model({
-    kgrowth <- exp(lkgrow)
+    kgrow <- exp(lkgrow)
     kdeath <- exp(lkdeath)
     bmax <- exp(lbmax)
 
@@ -174,11 +174,11 @@ Azzariti_2023_pradofloxacin_marbofloxacin_Ecoli <- function() {
     kdrug_s2 <- kdrug_prado_s2 + kdrug_marbo_s2
 
     # Text S1: density-dependent transfer from S1 and S2 to P.
-    ksp <- (kgrowth - kdeath) * (bact_susceptible1 + bact_susceptible2 + bact_resting) / bmax
+    ksp <- (kgrow - kdeath) * (bact_susceptible1 + bact_susceptible2 + bact_resting) / bmax
 
-    d/dt(bact_susceptible1) <- kgrowth * bact_susceptible1 - (kdeath + kdrug_s1) * bact_susceptible1 -
+    d/dt(bact_susceptible1) <- kgrow * bact_susceptible1 - (kdeath + kdrug_s1) * bact_susceptible1 -
       ksp * bact_susceptible1
-    d/dt(bact_susceptible2) <- kgrowth * bact_susceptible2 - (kdeath + kdrug_s2) * bact_susceptible2 -
+    d/dt(bact_susceptible2) <- kgrow * bact_susceptible2 - (kdeath + kdrug_s2) * bact_susceptible2 -
       ksp * bact_susceptible2
     d/dt(bact_resting) <- ksp * (bact_susceptible1 + bact_susceptible2) - kdeath * bact_resting
 

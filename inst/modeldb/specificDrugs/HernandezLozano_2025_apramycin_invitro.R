@@ -29,7 +29,7 @@ HernandezLozano_2025_apramycin_invitro <- function() {
   # less-susceptible ("resistant") one; within each, S is the growing
   # drug-susceptible state and D the dormant drug-insusceptible state. The
   # names do not match the canonical bact_<phenotype><lifecycle-digit> scheme
-  # in compartment-names.md because the trailing digit there indexes the
+  # in data-raw/registers/compartments/ because the trailing digit there indexes the
   # Bulitta / Wicha replication life cycle, which is a different biological
   # distinction from this model's growing-versus-dormant states; the sibling
   # Nielsen-lineage model Zhao_2024_ciprofloxacin_colistin_invitro.R declares

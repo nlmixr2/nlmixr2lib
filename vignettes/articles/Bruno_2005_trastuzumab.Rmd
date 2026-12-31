@@ -167,10 +167,14 @@ make_events <- function(cohort_arm, dose_load, dose_maint, ii, n_dose) {
     ) |>
     dplyr::select(id, time, amt, cmt, evid, regimen)
 
-  # Observation grid: dense in the first cycle, sparser thereafter
+  # Observation grid: dense in the first cycle and in the final steady-state
+  # dosing interval (including its exact start and end times for PKNCA),
+  # sparser in between
+  ss_start <- ii * (n_dose - 1L)
   obs_times <- sort(unique(c(
     seq(0, ii, length.out = 30),
-    seq(ii, ii * n_dose + ii, length.out = 120)
+    seq(ii, ss_start, length.out = 100),
+    seq(ss_start, ss_start + ii, length.out = 30)
   )))
   obs_rows <- dplyr::tibble(
     id      = rep(cohort_arm$id, each = length(obs_times)),
@@ -324,10 +328,10 @@ dose_obj <- PKNCA::PKNCAdose(dose_ss, amt ~ time | regimen + id,
                              doseu = "mg")
 
 intervals <- dplyr::bind_rows(
-  data.frame(start = start_ss_qw,  end = end_ss_qw,
+  data.frame(regimen = "qw", start = start_ss_qw,  end = end_ss_qw,
              cmax = TRUE, cmin = TRUE, tmax = TRUE,
              auclast = TRUE, cav = TRUE),
-  data.frame(start = start_ss_q3w, end = end_ss_q3w,
+  data.frame(regimen = "q3w", start = start_ss_q3w, end = end_ss_q3w,
              cmax = TRUE, cmin = TRUE, tmax = TRUE,
              auclast = TRUE, cav = TRUE)
 )

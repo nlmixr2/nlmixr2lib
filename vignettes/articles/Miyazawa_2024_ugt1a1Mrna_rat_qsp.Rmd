@@ -85,7 +85,7 @@ physiological scaling parameters, together with the published ODE equations.
 | `kdeg_bil_slow` | 0.0126 (fixed) | 1/h | Table S5 `Kdeg_Bil_slow`, DataSheet2.xlsx `kdeg_Bil_slow` |
 | `bil_ic`, `f_ibil0` | 500, 0.85 (fixed) | nmol, fraction | DataSheet2.xlsx `Bil_IC`, Methods p. 4, Rules R46/R77 |
 | `krecycle_base`, `f_p` | 5, 0.05 (fixed) | 1/h, unitless | DataSheet2.xlsx `krecycle_base`, `f_p`; Figs. 7C and 8 (0 in Figs. 3-6) |
-| `bw_ref`, `e_wt_vol`, `e_wt_flow`, `liver_mass_ref` | 280, 1, 0.75, 15.7 (fixed) | g, unitless, unitless, g | Methods p. 4, DataSheet2.xlsx Rules R29, R47-R75 |
+| `bw_ref`, `cov_wt_vol`, `cov_wt_flow`, `liver_mass_ref` | 280, 1, 0.75, 15.7 (fixed) | g, unitless, unitless, g | Methods p. 4, DataSheet2.xlsx Rules R29, R47-R75 |
 | 19 reference volumes `v_*_ref` | 2.84e-5 to 4.38e-2 (fixed) | L | DataSheet2.xlsx Parameters R52-R70 (280 g rat; Tables S1-S4) |
 | 9 reference flows `q_*_ref`, `l_*_ref` | 4.22e-5 to 2.945 (fixed) | L/h | DataSheet2.xlsx Parameters R72-R80 (280 g rat; Tables S1-S3) |
 | 67 physiological ODEs + 2 AUC ODEs | n/a | nmol/h (AUC: nmol) | Methods Eqs. 1-4 (pp. 4-5), DataSheet2.xlsx Sheets `Equations` and `Reactions` |

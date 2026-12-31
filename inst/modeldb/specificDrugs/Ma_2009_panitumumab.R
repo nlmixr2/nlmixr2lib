@@ -112,19 +112,19 @@ Ma_2009_panitumumab <- function() {
     lkm   <- log(0.426); label("Michaelis-Menten constant (ug/mL)")                                      # Table III: theta_Km = 0.426 mcg/mL (90% CI 0.364-0.586)
 
     # Covariate effects on CL
-    e_wt_cl          <- 0.411; label("Power exponent of body weight on CL (unitless)")                   # Table III: theta_CL,WT = 0.411 (90% CI 0.261-0.572)
-    e_sexf_cl        <- 0.769; label("Multiplicative factor of female sex on CL (unitless)")             # Table III: theta_CL,SEX = 0.769 (90% CI 0.721-0.818)
-    e_tumtp_nsclc_cl <- 0.861; label("Multiplicative factor of NSCLC on CL (unitless)")                  # Table III: theta_CL,LUNG = 0.861 (90% CI 0.799-0.937)
-    e_tumtp_rcc_cl   <- 0.957; label("Multiplicative factor of renal cancer on CL (unitless)")           # Table III: theta_CL,RENAL = 0.957 (90% CI 0.873-1.03)
-    e_tumtp_other_cl <- 0.870; label("Multiplicative factor of other solid tumors on CL (unitless)")     # Table III: theta_CL,OTHER = 0.870 (90% CI 0.792-0.956)
+    cov_wt_cl          <- 0.411; label("Power exponent of body weight on CL (unitless)")                   # Table III: theta_CL,WT = 0.411 (90% CI 0.261-0.572)
+    cov_sexf_cl        <- 0.769; label("Multiplicative factor of female sex on CL (unitless)")             # Table III: theta_CL,SEX = 0.769 (90% CI 0.721-0.818)
+    cov_tumtp_nsclc_cl <- 0.861; label("Multiplicative factor of NSCLC on CL (unitless)")                  # Table III: theta_CL,LUNG = 0.861 (90% CI 0.799-0.937)
+    cov_tumtp_rcc_cl   <- 0.957; label("Multiplicative factor of renal cancer on CL (unitless)")           # Table III: theta_CL,RENAL = 0.957 (90% CI 0.873-1.03)
+    cov_tumtp_other_cl <- 0.870; label("Multiplicative factor of other solid tumors on CL (unitless)")     # Table III: theta_CL,OTHER = 0.870 (90% CI 0.792-0.956)
 
     # Covariate effects on Vc (V1)
-    e_wt_vc   <- 0.526; label("Power exponent of body weight on Vc (unitless)")                          # Table III: theta_V1,WT = 0.526 (90% CI 0.415-0.632)
-    e_sexf_vc <- 0.831; label("Multiplicative factor of female sex on Vc (unitless)")                    # Table III: theta_V1,SEX = 0.831 (90% CI 0.792-0.871)
+    cov_wt_vc   <- 0.526; label("Power exponent of body weight on Vc (unitless)")                          # Table III: theta_V1,WT = 0.526 (90% CI 0.415-0.632)
+    cov_sexf_vc <- 0.831; label("Multiplicative factor of female sex on Vc (unitless)")                    # Table III: theta_V1,SEX = 0.831 (90% CI 0.792-0.871)
 
     # Covariate effects on Vmax
-    e_wt_vmax  <-  0.621; label("Power exponent of body weight on Vmax (unitless)")                      # Table III: theta_Vmax,WT = 0.621 (90% CI 0.488-0.725)
-    e_age_vmax <- -0.495; label("Power exponent of age on Vmax (unitless)")                              # Table III: theta_Vmax,AGE = -0.495 (90% CI -0.688 to -0.297)
+    cov_wt_vmax  <-  0.621; label("Power exponent of body weight on Vmax (unitless)")                      # Table III: theta_Vmax,WT = 0.621 (90% CI 0.488-0.725)
+    cov_age_vmax <- -0.495; label("Power exponent of age on Vmax (unitless)")                              # Table III: theta_Vmax,AGE = -0.495 (90% CI -0.688 to -0.297)
 
     # Inter-individual variability: Table III reports SD(eta) and cov(eta_i, eta_j) directly
     # (confirmed by Base Model text p. 1147: var(CL) = 0.178 = 0.422^2).
@@ -142,19 +142,19 @@ Ma_2009_panitumumab <- function() {
   model({
     # Individual PK parameters (Ma 2009 Table III)
     cl <- exp(lcl + etalcl) *
-      (WT / 80)^e_wt_cl *
-      e_sexf_cl^SEXF *
-      e_tumtp_nsclc_cl^TUMTP_NSCLC *
-      e_tumtp_rcc_cl^TUMTP_RCC *
-      e_tumtp_other_cl^TUMTP_OTHER
+      (WT / 80)^cov_wt_cl *
+      cov_sexf_cl^SEXF *
+      cov_tumtp_nsclc_cl^TUMTP_NSCLC *
+      cov_tumtp_rcc_cl^TUMTP_RCC *
+      cov_tumtp_other_cl^TUMTP_OTHER
     vc <- exp(lvc + etalvc) *
-      (WT / 80)^e_wt_vc *
-      e_sexf_vc^SEXF
+      (WT / 80)^cov_wt_vc *
+      cov_sexf_vc^SEXF
     vp <- exp(lvp + etalvp)
     q  <- exp(lq)
     vmax <- exp(lvmax + etalvmax) *
-      (WT / 80)^e_wt_vmax *
-      (AGE / 60)^e_age_vmax
+      (WT / 80)^cov_wt_vmax *
+      (AGE / 60)^cov_age_vmax
     km <- exp(lkm + etalkm)
 
     # Micro-constants

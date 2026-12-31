@@ -4,7 +4,7 @@ Weatherley_2009_maraviroc_iv <- function() {
     "males receiving 3, 10, or 30 mg as a 1-hour IV infusion (Weatherley &",
     "McFadyen 2009 Br J Clin Pharmacol). NONMEM ADVAN7 + FOCE-I fit to log-",
     "transformed plasma concentrations from study A4001009 only. Exponential",
-    "inter-subject variability on CL, V1, V2, Q3 and V3; proportional residual",
+    "inter-subject variability on CL, V1, V2, Q3 and V3; lognormal residual",
     "error (additive on the log scale). No dose effect on clearance over the",
     "3-30 mg range. This file extracts only the IV disposition analysis",
     "(paper Analysis 1, Table 3); the paper's two companion analyses (sigmoid",
@@ -82,10 +82,8 @@ Weatherley_2009_maraviroc_iv <- function() {
     # Residual error. Methods (Model development for intravenous data,
     # paper page 650): "proportional residual variability was modelled
     # using additive form on log transformed data." Table 3 reports
-    # 10.9% (7.1% SE). This is the standard NONMEM EPS(1) additive-on-
-    # log-Y form that is equivalent to proportional error in linear
-    # space; encode as propSd = 0.109.
-    propSd <- 0.109; label("Proportional residual error (fraction)")       # Table 3 Residual = 10.9%
+    # 10.9% (7.1% SE): a lognormal residual with log-scale SD 0.109.
+    expSd <- 0.109; label("Residual SD on the log scale (unitless)")       # Table 3 Residual = 10.9%
   })
 
   model({
@@ -124,6 +122,6 @@ Weatherley_2009_maraviroc_iv <- function() {
     # Cc [ng/mL] = (central [mg] / vc [L]) * 1000.
     Cc <- 1000 * central / vc
 
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

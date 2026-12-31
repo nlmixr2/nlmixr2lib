@@ -87,7 +87,7 @@ Zhou_2022_alisertib_febrile_neutropenia <- function() {
   )
 
   ini({
-    # logit(p) = logit_ref + e_css_logit * CSS_ALIS
+    # logit(p) = logit_ref + cov_css_logit * CSS_ALIS
     #
     # NOT TABULATED IN THE SOURCE. Recovered from the solid curve of
     # Figure 6B, which the publisher PDF stores as vector Bezier
@@ -97,7 +97,7 @@ Zhou_2022_alisertib_febrile_neutropenia <- function() {
     # predictions: 0.131 at 2.218 uM and 0.122 at 1.66 uM (model 0.1313
     # and 0.1228).
     logit_ref <- -2.194; label("Logit of the febrile-neutropenia probability at zero Css,avg (unitless)") # recovered from the Figure 6B vector curve
-    e_css_logit <- 0.1364; label("Change in the log-odds of febrile neutropenia per 1 umol/L of alisertib Css,avg (1/(umol/L))") # recovered from the Figure 6B vector curve
+    cov_css_logit <- 0.1364; label("Change in the log-odds of febrile neutropenia per 1 umol/L of alisertib Css,avg (1/(umol/L))") # recovered from the Figure 6B vector curve
 
     # The source likelihood is Bernoulli; this placeholder exists only
     # so rxode2 has an error model to attach. Not a published quantity.
@@ -105,7 +105,7 @@ Zhou_2022_alisertib_febrile_neutropenia <- function() {
   })
 
   model({
-    logit_febrile_neutropenia <- logit_ref + e_css_logit * CSS_ALIS
+    logit_febrile_neutropenia <- logit_ref + cov_css_logit * CSS_ALIS
     prob_febrile_neutropenia <- expit(logit_febrile_neutropenia)
 
     prob_febrile_neutropenia ~ add(addSd_prob_febrile_neutropenia)

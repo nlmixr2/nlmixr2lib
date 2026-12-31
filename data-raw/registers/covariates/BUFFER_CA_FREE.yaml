@@ -16,7 +16,7 @@ description: 'Binary flag recording which incubation buffer a sandwich-cultured 
   the cells are intact under both levels and only the junctions between them differ.'
 reference_category: '`0` = standard Ca2+-containing buffer (tight junctions intact).
   Structural, not a coefficient multiplier: the flag routes the biliary efflux flux,
-  so it has no associated `e_<cov>_<param>` coefficient. In the founding example it
+  so it has no associated `cov_<cov>_<param>` coefficient. In the founding example it
   selects between `d/dt(buffer) <- clbl * ctCells + kflux * bile -...` with a separate
   accumulating `bile` state (level 0) and `d/dt(buffer) <- (clbl + clbile) * ctCells
   -...` with `bile` held at zero (level 1).'

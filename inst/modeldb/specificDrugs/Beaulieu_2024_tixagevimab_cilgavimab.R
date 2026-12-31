@@ -232,7 +232,7 @@ Beaulieu_2024_tixagevimab_cilgavimab <- function() {
     # =========================================================================
     led50_max <- log(1501)
     label("Maximal endogenous serum neutralization ED50_bar, unvaccinated (unitless)") # Table S1: ED50{Unvaccinated} = 1501 (RSE 46%)
-    e_sars_vaccine_ge1dose_ed50_max <- log(6272 / 1501)
+    cov_sars_vaccine_ge1dose_ed50_max <- log(6272 / 1501)
     label("Log ratio of maximal endogenous ED50_bar in vaccinated vs unvaccinated patients (unitless)") # Table S1: ED50{Fully vaccinated} = 6272 (RSE 23%) vs 1501; Results p. 2890
     lk_gompertz <- log(0.14)
     label("Steepness of endogenous Gompertz neutralization increase g (1/day)") # Table S1: g = 0.14 (RSE 16%)
@@ -241,9 +241,9 @@ Beaulieu_2024_tixagevimab_cilgavimab <- function() {
 
     ld_evusheld <- log(5956)
     label("Evusheld-conferred serum neutralization increment D, Pre-Omicron reference (unitless)") # Table S1: D{Pre-Omicron} = 5956 (RSE 12%)
-    e_sars_variant_omicron_ba1_d_evusheld <- log(263 / 5956)
+    cov_sars_variant_omicron_ba1_d_evusheld <- log(263 / 5956)
     label("Log ratio of Evusheld neutralization increment D for Omicron BA.1 vs Pre-Omicron (unitless)") # Table S1: D{Omicron BA.1} = 263 (RSE 36%) vs 5956
-    e_sars_variant_omicron_ba2_d_evusheld <- log(4325 / 5956)
+    cov_sars_variant_omicron_ba2_d_evusheld <- log(4325 / 5956)
     label("Log ratio of Evusheld neutralization increment D for Omicron BA.2/5 vs Pre-Omicron (unitless)") # Table S1: D{Omicron BA.2} = 4325 (RSE 17%) vs 5956
 
     # =========================================================================
@@ -303,13 +303,13 @@ Beaulieu_2024_tixagevimab_cilgavimab <- function() {
 
   model({
     # 1. Individual parameters (log-normal IIV per Monolix Table S1)
-    ed50_max <- exp(led50_max + e_sars_vaccine_ge1dose_ed50_max * SARS_VACCINE_GE1DOSE + etaled50_max)
+    ed50_max <- exp(led50_max + cov_sars_vaccine_ge1dose_ed50_max * SARS_VACCINE_GE1DOSE + etaled50_max)
     k_gompertz <- exp(lk_gompertz + etalk_gompertz)
     tau <- exp(ltau + etaltau)
     d_evusheld <- exp(
       ld_evusheld +
-        e_sars_variant_omicron_ba1_d_evusheld * SARS_VARIANT_OMICRON_BA1 +
-        e_sars_variant_omicron_ba2_d_evusheld * SARS_VARIANT_OMICRON_BA2 +
+        cov_sars_variant_omicron_ba1_d_evusheld * SARS_VARIANT_OMICRON_BA1 +
+        cov_sars_variant_omicron_ba2_d_evusheld * SARS_VARIANT_OMICRON_BA2 +
         etald_evusheld
     )
     R0 <- exp(lr0 + etalr0)

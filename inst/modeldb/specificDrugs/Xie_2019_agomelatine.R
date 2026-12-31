@@ -41,7 +41,7 @@ Xie_2019_agomelatine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "Not applicable; OOC1..OOC4 are a mutually exclusive set (exactly one is 1 per observation)",
-      notes = "Lower-case name preserved from source per covariate-columns.md register. Used to select the period-specific IOV eta across k13, alag2, k23, clint, and the logit-fraction partitioning absorption between depot and depot2.",
+      notes = "Lower-case name preserved from source per data-raw/registers/covariates/ register. Used to select the period-specific IOV eta across k13, alag2, k23, clint, and the logit-fraction partitioning absorption between depot and depot2.",
       source_name = "ooc1"
     ),
     OOC2 = list(
@@ -49,7 +49,7 @@ Xie_2019_agomelatine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "Not applicable; OOC1..OOC4 are a mutually exclusive set (exactly one is 1 per observation)",
-      notes = "Lower-case name preserved from source per covariate-columns.md register.",
+      notes = "Lower-case name preserved from source per data-raw/registers/covariates/ register.",
       source_name = "ooc2"
     ),
     OOC3 = list(
@@ -57,7 +57,7 @@ Xie_2019_agomelatine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "Not applicable; OOC1..OOC4 are a mutually exclusive set (exactly one is 1 per observation)",
-      notes = "Lower-case name preserved from source per covariate-columns.md register.",
+      notes = "Lower-case name preserved from source per data-raw/registers/covariates/ register.",
       source_name = "ooc3"
     ),
     OOC4 = list(
@@ -65,7 +65,7 @@ Xie_2019_agomelatine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "Not applicable; OOC1..OOC4 are a mutually exclusive set (exactly one is 1 per observation)",
-      notes = "Lower-case name preserved from source per covariate-columns.md register.",
+      notes = "Lower-case name preserved from source per data-raw/registers/covariates/ register.",
       source_name = "ooc4"
     )
   )

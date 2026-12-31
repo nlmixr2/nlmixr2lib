@@ -541,6 +541,6 @@ hfim_sim |>
   `bact_intermediate_resistant*`) are declared via
   `paper_specific_compartment_pattern = "^bact_"`. The antibiotic
   bath-concentration states `cmem` and `ctob` are registered canonicals in
-  `inst/references/compartment-names.md` for combination-antibiotic time-kill
+  `data-raw/registers/compartments/` for combination-antibiotic time-kill
   PD models; `ctob` was added in this extraction following the existing
   `cmem` / `ccip` family pattern.

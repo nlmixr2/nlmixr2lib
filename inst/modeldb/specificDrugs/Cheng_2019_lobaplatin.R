@@ -160,13 +160,13 @@ Cheng_2019_lobaplatin <- function() {
     # NOT the multiplicative linear template of Methods 2.6.3 -- see the
     # covariateData[['BSA']] notes for why the printed final equation
     # 'V1 = 51.4 + (BSA-1.675) x 47.7' governs.
-    e_bsa_vc <- 47.7
+    cov_bsa_vc <- 47.7
     label("Additive slope of BSA on Vc, centred at 1.675 m^2 (L/m^2)") # Table 3 'Theta of the BSA on V1' = 47.7 (SE 11.5%); bootstrap 47.1 (8.8-78.5); Results 3.5/3.6 'V1 = 51.4 + (BSA-1.675) x 47.7'
     # CCRG on Q is reported as the ratio itself, not as the theta2 of the
     # Methods 2.6.3 piece-wise template 'PTV = theta1 x (1 + theta2)':
     # 12.1 x 1.31 = 15.85 L/h reproduces the printed group-A value exactly,
     # whereas 12.1 x (1 + 1.31) = 27.95 L/h does not.
-    e_crcl_q <- 1.31
+    cov_crcl_q <- 1.31
     label("Multiplicative factor on Q for creatinine clearance >= 80 mL/min; power-form base (unitless)") # Table 3 'Theta of CCRG on CL 2' = 1.31 (SE 8.5%); bootstrap 1.30 (1.05-1.59); Results 3.5 '12.10 L/h and 15.85 L/h'
 
     # Inter-individual variability. Methods 2.6.2 / Results 3.6 state the
@@ -210,10 +210,10 @@ Cheng_2019_lobaplatin <- function() {
     # 'TVV1 = THETA(1) + (BSA - 1.675) x THETA(5); V1 = TVV1 x EXP(ETA(1))'
     # that Results 3.5/3.6's printed equation and Methods 2.6.2's
     # 'Pi = PTV x exp(eta_i)' together imply.
-    vc <- (exp(lvc) + e_bsa_vc * (BSA - 1.675)) * exp(etalvc)
+    vc <- (exp(lvc) + cov_bsa_vc * (BSA - 1.675)) * exp(etalvc)
     vp <- exp(lvp + etalvp)
     cl <- exp(lcl + etalcl)
-    q <- exp(lq + etalq) * e_crcl_q^crclHigh
+    q <- exp(lq + etalq) * cov_crcl_q^crclHigh
 
     kel <- cl / vc
     k12 <- q / vc

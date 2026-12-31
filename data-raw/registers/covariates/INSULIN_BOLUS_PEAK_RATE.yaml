@@ -1,0 +1,15 @@
+names:
+- INSULIN_BOLUS_PEAK_RATE
+type: continuous
+scope: specific
+units: U/h
+description: Peak rate of prandial insulin bolus delivery in the meal-centred concentration
+  profile, in U/h, as recorded from the insulin pump. Time-fixed within a profile.
+example_models: Goudie_2015_insulinAspart.R
+notes: 'Reference: enters as a centred linear effect. Reference value observed: 9.3
+  U/h (Goudie 2015 Table 1 mean, SD 5.0). Specific scope because the paper does not
+  define the rate beyond ''peak bolus rate (units/hour)''; its mean (9.3 U/h) is close
+  to the median bolus dose (8.9 U), which suggests the units delivered in the peak
+  hour rather than the instantaneous pump rate of a 1-min bolus.'
+gloss: canonical for the peak prandial insulin bolus rate of a meal profile
+section: Receptor-binding ligand selection and pharmacological-chain inputs

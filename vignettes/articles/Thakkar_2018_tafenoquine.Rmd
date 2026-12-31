@@ -87,12 +87,12 @@ comment naming its origin. They are collected here for review.
 | `lvp` | 664 L | Table 3, "V 3/F (liters)" |
 | `ltlag` | 0.908 h | Table 3, "Absorption lag time (h)" |
 | `lfdepot` | 1 (fixed) | Table 3 footnote a, "the tablet formulation was considered the reference, i.e., F 1tablet = 1" |
-| `e_wt_cl_q` | 0.75 (fixed) | Methods, "Covariate analysis": "Fixed exponents of 0.75 and 1 were applied for the clearance and volume parameters" |
-| `e_wt_vc_vp` | 1 (fixed) | Methods, "Covariate analysis" (same sentence) |
-| `e_form_capsule_fdepot` | 0.863 | Table 3, "Relative bioavailability (capsule)" |
-| `e_form_capsule_ka` | 0.924 | Table 3, "Capsule effect on K a" |
-| `e_dis_healthy_vc` | 1.35 | Table 3, "V 2/F ratio (healthy volunteers/patients)" |
-| `e_dis_healthy_vp` | 0.347 | Table 3, "V 3/F ratio (healthy volunteers/patients)" |
+| `cov_wt_cl_q` | 0.75 (fixed) | Methods, "Covariate analysis": "Fixed exponents of 0.75 and 1 were applied for the clearance and volume parameters" |
+| `cov_wt_vc_vp` | 1 (fixed) | Methods, "Covariate analysis" (same sentence) |
+| `cov_form_capsule_fdepot` | 0.863 | Table 3, "Relative bioavailability (capsule)" |
+| `cov_form_capsule_ka` | 0.924 | Table 3, "Capsule effect on K a" |
+| `cov_dis_healthy_vc` | 1.35 | Table 3, "V 2/F ratio (healthy volunteers/patients)" |
+| `cov_dis_healthy_vp` | 0.347 | Table 3, "V 3/F ratio (healthy volunteers/patients)" |
 | `etalcl` | 0.09807 | Table 3, "IIV CL/F" = 32.1% CV; `log(1 + 0.321^2)` |
 | `etalvc` | 0.11184 | Table 3, "IIV V 2/F" = 34.4% CV; `log(1 + 0.344^2)` |
 | `cov(etalcl, etalvc)` | 0.03488 | Table 3, "IIV CL-V 2 block" = 33.3 read as a correlation (see Assumptions) |

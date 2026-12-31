@@ -68,7 +68,7 @@ collects them in one place for review.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl` (CLt/F) | 6.25 L/h | Table 5, row `CLt/F` (RSE 0.80%) |
-| `e_crcl_cl` | 0.511 | Table 5, row `theta CLCR` (RSE 8.96%) |
+| `cov_crcl_cl` | 0.511 | Table 5, row `theta CLCR` (RSE 8.96%) |
 | `lvc` (V2/F) | 18.0 L | Table 5, row `V2/F` (RSE 1.78%) |
 | `lq` (Q/F) | 26.5 L/h | Table 5, row `Q/F` (RSE 3.63%) |
 | `lvp` (V3/F) | 27.0 L | Table 5, row `V3/F` (RSE 1.93%) |
@@ -368,7 +368,7 @@ ntr <- exp(th[["lntr"]])
 # Claim 1 is the strongest available: it is non-circular (the value appears in
 # the Discussion, not in Table 5) and it constrains the intercept, the exponent
 # and the 120 mL/min centring value simultaneously.
-cl_at_107 <- cl_t * (107 / 120)^th[["e_crcl_cl"]]
+cl_at_107 <- cl_t * (107 / 120)^th[["cov_crcl_cl"]]
 ka_drop_pct <- 100 * (1 - ka_fed / ka_fasted)
 mtt_gain <- mtt_fed - mtt_fasted
 v_total <- exp(th[["lvc"]]) + exp(th[["lvp"]])

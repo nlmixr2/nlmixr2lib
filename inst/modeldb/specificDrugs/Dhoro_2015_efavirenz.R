@@ -141,29 +141,29 @@ Dhoro_2015_efavirenz <- function() {
     # count = 0) group is the natural reference; the non-reference groups are encoded
     # as log-ratio additive effects on log-CL/F so the single etalcl applies uniformly.
     lcl       <- log(7.01)               ; label("CL/F at CYP2B6*18 TT (extensive metaboliser, reference) (L/h)") # Dhoro 2015 Table 3: CL/F TT = 7.01 L/h (RSE 10 %)
-    e_18tc_cl <- log(2.26 / 7.01)        ; label("Log-ratio of CL/F at CYP2B6*18 TC vs TT reference (unitless)")   # Dhoro 2015 Table 3: CL/F TC = 2.26 L/h (RSE 12 %); log(2.26/7.01) = -1.1320
-    e_18cc_cl <- log(0.539 / 7.01)       ; label("Log-ratio of CL/F at CYP2B6*18 CC vs TT reference (unitless)")   # Dhoro 2015 Table 3: CL/F CC = 0.539 L/h (RSE 24 %); log(0.539/7.01) = -2.5658
+    cov_18tc_cl <- log(2.26 / 7.01)        ; label("Log-ratio of CL/F at CYP2B6*18 TC vs TT reference (unitless)")   # Dhoro 2015 Table 3: CL/F TC = 2.26 L/h (RSE 12 %); log(2.26/7.01) = -1.1320
+    cov_18cc_cl <- log(0.539 / 7.01)       ; label("Log-ratio of CL/F at CYP2B6*18 CC vs TT reference (unitless)")   # Dhoro 2015 Table 3: CL/F CC = 0.539 L/h (RSE 24 %); log(0.539/7.01) = -2.5658
 
     # ---- Multiplicative fractional covariate effects on CL/F ----
     # Methods: "For categorical covariates ... the covariate model was expressed as a
     # fractional change (theta_cov) from the estimate for a typical value (theta_P)";
     # "The effect of continuous covariates was parameterized centred on the median value".
-    # Applied as: CL = CL_*18 * (1 + e_6gg_cl * is_6gg + e_6tt_cl * is_6tt)
-    #                         * (1 + e_wt_cl  * (WT - 60) / 10)
-    #                         * (1 + e_sexf_cl * SEXF)
+    # Applied as: CL = CL_*18 * (1 + cov_6gg_cl * is_6gg + cov_6tt_cl * is_6tt)
+    #                         * (1 + cov_wt_cl  * (WT - 60) / 10)
+    #                         * (1 + cov_sexf_cl * SEXF)
     #
     # CYP2B6*6 (rs3745274 / 516G>T) effects -- reference is GT heterozygote (count = 1)
-    e_6gg_cl  <-  0.931                  ; label("Fractional change on CL/F for CYP2B6*6 GG (wild-type) vs GT reference (unitless)") # Dhoro 2015 Table 3: CYP2B6 GG = +93.1 % (RSE 24 %)
-    e_6tt_cl  <- -0.634                  ; label("Fractional change on CL/F for CYP2B6*6 TT (variant homozygote) vs GT reference (unitless)") # Dhoro 2015 Table 3: CYP2B6 TT = -63.4 % (RSE 9 %)
+    cov_6gg_cl  <-  0.931                  ; label("Fractional change on CL/F for CYP2B6*6 GG (wild-type) vs GT reference (unitless)") # Dhoro 2015 Table 3: CYP2B6 GG = +93.1 % (RSE 24 %)
+    cov_6tt_cl  <- -0.634                  ; label("Fractional change on CL/F for CYP2B6*6 TT (variant homozygote) vs GT reference (unitless)") # Dhoro 2015 Table 3: CYP2B6 TT = -63.4 % (RSE 9 %)
 
     # Body-weight effect -- linear additive on the fractional-shift scale, centred on
     # the cohort median weight. The source paper states the centring was at the median
     # but does not report the exact median value; the model file uses 60 kg as the
     # round-figure approximation of the cohort weighted-mean weight (Table 1 + Methods).
-    e_wt_cl   <-  0.211                  ; label("Fractional change on CL/F per +10 kg above the 60 kg reference (unitless/10*kg)") # Dhoro 2015 Table 3 / Results: +21.1 % per +10 kg (RSE 21 %)
+    cov_wt_cl   <-  0.211                  ; label("Fractional change on CL/F per +10 kg above the 60 kg reference (unitless/10*kg)") # Dhoro 2015 Table 3 / Results: +21.1 % per +10 kg (RSE 21 %)
 
     # Sex effect -- reference is male (SEXF = 0)
-    e_sexf_cl <-  0.222                  ; label("Fractional change on CL/F for female (SEXF = 1) vs male reference (unitless)") # Dhoro 2015 Table 3: Females = +22.2 % (RSE 67 %)
+    cov_sexf_cl <-  0.222                  ; label("Fractional change on CL/F for female (SEXF = 1) vs male reference (unitless)") # Dhoro 2015 Table 3: Females = +22.2 % (RSE 67 %)
 
     # ---- IIV (only CL/F has IIV; ka and V/F are fixed structural parameters) ----
     # Dhoro 2015 Table 3: IIV CL/F = 70.3 % CV (RSE 7 %).
@@ -190,15 +190,15 @@ Dhoro_2015_efavirenz <- function() {
 
     # 2. Typical log-CL/F: TT-reference + log-ratio shifts for the two non-reference
     #    *18 groups (mutually exclusive indicators).
-    ltvcl <- lcl + e_18tc_cl * is_18_TC + e_18cc_cl * is_18_CC
+    ltvcl <- lcl + cov_18tc_cl * is_18_TC + cov_18cc_cl * is_18_CC
 
     # 3. Individual CL/F with multiplicative fractional covariate effects of CYP2B6*6,
     #    body weight, and sex. IIV (etalcl) is applied on the log-CL scale; the
     #    fractional-effect multipliers act on linear-scale CL.
     cl <- exp(ltvcl + etalcl) *
-          (1 + e_6gg_cl * is_6_GG + e_6tt_cl * is_6_TT) *
-          (1 + e_wt_cl  * (WT - 60) / 10) *
-          (1 + e_sexf_cl * SEXF)
+          (1 + cov_6gg_cl * is_6_GG + cov_6tt_cl * is_6_TT) *
+          (1 + cov_wt_cl  * (WT - 60) / 10) *
+          (1 + cov_sexf_cl * SEXF)
     vc <- exp(lvc)
     ka <- exp(lka)
 

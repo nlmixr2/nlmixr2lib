@@ -27,6 +27,6 @@ notes: 'Reference: continuous baseline. Reference values observed: 1.82 g/day (Y
   three may be substituted for another without the paper''s own conversion. The time-varying
   protein-to-creatinine ratio is registered as `UPCR`; a future model using baseline
   UPCR should register its sibling `UPCR_BL` rather than overload this name. The paired
-  change-from-baseline endpoint is the `uprocfb` output in `compartment-names.md`.'
+  change-from-baseline endpoint is the `uprocfb` output in `data-raw/registers/compartments/`.'
 gloss: canonical for baseline 24-hour urinary protein excretion
 section: Renal / hepatic function

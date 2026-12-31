@@ -31,7 +31,7 @@ Law_2017_ec_human_pbpk <- function() {
   # per-sub-compartment residence time mtt_bile gives the transfer rate R_j of
   # the paper, so the total bile-duct delay is 3 * mtt_bile. bile_transit<n> is
   # a canonical chain family (by the maintainers' decision); see
-  # inst/references/compartment-names.md.
+  # data-raw/registers/compartments/.
 
   compartmentData <- list(
     depot = list(analyte = "EC", units = "mg", specimen = "administration site", verified = TRUE),

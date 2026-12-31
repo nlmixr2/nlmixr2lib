@@ -62,9 +62,9 @@ Every `ini()` value and `model()` equation carries an inline provenance comment 
 | `mea115588_iv` | `lvc` (V1, 70 kg) | `log(4.85)` L | Table 1 (p. 96 / PDF p. 92): `4.85` (95% CI 4.06-5.70; Theta 1.58) |
 | `mea115588_iv` | `lq` (Q) | `log(0.123)` L/day | Table 1 (p. 96 / PDF p. 92): `0.123` (95% CI 0.0719-0.254; Theta -5.27 L/h) |
 | `mea115588_iv` | `lvp` (V2, 70 kg) | `log(1.65)` L | Table 1 (p. 96 / PDF p. 92): `1.65` (95% CI 1.29-2.33; Theta 0.502) |
-| `mea115588_iv` | `e_wt_cl`, `e_wt_vc`, `e_wt_vp` | `fixed(0.75)`, `fixed(1)`, `fixed(1)` | Table 1 (p. 96 / PDF p. 92): `0.75 FIX`, `1.0 FIX`, `1.0 FIX` |
-| `mea115588_iv` | `e_alb_cl` (CL~ALB exponent) | `-0.733` | Table 1 (p. 96 / PDF p. 92): Theta `-0.733` (SE 0.213, 29.1% RSE; `exp(theta)` 0.480) |
-| `mea115588_iv` | `e_crcl_cl` (CL~CRCL exponent) | `0.161` | Table 1 (p. 96 / PDF p. 92): Theta `0.161` (SE 0.0533, 33.1% RSE; `exp(theta)` 1.17) |
+| `mea115588_iv` | `cov_wt_cl`, `cov_wt_vc`, `cov_wt_vp` | `fixed(0.75)`, `fixed(1)`, `fixed(1)` | Table 1 (p. 96 / PDF p. 92): `0.75 FIX`, `1.0 FIX`, `1.0 FIX` |
+| `mea115588_iv` | `cov_alb_cl` (CL~ALB exponent) | `-0.733` | Table 1 (p. 96 / PDF p. 92): Theta `-0.733` (SE 0.213, 29.1% RSE; `exp(theta)` 0.480) |
+| `mea115588_iv` | `cov_crcl_cl` (CL~CRCL exponent) | `0.161` | Table 1 (p. 96 / PDF p. 92): Theta `0.161` (SE 0.0533, 33.1% RSE; `exp(theta)` 1.17) |
 | `mea115588_iv` | `etalcl` (`omega^2_CL`) | `0.0431` | Table 1 (p. 96 / PDF p. 92): `0.0431` (SE 0.00552, 12.8% RSE, CV 20.8%) |
 | `mea115588_iv` | `propSd` (`sigma^2_prop` / `theta8`) | `0.223` | Table 1 (p. 96 / PDF p. 92): `0.223` (SE 0.00795, CV 22.3%); `Y = F + F*theta8*eps1` |
 | `mea115588_iv` | `CL`, `V1`, `Q`, `V2` equations | 2-cmt IV (ADVAN3 TRANS4) | Table 1 footnote (p. 96 / PDF p. 92), model `MEA588IV032.res` |
@@ -72,18 +72,18 @@ Every `ini()` value and `model()` equation carries an inline provenance comment 
 | `mea115588_sc` | `lcl` (CL/F, 70 kg / ALB 45 / CRCL 102) | `log(0.280)` L/day | Table 2 (p. 98 / PDF p. 94): `0.280` (95% CI 0.267-0.295; Theta -4.45 L/h) |
 | `mea115588_sc` | `lvc` (V2/F, 70 kg) | `log(4.44)` L | Table 2 (p. 98 / PDF p. 94): `4.44` (95% CI 4.14-4.76; Theta 1.49) |
 | `mea115588_sc` | `lk12` (K23), `lk21` (K32) | `fixed(log(0.280))`, `fixed(log(0.283))` /day | Table 2 (p. 98 / PDF p. 94): `0.280 FIX`, `0.283 FIX` (from MEA114092 IV) |
-| `mea115588_sc` | `e_wt_cl`, `e_wt_vc` | `fixed(0.75)`, `fixed(1)` | Table 2 (p. 98 / PDF p. 94): `0.75 FIX`, `1.0 FIX` |
-| `mea115588_sc` | `e_alb_cl` (CL/F~ALB exponent) | `fixed(-0.733)` | Table 2 (p. 98 / PDF p. 94): Theta `-0.733 FIX` (`exp(theta)` `0.480 FIX`, from IV model) |
-| `mea115588_sc` | `e_crcl_cl` (CL/F~CRCL exponent) | `0.164` | Table 2 (p. 98 / PDF p. 94): Theta `0.164` (SE 0.0733, 44.7% RSE; `exp(theta)` 1.18) |
+| `mea115588_sc` | `cov_wt_cl`, `cov_wt_vc` | `fixed(0.75)`, `fixed(1)` | Table 2 (p. 98 / PDF p. 94): `0.75 FIX`, `1.0 FIX` |
+| `mea115588_sc` | `cov_alb_cl` (CL/F~ALB exponent) | `fixed(-0.733)` | Table 2 (p. 98 / PDF p. 94): Theta `-0.733 FIX` (`exp(theta)` `0.480 FIX`, from IV model) |
+| `mea115588_sc` | `cov_crcl_cl` (CL/F~CRCL exponent) | `0.164` | Table 2 (p. 98 / PDF p. 94): Theta `0.164` (SE 0.0733, 44.7% RSE; `exp(theta)` 1.18) |
 | `mea115588_sc` | `etalcl` (`omega^2_{CL/F}`) | `0.0825` | Table 2 (p. 98 / PDF p. 94): `0.0825` (SE 0.00102, 12.4% RSE, CV 28.7%) |
 | `mea115588_sc` | `propSd` (`sigma^2_prop` / `theta6`) | `0.241` | Table 2 (p. 98 / PDF p. 94): `0.241` (SE 0.00843, CV 24.1%); `Y = F + F*theta6*eps1` |
 | `mea115588_sc` | `CL/F`, `V2/F`, `Ka`, `K23`, `K32` eqns | 2-cmt SC (ADVAN4 TRANS1) | Table 2 footnote (p. 98 / PDF p. 94), model `MEA588SC061.res` |
 | `mea112997_iv` | `lcl`, `lvc`, `lq`, `lvp` (70 kg) | `log(0.232)`, `log(3.21)`, `log(0.541)`, `log(2.21)` | Table 4.17 (p. 70 / PDF p. 66; CSR 112997 Table 14.02) |
-| `mea112997_iv` | `e_wt_cl`, `e_wt_vc` | `0.685`, `0.626` | Table 4.17 (p. 70 / PDF p. 66): estimated WT power exponents on CL and V1 |
+| `mea112997_iv` | `cov_wt_cl`, `cov_wt_vc` | `0.685`, `0.626` | Table 4.17 (p. 70 / PDF p. 66): estimated WT power exponents on CL and V1 |
 | `mea112997_iv` | `etalcl`, `etalvc`, `etalvp` | `0.0671`, `0.0815`, `0.0858` | Table 4.17 (p. 70 / PDF p. 66): IIV variances (CL CV ~26% in prose) |
 | `mea115575_sc` | `lka`, `lcl`, `lvc` (70 kg) | `log(0.115)`, `log(0.326)`, `log(5.75)` | Table 4.26 (p. 83 / PDF p. 79; CSR 115575 Table 10.04) |
 | `mea115575_sc` | `lk12` (K23), `lk21` (K32) | `fixed(log(0.280))`, `fixed(log(0.283))` /day | Table 4.26 (p. 83 / PDF p. 79): `0.280 FIX`, `0.283 FIX` |
-| `mea115575_sc` | `e_wt_cl`, `e_wt_vc` | `fixed(0.75)`, `fixed(1)` | Table 4.26 (p. 83 / PDF p. 79): `0.75 FIX`, `1.0 FIX` |
+| `mea115575_sc` | `cov_wt_cl`, `cov_wt_vc` | `fixed(0.75)`, `fixed(1)` | Table 4.26 (p. 83 / PDF p. 79): `0.75 FIX`, `1.0 FIX` |
 | `mea115575_sc` | `etalcl` (`omega^2_{CL/F}`) | `0.1082` | Appendix 4.1.10 prose (p. 83 / PDF p. 79): `CV=32.9%`; `0.329^2 = 0.1082` |
 
 # Virtual cohort

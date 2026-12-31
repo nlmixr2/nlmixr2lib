@@ -106,11 +106,11 @@ Knuijver_2024_ibogaine <- function() {
     # Allometric exponents, fixed a priori (Supplemental Material,
     # 'Structural pharmacokinetic model': 'exponents of 0.75, 1 and -0.25
     # for flow, volume and rate parameters').
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent on clearances and Q (unitless)")
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent on volumes (unitless)")
-    e_wt_ka <- fixed(-0.25)
+    cov_wt_ka <- fixed(-0.25)
     label("Allometric exponent on ka (unitless)")
 
     # Ibogaine. Table S2 'Fixed effects', 70 kg typical values.
@@ -118,7 +118,7 @@ Knuijver_2024_ibogaine <- function() {
     label("Ibogaine absorption rate constant (1/h)") # Table S2 ka = 5.29 1/h (RSE 19%)
     lcl <- log(0.824)
     label("Ibogaine-to-noribogaine clearance at CYP2D6 activity score 0 (L/h)") # Table S2 CL_ibobase = 0.824 L/h (RSE 17%)
-    e_cyp2d6_cl <- 30.7
+    cov_cyp2d6_cl <- 30.7
     label("Additive increase in ibogaine-to-noribogaine clearance per CYP2D6 activity-score unit (L/h)") # Table S2 theta_AS = 30.7 L/h per AS (RSE 12%)
     lvc <- log(343)
     label("Ibogaine central volume (L)") # Table S2 V2 = 343 L (RSE 13%)
@@ -171,16 +171,16 @@ Knuijver_2024_ibogaine <- function() {
   model({
     # Supplemental Material, 'Pharmacokinetic covariate model':
     # CL_ibo = CL_ibobase + AS * theta_AS, then allometric scaling.
-    cl <- (exp(lcl) + e_cyp2d6_cl * CYP2D6) * (WT / 70)^e_wt_cl * exp(etalcl)
-    ka <- exp(lka) * (WT / 70)^e_wt_ka
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_cl
+    cl <- (exp(lcl) + cov_cyp2d6_cl * CYP2D6) * (WT / 70)^cov_wt_cl * exp(etalcl)
+    ka <- exp(lka) * (WT / 70)^cov_wt_ka
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_cl
 
-    cl_noribogaine <- exp(lcl_noribogaine + etalcl_noribogaine) * (WT / 70)^e_wt_cl
-    vc_noribogaine <- exp(lvc_noribogaine) * (WT / 70)^e_wt_vc
-    cl_noribogaineg <- exp(lcl_noribogaineg + etalcl_noribogaineg) * (WT / 70)^e_wt_cl
-    vc_noribogaineg <- exp(lvc_noribogaineg + etalvc_noribogaineg) * (WT / 70)^e_wt_vc
+    cl_noribogaine <- exp(lcl_noribogaine + etalcl_noribogaine) * (WT / 70)^cov_wt_cl
+    vc_noribogaine <- exp(lvc_noribogaine) * (WT / 70)^cov_wt_vc
+    cl_noribogaineg <- exp(lcl_noribogaineg + etalcl_noribogaineg) * (WT / 70)^cov_wt_cl
+    vc_noribogaineg <- exp(lvc_noribogaineg + etalvc_noribogaineg) * (WT / 70)^cov_wt_vc
 
     # Rate constants, Supplemental Figure S1 (k12 = ka, k24 = CL_ibo/V2,
     # k23 = Q/V2, k32 = Q/V3, k45 = CL_noribo/V4, k50 = CL_noribogluc/V5).

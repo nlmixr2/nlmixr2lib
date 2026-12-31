@@ -28,7 +28,7 @@ notes: 'Reference: enters via the direct Emax form `emax * AUC_HTBZ / (ec50 + AU
   because the parent valbenazine exposure is explicitly NOT the driver -- Nguyen 2025
   selected the metabolite AUC, and a future valbenazine model driven by parent exposure
   would need a separate `AUC_VBZ` sibling. Companion to the `htbz` metabolite suffix
-  registered in `compartment-names.md`; the upstream model that generates this column
+  registered in `data-raw/registers/compartments/`; the upstream model that generates this column
   is `modellib(''Nguyen_2025_valbenazine'')`. A future model using a different [+]-alpha-HTBZ
   exposure metric (Cmax, Cmin, Cavg -- all three are tabulated in Nguyen 2025 Table
   2 and gave consistent E-R profiles) should register a parallel canonical rather

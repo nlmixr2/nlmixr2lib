@@ -84,7 +84,7 @@ Programmatic access: `readModelDb("Jackson_2022_ixekizumab")$population`.
 | Source column | Canonical column used here |
 | --- | --- |
 | `WT` (baseline body weight, kg) | `WT` |
-| `ADA titre` (continuous reciprocal dilution; 1:10, 1:20, …, 1:2560) | `ADA_TITER` (per `inst/references/covariate-columns.md`). ADA-negative samples encoded as `ADA_TITER = 1` so that `log_e(1) = 0` cancels the covariate effect (85.8% of the dataset). |
+| `ADA titre` (continuous reciprocal dilution; 1:10, 1:20, …, 1:2560) | `ADA_TITER` (per `data-raw/registers/covariates/`). ADA-negative samples encoded as `ADA_TITER = 1` so that `log_e(1) = 0` cancels the covariate effect (85.8% of the dataset). |
 
 # Virtual cohort
 

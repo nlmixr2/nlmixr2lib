@@ -81,12 +81,12 @@ entry in `inst/modeldb/specificDrugs/Song_2025_infliximab.R`. Collected here:
 | `lq` (Q) | 0.599 L/day, **fixed** | Table 2 ("0.599 fixed"); Methods section 6 |
 | `lka` (ka) | 0.083 /day | Table 2 (RSE 26%); also Results text |
 | `lfdepot` (F) | 0.667 | Table 2 (RSE 19%); bootstrap 0.677 (0.477-0.921) |
-| `e_alb_cl` | -0.372 | Table 2 `theta ALB-CL`; p. 380 CL equation |
-| `e_crp_cl` | 0.022 | Table 2 `theta CRP-CL`; p. 380 CL equation |
-| `e_conc_ada_cl` | 0.022 | Table 2 `theta ADA-CL`; p. 380 CL equation |
-| `e_bmi_cl` | 0.360 | Table 2 `theta BMI-CL`; p. 380 CL equation |
-| `e_conc_ada_f` | -0.213 | Table 2 `theta ADA-F`; p. 380 F equation |
-| `e_bmi_f` | -0.832 | Table 2 `theta BMI-F`; p. 380 F equation |
+| `cov_alb_cl` | -0.372 | Table 2 `theta ALB-CL`; p. 380 CL equation |
+| `cov_crp_cl` | 0.022 | Table 2 `theta CRP-CL`; p. 380 CL equation |
+| `cov_conc_ada_cl` | 0.022 | Table 2 `theta ADA-CL`; p. 380 CL equation |
+| `cov_bmi_cl` | 0.360 | Table 2 `theta BMI-CL`; p. 380 CL equation |
+| `cov_conc_ada_f` | -0.213 | Table 2 `theta ADA-F`; p. 380 F equation |
+| `cov_bmi_f` | -0.832 | Table 2 `theta BMI-F`; p. 380 F equation |
 | `etalcl` variance | 0.203^2 = 0.041209 | Table 2 `omega CL (CV%) = 20.3` |
 | `etalfdepot` variance | 0.216^2 = 0.046656 | Table 2 `omega F (CV%) = 21.6` |
 | `cov(etalcl, etalfdepot)` | 0.017 | Table 2 `Cov CL-F` |
@@ -594,7 +594,7 @@ effects. Reproducing them exactly would require the individual-level data, which
 are not public. What is testable -- the sign and rough magnitude of each ADA
 exponent -- is asserted above.
 
-Note that `e_conc_ada_cl = 0.022` is the least precisely estimated coefficient
+Note that `cov_conc_ada_cl = 0.022` is the least precisely estimated coefficient
 in the model (RSE 42%, bootstrap 95% CI 0.001 to 0.042, i.e. only just excluding
 zero), so the ADA-on-clearance effect should be treated as weak.
 

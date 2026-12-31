@@ -156,10 +156,10 @@ Wu_2025_sitafloxacin <- function() {
     # see the FED entry in covariateData for why, and for the arithmetic that
     # confirms it against the paper's own printed fed-state value of 0.846 h.
     # -----------------------------------------------------------------------
-    e_crcl_cl <- 0.460 ; label("Power effect of creatinine clearance on CL/F; reference 106.88 mL/min (unitless)") # Wu 2025 Table 2 'CRCL on CL' = 0.460 (RSE 6.5%; bootstrap mean 0.486, 95% CI 0.417-0.570); Section 2.2 equation '(CRCL/106.88)^0.46'
-    e_wt_vc   <- 0.966 ; label("Power effect of body weight on V2/F; reference 58.55 kg (unitless)")               # Wu 2025 Table 2 'WT on V2' = 0.966 (RSE 13.5%; bootstrap mean 0.973, 95% CI 0.711-1.27); Section 2.2 equation '(WT/58.55)^0.966'
-    e_age_vc  <- 0.286 ; label("Power effect of age on V2/F; reference 31 years (unitless)")                       # Wu 2025 Table 2 'Age on V2' = 0.286 (RSE 17.9%; bootstrap mean 0.260, 95% CI 0.114-0.372); Section 2.2 equation '(AGE/31)^0.286'
-    e_fed_d1  <- 1.59  ; label("Fed-state exponent on D1, applied as (1 + FED)^theta (unitless)")                  # Wu 2025 Table 2 'Food on D1' = 1.59 (RSE 3.8%; bootstrap mean 1.52, 95% CI 0.898-1.83); Section 2.2 equation '(1 + FOOD)^1.59'
+    cov_crcl_cl <- 0.460 ; label("Power effect of creatinine clearance on CL/F; reference 106.88 mL/min (unitless)") # Wu 2025 Table 2 'CRCL on CL' = 0.460 (RSE 6.5%; bootstrap mean 0.486, 95% CI 0.417-0.570); Section 2.2 equation '(CRCL/106.88)^0.46'
+    cov_wt_vc   <- 0.966 ; label("Power effect of body weight on V2/F; reference 58.55 kg (unitless)")               # Wu 2025 Table 2 'WT on V2' = 0.966 (RSE 13.5%; bootstrap mean 0.973, 95% CI 0.711-1.27); Section 2.2 equation '(WT/58.55)^0.966'
+    cov_age_vc  <- 0.286 ; label("Power effect of age on V2/F; reference 31 years (unitless)")                       # Wu 2025 Table 2 'Age on V2' = 0.286 (RSE 17.9%; bootstrap mean 0.260, 95% CI 0.114-0.372); Section 2.2 equation '(AGE/31)^0.286'
+    cov_fed_d1  <- 1.59  ; label("Fed-state exponent on D1, applied as (1 + FED)^theta (unitless)")                  # Wu 2025 Table 2 'Food on D1' = 1.59 (RSE 3.8%; bootstrap mean 1.52, 95% CI 0.898-1.83); Section 2.2 equation '(1 + FOOD)^1.59'
 
     # -----------------------------------------------------------------------
     # Inter-individual variability. Wu 2025 Table 2 reports these under the
@@ -229,12 +229,12 @@ Wu_2025_sitafloxacin <- function() {
     # (CRCL 106.88 mL/min, WT 58.55 kg, AGE 31 years, FED 0) every multiplier
     # collapses to 1 and the parameters reduce to the Table 2 typical values.
     # ---------------------------------------------------------------------
-    cl <- exp(lcl + etalcl) * (CRCL / 106.88)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (WT / 58.55)^e_wt_vc * (AGE / 31)^e_age_vc
+    cl <- exp(lcl + etalcl) * (CRCL / 106.88)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 58.55)^cov_wt_vc * (AGE / 31)^cov_age_vc
     vp <- exp(lvp)
     q  <- exp(lq)
     ka <- exp(lka)
-    d1 <- exp(ld1 + etald1) * (1 + FED)^e_fed_d1
+    d1 <- exp(ld1 + etald1) * (1 + FED)^cov_fed_d1
     tlag <- exp(ltlag)
 
     # 2. Micro-constants for the two-compartment system.

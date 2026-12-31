@@ -72,14 +72,14 @@ real-world data"** column of Royston 2025 Table 1 unless noted.
 | `ltlag` (fixed) | `log(0.674)` h | Table 1, Tlag row: "0.674 (fixed)" -- fixed from Prohn 2021 |
 | `lcl` | `log(26.5)` L/h | Table 1, CL/F row: 26.5 (RSE 12.6%) |
 | `lvc` | `log(115.2)` L | Table 1, V/F row: 115.2 (RSE 12%) |
-| `e_csa_cl` | `-0.38` | Table 1, fCSA row: -0.38 (RSE 69.5%) |
+| `cov_csa_cl` | `-0.38` | Table 1, fCSA row: -0.38 (RSE 69.5%) |
 | `etalka` (fixed) | `0.72^2` | Table 1, Ka row `[0.72 (fixed)]`; footnote a: SD of log-transformed parameter |
 | `etalvc` (fixed) | `0.23^2` | Table 1, V/F row `[0.23 (fixed)]`; footnote a |
 | `etalcl` | `0.58^2` | Table 1, CL/F row `[IIV 0.58 (RSE 17%)]`; footnote a |
 | `etaiov_cl_1..8` | `0.62^2` | Table 1, CL/F row `[IOV 0.62 (RSE 7%)]`; footnote a |
 | `propSd` | `0.29` | Table 1, "Residual error (%/ug/L)" row: "29%/-" (proportional only, no additive term) |
 | `d/dt(depot)`, `d/dt(central)`, `alag(depot)` | n/a | Results: "simplified one-compartment with fixed absorption rate and lag time"; Discussion: "Simplifications to an oral one-compartment model appear justified given the lack of bi-phasic decline during 24-h dosing intervals (Fig. 1)" |
-| `cl <- ... * exp(e_csa_cl * CONMED_CSA)` | n/a | Results: CL/F "reduced by 32% with cyclosporin"; see the falsifier note below |
+| `cl <- ... * exp(cov_csa_cl * CONMED_CSA)` | n/a | Results: CL/F "reduced by 32% with cyclosporin"; see the falsifier note below |
 
 ## Why the cyclosporine effect is exponential, not linear
 

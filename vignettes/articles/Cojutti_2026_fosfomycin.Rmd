@@ -73,7 +73,7 @@ str(mod$population)
 | `lka` (ka, 1/h) | 0.92, fixed | Table 1; Methods 2.2 (value from healthy volunteers, ref. 23) |
 | `lcl` (CL/F, L/h) | 14.68 (RSE 14.4%) | Table 1 |
 | `lvc` (V/F at 0 kg, L) | 60.86 (RSE 44.1%) | Table 1; Results equation `V = 60.86 x e^(0.02 x BW)` |
-| `e_wt_vc` (1/kg) | 0.02 (RSE 26.9%) | Table 1, `beta_V_weight` |
+| `cov_wt_vc` (1/kg) | 0.02 (RSE 26.9%) | Table 1, `beta_V_weight` |
 | `lrprostate` (PR) | 0.26 (RSE 7.09%) | Table 1; footnote "penetration ratio at a plasma concentration of 1 mg/L" |
 | `lpow_prostate` (POW) | 1.57 (RSE 1.80%) | Table 1 |
 | `etalka` | SD 1.09, fixed | Table 1, `omega_ka` |

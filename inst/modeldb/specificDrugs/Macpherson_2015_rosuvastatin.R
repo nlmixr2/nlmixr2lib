@@ -1,5 +1,5 @@
 Macpherson_2015_rosuvastatin <- function() {
-  description <- "Two-compartment population PK model with first-order oral absorption for rosuvastatin in pediatric patients (aged 6 to <18 years) with heterozygous familial hypercholesterolemia (Macpherson 2015 Eur J Clin Pharmacol). Apparent clearance scales with body weight (estimated power exponent 0.352, reference 42 kg) and is 1.41-fold higher in males than females. Residual error is proportional and switches between intensive and sparse PK sampling phases."
+  description <- "Two-compartment population PK model with first-order oral absorption for rosuvastatin in pediatric patients (aged 6 to <18 years) with heterozygous familial hypercholesterolemia (Macpherson 2015 Eur J Clin Pharmacol). Apparent clearance scales with body weight (estimated power exponent 0.352, reference 42 kg) and is 1.41-fold higher in males than females. Residual error is additive on the log scale and switches between intensive and sparse PK sampling phases."
   reference <- paste(
     "Macpherson M, Hamren B, Braamskamp MJAM, Kastelein JJP, Lundstrom T, Martin PD.",
     "Population pharmacokinetics of rosuvastatin in pediatric patients with",
@@ -42,7 +42,7 @@ Macpherson_2015_rosuvastatin <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (sparse pre-dose sampling)",
-      notes = "Record-level indicator that switches the proportional residual-error magnitude per observation: intensive sampling 39.4% CV, sparse sampling 59.5% CV (Macpherson 2015 Table 2 final model). In CHARON (n=196) the 12 PK-pilot subjects had intensive 24-h post-dose sampling on Day 0 followed by sparse pre-dose sampling over the 2-year follow-up, while the other 184 subjects had sparse pre-dose sampling only. In Study 4522IL/0086 (n=18) every observation is intensive (rich profiles after single 10/40/80 mg doses and after 7 days of 80 mg once-daily dosing). Set SAMPLE_INTENSIVE = 1 on observations within a rich post-dose profile, 0 otherwise.",
+      notes = "Record-level indicator that switches the log-scale residual SD per observation: intensive sampling 39.4% CV, sparse sampling 59.5% CV (Macpherson 2015 Table 2 final model). In CHARON (n=196) the 12 PK-pilot subjects had intensive 24-h post-dose sampling on Day 0 followed by sparse pre-dose sampling over the 2-year follow-up, while the other 184 subjects had sparse pre-dose sampling only. In Study 4522IL/0086 (n=18) every observation is intensive (rich profiles after single 10/40/80 mg doses and after 7 days of 80 mg once-daily dosing). Set SAMPLE_INTENSIVE = 1 on observations within a rich post-dose profile, 0 otherwise.",
       source_name = "SAMPLE_INTENSIVE"
     )
   )
@@ -78,7 +78,7 @@ Macpherson_2015_rosuvastatin <- function() {
     # Body weight enters as a power function with estimated exponent 0.352;
     # the paper rejected the fixed allometric form (exponents 0.75 on CL, 1 on V)
     # because it produced prediction bias (Results, Covariate analysis).
-    e_wt_cl   <- 0.352; label("Power exponent of body weight on CL/F; reference 42 kg (unitless)") # Table 2 final model: Weight CL/F x (WT/42)^theta = 0.352 (RSE 23.9%)
+    cov_wt_cl   <- 0.352; label("Power exponent of body weight on CL/F; reference 42 kg (unitless)") # Table 2 final model: Weight CL/F x (WT/42)^theta = 0.352 (RSE 23.9%)
     # Male-vs-female multiplicative effect on CL/F. The paper reports
     # Male CL/F x 1.41 (RSE 6.33%) with female-children as the implicit reference;
     # encoded as 1.41^(1 - SEXF) in model() so that SEXF = 0 (male) yields the
@@ -86,7 +86,7 @@ Macpherson_2015_rosuvastatin <- function() {
     # published CL/F = 129 L/h as the female-at-42-kg typical clearance value
     # and the table's worked examples (140 L/h for a 20 kg male, 99 L/h for a
     # 20 kg female).
-    e_sexf_cl <- 1.41;  label("Male fold-effect on CL/F vs female reference (unitless)")           # Table 2 final model: Male CL/F x theta = 1.41 (RSE 6.33%)
+    cov_sexf_cl <- 1.41;  label("Male fold-effect on CL/F vs female reference (unitless)")           # Table 2 final model: Male CL/F x theta = 1.41 (RSE 6.33%)
 
     # Inter-individual variability (log-normal). The paper reports CV%; the
     # log-scale variance is omega^2 = log(1 + CV^2):
@@ -99,12 +99,11 @@ Macpherson_2015_rosuvastatin <- function() {
     etalvc ~ log(1 + 1.05^2)  # Table 2 final model: IIV Vc/F = 105% CV (RSE 15.5%)
     etalq  ~ log(1 + 0.648^2)  # Table 2 final model: IIV Q/F  = 64.8% CV (RSE 13.3%)
 
-    # Residual error -- proportional in linear space (the source paper used
-    # "proportional in nature (additive on the log scale)"; the log-additive
-    # form in NONMEM corresponds to nlmixr2's prop() in linear space). Two
-    # magnitudes were estimated, switched by SAMPLE_INTENSIVE in model().
-    propSd_Cc_sparse    <- 0.595; label("Proportional residual error, sparse sampling (fraction)")     # Table 2 final model: Residual error sparse sampling = 59.5% CV (RSE 4.40%)
-    propSd_Cc_intensive <- 0.394; label("Proportional residual error, intensive sampling (fraction)")  # Table 2 final model: Residual error intensive sampling = 39.4% CV (RSE 7.89%)
+    # Residual error -- the source paper used an error "proportional in nature
+    # (additive on the log scale)", i.e. lognormal. Two magnitudes were
+    # estimated, switched by SAMPLE_INTENSIVE in model().
+    expSd_Cc_sparse    <- 0.595; label("Residual SD on the log scale, sparse sampling (unitless)")     # Table 2 final model: Residual error sparse sampling = 59.5% CV (RSE 4.40%)
+    expSd_Cc_intensive <- 0.394; label("Residual SD on the log scale, intensive sampling (unitless)")  # Table 2 final model: Residual error intensive sampling = 39.4% CV (RSE 7.89%)
   })
 
   model({
@@ -115,7 +114,7 @@ Macpherson_2015_rosuvastatin <- function() {
     #   99 kg male:   129 * (99/42)^0.352 * 1.41 = 246.1 L/h (paper: 246)
     #   111 kg female:129 * (111/42)^0.352      = 180.8 L/h (paper: 182)
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 42)^e_wt_cl * e_sexf_cl^(1 - SEXF)
+    cl <- exp(lcl + etalcl) * (WT / 42)^cov_wt_cl * cov_sexf_cl^(1 - SEXF)
     vc <- exp(lvc + etalvc)
     q  <- exp(lq  + etalq)
     vp <- exp(lvp)
@@ -140,7 +139,7 @@ Macpherson_2015_rosuvastatin <- function() {
     # Residual-error magnitude switched by SAMPLE_INTENSIVE:
     #   SAMPLE_INTENSIVE = 1 -> intensive sampling, 39.4% CV
     #   SAMPLE_INTENSIVE = 0 -> sparse sampling,    59.5% CV
-    propSd <- propSd_Cc_intensive * SAMPLE_INTENSIVE + propSd_Cc_sparse * (1 - SAMPLE_INTENSIVE)
-    Cc ~ prop(propSd)
+    expSd <- expSd_Cc_intensive * SAMPLE_INTENSIVE + expSd_Cc_sparse * (1 - SAMPLE_INTENSIVE)
+    Cc ~ lnorm(expSd)
   })
 }

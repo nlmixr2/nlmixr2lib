@@ -125,17 +125,17 @@ Li_2020_bevacizumab <- function() {
     lvp <- log(6.09)
     label("Peripheral volume (L)") # Table 2 'V2 (L)' = 6.09
 
-    e_wt_cl <- 0.354
+    cov_wt_cl <- 0.354
     label("Power exponent of (WT/71) on CL (unitless)") # Table 2 'BWT effect on CL' = 0.354
-    e_wt_vc <- 0.468
+    cov_wt_vc <- 0.468
     label("Power exponent of (WT/71) on V1 (unitless)") # Table 2 'BWT effect on V1' = 0.468
-    e_male_cl <- 0.262
+    cov_male_cl <- 0.262
     label("Fractional increase in CL for males (unitless)") # Table 2 'Sex effect on CL' = 0.262; final-model equation '1.262 in male'
-    e_male_vc <- 0.247
+    cov_male_vc <- 0.247
     label("Fractional increase in V1 for males (unitless)") # Table 2 'Sex effect on V1' = 0.247; final-model equation '1.247 in male'
-    e_pf06439535_cl <- 1.02
+    cov_pf06439535_cl <- 1.02
     label("Multiplier on CL for PF-06439535 vs bevacizumab-EU (unitless)") # Table 2 'Drug product effect on CL' = 1.02 (Eq. 5, theta^COV)
-    e_pf06439535_vc <- 1.07
+    cov_pf06439535_vc <- 1.07
     label("Multiplier on V1 for PF-06439535 vs bevacizumab-EU (unitless)") # Table 2 'Drug product effect on V1' = 1.07 (Eq. 5, theta^COV)
 
     etalcl ~ 0.0871 # Table 2 'omega2 CL' = 0.0871 (Discussion: 29.5% CV)
@@ -148,13 +148,13 @@ Li_2020_bevacizumab <- function() {
     male <- 1 - SEXF
 
     cl <- exp(lcl + etalcl) *
-      (WT / 71)^e_wt_cl *
-      (1 + e_male_cl * male) *
-      e_pf06439535_cl^TRT_PF06439535
+      (WT / 71)^cov_wt_cl *
+      (1 + cov_male_cl * male) *
+      cov_pf06439535_cl^TRT_PF06439535
     vc <- exp(lvc + etalvc) *
-      (WT / 71)^e_wt_vc *
-      (1 + e_male_vc * male) *
-      e_pf06439535_vc^TRT_PF06439535
+      (WT / 71)^cov_wt_vc *
+      (1 + cov_male_vc * male) *
+      cov_pf06439535_vc^TRT_PF06439535
     q <- exp(lq)
     vp <- exp(lvp)
 

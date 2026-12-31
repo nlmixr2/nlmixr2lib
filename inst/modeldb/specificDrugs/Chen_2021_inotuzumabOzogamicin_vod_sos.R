@@ -6,9 +6,9 @@ Chen_2021_inotuzumabOzogamicin_vod_sos <- function() {
     "refractory CD22-positive B-cell acute lymphoblastic leukemia (ALL) ",
     "treated with inotuzumab ozogamicin (InO) (Chen 2021, n = 234 pooled from ",
     "phase I/II Study 1010 and phase III INO-VATE). The probability of ",
-    "HEAB-assessed VOD/SOS is expit(logit_ref + e_alt_logit * ALT + ",
-    "e_tbili_logit * (TBILI / 17.1) + e_hct_post_logit * HCT_POST + ",
-    "e_auc_inotuzumab_ozogamicin_logit * log(AUC_INOTUZUMAB_OZOGAMICIN)), ",
+    "HEAB-assessed VOD/SOS is expit(logit_ref + cov_alt_logit * ALT + ",
+    "cov_tbili_logit * (TBILI / 17.1) + cov_hct_post_logit * HCT_POST + ",
+    "cov_auc_inotuzumab_ozogamicin_logit * log(AUC_INOTUZUMAB_OZOGAMICIN)), ",
     "where AUC_INOTUZUMAB_OZOGAMICIN is the individual cycle-1 cumulative ",
     "plasma AUC of InO (cAUCP1, in ug*h/mL = 10^3 ng*h/mL) derived from the ",
     "upstream Garrett 2019 population PK model ",
@@ -189,10 +189,10 @@ Chen_2021_inotuzumabOzogamicin_vod_sos <- function() {
     # shows ~0.48). All five coefficients were estimated by R glm().
     # ==================================================================
     logit_ref                         <- -6.310 ; label("Logit of HEAB-assessed VOD/SOS at cAUCP1 = 1 ug*h/mL, ALT = 0, TBILI = 0, no post-therapy HSCT (unitless)") # Chen 2021 Table 3, VOD/SOS ER model, Intercept = -6.310 (P = 0.0002)
-    e_alt_logit                       <-  0.002 ; label("Log-odds of HEAB-assessed VOD/SOS per 1 U/L increase in baseline ALT (unitless)")                          # Chen 2021 Table 3, VOD/SOS ER model, 'Baseline ALT' = 0.002 (OR 1.002, P = 0.8132; p. 188 text misprints 0.02)
-    e_tbili_logit                     <-  0.086 ; label("Log-odds of HEAB-assessed VOD/SOS per 1 mg/dL increase in baseline total bilirubin (unitless)")              # Chen 2021 Table 3, VOD/SOS ER model, 'Baseline bilirubin' = 0.086 (OR 1.090, P = 0.9099)
-    e_hct_post_logit                  <-  1.974 ; label("Log-odds shift of HEAB-assessed VOD/SOS for post-therapy HSCT vs no post-therapy HSCT (unitless)")           # Chen 2021 Table 3, VOD/SOS ER model, 'Post-therapy HSCT' = 1.974 (OR 7.197, P = 0.0026)
-    e_auc_inotuzumab_ozogamicin_logit <-  1.008 ; label("Log-odds of HEAB-assessed VOD/SOS per unit increase in natural-log cycle-1 InO AUC (unitless)")              # Chen 2021 Table 3, VOD/SOS ER model, 'Log(cAUCP1)' = 1.008 (OR 2.741, P = 0.0424)
+    cov_alt_logit                       <-  0.002 ; label("Log-odds of HEAB-assessed VOD/SOS per 1 U/L increase in baseline ALT (unitless)")                          # Chen 2021 Table 3, VOD/SOS ER model, 'Baseline ALT' = 0.002 (OR 1.002, P = 0.8132; p. 188 text misprints 0.02)
+    cov_tbili_logit                     <-  0.086 ; label("Log-odds of HEAB-assessed VOD/SOS per 1 mg/dL increase in baseline total bilirubin (unitless)")              # Chen 2021 Table 3, VOD/SOS ER model, 'Baseline bilirubin' = 0.086 (OR 1.090, P = 0.9099)
+    cov_hct_post_logit                  <-  1.974 ; label("Log-odds shift of HEAB-assessed VOD/SOS for post-therapy HSCT vs no post-therapy HSCT (unitless)")           # Chen 2021 Table 3, VOD/SOS ER model, 'Post-therapy HSCT' = 1.974 (OR 7.197, P = 0.0026)
+    cov_auc_inotuzumab_ozogamicin_logit <-  1.008 ; label("Log-odds of HEAB-assessed VOD/SOS per unit increase in natural-log cycle-1 InO AUC (unitless)")              # Chen 2021 Table 3, VOD/SOS ER model, 'Log(cAUCP1)' = 1.008 (OR 2.741, P = 0.0424)
 
     # ==================================================================
     # Source likelihood is Bernoulli (no residual variance estimated).
@@ -209,10 +209,10 @@ Chen_2021_inotuzumabOzogamicin_vod_sos <- function() {
     # Linear predictor (Chen 2021 Table 3).
     # AUC_INOTUZUMAB_OZOGAMICIN is in ug*h/mL (= 10^3 ng*h/mL), natural log.
     logit_vod_sos <- logit_ref +
-      e_alt_logit * ALT +
-      e_tbili_logit * tbili_mgdL +
-      e_hct_post_logit * HCT_POST +
-      e_auc_inotuzumab_ozogamicin_logit * log(AUC_INOTUZUMAB_OZOGAMICIN)
+      cov_alt_logit * ALT +
+      cov_tbili_logit * tbili_mgdL +
+      cov_hct_post_logit * HCT_POST +
+      cov_auc_inotuzumab_ozogamicin_logit * log(AUC_INOTUZUMAB_OZOGAMICIN)
 
     prob_vod_sos <- expit(logit_vod_sos)
 

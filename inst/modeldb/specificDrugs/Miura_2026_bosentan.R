@@ -106,8 +106,8 @@ Miura_2026_bosentan <- function() {
     lvc <- log(41.0); label("Apparent volume of distribution Vd/F (L)") # Table 3: Vd/F 41.0 L (95% CI 30.5-51.5)
     ltlag <- log(0.379); label("Absorption lag time (h)") # Table 3: Absorption lag time 0.379 h (95% CI 0.309-0.449)
 
-    e_wt_cl <- 0.472; label("Power exponent of body weight (/42.2 kg) on CL/F (unitless)") # Table 3: Effect of BW 0.472 (95% CI 0.192-0.752)
-    e_alt_cl <- -0.203; label("Power exponent of ALT (/16.5 IU/L) on CL/F (unitless)") # Table 3: Effect of ALT -0.203 (95% CI -0.341 to -0.065)
+    cov_wt_cl <- 0.472; label("Power exponent of body weight (/42.2 kg) on CL/F (unitless)") # Table 3: Effect of BW 0.472 (95% CI 0.192-0.752)
+    cov_alt_cl <- -0.203; label("Power exponent of ALT (/16.5 IU/L) on CL/F (unitless)") # Table 3: Effect of ALT -0.203 (95% CI -0.341 to -0.065)
 
     # Tables 2-3 report IIV as 100 x sqrt(omega^2) (the footnote attributes
     # the undefined lower CI bound to the square root of a negative variance),
@@ -123,7 +123,7 @@ Miura_2026_bosentan <- function() {
     ka <- exp(lka)
     tlag <- exp(ltlag)
     # Table 3 footnote: CL/F = 8.85 x (BW/BWmedian)^0.472 x (ALT/ALTmedian)^-0.203
-    cl <- exp(lcl + etalcl) * (WT / 42.2)^e_wt_cl * (ALT / 16.5)^e_alt_cl
+    cl <- exp(lcl + etalcl) * (WT / 42.2)^cov_wt_cl * (ALT / 16.5)^cov_alt_cl
     vc <- exp(lvc + etalvc)
 
     kel <- cl / vc

@@ -82,7 +82,7 @@ observed free serum concentration is $0.15 \, A_C / V_C$ in ug/mL.
 | `mw`, `f(central)` | 0.15 ug/pmol; `1000 / mw` | control stream `MWT = 0.15`, `F1 = 1/MWT` (stream doses in ug; the library doses in mg) |
 | `dur(central)` | `d1` | control stream `D1`; Table 2 |
 | `lcl` (CLA) | 16.2 mL/h | Table 2 |
-| `e_wt_cl` | 0.8, reference 70 kg | Table 2; Methods Eq. 8; control stream `(WT/70)**THETA(11)` |
+| `cov_wt_cl` | 0.8, reference 70 kg | Table 2; Methods Eq. 8; control stream `(WT/70)**THETA(11)` |
 | `lvc` (VC) | 3660 mL | Table 2 |
 | `lq` (Q) | 627 mL/h | Table 2 |
 | `lvp` (VP) | 1180 mL | Table 2 |

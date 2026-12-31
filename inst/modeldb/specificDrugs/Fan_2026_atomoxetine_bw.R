@@ -102,8 +102,8 @@ Fan_2026_atomoxetine_bw <- function() {
     lcl <- log(14.1); label("Apparent clearance CL/F at 30.7 kg (L/h)") # Table 2 Model I: TVCL = 14.1 L/h (RSE 7%); Equation 1
     lvc <- log(69.4); label("Apparent volume of distribution V/F at 30.7 kg (L)") # Table 2 Model I: TVV = 69.4 L (RSE 7%); Equation 2
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Equation 1 exponent 0.75; Section 2.6 'fixed allometric exponents of 0.75 for CL/F and 1 for V/F (Model B)'
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)") # Equation 2 (linear in BW/30.7); Section 2.6 Model B
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Equation 1 exponent 0.75; Section 2.6 'fixed allometric exponents of 0.75 for CL/F and 1 for V/F (Model B)'
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)") # Equation 2 (linear in BW/30.7); Section 2.6 Model B
 
     # Table 2 reports IIV as %CV = 100 * sqrt(omega^2): Table S2 (Model II)
     # lists omega^2 CL/F 0.156 and V/F 0.329 next to Table 2's 39.5% and 57.4%,
@@ -116,8 +116,8 @@ Fan_2026_atomoxetine_bw <- function() {
 
   model({
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 30.7)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 30.7)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 30.7)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 30.7)^cov_wt_vc
 
     kel <- cl / vc
 

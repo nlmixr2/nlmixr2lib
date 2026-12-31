@@ -99,14 +99,14 @@ Schaefer_1996_ciprofloxacin <- function() {
     lcl_renal <- log(11.4);         label("Renal clearance (L/h)")                                                           # Table 4 theta6 = u6 = CLR = 11.4 L/h (SE 15.1%)
     lfdepot   <- log(0.618);        label("Oral bioavailability (fraction)")                                                 # Table 4 theta7 = u7 = F1 = 0.618 (SE 5.2%)
 
-    # Weight-effect parameters. e_wt_cl is the linear additive slope of
+    # Weight-effect parameters. cov_wt_cl is the linear additive slope of
     # CL on WT (L/h/kg), not a fractional / power exponent: this matches
-    # the paper's CL = u1 + u8 * WT regression. e_wt_vc and e_wt_vp are
+    # the paper's CL = u1 + u8 * WT regression. cov_wt_vc and cov_wt_vp are
     # fixed allometric exponents = 1, reproducing the paper's Vc = u2 *
     # WT and Vp = u3 * WT proportional scaling.
-    e_wt_cl   <- 0.396;             label("Linear WT slope on CL (L/h/kg)")                                                  # Table 4 theta8 = u8 = 0.396 L/h/kg (SE 10.9%)
-    e_wt_vc   <- fixed(1);          label("Allometric exponent on Vc (unitless)")                                            # Schaefer 1996 final model: V2 proportional to WT (exponent = 1, fixed)
-    e_wt_vp   <- fixed(1);          label("Allometric exponent on Vp (unitless)")                                            # Schaefer 1996 final model: V3 proportional to WT (exponent = 1, fixed)
+    cov_wt_cl   <- 0.396;             label("Linear WT slope on CL (L/h/kg)")                                                  # Table 4 theta8 = u8 = 0.396 L/h/kg (SE 10.9%)
+    cov_wt_vc   <- fixed(1);          label("Allometric exponent on Vc (unitless)")                                            # Schaefer 1996 final model: V2 proportional to WT (exponent = 1, fixed)
+    cov_wt_vp   <- fixed(1);          label("Allometric exponent on Vp (unitless)")                                            # Schaefer 1996 final model: V3 proportional to WT (exponent = 1, fixed)
 
     # IIV (between-subject variability). Paper text reports the source
     # form CL_i = TVCL * (1 + h_CL_i) with vCL = 7.8% CV (variance
@@ -129,13 +129,13 @@ Schaefer_1996_ciprofloxacin <- function() {
     # Individual structural parameters.
     # Total CL: linear additive WT term (Schaefer u1 + u8 * WT).
     # Log-normal IIV applied multiplicatively on total CL via exp(etalcl).
-    cl_typ <- exp(lcl) + e_wt_cl * WT
+    cl_typ <- exp(lcl) + cov_wt_cl * WT
     cl     <- cl_typ * exp(etalcl)
 
-    # Vc, Vp scale proportionally with WT (e_wt_vc = e_wt_vp = 1, fixed)
+    # Vc, Vp scale proportionally with WT (cov_wt_vc = cov_wt_vp = 1, fixed)
     # at 70 kg reference. Log-normal IIV via exp(eta).
-    vc       <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    vp       <- exp(lvp + etalvp) * (WT / 70)^e_wt_vp
+    vc       <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    vp       <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vp
 
     # Weight-independent parameters: Ka, Q, CL_renal, F1.
     ka       <- exp(lka)

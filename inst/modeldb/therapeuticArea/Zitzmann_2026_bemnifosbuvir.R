@@ -117,17 +117,17 @@ Zitzmann_2026_bemnifosbuvir <- function() {
     # Modes of action (Table S6 / Table S4 model 42 / Table 2 best-fitting row)
     logiteps_alpha <- logit(0.882)
     label("Drug effectiveness in blocking HCV RNA production eps_alpha, 150 mg/day (fraction)") # Table S6: eps_alpha 150 mg/day = 0.882 [0.675, 0.964]
-    e_dose_bemnifosbuvir_mgd300_eps_alpha <- logit(0.988) - logit(0.882)
+    cov_dose_bemnifosbuvir_mgd300_eps_alpha <- logit(0.988) - logit(0.882)
     label("Logit-scale shift of eps_alpha for 300 vs 150 mg/day (unitless)") # Table S6: eps_alpha 300 mg/day = 0.988 [0.950, 0.997] (p = 0.012)
-    e_dose_bemnifosbuvir_mgd600_eps_alpha <- logit(0.995) - logit(0.882)
+    cov_dose_bemnifosbuvir_mgd600_eps_alpha <- logit(0.995) - logit(0.882)
     label("Logit-scale shift of eps_alpha for 600 vs 150 mg/day (unitless)") # Table S6: eps_alpha 600 mg/day = 0.995 [0.989, 0.998] (p = 5.9e-6)
     logiteps_s <- logit(0.949)
     label("Drug effectiveness in blocking virion assembly/secretion eps_s, all doses (fraction)") # Table S6: eps_s = 0.949 [0.888, 0.977] (dose-independent)
     lkappa <- log(1.050)
     label("Drug-induced enhancement factor kappa of intracellular HCV RNA degradation, 150 mg/day (unitless)") # Table S6: kappa 150 mg/day = 1.050 [1.014, 1.177]
-    e_dose_bemnifosbuvir_mgd300_kappa <- log(1.488) - log(1.050)
+    cov_dose_bemnifosbuvir_mgd300_kappa <- log(1.488) - log(1.050)
     label("Log-scale shift of kappa for 300 vs 150 mg/day (unitless)") # Table S6: kappa 300 mg/day = 1.488 [1.212, 2.115] (p = 3.9e-4)
-    e_dose_bemnifosbuvir_mgd600_kappa <- log(2.689) - log(1.050)
+    cov_dose_bemnifosbuvir_mgd600_kappa <- log(2.689) - log(1.050)
     label("Log-scale shift of kappa for 600 vs 150 mg/day (unitless)") # Table S6: kappa 600 mg/day = 2.689 [1.935, 4.031] (p = 3.3e-9)
     gamma_rc <- fixed(0)
     label("Drug-induced replication-template decay rate gamma (1/day)") # Table S4 model 42: gamma = 0 (supplement: 'no drug-induced decay of the replication template (gamma = 0)')
@@ -171,11 +171,11 @@ Zitzmann_2026_bemnifosbuvir <- function() {
     alpha_r <- exp(lalpha_r)
     rho <- exp(lrho)
     mu <- exp(lmu)
-    eps_alpha <- expit(logiteps_alpha + e_dose_bemnifosbuvir_mgd300_eps_alpha * dose300 +
-      e_dose_bemnifosbuvir_mgd600_eps_alpha * dose600 + etalogiteps_alpha)
+    eps_alpha <- expit(logiteps_alpha + cov_dose_bemnifosbuvir_mgd300_eps_alpha * dose300 +
+      cov_dose_bemnifosbuvir_mgd600_eps_alpha * dose600 + etalogiteps_alpha)
     eps_s <- expit(logiteps_s + etalogiteps_s)
-    kappa <- exp(lkappa + e_dose_bemnifosbuvir_mgd300_kappa * dose300 +
-      e_dose_bemnifosbuvir_mgd600_kappa * dose600 + etalkappa)
+    kappa <- exp(lkappa + cov_dose_bemnifosbuvir_mgd300_kappa * dose300 +
+      cov_dose_bemnifosbuvir_mgd600_kappa * dose600 + etalkappa)
     gamma <- gamma_rc
 
     kin_alt <- exp(lkin_alt)

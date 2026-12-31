@@ -1,0 +1,32 @@
+names:
+- TRT_SPIRONOLACTONE
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary randomised treatment-arm indicator: 1 = the subject was in the
+  spironolactone active-comparator arm (25 mg/day spironolactone), 0 = the placebo
+  or LY3045697 arm. A per-subject property of the randomisation. Used to switch on
+  the estimated additive spironolactone shift (`Delta_SPN`) in the aldosterone and
+  potassium concentration-response models.'
+reference_category: 0 (placebo or LY3045697). Mutually exclusive with the active drug;
+  a spironolactone-arm record also carries `CP_LY3045697_NGML = 0`.
+source_aliases:
+- alias: Delta_SPN
+  note: '`Delta_SPN` indicator -- Sloan-Lancaster 2017 Supplementary Material, "Concentration
+    Response Modeling Methods" ("Delta_SPN is set to zero when treatment is placebo
+    or LY3045697", i.e. it is non-zero only in the spironolactone arm).'
+  from: bullet
+example_models:
+- SloanLancaster_2017_ly3045697_basal_multiple.R
+- SloanLancaster_2017_ly3045697_stimulated.R
+notes: 'Specific scope. Well-formed member of the `TRT_<INN>` family (see `TRT_RIFAMPICIN`,
+  `TRT_ABEMACICLIB`): the drug is a randomised study treatment / comparator under
+  investigation. Distinct from `CONMED_SPIRON`, which is a concomitant-medication
+  indicator for spironolactone coadministered ALONGSIDE another study drug (e.g. a
+  diuretic given with CHF therapy); here spironolactone is a mutually exclusive randomised
+  comparator arm, not background co-medication. The study''s Table 2 labels the comparator
+  "Spironolactone (50 mg)" while the Methods, Supplementary Material and most of the
+  Discussion give 25 mg/day; the indicator is dose-agnostic and the labelling discrepancy
+  is noted in the model files.'
+gloss: canonical for the spironolactone randomised active-comparator-arm indicator
+section: Formulation / assay / study

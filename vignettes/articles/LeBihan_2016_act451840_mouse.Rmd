@@ -1,0 +1,734 @@
+---
+title: "ACT-451840 mouse PK and PK/PD (Le Bihan 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{ACT-451840 mouse PK and PK/PD (Le Bihan 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(tibble)
+library(ggplot2)
+library(knitr)
+```
+
+# Model and source
+
+This article documents and validates the three preclinical mouse models
+published by Le Bihan et al. (2016) for the novel antimalarial compound
+ACT-451840:
+
+1. `LeBihan_2016_act451840_mouse` -- one-compartment oral PK model with
+   saturable Michaelis-Menten absorption and linear elimination for
+   whole-blood ACT-451840 in female NMRI mice (Table 3, Figure 6, S2 Tab).
+2. `LeBihan_2016_act451840_mouse_survival` -- exposure-response Emax model
+   relating survival duration (days) in *Plasmodium berghei* ANKA-infected
+   mice to total blood AUC over the 1- or 3-day treatment period (Table 4,
+   AUC/Survival row; Figure 10 left panel), selected by the authors for human
+   efficacious exposure prediction.
+3. `LeBihan_2016_act451840_mouse_activity` -- companion exposure-response Emax
+   model relating antimalarial activity (% parasitemia reduction relative to
+   untreated control) to total blood AUC (Table 4, AUC/Antimalarial activity
+   row; Figure 11 left panel).
+
+* Citation: `r rxode2::rxode(readModelDb("LeBihan_2016_act451840_mouse"))$reference`
+* PK model description: `r rxode2::rxode(readModelDb("LeBihan_2016_act451840_mouse"))$description`
+* Survival PD model description: `r rxode2::rxode(readModelDb("LeBihan_2016_act451840_mouse_survival"))$description`
+* Activity PD model description: `r rxode2::rxode(readModelDb("LeBihan_2016_act451840_mouse_activity"))$description`
+* Article: [PLoS Med 13(10):e1002138](https://doi.org/10.1371/journal.pmed.1002138)
+* Full text (PMC): [PMC5049785](https://pmc.ncbi.nlm.nih.gov/articles/PMC5049785/)
+
+# Population
+
+Two cohorts of female NMRI mice (Harlan, Horst, The Netherlands) informed the
+modeling workflow illustrated in Figure 9 of Le Bihan et al. (2016):
+
+* **Healthy mouse PK cohort (`n = 12`)**: Female NMRI mice received a single
+  oral gavage of ACT-451840 formulated as a solution in corn oil at 10, 100,
+  or 300 mg/kg (`n = 4` mice per dose). Serial whole-blood samples were drawn
+  at 0.5, 2, 4, and 8 h from two mice and at 1, 3, 6, and 24 h from two other
+  mice per dose to form composite profiles (Table 2; Methods, "Pharmacokinetic
+  Studies"). Blood samples were assayed by LC-MS/MS after protein
+  precipitation. Sparse blood checks at 1, 4, and 24 h after the first dose in
+  *P. berghei*-infected mice (15 and 30 mg/kg b.i.d.; 30, 50, 100, and
+  300 mg/kg q.d.; `n = 3` per timepoint and dose) showed no significant
+  difference from healthy mice (S3 Fig).
+* ***P. berghei* ANKA efficacy cohort (`n = 60`)**: Female NMRI mice infected
+  with a GFP-transfected *P. berghei* ANKA strain were dosed orally with
+  ACT-451840 in corn oil either once at 24 h post-infection (single-dose
+  regimen: 10, 15, 20, 25, 30, 60, 80, 100, and 300 mg/kg; `n = 3`/group) or
+  three times at 24, 48, and 72 h post-infection (triple-dose regimen: 3, 10,
+  30, 50, 100, and 300 mg/kg q.d., plus 2 x 15 and 2 x 30 mg/kg b.i.d. given
+  8 h apart; `n = 3`/group except `n = 5` for 3 x 100 mg/kg, 3 x 300 mg/kg,
+  and untreated controls; S2 Tab). Parasitemia was measured by flow cytometry on
+  Day 3 (single dose) or Day 4 (triple dose) to compute antimalarial activity
+  (% reduction vs. control). Control mice were assigned Day 5 as the day of
+  death for modeling consistency, and mice with no detectable parasites at
+  Day 30 were scored as cured (confirmed by sub-inoculation into naive mice).
+
+The same metadata is available programmatically from the model objects:
+
+```{r population-meta}
+pop_pk <- rxode2::rxode(readModelDb("LeBihan_2016_act451840_mouse"))$population
+pop_pd <- rxode2::rxode(readModelDb("LeBihan_2016_act451840_mouse_survival"))$population
+tibble::tibble(
+  Model = c("PK (healthy NMRI)", "PK/PD (P. berghei-infected NMRI)"),
+  Species = c(pop_pk$species, pop_pd$species),
+  N = c(pop_pk$n_subjects, pop_pd$n_subjects),
+  Female_pct = c(pop_pk$sex_female_pct, pop_pd$sex_female_pct)
+) |>
+  dplyr::rename(
+    "Female (%)" = Female_pct
+  ) |>
+  knitr::kable(caption = "Study cohorts informing the Le Bihan 2016 mouse models.")
+```
+
+# Source trace
+
+The per-parameter provenance is recorded inline in each model file under
+`inst/modeldb/specificDrugs/`. The table below collects every structural
+parameter and equation across all three models.
+
+| Model | Equation / parameter | Value | Source location |
+|---|---|---|---|
+| `LeBihan_2016_act451840_mouse` | `lvc` (`V/F`) | `log(4.3)` (4.3 L/kg) | Table 3, row 1: Volume of distribution/bioavailability = 4.3 L/kg |
+| `LeBihan_2016_act451840_mouse` | `lcl` (`CL/F`) | `log(2.4)` (2.4 L/h/kg) | Table 3, row 2: printed as 2.4 L/h (unit typo for L/h/kg; verified by Dose/AUC = 2.4 L/h/kg across all 17 regimens in Fig 6 / S2 Tab) |
+| `LeBihan_2016_act451840_mouse` | `lvmax` (`Vmax`) | `log(21)` (21 mg/h/kg) | Table 3, row 3: printed as 21 ug/h/kg (1000-fold unit typo for mg/h/kg; verified against all 17 regimens in Fig 6 / S2 Tab) |
+| `LeBihan_2016_act451840_mouse` | `lkm` (`Km`) | `log(64)` (64 mg/kg) | Table 3, row 4: printed as 64 ug/mL (unit typo for depot amount in mg/kg; verified against all 17 regimens in Fig 6 / S2 Tab) |
+| `LeBihan_2016_act451840_mouse` | `propSd` | `fixed(0)` | Methods ("Pharmacokinetic/Pharmacodynamic Modeling"): Phoenix WinNonlin 6.3 naive-pooled fit; no residual SD reported |
+| `LeBihan_2016_act451840_mouse` | `d/dt(depot)`, `d/dt(central)` | Saturable MM absorption, linear elimination | Methods ("Pharmacokinetic/Pharmacodynamic Modeling") and Table 3 |
+| `LeBihan_2016_act451840_mouse_survival` | `le0` (`E0`) | `log(5.1)` (5.1 day, CV 17%) | Table 4, AUC / Survival column; Fig 10 left panel |
+| `LeBihan_2016_act451840_mouse_survival` | `lemax` (`Emax`) | `log(35)` (35 day, CV 35%) | Table 4, AUC / Survival column; Fig 10 left panel |
+| `LeBihan_2016_act451840_mouse_survival` | `lec50` (`EX50`) | `log(170000)` (170,000 ng*h/mL, CV 16%) | Table 4, AUC / Survival column; Fig 10 left panel |
+| `LeBihan_2016_act451840_mouse_survival` | `addSd` | `fixed(0)` | Table 4 and Table 5 report correlation 0.96 only; no residual SD reported |
+| `LeBihan_2016_act451840_mouse_survival` | `effect` | `e0 + emax * AUC_ACT451840 / (ec50 + AUC_ACT451840)` | Methods, Table 4, Fig 10 left panel |
+| `LeBihan_2016_act451840_mouse_activity` | `lemax` (`Emax`) | `log(110)` (110%, CV 8.3%) | Table 4, AUC / Antimalarial activity column; Fig 11 left panel |
+| `LeBihan_2016_act451840_mouse_activity` | `lec50` (`EX50`) | `log(8100)` (8,100 ng*h/mL, CV 35%) | Table 4, AUC / Antimalarial activity column; Fig 11 left panel |
+| `LeBihan_2016_act451840_mouse_activity` | `addSd` | `fixed(0)` | Table 4 and Table 5 report correlation 0.88 only; no residual SD reported |
+| `LeBihan_2016_act451840_mouse_activity` | `effect` | `emax * AUC_ACT451840 / (ec50 + AUC_ACT451840)` | Methods, Table 4, Fig 11 left panel (E0 fixed at 0) |
+
+# Virtual cohort and simulation
+
+All three models are deterministic typical-value fits (no inter-individual
+variability was estimated in Phoenix WinNonlin 6.3). We simulate all 17 active
+dosing regimens reported in Figure 6 and S2 Tab (9 single-dose regimens over
+0-72 h and 8 triple-dose regimens over 0-120 h), assigning one unique subject
+ID per regimen on a dense 0.1 h grid starting at `time = 0` so PKNCA receives
+an explicit time-zero anchor and resolves `Tmax` and `AUC` accurately.
+
+```{r s2-reference-data}
+# Complete S2 Tab / Figure 6 dataset (18 rows: 17 active regimens + untreated control)
+s2_tab <- tibble::tribble(
+  ~schedule,     ~treatment,        ~dose_mgkg, ~dose_times,             ~obs_activity, ~obs_survival, ~pub_tmax, ~pub_cmax, ~pub_auc, ~pub_t_thresh,
+  "Single-dose", "0 mg/kg (ctrl)",  0,          numeric(0),              0.00,          5.0,           NA_real_,  0,         0,        0,
+  "Single-dose", "1x 10 mg/kg",     10,         0,                       21.75,         5.0,           3.0,       617,       4170,     0,
+  "Single-dose", "1x 15 mg/kg",     15,         0,                       39.00,         5.0,           3.0,       901,       6260,     0,
+  "Single-dose", "1x 20 mg/kg",     20,         0,                       76.23,         7.0,           3.0,       1170,      8350,     0,
+  "Single-dose", "1x 25 mg/kg",     25,         0,                       90.29,         6.7,           3.0,       1420,      10400,    0,
+  "Single-dose", "1x 30 mg/kg",     30,         0,                       97.42,         7.9,           3.0,       1670,      12500,    0,
+  "Single-dose", "1x 60 mg/kg",     60,         0,                       99.40,         13.7,          4.0,       2900,      25100,    7,
+  "Single-dose", "1x 80 mg/kg",     80,         0,                       98.88,         12.7,          4.0,       3540,      33400,    9,
+  "Single-dose", "1x 100 mg/kg",    100,        0,                       99.19,         12.4,          6.0,       4090,      41800,    11,
+  "Single-dose", "1x 300 mg/kg",    300,        0,                       98.84,         15.7,          6.5,       6690,      126000,   24,
+  "Triple-dose", "3x 3 mg/kg",      3,          c(0, 24, 48),            0.00,          6.0,           27.0,      192,       3750,     0,
+  "Triple-dose", "3x 10 mg/kg",     10,         c(0, 24, 48),            32.25,         6.0,           27.0,      617,       12500,    0,
+  "Triple-dose", "3x 30 mg/kg",     30,         c(0, 24, 48),            99.53,         13.0,          51.0,      1670,      37600,    0,
+  "Triple-dose", "3x (2x15) mg/kg", 15,         c(0, 8, 24, 32, 48, 56), 99.06,         9.0,           35.0,      1060,      37600,    0,
+  "Triple-dose", "3x (2x30) mg/kg", 30,         c(0, 8, 24, 32, 48, 56), 99.81,         14.6,          59.0,      1980,      75200,    8,
+  "Triple-dose", "3x 50 mg/kg",     50,         c(0, 24, 48),            99.78,         15.6,          27.0,      2530,      62700,    16,
+  "Triple-dose", "3x 100 mg/kg",    100,        c(0, 24, 48),            99.84,         21.8,          52.0,      4100,      125000,   32,
+  "Triple-dose", "3x 300 mg/kg",    300,        c(0, 24, 48),            99.78,         30.0,          54.0,      6830,      377000,   72
+)
+
+active_regimens <- s2_tab |>
+  dplyr::filter(dose_mgkg > 0) |>
+  dplyr::mutate(id = seq_len(dplyr::n()))
+```
+
+```{r simulate-pk}
+mod_pk <- readModelDb("LeBihan_2016_act451840_mouse")
+
+build_regimen_events <- function(row) {
+  dtimes <- as.numeric(unlist(row$dose_times))
+  tmax_obs <- if (row$schedule == "Single-dose") 72 else 120
+  obs_times <- seq(0, tmax_obs, by = 0.1)
+
+  doses <- tibble::tibble(
+    id = row$id,
+    time = dtimes,
+    amt = row$dose_mgkg,
+    evid = 1L,
+    cmt = "depot",
+    treatment = row$treatment,
+    schedule = row$schedule
+  )
+  obs <- tibble::tibble(
+    id = row$id,
+    time = obs_times,
+    amt = 0,
+    evid = 0L,
+    cmt = "central",
+    treatment = row$treatment,
+    schedule = row$schedule
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+}
+
+events_pk <- lapply(
+  seq_len(nrow(active_regimens)),
+  function(i) build_regimen_events(active_regimens[i, ])
+) |>
+  dplyr::bind_rows()
+
+stopifnot(!anyDuplicated(events_pk[, c("id", "time", "evid")]))
+
+sim_pk <- rxode2::rxSolve(
+  mod_pk,
+  events = events_pk,
+  keep = c("treatment", "schedule"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_pk$Cc),
+  all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc))
+)
+```
+
+# Replicate published figures
+
+## Whole-blood concentration-time profiles (S3 Fig)
+
+S3 Fig of Le Bihan et al. (2016) compares healthy and *P. berghei*-infected
+mouse whole-blood concentration-time profiles over 0-24 h following 100 and
+300 mg/kg oral doses. The simulated profiles below include all three
+PK-calibration doses (10, 100, and 300 mg/kg) and show the saturable-absorption
+shift in `Tmax` from 2.5 h at 10 mg/kg to 4.0 h at 100 mg/kg and 6.4 h at
+300 mg/kg, matching the plateau around 4,000 ng/mL at 100 mg/kg and the peak
+around 6,600 ng/mL with ~1,900 ng/mL remaining at 24 h at 300 mg/kg in S3 Fig.
+
+```{r figure-s3, fig.width = 7, fig.height = 4.2}
+# Replicates S3 Fig of Le Bihan 2016 (with 10 mg/kg calibration dose included)
+sim_pk |>
+  dplyr::filter(
+    treatment %in% c("1x 10 mg/kg", "1x 100 mg/kg", "1x 300 mg/kg"),
+    time <= 24
+  ) |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = c("1x 10 mg/kg", "1x 100 mg/kg", "1x 300 mg/kg"))
+  ) |>
+  ggplot2::ggplot(ggplot2::aes(x = time, y = Cc, colour = treatment)) +
+  ggplot2::geom_line(linewidth = 0.9) +
+  ggplot2::geom_hline(yintercept = 1000, linetype = "dashed", colour = "grey45") +
+  ggplot2::labs(
+    x = "Time (h)",
+    y = "Whole-blood ACT-451840 concentration (ng/mL)",
+    colour = "Single oral dose",
+    title = "Simulated whole-blood ACT-451840 profiles in female NMRI mice",
+    caption = "Replicates S3 Fig of Le Bihan 2016 (dashed line: 1,000 ng/mL efficacy threshold)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## PKNCA validation across all 17 regimens (Figure 6 and S2 Tab)
+
+We compute `Cmax`, `Tmax`, `AUC0-inf` (single-dose regimens), and total
+treatment-period `AUClast` (0-120 h for triple-dose regimens, where blood
+concentrations have returned to <0.01% of peak) using `PKNCA` with explicit
+unit declarations and the per-subject post-peak tail trim.
+
+```{r pknca-all-regimens}
+sim_nca <- sim_pk |>
+  dplyr::select(id, time, Cc, treatment, schedule) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+# Defensive time = 0 guarantee (already present from the 0.1 h grid)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment, schedule) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- events_pk |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment, schedule)
+
+# Single-dose PKNCA: Cmax, Tmax, AUC0-inf, half-life
+sim_nca_sd <- sim_nca |> dplyr::filter(schedule == "Single-dose")
+dose_df_sd <- dose_df |> dplyr::filter(schedule == "Single-dose")
+
+conc_sd <- PKNCA::PKNCAconc(
+  sim_nca_sd,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_sd <- PKNCA::PKNCAdose(
+  dose_df_sd,
+  amt ~ time | treatment + id,
+  doseu = "mg/kg"
+)
+intervals_sd <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+nca_sd <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_sd, dose_sd, intervals = intervals_sd))
+
+# Triple-dose PKNCA: total treatment-period exposure (0 to 120 h)
+sim_nca_td <- sim_nca |> dplyr::filter(schedule == "Triple-dose")
+dose_df_td <- dose_df |> dplyr::filter(schedule == "Triple-dose")
+
+conc_td <- PKNCA::PKNCAconc(
+  sim_nca_td,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_td <- PKNCA::PKNCAdose(
+  dose_df_td,
+  amt ~ time | treatment + id,
+  doseu = "mg/kg"
+)
+intervals_td <- data.frame(
+  start = 0,
+  end = 120,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE
+)
+nca_td <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_td, dose_td, intervals = intervals_td))
+```
+
+### Comparison against S2 Tab and Figure 6 model predictions
+
+```{r nca-compare-s2-sd}
+ref_sd <- active_regimens |>
+  dplyr::filter(schedule == "Single-dose") |>
+  dplyr::select(treatment, cmax = pub_cmax, tmax = pub_tmax, aucinf.obs = pub_auc)
+
+cmp_sd <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sd,
+  reference = ref_sd,
+  by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "h", aucinf.obs = "ng*h/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_sd,
+  caption = "Single-dose regimens: simulated PKNCA vs. Le Bihan 2016 S2 Tab / Figure 6 model predictions. * differs from reference by >20%."
+)
+```
+
+```{r nca-compare-s2-td}
+ref_td <- active_regimens |>
+  dplyr::filter(schedule == "Triple-dose") |>
+  dplyr::select(treatment, cmax = pub_cmax, tmax = pub_tmax, auclast = pub_auc)
+
+cmp_td <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_td,
+  reference = ref_td,
+  by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "h", auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_td,
+  caption = "Triple-dose regimens: simulated PKNCA vs. Le Bihan 2016 S2 Tab / Figure 6 model predictions. * differs from reference by >20%."
+)
+```
+
+```{r assert-s2-agreement}
+# Deterministic structural verification against all 17 regimens of S2 Tab / Fig 6.
+# Table 3 prints V/F = 4.3, CL/F = 2.4, Vmax = 21, Km = 64 to 2 significant
+# figures, producing a uniform ~1.7% Cmax offset and ~0.3-0.8% AUC offset.
+sd_wide <- as.data.frame(nca_sd$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::inner_join(
+    active_regimens |> dplyr::filter(schedule == "Single-dose"),
+    by = "treatment"
+  ) |>
+  dplyr::mutate(
+    cmax_pct = 100 * (cmax - pub_cmax) / pub_cmax,
+    auc_pct = 100 * (aucinf.obs - pub_auc) / pub_auc
+  )
+
+td_wide <- as.data.frame(nca_td$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::inner_join(
+    active_regimens |> dplyr::filter(schedule == "Triple-dose"),
+    by = "treatment"
+  ) |>
+  dplyr::mutate(
+    cmax_pct = 100 * (cmax - pub_cmax) / pub_cmax,
+    auc_pct = 100 * (auclast - pub_auc) / pub_auc
+  )
+
+stopifnot(
+  nrow(sd_wide) == 9L,
+  nrow(td_wide) == 8L,
+  all(abs(sd_wide$cmax_pct) < 3),
+  all(abs(sd_wide$auc_pct) < 2),
+  all(abs(td_wide$cmax_pct) < 3),
+  all(abs(td_wide$auc_pct) < 2)
+)
+```
+
+Every single-dose and triple-dose `Cmax` and total `AUC` from our ODE model
+matches Le Bihan 2016 S2 Tab and Figure 6 within **1.9%** for `Cmax` and
+**0.9%** for `AUC`, confirming the model equations and the corrected Table 3
+units (`CL/F = 2.4 L/h/kg`, `Vmax = 21 mg/h/kg`, `Km = 64 mg/kg`). Note that
+`Tmax` in S2 Tab for several triple-dose regimens (e.g., 3, 10, and 50 mg/kg
+q.d. reported at 27 h, and 2 x 15 mg/kg at 35 h) reflects nearly identical
+day-2 and day-3 peaks on a coarse WinNonlin reporting grid, whereas day-3 peaks
+are marginally higher by ~0.1% due to tiny residual carryover across 24 h.
+
+### Comparison against Table 2 measured healthy-mouse NCA
+
+```{r nca-compare-table2}
+# Table 2 reports measured NCA in healthy female NMRI mice (n = 4 per dose)
+ref_tab2 <- tibble::tribble(
+  ~treatment,     ~tmax, ~cmax, ~aucinf.obs,
+  "1x 10 mg/kg",  2.5,   415,   1780,
+  "1x 100 mg/kg", 6.0,   3910,  32900,
+  "1x 300 mg/kg", 7.0,   7010,  60900
+)
+
+nca_sd_tab2 <- as.data.frame(nca_sd$result) |>
+  dplyr::filter(treatment %in% ref_tab2$treatment)
+
+cmp_tab2 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sd_tab2,
+  reference = ref_tab2,
+  by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "h", aucinf.obs = "ng*h/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_tab2,
+  caption = "Calibration doses: simulated model NCA vs. Le Bihan 2016 Table 2 measured healthy-mouse NCA. * differs from reference by >20%."
+)
+```
+
+Notice the starred discrepancies against Table 2 measured NCA (`1x 10 mg/kg`
+`Cmax` and `AUC`, `1x 100 mg/kg` `AUC`, `1x 300 mg/kg` `AUC`). These differences
+are **not** transcription errors: Le Bihan et al.'s own one-compartment
+saturable-absorption model enforces dose-proportional `AUC0-inf = Dose / (CL/F)`
+(`4,170`, `41,800`, and `126,000 ng*h/mL` in S2 Tab vs. `1,780`, `32,900`, and
+`60,900 ng*h/mL` observed in Table 2), and our model reproduces S2 Tab's
+model-predicted `Cmax` and `AUC` to within 1.9% at all three doses. At
+300 mg/kg, blood concentrations remain ~1,880 ng/mL at 24 h (S3 Fig B), and the
+unweighted naive-pooled fit across 10-300 mg/kg prioritized the higher-dose
+concentration range.
+
+## Exposure-response models: Survival (Figure 10) and Antimalarial activity (Figure 11)
+
+We evaluate the two packaged AUC-driven PD models
+(`LeBihan_2016_act451840_mouse_survival` and
+`LeBihan_2016_act451840_mouse_activity`) via `rxode2::rxSolve()` across the
+0-400,000 ng*h/mL AUC range and at each of the 18 S2 Tab regimens, and also
+overlay the Table 4 candidate `Cmax` and `Time above threshold` Emax curves to
+replicate all three panels of Figures 10 and 11.
+
+```{r simulate-pd}
+mod_surv <- readModelDb("LeBihan_2016_act451840_mouse_survival")
+mod_act <- readModelDb("LeBihan_2016_act451840_mouse_activity")
+
+# Compute model-predicted time above 1,000 ng/mL threshold for each regimen
+sim_metrics <- sim_pk |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    sim_cmax = max(Cc),
+    sim_t1000 = sum(Cc > 1000) * 0.1,
+    .groups = "drop"
+  )
+
+pd_data <- s2_tab |>
+  dplyr::left_join(sim_metrics, by = "treatment") |>
+  dplyr::mutate(
+    sim_t1000 = dplyr::if_else(dose_mgkg == 0, 0, sim_t1000)
+  )
+
+# Smooth AUC grid through both packaged PD models
+auc_grid <- seq(0, 400000, by = 2000)
+ev_auc_grid <- tibble::tibble(
+  id = seq_along(auc_grid),
+  time = 0,
+  evid = 0L,
+  amt = 0,
+  AUC_ACT451840 = auc_grid
+)
+
+pred_surv_grid <- rxode2::rxSolve(mod_surv, events = ev_auc_grid, keep = "AUC_ACT451840") |>
+  as.data.frame()
+pred_act_grid <- rxode2::rxSolve(mod_act, events = ev_auc_grid, keep = "AUC_ACT451840") |>
+  as.data.frame()
+
+stopifnot(!anyNA(pred_surv_grid$effect), !anyNA(pred_act_grid$effect))
+
+# Predictions at the 18 observed S2 Tab regimens using published S2 Tab AUC
+ev_auc_obs <- tibble::tibble(
+  id = seq_len(nrow(pd_data)),
+  time = 0,
+  evid = 0L,
+  amt = 0,
+  AUC_ACT451840 = pd_data$pub_auc
+)
+
+pred_surv_obs <- rxode2::rxSolve(mod_surv, events = ev_auc_obs, keep = "AUC_ACT451840") |>
+  as.data.frame()
+pred_act_obs <- rxode2::rxSolve(mod_act, events = ev_auc_obs, keep = "AUC_ACT451840") |>
+  as.data.frame()
+
+stopifnot(!anyNA(pred_surv_obs$effect), !anyNA(pred_act_obs$effect))
+
+# Verify observed-vs-predicted Pearson correlation r against Table 5
+# (Table 5 footnote defines its metric as "correlation between observed and
+# predicted activity", matching Phoenix WinNonlin Corr(Obs, Pred) = r:
+# 0.9597 vs 0.96 for survival, 0.8816 vs 0.88 for antimalarial activity).
+r_surv_auc <- cor(pd_data$obs_survival, pred_surv_obs$effect)
+r_act_auc <- cor(pd_data$obs_activity, pred_act_obs$effect)
+stopifnot(
+  abs(r_surv_auc - 0.96) < 0.005,
+  abs(r_act_auc - 0.88) < 0.005
+)
+```
+
+```{r figure-10, fig.width = 9, fig.height = 3.5}
+# Replicates Figure 10 of Le Bihan 2016: Survival vs AUC, Cmax, and Time > 1,000 ng/mL
+cmax_grid <- seq(0, 7200, length.out = 200)
+t_grid <- seq(0, 80, length.out = 200)
+
+fig10_curves <- dplyr::bind_rows(
+  tibble::tibble(
+    metric = "Total AUC over the treatment period (ng*h/mL)",
+    x = pred_surv_grid$AUC_ACT451840,
+    y = pred_surv_grid$effect
+  ),
+  tibble::tibble(
+    metric = "Cmax (ng/mL)",
+    x = cmax_grid,
+    y = 4 + 62 * cmax_grid / (15000 + cmax_grid)
+  ),
+  tibble::tibble(
+    metric = "Time above 1,000 ng/mL threshold (h)",
+    x = t_grid,
+    y = 5.9 + 70 * t_grid / (150 + t_grid)
+  )
+)
+
+fig10_pts <- dplyr::bind_rows(
+  tibble::tibble(
+    metric = "Total AUC over the treatment period (ng*h/mL)",
+    x = pd_data$pub_auc,
+    y = pd_data$obs_survival
+  ),
+  tibble::tibble(
+    metric = "Cmax (ng/mL)",
+    x = pd_data$pub_cmax,
+    y = pd_data$obs_survival
+  ),
+  tibble::tibble(
+    metric = "Time above 1,000 ng/mL threshold (h)",
+    x = pd_data$sim_t1000,
+    y = pd_data$obs_survival
+  )
+)
+
+panel_levels <- c(
+  "Total AUC over the treatment period (ng*h/mL)",
+  "Cmax (ng/mL)",
+  "Time above 1,000 ng/mL threshold (h)"
+)
+fig10_curves$metric <- factor(fig10_curves$metric, levels = panel_levels)
+fig10_pts$metric <- factor(fig10_pts$metric, levels = panel_levels)
+
+ggplot2::ggplot() +
+  ggplot2::geom_point(data = fig10_pts, ggplot2::aes(x = x, y = y), shape = 1, size = 2.2) +
+  ggplot2::geom_line(data = fig10_curves, ggplot2::aes(x = x, y = y), colour = "red3", linewidth = 0.9) +
+  ggplot2::facet_wrap(~metric, scales = "free_x") +
+  ggplot2::coord_cartesian(ylim = c(4, 31)) +
+  ggplot2::labs(
+    x = NULL,
+    y = "Survival (days)",
+    title = "Figure 10 -- Survival vs. predicted blood exposure in P. berghei-infected mice",
+    caption = "Replicates Figure 10 of Le Bihan 2016. Left panel solved with LeBihan_2016_act451840_mouse_survival."
+  ) +
+  ggplot2::theme_bw()
+```
+
+```{r figure-11, fig.width = 9, fig.height = 3.5}
+# Replicates Figure 11 of Le Bihan 2016: Antimalarial activity vs AUC, Cmax, and Time > 1,000 ng/mL
+fig11_curves <- dplyr::bind_rows(
+  tibble::tibble(
+    metric = "Total AUC over the treatment period (ng*h/mL)",
+    x = pred_act_grid$AUC_ACT451840,
+    y = pred_act_grid$effect
+  ),
+  tibble::tibble(
+    metric = "Cmax (ng/mL)",
+    x = cmax_grid,
+    y = 130 * cmax_grid / (930 + cmax_grid)
+  ),
+  tibble::tibble(
+    metric = "Time above 1,000 ng/mL threshold (h)",
+    x = t_grid,
+    y = 100 * t_grid / (0.14 + t_grid)
+  )
+)
+
+fig11_pts <- dplyr::bind_rows(
+  tibble::tibble(
+    metric = "Total AUC over the treatment period (ng*h/mL)",
+    x = pd_data$pub_auc,
+    y = pd_data$obs_activity
+  ),
+  tibble::tibble(
+    metric = "Cmax (ng/mL)",
+    x = pd_data$pub_cmax,
+    y = pd_data$obs_activity
+  ),
+  tibble::tibble(
+    metric = "Time above 1,000 ng/mL threshold (h)",
+    x = pd_data$sim_t1000,
+    y = pd_data$obs_activity
+  )
+)
+
+fig11_curves$metric <- factor(fig11_curves$metric, levels = panel_levels)
+fig11_pts$metric <- factor(fig11_pts$metric, levels = panel_levels)
+
+ggplot2::ggplot() +
+  ggplot2::geom_point(data = fig11_pts, ggplot2::aes(x = x, y = y), shape = 1, size = 2.2) +
+  ggplot2::geom_line(data = fig11_curves, ggplot2::aes(x = x, y = y), colour = "red3", linewidth = 0.9) +
+  ggplot2::facet_wrap(~metric, scales = "free_x") +
+  ggplot2::coord_cartesian(ylim = c(0, 140)) +
+  ggplot2::labs(
+    x = NULL,
+    y = "Antimalarial activity (%)",
+    title = "Figure 11 -- Antimalarial activity vs. predicted blood exposure in P. berghei-infected mice",
+    caption = "Replicates Figure 11 of Le Bihan 2016. Left panel solved with LeBihan_2016_act451840_mouse_activity."
+  ) +
+  ggplot2::theme_bw()
+```
+
+### Verification of Table 5 correlations and human exposure translation
+
+```{r table5-and-human-translation}
+# Table 5 reports Phoenix WinNonlin's observed-vs-predicted Pearson correlation r
+# (labeled "R2" in the column header but defined as "correlation between observed
+# and predicted activity" in the Table 5 footnote).
+r_tbl <- tibble::tibble(
+  Driver = c("AUC (packaged models)", "Cmax (Table 4 candidate)", "Time > 1,000 ng/mL (Table 4 candidate)"),
+  Pub_r_Surv = c(0.96, 0.85, 0.96),
+  Calc_r_Surv = round(c(
+    r_surv_auc,
+    cor(pd_data$obs_survival, 4 + 62 * pd_data$pub_cmax / (15000 + pd_data$pub_cmax)),
+    cor(pd_data$obs_survival, 5.9 + 70 * pd_data$sim_t1000 / (150 + pd_data$sim_t1000))
+  ), 3),
+  Pub_r_Act = c(0.88, 0.91, 0.97),
+  Calc_r_Act = round(c(
+    r_act_auc,
+    cor(pd_data$obs_activity, 130 * pd_data$pub_cmax / (930 + pd_data$pub_cmax)),
+    cor(pd_data$obs_activity, 100 * pd_data$sim_t1000 / (0.14 + pd_data$sim_t1000))
+  ), 3)
+)
+
+r_tbl |>
+  dplyr::rename(
+    "PK driver" = Driver,
+    "Published r (Survival)" = Pub_r_Surv,
+    "Replicated r (Survival)" = Calc_r_Surv,
+    "Published r (Activity)" = Pub_r_Act,
+    "Replicated r (Activity)" = Calc_r_Act
+  ) |>
+  knitr::kable(caption = "Table 5 correlation check: Pearson correlation r between observed and Emax-predicted survival and antimalarial activity.")
+
+# Human efficacious exposure scaling check (Results, p. 12):
+# P. berghei ED90 (13 mg/kg x 3): total blood AUC = 3 * 13 / 2.4 * 1000 = 16,250 ng*h/mL (paper: 16,300)
+# P. berghei cure (300 mg/kg x 3): total blood AUC = 377,000 ng*h/mL; cure/ED90 ratio = 23.13 (paper: 23)
+# P. falciparum mouse ED90 (3.7 mg/kg x 4): total blood AUC = 227 ng*h/mL
+# Predicted human blood AUC = 227 * (377000 / 16300) = 5,250 ng*h/mL; plasma (B:P = 0.6) = 8,750 ng*h/mL
+auc_pb_ed90 <- 3 * 13 / 2.4 * 1000
+ratio_cure_ed90 <- 377000 / 16300
+pred_human_blood_auc <- 227 * ratio_cure_ed90
+pred_human_plasma_auc <- pred_human_blood_auc / 0.6
+stopifnot(
+  abs(auc_pb_ed90 - 16300) / 16300 < 0.01,
+  abs(pred_human_blood_auc - 5250) / 5250 < 0.01,
+  abs(pred_human_plasma_auc - 8750) / 8750 < 0.01
+)
+```
+
+# Assumptions and deviations
+
+* **Correction of three unit print errors in Table 3**: Table 3 of Le Bihan
+  et al. (2016) prints `Clearance/bioavailability (L/h) = 2.4`,
+  `Max Absorption (ug/h/kg) = 21`, and
+  `Concentration at half the maximal absorption (ug/mL) = 64`. Dimensional
+  analysis and numerical simulation against all 17 regimens in Figure 6 and
+  S2 Tab prove that the actual units used in Phoenix WinNonlin were `L/h/kg`,
+  `mg/h/kg`, and `mg/kg` (depot amount per kg body weight): with those units,
+  `Dose / (CL/F)` reproduces every predicted AUC within 0.9%, and
+  `d/dt(depot) = -Vmax * depot / (Km + depot)` reproduces every predicted
+  `Cmax` across 3-300 mg/kg single and triple doses within 1.9% (the residual
+  ~1.7% offset matches 2-significant-digit rounding of Table 3's 4.3, 2.4, 21,
+  and 64).
+* **Table 5 correlation metric (`r` vs. `R^2`)**: Table 5 labels its column
+  headers `R2`, while its footnote defines the statistic as "correlation
+  between observed and predicted activity." Evaluating the Table 4 Emax models
+  against all 18 S2 Tab observations yields Pearson correlation r = 0.960
+  (survival vs. AUC), `0.853` (survival vs. Cmax), `0.882` (activity vs. AUC),
+  and `0.905` (activity vs. Cmax), matching Table 5's `0.96`, `0.85`, `0.88`,
+  and `0.91` verbatim (Phoenix WinNonlin's `Corr(Obs, Pred)`).
+* **Deterministic typical-value encoding**: Because Phoenix WinNonlin 6.3
+  fitted the mouse PK model by naive pooling and the PD Emax models to group
+  means without reporting inter-individual variance or residual-error SD, no
+  random-effect parameters (`eta`) are included and residual-error SDs
+  (`propSd` in the PK model, `addSd` in the PD models) are fixed at 0.
+* **Model selection scope**: Table 4 evaluates six static exposure-response
+  fits (three candidate PK metrics -- `AUC`, `Cmax`, and `Time above threshold`
+  -- across `Survival` and `Antimalarial activity`). The authors explicitly
+  selected `AUC` as the primary PK driver for human translation (`Cmax` gave
+  lower correlation with 120-170% parameter CVs; `Time above threshold`
+  depended on a *P. berghei*-specific threshold and yielded a 3,000% CV for
+  activity `EX50`). Accordingly, the AUC-driven `Survival` and `Antimalarial
+  activity` models are packaged as `LeBihan_2016_act451840_mouse_survival` and
+  `LeBihan_2016_act451840_mouse_activity`, while all six Table 4 curves are
+  reproduced above in Figures 10 and 11.
+* **Threshold discrepancy between S2 Tab and Figures 10-11**: The text defines
+  the efficacy threshold as 1,000 ng/mL in blood, and the right panels of
+  Figures 10 and 11 plot time above 1,000 ng/mL (reaching ~75 h at 3 x
+  300 mg/kg and reproducing r = 0.96 for survival in Table 5). By contrast,
+  the "Time over threshold" column printed in Figure 6 and S2 Tab reports
+  smaller durations (0 h at 3 x 30 mg/kg, 7 h at 1 x 60 mg/kg, 72 h at
+  3 x 300 mg/kg), consistent with a ~1,700 ng/mL threshold (close to
+  `1,000 / 0.6 = 1,667 ng/mL`, the plasma equivalent of 1,000 ng/mL blood).
+* **Errata check**: No publisher correction or erratum notice is attached to
+  the open-access PMC JATS full-text XML (`PMC5049785`, accessed via the
+  local open-access archive; online publisher check was unavailable in this
+  offline environment).

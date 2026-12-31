@@ -22,7 +22,7 @@ notes: 'Registered 2026-09-19 with the Dimelow 2018 extraction. Deliberately **n
   named `hill_elf` or `h_elf`: `hill` is the shape coefficient of a *sigmoid* Emax
   relationship and `h_<process>` is the fractal-kinetics heterogeneity exponent, whereas
   this is a plain power law with no half-saturation term and no saturating plateau.
-  Also distinct from a covariate exponent such as an allometric `e_wt_cl` -- the exponent
+  Also distinct from a covariate exponent such as an allometric `cov_wt_cl` -- the exponent
   here applies to the model''s own predicted concentration, not to a data column.
   Pairs one-to-one with `lrelf`; neither is interpretable without the other, because
   `relf` carries the units `(concentration)^(1 - pow_elf)` and is a bare penetration

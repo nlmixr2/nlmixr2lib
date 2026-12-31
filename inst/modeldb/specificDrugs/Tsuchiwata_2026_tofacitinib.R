@@ -33,7 +33,7 @@ Tsuchiwata_2026_tofacitinib <- function() {
       notes = paste(
         "Table 2 reports the effect as 'Sex: Female (vs. male)', so male is the",
         "reference category and the coefficient is the fractional change in CL/F",
-        "for a female patient: CL/F is multiplied by (1 + e_sexf_cl * SEXF).",
+        "for a female patient: CL/F is multiplied by (1 + cov_sexf_cl * SEXF).",
         "The 95% CI of this effect contains the null value; it is retained",
         "because the paper reports a full (not reduced) covariate model."
       ),
@@ -46,7 +46,7 @@ Tsuchiwata_2026_tofacitinib <- function() {
       reference_category = "non-Asian (RACE_ASIAN = 0)",
       notes = paste(
         "Table 2 reports the effect as 'Race: Asian (vs. non-Asian)', a fractional",
-        "change applied as CL/F * (1 + e_race_asian_cl * RACE_ASIAN). The cohort is",
+        "change applied as CL/F * (1 + cov_race_asian_cl * RACE_ASIAN). The cohort is",
         "79.9% White, 19.7% Asian and 0.4% not reported (Table 1), so the non-Asian",
         "reference group is predominantly White."
       ),
@@ -163,15 +163,15 @@ Tsuchiwata_2026_tofacitinib <- function() {
     # normalized to the reference (approximate median) value; categorical
     # covariates are entered as one coefficient giving the fractional change
     # relative to the reference category (Table 2 footnote b).
-    e_age_cl <- -0.244; label("Power exponent on (AGE/40) for CL/F (unitless)")                                # Table 2, covariate CL/F ~ Age
-    e_sexf_cl <- 0.0237; label("Fractional change in CL/F for female vs male (unitless)")                      # Table 2, covariate CL/F ~ Sex: Female (vs. male)
-    e_race_asian_cl <- -0.103; label("Fractional change in CL/F for Asian vs non-Asian (unitless)")            # Table 2, covariate CL/F ~ Race: Asian (vs. non-Asian)
-    e_crcl_base_cl <- 0.233; label("Power exponent on (CRCL_BASE/126) for CL/F (unitless)")                    # Table 2, covariate CL/F ~ BCCL
-    e_crp_cl <- -0.0185; label("Power exponent on (CRP/0.851) for CL/F (unitless)")                            # Table 2, covariate CL/F ~ BCRP
+    cov_age_cl <- -0.244; label("Power exponent on (AGE/40) for CL/F (unitless)")                                # Table 2, covariate CL/F ~ Age
+    cov_sexf_cl <- 0.0237; label("Fractional change in CL/F for female vs male (unitless)")                      # Table 2, covariate CL/F ~ Sex: Female (vs. male)
+    cov_race_asian_cl <- -0.103; label("Fractional change in CL/F for Asian vs non-Asian (unitless)")            # Table 2, covariate CL/F ~ Race: Asian (vs. non-Asian)
+    cov_crcl_base_cl <- 0.233; label("Power exponent on (CRCL_BASE/126) for CL/F (unitless)")                    # Table 2, covariate CL/F ~ BCCL
+    cov_crp_cl <- -0.0185; label("Power exponent on (CRP/0.851) for CL/F (unitless)")                            # Table 2, covariate CL/F ~ BCRP
 
     # Covariate effects on V/F.
-    e_age_vc <- -0.230; label("Power exponent on (AGE/40) for V/F (unitless)")                                 # Table 2, covariate V/F ~ Age
-    e_wt_vc <- 0.574; label("Power exponent on (WT/78) for V/F (unitless)")                                    # Table 2, covariate V/F ~ Body weight
+    cov_age_vc <- -0.230; label("Power exponent on (AGE/40) for V/F (unitless)")                                 # Table 2, covariate V/F ~ Age
+    cov_wt_vc <- 0.574; label("Power exponent on (WT/78) for V/F (unitless)")                                    # Table 2, covariate V/F ~ Body weight
 
     # IIV. The paper fitted an exponential IIV model on CL/F and V/F with an
     # OMEGA BLOCK (Methods, Base structural model). Table 2's 'IIV' column is a
@@ -203,12 +203,12 @@ Tsuchiwata_2026_tofacitinib <- function() {
     #      (64/40)^-0.230    = 0.898 -> 10.2% lower V/F at age 64
     #      (54/78)^0.574     = 0.810 -> 19%   lower V/F at 54 kg
     #      (107/78)^0.574    = 1.199 -> 20%   higher V/F at 107 kg
-    cov_cl <- (AGE / 40)^e_age_cl *
-      (CRCL_BASE / 126)^e_crcl_base_cl *
-      (CRP / 0.851)^e_crp_cl *
-      (1 + e_sexf_cl * SEXF) *
-      (1 + e_race_asian_cl * RACE_ASIAN)
-    cov_vc <- (AGE / 40)^e_age_vc * (WT / 78)^e_wt_vc
+    cov_cl <- (AGE / 40)^cov_age_cl *
+      (CRCL_BASE / 126)^cov_crcl_base_cl *
+      (CRP / 0.851)^cov_crp_cl *
+      (1 + cov_sexf_cl * SEXF) *
+      (1 + cov_race_asian_cl * RACE_ASIAN)
+    cov_vc <- (AGE / 40)^cov_age_vc * (WT / 78)^cov_wt_vc
 
     # 2. Individual parameters. No IIV was reported on ka (Table 2, 'NA').
     ka <- exp(lka)

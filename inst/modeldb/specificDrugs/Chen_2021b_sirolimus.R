@@ -145,8 +145,8 @@ Chen_2021b_sirolimus <- function() {
     lcl <- log(11.3); label("Apparent oral clearance CL/F at 70 kg (L/h)")  # Table 2 CL/F = 11.3 L/h/70 kg, SE 9.5%; Eq. 6
     lvc <- log(388); label("Apparent volume of distribution V/F at 70 kg (L)")  # Table 2 V/F = 388 L/70 kg, SE 41.8%; Eq. 7
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)")  # Methods Eq. 3, power = 0.75 for CL/F; Eq. 6
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)")  # Methods Eq. 3, power = 1 for V/F; Eq. 7
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)")  # Methods Eq. 3, power = 0.75 for CL/F; Eq. 6
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)")  # Methods Eq. 3, power = 1 for V/F; Eq. 7
 
     # Table 2 reports omega CL/F = 0.303 as the SD of eta (variance =
     # 0.303^2 = 0.091809). The SD reading reproduces the target-attainment
@@ -159,8 +159,8 @@ Chen_2021b_sirolimus <- function() {
 
   model({
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
 

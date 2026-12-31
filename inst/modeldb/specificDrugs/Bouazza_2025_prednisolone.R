@@ -158,8 +158,8 @@ Bouazza_2025_prednisolone <- function() {
 
     # Allometric exponents, fixed a priori (Methods 2.3: "power exponents
     # fixed to 0.75 and 1 for CL and V, respectively").
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on unbound clearance (unitless)")        # Table 2 covariate column: (BW/70)^0.75
-    e_wt_vc <- fixed(1);    label("Allometric exponent on unbound central volume (unitless)")   # Table 2 covariate column: (BW/70)^1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on unbound clearance (unitless)")        # Table 2 covariate column: (BW/70)^0.75
+    cov_wt_vc <- fixed(1);    label("Allometric exponent on unbound central volume (unitless)")   # Table 2 covariate column: (BW/70)^1
 
     # Dose effect on bioavailability. Table 2 fixes the typical F at 1 and
     # modifies it by (Dose/80000)^betaFdose, with Dose the administered
@@ -167,7 +167,7 @@ Bouazza_2025_prednisolone <- function() {
     # 30 mg of prednisone). The exponent is negative, i.e. F falls as the
     # dose rises -- Abstract: "the bioavailability parameter was found to
     # decrease non-linearly with the dose".
-    e_dose_fdepot <- -0.28; label("Power exponent of administered prednisone dose on bioavailability (unitless)")  # Table 2: betaFdose = -0.28 (2% rse)
+    cov_dose_fdepot <- -0.28; label("Power exponent of administered prednisone dose on bioavailability (unitless)")  # Table 2: betaFdose = -0.28 (2% rse)
 
     # ------------------------------------------------------------------
     # Plasma protein binding -- all three constants fixed, not estimated
@@ -200,8 +200,8 @@ Bouazza_2025_prednisolone <- function() {
     # 1. Individual parameters. Allometric scaling to a 70 kg reference.
     tlag <- exp(ltlag)
     ka   <- exp(lka)
-    cl   <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc   <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl   <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc   <- exp(lvc) * (WT / 70)^cov_wt_vc
     bmax <- exp(lbmax + etalbmax)
 
     # 2. Micro-constant
@@ -221,7 +221,7 @@ Bouazza_2025_prednisolone <- function() {
     #    sync with amt. The typical F is fixed at 1 at the 80 000 nmol
     #    reference dose.
     alag(depot) <- tlag
-    f(depot)    <- (podo(depot) / 80000)^e_dose_fdepot
+    f(depot)    <- (podo(depot) / 80000)^cov_dose_fdepot
 
     # 5. Observation. The ODE system is parameterised on UNBOUND
     #    prednisolone, so central/vc is the unbound concentration Cu. The

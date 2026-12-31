@@ -64,7 +64,7 @@ t1/2 gamma = 95 h (Ferron 2013 Results paragraph 6 and Table 4 footer).
 | `BSA` (m^2) | `BSA` |
 | `TT1` (1 = breast cancer, 0 = other) | `TUMTP_BREAST` (1 = breast cancer, 0 = other) |
 
-See `inst/references/covariate-columns.md` for the canonical register.
+See `data-raw/registers/covariates/` for the canonical register.
 
 ## Virtual population
 

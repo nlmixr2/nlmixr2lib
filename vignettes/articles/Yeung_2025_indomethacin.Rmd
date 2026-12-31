@@ -331,7 +331,7 @@ qnorm(0.05) x 0.53):
 
 ```{r uop-check}
 p <- rxode2::rxode(mod_uop)$theta
-med_ln <- p[["lurine_output_nadir"]] + p[["e_cmax_urine_output_nadir"]] * cmax_grid
+med_ln <- p[["lurine_output_nadir"]] + p[["cov_cmax_urine_output_nadir"]] * cmax_grid
 p05_ln <- med_ln + qnorm(0.05) * p[["expSd_urine_output_nadir"]]
 crossings <- c(
   median_below_1 = min(cmax_grid[med_ln < 0]),
@@ -342,7 +342,7 @@ crossings <- c(
 crossings
 stopifnot(identical(unname(crossings), c(14L, 22L, 5L, 12L)))
 # 8.4% lower nadir per 1 ug/mL (Results).
-stopifnot(abs((1 - exp(p[["e_cmax_urine_output_nadir"]])) * 100 - 8.4) < 0.05)
+stopifnot(abs((1 - exp(p[["cov_cmax_urine_output_nadir"]])) * 100 - 8.4) < 0.05)
 ```
 
 The two median crossings test the printed intercept and Cmax slope

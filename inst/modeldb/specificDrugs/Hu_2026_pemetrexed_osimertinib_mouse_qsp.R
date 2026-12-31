@@ -37,7 +37,7 @@ Hu_2026_pemetrexed_osimertinib_mouse_qsp <- function() {
   dosing <- c("depot", "depot_osimertinib")
 
   # Paper-mechanistic QSP states with no canonical role in
-  # inst/references/compartment-names.md. `egfr_signal` (rather than `egfr`)
+  # data-raw/registers/compartments/. `egfr_signal` (rather than `egfr`)
   # because the canonical `egfr` is the renal estimated-glomerular-filtration-
   # rate state; this state is the tumour EGFR signalling level relative to its
   # untreated baseline. The four `*_unperturbed` states are the drug-free twin

@@ -60,9 +60,9 @@ by `readModelDb()` and then inspect `$population`).
 | `lthalf_abs` (Tabs); ka = ln(2)/Tabs | 3.61 h | Table 2 + Methods ("Ka was calculated by dividing the natural logarithm of 2 by Tabs") |
 | `logitfdepot` (F) | 0.922 | Table 2 |
 | `logitfu` (FU) | 0.823 | Table 2; Methods, "Determination of linezolid concentrations" |
-| `e_age_cl_nonren` (KAGECL) | -0.021 /year | Table 2; Methods Equation 4 |
-| `e_wt_cl_q` (fixed) | 0.75 | Methods Equation 3 ("PWR ... fixed to 0.75 for CL and Q") |
-| `e_wt_vc_vp` (fixed) | 1.00 | Methods Equation 3 ("PWR ... 1 for VC and VP") |
+| `cov_age_cl_nonren` (KAGECL) | -0.021 /year | Table 2; Methods Equation 4 |
+| `cov_wt_cl_q` (fixed) | 0.75 | Methods Equation 3 ("PWR ... fixed to 0.75 for CL and Q") |
+| `cov_wt_vc_vp` (fixed) | 1.00 | Methods Equation 3 ("PWR ... 1 for VC and VP") |
 | Renal-function ratio RF = (CrCl x (70/WT)^0.75) / 100 | derived | Methods Equation 5 ("CLcr standardized to TBW 70 kg ... normalized to CLcrSTD 6 L/h/70 kg") |
 | Composite CL = (CL_nonren + CL_renal x RF) x FAGE_CL x FSIZE_CL | derived | Methods Equations 6-7 |
 | Friberg-style myelosuppression: 1 proliferating + 3 transit + 1 circulating compartments | structural | Methods, "Population PKPD modelling" Equation 9 |

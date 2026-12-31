@@ -86,7 +86,7 @@ Ponce_2025_covid19Vaccine_ba1IgA <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Monolix categorical covariate Gender with categories Female (REFERENCE) and Male; the source estimates a Male shift. To keep the published typical value (female reference) and the published Male coefficient unchanged, the effects are applied as e_sexf_kgrow_inf * (1 - SEXF) and e_sexf_kwane_inf * (1 - SEXF): each coefficient is the male-versus-female log shift, and a female subject (SEXF = 1) has the typical k3 and k4. Sign and reference are therefore inverted relative to a SEXF-reference reading.",
+      notes = "Monolix categorical covariate Gender with categories Female (REFERENCE) and Male; the source estimates a Male shift. To keep the published typical value (female reference) and the published Male coefficient unchanged, the effects are applied as cov_sexf_kgrow_inf * (1 - SEXF) and cov_sexf_kwane_inf * (1 - SEXF): each coefficient is the male-versus-female log shift, and a female subject (SEXF = 1) has the typical k3 and k4. Sign and reference are therefore inverted relative to a SEXF-reference reading.",
       source_name = "Gender (Table S4 'Sex')"
     ),
     T_INFECTION = list(
@@ -138,19 +138,19 @@ Ponce_2025_covid19Vaccine_ba1IgA <- function() {
     label("Time from booster or infection to peak antibody response, paper phi (day)") # Methods 'phi, was fixed at 21 days'
 
     # Covariate effects: additive on the log scale (Table S4 footnote c).
-    e_sars_infection_late_kgrow_vacc <- -0.0738995199718814
+    cov_sars_infection_late_kgrow_vacc <- -0.0738995199718814
     label("Late-infection effect on log k1 (unitless)") # Table S4 'Late infection' k1 = -0.07 (SE 0.04); deposit beta_k1_Infection_Late
-    e_sars_uninfected_kgrow_vacc <- 0.0896973707252942
+    cov_sars_uninfected_kgrow_vacc <- 0.0896973707252942
     label("Uninfected effect on log k1 (unitless)") # Table S4 'Uninfected' k1 = 0.09 (SE 0.04); deposit beta_k1_Infection_Uninfected
-    e_trt_tozinameran_kwane_vacc <- 0.196138945248412
+    cov_trt_tozinameran_kwane_vacc <- 0.196138945248412
     label("BNT162b2 booster effect on log k2 (unitless)") # Table S4 'Pfizer' k2 = 0.20 (SE 0.14); deposit beta_k2__1st_Booster_vaccine_type_Pfizer
-    e_sars_infection_late_kgrow_inf <- 0.710943226328303
+    cov_sars_infection_late_kgrow_inf <- 0.710943226328303
     label("Late-infection effect on log k3 (unitless)") # Table S4 'Late infection' k3 = 0.71 (SE 0.01); deposit beta_k3_Infection_Late
-    e_age_ge60_kgrow_inf <- 0.213319102170758
+    cov_age_ge60_kgrow_inf <- 0.213319102170758
     label("Age >= 60 years effect on log k3 (unitless)") # Table S4 '>= 60 years old' k3 = 0.21 (SE 0.01); deposit beta_k3_age_cat___60
-    e_sexf_kgrow_inf <- -0.103544502450621
+    cov_sexf_kgrow_inf <- -0.103544502450621
     label("Male (SEXF = 0) versus female effect on log k3, applied as (1 - SEXF) (unitless)") # Table S4 'Male' k3 = -0.10 (SE 0.01); deposit beta_k3_Gender_Male
-    e_sexf_kwane_inf <- -0.605212724147508
+    cov_sexf_kwane_inf <- -0.605212724147508
     label("Male (SEXF = 0) versus female effect on log k4, applied as (1 - SEXF) (unitless)") # Table S4 'Male' k4 = -0.61 (SE 0.18); deposit beta_k4_Gender_Male
 
     # IIV: Table S4 gives the SDs of the log-normal random effects; the
@@ -173,19 +173,19 @@ Ponce_2025_covid19Vaccine_ba1IgA <- function() {
     rbase <- exp(lrbase + etalrbase)
     kgrow_vacc <- exp(
       lkgrow_vacc +
-        e_sars_infection_late_kgrow_vacc * SARS_INFECTION_LATE +
-        e_sars_uninfected_kgrow_vacc * SARS_UNINFECTED +
+        cov_sars_infection_late_kgrow_vacc * SARS_INFECTION_LATE +
+        cov_sars_uninfected_kgrow_vacc * SARS_UNINFECTED +
         etalkgrow_vacc
     )
-    kwane_vacc <- exp(lkwane_vacc + e_trt_tozinameran_kwane_vacc * TRT_TOZINAMERAN + etalkwane_vacc)
+    kwane_vacc <- exp(lkwane_vacc + cov_trt_tozinameran_kwane_vacc * TRT_TOZINAMERAN + etalkwane_vacc)
     kgrow_inf <- exp(
       lkgrow_inf +
-        e_sars_infection_late_kgrow_inf * SARS_INFECTION_LATE +
-        e_age_ge60_kgrow_inf * AGE_GE60 +
-        e_sexf_kgrow_inf * (1 - SEXF) +
+        cov_sars_infection_late_kgrow_inf * SARS_INFECTION_LATE +
+        cov_age_ge60_kgrow_inf * AGE_GE60 +
+        cov_sexf_kgrow_inf * (1 - SEXF) +
         etalkgrow_inf
     )
-    kwane_inf <- exp(lkwane_inf + e_sexf_kwane_inf * (1 - SEXF) + etalkwane_inf)
+    kwane_inf <- exp(lkwane_inf + cov_sexf_kwane_inf * (1 - SEXF) + etalkwane_inf)
 
     # Eq. 1 (breakthrough infection at T_INFECTION) and Eq. 2 (uninfected):
     # growth for tpeak days after the booster, decay until infection, growth

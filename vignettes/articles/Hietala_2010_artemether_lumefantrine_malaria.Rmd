@@ -55,7 +55,7 @@ Per-parameter source locations are recorded inline in each `inst/modeldb/specifi
 |----------------------|-------|-----------------|
 | `lka <- fixed(log(1))` (ka, 1/h)                                | 1 (fixed) | Table 1 |
 | `lcl <- log(2.6)` (CL/F_ARM at OCC = 1, L/h/kg)                 | 2.6   | Table 1 (95% CI 1.5-2.6) |
-| `e_occ_cl <- 0.57` (fractional CL/F_ARM increase per OCC step)  | 0.57  | Table 1 (95% CI 0.39-0.75) |
+| `cov_occ_cl <- 0.57` (fractional CL/F_ARM increase per OCC step)  | 0.57  | Table 1 (95% CI 0.39-0.75) |
 | `lvc <- log(5.2)` (Vc/F_ARM, L/kg)                              | 5.2   | Table 1 (95% CI 3.5-7.1) |
 | `lq <- log(1.4)` (Q/F_ARM, L/h/kg)                              | 1.4   | Table 1 (95% CI 1.1-1.8) |
 | `lvp <- log(41.4)` (Vp/F_ARM, L/kg)                             | 41.4  | Table 1 (95% CI 29.0-58.1) |
@@ -94,7 +94,7 @@ Per-parameter source locations are recorded inline in each `inst/modeldb/specifi
 | `amp <- fixed(0)` (A_p)                                          | 0 (fixed) | Table 3 (sine modulation absent in symptomatic patients) |
 | `lkspleen <- fixed(log(0.26))` (k_spleen, 1/h)                   | 0.26 (fixed) | Table 3 (ref 9, Gordi 2005) |
 | `s_armdha <- 0.073` (shared ARM/DHA log-conc kill slope)         | 0.073 | Table 3 (95% CI 0.049-0.423) |
-| `propSd_visibleParasitemia <- 1.38` (residual sigma)             | 138% | Table 3 (95% CI 125-258); proportional on log-transformed parasitemia |
+| `propSd_visibleParasitemia <- 1.38` (residual sigma)             | 138% | Table 3 (95% CI 125-258); scale not stated (see Assumptions and deviations) |
 | k_VPT = 3 / VPT (visible-stage transition rate)                  | -- | Results 'mean rate of transfer between visible compartments, k_VPT, was modeled as 3/VPT' |
 | k_IPT = 1 / (MTT - VPT) (sequestered-to-PTR rate)                | -- | Results 'mean time for transfer from the sequestered state, k_IPT, was fixed to 1/(MTT - VPT)' |
 | k_ARM = S_ARMDHA * log[ARM]; k_DHA = S_ARMDHA * log[DHA]         | -- | Results 'The effects of ARM and DHA plasma concentrations were modeled on all developmental stages as ...' |
@@ -480,3 +480,7 @@ knitr::kable(summary(nca_lum_res), caption = "LUM cumulative-regimen NCA (interv
 * **OCC = 1 default outside dosing intervals.** The simulation pre-dose epoch (in the parasitemia model) is assigned `OCC = 1`. `(OCC - 1) = 0` then collapses the CL/F_ARM time-dependence to the first-dose value, which is the correct extrapolation for the pre-dose interval (no doses have been given, so the post-dose 6 clearance value would be biologically nonsensical). The same holds at any user-supplied dataset record where `OCC` is missing or set to 1.
 * **Small virtual cohort (n = 40).** The vignette uses 40 simulated children rather than the 50 reported in the paper, to keep the render time under 5 minutes. Population-level summaries (median, 5th-95th percentile bands) are stable at this size for the level of detail shown in the figures.
 * **Typical-subject PCT differs from the paper's stochastic median PCT.** The typical-subject simulation (no IIV) gives a parasite-clearance time of about 22 h, whereas Hietala 2010 reports a simulated median PCT of 38 h (vs an observed median of 36 h). The difference is driven by admission parasitemia: with `p_init = 1` and REPL_p = 4 the deterministic typical individual reaches an admission parasitemia at the low end of the clinical range (~1000 /microL vs 2,000-200,000 /microL in the cohort), so the typical individual has less parasite mass to clear and clears faster than the paper's stochastic median. The paper's PCT was derived from 1000 stochastic simulations with `etap_init` log-normal IIV (CV 119.2%), under which the cohort spans the full clinical range; a user reproducing the paper's PCT figure should match that simulation design (`rxSolve` with `nSub` ~ 1000 and a per-subject random P_init from the log-normal IIV in the model).
+* **Scale of the parasitemia residual error is not stated.** Table 3 reports
+  'sigma (%)' 138 as 'Residual error'. Fig. 7 plots log-transformed
+  parasitemias, but the paper does not state that the error was estimated on
+  that scale. The model uses a proportional error with SD 1.38.

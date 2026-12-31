@@ -112,9 +112,9 @@ Nasser_2021_viloxazine <- function() {
     lcl_met <- log(4.72); label("Apparent viloxazine metabolic clearance CLV forming 5-HVLX-gluc, at WT = 36.35 kg (L/h)") # Table 2: CLV = 4.72 +/- 0.21 L/h (RSE 4.40)
     lcl_gluc <- log(6.75); label("Apparent 5-HVLX-gluc elimination clearance CLM at WT = 36.35 kg (L/h)") # Table 2: CLM = 6.75 +/- 0.31 L/h (RSE 4.60)
 
-    e_wt_vc <- 0.78; label("Power exponent of body weight (WT / 36.35 kg) on the shared volume V2/F = V3/F (unitless)") # Table 2: WT,V = 0.78 +/- 0.08 (RSE 10.40)
-    e_wt_cl_met <- 0.59; label("Power exponent of body weight (WT / 36.35 kg) on CLV (unitless)") # Table 2: WT,CLV = 0.59 +/- 0.07 (RSE 12.00)
-    e_wt_cl_gluc <- 0.70; label("Power exponent of body weight (WT / 36.35 kg) on CLM (unitless)") # Table 2: WT,CLM = 0.70 +/- 0.07 (RSE 9.40)
+    cov_wt_vc <- 0.78; label("Power exponent of body weight (WT / 36.35 kg) on the shared volume V2/F = V3/F (unitless)") # Table 2: WT,V = 0.78 +/- 0.08 (RSE 10.40)
+    cov_wt_cl_met <- 0.59; label("Power exponent of body weight (WT / 36.35 kg) on CLV (unitless)") # Table 2: WT,CLV = 0.59 +/- 0.07 (RSE 12.00)
+    cov_wt_cl_gluc <- 0.70; label("Power exponent of body weight (WT / 36.35 kg) on CLM (unitless)") # Table 2: WT,CLM = 0.70 +/- 0.07 (RSE 9.40)
 
     # IIV: Table 2 'Random effect' rows, read as log-scale variances (NONMEM
     # OMEGA). The variance reading reproduces the paper's own Monte Carlo
@@ -143,10 +143,10 @@ Nasser_2021_viloxazine <- function() {
     wt_ratio <- WT / 36.35
 
     ka <- exp(lka + etalka)
-    vc <- exp(lvc + etalvc) * wt_ratio^e_wt_vc
+    vc <- exp(lvc + etalvc) * wt_ratio^cov_wt_vc
     cl_nonmet <- exp(lcl_nonmet + etalcl_nonmet)
-    cl_met <- exp(lcl_met + etalcl_met) * wt_ratio^e_wt_cl_met
-    cl_gluc <- exp(lcl_gluc + etalcl_gluc) * wt_ratio^e_wt_cl_gluc
+    cl_met <- exp(lcl_met + etalcl_met) * wt_ratio^cov_wt_cl_met
+    cl_gluc <- exp(lcl_gluc + etalcl_gluc) * wt_ratio^cov_wt_cl_gluc
     # V3/F (5-HVLX-gluc) identical to V2/F (viloxazine) (Methods)
     vc_gluc <- vc
 

@@ -1,0 +1,25 @@
+names:
+- TRT_LEDIPASVIR
+- TRT_RADALBUVIR
+- TRT_VEDROPREVIR
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary treatment-group indicators for the direct-acting antivirals added
+  to a sofosbuvir backbone. `TRT_LEDIPASVIR` = 1 when the regimen contains the NS5A
+  inhibitor ledipasvir; `TRT_RADALBUVIR` = 1 when it also contains the non-nucleoside
+  NS5B polymerase inhibitor radalbuvir (GS-9669); `TRT_VEDROPREVIR` = 1 when it also
+  contains the NS3/4A protease inhibitor vedroprevir (GS-9451). In Nguyen 2017: sofosbuvir
+  + ribavirin = (0, 0, 0), sofosbuvir + ledipasvir = (1, 0, 0), sofosbuvir + ledipasvir
+  + GS-9669 = (1, 1, 0), sofosbuvir + ledipasvir + GS-9451 = (1, 0, 1). A per-subject
+  property of the trial arm.'
+reference_category: 0 for all three (sofosbuvir + ribavirin, the SPARE trial). `TRT_RADALBUVIR`
+  and `TRT_VEDROPREVIR` are mutually exclusive and are only set with `TRT_LEDIPASVIR`
+  = 1.
+example_models: Nguyen_2017_sofosbuvir_ledipasvir.R
+notes: Members of the `TRT_<INN>` family (see `TRT_RIFAMPICIN`), named by WHO INN
+  rather than the development codes the source prints. Sofosbuvir and ribavirin need
+  no indicator in Nguyen 2017 because every arm received sofosbuvir and the reference
+  arm is the only one with ribavirin.
+gloss: canonical for sofosbuvir-based HCV direct-acting-antiviral regimen indicators
+section: Formulation / assay / study

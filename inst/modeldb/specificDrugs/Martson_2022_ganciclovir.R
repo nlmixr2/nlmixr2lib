@@ -87,7 +87,7 @@ Martson_2022_ganciclovir <- function() {
     label("Central volume of distribution Vc (L)") # Table 3 V mean 24.272 (median 23.722, SD 16.026)
     lcl_nonrenal <- log(1.349)
     label("Clearance intercept CL0 at eGFR 0 (L/h)") # Table 3 CL0 mean 1.349 (median 0.786, SD 1.906)
-    e_crcl_cl_renal <- 0.060
+    cov_crcl_cl_renal <- 0.060
     label("Clearance slope CL1 per unit eGFR (L/h/(mL/min/1.73 m^2))") # Table 3 CL1 mean 0.060 (median 0.066, SD 0.029)
     lk12 <- log(6.461)
     label("Central-to-peripheral rate constant KCP (1/h)") # Table 3 KCP mean 6.461 (median 7.003, SD 4.811)
@@ -115,7 +115,7 @@ Martson_2022_ganciclovir <- function() {
     etalka ~ 1.52322 # Table 3 Ka CV 189.4%
     etalvc ~ 0.361828 # Table 3 V CV 66.0%
     etalcl_nonrenal ~ 1.09737 # Table 3 CL0 CV 141.3%
-    etae_crcl_cl_renal ~ 0.209946 # Table 3 CL1 CV 48.3%
+    etacov_crcl_cl_renal ~ 0.209946 # Table 3 CL1 CV 48.3%
     etalk12 ~ 0.441129 # Table 3 KCP CV 74.5%
     etalk21 ~ 0.583719 # Table 3 KPC CV 89.0%
     etalkkill ~ 0.693147 # Table 4 Kkmax CV 100%
@@ -139,7 +139,7 @@ Martson_2022_ganciclovir <- function() {
     ka <- exp(lka + etalka)
     vc <- exp(lvc + etalvc)
     cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal)
-    cl_renal_slope <- e_crcl_cl_renal * exp(etae_crcl_cl_renal)
+    cl_renal_slope <- cov_crcl_cl_renal * exp(etacov_crcl_cl_renal)
     # Equation 4
     cl <- cl_nonrenal + cl_renal_slope * CRCL
     k12 <- exp(lk12 + etalk12)

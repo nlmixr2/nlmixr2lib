@@ -81,11 +81,11 @@ substantial and not zero.
 | Model element | Value | Source location |
 |---|---|---|
 | Continuous model equation `S(t) = S0(t)^exp(beta * Ctau)` | -- | Appendix S4, step 5 |
-| `e_ctrough_haz` | -0.00346 (RSE 44%) | Results, "Exposure-Response Model" (HR 0.99655, 95% CI 0.9936-0.9995, P = .0230) |
+| `cov_ctrough_haz` | -0.00346 (RSE 44%) | Results, "Exposure-Response Model" (HR 0.99655, 95% CI 0.9936-0.9995, P = .0230) |
 | Linear rather than log-linear Ctau | -- | Results (linear P = .0170 in univariate testing) |
 | No retained covariates (age, BMI, MADRS, YMRS, sex, race screened) | -- | Results; Appendix S4, step 3 |
 | `ctrough_cut` | 95 ng/mL (fixed) | Results, "Exposure-Response Model" (tested, not estimated) |
-| `e_ctrough_cut_haz` | log(0.6450) | Results, "Exposure-Response Model" (HR 0.6450, 95% CI 0.4372-0.9514, P = .0270) |
+| `cov_ctrough_cut_haz` | log(0.6450) | Results, "Exposure-Response Model" (HR 0.6450, 95% CI 0.4372-0.9514, P = .0270) |
 | Ctau definition (672 h after the first Phase D dose) | -- | Methods, "Development of the Exposure-Response Model" |
 | Upstream PK model | `Wang_2022_aripiprazole` | Methods; Appendix S2, Table S2 |
 | Ctau mean (SD) by arm | AOM 170.5 (71.6); placebo 78.7 (36.1) ng/mL | Results text; Table 1 |
@@ -412,7 +412,7 @@ models.
   build a parametric baseline from the Kaplan-Meier curves in Figures 2 and 3,
   because it would not come from the fit.
 - **The categorical HR is printed, its coefficient is not.**
-  `e_ctrough_cut_haz` is `log(0.6450) = -0.4385`. The log-scale midpoint of
+  `cov_ctrough_cut_haz` is `log(0.6450) = -0.4385`. The log-scale midpoint of
   the printed 95% CI, -0.4386, confirms it.
 - **The 95 ng/mL threshold is fixed.** It was carried over from the
   schizophrenia analysis and tested, not estimated, so it is wrapped in

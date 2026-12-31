@@ -147,8 +147,8 @@ Stricker_2013_aminocaproicAcid <- function() {
     # Allometric exponents (fixed per Table 4 footnote: 0.75 on
     # clearances, 1 on volumes; physiologic-size convention).
     # ------------------------------------------------------------------
-    e_wt_cl_q  <- fixed(0.75); label("Allometric exponent of (WT/8.82) on CL and Q (unitless)")   # Table 4 footnote (fixed)
-    e_wt_vc_vp <- fixed(1.0);  label("Allometric exponent of (WT/8.82) on V1 and V2 (unitless)")  # Table 4 footnote (fixed)
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric exponent of (WT/8.82) on CL and Q (unitless)")   # Table 4 footnote (fixed)
+    cov_wt_vc_vp <- fixed(1.0);  label("Allometric exponent of (WT/8.82) on V1 and V2 (unitless)")  # Table 4 footnote (fixed)
 
     # ------------------------------------------------------------------
     # Age maturation on CL: asymptotic Emax form
@@ -215,11 +215,11 @@ Stricker_2013_aminocaproicAcid <- function() {
     # multiplies the postoperative typical values by the published
     # intra-op ratios.
     cl <- exp(lcl + etalcl + lr_intraop_cl * INTRAOP) *
-          (WT / 8.82)^e_wt_cl_q * mat_cl
+          (WT / 8.82)^cov_wt_cl_q * mat_cl
     vc <- exp(lvc + etalvc + lr_intraop_vc * INTRAOP) *
-          (WT / 8.82)^e_wt_vc_vp
-    q  <- exp(lq)  * (WT / 8.82)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / 8.82)^e_wt_vc_vp
+          (WT / 8.82)^cov_wt_vc_vp
+    q  <- exp(lq)  * (WT / 8.82)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / 8.82)^cov_wt_vc_vp
 
     # 3. Micro-constants (1/min with cl, q in L/min and vc, vp in L).
     kel <- cl / vc

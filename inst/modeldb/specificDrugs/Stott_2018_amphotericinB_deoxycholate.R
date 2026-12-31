@@ -80,11 +80,11 @@ Stott_2018_amphotericinB_deoxycholate <- function() {
     # parameter values predicted the observed values better than the medians".
     lcl <- log(0.67)
     label("Clearance intercept of the linear CL-versus-weight relation (L/h)") # Stott 2018 Table 2 model 2, 'SCL intercept (liters/h)' mean = 0.67
-    e_wt_cl <- 0.03
+    cov_wt_cl <- 0.03
     label("Body-weight slope of the linear CL-versus-weight relation (L/h/kg)") # Stott 2018 Table 2 model 2, 'SCL slope (liters/h/kg)' mean = 0.03
     lvc <- log(1.76)
     label("Central volume intercept of the linear V-versus-weight relation (L)") # Stott 2018 Table 2 model 2, 'Vc intercept (liters)' mean = 1.76
-    e_wt_vc <- 0.82
+    cov_wt_vc <- 0.82
     label("Body-weight slope of the linear V-versus-weight relation (L/kg)") # Stott 2018 Table 2 model 2, 'Vc slope (liters/kg)' mean = 0.82
     lk12 <- log(5.36)
     label("Central-to-peripheral first-order rate constant (1/h)") # Stott 2018 Table 2 model 2, 'K12 (h-1)' mean = 5.36
@@ -99,9 +99,9 @@ Stott_2018_amphotericinB_deoxycholate <- function() {
     # reported mean carried as the median of the log-normal. See the vignette
     # 'Assumptions and deviations' section.
     etalcl ~ 0.000223 # Table 2 model 2, 'SCL intercept' SD 0.01 on mean 0.67 -> log(1 + (0.01/0.67)^2)
-    etae_wt_cl ~ 0.105361 # Table 2 model 2, 'SCL slope' SD 0.01 on mean 0.03 -> log(1 + (0.01/0.03)^2)
+    etacov_wt_cl ~ 0.105361 # Table 2 model 2, 'SCL slope' SD 0.01 on mean 0.03 -> log(1 + (0.01/0.03)^2)
     etalvc ~ 0.429977 # Table 2 model 2, 'Vc intercept' SD 1.29 on mean 1.76 -> log(1 + (1.29/1.76)^2)
-    etae_wt_vc ~ 0.668759 # Table 2 model 2, 'Vc slope' SD 0.80 on mean 0.82 -> log(1 + (0.80/0.82)^2)
+    etacov_wt_vc ~ 0.668759 # Table 2 model 2, 'Vc slope' SD 0.80 on mean 0.82 -> log(1 + (0.80/0.82)^2)
     etalk12 ~ 0.951894 # Table 2 model 2, 'K12' SD 6.76 on mean 5.36 -> log(1 + (6.76/5.36)^2); the Abstract prints 6.67 for this SD, a digit transposition
     etalk21 ~ 0.928184 # Table 2 model 2, 'K21' SD 12.27 on mean 9.92 -> log(1 + (12.27/9.92)^2)
 
@@ -123,8 +123,8 @@ Stott_2018_amphotericinB_deoxycholate <- function() {
     # separately estimated intercepts and slopes. In a nonparametric fit every
     # one of those four quantities is a subject-level parameter, so the
     # intercept and the slope each carry their own log-normal eta.
-    wt_cl <- e_wt_cl * exp(etae_wt_cl)
-    wt_vc <- e_wt_vc * exp(etae_wt_vc)
+    wt_cl <- cov_wt_cl * exp(etacov_wt_cl)
+    wt_vc <- cov_wt_vc * exp(etacov_wt_vc)
     cl <- exp(lcl + etalcl) + wt_cl * WT
     vc <- exp(lvc + etalvc) + wt_vc * WT
     k12 <- exp(lk12 + etalk12)

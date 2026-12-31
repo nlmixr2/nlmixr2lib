@@ -55,7 +55,7 @@ Isla_2024_fosfomycinCalcium <- function() {
         "value in mL/min with no BSA normalisation. Cohort mean 109.4, median",
         "108.0, SD 20.7, range 82.9-158.4 mL/min. Applied as an exponential",
         "effect centered on the 108 mL/min median:",
-        "CL/F = theta_CL * exp(e_crcl_cl * (CRCL - 108)) with e_crcl_cl =",
+        "CL/F = theta_CL * exp(cov_crcl_cl * (CRCL - 108)) with cov_crcl_cl =",
         "0.0060 (Isla 2024 Table 2 row 'CL/F (L/h) = theta_CL * e^(theta_CLCR *",
         "(CLCR - 108))'). Note the centring constant is the cohort MEDIAN",
         "(108.0), not the mean (109.4); the Results text confirms it by quoting",
@@ -82,7 +82,7 @@ Isla_2024_fosfomycinCalcium <- function() {
         "apparent central volume only: V1/F = theta_V1 * (BW / 64) (Isla 2024",
         "Table 2 row 'V1/F (L) = theta_V1 * (BW/64)'). The exponent is",
         "structurally 1 -- the paper prints no exponent and estimated none --",
-        "and is encoded here as e_wt_vc <- fixed(1) so the implicit exponent is",
+        "and is encoded here as cov_wt_vc <- fixed(1) so the implicit exponent is",
         "explicit rather than hidden in the equation. The 64 is the rounded",
         "cohort median weight (64.3 kg).",
         "Body weight was NOT retained on clearance: the paper's stepwise",
@@ -230,7 +230,7 @@ Isla_2024_fosfomycinCalcium <- function() {
     # Results text 'steady-state volume of distribution (Vss/F) ... 144.9 L'
     # and the Discussion's 'Vss/F (144.94 L)' to the digit. Because theta_V2
     # multiplies V1, the peripheral volume inherits V1's body-weight term (see
-    # e_wt_vp below); it does NOT inherit V1's random effects, because every
+    # cov_wt_vp below); it does NOT inherit V1's random effects, because every
     # equation in the Table 2 left-hand column is a typical-value relationship
     # with the etas tabulated separately underneath.
     lvp   <- log(24.4 * 4.94) ; label("Apparent peripheral volume of distribution V2/F at 64 kg (L)")                # Table 2 theta_V2 = 4.94 (RSE 38%; bootstrap median 5.13, 95% CI 3.14-16.21) as the V2/V1 ratio; V2/F = 24.4 * 4.94 = 120.536 L
@@ -238,19 +238,19 @@ Isla_2024_fosfomycinCalcium <- function() {
     ltlag <- log(0.84)  ; label("Absorption lag time for the capsule (h)")                                           # Table 2 theta_TLAG1 = 0.84 h (RSE 2%; bootstrap median 0.84, 95% CI 0.81-0.86)
 
     # ---- Covariate effects (Isla 2024 Table 2 covariate rows) ----
-    e_crcl_cl <- 0.0060 ; label("Exponential coefficient on centered Cockcroft-Gault creatinine clearance for CL/F (1/(mL/min))") # Table 2 theta_CLCR = 0.0060 (RSE 38%; bootstrap median 0.0062, 95% CI 0.0017-0.0107) in 'CL/F = theta_CL * e^(theta_CLCR * (CLCR - 108))'
+    cov_crcl_cl <- 0.0060 ; label("Exponential coefficient on centered Cockcroft-Gault creatinine clearance for CL/F (1/(mL/min))") # Table 2 theta_CLCR = 0.0060 (RSE 38%; bootstrap median 0.0062, 95% CI 0.0017-0.0107) in 'CL/F = theta_CL * e^(theta_CLCR * (CLCR - 108))'
     # The two weight exponents are structural, not estimated: Table 2 writes
     # 'V1/F (L) = theta_V1 * (BW/64)' with the ratio to the first power and no
     # exponent parameter anywhere in the table, so both are fixed at 1. The
     # peripheral exponent exists only because V2/F = V1/F * theta_V2 carries
     # the same (BW/64) factor through the ratio parameterisation above.
-    e_wt_vc   <- fixed(1) ; label("Power exponent on (WT / 64 kg) for V1/F (unitless)")                              # Table 2 'V1/F (L) = theta_V1 * (BW/64)': ratio enters to the first power
-    e_wt_vp   <- fixed(1) ; label("Power exponent on (WT / 64 kg) for V2/F (unitless)")                              # Table 2 'Vss/F = (V1 * (1 + theta_V2))': V2/F inherits V1/F's (BW/64) factor
+    cov_wt_vc   <- fixed(1) ; label("Power exponent on (WT / 64 kg) for V1/F (unitless)")                              # Table 2 'V1/F (L) = theta_V1 * (BW/64)': ratio enters to the first power
+    cov_wt_vp   <- fixed(1) ; label("Power exponent on (WT / 64 kg) for V2/F (unitless)")                              # Table 2 'Vss/F = (V1 * (1 + theta_V2))': V2/F inherits V1/F's (BW/64) factor
     # Formulation effects are multiplicative RATIOS in the source, so they are
     # encoded on the log scale (the registered idiom -- see
     # Valle_2005_exemestane.R) rather than as (1 + fraction) terms.
-    e_form_syrup_ka   <- log(1.17) ; label("Effect of the oral suspension on ka relative to the capsule; log scale (unitless)")    # Table 2 theta_KA2 = 1.17 (RSE 9%; bootstrap median 1.15, 95% CI 0.98-1.42) in 'KA (suspension) = theta_KA1 x theta_KA2'; 0.15 * 1.17 = 0.1755, matching the printed 'KA (suspension) = 0.18'
-    e_form_syrup_tlag <- log(0.84) ; label("Effect of the oral suspension on the lag time relative to the capsule; log scale (unitless)") # Table 2 theta_TLAG2 = 0.84 (RSE 5%; bootstrap median 0.83, 95% CI 0.73-0.91) in 'TLAG (suspension) = theta_TLAG1 x theta_TLAG2'; 0.84 * 0.84 = 0.7056, matching the printed 'TLAG (suspension) = 0.70'
+    cov_form_syrup_ka   <- log(1.17) ; label("Effect of the oral suspension on ka relative to the capsule; log scale (unitless)")    # Table 2 theta_KA2 = 1.17 (RSE 9%; bootstrap median 1.15, 95% CI 0.98-1.42) in 'KA (suspension) = theta_KA1 x theta_KA2'; 0.15 * 1.17 = 0.1755, matching the printed 'KA (suspension) = 0.18'
+    cov_form_syrup_tlag <- log(0.84) ; label("Effect of the oral suspension on the lag time relative to the capsule; log scale (unitless)") # Table 2 theta_TLAG2 = 0.84 (RSE 5%; bootstrap median 0.83, 95% CI 0.73-0.91) in 'TLAG (suspension) = theta_TLAG1 x theta_TLAG2'; 0.84 * 0.84 = 0.7056, matching the printed 'TLAG (suspension) = 0.70'
 
     # ---- Inter-individual variability (Isla 2024 Table 2 'IIV on ... (%)' rows) ----
     # Table 2 heads these rows with '(%)', and the Methods state IIV 'was
@@ -332,16 +332,16 @@ Isla_2024_fosfomycinCalcium <- function() {
     #    - V2/F is the paper's V1 * theta_V2 ratio, so it carries the same
     #      body-weight ratio but no random effects of its own.
     #    - Q/F has neither a covariate nor a random effect in the final model.
-    cl  <- exp(lcl + etalcl + iov_cl + e_crcl_cl * (CRCL - 108))
-    vc  <- exp(lvc + etalvc + iov_vc) * (WT / 64)^e_wt_vc
-    vp  <- exp(lvp) * (WT / 64)^e_wt_vp
+    cl  <- exp(lcl + etalcl + iov_cl + cov_crcl_cl * (CRCL - 108))
+    vc  <- exp(lvc + etalvc + iov_vc) * (WT / 64)^cov_wt_vc
+    vp  <- exp(lvp) * (WT / 64)^cov_wt_vp
     q   <- exp(lq)
 
     # 3. Absorption. The suspension absorbs 1.17-fold faster and starts
     #    0.84-fold sooner than the capsule; both effects are ratios, applied
     #    on the log scale.
-    ka   <- exp(lka   + etalka   + e_form_syrup_ka   * FORM_SYRUP)
-    tlag <- exp(ltlag + etaltlag + e_form_syrup_tlag * FORM_SYRUP)
+    ka   <- exp(lka   + etalka   + cov_form_syrup_ka   * FORM_SYRUP)
+    tlag <- exp(ltlag + etaltlag + cov_form_syrup_tlag * FORM_SYRUP)
 
     # 4. Micro-constants.
     kel <- cl / vc

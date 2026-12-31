@@ -35,7 +35,7 @@ Naik_2016_vortioxetine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 = USA (USA is the typical-value reference; combine with REGION_ROW = 0 for USA)",
-      notes = "Naik 2016 estimated three region-specific typical CL/F values: USA = 51 L/h (reference), EU = 39 L/h, RoW = 38 L/h. EU CL/F was about 23 percent lower than USA. Encoded here as a log-multiplicative shift e_region_europe_cl = log(39/51).",
+      notes = "Naik 2016 estimated three region-specific typical CL/F values: USA = 51 L/h (reference), EU = 39 L/h, RoW = 38 L/h. EU CL/F was about 23 percent lower than USA. Encoded here as a log-multiplicative shift cov_region_europe_cl = log(39/51).",
       source_name = "REGION_EU"
     ),
     REGION_ROW = list(
@@ -43,7 +43,7 @@ Naik_2016_vortioxetine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 = USA (USA is the typical-value reference; combine with REGION_EUROPE = 0 for USA)",
-      notes = "Naik 2016 RoW comprised study sites in Canada, Australia, and Asia (Table 1). RoW CL/F was about 25 percent lower than USA. Encoded here as a log-multiplicative shift e_region_row_cl = log(38/51).",
+      notes = "Naik 2016 RoW comprised study sites in Canada, Australia, and Asia (Table 1). RoW CL/F was about 25 percent lower than USA. Encoded here as a log-multiplicative shift cov_region_row_cl = log(38/51).",
       source_name = "REGION_RoW"
     )
   )
@@ -82,12 +82,12 @@ Naik_2016_vortioxetine <- function() {
 
     # Region effects on CL/F (log-multiplicative form recovering the paper's
     # additive intercepts TVCL_USA = 51, TVCL_EU = 39, TVCL_RoW = 38 L/h).
-    e_region_europe_cl <- log(39 / 51); label("Log multiplicative effect of EU region on CL/F; TVCL_EU / TVCL_USA = 39 / 51 (unitless)")  # Table 3
-    e_region_row_cl    <- log(38 / 51); label("Log multiplicative effect of RoW region on CL/F; TVCL_RoW / TVCL_USA = 38 / 51 (unitless)") # Table 3
+    cov_region_europe_cl <- log(39 / 51); label("Log multiplicative effect of EU region on CL/F; TVCL_EU / TVCL_USA = 39 / 51 (unitless)")  # Table 3
+    cov_region_row_cl    <- log(38 / 51); label("Log multiplicative effect of RoW region on CL/F; TVCL_RoW / TVCL_USA = 38 / 51 (unitless)") # Table 3
 
     # Covariate effects on CL/F (linear additive on L/h, per equation 12 of Naik 2016)
-    e_crcl_cl <- 0.18; label("Linear effect of creatinine clearance on CL/F; L/h per (CRCL - 106) mL/min (L/h/(mL/min))") # Table 3 (CrCL on CL/F)
-    e_ht_cl   <- 0.40; label("Linear effect of height on CL/F; L/h per (HT - 167) cm (L/h/cm)")                    # Table 3 (Height on CL/F)
+    cov_crcl_cl <- 0.18; label("Linear effect of creatinine clearance on CL/F; L/h per (CRCL - 106) mL/min (L/h/(mL/min))") # Table 3 (CrCL on CL/F)
+    cov_ht_cl   <- 0.40; label("Linear effect of height on CL/F; L/h per (HT - 167) cm (L/h/cm)")                    # Table 3 (Height on CL/F)
 
     # IIV: Naik 2016 estimated separate variances per region (EU:USA:RoW = 0.38:0.90:0.62).
     # This file uses a single etalcl with the RoW value (0.62) as a pragmatic single-value
@@ -105,11 +105,11 @@ Naik_2016_vortioxetine <- function() {
   model({
     # Region-specific typical CL/F via log-multiplicative shifts. The exp() form recovers
     # the paper's additive intercepts: USA = 51, EU = 39, RoW = 38 L/h.
-    tvcl_region <- exp(lcl + e_region_europe_cl * REGION_EUROPE + e_region_row_cl * REGION_ROW)
+    tvcl_region <- exp(lcl + cov_region_europe_cl * REGION_EUROPE + cov_region_row_cl * REGION_ROW)
 
     # Equation 12: CL/F = TVCL_region + 0.18 * (CRCL - 106) + 0.40 * (HT - 167)
     # IIV applied multiplicatively: CL_i = CL_typical * exp(etalcl)
-    cl <- (tvcl_region + e_crcl_cl * (CRCL - 106) + e_ht_cl * (HT - 167)) * exp(etalcl)
+    cl <- (tvcl_region + cov_crcl_cl * (CRCL - 106) + cov_ht_cl * (HT - 167)) * exp(etalcl)
 
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp)

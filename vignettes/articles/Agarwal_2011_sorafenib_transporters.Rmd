@@ -493,7 +493,7 @@ cm/sec, `vbl_accum` is a dimensionless fold change in the accumulation of a
 register for permeability / flux / efflux / accumulation / fold / transport /
 uptake turned up nothing either name could alias. Both names were therefore
 ratified by the maintainers before this model file was added, and are
-registered in `inst/references/compartment-names.md`:
+registered in `data-raw/registers/compartments/`:
 
 * **`papp_ba`** -- apparent basolateral-to-apical permeability, with `papp_ab`
   reserved for the opposite direction. The direction is part of the name rather

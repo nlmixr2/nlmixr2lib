@@ -141,7 +141,7 @@ vanEsdonk_2020_growthHormone <- function() {
 
   ini({
     lcl <- log(26.5); label("GH clearance intercept at 70 kg (L/h)") # Table 2 'CLGH-intercept' 26.5
-    e_wt_cl <- 0.185; label("Linear slope of GH clearance on (WT - 70) (L/h/kg)") # Table 2 'CLGH-slope' 0.185
+    cov_wt_cl <- 0.185; label("Linear slope of GH clearance on (WT - 70) (L/h/kg)") # Table 2 'CLGH-slope' 0.185
     lvp <- log(1.17); label("GH fast single adjusting compartment volume (L)") # Table 2 'VSAC-Fast' 1.17
     lq <- fixed(log(10000)); label("Fast SAC and GHRH-ECF intercompartmental flow (L/h)") # Table 2 'QSAC-Fast' 10 000, fixed
     lvp2 <- log(2.29); label("GH slow single adjusting compartment volume (L)") # Table 2 'VSAC-Slow' 2.29
@@ -170,7 +170,7 @@ vanEsdonk_2020_growthHormone <- function() {
     vecf_ghrh <- 0.247 * WT # GHRH distribution volume = extracellular fluid (L)
     cl_ghrh <- log(2) * (vecf_ghrh + vc) / (6.8 / 60) # from the 6.8-min GHRH half-life
 
-    cl <- (exp(lcl) + e_wt_cl * (WT - 70)) * exp(etalcl)
+    cl <- (exp(lcl) + cov_wt_cl * (WT - 70)) * exp(etalcl)
     vp <- exp(lvp)
     q <- exp(lq)
     vp2 <- exp(lvp2 + etalvp2)

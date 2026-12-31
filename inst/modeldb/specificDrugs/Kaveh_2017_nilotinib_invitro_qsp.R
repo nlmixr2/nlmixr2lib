@@ -28,7 +28,7 @@ Kaveh_2017_nilotinib_invitro_qsp <- function() {
   vignette <- "Kaveh_2017_nilotinib"
 
   # Paper-mechanistic in-vitro QSP states without canonical compartment names
-  # in inst/references/compartment-names.md (rad_depot and rad_dose_cum are
+  # in data-raw/registers/compartments/ (rad_depot and rad_dose_cum are
   # canonical). nilo_conc holds the constant or step-titrated culture medium
   # concentration so schedules can be supplied via rxode2 dosing / evid = 5
   # replacement events; sens_cells and res_cells hold normalized sensitive and

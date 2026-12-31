@@ -122,7 +122,7 @@ Oggianu_2020_atomoxetine <- function() {
     # median is recovered in model() by subtracting half the log-scale
     # variance.
 
-    e_cyp2d6_pm_cl <- fixed(log(2.55 / 26.4))
+    cov_cyp2d6_pm_cl <- fixed(log(2.55 / 26.4))
     label("Log ratio of CL/F in CYP2D6 poor versus extensive metabolizers (unitless)")
     # Table 2 'CL/F (L/hour)' CYP2D6 PM: 2.55 (CV%: 18); log(2.55/26.4) = -2.337271.
 
@@ -170,7 +170,7 @@ Oggianu_2020_atomoxetine <- function() {
     # mean * exp(-sd^2 / 2) and etalcl ~ N(0, 1) carries the
     # phenotype-specific spread.
     sdcl <- sdlcl_em * (1 - CYP2D6_PM) + sdlcl_pm * CYP2D6_PM
-    clpo <- exp(lcl + e_cyp2d6_pm_cl * CYP2D6_PM - sdcl^2 / 2 + sdcl * etalcl)
+    clpo <- exp(lcl + cov_cyp2d6_pm_cl * CYP2D6_PM - sdcl^2 / 2 + sdcl * etalcl)
 
     # Well-stirred liver with fa = fG = 1 and no renal clearance: the
     # oral blood clearance equals fub * CLint, so the plasma fraction

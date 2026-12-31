@@ -71,16 +71,16 @@ comment naming its source location. They are collected here for review.
 | `lvc` (V1)           | 42.2 L | Table 2, "V1 (L)"; RSE 6.4%, bootstrap 41.9 (37.8-46.5) |
 | `lq` (Q)             | 0.35 L/h | Table 2, "Q (L/h)"; RSE 11.6%, bootstrap 0.35 (0.29-0.43) |
 | `lvp` (V2)           | 6.67 L | Table 2, "V2 (L)"; RSE 10.4%, bootstrap 6.63 (5.56-7.88) |
-| `e_crcl_cl`          | 0.80 | Table 2, "theta eGFR"; RSE 11.5%, bootstrap 0.79 (0.64-0.95) |
-| `e_alb_cl`           | 0.69 | Table 2, "theta Albumin"; RSE 21.3%, bootstrap 0.67 (0.42-0.97) |
+| `cov_crcl_cl`          | 0.80 | Table 2, "theta eGFR"; RSE 11.5%, bootstrap 0.79 (0.64-0.95) |
+| `cov_alb_cl`           | 0.69 | Table 2, "theta Albumin"; RSE 21.3%, bootstrap 0.67 (0.42-0.97) |
 | `etalcl` (IIV on CL) | 0.02 (variance) | Table 2, "IIV CL"; RSE 24.3%, shrinkage 13.3% |
 | `etalvp` (IIV on V2) | 0.03 (variance) | Table 2, "IIV V2"; RSE 23.9%, shrinkage 31% |
-| `propSd`             | sqrt(0.20) | Table 2, "Residual error" (variance); RSE 11.6%, shrinkage 12.2% |
+| `expSd`             | sqrt(0.20) | Table 2, "Residual error" (variance); RSE 11.6%, shrinkage 12.2% |
 | eGFR reference 76 mL/min/1.73 m^2 | n/a | Eq. 1, page 470 (denominator); ESM Table S2 model 8 `(eGFR/76)^theta`; Sect. 3.2.2 "reference value set to the median GFR value" |
 | Albumin reference 4 g/dL | n/a | Eq. 1, page 470 (denominator); ESM Table S2 model 3 `(Alb/4)^theta` |
-| `cl <- ... * (CRCL / 76)^e_crcl_cl * (alb_gdL / 4)^e_alb_cl` | n/a | Eq. 1, page 470 |
+| `cl <- ... * (CRCL / 76)^cov_crcl_cl * (alb_gdL / 4)^cov_alb_cl` | n/a | Eq. 1, page 470 |
 | Two-compartment ODE system | n/a | Sect. 2.2.1 (NONMEM ADVAN3 TRANS4, CL / V1 / Q / V2) |
-| Proportional residual error | n/a | Sect. 2.2.1 ("proportional error structure implemented via the log-transformed both sides approach") |
+| Log-scale residual error (`lnorm()`) | n/a | Sect. 2.2.1 ("proportional error structure implemented via the log-transformed both sides approach") |
 
 Table 2's footnote - "IIV and residual error are reported as the variance of the
 selected parameter" - is what licenses using 0.02, 0.03 and 0.20 directly as
@@ -152,7 +152,7 @@ stopifnot(abs(iiv_from_prose - iiv_from_tab2) < 0.1)
 The prose figure and the square root of the tabulated value agree to within
 0.1 percentage points, so Table 2's 0.02 is `omega^2` and the model file's
 `etalcl ~ 0.02` is the correct encoding. The same footnote governs `etalvp` and
-the residual error, hence `propSd <- sqrt(0.20)`.
+the residual error, hence `expSd <- sqrt(0.20)`.
 
 # Units
 
@@ -811,11 +811,8 @@ packaged PK model.
   simulated covariates are drawn independently.
 * **Residual error scale.** Taylor 2026 fitted on log-transformed
   concentrations, so the reported residual variance of 0.20 is additive on the
-  log scale. That maps to a proportional error in nlmixr2's linear space, giving
-  `propSd = sqrt(0.20) = 0.447`. Under a strictly log-normal reading the
-  coefficient of variation would instead be `sqrt(exp(0.20) - 1) = 0.471`; the
-  proportional form is the package convention for log-transformed-both-sides
-  models and the difference is under 3 percentage points of CV.
+  log scale. It is encoded as `lnorm(expSd)` with `expSd = sqrt(0.20) = 0.447`,
+  a coefficient of variation of `sqrt(exp(0.20) - 1) = 0.471`.
 * **Supplement.** The ESM (`40262_2026_1618_MOESM1_ESM.docx`) was retrieved and
   reviewed. It holds no parameter values beyond those in Table 2, but it does
   independently corroborate both centering constants: Table S2 records the

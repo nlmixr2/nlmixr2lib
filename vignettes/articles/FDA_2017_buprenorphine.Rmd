@@ -92,8 +92,8 @@ review (NDA 021306 SUPPL-27, Reference ID 4150833) below.
 | `lvp` (`Vp/F_70kg`) | `log(5520)` L (4670, 6530) | Table 1 (p. 6), `exp(theta_5)` |
 | `lq` (`Q/F_70kg`) | `log(299)` L/h (203, 440) | Table 1 (p. 6), `exp(theta_6)` |
 | `lfdepot` (`F`) | `fixed(log(1))` | Table 1 footnote (p. 6): "F was fixed at 1" |
-| `e_ibw_cl_q` | `fixed(0.75)` | Section 3.2 (p. 5); Table 1 footnote (p. 6) |
-| `e_ibw_vc_vp` | `fixed(1)` | Section 3.2 (p. 5); Table 1 footnote (p. 6) |
+| `cov_ibw_cl_q` | `fixed(0.75)` | Section 3.2 (p. 5); Table 1 footnote (p. 6) |
+| `cov_ibw_vc_vp` | `fixed(1)` | Section 3.2 (p. 5); Table 1 footnote (p. 6) |
 | `etalcl` (`IIVvar CL/F`) | `0.0488` (22.4% CV; 0.00970, 0.0880; shrinkage 25.5%) | Table 1 (p. 6) & Table 2 (p. 7), `Omega_1,1 (eta_1)` |
 | `cov(etalcl, etalvc)` | `0.0704` (-0.0366, 0.178; corr = 0.536) | Table 1 (p. 6), `Omega_2,1` |
 | `etalvc` (`IIVvar Vc/F`) | `0.353` (65.0% CV; 0.0249, 0.681; shrinkage 61.8%) | Table 1 (p. 6) & Table 2 (p. 7), `Omega_2,2 (eta_2)` |

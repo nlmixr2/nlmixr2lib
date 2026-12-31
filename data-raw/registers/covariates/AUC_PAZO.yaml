@@ -21,8 +21,8 @@ source_aliases:
 example_models:
 - Ouerdani_2015_pazopanib_mouse.R
 - Ouerdani_2015_pazopanib.R
-notes: 'Reference: enters via power form `a = a0 * AUC_PAZO^e_auc_pazo_a` and `c =
-  c0 * AUC_PAZO^e_auc_pazo_c`. Set to 0 in periods where pazopanib is not administered;
+notes: 'Reference: enters via power form `a = a0 * AUC_PAZO^cov_auc_pazo_a` and `c =
+  c0 * AUC_PAZO^cov_auc_pazo_c`. Set to 0 in periods where pazopanib is not administered;
   the model rate terms reduce to baseline drug-off (a, c -> 0 when AUC_PAZO -> 0)
   under that convention. Specific scope because the column meaning is tied to a particular
   drug (pazopanib) and the power-form parameterisation that the Ouerdani 2015 model

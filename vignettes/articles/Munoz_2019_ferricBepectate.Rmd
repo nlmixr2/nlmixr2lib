@@ -1,0 +1,367 @@
+---
+title: "Ferric bepectate and ferric carboxymaltose (Munoz 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ferric bepectate and ferric carboxymaltose (Munoz 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Munoz_2019_ferricBepectate_200to500mg"))$reference`
+* Ferric bepectate 200-500 mg: `r rxode2::rxode(readModelDb("Munoz_2019_ferricBepectate_200to500mg"))$description`
+* Ferric bepectate 1500 mg: `r rxode2::rxode(readModelDb("Munoz_2019_ferricBepectate_1500mg"))$description`
+* Ferric carboxymaltose 500 mg: `r rxode2::rxode(readModelDb("Munoz_2019_ferricCarboxymaltose"))$description`
+* Article: <https://doi.org/10.1111/bcpt.13219> (open access,
+  <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6849879/>)
+
+Ferric bepectate (FBP; called polyglucoferron in Tables 1 and 4 of the paper)
+is an iron-carbohydrate complex for intravenous treatment of iron deficiency.
+Munoz 2019 compared its plasma kinetics with those of ferric carboxymaltose
+(FCM) in a single-dose escalation study. A non-compartmental analysis showed
+AUC rising more than proportionally with dose, so the authors fitted a
+two-compartment model with Michaelis-Menten (capacity-limited) elimination from
+the central compartment by naive pooled maximum likelihood in ADAPT 5.
+
+The authors fitted the model three times, to three data sets, and reported one
+parameter set per fit (Table 3):
+
+* `Munoz_2019_ferricBepectate_200to500mg` -- FBP 200 and 500 mg, analysed
+  together because their kinetics appeared identical;
+* `Munoz_2019_ferricBepectate_1500mg` -- FBP 1500 mg;
+* `Munoz_2019_ferricCarboxymaltose` -- FCM 500 mg.
+
+Each is packaged as its own model. They share one structure; only the
+parameter values differ.
+
+# Population
+
+Thirty-three iron-depleted anaemic men were enrolled after cardiac surgery at
+Copenhagen University Hospital (Rigshospitalet), Denmark, and studied in the
+early post-operative phase once bleeding had stopped (Munoz 2019 Methods). Only
+men were included so that urine could be collected without a bladder catheter.
+In a staggered design the first cohort received FBP 200 mg, the second was
+randomized to FBP 500 mg or FCM 500 mg, and the third received FBP 1500 mg; all
+doses were infused undiluted over 15 minutes. Table 1 (as corrected on 14 May
+2019) gives the analysis sets and baseline characteristics:
+
+| Group | n | Age (y) | Weight (kg) | Plasma volume (L) | Hb (g/dL) | TSAT (%) |
+|---|---|---|---|---|---|---|
+| FBP 200 mg | 8 | 70 (9) | 85 (14) | 3.76 (0.39) | 9.98 (0.98) | 8.3 (3.6) |
+| FBP 500 mg | 9 | 67 (10) | 85 (12) | 3.61 (0.43) | 11.04 (1.32) | 9.1 (3.3) |
+| FBP 1500 mg | 6 | 61 (12) | 96 (12) | 4.29 (0.39) | 9.18 (0.56) | 7.0 (1.0) |
+| FCM 500 mg | 8 | 67 (7) | 91 (20) | 3.67 (0.31) | 11.41 (0.45) | 9.9 (3.9) |
+
+Values are mean (SD). Two FBP 1500 mg patients whose 15-minute plasma iron
+implied a non-physiological plasma volume were excluded from the compartmental
+analysis. Plasma iron was measured by inductively coupled plasma atomic
+emission (LLQ 0.5 ug/mL); only samples to 8 h (FBP) or 24 h (FCM) entered the
+compartmental fit, to avoid the influence of a shift in baseline plasma iron.
+
+The same information is available programmatically via
+`readModelDb("Munoz_2019_ferricBepectate_200to500mg")()$population` and its
+two siblings.
+
+# Source trace
+
+| Quantity | FBP 200-500 mg | FBP 1500 mg | FCM 500 mg | Source |
+|---|---|---|---|---|
+| Structure: 2 compartments, Michaelis-Menten elimination from Vc | -- | -- | -- | Methods, Kinetic analysis (equation) |
+| `lvmax` Vmax (mg/h) | 224 | 231 | 80.8 | Table 3 |
+| `lkm` Km (mg/L = ug/mL) | 99.2 | 39.5 | 212 | Table 3 |
+| `lvc` Vc (L) | 2.91 | 3.41 | 3.1 | Table 3 |
+| `lk12` kcp (1/h) | 0.38 | 1.27 | 2.00 | Table 3 |
+| `lk21` kpc (1/h) | 7.73 | 4.52 | 9.21 | Table 3 |
+| Derived `q` Cld (L/h) | 1.13 | 4.34 | 6.18 | Table 3 (checked below) |
+| Derived `vp` Vp (L) | 0.15 | 0.96 | 0.67 | Table 3 (checked below) |
+| `propSd` | fixed 0 | fixed 0 | fixed 0 | not reported (naive pooled) |
+| Infusion: 15 min | -- | -- | -- | Methods, Study design |
+
+# Derived-parameter check
+
+Table 3 prints the inter-compartmental clearance and peripheral volume alongside
+the rate constants. The packaged models compute them as `q = k12 * vc` and
+`vp = q / k21`; they agree with the printed values to the rounding of Table 3 (within 5%;
+the FBP 200-500 mg kcp is printed to only two significant figures).
+
+```{r derived-check}
+models <- c(
+  "FBP 200-500 mg" = "Munoz_2019_ferricBepectate_200to500mg",
+  "FBP 1500 mg" = "Munoz_2019_ferricBepectate_1500mg",
+  "FCM 500 mg" = "Munoz_2019_ferricCarboxymaltose"
+)
+
+derived <- dplyr::bind_rows(lapply(names(models), function(nm) {
+  p <- rxode2::rxode(readModelDb(models[[nm]]))$theta
+  vc <- exp(p[["lvc"]])
+  q <- exp(p[["lk12"]]) * vc
+  data.frame(fit = nm, q = q, vp = q / exp(p[["lk21"]]))
+}))
+derived$q_pub <- c(1.13, 4.34, 6.18)
+derived$vp_pub <- c(0.15, 0.96, 0.67)
+
+derived |>
+  dplyr::mutate(dplyr::across(c(q, vp), \(x) signif(x, 3))) |>
+  dplyr::rename(
+    Fit = fit, "Cld, model (L/h)" = q, "Cld, Table 3 (L/h)" = q_pub,
+    "Vp, model (L)" = vp, "Vp, Table 3 (L)" = vp_pub
+  ) |>
+  knitr::kable(caption = "Derived Cld and Vp against Munoz 2019 Table 3.")
+
+# The two sides are the same printed numbers, so only Table 3's rounding
+# separates them. It is largest for FBP 200-500 mg, where kcp is printed to
+# two significant figures (0.38, i.e. 0.375-0.385) and Vp to two decimals.
+stopifnot(
+  all(abs(derived$q / derived$q_pub - 1) < 0.03),
+  all(abs(derived$vp / derived$vp_pub - 1) < 0.06)
+)
+```
+
+# Simulation
+
+Each model is solved for a typical patient at the doses it was fitted to, with
+the 15-minute infusion of the study. The models have no between-subject
+variability, so one solve per dose group is the model prediction. Observations
+are placed on the central compartment; `Cc` is returned at those rows.
+
+```{r events}
+regimens <- data.frame(
+  id = 1:4,
+  treatment = c("FBP 200 mg", "FBP 500 mg", "FBP 1500 mg", "FCM 500 mg"),
+  model = c(
+    "Munoz_2019_ferricBepectate_200to500mg",
+    "Munoz_2019_ferricBepectate_200to500mg",
+    "Munoz_2019_ferricBepectate_1500mg",
+    "Munoz_2019_ferricCarboxymaltose"
+  ),
+  dose = c(200, 500, 1500, 500)
+)
+
+# Munoz 2019 sampling schedule (Methods) and a dense grid for the figures.
+sample_times <- c(0, 0.25, 0.5, 1, 2, 3, 4, 5, 6, 7, 8, 24, 48, 72)
+dense_times <- sort(unique(c(seq(0, 24, by = 0.05), seq(24.5, 72, by = 0.5))))
+
+make_events <- function(dose, times) {
+  dplyr::bind_rows(
+    data.frame(time = 0, evid = 1L, amt = dose, rate = dose / 0.25, cmt = "central"),
+    data.frame(time = times, evid = 0L, amt = 0, rate = 0, cmt = "central")
+  )
+}
+
+simulate_regimen <- function(i, times) {
+  r <- regimens[i, ]
+  ev <- make_events(r$dose, times)
+  as.data.frame(rxode2::rxSolve(readModelDb(r$model), events = ev)) |>
+    dplyr::mutate(id = r$id, treatment = r$treatment)
+}
+
+sim_dense <- dplyr::bind_rows(lapply(seq_len(nrow(regimens)), simulate_regimen, times = dense_times))
+sim_sched <- dplyr::bind_rows(lapply(seq_len(nrow(regimens)), simulate_regimen, times = sample_times))
+stopifnot(!anyNA(sim_dense$Cc), !anyNA(sim_sched$Cc))
+```
+
+# Replicate published figures
+
+```{r figure-1a, fig.width = 7, fig.height = 4}
+# Replicates the model lines of Figure 1A of Munoz 2019 (FBP 200, 500 and
+# 1500 mg, 0-8 h).
+sim_dense |>
+  dplyr::filter(grepl("^FBP", treatment), time <= 8) |>
+  dplyr::mutate(treatment = factor(treatment, levels = regimens$treatment)) |>
+  ggplot(aes(time, Cc, linetype = treatment)) +
+  geom_line(linewidth = 0.7) +
+  labs(
+    x = "Time after start of infusion (h)", y = "Plasma iron above baseline (ug/mL)",
+    linetype = NULL,
+    title = "Ferric bepectate, typical patient",
+    caption = "Replicates the model lines of Figure 1A of Munoz 2019."
+  )
+```
+
+```{r figure-1b, fig.width = 7, fig.height = 4}
+# Replicates the model lines of Figure 1B of Munoz 2019 (FBP vs FCM, 500 mg).
+sim_dense |>
+  dplyr::filter(treatment %in% c("FBP 500 mg", "FCM 500 mg"), time <= 24) |>
+  ggplot(aes(time, Cc, linetype = treatment)) +
+  geom_line(linewidth = 0.7) +
+  labs(
+    x = "Time after start of infusion (h)", y = "Plasma iron above baseline (ug/mL)",
+    linetype = NULL,
+    title = "Ferric bepectate vs ferric carboxymaltose, 500 mg",
+    caption = "Replicates the model lines of Figure 1B of Munoz 2019."
+  )
+```
+
+The faster decline of ferric bepectate follows from its higher Vmax (224 vs
+80.8 mg/h) and lower Km (99.2 vs 212 ug/mL): at low concentrations the
+elimination clearance Vmax/Km is about 2.3 L/h for FBP and 0.38 L/h for FCM.
+
+# PKNCA validation
+
+The paper's non-compartmental analysis (Table 2) used the individual samples at
+the scheduled times, so PKNCA is run on the model prediction at the same times.
+Predictions below the assay's lower limit of quantification (0.5 ug/mL) are set
+to zero, as a measured sample would be reported below the limit; PKNCA then
+drops the trailing zeros and extrapolates AUC from the last quantifiable
+sample. Without this, the terminal phase would be fitted to predictions of
+1e-6 ug/mL and below, where the ODE solver's tolerance, not the model, sets the
+value.
+
+```{r pknca}
+llq <- 0.5 # ug/mL, Munoz 2019 Methods
+
+conc <- sim_sched |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = ifelse(Cc < llq, 0, Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose <- regimens |>
+  dplyr::transmute(id, time = 0, amt = dose, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id,
+  concu = "ug/mL", timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(dose, amt ~ time | treatment + id,
+  doseu = "mg", route = "intravascular", duration = 0.25
+)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_df <- as.data.frame(nca)
+
+nca_df |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::mutate(PPORRES = signif(PPORRES, 4)) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::rename(
+    Treatment = treatment, "Cmax (ug/mL)" = cmax, "Tmax (h)" = tmax,
+    "AUC0-inf (ug*h/mL)" = aucinf.obs, "t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(caption = "PKNCA results for the typical patient in each dose group.")
+```
+
+## Comparison against the published NCA
+
+Munoz 2019 Table 2 reports the arithmetic mean Cmax, AUC0-inf and terminal
+half-life of each dose group.
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment, ~cmax, ~aucinf.obs, ~half.life,
+  "FBP 200 mg", 62, 115, 1.68,
+  "FBP 500 mg", 150, 432, 3.05,
+  "FBP 1500 mg", 383, 1669, 2.85,
+  "FCM 500 mg", 129, 1923, 8.96
+)
+
+sim_nca <- nca_df |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "aucinf.obs", "half.life"))
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_nca,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ug/mL", aucinf.obs = "ug*h/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Typical-patient model prediction vs. Munoz 2019 Table 2 (mean of",
+    "individual NCA). * differs from the reference by >20%."
+  )
+)
+```
+
+```{r nca-gate}
+ratios <- sim_nca |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::inner_join(published, by = "treatment", suffix = c("_sim", "_pub")) |>
+  dplyr::transmute(
+    treatment,
+    cmax = cmax_sim / cmax_pub,
+    auc = aucinf.obs_sim / aucinf.obs_pub
+  )
+
+# The models are deterministic, so these ratios do not depend on a random
+# draw. A mis-transcribed Vmax, Km or Vc moves Cmax or AUC by far more than
+# the bounds below.
+stopifnot(
+  nrow(ratios) == 4,
+  all(abs(ratios$cmax - 1) < 0.15),
+  all(abs(ratios$auc - 1) < 0.25)
+)
+```
+
+Cmax agrees within 10% in every group and AUC0-inf within 20%. The model
+reproduces the more-than-proportional rise of AUC with FBP dose that motivated
+the compartmental analysis. AUC is 8-19% below the published mean at FBP
+500 mg, FBP 1500 mg and FCM 500 mg, and 1% above it at FBP 200 mg. The
+published values are means of individual NCA estimates, which for a
+right-skewed quantity such as AUC usually lie above the typical-patient value,
+and the Table 2 FBP 1500 mg AUC has a 51% CV.
+
+The FCM half-life is within 15% of the published value. The FBP half-lives
+(about 1 h) are shorter than published (1.68-3.05 h) and are not expected to
+agree: the model's terminal phase is its linear low-concentration limit, set by
+the 0-8 h data the FBP models were fitted to, whereas the published half-lives
+come from the terminal phase of baseline-corrected curves sampled to 72 h,
+where a shift in endogenous baseline plasma iron affects the low
+concentrations. The authors restricted the compartmental fit to the early
+samples for this reason (Methods).
+
+# Assumptions and deviations
+
+- **Elimination equation.** The Methods print the elimination term as
+  `dC/dt = [A(t)/Vc] * Vmax / [Km + A(t)/Vc]`. With Vmax in mg/h this is an
+  amount rate, and it removes drug, so it is encoded as
+  `-vmax * Cc / (km + Cc)` in `d/dt(central)`. The AUC check above, which
+  reproduces Table 2 within 20%, confirms the reading.
+- **Units.** Table 3 prints Vmax in 'mg/rh', a typesetting error for mg/h, and
+  Km in mg/L (the text says ug/mL; the two are equal).
+- **Rate-constant parameterization.** The authors' model is written in Vc, kcp
+  and kpc (Methods); Table 3 also prints Cld and Vp, which follow from them.
+  The rate constants are encoded (`lk12`, `lk21`) and Cld and Vp are derived.
+  The Results text lists Vp as '0.15 L, 0.67 L and 0.96 L' for FBP 200-500,
+  FBP 1500 and FCM, swapping the last two relative to Table 3. Table 3
+  (FBP 1500 mg 0.96 L, FCM 0.67 L) is used, because it agrees with
+  Cld / kpc in each column.
+- **Table 2 AUC/Dose.** The 'AUC/Dose, h/L' row equals AUC divided by the
+  dose in mg/kg of body weight (for example 115 / (200 / 85) = 48), not by the
+  dose in mg. It is not used in the comparison.
+- **No variability.** A naive pooled analysis estimates one parameter set from
+  all patients' data and has no between-subject variability; the %CV values of
+  Table 3 are the precision of the estimates, not variability. The paper does
+  not report the residual-error model, so `propSd` is fixed to 0 and the
+  models give typical-value predictions only.
+- **Baseline iron.** The models describe drug-derived plasma iron above the
+  pre-dose endogenous level; they contain no baseline term. Endogenous plasma
+  iron at baseline was 0.21-0.32 ug/mL (Table 1 s-iron 21-32 ug/dL), well
+  under 1% of the post-infusion concentrations in the fitted window.
+- **Dose groups and models.** FBP 200 and 500 mg share one fitted parameter
+  set, as in the paper. The FBP 1500 mg set is not meant for 200-500 mg doses
+  or the reverse; no model covers doses between 500 and 1500 mg.
+- **Pharmacodynamics and urine.** Transferrin saturation, ferritin (Figure 2)
+  and urinary iron (Table 4) were described without a model and are not part
+  of the package.
+- **Erratum.** The 14 May 2019 correction updated Table 1; the open-access
+  version used here incorporates it. No correction to Tables 2 or 3 was found
+  (checked 2026-12-26).

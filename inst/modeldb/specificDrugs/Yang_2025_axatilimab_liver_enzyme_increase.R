@@ -79,7 +79,7 @@ Yang_2025_axatilimab_liver_enzyme_increase <- function() {
     # Endpoint: liver enzyme elevation (grouped adverse event terms, any grade).
 
     logit_ref <- -0.985 ; label("Logit of the event probability at zero axatilimab exposure (unitless)")  # Yang 2025 Table S7, Intercept -0.985 (95% CI -1.32 to -0.66), P < 0.001
-    e_auc_axatilimab_ss_logit <- 0.0021 ; label("Log-odds per 1 ug*day/mL increase in axatilimab AUCSS (unitless)")  # Yang 2025 Table S7, AUCSS estimate 0.0021 (95% CI 0.00137-0.00295), P < 0.001; Table 2 OR per 50 ug*day/mL 1.109 = exp(50 * 0.0021)
+    cov_auc_axatilimab_ss_logit <- 0.0021 ; label("Log-odds per 1 ug*day/mL increase in axatilimab AUCSS (unitless)")  # Yang 2025 Table S7, AUCSS estimate 0.0021 (95% CI 0.00137-0.00295), P < 0.001; Table 2 OR per 50 ug*day/mL 1.109 = exp(50 * 0.0021)
 
     # glm(family = binomial) has a Bernoulli likelihood with no residual
     # parameter and no random effects. This small additive residual exists
@@ -90,7 +90,7 @@ Yang_2025_axatilimab_liver_enzyme_increase <- function() {
 
   model({
     logit_liver_enzyme_increase <- logit_ref +
-      e_auc_axatilimab_ss_logit * AUC_AXATILIMAB_SS
+      cov_auc_axatilimab_ss_logit * AUC_AXATILIMAB_SS
 
     prob_liver_enzyme_increase <- expit(logit_liver_enzyme_increase)
 

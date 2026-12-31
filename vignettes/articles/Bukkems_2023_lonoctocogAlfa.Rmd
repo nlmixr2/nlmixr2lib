@@ -284,8 +284,8 @@ nca_sum <- as.data.frame(nca$result) |>
 
 ini_pk <- setNames(mod_pk$iniDf$est, mod_pk$iniDf$name)
 cmax_typ <- function(wt, assay) {
-  vc <- exp(ini_pk[["lvc"]]) * (wt / 68)^ini_pk[["e_wt_vc"]]
-  r <- ifelse(assay == "OSA", ini_pk[["e_assay_osa_cc"]], 1)
+  vc <- exp(ini_pk[["lvc"]]) * (wt / 68)^ini_pk[["cov_wt_vc"]]
+  r <- ifelse(assay == "OSA", ini_pk[["cov_assay_osa_cc"]], 1)
   50 * wt / vc * r + exp(ini_pk[["lrbase"]])
 }
 nca_sum <- nca_sum |>

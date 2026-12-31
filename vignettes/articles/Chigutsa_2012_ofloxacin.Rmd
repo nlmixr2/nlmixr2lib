@@ -308,7 +308,7 @@ knitr::kable(
   CrCl) and an "extraglomerular" route (dominated by active tubular
   secretion plus a minor biliary fraction; allometrically scaled to total
   body weight). The functional renal-function-driven-vs-not split maps to
-  the parameter-names.md canonical `cl_renal` / `cl_nonren` additive-CL
+  the data-raw/registers/parameters/ canonical `cl_renal` / `cl_nonren` additive-CL
   pair (cefepime renal-plus-non-renal precedent), even though the paper's
   "extraglomerular" route is, anatomically, predominantly renal-tubular.
   The label and notes document the actual anatomy.

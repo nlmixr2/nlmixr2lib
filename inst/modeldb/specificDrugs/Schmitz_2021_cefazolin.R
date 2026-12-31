@@ -59,10 +59,10 @@ Schmitz_2021_cefazolin <- function() {
     lvp <- log(3.84); label("Peripheral volume of distribution at 70 kg (L)") # Table 2: VP = 3.84 L (RSE 3.2%)
 
     # Allometric exponents -- Table 2 footnotes a-c; fixed (Discussion).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on total clearance (unitless)") # Table 2 footnote a: (WTKG/70)^0.75
-    e_wt_q <- fixed(0.75); label("Allometric exponent of body weight on distributional clearance (unitless)") # Table 2 footnote c: (WTKG/70)^0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on central volume (unitless)") # Table 2 footnote b: (WTKG/70)^1
-    e_wt_vp <- fixed(1); label("Allometric exponent of body weight on peripheral volume (unitless)") # Table 2 footnote b: (WTKG/70)^1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on total clearance (unitless)") # Table 2 footnote a: (WTKG/70)^0.75
+    cov_wt_q <- fixed(0.75); label("Allometric exponent of body weight on distributional clearance (unitless)") # Table 2 footnote c: (WTKG/70)^0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on central volume (unitless)") # Table 2 footnote b: (WTKG/70)^1
+    cov_wt_vp <- fixed(1); label("Allometric exponent of body weight on peripheral volume (unitless)") # Table 2 footnote b: (WTKG/70)^1
 
     # Between-subject variability -- Table 2 prints NONMEM OMEGA variances.
     etalcl + etalvc ~ c(0.0734, 0.0741, 0.132) # Table 2: IIV-CL 0.0734 (RSE 27.9%), IIV-CL-VC covariance 0.0741 (RSE 30.0%), IIV-VC 0.132 (RSE 21.0%)
@@ -80,10 +80,10 @@ Schmitz_2021_cefazolin <- function() {
     # random effect.
     cl_renal <- exp(lcl_renal)
     cl_nonrenal <- exp(lcl_nonrenal)
-    cl <- (cl_nonrenal + cl_renal) * (WT / 70)^e_wt_cl * exp(etalcl)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_q
-    vp <- exp(lvp) * (WT / 70)^e_wt_vp
+    cl <- (cl_nonrenal + cl_renal) * (WT / 70)^cov_wt_cl * exp(etalcl)
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_q
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vp
 
     kel <- cl / vc
     k12 <- q / vc

@@ -15,6 +15,7 @@ example_models:
 - Abboud_2009_epinephrine.R
 - Polito_2016_fludrocortisone.R
 - Heming_2011_acetazolamide.R
+- Heming_2014_acetazolamide.R
 notes: 'Reference: used with power scaling `(SAPS_II / ref)^exponent`. Reference value
   observed: 50 points (Abboud 2009 typical-subject reference for the septic-shock
   cohort, mean SAPS II = 64 +/- 23). Specific scope because the column is critical-care-population-bound

@@ -72,7 +72,7 @@ Aguiar_2021_ustekinumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (V/F heterozygote or F/F homozygote, combined)",
-      notes = "Aguiar 2021 Table 2: subcutaneous bioavailability F = 88.8% in V/V homozygotes vs 71.0% in V/F + F/F (combined). Modeled here on the logit scale: logit(F_pop) = log(0.71/0.29) for the reference group; e_fcgr3a_vv_fdepot adds log(0.888/0.112) - log(0.71/0.29) for V/V subjects. In the source TaqMan assay (rs396991, C_25815666_10), allele coding is A/C; the V allele is the higher-FcgammaRIIIa-affinity variant. Cohort distribution: 5/57 V/V (8.8%), 31/57 V/F (54.4%), 21/57 F/F (36.8%) (Table 1).",
+      notes = "Aguiar 2021 Table 2: subcutaneous bioavailability F = 88.8% in V/V homozygotes vs 71.0% in V/F + F/F (combined). Modeled here on the logit scale: logit(F_pop) = log(0.71/0.29) for the reference group; cov_fcgr3a_vv_fdepot adds log(0.888/0.112) - log(0.71/0.29) for V/V subjects. In the source TaqMan assay (rs396991, C_25815666_10), allele coding is A/C; the V allele is the higher-FcgammaRIIIa-affinity variant. Cohort distribution: 5/57 V/V (8.8%), 31/57 V/F (54.4%), 21/57 F/F (36.8%) (Table 1).",
       source_name = "FCGR3A-158 V/V"
     ),
     ENDO_ULCER = list(
@@ -125,14 +125,14 @@ Aguiar_2021_ustekinumab <- function() {
     # Subcutaneous bioavailability on logit scale. Reference = V/F or F/F
     # (combined non-V/V); FCGR3A_VV adds an additive shift on the logit.
     logitfdepot <- log(0.710 / (1 - 0.710)); label("Logit of SC bioavailability for FCGR3A V/F or F/F (unitless)") # Aguiar 2021 Table 2 final-model F (V/F, F/F) = 71.0%
-    e_fcgr3a_vv_fdepot <- log(0.888 / (1 - 0.888)) - log(0.710 / (1 - 0.710)); label("Additive logit shift on F for FCGR3A V/V vs reference (unitless)") # Aguiar 2021 Table 2 final-model F (V/V) = 88.8% vs F (V/F, F/F) = 71.0%
+    cov_fcgr3a_vv_fdepot <- log(0.888 / (1 - 0.888)) - log(0.710 / (1 - 0.710)); label("Additive logit shift on F for FCGR3A V/V vs reference (unitless)") # Aguiar 2021 Table 2 final-model F (V/V) = 88.8% vs F (V/F, F/F) = 71.0%
 
     # Covariate effects on CL and volumes (Aguiar 2021 Table 2 footnotes a-c).
-    e_ffm_cl       <-  0.598;  label("Power exponent of FFM on CL (unitless)")                          # Aguiar 2021 Table 2 footnote a; FFM/45
-    e_alb_cl       <- -0.0165; label("Linear-deviation coefficient of serum albumin on CL; relative (1/(g/L))") # Aguiar 2021 Table 2 footnote a; (1 - 0.0165 * (alb - 43))
-    e_bionaive_cl  <- -0.227;  label("Multiplicative effect of bio-naive on CL (unitless)")             # Aguiar 2021 Table 2 footnote a; (1 - 0.227 * bio-naive); bio-naive = 1 - PRIOR_BIO
-    e_ffm_vc       <-  0.590;  label("Power exponent of FFM on Vc (unitless)")                          # Aguiar 2021 Table 2 footnote b; FFM/45
-    e_ffm_vp       <-  0.586;  label("Power exponent of FFM on Vp (unitless)")                          # Aguiar 2021 Table 2 footnote c; FFM/45
+    cov_ffm_cl       <-  0.598;  label("Power exponent of FFM on CL (unitless)")                          # Aguiar 2021 Table 2 footnote a; FFM/45
+    cov_alb_cl       <- -0.0165; label("Linear-deviation coefficient of serum albumin on CL; relative (1/(g/L))") # Aguiar 2021 Table 2 footnote a; (1 - 0.0165 * (alb - 43))
+    cov_bionaive_cl  <- -0.227;  label("Multiplicative effect of bio-naive on CL (unitless)")             # Aguiar 2021 Table 2 footnote a; (1 - 0.227 * bio-naive); bio-naive = 1 - PRIOR_BIO
+    cov_ffm_vc       <-  0.590;  label("Power exponent of FFM on Vc (unitless)")                          # Aguiar 2021 Table 2 footnote b; FFM/45
+    cov_ffm_vp       <-  0.586;  label("Power exponent of FFM on Vp (unitless)")                          # Aguiar 2021 Table 2 footnote c; FFM/45
 
     # ----- Target PK structure -----
     # Two-compartment disposition for the unbound IL-12/IL-23 p40 target, with
@@ -145,7 +145,7 @@ Aguiar_2021_ustekinumab <- function() {
     lq_t   <- log(0.493);    label("Target intercompartmental clearance (L/day)")              # Aguiar 2021 Table 2 final-model Qtarget
     lvp_t  <- log(11.0);     label("Peripheral volume of distribution for target (L)")       # Aguiar 2021 Table 2 final-model Vp-target
 
-    e_crp_ksyn <- 0.0846; label("Linear-deviation coefficient of baseline CRP on Ksyn; relative (1/(mg/L))") # Aguiar 2021 Table 2 footnote d; (1 + 0.0846 * (CRP - 3))
+    cov_crp_ksyn <- 0.0846; label("Linear-deviation coefficient of baseline CRP on Ksyn; relative (1/(mg/L))") # Aguiar 2021 Table 2 footnote d; (1 + 0.0846 * (CRP - 3))
 
     # ----- Binding (quasi-equilibrium TMDD) -----
     lkint <- log(2.83e-6); label("Internalization rate constant of drug-target complex (1/day)") # Aguiar 2021 Table 2 final-model Kint
@@ -155,7 +155,7 @@ Aguiar_2021_ustekinumab <- function() {
     # FC0 reference = patients without baseline ulcers (102 mg/kg).
     lkout       <- log(0.0581);     label("First-order FC degradation rate (1/day)")             # Aguiar 2021 Table 3 final-model Kout
     lfc0        <- log(102);        label("Baseline fecal calprotectin in patients without baseline ulcers (mg/kg)") # Aguiar 2021 Table 3 final-model FC0 without ulcers
-    e_endo_ulcer_fc0 <- log(213 / 102); label("Multiplicative log effect of baseline endoscopic ulcers on FC0 (unitless)") # Aguiar 2021 Table 3 final-model FC0 with ulcers (213 mg/kg) vs without (102 mg/kg)
+    cov_endo_ulcer_fc0 <- log(213 / 102); label("Multiplicative log effect of baseline endoscopic ulcers on FC0 (unitless)") # Aguiar 2021 Table 3 final-model FC0 with ulcers (213 mg/kg) vs without (102 mg/kg)
     lemax_pd    <- log(2.19);       label("Maximum stimulation factor of unbound target on FC production (unitless)") # Aguiar 2021 Table 3 final-model Emax = 219%
     lc50_pd     <- log(2.46);       label("Unbound-target concentration at half-maximum FC stimulation (nmol/L)") # Aguiar 2021 Table 3 final-model C50
 
@@ -196,16 +196,16 @@ Aguiar_2021_ustekinumab <- function() {
     # (previously exposed to a biologic).
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) *
-      (FFM / 45)^e_ffm_cl *
-      (1 + e_alb_cl * (ALB - 43)) *
-      (1 + e_bionaive_cl * bio_naive)
-    vc <- exp(lvc + etalvc) * (FFM / 45)^e_ffm_vc
-    vp <- exp(lvp + etalvp) * (FFM / 45)^e_ffm_vp
+      (FFM / 45)^cov_ffm_cl *
+      (1 + cov_alb_cl * (ALB - 43)) *
+      (1 + cov_bionaive_cl * bio_naive)
+    vc <- exp(lvc + etalvc) * (FFM / 45)^cov_ffm_vc
+    vp <- exp(lvp + etalvp) * (FFM / 45)^cov_ffm_vp
     q  <- exp(lq)
 
     # Subcutaneous bioavailability on the logit scale; FCGR3A_VV adds a fixed
     # shift relative to the V/F + F/F reference group.
-    logit_f <- logitfdepot + etalogitfdepot + e_fcgr3a_vv_fdepot * FCGR3A_VV
+    logit_f <- logitfdepot + etalogitfdepot + cov_fcgr3a_vv_fdepot * FCGR3A_VV
     fdepot  <- expit(logit_f)
 
     # ----- Individual target turnover and binding -----
@@ -213,7 +213,7 @@ Aguiar_2021_ustekinumab <- function() {
     # log-normal eta. Initial total target concentration in central = Ksyn/Kdeg
     # (steady-state in the absence of drug). Peripheral target equilibrates at
     # the same baseline value (no drug -> only free target -> Tf = total).
-    ksyn <- exp(lksyn + etalksyn) * (1 + e_crp_ksyn * (CRP - 3))
+    ksyn <- exp(lksyn + etalksyn) * (1 + cov_crp_ksyn * (CRP - 3))
     kdeg <- exp(lkdeg)
     vc_t <- exp(lvc_t)
     vp_t <- exp(lvp_t)
@@ -225,7 +225,7 @@ Aguiar_2021_ustekinumab <- function() {
 
     # ----- PD parameters -----
     kout    <- exp(lkout)
-    fc0     <- exp(lfc0 + e_endo_ulcer_fc0 * ENDO_ULCER + etalfc0)
+    fc0     <- exp(lfc0 + cov_endo_ulcer_fc0 * ENDO_ULCER + etalfc0)
     emax_pd <- exp(lemax_pd)
     c50_pd  <- exp(lc50_pd)
 

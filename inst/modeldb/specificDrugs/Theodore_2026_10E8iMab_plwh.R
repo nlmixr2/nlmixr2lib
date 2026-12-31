@@ -51,8 +51,8 @@ Theodore_2026_10E8iMab_plwh <- function() {
     lvp <- log(1.59); label("Peripheral volume Vp (L)") # Table 3 Vp = 1.59 (RSE 20.23%)
     lvmax <- log(10.06); label("Maximal Michaelis-Menten elimination velocity Vm (ug/mL/day)") # Table 3 Vm,inf row, PLWH (covariate adjusted) = 10.06 (RSE 15.21%); stationary model, so Vm is constant
     lkm <- fixed(log(0.2)); label("Michaelis-Menten constant Km, set to the LLoQ (ug/mL)") # Table 3 Km = 0.2 fixed (footnote: fixed at the LLoQ)
-    e_wt_vc <- 0.97; label("Power exponent of body weight on Vc, (WT/70)^e (unitless)") # Table 3 beta_V,log(Wt) = 0.97 (RSE 28.66%)
-    e_cd4_pct_cl <- -0.59; label("Power exponent of baseline CD4 percentage on Cl, (CD4_PCT/38.5)^e (unitless)") # Table 3 beta_Cl,log(CD4pct) = -0.59 (RSE 37.77%)
+    cov_wt_vc <- 0.97; label("Power exponent of body weight on Vc, (WT/70)^e (unitless)") # Table 3 beta_V,log(Wt) = 0.97 (RSE 28.66%)
+    cov_cd4_pct_cl <- -0.59; label("Power exponent of baseline CD4 percentage on Cl, (CD4_PCT/38.5)^e (unitless)") # Table 3 beta_Cl,log(CD4pct) = -0.59 (RSE 37.77%)
 
     lec50 <- log(0.38); label("Concentration producing half-maximal CD4 receptor occupancy EC50 (ug/mL)") # Table 3 EC50 = 0.38 (RSE 11.70%)
     lhill <- log(1.90); label("Hill coefficient h of CD4 receptor occupancy (unitless)") # Table 3 h = 1.90 (RSE 8.67%)
@@ -66,8 +66,8 @@ Theodore_2026_10E8iMab_plwh <- function() {
   model({
     # Supplementary Table 4: covariates log-transformed and centred on their median,
     # i.e. a power model around 70 kg and 38.5% CD4 (Supplementary Fig. 5).
-    cl <- exp(lcl + etalcl) * (CD4_PCT / 38.5)^e_cd4_pct_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (CD4_PCT / 38.5)^cov_cd4_pct_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
     q <- exp(lq)
     vp <- exp(lvp)
     vmax <- exp(lvmax)

@@ -16,7 +16,7 @@ Crass_2025_pegcetacoplan_intravitreal <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect on CL/F referenced to 80 years: (AGE / 80)^e_age_cl, written in the paper as theta6 * (log(Age) - log(80 years)) inside the log-scale covariate sum COVCL (Table 2 footnote equations). Analysis-population mean (SD) 79.6 (7.69) years (Table 1).",
+      notes = "Power effect on CL/F referenced to 80 years: (AGE / 80)^cov_age_cl, written in the paper as theta6 * (log(Age) - log(80 years)) inside the log-scale covariate sum COVCL (Table 2 footnote equations). Analysis-population mean (SD) 79.6 (7.69) years (Table 1).",
       source_name = "Age"
     ),
     SEXF = list(
@@ -32,7 +32,7 @@ Crass_2025_pegcetacoplan_intravitreal <- function() {
       units = "g/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect on CL/F referenced to 1.2 g/L: (C3_BL / 1.2)^e_c3_bl_cl, written in the paper as theta7 * (log(Baseline C3) - log(1.2 g/L)) (Table 2 footnote equations). Analysis-population mean (SD) 1.20 (0.241) g/L (Table 1). Time-fixed per subject.",
+      notes = "Power effect on CL/F referenced to 1.2 g/L: (C3_BL / 1.2)^cov_c3_bl_cl, written in the paper as theta7 * (log(Baseline C3) - log(1.2 g/L)) (Table 2 footnote equations). Analysis-population mean (SD) 1.20 (0.241) g/L (Table 1). Time-fixed per subject.",
       source_name = "Baseline C3"
     )
   )
@@ -120,9 +120,9 @@ Crass_2025_pegcetacoplan_intravitreal <- function() {
     # Covariate effects on CL/F (Table 2, theta6-theta8; all three log-scale
     # estimates carry a minus sign in the PDF glyph stream, confirmed by the
     # direction of every Figure 2 forest-plot ratio).
-    e_age_cl <- -0.559; label("Power exponent of age on CL/F, reference 80 years (unitless)") # Table 2 'Age on CL/F (theta6)' = -0.559
-    e_c3_bl_cl <- -0.350; label("Power exponent of baseline serum C3 on CL/F, reference 1.2 g/L (unitless)") # Table 2 'C3 on CL/F (theta7)' = -0.350
-    e_sexf_cl <- -0.286; label("Log-scale effect of female sex on CL/F (unitless)") # Table 2 'Female sex on CL/F (theta8)' = -0.286; transformed 0.751
+    cov_age_cl <- -0.559; label("Power exponent of age on CL/F, reference 80 years (unitless)") # Table 2 'Age on CL/F (theta6)' = -0.559
+    cov_c3_bl_cl <- -0.350; label("Power exponent of baseline serum C3 on CL/F, reference 1.2 g/L (unitless)") # Table 2 'C3 on CL/F (theta7)' = -0.350
+    cov_sexf_cl <- -0.286; label("Log-scale effect of female sex on CL/F (unitless)") # Table 2 'Female sex on CL/F (theta8)' = -0.286; transformed 0.751
 
     # Manly (Box-Cox) shape of the CL/F random effect (Table 2 'Lambda' and
     # footnote equation TETACL = (exp(eta_CL/F * lambda) - 1) / lambda).
@@ -140,7 +140,7 @@ Crass_2025_pegcetacoplan_intravitreal <- function() {
 
   model({
     # Log-scale covariate sum on CL/F (Table 2 footnote, COVCL)
-    covcl <- e_age_cl * log(AGE / 80) + e_c3_bl_cl * log(C3_BL / 1.2) + e_sexf_cl * SEXF
+    covcl <- cov_age_cl * log(AGE / 80) + cov_c3_bl_cl * log(C3_BL / 1.2) + cov_sexf_cl * SEXF
 
     # Manly-transformed CL/F random effect (Table 2 footnote, TETACL)
     etatrcl <- (exp(etalcl * boxcox_lcl) - 1) / boxcox_lcl

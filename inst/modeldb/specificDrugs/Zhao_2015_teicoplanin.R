@@ -26,7 +26,7 @@ Zhao_2015_teicoplanin <- function() {
       units = "mL/min/1.73 m^2",
       type = "continuous",
       reference_category = NULL,
-      notes = "Zhao 2015 Table 1: mean 191.2 (SD 76.2), median 178.9, range 48.6-464.1 (units reported as mL/min in Table 1 but produced by the Schwartz formula, which yields eGFR in mL/min/1.73 m^2 by construction; Zhao 2015 Methods 'creatinine clearance (Schwartz formula)'). Reference value 179 mL/min/1.73 m^2 (population median; the Results text uses '179 mL/min' and Table 2 footnote writes 'RF = (CLcr/179)^theta5'). Stored under canonical CRCL per inst/references/covariate-columns.md, which accepts the Schwartz-formula eGFR with its native BSA-normalized units.",
+      notes = "Zhao 2015 Table 1: mean 191.2 (SD 76.2), median 178.9, range 48.6-464.1 (units reported as mL/min in Table 1 but produced by the Schwartz formula, which yields eGFR in mL/min/1.73 m^2 by construction; Zhao 2015 Methods 'creatinine clearance (Schwartz formula)'). Reference value 179 mL/min/1.73 m^2 (population median; the Results text uses '179 mL/min' and Table 2 footnote writes 'RF = (CLcr/179)^theta5'). Stored under canonical CRCL per data-raw/registers/covariates/, which accepts the Schwartz-formula eGFR with its native BSA-normalized units.",
       source_name = "CLCR"
     )
   )
@@ -66,11 +66,11 @@ Zhao_2015_teicoplanin <- function() {
     # The two volume exponents (1) and the two clearance exponents (0.75) are
     # fixed a priori (Results: "allometric coefficients of 0.75 for CL and Q,
     # 1 for V1 and V2"). The CRCL exponent is estimated.
-    e_wt_vc   <- fixed(1);     label("Power exponent on (WT/27.1) for Vc (unitless)")                       # Zhao 2015 Results: V1 allometric coefficient fixed at 1
-    e_wt_vp   <- fixed(1);     label("Power exponent on (WT/27.1) for Vp (unitless)")                       # Zhao 2015 Results: V2 allometric coefficient fixed at 1
-    e_wt_q    <- fixed(0.75);  label("Power exponent on (WT/27.1) for Q (unitless)")                        # Zhao 2015 Results: Q  allometric coefficient fixed at 0.75
-    e_wt_cl   <- fixed(0.75);  label("Power exponent on (WT/27.1) for CL (unitless)")                       # Zhao 2015 Results: CL allometric coefficient fixed at 0.75
-    e_crcl_cl <- 0.606;        label("Power exponent on (CRCL/179) for CL (unitless)")                              # Zhao 2015 Table 2: theta5 = 0.606 (RSE 25.7%)
+    cov_wt_vc   <- fixed(1);     label("Power exponent on (WT/27.1) for Vc (unitless)")                       # Zhao 2015 Results: V1 allometric coefficient fixed at 1
+    cov_wt_vp   <- fixed(1);     label("Power exponent on (WT/27.1) for Vp (unitless)")                       # Zhao 2015 Results: V2 allometric coefficient fixed at 1
+    cov_wt_q    <- fixed(0.75);  label("Power exponent on (WT/27.1) for Q (unitless)")                        # Zhao 2015 Results: Q  allometric coefficient fixed at 0.75
+    cov_wt_cl   <- fixed(0.75);  label("Power exponent on (WT/27.1) for CL (unitless)")                       # Zhao 2015 Results: CL allometric coefficient fixed at 0.75
+    cov_crcl_cl <- 0.606;        label("Power exponent on (CRCL/179) for CL (unitless)")                              # Zhao 2015 Table 2: theta5 = 0.606 (RSE 25.7%)
 
     # Inter-individual variability (Zhao 2015 Table 2 "Inter-individual
     # variability (%)" rows, exponential model theta_i = theta_TV * exp(eta_i));
@@ -88,10 +88,10 @@ Zhao_2015_teicoplanin <- function() {
     # Individual PK parameters. Volumes scale linearly with body weight;
     # clearances scale by (WT/27.1)^0.75; CL is additionally scaled by the
     # renal-function factor (CRCL/179)^0.606.
-    vc <- exp(lvc + etalvc) * (WT / 27.1)^e_wt_vc
-    vp <- exp(lvp)          * (WT / 27.1)^e_wt_vp
-    q  <- exp(lq  + etalq)  * (WT / 27.1)^e_wt_q
-    cl <- exp(lcl + etalcl) * (WT / 27.1)^e_wt_cl * (CRCL / 179)^e_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 27.1)^cov_wt_vc
+    vp <- exp(lvp)          * (WT / 27.1)^cov_wt_vp
+    q  <- exp(lq  + etalq)  * (WT / 27.1)^cov_wt_q
+    cl <- exp(lcl + etalcl) * (WT / 27.1)^cov_wt_cl * (CRCL / 179)^cov_crcl_cl
 
     kel <- cl / vc
     k12 <- q  / vc

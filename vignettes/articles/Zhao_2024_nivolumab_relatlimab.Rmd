@@ -254,10 +254,10 @@ chk_figs2 <- forest_check(mod_nivo, figs2)
 # continuous AGE power term, so they are read from the coefficients directly.
 th <- rxode2::rxode(readModelDb("Zhao_2024_nivolumab"))$theta
 band <- c(
-  "Pediatric <12 y (CL)" = exp(th[["e_child_cl"]]),
-  "Adolescent (CL)"      = exp(th[["e_ado_cl"]]),
-  "Pediatric <12 y (VC)" = exp(th[["e_child_vc"]]),
-  "Adolescent (VC)"      = exp(th[["e_ado_vc"]])
+  "Pediatric <12 y (CL)" = exp(th[["cov_child_cl"]]),
+  "Adolescent (CL)"      = exp(th[["cov_ado_cl"]]),
+  "Pediatric <12 y (VC)" = exp(th[["cov_child_vc"]]),
+  "Adolescent (VC)"      = exp(th[["cov_ado_vc"]])
 )
 i_band <- match(names(band), chk_figs2$effect)
 chk_figs2$model[i_band] <- 100 * band

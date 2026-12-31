@@ -84,9 +84,9 @@ by 3.12 kg. The human file scales the Table S3 values by Eq. (8).
 | Vmax_0 (ug/day) | `lvmax` | 1280 | 1760 | 1760 x 70/3.12 |
 | lambda1 (1/day) | `lvmax_exp_kdes` | 0.144 | 0.167 | 0.167 (NHP value) |
 | KM (ug/mL) | `lkm` | 19.6 | 31.1 | 31.1 (not scaled) |
-| theta CD4 on CL1 | `e_cd4_abs_cl_exp_inf` | - | 0.000314 | - |
-| theta CD4 on lambda1 | `e_cd4_abs_vmax_exp_kdes` | - | 0.000371 | - |
-| theta BW on lambda2 | `e_wt_cl_exp_kdes` | - | -0.562 | - |
+| theta CD4 on CL1 | `cov_cd4_abs_cl_exp_inf` | - | 0.000314 | - |
+| theta CD4 on lambda1 | `cov_cd4_abs_vmax_exp_kdes` | - | 0.000371 | - |
+| theta BW on lambda2 | `cov_wt_cl_exp_kdes` | - | -0.562 | - |
 | IIV (%CV): CL2_0, Vmax_0, CL1, CLd, V1, V2 | `eta...` | 82, 41, 25, 69, 41, 31 (diagonal) | Table S2 full block | none |
 | Residual error | `propSd` | proportional, not reported | proportional, not reported | none |
 

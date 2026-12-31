@@ -1,0 +1,334 @@
+---
+title: "BNF nanoparticle immune-cell-mediated tumor retention (Sousa-Junior 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{BNF nanoparticle immune-cell-mediated tumor retention (Sousa-Junior 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("SousaJunior_2022_bnfNanoparticle_mouse"))$reference`
+* Description: `r rxode2::rxode(readModelDb("SousaJunior_2022_bnfNanoparticle_mouse"))$description`
+* Article: <https://doi.org/10.3390/ijms232415664> (Int J Mol Sci 2022;23(24):15664, PMCID PMC9779081)
+
+Sousa-Junior et al. propose a six-compartment pharmacokinetic/biodistribution
+model for systemically injected bionized nanoferrite (BNF) iron-oxide
+nanoparticles. The central idea is that tumor-associated and tissue-resident
+macrophages, not the nanoparticle targeting moiety, dominate retention in the
+tumor microenvironment. Each of the three major compartments (blood, peripheral
+tissue, tumor) is split into a noninternalized extracellular pool (`*_free`, the
+paper's `xi`) and a macrophage-internalized pool (`*_mac`, the paper's `mi`).
+First-order exchange constants `Kij` move nanoparticles between pools, and three
+dimensionless multiplication factors (`kb`, `kp`, `kt`, here
+`kmult_blood` / `kmult_peripheral` / `kmult_tumor`) scale the in-vitro-measured
+macrophage uptake up to the in-vivo level.
+
+This is a deterministic mechanistic (QSP-style) framework rather than a
+mixed-effects fit: it carries no between-subject variability and no residual
+error. Amounts are expressed as percent injected dose (%ID), with a 100 %ID
+bolus into the blood noninternalized pool at time zero.
+
+# Population
+
+The model's blood pharmacokinetics and biodistribution were calibrated against
+published in-vivo mouse data for BNF nanoparticles (Natarajan et al. 2008,
+reference [20] of the paper): blood concentration-time profiles and ex-vivo
+organ/tumor biodistribution at 48 h. Tumor biodistribution, originally reported
+in %ID per gram, was converted to %ID using a mean tumor volume of 225 mm^3 and
+an assumed tumor density of 1 g/cm^3 (Results 2.2). The macrophage exchange rate
+constants come from in-vitro internalization experiments with the murine
+macrophage line RAW264.7, polarized to M0 (blood), M1 (peripheral and tumor)
+states (Tables 2-4). The analysis window is the first 48 h post-injection, over
+which nanoparticle biodegradation is neglected.
+
+```{r population}
+readModelDb("SousaJunior_2022_bnfNanoparticle_mouse")()$population
+```
+
+# Source trace
+
+Every `ini()` value is traced to its source location in an in-file comment next
+to the parameter in
+`inst/modeldb/pharmacokinetics/SousaJunior_2022_bnfNanoparticle_mouse.R`. The
+default parameterization is 100-nm BNF-Plain with the active
+immune-cell-dominated multiplication factors (`k = 40`).
+
+| Parameter | Value | Source location |
+|-----------|-------|-----------------|
+| `lkel` (Kel) | 0.471 /h | Table 1, 100-nm row |
+| `k_blood_peripheral` (Kbp) | 17.613 /h | Table 1, 100-nm row |
+| `k_peripheral_blood` (Kpb) | 2.241 /h | Table 1, 100-nm row |
+| `k_blood_tumor` (Kbt) | 0.0088 /h | Section 4.5.2 (0.05% of Kbp) |
+| `k_tumor_blood` (Ktb) | 0.0011 /h | Section 4.5.2 (0.05% of Kpb) |
+| `k_blood_uptake` (Kbm) | 0.00092 /h | Table 2, BNF-Plain, M0 Kin |
+| `k_blood_release` (Kmb) | 0.11562 /h | Table 2, BNF-Plain, M0 Kout |
+| `k_peripheral_uptake` (Kpm) | 0.00101 /h | Table 2, BNF-Plain, M1 Kin |
+| `k_peripheral_release` (Kmp) | 0.0 /h | Table 2, BNF-Plain, M1 Kout |
+| `k_tumor_uptake` (Ktm) | 0.00101 /h | Table 2, BNF-Plain, M1 Kin |
+| `k_tumor_release` (Kmt) | 0.0 /h | Table 2, BNF-Plain, M1 Kout |
+| `kmult_blood/peripheral/tumor` | 40 | Section 2.4 |
+| d/dt(`*_free`) | Eqs 7-9 | Methods 4.5.3 |
+| d/dt(`*_mac`) | Eqs 10-12 | Methods 4.5.3 |
+
+The multiplication factor scales the whole macrophage balance equation,
+`d(mi)/dt = ki * (Kim * xi - Kmi * mi)` (Eqs 10-12). Each ODE term has units of
+(1/h) x (%ID) = %ID/h, matching the left-hand side `d/dt(state)` = %ID/h, and
+the factors `ki` are dimensionless, so dimensional consistency holds for every
+line.
+
+# Parameter table (paper vs. packaged model)
+
+```{r param-table}
+mod <- readModelDb("SousaJunior_2022_bnfNanoparticle_mouse")
+ini_tab <- as.data.frame(rxode2::rxode(mod)$iniDf)[, c("name", "est")]
+ini_tab$est[ini_tab$name == "lkel"] <- exp(ini_tab$est[ini_tab$name == "lkel"])
+ini_tab$name[ini_tab$name == "lkel"] <- "kel"
+ini_tab |>
+  dplyr::rename("Parameter" = name, "Value (back-transformed)" = est) |>
+  knitr::kable(digits = 5, caption = "Packaged ini() values (kel shown back-transformed to 1/h).")
+```
+
+# Mass-balance check (Equation 13)
+
+The authors state an explicit conservation law (Eq 13): the time derivatives of
+all six states sum to `-Kel * xb`, i.e. the only loss from the system is blood
+elimination. We verify this by augmenting the packaged model with an explicit
+elimination sink and confirming that the seven amounts sum to the injected
+100 %ID at all times, to solver precision.
+
+```{r mass-balance}
+mod_mb <- mod |>
+  rxode2::model(d/dt(eliminated) <- exp(lkel) * blood_free, append = TRUE)
+
+ev <- rxode2::et(amt = 100, cmt = "blood_free", time = 0) |>
+  rxode2::et(seq(0, 48, by = 0.25))
+
+s_mb <- as.data.frame(rxode2::rxSolve(mod_mb, ev))
+states <- c(
+  "blood_free", "peripheral_free", "tumor_free",
+  "blood_mac", "peripheral_mac", "tumor_mac", "eliminated"
+)
+total <- rowSums(s_mb[, states])
+stopifnot(!anyNA(total))
+# Deterministic conservation law: exact to solver tolerance (not a random cohort,
+# so a tight bound is correct here).
+stopifnot(max(abs(total - 100)) < 1e-6)
+cat(sprintf("max |sum of 7 amounts - 100 %%ID| = %.2e\n", max(abs(total - 100))))
+```
+
+# Calibration targets (Section 4.5.2)
+
+The tumor-exchange constants `Kbt` and `Ktb` were chosen so that, for 100-nm
+nanoparticles with the active macrophage model (`k = 40`), the model retains
+"about 1 and 40 %ID" in the tumor and peripheral tissues respectively at 48 h
+(Section 4.5.2). We confirm the packaged default reproduces both targets.
+
+```{r calibration-targets}
+sim_plain <- as.data.frame(rxode2::rxSolve(mod, ev))
+r48 <- sim_plain[nrow(sim_plain), ]
+cat(sprintf("48 h: peripheral_total = %.2f %%ID, tumor_total = %.3f %%ID\n",
+            r48$peripheral_total, r48$tumor_total))
+stopifnot(
+  abs(r48$peripheral_total - 40) < 2,   # paper target: about 40 %ID
+  abs(r48$tumor_total - 1) < 0.3        # paper target: about 1 %ID
+)
+```
+
+# Figure 1a: blood pharmacokinetics
+
+Figure 1a shows the two-compartment fit to the in-vivo blood PK of BNF
+nanoparticles. The analytical blood solution (Eq 3) for the 100-nm particle uses
+the Table 1 rate constants directly. We reproduce it in closed form and overlay
+the full six-compartment model's blood amount for the passive (`k = 0`) and
+active (`k = 40`) cases; the active model clears blood faster because macrophages
+sequester nanoparticles.
+
+```{r figure-1a}
+# Closed-form 2-compartment blood solution, Eq 3 (Table 1, 100 nm).
+X0 <- 100
+lambda_b <- 20.273
+lambda_p <- 0.052
+Kpb <- 2.241
+tt <- seq(0, 48, by = 0.25)
+xb_analytic <- X0 / (lambda_b - lambda_p) *
+  ((lambda_b - Kpb) * exp(-lambda_b * tt) - (lambda_p - Kpb) * exp(-lambda_p * tt))
+# Self-consistency of the closed form: a declining, non-negative biexponential
+# anchored at the injected dose.
+stopifnot(
+  abs(xb_analytic[1] - X0) < 1e-6,
+  all(xb_analytic >= -1e-6),
+  all(diff(xb_analytic) <= 1e-6)
+)
+
+sim_passive <- as.data.frame(rxode2::rxSolve(
+  mod |> rxode2::ini(kmult_blood = 0, kmult_peripheral = 0, kmult_tumor = 0), ev
+))
+
+blood_df <- dplyr::bind_rows(
+  tibble::tibble(time = tt, blood = xb_analytic, series = "2-cmt analytical (Fig 1a fit)"),
+  tibble::tibble(time = sim_plain$time, blood = sim_plain$blood_total, series = "6-cmt, active (k = 40)"),
+  tibble::tibble(time = sim_passive$time, blood = sim_passive$blood_total, series = "6-cmt, passive (k = 0)")
+)
+
+ggplot(blood_df, aes(time, blood, colour = series)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Blood nanoparticle (%ID)", colour = NULL,
+    title = "Blood pharmacokinetics (100-nm BNF)",
+    caption = "Analytical curve replicates the 100-nm fit of Figure 1a of Sousa-Junior 2022."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+# Figure 3: tumor and peripheral retention by nanoparticle coating
+
+Figure 3 compares passive retention (the noninternalized `xi` pools, dashed),
+active macrophage retention (the internalized `mi` pools, solid) and their sum,
+for the three BNF configurations with `k = 40`. The macrophage exchange
+constants differ by coating (Tables 2-4): BNF-Plain uses Table 2, BNF-Her
+Table 3, BNF-IgG Table 4.
+
+```{r figure-3}
+# Per-coating macrophage rate constants: columns are
+# (uptake_blood, release_blood, uptake_periph, release_periph, uptake_tumor, release_tumor)
+# from Table 2 (Plain), Table 3 (Her) and Table 4 (IgG). Blood uses M0, peripheral
+# and tumor use M1 (Section 2.3).
+coat_params <- list(
+  "BNF-Plain" = c(ub = 0.00092, rb = 0.11562, up = 0.00101, rp = 0, ut = 0.00101, rt = 0),
+  "BNF-Her"   = c(ub = 0.00114, rb = 0.06036, up = 0.00238, rp = 0, ut = 0.00238, rt = 0),
+  "BNF-IgG"   = c(ub = 0.00086, rb = 0.13006, up = 0.00132, rp = 0.00791, ut = 0.00132, rt = 0.00791)
+)
+
+solve_coat <- function(p) {
+  m <- mod |> rxode2::ini(
+    k_blood_uptake = p[["ub"]], k_blood_release = p[["rb"]],
+    k_peripheral_uptake = p[["up"]], k_peripheral_release = p[["rp"]],
+    k_tumor_uptake = p[["ut"]], k_tumor_release = p[["rt"]]
+  )
+  as.data.frame(rxode2::rxSolve(m, ev))
+}
+
+fig3 <- dplyr::bind_rows(lapply(names(coat_params), function(nm) {
+  s <- solve_coat(coat_params[[nm]])
+  dplyr::bind_rows(
+    tibble::tibble(time = s$time, amount = s$tumor_free, region = "Tumor", component = "Passive (xi)"),
+    tibble::tibble(time = s$time, amount = s$tumor_mac, region = "Tumor", component = "Active (mi)"),
+    tibble::tibble(time = s$time, amount = s$tumor_total, region = "Tumor", component = "Total"),
+    tibble::tibble(time = s$time, amount = s$peripheral_free, region = "Peripheral", component = "Passive (xi)"),
+    tibble::tibble(time = s$time, amount = s$peripheral_mac, region = "Peripheral", component = "Active (mi)"),
+    tibble::tibble(time = s$time, amount = s$peripheral_total, region = "Peripheral", component = "Total")
+  ) |>
+    dplyr::mutate(coating = nm)
+}))
+
+ggplot(fig3, aes(time, amount, colour = component, linetype = component)) +
+  geom_line(linewidth = 0.7) +
+  facet_grid(region ~ coating, scales = "free_y") +
+  scale_linetype_manual(values = c("Passive (xi)" = "dashed", "Active (mi)" = "solid", "Total" = "dotted")) +
+  labs(
+    x = "Time (h)", y = "Nanoparticle (%ID)", colour = NULL, linetype = NULL,
+    title = "Tumor and peripheral retention (k = 40)",
+    caption = "Replicates Figure 3 of Sousa-Junior 2022."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+The qualitative conclusions of Figure 3 are reproduced: for BNF-Plain and
+BNF-Her the macrophage-internalized (active) pool comes to dominate tumor and
+peripheral retention, whereas for BNF-IgG (which has the highest macrophage
+expulsion rate `Kout`) the passive pool dominates.
+
+```{r figure-3-checks}
+end_state <- function(p) {
+  s <- solve_coat(p)
+  s[nrow(s), ]
+}
+plain48 <- end_state(coat_params[["BNF-Plain"]])
+her48 <- end_state(coat_params[["BNF-Her"]])
+igg48 <- end_state(coat_params[["BNF-IgG"]])
+# Plain and Her: active (macrophage) retention dominates the tumor at 48 h.
+stopifnot(
+  plain48$tumor_mac > plain48$tumor_free,
+  her48$tumor_mac > her48$tumor_free,
+  # IgG: passive retention dominates the tumor at 48 h.
+  igg48$tumor_free > igg48$tumor_mac
+)
+```
+
+# Effect of the multiplication factor (Section 2.4 / Figure 4)
+
+Setting `k = 1` (using the in-vitro macrophage rates unscaled) makes the immune
+compartment negligible, which the authors found contradicts the in-vivo
+biodistribution; `k = 40` restores the dominant macrophage role, and `k = 0` is
+the purely passive model. The sweep below shows peripheral retention rising
+steeply with `k` for BNF-Plain.
+
+```{r figure-4}
+ksweep <- dplyr::bind_rows(lapply(c(0, 1, 40), function(kk) {
+  m <- mod |> rxode2::ini(kmult_blood = kk, kmult_peripheral = kk, kmult_tumor = kk)
+  s <- as.data.frame(rxode2::rxSolve(m, ev))
+  tibble::tibble(time = s$time, peripheral = s$peripheral_total,
+                 tumor = s$tumor_total, k = factor(kk))
+}))
+
+ksweep |>
+  tidyr::pivot_longer(c(peripheral, tumor), names_to = "region", values_to = "amount") |>
+  ggplot(aes(time, amount, colour = k)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~region, scales = "free_y") +
+  labs(
+    x = "Time (h)", y = "Nanoparticle (%ID)", colour = "k factor",
+    title = "BNF-Plain retention vs. the macrophage multiplication factor",
+    caption = "Illustrates Section 2.4 / Figure 4 of Sousa-Junior 2022."
+  ) +
+  theme(legend.position = "bottom")
+
+# Peripheral retention at 48 h increases monotonically with k (deterministic).
+p_by_k <- ksweep |>
+  dplyr::filter(time == max(time)) |>
+  dplyr::arrange(k) |>
+  dplyr::pull(peripheral)
+stopifnot(all(diff(p_by_k) > 0))
+```
+
+# Assumptions and deviations
+
+- **Macrophage balance equations (Eqs 10-12).** The multiplication factor scales
+  the entire macrophage mass-balance, `d(mi)/dt = ki * (Kim * xi - Kmi * mi)`, as
+  written in the article's MathML and as required by the conservation law Eq 13.
+  (A plain-text rendering that scales only the uptake term breaks mass balance;
+  the maintainers used the article's own equations, which the mass-balance check
+  above confirms.)
+- **Tumor-exchange constants (`Kbt`, `Ktb`).** Section 2.2 lists the two values
+  as "0.0011 and 0.0088 /h" in the opposite order to the names `Kbt` and `Ktb`,
+  while Section 4.5.2 defines them unambiguously as 0.05% of `Kbp` and `Kpb`
+  respectively (giving `Kbt` = 0.0088, `Ktb` = 0.0011). The maintainers used the
+  Section 4.5.2 defining relation; it reproduces the Section 4.5.2 calibration
+  targets of about 1 %ID (tumor) and 40 %ID (peripheral) at 48 h, confirming the
+  assignment.
+- **Default configuration.** The packaged model ships the 100-nm BNF-Plain
+  parameterization (Table 1, Table 2) with the active multiplication factors
+  `k = 40` (Section 2.4), which is the paper's headline immune-cell-dominated
+  case. BNF-Her and BNF-IgG are reproduced in this vignette by overriding the six
+  macrophage rate constants with their Table 3 / Table 4 values; the passive and
+  intermediate cases by setting `k` to 0 or 1.
+- **Deterministic model.** The source reports no between-subject variability or
+  residual error (simulations in Maple, fitting in OriginPro by weighted least
+  squares), so the packaged model carries none.
+- **Biodegradation neglected.** Following the paper, nanoparticle degradation
+  after macrophage internalization is ignored; the model is valid over the first
+  48 h post-injection.
+- No correction or erratum notice was found for this article as of 2026-12-28.
+```

@@ -67,7 +67,7 @@ Kuchimanchi_2024_dostarlimab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (dostarlimab monotherapy; the reference regimen in this analysis)",
-      notes = "Indicator for whether dostarlimab is being given as part of combination chemotherapy (RUBY Part 1 cycles 1-6) versus monotherapy (GARNET, RUBY cycles 7+). Implemented multiplicatively as (1 + e_combo_cl * CONMED_CHEMO) with e_combo_cl = -0.0779, so combination therapy yields CL factor 0.9221 (~7.79% lower CL than monotherapy), matching Kuchimanchi 2024 Abstract and Table 2. The paper's Equation block writes the effect with an implicit indicator as '(1 - theta_CL_MONOTR)'; the most direct numerical match to the abstract phrasing 'CL was 7.79% lower in combination therapy' is achieved by treating the parameter as a fractional-change coefficient on a combination-therapy indicator.",
+      notes = "Indicator for whether dostarlimab is being given as part of combination chemotherapy (RUBY Part 1 cycles 1-6) versus monotherapy (GARNET, RUBY cycles 7+). Implemented multiplicatively as (1 + cov_combo_cl * CONMED_CHEMO) with cov_combo_cl = -0.0779, so combination therapy yields CL factor 0.9221 (~7.79% lower CL than monotherapy), matching Kuchimanchi 2024 Abstract and Table 2. The paper's Equation block writes the effect with an implicit indicator as '(1 - theta_CL_MONOTR)'; the most direct numerical match to the abstract phrasing 'CL was 7.79% lower in combination therapy' is achieved by treating the parameter as a fractional-change coefficient on a combination-therapy indicator.",
       source_name = "MONOTR (the paper's monotherapy/combination indicator; mapped to canonical CONMED_CHEMO via the inverse value relation, see notes)"
     )
   )
@@ -127,26 +127,26 @@ Kuchimanchi_2024_dostarlimab <- function() {
     cl_time_hill <- 7.05;  label("Hill; sigmoid steepness coefficient (unitless)")                   # Kuchimanchi 2024 Table 2: Hill = 7.05
 
     # Allometric exponents on body weight (reference 70 kg).
-    e_wt_cl    <- 0.523;  label("Allometric exponent of WT on CL (unitless)")              # Kuchimanchi 2024 Table 2: Effect of WT on CL = 0.523
-    e_wt_vc_vp <- 0.48;   label("Shared allometric exponent of WT on Vc and Vp (unitless)") # Kuchimanchi 2024 Table 2: Effect of WT on Vc and Vp = 0.48
+    cov_wt_cl    <- 0.523;  label("Allometric exponent of WT on CL (unitless)")              # Kuchimanchi 2024 Table 2: Effect of WT on CL = 0.523
+    cov_wt_vc_vp <- 0.48;   label("Shared allometric exponent of WT on Vc and Vp (unitless)") # Kuchimanchi 2024 Table 2: Effect of WT on Vc and Vp = 0.48
 
     # Continuous covariate effects on CL (power form: (cov / ref)^theta).
-    e_age_cl <- -0.238;   label("AGE power exponent on CL, AGE/64 scaling (unitless)")        # Kuchimanchi 2024 Table 2: Effect of age on CL = -0.238
-    e_alb_cl <- -0.922;   label("ALB power exponent on CL, ALB/39 scaling (unitless)")        # Kuchimanchi 2024 Table 2: Effect of ALB on CL = -0.922
-    e_alt_cl <- -0.0623;  label("ALT power exponent on CL, ALT/18 scaling (unitless)")        # Kuchimanchi 2024 Table 2: Effect of ALT on CL = -0.0623
-    e_alb_vc <- -0.132;   label("ALB power exponent on Vc, ALB/39 scaling (unitless)")        # Kuchimanchi 2024 Table 2: Effect of ALB on Vc = -0.132
+    cov_age_cl <- -0.238;   label("AGE power exponent on CL, AGE/64 scaling (unitless)")        # Kuchimanchi 2024 Table 2: Effect of age on CL = -0.238
+    cov_alb_cl <- -0.922;   label("ALB power exponent on CL, ALB/39 scaling (unitless)")        # Kuchimanchi 2024 Table 2: Effect of ALB on CL = -0.922
+    cov_alt_cl <- -0.0623;  label("ALT power exponent on CL, ALT/18 scaling (unitless)")        # Kuchimanchi 2024 Table 2: Effect of ALT on CL = -0.0623
+    cov_alb_vc <- -0.132;   label("ALB power exponent on Vc, ALB/39 scaling (unitless)")        # Kuchimanchi 2024 Table 2: Effect of ALB on Vc = -0.132
 
     # Categorical sex effect on CL and Vc (paper codes a male indicator with
     # female as the reference; encoded here as (1 + theta * (1 - SEXF))).
-    e_sex_cl <- 0.15;  label("Male fractional change on CL vs. female reference (fraction)")        # Kuchimanchi 2024 Table 2: Effect of male on CL = 0.15
-    e_sex_vc <- 0.137; label("Male fractional change on Vc vs. female reference (fraction)")        # Kuchimanchi 2024 Table 2: Effect of male on Vc = 0.137
+    cov_sex_cl <- 0.15;  label("Male fractional change on CL vs. female reference (fraction)")        # Kuchimanchi 2024 Table 2: Effect of male on CL = 0.15
+    cov_sex_vc <- 0.137; label("Male fractional change on Vc vs. female reference (fraction)")        # Kuchimanchi 2024 Table 2: Effect of male on Vc = 0.137
 
     # Categorical combination-therapy effect on CL. Kuchimanchi 2024 Table 2
     # reports "Effect of combination therapy on CL = -0.0779"; the abstract
     # describes this as combo CL being 7.79% lower than monotherapy. Encoded
-    # as (1 + e_combo_cl * CONMED_CHEMO): combination therapy
+    # as (1 + cov_combo_cl * CONMED_CHEMO): combination therapy
     # (CONMED_CHEMO = 1) gives factor 1 - 0.0779 = 0.9221.
-    e_combo_cl <- -0.0779; label("Combination-therapy fractional change on CL vs. monotherapy reference (fraction)") # Kuchimanchi 2024 Table 2: Effect of combination therapy on CL = -0.0779
+    cov_combo_cl <- -0.0779; label("Combination-therapy fractional change on CL vs. monotherapy reference (fraction)") # Kuchimanchi 2024 Table 2: Effect of combination therapy on CL = -0.0779
 
     # IIV - block on (CL, Vc) and independent exponential eta on I_max. Kuchimanchi 2024
     # Table 2 reports: omega^2_CL = 0.0563, cov(CL, Vc) = 0.0193,
@@ -169,24 +169,24 @@ Kuchimanchi_2024_dostarlimab <- function() {
 
   model({
     # Allometric weight scaling (reference 70 kg).
-    wt_cl    <- (WT / 70)^e_wt_cl
-    wt_vc_vp <- (WT / 70)^e_wt_vc_vp
+    wt_cl    <- (WT / 70)^cov_wt_cl
+    wt_vc_vp <- (WT / 70)^cov_wt_vc_vp
 
     # Continuous covariate effects (power form, Kuchimanchi 2024 final-model
     # equations).
-    age_cl <- (AGE / 64)^e_age_cl
-    alb_cl <- (ALB / 39)^e_alb_cl
-    alt_cl <- (ALT / 18)^e_alt_cl
-    alb_vc <- (ALB / 39)^e_alb_vc
+    age_cl <- (AGE / 64)^cov_age_cl
+    alb_cl <- (ALB / 39)^cov_alb_cl
+    alt_cl <- (ALT / 18)^cov_alt_cl
+    alb_vc <- (ALB / 39)^cov_alb_vc
 
     # Sex effect: female reference (SEXF = 1 -> multiplier 1); male
     # (SEXF = 0) -> multiplier 1 + theta.
-    sex_cl <- 1 + e_sex_cl * (1 - SEXF)
-    sex_vc <- 1 + e_sex_vc * (1 - SEXF)
+    sex_cl <- 1 + cov_sex_cl * (1 - SEXF)
+    sex_vc <- 1 + cov_sex_vc * (1 - SEXF)
 
     # Combination-therapy effect: monotherapy reference (CONMED_CHEMO = 0
     # -> multiplier 1); combo (CONMED_CHEMO = 1) -> multiplier 1 + theta.
-    combo_cl <- 1 + e_combo_cl * CONMED_CHEMO
+    combo_cl <- 1 + cov_combo_cl * CONMED_CHEMO
 
     # Time-dependent CL (Hill function of time since first dose; t in days).
     # Exponential IIV keeps every individual I_max negative.

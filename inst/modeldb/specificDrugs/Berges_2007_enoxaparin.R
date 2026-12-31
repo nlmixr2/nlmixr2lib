@@ -27,7 +27,7 @@ Berges_2007_enoxaparin <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Reference value 69 mL/min (PROPHRE.75 population median for simplified-MDRD CrCl). Stored under the canonical CRCL column per inst/references/covariate-columns.md; the simplified-MDRD output is conceptually in mL/min/1.73 m^2 but Berges 2007 reports it in mL/min (Table 1: mean 69, range 27-127). Used with power scaling on CL (exponent 0.25). Note that the paper retained simplified-MDRD CrCl in preference to Cockcroft-Gault CrCl (also reported in Table 1) because it produced the larger reduction in objective function during forward selection (Table 2). The Cockcroft-Gault alternative is documented for reference only.",
+      notes = "Reference value 69 mL/min (PROPHRE.75 population median for simplified-MDRD CrCl). Stored under the canonical CRCL column per data-raw/registers/covariates/; the simplified-MDRD output is conceptually in mL/min/1.73 m^2 but Berges 2007 reports it in mL/min (Table 1: mean 69, range 27-127). Used with power scaling on CL (exponent 0.25). Note that the paper retained simplified-MDRD CrCl in preference to Cockcroft-Gault CrCl (also reported in Table 1) because it produced the larger reduction in objective function during forward selection (Table 2). The Cockcroft-Gault alternative is documented for reference only.",
       source_name = "CrCl_MDRD"
     )
   )
@@ -61,9 +61,9 @@ Berges_2007_enoxaparin <- function() {
     lvp <- log(8.18); label("Apparent peripheral volume (L)")                          # Berges 2007 Table 3: V3 = 8.18 (95% CI 1.97, 14.36)
 
     # Allometric / power covariate effects (Berges 2007 Table 3).
-    e_wt_cl   <- 0.78; label("Power exponent of (WT / 65) on CL/F (unitless)")                # Berges 2007 Table 3: theta6 = 0.78 (95% CI 0.47, 1.08)
-    e_crcl_cl <- 0.25; label("Power exponent of (CRCL / 69) on CL/F (unitless)")              # Berges 2007 Table 3: theta7 = 0.25 (95% CI 0.05, 0.45)
-    e_wt_vc   <- 1.25; label("Power exponent of (WT / 65) on V2/F (unitless)")                # Berges 2007 Table 3: theta8 = 1.25 (95% CI 0.72, 1.78)
+    cov_wt_cl   <- 0.78; label("Power exponent of (WT / 65) on CL/F (unitless)")                # Berges 2007 Table 3: theta6 = 0.78 (95% CI 0.47, 1.08)
+    cov_crcl_cl <- 0.25; label("Power exponent of (CRCL / 69) on CL/F (unitless)")              # Berges 2007 Table 3: theta7 = 0.25 (95% CI 0.05, 0.45)
+    cov_wt_vc   <- 1.25; label("Power exponent of (WT / 65) on V2/F (unitless)")                # Berges 2007 Table 3: theta8 = 1.25 (95% CI 0.72, 1.78)
 
     # Inter-individual variability. Table 3 prints IIV as "CV (95% CI)" for an
     # exponential (log-normal) eta. The printed % is omega x 100, so
@@ -96,8 +96,8 @@ Berges_2007_enoxaparin <- function() {
     # Individual PK parameters. CL has power-style covariate effects of WT and
     # CRCL (each ratioed to the population median); V2 has a power-style WT effect.
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 65)^e_wt_cl * (CRCL / 69)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (WT / 65)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 65)^cov_wt_cl * (CRCL / 69)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 65)^cov_wt_vc
     q  <- exp(lq)
     vp <- exp(lvp + etalvp)
 

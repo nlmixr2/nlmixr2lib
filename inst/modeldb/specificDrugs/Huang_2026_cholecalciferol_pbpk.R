@@ -211,7 +211,7 @@ Huang_2026_cholecalciferol_pbpk <- function() {
     # volume of each compartment is directly proportional to weight" and
     # CLmax x (WT/30)^0.75; the exponent carries no standard error.
     # ---------------------------------------------------------------
-    e_wt_clmax <- fixed(0.75)
+    cov_wt_clmax <- fixed(0.75)
     label("Allometric exponent of body weight on CLmax (unitless)")  # Huang 2026 Section 2.4: CLmax x (WT/30)^0.75
 
     # ---------------------------------------------------------------
@@ -274,7 +274,7 @@ Huang_2026_cholecalciferol_pbpk <- function() {
     v_other <- v_other_ref * WT / 30
 
     # Huang 2026 Section 2.4: CLmax = exp(TCLmax + etaCLmax) * (WT/30)^0.75.
-    clmax <- exp(lclmax + etalclmax) * (WT / 30)^e_wt_clmax
+    clmax <- exp(lclmax + etalclmax) * (WT / 30)^cov_wt_clmax
 
     # =================================================================
     # 3. ENDOGENOUS VITAMIN D3 INPUT. ENDOG is the combined rate of

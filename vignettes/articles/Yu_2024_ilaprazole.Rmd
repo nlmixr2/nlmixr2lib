@@ -77,10 +77,10 @@ collects them in one place for review.
 | `lcl` (CL) | 3.394 L/h (healthy male) | Table 3 (RSE 3.225%, 95% CI 3.180-3.609) |
 | `lvp` (Vp) | 5.544 L (healthy, 60.6 kg) | Table 3 (RSE 7.182%, 95% CI 4.763-6.326) |
 | `lq` (CLp) | 13.086 L/h | Table 3 (RSE 16.896%, 95% CI 8.749-17.423) |
-| `e_sexf_cl` | -0.213 | Table 3 "Sex effect on CL (Sex = 1)" and Eq. 8 (RSE -23.398%, 95% CI -0.311 to -0.115) |
-| `e_dis_duod_ulcer_cl` | 0.290 | Table 3 "Disease status effect on CL (Disease status = 1)" and Eq. 8 (RSE 23.751%, 95% CI 0.155-0.425) |
-| `e_dis_duod_ulcer_vp` | 0.356 | Table 3 "Disease status effect on Vp (Disease status = 1)" and Eq. 9 (RSE 14.707%, 95% CI 0.253-0.459) |
-| `e_wt_vp` | 1.545 | Table 3 "WT effect on Vp" and Eq. 9 (RSE 13.714%, 95% CI 1.129-1.960); median weight 60.6 kg |
+| `cov_sexf_cl` | -0.213 | Table 3 "Sex effect on CL (Sex = 1)" and Eq. 8 (RSE -23.398%, 95% CI -0.311 to -0.115) |
+| `cov_dis_duod_ulcer_cl` | 0.290 | Table 3 "Disease status effect on CL (Disease status = 1)" and Eq. 8 (RSE 23.751%, 95% CI 0.155-0.425) |
+| `cov_dis_duod_ulcer_vp` | 0.356 | Table 3 "Disease status effect on Vp (Disease status = 1)" and Eq. 9 (RSE 14.707%, 95% CI 0.253-0.459) |
+| `cov_wt_vp` | 1.545 | Table 3 "WT effect on Vp" and Eq. 9 (RSE 13.714%, 95% CI 1.129-1.960); median weight 60.6 kg |
 | `etalvc` (omega^2 V) | 0.013 | Table 3 "inter-individual variability" (RSE 31.284%, shrinkage 34.0%) |
 | `etalvp` (omega^2 Vp) | 0.032 | Table 3 (RSE 21.763%, shrinkage 1.82%) |
 | `etalcl` (omega^2 CL) | 0.059 | Table 3 (RSE 25.051%, shrinkage 24.4%) |
@@ -98,7 +98,7 @@ canonical covariate `DIS_DUOD_ULCER`, so every Table 3 estimate is carried into
 Likewise the paper's `Sex` is already coded 1 = female, matching canonical
 `SEXF` directly.
 
-`DIS_DUOD_ULCER` was added to `inst/references/covariate-columns.md` as part of
+`DIS_DUOD_ULCER` was added to `data-raw/registers/covariates/` as part of
 this extraction. It follows the established `DIS_UC` / `DIS_PSORIASIS` /
 `DIS_HAE` pattern of specific-disease-vs-non-disease cohort indicators, and is
 deliberately distinct from `ENDO_ULCER`, which scores mucosal-ulcer activity
@@ -488,7 +488,7 @@ distribution phase.
   than the literature value quoted in the paper" above.
 - **New canonical covariate `DIS_DUOD_ULCER`.** The paper's `Disease status`
   indicator (1 = duodenal ulcer, reference = healthy) had no canonical
-  equivalent in `inst/references/covariate-columns.md`, so `DIS_DUOD_ULCER` was
+  equivalent in `data-raw/registers/covariates/`, so `DIS_DUOD_ULCER` was
   added as part of this extraction, following the `DIS_UC` / `DIS_PSORIASIS` /
   `DIS_HAE` pattern. It is deliberately not `ENDO_ULCER`, which scores mucosal
   ulceration *within* an inflammatory-bowel-disease cohort; peptic ulcer disease

@@ -1,0 +1,28 @@
+names:
+- AUC_LEVETIRACETAM
+type: continuous
+scope: specific
+units: mg*h/L
+description: Per-subject steady-state area under the levetiracetam plasma concentration-time
+  curve over one dosing interval (AUC0-tau,ss; tau = 12 h under the usual twice-daily
+  regimen), supplied as a static drug-exposure column to exposure-response models
+  that carry no PK compartments of their own. At steady state it equals the per-administration
+  dose divided by the individual apparent clearance CL/F.
+source_aliases:
+- alias: AUC0ss-tau
+  note: '`AUC0ss-tau` -- FDA 2008 levetiracetam pediatric review notation (AUC0-tau
+    at steady state, Section 3.3.2.2), printed with the unit ''mg/L/hr''.'
+  from: bullet
+example_models:
+- FDA_2008_levetiracetam_exposureresponse.R
+notes: 'Reference: enters the Emax term `emax * AUC / (auc50 + AUC)` uncentred; set
+  to 0 for placebo records so the model''s E0 is the placebo response. In the founding
+  model AUC50 = 662 mg*h/L, identical for children aged 1 month to 4 years, children
+  aged 4-16 years and adults; the FDA reviewer imputed each subject''s AUC from the
+  sponsor''s N01288 population PK model (`FDA_2008_levetiracetam_n01288.R`). Member
+  of the `AUC_<DRUG>` family, spelled out per the standing rule for new canonicals.
+  A once-daily (24 h) AUC is twice this value under twice-daily dosing and should
+  not be supplied under this name. Distinct from `DOSE_LEV_MGD`, the total daily dose
+  that drives the companion dose-response model.'
+gloss: canonical for steady-state dosing-interval AUC of levetiracetam
+section: Drug exposure metrics

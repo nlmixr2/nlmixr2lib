@@ -147,10 +147,10 @@ Roberts_2025_remdesivir <- function() {
     #   (V/fm)_i  = 429  * (Age_i  / 68.5)^-1.15
     # No covariate was retained on remdesivir CL or V.
 
-    e_crcl_cl_gs441524 <- 1.12
+    cov_crcl_cl_gs441524 <- 1.12
     label("Power exponent for eGFR on GS-441524 apparent clearance (unitless)")   # Roberts 2025 Table 2 "eGFR effect on CL" = 1.12 (bootstrap median 1.23, 95% CI 0.78-1.89) and the Results 3.2 equation exponent
 
-    e_age_vc_gs441524 <- -1.15
+    cov_age_vc_gs441524 <- -1.15
     label("Power exponent for age on GS-441524 apparent volume (unitless)")       # Roberts 2025 Table 2 "Age effect on V" = -1.15 (bootstrap median -1.18, 95% CI -2.82 to -0.51) and the Results 3.2 equation exponent
 
     # ------------------------------------------------------------------
@@ -207,9 +207,9 @@ Roberts_2025_remdesivir <- function() {
     vc <- exp(lvc + etalvc)
 
     cl_gs441524 <- exp(lcl_gs441524 + etalcl_gs441524) *
-      (CRCL / 80)^e_crcl_cl_gs441524
+      (CRCL / 80)^cov_crcl_cl_gs441524
     vc_gs441524 <- exp(lvc_gs441524 + etalvc_gs441524) *
-      (AGE / 68.5)^e_age_vc_gs441524
+      (AGE / 68.5)^cov_age_vc_gs441524
 
     # ------------------------------------------------------------------
     # Micro-constants

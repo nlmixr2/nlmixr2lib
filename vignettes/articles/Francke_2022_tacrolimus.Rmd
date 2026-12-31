@@ -1,0 +1,398 @@
+---
+title: "Tacrolimus and body composition in kidney transplant recipients (Francke 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tacrolimus and body composition in kidney transplant recipients (Francke 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5,
+  error = FALSE
+)
+```
+
+```{r libraries, message = FALSE}
+library(nlmixr2lib)
+library(rxode2)
+library(PKNCA)
+library(dplyr)
+library(ggplot2)
+```
+
+## The paper
+
+Francke MI, Visser WJ, Severs D, de Mik-van Egmond AME, Hesselink DA,
+De Winter BCM. *Body composition is associated with tacrolimus
+pharmacokinetics in kidney transplant recipients.* Eur J Clin Pharmacol.
+2022;78(8):1273-1287.
+[doi:10.1007/s00228-022-03323-0](https://doi.org/10.1007/s00228-022-03323-0)
+
+Francke 2022 measured body composition by bio-impedance spectroscopy (BIS)
+in 46 adult kidney transplant recipients and asked which body-composition
+parameter best explains tacrolimus pharmacokinetics. The analysis starts from
+the Andrews 2019 final model (`modellib("Andrews_2019_tacrolimus")`), removes
+its two size covariates (body surface area on CL/F, lean bodyweight on V1/F)
+and its immunoassay residual error, and fixes every remaining structural and
+covariate parameter to the Andrews 2019 value. Only CL/F, its inter-individual
+and inter-occasion variability, the proportional residual error and the new
+covariate were estimated. After forward inclusion and backward elimination the
+single body-composition covariate retained was the **phase angle** on CL/F.
+
+```{r load-model}
+mod <- modellib("Francke_2022_tacrolimus")
+rx <- rxode2::rxode2(mod)
+rx$state
+```
+
+## Population
+
+Table 1 of the paper (46 patients, Erasmus MC, Rotterdam):
+
+| Characteristic | Value |
+|---|---|
+| Female / male | 22 (48%) / 24 (52%) |
+| Age (years) | 65.0 (IQR 57.5-72.0) |
+| Bodyweight (kg) | 82.1 (IQR 71.6-92.2, range 46.0-119.5) |
+| BMI (kg/m^2) | 28.0 (IQR 24.5-30.9) |
+| Phase angle (degrees) | 4.8 (IQR 4.1-5.3, range 3.0-6.9) |
+| CYP3A5 expresser / non-expresser / unknown | 10 / 31 / 5 |
+| CYP3A4\*22 carrier / non-carrier / unknown | 5 / 36 / 5 |
+
+Patients received oral twice-daily immediate-release tacrolimus (Prograft)
+with prednisolone and mycophenolate mofetil. 284 whole-blood pre-dose
+concentrations were measured by LC-MS/MS during the first 3 weeks after
+transplantation. Patients with unknown genotype were assigned the most common
+genotype (CYP3A5\*3/\*3 and CYP3A4\*1/\*1). Table 1 does not report the
+laboratory covariates (albumin, creatinine, haematocrit).
+
+## Source trace
+
+```{r source-trace, echo = FALSE}
+src <- tibble::tribble(
+  ~Quantity, ~Value, ~Source,
+  "Structure (2-cmt, first-order absorption, lag)", "ADVAN4 TRANS4", "Methods 'Base model'; Supplementary Data S1 $SUBROUTINE",
+  "Bioavailability F", "fixed to 1 (apparent parameters)", "Methods 'Base model'",
+  "tlag, ka, V1/F, Q/F, V2/F", "0.38 h, 3.58 1/h, 692 L, 11.6 L/h, 5340 L, all fixed", "Table 2 'Final model' (f); Data S1 $THETA FIX",
+  "CL/F", "26.1 L/h", "Table 2 'Final model'; Results CL/F equation",
+  "CYP3A5 expresser, CYP3A4*22 multipliers", "1.63, 0.8 (fixed)", "Table 2; Data S1 THETA(13), THETA(14)",
+  "Age, albumin, creatinine, haematocrit exponents", "-0.43, 0.43, -0.14, -0.76 (fixed)", "Table 2; Data S1 THETA(9)-THETA(12)",
+  "Centring values", "56 y, 42 g/L, 135 umol/L, 0.34 L/L, 4.8 deg", "Results CL/F equation; Data S1 $PK",
+  "Phase angle exponent on CL/F", "1.22", "Table 2 'Final model'; Table 3 (dOFV -13.406)",
+  "IIV CL/F", "34.2% -> omega^2 0.116964", "Table 2 'Final model'",
+  "IIV V1/F, V2/F, Q/F", "0.242, 0.281, 0.619 (fixed)", "Data S1 $OMEGA FIX (Table 2: 49.2, 53.0, 78.7%)",
+  "IOV CL/F", "11.4% -> omega^2 0.012996", "Table 2 'Final model'; Methods (occasion = one pre-dose concentration)",
+  "Residual error", "proportional 16.3%", "Table 2 'Final model'; Data S1 $ERROR",
+  "Concentration scaling", "S2 = V2 / 1000 (mg dose -> ng/mL)", "Data S1 $PK"
+)
+knitr::kable(src)
+```
+
+**Variance scale.** Table 2 prints IIV and IOV as percentages without saying
+how they map to the NONMEM variance. Supplementary Data S1 settles it: the
+fixed V1/F, V2/F and Q/F variances are 0.242, 0.281 and 0.619, which are
+exactly 0.492^2, 0.530^2 and 0.787^2 for the printed 49.2, 53.0 and 78.7%.
+The CL/F initial estimates 0.149 and 0.0185 are likewise 0.386^2 and 0.136^2,
+the Andrews 2019 values. The estimated CL/F variances are therefore the
+squares of the printed percentages. The paper's own "decrease in IIV of 32.8%"
+is checked against both readings below.
+
+## Reproducing the paper's numbers
+
+```{r claims}
+cv_base <- 0.417
+cv_final <- 0.342
+# Square-of-percentage reading (the Data S1 convention).
+drop_square <- 100 * (1 - cv_final^2 / cv_base^2)
+# log(1 + CV^2) reading, for comparison.
+drop_log <- 100 * (1 - log(1 + cv_final^2) / log(1 + cv_base^2))
+
+# Phase-angle effect across the observed range (Table 1: 3.0-6.9 degrees).
+pa_ratio <- (6.9 / 3.0)^1.22
+
+c(
+  iiv_drop_square = drop_square,
+  iiv_drop_log = drop_log,
+  printed = 32.8,
+  cl_ratio_pa_6.9_vs_3.0 = pa_ratio
+)
+```
+
+```{r claims-gate}
+# The printed 32.8% is reproduced to its rounding by the square reading
+# (32.7%) and missed by 1.8 percentage points by the log(1 + CV^2) reading.
+stopifnot(
+  abs(drop_square - 32.8) < 0.2,
+  abs(drop_log - 32.8) > 1.5
+)
+```
+
+Across the observed phase-angle range, the typical CL/F differs by a factor of
+`r round(pa_ratio, 2)`.
+
+## Steady-state AUC by phase angle (PKNCA)
+
+For a linear model at steady state, the AUC over one dosing interval is
+exactly `Dose / (CL/F)`. Typical-value patients at the reference covariates
+and at the lowest, median and highest phase angle in Table 1 are dosed at
+5 mg twice daily to steady state, and PKNCA computes AUC0-12 for each.
+
+```{r ss-sim}
+ref_cov <- data.frame(
+  AGE = 56, ALB = 42, CREAT = 135, HCT = 34,
+  CYP3A5_EXPR = 0, SNP_CYP3A4_RS35599367 = 0
+)
+pa_levels <- c(3.0, 4.8, 6.9)
+dose_mg <- 5
+obs_times <- seq(0, 12, by = 0.05)
+
+ev_ss <- dplyr::bind_rows(lapply(seq_along(pa_levels), function(i) {
+  dplyr::bind_rows(
+    data.frame(id = i, time = 0, amt = dose_mg, evid = 1, cmt = "depot", ss = 1, ii = 12),
+    data.frame(id = i, time = obs_times, amt = 0, evid = 0, cmt = "central", ss = 0, ii = 0)
+  ) |>
+    # One occasion level per patient: rxode2 needs more than one OCC level in
+    # the table to resolve the `| OCC` eta, which zeroRe() sets to zero here.
+    dplyr::mutate(PHASE_ANGLE = pa_levels[i], OCC = i)
+})) |>
+  dplyr::bind_cols(ref_cov[rep(1, length(pa_levels) * (length(obs_times) + 1)), ])
+
+sim_ss <- rxode2::rxSolve(
+  rxode2::zeroRe(mod), ev_ss,
+  returnType = "data.frame", addDosing = FALSE,
+  method = "lsoda", rtol = 1e-10, atol = 1e-12,
+  ssRtol = 1e-10, ssAtol = 1e-12, maxsteps = 1e6
+)
+stopifnot(
+  !anyNA(sim_ss$Cc),
+  all(sim_ss$Cc >= -1e-6 * max(sim_ss$Cc))
+)
+sim_ss$treatment <- paste0("PA ", pa_levels[sim_ss$id], " deg")
+```
+
+```{r ss-pknca}
+conc_obj <- PKNCA::PKNCAconc(sim_ss, Cc ~ time | treatment + id)
+dose_df <- data.frame(
+  id = seq_along(pa_levels), time = 0, amt = dose_mg,
+  treatment = paste0("PA ", pa_levels, " deg")
+)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = 12, auclast = TRUE, cmax = TRUE, cmin = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj,
+  intervals = intervals,
+  options = list(auc.method = "linear")
+))
+nca_wide <- as.data.frame(nca$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+cl_typ <- 26.1 * (pa_levels / 4.8)^1.22
+auc_check <- nca_wide |>
+  dplyr::mutate(
+    cl_typical = cl_typ[match(treatment, paste0("PA ", pa_levels, " deg"))],
+    auc_closed_form = dose_mg / cl_typical * 1000,
+    pct_diff = 100 * (auclast - auc_closed_form) / auc_closed_form
+  )
+auc_check |>
+  dplyr::rename(
+    "Phase angle" = treatment,
+    "AUC0-12 PKNCA (ng*h/mL)" = auclast,
+    "Cmax (ng/mL)" = cmax,
+    "Ctrough (ng/mL)" = cmin,
+    "CL/F (L/h)" = cl_typical,
+    "Dose / CL (ng*h/mL)" = auc_closed_form,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 3)
+```
+
+```{r ss-gate}
+# Both sides use the same parameters; the residual is linear-trapezoid error
+# on a 0.05 h grid around a 0.38 h lag (measured below 0.05%).
+stopifnot(max(abs(auc_check$pct_diff)) < 0.5)
+```
+
+## Figure 2A: phase angle and clearance
+
+```{r figure-2a}
+pa_grid <- seq(3.0, 6.9, by = 0.05)
+ggplot(data.frame(PA = pa_grid, CL = 26.1 * (pa_grid / 4.8)^1.22), aes(PA, CL)) +
+  geom_line() +
+  geom_vline(xintercept = 4.8, linetype = "dashed") +
+  labs(
+    x = "Phase angle (degrees)", y = "Typical CL/F (L/h)",
+    caption = "Typical-value relationship behind Figure 2A of Francke 2022 (other covariates at reference)."
+  ) +
+  theme_bw()
+```
+
+## Virtual cohort and trough concentrations
+
+Figure 3B and Table 4 of the paper describe pre-dose concentrations in the
+first 3 weeks after transplantation. Table 1 gives age, bodyweight, phase angle
+and genotype frequencies, which are sampled below; it does not report
+albumin, creatinine or haematocrit, so those are held at the model's centring
+values (an assumption, see below).
+
+```{r cohort}
+set.seed(20221)
+n_sub <- 200
+
+draw_band <- function(n, draw, lo, hi) {
+  x <- draw(n)
+  while (any(bad <- x < lo | x > hi)) x[bad] <- draw(sum(bad))
+  x
+}
+
+cohort <- data.frame(
+  id = seq_len(n_sub),
+  # Age: median 65, IQR 57.5-72.0 -> SD about 14.5 / 1.349.
+  AGE = draw_band(n_sub, function(n) rnorm(n, 65, 14.5 / 1.349), 18, 85),
+  # Bodyweight: median 82.1, IQR 71.6-92.2 -> log-normal, range 46.0-119.5.
+  WT = draw_band(n_sub, function(n) exp(rnorm(n, log(82.1), log(92.2 / 71.6) / 1.349)), 46, 119.5),
+  # Phase angle: median 4.8, IQR 4.1-5.3, range 3.0-6.9.
+  PHASE_ANGLE = draw_band(n_sub, function(n) rnorm(n, 4.8, 1.2 / 1.349), 3.0, 6.9),
+  CYP3A5_EXPR = rbinom(n_sub, 1, 10 / 46),
+  SNP_CYP3A4_RS35599367 = rbinom(n_sub, 1, 5 / 46),
+  ALB = 42, CREAT = 135, HCT = 34
+)
+summary(cohort[, c("AGE", "WT", "PHASE_ANGLE")])
+```
+
+```{r cohort-gate}
+stopifnot(
+  abs(median(cohort$PHASE_ANGLE) - 4.8) < 0.3,
+  abs(median(cohort$WT) - 82.1) / 82.1 < 0.08
+)
+```
+
+Each patient receives the bodyweight-based starting regimen the paper
+evaluates in Table 4 (0.2 mg/kg/day, given as 0.1 mg/kg twice daily) for
+21 days. Pre-dose concentrations are taken on days 3, 5, 7, 10, 14 and 21,
+each one its own occasion for the inter-occasion variability on CL/F. Records
+in the interval leading up to a trough carry that trough's occasion number.
+
+```{r trough-sim}
+dose_times <- seq(0, 21 * 24 - 12, by = 12)
+trough_times <- c(3, 5, 7, 10, 14, 21) * 24
+occ_of <- function(t) findInterval(t, c(-Inf, trough_times), left.open = TRUE)
+
+ev_tr <- dplyr::bind_rows(lapply(seq_len(n_sub), function(i) {
+  dplyr::bind_rows(
+    data.frame(id = i, time = dose_times, amt = 0.1 * cohort$WT[i], evid = 1, cmt = "depot"),
+    data.frame(id = i, time = trough_times, amt = 0, evid = 0, cmt = "central")
+  )
+})) |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  dplyr::mutate(OCC = pmin(occ_of(time), length(trough_times))) |>
+  dplyr::left_join(cohort, by = "id")
+
+rxode2::rxSetSeed(20222)
+sim_tr <- rxode2::rxSolve(
+  mod, ev_tr,
+  returnType = "data.frame", addDosing = FALSE, addlKeepsCov = FALSE,
+  covsInterpolation = "locf", maxsteps = 1e6
+)
+stopifnot(
+  !anyNA(sim_tr$Cc),
+  all(sim_tr$Cc >= -1e-6 * max(sim_tr$Cc))
+)
+# Every patient has six occasions, so the IOV eta must be drawn per patient and
+# occasion rather than shared across patients on the same occasion.
+nlmixr2lib:::assertDrawsPerLevel(sim_tr, eta = "etaiov_lcl", by = "OCC")
+```
+
+```{r figure-3b}
+sim_tr |>
+  dplyr::group_by(day = time / 24) |>
+  dplyr::summarise(
+    p05 = quantile(sim, 0.05), p50 = median(sim), p95 = quantile(sim, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(day, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  geom_hline(yintercept = c(7.5, 12.5), linetype = "dashed") +
+  labs(
+    x = "Time after start of tacrolimus (days)",
+    y = "Pre-dose concentration (ng/mL)",
+    caption = "Median and 90% interval of simulated troughs at 0.1 mg/kg twice daily (compare Figure 3B and Table 4 of Francke 2022)."
+  ) +
+  theme_bw()
+```
+
+Table 4 classifies the first steady-state pre-dose concentration (taken after
+5 unaltered doses) that each patient would have had on 0.2 mg/kg/day. The
+simulated analogue is the trough on day 3, after 6 doses.
+
+```{r table-4}
+day3 <- sim_tr |> dplyr::filter(time == 3 * 24)
+cats <- data.frame(
+  Category = c("< 5.0", "< 7.5", "7.5-12.5", "> 12.5", "> 20.0"),
+  Simulated = 100 * c(
+    mean(day3$sim < 5), mean(day3$sim < 7.5),
+    mean(day3$sim >= 7.5 & day3$sim <= 12.5),
+    mean(day3$sim > 12.5), mean(day3$sim > 20)
+  ),
+  `Francke 2022 Table 4` = c(2, 12, 22, 66, 29),
+  check.names = FALSE
+)
+cats |>
+  dplyr::rename("Pre-dose concentration (ng/mL)" = Category, "Simulated (%)" = Simulated, "Table 4, bodyweight dosing (%)" = `Francke 2022 Table 4`) |>
+  knitr::kable(digits = 0)
+c(median_day3_trough = median(day3$sim))
+```
+
+```{r table-4-gate}
+# A structural check on the centre of the distribution, not the tails. The
+# simulated median day-3 trough is about 11 ng/mL; its sampling SE at n = 200
+# is about 0.5 ng/mL, so the band below has more than 6 SE of headroom on each
+# side while still catching a dose or unit error (a missing 1000 in the ng/mL
+# scaling moves the median by three orders of magnitude).
+stopifnot(median(day3$sim) > 7.5, median(day3$sim) < 30)
+```
+
+The simulation reproduces the direction of Table 4 (bodyweight-based dosing
+overshoots the 7.5-12.5 ng/mL target more often than it undershoots it) but
+not its size: the simulated median day-3 trough is about 11 ng/mL and roughly
+40% of simulated patients exceed 12.5 ng/mL, against 66% in Table 4. The two
+are not like for like. Table 4 was computed by scaling each patient's observed
+concentration by the ratio of the bodyweight-based dose to the administered
+dose, so it carries each patient's own dosing history and laboratory values
+in the first days after transplantation, whereas the simulation starts from
+no drug, holds albumin, creatinine and haematocrit at the centring values, and
+reads the trough on day 3. Table 4 is therefore shown for orientation and is
+not used as a gate.
+
+## Assumptions and deviations
+
+- **IIV/IOV scale.** The estimated CL/F IIV (34.2%) and IOV (11.4%) are
+  encoded as the squares of the printed fractions (0.116964 and 0.012996). The
+  fixed V1/F, V2/F and Q/F variances are taken directly from Supplementary
+  Data S1. Both readings are justified in the source-trace section above. This
+  is a different convention from the one used for the same Andrews 2019
+  percentages in `Andrews_2019_tacrolimus` (log(1 + CV^2)).
+- **Centring values** follow the Francke 2022 CL/F equation and Data S1 (age
+  56 years, creatinine 135 umol/L), not the unrounded 55.72 and 134.98 of the
+  Andrews 2019 control stream.
+- **Haematocrit** is on the canonical percent scale: the paper's 0.34 L/L
+  centre is encoded as 34%, and the column must be supplied in percent.
+- **Unknown genotype** is coded 0 for both genotype indicators, as the paper
+  and Data S1 do.
+- **Inter-occasion variability** is encoded natively (`etaiov_lcl ~ ... | OCC`).
+  Data S1 carries IOV etas for the first ten occasions only (FLAG 1-10);
+  `OCC` values above 10 still draw an occasion effect here.
+- **Table 2 `Ka` units** are printed as `l h-1`; a first-order rate constant
+  is in 1/h.
+- **Virtual cohort.** Albumin, creatinine and haematocrit are not reported in
+  Table 1 and are held at the centring values; age, bodyweight and phase angle
+  are drawn from normal or log-normal shapes matched to the Table 1 medians and
+  interquartile ranges, redrawn outside the reported ranges. Therapeutic drug
+  monitoring dose adjustments are not simulated.
+- **Errata.** EuropePMC lists no correction for this article (checked
+  2026-12-29).

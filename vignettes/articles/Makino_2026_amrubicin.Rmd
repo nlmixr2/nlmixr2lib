@@ -76,13 +76,13 @@ which the BSA effects are centred.
 | `lq` (CL2), `lvp` (V2) | 10.6 L/h, 31.7 L | Table 1A |
 | `lq2` (CL3), `lvp2` (V3) | 44.0 L/h, 28.1 L | Table 1A |
 | `lcl_amroh` (CLm), `lvc_amroh` (Vm) | 140.3 L/h, 1224.2 L | Table 1A |
-| `e_bsa_cl`, `e_bsa_cl_amroh`, `e_bsa_vc_amroh` | 1.0, 1.9, 1.6 | Table 1A |
+| `cov_bsa_cl`, `cov_bsa_cl_amroh`, `cov_bsa_vc_amroh` | 1.0, 1.9, 1.6 | Table 1A |
 | Power form `(BSA / mean BSA)^theta` | -- | Makino 2019 Section 2.5 |
 | BSA centring value | 1.688 m^2 | Makino 2026 Results (mean BSA) |
 | Friberg chain, 4 transits, `MMT = (n + 1) / Ktr`, `Kprol = Kcirc = Ktr` | -- | Makino 2026 Figure 1; Makino 2019 Section 2.5 |
 | Drug effect `Slope * C_AMROH`, feedbacks on proliferation and MMT | -- | Makino 2026 Figure 1; Makino 2019 Section 2.5 |
 | `lcirc0`, `lmtt`, `lgamma`, `lgamma_mtt`, `lslope` | 3.7, 180.5 h, 0.4, 0.2, 45.9 L/umol | Makino 2026 Table 1B |
-| `e_ecog_ge1_mtt`, form `exp(covPS * PS)` | -0.2 | Table 1B and its equation image |
+| `cov_ecog_ge1_mtt`, form `exp(covPS * PS)` | -0.2 | Table 1B and its equation image |
 | PK IIV (CLp, Vp, CLm, Vm, CL2, V2, CL3, V3) | 19.5, 39.8, 22.1, 25.6, 6.9, 15.5, 35.2, 34.7% CV | Makino 2026 Table 1C |
 | CV to variance, `CV = sqrt(exp(omega^2) - 1)` | -- | Table 1C footnote |
 | PD IIV (Circ0, MMT, Slope) | 14.7, 31.4, 52.4% CV | Makino 2019 Table 1, final model |

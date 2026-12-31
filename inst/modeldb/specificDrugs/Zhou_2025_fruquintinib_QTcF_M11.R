@@ -15,14 +15,14 @@ Zhou_2025_fruquintinib_QTcF_M11 <- function() {
     "selected model has the same structure, differing only in the",
     "coefficient values and in the baseline centering reference",
     "(409.5 ms for QTcF vs 419.3 ms for QTcP). The model is:",
-    "DeltaQTcF = e0 + etae0 + e_on_treatment_e0 * ON_TREATMENT",
+    "DeltaQTcF = e0 + etae0 + cov_on_treatment_e0 * ON_TREATMENT",
     "+ (slope + etaslope) * CP_FRUQUINTINIB_M11_NGML",
-    "+ sum_j(e_ntime<j>_e0 * [NTIME == j]) + e_day21_e0 * DAY21",
-    "+ e_qtc_bl_e0 * (QTC_BL - 409.5),",
+    "+ sum_j(e_ntime<j>_e0 * [NTIME == j]) + cov_day21_e0 * DAY21",
+    "+ cov_qtc_bl_e0 * (QTC_BL - 409.5),",
     "with independent (diagonal) between-subject variability on the",
     "intercept and on the M11 concentration slope, and additive residual",
     "error. The placebo-corrected contrast is mean DeltaDeltaQTcF =",
-    "e_on_treatment_e0 + slope * CP_FRUQUINTINIB_M11_NGML.",
+    "cov_on_treatment_e0 + slope * CP_FRUQUINTINIB_M11_NGML.",
     "PD-only model: M11 plasma concentration is supplied as a",
     "time-varying covariate (ng/mL); placebo records carry 0. The source",
     "publication does not fit a population PK model, so users wishing to",
@@ -67,7 +67,7 @@ Zhou_2025_fruquintinib_QTcF_M11 <- function() {
         "no physiological interpretation but allows flexibility in the",
         "event of model specification'. It does NOT vanish at zero",
         "concentration: the placebo-corrected contrast at concentration C",
-        "is e_on_treatment_e0 + slope * C.",
+        "is cov_on_treatment_e0 + slope * C.",
         "All placebo records were assigned a fruquintinib and M11",
         "concentration of 0 at each nominal time point (Zhou 2025 Methods",
         "'Overview of Data')."
@@ -110,7 +110,7 @@ Zhou_2025_fruquintinib_QTcF_M11 <- function() {
       notes = paste(
         "Decomposed inside model() into mutually-exclusive binary",
         "indicators nt1 .. nt4 multiplied by the per-timepoint fixed",
-        "effects e_ntime1_e0 .. e_ntime4_e0. NTIME = 0 sets every",
+        "effects cov_ntime1_e0 .. cov_ntime4_e0. NTIME = 0 sets every",
         "indicator to zero and recovers the reference intercept.",
         "Source paper: 'theta_3 is the fixed effect associated with",
         "nominal time (one value estimated nonreference per nominal time",
@@ -148,7 +148,7 @@ Zhou_2025_fruquintinib_QTcF_M11 <- function() {
       source_name = "visit (paper notation Visit_k, k = cycle 1 day 1 or 21)"
     ),
     QTC_BL = list(
-      description = "Subject's pre-dose (cycle 1 day 1) baseline Fridericia-corrected QT interval (QTcF), treated as a per-subject time-fixed covariate. Enters the linear-mixed-effects intercept as the centered term e_qtc_bl_e0 * (QTC_BL - 409.5). Set QTC_BL = 409.5 ms for the typical (mean-baseline) subject -- the centered term then collapses to 0.",
+      description = "Subject's pre-dose (cycle 1 day 1) baseline Fridericia-corrected QT interval (QTcF), treated as a per-subject time-fixed covariate. Enters the linear-mixed-effects intercept as the centered term cov_qtc_bl_e0 * (QTC_BL - 409.5). Set QTC_BL = 409.5 ms for the typical (mean-baseline) subject -- the centered term then collapses to 0.",
       units = "ms",
       type = "continuous",
       reference_category = NULL,
@@ -248,39 +248,39 @@ Zhou_2025_fruquintinib_QTcF_M11 <- function() {
     # Covariate effects (Zhou 2025 Supplementary Table 4). All estimated.
     # ------------------------------------------------------------------
 
-    e_on_treatment_e0 <- -3.34
+    cov_on_treatment_e0 <- -3.34
     label("Effect of active-treatment arm on the intercept, applied additively (ms)")
     # Zhou 2025 Supplementary Table 4 'Treatment' = -3.34 (SE 1.32;
     # RSE 39.5%; 95% CI -5.94, -0.743; P = 0.0122). Empirical
     # flexibility term; with `slope` it defines the placebo-corrected
     # contrast mean DeltaDeltaQTcF = -3.34 + 0.0477 * C.
 
-    e_ntime1_e0 <- 0.964
+    cov_ntime1_e0 <- 0.964
     label("Effect of the 1 h nominal time point on the intercept, applied additively (ms)")
     # Zhou 2025 Supplementary Table 4 'NTime=1' = 0.964 (SE 0.826;
     # RSE 85.7%; 95% CI -0.651, 2.58; P = 0.2432).
 
-    e_ntime2_e0 <- 2.73
+    cov_ntime2_e0 <- 2.73
     label("Effect of the 2 h nominal time point on the intercept, applied additively (ms)")
     # Zhou 2025 Supplementary Table 4 'NTime=2' = 2.73 (SE 0.826;
     # RSE 30.3%; 95% CI 1.12, 4.35; P = 0.0010).
 
-    e_ntime3_e0 <- 2.69
+    cov_ntime3_e0 <- 2.69
     label("Effect of the 3 h nominal time point on the intercept, applied additively (ms)")
     # Zhou 2025 Supplementary Table 4 'NTime=3' = 2.69 (SE 0.826;
     # RSE 30.7%; 95% CI 1.07, 4.31; P = 0.0012).
 
-    e_ntime4_e0 <- 1.42
+    cov_ntime4_e0 <- 1.42
     label("Effect of the 4 h nominal time point on the intercept, applied additively (ms)")
     # Zhou 2025 Supplementary Table 4 'NTime=4' = 1.42 (SE 0.833;
     # RSE 58.7%; 95% CI -0.210, 3.05; P = 0.0887).
 
-    e_day21_e0 <- -1.50
+    cov_day21_e0 <- -1.50
     label("Effect of the cycle 1 day 21 visit on the intercept, applied additively (ms)")
     # Zhou 2025 Supplementary Table 4 'Cycle 1 Day 21 Visit' = -1.50
     # (SE 0.652; RSE 43.5%; 95% CI -2.78, -0.226; P = 0.0214).
 
-    e_qtc_bl_e0 <- -0.118
+    cov_qtc_bl_e0 <- -0.118
     label("Effect of mean-centered baseline QTcF on the intercept; additive (ms/ms)")
     # Zhou 2025 Supplementary Table 4 'Baseline QTcF' = -0.118
     # (SE 0.0286; RSE 24.2%; 95% CI -0.174, -0.0621; P < 0.0001).
@@ -326,8 +326,8 @@ Zhou_2025_fruquintinib_QTcF_M11 <- function() {
     nt3 <- (NTIME == 3)
     nt4 <- (NTIME == 4)
     ntime_effect <-
-      e_ntime1_e0 * nt1 + e_ntime2_e0 * nt2 +
-      e_ntime3_e0 * nt3 + e_ntime4_e0 * nt4
+      cov_ntime1_e0 * nt1 + cov_ntime2_e0 * nt2 +
+      cov_ntime3_e0 * nt3 + cov_ntime4_e0 * nt4
 
     # ==================================================================
     # 2. Mean-centered baseline QTcF. The centering reference is
@@ -343,10 +343,10 @@ Zhou_2025_fruquintinib_QTcF_M11 <- function() {
     # ==================================================================
     e0_i <-
       e0 + etae0 +
-      e_on_treatment_e0 * ON_TREATMENT +
+      cov_on_treatment_e0 * ON_TREATMENT +
       ntime_effect +
-      e_day21_e0 * DAY21 +
-      e_qtc_bl_e0 * qtc_bl_centered
+      cov_day21_e0 * DAY21 +
+      cov_qtc_bl_e0 * qtc_bl_centered
     slope_i <- slope + etaslope
 
     # ==================================================================

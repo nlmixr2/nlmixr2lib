@@ -1,0 +1,9 @@
+names:
+- prob_stomatitis_grade3
+role: Probability (0..1) that a patient experiences stomatitis of CTCAE grade 3 or
+  worse, in a static landmark exposure-safety model. The grade >= 3 sibling of `prob_stomatitis_grade2`.
+example_models: Gupta_2022b_mobocertinib_stomatitis.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the
+  `_grade3` suffix means grade 3 or worse.
+gloss: canonical grade >= 3 stomatitis probability output
+section: Paper-specific PD-endpoint output states

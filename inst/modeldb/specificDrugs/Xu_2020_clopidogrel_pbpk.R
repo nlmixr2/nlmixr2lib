@@ -457,17 +457,17 @@ Xu_2020_clopidogrel_pbpk <- function() {
     clint_ces1_h4 <- fixed(529);  label("CES1 intrinsic clearance of CLOP-AM (L/h)")           # Methods 'In liver': 529 l/h
 
     # ---- CYP2C19 phenotype, CAD and DM effects -----------------------------
-    e_cyp2c19_um <- fixed(1.58); label("CYP2C19 activity in UM relative to EM (unitless)") # Table 3 footnote b / Methods: 1.58-fold
-    e_cyp2c19_im <- fixed(0.5);  label("CYP2C19 activity in IM relative to EM (unitless)") # Table 3 footnote c / Methods: 50%
-    e_cyp2c19_pm <- fixed(0);    label("CYP2C19 activity in PM relative to EM (unitless)") # Table 3 footnote c / Methods: 0%
-    e_cad_q <- fixed(0.90);      label("Blood-flow ratio Qtotal,CAD / Qtotal,health (unitless)") # Eq 18; Methods: ratio 0.90 (Rerych 1978)
-    e_cad_kirre <- fixed(0.7);   label("kirre in CAD relative to healthy (unitless)")          # Methods: 'kirre value in CAD patients was corrected to 0.7 times'
-    e_dm_cyp1a2 <- fixed(1.23);  label("CYP1A2 activity in DM relative to healthy (unitless)")  # Methods 'CAD Patients With DM': 1.23
-    e_dm_cyp2b6 <- fixed(0.55);  label("CYP2B6 activity in DM relative to healthy (unitless)")  # Methods 'CAD Patients With DM': 0.55
-    e_dm_cyp2c9 <- fixed(1.26);  label("CYP2C9 activity in DM relative to healthy (unitless)")  # Methods 'CAD Patients With DM': 1.26
-    e_dm_cyp2c19 <- fixed(0.54); label("CYP2C19 activity in DM relative to healthy (unitless)") # Methods 'CAD Patients With DM': 0.54
-    e_dm_cyp3a4 <- fixed(0.62);  label("CYP3A4 activity in DM relative to healthy (unitless)")  # Methods 'CAD Patients With DM': 0.62
-    e_dm_ces1 <- fixed(1.27);    label("CES1 activity in DM relative to healthy (unitless)")    # Methods 'CAD Patients With DM': 1.27
+    cov_cyp2c19_um <- fixed(1.58); label("CYP2C19 activity in UM relative to EM (unitless)") # Table 3 footnote b / Methods: 1.58-fold
+    cov_cyp2c19_im <- fixed(0.5);  label("CYP2C19 activity in IM relative to EM (unitless)") # Table 3 footnote c / Methods: 50%
+    cov_cyp2c19_pm <- fixed(0);    label("CYP2C19 activity in PM relative to EM (unitless)") # Table 3 footnote c / Methods: 0%
+    cov_cad_q <- fixed(0.90);      label("Blood-flow ratio Qtotal,CAD / Qtotal,health (unitless)") # Eq 18; Methods: ratio 0.90 (Rerych 1978)
+    cov_cad_kirre <- fixed(0.7);   label("kirre in CAD relative to healthy (unitless)")          # Methods: 'kirre value in CAD patients was corrected to 0.7 times'
+    cov_dm_cyp1a2 <- fixed(1.23);  label("CYP1A2 activity in DM relative to healthy (unitless)")  # Methods 'CAD Patients With DM': 1.23
+    cov_dm_cyp2b6 <- fixed(0.55);  label("CYP2B6 activity in DM relative to healthy (unitless)")  # Methods 'CAD Patients With DM': 0.55
+    cov_dm_cyp2c9 <- fixed(1.26);  label("CYP2C9 activity in DM relative to healthy (unitless)")  # Methods 'CAD Patients With DM': 1.26
+    cov_dm_cyp2c19 <- fixed(0.54); label("CYP2C19 activity in DM relative to healthy (unitless)") # Methods 'CAD Patients With DM': 0.54
+    cov_dm_cyp3a4 <- fixed(0.62);  label("CYP3A4 activity in DM relative to healthy (unitless)")  # Methods 'CAD Patients With DM': 0.62
+    cov_dm_ces1 <- fixed(1.27);    label("CES1 activity in DM relative to healthy (unitless)")    # Methods 'CAD Patients With DM': 1.27
 
     # ---- PD: platelet aggregation turnover (Eqs 16-17) ---------------------
     kout <- fixed(0.007804);  label("Platelet disaggregation rate constant kout (1/h)")       # Methods 'PD Kinetics': 0.007804 h-1 (platelet t1/2 3.7 days)
@@ -485,7 +485,7 @@ Xu_2020_clopidogrel_pbpk <- function() {
   model({
     # ================= Disease and phenotype scaling ======================
     # CAD scales every blood flow by Qtotal,CAD / Qtotal,health (Eq 18).
-    fq <- 1 + (e_cad_q - 1) * DIS_IHD
+    fq <- 1 + (cov_cad_q - 1) * DIS_IHD
     q_co <- 60 * q_co_min * fq
     q_heart <- 60 * q_heart_min * fq
     q_brain <- 60 * q_brain_min * fq
@@ -515,16 +515,16 @@ Xu_2020_clopidogrel_pbpk <- function() {
     kt5 <- ktr_colon * (1 - DIS_DIAB) + ktr_colon_dm * DIS_DIAB
 
     # CYP2C19 phenotype (Table 3) and DM enzyme-activity multipliers.
-    f_cyp2c19 <- (1 + (e_cyp2c19_um - 1) * CYP2C19_UM + (e_cyp2c19_im - 1) * CYP2C19_IM +
-      (e_cyp2c19_pm - 1) * CYP2C19_PM) * (1 + (e_dm_cyp2c19 - 1) * DIS_DIAB)
-    f_cyp1a2 <- 1 + (e_dm_cyp1a2 - 1) * DIS_DIAB
-    f_cyp2b6 <- 1 + (e_dm_cyp2b6 - 1) * DIS_DIAB
-    f_cyp2c9 <- 1 + (e_dm_cyp2c9 - 1) * DIS_DIAB
-    f_cyp3a4 <- 1 + (e_dm_cyp3a4 - 1) * DIS_DIAB
-    f_ces1 <- 1 + (e_dm_ces1 - 1) * DIS_DIAB
+    f_cyp2c19 <- (1 + (cov_cyp2c19_um - 1) * CYP2C19_UM + (cov_cyp2c19_im - 1) * CYP2C19_IM +
+      (cov_cyp2c19_pm - 1) * CYP2C19_PM) * (1 + (cov_dm_cyp2c19 - 1) * DIS_DIAB)
+    f_cyp1a2 <- 1 + (cov_dm_cyp1a2 - 1) * DIS_DIAB
+    f_cyp2b6 <- 1 + (cov_dm_cyp2b6 - 1) * DIS_DIAB
+    f_cyp2c9 <- 1 + (cov_dm_cyp2c9 - 1) * DIS_DIAB
+    f_cyp3a4 <- 1 + (cov_dm_cyp3a4 - 1) * DIS_DIAB
+    f_ces1 <- 1 + (cov_dm_ces1 - 1) * DIS_DIAB
 
     # CAD lowers kirre to 0.7-fold; the DM value equals the CAD value.
-    kirre_i <- kirre * (1 + (e_cad_kirre - 1) * DIS_IHD)
+    kirre_i <- kirre * (1 + (cov_cad_kirre - 1) * DIS_IHD)
     kin <- kout * m0
 
     # ================= Concentrations =====================================

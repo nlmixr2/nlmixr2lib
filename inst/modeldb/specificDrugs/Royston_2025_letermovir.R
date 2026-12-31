@@ -67,7 +67,7 @@ Royston_2025_letermovir <- function() {
   # provenance of the covariate screen.
   #
   # The list below covers every screened covariate that maps onto an existing
-  # canonical column in inst/references/covariate-columns.md. Royston 2025 also
+  # canonical column in data-raw/registers/covariates/. Royston 2025 also
   # screened the following, which have no canonical column and are recorded here
   # in prose rather than as list entries so that no new canonical is implied for
   # an effect that cannot be implemented: vomiting, nausea and mild-to-moderate
@@ -224,7 +224,7 @@ Royston_2025_letermovir <- function() {
 
     # Cyclosporine effect on log CL/F. Multiplicative on the log scale:
     # exp(-0.38) = 0.684, i.e. the 32% reduction quoted in the Results text.
-    e_csa_cl <- -0.38
+    cov_csa_cl <- -0.38
     label("Effect of concomitant cyclosporine on log CL/F (unitless)")  # Table 1, fCSA row: -0.38 (RSE 69.5%)
 
     # IIV. Table 1 footnote a: variability is "presented as standard deviation
@@ -273,7 +273,7 @@ Royston_2025_letermovir <- function() {
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag)
     vc <- exp(lvc + etalvc)
-    cl <- exp(lcl + etalcl + iov_cl) * exp(e_csa_cl * CONMED_CSA)
+    cl <- exp(lcl + etalcl + iov_cl) * exp(cov_csa_cl * CONMED_CSA)
     kel <- cl / vc
 
     d/dt(depot) <- -ka * depot

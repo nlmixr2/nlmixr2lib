@@ -66,9 +66,9 @@ str(ui$population)
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl` (CL/F at CRCL 61.8 mL/min) | 28.2 L/h | Table 2, `theta1` (95% CI 26.9-29.5; bootstrap median 28.1); Eq. 10 |
-| `e_crcl_cl` (power exponent on CRCL/61.8) | 0.692 | Table 2, `theta3` (95% CI 0.582-0.801; bootstrap median 0.693); Eq. 10 |
+| `cov_crcl_cl` (power exponent on CRCL/61.8) | 0.692 | Table 2, `theta3` (95% CI 0.582-0.801; bootstrap median 0.693); Eq. 10 |
 | `lvc` (Vd/F at WT 70 kg) | 336.4 L, fixed | Table 2, `theta2` ("336.4 fixed"); Methods Eq. 3 = 193 L central volume x 1.743 Asian fold-change from reference [22] (Krekels 2016, ENGAGE AF-TIMI 48) |
-| `e_wt_vc` (exponent on WT/70) | 1, fixed | Methods, PPK modeling: "with the exponent fixed to 1 due to a lack of individual data"; Eq. 3 |
+| `cov_wt_vc` (exponent on WT/70) | 1, fixed | Methods, PPK modeling: "with the exponent fixed to 1 due to a lack of individual data"; Eq. 3 |
 | `etalcl` (IIV on CL/F) | 26.4 CV%, variance 0.0697 | Table 2, `omega1` (95% CI 18.8-34.0; bootstrap median 25.9). Footnote c: the parenthesised 27.4 is the eta SHRINKAGE, not an RSE |
 | `expSd` (residual) | 58.7 CV%, fixed | Table 2, `sigma` ("58.7 fixed"); Methods Eq. 1 and text: 14.6% (healthy subjects) + 44.1% (AF-patient increment), both from reference [22] |
 | `d/dt(central)` (1 cmt, no absorption) | n/a | Methods, PPK modeling: "a 1-compartment model without first-order absorption was employed ... (ADVAN1 TRANS2)" |
@@ -88,7 +88,7 @@ The "two variability terms" gate below tests that reading term by term.
 
 The Discussion prints CL/F for three renal-function scenarios, computed by the
 authors from Eq. 10. Those three numbers are an exact answer key for the
-transcription of `lcl` and `e_crcl_cl`, and they are deterministic -- no
+transcription of `lcl` and `cov_crcl_cl`, and they are deterministic -- no
 simulation, no cohort -- so the assertion can be exact.
 
 ```{r clearance-answer-key}

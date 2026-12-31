@@ -825,8 +825,8 @@ mouse_sim |>
   70 kg-normalised PK parameters, the three cross-species fold-differences, and
   the 61% / 65% stasis inhibitions.
 * **Two new canonical names were registered with this extraction**: the `pakt`
-  compartment (`inst/references/compartment-names.md`) and the `ki50` / `lki50`
-  parameter (`inst/references/parameter-names.md`). `ki50` is deliberately
+  compartment (`data-raw/registers/compartments/`) and the `ki50` / `lki50`
+  parameter (`data-raw/registers/parameters/`). `ki50` is deliberately
   distinct from `ic50` / `ec50` / `kc50` because its axis is percent biomarker
   inhibition, not a drug concentration -- both appear in these very files, on
   different steps of the same cascade. The tumour growth-rate constant the paper

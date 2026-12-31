@@ -103,21 +103,21 @@ AjavonHartmann_2025_apixaban <- function() {
     label("Shape factor for the reduction in F1 at doses above 2.5 mg; theta6 (unitless)") # Table 1 theta6 = 0.89
     logitifdepot50 <- -0.457
     label("Logit of the maximum reduction in F1 (reached at a 50-mg dose); theta7 (unitless)") # Table 1 theta7 = -0.457
-    e_form_capsule_fdepot <- fixed(1.1)
+    cov_form_capsule_fdepot <- fixed(1.1)
     label("Relative bioavailability of the sprinkle-capsule formulation; theta14 (unitless)") # Table 1 theta14 = 1.1 FIXED
 
     # Covariate effects: Table 1.
-    e_wt_vc <- 0.882
+    cov_wt_vc <- 0.882
     label("Power exponent on (WT / 67.4) for Vc/F; theta8 (unitless)") # Table 1 theta8 = 0.882
-    e_wt_cl <- 0.68
+    cov_wt_cl <- 0.68
     label("Power exponent on (WT / 67.4) for CL/F; theta9 (unitless)") # Table 1 theta9 = 0.68
-    e_age_q <- 0.751
+    cov_age_q <- 0.751
     label("Power exponent on (AGE / 25) for Q/F; theta10 (unitless)") # Table 1 theta10 = 0.751
-    e_ped9m_ka <- 1.23
+    cov_ped9m_ka <- 1.23
     label("Fractional change in ka for patients aged 9 months to <18 years; theta11 (unitless)") # Table 1 theta11 = 1.23
-    e_dis_all_ka <- -0.988
+    cov_dis_all_ka <- -0.988
     label("Exponential effect of the ALL/LL patient type on ka; theta16 (unitless)") # Table 1 theta16 = -0.988
-    e_dis_heart_congenital_acquired_cl <- -0.185
+    cov_dis_heart_congenital_acquired_cl <- -0.185
     label("Exponential effect of the congenital-or-acquired-heart-disease patient type on CL/F; theta17 (unitless)") # Table 1 theta17 = -0.185
 
     # Non-renal CL/F maturation function taken from the literature (Table 1
@@ -156,17 +156,17 @@ AjavonHartmann_2025_apixaban <- function() {
     ped9m <- (AGE >= 0.75) * (AGE < 18)
 
     # Absorption rate constant, Table 1 equations.
-    ka <- exp(lka + etalka) * (1 + e_ped9m_ka * ped9m) * exp(e_dis_all_ka * DIS_ALL)
+    ka <- exp(lka + etalka) * (1 + cov_ped9m_ka * ped9m) * exp(cov_dis_all_ka * DIS_ALL)
 
     # Non-renal maturation of CL/F (maturation function MF, Table 1 footnote).
     hill <- exp(lhill)
     pna50 <- exp(lpna50)
     fmat <- fbirth_cl + (1 - fbirth_cl) * AGE^hill / (AGE^hill + pna50^hill)
 
-    cl <- exp(lcl + etalcl) * (WT / 67.4)^e_wt_cl * fmat *
-      exp(e_dis_heart_congenital_acquired_cl * DIS_HEART_CONGENITAL_ACQUIRED)
-    vc <- exp(lvc + etalvc) * (WT / 67.4)^e_wt_vc
-    q <- exp(lq + etalq) * (AGE / 25)^e_age_q
+    cl <- exp(lcl + etalcl) * (WT / 67.4)^cov_wt_cl * fmat *
+      exp(cov_dis_heart_congenital_acquired_cl * DIS_HEART_CONGENITAL_ACQUIRED)
+    vc <- exp(lvc + etalvc) * (WT / 67.4)^cov_wt_vc
+    q <- exp(lq + etalq) * (AGE / 25)^cov_age_q
     vp <- exp(lvp + etalvp)
 
     d/dt(depot) <- -ka * depot
@@ -180,7 +180,7 @@ AjavonHartmann_2025_apixaban <- function() {
     ifdepot50 <- expit(logitifdepot50)
     doseExcess <- (DOSE_APIXABAN_MG > 2.5) * (DOSE_APIXABAN_MG - 2.5)
     frel <- 1 - ifdepot50 * (doseExcess / 47.5)^gamma
-    fform <- 1 + (e_form_capsule_fdepot - 1) * FORM_CAPSULE
+    fform <- 1 + (cov_form_capsule_fdepot - 1) * FORM_CAPSULE
     f(depot) <- frel * fform
 
     # Dose in mg and volume in L give mg/L; x1000 reports ng/mL.

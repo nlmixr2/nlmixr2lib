@@ -121,21 +121,21 @@ dePillis_2025_covid19Vaccine <- function() {
     label("logit of A0, NAb activity at the first vaccine dose (fraction)") # Table 3 A00 = 0.00003 (SE 0.002)
 
     # Covariate effects, additive on the logit scale (Eq. 8)
-    e_sars_seropos_kin_neutralizing_antibody <- -3.670
+    cov_sars_seropos_kin_neutralizing_antibody <- -3.670
     label("Convalesced effect on logit(r1) (unitless)") # Table 3 beta11 = -3.670 (SE 1.100)
-    e_trt_tozinameran_kin_neutralizing_antibody <- -0.905
+    cov_trt_tozinameran_kin_neutralizing_antibody <- -0.905
     label("BNT162b2 vs mRNA-1273 effect on logit(r1) (unitless)") # Table 3 beta12 = -0.905 (SE 0.236)
-    e_sars_seropos_r2 <- -5.860
+    cov_sars_seropos_r2 <- -5.860
     label("Convalesced effect on logit(r2) (unitless)") # Table 3 beta21 = -5.860 (SE 8.070)
-    e_trt_tozinameran_r2 <- 1.760
+    cov_trt_tozinameran_r2 <- 1.760
     label("BNT162b2 vs mRNA-1273 effect on logit(r2) (unitless)") # Table 3 beta22 = 1.760 (SE 1.490)
-    e_sars_seropos_r3 <- -1.440
+    cov_sars_seropos_r3 <- -1.440
     label("Convalesced effect on logit(r3) (unitless)") # Table 3 beta31 = -1.440 (SE 1.390)
-    e_trt_tozinameran_r3 <- -0.862
+    cov_trt_tozinameran_r3 <- -0.862
     label("BNT162b2 vs mRNA-1273 effect on logit(r3) (unitless)") # Table 3 beta32 = -0.862 (SE 1.110)
-    e_sars_seropos_r4 <- -2.100
+    cov_sars_seropos_r4 <- -2.100
     label("Convalesced effect on logit(r4) (unitless)") # Table 3 beta41 = -2.100 (SE 0.431)
-    e_sars_seropos_nab0 <- 16.500
+    cov_sars_seropos_nab0 <- 16.500
     label("Convalesced effect on logit(A0) (unitless)") # Table 3 beta01 = 16.500 (SE 72.500)
 
     # IIV on the logit scale. Table 3 reports SDs omega1-omega4 and the six
@@ -166,11 +166,11 @@ dePillis_2025_covid19Vaccine <- function() {
     km <- exp(lkm)
 
     # Individual parameters: logit-normal (Eq. 8)
-    kin_neutralizing_antibody <- expit(logitkin_neutralizing_antibody + e_sars_seropos_kin_neutralizing_antibody * SARS_SEROPOS + e_trt_tozinameran_kin_neutralizing_antibody * TRT_TOZINAMERAN + etalogitkin_neutralizing_antibody)
-    r2 <- expit(logitr2 + e_sars_seropos_r2 * SARS_SEROPOS + e_trt_tozinameran_r2 * TRT_TOZINAMERAN + etalogitr2)
-    r3 <- expit(logitr3 + e_sars_seropos_r3 * SARS_SEROPOS + e_trt_tozinameran_r3 * TRT_TOZINAMERAN + etalogitr3)
-    r4 <- expit(logitr4 + e_sars_seropos_r4 * SARS_SEROPOS + etalogitr4)
-    nab0 <- expit(logitnab0 + e_sars_seropos_nab0 * SARS_SEROPOS + etalogitnab0)
+    kin_neutralizing_antibody <- expit(logitkin_neutralizing_antibody + cov_sars_seropos_kin_neutralizing_antibody * SARS_SEROPOS + cov_trt_tozinameran_kin_neutralizing_antibody * TRT_TOZINAMERAN + etalogitkin_neutralizing_antibody)
+    r2 <- expit(logitr2 + cov_sars_seropos_r2 * SARS_SEROPOS + cov_trt_tozinameran_r2 * TRT_TOZINAMERAN + etalogitr2)
+    r3 <- expit(logitr3 + cov_sars_seropos_r3 * SARS_SEROPOS + cov_trt_tozinameran_r3 * TRT_TOZINAMERAN + etalogitr3)
+    r4 <- expit(logitr4 + cov_sars_seropos_r4 * SARS_SEROPOS + etalogitr4)
+    nab0 <- expit(logitnab0 + cov_sars_seropos_nab0 * SARS_SEROPOS + etalogitnab0)
 
     # Vaccine kinetics (Eq. 6): u(t) enters as a dose of amt = 1 infused over
     # 1 day into depot_antigen; V(0) = 0.

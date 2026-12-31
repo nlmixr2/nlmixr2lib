@@ -91,7 +91,7 @@ Mu_2022_equecabtageneAutoleucel <- function() {
     label("Maximal peripheral transgene level, Cmax, per ug of genomic DNA (copies/ug)") # Control stream THETA(5) = 67060.5; Table 2 'Cmax' = 67,060 Copy/ug
     ltmax <- log(8.65658)
     label("Time of maximal expansion, Tmax (day)") # Control stream THETA(6) = 8.65658; Table 2 'Tmax' = 8.657 Days
-    e_emd_cmax <- 0.46805
+    cov_emd_cmax <- 0.46805
     label("Multiplicative factor on Cmax for extramedullary disease (unitless)") # Control stream THETA(7) = 0.46805; Table 2 'Extramedullary spreading' = 0.468
 
     # IIV: exponential (log-normal) on every parameter. The control stream
@@ -117,7 +117,7 @@ Mu_2022_equecabtageneAutoleucel <- function() {
     fb <- exp(lfb + etalfb)
     alpha <- exp(lalpha + etalalpha)
     beta <- exp(lbeta + etalbeta)
-    cmax <- exp(lcmax + etalcmax) * e_emd_cmax^DIS_EMD
+    cmax <- exp(lcmax + etalcmax) * cov_emd_cmax^DIS_EMD
     tmax <- exp(ltmax + etaltmax)
 
     # Expansion rate (Eq. 2; control stream P = log(foldx)/TMAX)

@@ -134,7 +134,7 @@ Daryani_2016_fluorouracil_scaled_adult <- function() {
 
     # Mouse tumor growth and 5-FU effect (Table 1 'Efficacy study').
     lkgrow <- fixed(log(0.158)); label("Exponential tumor growth rate, mouse experiment one (1/h)") # Table 1 theta_Kexp,m,1 = 0.158
-    e_study_exp23_kgrow <- fixed(0.102); label("Additive change in exponential growth rate for mouse experiments two and three (1/h)") # Table 1 theta_Kexp,m,2/3 = 0.102
+    cov_study_exp23_kgrow <- fixed(0.102); label("Additive change in exponential growth rate for mouse experiments two and three (1/h)") # Table 1 theta_Kexp,m,2/3 = 0.102
     lkgrow_lin <- fixed(log(214000)); label("Linear tumor growth rate (1/h)") # Table 1 Klin,m = 214,000
     psi <- fixed(0.0936); label("Exponent switching tumor growth from exponential to linear (unitless)") # Table 1 Psi_m = 0.0936
     lkkill <- fixed(log(0.658)); label("Maximum 5-FU kill rate of proliferating tumor cells (1/h)") # Table 1 Kmax,m = 0.658
@@ -162,7 +162,7 @@ Daryani_2016_fluorouracil_scaled_adult <- function() {
     vmax_ecf <- exp(lvmax_ecf) * BSA
     km_ecf <- exp(lkm_ecf)
 
-    kgrow <- exp(lkgrow) + e_study_exp23_kgrow * STUDY_EXP23
+    kgrow <- exp(lkgrow) + cov_study_exp23_kgrow * STUDY_EXP23
     kgrow_lin <- exp(lkgrow_lin)
     kmax <- exp(lkkill)
     ec50 <- exp(lec50)

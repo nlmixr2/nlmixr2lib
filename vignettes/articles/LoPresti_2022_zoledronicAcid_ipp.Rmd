@@ -1,0 +1,439 @@
+---
+title: "Zoledronic acid uptake and IPP accumulation in breast cancer cells (Lo Presti 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Zoledronic acid uptake and IPP accumulation in breast cancer cells (Lo Presti 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 8, fig.height = 4)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Lo Presti, D'Orsi and De Gaetano built two small mechanistic models of what
+happens inside breast cancer cells exposed to zoledronic acid (ZA) in vitro.
+ZA moves from the culture medium into the cells. Inside the cells it inhibits
+farnesyl pyrophosphate synthase (FPPS), and the upstream metabolite
+isopentenyl pyrophosphate (IPP), the phosphoantigen that activates
+Vgamma9Vdelta2 T cells, accumulates.
+
+* **Model 1** (3 ODEs): intracellular ZA suppresses part of the IPP
+  elimination through an exponential term (Eq 3).
+* **Model 2** (4 ODEs and 1 algebraic equation): ZA binds the unbound enzyme,
+  forming a ZA + FPPS + IPP complex whose dissociation is slowed by IPP. IPP
+  elimination is proportional to the unbound enzyme percentage (Eqs 4-6).
+
+Both models share the ZA kinetics (Eqs 1-2). Each was fitted separately to
+two experiments: a **continuous** exposure (25 uM ZA left in the medium for
+48 h) and a **pulse** exposure (25 uM for 1 h, then the medium is replaced).
+The ZA parameters, as well as the IPP parameters, differ between the two
+experiments (Tables 2-4). The library therefore carries four model files:
+
+```{r models}
+fits <- tibble::tibble(
+  model = c("Model 1", "Model 1", "Model 2", "Model 2"),
+  experiment = c("continuous", "pulse", "continuous", "pulse"),
+  name = paste0(
+    "LoPresti_2022_zoledronicAcid_",
+    c("model1_continuous", "model1_pulse", "model2_continuous", "model2_pulse")
+  )
+)
+ui <- lapply(setNames(fits$name, fits$name), function(n) rxode2::rxode(readModelDb(n)))
+fits |>
+  rename("IPP model" = model, "Experiment" = experiment, "Library model" = name) |>
+  knitr::kable()
+```
+
+* Citation: `r ui[[1]]$reference`
+* Article: <https://doi.org/10.3390/pharmaceutics14061262> (open access)
+
+# Population
+
+These are in vitro models with no subjects. The authors digitised published
+data from two papers by groups at the University of Eastern Finland, INSERM
+and the University of Lyon (Section 2.1):
+
+* Raikkonen et al. 2009 (Br J Pharmacol 157:427-435): MCF-7 cells, both the
+  continuous and the pulse experiment, intracellular ZA (radioactivity) and
+  IPP (HPLC-ESI-MS) at 1, 3, 6, 12, 18, 24 and 48 h.
+* Benzaid et al. 2011 (Cancer Res 71:4562-4572): T47D cells, the pulse
+  experiment only, IPP at 0, 4, 8, 12, 24 and 42 h.
+
+Both lines were grown as monolayers in RPMI-1640 with 10% fetal bovine serum.
+For IPP, 10^6 cells were seeded per well of a 6-well plate; for ZA,
+4 x 10^6 cells per 10-cm dish. All intracellular quantities are expressed per
+mg of cell protein. The pulse fits pool the MCF-7 and T47D data. The same
+information is in each model's `population` metadata, for example
+`readModelDb("LoPresti_2022_zoledronicAcid_model1_continuous")()$population`.
+
+# Source trace
+
+Each `ini()` value carries an in-file comment naming its table. All structural
+values are ordinary-least-squares estimates. The authors fixed only `kXZ`
+(within-cell ZA loss) and `Y*+` (ZA left in the medium after rinsing), both
+at zero (Section 3.5).
+
+| Paper symbol | Library name | Model 1 cont. | Model 1 pulse | Model 2 cont. | Model 2 pulse | Source |
+|---|---|---|---|---|---|---|
+| kZY (1/h) | `lk_medium_intracellular` | 0.007 | 0.607 | 0.007 | 0.607 | Table 2 |
+| kYZ (1/h) | `lk_intracellular_medium` | 0.001 | 18.06 | 0.001 | 18.06 | Table 2 |
+| kXY (1/h) | `lkeff_medium` | 0.004 | 0.029 | 0.004 | 0.029 | Table 2 |
+| kXZ (1/h) | `keff_intracellular` | 0 (fixed) | 0 (fixed) | 0 (fixed) | 0 (fixed) | Table 2; Section 3.5 |
+| rhoZY (pmol/mg/uM) | `lrho_zy` | 25.46 | 14.91 | 25.46 | 14.91 | Table 2 |
+| Y*+ (uM) | `evid = 5` amount | -- | 0 | -- | 0 | Table 2 |
+| kXG (1/h) | `kxg` | 0.101 | 0 | 0.081 | 0 | Tables 4 / 3 |
+| kXGZ (1/h) | `lkxgz` | 13.25 | 2.391 | -- | -- | Table 4 |
+| lambdaGZ (mg/pmol) | `llambda_gz` | 0.195 | 0.377 | -- | -- | Table 4 |
+| kXGU (1/h/%) | `lkxgu` | -- | -- | 0.051 | 0.224 | Table 3 |
+| kBUZ (mg/pmol/h) | `lkbuz` | -- | -- | 0.099 | 0.150 | Table 3 |
+| kUBG (1/h) | `lkubg` | -- | -- | 0.168 | 0.057 | Table 3 |
+| lambdaUBG (mg/pmol) | `llambda_ubg` | -- | -- | 1.806 | 0.017 | Table 3 |
+| G0 (pmol/mg) | `lrbase` | 12.71 | 2.704 | 27.32 | 0.988 | Tables 4 / 3 |
+| kG (pmol/mg/h) | `kin` (derived) | 169.7 | 6.466 | 141.7 | 22.18 | Tables 4 / 3; Section 2.2 |
+| kXGtot (1/h) | `kxgtot` (derived) | 13.35 | 2.391 | 5.181 | 22.44 | Tables 4 / 3; Section 2.2 |
+
+| Equation | Library implementation | Source |
+|---|---|---|
+| dY/dt = -(kZY + kXY) Y + kYZ / rhoZY Z, Y(0) = 25 uM | `d/dt(medium)`; dose of 25 into `medium` at t = 0 | Eq 1 |
+| chi_pulse delta(t - t*) [Y - Y*+], t* = 1 h | `evid = 5` replacement of `medium` by 0 at t = 1 h (pulse only) | Eq 1; Section 3.2 |
+| dZ/dt = rhoZY kZY Y - (kXZ + kYZ) Z, Z(0) = 0 | `d/dt(intracellular)` | Eq 2 |
+| dG/dt = kG - (kXG + kXGZ exp(-lambdaGZ Z)) G, G(0) = G0 | `d/dt(ipp)`, `ipp(0) <- rbase` (Model 1) | Eq 3 |
+| kG = (kXG + kXGZ) G0 | `kin <- kxgtot * rbase` (Model 1) | Section 2.2 |
+| dB/dt = kBUZ Z U - kUBG exp(-lambdaUBG G) B, B(0) = 0 | `d/dt(fpps_bound)` (Model 2) | Eq 4 |
+| U = U(t0) - B, U(t0) = 100 | `fpps_unbound <- fpps_total - fpps_bound` (Model 2) | Eq 5 |
+| dG/dt = kG - (kXGU U + kXG) G, G(0) = G0 | `d/dt(ipp)` (Model 2) | Eq 6 |
+| kG = (kXGU U(t0) + kXG) G0 | `kin <- kxgtot * rbase` (Model 2) | Section 2.2 |
+
+The derived `kin` and `kxgtot` reproduce the printed kG and kXGtot:
+
+```{r derived}
+derived <- function(name) {
+  p <- ui[[name]]$theta
+  if (grepl("model1", name)) {
+    kxgtot <- p[["kxg"]] + exp(p[["lkxgz"]])
+  } else {
+    kxgtot <- exp(p[["lkxgu"]]) * 100 + p[["kxg"]]
+  }
+  c(kxgtot = kxgtot, kin = kxgtot * exp(p[["lrbase"]]))
+}
+chk_derived <- fits |>
+  mutate(
+    kxgtot = vapply(name, function(n) derived(n)[["kxgtot"]], numeric(1)),
+    kin = vapply(name, function(n) derived(n)[["kin"]], numeric(1)),
+    kxgtot_paper = c(13.35, 2.391, 5.181, 22.44),
+    kin_paper = c(169.7, 6.466, 141.7, 22.18)
+  )
+chk_derived |>
+  select(model, experiment, kxgtot, kxgtot_paper, kin, kin_paper) |>
+  rename(
+    "IPP model" = model, "Experiment" = experiment,
+    "kXGtot (library)" = kxgtot, "kXGtot (paper)" = kxgtot_paper,
+    "kG (library)" = kin, "kG (paper)" = kin_paper
+  ) |>
+  knitr::kable(digits = 3)
+# Printed parameters are rounded to 3-4 significant figures; the derived
+# rates agree to within that rounding (largest gap: Model 2 continuous kG,
+# 141.5 vs 141.7).
+stopifnot(
+  all(abs(chk_derived$kxgtot / chk_derived$kxgtot_paper - 1) < 0.005),
+  all(abs(chk_derived$kin / chk_derived$kin_paper - 1) < 0.005)
+)
+```
+
+# Simulation helpers
+
+A treatment is a 25 uM bolus into `medium` at t = 0. In the pulse experiment
+the medium is replaced at t* = 1 h by an `evid = 5` event that sets `medium`
+to the residue Y*+ = 0 uM. Observation rows sit on the `intracellular` ODE
+state; rxode2 returns every state at each observation time.
+
+```{r helpers}
+obs_times <- sort(unique(c(seq(0, 49, by = 0.25), 1, 24, 48)))
+
+make_events <- function(replace_medium) {
+  ev <- data.frame(
+    id = 1L, time = c(0, obs_times), evid = c(1L, rep(0L, length(obs_times))),
+    amt = c(25, rep(0, length(obs_times))), cmt = c("medium", rep("intracellular", length(obs_times)))
+  )
+  if (replace_medium) {
+    ev <- rbind(ev, data.frame(id = 1L, time = 1, evid = 5L, amt = 0, cmt = "medium"))
+  }
+  ev[order(ev$time, -ev$evid), ]
+}
+
+solve_fit <- function(name, replace_medium, params = NULL) {
+  out <- rxode2::rxSolve(
+    ui[[name]], make_events(replace_medium),
+    params = params, rtol = 1e-10, atol = 1e-10, returnType = "data.frame"
+  )
+  out$name <- name
+  out
+}
+
+at_time <- function(sim, t, col) {
+  v <- sim[[col]][abs(sim$time - t) < 1e-9]
+  # A time can appear twice when an evid = 5 row shares it; take the last.
+  if (length(v) < 1L) stop("no row at time ", t)
+  v[length(v)]
+}
+```
+
+# Continuous experiment (Figs 2 and 4)
+
+```{r continuous}
+sim_cont <- bind_rows(
+  solve_fit("LoPresti_2022_zoledronicAcid_model1_continuous", replace_medium = FALSE),
+  solve_fit("LoPresti_2022_zoledronicAcid_model2_continuous", replace_medium = FALSE)
+) |>
+  left_join(fits, by = "name")
+
+sim_cont |>
+  select(time, model, intracellular, ipp) |>
+  pivot_longer(c(intracellular, ipp), names_to = "quantity", values_to = "value") |>
+  mutate(quantity = recode(quantity,
+    intracellular = "Intracellular ZA, Z (pmol/mg protein)",
+    ipp = "IPP, G (pmol/mg protein)"
+  )) |>
+  ggplot(aes(time, value, colour = model)) +
+  geom_line() +
+  facet_wrap(~quantity, scales = "free_y") +
+  labs(x = "Time (h)", y = NULL, colour = NULL) +
+  theme_bw()
+```
+
+Replicates Figs 2 (Model 1) and 4 (Model 2) of Lo Presti 2022: intracellular
+ZA rises almost linearly to about 165 pmol/mg protein at 48 h (panel a of
+both figures), and IPP follows a sigmoid-like rise from G0 to a plateau near
+1,650-1,700 pmol/mg protein (panel b).
+
+Section 3.1 quotes the Model 1 prediction directly: IPP at 24 h is 1,460
+pmol/mg protein, which is 115 times its initial value, and at 48 h it is 130
+times the initial value.
+
+```{r continuous-check}
+m1c <- filter(sim_cont, name == "LoPresti_2022_zoledronicAcid_model1_continuous")
+g0_m1c <- at_time(m1c, 0, "ipp")
+cont_tab <- tibble::tribble(
+  ~quantity, ~library, ~paper,
+  "G(24 h) (pmol/mg protein)", at_time(m1c, 24, "ipp"), 1460,
+  "G(24 h) / G(0)", at_time(m1c, 24, "ipp") / g0_m1c, 115,
+  "G(48 h) / G(0)", at_time(m1c, 48, "ipp") / g0_m1c, 130
+) |>
+  mutate(pct_diff = 100 * (library / paper - 1))
+cont_tab |>
+  rename("Model 1, continuous" = quantity, "Library" = library, "Lo Presti 2022 (Section 3.1)" = paper, "% difference" = pct_diff) |>
+  knitr::kable(digits = 1)
+stopifnot(all(abs(cont_tab$pct_diff) < 1))
+```
+
+The three quoted values are reproduced to within 1%.
+
+Section 3.1 also describes the ZA time course with two ratios: Z(24 h) = 33
+Z(1 h) and Z(48 h) = 2 Z(24 h). The packaged Model 1 gives the ratios below.
+The paper calls this behaviour "described by the experimental data", so the
+ratios most likely come from the observations rather than from the fitted
+curve, which is close to linear in Fig 2a (a linear rise from zero gives a
+24-fold ratio at 24 h). The packaged curve matches Fig 2a.
+
+```{r za-ratios}
+tibble::tibble(
+  ratio = c("Z(24 h) / Z(1 h)", "Z(48 h) / Z(24 h)"),
+  library = c(
+    at_time(m1c, 24, "intracellular") / at_time(m1c, 1, "intracellular"),
+    at_time(m1c, 48, "intracellular") / at_time(m1c, 24, "intracellular")
+  ),
+  paper = c(33, 2)
+) |>
+  rename("Ratio" = ratio, "Library (Model 1, continuous)" = library, "Section 3.1" = paper) |>
+  knitr::kable(digits = 2)
+```
+
+In Model 2 the enzyme is fully bound within a few hours, after which IPP
+elimination falls to the irreducible `kxg`:
+
+```{r continuous-bound}
+m2c <- filter(sim_cont, name == "LoPresti_2022_zoledronicAcid_model2_continuous")
+ggplot(m2c, aes(time, fpps_bound)) +
+  geom_line() +
+  labs(x = "Time (h)", y = "FPPS bound in the complex, B (%)") +
+  theme_bw()
+stopifnot(
+  all(m2c$fpps_bound >= -1e-6 & m2c$fpps_bound <= 100 + 1e-6),
+  at_time(m2c, 12, "fpps_bound") > 99
+)
+```
+
+# Pulse experiment (Figs 3 and 5)
+
+The equations and Table 2 define the pulse removal exactly: at t* = 1 h the
+medium ZA jumps to Y*+ = 0. Simulated that way, the pulse ZA parameters
+(kYZ = 18.06 /h, which the authors themselves call an "unlikely value") empty
+the cells of ZA within minutes of the medium change, and IPP never rises
+above about 9 pmol/mg protein.
+
+The published pulse curves look nothing like this. Intracellular ZA (Figs 3a
+and 5a) drops only from about 12 to about 10.7 pmol/mg protein just after the
+change, then falls slowly to about 2.7 pmol/mg protein at 49 h. IPP (Figs 3b
+and 5b) peaks near 48-49 pmol/mg protein at about 12 h. A second simulation,
+with the medium left in place, comes much closer to those published curves.
+It is shown below only to diagnose the mismatch: the medium-not-replaced
+scenario is not an experiment the paper describes.
+
+```{r pulse}
+pulse_names <- c("LoPresti_2022_zoledronicAcid_model1_pulse", "LoPresti_2022_zoledronicAcid_model2_pulse")
+sim_pulse <- bind_rows(
+  lapply(pulse_names, function(n) {
+    bind_rows(
+      solve_fit(n, replace_medium = TRUE) |> mutate(scenario = "medium replaced at 1 h (as printed)"),
+      solve_fit(n, replace_medium = FALSE) |> mutate(scenario = "medium not replaced (diagnostic)")
+    )
+  })
+) |>
+  left_join(fits, by = "name")
+
+sim_pulse |>
+  select(time, model, scenario, intracellular, ipp) |>
+  pivot_longer(c(intracellular, ipp), names_to = "quantity", values_to = "value") |>
+  mutate(quantity = recode(quantity,
+    intracellular = "Intracellular ZA, Z (pmol/mg protein)",
+    ipp = "IPP, G (pmol/mg protein)"
+  )) |>
+  ggplot(aes(time, value, colour = scenario)) +
+  geom_line() +
+  facet_grid(quantity ~ model, scales = "free_y") +
+  labs(x = "Time (h)", y = NULL, colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r pulse-summary}
+pulse_tab <- sim_pulse |>
+  group_by(model, scenario) |>
+  summarise(
+    z_1h = at_time(pick(everything()), 1, "intracellular"),
+    z_2h = at_time(pick(everything()), 2, "intracellular"),
+    z_49h = at_time(pick(everything()), 49, "intracellular"),
+    ipp_peak = max(ipp),
+    t_peak = time[which.max(ipp)],
+    ipp_49h = at_time(pick(everything()), 49, "ipp"),
+    .groups = "drop"
+  )
+pulse_tab |>
+  rename(
+    "IPP model" = model, "Scenario" = scenario,
+    "Z at 1 h" = z_1h, "Z at 2 h" = z_2h, "Z at 49 h" = z_49h,
+    "IPP peak" = ipp_peak, "Time of IPP peak (h)" = t_peak, "IPP at 49 h" = ipp_49h
+  ) |>
+  knitr::kable(digits = 2)
+
+as_printed <- filter(pulse_tab, grepl("as printed", scenario))
+not_replaced <- filter(pulse_tab, grepl("not replaced", scenario))
+stopifnot(
+  nrow(as_printed) == 2L, nrow(not_replaced) == 2L,
+  # Before the medium change both scenarios are identical (about 12 pmol/mg
+  # protein, the Fig 3a / 5a value at 1 h).
+  all(abs(as_printed$z_1h - 11.8) < 0.2),
+  # As printed: cells emptied, IPP never approaches the ~49 published peak.
+  all(as_printed$z_2h < 1),
+  all(as_printed$ipp_peak < 10),
+  # Medium not replaced: a delayed IPP peak of the published shape, at
+  # 14.5-14.75 h and 57-59 pmol/mg protein (deterministic values).
+  all(not_replaced$t_peak >= 14 & not_replaced$t_peak <= 15.5),
+  all(not_replaced$ipp_peak > 55 & not_replaced$ipp_peak < 61)
+)
+```
+
+Even with the medium left in place, the peak (about 57-59 pmol/mg protein at
+about 14.5 h) sits above and later than the published 48-49 at about 12 h,
+and the ZA curve has no step at 1 h. The
+published curves are therefore consistent with a partial removal of medium ZA
+at t*. One way that could happen is the delta-function term of Eq 1 being
+applied over a single step of the authors' fixed-step Runge-Kutta integrator
+(Section 2.3). Without the authors' code the removed fraction cannot be
+recovered, and it is not fitted here. The library models implement the
+printed equations and the printed Y*+ = 0.
+
+# Mechanistic checks
+
+**Drug-free steady state.** Without ZA, kG is set so that IPP stays at G0 and
+(Model 2) all enzyme stays unbound.
+
+```{r steady-state}
+ev_nodrug <- data.frame(id = 1L, time = c(0, 1, 12, 48), evid = 0L, amt = 0, cmt = "intracellular")
+ss_tab <- bind_rows(lapply(fits$name, function(n) {
+  s <- rxode2::rxSolve(ui[[n]], ev_nodrug, rtol = 1e-10, atol = 1e-10, returnType = "data.frame")
+  g0 <- exp(ui[[n]]$theta[["lrbase"]])
+  data.frame(name = n, g0 = g0, max_rel_dev = max(abs(s$ipp / g0 - 1)))
+}))
+knitr::kable(ss_tab, digits = 10)
+stopifnot(nrow(ss_tab) == 4L, all(ss_tab$max_rel_dev < 1e-8))
+```
+
+**ZA mass balance.** The exchange terms of Eqs 1-2 conserve Z + rhoZY Y
+(pmol/mg protein). With the medium loss kXY switched off (kXZ is already zero)
+that total must stay at 25 rhoZY for the whole experiment.
+
+```{r mass-balance}
+mb_tab <- bind_rows(lapply(fits$name, function(n) {
+  s <- solve_fit(n, replace_medium = FALSE, params = c(lkeff_medium = log(1e-12)))
+  rho <- exp(ui[[n]]$theta[["lrho_zy"]])
+  tot <- s$intracellular + rho * s$medium
+  data.frame(name = n, total_expected = 25 * rho, max_rel_dev = max(abs(tot / (25 * rho) - 1)))
+}))
+knitr::kable(mb_tab, digits = 10)
+stopifnot(nrow(mb_tab) == 4L, all(mb_tab$max_rel_dev < 1e-6))
+```
+
+# NCA
+
+The models describe in vitro concentrations in a culture well, not plasma
+exposure, and the paper reports no NCA parameters. A non-compartmental
+analysis would have nothing to be compared with, so this article checks the
+model against the quantities the paper prints (above) instead.
+
+# Assumptions and deviations
+
+* **Pulse medium replacement does not reproduce the published pulse figures.**
+  The library implements Eq 1 and Table 2 as printed: `evid = 5` sets `medium`
+  to Y*+ = 0 at t* = 1 h. With the pulse parameters this drains the cells of
+  ZA within minutes and removes the IPP peak. Figs 3 and 5 instead match a
+  medium that is only slightly depleted at the change (see "Pulse
+  experiment"). The authors' code is not published, so the discrepancy is
+  documented rather than corrected, and no parameter was adjusted.
+* **Four fits, four files.** The authors fitted each model separately to each
+  experiment, and even the shared ZA kinetic parameters differ between the
+  experiments (Table 2). Each fit is a separate library model. The pulse fits
+  pool MCF-7 and T47D data, as the authors did.
+* **kG and kXGtot are derived, not stored.** Section 2.2 defines kG from the
+  drug-free steady state, so the models compute `kin` and `kxgtot` from the
+  estimated parameters. They agree with the printed Tables 3-4 to within
+  rounding. Model 1 continuous kXGtot is 13.35 /h in Table 4, but 13.24 /h in
+  Section 3.1 and the abstract (where it is called kXGZ). The table value
+  (= 0.101 + 13.25) is used.
+* **Zero-valued estimates.** kXG is estimated at 0 in both pulse fits. It is
+  kept on the linear scale (`kxg`) in all four files, so that a zero is
+  representable and the four files share one parameterisation. kXZ is
+  `fixed(0)`, as Section 3.5 states.
+* **Pulse kXGU.** Table 3 prints kXGU = 0.224 /h/% and kXGtot = 22.44 /h,
+  which implies 0.2244. The printed 0.224 is used (kXGtot = 22.4 /h, a 0.2%
+  difference).
+* **No variability or residual error.** The models were fitted by ordinary
+  least squares to digitised mean data. They are deterministic typical-value
+  models with no `eta` or residual-error terms. The authors' identifiability
+  analysis (Table 5) reports that the IPP sub-model parameters are poorly
+  identified from these data (CVs of 63% to over 1,000%).
+* **Units.** Intracellular quantities are pmol per mg of cell protein, written
+  `pmol/mg` in the labels. The medium ZA concentration is in uM. Section 2.1
+  writes the applied concentration as "25 uM/mL"; Eq 1 sets Y(t0) = 25 uM,
+  which is the value used.
+* **Errata.** A search of Europe PMC and the journal on 2026-12-27 found no
+  correction notice for this article.

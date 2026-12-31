@@ -157,10 +157,10 @@ Widmer_2006_imatinib_demographic <- function() {
     # ----- Demographic covariate slopes on CL/F (Eq. 3, p. 100; Appendix I final row, p. 107) -----
     # Sex slope theta_5 on Vd (Eq. 4, Delta OF = -5.1) is omitted from
     # Appendix I (no theta_5 column printed) and left unencoded.
-    e_wt_cl <- 12.7; label("Linear body-weight slope on CL/F per relative deviation from 70 kg (L/h)")  # Appendix I final row: theta_1 = 12.7
-    e_sexf_cl <- 0.8; label("Sex half-difference on CL/F, +male / -female via q = 1 - SEXF (L/h)")  # Appendix I final row: theta_2 = 0.8
-    e_age_cl <- -2.1; label("Linear age slope on CL/F per relative deviation from 50 years (L/h)")  # Appendix I final row: theta_3 = -2.1
-    e_tumtp_gist_cl <- -1.0; label("Diagnosis half-difference on CL/F, +GIST / -CML (L/h)")  # Appendix I final row: theta_4 = -1.0
+    cov_wt_cl <- 12.7; label("Linear body-weight slope on CL/F per relative deviation from 70 kg (L/h)")  # Appendix I final row: theta_1 = 12.7
+    cov_sexf_cl <- 0.8; label("Sex half-difference on CL/F, +male / -female via q = 1 - SEXF (L/h)")  # Appendix I final row: theta_2 = 0.8
+    cov_age_cl <- -2.1; label("Linear age slope on CL/F per relative deviation from 50 years (L/h)")  # Appendix I final row: theta_3 = -2.1
+    cov_tumtp_gist_cl <- -1.0; label("Diagnosis half-difference on CL/F, +GIST / -CML (L/h)")  # Appendix I final row: theta_4 = -1.0
 
     # ----- Inter-individual variability (Table 2, p. 103, Demographic; Eq. 14 log-normal) -----
     # Exact log-normal variance omega^2 = log(CV^2 + 1). Results p. 103
@@ -184,10 +184,10 @@ Widmer_2006_imatinib_demographic <- function() {
     ka <- exp(lka)
     cl <- (
       exp(lcl) +
-        e_wt_cl * (WT - 70) / 70 +
-        e_sexf_cl * q_male - e_sexf_cl * (1 - q_male) +
-        e_age_cl * (AGE - 50) / 50 +
-        e_tumtp_gist_cl * TUMTP_GIST - e_tumtp_gist_cl * (1 - TUMTP_GIST)
+        cov_wt_cl * (WT - 70) / 70 +
+        cov_sexf_cl * q_male - cov_sexf_cl * (1 - q_male) +
+        cov_age_cl * (AGE - 50) / 50 +
+        cov_tumtp_gist_cl * TUMTP_GIST - cov_tumtp_gist_cl * (1 - TUMTP_GIST)
     ) * exp(etalcl)
     vc <- exp(lvc + etalvc)
 

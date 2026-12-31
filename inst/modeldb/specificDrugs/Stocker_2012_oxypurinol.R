@@ -110,15 +110,15 @@ Stocker_2012_oxypurinol <- function() {
     # value 1.0 (linear scaling), consistent with the absence of a
     # Table 3 row for theta9 and with the typical fixed-exponent
     # convention for V/F allometric scaling (Anderson & Holford).
-    e_lbm_vc <- fixed(1.0); label("Allometric LBW exponent on V/Fm (unitless)")                     # Stocker 2012 Results equation page 480: TVV/Fm = theta2 * (LBW/60)^theta9; theta9 not reported in Table 3, inferred fixed at theoretical 1.0
+    cov_lbm_vc <- fixed(1.0); label("Allometric LBW exponent on V/Fm (unitless)")                     # Stocker 2012 Results equation page 480: TVV/Fm = theta2 * (LBW/60)^theta9; theta9 not reported in Table 3, inferred fixed at theoretical 1.0
 
     # Covariate effects on CL/Fm. Linear-deviation multiplicative form
     # (NONMEM "additive on theta1" / linear-deviation scaling): CL =
     # TVCL * (1 + theta6 * (CRCL - 37.6)) * (1 + theta7 * DIUR) *
     # (1 + theta8 * PROB).
-    e_crcl_cl              <-  0.0250; label("CRCL slope on CL/Fm: per mL/min of (CRCL - 37.6) deviation (1/(mL/min))") # Stocker 2012 Table 3: theta6 = 0.0250 (0.021, 0.028)
-    e_conmed_diuretic_cl       <- -0.294;  label("Fractional change in CL/Fm with concomitant any-class diuretic; CONMED_DIURETIC = 1 (unitless)")    # Stocker 2012 Table 3: theta7 = -0.294 (-0.386, -0.207); -29.4%
-    e_conmed_probenecid_cl <-  0.383;  label("Fractional change in CL/Fm with concomitant probenecid; CONMED_PROBENECID = 1 (unitless)")      # Stocker 2012 Table 3: theta8 = 0.383 (0.264, 0.499); +38.3%
+    cov_crcl_cl              <-  0.0250; label("CRCL slope on CL/Fm: per mL/min of (CRCL - 37.6) deviation (1/(mL/min))") # Stocker 2012 Table 3: theta6 = 0.0250 (0.021, 0.028)
+    cov_conmed_diuretic_cl       <- -0.294;  label("Fractional change in CL/Fm with concomitant any-class diuretic; CONMED_DIURETIC = 1 (unitless)")    # Stocker 2012 Table 3: theta7 = -0.294 (-0.386, -0.207); -29.4%
+    cov_conmed_probenecid_cl <-  0.383;  label("Fractional change in CL/Fm with concomitant probenecid; CONMED_PROBENECID = 1 (unitless)")      # Stocker 2012 Table 3: theta8 = 0.383 (0.264, 0.499); +38.3%
 
     # IIV. Stocker 2012 Methods (p. 479) describes the IIV as
     # population parameter variability comprising between-subject
@@ -162,9 +162,9 @@ Stocker_2012_oxypurinol <- function() {
     # covariate) form preserves the meaning that each theta is the
     # fractional change in CL/Fm at the covariate's reference state
     # (CRCL = ref_crcl, DIUR = 0, PROB = 0).
-    cov_cl <- (1 + e_crcl_cl              * (CRCL - ref_crcl)) *
-              (1 + e_conmed_diuretic_cl       * CONMED_DIURETIC) *
-              (1 + e_conmed_probenecid_cl * CONMED_PROBENECID)
+    cov_cl <- (1 + cov_crcl_cl              * (CRCL - ref_crcl)) *
+              (1 + cov_conmed_diuretic_cl       * CONMED_DIURETIC) *
+              (1 + cov_conmed_probenecid_cl * CONMED_PROBENECID)
 
     # Occasion flags: one BOV eta applies per record. A single-occasion
     # simulation passes OCC = 1.
@@ -179,7 +179,7 @@ Stocker_2012_oxypurinol <- function() {
     # Individual parameters.
     ka <- exp(lka)
     cl <- exp(lcl + etalcl + iov_cl) * cov_cl
-    vc <- exp(lvc + etalvc) * (LBM / ref_lbm)^e_lbm_vc
+    vc <- exp(lvc + etalvc) * (LBM / ref_lbm)^cov_lbm_vc
     kel <- cl / vc
 
     # ODE system: one-compartment with first-order absorption /

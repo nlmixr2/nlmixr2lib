@@ -178,10 +178,10 @@ Lill_2022_oral2cmt_malariaBliss <- function() {
     lvc_drugx1 <- fixed(log(85)); label("Apparent central volume of compound 1 at 71.2 kg (L)")  # Text S2 'Vcx1 = 85 (9)'
     lq_drugx1 <- fixed(log(10)); label("Apparent intercompartmental clearance of compound 1 at 71.2 kg (L/h)")  # Text S2 'Q1x1 = 10 (3.5)'
     lvp_drugx1 <- fixed(log(1000)); label("Apparent peripheral volume of compound 1 at 71.2 kg (L)")  # Text S2 'Vp1x1 = 1000 (5.5)'
-    e_dose_ka_drugx1 <- fixed(-0.4); label("Exponent of the weight-normalised dose (AUC1) on compound 1 ka (unitless)")  # Text S2 'beta_kax1(AUC1) = -0.4 (8)'
-    e_dose_cl_drugx1 <- fixed(-0.35); label("Exponent of the weight-normalised dose (AUC1) on compound 1 CL (unitless)")  # Text S2 'beta_CLx1(AUC1) = -0.35 (15)'
-    e_wt_cl_q_drugx1 <- fixed(0.75); label("Allometric exponent of WT on compound 1 CL and Q (unitless)")  # Text S2 'beta_CLx1(WT0) = 0.75 (0)', 'beta_Q1x1(WT0) = 0.75 (0)'
-    e_wt_vc_vp_drugx1 <- fixed(1); label("Allometric exponent of WT on compound 1 Vc and Vp (unitless)")  # Text S2 'beta_Vcx1(WT0) = 1 (0)', 'beta_Vp1x1(WT0) = 1 (0)'
+    cov_dose_ka_drugx1 <- fixed(-0.4); label("Exponent of the weight-normalised dose (AUC1) on compound 1 ka (unitless)")  # Text S2 'beta_kax1(AUC1) = -0.4 (8)'
+    cov_dose_cl_drugx1 <- fixed(-0.35); label("Exponent of the weight-normalised dose (AUC1) on compound 1 CL (unitless)")  # Text S2 'beta_CLx1(AUC1) = -0.35 (15)'
+    cov_wt_cl_q_drugx1 <- fixed(0.75); label("Allometric exponent of WT on compound 1 CL and Q (unitless)")  # Text S2 'beta_CLx1(WT0) = 0.75 (0)', 'beta_Q1x1(WT0) = 0.75 (0)'
+    cov_wt_vc_vp_drugx1 <- fixed(1); label("Allometric exponent of WT on compound 1 Vc and Vp (unitless)")  # Text S2 'beta_Vcx1(WT0) = 1 (0)', 'beta_Vp1x1(WT0) = 1 (0)'
 
     # ---- Compound 2 PK ----
     lfdepot_drugx2 <- fixed(log(1)); label("Relative bioavailability of compound 2 (fraction)")  # Text S2 'Fabs1x2 = 1 (0)'
@@ -191,8 +191,8 @@ Lill_2022_oral2cmt_malariaBliss <- function() {
     lvc_drugx2 <- fixed(log(550)); label("Apparent central volume of compound 2 at 71.2 kg (L)")  # Text S2 'Vcx2 = 550 (10)'
     lq_drugx2 <- fixed(log(300)); label("Apparent intercompartmental clearance of compound 2 at 71.2 kg (L/h)")  # Text S2 'Q1x2 = 300 (7)'
     lvp_drugx2 <- fixed(log(30000)); label("Apparent peripheral volume of compound 2 at 71.2 kg (L)")  # Text S2 'Vp1x2 = 30000 (7)'
-    e_wt_cl_q_drugx2 <- fixed(0.75); label("Allometric exponent of WT on compound 2 CL and Q (unitless)")  # Text S2 'beta_CLx2(WT0) = 0.75 (0)', 'beta_Q1x2(WT0) = 0.75 (0)'
-    e_wt_vc_vp_drugx2 <- fixed(1); label("Allometric exponent of WT on compound 2 Vc and Vp (unitless)")  # Text S2 'beta_Vcx2(WT0) = 1 (0)', 'beta_Vp1x2(WT0) = 1 (0)'
+    cov_wt_cl_q_drugx2 <- fixed(0.75); label("Allometric exponent of WT on compound 2 CL and Q (unitless)")  # Text S2 'beta_CLx2(WT0) = 0.75 (0)', 'beta_Q1x2(WT0) = 0.75 (0)'
+    cov_wt_vc_vp_drugx2 <- fixed(1); label("Allometric exponent of WT on compound 2 Vc and Vp (unitless)")  # Text S2 'beta_Vcx2(WT0) = 1 (0)', 'beta_Vp1x2(WT0) = 1 (0)'
 
     # ---- Parasite dynamics and drug effect ----
     lkgrow <- fixed(log(0.065)); label("Net parasite growth rate (1/h)")  # Text S2 'GR = 0.065 (6)'
@@ -238,28 +238,28 @@ Lill_2022_oral2cmt_malariaBliss <- function() {
     fdose_cl_drugx1 <- 1
     if (DOSE_DRUGX1_MG > 0) {
       auc1 <- DOSE_DRUGX1_MG / WT^0.75
-      fdose_ka_drugx1 <- (auc1 / 7.37021451809472)^e_dose_ka_drugx1
-      fdose_cl_drugx1 <- (auc1 / 7.37021451809472)^e_dose_cl_drugx1
+      fdose_ka_drugx1 <- (auc1 / 7.37021451809472)^cov_dose_ka_drugx1
+      fdose_cl_drugx1 <- (auc1 / 7.37021451809472)^cov_dose_cl_drugx1
     }
 
     # ---- Individual PK parameters, compound 1 ----
     fdepot_drugx1 <- exp(lfdepot_drugx1)
     ka_drugx1 <- exp(lka_drugx1 + etalka_drugx1) * fdose_ka_drugx1
     tlag_drugx1 <- exp(ltlag_drugx1 + etaltlag_drugx1)
-    cl_drugx1 <- exp(lcl_drugx1 + etalcl_drugx1) * (WT / 71.2)^e_wt_cl_q_drugx1 * fdose_cl_drugx1
-    vc_drugx1 <- exp(lvc_drugx1 + etalvc_drugx1) * (WT / 71.2)^e_wt_vc_vp_drugx1
-    q_drugx1 <- exp(lq_drugx1 + etalq_drugx1) * (WT / 71.2)^e_wt_cl_q_drugx1
-    vp_drugx1 <- exp(lvp_drugx1 + etalvp_drugx1) * (WT / 71.2)^e_wt_vc_vp_drugx1
+    cl_drugx1 <- exp(lcl_drugx1 + etalcl_drugx1) * (WT / 71.2)^cov_wt_cl_q_drugx1 * fdose_cl_drugx1
+    vc_drugx1 <- exp(lvc_drugx1 + etalvc_drugx1) * (WT / 71.2)^cov_wt_vc_vp_drugx1
+    q_drugx1 <- exp(lq_drugx1 + etalq_drugx1) * (WT / 71.2)^cov_wt_cl_q_drugx1
+    vp_drugx1 <- exp(lvp_drugx1 + etalvp_drugx1) * (WT / 71.2)^cov_wt_vc_vp_drugx1
 
     # ---- Individual PK parameters, compound 2 ----
     fdepot_drugx2 <- exp(lfdepot_drugx2)
     ka_drugx2 <- exp(lka_drugx2 + etalka_drugx2)
     tlag_drugx2 <- exp(ltlag_drugx2 + etaltlag_drugx2)
-    cl_drugx2 <- exp(lcl_drugx2 + etalcl_drugx2) * (WT / 71.2)^e_wt_cl_q_drugx2
+    cl_drugx2 <- exp(lcl_drugx2 + etalcl_drugx2) * (WT / 71.2)^cov_wt_cl_q_drugx2
     # corr(CLx2, Vcx2) = 1: the Vc eta is the CL eta times 0.7 / 0.65
-    vc_drugx2 <- exp(lvc_drugx2 + etalcl_drugx2 * 0.7 / 0.65) * (WT / 71.2)^e_wt_vc_vp_drugx2
-    q_drugx2 <- exp(lq_drugx2 + etalq_drugx2) * (WT / 71.2)^e_wt_cl_q_drugx2
-    vp_drugx2 <- exp(lvp_drugx2 + etalvp_drugx2) * (WT / 71.2)^e_wt_vc_vp_drugx2
+    vc_drugx2 <- exp(lvc_drugx2 + etalcl_drugx2 * 0.7 / 0.65) * (WT / 71.2)^cov_wt_vc_vp_drugx2
+    q_drugx2 <- exp(lq_drugx2 + etalq_drugx2) * (WT / 71.2)^cov_wt_cl_q_drugx2
+    vp_drugx2 <- exp(lvp_drugx2 + etalvp_drugx2) * (WT / 71.2)^cov_wt_vc_vp_drugx2
 
     # ---- Individual PD parameters ----
     kgrow <- exp(lkgrow)
