@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Arora 2009 HIV drug-resistance emergence QSP with large genetic barriers, one model per barrier `n = 2..5` (`Arora_2009_tipranavir_n2_qsp` .. `n5_qsp`) ([doi:10.1371/journal.pcbi.1000305](https://doi.org/10.1371/journal.pcbi.1000305)) -- in-vitro HIV-1 serial-passage selection under a protease inhibitor (tipranavir), with the expected-waiting-time emergence mechanism of the paper.
+
 - Add Ohashi 2018 serum insulin and C-peptide hepatic/peripheral clearance ([doi:10.1038/s41540-018-0051-6](https://doi.org/10.1038/s41540-018-0051-6)) -- adults with normal glucose tolerance, borderline type, and type 2 diabetes during a consecutive hyperglycemic and hyperinsulinemic-euglycemic clamp.
 
 - Add Park 2018 remifentanil probability of adequate sedation ([doi:10.17245/jdapm.2018.18.5.295](https://doi.org/10.17245/jdapm.2018.18.5.295)) -- ASA I-II adults undergoing maxillary plate removal under dexmedetomidine sedation.
