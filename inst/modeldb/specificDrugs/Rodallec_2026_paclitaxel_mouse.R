@@ -41,10 +41,7 @@ Rodallec_2026_paclitaxel_mouse <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "lemax1",
-    "lemax2"
-  )
+  paper_specific_parameters <- c("lemax1", "lemax2", "llog_capacity_ratio")
 
   compartmentData <- list(
     depot = list(
@@ -124,7 +121,7 @@ Rodallec_2026_paclitaxel_mouse <- function() {
 
     # Pharmacodynamic parameters -- Table S2 (full-dataset retrained model) and Materials and Methods
     lrbase <- fixed(log(10)); label("Initial tumor volume at inoculation TV0 (mm^3)") # Materials and Methods & Table S3: TV0 = 10 mm^3 (10^7 cells at t = 0)
-    lgamma <- log(7.17); label("Reduced-Gompertz population growth parameter gamma (unitless)") # Table S2: gamma = 7.17 (RSE 5.25%)
+    llog_capacity_ratio <- log(7.17); label("Reduced-Gompertz population growth parameter gamma (unitless)") # Table S2: gamma = 7.17 (RSE 5.25%)
     lbeta <- log(0.0013); label("Reduced-Gompertz exponential growth-deceleration rate beta (1/h)") # Table S2: beta = 0.0013 h^-1 (RSE 10.3%)
     lktr <- log(0.05); label("Damaged-cell transit rate constant ktran (1/h)") # Table S2: ktran = 0.05 h^-1 (RSE 0.402%)
     lemax1 <- log(15.48); label("Maximum drug-kill rate for first administration Emax1 (1/h)") # Table S2: Emax1 = 15.48 h^-1 (RSE 40.1%)
@@ -155,7 +152,7 @@ Rodallec_2026_paclitaxel_mouse <- function() {
 
     # 2. Individual pharmacodynamic parameters
     rbase <- exp(lrbase)
-    gamma <- exp(lgamma)
+    log_capacity_ratio <- exp(llog_capacity_ratio)
     beta <- exp(lbeta + etalbeta)
     ktr <- exp(lktr)
     emax1 <- exp(lemax1 + etalemax1)
@@ -180,7 +177,7 @@ Rodallec_2026_paclitaxel_mouse <- function() {
 
     # 5. Reduced-Gompertz tumor growth and Simeoni 3-stage damaged-cell transit (Equation S1)
     tv_pos <- max(cycling_cells, 1e-12)
-    growth <- beta * (gamma - log(tv_pos / rbase)) * cycling_cells
+    growth <- beta * (log_capacity_ratio - log(tv_pos / rbase)) * cycling_cells
     if (cycling_cells <= 0) {
       growth <- 0
     }

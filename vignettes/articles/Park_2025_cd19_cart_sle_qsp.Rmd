@@ -367,7 +367,7 @@ autoantibody and complement layers.
 base <- solve_typical(seq(0, 730, by = 1))
 
 aab_plateau <- base$aab[nrow(base)]
-c3_closed   <- c30 * (aab0 / aab_plateau)^lin("lgamma_c3")
+c3_closed   <- c30 * (aab0 / aab_plateau)^lin("lpow_c3")
 
 tibble::tibble(
   Quantity = c("aab plateau (IU/L)", "C3 plateau, simulated (mg/L)",

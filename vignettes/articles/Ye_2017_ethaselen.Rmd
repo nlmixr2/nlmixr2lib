@@ -45,7 +45,7 @@ The integrated model is paper Equations 3-9; parameter values are from Table 1. 
 | `kill = Emax*P / (EC50 + P)` | n/a          | Eq 8                                                                                  |
 | `lkin` (Kin)              | `log(8.27)`     | Table 1: Kin = 8.27 U/mL/d (RSE 42.4%)                                                |
 | `lrbase` (Base)           | `log(39.7)`     | Table 1: Base = 39.7 U/mL (RSE 8.6%)                                                  |
-| `lgamma` (gamma1)         | `log(0.021)`    | Table 1: gamma1 = 0.021 d/mm (RSE 16.5%)                                              |
+| `lslope_kin_growth_rate` (gamma1)         | `log(0.021)`    | Table 1: gamma1 = 0.021 d/mm (RSE 16.5%)                                              |
 | `lsmax` (Smax)            | `log(5.95)`     | Table 1: Smax = 5.95 (RSE 31.9%)                                                      |
 | `lsc50` (SC50)            | `log(136)`      | Table 1: SC50 = 136 mg/kg (RSE 25.2%)                                                 |
 | `lhill` (gamma2)          | `log(2.29)`     | Table 1: gamma2 = 2.29 (RSE 17.3%)                                                    |

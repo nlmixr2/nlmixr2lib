@@ -18,7 +18,7 @@ Mazzocco_2015_temozolomide <- function() {
   )
   vignette <- "Mazzocco_2015_temozolomide"
   paper_specific_compartments <- c("prolif", "quiesc", "quiescDam")
-  paper_specific_parameters <- c("lrbase_quiesc", "lres", "llambdap", "lkpq", "lkqpp", "ldqp")
+  paper_specific_parameters <- c("lres", "llambdap", "lkpq", "lkqpp", "ldqp")
 
   units <- list(
     time = "month",
@@ -100,7 +100,7 @@ Mazzocco_2015_temozolomide <- function() {
     lkpq      <- log(0.0429);  label("Proliferative->quiescent transition rate kPQ (1/month)")                      # Mazzocco 2015 Table 2: kPQ = 0.0429 (RSE 21%)
     lkqpp     <- log(0.00947); label("Damaged-quiescent->proliferative repair rate kQpP, 1p/19q non-codeleted reference (1/month)") # Mazzocco 2015 Table 2: kQpP non-codel = 0.00947 (RSE 42%)
     ldqp      <- log(0.0188);  label("Damaged-quiescent death rate dQp (1/month)")                                  # Mazzocco 2015 Table 2: dQp = 0.0188 (RSE 19%)
-    lgamma    <- log(0.254);   label("TMZ tumour-cell death rate constant gamma, p53 wild-type reference (unitless)") # Mazzocco 2015 Table 2: gamma p53 wild = 0.254 (RSE 18%)
+    lkkill    <- log(0.254);   label("TMZ tumour-cell death rate constant gamma, p53 wild-type reference (unitless)") # Mazzocco 2015 Table 2: gamma p53 wild = 0.254 (RSE 18%)
     lres      <- log(0.1);     label("Acquired-resistance rate res; multiplies exp(-res*t) on the proliferative-tissue drug effect (1/month)") # Mazzocco 2015 Table 2: res = 0.1 (RSE 22%)
 
     # KDE is FIXED at 8.3 /month per Mazzocco 2015 Table 2 (paper text:
@@ -124,7 +124,7 @@ Mazzocco_2015_temozolomide <- function() {
     #   kQpP  = kQpP_p0  * exp(cov_codel_kqpp * TUM_1P19Q_CODEL)
     # cov_p53_gamma   = log(0.143 / 0.254) = -0.5743
     # cov_codel_kqpp  = log(0.00807 / 0.00947) = -0.1601
-    cov_p53_gamma   <- -0.5743; label("Effect of TP53 mutation on log(gamma); log-fold change (unitless)")                      # log(0.143 / 0.254) per Mazzocco 2015 Table 2: gamma_mut = 0.143, gamma_wt = 0.254
+    cov_p53_kkill   <- -0.5743; label("Effect of TP53 mutation on log(gamma); log-fold change (unitless)")                      # log(0.143 / 0.254) per Mazzocco 2015 Table 2: gamma_mut = 0.143, gamma_wt = 0.254
     cov_codel_kqpp  <- -0.1601; label("Effect of 1p/19q codeletion on log(kQpP); log-fold change (unitless)")                    # log(0.00807 / 0.00947) per Mazzocco 2015 Table 2: kQpP_codel = 0.00807, kQpP_noncodel = 0.00947
 
     # Inter-individual variability (IIV). Mazzocco 2015 Table 2 reports
@@ -136,7 +136,7 @@ Mazzocco_2015_temozolomide <- function() {
     etalkpq      ~ 0.5045   # CV 81% -> omega^2 = log(0.81^2 + 1) per Mazzocco 2015 Table 2
     etalkqpp     ~ log(1 + 1.62^2)  # CV 162% per Mazzocco 2015 Table 2
     etaldqp      ~ 0.5556   # CV 86.2% -> omega^2 = log(0.862^2 + 1) per Mazzocco 2015 Table 2
-    etalgamma    ~ 0.3857   # CV 68.6% -> omega^2 = log(0.686^2 + 1) per Mazzocco 2015 Table 2
+    etalkkill    ~ 0.3857   # CV 68.6% -> omega^2 = log(0.686^2 + 1) per Mazzocco 2015 Table 2
     etalres      ~ 0.4996   # CV 80.5% -> omega^2 = log(0.805^2 + 1) per Mazzocco 2015 Table 2
 
     # KDE IIV is reported as "50 (FIXED)" in Table 2 -- the value of the
@@ -159,7 +159,7 @@ Mazzocco_2015_temozolomide <- function() {
     kpq      <- exp(lkpq + etalkpq)
     kqpp     <- exp(lkqpp + etalkqpp + cov_codel_kqpp * TUM_1P19Q_CODEL)
     dqp      <- exp(ldqp + etaldqp)
-    gamma    <- exp(lgamma + etalgamma + cov_p53_gamma * TUM_TP53_MUT)
+    kkill    <- exp(lkkill + etalkkill + cov_p53_kkill * TUM_TP53_MUT)
     res      <- exp(lres + etalres)
     kel      <- exp(lkel + etalkel)
     tsmax        <- exp(ltsmax)
@@ -186,7 +186,7 @@ Mazzocco_2015_temozolomide <- function() {
     # regardless of the sign of exp(-res*t).
     tumor_size <- prolif + quiesc + quiescDam
 
-    drugEffect       <- gamma * kel * depot_kpd
+    drugEffect       <- kkill * kel * depot_kpd
     drugEffectProlif <- drugEffect * exp(-res * t)
 
     d/dt(depot_kpd)   <- -kel * depot_kpd

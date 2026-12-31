@@ -1,0 +1,15 @@
+names:
+- lgamma_disp
+type: log-transformed-pk
+role: Log of the slowest hybrid rate constant `gamma` / `lambda3` of a three-compartment
+  (tri-exponential) disposition (1 / time), the terminal exponent. Bare form inside
+  `model()` is `gamma_disp`. The sibling of `lalpha` and `lbeta`, used with them when
+  a source reports the model on its macro scale; a tri-exponential fitted to one
+  site suffixes the site (`lgamma_disp_sf`).
+example_models:
+- Reed_2024_fentanyl_horse.R
+- Yu_2026_dexamethasone_horse_mpbpk.R
+notes: The `_disp` suffix keeps it apart from `lgamma`, the growth-law shape exponent.
+gloss: canonical log-transformed terminal hybrid rate constant of a tri-exponential
+  disposition
+section: Paper-named mechanistic parameters

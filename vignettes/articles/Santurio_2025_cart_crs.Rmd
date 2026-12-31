@@ -120,7 +120,7 @@ st <- tibble::tribble(
   "muE",    "0.3697",   "1/day",        "Expander CAR-T death/exhaustion",      "S3 Table (M44)",
   "muP",    "0.0046",   "1/day",        "Persister CAR-T death",                "S3 Table (M44)",
   "kgrow",    "0.0871",   "1/day",        "Tumor growth rate",                    "S3 Table (M44)",
-  "gamma",  "0.6668",   "1/day",        "Antigen-positive tumor kill rate",     "S3 Table (M44)",
+  "kkill",  "0.6668",   "1/day",        "Antigen-positive tumor kill rate",     "S3 Table (M44)",
   "A",      "2.18e7",   "cells",        "Antigen-binding half-saturation",      "S3 Table (M44)",
   "B",      "6.12e5",   "cells",        "Tumor-kill half-saturation",           "S3 Table (M44)",
   "g0",     "0.0160",   "unitless",     "Antigen-negative kill reduction",      "S3 Table (M44)",

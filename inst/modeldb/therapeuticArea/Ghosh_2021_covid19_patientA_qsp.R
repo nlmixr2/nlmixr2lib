@@ -157,7 +157,7 @@ Ghosh_2021_covid19_patientA_qsp <- function() {
     # ------------------------------------------------------------------
     lpi_h <- fixed(log(4e3))
     label("Production rate of healthy cells Pi (cells/mL/day)") # Table 1: Pi = 4e3 cells mL^-1 day^-1 [41]
-    lgamma_v <- fixed(log(0.5))
+    lslope_inhibition_virus <- fixed(log(0.5))
     label("Strength of viral immunosuppression gamma; assumed (mL/copies)") # Table 1: gamma = 0.5 mL (RNA copies)^-1 (assumed)
     lp1 <- fixed(log(0.001))
     label("Rate of infected-cell killing by T cells p1; assumed (mL/(cells*day))") # Table 1: p1 = 0.001 mL cells^-1 day^-1 (assumed)
@@ -230,7 +230,7 @@ Ghosh_2021_covid19_patientA_qsp <- function() {
     mu3 <- exp(lmu3)
 
     pi_h <- exp(lpi_h)
-    gamma_v <- exp(lgamma_v)
+    slope_inhibition_virus <- exp(lslope_inhibition_virus)
     p1 <- exp(lp1)
     p4 <- exp(lp4)
     p5 <- exp(lp5)
@@ -267,7 +267,7 @@ Ghosh_2021_covid19_patientA_qsp <- function() {
       p1 * tcell * infected - p5 * nkcell * infected - mu2 * infected
     d/dt(virus) <- (1 - eps2) * k1 * infected -
       k_neutralization_cytokine * cytokine * virus - p3 * antibody * virus - mu3 * virus
-    d/dt(cytokine) <- k2 * infected / (1 + gamma_v * virus) - mu4 * cytokine
+    d/dt(cytokine) <- k2 * infected / (1 + slope_inhibition_virus * virus) - mu4 * cytokine
     d/dt(nkcell) <- r_nk * cytokine - mu5 * nkcell
     d/dt(tcell) <- lam1 * cytokine * tcell - mu6 * tcell
     d/dt(bcell) <- lam2 * tcell * bcell - mu7 * bcell

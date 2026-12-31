@@ -32,7 +32,7 @@ Cardilin_2019_radiation_radiosensitizer_mouse <- function() {
   # radiation dose in Gy; radiosensitizer dose in mg/kg.
   units <- list(time = "day", dosing = "mg/kg", concentration = "ug/mL")
 
-  paper_specific_parameters <- c("lrbase_cycling_cells", "lvf", "lb_rad_total")
+  paper_specific_parameters <- c("lvf", "lb_rad_total")
 
   compartmentData <- list(
     central = list(analyte = "radiosensitizer", units = "mg/kg", specimen = "plasma", verified = TRUE),
@@ -94,7 +94,7 @@ Cardilin_2019_radiation_radiosensitizer_mouse <- function() {
     lrbase_cycling_cells <- log(27.0); label("Initial proliferating volume V1(0) = V0 (mm^3)") # Table 1: V0 = 27.0 mm^3 (RSE 7%)
 
     # --- Radiation parameters: Table 1 (printed in kGy^-1; converted to Gy^-1) ---
-    lgamma_rad <- log(0.0040); label("Long-term radiation growth-inhibition coefficient gamma (1/Gy)") # Table 1: gamma = 4.0 kGy^-1 (RSE 14%) = 0.0040 Gy^-1
+    lslope_inhibition_rad <- log(0.0040); label("Long-term radiation growth-inhibition coefficient gamma (1/Gy)") # Table 1: gamma = 4.0 kGy^-1 (RSE 14%) = 0.0040 Gy^-1
     lalpha <- log(0.054); label("LQ linear radiation parameter alpha (1/Gy)") # Table 1: alpha = 54.0 kGy^-1 (RSE 18%) = 0.054 Gy^-1
     abratio <- fixed(10); label("LQ alpha/beta ratio (Gy)") # Methods, Computational methods: alpha/beta fixed to 10
 
@@ -125,7 +125,7 @@ Cardilin_2019_radiation_radiosensitizer_mouse <- function() {
     # Variance = (CV/100)^2, the sqrt(omega^2) x 100 convention this group's
     # Mathematica mixed-effects framework uses (Cardilin 2018 Table 1 footnote).
     etalrbase_cycling_cells ~ 0.25 # Table 1: V0 BSV 50% -> 0.50^2
-    etalgamma_rad ~ 0.2116 # Table 1: gamma BSV 46% -> 0.46^2
+    etalslope_inhibition_rad ~ 0.2116 # Table 1: gamma BSV 46% -> 0.46^2
     etalalpha ~ 0.1764 # Table 1: alpha BSV 42% -> 0.42^2
 
     # --- Residual error (Table 1) ---
@@ -138,7 +138,7 @@ Cardilin_2019_radiation_radiosensitizer_mouse <- function() {
     kgrow <- exp(lkgrow)
     kdeath <- exp(lkdeath)
     rbase_cycling_cells <- exp(lrbase_cycling_cells + etalrbase_cycling_cells)
-    gammaRad <- exp(lgamma_rad + etalgamma_rad)
+    slope_inhibition_rad <- exp(lslope_inhibition_rad + etalslope_inhibition_rad)
     alpha <- exp(lalpha + etalalpha)
     beta <- alpha / abratio
     bRad <- exp(lb_rad)
@@ -162,7 +162,7 @@ Cardilin_2019_radiation_radiosensitizer_mouse <- function() {
     killHaz <- lethal * krad * rad_depot
 
     # 4. Long-term growth inhibition by the accumulated dose (Eq. 4)
-    inhib <- exp(-gammaRad * rad_dose_cum)
+    inhib <- exp(-slope_inhibition_rad * rad_dose_cum)
 
     d/dt(central) <- -kel * central
     d/dt(rad_depot) <- -krad * rad_depot

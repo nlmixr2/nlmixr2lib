@@ -42,7 +42,7 @@ Deng_2025_mpxv_iv_macaque_qsp <- function() {
   # tecovirimat (V_NI) follow the paper-specific compartment naming used by
   # Neant_2023_covid19_news2 and Dodds_2021_covid19_viralkinetic.
   paper_specific_compartments <- c("eclipse", "virus_ni")
-  paper_specific_parameters <- c("eps_tecovirimat", "lc_max", "llambda1", "mu_imm", "phi_trans")
+  paper_specific_parameters <- c("lc_max", "llambda1", "mu_imm", "phi_trans")
 
   units <- list(
     time = "day",
@@ -147,7 +147,7 @@ Deng_2025_mpxv_iv_macaque_qsp <- function() {
     label("Death rate of productively infected monocytes delta, IV T409F (1/day)") # Table 2, 10^6 TCID50 IV T409F: delta = 0.41 [0.14-0.73] day^-1
     lp <- log(1280)
     label("Viral production rate per productively infected monocyte p, IV T409F (copies/cell/day)") # Table 2, 10^6 TCID50 IV T409F: p = 1280 [774-1783]
-    lgamma <- log(0.96)
+    lslope_inhibition_ifn <- log(0.96)
     label("Quasi-steady-state IFN infectivity-inhibition constant gamma, IV T409F (mL/cell)") # Table 2, 10^6 TCID50 IV T409F: gamma = 0.96 [0.39-1.57]
     ltau_adapt <- log(10)
     label("Activation time of nonspecific adaptive immune response tau, IV T409F (day)") # Table 2, 10^6 TCID50 IV T409F: tau = 10 [8-12] days
@@ -184,7 +184,7 @@ Deng_2025_mpxv_iv_macaque_qsp <- function() {
     beta <- exp(lbeta)
     delta <- exp(ldelta)
     p <- exp(lp)
-    gamma <- exp(lgamma)
+    slope_inhibition_ifn <- exp(lslope_inhibition_ifn)
     tau_adapt <- exp(ltau_adapt)
     c_max <- exp(lc_max)
     ec50_infectiousness <- exp(lec50_infectiousness)
@@ -195,7 +195,7 @@ Deng_2025_mpxv_iv_macaque_qsp <- function() {
     eps_eff <- eps_tecovirimat * (t >= t_intervention)
 
     # 3. Effective infection flux with quasi-steady-state IFN inhibition
-    inf_flux <- (beta / (1 + gamma * infected)) * target * virus
+    inf_flux <- (beta / (1 + slope_inhibition_ifn * infected)) * target * virus
 
     # 4. ODE system (Eq. 6 when eps_tecovirimat = 0; Eq. 7 when active)
     d/dt(target) <- lambda1 - kdeath_target * target - inf_flux

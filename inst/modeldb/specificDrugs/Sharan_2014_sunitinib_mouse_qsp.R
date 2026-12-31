@@ -26,23 +26,17 @@ Sharan_2014_sunitinib_mouse_qsp <- function() {
     "lalpha50",
     "lbeta50",
     "lemaxVegf",
-    "lgamma50",
-    "ldamage_transit",
     "lkdVegf",
     "lkoutPlgf",
     "lkoutSvegfr2",
-
     "lkoutVegf",
-    "lhill_kill",
     "lplgf0",
     "lplgfTmTlast",
     "lsvegfr20",
     "lsvegfr2TmTlast",
     "lvegf0",
-
     "lvegfTmTlast",
     "lvf",
-    "lslope_feedback",
     "lwTlast",
     "lwt0",
     "tumorOn"
@@ -152,10 +146,10 @@ Sharan_2014_sunitinib_mouse_qsp <- function() {
     # ---- Feedback regulation of CAF turnover (Table 1) ---------------------
     lalpha <- fixed(log(10.2)); label("Maximum feedback stimulation of VEGF alpha (unitless)") # Table 1: alpha = 10.2
     lbeta <- fixed(log(21.87)); label("Maximum feedback stimulation of PlGF beta (unitless)") # Table 1: beta = 21.87
-    lgamma <- fixed(log(0.6237)); label("Maximum feedback inhibition of sVEGFR2 gamma (unitless)") # Table 1: gamma = 0.62; ADAPT/Madonna code gamma = 0.6237
+    limax_feedback <- fixed(log(0.6237)); label("Maximum feedback inhibition of sVEGFR2 gamma (unitless)") # Table 1: gamma = 0.62; ADAPT/Madonna code gamma = 0.6237
     lalpha50 <- fixed(log(0.5297)); label("Feedback-stimulation constant for VEGF alpha50 (unitless)") # Table 1: alpha50 = 0.53; code 0.5297
     lbeta50 <- fixed(log(0.5012)); label("Feedback-stimulation constant for PlGF beta50 (unitless)") # Table 1: beta50 = 0.501; code 0.5012
-    lgamma50 <- fixed(log(0.4247)); label("Feedback-inhibition constant for sVEGFR2 gamma50 (unitless)") # Table 1: gamma50 = 0.425; code 0.4247
+    lic50_feedback <- fixed(log(0.4247)); label("Feedback-inhibition constant for sVEGFR2 gamma50 (unitless)") # Table 1: gamma50 = 0.425; code 0.4247
     lhill_feedback <- fixed(log(6)); label("Hill coefficient for feedback regulation n2 (unitless)") # Table 1: n2 = 6 (fixed)
 
     # ---- CAF turnover rate constants (Table 1) -----------------------------
@@ -198,10 +192,10 @@ Sharan_2014_sunitinib_mouse_qsp <- function() {
     mtt_ang <- exp(lmtt_ang)
     alpha <- exp(lalpha)
     beta <- exp(lbeta)
-    gamma <- exp(lgamma)
+    imax_feedback <- exp(limax_feedback)
     alpha50 <- exp(lalpha50)
     beta50 <- exp(lbeta50)
-    gamma50 <- exp(lgamma50)
+    ic50_feedback <- exp(lic50_feedback)
     hill_feedback <- exp(lhill_feedback)
     koutVegf <- exp(lkoutVegf)
     koutPlgf <- exp(lkoutPlgf)
@@ -286,7 +280,7 @@ Sharan_2014_sunitinib_mouse_qsp <- function() {
     # a dosed profile).
     stimVegf <- 1 + alpha * abs(fb)^hill_feedback / (alpha50^hill_feedback + abs(fb)^hill_feedback)
     stimPlgf <- 1 + beta * abs(fb)^hill_feedback / (beta50^hill_feedback + abs(fb)^hill_feedback)
-    inhSvegfr2 <- 1 - gamma * abs(fb)^hill_feedback / (gamma50^hill_feedback + abs(fb)^hill_feedback)
+    inhSvegfr2 <- 1 - imax_feedback * abs(fb)^hill_feedback / (ic50_feedback^hill_feedback + abs(fb)^hill_feedback)
 
     d/dt(vegf) <- (ksynVegfH + ksynVegfTm) * stimVegf - koutVegf * vegf
     d/dt(vegf_host) <- ksynVegfH * stimVegf - koutVegf * vegf_host

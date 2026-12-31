@@ -85,7 +85,7 @@ below collects the complete provenance in one place.
 | `lkel_virus` (free-virion clearance `c`) | `fixed(log(10))` | 1/day | Methods p. 2889: fixed at `10 d^-1` (ref 22) |
 | `f_virus_infectious` (infectious fraction `f_virus_infectious`) | `fixed(1e-4)` | fraction | Methods p. 2889: fixed at `10^-4` (ref 23) |
 | `lkoff` (complex dissociation `kOFF`) | `fixed(log(2.16))` | 1/day | Methods p. 2889: fixed at `2.16 d^-1` (ref 21) |
-| `lgamma` (bound-virion clearance `gamma`) | `fixed(log(30))` | 1/day | Methods p. 2889: fixed at `3 * c = 30 d^-1` (ref 21) |
+| `lkel_complex` (bound-virion clearance `kel_complex`) | `fixed(log(30))` | 1/day | Methods p. 2889: fixed at `3 * c = 30 d^-1` (ref 21) |
 | `T0` (initial target cells) | `fixed(4e6)` | cells | Methods p. 2889: `T0 = 4 x 10^6` |
 | `fscale` (sampling proportion `f`) | `fixed(2.5e-6)` | copies/10^4 cells/virion | Methods p. 2889: `f = 2.5 x 10^-6` (ref 4) |
 | `etaled50_max` | `3.0276` (`1.74^2`) | variance | Table S1: `omega = 1.74` (RSE 8%) |

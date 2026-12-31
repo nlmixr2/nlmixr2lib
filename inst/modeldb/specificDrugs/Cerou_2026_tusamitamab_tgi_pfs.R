@@ -29,8 +29,7 @@ Cerou_2026_tusamitamab_tgi_pfs <- function() {
     "lkdec5",
     "lkdec6",
     "lres",
-    "lscale_haz",
-    "lshape_haz"
+    "lscale_haz"
   )
 
   compartmentData <- list(

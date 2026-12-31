@@ -195,7 +195,7 @@ Cirincione_2018_apixaban_asian_subgroups <- function() {
 
     # Dose-dependent relative bioavailability: Eq. 4 and Table S2 Eqs.
     # [1l]-[1n].
-    lgamma <- log(0.875)
+    lpow_fdepot_dose <- log(0.875)
     label("Shape parameter of the dose-relative-bioavailability relationship; gamma, theta8 (unitless)")
     logitifdepot50 <- -0.327
     label("Logit of the fractional reduction in relative bioavailability at a 50-mg dose; I50, theta9 (unitless)")
@@ -268,10 +268,10 @@ Cirincione_2018_apixaban_asian_subgroups <- function() {
     # [1l]-[1n]. Frel is anchored at 1 for the 2.5-mg dose; the
     # (DOSE - 2.5) excess is clamped at zero so doses at or below the
     # anchor cannot produce a fractional power of a negative number.
-    gamma <- exp(lgamma)
+    pow_fdepot_dose <- exp(lpow_fdepot_dose)
     ifdepot50 <- expit(logitifdepot50)
     doseExcess <- (DOSE_APIXABAN_MG > 2.5) * (DOSE_APIXABAN_MG - 2.5)
-    frel <- 1 - ifdepot50 * (doseExcess / 47.5)^gamma
+    frel <- 1 - ifdepot50 * (doseExcess / 47.5)^pow_fdepot_dose
 
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central - k12 * central + k21 * peripheral1

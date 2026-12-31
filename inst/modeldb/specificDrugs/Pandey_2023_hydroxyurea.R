@@ -37,18 +37,7 @@ Pandey_2023_hydroxyurea <- function() {
   # Mean cell volume, the hydroxyurea-derived HbF-inducing intermediate and
   # mean cell fetal hemoglobin are states specific to this model.
   paper_specific_compartments <- c("mcv", "hbf_intermediate", "hbf_mc")
-  paper_specific_parameters <- c(
-    "lkdeg_hbf",
-    "lkdeg_hbf_intermediate",
-    "lkdsemax",
-    "lkdse50",
-    "lkte",
-    "lkdemax",
-    "lkde50",
-    "lkmmet",
-    "lkaf",
-    "lkaf50"
-  )
+  paper_specific_parameters <- c("lkdsemax", "lkdse50", "lkte", "lkdemax", "lkde50", "lkmmet", "lkaf", "lkaf50")
 
   compartmentData <- list(
     depot = list(analyte = "hydroxyurea", units = "mg", specimen = "administration site", verified = TRUE),
@@ -186,7 +175,7 @@ Pandey_2023_hydroxyurea <- function() {
     # Erythropoiesis and MCV (Pandey 2022 Table 3, 'Median' column;
     # per-participant values in Pandey 2023 Tables S1-S2).
     lpsi_rbc <- log(0.22); label("Red-cell feedback parameter Psi_e (10^12 cells/L)") # Pandey 2022 Table 3: Psi_e = 2.20 x 10^11 cells/L
-    lgamma_rbc <- log(1.6); label("Steepness of the red-cell feedback gamma_e (unitless)") # Pandey 2022 Table 3: gamma_e = 1.6
+    lhill_rbc <- log(1.6); label("Steepness of the red-cell feedback gamma_e (unitless)") # Pandey 2022 Table 3: gamma_e = 1.6
     lkdsemax <- log(0.17); label("Maximum hydroxyurea-induced stem-cell death rate kdse,max (1/day)") # Pandey 2022 Table 3: kdse,max = 0.17 1/day
     lkdse50 <- log(0.43); label("Daily average concentration at half-maximal stem-cell death Kdse,50 (umol/L)") # Pandey 2022 Table 3: Kdse,50 = 0.43 uM
     lkte <- log(0.2); label("Erythroid maturation transit rate constant kte (1/day)") # Pandey 2022 Table 3: kte = 0.2 1/day
@@ -220,7 +209,7 @@ Pandey_2023_hydroxyurea <- function() {
     kel <- exp(lkel)
 
     psi_rbc <- exp(lpsi_rbc)
-    gamma_rbc <- exp(lgamma_rbc)
+    hill_rbc <- exp(lhill_rbc)
     kdsemax <- exp(lkdsemax)
     kdse50 <- exp(lkdse50)
     kte <- exp(lkte)
@@ -287,8 +276,8 @@ Pandey_2023_hydroxyurea <- function() {
     # Nse(0) = Ne1(0) = Ne2(0) = Ne3(0) = kde,max * Ne(0) / kte, and kpe,max
     # follows from the Tables S1-S2 footnote formula.
     prol0 <- kdemax * bl_rbc / kte
-    kpemax <- kte * prol0 * (psi_rbc^gamma_rbc + bl_rbc^gamma_rbc) / psi_rbc^gamma_rbc
-    kpe <- kpemax * psi_rbc^gamma_rbc / (psi_rbc^gamma_rbc + erythrocytes^gamma_rbc)
+    kpemax <- kte * prol0 * (psi_rbc^hill_rbc + bl_rbc^hill_rbc) / psi_rbc^hill_rbc
+    kpe <- kpemax * psi_rbc^hill_rbc / (psi_rbc^hill_rbc + erythrocytes^hill_rbc)
     kdse <- kdsemax * Cavg_uM / (kdse50 + Cavg_uM)
     kde <- kdemax * (1 - Cavg_uM / (kde50 + Cavg_uM))
 

@@ -1,0 +1,20 @@
+names:
+- slope_inhibition
+type: paper-named-param
+role: 'Inhibition per unit of the inhibiting quantity `x`, the reciprocal of a half-maximal
+  amount: `rate / (1 + slope_inhibition_<x> * x)`, or its small-signal forms `rate
+  * (1 - slope_inhibition_<x> * x)` and `rate * exp(-slope_inhibition_<x> * x)`. Units
+  are the reciprocal of the units of `x`. Always suffixed with the inhibiting quantity
+  (`slope_inhibition_ifn`, `slope_inhibition_virus`, `slope_inhibition_rad`); log
+  form `lslope_inhibition_<x>`.'
+example_models:
+- Baaz_2023_radiation_radiosensitizer_mouse.R
+- Best_2021_zika_innate.R
+- Cardilin_2019_radiation_radiosensitizer_mouse.R
+- Deng_2025_mpxv_id_macaque_qsp.R
+- Ghosh_2021_covid19_patientA_qsp.R
+- Nazari_2018_tocilizumab_mouse_qsp.R
+notes: Papers write it `gamma` or `ki` with reciprocal-concentration units. A half-maximal
+  concentration itself is `ic50_<x>`.
+gloss: canonical inhibition per unit of the inhibitor
+section: Paper-named mechanistic parameters

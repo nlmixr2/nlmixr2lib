@@ -130,7 +130,7 @@ Reeves_2021_hiv <- function() {
     label("Density-dependent infected-cell killing exponent h (unitless)") # Table S2: h_pop = 0.15 (RSE 17.73%)
 
     # Fixed structural / initial-condition constants (Methods Section 4.2 & Table S3)
-    lgamma <- fixed(log(23))
+    lkel_virus <- fixed(log(23))
     label("Free plasma virion clearance rate gamma; from Ramratnam 1999 (1/day)") # Methods Section 4.2 & Table S3: gamma = 23 1/day (fixed)
     lV0 <- fixed(log(0.01))
     label("Deterministic threshold plasma viral load V0 at t = -tdet (copies/mL)") # Methods Section 4.2 & Table S3: V(-tdet) = 0.01 copies/mL (fixed)
@@ -183,7 +183,7 @@ Reeves_2021_hiv <- function() {
     k_production_virus <- exp(lk_production_virus + etalk_production_virus)
     kappa <- exp(lkappa + etalkappa)
     h <- exp(lkilling_exponent + etalkilling_exponent)
-    gamma <- exp(lgamma)
+    kel_virus <- exp(lkel_virus)
     V0 <- exp(lV0)
 
     # 2. Initial conditions at t = 0 (start of deterministic phase, -tdet days
@@ -192,7 +192,7 @@ Reeves_2021_hiv <- function() {
     # V(0) = V0 (copies/mL) / 1000 = 1e-5 copies/uL.
     V0_uL <- V0 / 1000
     S0 <- alphaS / deltaS
-    I0 <- gamma * V0_uL / k_production_virus
+    I0 <- kel_virus * V0_uL / k_production_virus
 
     target(0) <- S0
     infected(0) <- I0
@@ -205,7 +205,7 @@ Reeves_2021_hiv <- function() {
     I_pos <- max(infected, 0)
     d/dt(target) <- alphaS - deltaS * target - beta * target * virus
     d/dt(infected) <- beta * target * virus - kappa * I_pos^(h + 1)
-    d/dt(virus) <- k_production_virus * infected - gamma * virus - beta * target * virus
+    d/dt(virus) <- k_production_virus * infected - kel_virus * virus - beta * target * virus
 
     # 4. Derived time axis and observation outputs
     t_rel_first_pos <- t - tdet

@@ -180,7 +180,7 @@ Desai_2024_crisprCas9_nhp <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lldlr_total", "lk_deopsonization", "lk_opsonization", "lkrelease")
+  paper_specific_parameters <- c("lldlr_total", "lk_deopsonization", "lk_opsonization", "lkrelease", "lpow_ldlc")
 
   ini({
     # ---------------------------------------------------------------
@@ -229,7 +229,7 @@ Desai_2024_crisprCas9_nhp <- function() {
     lic50_pcsk9 <- log(21.5); label("Liver RNP concentration at 50% inhibition of PCSK9 (ug/mL)")       # Table 2, NHP (0.994% RSE)
     pow_feedback_pcsk9 <- fixed(1.1); label("Feedback exponent on circulating PCSK9 (unitless)")               # Table 2, NHP
     rbase_ldlc <- fixed(100); label("Baseline serum LDL cholesterol; % of baseline (%)")                   # Suppl Info S1, LDL equation initial condition
-    lgamma_ldlc <- log(0.672); label("Precursor exponent linking PCSK9 to LDL-cholesterol synthesis (unitless)")  # Table 2, NHP (18.5% RSE)
+    lpow_ldlc <- log(0.672); label("Precursor exponent linking PCSK9 to LDL-cholesterol synthesis (unitless)")  # Table 2, NHP (18.5% RSE)
     lkdeg_ldlc <- log(4.66); label("Rate of degradation of LDL cholesterol (1/day)")                    # Table 2 continued, NHP (67.4% RSE)
 
     # ---------------------------------------------------------------
@@ -556,7 +556,7 @@ Desai_2024_crisprCas9_nhp <- function() {
     ktr <- 2 / mtt
     imax_pcsk9 <- exp(limax_pcsk9)
     ic50_pcsk9 <- exp(lic50_pcsk9)
-    gamma_ldlc <- exp(lgamma_ldlc)
+    pow_ldlc <- exp(lpow_ldlc)
     kdeg_ldlc <- exp(lkdeg_ldlc) / 24
     ksyn_ldlc <- kdeg_ldlc * rbase_ldlc
 
@@ -589,7 +589,7 @@ Desai_2024_crisprCas9_nhp <- function() {
     # PCSK9. The synthesis rate is not tabulated; it is pinned by the
     # printed initial condition LDL0 = 100 at Circ = Circ0.
     d/dt(ldlc) <-
-      ksyn_ldlc * (pcsk9_circ / rbase_pcsk9)^gamma_ldlc -
+      ksyn_ldlc * (pcsk9_circ / rbase_pcsk9)^pow_ldlc -
       kdeg_ldlc * ldlc
     ldlc(0) <- rbase_ldlc
 

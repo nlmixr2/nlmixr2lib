@@ -14,10 +14,7 @@ Thai_2023_isatuximab <- function() {
   units <- list(time = "day", dosing = "mg", concentration = "mg/L")
   dosing <- c("central", "depot_kpd")
 
-  paper_specific_parameters <- c(
-    "lk_resistance_on",
-    "llambda_pfs"
-  )
+  paper_specific_parameters <- c("llambda_pfs")
 
   compartmentData <- list(
     central = list(analyte = "isatuximab", units = "mg", specimen = "plasma", verified = TRUE),
@@ -232,7 +229,7 @@ Thai_2023_isatuximab <- function() {
 
     # --- PFS submodel (Thai 2023 Table 3, time-to-event part).
     llambda_pfs <- log(272); label("Log-logistic scale (characteristic time) Te of the baseline PFS hazard (day)") # Table 3: Te = 272
-    lgamma_pfs <- log(1.56); label("Log-logistic shape s of the baseline PFS hazard (unitless)") # Table 3: s = 1.56
+    lshape_haz_pfs <- log(1.56); label("Log-logistic shape s of the baseline PFS hazard (unitless)") # Table 3: s = 1.56
     cov_dexamethasone_pfs <- -0.363; label("Log-hazard coefficient of dexamethasone co-administration on PFS (unitless)") # Table 3: beta8~Dex = Y = -0.363
     cov_emd_pfs <- 0.799; label("Log-hazard coefficient of plasmacytoma presence on PFS (unitless)") # Table 3: beta9~PCYTOMA = Y = 0.799
     cov_b2m_pfs <- -1.76e-7; label("Log-hazard coefficient of log(B2M/4.53) on PFS (unitless)") # Table 3: beta10~B2MG = -1.76E-07
@@ -294,9 +291,9 @@ Thai_2023_isatuximab <- function() {
     # --- PFS: log-logistic baseline hazard x exp(baseline covariates + link
     # coefficient * dM/dt), with hazard from time 0 (first dose).
     lambda_pfs <- exp(llambda_pfs)
-    gamma_pfs <- exp(lgamma_pfs)
+    shape_haz_pfs <- exp(lshape_haz_pfs)
     tsc_pfs <- t / lambda_pfs
-    hazard0_pfs <- (gamma_pfs / lambda_pfs) * tsc_pfs^(gamma_pfs - 1) / (1 + tsc_pfs^gamma_pfs)
+    hazard0_pfs <- (shape_haz_pfs / lambda_pfs) * tsc_pfs^(shape_haz_pfs - 1) / (1 + tsc_pfs^shape_haz_pfs)
     # The log-hazard is capped at 50 only to avoid floating-point overflow:
     # with M-protein regrowing at several g/L/day, 6.65 * dM/dt exceeds the
     # range of exp(), and at the cap the hazard (> 1e18 /day after the first

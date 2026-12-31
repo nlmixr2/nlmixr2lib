@@ -17,7 +17,13 @@ Schindler_2017_axitinib_os <- function() {
   )
   vignette <- "Schindler_2017_axitinib"
   paper_specific_compartments <- c("cumhaz_os", "cumhaz_cens")
-  paper_specific_parameters <- c("lk_resistance_on", "k_svegfr3", "beta0_os", "beta0_cens")
+  paper_specific_parameters <- c(
+    "k_svegfr3",
+    "beta0_os",
+    "beta0_cens",
+    "lshape_reciprocal_os",
+    "lshape_reciprocal_cens"
+  )
 
   units <- list(
     time = "day",
@@ -112,14 +118,14 @@ Schindler_2017_axitinib_os <- function() {
     # Eqs. 5-6 (time in days, as in the Supplement 2 OS stream).
     # ------------------------------------------------------------------
     beta0_os <- 7.09; label("Scale parameter of the log-logistic baseline hazard of death, beta0; psi = exp(-beta0) (1/day)") # Table 3 'beta0' = 7.09 (RSE 3.2%)
-    lgamma_os <- log(0.298); label("Shape parameter of the log-logistic baseline hazard of death, gamma (unitless)") # Table 3 'gamma' = 0.298 (RSE 22%)
+    lshape_reciprocal_os <- log(0.298); label("Shape parameter of the log-logistic baseline hazard of death, gamma (unitless)") # Table 3 'gamma' = 0.298 (RSE 22%)
     cov_sld_os <- 0.0115; label("Coefficient of the model-predicted SLD(t) on the log hazard of death (1/mm)") # Table 3 'betaSLD' = 0.0115 /mm (RSE 17%)
 
     # Censoring hazard: values printed only in the Supplement 2 OS control
     # stream $THETA (Results 'Overall survival model' reports only that a
     # competing log-logistic function described censoring).
     beta0_cens <- 6.21; label("Scale parameter of the log-logistic censoring hazard, beta0; psi = exp(-beta0) (1/day)") # Supplement 2 OS stream $THETA (0,6.21) 'Beta0_censoring'
-    lgamma_cens <- log(0.162); label("Shape parameter of the log-logistic censoring hazard, gamma (unitless)") # Supplement 2 OS stream $THETA (0,0.162) 'Gamma_censoring'
+    lshape_reciprocal_cens <- log(0.162); label("Shape parameter of the log-logistic censoring hazard, gamma (unitless)") # Supplement 2 OS stream $THETA (0,0.162) 'Gamma_censoring'
   })
 
   model({
@@ -144,13 +150,13 @@ Schindler_2017_axitinib_os <- function() {
 
     # Log-logistic hazards (Eqs. 5-6; Supplement 2 OS stream DADT(3), DADT(4)).
     psi_os <- exp(-beta0_os)
-    gamma_os <- exp(lgamma_os)
+    shape_reciprocal_os <- exp(lshape_reciprocal_os)
     psi_cens <- exp(-beta0_cens)
-    gamma_cens <- exp(lgamma_cens)
-    hazard_os <- psi_os^(1 / gamma_os) * t^(1 / gamma_os - 1) /
-      (gamma_os * (1 + (psi_os * t)^(1 / gamma_os))) * exp(cov_sld_os * tumor_size)
-    hazard_cens <- psi_cens^(1 / gamma_cens) * t^(1 / gamma_cens - 1) /
-      (gamma_cens * (1 + (psi_cens * t)^(1 / gamma_cens)))
+    shape_reciprocal_cens <- exp(lshape_reciprocal_cens)
+    hazard_os <- psi_os^(1 / shape_reciprocal_os) * t^(1 / shape_reciprocal_os - 1) /
+      (shape_reciprocal_os * (1 + (psi_os * t)^(1 / shape_reciprocal_os))) * exp(cov_sld_os * tumor_size)
+    hazard_cens <- psi_cens^(1 / shape_reciprocal_cens) * t^(1 / shape_reciprocal_cens - 1) /
+      (shape_reciprocal_cens * (1 + (psi_cens * t)^(1 / shape_reciprocal_cens)))
 
     cumhaz_os(0) <- 0
     cumhaz_cens(0) <- 0

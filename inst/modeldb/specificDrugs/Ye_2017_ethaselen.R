@@ -34,11 +34,6 @@ Ye_2017_ethaselen <- function() {
   )
   vignette <- "Ye_2017_ethaselen"
   paper_specific_compartments <- c("trxr", "trxr_ctrl", "tumor_volume")
-  paper_specific_parameters <- c(
-    "lkgrow_exponential",
-    "lkgrow_linear"
-  )
-
   units <- list(
     time = "day",
     dosing = "mg/kg (administered as a per-record DOSE covariate; no PK ODE)",
@@ -107,7 +102,7 @@ Ye_2017_ethaselen <- function() {
     # "d/mm" appears to be a typographical compression of "d/mm^3";
     # the value is reproduced exactly as published. See vignette
     # Errata for the unit reconciliation.
-    lgamma  <- log(0.021)
+    lslope_kin_growth_rate  <- log(0.021)
     label("Linear correction factor on Kin from natural tumor growth rate gamma1 (day/mm^3)")  # Ye 2017 Table 1, gamma1 = 0.021 (RSE 16.5%)
 
     # ---- Sigmoidal Emax effect of dose on Kout (TrxR degradation) --------
@@ -181,7 +176,7 @@ Ye_2017_ethaselen <- function() {
     # ---- Individual structural parameters (lognormal IIV where present) --
     kin          <- exp(lkin   + etalkin)
     rbase        <- exp(lrbase + etalrbase)
-    gamma        <- exp(lgamma)
+    slope_kin_growth_rate        <- exp(lslope_kin_growth_rate)
     smax         <- exp(lsmax)
     sc50         <- exp(lsc50)
     hill         <- exp(lhill)
@@ -211,7 +206,7 @@ Ye_2017_ethaselen <- function() {
     # factor gamma1". The form is multiplicative: Kin_eff = Kin * (1 +
     # gamma * growth_rate_natural). See vignette Errata for the choice
     # of multiplicative vs. additive linear correction.
-    kin_eff <- kin * (1.0 + gamma * growth_rate_natural)
+    kin_eff <- kin * (1.0 + slope_kin_growth_rate * growth_rate_natural)
 
     # ---- Sigmoidal Emax effect of current dose on Kout -------------------
     # When DOSE = 0 the numerator DOSE^hill = 0 (hill = 2.29 > 0) so

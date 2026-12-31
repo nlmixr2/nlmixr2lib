@@ -413,12 +413,12 @@ Checchio_2017_psoriasis_pasi_landmark_mbma <- function() {
     # inhibitors was sufficiently different from other drugs of interest that
     # an individual offset was required'.
     # ========================================================================
-    lgamma <- -0.242
+    lhill <- -0.242
     label("Log Hill coefficient shared by every drug class except the IL-17 inhibitors; paper: nt.(intercept); back-transform gamma = 0.785 (unitless)")
     # Supplementary Table 2, nt.(intercept) = -0.242 (90% CI -0.550, 0.065).
     # gamma = exp(-0.242) = 0.785, i.e. SHALLOWER than a plain Emax curve.
 
-    cov_class_il17_lgamma <- 1.318
+    cov_class_il17_hill <- 1.318
     label("Offset on the log Hill coefficient for IL-17 inhibitors; gives gamma = 2.93 for that class (unitless)")
     # Supplementary Table 2, nt.I(bio.class = 'IL-17 inhibitor') = 1.318
     # (90% CI 0.932, 1.705); CI excludes zero by a wide margin, which is the
@@ -577,8 +577,8 @@ Checchio_2017_psoriasis_pasi_landmark_mbma <- function() {
     # (gamma parameterised as exponential). One shared value, plus a steeper
     # one for the IL-17 inhibitors.
     # ======================================================================
-    gam <- exp(lgamma)
-    gamIl17 <- exp(lgamma + cov_class_il17_lgamma)
+    hill <- exp(lhill)
+    hill_il17 <- exp(lhill + cov_class_il17_hill)
 
     # ======================================================================
     # Per-drug saturating dose fractions, Equation 7:
@@ -592,39 +592,39 @@ Checchio_2017_psoriasis_pasi_landmark_mbma <- function() {
     # Alefacept's ED50 depends on route and brodalumab's on dosing interval;
     # both indicators are zero for every other drug and have no effect there.
     # ======================================================================
-    fAdalimumab <- CONMED_ADALIMUMAB_DOSE^gam /
-      (exp(led50_adalimumab)^gam + CONMED_ADALIMUMAB_DOSE^gam)
-    fCertolizumab <- CONMED_CERTOLIZUMAB_DOSE^gam /
-      (exp(led50_certolizumab)^gam + CONMED_CERTOLIZUMAB_DOSE^gam)
-    fEtanercept <- CONMED_ETANERCEPT_DOSE^gam /
-      (exp(led50_etanercept)^gam + CONMED_ETANERCEPT_DOSE^gam)
-    fInfliximab <- CONMED_INFLIXIMAB_DOSE^gam /
-      (exp(led50_infliximab)^gam + CONMED_INFLIXIMAB_DOSE^gam)
+    fAdalimumab <- CONMED_ADALIMUMAB_DOSE^hill /
+      (exp(led50_adalimumab)^hill + CONMED_ADALIMUMAB_DOSE^hill)
+    fCertolizumab <- CONMED_CERTOLIZUMAB_DOSE^hill /
+      (exp(led50_certolizumab)^hill + CONMED_CERTOLIZUMAB_DOSE^hill)
+    fEtanercept <- CONMED_ETANERCEPT_DOSE^hill /
+      (exp(led50_etanercept)^hill + CONMED_ETANERCEPT_DOSE^hill)
+    fInfliximab <- CONMED_INFLIXIMAB_DOSE^hill /
+      (exp(led50_infliximab)^hill + CONMED_INFLIXIMAB_DOSE^hill)
 
-    fBriakinumab <- CONMED_BRIAKINUMAB_DOSE^gam /
-      (exp(led50_briakinumab)^gam + CONMED_BRIAKINUMAB_DOSE^gam)
-    fUstekinumab <- CONMED_USTEKINUMAB_DOSE^gam /
-      (exp(led50_ustekinumab)^gam + CONMED_USTEKINUMAB_DOSE^gam)
+    fBriakinumab <- CONMED_BRIAKINUMAB_DOSE^hill /
+      (exp(led50_briakinumab)^hill + CONMED_BRIAKINUMAB_DOSE^hill)
+    fUstekinumab <- CONMED_USTEKINUMAB_DOSE^hill /
+      (exp(led50_ustekinumab)^hill + CONMED_USTEKINUMAB_DOSE^hill)
 
     ed50Brodalumab <- exp(led50_brodalumab + cov_regi_q4w_led50_brodalumab * REGI_Q4W)
-    fBrodalumab <- CONMED_BRODALUMAB_DOSE^gamIl17 /
-      (ed50Brodalumab^gamIl17 + CONMED_BRODALUMAB_DOSE^gamIl17)
-    fIxekizumab <- CONMED_IXEKIZUMAB_DOSE^gamIl17 /
-      (exp(led50_ixekizumab)^gamIl17 + CONMED_IXEKIZUMAB_DOSE^gamIl17)
-    fSecukinumab <- CONMED_SECUKINUMAB_DOSE^gamIl17 /
-      (exp(led50_secukinumab)^gamIl17 + CONMED_SECUKINUMAB_DOSE^gamIl17)
+    fBrodalumab <- CONMED_BRODALUMAB_DOSE^hill_il17 /
+      (ed50Brodalumab^hill_il17 + CONMED_BRODALUMAB_DOSE^hill_il17)
+    fIxekizumab <- CONMED_IXEKIZUMAB_DOSE^hill_il17 /
+      (exp(led50_ixekizumab)^hill_il17 + CONMED_IXEKIZUMAB_DOSE^hill_il17)
+    fSecukinumab <- CONMED_SECUKINUMAB_DOSE^hill_il17 /
+      (exp(led50_secukinumab)^hill_il17 + CONMED_SECUKINUMAB_DOSE^hill_il17)
 
-    fTofacitinib <- CONMED_TOFACITINIB_DOSE^gam /
-      (exp(led50_tofacitinib)^gam + CONMED_TOFACITINIB_DOSE^gam)
-    fBaricitinib <- CONMED_BARICITINIB_DOSE^gam /
-      (exp(led50_baricitinib)^gam + CONMED_BARICITINIB_DOSE^gam)
+    fTofacitinib <- CONMED_TOFACITINIB_DOSE^hill /
+      (exp(led50_tofacitinib)^hill + CONMED_TOFACITINIB_DOSE^hill)
+    fBaricitinib <- CONMED_BARICITINIB_DOSE^hill /
+      (exp(led50_baricitinib)^hill + CONMED_BARICITINIB_DOSE^hill)
 
     ed50Alefacept <- exp(led50_alefacept + cov_route_iv_led50_alefacept * ROUTE_IV)
-    fAlefacept <- CONMED_ALEFACEPT_DOSE^gam /
-      (ed50Alefacept^gam + CONMED_ALEFACEPT_DOSE^gam)
+    fAlefacept <- CONMED_ALEFACEPT_DOSE^hill /
+      (ed50Alefacept^hill + CONMED_ALEFACEPT_DOSE^hill)
 
-    fApremilast <- CONMED_APREMILAST_DOSE^gam /
-      (exp(led50_apremilast)^gam + CONMED_APREMILAST_DOSE^gam)
+    fApremilast <- CONMED_APREMILAST_DOSE^hill /
+      (exp(led50_apremilast)^hill + CONMED_APREMILAST_DOSE^hill)
 
     # ======================================================================
     # Drug effect on the PASI75 reference endpoint, Equation 7. The

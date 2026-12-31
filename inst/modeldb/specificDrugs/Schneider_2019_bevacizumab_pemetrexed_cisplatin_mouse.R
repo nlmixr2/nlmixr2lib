@@ -159,7 +159,7 @@ Schneider_2019_bevacizumab_pemetrexed_cisplatin_mouse <- function() {
     label("Gompertz tumor proliferation rate alpha (1/day)") # populationParameters.txt alpha_pop = 0.766004 (RSE 1.06%); Table 1 rounds to 0.77 /day
     lbeta <- log(0.0431692)
     label("Gompertz tumor growth deceleration rate beta (1/day)") # populationParameters.txt beta_pop = 0.0431692 (RSE 1.16%); Table 1 rounds to 0.04 /day
-    lgamma <- log(35.7382)
+    lkkill <- log(35.7382)
     label("Combined pemetrexed/cisplatin log-kill potency gamma (mL/(mg*day))") # populationParameters.txt gamma_pop = 35.7382 (RSE 17.79%); Table 1: 35.74
     ldelta <- log(3.72586)
     label("Bevacizumab vascular-normalization synergy coefficient delta (mL/mg)") # populationParameters.txt delta_pop = 3.72586 (RSE 24.70%); Table 1: 3.73
@@ -176,7 +176,7 @@ Schneider_2019_bevacizumab_pemetrexed_cisplatin_mouse <- function() {
     # No random-effect correlations were retained (Figure S2).
     etalalpha ~ 0.0364811^2 # populationParameters.txt omega_alpha = 0.0364811 (Table 1 IIV = 0.037)
     etalbeta ~ 0.0144838^2 # populationParameters.txt omega_beta = 0.0144838 (Table 1 IIV = 0.015)
-    etalgamma ~ 0.457452^2 # populationParameters.txt omega_gamma = 0.457452 (Table 1 IIV = 0.46)
+    etalkkill ~ 0.457452^2 # populationParameters.txt omega_gamma = 0.457452 (Table 1 IIV = 0.46)
     etaldelta ~ 0.354175^2 # populationParameters.txt omega_delta = 0.354175 (Table 1 IIV = 0.35)
     etalogittau_bound ~ 0.0172957^2 # populationParameters.txt omega_tau_bound = 0.0172957 on logit scale (Table 1 prints 10x scaled 0.17)
     etalrbase_tumor ~ 1.73334^2 # populationParameters.txt omega_V0 = 1.73334 (Table 1 IIV = 1.73)
@@ -203,7 +203,7 @@ Schneider_2019_bevacizumab_pemetrexed_cisplatin_mouse <- function() {
     # 2. Individual PD parameters (Eq. 4; manuscript-12-9-18.mlxtran)
     alpha <- exp(lalpha + etalalpha)
     beta <- exp(lbeta + etalbeta)
-    gamma <- exp(lgamma + etalgamma)
+    kkill <- exp(lkkill + etalkkill)
     delta <- exp(ldelta + etaldelta)
     tau <- 10 * expit(logittau_bound + etalogittau_bound)
     rbase_tumor <- exp(lrbase_tumor + etalrbase_tumor)
@@ -229,7 +229,7 @@ Schneider_2019_bevacizumab_pemetrexed_cisplatin_mouse <- function() {
     # via alag(depot_bevacizumab)); combined cytotoxic concentration C = C_cis + C_pem.
     Cc_cyto <- Cc_cisplatin + Cc_pemetrexed
     vascular_quality <- 1 + delta * Cc_bevacizumab
-    kill_rate <- gamma * vascular_quality * Cc_cyto
+    kill_rate <- kkill * vascular_quality * Cc_cyto
 
     d/dt(cycling_cells) <- (alpha - beta * log(cycling_cells / vcell)) * cycling_cells - kill_rate * cycling_cells
     d/dt(damaged_cells1) <- kill_rate * cycling_cells - damage_transit * damaged_cells1

@@ -271,7 +271,7 @@ Goyal_2022_remdesivir_monkey_qsp <- function() {
     label("Nasal viral production rate per infected cell piU (1/day)") # Table S4/S6 & Fig_5A.R: Log10(piU) = 2.77 (RSE 5.8%)
     lpi_lung <- log(10^1.0)
     label("Lung viral production rate per infected cell piL (1/day)") # Table S4/S6 & Fig_5A.R: Log10(piL) = 1.0 (RSE 16.1%)
-    lgamma_virus <- fixed(log(15))
+    lkel_virus <- fixed(log(15))
     label("Free SARS-CoV-2 clearance rate gammaU = gammaL (1/day)") # Methods: gammaL = gammaU = 15 /day
 
     lrho_lung <- log(10^(-6.88))
@@ -357,7 +357,7 @@ Goyal_2022_remdesivir_monkey_qsp <- function() {
     k_density <- exp(lk_density + etalk_density)
     pi_nasal <- exp(lpi_nasal + etalpi_nasal)
     pi_lung <- exp(lpi_lung + etalpi_lung)
-    gamma_virus <- exp(lgamma_virus)
+    kel_virus <- exp(lkel_virus)
     rho_lung <- exp(lrho_lung + etalrho_lung)
     r_lung <- exp(lr_lung)
     ec50 <- exp(lec50)
@@ -370,8 +370,8 @@ Goyal_2022_remdesivir_monkey_qsp <- function() {
     # Methods prose prints 4 * m * SL(0).
     iu0 <- moi * su0
     il0 <- 4 * moi * su0
-    virus_upper0 <- pi_nasal * iu0 / gamma_virus
-    vl0 <- pi_lung * il0 / gamma_virus
+    virus_upper0 <- pi_nasal * iu0 / kel_virus
+    vl0 <- pi_lung * il0 / kel_virus
 
     # 4. Remdesivir PK ODEs (STAR Methods & Fig_5B.R; k3T = k3e = k24T = 0)
     d/dt(central) <- -(kel + kmet_gs704277 + k12) * central + k21 * peripheral1
@@ -404,7 +404,7 @@ Goyal_2022_remdesivir_monkey_qsp <- function() {
     d/dt(infected_nasal) <- beta * virus_nasal * target_nasal -
       delta_nasal * iu_pos^(1 + k_density)
     d/dt(virus_nasal) <- pi_nasal * infected_nasal * (1 - efficacy_nasal) -
-      gamma_virus * virus_nasal
+      kel_virus * virus_nasal
 
     # Lung / BAL (logistic epithelial proliferation + infection-dependent refractory cells)
     il_pos <- max(infected_lung, 0)
@@ -414,7 +414,7 @@ Goyal_2022_remdesivir_monkey_qsp <- function() {
     d/dt(infected_lung) <- beta * virus_lung * target_lung -
       delta_lung * il_pos^(1 + k_density)
     d/dt(virus_lung) <- pi_lung * infected_lung * (1 - efficacy_lung) -
-      gamma_virus * virus_lung
+      kel_virus * virus_lung
     d/dt(refractory_lung) <- rho_lung * target_lung * infected_lung +
       r_lung * refractory_lung * lung_cap_frac
 

@@ -107,7 +107,7 @@ Jones_2011_PF04878691_viralLoad <- function() {
     lkout_oas   <- log(0.034); label("OAS first-order elimination rate constant kout (1/h)")                                                # Table 2 (kout = 0.034 1/h)
     lslope_oas  <- log(3.5);   label("Slope of the drug stimulation of OAS production per (ng/mL)^gamma; paper SLP (not stated)")                       # Table 2 (SLP = 3.5)
     lrbase_oas  <- log(0.96);  label("OAS baseline fold change; rbase = kin/kout, unitless fold change (unitless)")                                   # Table 2 (BASE = 0.96)
-    lgamma_oas  <- log(1.6);   label("Sigmoidicity exponent on Cc in the OAS stimulation power function (unitless)")                 # Table 2 (gamma = 1.6)
+    lpow_drug_effect_oas  <- log(1.6);   label("Sigmoidicity exponent on Cc in the OAS stimulation power function (unitless)")                 # Table 2 (gamma = 1.6)
 
     etalkout_oas  ~ 1.7                                                                                                                    # Table 2 (IIV kout = 1.7)
     etalrbase_oas ~ 0.18                                                                                                                   # Table 2 (IIV BASE = 0.18)
@@ -131,7 +131,7 @@ Jones_2011_PF04878691_viralLoad <- function() {
     lrbase_vl <- log(7.3);     label("Baseline HCV viral RNA at OAS fold change above baseline = 0 (log10 copies/mL)")                       # Table 4 (BASE = 7.3 log10 copies/mL, %CV 1.4)
     limax_vl <- log(2.7);     label("Magnitude of the maximum HCV viral RNA reduction; |Imax|, applied as -Imax_abs inside model() (log10 copies/mL)") # Table 4 (Imax = -2.7 log10 copies/mL, %CV 15)
     lvo50_vl <- log(3.6);     label("OAS fold change above baseline producing 50 percent of |Imax|; unitless fold change (unitless)")           # Table 4 (VO50 = 3.6, %CV 11)
-    lgamma_vl <- log(0.68);   label("Sigmoidicity exponent on the OAS fold change in the viral-load inhibition function (unitless)") # Table 4 (gamma = 0.68, %CV 25)
+    lhill_vl <- log(0.68);   label("Sigmoidicity exponent on the OAS fold change in the viral-load inhibition function (unitless)") # Table 4 (gamma = 0.68, %CV 25)
 
     # Viral-load IIVs (Table 4). The Jones 2011 Results text describes the
     # IIV block as "variance covariance matrix for Imax and gamma" and
@@ -185,7 +185,7 @@ Jones_2011_PF04878691_viralLoad <- function() {
     rbase_oas <- exp(lrbase_oas + etalrbase_oas)
     kout_oas  <- exp(lkout_oas  + etalkout_oas)
     slope_oas <- exp(lslope_oas)
-    gamma_oas <- exp(lgamma_oas)
+    pow_drug_effect_oas <- exp(lpow_drug_effect_oas)
 
     kin_oas <- rbase_oas * kout_oas
 
@@ -194,7 +194,7 @@ Jones_2011_PF04878691_viralLoad <- function() {
     # max(Cc, 0): past washout, integration noise can take Cc slightly
     # negative, where the non-integer power is NaN.
     Cc_pos <- max(Cc, 0)
-    d/dt(oas) <- kin_oas * (1 + slope_oas * Cc_pos^gamma_oas) - kout_oas * oas
+    d/dt(oas) <- kin_oas * (1 + slope_oas * Cc_pos^pow_drug_effect_oas) - kout_oas * oas
 
     # ----------------------------------------------------------------------
     # OAS-driven HCV viral RNA inhibition (Jones 2011 Table 4). The input
@@ -211,12 +211,12 @@ Jones_2011_PF04878691_viralLoad <- function() {
     rbase_vl  <- exp(lrbase_vl)
     imax_vl  <- -exp(limax_vl + etalimax_vl)   # signed Imax: negative log10 copies/mL
     vo50_vl  <- exp(lvo50_vl + etalvo50_vl)
-    gamma_vl <- exp(lgamma_vl)
+    hill_vl <- exp(lhill_vl)
 
     oas_fc_above <- max(oas / rbase_oas - 1, 0)
 
-    vload <- rbase_vl + imax_vl * oas_fc_above^gamma_vl /
-                       (vo50_vl^gamma_vl + oas_fc_above^gamma_vl)
+    vload <- rbase_vl + imax_vl * oas_fc_above^hill_vl /
+                       (vo50_vl^hill_vl + oas_fc_above^hill_vl)
 
     vload ~ add(addSd_vload)
   })

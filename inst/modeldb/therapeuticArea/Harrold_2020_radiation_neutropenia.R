@@ -77,7 +77,7 @@ Harrold_2020_radiation_neutropenia <- function() {
     notes = "Two pivotal NHP studies: filgrastim pivotal (n = 22 placebo + n = 24 drug = 46; reference 14) and pegfilgrastim pivotal (n = 23 placebo + n = 23 drug = 46; reference 13). Median baseline ANC differs between studies (filgrastim 4.78, pegfilgrastim 1.77 x 10^9 cells/L; Table I and Results). Only the filgrastim pivotal study had female subjects (n = 4 per cohort). The ANC response model was fit to the combined 1346 placebo measurements; the OS model was fit separately per study (5000 bootstrap draws for the OS model)."
   )
 
-  paper_specific_parameters <- c("lambda_bc_filg", "lambda_bc_peg")
+  paper_specific_parameters <- c("lambda_bc_filg", "lambda_bc_peg", "lpow_radiation")
 
   ini({
     # ----------------------------------------------------------------------
@@ -93,7 +93,7 @@ Harrold_2020_radiation_neutropenia <- function() {
     lkout     <- log(1.34)    ; label("Circulating ANC turnover rate k_c (1/day)")                           # Table II: k_c  = 1.34  (95% CI 0.892, 1.79; RSE 16.9%)
     lkel      <- log(0.312)   ; label("K-PD radiation elimination rate k_PD,e (1/day)")                      # Table II: k_PD,e = 0.312 (95% CI 0.296, 0.329; RSE 2.69%)
     lkdecay   <- log(2.14)    ; label("K-PD radiation kill coefficient k_PD,kill; 1/(day * KPD^gamma) (not stated)")     # Table II: k_PD,kill = 2.14 (95% CI 1.43, 2.86; RSE 19.2%)
-    lgamma    <- log(1.79)    ; label("Radiation sensitivity exponent gamma; on RAD^gamma (unitless)")       # Table II: gamma = 1.79 (95% CI 1.61, 1.98; RSE 5.14%)
+    lpow_radiation    <- log(1.79)    ; label("Radiation sensitivity exponent gamma; on RAD^gamma (unitless)")       # Table II: gamma = 1.79 (95% CI 1.61, 1.98; RSE 5.14%)
     cov_wt_ktr  <- fixed(0.629) ; label("Allometric-like exponent of WT on k_tr; ref WT 5.9 kg (unitless)")    # Table II: gamma_wt = 0.629 (Fixed)
 
     # ----------------------------------------------------------------------
@@ -142,7 +142,7 @@ Harrold_2020_radiation_neutropenia <- function() {
     kout    <- exp(lkout   + etalkout)
     kel     <- exp(lkel    + etalkel)
     kdecay  <- exp(lkdecay + etalkdecay)
-    gamma   <- exp(lgamma)
+    pow_radiation   <- exp(lpow_radiation)
 
     # Zero-order stem-cell production rate kp such that the system is at
     # homeostasis when RAD = 0: at steady state Eq. 8 gives ANC(0) = kp/k_c
@@ -171,7 +171,7 @@ Harrold_2020_radiation_neutropenia <- function() {
     # follows the biologically- and Table-II-consistent interpretation
     # k_kill = +k_PD,kill * RAD^gamma; see vignette Errata for the
     # sign-convention discussion.
-    rad_kill <- kdecay * depot_kpd ^ gamma
+    rad_kill <- kdecay * depot_kpd ^ pow_radiation
 
     # ------------------------------------------------------------------
     # Granulopoiesis chain (Eqs. 3-7).

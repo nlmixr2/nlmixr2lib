@@ -123,7 +123,16 @@ Hu_2026_pemetrexed_osimertinib_mouse_qsp <- function() {
     notes = "Five arms of n = 5 (control, PEM, OSI, PEM + OSI, PEM -> OSI); tumour volume V = (pi/6) * a * b^2 measured by caliper every 3 days to day 18 (Hu 2026 Figure 6B, replotted from the authors' earlier report, Hu 2025, Pharmaceutics 17:1044, doi:10.3390/pharmaceutics17081044). The PK sub-models were fitted separately in WinNonlin to pooled mean plasma profiles from PC9-bearing BALB/c nude mice dosed pemetrexed 100 mg/kg i.p. and osimertinib 5 mg/kg p.o. (Hu 2026 Figures 5D and S4A,B). Between-subject variability is the 30% CV log-normal spread applied to every PD and tumour-growth parameter in the Monte Carlo analysis of Hu 2026 Supplementary Method S1.7."
   )
 
-  paper_specific_parameters <- c("lkfeedback_egfr_signal", "ldamage_rate", "lkbim", "tumor_vol0")
+  paper_specific_parameters <- c(
+    "lkfeedback_egfr_signal",
+    "ldamage_rate",
+    "lkbim",
+    "tumor_vol0",
+    "lpow_enzyme",
+    "lpow_bim",
+    "lpow_g1_egfr_signal",
+    "lpow_prolif_egfr_signal"
+  )
 
   ini({
     # ------------------------------------------------------------------
@@ -158,7 +167,7 @@ Hu_2026_pemetrexed_osimertinib_mouse_qsp <- function() {
     # --- Folate module (Hu 2026 Equations (7)-(8); Table S19 "Folate Module") ---
     lkout_enzyme  <- fixed(log(1));       label("Turnover rate of the folate-metabolizing enzyme pool; log-transformed (1/day)")        # Table S19 kout_Enzyme = 1 1/day (Assumed Value)
     lkout_folate  <- fixed(log(3));       label("Turnover rate of the folate pool; log-transformed (1/day)")                           # Table S19 kout_folate = 3 1/day (Assumed Value)
-    lgamma_enzyme <- log(2.0129);         label("Power of enzyme level on folate synthesis; log-transformed (unitless)")               # Table S19 gamma_Enzyme = 2.0129 (IVIVE)
+    lpow_enzyme <- log(2.0129);         label("Power of enzyme level on folate synthesis; log-transformed (unitless)")               # Table S19 gamma_Enzyme = 2.0129 (IVIVE)
     lemax_enzyme  <- log(5.56);           label("Pemetrexed Emax on folate-enzyme degradation; log-transformed (unitless)")            # Table S19 Emax_pem = 5.56 (IVIVE)
     lec50_enzyme  <- log(0.47315);        label("Pemetrexed EC50 for folate-enzyme degradation; per L plasma; log-transformed (mg/L)")        # Table S19 EC50_pem,plasma = 0.47315 mg/L (IVIVE from EC50_pem,medium = 300 nM; Supplementary Method S1.6)
 
@@ -168,7 +177,7 @@ Hu_2026_pemetrexed_osimertinib_mouse_qsp <- function() {
     lpow_feedback_egfr_signal <- log(1.45);         label("Power on the damaged-cell fraction in the EGFR feedback term; log-transformed (unitless)")  # Table S19 gamma_EGFR_feedback = 1.45 (Curve Fitting)
     limax_osimertinib           <- fixed(log(22.872)); label("Osimertinib Imax on EGFR degradation; log-transformed (unitless)")                         # Table S19 Imax_osi = 22.872 (Literature, doi:10.1158/1535-7163.MCT-16-0142)
     lec50_osimertinib           <- log(48.866);       label("Osimertinib EC50 for EGFR inhibition; per L plasma; log-transformed (ug/L)")                       # Table S19 EC50_osi,plasma = 48.866 ug/L (IVIVE from EC50_osi,medium = 14.49 nM)
-    lgamma_osimertinib          <- fixed(log(2));     label("Hill coefficient on the osimertinib EGFR-inhibition term; log-transformed (unitless)")      # Table S19 gamma_osi = 2 (Assumed Value)
+    lhill_osimertinib          <- fixed(log(2));     label("Hill coefficient on the osimertinib EGFR-inhibition term; log-transformed (unitless)")      # Table S19 gamma_osi = 2 (Assumed Value)
 
     # --- Tumour-growth-inhibition module (Hu 2026 Equations (10)-(17); Table S19 "TGI Module") ---
     ltumor_exp_growth           <- log(0.1032);  label("Simeoni exponential-phase tumour growth rate lambda0; log-transformed (1/day)")            # Table S19 Lambda_0 = 0.1032 1/day (Curve Fitting, Figure 8E)
@@ -178,9 +187,9 @@ Hu_2026_pemetrexed_osimertinib_mouse_qsp <- function() {
     lemax_folate              <- log(49.5);    label("Maximum fractional increase in k1 from folate depletion; log-transformed (unitless)")      # Table S19 Emax_folate = 49.5 (IVIVE)
     lec50_folate              <- fixed(log(0.5));  label("EC50 of the folate-depletion effect on k1; fraction below baseline; log-transformed (fraction)") # Table S19 EC50_folate = 0.5 (Assumed Value)
     lkbim                     <- fixed(log(211));  label("Maximum fractional increase in k2 from EGFR depletion; Bim surrogate; log-transformed (unitless)") # Table S19 k_bim = 211 (Literature, doi:10.1158/1535-7163.MCT-16-0142 f_kill)
-    lgamma_bim                <- log(0.595);   label("Power on (1 - EGFR) in the Bim-driven apoptosis term; log-transformed (unitless)")         # Table S19 gamma_bim = 0.595 (IVIVE, Figure 7L)
-    lgamma_g1_egfr_signal     <- fixed(log(8)); label("Power of EGFR level on the k1 transition; G1-arrest antagonism; log-transformed (unitless)")        # Table S19 gamma_G1 = 8 (Assumed Value)
-    lgamma_prolif_egfr_signal <- log(3.998);   label("Power of EGFR level on the proliferation rate of X1; log-transformed (unitless)")          # Table S19 gamma_EGFR = 3.998 (IVIVE, Figure 7A,B)
+    lpow_bim                <- log(0.595);   label("Power on (1 - EGFR) in the Bim-driven apoptosis term; log-transformed (unitless)")         # Table S19 gamma_bim = 0.595 (IVIVE, Figure 7L)
+    lpow_g1_egfr_signal     <- fixed(log(8)); label("Power of EGFR level on the k1 transition; G1-arrest antagonism; log-transformed (unitless)")        # Table S19 gamma_G1 = 8 (Assumed Value)
+    lpow_prolif_egfr_signal <- log(3.998);   label("Power of EGFR level on the proliferation rate of X1; log-transformed (unitless)")          # Table S19 gamma_EGFR = 3.998 (IVIVE, Figure 7A,B)
     psi                       <- fixed(20);    label("Simeoni switching exponent psi (unitless)")                                                # Table S19 psi = 20 (Literature, Simeoni 2004 doi:10.1158/0008-5472.CAN-03-2524)
     tumor_vol0                <- fixed(200);   label("Tumour volume at randomisation (mm^3)")                                                     # Table S20 initial value X1 = 200 mm3
 
@@ -195,7 +204,7 @@ Hu_2026_pemetrexed_osimertinib_mouse_qsp <- function() {
     # list the baseline tumour volume among the varied quantities.
     # No eta is placed on the PK parameters -- the mouse PK was fitted to
     # pooled mean profiles, so no individual PK variability is reported.
-    etalgamma_enzyme               ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
+    etalpow_enzyme               ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
     etalemax_enzyme                ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
     etalec50_enzyme                ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
     etalkout_enzyme                ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
@@ -205,7 +214,7 @@ Hu_2026_pemetrexed_osimertinib_mouse_qsp <- function() {
     etalpow_feedback_egfr_signal ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
     etalimax_osimertinib           ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
     etalec50_osimertinib           ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
-    etalgamma_osimertinib          ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
+    etalhill_osimertinib          ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
     etaltumor_exp_growth             ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
     etaltumor_lin_growth             ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
     etaldamage_rate                 ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
@@ -213,9 +222,9 @@ Hu_2026_pemetrexed_osimertinib_mouse_qsp <- function() {
     etalemax_folate                ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
     etalec50_folate                ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
     etalkbim                       ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal (two-point BIM-deletion mixture applied on top; see vignette)
-    etalgamma_bim                  ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal (two-point BIM-deletion mixture applied on top; see vignette)
-    etalgamma_g1_egfr_signal       ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
-    etalgamma_prolif_egfr_signal   ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
+    etalpow_bim                  ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal (two-point BIM-deletion mixture applied on top; see vignette)
+    etalpow_g1_egfr_signal       ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
+    etalpow_prolif_egfr_signal   ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
 
     # --- Residual error ---------------------------------------------------
     propSd_tumor_vol <- fixed(0); label("Proportional residual error on tumour volume; ZERO - not reported in source (fraction)")  # Hu 2026 reports no residual-error model: the QSP model is calibrated to mean tumour volumes and used for simulation only
@@ -241,7 +250,7 @@ Hu_2026_pemetrexed_osimertinib_mouse_qsp <- function() {
 
     kout_enzyme  <- exp(lkout_enzyme  + etalkout_enzyme)
     kout_folate  <- exp(lkout_folate  + etalkout_folate)
-    gamma_enzyme <- exp(lgamma_enzyme + etalgamma_enzyme)
+    pow_enzyme <- exp(lpow_enzyme + etalpow_enzyme)
     emax_enzyme  <- exp(lemax_enzyme  + etalemax_enzyme)
     ec50_enzyme  <- exp(lec50_enzyme  + etalec50_enzyme)
 
@@ -250,7 +259,7 @@ Hu_2026_pemetrexed_osimertinib_mouse_qsp <- function() {
     pow_feedback_egfr_signal <- exp(lpow_feedback_egfr_signal + etalpow_feedback_egfr_signal)
     imax_osimertinib           <- exp(limax_osimertinib           + etalimax_osimertinib)
     ec50_osimertinib           <- exp(lec50_osimertinib           + etalec50_osimertinib)
-    gamma_osimertinib          <- exp(lgamma_osimertinib          + etalgamma_osimertinib)
+    hill_osimertinib          <- exp(lhill_osimertinib          + etalhill_osimertinib)
 
     tumorExpGrowth           <- exp(ltumor_exp_growth           + etaltumor_exp_growth)
     tumorLinGrowth           <- exp(ltumor_lin_growth           + etaltumor_lin_growth)
@@ -259,9 +268,9 @@ Hu_2026_pemetrexed_osimertinib_mouse_qsp <- function() {
     emax_folate              <- exp(lemax_folate              + etalemax_folate)
     ec50_folate              <- exp(lec50_folate              + etalec50_folate)
     kbim                     <- exp(lkbim                     + etalkbim)
-    gamma_bim                <- exp(lgamma_bim                + etalgamma_bim)
-    gamma_g1_egfr_signal     <- exp(lgamma_g1_egfr_signal     + etalgamma_g1_egfr_signal)
-    gamma_prolif_egfr_signal <- exp(lgamma_prolif_egfr_signal + etalgamma_prolif_egfr_signal)
+    pow_bim                <- exp(lpow_bim                + etalpow_bim)
+    pow_g1_egfr_signal     <- exp(lpow_g1_egfr_signal     + etalpow_g1_egfr_signal)
+    pow_prolif_egfr_signal <- exp(lpow_prolif_egfr_signal + etalpow_prolif_egfr_signal)
 
     # ==================================================================
     # 2. Pemetrexed PK -- Hu 2026 Equations (1)-(3)
@@ -301,7 +310,7 @@ Hu_2026_pemetrexed_osimertinib_mouse_qsp <- function() {
     # Integration noise can take enzyme_folate slightly negative, where the
     # non-integer power is NaN.
     enzyme_folate_pos <- max(enzyme_folate, 0)
-    d/dt(folate) <- kout_folate * enzyme_folate_pos^gamma_enzyme - kout_folate * folate
+    d/dt(folate) <- kout_folate * enzyme_folate_pos^pow_enzyme - kout_folate * folate
 
     # ==================================================================
     # 5. Tumour bookkeeping -- Hu 2026 Equations (14)-(16), Table S18
@@ -334,8 +343,8 @@ Hu_2026_pemetrexed_osimertinib_mouse_qsp <- function() {
     d/dt(egfr_signal) <-
       kout_egfr_signal * (1 + kfeedback_egfr_signal * damaged_frac^pow_feedback_egfr_signal) -
       kout_egfr_signal * egfr_signal *
-        (1 + imax_osimertinib * Cc_osimertinib_pos^gamma_osimertinib /
-               (ec50_osimertinib^gamma_osimertinib + Cc_osimertinib_pos^gamma_osimertinib))
+        (1 + imax_osimertinib * Cc_osimertinib_pos^hill_osimertinib /
+               (ec50_osimertinib^hill_osimertinib + Cc_osimertinib_pos^hill_osimertinib))
 
     # ==================================================================
     # 7. Tumour growth inhibition -- Hu 2026 Equations (10)-(13) and (17),
@@ -360,16 +369,16 @@ Hu_2026_pemetrexed_osimertinib_mouse_qsp <- function() {
     # and hence no acceleration. Without the clamp the published equation
     # returns NaN within the first solver step of every arm, including control.
     egfr_deviation <- max(1 - egfr_signal, 0)
-    bim_effect     <- 1 + kbim * egfr_deviation^gamma_bim
+    bim_effect     <- 1 + kbim * egfr_deviation^pow_bim
 
     # X1 -> X2 flux: folate depletion accelerates it, EGFR-driven G1 arrest
     # (egfr_signal^gamma_g1) antagonises it. Integration noise can take
     # egfr_signal slightly negative, where the non-integer powers are NaN.
     egfr_signal_pos <- max(egfr_signal, 0)
     damage_flux <- damageRate * cycling_cells * folate_effect *
-      egfr_signal_pos^gamma_g1_egfr_signal
+      egfr_signal_pos^pow_g1_egfr_signal
 
-    d/dt(cycling_cells)  <- prolif * egfr_signal_pos^gamma_prolif_egfr_signal - damage_flux
+    d/dt(cycling_cells)  <- prolif * egfr_signal_pos^pow_prolif_egfr_signal - damage_flux
     d/dt(damaged_cells1) <- damage_flux - damageTransit * damaged_cells1 * bim_effect
     d/dt(damaged_cells2) <- damageTransit * bim_effect * (damaged_cells1 - damaged_cells2)
     d/dt(damaged_cells3) <- damageTransit * bim_effect * (damaged_cells2 - damaged_cells3)

@@ -62,7 +62,7 @@ Every parameter and equation in `inst/modeldb/specificDrugs/Goyal_2022_remdesivi
 | Density-dependent death exponent | `lk_density` (`kU = kL`) | `log(0.09)` (IIV SD 0.06) | Table S4: `k = 0.09`, SD 0.06 (RSE 25.6%) |
 | Nasal viral production rate | `lpi_nasal` (`piU`) | `log(10^2.77)` = 588.8 /day (IIV SD 0.02 log10) | Table S4/S6 & `Fig_5A.R`: `Log10(piU) = 2.77`, SD 0.02 |
 | Lung viral production rate | `lpi_lung` (`piL`) | `log(10^1.0)` = 10.0 /day (IIV SD 0.16 log10) | Table S4/S6 & `Fig_5A.R`: `Log10(piL) = 1.0`, SD 0.16 |
-| Free virus clearance rate | `lgamma_virus` (`gamma`) | `fixed(log(15))` /day | STAR Methods: `gammaL = gammaU = 15 /day` |
+| Free virus clearance rate | `lkel_virus` (`gamma`) | `fixed(log(15))` /day | STAR Methods: `gammaL = gammaU = 15 /day` |
 | Lung refractory conversion rate | `lrho_lung` (`rhoL`) | `log(10^-6.88)` (fixed IIV SD 0.1 log10) | Table S7: `Log10(rhoL) = -6.88`, SD 0.1 fixed (RSE 3.17%) |
 | Lung epithelial proliferation rate | `lr_lung` (`rL`) | `log(2)` /day | Table S7: `rL = 2 /day` (RSE 0.08%) |
 | In vivo tissue GS-441524 EC50 | `lec50` (`EC50U = EC50L`) | `log(10^0.34)` = 2.19 nM/g | Table S7: `Log10(EC50) = 0.34` (RSE 32%); Table S6: 2.2 nM/gm |

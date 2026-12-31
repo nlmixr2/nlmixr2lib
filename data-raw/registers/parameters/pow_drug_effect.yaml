@@ -1,0 +1,22 @@
+names:
+- pow_drug_effect
+type: paper-named-param
+role: 'Exponent on the drug concentration (or other drug-exposure driver) in a power-function
+  drug effect, `effect = slope * Cc^pow_drug_effect`: the form a sigmoid Emax model
+  takes when the observed concentrations stay far below `ec50`. Log form `lpow_drug_effect`.
+  A model with one power function per response suffixes the response: `lpow_drug_effect_oas`,
+  `lpow_drug_effect_PT`.'
+example_models:
+- Chauzy_2022_polymyxinB_mouse.R
+- Jones_2011_PF04878691_lymphocyte.R
+- Jones_2011_PF04878691_oas.R
+- Jones_2011_PF04878691_viralLoad.R
+- Lindauer_2017_pembrolizumab.R
+- Snelder_2020_finerenone_egfr.R
+- Zhao_2022_rivaroxaban.R
+- Zhao_2022_rivaroxaban_healthy.R
+notes: Papers write it `gamma`. Not `lhill`, which is the exponent of a sigmoid with
+  an `ec50`. An exponent on a biomarker or precursor that drives a turnover rate is
+  a different quantity and is named for that driver.
+gloss: canonical exponent of a power-function drug effect
+section: Paper-named mechanistic parameters

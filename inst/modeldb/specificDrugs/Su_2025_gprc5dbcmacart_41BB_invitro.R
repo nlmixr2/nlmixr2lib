@@ -105,7 +105,7 @@ Su_2025_gprc5dbcmacart_41BB_invitro <- function() {
     label("Maximum first-order tumour-cell killing rate constant, KMaxKill (1/day)") # Table 1 MM G4B4: KMaxKill = 4.39 (4.78% RSE)
     lkc50_kill <- log(11.8)
     label("CAR-target complexes per tumour cell giving half-maximal killing, KC50 (complexes/cell)") # Table 1 MM G4B4: KC50CAR-T = 11.8 (30.5% RSE)
-    lgamma_kill <- log(0.69)
+    lhill_kill <- log(0.69)
     label("Sigmoidicity factor for tumour killing, gamma (unitless)") # Table 1 MM G4B4: gammaKillTumor = 0.69 (2.04% RSE)
 
     # ---- Fixed structural / system parameters (Table 1, cell-level MM) ----
@@ -146,7 +146,7 @@ Su_2025_gprc5dbcmacart_41BB_invitro <- function() {
     # ---- Individual parameters ----
     kmax_kill <- exp(lkmax_kill)
     kc50_kill <- exp(lkc50_kill + etalkc50_kill)
-    gamma <- exp(lgamma_kill)
+    hill_kill <- exp(lhill_kill)
     dt_cart <- exp(ldt_cart)
 
     # ---- Unit conversion; kon derived from koff and KD (Monolix MM code) ----
@@ -177,7 +177,7 @@ Su_2025_gprc5dbcmacart_41BB_invitro <- function() {
 
     # ---- Tumour killing and CAR-T growth (Supplement Eqs. 10-13) ----
     cplxcell <- (complex_bcma + complex_gprc5d + complex_bcma_gprc5d) * mv / n_tumor
-    kkill <- kmax_kill * cplxcell^gamma / (kc50_kill^gamma + cplxcell^gamma)
+    kkill <- kmax_kill * cplxcell^hill_kill / (kc50_kill^hill_kill + cplxcell^hill_kill)
     d/dt(n_tumor) <- -kkill * n_tumor # tumour growth rate Kg = 0 (viability is relative to control)
     d/dt(n_cart) <- log(2) / dt_cart * n_cart
 

@@ -79,7 +79,7 @@ Agyeman_2022_covid19_rtcl_gastine <- function() {
     label("Rate constant for virus infection beta ((copies/mL)^-1*day^-1)") # Table S2, rTCL column: beta = 5.0 x 10^-4 (RSE 22.3%)
     ldelta <- log(0.56)
     label("Overall viral elimination rate delta (1/day)") # Table S2, rTCL column: delta = 0.56 1/day (RSE 12.6%)
-    lgamma <- fixed(log(1))
+    lkgrow_virus <- fixed(log(1))
     label("Maximum rate constant for viral replication gamma (1/day)") # Table S2, rTCL column: gamma = 1 (fixed)
     f_target_cell_initial <- fixed(1)
     label("Fraction of target cells remaining at time zero f(0) (unitless)") # Table S2 footnote: f(0) = 1 (for rTCL)
@@ -100,11 +100,11 @@ Agyeman_2022_covid19_rtcl_gastine <- function() {
     rbase <- exp(lrbase + etalrbase)
     beta <- exp(lbeta + etalbeta)
     delta <- exp(ldelta + etaldelta)
-    gamma <- exp(lgamma)
+    kgrow_virus <- exp(lkgrow_virus)
 
     # Equation 2
     d/dt(target) <- -beta * target * virus
-    d/dt(virus) <- gamma * target * virus - delta * virus
+    d/dt(virus) <- kgrow_virus * target * virus - delta * virus
     target(0) <- f_target_cell_initial
     virus(0) <- rbase
 

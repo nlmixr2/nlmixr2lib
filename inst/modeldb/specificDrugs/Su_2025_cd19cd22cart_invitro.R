@@ -109,7 +109,7 @@ Su_2025_cd19cd22cart_invitro <- function() {
     label("CAR-target complexes per tumour cell giving half-maximal killing, KC50 (complexes/cell)") # Table 1 B-ALL: KC50CAR-T = 3.57 (53% RSE)
 
     # ---- Fixed structural / system parameters (Table 1, cell-level B-ALL) ----
-    lgamma_kill <- fixed(log(1))
+    lhill_kill <- fixed(log(1))
     label("Sigmoidicity factor for tumour killing, gamma (unitless)") # Table 1 B-ALL: gammaKillTumor = 1 (fixed)
     ldt_cart <- fixed(log(0.71))
     label("CAR-T-cell doubling time, DTCAR-T (day)") # dataset doubling_time_day for Raji lines = 0.71 (Table 1 B-ALL DTCAR-T = 2.3 for SupT1)
@@ -150,7 +150,7 @@ Su_2025_cd19cd22cart_invitro <- function() {
     # ---- Individual parameters ----
     kmax_kill <- exp(lkmax_kill + etalkmax_kill)
     kc50_kill <- exp(lkc50_kill + etalkc50_kill)
-    gamma <- exp(lgamma_kill)
+    hill_kill <- exp(lhill_kill)
     dt_cart <- exp(ldt_cart)
 
     # ---- Unit conversion of the binding constants (Supplement eq. notes) ----
@@ -179,7 +179,7 @@ Su_2025_cd19cd22cart_invitro <- function() {
 
     # ---- Tumour killing and CAR-T growth (Supplement Eqs. 10-13) ----
     cplxcell <- (complex_cd19 + complex_cd22 + complex_cd19_cd22) * mv / n_tumor
-    kkill <- kmax_kill * cplxcell^gamma / (kc50_kill^gamma + cplxcell^gamma)
+    kkill <- kmax_kill * cplxcell^hill_kill / (kc50_kill^hill_kill + cplxcell^hill_kill)
     d/dt(n_tumor) <- -kkill * n_tumor # tumour growth rate Kg = 0 (viability is relative to control)
     d/dt(n_cart) <- log(2) / dt_cart * n_cart
 

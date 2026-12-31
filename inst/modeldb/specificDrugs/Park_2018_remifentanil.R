@@ -136,7 +136,7 @@ Park_2018_remifentanil <- function() {
     label("Log of remifentanil effect-site Ce50 for adequate sedation (ng/mL)")
     # Park 2018 Results / Figure 1: Ce50 = 1.28 ng/mL (50% probability of MOAA/S = 3).
 
-    lgamma <- log(4.372349)
+    lhill <- log(4.372349)
     label("Log of the Hill steepness gamma of the concentration-response relationship (unitless)")
     # Park 2018: back-solved from Ce50 = 1.28 and Ce95 = 2.51 ng/mL as gamma = ln(19) / ln(2.51 / 1.28) = 4.372349.
 
@@ -163,7 +163,7 @@ Park_2018_remifentanil <- function() {
 
     # 2. Structural parameters (naive-pooled typical values; no IIV).
     ec50 <- exp(lec50)
-    gamma <- exp(lgamma)
+    hill <- exp(lhill)
 
     # 3. Sigmoid Emax (logistic) probability of adequate sedation, the
     #    INCREASING form exactly as printed in Park 2018 (equation image eq1):
@@ -172,7 +172,7 @@ Park_2018_remifentanil <- function() {
     #    with P = 0.5 at Ce = Ce50. (Contrast Koo_2012_propofol.R, where high
     #    effect-site concentration SUPPRESSES the event and the Ce50 and Ce
     #    terms are swapped in the numerator.)
-    prob_sedation <- conc^gamma / (ec50^gamma + conc^gamma)
+    prob_sedation <- conc^hill / (ec50^hill + conc^hill)
 
     # 4. Observation. Placeholder additive residual on the typical-value
     #    probability; see ini() block comment and vignette 'Assumptions and

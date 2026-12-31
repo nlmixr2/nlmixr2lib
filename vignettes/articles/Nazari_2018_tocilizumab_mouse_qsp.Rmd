@@ -103,7 +103,7 @@ equations, and state dimensions in one place for review.
 | `lp_ns` | `PNs` | `728455` | `unitless` | Estimated (best fit) | Table 3 |
 | `hill_niche` | `n` | `2.6` | `unitless` | Fixed (assumed) | Table 3 |
 | `lemax_il6_ps_min` | `mu` (`muS`) | `0.04` | `unitless` | Estimated (best fit) | Table 3 |
-| `lgamma_il6` | `gamma_i` | `2.38` | `unitless` | Estimated (best fit) | Table 3 |
+| `lslope_inhibition_il6` | `gamma_i` | `2.38` | `unitless` | Estimated (best fit) | Table 3 |
 | `lkf_il6` | `kf` | `2.35` | `1/fmol/day` | Fixed (literature) | Table 2 |
 | `lkr_il6` | `kr` | `2.24` | `1/day` | Fixed (literature) | Table 2 |
 | `llambda_il6` | `lambda` (`lambda_L`) | `0.4152` | `1/day` | Fixed (literature) | Table 2 |

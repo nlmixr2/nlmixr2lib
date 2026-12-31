@@ -77,8 +77,8 @@ in one place.
 | `logitimax`, `cov_*_logitimax` | typical Imax per cohort     | Table 3B Imax,HV/RA/CD/SLE (Imax = exp(theta_Imax)/(1 + exp(theta_Imax))) |
 | `cov_alb_logitimax`            | -1.53 power exp (logit scale) | Table 3B theta_ALB_on_Imax                             |
 | `lkout`                      | log(0.0238 1/h)             | Table 3B theta_Kout                                      |
-| `lgamma`                     | log(1) fixed                | Table 3B theta_gamma,HV/RA/CD = 1 fix                    |
-| `cov_sle_gamma`                | log(1.55)                   | Table 3B theta_gamma,SLE                                 |
+| `lhill`                     | log(1) fixed                | Table 3B theta_gamma,HV/RA/CD = 1 fix                    |
+| `cov_sle_hill`                | log(1.55)                   | Table 3B theta_gamma,SLE                                 |
 | IIV block (BLCRP, Imax) + IC50 | omega^2 = (CV/100)^2     | Table 3B footnote d on p2069                             |
 | PK residual `expSd`          | 0.179                       | Table 3A pooled patient CV (RA/CD/SLE)                   |
 | PD residual `expSd_CRP`      | 0.453                       | Table 3B residual CV (45.3 percent)                      |

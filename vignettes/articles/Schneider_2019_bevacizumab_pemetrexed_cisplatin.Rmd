@@ -125,7 +125,7 @@ checks.
 | `lka_pemetrexed`, `lkel_pemetrexed`, `lvc_pemetrexed` | `28.6 /day`, `2.1328 /day`, `102.7673 mL` (fixed) | Supplement 3 `models/final_model.txt`; Table S3 (rounds to 28.60, 2.13, 102.77) |
 | `lalpha` | `0.766004 /day` (RSE 1.06%) | `populationParameters.txt` `alpha_pop`; Table 1 rounds to `0.77` |
 | `lbeta` | `0.0431692 /day` (RSE 1.16%) | `populationParameters.txt` `beta_pop`; Table 1 rounds to `0.04` |
-| `lgamma` | `35.7382 mL/(mg*day)` (RSE 17.79%) | `populationParameters.txt` `gamma_pop`; Table 1: `35.74` |
+| `lkkill` | `35.7382 mL/(mg*day)` (RSE 17.79%) | `populationParameters.txt` `gamma_pop`; Table 1: `35.74` |
 | `ldelta` | `3.72586 mL/mg` (RSE 24.70%) | `populationParameters.txt` `delta_pop`; Table 1: `3.73` |
 | `logittau_bound` (`tau = 10 * tau_bound`) | `0.119256` (`tau = 1.193 day`, RSE 1.46%) | `populationParameters.txt` `tau_bound_pop`; Table 1: `1.19 days` |
 | `lrbase_tumor` (`V0`) | `1.21186` RFU (SE 0.273, RSE 22.55%) | `populationParameters.txt` `V0_pop` (see Assumptions and deviations re Table 1 `3.4`) |
@@ -143,7 +143,7 @@ checks.
 | `lcl_cisplatin`, `lvc_cisplatin`, `lq_cisplatin`, `lvp_cisplatin` | `6.48 L/day`, `22.3 L`, `456 L/day`, `77 L` (fixed) | Supplement 3 `param.R` (Urien 2005); Table 2 (`CL` rounded to `6.5`) |
 | `lcl_pemetrexed`, `lvc_pemetrexed`, `lq_pemetrexed`, `lvp_pemetrexed` | `131.904 L/day`, `12.9 L`, `20.736 L/day`, `3.38 L` (fixed) | Supplement 3 `param.R` (Latz 2006); Table 2 (`131.9, 12.9, 20.7, 3.38`) |
 | `lalpha`, `lbeta` | `0.0284 /day`, `1.03e-3 /day` (fixed) | Table 2 and `param.R` (Bilous 2018) |
-| `lgamma`, `ldelta`, `ltlag_vascular_normalization`, `ldamage_transit` | `35.7 mL/(mg*day)`, `3.73 mL/mg`, `1.19 day`, `0.3 /day` (fixed) | Table 2 and `param.R` (carried from mouse fit) |
+| `lkkill`, `ldelta`, `ltlag_vascular_normalization`, `ldamage_transit` | `35.7 mL/(mg*day)`, `3.73 mL/mg`, `1.19 day`, `0.3 /day` (fixed) | Table 2 and `param.R` (carried from mouse fit) |
 | `lrbase_tumor` (`V0`), `vcell` (`Vc`) | `3 cm^3`, `0.01 cm^3` (fixed) | Table 2 and `alt-model.txt` (`V0 = 3`, `Vc = 10E-3`) |
 
 ## Dimensional analysis
@@ -526,7 +526,7 @@ ind_params <- data.frame(
   id = seq_len(n_iiv),
   lalpha = th[["lalpha"]] + rnorm(n_iiv, 0, om_sd[["etalalpha"]]),
   lbeta = th[["lbeta"]] + rnorm(n_iiv, 0, om_sd[["etalbeta"]]),
-  lgamma = th[["lgamma"]] + rnorm(n_iiv, 0, om_sd[["etalgamma"]]),
+  lkkill = th[["lkkill"]] + rnorm(n_iiv, 0, om_sd[["etalkkill"]]),
   ldelta = th[["ldelta"]] + rnorm(n_iiv, 0, om_sd[["etaldelta"]]),
   logittau_bound = th[["logittau_bound"]] + rnorm(n_iiv, 0, om_sd[["etalogittau_bound"]]),
   lrbase_tumor = th[["lrbase_tumor"]] + rnorm(n_iiv, 0, om_sd[["etalrbase_tumor"]])
@@ -731,7 +731,7 @@ implementation that produced the published estimates and figures:
   `tau_bound` is logit-normal on `(0, 1)`), computes `IIV (CV%)` as
   `100 * omega / theta` (visible in `functions_for_simulation.R`), labels the
   residual SD `a = 0.43` as "Residual error variance", and prints `(mg day)^-1`
-  for both `gamma` (`mL/(mg*day)`) and `delta` (`mL/mg`). The packaged model
+  for both `kkill` (`mL/(mg*day)`) and `delta` (`mL/mg`). The packaged model
   uses the exact unrounded Monolix estimates from `populationParameters.txt`.
 * **Mouse dataset counts and treatment-arm regressor `g`.** Methods cites 90
   injected mice and Table S1 lists 76 mice with cytotoxic dosing on days 14,

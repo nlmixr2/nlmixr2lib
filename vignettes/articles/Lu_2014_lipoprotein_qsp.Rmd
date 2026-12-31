@@ -152,7 +152,7 @@ get_val <- function(nm, is_log = TRUE) {
 
 param_cmp <- tibble::tribble(
   ~ini_name, ~paper_symbol, ~units, ~table5_posterior, ~table5_sd, ~matlab_s1, ~is_log, ~source_note,
-  "lgamma",      "gamma",        "unitless",     10.17,   2.19,   10.17,              TRUE,  "Table 5; run_LMK_Model.m param(1)",
+  "lstoichiometry_fc_apoa1",      "stoichiometry_fc_apoa1",        "unitless",     10.17,   2.19,   10.17,              TRUE,  "Table 5; run_LMK_Model.m param(1)",
   "lr_in",       "r_in^lp",      "mg/dL/day",    28.46,   1.13,   28.459157,          TRUE,  "Table 5; run_LMK_Model.m param(2)",
   "lk_holo_c",   "k_holo^c",     "1/day",        0.13,    0.022,  0.13435245,         TRUE,  "Table 5; run_LMK_Model.m param(3)",
   "lk_abca1",    "k_ABCA1",      "1/day",        95.18,   15.73,  95.17932912596007,  TRUE,  "Table 5; run_LMK_Model.m param(4)",
@@ -308,7 +308,7 @@ to within `1e-9`.
 
 ```{r mass-balance}
 th <- ui$theta
-gamma      <- exp(th["lgamma"])
+stoichiometry_fc_apoa1      <- exp(th["lstoichiometry_fc_apoa1"])
 r_in       <- exp(th["lr_in"])
 k_holo_c   <- exp(th["lk_holo_c"])
 k_holo_l   <- th["k_holo_l"]
@@ -344,7 +344,7 @@ mb <- tibble::tribble(
   k_abca1 * s$a_lp,
   s$remodel_flux + k_holo_ss * s$a_alpha,
   "ce_alpha", "mg/dL/day",
-  gamma * (mw_fc / mw_apoa1) * k_abca1 * s$a_lp + k_cetp_lh * s$ce_ldl,
+  stoichiometry_fc_apoa1 * (mw_fc / mw_apoa1) * k_abca1 * s$a_lp + k_cetp_lh * s$ce_ldl,
   (k_cetp_hv + k_cetp_hl + k_srb1 + k_holo_ss) * s$ce_alpha,
   "ce_ldl",   "mg/dL/day",
   k_vl * s$ce_vldl + k_cetp_hl * s$ce_alpha,
@@ -363,7 +363,7 @@ apoa1_out <- k_kidney * s$a_lp + k_holo_ss * s$a_alpha
 stopifnot(abs(apoa1_in - apoa1_out) < 1e-9)
 
 # Whole-system CE mass balance: RCT_ce_in + r_in_vldl = SRB1 + holo + LDL_out + VLDL_out
-ce_in  <- gamma * (mw_fc / mw_apoa1) * k_abca1 * s$a_lp + r_in_vldl
+ce_in  <- stoichiometry_fc_apoa1 * (mw_fc / mw_apoa1) * k_abca1 * s$a_lp + r_in_vldl
 ce_out <- (k_srb1 + k_holo_ss) * s$ce_alpha + k_out_ldl * s$ce_ldl + k_out_vldl * s$ce_vldl
 stopifnot(abs(ce_in - ce_out) < 1e-9)
 
@@ -699,7 +699,7 @@ set.seed(2014)
 n_vp <- 200L
 
 pos_params <- c(
-  "lgamma", "lr_in", "lk_holo_c", "lk_abca1", "lk_kidney", "lk_dissoc",
+  "lstoichiometry_fc_apoa1", "lr_in", "lk_holo_c", "lk_abca1", "lk_kidney", "lk_dissoc",
   "lk_cetp_hv", "lk_srb1", "lr_in_vldl", "lk_out_vldl", "lk_vl",
   "lk_cetp_lh", "lk_cetp_hl", "lk_out_ldl", "lslope_hdl_fusion"
 )

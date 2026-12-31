@@ -608,27 +608,25 @@ eff = emax * Cc^hill / (ec50^hill + Cc^hill)
 Log-normal IIV alone does not make the fixed effect log-scale. Quote the
 evidence (code line, table label or sentence) in the `ini()` comment.
 
-**Role distinction — `lgamma` is NOT a synonym for `lhill`.** Several
-mechanistic roles carry the paper-symbol `γ` but are NOT Hill exponents
-and should retain their `lgamma` / `gamma` name:
+**Role distinction — `lgamma` is NOT a synonym for `lhill`, and a paper's
+`γ` is not automatically `lgamma`.** `lgamma` has one meaning: the shape
+exponent of a generalised logistic / generalised Gompertz growth term,
+`(tumor_size / tsmax)^gamma` (per-output form `lgamma_<output>`). Every
+other quantity a paper writes as `γ` takes the name of what it is:
 
-- **Friberg myelosuppression feedback exponent** in `(Circ0/circ)^gamma`
-  — the feedback amplification on circulating-cell count. This one has its
-  own name: `pow_feedback` / `lpow_feedback`, or `pow_feedback_<lineage>`
-  where a model has one per cell lineage (`lpow_feedback_plt`). It is neither
-  `lgamma` nor `lhill`.
-- **TGI power-law / generalised von Bertalanffy / generalised logistic
-  growth exponents** (`tumorSize^gamma`, `kge*tumorSize^gamma`,
-  `(tumorSize/tsmax)^gamma`). Keep as `lgamma`.
-- **Linear amplification factors** (e.g., Tetschke 2018 EPO feedback,
-  `Fb <- gamma * (THB_MASS - thb) / THB_MASS`). Keep as `lgamma`.
-- **Death-rate / kill-rate constants** named `γ` in the source paper
-  (e.g., Mazzocco 2015 TMZ tumour-cell death-rate constant). Keep as
-  `lgamma`.
-- **Gamma-distribution shape parameters** for distributional / hazard
-  models. Keep as `lgamma`.
-- **Power coefficients on transit inputs** (e.g., Ait-Oudhia 2012
-  CRP-transit amplification). Keep as `lgamma`.
+| The paper's `γ` is | Name |
+|---|---|
+| a Hill / sigmoidicity coefficient of a curve with an `ec50` | `lhill`, `lhill_<output>` |
+| the Friberg feedback exponent in `(Circ0 / circ)^γ` | `lpow_feedback`, `lpow_feedback_<lineage>` |
+| the exponent of a power-function drug effect, `slope * Cc^γ` | `lpow_drug_effect`, `lpow_drug_effect_<output>` |
+| the exponent on tumour size in power-law growth, `kge * tumor_size^γ` | `lpow_tumor_growth` |
+| another exponent, on a biomarker or precursor | `lpow_<driver or response>` (e.g. `lpow_glucose_hba1c`), declared in `paper_specific_parameters` unless registered |
+| the shape of a log-logistic hazard | `lshape_haz`, `lshape_haz_<endpoint>` |
+| the clearance rate of free virus | `lkel_virus` |
+| a kill or death rate constant | `lkkill`, `lkkill_<target>` |
+| inhibition per unit of an inhibitor, `1 / (1 + γ * x)` | `lslope_inhibition_<x>` |
+| the gain of a linear feedback, `γ * (setpoint - x) / setpoint` | `lgain_feedback` |
+| the terminal hybrid rate constant of a tri-exponential disposition | `lgamma_disp` |
 
 The `lnn` / `nn_fix` form is reserved for Wang & co-authors'
 sigmoidicity exponent in specific BDE / morphine-like models and is a

@@ -80,7 +80,7 @@ check for audit.
 | `lp3` ($p_3$, est.) | `0.0316` | `0.0057` | mL/(molecules*day) | Model Validation Using Real Data; Table 1 |
 | `lmu3` ($\mu_3$, est.) | `0.8108` | `0.99` | 1/day | Model Validation Using Real Data; Table 1 |
 | `lpi_h` ($\Pi$) | `4e3` | `4e3` | cells/mL/day | Table 1 [41] |
-| `lgamma_v` ($\gamma$) | `0.5` | `0.5` | mL/copies | Table 1 (assumed) |
+| `lslope_inhibition_virus` ($\gamma$) | `0.5` | `0.5` | mL/copies | Table 1 (assumed) |
 | `lp1` ($p_1$) | `0.001` | `0.001` | mL/(cells*day) | Table 1 (assumed) |
 | `lp4` ($p_4$) | `3e-7` | `3e-7` | mL/(copies*day) | Table 1 (assumed) |
 | `lp5` ($p_5$) | `5.74e-4` | `5.74e-4` | mL/(cells*day) | Table 1 [37] |

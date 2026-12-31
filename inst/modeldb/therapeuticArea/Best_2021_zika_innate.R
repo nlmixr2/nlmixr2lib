@@ -41,16 +41,8 @@ Best_2021_zika_innate <- function() {
   vignette <- "Best_2021_zika_viral_dynamics"
 
   paper_specific_compartments <- c("eclipse", "immune")
-  paper_specific_parameters <- c(
-    "ltarget0",
-    "log10v0",
-    "b_inoc_v0",
-    "lgamma_immune",
-    "ltau_immune",
-    "ls_immune",
-    "lalpha_immune"
-  )
-  paper_specific_etas <- c("etalog10v0", "etalgamma_immune", "etaltau_immune")
+  paper_specific_parameters <- c("log10v0", "b_inoc_v0", "ls_immune")
+  paper_specific_etas <- c("etalog10v0", "etalslope_inhibition_immune", "etaltau_immune")
 
   units <- list(
     time = "day",
@@ -141,7 +133,7 @@ Best_2021_zika_innate <- function() {
     label("Productively-infected cell death rate delta (1/day)") # Table 1: delta = 3.31 /day (21%)
     lp <- log(637)
     label("Virus production rate per productively-infected cell p (copies/cell/day)") # Table 1: p = 637 /day (24%)
-    lgamma_immune <- log(3.36)
+    lslope_inhibition_immune <- log(3.36)
     label("Innate immune strength on viral production gamma (unitless)") # Table 1: gamma = 3.36 (49%)
     ltau_immune <- log(5.37)
     label("Delay to innate immune response tau (day)") # Table 1: tau = 5.37 day (5%)
@@ -170,7 +162,7 @@ Best_2021_zika_innate <- function() {
     etalreproduction_basic ~ 0.00080656 # Table 1: R0 variability 0.0284 -> 0.0284^2
     etaldelta ~ 0.013456 # Table 1: delta variability 0.116 -> 0.116^2
     etalp ~ 0.287296 # Table 1: p variability 0.536 -> 0.536^2
-    etalgamma_immune ~ 0.737881 # Table 1: gamma variability 0.859 -> 0.859^2
+    etalslope_inhibition_immune ~ 0.737881 # Table 1: gamma variability 0.859 -> 0.859^2
     etaltau_immune ~ 0.057121 # Table 1: tau variability 0.239 -> 0.239^2
     etalog10v0 ~ 0.116281 # Table 1: log10 V0 variability 0.341 -> 0.341^2
   })
@@ -180,7 +172,7 @@ Best_2021_zika_innate <- function() {
     R0 <- exp(lreproduction_basic + etalreproduction_basic)
     delta <- exp(ldelta + etaldelta)
     p <- exp(lp + etalp)
-    gamma_immune <- exp(lgamma_immune + etalgamma_immune)
+    slope_inhibition_immune <- exp(lslope_inhibition_immune + etalslope_inhibition_immune)
     tau_immune <- exp(ltau_immune + etaltau_immune)
     ktr_eclipse <- exp(lktr_eclipse)
     kel_virus <- exp(lkel_virus)
@@ -197,7 +189,7 @@ Best_2021_zika_innate <- function() {
     beta <- R0 * delta * kel_virus / (p * T0)
 
     # Immune-reduced viral production rate (Best 2021 Eq 2: p_hat = p/(1+gamma*X)).
-    p_hat <- p / (1 + gamma_immune * immune)
+    p_hat <- p / (1 + slope_inhibition_immune * immune)
 
     # Innate immune model (Best 2021 Eq 2). The immune factor is produced in
     # proportion to the delayed productively-infected cell count (rxode2

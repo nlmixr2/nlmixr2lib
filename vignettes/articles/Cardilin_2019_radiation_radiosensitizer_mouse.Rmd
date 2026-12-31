@@ -74,7 +74,7 @@ The same information is available programmatically via
 | `lkgrow` (growth rate kg) | 0.40 1/day | Table 1 |
 | `lkdeath` (kill rate kk) | 0.26 1/day | Table 1 |
 | `lrbase_cycling_cells` (V1(0) = V0) | 27.0 mm^3 | Table 1 |
-| `lgamma_rad` (gamma) | 4.0 kGy^-1 = 0.0040 1/Gy | Table 1 |
+| `lslope_inhibition_rad` (gamma) | 4.0 kGy^-1 = 0.0040 1/Gy | Table 1 |
 | `lalpha` (LQ alpha) | 54.0 kGy^-1 = 0.054 1/Gy | Table 1 |
 | `abratio` (alpha/beta, fixed) | 10 Gy | Methods, "Computational methods" |
 | `lbRad` (enhancement of LQ kill; Eq. 3 symbol a) | 0.15 mL/ug | Table 1 row "b" (letters swapped; see Assumptions) |
@@ -82,7 +82,7 @@ The same information is available programmatically via
 | `lkel` (radiosensitizer elimination, fixed) | ln(2)/3 h^-1 = 5.55 1/day | Results, "Exposure to radiosensitizer" (half-life 3 h) |
 | `lvf` (radiosensitizer V/F, fixed) | 11.95 L/kg | Fig. 3 peaks 2.09 / 8.39 ug/mL (digitized); text: 2 and 8 ug/mL |
 | `radDose` (per fraction) | 2 Gy | Methods |
-| `etalrbase_cycling_cells`, `etalgamma_rad`, `etalalpha` | BSV 50%, 46%, 42% | Table 1 |
+| `etalrbase_cycling_cells`, `etalslope_inhibition_rad`, `etalalpha` | BSV 50%, 46%, 42% | Table 1 |
 | `propSd`, `addSd` | 24%, 6.9 mm^3 | Table 1 (sigma a, sigma b) |
 | PK `dC/dt = -ke C`, `C(0) = D F / V` | n/a | Eq. 1 |
 | V1 growth and LQ transfer | n/a | Eqs. 2-3 |

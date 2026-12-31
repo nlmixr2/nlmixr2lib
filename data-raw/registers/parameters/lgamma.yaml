@@ -16,12 +16,12 @@ example_models:
 - Andrews_2021_artefenomel.R
 - Andrews_2021_artefenomel_fullstudy.R
 notes: 'Ratified by the maintainers 2026-12-07 with the Andrews 2021 artefenomel extraction.
-  `lgamma` is NOT a synonym for `lhill`: when a paper also calls its Hill coefficient
-  gamma (as Andrews 2021 does), that coefficient is `hill` / `lhill` and the growth
-  exponent keeps `lgamma_<output>`. Other roles that carry the bare `lgamma` name
-  in shipped models (TGI power-law exponents, amplification factors; the Friberg feedback
-  exponent is `pow_feedback`) are listed in the skill''s parameter-names summary and are not changed
-  by this entry.'
+  One name, one meaning: a paper''s `gamma` that is anything else takes the name of
+  what it is. A Hill coefficient is `lhill`; the Friberg feedback exponent `lpow_feedback`;
+  the exponent of a power-function drug effect `lpow_drug_effect`; a power-law growth
+  exponent `lpow_tumor_growth`; a log-logistic hazard shape `lshape_haz`; a free-virus
+  clearance `lkel_virus`; a kill rate constant `lkkill`; a linear feedback gain `lgain_feedback`;
+  the terminal hybrid rate constant `lgamma_disp`.'
 gloss: canonical log-transformed shape exponent of a generalized logistic / Gompertz
   growth
 section: Paper-named mechanistic parameters

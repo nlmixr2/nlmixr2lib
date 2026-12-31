@@ -149,7 +149,7 @@ Chauzy_2022_polymyxinB_mouse <- function() {
     label("PMB kill-rate coefficient kslope at the reference inoculum of 6 log10 CFU/thigh; the unit carries the estimated exponent gamma = 0.162 ((mg/L)^-0.162/h)") # Table 2: kslope,med = 1.00 'L/mg.h' (RSE 12.1%)
     cov_inoc_slope <- -0.194
     label("Linear change in kslope per log10 CFU/thigh of nominal inoculum above 6; the unit carries the estimated exponent gamma = 0.162 ((mg/L)^-0.162/h)") # Table 2: kinoc = -0.194 (RSE 22.3%)
-    lgamma <- log(0.162)
+    lpow_drug_effect <- log(0.162)
     label("Power exponent of the unbound PMB concentration in the kill rate gamma (unitless)") # Table 2: gamma = 0.162 (RSE 20.1%)
 
     # --- Residual error ---
@@ -191,9 +191,9 @@ Chauzy_2022_polymyxinB_mouse <- function() {
     # Bacterial sub-model (Equations 2, 5 and 6).
     knet <- exp(lknet)
     bmax <- 10^log10_cfumax
-    gamma <- exp(lgamma)
+    pow_drug_effect <- exp(lpow_drug_effect)
     kslope <- slope + cov_inoc_slope * (INOC_NOMINAL_LOG10CFU_THIGH - 6)
-    kpmb <- kslope * Cc_unbound^gamma
+    kpmb <- kslope * Cc_unbound^pow_drug_effect
 
     d/dt(bact) <- knet * (1 - bact / bmax) * bact - kpmb * bact
     bact(0) <- 10^INOC_LOG10CFU_THIGH

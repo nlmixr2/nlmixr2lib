@@ -106,7 +106,7 @@ Hong_2013_glucose_insulin_HGC <- function() {
     lclg       <- log(0.164)            ; label("Insulin-independent glucose clearance CLG (L/min)")                          # Hong 2013 Table I: CL_G = 0.164
     lclgi_hgc  <- log(0.0111)           ; label("Insulin-dependent glucose clearance for HGC CLGI_HGC (L/min/(mU/L))")        # Hong 2013 Table I: CL_GI_HGC = 0.0111
     lvg        <- log(23.7)             ; label("Glucose volume of distribution VG (L)")                                       # Hong 2013 Table I: V_G = 23.7
-    lgamma     <- log(0.000431)         ; label("Second-phase insulin-secretion slope gamma (mU/(min^2*(mg/L)))")             # Hong 2013 Table I: gamma = 0.000431
+    lslope_secretion_phase2     <- log(0.000431)         ; label("Second-phase insulin-secretion slope gamma (mU/(min^2*(mg/L)))")             # Hong 2013 Table I: gamma = 0.000431
     lamplitude <- log(32.2)             ; label("Amplitude of the Gaussian first-phase insulin pulse (mU)")                    # Hong 2013 Table I: Amplitude = 32.2
     lcli       <- log(1.54)             ; label("Insulin clearance CLI (L/min)")                                              # Hong 2013 Table I: CL_I = 1.54
     lvi        <- fixed(log(6.09))      ; label("Insulin volume of distribution VI; Silber 2007 DIS_DIAB (L)")           # Hong 2013 Table I: V_I = 6.09 (FIXED, footnote a)
@@ -170,7 +170,7 @@ Hong_2013_glucose_insulin_HGC <- function() {
     clg       <- exp(lclg       + etalclg + iov_clg)
     clgi_hgc  <- exp(lclgi_hgc)
     vg        <- exp(lvg        + etalvg + iov_vg)
-    gamma     <- exp(lgamma)
+    slope_secretion_phase2     <- exp(lslope_secretion_phase2)
     amplitude <- exp(lamplitude + etalamplitude)
     cli       <- exp(lcli       + etalcli)
     vi        <- exp(lvi        + etalvi)
@@ -208,7 +208,7 @@ Hong_2013_glucose_insulin_HGC <- function() {
     # was equal to GCss"). Glucose concentration is G/VG (mg/L).
     glucose_conc <- glucose / vg
     delta_g      <- glucose_conc - gcss
-    ir_second    <- gamma * t * delta_g * (delta_g > 0)
+    ir_second    <- slope_secretion_phase2 * t * delta_g * (delta_g > 0)
 
     # ODE system (paper Eqs 1-3 with constant GP). Glucose is
     # eliminated insulin-independent (CLG / VG) and insulin-dependent

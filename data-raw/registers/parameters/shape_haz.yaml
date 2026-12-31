@@ -1,0 +1,23 @@
+names:
+- shape_haz
+type: paper-named-param
+role: 'Shape parameter of a log-logistic time-to-event hazard: the exponent on scaled
+  time in `(shape_haz / scale) * (t / scale)^(shape_haz - 1) / (1 + (t / scale)^shape_haz)`,
+  or the same hazard written with a rate `lam_haz = 1 / scale`. Above 1 the hazard
+  rises to a peak and then falls; at or below 1 it falls throughout. Log form `lshape_haz`.
+  A model with several hazards suffixes the endpoint: `lshape_haz_pfs`. Paired with
+  `ltime_haz` or `llam_haz`.'
+example_models:
+- Koomen_2021_atrasentan_kidney.R
+- Niloy_2026b_MTMSATrp_mouse.R
+- Park_2023_bevacizumab_os.R
+- Park_2023_bevacizumab_pfs.R
+- Pitoy_2024_isatuximab.R
+- Thai_2023_isatuximab.R
+- Wattanakul_2026_paracetamol_fcta.R
+- Wattanakul_2026_paracetamol_fctb.R
+notes: Papers write it `gamma`, `alpha` or `s`. The Weibull shape is `lalfa_haz`. A source
+  that estimates the reciprocal of this shape (the scale of the logistic distribution
+  of log time) does not take this name.
+gloss: canonical shape of a log-logistic hazard
+section: Paper-named mechanistic parameters

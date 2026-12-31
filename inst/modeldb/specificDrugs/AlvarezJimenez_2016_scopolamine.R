@@ -243,7 +243,7 @@ AlvarezJimenez_2016_scopolamine <- function() {
 
     # ---------- Adaptive tracker performance (%) ----------
     lec50_adTrack <- log(386)    ; label("EC50 for adaptive tracker (pg/mL)")                # Table 2 EC50 = 386
-    lgamma_adTrack <- log(1.10)  ; label("Hill gamma for adaptive tracker (unitless)")       # Table 2 gamma = 1.10
+    lhill_adTrack <- log(1.10)  ; label("Hill gamma for adaptive tracker (unitless)")       # Table 2 gamma = 1.10
     lkin_adTrack   <- log(0.636) ; label("kIN for adaptive tracker (%/min)")                 # Table 2 kIN = 0.636
     lkout_adTrack  <- log(0.0294); label("kOUT for adaptive tracker (1/min)")                # Table 2 kOUT = 0.0294
     # EMAX fixed to 1 per paper (see Model development section).
@@ -408,8 +408,8 @@ AlvarezJimenez_2016_scopolamine <- function() {
     kin_adTrack_i  <- exp(lkin_adTrack + etalkin_adTrack)
     kout_adTrack_i <- exp(lkout_adTrack)
     ec50_adTrack_i <- exp(lec50_adTrack + etalec50_adTrack)
-    gamma_adTrack_i <- exp(lgamma_adTrack)
-    eff_adTrack    <- Cc^gamma_adTrack_i / (ec50_adTrack_i^gamma_adTrack_i + Cc^gamma_adTrack_i)
+    hill_adTrack_i <- exp(lhill_adTrack)
+    eff_adTrack    <- Cc^hill_adTrack_i / (ec50_adTrack_i^hill_adTrack_i + Cc^hill_adTrack_i)
     adTrack(0) <- kin_adTrack_i / kout_adTrack_i
     d/dt(adTrack) <- kin_adTrack_i * (1 - eff_adTrack) - kout_adTrack_i * adTrack
 

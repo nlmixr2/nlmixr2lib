@@ -21,7 +21,7 @@ tgi_sat_genVonBertalanffy <- function() {
     lvc  <- 3.45 ; label("Central volume of distribution (vol_unit)")
     lkgrow <- 0.7; label("Tumor growth (birth) rate (1/time_unit)")
     lkdeath <- 0.7; label("Tumor cell-death rate (1/time_unit)")
-    lgamma <- log(0.95); label("proliferative cells as a fraction of the full tumor volume; gamma (fraction)")
+    lpow_tumor_growth <- log(0.95); label("proliferative cells as a fraction of the full tumor volume; gamma (fraction)")
     propSd <- 0.5 ; label("PK proportional residual error (fraction)")
     propSd_tumor_size <- 0.5 ; label("Tumor size proportional residual error (fraction)")
     addSd_tumor_size <- 30 ; label("Tumor size additive residual error; tumor volume (not stated)")
@@ -34,7 +34,7 @@ tgi_sat_genVonBertalanffy <- function() {
     vc  <- exp(lvc)
     kgrow <- exp(lkgrow)
     kdeath <-exp(lkdeath)
-    gamma <- exp(lgamma)
+    pow_tumor_growth <- exp(lpow_tumor_growth)
     
     kel <- cl / vc
     tumor_size(0) <- rbase
@@ -42,7 +42,7 @@ tgi_sat_genVonBertalanffy <- function() {
     
     d/dt(depot) <- -ka*depot
     d/dt(central) <- ka*depot-kel*central
-    d/dt(tumor_size) <- kgrow*tumor_size^(gamma)-kdeath*tumor_size
+    d/dt(tumor_size) <- kgrow*tumor_size^(pow_tumor_growth)-kdeath*tumor_size
     
     Cc <- central / vc
     Cc ~ prop(propSd)

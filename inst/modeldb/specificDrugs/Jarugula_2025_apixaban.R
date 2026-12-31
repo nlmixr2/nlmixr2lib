@@ -90,7 +90,7 @@ Jarugula_2025_apixaban <- function() {
     label("Apparent peripheral volume of distribution; Vp/F (L)") # Table 2 theta5 = 21.0
 
     # Dose-dependent relative bioavailability (Table 2 equations; Data S1 $PK).
-    lgamma <- log(0.889)
+    lpow_fdepot_dose <- log(0.889)
     label("Shape factor for the reduction in F1 at doses above 2.5 mg; theta6 (unitless)") # Table 2 theta6 = 0.889
     logitifdepot50 <- -0.461
     label("Logit of the maximum reduction in F1 (reached at a 50-mg dose); theta7 (unitless)") # Table 2 theta7 = -0.461
@@ -165,10 +165,10 @@ Jarugula_2025_apixaban <- function() {
     # Dose-dependent relative bioavailability anchored at 1 for doses <= 2.5 mg;
     # the excess is clamped at zero so lower doses cannot raise a negative
     # number to a fractional power.
-    gamma <- exp(lgamma)
+    pow_fdepot_dose <- exp(lpow_fdepot_dose)
     ifdepot50 <- expit(logitifdepot50)
     doseExcess <- (DOSE_APIXABAN_MG > 2.5) * (DOSE_APIXABAN_MG - 2.5)
-    frel <- 1 - ifdepot50 * (doseExcess / 47.5)^gamma
+    frel <- 1 - ifdepot50 * (doseExcess / 47.5)^pow_fdepot_dose
     fform <- 1 + (cov_form_capsule_fdepot - 1) * FORM_CAPSULE
     f(depot) <- frel * fform
 

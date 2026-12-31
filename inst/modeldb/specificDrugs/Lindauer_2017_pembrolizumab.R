@@ -39,7 +39,7 @@ Lindauer_2017_pembrolizumab <- function() {
     "target_tumor",
     "tumor_vol"
   )
-  paper_specific_parameters <- c("koff_pd1", "n_pd1_tc", "ll0", "ll1", "lsltg")
+  paper_specific_parameters <- c("n_pd1_tc", "ll0", "ll1", "lsltg")
 
   units <- list(time = "day", dosing = "mg", concentration = "ug/mL")
 
@@ -189,7 +189,7 @@ Lindauer_2017_pembrolizumab <- function() {
     ll1        <- fixed(log(1e6)); label("Tumor linear growth-rate constant L1; effectively disabled for human melanoma (exponential growth only) (mL/day)")  # Lindauer 2017 Table S3 "L1 NA" (linear growth not used for human; "Methods")
     lrbase     <- log(41.5);      label("Initial tumor volume W0 at start of treatment (mL)")                                 # Lindauer 2017 Table S3 baseline = 41.5 mL (= 64 mm SLD per Chiu/Ouellet, sphere conversion)
     lsltg      <- fixed(log(2.575e-6)); label("Drug-effect slope SLtg on tumor; allometric scaling (1/day)")                  # Lindauer 2017 Table S3 medium/allometric SLtg = 2.575E-06
-    lgamma     <- fixed(log(2.28)); label("Exponent of the drug-effect power function (unitless)")                            # Lindauer 2017 Table S2 mouse PK/PD gamma = 2.28 (kept for human)
+    lpow_drug_effect     <- fixed(log(2.28)); label("Exponent of the drug-effect power function (unitless)")                            # Lindauer 2017 Table S2 mouse PK/PD gamma = 2.28 (kept for human)
     psi        <- fixed(20);      label("Simeoni shape parameter; standard PSI = 20 (unitless)")                            # Simeoni 2004 PSI = 20 (cited by Lindauer 2017)
 
     # ----------------------------------------------------------------------
@@ -240,7 +240,7 @@ Lindauer_2017_pembrolizumab <- function() {
     l1     <- exp(ll1)
     rbase  <- exp(lrbase + etalrbase)
     sltg   <- exp(lsltg)
-    gamma  <- exp(lgamma)
+    pow_drug_effect  <- exp(lpow_drug_effect)
 
     # ---- Unit conversion factors ----
     # Convert mg dose to nmol via molecular weight: 1 mg = (1e6 / MW) nmol.
@@ -299,7 +299,7 @@ Lindauer_2017_pembrolizumab <- function() {
     # max(R0_tumor, 0): past washout, integration noise can take R0_tumor
     # slightly negative, where the non-integer power is NaN.
     R0_tumor_pos <- max(R0_tumor, 0)
-    DE <- sltg * R0_tumor_pos^gamma
+    DE <- sltg * R0_tumor_pos^pow_drug_effect
 
     # ============================================================
     # ODE system. Equations follow Lindauer 2017 supplement

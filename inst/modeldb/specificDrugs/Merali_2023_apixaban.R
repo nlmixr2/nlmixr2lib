@@ -39,10 +39,7 @@ Merali_2023_apixaban <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "cyp3a4_hill",
-    "cyp3a4_t50"
-  )
+  paper_specific_parameters <- c("cyp3a4_hill", "cyp3a4_t50")
 
   compartmentData <- list(
     depot = list(analyte = "apixaban", units = "mg", specimen = "administration site", verified = TRUE),
@@ -101,7 +98,7 @@ Merali_2023_apixaban <- function() {
 
     # Relative bioavailability: dose-dependent reduction above 2.5 mg and a
     # neonatal-formulation factor (paper equations for TVF1 and F1).
-    lgamma <- log(0.884)
+    lpow_fdepot_dose <- log(0.884)
     label("Shape parameter of the dose-relative-bioavailability relationship (unitless)") # Table 2 theta6 = 0.884
     logitifdepot50 <- -0.465
     label("Logit of the maximum fractional reduction in relative bioavailability, reached at a 50-mg dose (unitless)") # Table 2 theta7 = -0.465
@@ -156,10 +153,10 @@ Merali_2023_apixaban <- function() {
     # Relative bioavailability: 1 at doses of 2.5 mg or less; above 2.5 mg
     # reduced by up to expit(logitifdepot50) at 50 mg. The excess is clamped
     # at zero so lower doses cannot raise a negative base to a power.
-    gamma <- exp(lgamma)
+    pow_fdepot_dose <- exp(lpow_fdepot_dose)
     ifdepot50 <- expit(logitifdepot50)
     doseExcess <- (DOSE_APIXABAN_MG > 2.5) * (DOSE_APIXABAN_MG - 2.5)
-    frel <- 1 - ifdepot50 * (doseExcess / 47.5)^gamma
+    frel <- 1 - ifdepot50 * (doseExcess / 47.5)^pow_fdepot_dose
     fform <- 1 + FORM_CAPSULE * (fdepot_capsule - 1)
 
     d/dt(depot) <- -ka * depot

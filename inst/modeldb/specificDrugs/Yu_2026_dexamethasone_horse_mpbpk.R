@@ -210,7 +210,7 @@ Yu_2026_dexamethasone_horse_mpbpk <- function() {
     ffrac_sf3 <- 0.0007512; label("Fractional intercept f3 of the inflamed-joint synovial-fluid DEX disposition (fraction)") # Results (IA paragraph), Eq. 7
     lalpha_sf <- log(6.354); label("First disposition slope alpha of inflamed-joint synovial-fluid DEX (1/h)") # Results (IA paragraph), Eq. 7
     lbeta_sf <- log(0.5977); label("Second disposition slope beta of inflamed-joint synovial-fluid DEX (1/h)") # Results (IA paragraph), Eq. 7
-    lgamma_sf <- log(0.07056); label("Third disposition slope gamma of inflamed-joint synovial-fluid DEX (1/h)") # Results (IA paragraph), Eq. 7
+    lgamma_disp_sf <- log(0.07056); label("Third disposition slope gamma of inflamed-joint synovial-fluid DEX (1/h)") # Results (IA paragraph), Eq. 7
     lvsf <- fixed(log(0.0169)); label("Synovial fluid volume of the radiocarpal joint plus injected volume VSF (L)") # Methods: 16.9 mL
 
     # ---- Cortisol: circadian baseline and adrenal suppression (Table III) ----
@@ -291,7 +291,7 @@ Yu_2026_dexamethasone_horse_mpbpk <- function() {
     fia_inflamed <- exp(lfia_inflamed)
     alpha_sf <- exp(lalpha_sf)
     beta_sf <- exp(lbeta_sf)
-    gamma_sf <- exp(lgamma_sf)
+    gamma_disp_sf <- exp(lgamma_disp_sf)
     vsf <- exp(lvsf)
 
     # Plasma DEX concentration (ng/mL = ug/L). The ADAPT code integrates the
@@ -341,7 +341,7 @@ Yu_2026_dexamethasone_horse_mpbpk <- function() {
     # fractions are the intercepts f1-f3 (prodrug dose -> DEX-equivalent dose).
     d/dt(joint_inflamed1) <- -alpha_sf * joint_inflamed1
     d/dt(joint_inflamed2) <- -beta_sf * joint_inflamed2
-    d/dt(joint_inflamed3) <- -gamma_sf * joint_inflamed3
+    d/dt(joint_inflamed3) <- -gamma_disp_sf * joint_inflamed3
     f(joint_inflamed1) <- ffrac_sf1 * mw_dex / mw_pho
     f(joint_inflamed2) <- ffrac_sf2 * mw_dex / mw_pho
     f(joint_inflamed3) <- ffrac_sf3 * mw_dex / mw_pho

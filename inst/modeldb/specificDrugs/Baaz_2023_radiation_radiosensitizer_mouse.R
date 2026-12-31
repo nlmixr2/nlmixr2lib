@@ -164,9 +164,9 @@ Baaz_2023_radiation_radiosensitizer_mouse <- function() {
     # at about 143 Gy at C = 0, i.e. (1 - kk/kg) / gamma3 with gamma3 = 0.0022.
     # Table 4's one-significant-figure "0.02" for study 3 is read as 0.022, the
     # value the prose (13%) and Fig. 5a both give.
-    lgamma_rad_study1 <- log(0.0027); label("Long-term radiation growth-inhibition coefficient gamma, study 1 (1/Gy)") # Table 4 'gamma1' = 0.027 (RSE 11%) /10; Results prose 16% at 60 Gy
-    lgamma_rad_study2 <- log(0.0044); label("Long-term radiation growth-inhibition coefficient gamma, study 2 (1/Gy)") # Table 4 'gamma2' = 0.044 (RSE 20%) /10; Results prose 26% at 60 Gy
-    lgamma_rad_study3 <- log(0.0022); label("Long-term radiation growth-inhibition coefficient gamma, study 3 (1/Gy)") # Table 4 'gamma3' = 0.02 (RSE 15%) /10; Results prose 13% at 60 Gy; Fig. 5a intercept 143 Gy
+    lslope_inhibition_rad_study1 <- log(0.0027); label("Long-term radiation growth-inhibition coefficient gamma, study 1 (1/Gy)") # Table 4 'gamma1' = 0.027 (RSE 11%) /10; Results prose 16% at 60 Gy
+    lslope_inhibition_rad_study2 <- log(0.0044); label("Long-term radiation growth-inhibition coefficient gamma, study 2 (1/Gy)") # Table 4 'gamma2' = 0.044 (RSE 20%) /10; Results prose 26% at 60 Gy
+    lslope_inhibition_rad_study3 <- log(0.0022); label("Long-term radiation growth-inhibition coefficient gamma, study 3 (1/Gy)") # Table 4 'gamma3' = 0.02 (RSE 15%) /10; Results prose 13% at 60 Gy; Fig. 5a intercept 143 Gy
 
     # --- Linear-quadratic radiation parameters ---
     lalpha <- log(0.06); label("LQ linear radiation parameter alpha (1/Gy)") # Table 4: alpha = 0.06 1/Gy (RSE 7%)
@@ -193,7 +193,7 @@ Baaz_2023_radiation_radiosensitizer_mouse <- function() {
     # correlation (Computational methods). One eta per parameter, shared by the
     # study-specific typical values (Eq. 14).
     etalalpha ~ 0.25 # Table 4: alpha BSV 50% -> 0.50^2
-    etalgammaRad ~ 0.4096 # Table 4: gamma BSV 64% -> 0.64^2
+    etalslope_inhibition_rad ~ 0.4096 # Table 4: gamma BSV 64% -> 0.64^2
     etalv0 ~ 0.16 # Table 4: V0 BSV 40% -> 0.40^2
 
     # --- Residual error (Table 4) ---
@@ -204,15 +204,15 @@ Baaz_2023_radiation_radiosensitizer_mouse <- function() {
   model({
     # 1. Study-specific typical values (Eq. 14); study 1 has both indicators 0
     study1 <- 1 - STUDY_BAAZ2023_2 - STUDY_BAAZ2023_3
-    lgammaRad_typ <- lgamma_rad_study1 * study1 + lgamma_rad_study2 * STUDY_BAAZ2023_2 +
-      lgamma_rad_study3 * STUDY_BAAZ2023_3
+    lslope_inhibition_rad_typ <- lslope_inhibition_rad_study1 * study1 + lslope_inhibition_rad_study2 * STUDY_BAAZ2023_2 +
+      lslope_inhibition_rad_study3 * STUDY_BAAZ2023_3
     lv0_typ <- lv0_study1 * study1 + lv0_study2 * STUDY_BAAZ2023_2 + lv0_study3 * STUDY_BAAZ2023_3
 
     # 2. Individual parameters
     kgrow <- exp(lkgrow)
     kdeath <- exp(lkdeath)
     v0 <- exp(lv0_typ + etalv0)
-    gammaRad <- exp(lgammaRad_typ + etalgammaRad)
+    slope_inhibition_rad <- exp(lslope_inhibition_rad_typ + etalslope_inhibition_rad)
     alpha <- exp(lalpha + etalalpha)
     beta <- alpha / abratio
 
@@ -238,7 +238,7 @@ Baaz_2023_radiation_radiosensitizer_mouse <- function() {
     # 5. Long-term growth inhibition, linear in the accumulated effective dose
     # (Eqs. 2 and 9, linear form, selected by AIC). It is not bounded below
     # by 0: once gamma * D_Acc (1 + b C) > 1 the growth term changes sign.
-    inhib <- 1 - gammaRad * rad_dose_cum
+    inhib <- 1 - slope_inhibition_rad * rad_dose_cum
 
     d/dt(rad_depot) <- -krad * rad_depot
 

@@ -54,7 +54,7 @@ The per-parameter origin is recorded in the in-file comments next to each `ini()
 | `CLG`          | 0.164 L/min                            | Table I                                                                         |
 | `CLGI_HGC`     | 0.0111 L/min/(mU/L)                    | Table I                                                                         |
 | `VG`           | 23.7 L                                 | Table I                                                                         |
-| `gamma`        | 0.000431 mU/(min^2*(mg/L))             | Table I                                                                         |
+| `slope_secretion_phase2`        | 0.000431 mU/(min^2*(mg/L))             | Table I                                                                         |
 | `Amplitude`    | 32.2 mU                                | Table I                                                                         |
 | `CLI`          | 1.54 L/min                             | Table I                                                                         |
 | `VI`           | 6.09 L (FIXED, Silber 2007 DIS_DIAB lit)   | Table I footnote a                                                              |

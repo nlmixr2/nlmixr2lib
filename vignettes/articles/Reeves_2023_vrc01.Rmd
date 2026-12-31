@@ -134,7 +134,7 @@ obs_rows <- function(times) {
 | `log10_pi` | 1.32, fixed | Supplementary Table 5, Previous RV217 |
 | `lkappa` (kappa) | 0.43, fixed | Supplementary Table 5, Previous RV217 |
 | `lnpow` (n) | 0.14, fixed | Supplementary Table 5, Previous RV217 |
-| `lgamma` (gamma) | 23 /day, fixed | Supplementary Table 5; `g = 23` in `PKPD_Holte.txt` |
+| `lkel_virus` (gamma) | 23 /day, fixed | Supplementary Table 5; `g = 23` in `PKPD_Holte.txt` |
 | `b_pi_ic80` | -0.07 | Supplementary Table 5, Indirect effects |
 | `log10_ic80_ref` | 0.638, fixed | Methods Eq. 6 (median, not printed); authors' scripts `log10(gmt80ls) - 0.638` |
 | `log10_rho` | 2.79823 | Supplementary Table 5 (2.80); Supplementary Data 3 `lrho_mode`; Results rho = 628 |
@@ -265,7 +265,7 @@ The authors' unadjusted reproductive number,
 Supplementary Data 3; the packaged parameters give it back exactly.
 
 ```{r r0-check}
-r0 <- with(pl, 10^lBt0_mode * 10^lp_mode * aS_mode / (dS_mode * dI_mode * exp(th[["lgamma"]])))
+r0 <- with(pl, 10^lBt0_mode * 10^lp_mode * aS_mode / (dS_mode * dI_mode * exp(th[["lkel_virus"]])))
 stopifnot(max(abs(r0 / pl$unadjusted_r0 - 1)) < 1e-6)
 ```
 

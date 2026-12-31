@@ -84,9 +84,9 @@ Per-parameter source locations are also recorded inline in
 | `cov_trt_cefotaxime_kel` | `1.57` | `unitless` | Table S1 (`beta_{ke,CTX} = 1.57`, RSE 28.70%; `0.21 * exp(1.57) = 1.01/day`) |
 | `lkgrow_gnb` | `log(7.75)` | `1/day` | Table S1 (`alpha_GNB = 7.75`, RSE 0.24%) |
 | `rbase_gnb` | `7.37` | `log10 CFU/g` | Table S1 (`GNB_0 = 7.37`, RSE 2.93%) |
-| `lgamma_gnb` | `log(12.70)` | `1/day` | Table S1 (`gamma = 12.70`, RSE 5.39%) |
+| `lkkill_gnb` | `log(12.70)` | `1/day` | Table S1 (`gamma = 12.70`, RSE 5.39%) |
 | `etalkel` | `0.4225` (`0.65^2`) | variance | Table S1 (`omega_ke = 0.65`, RSE 29.00%) |
-| `etarbase_gnb`, `etalgamma_gnb` | `fixed(0)` | variance | Table S1 SD cells blank (unreported); held at `fixed(0)` |
+| `etarbase_gnb`, `etalkkill_gnb` | `fixed(0)` | variance | Table S1 SD cells blank (unreported); held at `fixed(0)` |
 | `addSd_log_cfu` | `1.20` | `log10 CFU/g` | Table S1 (`sigma_inter,GNB = 1.20`, RSE 4.91%) |
 | `cf(t)` | piecewise | `unitless` | Main text Eqs. 2-3 (p. 908); Text S1 |
 | `d/dt(bact_susceptible)` | ODE | `log10 CFU/g / day` | Main text Eq. 1 (p. 908), exact log10 chain-rule transform |
@@ -98,7 +98,7 @@ Per-parameter source locations are also recorded inline in
 | `lka`, `lkel`, `cov_trt_cefotaxime_kel`, `etalkel` | `fixed(...)` | `1/day`, `unitless`, var | Inherited from Stage 1 (Table S1; regressors in Text S2) |
 | `rbase_lac`, `_vei`, `_bif`, `_tan`, `_akk`, `_pep`, `_egg` | `10.50, 9.86, 9.54, 9.16, 8.97, 8.97, 9.08` | `log10 CFU/g` | Main text Table 1 (`N0`) |
 | `lmu_lac`, `_vei`, `_bif`, `_tan`, `_akk`, `_pep`, `_egg` | `log(3.55, 0.27, 0.18, 0.06, 5.31, 0.60, 18.4)` | `1e-9 g/(CFU*day)` | Main text Table 1 (`mu_kk`) |
-| `lgamma_lac`, `_vei`, `_bif`, `_tan`, `_akk`, `_pep`, `_egg` | `log(26.2, 1.42, 1.07, 2.63, 1.88, 1.05, 1.32)` | `1/day` | Main text Table 1 (`gamma`) |
+| `lkkill_lac`, `_vei`, `_bif`, `_tan`, `_akk`, `_pep`, `_egg` | `log(26.2, 1.42, 1.07, 2.63, 1.88, 1.05, 1.32)` | `1/day` | Main text Table 1 (`gamma`) |
 | `mu_lac_egg` (`Lac -> Egg`) | `+0.8` | `1e-9 g/(CFU*day)` | Main text Table 1 (RSE 42.1%, p < 0.0001) |
 | `mu_bif_egg` (`Bif -> Egg`) | `-4.3` | `1e-9 g/(CFU*day)` | Main text Table 1 (RSE 31.5%, p < 0.0001) |
 | `mu_bif_tan` (`Bif -> Tan`) | `-0.4` | `1e-9 g/(CFU*day)` | Main text Table 1 (RSE 25.6%, p < 0.0001) |
@@ -106,7 +106,7 @@ Per-parameter source locations are also recorded inline in
 | `mu_egg_akk` (`Egg -> Akk`) | `+9.8` | `1e-9 g/(CFU*day)` | Main text Table 1 (RSE 31.5%, p < 0.0001) |
 | `etarbase_*` (SD^2) | `0.19^2, 0.26^2, 0.15^2, 0.43^2, 0.57^2, 0.27^2, 0.39^2` | `(log10 CFU/g)^2` | Main text Table 1 (`omega_N0`; additive Normal on log10 scale) |
 | `etalmu_*` (SD^2) | `0.71^2, 0.31^2, 0.22^2, 0.78^2, 0.46^2, 0.55^2, 0.56^2` | variance | Main text Table 1 (`omega_mukk`) |
-| `etalgamma_pep`, `etalgamma_vei` (SD^2) | `0.35^2`, `0.85^2` | variance | Main text Table 1 (`omega_gamma`); `0.85` assigned to `Vei.` per Table S4 and Table 2 |
+| `etalkkill_pep`, `etalkkill_vei` (SD^2) | `0.35^2`, `0.85^2` | variance | Main text Table 1 (`omega_gamma`); `0.85` assigned to `Vei.` per Table S4 and Table 2 |
 | `addSd_log10_*` | `0.23, 0.28, 0.55, 0.69, 0.34, 0.44, 0.35` | `log10 CFU/g` | Main text Table 1 (`sigma_inter,N`) |
 | `alpha_k` | Eq. 5 | `1/day` | Main text Eq. 5 (p. 908); Text S2 |
 | `d/dt(bact_*)` | 7 coupled ODEs | `log10 CFU/g / day` | Main text Eq. 4 (p. 908); Text S2 (5 final edges), exact log10 chain-rule transform |

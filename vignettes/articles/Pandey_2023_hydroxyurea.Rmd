@@ -269,10 +269,10 @@ fm_ss <- (th[["kdeg_hbf"]] * th[["rbase_fm"]] +
 kde_ss <- th[["kdemax"]] * (1 - C / (th[["kde50"]] + C))
 kdse_ss <- th[["kdsemax"]] * C / (th[["kdse50"]] + C)
 prol0 <- th[["kdemax"]] * th[["rbase_rbc"]] / th[["kte"]]
-kpemax <- th[["kte"]] * prol0 * (th[["psi_rbc"]]^th[["gamma_rbc"]] + th[["rbase_rbc"]]^th[["gamma_rbc"]]) /
-  th[["psi_rbc"]]^th[["gamma_rbc"]]
+kpemax <- th[["kte"]] * prol0 * (th[["psi_rbc"]]^th[["hill_rbc"]] + th[["rbase_rbc"]]^th[["hill_rbc"]]) /
+  th[["psi_rbc"]]^th[["hill_rbc"]]
 rbc_ss <- uniroot(function(ne) {
-  kpemax * th[["psi_rbc"]]^th[["gamma_rbc"]] / (th[["psi_rbc"]]^th[["gamma_rbc"]] + ne^th[["gamma_rbc"]]) -
+  kpemax * th[["psi_rbc"]]^th[["hill_rbc"]] / (th[["psi_rbc"]]^th[["hill_rbc"]] + ne^th[["hill_rbc"]]) -
     (th[["kte"]] + kdse_ss) * kde_ss * ne / th[["kte"]]
 }, c(0.01, 10), tol = 1e-12)$root
 ss <- data.frame(

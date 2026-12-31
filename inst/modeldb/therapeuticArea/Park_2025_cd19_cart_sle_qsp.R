@@ -108,7 +108,11 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     "sledai_ifna_int",
     "sledai_ifna_slope",
     "sledai_aab_int",
-    "sledai_aab_slope"
+    "sledai_aab_slope",
+    "lpow_c3",
+    "lpow_ptu",
+    "lpow_ifna_cd4",
+    "lpow_ifna_cd8"
   )
 
   compartmentData <- list(
@@ -422,17 +426,17 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     label("Degradation rate constant of interferon-alpha in peripheral blood (1/day)")         # Park 2025 Table 1 reference 28 (Kdeg_IFN)
     n_pdc <- fixed(1146788.991)
     label("Circulating plasmacytoid dendritic cell count (cells/L)")                           # Appendix S2 control stream (N_pDC); equals 1.147 cells/uL
-    lgamma_c3 <- log(0.1)
+    lpow_c3 <- log(0.1)
     label("Shaping exponent for the anti-dsDNA drive on C3 catabolism (unitless)")             # Park 2025 Table 1 (C3gam)
     ksyn_c3 <- fixed(1.5)
     label("Zero-order synthesis rate of complement C3 (mg/kg/h)")                              # Park 2025 Table 1 reference 29 (C3_BP_Ksyn = 1.5 * 24 * WT)
-    lgamma_ptu <- log(1.09)
+    lpow_ptu <- log(1.09)
     label("Shaping exponent for the C3 drive on proteinuria (unitless)")                       # Park 2025 Table 1 (PTUgam)
     ksyn_ptu <- fixed(1000)
     label("Zero-order urinary protein excretion rate (mg/day)")                                # Appendix S2 control stream (PTU_Ksyn = 1000/1); Park 2025 Table 1 prints 100, see vignette Errata
-    lgamma_ifna_cd4 <- log(0.09)
+    lpow_ifna_cd4 <- log(0.09)
     label("Shaping exponent for interferon-alpha activation of anti-dsDNA release (unitless)") # Park 2025 Table 1 (gam_IFNA_4)
-    lgamma_ifna_cd8 <- log(0.8)
+    lpow_ifna_cd8 <- log(0.8)
     label("Shaping exponent for interferon-alpha activation of proteinuria (unitless)")        # Park 2025 Table 1 (gam_IFNA_8)
 
     # ---------------------------------------------------------------------
@@ -565,10 +569,10 @@ Park_2025_cd19_cart_sle_qsp <- function() {
 
     ksyn_aab <- exp(lksyn_aab + etalksyn_aab)
     kdeg_ifna <- exp(lkdeg_ifna + etalkdeg_ifna)
-    gamma_c3 <- exp(lgamma_c3)
-    gamma_ptu <- exp(lgamma_ptu)
-    gamma_ifna_cd4 <- exp(lgamma_ifna_cd4)
-    gamma_ifna_cd8 <- exp(lgamma_ifna_cd8)
+    pow_c3 <- exp(lpow_c3)
+    pow_ptu <- exp(lpow_ptu)
+    pow_ifna_cd4 <- exp(lpow_ifna_cd4)
+    pow_ifna_cd8 <- exp(lpow_ifna_cd8)
 
     rbase_aab <- exp(lrbase_aab)
     rbase_ifna <- exp(lrbase_ifna) * 1000   # pg/mL -> pg/L, the state units
@@ -793,19 +797,19 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     }
     kdeg_aab <- rbase_cd19b * kgen_aab / rbase_aab
     d/dt(aab) <- cd19b_pb * kgen_aab * (cd4t / cd4t_base) *
-      (ifna_pos / rbase_ifna)^gamma_ifna_cd4 - aab * kdeg_aab
+      (ifna_pos / rbase_ifna)^pow_ifna_cd4 - aab * kdeg_aab
 
     # Complement C3 (Appendix S1 eq 50-51)
     ksyn_c3_day <- ksyn_c3 * 24 * WT              # mg/kg/h -> mg/day
     kdeg_c3 <- ksyn_c3_day / (rbase_c3 * vb)
-    d/dt(c3) <- (ksyn_c3_day - kdeg_c3 * c3 * vb * (aab_pos / rbase_aab)^gamma_c3) / vb
+    d/dt(c3) <- (ksyn_c3_day - kdeg_c3 * c3 * vb * (aab_pos / rbase_aab)^pow_c3) / vb
 
     # Proteinuria (Appendix S1 eq 52-53). Appendix S2 applies the host CD8+ T
     # cell and neutrophil signals through exp(x/x0) rather than the bare ratio
     # printed in Appendix S1 eq 44; the control stream form is used here.
     kdeg_ptu <- ksyn_ptu / (v_urine * rbase_ptu)
-    d/dt(ptu) <- (ksyn_ptu * (rbase_c3 / c3_pos)^gamma_ptu *
-      (ifna_pos / rbase_ifna)^gamma_ifna_cd8 *
+    d/dt(ptu) <- (ksyn_ptu * (rbase_c3 / c3_pos)^pow_ptu *
+      (ifna_pos / rbase_ifna)^pow_ifna_cd8 *
       exp(cd8t / cd8t_base) * exp(nt_pos / rbase_nt) -
       ptu * v_urine * kdeg_ptu) / v_urine
 

@@ -42,7 +42,7 @@ Deng_2025_mpxv_ir_macaque_qsp <- function() {
   # tecovirimat (V_NI) follow the paper-specific compartment naming used by
   # Neant_2023_covid19_news2 and Dodds_2021_covid19_viralkinetic.
   paper_specific_compartments <- c("eclipse", "virus_ni")
-  paper_specific_parameters <- c("eps_tecovirimat", "lc_max", "llambda1", "mu_imm", "phi_trans")
+  paper_specific_parameters <- c("lc_max", "llambda1", "mu_imm", "phi_trans")
 
   units <- list(
     time = "day",
@@ -146,7 +146,7 @@ Deng_2025_mpxv_ir_macaque_qsp <- function() {
     label("Death rate of productively infected monocytes delta, IR T465M (1/day)") # Table 2, 10^6 TCID50 IR T465M: delta = 0.21 [0.11-0.31] day^-1
     lp <- log(1085)
     label("Viral production rate per productively infected monocyte p, IR T465M (copies/cell/day)") # Table 2, 10^6 TCID50 IR T465M: p = 1085 [729-1542]
-    lgamma <- log(0.04)
+    lslope_inhibition_ifn <- log(0.04)
     label("Quasi-steady-state IFN infectivity-inhibition constant gamma, IR T465M (mL/cell)") # Table 2, 10^6 TCID50 IR T465M: gamma = 0.04 [0.02-0.06]
     ltau_adapt <- log(7)
     label("Activation time of nonspecific adaptive immune response tau, IR T465M (day)") # Table 2, 10^6 TCID50 IR T465M: tau = 7 [5-8] days
@@ -183,7 +183,7 @@ Deng_2025_mpxv_ir_macaque_qsp <- function() {
     beta <- exp(lbeta)
     delta <- exp(ldelta)
     p <- exp(lp)
-    gamma <- exp(lgamma)
+    slope_inhibition_ifn <- exp(lslope_inhibition_ifn)
     tau_adapt <- exp(ltau_adapt)
     c_max <- exp(lc_max)
     ec50_infectiousness <- exp(lec50_infectiousness)
@@ -194,7 +194,7 @@ Deng_2025_mpxv_ir_macaque_qsp <- function() {
     eps_eff <- eps_tecovirimat * (t >= t_intervention)
 
     # 3. Effective infection flux with quasi-steady-state IFN inhibition
-    inf_flux <- (beta / (1 + gamma * infected)) * target * virus
+    inf_flux <- (beta / (1 + slope_inhibition_ifn * infected)) * target * virus
 
     # 4. ODE system (Eq. 6 when eps_tecovirimat = 0; Eq. 7 when active)
     d/dt(target) <- lambda1 - kdeath_target * target - inf_flux

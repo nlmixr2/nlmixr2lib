@@ -129,7 +129,7 @@ Reeves_2023_vrc01 <- function() {
     log10_pi <- fixed(1.32); label("log10 viral production rate pi at the reference IC80 (log10 virions/cell/day)") # Suppl. Table 5: log10 pi = 1.32 (Previous RV217)
     lkappa <- fixed(log(0.43)); label("Density-dependent infected-cell removal rate kappa; units (cells/uL)^-n per day, shown at the typical n ((cells/uL)^-0.14/day)") # Suppl. Table 5: kappa = 0.43 (Previous RV217)
     lnpow <- fixed(log(0.14)); label("Holte-Cardozo power-law exponent n of infected-cell density (unitless)") # Suppl. Table 5: n = 0.14 (Previous RV217)
-    lgamma <- fixed(log(23)); label("Viral clearance rate gamma (1/day)") # Suppl. Table 5: gamma = 23 (Previous RV217); hard-coded g = 23 in PKPD_Holte.txt
+    lkel_virus <- fixed(log(23)); label("Viral clearance rate gamma (1/day)") # Suppl. Table 5: gamma = 23 (Previous RV217); hard-coded g = 23 in PKPD_Holte.txt
 
     # Indirect (fitness-cost) effect of the acquired virus IC80 on log10 pi,
     # Methods Eq. 6, estimated on AMP placebo recipients.
@@ -183,7 +183,7 @@ Reeves_2023_vrc01 <- function() {
     pi_v <- 10^(log10_pi + b_pi_ic80 * (log10(IC80_HIV_ENVELOPE) - log10_ic80_ref) + etalog10_pi)
     kappa <- exp(lkappa + etalkappa)
     npow <- exp(lnpow + etalnpow)
-    gamma_v <- exp(lgamma)
+    kel_virus <- exp(lkel_virus)
     rho <- 10^log10_rho
 
     # Hill exponent of the in vitro neutralization curve (Methods Eq. 3); an
@@ -214,13 +214,13 @@ Reeves_2023_vrc01 <- function() {
     target(0) <- alpha_s / delta_s
     d/dt(target) <- alpha_s - delta_s * target - infection
     d/dt(infected) <- infection - kappa * infected_pos^npow * infected
-    d/dt(virus) <- pi_v * infected - gamma_v * virus - infection
+    d/dt(virus) <- pi_v * infected - kel_virus * virus - infection
 
     # Acquisition is two simultaneous doses of amount 1e-5 (0.01 copies/mL):
     # one into `virus` and one into `infected`, the latter scaled to the
     # quasi-equilibrium I0 = gamma * V0 / pi (Methods initial conditions;
     # depot(target = P, p = g/pv) in PKPD_Holte.txt).
-    f(infected) <- gamma_v / pi_v
+    f(infected) <- kel_virus / pi_v
 
     # Model virus is copies/uL; observed viral load is copies/mL.
     viral_load <- virus * 1000

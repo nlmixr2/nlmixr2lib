@@ -58,7 +58,15 @@ Chen_2019_cinacalcet <- function() {
     notes = "Chen 2019 Table 1: paediatric studies 20070208 (n = 43, 6-18 y), 20110100 (n = 17, 28 days-6 y), 20030227 (n = 12, 6-17 y), 20090005 (n = 12, 28 days-6 y); adult SHPT studies 20000172 (phase 3, n = 403), 20000187 (n = 22), 980126 (n = 60); healthy-volunteer study 970241 (n = 79). Paediatric subjects contributed <15% of samples (Discussion). No baseline demographics table is printed. 34.7% of PK samples were below the 0.1 ng/mL LLOQ and excluded."
   )
 
-  paper_specific_parameters <- c("f_ionized_ca", "lratio_patient", "lambda_ro_patient", "lratio_hv", "lambda_ro_hv")
+  paper_specific_parameters <- c(
+    "f_ionized_ca",
+    "lratio_patient",
+    "lambda_ro_patient",
+    "lratio_hv",
+    "lambda_ro_hv",
+    "lpow_pth_patient",
+    "lpow_pth_hv"
+  )
 
   ini({
     # Pharmacokinetics -- Chen 2019 Table 3 (final population PK model), reference WT 70 kg (assumed)
@@ -80,7 +88,7 @@ Chen_2019_cinacalcet <- function() {
     lrbase_ca_patient <- log(2.45); label("Baseline corrected Ca, patients Ca0 (mmol/L)") # Table 4 'Ca0 Patient' = 2.45 mM
     lratio_patient <- log(0.072); label("Allosteric ratio alpha/Ki, patients; multiplies Cc in ng/mL (mL/ng)") # Table 4 'RatioPatient' = 0.072 (printed 'L mM-1'; see vignette for the concentration unit)
     lkout_ca_patient <- log(0.03); label("First-order Ca elimination rate Kout,Ca, patients (1/h)") # Table 4 'Kout,Ca Patient' = 0.03 (printed 'L h-1'); t1/2 23.1 h (Results)
-    lgamma_pth_patient <- log(0.07); label("Power on PTH change for Ca production (gamma), patients (unitless)") # Table 4 'Power on PTHPatient' = 0.07; Table 2 Eq. 3
+    lpow_pth_patient <- log(0.07); label("Power on PTH change for Ca production (gamma), patients (unitless)") # Table 4 'Power on PTHPatient' = 0.07; Table 2 Eq. 3
     lambda_ro_patient <- -3.30; label("Power on receptor-occupancy change for PTH (lambda), patients (unitless)") # Table 4 'Power on ROPatient' = -3.30; Table 2 Eq. 2
 
     # PD parameters, healthy-volunteer stratum -- Chen 2019 Table 4
@@ -88,7 +96,7 @@ Chen_2019_cinacalcet <- function() {
     lrbase_ca_hv <- log(2.30); label("Baseline corrected Ca, healthy volunteers Ca0 (mmol/L)") # Table 4 'Ca0 HV' = 2.30 mM
     lratio_hv <- log(0.02); label("Allosteric ratio alpha/Ki, healthy volunteers (mL/ng)") # Table 4 'RatioHV' = 0.02
     lkout_ca_hv <- log(0.01); label("First-order Ca elimination rate Kout,Ca, healthy volunteers (1/h)") # Table 4 'Kout,Ca HV' = 0.01
-    lgamma_pth_hv <- log(1.80); label("Power on PTH change for Ca production (gamma), healthy volunteers (unitless)") # Table 4 'Power on PTHHV' = 1.80
+    lpow_pth_hv <- log(1.80); label("Power on PTH change for Ca production (gamma), healthy volunteers (unitless)") # Table 4 'Power on PTHHV' = 1.80
     lambda_ro_hv <- -10.03; label("Power on receptor-occupancy change for PTH (lambda), healthy volunteers (unitless)") # Table 4 'Power on ROHV' = -10.03
 
     # IIV -- variances omega^2 = log(1 + CV^2) from the %CV in Tables 3 and 4
@@ -100,7 +108,7 @@ Chen_2019_cinacalcet <- function() {
     etalrbase_pth ~ 0.34331 # Table 4 'omega PTH0' = 64.00% CV
     etalrbase_ca ~ 0.0043465 # Table 4 'omega Ca0' = 6.60% CV
     etalratio ~ 0.49968 # Table 4 'omega Ratio' = 80.51% CV
-    etalgamma_pth ~ 0.81795 # Table 4 'omega Power on PTH' = 112.51% CV
+    etalpow_pth ~ 0.81795 # Table 4 'omega Power on PTH' = 112.51% CV
     etalambda_ro ~ 0.44696 # Table 4 'omega Power on RO' = 75.07% CV (exponential IIV on a negative typical value)
 
     # Residual error -- additive on the log scale (lnorm); SD = sqrt(log(1 + CV^2)) from the printed %CV.
@@ -140,8 +148,8 @@ Chen_2019_cinacalcet <- function() {
     )
     ratio <- exp(lratio_patient * (1 - hv) + lratio_hv * hv + etalratio)
     kout_ca <- exp(lkout_ca_patient * (1 - hv) + lkout_ca_hv * hv)
-    gamma_pth <- exp(
-      lgamma_pth_patient * (1 - hv) + lgamma_pth_hv * hv + etalgamma_pth
+    pow_pth <- exp(
+      lpow_pth_patient * (1 - hv) + lpow_pth_hv * hv + etalpow_pth
     )
     lambda_ro <- (lambda_ro_patient * (1 - hv) + lambda_ro_hv * hv) *
       exp(etalambda_ro)
@@ -168,7 +176,7 @@ Chen_2019_cinacalcet <- function() {
 
     # Table 2 Eq. 3: corrected-Ca turnover, production driven by iPTH change
     ca(0) <- rbase_ca
-    d/dt(ca) <- kin_ca * (pth / rbase_pth)^gamma_pth - kout_ca * ca
+    d/dt(ca) <- kin_ca * (pth / rbase_pth)^pow_pth - kout_ca * ca
 
     expSd <- expSd_nonph3 * (1 - STUDY_PHASE3) + expSd_ph3 * STUDY_PHASE3
     expSd_pth <- expSd_pth_patient * (1 - hv) + expSd_pth_hv * hv

@@ -43,10 +43,10 @@ Tetschke_2018_erythropoiesis <- function() {
 
   ini({
     lbeta  <- log(1.02); label("Cell maturation amplification factor (unitless)")  # Tetschke 2018 Section 4.2 (population fixed effect, SE 0.151)
-    lgamma <- log(0.46); label("EPO feedback amplification factor (unitless)")    # Tetschke 2018 Section 4.2 (population fixed effect, SE 0.0651)
+    lgain_feedback <- log(0.46); label("EPO feedback amplification factor (unitless)")    # Tetschke 2018 Section 4.2 (population fixed effect, SE 0.0651)
 
     etalbeta  ~ 0.294   # Tetschke 2018 Section 4.2 (diagonal OMEGA, log-normal IIV variance, SE 0.125)
-    etalgamma ~ 0.346   # Tetschke 2018 Section 4.2 (diagonal OMEGA, log-normal IIV variance, SE 0.148)
+    etalgain_feedback ~ 0.346   # Tetschke 2018 Section 4.2 (diagonal OMEGA, log-normal IIV variance, SE 0.148)
   })
 
   model({
@@ -59,14 +59,14 @@ Tetschke_2018_erythropoiesis <- function() {
 
     # Individual amplification factors with log-normal IIV
     beta  <- exp(lbeta + etalbeta)
-    gamma <- exp(lgamma + etalgamma)
+    gain_feedback <- exp(lgain_feedback + etalgain_feedback)
 
     # Constant inflow X0 derived from the steady-state condition X0 = k1 * x1_bar = alpha * Base
     # (Tetschke 2018 Eq. 3 with x1_bar = (alpha/k1) * Base).
     X0 <- alpha * THB_MASS
 
     # Negative feedback function on the EPO-proliferating compartment (Tetschke 2018 Eq. 2)
-    Fb <- gamma * (THB_MASS - thb) / THB_MASS
+    Fb <- gain_feedback * (THB_MASS - thb) / THB_MASS
 
     # ODE system (Tetschke 2018 Eq. 1):
     # precursor1 -- EPO-proliferating progenitors (paper x1, dimensionless cell-count units)

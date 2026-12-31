@@ -38,7 +38,7 @@ during regeneration via the optimised CO-rebreathing method (Schmidt 2005).
 
 Tetschke 2018 fit the model to 276 tHb observations from 29 subjects in NONMEM
 7.4 with FOCE-I, diagonal OMEGA, exponential (log-normal) IIV on `beta` and
-`gamma`, and an additive residual error model. The subject-specific Base value
+`gain_feedback`, and an additive residual error model. The subject-specific Base value
 was held fixed per subject from the arithmetic mean of pre-donation tHb
 measurements (Section 3.3). The additive residual SD was not reported in the
 manuscript, so the packaged model omits residual error -- it is intended for
@@ -107,7 +107,7 @@ mixing in the published equations is preserved verbatim by design.
 
 ```{r param-table}
 data.frame(
-  parameter   = c("beta", "gamma",
+  parameter   = c("beta", "gain_feedback",
                   "IIV(beta) variance", "IIV(gamma) variance",
                   "k1 (1/d)", "k2 (1/d)", "alpha (1/d)",
                   "Base reference (g)"),
@@ -252,7 +252,7 @@ ggplot(vpc_summary, aes(time, Q50)) +
 # Sensitivity analysis (replicates Tetschke 2018 Figure 2 and Figure 3)
 
 The paper's Figures 2 and 3 are Monte-Carlo plots showing how varying `beta`
-(holding `gamma` fixed) and `gamma` (holding `beta` fixed) shape the
+(holding `gain_feedback` fixed) and `gain_feedback` (holding `beta` fixed) shape the
 regeneration trajectory. Reproduce the same sensitivity here using a typical
 `Base = 885.42`:
 
@@ -288,7 +288,7 @@ ggplot(sens_beta, aes(time, thb, group = beta_set, colour = beta_set)) +
 gamma_grid <- seq(0.1, 1.5, length.out = 8)
 sens_gamma <- do.call(rbind, lapply(gamma_grid, function(g) {
   mod_g <- mod_typ |>
-    rxode2::ini(lgamma = log(g))
+    rxode2::ini(lgain_feedback = log(g))
   s <- rxode2::rxSolve(mod_g, events = ev_one(885.42), returnType = "data.frame")
   s$gamma_set <- g
   s
@@ -296,7 +296,7 @@ sens_gamma <- do.call(rbind, lapply(gamma_grid, function(g) {
 
 ggplot(sens_gamma, aes(time, thb, group = gamma_set, colour = gamma_set)) +
   geom_line() +
-  scale_colour_viridis_c(name = "gamma") +
+  scale_colour_viridis_c(name = "gain_feedback") +
   labs(x = "Time (day)", y = "tHb (g)",
        title = "Sensitivity to gamma (beta fixed at typical 1.02)",
        caption = "Replicates Tetschke 2018 Figure 3 -- larger gamma -> faster regeneration with possible small overshoot at high gamma.") +
@@ -312,7 +312,7 @@ values from Tetschke 2018 Table 1.
 ```{r mass-balance}
 Base  <- 885.42
 beta  <- 1.02
-gamma <- 0.46
+gain_feedback <- 0.46
 k1    <- 1 / 8
 k2    <- 1 / 6
 alpha <- 1 / 120
@@ -321,7 +321,7 @@ x1_bar <- alpha / k1 * Base
 x2_bar <- alpha / k2 * Base
 x3_bar <- Base
 X0     <- alpha * Base
-Fb_bar <- gamma * (Base - x3_bar) / Base
+Fb_bar <- gain_feedback * (Base - x3_bar) / Base
 
 c(
   x1_bar = x1_bar, x2_bar = x2_bar, x3_bar = x3_bar,

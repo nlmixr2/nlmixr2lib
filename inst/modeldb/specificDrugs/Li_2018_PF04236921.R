@@ -238,8 +238,8 @@ Li_2018_PF04236921 <- function() {
 
     # Hill coefficient. Fixed at 1 for HV/RA/CD per paper (Table 3B
     # "theta_gamma,HV,RA,CD = 1 fix"); estimated as 1.55 for SLE only.
-    lgamma <- fixed(log(1));    label("Hill coefficient gamma in the HV/RA/CD reference, log scale (unitless)")        # Li 2018 Table 3B theta_gamma,HV,RA,CD = 1 fix
-    cov_sle_gamma <- log(1.55);   label("Log-shift on Hill gamma for SLE cohort vs reference (unitless)")   # Li 2018 Table 3B theta_gamma,SLE = 1.55
+    lhill <- fixed(log(1));    label("Hill coefficient gamma in the HV/RA/CD reference, log scale (unitless)")        # Li 2018 Table 3B theta_gamma,HV,RA,CD = 1 fix
+    cov_sle_hill <- log(1.55);   label("Log-shift on Hill gamma for SLE cohort vs reference (unitless)")   # Li 2018 Table 3B theta_gamma,SLE = 1.55
 
     # First-order CRP elimination rate (single value across all cohorts; the
     # paper found per-disease Kout estimation did not significantly improve
@@ -283,7 +283,7 @@ Li_2018_PF04236921 <- function() {
     lcl_cohort   <- lcl + cov_ra_cl  * DIS_RA + cov_cd_cl  * DIS_CD + cov_sle_cl  * DIS_SLE
     lbase_cohort <- lrbase + cov_ra_rbase * DIS_RA + cov_cd_rbase * DIS_CD + cov_sle_rbase * DIS_SLE
     lic50_cohort <- lic50 + cov_ra_ic50 * DIS_RA + cov_cd_ic50 * DIS_CD + cov_sle_ic50 * DIS_SLE
-    lgamma_cohort <- lgamma + cov_sle_gamma * DIS_SLE
+    lgamma_cohort <- lhill + cov_sle_hill * DIS_SLE
 
     # Logit-Imax cohort-typical value built multiplicatively per Li 2018
     # paper Eq. (p2066): theta_prime_Imax = theta_Imax * (alb_gdL/4)^theta_ALB.
@@ -341,11 +341,11 @@ Li_2018_PF04236921 <- function() {
     logitimax_prime <- logitimax_cohort * (alb_gdL / 4.0)^cov_alb_logitimax
     imax <- expit(logitimax_prime + etalogitimax)
     ic50 <- exp(lic50_cohort + etalic50)
-    gamma <- exp(lgamma_cohort)
+    hill <- exp(lgamma_cohort)
     kout <- exp(lkout)
     kin <- kout * rbase
 
-    inh <- imax * Cc^gamma / (ic50^gamma + Cc^gamma)
+    inh <- imax * Cc^hill / (ic50^hill + Cc^hill)
 
     d/dt(effect) <- kin * (1 - inh) - kout * effect
     effect(0)    <- rbase

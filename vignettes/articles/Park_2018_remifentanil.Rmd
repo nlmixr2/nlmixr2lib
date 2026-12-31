@@ -53,13 +53,13 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 | nlmixr2 parameter                                   | Source value                | Source location                                                        |
 |-----------------------------------------------------|-----------------------------|------------------------------------------------------------------------|
 | `lec50` -> typical Ce50 (ng/mL)                     | log(1.28)                   | Results / Figure 1: Ce50 = 1.28 ng/mL (50% probability of MOAA/S = 3)   |
-| `lgamma` -> Hill steepness gamma                    | log(4.372349)               | Back-solved from Ce50 = 1.28 and Ce95 = 2.51: gamma = ln(19) / ln(2.51 / 1.28) |
+| `lhill` -> Hill steepness gamma                    | log(4.372349)               | Back-solved from Ce50 = 1.28 and Ce95 = 2.51: gamma = ln(19) / ln(2.51 / 1.28) |
 | `addSd_prob_sedation` (placeholder additive residual) | 0.05 (NOT from source)    | n/a -- see 'Assumptions and deviations'                                 |
 | Sigmoid Emax equation                               | `P = Ce^gamma / (Ce50^gamma + Ce^gamma)` | Methods equation image (eq1) and Results text                          |
 | Likelihood                                          | Bernoulli (`LIKELIHOOD LAPLACE METHOD=conditional`) | Methods, 'Statistics' and 'Determination ... using logistic regression' |
 | Ce95 anchor                                         | 2.51 ng/mL (95% probability) | Results / Figure 1                                                     |
 
-The steepness `gamma` is the only parameter not printed as a number in the paper. It is fixed *exactly* by the two reported quantiles: at `Ce = Ce95`, `0.95 = Ce95^gamma / (Ce50^gamma + Ce95^gamma)` rearranges to `(Ce95 / Ce50)^gamma = 19`, hence `gamma = ln(19) / ln(Ce95 / Ce50)`. This is an algebraic back-solve, not a digitisation or a fit, and is checked below against the Ce95 identity.
+The steepness `hill` is the only parameter not printed as a number in the paper. It is fixed *exactly* by the two reported quantiles: at `Ce = Ce95`, `0.95 = Ce95^gamma / (Ce50^gamma + Ce95^gamma)` rearranges to `(Ce95 / Ce50)^gamma = 19`, hence `gamma = ln(19) / ln(Ce95 / Ce50)`. This is an algebraic back-solve, not a digitisation or a fit, and is checked below against the Ce95 identity.
 
 # Mechanistic structure
 
@@ -75,7 +75,7 @@ Sanity-check limits of the sigmoid:
 - `Ce = 0` -> `P = 0` (no remifentanil, patient not adequately sedated by dexmedetomidine alone).
 - `Ce -> Inf` -> `P -> 1` (deep analgesia / sedation).
 - `Ce = Ce50 = 1.28` -> `P = 0.5` by construction.
-- `Ce = Ce95 = 2.51` -> `P = 0.95` by construction of `gamma`.
+- `Ce = Ce95 = 2.51` -> `P = 0.95` by construction of `hill`.
 
 # Virtual cohort and simulation (typical-value reproduction of Figure 1)
 
@@ -99,7 +99,7 @@ mod_typical <- rxode2::zeroRe(rxode2::rxode2(mod_fn))
 sim <- rxode2::rxSolve(mod_typical, events = events)
 
 sim_df <- as.data.frame(sim) |>
-  dplyr::select(CEFFECT, ec50, gamma, prob_sedation)
+  dplyr::select(CEFFECT, ec50, hill, prob_sedation)
 
 head(sim_df)
 ```
@@ -191,7 +191,7 @@ knitr::kable(reference, digits = 4,
 
 - **Likelihood simplification (placeholder additive residual).** Park 2018's source likelihood is Bernoulli on the binary MOAA/S = 3 observation, fit by NONMEM 7 `LIKELIHOOD LAPLACE METHOD=conditional` (Methods). rxode2 / nlmixr2 do not natively express a Bernoulli observation for a probability output within the `ini()` / `model()` syntax used here, so the packaged model declares the observation as `prob_sedation ~ add(addSd_prob_sedation)` with a small placeholder additive residual (0.05). This preserves the typical-value sigmoid Emax mapping that drives Figure 1, but the Bernoulli residual structure of the source likelihood (a single binary draw per record) is dropped. This is the same pattern used by `Koo_2012_propofol.R` and `Shin_2014_sevoflurane.R`. For fitting against binary MOAA/S observations, a downstream user can swap the residual line for the appropriate Bernoulli expression once it is natively supported in nlmixr2; the structural parameters are unaffected.
 - **No PK component; CEFFECT is supplied externally.** Park 2018 fits only the PD layer; remifentanil PK is handled by the Minto 1997 TCI controller, whose parameter values are not reported in Park 2018 (the PD analysis takes the controller's targeted effect-site concentration `Ce` as an exogenous regressor and fits Ce50 and gamma by maximum likelihood). The packaged model accordingly has no ODE state, no dose, and no time evolution; `time` in any event table is set to 0 (it does not matter for the static algebraic mapping). The per-record remifentanil effect-site concentration is supplied via the `CEFFECT` covariate. Downstream users can generate `CEFFECT` from any Minto-style TCI simulation, from a registered remifentanil PK + effect-site model (e.g. the remifentanil layer of `modellib('Vellinga_2025_remimazolam')`), or from observed plasma concentrations equilibrated with an effect-site rate constant.
-- **`gamma` back-solved from the two reported quantiles.** Park 2018 prints `Ce50 = 1.28` ng/mL and `Ce95 = 2.51` ng/mL but does not print the Hill steepness `gamma` numerically. For the sigmoid `P = Ce^gamma / (Ce50^gamma + Ce^gamma)`, the Ce95 quantile fixes `gamma` exactly: `(Ce95 / Ce50)^gamma = 19`, so `gamma = ln(19) / ln(2.51 / 1.28) = 4.372349`. This is an exact algebraic identity between the two reported numbers, not a digitisation or an independent fit; the Ce95-identity check above confirms the packaged curve reaches `P = 0.95` at `Ce = 2.51` ng/mL to < 1e-3.
+- **`hill` back-solved from the two reported quantiles.** Park 2018 prints `Ce50 = 1.28` ng/mL and `Ce95 = 2.51` ng/mL but does not print the Hill steepness `hill` numerically. For the sigmoid `P = Ce^gamma / (Ce50^gamma + Ce^gamma)`, the Ce95 quantile fixes `hill` exactly: `(Ce95 / Ce50)^gamma = 19`, so `gamma = ln(19) / ln(2.51 / 1.28) = 4.372349`. This is an exact algebraic identity between the two reported numbers, not a digitisation or an independent fit; the Ce95-identity check above confirms the packaged curve reaches `P = 0.95` at `Ce = 2.51` ng/mL to < 1e-3.
 - **No between-subject variability.** The up-and-down design yields one effect-site concentration and one binary observation per subject, so Park 2018 could not estimate inter-individual variability and used a naive-pooled-data approach (Methods). The packaged model carries no eta, faithfully reflecting the source. There is therefore no VPC / population-spread section; the typical-value Figure 1 replication is the structural anchor.
 - **`prob_sedation` observation name (vs `Cc` convention).** The naming conventions reserve `Cc` for concentration outputs; this is a unitless probability, not a concentration, so the canonical probability-output name `prob_sedation` is used (registered in `inst/references/compartment-names.md`). `nlmixr2lib::checkModelConventions()` accepts the `prob_<endpoint>` shape; the same `prob_` deviation from `Cc` is present in `Koo_2012_propofol.R` (`prob_roc`) and the other `prob_<endpoint>` models.
 - **`units$concentration` is the effect-site `ng/mL` form.** The "concentration" entering the model is the remifentanil effect-site concentration in `ng/mL` (targeted by the Minto 1997 TCI controller), not a measured plasma concentration. The unit string in `units$concentration` reflects this.

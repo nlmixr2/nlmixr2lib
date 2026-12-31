@@ -144,7 +144,7 @@ Every `ini()` value carries an in-file comment naming its source. Collected:
 | tak_500_cyno | `lk12_mono`, `lk21_mono` | log(1.96), log(0.055) 1/h | Table 2 TV(kin), TV(kout) |
 | tak_500_cyno | `lrbase_ro`, `lemax_ro` | log(7), log(59) % | Table 2 TV(RO_base), TV(ROmax) |
 | tak_500_cyno | `lec50` | log(5.31) nM | Table 2 TV(EC50) |
-| tak_500_cyno | `lgamma` | log(1.24) | Table 2 TV(r) |
+| tak_500_cyno | `lpow_receptor_occupancy` | log(1.24) | Table 2 TV(r) |
 | tak_500_cyno | `etalkel`, `etalrbase_mono` | 0.06, 0.07 | Table 2 eta 6, 7 (variance x 100) |
 | tak_500_cyno | `propSd`, `propSd_tab`, `propSd_RO`, `propSd_mono` | 0.31, 0.33, 0.57, 0.63 | Table 2 proportional errors (%) |
 | plozalizumab_cyno | `lvc` | log(0.051) L/kg | Table S3 TV(Vc) |

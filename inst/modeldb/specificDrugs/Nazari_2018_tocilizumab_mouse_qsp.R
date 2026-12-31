@@ -33,11 +33,9 @@ Nazari_2018_tocilizumab_mouse_qsp <- function() {
     "lkr_il6",
     "lkr_tcz",
     "llambda_il6",
-    "lemax_il6_ps_min",
     "lrt_d",
     "lrt_e",
     "lrt_s",
-
     "rho_il6",
     "s_init"
   )
@@ -187,7 +185,7 @@ Nazari_2018_tocilizumab_mouse_qsp <- function() {
     lp_ns        <- log(728455);        label("Half-maximal niche stem cell count PNs (unitless)") # Table 3: PNs = 728455 dimensionless (Best fit to data)
     hill_niche   <- fixed(2.6);         label("Hill exponent for niche regulation of CSC self-renewal n (unitless)") # Table 3: n = 2.6 (Assumed)
     lemax_il6_ps_min        <- log(0.04);          label("IL-6 modulation factor on minimum CSC self-renewal muS (unitless)") # Table 3: mu = 0.04 (Best fit to data)
-    lgamma_il6   <- log(2.38);          label("IL-6 pro-survival effect parameter on tumor cell death gamma_i (unitless)") # Table 3: gamma_i = 2.38 (Best fit to data)
+    lslope_inhibition_il6   <- log(2.38);          label("IL-6 pro-survival effect parameter on tumor cell death gamma_i (unitless)") # Table 3: gamma_i = 2.38 (Best fit to data)
 
     # --- IL-6 secretion, decay, receptor density, and binding (Tables 2 and 3) ---
     lkf_il6      <- fixed(log(2.35));      label("IL-6 to IL-6R association rate constant kf (1/fmol/day)") # Table 2: kf = 2.35 fmol^-1 day^-1 [43]
@@ -224,7 +222,7 @@ Nazari_2018_tocilizumab_mouse_qsp <- function() {
 
     p_ns       <- exp(lp_ns)
     emax_il6_ps_min       <- exp(lemax_il6_ps_min)
-    gamma_il6  <- exp(lgamma_il6)
+    slope_inhibition_il6  <- exp(lslope_inhibition_il6)
 
     kf_il6     <- exp(lkf_il6)
     kr_il6     <- exp(lkr_il6)
@@ -253,9 +251,9 @@ Nazari_2018_tocilizumab_mouse_qsp <- function() {
     p_s    <- (ps_max - ps_min) * (p_ns^hill_niche / (p_ns^hill_niche + csc_pos^hill_niche)) + ps_min
 
     # 5. Proliferation and death rates (Eqs 1, 3, 4, 14-19)
-    kdeath_s <- delta_s / (1 + gamma_il6 * phi_s)
-    kdeath_e <- delta_e / (1 + gamma_il6 * phi_e)
-    kdeath_d <- delta_d / (1 + gamma_il6 * phi_d)
+    kdeath_s <- delta_s / (1 + slope_inhibition_il6 * phi_s)
+    kdeath_e <- delta_e / (1 + slope_inhibition_il6 * phi_e)
+    kdeath_d <- delta_d / (1 + slope_inhibition_il6 * phi_d)
 
     prol_s  <- alpha_s * p_s * csc
     prol_e  <- a_in * alpha_s * (1 - p_s) * csc - alpha_e * progenitor

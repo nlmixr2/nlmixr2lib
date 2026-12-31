@@ -98,7 +98,7 @@ Simpson_2013_artesunate <- function() {
     # describes slope effects as "minimal" / "not significant").
     # ---------------------------------------------------------------------
     lec50  <- log(2.3);  label("Population log-EC50 for the WT reference parasite (nM)") # Table 3 Artesunate Genotype 1 reference
-    lgamma <- log(5.86); label("Population log-slope gamma of the sigmoid inhibition curve (unitless)") # Table 1 NLME row artesunate
+    lhill <- log(5.86); label("Population log-slope gamma of the sigmoid inhibition curve (unitless)") # Table 1 NLME row artesunate
 
     # ---------------------------------------------------------------------
     # pfmdr1 genotype covariate effects on EC50.
@@ -115,7 +115,7 @@ Simpson_2013_artesunate <- function() {
     # the most isolate-to-isolate variability in slope.
     # ---------------------------------------------------------------------
     etalec50  ~ 0.67;    # Table 3 footnote: Between-isolate variance for EC50 artesunate = 0.67 (SE 0.048)
-    etalgamma ~ 0.3969;  # Table 1 NLME artesunate slope SD = 0.63 log_e units; variance = 0.63^2 = 0.3969
+    etalhill ~ 0.3969;  # Table 1 NLME artesunate slope SD = 0.63 log_e units; variance = 0.63^2 = 0.3969
 
     # ---------------------------------------------------------------------
     # Residual error.
@@ -143,12 +143,12 @@ Simpson_2013_artesunate <- function() {
     # Individual structural parameters.
     # ---------------------------------------------------------------------
     ec50  <- exp(lec50 + etalec50) * ec50_geno
-    gamma <- exp(lgamma + etalgamma)
+    hill <- exp(lhill + etalhill)
 
     # ---------------------------------------------------------------------
     # Sigmoid Emax inhibition (Methods Eq. 1).
     # ---------------------------------------------------------------------
-    effect <- emax - (emax - e0) * conc^gamma / (conc^gamma + ec50^gamma)
+    effect <- emax - (emax - e0) * conc^hill / (conc^hill + ec50^hill)
 
     # ---------------------------------------------------------------------
     # Observation model.

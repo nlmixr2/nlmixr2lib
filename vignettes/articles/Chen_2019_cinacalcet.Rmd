@@ -78,7 +78,7 @@ The same information is available programmatically via
 | `lrbase_ca_patient` / `_hv` | log(2.45) / log(2.30) mM | Table 4 'Ca0' |
 | `lratio_patient` / `_hv` | log(0.072) / log(0.02) | Table 4 'Ratio' |
 | `lkout_ca_patient` / `_hv` | log(0.03) / log(0.01) 1/h | Table 4 'Kout,Ca' (unit printed as L/h) |
-| `lgamma_pth_patient` / `_hv` | log(0.07) / log(1.80) | Table 4 'Power on PTH' |
+| `lpow_pth_patient` / `_hv` | log(0.07) / log(1.80) | Table 4 'Power on PTH' |
 | `lambda_ro_patient` / `_hv` | -3.30 / -10.03 | Table 4 'Power on RO' |
 | IIV Ka, CL/F, V2/F, V3/F, Q/F, Tlag; corr(CL, V2) | 102, 76, 69, 86, 68, 34% CV; 0.85 | Table 3 |
 | IIV PTH0, Ca0, Ratio, power on PTH, power on RO | 64, 6.6, 80.51, 112.51, 75.07% CV | Table 4 |
@@ -675,7 +675,7 @@ the patient residual SD give a pre-dose 'responder' fraction of
   change of receptor occupancy 'gamma' (-3.3), while Table 2 calls it lambda
   (Equation 2) and uses gamma for the power on the iPTH change (Equation 3).
   The packaged model follows Tables 2 and 4: `lambda_ro` = -3.30 (power on RO),
-  `gamma_pth` = 0.07 (power on PTH). The text quotes PD IIV of '78-133% CV'
+  `pow_pth` = 0.07 (power on PTH). The text quotes PD IIV of '78-133% CV'
   while Table 4 prints 64-112.51%; the table values are used.
 * **IIV on a negative parameter.** The power on receptor occupancy is negative;
   its exponential IIV (Table 2 Equation 7) is applied as

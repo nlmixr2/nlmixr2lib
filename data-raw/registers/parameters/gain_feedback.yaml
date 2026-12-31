@@ -1,0 +1,14 @@
+names:
+- gain_feedback
+type: paper-named-param
+role: 'Gain of a linear feedback: the multiplier on the fractional deficit of the regulated
+  quantity from its set point, `gain_feedback * (setpoint - x) / setpoint`, that drives
+  a compensating production. Unitless. Log form `lgain_feedback`; suffixed with the
+  regulated quantity when a model has more than one (`lgain_feedback_bp`).'
+example_models:
+- Kiriyama_2024_nifedipine_rat.R
+- Tetschke_2018_erythropoiesis.R
+notes: Papers write it `gamma` or `alpha`. Not `pow_feedback`, which is the exponent
+  of a ratio feedback.
+gloss: canonical gain of a linear feedback
+section: Paper-named mechanistic parameters

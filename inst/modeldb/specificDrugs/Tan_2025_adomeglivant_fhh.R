@@ -119,7 +119,7 @@ Tan_2025_adomeglivant_fhh <- function() {
     lkin_hb_female <- log(1.12); label("Zero-order release constant of RBC hemoglobin KINHB, females (g/L/day)") # Table S5 KINHB (female) = 1.12
     lk_glycation <- log(0.000224); label("Glycosylation rate constant KGL; 1/day per (mmol/L)^gamma (not stated)") # Table S5 KGL = 0.000224
     lmtt_rbc <- fixed(log(120)); label("Mean residence time of red blood cells MRTE (day)") # Table S5 MRTE = 120 Fixed (footnote d: physiological value)
-    lgamma <- log(0.741); label("Power exponent of FPG in the glycation rate GAM (unitless)") # Table S5 GAM = 0.741
+    lpow_glucose_hba1c <- log(0.741); label("Power exponent of FPG in the glycation rate GAM (unitless)") # Table S5 GAM = 0.741
 
     # ---- IIV ----
     # Table S2 footnote b: CV% = 100 * sqrt(exp(OMEGA) - 1), so OMEGA = log(1 + CV^2).
@@ -135,7 +135,7 @@ Tan_2025_adomeglivant_fhh <- function() {
     # so OMEGA = (CV * THETA)^2.
     etaiplac ~ (1.41 * 0.055)^2 # Table S5 PLAC IIV 141 %CV (additive)
     etalmtt_rbc ~ log(1 + 0.0553^2) # Table S5 MRTE IIV 5.53 %CV (exponential)
-    etalgamma ~ log(1 + 0.0417^2) # Table S5 GAM IIV 4.17 %CV (exponential)
+    etalpow_glucose_hba1c ~ log(1 + 0.0417^2) # Table S5 GAM IIV 4.17 %CV (exponential)
 
     # ---- Residual error ----
     propSd <- 0.290; label("Proportional residual error, adomeglivant concentration (fraction)") # Table S2 proportional residual error 0.290
@@ -172,11 +172,11 @@ Tan_2025_adomeglivant_fhh <- function() {
     mtt_rbc <- exp(lmtt_rbc + etalmtt_rbc) * 24
     ktr <- 4 / mtt_rbc
     k_glycation <- exp(lk_glycation) / 24
-    gam <- exp(lgamma + etalgamma)
-    glyc <- k_glycation * glucose^gam
+    pow_glucose_hba1c <- exp(lpow_glucose_hba1c + etalpow_glucose_hba1c)
+    glyc <- k_glycation * glucose^pow_glucose_hba1c
 
     # Steady state at the baseline fasting glucose.
-    glyc0 <- k_glycation * rbase_glucose^gam
+    glyc0 <- k_glycation * rbase_glucose^pow_glucose_hba1c
     rho0 <- ktr / (ktr + glyc0)
     hba_n01(0) <- kin_hb / (ktr + glyc0)
     hba_n02(0) <- kin_hb / (ktr + glyc0) * rho0

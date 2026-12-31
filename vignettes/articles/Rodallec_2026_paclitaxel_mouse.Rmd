@@ -68,7 +68,7 @@ table below collects every parameter and structural equation from Rodallec et al
 | `lka` (`kb`) | `log(0.047)` 1/h (RSE 13.5%) | Table S2 (identical in Table S1) |
 | `lfdepot` (`Ft`) | `fixed(log(0.36))` (fraction) | Materials and Methods (Pharmacokinetic Modeling): estimated logit-normal, then set to 36% |
 | `lrbase` (`TV0`) | `fixed(log(10))` mm^3 | Materials and Methods (Pharmacodynamic Modeling) & Table S3: 10^7 cells = 10 mm^3 at t = 0 |
-| `lgamma` (`gamma`) | `log(7.17)` (RSE 5.25%) | Table S2 (identical in Table S1) |
+| `llog_capacity_ratio` (`log_capacity_ratio`) | `log(7.17)` (RSE 5.25%) | Table S2 (identical in Table S1) |
 | `lbeta` (`beta`) | `log(0.0013)` 1/h (RSE 10.3%) | Table S2 (identical in Table S1) |
 | `lktr` (`ktran`) | `log(0.05)` 1/h (RSE 0.402%) | Table S2 (0.05, RSE 0.681% in Table S1) |
 | `lemax1` (`Emax1`) | `log(15.48)` 1/h (RSE 40.1%) | Table S2 full-dataset retrain (Table S1 training-only: 6.85, RSE 59.9%) |

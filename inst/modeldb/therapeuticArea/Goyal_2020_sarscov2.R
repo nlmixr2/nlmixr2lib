@@ -145,7 +145,7 @@ Goyal_2020_sarscov2 <- function() {
     label("Density-dependence exponent k (unitless)") # Table S2: k = 0.08
     lprodv <- fixed(log(10^(2.59)))
     label("Viral production rate prodv (virions/cell/day)") # Table S2: log10 pi = 2.59
-    lgamma <- fixed(log(15))
+    lkel_virus <- fixed(log(15))
     label("Viral clearance rate gamma (1/day)") # Methods: gamma = 15 1/day (fixed)
     lmkill <- fixed(log(3.39))
     label("Maximum acquired (effector) per-cell killing rate mkill (1/day)") # Table S2: m, median of clearers = 3.39
@@ -177,7 +177,7 @@ Goyal_2020_sarscov2 <- function() {
     delta <- exp(ldelta)
     kexp <- exp(lkexp)
     prodv <- exp(lprodv)
-    gamma <- exp(lgamma)
+    kel_virus <- exp(lkel_virus)
     mkill <- exp(lmkill)
     omega <- exp(lomega)
     q <- exp(lq)
@@ -205,7 +205,7 @@ Goyal_2020_sarscov2 <- function() {
     d/dt(target) <- -beta * virus * target
     d/dt(infected) <- beta * virus * target - innate_percell * infected -
       acquired_percell * infected
-    d/dt(virus) <- prodv * infected - gamma * virus
+    d/dt(virus) <- prodv * infected - kel_virus * virus
     d/dt(precursor1) <- omega * infected * precursor1 - q * precursor1
     d/dt(precursor2) <- q * (precursor1 - precursor2)
     d/dt(effector) <- q * precursor2 - deltaE * effector
@@ -214,7 +214,7 @@ Goyal_2020_sarscov2 <- function() {
     # V(tinit) = prodv * I(tinit) / gamma; M2(tinit) = E(tinit) = 0.
     target(0) <- S0
     infected(0) <- I0
-    virus(0) <- prodv * I0 / gamma
+    virus(0) <- prodv * I0 / kel_virus
     precursor1(0) <- M10
     precursor2(0) <- 0
     effector(0) <- 0

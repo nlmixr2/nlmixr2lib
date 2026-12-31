@@ -194,9 +194,9 @@ Su_2025_cd19cd22cart_ALL <- function() {
     label("Tumour carrying capacity, KcarryTumor (10^10 cells/L)") # Table 1 clinical: KcarryTumor = 0.39 (5.74% RSE)
 
     # ---- Fixed structural / system parameters (Table 1, clinical) ----
-    lgamma_exp <- fixed(log(1))
+    lhill_exp <- fixed(log(1))
     label("Sigmoidicity factor for CAR-T expansion, gamma_exp (unitless)") # Table 1 clinical: gammaExpCAR-T = 1 (fixed)
-    lgamma_kill <- fixed(log(1))
+    lhill_kill <- fixed(log(1))
     label("Sigmoidicity factor for tumour killing, gamma_kill (unitless)") # in-vitro composite gammaKillTumor = 1 (fixed); carried into the clinical model
     lk_carte_cartm <- fixed(log(0.00002))
     label("Net first-order effector-to-memory conversion rate constant, Rm (1/day)") # Table 1 clinical: Rm = 0.00002 (fixed)
@@ -263,8 +263,8 @@ Su_2025_cd19cd22cart_ALL <- function() {
     k12 <- exp(lk12 + etalk12)
     kmax_kill <- exp(lkmax_kill + etalkmax_kill)
     kcarry <- exp(lkcarry)
-    gamma_exp <- exp(lgamma_exp)
-    gamma_kill <- exp(lgamma_kill)
+    hill_exp <- exp(lhill_exp)
+    hill_kill <- exp(lhill_kill)
     k_carte_cartm <- exp(lk_carte_cartm)
     kel_e <- exp(lkel_e)
     k21 <- exp(lk21)
@@ -320,7 +320,7 @@ Su_2025_cd19cd22cart_ALL <- function() {
     # ---- CAR-T cellular kinetics (Supplement Eqs. 15, 16, 19, 20) ----
     totcart_pb <- carte_pb + cartm_pb
     cplxcart_pb <- (complex_cd19_pb + complex_cd22_pb + complex_cd19_cd22_pb) / totcart_pb
-    kexp_pb <- kmax_exp * cplxcart_pb^gamma_exp / (ec50_exp^gamma_exp + cplxcart_pb^gamma_exp)
+    kexp_pb <- kmax_exp * cplxcart_pb^hill_exp / (ec50_exp^hill_exp + cplxcart_pb^hill_exp)
     d/dt(carte_pb) <- (-k12 * carte_pb * vb + k21 * carte_bm * vbm) / vb - kel_e * carte_pb +
       kexp_pb * carte_pb - k_carte_cartm * carte_pb
     d/dt(cartm_pb) <- (-k12 * cartm_pb * vb + k21 * cartm_bm * vbm) / vb - kel_m * cartm_pb +
@@ -328,18 +328,18 @@ Su_2025_cd19cd22cart_ALL <- function() {
 
     totcart_bm <- carte_bm + cartm_bm
     cplxcart_bm <- (complex_cd19_bm + complex_cd22_bm + complex_cd19_cd22_bm) / totcart_bm
-    kexp_bm <- kmax_exp * cplxcart_bm^gamma_exp / (ec50_exp^gamma_exp + cplxcart_bm^gamma_exp)
+    kexp_bm <- kmax_exp * cplxcart_bm^hill_exp / (ec50_exp^hill_exp + cplxcart_bm^hill_exp)
     d/dt(carte_bm) <- (k12 * carte_pb * vb - k21 * carte_bm * vbm) / vbm + kexp_bm * carte_bm -
       k_carte_cartm * carte_bm
     d/dt(cartm_bm) <- (k12 * cartm_pb * vb - k21 * cartm_bm * vbm) / vbm + k_carte_cartm * carte_bm
 
     # ---- Tumour dynamics (Supplement Eqs. 36, 52) ----
     cplxtum_pb <- (complex_cd19_pb + complex_cd22_pb + complex_cd19_cd22_pb) / tumor_pb
-    kkill_pb <- kmax_kill * cplxtum_pb^gamma_kill / (kc50_kill^gamma_kill + cplxtum_pb^gamma_kill)
+    kkill_pb <- kmax_kill * cplxtum_pb^hill_kill / (kc50_kill^hill_kill + cplxtum_pb^hill_kill)
     d/dt(tumor_pb) <- log(2) / dt_tumor * tumor_pb * (1 - tumor_pb / (kcarry * 1e10)) -
       kkill_pb * tumor_pb + kmigration * tumor_bm * vbm / vb
     cplxtum_bm <- (complex_cd19_bm + complex_cd22_bm + complex_cd19_cd22_bm) / tumor_bm
-    kkill_bm <- kmax_kill * cplxtum_bm^gamma_kill / (kc50_kill^gamma_kill + cplxtum_bm^gamma_kill)
+    kkill_bm <- kmax_kill * cplxtum_bm^hill_kill / (kc50_kill^hill_kill + cplxtum_bm^hill_kill)
     d/dt(tumor_bm) <- log(2) / dt_tumor * tumor_bm * (1 - tumor_bm / (kcarry * 1e10)) -
       kkill_bm * tumor_bm - kmigration * tumor_bm * vbm / vbm
 

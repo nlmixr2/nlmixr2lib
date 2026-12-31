@@ -79,7 +79,8 @@ Lu_2014_lipoprotein_qsp <- function() {
     "scale_abca1",
     "scale_apoa1_syn",
     "scale_cetp",
-    "t_surf"
+    "t_surf",
+    "lstoichiometry_fc_apoa1"
   )
 
   units <- list(
@@ -167,7 +168,7 @@ Lu_2014_lipoprotein_qsp <- function() {
     # the posterior mean values in Table 5 (with Erratum e1004001 for k_f).
     # Positive parameters are log-transformed; k_holo_l is negative and kept linear.
 
-    lgamma <- log(10.17); label("Stoichiometry of FC to ApoA-I in nascent discs (unitless)") # Table 5 posterior 10.17 +/- 2.19; run_LMK_Model.m param(1) 10.17
+    lstoichiometry_fc_apoa1 <- log(10.17); label("Stoichiometry of FC to ApoA-I in nascent discs (unitless)") # Table 5 posterior 10.17 +/- 2.19; run_LMK_Model.m param(1) 10.17
     lr_in <- log(28.459157); label("Synthesis rate of lipid-poor ApoA-I (mg/dL/day)") # Table 5 posterior 28.46 +/- 1.13; run_LMK_Model.m param(2) 28.459157
     lk_holo_c <- log(0.13435245); label("Constant contribution to alpha-HDL holo-particle uptake rate (1/day)") # Table 5 posterior 0.13 +/- 0.022 pool/day; run_LMK_Model.m param(3) 0.13435245
     lk_abca1 <- log(95.17932912596007); label("Rate constant for lipidation of lipid-poor ApoA-I via ABCA1 (1/day)") # Table 5 posterior 95.18 +/- 15.73 pool/day; run_LMK_Model.m param(4) 95.17932912596007
@@ -219,7 +220,7 @@ Lu_2014_lipoprotein_qsp <- function() {
 
   model({
     # 1. Back-transform positive parameters
-    gamma <- exp(lgamma)
+    stoichiometry_fc_apoa1 <- exp(lstoichiometry_fc_apoa1)
     r_in <- exp(lr_in) * scale_apoa1_syn
     k_holo_c <- exp(lk_holo_c)
     k_abca1 <- exp(lk_abca1) * scale_abca1
@@ -257,7 +258,7 @@ Lu_2014_lipoprotein_qsp <- function() {
       (1 + slope_hdl_fusion * n_alpha) - k_holo * n_alpha
     d/dt(a_lp) <- r_in - k_abca1 * a_lp - k_kidney * a_lp + k_dissoc * f_remodel
     d/dt(a_alpha) <- k_abca1 * a_lp - k_dissoc * f_remodel - k_holo * a_alpha
-    d/dt(ce_alpha) <- gamma * (mw_fc / mw_apoa1) * k_abca1 * a_lp +
+    d/dt(ce_alpha) <- stoichiometry_fc_apoa1 * (mw_fc / mw_apoa1) * k_abca1 * a_lp +
       k_cetp_lh * ce_ldl -
       (k_cetp_hv + k_cetp_hl + k_srb1 + k_holo) * ce_alpha
     d/dt(ce_ldl) <- k_vl * ce_vldl + k_cetp_hl * ce_alpha -
@@ -279,7 +280,7 @@ Lu_2014_lipoprotein_qsp <- function() {
     pct_lp_apoa1 <- 100 * a_lp / apoa1_total
     hdl_p_um <- n_alpha * 10000
     ldl_c <- ce_ldl / f_ldl_ce
-    rct_rate <- (v_plasma * 10 / 1000) * gamma * (mw_fc / mw_apoa1) * k_abca1 * a_lp
+    rct_rate <- (v_plasma * 10 / 1000) * stoichiometry_fc_apoa1 * (mw_fc / mw_apoa1) * k_abca1 * a_lp
     fcr_apoa1 <- r_in / apoa1_total
     flux_hv <- k_cetp_hv * ce_alpha
     flux_hl <- k_cetp_hl * ce_alpha

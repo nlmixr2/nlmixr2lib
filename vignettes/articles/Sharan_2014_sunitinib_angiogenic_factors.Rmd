@@ -64,8 +64,8 @@ between-subject variability.
 | Kd,VEGF | `lkdVegf` | 131 pg/mL | Table 1 |
 | Kout,VEGF / PlGF / sVEGFR2 | `lkoutVegf` / `lkoutPlgf` / `lkoutSvegfr2` | 4.807 / 4.445 / 0.3729 1/day | Table 1 |
 | tau1 / tau2 | `lmtt_signal` / `lmtt_ang` | 0.001 / 1.327 day | Table 1 |
-| alpha / beta / gamma | `lalpha` / `lbeta` / `lgamma` | 10.2 / 21.87 / 0.6237 | Table 1 |
-| alpha50 / beta50 / gamma50 | `lalpha50` / `lbeta50` / `lgamma50` | 0.5297 / 0.5012 / 0.4247 | Table 1 |
+| alpha / beta / gamma | `lalpha` / `lbeta` / `limax_feedback` | 10.2 / 21.87 / 0.6237 | Table 1 |
+| alpha50 / beta50 / gamma50 | `lalpha50` / `lbeta50` / `lic50_feedback` | 0.5297 / 0.5012 / 0.4247 | Table 1 |
 | n1 / n2 | `lhill_inhibition` / `lhill_feedback` | 3.143 / 6 | Table 1 |
 | IC50 | `lic50` | 2.065 ug/mL | Table 1 |
 | VEGF0 / PlGF0 / sVEGFR2_0 | `lvegf0` / `lplgf0` / `lsvegfr20` | 40 / 40 pg/mL / 70 ng/mL | Table 1 |

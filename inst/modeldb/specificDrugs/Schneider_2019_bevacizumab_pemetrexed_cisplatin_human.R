@@ -165,7 +165,7 @@ Schneider_2019_bevacizumab_pemetrexed_cisplatin_human <- function() {
     label("Human NSCLC Gompertz proliferation rate alpha, from Bilous 2018 (1/day)") # Table 2 and param.R alpha = 0.0284 /day
     lbeta <- fixed(log(1.03e-3))
     label("Human NSCLC Gompertz deceleration rate beta, from Bilous 2018 (1/day)") # Table 2 and param.R beta = 1.03e-3 /day
-    lgamma <- fixed(log(35.7))
+    lkkill <- fixed(log(35.7))
     label("Combined pemetrexed/cisplatin log-kill potency gamma, taken from mouse fit (mL/(mg*day))") # Table 2 and param.R gamma = 35.7
     ldelta <- fixed(log(3.73))
     label("Bevacizumab vascular-normalization synergy delta, taken from mouse fit (mL/mg)") # Table 2 and param.R delta = 3.73
@@ -203,7 +203,7 @@ Schneider_2019_bevacizumab_pemetrexed_cisplatin_human <- function() {
     # 2. Fixed human PD parameters
     alpha <- exp(lalpha)
     beta <- exp(lbeta)
-    gamma <- exp(lgamma)
+    kkill <- exp(lkkill)
     delta <- exp(ldelta)
     tlag_vascular_normalization <- exp(ltlag_vascular_normalization)
     rbase_tumor <- exp(lrbase_tumor)
@@ -233,7 +233,7 @@ Schneider_2019_bevacizumab_pemetrexed_cisplatin_human <- function() {
     # 4. Tumor growth inhibition ODEs (alt-model.txt)
     Cc_cyto <- Cc_cisplatin + Cc_pemetrexed
     vascular_quality <- 1 + delta * Cc_bevacizumab
-    kill_rate <- gamma * vascular_quality * Cc_cyto
+    kill_rate <- kkill * vascular_quality * Cc_cyto
 
     d/dt(cycling_cells) <- (alpha - beta * log(cycling_cells / vcell)) * cycling_cells - kill_rate * cycling_cells
     d/dt(damaged_cells1) <- kill_rate * cycling_cells - damage_transit * damaged_cells1

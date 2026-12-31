@@ -139,7 +139,7 @@ Santurio_2025_cart_crs_qsp <- function() {
     label("Death rate of CAR-T persister cells; muP (1/day)") # S3 Table, patient M44 muP = 0.0046
     lkgrow <- log(0.0871)
     label("Tumor cell proliferation (growth) rate; rho (1/day)") # S3 Table, patient M44 rho = 0.0871
-    lgamma <- log(0.6668)
+    lkkill <- log(0.6668)
     label("Kill rate of antigen-positive tumor cells by CAR-T expanders; gamma (1/day)") # S3 Table, patient M44 gamma = 0.6668
     lasat <- log(2.18e7)
     label("Half-saturation constant for antigen-receptor binding F(TP); A (cells)") # S3 Table, patient M44 A = 2.18e7
@@ -200,7 +200,7 @@ Santurio_2025_cart_crs_qsp <- function() {
     muE <- exp(lmue)
     muP <- exp(lmup)
     kgrow <- exp(lkgrow)
-    gamma <- exp(lgamma)
+    kkill <- exp(lkkill)
     Asat <- exp(lasat)
     Bsat <- exp(lbsat)
     g0 <- exp(lg0)
@@ -243,8 +243,8 @@ Santurio_2025_cart_crs_qsp <- function() {
     d/dt(CP) <- k_memory_formation * (1 - Ftp) * CE - k_cp_ce * Ftp * CP - muP * CP
 
     # Antigen-positive and antigen-negative tumor cells (Eqs 6-7)
-    d/dt(TP) <- grow_TP - gamma * satB * TP
-    d/dt(TN) <- grow_TN - g0 * gamma * satB * TN
+    d/dt(TP) <- grow_TP - kkill * satB * TP
+    d/dt(TN) <- grow_TN - g0 * kkill * satB * TN
 
     # Macrophage activation rate h (Eq 11): antigen-binding + DAMPs + CD40 contact
     hact <- betaB * Ftp * CE +
