@@ -737,12 +737,12 @@ tibble::tribble(
   so the printed value is shipped unchanged; a user who wants the curve the fit
   evidently produced should set `k0_exp_pt_nbburst` to +1.23e6.
 * **The time dependencies of the Table 2 forms are read from the authors'
-  code.** The trimmed full text renders the beta-Poisson rows of Table 2
-  without the fraction bar, so `d e^(j0/t + j1)` and `d / e^(j0/t + j1)` are
-  indistinguishable in it. The deposited code divides, and only the dividing
-  form agrees with the companion exponential fit of the same simulation
-  (both give P = 0.34 at 100 h and nine organisms for model A), so the dividing
-  form is used.
+  code.** Table 2's beta-Poisson rows lose their fraction bar in the
+  machine-readable full text, so `d e^(j0/t + j1)` and `d / e^(j0/t + j1)`
+  cannot be told apart there. The deposited code divides, and only the
+  dividing form agrees with the companion exponential fit of the same
+  simulation (both give P = 0.34 at 100 h and nine organisms for model A), so
+  the dividing form is used.
 * **The median incubation period is `tau1 d^-tau2 + tau3`, with a negative
   exponent.** The main text writes it as `tau1 d^tau2 + tau3` while reporting
   positive tau2; with a positive exponent the incubation period would rise with
