@@ -4746,10 +4746,14 @@ navbar:
         href: articles/McKenna_2017_doxorubicin.html
       - text: "Doxorubicin micellar (Matsumura 2004)"
         href: articles/Matsumura_2004_doxorubicin_micellar.html
+      - text: "Doxorubicin mixture (Howard 2018)"
+        href: articles/Howard_2018_doxorubicin_chemoresistance.html
       - text: "Doxorubicin mouse (Choi 2021)"
         href: articles/Choi_2021_doxorubicin_sorafenib_mouse.html
       - text: "Doxorubicin mouse (Gall 2023)"
         href: articles/Gall_2023_intestinal_epithelium_toxicity.html
+      - text: "Doxorubicin pulse (Howard 2018)"
+        href: articles/Howard_2018_doxorubicin_chemoresistance.html
       - text: "Doxorubicin qsp (Namakshenas 2026)"
         href: articles/Namakshenas_2026_doxorubicin.html
       - text: "Doxorubicin qsp (Sinek 2009)"
@@ -4772,6 +4776,8 @@ navbar:
         href: articles/Yu_2025_trastuzumab_doxorubicin_cardiotoxicity.html
       - text: "Doxorubicin trastuzumab bnp human (Yu 2025)"
         href: articles/Yu_2025_trastuzumab_doxorubicin_cardiotoxicity.html
+      - text: "Doxorubicin untreated (Howard 2018)"
+        href: articles/Howard_2018_doxorubicin_chemoresistance.html
       - text: "Doxycycline (Hopkins 2017)"
         href: articles/Hopkins_2017_doxycycline.html
       - text: "Doxycycline (Lv 2026)"
@@ -18710,6 +18716,7 @@ articles:
   - articles/Hosseini_2024_flt3lfc
   - articles/Hou_2010_mangiferin
   - articles/HourcadePotelleret_2014_trastuzumab
+  - articles/Howard_2018_doxorubicin_chemoresistance
   - articles/Howden_2025_antisecretory_mbma
   - articles/Hsieh_2025_pyrethroids
   - articles/Hsin_2020_digoxin
