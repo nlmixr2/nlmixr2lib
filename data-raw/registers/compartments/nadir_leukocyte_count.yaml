@@ -1,0 +1,23 @@
+names:
+- nadir_leukocyte_count
+role: 'Per-subject scalar endpoint: the lowest total leukocyte (white-blood-cell)
+  count observed after the start of treatment. The observation variable of an exposure-response
+  model that relates one exposure summary per subject to delayed drug-induced leukopenia.
+  One value per subject and no ODE state; when the model computes it as an algebraic
+  function of exposure, the value is the prediction. Units are stated per model (Ohune
+  1995 reports it in cells/uL).'
+source_aliases:
+- alias: WBCnadir
+  note: '`WBCnadir` / `WBCn` (Ohune 1995, p.496 regression) -- the leukocyte (white-blood-cell)
+    nadir, translate to `nadir_leukocyte_count`.'
+  from: header
+example_models:
+- Ohune_1995_etoposide_carboplatin_wbc_nadir.R
+notes: 'Spelled out per the `nadir_lymphocyte_count` ruling, as the total-leukocyte
+  sibling of the `nadir_<celltype>_count` family (`nadir_neutrophil_count`, `nadir_platelet_count`,
+  `nadir_lymphocyte_count`, `nadir_hb`). The total white-cell nadir, distinct from
+  `nadir_lymphocyte_count` (a lymphocyte subset) and from the percent-change variant
+  siblings. A nadir summary, not a leukocyte time course: a longitudinal circulating
+  white-cell state belongs in `circ`/`WBC`-type turnover models.'
+gloss: canonical nadir total leukocyte (white-blood-cell) count
+section: Standard clinical PD-output biomarkers

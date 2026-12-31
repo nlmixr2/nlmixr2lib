@@ -3,7 +3,7 @@ Ohune_1995_etoposide_carboplatin_wbc_nadir <- function() {
     "Log-linear exposure-toxicity regression predicting the natural logarithm of the leukocyte nadir count ",
     "(white blood cell count, /uL) from the free-platinum serum level 24 h after the start of the carboplatin ",
     "infusion and the day-1 oral etoposide AUC, in patients with inoperable or relapsed lung cancer given daily ",
-    "oral etoposide (days 1-21) plus intravenous carboplatin on day 1 (Ohune 1995, Pharmacodynamics, p.494; ",
+    "oral etoposide (days 1-21) plus intravenous carboplatin on day 1 (Ohune 1995, Pharmacodynamics, p.496; ",
     "stepwise multiple linear regression, n = 29 evaluable courses from 22 patients, observed-vs-predicted ",
     "correlation 0.94). ",
     "ln(WBCnadir) = 8.58 - 2.407*[CBDCA C24] - 0.03*[VP-16 AUC d1]. There is no PK layer and no ODE: exposure ",
@@ -15,7 +15,7 @@ Ohune_1995_etoposide_carboplatin_wbc_nadir <- function() {
     "Phase I Study and Clinical Pharmacological Evaluation of Daily Oral Etoposide Combined with Carboplatin",
     "in Patients with Lung Cancer.",
     "Jpn J Cancer Res. 1995;86(5):490-500. doi:10.1111/j.1349-7006.1995.tb03083.x. PMID: 7790322. PMCID: PMC5920854.",
-    "Pharmacodynamics, p.494 (ln WBCnadir regression); Results, p.497 (predictive performance).",
+    "Pharmacodynamics, p.496 (ln WBCnadir regression); Results, p.497 (predictive performance).",
     sep = " "
   )
   vignette <- "Ohune_1995_etoposide_carboplatin_myelosuppression"
@@ -58,8 +58,13 @@ Ohune_1995_etoposide_carboplatin_wbc_nadir <- function() {
     notes = "Phase I dose-finding study. MTD 50 mg/m2/day oral etoposide for 21 days plus 400 mg/m2 carboplatin on day 1 (350/40 recommended for heavily pretreated patients). Myelosuppression, nausea and vomiting were the dose-limiting toxicities."
   )
 
+  # The regression INTERCEPT is a fitted constant of this paper's own
+  # stepwise log-nadir regression, not a shared library concept, so it is
+  # declared paper-specific rather than registered as canonical vocabulary.
+  paper_specific_parameters <- c("lnadir_leukocyte_count_ref")
+
   ini({
-    # Ohune 1995, Pharmacodynamics (p.494): stepwise multiple linear
+    # Ohune 1995, Pharmacodynamics (p.496): stepwise multiple linear
     # regression of the natural log of the leukocyte nadir on free-platinum
     # C24 and day-1 etoposide AUC,
     #
@@ -68,11 +73,11 @@ Ohune_1995_etoposide_carboplatin_wbc_nadir <- function() {
     # WBCnadir is the absolute leukocyte (white-blood-cell) nadir in /uL;
     # CBDCA C24 is the free platinum serum level 24 h post-infusion (ug/mL);
     # VP-16 AUC d1 is the day-1 oral etoposide AUC (ug*h/mL).
-    nadir_leukocyte_count_int <- 8.58
+    lnadir_leukocyte_count_ref <- 8.58
     label("ln leukocyte nadir at zero free-platinum and etoposide exposure; ln cells/uL (unitless)") # Pharmacodynamics: ln WBCnadir intercept 8.58
-    e_ptfree24_nadir_leukocyte_count <- -2.407
+    e_ptfree24_lnadir_leukocyte_count <- -2.407
     label("Effect of free-platinum C24 on the ln leukocyte nadir; per ug/mL (unitless)") # Pharmacodynamics: -2.407*[CBDCA C24]
-    e_etoauc_nadir_leukocyte_count <- -0.03
+    e_etoauc_lnadir_leukocyte_count <- -0.03
     label("Effect of day-1 etoposide AUC on the ln leukocyte nadir; per ug*h/mL (unitless)") # Pharmacodynamics: -0.03*[VP-16 AUC d1]
 
     # No residual SD is reported. The proportional SD below is the model's
@@ -83,11 +88,11 @@ Ohune_1995_etoposide_carboplatin_wbc_nadir <- function() {
   })
 
   model({
-    nadir_leukocyte_count <- exp(
-      nadir_leukocyte_count_int +
-        e_ptfree24_nadir_leukocyte_count * CONC_PLATINUM_FREE_24H +
-        e_etoauc_nadir_leukocyte_count * AUC_ETOPOSIDE
-    )
+    lnadir_leukocyte_count <-
+      lnadir_leukocyte_count_ref +
+      e_ptfree24_lnadir_leukocyte_count * CONC_PLATINUM_FREE_24H +
+      e_etoauc_lnadir_leukocyte_count * AUC_ETOPOSIDE
+    nadir_leukocyte_count <- exp(lnadir_leukocyte_count)
     nadir_leukocyte_count ~ prop(propSd_nadir_leukocyte_count)
   })
 }

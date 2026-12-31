@@ -3,7 +3,7 @@ Ohune_1995_etoposide_carboplatin_anc_nadir <- function() {
     "Log-linear exposure-toxicity regression predicting the natural logarithm of the neutrophil nadir count ",
     "(absolute neutrophil count, /uL) from the free-platinum serum level 24 h after the start of the carboplatin ",
     "infusion and the day-1 oral etoposide AUC, in patients with inoperable or relapsed lung cancer given daily ",
-    "oral etoposide (days 1-21) plus intravenous carboplatin on day 1 (Ohune 1995, Pharmacodynamics, p.494; ",
+    "oral etoposide (days 1-21) plus intravenous carboplatin on day 1 (Ohune 1995, Pharmacodynamics, p.496; ",
     "stepwise multiple linear regression, n = 29 evaluable courses from 22 patients, observed-vs-predicted ",
     "correlation 0.87). ",
     "ln(ANCnadir) = 8.072 - 4.226*[CBDCA C24] - 0.039*[VP-16 AUC d1]. There is no PK layer and no ODE: exposure ",
@@ -15,7 +15,7 @@ Ohune_1995_etoposide_carboplatin_anc_nadir <- function() {
     "Phase I Study and Clinical Pharmacological Evaluation of Daily Oral Etoposide Combined with Carboplatin",
     "in Patients with Lung Cancer.",
     "Jpn J Cancer Res. 1995;86(5):490-500. doi:10.1111/j.1349-7006.1995.tb03083.x. PMID: 7790322. PMCID: PMC5920854.",
-    "Pharmacodynamics, p.494 (ln ANCnadir regression); Results, p.497 (predictive performance).",
+    "Pharmacodynamics, p.496 (ln ANCnadir regression); Results, p.497 (predictive performance).",
     sep = " "
   )
   vignette <- "Ohune_1995_etoposide_carboplatin_myelosuppression"
@@ -58,8 +58,13 @@ Ohune_1995_etoposide_carboplatin_anc_nadir <- function() {
     notes = "Phase I dose-finding study. MTD 50 mg/m2/day oral etoposide for 21 days plus 400 mg/m2 carboplatin on day 1 (350/40 recommended for heavily pretreated patients). Myelosuppression, nausea and vomiting were the dose-limiting toxicities."
   )
 
+  # The regression INTERCEPT is a fitted constant of this paper's own
+  # stepwise log-nadir regression, not a shared library concept, so it is
+  # declared paper-specific rather than registered as canonical vocabulary.
+  paper_specific_parameters <- c("lnadir_neutrophil_count_ref")
+
   ini({
-    # Ohune 1995, Pharmacodynamics (p.494): stepwise multiple linear
+    # Ohune 1995, Pharmacodynamics (p.496): stepwise multiple linear
     # regression of the natural log of the neutrophil nadir on free-platinum
     # C24 and day-1 etoposide AUC,
     #
@@ -68,11 +73,11 @@ Ohune_1995_etoposide_carboplatin_anc_nadir <- function() {
     # ANCnadir is the absolute neutrophil nadir in /uL; CBDCA C24 is the free
     # platinum serum level 24 h post-infusion (ug/mL); VP-16 AUC d1 is the
     # day-1 oral etoposide AUC (ug*h/mL).
-    nadir_neutrophil_count_int <- 8.072
+    lnadir_neutrophil_count_ref <- 8.072
     label("ln neutrophil nadir at zero free-platinum and etoposide exposure; ln cells/uL (unitless)") # Pharmacodynamics: ln ANCnadir intercept 8.072
-    e_ptfree24_nadir_neutrophil_count <- -4.226
+    e_ptfree24_lnadir_neutrophil_count <- -4.226
     label("Effect of free-platinum C24 on the ln neutrophil nadir; per ug/mL (unitless)") # Pharmacodynamics: -4.226*[CBDCA C24]
-    e_etoauc_nadir_neutrophil_count <- -0.039
+    e_etoauc_lnadir_neutrophil_count <- -0.039
     label("Effect of day-1 etoposide AUC on the ln neutrophil nadir; per ug*h/mL (unitless)") # Pharmacodynamics: -0.039*[VP-16 AUC d1]
 
     # No residual SD is reported. The additive SD below is the model's
@@ -83,11 +88,11 @@ Ohune_1995_etoposide_carboplatin_anc_nadir <- function() {
   })
 
   model({
-    nadir_neutrophil_count <- exp(
-      nadir_neutrophil_count_int +
-        e_ptfree24_nadir_neutrophil_count * CONC_PLATINUM_FREE_24H +
-        e_etoauc_nadir_neutrophil_count * AUC_ETOPOSIDE
-    )
+    lnadir_neutrophil_count <-
+      lnadir_neutrophil_count_ref +
+      e_ptfree24_lnadir_neutrophil_count * CONC_PLATINUM_FREE_24H +
+      e_etoauc_lnadir_neutrophil_count * AUC_ETOPOSIDE
+    nadir_neutrophil_count <- exp(lnadir_neutrophil_count)
     nadir_neutrophil_count ~ add(addSd_nadir_neutrophil_count)
   })
 }

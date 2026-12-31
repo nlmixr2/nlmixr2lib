@@ -28,10 +28,10 @@ noncompartmentally (the authors used the statistical-moment program MULTI), so
 there is no structural PK model to package. What the paper does report, with all
 coefficients printed, is a set of three stepwise multiple-linear-regression
 pharmacodynamic models that predict the natural logarithm of a blood-count
-nadir from exposure metrics (Pharmacodynamics, p.494). Those three regressions
+nadir from exposure metrics (Pharmacodynamics, p.496). Those three regressions
 are packaged here:
 
-| Model | Endpoint | Equation (p.494) |
+| Model | Endpoint | Equation (p.496) |
 |---|---|---|
 | `Ohune_1995_etoposide_carboplatin_wbc_nadir` | Leukocyte (WBC) nadir, /uL | `ln(WBCnadir) = 8.58 - 2.407*[CBDCA C24] - 0.03*[VP-16 AUC d1]` |
 | `Ohune_1995_etoposide_carboplatin_anc_nadir` | Neutrophil (ANC) nadir, /uL | `ln(ANCnadir) = 8.072 - 4.226*[CBDCA C24] - 0.039*[VP-16 AUC d1]` |
@@ -77,19 +77,19 @@ courses (12 patients) validated them.
 ```{r source-trace}
 st <- tibble::tribble(
   ~Quantity,                              ~Value,                 ~Source,
-  "ln WBC nadir: intercept",              "8.58",                 "p.494, Pharmacodynamics (ln WBCn eq.)",
-  "ln WBC nadir: CBDCA C24 coefficient",  "-2.407 per ug/mL",     "p.494, Pharmacodynamics",
-  "ln WBC nadir: VP-16 AUC d1 coeff.",    "-0.03 per ug*h/mL",    "p.494, Pharmacodynamics",
+  "ln WBC nadir: intercept",              "8.58",                 "p.496, Pharmacodynamics (ln WBCn eq.)",
+  "ln WBC nadir: CBDCA C24 coefficient",  "-2.407 per ug/mL",     "p.496, Pharmacodynamics",
+  "ln WBC nadir: VP-16 AUC d1 coeff.",    "-0.03 per ug*h/mL",    "p.496, Pharmacodynamics",
   "ln WBC nadir: obs-vs-pred correlation","0.94",                 "p.497, Results",
   "ln WBC nadir: test-set RMSE",          "54.4%",                "p.497, Results",
-  "ln ANC nadir: intercept",              "8.072",                "p.494, Pharmacodynamics (ln ANCn eq.)",
-  "ln ANC nadir: CBDCA C24 coefficient",  "-4.226 per ug/mL",     "p.494, Pharmacodynamics",
-  "ln ANC nadir: VP-16 AUC d1 coeff.",    "-0.039 per ug*h/mL",   "p.494, Pharmacodynamics",
+  "ln ANC nadir: intercept",              "8.072",                "p.496, Pharmacodynamics (ln ANCn eq.)",
+  "ln ANC nadir: CBDCA C24 coefficient",  "-4.226 per ug/mL",     "p.496, Pharmacodynamics",
+  "ln ANC nadir: VP-16 AUC d1 coeff.",    "-0.039 per ug*h/mL",   "p.496, Pharmacodynamics",
   "ln ANC nadir: obs-vs-pred correlation","0.87",                 "p.497, Results",
   "ln ANC nadir: test-set RMSE",          "1048 cells/uL",        "p.497, Results",
-  "ln Plt nadir: ln(Pre Plt) coeff.",     "1.428",                "p.494, Pharmacodynamics (ln Pltn eq.)",
-  "ln Plt nadir: CBDCA C6 coefficient",   "-0.45 per ug/mL",      "p.494, Pharmacodynamics",
-  "ln Plt nadir: intercept",              "-1.137",               "p.494, Pharmacodynamics",
+  "ln Plt nadir: ln(Pre Plt) coeff.",     "1.428",                "p.496, Pharmacodynamics (ln Pltn eq.)",
+  "ln Plt nadir: CBDCA C6 coefficient",   "-0.45 per ug/mL",      "p.496, Pharmacodynamics",
+  "ln Plt nadir: intercept",              "-1.137",               "p.496, Pharmacodynamics",
   "ln Plt nadir: obs-vs-pred correlation","0.83",                 "p.497, Results",
   "ln Plt nadir: test-set RMSE",          "54.5%",                "p.497, Results",
   "Etoposide AUC day-1 means",            "15.7 (50 mg), 18.0 (75 mg) ug*h/mL", "Table III",
@@ -101,7 +101,7 @@ knitr::kable(st)
 The open-access record for this 1995 article (PMC XML and its trimmed
 companion) contains only the abstract and front matter, and the PDF is an image
 scan, so the equations and the predictive-performance statistics above were read
-directly from the rendered article pages (Pharmacodynamics, p.494; Results,
+directly from the rendered article pages (Pharmacodynamics, p.496; Results,
 p.497). No supplement, control stream or errata was located.
 
 # Equation reproduction (known input, known output)
@@ -219,7 +219,7 @@ knitr::kable(nadir_summary, digits = 0,
              caption = "Predicted nadir medians over the virtual cohort.")
 ```
 
-The study's per-dose-level median nadirs (p.493-494) span roughly 2100-3500/uL
+The study's per-dose-level median nadirs (p.493) span roughly 2100-3500/uL
 for leukocytes, 630-1690/uL for neutrophils, and 6.9-15.9 x10^4/uL for platelets.
 The cohort medians land inside those envelopes:
 
