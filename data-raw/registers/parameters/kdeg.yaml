@@ -425,5 +425,33 @@ former_names:
   now: kdeg_pcomplex
   models: 1
   step: greek-letters
+- name: c546
+  now: kdeg_BetaCateninP
+  models: 1
+  step: reaction-constants
+- name: c565
+  now: kdeg_IP3
+  models: 1
+  step: reaction-constants
+- name: c566
+  now: kdeg_DAG
+  models: 1
+  step: reaction-constants
+- name: c584
+  now: kdeg_PIP2
+  models: 1
+  step: reaction-constants
+- name: c587
+  now: kdeg_BetaCatenin
+  models: 1
+  step: reaction-constants
+- name: c591
+  now: kdeg_PIP3
+  models: 1
+  step: reaction-constants
+- name: c601u
+  now: kdeg_TP53U
+  models: 1
+  step: reaction-constants
 gloss: canonical degradation rate
 section: Paper-named mechanistic parameters

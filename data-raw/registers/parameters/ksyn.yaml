@@ -335,5 +335,17 @@ former_names:
   now: ksyn_il6_cell
   models: 1
   step: greek-letters
+- name: c547
+  now: ksyn_BetaCatenin
+  models: 1
+  step: reaction-constants
+- name: c560
+  now: ksyn_PIP2
+  models: 1
+  step: reaction-constants
+- name: c602
+  now: ksyn_TP53
+  models: 1
+  step: reaction-constants
 gloss: canonical biomarker synthesis rate
 section: Paper-named mechanistic parameters

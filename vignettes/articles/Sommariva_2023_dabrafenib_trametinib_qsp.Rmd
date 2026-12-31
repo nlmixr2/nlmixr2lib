@@ -70,9 +70,9 @@ fluxes combine `(1/(nM*s)) * nM * nM = nM/s`.
 | Model element / parameter | Value | Units | Source location |
 |---|---|---|---|
 | Base CR-CRN stoichiometry `S` and fluxes `v` (419 species: 411 dynamic + 8 constant; 851 reactions) | 851 rate constants, 81 nonzero inits | `1/s`, `1/(nM*s)`, `nM` | Section 1-2, Eq. 1; `CRC_CRN/data/CRC_CRN_nodrug_complete.mat`, `funcs/f_odefun_MIM.m` |
-| `kras_gof_scale` (scales 19 K-Ras deactivation rates: `c28`, `c60f`, `c61`, `c86f`, `c87`, `c88f`, `c89` and ERBP/ERB3P paralogs) | `1` (phys), `0.6`, `0.3`, `0` (complete GoF) | `fraction` | Section 3.1, Supplement Appendix S2 Table S1, `funcs/f_define_mutated_condition.m` |
+| `kras_gof_scale` (scales 19 K-Ras deactivation rates: `k_Ras_GTP_Ras_GDP`, `kon_Ras_GTP_RP_GAP`, `kcat_RP_GAP_Ras_GTP`, `kon_RP_G_GABP_GAP_Ras_GTP`, `kcat_RP_G_GABP_GAP_Ras_GTP`, `kon_RP_ShP_G_GABP_GAP_Ras_GTP`, `kcat_RP_ShP_G_GABP_GAP_Ras_GTP` and ERBP/ERB3P paralogs) | `1` (phys), `0.6`, `0.3`, `0` (complete GoF) | `fraction` | Section 3.1, Supplement Appendix S2 Table S1, `funcs/f_define_mutated_condition.m` |
 | `pten_lof_scale` (scales `PTEN(0) = 50 nM`; `PTEN + PIP3_PTEN` conservation law) | `1` (phys), `0` (complete LoF) | `fraction` | Section 2, Section 3.1, `funcs/f_define_mutated_condition.m` |
-| `kdf` (`DBF + Raf -> DBF_Raf`) | `0.000106` | `1/(nM*s)` | Supplement Appendix S1 (`0.106e-3 nM^-1 s^-1`, Hamis et al. 2021); `main_NLPC_DBF_effects.m` |
+| `kon_braf` (`DBF + Raf -> DBF_Raf`) | `0.000106` | `1/(nM*s)` | Supplement Appendix S1 (`0.106e-3 nM^-1 s^-1`, Hamis et al. 2021); `main_NLPC_DBF_effects.m` |
 | `koff_braf` (`DBF_Raf -> DBF + Raf`) | `5.93e-05` | `1/s` | Supplement Appendix S1 (`0.593e-4 s^-1`, Hamis et al. 2021); `main_NLPC_DBF_effects.m` |
 | `kdeg_dbf` (`DBF -> null`) | `0` (default; `5.79e-06` in Figs 7-8) | `1/s` | Supplement Appendix S1, Discussion (`5.79e-6 s^-1`, Anderson et al. 2019); `main_dyn_DBF_effects.m` |
 | `kf_tmt_mekpp` (`MEKPP + TMT -> TMT_MEKPP`) | `0.000106` | `1/(nM*s)` | Supplement Appendix S1 (`kf = 0.106e-3`); `funcs/f_add_drug_Raf_from_file.m` (`cd_3`) |
