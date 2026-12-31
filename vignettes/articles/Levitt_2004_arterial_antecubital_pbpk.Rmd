@@ -406,7 +406,7 @@ p3_bot <- ggplot(eth_rat_sim, aes(time, ratio)) +
   labs(
     x = "Time (min)",
     y = "Antecubital / Arterial ratio",
-    title = "Figure 3 (bottom) -- Ethanol antecubital/arterial ratio (fr_muscle = 0.05)",
+    title = "Figure 3 (bottom) -- Ethanol antecubital/arterial ratio (f_antecubital_muscle = 0.05)",
     caption = "Replicates Figure 3 (bottom) of Levitt (2004)."
   )
 
@@ -476,7 +476,7 @@ p4_bot <- ggplot(thio_rat_sim, aes(time, ratio)) +
   labs(
     x = "Time (min)",
     y = "Antecubital / Arterial ratio",
-    title = "Figure 4 (bottom) -- Thiopental antecubital/arterial ratio (fr_muscle = 0.05)",
+    title = "Figure 4 (bottom) -- Thiopental antecubital/arterial ratio (f_antecubital_muscle = 0.05)",
     caption = "Replicates Figure 4 (bottom) of Levitt (2004)."
   )
 
@@ -528,7 +528,7 @@ p5_bot <- ggplot(dtpa_rat_sim, aes(time, ratio)) +
   labs(
     x = "Time (min)",
     y = "Antecubital / Arterial ratio",
-    title = "Figure 5 (bottom) -- 99mTc-DTPA antecubital/arterial ratio (fr_muscle = 0.05)",
+    title = "Figure 5 (bottom) -- 99mTc-DTPA antecubital/arterial ratio (f_antecubital_muscle = 0.05)",
     caption = "Replicates Figure 5 (bottom) of Levitt (2004)."
   )
 
@@ -574,7 +574,7 @@ p6_bot <- ggplot(ket_rat_sim, aes(time, ratio)) +
   labs(
     x = "Time (min)",
     y = "Antecubital / Arterial ratio",
-    title = "Figure 6 (bottom) -- R-ketamine antecubital/arterial ratio (fr_muscle = 0.05)",
+    title = "Figure 6 (bottom) -- R-ketamine antecubital/arterial ratio (f_antecubital_muscle = 0.05)",
     caption = "Replicates Figure 6 (bottom) of Levitt (2004)."
   )
 
@@ -584,7 +584,7 @@ print(p6_bot)
 
 ## Figure 7 -- Sensitivity of the antecubital/arterial ratio to muscle flow fraction (`f_antecubital_muscle`)
 
-Levitt (2004) Figure 7 evaluates `fr_muscle = 0.05` (standard, black),
+Levitt (2004) Figure 7 evaluates `f_antecubital_muscle = 0.05` (standard, black),
 `0.15` (green), and `0.25` (blue) for ethanol, thiopental (Barratt 1984), and
 R-ketamine, with `fr_shunt = 1 - fr_muscle - fr_skin - fr_adipose - fr_other`
 automatically absorbing the change inside each model.
@@ -593,7 +593,7 @@ automatically absorbing the change inside each model.
 fr_vals <- c(0.05, 0.15, 0.25)
 
 sim_fig7 <- dplyr::bind_rows(lapply(fr_vals, function(frm) {
-  lbl <- sprintf("fr_muscle = %.2f", frm)
+  lbl <- sprintf("f_antecubital_muscle = %.2f", frm)
   dplyr::bind_rows(
     solve_det(readModelDb("Levitt_2004_ethanol_pbpk"), ev_eth, params = c(f_antecubital_muscle = frm)) |>
       dplyr::filter(time >= 5) |>
@@ -620,9 +620,9 @@ ggplot(sim_fig7, aes(time, ratio, colour = fr_label)) +
   geom_point(data = obs_fig7, aes(time, ratio), inherit.aes = FALSE, shape = 0, size = 1.8) +
   facet_wrap(~solute, ncol = 1, scales = "free") +
   scale_colour_manual(values = c(
-    "fr_muscle = 0.05" = "black",
-    "fr_muscle = 0.15" = "forestgreen",
-    "fr_muscle = 0.25" = "royalblue3"
+    "f_antecubital_muscle = 0.05" = "black",
+    "f_antecubital_muscle = 0.15" = "forestgreen",
+    "f_antecubital_muscle = 0.25" = "royalblue3"
   )) +
   labs(
     x = "Time (min)",

@@ -224,7 +224,7 @@ Carreno_2026_belantamab_mprotein_bvd <- function() {
     lkkill <- -3.06; label("Log M-protein kill rate constant KDEATH at IMMUNOGLOBULIN_G = exp(2.74) g/L (1/day)") # Table S4 BVd: TVKDEATH = -3.06 (2.33 %RSE); File S2 THETA64 = -3.06
     lk_resistance_on <- -5.12; label("Log resistance rate constant LAM (1/day)") # Table S4 BVd: TVLAM = -5.12 (1.68 %RSE); File S2 THETA65 = -5.12
     lslope <- 0.398; label("Log slope S of the kill term 1 - exp(-S * C) (mL/ug)") # Table S4 BVd: TVE50 = 0.398 (7.05 %RSE); File S2 THETA69 = 0.398 (LNS)
-    lec50_allee <- log(1.07); label("M-protein concentration halving the growth rate, A50 (g/L)") # Table S4 BVd: TVA50 = 1.07 g/L (2.38 %RSE); File S2 THETA68 = 1.07
+    lec50_growth_mprotein <- log(1.07); label("M-protein concentration halving the growth rate, A50 (g/L)") # Table S4 BVd: TVA50 = 1.07 g/L (2.38 %RSE); File S2 THETA68 = 1.07
     ltsmax <- fixed(log(150)); label("Logistic carrying capacity of serum M-protein (g/L)") # File S2 $DES: KGR * (1 - A(4)/150); not estimated
     cov_immunoglobulin_g_kkill <- -0.0884; label("Coefficient of log(IMMUNOGLOBULIN_G) - 2.74 on log KDEATH (unitless)") # Table S4 BVd: IGGBL on KDEATH = -0.0884 (43 %RSE); File S2 THETA71, KDEATH_IGGBL = THETA71 * (log(IGGBL) - 2.74)
 
@@ -252,7 +252,7 @@ Carreno_2026_belantamab_mprotein_bvd <- function() {
       0.191, 0.694, 1.16
     ) # Table S4 BVd: omega KGR 1.65, cov KGR-KDEATH 0.76, omega KDEATH 1.03, cov KGR-LAM 0.191, cov KDEATH-LAM 0.694, omega LAM 1.16
     etalslope ~ fixed(0.122) # Table S4 BVd: omega E50 = 0.122, held constant
-    etalec50_allee ~ fixed(0.122) # Table S4 BVd: omega A50 = 0.122, held constant
+    etalec50_growth_mprotein ~ fixed(0.122) # Table S4 BVd: omega A50 = 0.122, held constant
 
     # Residual error. Table S4 heads the proportional row 'variance', but
     # File S2 carries it as a THETA beside the additive SD THETA, in the
@@ -288,7 +288,7 @@ Carreno_2026_belantamab_mprotein_bvd <- function() {
     kkill <- exp(lkkill + cov_immunoglobulin_g_kkill * (log(IMMUNOGLOBULIN_G) - 2.74) + etalkkill)
     k_resistance_on <- exp(lk_resistance_on + etalk_resistance_on)
     slope <- exp(lslope + etalslope)
-    ec50_allee <- exp(lec50_allee + etalec50_allee)
+    ec50_growth_mprotein <- exp(lec50_growth_mprotein + etalec50_growth_mprotein)
     tsmax <- exp(ltsmax)
 
     # 3. ODEs. Dose in mg and volume in L give Cc in mg/L = ug/mL, the
@@ -302,7 +302,7 @@ Carreno_2026_belantamab_mprotein_bvd <- function() {
 
     Cc <- central / vc
 
-    allee <- mprotein / (mprotein + ec50_allee)
+    allee <- mprotein / (mprotein + ec50_growth_mprotein)
     kill <- kkill * (1 - exp(-slope * Cc)) * exp(-k_resistance_on * t)
     d/dt(mprotein) <- kgrow * (1 - mprotein / tsmax) * allee * mprotein - kill * mprotein
 

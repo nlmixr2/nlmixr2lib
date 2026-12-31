@@ -55,9 +55,9 @@ alone. Placebo is the absence of a drug dose.
 ```{r load}
 mod <- rxode2::rxode(readModelDb("SheikhGhadzi_2017_T2DM_IGI_OGTT"))
 mod_typ <- rxode2::zeroRe(mod)
-moas <- c("incr", "bins", "clg", "cl_glucose_insulin_dependent", "egp", "gabs", "gsen")
+moas <- c("incr", "bins", "clg", "clgi", "egp", "gabs", "gsen")
 moa_label <- c(
-  incr = "INCR", bins = "BINS", clg = "CLG", cl_glucose_insulin_dependent = "CLGI",
+  incr = "INCR", bins = "BINS", clg = "CLG", clgi = "CLGI",
   egp = "EGP", gabs = "GABS", gsen = "GSEN"
 )
 

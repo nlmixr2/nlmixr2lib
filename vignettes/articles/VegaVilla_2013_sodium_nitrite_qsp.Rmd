@@ -286,7 +286,7 @@ knitr::kable(data.frame(
            "ktp_no2 * nitrite_t (tissue->plasma)",
            "kpt_no2 * nitrite_p (plasma->tissue)",
            "kpr_no2 * nitrite_p (plasma->RBC)",
-           "cl0_no2 / vno2_p * nitrite_p (renal)"),
+           "cl0_no2 / v_plasma_no2 * nitrite_p (renal)"),
   flux_umol_per_min = round(c(ini$kin_no2,
                               ini$kno2_rdt * mb$nitrate_p,
                               ini$ktp_no2 * mb$nitrite_t,

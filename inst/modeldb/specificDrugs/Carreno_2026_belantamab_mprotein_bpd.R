@@ -221,7 +221,7 @@ Carreno_2026_belantamab_mprotein_bpd <- function() {
     lkkill <- -3.23; label("Log M-protein kill rate constant KDEATH (1/day)") # Table S4 BPd: TVKDEATH = -3.23 (3.24 %RSE)
     lk_resistance_on <- -5.25; label("Log resistance rate constant LAM (1/day)") # Table S4 BPd: TVLAM = -5.25 (2.18 %RSE)
     lslope <- 0.432; label("Log slope S of the kill term 1 - exp(-S * C) (mL/ug)") # Table S4 BPd: TVE50 = 0.432 (12.7 %RSE)
-    lec50_allee <- log(0.996); label("M-protein concentration halving the growth rate, A50 (g/L)") # Table S4 BPd: TVA50 = 0.996 g/L (7.02 %RSE)
+    lec50_growth_mprotein <- log(0.996); label("M-protein concentration halving the growth rate, A50 (g/L)") # Table S4 BPd: TVA50 = 0.996 g/L (7.02 %RSE)
     ltsmax <- fixed(log(150)); label("Logistic carrying capacity of serum M-protein (g/L)") # File S2 $DES: KGR * (1 - A(4)/150); not estimated
 
     # ------------------------------------------------------------------
@@ -248,7 +248,7 @@ Carreno_2026_belantamab_mprotein_bpd <- function() {
       0.0457, 0.745, 0.947
     ) # Table S4 BPd: omega KGR 1.45, cov KGR-KDEATH 0.533, omega KDEATH 0.816, cov KGR-LAM 0.0457, cov KDEATH-LAM 0.745, omega LAM 0.947
     etalslope ~ fixed(0.122) # Table S4 BPd: omega E50 = 0.122, held constant
-    etalec50_allee ~ fixed(0.122) # Table S4 BPd: omega A50 = 0.122, held constant
+    etalec50_growth_mprotein ~ fixed(0.122) # Table S4 BPd: omega A50 = 0.122, held constant
 
     # Residual error. Table S4 heads the proportional row 'variance', but
     # File S2 carries it as a THETA beside the additive SD THETA, in the
@@ -284,7 +284,7 @@ Carreno_2026_belantamab_mprotein_bpd <- function() {
     kkill <- exp(lkkill + etalkkill)
     k_resistance_on <- exp(lk_resistance_on + etalk_resistance_on)
     slope <- exp(lslope + etalslope)
-    ec50_allee <- exp(lec50_allee + etalec50_allee)
+    ec50_growth_mprotein <- exp(lec50_growth_mprotein + etalec50_growth_mprotein)
     tsmax <- exp(ltsmax)
 
     # 3. ODEs. Dose in mg and volume in L give Cc in mg/L = ug/mL, the
@@ -298,7 +298,7 @@ Carreno_2026_belantamab_mprotein_bpd <- function() {
 
     Cc <- central / vc
 
-    allee <- mprotein / (mprotein + ec50_allee)
+    allee <- mprotein / (mprotein + ec50_growth_mprotein)
     kill <- kkill * (1 - exp(-slope * Cc)) * exp(-k_resistance_on * t)
     d/dt(mprotein) <- kgrow * (1 - mprotein / tsmax) * allee * mprotein - kill * mprotein
 

@@ -189,7 +189,7 @@ independent numbers in the paper confirm the mapping.
 k13 <- 1.81
 k30 <- 3.69
 ppc_tv <- k13 / k30
-c(`ppc = k13/k30` = ppc_tv,
+c(`ratio_elf_plasma = k13/k30` = ppc_tv,
   `paper median penetration ratio (Table 2)` = 0.49,
   `equilibration half-life (min) = log(2)/k30` = log(2) / k30 * 60,
   `paper equilibrium half-life (min, Results text)` = 12)
@@ -317,7 +317,7 @@ sim %>%
   geom_line(colour = "firebrick", linewidth = 0.8) +
   geom_hline(yintercept = ppc_tv, linetype = "dashed") +
   annotate("text", x = 0.3, y = ppc_tv * 1.12, hjust = 0,
-           label = "AUC-based penetration ratio (ppc = 0.49)", size = 3) +
+           label = "AUC-based penetration ratio (ratio_elf_plasma = 0.49)", size = 3) +
   labs(
     x = "Time since last dose (h)", y = "Median ELF:serum concentration ratio",
     title = "Time-matched concentration ratio rises across the dosing interval",

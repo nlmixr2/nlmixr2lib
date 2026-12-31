@@ -1956,12 +1956,8 @@ former_names:
   models: 2
   step: short-stems
 - name: lk2
-  now: lkoff_rocuronium
-  models: 1
-  step: short-stems
-- name: lk2
-  now: lkoff_sugammadex
-  models: 1
+  now: lkoff_rocuronium_sugammadex
+  models: 2
   step: short-stems
 - name: lkr_il6
   now: lkoff_il6

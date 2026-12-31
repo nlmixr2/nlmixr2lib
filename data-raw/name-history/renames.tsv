@@ -19731,9 +19731,9 @@ short-stems		CarcelesRodriguez_2026_cefquinome_sheep	parameter	lgam1	lshape_weib
 short-stems		CarcelesRodriguez_2026_cefquinome_sheep	parameter	lra	lrate_weibull	Weibull absorption rate-scaling parameter
 short-stems		Cardilin_2022_radiation_radiosensitizer_mouse	parameter	lp	lkgrow	proliferation rate constant of cycling tumor cells
 short-stems		Carral_2023_amoxicillin	parameter	logitffo	logitf_first_order	dose fraction absorbed through the first-order site
-short-stems		Carreno_2026_belantamab_mprotein_bpd	parameter	la50	lec50_allee	M-protein concentration giving half-maximal Allee growth factor
+short-stems		Carreno_2026_belantamab_mprotein_bpd	parameter	la50	lec50_growth_mprotein	M-protein concentration giving half-maximal Allee growth factor
 short-stems		Carreno_2026_belantamab_mprotein_bpd	parameter	lkd	lkkill	drug kill rate constant on M-protein
-short-stems		Carreno_2026_belantamab_mprotein_bvd	parameter	la50	lec50_allee	M-protein concentration giving half-maximal Allee growth factor
+short-stems		Carreno_2026_belantamab_mprotein_bvd	parameter	la50	lec50_growth_mprotein	M-protein concentration giving half-maximal Allee growth factor
 short-stems		Carreno_2026_belantamab_mprotein_bvd	parameter	lkd	lkkill	drug kill rate constant on M-protein
 short-stems		CarrilloBustamante_2017_ribavirin_qsp	parameter	lp	lprod_virus	virus production rate per infected cell
 short-stems		Carrot_2025_ovarianCancer_ca125_tgi	parameter	lk2	lcoef_tumor_growth_ca125_prod	coefficient on tumour-size rate in CA-125 production exponent
@@ -20132,9 +20132,9 @@ short-stems		Frohlich_2018_mRNA_translation	parameter	lk2_m0_scale	lktranslation
 short-stems		Fu_2022_atenolol_qsp	parameter	lfb	lgain_feedback_map	linear MAP negative-feedback gain
 short-stems		Fu_2023_cardiovascular_qsp	parameter	lfb	lgain_feedback_map	linear MAP negative-feedback gain
 short-stems		Fung_2008_butanediol_rat	parameter	logitfr_butanediol	logitf_absorbed_as_butanediol	fraction of absorbed BD dose reaching circulation unchanged
-short-stems		Gall_2023_doxorubicin_mouse	parameter	vss	rbase_villus	steady-state (baseline) villus cell number
-short-stems		Gall_2023_fluorouracil_human	parameter	vss	rbase_villus	steady-state (baseline) villus cell number
-short-stems		Gall_2023_fluorouracil_mouse	parameter	vss	rbase_villus	steady-state (baseline) villus cell number
+short-stems		Gall_2023_doxorubicin_mouse	parameter	vss	n_villus_ss	steady-state (baseline) villus cell number
+short-stems		Gall_2023_fluorouracil_human	parameter	vss	n_villus_ss	steady-state (baseline) villus cell number
+short-stems		Gall_2023_fluorouracil_mouse	parameter	vss	n_villus_ss	steady-state (baseline) villus cell number
 short-stems		Gallo_2021_remdesivir_pbpk	parameter	lclin_adipose	lps_adipose_ew_iw	adipose extracellular-intracellular bidirectional transport clearance
 short-stems		Gallo_2021_remdesivir_pbpk	parameter	lclin_adipose_gs441524	lps_adipose_ew_iw_gs441524	adipose extracellular-intracellular bidirectional transport clearance
 short-stems		Gallo_2021_remdesivir_pbpk	parameter	lclin_bone	lps_bone_ew_iw	bone extracellular-intracellular bidirectional transport clearance
@@ -20219,8 +20219,8 @@ short-stems		Goyal_2020_bnab	parameter	lk2	lkdecay_bnab_terminal	bNAb terminal-p
 short-stems		Goyal_2022_eCD4Ig_shiv	parameter	p	prod_virus	virion production rate per infected cell
 short-stems		Green_2016_vitaminA_betacarotene	parameter	lp_bc_unconverted	lratio_gut_loss_uptake_bc_unconverted	gut loss rate relative to enterocyte uptake, unconverted beta-carotene
 short-stems		Groenendaal_2007_morphine_rat_eeg	parameter	lk1e	lkin_effect	transfer-compartment rate constant feeding effect compartment
-short-stems		Grzeskowiak_2023_sugammadex_rocuronium	parameter	lk2	lkoff_sugammadex	rocuronium-sugammadex complex dissociation rate constant
-short-stems		Grzeskowiak_2023_sugammadex_rocuronium	parameter	lks	lkel_effect_sugammadex	sugammadex-driven effect-site rocuronium elimination rate constant
+short-stems		Grzeskowiak_2023_sugammadex_rocuronium	parameter	lk2	lkoff_rocuronium_sugammadex	rocuronium-sugammadex complex dissociation rate constant
+short-stems		Grzeskowiak_2023_sugammadex_rocuronium	parameter	lks	lslope_kel_effect_sugammadex	sugammadex-driven effect-site rocuronium elimination rate constant
 short-stems		Guo_2021_hiv_activation_latent	parameter	p	kgrow_latent	maximum homeostatic proliferation rate of latent cells
 short-stems		Guo_2025_glp1ReceptorAgonists_mbma	parameter	lkel	lkonset	effect onset rate constant
 short-stems		Guo_2025_imipenem_mucus	parameter	relf	ratio_elf_plasma	ELF-to-plasma concentration ratio
@@ -20296,11 +20296,11 @@ short-stems		Hopkins_2024_amisulpride	parameter	lra_mups30	lrate_weibull_mups30	
 short-stems		Hopkins_2024_amisulpride	parameter	lra_solution	lrate_weibull_solution	Weibull rate scaling of time-dependent ka, solution
 short-stems		Horita_2018_rifampicin	parameter	logitfr_zo	logitf_zero_order	fraction of dose absorbed by zero-order process
 short-stems		Hsin_2020_digoxin	parameter	lffo	lf_first_order	fraction of bioavailable dose absorbed first-order
-short-stems		Hsin_2023_selatogrel	parameter	kf_prasint	k_prasugrel_prasint	prasugrel to precursor formation rate at zero dose
-short-stems		Hsin_2023_selatogrel	parameter	lkf_h4	lk_oxoclop_h4	formation rate of clopidogrel active metabolite from 2-oxo
-short-stems		Hsin_2023_selatogrel	parameter	lkf_oxoclop_ld	lk_clopidogrel_oxoclop_ld	2-oxo-clopidogrel formation rate after loading dose
-short-stems		Hsin_2023_selatogrel	parameter	lkf_oxoclop_md	lk_clopidogrel_oxoclop_md	2-oxo-clopidogrel formation rate after maintenance dose
-short-stems		Hsin_2023_selatogrel	parameter	lkf_prasam_direct	lk_prasugrel_prasam_direct	direct formation rate of prasugrel active metabolite from depot
+short-stems		Hsin_2023_selatogrel	parameter	kf_prasint	kform_prasint	prasugrel to precursor formation rate at zero dose
+short-stems		Hsin_2023_selatogrel	parameter	lkf_h4	lkform_h4	formation rate of clopidogrel active metabolite from 2-oxo
+short-stems		Hsin_2023_selatogrel	parameter	lkf_oxoclop_ld	lkform_oxoclop_ld	2-oxo-clopidogrel formation rate after loading dose
+short-stems		Hsin_2023_selatogrel	parameter	lkf_oxoclop_md	lkform_oxoclop_md	2-oxo-clopidogrel formation rate after maintenance dose
+short-stems		Hsin_2023_selatogrel	parameter	lkf_prasam_direct	lkform_prasam_direct	direct formation rate of prasugrel active metabolite from depot
 short-stems		Hu_2025_vatiquinone	parameter	logitffo	logitf_first_order	fraction of absorbed dose entering first-order arm
 short-stems		Hu_2026_trametinib_qsp	parameter	egf	conc_egf	EGF ligand concentration
 short-stems		Hu_2026_trametinib_qsp	parameter	k1	emax_nf1_activation	maximal ERK-driven NF1 activation coefficient (Hill numerator)
@@ -20452,7 +20452,7 @@ short-stems		Kim_2024_niclosamide_hamster_linear	parameter	lra	lrate_weibull	Wei
 short-stems		Kim_2026_lenacapavir	parameter	p_infect_success	prob_infection_success	probability a virion-cell encounter infects
 short-stems		Kir_2025_metoprolol_rat_pbpk	parameter	fr_control	f_clint_control	fraction of IV intrinsic clearance, oral control
 short-stems		Kir_2025_metoprolol_rat_pbpk	parameter	fr_malnourished	f_clint_malnourished	fraction of IV intrinsic clearance, oral malnourished
-short-stems		Kleijn_2011_sugammadex_rocuronium	parameter	lk2	lkoff_rocuronium	sugammadex-rocuronium complex dissociation rate constant
+short-stems		Kleijn_2011_sugammadex_rocuronium	parameter	lk2	lkoff_rocuronium_sugammadex	sugammadex-rocuronium complex dissociation rate constant
 short-stems		Kleijn_2011_sugammadex_rocuronium	parameter	lks	lslope_kel_effect_sugammadex	slope of rocuronium effect-site elimination per unbound sugammadex
 short-stems		Kleist_2022_ribavirin_mouse	parameter	lp	lprod_virus	infectious virions produced per infected cell per hour
 short-stems		Klunder_2019_upadacitinib	parameter	logitffo	logitf_first_order	fraction of ER dose taking the first-order route
@@ -20595,7 +20595,7 @@ short-stems		Lowe_2009_omalizumab	parameter	lp_ige	lkprod_ige	apparent IgE produ
 short-stems		Lu_2017_polatuzumab_neuropathy	parameter	lk1e_haz	lke0_haz	effect-compartment equilibration rate constant of the hazard driver
 short-stems		Luo_2021_daratumumab	parameter	lkdes	lkdecay_vmax	rate constant of the time-dependent decline in Vmax
 short-stems		Ma_2020_atezolizumab_cibisatamab_qsp	parameter	kin	kint_mhc	MHC internalisation rate constant
-short-stems		Ma_2020_atezolizumab_cibisatamab_qsp	parameter	kout	k_externalization_mhc	MHC externalisation rate constant
+short-stems		Ma_2020_atezolizumab_cibisatamab_qsp	parameter	kout	kexternalization_mhc	MHC externalisation rate constant
 short-stems		Machacek_2024_huntington_nfl	parameter	lk0	lrbase_brain_vol	intercept (age 0) of whole-brain volume polynomial
 short-stems		Machacek_2024_huntington_nfl	parameter	lk1	lslope_brain_vol	linear age coefficient of brain volume
 short-stems		Machacek_2024_huntington_nfl	parameter	lk2_hv	lcoef_quadratic_brain_vol_hv	quadratic age coefficient of brain volume, healthy controls
@@ -20866,7 +20866,7 @@ short-stems		Ronaghinia_2021_tylosin_mink_pkpd	parameter	linoc	linoculum	startin
 short-stems		Rong_2010_telaprevir	parameter	lp	lprod_virus	drug-sensitive virion production rate per infected cell
 short-stems		Rong_2010_telaprevir_peginterferon	parameter	lp	lprod_virus	drug-sensitive virion production rate per infected cell
 short-stems		RuizMartinez_2022_nivolumab_qsp	parameter	kin	kint_mhc	MHC internalisation rate constant
-short-stems		RuizMartinez_2022_nivolumab_qsp	parameter	kout	krecycle_mhc	MHC externalisation (endosome to surface) rate constant
+short-stems		RuizMartinez_2022_nivolumab_qsp	parameter	kout	kexternalization_mhc	MHC externalisation (endosome to surface) rate constant
 short-stems		Samtani_2012_doripenem_cvvh	parameter	sc_crrt	sieving_crrt	doripenem sieving coefficient, CVVH
 short-stems		Samtani_2012_doripenem_cvvhdf	parameter	sc_crrt	sieving_crrt	doripenem saturation coefficient, CVVHDF
 short-stems		Sang_2021_doxorubicin_human_qsp	parameter	lfb_lvesv	lgain_feedback_lvesv	linear feedback gain of LVESV on LVEDV loss
@@ -21458,3 +21458,4 @@ short-stems		Catozzi_2023_oxaliplatin_exvivo_pbpk	parameter	lkb_plasma_rat	lkon_
 short-stems		Catozzi_2023_oxaliplatin_exvivo_pbpk	parameter	lkb_rbc_human	lkon_rbc_human	protein-binding rate constant, the partner of koff
 short-stems		Catozzi_2023_oxaliplatin_exvivo_pbpk	model variable	kb_plasma	kon_plasma	model variable, the partner of koff_plasma
 short-stems		Catozzi_2023_oxaliplatin_exvivo_pbpk	model variable	kb_rbc	kon_rbc	model variable, the partner of koff_rbc
+short-stems		Gall_2023_doxorubicin_human	parameter	citss	rbase_citrulline	steady-state (baseline) plasma citrulline

@@ -119,7 +119,7 @@ tibble::tribble(
   "IIV on rbase_apoc3",           "SD 0.176 (17.7% CV)",  "Table 2",
   "IIV on ic50_ploz",             "SD 0.984 (128% CV)",   "Table 2",
   "IIV on rbase_tg",              "SD 0.337 (34.6% CV)",  "Table 2",
-  "IIV on ki50_apoc3",            "SD 0.765 (89.2% CV)",  "Table 2",
+  "IIV on ic50_apoc3",            "SD 0.765 (89.2% CV)",  "Table 2",
   "Correlation of the two baselines", "0.150",     "Table 2, Correlation BASE_APOC3, BASE_TG",
   "propSd_apoc3",                 "0.362",         "Table 2, APOC3 proportional error 36.2%",
   "propSd_tg",                    "0.527",         "Table 2, TG proportional error 52.7%"

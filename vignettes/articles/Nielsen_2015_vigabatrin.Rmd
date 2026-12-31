@@ -523,7 +523,7 @@ vm <- typ |>
 knitr::kable(
   vm |> dplyr::transmute(Arm = arm, lambda = round(lambda, 4),
                          overdispersion = round(overdispersion, 4),
-                         `1 + ovdp*lambda` = round(theoretical, 4),
+                         `1 + overdispersion*lambda` = round(theoretical, 4),
                          `sampled var/mean` = round(empirical, 4)),
   caption = paste0("Variance-to-mean identity at fixed lambda, ",
                    format(n_draw, big.mark = ","), " draws per arm.")

@@ -107,7 +107,7 @@ typ |>
     "eGFR (mL/min/1.73 m^2)" = CRCL,
     "OCT2 808GT" = SNP_SLC22A2_808GT,
     "CL/F (L/h)" = cl,
-    "k1e (1/h)" = kin_effect
+    "kin_effect (1/h)" = kin_effect
   ) |>
   knitr::kable(caption = "Typical CL/F and effect-compartment input rate constant.")
 

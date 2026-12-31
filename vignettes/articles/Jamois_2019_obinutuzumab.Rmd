@@ -237,7 +237,7 @@ knitr::kable(data.frame(
   `Concentration (ug/mL)` = c(0.00405, 7.55, 100, 500),
   `Residual SD (log scale)` = round(w_at(c(0.00405, 7.55, 100, 500)), 3),
   check.names = FALSE
-), caption = "Typical residual SD at the LLOQ (4.05 ng/mL), at sd50 and in the therapeutic range.")
+), caption = "Typical residual SD at the LLOQ (4.05 ng/mL), at conc_sd_resid_50 and in the therapeutic range.")
 stopifnot(abs(w_at(7.55) - (1.59 + 0.121) / 2) < 1e-9)
 ```
 

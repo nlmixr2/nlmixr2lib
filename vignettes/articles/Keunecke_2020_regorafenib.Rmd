@@ -217,7 +217,7 @@ sim_noehc <- solve_typ(mod_p1, ev_typ_p1, params = c(lk_central_gallbladder = lo
 
 ehc_cmp <- bind_rows(
   sim_ehc  |> mutate(model = "EHC model (as published)"),
-  sim_noehc |> mutate(model = "EHC switched off (kbm ~ 0)")
+  sim_noehc |> mutate(model = "EHC switched off (k_central_gallbladder ~ 0)")
 ) |>
   filter(time >= 20 * 24) |>
   mutate(clock = time - 20 * 24)

@@ -706,8 +706,14 @@ print(p7d)
 # Compare packaged model (deposited MATLAB treatment code) vs printed S1 Text kr form
 mod_fn <- readModelDb("Przedborski_2022_venetoclax_tedizolid_qsp")
 mod_kr_src <- paste(deparse(mod_fn, width.cutoff = 500L), collapse = "\n")
-mod_kr_src <- gsub("kf_bcl2_bim * bcl2_bim", "kr_bcl2_bim * bcl2_bim", mod_kr_src, fixed = TRUE)
-mod_kr_src <- gsub("kf_bak_bim + kappa_bak", "kr_bak_bim + kappa_bak", mod_kr_src, fixed = TRUE)
+mod_code_src <- mod_kr_src
+mod_kr_src <- gsub("kon_bcl2_bim * bcl2_bim", "koff_bcl2_bim * bcl2_bim", mod_kr_src, fixed = TRUE)
+mod_kr_src <- gsub("kon_bak_bim + kcat_bak_bim", "koff_bak_bim + kcat_bak_bim", mod_kr_src, fixed = TRUE)
+# Both substitutions must land, or the comparison below is the model against itself.
+stopifnot(
+  grepl("kon_bcl2_bim * bcl2_bim", mod_code_src, fixed = TRUE),
+  grepl("kon_bak_bim + kcat_bak_bim", mod_code_src, fixed = TRUE)
+)
 mod_kr <- rxode2::rxode(eval(parse(text = mod_kr_src)))
 ev_cmp <- rxode2::et(amt = 400, cmt = "ven_ext") |>
   rxode2::et(amt = 5000, cmt = "ted_ext") |>

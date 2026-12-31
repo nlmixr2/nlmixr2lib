@@ -532,7 +532,7 @@ tibble::tibble(
   `Q1` = c(quantile(cohort$ppc_x1000, 0.25), 10708, 13060),
   `Q3` = c(quantile(cohort$ppc_x1000, 0.75), 15159, 17937)
 ) |>
-  knitr::kable(digits = 0, caption = "Individual R WB:IC (ppc x 1000) in a virtual cohort and as reported in Section 3.6.")
+  knitr::kable(digits = 0, caption = "Individual R WB:IC (ratio_pbmc_blood x 1000) in a virtual cohort and as reported in Section 3.6.")
 ```
 
 The simulated median sits close to the typical value of 14100, as it must.

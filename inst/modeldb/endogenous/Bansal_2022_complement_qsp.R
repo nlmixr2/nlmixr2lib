@@ -1695,7 +1695,7 @@ Bansal_2022_complement_qsp <- function() {
 
   population <- list(
     species = "human",
-    disease_state = "healthy baseline (modifiable to PNH via CD59_per_cell, aHUS via ks_FH_fluid, SLE via CR1_per_cell)",
+    disease_state = "healthy baseline (modifiable to PNH via CD59_per_cell, aHUS via ksyn_FH_fluid, SLE via CR1_per_cell)",
     notes = paste(
       "Deterministic in vivo human complement QSP model calibrated to",
       "healthy serum complement levels and half-lives (Table 1) and",

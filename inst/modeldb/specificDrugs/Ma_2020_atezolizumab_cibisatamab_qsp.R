@@ -67,7 +67,7 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
     "k_m1p1_tcr_nonsignal",
     "sf_pd1_pdl2",
     "n_generations_tcr",
-    "k_externalization_mhc"
+    "kexternalization_mhc"
   )
 
   compartmentData <- list(
@@ -572,7 +572,7 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
     damps <- fixed(8069670266.6); label("Cytokine released per dying cancer cell (unitless)")  # SBML DAMPs = 1.34e-14 mole/cell
     n_sites_apc <- fixed(10); label("Maxium number of T Cells an APC can interact with Maximum Number of T Cells an APC can Interact with (unitless)")  # SBML n_sites_APC = 10 dimensionless
     kint_mhc <- fixed(14.4); label("Rate of MHC internalization (1/day)")  # SBML kin = 14.4 1/day
-    k_externalization_mhc <- fixed(28.8); label("Rate of MHC externalization (1/day)")  # SBML kout = 28.8 1/day
+    kexternalization_mhc <- fixed(28.8); label("Rate of MHC externalization (1/day)")  # SBML kout = 28.8 1/day
     k_p0_up <- fixed(14.4); label("Rate of antigen uptake by APCs Rate of Antigen Uptake (1/(count*day))")  # SBML k_P0_up = 14.4 1/day/cell
     k_xp0_deg <- fixed(2); label("Rate of extracellular antigen degradation Rate of Antigen Degradation in the Extracellular Space (1/day)")  # SBML k_xP0_deg = 2 1/day
     k_antigen0_deg <- fixed(17.28); label("Rate of endosomal antigen degradation Rate of Antigen Degradation in Endosomes (1/day)")  # SBML k_P0_deg = 17.28 1/day
@@ -836,7 +836,7 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
     v44 <- k_mapc_death*x_V_LN_mAPC   # R44: V_LN.mAPC -> null
     v45 <- kdeg_cytokine*(c0-x_V_T_c)*vol_V_T   # R45: null -> V_T.c
     v46 <- R_Tcell*damps   # R46: null -> V_T.c
-    v47 <- (k_externalization_mhc*x_A_e_M1*m_A_e)-(kint_mhc*x_A_s_M1*m_A_s)   # R47: A_e.M1 -> A_s.M1
+    v47 <- (kexternalization_mhc*x_A_e_M1*m_A_e)-(kint_mhc*x_A_s_M1*m_A_s)   # R47: A_e.M1 -> A_s.M1
     v48 <- n_t0_clones*p0_c1*(a_k_C1_death+a_k_C1_therapy+(((k_c_t1*x_V_T_T1)/(C_total+T_total+1))*(1-H_PD1_C1)))*x_V_T_C1*vol_V_T   # R48: null -> V_LN.P0
     v49 <- k_xp0_deg*x_V_LN_P0*m_V_LN   # R49: V_LN.P0 -> null
     v50 <- k_p0_up*x_V_LN_mAPC*x_V_LN_P0*m_V_LN   # R50: V_LN.P0 -> null
@@ -846,7 +846,7 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
     v54 <- k_p0_on*x_V_e_p0*x_A_e_M1*m_A_e   # R54: V_e.p0 + A_e.M1 -> A_e.M1p0
     v55 <- k_p0_d1*k_p0_on*x_A_e_M1p0*m_A_e   # R55: A_e.M1p0 -> V_e.p0 + A_e.M1
     v56 <- k_p0_d1*k_p0_on*x_A_s_M1p0*m_A_s   # R56: A_s.M1p0 -> A_s.M1
-    v57 <- k_externalization_mhc*x_A_e_M1p0*m_A_e   # R57: A_e.M1p0 -> A_s.M1p0
+    v57 <- kexternalization_mhc*x_A_e_M1p0*m_A_e   # R57: A_e.M1p0 -> A_s.M1p0
     v58 <- n_t1_clones*p1_c1*(a_k_C1_death+a_k_C1_therapy+(((k_c_t1*x_V_T_T1)/(C_total+T_total+1))*(1-H_PD1_C1)))*x_V_T_C1*vol_V_T   # R58: null -> V_LN.P1
     v59 <- k_xp1_deg*x_V_LN_P1*m_V_LN   # R59: V_LN.P1 -> null
     v60 <- k_p1_up*x_V_LN_mAPC*x_V_LN_P1*m_V_LN   # R60: V_LN.P1 -> null
@@ -856,7 +856,7 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
     v64 <- k_p1_on*x_V_e_p1*x_A_e_M1*m_A_e   # R64: V_e.p1 + A_e.M1 -> A_e.M1p1
     v65 <- k_p1_d1*k_p1_on*x_A_e_M1p1*m_A_e   # R65: A_e.M1p1 -> V_e.p1 + A_e.M1
     v66 <- k_p1_d1*k_p1_on*x_A_s_M1p1*m_A_s   # R66: A_s.M1p1 -> A_s.M1
-    v67 <- k_externalization_mhc*x_A_e_M1p1*m_A_e   # R67: A_e.M1p1 -> A_s.M1p1
+    v67 <- kexternalization_mhc*x_A_e_M1p1*m_A_e   # R67: A_e.M1p1 -> A_s.M1p1
     v68 <- q_P_atezolizumab*((x_V_C_atezolizumab/f_volume_available_c_atezolizumab)-(x_V_P_atezolizumab/f_volume_available_p_atezolizumab))   # R68: V_C.atezolizumab -> V_P.atezolizumab
     v69 <- q_T_atezolizumab*((x_V_C_atezolizumab/f_volume_available_c_atezolizumab)-(x_V_T_atezolizumab/f_volume_available_t_atezolizumab))*m_V_C   # R69: V_C.atezolizumab -> V_T.atezolizumab
     v70 <- q_lymph_node_atezolizumab*((x_V_C_atezolizumab/f_volume_available_c_atezolizumab)-(x_V_LN_atezolizumab/f_volume_available_ln_atezolizumab))   # R70: V_C.atezolizumab -> V_LN.atezolizumab

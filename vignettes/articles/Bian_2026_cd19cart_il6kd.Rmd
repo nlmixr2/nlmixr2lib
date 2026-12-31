@@ -101,8 +101,8 @@ th <- exp(ui$theta[c("lcmax", "ltpeak_expansion", "lfoldx", "lalpha", "lbeta", "
 names(th) <- sub("^l", "", names(th))
 rho <- log(th[["foldx"]]) / th[["tpeak_expansion"]]
 R0 <- th[["cmax"]] / th[["foldx"]]
-A <- th[["cmax"]] * (1 - th[["fb"]])
-B <- th[["cmax"]] * th[["fb"]]
+A <- th[["cmax"]] * (1 - th[["f_peak_persistent"]])
+B <- th[["cmax"]] * th[["f_peak_persistent"]]
 
 auc_closed <- function(tend) {
   te <- min(tend, th[["tpeak_expansion"]])

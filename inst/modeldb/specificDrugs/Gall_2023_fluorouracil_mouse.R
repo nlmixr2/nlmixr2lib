@@ -205,7 +205,7 @@ Gall_2023_fluorouracil_mouse <- function() {
     label("Steady-state proliferative-progenitor number p_ss (cells)") # Table 1: 18.3, direct data estimate (Ki67+ minus s_ss)
     n_nonproliferative_ss <- fixed(5.3)
     label("Steady-state non-proliferative crypt-cell number d_ss (cells)") # Table 1: 5.3, direct data estimate (crypt minus p_ss minus s_ss)
-    rbase_villus <- 106
+    n_villus_ss <- 106
     label("Steady-state villus-cell number v_ss (cells)") # Table 1: 106 +/- 15.1
 
     # ==================================================================
@@ -282,8 +282,8 @@ Gall_2023_fluorouracil_mouse <- function() {
     delta_sp <- kgrow_stem
     delta_pd <- kgrow_proliferative * (1 + gain_feedback_villus / 2) + delta_sp * n_stem_ss / n_proliferative_ss
     delta_dv <- delta_pd * n_proliferative_ss / n_nonproliferative_ss
-    tau_v <- delta_dv * n_nonproliferative_ss / rbase_villus
-    clcitru <- kcitru * rbase_villus^2 / rbase_citrulline
+    tau_v <- delta_dv * n_nonproliferative_ss / n_villus_ss
+    clcitru <- kcitru * n_villus_ss^2 / rbase_citrulline
 
     # --- 5-FU plasma PK and intracellular metabolism (Eqs S1-S7). The
     # non-metabolic plasma elimination is the combined rate minus KFUMP. ---
@@ -307,7 +307,7 @@ Gall_2023_fluorouracil_mouse <- function() {
     kill <- kkill_fdutp * emax_fdutp + kkill * emax_fluorouridine_triphosphate
 
     # --- Epithelial cell dynamics (Eqs S10-S18). ------------------------
-    feedback <- gain_feedback_villus * rbase_villus / (rbase_villus + villus)
+    feedback <- gain_feedback_villus * n_villus_ss / (n_villus_ss + villus)
     migration <- ((stem + prolif) / (n_stem_ss + n_proliferative_ss))^pow_crypt_villus_crowding
     d/dt(stem) <- kgrow_stem * stem * (1 - arrest - kill) - delta_sp * stem * stem / n_stem_ss
     d/dt(prolif) <- delta_sp * stem * stem / n_stem_ss +
@@ -326,13 +326,13 @@ Gall_2023_fluorouracil_mouse <- function() {
     stem(0) <- n_stem_ss
     prolif(0) <- n_proliferative_ss
     nonprolif(0) <- n_nonproliferative_ss
-    villus(0) <- rbase_villus
+    villus(0) <- n_villus_ss
     citr(0) <- rbase_citrulline
 
     # --- Clinical-readout observables. ----------------------------------
     Cc <- central
     villus_total <- villus + varr + vapo
-    cellloss <- max(0, 1 - villus_total / rbase_villus)
+    cellloss <- max(0, 1 - villus_total / n_villus_ss)
     # Probability of diarrhea (Eqs S22-S23), a logistic function of villus loss.
     prob_diarrhea <- 1 - expit(logite0_diarrhea + slope_diarrhea_logistic * cellloss / (cellloss + loss50))
     # p53-pathway gene z-scores (Eq S24): instantaneous linear functions of

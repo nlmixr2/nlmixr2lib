@@ -258,10 +258,6 @@ former_names:
   now: lkel_hormonotherapy
   models: 1
   step: short-stems
-- name: lks
-  now: lkel_effect_sugammadex
-  models: 1
-  step: short-stems
 - name: lktr
   now: lkel_vitreous
   models: 2

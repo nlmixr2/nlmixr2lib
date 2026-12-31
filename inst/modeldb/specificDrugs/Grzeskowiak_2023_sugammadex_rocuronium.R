@@ -147,7 +147,7 @@ Grzeskowiak_2023_sugammadex_rocuronium <- function() {
 
     # Complexation (S2: KD = 0.0559; KON = KOFF/KD)
     kd <- fixed(0.0559); label("Equilibrium dissociation constant of the rocuronium-sugammadex complex (uM)") # Methods 2.3 'Kd included as a fixed parameter (0.0559 mM)'; S2 $PK KD = 0.0559 on the uM scale of $DES
-    lkoff_sugammadex <- log(0.022); label("Complex dissociation rate constant kOFF (1/min)") # Table S1A kOFF posterior thetaP 0.022 (log -3.83), RSE 6.6%
+    lkoff_rocuronium_sugammadex <- log(0.022); label("Complex dissociation rate constant kOFF (1/min)") # Table S1A kOFF posterior thetaP 0.022 (log -3.83), RSE 6.6%
 
     # Rocuronium PD (S2: EC50R, GAM, KEO; E0 = Emax = 100 in $ERROR)
     lke0 <- log(0.185); label("Rocuronium effect-compartment equilibration rate kEO at 70 kg (1/min)") # Table S1A kEO posterior thetaP 0.185 (log -1.69), RSE 6.2%
@@ -157,7 +157,7 @@ Grzeskowiak_2023_sugammadex_rocuronium <- function() {
     emax <- fixed(100); label("Maximal reduction in TOF ratio Emax (%)") # Methods 2.3 'maximal reduction in TOF ratio (Emax: fixed to 100)'
 
     # Sugammadex-mediated elimination of rocuronium from the biophase (S2: KS)
-    lkel_effect_sugammadex <- log(0.080); label("Second-order rate constant kS of sugammadex-driven biophase rocuronium elimination at 70 kg (1/(uM*min))") # Table S1A kS posterior thetaP 0.080 (log -2.53), RSE 6.7%
+    lslope_kel_effect_sugammadex <- log(0.080); label("Second-order rate constant kS of sugammadex-driven biophase rocuronium elimination at 70 kg (1/(uM*min))") # Table S1A kS posterior thetaP 0.080 (log -2.53), RSE 6.7%
 
     # IIV: Table S1 part B posterior Omega in % is 100*sqrt(omega^2) (the
     # prior Omega0 = 30% corresponds to $OMEGAP diagonal 0.09), so the
@@ -171,11 +171,11 @@ Grzeskowiak_2023_sugammadex_rocuronium <- function() {
     etalvc_roc ~ 0.1764 # Table S1B VR1 posterior Omega 42.0% -> 0.420^2
     etalq_roc ~ 0.2704 # Table S1B CLR2 posterior Omega 52.0% -> 0.520^2
     etalvp_roc ~ 0.2809 # Table S1B VR2 posterior Omega 53.0% -> 0.530^2
-    etalkoff_sugammadex ~ 0.177241 # Table S1B kOFF posterior Omega 42.1% -> 0.421^2
+    etalkoff_rocuronium_sugammadex ~ 0.177241 # Table S1B kOFF posterior Omega 42.1% -> 0.421^2
     etalke0 ~ 0.207936 # Table S1B kEO posterior Omega 45.6% -> 0.456^2
     etalec50 ~ 0.142884 # Table S1B EC50R posterior Omega 37.8% -> 0.378^2
     etalhill ~ 0.772641 # Table S1B GAM posterior Omega 87.9% -> 0.879^2
-    etalkel_effect_sugammadex ~ 0.683929 # Table S1B kS posterior Omega 82.7% -> 0.827^2
+    etalslope_kel_effect_sugammadex ~ 0.683929 # Table S1B kS posterior Omega 82.7% -> 0.827^2
 
     # Residual error (Table S1 part C posterior sigma; S2 $ERROR forms)
     propSd <- 0.269; label("Proportional residual SD, total sugammadex plasma concentration (fraction)") # Table S1C SUG prop posterior sigma 26.9%, RSE 9.5%
@@ -198,13 +198,13 @@ Grzeskowiak_2023_sugammadex_rocuronium <- function() {
     q_roc <- exp(lq_roc + etalq_roc) * wt_ratio^0.75
 
     ec50 <- exp(lec50 + etalec50)
-    koff_sugammadex <- exp(lkoff_sugammadex + etalkoff_sugammadex)
+    koff_rocuronium_sugammadex <- exp(lkoff_rocuronium_sugammadex + etalkoff_rocuronium_sugammadex)
     hill <- exp(lhill + etalhill)
     ke0 <- exp(lke0 + etalke0) * wt_ratio^(-0.25)
-    kel_effect_sugammadex <- exp(lkel_effect_sugammadex + etalkel_effect_sugammadex) * wt_ratio^(-0.25)
+    slope_kel_effect_sugammadex <- exp(lslope_kel_effect_sugammadex + etalslope_kel_effect_sugammadex) * wt_ratio^(-0.25)
 
     # Association rate from the fixed equilibrium constant (S2: KON = KOFF/KD)
-    k1 <- koff_sugammadex / kd
+    k1 <- koff_rocuronium_sugammadex / kd
 
     # Concentrations (uM); the complex shares the sugammadex volumes
     cs1 <- central / vc
@@ -217,14 +217,14 @@ Grzeskowiak_2023_sugammadex_rocuronium <- function() {
     # S2 $DES, transcribed term for term. The complexation flux is scaled by
     # the rocuronium central volume in the rocuronium equation and by the
     # sugammadex central volume in the sugammadex and complex equations.
-    d/dt(central) <- -q * (cs1 - cs2) - cl * cs1 - k1 * cr1 * cs1 * vc + koff_sugammadex * crs1 * vc
+    d/dt(central) <- -q * (cs1 - cs2) - cl * cs1 - k1 * cr1 * cs1 * vc + koff_rocuronium_sugammadex * crs1 * vc
     d/dt(peripheral1) <- q * (cs1 - cs2)
-    d/dt(central_roc) <- -q_roc * (cr1 - cr2) - cl_roc * cr1 - k1 * cr1 * cs1 * vc_roc + koff_sugammadex * crs1 * vc_roc
+    d/dt(central_roc) <- -q_roc * (cr1 - cr2) - cl_roc * cr1 - k1 * cr1 * cs1 * vc_roc + koff_rocuronium_sugammadex * crs1 * vc_roc
     d/dt(peripheral1_roc) <- q_roc * (cr1 - cr2)
-    d/dt(central_complex) <- k1 * cr1 * cs1 * vc - koff_sugammadex * crs1 * vc - cl * crs1 - q * (crs1 - crs2)
+    d/dt(central_complex) <- k1 * cr1 * cs1 * vc - koff_rocuronium_sugammadex * crs1 * vc - cl * crs1 - q * (crs1 - crs2)
     d/dt(peripheral1_complex) <- q * (crs1 - crs2)
     # Biophase rocuronium concentration (uM); sugammadex removes it at ks*cs1
-    d/dt(effect_roc) <- ke0 * (cr1 - effect_roc) - kel_effect_sugammadex * cs1 * effect_roc
+    d/dt(effect_roc) <- ke0 * (cr1 - effect_roc) - slope_kel_effect_sugammadex * cs1 * effect_roc
 
     # Assays measure total drug: free + complex (S2 $ERROR IPRE)
     Cc <- cs1 + crs1

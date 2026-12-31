@@ -150,7 +150,7 @@ ggplot(act_grid, aes(sp, viral_entry)) +
   labs(
     x = "Relative TMPRSS2 activity", y = "Relative viral entry rate",
     title = "Figure 2C - viral entry vs TMPRSS2 activity",
-    caption = "Dashed line: activity = ki50 = 0.047 (50% viral entry)."
+    caption = "Dashed line: activity = ec50_tmprss2_activity = 0.047 (50% viral entry)."
   )
 ```
 

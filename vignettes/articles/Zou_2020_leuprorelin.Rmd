@@ -82,7 +82,7 @@ trace <- tibble::tribble(
   "Covariates on DS", "DS = theta_DS * (BAS / 8.5)^theta_BAS_DS * exp(IND_AND * theta_AND_DS)", "Results, Eq 17",
   "lkse (DS)", "3.78e-2 1/day", "Table 2",
   "lkge_sens (GS)", "1.96e-3 1/day", "Table 2",
-  "lrp (RP)", "3.94", "Table 2",
+  "lneg_log_f_resistant (RP)", "3.94", "Table 2",
   "lkge (GR)", "6.54e-4 1/day", "Table 2",
   "etalkse", "omega^2 = 0.453", "Table 2",
   "etalkge_sens", "omega^2 = 2.59", "Table 2",

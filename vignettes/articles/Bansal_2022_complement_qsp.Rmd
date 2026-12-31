@@ -234,8 +234,8 @@ in Michaelis-Menten cleavage reactions and are neither consumed nor produced by
 any binding reaction. Their exact steady states are therefore closed-form ratios
 of zero-order synthesis to first-order degradation:
 
-* `FD* = ks_FD_fluid / kd_FD_fluid = 0.000777778 / 0.0133333 = 0.0583333 umol/L`
-* `FI* = ks_FI_fluid / kd_FI_fluid = 9.91667e-5 / 0.000256667 = 0.386364 umol/L`
+* `FD* = ksyn_FD_fluid / kd_FD_fluid = 0.000777778 / 0.0133333 = 0.0583333 umol/L`
+* `FI* = ksyn_FI_fluid / kd_FI_fluid = 9.91667e-5 / 0.000256667 = 0.386364 umol/L`
 
 For `fluid_C3`, net production `ksyn_C3_fluid` balances first-order catabolism
 (`kd_C3_fluid * C3`) plus spontaneous tickover hydrolysis (`k_cat_C3_H2O * C3`)
@@ -318,7 +318,7 @@ FI are also added (Pangburn et al. 1981).
 
 ```{r figure-4}
 p_closed <- base_params
-p_closed[grepl("^(ks|kd)_", names(p_closed))] <- 0
+p_closed[grepl("^(ksyn|kd)_", names(p_closed))] <- 0
 p_closed[grepl("_0$", names(p_closed))] <- 0
 p_closed["surface_Cells"] <- 0
 c3_init_val <- base_params[["fluid_C3_0"]]

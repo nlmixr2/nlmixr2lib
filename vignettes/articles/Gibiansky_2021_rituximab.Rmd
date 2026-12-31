@@ -170,8 +170,8 @@ w_at <- function(conc) {
 knitr::kable(data.frame(
   Quantity = c(
     "CL_T / CL_inf at time 0", "Half-life of CL_T decay (day)",
-    "Residual SD at sd50 = 6.35 ug/mL", "Residual SD at the LLOQ (0.5 ug/mL)",
-    "Residual SD at 57 ug/mL (9 x sd50)"
+    "Residual SD at conc_sd_resid_50 = 6.35 ug/mL", "Residual SD at the LLOQ (0.5 ug/mL)",
+    "Residual SD at 57 ug/mL (9 x conc_sd_resid_50)"
   ),
   Published = c("7.5", "17.4", "~50%", "~80% (maximum)", "~13%"),
   Model = c(

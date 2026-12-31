@@ -963,7 +963,7 @@ former_names:
   step: short-stems
 - name: lks
   now: lslope_kel_effect_sugammadex
-  models: 1
+  models: 2
   step: short-stems
 - name: lks_harmaline_ddi
   now: lslope_heat_loss_harmaline_ddi

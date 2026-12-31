@@ -295,7 +295,7 @@ Kleijn_2011_sugammadex_rocuronium <- function() {
     # kinetics are estimated; kd is fixed from in-vitro.
     # ============================================================
     kd  <- fixed(0.0559);  label("Equilibrium dissociation constant of the sugammadex-rocuronium complex; from in-vitro per Bom 2002 (uM)")  # Table 4 complex: kd = 0.0559 uM, FIXED
-    lkoff_rocuronium <- -3.38;          label("Log of complex dissociation rate constant k2 (1/min)")                                                          # Table 4 complex: log_e(k2) = -3.38, RSE 16.5%; k2 = exp(-3.38) = 0.034 1/min, association t1/2 = 1.1 min, dissociation t1/2 = 20.4 min
+    lkoff_rocuronium_sugammadex <- -3.38;          label("Log of complex dissociation rate constant k2 (1/min)")                                                          # Table 4 complex: log_e(k2) = -3.38, RSE 16.5%; k2 = exp(-3.38) = 0.034 1/min, association t1/2 = 1.1 min, dissociation t1/2 = 20.4 min
 
     # ============================================================
     # ROCURONIUM PD (Table 4 'Pharmacodynamic model rocuronium'
@@ -425,8 +425,8 @@ Kleijn_2011_sugammadex_rocuronium <- function() {
     # estimated on the log-scale; k1 is derived to maintain the
     # equilibrium constraint kd = k2 / k1.
     # ---------------------------------------------------------------
-    koff_rocuronium <- exp(lkoff_rocuronium)
-    k1 <- koff_rocuronium / kd
+    koff_rocuronium_sugammadex <- exp(lkoff_rocuronium_sugammadex)
+    k1 <- koff_rocuronium_sugammadex / kd
 
     # ---------------------------------------------------------------
     # ROCURONIUM PD individual parameters
@@ -463,7 +463,7 @@ Kleijn_2011_sugammadex_rocuronium <- function() {
     # central volume, which equals the sugammadex central volume).
     # ---------------------------------------------------------------
     flux_form <- k1 * Cc_unbound * Cc_roc_unbound * vc
-    flux_diss <- koff_rocuronium * central_complex
+    flux_diss <- koff_rocuronium_sugammadex * central_complex
 
     # ---------------------------------------------------------------
     # ODEs -- amounts in umol. Both drugs are IV bolus; dose lands

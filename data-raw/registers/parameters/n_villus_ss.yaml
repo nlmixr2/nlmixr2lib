@@ -11,7 +11,7 @@ example_models:
 former_names:
 - name: vss
   now: n_villus_ss
-  models: 4
+  models: 7
   step: short-stems
 gloss: canonical parameters shared by the Gall 2023 and Pin 2026 models
 section: Parameters shared within one model lineage

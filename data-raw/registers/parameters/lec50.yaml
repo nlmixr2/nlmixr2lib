@@ -155,12 +155,8 @@ former_names:
   models: 1
   step: short-names
 - name: la50
-  now: lec50_allee
-  models: 2
-  step: short-stems
-- name: la50
   now: lec50_growth_mprotein
-  models: 1
+  models: 3
   step: short-stems
 - name: ldr50
   now: lec50_dose_rate

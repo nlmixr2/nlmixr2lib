@@ -579,7 +579,7 @@ former_names:
   step: short-names
 - name: citss
   now: rbase_citrulline
-  models: 3
+  models: 4
   step: short-stems
 - name: hbv0
   now: rbase_hbv
@@ -604,10 +604,6 @@ former_names:
 - name: p_init
   now: rbase_parasites
   models: 1
-  step: short-stems
-- name: vss
-  now: rbase_villus
-  models: 3
   step: short-stems
 gloss: canonical baseline-value parameter
 section: Paper-named mechanistic parameters

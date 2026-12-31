@@ -44,7 +44,6 @@ Gall_2023_doxorubicin_human <- function() {
     "citr"
   )
   paper_specific_parameters <- c(
-    "citss",
     "clcitru",
     "loss50",
     "kdetach_apo",
@@ -156,7 +155,7 @@ Gall_2023_doxorubicin_human <- function() {
     # ==================================================================
     # Plasma citrulline -- shared with the human 5-FU model.
     # ==================================================================
-    citss <- fixed(7175.064)
+    rbase_citrulline <- fixed(7175.064)
     label("Steady-state plasma citrulline concentration citru_ss (ng/mL)") # Table 1: 7175.064, human value [18]
     clcitru <- fixed(1.066380278)
     label("Plasma citrulline elimination rate Cl_Citru (1/h)") # Table 1: 1.066380278, human value [56]
@@ -177,7 +176,7 @@ Gall_2023_doxorubicin_human <- function() {
     delta_pd <- kgrow_proliferative * (1 + gain_feedback_villus / 2) + delta_sp * n_stem_ss / n_proliferative_ss
     delta_dv <- delta_pd * n_proliferative_ss / n_nonproliferative_ss
     tau_v <- delta_dv * n_nonproliferative_ss / n_villus_ss
-    kcitru <- clcitru * citss / n_villus_ss^2
+    kcitru <- clcitru * rbase_citrulline / n_villus_ss^2
 
     # --- Drug effect: linear in unbound doxorubicin concentration
     # (Eqs S19-S20, doxorubicin branch). --------------------------------
@@ -206,7 +205,7 @@ Gall_2023_doxorubicin_human <- function() {
     prolif(0) <- n_proliferative_ss
     nonprolif(0) <- n_nonproliferative_ss
     villus(0) <- n_villus_ss
-    citr(0) <- citss
+    citr(0) <- rbase_citrulline
 
     # --- Clinical-readout observables. ----------------------------------
     villus_total <- villus + varr + vapo
