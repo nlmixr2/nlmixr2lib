@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Zavyalova 2017 anti-thrombin DNA aptamer RA-36 ([doi:10.3389/fphar.2017.00922](https://doi.org/10.3389/fphar.2017.00922)) -- preclinical two-compartment intravenous PK in Sprague-Dawley rats.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
