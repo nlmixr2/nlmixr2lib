@@ -4896,14 +4896,20 @@ navbar:
         href: articles/Zhao_2026_durvalumab.html
       - text: "Durvalumab (deVries 2025)"
         href: articles/deVries_2025_durvalumab.html
+      - text: "Durvalumab dropout (Zheng 2018)"
+        href: articles/Zheng_2018_durvalumab.html
       - text: "Durvalumab empirical (Baverel 2018)"
         href: articles/Baverel_2018_durvalumab.html
+      - text: "Durvalumab os (Zheng 2018)"
+        href: articles/Zheng_2018_durvalumab.html
       - text: "Durvalumab pbpk (Proctor 2026)"
         href: articles/Proctor_2026_durvalumab_cachexia.html
       - text: "Durvalumab poppk (Proctor 2026)"
         href: articles/Proctor_2026_durvalumab_cachexia.html
       - text: "Durvalumab timeinvariant (Baverel 2018)"
         href: articles/Baverel_2018_durvalumab.html
+      - text: "Durvalumab tk (Zheng 2018)"
+        href: articles/Zheng_2018_durvalumab.html
       - text: "Dutasteride (Gisleskog 1999)"
         href: articles/Gisleskog_1999_dutasteride.html
       - text: "Dutogliptin (Marier 2014)"
@@ -21948,6 +21954,7 @@ articles:
   - articles/Zheng_2014_azithromycin
   - articles/Zheng_2016_sifalimumab
   - articles/Zheng_2018_azithromycin
+  - articles/Zheng_2018_durvalumab
   - articles/Zheng_2020_CNTO5048_mouse_mpbpk
   - articles/Zheng_2020_jnj61178104
   - articles/Zheng_2021_CSL112

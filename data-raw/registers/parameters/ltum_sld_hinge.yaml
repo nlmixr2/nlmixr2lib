@@ -1,0 +1,18 @@
+names:
+- ltum_sld_hinge
+type: paper-named-param
+role: Log-transformed baseline sum-of-longest-diameters breakpoint (mm) of a segmented
+  covariate relationship, above which the parameter no longer depends on baseline
+  SLD. Inside `model()` the bare name is `tum_sld_hinge`, used as `min(TUM_SLD, tum_sld_hinge)`.
+source_aliases:
+- alias: theta2_TBSL
+  note: '`theta2,TBSL~kkill` -- Zheng 2018 Table 2 (''Maximum TBSL above which kkill
+    is not affected by TBSL'', 145 mm), in `kkill = kkill,TV * (min(TBSL, theta2)
+    / TBSLmed)^theta`.'
+  from: bullet
+example_models: Zheng_2018_durvalumab_tk.R
+notes: A member of the `<cov>_hinge` family (`crcl_hinge`, `lage_hinge`) -- an estimated
+  knot joining a covariate arm (here a power function) to a flat arm. Not a `_cap`,
+  which is a preprocessing clamp with nothing fitted at the breakpoint.
+gloss: canonical log-transformed baseline-SLD breakpoint of a piecewise covariate relationship
+section: Paper-named mechanistic parameters
