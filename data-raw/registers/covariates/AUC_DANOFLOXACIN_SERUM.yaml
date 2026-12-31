@@ -1,0 +1,41 @@
+names:
+- AUC_DANOFLOXACIN_SERUM
+type: continuous
+scope: specific
+units: ug*h/mL
+description: 'Danofloxacin serum area under the concentration-time curve from 0 to
+  24 h after one oral dose (AUC0-24h), used as the numerator of the AUC24h/MIC PK/PD
+  index that drives an in vivo antibacterial exposure-response model with no PK compartment.
+  Xiao 2018 measured it non-compartmentally (WinNonlin 6.1) in *Salmonella* Typhimurium-infected
+  rabbits at 1, 10 and 30 mg/kg and extrapolated the other efficacy-study doses by
+  linear regression on dose; the consuming model divides it by its own `mic` parameter.
+  Units: equivalently `mg*h/L`. Document per-model via `covariateData[[AUC_DANOFLOXACIN_SERUM]]$units`.'
+source_aliases:
+- alias: AUC_DANO
+  note: '`AUC_DANO` -- former canonical name (see Notes).'
+  from: bullet
+example_models:
+- Xiao_2018_danofloxacin_rabbit_blood.R
+- Xiao_2018_danofloxacin_rabbit_liver.R
+- Xiao_2018_danofloxacin_rabbit_spleen.R
+- Xiao_2018_danofloxacin_rabbit_lung.R
+notes: 'Reference: set to 0 for untreated control records so the sigmoid term vanishes
+  and the predicted change in log10 CFU reduces to `e0`. Founding-model exposures:
+  1.55, 11.70 and 28.10 ug*h/mL measured at 1, 10 and 30 mg/kg (Xiao 2018 Table 1);
+  regression-extrapolated values 2.39-28.48 ug*h/mL over 1-30 mg/kg. Member of the
+  `AUC_<DRUG>` family; `AUC_APTM` is the closest structural analogue (in vivo single-dose
+  exposure regressed on dose, time-invariant within a dose group). The absolute-AUC
+  form rather than an `AUCMIC_<DRUG>` ratio follows the `AUCMIC_TYLO` rule because
+  the reported MIC splits the paper''s own index: the AUC24h-on-dose regression divided
+  by 0.03125 ug/mL (the two-fold dilution step the paper prints as 0.03) reproduces
+  all eight AUC24h/MIC values of the Xiao 2018 Results to within 0.03. Single-dose,
+  not steady-state: danofloxacin''s 11-15 h half-life in infected rabbits means the
+  daily AUC rises over a once-daily course, but the founding models were fitted against
+  the single-dose value. A danofloxacin model driven by a steady-state or multi-day
+  AUC should register a sibling canonical. The lung-tissue AUC of Zhang 2017 is the
+  parallel `AUC_DANOFLOXACIN_LUNG`. Renamed from `AUC_DANO` when the second danofloxacin
+  matrix arrived: Zhang 2017''s lung-tissue AUC became `AUC_DANOFLOXACIN_LUNG` and
+  Xiao 2018''s serum AUC became `AUC_DANOFLOXACIN_SERUM`, the long disambiguated forms
+  of the canonical-clash policy, with the drug spelled out.'
+gloss: canonical for danofloxacin serum AUC from 0 to 24 h after a single oral dose
+section: Drug exposure metrics

@@ -1,0 +1,23 @@
+names:
+- kres_50_kidney
+- kres_50_liver
+- kres_50_lung
+- kres_50_other
+- kres_50_spleen
+- kres_50_tumor
+type: paper-named-param
+role: Time to half-maximal phagocytic or endocytic uptake rate, by tissue.
+name_notes:
+  kres_50_kidney: kidney time to half-maximum phagocytic or endocytic uptake rate.
+  kres_50_liver: liver time to half-maximum phagocytic or endocytic uptake rate.
+  kres_50_lung: lung time to half-maximum phagocytic or endocytic uptake rate.
+  kres_50_other: rest-of-body time to half-maximum phagocytic or endocytic uptake
+    rate.
+  kres_50_spleen: spleen time to half-maximum phagocytic or endocytic uptake rate.
+  kres_50_tumor: tumour time to half-maximum cellular uptake rate.
+example_models:
+- Cheng_2020_goldNanoparticles_mouse_pbpk.R
+- Kutumova_2024_albuminNanoparticles_mouse_pbpk.R
+- Zhang_2019_rgdGoldNanorod_mouse_pbpk.R
+gloss: canonical time to half-maximal phagocytic or endocytic uptake rate, by tissue
+section: Paper-named mechanistic parameters

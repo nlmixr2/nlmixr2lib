@@ -1,0 +1,23 @@
+names:
+- lkel_hemodialysis
+type: log-transformed-pk
+role: 'First-order elimination RATE CONSTANT (1 / time) added by an active hemodialysis
+  session, gated by the per-time-point `RRT_HEMODIAL_ACTIVE` covariate: `kel = cl
+  / vc + RRT_HEMODIAL_ACTIVE * kel_hemodialysis`. The rate-constant-scale counterpart
+  of `lcl_hemodialysis`, as `lkel_renal` is of `lcl_renal`, for papers that estimate
+  the dialysis arm as a rate constant rather than a clearance. Encode the gate as
+  a single assignment to `cl`, `cl <- <body CL> + RRT_HEMODIAL_ACTIVE * kel_hemodialysis
+  * vc`, per the `RRT_HEMODIAL_ACTIVE` encoding rule; never through a separate `cl_total`
+  or `kel_total` variable.'
+source_aliases:
+- alias: Kdialysis
+  note: '`Kdialysis` -- Hu 2015 Eq. 3 and Table 3, `K10 = CL / VC + INDEXdialysis
+    x Kdialysis`.'
+  from: bullet
+example_models: Hu_2015_peginterferon_beta_1a.R
+notes: 'Ratified 2026-12-29. Do not reparameterise onto `lcl_hemodialysis`: the dialysis
+  clearance `kel_hemodialysis * vc` carries the volume random effect, so it is individual
+  and its typical value and variance are not published. Named for the modality (`hemodialysis`),
+  matching `lcl_hemodialysis` and `RRT_HEMODIAL_ACTIVE`.'
+gloss: canonical log-transformed dialysis-active elimination rate constant arm
+section: Log-transformed structural PK parameters

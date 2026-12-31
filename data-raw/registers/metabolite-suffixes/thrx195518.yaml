@@ -1,0 +1,17 @@
+names:
+- thrx195518
+role: THRX-195518, the major circulating metabolite of the inhaled long-acting muscarinic
+  antagonist revefenacin, formed by hydrolysis of the parent's primary amide to the
+  carboxylic acid. It is roughly three- to ten-fold less potent than revefenacin at
+  muscarinic receptors and dissociates faster from the human M3 receptor, and its
+  systemic exposure exceeds the parent's by about three- to six-fold. Carries `central_thrx195518`,
+  `peripheral1_thrx195518`, the `Cc_thrx195518` observation, `lcl_thrx195518` / `lvc_thrx195518`
+  / `lq_thrx195518` / `lvp_thrx195518`, the `cov_age_cl_thrx195518` covariate effect
+  and the `propSd_thrx195518` / `addSd_thrx195518` residuals.
+example_models: Lo_2021_revefenacin.R
+notes: 'Same token-construction rule as [[or1855]]: the sponsor development code lowercased
+  and the hyphen dropped. `thrx` is the Theravance code prefix, and the digits are
+  the compound''s identity, not a chain index, so the token is not a member of the
+  numbered `m<n>` family.'
+gloss: canonical THRX-195518 revefenacin metabolite suffix
+section: Miscellaneous metabolite suffixes

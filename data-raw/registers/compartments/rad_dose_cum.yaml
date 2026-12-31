@@ -1,0 +1,23 @@
+names:
+- rad_dose_cum
+role: 'Accumulated effective radiation dose (Gy). Starts at 0 and, at each fraction,
+  jumps by the fraction dose scaled by any radiosensitizer enhancement (Cardilin 2019
+  Eq. 7: `IR_Tot(t+) = IR_Tot(t-) + (1 + b C) D`), driven through the same `rad_depot`
+  trigger so that `d/dt(rad_dose_cum) <- (1 + b * Cc) * rad_dose * krad * rad_depot`.
+  It never decays and feeds a permanent growth inhibition such as `exp(-gamma * rad_dose_cum)`.'
+source_aliases:
+- alias: IR_Tot
+  note: '`IR_Tot` -- Cardilin 2019 notation (Eqs. 4, 7, 8).'
+  from: bullet
+example_models:
+- Cardilin_2019_radiation_radiosensitizer_mouse.R
+- Baaz_2023_radiation_radiosensitizer_mouse.R
+- Husband_2021_radiation_dipg_mouse.R
+notes: 'Ratified by the maintainers 2026-11-25 (PMC6499765) over the paper-mirroring
+  alternative `irtot`. The snake_case `rad_dose_cum` keeps the `rad_` stem of `rad_depot`
+  and spells out what the state holds. It is a dose-accumulator, not a cell pool,
+  so it is kept apart from `irrad1` / `irrad2`. It also differs from drug-exposure
+  integrators such as `auc_central`: it accumulates a delivered external dose, sensitizer-weighted,
+  not a concentration-time integral.'
+gloss: canonical accumulated effective radiation dose
+section: Radiation tumor-growth-inhibition states

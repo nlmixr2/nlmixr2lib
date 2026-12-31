@@ -1,0 +1,11 @@
+names:
+- prob_urti
+role: Probability (0..1) that a patient reports an upper respiratory tract infection
+  as a treatment-emergent adverse event at any time during a study, in a static landmark
+  exposure-safety logistic model. A per-subject binary outcome.
+example_models: Lalovic_2020_lemborexant_urti.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. A separate
+  MedDRA preferred term from nasopharyngitis and influenza, so `prob_urti` does not
+  subsume `prob_nasopharyngitis` or `prob_influenza`.
+gloss: canonical upper-respiratory-tract-infection adverse-event probability output
+section: Paper-specific PD-endpoint output states

@@ -27,6 +27,11 @@ library(ggplot2)
   dosing-scenario simulations, and -- decisively for this extraction -- the full
   final NONMEM control stream) is distributed with the same DOI as
   `40262_2025_1591_MOESM1_ESM.pdf`.
+* Conference abstract: Bertin S, Guidi M, Haefliger D, Thoueille P, Bardinet C,
+  Decosterd LA, Perez MH, Giraud R, Assouline B, Schneider A, Buclin T, Livio F.
+  Population pharmacokinetics of levosimendan and its metabolites OR-1855 and
+  OR-1896 in critically ill adults and children on ECMO. PAGE 33 (2025) Abstr
+  11345. <https://www.page-meeting.org/?abstract=11345>
 
 Levosimendan is a calcium-sensitising inotrope and vasodilator used in acute
 heart failure and, in particular, to facilitate weaning from veno-arterial
@@ -181,8 +186,8 @@ th <- rxode2::rxode(mod)$theta
 # clearance instead of carved out of it, t-half-alpha for a 70-kg adult would
 # come out at 0.75 h rather than the published 0.76 h.
 disposition <- function(WT, th) {
-  cl <- exp(th[["lcl"]]) * (WT / 70)^th[["e_wt_cl"]]
-  vc <- exp(th[["lvc"]]) * (WT / 70)^th[["e_wt_vc"]]
+  cl <- exp(th[["lcl"]]) * (WT / 70)^th[["cov_wt_cl"]]
+  vc <- exp(th[["lvc"]]) * (WT / 70)^th[["cov_wt_vc"]]
   q <- exp(th[["lq"]])
   vp <- exp(th[["lvp"]])
   k10 <- cl / vc
@@ -203,9 +208,9 @@ child <- disposition(4, th)
 
 # Metabolite-formation rate constant, adults and the age <= 1 group. The
 # childhood term is the categorical form kM2 * (1 + child * theta), so the
-# paediatric factor is 1 + e_child_kmet_or1896.
+# paediatric factor is 1 + cov_child_kmet_or1896.
 km2_adult <- exp(th[["lkmet_or1896"]])
-child_factor <- 1 + th[["e_child_kmet_or1896"]]
+child_factor <- 1 + th[["cov_child_kmet_or1896"]]
 
 # `half_ulp` is half of the last printed digit of each published figure, i.e.
 # the largest discrepancy that rounding alone can explain. Asserting against
@@ -252,8 +257,8 @@ Vss pin the two body-weight exponents independently, this single table
 validates the entire parent-disposition layer and both allometric terms.
 And because the simulated column is computed from the model file's `ini()`
 values rather than from numbers retyped out of the paper, the table fails if
-any one of `lcl`, `lvc`, `lq`, `lvp`, `e_wt_cl`, `e_wt_vc`, `lkmet_or1896` or
-`e_child_kmet_or1896` is mis-transcribed.
+any one of `lcl`, `lvc`, `lq`, `lvp`, `cov_wt_cl`, `cov_wt_vc`, `lkmet_or1896` or
+`cov_child_kmet_or1896` is mis-transcribed.
 
 # Dosing scenarios
 

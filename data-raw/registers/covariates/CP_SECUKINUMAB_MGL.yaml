@@ -1,0 +1,29 @@
+names:
+- CP_SECUKINUMAB_MGL
+type: continuous
+scope: specific
+units: mg/L
+description: Instantaneous serum concentration of secukinumab (fully human IgG1-kappa
+  monoclonal antibody against IL-17A) supplied directly as a time-varying covariate
+  column rather than computed from a coupled PK model. Used in PD-only exposure-response
+  models that take secukinumab exposure as an external input to a concentration-effect
+  equation.
+source_aliases:
+- alias: Cc
+  note: '`Cc` -- Rodriguez-Fernandez 2024 Supplementary ODEs (individual predicted
+    secukinumab concentration in the central compartment).'
+  from: header
+example_models: RodriguezFernandez_2024_secukinumab.R
+notes: 'Reference: enters as the driving concentration of an Imax inhibition of an
+  indirect-response formation rate, `imax * CP_SECUKINUMAB_MGL / (ic50 + CP_SECUKINUMAB_MGL)`
+  (Rodriguez-Fernandez 2024, Imax 1.19, IC50 9.35 mg/L fixed). Set to 0 before the
+  first dose. Reference values observed: 48.2 +/- 18.5 mg/L (range 7.4-89) in Rodriguez-Fernandez
+  2024 TDM samples; a steady-state trough of 64.2-69.3 mg/L gave PASI <= 1 in 90%
+  of its simulated patients. Specific scope; secukinumab-specific. Follows the `CP_<drug>_<units>`
+  family; the mg/L suffix follows the source paper''s reporting unit, as `CP_DUPILUMAB_MGL`
+  does, and is numerically identical to ug/mL. To produce the column, simulate a secukinumab
+  popPK model (for example modellib name Dumortier_2025_secukinumab) and carry its
+  `Cc` (ug/mL = mg/L) into this column.'
+gloss: canonical for instantaneous secukinumab serum concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

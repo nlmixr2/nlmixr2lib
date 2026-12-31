@@ -79,8 +79,8 @@ Ait-Oudhia 2012 Tables 1 and 2 unless noted otherwise.
 | `lkd` -- equilibrium Kd | log(0.38) nmol/L | Table 1, theta_Kd row |
 | `lfdepot` -- SC bioavailability | log(0.667) | Table 1, theta_F row (typical 67%) |
 | `lksyn` -- IL-1beta zero-order production | log(7.4 ng/day) | Table 1 footnote (theta_ksyn = C_TL(0) * CL_DL) |
-| `e_wt_cl_q` = 3/4 (fixed) | -- | Methods, Data analysis paragraph page 9 |
-| `e_wt_vc_vp` = 1 (fixed) | -- | Methods, Data analysis paragraph page 9 |
+| `cov_wt_cl_q` = 3/4 (fixed) | -- | Methods, Data analysis paragraph page 9 |
+| `cov_wt_vc_vp` = 1 (fixed) | -- | Methods, Data analysis paragraph page 9 |
 | `lcrp0` -- baseline CRP | log(8.44) mg/L | Table 2, theta_CRP0 row |
 | `lkout` -- CRP transit rate | log(1.06) 1/day | Table 2, theta_kout row |
 | `lbeta` -- IL-1beta stimulation exponent | log(0.25) | Table 2, theta_beta row |
@@ -88,8 +88,8 @@ Ait-Oudhia 2012 Tables 1 and 2 unless noted otherwise.
 | `lemax` -- maximum drug-driven ACR effect | log(0.741) | Table 2, theta_Emax row |
 | `lec50` -- ACR EC50 on free IL-1beta | log(0.204) pg/mL | Table 2, theta_EC50-IL-1b-free row |
 | `ltau` -- ACR latent mean transit time | log(55.9) day | Table 2, theta_tau row |
-| `lkplb` -- placebo-onset rate constant | log(0.0524) 1/day | Table 2, theta_kplb row (0.524 x 10^-1) |
-| `plbmax` -- maximum placebo effect | 0.259 | Table 2, theta_plbmax row |
+| `lkplacebo` -- placebo-onset rate constant | log(0.0524) 1/day | Table 2, theta_kplb row (0.524 x 10^-1) |
+| `pmax` -- maximum placebo effect | 0.259 | Table 2, theta_plbmax row |
 | All `etalX` variances | log(1 + CV^2) | Table 1 / Table 2 'Variability (%RSE)' column |
 | `etaacrshift` variance | log(1 + 0.543^2) | Table 2, theta_eta row (BSV 54.3%) |
 | Drug PK ODE (Eq. 1-3) | -- | Methods, Eq. 1-3 page 7 |
@@ -98,7 +98,7 @@ Ait-Oudhia 2012 Tables 1 and 2 unless noted otherwise.
 | ACR latent and probability (Eq. 9-12) | -- | Methods, Eq. 9-12 page 8 |
 | Allometric scaling | (WT/70)^(3/4); (WT/70) | Methods, Data analysis paragraph page 9 |
 | Residual error (drug, IL-1beta) | a*Chat + b | Methods, Eq. 14 page 9 |
-| Residual error (CRP) | exponential, mapped to proportional | Methods, Eq. 15 page 9 |
+| Residual error (CRP) | exponential, `lnorm(expSd_crp)` | Methods, Eq. 15 page 9 |
 
 # Virtual cohort
 
@@ -387,6 +387,9 @@ expected range across mAb popPK fits.
   model building and constrained them to a common value (Methods, Results
   page 2). The model file encodes this constraint with `cl_dl <- cl` inside
   `model()`.
+* **CRP residual error.** The exponential error of Eq. 15 is encoded as
+  log-normal (`lnorm`), which is the form the source writes and simulates;
+  NONMEM's first-order methods estimate it as if it were proportional.
 * **IL-1beta additive residual error unit anomaly**: Table 1 reports the
   total-IL-1beta additive residual error as `b2 = 0.317 nmol/L`. Converting via
   the published IL-1beta molecular weight of 17 kDa gives 5389 pg/mL, which is

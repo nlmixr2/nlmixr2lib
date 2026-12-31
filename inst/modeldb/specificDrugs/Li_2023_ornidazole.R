@@ -171,10 +171,10 @@ Li_2023_ornidazole <- function() {
     label("Milk-to-plasma concentration ratio (unitless)")
     # Table 3: MPRcon = 0.58 (RSE 8.63%; bootstrap 0.48-0.68)
 
-    e_tbili_cl <- -0.17
+    cov_tbili_cl <- -0.17
     label("Total bilirubin power exponent on CL (unitless)")
     # Table 3: theta_TBIL = -0.17 (RSE -31.99%); Equation 6 exponent
-    e_tpp_cmpr <- 1.37
+    cov_tpp_cmpr <- 1.37
     label("Time-postpartum power exponent on the milk-to-plasma ratio (unitless)")
     # Table 3: theta_PST = 1.37 (RSE 15.32%); Equation 5 exponent
 
@@ -196,7 +196,7 @@ Li_2023_ornidazole <- function() {
   model({
     # Equation 6: CL = TVCL * (TBIL / MedianTBIL)^theta_TBIL.
     # MedianTBIL = 9.1 umol/L is the Table 1 population median.
-    cl <- exp(lcl + etalcl) * (TBILI / 9.1)^e_tbili_cl
+    cl <- exp(lcl + etalcl) * (TBILI / 9.1)^cov_tbili_cl
     vc <- exp(lvc)
 
     # Equation 5: MPRcon = TVMPRcon * (PST / MedianPST)^theta_PST.
@@ -207,7 +207,7 @@ Li_2023_ornidazole <- function() {
     # the Figure 4A median curve, the Figure 5A milk Cmax, and the Figure 5
     # safety gap); see the validation vignette Errata.
     tppHours <- TPP * 168
-    cmpr <- exp(lcmpr + etalcmpr) * (tppHours / 54)^e_tpp_cmpr
+    cmpr <- exp(lcmpr + etalcmpr) * (tppHours / 54)^cov_tpp_cmpr
 
     # Equations 2 and 4: dA/dt = -CL * C1 with C1 = A / V.
     d/dt(central) <- -(cl / vc) * central

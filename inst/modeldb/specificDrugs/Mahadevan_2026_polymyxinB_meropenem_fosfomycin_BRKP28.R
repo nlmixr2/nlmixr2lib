@@ -78,8 +78,8 @@ Mahadevan_2026_polymyxinB_meropenem_fosfomycin_BRKP28 <- function() {
 
   ini({
     # ---- Bacterial growth and subpopulations (Table 2, column BRKP28) -------
-    log10cfu0 <- 6.32; label("Bacterial initial inoculum (log10 CFU/mL)")                                 # Table 2: LogCFU0 = 6.32 (%CV 0.45)
-    log10cfumax <- 9.35; label("Maximum population size (log10 CFU/mL)")                                  # Table 2: LogCFUmax = 9.35 (%CV 0.39)
+    log10_cfu0 <- 6.32; label("Bacterial initial inoculum (log10 CFU/mL)")                                 # Table 2: LogCFU0 = 6.32 (%CV 0.45)
+    log10_cfumax <- 9.35; label("Maximum population size (log10 CFU/mL)")                                  # Table 2: LogCFUmax = 9.35 (%CV 0.39)
     lk21 <- fixed(log(50)); label("Log replication rate constant, state 2 to state 1 (1/h)")              # Table 2: k21 = 50 (fixed); Methods: "k21 was fixed to 50 h-1"
 
     mgt_rri <- 44.25; label("Mean generation time, PMB-R / MEM-R / FOF-I subpopulation (min)")            # Table 2: MGT, PMB_R/MEM_R/FOF_I = 44.25 (%CV 6.50)
@@ -90,19 +90,19 @@ Mahadevan_2026_polymyxinB_meropenem_fosfomycin_BRKP28 <- function() {
     # ---- Drug effect of polymyxin B (Table 2) ------------------------------
     # Both subpopulations are polymyxin B-resistant, so a single KC50,PMB,R
     # applies to both; Table 2 reports "-" for KC50,PMB,I.
-    kmax_pmb <- 3.61; label("Maximum killing rate constant of polymyxin B (1/h)")                         # Table 2: KmaxPMB = 3.61 (%CV 13.4); Abstract: "BRKP28 had a reduced maximum killing rate constant for PMB (3.61 h-1)"
+    kkill_pmb <- 3.61; label("Maximum killing rate constant of polymyxin B (1/h)")                         # Table 2: KmaxPMB = 3.61 (%CV 13.4); Abstract: "BRKP28 had a reduced maximum killing rate constant for PMB (3.61 h-1)"
     kc50_pmb_r <- 38.82; label("Polymyxin B concentration causing 50% of KmaxPMB in the PMB-resistant subpopulations (mg/L)")   # Table 2: KC50,PMB,R = 38.82 (%CV 13.35)
     hill_pmb <- 1.44; label("Hill coefficient of polymyxin B killing (unitless)")                         # Table 2: Hill coefficient of polymyxin B = 1.44 (%CV 20.82)
 
     # ---- Drug effect of meropenem (Table 2) --------------------------------
     # Both subpopulations are meropenem-resistant; Table 2 reports "-" for
     # KC50,MEM,I.
-    kmax_mem <- 3.70; label("Maximum killing rate constant of meropenem (1/h)")                           # Table 2: KmaxMEM = 3.70 (%CV 16.5); Results: "BRKP28 (MIC: 256 mg/L) ... demonstrated correspondingly lower Kmax values for meropenem (... 3.70 h-1)"
+    kkill_mem <- 3.70; label("Maximum killing rate constant of meropenem (1/h)")                           # Table 2: KmaxMEM = 3.70 (%CV 16.5); Results: "BRKP28 (MIC: 256 mg/L) ... demonstrated correspondingly lower Kmax values for meropenem (... 3.70 h-1)"
     kc50_mem_r <- 228; label("Meropenem concentration causing 50% of KmaxMEM in the MEM-resistant subpopulations (mg/L)")       # Table 2: KC50,MEM,R = 228 (%CV 11.1)
     hill_mem <- 1.43; label("Hill coefficient of meropenem killing (unitless)")                           # Table 2: Hill coefficient of meropenem = 1.43 (%CV 12.2)
 
     # ---- Drug effect of fosfomycin (Table 2) -------------------------------
-    kmax_fof <- 3.42; label("Maximum killing rate constant of fosfomycin (1/h)")                          # Table 2: KmaxFOF = 3.42 (%CV 7.37)
+    kkill_fof <- 3.42; label("Maximum killing rate constant of fosfomycin (1/h)")                          # Table 2: KmaxFOF = 3.42 (%CV 7.37)
     kc50_fof_i <- 22.0; label("Fosfomycin concentration causing 50% of KmaxFOF in the FOF-intermediate subpopulation (mg/L)")   # Table 2: KC50,FOF,I = 22.0 (%CV 20.6)
     kc50_fof_r <- 1342; label("Fosfomycin concentration causing 50% of KmaxFOF in the FOF-resistant subpopulation (mg/L)")      # Table 2: KC50,FOF,R = 1342 (%CV 15.9)
     hill_fof <- 0.35; label("Hill coefficient of fosfomycin killing (unitless)")                          # Table 2: Hill coefficient of fosfomycin = 0.35 (%CV 23.73)
@@ -114,8 +114,8 @@ Mahadevan_2026_polymyxinB_meropenem_fosfomycin_BRKP28 <- function() {
   model({
     # ---- 1. Back-transforms and derived rate constants ---------------------
     k21 <- exp(lk21)
-    cfu0 <- 10^log10cfu0
-    cfumax <- 10^log10cfumax
+    cfu0 <- 10^log10_cfu0
+    cfumax <- 10^log10_cfumax
     k12_rri <- 60 / mgt_rri
     k12_rrr <- 60 / mgt_rrr
     mf_rrr <- 10^log10mf_rrr
@@ -132,12 +132,12 @@ Mahadevan_2026_polymyxinB_meropenem_fosfomycin_BRKP28 <- function() {
     # No mechanistic-synergy multiplier (Results). The two subpopulations share
     # the polymyxin B and meropenem KC50 because both are resistant to those
     # drugs; they differ only in the fosfomycin KC50.
-    kill_rri <- kmax_pmb * cpmb^hill_pmb / (cpmb^hill_pmb + kc50_pmb_r^hill_pmb) +
-      kmax_mem * cmem^hill_mem / (cmem^hill_mem + kc50_mem_r^hill_mem) +
-      kmax_fof * cfof^hill_fof / (cfof^hill_fof + kc50_fof_i^hill_fof)
-    kill_rrr <- kmax_pmb * cpmb^hill_pmb / (cpmb^hill_pmb + kc50_pmb_r^hill_pmb) +
-      kmax_mem * cmem^hill_mem / (cmem^hill_mem + kc50_mem_r^hill_mem) +
-      kmax_fof * cfof^hill_fof / (cfof^hill_fof + kc50_fof_r^hill_fof)
+    kill_rri <- kkill_pmb * cpmb^hill_pmb / (cpmb^hill_pmb + kc50_pmb_r^hill_pmb) +
+      kkill_mem * cmem^hill_mem / (cmem^hill_mem + kc50_mem_r^hill_mem) +
+      kkill_fof * cfof^hill_fof / (cfof^hill_fof + kc50_fof_i^hill_fof)
+    kill_rrr <- kkill_pmb * cpmb^hill_pmb / (cpmb^hill_pmb + kc50_pmb_r^hill_pmb) +
+      kkill_mem * cmem^hill_mem / (cmem^hill_mem + kc50_mem_r^hill_mem) +
+      kkill_fof * cfof^hill_fof / (cfof^hill_fof + kc50_fof_r^hill_fof)
 
     # ---- 4. Bacterial life-cycle system (equations 2 and 3) ----------------
     d/dt(bact_resistant_resistant_intermediate1) <-

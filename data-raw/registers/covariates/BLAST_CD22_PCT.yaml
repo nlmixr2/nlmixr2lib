@@ -1,0 +1,28 @@
+names:
+- BLAST_CD22_PCT
+type: continuous
+scope: specific
+units: '%'
+description: Baseline percentage of leukemic blasts expressing surface CD22 (0-100%).
+  Time-fixed baseline value. In the founding Chen 2021 ALL exposure-response analyses,
+  this is a hybrid variable taken from bone marrow leukemic blasts when available
+  and imputed from peripheral-blood leukemic blasts when the bone-marrow value is
+  missing.
+source_aliases:
+- alias: BMCD22h
+  note: '`BMCD22h`, `Baseline CD22+, %` -- Chen 2021 Results, Table 1, Table 3, and
+    Figure 1.'
+  from: bullet
+example_models:
+- Chen_2021_inotuzumabOzogamicin_crcri_er.R
+- Chen_2021_inotuzumabOzogamicin_mrd_er.R
+notes: 'Reference: enters uncentred on the percentage scale (0-100) in linear-logit
+  terms (`cov_blast_cd22_pct_logit * BLAST_CD22_PCT`). In Chen 2021 Table 1 (N = 377),
+  66% of patients had >= 90% CD22-positive blasts, 14% had 70-90%, 7% had < 70%, and
+  12% were missing. Distinct from `BMBLAST_PCT` (total percentage of blasts in bone
+  marrow irrespective of CD22 surface antigen expression) and `BLSTPB` (percentage
+  of peripheral-blood blasts). Named `BLAST_CD22_PCT` rather than `BMCD22_PCT` because
+  the founding definition explicitly imputes missing bone-marrow values from peripheral
+  blood.'
+gloss: canonical for baseline percentage of CD22-positive leukemic blasts
+section: Oncology

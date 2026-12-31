@@ -65,13 +65,13 @@ Paule_2011_hydroxyurea <- function() {
     lka  <- log(3.02 * 24);  label("Population absorption rate constant (1/day)")             # Paule 2011 Table 2 (theta_ka 3.02 1/h)
     lcl  <- log(11.6 * 24);  label("Apparent oral clearance at 70 kg (L/day)")              # Paule 2011 Table 2 (11.6 L/h)
     lvc  <- log(45.3);       label("Apparent central volume of distribution at 70 kg (L)")  # Paule 2011 Table 2
-    lkcp <- log(0.027 * 24); label("Central-to-peripheral first-order transfer rate (1/day)")  # Paule 2011 Table 2 (0.027 1/h)
-    lkpc <- fixed(log(0.004 * 24)); label("Peripheral-to-central first-order transfer rate (1/day)")  # Paule 2011 Table 2 (kpc fixed at 0.004 1/h)
+    lk12 <- log(0.027 * 24); label("Central-to-peripheral first-order transfer rate (1/day)")  # Paule 2011 Table 2 (0.027 1/h)
+    lk21 <- fixed(log(0.004 * 24)); label("Peripheral-to-central first-order transfer rate (1/day)")  # Paule 2011 Table 2 (kpc fixed at 0.004 1/h)
 
     # Allometric exponents (Paule 2011 Methods; held fixed at the canonical
     # values reported in the paper)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)")  # Paule 2011 Methods (allometric scaling exponent 0.75 on CL)
-    e_wt_vc <- fixed(1.00); label("Allometric exponent of body weight on Vc (unitless)")  # Paule 2011 Methods (weight-proportional Vc)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)")  # Paule 2011 Methods (allometric scaling exponent 0.75 on CL)
+    cov_wt_vc <- fixed(1.00); label("Allometric exponent of body weight on Vc (unitless)")  # Paule 2011 Methods (weight-proportional Vc)
 
     # ---------------------------------------------------------------------
     # HbF percentage PD parameters (Paule 2011 Table 4)
@@ -103,7 +103,7 @@ Paule_2011_hydroxyurea <- function() {
     #   cov(Vc, CL)  = 0.71 * 0.34 * 0.29 = 0.0700
     #   cov(Vc, kcp) = -0.26 * 0.34 * 0.57 = -0.0504
     #   cov(CL, kcp) = 0.37 * 0.29 * 0.57 = 0.0612
-    etalvc + etalcl + etalkcp ~ c(0.1156,
+    etalvc + etalcl + etalk12 ~ c(0.1156,
                                   0.0700,  0.0841,
                                  -0.0504,  0.0612, 0.3249)  # Paule 2011 Table 2
     # ka IIV (Paule 2011 Table 2): SD 1.34, no correlation listed with the
@@ -153,18 +153,18 @@ Paule_2011_hydroxyurea <- function() {
     # follows the paper's standard log-normal IIV: ka_i = theta_ka * exp(eta_ka).
     # -------------------------------------------------------------------
     ka  <- exp(lka  + etalka)
-    cl  <- exp(lcl  + etalcl)  * (WT / 70)^e_wt_cl
-    vc  <- exp(lvc  + etalvc)  * (WT / 70)^e_wt_vc
-    kcp <- exp(lkcp + etalkcp)
-    kpc <- exp(lkpc)
+    cl  <- exp(lcl  + etalcl)  * (WT / 70)^cov_wt_cl
+    vc  <- exp(lvc  + etalvc)  * (WT / 70)^cov_wt_vc
+    k12 <- exp(lk12 + etalk12)
+    k21 <- exp(lk21)
     kel <- cl / vc
 
     # -------------------------------------------------------------------
     # PK ODE system: 2-compartment with first-order absorption / elimination
     # -------------------------------------------------------------------
     d/dt(depot)       <- -ka * depot
-    d/dt(central)     <-  ka * depot - kel * central - kcp * central + kpc * peripheral1
-    d/dt(peripheral1) <-  kcp * central - kpc * peripheral1
+    d/dt(central)     <-  ka * depot - kel * central - k12 * central + k21 * peripheral1
+    d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
 
     Cc <- central / vc
 

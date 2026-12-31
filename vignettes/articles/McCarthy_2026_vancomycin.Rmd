@@ -83,21 +83,21 @@ the refit NONMEM control stream in Supplementary file 2.
 | Model | Parameter | Value | Source location |
 |-------|-----------|-------|-----------------|
 | Colin | `lcl`, `lvc`, `lvp`, `lq` | 1.51077, 3.57148, 3.9105, 0.807181 (log scale) | Table 4 refit 1.51, 3.57, 3.91, 0.81; CS `$THETA(1)`-`(4)` |
-| Colin | `e_wt_cl`, `e_wt_q` | 0.75 (fixed) | CS `(V1/RV1)**0.75`, `(V2/RV2)**0.75`; Table S2 |
-| Colin | `ltdec50`, `ltmat50`, `lhill_mat`, `lhill_dec`, `le_creat_cl` | 4.12, -0.113, 1.06, 0.807, -0.433 (fixed, log scale) | CS `$THETA(5)`-`(9)` FIX (Colin 2019 values) |
-| Colin | `e_cancer_ped_cl` | 0.0563011 | Table 4 refit thetaCANC 0.06; CS `$THETA(12)` |
+| Colin | `cov_wt_cl`, `cov_wt_q` | 0.75 (fixed) | CS `(V1/RV1)**0.75`, `(V2/RV2)**0.75`; Table S2 |
+| Colin | `ltdec50`, `ltmat50`, `lhill_mat`, `lhill_dec`, `lcov_creat_cl` | 4.12, -0.113, 1.06, 0.807, -0.433 (fixed, log scale) | CS `$THETA(5)`-`(9)` FIX (Colin 2019 values) |
+| Colin | `cov_cancer_ped_cl` | 0.0563011 | Table 4 refit thetaCANC 0.06; CS `$THETA(12)` |
 | Colin | `etalcl`, `etalvc`, `etalvp` | 0.0652814, 0.171886, 0.862485 | CS `$OMEGA`; Table 4 omega 0.26, 0.41, 0.93 (square roots) |
 | Colin | `propSd`, `addSd` | 0.2226, 0.8052 | sqrt of CS `$SIGMA` 0.0495662, 0.648283; Table 4 0.22, 0.81 |
 | Colin | maturation, decline, standardised creatinine | equations | CS `$PK` (`Fmat`, `Fage`, `LnSCRstd`, `Fscr`) |
 | Moffett | `lcl`, `lvc` | log(7.4986), log(70.4378) | Table 5 refit 7.50, 70.44; CS `$THETA(1)`-`(2)` |
-| Moffett | `e_page_cl`, `tmat50` | -0.169922, 50 weeks (fixed) | Table 5 refit thetaPMA -0.17; CS `$THETA(3)`, `FMAT = 1/(1+(PMA/50)**THETA(3))` |
-| Moffett | `e_crcl_cl`, `e_wt_cl` | 0.768862, 0.75 (fixed) | Table 5 refit thetaCRCL 0.77; CS `$THETA(4)`, `(WT/70)**0.75` |
+| Moffett | `cov_page_cl`, `tmat50` | -0.169922, 50 weeks (fixed) | Table 5 refit thetaPMA -0.17; CS `$THETA(3)`, `FMAT = 1/(1+(PMA/50)**THETA(3))` |
+| Moffett | `cov_crcl_cl`, `cov_wt_cl` | 0.768862, 0.75 (fixed) | Table 5 refit thetaCRCL 0.77; CS `$THETA(4)`, `(WT/70)**0.75` |
 | Moffett | `etalcl`, `etalvc` | 0.103392, 0.123482 | CS `$OMEGA`; Table 5 omega 0.32, 0.35 |
 | Moffett | `propSd`, `addSd` | 0.238867, 0.0001 (fixed) | Table 5 refit thetaPROP 0.24; CS `$THETA(5)`, `$THETA(6)` FIX |
 | Moffett | `crcl` | `0.413 * HT / CREAT` | CS `$PK` |
 | Shimamoto | `lcl`, `lvc`, `lvp` | log(3.56332), log(12.7238), log(26.7204) | Table 6 refit 3.56, 12.72, 26.72; CS `$THETA(1)`, `(2)`, `(4)` |
 | Shimamoto | `lq`, `hill_mat`, `tmat50` | log(2.95), 1.73, 36.9 weeks (fixed) | Table 6 published values (refit blank); CS `$THETA(3)`, `(6)`, `(7)` FIX |
-| Shimamoto | `e_wt_cl`, `e_crcl_cl`, `e_wt_q` | 0.559713, 0.630524, 0.75 (fixed) | Table 6 refit thetaWT 0.56, thetaCRCL 0.63; CS `$THETA(10)`, `(5)`, `(WT/70)**0.75` |
+| Shimamoto | `cov_wt_cl`, `cov_crcl_cl`, `cov_wt_q` | 0.559713, 0.630524, 0.75 (fixed) | Table 6 refit thetaWT 0.56, thetaCRCL 0.63; CS `$THETA(10)`, `(5)`, `(WT/70)**0.75` |
 | Shimamoto | `etalcl`, `etalvp` | 0.068973, 0.217882 | CS `$OMEGA`; Table 6 omega 0.26, 0.47 |
 | Shimamoto | `propSd`, `addSd` | 0.207734, 0.890438 | Table 6 refit 0.21, 0.89; CS `$THETA(8)`, `(9)` |
 | Shimamoto | `crcl` with age-banded `k_schwartz` | 0.244 / 0.277 / 0.296 / 0.413 | CS `$PK` ('eGFR calculated by revised Schwartz') |
@@ -123,7 +123,7 @@ typ <- tibble::tribble(
   "Colin", "thetaVD1 (log)", ini_value(mod_colin, "lvc"), 3.57,
   "Colin", "thetaVD2 (log)", ini_value(mod_colin, "lvp"), 3.91,
   "Colin", "thetaQ2 (log)", ini_value(mod_colin, "lq"), 0.81,
-  "Colin", "thetaCANC", ini_value(mod_colin, "e_cancer_ped_cl"), 0.06,
+  "Colin", "thetaCANC", ini_value(mod_colin, "cov_cancer_ped_cl"), 0.06,
   "Colin", "thetaPROP", ini_value(mod_colin, "propSd"), 0.22,
   "Colin", "thetaADD", ini_value(mod_colin, "addSd"), 0.81,
   "Colin", "omegaCL", sqrt(ini_value(mod_colin, "etalcl")), 0.26,
@@ -131,8 +131,8 @@ typ <- tibble::tribble(
   "Colin", "omegaVD2", sqrt(ini_value(mod_colin, "etalvp")), 0.93,
   "Moffett", "thetaCL", exp(ini_value(mod_moffett, "lcl")), 7.50,
   "Moffett", "thetaVD", exp(ini_value(mod_moffett, "lvc")), 70.44,
-  "Moffett", "thetaPMA", ini_value(mod_moffett, "e_page_cl"), -0.17,
-  "Moffett", "thetaCRCL", ini_value(mod_moffett, "e_crcl_cl"), 0.77,
+  "Moffett", "thetaPMA", ini_value(mod_moffett, "cov_page_cl"), -0.17,
+  "Moffett", "thetaCRCL", ini_value(mod_moffett, "cov_crcl_cl"), 0.77,
   "Moffett", "thetaPROP", ini_value(mod_moffett, "propSd"), 0.24,
   "Moffett", "omegaCL", sqrt(ini_value(mod_moffett, "etalcl")), 0.32,
   "Moffett", "omegaVD", sqrt(ini_value(mod_moffett, "etalvc")), 0.35,
@@ -140,8 +140,8 @@ typ <- tibble::tribble(
   "Shimamoto", "thetaVD1", exp(ini_value(mod_shimamoto, "lvc")), 12.72,
   "Shimamoto", "thetaQ", exp(ini_value(mod_shimamoto, "lq")), 2.95,
   "Shimamoto", "thetaVD2", exp(ini_value(mod_shimamoto, "lvp")), 26.72,
-  "Shimamoto", "thetaWT", ini_value(mod_shimamoto, "e_wt_cl"), 0.56,
-  "Shimamoto", "thetaCRCL", ini_value(mod_shimamoto, "e_crcl_cl"), 0.63,
+  "Shimamoto", "thetaWT", ini_value(mod_shimamoto, "cov_wt_cl"), 0.56,
+  "Shimamoto", "thetaCRCL", ini_value(mod_shimamoto, "cov_crcl_cl"), 0.63,
   "Shimamoto", "thetaHILL", ini_value(mod_shimamoto, "hill_mat"), 1.73,
   "Shimamoto", "thetaT50", ini_value(mod_shimamoto, "tmat50"), 36.90,
   "Shimamoto", "thetaPROP", ini_value(mod_shimamoto, "propSd"), 0.21,
@@ -269,11 +269,11 @@ typical_cl <- function(mod, label, version) {
 # Published estimates, from the published-model control streams in
 # Supplementary file 2 (and the published columns of Tables 4 to 6).
 colin_pub <- mod_colin |>
-  rxode2::ini(lcl = 1.67, lvc = 3.75, lvp = 3.73, lq = 1.17, e_cancer_ped_cl = 0.294)
+  rxode2::ini(lcl = 1.67, lvc = 3.75, lvp = 3.73, lq = 1.17, cov_cancer_ped_cl = 0.294)
 moffett_pub <- mod_moffett |>
-  rxode2::ini(lcl = log(7.86), lvc = log(63.6), e_page_cl = -0.285, e_crcl_cl = 0.9)
+  rxode2::ini(lcl = log(7.86), lvc = log(63.6), cov_page_cl = -0.285, cov_crcl_cl = 0.9)
 shimamoto_pub <- mod_shimamoto |>
-  rxode2::ini(lcl = log(4.88), lvc = log(21.6), lvp = log(21.7), e_wt_cl = 0.75, e_crcl_cl = 0.551)
+  rxode2::ini(lcl = log(4.88), lvc = log(21.6), lvp = log(21.7), cov_wt_cl = 0.75, cov_crcl_cl = 0.551)
 
 cl_cmp <- bind_rows(
   typical_cl(mod_colin, "Colin 2019 (Onc), oncology patient", "Refit"),

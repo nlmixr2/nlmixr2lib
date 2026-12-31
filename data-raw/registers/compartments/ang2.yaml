@@ -1,0 +1,18 @@
+names:
+- ang2
+role: 'Angiopoietin-2 (Ang-2, gene ANGPT2) biomarker concentration state or output
+  -- the Tie2-receptor ligand that destabilises vessels and sensitises them to VEGF.
+  Not angiotensin II: the angiotensin II / angiotensin I ratio is `ang2_ang1_ratio`.
+  The specimen (serum, plasma, aqueous humour) is recorded in `compartmentData`.'
+source_aliases:
+- alias: ANG2
+  note: '`Ang-2`, `ANG2`, `angiopoietin-2`, `ANGPT2`.'
+  from: header
+- alias: ANGPT2
+  note: '`Ang-2`, `ANG2`, `angiopoietin-2`, `ANGPT2`.'
+  from: header
+example_models:
+- Diack_2024_faricimab_ang2.R
+- Majid_2024_lenvatinib_biomarkers.R
+gloss: canonical angiopoietin-2 biomarker compartment
+section: Hansson 2013 sunitinib soluble biomarkers

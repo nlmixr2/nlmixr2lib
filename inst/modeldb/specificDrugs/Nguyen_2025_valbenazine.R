@@ -198,16 +198,16 @@ Nguyen_2025_valbenazine <- function() {
     #   F1 = [1 + FMAX * (DOSE - 1) / (ED50 + DOSE - 1)] * (1 + theta10 * FED)
     # Anchored so that F1 = 1 for a 1 mg dose in the fasted state.
     # ---------------------------------------------------------------------
-    lfmax <- log(1.36); label("Maximum increase in relative oral bioavailability above the 1 mg anchor dose, FMAX (unitless)") # Table 1 theta 6: 1.36 (%RSE 10.9; 95% CI 1.07, 1.65)
+    lfrel_max <- log(1.36); label("Maximum increase in relative oral bioavailability above the 1 mg anchor dose, FMAX (unitless)") # Table 1 theta 6: 1.36 (%RSE 10.9; 95% CI 1.07, 1.65)
     led50 <- log(90.1); label("Valbenazine dose achieving 50% of FMAX, ED50 (mg)")                                            # Table 1 theta 7: 90.1 (%RSE 22.9; 95% CI 49.6, 131)
 
     # ---------------------------------------------------------------------
     # Extrinsic covariate effects on absorption -- Table S2 eqs (3) and (4).
     # All three are PROPORTIONAL shifts, entering as (1 + theta * COV).
     # ---------------------------------------------------------------------
-    e_soln_ktr   <-  1.51;    label("Proportional shift in KTR for the oral solution vs capsule (unitless)")   # Table 1 theta 8:  1.51    (%RSE 5.59;  95% CI 1.35, 1.68)
-    e_fed_ktr    <- -0.685;   label("Proportional shift in KTR for the fed vs fasted state (unitless)")        # Table 1 theta 9:  -0.685  (%RSE 0.816; 95% CI -0.696, -0.674)
-    e_fed_fdepot <- -0.0646;  label("Proportional shift in F1 for the fed vs fasted state (unitless)")         # Table 1 theta 10: -0.0646 (%RSE 20.2;  95% CI -0.0901, -0.0391)
+    cov_soln_ktr   <-  1.51;    label("Proportional shift in KTR for the oral solution vs capsule (unitless)")   # Table 1 theta 8:  1.51    (%RSE 5.59;  95% CI 1.35, 1.68)
+    cov_fed_ktr    <- -0.685;   label("Proportional shift in KTR for the fed vs fasted state (unitless)")        # Table 1 theta 9:  -0.685  (%RSE 0.816; 95% CI -0.696, -0.674)
+    cov_fed_fdepot <- -0.0646;  label("Proportional shift in F1 for the fed vs fasted state (unitless)")         # Table 1 theta 10: -0.0646 (%RSE 20.2;  95% CI -0.0901, -0.0391)
 
     # ---------------------------------------------------------------------
     # [+]-alpha-HTBZ (metabolite) structural parameters -- Table 1.
@@ -226,15 +226,15 @@ Nguyen_2025_valbenazine <- function() {
 
     # CYP2D6 phenotype effects on CLM -- Table S2 eq (5), proportional shifts
     # relative to the POOLED extensive-plus-ultra-rapid reference.
-    e_cyp2d6_pm_cl_htbz <- -0.516; label("Proportional shift in CLM for CYP2D6 poor metabolizers (unitless)")         # Table 1 theta 17: -0.516 (%RSE 12.3; 95% CI -0.641, -0.391) -> 51.6% lower CLM
-    e_cyp2d6_im_cl_htbz <- -0.281; label("Proportional shift in CLM for CYP2D6 intermediate metabolizers (unitless)") # Table 1 theta 18: -0.281 (%RSE 15.3; 95% CI -0.366, -0.197) -> 28.1% lower CLM
+    cov_cyp2d6_pm_cl_htbz <- -0.516; label("Proportional shift in CLM for CYP2D6 poor metabolizers (unitless)")         # Table 1 theta 17: -0.516 (%RSE 12.3; 95% CI -0.641, -0.391) -> 51.6% lower CLM
+    cov_cyp2d6_im_cl_htbz <- -0.281; label("Proportional shift in CLM for CYP2D6 intermediate metabolizers (unitless)") # Table 1 theta 18: -0.281 (%RSE 15.3; 95% CI -0.366, -0.197) -> 28.1% lower CLM
 
     # ---------------------------------------------------------------------
     # Allometric body-weight exponents -- Table S2 eqs (1) and (2),
     # centered on a 70 kg reference weight (stated in Table S2).
     # ---------------------------------------------------------------------
-    e_wt_cl <- 0.602; label("Power exponent on (WT/70) for valbenazine CLP/F (unitless)") # Table 1 theta 21: 0.602 (%RSE 21.2; 95% CI 0.352, 0.852)
-    e_wt_vc <- 1.04;  label("Power exponent on (WT/70) for the shared VC/F (unitless)")   # Table 1 theta 22: 1.04  (%RSE 17.0; 95% CI 0.695, 1.39)
+    cov_wt_cl <- 0.602; label("Power exponent on (WT/70) for valbenazine CLP/F (unitless)") # Table 1 theta 21: 0.602 (%RSE 21.2; 95% CI 0.352, 0.852)
+    cov_wt_vc <- 1.04;  label("Power exponent on (WT/70) for the shared VC/F (unitless)")   # Table 1 theta 22: 1.04  (%RSE 17.0; 95% CI 0.695, 1.39)
 
     # ---------------------------------------------------------------------
     # Inter-individual variability -- Table 1, reported as omega^2 on the
@@ -286,9 +286,9 @@ Nguyen_2025_valbenazine <- function() {
     # ---------------------------------------------------------------------
     # Individual valbenazine parameters -- Table S2 eqs (1), (2), (3).
     # ---------------------------------------------------------------------
-    cl  <- exp(lcl  + etalcl)  * (WT / refWt)^e_wt_cl
-    vc  <- exp(lvc  + etalvc)  * (WT / refWt)^e_wt_vc
-    ktr <- exp(lktr + etalktr) * (1 + e_soln_ktr * FORM_SOLUTION) * (1 + e_fed_ktr * FED)
+    cl  <- exp(lcl  + etalcl)  * (WT / refWt)^cov_wt_cl
+    vc  <- exp(lvc  + etalvc)  * (WT / refWt)^cov_wt_vc
+    ktr <- exp(lktr + etalktr) * (1 + cov_soln_ktr * FORM_SOLUTION) * (1 + cov_fed_ktr * FED)
     q   <- exp(lq)
     vp  <- exp(lvp)
 
@@ -299,8 +299,8 @@ Nguyen_2025_valbenazine <- function() {
     # weight effect and etalvc.
     # ---------------------------------------------------------------------
     cl_htbz <- exp(lcl_htbz + etalcl_htbz) *
-               (1 + e_cyp2d6_pm_cl_htbz * CYP2D6_PM) *
-               (1 + e_cyp2d6_im_cl_htbz * CYP2D6_IM)
+               (1 + cov_cyp2d6_pm_cl_htbz * CYP2D6_PM) *
+               (1 + cov_cyp2d6_im_cl_htbz * CYP2D6_IM)
     q_htbz  <- exp(lq_htbz)
     vp_htbz <- exp(lvp_htbz)
 
@@ -310,10 +310,10 @@ Nguyen_2025_valbenazine <- function() {
     # the studied range starts there, so a sub-1-mg dose must not push F1
     # below the anchor value of 1.
     # ---------------------------------------------------------------------
-    fmax   <- exp(lfmax)
+    frel_max   <- exp(lfrel_max)
     ed50   <- exp(led50)
     dosexs <- max(DOSE - 1, 0)
-    fdepot <- (1 + fmax * dosexs / (ed50 + dosexs)) * (1 + e_fed_fdepot * FED)
+    fdepot <- (1 + frel_max * dosexs / (ed50 + dosexs)) * (1 + cov_fed_fdepot * FED)
 
     # ---------------------------------------------------------------------
     # ODE system.

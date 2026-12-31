@@ -54,10 +54,10 @@ Willmann_2021_rivaroxaban <- function() {
         "bodyweight was treated as time-varying in children). Used for",
         "estimated allometric scaling centred on the 82.48 kg reference (the",
         "median bodyweight of the integrated adult popPK analysis in",
-        "reference 19): cl_typ = exp(lcl) * (WT/82.48)^e_wt_cl;",
-        "vc_typ = exp(lvc) * (WT/82.48)^e_wt_vc_vp;",
-        "vp_typ = exp(lvp) * (WT/82.48)^e_wt_vc_vp;",
-        "q_typ  = exp(lq)  * (WT/82.48)^e_wt_q. The volume exponent is",
+        "reference 19): cl_typ = exp(lcl) * (WT/82.48)^cov_wt_cl;",
+        "vc_typ = exp(lvc) * (WT/82.48)^cov_wt_vc_vp;",
+        "vp_typ = exp(lvp) * (WT/82.48)^cov_wt_vc_vp;",
+        "q_typ  = exp(lq)  * (WT/82.48)^cov_wt_q. The volume exponent is",
         "shared across Vc and Vp (Willmann 2021 Table 2 footnote and",
         "control-stream THETA(5))."
       ),
@@ -282,11 +282,11 @@ Willmann_2021_rivaroxaban <- function() {
     # fix the fitted allometric exponents to theoretical or published
     # values'). The exponent on Vc and Vp is shared (control stream
     # THETA(5) used for both V2 and V3).
-    e_wt_cl    <- 0.481
+    cov_wt_cl    <- 0.481
     label("Estimated allometric WT exponent on CL (unitless)")  # Willmann 2021 Table 2: 0.481 (95% CI 0.434-0.527; %CV 4.96)
-    e_wt_vc_vp <- 0.821
+    cov_wt_vc_vp <- 0.821
     label("Estimated allometric WT exponent shared across Vc and Vp (unitless)")  # Willmann 2021 Table 2: 0.821 (95% CI 0.760-0.881; %CV 3.75); shared exponent for Vc and Vp per supplement S2 control stream THETA(5)
-    e_wt_q     <- 0.761
+    cov_wt_q     <- 0.761
     label("Estimated allometric WT exponent on Q (unitless)")  # Willmann 2021 Table 2: 0.761 (95% CI 0.561-0.961; %CV 13.4)
 
     # Dose-dependent relative oral bioavailability function carried over
@@ -302,7 +302,7 @@ Willmann_2021_rivaroxaban <- function() {
     label("Upper asymptote of the dose-dependent relative bioavailability function (unitless)")  # Willmann 2021 supplement S2 $PK: F1MAX = 1.25 (a priori, not estimated)
     f1min <- fixed(0.59)
     label("Lower asymptote of the dose-dependent relative bioavailability function (unitless)")  # Willmann 2021 supplement S2 $PK: F1MIN = 0.59 (a priori, not estimated)
-    d50   <- fixed(14.4 / 82.48)
+    fdepot_dose50   <- fixed(14.4 / 82.48)
     label("Dose-per-weight half-decline scaling parameter of the bioavailability function (mg/kg)")  # Willmann 2021 supplement S2 $PK: D50 = 14.4/82.48 mg/kg (a priori, not estimated)
 
     # Log-fixed bioavailability anchor (lfdepot = log(1) = 0). The
@@ -344,10 +344,10 @@ Willmann_2021_rivaroxaban <- function() {
     # S2 $PK 'IF(FD.EQ.2) KA = THETA(6)').
     ka <- exp(lka) * (1 - FORM_UNDILUTED_SUSP) +
           exp(lka_susp_undiluted) * FORM_UNDILUTED_SUSP
-    cl <- exp(lcl + etalcl) * (WT / 82.48)^e_wt_cl
-    vc <- exp(lvc)          * (WT / 82.48)^e_wt_vc_vp
-    vp <- exp(lvp)          * (WT / 82.48)^e_wt_vc_vp
-    q  <- exp(lq)           * (WT / 82.48)^e_wt_q
+    cl <- exp(lcl + etalcl) * (WT / 82.48)^cov_wt_cl
+    vc <- exp(lvc)          * (WT / 82.48)^cov_wt_vc_vp
+    vp <- exp(lvp)          * (WT / 82.48)^cov_wt_vc_vp
+    q  <- exp(lq)           * (WT / 82.48)^cov_wt_q
 
     # Micro-constants.
     kel <- cl / vc
@@ -359,7 +359,7 @@ Willmann_2021_rivaroxaban <- function() {
     # covariate (per-administration mg/kg). Inter-individual variability
     # is applied multiplicatively to the typical function (NONMEM
     # F1 = TF1 * EXP(ETA(2))).
-    tf1 <- f1min + (f1max - f1min) * exp(-log(2) / d50 * DOSE_RIV_MGKG)
+    tf1 <- f1min + (f1max - f1min) * exp(-log(2) / fdepot_dose50 * DOSE_RIV_MGKG)
     f1  <- tf1 * exp(lfdepot + etalfdepot)
 
     # Two-compartment ODE system: first-order oral absorption from depot

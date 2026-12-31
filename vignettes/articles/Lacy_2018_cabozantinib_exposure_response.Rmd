@@ -113,7 +113,7 @@ The table collects the trail in one place.
 | Tumor IIVs                                                        | see model file    | ER Supplemental Table 3                                                         |
 | DMAK hazard equation                                              | n/a               | Eqs. 6-8, paper Methods "Dose modification" subsection                          |
 | `lhaz_base` -> theta_base                                         | -5.4              | ER Supplemental Table 3 (all dose modification RTTE row)                        |
-| `e_cav_haz` -> theta_drug                                         | 0.000807 per ng/mL| ER Supplemental Table 3                                                         |
+| `cov_cav_haz` -> theta_drug                                         | 0.000807 per ng/mL| ER Supplemental Table 3                                                         |
 | `lhaz_base_hold` -> theta_base-hold                               | -2.7              | ER Supplemental Table 3                                                         |
 | DMAK IIV on lhaz_base                                             | 0.655 (variance)  | ER Supplemental Table 3                                                         |
 
@@ -294,7 +294,7 @@ ggplot(dmak_summary, aes(time, sur_median, colour = cohort)) +
 ```{r dmak-hazard-ratio}
 # Reproduce a per-day hazard ratio of 60 mg vs 20 mg from the typical
 # active-dose hazard expression. The mu in the model file is theta_drug =
-# e_cav_haz = 0.000807 per ng/mL of CAV, so HR(60 mg vs 20 mg) =
+# cov_cav_haz = 0.000807 per ng/mL of CAV, so HR(60 mg vs 20 mg) =
 # exp(theta_drug * (CAV_60 - CAV_20)).
 theta_drug <- 0.000807
 cav_60     <- 1125

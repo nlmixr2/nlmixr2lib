@@ -1,0 +1,34 @@
+names:
+- SNP_ABCB1_RS2032582_TG
+type: binary
+scope: specific
+units: (binary)
+description: Binary genotype indicator for the *ABCB1* rs2032582 single-nucleotide
+  polymorphism (conventionally written c.2677G>T/A, p.Ala893Ser/Thr; exon 21; encodes
+  P-glycoprotein / MDR1). 1 = the subject's reported genotype string is `TG`; 0 =
+  otherwise. Time-fixed per subject (germline genotype). One of five indicators (`_TG`,
+  `_GG`, `_TT`, `_AG`, `_GT`) that together encode the founding source's six-level
+  genotype covariate, with the `AT` genotype as the common reference (all five indicators
+  0). Named by the **reported genotype letters**, following the `SNP_ABCB1_RS1045642_GA`
+  / `_GG` precedent, because the founding source does not state which allele is wild
+  type.
+reference_category: 0 in combination with `SNP_ABCB1_RS2032582_GG`, `_TT`, `_AG` and
+  `_GT` all 0, i.e. the `AT` genotype group (`Z3 = 0` in Zhang 2018).
+example_models: Zhang_2018_sunitinib.R
+notes: 'rs2032582 is **tri-allelic** (G / T / A), so the genotype space is larger
+  than the usual three levels; Zhang 2018 observed six genotype strings (AT, TG, GG,
+  TT, AG, GT) in 53 Chinese renal-cell-carcinoma patients and fitted a separate coefficient
+  for each non-reference level. **The source distinguishes `TG` from `GT`** and assigns
+  them materially different coefficients (0.314 versus 0.0456) even though the two
+  strings denote the same unordered heterozygous genotype; the allele order in the
+  source''s genotype strings is therefore load-bearing and is reproduced rather than
+  collapsed, since collapsing would require choosing one of two published estimates.
+  An extraction whose source reports rs2032582 as unordered genotypes should register
+  its own members rather than reusing this pair. Distinct from the pooled-stratum
+  encoding in Zhang 2018 Table 2 (GG / "GT/A" / "AA/TT/TA"), which is the association
+  analysis''s grouping and does **not** match the popPK model''s six-level coding,
+  so the Table 2 counts cannot be used to recover per-level frequencies for this family.
+  Both indicators in a pair must always be used together with the other three: a model
+  that references a subset has mis-specified the reference category.'
+gloss: canonical for ABCB1 rs2032582 TG genotype indicator
+section: Pharmacogenomic SNPs

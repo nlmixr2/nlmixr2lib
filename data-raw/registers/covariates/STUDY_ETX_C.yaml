@@ -1,0 +1,20 @@
+names:
+- STUDY_ETX_C
+type: binary
+scope: specific
+units: (binary)
+description: '1 = piglet from study C of the pooled porcine endotoxaemia analysis
+  of Thorsted 2019 (Table 1: six-hour IV infusion of E. coli O111:B4 endotoxin at
+  0-16 ug/kg/h, batch potency 3000 EU/ug, n = 20; ETX by Endochrome, TNF-alpha by
+  BioSource, IL-6 by Quantikine); 0 = otherwise. Subject-level (time-fixed).'
+reference_category: 0. One of the mutually exclusive four-member set `STUDY_ETX_C`..
+  `STUDY_ETX_F`; all four 0 means study A or B, the implicit reference.
+example_models: Thorsted_2019_endotoxin.R
+notes: 'Follows the auto-approved `STUDY_<id>` canonical family, named for the challenge
+  agent rather than the bare letter so it cannot collide with another paper''s study
+  C (precedent `STUDY_EMPA_A`..`E`). The study effects are assay effects: Table 2
+  labels each baseline by assay and study. Study A and B have no indicator of their
+  own because no parameter separates them. The held-out evaluation study G is not
+  part of the fit and has no indicator.'
+gloss: canonical for Thorsted 2019 piglet endotoxin study C cohort indicator
+section: Molecule-level physicochemical / developability attributes

@@ -97,7 +97,7 @@ In summary:
 | Fourier baseline, period 8 h | Equation 4 and the text below it |
 | Exponential BSV on A0 / E0 (and Emax, ED50, EC50) | Equation 5 |
 | Additive BSV on A1, B1, A2, B2 with one shared variance | Equation 6 and the text below it |
-| Proportional residual error | Equation 7 |
+| Additive residual error on log-transformed glucose | Equation 7 |
 | Models 1-2 parameters | Table 1 |
 | Models 3-4 parameters | Table 2 |
 | Models 5-6 parameters | Table 3 |
@@ -361,7 +361,7 @@ sims |>
 
 Two checks tie the simulated cohort to the typical-value model. First, the
 simulated median at the drug-free level should sit on E0: the etas are centred
-on zero and the proportional residual error is symmetric. Second, for the dose
+on zero and the log-normal residual error has a median ratio of 1. Second, for the dose
 models (1 and 3) each subject's fractional glucose remaining at 20 mg/day,
 `1 - f * Emax_i` with `f = 20 / (20 + ED50)`, is monotone in that subject's
 Emax, so its median is exactly the typical value. (The cohort median of glucose
@@ -456,8 +456,8 @@ glibenclamide concentrations.
 * **Near-zero BSV.** ED50 in Model 1 (0.01% CV) and EC50 in Model 2 (0.04% CV)
   are kept as the tiny variances printed rather than dropped.
 * **Residual error.** The glucose data were log-transformed and fitted with an
-  additive error on the log scale; Equation 7 prints the proportional form,
-  which is used here. The residual SD is the printed %CV (for example 15% for
+  additive error on the log scale, encoded as `lnorm()` (Equation 7 also
+  writes it in proportional form). The residual SD is the printed %CV
   Model 1); the printed variance (0.02) is the same value rounded.
 * **CL/F in the Cpss models.** The paper computed each subject's Cpss from
   their individual CL/F from the companion PK model, which is not published per

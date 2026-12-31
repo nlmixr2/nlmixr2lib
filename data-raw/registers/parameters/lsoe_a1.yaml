@@ -1,0 +1,38 @@
+names:
+- lsoe_a1
+- lsoe_a2
+- lsoe_a3
+- lsoe_lambda1
+- lsoe_lambda2
+- lsoe_lambda3
+type: log-transformed-pk
+role: Logs of the pre-factors `A_j` and the biological rate constants `lambda_j` (1
+  / time) of an empirical sum-of-exponentials (SOE) fit function `f(t) = sum_j s_j
+  * A_j * exp(-(lambda_j + lambda_phys) * t)` describing the time-activity curve of
+  one organ or lesion after a radiopharmaceutical injection, as used for time-integrated
+  activity (TIA / TIAC) estimation in molecular-radiotherapy dosimetry. `A_j` carries
+  the units of the curve (usually percent or fraction of injected activity); `lambda_phys`
+  is the physical decay constant of the radionuclide, a physical constant hard-coded
+  in `model()` rather than a parameter. The sign `s_j` of each term is part of the
+  fit function, not of the parameter, so `A_j` stays positive (`f(t) = A1 e1 + A2
+  e2 - A3 e3 - (A1 + A2 - A3) e_bc` in Budiansah 2026). Bare forms inside `model()`
+  are `soe_a<j>` / `soe_lambda<j>`; etas follow the ordinary rule (`etalsoe_a2`, IOV
+  `etaiov_lsoe_a1_1`).
+source_aliases:
+- alias: A1
+  note: '`A1`, `A2`, `A3`, `lambda1`, `lambda2`, `lambda3` -- Budiansah 2026 Eq. 1
+    and Table 1 (also the notation of the Hardiansyah-group fit functions f2a-f6b).'
+  from: bullet
+example_models: Budiansah_2026_lu177psma617.R
+notes: 'Ratified 2026-12-24. Organ-agnostic: a tumour or salivary-gland SOE fit reuses
+  the same names, and the organ is named by the output. Distinct from `lalpha` / `lbeta`,
+  which are the hybrid disposition rate constants of a two-compartment model whose
+  micro-constants are derived in `model()`; an SOE fit function has no compartmental
+  interpretation. Distinct from the unregistered `llambda1` of Weibull hazard and
+  tumour-growth models. When a source reports the macro coefficients A and B rather
+  than a volume, the canonical encoding derives `lvc` (Dref / (A + B) for coefficients
+  at a reference dose Dref) and `lk21` ((A beta + B alpha) / (A + B)) in `ini()`,
+  as in `Kinsale_2024_islatravir_rat.R`, rather than introducing coefficient parameters.'
+gloss: canonical log-transformed coefficients and biological rate constants of a sum-of-exponentials
+  time-activity fit function
+section: Log-transformed structural PK parameters

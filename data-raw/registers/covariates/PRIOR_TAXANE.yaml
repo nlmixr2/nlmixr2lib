@@ -1,0 +1,29 @@
+names:
+- PRIOR_TAXANE
+type: binary
+scope: specific
+units: (binary)
+description: '1 = subject received any prior taxane regimen (docetaxel, paclitaxel,
+  cabazitaxel, etc.) before study entry, 0 = taxane-naive. Time-invariant within a
+  subject (records treatment history at baseline). Oncology-pretreatment indicator:
+  relevant for cohorts in which prior taxane exposure plausibly alters disease biology
+  (e.g., advanced / castration-resistant prostate cancer, where taxane pretreatment
+  is associated with more advanced disease and selects for taxane-resistant clones).'
+reference_category: 0 (taxane-naive).
+source_aliases:
+- alias: PTAX
+  note: '`PTAX` -- used in `vanHasselt_2015_eribulin.R` (van Hasselt 2015 paper notation;
+    binary 0 / 1 for prior docetaxel pretreatment).'
+  from: bullet
+example_models: vanHasselt_2015_eribulin.R
+notes: 'Pairs with `PRIOR_TAXANE_DAYS` when a continuous duration-of-pretreatment
+  is also relevant (e.g., van Hasselt 2015 uses both: PTAX on PSA0 and NTRT on KD).
+  Distinct from `CONMED_*` (which is concomitant medication during the study, not
+  pretreatment history) and from generic `PRIOR_*` chemotherapy indicators (which
+  would warrant a separate canonical when a paper differentiates by drug class rather
+  than collapsing to taxanes). Scope: specific because the population semantics (CRPC)
+  and the "any prior taxane" pooling are tied to van Hasselt 2015; future papers that
+  distinguish per-drug pretreatment (docetaxel vs paclitaxel vs cabazitaxel separately)
+  should register parallel canonicals rather than overloading `PRIOR_TAXANE`.'
+gloss: canonical for binary prior-taxane chemotherapy indicator
+section: Disease / treatment history

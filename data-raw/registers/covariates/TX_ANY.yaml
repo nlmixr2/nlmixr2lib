@@ -1,0 +1,41 @@
+names:
+- TX_ANY
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator that the subject is the recipient of any solid-organ
+  graft, contrasted against a **non-transplant** patient. 1 = recipient of any solid-organ
+  transplant (kidney, liver, heart, lung, pancreas, or a combination); 0 = non-transplant
+  patient. Time-fixed per subject (assigned at transplantation date). Used when a
+  population PK analysis pools transplant recipients with patients who have never
+  been transplanted and tests the transplant-vs-non-transplant contrast as a PK covariate
+  -- typically because transplant recipients differ from the rest of the cohort in
+  renal function, immunosuppressive co-medication, and general physiological reserve
+  in ways the measured covariates do not fully capture.
+reference_category: 0 (non-transplant patient; the complement group is defined per-model
+  -- in Yuen 1995 it is the CMV-retinitis and CMV-urine-shedding patients who make
+  up 48 of the 53 subjects).
+source_aliases:
+- alias: T
+  note: '`T` -- single-letter column name used in `Yuen_1995_ganciclovir.R` (Yang
+    2023 Table 3 footnote: "T: T = 0 for non-transplant patients and 0.76 for transplant
+    patients"; the source folds the coefficient into the column''s coded value, so
+    store the canonical column as a plain 0 / 1 indicator and carry 0.76 as a named
+    `ini` parameter).'
+  from: bullet
+example_models: Yuen_1995_ganciclovir.R
+notes: 'Distinct in kind from the organ-specific canonicals `TX_LIVER` / `TX_HEART`
+  / `TX_LUNG`, which partition **within** a transplant cohort (their reference category
+  is a different solid-organ graft, not the absence of a transplant). `TX_ANY` and
+  the organ-specific siblings can coexist in one dataset -- `TX_ANY = 1` holds for
+  every subject with any `TX_*` indicator set -- but `TX_ANY` must **NOT** be inferred
+  from the organ-specific indicators when the cohort contains non-transplant patients,
+  because a subject with `TX_LIVER = 0` may be either a non-liver graft recipient
+  or a non-transplant patient. Also distinct from `DIS_CMV` (transplant-recipient-with-CMV
+  vs non-CMV subject: that canonical conflates transplant status with CMV infection
+  and its reference group is a healthy volunteer or phase I participant, not a non-transplant
+  patient) and from `DONOR_DECEASED` (graft source among transplant recipients). Scope:
+  specific, because the reference complement is paper-defined.'
+gloss: canonical for any-solid-organ-transplant indicator against a non-transplant
+  reference
+section: Surgical history / disease state

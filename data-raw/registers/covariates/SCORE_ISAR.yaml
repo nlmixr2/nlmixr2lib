@@ -1,0 +1,25 @@
+names:
+- SCORE_ISAR
+type: continuous
+scope: specific
+units: (score)
+description: 'Identification of Seniors At Risk (ISAR) score: a six-item yes/no screening
+  questionnaire for functional decline and adverse outcomes in older adults presenting
+  to hospital (McCusker J, Bellavance F, Cardin S, et al. J Am Geriatr Soc 1999;47(10):1229-1237).
+  One point per positive item (pre-morbid dependence, recent increase in dependence,
+  recent hospitalisation, impaired vision, impaired memory, polypharmacy of three
+  or more drugs), so the score is an integer 0-6; higher = frailer. Commonly dichotomised
+  at 2/3 (0-2 fit, >= 3 frail). Units: SCORE_ISAR units, 0-6 score.'
+source_aliases:
+- alias: ISAR
+  note: '`ISAR` -- printed symbol in Al-Qurain 2022 (Table 1, Table 3 ''ISAR effect
+    on Q''); same quantity, no value transformation.'
+  from: bullet
+example_models: AlQurain_2022_tramadol.R
+notes: 'Reference: used as an uncentred exponential `exp(beta * SCORE_ISAR)` in the
+  founding model, so the printed typical value is the value at ISAR = 0. Check the
+  source equation for centring before reuse. Named per the `SCORE_<instrument>` family
+  (`SCORE_CCI`, `SCORE_MMSE`, ...). A frailty SCREEN, not a frailty phenotype (Fried)
+  or a deficit-accumulation frailty index; do not substitute either for it.'
+gloss: canonical for Identification of Seniors At Risk frailty screening score
+section: Critical-illness severity

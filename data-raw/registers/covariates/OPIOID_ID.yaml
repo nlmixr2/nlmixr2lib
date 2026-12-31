@@ -1,0 +1,29 @@
+names:
+- OPIOID_ID
+type: categorical
+scope: specific
+units: (categorical)
+description: 'Integer 1..13 selecting which ligand from the Mann 2022 Supplement 1
+  Table S2 binding-kinetic panel (1..12) or the Laffont 2024 Supplementary Table S3
+  scaling-derived extension (13 = nalmefene) occupies the opioid-agonist slot of a
+  multi-ligand competitive mu-opioid-receptor binding model at simulation time. The
+  same compiled binding model can simulate any agonist in the panel without re-instantiation
+  by varying OPIOID_ID per subject (or per simulation arm). Mapping (preserved verbatim
+  in `Mann_2022_mu_receptor_binding.R::ini`): 1 = alfentanil; 2 = buprenorphine; 3
+  = butyryl fentanyl; 4 = carfentanil; 5 = fluorobutyryl fentanyl; 6 = fentanyl; 7
+  = fluoroisobutyryl fentanyl; 8 = furanyl fentanyl; 9 = isobutyryl fentanyl; 10 =
+  naloxone; 11 = remifentanil; 12 = sufentanil; 13 = nalmefene (added from the Laffont
+  2024 Supp Table S3 scaling approach over Cassel 2005). Out-of-range values cause
+  every dispatch indicator to evaluate to 0, which zeros the agonist slot rates rather
+  than throwing an error.'
+reference_category: n/a (every value selects a distinct ligand parameter set).
+example_models: Mann_2022_mu_receptor_binding.R
+notes: 'Scope: specific because the integer-to-ligand mapping is anchored to Mann
+  2022 Table S2 row order, with the Laffont 2024 / Laffont 2025 13th-ligand extension
+  preserving that anchoring (nalmefene appended at index 13, not inserted alphabetically).
+  The maintainers authorised this 13th-ligand expansion on 2026-05-29; it was carried
+  out after confirming the nalmefene Kon/Koff/n values are explicitly published as
+  final values in Laffont 2024 Supplementary Table S3 (a primary source).'
+gloss: canonical for opioid-agonist ligand selector in the Mann 2022 mu-receptor binding
+  panel
+section: Receptor-binding ligand selection and pharmacological-chain inputs

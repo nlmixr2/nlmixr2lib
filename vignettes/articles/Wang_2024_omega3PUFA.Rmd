@@ -81,9 +81,9 @@ for review.
 | `lka` (Ka) | 1.175 1/h | Table 2, "Final model" column; printed Ka equation, p. 3 |
 | `lvc` (V/F) | 26.151 L | Table 2, "Final model" column; printed V equation, p. 3 |
 | `lcl` (CL/F) | 0.411 L/h | Table 2, "Final model" column; printed CL equation, p. 3 |
-| `e_hdlc_ka` | 0.007 | Printed final-model equation, p. 3: `Ka = 1.175 * (HDL/1.38)^0.007` |
-| `e_hdlc_vc` | -0.535 | Printed final-model equation, p. 3: `V = 26.151 * (HDL/1.38)^(-0.535)` |
-| `e_hdlc_cl` | 0.285 | Printed final-model equation, p. 3: `CL = 0.411 * (HDL/1.38)^0.285` |
+| `cov_hdlc_ka` | 0.007 | Printed final-model equation, p. 3: `Ka = 1.175 * (HDL/1.38)^0.007` |
+| `cov_hdlc_vc` | -0.535 | Printed final-model equation, p. 3: `V = 26.151 * (HDL/1.38)^(-0.535)` |
+| `cov_hdlc_cl` | 0.285 | Printed final-model equation, p. 3: `CL = 0.411 * (HDL/1.38)^0.285` |
 | HDL-C reference value | 1.38 mmol/L | Table 1 (cohort mean HDL); appears as the divisor in all three printed equations |
 | `le0` (E0) | 5.641 % | Table 2, "Final model" column |
 | `lec50` (IC50) | 0.090 g/L | Table 2, "Final model" column |
@@ -244,9 +244,9 @@ correctly rather than validating the estimates themselves.
 
 ```{r identity_checks}
 th   <- rxode2::rxode(mod)$theta
-ka_i <- exp(th[["lka"]]) * (hdl_strata$HDLC / 1.38)^th[["e_hdlc_ka"]]
-vc_i <- exp(th[["lvc"]]) * (hdl_strata$HDLC / 1.38)^th[["e_hdlc_vc"]]
-cl_i <- exp(th[["lcl"]]) * (hdl_strata$HDLC / 1.38)^th[["e_hdlc_cl"]]
+ka_i <- exp(th[["lka"]]) * (hdl_strata$HDLC / 1.38)^th[["cov_hdlc_ka"]]
+vc_i <- exp(th[["lvc"]]) * (hdl_strata$HDLC / 1.38)^th[["cov_hdlc_vc"]]
+cl_i <- exp(th[["lcl"]]) * (hdl_strata$HDLC / 1.38)^th[["cov_hdlc_cl"]]
 kel_i <- cl_i / vc_i
 
 nca_wide <- as.data.frame(nca_res) |>
@@ -484,8 +484,8 @@ prediction of the packaged PK and PD parameters together.
 ```{r hdlc-effect}
 hdl_grid <- tibble(HDLC = seq(0.77, 2.49, length.out = 60)) |>
   mutate(
-    `CL/F (L/h)` = exp(th[["lcl"]]) * (HDLC / 1.38)^th[["e_hdlc_cl"]],
-    `V/F (L)`    = exp(th[["lvc"]]) * (HDLC / 1.38)^th[["e_hdlc_vc"]],
+    `CL/F (L/h)` = exp(th[["lcl"]]) * (HDLC / 1.38)^th[["cov_hdlc_cl"]],
+    `V/F (L)`    = exp(th[["lvc"]]) * (HDLC / 1.38)^th[["cov_hdlc_vc"]],
     `Half-life (h)` = log(2) * `V/F (L)` / `CL/F (L/h)`
   ) |>
   tidyr::pivot_longer(-HDLC, names_to = "parameter", values_to = "value")

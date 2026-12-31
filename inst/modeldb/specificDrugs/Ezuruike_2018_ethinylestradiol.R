@@ -322,7 +322,7 @@ Ezuruike_2018_ethinylestradiol <- function() {
     # Ezuruike 2018 Table 4, 'CL R (L/h)' = 2.079. The Results derive it
     # as 6% of a mean oral clearance of 34.6 L/h.
 
-    lcl_nonren <- fixed(log(9.983054))
+    lcl_nonrenal <- fixed(log(9.983054))
     label("Hepatic metabolic clearance at baseline CLH (L/h)")
     # NOT printed directly; an arithmetic consequence of two printed
     # numbers. Figure 3b gives the optimized model's own predicted mean
@@ -366,13 +366,13 @@ Ezuruike_2018_ethinylestradiol <- function() {
     # published voriconazole AUC ratio of 1.40 is unattainable unless it
     # exceeds about 0.22, and the held-out Cmax ratios are reproduced
     # best over 0.35-0.40. See the vignette sensitivity analysis.
-    lcl_int_g_cyp3a4 <- fixed(log(2.518448))
+    lclint_gut_cyp3a4 <- fixed(log(2.518448))
     label("Gut-wall unbound intrinsic clearance via CYP3A4 (L/h)")
 
-    lcl_int_g_cyp2c9 <- fixed(log(1.171266))
+    lclint_gut_cyp2c9 <- fixed(log(1.171266))
     label("Gut-wall unbound intrinsic clearance via CYP2C9 (L/h)")
 
-    lcl_int_g_other <- fixed(log(5.534571))
+    lclint_gut_other <- fixed(log(5.534571))
     label("Gut-wall unbound intrinsic clearance via sulfation and glucuronidation (L/h)")
 
     qgut <- fixed(11.74)
@@ -419,25 +419,25 @@ Ezuruike_2018_ethinylestradiol <- function() {
     # ketoconazole 0.222 < fluconazole 0.666 < 1 < efavirenz 2.58 ~
     # carbamazepine 2.61 < rifampicin 300 mg 4.35 < rifampicin 600 mg
     # 4.85 -- which is a free consistency check on the whole set.
-    e_conmed_ketoconazole_cyp3a4 <- fixed(log(0.2223))
+    cov_conmed_ketoconazole_cyp3a4 <- fixed(log(0.2223))
     label("log relative CYP3A4 activity with ketoconazole 200 mg twice daily (unitless)")
 
-    e_conmed_voriconazole_cyp3a4 <- fixed(log(0.1314))
+    cov_conmed_voriconazole_cyp3a4 <- fixed(log(0.1314))
     label("log relative CYP3A4 activity with voriconazole (unitless)")
 
-    e_conmed_fluconazole_cyp3a4 <- fixed(log(0.6655))
+    cov_conmed_fluconazole_cyp3a4 <- fixed(log(0.6655))
     label("log relative CYP3A4 activity with fluconazole 300 mg single dose (unitless)")
 
-    e_conmed_cbz_cyp3a4 <- fixed(log(2.6055))
+    cov_conmed_cbz_cyp3a4 <- fixed(log(2.6055))
     label("log relative CYP3A4 activity with carbamazepine (unitless)")
 
-    e_conmed_efv_cyp3a4 <- fixed(log(2.5796))
+    cov_conmed_efv_cyp3a4 <- fixed(log(2.5796))
     label("log relative CYP3A4 activity with efavirenz 600 mg once daily (unitless)")
 
-    e_conmed_rifampicin_cyp3a4 <- fixed(log(4.8546))
+    cov_conmed_rifampicin_cyp3a4 <- fixed(log(4.8546))
     label("log relative CYP3A4 activity with rifampicin 600 mg once daily (unitless)")
 
-    e_dose_rifampicin_cyp3a4 <- fixed(log(4.8546 / 4.3542))
+    cov_dose_rifampicin_cyp3a4 <- fixed(log(4.8546 / 4.3542))
     label("Change in log relative CYP3A4 activity per 300 mg of daily rifampicin (unitless)")
     # The two simulated rifampicin levels give back-solved activities of
     # 4.3542 (300 mg once daily, Table 1 AUC ratio 0.40) and 4.8546
@@ -457,7 +457,7 @@ Ezuruike_2018_ethinylestradiol <- function() {
     k12 <- exp(lk12)
     k21 <- exp(lk21)
     cl_renal <- exp(lcl_renal)
-    cl_nonren <- exp(lcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal)
 
     # ------------------------------------------------------------------
     # 2. Relative CYP activity contributed by a coadministered modulator.
@@ -469,19 +469,19 @@ Ezuruike_2018_ethinylestradiol <- function() {
     # 0.015 umol/L; it is the only arm that also moves the non-CYP3A4
     # CYPs, and the only arm whose AUC is not used to calibrate anything.
     # ------------------------------------------------------------------
-    lact_rif <- e_conmed_rifampicin_cyp3a4 +
-      e_dose_rifampicin_cyp3a4 * (DOSE_RIFAMPICIN_MG - 600) / 300
+    lact_rif <- cov_conmed_rifampicin_cyp3a4 +
+      cov_dose_rifampicin_cyp3a4 * (DOSE_RIFAMPICIN_MG - 600) / 300
 
     a3a4 <- exp(
-      e_conmed_ketoconazole_cyp3a4 * CONMED_KETOCONAZOLE +
-        e_conmed_ketoconazole_cyp3a4 * CONMED_PANCYP_INH +
-        e_conmed_voriconazole_cyp3a4 * CONMED_VORICONAZOLE +
-        e_conmed_fluconazole_cyp3a4 * CONMED_FLUCONAZOLE +
-        e_conmed_cbz_cyp3a4 * CONMED_CBZ +
-        e_conmed_efv_cyp3a4 * CONMED_EFV +
+      cov_conmed_ketoconazole_cyp3a4 * CONMED_KETOCONAZOLE +
+        cov_conmed_ketoconazole_cyp3a4 * CONMED_PANCYP_INH +
+        cov_conmed_voriconazole_cyp3a4 * CONMED_VORICONAZOLE +
+        cov_conmed_fluconazole_cyp3a4 * CONMED_FLUCONAZOLE +
+        cov_conmed_cbz_cyp3a4 * CONMED_CBZ +
+        cov_conmed_efv_cyp3a4 * CONMED_EFV +
         lact_rif * CONMED_RIFAMPICIN
     )
-    aoth <- exp(e_conmed_ketoconazole_cyp3a4 * CONMED_PANCYP_INH)
+    aoth <- exp(cov_conmed_ketoconazole_cyp3a4 * CONMED_PANCYP_INH)
 
     # ------------------------------------------------------------------
     # 3. Hepatic arm. Multiplying an intrinsic clearance by a factor A
@@ -494,7 +494,7 @@ Ezuruike_2018_ethinylestradiol <- function() {
     m <- fm_ugt1a1 + fm_other + fm_cyp3a4 * a3a4 + fmcyp_oth * aoth
     hfac <- 1 - eh + eh * m
     fhep <- (1 - eh) / hfac
-    cl <- cl_renal + cl_nonren * m / hfac
+    cl <- cl_renal + cl_nonrenal * m / hfac
     kel <- cl / vc
 
     # ------------------------------------------------------------------
@@ -503,9 +503,9 @@ Ezuruike_2018_ethinylestradiol <- function() {
     # (Table 4), so the unbound and total gut intrinsic clearances are
     # the same number.
     # ------------------------------------------------------------------
-    cl_int_g <- exp(lcl_int_g_cyp3a4) * a3a4 +
-      exp(lcl_int_g_cyp2c9) * aoth +
-      exp(lcl_int_g_other)
+    cl_int_g <- exp(lclint_gut_cyp3a4) * a3a4 +
+      exp(lclint_gut_cyp2c9) * aoth +
+      exp(lclint_gut_other)
     egut <- cl_int_g / (qgut + cl_int_g)
 
     # ------------------------------------------------------------------

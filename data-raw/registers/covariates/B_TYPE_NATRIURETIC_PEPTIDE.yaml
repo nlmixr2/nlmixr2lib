@@ -1,0 +1,33 @@
+names: B_TYPE_NATRIURETIC_PEPTIDE
+type: continuous
+scope: general
+units: pg/mL
+description: Plasma concentration of B-type (brain) natriuretic peptide, the biologically
+  active 32-amino-acid hormone secreted by cardiac ventricular myocytes in response
+  to increased wall stress. A standard laboratory index of cardiac stress and volume
+  overload, and a risk marker for heart failure and fluid retention. Baseline or time-varying;
+  document which per model via `covariateData[[B_TYPE_NATRIURETIC_PEPTIDE]]$notes`.
+source_aliases:
+- alias: BBNP
+  note: '`BBNP` -- Koomen 2021 Supplementary Materials NONMEM data item (''Baseline
+    BNP in DB''); same units and orientation.'
+  from: bullet
+- alias: BNP
+  note: '`BNP` -- the standard abbreviation; not used as the column name because new
+    canonicals spell the analyte out (as `PARATHYROID_HORMONE` over `PTH`).'
+  from: bullet
+example_models:
+- Koomen_2021_atrasentan_hf_edema.R
+- Hahn_2020_ringerLactate.R
+notes: 'Reference: continuous. Reference values observed: 51 pg/mL (Koomen 2021 SONAR
+  double-blind baseline centring value, used as the uncentred linear ratio `B_TYPE_NATRIURETIC_PEPTIDE
+  / 51` in the log hazard). pg/mL (equivalently ng/L) is the near-universal clinical
+  reporting unit; document the unit actually used via `covariateData[[B_TYPE_NATRIURETIC_PEPTIDE]]$units`.
+  Distinct from `NTPROBNP`, the inactive N-terminal fragment co-secreted with BNP:
+  the two are measured by different assays, have different half-lives and circulate
+  at different concentrations (NT-proBNP is typically several-fold higher in pg/mL),
+  so a coefficient fitted on one does not transfer to the other. Values span an order
+  of magnitude within a cohort (Koomen 2021 Table 1: median 47-48 pg/mL, IQR about
+  25-87 pg/mL), so a simulated cohort should draw this covariate on the log scale.'
+gloss: canonical for plasma B-type natriuretic peptide
+section: Renal-replacement-therapy (RRT) family -- section-header policy

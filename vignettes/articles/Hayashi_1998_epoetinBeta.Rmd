@@ -57,10 +57,10 @@ in the model file for the derivation.
 | `lka` (apparent ka at WT=62 kg) | `log(0.0430)` (= ka 0.0430 1/h) | Table 4 Results text "k_a = 0.0430 +/- 0.002 h^-1" |
 | `lcl` (apparent CL/F at reference covariates) | `log(2.978)` (= CL/F 2.978 L/h) | Derived: k_e (0.207) * V/F (14.4); Table 4 |
 | `lvc` (apparent V/F at WT=62 kg) | `log(14.4)` (= V/F 14.4 L) | Table 4 row "V/F (l)" |
-| `e_wt_ka` (WT^-1.92 on ka) | -1.92 | Table 4 row "theta_ka^WT" (SE 0.95) |
-| `e_wt_cl_vc` (WT^0.776 shared on CL/F and V/F) | 0.776 | Table 4 row "theta_V/F^WT" (SE 0.235); inherited by CL/F via CL=ke*V/F |
-| `e_creat_cl` (CREAT^-0.542 on CL/F) | -0.542 | Table 4 row "theta_ke^Cr" (SE 0.288) |
-| `e_age_cl` (AGE^-1.13 on CL/F) | -1.13 | Table 4 row "theta_ke^Age" (SE 0.69) |
+| `cov_wt_ka` (WT^-1.92 on ka) | -1.92 | Table 4 row "theta_ka^WT" (SE 0.95) |
+| `cov_wt_cl_vc` (WT^0.776 shared on CL/F and V/F) | 0.776 | Table 4 row "theta_V/F^WT" (SE 0.235); inherited by CL/F via CL=ke*V/F |
+| `cov_creat_cl` (CREAT^-0.542 on CL/F) | -0.542 | Table 4 row "theta_ke^Cr" (SE 0.288) |
+| `cov_age_cl` (AGE^-1.13 on CL/F) | -1.13 | Table 4 row "theta_ke^Age" (SE 0.69) |
 | `lrbase` (apparent E1/F endogenous production) | `log(76.1)` (= 76.1 IU/h) | Table 4 row "theta_E1/F" (SE 5.1) |
 | `lra` (circadian amplitude) | `log(0.0986)` (= 9.86%) | Table 4 row "theta_Amp" (SE 0.0200) |
 | `ltacro` (acrophase, h after midnight) | `log(0.256)` | Derived: T_peak = 15 - 24/(2*pi)*3.86 = 0.256 h; Table 4 row "theta_Ph" t_0 = 3.86 (SE 0.18) |

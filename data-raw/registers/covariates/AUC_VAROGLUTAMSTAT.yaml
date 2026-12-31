@@ -1,0 +1,20 @@
+names:
+- AUC_VAROGLUTAMSTAT
+type: continuous
+scope: specific
+units: ng*h/mL
+description: Total plasma varoglutamstat (PQ912) area under the concentration-time
+  curve over one 12 h twice-daily dosing interval at steady state (AUC0-12h on day
+  7 or 11 of repeated dosing), used as the exposure input of an algebraic projection
+  of CSF concentration and CSF glutaminyl cyclase inhibition.
+example_models: Lues_2015_varoglutamstat_csf_projection.R
+notes: 'Reference: enters linearly (CSF AUC = 0.05 * AUC_VAROGLUTAMSTAT, mean CSF
+  concentration = CSF AUC / 12 h). 0 for drug-free records. Lues 2015 Table 2 cohort
+  geometric means range from 120 ng*h/mL (20 mg twice daily) to 24,549 ng*h/mL (800
+  mg twice daily). Member of the `AUC_<DRUG>` family, with the INN spelled out. The
+  model divides by the 12 h interval, so a 24 h or single-dose AUC must not be supplied
+  under this name. Distinct from [[CONC_VAROGLUTAMSTAT_NGML]], the assay-well concentration
+  of the companion concentration-response models.'
+gloss: canonical for steady-state plasma varoglutamstat AUC over the 12 h twice-daily
+  dosing interval
+section: Drug exposure metrics

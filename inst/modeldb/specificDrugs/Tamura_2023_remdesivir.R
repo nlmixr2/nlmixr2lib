@@ -186,7 +186,7 @@ Tamura_2023_remdesivir <- function() {
     lcl_met <- fixed(log(51.8))
     label("Remdesivir metabolic (GS-441524-forming) clearance CLpm (L/h)")     # Tamura 2023 Table 2: CLpm = 51.8 L/h FIX (= 863 mL/min); Methods 'Pharmacokinetic analysis' and Table 2 footnote, from cohort 5 (150 mg) of the previous single-dose study
 
-    lcl_nonmet <- fixed(log(4.69))
+    lcl_renal <- fixed(log(4.69))
     label("Remdesivir renal (non-forming) clearance CLp (L/h)")                # Tamura 2023 Table 2: CLp = 4.69 L/h FIX (= 78.1 mL/min); Methods 'Pharmacokinetic analysis' and Table 2 footnote
 
     lvc <- fixed(log(73.4))
@@ -221,7 +221,7 @@ Tamura_2023_remdesivir <- function() {
     # elimination, so no covariate acts on Vm/Fm or on any remdesivir
     # parameter.
 
-    e_crcl_cl_gs441524 <- 0.745
+    cov_crcl_cl_gs441524 <- 0.745
     label("Power exponent for eGFR on GS-441524 apparent clearance (unitless)")  # Tamura 2023 Table 2 "CLm/Fm on eGFR" = 0.745 (RSE 32.9%; bootstrap median 0.820, 2.5th-97.5th 0.317-1.29); same exponent in the Abstract and the Results equation
 
     # ------------------------------------------------------------------
@@ -269,11 +269,11 @@ Tamura_2023_remdesivir <- function() {
     # No covariate and no between-subject variability acts on any
     # remdesivir parameter -- all three were fixed from external data.
     cl_met    <- exp(lcl_met)
-    cl_nonmet <- exp(lcl_nonmet)
+    cl_renal <- exp(lcl_renal)
     vc        <- exp(lvc)
 
     cl_gs441524 <- exp(lcl_gs441524 + etalcl_gs441524) *
-      (CRCL / 68)^e_crcl_cl_gs441524
+      (CRCL / 68)^cov_crcl_cl_gs441524
     vc_gs441524 <- exp(lvc_gs441524 + etalvc_gs441524)
 
     # ------------------------------------------------------------------
@@ -284,7 +284,7 @@ Tamura_2023_remdesivir <- function() {
     #   K10 = CLP/VP    (renal loss of unchanged remdesivir)
     #   K12 = CLPM/VP   (conversion to GS-441524)
     #   K20 = CLM/VM    (GS-441524 elimination)
-    kel          <- cl_nonmet / vc
+    kel          <- cl_renal / vc
     kform        <- cl_met / vc
     kel_gs441524 <- cl_gs441524 / vc_gs441524
 

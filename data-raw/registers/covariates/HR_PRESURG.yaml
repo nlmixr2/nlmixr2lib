@@ -1,0 +1,19 @@
+names:
+- HR_PRESURG
+type: continuous
+scope: general
+units: beats/min
+description: Heart rate recorded before the anaesthetic / surgical intervention. See
+  the `_PRESURG` / `_BL` anchor-pair note above.
+source_aliases:
+- alias: HR
+  note: '`HR` (pre-surgery row of Dings 2026 Table 2) -- same orientation, no value
+    transformation.'
+  from: bullet
+example_models: Dings_2026_cafedrine_theodrenaline_ephedrine.R
+notes: 'Reference: power scaling. Reference values observed: 92 beats/min (Dings 2026
+  population median; cohort means 92.6 and 91.7 beats/min). General scope. The pre-intervention
+  anchor sibling of the already-registered `HR` (unqualified / time-varying heart
+  rate used as a covariate on clearance).'
+gloss: canonical for pre-surgery heart rate
+section: Vital signs

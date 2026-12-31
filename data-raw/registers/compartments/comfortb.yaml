@@ -1,0 +1,28 @@
+names:
+- comfortb
+role: 'The COMFORT-Behavior (COMFORT-B) sedation score treated as a continuous PD
+  output on its 6-30/31 scale, modelled directly (an inhibitory sigmoid Emax drug
+  effect subtracted from a baseline) with a proportional residual error: `comfortb
+  ~ prop(propSd_comfortb)`. Lower scores mean deeper sedation.'
+source_aliases:
+- alias: DV
+  note: '`DV` / `IPRED` -- Bardol 2025 Supplement S7 NONMEM `$ERROR` (`IPRED = PNSP
+    - CEF`, etc.).'
+  from: header
+- alias: IPRED
+  note: '`DV` / `IPRED` -- Bardol 2025 Supplement S7 NONMEM `$ERROR` (`IPRED = PNSP
+    - CEF`, etc.).'
+  from: header
+example_models: Bardol_2025_clonidine_midazolam_comfortb.R
+notes: 'The continuous-score counterpart of the binary `oversedation` endpoint (COMFORT-B
+  below 11): where `oversedation` dichotomises the same instrument for a logistic
+  model, `comfortb` keeps the raw score and models it directly. Follows the instrument-named
+  sedation-output precedent of `moaas` (MOAA/S ordinal score) and `BIS` (processed-EEG
+  index). Distinct from the generic pain-score output `score` (Plan 2012, Thiel 2018,
+  Zhao 2025b), which is a pain rather than a sedation scale, and from the covariate
+  `COMFORTB_BL` (a baseline score supplied as a model input). The definition is instrument-specific:
+  a different sedation scale is a different output. A multi-drug model suffixes the
+  co-administered drug''s arm (`comfortb_midazolam`) and its residual (`propSd_comfortb`,
+  `propSd_comfortb_midazolam`).'
+gloss: canonical continuous COMFORT-Behavior sedation-score output
+section: Standard clinical PD-output biomarkers

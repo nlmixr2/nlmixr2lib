@@ -1,0 +1,26 @@
+names:
+- CONC_ROMIDEPSIN_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Romidepsin concentration applied to the medium of an in-vitro cell culture
+  and held constant over the incubation, supplied as an exogenous covariate that drives
+  a static concentration-response curve. Applied experimental concentration in the
+  in-vitro matrix; distinct from the `CP_<drug>` plasma PD-driver family.
+example_models:
+- Tompkins_2026_romidepsin_rlu.R
+- Tompkins_2026_romidepsin_rlu_oneglo.R
+- Tompkins_2026_romidepsin_rfu.R
+notes: 'Reference: the driver `C` of the sigmoid Emax / Imax curves `e0 + emax * C^hill
+  / (ec50^hill + C^hill)` and `e0 - imax * C^hill / (ic50^hill + C^hill)`; 0 for untreated
+  control wells. Founding values: twofold dilutions from 0.78125 to 600 ng/mL over
+  24 hours. Specific scope because the value is bound to romidepsin and to the in-vitro
+  culture design. Member of the in-vitro applied-drug-concentration `CONC_<drug>_<units>`
+  family (ng/mL siblings `CONC_ADA_NGML`, `CONC_VORI_NGML`). The founding paper also
+  labels each level with `AUC0-24h = 24 * C` (ng*h/mL); that is a relabelling of the
+  same static concentration and needs no separate column. The concentration is a nominal
+  medium concentration in RPMI with 10% FBS, in which the founding paper estimates
+  the unbound fraction at up to about 15%, so models driven by this column carry medium
+  potencies, not unbound or human-plasma potencies.'
+gloss: canonical for static in-vitro romidepsin concentration applied to a cell culture
+section: Drug exposure metrics

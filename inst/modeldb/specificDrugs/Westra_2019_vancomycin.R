@@ -153,10 +153,10 @@ Westra_2019_vancomycin <- function() {
     # variance with omega^2 = log(1 + (SD / Mean)^2). fr and CL12 were
     # 'fixed on respectively 0.1 and 9.96 L/h' (Results) with SD 0.
     # ---------------------------------------------------------------------
-    lcl_nonren <- log(0.473)
+    lcl_nonrenal <- log(0.473)
     label("Non-renal clearance CLm (L/h)") # Table 2 CLm Mean = 0.473 L/h (95% CI 0.291-0.633); Abstract CLm = 0.473 (0.271) L/h
 
-    e_crcl_cl_renal <- fixed(0.1)
+    cov_crcl_cl_renal <- fixed(0.1)
     label("Renal vancomycin clearance as a fraction fr of creatinine clearance (unitless)") # Table 2 Fr Mean = 0.100 (fixed), SD 0; Methods Eq 2
 
     lvc <- log(0.278)
@@ -175,7 +175,7 @@ Westra_2019_vancomycin <- function() {
     label("Fat-distribution factor ffat in LBMc = LBM + ffat * (WT - LBM) (unitless)") # Methods below Eq 3: 'ffat distribution over fat factor and was set to 0.4'
 
     # IIV: omega^2 = log(1 + CV^2), CV = SD / Mean from Table 2.
-    etalcl_nonren ~ 0.283869 # Table 2 CLm SD 0.271 / Mean 0.473 = CV 57.29 pct; eta-shrinkage 9.1 pct
+    etalcl_nonrenal ~ 0.283869 # Table 2 CLm SD 0.271 / Mean 0.473 = CV 57.29 pct; eta-shrinkage 9.1 pct
     etalvc ~ 0.103926 # Table 2 V1 SD 0.092 / Mean 0.278 = CV 33.09 pct; eta-shrinkage 25.3 pct
     etalvp ~ 0.213880 # Table 2 V2 SD 0.335 / Mean 0.686 = CV 48.83 pct; eta-shrinkage 30.4 pct
     etaledia ~ 0.100688 # Table 2 Eec SD 0.069 / Mean 0.212 = CV 32.55 pct; eta-shrinkage 63.7 pct
@@ -191,7 +191,7 @@ Westra_2019_vancomycin <- function() {
     label("Assay-error SD intercept (mg/L)") # Methods 'SD = 1.3842 + 0.0626 x C + 0.0018 x C2'
     propSd <- fixed(0.0626)
     label("Assay-error SD linear coefficient; fraction of C (fraction)") # Methods 'SD = 1.3842 + 0.0626 x C + 0.0018 x C2'
-    quadSd <- fixed(0.0018)
+    quad_sd <- fixed(0.0018)
     label("Assay-error SD quadratic coefficient (L/mg)") # Methods 'SD = 1.3842 + 0.0626 x C + 0.0018 x C2'
   })
 
@@ -205,11 +205,11 @@ Westra_2019_vancomycin <- function() {
     # Methods Eq 2: CL = CLm + fr * CLcr + Qec * Eec, with Qec = 0 outside a
     # dialysis session. CLcr and Qec are in mL/min; 0.06 converts to L/h.
     # The gated total is written into `cl` itself.
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren)
-    cl_renal <- e_crcl_cl_renal * CRCL * 0.06
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal)
+    cl_renal <- cov_crcl_cl_renal * CRCL * 0.06
     edia <- exp(ledia + etaledia)
     cl_hemodialysis <- BFR * 0.06 * edia
-    cl <- cl_nonren + cl_renal + RRT_HEMODIAL_ACTIVE * cl_hemodialysis
+    cl <- cl_nonrenal + cl_renal + RRT_HEMODIAL_ACTIVE * cl_hemodialysis
 
     vc <- exp(lvc + etalvc) * lbmc
     vp <- exp(lvp + etalvp) * lbmc
@@ -223,7 +223,7 @@ Westra_2019_vancomycin <- function() {
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
     Cc <- central / vc
-    sdCc <- addSd + propSd * Cc + quadSd * Cc^2
+    sdCc <- addSd + propSd * Cc + quad_sd * Cc^2
     Cc ~ add(sdCc)
   })
 }

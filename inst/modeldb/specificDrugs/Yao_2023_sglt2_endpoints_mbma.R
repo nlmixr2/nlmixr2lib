@@ -40,6 +40,7 @@ Yao_2023_sglt2_endpoints_mbma <- function() {
   )
 
   paper_specific_compartments <- c("hba1c_drug")
+  paper_specific_parameters <- c("lkhp")
 
   covariateData <- list(
     AUC_DAPA = list(

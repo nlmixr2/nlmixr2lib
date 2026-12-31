@@ -776,7 +776,7 @@ Further deviations and paper-side errors, all reproduced or corrected as noted:
   simulations here set `atol` and `rtol` tightly; loose tolerances will produce
   visible integration noise.
 - **New canonical names.** `q_bone_rbc` (the paper's `QE`) and `mtt_rbc` (the
-  paper's `TRBC`) are registered in `inst/references/parameter-names.md`, as a
+  paper's `TRBC`) are registered in `data-raw/registers/parameters/`, as a
   member of the existing `q_<from>_<to>` one-way inter-compartmental clearance
   family and of the `mtt_<celltype>` cell-lifespan family respectively. The
   paper's `CLloss` is encoded as the canonical `cl`, since it is the model's

@@ -1,0 +1,66 @@
+names:
+- c_cd47
+- c_vas_50
+- ccl2_50
+- cd28_cd8x_50
+- cell
+- chi_ctla4_actla4
+- chi_ctla4_ipi
+- chi_pd1_apd1
+- chi_pd1_nivo
+- chi_pdl1_apdl1
+- chi_pdl1_atezo
+- chi_pdl1_durv
+- damps
+- day
+- div_t0
+- div_t1
+- f_ent_buccal
+- gamma_c_actla4
+- gamma_c_apd1
+- gamma_c_apdl1
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  c_cd47: CD47 expression density on cancer cells.
+  c_vas_50: half-maximal angiogenic-factor concentration for tumour carrying-capacity
+    growth.
+  ccl2_50: half-maximal CCL2 level for MDSC recruitment.
+  cd28_cd8x_50: CD28-CD80/CD86 density for half-maximal T-cell co-stimulation.
+  cell: unit scaling parameter for cell-count calculations.
+  chi_ctla4_actla4: anti-CTLA-4 cross-arm binding efficiency including 3D-to-2D association
+    conversion.
+  chi_ctla4_ipi: antibody cross-arm binding efficiency with 3D-to-2D association conversion
+    for CTLA-4.
+  chi_pd1_apd1: anti-PD-1 cross-arm binding efficiency including 3D-to-2D association
+    conversion.
+  chi_pd1_nivo: antibody cross-arm binding efficiency with 3D-to-2D association conversion
+    for PD-1.
+  chi_pdl1_apdl1: anti-PD-L1 cross-arm binding efficiency including 3D-to-2D association
+    conversion.
+  chi_pdl1_atezo: antibody cross-arm binding efficiency with 3D-to-2D kon conversion.
+  chi_pdl1_durv: antibody cross-arm binding efficiency with 3D-to-2D association conversion
+    for PD-L1.
+  damps: cytokines released per dying cancer cell.
+  day: unit scaling parameter for time calculations.
+  div_t0: T0 cell repertoire diversity.
+  div_t1: T1 cell repertoire diversity.
+  f_ent_buccal: fraction of a dose absorbed through the buccal route.
+  gamma_c_actla4: central-compartment interstitial volume fraction available to anti-CTLA-4.
+  gamma_c_apd1: central-compartment interstitial volume fraction available to anti-PD-1.
+  gamma_c_apdl1: central-compartment interstitial volume fraction available to anti-PD-L1.
+example_models:
+- Anbari_2024_tebentafusp_qsp.R
+- Arulraj_2023_pembrolizumab_qsp.R
+- Ippolito_2024_pacmilimab_qsp.R
+- Ippolito_2024b_pacmilimab_qsp.R
+- Wang_2024_evorpacept_qsp.R
+- RuizMartinez_2022_nivolumab_qsp.R
+- Wang_2020_entinostat_nivolumab_ipilimumab_qsp.R
+- Wang_2021_atezolizumab_nabpaclitaxel_qsp.R
+- Yamada_2025_oncolyticVirus_human_qsp.R
+- Anbari_2023_atezolizumab_cibisatamab_qsp.R
+- Ma_2020_atezolizumab_cibisatamab_qsp.R
+gloss: canonical parameters shared by the tumour-immunity quantitative systems pharmacology
+  models, part 2 of 13
+section: Parameters shared within one model lineage

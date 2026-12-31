@@ -136,9 +136,9 @@ Yang_2024_zastaprazan <- function() {
     # footnote a prints the LINEAR fractional form
     #   CL/F (L/h) = 29.4 * (1 - 0.414 * PT);  PT = 1 (patient) or 0 (healthy)
     # so the coefficient is carried as -0.414 and applied as
-    # (1 + e_dis_gerd_cl * DIS_GERD) in model().
+    # (1 + cov_dis_gerd_cl * DIS_GERD) in model().
     # ------------------------------------------------------------------
-    e_dis_gerd_cl <- -0.414 ; label("Fractional effect of DIS_GERD (erosive GERD) on CL/F (unitless)")         # Yang 2024 Table 2 'Effect of disease status' = -0.414 (RSE 8.6%; bootstrap median -0.414, 95% CI -0.480 to -0.341); footnote a gives the linear form and the Results state CL/F is 41.4% lower in patients (17.2 L/h) than in healthy volunteers (29.4 L/h)
+    cov_dis_gerd_cl <- -0.414 ; label("Fractional effect of DIS_GERD (erosive GERD) on CL/F (unitless)")         # Yang 2024 Table 2 'Effect of disease status' = -0.414 (RSE 8.6%; bootstrap median -0.414, 95% CI -0.480 to -0.341); footnote a gives the linear form and the Results state CL/F is 41.4% lower in patients (17.2 L/h) than in healthy volunteers (29.4 L/h)
 
     # ------------------------------------------------------------------
     # Inter-individual variability - Yang 2024 Table 2 reports IIV as CV%
@@ -168,7 +168,7 @@ Yang_2024_zastaprazan <- function() {
     #    footnote a, CL/F = 29.4 * (1 - 0.414 * PT), so a typical patient
     #    with erosive GERD has CL/F = 29.4 * 0.586 = 17.2 L/h.
     ktr <- exp(lktr + etalktr)
-    cl  <- exp(lcl + etalcl) * (1 + e_dis_gerd_cl * DIS_GERD)
+    cl  <- exp(lcl + etalcl) * (1 + cov_dis_gerd_cl * DIS_GERD)
     vc  <- exp(lvc + etalvc)
     q   <- exp(lq)
     vp  <- exp(lvp + etalvp)

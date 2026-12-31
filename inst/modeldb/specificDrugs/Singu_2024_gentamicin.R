@@ -207,14 +207,14 @@ Singu_2024_gentamicin <- function() {
     # (0.558, 1.68) includes 1.0; Results Section 3.4 states the term was
     # nonetheless retained 'for a biological reason (i.e., dosing based on
     # allometry, Table 3)'.
-    e_wt_birth_cl <- 1.30; label("Power exponent of (WT_BIRTH / 1.57 kg) on CL (unitless)") # Singu 2024 Table 3 'CL_WT' = 1.30
-    e_wt_birth_vc <- 1.76; label("Power exponent of (WT_BIRTH / 1.57 kg) on Vc (unitless)") # Singu 2024 Table 3 'V_WT'  = 1.76
+    cov_wt_birth_cl <- 1.30; label("Power exponent of (WT_BIRTH / 1.57 kg) on CL (unitless)") # Singu 2024 Table 3 'CL_WT' = 1.30
+    cov_wt_birth_vc <- 1.76; label("Power exponent of (WT_BIRTH / 1.57 kg) on Vc (unitless)") # Singu 2024 Table 3 'V_WT'  = 1.76
 
     # ----- White blood cell effect on CL (Singu 2024 Table 3) -----
     # Applied to the ratio of NATURAL-LOG-transformed WBC against the
     # reference log-WBC of 2.39 (Equation 3 with 'WBC was log-transformed';
     # Results Section 3.4 'median log-transformed WBC of 2.39').
-    e_wbc_cl <- -0.560; label("Power exponent of (log(WBC) / 2.39) on CL (unitless)") # Singu 2024 Table 3 'CL_WBC' = -0.560
+    cov_wbc_cl <- -0.560; label("Power exponent of (log(WBC) / 2.39) on CL (unitless)") # Singu 2024 Table 3 'CL_WBC' = -0.560
 
     # ----- Postnatal-age maturation of CL (Singu 2024 Table 3) -----
     # FMAT = PNA^GAMMA / (PNA^GAMMA + PNA50^GAMMA) with PNA in YEARS
@@ -224,7 +224,7 @@ Singu_2024_gentamicin <- function() {
     # and later fixed in the final model', so both are wrapped in fixed().
     # PNA50 nonetheless retains an ESTIMATED inter-individual variance (see
     # etalpna50 below).
-    e_pna_cl_hill <- fixed(0.551);      label("Steepness (GAMMA) of the postnatal-age maturation function on CL (unitless)") # Singu 2024 Table 3 'GAMMA' = 0.551, Fixed
+    cov_pna_cl_hill <- fixed(0.551);      label("Steepness (GAMMA) of the postnatal-age maturation function on CL (unitless)") # Singu 2024 Table 3 'GAMMA' = 0.551, Fixed
     lpna50        <- fixed(log(0.0332)); label("Postnatal age at 50% of mature CL (year)")                                   # Singu 2024 Table 3 'PNA 50 (yr)' = 0.0332, Fixed
 
     # ----- Inter-individual variability (Singu 2024 Table 3) -----
@@ -318,10 +318,10 @@ Singu_2024_gentamicin <- function() {
     # the residual error were estimated without fixing the additive
     # component to zero. The model could not minimize successfully without
     # it.'
-    propSdLow  <- 0.99;    label("Proportional (log-scale) residual SD when predicted Cc <= 2.26425 mg/L (fraction)") # Singu 2024 Table 3 'Res PROPORTIONAL1' = -0.99 (magnitude)
-    addSdLow   <- 0.00496; label("Additive residual SD when predicted Cc <= 2.26425 mg/L (mg/L)")                     # Singu 2024 Table 3 'Res ADDITIVE1' = 4.96 ng/mL = 0.00496 mg/L
-    propSdHigh <- 0.0205;  label("Proportional (log-scale) residual SD when predicted Cc > 2.26425 mg/L (fraction)")  # Singu 2024 Table 3 'Res PROPORTIONAL2' = 0.0205
-    addSdHigh  <- 1e-8;    label("Additive residual SD when predicted Cc > 2.26425 mg/L (mg/L)")                      # Singu 2024 Table 3 'Res ADDITIVE2' = 1.00e-5 ng/mL = 1e-8 mg/L
+    propSd_low  <- 0.99;    label("Proportional (log-scale) residual SD when predicted Cc <= 2.26425 mg/L (fraction)") # Singu 2024 Table 3 'Res PROPORTIONAL1' = -0.99 (magnitude)
+    addSd_low   <- 0.00496; label("Additive residual SD when predicted Cc <= 2.26425 mg/L (mg/L)")                     # Singu 2024 Table 3 'Res ADDITIVE1' = 4.96 ng/mL = 0.00496 mg/L
+    propSd_high <- 0.0205;  label("Proportional (log-scale) residual SD when predicted Cc > 2.26425 mg/L (fraction)")  # Singu 2024 Table 3 'Res PROPORTIONAL2' = 0.0205
+    addSd_high  <- 1e-8;    label("Additive residual SD when predicted Cc > 2.26425 mg/L (mg/L)")                      # Singu 2024 Table 3 'Res ADDITIVE2' = 1.00e-5 ng/mL = 1e-8 mg/L
   })
 
   model({
@@ -334,17 +334,17 @@ Singu_2024_gentamicin <- function() {
     # 3.4, and the Table 2 footnote).
     pna_yr        <- PNA / 12
     pna50_yr      <- exp(lpna50 + etalpna50)
-    maturation_cl <- pna_yr ^ e_pna_cl_hill /
-      (pna_yr ^ e_pna_cl_hill + pna50_yr ^ e_pna_cl_hill)
+    maturation_cl <- pna_yr ^ cov_pna_cl_hill /
+      (pna_yr ^ cov_pna_cl_hill + pna50_yr ^ cov_pna_cl_hill)
 
     # White blood cell effect on CL, applied to the ratio of the
     # natural-log-transformed count against the reference log-WBC of 2.39.
-    f_wbc_cl <- (log(WBC) / 2.39) ^ e_wbc_cl
+    f_wbc_cl <- (log(WBC) / 2.39) ^ cov_wbc_cl
 
     # ----- 2. Individual PK parameters (Singu 2024 Equations 3 and 4) -----
     cl <- exp(lcl + etalcl) * f_wbc_cl *
-      (WT_BIRTH / 1.57) ^ e_wt_birth_cl * maturation_cl
-    vc <- exp(lvc + etalvc) * (WT_BIRTH / 1.57) ^ e_wt_birth_vc
+      (WT_BIRTH / 1.57) ^ cov_wt_birth_cl * maturation_cl
+    vc <- exp(lvc + etalvc) * (WT_BIRTH / 1.57) ^ cov_wt_birth_vc
 
     # ----- 3. Micro-constants -----
     kel <- cl / vc
@@ -370,8 +370,8 @@ Singu_2024_gentamicin <- function() {
     # residual to be defined, which holds at every post-dose time for this
     # bolus model.
     low_bin    <- (Cc <= 2.26425)
-    propSd_eff <- propSdLow * low_bin + propSdHigh * (1 - low_bin)
-    addSd_eff  <- addSdLow  * low_bin + addSdHigh  * (1 - low_bin)
+    propSd_eff <- propSd_low * low_bin + propSd_high * (1 - low_bin)
+    addSd_eff  <- addSd_low  * low_bin + addSd_high  * (1 - low_bin)
     expSd      <- sqrt(propSd_eff ^ 2 + (addSd_eff / Cc) ^ 2)
     Cc ~ lnorm(expSd)
   })

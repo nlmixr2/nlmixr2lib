@@ -1,0 +1,15 @@
+names:
+- wdist
+type: bare-pk
+role: Bare counterpart of `lwdist`; the natural-scale amplitude used inside `model()`
+  as `wdist <- exp(lwdist)`.
+source_aliases:
+- alias: w
+  note: '`w`, `q` -- Braem 2026.'
+  from: header
+- alias: q
+  note: '`w`, `q` -- Braem 2026.'
+  from: header
+example_models: Bram_2026_biexponential.R
+gloss: canonical bare amplitude of a transient distribution-phase elimination flux
+section: Paper-named mechanistic parameters

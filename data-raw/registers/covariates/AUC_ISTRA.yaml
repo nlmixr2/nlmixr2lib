@@ -1,0 +1,54 @@
+names:
+- AUC_ISTRA
+type: continuous
+scope: specific
+units: ng*hr/mL
+description: 'Istradefylline area under the plasma concentration-time curve at steady
+  state over the once-daily 24 h dosing interval, used as the systemic-exposure driver
+  of the Knebel 2012 istradefylline exposure-response models for percentage OFF time
+  and for the dyskinesia, dizziness and nausea adverse-event endpoints. Time-fixed
+  per subject in the source analysis. Not an observed AUC: Knebel 2012 generated it
+  as the individual empirical-Bayes prediction from a companion population PK model
+  (a two-compartment model with first-order absorption; Knebel 2012 reference 6, Knebel
+  W, Rao N, Uchimura T, et al., J Clin Pharmacol, published online ahead of print
+  3 March 2010), which is not currently part of nlmixr2lib, so downstream users must
+  supply the column themselves. Units: equivalently `ug*h/L`. Must be in the same
+  units as the model''s EC50 so the Emax term is dimensionless. Document per-model
+  via `covariateData[[AUC_ISTRA]]$units`.'
+source_aliases:
+- alias: AUC
+  note: '`AUC` / `AUCss` -- printed names in Knebel 2012 (the individual-parameter
+    equations write `AUCi`, and the Results and Table II row labels write `AUCss`).'
+  from: bullet
+example_models:
+- Knebel_2012_istradefylline_offtime.R
+- Knebel_2012_istradefylline_dyskinesia.R
+- Knebel_2012_istradefylline_dizziness.R
+- Knebel_2012_istradefylline_nausea.R
+notes: 'Reference: enters an ordinary Emax form `EmaxI * AUC / (EC50 + AUC)` in the
+  efficacy model, sigmoid Emax forms `Emax * AUC^gamma / (EC50^gamma + AUC^gamma)`
+  in the dyskinesia and dizziness models, and an unbounded power form `SLOP * AUC^power`
+  in the nausea model. Set to 0 for placebo subjects; all four forms then vanish exactly,
+  leaving the disease-progression/placebo-response trajectory (efficacy) or the baseline
+  logit (adverse events). Reference (half-maximal) values observed: 1690 ng*hr/mL
+  for percentage OFF time in the base model and 1860 ng*hr/mL in the final full covariate
+  model (Knebel 2012 Table II); 2380 ng*hr/mL for dyskinesia and 2770 ng*hr/mL for
+  dizziness (Knebel 2012 Table IV). Specific scope because the column meaning is tied
+  to istradefylline and to the once-daily steady-state 24 h AUC convention. Member
+  of the `AUC_<DRUG>` family (`AUC_CARBO`, `AUC_GEM`, `AUC_GCV`, `AUC_PAZO`, `AUC_RTV`,
+  `AUC_VERUB`, `AUC_ADU`, `AUC_DON`, `AUC_GAN`, `AUC_LEC`, `AUC_IBRU`, `AUC_LEN`,
+  `AUC_LCM`, `AUC_CBZ`, `AUC_AMPH`, `AUC_PAROX`); `AUC_IBRU` and `AUC_LEN` are the
+  closest structural analogues, each likewise a daily steady-state exposure handed
+  to Emax-shaped PD models in place of a PK ODE, and each likewise requiring the user
+  to compute the column from an upstream popPK model that is not in the library. Knebel
+  2012 reports only two numeric dose-to-exposure anchors, both approximate: a median
+  exposure of 1690 ng*hr/mL corresponds to 5 mg/d (Discussion) and approximately 2500
+  ng*hr/mL is the approximate median at 10 mg/d (Results, Figure 2); the full per-dose
+  distribution across the 5-60 mg/d range appears only graphically, as a box-and-whisker
+  panel in Figure 4. Effects on exposure itself -- smoking lowers AUCss by 38 percent,
+  CYP3A4 inhibitors raise it by 35 percent (Knebel 2012 Discussion) -- belong to the
+  upstream PK model, not to any model using this column. A future istradefylline model
+  using a different exposure metric (Cmax, Ctrough, or a cumulative rather than per-interval
+  AUC) should register a parallel canonical rather than overload `AUC_ISTRA`.'
+gloss: canonical for istradefylline steady-state daily AUC
+section: Drug exposure metrics

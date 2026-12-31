@@ -46,9 +46,9 @@ Fidler_2020_ranibizumab <- function() {
     lka <- log(0.12); label("First-order absorption rate from the vitreous = ocular elimination rate Ka (1/day)") # Table 2, Ka = 0.12 1/day (RSE 2.56%)
 
     # Fixed covariate terms (Supplementary Appendix, 'Final model equations')
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Supplementary Appendix, CLi = CLa * (w/70)^(3/4) * ...
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)") # Supplementary Appendix, Vi = Va * (w/70) * exp(eta)
-    e_crcl_cl <- fixed(0.266); label("Power exponent of creatinine clearance on CL/F, carried from the adult model (unitless)") # Supplementary Appendix, 'thetaCRCL = 0.266 ... assumed to be the same as that of the adult population'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Supplementary Appendix, CLi = CLa * (w/70)^(3/4) * ...
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)") # Supplementary Appendix, Vi = Va * (w/70) * exp(eta)
+    cov_crcl_cl <- fixed(0.266); label("Power exponent of creatinine clearance on CL/F, carried from the adult model (unitless)") # Supplementary Appendix, 'thetaCRCL = 0.266 ... assumed to be the same as that of the adult population'
 
     # IIV: Table 2 reports BSV as log-normal %CV = 100*sqrt(exp(omega^2) - 1),
     # so omega^2 = log(1 + CV^2). Covariances: the final model (Supplementary
@@ -74,10 +74,10 @@ Fidler_2020_ranibizumab <- function() {
     # unreliable (Supplementary Appendix). The adult reference is the median
     # adult Cockcroft-Gault CrCl of 65.22 mL/min. The term is therefore a
     # constant multiplier on CL/F (0.9548), kept explicit for traceability.
-    crcl_adj <- (54.82 / 65.22)^e_crcl_cl
+    crcl_adj <- (54.82 / 65.22)^cov_crcl_cl
 
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * crcl_adj
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * crcl_adj
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     ka <- exp(lka + etalka)
 
     kel <- cl / vc

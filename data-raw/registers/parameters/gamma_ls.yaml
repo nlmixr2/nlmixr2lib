@@ -1,0 +1,12 @@
+names:
+- gamma_ls
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  gamma_ls: power exponent of glucose effect on red-blood-cell lifespan.
+example_models:
+- Bosch_2025_glp1ra_hba1c.R
+- Tan_2025_adomeglivant_igrh.R
+gloss: canonical power exponent of glucose effect on red-blood-cell lifespan, Bosch
+  2025 and Tan 2025 models
+section: Parameters shared within one model lineage

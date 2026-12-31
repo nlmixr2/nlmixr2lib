@@ -1,0 +1,20 @@
+names:
+- STUDY_DNDI
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from the Drugs for Neglected Diseases initiative (DNDi) phase
+  I/II study of lopinavir super-boosted with additional ritonavir (4:4) in infants
+  and young children co-infected with HIV and TB (NCT02348177; Rabie et al.); 0 =
+  record from another study of the pooled analysis (SHINE or DATiC in Galileya 2023).
+  Subject-level (study-fixed) binary indicator.
+reference_category: 0 (SHINE or DATiC).
+example_models:
+- Galileya_2023_pyrazinamide.R
+- Galileya_2023_isoniazid.R
+notes: 'Member of the auto-approved `STUDY_<id>` family and the DNDi half of `STUDY_DNDI_SHINE`,
+  registered as that entry''s Notes anticipate for a model that separates DNDi from
+  SHINE. A study effect, not a patient property: simulations of new patients set it
+  to 0.'
+gloss: canonical for the DNDi super-boosted lopinavir paediatric TB/HIV study indicator
+section: Formulation / assay / study

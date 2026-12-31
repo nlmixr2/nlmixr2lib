@@ -59,6 +59,7 @@ Thorsted_2023_neutrophil_invitro <- function() {
     "log_cfu_extracellular",
     "log_cfu_intracellular"
   )
+  paper_specific_parameters <- c("lklag")
 
   compartmentData <- list(
     neut_tube = list(
@@ -112,7 +113,7 @@ Thorsted_2023_neutrophil_invitro <- function() {
 
   ini({
     # ---- Bacterial dynamics, in vitro (Table 2, Final model) ---------------
-    lkgrowth <- log(1.84); label("Bacterial first-order growth rate constant, in vitro (1/h)") # Table 2: kgrowth (in vitro) = 1.84 1/h, RSE 15%
+    lkgrow <- log(1.84); label("Bacterial first-order growth rate constant, in vitro (1/h)") # Table 2: kgrowth (in vitro) = 1.84 1/h, RSE 15%
     lkdeath <- fixed(log(0.179)); label("Bacterial first-order natural death rate constant (1/h)") # Table 2: kdeath = 0.179 1/h, Fixed (from Nielsen 2007)
     lklag <- log(0.290); label("Bacterial first-order growth-lag rate constant, L to S (1/h)") # Table 2: klag = 0.290 1/h, RSE 40%
     lbmax <- fixed(log(2.5e9)); label("Maximum system bacterial capacity (CFU/mL)") # Table 2: Bmax = 2.5 x 10^9 CFU/mL, Fixed (highest digitized CFU)
@@ -139,7 +140,7 @@ Thorsted_2023_neutrophil_invitro <- function() {
   })
 
   model({
-    kgrowth <- exp(lkgrowth)
+    kgrow <- exp(lkgrow)
     kdeath <- exp(lkdeath)
     klag <- exp(lklag)
     bmax <- exp(lbmax)
@@ -165,12 +166,12 @@ Thorsted_2023_neutrophil_invitro <- function() {
     # kSR is driven by the extracellular burden L + S + R only (Data S2:
     # CFU = A(2) + A(3) + A(4)).
     bact_ext <- bact_lag + bact_susceptible + bact_resting
-    ksr <- bact_ext * (kgrowth - kdeath) / bmax
+    ksr <- bact_ext * (kgrow - kdeath) / bmax
 
     # Equations 1-3 extended with phagocytosis from every state, and Equation 6.
     d/dt(neut_tube) <- 0
     d/dt(bact_lag) <- -kdeath * bact_lag - klag * bact_lag - kn_phag * bact_lag
-    d/dt(bact_susceptible) <- -kdeath * bact_susceptible + klag * bact_lag - ksr * bact_susceptible + kgrowth * bact_susceptible - kn_phag * bact_susceptible
+    d/dt(bact_susceptible) <- -kdeath * bact_susceptible + klag * bact_lag - ksr * bact_susceptible + kgrow * bact_susceptible - kn_phag * bact_susceptible
     d/dt(bact_resting) <- -kdeath * bact_resting + ksr * bact_susceptible - kn_phag * bact_resting
     d/dt(bact_phagocytosed) <- kn_phag * bact_ext - kn_dig * bact_phagocytosed
 

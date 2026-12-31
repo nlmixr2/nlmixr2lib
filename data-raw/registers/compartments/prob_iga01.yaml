@@ -1,0 +1,14 @@
+names:
+- prob_iga01
+role: Probability (0..1) that an atopic-dermatitis patient has an IGA score of 0 (clear)
+  or 1 (almost clear), the usual IGA responder definition, i.e. the cumulative probability
+  P(IGA <= 1).
+example_models:
+- Briggs_2023_dupilumab_iga.R
+- FDA_2022_upadacitinib_iga01.R
+- FDA_2022_upadacitinib_tcs_iga01.R
+notes: The `01` suffix records the responder threshold, as in `prob_spga01`. Trial
+  definitions that also require a >= 2-point reduction from baseline are a different
+  endpoint and take their own name. A probability output, not a score.
+gloss: canonical IGA 0/1 responder-probability output
+section: Atopic dermatitis scores (EASI, IGA)

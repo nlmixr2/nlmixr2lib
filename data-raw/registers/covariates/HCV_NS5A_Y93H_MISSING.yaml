@@ -1,0 +1,21 @@
+names:
+- HCV_NS5A_Y93H_MISSING
+type: binary
+scope: specific
+units: (binary)
+description: 1 = no baseline NS5A Y93H result is available for the subject; 0 = a
+  result is available and carried in `HCV_NS5A_Y93H`.
+reference_category: 0 (result available). When `HCV_NS5A_Y93H_MISSING == 1`, set `HCV_NS5A_Y93H
+  = 0` so the subject receives only the missing-category coefficient.
+source_aliases:
+- alias: Y93H2
+  note: '`Y93H2`, `Y93H Missing` -- Ueno 2018 logit equation and Table 2 (''Y93H Missing
+    (CAT2)'').'
+  from: bullet
+example_models: Ueno_2018_daclatasvir_asunaprevir_svr12.R
+notes: Member of the `<COV>_MISSING` missing-indicator family (`ADA_MISSING`, `AAG_MISSING`,
+  `TUM_EGFR_MUT_MISSING`). Use only when the source fits a separate coefficient for
+  the missing stratum; the estimate describes who was left unsequenced, not viral
+  biology.
+gloss: canonical for baseline-NS5A-Y93H-result-missing indicator
+section: Infectious disease

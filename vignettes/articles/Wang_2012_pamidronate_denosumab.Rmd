@@ -1,0 +1,331 @@
+---
+title: "Pamidronate and denosumab in myeloma bone disease (Wang 2012)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Pamidronate and denosumab in myeloma bone disease (Wang 2012)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Wang 2012 is an in-silico investigation of the anti-catabolic effects of
+pamidronate and denosumab on multiple-myeloma (MM)-induced bone disease. It
+couples two drug pharmacokinetic (PK) models to a previously published MM-bone
+quantitative systems pharmacology (QSP) model (Wang 2011), adds drug-action and
+bone-turnover-marker (NTX) equations, and screens dosing regimens. This article
+packages the two **PK sub-models**, which are fully specified in the paper:
+
+* `Wang_2012_denosumab` -- subcutaneous denosumab, one disposition compartment
+  with parallel linear and Michaelis-Menten elimination (Figure 3a, Eq. 1-2).
+* `Wang_2012_pamidronate` -- intravenous pamidronate, two compartments
+  (blood + bone) in rate-constant form, tracking skeletal retention
+  (Figure 3b, Eq. 3-4).
+
+The integrated MM-bone QSP model is **not** packaged here; see
+*Assumptions and deviations* for why.
+
+* Citation (denosumab): `r rxode2::rxode(readModelDb("Wang_2012_denosumab"))$reference`
+* Article: <https://doi.org/10.1371/journal.pone.0044868>
+
+```{r load-models}
+deno <- readModelDb("Wang_2012_denosumab")
+pami <- readModelDb("Wang_2012_pamidronate")
+```
+
+# Population
+
+The PK models were calibrated and validated against digitised serum / skeletal
+data from four clinical studies (Wang 2012, Table 1). Denosumab PK was
+calibrated to 25 patients with MM given single 0.1, 0.3, 1.0 or 3.0 mg/kg s.c.
+doses (Body 2006) and validated against 255 patients with breast-cancer bone
+metastases given 30, 120 or 180 mg s.c. every 4 weeks (Lipton 2007).
+Pamidronate PK was calibrated to skeletal retention in 40 patients with
+breast-cancer bone metastases given a single 90 mg i.v. dose (Cremers 2005) and
+validated against 22 patients with osteoporosis given 15 mg i.v. daily for 5
+days (Cremers 2002). The authors assume the disease state does not materially
+affect either drug's PK. All datasets were digitised with WinDIG 2.5.
+
+The `population` metadata is available programmatically, e.g.
+`readModelDb("Wang_2012_denosumab")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `d/dt(depot)`, `d/dt(central)` (denosumab) | n/a | Eq. 1-2, Figure 3a |
+| denosumab `ka` | 1.73e-1 /day | Table 2 (Ka) |
+| denosumab `kel` | 2.02e-2 /day | Table 2 (Ke) |
+| denosumab `vmax` | 5.6e-2 nM/day | Table 2 (Vmax) |
+| denosumab `km` | 5e-1 nM | Table 2 (Km) |
+| denosumab `vc` (VcF) | 1.06e-1 L/kg | Table 2 (VcF) |
+| `d/dt(central)`, `d/dt(peripheral1)` (pamidronate) | n/a | Eq. 3-4, Figure 3b |
+| pamidronate `kel` | 3.05 /day | Table 2 (Ke2) |
+| pamidronate `k12` | 4.89 /day | Table 2 (K23) |
+| pamidronate `k21` | 2.41e-2 /day | Table 2 (K32) |
+
+# Unit conventions
+
+Denosumab states are concentrations (nM). Clinical mg/kg doses are converted to
+the nM depot concentration inside the model via `f(depot)`, using VcF (to get
+mg/L) and the denosumab molar mass (147 kDa; a physical constant, not a fitted
+value). Serum output `Cc` (nM) is multiplied by 147 to obtain ng/mL
+(1 nM of a 147 kDa antibody is 147 ng/mL), matching the published serum axis.
+
+Pamidronate states are drug **masses** (mg); the observed quantity is skeletal
+retention (`bone`, the `peripheral1` state), as in Figure 4c-d. No volume of
+distribution is fitted.
+
+```{r constants}
+MW_DENO_ng_per_nM <- 147 # ng/mL per nM for a 147 kDa antibody
+WT_REF <- 70 # kg, reference weight used only for fixed-mg denosumab doses
+```
+
+# Denosumab: single subcutaneous dose (Figure 4a)
+
+```{r deno-single}
+deno_single <- function(dose_mgkg) {
+  ev <- rxode2::et(amt = dose_mgkg, cmt = "depot")
+  ev <- rxode2::et(ev, seq(0, 85, by = 0.5))
+  s <- rxode2::rxSolve(deno, ev, returnType = "data.frame")
+  s$dose <- paste0(dose_mgkg, " mg/kg")
+  s$ng_mL <- s$Cc * MW_DENO_ng_per_nM
+  s
+}
+deno_sd <- dplyr::bind_rows(lapply(c(0.1, 0.3, 1, 3), deno_single))
+
+# Digitised from Figure 4a (log10 ng/mL); maintainers' reading, +/- ~0.15 log.
+deno_obs <- tibble::tribble(
+  ~dose,       ~time, ~log10ngml,
+  "3 mg/kg",     2, 3.75, "3 mg/kg",   4, 4.00, "3 mg/kg",   8, 4.10,
+  "3 mg/kg",    15, 4.12, "3 mg/kg",  29, 4.00, "3 mg/kg",  43, 3.92,
+  "3 mg/kg",    57, 3.85, "3 mg/kg",  71, 3.78, "3 mg/kg",  85, 3.70,
+  "1 mg/kg",     4, 3.50, "1 mg/kg",   8, 3.78, "1 mg/kg",  15, 3.82,
+  "1 mg/kg",    29, 3.72, "1 mg/kg",  43, 3.67, "1 mg/kg",  57, 3.62,
+  "1 mg/kg",    71, 3.58, "1 mg/kg",  85, 3.52,
+  "0.3 mg/kg",   4, 3.05, "0.3 mg/kg", 8, 3.20, "0.3 mg/kg",15, 3.18,
+  "0.3 mg/kg",  29, 2.98, "0.3 mg/kg",43, 2.85, "0.3 mg/kg",57, 2.72,
+  "0.3 mg/kg",  71, 2.60, "0.3 mg/kg",85, 2.45,
+  "0.1 mg/kg",   2, 2.55, "0.1 mg/kg", 4, 2.70, "0.1 mg/kg", 8, 2.68,
+  "0.1 mg/kg",  15, 2.55, "0.1 mg/kg",29, 2.25, "0.1 mg/kg",43, 1.90,
+  "0.1 mg/kg",  57, 1.50, "0.1 mg/kg",71, 1.10, "0.1 mg/kg",85, 0.50
+) |>
+  dplyr::mutate(ng_mL = 10^log10ngml)
+
+ggplot(deno_sd, aes(time, ng_mL, colour = dose)) +
+  geom_line() +
+  geom_point(data = deno_obs, aes(time, ng_mL, colour = dose), inherit.aes = FALSE) +
+  scale_y_log10() +
+  labs(
+    x = "Time (days)", y = "Serum denosumab (ng/mL)",
+    colour = "Dose",
+    title = "Figure 4a -- single-dose denosumab",
+    caption = "Lines: packaged model. Points: digitised from Figure 4a of Wang 2012."
+  )
+```
+
+The model reproduces the dose-ranging serum profiles. Peak serum concentration
+rises with dose and the terminal decline is slow (linear half-life about
+`r round(log(2) / 0.0202)` days), matching the published curves for the three
+higher doses. The lowest (0.1 mg/kg) arm declines faster in the data than the
+model captures, because the model's saturable elimination has a very low
+capacity (Vmax = 0.056 nM/day); this is the single-dose "moderate fit" the
+authors themselves note.
+
+```{r deno-single-check}
+deno_peak <- deno_sd |>
+  dplyr::group_by(dose) |>
+  dplyr::summarise(peak_ngml = max(ng_mL), .groups = "drop")
+deno_peak
+
+# The 3 mg/kg peak must land in the published log10 ~4.0-4.3 band.
+peak3 <- deno_peak$peak_ngml[deno_peak$dose == "3 mg/kg"]
+stopifnot(log10(peak3) > 3.9, log10(peak3) < 4.5)
+
+# Agreement with the digitised points: median absolute log10 residual < 0.3.
+deno_cmp <- deno_obs |>
+  dplyr::left_join(
+    deno_sd |> dplyr::transmute(dose, time, mod_ngml = ng_mL),
+    by = c("dose", "time")
+  ) |>
+  dplyr::mutate(abs_log_res = abs(log10(ng_mL) - log10(mod_ngml)))
+stopifnot(median(deno_cmp$abs_log_res, na.rm = TRUE) < 0.3)
+```
+
+# Denosumab: multiple fixed-mg doses (Figure 4b)
+
+Fixed-mg doses are converted to mg/kg at the reference weight (70 kg).
+
+```{r deno-multi}
+deno_multi <- function(dose_mg) {
+  dose_mgkg <- dose_mg / WT_REF
+  ev <- rxode2::et(amt = dose_mgkg, cmt = "depot", ii = 28, addl = 2) # q4w x 3
+  ev <- rxode2::et(ev, seq(0, 85, by = 0.5))
+  s <- rxode2::rxSolve(deno, ev, returnType = "data.frame")
+  s$dose <- paste0(dose_mg, " mg q4w")
+  s$ng_mL <- s$Cc * MW_DENO_ng_per_nM
+  s
+}
+deno_md <- dplyr::bind_rows(lapply(c(30, 120, 180), deno_multi))
+
+ggplot(deno_md, aes(time, ng_mL, colour = dose)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time (days)", y = "Serum denosumab (ng/mL)", colour = "Regimen",
+    title = "Figure 4b -- multiple-dose denosumab (q4w, WT = 70 kg)",
+    caption = "Packaged model; reproduces the accumulating profiles of Figure 4b of Wang 2012."
+  )
+
+# Accumulation: trough before dose 3 exceeds trough before dose 2 (ordered).
+trough <- deno_md |>
+  dplyr::filter(time %in% c(28, 56)) |>
+  dplyr::select(dose, time, ng_mL) |>
+  tidyr::pivot_wider(names_from = time, values_from = ng_mL, names_prefix = "d")
+stopifnot(all(trough$d56 > trough$d28))
+```
+
+# Pamidronate: single 90 mg intravenous dose (Figure 4c)
+
+```{r pami-single}
+ev <- rxode2::et(amt = 90, cmt = "central")
+ev <- rxode2::et(ev, seq(0, 85, by = 0.5))
+pami_sd <- rxode2::rxSolve(pami, ev, returnType = "data.frame")
+
+# Digitised from Figure 4c (log10 mg in bone); filled diamonds.
+pami_obs <- tibble::tribble(
+  ~time, ~log10mg,
+  0.5, 1.740, 6, 1.700, 17, 1.655, 28, 1.635
+) |>
+  dplyr::mutate(bone = 10^log10mg)
+
+ggplot(pami_sd, aes(time, bone)) +
+  geom_line(colour = "steelblue") +
+  geom_point(data = pami_obs, aes(time, bone), colour = "steelblue") +
+  scale_y_log10() +
+  labs(
+    x = "Time (days)", y = "Pamidronate retained in bone (mg)",
+    title = "Figure 4c -- single-dose pamidronate skeletal retention",
+    caption = "Line: packaged model. Points: digitised from Figure 4c of Wang 2012."
+  )
+
+# Peak skeletal retention of a 90 mg dose is ~60% (bisphosphonate hallmark).
+frac_bone <- max(pami_sd$bone) / 90
+frac_bone
+stopifnot(frac_bone > 0.55, frac_bone < 0.65)
+
+# Agreement with digitised retention: within 0.1 log10 at every point.
+pami_cmp <- pami_obs |>
+  dplyr::left_join(
+    pami_sd |> dplyr::transmute(time, mod_bone = bone),
+    by = "time"
+  ) |>
+  dplyr::mutate(abs_log_res = abs(log10(bone) - log10(mod_bone)))
+stopifnot(max(pami_cmp$abs_log_res, na.rm = TRUE) < 0.1)
+```
+
+# Pamidronate: 15 mg daily for 5 days (Figure 4d)
+
+```{r pami-multi}
+ev <- rxode2::et(amt = 15, cmt = "central", ii = 1, addl = 4)
+ev <- rxode2::et(ev, seq(0, 5, by = 0.05))
+pami_md <- rxode2::rxSolve(pami, ev, returnType = "data.frame")
+
+pami_md_obs <- tibble::tribble(
+  ~time, ~log10mg,
+  1, 0.95, 2, 1.22, 3, 1.35, 4, 1.53, 5, 1.61
+) |>
+  dplyr::mutate(bone = 10^log10mg)
+
+ggplot(pami_md, aes(time, bone)) +
+  geom_line(colour = "steelblue") +
+  geom_point(data = pami_md_obs, aes(time, bone), colour = "steelblue") +
+  scale_y_log10() +
+  labs(
+    x = "Time (days)", y = "Pamidronate retained in bone (mg)",
+    title = "Figure 4d -- daily (x5) pamidronate accumulation in bone",
+    caption = "Line: packaged model. Points: digitised from Figure 4d of Wang 2012."
+  )
+
+# Monotone staircase accumulation across the 5 daily doses.
+daily_bone <- pami_md |>
+  dplyr::filter(time %in% 1:5) |>
+  dplyr::arrange(time) |>
+  dplyr::pull(bone)
+stopifnot(all(diff(daily_bone) > 0))
+```
+
+# NCA characterisation (denosumab)
+
+The paper reports goodness-of-fit (`r^2`) rather than NCA parameters, so there is
+no published NCA table to compare against. For reference we characterise the
+single 1 mg/kg denosumab profile with PKNCA.
+
+```{r pknca}
+sim_nca <- deno_single(1) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::transmute(id = 1L, time, Cc = ng_mL, treatment = "1 mg/kg")
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- data.frame(id = 1L, time = 0, amt = 1, treatment = "1 mg/kg")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+knitr::kable(
+  as.data.frame(nca_res),
+  caption = "PKNCA characterisation of the packaged 1 mg/kg denosumab profile (ng/mL).",
+  digits = 3
+)
+```
+
+# Assumptions and deviations
+
+- **The integrated MM-bone QSP model is not packaged here.** Only the two PK
+  sub-models are. The integrated model's bone-remodelling backbone (the
+  TGF-beta, PTH and OPG quasi-steady-state concentration expressions) is
+  inherited from Pivonka et al. 2008 and reproduced in the Wang 2011 Supporting
+  Information as MathType equation objects. Pivonka 2008 (Elsevier *Bone*) is not
+  open-access, and the Wang 2011 Supporting Information equations are not
+  recoverable as machine-readable text, so the backbone cannot be transcribed
+  faithfully from the sources on hand. The drug-action and NTX equations
+  (Wang 2012 Eq. 5-16) and the MM-bone parameters (Wang 2011 Tables 2, 3, 5)
+  are available; the integrated model is deferred pending a readable form of the
+  Pivonka 2008 / Wang 2011 Supporting Information expressions.
+- **Deterministic, typical-value-only models.** Both PK models were calibrated
+  by deterministic least-squares (MATLAB `patternsearch`, objective Eq. 17) and
+  the paper reports no between-subject variability or residual-error terms, so
+  the packaged models carry no IIV and no residual error.
+- **Denosumab mg/kg <-> nM conversion.** The paper's VcF (0.106 L/kg) converts
+  a mg/kg dose to mg/L; the maintainers complete the chain to the model's native
+  nM state with the denosumab molar mass (147 kDa, a standard IgG2 value, not a
+  fitted parameter). The same constant converts the nM output back to the
+  published ng/mL serum axis. The 147 kDa value was validated by the maintainers
+  against the Figure 4a peak scale.
+- **Fixed-mg denosumab doses need a body weight.** Because the model's dose
+  input is mg/kg, the Figure 4b regimens (30/120/180 mg) are converted at a
+  reference 70 kg; the published validation cohort weights are not individually
+  reported.
+- **Digitised validation points.** The overlay points in the figures above were
+  digitised by the maintainers from Figure 4 of Wang 2012 (log10 axes), with an
+  estimated reading uncertainty of about +/- 0.15 log10 units for the denosumab
+  serum panels and about +/- 0.03 for the pamidronate retention panels. The
+  lowest denosumab dose (0.1 mg/kg) declines faster in the data than the model
+  reproduces, consistent with the "moderate" single-dose fit the authors report.
+- **No correction notice** for Wang 2012 (PLoS One 7(9):e44868) was found as of
+  2026-12-24.
+```

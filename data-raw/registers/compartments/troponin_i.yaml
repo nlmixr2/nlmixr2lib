@@ -1,0 +1,12 @@
+names:
+- troponin_i
+role: Cardiac troponin I, a myocardial necrosis biomarker.
+source_aliases:
+- alias: cTnI
+  note: '`cTnI` -- Ternant 2017.'
+  from: header
+example_models: Ternant_2017_ctni.R
+notes: Kept distinct from cardiac troponin T (`troponin_t` in `deVriesSchultink_2018_anthracycline_troponinT.R`),
+  a different protein measured by a different assay.
+gloss: canonical cardiac troponin I PD output
+section: Lab values and endogenous biomarker compartments

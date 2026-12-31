@@ -114,28 +114,28 @@ Jamois_2025_tocilizumab_ra <- function() {
     lkm <- -0.882927120; label("Michaelis-Menten constant KM (ug/mL)") # Table S6 THETA(6); Table S1 KM = exp(theta6) = 0.414 mcg/mL
     lka <- -1.564654589; label("First-order SC absorption rate ka (1/day)") # Table S6 THETA(7); Table S1 ka = exp(theta7) = 0.209 1/day
     lfdepot <- -0.342109352; label("Log SC bioavailability at the adult asymptote (unitless)") # Table S6 THETA(8); Table S1 FSC = exp(theta8) = 0.710
-    e_wt_cl <- 0.502061606; label("Power exponent of WT/70 on CL and Q (unitless)") # Table S6 THETA(9); Table S1 'CL WT, Q WT' = 0.502
-    e_wt_vc <- 0.749708593; label("Power exponent of WT/70 on VC and VP (unitless)") # Table S6 THETA(10); Table S1 'VC,WT, VP,WT' = 0.750
-    e_hdlc_cl <- -0.252391011; label("Power exponent of HDLC/1.5 on CL (unitless)") # Table S6 THETA(11); Table S1 'CL HDL' = -0.252
-    e_alb_vc <- -0.526; label("Power exponent of ALB/35 on VC and VP (unitless)") # Table S1 'V ALB' theta12 = -0.526 (Table S6 fixes it to 0 for the CRS fit)
-    e_tpro_vc <- 0.562; label("Power exponent of TPRO/75 on VC and VP (unitless)") # Table S1 'V PROT' theta13 = 0.562 (Table S6 fixes it to 0 for the CRS fit)
-    e_crcl_vmax <- 0.356767267; label("Power exponent of CRCL/100 on VM (unitless)") # Table S6 THETA(14); Table S1 'VM,CRCLN' = 0.357
-    e_age_ka <- -0.354390651; label("Power exponent of AGE/50 on ka (unitless)") # Table S6 THETA(15); Table S1 'ka,AGE' = -0.354
-    e_study_25220_28117_ka <- -0.214487419; label("Log factor on ka for studies 25220/28117 (unitless)") # Table S6 THETA(16); Table S1 'ka, NA25220' = exp(theta16) = 0.807
-    e_sc_inj_group3_lfdepot <- 0.691991210; label("Multiplicative factor on log SC bioavailability for SINJ = 3 (unitless)") # Table S6 THETA(17); Table S1 'F SC,SJIT3' = 0.692
-    sdL <- 0.998582423; label("Log-scale residual SD at low tocilizumab concentrations SDL (unitless)") # Table S6 THETA(18); Table S1 'sigma SDL' = 0.999
-    sdH <- 0.116924070; label("Log-scale residual SD at high tocilizumab concentrations SDH (unitless)") # Table S6 THETA(19); Table S1 'sigma SDH' = 0.117
+    cov_wt_cl <- 0.502061606; label("Power exponent of WT/70 on CL and Q (unitless)") # Table S6 THETA(9); Table S1 'CL WT, Q WT' = 0.502
+    cov_wt_vc <- 0.749708593; label("Power exponent of WT/70 on VC and VP (unitless)") # Table S6 THETA(10); Table S1 'VC,WT, VP,WT' = 0.750
+    cov_hdlc_cl <- -0.252391011; label("Power exponent of HDLC/1.5 on CL (unitless)") # Table S6 THETA(11); Table S1 'CL HDL' = -0.252
+    cov_alb_vc <- -0.526; label("Power exponent of ALB/35 on VC and VP (unitless)") # Table S1 'V ALB' theta12 = -0.526 (Table S6 fixes it to 0 for the CRS fit)
+    cov_tpro_vc <- 0.562; label("Power exponent of TPRO/75 on VC and VP (unitless)") # Table S1 'V PROT' theta13 = 0.562 (Table S6 fixes it to 0 for the CRS fit)
+    cov_crcl_vmax <- 0.356767267; label("Power exponent of CRCL/100 on VM (unitless)") # Table S6 THETA(14); Table S1 'VM,CRCLN' = 0.357
+    cov_age_ka <- -0.354390651; label("Power exponent of AGE/50 on ka (unitless)") # Table S6 THETA(15); Table S1 'ka,AGE' = -0.354
+    cov_study_25220_28117_ka <- -0.214487419; label("Log factor on ka for studies 25220/28117 (unitless)") # Table S6 THETA(16); Table S1 'ka, NA25220' = exp(theta16) = 0.807
+    cov_sc_inj_group3_lfdepot <- 0.691991210; label("Multiplicative factor on log SC bioavailability for SINJ = 3 (unitless)") # Table S6 THETA(17); Table S1 'F SC,SJIT3' = 0.692
+    sdl <- 0.998582423; label("Log-scale residual SD at low tocilizumab concentrations SDL (unitless)") # Table S6 THETA(18); Table S1 'sigma SDL' = 0.999
+    sdh <- 0.116924070; label("Log-scale residual SD at high tocilizumab concentrations SDH (unitless)") # Table S6 THETA(19); Table S1 'sigma SDH' = 0.117
     sd50 <- 2.189973116; label("Tocilizumab concentration at which the residual SD is midway between SDL and SDH (ug/mL)") # Table S6 THETA(20); Table S1 'sigma SD50' = 2.19
-    e_age_cl <- 0.261574358; label("Maximum fractional reduction of CL at birth (unitless)") # Table S6 THETA(21); Table S1 'CL maturation' = 0.262
+    cov_age_cl <- 0.261574358; label("Maximum fractional reduction of CL at birth (unitless)") # Table S6 THETA(21); Table S1 'CL maturation' = 0.262
     thalf_age_cl <- 2.440289736; label("Half-life of CL maturation with age (year)") # Table S6 THETA(22); Table S1 't1/2,matur' = 2.44 years
     age50_fdepot <- 12.03537464; label("Age at half the adult log-bioavailability reduction (year)") # Table S6 THETA(23); Table S1 'FSC,Age50' = 12.0 years
     lrbase_target <- 3.862452507; label("Typical baseline total sIL-6R when no observed baseline is available (ng/mL)") # Table S6 $THETA 24 trailing comment 3.862452507; Table S1 sBASE = exp(theta24) = 47.6
     lkint <- -2.615842819; label("Elimination rate of tocilizumab-bound sIL-6R kint at BASE = 40 ng/mL (1/day)") # Table S6 THETA(25); Table S1 kint = exp(theta25) = 0.0731
     lkdeg <- 0.290626168; label("Degradation rate of unbound sIL-6R kdeg at BASE = 40 ng/mL and WT = 70 kg (1/day)") # Table S6 THETA(26); Table S1 kdeg = exp(theta26) = 1.34
     lkss <- -1.422316790; label("Quasi-steady-state constant KSS (ug/mL)") # Table S6 THETA(27); Table S1 KSS = exp(theta27) = 0.241
-    e_base_kint <- 0.192887381; label("Power exponent of BASE/40 on kint (unitless)") # Table S6 THETA(28); Table S1 'kint,sBASE' = 0.193
-    e_base_kdeg <- -0.527820349; label("Power exponent of BASE/40 on kdeg (unitless)") # Table S6 THETA(29); Table S1 'kdeg,sBASE' = -0.528
-    e_wt_kdeg <- -0.078069784; label("Power exponent of WT/70 on kdeg (unitless)") # Table S6 THETA(30); Table S1 'kdeg,WT' = -0.0781
+    cov_base_kint <- 0.192887381; label("Power exponent of BASE/40 on kint (unitless)") # Table S6 THETA(28); Table S1 'kint,sBASE' = 0.193
+    cov_base_kdeg <- -0.527820349; label("Power exponent of BASE/40 on kdeg (unitless)") # Table S6 THETA(29); Table S1 'kdeg,sBASE' = -0.528
+    cov_wt_kdeg <- -0.078069784; label("Power exponent of WT/70 on kdeg (unitless)") # Table S6 THETA(30); Table S1 'kdeg,WT' = -0.0781
 
     # Inter-individual variability (Table S1; Table S6 carries the more precise
     # values of the omegas it holds fixed in the CRS fit).
@@ -166,17 +166,17 @@ Jamois_2025_tocilizumab_ra <- function() {
     crcl_trunc <- min(max(CRCL, 15), 150)
     logcrcl <- log(crcl_trunc / 100)
     logage <- log(AGE / 50)
-    logclage <- log(1 - e_age_cl * exp(-log(2) * AGE / thalf_age_cl))
+    logclage <- log(1 - cov_age_cl * exp(-log(2) * AGE / thalf_age_cl))
 
     # ---- Individual PK parameters (Table S6 MU_1 .. MU_8, CRS terms removed)
-    cl <- exp(lcl + e_wt_cl * logwt + e_hdlc_cl * loghdl + logclage + etalcl)
-    vc <- exp(lvc + e_wt_vc * logwt + e_alb_vc * logalb + e_tpro_vc * logprot + etalvc)
-    vp <- exp(lvp + e_wt_vc * logwt + e_alb_vc * logalb + e_tpro_vc * logprot + etalvp)
-    q <- exp(lq + e_wt_cl * logwt + etalq)
-    vmax <- exp(lvmax + e_crcl_vmax * logcrcl + etalvmax)
+    cl <- exp(lcl + cov_wt_cl * logwt + cov_hdlc_cl * loghdl + logclage + etalcl)
+    vc <- exp(lvc + cov_wt_vc * logwt + cov_alb_vc * logalb + cov_tpro_vc * logprot + etalvc)
+    vp <- exp(lvp + cov_wt_vc * logwt + cov_alb_vc * logalb + cov_tpro_vc * logprot + etalvp)
+    q <- exp(lq + cov_wt_cl * logwt + etalq)
+    vmax <- exp(lvmax + cov_crcl_vmax * logcrcl + etalvmax)
     km <- exp(lkm + etalkm)
-    ka <- exp(lka + e_age_ka * logage + e_study_25220_28117_ka * STUDY_25220_28117 + etalka)
-    ff_sc_inj <- 1 + (e_sc_inj_group3_lfdepot - 1) * SC_INJ_GROUP3
+    ka <- exp(lka + cov_age_ka * logage + cov_study_25220_28117_ka * STUDY_25220_28117 + etalka)
+    ff_sc_inj <- 1 + (cov_sc_inj_group3_lfdepot - 1) * SC_INJ_GROUP3
     fdepot <- exp(lfdepot * AGE / (age50_fdepot + AGE) * ff_sc_inj + etalfdepot)
 
     kel <- cl / vc
@@ -191,8 +191,8 @@ Jamois_2025_tocilizumab_ra <- function() {
     } else {
       rbase_target <- rbase_target_model
     }
-    kint <- exp(lkint + etalkint) * (rbase_target / 40)^e_base_kint
-    kdeg <- exp(lkdeg + e_wt_kdeg * logwt + etalkdeg) * (rbase_target / 40)^e_base_kdeg
+    kint <- exp(lkint + etalkint) * (rbase_target / 40)^cov_base_kint
+    kdeg <- exp(lkdeg + cov_wt_kdeg * logwt + etalkdeg) * (rbase_target / 40)^cov_base_kdeg
     kss <- exp(lkss + etalkss)
 
     Cc <- central / vc
@@ -213,7 +213,7 @@ Jamois_2025_tocilizumab_ra <- function() {
 
     # ---- Residual error (Table S6 $ERROR) ---------------------------------
     # Tocilizumab: Y = log(C) + W * EPS(1), W = (SDL-(SDL-SDH)*C/(SD50+C))*exp(ETA(13)), SIGMA(1,1) = 1 FIX.
-    W <- (sdL - (sdL - sdH) * Cc / (sd50 + Cc)) * exp(etaruv)
+    W <- (sdl - (sdl - sdh) * Cc / (sd50 + Cc)) * exp(etaruv)
     Cc ~ lnorm(W)
     # sIL-6R: Y = log(RTOT) + exp(ETA(14)) * EPS(2).
     W_total_target <- expSd_total_target * exp(etaruv_total_target)

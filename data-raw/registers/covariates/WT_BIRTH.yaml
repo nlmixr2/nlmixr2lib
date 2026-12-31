@@ -1,0 +1,31 @@
+names:
+- WT_BIRTH
+type: continuous
+scope: general
+units: kg
+description: Body weight at birth. Time-fixed per subject. Distinct from current body
+  weight (`WT`), which is time-varying.
+source_aliases:
+- alias: BWEIGHT
+  note: '`BWEIGHT` -- used in `Voller_2017_phenobarbital.R` (Voller 2017 source data
+    column for birth weight in kg).'
+  from: bullet
+- alias: Bwb
+  note: '`Bwb` -- used in `Wu_2025_paracetamol.R` (Wu 2025 source-paper symbol for
+    birth weight in kg; same biological quantity, no value transformation).'
+  from: bullet
+example_models:
+- Voller_2017_phenobarbital.R
+- Wu_2025_paracetamol.R
+- vanderVeer_2025_amikacin.R
+- Deferm_2021_mannitol.R
+notes: 'Reference: used with linear-deviation `(1 + e * (WT_BIRTH - ref))` or power
+  scaling. Reference value observed: 2.59 kg (Voller 2017 newborn cohort). Time-fixed
+  at birth; characterises pre-/term-newborn cohorts. Pairs with `GA` (gestational
+  age at birth) when both are reported. The conventional clinical-PK abbreviation
+  `BWT` is intentionally NOT used as the canonical name because it is already used
+  across the codebase (Gandhi 2021, Li 2019, Chen 2022, Wojciechowski 2022, Lu 2019)
+  as a source-name alias for body weight (`WT`). The `WT_BIRTH` form keeps the `WT`
+  root consistent with the existing body-weight canonical and avoids the `BWT` ambiguity.'
+gloss: canonical for birth weight
+section: Pediatric / maturation

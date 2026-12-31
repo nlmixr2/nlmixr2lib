@@ -1,0 +1,17 @@
+names:
+- FORM_RABEPRAZOLE_TBM
+type: binary
+scope: specific
+units: (binary)
+description: 1 = to-be-marketed rabeprazole delayed-release granule formulation (AcipHex
+  Sprinkle), 0 = any other formulation pooled in the same analysis. In `FDA_2013_rabeprazole.R`
+  the complement is the Phase 1 / Phase 3 granule formulations (reference, both indicators
+  0) and the rabeprazole tablet (`FORM_TABLET` = 1); the two indicators are mutually
+  exclusive. Per-dose-record.
+reference_category: 0 (Phase 1 / Phase 3 granules in the founding model).
+example_models: FDA_2013_rabeprazole.R
+notes: Member of the `FORM_<drug>_<formulation>` family. The to-be-marketed granules
+  differ from the Phase 3 granules only in manufacturing site and were bioequivalent
+  to them in healthy adults.
+gloss: canonical for the to-be-marketed rabeprazole granule formulation indicator
+section: Formulation / assay / study

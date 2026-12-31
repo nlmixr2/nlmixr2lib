@@ -1,0 +1,28 @@
+names:
+- desbutlum
+role: Desbutyl-lumefantrine (DLF), the pharmacologically active N-desbutyl metabolite
+  of lumefantrine formed by CYP3A4 and subsequently conjugated by a UDP-glucuronosyltransferase
+  isoform. It is roughly five- to tenfold more potent than the parent in vitro but
+  circulates at two to three orders of magnitude lower exposure, so lumefantrine remains
+  the dominant contributor to parasite killing. Joint lumefantrine + desbutyl-lumefantrine
+  popPK models assume complete bioconversion and apply a molar correction of `MW_DLF
+  / MW_LF = 472.83 / 528.94 = 0.8939` to the mass flux leaving the lumefantrine central
+  compartment (desbutyl-lumefantrine is lumefantrine less a butyl group, C4H8, 56.11
+  g/mol).
+source_aliases:
+- alias: DLF
+  note: '`DLF`, `desbutyllumefantrine`, `desbutyl-lumefantrine` -- publication spellings;
+    same species, no transformation.'
+  from: bullet
+example_models:
+- Hoglund_2015_lumefantrine.R
+- Ding_2026_lumefantrine.R
+notes: 'Founding example `Hoglund_2015_lumefantrine.R`. Registered when `Ding_2026_lumefantrine.R`
+  was added; both files had been using the `_desbutlum` suffix already, so registering
+  the name clears the pre-existing `checkModelConventions()` compartment and residual-error
+  warnings on `Hoglund_2015_lumefantrine.R` rather than introducing a new spelling
+  -- the same situation that registered `deaq` alongside `Ding_2024_amodiaquine.R`.
+  Do not spell it `dlf`: the shorter form collides visually with nothing in the register
+  but would fragment an already-established suffix.'
+gloss: canonical desbutyl-lumefantrine suffix
+section: Metabolite / sibling-drug / payload suffixes

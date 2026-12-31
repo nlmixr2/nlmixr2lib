@@ -1,0 +1,21 @@
+names:
+- DOSE_ARI_MGD
+type: continuous
+scope: specific
+units: mg/day
+description: Patient's own once-daily oral aripiprazole dose, in mg/day. Per-dose-regimen
+  covariate; constant while the prescribed daily dose is unchanged and updated when
+  the prescriber alters it.
+example_models: He_2026_aripiprazole.R
+notes: 'Reference: enters the logit of a subtherapeutic-concentration probability
+  linearly and uncentred, per 1 mg/day (`He_2026_aripiprazole.R`, coefficient -0.645,
+  OR 0.525 per mg/day). Follows the `DOSE_<DRUG>_<UNITS>` auto-approve family (siblings:
+  [[DOSE_EMPA_MGD]], [[DOSE_LOR_MGD]], [[DOSE_TPM_MGD]]). `ARI` is the aripiprazole
+  abbreviation already used by [[CMIN_ARI]] and [[STUDY_ARI_PHASE3]]. Oral daily dose
+  only: long-acting injectable aripiprazole (aripiprazole once-monthly, aripiprazole
+  lauroxil) is dosed per injection on a multi-week interval and should register its
+  own route-qualified name rather than reuse this one. Use this column only for dose-as-covariate
+  models with no PK compartment; a PK model takes the dose as an `amt` dosing record
+  instead.'
+gloss: canonical for daily oral aripiprazole dose
+section: Drug exposure metrics

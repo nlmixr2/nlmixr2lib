@@ -1,0 +1,33 @@
+names:
+- CP_ATROPINE_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous plasma concentration of atropine (a non-selective muscarinic
+  acetylcholine-receptor antagonist) supplied directly as a time-varying covariate
+  column rather than computed from a coupled PK model. Used in cardiovascular-systems
+  (CVS) hemodynamic models that take vagolytic exposure as an external input to a
+  linear STIMULATION of the heart-rate production rate.
+source_aliases:
+- alias: C
+  note: '`C` (Snelder 2014 Equations 6 and 7; values in ng/mL).'
+  from: bullet
+example_models: Snelder_2014_cardiovascular_rat.R
+notes: 'Reference: enters as the linear term `EFF = SL * CP_ATROPINE_NGML` inside
+  the HR production term (Snelder 2014 Equations 6 and 7). Set to 0 outside the exposure
+  window. Reference values observed: the fitted slope in conscious spontaneously hypertensive
+  rats is 0.00149 per ng/mL (Snelder 2014 Table 5) after a single 10 mg/kg p.o. dose.
+  Specific scope; atropine-specific. Follows the established `CP_<drug>_<units>` precedent.
+  **The only STIMULATING driver in the Snelder CVS family** -- every other `CP_<drug>_NGML`
+  column registered for these models inhibits a production rate, so the sign of the
+  effect must be read from the model file rather than assumed. Snelder 2014 Table
+  2 based the profile on the two-compartment model of Perlstein et al. 2002 (Sabra
+  rats), which was dosed i.v. whereas Snelder 2014 dosed p.o.; only the absorption
+  rate constant was re-estimated (Ka = 1.17 1/h, RSE 59.9%, 95% CI -0.204 to 2.54
+  -- the single imprecise estimate in Table 5, which the authors accepted after showing
+  the system parameters were insensitive to it). The disposition parameters are not
+  published in Snelder 2014, so Ka alone does not reconstruct the profile and this
+  column must be supplied externally.'
+gloss: canonical for instantaneous atropine plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

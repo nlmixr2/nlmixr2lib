@@ -1,0 +1,46 @@
+names:
+- CYP2C9_RH
+type: binary
+scope: general
+units: (binary)
+description: '1 = subject was assigned the "reduced hydroxylator" CYP2C9 phenotype
+  by the source study''s phenotyping scheme; 0 = subject was assigned any other CYP2C9
+  phenotype in that scheme (in the founding paper: intermediate metabolizer OR normal
+  hydroxylator). Time-fixed per subject. Records a hydroxylation-capacity phenotype
+  LABEL as the source study reported it, and deliberately makes no star-allele or
+  PM / IM equivalence claim.'
+reference_category: 0 (any non-reduced-hydroxylator CYP2C9 phenotype; the per-paper
+  composition of the 0-level must be documented in `covariateData[[CYP2C9_RH]]$notes`,
+  since which labels the source pools into the reference is paper-defined).
+source_aliases:
+- alias: CYPC
+  note: '`CYPC` -- Kastrissios 2006 equation 7 ("CYPC is an indicator variable taking
+    the value 0 for subjects with the intermediate/normal hydroxylator CYP 2C9 phenotype
+    and the value 1 for those with the reduced hydroxylator phenotype"); phenotype
+    code 5 in the paper''s shared 1-6 code legend, reported in Table II as `CYP 2C9,
+    2/5/6 = 45/16/43`.'
+  from: bullet
+example_models: Kastrissios_2006_apricoxib.R
+notes: '`CYP2C9_PM_IM` is specifically WRONG here: Kastrissios 2006 pools its INTERMEDIATE
+  metabolizers (n = 45 of 104) into the *reference* group alongside normal hydroxylators,
+  so reusing `CYP2C9_PM_IM` would move those 45 subjects into the 1-level and apply
+  the -0.163 clearance effect to them. An inverted `CYP2C9_EM` does not reproduce
+  the paper''s reference stratum either. The register''s `CYP2C9_EM` and `CYP2C9_PM_IM`
+  Notes both anticipate a companion named `CYP2C9_PM`, and that slot was considered
+  and deliberately NOT used: "reduced hydroxylator" is a 2006-era hydroxylation-phenotype
+  label, and its observed frequency of 15% (Table II 16/104; Table I quotes 0.15 for
+  Western populations) is an order of magnitude above true CYP2C9 poor-metabolizer
+  prevalence in white populations (~1-2%) and closer to reduced-function-allele carriage,
+  so naming it `CYP2C9_PM` would assert an equivalence the paper never states and
+  would collide semantically with the CPIC activity-score pair already ratified from
+  Chen 2024. Reach for `CYP2C9_RH` when a source reports hydroxylator-capacity labels;
+  use `CYP2C9_EM` / `CYP2C9_PM_IM` for PM / IM / EM labels and the `CYP2C9_*_AS*`
+  pair when the source resolves a CPIC activity score. Do not mix the three axes in
+  one model. Note a minor internal inconsistency in the founding paper that does not
+  affect the encoding: its shared footnote legend codes CYP2C9 as "1 = extensive...
+  2 = intermediate... 5 = reduced hydroxylator, 6 = normal hydroxylator" and Table
+  II reports levels 2/5/6 present, while Table I groups the same data as "(1&6, 5)";
+  either way the 1-level is unambiguously the level-5 reduced-hydroxylator group (n
+  = 16, 15%) and the 0-level is everything else.'
+gloss: canonical for CYP2C9 reduced-hydroxylator phenotype indicator
+section: Concomitant / prior medication

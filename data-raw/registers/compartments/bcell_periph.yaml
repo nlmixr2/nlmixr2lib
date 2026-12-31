@@ -1,0 +1,6 @@
+names:
+- bcell_periph
+role: B-lymphocyte peripheral pool. Paired with `bcell`.
+example_models: Yu_2022_ofatumumab.R
+gloss: canonical B-lymphocyte peripheral pool
+section: Cell populations and lymphoid tissues

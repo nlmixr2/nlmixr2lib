@@ -1,0 +1,17 @@
+names:
+- asthma_control_test
+role: Asthma Control Test (ACT) total score, the five-item patient-reported asthma-control
+  questionnaire scored 5-25 (>= 20 well controlled, 15-19 partially controlled, <
+  15 uncontrolled), modelled as a continuous clinical-outcome output.
+source_aliases:
+- alias: ACT
+  note: '`ACT`, `CO (ACT)` -- Back 2020 Eq. 1 and Table 2.'
+  from: header
+example_models: Back_2020_budesonide_formoterol.R
+notes: Ratified by the maintainers 2026-12-07 in the spelled-out form. The abbreviation
+  `ACT` is NOT used because it is already registered for the activated clotting time,
+  a coagulation output; spelling the questionnaire out removes that collision. Distinct
+  from the Asthma Control Questionnaire (ACQ), which is scored 0-6 with higher meaning
+  worse control and would need its own entry.
+gloss: canonical Asthma Control Test score
+section: Paper-specific PD-endpoint output states

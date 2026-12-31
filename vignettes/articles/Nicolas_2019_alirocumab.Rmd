@@ -86,19 +86,19 @@ Every `ini()` entry carries an in-file comment naming its source location in
 | `d/dt(ldl)` type IV IDR with Hill coefficient | n/a | Nicolas 2019 Sect. 2.4 and Fig. 1 |
 | `kin = kout * LDLC` | n/a | Derived: drug-free steady state; no kin is tabulated (see Errata) |
 | `lkout` (healthy volunteers) | 0.00395 /h = 0.0948 /day | Table 2, "Typical value of Kout"; footnote a |
-| `e_dis_healthy_kout` (patients) | 0.00997 /h = 0.2393 /day | Table 2, "Effect of DISST on Kout"; footnote a |
+| `cov_dis_healthy_kout` (patients) | 0.00997 /h = 0.2393 /day | Table 2, "Effect of DISST on Kout"; footnote a |
 | `lec50` | 1.44 mg/L | Table 2, "Typical value of EC50"; footnote b |
-| `e_tpcsk9_base_ec50` | 0.00219 mg/L per ng/mL | Table 2, "Effect of TBSPCSK9 on EC50" |
-| `e_conmed_statin_hi_ec50` | 1.21 | Table 2, "Effect of HDSTATIN on EC50" |
+| `cov_tpcsk9_base_ec50` | 0.00219 mg/L per ng/mL | Table 2, "Effect of TBSPCSK9 on EC50" |
+| `cov_conmed_statin_hi_ec50` | 1.21 | Table 2, "Effect of HDSTATIN on EC50" |
 | `lemax` | 2.43 | Table 2, "Typical value of Emax"; footnote c |
-| `e_tpcsk9_emax` | 0.000331 per ng/mL | Table 2, "Effect of TPCSK9 on Emax" (see Errata: the Sect. 3.2 displayed equation misprints this as 0.0003331) |
-| `e_sexf_emax` | 0.703 | Table 2, "Effect of SEX on Emax" |
-| `e_age_emax` | 0.415 | Table 2, "Effect of AGE on Emax" |
-| `e_wt_emax` | 0.313 | Table 2, "Effect of WEIGHT on Emax" |
-| `e_pcsk9_emax` | 0.00156 per ng/mL | Table 2, "Effect of FBSPCSK9 on Emax" |
-| `e_conmed_statin_emax` | 0.408 | Table 2, "Effect of STATIN on Emax" |
+| `cov_tpcsk9_emax` | 0.000331 per ng/mL | Table 2, "Effect of TPCSK9 on Emax" (see Errata: the Sect. 3.2 displayed equation misprints this as 0.0003331) |
+| `cov_sexf_emax` | 0.703 | Table 2, "Effect of SEX on Emax" |
+| `cov_age_emax` | 0.415 | Table 2, "Effect of AGE on Emax" |
+| `cov_wt_emax` | 0.313 | Table 2, "Effect of WEIGHT on Emax" |
+| `cov_pcsk9_emax` | 0.00156 per ng/mL | Table 2, "Effect of FBSPCSK9 on Emax" |
+| `cov_conmed_statin_emax` | 0.408 | Table 2, "Effect of STATIN on Emax" |
 | `lhill` | 1.78 | Table 2, "Typical value of c"; footnote d |
-| `e_pcsk9_hill` | 0.00340 per ng/mL | Table 2, "Effect of FBSPCSK9 on c" |
+| `cov_pcsk9_hill` | 0.00340 per ng/mL | Table 2, "Effect of FBSPCSK9 on c" |
 | `etalkout`, `etalec50`, `etalemax`, `etalhill` | 0.113, 0.123, 0.420, 0.296 | Table 2, inter-individual variability block (variances) |
 | `addSd_ldl`, `propSd_ldl` | 5.21 mg/dL, 0.224 | Table 2, residual variability block |
 | Reference values 3340, 60, 82.5, 265 | ng/mL, years, kg, ng/mL | Table 2 footnotes c and d (medians of the pooled data set) |
@@ -232,7 +232,16 @@ solve_typical <- function(dose, LDLC = 122, by = 0.5, extra = NULL) {
   ev <- rxode2::et(amt = dose, cmt = "depot", ii = 14, addl = 11) |>
     rxode2::et(seq(0, 168, by = by))
   ev <- attach_cov(ev, typical_cov(LDLC))
-  rxode2::rxSolve(mod_typ, ev, returnType = "data.frame", params = extra)
+  s <- rxode2::rxSolve(mod_typ, ev, returnType = "data.frame", params = extra)
+  # A subject whose ODE solve fails stops the render, but NaN in an algebraic
+  # output (a non-integer power of a negative value) does not; check every
+  # simulated column used below.
+  stopifnot(
+    all(is.finite(s$ldl)),
+    all(is.finite(s$Cc)),
+    all(is.finite(s$emax))
+  )
+  s
 }
 ```
 
@@ -245,6 +254,8 @@ assumption this extraction had to make -- shows up here immediately as drift.
 ```{r drug-free-hold}
 ev_nodose <- attach_cov(rxode2::et(seq(0, 168, by = 1)), typical_cov(122))
 s_nodose <- rxode2::rxSolve(mod_typ, ev_nodose, returnType = "data.frame")
+# Simulated columns used below are finite.
+stopifnot(all(is.finite(s_nodose$ldl)))
 max_drift <- max(abs(s_nodose$ldl - 122))
 max_drift
 stopifnot(max_drift < 1e-8)
@@ -390,7 +401,12 @@ stopifnot(
 sim <- rxode2::rxSolve(mod, events = events, keep = c("arm"), returnType = "data.frame")
 sim <- sim |>
   dplyr::mutate(arm = factor(arm, levels = c("75 mg Q2W", "150 mg Q2W")))
-stopifnot(!anyNA(sim$ldl), !anyNA(sim$Cc))
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(sim$ldl)),
+  all(is.finite(sim$Cc)),
+  all(is.finite(sim$sim))
+)
 ```
 
 `ldl` is the individual prediction of the turnover state and `sim` is the same
@@ -486,7 +502,7 @@ vignette, `Martinez_2019_alirocumab`.
 ```{r pknca}
 # Steady-state interval: the dose on day 154 through day 168.
 sim_nca <- sim |>
-  dplyr::filter(!is.na(Cc), time >= 154, time <= 168) |>
+  dplyr::filter(time >= 154, time <= 168) |>
   dplyr::transmute(id, arm, time = time - 154, Cc)
 
 # Guarantee a time-zero record per (id, arm) so PKNCA can anchor the interval.

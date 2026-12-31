@@ -1,0 +1,424 @@
+---
+title: "Blue light phototherapy of psoriasis, keratinocyte QSP (Felix Garza 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Blue light phototherapy of psoriasis, keratinocyte QSP (Felix Garza 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+mod_fn <- readModelDb("FelixGarza_2017_psoriasis_bluelight_qsp")
+ui <- rxode2::rxode(mod_fn)
+```
+
+* Citation: `r ui$reference`
+* Article: <https://doi.org/10.3389/fphys.2017.00028>
+* Authors' model code (MATLAB and a simplified SBML export): <https://github.com/ZFelixGarza/BLISS>; BioModels `MODEL1701090001` (`BIOMD0000000695`).
+
+`r ui$description`
+
+BLISS is a mechanistic systems model of the epidermis. There is no drug, no
+dosing event and no concentration-time profile, so PKNCA is not the right
+validation target. The vignette checks the model's internal constants against
+the values the authors deposited, and then replicates the paper's published
+simulations (Figures 3B, 5 and 6A).
+
+# Population
+
+No individual data were fitted. The model describes a 1 mm^2 area of a mild
+plaque psoriasis lesion (PASI 0-10) in low-perfused skin of Fitzpatrick types
+1-3. Its initial keratinocyte densities (Table 3; 217,556 cells/mm^2 in total,
+about twice healthy skin) were taken from Simonart et al. (2010) and Zhang et
+al. (2015). Rate constants come from the epidermal-kinetics literature, mostly
+through the UV-phototherapy model of Zhang et al. (2015). The two blue-light
+proliferation coefficients were estimated from the in vitro keratinocyte data
+of Liebmann et al. (2010). The model was checked against the local psoriasis
+severity index (LPSI) of the Pfaff et al. (2015) clinical study: 90 J/cm^2 of
+pulsed 453 nm light daily for 4 weeks, then three times per week for 8 weeks,
+at a low (100 mW/cm^2) or high (200 mW/cm^2) peak intensity, with mean initial
+LPSI 5.52 and 5.17.
+
+```{r population}
+str(mod_fn()$population)
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its row in Felix Garza
+2017 Table 1 or Table 3 and the matching variable in the authors' deposited
+MATLAB file `cellDensity_Psoriasis_BL_piecewise.m`.
+
+| Quantity | Value | Source location |
+|---|---|---|
+| Model structure (11 ODEs) | -- | Eqs. 1-12, Figure 1; deposited code `f(1)`-`f(12)` (code followed where they differ; see deviations) |
+| Healthy stem cell regulation | `omega / (1 + (omega - 1) ((Pta_h + Pta_d) / Pta,hom)^n)` | Eq. 13; code `gamma1`, `k1s`, `k1a` |
+| Homeostatic `Psc,h` and `Pta,hom` | computed in `model()` | Code `Psch`, `Ptah` (closed forms, not printed in the paper) |
+| Proliferation factor | `a_gamma exp(b_gamma F_abs)` | Eq. 14; code `thetaBLprol` with `fluence = fluenceBL * st(2)` |
+| Apoptosis indices and rates | `AI k / (1 - AI)` | Eqs. 16-17; code `beta*`, `betaps*` |
+| Light apoptosis increment | 0 / 0.039 / 0.05 per day | Text after Eq. 15; Table 1; code `apopFBL` |
+| LPSI | `LPSI0 * Ptot / Ptot0` | Eq. 18 (sign as in the driver script; see deviations) |
+| `psc_max` | 4500 cell/mm^2 | Table 1 `Pscmax` |
+| `kprol_sc_hom`, `kdivs_sc_hom`, `kdiva_sc_hom` | 3.30e-3, 1.64e-3, 1.31e-2 /day | Table 1 `gamma1hom`, `k1shom`, `k1ahom` |
+| `kprol_ta`, `kdivs_ta`, `kdiva_ta` | 1.40e-2, 1.73e-2, 1.38e-1 /day | Table 1 `gamma2h`, `k2sh`, `k2ah` |
+| `kdiff_ga`, `kdiff_sp`, `kdiff_gc` | 0.216, 0.0556, 0.111 /day | Table 1 `k3h`, `k4h`, `k5h` |
+| `kback_ta`, `kback_ga` | 1e-6, 1e-6 /day | Table 1 `k-1h`, `k-2h` |
+| `omega_sc`, `hill_sc` | 100, 3 | Table 1 `omega`, `n` |
+| `ai_h`, `ai_d` | 0.0012, 0.00035 | Table 1 `AIh` (0.12%), `AId` (0.035%) |
+| `kdesq` | 0.0714 /day | Table 1 `alphah` |
+| `rho_sc`, `rho_ta`, `rho_tr`, `rho_de` | 4, 4, 5, 4 | Table 1 |
+| `lambda_sc` | 3.5 | Table 1 `lambda` |
+| `kmax_immune`, `khalf_immune` | 6 cell/mm^2/day, 380 cell/mm^2 | Table 1 `Kp`, `Ka` |
+| `a_prol`, `b_prol` | 1, -0.003404 cm^2/J | Table 1 `a_gamma`, `b_gamma` (estimated; Table 1 prints `b_gamma` rounded to -3.40e-3, the code carries -0.003404) |
+| `fabs_epidermis` | 0.579 | Table 1 `xi_abs` (57.9%) |
+| `theta_apop_500`, `theta_apop_750` | 0.039, 0.05 /day | Table 1 `thetaBLbeta` |
+| `bl_*` initial densities | 362 ... 77,633 cell/mm^2 | Table 3 |
+| `bl_lpsi` | 5.34 | Deposited Figure 6A driver `LPSI0 = 5.34`; Results give 5.52 / 5.17 for the two Pfaff arms |
+| `DOSE_BLUELIGHT_JCM2` | 90 J/cm^2 base regimen | Table 2 |
+
+# Treatment schedule
+
+The model reads the fluence in force from the covariate `DOSE_BLUELIGHT_JCM2`.
+The authors' code does not switch the light on only for the 30-min session.
+It holds the session fluence on over whole periods:
+
+* in a **daily** phase, the fluence is on for every hour of every day;
+* in a **"three sessions per week"** phase, the code steps in half-day slots
+  and switches the light on for 2 days, then off for 0.5 day, repeating every
+  2.5 days. The phase runs 2.5 days past its nominal length.
+
+The two helpers below rebuild those schedules exactly as the deposited
+drivers do. They return a step function with one row per change of fluence.
+
+```{r schedule-helpers}
+# Daily phase: fluence on from t0 to t0 + dur.
+schedule_daily <- function(t0, dur, fluence) {
+  data.frame(time = c(t0, t0 + dur), fluence = c(fluence, 0))
+}
+
+# 'Three sessions per week' phase as coded in the deposited drivers: half-day
+# slots i = t0, t0 + 0.5, ..., t0 + dur + 2; a slot is on when
+# therDay[j] <= i < therDay[j + 1] - 0.5 for some j, with therDay a
+# 2.5-day grid starting at t0.
+schedule_pattern <- function(t0, dur, fluence) {
+  ther_day <- seq(t0, t0 + dur + 2, by = 2.5)
+  slots <- seq(t0, t0 + dur + 2, by = 0.5)
+  lo <- head(ther_day, -1)
+  hi <- ther_day[-1] - 0.5
+  on <- rowSums(outer(slots, lo, ">=") & outer(slots, hi, "<")) > 0
+  data.frame(
+    time = c(slots, max(slots) + 0.5),
+    fluence = c(ifelse(on, fluence, 0), 0)
+  )
+}
+
+# Build the observation grid, carry the fluence as a last-observation-
+# carried-forward covariate and solve.
+simulate_bliss <- function(schedule, tend, lpsi0 = 5.34, by = 0.5) {
+  obs <- sort(unique(c(seq(0, tend, by = by), schedule$time[schedule$time <= tend], tend)))
+  dat <- data.frame(id = 1L, time = obs, evid = 0L)
+  dat$DOSE_BLUELIGHT_JCM2 <- stats::approx(
+    schedule$time, schedule$fluence,
+    xout = obs, method = "constant", rule = 2, f = 0
+  )$y
+  dat$DOSE_BLUELIGHT_JCM2[obs < min(schedule$time)] <- 0
+  as.data.frame(rxode2::rxSolve(
+    ui, dat,
+    params = c(bl_lpsi = lpsi0),
+    covsInterpolation = "locf",
+    atol = 1e-10, rtol = 1e-10
+  ))
+}
+```
+
+# Internal constants against the authors' deposit
+
+The homeostatic healthy stem and transit-amplifying densities (`Psch`,
+`Ptah`), the activated immune half-saturation (`sqrt(3) * Psch / 10`) and the
+proliferation factor at 90 J/cm^2 are not printed in the paper. The authors'
+simplified SBML export on GitHub carries their computed values, which the
+packaged model must match to rounding.
+
+```{r constants}
+base <- simulate_bliss(schedule_daily(0, 1, 90), tend = 1)
+deposit <- c(
+  psc_hom = 2267.67532424221,
+  pta_hom = 11184.7844353585,
+  khalf_imm = 392.772887665773,
+  theta_prol = 0.837459445281375
+)
+packaged <- unlist(base[1, names(deposit)])
+const_tab <- data.frame(
+  quantity = names(deposit),
+  deposit = deposit,
+  packaged = packaged,
+  rel_diff = packaged / deposit - 1
+)
+knitr::kable(const_tab, row.names = FALSE, digits = 10)
+stopifnot(all(abs(const_tab$rel_diff) < 1e-9))
+
+# Table 3 total keratinocyte density.
+stopifnot(base$ptot[1] == 217556)
+```
+
+# Figure 5: keratinocyte populations through treatment
+
+The deposited main driver reproduces Figure 5. It starts from the Table 3
+lesion and runs 10 days untreated. Then come 28 days of daily treatment and
+the coded "three sessions per week" phase for 56 days, all at 90 J/cm^2, and
+the run continues untreated.
+
+```{r figure5}
+sched5 <- rbind(
+  data.frame(time = 0, fluence = 0),
+  schedule_daily(9.99, 28, 90)[1, ],
+  schedule_pattern(37.99, 56, 90)
+)
+end5 <- max(sched5$time)
+sim5 <- simulate_bliss(sched5, tend = 800)
+
+long5 <- sim5 |>
+  select(time, stem_h:corneo_d) |>
+  pivot_longer(-time, names_to = "state", values_to = "density") |>
+  mutate(
+    phenotype = ifelse(grepl("_h$", state), "Healthy", "Diseased"),
+    stage = factor(
+      sub("_[hd]$", "", state),
+      levels = c("stem", "transamp", "grarrest", "spinous", "granular", "corneo"),
+      labels = c("Stem", "Transit amplifying", "Growth arrested", "Spinous", "Granular", "Corneocyte")
+    )
+  )
+
+ggplot(long5, aes(time, density, colour = stage)) +
+  geom_line() +
+  geom_vline(xintercept = c(9.99, end5), linetype = "dotted") +
+  facet_wrap(~phenotype, scales = "free_y") +
+  labs(x = "Time (days)", y = "Cell density (cells/mm^2)", colour = NULL)
+```
+
+Replicates Figure 5 of Felix Garza 2017. The values below were read off
+Figure 5 by the maintainers. All are within 10%.
+
+```{r figure5-check}
+at_end <- sim5[which.min(abs(sim5$time - end5)), ]
+peak_sp_h <- sim5[which.max(sim5$spinous_h), ]
+fig5 <- data.frame(
+  quantity = c(
+    "Diseased spinous at end of treatment",
+    "Diseased transit amplifying at end of treatment",
+    "Diseased growth arrested at end of treatment",
+    "Healthy spinous, post-treatment peak",
+    "Time of healthy spinous peak (days)"
+  ),
+  figure = c(41000, 16000, 10500, 480, 200),
+  simulated = c(at_end$spinous_d, at_end$transamp_d, at_end$grarrest_d, peak_sp_h$spinous_h, peak_sp_h$time)
+) |>
+  mutate(pct_diff = 100 * (simulated / figure - 1))
+knitr::kable(fig5, digits = 1)
+stopifnot(all(abs(fig5$pct_diff) < 10))
+```
+
+# Figure 3B: LPSI in the Pfaff 2015 regimen
+
+Daily treatment for 4 weeks, then three sessions per week for 8 weeks, at
+90 J/cm^2, followed by 4 untreated weeks. The run starts from the Table 3
+lesion at time 0 with the arm's mean initial LPSI. The model does not
+distinguish low from high peak intensity, so the two arms differ only by
+their initial LPSI.
+
+```{r figure3b}
+sched3 <- rbind(schedule_daily(0, 28, 90)[1, ], schedule_pattern(28, 56, 90))
+arms <- data.frame(arm = c("Low peak intensity", "High peak intensity"), lpsi0 = c(5.52, 5.17))
+sim3 <- bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  simulate_bliss(sched3, tend = 112, lpsi0 = arms$lpsi0[i]) |>
+    mutate(arm = arms$arm[i])
+}))
+
+ggplot(sim3, aes(time / 7, lpsi, colour = arm)) +
+  geom_line() +
+  geom_vline(xintercept = max(sched3$time) / 7, linetype = "dotted") +
+  scale_x_continuous(breaks = c(0, 2, 4, 8, 12, 16)) +
+  coord_cartesian(ylim = c(0, 10)) +
+  labs(x = "Time (weeks)", y = "LPSI", colour = NULL)
+```
+
+Replicates the in silico lines of Figure 3B. The figure values were read off
+the curves by the maintainers.
+
+```{r figure3b-check}
+fig3b <- data.frame(
+  arm = rep(arms$arm, each = 5),
+  week = rep(c(2, 4, 8, 12, 16), 2),
+  figure = c(4.83, 4.08, 3.36, 3.06, 3.51, 4.54, 3.82, 3.13, 2.87, 3.28)
+)
+fig3b$simulated <- mapply(
+  function(a, w) sim3$lpsi[sim3$arm == a & sim3$time == w * 7],
+  fig3b$arm, fig3b$week
+)
+fig3b$pct_diff <- 100 * (fig3b$simulated / fig3b$figure - 1)
+knitr::kable(fig3b, digits = 2)
+stopifnot(all(abs(fig3b$pct_diff) < 6))
+```
+
+# Figure 6A: treatment length and frequency
+
+The deposited Figure 6A driver starts treatment at time 0 with initial LPSI
+5.34. The total treatment length runs from 4 to 28 weeks. Daily treatment
+holds the fluence on for the whole period. The "3 sessions/week" scheme uses
+the coded 2-days-on / 0.5-day-off pattern; its LPSI is read at the end of
+the last slot, 2.5 days after the nominal end.
+
+```{r figure6a}
+weeks <- seq(4, 28, by = 4)
+fig6a <- bind_rows(lapply(weeks, function(w) {
+  d <- 7 * w
+  daily <- simulate_bliss(schedule_daily(0, d, 90), tend = d)
+  sp <- schedule_pattern(0, d, 90)
+  patt <- simulate_bliss(sp, tend = max(sp$time))
+  data.frame(
+    week = w,
+    scheme = c("7 sessions/week", "3 sessions/week"),
+    simulated = c(tail(daily$lpsi, 1), tail(patt$lpsi, 1))
+  )
+}))
+# Read off Figure 6A by the maintainers (pixel positions of the dot centres).
+fig6a$figure <- c(rbind(
+  c(3.76, 2.88, 2.44, 2.23, 2.11, 2.06, 2.01),
+  c(4.06, 3.32, 2.99, 2.83, 2.73, 2.63, 2.58)
+))
+fig6a$pct_diff <- 100 * (fig6a$simulated / fig6a$figure - 1)
+
+ggplot(fig6a, aes(week, colour = scheme)) +
+  geom_point(aes(y = simulated, shape = "Packaged model"), size = 2.5) +
+  geom_point(aes(y = figure, shape = "Figure 6A"), size = 2.5) +
+  scale_shape_manual(values = c("Packaged model" = 16, "Figure 6A" = 4)) +
+  scale_x_continuous(breaks = c(0, weeks)) +
+  coord_cartesian(ylim = c(0, 10)) +
+  labs(x = "Treatment length (weeks)", y = "LPSI at end of treatment", colour = NULL, shape = NULL)
+
+knitr::kable(fig6a, digits = 2)
+stopifnot(
+  all(abs(fig6a$pct_diff[fig6a$scheme == "3 sessions/week"]) < 6),
+  all(abs(fig6a$pct_diff[fig6a$scheme == "7 sessions/week"]) < 10)
+)
+```
+
+The three-sessions-per-week series reproduces Figure 6A within 4%. The daily
+series is 3-8% higher than the figure, and the gap grows with treatment
+length. The packaged model reproduces the deposited daily driver exactly
+(continuous fluence, no apoptosis term at 90 J/cm^2), and the same parameters
+reproduce Figures 3B and 5. So the gap most likely reflects a difference
+between the code that drew the published figure and the code that was
+deposited. It was not tuned away.
+
+# Fluence and bistability
+
+The model is bistable. Below 500 J/cm^2 the light only slows proliferation,
+and the lesion returns to its diseased state after treatment. From 500 J/cm^2
+the added apoptosis drives the psoriatic stem cells below the immune
+threshold, and the skin switches to the healthy state (Figure 7C). The check
+below runs 12 weeks of daily treatment, then 4 untreated years.
+
+```{r bistability}
+fluences <- c(0, 90, 450, 500, 800)
+bist <- bind_rows(lapply(fluences, function(f) {
+  s <- simulate_bliss(schedule_daily(0, 84, f), tend = 84 + 1460, by = 4)
+  data.frame(
+    fluence = f,
+    lpsi_week12 = s$lpsi[s$time == 84],
+    stem_h_final = tail(s$stem_h, 1),
+    stem_d_final = tail(s$stem_d, 1)
+  )
+}))
+knitr::kable(bist, digits = 2)
+stopifnot(
+  all(bist$stem_d_final[bist$fluence < 500] > bist$stem_h_final[bist$fluence < 500]),
+  all(bist$stem_h_final[bist$fluence >= 500] > bist$stem_d_final[bist$fluence >= 500])
+)
+```
+
+At fluences below 500 J/cm^2, LPSI at week 12 falls further as the fluence
+rises, and psoriatic stem cells still outnumber healthy ones 4 years later.
+At 500 J/cm^2 and above, healthy stem cells win. The paper's Figure 7A bar
+heights are not compared here: the driver that drew Figure 7 is not in the
+deposit, and its 90 J/cm^2 bars fall faster than the 90 J/cm^2 regimens of
+Figures 3B and 6A.
+
+# Assumptions and deviations
+
+The authors' deposited MATLAB code is what was run, and it outranks the
+printed equations and tables where they differ. The packaged model follows
+the code. Every difference is listed here.
+
+* **Psoriatic rate constants.** Table 1 lists a "calculated" psoriatic value
+  for each rate, described as the healthy rate times the matching fold change
+  `rho`. The printed numbers do not equal those products. For example,
+  `gamma1d = 1.16e-2` against `rho_sc x gamma1hom = 4 x 3.30e-3 = 1.32e-2`;
+  most printed values match a factor of 3.5 or 4.5 instead. The code and the
+  deposited SBML both compute the products with `rho = 4, 4, 5, 4`. The
+  packaged model does the same, so the Table 1 "calculated" column is not
+  used. The same applies to the psoriatic apoptosis rates `beta_d` (Eq. 17).
+* **Unrounded `b_gamma`.** Table 1 prints `b_gamma = -3.40e-3`. The code and
+  the deposited SBML carry the unrounded estimate -0.003404, which is used.
+  At 90 J/cm^2 it moves the proliferation factor from 0.8376 to 0.8375.
+* **Psoriatic transit-amplifying proliferation.** In the code, the light
+  factor multiplies this rate twice (`gamma2ps = rhoTA * gamma2 *
+  thetaBLprol`, then `gamma2ps * thetaBLprol` in the ODE). Eq. 8 applies it
+  once. The code's form is kept.
+* **Psoriatic granular cells.** Eq. 11 sets their derivative to 0 with an
+  initial density of 0, so the state is not carried. Psoriatic spinous cells
+  feed the psoriatic corneocytes directly at rate `rho_tr x k4h`, as in the
+  code. Eq. 12 as printed takes its input from the empty granular pool.
+* **Logistic stem cell growth.** The code uses `1 - (Psc_h + Psc_d / lambda)
+  / Pscmax` for healthy stem cells and `1 - (Psc_h + Psc_d) / (lambda Pscmax)`
+  for psoriatic stem cells. Eqs. 1 and 7 print the second form for both.
+* **Immune half-saturation.** Table 1 gives `Ka = 380`. The code switches it
+  to `sqrt(3) Psch / 10 = 392.8 cells/mm^2` while psoriatic stem cells number
+  at least 10% of the healthy stem cells, which holds throughout the
+  simulations here.
+* **Psoriatic stem cell rates.** These are not regulated by the
+  transit-amplifying population (text after Eq. 13, and the code). The healthy
+  stem cell apoptosis rate uses the homeostatic symmetric division rate.
+* **Light apoptosis increment.** It is added to every loss term, including
+  corneocyte desquamation (code). It depends on the nominal fluence (500 and
+  750 J/cm^2 thresholds), while the proliferation factor uses the absorbed
+  fluence (0.579 x nominal). In the code's "three sessions per week" phase,
+  the increment stays on during the off slots too. The packaged model ties it
+  to the covariate, so it is off whenever the covariate is 0. This matters
+  only at fluences of 500 J/cm^2 and above.
+* **LPSI sign.** Eq. 18 as printed, `LPSI0 - LPSI0 (Ptot - Ptot0) / Ptot0`,
+  would raise the score as the cells fall. The driver script uses `LPSI0 +
+  LPSI0 (Ptot - Ptot0) / Ptot0`, so LPSI is proportional to the total
+  density, and that form is used. `Ptot0` is the initial total density built
+  from the `bl_*` initial conditions.
+* **Initial LPSI default.** `bl_lpsi = 5.34` is the value in the deposited
+  Figure 6A driver. Set it per arm, for example 5.52 and 5.17 for the Pfaff
+  2015 arms (Figure 3B) or 5.17 for Figure 7A.
+* **Differentiation light factor not used.** Eq. 15 defines a
+  differentiation factor with `a_k = 2.46`, `b_k = 1.94e-2` and `c_k = 3.46`
+  (Table 1). The paper's analysis of 13 candidate mechanisms (Table 4, Figure
+  2) settles on case 1, in which blue light changes only the
+  self-proliferation rates (`theta_k = 1`). The code implements only case 1,
+  and so does the packaged model.
+* **Treatment schedule.** The fluence is held on over whole periods, not
+  only the 30-min session. The "three sessions per week" phase is the code's
+  2-days-on / 0.5-day-off pattern (see *Treatment schedule*). Pulsed and
+  continuous light at the same average fluence give the same result, as in
+  the paper (Figure 6B).
+* **Not reproduced.** Figure 3A (the in vitro cell-number curve) needs the in
+  vitro culture protocol, which is not specified. Figures 6B-D and 7A use
+  settings whose drivers were not deposited, and their 90 J/cm^2 trajectories
+  differ from those of Figures 3B and 6A.
+* **No variability.** The model is deterministic. It has no inter-individual
+  variability and no residual error.

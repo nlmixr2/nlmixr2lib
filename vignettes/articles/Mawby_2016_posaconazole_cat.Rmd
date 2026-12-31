@@ -1,0 +1,561 @@
+---
+title: "Posaconazole in cats (Mawby 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Posaconazole in cats (Mawby 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Mawby_2016_posaconazole_iv_cat"))$reference`
+* IV model: `r rxode2::rxode(readModelDb("Mawby_2016_posaconazole_iv_cat"))$description`
+* Oral model: `r rxode2::rxode(readModelDb("Mawby_2016_posaconazole_oral_cat"))$description`
+* Article: <https://doi.org/10.1111/jvim.14523> (open access, PMC5032877)
+
+Mawby 2016 gave posaconazole to healthy research cats as a single oral
+dose of the human oral suspension (15 mg/kg, with food) and, after a
+washout, as a single 5-min intravenous infusion (3 mg/kg). Each cat's
+profile was fitted separately in Phoenix WinNonlin: a two-compartment
+(biexponential) model for the IV data and a one-compartment model with
+first-order absorption for the oral data, both weighted by 1/Yhat^2.
+Tables 1 and 2 report the mean and SD of the individual estimates. The
+two routes were fitted independently with different structural models,
+so they are packaged as two model files.
+
+# Population
+
+Six adult research cats (7-10 years, mean 8.6 years; 3.3-6.5 kg, mean
+4.7 kg; 4 castrated males and 2 spayed females) were healthy on physical
+examination, CBC and serum biochemistry. All six received the oral dose;
+only four received the IV dose (one cat removed its catheter and one was
+withdrawn with a PCV of 24% after the oral phase). Posaconazole was
+measured in plasma by HPLC (LOQ 0.05 ug/mL).
+
+```{r population}
+str(readModelDb("Mawby_2016_posaconazole_iv_cat")()$population)
+str(readModelDb("Mawby_2016_posaconazole_oral_cat")()$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| IV `lcl` (CL) | log(0.02808) L/h/kg | Table 2, row 'CL' = 28.08 mL/h/kg (mean of 4 individual fits; SD 17.29) |
+| IV `lvc` (V1) | log(3 / (0.67 + 1.64)) = log(1.2987) L/kg | Derived: dose / (Table 2 'A' + 'B'); Methods biexponential equation |
+| IV `lvp` (V2) | log(1.85583 - 1.2987) = log(0.5571) L/kg | Derived: Table 2 'V SS' 1855.83 mL/kg - V1 |
+| IV `lq` (Q) | log(0.68 x 1.2987) = log(0.8831) L/h/kg | Derived: Table 2 'k 12' x V1 |
+| Oral `lka` (k01) | log(0.15) 1/h | Table 1, row 'k 01' (mean of 6 individual fits; SD 0.13) |
+| Oral `lcl` (CL/F) | log(15 / 90.05) = log(0.1666) L/h/kg | Derived: dose / Table 1 'AUC' 90.05 h*ug/mL |
+| Oral `lvc` (V/F) | log(0.1666 / (ln 2 / 38.07)) = log(9.149) L/kg | Derived: CL/F / k10, k10 from Table 1 'k 10 T 1/2' 38.07 h |
+| `propSd` (both) | fixed(0) | Methods 'Pharmacokinetic Analysis': weights 1/y^2 (proportional), magnitude not reported |
+| IV: two-compartment, input into central | n/a | Methods 'Pharmacokinetic Analysis', C = A exp(-alpha t) + B exp(-beta t) |
+| Oral: one-compartment, first-order absorption, no lag | n/a | Methods 'Pharmacokinetic Analysis', C = k01 F D / (V (k01 - k10)) (exp(-k10 t) - exp(-k01 t)) |
+| IV dose 3 mg/kg infused over 5 min | n/a | Methods 'Experimental Protocol' |
+| Oral dose 15 mg/kg with food | n/a | Methods 'Experimental Protocol' |
+| Mean observed profiles (validation target) | n/a | Figure 1, digitised by the maintainers |
+
+# Mean observed profiles (Figure 1)
+
+Figure 1 plots the mean (and one-sided SD) concentration at each nominal
+time for both arms. The means below were digitised by the maintainers
+from the published figure (reading precision about +/- 0.02 ug/mL). They
+are the independent target used to choose between the parameter sets that
+Tables 1 and 2 allow.
+
+```{r fig1-data}
+fig1_iv <- tibble::tribble(
+  ~time, ~mean,
+  0.5, 1.89,
+  1, 1.71,
+  2, 1.73,
+  4, 1.54,
+  6, 1.48,
+  10, 1.30,
+  12, 1.38,
+  16, 1.20,
+  24, 1.18,
+  48, 0.84
+)
+fig1_po <- tibble::tribble(
+  ~time, ~mean,
+  0.5, 0.08,
+  1, 0.16,
+  2, 0.34,
+  4, 0.64,
+  6, 0.95,
+  8, 1.09,
+  10, 1.14,
+  12, 1.18,
+  16, 1.15,
+  24, 1.14,
+  32, 1.02,
+  48, 0.91,
+  72, 0.62
+)
+```
+
+# Choice of the IV parameter set
+
+Table 2 prints A, alpha, B, beta, CL, k10, k12, k21, MRT and Vss, but no
+central volume and no intercompartmental clearance. Means of individual
+estimates are not mutually consistent: the mean CL times the mean AUC is
+3775 ug/kg rather than the 3000 ug/kg dose, and mean Vss / mean CL is
+66.1 h against a mean MRT of 82.97 h. Five candidate sets that use the
+mean CL were solved in closed form (biexponential bolus approximation of
+the 5-min infusion) and compared against the Figure 1 means.
+
+```{r iv-candidates}
+iv_dose <- 3000 # ug/kg, so the closed form gives ug/mL with mL/kg volumes
+two_cmt <- function(cl, v1, q, vp, t, dose = iv_dose) {
+  k10 <- cl / v1
+  k12 <- q / v1
+  k21 <- q / vp
+  s <- k10 + k12 + k21
+  alpha <- (s + sqrt(s^2 - 4 * k10 * k21)) / 2
+  beta <- (s - sqrt(s^2 - 4 * k10 * k21)) / 2
+  a <- dose / v1 * (alpha - k21) / (alpha - beta)
+  b <- dose / v1 * (k21 - beta) / (alpha - beta)
+  list(
+    conc = a * exp(-alpha * t) + b * exp(-beta * t),
+    half_alpha = log(2) / alpha,
+    half_beta = log(2) / beta,
+    mrt = (v1 + vp) / cl
+  )
+}
+cl_m <- 28.08
+vss_m <- 1855.83
+v1_ab <- iv_dose / (0.67 + 1.64)
+half_set <- function(alpha) {
+  k10 <- cl_m / v1_ab
+  beta <- log(2) / 57.74
+  k21 <- alpha * beta / k10
+  k12 <- alpha + beta - k10 - k21
+  list(cl = cl_m, v1 = v1_ab, q = k12 * v1_ab, vp = k12 * v1_ab / k21)
+}
+v1_ratio <- vss_m / (1 + 0.68 / 1.49)
+iv_sets <- list(
+  "V1 = Dose/(A+B), Vp = Vss - V1, Q = k12 x V1 (packaged)" =
+    list(cl = cl_m, v1 = v1_ab, q = 0.68 * v1_ab, vp = vss_m - v1_ab),
+  "V1 = Dose/(A+B), Vp = Vss - V1, Q = k21 x Vp" =
+    list(cl = cl_m, v1 = v1_ab, q = 1.49 * (vss_m - v1_ab), vp = vss_m - v1_ab),
+  "V1 = Vss/(1 + k12/k21), Q = k12 x V1" =
+    list(cl = cl_m, v1 = v1_ratio, q = 0.68 * v1_ratio, vp = vss_m - v1_ratio),
+  "V1 = Dose/(A+B), Q and Vp from t1/2 alpha and t1/2 beta" =
+    half_set(log(2) / 0.61),
+  "V1 = Dose/(A+B), Q and Vp from alpha and t1/2 beta" =
+    half_set(2.17)
+)
+iv_cand <- lapply(names(iv_sets), function(nm) {
+  s <- iv_sets[[nm]]
+  r <- two_cmt(s$cl, s$v1, s$q, s$vp, fig1_iv$time)
+  tibble(
+    set = nm,
+    v1 = round(s$v1), vp = round(s$vp), q = round(s$q),
+    half_alpha = round(r$half_alpha, 2), half_beta = round(r$half_beta, 1),
+    mrt = round(r$mrt, 1),
+    med_pct = round(median(100 * (r$conc / fig1_iv$mean - 1)), 1)
+  )
+}) |>
+  dplyr::bind_rows()
+iv_cand |>
+  dplyr::rename(
+    "Candidate set" = set,
+    "V1 (mL/kg)" = v1,
+    "Vp (mL/kg)" = vp,
+    "Q (mL/h/kg)" = q,
+    "t1/2 alpha (h)" = half_alpha,
+    "t1/2 beta (h)" = half_beta,
+    "MRT (h)" = mrt,
+    "Median diff. vs Figure 1 (%)" = med_pct
+  ) |>
+  knitr::kable(caption = "Candidate IV parameter sets (Table 2: t1/2 alpha 0.61 h, t1/2 beta 57.74 h, MRT 82.97 h).")
+
+# The three sets built from mean CL and mean Vss track the Figure 1 means
+# within a few percent; the two forced onto the printed half-lives fall about
+# 17-19% below them.
+stopifnot(
+  abs(iv_cand$med_pct[1]) < 5,
+  all(iv_cand$med_pct[4:5] < -10)
+)
+```
+
+The packaged set (first row) uses mean CL and mean Vss directly, a central
+volume from the mean back-extrapolated intercepts and Q = mean k12 x V1.
+Its implied k10 (CL / V1 = 0.0216 1/h) and k21 (Q / Vp = 1.59 1/h) agree
+with the printed means of 0.02 and 1.49 1/h. The first three rows are
+practically interchangeable after the first hour. The printed half-lives
+and MRT are means of individual ratios and cannot be reached from mean CL
+and mean Vss: with those two values fixed, a 57.7 h terminal half-life
+forces the peripheral volume up and the whole profile 17-19% below the
+observed means.
+
+# Choice of the oral parameter set
+
+Table 1 prints both rate constants and their half-lives. The mean
+'k 10' row is printed to one significant figure (0.02 1/h), and the mean
+of the absorption half-lives (7.30 h) is not ln(2) / mean k01 (4.6 h). The
+four combinations, each with V/F set from the mean AUC (AUC = F D / (V
+k10) exactly for this model), were compared against Figure 1:
+
+```{r po-candidates}
+po_dose <- 15 # mg/kg; with L/kg volumes the closed form gives ug/mL
+po_auc <- 90.05
+po_grid <- expand.grid(
+  ka = c(0.15, log(2) / 7.30),
+  ke = c(0.02, log(2) / 38.07)
+)
+po_cand <- lapply(seq_len(nrow(po_grid)), function(i) {
+  ka <- po_grid$ka[i]
+  ke <- po_grid$ke[i]
+  vf <- po_dose / (po_auc * ke)
+  conc <- po_dose / vf * ka / (ka - ke) *
+    (exp(-ke * fig1_po$time) - exp(-ka * fig1_po$time))
+  tmax <- log(ka / ke) / (ka - ke)
+  cmax <- po_dose / vf * ka / (ka - ke) * (exp(-ke * tmax) - exp(-ka * tmax))
+  tibble(
+    ka = round(ka, 4), ke = round(ke, 4), vf = round(vf, 3),
+    cmax = round(cmax, 3), tmax = round(tmax, 1),
+    med_pct = round(median(100 * (conc / fig1_po$mean - 1)), 1)
+  )
+}) |>
+  dplyr::bind_rows()
+po_cand |>
+  dplyr::rename(
+    "ka (1/h)" = ka,
+    "k10 (1/h)" = ke,
+    "V/F (L/kg)" = vf,
+    "Cmax (ug/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "Median diff. vs Figure 1 (%)" = med_pct
+  ) |>
+  knitr::kable(caption = "Candidate oral parameter sets (Table 1: Cmax 1.19 ug/mL, Tmax 18.7 h).")
+
+packaged_po <- po_cand$ka == 0.15 & abs(po_cand$ke - 0.0182) < 1e-4
+stopifnot(
+  sum(packaged_po) == 1,
+  abs(po_cand$med_pct[packaged_po]) == min(abs(po_cand$med_pct))
+)
+```
+
+The packaged combination (mean k01 = 0.15 1/h with k10 = ln(2) / 38.07 h)
+reproduces the Figure 1 oral profile best and gives Cmax 1.22 ug/mL
+against the printed mean 1.19 ug/mL. Its Tmax (16.0 h) is earlier than the
+mean of the individual Tmax values (18.7 h); the observed mean profile is
+nearly flat between 10 and 24 h, so the time of the peak is poorly
+determined.
+
+Multiplying the apparent clearance by the mean bioavailability (15.91%)
+gives 0.1666 x 0.1591 = 0.0265 L/h/kg, within 6% of the IV clearance of
+0.0281 L/h/kg, so the two separately fitted arms are consistent.
+
+# Replicate Figure 1
+
+```{r figure-1}
+mod_iv <- readModelDb("Mawby_2016_posaconazole_iv_cat")
+mod_po <- readModelDb("Mawby_2016_posaconazole_oral_cat")
+
+t_iv <- sort(unique(c(0, seq(0.1, 56, by = 0.1), fig1_iv$time)))
+ev_iv <- rxode2::et(amt = 3, dur = 5 / 60, cmt = "central") |>
+  rxode2::et(t_iv, cmt = "central")
+sim_iv <- rxode2::rxSolve(mod_iv, events = ev_iv) |>
+  as.data.frame() |>
+  dplyr::mutate(treatment = "3 mg/kg IV")
+
+t_po <- sort(unique(c(0, seq(0.1, 72, by = 0.1), fig1_po$time)))
+ev_po <- rxode2::et(amt = 15, cmt = "depot") |>
+  rxode2::et(t_po, cmt = "central")
+sim_po <- rxode2::rxSolve(mod_po, events = ev_po) |>
+  as.data.frame() |>
+  dplyr::mutate(treatment = "15 mg/kg PO")
+
+fig1_obs <- dplyr::bind_rows(
+  dplyr::mutate(fig1_iv, treatment = "3 mg/kg IV"),
+  dplyr::mutate(fig1_po, treatment = "15 mg/kg PO")
+)
+
+ggplot() +
+  geom_line(
+    data = dplyr::bind_rows(sim_iv, sim_po),
+    aes(time, Cc, colour = treatment)
+  ) +
+  geom_point(data = fig1_obs, aes(time, mean, colour = treatment)) +
+  scale_x_continuous(breaks = seq(0, 72, by = 12)) +
+  labs(
+    x = "Time (h)", y = "Posaconazole plasma concentration (ug/mL)",
+    colour = NULL,
+    caption = paste(
+      "Replicates Figure 1 of Mawby 2016 (points: digitised means;",
+      "lines: packaged typical-value models)."
+    )
+  )
+
+cmp_fig <- function(sim, obs) {
+  sim |>
+    dplyr::filter(time %in% obs$time) |>
+    dplyr::select(time, Cc) |>
+    dplyr::inner_join(obs, by = "time") |>
+    dplyr::mutate(pct_diff = 100 * (Cc / mean - 1))
+}
+cmp_iv <- cmp_fig(sim_iv, fig1_iv)
+cmp_po <- cmp_fig(sim_po, fig1_po)
+stopifnot(nrow(cmp_iv) == nrow(fig1_iv), nrow(cmp_po) == nrow(fig1_po))
+
+dplyr::bind_rows(
+  dplyr::mutate(cmp_iv, treatment = "3 mg/kg IV"),
+  dplyr::mutate(cmp_po, treatment = "15 mg/kg PO")
+) |>
+  dplyr::mutate(Cc = signif(Cc, 3), pct_diff = round(pct_diff, 1)) |>
+  dplyr::select(treatment, time, mean, Cc, pct_diff) |>
+  dplyr::rename(
+    "Arm" = treatment,
+    "Time (h)" = time,
+    "Figure 1 mean (ug/mL)" = mean,
+    "Typical prediction (ug/mL)" = Cc,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Typical-value predictions vs. the digitised Figure 1 means.")
+
+# Deterministic solves against digitised means. A mis-transcribed clearance,
+# volume or dose moves every point by tens of percent; these bounds catch that
+# while allowing the systematic early-absorption and late-tail misses of the
+# oral arm described below.
+stopifnot(
+  abs(median(cmp_iv$pct_diff)) < 5,
+  max(abs(cmp_iv$pct_diff)) < 12,
+  abs(median(cmp_po$pct_diff)) < 5,
+  median(abs(cmp_po$pct_diff)) < 10
+)
+```
+
+The IV prediction is within 10% of the observed mean at every time; the
+largest miss is at 2 h (-9%), where the observed means sit on a plateau
+the biexponential cannot follow. The oral prediction is within 7% of the
+observed mean from 6 h to 32 h. It is high during early absorption
+(+23% to +47% at 0.5-2 h, but by only 0.04-0.08 ug/mL), and 15-19% low
+at 48 and 72 h: the observed mean profile declines more slowly than a
+38 h half-life, closer to the 57.7 h IV terminal half-life. A
+one-compartment model built from the means of individual fits cannot
+follow both the absorption phase and that slow tail.
+
+# PKNCA validation
+
+NCA of the typical-value profiles, extended to 30 days so that the
+extrapolated fraction of AUC is small. Doses are in mg/kg and
+concentrations in ug/mL (mg/L), so clearance is L/h/kg and volume L/kg.
+
+```{r pknca}
+t_nca <- sort(unique(c(0, seq(0.1, 2, by = 0.1), seq(2, 720, by = 1))))
+nca_iv <- rxode2::rxSolve(
+  mod_iv,
+  events = rxode2::et(amt = 3, dur = 5 / 60, cmt = "central") |>
+    rxode2::et(t_nca, cmt = "central")
+) |>
+  as.data.frame() |>
+  dplyr::mutate(id = 1L, treatment = "3 mg/kg IV")
+nca_po <- rxode2::rxSolve(
+  mod_po,
+  events = rxode2::et(amt = 15, cmt = "depot") |>
+    rxode2::et(t_nca, cmt = "central")
+) |>
+  as.data.frame() |>
+  dplyr::mutate(id = 2L, treatment = "15 mg/kg PO")
+
+sim_nca <- dplyr::bind_rows(nca_iv, nca_po) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, treatment, time, Cc)
+
+dose_df <- data.frame(
+  id = c(1L, 2L),
+  treatment = c("3 mg/kg IV", "15 mg/kg PO"),
+  time = 0,
+  amt = c(3, 15),
+  duration = c(5 / 60, 0),
+  route = c("intravascular", "extravascular")
+)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df, amt ~ time | treatment + id,
+  route = "route", duration = "duration"
+)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE,
+  cl.obs = TRUE, mrt.obs = TRUE, vss.obs = TRUE
+)
+nca_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+)
+
+published <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax, ~aucinf.obs, ~half.life, ~cl.obs, ~mrt.obs, ~vss.obs,
+  "3 mg/kg IV", NA, NA, 134.43, 57.74, 0.02808, 82.97, 1.85583,
+  "15 mg/kg PO", 1.19, 18.70, 90.05, 38.07, NA, NA, NA
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  params = c("cmax", "tmax", "aucinf.obs", "half.life", "cl.obs", "mrt.obs", "vss.obs"),
+  units = c(
+    cmax = "ug/mL", tmax = "h", aucinf.obs = "h*ug/mL", half.life = "h",
+    cl.obs = "L/h/kg", mrt.obs = "h", vss.obs = "L/kg"
+  ),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = paste(
+    "NCA of the typical-value profiles vs. Tables 1 and 2 (means of",
+    "individual fits). * differs from reference by >20%. Only the oral",
+    "rows printed in Table 1 and the IV rows printed in Table 2 are compared."
+  )
+)
+
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+nca_iv_w <- dplyr::filter(nca_wide, treatment == "3 mg/kg IV")
+nca_po_w <- dplyr::filter(nca_wide, treatment == "15 mg/kg PO")
+
+# Deterministic checks of the solved profiles against their own closed forms
+# and against the Table rows they were built from.
+stopifnot(
+  abs(nca_iv_w$cl.obs / 0.02808 - 1) < 0.01,
+  abs(nca_iv_w$vss.obs / 1.85583 - 1) < 0.02,
+  abs(nca_po_w$aucinf.obs / 90.05 - 1) < 0.01,
+  abs(nca_po_w$half.life / 38.07 - 1) < 0.02,
+  abs(nca_po_w$cmax / 1.19 - 1) < 0.05
+)
+```
+
+The oral rows all agree with Table 1 except Tmax (discussed above). On
+the IV side CL and Vss match Table 2 by construction, while AUC (dose /
+mean CL = 106.8 against a mean of 134.43 h*ug/mL), the terminal
+half-life and MRT come out about 20% below the Table 2 means. Those three
+rows are means of per-cat quantities that are not reachable from the mean
+CL and mean Vss (with CL = 28.08 mL/h/kg and Vss = 1855.83 mL/kg, MRT is
+66.1 h whatever the central volume), and the Figure 1 comparison above
+shows that matching them instead would put the predicted profile 17-19%
+below the observed means.
+
+# Dosing regimens proposed by the authors
+
+The paper proposes two oral-suspension regimens "to maintain targeted
+trough concentrations of 0.5-0.7 ug/mL": a 30 mg/kg loading dose followed
+by 15 mg/kg q48h, or a 15 mg/kg loading dose followed by 7.5 mg/kg q24h.
+The simulation method behind the proposal is not described. The packaged
+oral model was used to simulate both regimens for 30 days.
+
+```{r regimens}
+reg_q48 <- rxode2::et(amt = 30, cmt = "depot") |>
+  rxode2::et(amt = 15, time = 48, ii = 48, addl = 13, cmt = "depot") |>
+  rxode2::et(seq(0, 720, by = 1), cmt = "central")
+sim_q48 <- rxode2::rxSolve(mod_po, events = reg_q48) |>
+  as.data.frame() |>
+  dplyr::mutate(regimen = "30 mg/kg then 15 mg/kg q48h")
+reg_q24 <- rxode2::et(amt = 15, cmt = "depot") |>
+  rxode2::et(amt = 7.5, time = 24, ii = 24, addl = 28, cmt = "depot") |>
+  rxode2::et(seq(0, 720, by = 1), cmt = "central")
+sim_q24 <- rxode2::rxSolve(mod_po, events = reg_q24) |>
+  as.data.frame() |>
+  dplyr::mutate(regimen = "15 mg/kg then 7.5 mg/kg q24h")
+
+sim_reg <- dplyr::bind_rows(sim_q48, sim_q24)
+ggplot(sim_reg, aes(time / 24, Cc, colour = regimen)) +
+  geom_line() +
+  annotate("rect", xmin = -Inf, xmax = Inf, ymin = 0.5, ymax = 0.7, alpha = 0.15) +
+  labs(
+    x = "Time (days)", y = "Posaconazole plasma concentration (ug/mL)",
+    colour = NULL,
+    caption = "Shaded band: the 0.5-0.7 ug/mL trough target quoted by Mawby 2016."
+  )
+
+troughs <- dplyr::bind_rows(
+  sim_q48 |> dplyr::filter(time %in% seq(48, 720, by = 48)),
+  sim_q24 |> dplyr::filter(time %in% seq(24, 720, by = 24))
+) |>
+  dplyr::group_by(regimen) |>
+  dplyr::summarise(
+    first_trough = Cc[which.min(time)],
+    min_trough = min(Cc),
+    last_trough = Cc[which.max(time)],
+    .groups = "drop"
+  )
+troughs |>
+  dplyr::mutate(dplyr::across(where(is.numeric), \(x) round(x, 2))) |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "First trough (ug/mL)" = first_trough,
+    "Lowest trough (ug/mL)" = min_trough,
+    "Trough at day 30 (ug/mL)" = last_trough
+  ) |>
+  knitr::kable(caption = "Typical-value troughs under the two proposed regimens.")
+
+stopifnot(all(troughs$min_trough > 0.7))
+```
+
+With the typical parameters both regimens keep every trough above the
+0.5-0.7 ug/mL target from the first dosing interval onwards; the
+steady-state troughs are about 1.3 and 1.7 ug/mL. The target is therefore
+met as a floor, not as a window, under these typical values. Neither
+regimen was studied in cats, and the paper does not say how its
+simulation was set up.
+
+# Assumptions and deviations
+
+- **Two-stage source, not a population fit.** Tables 1 and 2 report the
+  mean and SD of individual Phoenix fits (six cats orally, four IV). No
+  population typical values, between-animal variances or residual-error
+  magnitudes exist, so each model is a typical cat with no random effects
+  and the proportional residual SD fixed at 0 (the individual fits were
+  weighted by 1/y^2, a proportional error structure). The Table SDs (CV
+  41-62% on AUC and CL) describe the spread of a handful of individual
+  estimates and are not encoded as between-animal variances.
+- **Two files for one paper.** The IV and oral data were fitted
+  separately with different structural models (two-compartment IV,
+  one-compartment oral) and the oral volume is apparent. Following the
+  authors' structure, each route is its own model file; no joint IV + oral
+  model was fitted.
+- **Derived IV parameters.** Table 2 prints neither V1 nor Q. V1 is the
+  dose divided by the mean back-extrapolated intercept (A + B), Vp is mean
+  Vss minus V1, and Q is mean k12 x V1. The choice among candidate sets
+  was made against the Figure 1 means, not by tuning (table above).
+- **Derived oral parameters.** Table 1 prints no volume. CL/F is the dose
+  divided by the mean AUC, k10 is ln(2) / mean elimination half-life
+  (the mean 'k 10' row has one significant figure), and V/F = CL/F / k10.
+  ka is the mean 'k 01' row.
+- **Infusion.** The 3 mg/kg IV dose was infused over 5 minutes (Methods);
+  the simulations use a 5-min infusion into central. The candidate-set
+  comparison uses the bolus closed form, which is about 1% below the
+  infusion solve at 0.5 h and within 0.5% of it from 1 h onwards.
+- **Per-kg parameterisation.** All volumes and clearances are per kg body
+  weight, so doses are entered in mg/kg. There is no body-weight
+  covariate (the cats weighed 3.3-6.5 kg).
+- **Oral formulation and food.** The parameters describe the human oral
+  suspension (40 mg/mL) given immediately after a small meal following a
+  12-hour fast. Absolute bioavailability is reported as a mean of 15.9%
+  (SD 8.6%); the oral model's parameters are apparent and do not need it.
+- **AUC definition.** Tables 1 and 2 do not say whether AUC is AUC0-inf
+  or AUC0-last; for a compartmental fit Phoenix reports the model AUC to
+  infinity, which is how it is used here.
+- **Digitised targets.** The Figure 1 means were digitised from the
+  published image by the maintainers; they are used for validation only,
+  never as parameter values.
+- **Pilot data.** The two-cat 6 mg/kg oral pilot was used only to choose
+  the dose and sampling times and is not modelled.
+- **Errata.** No correction notice for this article was found in Europe
+  PMC (checked 2026-12-24); the article has no supplementary material.

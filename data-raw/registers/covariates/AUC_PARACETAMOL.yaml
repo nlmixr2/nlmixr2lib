@@ -1,0 +1,37 @@
+names:
+- AUC_PARACETAMOL
+type: continuous
+scope: specific
+units: mg*h/L
+description: 'Per-subject (time-fixed) paracetamol (acetaminophen) plasma area under
+  the concentration-time curve from the first dose to 72 h, used as the exposure regressor
+  in sequentially fitted exposure-response models that carry no PK compartments. In
+  Wattanakul 2026 it is the individual AUC0-72h of a 1 g every-6-h oral regimen given
+  for 72 h, predicted from the empirical-Bayes parameters of the companion population
+  PK model. Units: Document per-model via `covariateData[[AUC_PARACETAMOL]]$units`.'
+source_aliases:
+- alias: AUC72MG
+  note: '`AUC72MG` -- NONMEM `$INPUT` column in the Wattanakul 2026 supplement PK/PD
+    control streams.'
+  from: bullet
+- alias: LAUC72MG
+  note: '`LAUC72MG` -- the log10 form of the same column (creatinine stream).'
+  from: bullet
+example_models:
+- Wattanakul_2026_paracetamol_creatinine.R
+- Wattanakul_2026_paracetamol_alt.R
+- Wattanakul_2026_paracetamol_fcta.R
+- Wattanakul_2026_paracetamol_fctb.R
+notes: 'Reference: set to 0 for patients who received no paracetamol. Wattanakul 2026
+  uses three forms on the same column: log10, uncentred, on the creatinine rate constant
+  (`1 + theta * log10(AUC)`, with the log term taken as 0 when AUC is 0); linear centred
+  at 114.76 mg*h/L on the ln(ALT) slope; and linear uncentred on the fever-clearance
+  hazard (`1 + theta * AUC`). Paracetamol-arm median (IQR) 408 (331-504) mg*h/L. Member
+  of the `AUC_<DRUG>` family (`AUC_RIF`, `AUC_RTV`, `AUC_GCV`, ...). Specific scope
+  because the 0-72 h window is tied to the 72 h PACKNOW regimen and spans the time-dependent
+  fall in relative bioavailability of the companion PK model, so it is neither a single-dose
+  nor a steady-state AUC; a model using a different paracetamol exposure window should
+  register a sibling canonical. Compute it from `modellib(''Wattanakul_2026_paracetamol'')`
+  by integrating `Cc` from 0 to 72 h.'
+gloss: canonical for paracetamol plasma AUC from 0 to 72 h after the first dose
+section: Drug exposure metrics

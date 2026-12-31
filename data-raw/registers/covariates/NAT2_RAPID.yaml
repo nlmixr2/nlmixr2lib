@@ -1,0 +1,51 @@
+names:
+- NAT2_RAPID
+type: binary
+scope: general
+scope_qualifier: the trimodal NAT2 acetylator phenotype is the dominant source of
+  isoniazid clearance variability and is re-fit in essentially every isoniazid popPK
+  analysis; the `_SLOW` / `_RAPID` indicator pair is the reusable encoding whenever
+  a cohort has enough rapid acetylators to identify a distinct rapid typical value.
+units: (binary)
+description: 1 = subject is an NAT2 (arylamine N-acetyltransferase 2) rapid (fast)
+  acetylator, i.e. carries two functional NAT2 alleles (any combination of `*4`, `*11`,
+  `*12`, `*13`); 0 = subject is an intermediate or slow acetylator. Time-fixed per
+  subject (germline genotype-derived phenotype). Paired with `NAT2_SLOW` to encode
+  the full three-level slow / intermediate / rapid acetylator phenotype with two binary
+  indicators; in that pairing the joint state `NAT2_SLOW = 0, NAT2_RAPID = 0` denotes
+  an **intermediate** acetylator.
+reference_category: 0 (intermediate or slow acetylator). Which level the *source paper's*
+  covariate model treats as its reference is a separate question and varies between
+  papers -- record it per model in `covariateData[[NAT2_RAPID]]$reference_category`
+  and select the reference inside `model()` from the two indicators.
+source_aliases:
+- alias: NAT2
+  note: '`NAT2` (categorical with values `"slow"` / `"intermediate"` / `"rapid"`,
+    or `"fast"` for the rapid level): derive `NAT2_RAPID = as.integer(NAT2 %in% c("rapid",
+    "fast"))`.'
+  from: bullet
+- alias: ACETYL_RAPID
+  note: '`ACETYL_RAPID` / `ACETYL_FAST` (rapid-acetylator indicator already in source
+    datasets) -- same orientation as the canonical, no transformation.'
+  from: bullet
+example_models:
+- Vinnard_2017_isoniazid.R
+- Seng_2015_isoniazid.R
+- Chen_2022_isoniazid_nat2class.R
+notes: Pre-named by the `NAT2_SLOW` register entry, whose Notes block reserved this
+  name for "future papers that distinguish rapid from intermediate (separately from
+  slow)" so the three-level phenotype can be encoded with two binary indicators on
+  the `SLCO1B1_HAP15_HET` / `SLCO1B1_HAP15_HOM` and `CYP3A5_STAR1_HET` / `CYP3A5_STAR1_HOM`
+  pattern. Do **not** use this canonical alone as a slow-versus-nonslow proxy -- `NAT2_RAPID
+  = 0` pools intermediate with slow, which is the opposite pooling from the `NAT2_SLOW`-only
+  convention (where `0` pools intermediate with rapid), and the two pool the clinically
+  distinct group in each case. A model that carries only one of the pair is asserting
+  that its cohort could not resolve the third level; a model that carries both must
+  derive the intermediate indicator in `model()` rather than registering a third column.
+  Distinct from any raw genotype-string column, which carries allele information rather
+  than the derived metabolic phenotype. Rapid acetylators are the under-exposed group
+  at standard isoniazid doses (the treatment-failure risk), mirroring `CYP2D6_UM`
+  at the ultrarapid end of the CYP2D6 spectrum, whereas `NAT2_SLOW = 1` marks the
+  over-exposed hepatotoxicity-risk group.
+gloss: canonical for NAT2 rapid (fast) acetylator phenotype indicator
+section: Concomitant / prior medication

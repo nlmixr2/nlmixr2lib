@@ -87,7 +87,6 @@ Hand_2019_benzathine_benzylpenicillin_g <- function() {
       description = "Body mass index at baseline; dichotomised inside model() at the 25 kg/m^2 threshold the paper selected, and applied to the slow absorption half-life t1/2,abs-2.",
       units = "kg/m^2",
       type = "continuous",
-      reference_category = "BMI < 25 kg/m^2 (the reference stratum, n = 10 of 18)",
       notes = paste(
         "The model consumes BMI as a CONTINUOUS column and forms the binary",
         "indicator internally, because the paper's covariate is explicitly a",
@@ -105,7 +104,8 @@ Hand_2019_benzathine_benzylpenicillin_g <- function() {
         "time-fixed at baseline. No other covariate relationship reached",
         "significance (Results: 'No other significant covariate relationships",
         "were identified').",
-        sep = " "
+        sep = " ",
+        "Reference: BMI < 25 kg/m^2 (the reference stratum, n = 10 of 18)."
       ),
       source_name = "BMI"
     )
@@ -174,9 +174,9 @@ Hand_2019_benzathine_benzylpenicillin_g <- function() {
     # Allometric exponents were imposed a priori, not estimated (Results: the
     # exponent of -1/4 on kel is "equivalent to an exponential of 3/4 for CL and
     # 1 for V"), so both are fixed.
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of fat-free mass on V/F; applied a priori (unitless)") # Results: 'equivalent to an exponential of 3/4 for CL and 1 for V'
-    e_ffm_kel <- fixed(-0.25)
+    cov_ffm_kel <- fixed(-0.25)
     label("Allometric exponent of fat-free mass on kel; applied a priori (unitless)") # Results: kel fixed 'with allometric scaling with an exponential of -1/4'
 
     # ==========================================================================
@@ -195,7 +195,7 @@ Hand_2019_benzathine_benzylpenicillin_g <- function() {
 
     # Linear fractional increase in t1/2,abs-2 for the higher-BMI stratum.
     # Estimated (the bootstrap column reports a median and a CI), not fixed.
-    e_bmi_thalf_abs2 <- 0.865
+    cov_bmi_thalf_abs2 <- 0.865
     label("Fractional increase in t1/2,abs-2 when BMI is at or above 25 kg/m^2 (unitless)") # Table 3: 'increase in t1/2,abs-2 with BMI >=25 kg/m2 (%)' = 86.5 (bootstrap 86.8, 95% CI 33.4-198)
 
     # ==========================================================================
@@ -255,9 +255,8 @@ Hand_2019_benzathine_benzylpenicillin_g <- function() {
     # Concentrations were analysed on the natural-log scale (Methods,
     # 'Pharmacokinetic modelling and simulations': 'Log_e plasma
     # concentration-time datasets ... were analysed'), so the additive
-    # log-scale residual is a proportional error model on the linear scale.
-    propSd <- 0.35
-    label("Proportional residual error (fraction)") # Table 3: RV = 35% (shrinkage 13%; bootstrap 34, 95% CI 30-38)
+    # log-scale residual is a lognormal error on concentration.
+    expSd <- 0.35; label("Residual SD on the log scale (unitless)") # Table 3: RV = 35% (shrinkage 13%; bootstrap 34, 95% CI 30-38)
   })
 
   model({
@@ -279,8 +278,8 @@ Hand_2019_benzathine_benzylpenicillin_g <- function() {
     # carrying the a priori exponent of -1/4 on the same size descriptor and no
     # IIV, so clearance kel * V scales with the 3/4 power of fat-free mass, which
     # is exactly the equivalence the Results section asserts.
-    vc <- exp(lvc + etalvc) * (FFM / ffmRef)^e_ffm_vc
-    kel <- exp(lkel) * (FFM / ffmRef)^e_ffm_kel
+    vc <- exp(lvc + etalvc) * (FFM / ffmRef)^cov_ffm_vc
+    kel <- exp(lkel) * (FFM / ffmRef)^cov_ffm_kel
 
     # ---- Absorption ----------------------------------------------------------
     # t1/2,abs-1 carries IIV only. t1/2,abs-2 carries IIV, IOV, and the linear
@@ -290,7 +289,7 @@ Hand_2019_benzathine_benzylpenicillin_g <- function() {
     thalf_abs1 <- exp(lthalf_abs1 + etalthalf_abs1)
     thalf_abs2Base <- exp(lthalf_abs2 + etalthalf_abs2)
     thalf_abs2 <- thalf_abs2Base * exp(etaiov_lthalf_abs2_1) *
-      (1 + e_bmi_thalf_abs2 * bmiHigh)
+      (1 + cov_bmi_thalf_abs2 * bmiHigh)
 
     ka1 <- log(2) / thalf_abs1
     ka2 <- log(2) / thalf_abs2
@@ -302,6 +301,6 @@ Hand_2019_benzathine_benzylpenicillin_g <- function() {
     d/dt(central) <- ka2 * transit1 - kel * central
 
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

@@ -50,7 +50,7 @@ Chae_2026_teicoplanin <- function() {
         "Population and Observed Data': 'Estimated glomerular filtration rate",
         "(eGFR) was calculated using the CKD-EPI (Chronic Kidney Disease",
         "Epidemiology Collaboration) formula'), stored under the canonical CRCL",
-        "column per inst/references/covariate-columns.md, which accepts a",
+        "column per data-raw/registers/covariates/, which accepts a",
         "BSA-normalised creatinine-based estimate alongside measured GFR. Supply",
         "the value on that normalised scale; a raw Cockcroft-Gault mL/min value",
         "silently rescales the renal term.",
@@ -81,7 +81,7 @@ Chae_2026_teicoplanin <- function() {
       notes = paste(
         "Source column 'Serum albumin level', reported by Chae 2026 in g/dL",
         "(Table 1: 3.04 +/- 0.41 g/dL). The canonical ALB column is g/L (SI) per",
-        "inst/references/covariate-columns.md, so model() applies the inline",
+        "data-raw/registers/covariates/, so model() applies the inline",
         "conversion alb_gdL <- ALB * 0.1 before the power term, exactly as",
         "Roepcke_2023_rezafungin.R does. Populate ALB in g/L: the reference",
         "subject is 31.0 g/L, i.e. the paper's 3.10 g/dL.",
@@ -250,17 +250,17 @@ Chae_2026_teicoplanin <- function() {
     # ------------------------------------------------------------------
     # Covariate effects on CL, both POWER exponents on ratios to the cohort
     # means, per the equation printed above Chae 2026 Table 3. Applied in
-    # model() as (CRCL / 113.31)^e_crcl_cl * (alb_gdL / 3.10)^e_alb_cl, which
+    # model() as (CRCL / 113.31)^cov_crcl_cl * (alb_gdL / 3.10)^cov_alb_cl, which
     # reproduces that equation verbatim.
     #
-    # e_alb_cl is NEGATIVE as printed: teicoplanin is about 90% albumin-bound,
+    # cov_alb_cl is NEGATIVE as printed: teicoplanin is about 90% albumin-bound,
     # so a higher albumin lowers the unbound fraction and hence the apparent
     # total clearance. The sign is stable across the base model (-0.801) and
     # the SSE final model (-0.793), and the base-model bootstrap 95% CI
     # (-1.11 to -0.488) excludes zero.
     # ------------------------------------------------------------------
-    e_crcl_cl <- 0.574;  label("Power exponent of CKD-EPI eGFR on CL (unitless)")   # Chae 2026 Table 4 theta5 median 0.574 (mean 0.582 +/- 0.05, RSE 2.55%); base-model Table 3 gave 0.596 (RSE 20.3%), bootstrap median 0.609, 95% CI 0.339-0.853
-    e_alb_cl  <- -0.793; label("Power exponent of serum albumin on CL (unitless)")  # Chae 2026 Table 4 theta6 median -0.793 (mean -0.795 +/- 0.027, RSE 1.39%); base-model Table 3 gave -0.801 (RSE 19.9%), bootstrap median -0.804, 95% CI -1.11 to -0.488
+    cov_crcl_cl <- 0.574;  label("Power exponent of CKD-EPI eGFR on CL (unitless)")   # Chae 2026 Table 4 theta5 median 0.574 (mean 0.582 +/- 0.05, RSE 2.55%); base-model Table 3 gave 0.596 (RSE 20.3%), bootstrap median 0.609, 95% CI 0.339-0.853
+    cov_alb_cl  <- -0.793; label("Power exponent of serum albumin on CL (unitless)")  # Chae 2026 Table 4 theta6 median -0.793 (mean -0.795 +/- 0.027, RSE 1.39%); base-model Table 3 gave -0.801 (RSE 19.9%), bootstrap median -0.804, 95% CI -1.11 to -0.488
 
     # ------------------------------------------------------------------
     # Between-subject variability, log-normal (Methods, 'Base Model Building':
@@ -335,11 +335,11 @@ Chae_2026_teicoplanin <- function() {
     # both act on CL as power terms normalised to the cohort means printed in
     # the Chae 2026 clearance equation. Albumin is converted from the canonical
     # SI g/L to the g/dL the paper calibrated against, as required by
-    # inst/references/covariate-columns.md; the reference subject is
+    # data-raw/registers/covariates/; the reference subject is
     # ALB = 31.0 g/L = 3.10 g/dL.
     alb_gdL <- ALB * 0.1  # canonical SI g/L -> the paper's US-convention g/dL
 
-    cl <- exp(lcl + etalcl) * (CRCL / 113.31)^e_crcl_cl * (alb_gdL / 3.10)^e_alb_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 113.31)^cov_crcl_cl * (alb_gdL / 3.10)^cov_alb_cl
     vc <- exp(lvc)
     q  <- exp(lq)
     vp <- exp(lvp + etalvp)

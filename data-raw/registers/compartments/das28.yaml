@@ -1,0 +1,10 @@
+names:
+- das28
+role: DAS28 disease-activity score output compartment used by rheumatoid-arthritis
+  PD models. Single PD output, paper-named.
+example_models:
+- Frey_2013_tocilizumab.R
+- Ma_2020_sarilumab_das28crp.R
+- Toyoshima_2021_peficitinib_das28crp.R
+gloss: canonical DAS28 output compartment
+section: DAS28 disease-activity score

@@ -1,0 +1,17 @@
+names:
+- latent_pppasi
+role: 'Dimensionless latent variable `R(t)` of a type I indirect-response model whose
+  loss drives the drug effect on a clinical score: `d/dt(latent_pppasi) <- kout *
+  (1 - Cc / (ic50 + Cc) - latent_pppasi)` with `latent_pppasi(0) <- 1`, and the drug
+  effect enters as `emax * (1 - latent_pppasi)` on the logit of the score''s beta
+  mean. It has no physical units or matrix (`specimen = "not applicable"`).'
+example_models: Iwaki_2021_guselkumab.R
+notes: 'Member of a `latent_<endpoint>` pattern: the suffix names the endpoint the
+  latent variable drives, so latent-variable models of other scores (the PASI models
+  of Hu et al. that Iwaki 2021 follows) take `latent_pasi` and so on, and several
+  can coexist in one model. `Wilbaux_2015_prostate.R`''s `latent_tumor` / `latent_tumor_d`
+  follow the same pattern but are still listed in that model''s `paper_specific_compartments`.
+  Distinct from `effect` (a ke0 effect compartment holding a concentration) and from
+  `lat<n>` (a latency / delay chain).'
+gloss: canonical latent drug-effect variable driving the PPPASI score
+section: PASI psoriasis-severity score

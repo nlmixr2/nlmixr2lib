@@ -1,0 +1,24 @@
+names:
+- CONC_ATICAPRANT_BRAIN_NGG
+type: continuous
+scope: specific
+units: ng/g
+description: Dose-group mean aticaprant (LY2456302, a kappa opioid receptor antagonist)
+  concentration in rat brain (striatum) 60 min after a single oral dose, supplied
+  as an exogenous covariate driving a preclinical exposure-response (linear regression)
+  model of the blockade of morphine-induced mydriasis. No PK compartment in the consuming
+  model. In the founding model it is read from the separate receptor-occupancy cohort
+  (LC-MS/MS, n = 3 per dose) and paired with each pupillometry dose group.
+example_models: RorickKehn_2014_aticaprant_maxcpd_rat.R
+notes: 'Reference: enters a linear regression `E0 + slope * CONC`; 0 gives `E0` (the
+  MaxCPD ratio intercept). Founding dose-group means: 18.3, 60.7, 164.3, 472.7 and
+  1388.7 ng/g for 3, 10, 30, 100 and 300 mg/kg oral (Rorick-Kehn 2014 Supplementary
+  Table S1). Member of the `CONC_<DRUG>_<UNITS>` family; the matrix (brain tissue)
+  is carried in the name and the per-gram-of-tissue unit token `NGG` distinguishes
+  it from any per-volume plasma driver, following `CONC_TFV_FRT_NGG`. Aticaprant is
+  the INN for the Eli Lilly development code LY2456302 (also CERC-501, JNJ-67953964).
+  Distinct from the human plasma exposure driver of the same paper, `AUC_ATICAPRANT`,
+  which is an AUC on the clinical scale.'
+gloss: canonical for rat brain tissue aticaprant concentration driving a pupillometry
+  exposure-response model
+section: Drug exposure metrics

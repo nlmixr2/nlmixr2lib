@@ -1,0 +1,35 @@
+names:
+- T_ECMO
+type: continuous
+scope: general
+units: hour
+description: Wall-clock time elapsed since the patient was cannulated onto ECMO (the
+  beginning of extracorporeal circulation). Zero before cannulation; positive and
+  monotonically increasing throughout the ECMO support period. Time-varying. Whether
+  the value continues to increase after decannulation, resets at decannulation, or
+  is censored at decannulation is paper-specific and must be documented in `covariateData[[T_ECMO]]$notes`;
+  when the source model uses a saturating Hill / Emax form (Kleiber 2017) it does
+  not matter whether T_ECMO continues past decannulation because the effect is already
+  saturated.
+source_aliases:
+- alias: tec
+  note: '`tec` / `t_EC` -- used in `Kleiber_2017_clonidine.R` (paper notation, Eq
+    9 and Table 3).'
+  from: bullet
+example_models: Kleiber_2017_clonidine.R
+notes: 'Reference: enters as a sigmoidal Emax multiplier `1 + Emax * T_ECMO^gamma
+  / (T50_EC^gamma + T_ECMO^gamma)` (Kleiber 2017 Eq 9) or a saturating half-life form
+  (Ahsman 2010 Eq 10-style). At `T_ECMO = 0` (pre-ECMO baseline) the Hill ratio evaluates
+  to 0 and the multiplier collapses to 1. Conceptually the on-ECMO mirror of `T_POST_ECMO`
+  -- `T_ECMO` measures time since cannulation, `T_POST_ECMO` measures time since decannulation.
+  A model that uses BOTH typically gates each by an additional ECMO-on indicator or
+  by the natural floor (`T_ECMO = 0` before cannulation, `T_POST_ECMO = 0` before-and-during
+  ECMO). Kleiber 2017 uses only `T_ECMO`; Ahsman 2010 uses only `T_POST_ECMO`. Distinct
+  from on-ECMO duration covariates (per-run summary of total ECMO hours) and from
+  `ECMO_PUMP_SPEED` (instantaneous centrifugal-pump rotational speed). Anticipated
+  by the existing `T_POST_ECMO` entry''s Notes (which referenced `t_EC` as "tested
+  but not retained" in Ahsman 2010); ratified canonically alongside the Kleiber 2017
+  clonidine extraction where the covariate is retained.'
+gloss: canonical for time since ECMO cannulation start (beginning of extracorporeal
+  circulation)
+section: Renal-replacement-therapy (RRT) family -- section-header policy

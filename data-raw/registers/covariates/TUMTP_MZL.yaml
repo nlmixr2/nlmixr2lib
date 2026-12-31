@@ -1,0 +1,17 @@
+names:
+- TUMTP_MZL
+type: binary
+scope: specific
+units: (binary)
+description: 1 = marginal zone lymphoma (MZL; nodal, splenic or extranodal MALT),
+  0 = other histology. Time-fixed per subject.
+reference_category: 0 = all other histologies (paper-defined; in Jamois 2019 the CL_T
+  reference is follicular lymphoma, pooled with DLBCL).
+example_models:
+- Jamois_2019_obinutuzumab.R
+- Gibiansky_2019_obinutuzumab.R
+notes: Follows the `TUMTP_<type>` decomposition pattern. Distinct from `TUMTP_OTHER_NHL`,
+  which pools MZL with other non-FL non-DLBCL histologies; use `TUMTP_MZL` when the
+  source estimates an MZL-specific effect.
+gloss: canonical for marginal zone lymphoma indicator
+section: Oncology

@@ -115,8 +115,8 @@ Pai_2025_ceftolozane_tazobactam <- function() {
     lcl_taz <- log(6.73); label("Tazobactam clearance CLTAZ at CRCL = 60 mL/min (L/h)") # Table S6 Cltaz_pop = 6.73 (RSE 6.68%)
 
     # Power exponents on (CRCL / 60); Monolix 'logt' covariate transform.
-    e_crcl_cl <- 0.74; label("Power exponent of (CRCL/60) on ceftolozane CL (unitless)") # Table S6 beta_Cltol_logtCkdepi2021mlmin_bsa_dd = 0.74 (RSE 10.9%)
-    e_crcl_cl_taz <- 0.84; label("Power exponent of (CRCL/60) on tazobactam CL (unitless)") # Table S6 beta_Cltaz_logtCkdepi2021mlmin_bsa_dd = 0.84 (RSE 11.1%)
+    cov_crcl_cl <- 0.74; label("Power exponent of (CRCL/60) on ceftolozane CL (unitless)") # Table S6 beta_Cltol_logtCkdepi2021mlmin_bsa_dd = 0.74 (RSE 10.9%)
+    cov_crcl_cl_taz <- 0.84; label("Power exponent of (CRCL/60) on tazobactam CL (unitless)") # Table S6 beta_Cltaz_logtCkdepi2021mlmin_bsa_dd = 0.84 (RSE 11.1%)
 
     # IIV. Monolix reports omega as the SD of the log-normal random effect
     # with the CV in the next column. Variances use omega^2 = log(1 + CV^2)
@@ -144,8 +144,8 @@ Pai_2025_ceftolozane_tazobactam <- function() {
     # Individual parameters; clearances are power functions of the
     # BSA-de-indexed CKD-EPI 2021 eGFR centred at 60 mL/min.
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (CRCL / 60)^e_crcl_cl
-    cl_taz <- exp(lcl_taz + etalcl_taz) * (CRCL / 60)^e_crcl_cl_taz
+    cl <- exp(lcl + etalcl) * (CRCL / 60)^cov_crcl_cl
+    cl_taz <- exp(lcl_taz + etalcl_taz) * (CRCL / 60)^cov_crcl_cl_taz
     vc <- exp(lvc + etalvc)
     vc_taz <- exp(lvc_taz + etalvc_taz)
 

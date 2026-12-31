@@ -1,0 +1,20 @@
+names:
+- ASA_GE3
+type: binary
+scope: general
+units: (binary)
+description: 1 = the patient's American Society of Anesthesiologists (ASA) physical
+  status class before the surgical procedure is III or higher (severe systemic disease
+  or worse); 0 = class I or II. Time-fixed per surgical occasion.
+reference_category: 0 (ASA class I or II).
+example_models:
+- deJager_2020_factorviii.R
+- Bukkems_2021_vwfFviii_humateP.R
+notes: General scope because ASA class is recorded routinely in perioperative popPK
+  and is often retained as a dichotomy. Follows the `ECOG_GE1` / `ECOG_GE2` threshold-indicator
+  pattern; a paper that retains another cut-point registers a sibling `ASA_GE<n>`
+  rather than an ordinal column. Distinct from `SURG_SEV_MAJOR`, which classifies
+  the procedure rather than the patient.
+gloss: canonical for American Society of Anesthesiologists physical status class III
+  or higher indicator
+section: Surgical history / disease state

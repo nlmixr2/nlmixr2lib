@@ -39,7 +39,7 @@ Mody_2023_doxorubicin_dexrazoxane <- function() {
   # AC16 % cell viability is a proliferating-cell pool endpoint that does
   # not map to the Simeoni-family `cycling_cells` (tumour cells) or the
   # Friberg-family `circ` (haematopoietic cells) canonicals; declared as
-  # paper-specific per compartment-names.md.
+  # paper-specific per data-raw/registers/compartments/.
   paper_specific_compartments <- c("viability")
 
   population <- list(

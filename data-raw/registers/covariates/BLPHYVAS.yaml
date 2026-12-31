@@ -1,0 +1,16 @@
+names:
+- BLPHYVAS
+type: continuous
+scope: general
+units: mm
+description: 'Baseline Physician''s Global Assessment of Disease Activity, 100-mm
+  visual analogue scale (0 = no disease activity, 100 = maximum). Time-fixed per subject.
+  Units: 0-100 VAS.'
+example_models: Ma_2020_sarilumab_das28crp.R
+notes: 'Reference: used as a power term `(BLPHYVAS / <ref>)^exponent`. Reference 66
+  used in Ma 2020. One of the components of the DAS28 composite score; in Ma 2020
+  it appears as a baseline covariate on the DAS28-CRP disease-activity BASE rather
+  than on the score itself. Applicable to any rheumatology model where baseline physician-assessed
+  disease activity is used as a PK/PD covariate.'
+gloss: canonical for baseline physician's global assessment VAS
+section: Concomitant / prior medication

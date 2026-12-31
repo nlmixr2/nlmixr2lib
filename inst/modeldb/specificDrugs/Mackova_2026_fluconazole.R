@@ -51,7 +51,7 @@ Mackova_2026_fluconazole <- function() {
       notes = paste(
         "Reference value 90 mL/min ('an individual with normal renal function",
         "(eGFR = 90 mL/min)', Mackova 2026 Results 3.2); the model applies",
-        "(CRCL/90)^e_crcl_cl to clearance (Table 2, Fixed effects block).",
+        "(CRCL/90)^cov_crcl_cl to clearance (Table 2, Fixed effects block).",
         "SIZE NORMALISATION: Table 1, the Table 2 footnote and the Figure 3",
         "axis label all give 'mL/min', but the CKD-EPI 2021 equation natively",
         "returns mL/min/1.73 m^2, Results 3.1 quotes augmented renal clearance",
@@ -189,14 +189,14 @@ Mackova_2026_fluconazole <- function() {
     label("Clearance at eGFR 90 mL/min (L/h)") # Table 2: CL_pop = 0.81 L/h (R.S.E. 4.77%; bootstrap 0.82, 0.82-0.83)
 
     # ---- Covariate effects ----
-    e_abw_vc <- 2.28
+    cov_abw_vc <- 2.28
     label("Power exponent on (ABW/75) for Vd (unitless)") # Table 2: beta_Vd_ABW = 2.28 (R.S.E. 16.0%; bootstrap 2.24, 2.21-2.30)
 
     # Power exponent on (eGFR / 90) for CL, log-transformed so that its
     # log-normal IIV is mu-referenced; the canonical untransformed name
-    # e_crcl_cl is recovered in model(). Same encoding as the same group's
+    # cov_crcl_cl is recovered in model(). Same encoding as the same group's
     # Subrtova_2026_daptomycin.R.
-    le_crcl_cl <- log(0.43)
+    lcov_crcl_cl <- log(0.43)
     label("Log power exponent on (CRCL/90) for CL (unitless)") # Table 2: beta_CL_eGFR = 0.43 (R.S.E. 30.3%; bootstrap 0.43, 0.41-0.45)
 
     # ---- Inter-individual variability (Table 2, 'Between subject
@@ -212,7 +212,7 @@ Mackova_2026_fluconazole <- function() {
     # distributions', which fixes the distribution as log-normal around
     # 0.43. Its eta-shrinkage is reported (0.27%, Results 3.2), confirming a
     # genuine estimated random effect.
-    etale_crcl_cl ~ 1.5376 # Table 2: BSV beta_CL_eGFR = 1.24 (R.S.E. 19.8%); 1.24^2
+    etalcov_crcl_cl ~ 1.5376 # Table 2: BSV beta_CL_eGFR = 1.24 (R.S.E. 19.8%); 1.24^2
 
     # ---- Residual variability ----
     # Monolix proportional error y = f * (1 + b * eps), i.e. nlmixr2 prop().
@@ -223,14 +223,14 @@ Mackova_2026_fluconazole <- function() {
   model({
     # 1. Covariate-effect exponent, recovered from its log-scale,
     #    mu-referenced counterpart.
-    e_crcl_cl <- exp(le_crcl_cl + etale_crcl_cl)
+    cov_crcl_cl <- exp(lcov_crcl_cl + etalcov_crcl_cl)
 
     # 2. Individual parameters. Mackova 2026 Table 2, Fixed effects block:
     #      Vd = Vd_pop * (ABW / 75)^beta_Vd_ABW
     #      CL = CL_pop * (eGFR / 90)^beta_CL_eGFR
     #    CRCL is time-varying, so cl is re-evaluated at every record.
-    vc <- exp(lvc + etalvc) * (ABW / 75)^e_abw_vc
-    cl <- exp(lcl + etalcl) * (CRCL / 90)^e_crcl_cl
+    vc <- exp(lvc + etalvc) * (ABW / 75)^cov_abw_vc
+    cl <- exp(lcl + etalcl) * (CRCL / 90)^cov_crcl_cl
 
     # 3. Micro-constant. Written as an ODE rather than linCmt() because a
     #    time-varying regressor on CL makes kel time-varying.

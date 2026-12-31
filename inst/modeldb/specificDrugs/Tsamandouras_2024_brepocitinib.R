@@ -93,12 +93,12 @@ Tsamandouras_2024_brepocitinib <- function() {
 
     # Placebo effect: THETA(5)-THETA(6), Eq. 10.
     logitpmax <- logit(0.489); label("Logit of the maximum placebo effect Pmax, a fraction of baseline PASI; Pmax = 0.489 (unitless)") # Table 2 Pmax = 0.489 (RSE 8.41%); Online Resource 1 LGPMAX = LOG(TVPMAX/(1-TVPMAX))
-    lkpbo <- log(0.047); label("First-order rate constant of onset of the placebo effect, kp (1/day)") # Table 2 kp = 0.047 Day-1 (RSE 6.48%)
+    lkplacebo <- log(0.047); label("First-order rate constant of onset of the placebo effect, kp (1/day)") # Table 2 kp = 0.047 Day-1 (RSE 6.48%)
 
     # Zero-inflated beta likelihood: THETA(7)-THETA(9), Eq. 3-8 and 13.
     lphi <- log(31.25); label("Precision phi of the beta distribution of PASI/72 (unitless)") # Table 2 phi = 31.25 (RSE 8.74%)
     logite0_pasi0 <- 2.228; label("Intercept zeta1 of the logit of the probability of PASI = 0 (unitless)") # Table 2 zeta1 = 2.228 (RSE 39.95%)
-    e_mu_pasi0 <- 62.67; label("Slope zeta2 by which the logit of the probability of PASI = 0 falls per unit of the beta mean mu (unitless)") # Table 2 zeta2 = 62.67 (RSE 20.24%)
+    cov_mu_pasi0 <- 62.67; label("Slope zeta2 by which the logit of the probability of PASI = 0 falls per unit of the beta mean mu (unitless)") # Table 2 zeta2 = 62.67 (RSE 20.24%)
 
     # Online Resource 1 $OMEGA: only ETA(1) on BASE is estimated; the etas on
     # IMAX, IC50, KOUT, PMAX and KP are '0 FIX' and are omitted here.
@@ -113,7 +113,7 @@ Tsamandouras_2024_brepocitinib <- function() {
     kout <- exp(lkout)
     kin <- kout
     pmax <- expit(logitpmax)
-    kpbo <- exp(lkpbo)
+    kpbo <- exp(lkplacebo)
     phi <- exp(lphi)
 
     # Type I indirect response on the latent variable R, Eq. 12, with
@@ -132,7 +132,7 @@ Tsamandouras_2024_brepocitinib <- function() {
     # Beta shapes (Eq. 6-7) and the probability of PASI = 0 (Eq. 13).
     alpha_pasi <- mu_pasi * phi
     beta_pasi <- (1 - mu_pasi) * phi
-    p0_pasi <- expit(logite0_pasi0 - e_mu_pasi0 * mu_pasi)
+    p0_pasi <- expit(logite0_pasi0 - cov_mu_pasi0 * mu_pasi)
 
     # Log of the gamma function by the Nemes approximation (Eq. 5), written
     # as in Online Resource 1, including its 3.1415 for pi. alpha + beta

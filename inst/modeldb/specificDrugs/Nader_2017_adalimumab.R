@@ -34,7 +34,7 @@ Nader_2017_adalimumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (AAA-negative; typical patient)",
-      notes = "Time-delayed multiplicative power effect on CL/F, active only 21 days (3 weeks) or more after the first adalimumab dose in AAA-positive subjects, per Nader 2017 Eq. (5) definition of COV_1 = AAA_eff. In the source data a sample was classified AAA-positive if the AAA concentration in undiluted serum was greater than 20 ng/mL AND the sample was collected within 30 days of an adalimumab dose (Methods Section 2.3). The model column represents a subject-level 'will develop AAA' indicator to be used together with the model-time gate. Model time origin (t = 0) coincides with the first adalimumab dose (subcutaneous loading). Source paper labels this covariate 'AAA'; renamed to canonical ADA_POS per inst/references/covariate-columns.md.",
+      notes = "Time-delayed multiplicative power effect on CL/F, active only 21 days (3 weeks) or more after the first adalimumab dose in AAA-positive subjects, per Nader 2017 Eq. (5) definition of COV_1 = AAA_eff. In the source data a sample was classified AAA-positive if the AAA concentration in undiluted serum was greater than 20 ng/mL AND the sample was collected within 30 days of an adalimumab dose (Methods Section 2.3). The model column represents a subject-level 'will develop AAA' indicator to be used together with the model-time gate. Model time origin (t = 0) coincides with the first adalimumab dose (subcutaneous loading). Source paper labels this covariate 'AAA'; renamed to canonical ADA_POS per data-raw/registers/covariates/.",
       source_name = "AAA"
     )
   )
@@ -66,10 +66,10 @@ Nader_2017_adalimumab <- function() {
 
     # Covariate effects on CL/F and V/F -- Nader 2017 Table 2, applied per Eqs. (5)
     # and (6) with reference values WTKG_median = 94 kg and CRP_median = 7.9 mg/L.
-    e_ada_cl <- 6.76;  label("Multiplier on CL/F for AAA-positive subjects after day 21 (unitless)")  # Nader 2017 Table 2, AAA on CL/F (theta_4 in Eq. 5)
-    e_crp_cl <- 0.173; label("Power exponent of CRP/7.9 mg/L on CL/F (unitless)")                     # Nader 2017 Table 2, CRP on CL/F (theta_5 in Eq. 5)
-    e_wt_cl  <- 0.888; label("Power exponent of WT/94 kg on CL/F (unitless)")                         # Nader 2017 Table 2, Weight on CL/F (theta_6 in Eq. 5)
-    e_wt_vc  <- 0.707; label("Power exponent of WT/94 kg on V/F (unitless)")                          # Nader 2017 Table 2, Weight on V/F (theta_7 in Eq. 6)
+    cov_ada_cl <- 6.76;  label("Multiplier on CL/F for AAA-positive subjects after day 21 (unitless)")  # Nader 2017 Table 2, AAA on CL/F (theta_4 in Eq. 5)
+    cov_crp_cl <- 0.173; label("Power exponent of CRP/7.9 mg/L on CL/F (unitless)")                     # Nader 2017 Table 2, CRP on CL/F (theta_5 in Eq. 5)
+    cov_wt_cl  <- 0.888; label("Power exponent of WT/94 kg on CL/F (unitless)")                         # Nader 2017 Table 2, Weight on CL/F (theta_6 in Eq. 5)
+    cov_wt_vc  <- 0.707; label("Power exponent of WT/94 kg on V/F (unitless)")                          # Nader 2017 Table 2, Weight on V/F (theta_7 in Eq. 6)
 
     # Inter-individual variability -- Nader 2017 states the final model included
     # correlated exponential etas on CL/F and V/F but does not publish the CL/F-V/F
@@ -89,7 +89,7 @@ Nader_2017_adalimumab <- function() {
   })
 
   model({
-    # AAA effect gate: the e_ada_cl multiplier is active only for AAA-positive
+    # AAA effect gate: the cov_ada_cl multiplier is active only for AAA-positive
     # subjects starting 21 days (3 weeks) after the first adalimumab dose, per
     # Nader 2017 Eq. (5) definition of COV_1 = AAA_eff. Model time origin (t = 0)
     # coincides with the first adalimumab dose (SC loading). The (t > 21) gate
@@ -102,11 +102,11 @@ Nader_2017_adalimumab <- function() {
     #   V /F = theta_3 * (WT/94)^theta_7 * exp(eta_2)
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) *
-          e_ada_cl^aaa_active *
-          (CRP / 7.9)^e_crp_cl *
-          (WT / 94)^e_wt_cl
+          cov_ada_cl^aaa_active *
+          (CRP / 7.9)^cov_crp_cl *
+          (WT / 94)^cov_wt_cl
     vc <- exp(lvc + etalvc) *
-          (WT / 94)^e_wt_vc
+          (WT / 94)^cov_wt_vc
 
     kel <- cl / vc
 

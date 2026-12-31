@@ -1,0 +1,15 @@
+names:
+- lic50
+type: paper-named-param
+role: Log of the driving concentration (or exposure index) that gives half of the
+  maximal inhibition. Pairs with `limax`; `lec50` is its counterpart for stimulation.
+source_aliases:
+- alias: IC50
+  note: '`IC50`.'
+  from: header
+example_models:
+- Hansson_2013a_sunitinib.R
+- Terranova_2018_paclitaxel.R
+- Zierhut_2008_osteoprotegerin.R
+gloss: canonical log-transformed half-maximal inhibitory concentration
+section: Paper-named mechanistic parameters

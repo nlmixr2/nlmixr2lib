@@ -1,0 +1,36 @@
+names:
+- ete
+role: Etesevimab (LY-CoV016, anti-SARS-CoV-2 spike receptor-binding-domain neutralizing
+  IgG1), a sibling monoclonal antibody co-administered with bamlanivimab; neither
+  is a parent or metabolite of the other. Bamlanivimab, the antibody also given alone,
+  keeps the unsuffixed canonical names. Drives `central_ete` / `peripheral1_ete`,
+  the `lcl_ete` / `lvc_ete` / `lq_ete` / `lvp_ete` PK parameters, the `Cc_ete` output
+  and the `propSd_ete` residual.
+source_aliases:
+- alias: ETE
+  note: '`ETE`, `CB` (the NONMEM stream prefixes etesevimab quantities `CB`: `CBCL`,
+    `CBV1`, `CBCONC`).'
+  from: header
+- alias: CB
+  note: '`ETE`, `CB` (the NONMEM stream prefixes etesevimab quantities `CB`: `CBCL`,
+    `CBV1`, `CBCONC`).'
+  from: header
+- alias: CB
+  note: '`ETE`, `CB` (the NONMEM stream prefixes etesevimab quantities `CB`: `CBCL`,
+    `CBV1`, `CBCONC`).'
+  from: header
+- alias: CBCL
+  note: '`ETE`, `CB` (the NONMEM stream prefixes etesevimab quantities `CB`: `CBCL`,
+    `CBV1`, `CBCONC`).'
+  from: header
+- alias: CBV1
+  note: '`ETE`, `CB` (the NONMEM stream prefixes etesevimab quantities `CB`: `CBCL`,
+    `CBV1`, `CBCONC`).'
+  from: header
+- alias: CBCONC
+  note: '`ETE`, `CB` (the NONMEM stream prefixes etesevimab quantities `CB`: `CBCL`,
+    `CBV1`, `CBCONC`).'
+  from: header
+example_models: Chigutsa_2021_bamlanivimab_etesevimab.R
+gloss: canonical etesevimab sibling-drug suffix
+section: Metabolite / sibling-drug / payload suffixes

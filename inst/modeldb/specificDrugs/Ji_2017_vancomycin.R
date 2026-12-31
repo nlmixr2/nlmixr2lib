@@ -17,7 +17,7 @@ Ji_2017_vancomycin <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column CLcr. Computed by the Cockcroft-Gault equation (Ji 2017 Eq 6-7) in raw mL/min (NOT BSA-normalized to mL/min/1.73 m^2). Stored under the canonical CRCL column per inst/references/covariate-columns.md (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form). Enters CL as a centered linear term referenced to 80 mL/min: TVCL is multiplied by (1 + 0.00842 * (CRCL - 80)) (Ji 2017 Eq 16). Model-building median 58.02 mL/min (range 5.45-224.0; Table 1).",
+      notes = "Source column CLcr. Computed by the Cockcroft-Gault equation (Ji 2017 Eq 6-7) in raw mL/min (NOT BSA-normalized to mL/min/1.73 m^2). Stored under the canonical CRCL column per data-raw/registers/covariates/ (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form). Enters CL as a centered linear term referenced to 80 mL/min: TVCL is multiplied by (1 + 0.00842 * (CRCL - 80)) (Ji 2017 Eq 16). Model-building median 58.02 mL/min (range 5.45-224.0; Table 1).",
       source_name = "CLcr"
     ),
     AGE = list(
@@ -56,8 +56,8 @@ Ji_2017_vancomycin <- function() {
 
     # Covariate effects on CL (Ji 2017 Eq 16):
     #   CL = 2.829 * (1 + 0.00842 * (CLcr - 80)) * (75/Age)^0.08143 * exp(eta1)
-    e_crcl_cl <- 0.00842; label("Linear CRCL slope per (CRCL - 80) mL/min on CL (1/(mL/min))") # Ji 2017 Eq 16 / Table 3 theta_CLcr_CL = 0.00842
-    e_age_cl  <- 0.08143; label("Power exponent on (75/AGE) for CL (unitless)")             # Ji 2017 Eq 16 + Abstract + Results text = 0.08143 (Table 3 prints 0.8143 / bootstrap 0.8373 -- a dropped-leading-zero typo; see vignette Assumptions and deviations)
+    cov_crcl_cl <- 0.00842; label("Linear CRCL slope per (CRCL - 80) mL/min on CL (1/(mL/min))") # Ji 2017 Eq 16 / Table 3 theta_CLcr_CL = 0.00842
+    cov_age_cl  <- 0.08143; label("Power exponent on (75/AGE) for CL (unitless)")             # Ji 2017 Eq 16 + Abstract + Results text = 0.08143 (Table 3 prints 0.8143 / bootstrap 0.8373 -- a dropped-leading-zero typo; see vignette Assumptions and deviations)
 
     # Inter-individual variability (exponential IIV, Eq 1). Ji 2017 Results text
     # reports the eta variances directly: omega^2 = 0.1051 (CL) and 0.083 (V).
@@ -72,7 +72,7 @@ Ji_2017_vancomycin <- function() {
     # Individual clearance: typical value scaled by the CRCL centered-linear term
     # and the age power term (both on CL per Ji 2017 Eq 16), wrapped in
     # exp(etalcl) for log-normal IIV. Reference CRCL = 80 mL/min, age = 75 years.
-    cl <- exp(lcl + etalcl) * (1 + e_crcl_cl * (CRCL - 80)) * (75 / AGE)^e_age_cl
+    cl <- exp(lcl + etalcl) * (1 + cov_crcl_cl * (CRCL - 80)) * (75 / AGE)^cov_age_cl
     vc <- exp(lvc + etalvc)
 
     kel <- cl / vc

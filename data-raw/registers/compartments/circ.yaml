@@ -1,0 +1,15 @@
+names:
+- circ
+role: Friberg-style myelosuppression circulating-cell compartment (Friberg 2002 paclitaxel
+  and derivatives). Terminal compartment of a `precursor1`... `precursorN` maturation
+  chain.
+example_models:
+- Jian_2026_peginterferon_alfa_2b_plt_chb.R
+- Panetta_2024_palbociclib_anc.R
+notes: Replaces a paper-naming `central` for circulating neutrophils / platelets /
+  lymphocytes when the model is a maturation chain rather than a classical-PK central
+  compartment. Suffix-form `circ_<celltype>` (e.g., `circ_anc`, `circ_plt`) is accepted
+  for paired-output multi-cell-type models via the registered `_anc` / `_plt` / `_wbc`
+  metabolite suffixes.
+gloss: canonical circulating-cell compartment
+section: Friberg myelosuppression chains

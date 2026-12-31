@@ -242,8 +242,8 @@ Glatard_2025_octreotide <- function() {
     # "WT on V, Vp", both reported (FIX); Eqs 7-10 print the reference
     # weight of 75 kg explicitly.
     # ---------------------------------------------------------------
-    e_wt_cl_q  <- fixed(0.750); label("Allometric exponent of WT on CL and Q (unitless)")   # Table 3: 0.750 (FIX); Eqs 7-8
-    e_wt_vc_vp <- fixed(1.00);  label("Allometric exponent of WT on V and Vp (unitless)")   # Table 3: 1.00 (FIX); Eqs 9-10
+    cov_wt_cl_q  <- fixed(0.750); label("Allometric exponent of WT on CL and Q (unitless)")   # Table 3: 0.750 (FIX); Eqs 7-8
+    cov_wt_vc_vp <- fixed(1.00);  label("Allometric exponent of WT on V and Vp (unitless)")   # Table 3: 1.00 (FIX); Eqs 9-10
 
     # ---------------------------------------------------------------
     # Disposition -- Table 3. Values are for the 75 kg reference
@@ -279,8 +279,8 @@ Glatard_2025_octreotide <- function() {
     # Injection-site effect on MAT_fast -- Table 3 / Eq 11, entered as a
     # fractional change relative to the abdomen (Eq 5).
     # ---------------------------------------------------------------
-    e_injsite_thigh_matfast   <- -0.351; label("Fractional change in MAT_fast for injection in the thigh vs abdomen (unitless)")   # Table 3: -0.351 (RSE 14.6%); Eq 11
-    e_injsite_buttock_matfast <- -0.527; label("Fractional change in MAT_fast for injection in the buttock vs abdomen (unitless)") # Table 3: -0.527 (RSE 18.6%); Eq 11
+    cov_injsite_thigh_matfast   <- -0.351; label("Fractional change in MAT_fast for injection in the thigh vs abdomen (unitless)")   # Table 3: -0.351 (RSE 14.6%); Eq 11
+    cov_injsite_buttock_matfast <- -0.527; label("Fractional change in MAT_fast for injection in the buttock vs abdomen (unitless)") # Table 3: -0.527 (RSE 18.6%); Eq 11
 
     # ---------------------------------------------------------------
     # Pre-treatment baseline concentration -- the "fudge factor" of
@@ -307,30 +307,30 @@ Glatard_2025_octreotide <- function() {
     # IIV on the residual error itself (the eta on epsilon of Eq 2),
     # included by the authors to absorb between-individual differences in
     # RUV and outliers.
-    etaexpSdCam2029 ~ 0.410^2; # Table 3: IIV RUV CAM2029, CV 0.410 (RSE 7.00%, shrinkage 3.75%)
-    etaexpSdIr      ~ 0.256^2; # Table 3: IIV RUV octreotide IR, CV 0.256 (RSE 15.5%, shrinkage 18.3%)
+    etaexpSd_cam2029 ~ 0.410^2; # Table 3: IIV RUV CAM2029, CV 0.410 (RSE 7.00%, shrinkage 3.75%)
+    etaexpSd_ir      ~ 0.256^2; # Table 3: IIV RUV octreotide IR, CV 0.256 (RSE 15.5%, shrinkage 18.3%)
 
     # ---------------------------------------------------------------
     # Residual unexplained variability -- Eq 2 is additive on the
     # natural-log scale, i.e. log-normal residual error on the linear
     # scale, hence `lnorm()`. Two separate terms, one per formulation.
     # ---------------------------------------------------------------
-    expSdCam2029 <- 0.393; label("Log-scale residual SD for CAM2029 observations; typical value, before the exp(eta) modifier (unitless)")       # Table 3: additive RUV log scale CAM2029 0.393 (RSE 3.6%, shrinkage 1.42%)
-    expSdIr      <- 0.204; label("Log-scale residual SD for octreotide IR observations; typical value, before the exp(eta) modifier (unitless)") # Table 3: additive RUV log scale octreotide IR 0.204 (RSE 4.3%, shrinkage 1.20%)
+    expSd_cam2029 <- 0.393; label("Log-scale residual SD for CAM2029 observations; typical value, before the exp(eta) modifier (unitless)")       # Table 3: additive RUV log scale CAM2029 0.393 (RSE 3.6%, shrinkage 1.42%)
+    expSd_ir      <- 0.204; label("Log-scale residual SD for octreotide IR observations; typical value, before the exp(eta) modifier (unitless)") # Table 3: additive RUV log scale octreotide IR 0.204 (RSE 4.3%, shrinkage 1.20%)
   })
 
   model({
     # ---- 1. Covariate terms -------------------------------------------------
     # Eqs 7-10: allometric scaling on a reference weight of 75 kg.
-    wt_cl_q  <- (WT / 75)^e_wt_cl_q
-    wt_vc_vp <- (WT / 75)^e_wt_vc_vp
+    wt_cl_q  <- (WT / 75)^cov_wt_cl_q
+    wt_vc_vp <- (WT / 75)^cov_wt_vc_vp
 
     # Eq 11: fractional change on MAT_fast, abdomen as reference. The
     # indicators are mutually exclusive, so this additive form reproduces
     # the paper's piecewise selection exactly.
     site_matfast <- 1 +
-      e_injsite_thigh_matfast   * INJSITE_THIGH +
-      e_injsite_buttock_matfast * INJSITE_BUTTOCK
+      cov_injsite_thigh_matfast   * INJSITE_THIGH +
+      cov_injsite_buttock_matfast * INJSITE_BUTTOCK
 
     # ---- 2. Individual parameters -------------------------------------------
     cl <- exp(lcl + etalcl) * wt_cl_q
@@ -381,8 +381,8 @@ Glatard_2025_octreotide <- function() {
     Cc <- central / vc * 1000 + rbase * PRIOR_OCTREOTIDE
 
     # Eq 2 with the formulation-specific sigma of Table 3.
-    expSd_i <- expSdCam2029 * exp(etaexpSdCam2029) * (1 - FORM_OCTREOTIDE_IR) +
-      expSdIr * exp(etaexpSdIr) * FORM_OCTREOTIDE_IR
+    expSd_i <- expSd_cam2029 * exp(etaexpSd_cam2029) * (1 - FORM_OCTREOTIDE_IR) +
+      expSd_ir * exp(etaexpSd_ir) * FORM_OCTREOTIDE_IR
     Cc ~ lnorm(expSd_i)
   })
 }

@@ -30,6 +30,8 @@ Hendriksen_2013_artesunate <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("ldur")
+
   compartmentData <- list(
     central = list(analyte = "artesunate", units = "mg", specimen = "plasma", verified = FALSE),
     central_dihydroart = list(analyte = "dihydroartemisinin", units = "mg", specimen = "plasma", verified = FALSE)
@@ -49,7 +51,7 @@ Hendriksen_2013_artesunate <- function() {
       units = "g/dL",
       type = "continuous",
       reference_category = NULL,
-      notes = "Linear-deviation effect on DHA apparent clearance, centred on the reference hemoglobin 7.1 g/dL (Hendriksen 2013 Table 2 footnote a): cl_dihydroart = cl_dihydroart_typ * (1 + e_hgb_cl_dihydroart * (HGB - 7.1)) with e_hgb_cl_dihydroart = -0.102, i.e. DHA clearance increases 10.2% per g/dL decrease in hemoglobin (Results, p.445). Source paper reports hemoglobin in g/dL; multiply g/L values by 0.1 if simulating from SI inputs.",
+      notes = "Linear-deviation effect on DHA apparent clearance, centred on the reference hemoglobin 7.1 g/dL (Hendriksen 2013 Table 2 footnote a): cl_dihydroart = cl_dihydroart_typ * (1 + cov_hgb_cl_dihydroart * (HGB - 7.1)) with cov_hgb_cl_dihydroart = -0.102, i.e. DHA clearance increases 10.2% per g/dL decrease in hemoglobin (Results, p.445). Source paper reports hemoglobin in g/dL; multiply g/L values by 0.1 if simulating from SI inputs.",
       source_name = "HGB"
     )
   )
@@ -99,13 +101,13 @@ Hendriksen_2013_artesunate <- function() {
     # as a fixed allometric function on all elimination clearance (power of
     # 0.75) and apparent volume of distribution (power of 1) parameters",
     # Hendriksen 2013 Results p.444).
-    e_wt_cl     <- fixed(0.75)
+    cov_wt_cl     <- fixed(0.75)
     label("Allometric WT exponent on artesunate CL/F (unitless)")  # Hendriksen 2013 Results p.444
-    e_wt_vc     <- fixed(1.00)
+    cov_wt_vc     <- fixed(1.00)
     label("Allometric WT exponent on artesunate V/F (unitless)")  # Hendriksen 2013 Results p.444
-    e_wt_cl_dihydroart <- fixed(0.75)
+    cov_wt_cl_dihydroart <- fixed(0.75)
     label("Allometric WT exponent on DHA CL/F (unitless)")  # Hendriksen 2013 Results p.444
-    e_wt_vc_dihydroart <- fixed(1.00)
+    cov_wt_vc_dihydroart <- fixed(1.00)
     label("Allometric WT exponent on DHA V/F (unitless)")  # Hendriksen 2013 Results p.444
 
     # Hemoglobin effect on DHA clearance. Paper text (Results p.445):
@@ -113,9 +115,9 @@ Hendriksen_2013_artesunate <- function() {
     # hemoglobin." Encoded as a linear-deviation effect centred on
     # HGB_ref = 7.1 g/dL (Table 2 footnote a) so a negative coefficient
     # corresponds to higher CL at lower HGB:
-    #   cl_dihydroart = cl_dihydroart_typ * (1 + e_hgb_cl_dihydroart * (HGB - 7.1))
+    #   cl_dihydroart = cl_dihydroart_typ * (1 + cov_hgb_cl_dihydroart * (HGB - 7.1))
     # At HGB = 6.1, multiplier = 1 + (-0.102) * (-1) = 1.102 (10.2% increase).
-    e_hgb_cl_dihydroart <- -0.102
+    cov_hgb_cl_dihydroart <- -0.102
     label("Effect of HGB on DHA CL/F; per g/dL above 7.1 (1/(g/dL))")  # Hendriksen 2013 Table 2: covariate effect "Negative effect of hemoglobin on CL/F DHA (%)" = 10.2 (%RSE 14.9); paper sign convention: increase per g/dL decrease in HGB
 
     # Inter-individual variability. Hendriksen 2013 Table 2 reports
@@ -132,17 +134,13 @@ Hendriksen_2013_artesunate <- function() {
     etalcl_dihydroart     ~ 0.306  # Hendriksen 2013 Table 2: var(eta_CL_DHA) = 0.306 (%RSE 37.9)
 
     # Residual error. The source paper modelled log-natural plasma
-    # concentrations with additive residual on the log scale (NONMEM
-    # "additive-on-log" = nlmixr2 proportional on linear scale per
-    # the library's convention). Table 2 reports the variance on
-    # the log scale (sigma_ARS = 0.0942, sigma_DHA = 0.211); the propSd
-    # parameters here are the corresponding SDs (sqrt of variance) on the
-    # log scale, which equal the proportional CV in linear space to first
-    # order.
-    propSd     <- sqrt(0.0942)
-    label("Proportional residual SD for artesunate plasma concentration; SD on log scale (unitless)")  # Hendriksen 2013 Table 2: sigma ARS = 0.0942 (variance, %RSE 29.2); SD = sqrt(0.0942) = 0.307
-    propSd_dihydroart <- sqrt(0.211)
-    label("Proportional residual SD for DHA plasma concentration; SD on log scale (unitless)")  # Hendriksen 2013 Table 2: sigma DHA = 0.211 (variance, %RSE 12.5); SD = sqrt(0.211) = 0.459
+    # concentrations with additive residual on the log scale. Table 2 reports
+    # the variance on the log scale (sigma_ARS = 0.0942, sigma_DHA = 0.211);
+    # the parameters here are the SDs (sqrt of variance).
+    expSd     <- sqrt(0.0942)
+    label("Residual SD on the log scale, artesunate (unitless)")  # Hendriksen 2013 Table 2: sigma ARS = 0.0942 (variance, %RSE 29.2); SD = sqrt(0.0942) = 0.307
+    expSd_dihydroart <- sqrt(0.211)
+    label("Residual SD on the log scale, dihydroartemisinin (unitless)")  # Hendriksen 2013 Table 2: sigma DHA = 0.211 (variance, %RSE 12.5); SD = sqrt(0.211) = 0.459
   })
 
   model({
@@ -158,11 +156,11 @@ Hendriksen_2013_artesunate <- function() {
     # scaling on CL with exponent 0.75 and on V with exponent 1, centred
     # on WT = 10.9 kg. Hemoglobin enters as a linear-deviation effect on
     # DHA CL/F centred on HGB = 7.1 g/dL.
-    cl     <- exp(lcl     + etalcl)     * (WT / 10.9)^e_wt_cl
-    vc     <- exp(lvc     + etalvc)     * (WT / 10.9)^e_wt_vc
-    cl_dihydroart <- exp(lcl_dihydroart + etalcl_dihydroart) * (WT / 10.9)^e_wt_cl_dihydroart *
-              (1 + e_hgb_cl_dihydroart * (HGB - 7.1))
-    vc_dihydroart <- exp(lvc_dihydroart)              * (WT / 10.9)^e_wt_vc_dihydroart
+    cl     <- exp(lcl     + etalcl)     * (WT / 10.9)^cov_wt_cl
+    vc     <- exp(lvc     + etalvc)     * (WT / 10.9)^cov_wt_vc
+    cl_dihydroart <- exp(lcl_dihydroart + etalcl_dihydroart) * (WT / 10.9)^cov_wt_cl_dihydroart *
+              (1 + cov_hgb_cl_dihydroart * (HGB - 7.1))
+    vc_dihydroart <- exp(lvc_dihydroart)              * (WT / 10.9)^cov_wt_vc_dihydroart
 
     # Micro-constants. Under the paper's assumption of complete in-vivo
     # conversion of ARS to DHA, all artesunate clearance is metabolic
@@ -191,7 +189,7 @@ Hendriksen_2013_artesunate <- function() {
     Cc     <- central     / vc
     Cc_dihydroart <- central_dihydroart / vc_dihydroart
 
-    Cc     ~ prop(propSd)
-    Cc_dihydroart ~ prop(propSd_dihydroart)
+    Cc     ~ lnorm(expSd)
+    Cc_dihydroart ~ lnorm(expSd_dihydroart)
   })
 }

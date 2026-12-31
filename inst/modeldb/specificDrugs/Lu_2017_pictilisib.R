@@ -101,15 +101,15 @@ Lu_2017_pictilisib <- function() {
     # Absorption (Table 1; control stream supplement 7:
     # KA = EXP(THETA(5) + THETA(7)*FOOD + THETA(9)*PPI + ETA(6))).
     lka <- log(2.63); label("Absorption rate constant, fasted without PPI (1/h)")                        # Table 1 'Ka, PPI=0, Fasted' = 2.63 1/h
-    e_fed_ka <- log(0.297 / 2.63); label("Log-additive food effect on ka (unitless)")                   # Table 1 'Ka, PPI=0, Fed' = 0.297 vs 'PPI=0, Fasted' = 2.63; exp(e) = 0.113; check: 1.361 * exp(e) = 0.154 = 'PPI=1, Fed'
-    e_conmed_ppi_ka <- log(1.361 / 2.63); label("Log-additive PPI effect on ka (unitless)")             # Table 1 'Ka, PPI=1, Fasted' = 1.361 vs 'PPI=0, Fasted' = 2.63; exp(e) = 0.518
+    cov_fed_ka <- log(0.297 / 2.63); label("Log-additive food effect on ka (unitless)")                   # Table 1 'Ka, PPI=0, Fed' = 0.297 vs 'PPI=0, Fasted' = 2.63; exp(e) = 0.113; check: 1.361 * exp(e) = 0.154 = 'PPI=1, Fed'
+    cov_conmed_ppi_ka <- log(1.361 / 2.63); label("Log-additive PPI effect on ka (unitless)")             # Table 1 'Ka, PPI=1, Fasted' = 1.361 vs 'PPI=0, Fasted' = 2.63; exp(e) = 0.518
     ltlag <- log(0.47); label("Absorption lag time (h)")                                                 # Table 1 'Absorption lag time (Tlag)' = 0.47 h
 
     # Relative bioavailability, additive in the control stream:
     # F1 = (THETA(8) + THETA(10)*PPI + THETA(11)*FOOD) * EXP(FETA), THETA(8) = 1 FIX.
     lfdepot <- fixed(log(1)); label("Relative bioavailability, fasted without PPI (fraction)")          # Table 1 'F, PPI=0, Fasted' = 100%; supplement 7 '$THETA ... 1 FIX' (THETA(8))
-    e_conmed_ppi_f <- -0.571; label("Additive PPI effect on relative bioavailability (fraction)")       # Table 1 'F, PPI=1, Fasted' = 42.9% -> 0.429 - 1
-    e_fed_f <- 0.184; label("Additive food effect on relative bioavailability (fraction)")              # Table 1 'F, PPI=0, Fed' = 118.4% -> 1.184 - 1; check: 1 - 0.571 + 0.184 = 0.613 = 'PPI=1, Fed' 61.3%
+    cov_conmed_ppi_f <- -0.571; label("Additive PPI effect on relative bioavailability (fraction)")       # Table 1 'F, PPI=1, Fasted' = 42.9% -> 0.429 - 1
+    cov_fed_f <- 0.184; label("Additive food effect on relative bioavailability (fraction)")              # Table 1 'F, PPI=0, Fed' = 118.4% -> 1.184 - 1; check: 1 - 0.571 + 0.184 = 0.613 = 'PPI=1, Fed' 61.3%
 
     # Between-subject variability (Table 1 'BSV' column, read as
     # omega = BSV/100 on the log scale, i.e. omega^2 = (BSV/100)^2). Q/F and
@@ -137,13 +137,13 @@ Lu_2017_pictilisib <- function() {
     eta_f <- etalfdepot_fasted * st_fasted + etalfdepot_fastedppi * st_fastedppi +
       etalfdepot_fed * st_fed + etalfdepot_fedppi * st_fedppi
 
-    ka <- exp(lka + e_fed_ka * FED + e_conmed_ppi_ka * CONMED_PPI + etalka)
+    ka <- exp(lka + cov_fed_ka * FED + cov_conmed_ppi_ka * CONMED_PPI + etalka)
     cl <- exp(lcl + etalcl)
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp)
     tlag <- exp(ltlag + etaltlag)
-    fdepot <- (exp(lfdepot) + e_conmed_ppi_f * CONMED_PPI + e_fed_f * FED) * exp(eta_f)
+    fdepot <- (exp(lfdepot) + cov_conmed_ppi_f * CONMED_PPI + cov_fed_f * FED) * exp(eta_f)
 
     kel <- cl / vc
     k12 <- q / vc

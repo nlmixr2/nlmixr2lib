@@ -103,8 +103,8 @@ Sabo_2021_sirolimus_day8 <- function() {
     lka <- log(0.97); label("Absorption rate constant ka (1/h)")                                   # Table 3 D8 final: ka = 0.97 1/h (RSE 27.1%)
     lcl <- log(11.9); label("Apparent clearance Cl/F at the reference BSA (L/h)")                  # Table 3 D8 final: Cl/F = 11.9 L/h (RSE 9.2%); Equation (2)
     lvc <- log(238); label("Apparent volume of distribution Vd/F at the reference BSA (L)")       # Table 3 D8 final: Vd/F = 238.0 L (RSE 9.9%); Equation (3)
-    e_bsa_cl <- 1.09; label("Power exponent of median-normalised BSA on Cl/F (unitless)")         # Table 3 D8 final: beta_Cl_BS = 1.09 (RSE 21.2%)
-    e_bsa_vc <- 1.41; label("Power exponent of median-normalised BSA on Vd/F (unitless)")         # Table 3 D8 final: beta_Vd_BS = 1.41 (RSE 15.5%)
+    cov_bsa_cl <- 1.09; label("Power exponent of median-normalised BSA on Cl/F (unitless)")         # Table 3 D8 final: beta_Cl_BS = 1.09 (RSE 21.2%)
+    cov_bsa_vc <- 1.41; label("Power exponent of median-normalised BSA on Vd/F (unitless)")         # Table 3 D8 final: beta_Vd_BS = 1.41 (RSE 15.5%)
 
     # IIV, exponential (Section 2.3.1). Table 3 'IIV (CV)' rows are read as
     # 100 * the Monolix log-scale SD omega; variance = omega^2. The day-8
@@ -125,8 +125,8 @@ Sabo_2021_sirolimus_day8 <- function() {
 
     # Sabo 2021 Equations (2)-(3).
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (BSA / ref_bsa)^e_bsa_cl
-    vc <- exp(lvc + etalvc) * (BSA / ref_bsa)^e_bsa_vc
+    cl <- exp(lcl + etalcl) * (BSA / ref_bsa)^cov_bsa_cl
+    vc <- exp(lvc + etalvc) * (BSA / ref_bsa)^cov_bsa_vc
 
     kel <- cl / vc
 

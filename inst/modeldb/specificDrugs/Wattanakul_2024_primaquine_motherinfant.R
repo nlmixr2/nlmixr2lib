@@ -126,14 +126,14 @@ Wattanakul_2024_primaquine_motherinfant <- function() {
     logitfm <- log(0.282 / (1 - 0.282)); label("Logit of the fraction of primaquine converted to carboxyprimaquine by maternal first-pass metabolism; FM = 0.282 (unitless)")  # Table 2 'F_M 0.282'; $THETA 7
 
     lq_milk    <- log(0.400);      label("Apparent inter-compartmental clearance Q/F between the maternal central and breast-milk compartments, shared by primaquine and carboxyprimaquine (L/h)")  # Table 2 'Q/F PQ' and 'Q/F CPQ' footnote c; $THETA 8
-    pcmilk     <- 0.376;           label("Milk:plasma partition coefficient PC_PQ, the fraction of primaquine freely distributed to breast milk (unitless)")           # Table 2 'PC PQ 0.376'; $THETA 9
-    pcmilk_cpq <- 0.00889;         label("Milk:plasma partition coefficient PC_CPQ, the fraction of carboxyprimaquine freely distributed to breast milk (unitless)")   # Table 2 'PC CPQ 0.00889'; $THETA 10
+    kp_milk     <- 0.376;           label("Milk:plasma partition coefficient PC_PQ, the fraction of primaquine freely distributed to breast milk (unitless)")           # Table 2 'PC PQ 0.376'; $THETA 9
+    kp_milk_cpq <- 0.00889;         label("Milk:plasma partition coefficient PC_CPQ, the fraction of carboxyprimaquine freely distributed to breast milk (unitless)")   # Table 2 'PC CPQ 0.00889'; $THETA 10
 
     cfcap     <- 0.898;            label("Capillary:venous conversion factor CF_PQ for primaquine (unitless)")            # Table 2 'CF PQ 0.898'; $THETA 11
     cfcap_cpq <- 1.06;             label("Capillary:venous conversion factor CF_CPQ for carboxyprimaquine (unitless)")    # Table 2 'CF CPQ 1.06'; $THETA 12
 
-    e_wt_cl <- fixed(0.75);        label("Allometric exponent on CL/F for both analytes, mother and infant (unitless)")   # Methods; $PK '(WT/51)**0.75' and '(INFWT/WT)**0.75'
-    e_wt_vc <- fixed(1);           label("Allometric exponent on V/F for both analytes, mother and infant (unitless)")    # Methods; $PK '(WT/51)' and '(INFWT/WT)'
+    cov_wt_cl <- fixed(0.75);        label("Allometric exponent on CL/F for both analytes, mother and infant (unitless)")   # Methods; $PK '(WT/51)**0.75' and '(INFWT/WT)**0.75'
+    cov_wt_vc <- fixed(1);           label("Allometric exponent on V/F for both analytes, mother and infant (unitless)")    # Methods; $PK '(WT/51)' and '(INFWT/WT)'
 
     # ------------------------------------------------------------------
     # Breastfeeding pattern and milk-to-infant transfer.
@@ -149,7 +149,7 @@ Wattanakul_2024_primaquine_motherinfant <- function() {
     # estimable (all but one infant primaquine sample was below the LLOQ).
     # ------------------------------------------------------------------
     lmtt_infant <- fixed(log(0.706)); label("Infant mean transit absorption time (h)")                                        # Methods, 'Predicting infant concentrations': fixed to a paediatric literature model (reference 13) to account for more rapid absorption; $PK 'INFMTT=0.706'
-    pma_tm50    <- fixed(7.6);        label("Postmenstrual age at 50% mature MAO-A-mediated infant primaquine clearance (month)")  # Methods, Eq. 4 and 'Predicting infant concentrations': derived from the literature to reflect 55% enzyme activity at full-term birth; $PK 'TM50=7.6'
+    tmat50    <- fixed(7.6);        label("Postmenstrual age at 50% mature MAO-A-mediated infant primaquine clearance (month)")  # Methods, Eq. 4 and 'Predicting infant concentrations': derived from the literature to reflect 55% enzyme activity at full-term birth; $PK 'TM50=7.6'
 
     # ------------------------------------------------------------------
     # Maternal inter-individual variability. The infant carries none:
@@ -213,10 +213,10 @@ Wattanakul_2024_primaquine_motherinfant <- function() {
 
     # ---- 2. Maternal individual parameters ----------------------------
     fdepot  <- exp(lfdepot + etalfdepot + iov_fdepot)
-    cl      <- exp(lcl     + etalcl)     * (WT / 51)^e_wt_cl
-    vc      <- exp(lvc     + etalvc)     * (WT / 51)^e_wt_vc
-    cl_cpq  <- exp(lcl_cpq + etalcl_cpq) * (WT / 51)^e_wt_cl
-    vc_cpq  <- exp(lvc_cpq + etalvc_cpq) * (WT / 51)^e_wt_vc
+    cl      <- exp(lcl     + etalcl)     * (WT / 51)^cov_wt_cl
+    vc      <- exp(lvc     + etalvc)     * (WT / 51)^cov_wt_vc
+    cl_cpq  <- exp(lcl_cpq + etalcl_cpq) * (WT / 51)^cov_wt_cl
+    vc_cpq  <- exp(lvc_cpq + etalvc_cpq) * (WT / 51)^cov_wt_vc
     mtt     <- exp(lmtt    + etalmtt + iov_mtt)
     q_milk  <- exp(lq_milk + etalq_milk)
     fm      <- expit(logitfm + etalogitfm)
@@ -230,17 +230,17 @@ Wattanakul_2024_primaquine_motherinfant <- function() {
     # Hyperbolic (Hill exponent 1) MAO-A maturation. At birth
     # (AGE_INFANT = 0) this gives 9.2 / (7.6 + 9.2) = 0.548, the "55%
     # of adult activity at full-term birth" the TM50 was chosen to match.
-    mf_infant <- pma_infant / (pma_tm50 + pma_infant)
+    mf_infant <- pma_infant / (tmat50 + pma_infant)
 
     # Infant clearances and volumes are scaled from the MOTHER'S
     # INDIVIDUAL values (cl, vc, cl_cpq, vc_cpq already carry her etas),
     # which is how the infant inherits all of its variability.
     # Maturation is applied to primaquine clearance only: MAO-A is the
     # enzyme that converts primaquine to carboxyprimaquine.
-    cl_infant     <- cl     * (WT_INFANT / WT)^e_wt_cl * mf_infant
-    vc_infant     <- vc     * (WT_INFANT / WT)^e_wt_vc
-    cl_infant_cpq <- cl_cpq * (WT_INFANT / WT)^e_wt_cl
-    vc_infant_cpq <- vc_cpq * (WT_INFANT / WT)^e_wt_vc
+    cl_infant     <- cl     * (WT_INFANT / WT)^cov_wt_cl * mf_infant
+    vc_infant     <- vc     * (WT_INFANT / WT)^cov_wt_vc
+    cl_infant_cpq <- cl_cpq * (WT_INFANT / WT)^cov_wt_cl
+    vc_infant_cpq <- vc_cpq * (WT_INFANT / WT)^cov_wt_vc
 
     # Infant absorption: 2 transit compartments, so ktr = (2 + 1) / MTT.
     mtt_infant <- exp(lmtt_infant)
@@ -250,9 +250,9 @@ Wattanakul_2024_primaquine_motherinfant <- function() {
     kel     <- cl     / vc         # K23, maternal PQ central -> maternal CPQ central
     kel_cpq <- cl_cpq / vc_cpq     # K30, maternal CPQ central -> elimination
 
-    k_central_milk     <- (q_milk / vc)     * pcmilk       # K28
+    k_central_milk     <- (q_milk / vc)     * kp_milk       # K28
     k_milk_central     <-  q_milk / vmilk                  # K82
-    k_central_milk_cpq <- (q_milk / vc_cpq) * pcmilk_cpq   # K39
+    k_central_milk_cpq <- (q_milk / vc_cpq) * kp_milk_cpq   # K39
     k_milk_central_cpq <-  q_milk / vmilk                  # K93
 
     # As in the mother, the infant's entire systemic primaquine clearance

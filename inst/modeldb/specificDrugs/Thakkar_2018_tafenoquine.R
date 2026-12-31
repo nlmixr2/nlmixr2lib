@@ -118,8 +118,8 @@ Thakkar_2018_tafenoquine <- function() {
     # clearances and one by both volumes, hence the two-parameter shared-
     # exponent naming. Normalised to 70 kg (see covariateData$WT$notes).
     # ----------------------------------------------------------------------
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent on WT/70 shared by CL/F and Q/F (unitless)") # Methods, 'Covariate analysis'
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent on WT/70 shared by V2/F and V3/F (unitless)") # Methods, 'Covariate analysis'
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent on WT/70 shared by CL/F and Q/F (unitless)") # Methods, 'Covariate analysis'
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent on WT/70 shared by V2/F and V3/F (unitless)") # Methods, 'Covariate analysis'
 
     # ----------------------------------------------------------------------
     # Categorical covariate effects. Thakkar 2018 equation 2,
@@ -127,10 +127,10 @@ Thakkar_2018_tafenoquine <- function() {
     # multiplicative factor applied when the indicator is 1 and the reference
     # cell (indicator 0) is left unchanged.
     # ----------------------------------------------------------------------
-    e_form_capsule_fdepot <- 0.863; label("Relative bioavailability of capsule versus tablet (unitless)") # Table 3 'Relative bioavailability (capsule)' = 0.863 (bootstrap median 0.866, 90% CI 0.833-0.900)
-    e_form_capsule_ka <- 0.924; label("Multiplicative effect of the capsule formulation on Ka (unitless)") # Table 3 'Capsule effect on K a' = 0.924 (bootstrap median 0.914, 90% CI 0.805-1.03)
-    e_dis_healthy_vc <- 1.35; label("V2/F ratio, healthy volunteers versus patients (unitless)") # Table 3 'V 2/F ratio (healthy volunteers/patients)' = 1.35 (bootstrap median 1.35, 90% CI 1.30-1.41)
-    e_dis_healthy_vp <- 0.347; label("V3/F ratio, healthy volunteers versus patients (unitless)") # Table 3 'V 3/F ratio (healthy volunteers/patients)' = 0.347 (bootstrap median 0.340, 90% CI 0.295-0.396)
+    cov_form_capsule_fdepot <- 0.863; label("Relative bioavailability of capsule versus tablet (unitless)") # Table 3 'Relative bioavailability (capsule)' = 0.863 (bootstrap median 0.866, 90% CI 0.833-0.900)
+    cov_form_capsule_ka <- 0.924; label("Multiplicative effect of the capsule formulation on Ka (unitless)") # Table 3 'Capsule effect on K a' = 0.924 (bootstrap median 0.914, 90% CI 0.805-1.03)
+    cov_dis_healthy_vc <- 1.35; label("V2/F ratio, healthy volunteers versus patients (unitless)") # Table 3 'V 2/F ratio (healthy volunteers/patients)' = 1.35 (bootstrap median 1.35, 90% CI 1.30-1.41)
+    cov_dis_healthy_vp <- 0.347; label("V3/F ratio, healthy volunteers versus patients (unitless)") # Table 3 'V 3/F ratio (healthy volunteers/patients)' = 0.347 (bootstrap median 0.340, 90% CI 0.295-0.396)
 
     # ----------------------------------------------------------------------
     # Interindividual variability. Table 3 footnote a states the IIV rows are
@@ -189,13 +189,13 @@ Thakkar_2018_tafenoquine <- function() {
     # WT/70; the categorical terms use equation-2 form theta_cov^cat, so a
     # subject in the reference cell (tablet, patient) multiplies by 1.
     # ------------------------------------------------------------------
-    ka <- exp(lka + etalka) * e_form_capsule_ka^FORM_CAPSULE
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp * e_dis_healthy_vc^DIS_HEALTHY
-    q <- exp(lq) * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc_vp * e_dis_healthy_vp^DIS_HEALTHY
+    ka <- exp(lka + etalka) * cov_form_capsule_ka^FORM_CAPSULE
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp * cov_dis_healthy_vc^DIS_HEALTHY
+    q <- exp(lq) * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc_vp * cov_dis_healthy_vp^DIS_HEALTHY
     tlag <- exp(ltlag + etaltlag)
-    fdepot <- exp(lfdepot) * e_form_capsule_fdepot^FORM_CAPSULE
+    fdepot <- exp(lfdepot) * cov_form_capsule_fdepot^FORM_CAPSULE
 
     # Micro-constants for the two-compartment disposition.
     kel <- cl / vc

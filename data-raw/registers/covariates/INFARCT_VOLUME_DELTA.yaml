@@ -1,0 +1,33 @@
+names:
+- INFARCT_VOLUME_DELTA
+type: continuous
+scope: general
+units: cm3
+description: 'Early growth of the cerebral infarct: the follow-up MRI lesion volume
+  minus the initial MRI lesion volume, in cm3, both measured on diffusion-weighted
+  imaging after acute ischemic stroke. Can be negative when a small initial lesion
+  shrinks or partly reverses on follow-up. Time-fixed per subject; the two imaging
+  time points are source-specific and must be recorded per model (Park 2021: initial
+  MRI within 24 h of symptom onset, follow-up MRI on day 5 +/- 1).'
+source_aliases:
+- alias: DLV
+  note: '`DLV` -- "difference in lesion volume", Park 2021 Methods and Table 1.'
+  from: bullet
+- alias: TDLV
+  note: '`TDLV` -- Park 2021''s transformed value `DLV + 20` cm3; translate to `INFARCT_VOLUME_DELTA
+    + 20` in `model()`, never store the shifted value in this column.'
+  from: bullet
+example_models: Park_2021_acute_ischemic_stroke_mrs.R
+notes: 'Reference: the founding model shifts it by +20 cm3 inside `model()` (the paper''s
+  `TDLV = DLV + 20`, "to ensure that values remained positive") and normalises by
+  21 cm3; the shift and divisor are model-specific and stay in `model()`, not in the
+  column. Member of the `_DELTA` change family (`LDLC_DELTA`, `PGE2_DELTA`, `RADIOMIC_*_DELTA`);
+  `VOLUME` is spelled out under the covariate-naming rule. A change between two scans,
+  not a single volume: a model that uses the initial or the follow-up infarct volume
+  itself should register a sibling (`INFARCT_VOLUME_BL`, `INFARCT_VOLUME`) rather
+  than reuse this name, and a model that expresses growth as a ratio or percentage
+  needs its own entry. Distinct from the tumour volumes `TUM_VOL*` and from the measured
+  organ volumes `ORGVOL_*`. Pairs naturally with `SCORE_NIHSS` (clinical stroke severity)
+  as the imaging measure of stroke severity.'
+gloss: canonical for early infarct growth on MRI after acute ischemic stroke
+section: Disease severity scores

@@ -1,0 +1,327 @@
+---
+title: "AN11251 (Han 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{AN11251 (Han 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Han_2023_AN11251_human"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Han_2023_AN11251_human"))$description`
+* Article: [Molecules 2023;28(12):4628](https://doi.org/10.3390/molecules28124628)
+
+AN11251 is a C(14)-functionalised pleuromutilin carrying a benzoxaborole, a
+preclinical anti-*Wolbachia* candidate for onchocerciasis and lymphatic
+filariasis. Han 2023 measures its plasma protein binding, microsomal and
+hepatocyte stability, rat intravenous and oral PK, and MICs against 24
+bacterial and mycobacterial strains, then projects a human PK profile and uses
+it to predict the oral dose that keeps the plasma concentration above the MIC
+(or the anti-*Wolbachia* EC50) throughout a twice-daily regimen.
+
+Only the human projection is a model. The rat PK of Table 1 is a
+non-compartmental analysis of the mean profile (Phoenix WinNonlin 6.3,
+Section 3.7) and is used here only as the input to the allometry.
+
+# Population
+
+No human was studied. The projection starts from three male Sprague-Dawley
+rats per route (240-250 g) dosed at 3 mg/kg as an intravenous bolus or
+10 mg/kg orally in a PEG 400:PG:water (55:25:20) solution (Section 3.6). From
+the rat CL (19.8 mL/min/kg) and Vdss (1.44 L/kg) of Table 1, Sections
+3.11-3.12 scale to a 70 kg human with a fixed-exponent allometry (rat weight
+0.25 kg; exponents 0.67 for CL and 0.93 for Vss, rounded to multipliers of 40
+and 200). Bioavailability is carried over from the rat (19.2%, used as 0.19),
+and the absorption rate constant is set to 1.5 (Section 2.5).
+
+The same information is available programmatically via
+`readModelDb("Han_2023_AN11251_human")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` | log(1.5) 1/h, fixed | Section 2.5 ("ka was defined as 1.5"; unit inferred, see Assumptions) |
+| `lcl` | log(11.9) L/h, fixed | Section 2.5 (2.833 mL/min/kg, 11.9 L/h at 70 kg); Section 3.11 (CL_human = 40 CL_rat, L/h) |
+| `lvc` | log(72.03) L, fixed | Section 2.5 (1.029 L/kg) x 70 kg (Section 3.10); Section 3.12 (Vss_human = 200 Vss_rat, L) |
+| `lfdepot` | log(0.19), fixed | Section 2.5 ("the bioavailability F was 0.19"); rat F 19.2%, Table 1 |
+| `propSd` | 0, fixed | Not reported; the projection is deterministic |
+| One-compartment first-order absorption and elimination | -- | Section 3.13 equations for C and A, superposed over the doses |
+| Twice-daily dosing for four days | -- | Section 3.13 ("twice a day (BID) and lasted for four days") |
+| Dose criterion: trough at the MIC or EC50 | -- | Section 2.5 ("keep drug concentrations above the threshold of efficacy (e.g., MIC)"); Figure 3 |
+
+## The allometric arithmetic
+
+The human typical values are reproduced from Table 1 and the printed scaling
+equations:
+
+```{r allometry}
+wt_rat <- 0.25 # kg, Section 3.10
+wt_hum <- 70 # kg, Section 3.10
+cl_rat <- 19.8 * 60 / 1000 * wt_rat # Table 1, 19.8 mL/min/kg -> L/h
+vss_rat <- 1.44 * wt_rat # Table 1, 1.44 L/kg -> L
+
+allometry <- data.frame(
+  quantity = c(
+    "CL, exact exponent 0.67 (L/h)", "CL, simplified x40 (L/h)",
+    "CL, printed (L/h)",
+    "Vss, exact exponent 0.93 (L)", "Vss, simplified x200 (L)",
+    "Vss, printed 1.029 L/kg x 70 (L)",
+    "t1/2 from printed CL and V (h)", "t1/2 printed (h)"
+  ),
+  value = c(
+    cl_rat * (wt_hum / wt_rat)^0.67, cl_rat * 40, 11.9,
+    vss_rat * (wt_hum / wt_rat)^0.93, vss_rat * 200, 1.029 * wt_hum,
+    log(2) * 1.029 * wt_hum / 11.9, 4.2
+  )
+)
+knitr::kable(allometry, digits = 3, caption = "Allometric projection of the human CL and V from the rat Table 1 values.")
+
+stopifnot(
+  abs(cl_rat * 40 - 11.9) < 0.05,
+  abs(vss_rat * 200 - 1.029 * wt_hum) < 0.1,
+  abs(log(2) * 1.029 * wt_hum / 11.9 - 4.2) < 0.05
+)
+```
+
+The paper's model uses the simplified multipliers (40 and 200), not the exact
+exponents (43.6 and 188.7); the printed 11.9 L/h and 1.029 L/kg are the
+simplified values, and the printed 4.2 h half-life follows from them.
+
+# Model solve against the paper's closed form
+
+Section 3.13 writes the one-compartment solution explicitly. The packaged ODE
+model must reproduce it exactly; both sides use the same parameter values, so
+the tolerance is numerical.
+
+```{r closed-form}
+mod <- readModelDb("Han_2023_AN11251_human")
+ka <- 1.5
+cl <- 11.9
+v <- 72.03
+fbio <- 0.19
+kel <- cl / v
+tau <- 12
+ndose <- 8
+
+closed_form <- function(t, dose) {
+  a <- ka * fbio * dose / (v * (ka - kel))
+  out <- numeric(length(t))
+  for (k in seq_len(ndose) - 1) {
+    tk <- t - k * tau
+    out <- out + ifelse(tk >= 0, a * (exp(-kel * tk) - exp(-ka * tk)), 0)
+  }
+  out * 1000 # mg/L -> ng/mL
+}
+
+ev_cf <- et(amt = 135, cmt = "depot", ii = tau, addl = ndose - 1) |>
+  et(seq(0, 96, by = 0.25), cmt = "central")
+sim_cf <- as.data.frame(rxSolve(mod, ev_cf, returnType = "data.frame"))
+sim_cf$closed <- closed_form(sim_cf$time, 135)
+rel_err <- with(sim_cf[sim_cf$time > 0, ], max(abs(Cc - closed) / closed))
+rel_err
+stopifnot(rel_err < 1e-4)
+```
+
+# Replicating Figure 3: predicted human doses
+
+Figure 3 plots the predicted human plasma profile at each predicted dose,
+with the MIC or EC50 as a horizontal line that the trough touches. The doses
+and thresholds below are those printed in the Figure 3 panels (thresholds in
+ng/mL) and in Section 2.5.
+
+```{r scenarios}
+scenarios <- data.frame(
+  panel = c("a", "b", "c", "d", "e", "f", "g", "h"),
+  target = c(
+    "S. aureus ATCC 29213 / 700698", "S. aureus SAU-0167 / SAU-9922, S. epidermidis, S. pyogenes",
+    "S. pneumoniae SPN-1169", "E. faecium EFA-0221 (VRE)",
+    "M. tuberculosis H37Rv", "Wolbachia, LDW1 cells (wMel)",
+    "Wolbachia, C6/36 cells (wAlb)", "Wolbachia, LDW1 cells (wMel), once daily"
+  ),
+  threshold = c(39, 63, 500, 125, 952, 0.792, 7.92, 0.792), # ng/mL, Figure 3
+  dose = c(84, 135, 1060, 265, 2012, 1.7, 17, 14.7), # mg, Figure 3 / Section 2.5
+  tau = c(12, 12, 12, 12, 12, 12, 12, 24), # h
+  ndose = c(8, 8, 8, 8, 8, 8, 8, 6)
+)
+
+sim_one <- function(i) {
+  s <- scenarios[i, ]
+  tend <- s$tau * s$ndose
+  ev <- et(amt = s$dose, cmt = "depot", ii = s$tau, addl = s$ndose - 1) |>
+    et(seq(0, tend, by = 0.25), cmt = "central")
+  out <- as.data.frame(rxSolve(mod, ev, returnType = "data.frame"))
+  out$panel <- s$panel
+  out
+}
+sim_fig3 <- bind_rows(lapply(seq_len(nrow(scenarios)), sim_one)) |>
+  left_join(scenarios, by = "panel") |>
+  mutate(label = sprintf("(%s) %s mg q%sh; threshold %s ng/mL", panel, dose, tau, threshold))
+```
+
+```{r fig3, fig.width = 8, fig.height = 9, fig.cap = "Replicates Figure 3 of Han 2023: predicted human AN11251 plasma concentration at each predicted dose; the dashed line is the MIC or EC50."}
+ggplot(sim_fig3, aes(time, Cc)) +
+  geom_line(colour = "steelblue") +
+  geom_hline(aes(yintercept = threshold), linetype = "dashed", colour = "red") +
+  scale_y_log10() +
+  facet_wrap(~label, ncol = 2, scales = "free") +
+  labs(x = "Time (h)", y = "AN11251 plasma concentration (ng/mL)") +
+  theme_bw()
+```
+
+## Dose-prediction answer key
+
+The paper's dose criterion is that the trough at the end of each dosing
+interval equals the threshold. Taking the trough at the end of the last
+interval (steady state is reached within the four days, since
+`exp(-kel * 12)` is 0.14), the packaged model reproduces each predicted dose:
+
+```{r troughs}
+troughs <- sim_fig3 |>
+  group_by(panel, target, dose, tau, threshold) |>
+  filter(time == max(time)) |>
+  ungroup() |>
+  transmute(
+    panel, target, dose, tau, threshold,
+    trough = Cc,
+    pct_diff = 100 * (Cc - threshold) / threshold,
+    dose_for_threshold = dose * threshold / Cc
+  )
+
+troughs |>
+  dplyr::rename(
+    "Panel" = panel, "Target" = target, "Dose (mg)" = dose, "Interval (h)" = tau,
+    "MIC or EC50 (ng/mL)" = threshold, "Simulated trough (ng/mL)" = trough,
+    "% difference" = pct_diff, "Dose giving trough = threshold (mg)" = dose_for_threshold
+  ) |>
+  knitr::kable(digits = 3, caption = "Simulated end-of-course trough at each published dose versus its threshold.")
+
+bid <- troughs$tau == 12
+stopifnot(
+  all(abs(troughs$pct_diff[bid]) < 3),
+  abs(troughs$pct_diff[!bid]) < 10
+)
+```
+
+All seven twice-daily doses land within 3% of their thresholds; the residual
+is the rounding of the printed doses (1.7 mg instead of about 1.67 mg, for
+instance). The once-daily 14.7 mg dose gives a trough about 6% above the
+EC50. The 24-hour trough is far more sensitive to the elimination rate than
+the 12-hour trough, so a half-life a few percent shorter than the 4.196 h the
+printed CL and V imply would close the gap; the paper prints only the rounded
+4.2 h and the published dose is reproduced to within that sensitivity.
+
+The *M. tuberculosis* dose (2012 mg) is reproduced with the MIC of
+0.952 ug/mL of Table 2, Figure 3e and the Conclusions. Section 2.5 prints
+0.925 ug/mL, a transposition: 0.925 ug/mL would correspond to about
+1950 mg.
+
+# PKNCA validation
+
+A single oral dose of each predicted twice-daily dose is analysed with PKNCA.
+The only published NCA quantity for the human projection is the 4.2 h
+half-life (Section 2.5); Cmax and AUC are linear in dose and are reported for
+reference.
+
+```{r pknca}
+doses_nca <- c(84, 135, 265, 1060, 2012)
+ev_nca <- bind_rows(lapply(seq_along(doses_nca), function(i) {
+  as.data.frame(
+    et(amt = doses_nca[i], cmt = "depot") |>
+      et(c(0, 0.25, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 24, 36, 48), cmt = "central")
+  ) |>
+    mutate(id = i)
+}))
+sim_nca <- as.data.frame(rxSolve(mod, ev_nca, returnType = "data.frame", keep = "id")) |>
+  mutate(treatment = paste(doses_nca[id], "mg"))
+
+conc_obj <- PKNCAconc(
+  sim_nca |> dplyr::filter(!is.na(Cc)),
+  Cc ~ time | treatment + id
+)
+dose_df <- data.frame(id = seq_along(doses_nca), time = 0, amt = doses_nca) |>
+  mutate(treatment = paste(amt, "mg"))
+dose_obj <- PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- pk.nca(PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published <- data.frame(
+  treatment = paste(doses_nca, "mg"),
+  half.life = 4.2 # Section 2.5, human half-life (h)
+)
+
+nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  params = "half.life",
+  units = c(half.life = "h"),
+  tolerance_pct = 20
+) |>
+  knitr::kable(caption = "Simulated vs published half-life of the human projection. * differs by >20%.")
+
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+nca_wide |>
+  dplyr::rename(
+    "Dose" = treatment, "Cmax (ng/mL)" = cmax, "Tmax (h)" = tmax,
+    "AUC0-inf (ng*h/mL)" = aucinf.obs, "t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(digits = 2, caption = "Single-dose NCA of the human projection.")
+
+stopifnot(
+  all(abs(nca_wide$half.life - 4.2) < 0.1),
+  # AUC0-inf = F * Dose / CL, in ng*h/mL
+  all(abs(nca_wide$aucinf.obs / (0.19 * doses_nca[match(nca_wide$treatment, paste(doses_nca, "mg"))] / 11.9 * 1000) - 1) < 0.02)
+)
+```
+
+The single-dose Cmax (about 2 ng/mL per mg) agrees with the peaks visible in
+Figure 3 (about 190 ng/mL at 84 mg in panel a and about 2400 ng/mL at
+1060 mg in panel c, at steady state).
+
+# Assumptions and deviations
+
+* **Unit of `ka`.** Section 2.5 gives "ka was defined as 1.5" with no unit.
+  The model uses 1/h, the time unit of the Section 3.13 equations and of
+  Figure 3; the dose-prediction answer key above reproduces every printed
+  twice-daily dose to within 3% on that reading.
+* **`ka` and F are assumptions of the paper, not estimates.** The rat oral
+  bioavailability (19.2%) is carried to humans unchanged; no human absorption
+  data exist.
+* **Body weight.** The projection is for a 70 kg human only. The paper gives
+  no human weight relationship, so no weight covariate is included.
+* **Total, not free, concentration.** The paper compares total plasma
+  concentration with the MIC and EC50 even though human plasma protein
+  binding is 97.6% (Section 2.1); the model returns total concentration and
+  the vignette reproduces the paper's comparison as published.
+* **No variability.** No between-subject variability or residual error is
+  reported; `propSd` is fixed at zero.
+* **Figure 3 time axes.** In panels c-g of Figure 3 the concentration peaks
+  repeat about every 6-7 h on the printed time axis although the text and
+  the trough values describe 12-hourly dosing. The concentration values agree
+  with twice-daily dosing (peak-to-trough ratio about 5, as simulated), so
+  the axis is treated as a plotting artefact and the replication uses 12-h
+  intervals throughout.
+* **MIC of *M. tuberculosis*.** Section 2.5 prints 0.925 ug/mL; Table 2,
+  Figure 3e and the Conclusions give 0.952 ug/mL, which is the value that
+  reproduces the 2012 mg dose. The 0.952 ug/mL value is used.
+* **Errata.** No erratum or correction for this article was found on the
+  journal landing page or in PubMed (checked 2026-12-09).

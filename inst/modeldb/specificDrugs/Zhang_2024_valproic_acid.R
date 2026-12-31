@@ -16,24 +16,21 @@ Zhang_2024_valproic_acid <- function() {
       description = "Body weight",
       units = "kg",
       type = "continuous",
-      reference_category = "60 kg (the cohort median; Zhang 2024 Results 3.2)",
-      notes = "Power effect on both CL/F (exponent 0.787) and V/F (exponent 0.751), each normalised to the 60.0 kg cohort median. Cohort range 5.50-120.00 kg (Zhang 2024 Table 1). The V/F exponent is reported only in the Abstract equation and in Results 3.2 ('0.75 for Vd and BW'); it is absent from Table 3, which tabulates only the CL/F exponent.",
+      notes = "Power effect on both CL/F (exponent 0.787) and V/F (exponent 0.751), each normalised to the 60.0 kg cohort median. Cohort range 5.50-120.00 kg (Zhang 2024 Table 1). The V/F exponent is reported only in the Abstract equation and in Results 3.2 ('0.75 for Vd and BW'); it is absent from Table 3, which tabulates only the CL/F exponent. Reference: 60 kg (the cohort median; Zhang 2024 Results 3.2).",
       source_name = "BW"
     ),
     CREAT = list(
       description = "Serum creatinine",
       units = "umol/L",
       type = "continuous",
-      reference_category = "50.3 umol/L (the cohort median; Zhang 2024 Results 3.2)",
-      notes = "Power effect on CL/F with a NEGATIVE exponent (-0.253): valproic acid clearance falls as creatinine rises. Cohort range 13.00-447.60 umol/L, with 33.86% of patients outside the 44.0-132 umol/L normal range (Zhang 2024 Discussion). Reported in SI units (umol/L), not mg/dL.",
+      notes = "Power effect on CL/F with a NEGATIVE exponent (-0.253): valproic acid clearance falls as creatinine rises. Cohort range 13.00-447.60 umol/L, with 33.86% of patients outside the 44.0-132 umol/L normal range (Zhang 2024 Discussion). Reported in SI units (umol/L), not mg/dL. Reference: 50.3 umol/L (the cohort median; Zhang 2024 Results 3.2).",
       source_name = "Cr"
     ),
     ALB = list(
       description = "Serum albumin",
       units = "g/L",
       type = "continuous",
-      reference_category = "39 g/L (the cohort median; Zhang 2024 Results 3.2)",
-      notes = "Power effect on CL/F with a NEGATIVE exponent (-0.873): apparent clearance of TOTAL valproic acid falls as albumin rises. Valproic acid is 90-95% albumin-bound, so a lower albumin leaves a larger unbound fraction and raises total-drug apparent clearance (Zhang 2024 Discussion). Cohort range 23.5-51.80 g/L, with 21.90% below the 28-54 g/L reference range. Reported in SI units (g/L).",
+      notes = "Power effect on CL/F with a NEGATIVE exponent (-0.873): apparent clearance of TOTAL valproic acid falls as albumin rises. Valproic acid is 90-95% albumin-bound, so a lower albumin leaves a larger unbound fraction and raises total-drug apparent clearance (Zhang 2024 Discussion). Cohort range 23.5-51.80 g/L, with 21.90% below the 28-54 g/L reference range. Reported in SI units (g/L). Reference: 39 g/L (the cohort median; Zhang 2024 Results 3.2).",
       source_name = "ALB"
     ),
     SEXF = list(
@@ -129,7 +126,7 @@ Zhang_2024_valproic_acid <- function() {
     # sibling Zhang_2023_valproic_acid_base.R).
     # ----------------------------------------------------------------
     lka <- fixed(log(2.64)); label("Absorption rate constant, oral solution reference (1/h)")                     # Zhang 2024 Methods 2.4.1 and Table 3 (Ka solutions = 2.64 1/h, FIXED)
-    e_form_vpa_sr_ka <- fixed(log(0.46 / 2.64)); label("Log-ratio shift on Ka for sustained-release tablet vs oral solution (unitless)") # Zhang 2024 Methods 2.4.1 and Table 3 (Ka sustained tablets = 0.46 1/h, FIXED)
+    cov_form_vpa_sr_ka <- fixed(log(0.46 / 2.64)); label("Log-ratio shift on Ka for sustained-release tablet vs oral solution (unitless)") # Zhang 2024 Methods 2.4.1 and Table 3 (Ka sustained tablets = 0.46 1/h, FIXED)
 
     # ----------------------------------------------------------------
     # Structural parameters, final model. Both are apparent (oral)
@@ -150,12 +147,12 @@ Zhang_2024_valproic_acid <- function() {
     # -0.87, 1.50, 0.15); the Abstract equation carries the extra
     # digits and is used here.
     # ----------------------------------------------------------------
-    e_wt_cl    <-  0.787; label("Power exponent on (WT/60) for CL/F (unitless)")               # Zhang 2024 Abstract CL equation (0.787); Table 3 "BW on CL" 0.79 (5.99% RSE, 95% CI 0.69-0.88)
-    e_creat_cl <- -0.253; label("Power exponent on (CREAT/50.3) for CL/F (unitless)")          # Zhang 2024 Abstract CL equation (-0.253); Table 3 "Cr on CL" -0.25 (23.50% RSE, 95% CI -0.37 to -0.14)
-    e_alb_cl   <- -0.873; label("Power exponent on (ALB/39) for CL/F (unitless)")              # Zhang 2024 Abstract CL equation (-0.873); Table 3 "ALB on CL" -0.87 (14.53% RSE, 95% CI -1.12 to -0.62)
-    e_sexf_cl  <-  0.121; label("Log-scale shift on CL/F for female sex (unitless)")           # Zhang 2024 Abstract CL equation (gender = 0.121 when female); Table 3 "Gender on CL" 0.12 (30.25% RSE, 95% CI 0.049-0.19)
-    e_conmed_carbapenem_cl <- 1.50; label("Log-scale shift on CL/F for concomitant carbapenem (unitless)")   # Zhang 2024 Abstract CL equation (CBP = 1.50 when combined with carbapenems); Table 3 "Mem on CL" 1.50 (9.79% RSE, 95% CI 1.21-1.79)
-    e_conmed_eiaed_cl      <- 0.15; label("Log-scale shift on CL/F for concomitant enzyme-inducing antiepileptic (unitless)") # Zhang 2024 Abstract CL equation (IND2 = 0.15); Table 3 "Enzyme inducer 2 on CL" 0.15 (27.81% RSE, 95% CI 0.067-0.23)
+    cov_wt_cl    <-  0.787; label("Power exponent on (WT/60) for CL/F (unitless)")               # Zhang 2024 Abstract CL equation (0.787); Table 3 "BW on CL" 0.79 (5.99% RSE, 95% CI 0.69-0.88)
+    cov_creat_cl <- -0.253; label("Power exponent on (CREAT/50.3) for CL/F (unitless)")          # Zhang 2024 Abstract CL equation (-0.253); Table 3 "Cr on CL" -0.25 (23.50% RSE, 95% CI -0.37 to -0.14)
+    cov_alb_cl   <- -0.873; label("Power exponent on (ALB/39) for CL/F (unitless)")              # Zhang 2024 Abstract CL equation (-0.873); Table 3 "ALB on CL" -0.87 (14.53% RSE, 95% CI -1.12 to -0.62)
+    cov_sexf_cl  <-  0.121; label("Log-scale shift on CL/F for female sex (unitless)")           # Zhang 2024 Abstract CL equation (gender = 0.121 when female); Table 3 "Gender on CL" 0.12 (30.25% RSE, 95% CI 0.049-0.19)
+    cov_conmed_carbapenem_cl <- 1.50; label("Log-scale shift on CL/F for concomitant carbapenem (unitless)")   # Zhang 2024 Abstract CL equation (CBP = 1.50 when combined with carbapenems); Table 3 "Mem on CL" 1.50 (9.79% RSE, 95% CI 1.21-1.79)
+    cov_conmed_eiaed_cl      <- 0.15; label("Log-scale shift on CL/F for concomitant enzyme-inducing antiepileptic (unitless)") # Zhang 2024 Abstract CL equation (IND2 = 0.15); Table 3 "Enzyme inducer 2 on CL" 0.15 (27.81% RSE, 95% CI 0.067-0.23)
 
     # ----------------------------------------------------------------
     # Covariate effect on V/F. Zhang 2024 Abstract:
@@ -164,7 +161,7 @@ Zhang_2024_valproic_acid <- function() {
     # Table 3 does NOT tabulate this exponent (it lists only "BW on
     # CL"), so no RSE or confidence interval is available for it.
     # ----------------------------------------------------------------
-    e_wt_vc <- 0.751; label("Power exponent on (WT/60) for V/F (unitless)")                    # Zhang 2024 Abstract Vd equation (0.751); Results 3.2 "0.75 for Vd and BW"; not tabulated in Table 3
+    cov_wt_vc <- 0.751; label("Power exponent on (WT/60) for V/F (unitless)")                    # Zhang 2024 Abstract Vd equation (0.751); Results 3.2 "0.75 for Vd and BW"; not tabulated in Table 3
 
     # ----------------------------------------------------------------
     # IIV. Zhang 2024 Table 3 reports a single exponential
@@ -197,24 +194,24 @@ Zhang_2024_valproic_acid <- function() {
   model({
     # 1. Formulation-specific absorption rate constant. Oral solution
     #    is the reference (FORM_VPA_SR = 0); both values are FIXED.
-    ka <- exp(lka + e_form_vpa_sr_ka * FORM_VPA_SR)
+    ka <- exp(lka + cov_form_vpa_sr_ka * FORM_VPA_SR)
 
     # 2. Apparent clearance. Written on the log scale, which is
     #    algebraically identical to the paper's product form:
     #    the three power terms become exponent * log(ratio) and the
     #    three binary terms are already log-scale shifts.
     cl <- exp(lcl +
-                e_wt_cl * log(WT / 60) +
-                e_creat_cl * log(CREAT / 50.3) +
-                e_alb_cl * log(ALB / 39) +
-                e_sexf_cl * SEXF +
-                e_conmed_carbapenem_cl * CONMED_CARBAPENEM +
-                e_conmed_eiaed_cl * CONMED_EIAED +
+                cov_wt_cl * log(WT / 60) +
+                cov_creat_cl * log(CREAT / 50.3) +
+                cov_alb_cl * log(ALB / 39) +
+                cov_sexf_cl * SEXF +
+                cov_conmed_carbapenem_cl * CONMED_CARBAPENEM +
+                cov_conmed_eiaed_cl * CONMED_EIAED +
                 etalcl)
 
     # 3. Apparent volume of distribution. No interindividual
     #    variability (fixed at zero by the authors; see ini()).
-    vc <- exp(lvc + e_wt_vc * log(WT / 60))
+    vc <- exp(lvc + cov_wt_vc * log(WT / 60))
 
     # 4. Micro-constant
     kel <- cl / vc

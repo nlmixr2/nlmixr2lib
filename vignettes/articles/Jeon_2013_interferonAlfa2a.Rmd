@@ -183,11 +183,23 @@ mod_typical <- mod |> rxode2::zeroRe()
 sim_typical <- rxode2::rxSolve(
   mod_typical, events = typical_events, keep = c("dose_group")
 ) |> as.data.frame()
+# A subject whose ODE solve fails stops the render, but NaN in an algebraic
+# output (a non-integer power of a negative value) does not; check every
+# simulated column used below.
+stopifnot(
+  all(is.finite(sim_typical$Cc)),
+  all(is.finite(sim_typical$Cneop))
+)
 
 # Stochastic VPC with the published IIV across the four dose groups.
 sim_vpc <- rxode2::rxSolve(
   mod, events = cohorts, keep = c("dose_group")
 ) |> as.data.frame()
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(sim_vpc$Cc)),
+  all(is.finite(sim_vpc$Cneop))
+)
 ```
 
 # Replicate Figure 1 (mean IFN-alpha concentration-time curves)
@@ -245,9 +257,9 @@ sim_vpc_long <- sim_vpc |>
 vpc_summary <- sim_vpc_long |>
   dplyr::group_by(endpoint, dose_group, time) |>
   dplyr::summarise(
-    q05 = quantile(value, 0.05, na.rm = TRUE),
-    q50 = quantile(value, 0.50, na.rm = TRUE),
-    q95 = quantile(value, 0.95, na.rm = TRUE),
+    q05 = quantile(value, 0.05),
+    q50 = quantile(value, 0.50),
+    q95 = quantile(value, 0.95),
     .groups = "drop"
   )
 
@@ -269,7 +281,7 @@ which reports mean Cmax, median Tmax, and mean AUClast by dose group.
 
 ```{r pknca}
 conc_df <- sim_typical |>
-  dplyr::filter(!is.na(Cc), time <= 192) |>
+  dplyr::filter(time <= 192) |>
   dplyr::select(id, time, Cc, dose_group)
 
 dose_df <- typical_events |>

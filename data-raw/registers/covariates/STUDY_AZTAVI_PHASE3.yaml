@@ -1,0 +1,13 @@
+names:
+- STUDY_AZTAVI_PHASE3
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the observation belongs to the Phase 3 stratum of the Xie 2025 pooled
+  aztreonam-avibactam popPK analysis (studies REVISIT / NCT03329092 and ASSEMBLE /
+  NCT03580044); 0 = otherwise. Paired with `STUDY_AZTAVI_PHASE2` and `STUDY_AZTAVI_PHASE23`.
+reference_category: 0 with the other two phase indicators also 0 (Phase 1 stratum).
+example_models: Xie_2025_aztreonam_avibactam.R
+notes: Specific scope; see `STUDY_AZTAVI_PHASE2` for the full family rationale.
+gloss: canonical for Xie 2025 aztreonam-avibactam phase 3 residual-error stratum indicator
+section: Formulation / assay / study

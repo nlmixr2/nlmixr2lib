@@ -1,0 +1,14 @@
+names:
+- prob_rash
+role: Probability (0..1) that a patient's worst grade of rash is CTCAE grade 1 or
+  worse, in a static landmark exposure-safety model. The any-grade member of the `prob_rash`
+  / `prob_rash_grade2` / `prob_rash_grade3` ladder.
+example_models:
+- Garrett_2023_bosutinib_rash.R
+- Gupta_2022b_mobocertinib_rash.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; a bare
+  name means grade >= 1 (any grade), as for `prob_nausea` beside `prob_nausea_grade2`.
+  Any rash preferred term; not restricted to acneiform rash. Distinct from `rash_count`,
+  a count of first-rash events.
+gloss: canonical any-grade rash probability output
+section: Paper-specific PD-endpoint output states

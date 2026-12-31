@@ -1,0 +1,34 @@
+names:
+- VAS_SEDATION_BL
+type: continuous
+scope: general
+units: mm
+description: 'Subject''s pre-dose baseline self-rated sedation / drowsiness marked
+  on a visual analog scale, carried into a model as a time-fixed per-subject covariate.
+  A subjective patient-reported outcome, in contrast to the objective instruments
+  `DSST_BL` (cognitive) and `CRT_BL` (psychomotor). Higher values indicate greater
+  perceived sedation. Units: document the scale length and anchor wording per-model
+  in `covariateData[[VAS_SEDATION_BL]]$notes`; a 0-10 cm or 0-100 point scale maps
+  onto the same canonical with `units` documented per-model.'
+source_aliases:
+- alias: VASB1
+  note: '`VASB1` -- the `$INPUT` column name in the Kim 2026 deposited NONMEM control
+    streams, glossed there as "VAS baseline 1h".'
+  from: bullet
+example_models:
+- Kim_2026_zolpidem_vas.R
+- Kim_2026_zolpidem_dsst.R
+- Kim_2026_zolpidem_crt.R
+- Kim_2026_zolpidem.R
+notes: 'Reference: enters either as a ratio power term `(VAS_SEDATION_BL / <ref>)^cov_vas_sedation_bl_<param>`
+  or as a centered linear term. Reference value observed: 30.5 mm (Kim 2026 cohort
+  median in 30 healthy Korean volunteers). Member of the `_BL` per-subject-baseline
+  suffix family. The canonical name identifies the INSTRUMENT (sedation VAS), not
+  merely the scale type, precisely so it cannot collide with the other VAS-scaled
+  entries already in this register that measure different constructs -- `BLPHYVAS`
+  (physician''s global assessment of disease activity) and `PGA_PT` (patient''s global
+  assessment of arthritis). Any future VAS-based baseline must likewise name its construct
+  (`VAS_PAIN_BL`, `VAS_NAUSEA_BL`, ...) rather than registering a bare `VAS_BL`. Ratified
+  canonically on 2026-09-01 alongside the Kim 2026 zolpidem extraction.'
+gloss: canonical for per-subject baseline self-rated sedation on a visual analog scale
+section: Simulation / methodology covariates (`SIMCOV_<role>` family)

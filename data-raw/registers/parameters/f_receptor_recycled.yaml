@@ -1,0 +1,15 @@
+names:
+- f_receptor_recycled
+- k_nuclear_recycling
+- k_nuclear_translocation
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  f_receptor_recycled: fraction of nuclear receptor recycled to free cytosolic receptor.
+  k_nuclear_recycling: nuclear ligand-receptor complex recycling rate constant.
+  k_nuclear_translocation: ligand-receptor complex nuclear translocation rate constant.
+example_models:
+- Hazra_2008_methylprednisolone_ureacycle_qsp.R
+- Li_2021_corticosterone_rodent_qsp.R
+gloss: canonical parameters shared by the Hazra 2008 and Li 2021 models
+section: Parameters shared within one model lineage

@@ -1,0 +1,49 @@
+names:
+- MCPROT
+type: continuous
+scope: specific
+units: g/dL
+description: 'Serum monoclonal (M) protein concentration. Multiple-myeloma plasma-cell-burden
+  marker secreted by the tumor clone; elevated MCPROT reflects higher tumor burden
+  and (for IgG-secreting MM) competes with therapeutic IgG mAbs for FcRn-mediated
+  salvage and target-mediated elimination. Typically time-varying -- measured at multiple
+  visits over the treatment course and supplied at every PK observation time via linear
+  interpolation between measurements. Units: US-convention; equivalent to 10 g/L SI.
+  Document the unit used in each model via `covariateData[[MCPROT]]$units`.'
+source_aliases:
+- alias: TMCPROT
+  note: '`TMCPROT` (time-varying serum M-protein concentration) -- used in `Ide_2020_elotuzumab.R`.
+    NONMEM column with imputation sentinel `-99` for missing observations, replaced
+    by population median 2.1 g/dL via `IF(TMCPROT.EQ.-99) TMCPROT = 2.1`.'
+  from: bullet
+example_models:
+- Ide_2022_elotuzumab.R
+- Ide_2020_elotuzumab.R
+- Collins_2023_belantamab_mprotein.R
+- Srimani_2022_ixazomib_mprotein.R
+- Connarn_2023_idecabtageneVicleucel_cr.R
+- Thai_2023_isatuximab.R
+- Clements_2026_belantamab.R
+- Carreno_2026_belantamab_mprotein_bvd.R
+- Carreno_2026_belantamab_mprotein_bpd.R
+- Cheng_2022_pomalidomide_mm003_mprotein.R
+- Cheng_2022_pomalidomide_mm007_mprotein.R
+- Cheng_2022_lenalidomide_mm009_mprotein.R
+notes: 'Reference: used as a continuous, log-linear effect on the Vmax of target-mediated
+  elimination via `exp(theta * MCPROT)` (i.e., MCPROT enters un-log-transformed).
+  Reference values observed: 0 g/dL (Ide 2020 Vmax,REF reference) and 2.0 g/dL (Ide
+  2020 figure-1 reference patient). Specific scope because the column is mechanistically
+  meaningful only for plasma-cell-targeting therapies in multiple myeloma (e.g., elotuzumab
+  anti-SLAMF7, daratumumab anti-CD38, isatuximab anti-CD38, belantamab anti-BCMA,
+  and BCMA-bispecifics / CAR-T). MCPROT decreases with treatment response; the time-varying
+  form is the only correct way to capture the diminishing target-mediated-elimination
+  component as the tumor regresses. In NONMEM datasets MCPROT is supplied at each
+  event-row time, with linear interpolation between observations and last-observation-carried-forward
+  beyond the last sample (Ide 2020 Methods). Distinct from `MM_NIGG` (which is the
+  immunoglobulin subtype, an MM-disease stratifier that is time-fixed), `SBCMA` (soluble
+  BCMA, a different MM tumor-burden biomarker for BCMA-targeting drugs), and `B2M`
+  (beta-2-microglobulin, a renal-function-and-MM-disease-burden marker). The 1 g/dL
+  = 10 g/L conversion lets future SI-convention papers register the same canonical
+  with their own unit string.'
+gloss: canonical for serum monoclonal (M) protein concentration
+section: Oncology

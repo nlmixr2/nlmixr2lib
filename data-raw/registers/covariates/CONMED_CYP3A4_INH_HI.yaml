@@ -1,0 +1,28 @@
+names:
+- CONMED_CYP3A4_INH_HI
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject coadministered any CYP3A4 inhibitor classified as strong,
+  moderate, or weak (FDA/EMA classification) for at least 50% of the on-study treatment
+  period; 0 = otherwise. Companion canonical to `CONMED_CYP3A4_INH` that stratifies
+  by cumulative exposure intensity (rather than by inhibitor strength). Distinct from
+  `CONMED_CYP3A4_INH_LO` which captures the complementary "lower-exposure / unclassified"
+  category. The two indicators are mutually exclusive per subject (a subject is either
+  in CONMED_CYP3A4_INH_HI = 1, CONMED_CYP3A4_INH_LO = 1, or both = 0); when both are
+  0 the subject was either never on a CYP3A4 inhibitor or was on one only briefly.
+reference_category: 0 (no high-cumulative-exposure CYP3A4 inhibitor coadministration;
+  subject may still have `CONMED_CYP3A4_INH_LO = 1`).
+example_models: vandenBerg_2021_finerenone.R
+notes: Companion canonical to the broader `CONMED_CYP3A4_INH` (any inhibitor coadministration,
+  no exposure-intensity stratification). The pooled strong/moderate/weak grouping
+  at the >=50% exposure threshold matches the FIDELIO-DKD analysis's covariate-engineering
+  choice (the study did not separate strong from moderate from weak inhibitors but
+  did separate high-cumulative-exposure from lower-exposure). The accompanying inhibitor-strength-stratified
+  canonicals `CONMED_CYP3A4_INH_STRONG` / `CONMED_CYP3A4_INH_MOD` / `CONMED_CYP3A4_INH_WEAK`
+  mentioned in the `CONMED_CYP3A4_INH` Notes follow a different stratification axis
+  (by strength, ignoring cumulative duration) and would coexist with the HI / LO duration-based
+  pair without conflict.
+gloss: canonical for concomitant CYP3A4 inhibitor (strong/moderate/weak) coadministration
+  with high (>=50%) cumulative exposure during the on-treatment period
+section: Concomitant / prior medication

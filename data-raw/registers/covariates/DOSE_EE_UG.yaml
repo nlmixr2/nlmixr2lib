@@ -1,0 +1,31 @@
+names:
+- DOSE_EE_UG
+type: continuous
+scope: specific
+units: ug
+description: 'Daily dose of ethinyl estradiol (EE), the estrogen component of a combined
+  oral contraceptive (COC), in ug. Constant within a treatment arm / subject for the
+  duration of a conventional 21/7 monophasic regimen. Supplied as a covariate column
+  rather than as a dosing event for models that describe a COC bleeding or efficacy
+  endpoint without instantiating an EE PK compartment. Units: per day.'
+example_models: Chen_2024_combinedOralContraceptives_btb_mbma.R
+notes: 'Reference: enters as a power effect on a structural parameter, normalized
+  to a reference dose. Reference values observed: 30 ug in `Chen_2024_combinedOralContraceptives_btb_mbma.R`
+  (Chen 2024 Eq. 6, `B_i = theta_B,pop * (DOSE_EE_UG / 30)^cov_dose_ee_ug_b`, with `cov_dose_ee_ug_b
+  = -2.45`; the NEGATIVE exponent means lower EE doses raise the slow-phase breakthrough-bleeding
+  intercept, giving 2.70x at 20 ug and 5.46x at 15 ug relative to 30 ug). Follows
+  the `DOSE_<DRUG>_<UNITS>` auto-approve family (siblings: [[DOSE_EMPA_MGD]], [[DOSE_LOR_MGD]],
+  [[DOSE_TPM_MGD]], [[DOSE_SEMAGLUTIDE_MG]]). Ethinyl estradiol is dosed in flat ug/day
+  in every marketed COC, so the ug unit rather than mg is the label-native scale and
+  the one every source table prints. Dose-as-covariate rather than an rxode2 `amt`
+  / `EVID = 1` event because the founding model is purely algebraic with no PK compartment,
+  following the [[DOSE_AGT_UG]] / [[DOSE_ISOPROTERENOL_UG]] precedent. Pairs with
+  [[DOSE_PROGESTIN_UMOL]], which carries the progestin component of the same regimen;
+  a COC arm is fully described by the two columns together. Distinct from [[CONMED_BIRTHCONTROL]],
+  which is a binary "is this subject on hormonal contraception" flag used when contraception
+  is a co-medication rather than the modelled drug. A future model needing the EE
+  dose of a non-oral route (patch, vaginal ring) should register a route-qualified
+  sibling rather than overload this name, since the delivered daily EE differs from
+  the nominal tablet strength.'
+gloss: canonical for daily ethinyl estradiol dose in a combined oral contraceptive
+section: Drug exposure metrics

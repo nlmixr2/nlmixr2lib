@@ -85,11 +85,11 @@ collects them in one place for review.
 |----------------------|-------|-----------------|
 | `lcl` (fully mature CL at 2.8 kg, SCr 0.3 mg/dL) | `log(0.46)` L/h | Table 2, `Cl_pop` = 0.460 (S.E. 0.0423, R.S.E. 9.21%, CI 0.384-0.550); Results 3.2 CL equation |
 | `lvc` (Vd at 2.8 kg) | `log(2.12)` L | Table 2, `V_pop` = 2.12 (S.E. 0.286, R.S.E. 13.5%, CI 1.63-2.75); Results 3.2 Vd equation |
-| `e_wt_cl` | `fixed(0.75)` | Results 3.2, "the power exponent fixed at 1 for Vd and 0.75 for CL" -- absent from Table 2 because it was not estimated |
-| `e_wt_vc` | `fixed(1)` | Results 3.2, same sentence |
-| `pma_tm50` | 42.6 weeks | Table 2, `PMA_T50` = 42.6 (S.E. 3.57, R.S.E. 8.38%, CI 36.2-50.2) |
+| `cov_wt_cl` | `fixed(0.75)` | Results 3.2, "the power exponent fixed at 1 for Vd and 0.75 for CL" -- absent from Table 2 because it was not estimated |
+| `cov_wt_vc` | `fixed(1)` | Results 3.2, same sentence |
+| `tmat50` | 42.6 weeks | Table 2, `PMA_T50` = 42.6 (S.E. 3.57, R.S.E. 8.38%, CI 36.2-50.2) |
 | `pma_hill` | 2.24 | Table 2, `PMA_Hill` = 2.24 (S.E. 0.0354, R.S.E. 1.58%, CI 2.17-2.31) |
-| `e_creat_cl` | 0.543 | Table 2, `SCr_pop` = 0.543 (S.E. 0.0746, R.S.E. 13.7%, CI 0.417-0.708); Results 3.2 CL equation |
+| `cov_creat_cl` | 0.543 | Table 2, `SCr_pop` = 0.543 (S.E. 0.0746, R.S.E. 13.7%, CI 0.417-0.708); Results 3.2 CL equation |
 | `etalcl` | 0.195^2 = 0.038025 | Table 2, `omega_Cl` = 0.195 (C.V. 19.6%, R.S.E. 21.8%, CI 0.129-0.294) |
 | `etalvc` | 0.284^2 = 0.080656 | Table 2, `omega_V` = 0.284 (C.V. 29.0%, R.S.E. 35.4%, CI 0.150-0.540) |
 | `etaiov_cl_1..7` | 0.161^2 = 0.025921 | Table 2, `gamma_Cl` = 0.161 (C.V. 16.2%, R.S.E. 22.5%, CI 0.105-0.246); seven slots per Results 3.1 "range: 2-7" |

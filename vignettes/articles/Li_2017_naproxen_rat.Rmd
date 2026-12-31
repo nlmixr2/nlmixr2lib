@@ -78,7 +78,7 @@ collects them in one place for review.
 | `ALB` covariate values | 347 / 550 / 282 / 422 umol/L | Table 1, `Pt` row; Fig. 2 |
 | `f_alb_isf_cia` / `f_alb_isf_healthy` (fixed) | 0.9 / 0.5 | Discussion, "different E/P values were assigned" paragraph |
 | Naproxen molecular weight 230.26 g/mol | literal in `model()` | corroborated by the LC-MS/MS transition m/z 229.2 for [M-H]-, Methods |
-| Albumin molecular weight 66500 g/mol | literal in `model()` | `inst/references/covariate-columns.md`, `ALB` entry |
+| Albumin molecular weight 66500 g/mol | literal in `model()` | `data-raw/registers/covariates/`, `ALB` entry |
 
 # Virtual cohort
 

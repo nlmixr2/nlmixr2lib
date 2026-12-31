@@ -1,0 +1,369 @@
+---
+title: "Site-of-action antibody QSP framework (Kapitanov 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Site-of-action antibody QSP framework (Kapitanov 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Framework and sources
+
+* Article: [Front Bioinform 1:731340](https://doi.org/10.3389/fbinf.2021.731340)
+* Supplement (MATLAB SimBiology): Frontiers DataSheet1.ZIP (`IL33_SoA_example.sbproj`)
+
+Kapitanov et al. present a *site-of-action* (SoA) modelling framework for
+therapeutic antagonistic antibodies against soluble targets. A two-compartment
+antibody PK model is extended with a disease-tissue "site of action" compartment
+and explicit, reversible drug-target binding; target turnover and the
+plasma/SoA distribution of target and complex are fixed by the drug-free steady
+state. The framework is applied to four worked examples addressing the "right
+target, right compound, right dose" questions of early biologics discovery.
+
+This article packages **three** of the four examples as deterministic QSP
+models. Each is loaded into its own variable:
+
+```{r models}
+m_osteo <- rxode2::rxode(readModelDb("Kapitanov_2021_antiOsteopontin_qsp"))
+m_il33 <- rxode2::rxode(readModelDb("Kapitanov_2021_antiIL33_qsp"))
+m_ccl20 <- rxode2::rxode(readModelDb("Kapitanov_2021_gsk3050002_qsp"))
+data.frame(
+  model = c("antiOsteopontin", "antiIL33", "gsk3050002"),
+  states = c(length(m_osteo$state), length(m_il33$state), length(m_ccl20$state))
+)
+```
+
+The fourth example (IMA-026 / anti-IL-13, "right dose") is **not** packaged: its
+antibody PK is fixed from a separate publication (Tiwari et al. 2016b, MAbs
+8(5):983-990, doi:10.1080/19420862.2016.1172151) that is not available here. It
+is left for a standalone extraction gated on that upstream paper.
+
+The three models share a common structure and differ in whether a site of
+action is modelled, whether binding is monovalent or bivalent, and whether an
+endogenous decoy competes with the antibody:
+
+| Model | Target / disease | Site of action | Binding | Decoy | Figures |
+|-------|------------------|----------------|---------|-------|---------|
+| `antiOsteopontin` | osteopontin / RA | none (plasma only) | bivalent | none | 2-3 |
+| `antiIL33` | IL-33 / asthma | lung | monovalent | sST2 | 5 |
+| `gsk3050002` | CCL20 / atopic dermatitis | skin | bivalent | none | 6-7 |
+
+All three are deterministic: the framework fits no data, reports no IIV and no
+residual error, and is run to project **target coverage** (the percentage
+reduction of free target). Concentrations are molar (nM) and time is in days.
+Doses in mg are converted to the models' molar amount with a standard IgG
+molecular weight of 150 kDa (the paper does not state the antibodies' MW).
+
+```{r mw}
+mw_mab <- 150000 # g/mol, standard IgG; not stated in the paper
+# mg -> nmol: (mg / 1000 -> g) / (g/mol) -> mol, * 1e9 -> nmol, net * 1e6.
+mg_to_nmol <- function(mg) mg / mw_mab * 1e6
+```
+
+# Source trace
+
+## Shared equations
+
+The base drug distribution follows Eqs 1-10: `ksp = ktp = Q/V2`,
+`kps = ratio * (Q/V2) * (VS/VP)`, `kpt = Q/VP - kps`, with complex distribution
+mirroring free drug and `kelC = kel = Cl/VP`. `ratio` is the steady-state
+SoA:plasma free-drug concentration ratio. Monovalent binding is Eqs 1-7;
+stepwise bivalent binding (single then double complex, with the factors of two
+of a 2:1 scheme) is Eqs 11-18. Target synthesis and the SoA-to-plasma target
+rate are fixed by the drug-free steady state (Eqs 19-23).
+
+## Antibody PK
+
+| | VP (L) | V2 (L) | Cl (L/day) | Q (L/day) | ka (1/day) | F |
+|---|---|---|---|---|---|---|
+| Osteopontin, IL-33 (Table 3) | 3.2 | 2.2 | **0.252** | **0.454** | 0.26 | 0.60 |
+| GSK3050002 (Table 4) | 3.63 | 3.19 | 0.475 | 0.374 | 0.26* | 0.60* |
+
+Table 3's Cl and Q are used **swapped** relative to the printed values (see
+Errata). *GSK3050002 ka and F are inherited from Table 3 (not re-listed in
+Table 4).
+
+## Target biology
+
+| Target | Baseline (plasma / SoA) | Turnover | KD scenarios | SoA | ratio |
+|--------|-------------------------|----------|--------------|-----|-------|
+| osteopontin | 10 nM / - | ~10 min | 1 nM, 100 pM, 10 pM | none | - |
+| IL-33 | 1.5 pM / 11 pM | ~4 h (plasma) | 10 pM, 100 pM | lung 0.3 L | 0.30 |
+| CCL20 | 30 pM / 300 pM | ~15 min | 350, 35, 3.5 pM | skin 1.125 L | 0.20 |
+
+IL-33 additionally carries an endogenous soluble ST2 (sST2) decoy in plasma
+(27 pM, KD 26 pM, Table 5) that competes with the antibody for IL-33.
+
+# Validation 1 -- drug-free steady-state hold
+
+Every synthesis and distribution rate is fixed by the drug-free equilibrium, so
+with no drug each target and decoy state must hold at its baseline indefinitely.
+A sign error or a missing term in any endogenous equation shows up here as
+drift. Maximum absolute coverage drift over 24 weeks, per model:
+
+```{r ss-hold}
+drift <- function(mod, cols) {
+  s <- rxSolve(mod, rxode2::et(seq(0, 168, by = 1)), returnType = "data.frame")
+  vapply(cols, function(cc) max(abs(s[[cc]])), 1.0)
+}
+osteo_drift <- drift(m_osteo, "cov_plasma")
+il33_drift <- drift(m_il33, c("cov_soa", "cov_plasma"))
+ccl20_drift <- drift(m_ccl20, c("cov_soa", "cov_plasma"))
+print(c(osteopontin = osteo_drift, il33 = il33_drift, ccl20 = ccl20_drift))
+
+stopifnot(
+  osteo_drift < 1e-4,
+  all(il33_drift < 1e-4),
+  all(ccl20_drift < 1e-4)
+)
+```
+
+# Validation 2 -- anti-IL-33 (Figure 5)
+
+Figure 5 projects IL-33 coverage in the lung for 100 mg SC every 4 weeks at
+KD = 10 pM (projected to reach > 90% neutralization) and KD = 100 pM (below
+90%). With the deposited SimBiology PK (the Table 3 Cl/Q swap), the packaged
+model reproduces the authors' figure to within ~0.5%.
+
+```{r fig5}
+sim_il33 <- function(kd) {
+  ev <- rxode2::et(amt = mg_to_nmol(100), cmt = "depot", ii = 28, addl = 5)
+  ev <- rxode2::et(ev, seq(0, 168, by = 0.5))
+  s <- rxSolve(m_il33, ev, params = c(kd = kd), returnType = "data.frame")
+  s$KD <- paste0(kd * 1000, " pM")
+  s
+}
+il33 <- dplyr::bind_rows(sim_il33(0.010), sim_il33(0.100))
+
+ggplot(il33, aes(time / 7, cov_soa, colour = KD)) +
+  geom_line() +
+  geom_hline(yintercept = 90, linetype = "dashed", colour = "grey50") +
+  coord_cartesian(ylim = c(0, 100)) +
+  labs(x = "Time (weeks)", y = "IL-33 coverage in lung (%)", colour = "mAb affinity",
+       title = "Replicates Figure 5 (100 mg SC Q4W)") +
+  theme_bw()
+```
+
+```{r fig5-checks}
+ss <- il33[il33$time >= 112 & il33$time <= 140, ] # a steady-state interval
+peak <- tapply(ss$cov_soa, ss$KD, max)
+trough <- tapply(ss$cov_soa, ss$KD, min)
+# Deposited-code targets: 10 pM 93-97%, 100 pM SS peak 80.9 / trough 68.8.
+stopifnot(
+  peak[["10 pM"]] > 95, trough[["10 pM"]] > 92, # 10 pM solidly above 90%
+  peak[["100 pM"]] < 85, trough[["100 pM"]] < 75, # 100 pM below 90%
+  abs(peak[["100 pM"]] - 80.9) < 3, abs(trough[["100 pM"]] - 68.8) < 3
+)
+```
+
+A single dose also checks perturbation recovery: IL-33 is suppressed, then
+returns to baseline once the antibody clears.
+
+```{r il33-washout}
+ev1 <- rxode2::et(amt = mg_to_nmol(100), cmt = "depot")
+ev1 <- rxode2::et(ev1, seq(0, 360, by = 1))
+wash <- rxSolve(m_il33, ev1, params = c(kd = 0.010), returnType = "data.frame")
+stopifnot(
+  min(wash$il33_soa) < 0.5 * 0.011, # genuinely suppressed
+  abs(tail(wash$il33_soa, 1) - 0.011) < 1e-4 # recovers to baseline
+)
+```
+
+# Validation 3 -- anti-osteopontin (Figures 2-3)
+
+Osteopontin is abundant (~10 nM) and fast-turnover, so even non-viable doses
+give low trough coverage (Figure 2, 300 mg SC Q1W) while IV bolus doses give
+high but unsustained peaks (Figure 3, 1000 mg IV Q1W). The IV bolus is given as
+a plasma concentration (amount / VP) because the drug states are concentrations.
+
+```{r osteo-sc}
+sim_osteo_sc <- function(kd) {
+  ev <- rxode2::et(amt = mg_to_nmol(300), cmt = "depot", ii = 7, addl = 11)
+  ev <- rxode2::et(ev, seq(0, 84, by = 0.25))
+  s <- rxSolve(m_osteo, ev, params = c(kd = kd), returnType = "data.frame")
+  s$KD <- if (kd == 1) "1 nM" else "100 pM"
+  s
+}
+osteo_sc <- dplyr::bind_rows(sim_osteo_sc(1.0), sim_osteo_sc(0.1))
+
+ggplot(osteo_sc, aes(time / 7, cov_plasma, colour = KD)) +
+  geom_line() +
+  coord_cartesian(ylim = c(0, 100)) +
+  labs(x = "Time (weeks)", y = "Osteopontin coverage in plasma (%)", colour = "mAb affinity",
+       title = "Replicates Figure 2 (300 mg SC Q1W)") +
+  theme_bw()
+```
+
+```{r osteo-iv}
+vp_osteo <- 3.2
+sim_osteo_iv <- function(kd) {
+  ev <- rxode2::et(amt = mg_to_nmol(1000) / vp_osteo, cmt = "central", ii = 7, addl = 11)
+  ev <- rxode2::et(ev, seq(0, 84, by = 0.25))
+  rxSolve(m_osteo, ev, params = c(kd = kd), returnType = "data.frame")
+}
+# Deposited-code targets: SC 300 peak 18.4 (1 nM) / 21.7 (100 pM), trough ~3.5-3.8;
+# IV 1000 peak 89.5 / 98.7 / 99.8 (1 nM / 100 pM / 10 pM).
+sc_late <- function(kd, fun) {
+  s <- sim_osteo_sc(kd)
+  fun(s$cov_plasma[s$time >= 70])
+}
+iv_peak <- function(kd) {
+  s <- sim_osteo_iv(kd)
+  max(s$cov_plasma[s$time >= 70])
+}
+stopifnot(
+  abs(sc_late(1.0, max) - 18.4) < 2, abs(sc_late(0.1, max) - 21.7) < 2,
+  sc_late(1.0, min) < 5, sc_late(0.1, min) < 5,
+  iv_peak(1.0) > 85, iv_peak(0.1) > 97, iv_peak(0.01) > 99
+)
+```
+
+# Validation 4 -- GSK3050002 / anti-CCL20 (Figures 6-7)
+
+The clinical GSK3050002 affinity (KD 350 pM) gives low skin CCL20 coverage. The
+example asks what affinity is needed: Figure 7 (300 mg SC Q2W) and Figure 6
+(20 mg/kg IV bolus) each sweep three affinities.
+
+```{r ccl20-sc}
+sim_ccl20_sc <- function(kd, lab) {
+  ev <- rxode2::et(amt = mg_to_nmol(300), cmt = "depot", ii = 14, addl = 11)
+  ev <- rxode2::et(ev, seq(0, 168, by = 0.25))
+  s <- rxSolve(m_ccl20, ev, params = c(kd = kd), returnType = "data.frame")
+  s$KD <- lab
+  s
+}
+ccl20_sc <- dplyr::bind_rows(
+  sim_ccl20_sc(0.35, "350 pM"), sim_ccl20_sc(0.035, "35 pM"), sim_ccl20_sc(0.0035, "3.5 pM")
+)
+ccl20_sc$KD <- factor(ccl20_sc$KD, levels = c("350 pM", "35 pM", "3.5 pM"))
+
+ggplot(ccl20_sc, aes(time / 7, cov_soa, colour = KD)) +
+  geom_line() +
+  geom_hline(yintercept = 90, linetype = "dashed", colour = "grey50") +
+  coord_cartesian(ylim = c(0, 100)) +
+  labs(x = "Time (weeks)", y = "CCL20 coverage in skin (%)", colour = "mAb affinity",
+       title = "Replicates Figure 7 (300 mg SC Q2W)") +
+  theme_bw()
+```
+
+```{r ccl20-iv}
+# Figure 6: 20 mg/kg IV bolus (70 kg subject), skin coverage declines over weeks.
+vp_ccl20 <- 3.63
+sim_ccl20_iv <- function(kd, lab) {
+  ev <- rxode2::et(amt = mg_to_nmol(20 * 70) / vp_ccl20, cmt = "central")
+  ev <- rxode2::et(ev, seq(0, 560, by = 1))
+  s <- rxSolve(m_ccl20, ev, params = c(kd = kd), returnType = "data.frame")
+  s$KD <- lab
+  s
+}
+ccl20_iv <- dplyr::bind_rows(
+  sim_ccl20_iv(0.35, "350 pM"), sim_ccl20_iv(0.035, "35 pM"), sim_ccl20_iv(0.0035, "3.5 pM")
+)
+ccl20_iv$KD <- factor(ccl20_iv$KD, levels = c("350 pM", "35 pM", "3.5 pM"))
+
+ggplot(ccl20_iv, aes(time / 7, cov_soa, colour = KD)) +
+  geom_line() +
+  coord_cartesian(ylim = c(0, 100)) +
+  labs(x = "Time (weeks)", y = "CCL20 coverage in skin (%)", colour = "mAb affinity",
+       title = "Replicates Figure 6 (20 mg/kg IV bolus)") +
+  theme_bw()
+```
+
+```{r ccl20-checks}
+ccl20_ss <- function(kd, fun) {
+  s <- sim_ccl20_sc(kd, "x")
+  fun(s$cov_soa[s$time >= 140])
+}
+# Deposited-code targets (Figure 7 SS trough-peak): 350 pM 34.2-44.6,
+# 35 pM 72.9-81.4, 3.5 pM 92.1-95.8. The IV bolus (Figure 6) starts high and
+# the base 350 pM affinity falls fastest.
+stopifnot(
+  abs(ccl20_ss(0.35, min) - 34.2) < 3, abs(ccl20_ss(0.35, max) - 44.6) < 3,
+  abs(ccl20_ss(0.035, min) - 72.9) < 3, abs(ccl20_ss(0.035, max) - 81.4) < 3,
+  abs(ccl20_ss(0.0035, min) - 92.1) < 3, abs(ccl20_ss(0.0035, max) - 95.8) < 3,
+  # IV bolus: 3.5 pM holds skin coverage far longer than 350 pM.
+  max(ccl20_iv$cov_soa[ccl20_iv$KD == "3.5 pM"]) >
+    max(ccl20_iv$cov_soa[ccl20_iv$KD == "350 pM"])
+)
+```
+
+# Validation 5 -- mass balance (anti-IL-33 endogenous species)
+
+The IL-33 model carries the richest endogenous structure (IL-33 in two
+compartments plus the sST2 decoy and its complex). At the drug-free steady state
+every production and loss flux must cancel.
+
+```{r mass-balance}
+p <- setNames(m_il33$iniDf$est, m_il33$iniDf$name)
+VP <- exp(p[["lvc"]])
+VS <- p[["vs"]]
+koff_st2 <- p[["kon_st2"]] * p[["kd_st2"]]
+IL33p0 <- p[["il33p0"]]
+IL33s0 <- p[["il33s0"]]
+sST2p0 <- p[["sst2p0"]]
+kpst <- p[["kpst"]]
+sST2_IL33p0 <- p[["kon_st2"]] * sST2p0 * IL33p0 / (koff_st2 + p[["kdeg_sst2_il33p"]])
+ksyn_sst2p <- p[["kdeg_sst2p"]] * sST2p0 + p[["kdeg_sst2_il33p"]] * sST2_IL33p0
+ksyn_il33s <- (p[["kdeg_il33p"]] * IL33p0 + p[["kdeg_sst2_il33p"]] * sST2_IL33p0) * (VP / VS)
+kspt <- (kpst * (VP / VS) * IL33p0 + ksyn_il33s) / IL33s0
+
+bal <- c(
+  il33_plasma = kspt * (VS / VP) * IL33s0 - kpst * IL33p0 - p[["kdeg_il33p"]] * IL33p0 -
+    p[["kon_st2"]] * IL33p0 * sST2p0 + koff_st2 * sST2_IL33p0,
+  il33_soa = kpst * (VP / VS) * IL33p0 - kspt * IL33s0 + ksyn_il33s,
+  sst2_plasma = ksyn_sst2p - p[["kdeg_sst2p"]] * sST2p0 -
+    p[["kon_st2"]] * sST2p0 * IL33p0 + koff_st2 * sST2_IL33p0,
+  sst2_il33_plasma = p[["kon_st2"]] * sST2p0 * IL33p0 - koff_st2 * sST2_IL33p0 -
+    p[["kdeg_sst2_il33p"]] * sST2_IL33p0
+)
+print(bal)
+stopifnot(all(abs(bal) < 1e-9))
+```
+
+The derived SoA-to-plasma IL-33 rate is `r round(kspt, 1)` /day, far larger than
+the plasma-to-SoA rate (`r kpst` /day) -- the non-physiological asymmetry the
+authors flag in the Discussion, reproduced here.
+
+# Assumptions and deviations
+
+* **Table 3 Cl/Q swap (osteopontin, IL-33).** Table 3 prints Cl = 0.454 L/day
+  and Q = 0.252 L/day, but the authors' deposited SimBiology file
+  (`IL33_SoA_example.sbproj`) uses Cl = 0.252 and Q = 0.454, matching the cited
+  Betts et al. 2018 anchor (where distributive clearance exceeds systemic
+  clearance for this mAb). The deposited values are used; they reproduce Figure
+  5 to within ~0.5% at both affinities, whereas the printed values do not. Both
+  numbers are printed in Table 3 and only their row assignment differs. The
+  GSK3050002 PK (Table 4) is a different source and is used as printed.
+* **Deterministic, no IIV or residual error.** The source is a simulation
+  framework and fits nothing; the packaged models are typical-value only.
+* **Antibody molecular weight = 150 kDa.** Not stated; a standard IgG value,
+  used only to convert mg doses to molar amounts.
+* **IV dosing.** Because the drug states are concentrations, an IV bolus is
+  given as `amount / VP` into `central` (osteopontin Figure 3, GSK3050002
+  Figure 6). SC doses enter the `depot` amount state.
+* **anti-IL-33 specifics.** Interstitial lung SoA volume 0.3 L (from the paper's
+  IL-13 lung example, Shah and Betts 2012) and SoA:plasma drug ratio 0.30 (the
+  paper's stated default for non-brain, non-muscle tissue); Table 5 does not
+  tabulate either for this example. IL-33 is degraded in plasma only (Figure 4).
+* **anti-osteopontin specifics.** A plasma-only reduction (no site of action),
+  as the paper states the full SoA model was not needed. Bivalent binding
+  (Eqs 11-18). Osteopontin synthesis holds the 10 nM baseline.
+* **GSK3050002 specifics.** SC absorption (ka, F) inherited from Table 3 and the
+  target plasma-to-SoA rate (0.13 /day) from Table 5, as the paper does; these
+  are not re-listed in Table 4. Skin CCL20 assumed 10-fold plasma. Bivalent
+  binding. The Figure 6 x-axis label "Time (weeks)" is a typo for days (text:
+  coverage lost in "~ a week"); the model is run long enough to show the full
+  decline.
+* **IMA-026 / anti-IL-13 omitted.** The fourth example's antibody PK is fixed
+  from Tiwari et al. 2016b (not available here); it is left for a standalone
+  extraction gated on that paper.
+* **Target concentrations converted pM -> nM** (the text and Table 5 report pM;
+  the models work in nM).

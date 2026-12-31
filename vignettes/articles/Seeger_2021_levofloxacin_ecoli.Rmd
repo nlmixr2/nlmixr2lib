@@ -1,0 +1,555 @@
+---
+title: "Levofloxacin against fluoroquinolone-resistant Escherichia coli (Seeger 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Levofloxacin against fluoroquinolone-resistant Escherichia coli (Seeger 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+library(PKNCA)
+```
+
+# Models and source
+
+Seeger J, Guenther S, Schaufler K, Heiden SE, Michelet R, Kloft C. Novel
+Pharmacokinetic/Pharmacodynamic Parameters Quantify the Exposure-Effect
+Relationship of Levofloxacin against Fluoroquinolone-Resistant *Escherichia
+coli*. Antibiotics (Basel). 2021;10(6):615.
+[doi:10.3390/antibiotics10060615](https://doi.org/10.3390/antibiotics10060615).
+
+Seeger 2021 exposed three fluoroquinolone-resistant clinical *E. coli*
+isolates (sequence types ST58, ST88 and ST167) to levofloxacin in a static in
+vitro infection model (constant concentrations) and in a dynamic one (the
+plasma profile of a 750 mg, 90-min intravenous infusion in humans). Instead of
+relating a single exposure index to a single effect, the paper relates two
+running quantities:
+
+* exposure: the cumulative levofloxacin AUC from time zero, cumAUC(t);
+* effect: the cumulative area between the growth-control and the
+  bacterial-killing-and-regrowth log10 CFU curves, cumABBC(t), divided by the
+  cumulative area under the growth-control curve, cumAUGC(t). It runs from 0
+  (growth as in the control) to 1 (eradication).
+
+The final model (Results 2.4) is a sigmoidal Emax model with an inhibition
+term that reverses the effect at high cumulative exposure (regrowth):
+
+```
+Effect(t) = cumAUC(t)^n / (cumAUC50^n + cumAUC(t)^n) * 1 / (1 + cumAUC(t) / cumAUCreg)
+```
+
+The paper reports two sets of fits, and both are packaged, one file per fit:
+
+* **Table 2** (one file per isolate, `Seeger_2021_levofloxacin_ecoli_<st>`):
+  cumAUC50 and the Hill factor are shared by the static and dynamic
+  experiments, while cumAUCreg is estimated separately for each exposure
+  pattern. The covariate `EXPOSURE_DYNAMIC` (1 = dynamic, 0 = static) selects
+  it.
+* **Supplementary Table S1** (three files per isolate,
+  `Seeger_2021_levofloxacin_ecoli_<st>_<static1mic|static2mic|dynamic>`):
+  every parameter refitted separately to the static experiments at 1-fold
+  MIC, to those at 2-fold MIC, and to the dynamic experiments. These fits
+  underlie Figures 2 and 3, Table 3 and Supplementary Table S2.
+
+```{r fits}
+isolates <- tibble::tibble(
+  isolate = c("st58", "st88", "st167"),
+  label = c("ST58", "ST88", "ST167"),
+  mic = c(8, 2, 8) # Table 1, mg/L
+)
+strata <- tibble::tibble(
+  stratum = c("static1mic", "static2mic", "dynamic"),
+  stratum_label = c("static, 1-fold MIC", "static, 2-fold MIC", "dynamic"),
+  fold = c(1, 2, NA)
+)
+fits_s1 <- tidyr::expand_grid(isolates, strata) |>
+  mutate(stem = paste0("Seeger_2021_levofloxacin_ecoli_", isolate, "_", stratum))
+fits_t2 <- isolates |>
+  mutate(stem = paste0("Seeger_2021_levofloxacin_ecoli_", isolate))
+
+stems <- c(fits_t2$stem, fits_s1$stem)
+uis <- lapply(setNames(stems, stems), function(s) rxode2::rxode2(readModelDb(s)))
+# Typical-value (deterministic) predictions: residual error set to zero.
+models <- lapply(uis, rxode2::zeroRe, which = "sigma")
+length(models)
+```
+
+## How exposure enters
+
+None of the files simulates a levofloxacin pharmacokinetic model. The medium
+concentration is a covariate, `CONC_LEVOFLOXACIN_MGL`, and the model
+integrates it into the state `auc_central`, which is cumAUC(t):
+
+`d/dt(auc_central) <- CONC_LEVOFLOXACIN_MGL`
+
+A static experiment is a constant concentration on every record; a dynamic
+experiment is a concentration-time profile, one record per time point. Seeger
+2021 computed cumAUC(t) by linear trapezoidal integration (Methods 4.3), so
+the dynamic profiles below are solved with `covsInterpolation = "linear"`,
+which makes the model's integral the same trapezoid. The effect depends on
+time only through cumAUC(t), so its maximum over cumAUC does not depend on how
+fast the exposure accumulates.
+
+# Population
+
+These are in vitro models. Each file describes one clinical isolate from
+Charite University Medicine Berlin, all three resistant to levofloxacin by
+EUCAST (Table 1):
+
+| Isolate | gyrA | parC | Acquired resistance | MIC (mg/L) |
+|---|---|---|---|---|
+| ST58 | Ser-83->Leu | wild type | none | 8 |
+| ST88 | Ser-83->Leu | wild type | qnrS1 | 2 |
+| ST167 | Ser-83->Leu, Asp-87->Asn | Ser-80->Ile | none | 8 |
+
+The static experiments ran for 1 to 3 days at constant levofloxacin 0.25- to
+8-fold the MIC in cation-adjusted Mueller-Hinton broth; the dynamic ones ran
+for 24 h with a continuous-dilution model reproducing a human 750 mg, 90-min
+intravenous infusion (Methods 4.2, Supplementary Figure S1). The analysis
+pooled 43 static and 12 dynamic replicates (5, 4 and 3 dynamic replicates for
+ST58, ST88 and ST167). Parameters were estimated with `optim` in R on the
+pooled observations, so the models have no between-replicate variability and
+only a proportional residual error.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `Effect = cumAUC^n / (cumAUC50^n + cumAUC^n) * 1 / (1 + cumAUC / cumAUCreg)` | n/a | Results 2.4, equation and the paragraph after it |
+| `d/dt(auc_central) <- CONC_LEVOFLOXACIN_MGL` | n/a | Methods 4.3 (cumAUC(t) from time 0; nominal concentrations for static experiments) |
+| `lauc50`, `hill`, `lauc50_regrowth_static`, `lauc50_regrowth_dynamic`, `propSd` of the three Table 2 files | per isolate | Table 2, one column per sequence type |
+| `lauc50`, `hill`, `lauc50_regrowth`, `propSd` of the nine Table S1 files | per isolate and exposure pattern | Supplementary Table S1, columns CLVX = 1 MIC, CLVX = 2 MIC, CLVX = dynamic |
+| `propSd` | %CV / 100 | Table 2 and Table S1 row 'Proportional residual variability, %CV' |
+| Static concentrations 1- and 2-fold MIC | 8 / 2 / 8 mg/L x fold | Table 1 MIC; Table 3 and Table S2 column headers |
+| Dynamic profile | 750 mg over 90 min | Results 2.2 and Methods 4.2; profile from the Busse 2021 plasma model (reference 35 of the paper), see below |
+
+```{r param-table}
+ini_values <- function(stem) {
+  d <- uis[[stem]]$iniDf
+  d <- d[!is.na(d$ntheta), c("name", "est")]
+  d$value <- ifelse(startsWith(d$name, "l"), exp(d$est), d$est)
+  d$value[d$name == "propSd"] <- 100 * d$est[d$name == "propSd"]
+  d$name[d$name == "propSd"] <- "propSd (%CV)"
+  setNames(signif(d$value, 4), d$name)
+}
+t2_tab <- do.call(rbind, lapply(fits_t2$stem, function(s) {
+  data.frame(model = s, t(ini_values(s)), check.names = FALSE)
+}))
+s1_tab <- do.call(rbind, lapply(fits_s1$stem, function(s) {
+  data.frame(model = s, t(ini_values(s)), check.names = FALSE)
+}))
+t2_tab |>
+  dplyr::rename(
+    Model = model, `cumAUC50 (mg*h/L)` = lauc50, Hill = hill,
+    `cumAUCreg,static (mg*h/L)` = lauc50_regrowth_static,
+    `cumAUCreg,dynamic (mg*h/L)` = lauc50_regrowth_dynamic,
+    `Proportional RV (%CV)` = `propSd (%CV)`
+  ) |>
+  knitr::kable(row.names = FALSE, caption = "Packaged Table 2 values (natural scale).")
+s1_tab |>
+  dplyr::rename(
+    Model = model, `cumAUC50 (mg*h/L)` = lauc50, Hill = hill,
+    `cumAUCreg (mg*h/L)` = lauc50_regrowth, `Proportional RV (%CV)` = `propSd (%CV)`
+  ) |>
+  knitr::kable(row.names = FALSE, caption = "Packaged Supplementary Table S1 values (natural scale).")
+```
+
+# Simulation helpers
+
+```{r solve-helper}
+# The files carry no between-replicate variability by design, so rxode2's
+# "multi-subject simulation without omega" warning is expected; muffle only it.
+rx_solve <- function(mod, ev, ...) {
+  withCallingHandlers(
+    as.data.frame(rxode2::rxSolve(mod, ev, returnType = "data.frame", ...)),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+
+# Constant-concentration experiment observed at `times`.
+static_events <- function(conc, times, dynamic = 0) {
+  data.frame(
+    id = 1L, time = times, evid = 0L, amt = 0,
+    CONC_LEVOFLOXACIN_MGL = conc, EXPOSURE_DYNAMIC = dynamic
+  )
+}
+
+# Model terms recomputed from the solved cumAUC, for Figure 3 and Table 3.
+add_terms <- function(out, stem) {
+  p <- ini_values(stem)
+  reg <- if ("lauc50_regrowth" %in% names(p)) p[["lauc50_regrowth"]] else NA
+  out |>
+    mutate(
+      kill = auc_central^p[["hill"]] / (p[["lauc50"]]^p[["hill"]] + auc_central^p[["hill"]]),
+      regrowth = 1 / (1 + auc_central / reg)
+    )
+}
+```
+
+## The dynamic exposure profile
+
+Seeger 2021 mimicked the levofloxacin profile "based on a two-compartment PK
+model" (Results 2.2, reference 35: Busse et al., Pharm Res 2021). The
+plasma-only two-compartment model of that paper is packaged as
+`Busse_2021_levofloxacin_plasma`; its typical-value profile after a single
+750 mg, 90-min infusion stands in for the experimental profile here. The
+per-replicate profiles are not reported.
+
+```{r dynamic-profile}
+busse <- suppressMessages(rxode2::zeroRe(rxode2::rxode2(readModelDb("Busse_2021_levofloxacin_plasma"))))
+grid <- seq(0, 24, by = 0.05)
+ev_busse <- rxode2::et(amt = 750, dur = 1.5, cmt = "central") |>
+  rxode2::et(grid)
+pk <- rx_solve(busse, ev_busse) |>
+  select(time, Cc) |>
+  bind_rows(data.frame(time = 0, Cc = 0)) |>
+  distinct(time, .keep_all = TRUE) |>
+  arrange(time)
+stopifnot(nrow(pk) == length(grid), pk$Cc[pk$time == 0] == 0)
+
+dynamic_events <- function(dynamic = 1) {
+  data.frame(
+    id = 1L, time = pk$time, evid = 0L, amt = 0,
+    CONC_LEVOFLOXACIN_MGL = pk$Cc, EXPOSURE_DYNAMIC = dynamic
+  )
+}
+
+ggplot(pk, aes(time, Cc)) +
+  geom_line() +
+  labs(
+    x = "Time (h)", y = "Levofloxacin (mg/L)",
+    title = "Dynamic exposure: 750 mg over 90 min (Busse 2021 plasma model, typical values)"
+  ) +
+  theme_bw()
+```
+
+# Replicating Figure 1 (Table 2 models)
+
+Figure 1 plots the predicted effect against cumAUC(t) for each isolate under
+static and dynamic exposure. The static curves below use 1- and 2-fold the
+isolate MIC over 76 h, the longest static experiment duration (Supplementary
+Figure S1); the dynamic curves use the 24 h profile above.
+
+```{r figure1}
+fig1 <- bind_rows(lapply(seq_len(nrow(fits_t2)), function(i) {
+  stem <- fits_t2$stem[i]
+  mic <- fits_t2$mic[i]
+  static <- bind_rows(lapply(c(1, 2), function(fold) {
+    rx_solve(models[[stem]], static_events(fold * mic, seq(0, 76, by = 0.1), dynamic = 0)) |>
+      mutate(pattern = paste0("static, ", fold, "-fold MIC"))
+  }))
+  dyn <- rx_solve(models[[stem]], dynamic_events(1), covsInterpolation = "linear") |>
+    mutate(pattern = "dynamic")
+  bind_rows(static, dyn) |> mutate(isolate = fits_t2$label[i])
+}))
+stopifnot(!anyNA(fig1$area_between_log_cfu_curves_fraction))
+
+ggplot(fig1[fig1$auc_central >= 0.1, ], aes(auc_central, area_between_log_cfu_curves_fraction, colour = pattern)) +
+  geom_line() +
+  facet_wrap(~ factor(isolate, levels = isolates$label)) +
+  scale_x_log10(labels = scales::label_number(drop0trailing = TRUE)) +
+  labs(
+    x = "cumAUC(t) (mg*h/L)", y = "cumABBC(t) / cumAUGC(t)", colour = NULL,
+    title = "Replicates Figure 1 (upper panel) of Seeger 2021"
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+The ratio cumAUCreg,static / cumAUCreg,dynamic that Table 2 prints follows
+from the packaged values:
+
+```{r ratio}
+ratio <- sapply(fits_t2$stem, function(s) {
+  p <- ini_values(s)
+  p[["lauc50_regrowth_static"]] / p[["lauc50_regrowth_dynamic"]]
+})
+ratio_chk <- data.frame(
+  isolate = fits_t2$label,
+  model = signif(unname(ratio), 3),
+  table2 = c(12.6, 0.885, 3.55)
+)
+knitr::kable(ratio_chk, caption = "cumAUCreg,static / cumAUCreg,dynamic (Table 2 last row).")
+# Both sides are ratios of transcribed three-significant-figure values.
+stopifnot(all(abs(ratio_chk$model / ratio_chk$table2 - 1) < 0.005))
+```
+
+# Replicating Figures 2 and 3 (Table S1 models)
+
+Figure 2 overlays the three exposure-pattern fits of each isolate against
+cumAUC(t); Figure 3 plots the same predictions against time together with the
+killing term (the Emax part alone) and the regrowth term (the inhibition part
+alone). As in the paper's Figure 3, the static experiments are drawn to
+100 h and time is on a log axis.
+
+```{r figure2-3}
+stratum_colours <- c(
+  "dynamic" = "red", "static, 1-fold MIC" = "dodgerblue", "static, 2-fold MIC" = "green3"
+)
+s1_sim <- bind_rows(lapply(seq_len(nrow(fits_s1)), function(i) {
+  f <- fits_s1[i, ]
+  out <- if (f$stratum == "dynamic") {
+    rx_solve(models[[f$stem]], dynamic_events(), covsInterpolation = "linear")
+  } else {
+    rx_solve(models[[f$stem]], static_events(f$fold * f$mic, seq(0, 100, by = 0.1)))
+  }
+  add_terms(out, f$stem) |>
+    mutate(isolate = f$label, stratum = f$stratum_label)
+}))
+stopifnot(!anyNA(s1_sim$area_between_log_cfu_curves_fraction))
+
+ggplot(s1_sim[s1_sim$auc_central >= 0.1, ], aes(auc_central, area_between_log_cfu_curves_fraction, colour = stratum)) +
+  geom_line() +
+  facet_wrap(~ factor(isolate, levels = isolates$label)) +
+  scale_x_log10(labels = scales::label_number(drop0trailing = TRUE)) +
+  scale_colour_manual(values = stratum_colours) +
+  labs(
+    x = "cumAUC(t) (mg*h/L)", y = "cumABBC(t) / cumAUGC(t)", colour = NULL,
+    title = "Replicates Figure 2 of Seeger 2021"
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+s1_long <- s1_sim |>
+  select(time, isolate, stratum,
+    full = area_between_log_cfu_curves_fraction, kill, regrowth
+  ) |>
+  tidyr::pivot_longer(c(full, kill, regrowth), names_to = "term") |>
+  mutate(
+    panel = factor(ifelse(stratum == "dynamic", "dynamic", "static"), levels = c("dynamic", "static")),
+    isolate = factor(isolate, levels = isolates$label)
+  )
+ggplot(s1_long[s1_long$time >= 0.1, ], aes(time, value, colour = stratum, linetype = term)) +
+  geom_line() +
+  facet_grid(panel ~ isolate) +
+  scale_x_log10(labels = scales::label_number(drop0trailing = TRUE)) +
+  scale_colour_manual(values = stratum_colours) +
+  scale_linetype_manual(
+    values = c(full = "solid", kill = "dashed", regrowth = "dotted"),
+    labels = c(full = "full model", kill = "Emax term (killing)", regrowth = "inhibition term (regrowth)")
+  ) +
+  labs(
+    x = "Time (h)", y = "Effect", colour = NULL, linetype = NULL,
+    title = "Replicates Figure 3 of Seeger 2021"
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom", legend.box = "vertical")
+```
+
+# Validation gate: Supplementary Table S2
+
+Table S2 gives, for each Table S1 fit, the maximum predicted effect (Emax) and
+the cumAUC at which it occurs (cumAUCmax). Because the effect is a function of
+cumAUC only, both are found by sweeping cumAUC with a constant 1 mg/L
+concentration, which makes `auc_central` equal to time.
+
+```{r table-s2}
+sweep_ev <- static_events(1, seq(0, 6000, by = 0.1))
+s2 <- bind_rows(lapply(seq_len(nrow(fits_s1)), function(i) {
+  f <- fits_s1[i, ]
+  out <- rx_solve(models[[f$stem]], sweep_ev)
+  k <- which.max(out$area_between_log_cfu_curves_fraction)
+  data.frame(
+    isolate = f$label, stratum = f$stratum_label,
+    sim_aucmax = out$auc_central[k],
+    sim_emax = out$area_between_log_cfu_curves_fraction[k]
+  )
+})) |>
+  mutate(
+    # Supplementary Table S2, rows cumAUCmax and Emax.
+    ref_aucmax = c(129, 486, 105, 23.0, 76.0, 136, 96.0, 493, 74.0),
+    ref_emax = c(0.377, 0.747, 0.261, 0.406, 0.757, 0.696, 0.650, 0.796, 0.567),
+    pct_aucmax = 100 * (sim_aucmax / ref_aucmax - 1),
+    pct_emax = 100 * (sim_emax / ref_emax - 1)
+  )
+s2 |>
+  mutate(across(c(sim_aucmax, sim_emax, pct_aucmax, pct_emax), \(x) signif(x, 3))) |>
+  dplyr::rename(
+    Isolate = isolate, `Exposure pattern` = stratum,
+    `cumAUCmax, model (mg*h/L)` = sim_aucmax, `cumAUCmax, Table S2` = ref_aucmax,
+    `cumAUCmax % diff` = pct_aucmax,
+    `Emax, model` = sim_emax, `Emax, Table S2` = ref_emax, `Emax % diff` = pct_emax
+  ) |>
+  knitr::kable(caption = "Supplementary Table S2 against the packaged Table S1 models.")
+
+# Deterministic closed-form maxima of transcribed parameters. The peak of the
+# effect is flat in cumAUC, so cumAUCmax is less sharply determined than Emax:
+# a 3-significant-figure rounding of any parameter moves it by about 1%.
+# A mis-typed parameter moves either value by far more.
+stopifnot(
+  all(abs(s2$pct_emax) < 0.5),
+  all(abs(s2$pct_aucmax) < 2)
+)
+```
+
+The static cumulative exposure at 24 h in Table S2 is the nominal
+concentration times 24 h, which the model's integrator reproduces exactly:
+
+```{r auc24}
+auc24 <- bind_rows(lapply(which(fits_s1$stratum != "dynamic"), function(i) {
+  f <- fits_s1[i, ]
+  out <- rx_solve(models[[f$stem]], static_events(f$fold * f$mic, c(0, 24)))
+  data.frame(isolate = f$label, stratum = f$stratum_label, model = out$auc_central[out$time == 24])
+})) |>
+  mutate(table_s2 = c(192, 384, 48, 96, 192, 384))
+knitr::kable(auc24, caption = "cumAUC(24 h) under static exposure (mg*h/L).")
+stopifnot(nrow(auc24) == 6, all(abs(auc24$model - auc24$table_s2) < 1e-6))
+```
+
+# Validation gate: Table 3
+
+Table 3 divides each static effect-time curve into three phases (Methods
+4.4.2): the killing term dominates while the full model is within 5% of it
+(the regrowth term is at least 0.95), the two terms intersect, and the
+regrowth term dominates once the full model is within 5% of it (the killing
+term is at least 0.95). The boundaries below come from the packaged Table S1
+static models solved at the nominal concentration on a 0.01 h grid.
+
+```{r table3}
+t3 <- bind_rows(lapply(which(fits_s1$stratum != "dynamic"), function(i) {
+  f <- fits_s1[i, ]
+  out <- rx_solve(models[[f$stem]], static_events(f$fold * f$mic, seq(0, 150, by = 0.01))) |>
+    add_terms(f$stem)
+  k1 <- max(which(out$regrowth >= 0.95))
+  kx <- which.min(abs(out$kill - out$regrowth))
+  k3 <- min(which(out$kill >= 0.95))
+  data.frame(
+    isolate = f$label, stratum = f$stratum_label,
+    phase = c("killing dominant (<=)", "intersection", "regrowth dominant (>=)"),
+    sim_time = out$time[c(k1, kx, k3)],
+    sim_effect = c(
+      out$area_between_log_cfu_curves_fraction[k1], out$regrowth[kx],
+      out$area_between_log_cfu_curves_fraction[k3]
+    )
+  )
+})) |>
+  mutate(
+    # Table 3, rows in order killing / intersection / regrowth for each column.
+    ref_time = c(
+      1.10, 13.3, 90.0, 8.70, 26.2, 60.0, # ST58 1-fold, 2-fold MIC
+      0.80, 8.7, 41.0, 5.30, 15.3, 29.5, # ST88
+      2.20, 10.1, 31.4, 13.1, 29.9, 66.0 # ST167
+    ),
+    ref_effect = c(
+      0.0539, 0.610, 0.179, 0.560, 0.863, 0.697,
+      0.358, 0.630, 0.252, 0.503, 0.866, 0.732,
+      0.320, 0.803, 0.541, 0.737, 0.892, 0.750
+    ),
+    pct_time = 100 * (sim_time / ref_time - 1),
+    diff_effect = sim_effect - ref_effect
+  )
+t3 |>
+  mutate(across(c(sim_effect, pct_time, diff_effect), \(x) signif(x, 3))) |>
+  dplyr::rename(
+    Isolate = isolate, `Exposure pattern` = stratum, Phase = phase,
+    `Time, model (h)` = sim_time, `Time, Table 3 (h)` = ref_time, `Time % diff` = pct_time,
+    `Effect, model` = sim_effect, `Effect, Table 3` = ref_effect, `Effect difference` = diff_effect
+  ) |>
+  knitr::kable(caption = "Table 3 phase boundaries against the packaged Table S1 static models.")
+
+# The intersection effect is the common value of the two terms, as printed.
+# Times agree to the paper's grid resolution; one effect cell is a misprint
+# (see Errata), so it is excluded from the effect bound.
+misprint <- t3$isolate == "ST88" & t3$stratum == "static, 1-fold MIC" &
+  t3$phase == "killing dominant (<=)"
+stopifnot(
+  sum(misprint) == 1,
+  all(abs(t3$pct_time) < 3.5),
+  all(abs(t3$diff_effect[!misprint]) < 0.01),
+  abs(t3$sim_effect[misprint] - 0.0358) < 0.002
+)
+
+# At the printed boundary time, 0.80 h at 2 mg/L (cumAUC 1.6 mg h/L), the
+# full model gives 0.0358 to three significant figures.
+p88 <- ini_values("Seeger_2021_levofloxacin_ecoli_st88_static1mic")
+auc080 <- 2 * 0.80
+eff080 <- auc080^p88[["hill"]] / (p88[["lauc50"]]^p88[["hill"]] + auc080^p88[["hill"]]) /
+  (1 + auc080 / p88[["lauc50_regrowth"]])
+eff080
+stopifnot(abs(eff080 - 0.0358) < 0.0002)
+```
+
+# PKNCA: the dynamic exposure
+
+The packaged models take exposure as an input, so the only pharmacokinetic
+quantity to check is the cumulative AUC of the dynamic profile. Table S2
+reports cumAUC(24 h) = 77.6 mg h/L for the dynamic experiments; the profile
+used here, from the Busse 2021 typical values, is compared with it below, and
+the model's own integrator is compared with the PKNCA AUC of the same profile.
+
+```{r pknca}
+conc_df <- pk |>
+  filter(!is.na(Cc)) |>
+  mutate(id = 1L, treatment = "750 mg IV over 90 min")
+dose_df <- data.frame(id = 1L, time = 0, amt = 750, treatment = "750 mg IV over 90 min")
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = 24, auclast = TRUE, cmax = TRUE, tmax = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+reference <- data.frame(treatment = "750 mg IV over 90 min", auclast = 77.6)
+comparison <- ncaComparisonTable(nca, reference, by = "treatment", params = "auclast")
+knitr::kable(comparison, caption = "cumAUC(24 h) of the dynamic profile against Supplementary Table S2.")
+
+auc_nca <- as.data.frame(nca$result) |>
+  filter(PPTESTCD == "auclast") |>
+  pull(PPORRES)
+auc_model <- rx_solve(
+  models[["Seeger_2021_levofloxacin_ecoli_st58"]], dynamic_events(1),
+  covsInterpolation = "linear"
+) |>
+  filter(time == 24) |>
+  pull(auc_central)
+c(pknca = auc_nca, model_integrator = auc_model)
+# Linear covariate interpolation makes the ODE integral the same trapezoid.
+stopifnot(length(auc_nca) == 1, length(auc_model) == 1, abs(auc_model / auc_nca - 1) < 1e-3)
+```
+
+The Busse 2021 typical profile gives a 24 h AUC about 18% above the 77.6
+mg h/L of Table S2. That is within the spread of the twelve dynamic
+replicates, whose cumAUC(24 h) ran from about 46 to 216 mg h/L (Supplementary
+Figure S1), and it does not affect the Table S2 Emax and cumAUCmax gate above,
+which depends on cumAUC only.
+
+# Assumptions and deviations
+
+* **Exposure as a covariate.** The models integrate the medium concentration
+  covariate `CONC_LEVOFLOXACIN_MGL` into `auc_central`. The paper computed
+  cumAUC(t) outside the model by trapezoidal integration of nominal (static)
+  or measured (dynamic) concentrations; supply time-varying profiles on a
+  dense grid or with `covsInterpolation = "linear"` to match it.
+* **Dynamic profile.** The experimental dynamic profiles are not reported.
+  This article uses the typical-value profile of the packaged two-compartment
+  plasma model of Busse 2021, the reference Seeger 2021 cites for the mimicked
+  profile; it is an illustration, not the paper's input.
+* **Static durations.** Static curves are drawn over 76 h, the longest static
+  experiment (abstract: up to 76 h; Supplementary Figure S1), whatever the
+  duration of the individual experiments of each isolate.
+* **No between-replicate variability.** The paper fitted pooled observations,
+  so the files have no etas; `propSd` is the reported proportional residual
+  variability (%CV / 100).
+* **Static and dynamic level names.** In the Table 2 files the regrowth
+  parameter is estimated once per exposure pattern, so it carries the levels
+  `_static` and `_dynamic`, switched by `EXPOSURE_DYNAMIC`. The Table S1
+  files carry one unsuffixed `lauc50_regrowth` each.
+* **Hill factor on the natural scale.** The paper estimated it with `optim`
+  and reports it untransformed, so it is the bare `hill`.
+
+## Errata in the source
+
+* **Table 3, ST88 at 1-fold MIC, killing-dominance effect.** Table 3 prints
+  "<= 0.358". The packaged Table S1 model gives 0.0358 at the printed boundary
+  time (0.80 h), and every other cell of Table 3 matches the model to within
+  0.01, so the printed value is a misprint of 0.0358 (a dropped zero). The gate
+  above checks the model against 0.0358.
+* No erratum to the paper was found in PubMed (checked 2026-12-08).

@@ -1,0 +1,22 @@
+names:
+- PS_ECOG_3_PCT
+type: continuous
+scope: specific
+units: '%'
+description: Study-arm-level percentage (0-100) of the enrolled cohort with an Eastern
+  Cooperative Oncology Group (ECOG) Performance Status score of 3 at baseline (capable
+  of only limited self-care; confined to bed or chair more than half of waking hours).
+  Continuous covariate scaled in percent (not fraction).
+source_aliases:
+- alias: PS3
+  note: '`PS3` (Chen 2026 NONMEM `$INPUT`); `PS.3` (Chen 2026 Tables S5 / S6).'
+  from: header
+example_models: Chen_2026_nsclc_os_mbma.R
+notes: 'Reference: 0% (no ECOG-3 patients); ECOG 0 is the usual reference performance-status
+  level. MBMA study-arm-level covariate; sibling of `PS_ECOG_0_PCT`, `PS_ECOG_1_PCT`
+  and `PS_ECOG_2_PCT`. Usually zero or near-zero, because most oncology trials exclude
+  ECOG 3 patients; it is non-zero in only four of the 41 arms of the Chen 2026 database.
+  See `PS_ECOG_2_PCT` for why the 2-and-3 pooling stays in the model equation rather
+  than in the column set.'
+gloss: canonical for ECOG-performance-status-3 cohort prevalence percentage
+section: Formulation / assay / study

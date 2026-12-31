@@ -155,7 +155,7 @@ Stott_2023_flucytosine <- function() {
     lk_csf_central <- log(9.02);  label("Transfer rate constant CSF to central, paper's K32 (1/h)")             # Stott 2023 Table 1: K32 mean 9.02 /h (SD 5.43, median 6.69, CV 60.21%)
     lk12           <- log(5.68);  label("Transfer rate constant central to peripheral1, paper's K24 (1/h)")     # Stott 2023 Table 1: K24 mean 5.68 /h (SD 7.60, median 1.09, CV 133.77%)
     lk21           <- log(1.38);  label("Transfer rate constant peripheral1 to central, paper's K42 (1/h)")     # Stott 2023 Table 1: K42 mean 1.38 /h (SD 2.33, median 0.24, CV 168.39%)
-    lvcsf          <- log(41.73); label("Apparent CSF/CNS compartment volume Vcns/F (L)")                       # Stott 2023 Table 1: Vcns/F mean 41.73 L (SD 13.66, median 44.55, CV 32.74%)
+    lv_csf          <- log(41.73); label("Apparent CSF/CNS compartment volume Vcns/F (L)")                       # Stott 2023 Table 1: Vcns/F mean 41.73 L (SD 13.66, median 44.55, CV 32.74%)
 
     # IIV. The source is a non-parametric fit, so it publishes a support-point
     # distribution rather than an OMEGA matrix; Table 1 reports only a per-
@@ -175,7 +175,7 @@ Stott_2023_flucytosine <- function() {
     etalk_csf_central ~ 0.30934   # Stott 2023 Table 1: CV(K32)    =  60.21% -> log(1 + 0.6021^2)
     etalk12           ~ 1.02584   # Stott 2023 Table 1: CV(K24)    = 133.77% -> log(1 + 1.3377^2)
     etalk21           ~ 1.34430   # Stott 2023 Table 1: CV(K42)    = 168.39% -> log(1 + 1.6839^2)
-    etalvcsf          ~ 0.10183   # Stott 2023 Table 1: CV(Vcns/F) =  32.74% -> log(1 + 0.3274^2)
+    etalv_csf          ~ 0.10183   # Stott 2023 Table 1: CV(Vcns/F) =  32.74% -> log(1 + 0.3274^2)
 
     # Residual error. Stott 2023 Methods states that "for each model, additive
     # and multiplicative error models were assessed and optimized", but neither
@@ -197,7 +197,7 @@ Stott_2023_flucytosine <- function() {
     ka            <- exp(lka            + etalka)
     cl            <- exp(lcl            + etalcl)
     vc            <- exp(lvc            + etalvc)
-    vcsf          <- exp(lvcsf          + etalvcsf)
+    v_csf          <- exp(lv_csf          + etalv_csf)
     k_central_csf <- exp(lk_central_csf + etalk_central_csf)
     k_csf_central <- exp(lk_csf_central + etalk_csf_central)
     k12           <- exp(lk12           + etalk12)
@@ -218,7 +218,7 @@ Stott_2023_flucytosine <- function() {
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1                                                # Equation 4: dX(4)/dt = K24*X(2) - K42*X(4)
 
     Cc   <- central / vc                                                                                   # Equation 5: Y(1) = X(2)/V
-    Ccsf <- csf / vcsf                                                                                     # Equation 6: Y(2) = X(3)/Vcns
+    Ccsf <- csf / v_csf                                                                                     # Equation 6: Y(2) = X(3)/Vcns
 
     Cc   ~ add(addSd)      + prop(propSd)
     Ccsf ~ add(addSd_Ccsf) + prop(propSd_Ccsf)

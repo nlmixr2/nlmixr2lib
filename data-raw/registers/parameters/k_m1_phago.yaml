@@ -1,0 +1,61 @@
+names:
+- k_m1_phago
+- k_m1_pol
+- k_m1p0_tcr_off
+- k_m1p0_tcr_on
+- k_m1p0_tcr_p
+- k_m1p1_tcr_off
+- k_m1p1_tcr_on
+- k_m1p1_tcr_p
+- k_m2_pol
+- k_mac_c
+- k_mac_death
+- k_mac_mig
+- k_mac_rec
+- k_mapc_death
+- k_mdsc_death
+- k_mdsc_mig
+- k_mdsc_rec
+- k_no_deg
+- k_no_sec
+- k_nt0_death
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  k_m1_phago: rate constant of M1 macrophage-mediated cancer-cell killing.
+  k_m1_pol: rate constant of M2-to-M1 macrophage polarization.
+  k_m1p0_tcr_off: TCR unbinding rate from MHC-peptide complex.
+  k_m1p0_tcr_on: TCR binding rate to MHC-peptide complex.
+  k_m1p0_tcr_p: modification rate of MHC-peptide-TCR complex.
+  k_m1p1_tcr_off: TCR unbinding rate from MHC-peptide complex.
+  k_m1p1_tcr_on: TCR binding rate to MHC-peptide complex.
+  k_m1p1_tcr_p: modification rate of MHC-peptide-TCR complex.
+  k_m2_pol: rate constant of M1-to-M2 macrophage polarization.
+  k_mac_c: association coefficient between macrophages and cancer cells.
+  k_mac_death: death rate constant of macrophages in the tumour compartment.
+  k_mac_mig: macrophage recruitment rate into the tumour compartment.
+  k_mac_rec: macrophage recruitment rate into the tumour compartment in a tumour-immunity
+    systems model.
+  k_mapc_death: mature antigen-presenting cell death rate.
+  k_mdsc_death: death rate constant of MDSCs.
+  k_mdsc_mig: MDSC recruitment rate into the tumour.
+  k_mdsc_rec: MDSC recruitment rate into the tumour compartment in a tumour-immunity
+    systems model.
+  k_no_deg: degradation rate constant of nitric oxide.
+  k_no_sec: secretion rate of nitric oxide by MDSCs.
+  k_nt0_death: naive T0 cell death rate.
+example_models:
+- Anbari_2024_tebentafusp_qsp.R
+- Arulraj_2023_pembrolizumab_qsp.R
+- Ippolito_2024_pacmilimab_qsp.R
+- Ippolito_2024b_pacmilimab_qsp.R
+- Wang_2024_evorpacept_qsp.R
+- Anbari_2023_atezolizumab_cibisatamab_qsp.R
+- Ma_2020_atezolizumab_cibisatamab_qsp.R
+- RuizMartinez_2022_nivolumab_qsp.R
+- Wang_2020_entinostat_nivolumab_ipilimumab_qsp.R
+- Wang_2021_atezolizumab_nabpaclitaxel_qsp.R
+- Yamada_2025_oncolyticVirus_human_qsp.R
+gloss: canonical parameters shared by the tumour-immunity quantitative systems pharmacology
+  models, part 7 of 13
+section: Parameters shared within one model lineage

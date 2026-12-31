@@ -1,0 +1,33 @@
+names:
+- T_STATE_ENTRY
+type: continuous
+scope: general
+units: day
+description: 'Study time, on the model''s integration axis, at which the subject entered
+  the state it currently occupies in a semi-Markov (renewal) multistate model. The
+  model forms the sojourn clock as `time - T_STATE_ENTRY`, so that a transition hazard
+  that depends on the time since entry into the state restarts at every transition.
+  Time-varying: it steps to the study time of each observed transition and is carried
+  forward until the next one; 0 before the first transition. Units: or whatever time
+  unit the model''s `units$time` field declares.'
+source_aliases:
+- alias: TSTART
+  note: '`TSTART` -- Eissing 2027 FINEARTS-HF RTTE NONMEM control stream (start time
+    of the current event stratum; `STRAT > 1` after the first event, equivalent to
+    `T_STATE_ENTRY > 0`).'
+  from: bullet
+example_models:
+- Largajolli_2019_copd_exacerbation.R
+- Eissing_2027_finerenone_cvrtte.R
+notes: 'Reference: an offset that anchors the sojourn clock. With the default 0, the
+  model''s time axis is itself the sojourn clock, which gives the hazard and survival
+  of a single sojourn as a function of time since entry into the state. A sibling
+  of `T_ENTRY`, which anchors a second clock that is fixed per subject; this one resets
+  at every state change. Distinct from a time-of-event covariate such as a time to
+  progression, which is fixed once the event has happened. Supply it only to condition
+  the model on an observed history; for forward simulation of a renewal process, draw
+  each sojourn from the model''s survival function with the default 0 and add the
+  sojourn durations up.'
+gloss: canonical for the time at which a subject entered its current state of a semi-Markov
+  multistate model
+section: Occasion / period (IOV)

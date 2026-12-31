@@ -1,0 +1,34 @@
+names:
+- CYP2C19_PM
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is a CYP2C19 poor metabolizer (two loss-of-function alleles,
+  e.g., `*2/*2`); 0 = any other CYP2C19 phenotype (EM, UM, IM, or RM). Time-fixed
+  per subject (germline genotype-derived phenotype). Paired with `CYP2C19_IM` to encode
+  the three-level EM/UM (reference) / IM / PM phenotype with two binary indicators.
+reference_category: 0 (EM, UM, IM, or RM phenotype). Reference category when paired
+  with `CYP2C19_IM = 0` is the extensive / ultrarapid-metabolizer phenotype pool used
+  in Zhao 2018.
+source_aliases:
+- alias: G4
+  note: '`G4` (genotype `*2/*2`) -- Gawronska-Szklarz 2012 (Methods covariate equation
+    and Table 3; `*3` was not genotyped).'
+  from: bullet
+example_models:
+- Zhao_2018_omeprazole.R
+- Marathe_2023_belzutifan.R
+- Jung_2024_clopidogrel.R
+- Xu_2020_clopidogrel_pbpk.R
+- Chang_2024_mavacamten.R
+- Li_2017_voriconazole.R
+- Yusuff_2026_voriconazole.R
+- GawronskaSzklarz_2012_pantoprazole.R
+- Chen_2022_omeprazole.R
+notes: Companion to `CYP2C19_IM`. See `CYP2C19_IM` Notes for the three-level decomposition
+  rationale. The PM phenotype indicator carries a separate typical-value coefficient
+  because the Zhao 2018 cohort observed `*2/*2` poor metabolizers (n = 2) had substantially
+  lower 5-OH-omeprazole formation clearance than the heterozygous `*1/*2` and `*2/*17`
+  intermediate metabolizers (12.5% vs 44.9% of EM/UM reference).
+gloss: canonical for CYP2C19 poor-metabolizer phenotype indicator
+section: Pharmacogenomic SNPs

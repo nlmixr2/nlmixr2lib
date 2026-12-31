@@ -1,0 +1,543 @@
+---
+title: "Levetiracetam pediatric PK, dose-response and exposure-response (FDA 2008)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Levetiracetam pediatric PK, dose-response and exposure-response (FDA 2008)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+The FDA Office of Clinical Pharmacology pediatric review of the KEPPRA
+(levetiracetam) supplement NDA 21-035 SUPPL-73 (UCB; a pediatric supplement
+submitted 2008-03-18 in response to a Pediatric Written Request, to extend the
+partial-onset-seizure indication to children aged 1 month to 4 years; reviewers
+Hao Zhu and Ju-Ping Lai, pharmacometrics team leader Jogarao Gobburu, signed
+2008-09-05 to 2008-09-08; Drugs@FDA action date 2011-12-16) prints four models
+whose estimates can be run:
+
+1. `FDA_2008_levetiracetam_n01288` -- the **sponsor's** population PK model
+   (UCB Study Report N01288) for children with epilepsy aged 1 month to 17
+   years, final estimates in review Table 23. Clearance carries a sigmoid
+   renal-maturation factor of postmenstrual age.
+2. `FDA_2008_levetiracetam_reviewer` -- the **FDA reviewer's** refit of the same
+   dataset, in which the maturation factor is replaced by the simpler age
+   function `AGE / (0.295 + AGE)` (Table 17, Equations 3 and 4). The reviewer
+   used this model for the dosing simulations.
+3. `FDA_2008_levetiracetam_doseresponse` -- the **FDA reviewer's** Emax model of
+   the percentage reduction in seizure frequency against dose, with a separate
+   ED50 per age band (Table 14, model 226).
+4. `FDA_2008_levetiracetam_exposureresponse` -- the **FDA reviewer's** Emax
+   model of the same response against the steady-state AUC over a dosing
+   interval, whose AUC50 came out identical in all age bands (Table 14,
+   model 236).
+
+The review's argument runs through all four: the dose-response ED50 differs
+between age groups, the exposure-response does not, so the reviewer matched
+exposure rather than dose and used the PK model to choose the dose for children
+under 4 years.
+
+* Citation: `r rxode2::rxode(readModelDb("FDA_2008_levetiracetam_reviewer"))$reference`
+* Review: <https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/021035s073_Levetiracetam_Clinpharm_BPCA.pdf>
+
+The 2005 review of the earlier pediatric supplement of the same NDA is packaged
+as `FDA_2005_levetiracetam` (the sponsor's previous population PK model, report
+N01139, children 4-16 years) and `FDA_2005_levetiracetam_seizure_pediatric` /
+`FDA_2005_levetiracetam_seizure_adult` (linear concentration-response). Those
+models were fitted to other data and are compared with the N01288 model below.
+Other levetiracetam models in the library (`Wang_2012_levetiracetam`,
+`Damnjanovic_2023_levetiracetam`, `Shin_2017_levetiracetam`,
+`Johnson_2025_levetiracetam`, `Silva_2020_levetiracetam`,
+`BilbaoMeseguer_2021_levetiracetam`, `Majid_2016_levetiracetam`,
+`Schoemaker_2018_levetiracetam`) describe other populations. No journal article
+reporting the N01288 estimates was found.
+
+# Population
+
+**PK models.** The sponsor's dataset pooled 1182 plasma concentrations from 197
+children with epilepsy in six studies (N151, N01009, N01010, N01052, N01103,
+N01148; review Tables 20-21): 112 boys and 85 girls, 56% Caucasian, 14% Black
+and 11% Asian. Median (range) age was 7.77 years (0.19-16.95), body weight
+25.2 kg (5.5-93.2), body surface area 0.94 m^2 (0.3-2.1) and creatinine
+clearance 75.0 mL/min (13.8-181) (review Section 5.1.1, PDF p. 45). Doses ranged
+from 10 to 60 mg/kg/day, plus a single 20 mg/kg dose in study N01052. Patients
+took levetiracetam as adjunctive therapy with one or two other antiepileptic
+drugs.
+
+**Dose- and exposure-response models.** The reviewer's dataset held 3941
+seizure-frequency records from six trials (Table 12): children aged 1 month to 4
+years (N01009, 106 subjects), children aged 4-16 years (N159, 195 subjects) and
+adults (N051, N052, N132 and N138; 756 subjects). Only improving patients --
+those whose seizure frequency fell below baseline -- were fitted; the number
+remaining is not printed.
+
+```{r population}
+str(readModelDb("FDA_2008_levetiracetam_n01288")()$population)
+```
+
+# Source trace
+
+| Model | Parameter / equation | Value | Source location |
+|---|---|---|---|
+| n01288 | `lka` | log(4.24) 1/h | Table 23 (PDF p. 48) |
+| n01288 | `lcl` | log(1.86) L/h | Table 23 |
+| n01288 | `cov_wt_cl` | 0.904 (exponent 0.75 x 0.904) | Table 23; CL/F equation, PDF p. 47 |
+| n01288 | `cov_eiaed_cl` | 1.19 | Table 23; PDF p. 47 text |
+| n01288 | `ltmat50` | log(12.3) months | Table 23 (Theta_MF,CL) |
+| n01288 | `hill_mat` | 2.5, fixed | CL/F equation, PDF p. 47 |
+| n01288 | `lvc`, `cov_wt_vc`, `cov_age_vc` | log(17.8) L, 0.684, 0.198 | Table 23; V/F equation, PDF p. 47 |
+| n01288 | `etalka`, `etalcl`, `etalvc` | 0.643^2, 0.195^2, 0.125^2 | Table 23 and footnote (b) |
+| n01288 | `propSd` | 0.307 | Table 23 |
+| n01288 | maturation `(AGE*12+9)^2.5 / (12.3^2.5 + (AGE*12+9)^2.5)` | n/a | PDF p. 47 |
+| reviewer | `lka` | log(4.67) 1/h | Table 17 (PDF p. 32) |
+| reviewer | `lcl` | log(1.89) L/h | Table 17 theta1; Equation 3 |
+| reviewer | `cov_wt_cl` | 0.873 (exponent 0.75 x 0.873) | Equation 3 (Table 17 theta2 = 0.87) |
+| reviewer | `lage50_cl` | log(0.295) years | Table 17 theta3; Equation 3 |
+| reviewer | `cov_eiaed_cl` | 1.21 | Table 17 theta4; Equation 3 |
+| reviewer | `lvc`, `cov_wt_vc`, `cov_age_vc` | log(17.8) L, 0.678, 0.199 | Table 17 theta5-7; Equation 4 |
+| reviewer | `etalka`, `etalcl`, `etalvc` | 0.370^2, 0.233^2, 0.117^2 | Table 17 |
+| reviewer | `propSd` | 0.309 | Table 17 (residual 30.9%, PDF p. 33) |
+| both PK | one compartment, first-order absorption | n/a | Section 5.1.1 Results, PDF p. 45 |
+| dose-response | `le0`, `lemax` | log(36.7) %, log(38) % | Table 14, model 226 (PDF p. 29) |
+| dose-response | `led50_infant`, `led50_child`, `led50_adult` | log(437), log(943), log(2953) mg | Table 14, model 226 |
+| dose-response | `etale0`, `etaled50` | 0.418^2, 4.438^2 | Table 14, model 226 |
+| exposure-response | `le0`, `lemax`, `lauc50` | log(36.6) %, log(38) %, log(662) mg*h/L | Table 14, model 236 |
+| exposure-response | `etale0`, `etalauc50` | 0.421^2, 4.382^2 | Table 14, model 236 |
+| both E-R | `addSd` | 0, fixed (not printed) | Equation 1 (PDF p. 27) |
+| both E-R | `E = E0 + Emax x X / (E50 + X)`, `Par = TVPar x exp(eta)` | n/a | Equations 1-2 (PDF p. 27) |
+
+# PK models
+
+## Typical clearance, volume and half-life by age
+
+The typical child at each age has the CDC 50th-percentile weight for age
+(sexes averaged), no inducing comedication, and takes 10 mg/kg per intake.
+Both models are solved without random effects and the individual `cl` and `vc`
+read from the output.
+
+```{r pk-typical}
+mod_spo <- readModelDb("FDA_2008_levetiracetam_n01288")
+mod_rev <- readModelDb("FDA_2008_levetiracetam_reviewer")
+mod_spo_typ <- rxode2::zeroRe(mod_spo)
+mod_rev_typ <- rxode2::zeroRe(mod_rev)
+
+# Approximate CDC 2000 50th-percentile weight for age, boys and girls averaged.
+cdc <- data.frame(
+  AGE = c(1 / 12, 2 / 12, 0.5, 1, 2, 4, 6, 8, 10, 12, 14, 16),
+  WT = c(4.3, 5.4, 7.6, 9.9, 12.4, 16.3, 20.7, 25.6, 32.0, 40.5, 50.0, 58.5)
+)
+typ_ev <- cdc |>
+  mutate(id = seq_len(n()), time = 1, evid = 0, amt = 0, cmt = "central",
+         CONMED_EIAED = 0L)
+
+solve_typ <- function(mod, ev, label) {
+  rxode2::rxSolve(mod, ev, returnType = "data.frame", keep = c("AGE", "WT")) |>
+    dplyr::transmute(AGE, WT, model = label, cl, vc,
+                     thalf = log(2) * vc / cl, auc10 = 10 * WT / cl)
+}
+typ <- dplyr::bind_rows(
+  solve_typ(mod_spo_typ, typ_ev, "Sponsor N01288"),
+  solve_typ(mod_rev_typ, typ_ev, "FDA reviewer")
+)
+stopifnot(nrow(typ) == 2 * nrow(cdc), !anyNA(typ$cl), all(typ$cl > 0))
+typ |>
+  tidyr::pivot_wider(id_cols = c(AGE, WT), names_from = model,
+                     values_from = c(cl, thalf)) |>
+  dplyr::mutate(AGE = round(AGE, 2)) |>
+  dplyr::rename(
+    "Age (years)" = AGE, "Weight (kg)" = WT,
+    "CL/F sponsor (L/h)" = `cl_Sponsor N01288`,
+    "CL/F reviewer (L/h)" = `cl_FDA reviewer`,
+    "t1/2 sponsor (h)" = `thalf_Sponsor N01288`,
+    "t1/2 reviewer (h)" = `thalf_FDA reviewer`
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+From 6 months onward the two models agree within a few percent, which is the
+reviewer's point that the sponsor's maturation factor explained no more
+variability than the simpler age function (review p. 31). They part below
+6 months: at 1 month the reviewer's model gives a clearance about 40% lower than
+the sponsor's, which matters for the dose of the youngest children.
+
+```{r pk-models-agree}
+cl_wide <- typ |>
+  dplyr::select(AGE, model, cl) |>
+  tidyr::pivot_wider(names_from = model, values_from = cl) |>
+  dplyr::mutate(pct = 100 * (`FDA reviewer` / `Sponsor N01288` - 1))
+# Deterministic: same covariates, no random effects.
+stopifnot(all(abs(cl_wide$pct[cl_wide$AGE >= 0.5]) < 6))
+```
+
+## Replication of review Figure 13
+
+Figure 13 plots the steady-state AUC over one dosing interval after 10 mg/kg
+against age, with a median line computed from the reviewer's model and NCHS
+median weight for age. The values below were read from that line by eye
+(about +/-5 mg*h/L).
+
+```{r figure-13, fig.width = 6, fig.height = 4}
+fig13 <- data.frame(AGE = c(1, 2, 4, 10, 16), auc_read = c(125, 119, 121, 150, 180))
+rev_typ <- typ |> dplyr::filter(model == "FDA reviewer")
+chk13 <- fig13 |>
+  dplyr::left_join(rev_typ |> dplyr::select(AGE, auc10), by = "AGE") |>
+  dplyr::mutate(pct_diff = 100 * (auc10 / auc_read - 1))
+knitr::kable(
+  chk13 |> dplyr::rename("Age (years)" = AGE, "Figure 13 median (read)" = auc_read,
+                         "Model AUCtau (mg*h/L)" = auc10, "% diff" = pct_diff),
+  digits = 1
+)
+# Typical-value check against a hand-read line: a wrong exponent, reference
+# weight or age function moves these by tens of percent.
+stopifnot(all(abs(chk13$pct_diff) < 8))
+
+ggplot(typ, aes(AGE, auc10, colour = model)) +
+  geom_line() +
+  geom_point(data = fig13, aes(AGE, auc_read), inherit.aes = FALSE, shape = 4, size = 3) +
+  coord_cartesian(ylim = c(50, 300)) +
+  labs(x = "Age (years)", y = "AUCtau after 10 mg/kg (mg*h/L)", colour = NULL,
+       caption = "Replicates the median line of review Figure 13 (crosses: values read from it).")
+```
+
+The U shape of Figure 13 -- exposure per mg/kg lowest at 2-3 years and rising
+steeply in the first months -- is what led the reviewer to an age-dependent
+dose below 4 years. The review's text says the median exposure at 1 month was
+about 65% above that of a 4-year-old; with CDC median weights the reviewer's
+model gives a larger ratio at 1 month and about 76% at 2 months, the youngest
+age in the dataset. The ratio is steep in this range and depends on the weight
+assumed, so it is not used as a check.
+
+## Comparison with the sponsor's previous model (N01139)
+
+The review (PDF p. 49) states that CL/F, V/F and half-life from N01139
+(`FDA_2005_levetiracetam`) and N01288 differ "in most cases by less than 10%"
+from 6 years onward. N01139 also needs the dose per intake and creatinine
+clearance; these follow the 2005 article (10 mg/kg per intake,
+CLCR = 100 x (WT/50)^0.65 mL/min).
+
+```{r n01139-compare}
+mod_05_typ <- rxode2::zeroRe(rxode2::rxode(readModelDb("FDA_2005_levetiracetam")))
+ev05 <- typ_ev |>
+  dplyr::filter(AGE >= 6) |>
+  dplyr::mutate(CRCL = 100 * (WT / 50)^0.65, DOSE_LEV_MG = 10 * WT, OCC = 1L)
+# The N01139 model has an inter-occasion random effect on KA; rxode2 needs a
+# second OCC level in the table to set it up, even with zeroRe(). This record
+# comes after the observation and changes nothing at it.
+ev05 <- dplyr::bind_rows(ev05, ev05 |> dplyr::mutate(time = 2, evid = 2L, OCC = 2L)) |>
+  dplyr::arrange(id, time)
+old <- rxode2::rxSolve(mod_05_typ, ev05, returnType = "data.frame", keep = "AGE") |>
+  dplyr::filter(time == 1) |>
+  dplyr::transmute(AGE, cl_old = cl, vc_old = vc)
+stopifnot(nrow(old) == sum(typ_ev$AGE >= 6))
+cmp <- typ |>
+  dplyr::filter(model == "Sponsor N01288", AGE >= 6) |>
+  dplyr::left_join(old, by = "AGE") |>
+  dplyr::mutate(
+    cl_pct = 100 * (cl / cl_old - 1),
+    vc_pct = 100 * (vc / vc_old - 1),
+    thalf_pct = 100 * ((vc / cl) / (vc_old / cl_old) - 1)
+  )
+knitr::kable(
+  cmp |> dplyr::select(AGE, cl_pct, vc_pct, thalf_pct) |>
+    dplyr::rename("Age (years)" = AGE, "CL/F % diff" = cl_pct,
+                  "V/F % diff" = vc_pct, "t1/2 % diff" = thalf_pct),
+  digits = 1
+)
+stopifnot(all(abs(c(cmp$cl_pct, cmp$vc_pct, cmp$thalf_pct)) < 10))
+```
+
+## Steady-state exposure by age group (review Figures 14 and 16)
+
+The reviewer simulated steady state under 30 mg/kg twice daily for each child
+aged 1 month to 7 years in the dataset, from the individual clearance
+estimates. The virtual cohort below has 100 children per age group, age uniform
+within the group, weight log-normal around the CDC median for age (12% CV), and
+no inducing comedication. The youngest group starts at 0.19 years (2.3 months),
+the youngest child in the dataset, because exposure per mg/kg climbs steeply
+below that age and Figure 14 summarises the children actually studied. Both PK
+models are simulated with their random effects.
+
+```{r ss-cohort}
+rxode2::rxSetSeed(20080905)
+groups <- data.frame(
+  group = c("1M-1Yr", "1-2Yr", "2-4Yr", "4-7Yr"),
+  lo = c(0.19, 1, 2, 4), hi = c(1, 2, 4, 7)
+)
+n_per <- 100
+subj <- dplyr::bind_rows(lapply(seq_len(nrow(groups)), function(i) {
+  data.frame(group = groups$group[i], AGE = runif(n_per, groups$lo[i], groups$hi[i]))
+})) |>
+  dplyr::mutate(
+    id = seq_len(n()),
+    WT = approx(cdc$AGE, cdc$WT, xout = AGE)$y * exp(rnorm(n(), 0, 0.12)),
+    CONMED_EIAED = 0L,
+    amt = 30 * WT
+  )
+tau <- 12
+n_dose <- 20
+t_last <- (n_dose - 1) * tau
+ss_ev <- dplyr::bind_rows(
+  subj |> tidyr::crossing(time = seq(0, t_last, by = tau)) |>
+    dplyr::mutate(evid = 1L, cmt = "depot"),
+  subj |> tidyr::crossing(time = t_last + seq(0, tau, by = 0.25)) |>
+    dplyr::mutate(evid = 0L, amt = 0, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+stopifnot(!anyDuplicated(subj$id))
+```
+
+```{r ss-simulate}
+sim_ss <- dplyr::bind_rows(
+  rxode2::rxSolve(mod_spo, ss_ev, returnType = "data.frame",
+                  keep = c("group", "WT")) |>
+    dplyr::mutate(model = "Sponsor N01288"),
+  rxode2::rxSolve(mod_rev, ss_ev, returnType = "data.frame",
+                  keep = c("group", "WT")) |>
+    dplyr::mutate(model = "FDA reviewer")
+) |>
+  dplyr::mutate(treatment = paste(model, group, sep = ": "))
+# A subject rxode2 could not solve comes back as NA; fail rather than hide it.
+stopifnot(!anyNA(sim_ss$Cc), all(sim_ss$Cc >= -1e-6 * max(sim_ss$Cc)))
+```
+
+```{r ss-pknca}
+conc_obj <- PKNCA::PKNCAconc(
+  sim_ss |> dplyr::select(id, time, Cc, treatment),
+  Cc ~ time | treatment + id
+)
+dose_df <- dplyr::bind_rows(
+  ss_ev |> dplyr::filter(evid == 1) |> dplyr::mutate(model = "Sponsor N01288"),
+  ss_ev |> dplyr::filter(evid == 1) |> dplyr::mutate(model = "FDA reviewer")
+) |>
+  dplyr::mutate(treatment = paste(model, group, sep = ": ")) |>
+  dplyr::select(id, time, amt, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = t_last, end = t_last + tau,
+                        cmax = TRUE, cmin = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tbl <- as.data.frame(nca_res$result)
+```
+
+At steady state the AUC over one interval must equal the dose divided by each
+subject's own clearance. Both sides use the same drawn parameters, so the only
+difference is the numerical error of PKNCA's linear-up / log-down trapezoids on
+a 15-minute grid. That error is largest for subjects who draw a fast
+absorption (a sharp peak), so the check bounds the centre and the 90th
+percentile rather than the worst subject.
+
+```{r ss-closed-form}
+cl_ind <- sim_ss |>
+  dplyr::distinct(treatment, id, cl, WT) |>
+  dplyr::mutate(auc_cf = 30 * WT / cl)
+chk_cf <- nca_tbl |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::select(treatment, id, auclast = PPORRES) |>
+  dplyr::left_join(cl_ind, by = c("treatment", "id")) |>
+  dplyr::mutate(pct = 100 * (auclast / auc_cf - 1))
+stopifnot(
+  nrow(chk_cf) == 2 * nrow(subj),
+  !anyNA(chk_cf$pct),
+  # A wrong dose unit, clearance or steady-state window moves every subject by
+  # tens of percent; trapezoid error is a fraction of a percent.
+  abs(median(chk_cf$pct)) < 0.5,
+  quantile(abs(chk_cf$pct), 0.9) < 1.5
+)
+```
+
+The figures' medians are read by eye from review Figure 14 (AUC, left panel,
+"30 mg/kg For All") and Figure 16 (Cmin, left panel). They come from the
+individual clearance estimates of the 83 children aged under 7 years in the
+dataset (8, 19, 29 and 27 per group), some of whom took inducing AEDs, so a
+difference of 10-20% from a virtual cohort without inducers is expected.
+
+```{r ss-compare}
+ref <- data.frame(
+  treatment = paste("FDA reviewer", groups$group, sep = ": "),
+  auclast = c(375, 330, 325, 360),
+  cmin = c(13.5, 12.3, 11.5, 14.0)
+)
+sim_rev <- nca_tbl |> dplyr::filter(grepl("^FDA reviewer", treatment))
+tbl <- nlmixr2lib::ncaComparisonTable(
+  sim_rev, ref, by = "treatment", params = c("auclast", "cmin"),
+  units = c(auclast = "mg*h/L", cmin = "mg/L")
+)
+knitr::kable(tbl, caption = "Steady state, 30 mg/kg twice daily: FDA reviewer model vs. review Figures 14 and 16 (medians).")
+```
+
+The simulated medians sit above the figure's -- by 5-12% for AUC and 7-20% for
+Cmin -- in the direction expected from the inducers in the real cohort
+(clearance 21% higher on an inducer), and the figure's groups hold only 8-29
+children each. The ordering across groups -- lowest at 1-4 years, higher in
+infants and at 4-7 years -- matches the figure.
+
+```{r ss-plot, fig.width = 7, fig.height = 4}
+nca_tbl |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  tidyr::separate(treatment, c("model", "group"), sep = ": ") |>
+  dplyr::mutate(group = factor(group, levels = groups$group)) |>
+  ggplot(aes(group, PPORRES, fill = model)) +
+  geom_boxplot(outlier.size = 0.6) +
+  geom_point(data = ref |> dplyr::mutate(group = factor(groups$group, levels = groups$group)),
+             aes(group, auclast), inherit.aes = FALSE, shape = 4, size = 3) +
+  labs(x = "Age group", y = "AUCtau at steady state (mg*h/L)", fill = NULL,
+       caption = "30 mg/kg twice daily; crosses: medians read from review Figure 14 (left).")
+```
+
+# Dose-response and exposure-response models
+
+The response printed in the review is the **percentage reduction** from
+baseline in average daily partial-onset seizure frequency, positive for fewer
+seizures. The library output `seizurefreqcfb` is the **percent change** from
+baseline, negative for fewer seizures, so both models return the negative of
+the review's Emax expression. The plots below show the percentage reduction,
+`-seizurefreqcfb`, on the review's axis.
+
+```{r er-typical}
+mod_dr <- readModelDb("FDA_2008_levetiracetam_doseresponse")
+mod_er <- readModelDb("FDA_2008_levetiracetam_exposureresponse")
+dose_grid <- tidyr::crossing(
+  data.frame(band = c("1 month-4 years", "4-16 years", "Adults"), AGE = c(2, 10, 30)),
+  DOSE_LEV_MGD = seq(0, 4000, by = 50)
+) |>
+  dplyr::mutate(id = as.integer(factor(band)), time = DOSE_LEV_MGD, evid = 0)
+dr <- rxode2::rxSolve(rxode2::zeroRe(mod_dr), dose_grid, returnType = "data.frame",
+                      keep = c("band", "DOSE_LEV_MGD"))
+auc_grid <- data.frame(id = 1L, AUC_LEVETIRACETAM = seq(0, 1500, by = 10)) |>
+  dplyr::mutate(time = AUC_LEVETIRACETAM, evid = 0)
+er <- rxode2::rxSolve(rxode2::zeroRe(mod_er), auc_grid, returnType = "data.frame",
+                      keep = "AUC_LEVETIRACETAM")
+stopifnot(!anyNA(dr$seizurefreqcfb), !anyNA(er$seizurefreqcfb))
+```
+
+```{r figure-8, fig.width = 6, fig.height = 4}
+ggplot(dr, aes(DOSE_LEV_MGD, -seizurefreqcfb, linetype = band)) +
+  geom_line() +
+  labs(x = "Dose (mg/day)", y = "Percentage reduction from baseline (%)", linetype = NULL,
+       caption = "Replicates the typical curves of review Figure 8 (and Figure 3A).")
+```
+
+```{r figure-9, fig.width = 6, fig.height = 4}
+ggplot(er, aes(AUC_LEVETIRACETAM, -seizurefreqcfb)) +
+  geom_line() +
+  labs(x = "Steady-state AUCtau (mg*h/L)", y = "Percentage reduction from baseline (%)",
+       caption = "Replicates the typical curve of review Figure 9 (and Figure 3B); one curve for all age groups.")
+```
+
+At zero exposure the typical response is the placebo effect E0, and at the
+half-maximal exposure it is E0 + Emax / 2.
+
+```{r er-checks}
+at <- function(d, col, x) -d$seizurefreqcfb[d[[col]] == x]
+dr_1m4 <- dr |> dplyr::filter(band == "1 month-4 years")
+stopifnot(
+  abs(at(er, "AUC_LEVETIRACETAM", 0) - 36.6) < 1e-8,
+  abs(at(er, "AUC_LEVETIRACETAM", 660) - (36.6 + 38 * 660 / (662 + 660))) < 1e-8,
+  abs(at(dr_1m4, "DOSE_LEV_MGD", 0) - 36.7) < 1e-8,
+  abs(at(dr_1m4, "DOSE_LEV_MGD", 450) - (36.7 + 38 * 450 / (437 + 450))) < 1e-8,
+  all(er$seizurefreqcfb < 0), all(dr$seizurefreqcfb < 0)
+)
+```
+
+Linking the PK and exposure-response models: the median steady-state AUC of
+each age group under 30 mg/kg twice daily (FDA reviewer model, above) and the
+typical percentage reduction it predicts.
+
+```{r er-link}
+link <- nca_tbl |>
+  dplyr::filter(PPTESTCD == "auclast", grepl("^FDA reviewer", treatment)) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(auc = median(PPORRES), .groups = "drop") |>
+  dplyr::mutate(id = seq_len(n()), time = 0, evid = 0, AUC_LEVETIRACETAM = auc)
+link_out <- rxode2::rxSolve(rxode2::zeroRe(mod_er), link, returnType = "data.frame",
+                            keep = "treatment")
+stopifnot(!anyNA(link_out$seizurefreqcfb))
+link_out |>
+  dplyr::transmute(treatment, AUC_LEVETIRACETAM, reduction = -seizurefreqcfb) |>
+  dplyr::rename("Model: age group" = treatment, "Median AUCtau (mg*h/L)" = AUC_LEVETIRACETAM,
+                "Typical % reduction" = reduction) |>
+  knitr::kable(digits = 1)
+```
+
+The between-subject variability on E50 is very large (438% and 444% in
+Table 14). A stochastic simulation at a fixed AUC of 400 mg*h/L shows the
+spread it implies under the reading used here (see the deviations below).
+
+```{r er-stochastic}
+rxode2::rxSetSeed(20080908)
+er_ev <- data.frame(id = seq_len(200), time = 0, evid = 0, AUC_LEVETIRACETAM = 400)
+er_sim <- rxode2::rxSolve(mod_er, er_ev, returnType = "data.frame")
+stopifnot(!anyNA(er_sim$seizurefreqcfb), all(er_sim$seizurefreqcfb < 0))
+round(quantile(-er_sim$seizurefreqcfb, c(0.05, 0.25, 0.5, 0.75, 0.95)), 1)
+```
+
+# Assumptions and deviations
+
+* **Who fitted which model.** The N01288 PK model was fitted by the sponsor
+  (UCB) and is reproduced from the review's summary of the study report. The
+  second PK model and both Emax models were fitted by the FDA reviewer.
+* **Unfootnoted variability percentages.** Table 23 (sponsor) states that its
+  %CV values are the square root of the variance times 100. Tables 14 and 17
+  (reviewer) carry no footnote; the same reading was assumed, so
+  omega^2 = (CV/100)^2. For the E50 this matters: 443.8% and 438.2% give
+  variances of 19.7 and 19.2 under this reading, against 3.03 and 3.00 if the
+  percentages were exact log-normal CVs (log(1 + CV^2)). The reviewer's PK
+  percentages (37.0%, 23.3%, 11.7%) change little either way.
+* **Variability on E0 and E50, not Emax.** The text says the final models had
+  variability on E0 and Emax, but Table 13 names runs 226 and 236 "IIV on E0
+  and E50" and Table 14 prints "IIV on Emax 0% (Fixed)" with a value for E50.
+  The tables are followed.
+* **Residual error of the Emax models.** Equation 1 includes an additive
+  normal residual, but its variance is not printed; `addSd` is fixed to 0.
+* **Sign of the response.** The output `seizurefreqcfb` is the negative of the
+  printed percentage reduction (see above). E0, Emax and E50 keep the review's
+  positive values.
+* **Dose of the dose-response model.** Table 14 and Figure 8 give the dose only
+  in "mg". It is read as the total daily dose, because the Figure 8 axis runs to
+  4000 mg, past the largest single administration in any trial (1500 mg in
+  adults) but in the range of 60 mg/kg/day for heavier children aged 4-16
+  years.
+* **Age bands.** The dose-response ED50 bands are 1 month to under 4 years
+  (`infant`), 4 to under 16 years (`child`) and 16 years and above (`adult`),
+  as in Table 12 and Section 3.3.2.3. The library's general age-band level
+  names are used; "infant" here spans up to 4 years.
+* **Exposure of the exposure-response model.** The steady-state AUC over one
+  dosing interval (12 h) was imputed by the reviewer from the sponsor's N01288
+  model. The review prints its unit as "mg/L/hr", read as mg*h/L.
+* **Inducer indicator.** The sponsor defines AEDC as at least one inducing AED
+  (PDF p. 47); the reviewer describes the same dataset column as "an inducer or
+  a neutral drug" and notes that the sponsor did not name the drugs (PDF pp. 20,
+  32). Both PK models use `CONMED_EIAED` with the sponsor's definition. The
+  reviewer's text on p. 20 says clearance is "decreased by about 20%" with such
+  comedication; the printed factors (1.19 and 1.21) increase it, and the factors
+  are used.
+* **Text vs. equation for the reviewer's clearance model.** The text says the
+  reviewer chose "model 3" of Table 15, which has no comedication term, but
+  Table 17, Equation 3 and Equation 5.3.2 all include the factor 1.21; the
+  equation is followed. The weight exponent multiplier is 0.873 from
+  Equation 3 (Table 17 rounds it to 0.87; Equation 5's exponent 0.655 is
+  0.75 x 0.873).
+* **Age units.** Age is in years in both PK models. In the reviewer's model this
+  follows from Figure 11A and the statement that the age effect fades after 3-4
+  years; Figure 13's median line is reproduced only with age in years.
+* **Base model not packaged.** The sponsor's base model (Table 22: weight-only
+  covariates) is superseded by the final model and is not packaged. The
+  sponsor's seizure-count exposure-response analysis (report N01308) is
+  summarised only by its ED50 values (153, 217 and 1353 mg/day) and cannot be
+  run.
+* **Virtual cohort.** Weights are approximate CDC 50th-percentile values for
+  age with a 12% CV; no child takes an inducing AED. The figure values used for
+  comparison were read by eye.
+* **Redactions.** The review redacts the sponsor's proposed maintenance dose
+  for children aged 6 months to 4 years and the sponsor's nomogram
+  (Table 24, Figure 24); nothing here depends on them.

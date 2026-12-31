@@ -1,0 +1,26 @@
+names:
+- CONMED_BEDAQUILINE
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is receiving bedaquiline (a diarylquinoline ATP-synthase
+  inhibitor) as a regimen partner during the PK observation period, 0 = no concomitant
+  bedaquiline. Time-fixed for randomised fixed-combination regimen arms. Bedaquiline
+  is a CYP3A4 substrate, so the indicator flags a possible metabolic interaction as
+  well as a regimen contrast.
+reference_category: 0 (no concomitant bedaquiline).
+source_aliases:
+- alias: BDQ
+  note: '`BDQ` -- Salinger 2019 supplemental Table S3 `$INPUT` column; same orientation
+    as the canonical.'
+  from: bullet
+example_models: Salinger_2019_pretomanid.R
+notes: 'Well-formed member of the auto-approved `CONMED_<INN>` family. The gating
+  detail above is load-bearing and easy to get wrong: a data assembler that sets `CONMED_BEDAQUILINE
+  = 1` for a BPaL cohort is correct, and the model must be the thing that declines
+  to apply an effect, not the data. Distinct from `STUDY_C208`, the bedaquiline registration-trial
+  cohort indicator, which is a study flag rather than a comedication flag. Linezolid
+  and clofazimine are further tuberculosis regimen partners that Salinger 2019 carried
+  in its analysis data set; neither retained an effect, so neither is registered here.'
+gloss: canonical for concomitant bedaquiline coadministration indicator
+section: Concomitant / prior medication

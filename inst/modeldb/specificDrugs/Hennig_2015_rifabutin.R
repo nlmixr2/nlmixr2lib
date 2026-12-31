@@ -47,7 +47,7 @@ Hennig_2015_rifabutin <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (female)",
-      notes = "Hennig 2015 Discussion (lines 130-131; line 175-179) and Table 2 covariate-effects block: males have a 1.84-fold higher rifabutin central V/F than females. Cohort: 27 male / 17 female (61 percent male) per Results paragraph 1 (lines 114-115). Effect coded as `(1 + e_sex_vc * (1 - SEXF))` so the female-baseline V/F equals exp(lvc) and males get the 1.84x factor.",
+      notes = "Hennig 2015 Discussion (lines 130-131; line 175-179) and Table 2 covariate-effects block: males have a 1.84-fold higher rifabutin central V/F than females. Cohort: 27 male / 17 female (61 percent male) per Results paragraph 1 (lines 114-115). Effect coded as `(1 + cov_sex_vc * (1 - SEXF))` so the female-baseline V/F equals exp(lvc) and males get the 1.84x factor.",
       source_name = "SEX (paper text uses a male-deviation factor; the source NONMEM column name is in the unrecovered AAC supplement)"
     ),
     SNP_SLCO1B1_RS11045819 = list(
@@ -106,14 +106,14 @@ Hennig_2015_rifabutin <- function() {
     lfdepot <- fixed(log(1)); label("Rifabutin bioavailability F; typical value (fraction)")         # Hennig 2015 Table 2 (Final model row 'Bioavailability F (Fixed)') ; fixed at population value 1 because absolute F is not identifiable from oral-only data.
 
     # Sex covariate effect on rifabutin V/F (males 1.84x higher than
-    # females). Coded as 1 + e_sex_vc * (1 - SEXF) so the female
+    # females). Coded as 1 + cov_sex_vc * (1 - SEXF) so the female
     # baseline equals exp(lvc) and males get the 1.84x factor.
-    e_sex_vc <- 0.84; label("Fractional increase in rifabutin V/F for males relative to females; males +84 percent gives 1.84x factor (unitless)") # Hennig 2015 Discussion (lines 130-131); Table 2 'Increase of V/F for males (factor) = 1.8' (paper text reports 1.84 with an additional decimal place).
+    cov_sex_vc <- 0.84; label("Fractional increase in rifabutin V/F for males relative to females; males +84 percent gives 1.84x factor (unitless)") # Hennig 2015 Discussion (lines 130-131); Table 2 'Increase of V/F for males (factor) = 1.8' (paper text reports 1.84 with an additional decimal place).
 
     # SLCO1B1 rs11045819 covariate effect on rifabutin F.
     # AC heterozygotes get a 1.304x factor; CC homozygotes (the
     # reference) get 1.0.
-    e_snp_slco1b1_rs11045819_fdepot <- 0.304; label("Fractional increase in rifabutin bioavailability F for SLCO1B1 rs11045819 AC carriers relative to CC reference (unitless)") # Hennig 2015 Table 2 'Increase in bioavailability F (percent) for rs11045819 genotype = 30.4'.
+    cov_snp_slco1b1_rs11045819_fdepot <- 0.304; label("Fractional increase in rifabutin bioavailability F for SLCO1B1 rs11045819 AC carriers relative to CC reference (unitless)") # Hennig 2015 Table 2 'Increase in bioavailability F (percent) for rs11045819 genotype = 30.4'.
 
     # ============================================================
     # 25-O-desacetyl rifabutin (metabolite, suffix '_desacetylrbn')
@@ -165,12 +165,12 @@ Hennig_2015_rifabutin <- function() {
     # Sex factor on rifabutin V/F (males 1.84x; females baseline).
     # SEXF = 1 (female) -> factor = 1; SEXF = 0 (male) -> factor = 1.84.
     # ----------------------------------------------------------------
-    sex_vc_factor <- 1 + e_sex_vc * (1 - SEXF)
+    sex_vc_factor <- 1 + cov_sex_vc * (1 - SEXF)
 
     # ----------------------------------------------------------------
     # SLCO1B1 rs11045819 factor on rifabutin F (AC carriers 1.304x).
     # ----------------------------------------------------------------
-    snp_fdepot_factor <- 1 + e_snp_slco1b1_rs11045819_fdepot * SNP_SLCO1B1_RS11045819
+    snp_fdepot_factor <- 1 + cov_snp_slco1b1_rs11045819_fdepot * SNP_SLCO1B1_RS11045819
 
     # ----------------------------------------------------------------
     # Individual rifabutin parameters (allometric weight-scaled).

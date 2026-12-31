@@ -29,6 +29,11 @@ mod <- readModelDb("Thoueille_2026_salmeterol")
 * Article: <https://doi.org/10.1002/psp4.70187>
 * Supplement (Data S1, final NONMEM control stream and data-formatting
   description): <https://doi.org/10.1002/psp4.70187>
+* Conference abstract: Thoueille P, Danion A, Hostrup M, Petrou M, Deventer K,
+  Buclin T, Girardin FR, Mazzoni I, Guidi M. Pharmacometrics-based analysis of
+  salmeterol and its metabolite alpha-hydroxysalmeterol in plasma and urine:
+  practical implications for doping control. PAGE 32 (2024) Abstr 10947.
+  <https://www.page-meeting.org/?abstract=10947>
 
 Salmeterol is a long-acting beta-2 agonist on the World Anti-Doping Agency
 (WADA) Prohibited List, permitted by inhalation up to 200 ug in any 24 h
@@ -109,8 +114,8 @@ digits than the rounded Table 2 column.
 | `lkurine` (k14) | 0.000943 1/h | Data S1 `$THETA` 7; Table 2 `k14` 0.00094 (RSE 22%) |
 | `lkurine_ohsal` (k35) | 0.0147 1/h | Data S1 `$THETA` 8; Table 2 `k35` 0.015 (RSE 22%) |
 | `lurprod` (UR_PROD) | 0.079 L/h | Data S1 `$THETA` 9; Table 2 `UR_PROD` 0.079 (RSE 18%) |
-| `e_athlete_cl` | 1.63 | Data S1 `$THETA` 10; Table 2 theta Athletes on CL_S (RSE 21%) |
-| `e_athlete_kurine` | 2.91 | Data S1 `$THETA` 11; Table 2 theta Athletes on k14 (RSE 15%) |
+| `cov_athlete_cl` | 1.63 | Data S1 `$THETA` 10; Table 2 theta Athletes on CL_S (RSE 21%) |
+| `cov_athlete_kurine` | 2.91 | Data S1 `$THETA` 11; Table 2 theta Athletes on k14 (RSE 15%) |
 | `etalvc` | 0.0262 | Data S1 `$OMEGA` 1; Table 2 omega V1 16% CV |
 | `etalq` | 0.554 | Data S1 `$OMEGA` 2; Table 2 omega Q 86% CV |
 | `etalvp` | 0.171 | Data S1 `$OMEGA` 3; Table 2 omega V2 43% CV |
@@ -144,9 +149,9 @@ published_cv <- c(etalvc = 16, etalq = 86, etalvp = 43, etalcl = 33,
 om$Published <- published_cv[om$name]
 stopifnot(identical(om$`Table 2 CV%`, unname(om$Published)))
 
-sd_names <- c(expSd = 22, expSd_ohsal = 38, expSdUrineSalLow = 29,
-              expSdUrineSalMid = 41, expSdUrineSalHigh = 57,
-              expSdUrineOhsalMid = 38, expSdUrineOhsalHigh = 51)
+sd_names <- c(expSd = 22, expSd_ohsal = 38, expSd_urine_sal_low = 29,
+              expSd_urine_sal_mid = 41, expSd_urine_sal_high = 57,
+              expSd_urine_ohsal_mid = 38, expSd_urine_ohsal_high = 51)
 sig <- ini_df[ini_df$name %in% names(sd_names), c("name", "est")]
 sig$`Table 2 CV%` <- round(sig$est * 100)
 sig$Published <- unname(sd_names[sig$name])

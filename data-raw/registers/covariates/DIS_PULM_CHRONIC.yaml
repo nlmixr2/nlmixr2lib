@@ -1,0 +1,23 @@
+names:
+- DIS_PULM_CHRONIC
+type: binary
+scope: general
+units: (binary)
+description: '1 = subject with chronic pulmonary disease excluding asthma, 0 = absent.
+  The broad ISARIC comorbidity "chronic pulmonary disease (not asthma)", which is
+  wider than COPD: it also covers pulmonary fibrosis, bronchiectasis, interstitial
+  lung disease and other chronic non-asthmatic lung conditions. Time-fixed per subject.
+  Use it when a source classifies the comorbidity with the broad ISARIC "chronic pulmonary
+  disease (not asthma)" category rather than a specific COPD diagnosis.'
+reference_category: 0 (no chronic pulmonary disease).
+example_models: Neant_2021_covid19_mortality.R
+notes: 'Distinct from [[DIS_COPD]], the narrower COPD-specific diagnosis indicator:
+  prefer [[DIS_COPD]] when the source explicitly diagnoses chronic obstructive pulmonary
+  disease, and use `DIS_PULM_CHRONIC` for the broad ISARIC "chronic pulmonary disease
+  (not asthma)" category or an equivalently broad non-asthma chronic-lung-disease
+  comorbidity flag. Also distinct from the asthma indicators [[DIS_SASTHMA]] and [[DIS_SEVERE_ASTHMA]],
+  which the ISARIC "not asthma" qualifier explicitly excludes. General scope because
+  a chronic-pulmonary-disease comorbidity flag recurs across therapeutic areas as
+  a baseline risk descriptor.'
+gloss: canonical for chronic pulmonary disease (excluding asthma) comorbidity indicator
+section: Disease state (cross-population indicators)

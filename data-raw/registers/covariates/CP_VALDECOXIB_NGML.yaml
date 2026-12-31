@@ -1,0 +1,19 @@
+names:
+- CP_VALDECOXIB_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous valdecoxib plasma concentration supplied per record as
+  a time-varying covariate, driving a concentration-effect pain relief model.
+source_aliases:
+- alias: c_3ij
+  note: '`c_3ij` -- Kowalski 2008 equation (4), compound l = 3.'
+  from: bullet
+example_models: Kowalski_2008_valdecoxib_painrelief.R
+notes: 'Reference: enters an Emax term with `ec50 = 68.1 ng/mL` (Kowalski 2008 Table
+  1, Model IIA). Set to 0 for subjects not given valdecoxib. Member of the `CP_<DRUG>_<UNITS>`
+  family. Valdecoxib only; its prodrug parecoxib, if modelled through its own concentration,
+  needs a separate column.'
+gloss: canonical for instantaneous valdecoxib plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

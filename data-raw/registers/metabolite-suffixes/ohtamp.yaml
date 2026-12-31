@@ -1,0 +1,12 @@
+names:
+- ohtamp
+role: (Z)-4'-hydroxytamoxifen, the 4'-ring hydroxylation product of tamoxifen. Carries
+  `central_ohtamp`, the `Cc_ohtamp` observation, `kmet_ohtamp`, `kel_ohtamp` and `propSd_ohtamp`.
+example_models:
+- Puszkiel_2021_tamoxifen.R
+- Puszkiel_2021_tamoxifen_diplotype.R
+notes: 'The trailing `p` stands for the prime: a suffix cannot carry an apostrophe
+  or start with a digit, and the bare `ohtam` is already 4-hydroxytamoxifen. Do not
+  confuse the two; they are different molecules with different activity.'
+gloss: canonical 4'-hydroxytamoxifen suffix
+section: Metabolite / sibling-drug / payload suffixes

@@ -1,0 +1,26 @@
+names:
+- DOSE_KOUMINE_MGKG
+type: continuous
+scope: specific
+units: mg/kg
+description: The koumine (KM; the major alkaloid of Gelsemium elegans) oral-gavage
+  dose per administration of the animal's treatment group, normalised to body weight
+  and expressed in mg/kg. Per-subject (per-group) covariate.
+source_aliases:
+- alias: dosage
+  note: '`dosage` -- Ye 2021 categorical covariate (levels 0.28, 1.4, 7.0 mg/kg).
+    Same orientation and units, no value transformation.'
+  from: bullet
+example_models: Ye_2021_koumine_rat.R
+notes: 'Reference: 0.28 mg/kg -- enters a 3-level categorical effect (0.28, 1.4, 7.0
+  mg/kg). In Ye 2021 the fold-change is applied as `V1 = V1_pop * exp(1.31*[DOSE==1.4]
+  + 1.42*[DOSE==7.0])` on the apparent central volume and `Keff = Keff_pop * exp(-0.76*[DOSE==1.4]
+  - 2.1*[DOSE==7.0])` on the linear PD effect slope. The 0.28 mg/kg reference takes
+  the population value. Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>`
+  family (cf. `DOSE_DYP688_MGKG`, `DOSE_CARBOPLATIN_MGKG`). Carried as its own column
+  because the categorical level cannot be recovered robustly from the mg/kg dose records
+  inside `model()` (float equality) and because the dose effect is an empirical nonlinearity
+  adjustment, not an exposure-response.'
+gloss: canonical for the koumine oral dose per administration of the treatment group,
+  in mg/kg
+section: Inflammation markers

@@ -1,0 +1,30 @@
+names:
+- TER_MAG3
+type: continuous
+scope: general
+units: mL/min
+description: 'Tubular extraction rate of 99mTc-mercaptoacetyltriglycine (MAG3), the
+  whole-kidney tubular secretion clearance measured by MAG3 renography. Not BSA-normalized
+  and not a filtration measurement: MAG3 is handled predominantly by active proximal-tubular
+  secretion, whereas creatinine clearance and 51Cr-EDTA / iohexol clearance measure
+  glomerular filtration. Papers that use TER as their renal-function input typically
+  convert it to a filtration rate with a published regression before it enters the
+  model.'
+source_aliases:
+- alias: TER
+  note: '`TER` -- the bare symbol used by Golzaryan 2025 Table S1 and by the upstream
+    Kletting 2016 PLoS One Table 1 ("TER = tubular extraction rate as determined with
+    the 99mTc Mag3 method"); same quantity in mL/min, no value transformation.'
+  from: bullet
+example_models: Golzaryan_2025_lu177psmaIT_pbpk.R
+notes: 'Reference: used as a direct model input, not as a covariate-effect coefficient.
+  Deliberately NOT folded into `CRCL`. `CRCL` pools creatinine-based and tracer-measured
+  estimates of *glomerular filtration*, normalized to 1.73 m^2; `TER_MAG3` is non-normalized
+  *tubular extraction*, a physiologically distinct process measured by a different
+  tracer, and the two are related only through a cohort-specific regression. Reusing
+  `CRCL` would require an undocumented conversion at data-ingestion time and would
+  silently mix two renal processes under one column. The tracer is named in the canonical
+  because the number is uninterpretable without it -- a tubular extraction rate measured
+  with 131I-OIH is not numerically interchangeable with a MAG3 one.'
+gloss: canonical for tubular extraction rate measured by 99mTc-MAG3 renography
+section: Renal / hepatic function

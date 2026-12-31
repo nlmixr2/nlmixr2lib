@@ -101,22 +101,22 @@ Favie_2020_lidocaine <- function() {
     # body size and was related to PK parameters using allometric
     # relationships with an exponent of 0.75 on clearance and an exponent
     # of 1 on volume of distribution' -- fixed, not estimated.
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on lidocaine clearance (unitless)") # Methods 2.4; Table 4 final-model equation (BW/3.5)^0.75
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on lidocaine volume (unitless)") # Methods 2.4; Table 4 final-model equation (BW/3.5)^1
-    e_wt_cl_megx <- fixed(0.75)
+    cov_wt_cl_megx <- fixed(0.75)
     label("Allometric exponent of body weight on apparent MEGX clearance (unitless)") # Methods 2.4; Table 4 final-model equation (BW/3.5)^0.75
-    e_wt_vc_megx <- fixed(1)
+    cov_wt_vc_megx <- fixed(1)
     label("Allometric exponent of body weight on apparent MEGX volume (unitless)") # Methods 2.4; Table 4 final-model equation (BW/3.5)^1
 
     # ------------------------------------------------------------------
     # Linear covariate effects on clearance.
-    e_page_cl <- 0.0069
+    cov_page_cl <- 0.0069
     label("Linear postmenstrual-age effect on lidocaine clearance; fraction per day of PMA (1/day)") # Table 4 row 'PMA on Cl, %/d' Lidocaine = 0.690 (SIR 95% CI 0.581 - 0.837); equation 0.0069 * (PMA - 280)
-    e_page_cl_megx <- 0.0035
+    cov_page_cl_megx <- 0.0035
     label("Linear postmenstrual-age effect on apparent MEGX clearance; fraction per day of PMA (1/day)") # Table 4 row 'PMA on Cl, %/d' MEGX = 0.350 (SIR 95% CI 0.114 - 0.805); equation 0.0035 * (PMA - 280)
-    e_bodytemp_cl <- 0.0726
+    cov_bodytemp_cl <- 0.0726
     label("Linear body-temperature effect on lidocaine clearance (1/degC)") # Table 4 row 'TEMP on Cl, %/C' Lidocaine = 7.26 (SIR 95% CI 1.63 - 11.2); equation 0.0726 * (TEMP - 36.5); MEGX 'NA'
 
     # ------------------------------------------------------------------
@@ -150,14 +150,14 @@ Favie_2020_lidocaine <- function() {
 
     # Table 4 final-model equations.
     cl <- exp(lcl + etalcl) *
-      (WT / 3.5)^e_wt_cl *
-      (1 + e_page_cl * (pma_days - 280)) *
-      (1 + e_bodytemp_cl * (BODYTEMP - 36.5))
-    vc <- exp(lvc + etalvc) * (WT / 3.5)^e_wt_vc
+      (WT / 3.5)^cov_wt_cl *
+      (1 + cov_page_cl * (pma_days - 280)) *
+      (1 + cov_bodytemp_cl * (BODYTEMP - 36.5))
+    vc <- exp(lvc + etalvc) * (WT / 3.5)^cov_wt_vc
     cl_megx <- exp(lcl_megx + etalcl_megx) *
-      (WT / 3.5)^e_wt_cl_megx *
-      (1 + e_page_cl_megx * (pma_days - 280))
-    vc_megx <- exp(lvc_megx + etalvc_megx) * (WT / 3.5)^e_wt_vc_megx
+      (WT / 3.5)^cov_wt_cl_megx *
+      (1 + cov_page_cl_megx * (pma_days - 280))
+    vc_megx <- exp(lvc_megx + etalvc_megx) * (WT / 3.5)^cov_wt_vc_megx
 
     kel <- cl / vc
     kel_megx <- cl_megx / vc_megx

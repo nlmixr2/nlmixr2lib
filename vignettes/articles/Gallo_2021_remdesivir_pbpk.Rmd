@@ -393,7 +393,7 @@ clearance (0.0084 L/h). Neither affects the lung extracellular RDV
 concentration, which is why Figure 5a shows a single line.
 
 ```{r fig5, fig.width = 8, fig.height = 6}
-lung_etas <- c("etalclin_lung", "etalcl_tn_lung")
+lung_etas <- c("etalclin_lung", "etalcl_lung_tn")
 dose_times <- 24 * (0:4)
 dose_amts <- c(200, 100, 100, 100, 100)
 grid_lung <- sort(unique(c(seq(0, 144, by = 0.25), dose_times + 1, dose_times + 2)))

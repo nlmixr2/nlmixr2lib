@@ -1,0 +1,33 @@
+names:
+- T_DIAG_DIAB
+type: continuous
+scope: general
+units: years
+description: Time elapsed since clinical diagnosis of type 2 diabetes mellitus (T2DM)
+  at study entry, in years. Continuous time-fixed covariate; supply the per-subject
+  duration in years. T2DM-specific (Type 1 cohorts use a separate `T_DIAG_T1D` canonical
+  if registered in the future).
+source_aliases:
+- alias: DUR
+  note: '`DUR` -- used in `Baron_2016_empagliflozin.R` (Baron 2016 Methods column
+    "duration of diabetes"; PK/PD dataset categorisation reported as <1 year / 1-5
+    years / >5 years in Table S2 with 58.5% of patients in the >5 years group).'
+  from: bullet
+example_models:
+- Baron_2016_empagliflozin.R
+- Koomen_2020_dapagliflozin_fpg.R
+- Koomen_2020_dapagliflozin_hct.R
+notes: 'Reference: enters as a power covariate `(T_DIAG_DIAB / 2)^theta` on the model-predicted
+  baseline FPG, on Gmax (the maximal SGLT2-inhibition-driven FPG-reduction), and on
+  kHbA1cout. Reference value 2 years per Baron 2016 Tables S3 and S4. Disease-progression
+  marker complementary to the binary `DIS_DIAB` indicator -- `DIS_DIAB` records the
+  comorbidity at baseline (1/0) while `T_DIAG_DIAB` quantifies how long that diabetes
+  has been present. The covariate is a time-since-event under the canonical `T_<event>`
+  family. Distinct from `T_NUT_SUPP` (time on nutritional supplementation) and `T_POST_ECMO`
+  (time after ECMO decannulation) which are different `T_<event>` siblings. For a
+  baseline-only continuous power-form effect, a 0-year subject (newly diagnosed at
+  study entry) yields `(0/2)^theta = 0` -- supply at least a small floor value (e.g.
+  0.1 year) for newly-diagnosed subjects in simulation; the floor convention should
+  be documented in the per-model `covariateData[[T_DIAG_DIAB]]$notes`.'
+gloss: canonical for time since type 2 diabetes diagnosis
+section: Disease / treatment history

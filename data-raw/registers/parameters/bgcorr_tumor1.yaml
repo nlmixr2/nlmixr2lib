@@ -1,0 +1,21 @@
+names:
+- bgcorr_tumor1
+- bgcorr_tumor2
+- rdens_gi
+- rdens_liver
+- rdens_prostate
+- rdens_spleen
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  bgcorr_tumor1: muscle background fraction in the first tumour imaging ROI.
+  bgcorr_tumor2: muscle background fraction in the second tumour imaging ROI.
+  rdens_gi: PSMA binding-site density in gastrointestinal tract plus pancreas.
+  rdens_liver: PSMA binding-site density in liver.
+  rdens_prostate: PSMA binding-site density in prostate.
+  rdens_spleen: PSMA binding-site density in spleen.
+example_models:
+- Golzaryan_2025_lu177psmaIT_pbpk.R
+- Kletting_2016_lu177psmaIT_pbpk.R
+gloss: canonical parameters shared by the Golzaryan 2025 and Kletting 2016 models
+section: Parameters shared within one model lineage

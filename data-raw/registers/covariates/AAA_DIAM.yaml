@@ -1,0 +1,21 @@
+names:
+- AAA_DIAM
+type: continuous
+scope: specific
+units: mm
+description: Abdominal aortic aneurysm (AAA) maximum infrarenal diameter, ascertained
+  by ultrasound at study entry. Used in vascular disease-progression models as the
+  per-subject baseline severity covariate that anchors the typical-value regression
+  for individual-level growth parameters.
+example_models: Sherer_2012_AAA.R
+notes: 'Reference: used in proportional form `AAA_DIAM / median(AAA_DIAM)` so the
+  effect coefficients represent the contribution at the cohort median. Reference value
+  observed: 32.7 mm (Sherer 2012 cohort median; q1 30.8, q3 36.0). Specific scope
+  until a second model registers the canonical. Time-fixed (baseline-only) per subject
+  -- the value is the single screening ultrasound diameter; the time-evolving AAA
+  diameter during follow-up is the model''s observation, not the covariate. Sherer
+  2012 inclusion criterion (HIMS cohort): 30-49 mm small AAA, so extrapolation outside
+  this range to <30 mm (non-aneurysmal aorta) or >=50 mm (surgical-referral threshold)
+  is not validated by the source.'
+gloss: canonical for baseline abdominal aortic aneurysm diameter
+section: Coagulation / hemostasis biomarkers

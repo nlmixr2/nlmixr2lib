@@ -136,7 +136,7 @@ McNally_2011_mxylene_pbpk <- function() {
     # --- Cardiac output and ventilation --------------------------------------
     qc_per_kg <- fixed(12); label("Cardiac output (L/h/kg^0.75)") # Table 1, QCC
     qp_per_kg <- fixed(12); label("Respiratory rate (L/h/kg^0.75)") # Table 1, QPC
-    e_wt_flow <- fixed(0.75); label("Allometric exponent on cardiac output and ventilation (unitless)") # Table 1, units 'L h-1 BW0.75'; Appendix CSL, CAE = RAE = 0.75
+    cov_wt_flow <- fixed(0.75); label("Allometric exponent on cardiac output and ventilation (unitless)") # Table 1, units 'L h-1 BW0.75'; Appendix CSL, CAE = RAE = 0.75
     # Table 1 also lists a respiratory dead space DS = 0.3. The CSL listing
     # computes QPa = QP*(1 - DS) but never uses it (gas exchange runs on the
     # undiminished ventilation), and the paper's own sensitivity results
@@ -150,10 +150,10 @@ McNally_2011_mxylene_pbpk <- function() {
     fq_liver <- fixed(0.25); label("Liver blood flow, fraction of cardiac output (fraction)") # Table 1, QliC
 
     # --- Tissue masses, fraction of body mass ---------------------------------
-    fv_rapidly_perfused <- fixed(0.09); label("Rapidly perfused tissue mass, fraction of body mass (fraction)") # Table 1, VrpdC
-    fv_slowly_perfused <- fixed(0.604); label("Slowly perfused tissue mass, fraction of body mass (fraction)") # Table 1, VspdC
-    fv_fat <- fixed(0.19); label("Adipose mass, fraction of body mass (fraction)") # Table 1, VfaC
-    fv_liver <- fixed(0.0257); label("Liver mass, fraction of body mass (fraction)") # Table 1, VliC
+    fvol_rapidly_perfused <- fixed(0.09); label("Rapidly perfused tissue mass, fraction of body mass (fraction)") # Table 1, VrpdC
+    fvol_slowly_perfused <- fixed(0.604); label("Slowly perfused tissue mass, fraction of body mass (fraction)") # Table 1, VspdC
+    fvol_fat <- fixed(0.19); label("Adipose mass, fraction of body mass (fraction)") # Table 1, VfaC
+    fvol_liver <- fixed(0.0257); label("Liver mass, fraction of body mass (fraction)") # Table 1, VliC
 
     # --- Partition coefficients (tissue:air and blood:air) -------------------
     pc_blood_air <- fixed(19); label("Blood:air partition coefficient (unitless)") # Table 1, Pba
@@ -194,8 +194,8 @@ McNally_2011_mxylene_pbpk <- function() {
     #    masses are divided by the sum of all fractional masses, while the
     #    liver mass is VliC * BW without renormalisation.
     # -------------------------------------------------------------------
-    qc <- qc_per_kg * WT^e_wt_flow # CSL, QC = QCC*BWc
-    qp <- qp_per_kg * WT^e_wt_flow # CSL, BWr = BW**RAE; ventilation entering gas exchange (CSL QPMC)
+    qc <- qc_per_kg * WT^cov_wt_flow # CSL, QC = QCC*BWc
+    qp <- qp_per_kg * WT^cov_wt_flow # CSL, BWr = BW**RAE; ventilation entering gas exchange (CSL QPMC)
 
     fq_total <- fq_rapidly_perfused + fq_slowly_perfused + fq_fat + fq_liver # CSL, qcci
     q_rapidly_perfused <- fq_rapidly_perfused / fq_total * qc
@@ -203,11 +203,11 @@ McNally_2011_mxylene_pbpk <- function() {
     q_fat <- fq_fat / fq_total * qc
     q_liver <- fq_liver / fq_total * qc
 
-    fv_total <- fv_rapidly_perfused + fv_slowly_perfused + fv_fat + fv_liver # CSL, vti
-    v_rapidly_perfused <- fv_rapidly_perfused / fv_total * WT
-    v_slowly_perfused <- fv_slowly_perfused / fv_total * WT
-    v_fat <- fv_fat / fv_total * WT
-    v_liver <- fv_liver * WT
+    fv_total <- fvol_rapidly_perfused + fvol_slowly_perfused + fvol_fat + fvol_liver # CSL, vti
+    v_rapidly_perfused <- fvol_rapidly_perfused / fv_total * WT
+    v_slowly_perfused <- fvol_slowly_perfused / fv_total * WT
+    v_fat <- fvol_fat / fv_total * WT
+    v_liver <- fvol_liver * WT
 
     # Tissue:blood partition coefficients from tissue:air / blood:air
     pc_rapidly_perfused <- pc_rapidly_perfused_air / pc_blood_air

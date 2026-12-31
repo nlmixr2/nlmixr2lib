@@ -94,17 +94,17 @@ in-file comment naming its source location. They are collected here.
 | Quantity | Value | Source location |
 |---|---|---|
 | `lclmax` (CLmax) | -4.43 log h^-1 = 0.0119 (0.0102, 0.0139) | Table 2, estimated |
-| `lkp_adipose_25d3` (Kp25fm) | 1.54 log = 4.66 (3.6, 6.11) | Table 2, estimated |
+| `lpc_adipose_25d3` (Kp25fm) | 1.54 log = 4.66 (3.6, 6.11) | Table 2, estimated |
 | `lka` (Ka) | 0.19 h^-1, fixed | Table S4 |
-| `lmclh` (MCLH) | 0.222, fixed | Table S4 |
-| `lkp_liver` (Kpl) | 1, fixed | Table S4 |
-| `lkp_other` (Kprb) | 0.09, fixed | Table S4 |
-| `lkp_liver_25d3` (Kp25l) | 1, fixed | Table S4 |
-| `lkp_other_25d3` (Kp25lm) | 4, fixed | Section 3.1 + Figure S7 scan; Table S6 model 9d "FIXED" |
+| `lcl_hepatic` (MCLH) | 0.222, fixed | Table S4 |
+| `lpc_liver` (Kpl) | 1, fixed | Table S4 |
+| `lpc_other` (Kprb) | 0.09, fixed | Table S4 |
+| `lpc_liver_25d3` (Kp25l) | 1, fixed | Table S4 |
+| `lpc_other_25d3` (Kp25lm) | 4, fixed | Section 3.1 + Figure S7 scan; Table S6 model 9d "FIXED" |
 | `lc50` (C50) | 86.3 nmol/L, fixed | Table S4; Table S6 model 9d "FIXED" |
 | `lhill` (gamma) | 5.64, fixed | Table S4; Table S6 model 9d "FIXED" |
 | `fm_25d3` (Fm) | 1/3, fixed | Section 2.3 ("assumed to be 0.33"); Figures S2/S3 equations use 3 and 1/3 |
-| `e_wt_clmax` | 0.75, fixed | Section 2.3; Table S5 models 3-11 |
+| `cov_wt_clmax` | 0.75, fixed | Section 2.3; Table S5 models 3-11 |
 | `etalclmax` | variance 0.332 | Table 2 footnote |
 | `propSd` | 0.109 | Table 2 |
 | `addSd` | 0.00249 nmol/L | Table 2 |
@@ -130,7 +130,7 @@ units are tabulated explicitly.
 | `q_co`, `q_liver`, `q_other`, `q_adipose`, `q_lean` | blood flows | L/h |
 | `v_venous`, `v_arterial`, `v_liver`, `v_adipose`, `v_lean` | volumes | L |
 | `ka` | absorption rate constant | 1/h |
-| `mclh`, `clmax` | hepatic clearances | L/h (see Errata) |
+| `cl_hepatic`, `clmax` | hepatic clearances | L/h (see Errata) |
 | `c50` | half-maximal 25(OH)D3 concentration | nmol/L |
 | `hill`, `fm_25d3`, `kp_*`, `ffm` | shape / partition / fraction | unitless |
 | `endog` | endogenous vitamin D3 input | nmol/h |
@@ -154,7 +154,7 @@ ini_df <- ui$iniDf
 th <- function(nm) ini_df$est[match(nm, ini_df$name)]
 
 clmax_30 <- exp(th("lclmax"))
-clmax_70 <- clmax_30 * (70 / 30)^th("e_wt_clmax")
+clmax_70 <- clmax_30 * (70 / 30)^th("cov_wt_clmax")
 omega_clmax <- ini_df$est[ini_df$name == "etalclmax" &
                             !is.na(ini_df$neta1)][1]
 iiv_cv <- sqrt(exp(omega_clmax) - 1) * 100
@@ -166,8 +166,8 @@ wt0 <- 30
 fm_kg <- wt0 * ffm_of(0)
 lm_kg <- wt0 * (1 - ffm_of(0)) - (1.80 + 0.77 + 0.60) * wt0 / 30
 
-vd_table2  <- 1.80 + 0.60 + 0.77 * exp(th("lkp_liver_25d3")) +
-  fm_kg * exp(th("lkp_adipose_25d3")) + lm_kg * exp(th("lkp_other_25d3"))
+vd_table2  <- 1.80 + 0.60 + 0.77 * exp(th("lpc_liver_25d3")) +
+  fm_kg * exp(th("lpc_adipose_25d3")) + lm_kg * exp(th("lpc_other_25d3"))
 vd_sec41   <- 1.80 + 0.60 + 0.77 * 1 + fm_kg * 4 + lm_kg * 4.71
 
 tibble::tribble(
@@ -288,9 +288,9 @@ scale_states <- function(f) {
   v_ven <- 1.80; v_liv <- 0.77; v_art <- 0.60
   ffm <- ffm_of(0); v_fm <- 30 * ffm; v_lm <- 30 * (1 - ffm) - 3.17
   c(venous_25d3   = f * bl * v_ven,
-    liver_25d3    = f * bl * v_liv * exp(th("lkp_liver_25d3")),
-    adipose_25d3  = f * bl * v_fm  * exp(th("lkp_adipose_25d3")),
-    other_25d3    = f * bl * v_lm  * exp(th("lkp_other_25d3")),
+    liver_25d3    = f * bl * v_liv * exp(th("lpc_liver_25d3")),
+    adipose_25d3  = f * bl * v_fm  * exp(th("lpc_adipose_25d3")),
+    other_25d3    = f * bl * v_lm  * exp(th("lpc_other_25d3")),
     arterial_25d3 = f * bl * v_art)
 }
 

@@ -60,11 +60,11 @@ The same information is available programmatically via
 | `lrbase` (Base_PPA) | log(79.8) % | Table 2 |
 | `lic50` | log(0.924) ug/mL | Table 2 |
 | `limax` | log(72.9) % | Table 2 |
-| `e_age_cl`, `e_wt_cl`, `e_creat_cl` | -0.304, 1.09, -0.566 | Table 2 (footnotes c, d, e) |
-| `e_wt_vc` | 0.694 | Table 2 (footnote f) |
-| `e_age_q`, `e_wt_q` | -0.318, 0.812 | Table 2 (footnotes g, h) |
-| `e_dose_ic50` | -0.989 | Table 2 (footnote i, reference 500 mg) |
-| `e_plt_imax` | 0.17 | Table 2 (footnote j, reference 220 x 10^9/L) |
+| `cov_age_cl`, `cov_wt_cl`, `cov_creat_cl` | -0.304, 1.09, -0.566 | Table 2 (footnotes c, d, e) |
+| `cov_wt_vc` | 0.694 | Table 2 (footnote f) |
+| `cov_age_q`, `cov_wt_q` | -0.318, 0.812 | Table 2 (footnotes g, h) |
+| `cov_dose_ic50` | -0.989 | Table 2 (footnote i, reference 500 mg) |
+| `cov_plt_imax` | 0.17 | Table 2 (footnote j, reference 220 x 10^9/L) |
 | omega CL, V1, Q, V2, IC50 (SD) | 0.182, 0.148, 0.144, 0.265, 1.35 | Table 2 |
 | r V1-CL, Q-CL, V1-Q | 0.626, 0.796, 0.84 | Table 2 |
 | `addSd`, `propSd` | 0.0869 ug/mL, 0.0514 | Table 2 (a1, b1) |
@@ -92,8 +92,8 @@ k21 <- q / vp
 s <- k10 + k12 + k21
 lambda <- (s + c(1, -1) * sqrt(s^2 - 4 * k10 * k21)) / 2
 thalf <- log(2) / lambda
-ic50_1000 <- exp(p[["lic50"]]) * (1000 / 500)^p[["e_dose_ic50"]]
-imax_range <- exp(p[["limax"]]) * (c(159, 323) / 220)^p[["e_plt_imax"]]
+ic50_1000 <- exp(p[["lic50"]]) * (1000 / 500)^p[["cov_dose_ic50"]]
+imax_range <- exp(p[["limax"]]) * (c(159, 323) / 220)^p[["cov_plt_imax"]]
 
 knitr::kable(
   data.frame(

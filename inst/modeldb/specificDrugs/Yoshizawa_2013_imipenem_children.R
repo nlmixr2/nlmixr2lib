@@ -119,7 +119,7 @@ Yoshizawa_2013_imipenem_children <- function() {
     # ===== Structural PK -- Zhang 2025 Table 2, Yoshizawa et al. (2013)
     # row, 'Children' block. All five parameters are per kilogram. =====
     lcl_renal  <- log(0.187);  label("Renal clearance per kg (L/h/kg)")                          # Zhang 2025 Table 2 (Yoshizawa 2013, children): CLr = 0.187 L/h/kg
-    lcl_nonren <- log(0.0711); label("Non-renal clearance per kg (L/h/kg)")                      # Zhang 2025 Table 2 (Yoshizawa 2013, children): CLnr = 0.0711 L/h/kg
+    lcl_nonrenal <- log(0.0711); label("Non-renal clearance per kg (L/h/kg)")                      # Zhang 2025 Table 2 (Yoshizawa 2013, children): CLnr = 0.0711 L/h/kg
     lvc        <- log(0.203);  label("Central volume of distribution per kg (L/kg)")             # Zhang 2025 Table 2 (Yoshizawa 2013, children): V1 = 0.203 L/kg
     lvp        <- log(0.0569); label("Peripheral volume of distribution per kg (L/kg)")          # Zhang 2025 Table 2 (Yoshizawa 2013, children): V2 = 0.0569 L/kg
     lq         <- log(0.0621); label("Intercompartmental clearance per kg (L/h/kg)")             # Zhang 2025 Table 2 (Yoshizawa 2013, children): Q = 0.0621 L/h/kg
@@ -127,8 +127,8 @@ Yoshizawa_2013_imipenem_children <- function() {
     # Linear (exponent 1) body-weight scaling on every disposition
     # parameter. Encoded as fixed exponents so the structural assumption is
     # visible in the metadata rather than buried in the per-kilogram units.
-    e_wt_cl <- fixed(1); label("Linear WT exponent on both clearance arms and Q (unitless)")  # Zhang 2025 Table 2 (Yoshizawa 2013, children): CLr, CLnr and Q reported in L/h/kg
-    e_wt_vc <- fixed(1); label("Linear WT exponent on Vc and Vp (unitless)")                  # Zhang 2025 Table 2 (Yoshizawa 2013, children): V1 and V2 reported in L/kg
+    cov_wt_cl <- fixed(1); label("Linear WT exponent on both clearance arms and Q (unitless)")  # Zhang 2025 Table 2 (Yoshizawa 2013, children): CLr, CLnr and Q reported in L/h/kg
+    cov_wt_vc <- fixed(1); label("Linear WT exponent on Vc and Vp (unitless)")                  # Zhang 2025 Table 2 (Yoshizawa 2013, children): V1 and V2 reported in L/kg
 
     # ===== Inter-individual variability =====
     # SCALE CONVENTION. Zhang 2025 Table 2 prints IIV as a bare percentage
@@ -143,7 +143,7 @@ Yoshizawa_2013_imipenem_children <- function() {
     # IIV is reported on the two clearance arms and V1 only; the review
     # gives no omega for V2 or Q, so none is declared for them.
     etalcl_renal  ~ log(1 + 0.177^2)  # Zhang 2025 Table 2 (Yoshizawa 2013, children): IIV CLr = 17.7%, read as an apparent CV
-    etalcl_nonren ~ log(1 + 0.395^2)  # Zhang 2025 Table 2 (Yoshizawa 2013, children): IIV CLnr = 39.5%, read as an apparent CV
+    etalcl_nonrenal ~ log(1 + 0.395^2)  # Zhang 2025 Table 2 (Yoshizawa 2013, children): IIV CLnr = 39.5%, read as an apparent CV
     etalvc        ~ log(1 + 0.171^2)  # Zhang 2025 Table 2 (Yoshizawa 2013, children): IIV V1 = 17.1%, read as an apparent CV
 
     # ===== Residual error =====
@@ -157,12 +157,12 @@ Yoshizawa_2013_imipenem_children <- function() {
     # Per-kilogram parameters multiplied by body weight. Total clearance is
     # the sum of the renal and non-renal arms; only the sum drives the
     # plasma model, since no urine compartment is carried.
-    cl_renal  <- exp(lcl_renal  + etalcl_renal)  * WT^e_wt_cl
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren) * WT^e_wt_cl
-    cl        <- cl_renal + cl_nonren
-    vc        <- exp(lvc + etalvc) * WT^e_wt_vc
-    vp        <- exp(lvp)          * WT^e_wt_vc
-    q         <- exp(lq)           * WT^e_wt_cl
+    cl_renal  <- exp(lcl_renal  + etalcl_renal)  * WT^cov_wt_cl
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal) * WT^cov_wt_cl
+    cl        <- cl_renal + cl_nonrenal
+    vc        <- exp(lvc + etalvc) * WT^cov_wt_vc
+    vp        <- exp(lvp)          * WT^cov_wt_vc
+    q         <- exp(lq)           * WT^cov_wt_cl
 
     # ----- Micro-constants -----
     kel <- cl / vc

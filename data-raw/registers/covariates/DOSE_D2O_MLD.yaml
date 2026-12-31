@@ -1,0 +1,25 @@
+names:
+- DOSE_D2O_MLD
+type: continuous
+scope: specific
+units: mL/day
+description: Daily oral intake of pure deuterium oxide (D2O), in mL/day (e.g. 84 mL/day
+  during 120 mL/day of 70% D2O labelling and 0 mL/day during washout). Time-varying
+  per-record covariate evaluated with last-observation-carried-forward (`locf`) interpolation.
+source_aliases:
+- alias: DDD
+  note: '`DDD` (in L/day; `DOSE_D2O_MLD / 1000`) -- Kanhai 2016 Supplement Eqs. 1,
+    3, 4 ("daily D2O dose") and Kanhai 2022 Methods ("120 ml of 70% D2O daily for
+    70 days").'
+  from: bullet
+example_models: Kanhai_2022_deuterium.R
+notes: 'Reference: time-varying input rate driving both D2O influx and the body-water
+  turnover rate constant `Kbw = (DDD + DWI) / BW` (Kanhai 2016 Supplement Eqs. 1-4),
+  replacing dose event records. Member of the `DOSE_<DRUG>_<UNITS>` family, following
+  the chemical-formula token precedent of `DOSE_MGSO4_*_G` and the per-day suffix
+  of `DOSE_HYDROXYCHLOROQUINE_MGD`. A time-varying covariate is required rather than
+  infusion dosing events because the published body-water turnover equation places
+  `DDD` inside the outflow rate constant `Kbw = (DDD + DWI) / BW` as well as in the
+  input term.'
+gloss: canonical for daily pure deuterium oxide intake
+section: Drug exposure metrics

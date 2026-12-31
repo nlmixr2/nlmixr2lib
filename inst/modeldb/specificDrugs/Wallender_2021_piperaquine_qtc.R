@@ -114,15 +114,15 @@ Wallender_2021_piperaquine_qtc <- function() {
     lvp2 <- log(1060)  ; label("Apparent second peripheral volume of distribution at the reference weight (L)")                      # Table 2 Volume of peripheral compartment 2 = 1060 L
     lmtt <- log(0.045) ; label("Mean transit time of the absorption chain (day)")                                                      # Table 2 Absorption transit time 0.045 d; ktr = (n+1)/MTT with n = 2
 
-    e_wt_cl <- fixed(0.75) ; label("Allometric exponent of body weight on all clearance parameters, referenced to 8.6 kg (unitless)")       # Methods, "Population PK model"
-    e_wt_vc <- fixed(1)    ; label("Allometric exponent of body weight on all volume parameters, referenced to 8.6 kg (unitless)")          # Methods, "Population PK model"
+    cov_wt_cl <- fixed(0.75) ; label("Allometric exponent of body weight on all clearance parameters, referenced to 8.6 kg (unitless)")       # Methods, "Population PK model"
+    cov_wt_vc <- fixed(1)    ; label("Allometric exponent of body weight on all volume parameters, referenced to 8.6 kg (unitless)")          # Methods, "Population PK model"
 
-    ltm50_cl <- log(96) ; label("Postmenstrual age at which the maturation of piperaquine clearance is half-maximal (week)")               # Table 2 theta Post menstrual age EC50 = 96 weeks
+    ltmat50 <- log(96) ; label("Postmenstrual age at which the maturation of piperaquine clearance is half-maximal (week)")               # Table 2 theta Post menstrual age EC50 = 96 weeks
 
     lfdepot <- fixed(log(1)) ; label("Relative oral bioavailability at the reference covariates and on a directly observed dosing occasion (unitless)")  # Table 2 Relative bioavailability (F) = 1, pre-specified anchor
 
-    e_waz_fdepot       <- 0.113 ; label("Fractional change in relative oral bioavailability per unit of weight-for-age z-score above the cohort median of -0.5 (unitless)")  # Table 2 theta Weight for age z-score = 0.113
-    e_selfadmin_fdepot <- 0.397 ; label("Multiplicative effect of a self-administered rather than directly observed dosing occasion on relative oral bioavailability (unitless)")  # Table 2 theta Self-administered DP = 0.397
+    cov_waz_fdepot       <- 0.113 ; label("Fractional change in relative oral bioavailability per unit of weight-for-age z-score above the cohort median of -0.5 (unitless)")  # Table 2 theta Weight for age z-score = 0.113
+    cov_selfadmin_fdepot <- 0.397 ; label("Multiplicative effect of a self-administered rather than directly observed dosing occasion on relative oral bioavailability (unitless)")  # Table 2 theta Self-administered DP = 0.397
 
     # Table 2 Clearance IIV 27.1%; log(0.271^2 + 1) = 0.0708694
     etalcl  ~ 0.0708694
@@ -176,7 +176,7 @@ Wallender_2021_piperaquine_qtc <- function() {
     # ==================================================================
     le0_qtc <- log(410) ; label("Pre-dose Bazett-corrected QT interval (ms)")                                        # Supplementary Table 2 Pre-drug QTcB = 410 msec (0.5% RSE)
 
-    e_ppq_qtc <- 0.0463 ; label("Increase in the Bazett-corrected QT interval per ng/mL of plasma piperaquine (ms/(ng/mL))")  # Supplementary Table 2 theta Slope = .0463 (45% RSE); 100 ng/mL gives 4.63 msec
+    cov_ppq_qtc <- 0.0463 ; label("Increase in the Bazett-corrected QT interval per ng/mL of plasma piperaquine (ms/(ng/mL))")  # Supplementary Table 2 theta Slope = .0463 (45% RSE); 100 ng/mL gives 4.63 msec
 
     # Supplementary Table 2 interindividual variability on the pre-drug
     # QTcB of 1.4% (41% RSE); log(0.014^2 + 1) = 0.000196
@@ -193,9 +193,9 @@ Wallender_2021_piperaquine_qtc <- function() {
 
   model({
     # ---- embedded PK ------------------------------------------------
-    allom_cl <- (WT / 8.6)^e_wt_cl
-    allom_v  <- (WT / 8.6)^e_wt_vc
-    mat_cl  <- PAGE / (PAGE + exp(ltm50_cl))
+    allom_cl <- (WT / 8.6)^cov_wt_cl
+    allom_v  <- (WT / 8.6)^cov_wt_vc
+    mat_cl  <- PAGE / (PAGE + exp(ltmat50))
 
     iov_fdepot <-
       (OCC ==  1) * etaiov_fdepot_1  + (OCC ==  2) * etaiov_fdepot_2  +
@@ -222,8 +222,8 @@ Wallender_2021_piperaquine_qtc <- function() {
     mtt <- exp(lmtt + etalmtt)
 
     fdepot <- exp(lfdepot + iov_fdepot) *
-      (1 + e_waz_fdepot * (WAZ - (-0.5))) *
-      e_selfadmin_fdepot^SELFADMIN
+      (1 + cov_waz_fdepot * (WAZ - (-0.5))) *
+      cov_selfadmin_fdepot^SELFADMIN
 
     ktr <- 3 / mtt
     kel <- cl / vc
@@ -252,7 +252,7 @@ Wallender_2021_piperaquine_qtc <- function() {
     # is a numerical guard against a solver undershoot only.
     e0_qtc <- exp(le0_qtc + etale0_qtc)
 
-    QTcB <- e0_qtc + e_ppq_qtc * max(Cc, 0)
+    QTcB <- e0_qtc + cov_ppq_qtc * max(Cc, 0)
 
     # Change from the individual's own pre-dose baseline, the quantity
     # the paper reports as the drug effect (4.6 msec per 100 ng/mL).

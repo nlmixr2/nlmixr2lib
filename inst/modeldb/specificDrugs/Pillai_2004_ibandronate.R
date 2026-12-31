@@ -89,7 +89,7 @@ Pillai_2004_ibandronate <- function() {
 
     # K-PD virtual-compartment kinetics (lkel typical value = no-supplement KDE)
     lkel   <- log(0.112)  ; label("K-PD virtual compartment elimination rate KDE, no-supplement reference (1/day)")  # Pillai 2004 Table 4: KDE (MF9853; no supplements) = 0.112 /day
-    lekd50 <- log(17.20)  ; label("Dose-driving rate at half-Emax EKD50 (ug/day)")     # Pillai 2004 Table 4: EKD50 = 17.20 ug/day
+    ledk50 <- log(17.20)  ; label("Dose-driving rate at half-Emax EKD50 (ug/day)")     # Pillai 2004 Table 4: EKD50 = 17.20 ug/day
     lhill  <- log(0.913)  ; label("Hill coefficient HILL (unitless)")                  # Pillai 2004 Table 4: HILL = 0.913
 
     # Calcium + vitamin D supplementation suppression term parameters
@@ -109,10 +109,10 @@ Pillai_2004_ibandronate <- function() {
     # ---------------------------------------------------------------
     # Covariate effect: calcium + vitamin D supplementation on KDE
     # ---------------------------------------------------------------
-    # kel = exp(lkel + e_cavitd_kel * CONMED_CAVITD)
+    # kel = exp(lkel + cov_cavitd_kel * CONMED_CAVITD)
     # When CONMED_CAVITD = 0: kel = 0.112 /day (no-supplement)
     # When CONMED_CAVITD = 1: kel = 0.014 /day (with supplements)
-    e_cavitd_kel <- log(0.014 / 0.112)  ; label("Effect of CONMED_CAVITD on KDE; ratio; supplements give 8-fold slower KDE; log-scale ratio (unitless)")  # Pillai 2004 Table 4: KDE (MF4361/MF4411; with supplements) = 0.014 /day vs KDE (MF9853; no supplements) = 0.112 /day; ratio = 0.014/0.112 = 0.125
+    cov_cavitd_kel <- log(0.014 / 0.112)  ; label("Effect of CONMED_CAVITD on KDE; ratio; supplements give 8-fold slower KDE; log-scale ratio (unitless)")  # Pillai 2004 Table 4: KDE (MF4361/MF4411; with supplements) = 0.014 /day vs KDE (MF9853; no supplements) = 0.112 /day; ratio = 0.014/0.112 = 0.125
 
     # ---------------------------------------------------------------
     # Inter-individual variability (Pillai 2004 Table 4 BSV CV %)
@@ -121,7 +121,7 @@ Pillai_2004_ibandronate <- function() {
     etalksyn   ~ log(0.26^2 + 1)        # Pillai 2004 Table 4: BSV(KS) = 26% CV -> log-normal variance ~ 0.0654
     etalkdeg   ~ log(0.34^2 + 1)        # Pillai 2004 Table 4: BSV(KD) = 34% CV -> log-normal variance ~ 0.1094
     etalkel    ~ log(0.30^2 + 1)        # Pillai 2004 Table 4: BSV(KDE, MF9853 / no-supp) = 30% CV -> log-normal variance ~ 0.0862. NB: Table 4 also reports BSV 139% CV in the supplemented studies; the higher with-supplement variability is documented in the vignette but the single etalkel variance is taken from the better-controlled no-supplement cohort per the paper's narrative.
-    etalekd50  ~ log(0.83^2 + 1)        # Pillai 2004 Table 4: BSV(EKD50) = 83% CV -> log-normal variance ~ 0.5240
+    etaledk50  ~ log(0.83^2 + 1)        # Pillai 2004 Table 4: BSV(EKD50) = 83% CV -> log-normal variance ~ 0.5240
     etalvit    ~ log(0.50^2 + 1)        # Pillai 2004 Table 4: BSV(VIT) = 50% CV -> log-normal variance ~ 0.2231
     etalkvit   ~ log(1.92^2 + 1)        # Pillai 2004 Table 4: BSV(KVIT) = 192% CV -> log-normal variance ~ 1.5446
     etalfdepot ~ log(0.52^2 + 1)        # Pillai 2004 Table 4: BSV(F, 2.5 mg) = 52% CV -> log-normal variance ~ 0.2393
@@ -144,8 +144,8 @@ Pillai_2004_ibandronate <- function() {
     # ---------------------------------------------------------------
     ksyn  <- exp(lksyn  + etalksyn)
     kdeg  <- exp(lkdeg  + etalkdeg)
-    kel   <- exp(lkel   + etalkel + e_cavitd_kel * CONMED_CAVITD)
-    ekd50 <- exp(lekd50 + etalekd50)
+    kel   <- exp(lkel   + etalkel + cov_cavitd_kel * CONMED_CAVITD)
+    edk50 <- exp(ledk50 + etaledk50)
     hill  <- exp(lhill)
     vit   <- exp(lvit   + etalvit)
     kvit  <- exp(lkvit  + etalkvit)
@@ -171,7 +171,7 @@ Pillai_2004_ibandronate <- function() {
     #    DODR -> infinity (full KS inhibition).
     # ---------------------------------------------------------------
     dodr_ug <- kel * central * 1000
-    inh_factor <- 1 - dodr_ug^hill / (ekd50^hill + dodr_ug^hill)
+    inh_factor <- 1 - dodr_ug^hill / (edk50^hill + dodr_ug^hill)
 
     # ---------------------------------------------------------------
     # 4. ODE system. central decays at KDE (rate kel); the uCTX pool

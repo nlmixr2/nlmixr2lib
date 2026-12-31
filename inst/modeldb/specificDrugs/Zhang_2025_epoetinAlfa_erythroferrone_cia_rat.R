@@ -74,6 +74,10 @@ Zhang_2025_epoetinAlfa_erythroferrone_cia_rat <- function() {
     "peripheral1_carb",
     "peripheral2_carb"
   )
+  paper_specific_parameters <- c(
+    "lmch",
+    "lrm"
+  )
 
   compartmentData <- list(
     central = list(analyte = "epoetin alfa", units = "mIU/kg", specimen = "plasma", verified = TRUE),

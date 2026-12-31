@@ -254,9 +254,9 @@ s0 <- solve_days(nodrug)
 th <- exp(ui$theta)
 names(th) <- sub("^l", "", names(th))
 stopifnot(
-  max(abs(s0$RBC / th[["bl_rbc"]] - 1)) < 1e-6,
-  max(abs(s0$MCV / th[["bl_mcv"]] - 1)) < 1e-6,
-  max(abs(s0$hbf_mc / th[["bl_fm"]] - 1)) < 1e-6
+  max(abs(s0$RBC / th[["rbase_rbc"]] - 1)) < 1e-6,
+  max(abs(s0$MCV / th[["rbase_mcv"]] - 1)) < 1e-6,
+  max(abs(s0$hbf_mc / th[["rbase_fm"]] - 1)) < 1e-6
 )
 
 daily <- make_regimen(1L, "daily", dose_days = seq(0, 2999), n_days = 3000)
@@ -264,12 +264,12 @@ s1 <- solve_days(daily)
 last <- s1[s1$time == 2999, ]
 C <- last$Cavg_uM
 ci_ss <- th[["kmet"]] * C / (th[["kmmet"]] + C) / th[["kdi"]]
-fm_ss <- (th[["kdf"]] * th[["bl_fm"]] +
+fm_ss <- (th[["kdf"]] * th[["rbase_fm"]] +
   th[["kaf"]] * ci_ss^th[["hill_hbf"]] / (th[["kaf50"]]^th[["hill_hbf"]] + ci_ss^th[["hill_hbf"]])) / th[["kdf"]]
 kde_ss <- th[["kdemax"]] * (1 - C / (th[["kde50"]] + C))
 kdse_ss <- th[["kdsemax"]] * C / (th[["kdse50"]] + C)
-prol0 <- th[["kdemax"]] * th[["bl_rbc"]] / th[["kte"]]
-kpemax <- th[["kte"]] * prol0 * (th[["psi_rbc"]]^th[["gamma_rbc"]] + th[["bl_rbc"]]^th[["gamma_rbc"]]) /
+prol0 <- th[["kdemax"]] * th[["rbase_rbc"]] / th[["kte"]]
+kpemax <- th[["kte"]] * prol0 * (th[["psi_rbc"]]^th[["gamma_rbc"]] + th[["rbase_rbc"]]^th[["gamma_rbc"]]) /
   th[["psi_rbc"]]^th[["gamma_rbc"]]
 rbc_ss <- uniroot(function(ne) {
   kpemax * th[["psi_rbc"]]^th[["gamma_rbc"]] / (th[["psi_rbc"]]^th[["gamma_rbc"]] + ne^th[["gamma_rbc"]]) -
@@ -278,7 +278,7 @@ rbc_ss <- uniroot(function(ne) {
 ss <- data.frame(
   quantity = c("MCV (fL)", "Mean cell HbF (pg)", "RBC (10^12/L)"),
   simulated = c(last$MCV, last$hbf_mc, last$RBC),
-  analytic = c(th[["bl_mcv"]] + th[["alpha_mcv"]] * C, fm_ss, rbc_ss)
+  analytic = c(th[["rbase_mcv"]] + th[["alpha_mcv"]] * C, fm_ss, rbc_ss)
 )
 knitr::kable(ss, digits = 4, caption = "Day-3000 state vs. analytic steady state, uninterrupted 20 mg/kg/day.")
 stopifnot(all(abs(ss$simulated / ss$analytic - 1) < 1e-3))

@@ -1,0 +1,37 @@
+names:
+- prob_tolae0
+- prob_tolae1
+- prob_tolae2
+- prob_tolae3
+- prob_tolae_ge1
+- prob_tolae_ge2
+- prob_tolae_ge3
+role: Probabilities (0..1) attached to the number of tolerability-related adverse
+  events a patient has over a fixed treatment window, grouped as 0, 1, 2, or 3 or
+  more. `prob_tolae<k>` is the probability of exactly `k` events, with `prob_tolae3`
+  the open top category (3 or more); `prob_tolae_ge<k>` is the cumulative probability
+  of `k` or more events. Output by a static proportional-odds model driven by a dose
+  or exposure covariate; observed through the ordinal endpoint `tolae`.
+source_aliases:
+- alias: '0'
+  note: '`probability of having none, one, two, or three or more adverse effects`
+    and `risk of three or more tolerability-related adverse events` -- te Brake 2021
+    Methods and Results; Figure 3 legend `0`, `>=1`, `>=2`, `>=3`.'
+  from: header
+example_models:
+- TeBrake_2021_rifampicin_tolerability_dose.R
+- TeBrake_2021_rifampicin_tolerability_auc.R
+notes: 'Members of the `prob_<endpoint>` family, validated by `probOutputRegex`; documented
+  here because the suffix direction is load-bearing. **`_ge<k>` is cumulative upwards
+  and `<k>` bare is exact**, as for `prob_umss*`. "Tolerability-related" follows the
+  source''s composite: every event in a system organ class that holds at least one
+  tolerability-related event (gastrointestinal, skin, nervous system, musculoskeletal,
+  eye, general disorders, respiratory), with laboratory abnormalities and related
+  disorders excluded. It is therefore a count, not a severity grade, and is distinct
+  from the graded composites `prob_teae_grade2` / `prob_teae_grade3` / `prob_aeg34`
+  and from the any-event or any-reaction probabilities `prob_ae` / `prob_adr`, which
+  score whether at least one event occurs (that is `prob_tolae_ge1` here only when
+  the event definitions coincide).'
+gloss: canonical tolerability-related adverse-event count category and cumulative
+  probability outputs
+section: Survival / dropout cumulative-hazard compartments

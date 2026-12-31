@@ -1,0 +1,36 @@
+names:
+- TPCSK9_BASE
+type: continuous
+scope: specific
+units: ng/mL
+description: 'Total (free plus drug-bound) serum PCSK9 concentration measured before
+  the first dose of an anti-PCSK9 therapeutic, held time-fixed per subject. Pre-treatment
+  there is no therapeutic antibody in circulation, so the "bound" fraction is nil
+  and the column measures the endogenous total pool; it is nonetheless distinct from
+  the free baseline value because the assay formats differ and endogenous PCSK9 also
+  circulates bound to LDL particles. Units: document per-model in `covariateData[[TPCSK9_BASE]]$units`
+  if a different unit is used.'
+source_aliases:
+- alias: TBSPCSK9
+  note: '`TBSPCSK9` -- Nicolas 2019 Table 2 footnote b covariate name; also the Nolain
+    2022 Eq. 6 name.'
+  from: bullet
+example_models:
+- Nicolas_2019_alirocumab.R
+- Nolain_2022_alirocumab.R
+notes: 'Reference: Nicolas 2019 enters it UNCENTRED (`EC50 = (1.44 + 0.00219 * TBSPCSK9)
+  * 1.21^HDSTATIN`), so its model intercept is an extrapolation to zero total PCSK9
+  that is never realised; a model that centres it should record the reference in `covariateData[[TPCSK9_BASE]]$notes`.
+  Observed 5th-50th-95th percentiles 355 / 644 / 1130 ng/mL (Nicolas 2019 Sect. 3.5).
+  Time-fixed baseline companion to `TPCSK9`, on the same `TBILI` / `TBILI_BASE` pattern
+  the register already uses for total bilirubin -- carry both columns whenever a model
+  fits a baseline effect and a time-varying effect of the same analyte on different
+  parameters, as Nicolas 2019 does (baseline total on EC50, time-varying total on
+  Emax). Distinct from `PCSK9`, which is the baseline **free** (unbound) value and
+  is the covariate on Emax and on the Hill coefficient in the same model: a data set
+  that populates one from the other shifts the covariate by roughly two-fold. Nicolas
+  2019 computed the baseline as the mean of all measurements taken before the first
+  dose, including screening (Sect. 2.3); record the per-model baseline definition,
+  since a single pre-dose draw and a screening-inclusive mean are not the same quantity.'
+gloss: canonical for per-subject baseline total PCSK9 (time-fixed)
+section: Cardiometabolic / target biomarkers

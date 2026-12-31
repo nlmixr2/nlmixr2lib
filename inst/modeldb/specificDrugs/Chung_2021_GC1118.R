@@ -114,7 +114,7 @@ Chung_2021_GC1118 <- function() {
     lksyn <- log(2390); label("EGFR production rate in the peripheral compartment, RB (pmol/h)") # Table 2 RB = 2390.0 pmol/h
     lcl_complex <- log(63.4); label("Clearance of EGFR and of the GC1118-EGFR complex, CLB = CLC (mL/h)") # Table 2 'CLB and CLC' = 63.4 mL/h
     lkd <- fixed(log(0.16)); label("GC1118-EGFR equilibrium dissociation constant, KD (nM)") # Table 2 KD = 0.16 nM, fixed (in vitro value, Methods ref 6)
-    e_wt_cl <- 0.8; label("Power exponent of (WT/70) on CLA (unitless)") # Table 2 power term of standardized body weight on CLA = 0.8
+    cov_wt_cl <- 0.8; label("Power exponent of (WT/70) on CLA (unitless)") # Table 2 power term of standardized body weight on CLA = 0.8
 
     # IIV: full 9 x 9 block in the order of the control stream $OMEGA
     # BLOCK(9) and of the Table 2 correlation matrix (CLA, VC, Q, VP, D1, RB,
@@ -155,7 +155,7 @@ Chung_2021_GC1118 <- function() {
     oc2 <- (OCC == 2)
     iov_q <- oc1 * etaiov_q_1 + oc2 * etaiov_q_2
 
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
     vc <- exp(lvc + etalvc)
     q <- exp(lq + etalq + iov_q)
     vp <- exp(lvp + etalvp)

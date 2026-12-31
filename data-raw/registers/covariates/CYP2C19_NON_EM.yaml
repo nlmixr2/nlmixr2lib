@@ -1,0 +1,36 @@
+names:
+- CYP2C19_NON_EM
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject is genotyped as a CYP2C19 poor metabolizer (homozygous loss-of-function,
+  e.g. *2/*2, *2/*3, *3/*3) OR a heterozygous-extensive metabolizer (one functional
+  allele and one loss-of-function allele, e.g. *1/*2, *1/*3); 0 = subject is genotyped
+  as a homozygous extensive metabolizer (both alleles functional, *1/*1). Distinct
+  from `CYP2C19_PM` (strict homozygous-PM only) and from `CYP2C19_IM` (intermediate-metabolizer-only);
+  CYP2C19_NON_EM is a paper-defined composite of PM + IM that the source paper used
+  as a single multiplicative covariate on clearance.
+reference_category: 0 (homozygous extensive metabolizer; both *1 alleles).
+source_aliases:
+- alias: PM
+  note: '`PM` (Wahlby 2004 / Walsh 2004 voriconazole source-column convention) --
+    used in `Wahlby_2004_voriconazole.R`. Note that the column name `PM` in this paper
+    denotes the composite non-EM group, not the strict CYP2C19_PM phenotype; users
+    converting from the source paper''s data should not collapse `PM` to canonical
+    `CYP2C19_PM` without re-checking the genotype-to-indicator mapping.'
+  from: bullet
+- alias: CYP2C19
+  note: '`CYP2C19` (Guo 2020 valproic acid, Figure 4 legend) -- coded 1 = `*1/*1`,
+    2 = `*1/*2`, `*1/*3`, `*2/*2`, `*2/*3` or `*3/*3`; `CYP2C19_NON_EM = CYP2C19 -
+    1`. `*17` was genotyped but not used in the grouping.'
+  from: bullet
+example_models:
+- Wahlby_2004_voriconazole.R
+- Guo_2020_valproic_acid.R
+notes: Specific scope because the PM+IM composite grouping is paper-defined; future
+  papers that report PM and IM separately should use the strict `CYP2C19_PM` and `CYP2C19_IM`
+  canonicals instead. The Wahlby 2004 / Walsh 2004 voriconazole encoding has been
+  retained because the source paper does not provide separate per-genotype coefficient
+  estimates.
+gloss: canonical for composite CYP2C19 non-homozygous-extensive-metabolizer indicator
+section: Pharmacogenomic SNPs

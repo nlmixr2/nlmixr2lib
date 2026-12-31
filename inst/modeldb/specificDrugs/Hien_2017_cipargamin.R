@@ -106,7 +106,7 @@ Hien_2017_cipargamin <- function() {
         "values 10, 15, 20, 21 (one patient administered 21 mg in error;",
         "analysed in the 20-mg cohort per Table 1 footnote a), or 30 mg).",
         "Enters the PD sub-model through the dose-dependent typical Emax",
-        "equation Emax_i = TVEmax * (DOSE_CIPARGAMIN_MG / 10)^e_dose_emax",
+        "equation Emax_i = TVEmax * (DOSE_CIPARGAMIN_MG / 10)^cov_dose_emax",
         "(Hien 2017 Table 3 equation 7). Constant within a subject in the",
         "single-dose study design; must still be carried as a data column",
         "because the PD term evaluates at simulation time."
@@ -173,7 +173,7 @@ Hien_2017_cipargamin <- function() {
     lmtt    <- log(0.867);  label("Mean transit time MTT through the NN = 3 transit compartments (h)")        # Hien 2017 Table 3 row 'MTT (h) = 0.867 (95% CI 0.682-1.11; %RSE 12.6)'
     lka     <- log(1.65);   label("First-order absorption rate constant Ka from the last transit to central (1/h)")   # Hien 2017 Table 3 row 'Ka (1/h) = 1.65 (95% CI 1.04-2.81; %RSE 25.2)'
     lfdepot <- fixed(log(1));  label("Reference relative oral bioavailability F; 100% (fraction)")   # Hien 2017 Table 3 row 'F (%) = 100 fix' (paper fixes typical F to 100% and estimates only its IIV)
-    nn_fix  <- fixed(3);    label("Number of Savic-style transit compartments, integer-valued (unitless)")           # Hien 2017 Table 3 row 'No. trans comp = 3 fix' (paper fixed the number of transit compartments at 3 during estimation)
+    ntr  <- fixed(3);    label("Number of Savic-style transit compartments, integer-valued (unitless)")           # Hien 2017 Table 3 row 'No. trans comp = 3 fix' (paper fixed the number of transit compartments at 3 during estimation)
 
     # Fixed allometric exponents (Methods 'Pharmacokinetic modeling'
     # paragraph: 'Body weight was incorporated as a fixed allometric function
@@ -181,8 +181,8 @@ Hien_2017_cipargamin <- function() {
     # Holford 0.75 exponent on CL/F and 1.0 on V/F; the paper's supplement
     # (Text S1) with the explicit allometric equations was not available when
     # this model was built. See vignette Assumptions and deviations.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on cipargamin CL/F with body weight (unitless)") # Methods 'Pharmacokinetic modeling' + canonical Anderson-Holford 0.75
-    e_wt_vc <- fixed(1.0);  label("Allometric exponent on cipargamin V/F with body weight (unitless)")  # Methods 'Pharmacokinetic modeling' + canonical Anderson-Holford 1.0
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on cipargamin CL/F with body weight (unitless)") # Methods 'Pharmacokinetic modeling' + canonical Anderson-Holford 0.75
+    cov_wt_vc <- fixed(1.0);  label("Allometric exponent on cipargamin V/F with body weight (unitless)")  # Methods 'Pharmacokinetic modeling' + canonical Anderson-Holford 1.0
 
     # =========================================================================
     # PD: two-population parasite clearance model (Hien 2017 Table 3)
@@ -192,7 +192,7 @@ Hien_2017_cipargamin <- function() {
     # 48-h intraerythrocytic cycle, references 14 and 15 in the paper).
     # Emax is dose-dependent through equation 7: Emax_i = TVEmax *
     # (dose/10)^COVdose_Emax with dose in mg and the reference dose 10 mg
-    # (the smallest cohort). e_dose_emax is estimated on the linear scale
+    # (the smallest cohort). cov_dose_emax is estimated on the linear scale
     # per Table 3.
     # =========================================================================
     lkgrow      <- fixed(log(0.0479));  label("Asexual-parasite growth rate constant Kgrow; = ln(10)/48 for 10-fold multiplication per 48-h cycle (1/h)") # Hien 2017 Table 3 row 'K_grow (1/h) = 0.0479 fix' (paper: 'K_grow was fixed to 10 per life cycle (i.e., 48 h)')
@@ -200,7 +200,7 @@ Hien_2017_cipargamin <- function() {
     lec50       <- log(0.354);          label("Cipargamin concentration giving half-maximal parasite-kill rate EC50 (ng/mL)")                                    # Hien 2017 Table 3 row 'EC50 (ng/ml) = 0.354 (95% CI 0.222-0.466; %RSE 16.7)'
     lfsen       <- log(0.991);          label("Population fraction of asexual parasites that are fully drug-sensitive at enrolment Fsen (fraction)")             # Hien 2017 Table 3 row 'F_sen (%) = 99.1 (95% CI 98.8-99.4; %RSE 0.132)'
     lkact       <- log(0.0987);         label("First-order activation rate of refractory to sensitive parasites Kact (1/h)")                                     # Hien 2017 Table 3 row 'K_act (1/h) = 0.0987 (95% CI 0.0592-0.123; %RSE 14.7)'
-    e_dose_emax <- 0.0463;              label("Power exponent of administered dose on typical Emax; Emax_i = TVEmax * (DOSE_CIPARGAMIN_MG/10)^e_dose_emax (unitless)") # Hien 2017 Table 3 row 'COVdose_E_max = 0.0463 (95% CI 0.0318-0.0604; %RSE 14.9)' with reference dose 10 mg per equation 7 in the supplemental text
+    cov_dose_emax <- 0.0463;              label("Power exponent of administered dose on typical Emax; Emax_i = TVEmax * (DOSE_CIPARGAMIN_MG/10)^cov_dose_emax (unitless)") # Hien 2017 Table 3 row 'COVdose_E_max = 0.0463 (95% CI 0.0318-0.0604; %RSE 14.9)' with reference dose 10 mg per equation 7 in the supplemental text
 
     # =========================================================================
     # Between-subject variability (BSV / IIV). All values converted from the
@@ -242,8 +242,8 @@ Hien_2017_cipargamin <- function() {
     #    and V/F only (Methods 'Pharmacokinetic modeling'); MTT, Ka, and F
     #    are body-weight-independent.
     # =========================================================================
-    cl     <- exp(lcl + etalcl)         * (WT / 59)^e_wt_cl
-    vc     <- exp(lvc)                  * (WT / 59)^e_wt_vc
+    cl     <- exp(lcl + etalcl)         * (WT / 59)^cov_wt_cl
+    vc     <- exp(lvc)                  * (WT / 59)^cov_wt_vc
     mtt    <- exp(lmtt + etalmtt)
     ka     <- exp(lka + etalka)
     fdepot <- exp(lfdepot + etalfdepot)
@@ -253,7 +253,7 @@ Hien_2017_cipargamin <- function() {
     # (following the convention used in Bienczak_2016_nevirapine.R and
     # Ali_2018_amodiaquine.R). The final transit-to-central step is at
     # rate ka rather than ktr.
-    ktr <- nn_fix / mtt
+    ktr <- ntr / mtt
 
     # Elimination rate constant.
     kel <- cl / vc
@@ -264,7 +264,7 @@ Hien_2017_cipargamin <- function() {
     #    limitation of the log-normal-on-fraction encoding).
     # =========================================================================
     emax_typical <- exp(lemax + etalemax)
-    emax         <- emax_typical * (DOSE_CIPARGAMIN_MG / 10)^e_dose_emax
+    emax         <- emax_typical * (DOSE_CIPARGAMIN_MG / 10)^cov_dose_emax
     ec50         <- exp(lec50)
     fsen         <- exp(lfsen + etalfsen)
     kact         <- exp(lkact + etalkact)

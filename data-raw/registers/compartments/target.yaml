@@ -1,0 +1,11 @@
+names:
+- target
+role: Free target species in TMDD / receptor-binding models (amount).
+example_models:
+- Henrich_2021_selatogrel.R
+- Keller_2024_BI836880.R
+- Ouerdani_2025_ibrutinib.R
+notes: Location-suffixed variants (`target_csf`, `target_isf`, `target_peripheral`)
+  are accepted via `targetLocationRegex`.
+gloss: canonical target compartment
+section: Standard drug-disposition compartments

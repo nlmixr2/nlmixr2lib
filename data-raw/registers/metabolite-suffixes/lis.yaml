@@ -1,0 +1,12 @@
+names:
+- lis
+role: 'Insulin lispro (rapid-acting analogue). Names both the lispro depot and the
+  shared lispro disposition system that insulin lispro protamine suspension also feeds:
+  `depot_lis`, `central_lis`, `lka_lis`, `lcl_lis`, `lvc_lis`, `Cc_lis`.'
+source_aliases:
+- alias: Lispro
+  note: '`Lispro` -- Tham 2017 Supplement Methods.'
+  from: header
+example_models: Tham_2017_insulin.R
+gloss: canonical insulin lispro sibling-drug suffix
+section: Subcutaneous insulin product suffixes

@@ -1,0 +1,11 @@
+names:
+- a_skin
+role: 'Skin organ compartment in mass-balance PBPK extractions. Flow-limited: `Q_skin
+  * (CA - C_skin/pc_skin)`.'
+example_models:
+- Decrane_2023_oxyfluorfen_rat.R
+- Decrane_2023_oxyfluorfen_human.R
+notes: The bare `skin` form is also canonical; PBPK organ-amount models use the `a_`
+  prefix alongside `a_liver` / `a_kidney` / `a_muscle`.
+gloss: canonical PBPK skin-amount compartment
+section: PBPK organ-amount compartments (a_<organ> namespace)

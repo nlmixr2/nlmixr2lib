@@ -1,0 +1,7 @@
+names:
+- acdap
+role: 3-N-acetyl-3,4-diaminopyridine (3-Ac DAP), inactive N-acetyl metabolite of 3,4-diaminopyridine
+  (amifampridine) free base produced by N-acetyltransferases.
+example_models: Thakkar_2017_amifampridine.R
+gloss: canonical 3-N-acetyl-3,4-diaminopyridine suffix
+section: Metabolite / sibling-drug / payload suffixes

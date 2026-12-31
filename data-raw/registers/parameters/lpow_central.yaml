@@ -1,0 +1,21 @@
+names:
+- lpow_central
+- pow_central
+type: paper-named-param
+role: Dimensionless exponent applied to the central-compartment drug amount in a power-form
+  stimulus, `stim_drug <- stim_central * central^pow_central`. `pow_central = 1` makes
+  the stimulus proportional to the amount; `pow_central < 1` flattens it at high amounts.
+  Inside `model()` the bare name is `pow_central`; `lpow_central` is used in `ini()`
+  because the exponent is strictly positive. Extends the `lpow_<x>` exponent family,
+  whose other members (`pow_elf`, `pow_prostate`, `pow_lung`) are exponents of plasma-to-tissue
+  links; here `<x>` names the DRIVER state of a stimulus.
+source_aliases:
+- alias: Sloped
+  note: '`Sloped`, `SLOPE` -- Jung 2026 Table 2 No. 16 and the Data S2 control stream.'
+  from: bullet
+example_models: Jung_2026_pcab_mbma.R
+notes: 'Not a Hill coefficient (`gamma`): there is no `ec50` and the exponent acts
+  on the amount alone. The value is tied to the amount unit of the driver (mg in the
+  founding example), because `stim_central` absorbs the unit.'
+gloss: canonical power exponent on the central amount in a stimulus term
+section: Paper-named mechanistic parameters

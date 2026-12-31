@@ -1,0 +1,12 @@
+names:
+- k_tissue_central
+type: paper-named-param
+role: First-order rate constant (1 / time) returning drug from a single lumped tissue
+  compartment to systemic plasma, the efflux partner of the influx `kp_tissue` in
+  a two-compartment tissue-exchange model.
+example_models: Gasselhuber_2012_doxorubicin_liposomal_mouse_qsp.R
+notes: Registered 2026-12-26, following the `k_<from>_<to>` shape. Use it only where
+  the model really lumps the periphery into one unnamed tissue; a named organ takes
+  `k_<organ>_central`.
+gloss: canonical lumped-tissue-to-central transfer rate constant
+section: Paper-named mechanistic parameters

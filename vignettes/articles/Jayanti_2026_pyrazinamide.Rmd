@@ -81,19 +81,19 @@ comment naming its origin. They are collected here for review.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | Structural model (1-cmt, first-order absorption and elimination) | n/a | Results, "Population pharmacokinetics model of PZA"; absorption-delay models all rejected |
-| `lclIndonesian` (CL/F, Indonesian) | 3.18 L/h | Table 2, `CL/F Indonesian; = theta1` (RSE 4.7%) |
-| `lclKorean` (CL/F, Korean) | 3.5 L/h | Table 2, `CL/F Korean; = theta2` (RSE 4.5%) |
+| `lcl_indonesian` (CL/F, Indonesian) | 3.18 L/h | Table 2, `CL/F Indonesian; = theta1` (RSE 4.7%) |
+| `lcl_korean` (CL/F, Korean) | 3.5 L/h | Table 2, `CL/F Korean; = theta2` (RSE 4.5%) |
 | `lvc` (Vd/F) | 52.8 L | Table 2, `Vd/F (L) = theta5` (RSE 6.6%) |
 | `lka` (Ka) | 2.0 1/h | Table 2, `Ka (h-1) = theta6` (RSE 15%) |
-| `e_lbm_cl` | 0.75 (fixed) | Methods, "fixed exponents of 0.75 for CL/F and 1 for Vd/F" |
-| `e_lbm_vc` | 1.0 (fixed) | Methods, same sentence |
+| `cov_lbm_cl` | 0.75 (fixed) | Methods, "fixed exponents of 0.75 for CL/F and 1 for Vd/F" |
+| `cov_lbm_vc` | 1.0 (fixed) | Methods, same sentence |
 | Lean-body-weight reference | **45 kg** | **Table 2 footnote d** (see below) |
-| `e_diab_cl` (Indonesian DM) | 0.23 | Table 2, `CL/F; DM = theta1 x (1 + theta3)` (RSE 41.6%) |
-| `e_age_ge60_diab_cl` (Korean old DM) | 0.26 | Table 2, `CL/F; Old DM = theta2 x (1 + theta4)` (RSE 42.3%) |
+| `cov_diab_cl` (Indonesian DM) | 0.23 | Table 2, `CL/F; DM = theta1 x (1 + theta3)` (RSE 41.6%) |
+| `cov_age_ge60_diab_cl` (Korean old DM) | 0.26 | Table 2, `CL/F; Old DM = theta2 x (1 + theta4)` (RSE 42.3%) |
 | Retained covariate combination | DM in Indonesians, old DM in Koreans | Results, "we included DM (in Indonesians) - OldDM (in Koreans) as covariates of CL/F in the final model"; S1 Table row 1 |
 | Geriatric-diabetes indicator | `AGE_GE60 * DIS_DIAB` | Deposited dataset (S2 File) column `OLDDM`, which equals `OLD * DM` exactly |
-| `etalclIndonesian` | 0.205 | Table 2, `omega^2; CL/F Indonesian (%)` = 20.5 |
-| `etalclKorean` | 0.05 | Table 2, `omega^2; CL/F Korean (%)` = 5 |
+| `etalcl_indonesian` | 0.205 | Table 2, `omega^2; CL/F Indonesian (%)` = 20.5 |
+| `etalcl_korean` | 0.05 | Table 2, `omega^2; CL/F Korean (%)` = 5 |
 | `etalvc` | 0.236 | Table 2, `omega^2; Vd/F (%)` = 23.6 |
 | IIV on Ka | fixed to 0 (no eta) | Table 2, `omega^2; Ka (%)` = `0 (FIX)` |
 | `addSd` | 1.29 mg/L | Table 2, `Residual variability / Additive` (RSE 14.6%) |

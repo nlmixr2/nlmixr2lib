@@ -1,0 +1,21 @@
+names:
+- k_central_milk
+- k_milk_central
+type: bare-pk
+role: First-order transfer rate constants between `central` and the canonical `milk`
+  compartment (1 / time), for a lactation model in which breast milk exchanges reversibly
+  with plasma. The log-transformed `lk_central_milk` / `lk_milk_central` forms are
+  used in `ini` when the pair is estimated directly. When milk has no elimination
+  of its own, it behaves as a sampled second peripheral compartment, and `(k_central_milk
+  / k_milk_central) * (vc / v_milk)` is exactly the model's milk:plasma AUC(0-inf)
+  ratio.
+example_models:
+- Bustinduy_2020_praziquantel.R
+- Wattanakul_2024_primaquine.R
+- Wattanakul_2024_primaquine_motherinfant.R
+notes: Member of the `k_<from>_<to>` directional-transfer family (`k_central_elf`
+  / `k_elf_central`, `k_central_csf` / `k_csf_central`). Distinct from `keff_milk`,
+  which removes drug from milk to a sink with no return to plasma, and from `kmilkinf`,
+  the dyad milk-to-infant transfer. Pairs with `lv_milk`.
+gloss: canonical bare central-to-milk and milk-to-central rate constants
+section: Bare structural PK parameters

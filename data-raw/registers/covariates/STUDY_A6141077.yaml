@@ -1,0 +1,21 @@
+names:
+- STUDY_A6141077
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from Study A6141077, the open-label long-term safety study
+  of eplerenone in children aged 6-16 years with hypertension (sparse PK sampling
+  at Weeks 6 and 12); 0 = Study NE3-01-02-055, the single-dose pediatric/adult PK
+  study with intensive sampling, pooled into the same analysis. Subject-level (time-fixed).
+reference_category: 0 (Study NE3-01-02-055).
+source_aliases:
+- alias: sigma_55
+  note: '`sigma_55` / `sigma_1077` -- FDA NDA 021437 SUPPL-5 Clinical Pharmacology
+    BPCA review, Table 6 (study-dependent residual error of sponsor report RR 754-00063).'
+  from: bullet
+example_models: FDA_2008_eplerenone.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family. Acts on the residual
+  error only, so simulations of a new population choose the study whose sampling design
+  is meant.
+gloss: canonical for the eplerenone pediatric long-term safety study A6141077 indicator
+section: In-vitro signaling-network perturbation inputs

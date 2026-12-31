@@ -1,0 +1,41 @@
+names:
+- BACT_PTT_LOG10CFU
+type: continuous
+scope: general
+scope_qualifier: prior-to-treatment bacteremia is the standard severity covariate
+  across bacterial-challenge medical-countermeasure programmes, not specific to anthrax.
+units: log10 CFU/mL
+description: Quantitative blood bacterial burden measured immediately prior to the
+  start of treatment ("prior-to-treatment", PTT), expressed as log10 colony-forming
+  units per mL of blood. Per-subject scalar captured at the treatment-trigger time
+  point. Serves as the disease-severity covariate in trigger-to-treat infection models,
+  where treatment is initiated on a physiological trigger rather than at a fixed time
+  and the bacterial burden at that moment is the dominant predictor of outcome.
+source_aliases:
+- alias: PTT
+  note: '`PTT` -- used in `Nagy_2017_obiltoxaximab_survival.R` (Nagy 2017 Results,
+    "Animal survival modeling"; the paper writes the covariate as "log10(PTT bacteremia)"
+    and "PTT quantitative bacteremia").'
+  from: bullet
+example_models: Nagy_2017_obiltoxaximab_survival.R
+notes: 'Reference: enters on its natural log10 scale. In the founding example it appears
+  twice in the same model: as an exponentiated penalty on the cure fraction, `logit(psurv)
+  = theta0 - (theta1 * BACT_PTT_LOG10CFU)^theta2 + Emax * dose / (ED50 + dose)`, and
+  as a log-linear effect on the Weibull death rate, `log(lambda) = lambda0 + lambda1
+  * BACT_PTT_LOG10CFU`. A value of 0 denotes no detectable PTT bacteremia and makes
+  the penalty term vanish. Values below the assay''s limit of quantification are reported
+  by the founding paper as "BLQ" and pooled into the lowest quartile; a model consuming
+  this covariate must decide how to impute BLQ records and document the choice in
+  `covariateData[[BACT_PTT_LOG10CFU]]$notes` (the founding vignette uses the quartile
+  midpoint when reproducing the published figure). The `_PTT` token marks the measurement
+  *timing* (at treatment trigger), which matters because bacteremia rises steeply
+  during untreated infection -- a post-treatment or peak bacteremia value is a different
+  covariate and should be registered separately (e.g. `BACT_PEAK_LOG10CFU`) rather
+  than folded into this name. The `_LOG10CFU` token marks the scale explicitly so
+  that a raw-CFU column is never silently substituted; register `BACT_PTT_CFU` if
+  a paper models the untransformed count. Distinct from `LNPC` (natural-log Plasmodium
+  parasitaemia per microlitre), which is the malaria analogue on a different log base,
+  a different organism and a different volume unit.'
+gloss: canonical for prior-to-treatment quantitative bacteremia on the log10 CFU/mL
+  scale
+section: Infectious disease

@@ -1,0 +1,31 @@
+names:
+- STUDY_TLV_PHASE2
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in a Phase 2 study of the Van Wart 2025 pooled telavancin
+  popPK analysis (the Phase 2 cSSSI studies and the Phase 2 study in patients with
+  uncomplicated *Staphylococcus aureus* bacteremia); 0 = otherwise. Paired with `STUDY_TLV_PHASE3`;
+  both indicators 0 selects the pooled Phase 1 **and Phase 4** stratum (the reference).
+  Used to switch the proportional (constant-coefficient-of-variation) residual-error
+  magnitude between study phases; the additive residual component is shared across
+  all phases.
+reference_category: 0 with `STUDY_TLV_PHASE3` also 0 (the twelve Phase 1 studies in
+  healthy subjects, the Phase 1 study in obese subjects, and the Phase 4 study TLV-2014-020
+  in otherwise healthy subjects with renal impairment).
+example_models: VanWart_2025_telavancin.R
+notes: 'Specific scope because the contrast is tied to the Van Wart 2025 telavancin
+  clinical-development pooled analysis. Drug-specific paper-anchored member of the
+  `STUDY_<DRUG>_PHASE<N>` family alongside `STUDY_SULDUR_PHASE2` / `STUDY_SULDUR_PHASE3`
+  (Cammarata 2024), `STUDY_POSA_PHASE3` (van Iersel 2018), `STUDY_ASP8232_PHASE2`
+  (Snelder 2020), `STUDY_NIPOCALIMAB_PHASE1` (Valenzuela 2025) and `STUDY_FARLETUZUMAB_PHASE2`
+  (Farrell 2012). Second member of the family needing a PAIR of indicators for a three-way
+  phase stratification, after `STUDY_SULDUR_PHASE2`/`3`; keep both columns rather
+  than an integer `PHASE` column so the reference stratum stays explicit. Note the
+  wrinkle that distinguishes this pair from the Cammarata pair: here the reference
+  stratum pools **two** phases (1 and 4), because Van Wart 2025 states "Phases 1 and
+  4 were combined into a single value" -- so a Phase 4 subject sets both indicators
+  to 0 and there is deliberately no `STUDY_TLV_PHASE4` column. Subject-level (time-fixed);
+  set once from the study identifier on each subject record.'
+gloss: canonical for Van Wart 2025 telavancin phase 2 study cohort indicator
+section: Formulation / assay / study

@@ -1,0 +1,11 @@
+names:
+- albumin_venous
+role: Unoccupied serum albumin in venous plasma (nM) available for ligand binding;
+  total albumin (free + complex) is conserved.
+example_models:
+- Sier_2017_estradiol_pbpk.R
+- Sier_2017_estradiol_liverode_pbpk.R
+notes: 'Spelled out on purpose: the registered `alb` is a metabolite SUFFIX and must
+  not be used for albumin-binding forms.'
+gloss: canonical free albumin in venous plasma
+section: Plasma-protein and receptor binding states in whole-body PBPK

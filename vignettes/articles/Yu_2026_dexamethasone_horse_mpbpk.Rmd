@@ -162,12 +162,12 @@ Every `ini()` value carries an in-file comment naming its source. In summary:
 | Urine concentration | -- | Eq. 12 |
 | Cortisol baseline, production rate, IDR I with stress surge | -- | Eqs. 13-16; ADAPT cortisol code |
 | Glucose IDR III | -- | Eq. 17; ADAPT glucose code |
-| `lvblood`, `lvliver`, `lvremainder`, `lqliver`, `lqremainder` | 38.896 L, 7.15 L, 503.954 L, 651.55 L/h, 1311.99 L/h | ADAPT code; Table S1 (rounded) |
+| `lv_blood`, `lv_liver`, `lv_remainder`, `lq_liver`, `lq_remainder` | 38.896 L, 7.15 L, 503.954 L, 651.55 L/h, 1311.99 L/h | ADAPT code; Table S1 (rounded) |
 | `bpr` | 0.6945 | ADAPT code (Methods: 0.69) |
-| `lqurine` | 0.494 L/h | Methods (Eq. 12) |
+| `lq_urine` | 0.494 L/h | Methods (Eq. 12) |
 | `lbmax_liver`, `lkd_liver` | 140.1, 0.269 ng/mL | Table II |
 | `lkp_remainder` | 1.09 | Table II |
-| `lclint`, `lclr` | 473.6, 5.69 mL/h/kg | Table II |
+| `lclint`, `lcl_renal` | 473.6, 5.69 mL/h/kg | Table II |
 | `lkf_pho`, `lkf_iso` | 16.67, 20.59 1/h | Table II |
 | `lfconv_pho`, `lfconv_iso` | 1 (fixed), 0.695 | Table II |
 | `lka_im`, `lka_im_pho`, `lka_im_iso` | 0.131, 2.95, 0.0105 1/h | Table II |

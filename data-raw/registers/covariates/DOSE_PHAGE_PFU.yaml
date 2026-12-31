@@ -1,0 +1,29 @@
+names:
+- DOSE_PHAGE_PFU
+type: continuous
+scope: specific
+units: PFU
+description: 'The bacteriophage dose administered on the current dose record, expressed
+  in plaque-forming units (PFU). Per-dose-record covariate. Used by phage PBPK models
+  whose state system is carried in percent-injected-dose (%ID) rather than PFU: the
+  dose event itself is then always `amt = 100`, and this column supplies the PFU scale
+  that the mononuclear-phagocyte-system carrying capacity is calibrated in.'
+example_models:
+- Echterhof_2026_phage_mouse_pbpk.R
+- Echterhof_2026_phage_rat_pbpk.R
+- Echterhof_2026_phage_human_pbpk.R
+notes: 'Reference: enters the MPS carrying-capacity conversion `A_RES [%ID per 1e5
+  phagocytes] = 10^A_MPS * 100 / DOSE_PHAGE_PFU`, where `A_MPS` is the literature
+  capacity in `log10(PFU / 1e5 cells)`. Because the capacity is a fixed absolute number
+  of phage particles, raising the dose lowers the fraction of the dose the MPS can
+  hold, which is the model''s only source of dose non-linearity. Well-formed member
+  of the auto-approved `DOSE_<DRUG>_<UNITS>` family (cf. `DOSE_MTX_MGM2`, `DOSE_EMPA_MGD`).
+  A dedicated column is required rather than the generic `DOSE` canonical for exactly
+  the reason given in the `DOSE_MTX_MGM2` entry: `amt` is in %ID while the capacity
+  relation is calibrated in PFU, so carrying both in one column would silently mix
+  units. `<DRUG>` is `PHAGE` rather than a strain name because the capacity term is
+  a property of the phagocyte, not of the phage strain -- Echterhof 2026 applies the
+  same `A_MPS` to Luz24, OMKO1 and PAML-31-1. A model that carries its states natively
+  in PFU does not need this column at all.'
+gloss: canonical for administered bacteriophage dose in plaque-forming units
+section: Receptor-binding ligand selection and pharmacological-chain inputs

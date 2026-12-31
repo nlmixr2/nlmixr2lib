@@ -1,0 +1,17 @@
+names:
+- bortezomib
+role: Bortezomib drug-name suffix for combination K-PD compartments and drug-effect
+  parameters (`depot_kpd_bortezomib`, `lkkill_bortezomib`, `kkill_bortezomib`, `etalkkill_bortezomib`)
+  in multi-agent regimens where no single drug claims the bare canonical names.
+source_aliases:
+- alias: Bor
+  note: '`Bor`, `d3` / `k3` -- Otani 2024 paper notation (`Bor(t)`, `k_bor`) and Monolix
+    model state / parameter (`d3`, `k3`, `TNUM = 3`).'
+  from: bullet
+example_models: Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein.R
+notes: Full INN name (lowercase), matching `sunitinib` / `irinotecan` / `capecitabine`
+  / `docetaxel` for co-administered agents in oncology combination models. Standalone
+  bortezomib models (`Hanley_2017_bortezomib.R`, `Ramakrishnan_2019_bortezomib_*.R`)
+  keep bare canonical names.
+gloss: canonical bortezomib K-PD drug-name suffix
+section: K-PD virtual drug compartments

@@ -1,0 +1,18 @@
+names:
+- prob_hb_decrease_2g
+role: Probability (0..1) that a patient has a hemoglobin decrease of more than 2 g/dL
+  from baseline at any time during the analysed treatment period, in a static landmark
+  exposure-safety logistic model. A laboratory safety endpoint for drugs that lower
+  hemoglobin (e.g. JAK2-mediated effects of Janus kinase inhibitors).
+example_models:
+- Menon_2025_tofacitinib_hb_decrease.R
+- Muensterman_2022_upadacitinib_hb_decrease.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape, validated
+  by `conv$probOutputRegex`; this entry documents what the endpoint means. The mirror
+  image of `prob_hb_increase_1g` (a rise, an efficacy endpoint) and distinct from
+  `prob_anemia`, which is a CTCAE grade threshold on the absolute hemoglobin value
+  rather than a fixed fall from the patient's own baseline. The threshold is strict
+  (> 2 g/dL); a source using >= 2 g/dL or a different fall needs its own name. The
+  observation window is a per-paper definition and is not encoded in the name.
+gloss: canonical probability of a > 2 g/dL hemoglobin decrease output
+section: MBMA placebo / drug arm output compartments

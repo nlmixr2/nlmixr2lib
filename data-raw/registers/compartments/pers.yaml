@@ -1,0 +1,6 @@
+names:
+- pers
+role: Persistent (non-replicating) bacterial state in combination-PD models.
+example_models: Wicha_2017_linezolid_meropenem_vancomycin.R
+gloss: canonical persistent-bacteria state
+section: Bare drug-effect mechanistic states

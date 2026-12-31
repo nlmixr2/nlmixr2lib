@@ -1,0 +1,13 @@
+names:
+- cysc
+role: Serum cystatin C as a model state, either as a concentration or as a change
+  from baseline; the model's `units` say which.
+source_aliases:
+- alias: CysC
+  note: '`CysC` -- Goryanin 2026 SBML species ''Cystatin C change (%)''.'
+  from: bullet
+example_models: Goryanin_2026_semaglutide_aging_qsp.R
+notes: Follows the bare lower-case analyte form of other biomarker states (`vegf`,
+  `igf1`, `shbg`). Distinct from a cystatin-C-based eGFR covariate.
+gloss: canonical cystatin C biomarker state
+section: Semaglutide response and aging-layer QSP states (Goryanin 2026)

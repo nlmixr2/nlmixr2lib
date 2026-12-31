@@ -1,0 +1,21 @@
+names:
+- dry_mouth
+role: Patient-rated dry mouth severity on a four-category ordinal scale, 1 = none,
+  2 = mild, 3 = moderate, 4 = severe, used as the ordinal (categorical) observation
+  variable of a proportional-odds PD model, `dry_mouth ~ c(p1, p2, p3)`. rxode2 numbers
+  the categories from 1, so the simulated category is the score itself; the unlisted
+  fourth category (severe) carries one minus the sum of the three listed probabilities.
+source_aliases:
+- alias: Yt
+  note: '`Yt` / ''dry mouth severity score'' (Gupta 1999 Eq. 6).'
+  from: header
+example_models:
+- Gupta_1999_oxybutynin_drymouth_study1.R
+- Gupta_1999_oxybutynin_drymouth_study2.R
+notes: An anticholinergic adverse-effect score, bare like the other ordinal symptom
+  outputs (`iga`, `moaas`, `sbm`, `gsrs_diarrhea`, `ocular_itch`). A dataset coding
+  the scale 0-3 must add 1 before fitting. A scale with a different number of grades
+  also takes this name, with the grade definitions stated in the model description.
+  Ratified 2026-12-23.
+gloss: canonical ordinal dry-mouth severity score observation
+section: Standard clinical PD-output biomarkers

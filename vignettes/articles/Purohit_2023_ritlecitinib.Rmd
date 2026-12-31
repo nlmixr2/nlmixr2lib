@@ -73,11 +73,11 @@ comment naming its origin. They are collected here for review.
 | `lvc` (Vc/F at 75 kg) | 119 L (99.7-138) | Table B 'V/F'; THETA(3) |
 | `lq` (Q/F) | 0.424 L/h (0.339-0.509) | Table B 'Q'; THETA(4) |
 | `lvp` (Vp/F) | 3.54 L (3.12-3.97) | Table B 'Vp/F'; THETA(5) |
-| `e_wt_cl` | 0.75 (not estimated) | Text S1 'Structural Model Development'; control stream `(BWT/75)**0.75` |
-| `e_wt_vc` | 1 (not estimated) | Text S1; control stream `TVV2 = THETA(3)*(BWT/75)` |
-| `e_dose_high_cl` | log(0.666) | Table B 'Dose on CL/F' = 0.666 (0.641-0.691); THETA(7) |
-| `e_dis_ra_cl` | log(0.625) | Table B 'RA on CL/F' = 0.625 (0.564-0.739); THETA(10) |
-| `e_fed_highfat_ka` | -0.613 | Table B 'Food on ka' = -0.613 (-0.649 to -0.577); THETA(9) |
+| `cov_wt_cl` | 0.75 (not estimated) | Text S1 'Structural Model Development'; control stream `(BWT/75)**0.75` |
+| `cov_wt_vc` | 1 (not estimated) | Text S1; control stream `TVV2 = THETA(3)*(BWT/75)` |
+| `cov_dose_high_cl` | log(0.666) | Table B 'Dose on CL/F' = 0.666 (0.641-0.691); THETA(7) |
+| `cov_dis_ra_cl` | log(0.625) | Table B 'RA on CL/F' = 0.625 (0.564-0.739); THETA(10) |
+| `cov_fed_highfat_ka` | -0.613 | Table B 'Food on ka' = -0.613 (-0.649 to -0.577); THETA(9) |
 | `var(etalcl)` | 0.156^2 = 0.024336 | Table B 'IIV-CL/F' = 0.156, read as an SD (see below) |
 | `cov(etalcl, etalvc)` | 0.173 x 0.156 x 0.280 = 0.00755664 | Table B 'Cov CL/F-V/F' = 0.173, read as a correlation |
 | `var(etalvc)` | 0.280^2 = 0.0784 | Table B 'IIV-V/F' = 0.280, read as an SD |

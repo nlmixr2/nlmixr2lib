@@ -1,0 +1,29 @@
+names:
+- gs441524
+role: GS-441524, the circulating nucleoside metabolite of remdesivir and the species
+  that carries antiviral exposure in plasma. Remdesivir (a monophosphoramidate prodrug)
+  is bioconverted via the alanine intermediate GS-704277 to GS-441524, which enters
+  cells and is anabolised to the pharmacologically active triphosphate GS-443902;
+  GS-441524 is the metabolite actually quantified in plasma, clears roughly 7-fold
+  more slowly than the parent, and is renally eliminated, so it dominates systemic
+  exposure. Drives `central_gs441524`, the `lcl_gs441524` / `lvc_gs441524` parameters,
+  the `cov_<cov>_<param>_gs441524` covariate effects, and the `propSd_gs441524` residual;
+  parent-side parameters keep the canonical unsuffixed names.
+source_aliases:
+- alias: GS441524
+  note: '`GS-441524`, `GS441524` (both spellings appear in the source literature).
+    The parent''s development code `GS-5734` denotes remdesivir itself, not this metabolite.'
+  from: header
+example_models:
+- Roberts_2025_remdesivir.R
+- Gallo_2021_remdesivir_pbpk.R
+notes: Roberts 2025 converted both analytes from ng/mL to uM before fitting specifically
+  so that the parent-to-metabolite flux is 1:1 in molar space, because the molecular
+  weights differ by more than a factor of two (remdesivir 602.585 g/mol, GS-441524
+  291.26 g/mol). Metabolite-suffixed models for this pair should therefore carry molar
+  amounts rather than parent-mass equivalents. The fitted metabolite clearance and
+  volume are apparent (source `CL/fm`, `V/fm`) because the fraction of metabolised
+  remdesivir that appears as plasma GS-441524 is not identifiable from plasma data
+  alone.
+gloss: canonical GS-441524 remdesivir metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

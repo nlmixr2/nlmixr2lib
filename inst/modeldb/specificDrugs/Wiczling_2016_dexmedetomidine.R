@@ -30,6 +30,8 @@ Wiczling_2016_dexmedetomidine <- function() {
 
   dosing <- "central"
 
+  paper_specific_parameters <- c("nu")
+
   compartmentData <- list(
     central = list(analyte = "dexmedetomidine", units = "ug", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "dexmedetomidine", units = "ug", specimen = "plasma", verified = TRUE)
@@ -122,24 +124,24 @@ Wiczling_2016_dexmedetomidine <- function() {
 
     # Maturation of CL: PMA^Hill / (PMA^Hill + TE50^Hill), PMA in weeks
     # (Methods equation 6).
-    ltm50_cl <- log(42.5); label("Postmenstrual age at 50% CL maturation, TE50 (week)") # Table 3: theta TE50 mean = 42.5 weeks
+    ltmat50 <- log(42.5); label("Postmenstrual age at 50% CL maturation, TE50 (week)") # Table 3: theta TE50 mean = 42.5 weeks
     lhill_cl <- log(2.45); label("Hill coefficient of the CL maturation (unitless)")      # Table 3: theta Hill mean = 2.45 (90% HDI 1.72-3.39)
 
     # Allometric exponents -- fixed by theory (Methods equation 5).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT on CL (unitless)") # Methods eq. 5: K = 0.75 for clearance
-    e_wt_q <- fixed(0.75); label("Allometric exponent of WT on Q (unitless)")   # Methods eq. 5: K = 0.75 for clearance
-    e_wt_vc <- fixed(1); label("Allometric exponent of WT on V1 (unitless)")    # Methods eq. 5: K = 1 for distribution volumes
-    e_wt_vp <- fixed(1); label("Allometric exponent of WT on V2 (unitless)")    # Methods eq. 5: K = 1 for distribution volumes
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of WT on CL (unitless)") # Methods eq. 5: K = 0.75 for clearance
+    cov_wt_q <- fixed(0.75); label("Allometric exponent of WT on Q (unitless)")   # Methods eq. 5: K = 0.75 for clearance
+    cov_wt_vc <- fixed(1); label("Allometric exponent of WT on V1 (unitless)")    # Methods eq. 5: K = 1 for distribution volumes
+    cov_wt_vp <- fixed(1); label("Allometric exponent of WT on V2 (unitless)")    # Methods eq. 5: K = 1 for distribution volumes
 
     # ------------------------------------------------------------------
     # Occasion-2 fractional changes. The paper reports fP (occasion 2 /
     # occasion 1 ratio, fP = 1 for occasion 1); here e = fP - 1 so that
     # P(occasion 2) = P * (1 + e). See model() for the time switch.
     # ------------------------------------------------------------------
-    e_occ2_cl <- 0.31; label("Fractional change in CL on occasion 2 (unitless)")  # Table 3: f CL mean = 1.31 (90% HDI 0.910-1.82); 1.31 - 1
-    e_occ2_q <- 0.02; label("Fractional change in Q on occasion 2 (unitless)")    # Table 3: f Q mean = 1.02 (90% HDI 0.722-1.40); 1.02 - 1
-    e_occ2_vc <- 0.50; label("Fractional change in V1 on occasion 2 (unitless)")  # Table 3: f V1 mean = 1.50 (90% HDI 1.33-1.65); 1.50 - 1
-    e_occ2_vp <- -0.14; label("Fractional change in V2 on occasion 2 (unitless)") # Table 3: f V2 mean = 0.86 (90% HDI 0.630-1.17); 0.86 - 1
+    cov_occ2_cl <- 0.31; label("Fractional change in CL on occasion 2 (unitless)")  # Table 3: f CL mean = 1.31 (90% HDI 0.910-1.82); 1.31 - 1
+    cov_occ2_q <- 0.02; label("Fractional change in Q on occasion 2 (unitless)")    # Table 3: f Q mean = 1.02 (90% HDI 0.722-1.40); 1.02 - 1
+    cov_occ2_vc <- 0.50; label("Fractional change in V1 on occasion 2 (unitless)")  # Table 3: f V1 mean = 1.50 (90% HDI 1.33-1.65); 1.50 - 1
+    cov_occ2_vp <- -0.14; label("Fractional change in V2 on occasion 2 (unitless)") # Table 3: f V2 mean = 0.86 (90% HDI 0.630-1.17); 0.86 - 1
 
     # ------------------------------------------------------------------
     # IIV -- posterior-mean covariance matrix Omega (Table 2S, lower
@@ -168,15 +170,15 @@ Wiczling_2016_dexmedetomidine <- function() {
     # 1. Covariates. Postmenstrual age in weeks as in the authors' WinBUGS
     # code: 4 * age_months + 40.
     pma_wk <- 4 * PNA + 40
-    tm50_cl <- exp(ltm50_cl)
+    tm50_cl <- exp(ltmat50)
     hill_cl <- exp(lhill_cl)
     mat_cl <- pma_wk^hill_cl / (pma_wk^hill_cl + tm50_cl^hill_cl)
 
     # 2. Occasion-1 individual parameters (Methods equations 5 and 6).
-    cl1 <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * mat_cl
-    q1 <- exp(lq + etalq) * (WT / 70)^e_wt_q
-    vc1 <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    vp1 <- exp(lvp + etalvp) * (WT / 70)^e_wt_vp
+    cl1 <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * mat_cl
+    q1 <- exp(lq + etalq) * (WT / 70)^cov_wt_q
+    vc1 <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    vp1 <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vp
 
     # 3. Occasion switch. The authors' ODE component
     # (DexTwoCptModelTCLRK45OCC) moves every parameter from its occasion-1
@@ -189,10 +191,10 @@ Wiczling_2016_dexmedetomidine <- function() {
     # share the occasion-1 random effects (theta[i, 5:8] = f * theta[i, 1:4]).
     # The occasion-2 weight 1 - 1 / (1 + exp(t - 30)) is expit(t - 30).
     occ2 <- expit(t - 30)
-    cl <- cl1 * (1 + e_occ2_cl * occ2)
-    q <- q1 * (1 + e_occ2_q * occ2)
-    vc <- vc1 * (1 + e_occ2_vc * occ2)
-    vp <- vp1 * (1 + e_occ2_vp * occ2)
+    cl <- cl1 * (1 + cov_occ2_cl * occ2)
+    q <- q1 * (1 + cov_occ2_q * occ2)
+    vc <- vc1 * (1 + cov_occ2_vc * occ2)
+    vp <- vp1 * (1 + cov_occ2_vp * occ2)
 
     # 4. Micro-constants (1/h) and ODEs in amounts (ug), as in the authors'
     # code; the infusion enters central.

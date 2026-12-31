@@ -30,6 +30,8 @@ Anderson_1998_paracetamol <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lkeq")
+
   compartmentData <- list(
     depot = list(analyte = "paracetamol", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "paracetamol", units = "mg", specimen = "plasma", verified = FALSE),
@@ -108,16 +110,16 @@ Anderson_1998_paracetamol <- function() {
     label("Apparent central volume of distribution V/F (L)")  # Table 3 geometric mean: V = 67.1 L (CV 58%); V/F per Methods
     lkeq <- log(log(2) / 0.72)
     label("Plasma-to-CSF equilibration rate constant keq (1/h)")  # Table 3 geometric mean: teq = 0.72 h (CV 117%); keq = ln(2)/teq = 0.963 1/h
-    lpc  <- log(1.18)
+    lkp_csf  <- log(1.18)
     label("CSF / plasma partition coefficient PC (unitless)")  # Table 3 geometric mean: PC = 1.18 (CV 8%)
 
     # Allometric exponents: fixed per Anderson 1998 Methods,
     # "The allometric exponential (b) was assumed to be 0.75 for
     # clearance, 1 for volume of distribution and 0.25 for equilibration
     # half-time (teq)." keq = ln(2)/teq scales with exponent -0.25.
-    e_wt_cl  <- fixed(0.75)
+    cov_wt_cl  <- fixed(0.75)
     label("Allometric exponent on CL (unitless)")  # Methods: fixed at 0.75
-    e_wt_vc  <- fixed(1)
+    cov_wt_vc  <- fixed(1)
     label("Allometric exponent on V (unitless)")  # Methods: fixed at 1
     allo_keq <- fixed(-0.25)
     label("Allometric exponent on keq; equals -0.25 because teq scales at 0.25 (unitless)")  # Methods: teq fixed at 0.25 -> keq at -0.25
@@ -134,7 +136,7 @@ Anderson_1998_paracetamol <- function() {
     etalcl  ~ 0.1996  # CV(CL)  = 47 %  -> omega^2 = log(1 + 0.47^2) = 0.1996 (Table 3)
     etalvc  ~ 0.2900  # CV(V)   = 58 %  -> omega^2 = log(1 + 0.58^2) = 0.2900 (Table 3)
     etalkeq ~ log(1 + 1.17^2)  # CV(teq) = 117 % (Table 3); same %CV applies to keq = ln(2)/teq because the transform is multiplicative
-    etalpc  ~ log(1 + 0.08^2)  # CV(PC) = 8 % (Table 3)
+    etalkp_csf  ~ log(1 + 0.08^2)  # CV(PC) = 8 % (Table 3)
 
     # Residual error. Anderson 1998 Methods (NONMEM paragraph) states:
     # "An additive term characterized the residual error." Table 3 reports
@@ -161,10 +163,10 @@ Anderson_1998_paracetamol <- function() {
     # Individual PK parameters, allometrically scaled to each subject's
     # body weight against the 70 kg reference. Anderson 1998 Methods.
     ka  <- exp(lka  + etalka)
-    cl  <- exp(lcl  + etalcl)  * (WT / 70)^e_wt_cl
-    vc  <- exp(lvc  + etalvc)  * (WT / 70)^e_wt_vc
+    cl  <- exp(lcl  + etalcl)  * (WT / 70)^cov_wt_cl
+    vc  <- exp(lvc  + etalvc)  * (WT / 70)^cov_wt_vc
     keq <- exp(lkeq + etalkeq) * (WT / 70)^allo_keq
-    pc  <- exp(lpc  + etalpc)
+    kp_csf  <- exp(lkp_csf  + etalkp_csf)
 
     # Micro-constant
     kel <- cl / vc
@@ -179,7 +181,7 @@ Anderson_1998_paracetamol <- function() {
     # concentration units.
     d/dt(depot)     <- -ka * depot
     d/dt(central)   <-  ka * depot - kel * central
-    d/dt(brain_csf) <-  keq * (pc * (central / vc) - brain_csf)
+    d/dt(brain_csf) <-  keq * (kp_csf * (central / vc) - brain_csf)
 
     # Bioavailability: paracetamol was administered as nasogastric elixir
     # and the NONMEM analysis identifies CL/F and V/F (Methods), so F is

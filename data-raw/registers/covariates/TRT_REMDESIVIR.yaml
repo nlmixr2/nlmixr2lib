@@ -1,0 +1,28 @@
+names:
+- TRT_REMDESIVIR
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary remdesivir treatment indicator: 1 = the subject is receiving
+  remdesivir at this record, 0 = not (standard-of-care-only subjects, and remdesivir-arm
+  subjects before their first infusion or after treatment has stopped). **Time-varying**
+  in the founding models, whose time axis is days since infection, so a record before
+  randomisation carries 0 even in the remdesivir arm.'
+reference_category: 0 (no remdesivir; standard of care).
+example_models:
+- Neant_2023_covid19_news2.R
+- Neant_2023_covid19_news2_highvl.R
+- Neant_2023_covid19_news2_lowvl.R
+- Chhetri_2022_covid19_qsp.R
+notes: 'Specific scope. Well-formed member of the `TRT_<INN>` family (see `TRT_EPHEDRINE`,
+  `TRT_RIFAMPICIN`): the study treatment under investigation, as opposed to `CONMED_<INN>`
+  background co-medication. Unlike the time-fixed arm indicators of that family it
+  switches on at the first dose, because the antiviral effect acts on an infection
+  that started about two weeks before randomisation; supplying a time-fixed 1 for
+  the whole remdesivir arm would apply the effect from infection onward and overstate
+  it. The models carry no remdesivir PK -- the effect is a constant fractional inhibition
+  while the indicator is 1 -- so the same indicator column can represent any antiviral
+  of assumed efficacy by overriding eps, as the source paper does for its 80-99.9%
+  efficacy scenarios.'
+gloss: canonical for remdesivir on-treatment indicator
+section: Formulation / assay / study

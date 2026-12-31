@@ -122,7 +122,7 @@ Hu_2026_avibactam_nonrrt <- function() {
     lcl <- log(4.27); label("Clearance at CRCL 100.45 mL/min (L/h)") # Hu 2026 Table 2, non-RRT AVI CLPOP = 4.27 L/h (RSE 7%; bootstrap median 4.31, 95% CI 3.71-5.07)
     lvc <- log(16); label("Volume of distribution (L)")               # Hu 2026 Table 2, non-RRT AVI VPOP = 16 L (RSE 21%; bootstrap median 15.62, 95% CI 10.89-24.64)
 
-    e_crcl_cl <- 0.906; label("Exponent of CRCL/100.45 on CL (unitless)") # Hu 2026 Table 2, non-RRT AVI alpha = 0.906 (RSE 12%); also Results CL = CLPOP x (CrCL/100.45)^0.906
+    cov_crcl_cl <- 0.906; label("Exponent of CRCL/100.45 on CL (unitless)") # Hu 2026 Table 2, non-RRT AVI alpha = 0.906 (RSE 12%); also Results CL = CLPOP x (CrCL/100.45)^0.906
 
     # Table 2 IIV entries are omega^2 VARIANCES (Methods Eq. 1); sqrt(0.293) =
     # 54% matches the 58% CV of the post-hoc Vd in Table 3 (17.96 +/- 10.34 L).
@@ -133,7 +133,7 @@ Hu_2026_avibactam_nonrrt <- function() {
     propSd <- sqrt(0.0909); label("Proportional residual error (fraction)") # Hu 2026 Table 2, non-RRT AVI RV (proportional) = 0.0909 (RSE 30%)
   })
   model({
-    cl <- exp(lcl + etalcl) * (CRCL / 100.45)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 100.45)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
 
     kel <- cl / vc

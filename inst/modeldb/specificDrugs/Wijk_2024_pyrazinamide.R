@@ -150,12 +150,12 @@ Wijk_2024_pyrazinamide <- function() {
     label("Shape parameter NN of the Savic absorption transit chain (unitless)") # control stream THETA(8) = 2.73017, KTR = (NN+1)/MTT; Table 2 NN = 3.73 = NN + 1
     lfdepot <- fixed(log(1))
     label("Oral bioavailability (unitless)") # Table 2 F = 1, held constant; control stream THETA(4) = 1 FIX
-    e_selfadmin_iov <- 2.49
+    cov_selfadmin_iov <- 2.49
     label("Multiplier on the between-occasion etas of F, ka and MTT for a dose not observed by study staff (unitless)") # Table 2 BOV scaling for pre-dose = 2.49-fold (1.84-3.04); control stream THETA(9) = 2.49166
 
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent of fat-free mass on clearance (unitless)") # Methods 'allometric exponents for clearances and volumes fixed to 0.75 and 1'; control stream ALLMCL_FFM = (FFM/TVFFM)**0.75
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of fat-free mass on volume (unitless)") # Methods; control stream ALLMV_FFM = (FFM/TVFFM)
 
     # Table 2 percentages are omega standard deviations on the log scale;
@@ -186,13 +186,13 @@ Wijk_2024_pyrazinamide <- function() {
     # Etas of a dose not observed by study staff are inflated 2.49-fold
     # (control stream IF (SPARSE==1) BOVBIO = TVBOVBIO * THETA(9), and the
     # same for ka and MTT).
-    iov_scale <- 1 + (e_selfadmin_iov - 1) * SELFADMIN
+    iov_scale <- 1 + (cov_selfadmin_iov - 1) * SELFADMIN
     iov_fdepot <- (oc1 * etaiov_fdepot_1 + oc2 * etaiov_fdepot_2) * iov_scale
     iov_ka <- (oc1 * etaiov_ka_1 + oc2 * etaiov_ka_2) * iov_scale
     iov_mtt <- (oc1 * etaiov_mtt_1 + oc2 * etaiov_mtt_2) * iov_scale
 
-    cl <- exp(lcl + etalcl) * (FFM / 43.4)^e_ffm_cl
-    vc <- exp(lvc) * (FFM / 43.4)^e_ffm_vc
+    cl <- exp(lcl + etalcl) * (FFM / 43.4)^cov_ffm_cl
+    vc <- exp(lvc) * (FFM / 43.4)^cov_ffm_vc
     ka <- exp(lka + iov_ka)
     mtt <- exp(lmtt + iov_mtt)
     ntr <- exp(lntr)

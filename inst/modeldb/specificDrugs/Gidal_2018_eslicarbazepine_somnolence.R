@@ -79,7 +79,6 @@ Gidal_2018_eslicarbazepine_somnolence <- function() {
       ),
       units = "mg/day",
       type = "continuous",
-      reference_category = "0 mg/day (placebo)",
       notes = paste(
         "Carried as a dose level rather than as two separate indicator",
         "columns; model() derives the paper's two indicator variables as",
@@ -87,7 +86,8 @@ Gidal_2018_eslicarbazepine_somnolence <- function() {
         "three values are meaningful. This is the FIRST-WEEK dose, not the",
         "randomised maintenance dose. Somnolence carries the largest",
         "starting-dose shifts of the paper's three TEAE models (2.47 and",
-        "4.22 on the logit)."
+        "4.22 on the logit).",
+        "Reference: 0 mg/day (placebo)."
       ),
       source_name = "400 mg_i and 800 mg_i (Eq. E-5)"
     ),
@@ -238,13 +238,13 @@ Gidal_2018_eslicarbazepine_somnolence <- function() {
     # ==================================================================
 
     logit_ref <- -2.62 ; label("Logit of the probability of somnolence for a 70 kg man on placebo outside Latin America, with no baseline carbamazepine (unitless)")  # Table S-5, 'Logit intercept (placebo effect)' -2.62, 9.1% SEM; Eq. E-5. Corresponds to a 6.8% placebo somnolence probability
-    e_dose_esl_mgd400_logit <- 2.47 ; label("Log-odds shift for a 400 mg/day eslicarbazepine acetate starting dose versus placebo (unitless)")  # Table S-5, 'Additive shift in logit for 400 mg starting dose' 2.47, 14.6% SEM; Eq. E-5
-    e_dose_esl_mgd800_logit <- 4.22 ; label("Log-odds shift for an 800 mg/day eslicarbazepine acetate starting dose versus placebo (unitless)")  # Table S-5, 'Additive shift in logit for 800 mg starting dose' 4.22, 12.1% SEM; Eq. E-5
-    e_cmax_logit <- -0.000178 ; label("Log-odds of somnolence per 1 ng/mL increase in eslicarbazepine Cmax (unitless)")  # Table S-5, 'Slope for eslicarbazepine Cmax' -0.000178, 14.4% SEM; Eq. E-5. Negative by design; see the description and vignette Errata item 3
-    e_wt_logit <- -0.0247 ; label("Log-odds of somnolence per kg of body weight above 70 kg (unitless)")  # Table S-5, 'Slope for weight' -0.0247, 28.2% SEM; Eq. E-5
-    e_region_latinamerica_logit <- 0.661 ; label("Log-odds shift for a Latin American study site versus the pooled Europe / North America / Rest of World reference (unitless)")  # Table S-5, 'Additive shift for Latin America' 0.661, 32.2% SEM; Eq. E-5
-    e_sexf_logit <- 0.464 ; label("Log-odds shift for female versus male sex (unitless)")  # Table S-5, 'Additive shift for females' 0.464, 45.9% SEM; Eq. E-5
-    e_conmed_cbz_logit <- -0.459 ; label("Log-odds shift for baseline carbamazepine use (unitless)")  # Table S-5, 'Additive shift for baseline carbamazepine use' -0.459, 43.8% SEM; Eq. E-5. Protective direction, opposite to the same covariate in the dizziness model
+    cov_dose_esl_mgd400_logit <- 2.47 ; label("Log-odds shift for a 400 mg/day eslicarbazepine acetate starting dose versus placebo (unitless)")  # Table S-5, 'Additive shift in logit for 400 mg starting dose' 2.47, 14.6% SEM; Eq. E-5
+    cov_dose_esl_mgd800_logit <- 4.22 ; label("Log-odds shift for an 800 mg/day eslicarbazepine acetate starting dose versus placebo (unitless)")  # Table S-5, 'Additive shift in logit for 800 mg starting dose' 4.22, 12.1% SEM; Eq. E-5
+    cov_cmax_logit <- -0.000178 ; label("Log-odds of somnolence per 1 ng/mL increase in eslicarbazepine Cmax (unitless)")  # Table S-5, 'Slope for eslicarbazepine Cmax' -0.000178, 14.4% SEM; Eq. E-5. Negative by design; see the description and vignette Errata item 3
+    cov_wt_logit <- -0.0247 ; label("Log-odds of somnolence per kg of body weight above 70 kg (unitless)")  # Table S-5, 'Slope for weight' -0.0247, 28.2% SEM; Eq. E-5
+    cov_region_latinamerica_logit <- 0.661 ; label("Log-odds shift for a Latin American study site versus the pooled Europe / North America / Rest of World reference (unitless)")  # Table S-5, 'Additive shift for Latin America' 0.661, 32.2% SEM; Eq. E-5
+    cov_sexf_logit <- 0.464 ; label("Log-odds shift for female versus male sex (unitless)")  # Table S-5, 'Additive shift for females' 0.464, 45.9% SEM; Eq. E-5
+    cov_conmed_cbz_logit <- -0.459 ; label("Log-odds shift for baseline carbamazepine use (unitless)")  # Table S-5, 'Additive shift for baseline carbamazepine use' -0.459, 43.8% SEM; Eq. E-5. Protective direction, opposite to the same covariate in the dizziness model
 
     # ----- No between-subject variability, no residual error -----
     # Bernoulli likelihood: the source estimates no sigma and no random
@@ -260,13 +260,13 @@ Gidal_2018_eslicarbazepine_somnolence <- function() {
 
     # ----- Linear predictor (Gidal 2018 Eq. E-5) -----
     logit_somnolence <- logit_ref +
-      e_dose_esl_mgd400_logit * dose400 +
-      e_dose_esl_mgd800_logit * dose800 +
-      e_cmax_logit * CMAX +
-      e_wt_logit * (WT - 70) +
-      e_region_latinamerica_logit * REGION_LATINAMERICA +
-      e_sexf_logit * SEXF +
-      e_conmed_cbz_logit * CONMED_CBZ
+      cov_dose_esl_mgd400_logit * dose400 +
+      cov_dose_esl_mgd800_logit * dose800 +
+      cov_cmax_logit * CMAX +
+      cov_wt_logit * (WT - 70) +
+      cov_region_latinamerica_logit * REGION_LATINAMERICA +
+      cov_sexf_logit * SEXF +
+      cov_conmed_cbz_logit * CONMED_CBZ
 
     prob_somnolence <- expit(logit_somnolence)
 

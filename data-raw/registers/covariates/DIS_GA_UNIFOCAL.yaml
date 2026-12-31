@@ -1,0 +1,28 @@
+names:
+- DIS_GA_UNIFOCAL
+type: binary
+scope: general
+units: (binary)
+description: 1 = unifocal study-eye GA lesion (a single atrophic patch); 0 = multifocal
+  lesion (two or more separate atrophic patches). Time-fixed per subject; graded at
+  baseline on fundus autofluorescence. Multifocal lesions have a larger total perimeter
+  for a given area and progress faster, so the unifocal stratum is the slower-progressing
+  group.
+reference_category: '0 (multifocal). Reference values observed: 70% multifocal, 30%
+  unifocal in the pooled Crass 2025 population (Table 1; one FILLY patient had missing
+  data).'
+source_aliases:
+- alias: UNIFOC
+  note: '`UNIFOC` -- Crass 2025 Data S1 equation notation (theta_20).'
+  from: bullet
+example_models:
+- Crass_2025_pegcetacoplan_ga_progression.R
+- Crass_2025_pegcetacoplan_ga_doseresponse.R
+- Crass_2025_pegcetacoplan_ga_exposureresponse.R
+notes: General scope. GA trial entry criteria commonly impose a minimum patch size
+  for multifocal lesions (Crass 2025 required at least one lesion >= 1.25 mm^2 if
+  GA was multifocal), so the multifocal stratum is not simply "any number of small
+  patches"; record the per-paper entry criterion in `covariateData[[DIS_GA_UNIFOCAL]]$notes`.
+  The covariate-effect parameter form is `cov_unifocal_<param>`.
+gloss: canonical for unifocal vs multifocal geographic atrophy lesion indicator
+section: 'Ophthalmology: geographic atrophy lesion characteristics'

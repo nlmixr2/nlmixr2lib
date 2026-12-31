@@ -97,10 +97,10 @@ Schoenmakers_2025_betamethasone <- function() {
     # The source paper's Eq. 2 (categorical covariate form):
     #   theta_j = theta_jTPV * (theta_COVi)^FLAG_COVi
     # is implemented in nlmixr2 as a log-additive shift on lcl:
-    #   cl = exp(lcl + etalcl + e_eope_cl * DIS_EOPE)
+    #   cl = exp(lcl + etalcl + cov_eope_cl * DIS_EOPE)
     # so DIS_EOPE = 0 yields the typical-value CL, and DIS_EOPE = 1 multiplies CL
     # by exp(log(0.617)) = 0.617 (a 38% reduction).
-    e_eope_cl <- log(0.617);  label("Log-multiplicative effect of early-onset pre-eclampsia on CL/F (unitless)")         # Schoenmakers 2025 Table 2 final, ThetaPE = 0.617 (RSE 12%; SIR 95% CI 0.28-0.76); paper Methods Eq 2.
+    cov_eope_cl <- log(0.617);  label("Log-multiplicative effect of early-onset pre-eclampsia on CL/F (unitless)")         # Schoenmakers 2025 Table 2 final, ThetaPE = 0.617 (RSE 12%; SIR 95% CI 0.28-0.76); paper Methods Eq 2.
 
     # IIV on the log scale. The source paper reports IIV-CL = 21.3% and
     # IIV-Vc = 89.5% in Table 2 as a percentage without an explicit
@@ -135,7 +135,7 @@ Schoenmakers_2025_betamethasone <- function() {
     # covariates; Vp, Q and Ka carry neither covariates nor IIV in the
     # published final model.
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl + e_eope_cl * DIS_EOPE)
+    cl <- exp(lcl + etalcl + cov_eope_cl * DIS_EOPE)
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp)
     q  <- exp(lq)

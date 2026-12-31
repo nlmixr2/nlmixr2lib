@@ -67,23 +67,23 @@ collects them in one place.
 | `lq`                 | `log(0.12)`     | Table 2: Q = 0.12 L/day                                          |
 | `lvmax`              | `log(0.265)`    | Table 2: Vmax = 0.265 mg/day                                     |
 | `lkm`                | `log(0.964)`    | Table 2: Km = 0.964 µg/mL                                        |
-| `e_wt_cl`            | `0.362`         | Table S4: weight on CLL                                          |
-| `e_alb_cl`           | `-1.18`         | Table S4: albumin on CLL                                         |
-| `e_calpro_cl`        | `0.0310`        | Table S4: faecal calprotectin on CLL                             |
-| `e_cdai_cl`          | `-0.0515`       | Table S4: SCORE_CDAI on CLL (CD-only)                                  |
-| `e_pmayo_cl`         | `0.0408`        | Table S4: partial Mayo on CLL (UC-only)                          |
-| `e_age_cl`           | `-0.0346`       | Table S4: age on CLL                                             |
-| `e_wt_vc`            | `0.467`         | Table S4: weight on Vc                                           |
-| `e_wt_vp`            | `fixed(1)`      | Table S4: weight on Vp = 1 Fixed                                 |
-| `e_wt_vmax`          | `fixed(0.75)`   | Table S4: weight on Vmax = 0.75 Fixed                            |
-| `e_wt_q`             | `fixed(0.75)`   | Table S4: weight on Q = 0.75 Fixed                               |
-| `e_priortnf_cl`      | `1.04`          | Table S4: prior TNF-α antagonist on CLL                          |
-| `e_ada_cl`           | `1.12`          | Table S4: ADA status on CLL                                      |
-| `e_conmed_aza_cl`    | `0.998`         | Table S4: AZA on CLL                                             |
-| `e_conmed_mp_cl`     | `1.04`          | Table S4: MP (6-mercaptopurine) on CLL                           |
-| `e_conmed_mtx_cl`    | `0.983`         | Table S4: MTX on CLL                                             |
-| `e_conmed_amino_cl`  | `1.02`          | Table S4: AMINO (aminosalicylate) on CLL                         |
-| `e_ibd_cd_vc`        | `1.01`          | Table S4: IBD diagnosis on Vc                                    |
+| `cov_wt_cl`            | `0.362`         | Table S4: weight on CLL                                          |
+| `cov_alb_cl`           | `-1.18`         | Table S4: albumin on CLL                                         |
+| `cov_calpro_cl`        | `0.0310`        | Table S4: faecal calprotectin on CLL                             |
+| `cov_cdai_cl`          | `-0.0515`       | Table S4: SCORE_CDAI on CLL (CD-only)                                  |
+| `cov_pmayo_cl`         | `0.0408`        | Table S4: partial Mayo on CLL (UC-only)                          |
+| `cov_age_cl`           | `-0.0346`       | Table S4: age on CLL                                             |
+| `cov_wt_vc`            | `0.467`         | Table S4: weight on Vc                                           |
+| `cov_wt_vp`            | `fixed(1)`      | Table S4: weight on Vp = 1 Fixed                                 |
+| `cov_wt_vmax`          | `fixed(0.75)`   | Table S4: weight on Vmax = 0.75 Fixed                            |
+| `cov_wt_q`             | `fixed(0.75)`   | Table S4: weight on Q = 0.75 Fixed                               |
+| `cov_priortnf_cl`      | `1.04`          | Table S4: prior TNF-α antagonist on CLL                          |
+| `cov_ada_cl`           | `1.12`          | Table S4: ADA status on CLL                                      |
+| `cov_conmed_aza_cl`    | `0.998`         | Table S4: AZA on CLL                                             |
+| `cov_conmed_mp_cl`     | `1.04`          | Table S4: MP (6-mercaptopurine) on CLL                           |
+| `cov_conmed_mtx_cl`    | `0.983`         | Table S4: MTX on CLL                                             |
+| `cov_conmed_amino_cl`  | `1.02`          | Table S4: AMINO (aminosalicylate) on CLL                         |
+| `cov_ibd_cd_vc`        | `1.01`          | Table S4: IBD diagnosis on Vc                                    |
 | IIV `ω²_CLL`         | `0.346² = 0.1197` | Table S2/S3: %CV = 34.6 → ω = 0.346                            |
 | IIV `ω²_Vc`          | `0.191² = 0.0365` | Table S2/S3: %CV = 19.1 → ω = 0.191                            |
 | IIV `ω²_Vmax`        | `1.05² = 1.1025`  | Table S2/S3: %CV = 105 → ω = 1.05                              |
@@ -242,12 +242,12 @@ get <- function(nm) unname(ini[nm])
 # Percentiles approximated from the virtual cohort above.
 forest_cont <- tribble(
   ~covariate,            ~low,   ~ref,   ~high,  ~exponent,
-  "Weight (kg)",         49,     70,     100,    get("e_wt_cl"),
-  "Albumin (g/dL)",      3.2,    4.0,    4.8,    get("e_alb_cl"),
-  "Calprotectin (mg/kg)", 50,    700,    5000,   get("e_calpro_cl"),
-  "Age (years)",         22,     40,     68,     get("e_age_cl"),
-  "SCORE_CDAI (CD only)",      150,    300,    500,    get("e_cdai_cl"),
-  "Partial Mayo (UC only)", 3,   6,      9,      get("e_pmayo_cl")
+  "Weight (kg)",         49,     70,     100,    get("cov_wt_cl"),
+  "Albumin (g/dL)",      3.2,    4.0,    4.8,    get("cov_alb_cl"),
+  "Calprotectin (mg/kg)", 50,    700,    5000,   get("cov_calpro_cl"),
+  "Age (years)",         22,     40,     68,     get("cov_age_cl"),
+  "SCORE_CDAI (CD only)",      150,    300,    500,    get("cov_cdai_cl"),
+  "Partial Mayo (UC only)", 3,   6,      9,      get("cov_pmayo_cl")
 ) |>
   mutate(
     ratio_low  = (low  / ref)^exponent,
@@ -256,12 +256,12 @@ forest_cont <- tribble(
 
 forest_cat <- tribble(
   ~covariate,                       ~ratio_low, ~ratio_high,
-  "Prior TNF-α (vs naive)",         1,           get("e_priortnf_cl"),
-  "ADA-positive (vs negative)",     1,           get("e_ada_cl"),
-  "Concomitant AZA",                1,           get("e_conmed_aza_cl"),
-  "Concomitant 6-MP",               1,           get("e_conmed_mp_cl"),
-  "Concomitant MTX",                1,           get("e_conmed_mtx_cl"),
-  "Concomitant aminosalicylate",    1,           get("e_conmed_amino_cl"),
+  "Prior TNF-α (vs naive)",         1,           get("cov_priortnf_cl"),
+  "ADA-positive (vs negative)",     1,           get("cov_ada_cl"),
+  "Concomitant AZA",                1,           get("cov_conmed_aza_cl"),
+  "Concomitant 6-MP",               1,           get("cov_conmed_mp_cl"),
+  "Concomitant MTX",                1,           get("cov_conmed_mtx_cl"),
+  "Concomitant aminosalicylate",    1,           get("cov_conmed_amino_cl"),
   "Diagnosis CD (vs UC)",           1,           exp(get("lcl_cd") - get("lcl"))
 )
 
@@ -462,8 +462,8 @@ terminal decline once linear-pathway clearance is no longer dominant.
 - **Disease-activity gating.** Partial Mayo score and SCORE_CDAI appear in the
   final model only for the diagnoses they are defined for. We gate the
   power exponents by the `IBD_CD` indicator:
-  `(SCORE_PMAYO/6)^(e_pmayo_cl * (1 - IBD_CD))` and
-  `(SCORE_CDAI/300)^(e_cdai_cl * IBD_CD)`. This reduces to 1 for the other
+  `(SCORE_PMAYO/6)^(cov_pmayo_cl * (1 - IBD_CD))` and
+  `(SCORE_CDAI/300)^(cov_cdai_cl * IBD_CD)`. This reduces to 1 for the other
   cohort irrespective of the supplied score. For convenience, simulations
   can fill the inactive column with the reference value.
 - **Time-varying ADA simplified to binary.** Rosario 2015 reports only

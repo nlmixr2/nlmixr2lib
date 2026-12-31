@@ -141,8 +141,8 @@ Hibma_2026_elranatamab_crs <- function() {
     # rounding, e.g. b = 1.135 gives round(b, 2) = 1.14 and
     # round(exp(b), 2) = 3.11); these checks are re-run in the vignette.
     logit_ref <- -7.65; label("Logit of any-grade CRS after the first step-up dose at CTROUGH = 1 ng/mL and low/intermediate tumour burden (unitless)") # ESM Table S2 Intercept -7.65 (95% CI -10.5, -5.03), Z -5.46
-    e_tum_burden_high_logit <- 1.14; label("Log-odds of CRS for high vs low/intermediate baseline tumour burden (unitless)") # ESM Table S2 'TumorBurden High' 1.14 (0.335, 1.97), Z 2.74, P 0.0062, OR 3.11 (1.4, 7.17)
-    e_ctrough_logit <- 1.35; label("Log-odds of CRS per unit increase in the natural log of the Day 4 free elranatamab trough in ng/mL (unitless)") # ESM Table S2 'Log(Ctrough (ng/mL))' 1.35 (0.869, 1.88), Z 5.26, OR 3.86 (2.38, 6.55)
+    cov_tum_burden_high_logit <- 1.14; label("Log-odds of CRS for high vs low/intermediate baseline tumour burden (unitless)") # ESM Table S2 'TumorBurden High' 1.14 (0.335, 1.97), Z 2.74, P 0.0062, OR 3.11 (1.4, 7.17)
+    cov_ctrough_logit <- 1.35; label("Log-odds of CRS per unit increase in the natural log of the Day 4 free elranatamab trough in ng/mL (unitless)") # ESM Table S2 'Log(Ctrough (ng/mL))' 1.35 (0.869, 1.88), Z 5.26, OR 3.86 (2.38, 6.55)
 
     # No between-subject variability and no residual error: Bernoulli
     # likelihood. The tiny fixed additive residual exists only so rxode2 has
@@ -155,8 +155,8 @@ Hibma_2026_elranatamab_crs <- function() {
     # Linear predictor (ESM Table S2). log() is the natural log, as in R's
     # glm(), confirmed by OR = exp(estimate).
     logit_crs_stepup1 <- logit_ref +
-      e_tum_burden_high_logit * TUM_BURDEN_HIGH +
-      e_ctrough_logit * log(CTROUGH)
+      cov_tum_burden_high_logit * TUM_BURDEN_HIGH +
+      cov_ctrough_logit * log(CTROUGH)
 
     prob_crs_stepup1 <- expit(logit_crs_stepup1)
 

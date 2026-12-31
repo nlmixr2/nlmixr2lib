@@ -1,0 +1,28 @@
+names:
+- SOFA_BL
+type: continuous
+scope: specific
+units: (score)
+description: 'The subject''s own pre-dose Sequential Organ Failure Assessment (SOFA)
+  score, supplied as a time-fixed covariate column to a model whose output is the
+  SOFA score itself. A member of the `<MEASURE>_BL` family (`WALK_DIST_BL`, `QTC_BL`,
+  `MEAN_ARTERIAL_PRESSURE_BL`, `HGB_BL`): the baseline of a measurement that the same
+  model predicts. The scoring rules are those of [[SOFA]].'
+source_aliases:
+- alias: Base
+  note: '`Base` -- Wang 2021 Eq. 3 (''Base indicated the baseline SOFA'').'
+  from: bullet
+example_models: Wang_2021_kukoamineB.R
+notes: 'Reference: in the founding model it is not centred but multiplies every term
+  of the score trajectory, so it sets the scale of both the standard-care and the
+  drug effect. Reference values observed: arm means 12.10 (placebo), 9.25, 9.56 and
+  10.09 (kukoamine B 0.06, 0.12 and 0.24 mg/kg) in Wang 2021. Takes `_BL` rather than
+  `_BASE` because, in the founding model, SOFA is the model''s output rather than
+  a time-varying covariate; a model that carries both a time-varying `SOFA` covariate
+  and its baseline should still use this name for the baseline. Wang 2021 used the
+  observed value after an estimated baseline proved unidentifiable (variability 487.1%).
+  Distinct from `SOFA`, which is the time-varying or sampling-day score used as a
+  covariate on PK parameters.'
+gloss: canonical for the subject's observed baseline SOFA score supplied as a covariate
+  to a model whose output is the SOFA score
+section: Critical-illness severity

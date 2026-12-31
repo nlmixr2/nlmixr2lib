@@ -1,0 +1,31 @@
+names:
+- VWF_PROPEPTIDE
+type: continuous
+scope: general
+units: IU/dL
+description: Plasma concentration of the von Willebrand factor propeptide (VWFpp),
+  the D1-D2 prodomain cleaved from pro-VWF during secretion and released into plasma
+  in equimolar amounts with mature VWF. Because VWFpp and mature VWF are co-secreted
+  but cleared independently -- VWFpp with a short, roughly constant half-life and
+  mature VWF at a patient-specific rate -- the VWFpp level (and the VWFpp/VWF:Ag ratio)
+  indexes VWF synthesis / secretion rate largely free of the clearance component,
+  and so distinguishes a low VWF caused by reduced production from one caused by accelerated
+  clearance. Used as a covariate on the baseline VWF level in VWF replacement PK/PD
+  models. Time-fixed per subject (historical pre-treatment value). Distinct from `VWF`
+  (the mature VWF antigen or activity concentration itself).
+source_aliases:
+- alias: VWFpp
+  note: '`VWFpp`, `VWF propeptide`, `VWF:pp` -- Daniel 2026 Table 1, Table 2 and Results;
+    the universal abbreviation for the propeptide.'
+  from: bullet
+example_models: Daniel_2026_vonWillebrandFactor.R
+notes: 'Reference: used with power scaling `(VWF_PROPEPTIDE / ref)^exponent`. Reference
+  value observed: 46 IU/dL (Daniel 2026, cohort median). Spelled out as `VWF_PROPEPTIDE`
+  rather than `VWFPP`, which reads as a unit suffix on `VWF`. Orthogonal to `VWF`
+  (the mature antigen / activity): a model may carry both, with VWFpp indexing the
+  synthesis arm and VWF the circulating level. A reported value of 0 (type 3 patients
+  with undetectable VWFpp) gives a zero baseline under a power model; document the
+  per-model handling in `covariateData[[VWF_PROPEPTIDE]]$notes`. Founding example:
+  Daniel 2026.'
+gloss: canonical for von Willebrand factor propeptide level
+section: Coagulation / hemostasis biomarkers

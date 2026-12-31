@@ -1,0 +1,496 @@
+---
+title: "SGLT-2 inhibitors body-weight loss MBMA (Wang 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{SGLT-2 inhibitors body-weight loss MBMA (Wang 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7.5, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Wang DD, Mao YZ, Yang Y, Wang TY, Zhu P, He SM, Chen X. *Effects of
+  Sodium-Glucose Cotransporter-2 Inhibitors on Weight in Type 2 Diabetes
+  Mellitus and Therapeutic Regimen Recommendation.* J Diabetes Res.
+  2022;2022:4491900.
+* Article: [doi:10.1155/2022/4491900](https://doi.org/10.1155/2022/4491900)
+  (PMID 35342769; PMCID PMC8956429, open access with Supplementary Materials
+  Tables S1-S7 and Figures S1-S6).
+
+Wang et al. (2022) performed a model-based meta-analysis (MBMA) in NONMEM 7
+across 57 randomised controlled trials (20,019 patients with type 2 diabetes
+mellitus) to characterise the time course of placebo-subtracted percentage
+body-weight loss under six sodium-glucose cotransporter-2 (SGLT-2) inhibitors:
+canagliflozin, empagliflozin, ertugliflozin, ipragliflozin, luseogliflozin and
+tofogliflozin.
+
+The authors conducted six separate literature searches and fitted **six
+independent hyperbolic Emax-in-time models** -- one per drug -- with no shared
+parameters across drugs (Wang 2022 Methods 2.2, Equations 1-3, and Results 3.2,
+Equations 11-16):
+
+$$EFF\% = \frac{EFF_{time} - EFF_{base}}{EFF_{base}} \times 100\%, \qquad E_{c,k,i,j} = E_{a,k,i,j} - E_{b,k,i,j}$$
+
+$$E_{c,k,i,j} = \frac{E_{\max,k} \cdot \text{Time}}{ET_{50,k} + \text{Time}}$$
+
+where $E_{c,k,i,j}$ is the placebo-subtracted percentage change in body weight
+from baseline (negative values represent weight loss), $\text{Time}$ is
+treatment duration in weeks, $E_{\max,k}$ is the asymptotic maximal percentage
+weight change for drug $k$, and $ET_{50,k}$ is the treatment duration in weeks
+required to reach 50% of $E_{\max,k}$. No covariate (including daily dose)
+satisfied the stepwise inclusion criteria (forward $\Delta\text{OFV} > 3.84$,
+backward $\Delta\text{OFV} > 6.63$) for any of the six drugs.
+
+Because the six models were fitted independently, they are packaged as six
+model files in `inst/modeldb/specificDrugs/` that share this validation
+article:
+
+```{r load-models}
+model_names <- c(
+  Canagliflozin  = "Wang_2022_canagliflozin_mbma",
+  Empagliflozin  = "Wang_2022_empagliflozin_mbma",
+  Ertugliflozin  = "Wang_2022_ertugliflozin_mbma",
+  Ipragliflozin  = "Wang_2022_ipragliflozin_mbma",
+  Luseogliflozin = "Wang_2022_luseogliflozin_mbma",
+  Tofogliflozin  = "Wang_2022_tofogliflozin_mbma"
+)
+
+models <- lapply(model_names, function(nm) rxode2::rxode2(readModelDb(nm)))
+```
+
+In all six files the observation variable uses the canonical name `Cc`, but it
+is **not a drug concentration**: it is the study-arm mean placebo-subtracted
+percentage change in body weight from baseline (`%/arm`, negative = weight
+loss).
+
+# Population
+
+Across all six SGLT-2 inhibitors, Wang 2022 pooled 57 randomised controlled
+trials enrolling 20,019 adult patients with type 2 diabetes mellitus (99 active
+arms and 59 control arms; Supplement Tables S1-S6). The per-drug cohort
+summaries are stored programmatically in each model's `population` metadata
+(`rxode2::rxode2(readModelDb("<model>"))$meta$population`).
+
+```{r population}
+pop_tbl <- dplyr::bind_rows(lapply(names(models), function(d) {
+  pop <- models[[d]]$meta$population
+  tibble::tibble(
+    drug         = d,
+    n_studies    = pop$n_studies,
+    n_subjects   = pop$n_subjects,
+    dose_range   = sub(";.*", "", pop$dose_range),
+    age_range    = sub(" \\(.*", "", pop$age_range),
+    weight_range = sub(" \\(.*", "", pop$weight_range),
+    regions      = sub(" \\(.*", "", pop$regions)
+  )
+}))
+
+stopifnot(
+  sum(pop_tbl$n_studies) == 57L,
+  sum(pop_tbl$n_subjects) == 20019L
+)
+
+pop_tbl |>
+  dplyr::rename(
+    "Drug"               = drug,
+    "Trials"             = n_studies,
+    "Patients"           = n_subjects,
+    "Dose range"         = dose_range,
+    "Arm-mean age"       = age_range,
+    "Arm-mean weight"    = weight_range,
+    "Regions"            = regions
+  ) |>
+  knitr::kable(
+    caption = "Study populations by SGLT-2 inhibitor (Wang 2022 Supplement Tables S1-S6; total 57 trials, 20,019 patients)."
+  )
+```
+
+Every modelled data point is a published study-arm summary outcome (active arm
+minus control arm percentage body-weight change), not an individual patient
+measurement. These models simulate typical study-arm mean trajectories and are
+not suitable for individual-patient prediction.
+
+# Source trace
+
+Every equation and `ini()` entry across all six files is traced below to its
+exact location in Wang 2022 and its Supplementary Materials.
+
+```{r source-trace, echo = FALSE}
+trace_tbl <- tibble::tribble(
+  ~item, ~value, ~source_location,
+  "Evaluation index EFF% = (EFF_time - EFF_base) / EFF_base * 100%", "percent change", "Methods 2.1, Eq. 1",
+  "Placebo subtraction Ec = Ea - Eb", "active minus control", "Methods 2.2, Eq. 2",
+  "Structural equation Cc = Emax * time / (ET50 + time)", "hyperbolic Emax in time", "Methods 2.2 Eq. 3; Results 3.2 Eqs. 11-16",
+  "Canagliflozin: emax", "-3.72 %", "Results 3.2, Eq. 11, Table S7(A) (bootstrap median -3.72, 95% CI [-3.72, -3.72])",
+  "Canagliflozin: let50", "log(3.35) week", "Results 3.2, Eq. 11, Table S7(A) (bootstrap median 1.00, 95% CI [1.00, 6.81])",
+  "Empagliflozin: emax", "-5.59 %", "Results 3.2, Eq. 12, Table S7(B) (bootstrap median -5.59, 95% CI [-5.59, -2.97])",
+  "Empagliflozin: let50", "log(16.8) week", "Results 3.2, Eq. 12, Table S7(B) (bootstrap median 15.6, 95% CI [4.18, 28.4])",
+  "Ertugliflozin: emax", "-2.84 %", "Results 3.2, Eq. 13, Table S7(C) (bootstrap median -2.84, 95% CI [-2.84, -2.45])",
+  "Ertugliflozin: let50", "log(3.42) week", "Results 3.2, Eq. 13, Table S7(C) (bootstrap median 3.42, 95% CI [1.32, 5.49])",
+  "Ipragliflozin: emax", "-3.43 %", "Results 3.2, Eq. 14, Table S7(D) (bootstrap median -3.43, 95% CI [-3.43, -1.62])",
+  "Ipragliflozin: let50", "log(3.09) week", "Results 3.2, Eq. 14, Table S7(D) (bootstrap median 2.74, 95% CI [0.25, 6.31])",
+  "Luseogliflozin: emax", "-3.04 %", "Results 3.2, Eq. 15, Table S7(E) (bootstrap median -3.04, 95% CI [-3.04, -3.04])",
+  "Luseogliflozin: let50", "log(4.38) week", "Results 3.2, Eq. 15, Table S7(E) (bootstrap median 4.31, 95% CI [3.73, 5.19])",
+  "Tofogliflozin: emax", "-2.45 %", "Results 3.2, Eq. 16, Table S7(F) (bootstrap median -2.45, 95% CI [-2.45, -2.45])",
+  "Tofogliflozin: let50", "log(3.16) week", "Results 3.2, Eq. 16, Table S7(F) (bootstrap median 3.09, 95% CI [2.04, 4.01])",
+  "Inter-study variability (omega^2)", "not published (omitted)", "Methods 2.2 Eqs. 4-7 specify exponential/additive forms; no values in text or Table S7",
+  "Residual error (addSd)", "fixed(0) (not published)", "Methods 2.2 Eq. 3 specifies variance sigma^2/(N/100); no values in text or Table S7",
+  "Covariates (dose, WT, AGE, T2DM duration)", "none retained", "Methods 2.2 Eqs. 8-10; Results 3.2 (forward dOFV > 3.84, backward dOFV > 6.63)"
+)
+
+trace_tbl |>
+  dplyr::rename(
+    "Equation / parameter" = item,
+    "Value"                = value,
+    "Source location"      = source_location
+  ) |>
+  knitr::kable(
+    caption = "Source trace for all six Wang 2022 SGLT-2 inhibitor weight-loss MBMA models."
+  )
+```
+
+# PKNCA not applicable
+
+These six MBMA models are purely algebraic functions of treatment duration with
+no pharmacokinetic compartments, no concentration output and no dosing events
+(daily dose was screened as a covariate and rejected for every drug). Non-
+compartmental analysis (Cmax, Tmax, AUC, half-life) via PKNCA is therefore not
+applicable. Instead, the packaged models are validated against:
+
+1. Exact closed-form structural identities of the hyperbolic Emax-in-time
+   equation.
+2. All 24 published time-to-fraction milestones (25%, 50%, 75% and 80% of
+   `Emax`) reported in Wang 2022 Results 3.4 and Figure 4, together with the
+   published efficacy and onset-speed rankings in the Discussion.
+3. Visual replication of Figure 4(a)-(f) of Wang 2022 and an overlaid
+   cross-drug trajectory comparison.
+
+# Validation 1: closed-form structural identities
+
+Because the models have no random effects, `rxode2::rxSolve()` returns the
+exact typical-value curve directly. We verify three analytic identities for
+each model: $E(0) = 0$, $E(ET_{50}) = E_{\max} / 2$, and
+$\lim_{t \to \infty} E(t) = E_{\max}$.
+
+```{r structural-identities}
+solve_curve <- function(mod, times) {
+  ev <- data.frame(id = 1L, time = times, evid = 0L)
+  out <- rxode2::rxSolve(mod, events = ev, returnType = "data.frame")
+  out$Cc
+}
+
+id_tbl <- dplyr::bind_rows(lapply(names(models), function(d) {
+  m    <- models[[d]]
+  emax <- m$theta[["emax"]]
+  et50 <- exp(m$theta[["let50"]])
+  y    <- solve_curve(m, c(0, et50, 1e6))
+  tibble::tibble(
+    drug      = d,
+    at_t0     = y[1],
+    at_et50   = y[2],
+    half_emax = emax / 2,
+    at_t1e6   = y[3],
+    emax      = emax
+  )
+}))
+
+id_tbl |>
+  dplyr::rename(
+    "Drug"       = drug,
+    "At t = 0"   = at_t0,
+    "At t = ET50"= at_et50,
+    "Emax / 2"   = half_emax,
+    "At t = 1e6" = at_t1e6,
+    "Emax"       = emax
+  ) |>
+  knitr::kable(
+    digits = 4,
+    caption = "Closed-form structural identities verified across all six Wang 2022 models."
+  )
+
+stopifnot(
+  all(abs(id_tbl$at_t0) < 1e-8),
+  all(abs(id_tbl$at_et50 - id_tbl$half_emax) < 1e-6),
+  all(abs(id_tbl$at_t1e6 - id_tbl$emax) < 1e-3 * abs(id_tbl$emax))
+)
+```
+
+# Validation 2: published milestones and rankings (Results 3.4, Figure 4, Discussion)
+
+Wang 2022 Results 3.4 and Figure 4(a)-(f) tabulate the exact treatment
+durations needed to reach 25%, 50%, 75% and 80% (the clinical plateau) of
+$E_{\max}$ for each SGLT-2 inhibitor. Evaluating each packaged model at those
+24 published times confirms exact agreement up to the paper's two-decimal
+rounding of $ET_{50} / 3$.
+
+```{r published-milestones}
+milestones <- tibble::tribble(
+  ~drug,            ~rec_dose,    ~target_pct, ~pub_week,
+  "Canagliflozin",  "100 mg/day", 25,           1.12,
+  "Canagliflozin",  "100 mg/day", 50,           3.35,
+  "Canagliflozin",  "100 mg/day", 75,          10.05,
+  "Canagliflozin",  "100 mg/day", 80,          13.40,
+  "Empagliflozin",  "10 mg/day",  25,           5.60,
+  "Empagliflozin",  "10 mg/day",  50,          16.80,
+  "Empagliflozin",  "10 mg/day",  75,          50.40,
+  "Empagliflozin",  "10 mg/day",  80,          67.20,
+  "Ertugliflozin",  "5 mg/day",   25,           1.14,
+  "Ertugliflozin",  "5 mg/day",   50,           3.42,
+  "Ertugliflozin",  "5 mg/day",   75,          10.26,
+  "Ertugliflozin",  "5 mg/day",   80,          13.68,
+  "Ipragliflozin",  "50 mg/day",  25,           1.03,
+  "Ipragliflozin",  "50 mg/day",  50,           3.09,
+  "Ipragliflozin",  "50 mg/day",  75,           9.27,
+  "Ipragliflozin",  "50 mg/day",  80,          12.36,
+  "Luseogliflozin", "2.5 mg/day", 25,           1.46,
+  "Luseogliflozin", "2.5 mg/day", 50,           4.38,
+  "Luseogliflozin", "2.5 mg/day", 75,          13.14,
+  "Luseogliflozin", "2.5 mg/day", 80,          17.52,
+  "Tofogliflozin",  "20 mg/day",  25,           1.05,
+  "Tofogliflozin",  "20 mg/day",  50,           3.16,
+  "Tofogliflozin",  "20 mg/day",  75,           9.48,
+  "Tofogliflozin",  "20 mg/day",  80,          12.64
+)
+
+milestones <- milestones |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    emax         = models[[drug]]$theta[["emax"]],
+    et50         = exp(models[[drug]]$theta[["let50"]]),
+    pred_change  = solve_curve(models[[drug]], pub_week),
+    achieved_pct = 100 * pred_change / emax,
+    pct_err      = achieved_pct - target_pct
+  ) |>
+  dplyr::ungroup()
+
+milestones |>
+  dplyr::select(drug, rec_dose, target_pct, pub_week, pred_change, achieved_pct, pct_err) |>
+  dplyr::rename(
+    "Drug"                        = drug,
+    "Recommended dose"            = rec_dose,
+    "Target % Emax"               = target_pct,
+    "Published time (weeks)"      = pub_week,
+    "Simulated weight change (%)" = pred_change,
+    "Achieved % Emax"             = achieved_pct,
+    "Error (pct pts)"             = pct_err
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "Replication of all 24 published time-to-fraction milestones from Wang 2022 Results 3.4 and Figure 4."
+  )
+
+# All 24 published milestones match to within 0.1 percentage point (rounding of
+# ET50 / 3 to 2 decimal places accounts for <= 0.06 pct pts at the 25% point).
+stopifnot(
+  nrow(milestones) == 24L,
+  all(milestones$pred_change < 0),
+  max(abs(milestones$pct_err)) < 0.2
+)
+```
+
+We also check the two cross-drug rankings reported in Wang 2022 Discussion:
+
+```{r rankings}
+rank_tbl <- dplyr::bind_rows(lapply(names(models), function(d) {
+  m <- models[[d]]
+  tibble::tibble(
+    drug      = d,
+    emax      = m$theta[["emax"]],
+    et50      = exp(m$theta[["let50"]]),
+    plateau80 = 4 * exp(m$theta[["let50"]]),
+    wk12      = solve_curve(m, 12),
+    wk24      = solve_curve(m, 24),
+    wk52      = solve_curve(m, 52)
+  )
+}))
+
+eff_order <- rank_tbl$drug[order(rank_tbl$emax)] # most negative first
+onset_order <- rank_tbl$drug[order(rank_tbl$et50)] # shortest ET50 first
+
+stopifnot(
+  identical(
+    eff_order,
+    c("Empagliflozin", "Canagliflozin", "Ipragliflozin",
+      "Luseogliflozin", "Ertugliflozin", "Tofogliflozin")
+  ),
+  identical(
+    onset_order,
+    c("Ipragliflozin", "Tofogliflozin", "Canagliflozin",
+      "Ertugliflozin", "Luseogliflozin", "Empagliflozin")
+  )
+)
+
+rank_tbl |>
+  dplyr::arrange(emax) |>
+  dplyr::rename(
+    "Drug"                = drug,
+    "Emax (%)"            = emax,
+    "ET50 (weeks)"        = et50,
+    "80% plateau (weeks)" = plateau80,
+    "Week 12 (%)"         = wk12,
+    "Week 24 (%)"         = wk24,
+    "Week 52 (%)"         = wk52
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Cross-drug efficacy and onset comparison across the six Wang 2022 SGLT-2 inhibitor models."
+  )
+```
+
+Both Discussion rankings are reproduced identically. Notably, because
+empagliflozin has a much slower estimated onset ($ET_{50} = 16.8$ weeks) than
+the other five agents ($3.09$ to $4.38$ weeks), canagliflozin produces larger
+predicted weight loss through roughly week 20, while empagliflozin overtakes it
+around week 24 and reaches `-4.23%` at week 52 versus `-3.49%` for
+canagliflozin.
+
+# Replicate published figures
+
+## Figure 4 of Wang 2022: per-drug model predictions and plateau milestones
+
+Figure 4(a)-(f) of Wang 2022 plots the predicted percentage body-weight change
+from baseline over 0-30 weeks for canagliflozin, ertugliflozin, ipragliflozin,
+luseogliflozin and tofogliflozin, and over 0-100 weeks for empagliflozin, with
+markers at 25%, 50%, 75% and 80% of $E_{\max}$.
+
+```{r figure-4, fig.height = 7, fig.cap = "Replication of Figure 4(a)-(f) of Wang 2022: predicted placebo-subtracted percentage body-weight change from baseline for each SGLT-2 inhibitor, with solid points marking the 25%, 50%, 75% and 80% Emax milestones."}
+panel_labels <- c(
+  Canagliflozin  = "(a) Canagliflozin (100 mg/day)",
+  Empagliflozin  = "(b) Empagliflozin (10 mg/day)",
+  Ertugliflozin  = "(c) Ertugliflozin (5 mg/day)",
+  Ipragliflozin  = "(d) Ipragliflozin (50 mg/day)",
+  Luseogliflozin = "(e) Luseogliflozin (2.5 mg/day)",
+  Tofogliflozin  = "(f) Tofogliflozin (20 mg/day)"
+)
+
+horizons <- c(
+  Canagliflozin  = 30,
+  Empagliflozin  = 100,
+  Ertugliflozin  = 30,
+  Ipragliflozin  = 30,
+  Luseogliflozin = 30,
+  Tofogliflozin  = 30
+)
+
+curve_df <- dplyr::bind_rows(lapply(names(models), function(d) {
+  tgrid <- seq(0, horizons[[d]], length.out = 201)
+  cc_vals <- solve_curve(models[[d]], tgrid)
+  tibble::tibble(
+    drug  = d,
+    panel = factor(panel_labels[[d]], levels = unname(panel_labels)),
+    time  = tgrid,
+    Cc    = cc_vals
+  )
+}))
+
+pts_df <- milestones |>
+  dplyr::mutate(
+    panel = factor(panel_labels[drug], levels = unname(panel_labels)),
+    pt_label = paste0(pub_week, " wk (", target_pct, "%)")
+  )
+
+ggplot(curve_df, aes(x = time, y = Cc)) +
+  geom_line(colour = "steelblue", linewidth = 0.9) +
+  geom_point(data = pts_df, aes(x = pub_week, y = pred_change),
+             colour = "navy", size = 2.2) +
+  geom_text(
+    data = pts_df,
+    aes(x = pub_week, y = pred_change, label = pt_label),
+    hjust = -0.1, vjust = -0.4, size = 2.6, colour = "grey20"
+  ) +
+  scale_x_continuous(expand = expansion(mult = c(0.02, 0.22))) +
+  scale_y_continuous(expand = expansion(mult = c(0.15, 0.08))) +
+  facet_wrap(~ panel, ncol = 2, scales = "free") +
+  labs(
+    x = "Time (weeks)",
+    y = "Change from baseline (%)",
+    title = "Model-predicted body-weight loss by SGLT-2 inhibitor",
+    caption = "Replicates Figure 4(a)-(f) of Wang 2022 (doi:10.1155/2022/4491900)."
+  ) +
+  theme_bw()
+```
+
+## Comparative overlay across all six SGLT-2 inhibitors
+
+Plotting all six typical-value trajectories on a single 0-78 week axis shows
+the tradeoff between onset speed and long-term asymptotic weight loss
+highlighted in Wang 2022 Discussion.
+
+```{r figure-overlay, fig.height = 4.6, fig.cap = "Comparative overlay of typical placebo-subtracted percentage body-weight change trajectories across all six Wang 2022 SGLT-2 inhibitor models over 78 weeks."}
+t_common <- seq(0, 78, by = 0.5)
+overlay_df <- dplyr::bind_rows(lapply(names(models), function(d) {
+  cc_vals <- solve_curve(models[[d]], t_common)
+  tibble::tibble(
+    drug = d,
+    time = t_common,
+    Cc   = cc_vals
+  )
+}))
+
+ggplot(overlay_df, aes(x = time, y = Cc, colour = drug)) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Treatment duration (weeks)",
+    y = "Placebo-subtracted weight change from baseline (%)",
+    colour = "SGLT-2 inhibitor",
+    title = "Typical weight-loss time courses across six SGLT-2 inhibitors",
+    caption = "Typical-value trajectories from Wang 2022 Equations 11-16."
+  ) +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+* **Errata check.** No erratum, corrigendum or retraction notice was identified
+  for Wang 2022 (doi:10.1155/2022/4491900) as of 2026-12-28.
+* **Unreported between-study variability and residual error.** Wang 2022
+  Methods 2.2 describe inter-study random effects (`eta_k,1,i`, `eta_k,2,i`;
+  exponential or additive, Equations 4-7) and sample-size-weighted additive
+  residual error (`variance = sigma^2 / (N_k,i,j / 100)`, Equation 3), and
+  Figure 3 displays 1000-replicate Monte Carlo 95% prediction intervals.
+  However, neither the main article nor Supplement Table S7 publishes numerical
+  estimates for any `omega^2` or `sigma^2`, nor specifies whether the
+  exponential or additive random-effect structure was selected for each drug.
+  Rather than inventing variance estimates, the maintainers encoded the six
+  models as typical-value structural trajectories with no random effects and
+  `addSd = fixed(0)`. As a result, Figure 3's 95% prediction intervals cannot
+  be reproduced from published parameters alone; only the median / typical
+  curves (Figure 3 medians and Figure 4) are replicated.
+* **Boundary-collapsed bootstrap intervals in Table S7.** Supplement Table S7
+  reports degenerate 1000-sample bootstrap 95% confidence intervals on `Emax`
+  for canagliflozin `[-3.72, -3.72]`, luseogliflozin `[-3.04, -3.04]` and
+  tofogliflozin `[-2.45, -2.45]`, and lower-bound point estimates for
+  empagliflozin (`-5.59` in `[-5.59, -2.97]`), ertugliflozin (`-2.84` in
+  `[-2.84, -2.45]`) and ipragliflozin (`-3.43` in `[-3.43, -1.62]`), as well as
+  a canagliflozin `ET50` bootstrap median of `1.00 [1.00, 6.81]` weeks. These
+  patterns indicate parameter-boundary hits in the authors' NONMEM bootstrap.
+  Because Wang 2022 reports all twelve values as NONMEM estimates rather than
+  fixed constants, none is wrapped in `fixed()`.
+* **No covariates retained and dose-range scope.** Daily dose, body weight, age
+  and T2DM duration were screened and rejected for all six drugs. Registered
+  screened covariates are recorded in `covariatesDataExcluded` in each model
+  file (ertugliflozin daily dose 5-15 mg/day is noted in `population$notes` so
+  that no unregistered covariate name is introduced for a rejected variable).
+  Dose-independence holds only across the clinical dose ranges analysed in
+  Tables S1-S6 (`100-300`, `10-25`, `5-15`, `50-100`, `2.5-5` and
+  `20-40 mg/day`).
+* **Study-arm simulation scope and regional generalisability.** The models
+  predict study-arm mean placebo-subtracted percentage weight change, not
+  individual-patient weight change. As noted in Wang 2022 Discussion, all
+  included trials for luseogliflozin (4 trials) and tofogliflozin (3 trials)
+  were conducted in Japan.
+* **Minor typographical notes in the source.** Figure 3(d) prints `"Lpr 1"` to
+  `"Lpr 12"` for ipragliflozin arms; Supplement Table S7 uses the spellings
+  `"boostrap"` / `"boostrop"`; Tables S1 and S2 omit repeated duration cells on
+  two control rows; Table S2 reports diabetes duration only for Kahl 2020 (in
+  months, asterisk-flagged) and Table S4 mixes years and asterisk-flagged
+  months. None of these affects any model parameter.

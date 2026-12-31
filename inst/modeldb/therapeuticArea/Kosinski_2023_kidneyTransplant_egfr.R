@@ -167,47 +167,47 @@ Kosinski_2023_kidneyTransplant_egfr <- function() {
     label("Plateau the long-term eGFR trajectory decays to (paper's eGFRstable) (mL/min/1.73 m^2)") # Table 2 eGFRstable = 8.85
 
     # Covariate effects on k_recovery: proportional, k * (1 + beta * cov)
-    e_cold_ischemia_time_k_recovery_egfr <- -0.012
+    cov_cold_ischemia_time_k_recovery_egfr <- -0.012
     label("Fractional change in k_recovery per hour of cold ischemia time above 10 h (1/h)") # Table 2 ka CIT = -0.012
-    e_donor_living_k_recovery_egfr <- 2.77
+    cov_donor_living_k_recovery_egfr <- 2.77
     label("Fractional change in k_recovery for a living-donor graft (unitless)") # Table 2 ka 'Living donor' = 2.77
-    e_race_black_k_recovery_egfr <- -0.32
+    cov_race_black_k_recovery_egfr <- -0.32
     label("Fractional change in k_recovery for a Black recipient (unitless)") # Table 2 ka 'Black race' = -0.32
-    e_sexf_k_recovery_egfr <- 0.27
+    cov_sexf_k_recovery_egfr <- 0.27
     label("Fractional change in k_recovery for a female recipient (unitless)") # Table 2 ka 'Female recipients' = 0.27
-    e_tx_kidney_prior_k_recovery_egfr <- 0.24
+    cov_tx_kidney_prior_k_recovery_egfr <- 0.24
     label("Fractional change in k_recovery for a recipient with a previous kidney transplant (unitless)") # Table 2 ka 'Previous kidney transplant' = 0.24
-    e_induction_atg_k_recovery_egfr <- 0.084
+    cov_induction_atg_k_recovery_egfr <- 0.084
     label("Fractional change in k_recovery for anti-thymocyte globulin induction (unitless)") # Table 2 ka induction 'Anti-thymocyte globulin' = 0.084
-    e_induction_alemtuzumab_k_recovery_egfr <- 0.5
+    cov_induction_alemtuzumab_k_recovery_egfr <- 0.5
     label("Fractional change in k_recovery for alemtuzumab induction (unitless)") # Table 2 ka induction 'Alemtuzumab' = 0.5
-    e_induction_other_k_recovery_egfr <- 0.21
+    cov_induction_other_k_recovery_egfr <- 0.21
     label("Fractional change in k_recovery for other induction agents (unitless)") # Table 2 ka induction 'Other' = 0.21
-    e_induction_none_k_recovery_egfr <- -0.015
+    cov_induction_none_k_recovery_egfr <- -0.015
     label("Fractional change in k_recovery for no induction therapy (unitless)") # Table 2 ka induction 'None' = -0.015
 
     # Covariate effects on k_decline
-    e_cni_free_k_decline_egfr <- -0.91
+    cov_cni_free_k_decline_egfr <- -0.91
     label("Fractional change in k_decline for a calcineurin-inhibitor-free regimen (unitless)") # Table 2 ke 'CNI not used' = -0.91
-    e_age_donor_k_decline_egfr <- 0.020
+    cov_age_donor_k_decline_egfr <- 0.020
     label("Fractional change in k_decline per year of donor age above 44 years (1/year)") # Table 2 ke 'Donor age' = 0.020
-    e_race_black_k_decline_egfr <- 3.97
+    cov_race_black_k_decline_egfr <- 3.97
     label("Fractional change in k_decline for a Black recipient (unitless)") # Table 2 ke 'Black recipients' = 3.97
 
     # Covariate effects on amp_decline (eGFRdelta)
-    e_age_donor_amp_decline_egfr <- -0.011
+    cov_age_donor_amp_decline_egfr <- -0.011
     label("Fractional change in amp_decline per year of donor age above 44 years (1/year)") # Table 2 eGFRdelta 'Donor age' = -0.011
-    e_sexf_donor_amp_decline_egfr <- 0.091
+    cov_sexf_donor_amp_decline_egfr <- 0.091
     label("Fractional change in amp_decline for a female donor (unitless)") # Table 2 eGFRdelta 'Female donors' = 0.091
-    e_age_amp_decline_egfr <- -0.0024
+    cov_age_amp_decline_egfr <- -0.0024
     label("Fractional change in amp_decline per year of recipient age above 51 years (1/year)") # Table 2 eGFRdelta 'Recipient age' = -0.0024
-    e_race_black_amp_decline_egfr <- 0.11
+    cov_race_black_amp_decline_egfr <- 0.11
     label("Fractional change in amp_decline for a Black recipient (unitless)") # Table 2 eGFRdelta 'Black recipients' = 0.11
 
     # Covariate effects on rmin (eGFRstable)
-    e_age_donor_rmin_egfr <- 0.0091
+    cov_age_donor_rmin_egfr <- 0.0091
     label("Fractional change in rmin per year of donor age above 44 years (1/year)") # Table 2 eGFRstable 'Donor age' = 0.0091
-    e_age_rmin_egfr <- 0.0058
+    cov_age_rmin_egfr <- 0.0058
     label("Fractional change in rmin per year of recipient age above 51 years (1/year)") # Table 2 eGFRstable 'Recipient age' = 0.0058
 
     # IIV: Table 2 'IIV' column, read as omega^2 variances of log-normal etas
@@ -227,31 +227,31 @@ Kosinski_2023_kidneyTransplant_egfr <- function() {
     # Table S2 covariate equations (proportional, continuous covariates
     # centred on the cohort medians: CIT 10 h, donor age 44, recipient age 51).
     k_recovery_egfr <- exp(lk_recovery_egfr + etalk_recovery_egfr) *
-      (1 + e_cold_ischemia_time_k_recovery_egfr * (COLD_ISCHEMIA_TIME - 10)) *
-      (1 + e_donor_living_k_recovery_egfr * (1 - DONOR_DECEASED)) *
-      (1 + e_race_black_k_recovery_egfr * RACE_BLACK) *
-      (1 + e_sexf_k_recovery_egfr * SEXF) *
-      (1 + e_tx_kidney_prior_k_recovery_egfr * TX_KIDNEY_PRIOR) *
+      (1 + cov_cold_ischemia_time_k_recovery_egfr * (COLD_ISCHEMIA_TIME - 10)) *
+      (1 + cov_donor_living_k_recovery_egfr * (1 - DONOR_DECEASED)) *
+      (1 + cov_race_black_k_recovery_egfr * RACE_BLACK) *
+      (1 + cov_sexf_k_recovery_egfr * SEXF) *
+      (1 + cov_tx_kidney_prior_k_recovery_egfr * TX_KIDNEY_PRIOR) *
       (1 +
-        e_induction_atg_k_recovery_egfr * INDUCTION_ATG +
-        e_induction_alemtuzumab_k_recovery_egfr * INDUCTION_ALEMTUZUMAB +
-        e_induction_other_k_recovery_egfr * INDUCTION_OTHER +
-        e_induction_none_k_recovery_egfr * INDUCTION_NONE)
+        cov_induction_atg_k_recovery_egfr * INDUCTION_ATG +
+        cov_induction_alemtuzumab_k_recovery_egfr * INDUCTION_ALEMTUZUMAB +
+        cov_induction_other_k_recovery_egfr * INDUCTION_OTHER +
+        cov_induction_none_k_recovery_egfr * INDUCTION_NONE)
 
     k_decline_egfr <- exp(lk_decline_egfr + etalk_decline_egfr) *
-      (1 + e_cni_free_k_decline_egfr * (1 - CONMED_CNI)) *
-      (1 + e_age_donor_k_decline_egfr * (AGE_DONOR - 44)) *
-      (1 + e_race_black_k_decline_egfr * RACE_BLACK)
+      (1 + cov_cni_free_k_decline_egfr * (1 - CONMED_CNI)) *
+      (1 + cov_age_donor_k_decline_egfr * (AGE_DONOR - 44)) *
+      (1 + cov_race_black_k_decline_egfr * RACE_BLACK)
 
     amp_decline_egfr <- exp(lamp_decline_egfr + etalamp_decline_egfr) *
-      (1 + e_age_donor_amp_decline_egfr * (AGE_DONOR - 44)) *
-      (1 + e_sexf_donor_amp_decline_egfr * SEXF_DONOR) *
-      (1 + e_age_amp_decline_egfr * (AGE - 51)) *
-      (1 + e_race_black_amp_decline_egfr * RACE_BLACK)
+      (1 + cov_age_donor_amp_decline_egfr * (AGE_DONOR - 44)) *
+      (1 + cov_sexf_donor_amp_decline_egfr * SEXF_DONOR) *
+      (1 + cov_age_amp_decline_egfr * (AGE - 51)) *
+      (1 + cov_race_black_amp_decline_egfr * RACE_BLACK)
 
     rmin_egfr <- exp(lrmin_egfr + etalrmin_egfr) *
-      (1 + e_age_donor_rmin_egfr * (AGE_DONOR - 44)) *
-      (1 + e_age_rmin_egfr * (AGE - 51))
+      (1 + cov_age_donor_rmin_egfr * (AGE_DONOR - 44)) *
+      (1 + cov_age_rmin_egfr * (AGE - 51))
 
     # Recovery peak (paper's eGFRgrowth = eGFRstable + eGFRdelta)
     rmax_egfr <- rmin_egfr + amp_decline_egfr

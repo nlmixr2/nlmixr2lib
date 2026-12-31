@@ -1,0 +1,31 @@
+names:
+- PROTEIN_MG
+type: continuous
+scope: general
+units: mg
+description: 'Total cellular protein in the incubated well, dish or tube of an in-vitro
+  experiment, in milligrams. In-vitro transport and metabolism papers report system
+  constants per unit protein -- cellular volume in uL/mg protein, clearances in uL/min/mg
+  protein, enzyme activities in pmol/min/mg protein -- while the medium volume and
+  the applied dose are absolute per well. PROTEIN_MG is the conversion factor between
+  the two bases, so a model whose ODE states carry absolute amounts needs it to scale
+  the per-protein constants up to the well. It is an experimental input the user supplies
+  per preparation, not a fitted parameter: protein content varies between hepatocyte
+  lots and platings, and papers commonly measure it per preparation (bicinchoninic
+  acid assay) without tabulating it.'
+example_models: Guo_2016_taurocholate_schh.R
+notes: 'Reference: a multiplicative scaling factor, not a contrast. `PROTEIN_MG =
+  1` is the natural normalisation when a paper''s figures are plotted per mg protein,
+  because the ODE states in absolute amount units are then numerically equal to the
+  published per-mg-protein axis. General scope because cellular protein content is
+  the standard normalising basis for in-vitro transport, hepatocyte and microsomal
+  work and means the same thing in every such experiment. Distinct from `ALB` and
+  `TP`, which are plasma protein concentrations in a subject rather than the protein
+  mass of an in-vitro preparation, and from `HUMAN_SERUM_PCT`, which is the protein
+  supplementation of a growth medium. Where a paper reports protein per million cells
+  together with a seeding density, derive the per-well value and record the derivation
+  in `covariateData[[PROTEIN_MG]]$notes`; where it reports neither, say so explicitly
+  rather than substituting a class-typical protein-per-cell factor, and show the model''s
+  sensitivity to the choice.'
+gloss: canonical for the cellular protein content of an in-vitro well or incubation
+section: Drug exposure metrics

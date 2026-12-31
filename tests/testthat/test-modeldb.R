@@ -43,6 +43,13 @@ test_that("modeldb is correctly generated", {
 # A minimal package tree that buildModelDb() can build: it finds the root by
 # its DESCRIPTION and hashes R/modeldb.R into the cache signature.
 .fixturePackage <- function(root, files = .buildFixtureFiles()) {
+  # Pin the cache inside the fixture tree: by default it lands in the shared
+  # per-user cache directory, which would make these tests write to the
+  # developer's real cache and read each other's entries.
+  withr::local_envvar(
+    NLMIXR2LIB_MODELDB_CACHE_DIR = file.path(root, "data-raw"),
+    .local_envir = parent.frame()
+  )
   writeLines("Package: fixture", file.path(root, "DESCRIPTION"))
   dir.create(file.path(root, "R"))
   writeLines("# fixture", file.path(root, "R", "modeldb.R"))
@@ -58,11 +65,6 @@ test_that("modeldb is correctly generated", {
 .spyFileRow <- function(dir, file) {
   .modeldbSpy$files <- c(.modeldbSpy$files, file)
   .modeldbSpy$fileRow(dir = dir, file = file)
-}
-
-.spyParseCovariateColumns <- function(path) {
-  .modeldbSpy$parses <- .modeldbSpy$parses + 1L
-  .modeldbSpy$parseCovariateColumns(path)
 }
 
 .spyBuildCovariateAliasMap <- function(conv) {
@@ -147,15 +149,20 @@ test_that("a build that stops on errors caches the models that loaded cleanly", 
   )
 })
 
-test_that("editing a register makes the next build re-check every model", {
+test_that("editing a register re-checks every model only when a recheck is asked for", {
   # A cached model is not re-checked, so its cached convention verdict is only
-  # as current as the registers it was checked against.
+  # as current as the registers it was checked against. Since the registers left
+  # the global signature (so one cache can be shared between worktrees), a
+  # register edit no longer re-checks the models it did not change: an
+  # extraction checks what it added, and the consolidation merge sets
+  # NLMIXR2LIB_MODELDB_RECHECK_ALL to re-check the rest.
   skip_on_cran()
   pkg <- withr::local_tempdir("modeldb-pkg")
   .fixturePackage(pkg, files = .buildFixtureFiles()[c("PK_1cmt.R", "PK_2cmt.R")])
-  register <- file.path(pkg, "inst", "references", "fixture-register.md")
-  dir.create(dirname(register))
-  writeLines(c("# Fixture register", "", "### FIXTURE_COV", "- **Type:** continuous"), register)
+  # Only the file's hash is read, so its content need not be a register.
+  register <- file.path(pkg, "data", "fixtureRegister.rda")
+  dir.create(dirname(register), showWarnings = FALSE)
+  writeLines("one", register)
   withr::local_dir(pkg)
   withr::defer(nlmixr2lib:::.conventionErrorsReset())
   .modeldbSpy$files <- character()
@@ -168,14 +175,14 @@ test_that("editing a register makes the next build re-check every model", {
   suppressMessages(nlmixr2lib:::buildModelDb(workers = 1L))
   expect_identical(.modeldbSpy$files, c("PK_1cmt.R", "PK_2cmt.R"))
 
-  cat("- **Scope:** general\n", file = register, append = TRUE)
-  suppressMessages(
-    expect_message(
-      nlmixr2lib:::buildModelDb(workers = 1L),
-      "modeldb cache invalidated (global signature changed)",
-      fixed = TRUE
-    )
-  )
+  # A register edit alone: the models it did not change keep their verdict.
+  cat("two\n", file = register, append = TRUE)
+  suppressMessages(nlmixr2lib:::buildModelDb(workers = 1L))
+  expect_identical(.modeldbSpy$files, c("PK_1cmt.R", "PK_2cmt.R"))
+
+  # Asking for the full re-check does re-check them, against the edited register.
+  withr::local_envvar(NLMIXR2LIB_MODELDB_RECHECK_ALL = "1")
+  suppressMessages(nlmixr2lib:::buildModelDb(workers = 1L))
   expect_identical(.modeldbSpy$files, rep(c("PK_1cmt.R", "PK_2cmt.R"), 2L))
 })
 
@@ -215,17 +222,14 @@ test_that("a duplicate model name stops the walk with every error gathered so fa
   )
 })
 
-test_that("a build parses each register once, and not at all when every model is cached", {
+test_that("a build reads the registers from package data and builds the alias map once", {
   skip_on_cran()
   dir <- withr::local_tempdir("modeldb-fixture")
   files <- .buildFixtureFiles()[c("PK_1cmt.R", "PK_2cmt.R", "sub/Fixture_2026_clean.R")]
   .writeModelFixtures(dir, files)
-  .modeldbSpy$parses <- 0L
   .modeldbSpy$aliasBuilds <- 0L
-  .modeldbSpy$parseCovariateColumns <- nlmixr2lib:::.parseCovariateColumns
   .modeldbSpy$buildCovariateAliasMap <- nlmixr2lib:::.buildCovariateAliasMap
   testthat::local_mocked_bindings(
-    .parseCovariateColumns = .spyParseCovariateColumns,
     .buildCovariateAliasMap = .spyBuildCovariateAliasMap,
     .package = "nlmixr2lib"
   )
@@ -233,19 +237,16 @@ test_that("a build parses each register once, and not at all when every model is
   cold <- suppressMessages(nlmixr2lib:::.addDirToModelDbCached(dir, list(), reloadRegisters = TRUE))
   expect_identical(cold$modeldb$name, c("PK_1cmt", "PK_2cmt", "Fixture_2026_clean"))
   # Three models are checked, and every check asks for the alias map.
-  expect_identical(.modeldbSpy$parses, 1L)
   expect_identical(.modeldbSpy$aliasBuilds, 1L)
 
   warm <- suppressMessages(nlmixr2lib:::.addDirToModelDbCached(dir, cold$entries, reloadRegisters = TRUE))
   expect_identical(warm$modeldb, cold$modeldb)
-  expect_identical(.modeldbSpy$parses, 1L)
 
   # A worker is seeded with the build's parse instead of parsing its own, and
   # rebuilds the alias map from it.
   nlmixr2lib:::.modeldbSeedRegisters(nlmixr2lib:::.modeldbRegisterSnapshot())
   expect_null(nlmixr2lib:::.covariateRegisterCache$aliasMap)
   nlmixr2lib:::.nlmixr2libCovariateAliasMap()
-  expect_identical(.modeldbSpy$parses, 1L)
   expect_identical(.modeldbSpy$aliasBuilds, 2L)
 })
 

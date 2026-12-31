@@ -1,0 +1,8 @@
+names:
+- kcat
+type: paper-named-param
+role: Catalytic rate constant for an enzyme-mediated conversion (1 / time).
+example_models:
+- Apgar_2018_ALXN1540_human_qsp.R
+gloss: canonical catalytic rate constant
+section: Paper-named mechanistic parameters

@@ -1,0 +1,32 @@
+names:
+- DDIMER
+type: continuous
+scope: specific
+units: ng/mL
+description: Plasma D-dimer protein concentration, the fibrin-degradation peptide
+  produced by plasmin-mediated cleavage of cross-linked fibrin. Used in vascular /
+  coagulation-pathology models as a circulating biomarker of fibrin turnover, intra-aneurysmal
+  thrombus burden, or systemic fibrinolytic activity.
+source_aliases:
+- alias: DDMR
+  note: '`DDMR` / `D-dimer` -- used in `Romano_2023_nadroparin.R` (Romano 2023 control-stream
+    column and Table 2 label), recorded in **mg/L**; the model divides the canonical
+    ng/mL column by 10000 ng/mL (= the paper''s 10 mg/L reference).'
+  from: bullet
+example_models:
+- Sherer_2012_AAA.R
+- Romano_2023_nadroparin.R
+notes: 'Reference: used either with log10-transformed proportional scaling `log10(DDIMER)
+  / median(log10(DDIMER))` (Sherer 2012) or with categorical strata (Sherer 2012 sensitivity
+  analysis groups: <=150, 151-300, 301-900, >900 ng/mL). Reference values observed:
+  326 ng/mL (Sherer 2012 cohort median; log10 approx 2.513). Specific scope until
+  a second model registers the canonical. Time-fixed (baseline-only) in Sherer 2012
+  because the HIMS cohort had a single follow-up D-dimer measurement; the source paper
+  flags this as a limitation. Cohort interquartile range 142-785 ng/mL; extrapolation
+  outside this range is not validated by the source. The log10 transformation reflects
+  Sherer 2012''s finding that "differences in AAA growth were predominantly driven
+  by patients with the highest plasma D-dimer concentrations." Distinct from the time-varying
+  biomarker columns in indirect-response / TMDD models -- DDIMER enters Sherer 2012
+  as a baseline regression covariate, not as a dynamic exposure / response variable.'
+gloss: canonical for plasma D-dimer concentration
+section: Coagulation / hemostasis biomarkers

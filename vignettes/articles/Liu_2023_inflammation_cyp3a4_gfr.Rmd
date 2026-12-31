@@ -82,8 +82,8 @@ str(mod$population)
 | `imax` | 0.7326 | Table 2 (73.26 percent) |
 | `ic50` | 43.65 pg/mL | Table 2 |
 | `hill` | 0.59 | Table 2 |
-| GFR vs IL-6 | `(gfr + e_il6_gfr * IL6) * BSA / 1.73` | Eq. 2; supplementary R code `dGFR_inflam_f()` |
-| `e_il6_gfr` | 0.01556 (mL/min/1.73 m^2)/(pg/mL) | supplementary R code (Table 2 prints 0.016) |
+| GFR vs IL-6 | `(gfr + cov_il6_gfr * IL6) * BSA / 1.73` | Eq. 2; supplementary R code `dGFR_inflam_f()` |
+| `cov_il6_gfr` | 0.01556 (mL/min/1.73 m^2)/(pg/mL) | supplementary R code (Table 2 prints 0.016) |
 | `gfr` | 113 mL/min/1.73 m^2 | Table 1 |
 | `qc` | 5500 mL/min | Table 1 |
 | `fq_liver` | 0.25 | Methods; supplementary R code `Qh <- 0.25 * Qco` (Table 1 QH 1375 mL/min) |

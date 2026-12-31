@@ -1,0 +1,10 @@
+names:
+- complex
+role: Generic drug-target complex species suffix used by TMDD models.
+example_models:
+- Raths_2023_thiacloprid.R
+- Raths_2023_thiacloprid_dead.R
+notes: Same token as the bare `complex` compartment; both Types co-exist for the same
+  canonical name.
+gloss: canonical complex suffix
+section: Metabolite / sibling-drug / payload suffixes

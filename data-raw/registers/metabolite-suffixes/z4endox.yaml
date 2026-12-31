@@ -1,0 +1,14 @@
+names:
+- z4endox
+role: Z4'-endoxifen (Z-4'-hydroxy-N-desmethyltamoxifen), the less active positional
+  isomer of endoxifen and the second N-desmethyltamoxifen hydroxylation product. Carries
+  `central_z4endox` and the `Cc_z4endox` observation. Pairs with the active isomer
+  `endox` (Z-endoxifen); some bioanalytical assays cannot chromatographically separate
+  the two isomers and instead report their sum (see `totendox`).
+example_models: Klima_2026_tamoxifen.R
+notes: Ratified by the maintainers 2026-12-24 (PMC13755603, sidecar q1 option A).
+  Spelled `z4endox` (the prime dropped) because rxode2 state names allow neither an
+  apostrophe nor a leading digit; the `z4` keeps the 4'-position unambiguous against
+  the 4-position `ohtam` (4-hydroxytamoxifen) species.
+gloss: canonical Z4'-endoxifen suffix
+section: Metabolite / sibling-drug / payload suffixes

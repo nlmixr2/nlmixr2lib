@@ -56,13 +56,13 @@ is available programmatically via
 | `lkin` (RateInPCT) | 0.00466 ug/h | Table 2, Scenario 3 |
 | `lcl` (CLPCT) | 0.493 L/h/70 kg | Table 2, Scenario 3 |
 | `lvc` (VPCT) | 15 L/70 kg, fixed | Table 2; Methods (reference 17) |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1, fixed | Methods 'Modelling methods'; `$PK` `PWRCL`, `VC` |
-| `ltm50_cl` (TM50PCT) | 24.7 weeks | Table 2, Scenario 3 |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1, fixed | Methods 'Modelling methods'; `$PK` `PWRCL`, `VC` |
+| `ltmat50` (TM50PCT) | 24.7 weeks | Table 2, Scenario 3 |
 | `lhill_cl` (HillPCT) | 7.82 | Table 2, Scenario 3 |
 | `lthalf_birth` (TelB) | 5.67 h | Table 2, Scenario 3 |
 | `ltlag` (TLAG) | 12.0 h | Table 2, Scenario 3 |
 | `lslope_birth` (SLOPEB) | 75.4 | Table 2, Scenario 3 |
-| `etalkin` ... `etaltm50_cl` | `$OMEGA BLOCK(5)` | Supplementary Text 1 (Scenario 0) |
+| `etalkin` ... `etaltmat50` | `$OMEGA BLOCK(5)` | Supplementary Text 1 (Scenario 0) |
 | `propSd` | 0.294 | Table 2, Scenario 3 |
 
 # Model structure and units
@@ -102,7 +102,7 @@ ev_ref <- rxode2::et(amt = 1, cmt = "birth", time = 0) |>
 
 solve_scenario <- function(row) {
   p <- c(
-    lkin = log(row$kin), lcl = log(row$cl), ltm50_cl = log(row$tm50),
+    lkin = log(row$kin), lcl = log(row$cl), ltmat50 = log(row$tm50),
     lhill_cl = log(row$hill), lthalf_birth = log(row$telb),
     ltlag = log(row$tlag), lslope_birth = log(row$slope),
     WT = 3.36, PAGE = 40

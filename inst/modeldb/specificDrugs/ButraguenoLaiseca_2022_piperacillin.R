@@ -381,7 +381,7 @@ ButraguenoLaiseca_2022_piperacillin <- function() {
     # haemofilter, which is this paper's reference level of theta_FILT.
     # -----------------------------------------------------------------------
     lcl_renal        <- log(1.3);  label("Typical renal clearance CLR at median eGFR and height (L/h)")            # Table 2: theta_CLR = 1.3 L/h (bootstrap 95% CI 0.9-1.7)
-    lcl_nonren       <- log(0.5);  label("Typical non-renal clearance CLM at 8.1 kg (L/h)")                        # Table 2: theta_CLM = 0.5 L/h (0.3-0.8)
+    lcl_nonrenal       <- log(0.5);  label("Typical non-renal clearance CLM at 8.1 kg (L/h)")                        # Table 2: theta_CLM = 0.5 L/h (0.3-0.8)
     lcl_hemodialysis <- log(1.34); label("Typical haemofilter clearance CLCKRT with a large 1.2 m2 filter (L/h)")   # Table 2: theta_CLCKRT = 1.34 L/h (1.2-1.5)
     lvc              <- log(3.23); label("Typical central volume of distribution V1 at 8.1 kg (L)")                 # Table 2: theta_V = 3.23 L (CI printed as "2.6-0.8"; see vignette Errata)
     lvp              <- log(1.45); label("Typical peripheral volume of distribution V2 at 8.1 kg (L)")              # Table 2: theta_VT = 1.45 L (0.9-2.7)
@@ -406,8 +406,8 @@ ButraguenoLaiseca_2022_piperacillin <- function() {
     # The reference multiplier itself is a structural 1 that the authors fixed
     # ("theta_FILT_High = 1 Fixed"), so it is not carried as an ini() entry.
     # -----------------------------------------------------------------------
-    e_filt_sa_med_cl_hemodialysis   <- 0.74; label("Multiplicative factor on CLCKRT for a medium 0.6 m2 filter; vs large (unitless)")  # Table 2: theta_FILT_Med = 0.74
-    e_filt_sa_small_cl_hemodialysis <- 0.28; label("Multiplicative factor on CLCKRT for a small 0.2 m2 filter; vs large (unitless)")   # Table 2: theta_FILT_Low = 0.28
+    cov_filt_sa_med_cl_hemodialysis   <- 0.74; label("Multiplicative factor on CLCKRT for a medium 0.6 m2 filter; vs large (unitless)")  # Table 2: theta_FILT_Med = 0.74
+    cov_filt_sa_small_cl_hemodialysis <- 0.28; label("Multiplicative factor on CLCKRT for a small 0.2 m2 filter; vs large (unitless)")   # Table 2: theta_FILT_Low = 0.28
 
     # -----------------------------------------------------------------------
     # INTERPATIENT VARIABILITY -- Table 2, "IPV" column.
@@ -433,7 +433,7 @@ ButraguenoLaiseca_2022_piperacillin <- function() {
     # -----------------------------------------------------------------------
     etalcl_renal        ~ log(1 + 0.70^2)  # Table 2: IPV CLR    =  70 % CV
     etalcl_hemodialysis ~ log(1 + 0.20^2)  # Table 2: IPV CLCKRT =  20 % CV
-    etalcl_nonren       ~ log(1 + 1.23^2)  # Table 2: IPV CLM    = 123 % CV
+    etalcl_nonrenal       ~ log(1 + 1.23^2)  # Table 2: IPV CLM    = 123 % CV
     etalvc              ~ log(1 + 0.29^2)  # Table 2: IPV V1     =  29 % CV
     etalvp              ~ log(1 + 0.91^2)  # Table 2: IPV V2     =  91 % CV
 
@@ -500,17 +500,17 @@ ButraguenoLaiseca_2022_piperacillin <- function() {
 
     cl_hemodialysis <-
       RRT_CRRT_ACTIVE * exp(lcl_hemodialysis + etalcl_hemodialysis) *
-      e_filt_sa_med_cl_hemodialysis^FILT_SA_MED *
-      e_filt_sa_small_cl_hemodialysis^filt_sa_small
+      cov_filt_sa_med_cl_hemodialysis^FILT_SA_MED *
+      cov_filt_sa_small_cl_hemodialysis^filt_sa_small
 
     # NON-RENAL ARM and the volumes. All three carry the plain linear weight
     # ratio (WGT/8.1) with NO allometric exponent -- Results: "Adding the
     # allometric scaling factor to the CLM vs Body weight relationship did
     # not improve the fit (p > 0.05), and fixing it to 0.75 increased the
     # -2LL value." CLD carries no covariate and no IPV.
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren) * (WT / 8.1)
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal) * (WT / 8.1)
 
-    cl <- cl_renal + cl_nonren + cl_hemodialysis
+    cl <- cl_renal + cl_nonrenal + cl_hemodialysis
     vc <- exp(lvc + etalvc) * (WT / 8.1)
     vp <- exp(lvp + etalvp) * (WT / 8.1)
     q  <- exp(lq)

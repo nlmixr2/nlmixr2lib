@@ -1,0 +1,930 @@
+---
+title: "Targeted covalent inhibitor PK/PD framework (Yang 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Targeted covalent inhibitor PK/PD framework (Yang 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Yang_2021_covalent_inhibitor"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Yang_2021_covalent_inhibitor"))$description`
+* Article: [Biopharm Drug Dispos. 2021;42(4):150-159](https://doi.org/10.1002/bdd.2263)
+
+# Population and biological context
+
+Yang (2021) is a theoretical, deterministic pharmacokinetic/pharmacodynamic (PK/PD)
+simulation framework developed at the initiation of an early-stage discovery program
+for oral Bruton's tyrosine kinase (BTK) covalent inhibitors (leading to the discovery
+of branebrutinib) and applicable to targeted covalent drugs and protein degraders more
+broadly. Because no clinical or preclinical subject-level dataset is fitted in the main
+article, there is no demographic table, inter-individual variability (IIV), or
+residual-error model. All simulations represent a reference 70 kg human adult dosed
+once daily (QD) with a hypothetical small-molecule covalent inhibitor of molecular
+weight 500 g/mol, volume of distribution `Vd = 1 L/kg` (70 L), first-order oral
+absorption rate `ka = 0.5 1/h`, and hepatic blood flow `Qh = 20 mL/min/kg` (84 L/h).
+
+The packaged model's `population` metadata is available programmatically via
+`rxode2::rxode(readModelDb("Yang_2021_covalent_inhibitor"))$population`:
+
+```{r population-meta}
+mod_ui <- rxode2::rxode(readModelDb("Yang_2021_covalent_inhibitor"))
+pop <- mod_ui$population
+tibble::tibble(
+  Field = names(pop),
+  Value = vapply(pop, function(x) paste(as.character(x), collapse = "; "), character(1))
+) |>
+  knitr::kable(caption = "Population metadata recorded in Yang_2021_covalent_inhibitor.")
+```
+
+# Source trace and dimensional analysis
+
+Every parameter in `ini()` and every differential equation in `model()` is traced to
+Yang (2021) Sections 2.1-2.2 (pp. 151-153) in the table below.
+
+| Equation / parameter | Value (default) | Units | Source location |
+|---|---|---|---|
+| `lka` (`ka`) | `fixed(log(0.5))` (`0.5`) | 1/h | Section 2.2.2, p. 152 (`ka = 0.5 h^-1`) |
+| `lcl` (`cl`) | `fixed(log(25.2))` (`25.2`) | L/h | Section 2.2.2, p. 152 (`CL = 6 mL/min/kg` for 70 kg adult = `25.2 L/h`, ER = 0.3; swept across 2, 6, 10, 16 mL/min/kg and 1-18 mL/min/kg) |
+| `lvc` (`vc`) | `fixed(log(70))` (`70`) | L | Section 2.2.2, p. 152 (`Vd = 1 L/kg`, bodyweight `70 kg` -> `70 L`) |
+| `lfdepot` (`fdepot`) | `fixed(log(1))` (`1`) | fraction | Section 2.2.2, p. 152 (`Fpo = 100%` in base simulations; `Fpo = 1 - CL/Qh` with `Qh = 20 mL/min/kg` in Eq. 10 / Fig. 8) |
+| `lkdeg` (`kdeg`) | `fixed(log(0.01))` (`0.01`) | 1/h | Section 2.2.1, p. 151 (`kdeg = 0.01 h^-1`, turnover `t1/2 = ln(2)/0.01 = 69.3 h`, reported as 69 h; swept `t1/2` 6-120 h) |
+| `lrbase_target` (`rbase_target`) | `fixed(log(10))` (`10`) | nM | Section 2.2.1, p. 151 (`Ctarget,baseline = 10 nM`; swept 10-1000 nM) |
+| `lkirrev` (`kirrev`) | `fixed(log(0.06))` (`0.06`) | 1/(nM*h) | Section 2.2.2, p. 153 (`kinact,app = kinact/KI`; swept 0.006, 0.06, 0.6, 6 `nM^-1 h^-1`) |
+| `mw` (model constant) | `500` | g/mol | Section 2.2.2, p. 152 ("molecular weight of 500") |
+| `propSd` | `fixed(0)` | fraction | Not reported (deterministic SAAM II v2.3 simulation) |
+| `d/dt(depot)` | `-ka * depot` | mg/h | Equation 1, p. 151 (`dAgut/dt = -ka * Agut`) |
+| `d/dt(central)` | `ka * depot - kel * central - kirrev * target * central` | mg/h | Equation 2, p. 151 (amount form obtained by multiplying nmol/h by `MW / 1e6`) |
+| `d/dt(target)` | `kdeg * rbase_target - kdeg * target - kirrev * Cc * target` | nM/h | Equations 3, 4, and 6, p. 151 (`Rproduction = kdeg * Ctarget,baseline * Vtarget`, `Vtarget` cancels) |
+| `target(0)` | `rbase_target` | nM | Equation 9, p. 151 (`Ctarget,t=0 = Ctarget,baseline`) |
+| `f(depot)` | `fdepot` | fraction | Equation 7, p. 151 (`Agut,t=0 = Fpo * oral dose`) |
+| `Cc` | `(central / vc) * (1e6 / mw)` | nM | Derived from `central` (mg), `vc` (L), and `mw` (g/mol): `1 mg/L = (1e6/500) = 2000 nM` |
+| `targetInhib` | `100 * (1 - target / rbase_target)` | % | Section 2.2.1, p. 151 (extent of target inactivation at trough) |
+
+## Dimensional analysis
+
+Because the model mixes mass-based dosing (`mg`), volume (`L`), molecular weight
+(`g/mol`), and molar concentrations (`nM = nmol/L`), every ODE term is checked for
+unit consistency:
+
+| State or derived quantity | Expression | Term-by-term units | Resulting units |
+|---|---|---|---|
+| `d/dt(depot)` | `-ka * depot` | `(1/h) * mg` | `mg/h` |
+| `kel` | `cl / vc` | `(L/h) / L` | `1/h` |
+| `d/dt(central)` term 1 | `ka * depot` | `(1/h) * mg` | `mg/h` |
+| `d/dt(central)` term 2 | `-kel * central` | `(1/h) * mg` | `mg/h` |
+| `d/dt(central)` term 3 | `-kirrev * target * central` | `(1/(nM*h)) * nM * mg` | `mg/h` |
+| `Cc` | `(central / vc) * (1e6 / mw)` | `(mg / L) * (1e6 nmol*g / (mg*mol)) / (g/mol)` | `nmol/L = nM` |
+| `d/dt(target)` term 1 | `kdeg * rbase_target` | `(1/h) * nM` | `nM/h` |
+| `d/dt(target)` term 2 | `-kdeg * target` | `(1/h) * nM` | `nM/h` |
+| `d/dt(target)` term 3 | `-kirrev * Cc * target` | `(1/(nM*h)) * nM * nM` | `nM/h` |
+
+# Mechanistic verification
+
+Before replicating the published dose-finding sweeps, we verify three fundamental
+properties of the ODE system in the absence of drug: steady-state hold, perturbation
+recovery, and flux balance.
+
+```{r mechanistic-checks}
+# 1. Unperturbed steady-state hold (0 to 360 h, > 5 target turnover half-lives)
+ev_ss <- data.frame(
+  id = 1L,
+  time = seq(0, 360, by = 6),
+  amt = NA_real_,
+  evid = 0L,
+  cmt = "central"
+)
+sim_ss <- rxode2::rxSolve(mod_ui, events = ev_ss, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+
+max_ss_err <- max(abs(sim_ss$target - 10))
+stopifnot(max_ss_err < 1e-10, max(abs(sim_ss$Cc)) < 1e-12)
+
+# 2. Perturbation recovery from 0.5x (5 nM) and 2.0x (20 nM) baseline via evid = 5 replacement
+ev_low <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, amt = 5, evid = 5L, cmt = "target"),
+  ev_ss
+)
+sim_low <- rxode2::rxSolve(
+  mod_ui,
+  events = ev_low,
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    scenario = "0.5x baseline (5 nM)",
+    analytic = 10 + (5 - 10) * exp(-0.01 * time)
+  )
+
+ev_high <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, amt = 20, evid = 5L, cmt = "target"),
+  ev_ss
+)
+sim_high <- rxode2::rxSolve(
+  mod_ui,
+  events = ev_high,
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    scenario = "2.0x baseline (20 nM)",
+    analytic = 10 + (20 - 10) * exp(-0.01 * time)
+  )
+
+sim_perturb <- dplyr::bind_rows(sim_low, sim_high)
+max_analytic_err <- max(abs(sim_perturb$target - sim_perturb$analytic))
+stopifnot(max_analytic_err < 1e-8)
+
+# 3. Flux balance at drug-free steady state (target = rbase_target = 10 nM, Cc = 0)
+kdeg_val <- exp(mod_ui$theta[["lkdeg"]])
+rbase_val <- exp(mod_ui$theta[["lrbase_target"]])
+flux_prod <- kdeg_val * rbase_val
+flux_deg <- -kdeg_val * rbase_val
+flux_net <- flux_prod + flux_deg
+stopifnot(abs(flux_net) < 1e-15)
+
+tibble::tibble(
+  Check = c(
+    "Steady-state hold max |target - 10| (0-360 h)",
+    "Perturbation recovery max |ODE - analytic| (nM)",
+    "Drug-free production flux kdeg * rbase_target (nM/h)",
+    "Drug-free degradation flux -kdeg * target (nM/h)",
+    "Net flux at steady state (nM/h)"
+  ),
+  Value = c(
+    sprintf("%.2e", max_ss_err),
+    sprintf("%.2e", max_analytic_err),
+    sprintf("%.4f", flux_prod),
+    sprintf("%.4f", flux_deg),
+    sprintf("%.2e", flux_net)
+  )
+) |>
+  knitr::kable(caption = "Mechanistic steady-state, perturbation-recovery, and flux-balance checks.")
+```
+
+```{r perturbation-plot}
+ggplot(sim_perturb, aes(x = time, y = target, colour = scenario)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(aes(y = analytic), shape = 1, size = 1.6, alpha = 0.7) +
+  geom_hline(yintercept = 10, linetype = "dashed", colour = "grey40") +
+  labs(
+    x = "Time (h)",
+    y = "Free target concentration (nM)",
+    colour = "Initial perturbation",
+    title = "Perturbation recovery to drug-free steady state",
+    subtitle = "Lines: ODE solution; open circles: analytic 10 + (C0 - 10) * exp(-0.01 * t)"
+  ) +
+  theme_bw()
+```
+
+# Replicate published figures
+
+## Helper for steady-state dose finding
+
+In Figures 2 and 4-8 of Yang (2021), the author solved for the daily oral human dose
+(mg QD) that achieves a specified steady-state target inhibition at trough (90% by
+default, controlled within +/-0.1%). The helper below evaluates an entire parameter
+grid simultaneously via vectorized bisection in `rxode2::rxSolve()` over 30 daily
+doses (trough evaluated at `t = 720 h`, >10 target turnover half-lives at the default
+`kdeg = 0.01 1/h`).
+
+```{r dose-finder}
+solve_quiet_batch <- function(ui, events, params, keep = NULL, rtol = 1e-8, atol = 1e-10) {
+  withCallingHandlers(
+    rxode2::rxSolve(
+      ui,
+      events = events,
+      params = params,
+      keep = keep,
+      rtol = rtol,
+      atol = atol
+    ),
+    warning = function(w) {
+      if (grepl("multi-subject simulation without", conditionMessage(w))) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+
+find_human_doses <- function(ui, grid, n_days = 30L, n_iter = 24L) {
+  n <- nrow(grid)
+  lo <- rep(log(1e-4), n)
+  hi <- rep(log(2e6), n)
+  pars <- data.frame(
+    id = seq_len(n),
+    lka = log(0.5),
+    lcl = log(grid$cl_ml_min_kg * 60 / 1000 * 70),
+    lvc = log(70),
+    lfdepot = log(grid$fpo),
+    lkdeg = log(grid$kdeg),
+    lrbase_target = log(grid$rbase_target),
+    lkirrev = log(grid$kirrev),
+    propSd = 0
+  )
+  dose_times <- seq(0, (n_days - 1L) * 24, by = 24)
+  t_end <- n_days * 24
+  doses_base <- data.frame(
+    id = rep(seq_len(n), each = length(dose_times)),
+    time = rep(dose_times, times = n),
+    evid = 1L,
+    cmt = "depot"
+  )
+  obs_base <- data.frame(
+    id = seq_len(n),
+    time = t_end,
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "central"
+  )
+  for (iter in seq_len(n_iter)) {
+    mid <- 0.5 * (lo + hi)
+    doses_base$amt <- rep(exp(mid), each = length(dose_times))
+    ev <- rbind(doses_base[, c("id", "time", "amt", "evid", "cmt")], obs_base)
+    s <- solve_quiet_batch(ui, events = ev, params = pars)
+    inhib <- s$targetInhib[match(seq_len(n), s$id)]
+    too_low <- inhib < grid$target_inhib
+    lo[too_low] <- mid[too_low]
+    hi[!too_low] <- mid[!too_low]
+  }
+  grid$dose_mg <- exp(0.5 * (lo + hi))
+  grid
+}
+```
+
+## Figure 3 -- Drug concentration-time profiles with and without target
+
+Figure 3 of Yang (2021) compares 7-day once-daily plasma drug concentration-time
+profiles in the presence (`Ctarget,baseline = 100 nM`) and absence (`Ctarget,baseline -> 0`)
+of target at `kdeg = 0.01 1/h` (`t1/2 = 69 h`) and `kinact,app = 0.06 1/(nM*h)` across
+four clearance extraction ratios (`ER = 0.1, 0.3, 0.5, 0.8`) using the exact printed
+doses of 1.5, 10, 50, and 165 mg QD.
+
+```{r figure-3}
+fig3_design <- tibble::tibble(
+  panel_id = 1:4,
+  er = c(0.1, 0.3, 0.5, 0.8),
+  cl_ml_min_kg = c(2, 6, 10, 16),
+  dose_mg = c(1.5, 10, 50, 165),
+  panel_label = c(
+    "ER = 0.1 (Dose = 1.5 mg)",
+    "ER = 0.3 (Dose = 10 mg)",
+    "ER = 0.5 (Dose = 50 mg)",
+    "ER = 0.8 (Dose = 165 mg)"
+  )
+)
+
+fig3_arms <- dplyr::bind_rows(
+  fig3_design |> dplyr::mutate(id = panel_id, arm = "with target", rbase_target = 100),
+  fig3_design |> dplyr::mutate(id = panel_id + 4L, arm = "without target", rbase_target = 1e-12)
+)
+
+obs_grid_f3 <- seq(0, 168, by = 0.5)
+doses_f3 <- fig3_arms |>
+  dplyr::select(id, dose_mg, panel_label, arm, er) |>
+  tidyr::crossing(time = seq(0, 144, by = 24)) |>
+  dplyr::mutate(amt = dose_mg, evid = 1L, cmt = "depot") |>
+  dplyr::select(id, time, amt, evid, cmt, panel_label, arm, er, dose_mg)
+
+obs_f3 <- fig3_arms |>
+  dplyr::select(id, dose_mg, panel_label, arm, er) |>
+  tidyr::crossing(time = obs_grid_f3) |>
+  dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central") |>
+  dplyr::select(id, time, amt, evid, cmt, panel_label, arm, er, dose_mg)
+
+events_f3 <- dplyr::bind_rows(doses_f3, obs_f3) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(events_f3[, c("id", "time", "evid")]))
+
+pars_f3 <- data.frame(
+  id = fig3_arms$id,
+  lka = log(0.5),
+  lcl = log(fig3_arms$cl_ml_min_kg * 60 / 1000 * 70),
+  lvc = log(70),
+  lfdepot = log(1),
+  lkdeg = log(0.01),
+  lrbase_target = log(fig3_arms$rbase_target),
+  lkirrev = log(0.06),
+  propSd = 0
+)
+
+sim_f3 <- solve_quiet_batch(
+  mod_ui,
+  events = events_f3,
+  params = pars_f3,
+  keep = c("panel_label", "arm", "er", "dose_mg"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+# Numeric non-negativity guard (integrator tolerance floor)
+stopifnot(all(sim_f3$Cc >= -1e-6 * max(sim_f3$Cc, na.rm = TRUE)))
+
+# Verify all four Figure 3 printed doses achieve ~90% steady-state trough inhibition
+f3_check <- sim_f3 |>
+  dplyr::filter(arm == "with target") |>
+  dplyr::group_by(er, dose_mg, panel_label) |>
+  dplyr::summarise(
+    d1_cmax_nM = max(Cc[time <= 24]),
+    d7_cmax_nM = max(Cc[time >= 144 & time <= 168]),
+    d7_ctrough_nM = Cc[time == 168],
+    d7_inhib_pct = targetInhib[time == 168],
+    .groups = "drop"
+  )
+
+f3_notgt <- sim_f3 |>
+  dplyr::filter(arm == "without target") |>
+  dplyr::group_by(er) |>
+  dplyr::summarise(
+    d7_ctrough_notgt_nM = Cc[time == 168],
+    .groups = "drop"
+  )
+
+f3_summary <- dplyr::left_join(f3_check, f3_notgt, by = "er") |>
+  dplyr::mutate(trough_ratio_tgt_vs_notgt = d7_ctrough_nM / d7_ctrough_notgt_nM)
+
+# All four Figure 3 printed doses (rounded to 1.5, 10, 50, 165 mg) achieve 90% +/- 0.3% trough inhibition
+stopifnot(all(abs(f3_summary$d7_inhib_pct - 90) < 0.3))
+# Target-mediated clearance reduces Day 7 trough monotonically more at lower ER:
+# measured ratios 0.0072 (ER=0.1) -> 0.0328 (0.3) -> 0.1868 (0.5) -> 0.4608 (0.8)
+stopifnot(
+  all(diff(f3_summary$trough_ratio_tgt_vs_notgt) > 0),
+  f3_summary$trough_ratio_tgt_vs_notgt[f3_summary$er == 0.1] < 0.01,
+  f3_summary$trough_ratio_tgt_vs_notgt[f3_summary$er == 0.8] > 0.40
+)
+
+f3_summary |>
+  dplyr::select(
+    er,
+    dose_mg,
+    d1_cmax_nM,
+    d7_cmax_nM,
+    d7_ctrough_nM,
+    d7_ctrough_notgt_nM,
+    d7_inhib_pct
+  ) |>
+  dplyr::rename(
+    "Hepatic ER" = er,
+    "Dose (mg QD)" = dose_mg,
+    "Day 1 Cmax (nM)" = d1_cmax_nM,
+    "Day 7 Cmax (nM)" = d7_cmax_nM,
+    "Day 7 Ctrough with target (nM)" = d7_ctrough_nM,
+    "Day 7 Ctrough without target (nM)" = d7_ctrough_notgt_nM,
+    "Day 7 trough inhibition (%)" = d7_inhib_pct
+  ) |>
+  knitr::kable(
+    digits = c(1, 1, 2, 2, 4, 4, 2),
+    caption = "Verification of Figure 3 regimens (Ctarget,baseline = 100 nM, kdeg = 0.01 1/h, kinact,app = 0.06 1/(nM*h))."
+  )
+
+sim_f3_plot <- sim_f3 |>
+  dplyr::mutate(Cc_plot = ifelse(time > 0 & Cc >= 1e-5, Cc, NA_real_))
+
+ggplot(sim_f3_plot, aes(x = time, y = Cc_plot, linetype = arm)) +
+  geom_line(linewidth = 0.75, na.rm = TRUE) +
+  facet_wrap(~panel_label, scales = "free_y") +
+  scale_y_log10() +
+  scale_x_continuous(breaks = seq(0, 168, by = 24)) +
+  scale_linetype_manual(values = c("with target" = "solid", "without target" = "dashed")) +
+  labs(
+    x = "Time (h)",
+    y = "Drug concentration (nM)",
+    linetype = NULL,
+    title = "Figure 3 -- Drug concentration-time profiles with and without target",
+    caption = "Replicates Figure 3 of Yang (2021): Ctarget,baseline = 100 nM, turnover t1/2 = 69 h, kinact,app = 0.06 1/(nM*h)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 2 -- Effect of target concentration on human dose
+
+```{r figure-2}
+grid_f2 <- expand.grid(
+  cl_ml_min_kg = c(2, 6, 10, 16),
+  kirrev = c(0.006, 0.06, 0.6),
+  rbase_target = c(10, 30, 100, 300, 1000),
+  kdeg = 0.01,
+  fpo = 1,
+  target_inhib = 90
+)
+res_f2 <- find_human_doses(mod_ui, grid_f2) |>
+  dplyr::mutate(
+    er_label = paste("ER =", cl_ml_min_kg / 20),
+    potency_label = paste("kinact,app =", kirrev, "1/(nM*h)")
+  )
+
+# Paper Section 3.1.1: ER = 0.1 gives <= 10 mg across target 10-1000 nM for moderate/high potency;
+# at ER = 0.3 and kinact,app = 0.06, dose > 10 mg when target > 100 nM
+stopifnot(
+  all(res_f2$dose_mg[res_f2$cl_ml_min_kg == 2 & res_f2$kirrev == 0.06] <= 15),
+  res_f2$dose_mg[res_f2$cl_ml_min_kg == 6 & res_f2$kirrev == 0.06 & res_f2$rbase_target == 300] > 10
+)
+
+ggplot(res_f2, aes(x = rbase_target, y = dose_mg, colour = er_label, shape = er_label)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2) +
+  geom_hline(yintercept = 10, linetype = "dotted", colour = "grey40") +
+  facet_wrap(~potency_label, scales = "free_y") +
+  scale_x_log10(breaks = c(10, 100, 1000)) +
+  scale_y_log10() +
+  labs(
+    x = "Target expression (nM)",
+    y = "Human daily dose (mg)",
+    colour = "Clearance class",
+    shape = "Clearance class",
+    title = "Figure 2 -- Effect of target concentration on human dose",
+    caption = "Replicates Figure 2 of Yang (2021): turnover t1/2 = 69 h, 90% steady-state trough inhibition."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 4 -- Effect of target turnover half-life on human dose
+
+```{r figure-4}
+t12_vals <- c(6, 12, 24, 48, 69, 120)
+kdeg_vals <- ifelse(t12_vals == 69, 0.01, log(2) / t12_vals)
+t12_map <- tibble::tibble(t12 = t12_vals, kdeg = kdeg_vals)
+
+grid_f4 <- expand.grid(
+  cl_ml_min_kg = c(2, 6, 10, 16),
+  kirrev = c(0.006, 0.06, 0.6),
+  t12 = t12_vals,
+  rbase_target = 10,
+  fpo = 1,
+  target_inhib = 90
+) |>
+  dplyr::left_join(t12_map, by = "t12")
+
+res_f4 <- find_human_doses(mod_ui, grid_f4) |>
+  dplyr::mutate(
+    er_label = paste("ER =", cl_ml_min_kg / 20),
+    potency_label = paste("kinact,app =", kirrev, "1/(nM*h)")
+  )
+
+# Paper Section 3.1.2: dose drops ~100-fold at ER=0.1 and >1000-fold at ER>=0.3 from t1/2 6 to 120 h
+f4_ratios <- res_f4 |>
+  dplyr::filter(t12 %in% c(6, 120)) |>
+  dplyr::select(cl_ml_min_kg, kirrev, t12, dose_mg) |>
+  tidyr::pivot_wider(names_from = t12, values_from = dose_mg, names_prefix = "t_") |>
+  dplyr::mutate(fold_drop = t_6 / t_120)
+
+stopifnot(
+  all(f4_ratios$fold_drop[f4_ratios$cl_ml_min_kg == 2] > 50),
+  all(f4_ratios$fold_drop[f4_ratios$cl_ml_min_kg >= 6] > 1000)
+)
+
+ggplot(res_f4, aes(x = t12, y = dose_mg, colour = er_label, shape = er_label)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2) +
+  geom_hline(yintercept = 10, linetype = "dotted", colour = "grey40") +
+  facet_wrap(~potency_label, scales = "free_y") +
+  scale_x_continuous(breaks = c(0, 24, 48, 72, 96, 120)) +
+  scale_y_log10() +
+  labs(
+    x = "Target turnover half-life (h)",
+    y = "Human daily dose (mg)",
+    colour = "Clearance class",
+    shape = "Clearance class",
+    title = "Figure 4 -- Effect of target turnover half-life on human dose",
+    caption = "Replicates Figure 4 of Yang (2021): Ctarget,baseline = 10 nM, 90% steady-state trough inhibition."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 5 -- Effect of required steady-state target inhibition at trough
+
+```{r figure-5}
+grid_f5 <- expand.grid(
+  cl_ml_min_kg = c(2, 6, 10, 16),
+  kirrev = c(0.006, 0.06, 0.6),
+  rbase_target = 10,
+  kdeg = 0.01,
+  fpo = 1,
+  target_inhib = c(20, 50, 75, 90)
+)
+res_f5 <- find_human_doses(mod_ui, grid_f5) |>
+  dplyr::mutate(
+    er_label = paste("ER =", cl_ml_min_kg / 20),
+    potency_label = paste("kinact,app =", kirrev, "1/(nM*h)")
+  )
+
+# Paper Section 3.1.3: for required inhibition <= 75%, human dose is generally < 10 mg
+stopifnot(all(res_f5$dose_mg[res_f5$target_inhib <= 75] < 10))
+
+ggplot(res_f5, aes(x = target_inhib, y = dose_mg, colour = er_label, shape = er_label)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2) +
+  geom_hline(yintercept = 10, linetype = "dotted", colour = "grey40") +
+  facet_wrap(~potency_label, scales = "free_y") +
+  scale_x_continuous(breaks = c(20, 40, 60, 80, 100)) +
+  scale_y_log10() +
+  labs(
+    x = "Target inhibition at trough (%)",
+    y = "Human daily dose (mg)",
+    colour = "Clearance class",
+    shape = "Clearance class",
+    title = "Figure 5 -- Effect of required trough target inhibition on human dose",
+    caption = "Replicates Figure 5 of Yang (2021): Ctarget,baseline = 10 nM, turnover t1/2 = 69 h."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 6 -- Effect of drug inactivation potency on human dose
+
+```{r figure-6}
+grid_f6 <- expand.grid(
+  cl_ml_min_kg = c(2, 6, 10, 16),
+  kirrev = c(0.006, 0.06, 0.6, 6),
+  rbase_target = 10,
+  kdeg = 0.01,
+  fpo = 1,
+  target_inhib = 90
+)
+res_f6 <- find_human_doses(mod_ui, grid_f6) |>
+  dplyr::mutate(er_label = paste("ER =", cl_ml_min_kg / 20))
+
+# Paper Section 3.2.1: 1000-fold potency gain reduces dose ~10-fold at ER=0.1 and ~100-fold at ER=0.8
+f6_er01_ratio <- res_f6$dose_mg[res_f6$cl_ml_min_kg == 2 & res_f6$kirrev == 0.006] /
+  res_f6$dose_mg[res_f6$cl_ml_min_kg == 2 & res_f6$kirrev == 6]
+f6_er08_ratio <- res_f6$dose_mg[res_f6$cl_ml_min_kg == 16 & res_f6$kirrev == 0.006] /
+  res_f6$dose_mg[res_f6$cl_ml_min_kg == 16 & res_f6$kirrev == 6]
+stopifnot(f6_er01_ratio > 10, f6_er01_ratio < 30, f6_er08_ratio > 100, f6_er08_ratio < 500)
+
+ggplot(res_f6, aes(x = kirrev, y = dose_mg, colour = er_label, shape = er_label)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2.2) +
+  geom_hline(yintercept = 10, linetype = "dotted", colour = "grey40") +
+  scale_x_log10(breaks = c(0.006, 0.06, 0.6, 6)) +
+  scale_y_log10() +
+  labs(
+    x = "Inactivation potency kinact,app (1/(nM*h))",
+    y = "Human daily dose (mg)",
+    colour = "Clearance class",
+    shape = "Clearance class",
+    title = "Figure 6 -- Effect of inactivation potency on human dose",
+    caption = "Replicates Figure 6 of Yang (2021): Ctarget,baseline = 10 nM, turnover t1/2 = 69 h, 90% trough inhibition."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figures 7 and 8 -- Effect of drug clearance without and with hepatic first-pass bioavailability
+
+Figure 7 holds `Fpo = 1.0`, whereas Figure 8 applies Equation (10) (`Fpo = 1 - CL / Qh`
+with `Qh = 20 mL/min/kg`) to account for hepatic first-pass extraction.
+
+```{r figures-7-8}
+cl_sweep <- c(1, 2, 4, 6, 8, 10, 12, 14, 16, 18)
+
+grid_f7 <- expand.grid(
+  cl_ml_min_kg = cl_sweep,
+  kirrev = c(0.006, 0.06, 0.6),
+  rbase_target = 10,
+  kdeg = 0.01,
+  fpo = 1,
+  target_inhib = 90
+)
+res_f7 <- find_human_doses(mod_ui, grid_f7) |>
+  dplyr::mutate(
+    er = cl_ml_min_kg / 20,
+    panel = "Figure 7: Fpo = 1 (no first-pass correction)",
+    potency_label = paste("kinact,app =", kirrev, "1/(nM*h)")
+  )
+
+grid_f8 <- grid_f7 |>
+  dplyr::mutate(fpo = 1 - cl_ml_min_kg / 20)
+res_f8 <- find_human_doses(mod_ui, grid_f8) |>
+  dplyr::mutate(
+    er = cl_ml_min_kg / 20,
+    panel = "Figure 8: Fpo = 1 - CL/Qh (Eq. 10)",
+    potency_label = paste("kinact,app =", kirrev, "1/(nM*h)")
+  )
+
+res_f78 <- dplyr::bind_rows(res_f7, res_f8)
+
+# Quantitative check of Section 3.2.2 and Section 3.2.3 <= 10 mg ER cutoffs
+cutoff_grid <- tibble::tibble(
+  Scenario = c(
+    "Sec 3.2.2: Fpo = 1, kinact,app = 0.006 (paper cutoff ER <= 0.20)",
+    "Sec 3.2.2: Fpo = 1, kinact,app = 0.06 (paper cutoff ER <= 0.35)",
+    "Sec 3.2.2: Fpo = 1, kinact,app = 0.6 (paper cutoff ER <= 0.70)",
+    "Sec 3.2.3: Fpo = 1 - ER, kinact,app = 0.6 (paper cutoff ER <= 0.50)"
+  ),
+  cl_ml_min_kg = c(4, 7, 14, 10),
+  kirrev = c(0.006, 0.06, 0.6, 0.6),
+  rbase_target = 10,
+  kdeg = 0.01,
+  fpo = c(1, 1, 1, 0.5),
+  target_inhib = 90
+)
+cutoff_res <- find_human_doses(mod_ui, cutoff_grid)
+stopifnot(all(cutoff_res$dose_mg >= 8 & cutoff_res$dose_mg <= 15))
+
+cutoff_res |>
+  dplyr::mutate(er = cl_ml_min_kg / 20) |>
+  dplyr::select(Scenario, er, fpo, dose_mg) |>
+  dplyr::rename(
+    "Extraction ratio (ER)" = er,
+    "Fpo" = fpo,
+    "Simulated dose for 90% inhibition (mg)" = dose_mg
+  ) |>
+  knitr::kable(
+    digits = c(0, 2, 2, 2),
+    caption = "Verification of Section 3.2.2 and 3.2.3 low-dose (<= 10 mg) clearance cutoffs."
+  )
+
+ggplot(res_f78, aes(x = er, y = dose_mg, colour = potency_label, shape = potency_label)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2) +
+  geom_hline(yintercept = 10, linetype = "dotted", colour = "grey40") +
+  facet_wrap(~panel) +
+  scale_x_continuous(breaks = seq(0, 1, by = 0.2)) +
+  scale_y_log10() +
+  labs(
+    x = "Clearance extraction ratio (ER = CL / Qh)",
+    y = "Human daily dose (mg)",
+    colour = "Inactivation potency",
+    shape = "Inactivation potency",
+    title = "Figures 7 and 8 -- Effect of drug clearance without and with first-pass bioavailability",
+    caption = "Replicates Figures 7 and 8 of Yang (2021): Ctarget,baseline = 10 nM, turnover t1/2 = 69 h, 90% trough inhibition."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+Although Yang (2021) does not tabulate clinical NCA summary values, we run `PKNCA` in
+two complementary checks:
+
+1. **Single-dose linear-PK identity check (no target):** With target expression set
+   negligible (`Ctarget,baseline = 1e-12 nM`), the model reduces to a standard linear
+   1-compartment oral PK model, where `AUC0-inf = Dose * Fpo * (1e6 / MW) / CL` and
+   the terminal half-life is `t1/2 = ln(2) / min(ka, CL / Vd)` (exhibiting
+   absorption-rate-limited flip-flop kinetics with `t1/2 = ln(2) / 0.5 = 1.39 h` once
+   `CL / Vd > ka = 0.5 1/h`, i.e., for `ER >= 0.5`).
+2. **Steady-state Figure 3 NCA (with vs. without target):** Over Day 7 (`144-168 h`),
+   PKNCA quantifies how irreversible target binding (`Ctarget,baseline = 100 nM`,
+   `kinact,app = 0.06 1/(nM*h)`) reduces steady-state `Cmax`, `Ctrough`, and `AUCtau`
+   across clearance classes.
+
+```{r pknca-linear-check}
+# Single-dose 10 mg oral without target across ER = 0.1, 0.3, 0.5, 0.8.
+# Observation window per arm spans ~10 terminal half-lives (eliminating far-tail
+# integrator noise while retaining > 99.9% of AUC0-inf).
+sd_design <- tibble::tibble(
+  id = 1:4,
+  er = c(0.1, 0.3, 0.5, 0.8),
+  cl_ml_min_kg = c(2, 6, 10, 16),
+  cl_lh = c(2, 6, 10, 16) * 60 / 1000 * 70,
+  t_max_obs = c(72, 28, 22, 20),
+  treatment = paste0("ER = ", c(0.1, 0.3, 0.5, 0.8), " (10 mg SD)")
+)
+
+sd_times_all <- sort(unique(c(
+  0,
+  seq(0.1, 6, by = 0.1),
+  seq(6.5, 24, by = 0.5),
+  seq(25, 72, by = 1)
+)))
+
+sd_doses <- sd_design |>
+  dplyr::transmute(id, time = 0, amt = 10, evid = 1L, cmt = "depot", treatment)
+sd_obs <- sd_design |>
+  dplyr::select(id, treatment, t_max_obs) |>
+  tidyr::crossing(time = sd_times_all) |>
+  dplyr::filter(time <= t_max_obs) |>
+  dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central") |>
+  dplyr::select(id, time, amt, evid, cmt, treatment)
+
+sd_events <- dplyr::bind_rows(sd_doses, sd_obs) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sd_pars <- data.frame(
+  id = sd_design$id,
+  lka = log(0.5),
+  lcl = log(sd_design$cl_lh),
+  lvc = log(70),
+  lfdepot = log(1),
+  lkdeg = log(0.01),
+  lrbase_target = log(1e-12),
+  lkirrev = log(0.06),
+  propSd = 0
+)
+
+sim_sd <- solve_quiet_batch(
+  mod_ui,
+  events = sd_events,
+  params = sd_pars,
+  keep = "treatment",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc, na.rm = TRUE), na.rm = TRUE))
+
+sim_sd_nca <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time-zero guarantee
+sim_sd_nca <- dplyr::bind_rows(
+  sim_sd_nca,
+  sim_sd_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_sd <- PKNCA::PKNCAconc(
+  sim_sd_nca,
+  Cc ~ time | treatment + id,
+  concu = "nM",
+  timeu = "h"
+)
+dose_sd <- PKNCA::PKNCAdose(
+  sd_doses |> dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+intervals_sd <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+nca_sd <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_sd, dose_sd, intervals = intervals_sd))
+
+sd_cmp <- as.data.frame(nca_sd$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(sd_design |> dplyr::select(treatment, cl_lh), by = "treatment") |>
+  dplyr::mutate(
+    analytic_aucinf = 10 * (1e6 / 500) / cl_lh,
+    analytic_t12 = log(2) / pmin(0.5, cl_lh / 70),
+    auc_rel_err_pct = 100 * (aucinf.obs / analytic_aucinf - 1),
+    t12_rel_err_pct = 100 * (half.life / analytic_t12 - 1)
+  )
+
+# AUC0-inf matches closed form within < 0.5%; t1/2 matches ln(2)/min(ka, kel) within < 6%
+# (at ER = 0.5, kel = 0.60/h sits close to ka = 0.50/h, leaving ~5% biexponential curvature in PKNCA lambda.z)
+stopifnot(
+  all(abs(sd_cmp$auc_rel_err_pct) < 1.0),
+  all(abs(sd_cmp$t12_rel_err_pct) < 6.0)
+)
+
+sd_cmp |>
+  dplyr::select(
+    treatment,
+    cmax,
+    tmax,
+    aucinf.obs,
+    analytic_aucinf,
+    half.life,
+    analytic_t12
+  ) |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "Cmax (nM)" = cmax,
+    "Tmax (h)" = tmax,
+    "PKNCA AUC0-inf (nM*h)" = aucinf.obs,
+    "Analytic AUC0-inf (nM*h)" = analytic_aucinf,
+    "PKNCA t1/2 (h)" = half.life,
+    "Analytic t1/2 (h)" = analytic_t12
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Single-dose linear-PK PKNCA validation against closed-form identities (Ctarget,baseline -> 0)."
+  )
+```
+
+```{r pknca-fig3-ss}
+# Steady-state Day 7 (144-168 h) PKNCA comparison for Figure 3 regimens
+sim_f3_nca <- sim_f3 |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(
+    Cc = pmax(Cc, 0),
+    treatment = paste(panel_label, "|", arm)
+  ) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time-zero guarantee
+sim_f3_nca <- dplyr::bind_rows(
+  sim_f3_nca,
+  sim_f3_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_f3_nca <- doses_f3 |>
+  dplyr::mutate(treatment = paste(panel_label, "|", arm)) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_f3 <- PKNCA::PKNCAconc(
+  sim_f3_nca,
+  Cc ~ time | treatment + id,
+  concu = "nM",
+  timeu = "h"
+)
+dose_f3_obj <- PKNCA::PKNCAdose(
+  dose_f3_nca,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+intervals_f3 <- data.frame(
+  start = 144,
+  end = 168,
+  cmax = TRUE,
+  cmin = TRUE,
+  auclast = TRUE,
+  cav = TRUE
+)
+nca_f3 <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_f3, dose_f3_obj, intervals = intervals_f3))
+
+as.data.frame(nca_f3$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::select(treatment, cmax, cmin, auclast, cav) |>
+  dplyr::rename(
+    "Regimen | Condition" = treatment,
+    "Cmax,ss (nM)" = cmax,
+    "Cmin,ss (nM)" = cmin,
+    "AUC0-24,ss (nM*h)" = auclast,
+    "Cavg,ss (nM)" = cav
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "Day 7 (144-168 h) steady-state PKNCA comparison for Figure 3 regimens with and without target."
+  )
+```
+
+# Assumptions and deviations
+
+- **Deterministic model without IIV or residual error:** Yang (2021) is a theoretical
+  simulation study conducted in SAAM II v2.3 with no fitted clinical dataset, no IIV,
+  and no residual-error model. `propSd <- fixed(0)` encodes zero residual error so
+  that no variance is invented.
+- **Default parameter set:** Because the paper sweeps `CL` (2, 6, 10, 16 mL/min/kg;
+  and 1-18 mL/min/kg in Figures 7-8), `kinact,app` (0.006, 0.06, 0.6, 6 `1/(nM*h)`),
+  `Ctarget,baseline` (10-1000 nM), `kdeg` (turnover `t1/2` 6-120 h), and `Fpo`
+  (1.0 vs. `1 - CL/Qh`), `ini()` holds the paper's reference 70 kg adult baseline
+  (`ka = 0.5 1/h`, `Vd = 70 L`, `Fpo = 1`, `Ctarget,baseline = 10 nM`,
+  `kdeg = 0.01 1/h`) paired with the central moderate clearance (`6 mL/min/kg =
+  25.2 L/h`, ER = 0.3) and moderate inactivation potency (`0.06 1/(nM*h)`). All swept
+  scenarios are reproduced by overriding parameters at solve time.
+- **Mass-to-molar scaling and `Vtarget`:** Equations (1)-(2) are encoded with `depot`
+  and `central` in `mg` so that oral doses can be supplied directly in `mg` as plotted
+  in Figures 2-8, using `mw = 500 g/mol` (Section 2.2.2) to convert `mg/L` to `nM`
+  (`1 mg/L = 2000 nM`). Equation (2) uses `Vd` and Equation (3) uses `Vtarget` on
+  their respective second-order binding terms, implicitly treating `Ctarget` as
+  distributed in the same volume as `Cp` (`Vtarget = Vd`); `Vtarget` cancels out of
+  Equation (6).
+- **Target turnover half-life rounding:** Section 2.2.1 states `kdeg = 0.01 1/h`,
+  corresponding to `ln(2)/0.01 = 69.31 h`, which the paper rounds to `69 h`. Figure 4
+  uses `kdeg = 0.01 1/h` at the 69 h anchor and `kdeg = ln(2)/t1/2` (Equation 5) for
+  `t1/2 = 6, 12, 24, 48, 120 h`.
+- **Clearance sweep upper bound:** Section 2.2.2 lists `CL = 1, 2, 4, 6, 8, 10, 12,
+  14, 16 mL/min/kg` (ER 0.05-0.80), while Section 3.2.2 and Figures 7-8 extend to
+  ER = 0.90 (`18 mL/min/kg`). Both are included in the Figures 7-8 replication above.
+- **Supplemental Materials note:** In the Discussion (p. 158), Yang (2021) briefly
+  references Supplemental Materials containing an analysis of ibrutinib clinical
+  Phase I PK/PD data used to motivate the choice of `kdeg = 0.01 1/h` (estimated BTK
+  turnover `t1/2 = 76 h`) and in vitro-in vivo connectivity. No Supporting Information
+  block appears in the published PDF end matter (p. 159), EuropePMC lists no
+  supplementary files for PMID 33547681, and the publisher landing page is
+  access-restricted. All equations (Equations 1-10) and parameter inputs for the
+  targeted covalent drug PK/PD model are self-contained in the main article.
+- **Errata check:** Searches of PubMed (PMID 33547681) and CrossRef
+  (`10.1002/bdd.2263`) showed no published errata or corrigenda as of 2026-12-20.

@@ -1,0 +1,13 @@
+names:
+- regu100
+role: 'Regular (soluble) human insulin at 100 U/mL (Humulin R U-100), as an absorption
+  depot feeding `central_hum`: `depot_regu100`, `lka_regu100`.'
+source_aliases:
+- alias: RegU100
+  note: '`RegU100` -- Tham 2017 Supplement Methods.'
+  from: header
+example_models: Tham_2017_insulin.R
+notes: Kept separate from `regu500` because the concentrated product is absorbed more
+  slowly.
+gloss: canonical regular human insulin U-100 formulation suffix
+section: Subcutaneous insulin product suffixes

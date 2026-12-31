@@ -1,0 +1,14 @@
+names:
+- ic50
+type: paper-named-param
+role: Bare counterpart of `lic50`, on the linear scale.
+source_aliases:
+- alias: IC50
+  note: '`IC50`.'
+  from: header
+example_models:
+- Herrgardh_2023_insulinResistance_qsp.R
+- Liu_2023_inflammation_cyp3a4_gfr.R
+- Alhadab_2020_venetoclax_digoxin.R
+gloss: canonical bare half-maximal inhibitory concentration
+section: Paper-named mechanistic parameters

@@ -1,0 +1,33 @@
+names:
+- TUMTP_HRPC
+type: binary
+scope: general
+units: (binary)
+description: 1 = hormone-refractory prostate cancer (HRPC), 0 = other tumor types.
+  The historical term HRPC has since been displaced by CRPC (castration-resistant
+  prostate cancer); the two terms refer to the same clinical entity. `TUMTP_HRPC`
+  is the canonical column for both wordings (no separate `TUMTP_CRPC` is registered;
+  if a future paper distinguishes hormone-naive metastatic prostate cancer from CRPC,
+  register a more specific canonical at that time).
+reference_category: 0 = all other tumor types (per source paper; in Aoyama 2012 the
+  implicit reference is NSCLC when paired with TUMTP_MEL = 0).
+source_aliases:
+- alias: TUMTP
+  note: '`TUMTP` (categorical column with levels including `HRPC`, `NSCLC`, `MM`)
+    -- decompose into `TUMTP_HRPC = as.integer(TUMTP == "HRPC")`.'
+  from: bullet
+- alias: STUDY
+  note: '`STUDY` / `CANCER_TYPE` factor columns where one level is `HRPC` or `CRPC`
+    -- decompose identically.'
+  from: bullet
+example_models:
+- Aoyama_2012_sepantronium.R
+- Lacy_2018_cabozantinib.R
+- Krishnatry_2022_molibresib_platelets.R
+notes: 'Follows the `TUMTP_HODGKIN_CLASSICAL` / `TUMTP_GASTRIC` / `TUMTP_SCLC` / `TUMTP_NSCLC`
+  decomposition pattern. Scope: general because prostate-cancer cohorts (under either
+  HRPC or CRPC nomenclature) recur across small-molecule and targeted-therapy popPK
+  analyses. The "hormone-refractory" wording reflects the 2010s convention; modern
+  papers using CRPC map onto the same canonical.'
+gloss: canonical for hormone-refractory prostate cancer tumor-type indicator
+section: Oncology

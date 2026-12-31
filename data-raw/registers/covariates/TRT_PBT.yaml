@@ -1,0 +1,34 @@
+names:
+- TRT_PBT
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary treatment-arm indicator: 1 = the infusion is a plasma-based therapy
+  (PBT) -- fresh frozen plasma, solvent/detergent-treated plasma, or an equivalent
+  whole-plasma infusion -- 0 = it is not. Used in ADAMTS13 / coagulation-factor replacement
+  models where plasma infusion is the comparator against a recombinant or plasma-derived
+  concentrate, and the products differ in how much of the active factor they deliver
+  per administered unit.'
+reference_category: 0. **The reference differs by model and must be documented per
+  model** -- in `Patel_2025_radamts13.R` the reference is the recombinant product
+  (rADAMTS13), whose relative activity is fixed to 1, and `TRT_PDFVIII_VWF` is carried
+  as a separate mutually-exclusive indicator alongside this one.
+source_aliases:
+- alias: PBT
+  note: '`PBT` -- Patel 2025 Table 1 row label "x (1-0.390) if PBT"; also the abbreviation
+    used throughout that paper''s text and figures.'
+  from: bullet
+example_models: Patel_2025_radamts13.R
+notes: 'Specific scope. Unlike `TRT_EPHEDRINE` / `TRT_CAFEDRINE_THEODRENALINE`, which
+  are patient-level indicators, this is a **per-dose-record** covariate: the cTTP
+  pivotal trial is a crossover in which each patient receives the recombinant product
+  in one period and PBT in another, so the indicator changes within a subject. Deliberately
+  kept separate from `TRT_PDFVIII_VWF` rather than collapsed into one "non-recombinant"
+  indicator, because the two product classes differ by more than a factor of nine
+  in delivered activity (39.0% vs 93.3% lower); a source that pools all plasma-derived
+  products into a single arm should use this canonical and say so in its `notes`.
+  Distinct from `FORM_*` (a formulation of the *same* drug) -- these are different
+  products with different active-factor content, which is why the `TRT_` prefix applies.
+  Founding example: Patel 2025.'
+gloss: canonical for plasma-based-therapy treatment-arm indicator
+section: Formulation / assay / study

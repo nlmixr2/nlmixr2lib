@@ -6,9 +6,9 @@ Darpo_2014_racSotalol_QTcF <- function() {
     "baseline. The endpoint is change from baseline in the Fridericia-",
     "corrected QT interval (DeltaQTcF = QT / RR^(1/3); ms). The full",
     "model is:",
-    "DeltaQTcF = e0 + e_sexf_e0 * SEXF",
-    "+ (slope + e_sexf_slope * SEXF) * CP_RACSOTALOL_UGML",
-    "+ e_qtc_bl_e0 * (QTC_BL - 390),",
+    "DeltaQTcF = e0 + cov_sexf_e0 * SEXF",
+    "+ (slope + cov_sexf_slope * SEXF) * CP_RACSOTALOL_UGML",
+    "+ cov_qtc_bl_e0 * (QTC_BL - 390),",
     "with male and median-baseline (QTC_BL = 390 ms) reference. Reference",
     "parameter values (male, median-baseline subject): e0 = -2.5 ms, slope",
     "= 24 ms per ug/mL, female increments +10.6 ms on the intercept and",
@@ -91,7 +91,7 @@ Darpo_2014_racSotalol_QTcF <- function() {
       source_name = "rac-sotalol plasma concentration"
     ),
     QTC_BL = list(
-      description = "Subject's pre-dose (day-0) Fridericia-corrected QT interval (QTcF) baseline, treated as a per-subject time-fixed covariate. Used to compute the centered baseline-QTcF effect on the linear-mixed-effects intercept: e_qtc_bl_e0 * (QTC_BL - 390). Set QTC_BL = 390 ms for the typical (median-baseline) subject -- the centered term then collapses to 0 and the model returns the pure sex- and concentration-driven DeltaQTcF prediction.",
+      description = "Subject's pre-dose (day-0) Fridericia-corrected QT interval (QTcF) baseline, treated as a per-subject time-fixed covariate. Used to compute the centered baseline-QTcF effect on the linear-mixed-effects intercept: cov_qtc_bl_e0 * (QTC_BL - 390). Set QTC_BL = 390 ms for the typical (median-baseline) subject -- the centered term then collapses to 0 and the model returns the pure sex- and concentration-driven DeltaQTcF prediction.",
       units = "ms",
       type = "continuous",
       reference_category = NULL,
@@ -216,20 +216,20 @@ Darpo_2014_racSotalol_QTcF <- function() {
     # estimated point estimates with reported SE / P-value; not fixed.
     # ------------------------------------------------------------------
 
-    e_sexf_e0 <- 10.6
+    cov_sexf_e0 <- 10.6
     label("Effect of female sex on e0, applied additively (ms)")
     # Darpo 2014 Table 1 QTcF row 'Female gender (ms)' = 10.6 (SE 3.8;
     # P = 0.005). Reproduces female-reference intercept e0_female =
     # -2.5 + 10.6 = 8.1 ms (Figure 6B caption).
 
-    e_sexf_slope <- 7
+    cov_sexf_slope <- 7
     label("Effect of female sex on slope, applied additively (ms/(ug/mL))")
     # Darpo 2014 Table 1 QTcF row 'Concentration x Female gender
     # interaction (ms per ug ml-1)' = 7 (SE 2.8; P = 0.019).
     # Reproduces female-reference slope slope_female = 24 + 7 = 31
     # ms per ug/mL (Figure 6B caption).
 
-    e_qtc_bl_e0 <- -0.70
+    cov_qtc_bl_e0 <- -0.70
     label("Effect of centered baseline QTcF on e0; additive (ms/ms)")
     # Darpo 2014 Table 1 QTcF row 'Centred baseline QTcF (ms)' =
     # -0.70 (SE 0.05; P < 0.0001). The negative coefficient means
@@ -263,8 +263,8 @@ Darpo_2014_racSotalol_QTcF <- function() {
     # 1. Per-subject typical-value intercept and slope after additive
     #    sex covariate effects (Darpo 2014 Figure 6B caption).
     # ==================================================================
-    e0_i    <- e0 + e_sexf_e0 * SEXF
-    slope_i <- exp(lslope) + e_sexf_slope * SEXF
+    e0_i    <- e0 + cov_sexf_e0 * SEXF
+    slope_i <- exp(lslope) + cov_sexf_slope * SEXF
 
     # ==================================================================
     # 2. Centered baseline-QTcF term. The paper centered each
@@ -283,7 +283,7 @@ Darpo_2014_racSotalol_QTcF <- function() {
     # 3. Linear concentration-DeltaQTcF prediction. Output is the
     #    change from time-matched day-0 baseline in QTcF, in ms.
     # ==================================================================
-    QTcF <- e0_i + slope_i * CP_RACSOTALOL_UGML + e_qtc_bl_e0 * qtc_bl_centered
+    QTcF <- e0_i + slope_i * CP_RACSOTALOL_UGML + cov_qtc_bl_e0 * qtc_bl_centered
 
     QTcF ~ add(addSd)
   })

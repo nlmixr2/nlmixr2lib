@@ -1,0 +1,26 @@
+names:
+- DOSE_EFAVIRENZ_MG
+type: continuous
+scope: specific
+units: mg
+description: 'Daily dose of efavirenz, in mg, taken by a subject as a coadministered
+  CYP3A4 **perpetrator** (not as the analyte). 0 = no efavirenz. Carried in addition
+  to the binary `CONMED_EFV` flag when a source simulates more than one efavirenz
+  dose level and reports a materially different victim-drug exposure for each, because
+  efavirenz autoinduces its own clearance via CYP2B6 and its CYP3A4 induction effect
+  is therefore dose-dependent. Units: per once-daily dose.'
+example_models: Li_2018_guanfacine.R
+notes: 'Reference: 0 (no efavirenz). Used as a **level selector**, not as a continuous
+  dose-response driver: the founding example derives `efv_hi <- CONMED_EFV * (DOSE_EFAVIRENZ_MG
+  >= 500)` inline in `model()` so that the coefficient for the higher published dose
+  level applies at 600 mg and the lower-level coefficient applies at any smaller nonzero
+  dose. Member of the `DOSE_<drug>_<units>` auto-approve family. **Do not interpolate
+  between the published levels** -- sources that simulate two efavirenz doses give
+  no dose-response function linking them, and the 400 mg perpetrator model is typically
+  built by re-estimating efavirenz oral clearance rather than by scaling the 600 mg
+  one (Li 2018 adjusted efavirenz CL_oral to 17.7 L/h for the 400 mg model). Distinct
+  from the rxode2/nlmixr2 event column `amt`, which carries the **analyte''s** dose.
+  Pair with `CONMED_EFV` rather than replacing it, so a model that only needs the
+  presence/absence contrast can use the binary flag alone.'
+gloss: canonical for daily dose of coadministered efavirenz
+section: Drug exposure metrics

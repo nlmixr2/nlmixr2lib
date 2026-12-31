@@ -95,8 +95,8 @@ param_tbl <- bind_rows(lapply(names(uis), function(nm) {
   th <- uis[[nm]]$theta
   data.frame(
     Model = nm,
-    `CLm (L/h/70 kg)` = exp(th[["lcl_nonren"]]),
-    fr = exp(th[["le_crcl_cl_renal"]]),
+    `CLm (L/h/70 kg)` = exp(th[["lcl_nonrenal"]]),
+    fr = exp(th[["lcov_crcl_cl_renal"]]),
     `Vd (L/kg LBMc)` = exp(th[["lvd"]]),
     check.names = FALSE
   )

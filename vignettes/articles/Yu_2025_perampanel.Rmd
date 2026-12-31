@@ -70,10 +70,10 @@ publisher's rendered equation images (`DDDT-19-3119-e0001.jpg` and
 | `lka` (ka) | 3.37 1/h, fixed | Table 2, "KA 3.37 FIXED"; footnote a attributes it to Fujita 2023 |
 | `lcl` (CL/F coefficient) | 0.177 L/h | Table 2 "CL/F (L/h) 0.177" (RSE 15.2%); Equation (1) |
 | `lvc` (V/F coefficient) | 227 L per log10 unit of kg | Table 2 "V (L) 227" (RSE 14.1%); Equation (2) |
-| `e_age_cl` | 1.31 | Table 2 "AGE 1.31" (RSE 14.2%); Equation (1) |
-| `e_oxc_cl` | 1.51 | Table 2 "Oxcarbazepine 1.51" (RSE 12.0%); Equation (1) |
-| `e_vpa_cl` | 0.745 | Table 2 "Sodium valproate 0.745" (RSE 7.92%); Equation (1) |
-| `e_cbz_cl` | 1.88 | Table 2 "Carbamazepine 1.88" (RSE 16.3%); Equation (1) |
+| `cov_age_cl` | 1.31 | Table 2 "AGE 1.31" (RSE 14.2%); Equation (1) |
+| `cov_oxc_cl` | 1.51 | Table 2 "Oxcarbazepine 1.51" (RSE 12.0%); Equation (1) |
+| `cov_vpa_cl` | 0.745 | Table 2 "Sodium valproate 0.745" (RSE 7.92%); Equation (1) |
+| `cov_cbz_cl` | 1.88 | Table 2 "Carbamazepine 1.88" (RSE 16.3%); Equation (1) |
 | Age normalisation constants 10 and 8.8 | n/a | Equation (1), used exactly as printed |
 | `etalcl` (IIV variance on CL/F) | 0.0963 | Table 2 "omega CL 0.0963"; footnote defines omega as the interindividual **variance** |
 | `propSd` | sqrt(0.130) = 0.3606 | Table 2 "sigma 0.130"; footnote defines sigma as the proportional residual variability (NONMEM `$SIGMA` variance scale) |

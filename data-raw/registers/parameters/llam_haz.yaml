@@ -1,0 +1,57 @@
+names:
+- llam_haz
+- lam_haz
+type: paper-named-param
+role: Log-transformed scale parameter `lam` of a parametric time-to-event hazard written
+  as a RATE, in 1/time. For the Weibull form `h(t) = lam * alfa * (lam * t)^(alfa
+  - 1)` it pairs with the shape `lalfa_haz`; with `alfa` fixed to 1 the same name
+  carries a constant (exponential) baseline hazard. Inside `model()` the bare name
+  is `lam_haz`. A scale estimated per subgroup takes a registered stratum or covariate-level
+  suffix (`llam_haz_tbm_grade_ii`, `llam_haz_tbm_grade_iii`). Log of the scale `lambda`
+  (1 / time) of a Weibull hazard written in the rate form, `hazard <- lam_haz * alfa_haz
+  * (lam_haz * t)^(alfa_haz - 1)`, with cumulative hazard `(lam_haz * t)^alfa_haz`.
+  Inside `model()` the bare name is `lam_haz` (or `lam`), paired with the Weibull
+  shape (`alfa_haz`, `gam`).
+source_aliases:
+- alias: lambda
+  note: '`lambda`, `LAMBDA`, `lambda_OS`, `Scale` -- Weibull scale notation.'
+  from: bullet
+example_models:
+- Panjasawatwong_2020_tbm_mortality.R
+- Ojara_2023_paclitaxel_os.R
+- Nassar_2023_paclitaxel_os.R
+- Hansson_2013_sunitinib_os.R
+- Hansson_2013_sunitinib_svegfr3_os.R
+- Zecchin_2016_survival.R
+- Krishnan_2021_docetaxel_os.R
+- Xu_2024_pyrazinamide_tbOutcome.R
+- Albitar_2021_clozapine.R
+- Bukkems_2023_lonoctocogAlfa_bleed.R
+- Wong_2025_efanesoctocog_bleed_adult.R
+- Wong_2025_efanesoctocog_bleed_pediatric.R
+- Koopman_2025_albutrepenonacogAlfa_bleed.R
+- Koomen_2020_dapagliflozin_uti.R
+- Koomen_2020_dapagliflozin_gti.R
+- Keutzer_2023_linezolid_anemia.R
+- Keutzer_2023_linezolid_neuropathy.R
+- Singh_2023_asthma_exacerbation.R
+- Solans_2023_TB_tscc.R
+- Ramesh_2025_adtkd_muc1_kf.R
+- Ramesh_2025_adtkd_umod_kf.R
+- Morales_2023_type1Diabetes.R
+- Husband_2021_radiation_dipg_mouse.R
+notes: The scale of the hazard itself, distinct from `lhaz_base`, which is the baseline
+  hazard multiplied by `exp(...)` predictor terms; the `lhaz_base` entry points here
+  for a Weibull scale. Distinct from `ltime_haz`, the same quantity written as a characteristic
+  TIME rather than a rate -- a model stores one or the other, never both. Distinct
+  from `lwlambda_placebo` / `lwlambda_drug`, which is the rate coefficient of a Weibull
+  DECLINE in an endpoint time course and not a hazard at all. Because `lam` multiplies
+  `t` inside a power of `alfa`, its units are 1/time only when read together with
+  `alfa`, so values are not comparable across models with different shapes. Registered
+  2026-12-09, recording a name then in use in 24 models. `Kasai_2021_zoledronicAcid_fracture_bmd.R`
+  and `Kasai_2021_zoledronicAcid_fracture_tracp5b.R` use the proportional-hazards
+  form `hazard <- lam_haz * alfa_haz * t^(alfa_haz - 1)`, where the scale has units
+  time^-alfa rather than 1 / time; the ten models that used `llam_haz` for those were
+  renamed 2026-12-11 (maintainers' ruling 2026-12-10).
+gloss: canonical log-transformed Weibull scale rate of a time-to-event hazard
+section: Paper-named mechanistic parameters

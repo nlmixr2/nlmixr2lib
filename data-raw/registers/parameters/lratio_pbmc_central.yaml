@@ -1,0 +1,23 @@
+names:
+- lratio_pbmc_central
+type: log-transformed-pk
+role: Log of the fitted, unitless ratio of the drug concentration in peripheral blood
+  mononuclear cells to the concentration in the central compartment, used to derive
+  a PBMC observable algebraically when distribution into the cells is instantaneous
+  (`Cpbmc <- ratio_pbmc_central * Cc`) and there is therefore no PBMC ODE state. May
+  carry IIV (`etalratio_pbmc_central`, optionally Box-Cox transformed via `boxcox_lratio_pbmc_central`)
+  and covariate effects. The bare counterpart inside `model` is `ratio_pbmc_central`.
+example_models: Agergaard_2025_tacrolimus.R
+notes: 'Founds the `lratio_<numerator>_<denominator>` family, ratified by the maintainers
+  on 2026-09-11: the name states both what is divided and what it is divided by, where
+  `lcmpr` and `f<matrix>` leave the denominator implicit. `<numerator>` and `<denominator>`
+  are canonical compartment stems (`pbmc`, `central`, ...). Future fitted concentration
+  ratios between two matrices that are not kinetically distinct should follow the
+  same shape. Overlaps in meaning with the older `f<matrix>` secondary-matrix scale
+  factor (`fsaliva`, `fcortical`) and with the lactation-scoped `lcmpr`; those entries
+  are left as they are. Distinct from `lkp_<tissue>` (predicted or literature-fixed
+  partition constants feeding a tissue ODE) and from `lkinf_pbmc` (a rate constant
+  into a PBMC ODE state, used when PBMC uptake is not instantaneous). Pair with the
+  `Cpbmc` observable and a `propSd_Cpbmc` residual.'
+gloss: canonical log-transformed PBMC:central (whole-blood) concentration ratio
+section: Log-transformed structural PK parameters

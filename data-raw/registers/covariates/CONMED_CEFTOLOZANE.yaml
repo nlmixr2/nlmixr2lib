@@ -1,0 +1,25 @@
+names:
+- CONMED_CEFTOLOZANE
+type: binary
+scope: general
+units: (binary)
+description: 1 = the modelled drug is given together with ceftolozane, 0 = it is not.
+  For tazobactam, which is only marketed in fixed combinations, 0 in practice means
+  the piperacillin/tazobactam combination.
+reference_category: model-specific; document it per model. In `Assefa_2026_tazobactam.R`
+  the reference is 0 (tazobactam with piperacillin).
+source_aliases:
+- alias: CEFT
+  note: '`CEFT` -- Assefa 2026 categorical covariate ''CEFTi'' (0 = piperacillin,
+    1 = ceftolozane); no value transformation.'
+  from: bullet
+example_models:
+- Assefa_2026_tazobactam.R
+- Chandorkar_2015_tazobactam.R
+notes: Named-drug member of the `CONMED_<INN>` family. Piperacillin and tazobactam
+  compete for OAT1/OAT3 tubular secretion while ceftolozane does not, which is the
+  mechanism Assefa 2026 gives for the higher tazobactam clearance with ceftolozane.
+  Distinct from the `CONMED_PIPTAZO` indicator, which marks piperacillin-tazobactam
+  as a co-medication of some other modelled drug.
+gloss: canonical for ceftolozane co-administration indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

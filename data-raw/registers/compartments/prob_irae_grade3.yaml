@@ -1,0 +1,15 @@
+names:
+- prob_irae_grade3
+role: Expected proportion (0..1) of a trial cohort experiencing an immune-related
+  adverse event of CTCAE grade 3 or higher, output by a study-level logit meta-regression;
+  or, in a patient-level exposure-safety logistic model, the probability (0..1) that
+  one patient experiences such an event. Algebraic; no ODE state. Each model's description
+  says which reading applies.
+example_models:
+- Zhang_2022_ici_irae_grade3_mbma.R
+- Masters_2026_sasanlimab_irae_grade3.R
+notes: Subset of `prob_irae`. Grade >= 3 includes grade 5, unlike the grade 3/4 `prob_trae_grade34`,
+  and counts immune-related rather than all treatment-related events, so the two are
+  not interchangeable even for the same regimen.
+gloss: canonical cohort grade >= 3 immune-related adverse-event proportion output
+section: Survival / dropout cumulative-hazard compartments

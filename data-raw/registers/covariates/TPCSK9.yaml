@@ -1,0 +1,38 @@
+names:
+- TPCSK9
+type: continuous
+scope: specific
+units: ng/mL
+description: 'Total serum proprotein convertase subtilisin/kexin type 9 (PCSK9) concentration
+  -- the assay-reported sum of the free pool and the fraction bound to an anti-PCSK9
+  therapeutic antibody. Time-varying and, under treatment, strongly treatment-elevated:
+  antibody binding slows clearance of the PCSK9 it captures, so total PCSK9 rises
+  several-fold above its pre-treatment level while free PCSK9 falls. The total pool
+  is therefore an exposure-like marker of accumulated target engagement rather than
+  a measure of pharmacologically active target. Units: document per-model in `covariateData[[TPCSK9]]$units`
+  if a different unit -- typically nM -- is used; conversion uses a PCSK9 molecular
+  weight of ~72 kDa, so 1 nM ~= 72 ng/mL.'
+source_aliases:
+- alias: TPCSK9
+  note: '`TPCSK9` -- Nicolas 2019 Table 2 footnote c covariate name; casing only.'
+  from: bullet
+example_models: Nicolas_2019_alirocumab.R
+notes: 'Reference: used with linear-deviation forms `TVPARAM + theta * (TPCSK9 - ref)`
+  or power scaling. Reference values observed: 3340 ng/mL (Nicolas 2019 on-treatment
+  median of the pooled data set). Names the analyte with the register''s established
+  total-analyte `T` prefix (`TPRO`, `TBILI`, `TBA`) and contrasts with the free-pool
+  `FPCSK9` on the same analyte; `TPCSK9_BASE` is the pre-treatment, time-fixed companion
+  on the `TBILI` / `TBILI_BASE` pattern. Specific scope for the same reason as `FPCSK9`:
+  the column is meaningful only for drugs whose mechanism is PCSK9 inhibition; reusing
+  it for another anti-PCSK9 agent is acceptable (extend Example models). **The free/total
+  distinction is load-bearing and the two are not interchangeable** -- in the Nicolas
+  2019 pooled data set the pre-treatment medians differ roughly two-fold (free 265,
+  total 644 ng/mL) and the on-treatment total median is 3340 ng/mL, five-fold its
+  own baseline, so substituting one column for the other misstates the covariate by
+  a factor of several. No model in the registry generates this trajectory: it must
+  be supplied as a data column, from measurement or from a mechanistic total-PCSK9
+  model such as `Djebli_2017_alirocumab.R`, whose `total_target` state is the same
+  quantity. Per-model `covariateData[[TPCSK9]]$notes` should record how missing values
+  were imputed (Nicolas 2019 used LOCF).'
+gloss: canonical for total (free plus drug-bound) PCSK9 concentration, time-varying
+section: Cardiometabolic / target biomarkers

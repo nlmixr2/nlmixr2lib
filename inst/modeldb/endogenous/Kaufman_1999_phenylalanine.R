@@ -29,7 +29,7 @@ Kaufman_1999_phenylalanine <- function() {
     v_npd <- fixed(0.012); label("Zero-order rate of net protein degradation releasing Phe (mmol/L/h)") # Kaufman 1999 p.3162 (Waterlow & Jackson 1981 ref 31 net protein breakdown + Clowes 1980 ref 32 muscle Phe content)
 
     f_pah  <- 1.0;   label("Fraction of wild-type PAH activity; 0 = classical PKU; 1 = healthy control; ~0.4 typical for obligate PKU heterozygotes per Kaufman 1999 Table 1 (fraction)")  # Kaufman 1999 Table 1 (scenario knob)
-    bl_phe <- 0.058; label("Baseline blood phenylalanine (mM)")                              # Kaufman 1999 p.3162, ref 35 (Scriver 1985 accepted control level 0.058 +- 0.015 mM)
+    rbase_phe <- 0.058; label("Baseline blood phenylalanine (mM)")                              # Kaufman 1999 p.3162, ref 35 (Scriver 1985 accepted control level 0.058 +- 0.015 mM)
   })
 
   model({
@@ -43,7 +43,7 @@ Kaufman_1999_phenylalanine <- function() {
 
     # Eq. 1 (Kaufman 1999 p.3161): d[Phe]/dt = -v_PAH - v_TRANS + v_NPD
     d/dt(phe) <- -v_pah - v_trans + v_npd
-    phe(0)    <- bl_phe
+    phe(0)    <- rbase_phe
 
     # Convenience augmentation: micromolar concentration (units commonly used in clinical laboratories)
     phe_umol <- phe * 1000

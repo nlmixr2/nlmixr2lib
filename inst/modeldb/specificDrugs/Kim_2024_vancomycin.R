@@ -107,10 +107,10 @@ Kim_2024_vancomycin <- function() {
     lvp <- log(27.4); label("Peripheral volume V2 at BSA=1.80 m^2 (L)") # Kim 2024 Table 2: theta7 = 27.4 L (RSE 4.17%)
 
     # Covariate exponents (Kim 2024 Table 2), all estimated.
-    e_wt_cl <- 1.28; label("Power exponent on (WT/69.45) for CL (unitless)") # Kim 2024 Table 2: theta2 = 1.28 (RSE 8.13%)
-    e_age_cl <- -0.377; label("Power exponent on (AGE/38.5) for CL (unitless)") # Kim 2024 Table 2: theta3 = -0.377 (RSE 19.2%)
-    e_wt_q <- 2.38; label("Power exponent on (WT/69.45) for Q (unitless)") # Kim 2024 Table 2: theta6 = 2.38 (RSE 17.6%)
-    e_bsa_vp <- 3.09; label("Power exponent on (BSA/1.80) for V2 (unitless)") # Kim 2024 Table 2: theta8 = 3.09 (RSE 11.7%)
+    cov_wt_cl <- 1.28; label("Power exponent on (WT/69.45) for CL (unitless)") # Kim 2024 Table 2: theta2 = 1.28 (RSE 8.13%)
+    cov_age_cl <- -0.377; label("Power exponent on (AGE/38.5) for CL (unitless)") # Kim 2024 Table 2: theta3 = -0.377 (RSE 19.2%)
+    cov_wt_q <- 2.38; label("Power exponent on (WT/69.45) for Q (unitless)") # Kim 2024 Table 2: theta6 = 2.38 (RSE 17.6%)
+    cov_bsa_vp <- 3.09; label("Power exponent on (BSA/1.80) for V2 (unitless)") # Kim 2024 Table 2: theta8 = 3.09 (RSE 11.7%)
 
     # Interindividual variability. Section 4.4 specifies the exponential model
     # theta_i = theta * exp(eta_i); Table 2 reports the IIV as %CV, converted
@@ -128,10 +128,10 @@ Kim_2024_vancomycin <- function() {
     #   V1 = theta4
     #   Q  = theta5 * (WT/69.45)^theta6
     #   V2 = theta7 * (BSA/1.80)^theta8
-    cl <- exp(lcl + etalcl) * (WT / 69.45)^e_wt_cl * (AGE / 38.5)^e_age_cl
+    cl <- exp(lcl + etalcl) * (WT / 69.45)^cov_wt_cl * (AGE / 38.5)^cov_age_cl
     vc <- exp(lvc + etalvc)
-    q <- exp(lq) * (WT / 69.45)^e_wt_q
-    vp <- exp(lvp) * (BSA / 1.80)^e_bsa_vp
+    q <- exp(lq) * (WT / 69.45)^cov_wt_q
+    vp <- exp(lvp) * (BSA / 1.80)^cov_bsa_vp
 
     kel <- cl / vc
     k12 <- q / vc

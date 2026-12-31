@@ -1,0 +1,31 @@
+names:
+- nab_activity
+role: Serum neutralizing-antibody (NAb) activity, the observed output of a vaccine
+  or infection immunogenicity model. The default scale is the fraction of neutralization
+  in a surrogate-virus or pseudovirus neutralization assay, bounded in `[0, 1]` (an
+  assay reporting percent neutralization is divided by 100); a model that carries
+  the activity on another assay scale states the units in its `units` metadata. Either
+  the algebraic image of an ODE antibody-activity state (`nab_activity <- antibody`)
+  or a closed-form time curve with no state (a logit-linear mixed-effects model).
+source_aliases:
+- alias: NAb
+  note: '`NAb`, `NAb activity`, `AditxtScore` (de Pillis 2025, percent neutralization
+    / 100).'
+  from: header
+- alias: AditxtScore
+  note: '`NAb`, `NAb activity`, `AditxtScore` (de Pillis 2025, percent neutralization
+    / 100).'
+  from: header
+example_models:
+- dePillis_2025_covid19Vaccine.R
+- dePillis_2025_covid19Vaccine_lme.R
+- Liao_2026_tozinameran_nab.R
+notes: Deliberately not the bare `nab`, which is registered as a metabolite-suffix
+  token for an anti-drug neutralizing-antibody species in monoclonal-antibody popPK
+  (`<canonical>_nab`); a bare `nab` observation would collide with that suffix. A
+  vaccine-response titre or antibody concentration in assay units (e.g. U/mL) with
+  no neutralization read-out is not this output. Fraction-bounded outputs typically
+  carry a logit-normal residual error (`logitNorm()`), with bounds slightly outside
+  `[0, 1]` where the source fit used them.
+gloss: canonical neutralizing-antibody activity PD output
+section: Paper-specific PD-endpoint output states

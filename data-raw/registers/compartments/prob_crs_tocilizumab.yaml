@@ -1,0 +1,21 @@
+names:
+- prob_crs_tocilizumab
+role: 'Probability (0..1) that a patient develops cytokine release syndrome (CRS)
+  that is managed with tocilizumab, in a static landmark exposure-safety logistic
+  model of a single-infusion cell therapy. The event is defined by the MANAGEMENT
+  the CRS received, not by its grade: any CRS for which the patient was given tocilizumab
+  counts.'
+example_models:
+- Connarn_2023_idecabtageneVicleucel_crs_tocilizumab.R
+- Sinnollareddy_2026_epcoritamab_bnhl_crs_tocilizumab.R
+- Sinnollareddy_2026_epcoritamab_fl_crs_tocilizumab.R
+- Sinnollareddy_2026_epcoritamab_3step_crs_tocilizumab_auc.R
+notes: 'A probability output in `[0, 1]`; regex-validated, so this entry is documentation
+  rather than a gate. Not the same endpoint as any-grade CRS (`prob_crs_stepup1` is
+  any-grade CRS after a bispecific step-up dose) or as a grade-thresholded CRS: a
+  treatment-defined event depends on local practice, and Connarn 2023 found the phase
+  I CRB-401 rates well below the KarMMa-based predictions, attributing part of the
+  gap to tocilizumab being used more readily in later studies. Sibling of `prob_crs_corticosteroid`;
+  the two events overlap (a patient can receive both), so they are not competing outcomes.'
+gloss: canonical cytokine-release-syndrome-requiring-tocilizumab probability output
+section: MBMA placebo / drug arm output compartments

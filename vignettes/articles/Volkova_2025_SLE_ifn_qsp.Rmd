@@ -118,6 +118,15 @@ ev_ss <- data.frame(id = 1:2, time = 0, evid = 0, amt = 0, cmt = "ifngs", BGENE2
     cmt = "ifngs", BGENE21_HIGH = rep(c(1, 0), each = 8)
   ))
 ss <- rxode2::rxSolve(mod_typ, ev_ss, returnType = "data.frame")
+# A subject whose ODE solve fails stops the render, but NaN in an algebraic
+# output (a non-integer power of a negative value) does not; check every
+# simulated column used below.
+stopifnot(
+  all(is.finite(ss$ifngs_bl)),
+  all(is.finite(ss$ifngs_cfb)),
+  all(is.finite(ss$ifna_cfb)),
+  all(is.finite(ss$ic_cfb))
+)
 ss |>
   dplyr::group_by(id) |>
   dplyr::summarise(
@@ -205,6 +214,14 @@ er <- rxode2::rxSolve(mod_typ, ev_er, returnType = "data.frame") |>
     drug == "daxdilimab" ~ Cc_daxdilimab,
     drug == "litifilimab" ~ Cc_litifilimab
   ))
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(er$Cc_anifrolumab)),
+  all(is.finite(er$Cc_sifalimumab)),
+  all(is.finite(er$Cc_daxdilimab)),
+  all(is.finite(er$Cc_litifilimab)),
+  all(is.finite(er$ifngs_cfb))
+)
 
 er_summary <- er |>
   dplyr::group_by(drug) |>
@@ -289,6 +306,12 @@ ev_reg <- dplyr::bind_rows(
 ) |>
   dplyr::arrange(id, time, dplyr::desc(evid))
 reg <- rxode2::rxSolve(mod_typ, ev_reg, returnType = "data.frame", keep = "regimen")
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(reg$ifngs_cfb)),
+  all(is.finite(reg$ifna_cfb)),
+  all(is.finite(reg$ic_cfb))
+)
 
 reg_tab <- reg |>
   dplyr::filter(time == 336) |>
@@ -389,6 +412,11 @@ ev_pop <- dplyr::bind_rows(lapply(seq_along(doses), function(j) {
 
 rxode2::rxSetSeed(20250701)
 pop <- rxode2::rxSolve(ui, ev_pop, returnType = "data.frame", keep = "treatment")
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(pop$Cc_anifrolumab)),
+  all(is.finite(pop$ifngs_cfb))
+)
 ```
 
 ```{r fig2b, fig.cap = "Analogue of Figure 2B: simulated anifrolumab concentrations (median and 90% interval) over the last dosing interval at steady state."}
@@ -455,7 +483,6 @@ compartment).
 
 ```{r pknca}
 conc_nca <- pop |>
-  dplyr::filter(!is.na(Cc_anifrolumab)) |>
   dplyr::select(id, time, Cc = Cc_anifrolumab, treatment)
 dose_nca <- ev_pop |>
   dplyr::filter(evid == 1) |>

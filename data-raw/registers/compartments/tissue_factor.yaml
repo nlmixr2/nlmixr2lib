@@ -1,0 +1,16 @@
+names:
+- tissue_factor
+role: Tissue factor (TF, coagulation factor III), the trigger of the extrinsic coagulation
+  pathway. In an in vitro thrombin-generation assay it is the recombinant TF added
+  at the start (5 pM in the founding model), so its initial condition is the assay
+  concentration and its first-order degradation is negligible over the experiment.
+source_aliases:
+- alias: TF
+  note: '`TF` -- Ruiz 2025 Figure 2 and Equation 1.'
+  from: bullet
+example_models: Ruiz_2025_thrombin_generation.R
+notes: Spelled out because `tf` is ambiguous (it also reads as tenofovir and as a
+  generic "transfer function"). A model of in vivo TF expression would use the same
+  state name.
+gloss: canonical tissue factor concentration state
+section: Coagulation-cascade species (thrombin generation)

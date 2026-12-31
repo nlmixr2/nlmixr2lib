@@ -1,0 +1,32 @@
+names:
+- lcl_tsnet
+type: log-transformed-pk
+role: 'Net renal tubular-secretion component of a renal clearance decomposition `CL_renal_total
+  = GFR + CL_tsnet`, where the filtration arm is carried by the model''s glomerular-filtration
+  parameter (in the founding model, the co-administered iohexol probe''s `cl`) and
+  this arm carries the transporter-mediated secretory flux *net of tubular reabsorption*.
+  The `tsnet` token keeps the NET qualifier deliberately: the quantity published under
+  this name is secretion minus reabsorption, so a later model that resolves the two
+  separately still has both gross-secretion and reabsorption names available. Applied
+  with an analyte suffix when the model tracks more than one species (`lcl_tsnet_creatinine`).'
+source_aliases:
+- alias: nCTS
+  note: '`nCTS` -- Chen 2025 paper notation ("net creatinine tubular secretion", Table
+    3 row `nCTS (mL/min)` = 39.7).'
+  from: bullet
+- alias: CL_SEC
+  note: '`CL_SEC` -- Chen 2025 NONMEM control-stream `$PK` symbol (`TVCL_SEC = THETA(2)`).'
+  from: bullet
+example_models: Chen_2025_iohexol_creatinine.R
+notes: 'Joins the established `lcl_*` clearance-arm family (`lcl_ss`, `lcl_time`,
+  `lcl_renal`, `lcl_nonrenal`, `lcl_hemodialysis`, `lcl_met`, `lcl_nonmet`, `lcl_form`,
+  `lcl_ugt`) rather than being registered under the paper''s own `ncts` acronym: net
+  tubular secretion is another arm of the same additive clearance decomposition, and
+  `nCTS` has "creatinine" baked into the acronym, so it could never generalise to
+  the other OCT2/MATE and OAT substrates (metformin, cimetidine, trimethoprim) whose
+  papers report the same quantity. Distinct from `lcl_renal`, which is a *lumped*
+  renal arm opposed to `lcl_nonrenal`; `lcl_tsnet` decomposes *within* the renal arm
+  and is paired with a filtration term, not with a non-renal term. The token is also
+  registered in `R/conventions.R::clComponents` so covariate effects classify as `cov_<cov>_cl_tsnet`.'
+gloss: canonical log-transformed net-tubular-secretion clearance arm
+section: Log-transformed structural PK parameters

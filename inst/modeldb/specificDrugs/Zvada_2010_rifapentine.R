@@ -122,7 +122,7 @@ Zvada_2010_rifapentine <- function() {
     # CL1 and CL2 (Zvada Table 2 reports identical IIV 19.2% and IOV 12.2% for the
     # two rows, consistent with a single shared random effect).
 
-    lcl2   <- log(3.22)
+    lcl_late   <- log(3.22)
     label("Rifapentine apparent oral clearance CL2/F after MTIME (L/h)")
     # Zvada 2010 Table 2 'CL2/F (liters/h)' = 3.22 (RSE 11.9%). Autoinduced
     # clearance after MTIME; CL2/CL1 ratio = 1.50.
@@ -150,7 +150,7 @@ Zvada_2010_rifapentine <- function() {
     # Zvada 2010 Table 2 'MTT (h)' = 1.45 (RSE 10.8%). Savic transit-absorption
     # chain mean transit time.
 
-    lnn    <- log(10.9)
+    lntr    <- log(10.9)
     label("Rifapentine Savic transit-chain shape parameter NN (unitless)")
     # Zvada 2010 Table 2 'NN' = 10.9 (RSE 9.6%). Non-integer; rxode2's
     # transit(n, mtt, bio) closed form accepts non-integer n via the gamma-density
@@ -169,19 +169,19 @@ Zvada_2010_rifapentine <- function() {
     # is TVF = 1 * (1 + sum of per-meal fractional changes), so the four
     # coefficients below are the per-meal RXF terms.
     # =========================================================================
-    e_meal_a_fdepot <- 0.857
+    cov_meal_a_fdepot <- 0.857
     label("Fractional increase in rifapentine F for meal A vs fasted (unitless)")
     # Zvada 2010 Table 3 'Meal A: +85.7%' (RSE 20.1%). High-fat English breakfast.
 
-    e_meal_b_fdepot <- 0.327
+    cov_meal_b_fdepot <- 0.327
     label("Fractional increase in rifapentine F for meal B vs fasted (unitless)")
     # Zvada 2010 Table 3 'Meal B: +32.7%' (RSE 40.4%). Low-fat bulky maize porridge.
 
-    e_meal_c_fdepot <- 0.457
+    cov_meal_c_fdepot <- 0.457
     label("Fractional increase in rifapentine F for meal C vs fasted (unitless)")
     # Zvada 2010 Table 3 'Meal C: +45.7%' (RSE 29.3%). High-fat bulky maize porridge with lard.
 
-    e_meal_d_fdepot <- 0.489
+    cov_meal_d_fdepot <- 0.489
     label("Fractional increase in rifapentine F for meal D vs fasted (unitless)")
     # Zvada 2010 Table 3 'Meal D: +48.9%' (RSE 30.7%). Low-fat high-fluid chicken noodle soup.
 
@@ -290,12 +290,12 @@ Zvada_2010_rifapentine <- function() {
     #    IIV for the two rows, consistent with one shared eta).
     # -----------------------------------------------------------------------
     cl1 <- exp(lcl1 + etalcl)
-    cl2 <- exp(lcl2 + etalcl)
-    cl  <- cl1 * (tsd < t_switch) + cl2 * (tsd >= t_switch)
+    cl_late <- exp(lcl_late + etalcl)
+    cl  <- cl1 * (tsd < t_switch) + cl_late * (tsd >= t_switch)
     vc  <- exp(lvc)
     ka  <- exp(lka)
     mtt <- exp(lmtt + etalmtt)
-    nn  <- exp(lnn)
+    ntr  <- exp(lntr)
 
     # -----------------------------------------------------------------------
     # 3. Bioavailability with meal-effect covariates. TVF = theta_F * (1 + RXF)
@@ -303,10 +303,10 @@ Zvada_2010_rifapentine <- function() {
     #    at 1 under fasting. The individual fdepot multiplies the typical-F
     #    expression by exp(etalfdepot).
     # -----------------------------------------------------------------------
-    rxf <- e_meal_a_fdepot * MEAL_A +
-           e_meal_b_fdepot * MEAL_B +
-           e_meal_c_fdepot * MEAL_C +
-           e_meal_d_fdepot * MEAL_D
+    rxf <- cov_meal_a_fdepot * MEAL_A +
+           cov_meal_b_fdepot * MEAL_B +
+           cov_meal_c_fdepot * MEAL_C +
+           cov_meal_d_fdepot * MEAL_D
     fdepot <- exp(lfdepot + etalfdepot) * (1 + rxf)
 
     # -----------------------------------------------------------------------
@@ -341,7 +341,7 @@ Zvada_2010_rifapentine <- function() {
     #    input rate from the most recent dose; f(depot) <- 0 disables normal
     #    depot accumulation so transit() is the only depot input.
     # -----------------------------------------------------------------------
-    d/dt(depot)              <- transit(nn, mtt, fdepot) - ka * depot
+    d/dt(depot)              <- transit(ntr, mtt, fdepot) - ka * depot
     d/dt(central)            <-  ka * depot - kel * central
     d/dt(central_desrpt)     <-  kel * central - kelm * central_desrpt -
                                  k_mc_mp * central_desrpt + k_mp_mc * peripheral1_desrpt

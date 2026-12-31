@@ -88,10 +88,10 @@ Gupta_2020_brigatinib_os <- function() {
     # estimate of 0.784 (95% CI, 0.729-0.843) for the effect of log2
     # (AUC/AUCREF) on OS'; Table 2 prints it as 0.78 (0.73-0.84). The
     # coefficient is its natural log.
-    e_auc_haz <- log(0.784); label("Log hazard ratio for death per doubling of the daily AUC (unitless)") # Results, OS paragraph: hazard ratio 0.784 (95% CI 0.729-0.843); Table 2: 0.78
+    cov_auc_haz <- log(0.784); label("Log hazard ratio for death per doubling of the daily AUC (unitless)") # Results, OS paragraph: hazard ratio 0.784 (95% CI 0.729-0.843); Table 2: 0.78
     # Gupta 2020 Results and Table 2: log sum of baseline target lesions,
     # hazard ratio 1.92 (95% CI 1.40-2.63), P < 0.001.
-    e_tumsld_haz <- log(1.92); label("Log hazard ratio for death per unit natural log of the baseline sum of target lesions (unitless)") # Table 2, OS: Log sum baseline target lesions 1.92 (1.40-2.63)
+    cov_tumsld_haz <- log(1.92); label("Log hazard ratio for death per unit natural log of the baseline sum of target lesions (unitless)") # Table 2, OS: Log sum baseline target lesions 1.92 (1.40-2.63)
   })
 
   model({
@@ -100,7 +100,7 @@ Gupta_2020_brigatinib_os <- function() {
     # baseline hazard.
     aucref <- 16.877562
 
-    lhr <- e_auc_haz * log(AUC_BRIG_DAY / aucref) / log(2) + e_tumsld_haz * (log(TUM_SLD) - 3.69)
+    lhr <- cov_auc_haz * log(AUC_BRIG_DAY / aucref) / log(2) + cov_tumsld_haz * (log(TUM_SLD) - 3.69)
 
     hr <- exp(lhr)
   })

@@ -1,0 +1,32 @@
+names:
+- lq_lung
+type: log-transformed-pk
+role: 'Inter-compartmental clearance between `central` and a classical (non-PBPK)
+  `lung` distribution compartment (volume / time), applied symmetrically: `q_lung
+  / vc` out of central and `q_lung / v_lung` back. A member of the `lq_<destination>`
+  family (`lq_milk`, `lq_elf`, `lq_kidney`), taken under the standing authorisation
+  in the `lq_kidney` entry that perfused organs take the same `lq_<organ>` shape.
+  The bare form `q_lung` is used inside `model()`. Pairs with `lv_lung`.'
+source_aliases:
+- alias: Q2
+  note: '`Q2` -- Dias 2022 Table 1 and Equations 1 and 3 ("intercompartmental clearance
+    between the central and the lung compartment").'
+  from: header
+- alias: CLLP
+  note: '`CLLP` -- Sou 2019 Table 5 and Equations 1-2 ("clearance from lung to plasma";
+    despite the name, the same clearance returns drug from plasma to the lung, `CLLP
+    / VC * AC`).'
+  from: bullet
+example_models:
+- Dias_2022_tobramycin_rat.R
+- Sou_2019_SEN001_rat.R
+- Sou_2019_SEN019_rat.R
+- Sou_2019_SEN032_rat.R
+notes: Registered 2026-10-02 with the Dias 2022 tobramycin extraction (PMC9228144).
+  The same bare token `q_lung` appears in the whole-body PBPK models (`Fu_2019_paclitaxel_human_pbpk.R`
+  and others) as the physiological lung blood flow; the two readings are the same
+  quantity -- flow between the systemic circulation and the lung -- and differ only
+  in whether it is fitted or fixed to physiology. Distinct from `lq_elf_lung`, which
+  exchanges the ELF and a deeper lung compartment and does not touch `central`.
+gloss: canonical log-transformed central-to-lung inter-compartmental clearance
+section: Paper-named mechanistic parameters

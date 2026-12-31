@@ -1,0 +1,17 @@
+names:
+- AUC_IXAZ_INF
+type: continuous
+scope: specific
+units: ng*h/mL
+description: Per-subject ixazomib AUC from time zero to infinity derived from the
+  individual CL/F of the Gupta 2017 (Clin Pharmacokinet) population PK model (Gupta
+  2017 Target Oncol Figure 6, "AUCinf"). The source does not state the dose behind
+  it; its values match the 4 mg dose divided by the individual CL/F, which under linear
+  PK also equals the steady-state AUC over one weekly dosing interval.
+example_models: Gupta_2017b_ixazomib_lenalidomide_rdi60.R
+notes: 'Reference: enters LINEARLY and uncentred on the logit. Gupta 2017 Target Oncol
+  Figure 6 quartile bounds about 360, 872, 1198, 1573 and 2993 ng*h/mL. Member of
+  the `AUC_<DRUG>` family. A per-dose AUC, not a per-day average: distinct from `AUC_IXAZ_EVT`
+  by a factor of the dosing interval and by its fixed (not endpoint-specific) definition.'
+gloss: canonical for ixazomib AUC from time zero to infinity
+section: Drug exposure metrics

@@ -76,10 +76,10 @@ Toukam_2025_biib107 <- function() {
     # Allometric exponents on body weight (reference 70 kg). Toukam 2025
     # Table 3: exponent on CL was estimated at 1.07 (RSE 39.7%); exponents
     # on V2, V3, and Q were fixed at 1, 1, and 0.75 respectively.
-    e_wt_cl <- 1.07;          label("Allometric exponent on CL (unitless)")  # Toukam 2025 Table 3 (Exponent on CL 1.07 estimated)
-    e_wt_vc <- fixed(1);      label("Allometric exponent on V2 (unitless)")      # Toukam 2025 Table 3 (Exponent on V2 1 FIXED)
-    e_wt_vp <- fixed(1);      label("Allometric exponent on V3 (unitless)")      # Toukam 2025 Table 3 (Exponent on V3 1 FIXED)
-    e_wt_q  <- fixed(0.75);   label("Allometric exponent on Q (unitless)")       # Toukam 2025 Table 3 (Exponent on Q 0.75 FIXED)
+    cov_wt_cl <- 1.07;          label("Allometric exponent on CL (unitless)")  # Toukam 2025 Table 3 (Exponent on CL 1.07 estimated)
+    cov_wt_vc <- fixed(1);      label("Allometric exponent on V2 (unitless)")      # Toukam 2025 Table 3 (Exponent on V2 1 FIXED)
+    cov_wt_vp <- fixed(1);      label("Allometric exponent on V3 (unitless)")      # Toukam 2025 Table 3 (Exponent on V3 1 FIXED)
+    cov_wt_q  <- fixed(0.75);   label("Allometric exponent on Q (unitless)")       # Toukam 2025 Table 3 (Exponent on Q 0.75 FIXED)
 
     # Inter-individual variability on log-transformed parameters. Paper
     # reports CV%; converted via omega^2 = log(CV^2 + 1). IIV was retained
@@ -105,15 +105,15 @@ Toukam_2025_biib107 <- function() {
     #   E = E0 + Emax * Cc^gamma / (EC50^gamma + Cc^gamma)
     # with Cc = predicted central serum concentration in ug/mL).
     # ------------------------------------------------------------------
-    a4satE0     <- 17.7;          label("Baseline alpha-4 integrin saturation (%)")             # Toukam 2025 Table 4 (E0 17.7%)
-    a4satEmax   <- 77.5;          label("Maximum drug-induced alpha-4 integrin saturation; above E0 (%)")  # Toukam 2025 Table 4 (Emax 77.5%)
-    la4satEC50  <- log(0.376);    label("BIIB107 concentration producing 50% of Emax (ug/mL)")            # Toukam 2025 Table 4 (EC50 0.376 ug/mL)
-    a4satGamma  <- fixed(1);      label("Hill coefficient for alpha-4 integrin saturation, gamma (unitless)")     # Toukam 2025 PK-PD equation (gamma fixed at 1)
+    a4sat_e0     <- 17.7;          label("Baseline alpha-4 integrin saturation (%)")             # Toukam 2025 Table 4 (E0 17.7%)
+    a4sat_emax   <- 77.5;          label("Maximum drug-induced alpha-4 integrin saturation; above E0 (%)")  # Toukam 2025 Table 4 (Emax 77.5%)
+    la4sat_ec50  <- log(0.376);    label("BIIB107 concentration producing 50% of Emax (ug/mL)")            # Toukam 2025 Table 4 (EC50 0.376 ug/mL)
+    a4sat_gamma  <- fixed(1);      label("Hill coefficient for alpha-4 integrin saturation, gamma (unitless)")     # Toukam 2025 PK-PD equation (gamma fixed at 1)
 
     # IIV on EC50 (only PD parameter with IIV). Paper reports 10 (with
     # high shrinkage 62%); interpreted as 10% CV consistent with the
     # other reported IIVs in Tables 3-4 (% CV).
-    etala4satEC50 ~ 0.00995  # Toukam 2025 Table 4 (IIV on EC50 10% CV; omega^2 = log(1 + 0.10^2) = 0.00995)
+    etala4sat_ec50 ~ 0.00995  # Toukam 2025 Table 4 (IIV on EC50 10% CV; omega^2 = log(1 + 0.10^2) = 0.00995)
 
     # PD residual error. Toukam 2025 Table 4 reports separate additive
     # error terms for SC (15.8%) and IV (7.93%) administration. The SC
@@ -129,10 +129,10 @@ Toukam_2025_biib107 <- function() {
     # and Q only).
     # ------------------------------------------------------------------
     ka   <- exp(lka + etalka)
-    cl   <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc   <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    vp   <- exp(lvp)          * (WT / 70)^e_wt_vp
-    q    <- exp(lq)           * (WT / 70)^e_wt_q
+    cl   <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc   <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    vp   <- exp(lvp)          * (WT / 70)^cov_wt_vp
+    q    <- exp(lq)           * (WT / 70)^cov_wt_q
     vmax <- exp(lvmax)
     km   <- exp(lkm)
 
@@ -163,8 +163,8 @@ Toukam_2025_biib107 <- function() {
     # the source data; no hysteresis), so the saturation depends only
     # on the concurrent central concentration.
     # ------------------------------------------------------------------
-    a4satEC50_i <- exp(la4satEC50 + etala4satEC50)
-    a4sat <- a4satE0 + a4satEmax * Cc^a4satGamma / (a4satEC50_i^a4satGamma + Cc^a4satGamma)
+    a4satEC50_i <- exp(la4sat_ec50 + etala4sat_ec50)
+    a4sat <- a4sat_e0 + a4sat_emax * Cc^a4sat_gamma / (a4satEC50_i^a4sat_gamma + Cc^a4sat_gamma)
 
     # ------------------------------------------------------------------
     # Observation and residual-error models.

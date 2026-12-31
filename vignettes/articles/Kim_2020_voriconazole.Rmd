@@ -36,7 +36,7 @@ first-order absorption. Oral doses pass through a gut depot with bioavailability
 compartment: its concentration is the plasma concentration multiplied by an
 estimated scale factor, which fit better (dOFV -102.7) than a separate saliva
 compartment. The packaged model therefore has two ODE states (`depot`,
-`central`) and two observations, `Cc` (plasma) and `Csaliva = fsaliva * Cc`.
+`central`) and two observations, `Cc` (plasma) and `Csaliva = kp_saliva * Cc`.
 
 # Population
 
@@ -62,14 +62,14 @@ The same information is available programmatically via
 | `lvc` (theta_2) | 60.7 L | Table 4 (RSE 12%; bootstrap 57.9 [41.4-72.3]) |
 | `lka` (theta_3) | 0.858 1/h, fixed | Table 4 "fixed to model estimate"; Results (RSE 129% when estimated) |
 | `lfdepot` (theta_4) | 0.849 | Table 4 (RSE 14%; bootstrap 0.819 [0.577-0.983]) |
-| `lfsaliva` (theta_5) | 0.501 | Table 4 (RSE 4%; bootstrap 0.499 [0.458-0.541]) |
+| `lkp_saliva` (theta_5) | 0.501 | Table 4 (RSE 4%; bootstrap 0.499 [0.458-0.541]) |
 | `etalcl` | 0.136 | Table 4 omega^2 on CL (36.9% CV) |
 | `propSd` | sqrt(0.057) = 0.239 | Table 4 sigma^2 proportional, plasma = 0.057 |
 | `propSd_Csaliva` | sqrt(0.078) = 0.279 | Table 4 sigma^2 proportional, saliva = 0.078 |
 | `d/dt(depot) = -ka * depot`; `f(depot) = F` | n/a | Figure 2 (oral dose -> F -> gut -> ka -> plasma) |
 | `d/dt(central) = ka * depot - CL/V * central` | n/a | Figure 2; Results (one-compartment, first-order absorption and elimination; ADVAN13) |
 | IV dose into `central` | n/a | Figure 2 (IV dose -> plasma) |
-| `Csaliva = fsaliva * Cc` | n/a | Figure 2 (scale factor from plasma to saliva); Results |
+| `Csaliva = kp_saliva * Cc` | n/a | Figure 2 (scale factor from plasma to saliva); Results |
 | Proportional error on each matrix | n/a | Results, "Salivary Pharmacokinetics of Voriconazole" |
 
 Table 4 reports variances (omega^2, sigma^2). The CL IIV is encoded directly as
@@ -227,7 +227,7 @@ sim |>
 ## Figure 2: the saliva/plasma ratio is the scale factor at every time
 
 Because saliva is the plasma compartment rescaled, the individual-prediction
-S/P ratio equals `fsaliva` = 0.501 at every time for every subject -- the
+S/P ratio equals `kp_saliva` = 0.501 at every time for every subject -- the
 "identical kinetics, lower extent" finding stated in the Discussion.
 
 ```{r figure-2-identity}
@@ -436,6 +436,6 @@ stopifnot(abs(median(sp_auc$sp) - 0.501) < 0.02)
   is packaged.
 * **Supplement / errata.** The article has no supplementary material, and no
   erratum was found (Europe PMC search, 2026-09-26).
-* **Naming.** The saliva scale factor is `lfsaliva` / `fsaliva` and the saliva
+* **Naming.** The saliva scale factor is `lkp_saliva` / `kp_saliva` and the saliva
   observation `Csaliva`, matching the identical plasma-scale-factor structure in
   `Xu_2023_busulfan`.

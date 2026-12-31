@@ -1,0 +1,20 @@
+names:
+- TUMTP_SCCHN
+type: binary
+scope: general
+units: (binary)
+description: 1 = squamous cell carcinoma of the head and neck (SCCHN, also written
+  HNSCC), 0 = other tumor types.
+reference_category: 0 = all other tumor types (per source paper).
+source_aliases:
+- alias: SCCHN
+  note: '`SCCHN` / `HNSCC` level of a tumor-type factor -- decompose into `TUMTP_SCCHN
+    = as.integer(TUMTYPE == "SCCHN")`.'
+  from: bullet
+example_models: Wilkins_2019_avelumab.R
+notes: Follows the `TUMTP_<GROUP>` decomposition pattern. Distinct from `TUMTP_CSCC`
+  (cutaneous squamous cell carcinoma), `TUMTP_NPC` (nasopharyngeal carcinoma, which
+  some analyses pool with head and neck cancers -- record the pooling per model) and
+  `TUMTP_ESCC` (oesophageal squamous cell carcinoma).
+gloss: canonical for squamous cell carcinoma of the head and neck tumor-type indicator
+section: Oncology

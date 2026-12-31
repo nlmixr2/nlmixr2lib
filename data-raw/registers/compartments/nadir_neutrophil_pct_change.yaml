@@ -1,0 +1,41 @@
+names:
+- nadir_neutrophil_pct_change
+- nadir_platelet_pct_change
+- nadir_lymphocyte_pct_change
+- nadir_hb_pct_change
+- nadir_sld_pct_change
+role: 'Per-subject scalar endpoint: the nadir value of a blood count expressed as
+  a signed percent change from the subject''s own baseline, `100 * (nadir - baseline)
+  / baseline`, negative for a fall. One value per subject, no ODE state. Normalising
+  by the individual baseline removes between-subject (and between-population, e.g.
+  Duffy-null) differences in the steady-state count, which is why Watson 2019 used
+  only these relative models when predicting toxicity in a second population. The
+  family is not limited to blood counts: `nadir_sld_pct_change` is the same per-subject
+  nadir summary for the RECIST sum of target lesion diameters (the "best tumour size
+  response" or "best percent change from baseline in tumour size" of oncology exposure-response
+  analyses), where the nadir is the best response because shrinkage is the desired
+  direction.'
+source_aliases:
+- alias: BTSR
+  note: '`100*delta_nt/baseline_neut`, `100*delta_pl/baseline_plat`, `100*delta_ly/baseline_lypm`,
+    `100*delta_hb/baseline_hb` (Watson 2019 supplement Stan code); "maximum observed
+    relative percent decrease" (Watson 2019 Figure 7); `BTSR`, "best tumor size response",
+    "best tumor size reduction (% change from baseline)" (Chen 2025 Eq. D and Supplemental
+    Tables 1-3; signed, so the source''s "reduction" is still negative for shrinkage).'
+  from: header
+example_models:
+- Watson_2019_fexinidazole.R
+- Chen_2025_tarlatamab_btsr_cavg.R
+- Chen_2025_tarlatamab_btsr_ctrough.R
+- Chen_2025_tarlatamab_btsr_cmax.R
+notes: 'The sign convention is load-bearing: these are signed changes (`-40` = a 40%
+  fall), not positive "percent reductions", even where a source labels its axis "relative
+  reduction". Record in the model how the baseline was defined. The cell-type token
+  follows the absolute siblings (`nadir_neutrophil_count`, `nadir_platelet_count`,
+  `nadir_lymphocyte_count`, `nadir_hb`); the tumour token `sld` follows the registered
+  sum-of-longest-diameters state `sld`. `nadir_sld_pct_change` is a per-subject nadir
+  summary and is distinct from a longitudinal tumour-size trajectory (`sld`, or a
+  `<state>cfb` change-from-baseline time course): it has no time dimension.'
+gloss: canonical nadir percent change from baseline of a blood count or of tumour
+  size
+section: Standard clinical PD-output biomarkers

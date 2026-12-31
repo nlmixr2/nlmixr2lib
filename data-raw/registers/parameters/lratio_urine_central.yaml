@@ -1,0 +1,24 @@
+names:
+- lratio_urine_central
+type: log-transformed-pk
+role: Log of the unitless ratio of the drug concentration in urine to the concentration
+  in the central (plasma) compartment, used to derive a urine-concentration observable
+  algebraically (`Curine <- ratio_urine_central * Cc`) when urine is treated as a
+  matrix in pseudo-equilibrium with plasma rather than as an excretion state. May
+  carry IIV (`etalratio_urine_central`). The bare counterpart inside `model` is `ratio_urine_central`.
+source_aliases:
+- alias: Rss
+  note: '`Rss` -- Toutain 2010 Table 1 and Eq. 5 (''urine to plasma ratio'', mean
+    10).'
+  from: bullet
+example_models:
+- Toutain_2010_iv1cmt_shortdt_horse.R
+- Toutain_2010_iv1cmt_longdt_horse.R
+notes: 'Member of the `lratio_<numerator>_<denominator>` family founded by `lratio_pbmc_central`,
+  with numerator `urine`. Distinct from the `urine` compartment, which is a cumulative
+  excretion amount fed by a renal clearance: a model with that state computes a urine
+  concentration from the collected amount and volume (see `corr_urine_vol`), whereas
+  this ratio maps the plasma concentration straight onto a spot-urine concentration
+  and so carries no renal clearance of its own.'
+gloss: canonical log-transformed urine:central (plasma) concentration ratio
+section: Log-transformed structural PK parameters

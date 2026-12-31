@@ -116,6 +116,8 @@ Chan_2020_fenebrutinib_acr <- function() {
     )
   )
 
+  paper_specific_parameters <- c("logit_bl_acr20")
+
   population <- list(
     species = "human",
     n_subjects = 467L,
@@ -137,7 +139,7 @@ Chan_2020_fenebrutinib_acr <- function() {
     logit_bl_acr50 <- -6.47; label("Baseline logit of ACR50 response (unitless)")  # Table S4, theta2 'ACR50 baseline' = -6.47 (RSE 6.4%)
     logit_bl_acr70 <- -8.3; label("Baseline logit of ACR70 response (unitless)")  # Table S4, theta3 'ACR70 baseline' = -8.3 (RSE 5.7%)
 
-    e_pdv_acr <- 0.934; label("Markov coefficient on the previous response for the same threshold; logit scale (unitless)")  # Table S4, theta4 'Markov component' = 0.934 (RSE 17%)
+    cov_pdv_acr <- 0.934; label("Markov coefficient on the previous response for the same threshold; logit scale (unitless)")  # Table S4, theta4 'Markov component' = 0.934 (RSE 17%)
 
     # Placebo (time) effect, a sigmoidal Emax in study day. THETA(8),
     # THETA(11) and THETA(12) enter Model S2 through EXP(), so Table S4
@@ -153,8 +155,8 @@ Chan_2020_fenebrutinib_acr <- function() {
     # Model S2 comments THETA(13) / THETA(14) as a 'Fraction of EMAX'
     # multiplying THETA(9) (DEFF = THETA(9)*REGCOV*...); Table S4 prints them
     # with an RSE, i.e. untransformed, so they are the multipliers themselves.
-    e_region_usa_emax_acr <- 2.13; label("Multiplier on the drug Emax for US patients; relative to Eastern Europe (unitless)")  # Table S4, theta13 'Max drug effect over time - US' = 2.13 (RSE 39.7%)
-    e_region_latam_emax_acr <- 2.06; label("Multiplier on the drug Emax for Latin American patients; relative to Eastern Europe (unitless)")  # Table S4, theta14 'Max drug effect over time - Latin America' = 2.06 (RSE 25.8%)
+    cov_region_usa_emax_acr <- 2.13; label("Multiplier on the drug Emax for US patients; relative to Eastern Europe (unitless)")  # Table S4, theta13 'Max drug effect over time - US' = 2.13 (RSE 39.7%)
+    cov_region_latam_emax_acr <- 2.06; label("Multiplier on the drug Emax for Latin American patients; relative to Eastern Europe (unitless)")  # Table S4, theta14 'Max drug effect over time - Latin America' = 2.06 (RSE 25.8%)
 
     # Subject-level additive random effect on the logit (Model S2 ETA(1)).
     # Table S4 labels it 'IOV on baseline', but Model S2 has a single
@@ -172,7 +174,7 @@ Chan_2020_fenebrutinib_acr <- function() {
   model({
     # Region multiplier on the drug Emax (Model S2 REGCOV; Eastern Europe = 1).
     region_latam <- 1 - REGION_USA - REGION_EASTEUROPE
-    regcov <- e_region_usa_emax_acr^REGION_USA * e_region_latam_emax_acr^region_latam
+    regcov <- cov_region_usa_emax_acr^REGION_USA * cov_region_latam_emax_acr^region_latam
 
     # Placebo time course (Model S2 TMAX), with `time` = study day.
     hill <- exp(lhill_pbo_acr)
@@ -187,7 +189,7 @@ Chan_2020_fenebrutinib_acr <- function() {
     # Logit per threshold. PDV is the previous response for the threshold of
     # the current record, so on a data row only the output matching that
     # row's endpoint uses the right PDV.
-    common <- deff + e_pdv_acr * PDV + etalogit_bl_acr
+    common <- deff + cov_pdv_acr * PDV + etalogit_bl_acr
     logit_acr20 <- logit_bl_acr20 + pbo20 + common
     logit_acr50 <- logit_bl_acr50 + pbo5070 + common
     logit_acr70 <- logit_bl_acr70 + pbo5070 + common

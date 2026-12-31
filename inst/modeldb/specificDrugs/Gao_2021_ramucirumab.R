@@ -63,8 +63,8 @@ Gao_2021_ramucirumab <- function() {
     lvp <- log(1.23); label("Peripheral volume of distribution (L)") # Table S1, row 'Peripheral volume of distribution; V2 (L)' = 1.23 (8.70% SEE)
 
     # Body-weight power exponents, estimated (not fixed).
-    e_wt_cl <- 0.487; label("Power exponent on (WT/68) for CL (unitless)") # Table S1, row 'Effect of body weight on CL' = 0.487 (6.49% SEE); footnote a: CL = 0.0205 * (body weight/68)^0.487
-    e_wt_vc <- 0.572; label("Power exponent on (WT/68) for Vc (unitless)") # Table S1, row 'Effect of body weight on V1' = 0.572 (4.93% SEE); footnote b: V1 = 3.31 * (body weight/68)^0.572
+    cov_wt_cl <- 0.487; label("Power exponent on (WT/68) for CL (unitless)") # Table S1, row 'Effect of body weight on CL' = 0.487 (6.49% SEE); footnote a: CL = 0.0205 * (body weight/68)^0.487
+    cov_wt_vc <- 0.572; label("Power exponent on (WT/68) for Vc (unitless)") # Table S1, row 'Effect of body weight on V1' = 0.572 (4.93% SEE); footnote b: V1 = 3.31 * (body weight/68)^0.572
 
     # Sigmoid time-varying clearance, Methods equation:
     # CL = CL0 * exp(Emax * Time^gamma / (T50^gamma + Time^gamma)), Time since the first dose.
@@ -102,8 +102,8 @@ Gao_2021_ramucirumab <- function() {
   model({
     # Clearance at the first dose and V1 scale with baseline body weight
     # (68 kg reference); Q and V2 carry no covariate.
-    cl_base <- exp(lcl + etalcl) * (WT / 68)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 68)^e_wt_vc
+    cl_base <- exp(lcl + etalcl) * (WT / 68)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 68)^cov_wt_vc
     q <- exp(lq)
     vp <- exp(lvp + etalvp)
 

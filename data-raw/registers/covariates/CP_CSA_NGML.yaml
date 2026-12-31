@@ -1,0 +1,21 @@
+names:
+- CP_CSA_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Whole-blood ciclosporin (CsA) trough concentration (predose, end of dosing
+  interval).
+source_aliases:
+- alias: C0
+  note: '`C0` -- source spelling in `Jiao_2009_sirolimus.R`; no value transformation.'
+  from: bullet
+example_models: Jiao_2009_sirolimus.R
+notes: 'Reference: continuous; the reference is read from the model equations Per-record
+  whole-blood CsA C0 supplied as a time-varying perpetrator-drug covariate. Linear-deviation
+  effects on both CL/F (slope -0.00417 L/h per ng/mL) and V/F (slope -7.27 L per ng/mL)
+  centred at the cohort median 104 ng/mL. Cohort range 0-508 ng/mL per Jiao 2009 Table
+  1; reflects therapeutic drug monitoring of CsA across the CsA-dose-reduction (Phase
+  I) and CsA-discontinuation (Phase II) arms. Captures the well-documented in-vivo
+  CYP3A4 / P-gp inhibition of sirolimus by ciclosporin.'
+gloss: canonical for whole-blood ciclosporin trough concentration
+section: Drug exposure metrics

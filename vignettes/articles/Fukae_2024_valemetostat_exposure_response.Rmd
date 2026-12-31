@@ -682,10 +682,10 @@ tibble::tibble(
 * **Three new canonical covariate columns.** `PLT` (platelet count, general
   scope), `AUCU_VALE` (unbound valemetostat steady-state AUC) and `REGION_USA`
   (United States enrollment indicator) were registered in
-  `inst/references/covariate-columns.md` alongside this extraction. `REGION_USA`
+  `data-raw/registers/covariates/` alongside this extraction. `REGION_USA`
   was registered rather than reusing `REGION_JAPAN` with inverted coefficients
   because Fukae 2024's reference category *is* Japan, so every `ini()` value
   reads straight off the published table without sign inversion. Eight
   `prob_<endpoint>` PD-output names were registered in
-  `inst/references/compartment-names.md`, following the family shape founded by
+  `data-raw/registers/compartments/`, following the family shape founded by
   `prob_roc` and extended by `prob_scc`.

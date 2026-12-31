@@ -1,0 +1,21 @@
+names:
+- AUCMBIC_CEFQ
+type: continuous
+scope: specific
+units: h
+description: 'Cefquinome PK/PD index formed as the area under the plasma concentration-time
+  curve over a 24 h treatment period divided by the MINIMAL BIOFILM INHIBITORY CONCENTRATION
+  (MBIC) of the challenge isolate, supplied to an anti-biofilm inhibitory sigmoid
+  Emax PK/PD-index model as an ALREADY-FORMED RATIO. The MBIC-threshold counterpart
+  of `AUCMIC_CEFQ` (see the `AUCMIC_TYLO` entry for the family''s ratio-versus-split
+  rule); distinct from `AUC_CEFQ`, which carries an absolute exposure. Carried as
+  a ratio because the source tabulates and plots the ratio, not the 24 h AUC of each
+  PD regimen. Units: equivalently `h*ug/mL` divided by `ug/mL`, i.e. h.'
+example_models: Zhou_2015_cefquinome_biofilm_aucmbic.R
+notes: 'Reference: set to 0 for untreated controls so the sigmoid term vanishes and
+  the predicted change reduces to the zero-exposure value `e0`. Specific scope --
+  cefquinome-specific, tied to a 24 h treatment-period AUC. Zhou 2015 recommends this
+  index for computing anti-biofilm dosing regimens (stasis at 22.8 h and a 1-log10
+  kill at 35.6 h, Table 6).'
+gloss: canonical for the cefquinome AUC/MBIC PK/PD index, carried as a ratio
+section: Drug exposure metrics

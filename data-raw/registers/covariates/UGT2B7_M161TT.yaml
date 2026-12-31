@@ -1,0 +1,19 @@
+names:
+- UGT2B7_M161TT
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is homozygous for the variant thymine at nucleotide -161
+  of the UGT2B7 gene promoter; 0 = otherwise (M161CC homozygote or M161CT heterozygote).
+  Encoded by the UGT2B7 -161C>T single-nucleotide polymorphism (rs7668258). Time-fixed
+  per subject (germline genotype).
+reference_category: '0 (any non-T/T genotype: M161CC or M161CT). The reference used
+  in effect estimation is the M161CC homozygous wild-type stratum, encoded when all
+  three UGT2B7_M161* indicators equal 0.'
+example_models: Milosheska_2016_lamotrigine.R
+notes: Companion canonical to `UGT2B7_M161CC` and `UGT2B7_M161CT`. Reduced UGT2B7
+  transcriptional activity attributable to the -161 T allele is one of the biological
+  interpretations offered by Milosheska 2016 Discussion paragraph 5 for the lower
+  lamotrigine glucuronidation observed in TT carriers.
+gloss: canonical for UGT2B7 -161C>T (rs7668258) homozygous T/T genotype indicator
+section: Concomitant / prior medication

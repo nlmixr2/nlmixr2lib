@@ -1,0 +1,19 @@
+names:
+- STUDY_NCT03493269
+type: binary
+scope: specific
+units: (binary)
+description: 1 = healthy volunteer from the zabedosertib multiple-ascending-dose study
+  (ClinicalTrials.gov NCT03493269; 45 or 120 mg QD and 60, 120 or 200 mg BID for 10
+  days plus a single-dose period); 0 = participant from the single-ascending-dose
+  study NCT03054402. Subject-level (time-fixed).
+reference_category: 0 (SAD study NCT03054402).
+example_models: Feldmuller_2025_zabedosertib.R
+notes: Member of the `STUDY_<id>` auto-approve family, named by the ClinicalTrials.gov
+  identifier because the paper gives the studies no protocol code (cf. `STUDY_NCT00936403`).
+  The two studies used bioanalytical methods with different lower limits of quantitation
+  (1.0 and 10.0 ug/L, Feldmuller 2025 Supplementary Table S2), which is the likely
+  reason for the study-specific additive error.
+gloss: canonical for the zabedosertib multiple-ascending-dose phase 1 study (NCT03493269)
+  indicator
+section: Formulation / assay / study

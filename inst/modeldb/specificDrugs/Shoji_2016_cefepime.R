@@ -137,8 +137,8 @@ Shoji_2016_cefepime <- function() {
     mat_rate      <- 0.00958;      label("Maturation rate constant on PMA (1/week)")        # Shoji 2016 Table 3 expression (Table 5 theta_7 reports 0.010 +/- 0.003; Table 3 uses the more precise 0.00958)
 
     # Covariate exponents (Shoji 2016 Table 5).
-    e_creat_cl  <- -0.392; label("Power exponent on (CREAT / 0.6) for CL (unitless)")               # Shoji 2016 Table 5: theta_8 = -0.392 +/- 0.101 (bootstrap -0.396 [-0.620 to -0.191])
-    e_ga_vc_vp  <- -0.548; label("Shared power exponent on (GA / 30) for Vc and Vp (unitless)")     # Shoji 2016 Table 5: theta_9 = -0.548 +/- 0.221 (bootstrap -0.555 [-1.01 to -0.106]); source paper applies the exponent to Vss, which decomposes here into vc = ratio * Vss and vp = (1 - ratio) * Vss so the same exponent operates on both compartments
+    cov_creat_cl  <- -0.392; label("Power exponent on (CREAT / 0.6) for CL (unitless)")               # Shoji 2016 Table 5: theta_8 = -0.392 +/- 0.101 (bootstrap -0.396 [-0.620 to -0.191])
+    cov_ga_vc_vp  <- -0.548; label("Shared power exponent on (GA / 30) for Vc and Vp (unitless)")     # Shoji 2016 Table 5: theta_9 = -0.548 +/- 0.221 (bootstrap -0.555 [-1.01 to -0.106]); source paper applies the exponent to Vss, which decomposes here into vc = ratio * Vss and vp = (1 - ratio) * Vss so the same exponent operates on both compartments
 
     # Allometric exponents (Shoji 2016 Methods: "TVCL was scaled allometrically
     # by the subject weight (weight^0.75), and TVVss was also scaled by subject
@@ -146,8 +146,8 @@ Shoji_2016_cefepime <- function() {
     # (typical Q) is reported in Table 5 as L/h per kg^0.75, so Q also carries
     # the 0.75 allometric exponent. The Vss WT exponent applies equally to Vc
     # and Vp because both are linear shares of Vss.
-    e_wt_cl_q  <- fixed(0.75); label("Shared allometric exponent on CL and Q (unitless)") # Shoji 2016 Methods (allometric scaling paragraph)
-    e_wt_vc_vp <- fixed(1.00); label("Shared allometric exponent on Vc and Vp (unitless)") # Shoji 2016 Methods (allometric scaling paragraph)
+    cov_wt_cl_q  <- fixed(0.75); label("Shared allometric exponent on CL and Q (unitless)") # Shoji 2016 Methods (allometric scaling paragraph)
+    cov_wt_vc_vp <- fixed(1.00); label("Shared allometric exponent on Vc and Vp (unitless)") # Shoji 2016 Methods (allometric scaling paragraph)
 
     # Reference covariate values for the centred power terms (Shoji 2016
     # Table 1 cohort medians and Table 3 reference values).
@@ -188,16 +188,16 @@ Shoji_2016_cefepime <- function() {
 
     # Power effect of serum creatinine on CL (Shoji 2016 Table 3):
     #   F_CREAT = (CREAT / 0.6)^theta_8
-    creat_factor <- (CREAT / creat_ref)^e_creat_cl
+    creat_factor <- (CREAT / creat_ref)^cov_creat_cl
 
     # Power effect of gestational age on Vss (Shoji 2016 Table 3):
     #   F_GA = (GA / 30)^theta_9
-    ga_factor <- (GA / ga_ref)^e_ga_vc_vp
+    ga_factor <- (GA / ga_ref)^cov_ga_vc_vp
 
     # ----- Individual PK parameters -----
-    cl  <- exp(lcl + etalcl) * fpma * WT^e_wt_cl_q * creat_factor
-    vss <- exp(lvss + etalvss) * WT^e_wt_vc_vp * ga_factor
-    q   <- exp(lq) * WT^e_wt_cl_q
+    cl  <- exp(lcl + etalcl) * fpma * WT^cov_wt_cl_q * creat_factor
+    vss <- exp(lvss + etalvss) * WT^cov_wt_vc_vp * ga_factor
+    q   <- exp(lq) * WT^cov_wt_cl_q
 
     # Split Vss into central and peripheral volumes via the estimated ratio.
     vc <- vc_vss_ratio * vss

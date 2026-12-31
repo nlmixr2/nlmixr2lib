@@ -1,0 +1,22 @@
+names:
+- infusion_container
+role: ODE state holding the intact drug amount remaining in the prepared infusion
+  container (bottle, bag or syringe-driver reservoir) during an infusion. It is dosed
+  as a bolus when the container is hung and is depleted both by chemical degradation
+  (`-kdeg * infusion_container`) and by delivery to `central` at the constant volume
+  rate of the pump, so the delivery rate is `podo(infusion_container) * exp(-kdeg
+  * tad(infusion_container)) / TINF` while `tad(infusion_container) < TINF`, and the
+  container empties exactly at `TINF`.
+source_aliases:
+- alias: Depot
+  note: '`Depot` -- used in the Tien 2024 S4 File RxODE code (`d/dt(Depot) = -k *
+    Depot`, delivered at `Depot / duration` and re-initialised for each bottle); `Tien_2024_meropenem.R`.'
+  from: bullet
+example_models: Tien_2024_meropenem.R
+notes: Spelled generically so one name covers bottles, bags and syringes. Distinct
+  from `depot` (an extravascular absorption site inside the body) and from the extracorporeal
+  `circuit_*` / `reservoir_*` namespace (blood circulating outside the body). Because
+  the delivery rate is computed from the most recent dose into the container, the
+  infusion length `TINF` must not exceed the container-renewal interval.
+gloss: canonical prepared-infusion container drug-amount state
+section: Infusion-solution (in-container) states

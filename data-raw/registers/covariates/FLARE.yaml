@@ -1,0 +1,35 @@
+names:
+- FLARE
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary study-arm indicator: 1 = the trial used a flare design (subjects
+  washed out of pain medication and required a predefined pain flare-up before randomisation),
+  0 = non-flare design. A property of the trial design in a model-based meta-analysis
+  (MBMA), not of an individual patient.'
+reference_category: 0 (non-flare design).
+source_aliases:
+- alias: If
+  note: '`If` -- used in `Boucher_2018_naproxen_mbma.R` (Boucher 2018 Eqs 2-3).'
+  from: bullet
+- alias: Flare
+  note: '`Flare` / `Fi` -- used in `Boucher_2016_naproxen_mbma.R` (Boucher 2016 Supplementary
+    Materials Table 1 column header, and `Fi` in the "Meta-regression model" equation).'
+  from: bullet
+example_models:
+- Boucher_2018_naproxen_mbma.R
+- Boucher_2016_naproxen_mbma.R
+notes: MBMA study-arm-level covariate (a property of the trial design). Specific scope
+  because "flare design" is defined per the osteoarthritis-pain trial-design literature.
+  **The effect target depends on what the meta-analysis pools.** When the modelled
+  data point is a study-ARM mean (`Boucher_2018_naproxen_mbma.R`), flare shifts the
+  arm's baseline and maximal effect, because a flare design raises the pain level
+  at randomisation in the placebo and active arms alike. When the modelled data point
+  is an already-differenced within-trial CONTRAST (`Boucher_2016_naproxen_mbma.R`),
+  the trial main effect has been eliminated, so the single flare coefficient is a
+  treatment-by-design interaction -- whether the drug-placebo separation itself is
+  larger in flare trials -- and is a much smaller quantity. Do not carry a flare coefficient
+  across the two framings. In the founding landmark analysis that interaction was
+  NOT significant (-0.14, 95% CI -0.47 to 0.18).
+gloss: canonical for flare-design study-arm indicator
+section: Formulation / assay / study

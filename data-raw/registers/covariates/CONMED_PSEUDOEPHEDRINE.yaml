@@ -1,0 +1,31 @@
+names:
+- CONMED_PSEUDOEPHEDRINE
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is taking concomitant pseudoephedrine at the observation,
+  0 = not. Pseudoephedrine is a sympathomimetic decongestant that is renally excreted
+  via active tubular secretion in addition to glomerular filtration, and competes
+  with other tubularly-secreted drugs for proximal-tubule transporters. Time-varying
+  when pseudoephedrine starts / stops within the observation window; in Van Wart 2004
+  the indicator is set per PK sample (`PSEU_jk`, sample-level).
+reference_category: 0 (no concomitant pseudoephedrine).
+source_aliases:
+- alias: PSEU
+  note: '`PSEU` -- used in `VanWart_2004_garenoxacin.R` (paper covariate `PSEU_jk`,
+    sample-level indicator that the kth PK sample from the jth patient was collected
+    during concomitant pseudoephedrine administration).'
+  from: bullet
+example_models: VanWart_2004_garenoxacin.R
+notes: Drug-specific CONMED_* indicator capturing competition for proximal-tubule
+  active secretion; distinct from CYP-based and UGT-based induction or inhibition
+  mechanisms encoded elsewhere. Renal clearance of pseudoephedrine itself is approximately
+  511-532 mL/min in a 70 kg adult (Van Wart 2004 Discussion), well above the glomerular
+  filtration estimate (~120 mL/min), confirming active tubular secretion as the dominant
+  elimination route. Other drugs that share this active-tubular-secretion route (levofloxacin,
+  ciprofloxacin, gatifloxacin, gemifloxacin, garenoxacin) are candidates for the same
+  indicator in future models. Distinct from `CONMED_PROBENECID` (anionic OAT inhibitor,
+  mechanistically a perpetrator on anion-secreted substrates) -- pseudoephedrine is
+  the cationic / mixed-substrate competitor rather than a transporter inhibitor.
+gloss: canonical for concomitant pseudoephedrine coadministration indicator
+section: Concomitant / prior medication

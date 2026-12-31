@@ -220,7 +220,7 @@ Gafar_2026_rifampicin <- function() {
     lvc        <- log(22.8)   ; label("Central volume of distribution V at the median fat-free mass of 41 kg (L)")                    # Table 2 V = 22.8 L (RSE 2.6%, 90% CI 21.4-23.4); control stream $THETA (0, 22.8) ;[V]
     lka        <- log(4.38)   ; label("First-order absorption rate constant Ka out of the absorption compartment (1/h)")              # Table 2 Ka = 4.4 /h (RSE 19.8%, 90% CI 3.7-5.3); control stream $THETA (0, 4.38) ;[KA] carries the extra digit
     lmtt       <- log(0.768)  ; label("Mean transit time MTT of the absorption transit chain (h)")                                    # Table 2 MTT = 0.8 h (RSE 9.7%, 90% CI 0.7-0.9); control stream $THETA (0, 0.768) ;[MTT] carries the extra digit
-    lnn        <- log(17.9)   ; label("Number of transit compartments NN; non-integer (unitless)")                                    # Table 2 NN = 17.9 (RSE 28.4%, 90% CI 12.9-23.1); control stream $THETA (0, 17.9) ;[NN]
+    lntr        <- log(17.9)   ; label("Number of transit compartments NN; non-integer (unitless)")                                    # Table 2 NN = 17.9 (RSE 28.4%, 90% CI 12.9-23.1); control stream $THETA (0, 17.9) ;[NN]
     lfdepot    <- fixed(log(1))  ; label("Typical prehepatic bioavailability F in the reference country Indonesia (unitless)")        # Table 2 'Prehepatic bioavailability, F: 1 fixed'; control stream $THETA (1) FIX ;[BIO]
 
     # Km was estimated on the log scale to stabilise the model (Table 2
@@ -229,24 +229,24 @@ Gafar_2026_rifampicin <- function() {
     lkm        <- 4.16        ; label("Michaelis-Menten constant Km (mg/L)")                                        # Table 2 Km = 64.1 mg/L (RSE 15.8%, 90% CI 52.3-98.2); control stream $THETA (0, 4.16) ;[LOGKM], exp(4.16) = 64.07
 
     # ----- Fixed physiological constants (Results 'Parameter Estimates') ---
-    lqh        <- fixed(log(90)) ; label("Hepatic blood flow QH for a 70 kg reference adult of 56 kg fat-free mass (L/h)")            # Table 2 QH = 90 L/h fixed, citing Abdelgawad 2025 and Yang 2007; control stream $THETA (90) FIX ;[QH]
-    lvh        <- fixed(log(1))  ; label("Liver volume VH for a 70 kg reference adult of 56 kg fat-free mass (L)")                    # Table 2 VH = 1 L fixed; control stream $THETA (1) FIX ;[VH]
+    lq_liver        <- fixed(log(90)) ; label("Hepatic blood flow QH for a 70 kg reference adult of 56 kg fat-free mass (L/h)")            # Table 2 QH = 90 L/h fixed, citing Abdelgawad 2025 and Yang 2007; control stream $THETA (90) FIX ;[QH]
+    lv_liver        <- fixed(log(1))  ; label("Liver volume VH for a 70 kg reference adult of 56 kg fat-free mass (L)")                    # Table 2 VH = 1 L fixed; control stream $THETA (1) FIX ;[VH]
     fub        <- fixed(0.2)     ; label("Fraction of rifampicin unbound in blood fu (unitless)")                                     # Table 2 fu = 0.2 fixed, citing Acocella 1978; control stream $THETA (0.2) FIX ;[FU]
 
     # ----- Allometric exponents, fixed a priori ---------------------------
     # Methods 'Covariate Model': "with power exponents fixed at 0.75 for
     # clearance and 1 for volume parameters". Hardcoded in the control
     # stream's $PK block rather than estimated as THETAs.
-    e_ffm_clint_max <- fixed(0.75) ; label("Allometric exponent of fat-free mass on CLint,max (unitless)")                                       # control stream ALLMCL = (FFM/41)**0.75
-    e_ffm_vc        <- fixed(1)    ; label("Allometric exponent of fat-free mass on V (unitless)")                                               # control stream ALLMV  = (FFM/41)**1
-    e_ffm_qh        <- fixed(0.75) ; label("Allometric exponent of fat-free mass on QH (unitless)")                                              # control stream QH = THETA(7)*(FFM/56)**0.75
-    e_ffm_vh        <- fixed(1)    ; label("Allometric exponent of fat-free mass on VH (unitless)")                                              # control stream VH = THETA(9)*(FFM/56)
+    cov_ffm_clint_max <- fixed(0.75) ; label("Allometric exponent of fat-free mass on CLint,max (unitless)")                                       # control stream ALLMCL = (FFM/41)**0.75
+    cov_ffm_vc        <- fixed(1)    ; label("Allometric exponent of fat-free mass on V (unitless)")                                               # control stream ALLMV  = (FFM/41)**1
+    cov_ffm_q_liver        <- fixed(0.75) ; label("Allometric exponent of fat-free mass on QH (unitless)")                                              # control stream QH = THETA(7)*(FFM/56)**0.75
+    cov_ffm_v_liver        <- fixed(1)    ; label("Allometric exponent of fat-free mass on VH (unitless)")                                              # control stream VH = THETA(9)*(FFM/56)
 
     # ----- Country / formulation effects on prehepatic bioavailability ----
     # Reported in Table 2 as percentage changes; the control stream carries
     # them as multiplicative factors raised to the country indicator.
-    e_region_canada_fdepot  <- 0.782 ; label("Multiplicative effect of Canadian enrolment (Rofact capsules) on prehepatic bioavailability (unitless)")                    # Table 2 -21.8% (RSE 3.3%, 90% CI -27.9 to -18.0); 1 - 0.782 = 0.218; control stream $THETA (0, 0.782) ;[BIOFRM1]
-    e_region_vietnam_fdepot <- 0.877 ; label("Multiplicative effect of Vietnamese enrolment (Svizera / Mekophar capsules) on prehepatic bioavailability (unitless)")      # Table 2 -12.3% (RSE 3.6%, 90% CI -17.7 to -7.9); 1 - 0.877 = 0.123; control stream $THETA (0, 0.877) ;[BIOFRM2]
+    cov_region_canada_fdepot  <- 0.782 ; label("Multiplicative effect of Canadian enrolment (Rofact capsules) on prehepatic bioavailability (unitless)")                    # Table 2 -21.8% (RSE 3.3%, 90% CI -27.9 to -18.0); 1 - 0.782 = 0.218; control stream $THETA (0, 0.782) ;[BIOFRM1]
+    cov_region_vietnam_fdepot <- 0.877 ; label("Multiplicative effect of Vietnamese enrolment (Svizera / Mekophar capsules) on prehepatic bioavailability (unitless)")      # Table 2 -12.3% (RSE 3.6%, 90% CI -17.7 to -7.9); 1 - 0.877 = 0.123; control stream $THETA (0, 0.877) ;[BIOFRM2]
 
     # =======================================================================
     # Between-subject variability. Table 2 reports CV%, computed with the
@@ -312,25 +312,25 @@ Gafar_2026_rifampicin <- function() {
     #     in play: 41 kg (the cohort median) for the estimated disposition
     #     parameters and 56 kg (the fat-free mass of a 70 kg reference adult)
     #     for the fixed hepatic physiology, per Table 2 footnotes b and c.
-    allm_cl <- (FFM / 41)^e_ffm_clint_max
-    allm_v  <- (FFM / 41)^e_ffm_vc
-    allm_qh <- (FFM / 56)^e_ffm_qh
-    allm_vh <- (FFM / 56)^e_ffm_vh
+    allm_cl <- (FFM / 41)^cov_ffm_clint_max
+    allm_v  <- (FFM / 41)^cov_ffm_vc
+    allm_qh <- (FFM / 56)^cov_ffm_q_liver
+    allm_vh <- (FFM / 56)^cov_ffm_v_liver
 
     # --- 3. Country / formulation effect on prehepatic bioavailability. ----
     #     control stream: BIOFRM = (THETA(11)**FRM1) * (THETA(12)**FRM2)
-    bio_form <- e_region_canada_fdepot^REGION_CANADA *
-                e_region_vietnam_fdepot^REGION_VIETNAM
+    bio_form <- cov_region_canada_fdepot^REGION_CANADA *
+                cov_region_vietnam_fdepot^REGION_VIETNAM
 
     # --- 4. Individual parameters. ----------------------------------------
     clint_max <- exp(lclint_max + etalclint_max) * allm_cl
     vc        <- exp(lvc + etalvc) * allm_v
     ka        <- exp(lka + iov_ka)
     mtt       <- exp(lmtt + iov_mtt)
-    nn        <- exp(lnn)
+    ntr        <- exp(lntr)
     fdepot    <- exp(lfdepot + iov_fdepot) * bio_form
-    qh        <- exp(lqh) * allm_qh
-    vh        <- exp(lvh) * allm_vh
+    q_liver        <- exp(lq_liver) * allm_qh
+    v_liver        <- exp(lv_liver) * allm_vh
 
     # The BSV on Km is multiplicative on the LOG-scale value, not additive on
     # it: the control stream codes LOGKM = THETA(10)*EXP(IIVKM) and then uses
@@ -353,14 +353,14 @@ Gafar_2026_rifampicin <- function() {
     #     with IF (CH>0), which is a no-op because every term it feeds is
     #     multiplied by the liver amount; the smooth form is used here so the
     #     solver sees no discontinuity.
-    c_liver <- liver / vh
+    c_liver <- liver / v_liver
     clint   <- vmax / (c_liver + km)
-    eh      <- (clint * fub) / (clint * fub + qh)
+    eh      <- (clint * fub) / (clint * fub + q_liver)
     fh      <- 1 - eh
 
-    k20 <- qh * eh / vh   # liver -> eliminated
-    k23 <- qh * fh / vh   # liver -> central (the fraction escaping extraction)
-    k32 <- qh / vc        # central -> liver (recirculation with hepatic blood flow)
+    k20 <- q_liver * eh / v_liver   # liver -> eliminated
+    k23 <- q_liver * fh / v_liver   # liver -> central (the fraction escaping extraction)
+    k32 <- q_liver / vc        # central -> liver (recirculation with hepatic blood flow)
 
     # --- 6. ODE system, matching $DES DADT(1)-DADT(3) exactly. ------------
     #     transit() is rxode2's implementation of the Savic 2007 analytical
@@ -371,7 +371,7 @@ Gafar_2026_rifampicin <- function() {
     #     bio argument, exactly as BIO enters PIZZA. The absorbed drug is
     #     delivered to the liver, so first-pass extraction is structural
     #     rather than a separate F term.
-    d/dt(depot)   <- transit(nn, mtt, fdepot) - ka * depot
+    d/dt(depot)   <- transit(ntr, mtt, fdepot) - ka * depot
     d/dt(liver)   <- ka * depot - k23 * liver + k32 * central - k20 * liver
     d/dt(central) <- k23 * liver - k32 * central
 

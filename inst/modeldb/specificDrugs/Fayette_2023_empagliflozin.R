@@ -70,7 +70,7 @@ Fayette_2023_empagliflozin <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 = former smoker (when paired with SMOKE_NEVER = 0)",
-      notes = "Table S4 reports CL/F effects for ex-smoker (0.0146) and current smoker (0.056) against a never-smoker reference. The model re-centres them on the canonical former-smoker reference: lcl absorbs +0.0146, e_smoke_never_cl = -0.0146 and e_smoke_current_cl = 0.056 - 0.0146, which is exact on the log scale.",
+      notes = "Table S4 reports CL/F effects for ex-smoker (0.0146) and current smoker (0.056) against a never-smoker reference. The model re-centres them on the canonical former-smoker reference: lcl absorbs +0.0146, cov_smoke_never_cl = -0.0146 and cov_smoke_current_cl = 0.056 - 0.0146, which is exact on the log scale.",
       source_name = "Current smoker"
     ),
     SMOKE_NEVER = list(
@@ -190,40 +190,40 @@ Fayette_2023_empagliflozin <- function() {
     lq <- 1.84; label("Apparent intercompartmental clearance Q/F (L/h)") # Table S4 'log Q' = 1.84
     lvp <- 4.32; label("Apparent peripheral volume V3/F (L)") # Table S4 'log V3' = 4.32
     lka <- -1.63; label("Absorption rate constant ka (1/h)") # Table S4 'log KA' = -1.63
-    lalag <- fixed(log(0.5)); label("Absorption lag time (h)") # Table S4 ALAG1 = 0.5 h, footnote 'ALAG1 was fixed at 0.5 h'
+    ltlag <- fixed(log(0.5)); label("Absorption lag time (h)") # Table S4 ALAG1 = 0.5 h, footnote 'ALAG1 was fixed at 0.5 h'
 
     # ---- Covariate effects on CL/F (Table S4) ----
-    e_age_cl <- -0.305; label("Power exponent of AGE/50 on CL/F (unitless)") # Table S4 CL 'Age' = -0.305
-    e_bmi_cl <- 0.249; label("Power exponent of BMI/25 on CL/F (unitless)") # Table S4 CL 'BMI' = 0.249
-    e_sexf_cl <- -0.127; label("Log-scale effect of female sex on CL/F (unitless)") # Table S4 CL 'SEX' = -0.127
-    e_smoke_never_cl <- -0.0146; label("Log-scale effect of never smoking (vs former) on CL/F (unitless)") # Table S4 CL 'Ex-smoker' = 0.0146 vs never, re-centred
-    e_smoke_current_cl <- 0.056 - 0.0146; label("Log-scale effect of current smoking (vs former) on CL/F (unitless)") # Table S4 CL 'Current smoker' = 0.056 minus 'Ex-smoker' = 0.0146
-    e_crcl_cl <- 0.27; label("Power exponent of eGFR/100 on CL/F (unitless)") # Table S4 CL 'eGFR' = 0.27
-    e_tpro_cl <- -0.242; label("Power exponent of TPRO/70 on CL/F (unitless)") # Table S4 CL 'Total protein' = -0.242
-    e_alt_cl <- -0.0132; label("Power exponent of ALT/20 on CL/F (unitless)") # Table S4 CL 'ALT' = -0.0132
-    e_ast_cl <- -0.0533; label("Power exponent of AST/20 on CL/F (unitless)") # Table S4 CL 'AST' = -0.0533
-    e_alp_cl <- -0.0325; label("Power exponent of ALP/70 on CL/F (unitless)") # Table S4 CL 'AP' = -0.0325
-    e_ldh_cl <- 0.0298; label("Power exponent of LDH/160 on CL/F (unitless)") # Table S4 CL 'LDH' = 0.0298
-    e_race_asian_cl <- -0.187; label("Log-scale effect of Asian race on CL/F (unitless)") # Table S4 CL 'ASIAN race' = -0.187
+    cov_age_cl <- -0.305; label("Power exponent of AGE/50 on CL/F (unitless)") # Table S4 CL 'Age' = -0.305
+    cov_bmi_cl <- 0.249; label("Power exponent of BMI/25 on CL/F (unitless)") # Table S4 CL 'BMI' = 0.249
+    cov_sexf_cl <- -0.127; label("Log-scale effect of female sex on CL/F (unitless)") # Table S4 CL 'SEX' = -0.127
+    cov_smoke_never_cl <- -0.0146; label("Log-scale effect of never smoking (vs former) on CL/F (unitless)") # Table S4 CL 'Ex-smoker' = 0.0146 vs never, re-centred
+    cov_smoke_current_cl <- 0.056 - 0.0146; label("Log-scale effect of current smoking (vs former) on CL/F (unitless)") # Table S4 CL 'Current smoker' = 0.056 minus 'Ex-smoker' = 0.0146
+    cov_crcl_cl <- 0.27; label("Power exponent of eGFR/100 on CL/F (unitless)") # Table S4 CL 'eGFR' = 0.27
+    cov_tpro_cl <- -0.242; label("Power exponent of TPRO/70 on CL/F (unitless)") # Table S4 CL 'Total protein' = -0.242
+    cov_alt_cl <- -0.0132; label("Power exponent of ALT/20 on CL/F (unitless)") # Table S4 CL 'ALT' = -0.0132
+    cov_ast_cl <- -0.0533; label("Power exponent of AST/20 on CL/F (unitless)") # Table S4 CL 'AST' = -0.0533
+    cov_alp_cl <- -0.0325; label("Power exponent of ALP/70 on CL/F (unitless)") # Table S4 CL 'AP' = -0.0325
+    cov_ldh_cl <- 0.0298; label("Power exponent of LDH/160 on CL/F (unitless)") # Table S4 CL 'LDH' = 0.0298
+    cov_race_asian_cl <- -0.187; label("Log-scale effect of Asian race on CL/F (unitless)") # Table S4 CL 'ASIAN race' = -0.187
 
     # ---- Covariate effects on V2/F (Table S4) ----
-    e_age_vc <- 0.967; label("Power exponent of AGE/50 on V2/F (unitless)") # Table S4 V2 'Age' = 0.967
-    e_sexf_vc <- 0.26; label("Log-scale effect of female sex on V2/F (unitless)") # Table S4 V2 'SEX' = 0.26
-    e_tpro_vc <- 2.03; label("Power exponent of TPRO/70 on V2/F (unitless)") # Table S4 V2 'Total protein' = 2.03
-    e_bmi_vc <- 0.618; label("Power exponent of BMI/20 on V2/F (unitless)") # Table S4 V2 'BMI' = 0.618
-    e_race_asian_vc <- 0.0137; label("Log-scale effect of Asian race on V2/F (unitless)") # Table S4 V2 'ASIAN race' = 0.0137
+    cov_age_vc <- 0.967; label("Power exponent of AGE/50 on V2/F (unitless)") # Table S4 V2 'Age' = 0.967
+    cov_sexf_vc <- 0.26; label("Log-scale effect of female sex on V2/F (unitless)") # Table S4 V2 'SEX' = 0.26
+    cov_tpro_vc <- 2.03; label("Power exponent of TPRO/70 on V2/F (unitless)") # Table S4 V2 'Total protein' = 2.03
+    cov_bmi_vc <- 0.618; label("Power exponent of BMI/20 on V2/F (unitless)") # Table S4 V2 'BMI' = 0.618
+    cov_race_asian_vc <- 0.0137; label("Log-scale effect of Asian race on V2/F (unitless)") # Table S4 V2 'ASIAN race' = 0.0137
 
     # ---- Covariate effects on V3/F (Table S4) ----
-    e_age_vp <- -0.065; label("Power exponent of AGE/50 on V3/F (unitless)") # Table S4 V3 'Age' = -0.065
-    e_sexf_vp <- -0.117; label("Log-scale effect of female sex on V3/F (unitless)") # Table S4 V3 'SEX' = -0.117
-    e_tpro_vp <- -0.196; label("Power exponent of TPRO/70 on V3/F (unitless)") # Table S4 V3 'Total protein' = -0.196
-    e_bmi_vp <- 0.36; label("Power exponent of BMI/25 on V3/F (unitless)") # Table S4 V3 'BMI' = 0.36
-    e_race_asian_vp <- -0.0609; label("Log-scale effect of Asian race on V3/F (unitless)") # Table S4 V3 'ASIAN race' = -0.0609
+    cov_age_vp <- -0.065; label("Power exponent of AGE/50 on V3/F (unitless)") # Table S4 V3 'Age' = -0.065
+    cov_sexf_vp <- -0.117; label("Log-scale effect of female sex on V3/F (unitless)") # Table S4 V3 'SEX' = -0.117
+    cov_tpro_vp <- -0.196; label("Power exponent of TPRO/70 on V3/F (unitless)") # Table S4 V3 'Total protein' = -0.196
+    cov_bmi_vp <- 0.36; label("Power exponent of BMI/25 on V3/F (unitless)") # Table S4 V3 'BMI' = 0.36
+    cov_race_asian_vp <- -0.0609; label("Log-scale effect of Asian race on V3/F (unitless)") # Table S4 V3 'ASIAN race' = -0.0609
 
     # ---- Covariate effects on ka (Table S4 cont.) ----
-    e_age_ka <- 0.0845; label("Power exponent of AGE/50 on ka (unitless)") # Table S4 KA 'Age' = 0.0845
-    e_sexf_ka <- 0.164; label("Log-scale effect of female sex on ka (unitless)") # Table S4 KA 'SEX' = 0.164
-    e_race_asian_ka <- 0.225; label("Log-scale effect of Asian race on ka (unitless)") # Table S4 KA 'ASIAN race' = 0.225
+    cov_age_ka <- 0.0845; label("Power exponent of AGE/50 on ka (unitless)") # Table S4 KA 'Age' = 0.0845
+    cov_sexf_ka <- 0.164; label("Log-scale effect of female sex on ka (unitless)") # Table S4 KA 'SEX' = 0.164
+    cov_race_asian_ka <- 0.225; label("Log-scale effect of Asian race on ka (unitless)") # Table S4 KA 'ASIAN race' = 0.225
 
     # ---- PK IIV (Table S4; omega^2 with CV% beside it) ----
     etalcl + etalvp ~ c(
@@ -241,7 +241,7 @@ Fayette_2023_empagliflozin <- function() {
 
     # ---- FPG turnover (Table S6) ----
     lrbase_glucose <- log(9.61); label("Typical baseline FPG, non-Asian (mmol/L)") # Table S6 'Baseline FPG' = 9.61
-    e_race_asian_rbase_glucose <- -0.0991; label("Log-scale effect of Asian race on baseline FPG (unitless)") # Table S6 BFPGASIAN1 = -0.0991
+    cov_race_asian_rbase_glucose <- -0.0991; label("Log-scale effect of Asian race on baseline FPG (unitless)") # Table S6 BFPGASIAN1 = -0.0991
     lkout_glucose <- fixed(log(0.0407)); label("First-order FPG removal rate constant kFPG,out (1/h)") # Table S6 'FPG elimination' = 0.0407, no RSE or CI (held fixed)
     lemax <- log(0.201); label("Maximal proportional stimulation of FPG removal GMAX (unitless)") # Table S6 GMAX = 0.201
     lauc50 <- log(718); label("Steady-state AUC giving half of GMAX (nmol*h/L)") # Table S6 GC50 = 718
@@ -250,7 +250,7 @@ Fayette_2023_empagliflozin <- function() {
     hba1c_limit <- 4.56; label("HbA1c boundary condition HbA1c,limit (%)") # Table S6 'HbA1c limit' = 4.56
     lkout_hba1c <- log(0.000641); label("First-order HbA1c removal rate constant kHbA1c,out (1/h)") # Table S6 'HbA1c elimination' = 0.000641
     lhba1c_ratio <- log(2.23); label("Ratio kHbA1c,in / kHbA1c,out at FPG = 0 (%)") # Table S6 'Ratio KHIN/KHOT' = 2.23
-    e_fpg_hba1c_ratio <- 0.04; label("Exponential effect of observed baseline FPG on kHbA1c,in (L/mmol)") # Table S6 KHINFPGB1 = 0.04
+    cov_fpg_hba1c_ratio <- 0.04; label("Exponential effect of observed baseline FPG on kHbA1c,in (L/mmol)") # Table S6 KHINFPGB1 = 0.04
     gamma_hba1c <- 1.21; label("Power of FPG / baseline FPG driving HbA1c production (unitless)") # Table S6 POWER = 1.21
     pbo_hba1c <- 0.173; label("Typical amplitude of the placebo stimulation of HbA1c removal (unitless)") # Table S6 PLCBM = 0.173
     lkpbo_hba1c <- log(0.000422); label("Decay rate constant of the placebo effect on HbA1c (1/h)") # Table S6 PLCBT = 0.000422
@@ -291,30 +291,30 @@ Fayette_2023_empagliflozin <- function() {
     cl <- exp(
       lcl +
         etalcl +
-        e_sexf_cl * SEXF +
-        e_race_asian_cl * RACE_ASIAN +
-        e_smoke_never_cl * SMOKE_NEVER +
-        e_smoke_current_cl * SMOKE_CURRENT
+        cov_sexf_cl * SEXF +
+        cov_race_asian_cl * RACE_ASIAN +
+        cov_smoke_never_cl * SMOKE_NEVER +
+        cov_smoke_current_cl * SMOKE_CURRENT
     ) *
-      (AGE / ref_age)^e_age_cl *
-      (BMI / ref_bmi)^e_bmi_cl *
-      (crcl_cov / ref_crcl)^e_crcl_cl *
-      (TPRO / ref_tpro)^e_tpro_cl *
-      (ALT / ref_alt)^e_alt_cl *
-      (AST / ref_ast)^e_ast_cl *
-      (ALP / ref_alp)^e_alp_cl *
-      (LDH / ref_ldh)^e_ldh_cl
-    vc <- exp(lvc + e_sexf_vc * SEXF + e_race_asian_vc * RACE_ASIAN) *
-      (AGE / ref_age)^e_age_vc *
-      (TPRO / ref_tpro)^e_tpro_vc *
-      (BMI / ref_bmi_vc)^e_bmi_vc
-    vp <- exp(lvp + etalvp + e_sexf_vp * SEXF + e_race_asian_vp * RACE_ASIAN) *
-      (AGE / ref_age)^e_age_vp *
-      (TPRO / ref_tpro)^e_tpro_vp *
-      (BMI / ref_bmi)^e_bmi_vp
+      (AGE / ref_age)^cov_age_cl *
+      (BMI / ref_bmi)^cov_bmi_cl *
+      (crcl_cov / ref_crcl)^cov_crcl_cl *
+      (TPRO / ref_tpro)^cov_tpro_cl *
+      (ALT / ref_alt)^cov_alt_cl *
+      (AST / ref_ast)^cov_ast_cl *
+      (ALP / ref_alp)^cov_alp_cl *
+      (LDH / ref_ldh)^cov_ldh_cl
+    vc <- exp(lvc + cov_sexf_vc * SEXF + cov_race_asian_vc * RACE_ASIAN) *
+      (AGE / ref_age)^cov_age_vc *
+      (TPRO / ref_tpro)^cov_tpro_vc *
+      (BMI / ref_bmi_vc)^cov_bmi_vc
+    vp <- exp(lvp + etalvp + cov_sexf_vp * SEXF + cov_race_asian_vp * RACE_ASIAN) *
+      (AGE / ref_age)^cov_age_vp *
+      (TPRO / ref_tpro)^cov_tpro_vp *
+      (BMI / ref_bmi)^cov_bmi_vp
     q <- exp(lq)
-    ka <- exp(lka + etalka + e_sexf_ka * SEXF + e_race_asian_ka * RACE_ASIAN) *
-      (AGE / ref_age)^e_age_ka
+    ka <- exp(lka + etalka + cov_sexf_ka * SEXF + cov_race_asian_ka * RACE_ASIAN) *
+      (AGE / ref_age)^cov_age_ka
 
     kel <- cl / vc
     k12 <- q / vc
@@ -323,7 +323,7 @@ Fayette_2023_empagliflozin <- function() {
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
-    alag(depot) <- exp(lalag)
+    alag(depot) <- exp(ltlag)
 
     Cc <- central / vc * nmol_per_mg
 
@@ -333,7 +333,7 @@ Fayette_2023_empagliflozin <- function() {
     # ---- FPG turnover (Appendix S1 Eq. 1) ----
     # Removal is first order in FPG; kFPG,in = BFPG * kFPG,out keeps the
     # pre-treatment steady state.
-    rbase_glucose <- exp(lrbase_glucose + etalrbase_glucose + e_race_asian_rbase_glucose * RACE_ASIAN)
+    rbase_glucose <- exp(lrbase_glucose + etalrbase_glucose + cov_race_asian_rbase_glucose * RACE_ASIAN)
     kout_glucose <- exp(lkout_glucose)
     kin_glucose <- rbase_glucose * kout_glucose
     emax <- exp(lemax + etalemax)
@@ -346,7 +346,7 @@ Fayette_2023_empagliflozin <- function() {
     # kHbA1c,in = ratio * kHbA1c,out, with an uncentred exponential effect of
     # observed baseline FPG on the ratio; baseline HbA1c = ratio + limit.
     kout_hba1c <- exp(lkout_hba1c)
-    hba1c_ratio <- exp(lhba1c_ratio + etalhba1c_ratio + e_fpg_hba1c_ratio * FPG)
+    hba1c_ratio <- exp(lhba1c_ratio + etalhba1c_ratio + cov_fpg_hba1c_ratio * FPG)
     kin_hba1c <- hba1c_ratio * kout_hba1c
     kpbo_hba1c <- exp(lkpbo_hba1c)
     # The placebo amplitude switches on after the first dose (time 0).

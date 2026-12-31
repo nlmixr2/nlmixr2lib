@@ -1,0 +1,13 @@
+names:
+- prob_bcva_2050_one_eye
+role: Probability (0..1) that best-corrected visual acuity falls to 20/50 or worse
+  (0.4 logMAR or higher) in at least one eye at any time on treatment, regardless
+  of baseline acuity, in a static landmark exposure-safety logistic model.
+example_models: Papathanasiou_2026_belantamab_bcva_2050_one_eye.R
+notes: A probability output in `[0, 1]`; regex-validated (`prob_<endpoint>`), so this
+  entry is documentation rather than a gate. Contains `prob_bcva_2050_both_eyes`.
+  20/50 is a common driving-vision threshold, which is why the founding paper treats
+  the both-eyes form as the clinically relevant ocular endpoint.
+gloss: canonical best-corrected-visual-acuity-worsening-to-20/50-or-worse-in-at-least-one-eye
+  probability output
+section: Paper-specific PD-endpoint output states

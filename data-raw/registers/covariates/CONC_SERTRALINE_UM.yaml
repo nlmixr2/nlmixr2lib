@@ -1,0 +1,23 @@
+names:
+- CONC_SERTRALINE_UM
+type: continuous
+scope: specific
+units: uM
+description: Static in-vitro sertraline concentration in the culture medium (assumed
+  downstream drug) distinct from a state-derived plasma concentration (`Cc`) and from
+  the `CP_<drug>` plasma-PD-driver family.
+example_models:
+- Xu_2024_bepridilUp_sertralineDown.R
+- Xu_2024_sertralineUp_bepridilDown.R
+- Xu_2024_sertralineUp_toremifeneDown.R
+- Xu_2024_toremifeneUp_sertralineDown.R
+notes: 'Reference: continuous; the reference is read from the model equations. Xu
+  2024 tested 0, 0.63, 1.25, 2.5, 5 and 10 uM against Ebola virus in Huh7 cells (data
+  of Dyall et al. 2018). Tested 0, 0.63, 1.25, 2.5, 5 and 10 uM (Xu 2024 Figure 3A).
+  Drives the sertraline monotherapy effect and, through min(CONC_SERTRALINE_UM, 5),
+  the toremifene IC50 and Hill functions. Set to 0 for toremifene alone. Member of
+  the in-vitro applied-drug-concentration `CONC_<DRUG>_<UNITS>` family (siblings `CONC_OXA_UM`,
+  `CONC_BAI_UM`, `CONC_RIFAMPICIN_MGL`); the drug token is spelled out per the 2026-11-25
+  naming ruling.'
+gloss: canonical for static in-vitro sertraline concentration in the culture medium
+section: Drug exposure metrics

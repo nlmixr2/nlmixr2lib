@@ -1,0 +1,20 @@
+names:
+- DIS_MF
+type: binary
+scope: general
+units: (binary)
+description: 'Myelofibrosis disease-state indicator: 1 if myelofibrosis (MF), 0 otherwise.'
+reference_category: 0 = non-MF subject (healthy individuals in Guermi 2024; solid
+  tumors, MDS, MM, ET/PV, or CLD in Gonzalez-Sales 2024).
+example_models:
+- GonzalezSales_2024_imetelstat.R
+- Guermi_2024_zilurgisertib.R
+notes: Derived from the source NONMEM column MTYPE (0=solid tumors, 1=MF, 2=MDS, 3=MM,
+  4=ET/PV, 5=CLD) as DIS_MF = as.integer(MTYPE == 1) (Gonzalez-Sales 2024 supplement
+  S1, MTYPE definition; categorical effect on CL and Bmax, plus MF-gated spleen-volume
+  effect on Bmax), and from disease status (healthy individuals vs patients with MF)
+  in Guermi 2024 zilurgisertib (stratifies baseline hepcidin Ebase, baseline hepcidin
+  IIV, PD slope, and PD power exponent). Promoted from `specific` to `general` once
+  adopted across two independent myelofibrosis models with identical binary encoding.
+gloss: 'canonical for myelofibrosis disease-state indicator: 1 if myelofibrosis'
+section: Pregnancy / hormonal status

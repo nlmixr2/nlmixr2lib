@@ -1,0 +1,20 @@
+names:
+- GUT_RUTHENIBACTERIUM_LACTATIFORMANS_CLR
+type: continuous
+scope: specific
+units: (unitless)
+description: 'Centred-log-ratio transformed relative abundance of *Ruthenibacterium
+  lactatiformans* in stool, computed over the panel stated in the model''s notes.
+  Baseline (time-fixed) unless the source paper states otherwise. Units: log-ratio,
+  unitless.'
+source_aliases:
+- alias: lactatiformans
+  note: '`lactatiformans` -- Mohamed 2026 Supplementary file 1 control stream `$TABLE`
+    / `$PRED` (`s__Ruthenibacterium_lactatiformans` in Supplementary file 3).'
+  from: bullet
+example_models: Mohamed_2026_tacrolimus.R
+notes: 'Reference: Mohamed 2026 centres it at the cohort median -0.6759. Scope `specific`
+  until a second model ratifies it.'
+gloss: canonical for CLR-transformed stool abundance of *Ruthenibacterium lactatiformans*
+section: Gut microbiome CLR-transformed species abundance (`GUT_<GENUS>_<SPECIES>_CLR`
+  family)

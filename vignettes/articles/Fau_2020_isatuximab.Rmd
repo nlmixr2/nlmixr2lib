@@ -120,16 +120,16 @@ collects the final-model values from Fau 2020 Table S3 in one place.
 | `cl_time_max`                           |  0.664                      | Table S3: CLm                 |
 | `lcl_t50`   (KCL, h)               | log(1055)                   | Table S3: KCL                 |
 | `cl_time_hill`    (γ, unitless)          | 3.91                        | Table S3: γ                   |
-| `e_wt_cl`                       |  0.621                      | Table S3: CLinf ~ Wght        |
-| `e_b2m_cl`                      |  0.343                      | Table S3: CLinf ~ B2M         |
-| `e_nigg_cl`                     | -0.751                      | Table S3: CLinf ~ Ig=Not_IgG  |
-| `e_nigg_cl_t50`                    | -0.931                      | Table S3: KCL  ~ Ig=Not_IgG (main text rounds to -0.930) |
-| `e_wt_vc`                       |  0.472                      | Table S3: Vc ~ Wght           |
-| `e_p2f2_vc`                     | -0.137                      | Table S3: Vc ~ Form=P2F2      |
-| `e_asian_vc`                    | -0.275                      | Table S3: Vc ~ Race=Asian     |
-| `e_sexf_vc`                     | -0.126                      | Table S3: Vc ~ Sex=Female     |
-| `e_wt_vp`                       |  0.719                      | Table S3: Vp ~ Wght           |
-| `e_wt_q`                        |  0.477                      | Table S3: Q  ~ Wght (RSE 57.5 %) |
+| `cov_wt_cl`                       |  0.621                      | Table S3: CLinf ~ Wght        |
+| `cov_b2m_cl`                      |  0.343                      | Table S3: CLinf ~ B2M         |
+| `cov_nigg_cl`                     | -0.751                      | Table S3: CLinf ~ Ig=Not_IgG  |
+| `cov_nigg_cl_t50`                    | -0.931                      | Table S3: KCL  ~ Ig=Not_IgG (main text rounds to -0.930) |
+| `cov_wt_vc`                       |  0.472                      | Table S3: Vc ~ Wght           |
+| `cov_p2f2_vc`                     | -0.137                      | Table S3: Vc ~ Form=P2F2      |
+| `cov_asian_vc`                    | -0.275                      | Table S3: Vc ~ Race=Asian     |
+| `cov_sexf_vc`                     | -0.126                      | Table S3: Vc ~ Sex=Female     |
+| `cov_wt_vp`                       |  0.719                      | Table S3: Vp ~ Wght           |
+| `cov_wt_q`                        |  0.477                      | Table S3: Q  ~ Wght (RSE 57.5 %) |
 | IIV `etalcl` ω = 47.5 %         | 0.2035                      | log(0.475² + 1)               |
 | IIV `etacl_time_max`    ω = 97.2 % (normal) | 0.4164                  | (0.664 × 0.972)²              |
 | IIV `etalcl_t50`   ω = 115 %       | 0.8426                      | log(1.15² + 1)                |

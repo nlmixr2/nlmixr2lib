@@ -1,0 +1,24 @@
+names:
+- human
+- mouse
+type_qualifier: species
+role: Subgroup of a parameter supplied or estimated separately by species inside one
+  translational or cross-species model (for example, `fu_human` and `fu_mouse` used
+  to rescale a mouse-estimated EC50 to human total plasma concentration under the
+  equal-unbound-concentration assumption).
+source_aliases:
+- alias: fuhuman
+  note: '`fuhuman`, `fumouse`.'
+  from: header
+- alias: fumouse
+  note: '`fuhuman`, `fumouse`.'
+  from: header
+example_models:
+- Strydom_2024_tbi223_combination.R
+- Strydom_2024_tbi223_monotherapy.R
+- Strydom_2024_linezolid_combination.R
+- Strydom_2024_linezolid_monotherapy.R
+notes: Ratified 2026-12-19. By the symmetric rule, both species carry their level
+  suffix (`fu_human` beside `fu_mouse`, rather than a bare `fu`).
+gloss: species stratum levels
+section: Stratum-suffixed parameters

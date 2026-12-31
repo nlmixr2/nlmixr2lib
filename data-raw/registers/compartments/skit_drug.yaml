@@ -1,0 +1,6 @@
+names:
+- skit_drug
+role: sKIT drug-arm output (Hansson 2013b).
+example_models: Hansson_2013b_sunitinib.R
+gloss: canonical sKIT drug-arm output
+section: Hansson 2013 sunitinib soluble biomarkers

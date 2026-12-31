@@ -1,0 +1,26 @@
+names:
+- TRT_SCT630
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary treatment-arm indicator: 1 = the subject received SCT630 (Sinocelltech''s
+  proposed adalimumab biosimilar), 0 = the subject received the reference product
+  Humira. A patient-level randomised-treatment indicator, time-fixed within a subject.'
+reference_category: 0 (Humira, the reference product), following the `TRT_<product>`
+  family. Note that Li 2026 took SCT630 as the typical individual, so its model forms
+  the Humira effect as `(1 - TRT_SCT630)`.
+source_aliases:
+- alias: DRUG
+  note: '`DRUG` (study drug) -- Li 2026 Table 2 row ''DRUG ON V/F'' and Figure 4 (''SCT630
+    is taken as control for study drug'').'
+  from: bullet
+example_models: Li_2026_adalimumab.R
+notes: Specific scope; sibling of `TRT_SB16` and `TRT_PF06439535` in the `TRT_<product>`
+  family, named for the development code because both arms receive adalimumab. Unlike
+  those siblings, this effect was selected by the stepwise covariate search (forward
+  dOFV 27.3; retained at backward elimination), not forced in to quantify similarity.
+  In the source phase III study, Humira responders were re-randomised at week 16;
+  data after re-randomisation were excluded, so the indicator never switches within
+  a subject.
+gloss: canonical for SCT630 adalimumab-biosimilar treatment-arm indicator
+section: Formulation / assay / study

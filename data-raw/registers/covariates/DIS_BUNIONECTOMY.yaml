@@ -1,0 +1,34 @@
+names:
+- DIS_BUNIONECTOMY
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient with moderate-to-severe acute pain following primary unilateral
+  first-metatarsal bunionectomy surgery, 0 = non-bunionectomy subject (e.g., chronic
+  low back pain, osteoarthritis, painful diabetic polyneuropathy, or healthy volunteer).
+  Time-fixed per subject within the postoperative analgesic-dosing window.
+reference_category: 0 (non-bunionectomy subject; the complement reference is paper-defined
+  -- for the Kleideiter cebranopadol models the typical-value reference is the pooled
+  nociceptive-pain (low back pain + osteoarthritis) cohort, with the sibling canonicals
+  `DIS_HEALTHY` and `DIS_DPN` carrying the healthy-volunteer and DPN effects respectively).
+source_aliases:
+- alias: DIS
+  note: '`DIS` -- Kleideiter 2017 (paper Table 13 categorical disease status decomposed
+    to binary `DIS_BUNIONECTOMY`).'
+  from: bullet
+example_models:
+- Kleideiter_2017_cebranopadol.R
+- Kleideiter_2018_cebranopadol.R
+notes: 'Bunionectomy patients are an acute-pain clinical-trial enrollment category
+  distinct from the chronic-pain LBP / OA / DPN categories in the same analysis cohort.
+  Use this canonical when a pooled analgesic / opioid population PK analysis retains
+  a post-bunionectomy cohort as a covariate group; future bunionectomy-anchored analgesic
+  models should extend the example list and document the complement reference. Pairs
+  with `DIS_HEALTHY` and `DIS_DPN` in the Kleideiter four-level disease-status stratification.
+  Distinct from `POD` (continuous post-operative day) and `POSTTX_DAY1` (first-24h-post-transplant
+  indicator) -- those describe surgical-recovery time windows rather than the bunionectomy-cohort
+  enrollment label itself. The shorter form `DIS_BUN` is deliberately avoided to prevent
+  confusion with the common BUN (blood urea nitrogen) laboratory abbreviation. Scope:
+  specific because the disease-pooling reference category is paper-defined.'
+gloss: canonical for post-bunionectomy acute-pain cohort indicator
+section: Disease state (cross-population indicators)

@@ -1,0 +1,50 @@
+names:
+- SPECIES_RABBIT
+type: binary
+scope: general
+scope_qualifier: animal-to-human translation (FDA Animal Rule, first-in-human allometric
+  projection, preclinical-to-clinical bridging) is a recurring model class and future
+  extractions are expected to reuse this indicator family.
+units: (binary)
+description: 1 = the subject is a New Zealand White (NZW) rabbit; 0 = the subject
+  belongs to another species in the same model. Time-fixed per subject. Used by joint
+  cross-species models that carry one parameter set per species in a single model
+  file and select among them with mutually-exclusive species indicators, rather than
+  splitting the paper's analysis into one file per species. Pairs with `SPECIES_MACAQUE`;
+  the convention is that all species indicators being 0 selects the model's reference
+  species (human, in the founding example).
+reference_category: 0 (not a NZW rabbit; in a model whose reference species is human,
+  both `SPECIES_RABBIT` and `SPECIES_MACAQUE` equal to 0 selects the human parameter
+  set).
+source_aliases:
+- alias: SPECIES
+  note: '`SPECIES` (a categorical column with levels such as "rabbit" / "monkey" /
+    "human") -- decomposed into one binary indicator per non-reference species, following
+    the same one-hot pattern used by the `RACE_<GROUP>` family. Used in `Nagy_2017_obiltoxaximab.R`.'
+  from: bullet
+example_models:
+- Nagy_2017_obiltoxaximab.R
+- Cheng_2026_levamisole_2cm.R
+- Cheng_2026_levamisole_mpbpk.R
+- Jeong_2021_metformin_mpbpk.R
+notes: A species indicator is a subject attribute, not an experimental intervention,
+  but it lives in this section because its mechanical role -- a mutually-exclusive
+  binary that swaps one parameter set for another inside `model()` -- matches the
+  existing preclinical indicators `SEIZURE_ACUTE`, `EFFLUX_INHIB`, `M3M3FBS_PRESENT`
+  and `PERIOD_ACTIVE`. Each species carries its own allometric reference weight, so
+  a model using this family must select `wtRef` by the same indicators it uses to
+  select the structural parameters; do not normalise every species to a single reference
+  weight. Data assemblers must preserve mutual exclusivity (no record may set more
+  than one `SPECIES_*` indicator to 1), because the selection arithmetic `isHuman
+  <- 1 - SPECIES_RABBIT - SPECIES_MACAQUE` would otherwise go negative and silently
+  produce nonsense rather than erroring. Register a sibling canonical (`SPECIES_RAT`,
+  `SPECIES_DOG`, `SPECIES_MOUSE`,...) rather than overloading this name when a new
+  species appears. Distinct from the model-file metadata field `population$species`,
+  which is free text describing the studied population and is not a data column. When
+  a paper's species-specific models are genuinely independent fits with no shared
+  structure, the library's default remains one model file per species (e.g. `An_2012_mitoxantrone_mouse_pbpk.R`
+  / `An_2012_mitoxantrone_human_pbpk.R`); this family is for the case where a single
+  file is the more faithful or more useful representation.
+gloss: canonical for New Zealand White rabbit species indicator in cross-species /
+  animal-to-human translation models
+section: Occasion / period (IOV)

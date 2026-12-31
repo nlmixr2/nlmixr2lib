@@ -171,8 +171,8 @@ ss_tab <- lapply(names(mods), function(m) {
   mod <- rxode2::zeroRe(mods[[m]])
   th_m <- setNames(mod$iniDf$est, mod$iniDf$name)
   vmax_m <- exp(th_m[["lvmax"]])
-  if ("e_tbili_vmax" %in% names(th_m)) {
-    vmax_m <- vmax_m * exp(th_m[["e_tbili_vmax"]] * 6)
+  if ("cov_tbili_vmax" %in% names(th_m)) {
+    vmax_m <- vmax_m * exp(th_m[["cov_tbili_vmax"]] * 6)
   }
   km_m <- exp(th_m[["lkm"]])
   s <- as.data.frame(rxode2::rxSolve(

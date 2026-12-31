@@ -1,0 +1,28 @@
+names:
+- INSDT_CSII
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator for the subject's insulin delivery type at study entry.
+  1 = continuous subcutaneous insulin infusion (CSII; insulin pump therapy); 0 = multiple
+  daily injections (MDI; subcutaneous injection regimen) reference. Per-subject and
+  time-fixed within the analysis window (regimen switches during the study are not
+  represented).
+reference_category: 0 = MDI (multiple daily injections).
+source_aliases:
+- alias: INSDT
+  note: '`INSDT` -- "Insulin Dose Type" abbreviation used in Johnston 2019 Table 2
+    (the two-level categorical column decomposed into the binary CSII indicator with
+    MDI as the reference category).'
+  from: bullet
+example_models:
+- Johnston_2019_empagliflozin.R
+- Johnston_2021_empagliflozin_MEASE1.R
+notes: Specific scope because the CSII-vs-MDI contrast and reference category are
+  study-specific. Follows the `<COLUMN>_<LEVEL>` decomposition pattern used for `REGI_BID`
+  / `TUMTP_GLIO`. A future paper that retains the same INSDT covariate but with more
+  than two levels (e.g., CSII vs MDI vs continuous glucose monitoring + open-loop
+  algorithm) would register sibling canonicals (e.g., `INSDT_CGM`) rather than overload
+  this entry.
+gloss: canonical for binary CSII vs MDI insulin delivery type indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

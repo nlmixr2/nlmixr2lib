@@ -112,7 +112,7 @@ scenarios_typ <- lapply(scenarios, rxode2::zeroRe)
 | ODEs for `central_creatinine`, `pt_blood`, `pt_cell`, `pt_filtrate`, `urine_creatinine` | n/a | Block wiring of `Creatinine_Inh_model_uptake.slx` / `Creatinine_Inh_model_bidirectional.slx` (Figure 1a) |
 | Bidirectional OCT2 flux `CL * GHK * (f_cat,b * C_b - f_cat,c * exp(phi) * C_cell)` | n/a | `Creatinine_Inh_model_bidirectional.slx` blocks `z`, `Mem_Pot`, `F`, `R`, `T`, `pH_ptc` |
 | `gfr_healthy` | 7.5 L/h | Table 2; Eq S6 (125 mL/min) |
-| `vd_creatinine`, `cl_nr_creatinine` | 43.7 L, 0.17 L/h | `DefineSystem.m` |
+| `vd_creatinine`, `cl_nonrenal_creatinine` | 43.7 L, 0.17 L/h | `DefineSystem.m` |
 | `q_pt_healthy`, `v_ptbi_healthy`, `v_ptc_healthy`, `v_ptfilt_healthy` | 58.449 L/h, 0.08176, 0.066076, 0.053529 L | `DefineSystem.m`; Table 2 healthy column |
 | `f_qr_g3`, `f_qr_g4` | 0.73, 0.58 | Methods (27% / 42% reduction); `CKDdata.xlsx` |
 | `f_reab_water` | 0.64 | `DefineSystem.m`; Section S7 |
@@ -123,7 +123,7 @@ scenarios_typ <- lapply(scenarios, rxode2::zeroRe)
 | `clint_*_healthy` | see file | `Run_simulation.m` `Optim_list.CLint`; Table 2 healthy column |
 | `fx_oat2_slope`, `fx_oat2_int` | 0.4973, 0.5027 | Eq S9 |
 | `coeff_ckd_tp` | 0.8763 (uptake) / 0.7046 (bidirectional) | `Run_simulation.m`; Results (0.88 / 0.70) |
-| Trimethoprim `lcl`, `lvc`, `lka`, `e_wt_cl`, `e_wt_vc` | 5.07 L/h, 105 L, 1.24 1/h, 0.822, 0.532 | Table S7; Text S1 |
+| Trimethoprim `lcl`, `lvc`, `lka`, `cov_wt_cl`, `cov_wt_vc` | 5.07 L/h, 105 L, 1.24 1/h, 0.822, 0.532 | Table S7; Text S1 |
 | Trimethoprim IIV (CL, V, ka) and residual | 0.0552, 0.0157, 0.0817; proportional variance 0.00722 | Text S1 `$OMEGA`; Table S7 |
 | Cimetidine `CL`, `V2`, `ka`, `Q`, `V3`, `F` | 27.30, 35.60, 0.23, 38.80, 39.30, 1 | Table S6 |
 | Famotidine `CL`, `V2`, `ka`, `Q`, `V3`, `F` | 2.61, 24.19, 0.44, 74.24, 46.67, 0.47 | Table S6 |
@@ -327,7 +327,7 @@ ss <- bind_rows(lapply(names(scenarios_typ), function(sc) {
   ) |> mutate(scenario = sc)
 }))
 # Non-renal clearance is a fixed ini() value, not a column of the solve
-cl_nr <- ui_up$iniDf$est[ui_up$iniDf$name == "cl_nr_creatinine"]
+cl_nr <- ui_up$iniDf$est[ui_up$iniDf$name == "cl_nonrenal_creatinine"]
 ss_check <- ss |>
   group_by(scenario, id) |>
   summarise(

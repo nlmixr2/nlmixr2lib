@@ -1,0 +1,26 @@
+names:
+- IVGTT_INSULIN_MODIFIED
+type: binary
+scope: specific
+units: (binary)
+description: '1 = the subject''s intravenous glucose tolerance test was insulin-modified
+  (IM-IVGTT: the IV glucose bolus at time 0 followed by a short exogenous insulin
+  infusion, typically at 20 min), 0 = standard IVGTT (glucose bolus only, the subject''s
+  own insulin secretion). A test-protocol indicator, per test (per subject when each
+  subject has one test). Used when a pooled minimal-model analysis estimates a systematic
+  difference in a metabolic parameter between the two IVGTT protocols.'
+reference_category: 0 (standard IVGTT).
+source_aliases:
+- alias: IM
+  note: '`IM` -- Hu 2021 Results equation for SI ("IM=1 for IM-IVGTT and IM=0 for
+    IVGTT").'
+  from: bullet
+example_models: Hu_2021_glucoseMinimal.R
+notes: 'Spelled out rather than abbreviated (`IM` collides with the intramuscular-route
+  reading). Distinct from the `ROUTE_*` family (the glucose bolus is IV in both protocols)
+  and from `DRINK_OGTT` (an oral glucose test drink). The exogenous insulin dose is
+  not carried by this indicator: a model that needs it should take it from the insulin
+  profile (`INS`) or a dose column, not from this flag.'
+gloss: canonical for insulin-modified vs standard intravenous glucose tolerance test
+  indicator
+section: Formulation / assay / study

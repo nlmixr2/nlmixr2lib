@@ -1,0 +1,9 @@
+names:
+- ph_ew_tumor
+type: paper-named-param
+role: Tumour extracellular-water pH.
+example_models:
+- Bartelink_2022_afatinib_pbpk.R
+- vanderGaag_2025_osimertinib_pbpk.R
+gloss: canonical tumour extracellular-water pH
+section: Paper-named mechanistic parameters

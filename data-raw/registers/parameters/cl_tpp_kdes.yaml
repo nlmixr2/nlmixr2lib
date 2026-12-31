@@ -1,0 +1,12 @@
+names:
+- cl_tpp_kdes
+type: bare-pk
+role: 'Bare (natural-scale) form of `lcl_tpp_kdes`: the first-order rate constant
+  per unit of time postpartum (`TPP`) at which pregnancy-induced excess clearance
+  present at delivery decays back toward baseline, `CL/F(TPP) = CL_BL + DeltaCL_DEL
+  * exp(-cl_tpp_kdes * TPP)`.'
+example_models: Polepally_2014_lamotrigine.R
+notes: Bare counterpart of `lcl_tpp_kdes`; see that entry for the functional form.
+gloss: canonical bare postpartum-time decay-rate constant of pregnancy-induced excess
+  clearance
+section: Bare structural PK parameters

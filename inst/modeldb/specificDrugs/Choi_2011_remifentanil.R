@@ -109,12 +109,12 @@ Choi_2011_remifentanil <- function() {
     # Kang 2007 Table 2: theta2 = 0.3 1/min; intercept of additive form
     # k10 = theta2 - theta9 * (AGE / 100) + theta10 * BSA
 
-    e_age_k10 <- fixed(-0.0939)
+    cov_age_k10 <- fixed(-0.0939)
     label("Additive AGE-on-k10 coefficient; 1/min per unit of AGE / 100 (1/min)")
     # Kang 2007 Table 2: theta9 = 0.0939 with negative sign in additive form
     # k10 = theta2 - theta9 * (AGE / 100) + theta10 * BSA
 
-    e_bsa_k10 <- fixed(0.0491)
+    cov_bsa_k10 <- fixed(0.0491)
     label("Additive BSA-on-k10 coefficient (1/min/m^2)")
     # Kang 2007 Table 2: theta10 = 0.0491 1/min per m^2 of BSA
 
@@ -201,10 +201,10 @@ Choi_2011_remifentanil <- function() {
 
     # Kang 2007 Table 2 additive form for the elimination rate constant:
     #   k10 = theta2 - theta9 * (AGE / 100) + theta10 * BSA
-    # The covariate effects e_age_k10 / e_bsa_k10 are applied additively
+    # The covariate effects cov_age_k10 / cov_bsa_k10 are applied additively
     # (NOT in exp(...) form) because Kang 2007's published formulation is
     # additive on the linear k10 scale.
-    k10 <- exp(lk10_int) + e_age_k10 * (AGE / 100) + e_bsa_k10 * BSA
+    k10 <- exp(lk10_int) + cov_age_k10 * (AGE / 100) + cov_bsa_k10 * BSA
     k12 <- exp(lk12)
     k21 <- exp(lk21)
     k13 <- exp(lk13)
@@ -255,8 +255,13 @@ Choi_2011_remifentanil <- function() {
     #   net_effect = 1 - Emax * CE^gamma / (CE^gamma + CE50^gamma)
     #                + Emax * CT^gamma / (CT^gamma + CT50^gamma)
     # -------------------------------------------------------------------
-    ce_gam <- effect^hill
-    ct_gam <- tolerance^hill
+    # max(x, 0): past washout, integration noise can take the effect and
+    # tolerance compartments slightly negative, where the non-integer Hill
+    # power is NaN.
+    effect_pos <- max(effect, 0)
+    tolerance_pos <- max(tolerance, 0)
+    ce_gam <- effect_pos^hill
+    ct_gam <- tolerance_pos^hill
     tlmc <- 1 -
       emax * ce_gam / (ce_gam + ec50^hill) +
       emax * ct_gam / (ct_gam + ct50^hill)

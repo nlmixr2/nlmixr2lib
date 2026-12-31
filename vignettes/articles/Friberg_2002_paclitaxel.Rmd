@@ -335,7 +335,7 @@ sim_bundle <- rxode2::rxSolve(
   than re-estimating PK and PD jointly. The packaged model preserves
   this encoding by carrying `CL_INDIV` / `VC_INDIV` / `VP_INDIV` as
   per-subject covariate columns (registered in
-  `inst/references/covariate-columns.md`) and using them directly inside
+  `data-raw/registers/covariates/`) and using them directly inside
   `model()`. Intercompartmental clearance `Q` is hard-coded at 204 L/h
   per the `.mod`. Users who do not have per-subject paclitaxel EBEs in
   their dataset will need to substitute population-mean values or

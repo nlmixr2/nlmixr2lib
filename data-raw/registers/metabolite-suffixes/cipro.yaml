@@ -1,0 +1,23 @@
+names:
+- cipro
+role: Ciprofloxacin species suffix. Ciprofloxacin is both a fluoroquinolone antibacterial
+  in its own right and the principal active metabolite of enrofloxacin (formed by
+  hepatic N-dealkylation), so the suffix serves parent + metabolite extractions in
+  which enrofloxacin is the parent (`central_cipro`, `lvc_cipro`, `lcl_cipro`, `propSd_cipro`,
+  `Cc_cipro`) and would equally serve a combination model in which ciprofloxacin is
+  a sibling drug.
+source_aliases:
+- alias: Cipro
+  note: '`Cipro`, `CIP` (Foster 2023 Figure S2 and Table 3 printed forms).'
+  from: header
+- alias: CIP
+  note: '`Cipro`, `CIP` (Foster 2023 Figure S2 and Table 3 printed forms).'
+  from: header
+example_models: Foster_2023_enrofloxacin_ciprofloxacin_cat.R
+notes: Spelled `cipro` rather than `cip` to stay unambiguous against the covariate
+  register's `CONMED_CIP` and against the `ccip` bath-concentration compartment of
+  the Rees 2018 hollow-fiber meropenem + ciprofloxacin model, which is a distinct
+  state (a dosed medium concentration in a time-kill experiment), not a metabolite
+  species suffix.
+gloss: canonical ciprofloxacin metabolite / sibling-drug suffix
+section: Antibiotic combination drug suffixes

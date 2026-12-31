@@ -149,7 +149,7 @@ Zhu_2021_ropeginterferon <- function() {
     lkd    <- fixed(log(0.142)) ; label("Equilibrium dissociation constant KD (ng/mL)")                     # Zhu 2021 Table 2: KD 0.142 ng/mL (Fixed); Results: 'The KD was fixed at 0.142 ng/ml'
 
     # ----- Covariate effect -----
-    e_wt_cl <- 0.927 ; label("Power exponent of (WT/70) on CL/F (unitless)")  # Zhu 2021 Table 2: 'Impact of body weight' 0.927 (RSE 43%); Equation 15
+    cov_wt_cl <- 0.927 ; label("Power exponent of (WT/70) on CL/F (unitless)")  # Zhu 2021 Table 2: 'Impact of body weight' 0.927 (RSE 43%); Equation 15
 
     # ----- Between-subject variability -----
     # Table 2 reports BSV as CV% for exponential etas (Equation 9);
@@ -170,7 +170,7 @@ Zhu_2021_ropeginterferon <- function() {
     ka    <- exp(lka + etalka)
     tlag  <- exp(ltlag)
     # Equation 15: CL/F = 0.778 * (WT/70)^0.927
-    cl    <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
+    cl    <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
     vc    <- exp(lvc + etalvc)
     rbase_target <- exp(lrbase_target)
     kint  <- exp(lkint)

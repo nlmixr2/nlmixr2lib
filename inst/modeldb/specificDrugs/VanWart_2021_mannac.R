@@ -29,6 +29,8 @@ VanWart_2021_mannac <- function() {
   # them as mg/L with IPRED = A(3) / (1/1000), and Van Wart 2021 Eqs. 3-4 write
   # them as concentrations with initial condition N0. No Neu5Ac volume is
   # defined anywhere, so none is asserted here.
+  paper_specific_parameters <- c("lslope0")
+
   compartmentData <- list(
     depot = list(analyte = "ManNAc", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "ManNAc", units = "mg", specimen = "plasma", verified = TRUE),
@@ -44,7 +46,7 @@ VanWart_2021_mannac <- function() {
       reference_category = NULL,
       notes = paste(
         "Amount of a single administration, not the daily total: a 4 g TID subject carries 4000.",
-        "Enters relative bioavailability as the power term (DOSE_MANNAC_MG / 6000)^e_dose_fdepot,",
+        "Enters relative bioavailability as the power term (DOSE_MANNAC_MG / 6000)^cov_dose_fdepot,",
         "reproducing the control stream line 'IF(DOSEMG.GT.0)F1=1*(DOSEMG/6000)**THETA(11)'",
         "(Online Resource 6). DOSE_MANNAC_MG = 0 leaves F at 1, as in the stream. rxode2 evaluates",
         "F for a dose moved by the absorption lag with the covariates in force when it arrives",
@@ -192,7 +194,7 @@ VanWart_2021_mannac <- function() {
     # 'F for 6 g dose = 1 Fixed'). Check against the Results: (3/6)^-0.405 =
     # 1.32 and (10/6)^-0.405 = 0.81, the printed range of F.
     lfdepot <- fixed(log(1)); label("Relative bioavailability of ManNAc at the 6 g reference dose (unitless)") # Table 4 'F for 6 g dose = 1, Fixed'
-    e_dose_fdepot <- -0.405; label("Power exponent on (dose / 6000 mg) for relative bioavailability (unitless)") # Table 4 'F-Dose slope' = -0.405 (%SEM 39.0); stream F1 = (DOSEMG/6000)**THETA(11)
+    cov_dose_fdepot <- -0.405; label("Power exponent on (dose / 6000 mg) for relative bioavailability (unitless)") # Table 4 'F-Dose slope' = -0.405 (%SEM 39.0); stream F1 = (DOSEMG/6000)**THETA(11)
 
     # IIV: Table 4 prints omega^2 with a '%CV' equal to sqrt(omega^2)
     # (sqrt(0.0697) = 0.264 -> 26.4% CV), so the values are log-scale
@@ -286,7 +288,7 @@ VanWart_2021_mannac <- function() {
     #    (stream: F1 = 1; IF(DOSEMG.GT.0) F1 = (DOSEMG/6000)**THETA(11))
     alag(depot) <- tlag
     fdose <- 1
-    if (DOSE_MANNAC_MG > 0) fdose <- (DOSE_MANNAC_MG / 6000)^e_dose_fdepot
+    if (DOSE_MANNAC_MG > 0) fdose <- (DOSE_MANNAC_MG / 6000)^cov_dose_fdepot
     f(depot) <- exp(lfdepot) * fdose
 
     # 9. Observations: plasma ManNAc (Cc) and plasma Neu5Ac (Cc_neu5ac), both

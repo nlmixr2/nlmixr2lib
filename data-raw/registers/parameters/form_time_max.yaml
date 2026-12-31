@@ -1,0 +1,14 @@
+names:
+- form_time_max
+type: paper-named-param
+role: Signed magnitude, approached as `t >> form_t50`, of a change over time on
+source_aliases:
+- alias: TMAX
+  note: '`TMAX` -- Chudasama 2026 (CPT) Supplementary Table S1, "maximum extent of
+    decrease in'
+  from: bullet
+example_models: Chudasama_2026_enfortumab_mmae.R
+notes: Member of the sigmoidal-in-time `<param>_time_max` / `<param>_t50` family
+gloss: canonical signed maximum magnitude of a time-varying change in a metabolite
+  / payload formation rate
+section: Paper-named mechanistic parameters

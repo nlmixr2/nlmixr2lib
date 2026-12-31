@@ -1,0 +1,33 @@
+names:
+- AUC_RTV
+type: continuous
+scope: specific
+units: mg*h/L
+description: 'Per-subject (time-fixed within an evaluated regimen) ritonavir AUC over
+  the 0-24 h once-daily dosing interval, used as a co-medication exposure covariate
+  driving boosted-protease-inhibitor (atazanavir, lopinavir, darunavir, etc.) clearance
+  in popPK models that account for ritonavir''s CYP3A4-inhibition effect. In Dickinson
+  2009 the value is computed by non-compartmental methods on the observed ritonavir
+  concentration-time profile (WinNonlin 5.2) and feeds the atazanavir CL/F power form
+  `cl = exp(lcl) * (AUC_RTV / 7.52)^cov_aucrtv_cl`. Units: document per-model via `covariateData[[AUC_RTV]]$units`
+  if a different exposure unit is reported.'
+source_aliases:
+- alias: RTVAUC
+  note: '`RTVAUC` -- printed name in Dickinson 2009 Table 1 / Table 3 (the paper writes
+    `RTVAUC0-24` with the dosing-interval subscript; the column name is registered
+    without the subscript to fit standard data-column character constraints).'
+  from: bullet
+example_models: Dickinson_2009_atazanavir.R
+notes: 'Reference: enters via centred power form. Reference value observed: 7.52 mg*h/L
+  (Dickinson 2009 cohort median across HIV-infected and healthy volunteers; healthy
+  7.36, HIV 7.59 per Table 1). Specific scope because the column meaning is tied to
+  ritonavir as the booster drug and to the 0-24 h once-daily dosing-interval AUC convention.
+  Sibling drug-specific AUC canonicals (`AUC_CARBO`, `AUC_GEM`, `AUC_BAST_FW`, `AUC_PAZO`,
+  `AUC_GCV`) follow the same `AUC_<DRUG>` naming pattern. A future PK model that uses
+  a different ritonavir exposure metric (trough concentration, q12h-interval AUC for
+  BID ritonavir regimens) should register a parallel canonical rather than overload
+  `AUC_RTV`. For simulation users without observed ritonavir AUC, the Dickinson 2009
+  cohort median 7.52 mg*h/L reproduces typical-value behaviour (the centring point
+  of the covariate effect).'
+gloss: canonical for ritonavir AUC over the 0-24 h dosing interval
+section: Drug exposure metrics

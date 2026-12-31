@@ -1,0 +1,24 @@
+names:
+- CMAX_CEFEPIME_BRAIN_CORTEX
+type: continuous
+scope: specific
+units: mg/L
+description: Per-subject (time-fixed) maximum cefepime concentration in cerebral-cortex
+  tissue over the first 24 h from the first dose, used as the exposure regressor of
+  an exposure-toxicity model that carries no PK compartments. In Pais 2026 it is read
+  from each rat's empirical-Bayes cortex profile on a 6-min grid (total tissue concentration,
+  ug/g treated as mg/L).
+source_aliases:
+- alias: Cmax_cortex
+  note: '`Cmax_cortex` -- Pais 2026 Figure 5d x-axis label.'
+  from: bullet
+example_models: Pais_2026_cefepime_seizure_cmaxcortex_rat.R
+notes: 'Reference: enters the logit linearly as `logit_slope * (CMAX_CEFEPIME_BRAIN_CORTEX
+  - tc50)`. Pais 2026 cohort median (IQR) 36.0 (16.3-75.6) mg/L. Member of the `CMAX_<DRUG>`
+  family founded by `CMAX_APTM`, with the `_BRAIN_<region>` matrix suffix of `AUC_CEFEPIME_BRAIN_CORTEX`
+  (see that entry). Because the cortex equilibrates slowly (peak about 6 h after an
+  intravenous bolus), this peak is not the plasma Cmax and is not reached at the end
+  of the infusion.'
+gloss: canonical for peak cefepime cerebral-cortex tissue concentration over the first
+  24 h of treatment
+section: Drug exposure metrics

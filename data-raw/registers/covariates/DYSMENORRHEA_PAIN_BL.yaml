@@ -1,0 +1,27 @@
+names:
+- DYSMENORRHEA_PAIN_BL
+type: continuous
+scope: general
+units: (score)
+description: Subject's baseline dysmenorrhea (menstrual pelvic pain) severity from
+  the Daily Assessment of Endometriosis Pain e-diary item, rated daily from 0 (no
+  pain) to 3 (severe pain) and averaged over the last 35 days of screening. Carried
+  into a model as a time-fixed per-subject covariate on PD parameters.
+source_aliases:
+- alias: BLDYS
+  note: '`BLDYS` -- Winzenborg 2020 control stream (Supplementary Material S2) and
+    Table 2 (''BLDYS on logit Pla01D'').'
+  from: bullet
+example_models: Winzenborg_2020_elagolix.R
+notes: 'Reference: continuous, range 0-3. Winzenborg 2020 centres it at 2.17. Member
+  of the `_BL` per-subject-baseline suffix family (see `DSST_BL`): a pre-treatment
+  readout entering PD parameters, with the instrument item spelled out. Sibling of
+  `NONMENSTRUAL_PELVIC_PAIN_BL` (the same diary''s nonmenstrual pelvic pain item).
+  The endometriosis responder end points (Elaris EM-I/II) are built from the change
+  in this score plus rescue-analgesic use and are modelled as outputs (`state_dysmenorrhea`),
+  not supplied as this column. Distinct from `PAIN` (0-100 mm global pain VAS) and
+  from the `SCORE_WOMAC_PAIN` subscale. Register a separate column without the `_BL`
+  suffix if a model needs the time-varying diary score.'
+gloss: canonical for per-subject baseline dysmenorrhea pain score on the 0-3 Daily
+  Assessment of Endometriosis Pain scale
+section: Disease severity scores

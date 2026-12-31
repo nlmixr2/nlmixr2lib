@@ -123,12 +123,12 @@ Gomes_2017_gentamicin_icu <- function() {
     # ---------------------------------------------------------------------
 
     # Metabolic (non-renal) clearance per 70 kg total body weight.
-    lcl_nonren <- log(0.2765)
+    lcl_nonrenal <- log(0.2765)
     label("Metabolic clearance CLm at 70 kg total body weight (L/h)") # Table 3 'ICU model' CLm mean 0.277, SD 0.138; S2 Data CLm 0.2765 SD 0.1382
 
     # fr, renal gentamicin clearance as a fraction of creatinine clearance
     # (both in L/h), on the log scale to carry its variability.
-    le_crcl_cl_renal <- log(0.8993)
+    lcov_crcl_cl_renal <- log(0.8993)
     label("Renal gentamicin clearance as a fraction fr of creatinine clearance (unitless)") # Table 3 'ICU model' fr mean 0.899, SD 0.417; S2 Data fr 0.8993 SD 0.4167
 
     # Volume coefficient per kg of fat-corrected lean body mass.
@@ -141,12 +141,12 @@ Gomes_2017_gentamicin_icu <- function() {
     # gentamicin models in Gomes 2017, which state every volume in
     # L/kgLBMc (Table 3); the paper's Figure 1 ICU-model peak is reproduced
     # with this value (see the vignette).
-    e_wt_vd <- fixed(0.4)
+    cov_wt_vd <- fixed(0.4)
     label("Fat-distribution fraction fd weighting (WT - LBM) inside LBMc (unitless)") # back-solved from S1 Data sheet 'The Hague' LBM / LBMc / Weight columns; Methods cite reference 28 for the fat correction
 
     # IIV: log(1 + CV^2) of the S2 Data natural-scale SDs.
-    etalcl_nonren ~ 0.222999 # CLm SD 0.1382 / mean 0.2765 -> CV 50.0 %
-    etale_crcl_cl_renal ~ 0.194499 # fr SD 0.4167 / mean 0.8993 -> CV 46.3 %
+    etalcl_nonrenal ~ 0.222999 # CLm SD 0.1382 / mean 0.2765 -> CV 50.0 %
+    etalcov_crcl_cl_renal ~ 0.194499 # fr SD 0.4167 / mean 0.8993 -> CV 46.3 %
     etalvd ~ 0.092678 # Vd SD 0.1043 / mean 0.3347 -> CV 31.2 %
 
     # Residual error: the EMIT assay-error polynomial used for modeling
@@ -157,7 +157,7 @@ Gomes_2017_gentamicin_icu <- function() {
     label("Assay SD polynomial intercept S0 (mg/L)") # Methods 'SD = 0.0766 + 0.0006 C + 0.0064 C2'
     propSd <- fixed(0.0006)
     label("Assay SD polynomial linear coefficient S1 (fraction)") # Methods 'SD = 0.0766 + 0.0006 C + 0.0064 C2'
-    quadSd <- fixed(0.0064)
+    quad_sd <- fixed(0.0064)
     label("Assay SD polynomial quadratic coefficient S2 (L/mg)") # Methods 'SD = 0.0766 + 0.0006 C + 0.0064 C2'
   })
 
@@ -168,16 +168,16 @@ Gomes_2017_gentamicin_icu <- function() {
     ibw <- (50 - 4.5 * SEXF) + 2.3 * (HT / 2.54 - 60)
     lbm <- ibw
     if (WT < ibw) lbm <- WT
-    lbmc <- lbm + e_wt_vd * (WT - lbm)
+    lbmc <- lbm + cov_wt_vd * (WT - lbm)
 
     # Cockcroft-Gault creatinine clearance from mL/min to L/h.
     clcr <- 0.06 * CRCL
 
     # Methods: CL = CLm * (BW / 70) + fr * CLcr.
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren) * (WT / 70)
-    fr <- exp(le_crcl_cl_renal + etale_crcl_cl_renal)
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal) * (WT / 70)
+    fr <- exp(lcov_crcl_cl_renal + etalcov_crcl_cl_renal)
     cl_renal <- fr * clcr
-    cl <- cl_nonren + cl_renal
+    cl <- cl_nonrenal + cl_renal
 
     # Volume = Vd (L/kg LBMc) * LBMc.
     vd <- exp(lvd + etalvd)
@@ -189,7 +189,7 @@ Gomes_2017_gentamicin_icu <- function() {
     d/dt(central) <- -kel * central
 
     Cc <- central / vc
-    sdCc <- addSd + propSd * Cc + quadSd * Cc^2
+    sdCc <- addSd + propSd * Cc + quad_sd * Cc^2
     Cc ~ add(sdCc)
   })
 }

@@ -49,26 +49,26 @@ estimates in one place for review.
 |--------------------------------------------------------|------------------------|-----------------|
 | Logistic growth + linear drug effect (size, Eq. 2)     | n/a                    | Schindler 2017 Eq. 2; Results "Joint tumor model" |
 | Indirect response, drug stimulates output (density, Eq. 3) | n/a               | Schindler 2017 Eq. 3; Results "Joint tumor model" |
-| `lS0_mtd_pop1_l1` (MTD lesion 1, subpop 1)             | log(76.6 mm)           | Table 2 row "S0, pop1", MTD lesion 1 |
-| `lS0_mtd_pop1_l2` (MTD lesion 2, subpop 1)             | log(41.9 mm)           | Table 2 row "S0, pop1", MTD lesion 2 |
-| `lS0_mtd_pop2_l1` (MTD lesion 1, subpop 2)             | log(20.9 mm)           | Table 2 row "S0, pop2", MTD lesion 1 |
-| `lS0_mtd_pop2_l2` (MTD lesion 2, subpop 2)             | log(14.2 mm)           | Table 2 row "S0, pop2", MTD lesion 2 |
-| `lSmax_mtd_l1`, `lSmax_mtd_l2`                         | log(171), log(125) mm  | Table 2 row "Smax", MTD |
-| `lKG_mtd`                                              | log(0.00176 /week)     | Table 2 row "KG", MTD |
+| `ls0_mtd_pop1_l1` (MTD lesion 1, subpop 1)             | log(76.6 mm)           | Table 2 row "S0, pop1", MTD lesion 1 |
+| `ls0_mtd_pop1_l2` (MTD lesion 2, subpop 1)             | log(41.9 mm)           | Table 2 row "S0, pop1", MTD lesion 2 |
+| `ls0_mtd_pop2_l1` (MTD lesion 1, subpop 2)             | log(20.9 mm)           | Table 2 row "S0, pop2", MTD lesion 1 |
+| `ls0_mtd_pop2_l2` (MTD lesion 2, subpop 2)             | log(14.2 mm)           | Table 2 row "S0, pop2", MTD lesion 2 |
+| `lsmax_mtd_l1`, `lsmax_mtd_l2`                         | log(171), log(125) mm  | Table 2 row "Smax", MTD |
+| `lkgrow_mtd`                                              | log(0.00176 /week)     | Table 2 row "KG", MTD |
 | `lk_mtd`                                               | log(0.0475 /week)      | Table 2 row "k", MTD |
-| `lKdrug_mtd`                                           | log(0.0124 /week)      | Table 2 row "Kdrug,S", MTD |
-| `lS0_vact_pop1_l1`, `..._l2`                           | log(161), log(29.7) mL | Table 2 row "S0, pop1", Vactual |
-| `lS0_vact_pop2_l1`, `..._l2`                           | log(3.45), log(1.21) mL | Table 2 row "S0, pop2", Vactual |
-| `lSmax_vact_l1`, `lSmax_vact_l2`                       | log(1190), log(540) mL | Table 2 row "Smax", Vactual |
-| `lKG_vact`, `lk_vact`, `lKdrug_vact`                   | log(0.00861), log(0.0469), log(0.0547) /week | Table 2 rows "KG / k / Kdrug,S" Vactual |
-| `lS0_vell_pop1_l1`, `..._l2`                           | log(187), log(33.4) mL | Table 2 row "S0, pop1", Vellipsoid |
-| `lS0_vell_pop2_l1`, `..._l2`                           | log(3.93), log(1.27) mL | Table 2 row "S0, pop2", Vellipsoid |
-| `lSmax_vell_l1`, `lSmax_vell_l2`                       | log(1230), log(588) mL | Table 2 row "Smax", Vellipsoid (95 % LL CI 685-3260 for lesion 1) |
-| `lKG_vell`, `lk_vell`, `lKdrug_vell`                   | log(0.00882), log(0.0508), log(0.0610) /week | Table 2 rows Vellipsoid |
+| `lkdrug_mtd`                                           | log(0.0124 /week)      | Table 2 row "Kdrug,S", MTD |
+| `ls0_vact_pop1_l1`, `..._l2`                           | log(161), log(29.7) mL | Table 2 row "S0, pop1", Vactual |
+| `ls0_vact_pop2_l1`, `..._l2`                           | log(3.45), log(1.21) mL | Table 2 row "S0, pop2", Vactual |
+| `lsmax_vact_l1`, `lsmax_vact_l2`                       | log(1190), log(540) mL | Table 2 row "Smax", Vactual |
+| `lkgrow_vact`, `lk_vact`, `lkdrug_vact`                   | log(0.00861), log(0.0469), log(0.0547) /week | Table 2 rows "KG / k / Kdrug,S" Vactual |
+| `ls0_vell_pop1_l1`, `..._l2`                           | log(187), log(33.4) mL | Table 2 row "S0, pop1", Vellipsoid |
+| `ls0_vell_pop2_l1`, `..._l2`                           | log(3.93), log(1.27) mL | Table 2 row "S0, pop2", Vellipsoid |
+| `lsmax_vell_l1`, `lsmax_vell_l2`                       | log(1230), log(588) mL | Table 2 row "Smax", Vellipsoid (95 % LL CI 685-3260 for lesion 1) |
+| `lkgrow_vell`, `lk_vell`, `lkdrug_vell`                   | log(0.00882), log(0.0508), log(0.0610) /week | Table 2 rows Vellipsoid |
 | `Ppop1` (mixture probability, common to size models)   | 0.348                  | Table 2 row "Ppop1" (recorded in `covariateData[[MIX_LARGE_BASE]]$notes`) |
-| `lD0`, `lkout_dens`, `lKdrug_dens`                     | log(59.0), log(0.0935), log(0.154) | Table 3 rows "D0 / kout / Kdrug,D" |
+| `lD0`, `lkout_dens`, `lkdrug_dens`                     | log(59.0), log(0.0935), log(0.154) | Table 3 rows "D0 / kout / Kdrug,D" |
 | Box-Cox D0 shape                                       | -1.06 (CI -2.01 to -0.397) | Table 3 footnote a (not encoded; see Assumptions below) |
-| `propSd_mtd_*`, `propSd_vact_*`, `propSd_vell_*`, `propSd_dens_*` | 0.140 / 0.368 / 0.433 / 0.206 | Table 2 / Table 3 rows "RUV (%)" |
+| `expSd_mtd_*`, `expSd_vact_*`, `expSd_vell_*`, `expSd_dens_*` | 0.140 / 0.368 / 0.433 / 0.206 | Table 2 / Table 3 rows "RUV (%)" |
 | Per-subpopulation IIV on `S0` (per metric)             | CV % per subpop        | Table 2 column "IIV, CV% (RSE%)" |
 | IIV on KG, Kdrug,S (per size metric)                   | CV %                   | Table 2 column "IIV, CV% (RSE%)" |
 | IIV / ILV on D0 and Kdrug,D                            | CV %                   | Table 3 columns "IIV / ILV CV% (RSE%)" |

@@ -1,0 +1,28 @@
+names:
+- MET_GE1
+type: binary
+scope: general
+units: (binary)
+description: 'Binary indicator dichotomising the count of baseline metastatic sites
+  at 1, i.e. presence versus absence of metastatic disease at baseline: 1 = patient
+  has at least one documented metastatic site at baseline, 0 = no metastases (locally
+  advanced disease only). Time-fixed per subject.'
+reference_category: 0 (no metastases at baseline). A model may use the metastatic
+  group as its reference by writing the effect on `(1 - MET_GE1)`; document that in
+  the model's `covariateData[[MET_GE1]]$notes`.
+source_aliases:
+- alias: METAS
+  note: '`METAS` -- Liu 2023 bintrafusp alfa multistate model (Appendix S2 control
+    stream; Table 1 row ''Metastases''). Coded INVERSELY in the source: Supplementary
+    Table S3 ''Metastases (0:Yes or 1:No)'', so `METAS = 1 - MET_GE1`.'
+  from: bullet
+example_models:
+- Liu_2023_bintrafuspAlfa_multistate.R
+- Liu_2023_bintrafuspAlfa_multistate_dose.R
+notes: Lowest-split sibling of `MET_GE2` (Bruno 2012), `MET_GE3` (Terranova 2022)
+  and `MET_GE4` (Bruno 2005), registered under the per-split naming those entries
+  prescribe. `MET_GE1 >= MET_GE2 >= MET_GE3 >= MET_GE4` holds by construction for
+  the same patient. Distinct from `LMET` (liver metastases specifically); a `MET_GE1
+  = 1` patient may have `LMET = 0`.
+gloss: canonical for presence of metastases at baseline (>= 1 metastatic site) indicator
+section: Oncology

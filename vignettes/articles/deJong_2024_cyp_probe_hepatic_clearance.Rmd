@@ -1,0 +1,629 @@
+---
+title: "CYP450 probe drug hepatic plasma clearance (de Jong 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{CYP450 probe drug hepatic plasma clearance (de Jong 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE, results = "asis"}
+mod <- readModelDb("deJong_2024_cyp_probe_hepatic_clearance")
+ui <- rxode2::rxode(mod)
+cat("* Citation: ", ui$reference, "\n", sep = "")
+cat("* Description: ", ui$description, "\n", sep = "")
+cat("* Article: <https://doi.org/10.1007/s40262-024-01426-8>\n")
+```
+
+de Jong 2024 evaluates whether changes in total plasma clearance (`CLp`) of 13
+cytochrome P450 (CYP) phenotyping cocktail probe drugs are sensitive and
+specific proxies for altered in vivo CYP enzyme activity (`CLint`) under
+(patho)physiological conditions such as inflammation. The model is a static
+physiologically based pharmacokinetic (PBPK) hepatic clearance workflow:
+
+- Microsomal intrinsic clearance (`CLint,mic`, uL/min/mg protein) is scaled to
+  whole-liver intrinsic clearance (`CLint`, mL/min) using a reference human
+  liver weight (`1614 g`) and microsomal protein per gram of liver
+  (`MPPGL = 39.79 mg/g`, Eq. 6; Online Resource 3).
+- Hepatic plasma clearance (`CLp`, mL/min) is computed from the axial
+  dispersion liver model with dispersion number `DN = 0.17` (Eqs. 1-4):
+  `RN = (fu / B/P) * (CLint / Qh)`, `a = sqrt(1 + 4 * RN * DN)`,
+  `EH = 1 - 4*a / ((1+a)^2 * exp((a-1)/(2*DN)) - (1-a)^2 * exp(-(a+1)/(2*DN)))`,
+  and `CLp = Qh * EH * B/P`.
+- Inflammation-driven shifts in non-metabolic determinants follow Eqs. 7-9:
+  `fu` scales with serum albumin concentration (`ALB`), `B/P` scales with
+  hematocrit (`HCT`, assessed independently of the `fu` shift), and hepatic
+  blood flow scales as 25% of cardiac output (`Qh = 0.25 * CO`).
+
+The model has no time course, compartments, or dosing: each record returns the
+clearances implied by its physiological covariates (`ALB`, `HCT`) and fixed
+drug/physiology placeholders (`clint`, `fu`, `bpr`, `qc`, `hct_ref`). Default
+drug placeholders match caffeine (matching the default probe in Online Resource
+3) and can be overridden per record as data columns to evaluate all 13 probe
+drugs or custom compounds.
+
+# Population
+
+No new clinical cohort was recruited. The study compiles reference healthy
+adult physiology (`liver_mass = 1614 g`, `MPPGL = 39.79 mg/g`,
+`Qh = 1500 mL/min` from `CO = 6 L/min`, `ALB = 42 g/L`, `HCT = 45%`) and
+drug-specific inputs (`CLint,mic`, `fu`, `B/P`) for 13 probe drugs covering six
+CYP isoenzymes:
+
+- **CYP1A2:** caffeine
+- **CYP2B6:** bupropion, efavirenz
+- **CYP2C9:** S-warfarin, losartan, flurbiprofen, tolbutamide, diclofenac
+- **CYP2C19:** omeprazole
+- **CYP2D6:** dextromethorphan, metoprolol
+- **CYP3A4:** midazolam, quinine
+
+Pathophysiological scenarios represent three inflammatory conditions (Online
+Resource 1 Table 6): chronic inflammation in rheumatoid arthritis (RA;
+`ALB = 24 g/L`, `HCT = 36.15%`, `CO = 6.2 L/min`), acute inflammation after
+surgery (`ALB = 26 g/L`, `HCT = 27.2%`, `CO` not reported), and acute COVID-19
+infection (`ALB = 21.5 g/L`, `HCT = 37.45%`, `CO = 8.8 L/min`).
+
+The same metadata is available programmatically via
+`rxode2::rxode(readModelDb("deJong_2024_cyp_probe_hepatic_clearance"))$population`.
+
+# Source trace
+
+Every `ini()` entry carries an inline source comment in
+`inst/modeldb/pharmacokinetics/deJong_2024_cyp_probe_hepatic_clearance.R`. The
+tables below consolidate all equations, system parameters, dimensional checks,
+and the 13 probe drug parameter sets.
+
+## Equations and system parameters
+
+| Quantity / parameter | Value / expression | Units | Source location |
+|---|---|---|---|
+| `cl_plasma` (Eq. 1) | `q_liver * eh * bpr_eff` | mL/min | Main text Eq. 1; Online Resource 3 line 111 |
+| `eh` (Eq. 2) | `1 - 4*a_disp / ((1+a_disp)^2*exp((a_disp-1)/(2*dn)) - (1-a_disp)^2*exp(-(a_disp+1)/(2*dn)))` | unitless | Main text Eq. 2; Online Resource 3 line 111 |
+| `a_disp` (Eq. 3) | `sqrt(1 + 4 * rn * dn)` | unitless | Main text Eq. 3; Online Resource 3 line 110 |
+| `rn` (Eq. 4) | `(fu_eff / bpr_eff) * (clint_liver / q_liver)` | unitless | Main text Eq. 4; Online Resource 3 line 109 |
+| `clint_liver` (Eq. 6) | `mppgl * liver_mass * clint / 1000` | mL/min | Main text Eq. 6; Online Resource 3 line 135 |
+| `fu_eff` (Eq. 7) | `1 / (1 + (1 - fu) * (ALB / alb_ref) / fu)` | fraction | Main text Eq. 7 |
+| `bpr_eff` (Eq. 8) | `1 + (HCT / 100) * (fu * kp_rbc - 1)` | unitless | Main text Eq. 8 |
+| `q_liver` (Eq. 9) | `fq_liver * qc * 1000` | mL/min | Main text Eq. 9; Online Resource 2 p. 1 |
+| `mppgl` | `39.79` | mg/g | Online Resource 1 Table 5 header; Online Resource 3 line 117 |
+| `liver_mass` | `1614` | g | Online Resource 1 Table 5 header; Online Resource 3 line 116 |
+| `dn` | `0.17` | unitless | Main text after Eq. 4; Online Resource 3 line 108 |
+| `fq_liver` | `0.25` | fraction | Main text Eq. 9 |
+| `qc` | `6` | L/min | Online Resource 1 Table 6 (`CO` healthy; gives `Qh = 1500 mL/min`) |
+| `alb_ref` | `42` | g/L | Online Resource 1 Table 6 (`42 mg/mL = 42 g/L`) |
+| `hct_ref` | `0.45` | fraction | Online Resource 1 Table 6 (`Haematocrit` healthy) |
+| `clint`, `fu`, `bpr` | `2.24`, `0.64`, `1` (caffeine placeholders) | uL/min/mg, fraction, unitless | Online Resource 1 Tables 4-5; Online Resource 3 lines 25, 77-81 |
+
+## Dimensional analysis
+
+- `clint_liver`: `[mg/g] * [g] * [uL/min/mg] / 1000 [uL/mL]` = `mL/min`.
+- `fu_eff`: ratio `ALB / alb_ref` is `[g/L] / [g/L]` = unitless; `fu_eff` is
+  dimensionless in `(0, 1]`.
+- `bpr_eff`: `hct_frac = HCT [%] / 100` is a dimensionless fraction;
+  `kp_rbc = (bpr - 1 + hct_ref) / (hct_ref * fu)` is unitless; `bpr_eff` is
+  unitless.
+- `q_liver`: `fq_liver [fraction] * qc [L/min] * 1000 [mL/L]` = `mL/min`.
+- `rn`: `(fu_eff / bpr_eff) * (clint_liver [mL/min] / q_liver [mL/min])` =
+  unitless.
+- `a_disp`, `eh`: functions of dimensionless `rn` and `dn` = unitless.
+- `cl_plasma`: `q_liver [mL/min] * eh [unitless] * bpr_eff [unitless]` =
+  `mL/min`.
+
+## Probe drug parameter table (Online Resource 1 Tables 4-5; Online Resource 3)
+
+```{r probe-table}
+probes <- tibble::tribble(
+  ~enzyme,   ~drug,              ~clint,  ~fu,     ~bpr,  ~clp_tab3,
+  "CYP1A2",  "Caffeine",           2.24,  0.6400,  1.000,   88.561,
+  "CYP2B6",  "Bupropion",         15.22,  0.1600,  0.420,  134.470,
+  "CYP2B6",  "Efavirenz",         22.59,  0.0050,  0.740,    7.220,
+  "CYP2C9",  "S-warfarin",         3.22,  0.0100,  0.550,    2.060,
+  "CYP2C9",  "Losartan",          37.90,  0.0140,  0.612,   33.280,
+  "CYP2C9",  "Flurbiprofen",     139.46,  0.0017,  1.000,   15.130,
+  "CYP2C9",  "Tolbutamide",        3.54,  0.0500,  0.750,   11.290,
+  "CYP2C9",  "Diclofenac",       145.72,  0.0030,  0.550,   27.470,
+  "CYP2C19", "Omeprazole",        21.33,  0.0500,  0.590,   65.230,
+  "CYP2D6",  "Dextromethorphan",  31.97,  0.3500,  1.500,  593.310,
+  "CYP2D6",  "Metoprolol",         5.00,  0.9300,  1.130,  267.840,
+  "CYP3A4",  "Midazolam",        475.47,  0.0300,  0.550,  513.800,
+  "CYP3A4",  "Quinine",            9.20,  0.2000,  2.000,  115.240
+)
+
+solve_rows <- function(d) {
+  d$id <- seq_len(nrow(d))
+  d$time <- 0
+  d$evid <- 0
+  out <- as.data.frame(rxode2::rxSolve(ui, d, returnType = "data.frame"))
+  stopifnot(!anyNA(out$cl_plasma))
+  if (is.null(out$id)) out$id <- 1L
+  out[match(d$id, out$id), , drop = FALSE]
+}
+
+probes |>
+  select(enzyme, drug, clint, fu, bpr) |>
+  rename(
+    "CYP isoenzyme" = enzyme,
+    "Probe drug" = drug,
+    "CLint,mic (uL/min/mg)" = clint,
+    "fu (healthy)" = fu,
+    "B/P (healthy)" = bpr
+  ) |>
+  knitr::kable(digits = 4, caption = "Healthy probe-drug parameters from Online Resource 1 Tables 4-5 and Online Resource 3.")
+```
+
+# Checks against the paper
+
+## Healthy hepatic plasma clearance (Online Resource 1 Table 3)
+
+```{r table-3}
+healthy_sim <- solve_rows(
+  probes |> mutate(ALB = 42, HCT = 45, qc = 6)
+)
+
+tab3_cmp <- probes |>
+  mutate(
+    clint_liver = healthy_sim$clint_liver,
+    eh = healthy_sim$eh,
+    clp_model = healthy_sim$cl_plasma,
+    diff_ml_min = clp_model - clp_tab3,
+    pct_diff = 100 * (clp_model - clp_tab3) / clp_tab3
+  )
+
+tab3_cmp |>
+  select(enzyme, drug, clint_liver, eh, clp_tab3, clp_model, diff_ml_min) |>
+  rename(
+    "CYP" = enzyme,
+    "Probe drug" = drug,
+    "Whole-liver CLint (mL/min)" = clint_liver,
+    "EH" = eh,
+    "Table 3 CLp (mL/min)" = clp_tab3,
+    "Model CLp (mL/min)" = clp_model,
+    "Difference (mL/min)" = diff_ml_min
+  ) |>
+  knitr::kable(digits = 3, caption = "Predicted healthy hepatic plasma clearance versus Online Resource 1 Table 3.")
+
+stopifnot(max(abs(tab3_cmp$diff_ml_min)) < 0.01)
+```
+
+All 13 probe drugs match Online Resource 1 Table 3 within `0.005 mL/min`
+(pure two-decimal rounding of the printed table).
+
+## Univariate sensitivity and specificity (Figure 3)
+
+Following Methods, `CLint` and `fu` are varied from `-90%` to `+150%` (capped
+at `fu = 1`, which limits metoprolol to `+7.5%` and caffeine to `+56.25%`),
+and `B/P` and `Qh` are varied from `-50%` to `+50%`.
+
+```{r figure-3, fig.width = 10, fig.height = 9, fig.cap = "Replicates Figure 3 of de Jong 2024: percentage change in hepatic plasma clearance resulting from univariate changes in CLint (sensitivity) and in fu, B/P and Qh (specificity). Dashed lines show the ideal probe profile (identity for CLint; zero change for fu, B/P and Qh)."}
+probes_base <- tab3_cmp |> select(enzyme, drug, clint, fu, bpr, clp0 = clp_model)
+
+grid_clint <- tidyr::crossing(probes_base, pct = seq(-90, 150, by = 5)) |>
+  mutate(
+    param = "CLint",
+    clint = clint * (1 + pct / 100),
+    ALB = 42, HCT = 45, qc = 6
+  )
+
+grid_fu <- tidyr::crossing(probes_base, pct = seq(-90, 150, by = 5)) |>
+  filter(fu * (1 + pct / 100) <= 1 + 1e-9) |>
+  mutate(
+    param = "fu",
+    fu = pmin(1, fu * (1 + pct / 100)),
+    ALB = 42, HCT = 45, qc = 6
+  )
+
+grid_bp <- tidyr::crossing(probes_base, pct = seq(-50, 50, by = 5)) |>
+  mutate(
+    param = "B/P",
+    bpr = bpr * (1 + pct / 100),
+    ALB = 42, HCT = 45, qc = 6
+  )
+
+grid_qh <- tidyr::crossing(probes_base, pct = seq(-50, 50, by = 5)) |>
+  mutate(
+    param = "Qh",
+    ALB = 42, HCT = 45, qc = 6 * (1 + pct / 100)
+  )
+
+sens_grid <- bind_rows(grid_clint, grid_fu, grid_bp, grid_qh)
+sens_out <- solve_rows(sens_grid)
+sens_df <- sens_grid |>
+  mutate(
+    dclp_pct = 100 * (sens_out$cl_plasma / clp0 - 1),
+    param = factor(param, levels = c("CLint", "fu", "B/P", "Qh")),
+    enzyme = factor(enzyme, levels = c("CYP3A4", "CYP2D6", "CYP2C19", "CYP2C9", "CYP2B6", "CYP1A2"))
+  )
+
+ideal_df <- bind_rows(
+  tibble::tibble(param = "CLint", x = c(-90, 150), y = c(-90, 150)),
+  tibble::tibble(param = "fu",    x = c(-90, 150), y = c(0, 0)),
+  tibble::tibble(param = "B/P",   x = c(-50, 50),  y = c(0, 0)),
+  tibble::tibble(param = "Qh",    x = c(-50, 50),  y = c(0, 0))
+) |>
+  tidyr::crossing(enzyme = levels(sens_df$enzyme)) |>
+  mutate(
+    param = factor(param, levels = c("CLint", "fu", "B/P", "Qh")),
+    enzyme = factor(enzyme, levels = levels(sens_df$enzyme))
+  )
+
+ggplot(sens_df, aes(pct, dclp_pct, colour = drug)) +
+  geom_line(data = ideal_df, aes(x, y), inherit.aes = FALSE, linetype = "dashed", colour = "grey40") +
+  geom_line(linewidth = 0.7) +
+  facet_grid(enzyme ~ param, scales = "free_x") +
+  labs(
+    x = "Univariate parameter change (%)",
+    y = "Change in plasma clearance (%)",
+    colour = "Probe drug"
+  ) +
+  theme_bw()
+```
+
+Verify the headline sensitivity and specificity values reported in the Abstract
+and Results:
+
+```{r figure-3-checks}
+mdz_clint_150 <- sens_df |>
+  filter(drug == "Midazolam", param == "CLint", pct == 150) |>
+  pull(dclp_pct)
+mdz_bp_m50 <- sens_df |>
+  filter(drug == "Midazolam", param == "B/P", pct == -50) |>
+  pull(dclp_pct)
+mdz_qh_m50 <- sens_df |>
+  filter(drug == "Midazolam", param == "Qh", pct == -50) |>
+  pull(dclp_pct)
+non_mdz_max_bp_qh <- sens_df |>
+  filter(drug != "Midazolam", param %in% c("B/P", "Qh")) |>
+  summarise(max_abs = max(abs(dclp_pct))) |>
+  pull(max_abs)
+
+checks_fig3 <- tibble::tribble(
+  ~Claim, ~Published, ~Model,
+  "Midazolam CLp change at +150% CLint (%)", "+41", sprintf("%+.2f", mdz_clint_150),
+  "Midazolam CLp change at -50% B/P (%)", "-35 (prose)", sprintf("%+.2f", mdz_bp_m50),
+  "Midazolam CLp change at -50% Qh (%)", "-35 (prose)", sprintf("%+.2f", mdz_qh_m50),
+  "Max |CLp change| for non-midazolam probes at +/-50% B/P or Qh (%)", "< 16", sprintf("%.2f", non_mdz_max_bp_qh)
+)
+knitr::kable(checks_fig3, caption = "Verification of Figure 3 and Abstract/Results headline metrics.")
+
+stopifnot(
+  length(mdz_clint_150) == 1L,
+  abs(mdz_clint_150 - 41) < 1,
+  abs(mdz_bp_m50 - mdz_qh_m50) < 1e-10,
+  abs(mdz_bp_m50 - (-35)) < 2,
+  non_mdz_max_bp_qh < 16
+)
+```
+
+## Inflammation-induced changes in fu, B/P and Qh (Figure 4 and Online Resource 1 Table 7)
+
+```{r figure-4-and-table-7, fig.width = 10, fig.height = 4.5, fig.cap = "Replicates Figure 4 of de Jong 2024: percentage change in fraction unbound (fu) across rheumatoid arthritis (RA), surgery, and acute COVID-19 infection derived from serum albumin concentrations (Eq. 7; midazolam COVID-19 fixed to 0% per Table 7 footnote)."}
+infl_cond <- tibble::tribble(
+  ~condition,                      ~ALB,  ~HCT,  ~qc,
+  "Chronic inflammation (RA)",     24.0,  36.15, 6.2,
+  "Acute inflammation (surgery)",  26.0,  27.20, 6.0,
+  "Acute infection (COVID-19)",    21.5,  37.45, 8.8
+)
+
+# Univariate albumin effect (HCT and qc held healthy)
+infl_fu_grid <- tidyr::crossing(probes_base, infl_cond |> select(condition, ALB)) |>
+  mutate(HCT = 45, qc = 6)
+infl_fu_out <- solve_rows(infl_fu_grid)
+infl_fu_df <- infl_fu_grid |>
+  mutate(
+    dfu_pct_eq7 = 100 * (infl_fu_out$fu_eff / fu - 1),
+    dclp_fu_pct = 100 * (infl_fu_out$cl_plasma / clp0 - 1),
+    # Online Resource 1 Table 7 footnote: midazolam COVID-19 fu change set to 0%
+    dfu_pct_fig4 = ifelse(drug == "Midazolam" & condition == "Acute infection (COVID-19)", 0, dfu_pct_eq7),
+    enzyme = factor(enzyme, levels = c("CYP3A4", "CYP2D6", "CYP2C19", "CYP2C9", "CYP2B6", "CYP1A2")),
+    condition = factor(condition, levels = c("Chronic inflammation (RA)", "Acute inflammation (surgery)", "Acute infection (COVID-19)"))
+  )
+
+ggplot(infl_fu_df, aes(drug, dfu_pct_fig4, fill = condition)) +
+  geom_col(position = position_dodge(width = 0.8), width = 0.72) +
+  facet_grid(. ~ enzyme, scales = "free_x", space = "free_x") +
+  labs(x = "Probe drug", y = "Change in fu (%)", fill = "Pathophysiological condition") +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 35, hjust = 1), legend.position = "bottom")
+```
+
+Compare model-predicted `fu`, `B/P`, and `Qh` percentage changes against all
+39 rows of Online Resource 1 Table 7:
+
+```{r table-7-check}
+tab7 <- read.csv(text = "
+drug,condition,fu_t7,bp_t7,qh_t7
+Caffeine,Acute infection (COVID-19),21,0,47
+Caffeine,Chronic inflammation (RA),18,0,3
+Caffeine,Acute inflammation (surgery),16,0,NA
+Bupropion,Acute infection (COVID-19),69,15,47
+Bupropion,Chronic inflammation (RA),56,20,3
+Bupropion,Acute inflammation (surgery),47,49,NA
+Efavirenz,Acute infection (COVID-19),94,4,47
+Efavirenz,Chronic inflammation (RA),74,5,3
+Efavirenz,Acute inflammation (surgery),61,12,NA
+S-warfarin,Acute infection (COVID-19),94,9,47
+S-warfarin,Chronic inflammation (RA),74,12,3
+S-warfarin,Acute inflammation (surgery),61,29,NA
+Losartan,Acute infection (COVID-19),93,7,47
+Losartan,Chronic inflammation (RA),73,9,3
+Losartan,Acute inflammation (surgery),60,22,NA
+Flurbiprofen,Acute infection (COVID-19),95,0,47
+Flurbiprofen,Chronic inflammation (RA),75,0,3
+Flurbiprofen,Acute inflammation (surgery),61,0,NA
+Tolbutamide,Acute infection (COVID-19),86,4,47
+Tolbutamide,Chronic inflammation (RA),69,5,3
+Tolbutamide,Acute inflammation (surgery),57,12,NA
+Diclofenac,Acute infection (COVID-19),95,9,47
+Diclofenac,Chronic inflammation (RA),75,12,3
+Diclofenac,Acute inflammation (surgery),61,29,NA
+Omeprazole,Acute infection (COVID-19),86,8,47
+Omeprazole,Chronic inflammation (RA),69,10,3
+Omeprazole,Acute inflammation (surgery),57,25,NA
+Dextromethorphan,Acute infection (COVID-19),46,-4,47
+Dextromethorphan,Chronic inflammation (RA),39,-5,3
+Dextromethorphan,Acute inflammation (surgery),33,-12,NA
+Metoprolol,Acute infection (COVID-19),4,-1,47
+Metoprolol,Chronic inflammation (RA),3,-2,3
+Metoprolol,Acute inflammation (surgery),3,-4,NA
+Midazolam,Acute infection (COVID-19),0,9,47
+Midazolam,Chronic inflammation (RA),71,12,3
+Midazolam,Acute inflammation (surgery),59,29,NA
+Quinine,Acute infection (COVID-19),64,-6,47
+Quinine,Chronic inflammation (RA),52,-7,3
+Quinine,Acute inflammation (surgery),44,-18,NA
+")
+
+# Univariate B/P (at printed Table 6 hct_ref = 0.45 and back-solved hct_ref = 0.421) and Qh
+infl_bp45_grid <- tidyr::crossing(probes_base, infl_cond |> select(condition, HCT)) |>
+  mutate(ALB = 42, qc = 6, hct_ref = 0.45)
+infl_bp45_out <- solve_rows(infl_bp45_grid)
+
+infl_bp421_grid <- infl_bp45_grid |> mutate(hct_ref = 0.421)
+infl_bp421_out <- solve_rows(infl_bp421_grid)
+
+infl_qh_grid <- tidyr::crossing(probes_base, infl_cond |> select(condition, qc)) |>
+  mutate(ALB = 42, HCT = 45)
+infl_qh_out <- solve_rows(infl_qh_grid)
+
+tab7_cmp <- tab7 |>
+  left_join(
+    infl_fu_df |> mutate(condition = as.character(condition)) |>
+      select(drug, condition, dfu_pct_fig4),
+    by = c("drug", "condition")
+  ) |>
+  left_join(
+    infl_bp45_grid |> mutate(dbp_45 = 100 * (infl_bp45_out$bpr_eff / bpr - 1)) |>
+      select(drug, condition, dbp_45),
+    by = c("drug", "condition")
+  ) |>
+  left_join(
+    infl_bp421_grid |> mutate(dbp_421 = 100 * (infl_bp421_out$bpr_eff / bpr - 1)) |>
+      select(drug, condition, dbp_421),
+    by = c("drug", "condition")
+  ) |>
+  left_join(
+    infl_qh_grid |> mutate(dqh = 100 * (infl_qh_out$q_liver / 1500 - 1)) |>
+      select(drug, condition, dqh),
+    by = c("drug", "condition")
+  )
+
+tab7_summary <- tibble::tribble(
+  ~Metric, ~Max_abs_rounded_diff_pp,
+  "fu change (%) vs Table 7 (all 39 rows)",
+  max(abs(round(tab7_cmp$dfu_pct_fig4) - tab7_cmp$fu_t7)),
+  "Qh change (%) vs Table 7 (26 non-NA rows)",
+  max(abs(round(tab7_cmp$dqh[!is.na(tab7_cmp$qh_t7)]) - tab7_cmp$qh_t7[!is.na(tab7_cmp$qh_t7)])),
+  "B/P change (%) vs Table 7 with printed Table 6 hct_ref = 0.45",
+  max(abs(round(tab7_cmp$dbp_45) - tab7_cmp$bp_t7)),
+  "B/P change (%) vs Table 7 with back-solved hct_ref = 0.421",
+  max(abs(round(tab7_cmp$dbp_421) - tab7_cmp$bp_t7))
+)
+
+tab7_summary |>
+  rename(
+    "Table 7 comparison" = Metric,
+    "Max |difference| after integer rounding (percentage points)" = Max_abs_rounded_diff_pp
+  ) |>
+  knitr::kable(digits = 1)
+
+stopifnot(
+  nrow(tab7_cmp) == 39L,
+  max(abs(round(tab7_cmp$dfu_pct_fig4) - tab7_cmp$fu_t7)) == 0,
+  max(abs(round(tab7_cmp$dqh[!is.na(tab7_cmp$qh_t7)]) - tab7_cmp$qh_t7[!is.na(tab7_cmp$qh_t7)])) == 0,
+  max(abs(round(tab7_cmp$dbp_421) - tab7_cmp$bp_t7)) == 0
+)
+```
+
+Every `fu` cell (39/39) and every non-NA `Qh` cell (26/26) of Online Resource 1
+Table 7 is reproduced to the exact rounded integer. For `B/P`, using the
+printed Table 6 healthy hematocrit (`hct_ref = 0.45`) produces changes up to 8
+percentage points higher than Table 7 (e.g., bupropion `+23%` vs `+15%` in
+COVID-19), whereas overriding the reference hematocrit to `hct_ref = 0.421`
+reproduces all 39 `B/P` cells of Table 7 to the exact integer (`0` percentage
+point difference across every drug and condition; see Assumptions and
+deviations).
+
+## Impact of inflammation-induced fu changes on plasma clearance (Figure 5)
+
+```{r figure-5, fig.width = 9.5, fig.height = 3.8, fig.cap = "Replicates Figure 5 of de Jong 2024: impact of univariate inflammation-induced alterations in fu on hepatic plasma clearance for a low (metoprolol), intermediate (caffeine), and high (omeprazole) protein-bound probe drug."}
+fig5_drugs <- c("Metoprolol", "Caffeine", "Omeprazole")
+fig5_labels <- c(
+  Metoprolol = "Low protein-bound (metoprolol)",
+  Caffeine   = "Average protein-bound (caffeine)",
+  Omeprazole = "High protein-bound (omeprazole)"
+)
+
+fig5_curves <- sens_df |>
+  filter(drug %in% fig5_drugs, param == "fu", pct >= 0, pct <= 100) |>
+  mutate(panel = factor(fig5_labels[drug], levels = unname(fig5_labels)))
+
+fig5_pts <- infl_fu_df |>
+  filter(drug %in% fig5_drugs) |>
+  mutate(panel = factor(fig5_labels[drug], levels = unname(fig5_labels)))
+
+ggplot(fig5_curves, aes(pct, dclp_pct)) +
+  geom_line(linewidth = 0.8) +
+  geom_segment(
+    data = fig5_pts,
+    aes(x = 0, xend = dfu_pct_eq7, y = dclp_fu_pct, yend = dclp_fu_pct, colour = condition),
+    linetype = "dotted", linewidth = 0.6
+  ) +
+  geom_segment(
+    data = fig5_pts,
+    aes(x = dfu_pct_eq7, xend = dfu_pct_eq7, y = 0, yend = dclp_fu_pct, colour = condition),
+    linetype = "dotted", linewidth = 0.6
+  ) +
+  geom_point(data = fig5_pts, aes(dfu_pct_eq7, dclp_fu_pct, colour = condition), size = 2.4) +
+  facet_wrap(~panel, nrow = 1) +
+  coord_cartesian(xlim = c(0, 100), ylim = c(0, 100)) +
+  labs(
+    x = "Change in fu (%)",
+    y = "Change in plasma clearance (%)",
+    colour = "Pathophysiological condition"
+  ) +
+  theme_bw()
+
+fig5_pts |>
+  select(drug, condition, dfu_pct_eq7, dclp_fu_pct) |>
+  rename(
+    "Probe drug" = drug,
+    "Condition" = condition,
+    "Delta fu (%)" = dfu_pct_eq7,
+    "Delta CLp (%)" = dclp_fu_pct
+  ) |>
+  knitr::kable(digits = 1, caption = "Quantitative points plotted in Figure 5.")
+
+met_max <- max(fig5_pts$dclp_fu_pct[fig5_pts$drug == "Metoprolol"])
+caf_cov <- fig5_pts$dclp_fu_pct[fig5_pts$drug == "Caffeine" & fig5_pts$condition == "Acute infection (COVID-19)"]
+ome_cov <- fig5_pts$dclp_fu_pct[fig5_pts$drug == "Omeprazole" & fig5_pts$condition == "Acute infection (COVID-19)"]
+stopifnot(
+  met_max < 4,
+  abs(caf_cov - 20.3) < 0.5,
+  abs(ome_cov - 79.0) < 0.5
+)
+```
+
+## Inverse derivation of altered CYP activity (Online Resource 3 worked example)
+
+In the Results section ("Tool to Interpret Phenotyping Study Results Under
+(Patho)Physiological Conditions"), the authors illustrate using the dispersion
+model in reverse: if a caffeine phenotyping study observes a `10%` decrease in
+plasma clearance together with a `25%` increase in `fu` (matching the Online
+Resource 3 default inputs `CLp_condition = 80 mL/min` and
+`fu_condition = 0.80`), solving for `CLint` shows a `28%` decrease in in vivo
+CYP1A2 activity.
+
+```{r inverse-example}
+caf_row <- probes_base |> filter(drug == "Caffeine")
+
+invert_clint <- function(clp_target, fu_cond) {
+  fn <- function(mult) {
+    res <- solve_rows(data.frame(
+      ALB = 42, HCT = 45, qc = 6,
+      clint = caf_row$clint * mult,
+      fu = fu_cond,
+      bpr = caf_row$bpr
+    ))
+    res$cl_plasma - clp_target
+  }
+  root <- uniroot(fn, c(0.01, 5))$root
+  (root - 1) * 100
+}
+
+dclint_exact_pct <- invert_clint(caf_row$clp0 * 0.90, caf_row$fu * 1.25)
+dclint_script    <- invert_clint(80, 0.80)
+
+inv_tbl <- tibble::tribble(
+  ~Scenario, ~CLp_condition, ~fu_condition, ~Derived_dCLint_pct, ~Paper_claim_pct,
+  "Main text (-10% CLp, +25% fu)", round(caf_row$clp0 * 0.90, 2), caf_row$fu * 1.25, dclint_exact_pct, -28,
+  "Online Resource 3 defaults",    80.00,                         0.80,              dclint_script,    -28
+)
+inv_tbl |>
+  rename(
+    "Scenario" = Scenario,
+    "CLp condition (mL/min)" = CLp_condition,
+    "fu condition" = fu_condition,
+    "Derived Delta CLint (%)" = Derived_dCLint_pct,
+    "Published Delta CLint (%)" = Paper_claim_pct
+  ) |>
+  knitr::kable(digits = 2, caption = "Inverse derivation of CYP1A2 activity change for caffeine.")
+
+stopifnot(
+  abs(dclint_exact_pct - (-28)) < 0.5,
+  abs(dclint_script - (-28)) < 0.1
+)
+```
+
+# PKNCA
+
+Not applicable. The model returns static hepatic plasma clearances rather than
+concentration-time profiles, so non-compartmental analysis does not apply. The
+verification against Online Resource 1 Tables 3 and 7, Figures 3-5, and the
+Online Resource 3 inverse worked example replaces it.
+
+# Assumptions and deviations
+
+- **Units of `CLint,mic` in Eq. 5-6 prose vs Table 5 and Online Resource 3.**
+  The main-text paragraph following Eq. 5 states `CLint,mic` in `mL/min/mg`
+  microsomal protein and omits the factor of `1000` in Eq. 6. Online Resource 1
+  Table 5 tabulates `CLint,mic` in `uL/min/mg` and the authors' R script
+  (Online Resource 3 line 135) computes
+  `(CLint_mic * MPPGL * Liversize) / 1000`. The packaged model follows the
+  published R code and Table 5, which reproduces all 13 clearances in Online
+  Resource 1 Table 3 to `0.005 mL/min`.
+- **Healthy reference hematocrit in Table 6 vs Table 7.** Online Resource 1
+  Table 6 prints `Haematocrit (Healthy) = 0.45`, which the packaged model
+  encodes as `hct_ref <- fixed(0.45)`. However, every non-zero `B/P` percentage
+  change in Online Resource 1 Table 7 (39/39 cells) is reproduced to the exact
+  integer only when the reference hematocrit in Eq. 8 is `0.421` (with `0.45`,
+  predicted `B/P` shifts are up to 8 percentage points larger, e.g., bupropion
+  `+23%` vs `+15%` in COVID-19). Because `hct_ref` is an `ini()` parameter,
+  users can pass `hct_ref = 0.421` in the input data frame to reproduce Table 7
+  exactly.
+- **Bupropion `B/P < 1 - hct_ref` in Eq. 8.** Bupropion's healthy `B/P = 0.42`
+  (Online Resource 1 Table 4) is below `1 - 0.45 = 0.55`, so back-solving
+  `kp_rbc = (bpr - 1 + hct_ref) / (hct_ref * fu)` yields a negative apparent
+  partition coefficient (`-1.81`). The resulting linear hematocrit interpolation
+  `bpr_eff = 1 + (hct_frac / hct_ref) * (bpr - 1)` remains positive and
+  reproduces the paper's Eq. 8 behavior.
+- **Midazolam `fu` in COVID-19.** Online Resource 1 Table 7 and Figure 4 set
+  midazolam's `Delta fu` during acute COVID-19 infection to `0%` based on
+  measured clinical data (Le Carpentier et al. 2022) rather than the
+  albumin-based Eq. 7 calculation (which gives `+90%`). The packaged model
+  implements Eq. 7 uniformly; to reproduce the clinical COVID-19 exception for
+  midazolam, supply `ALB = 42` (or override `fu` directly).
+- **Dextromethorphan COVID-19 clearance change in prose.** In the Results
+  section describing Figure 5, the text states that COVID-19 `fu` alterations
+  produce plasma clearance changes of `21%` for caffeine and `46%` for
+  dextromethorphan. Those numbers are the `Delta fu` percentages from Table 7
+  (`21.3%` and `46.5%`); the corresponding dispersion-model `Delta CLp` values
+  are `20.3%` for caffeine and `35.1%` for dextromethorphan (whose intermediate
+  extraction ratio `EH = 0.264` dampens the `fu` effect). Figure 5 itself plots
+  metoprolol, caffeine, and omeprazole (`Delta CLp = +79.0%` at
+  `Delta fu = +86.5%`).
+- **Midazolam `-50%` `B/P` and `Qh` decrease.** The dispersion model gives
+  `-33.4%` at a `-50%` change in either `B/P` or `Qh`, whereas the Results
+  prose quotes `-35%`.
+- **Healthy albumin unit notation.** Online Resource 1 Table 6 lists healthy
+  albumin as `42 mg/mL` while listing inflammatory states in `g/L`; `1 mg/mL`
+  equals `1 g/L`, so `ALB` uses canonical `g/L` with `alb_ref = 42 g/L`.
+- **Online Resource 3 script notes.** The deposited R script contains an
+  unreferenced variable `BP_ratio_healthy` in its custom-drug branch (lines 91
+  and 138) and brackets `uniroot()` on `[0, 1000] mL/min` (line 125), which
+  covers caffeine (`CLint = 144 mL/min`) but lies below healthy whole-liver
+  `CLint` for high-intrinsic-clearance probes such as midazolam
+  (`30,536 mL/min`). The packaged nlmixr2 model implements the forward
+  dispersion model directly without those limits.
+- **Errata check.** Crossref (`10.1007/s40262-024-01426-8`) and EuropePMC
+  (PMID `39463211`) showed no erratum or correction notice as of 2026-12-29.

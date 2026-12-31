@@ -95,7 +95,7 @@ tibble::tribble(
   ~Quantity, ~Value, ~`Source location`,
   "Structural model", "2-compartment, first-order disposition, IV", "Results, Pharmacometric analysis (dOFV -113.77 vs 1-compartment)",
   "lcl (CLbody)", "18.3 L/h", "Table 2, theta_1 (RSE 11.0%; 95% CI 13.2, 22.7)",
-  "e_tbili_cl", "-0.29", "Table 2, theta_2 (RSE 33.1%; 95% CI -0.68, -0.10)",
+  "cov_tbili_cl", "-0.29", "Table 2, theta_2 (RSE 33.1%; 95% CI -0.68, -0.10)",
   "Bilirubin reference", "2.3 mg/dL", "Table 2 row heading; Results ('normalized by the population median of bilirubin, 2.3 mg/dL')",
   "lvc (V1)", "58.7 L", "Table 2 (RSE 21.3%; 95% CI 29.3, 101.6)",
   "lvp (V2)", "154 L", "Table 2 (RSE 9.5%; 95% CI 124.3, 196.8)",

@@ -1,0 +1,40 @@
+names:
+- CONMED_ERA
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient is on a concomitant endothelin-receptor-antagonist (ERA)
+  PAH therapy (e.g., bosentan, macitentan, ambrisentan) alone -- i.e. on an ERA but
+  NOT also on a phosphodiesterase type 5 inhibitor; 0 = otherwise. Time-fixed per
+  subject for the PK/PD analysis (PAH comedication at baseline, stable dose required
+  before selexipag start).
+reference_category: 0 (PAH-comedication-naive OR on PDE5 inhibitor alone OR on both
+  ERA+PDE5; mutually exclusive with `CONMED_PDE5I` and `CONMED_ERA_PDE5I`).
+source_aliases:
+- alias: PAHCOMED
+  note: '`PAHCOMED` category 1 ("ERA only") -- decomposed from the categorical `PAHCOMED`
+    source column with levels {naive, ERA, PDE5, ERA+PDE5} in `Krause_2017_selexipag.R`.'
+  from: bullet
+example_models:
+- Krause_2017_selexipag.R
+- Axelsen_2024_selexipag_adult.R
+- Axelsen_2024_selexipag_pediatric.R
+notes: 'Used together with `CONMED_PDE5I` and `CONMED_ERA_PDE5I` to decompose a four-level
+  PAH-comedication categorical (naive / ERA-only / PDE5-only / ERA-and-PDE5) into
+  three orthogonal mutually-exclusive binary indicators, with the PAH-comedication-naive
+  group as the reference (all three indicators = 0). The four-level categorical encoding
+  preserves the source paper''s stratum-specific coefficient set (Krause 2017 reports
+  a separate categorical b-coefficient for each non-reference stratum rather than
+  independent class-level effects). Specific scope because the indicator''s semantics
+  are tied to the GRIPHON study''s PAH-comedication taxonomy. The registered models
+  are all selexipag: Krause 2017 is the original Monolix GRIPHON fit and Axelsen 2024
+  is the same model re-estimated in NONMEM plus a Bayesian pediatric update. Note
+  the two encode the categorical effect differently -- Krause as `(1 + b * I)` and
+  Axelsen as `exp(b * I)` -- because Axelsen''s NONMEM control stream (Supplementary
+  Table S3) adds each `beta` to the MU-referenced log-scale parameter before exponentiating.
+  The coefficients are numerically close between the two papers, so the two forms
+  agree to within ~1-2%; do not assume either form when adding a new model, read the
+  source''s own transformation.'
+gloss: canonical for concomitant endothelin-receptor-antagonist monotherapy indicator
+  in PAH
+section: Concomitant / prior medication

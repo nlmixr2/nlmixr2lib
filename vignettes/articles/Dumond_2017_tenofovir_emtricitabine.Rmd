@@ -85,9 +85,9 @@ structure is from Figure 1 and the two supplementary control streams.
 | `lkinf_pbmc` | 2.27e-3 (CLpbi) | derived, `(1 - frac) * cl` | Table 2, 'CLpbi'; Figure 1 |
 | `frac` | -- | 0.986 | Table 2, 'FRAC' |
 | `lkeff_pbmc` (at log2 p16 = 2.04) | 2.20e-3 | 2.70e-2 | Table 2, 'CLpbmc (L/hr)' |
-| `e_crcl_cl` | 0.698 | 0.551 | Table 2, 'CrCL on CLp'; footnote b |
-| `e_age_vc` | -- | 2.47 | Table 2, 'Age on Vc'; footnote c |
-| `e_p16ink4a_tcell_keff_pbmc` | 0.460 | 0.495 | Table 2, 'p16INK4a on CLpmbc'; footnote a |
+| `cov_crcl_cl` | 0.698 | 0.551 | Table 2, 'CrCL on CLp'; footnote b |
+| `cov_age_vc` | -- | 2.47 | Table 2, 'Age on Vc'; footnote c |
+| `cov_p16ink4a_tcell_keff_pbmc` | 0.460 | 0.495 | Table 2, 'p16INK4a on CLpmbc'; footnote a |
 | IIV CL / Vc | 37.4% / 136%, cov 0.22 | 34.6% / 67.8%, cov -0.07 | Table 2, IIV block |
 | IIV Vp | 34.6% | -- | Table 2 |
 | IIV CLpbmc | 33.2% | 53.8% (cov with Vc 0.13, with CL 0.05) | Table 2 |

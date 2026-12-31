@@ -1,0 +1,37 @@
+names:
+- CP_SIA_UM
+type: continuous
+scope: specific
+units: umol/L
+description: 'Concentration of schisandrin A (SIA), a lignan of the Wuzhi capsule
+  (a standardised ethanolic extract of *Schisandra sphenanthera* fruit, co-prescribed
+  with tacrolimus in Chinese transplant care), supplied directly as a covariate column
+  rather than computed from a coupled PK model. Founding use is in-vitro: the inhibitor
+  concentration `I` driving both the reversible-inhibition term `1/(1 + CP_SIA_UM/ki)`
+  and the mechanism-based inactivation-rate terms `kinact * CP_SIA_UM / (KI + CP_SIA_UM)`
+  of a CYP3A4/CYP3A5 inhibition assay. The column is defined generally, so a plasma
+  or unbound site-of-interaction concentration can use the same name; the per-model
+  `covariateData` entry states which sense is required. Units: equivalent to uM.'
+source_aliases:
+- alias: I
+  note: '`I` (He 2021, the inhibitor concentration in the Dixon-plot and double-reciprocal-plot
+    analyses; Zhang 2018, Materials and Method p. 332 Eq. 1 and Dixon/double-reciprocal
+    analyses).'
+  from: bullet
+example_models:
+- He_2021_schisandrinA_cyp3a.R
+- Zhang_2018_schisandrinA_cyp3a.R
+notes: 'Reference: enters either a reversible-inhibition factor `1/(1 + CP_SIA_UM/ki)`
+  or an inactivation-rate term `kinact * CP_SIA_UM / (KI + CP_SIA_UM)`. Set to 0 for
+  the vehicle-control condition, at which the reversible factor is 1 and, in the inactivation
+  model, the relative-activity states stay at 1 for all time. Reference values: 0,
+  2.4, 7.2, 12 uM (reversible assay) and 0, 2, 4, 8, 16 uM (inactivation assay) (He
+  2021 Methods 4.3, 4.4). Specific scope; schisandrin-A-specific. Same `CP_<drug>_<units>`
+  family and non-plasma-matrix reuse pattern as [[CP_STA_UM]], with which it is the
+  sibling column from the same paper (schisandrin A is the weaker of the two Wuzhi
+  lignans). The token is the INN-less lignan common name (SIA). Distinct from the
+  concomitant-medication indicator [[CONMED_WUZHI]], which is a 0/1 whole-capsule
+  flag rather than a numeric single-constituent incubation concentration.'
+gloss: canonical for the schisandrin A concentration in an in-vitro CYP inhibition
+  incubation
+section: Receptor-binding ligand selection and pharmacological-chain inputs

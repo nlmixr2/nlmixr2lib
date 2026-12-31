@@ -1,0 +1,8 @@
+names:
+- ca
+role: Serum calcium biomarker PD output.
+example_models:
+- Ahn_2014_parathyroidHormone.R
+- Chen_2019_cinacalcet.R
+gloss: canonical serum calcium PD output
+section: Lab values and endogenous biomarker compartments

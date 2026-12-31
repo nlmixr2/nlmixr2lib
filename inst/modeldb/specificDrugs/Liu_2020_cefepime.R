@@ -65,7 +65,7 @@ Liu_2020_cefepime <- function() {
     # Liu 2020 Table 2: V0 = 11.172 L (95% CI 9.40, 12.50), CV 22.66%,
     # shrinkage 14.7%. ESM equation 3: Vc = V0 * (weight/70).
 
-    lkel_nonren <- log(0.506)
+    lkel_nonrenal <- log(0.506)
     label("Non-renal elimination rate constant KeIntcpt at WT = 70 kg (1/h)")
     # Liu 2020 Table 2: KeIntcpt = 0.506 1/h (95% CI 0.33, 0.71), CV
     # 59.24%, shrinkage 15.1%. Methods, 'Pharmacokinetic Models':
@@ -92,12 +92,12 @@ Liu_2020_cefepime <- function() {
     # shrinkage 8.8%. ESM: 'KPC is the rate constant from peripheral to
     # central compartment'.
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Exponent of (WT / 70) on central volume (unitless)")
     # ESM equation 3, Vc = V0 * (weight/70); Table 1 final row 'V0 *
     # (WT/70)'. A structural constant of the model, not estimated.
 
-    e_wt_kel <- fixed(-0.25)
+    cov_wt_kel <- fixed(-0.25)
     label("Allometric exponent of (WT / 70) on the elimination rate constant (unitless)")
     # ESM equation 4, Ke = (KeIntcpt + (CrCL/120) * Ke0) * (weight/70)^-0.25;
     # Methods, 'Pharmacokinetic Models': 'an allometric scaler was applied
@@ -119,7 +119,7 @@ Liu_2020_cefepime <- function() {
     # matrix that is not positive definite. See the vignette.
     # ---------------------------------------------------------------------
     etalvc ~ 0.050073 # Table 2 V0 CV 22.66% -> log(0.2266^2 + 1)
-    etalkel_nonren ~ 0.300799 # Table 2 KeIntcpt CV 59.24% -> log(0.5924^2 + 1)
+    etalkel_nonrenal ~ 0.300799 # Table 2 KeIntcpt CV 59.24% -> log(0.5924^2 + 1)
     etalkel_renal ~ 1.027567 # Table 2 Ke0 CV 133.95% -> log(1.3395^2 + 1)
     etalk12 ~ 0.387721 # Table 2 KCP CV 68.82% -> log(0.6882^2 + 1)
     etalk21 ~ 0.313057 # Table 2 KPC CV 60.63% -> log(0.6063^2 + 1)
@@ -145,14 +145,14 @@ Liu_2020_cefepime <- function() {
     wt_ref <- 70 # kg
     crcl_ref <- 120 # mL/min, raw Cockcroft-Gault
 
-    vc <- exp(lvc + etalvc) * (WT / wt_ref)^e_wt_vc
-    kel_nonren <- exp(lkel_nonren + etalkel_nonren)
+    vc <- exp(lvc + etalvc) * (WT / wt_ref)^cov_wt_vc
+    kel_nonrenal <- exp(lkel_nonrenal + etalkel_nonrenal)
     kel_renal <- exp(lkel_renal + etalkel_renal)
     k12 <- exp(lk12 + etalk12)
     k21 <- exp(lk21 + etalk21)
 
     # ESM equation 4: Ke = (KeIntcpt + (CrCL/120) * Ke0) * (weight/70)^-0.25
-    kel <- (kel_nonren + kel_renal * CRCL / crcl_ref) * (WT / wt_ref)^e_wt_kel
+    kel <- (kel_nonrenal + kel_renal * CRCL / crcl_ref) * (WT / wt_ref)^cov_wt_kel
 
     # ESM equations 1-2.
     d/dt(central) <- -(kel + k12) * central + k21 * peripheral1

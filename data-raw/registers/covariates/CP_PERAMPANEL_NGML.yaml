@@ -1,0 +1,18 @@
+names:
+- CP_PERAMPANEL_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Perampanel plasma concentration supplied per record as a covariate on
+  the clearance of a co-administered (victim) drug. In the founding data set it is
+  the mean of the two perampanel samples drawn 1-2 h apart at the same visit; 0 for
+  placebo and before the first perampanel dose.
+example_models: Majid_2016_clobazam.R
+notes: 'Reference: 0 ng/mL (no perampanel). Member of the `CP_<DRUG>_<UNITS>` pattern
+  (siblings [[CP_CARBAMAZEPINE_UM]], [[CP_PHENYTOIN_UM]], [[CP_IPTACOPAN_NGML]]).
+  The founding paper does not print the concentration unit; ng/mL is the unit perampanel
+  is conventionally reported in and gives plausible implied concentrations. A user
+  with concentrations in another unit must convert, since the coefficient is per unit.
+  Distinct from [[DOSE_PERAMPANEL_MGD]] and [[CONMED_PERAMPANEL]].'
+gloss: canonical for perampanel plasma concentration as a perpetrator covariate
+section: Drug exposure metrics

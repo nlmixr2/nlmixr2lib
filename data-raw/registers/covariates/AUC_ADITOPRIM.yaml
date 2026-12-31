@@ -1,0 +1,32 @@
+names:
+- AUC_ADITOPRIM
+type: continuous
+scope: specific
+units: h*ug/mL
+description: 'Aditoprim area under the concentration-time curve over a 24 h ex vivo
+  exposure window (AUC0-24h), used as the numerator of the AUC0-24h/MIC index that
+  drives an ex vivo inhibitory sigmoid Emax PK/PD-integration model. In Qu 2022''s
+  ex vivo design each bronchoalveolar lavage sample, collected after a single 5 mg/kg
+  intramuscular dose to pigs and concentrated 10-fold back to the alveolar-fluid concentration,
+  holds one fixed concentration C for the whole 24 h incubation, so AUC0-24h = 24
+  h * C. The matrix is set by the source model (alveolar fluid for the founding models)
+  and is stated in each model''s `covariateData[[AUC_ADITOPRIM]]` description. Units:
+  equivalently `mg*h/L`. Document per-model via `covariateData[[AUC_ADITOPRIM]]$units`
+  if a different exposure unit is reported.'
+example_models:
+- Qu_2022_aditoprim_pkpd_healthy.R
+- Qu_2022_aditoprim_pkpd_infected.R
+- Huang_2022_aditoprim_pkpd_healthy.R
+- Huang_2022_aditoprim_pkpd_infected.R
+notes: 'Reference: set to 0 for drug-free control fluid so the sigmoid term vanishes
+  and the predicted 24 h change in log10 CFU/mL reduces to the drug-free value `e0`.
+  Specific scope -- aditoprim-specific. Member of the `AUC_<DRUG>` family; the full
+  name is spelled out, and `AUC_CYADOX` is the closest analogue (likewise a static-sample
+  ex vivo exposure in a pig fluid, same laboratory, index not divided by 24 h). Follows
+  the `AUCMIC_TYLO` entry''s rule for choosing between the `AUC_<DRUG>` and ratio-carrying
+  `AUCMIC_<DRUG>` families: Qu 2022 reports the challenge strain''s MIC (2 ug/mL in
+  both TSB broth and porcine alveolar fluid), and that value reconstructs the paper''s
+  index -- the six Table 4 doses equal target * 2 ug/mL * alveolar-fluid CL/F exactly
+  -- so the absolute-AUC form plus a model `mic` parameter is used.'
+gloss: canonical for the 24 h ex vivo exposure AUC of aditoprim
+section: Drug exposure metrics

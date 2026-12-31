@@ -159,7 +159,7 @@ AlZubaydi_2024_gabapentin <- function() {
         "against the covariate model, i.e. no improvement.",
         "Table 1: 26 of 82 (31.7%) with type 2 diabetes, determined from",
         "admission notes. Name is a documentation-only placeholder; it is not",
-        "a ratified canonical in inst/references/covariate-columns.md because",
+        "a ratified canonical in data-raw/registers/covariates/ because",
         "the paper publishes no point estimate for the effect."
       ),
       source_name = "Type 2 diabetes"
@@ -205,6 +205,8 @@ AlZubaydi_2024_gabapentin <- function() {
       source_name = "Combined covariate of obesity and diabetes"
     )
   )
+
+  paper_specific_parameters <- c("ldmax_fdepot")
 
   compartmentData <- list(
     depot = list(
@@ -287,12 +289,12 @@ AlZubaydi_2024_gabapentin <- function() {
     # neither appears in Table 2.
     # -----------------------------------------------------------------------
     ldmax_fdepot <- fixed(log(823));  label("Dmax: maximal absorbed gabapentin amount (mg)")                    # Equation 1 text: Dmax = 823, fixed to Carlsson 2009 (reference 20); Table S1 confirms "823 (fixed)" in both nonlinear-F columns; printed with a mg/day unit label -- see the vignette Errata note
-    ld50_fdepot  <- fixed(log(1120)); label("D50: dose at which absorption is 50% saturated (mg)")              # Equation 1 text: D50 = 1120, fixed to Carlsson 2009 (reference 20); Table S1 confirms "1120 (fixed)"; same mg/day label caveat
+    lfdepot_dose50  <- fixed(log(1120)); label("D50: dose at which absorption is 50% saturated (mg)")              # Equation 1 text: D50 = 1120, fixed to Carlsson 2009 (reference 20); Table S1 confirms "1120 (fixed)"; same mg/day label caveat
 
     # -----------------------------------------------------------------------
     # Covariate effect
     # -----------------------------------------------------------------------
-    e_creat_cl <- -0.89; label("Exponent for serum creatinine on Cl, centered at 1.3 mg/dL (unitless)")         # Table 2: beta Cl_SCR = -0.89 (RSE 16.94%); bootstrap median -1.12, 95% CI -1.66 to -0.58
+    cov_creat_cl <- -0.89; label("Exponent for serum creatinine on Cl, centered at 1.3 mg/dL (unitless)")         # Table 2: beta Cl_SCR = -0.89 (RSE 16.94%); bootstrap median -1.12, 95% CI -1.66 to -0.58
 
     # -----------------------------------------------------------------------
     # Between-subject variability. MONOLIX reports lognormal random effects as
@@ -320,14 +322,14 @@ AlZubaydi_2024_gabapentin <- function() {
     # dose before the sample collection, i.e. the per-administration amount
     # (Equation 1 text; Table 1 footnote d).
     dmax_fdepot <- exp(ldmax_fdepot)
-    d50_fdepot <- exp(ld50_fdepot)
+    d50_fdepot <- exp(lfdepot_dose50)
     fdepot <- dmax_fdepot / (d50_fdepot + podo(depot))
 
     # ---- 2. Individual parameters ----
     ka <- exp(lka)
     # Log-transformed, mean-centered serum creatinine on Cl is the power form
-    # (CREAT / 1.3)^e_creat_cl; 1.3 mg/dL is the cohort mean (Table 1).
-    cl <- exp(lcl + etalcl) * (CREAT / 1.3)^e_creat_cl
+    # (CREAT / 1.3)^cov_creat_cl; 1.3 mg/dL is the cohort mean (Table 1).
+    cl <- exp(lcl + etalcl) * (CREAT / 1.3)^cov_creat_cl
     vc <- exp(lvc + etalvc)
 
     # ---- 3. Micro-constants ----

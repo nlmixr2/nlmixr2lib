@@ -90,7 +90,7 @@ Chirehwa_2017_pyrazinamide <- function() {
     lcl  <- log(3.35);   label("Apparent oral clearance CL/F at day 1 of treatment, FFM 42 kg (L/h)")  # Chirehwa 2017 Table 2 CL/F day 1 = 3.35 (95% CI 3.11-3.56)
     lvc  <- log(43.2);   label("Apparent central volume of distribution V/F, FFM 42 kg (L)")           # Chirehwa 2017 Table 2 V/F = 43.2 (95% CI 41.5-44.7)
     lmtt <- log(0.542);  label("Mean transit time MTT through the absorption chain (h)")               # Chirehwa 2017 Table 2 MTT = 0.542 (95% CI 0.47-0.61)
-    lnn  <- log(28);     label("Number of Savic-style transit compartments NN, estimated on a continuous scale (unitless)") # Chirehwa 2017 Table 2 NN = 28 (95% CI 7-52)
+    lntr  <- log(28);     label("Number of Savic-style transit compartments NN, estimated on a continuous scale (unitless)") # Chirehwa 2017 Table 2 NN = 28 (95% CI 7-52)
     lfdepot <- fixed(log(1));  label("Bioavailability (fraction)")                                   # Chirehwa 2017 Table 2 F = 1 fixed
 
     # =========================================================================
@@ -101,8 +101,8 @@ Chirehwa_2017_pyrazinamide <- function() {
     # were close, 0.75 for CL and 1 for V, hence the exponents were fixed to
     # these literature values.'
     # =========================================================================
-    e_ffm_cl <- fixed(0.75);  label("Allometric exponent of FFM on CL/F (unitless)")  # Chirehwa 2017 Methods/Results: fixed at the Anderson-Holford literature value
-    e_ffm_vc <- fixed(1.0);   label("Allometric exponent of FFM on V/F (unitless)")   # Chirehwa 2017 Methods/Results: fixed at the Anderson-Holford literature value
+    cov_ffm_cl <- fixed(0.75);  label("Allometric exponent of FFM on CL/F (unitless)")  # Chirehwa 2017 Methods/Results: fixed at the Anderson-Holford literature value
+    cov_ffm_vc <- fixed(1.0);   label("Allometric exponent of FFM on V/F (unitless)")   # Chirehwa 2017 Methods/Results: fixed at the Anderson-Holford literature value
 
     # =========================================================================
     # Linear increase in CL/F across the first month of TB treatment, attributed
@@ -145,8 +145,8 @@ Chirehwa_2017_pyrazinamide <- function() {
     # Reference subject: FFM = 42 kg, day 0 of treatment (= treatment day 1).
     ka    <- exp(lka  + etalka)
     mtt   <- exp(lmtt + etalmtt)
-    nn    <- exp(lnn)
-    vc    <- exp(lvc) * (FFM / 42)^e_ffm_vc
+    ntr    <- exp(lntr)
+    vc    <- exp(lvc) * (FFM / 42)^cov_ffm_vc
 
     # ----- 2. Linear time-on-treatment effect on CL/F. -----
     # Chirehwa 2017 Methods 'Model development' paragraph 3 (equation 2):
@@ -163,10 +163,10 @@ Chirehwa_2017_pyrazinamide <- function() {
     # vignette for both day-1 and day-29 simulation recipes.
     day_on_tx     <- t / 24
     cl_time_factor <- 1 + (dcl_day29 / 100) * (day_on_tx / 28)
-    cl            <- exp(lcl + etalcl) * (FFM / 42)^e_ffm_cl * cl_time_factor
+    cl            <- exp(lcl + etalcl) * (FFM / 42)^cov_ffm_cl * cl_time_factor
 
     # ----- 3. Micro-constants. -----
-    ktr <- (nn + 1) / mtt
+    ktr <- (ntr + 1) / mtt
     kel <- cl / vc
 
     # ----- 4. One-compartment PK with Savic 2007 analytical transit-chain
@@ -177,7 +177,7 @@ Chirehwa_2017_pyrazinamide <- function() {
     #         only input. The standard `f(depot) <- exp(lfdepot)` anchor
     #         is overridden by an explicit f(depot) <- 0 to match the Savic
     #         2007 / Barnett 2018 convention.
-    d/dt(depot)   <- transit(nn, mtt) - ka * depot
+    d/dt(depot)   <- transit(ntr, mtt) - ka * depot
     d/dt(central) <-                     ka * depot - kel * central
 
     # ----- 5. Bioavailability. -----

@@ -1,0 +1,18 @@
+names:
+- TX_KIDNEY_PRIOR
+type: binary
+scope: general
+units: (binary)
+description: 1 = the recipient had at least one kidney transplant before the index
+  (modelled) kidney transplant, 0 = the index transplant is the recipient's first
+  kidney transplant. Time-fixed per recipient.
+reference_category: 0 (first kidney transplant).
+example_models: Kosinski_2023_kidneyTransplant_egfr.R
+notes: Member of the `TX_` organ family, with the `_PRIOR` qualifier of `HCT_PRIOR`.
+  Distinct from `HCT_PRIOR` (prior haematopoietic cell transplant) and from the organ-type
+  indicators `TX_LIVER` / `TX_HEART` / `TX_LUNG`, which say which organ the index
+  graft is, not whether there was an earlier one. A model that fits the NUMBER of
+  previous kidney transplants should register a count canonical rather than overloading
+  this binary.
+gloss: canonical for previous kidney transplant indicator
+section: Surgical history / disease state

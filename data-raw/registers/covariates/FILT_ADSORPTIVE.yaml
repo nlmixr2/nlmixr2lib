@@ -1,0 +1,46 @@
+names:
+- FILT_ADSORPTIVE
+type: binary
+scope: general
+units: (binary)
+description: Binary indicator that the in-use renal-replacement-therapy hemofilter
+  / dialyser membrane is an ADSORPTIVE type -- a membrane whose chemistry binds solutes
+  to its surface in addition to clearing them by diffusion and convection. The prototype
+  is the surface-treated polyacrylonitrile AN69ST family, of which the oXiris hemofilter
+  (AN69ST with a polyethyleneimine / heparin-grafted surface, marketed for cytokine
+  and endotoxin adsorption in sepsis) is the clinical example; other sorbent-functionalised
+  membranes belong here too. 1 = adsorptive membrane in use; 0 = a non-adsorptive
+  membrane (e.g. plain AN69, polysulfone, polyethersulfone). Subject-level binary
+  in the founding source (the membrane type a patient was treated with), but naturally
+  time-varying when a patient's circuit is changed between membrane types -- record
+  the per-model time resolution in `covariateData[[FILT_ADSORPTIVE]]$notes`.
+reference_category: 0 (non-adsorptive membrane). Encode the effect so `FILT_ADSORPTIVE
+  = 0` recovers the non-adsorptive baseline, e.g. `cl <- ... * exp(cov_filt_adsorptive_cl
+  * FILT_ADSORPTIVE)` for a Monolix / NONMEM exponential covariate.
+source_aliases:
+- alias: MM
+  note: '`MM` -- Hirunsomboon 2026 notation (''adsorptive membrane oXiris use''; use
+    = 1, not use = 0). Same orientation, no value transformation.'
+  from: bullet
+example_models:
+- Hirunsomboon_2026_vancomycin.R
+- Spiric_2026_amikacin.R
+- Pei_2026_polymyxinB.R
+notes: Names the PROPERTY that acts pharmacokinetically (adsorptive membrane chemistry)
+  rather than one vendor's product, so a later paper on a different sorbent-functionalised
+  membrane reuses the column; record the actual membrane (e.g. oXiris, AN69ST) in
+  per-model `covariateData[[FILT_ADSORPTIVE]]$notes`. The fourth `FILT_<attribute>`
+  device-property axis alongside `FILT_AGE_HI` (membrane age), `FILT_SA` / `FILT_SA_MED`
+  / `FILT_SA_LARGE` (membrane size) and `FILT_FLUX_LOW` / `FILT_FLUX_HIGH` (membrane
+  permeability class); membrane MATERIAL is orthogonal to all three. Meaningful only
+  while `RRT_CRRT_STATUS` / `RRT_CRRT_ACTIVE` = 1 -- a membrane exists only while
+  the circuit runs. **Distinct from `HEMOADSORB_ACTIVE`**, which is a within-subject
+  TIME-VARYING gate for a separate sorbent CARTRIDGE (e.g. CytoSorb) perfused in series
+  with the circuit, driving a SATURABLE clearance arm; that cartridge is not a renal-replacement
+  device. `FILT_ADSORPTIVE` describes the renal-replacement hemofilter itself, is
+  subject-level in the founding source, and in that source multiplies a single linear
+  clearance (Hirunsomboon 2026 report no evidence of saturable elimination). Do not
+  substitute one for the other. Scope promoted to general 2026-12-24, when `Spiric_2026_amikacin.R`
+  became the second model to use the indicator.
+gloss: canonical for adsorptive extracorporeal-filter-membrane indicator
+section: Renal-replacement-therapy (RRT) family -- section-header policy

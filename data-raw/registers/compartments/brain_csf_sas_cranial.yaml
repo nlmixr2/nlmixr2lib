@@ -1,0 +1,21 @@
+names:
+- brain_csf_sas_cranial
+role: Cranial (intracranial) subarachnoid-space CSF in models that resolve the cranial
+  and spinal subarachnoid compartments separately. Receives CSF flow from the ventricular
+  system, exchanges drug with the adjacent brain parenchyma and with tumour regions
+  by diffusion and paravascular bulk flow, and drains to blood through the arachnoid
+  villi and through the olfactory mucosa and cranial nerve sheaths.
+source_aliases:
+- alias: Cccsf
+  note: '`Cccsf`, `ccsf`, `cranial subarachnoid CSF`.'
+  from: header
+- alias: ccsf
+  note: '`Cccsf`, `ccsf`, `cranial subarachnoid CSF`.'
+  from: header
+example_models: Wickramasinghe_2025_abemaciclib_cns_pbpk.R
+notes: The already-registered `brain_csf_sas` is explicitly defined as the cranial
+  and spinal subarachnoid spaces COMBINED, so it cannot be reused for either half.
+  Use `brain_csf_sas` when a model lumps them and this entry plus `brain_csf_sas_spinal`
+  when it does not.
+gloss: canonical cranial subarachnoid CSF compartment
+section: PBPK permeability-limited tissue subcompartment suffixes (Gaohua 2023)

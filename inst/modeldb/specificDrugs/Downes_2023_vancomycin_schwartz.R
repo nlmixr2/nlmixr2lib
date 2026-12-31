@@ -117,11 +117,11 @@ Downes_2023_vancomycin_schwartz <- function() {
     # (power 1)"), and Table 2 prints them without a CV percent or a
     # 95th-percentile range where every estimated parameter has both, so they
     # are fixed allometric constants rather than estimates.
-    e_wt_cl_q  <- fixed(0.75); label("Allometric exponent on (WT/27) for CL and Q (unitless)")   # Table S4 equations: (WT/27)^0.75 on CL and on Q
-    e_wt_vc_vp <- fixed(1);    label("Allometric exponent on (WT/27) for Vc and Vp (unitless)")  # Table S4 equations: (WT/27)^1 on V1 and on V2
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric exponent on (WT/27) for CL and Q (unitless)")   # Table S4 equations: (WT/27)^0.75 on CL and on Q
+    cov_wt_vc_vp <- fixed(1);    label("Allometric exponent on (WT/27) for Vc and Vp (unitless)")  # Table S4 equations: (WT/27)^1 on V1 and on V2
 
     # Renal-function effect on clearance. Estimated, so not wrapped in fixed().
-    e_crcl_cl <- 0.32; label("Power exponent on (CRCL/156) for CL (unitless)")  # Table S4 eGFRSchwartz: CLEGFR 0.32 (95th percentile 0.07-0.76)
+    cov_crcl_cl <- 0.32; label("Power exponent on (CRCL/156) for CL (unitless)")  # Table S4 eGFRSchwartz: CLEGFR 0.32 (95th percentile 0.07-0.76)
 
     # Residual variability. Downes 2023 Methods section 2.3: "The weighting
     # function on observations was 1/(gamma * SD^2), where SD ... was a combined
@@ -148,10 +148,10 @@ Downes_2023_vancomycin_schwartz <- function() {
     #   Q  = 6.27 * (WT/27)^0.75
     #   V2 = 7.33 * (WT/27)^1
     # No eta terms: Table S4 reports this reduced model without CV percent.
-    cl <- exp(lcl) * (WT / 27)^e_wt_cl_q * (CRCL / 156)^e_crcl_cl
-    vc <- exp(lvc) * (WT / 27)^e_wt_vc_vp
-    q  <- exp(lq)  * (WT / 27)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / 27)^e_wt_vc_vp
+    cl <- exp(lcl) * (WT / 27)^cov_wt_cl_q * (CRCL / 156)^cov_crcl_cl
+    vc <- exp(lvc) * (WT / 27)^cov_wt_vc_vp
+    q  <- exp(lq)  * (WT / 27)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / 27)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q  / vc

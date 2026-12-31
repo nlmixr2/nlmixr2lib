@@ -242,7 +242,7 @@ Bai_2024_imipenem <- function() {
     # Pi = P * (COV / COV_median)^f * exp(eta); Eq. 8 instantiates it as
     # CL (L/h) = 11.357 * (CrCl / 99.896)^0.473 * exp(eta).
     # =========================================================================
-    e_crcl_cl <- 0.473; label("Power exponent of CrCl on CL (unitless)")  # Table 2 row 'fCrCl' 0.473 (RSE 5.181%; 95% CI 0.425-0.521; bootstrap median 0.468, 95% CI 0.375-0.590); Eq. 8
+    cov_crcl_cl <- 0.473; label("Power exponent of CrCl on CL (unitless)")  # Table 2 row 'fCrCl' 0.473 (RSE 5.181%; 95% CI 0.425-0.521; bootstrap median 0.468, 95% CI 0.375-0.590); Eq. 8
 
     # =========================================================================
     # Inter-individual variability. Methods, 'Base model': "An exponential
@@ -287,7 +287,7 @@ Bai_2024_imipenem <- function() {
     # 1. Individual disposition parameters. Only CL carries a covariate
     #    (Eq. 8); Vc, Vp and Q are covariate-free with exponential IIV.
     # -----------------------------------------------------------------------
-    cl <- exp(lcl + etalcl) * (CRCL / 99.896)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 99.896)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp + etalvp)
     q  <- exp(lq  + etalq)

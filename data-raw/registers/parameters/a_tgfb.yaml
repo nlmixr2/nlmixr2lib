@@ -1,0 +1,55 @@
+names:
+- a_tgfb
+- a_tgfb_th17
+- a_tgfb_treg
+- a_th1
+- a_th17
+- a_tnf
+- a_tnf_at1
+- a_tnf_at2
+- a_tnf_i
+- a_tnf_m1
+- a_tnf_th1
+- a_tnf_th17
+- a_treg
+- a_v
+- b_at1
+- b_at2
+- b_ctl
+- b_dat1
+- b_dc
+- b_fer
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  a_tgfb: overall TGF-beta production scaling factor in a viral lung-immunity model.
+  a_tgfb_th17: TGF-beta production per activated Th17 cell in a viral lung-immunity
+    model.
+  a_tgfb_treg: TGF-beta production per activated Treg cell in a viral lung-immunity
+    model.
+  a_th1: Th1 cell activation rate constant in a viral lung-immunity model.
+  a_th17: Th17 cell activation rate constant in a viral lung-immunity model.
+  a_tnf: overall TNF-alpha production scaling factor in a viral lung-immunity model.
+  a_tnf_at1: TNF-alpha production per damaged AT1 cell in a viral lung-immunity model.
+  a_tnf_at2: TNF-alpha production per damaged AT2 cell in a viral lung-immunity model.
+  a_tnf_i: TNF-alpha production per infected AT2 cell in a viral lung-immunity model.
+  a_tnf_m1: TNF-alpha production per activated M1 macrophage in a viral lung-immunity
+    model.
+  a_tnf_th1: TNF-alpha production per activated Th1 cell in a viral lung-immunity
+    model.
+  a_tnf_th17: TNF-alpha production per activated Th17 cell in a viral lung-immunity
+    model.
+  a_treg: Treg cell activation rate constant in a viral lung-immunity model.
+  a_v: viral shedding rate per infected cell in a viral lung-immunity model.
+  b_at1: death rate of healthy AT1 cells in a viral lung-immunity model.
+  b_at2: death rate of healthy AT2 cells in a viral lung-immunity model.
+  b_ctl: death rate of activated CTL.
+  b_dat1: death rate of damaged AT1 and AT2 cells.
+  b_dc: death rate of activated or mature dendritic cells.
+  b_fer: plasma clearance rate of ferritin.
+example_models:
+- Dai_2021_covid19_qsp.R
+- Rao_2023_covid19_qsp.R
+gloss: canonical parameters shared by the Dai 2021 and Rao 2023 models, part 3 of
+  8
+section: Parameters shared within one model lineage

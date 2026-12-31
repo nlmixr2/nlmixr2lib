@@ -1,0 +1,19 @@
+names:
+- state_ada
+role: 'Simulated latent state of a discrete-time ADA hidden Markov chain: 1 = transient
+  ADA negative, 2 = transient ADA positive, 3 = absorbing non-ADA developer. Carried
+  from record to record with `state_prev <- lag(state_ada)` and switched with an `rxunif()`
+  draw against the per-record transition probabilities. Not an ODE state and not observed;
+  returned as an output column for inspecting simulated latent paths.'
+source_aliases:
+- alias: HMS
+  note: '`HMS` (Leisegang 2024 supplement File S1 simulation block; Markov states
+    of Figure 1).'
+  from: header
+example_models: Leisegang_2024_satralizumab.R
+notes: Ratified by the maintainers 2026-12-24 (PMC11646947). A model carrying this
+  state is simulation-only, as for `state_low`. Distinct from the continuous-time
+  `s_adaneg` / `s_adapos` probabilities, which are solved as ODEs, and from the binary
+  output `ada_status`.
+gloss: canonical latent state of a three-state anti-drug-antibody hidden Markov model
+section: Paper-specific PD-endpoint output states

@@ -69,10 +69,10 @@ Every parameter and equation traces to Chotsiri 2019 or its supplementary method
 | `lvp = log(872)` (Vp/F, L) | 872 | Table 2 'VP/F' (RSE 13.9%; 95% CI 635-1,200) |
 | `lfdepot = fixed(log(1))` (F) | 1 (fixed) | Table 2 'F  1 (fixed)' |
 | `boxcox_fdepot = -0.373` | -0.373 | Table 2 'Box-Cox on F' (RSE 54.5%; 95% CI -0.742 to 0.205) |
-| `e_wt_cl = fixed(0.75)`, `e_wt_vc = fixed(1)` | 0.75 / 1.00 fixed | Supplementary methods: `theta_i = theta * exp(eta) * (BW_i / 9.62)^n`, n = 0.75 clearances, 1.00 volumes |
+| `cov_wt_cl = fixed(0.75)`, `cov_wt_vc = fixed(1)` | 0.75 / 1.00 fixed | Supplementary methods: `theta_i = theta * exp(eta) * (BW_i / 9.62)^n`, n = 0.75 clearances, 1.00 volumes |
 | `tm50_cl = 2.91` (months) | 2.91 | Table 2 'TM50' (RSE 31.5%; 95% CI 2.86-5.98) |
 | `hill_cl = fixed(1)` | 1 (fixed) | Table 2 'alpha  1 (fixed)'; supplementary methods `MF = AGE^alpha / (TM50^alpha + AGE^alpha)` |
-| `e_muac_f = -log(1 - 0.254)` per cm | 25.4% per cm | Table 2 'MUAC on F (% per 1 cm)' (RSE 5.24%; 95% CI 21.3-27.1%); Abstract '25.4% decreased absorption per 1 cm reduction' |
+| `cov_muac_f = -log(1 - 0.254)` per cm | 25.4% per cm | Table 2 'MUAC on F (% per 1 cm)' (RSE 5.24%; 95% CI 21.3-27.1%); Abstract '25.4% decreased absorption per 1 cm reduction' |
 | `muac_ref = fixed(13.0)` (cm) | 130 mm | **Not reported**; derived -- see Assumptions and deviations |
 | `dose50 = fixed(3.86)` (mg/kg) | 3.86 | Supplementary methods 'In silico lumefantrine dose optimisation'; fixed from Kloprogge 2018 Table 2 |
 | `dose_std = fixed(120)` (mg) | 120 | Methods 'Study design': 1 tablet (120 mg lumefantrine) per dose below 15 kg |
@@ -83,12 +83,12 @@ Every parameter and equation traces to Chotsiri 2019 or its supplementary method
 | `etalfdepot ~ 0.343306` | CV 64.0% | Table 2 'BSV F' (RSE 7.08%); variance = log(0.640^2 + 1) per Table 2 footnote a |
 | `etalmtt ~ 1.544665` | CV 192% | Table 2 'BSV MTT' (RSE 8.88%); variance = log(1.92^2 + 1) |
 | `etalq ~ 0.378220` | CV 67.8% | Table 2 'BSV QP/F' (RSE 7.69%); variance = log(0.678^2 + 1) |
-| `propSd = 0.582237` | sigma 0.339 (variance) | Table 2 'sigma' (RSE 5.20; 95% CI 0.265-0.426); footnote defines sigma as the residual error **variance**, so SD = sqrt(0.339) |
+| `expSd = 0.582237` | sigma 0.339 (variance) | Table 2 'sigma' (RSE 5.20; 95% CI 0.265-0.426); footnote defines sigma as the residual error **variance**, so SD = sqrt(0.339) |
 | `addSd = 0.001` | -- | **Not from the source**; placeholder residual on `sur` -- see Assumptions and deviations |
 | Two transit compartments, `ka = ktr = 3 / MTT` | -- | Results 'PK model': 'A transit-absorption model with two transit-compartments was superior'; supplementary methods: 'the absorption constant (Ka) and transit rate constant (Ktr) were assumed to be equal' |
 | Two-compartment disposition | -- | Results 'PK model': two-compartment disposition (dOFV = -753 vs one-compartment) |
 | Box-Cox IIV on F | -- | Supplementary methods: `eta_transformed = ((exp(eta_F))^lambda - 1) / lambda`, `F_i = theta_F * exp(eta_transformed)` (Petersson 2009) |
-| Additive error on log concentration -> proportional in nlmixr2 | -- | Supplementary methods: 'additive error on the log-transformed observed concentrations (equivalent to an exponential error on an arithmetic scale)' |
+| Additive error on log concentration -> `lnorm()` in nlmixr2 | -- | Supplementary methods: 'additive error on the log-transformed observed concentrations (equivalent to an exponential error on an arithmetic scale)' |
 | `LFEFF = 1 - Emax * Cp^gamma / (IC50^gamma + Cp^gamma)` | -- | Supplementary methods, PD analysis |
 | `Hz(t) = theta_BASE * LFEFF`; `S(t) = exp(-integral Hz dt)` | -- | Supplementary methods, PD analysis (sign corrected -- see Assumptions and deviations) |
 | Dose-saturable F: `1 - Dosage / (Dose50 + Dosage)` | -- | Supplementary methods, 'In silico lumefantrine dose optimisation' (normalised here -- see Assumptions and deviations) |
@@ -146,7 +146,11 @@ sim_typ <- rxode2::rxSolve(
   keep = c("group", "regimen", "WT", "PNA", "MUAC", "DOSE")
 ) |>
   as.data.frame()
-stopifnot(!anyNA(sim_typ$Cc), all(sim_typ$Cc >= 0))
+# A subject whose ODE solve fails stops the render, but NaN in an algebraic
+# output (a non-integer power of a negative value) does not; check every
+# simulated column used below.
+stopifnot(all(is.finite(sim_typ$Cc)))
+stopifnot(all(sim_typ$Cc >= 0))
 ```
 
 ```{r typical-plot}
@@ -168,7 +172,6 @@ ggplot(sim_typ, aes(time / 24, Cc * 1000, colour = group)) +
 
 ```{r pknca}
 nca_conc <- sim_typ |>
-  dplyr::filter(!is.na(Cc)) |>
   dplyr::mutate(conc_ng_mL = Cc * 1000) |>
   dplyr::select(id, group, time, conc_ng_mL)
 
@@ -369,7 +372,12 @@ sim_arms <- rxode2::rxSolve(
     regimen = factor(regimen,
                      levels = c("standard", "increased", "intensified", "extended"))
   )
-stopifnot(!anyNA(sim_arms$Cc), all(sim_arms$Cc >= 0), all(sim_arms$sur <= 1))
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(sim_arms$Cc)),
+  all(is.finite(sim_arms$sur))
+)
+stopifnot(all(sim_arms$Cc >= 0), all(sim_arms$sur <= 1))
 ```
 
 # Replicate Figure 4: exposure by dosing regimen
@@ -381,7 +389,7 @@ exposure <- sim_arms |>
   dplyr::group_by(id, group, regimen) |>
   dplyr::summarise(
     day7 = Cc[which.min(abs(time - 168))] * 1000,
-    cmax = max(Cc, na.rm = TRUE) * 1000,
+    cmax = max(Cc) * 1000,
     .groups = "drop"
   )
 
@@ -515,6 +523,8 @@ sim_alt <- rxode2::rxSolve(
   keep = c("group", "regimen", "WT", "PNA", "MUAC", "DOSE")
 ) |>
   as.data.frame()
+# Simulated columns used below are finite.
+stopifnot(all(is.finite(sim_alt$Cc)))
 
 alt_cmp <- dplyr::bind_rows(
   exposure |>

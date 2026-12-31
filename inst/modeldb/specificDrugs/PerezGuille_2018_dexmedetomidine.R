@@ -64,10 +64,10 @@ PerezGuille_2018_dexmedetomidine <- function() {
     lvp <- log(81.2) ; label("Peripheral volume V2 at 70 kg (L)")                     # Table 2: theta_V2 = 81.2 L/70 kg (RSE 9%; bootstrap median 81.7, 95% CI 79-83.5)
 
     # Allometric exponents -- fixed a priori per Methods (Anderson and Holford theoretical exponents)
-    e_wt_cl <- fixed(0.75) ; label("Allometric exponent on CL (unitless)")     # Table 2: beta_Cl = 0.75 fixed
-    e_wt_vc <- fixed(1)    ; label("Allometric exponent on V1 (unitless)")     # Table 2: beta_V1 = 1.0 fixed
-    e_wt_q  <- fixed(0.75) ; label("Allometric exponent on Q (unitless)")     # Table 2: beta_Q  = 0.75 fixed
-    e_wt_vp <- fixed(1)    ; label("Allometric exponent on V2 (unitless)")     # Table 2: beta_V2 = 1.0 fixed
+    cov_wt_cl <- fixed(0.75) ; label("Allometric exponent on CL (unitless)")     # Table 2: beta_Cl = 0.75 fixed
+    cov_wt_vc <- fixed(1)    ; label("Allometric exponent on V1 (unitless)")     # Table 2: beta_V1 = 1.0 fixed
+    cov_wt_q  <- fixed(0.75) ; label("Allometric exponent on Q (unitless)")     # Table 2: beta_Q  = 0.75 fixed
+    cov_wt_vp <- fixed(1)    ; label("Allometric exponent on V2 (unitless)")     # Table 2: beta_V2 = 1.0 fixed
 
     # ============================================================
     # Population PD: sigmoidal Imax model on HR fractional response
@@ -121,10 +121,10 @@ PerezGuille_2018_dexmedetomidine <- function() {
 
   model({
     # 1. Individual PK parameters with a priori allometric weight scaling (reference 70 kg)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q  <- exp(lq  + etalq)  * (WT / 70)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q  <- exp(lq  + etalq)  * (WT / 70)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vp
 
     # 2. Individual PD parameters (sigmoidal Imax for HR and MAP)
     imax_hr <- exp(limax_hr + etalimax_hr)
@@ -149,8 +149,11 @@ PerezGuille_2018_dexmedetomidine <- function() {
 
     # 6. PD response as fraction of baseline (So fixed to 1 per Methods):
     #    response_t / baseline = 1 - Imax * Cc^gamma / (IC50^gamma + Cc^gamma)
-    HR  <- 1 - imax_hr  * Cc^hill_hr  / (ic50_hr^hill_hr  + Cc^hill_hr)
-    MAP <- 1 - imax_map * Cc^hill_map / (ic50_map^hill_map + Cc^hill_map)
+    # max(Cc, 0): past washout, integration noise can take the concentration
+    # slightly negative, where the non-integer Hill power is NaN.
+    cc_pos <- max(Cc, 0)
+    HR  <- 1 - imax_hr  * cc_pos^hill_hr  / (ic50_hr^hill_hr  + cc_pos^hill_hr)
+    MAP <- 1 - imax_map * cc_pos^hill_map / (ic50_map^hill_map + cc_pos^hill_map)
 
     # 7. Observation models
     Cc  ~ prop(propSd)

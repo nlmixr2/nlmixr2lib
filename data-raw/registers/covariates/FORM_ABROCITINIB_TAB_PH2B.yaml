@@ -1,0 +1,16 @@
+names:
+- FORM_ABROCITINIB_TAB_PH2B
+type: binary
+scope: specific
+units: (binary)
+description: 1 = dose given as the abrocitinib 10 mg (D1500091) or 50 mg (D1500093)
+  round film-coated tablets used in the phase IIb atopic-dermatitis study B7451006,
+  0 = any other formulation. Per-dose-record indicator.
+reference_category: 0 (see [[FORM_ABROCITINIB_SUSP]] for the all-zero reference).
+example_models:
+- Wojciechowski_2022_abrocitinib.R
+- Wojciechowski_2022_abrocitinib_platelets.R
+notes: Auto-approved member of the `FORM_<drug>_<formulation>` family.
+gloss: canonical for the abrocitinib phase IIb 10 mg and 50 mg tablet formulation
+  indicator
+section: Molecule-level physicochemical / developability attributes

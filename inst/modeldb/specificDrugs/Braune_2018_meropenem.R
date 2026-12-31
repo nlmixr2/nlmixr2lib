@@ -159,7 +159,7 @@ Braune_2018_meropenem <- function() {
     # therefore 7.9 + 2.6 = 10.5 L/h. See the vignette 'Assumptions and
     # deviations' for the one Discussion sentence that reads loosely
     # against this and why the printed equation governs.
-    lcl_nonren <- log(2.6)
+    lcl_nonrenal <- log(2.6)
     label("Non-SLED, non-renal clearance arm CLD (L/h)")
     # Braune 2018 Table 2: CLD mean 2.6, SD 1.2, CV 44.9%, median 2.3 L/h
 
@@ -199,7 +199,7 @@ Braune_2018_meropenem <- function() {
     #   Vc     :  87.9% CV -> omega^2 = log(0.879^2 + 1) = 0.572471
     #   KCP    :  85.4% CV -> omega^2 = log(0.854^2 + 1) = 0.547726
     #   KPC    : 104.4% CV -> omega^2 = log(1.044^2 + 1) = 0.737133
-    etalcl_nonren ~ 0.183655 # Braune 2018 Table 2 (CLD, CV 44.9%)
+    etalcl_nonrenal ~ 0.183655 # Braune 2018 Table 2 (CLD, CV 44.9%)
     etalcl_renal ~ 1.034752 # Braune 2018 Table 2 (CLN, CV 134.7%)
     etalcl_crrt ~ 0.252544 # Braune 2018 Table 2 (CLSLED, CV 53.6%)
     etalvc ~ 0.572471 # Braune 2018 Table 2 (Vc, CV 87.9%)
@@ -231,7 +231,7 @@ Braune_2018_meropenem <- function() {
     # Individual clearance arms (L/h). Each carries its own log-normal
     # random effect because Table 2 reports a separate NPAG marginal
     # distribution for each.
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal)
     cl_renal <- exp(lcl_renal + etalcl_renal) * (URINE_VOL_24H / rd_ref)
     cl_crrt <- exp(lcl_crrt + etalcl_crrt)
 
@@ -259,7 +259,7 @@ Braune_2018_meropenem <- function() {
     # the closed-form biexponential so a regression cannot pass silently.
     # This is a sharper form of the hazard documented in the
     # RRT_CRRT_ACTIVE / RRT_HEMODIAL_ACTIVE entries of
-    # covariate-columns.md, which describes the gate going inert but not
+    # data-raw/registers/covariates/, which describes the gate going inert but not
     # the whole peripheral compartment disappearing.
     vp <- vc * k12 / k21
     q <- k12 * vc
@@ -270,9 +270,9 @@ Braune_2018_meropenem <- function() {
     # sometimes solves the linear system analytically from variables named
     # `cl` / `vc` and discards the explicit d/dt() -- see the encoding rule
     # in the RRT_CRRT_ACTIVE / RRT_HEMODIAL_ACTIVE entries of
-    # covariate-columns.md and the mechanical gate
+    # data-raw/registers/covariates/ and the mechanical gate
     # tests/testthat/test-modeldb-active-gate.R.
-    cl <- cl_nonren + cl_renal + RRT_CRRT_ACTIVE * cl_crrt
+    cl <- cl_nonrenal + cl_renal + RRT_CRRT_ACTIVE * cl_crrt
     kel <- cl / vc
 
     # Two-compartment disposition parameterised by Vc and the rate

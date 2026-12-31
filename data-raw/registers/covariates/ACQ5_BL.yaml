@@ -1,0 +1,28 @@
+names:
+- ACQ5_BL
+type: continuous
+scope: specific
+units: (score)
+description: 'Subject''s 5-item Asthma Control Questionnaire (ACQ-5) score at the
+  baseline / randomisation visit, carried into a model as a time-fixed per-subject
+  covariate. The ACQ-5 is the mean of five symptom items, each scored 0-6, so the
+  score runs 0-6 with HIGHER scores indicating WORSE asthma control (<= 0.75 well
+  controlled, > 1.5 poorly controlled). Units: points, 0-6.'
+source_aliases:
+- alias: BASE
+  note: '`BASE`, `ACQ5BL` -- Singh 2023 supplementary NONMEM control stream (`BASE`
+    is the initial value in the closed-form `$PRED`).'
+  from: bullet
+example_models:
+- Singh_2023_asthma_exacerbation.R
+- Singh_2023_asthma_acq5.R
+notes: 'Reference: the initial condition of a modelled ACQ-5 state, or a centred linear
+  term `1 + cov_acq5_bl_<param> * (ACQ5_BL - <ref>)`. Reference value observed: 2 points
+  (Singh 2023 / Oosterholt 2023 time-to-exacerbation hazard). Member of the `_BL`
+  per-subject-baseline instrument-readout family (`IPSS_BL`, `PANSS_BL`, `KSQ_LUNG_BL`):
+  an observed pre-treatment readout of the instrument the model predicts, used as
+  a data column rather than an estimated baseline. The matching output is the absolute
+  score `asthma_control_questionnaire_5`. Other ACQ versions (ACQ-6, ACQ-7, which
+  add rescue use and FEV1) are different instruments and would need their own canonicals.'
+gloss: canonical for per-subject baseline 5-item Asthma Control Questionnaire score
+section: Molecule-level physicochemical / developability attributes

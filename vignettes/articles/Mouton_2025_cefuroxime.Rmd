@@ -76,9 +76,9 @@ precision).
 | `lvc` | `log(6.26)` L | CS-sim `$THETA 6.26 ; V1`; Table S2 "V1 (L)" = 6.3 (RSE 17.9%, bootstrap 6.4 [4.2-9.3]) |
 | `lvp` | `log(14.3)` L | CS-sim `$THETA 14.3 ; V2`; Table S2 "V2 (L)" = 14.3 (RSE 6.1%, bootstrap 14.3 [12.1-16.5]) |
 | `lq` | `log(26.5)` L/h | CS-sim `$THETA 26.5 ; Q`; Table S2 "Q (L/h)" = 26.5 (RSE 25.7%, bootstrap 26.4 [12.3-40.1]) |
-| `e_crcl_cl` | `fixed(1)` | CS-est / CS-sim `$PK`: `TVCL = THETA(1)*MDRDABS/93`; supplement Model development eq. (4) |
-| `e_ffm_vc`, `e_ffm_vp` | `fixed(1)` | CS `$PK`: `ALLOV = (FFM/58.2)`; Model development eqs. (1) and (2); Methods 2.6 ("exponent of 1.0 for volumes") |
-| `e_ffm_q` | `fixed(0.75)` | CS `$PK`: `ALLOCL = (FFM/58.2)**0.75`; Model development eq. (3); Methods 2.6 |
+| `cov_crcl_cl` | `fixed(1)` | CS-est / CS-sim `$PK`: `TVCL = THETA(1)*MDRDABS/93`; supplement Model development eq. (4) |
+| `cov_ffm_vc`, `cov_ffm_vp` | `fixed(1)` | CS `$PK`: `ALLOV = (FFM/58.2)`; Model development eqs. (1) and (2); Methods 2.6 ("exponent of 1.0 for volumes") |
+| `cov_ffm_q` | `fixed(0.75)` | CS `$PK`: `ALLOCL = (FFM/58.2)**0.75`; Model development eq. (3); Methods 2.6 |
 | `etalcl` | `0.054` (variance) | CS-sim `$OMEGA 0.054 ; IIV CL`; Table S2 "IIV on CL (% CV)" = 24, shrinkage 3.9% |
 | `etalvc` | `0.373` (variance) | CS-sim `$OMEGA 0.373 ; IIV V1`; Table S2 "IIV on V1 (% CV)" = 67, shrinkage 17.4% |
 | `propSd` | `0.2198` = `sqrt(0.0483)` | CS-sim `$SIGMA 0.0483 ; PROP ERR`; Table S2 "Proportional (% CV)" = 22 |

@@ -120,7 +120,7 @@ combined audit table:
 # Fluctuator model
 
 The fluctuator final model carries no absorption lag, three IIV terms
-(CL, Vc, Vp), and a proportional residual error. The covariate equations
+(CL, Vc, Vp), and a log-normal residual error. The covariate equations
 (Jorga 2000 page 43) are:
 
 ```
@@ -457,12 +457,11 @@ ggplot(fig4_df, aes(CRCL, CL)) +
   (fluctuator) and `etalcl`, `etalvc` (nonfluctuator).
 - **Residual-error parameterization.** The paper writes residuals as
   `DV = CP * exp(eps_mult) + eps_add`, i.e. a log-normal multiplicative
-  error optionally combined with a normal additive error. nlmixr2lib's
-  `prop()` residual is linear-multiplicative `DV = CP * (1 + eps_p)`
-  rather than log-normal. For |propSd| around 0.4-0.5 the two forms
-  differ by a few percent at the tails; the encoding choice follows the
-  convention used across nlmixr2lib (Othman 2014 daclizumab makes the
-  same trade-off explicitly).
+  error optionally combined with a normal additive error. The fluctuator
+  model has no additive term and is encoded as log-normal (`lnorm`), which
+  is the form the source writes and simulates; NONMEM's first-order methods
+  estimate it as if it were proportional. The nonfluctuator model's combined
+  error is encoded as proportional plus additive.
 - **Protein-on-Vc exponent in the nonfluctuator model is biologically
   extreme.** The Table 3 estimate is -7.34 with SE 3.47 (RSE 47%) and is
   the dominant contributor to the very large nonfluctuator Vc IIV

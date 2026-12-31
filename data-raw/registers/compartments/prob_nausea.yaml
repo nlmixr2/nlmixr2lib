@@ -1,0 +1,25 @@
+names:
+- prob_nausea
+role: Probability that a patient reports nausea as a treatment-emergent adverse event
+  at any point during a study. A per-subject binary outcome modelled by logistic regression
+  on drug exposure.
+example_models:
+- Owen_2010_bendamustine_nausea.R
+- Knebel_2012_istradefylline_nausea.R
+- Sun_2025_maribavir_nausea.R
+- Khosravan_2021_sunitinib_nausea.R
+- Gupta_2022b_mobocertinib_nausea.R
+notes: 'A probability output in `[0, 1]`. Sibling of `prob_dyskinesia` and `prob_dizziness`,
+  registered alongside them from the same source paper, and following the `prob_<endpoint>`
+  shape founded by `prob_roc`. Constant in `time` for a given exposure. Note that
+  the founding model''s exposure term is a POWER function rather than the sigmoid
+  Emax used by its two siblings, so it has no asymptote: extrapolating exposure far
+  beyond the range studied drives the probability toward 1 with no mechanistic ceiling.
+  That contrast is the source paper''s central safety finding (dyskinesia and dizziness
+  risk plateau above 40 mg/d whereas nausea risk keeps rising), so the differing functional
+  forms must be preserved rather than harmonised. The founding model exposes the output
+  with a small placeholder additive residual so the nlmixr2 likelihood machinery accepts
+  the forward-simulation model; the source analysis maximises a Bernoulli likelihood
+  on the observed 0/1 indicator.'
+gloss: canonical nausea adverse-event probability output
+section: Paper-specific PD-endpoint output states

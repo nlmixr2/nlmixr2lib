@@ -1,0 +1,8 @@
+names:
+- brain_csf_tfv
+role: Combined third and fourth ventricle CSF compartment in mechanistic intra-brain
+  SBPK models. Receives CSF flow from `brain_csf_lv` and discharges into `brain_csf_cm`
+  at `Q_CSF`. Drug enters via blood-CSF barrier transport from plasma.
+example_models: Westerhout_2013_quinidine.R
+gloss: canonical CSF third + fourth ventricle compartment
+section: Brain-region namespace

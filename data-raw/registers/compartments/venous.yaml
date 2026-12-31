@@ -1,0 +1,12 @@
+names:
+- venous
+role: Bare venous blood compartment in Zhang 2011 PBPK and similar. Also reused for
+  a first-order arterio-venous delay state in a Hermann/Henthorn venous-prediction
+  model, where the state holds a CONCENTRATION (equilibrating towards the central
+  concentration) rather than an amount; the per-model `compartmentData[[venous]]$units`
+  field records the concentration units in that use.
+example_models:
+- Zhang_2011_nutlin3a.R
+- Eleveld_2025_remimazolam.R
+gloss: canonical bare venous-blood compartment
+section: Paper-specific PD-endpoint output states

@@ -1,0 +1,10 @@
+names:
+- ECT
+role: Ecarin clotting time coagulation-test PD output (selective ecarin-activated
+  thrombin assay used to monitor direct thrombin inhibitors).
+example_models:
+- Delavenne_2013_dabigatran.R
+- Fuhr_2020_dabigatran.R
+- Liesenfeld_2006_dabigatran_ECT.R
+gloss: canonical ecarin clotting time
+section: Standard clinical PD-output biomarkers

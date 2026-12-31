@@ -69,18 +69,18 @@ The table below collects the trace in one place for review.
 | `lvc`     = log(175)                  | VC   = 175 L at FFM 57.2 kg    | Table 2 'Final model' VC row |
 | `lvp`     = log(577)                  | VP   = 577 L at FFM 57.2 kg    | Table 2 'Final model' VP row |
 | `lq`      = log(85.7)                 | Q    = 85.7 L/h at FFM 57.2 kg | Table 2 'Final model' Q row |
-| `lqh`     = fixed(log(90))            | QH   = 90 L/h (FIXED)          | Table 2 'Final model' QH row; Methods 'Structural model development' |
+| `lq_liver`     = fixed(log(90))            | QH   = 90 L/h (FIXED)          | Table 2 'Final model' QH row; Methods 'Structural model development' |
 | `lfu`     = fixed(log(0.27))          | fu   = 0.27 (FIXED)            | Methods 'Structural model development' Equation 4 (paper reference 35) |
-| `e_pred_dose_high_cl_int` = 0.31      | +31% on CLint for PRED_DOSE >= 20 mg/day | Table 2 'Final model' row 'Increase in CLint due high dose prednisolone' |
-| `e_ffm_flow` = fixed(0.75)            | Allometric exponent on Q, QH   | Methods 'Structural model development'; canonical Anderson and Holford 0.75 |
-| `e_ffm_volume` = fixed(1.0)           | Allometric exponent on VC, VP  | Methods 'Structural model development'; canonical Anderson and Holford 1.0 |
+| `cov_pred_dose_high_cl_int` = 0.31      | +31% on CLint for PRED_DOSE >= 20 mg/day | Table 2 'Final model' row 'Increase in CLint due high dose prednisolone' |
+| `cov_ffm_flow` = fixed(0.75)            | Allometric exponent on Q, QH   | Methods 'Structural model development'; canonical Anderson and Holford 0.75 |
+| `cov_ffm_volume` = fixed(1.0)           | Allometric exponent on VC, VP  | Methods 'Structural model development'; canonical Anderson and Holford 1.0 |
 | `bmax`    = fixed(964)                | Bmax = 964 ug/L                | Results 'Base model development' (paper text: 0.964 mg/L) |
 | `kd`      = fixed(92)                 | Kd   = 92 ug/L                 | Results 'Base model development' (paper text: 0.0920 mg/L) |
 | `kns`     = fixed(0.153)              | Kns  = 0.153 (unitless)        | Results 'Base model development' |
 | `etalcl_int` ~ log(1 + 0.339^2)       | IIV CLint = 33.9% CV           | Table 2 'Final model' IIV CLint row |
 | `etalvc`     ~ log(1 + 0.406^2)       | IIV VC    = 40.6% CV           | Table 2 'Final model' IIV VC row |
 | `etalmat`    ~ log(1 + 1.10^2)        | Intra-individual MAT = 110% CV | Table 2 'Final model' intra-individual MAT row |
-| `propSd`     = 0.179                  | Proportional residual = 17.9%  | Table 2 'Final model' Residual variability row |
+| `expSd`      = 0.179                  | Log-scale residual = 17.9%     | Table 2 'Final model' Residual variability row |
 | Transit chain `ktr = 5 / MAT`         | n = 4 transit compartments     | Methods 'Structural model development' Equation 2; Savic 2007 convention |
 | Well-stirred liver Equations 3 - 5    | QHP, EH, CLH, F = 1 - EH       | Methods 'Structural model development' Equations 3 / 4 / 5 |
 

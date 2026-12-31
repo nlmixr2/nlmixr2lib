@@ -1,0 +1,16 @@
+names:
+- AMPHETAMINE_USE
+type: binary
+scope: general
+units: (binary)
+description: 1 = the participant reported (or screened positive for) amphetamine or
+  methamphetamine use at baseline, 0 = no use. Subject-level, time-fixed substance-use-history
+  flag.
+reference_category: 0 (no amphetamine / methamphetamine use).
+example_models: Lohmer_2026_buprenorphine_opioidUse.R
+notes: 'Stimulant-use history flag, sibling of `CANNABIS_DAILY`, `SMOKE` and `ALCOHOL_USE`.
+  Amphetamine and methamphetamine are pooled because urine drug screens do not separate
+  them. Not a frequency flag: any use at baseline counts (60.0% of Lohmer 2026 Study
+  2). Cocaine use is a separate stimulant and needs its own column.'
+gloss: canonical for amphetamine / methamphetamine use at baseline indicator
+section: Lifestyle / medical history

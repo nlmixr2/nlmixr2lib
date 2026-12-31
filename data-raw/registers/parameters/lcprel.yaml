@@ -1,0 +1,27 @@
+names:
+- lcprel
+- cprel
+type: paper-named-param
+role: 'Unitless weight applied to the effect-compartment concentration when an Emax
+  / Imax function is driven by the weighted SUM `ceff <- Cc + cprel * effect` of the
+  plasma and effect-site concentrations, rather than by the effect-site concentration
+  alone. Lets a model describe a biphasic response: an immediate component driven
+  by plasma concentration plus a delayed component driven by the effect site. Inside
+  `model()` the bare name is `cprel`; the log-transformed `lcprel` carries the `ini()`
+  typical value (the weight is strictly positive), and its IIV partner is `etalcprel`.'
+source_aliases:
+- alias: CPREL
+  note: '`CPREL`, `CP REL` -- Taneja 2019 notation (Sect. 3.2 `CEFF = Cplasma + CPREL
+    * Cpe`; Table 3 ''CP REL'').'
+  from: bullet
+example_models: Taneja_2019_glpg1690.R
+notes: 'Pairs with [[ke0]], which sets how fast the effect site equilibrates; `cprel`
+  sets how much the equilibrated effect site contributes. It is NOT a convex mixing
+  fraction: the plasma term carries an implicit weight of 1, so `cprel` is not bounded
+  by 1 and does not trade off against the plasma contribution. A source that writes
+  `ceff = (1 - w) * Cc + w * Ce` is a different parameterisation and should not be
+  encoded with `cprel` without the conversion. Distinct from the covariate `CEFFECT`
+  (an externally supplied effect-site concentration) and from the tissue-to-plasma
+  partition coefficients `lkp_<tissue>`.'
+gloss: canonical effect-site weight in a plasma-plus-effect-site effective concentration
+section: Paper-named mechanistic parameters

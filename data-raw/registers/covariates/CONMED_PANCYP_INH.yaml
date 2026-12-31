@@ -1,0 +1,31 @@
+names:
+- CONMED_PANCYP_INH
+type: binary
+scope: general
+units: (binary)
+description: 1 = the victim drug is coadministered with a perpetrator that potently
+  inhibits CYP1A2, CYP2C8, CYP2C9 and CYP3A4 simultaneously; 0 = no CYP modulator
+  coadministered. Registered for the worst-case-inhibition scenario a physiologically
+  based drug-interaction analysis constructs when it needs an upper bound on victim
+  exposure and no single marketed drug inhibits every contributing CYP. The perpetrator
+  is therefore usually hypothetical rather than a named INN, which is why the indicator
+  is named for the inhibited enzyme set rather than for a drug.
+reference_category: 0 (no CYP modulator coadministered). Mutually exclusive with the
+  per-perpetrator `CONMED_<INN>` flags and with the strength-tiered `CONMED_CYP3A4_INH*`
+  family in any single record.
+example_models: Ezuruike_2018_ethinylestradiol.R
+notes: 'Deliberately distinct from three neighbours. (1) `CONMED_CYP3A4_INH` and its
+  strength-tiered siblings (`_STRONG`, `_MOD`, `_HI`, `_LO`) record inhibition of
+  CYP3A4 only, so a victim with a substantial non-CYP3A4 CYP fraction cannot express
+  its worst case through them. (2) `CONMED_CYP3A4_PGP_INH` pools two mechanisms (one
+  enzyme, one transporter) in a union indicator; this column pools four enzymes of
+  the same mechanism class. (3) A named `CONMED_<INN>` flag should be preferred whenever
+  the perpetrator is a real drug -- reach for this column only when the source''s
+  perpetrator is explicitly hypothetical or is described purely by its inhibited enzyme
+  set. The per-model `covariateData` entry must record which enzymes are inhibited
+  and with what potency, because "pan-CYP" is not self-defining: a future paper inhibiting
+  a different CYP set (adding CYP2D6, say) should state the difference in its own
+  entry rather than silently reuse this one with a different meaning.'
+gloss: canonical for concomitant hypothetical pan-CYP inhibitor (CYP1A2 + CYP2C8 +
+  CYP2C9 + CYP3A4) indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

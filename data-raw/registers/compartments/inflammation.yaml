@@ -1,0 +1,13 @@
+names:
+- inflammation
+role: 'Lobular inflammation grade 0-3 by inflammatory foci per 200x field: 0 none,
+  1 < 2, 2 2-4, 3 > 4 (Tran 2026 Table S1). Ordinal PD output.'
+source_aliases:
+- alias: Inflammation
+  note: '`Inflammation` -- Tran 2026 Table 1.'
+  from: header
+example_models: Tran_2026_pioglitazone_inflammation_mbma.R
+notes: Liver histology only. A systemic inflammation biomarker (CRP, IL-6, ...) has
+  its own canonical and must not use this name.
+gloss: canonical NASH CRN lobular inflammation grade output
+section: Liver-histology ordinal scores (NASH CRN)

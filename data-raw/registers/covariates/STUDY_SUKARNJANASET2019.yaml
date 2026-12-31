@@ -1,0 +1,15 @@
+names:
+- STUDY_SUKARNJANASET2019
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject belongs to the Sukarnjanaset 2019 study of piperacillin
+  in critically ill patients in the early phase of sepsis (J Pharmacokinet Pharmacodyn
+  2019;46:251-261); 0 = any other study of the pooled analysis. Subject-level (time-fixed).
+reference_category: 0 (all other pooled studies).
+example_models: Kong_2025b_piperacillin_tazobactam.R
+notes: Auto-approved member of the `STUDY_<id>` family. Kong 2025 treats the study
+  as an outlier in protein binding (Discussion, limitations). Sibling of `STUDY_SIME2014`
+  in the same model.
+gloss: canonical for the Sukarnjanaset 2019 early-sepsis piperacillin study indicator
+section: In-vitro signaling-network perturbation inputs

@@ -4,6 +4,8 @@ Huang_2026_busulfan <- function() {
   vignette <- "Huang_2026_busulfan"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
+  paper_specific_parameters <- c("tm50_mat")
+
   compartmentData <- list(
     central = list(analyte = "busulfan", units = "mg", specimen = "plasma", verified = TRUE)
   )
@@ -15,7 +17,8 @@ Huang_2026_busulfan <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = "Time-fixed at baseline. Combined with FFM to build the parameter-specific normal fat mass, NFM = FFM + Ffat * (WT - FFM) (Supplementary Equation S2). The standard subject is a 70 kg, 176 cm adult male (Table 1 footnote).",
-      source_name = "WT"
+      source_name = "WT",
+      no_reference = "Input to the normal fat mass NFM = FFM + Ffat * (WT - FFM); the reference belongs to the NFM size effect."
     ),
     FFM = list(
       description = "Fat-free mass (Janmahasatian 2005 semi-mechanistic equation, derived from body weight, height and sex)",
@@ -23,7 +26,8 @@ Huang_2026_busulfan <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = "Time-fixed at baseline. Supplementary Equation S1: FFM = WHSmax * HT^2 * WT / (WHS50 * HT^2 + WT), HT in metres, with WHSmax = 42.92 and WHS50 = 30.93 kg/m^2 for males and 37.99 and 35.98 kg/m^2 for females. The adult equation is applied to children without a paediatric correction. FFMSTD = 56.1 kg is the male equation at 70 kg and 1.76 m (Table 1 footnote).",
-      source_name = "FFM"
+      source_name = "FFM",
+      no_reference = "Input to the normal fat mass NFM = FFM + Ffat * (WT - FFM); the reference belongs to the NFM size effect."
     ),
     AGE = list(
       description = "Postnatal age",
@@ -91,15 +95,15 @@ Huang_2026_busulfan <- function() {
     ffat_v <- 0.653; label("Fraction of fat mass contributing to NFM on V (unitless)") # Table 1 Ffat_V = 0.653
 
     # Theory-based allometric exponents (Supplementary Equations S3 and S4).
-    e_nfm_cl <- fixed(0.75); label("Allometric exponent of NFM on CL (unitless)") # Supplementary Equation S3 exponent 0.75
-    e_nfm_vc <- fixed(1); label("Allometric exponent of NFM on V (unitless)") # Supplementary Equation S4 exponent 1
+    cov_nfm_cl <- fixed(0.75); label("Allometric exponent of NFM on CL (unitless)") # Supplementary Equation S3 exponent 0.75
+    cov_nfm_vc <- fixed(1); label("Allometric exponent of NFM on V (unitless)") # Supplementary Equation S4 exponent 1
 
     # Sigmoid maturation of CL on postmenstrual age (Results).
     tm50_mat <- 41.6; label("Postmenstrual age at which CL reaches half the adult value (week)") # Table 1 TM50 = 41.6 weeks
     hill_mat <- 3.42; label("Hill coefficient of the CL maturation function (unitless)") # Table 1 HILL = 3.42
 
     # GSTA1 slow metabolizers (intermediate + poor) vs rapid (Equation S6).
-    e_gsta1_slow_cl <- 0.865; label("Multiplicative CL factor for GSTA1 slow vs rapid metabolizers (unitless)") # Table 1 FGSTA1_CL = 0.865
+    cov_gsta1_slow_cl <- 0.865; label("Multiplicative CL factor for GSTA1 slow vs rapid metabolizers (unitless)") # Table 1 FGSTA1_CL = 0.865
 
     # Between-subject variability (exponential). Table 1 BSV_CL 0.336 and
     # BSV_V 0.252 (Results: 33.6% and 25.2%) are read as the SD of eta.
@@ -133,7 +137,7 @@ Huang_2026_busulfan <- function() {
     fmat <- 1 / (1 + (pma / tm50_mat)^(-hill_mat))
 
     # GSTA1: slow metabolizers (GSTA1_RM = 0) clear 13.5% less.
-    fgsta1 <- 1 + (e_gsta1_slow_cl - 1) * (1 - GSTA1_RM)
+    fgsta1 <- 1 + (cov_gsta1_slow_cl - 1) * (1 - GSTA1_RM)
 
     # Between-occasion variability on CL.
     oc1 <- (OCC == 1)
@@ -143,8 +147,8 @@ Huang_2026_busulfan <- function() {
     iov_cl <- oc1 * etaiov_cl_1 + oc2 * etaiov_cl_2 + oc3 * etaiov_cl_3 + oc4 * etaiov_cl_4
 
     # Supplementary Equations S3 and S4.
-    cl <- exp(lcl + etalcl + iov_cl) * (nfm_cl / nfm_std_cl)^e_nfm_cl * fmat * fgsta1
-    vc <- exp(lvc + etalvc) * (nfm_v / nfm_std_v)^e_nfm_vc
+    cl <- exp(lcl + etalcl + iov_cl) * (nfm_cl / nfm_std_cl)^cov_nfm_cl * fmat * fgsta1
+    vc <- exp(lvc + etalvc) * (nfm_v / nfm_std_v)^cov_nfm_vc
 
     kel <- cl / vc
     d/dt(central) <- -kel * central

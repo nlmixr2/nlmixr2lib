@@ -1,0 +1,18 @@
+names:
+- erythrocytes
+role: Red blood cell pool.
+example_models:
+- Dao_2020_sultiame.R
+- Rognas_2025_bitopertin.R
+notes: This is a red-cell **count** state (cells per volume). It is NOT the state
+  to use for a drug or active metabolite accumulating *inside* erythrocytes -- that
+  role belongs to the `rbc_<analyte>` family (see "Intracellular red-cell analyte
+  pools"), whose states carry drug concentration (e.g. umol/L). The two are physically
+  different quantities and must not be conflated. Numbered variants `erythrocytes1`,
+  `erythrocytes2`,... are accepted via `compartmentRegex` for erythrocyte **age-transit
+  chains**, in which equal-transit-time bins partition the circulating pool so that
+  the transit times sum to the erythrocyte lifespan and the sum over bins is the observed
+  RBC count; see "Erythropoiesis cascade states" below. Use the bare `erythrocytes`
+  for a single lumped pool.
+gloss: canonical erythrocyte pool
+section: Cell populations and lymphoid tissues

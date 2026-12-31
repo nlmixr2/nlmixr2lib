@@ -62,10 +62,6 @@ Yu_2022_igaNephropathy_mbma <- function() {
       ),
       units = "g/day",
       type = "continuous",
-      reference_category = paste0(
-        "n/a -- enters linearly as (UPRO_BL - 1.82) on the drug-arm Emax. ",
-        "1.82 g/day is the centring value printed in Yu 2022 Equation 7."
-      ),
       notes = paste0(
         "MBMA study-arm-level covariate: the published arm's baseline, not ",
         "an individual patient's. Range across the analysis 0.57-5.29 g/day ",
@@ -77,7 +73,8 @@ Yu_2022_igaNephropathy_mbma <- function() {
         "baseline gives a larger (more negative) drug effect: -0.63 g/day of ",
         "extra reduction per 1 g/day of baseline. The paper's simulations use ",
         "1.80 g/day (mild-to-moderate proteinuria) and 3.85 g/day (severe ",
-        "proteinuria), stated as medians of the included studies."
+        "proteinuria), stated as medians of the included studies.",
+        " Reference: n/a -- enters linearly as (UPRO_BL - 1.82) on the drug-arm Emax. 1.82 g/day is the centring value printed in Yu 2022 Equation 7."
       ),
       source_name = "Baseline daily urinary protein excretion (Yu 2022 Equation 7 'Baseline')"
     ),
@@ -233,10 +230,10 @@ Yu_2022_igaNephropathy_mbma <- function() {
     # ==================================================================
     # Baseline proteinuria on the drug-arm Emax (Yu 2022 Equation 7):
     #   Emax_drug_i = Emax_drug_typical - (Baseline - 1.82) * 0.63
-    # written here as + e_upro_bl_emax * (UPRO_BL - 1.82) with the signed
+    # written here as + cov_upro_bl_emax * (UPRO_BL - 1.82) with the signed
     # Table 2 coefficient -0.63.
     # ==================================================================
-    e_upro_bl_emax <- -0.63
+    cov_upro_bl_emax <- -0.63
     label("Linear effect of baseline urinary protein excretion on the drug-arm Emax (g/day/(g/day))") # Yu 2022 Table 2 'Baseline on Emax, g/day' = -0.63 (RSE 18.30%); Equation 7
 
     # ==================================================================
@@ -288,7 +285,7 @@ Yu_2022_igaNephropathy_mbma <- function() {
       emax_antiplatelet * TRT_ANTIPLATELET +
       emax_omega3_fa * TRT_OMEGA3_FA +
       emax_other_igan * TRT_OTHER_IGAN
-    emax_drug <- emax_class + e_upro_bl_emax * (UPRO_BL - ref_upro_bl)
+    emax_drug <- emax_class + cov_upro_bl_emax * (UPRO_BL - ref_upro_bl)
 
     # Arm Emax and typical ET50: placebo parameters when drug_arm = 0, the
     # drug-class parameters when drug_arm = 1. Baseline proteinuria has no

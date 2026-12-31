@@ -1,0 +1,6 @@
+names:
+- a_arterial
+role: Arterial blood compartment in mass-balance PBPK extractions.
+example_models: Zurlinden_2016_paracetamol.R
+gloss: canonical PBPK arterial-blood compartment
+section: PBPK organ-amount compartments (a_<organ> namespace)

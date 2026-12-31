@@ -106,7 +106,7 @@ Sloan_2017_rifampicin <- function() {
     # Structural PK parameters - final stage 2 typical values (Sloan 2017 Table 3
     # 'Parameter value estimates for the final model stage 2'). The typical-value
     # CL/F = 19.6 L/h is the female-reference value at WT = 70 kg; males get a
-    # multiplicative factor of 1.2 (e_sex_cl below) and weight scales allometrically.
+    # multiplicative factor of 1.2 (cov_sex_cl below) and weight scales allometrically.
     # ============================================================================
     lcl <- log(19.6); label("Apparent oral clearance CL/F at WT = 70 kg, female reference (L/h)")        # Sloan 2017 Table 3: CL/F = 19.6 L/h (RSE 12%, 95% CI 16.7-22.5)
     lvc <- log(23.6); label("Apparent central volume of distribution V/F at WT = 70 kg (L)")            # Sloan 2017 Table 3: V/F = 23.6 L (RSE 9%, 95% CI 17.1-30.1)
@@ -122,7 +122,7 @@ Sloan_2017_rifampicin <- function() {
     # ============================================================================
     lka     <- fixed(log(0.277)); label("First-order absorption rate constant Ka (1/h)")                                                  # Sloan 2017 Table 3: Ka = 0.277/h (FIX); stage 1 estimate RSE 9.8%, 95% CI 0.23-0.32
     lmtt    <- fixed(log(0.326)); label("Mean transit time MMT (h)")                                                                      # Sloan 2017 Table 3: MMT = 0.326 h (FIX); stage 1 estimate RSE 35%, 95% CI 0.05-1.0
-    lnn     <- fixed(log(1.5));   label("Number of absorption transit compartments NN, estimated on a continuous scale (unitless)")                       # Sloan 2017 Table 3: NN = 1.5 (FIX); stage 1 estimate RSE 41%, 95% CI 0.09-3.9
+    lntr     <- fixed(log(1.5));   label("Number of absorption transit compartments NN, estimated on a continuous scale (unitless)")                       # Sloan 2017 Table 3: NN = 1.5 (FIX); stage 1 estimate RSE 41%, 95% CI 0.09-3.9
     lfdepot <- fixed(log(1));     label("Oral bioavailability F; CL/F and V/F are F-relative (fraction)")                               # Sloan 2017 Methods 'Population pharmacokinetic analysis' paragraph 4: 'F is the oral bioavailability, which was fixed to 1'
 
     # ============================================================================
@@ -132,8 +132,8 @@ Sloan_2017_rifampicin <- function() {
     # CL/F_wt = (wt/wt_std)^(3/4) and for volume parameters is given by
     # V/F_wt = (wt/wt_std)^1').
     # ============================================================================
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F (unitless)")  # Sloan 2017 Methods: CL exponent fixed at 3/4
-    e_wt_vc <- fixed(1.0);  label("Allometric exponent on V/F (unitless)")   # Sloan 2017 Methods: V exponent fixed at 1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F (unitless)")  # Sloan 2017 Methods: CL exponent fixed at 3/4
+    cov_wt_vc <- fixed(1.0);  label("Allometric exponent on V/F (unitless)")   # Sloan 2017 Methods: V exponent fixed at 1
 
     # ============================================================================
     # Sex effect on CL/F. Sloan 2017 Table 3 reports the multiplicative ratio
@@ -141,11 +141,11 @@ Sloan_2017_rifampicin <- function() {
     # dichotomous covariate was 'introduced as a power model' (Methods
     # 'Population pharmacokinetic analysis' paragraph 6, equation 2), so it
     # enters as CL_i = CL_ref * theta_cov^X where X is the male indicator.
-    # Converted to the canonical exponential-coefficient form e_sex_cl =
+    # Converted to the canonical exponential-coefficient form cov_sex_cl =
     # log(1.2) = 0.1823 and applied as (1 - SEXF) to preserve the male = 1
     # encoding while storing under canonical SEXF (1 = female).
     # ============================================================================
-    e_sex_cl <- log(1.2); label("Exponential coefficient of male sex on CL; applied as (1 - SEXF) (unitless)")  # Sloan 2017 Table 3: THETA_sex_male = 1.2 (RSE 13%, 95% CI 1.0-1.3); log(1.2) = 0.1823
+    cov_sex_cl <- log(1.2); label("Exponential coefficient of male sex on CL; applied as (1 - SEXF) (unitless)")  # Sloan 2017 Table 3: THETA_sex_male = 1.2 (RSE 13%, 95% CI 1.0-1.3); log(1.2) = 0.1823
 
     # ============================================================================
     # Inter-individual variability. Sloan 2017 reports IIVs as the variance
@@ -172,14 +172,14 @@ Sloan_2017_rifampicin <- function() {
   model({
     # 1. Individual PK parameters with allometric weight scaling and sex effect on CL.
     #    Female (SEXF = 1) is the reference: CL_female = exp(lcl + etalcl) at 70 kg.
-    #    Male (SEXF = 0): CL_male = CL_female * exp(e_sex_cl) = CL_female * 1.2.
-    cl <- exp(lcl + etalcl + e_sex_cl * (1 - SEXF)) * (WT / 70) ^ e_wt_cl
-    vc <- exp(lvc + etalvc)                          * (WT / 70) ^ e_wt_vc
+    #    Male (SEXF = 0): CL_male = CL_female * exp(cov_sex_cl) = CL_female * 1.2.
+    cl <- exp(lcl + etalcl + cov_sex_cl * (1 - SEXF)) * (WT / 70) ^ cov_wt_cl
+    vc <- exp(lvc + etalvc)                          * (WT / 70) ^ cov_wt_vc
 
     # 2. Absorption parameters (all fixed from stage 1).
     ka     <- exp(lka)
     mtt    <- exp(lmtt + etalmtt)
-    nn     <- exp(lnn)
+    ntr     <- exp(lntr)
     fdepot <- exp(lfdepot)
 
     # 3. Elimination microconstant.
@@ -193,7 +193,7 @@ Sloan_2017_rifampicin <- function() {
     #    the raw dose amount from podo(depot) regardless of f(depot) so the
     #    full dose enters the absorption process through the analytical chain.
     #    Bioavailability fdepot enters via the bio argument of transit().
-    d/dt(depot)   <- transit(nn, mtt, fdepot) - ka * depot
+    d/dt(depot)   <- transit(ntr, mtt, fdepot) - ka * depot
     d/dt(central) <- ka * depot - kel * central
 
     f(depot) <- 0  # suppress bolus into depot; transit() drives the input rate

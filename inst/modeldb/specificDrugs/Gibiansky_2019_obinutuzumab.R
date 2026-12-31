@@ -152,33 +152,33 @@ Gibiansky_2019_obinutuzumab <- function() {
 
     # Continuous covariates: power functions of covariate / reference
     # (Table 1 percentages reproduce (cov/ref)^theta).
-    e_wt_cl_exp_inf <- 0.639; label("Power exponent of (WT/75) on CL_inf (unitless)") # Table S5 CL_inf,WT = 0.639
-    e_wt_vc <- 0.378; label("Power exponent of (WT/75) on V1 (unitless)") # Table S5 V1,WT = 0.378
-    e_wt_vp <- 1.08; label("Power exponent of (WT/75) on V2 (unitless)") # Table S5 V2,WT = 1.08
-    e_alb_cl_exp_inf <- -0.682; label("Power exponent of (ALB/40) on CL_inf (unitless)") # Table S5 CL ALB = -0.682
-    e_age_cl_exp_inf <- -0.241; label("Power exponent of (AGE/65) on CL_inf (unitless)") # Table S5 CL AGE = -0.241
-    e_tumsz_cl_exp_inf <- 0.09; label("Power exponent of (TUMSZ/3000) on CL_inf (unitless)") # Table S5 CL BSIZ = 0.09
-    e_tumsz_cl_exp_component <- 0.351; label("Power exponent of (TUMSZ/3000) on CL_T (unitless)") # Table S5 CL T,BSIZ = 0.351
+    cov_wt_cl_exp_inf <- 0.639; label("Power exponent of (WT/75) on CL_inf (unitless)") # Table S5 CL_inf,WT = 0.639
+    cov_wt_vc <- 0.378; label("Power exponent of (WT/75) on V1 (unitless)") # Table S5 V1,WT = 0.378
+    cov_wt_vp <- 1.08; label("Power exponent of (WT/75) on V2 (unitless)") # Table S5 V2,WT = 1.08
+    cov_alb_cl_exp_inf <- -0.682; label("Power exponent of (ALB/40) on CL_inf (unitless)") # Table S5 CL ALB = -0.682
+    cov_age_cl_exp_inf <- -0.241; label("Power exponent of (AGE/65) on CL_inf (unitless)") # Table S5 CL AGE = -0.241
+    cov_tumsz_cl_exp_inf <- 0.09; label("Power exponent of (TUMSZ/3000) on CL_inf (unitless)") # Table S5 CL BSIZ = 0.09
+    cov_tumsz_cl_exp_component <- 0.351; label("Power exponent of (TUMSZ/3000) on CL_T (unitless)") # Table S5 CL T,BSIZ = 0.351
 
     # Categorical covariates: multiplicative factors theta^indicator.
-    e_sex_cl_exp_inf <- 1.18; label("Multiplicative factor on CL_inf for men, theta^(1 - SEXF) (unitless)") # Table S5 CL SEX = 1.18
-    e_sex_cl_exp_component <- 1.45; label("Multiplicative factor on CL_T for men, theta^(1 - SEXF) (unitless)") # Table S5 CL T,SEX = 1.45
-    e_sex_vc <- 1.19; label("Multiplicative factor on V1 for men, theta^(1 - SEXF) (unitless)") # Table S5 V1,SEX = 1.19
-    e_tumtp_cll_cl_exp_inf <- 1.47; label("Multiplicative factor on CL_inf for CLL (unitless)") # Table S5 CL CLL = 1.47
-    e_tumtp_sll_cl_exp_inf <- 1.38; label("Multiplicative factor on CL_inf for SLL (unitless)") # Table S5 CL SLL = 1.38
-    e_tumtp_mcl_cl_exp_inf <- 2.07; label("Multiplicative factor on CL_inf for MCL (unitless)") # Table S5 CL MCL = 2.07
-    e_tumtp_cll_cl_exp_component <- 2.25; label("Multiplicative factor on CL_T for CLL (unitless)") # Table S5 CL T,CLL = 2.25
-    e_tumtp_mcl_cl_exp_component <- 2.80; label("Multiplicative factor on CL_T for MCL (unitless)") # Table S5 CL T,MCL = 2.80
-    e_conmed_chop_cl_exp_kdes <- 0.309; label("Multiplicative factor on k_des with CHOP (unitless)") # Table S5 k des,CHOP = 0.309
-    e_conmed_bendamustine_cl_exp_kdes <- 0.591; label("Multiplicative factor on k_des with bendamustine (unitless)") # Table S5 k des,bendamustine = 0.591
-    e_conmed_fc_cl_exp_kdes <- 2.64; label("Multiplicative factor on k_des with fludarabine + cyclophosphamide (unitless)") # Table S5 K des,fludarabine/cyclophosphamide = 2.64
-    e_tumtp_mzl_cl_exp_kdes <- 0.299; label("Multiplicative factor on k_des for MZL (unitless)") # Table S5 K des,MZL = 0.299
+    cov_sex_cl_exp_inf <- 1.18; label("Multiplicative factor on CL_inf for men, theta^(1 - SEXF) (unitless)") # Table S5 CL SEX = 1.18
+    cov_sex_cl_exp_component <- 1.45; label("Multiplicative factor on CL_T for men, theta^(1 - SEXF) (unitless)") # Table S5 CL T,SEX = 1.45
+    cov_sex_vc <- 1.19; label("Multiplicative factor on V1 for men, theta^(1 - SEXF) (unitless)") # Table S5 V1,SEX = 1.19
+    cov_tumtp_cll_cl_exp_inf <- 1.47; label("Multiplicative factor on CL_inf for CLL (unitless)") # Table S5 CL CLL = 1.47
+    cov_tumtp_sll_cl_exp_inf <- 1.38; label("Multiplicative factor on CL_inf for SLL (unitless)") # Table S5 CL SLL = 1.38
+    cov_tumtp_mcl_cl_exp_inf <- 2.07; label("Multiplicative factor on CL_inf for MCL (unitless)") # Table S5 CL MCL = 2.07
+    cov_tumtp_cll_cl_exp_component <- 2.25; label("Multiplicative factor on CL_T for CLL (unitless)") # Table S5 CL T,CLL = 2.25
+    cov_tumtp_mcl_cl_exp_component <- 2.80; label("Multiplicative factor on CL_T for MCL (unitless)") # Table S5 CL T,MCL = 2.80
+    cov_conmed_chop_cl_exp_kdes <- 0.309; label("Multiplicative factor on k_des with CHOP (unitless)") # Table S5 k des,CHOP = 0.309
+    cov_conmed_bendamustine_cl_exp_kdes <- 0.591; label("Multiplicative factor on k_des with bendamustine (unitless)") # Table S5 k des,bendamustine = 0.591
+    cov_conmed_fc_cl_exp_kdes <- 2.64; label("Multiplicative factor on k_des with fludarabine + cyclophosphamide (unitless)") # Table S5 K des,fludarabine/cyclophosphamide = 2.64
+    cov_tumtp_mzl_cl_exp_kdes <- 0.299; label("Multiplicative factor on k_des for MZL (unitless)") # Table S5 K des,MZL = 0.299
 
     # Residual error (Table S5). Log-scale ('exponential') residual SD
     # W = sdL - (sdL - sdH) * C / (sd50 + C), equal to (sdL + sdH)/2 at
     # C = sd50 (Table S5 footnote), times exp(etaRUV); sigma^2 fixed to 1.
-    sdL <- 1.77; label("Log-scale residual SD at low concentrations (unitless)") # Table S5 sigma_L = 1.77
-    sdH <- 0.111; label("Log-scale residual SD at high concentrations (unitless)") # Table S5 sigma_H = 0.111
+    sdl <- 1.77; label("Log-scale residual SD at low concentrations (unitless)") # Table S5 sigma_L = 1.77
+    sdh <- 0.111; label("Log-scale residual SD at high concentrations (unitless)") # Table S5 sigma_H = 0.111
     sd50 <- 8.26; label("Concentration at which the residual SD is (sdL + sdH)/2 (ug/mL)") # Table S5 sigma_50 = 8.26 ug/mL
 
     # Inter-individual variability (Table S5; omega^2, log scale; the
@@ -202,22 +202,22 @@ Gibiansky_2019_obinutuzumab <- function() {
 
     # Individual parameters
     cl_exp_kdes <- exp(lcl_exp_kdes + etalcl_exp_kdes) *
-      e_conmed_chop_cl_exp_kdes^CONMED_CHOP *
-      e_conmed_bendamustine_cl_exp_kdes^CONMED_BENDAMUSTINE *
-      e_conmed_fc_cl_exp_kdes^CONMED_FC *
-      e_tumtp_mzl_cl_exp_kdes^TUMTP_MZL
+      cov_conmed_chop_cl_exp_kdes^CONMED_CHOP *
+      cov_conmed_bendamustine_cl_exp_kdes^CONMED_BENDAMUSTINE *
+      cov_conmed_fc_cl_exp_kdes^CONMED_FC *
+      cov_tumtp_mzl_cl_exp_kdes^TUMTP_MZL
     cl_exp_component <- exp(lcl_exp_component + etalcl_exp_component) *
-      e_tumtp_cll_cl_exp_component^TUMTP_CLL *
-      e_tumtp_mcl_cl_exp_component^TUMTP_MCL *
-      isiz^e_tumsz_cl_exp_component *
-      e_sex_cl_exp_component^sex_male
+      cov_tumtp_cll_cl_exp_component^TUMTP_CLL *
+      cov_tumtp_mcl_cl_exp_component^TUMTP_MCL *
+      isiz^cov_tumsz_cl_exp_component *
+      cov_sex_cl_exp_component^sex_male
     cl_exp_inf <- exp(lcl_exp_inf + etalcl_exp_inf) *
-      iwt^e_wt_cl_exp_inf * ialb^e_alb_cl_exp_inf * iage^e_age_cl_exp_inf *
-      isiz^e_tumsz_cl_exp_inf * e_sex_cl_exp_inf^sex_male *
-      e_tumtp_cll_cl_exp_inf^TUMTP_CLL * e_tumtp_sll_cl_exp_inf^TUMTP_SLL *
-      e_tumtp_mcl_cl_exp_inf^TUMTP_MCL
-    vc <- exp(lvc + etalvc) * iwt^e_wt_vc * e_sex_vc^sex_male
-    vp <- exp(lvp + etalvp) * iwt^e_wt_vp
+      iwt^cov_wt_cl_exp_inf * ialb^cov_alb_cl_exp_inf * iage^cov_age_cl_exp_inf *
+      isiz^cov_tumsz_cl_exp_inf * cov_sex_cl_exp_inf^sex_male *
+      cov_tumtp_cll_cl_exp_inf^TUMTP_CLL * cov_tumtp_sll_cl_exp_inf^TUMTP_SLL *
+      cov_tumtp_mcl_cl_exp_inf^TUMTP_MCL
+    vc <- exp(lvc + etalvc) * iwt^cov_wt_vc * cov_sex_vc^sex_male
+    vp <- exp(lvp + etalvp) * iwt^cov_wt_vp
     q <- exp(lq + etalq)
 
     # Total clearance decays from CL_T + CL_inf towards CL_inf (Methods:
@@ -238,7 +238,7 @@ Gibiansky_2019_obinutuzumab <- function() {
     Cc <- central / vc
 
     # Log-scale residual error: Y = log(IPRED) + W * EPS with EPS ~ N(0, 1).
-    w <- (sdL - (sdL - sdH) * Cc / (sd50 + Cc)) * exp(etaRUV)
+    w <- (sdl - (sdl - sdh) * Cc / (sd50 + Cc)) * exp(etaRUV)
     Cc ~ lnorm(w)
   })
 }

@@ -1,0 +1,9 @@
+names:
+- emin
+type: paper-named-param
+role: Minimum fractional enzyme activity at maximal suppression.
+example_models:
+- Chen_2024_interleukin6_cyp3a_pbpk.R
+- Machavaram_2013_interleukin6_cyp3a_pbpk.R
+gloss: canonical minimum fractional enzyme activity at maximal suppression
+section: Paper-named mechanistic parameters

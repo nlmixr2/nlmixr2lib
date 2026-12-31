@@ -13,6 +13,11 @@ HillMcManus_2017_febuxostat_lesinurad <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "bx",
+    "vx"
+  )
+
   compartmentData <- list(
     depot_febx = list(analyte = "febuxostat", units = "mg", specimen = "administration site", verified = FALSE),
     central_febx = list(analyte = "febuxostat", units = "mg", specimen = "plasma", verified = FALSE),
@@ -71,8 +76,8 @@ HillMcManus_2017_febuxostat_lesinurad <- function() {
     lvp_febx       <- log(222);   label("Febuxostat apparent peripheral volume Vp/F (dL)")                         # Table 2: Vp/F 222 dL, BSV NE
     lq_febx        <- log(55.7);  label("Febuxostat apparent intercompartmental clearance Q/F (dL/h)")             # Table 2: Q/F 55.7 dL/h, BSV NE
     ltlag_febx     <- log(0.23);  label("Febuxostat absorption lag time Tlag (h)")                                 # Table 2: Tlag 0.23 h, BSV NE
-    e_crcl_cl_febx <- fixed(0.142); label("CrCl additive effect on febuxostat CL/F ((dL/h)/(mL/min))")          # Table 2: b_CrCl 0.142, NA
-    e_wt_cl_febx   <- fixed(0.155); label("WT additive effect on febuxostat CL/F ((dL/h)/kg)")                # Table 2: b_WT 0.155, NA
+    cov_crcl_cl_febx <- fixed(0.142); label("CrCl additive effect on febuxostat CL/F ((dL/h)/(mL/min))")          # Table 2: b_CrCl 0.142, NA
+    cov_wt_cl_febx   <- fixed(0.155); label("WT additive effect on febuxostat CL/F ((dL/h)/kg)")                # Table 2: b_WT 0.155, NA
 
     # ============================================================
     # Lesinurad 2-compartment PK with first-order absorption + lag
@@ -88,8 +93,8 @@ HillMcManus_2017_febuxostat_lesinurad <- function() {
     lvp_lesn       <- log(83);    label("Lesinurad apparent peripheral volume Vp/F (dL)")                          # Table 2: Vp/F 83 dL, BSV CV% 20.5
     lq_lesn        <- log(4.48);  label("Lesinurad apparent intercompartmental clearance Q/F (dL/h)")              # Table 2: Q/F 4.48 dL/h, BSV NE
     ltlag_lesn     <- log(0.233); label("Lesinurad absorption lag time Tlag (h)")                                  # Table 2: Tlag 0.233 h, BSV CV% 38.9
-    e_crcl_cl_lesn <- fixed(0.322); label("Lesinurad CrCl power exponent on CL/F; reference 87 mL/min (unitless)") # Table 2: b_CrCl 0.322, NA
-    e_wt_vc_lesn   <- fixed(0.511); label("Lesinurad WT power exponent on Vc/F; reference 70 kg (unitless)")       # Table 2: b_WT 0.511, NA
+    cov_crcl_cl_lesn <- fixed(0.322); label("Lesinurad CrCl power exponent on CL/F; reference 87 mL/min (unitless)") # Table 2: b_CrCl 0.322, NA
+    cov_wt_vc_lesn   <- fixed(0.511); label("Lesinurad WT power exponent on Vc/F; reference 70 kg (unitless)")       # Table 2: b_WT 0.511, NA
 
     # ============================================================
     # System PD parameters (Figure 1 + Table 1, healthy-subject typical values)
@@ -97,10 +102,10 @@ HillMcManus_2017_febuxostat_lesinurad <- function() {
     # ============================================================
     bx     <- 8.94;          label("Baseline amount of xanthine BX in serum (mg)")                                 # Table 1 theta_1, Estimated
     vx     <- 333;           label("Volume of xanthine distribution VX (dL)")                                       # Table 1 theta_2, Estimated
-    clx    <- fixed(10.57);  label("Renal clearance of xanthine CLX (dL/h)")                                        # Table 1 theta_3, Literature
+    cl_renal_x    <- fixed(10.57);  label("Renal clearance of xanthine CLX (dL/h)")                                        # Table 1 theta_3, Literature
     bua    <- 703;           label("Baseline amount of uric acid BUA in serum (mg)")                                # Table 1 theta_4, Estimated
     vua    <- 154;           label("Volume of uric acid distribution VUA (dL)")                                     # Table 1 theta_5, Estimated
-    clua   <- fixed(4.11);   label("Renal clearance of uric acid CLUA (dL/h)")                                      # Table 1 theta_6, Literature
+    cl_renal_ua   <- fixed(4.11);   label("Renal clearance of uric acid CLUA (dL/h)")                                      # Table 1 theta_6, Literature
 
     # ============================================================
     # Febuxostat PD: indirect inhibition INH1 (on k0, xanthine production)
@@ -124,7 +129,7 @@ HillMcManus_2017_febuxostat_lesinurad <- function() {
     # ============================================================
     e0                 <- fixed(6.77);   label("Lesinurad reference baseline sUA E0 used in direct-Emax derivation (mg/dL)")  # Table 1 theta_13, Literature
     le_dmax            <- log(2.55);     label("Lesinurad direct-Emax maximum reduction in sUA E_Dmax (mg/dL)")               # Table 1 theta_14, Literature; eta4 SD^2 = 0.346
-    e_crcl_e_dmax_lesn <- fixed(0.564);  label("Lesinurad CrCl power exponent on E_Dmax; reference 87 mL/min (unitless)")     # Table 1 theta_15, Literature
+    cov_crcl_e_dmax_lesn <- fixed(0.564);  label("Lesinurad CrCl power exponent on E_Dmax; reference 87 mL/min (unitless)")     # Table 1 theta_15, Literature
     ec_d50             <- fixed(0.0974); label("Lesinurad direct-Emax EC_D50 (mg/dL)")                                         # Table 1 theta_16, Literature
 
     # ============================================================
@@ -161,8 +166,8 @@ HillMcManus_2017_febuxostat_lesinurad <- function() {
     # --- Effective PK parameters with covariate effects ---
     # Febuxostat: CL/F additive in CrCl and WT (Table 2 footnote a)
     cl_febx <- exp(lcl_febx + etalcl_febx) +
-               e_crcl_cl_febx * CRCL +
-               e_wt_cl_febx   * WT
+               cov_crcl_cl_febx * CRCL +
+               cov_wt_cl_febx   * WT
     vc_febx <- exp(lvc_febx)
     vp_febx <- exp(lvp_febx)
     q_febx  <- exp(lq_febx)
@@ -170,8 +175,8 @@ HillMcManus_2017_febuxostat_lesinurad <- function() {
     tlag_febx_h <- exp(ltlag_febx)
 
     # Lesinurad: CL/F power on CrCl (ref 87), Vc/F power on WT (ref 70)
-    cl_lesn <- exp(lcl_lesn + etalcl_lesn) * (CRCL / 87)^e_crcl_cl_lesn
-    vc_lesn <- exp(lvc_lesn + etalvc_lesn) * (WT   / 70)^e_wt_vc_lesn
+    cl_lesn <- exp(lcl_lesn + etalcl_lesn) * (CRCL / 87)^cov_crcl_cl_lesn
+    vc_lesn <- exp(lvc_lesn + etalvc_lesn) * (WT   / 70)^cov_wt_vc_lesn
     vp_lesn <- exp(lvp_lesn + etalvp_lesn)
     q_lesn  <- exp(lq_lesn)
     ka_lesn <- exp(lka_lesn + etalka_lesn)
@@ -205,12 +210,12 @@ HillMcManus_2017_febuxostat_lesinurad <- function() {
     ic50_2 <- exp(lic502 + etalic501_lic502)
 
     # Lesinurad direct-Emax parameters with CrCl covariate (Table 1 footnote)
-    e_dmax_i <- exp(le_dmax + etale_dmax) * (CRCL / 87)^e_crcl_e_dmax_lesn
+    cov_dmax_i <- exp(le_dmax + etale_dmax) * (CRCL / 87)^cov_crcl_e_dmax_lesn
 
     # Indirect-response derivation from direct-Emax (Hill-McManus 2017 p. 146)
-    emax_2 <- e0 / (e0 - e_dmax_i)        - 1
+    emax_2 <- e0 / (e0 - cov_dmax_i)        - 1
     ec50_2 <- (emax_2 * ec_d50) /
-              (e0 / (e0 - e_dmax_i / 2) - 1) - ec_d50
+              (e0 / (e0 - cov_dmax_i / 2) - 1) - ec_d50
 
     # --- PD system rate parameters (Figure 1 Eqs 5-8)
     # k2 = CLX/VX; k3 = CLUA/VUA;
@@ -218,8 +223,8 @@ HillMcManus_2017_febuxostat_lesinurad <- function() {
     # k0 = (k1 + k2) * BX (no-drug steady state of d(A_X)/dt = 0)
     m_x  <- 152.11   # xanthine MW (g/mol)
     m_ua <- 168.11   # uric acid MW (g/mol)
-    k2 <- clx  / vx
-    k3 <- clua / vua
+    k2 <- cl_renal_x  / vx
+    k3 <- cl_renal_ua / vua
     k1 <- k3 * bua / (bx * (m_ua / m_x))
     k0 <- (k1 + k2) * bx
 

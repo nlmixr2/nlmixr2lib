@@ -1,0 +1,29 @@
+names:
+- CP_PRETOMANID_UGML
+type: continuous
+scope: specific
+units: ug/mL
+description: Instantaneous plasma concentration of pretomanid (PA-824), the nitroimidazooxazine
+  antituberculosis drug, supplied directly as a time-varying covariate column rather
+  than computed from a coupled PK model. Used in PD-only linear mixed-effects concentration-QTc
+  models.
+source_aliases:
+- alias: concentration_pretomanid
+  note: '`concentration_pretomanid` -- Li 2019 final-model equation for DeltaQTc.'
+  from: bullet
+example_models:
+- Li_2019_pretomanid_QTcN.R
+- Li_2019_pretomanid_QTcF.R
+- Li_2019_pretomanid_QTcB.R
+notes: 'Reference: enters as a linear-slope term `DeltaQTc = intercept + slope_pretomanid
+  * CP_PRETOMANID_UGML + ...` with the slope in ms per ug/mL. Set to 0 to recover
+  the drug-free prediction. Reference values observed: typical steady-state maximum
+  concentrations of a drug-susceptible-TB subject in the fed state were 1.6, 3.2 and
+  6.2 ug/mL at 100, 200 and 400 mg QD (Li 2019 Table 3). Follows the `CP_<drug>_<units>`
+  precedent (`CP_DELAMANID_NGML`, `CP_RIF_UM`). Concentration reported in ug/mL in
+  the source, so the covariate carries ug/mL (not ng/mL). Can be fed from a simulated
+  pretomanid PK profile (no pretomanid popPK model is in the nlmixr2lib registry;
+  the source analysis used an unpublished popPK model to derive the simulation concentrations).'
+gloss: canonical for instantaneous pretomanid plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

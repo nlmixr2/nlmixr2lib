@@ -1,0 +1,22 @@
+names:
+- CONC_STREPTOMYCIN_MGL
+type: continuous
+scope: specific
+units: mg/L
+description: Static (time-invariant) streptomycin concentration in the growth medium
+  of an in-vitro concentration-effect experiment, supplied as an exogenous covariate.
+  Applied experimental concentration in the in-vitro matrix; distinct from `Cc`.
+source_aliases:
+- alias: CONC_STR_MGL
+  note: '`CONC_STR_MGL` -- former canonical name, renamed to the spelled-out drug
+    token.'
+  from: bullet
+example_models:
+- Srivastava_2016_streptomycin_mrsa_ph73.R
+- Srivastava_2016_streptomycin_mrsa_ph50.R
+notes: 'Reference: set to 0 for drug-free controls. Member of the in-vitro applied-drug-concentration
+  `CONC_<DRUG>_MGL` family. Each founding model divides the column by its own strain
+  `mic`.'
+gloss: canonical for static in-vitro streptomycin concentration driving an antibacterial
+  PD model
+section: Drug exposure metrics

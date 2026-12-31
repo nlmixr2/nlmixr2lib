@@ -14,6 +14,8 @@ Farrell_2014_eltrombopag <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("ltswitch")
+
   compartmentData <- list(
     depot = list(analyte = "eltrombopag", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "eltrombopag", units = "mg", specimen = "plasma", verified = FALSE),
@@ -37,8 +39,7 @@ Farrell_2014_eltrombopag <- function() {
       description = "Child-Pugh composite score for chronic liver disease severity (integer)",
       units = "(score)",
       type = "count",
-      reference_category = "0 (healthy; no CLD)",
-      notes = "Child-Pugh integer score (Class A = 5-6, Class B = 7-9, Class C = 10-15). Healthy subjects without CLD are assigned HEPIMP_CP_SCORE = 0 so the model gates the CP effect off (no CL/F reduction). Linear-in-score effect on CL/F for CLD patients: factor = e_cp_cl * (1 + e_cp_slope * (HEPIMP_CP_SCORE - 5)) = 0.536 * (1 - 0.113 * (CP - 5)) (Farrell 2014 Table 3 footnote and rows 'CL/F ~ CP Score 5' and 'CL/F ~ CP Score > 5'). CP Class A patients (score 5-6) have 46-59% lower CL/F than the healthy reference; Class B patients (score 7-9) have 59-71% lower CL/F (Farrell 2014 Results, paragraph after Table 3). Units: integer score, 5-15 for CLD; 0 by convention for healthy.",
+      notes = "Child-Pugh integer score (Class A = 5-6, Class B = 7-9, Class C = 10-15). Healthy subjects without CLD are assigned HEPIMP_CP_SCORE = 0 so the model gates the CP effect off (no CL/F reduction). Linear-in-score effect on CL/F for CLD patients: factor = cov_cp_cl * (1 + cov_cp_slope * (HEPIMP_CP_SCORE - 5)) = 0.536 * (1 - 0.113 * (CP - 5)) (Farrell 2014 Table 3 footnote and rows 'CL/F ~ CP Score 5' and 'CL/F ~ CP Score > 5'). CP Class A patients (score 5-6) have 46-59% lower CL/F than the healthy reference; Class B patients (score 7-9) have 59-71% lower CL/F (Farrell 2014 Results, paragraph after Table 3). Units: integer score, 5-15 for CLD; 0 by convention for healthy. Reference: 0 (healthy; no CLD).",
       source_name = "Child-Pugh score"
     ),
     RACE_ASIAN_NORTHEAST = list(
@@ -93,11 +94,11 @@ Farrell_2014_eltrombopag <- function() {
     # Fractional-change forms: parameter_i = parameter_pop * (1 + e * X) where X is the binary covariate.
     # Source paper reports the multiplicative factor m directly; here e = m - 1, so the factor at X = 1
     # reproduces the paper's m exactly.
-    e_sexf_cl    <- -0.378; label("Fractional change in CL/F for SEXF = 1: factor = 1 + e_sexf_cl * SEXF = 0.622 (unitless)")                                  # Farrell 2014 Table 3 'CL/F ~ Females' multiplier 0.622
-    e_neas_cl    <- -0.524; label("Fractional change in CL/F for RACE_ASIAN_NORTHEAST = 1: factor = 1 + e_neas_cl * RACE_ASIAN_NORTHEAST = 0.476 (unitless)")    # Farrell 2014 Table 3 'CL/F ~ East Asians' multiplier 0.476
-    e_cp_cl      <-  0.536; label("CL/F multiplier anchor at HEPIMP_CP_SCORE = 5 (Child-Pugh Class A bottom); CLD-only effect (unitless)")                     # Farrell 2014 Table 3 'CL/F ~ CP Score 5' multiplier 0.536
-    e_cp_slope   <- -0.113; label("Per-unit fractional decrement on CL/F for each unit of HEPIMP_CP_SCORE above 5 (unitless)")                                 # Farrell 2014 Table 3 footnote, 'CL/F ~ CP Score > 5' coefficient
-    e_scasian_vc <-  1.98;  label("Fractional change in Vc/F for RACE_ASIAN_SOUTHCENTRAL = 1: factor = 1 + e_scasian_vc * indicator = 2.98 (unitless)")        # Farrell 2014 Table 3 'Vc/F ~ South/Central Asians' multiplier 2.98
+    cov_sexf_cl    <- -0.378; label("Fractional change in CL/F for SEXF = 1: factor = 1 + cov_sexf_cl * SEXF = 0.622 (unitless)")                                  # Farrell 2014 Table 3 'CL/F ~ Females' multiplier 0.622
+    cov_neas_cl    <- -0.524; label("Fractional change in CL/F for RACE_ASIAN_NORTHEAST = 1: factor = 1 + cov_neas_cl * RACE_ASIAN_NORTHEAST = 0.476 (unitless)")    # Farrell 2014 Table 3 'CL/F ~ East Asians' multiplier 0.476
+    cov_cp_cl      <-  0.536; label("CL/F multiplier anchor at HEPIMP_CP_SCORE = 5 (Child-Pugh Class A bottom); CLD-only effect (unitless)")                     # Farrell 2014 Table 3 'CL/F ~ CP Score 5' multiplier 0.536
+    cov_cp_slope   <- -0.113; label("Per-unit fractional decrement on CL/F for each unit of HEPIMP_CP_SCORE above 5 (unitless)")                                 # Farrell 2014 Table 3 footnote, 'CL/F ~ CP Score > 5' coefficient
+    cov_scasian_vc <-  1.98;  label("Fractional change in Vc/F for RACE_ASIAN_SOUTHCENTRAL = 1: factor = 1 + cov_scasian_vc * indicator = 2.98 (unitless)")        # Farrell 2014 Table 3 'Vc/F ~ South/Central Asians' multiplier 2.98
 
     # ---- PK IIV (Farrell 2014 Table 3) ----
     # Correlated block on CL/F and Vc/F: omega^2_CL = 0.161, covar = 0.106, omega^2_Vc = 0.233
@@ -126,7 +127,7 @@ Farrell_2014_eltrombopag <- function() {
     lrbase <- log(41);     label("Typical baseline platelet count for CLD patients; Gi/L; kdeg is derived as kin/rbase (10^9/L)") # Farrell 2014 Table 2 CLD median baseline platelet 41 Gi/L
 
     # ---- PD covariate effects (Farrell 2014 Table 6) ----
-    e_neas_slop <- -0.340; label("Fractional change in SLOP for RACE_ASIAN_NORTHEAST = 1: factor = 1 + e_neas_slop * RACE_ASIAN_NORTHEAST = 0.660 (unitless)") # Farrell 2014 Table 6 'SLOP ~ East Asians' multiplier 0.660
+    cov_neas_slop <- -0.340; label("Fractional change in SLOP for RACE_ASIAN_NORTHEAST = 1: factor = 1 + cov_neas_slop * RACE_ASIAN_NORTHEAST = 0.660 (unitless)") # Farrell 2014 Table 6 'SLOP ~ East Asians' multiplier 0.660
 
     # ---- PD IIV (Farrell 2014 Table 6) ----
     # No IIV reported on KIN. Diagonal block on SLOP and KT.
@@ -141,16 +142,16 @@ Farrell_2014_eltrombopag <- function() {
   model({
     # ---- Derived CL/F covariate multiplier ----
     # CP-score gate: factor = 1 when HEPIMP_CP_SCORE = 0 (healthy / no CLD), else
-    # e_cp_cl * (1 + e_cp_slope * (HEPIMP_CP_SCORE - 5)) = 0.536 * (1 - 0.113 * (CP - 5)).
+    # cov_cp_cl * (1 + cov_cp_slope * (HEPIMP_CP_SCORE - 5)) = 0.536 * (1 - 0.113 * (CP - 5)).
     cp_factor <- 1
-    if (HEPIMP_CP_SCORE > 0) cp_factor <- e_cp_cl * (1 + e_cp_slope * (HEPIMP_CP_SCORE - 5))
+    if (HEPIMP_CP_SCORE > 0) cp_factor <- cov_cp_cl * (1 + cov_cp_slope * (HEPIMP_CP_SCORE - 5))
 
     # ---- Individual PK parameters ----
     cl  <- exp(lcl + etalcl) *
-           (1 + e_sexf_cl * SEXF) *
-           (1 + e_neas_cl * RACE_ASIAN_NORTHEAST) *
+           (1 + cov_sexf_cl * SEXF) *
+           (1 + cov_neas_cl * RACE_ASIAN_NORTHEAST) *
            cp_factor
-    vc  <- exp(lvc + etalvc) * (1 + e_scasian_vc * RACE_ASIAN_SOUTHCENTRAL)
+    vc  <- exp(lvc + etalvc) * (1 + cov_scasian_vc * RACE_ASIAN_SOUTHCENTRAL)
     vp  <- exp(lvp)
     q   <- exp(lq)
     ka1 <- exp(lka1 + etalka1)
@@ -183,7 +184,7 @@ Farrell_2014_eltrombopag <- function() {
     Cc <- central / vc
 
     # ---- Individual PD parameters ----
-    slop  <- exp(lslop + etalslop) * (1 + e_neas_slop * RACE_ASIAN_NORTHEAST)
+    slop  <- exp(lslop + etalslop) * (1 + cov_neas_slop * RACE_ASIAN_NORTHEAST)
     kin   <- exp(lkin)
     kt    <- exp(lkt + etalkt)
     rbase <- exp(lrbase)

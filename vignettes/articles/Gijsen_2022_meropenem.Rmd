@@ -74,7 +74,7 @@ per-parameter origin is also recorded as an in-file comment next to each
 | `lvc` (central volume) | 25.5 L | File S2 THETA(2); Table 2 Vc row (RSE 8.5%) |
 | `lq` (intercompartmental clearance) | 8.13 L/h | File S2 THETA(3); Table 2 Q = 8.1 L/h (RSE 32.6%) |
 | `lvp` (peripheral volume) | 12.4 L | File S2 THETA(4); Table 2 Vp row (RSE 15.8%) |
-| `e_crcl_cl` | 0.637 | File S2 THETA(5); Table 2 'eCrCl CG on CL' = 0.64 (see Errata for Equation 2) |
+| `cov_crcl_cl` | 0.637 | File S2 THETA(5); Table 2 'eCrCl CG on CL' = 0.64 (see Errata for Equation 2) |
 | `var(etalcl)` | 0.288 | File S2 `$OMEGA BLOCK(2)`; Table 2 57.8% CV |
 | `cov(etalcl, etalvc)` | 0.185 | File S2 `$OMEGA BLOCK(2)` off-diagonal (see Errata) |
 | `var(etalvc)` | 0.281 | File S2 `$OMEGA BLOCK(2)`; Table 2 57% CV |

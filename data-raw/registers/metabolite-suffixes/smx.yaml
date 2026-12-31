@@ -1,0 +1,18 @@
+names:
+- smx
+role: Sulfamethoxazole sibling-drug suffix, used when sulfamethoxazole is co-modelled
+  with trimethoprim as the unsuffixed parent (the human co-trimoxazole pairing and
+  its veterinary equivalents). Drives `depot_smx` / `central_smx` / `peripheral1_smx`
+  compartments, the `lka_smx` / `lfdepot_smx` / `lcl_smx` / `lvc_smx` / `lq_smx` /
+  `lvp_smx` PK parameters, and the `expSd_smx` residual on the `Cc_smx` plasma concentration.
+source_aliases:
+- alias: SMX
+  note: '`SMX` -- abbreviation used throughout `Boulanger_2025_trimethoprim_sulfonamides_pig.R`.'
+  from: bullet
+example_models: Boulanger_2025_trimethoprim_sulfonamides_pig.R
+notes: Trimethoprim is the unsuffixed parent in that model because it is common to
+  all three combination products; a future co-trimoxazole extraction that treats sulfamethoxazole
+  as the primary analyte should still use this suffix for consistency rather than
+  promoting SMX to the unsuffixed slot.
+gloss: canonical sulfamethoxazole sibling-drug suffix
+section: Combination antimalarial / antibiotic sibling-drug suffixes

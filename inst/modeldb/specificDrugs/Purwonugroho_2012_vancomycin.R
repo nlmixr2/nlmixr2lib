@@ -15,7 +15,7 @@ Purwonugroho_2012_vancomycin <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source name CLCr (Cockcroft-Gault). Purwonugroho 2012 Table 1: modeling group mean 35.07 +/- 29.83 mL/min. Stored under the canonical CRCL column per the inst/references/covariate-columns.md precedent that accepts raw mL/min when the source does not BSA-normalise (Revilla 2010 vancomycin, Jeon 2014 piperacillin). Enters CL as a through-origin linear term CL (L/h) = 0.044 * CRCL (Table 2, theta1); there is no non-renal intercept.",
+      notes = "Source name CLCr (Cockcroft-Gault). Purwonugroho 2012 Table 1: modeling group mean 35.07 +/- 29.83 mL/min. Stored under the canonical CRCL column per the data-raw/registers/covariates/ precedent that accepts raw mL/min when the source does not BSA-normalise (Revilla 2010 vancomycin, Jeon 2014 piperacillin). Enters CL as a through-origin linear term CL (L/h) = 0.044 * CRCL (Table 2, theta1); there is no non-renal intercept.",
       source_name = "CLCr"
     ),
     AGE = list(

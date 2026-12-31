@@ -62,15 +62,15 @@ table collects them.
 | `lvc` | log(27.70) L | Table 2, V 27.70 (16.27-38.77) |
 | `lfdepot` | fixed(log(1)) | Table 2, F relative bioavailability 1 (fixed) |
 | `lke0` (paper `kp`) | log(0.383) 1/h | Table 2, kp 0.383 (0.282-0.484) |
-| `lppc` (paper `PC`) | log(0.535) | Table 2, PC 0.535 (0.458-0.612) |
-| `e_dose_rifampicin_cl` | 0.342 | Table 2, effect of 1650 or 2100 mg rifampicin on CL 34.2% (2.4-66.4) |
+| `lkp_csf` (paper `PC`) | log(0.535) | Table 2, PC 0.535 (0.458-0.612) |
+| `cov_dose_rifampicin_cl` | 0.342 | Table 2, effect of 1650 or 2100 mg rifampicin on CL 34.2% (2.4-66.4) |
 | `etalcl` | log(1 + 0.177^2) | Table 2, IIV on CL 17.7% CV |
 | `etalke0` | log(1 + 0.925^2) | Table 2, IIV on kp 92.5% CV |
 | `propSd` | 0.333 | Table 2, plasma proportional error 33.3% |
 | `addSd` | 0.26 mg/L | Table 2, plasma additive error 0.26 ug/mL |
 | `propSd_Ccsf` | 0.316 | Table 2, CSF proportional error 31.6% |
 | One-compartment, first-order absorption, linear CL | n/a | Results, Pharmacokinetic Model; Figure 1 |
-| `d/dt(csf) <- ke0 * (ppc * Cc - csf)` | n/a | Figure 1 and caption (kp rate, PC extent); Discussion ("hypothetical effect compartment") |
+| `d/dt(csf) <- ke0 * (kp_csf * Cc - csf)` | n/a | Figure 1 and caption (kp rate, PC extent); Discussion ("hypothetical effect compartment") |
 | `cl` x (1 + 0.342) when rifampicin >= 1650 mg/day | n/a | Results paragraph after Figure 1; Table 2 |
 | Plasma combined, CSF proportional residual error | n/a | Results, Pharmacokinetic Model |
 
@@ -393,7 +393,7 @@ knitr::kable(cmp, caption = paste(
   within a hypothetical effect compartment" with a rate (kp) and an extent
   (PC) of entry. It is implemented as `d/dt(csf) = kp * (PC * Cc - csf)`,
   with `csf` holding a concentration and no mass removed from plasma. The
-  paper's `kp` is named `ke0` and `PC` is named `ppc`, following the
+  paper's `kp` is named `ke0` and `PC` is named `kp_csf`, following the
   library's effect-compartment conventions.
 - **Residual error.** The plasma combined additive and proportional error is
   encoded with nlmixr2's `add() + prop()`. The paper does not say whether its

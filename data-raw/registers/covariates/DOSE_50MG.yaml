@@ -1,0 +1,36 @@
+names:
+- DOSE_50MG
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject or dose record is in the 50 mg dose-level cohort, 0 = any
+  other dose level. Route-neutral (covers SC, IV, oral); per-record or per-subject
+  depending on the source design (record-level when a single subject crossed dose
+  levels, subject-level when subjects were randomized to a fixed dose arm).
+reference_category: 0 (any non-50 mg dose level in the source study, e.g. 100-300
+  mg SC for Othman 2014, 200 mg or 400 mg t.i.d. oral for Jorga 2000).
+source_aliases:
+- alias: I_Dose50mg
+  note: '`I_Dose50mg` -- subject-level indicator derived from study-arm randomization,
+    used in `Jorga_2000_tolcapone_fluctuators.R` for the 50 mg t.i.d. tolcapone fluctuator
+    arm.'
+  from: bullet
+example_models:
+- Othman_2014_daclizumab.R
+- Diao_2016_daclizumab_cd25.R
+- Diao_2016_daclizumab_cd56bright.R
+- Diao_2016_daclizumab_treg.R
+- Jorga_2000_tolcapone_fluctuators.R
+notes: 'Othman 2014 estimated two separate absolute bioavailabilities because of non-linear
+  dose-normalized exposure at the 50 mg SC dose -- F = 0.84 for the therapeutic 100-300
+  mg SC range and F = 0.57 for the 50 mg SC cohort. Encoded as a record-level indicator
+  so `cov_dose_50mg_f = 0.57/0.84 - 1 = -0.321` scales bioavailability only on 50 mg
+  SC dose records. For clinical-range simulation (150 mg SC Q4W Phase III regimen)
+  leave `DOSE_50MG = 0`. The Diao 2016 PK/PD models inherit the Othman 2014 PK backbone
+  verbatim. Jorga 2000 uses the indicator subject-level on the central and peripheral
+  volumes of distribution: `(1 + cov_dose_50mg_vc_vp * DOSE_50MG)` with `cov_dose_50mg_vc_vp
+  = -0.45` (V is 55% of the 200 mg reference at the 50 mg t.i.d. arm); paired with
+  `DOSE_400MG` in the same fluctuator model so the 200 mg arm is the joint reference
+  (both indicators = 0).'
+gloss: canonical for 50 mg dose-level indicator
+section: Formulation / assay / study

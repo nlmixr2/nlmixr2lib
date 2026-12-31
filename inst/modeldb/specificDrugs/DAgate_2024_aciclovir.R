@@ -26,7 +26,7 @@ DAgate_2024_aciclovir <- function() {
       units = "weeks",
       type = "continuous",
       reference_category = NULL,
-      notes = "WEEKS, not the register-default months: D'Agate 2024 states post-menstrual age in weeks throughout, and the maturation half-time PMA50 = 50 weeks is only meaningful on that scale (see the PAGE entry in inst/references/covariate-columns.md, which provides for this). Table 1 median 31 weeks (range 25-41). Drives the maturation fraction PMA^HILL / (PMA50^HILL + PMA^HILL) on the residual clearance; Methods Section 2.2 states the sigmoidal function is used 'based on the assumption that PMA can be considered a proxy for maturation-related changes in renal clearance'.",
+      notes = "WEEKS, not the register-default months: D'Agate 2024 states post-menstrual age in weeks throughout, and the maturation half-time PMA50 = 50 weeks is only meaningful on that scale (see the PAGE entry in data-raw/registers/covariates/, which provides for this). Table 1 median 31 weeks (range 25-41). Drives the maturation fraction PMA^HILL / (PMA50^HILL + PMA^HILL) on the residual clearance; Methods Section 2.2 states the sigmoidal function is used 'based on the assumption that PMA can be considered a proxy for maturation-related changes in renal clearance'.",
       source_name = "PMA"
     ),
     CRCL = list(
@@ -34,7 +34,7 @@ DAgate_2024_aciclovir <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying. D'Agate 2024 Methods Section 2.3 item 3 computes CLCR with the Schwartz formula CLCR = k * HT / SCr, with k = 0.33 when gestational age is below 36 weeks and k = 0.45 otherwise, HT the subject height in cm and SCr the serum creatinine in mg/dL. (The paper prints 'mg/L' for SCr, which is a unit typo: reading it as mg/dL reproduces the Table 3 cohort medians -- 0.33 * 40.31 / 0.6 = 22.2 against a published 23.53 pre-term, and 0.45 * 49.27 / 0.49 = 45.3 against a published 46.2 term -- whereas mg/L understates them tenfold, and Tables 1 and 3 both tabulate serum creatinine in mg/dL.) 'SCr was measured multiple times for each subject; so, CLCR was introduced as a time-varying covariate.' The Schwartz value is BSA-normalized (mL/min/1.73 m^2), and the paper then states 'The values obtained were converted from mL/min/1.73 m^2 to L/h using the individual body surface area of the subject as calculated with Gehan and George formula' -- i.e. the model consumes the INDIVIDUAL, non-BSA-normalized creatinine clearance. This column therefore carries the individual (de-normalized) value in raw mL/min, matching the raw-mL/min variant of the canonical CRCL column documented in inst/references/covariate-columns.md (Delattre 2010, Georges 2009 precedent); model() applies the 0.06 mL/min -> L/h conversion. To construct it from a BSA-normalized Schwartz estimate use CRCL = CLCR_schwartz * BSA / 1.73. It enters total clearance ADDITIVELY at unit slope (Table 2: 'CL (L/h) = theta1*(WT/1.37)^0.75*(PMA/(theta3 + PMA)) + CLCR'), representing the glomerular-filtration arm; the Discussion reports it to be about 25% of total aciclovir clearance.",
+      notes = "Time-varying. D'Agate 2024 Methods Section 2.3 item 3 computes CLCR with the Schwartz formula CLCR = k * HT / SCr, with k = 0.33 when gestational age is below 36 weeks and k = 0.45 otherwise, HT the subject height in cm and SCr the serum creatinine in mg/dL. (The paper prints 'mg/L' for SCr, which is a unit typo: reading it as mg/dL reproduces the Table 3 cohort medians -- 0.33 * 40.31 / 0.6 = 22.2 against a published 23.53 pre-term, and 0.45 * 49.27 / 0.49 = 45.3 against a published 46.2 term -- whereas mg/L understates them tenfold, and Tables 1 and 3 both tabulate serum creatinine in mg/dL.) 'SCr was measured multiple times for each subject; so, CLCR was introduced as a time-varying covariate.' The Schwartz value is BSA-normalized (mL/min/1.73 m^2), and the paper then states 'The values obtained were converted from mL/min/1.73 m^2 to L/h using the individual body surface area of the subject as calculated with Gehan and George formula' -- i.e. the model consumes the INDIVIDUAL, non-BSA-normalized creatinine clearance. This column therefore carries the individual (de-normalized) value in raw mL/min, matching the raw-mL/min variant of the canonical CRCL column documented in data-raw/registers/covariates/ (Delattre 2010, Georges 2009 precedent); model() applies the 0.06 mL/min -> L/h conversion. To construct it from a BSA-normalized Schwartz estimate use CRCL = CLCR_schwartz * BSA / 1.73. It enters total clearance ADDITIVELY at unit slope (Table 2: 'CL (L/h) = theta1*(WT/1.37)^0.75*(PMA/(theta3 + PMA)) + CLCR'), representing the glomerular-filtration arm; the Discussion reports it to be about 25% of total aciclovir clearance.",
       source_name = "CLCR"
     ),
     DIS_INFECT_ACTIVE = list(
@@ -141,14 +141,14 @@ DAgate_2024_aciclovir <- function() {
     # fixed allometric exponents (0.75 for CL)") and, for V, "The effect of
     # body weight on V was evaluated considering a pre-defined fixed
     # allometric exponent with value 1." Neither carries an RSE in Table 2.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on the residual clearance (unitless)")  # D'Agate 2024 Methods Section 2.3 item 1; the exponent 0.75 also appears explicitly in the Table 2 CL equation
-    e_wt_vc <- fixed(1);    label("Allometric exponent on the central volume (unitless)")      # D'Agate 2024 Methods Section 2.3, paragraph on V; the Table 2 V equation uses (WT/1.37) with no exponent, i.e. exponent 1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on the residual clearance (unitless)")  # D'Agate 2024 Methods Section 2.3 item 1; the exponent 0.75 also appears explicitly in the Table 2 CL equation
+    cov_wt_vc <- fixed(1);    label("Allometric exponent on the central volume (unitless)")      # D'Agate 2024 Methods Section 2.3, paragraph on V; the Table 2 V equation uses (WT/1.37) with no exponent, i.e. exponent 1
 
     # Maturation of the residual clearance, PMA^HILL / (PMA50^HILL + PMA^HILL).
     # Table 2 prints the final-model equation with this term collapsed to
     # (PMA / (theta3 + PMA)), i.e. HILL = 1; the paper reports no estimate,
     # standard error or bootstrap interval for HILL anywhere.
-    pma_tm50 <- fixed(50); label("Post-menstrual age at 50% of mature residual clearance (week)")  # D'Agate 2024 Table 2 theta3 = 50, footnote b "Fixed to literature value"
+    tmat50 <- fixed(50); label("Post-menstrual age at 50% of mature residual clearance (week)")  # D'Agate 2024 Table 2 theta3 = 50, footnote b "Fixed to literature value"
     pma_hill <- fixed(1);  label("Hill coefficient of the post-menstrual-age maturation function (unitless)")  # D'Agate 2024 Table 2 final-model CL equation is printed as (PMA/(theta3 + PMA)), i.e. the Methods Eq. 3 sigmoid with HILL = 1; no HILL estimate is reported
 
     # Creatinine clearance enters total clearance additively at UNIT slope:
@@ -157,14 +157,14 @@ DAgate_2024_aciclovir <- function() {
     # coefficient is therefore purely the mL/min -> L/h unit conversion
     # (60 min/h / 1000 mL/L = 0.06) applied to the CRCL column, not an
     # estimated covariate effect.
-    e_crcl_cl <- fixed(0.06); label("Glomerular-filtration contribution to CL per unit CRCL (L/h/(mL/min))")  # D'Agate 2024 Table 2 CL equation '+ CLCR' at unit slope; 0.06 = 60/1000 converts the mL/min CRCL column to L/h
+    cov_crcl_cl <- fixed(0.06); label("Glomerular-filtration contribution to CL per unit CRCL (L/h/(mL/min))")  # D'Agate 2024 Table 2 CL equation '+ CLCR' at unit slope; 0.06 = 60/1000 converts the mL/min CRCL column to L/h
 
     # Systemic infection on V. Table 2 prints 'V (L) = theta2*(WT/1.37)*DIS*theta4',
     # which taken literally would set V to zero for a non-infected subject.
     # The Abstract states the intended form: "Population estimate for volume
     # of distribution was 1.93 L with systemic infection increasing this
     # value by almost 3-fold (2.67 times higher)" -- i.e. theta4^DIS.
-    e_infect_vc <- 2.67; label("Fold change in central volume with systemic infection (unitless)")  # D'Agate 2024 Table 2 theta4 = 2.67 (RSE 38%; bootstrap median 2.74, 95% CI 1.46-6.43); orientation from the Abstract
+    cov_infect_vc <- 2.67; label("Fold change in central volume with systemic infection (unitless)")  # D'Agate 2024 Table 2 theta4 = 2.67 (RSE 38%; bootstrap median 2.74, 95% CI 1.46-6.43); orientation from the Abstract
 
     # IIV. Table 2 reports Omega values on the log scale as VARIANCES; the
     # footnote c confirms it -- "Value in parentheses represents the
@@ -187,12 +187,12 @@ DAgate_2024_aciclovir <- function() {
     #    Maturation of the residual clearance with post-menstrual age
     #    (D'Agate 2024 Methods Eq. 3). PAGE is carried in WEEKS for this
     #    model -- see covariateData$PAGE$notes.
-    maturation_cl <- PAGE^pma_hill / (pma_tm50^pma_hill + PAGE^pma_hill)
+    maturation_cl <- PAGE^pma_hill / (tmat50^pma_hill + PAGE^pma_hill)
 
-    #    Systemic infection multiplies V by e_infect_vc (2.67-fold). Written
+    #    Systemic infection multiplies V by cov_infect_vc (2.67-fold). Written
     #    as an exponentiated indicator so that DIS_INFECT_ACTIVE = 0 leaves
     #    V unchanged; see the ini() note on the Table 2 typographical form.
-    infect_vc <- e_infect_vc^DIS_INFECT_ACTIVE
+    infect_vc <- cov_infect_vc^DIS_INFECT_ACTIVE
 
     # 2. Individual PK parameters.
     #    Total clearance is the sum of the size- and maturation-scaled
@@ -201,9 +201,9 @@ DAgate_2024_aciclovir <- function() {
     #    mL/min to L/h. The log-normal eta multiplies the SUM, matching the
     #    NONMEM CL = TVCL * exp(eta) convention and the Delattre 2010 /
     #    Georges 2009 additive-CLCR precedents in this package.
-    cl <- (exp(lcl) * (WT / 1.37)^e_wt_cl * maturation_cl +
-             e_crcl_cl * CRCL) * exp(etalcl)
-    vc <- exp(lvc + etalvc) * (WT / 1.37)^e_wt_vc * infect_vc
+    cl <- (exp(lcl) * (WT / 1.37)^cov_wt_cl * maturation_cl +
+             cov_crcl_cl * CRCL) * exp(etalcl)
+    vc <- exp(lvc + etalvc) * (WT / 1.37)^cov_wt_vc * infect_vc
 
     # 3. Micro-constants.
     kel <- cl / vc

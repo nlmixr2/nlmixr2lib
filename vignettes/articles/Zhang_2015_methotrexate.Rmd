@@ -79,10 +79,10 @@ collects them in one place for review.
 | `lvc` (V1) | 19.6 L (RSE 4.39%) | Table 2, final model standard value |
 | `lq` (CL2) | 0.0172 L/h (RSE 14.9%) | Table 2, final model standard value |
 | `lvp` (V2) | 0.515 L (RSE 9.92%) | Table 2, final model standard value |
-| `e_cycle_cl` | 0.0183 (RSE 35.6%) | Table 2, `theta CL1-MTXNUM` |
-| `e_crcl_cl` | 0.0416 (RSE 32.2%) | Table 2, `theta CL1-CrCl` |
-| `e_bsa_q` | 0.880 (RSE 28.3%) | Table 2, `theta CL2-BODYAREA` |
-| `e_bsa_vp` | 0.874 (RSE 21.2%) | Table 2, `theta V2-BODYAREA` |
+| `cov_cycle_cl` | 0.0183 (RSE 35.6%) | Table 2, `theta CL1-MTXNUM` |
+| `cov_crcl_cl` | 0.0416 (RSE 32.2%) | Table 2, `theta CL1-CrCl` |
+| `cov_bsa_q` | 0.880 (RSE 28.3%) | Table 2, `theta CL2-BODYAREA` |
+| `cov_bsa_vp` | 0.874 (RSE 21.2%) | Table 2, `theta V2-BODYAREA` |
 | CRCL centering | 1.89 | Final-model equation, Results |
 | BSA centering | 1.62 m^2 | Final-model equations, Results |
 | `etalcl` | 0.00719 = 0.0848^2 | Table 2, inter-individual RSD 8.48% on CL1 |

@@ -1,0 +1,26 @@
+names:
+- pmea
+- nopmea
+type_qualifier: circuit coating
+role: Subgroup of an extracorporeal circuit binding parameter estimated separately
+  for poly-2-methoxyethyl acrylate (PMEA; e.g., Terumo Xcoating) polymer coatings
+  (`CIRCUIT_COATING_PMEA` = 1) versus non-PMEA coatings such as heparin (Rheoparin)
+  or phosphorylcholine (PH.I.S.I.O) (`CIRCUIT_COATING_PMEA` = 0).
+source_aliases:
+- alias: X
+  note: '`X` / `PR` / `P` suffixes in O''Hanlon 2024 Data S1 (`Xcoating` versus `PH.I.S.I.O/Rheoparin`).'
+  from: header
+- alias: PR
+  note: '`X` / `PR` / `P` suffixes in O''Hanlon 2024 Data S1 (`Xcoating` versus `PH.I.S.I.O/Rheoparin`).'
+  from: header
+- alias: P
+  note: '`X` / `PR` / `P` suffixes in O''Hanlon 2024 Data S1 (`Xcoating` versus `PH.I.S.I.O/Rheoparin`).'
+  from: header
+- alias: Xcoating
+  note: '`X` / `PR` / `P` suffixes in O''Hanlon 2024 Data S1 (`Xcoating` versus `PH.I.S.I.O/Rheoparin`).'
+  from: header
+example_models: OHanlon_2024_cefazolin_vancomycin_cpbdevice.R
+notes: Ratified by the maintainers 2026-12-19. Complement uses `no` (`nopmea`, matching
+  `nodiab` and `nohyaluronidase`), not `nonpmea`.
+gloss: circuit-coating stratum levels
+section: Stratum-suffixed parameters

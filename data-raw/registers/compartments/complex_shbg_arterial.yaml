@@ -1,0 +1,8 @@
+names:
+- complex_shbg_arterial
+role: Ligand bound to SHBG in arterial plasma (nM).
+example_models:
+- Sier_2017_estradiol_pbpk.R
+- Sier_2017_estradiol_liverode_pbpk.R
+gloss: canonical ligand-SHBG complex in arterial plasma
+section: Plasma-protein and receptor binding states in whole-body PBPK

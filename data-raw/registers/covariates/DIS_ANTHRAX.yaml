@@ -1,0 +1,35 @@
+names:
+- DIS_ANTHRAX
+type: binary
+scope: general
+scope_qualifier: a disease-state indicator in the established `DIS_<condition>` family;
+  anthrax medical countermeasures developed under the FDA Animal Rule (obiltoxaximab,
+  raxibacumab, anthrax immune globulin) are a recurring extraction class.
+units: (binary)
+description: 1 = the subject has active inhalational anthrax (in the founding example,
+  following aerosol challenge with a target 200 LD50 of *Bacillus anthracis* Ames-strain
+  spores); 0 = healthy / unexposed. Time-fixed per subject in challenge-model designs,
+  where an animal is allocated to either the challenged or the unexposed arm for the
+  whole study. Distinguishes the infected cohort from the healthy cohort when a population
+  PK model is fit simultaneously to both in order to estimate a disease effect on
+  disposition.
+reference_category: 0 (healthy / unexposed).
+source_aliases:
+- alias: INFECTED
+  note: '`INFECTED` -- used in `Nagy_2017_obiltoxaximab.R` (Nagy 2017 Results: "TMDD
+    in infected NZW rabbits and cynomolgus macaques was approximated via parallel
+    nonlinear elimination for infected animals only").'
+  from: bullet
+example_models: Nagy_2017_obiltoxaximab.R
+notes: 'In anthrax monoclonal-antibody models the biological content of this indicator
+  is the presence of the drug''s binding target: protective antigen (PA) circulates
+  only during active infection, so target-mediated disposition exists only when `DIS_ANTHRAX
+  = 1`. That is why the founding paper''s *human* population PK model -- fit to healthy
+  volunteers only -- has no fitted nonlinear arm, and why setting `DIS_ANTHRAX = 1`
+  for a human subject invokes a component transferred from the macaque rather than
+  one estimated in humans. Distinct from `DIS_INFECT_CSSSI_SEV` (a severity grade
+  for complicated skin and skin-structure infection) and from the pathogen-load covariate
+  `BACT_PTT_LOG10CFU`, which quantifies *how advanced* the infection is rather than
+  whether it is present; the two are complementary and a model may carry both.'
+gloss: canonical for active inhalational-anthrax infection indicator
+section: Infectious disease

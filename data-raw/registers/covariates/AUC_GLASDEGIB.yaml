@@ -1,0 +1,37 @@
+names:
+- AUC_GLASDEGIB
+type: continuous
+scope: specific
+units: mg*h/L
+description: 'Per-subject, time-fixed model-predicted glasdegib plasma AUC accumulated
+  over the whole of the first 28-day once-daily treatment cycle, i.e. from the first
+  dose to just before dosing on cycle 2 day 1 (0-672 h), used as the exposure regressor
+  in exposure-safety analyses. Not an observed quantity: it is derived from the individual
+  empirical-Bayes parameters of the Lin 2020 population PK model (`modellib(''Lin_2020_glasdegib'')`)
+  and the subject''s dosing history. It is a CUMULATIVE cycle AUC, roughly 28 times
+  a single dosing-interval AUC, so do not substitute a steady-state AUC over 24 h.'
+source_aliases:
+- alias: AUC_C1
+  note: '`AUC_C1`, `lAUC_C1` (log of AUC on cycle 1, mg*hr/L) -- Ruiz-Garcia 2021
+    Supplementary Tables S2 and S3.'
+  from: bullet
+- alias: AUC_CYCLE1
+  note: '`AUC_CYCLE1` -- the screened-but-excluded cycle-1 cumulative AUC (h*ng/mL)
+    documented in `Lin_2020_glasdegib_exposure.R`; same quantity, 1000-fold different
+    unit.'
+  from: bullet
+example_models: RuizGarcia_2021_glasdegib_dysgeusia.R
+notes: 'Reference: a continuous exposure regressor. In the founding model it enters
+  on the natural log scale, uncentred, so the companion threshold is the value at
+  `AUC_GLASDEGIB` = 1 mg*h/L. Reference distribution (Ruiz-Garcia 2021 Figure 1 caption,
+  100 mg once daily): geometric mean 403.139 mg*h/L, geometric mean +/- CV 229.789-576.488
+  mg*h/L. Dividing by 672 h gives the cycle-1 average concentration (0.600 mg/L, carried
+  in `CAV`). Specific scope because the column is tied to one drug and one window;
+  follows the drug-suffixed `AUC_<DRUG>` family (`AUC_ATEZO`, `AUC_EPCORITAMAB`, `AUC_DATODXD`,
+  ...), spelled out per the standing rule for new canonicals. Sibling exposure metrics
+  from the same analysis use the generic canonicals [[CTROUGH]] (cycle-1 trough) and
+  [[CAV]] (cycle-1 average), as `AUC_ATEZO` does for its paper; register a parallel
+  canonical for another glasdegib AUC window rather than overload this one.'
+gloss: canonical for Cycle-1 cumulative glasdegib plasma AUC from the first dose to
+  cycle 2 day 1
+section: Drug exposure metrics

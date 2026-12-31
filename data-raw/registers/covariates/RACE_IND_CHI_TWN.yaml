@@ -1,0 +1,25 @@
+names:
+- RACE_IND_CHI_TWN
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject self-identifies as Indian (South Asian), Chinese, or Taiwanese;
+  0 = otherwise (Caucasian, Black, Korean, or other Asian). Paper-specific composite
+  developed by Schmid 2017 in pooling South Asian Indian and East Asian Chinese/Taiwanese
+  subgroups together as a single nintedanib-bioavailability (F1) effect category against
+  a Caucasian/Black/other-Asian reference. The grouping reflects the empirical clustering
+  of the F1 covariate analysis (Schmid 2017 Table 3 ethnic-origin row); it does not
+  imply biological homogeneity across the three constituent populations.
+reference_category: 0 = Caucasian, Black, Korean, or other Asian (paired with `RACE_KOREAN`
+  to capture the Korean subgroup separately).
+example_models: Schmid_2017_nintedanib.R
+notes: 'Specific scope: the composite grouping is paper-specific to Schmid 2017 and
+  is unlikely to recur unchanged in other popPK extractions; future papers that distinguish
+  South Asian from East Asian (or that lump Korean with Chinese) should register their
+  own composite rather than overload this one. The constituent subgroups Chinese /
+  Indian / Taiwanese remain available as individual indicators (`RACE_CHINESE` is
+  canonical; `RACE_INDIAN` was added alongside this entry; `RACE_TAIWANESE` is not
+  yet canonical but can be added when a future paper requires it).'
+gloss: canonical for Indian/Chinese/Taiwanese composite race indicator (Schmid 2017
+  nintedanib)
+section: Race / ethnicity

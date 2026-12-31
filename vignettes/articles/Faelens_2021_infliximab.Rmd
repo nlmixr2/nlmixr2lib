@@ -77,8 +77,8 @@ The model is reparameterised from the source's (KE, V) parameterisation to
 nlmixr2lib's standard (CL, Vc) parameterisation via `CL = KE * V`. The Mayo
 endoscopic subscore effect, which acts categorically on KE in the source, is
 re-expressed as a log fold-change on CL relative to the Mayo 2 reference
-category (`e_mayo1_cl = log(0.0422 / 0.0463) = -0.0928`,
-`e_mayo3_cl = log(0.0570 / 0.0463) = +0.2079`). The independent IIV on KE and V
+category (`cov_mayo1_cl = log(0.0422 / 0.0463) = -0.0928`,
+`cov_mayo3_cl = log(0.0570 / 0.0463) = +0.2079`). The independent IIV on KE and V
 in the source becomes a 2x2 correlated block on (etalcl, etalvc) with induced
 correlation ~0.58 — see `ini()` block comments for the variance / covariance
 arithmetic.

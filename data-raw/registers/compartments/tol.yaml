@@ -1,0 +1,20 @@
+names:
+- tol
+role: 'Binary observation of tolerance to laryngoscopy -- 1 when the sedated subject
+  shows no response to laryngoscopy, 0 when the subject responds (Vellinga 2025: a
+  size 3 curved Macintosh blade aimed at full view of the vocal cords; verbal acknowledgment,
+  eye opening, grimacing, coughing, withdrawal or any purposeful or nonpurposeful
+  movement counts as a response) -- used as the categorical observation variable of
+  a logistic PD model, `tol ~ c(p0_tol)`, whose probability of tolerance is `prob_tol`.'
+source_aliases:
+- alias: TOL
+  note: '`TOL` -- Vellinga 2025 notation (''tolerance to laryngoscopy (TOL)'').'
+  from: header
+example_models: Vellinga_2025_remimazolam_tol.R
+notes: '**rxode2 category 1 is a response (DV 0) and category 2 is tolerance (DV 1)**,
+  so the listed probability is `p0_tol = 1 - prob_tol`; a dataset coding tolerance
+  as 1 must add 1 before fitting. Lower-case to match `prob_tol`. Distinct from `tots`
+  (a tetanic electrical stimulus, fitted with its own C50) and from the sedation scales
+  `moaas` and `BIS`, which score the unstimulated state.'
+gloss: canonical tolerance-to-laryngoscopy binary observation
+section: Paper-specific PD-endpoint output states

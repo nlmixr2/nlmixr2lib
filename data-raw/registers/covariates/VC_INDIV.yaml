@@ -1,0 +1,23 @@
+names:
+- VC_INDIV
+type: continuous
+scope: specific
+units: L
+description: 'Individual point estimate of the modelled drug''s central volume of
+  distribution, supplied per-subject as a fixed data column. Companion to `CL_INDIV`
+  in sequential PK->PD encodings. Units: document per-model via `covariateData[[VC_INDIV]]$units`.'
+source_aliases:
+- alias: V1I
+  note: '`V1I` -- used in `Friberg_2002_paclitaxel.R` (NM-TRAN data column for per-subject
+    paclitaxel V1).'
+  from: header
+example_models:
+- Friberg_2002_paclitaxel.R
+- Wahlby_2004_paclitaxel_myelosuppression.R
+- Cerou_2024_amcenestrant.R
+- Cerou_2024_amcenestrant_ameera12.R
+- Du_2026_cendakimab.R
+notes: 'Reference: used directly inside `model` as `VC_INDIV` in place of an estimated
+  `vc <- exp(lvc + etalvc)`. See `CL_INDIV` notes for the broader convention.'
+gloss: canonical for per-subject empirical-Bayes central volume of distribution
+section: Drug exposure metrics

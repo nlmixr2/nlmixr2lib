@@ -20,6 +20,11 @@ Ande_2018_paclitaxel_everolimus_dasatinib <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "llambda0",
+    "llambda1"
+  )
+
   compartmentData <- list(
     central = list(analyte = "PAC", units = NA_character_, specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "PAC", units = NA_character_, specimen = "plasma", verified = FALSE),
@@ -54,7 +59,7 @@ Ande_2018_paclitaxel_everolimus_dasatinib <- function() {
     # 2-compartment mammillary model. Paper writes the central volume as
     # Vp (Cp = central concentration) and the peripheral volume as Vt
     # (Ct = peripheral concentration); the canonical mapping is
-    # vc <- paper Vp and vp <- paper Vt (per parameter-names.md, V1 / V2
+    # vc <- paper Vp and vp <- paper Vt (per data-raw/registers/parameters/, V1 / V2
     # always map to vc / vp regardless of the paper's local naming).
     lcl <- log(0.541)
     label("Paclitaxel clearance CL (L/h)")  # Ande 2018 Table 3

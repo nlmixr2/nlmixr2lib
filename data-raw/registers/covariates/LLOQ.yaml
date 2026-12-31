@@ -1,0 +1,27 @@
+names:
+- LLOQ
+type: continuous
+scope: general
+units: (model-specific)
+description: 'Lower limit of quantification of the bioanalytical assay that measured
+  the observation, in the model''s concentration units. Per-observation (record-level)
+  value used to scale a residual-error component when a source paper expresses the
+  additive residual SD in units of the assay LLOQ, so that one estimate covers several
+  assays with different sensitivities. Units: model concentration units (document
+  per model; nmol/L in the founding model).'
+source_aliases:
+- alias: LOQ
+  note: '`LOQ` -- Ooi 2023 Appendix S1 NONMEM `$INPUT` column, used in `$ERROR` as
+    `ADD = EPS(2)*(LOQ/1) ; Scale additive error to LLOQ in assay`.'
+  from: bullet
+example_models: Ooi_2023_bevurogant.R
+notes: 'Reference: a multiplicative scale on the additive residual SD (`addSd * LLOQ`).
+  Residual-error input only; it carries no structural effect. Member of the per-record
+  residual-switch group with `SAMPLE_PREDOSE`, `SAMPLE_INTENSIVE` and the assay indicators
+  (`ELISA`, `IMMUNOASSAY`), but continuous: it scales rather than selects. When a
+  paper reports only the LLOQ of some assays, the model''s notes must say which values
+  are known and which a user has to supply. Not to be confused with the handling of
+  below-LLOQ observations (M3 likelihood, LLOQ/2 imputation), which is an estimation
+  choice recorded in the vignette, not a covariate.'
+gloss: canonical for per-observation assay lower limit of quantification
+section: Formulation / assay / study

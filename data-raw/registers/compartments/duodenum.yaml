@@ -1,0 +1,9 @@
+names:
+- duodenum
+role: Duodenum compartment in GI-segment paracetamol models. Canonical small-intestine
+  subsegment downstream of the stomach.
+example_models:
+- NA_NA_paracetamol.R
+- Allegaert_2015_paracetamol.R
+gloss: canonical duodenum compartment
+section: Gastric / GI transit

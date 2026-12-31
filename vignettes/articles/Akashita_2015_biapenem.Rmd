@@ -1,0 +1,568 @@
+---
+title: "Biapenem (Akashita 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Biapenem (Akashita 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5, message = FALSE)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Akashita_2015_biapenem"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Akashita_2015_biapenem"))$description`
+* Article: [J Pharm Health Care Sci. 2015;1:31](https://doi.org/10.1186/s40780-015-0031-6) (open access)
+
+Akashita et al. fitted a multi-compartment model (Figure 1) to plasma and
+filtrate-dialysate (FD) biapenem concentrations, patient by patient, in seven
+intensive care patients on continuous hemodiafiltration (CHDF). Drug leaves the
+central compartment by a first-order non-CHDF route (`k10`, residual renal plus
+non-renal elimination) and into the hemofilter (`k13`), where
+`k13 = (QF + QD) x SC / V1`: the CHDF clearance is the effluent flow times the
+sieving coefficient. The individual estimates and their arithmetic mean and SD
+are in Table 3 (standard two-stage method). The paper then used the mean
+parameters to compare dosing regimens (Figure 4) and a Monte Carlo simulation to
+find PK/PD breakpoints (Figure 5).
+
+# Population
+
+Seven adults (5 men, 2 women) at Kanazawa University Hospital, Japan, receiving
+CHDF for acute renal failure or cytokine removal and treated with biapenem for
+infection: age 63.1 +/- 15.6 years (33-80), body weight 64.3 +/- 15.3 kg
+(47.8-95.1), BSA 1.65 +/- 0.19 m^2, and GFR before CHDF 30.7 +/- 21.9 mL/min
+(8.4-63.3; Table 1). CHDF ran through a 1.3 m^2 polysulfone hemofilter with a
+standard prescription of blood flow 80 mL/min, dialysate flow (QD) 500 mL/h,
+substitution flow 500 mL/h and filtration flow (QF) 1000 mL/h, adjusted per
+patient; QF + QD was 1.5-1.7 L/h. Each patient received 300 mg biapenem by a
+0.5 h or 1 h infusion every 6, 8 or 12 h (Table 1).
+
+The same information is available programmatically via
+`readModelDb("Akashita_2015_biapenem")()$population`.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure: central + peripheral + hemofilter compartments | ODEs for X1, X2, X3 | Methods mass-balance equations; Figure 1 |
+| `k13 = (QF + QD) x SC / V1` | CHDF route | Methods, equation for k13 |
+| `CL_non-CHDF = k10 x V1` | non-CHDF clearance | Methods; Table 3 footnote |
+| `lvc` | V1 = 13.46 L | Table 3 mean (SD 5.29) |
+| `lkel` | k10 = 0.39 1/h | Table 3 mean (SD 0.22) |
+| `lk12` | k12 = 0.75 1/h | Table 3 mean (SD 0.71) |
+| `lk21` | k21 = 0.95 1/h | Table 3 mean (SD 0.27) |
+| `sc` | 1.00, fixed | Table 2 mean SC (SD 0.06); Results |
+| `etalvc`, `etalkel`, `etalk12`, `etalk21` | log(CV^2 + 1) of Table 3 SD / mean | Table 3 |
+| `propSd` | 0, fixed | not reported |
+| `RRT_CRRT_EFFLUENT_FLOW` | QF + QD, mL/h | Methods 'CHDF' |
+
+# Typical-value model against the paper's closed form
+
+The Methods give the steady-state plasma concentration during and after an
+infusion as a closed-form biexponential in `alpha`, `beta`, `k21` and `V1`. The
+function below is that equation as printed (with `t` measured from the start of
+the infusion in both branches). Solving the packaged ODEs to steady state with
+the same typical values must give the same curve; this also confirms that the
+peripheral compartment survives the default `rxSolve()` settings.
+
+```{r closed-form}
+c1ss <- function(t, dose, tau, tinf, V1, k21, a, b) {
+  R <- dose / tinf
+  A <- (k21 - a) / (a * (b - a))
+  B <- (k21 - b) / (b * (a - b))
+  during <- R / V1 * (A * (exp(a * tinf) - 1) * exp(-a * tau) / (1 - exp(-a * tau)) * exp(-a * t) +
+    B * (exp(b * tinf) - 1) * exp(-b * tau) / (1 - exp(-b * tau)) * exp(-b * t) +
+    A * (1 - exp(-a * t)) + B * (1 - exp(-b * t)))
+  after <- R / V1 * (A * (exp(a * tinf) - 1) / (1 - exp(-a * tau)) * exp(-a * t) +
+    B * (exp(b * tinf) - 1) / (1 - exp(-b * tau)) * exp(-b * t))
+  ifelse(t <= tinf, during, after)
+}
+macro <- function(k10, k12, k21, k13) {
+  s <- k10 + k12 + k21 + k13
+  p <- k21 * (k10 + k13)
+  c(a = (s + sqrt(s^2 - 4 * p)) / 2, b = (s - sqrt(s^2 - 4 * p)) / 2)
+}
+
+mod <- readModelDb("Akashita_2015_biapenem")
+modTyp <- rxode2::zeroRe(mod)
+
+# 300 mg every 6 h as a 1 h infusion, QF + QD = 1.5 L/h; 20 doses reach steady
+# state (terminal half-life about 2.8 h).
+nDose <- 20
+tau <- 6
+evTyp <- rxode2::et(amt = 300, dur = 1, ii = tau, addl = nDose - 1, cmt = "central") |>
+  rxode2::et(seq((nDose - 1) * tau, nDose * tau, by = 0.05), cmt = "central") |>
+  as.data.frame() |>
+  mutate(RRT_CRRT_EFFLUENT_FLOW = 1500)
+simTyp <- rxode2::rxSolve(modTyp, evTyp, returnType = "data.frame")
+
+mb <- macro(0.39, 0.75, 0.95, 1.5 * 1.00 / 13.46)
+cf <- simTyp |>
+  filter(time >= (nDose - 1) * tau) |>
+  mutate(
+    tad = time - (nDose - 1) * tau,
+    closed = c1ss(tad, 300, tau, 1, 13.46, 0.95, mb[["a"]], mb[["b"]])
+  )
+maxRelErr <- max(abs(cf$Cc / cf$closed - 1))
+maxRelErr
+stopifnot(maxRelErr < 1e-4)
+```
+
+# Regimen comparison with the mean parameters (Figure 4)
+
+Figure 4 shows the steady-state percentage of the dosing interval with plasma
+concentration above the MIC (%T > MIC) for four regimens, two infusion times,
+two MICs and three CHDF flows, using the mean parameters. The text gives two
+numbers: 82.8 % at MIC 4 ug/mL and 35.1 % at MIC 8 ug/mL for 300 mg every 6 h
+as a 1 h infusion at QF + QD = 1.5 L/h.
+
+```{r figure-4}
+regimens <- tibble::tribble(
+  ~regimen, ~dose, ~tau,
+  "300 mg/12 h", 300, 12,
+  "600 mg/12 h", 600, 12,
+  "300 mg/8 h", 300, 8,
+  "300 mg/6 h", 300, 6
+)
+scen <- tidyr::expand_grid(regimens, tinf = c(1, 0.5), effl = c(1500, 1600, 1700))
+
+pctAboveMic <- function(dose, tau, tinf, effl) {
+  ev <- rxode2::et(amt = dose, dur = tinf, ii = tau, addl = nDose - 1, cmt = "central") |>
+    rxode2::et(seq((nDose - 1) * tau, nDose * tau, length.out = 1201), cmt = "central") |>
+    as.data.frame() |>
+    mutate(RRT_CRRT_EFFLUENT_FLOW = effl)
+  s <- rxode2::rxSolve(modTyp, ev, returnType = "data.frame")
+  s <- s[s$time >= (nDose - 1) * tau, ]
+  c(mic4 = 100 * mean(s$Cc > 4), mic8 = 100 * mean(s$Cc > 8))
+}
+fig4 <- scen |>
+  rowwise() |>
+  mutate(res = list(pctAboveMic(dose, tau, tinf, effl))) |>
+  ungroup() |>
+  mutate(mic4 = vapply(res, `[[`, 1, "mic4"), mic8 = vapply(res, `[[`, 1, "mic8")) |>
+  select(-res)
+
+headline <- fig4 |> filter(regimen == "300 mg/6 h", tinf == 1, effl == 1500)
+knitr::kable(
+  tibble::tibble(
+    MIC = c("4 ug/mL", "8 ug/mL"),
+    Published = c(82.8, 35.1),
+    Simulated = round(c(headline$mic4, headline$mic8), 1)
+  ) |>
+    dplyr::rename("%T > MIC, published" = Published, "%T > MIC, simulated" = Simulated),
+  caption = "300 mg every 6 h, 1 h infusion, QF + QD = 1.5 L/h (Results text)."
+)
+stopifnot(
+  abs(headline$mic4 - 82.8) < 0.5,
+  abs(headline$mic8 - 35.1) < 0.5
+)
+```
+
+```{r figure-4-plot, fig.height = 6}
+fig4 |>
+  pivot_longer(c(mic4, mic8), names_to = "mic", values_to = "pct") |>
+  mutate(
+    mic = recode(mic, mic4 = "MIC 4 ug/mL", mic8 = "MIC 8 ug/mL"),
+    tinf = paste(tinf, "h infusion"),
+    regimen = factor(regimen, levels = regimens$regimen),
+    effl = factor(paste(effl / 1000, "L/h"))
+  ) |>
+  ggplot(aes(regimen, pct, fill = effl)) +
+  geom_col(position = "dodge", colour = "black") +
+  geom_hline(yintercept = 40) +
+  geom_hline(yintercept = 20, linetype = "dashed") +
+  facet_grid(mic ~ tinf) +
+  scale_fill_grey(start = 0.95, end = 0.1) +
+  labs(x = NULL, y = "%T > MIC", fill = "QF + QD") +
+  theme_bw()
+```
+
+Replicates Figure 4 of Akashita 2015. The bars agree with the published panels
+by eye in every scenario, including the small fall in %T > MIC as QF + QD rises
+and the small advantage of a 1 h over a 0.5 h infusion.
+
+# Individual patients (Table 2, Table 3, Figure 2)
+
+Each patient's Table 3 estimates are put into the model, with the effluent flow
+set so that `(QF + QD) x SC` equals that patient's CHDF clearance, and the
+patient's own regimen (Table 1) is solved to steady state. PKNCA computes AUC
+over the dosing interval and Cmax for comparison with Table 2's
+non-compartmental values. Under linear kinetics the steady-state AUC over one
+interval equals the single-dose AUC from zero to infinity, so patient B's Table
+2 value (AUC0-inf, footnote a) is compared against the same quantity.
+
+```{r patients}
+t1 <- tibble::tribble(
+  ~patient, ~tau, ~tinf, ~gfr_mlmin,
+  "A", 12, 1, 20.4,
+  "B", 8, 1, 17.0,
+  "C", 12, 1, 15.8,
+  "D", 6, 1, 58.8,
+  "E", 8, 1, 31.0,
+  "F", 6, 0.5, 63.3,
+  "G", 8, 0.5, 8.4
+)
+t3 <- tibble::tribble(
+  ~patient, ~V1, ~k12, ~k21, ~k10, ~k13, ~cl_chdf, ~cl_nonchdf,
+  "A", 11.09, 2.26, 1.10, 0.56, 0.14, 1.53, 6.24,
+  "B", 17.45, 0.33, 0.66, 0.15, 0.09, 1.65, 2.54,
+  "C", 9.51, 0.74, 0.92, 0.33, 0.16, 1.55, 3.11,
+  "D", 23.84, 0.18, 1.13, 0.34, 0.06, 1.43, 8.04,
+  "E", 11.74, 0.26, 0.51, 0.33, 0.14, 1.63, 3.93,
+  "F", 10.19, 0.69, 1.08, 0.78, 0.14, 1.39, 7.92,
+  "G", 10.43, 0.79, 1.25, 0.22, 0.15, 1.53, 2.27
+)
+t2 <- tibble::tribble(
+  ~patient, ~auclast, ~cmax,
+  "A", 37.7, 11.92,
+  "B", 72.4, 15.93,
+  "C", 63.2, 20.08,
+  "D", 31.4, 12.15,
+  "E", 54.3, 19.42,
+  "F", 32.2, 23.93,
+  "G", 78.2, 25.80
+)
+pts <- left_join(t1, t3, by = "patient")
+
+simPatient <- function(p) {
+  tlast <- (nDose - 1) * p$tau
+  ev <- rxode2::et(amt = 300, dur = p$tinf, ii = p$tau, addl = nDose - 1, cmt = "central") |>
+    rxode2::et(tlast + seq(0, p$tau, by = 0.05), cmt = "central") |>
+    as.data.frame() |>
+    mutate(RRT_CRRT_EFFLUENT_FLOW = p$cl_chdf * 1000)
+  prm <- c(lvc = log(p$V1), lkel = log(p$k10), lk12 = log(p$k12), lk21 = log(p$k21))
+  rxode2::rxSolve(modTyp, ev, params = prm, returnType = "data.frame") |>
+    filter(time >= tlast) |>
+    transmute(patient = p$patient, treatment = paste0(300, " mg q", p$tau, "h"), time = time - tlast, Cc)
+}
+simPts <- bind_rows(lapply(split(pts, pts$patient), simPatient))
+
+# The concentration frame starts at the dose time (time = 0, the steady-state
+# trough), so PKNCA has a time-zero record for every patient.
+concObj <- PKNCA::PKNCAconc(simPts |> filter(!is.na(Cc)), Cc ~ time | treatment + patient)
+doseObj <- PKNCA::PKNCAdose(
+  pts |> transmute(patient, treatment = paste0(300, " mg q", tau, "h"), time = 0, amt = 300, tau),
+  amt ~ time | treatment + patient
+)
+intervals <- pts |>
+  transmute(patient, treatment = paste0(300, " mg q", tau, "h"), start = 0, end = tau, auclast = TRUE, cmax = TRUE)
+ncaRes <- PKNCA::pk.nca(PKNCA::PKNCAdata(concObj, doseObj, intervals = intervals))
+
+cmp <- ncaComparisonTable(
+  ncaRes,
+  t2,
+  by = "patient",
+  units = c(auclast = "mg*h/L", cmax = "ug/mL")
+)
+knitr::kable(cmp, caption = "Per-patient AUC over the dosing interval and Cmax: Table 2 (reference) against the patient's Table 3 parameters (simulated).")
+attr(cmp, "footnote")
+
+ncaWide <- as.data.frame(ncaRes$result) |>
+  select(patient, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(t2, by = "patient", suffix = c("_sim", "_pub")) |>
+  mutate(auc_pct = 100 * (auclast_sim / auclast_pub - 1), cmax_pct = 100 * (cmax_sim / cmax_pub - 1))
+# AUC = Dose / (CL_CHDF + CL_non-CHDF): the paper reports the compartmental
+# total clearance against the non-compartmental one as y = 1.01x - 0.02,
+# r^2 = 1.00, so every patient's AUC must agree closely.
+stopifnot(all(abs(ncaWide$auc_pct) < 5))
+```
+
+AUC agrees within a few percent for every patient, which is what the paper's
+own comparison of compartmental and non-compartmental total clearance
+(y = 1.01x - 0.02, r^2 = 1.00) implies. Cmax in Table 2 is the observed peak
+sample, so its agreement with the fitted end-of-infusion peak is looser
+(within about 10 %). The largest differences are in patients B, D and F, the
+three patients whose Table 2 plasma and FD peaks also disagree most (15.93 vs
+12.09, 12.15 vs 9.13 and 23.93 vs 15.37 ug/mL).
+
+```{r figure-2, fig.height = 3.5}
+simPts |>
+  filter(patient %in% c("A", "B")) |>
+  ggplot(aes(time, Cc)) +
+  geom_line() +
+  facet_wrap(~ paste("Pt.", patient, "-", treatment), scales = "free_x") +
+  scale_y_log10(limits = c(0.1, 50)) +
+  labs(x = "Time after dose at steady state (h)", y = "Biapenem plasma (ug/mL)") +
+  theme_bw()
+```
+
+Steady-state individual predictions for patients A and B (compare the plasma
+curves of Figure 2 of Akashita 2015: peak about 12 ug/mL and trough below
+1 ug/mL for A, peak about 16 and trough about 4 ug/mL for B).
+
+# Monte Carlo simulation (Figure 5)
+
+The paper's Monte Carlo simulation drew 10,000 virtual patients from
+independent normal distributions of `k21`, `V1`, `alpha` and `beta`, with the
+mean and variance of the seven two-stage estimates, and evaluated the
+closed-form concentration for each. The paper does not print the mean and SD of
+`alpha` and `beta`, but they follow from each patient's Table 3 micro-constants
+(`alpha + beta = k10 + k12 + k21 + k13`, `alpha x beta = k21 (k10 + k13)`). The
+target is 40 % T > MIC at steady state; PTA is the percentage of virtual
+patients reaching it. The paper does not say how draws with a negative
+parameter were handled; they are redrawn here (about 3 % of draws).
+
+```{r mc-paper}
+ab <- t(mapply(macro, t3$k10, t3$k12, t3$k21, t3$k13))
+mcMoments <- tibble::tibble(
+  parameter = c("k21", "V1", "alpha", "beta"),
+  mean = c(mean(t3$k21), mean(t3$V1), mean(ab[, "a"]), mean(ab[, "b"])),
+  sd = c(sd(t3$k21), sd(t3$V1), sd(ab[, "a"]), sd(ab[, "b"]))
+)
+knitr::kable(mcMoments, digits = 3, caption = "Moments of the seven individual estimates used to draw the virtual patients.")
+
+set.seed(20150531)
+nMc <- 2000
+drawPositive <- function(n, m, s) {
+  out <- rnorm(n, m, s)
+  while (any(out <= 0)) {
+    bad <- out <= 0
+    out[bad] <- rnorm(sum(bad), m, s)
+  }
+  out
+}
+mc <- tibble::tibble(
+  k21 = drawPositive(nMc, mcMoments$mean[1], mcMoments$sd[1]),
+  V1 = drawPositive(nMc, mcMoments$mean[2], mcMoments$sd[2]),
+  a = drawPositive(nMc, mcMoments$mean[3], mcMoments$sd[3]),
+  b = drawPositive(nMc, mcMoments$mean[4], mcMoments$sd[4])
+)
+mics <- c(0.25, 0.5, 1, 2, 4, 8, 16, 32, 64)
+ptaPaper <- function(dose, tau, tinf) {
+  tg <- seq(0, tau, length.out = 241)
+  ft <- vapply(seq_len(nMc), function(i) {
+    cc <- c1ss(tg, dose, tau, tinf, mc$V1[i], mc$k21[i], mc$a[i], mc$b[i])
+    vapply(mics, function(m) mean(cc > m), numeric(1))
+  }, numeric(length(mics)))
+  100 * rowMeans(ft >= 0.4)
+}
+fig5 <- tidyr::expand_grid(regimens, tinf = c(1, 0.5)) |>
+  rowwise() |>
+  mutate(pta = list(tibble::tibble(mic = mics, pta = ptaPaper(dose, tau, tinf)))) |>
+  ungroup() |>
+  tidyr::unnest(pta)
+
+breakpoint <- fig5 |>
+  group_by(regimen, tinf) |>
+  summarise(breakpoint = max(c(0, mic[pta >= 80])), .groups = "drop")
+publishedBp <- tibble::tribble(
+  ~regimen, ~tinf, ~published,
+  "300 mg/12 h", 1, 1, "300 mg/8 h", 1, 2, "300 mg/6 h", 1, 2, "600 mg/12 h", 1, 2,
+  "300 mg/12 h", 0.5, 0.5, "300 mg/8 h", 0.5, 1, "300 mg/6 h", 0.5, 1, "600 mg/12 h", 0.5, 1
+)
+bpTab <- left_join(publishedBp, breakpoint, by = c("regimen", "tinf"))
+knitr::kable(
+  bpTab |> dplyr::rename(
+    "Infusion (h)" = tinf, "Published breakpoint (ug/mL)" = published,
+    "Simulated breakpoint (ug/mL)" = breakpoint
+  ),
+  caption = "PK/PD breakpoint (highest MIC with PTA >= 80 %), Results text."
+)
+pta6h <- fig5 |> filter(regimen == "300 mg/6 h", tinf == 1, mic == 2) |> pull(pta)
+pta6h
+# 1 h infusion: every breakpoint reproduces, and the headline PTA (90.2 % at
+# MIC 2 for 300 mg every 6 h) is matched to within Monte Carlo and
+# negative-draw-handling noise.
+stopifnot(
+  all(bpTab$breakpoint[bpTab$tinf == 1] == bpTab$published[bpTab$tinf == 1]),
+  abs(pta6h - 90.2) < 5
+)
+```
+
+```{r figure-5, fig.height = 4}
+fig5 |>
+  mutate(
+    tinf = paste(tinf, "h infusion"),
+    regimen = factor(regimen, levels = regimens$regimen)
+  ) |>
+  ggplot(aes(mic, pta, shape = regimen, linetype = regimen)) +
+  geom_line() +
+  geom_point() +
+  geom_hline(yintercept = 80, linetype = "dashed") +
+  scale_x_log10(breaks = mics) +
+  facet_wrap(~tinf) +
+  labs(x = "MIC (ug/mL)", y = "PTA (%) of 40 % T > MIC", shape = NULL, linetype = NULL) +
+  theme_bw()
+```
+
+Replicates Figure 5 of Akashita 2015. The 1 h infusion panel matches Figure 5a
+closely and reproduces every 1 h breakpoint in the text. The 0.5 h panel does
+not: Figure 5b lies well below Figure 5a (for 300 mg every 12 h, PTA at MIC
+1 ug/mL is about 62 % in Figure 5b against about 85 % in Figure 5a), whereas the
+same mean parameters give almost identical %T > MIC for the two infusion times
+in Figure 4. Simulating the 0.5 h infusion at the 1 h infusion rate, i.e. with
+half the dose delivered, reproduces Figure 5b's shape and all four 0.5 h
+breakpoints in the text:
+
+```{r figure-5b-diagnostic}
+half <- regimens |>
+  rowwise() |>
+  mutate(pta = list(tibble::tibble(mic = mics, pta = ptaPaper(dose / 2, tau, 0.5)))) |>
+  ungroup() |>
+  tidyr::unnest(pta) |>
+  group_by(regimen) |>
+  summarise(breakpoint_half_dose = max(c(0, mic[pta >= 80])), .groups = "drop")
+knitr::kable(
+  left_join(bpTab |> filter(tinf == 0.5), half, by = "regimen") |>
+    dplyr::rename(
+      "Published (ug/mL)" = published, "Full dose (ug/mL)" = breakpoint,
+      "Half dose (ug/mL)" = breakpoint_half_dose, "Infusion (h)" = tinf
+    ),
+  caption = "0.5 h infusion breakpoints: the published values match a half-dose simulation."
+)
+```
+
+This is shown as a diagnostic only. The model is unchanged: the 0.5 h Monte
+Carlo results in Figure 5b appear to come from an implementation that delivered
+half of the dose, not from a property of the model.
+
+## Variability carried by the packaged model
+
+The packaged model represents the same between-patient spread as log-normal
+random effects on `V1`, `k10`, `k12` and `k21`, with variances from the Table 3
+coefficients of variation. A stochastic simulation of 200 virtual patients at
+300 mg every 6 h (1 h infusion, QF + QD = 1.5 L/h) agrees with the paper's own
+Monte Carlo method between MIC 2 and 8 ug/mL but has much thinner tails. The
+paper drew normal `alpha` and `beta` independently, which allows combinations
+(a slow `beta` with a fast `alpha`, for example) that no set of micro-constants
+in the cohort produces; the packaged model draws the micro-constants. Use the
+paper's method above to reproduce its breakpoints.
+
+```{r stochastic}
+rxode2::rxSetSeed(2015)
+nSub <- 200
+evSto <- rxode2::et(amt = 300, dur = 1, ii = 6, addl = nDose - 1, cmt = "central") |>
+  rxode2::et(seq((nDose - 1) * 6, nDose * 6, by = 0.05), cmt = "central") |>
+  rxode2::et(id = seq_len(nSub)) |>
+  as.data.frame() |>
+  mutate(RRT_CRRT_EFFLUENT_FLOW = 1500)
+simSto <- rxode2::rxSolve(mod, evSto, returnType = "data.frame") |>
+  filter(time >= (nDose - 1) * 6)
+ftSto <- simSto |>
+  group_by(id) |>
+  summarise(across(Cc, list), .groups = "drop")
+ptaSto <- vapply(mics, function(m) {
+  100 * mean(vapply(ftSto$Cc, function(cc) mean(cc > m) >= 0.4, logical(1)))
+}, numeric(1))
+stoTab <- tibble::tibble(
+  mic = as.character(mics),
+  paper_method = fig5 |> filter(regimen == "300 mg/6 h", tinf == 1) |> pull(pta),
+  packaged_model = ptaSto
+)
+knitr::kable(
+  stoTab |> dplyr::rename(
+    "MIC (ug/mL)" = mic, "PTA, paper's method (%)" = paper_method,
+    "PTA, packaged model (%)" = packaged_model
+  ),
+  digits = 1,
+  caption = "300 mg every 6 h, 1 h infusion: PTA from the paper's Monte Carlo method and from the packaged model's random effects."
+)
+# Centre of the two distributions: both cross 50 % PTA between MIC 4 and 16.
+stopifnot(ptaSto[mics == 4] > 50, ptaSto[mics == 16] < 50)
+```
+
+# Renal function (Figure 3)
+
+Figure 3 reports a linear regression of the individual non-CHDF clearance on
+the GFR measured before CHDF: `CL_non-CHDF (L/h) = 1.86 x GFR (L/h) + 1.02`
+(r^2 = 0.97). The compartmental model and the Monte Carlo simulation do not use
+it, so it is not part of the packaged model. Figure 3 plots six patients, not
+seven: patient A (GFR 20.4 mL/min = 1.22 L/h, CL_non-CHDF 6.24 L/h), the
+largest residual in the table below, is not among the plotted points, and the
+paper does not say why. It can be applied by overriding
+`lkel` with `log(CL_non-CHDF / V1)`:
+
+```{r gfr}
+gfrTab <- pts |>
+  mutate(
+    gfr_lh = gfr_mlmin * 60 / 1000,
+    cl_pred = 1.86 * gfr_lh + 1.02
+  ) |>
+  select(patient, gfr_mlmin, gfr_lh, cl_nonchdf, cl_pred)
+knitr::kable(
+  gfrTab |> dplyr::rename(
+    "GFR (mL/min)" = gfr_mlmin, "GFR (L/h)" = gfr_lh,
+    "CL non-CHDF, Table 3 (L/h)" = cl_nonchdf, "CL non-CHDF, regression (L/h)" = cl_pred
+  ),
+  digits = 2
+)
+
+gfrScen <- tibble::tibble(gfr_mlmin = c(10, 30, 60)) |>
+  rowwise() |>
+  mutate(pct = list({
+    clnc <- 1.86 * gfr_mlmin * 60 / 1000 + 1.02
+    ev <- evTyp
+    s <- rxode2::rxSolve(modTyp, ev, params = c(lkel = log(clnc / 13.46)), returnType = "data.frame")
+    s <- s[s$time >= (nDose - 1) * tau, ]
+    c(100 * mean(s$Cc > 4), 100 * mean(s$Cc > 8))
+  })) |>
+  ungroup()
+gfrScen <- gfrScen |>
+  mutate(mic4 = vapply(pct, `[[`, 1, 1), mic8 = vapply(pct, `[[`, 1, 2)) |>
+  select(-pct)
+knitr::kable(
+  gfrScen |> dplyr::rename("GFR (mL/min)" = gfr_mlmin, "%T > MIC 4 ug/mL" = mic4, "%T > MIC 8 ug/mL" = mic8),
+  digits = 1,
+  caption = "300 mg every 6 h, 1 h infusion, QF + QD = 1.5 L/h, with non-CHDF clearance from the Figure 3 regression."
+)
+# Higher GFR, higher non-CHDF clearance, less time above the MIC.
+stopifnot(all(diff(gfrScen$mic8) < 0), all(diff(gfrScen$mic4) <= 0))
+```
+
+# Assumptions and deviations
+
+* **Hemofilter compartment omitted.** The source model has a third compartment
+  for drug in the hemofilter, with volume V3 (the blood volume of the
+  cartridge) and outflow `k30 = (QF + QD) / V3`, used to fit the FD
+  concentrations. V3 is not reported. Drug in that compartment never returns
+  to the body, so the plasma concentrations do not depend on it, and the
+  packaged model removes drug from the central compartment at the rate
+  `k13 x central` instead. FD concentrations cannot be simulated; at steady
+  state they equal `SC x Cc`.
+* **Typical values are arithmetic means of individual estimates.** The paper
+  used the standard two-stage method on seven patients. The typical values are
+  the Table 3 means of V1, k10, k12 and k21, which are the values the paper used
+  for Figure 4 (reproduced above to within 0.1 percentage point). The implied
+  typical non-CHDF clearance, `k10 x V1 = 5.25 L/h`, is higher than the mean of
+  the individual clearances in Table 3 (4.86 L/h) because a mean of products is
+  not a product of means. The Abstract gives the same mean as 4.82 +/- 2.48 L/h.
+* **Between-patient variability.** The packaged model carries log-normal random
+  effects with variance `log(CV^2 + 1)` from the Table 3 SD / mean of V1, k10,
+  k12 and k21, independently. The paper's Monte Carlo simulation drew normal
+  `k21`, `V1`, `alpha` and `beta` instead; the vignette reproduces that method
+  separately, with the moments of `alpha` and `beta` derived from the Table 3
+  individual estimates. The variability rests on seven patients and the paper
+  notes that it may be overstated relative to a population analysis.
+* **Sieving coefficient.** `sc` is fixed to the non-compartmental mean 1.00
+  from Table 2. In the compartmental fits each patient's `k13` was estimated;
+  the patient-level reconstruction above sets the effluent flow so that
+  `(QF + QD) x SC` equals each patient's Table 3 CHDF clearance.
+* **No residual error.** The paper reports no residual error model; `propSd` is
+  fixed to zero.
+* **CHDF only.** All patients were on CHDF throughout, and `k10` was estimated
+  under it. Setting the effluent flow to zero does not give a valid off-CHDF
+  model.
+* **Figure 5b.** The 0.5 h infusion Monte Carlo results in Figure 5b and the
+  0.5 h breakpoints in the text match a simulation that delivers half the dose,
+  not the stated 300 mg (see "Monte Carlo simulation"). The model is
+  unchanged.
+* **Table 2 units.** Table 2 labels Vdss in L, but its values (0.17-0.46) are
+  per kilogram: for patient A, `V1 (1 + k12 / k21) = 33.9 L` is 0.36 L/kg at
+  95.1 kg against the printed 0.33.
+* **Figure 3 regression.** Figure 3 shows six of the seven patients; patient A
+  is not plotted and is far from the regression line. The regression is shown
+  only as an optional override.
+* **Sampling occasion.** The paper does not say which dose was sampled in each
+  patient. The patient-level comparison uses steady state; for AUC this is the
+  same as single-dose AUC0-inf (patient B, Table 2 footnote a).
+* No erratum was found (Europe PMC search, 2026-12-24).

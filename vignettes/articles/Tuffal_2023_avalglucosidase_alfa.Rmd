@@ -988,7 +988,7 @@ stopifnot(all(diff(wt_strata$median_auc) > 0))
   covariate search survives, without declaring covariates that `model()` never
   references.
 * **`Qpc` required a new canonical parameter name.** `lqpc` / `qpc` is registered in
-  `inst/references/parameter-names.md` for a one-way back-redistribution clearance
+  `data-raw/registers/parameters/` for a one-way back-redistribution clearance
   from the terminal peripheral compartment of a series chain into `central`. It is
   not an alias of `lq` / `lq2` (bidirectional central-peripheral exchange), of `lq3`
   (central to `peripheral3` in four-compartment models, which pairs with `lvp3` --

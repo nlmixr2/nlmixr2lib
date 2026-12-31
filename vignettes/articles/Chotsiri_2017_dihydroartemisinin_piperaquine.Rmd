@@ -109,7 +109,7 @@ entry. The table below collects them for review.
 | PQ | `etalcl` / `etalvc` / `etalq2` | 10.9 / 42.4 / 24.1% CV BSV | Table 2, piperaquine block |
 | PQ | `etaiov_mtt_*` | 32.2% CV BOV | Table 2, PQ MTT row (asterisked) |
 | PQ | `expSd` | sqrt(0.137) | Table 2, sigma_PK (a variance) |
-| both | `e_wt_cl` / `e_wt_vc` | 0.75 / 1.00 (fixed) | Methods Equations 3 and 4, centred on 64 kg |
+| both | `cov_wt_cl` / `cov_wt_vc` | 0.75 / 1.00 (fixed) | Methods Equations 3 and 4, centred on 64 kg |
 | QTc | `e0` (BASE) | 0 (fixed) | Table 2, Pharmacodynamic parameters |
 | QTc | `etae0` | SD 15.9 ms | Table 2, BASE variability column |
 | QTc | `slope` (SLOPE) | 0.0417 ms per ng/mL | Table 2, Pharmacodynamic parameters |

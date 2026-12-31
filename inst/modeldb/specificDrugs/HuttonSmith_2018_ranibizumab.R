@@ -17,6 +17,7 @@ HuttonSmith_2018_ranibizumab <- function() {
     "vr_aq",
     "rvr_aq"
   )
+  paper_specific_parameters <- c("lvin")
 
   units <- list(time = "day", dosing = "mg", concentration = "pM (pmol/L)")
   dosing <- "ranib_vit"
@@ -81,14 +82,14 @@ HuttonSmith_2018_ranibizumab <- function() {
     # reproduces on simulation.
     # ------------------------------------------------------------------------
     lthalfr <- 2.03; label("Log ocular half-life of ranibizumab (day)")  # Hutton-Smith 2018 Figure 6: mu = 2.03 (95% CI 1.94, 2.12); corresponds to a median 7.6 days and an arithmetic mean 7.9 days
-    lVin    <- 2.76; label("Log VEGF production rate (fmol/day)")         # Hutton-Smith 2018 Figure 5: mu = 2.76 (95% CI 2.65, 2.93); corresponds to a median 15.8 fmol/day and an arithmetic mean 17.5 fmol/day
+    lvin    <- 2.76; label("Log VEGF production rate (fmol/day)")         # Hutton-Smith 2018 Figure 5: mu = 2.76 (95% CI 2.65, 2.93); corresponds to a median 15.8 fmol/day and an arithmetic mean 17.5 fmol/day
 
     # Fixed structural parameters. K_D was estimated jointly by matching the
     # simulated t_1/2^(r) distribution to a literature reference value; the
     # paper reports a single point value with no uncertainty statistic, so it
     # is encoded as fixed here. k_off is fixed at the in-vitro estimate from
     # Yang et al. 2014 (Hutton-Smith 2018 reference 14).
-    lKD   <- fixed(log(19000));  label("Log VEGF-ranibizumab dissociation constant (pM)")             # Hutton-Smith 2018 Results (VEGF Production Rate) and Table 2: K_D = 19,000 pM (estimated jointly to reproduce t_1/2^(r) = 7.9 +/- 1.74 days)
+    lkd   <- fixed(log(19000));  label("Log VEGF-ranibizumab dissociation constant (pM)")             # Hutton-Smith 2018 Results (VEGF Production Rate) and Table 2: K_D = 19,000 pM (estimated jointly to reproduce t_1/2^(r) = 7.9 +/- 1.74 days)
     lkoff <- fixed(log(0.864));  label("Log single-site VEGF-ranibizumab off rate (1/day)")           # Hutton-Smith 2018 Table 2: k_off = 0.864 /day (Yang 2014 in vitro estimate; ref 14)
 
     # ------------------------------------------------------------------------
@@ -97,7 +98,7 @@ HuttonSmith_2018_ranibizumab <- function() {
     # covariance was reported.
     # ------------------------------------------------------------------------
     etalthalfr ~ 0.0625  # (0.25)^2; Hutton-Smith 2018 Figure 6: sigma = 0.25 (95% CI 0.20, 0.33)
-    etalVin    ~ 0.1444  # (0.38)^2; Hutton-Smith 2018 Figure 5: sigma = 0.38 (95% CI 0.30, 0.51)
+    etalvin    ~ 0.1444  # (0.38)^2; Hutton-Smith 2018 Figure 5: sigma = 0.38 (95% CI 0.30, 0.51)
 
     # ------------------------------------------------------------------------
     # Residual error on the observed endpoint (aqueous humor free VEGF, pM).
@@ -153,10 +154,10 @@ HuttonSmith_2018_ranibizumab <- function() {
     # Individual estimated parameters.
     # ------------------------------------------------------------------------
     thalf_r <- exp(lthalfr + etalthalfr)   # days
-    Vin     <- exp(lVin    + etalVin)      # fmol/day
+    Vin     <- exp(lvin    + etalvin)      # fmol/day
     koff    <- exp(lkoff)                  # 1/day
-    KD      <- exp(lKD)                    # pM
-    kon     <- koff / KD                   # 1/(pM*day)  (Hutton-Smith 2018 Methods: k_on = k_off / K_D)
+    kd      <- exp(lkd)                    # pM
+    kon     <- koff / kd                   # 1/(pM*day)  (Hutton-Smith 2018 Methods: k_on = k_off / K_D)
 
     # ------------------------------------------------------------------------
     # Species-specific half-lives and decay rates.

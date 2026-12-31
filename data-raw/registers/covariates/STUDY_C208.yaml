@@ -1,0 +1,43 @@
+names:
+- STUDY_C208
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in TMC207-C208 (NCT00449644; a randomized, double-blind,
+  placebo-controlled Phase IIb trial of bedaquiline added to a five-drug background
+  regimen in newly diagnosed MDR-TB patients, run in two stages with 8-week and 24-week
+  treatment durations); 0 = subject enrolled in TMC207-C209 (NCT00910871; an open-label,
+  single-arm Phase IIb trial of 24-week bedaquiline plus an individualized background
+  regimen, enrolling both newly diagnosed and treatment-experienced MDR-TB and XDR-TB
+  patients). Used in pooled analyses of the two bedaquiline Phase IIb trials to carry
+  residual between-study differences in trial design.
+reference_category: 0 (TMC207-C209).
+source_aliases:
+- alias: C208
+  note: derived per subject from the trial identifier (`C208` -> 1, `C209` -> 0);
+    the Lin 2024 NONMEM data column is literally named `C208`.
+  from: header
+- alias: C209
+  note: derived per subject from the trial identifier (`C208` -> 1, `C209` -> 0);
+    the Lin 2024 NONMEM data column is literally named `C208`.
+  from: header
+- alias: C208
+  note: derived per subject from the trial identifier (`C208` -> 1, `C209` -> 0);
+    the Lin 2024 NONMEM data column is literally named `C208`.
+  from: header
+example_models: Lin_2024_TB_multistate.R
+notes: 'Specific scope because the contrast is tied to the Janssen bedaquiline Phase
+  IIb development program. Subject-level / time-fixed; set once from the trial identifier
+  on each subject record. Lin 2024''s Discussion attributes the higher C208 dropout
+  hazard to trial design and calendar time rather than to any pharmacological difference:
+  patients in a double-blind placebo-controlled trial "might be less willing to return
+  for scheduled follow-ups with few signs of improvement", and C209 ran after positive
+  C208 results had been reported, so C209 patients "might therefore have higher confidence
+  in drug efficacy". Cohort split in Lin 2024: C208 n = 195 (49%), C209 n = 207 (51%).
+  Note the studies also differ in what they enrolled -- C208 excluded prior anti-TB
+  treatment and enrolled MDR-TB only, while C209 admitted treatment-experienced patients
+  and XDR-TB -- so a model carrying this indicator alongside `DIS_TB_XDR_STRICT` is
+  partially confounding study with resistance stratum by construction. A model whose
+  reference trial is C208 uses the complementary `STUDY_C209` instead.'
+gloss: canonical for TMC207-C208 bedaquiline trial cohort indicator
+section: Formulation / assay / study

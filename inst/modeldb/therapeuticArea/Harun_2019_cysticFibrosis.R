@@ -16,7 +16,7 @@ Harun_2019_cysticFibrosis <- function() {
       units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying per-visit z-score; reference value is 0 (population mean for age and sex). Linear-deviation effect on baseline FEV1% predicted: e_bmi_baseline * (BMIZ - 0). Source paper does not state which growth-reference standard was used to compute the z-score; ACFBAL paediatric CF cohorts conventionally use the WHO 2007 Growth Reference for school-aged children and adolescents. Units: z-score.",
+      notes = "Time-varying per-visit z-score; reference value is 0 (population mean for age and sex). Linear-deviation effect on baseline FEV1% predicted: cov_bmi_baseline * (BMIZ - 0). Source paper does not state which growth-reference standard was used to compute the z-score; ACFBAL paediatric CF cohorts conventionally use the WHO 2007 Growth Reference for school-aged children and adolescents. Units: z-score.",
       source_name = "BMI"
     ),
     AIR_TRAP_5Y = list(
@@ -24,7 +24,7 @@ Harun_2019_cysticFibrosis <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no air trapping at age 5)",
-      notes = "Time-fixed per subject; captures the single end-of-study HRCT performed at age 5 in the ACFBAL study. Coefficient e_at_baseline applies only to baseline FEV1% predicted at age 5 (not to dmax or t50max).",
+      notes = "Time-fixed per subject; captures the single end-of-study HRCT performed at age 5 in the ACFBAL study. Coefficient cov_at_baseline applies only to baseline FEV1% predicted at age 5 (not to dmax or t50max).",
       source_name = "ATS5C"
     ),
     HOSPRA = list(
@@ -32,7 +32,7 @@ Harun_2019_cysticFibrosis <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (not hospitalised at this visit)",
-      notes = "Time-varying per-visit indicator; affects both the maximum drop in FEV1% predicted (e_hpe_dmax) and the age at which 50% of the maximum drop occurs (e_hpe_t50max). Hospitalised visits accelerate both the magnitude and the onset of FEV1% decline.",
+      notes = "Time-varying per-visit indicator; affects both the maximum drop in FEV1% predicted (cov_hpe_dmax) and the age at which 50% of the maximum drop occurs (cov_hpe_t50max). Hospitalised visits accelerate both the magnitude and the onset of FEV1% decline.",
       source_name = "HOSPRA"
     )
   )
@@ -64,10 +64,10 @@ Harun_2019_cysticFibrosis <- function() {
     # supplementary text page 13 ("Structural parameters after inclusion of the
     # influencing factors"). Numerical values from Table E3 final-model column;
     # NMTRAN $THETA(6)..$THETA(9) carry the same values to additional precision.
-    e_bmi_baseline   <- 0.0382           ; label("Fractional change in baseline FEV1% per BMI z-score unit deviation from 0 (unitless)")  # Table E3 (0.038); $THETA(6) = 0.0382
-    e_at_baseline    <- -0.0417          ; label("Fractional change in baseline FEV1% for severe air trapping (AIR_TRAP_5Y = 1) at age 5 (unitless)")  # Table E3 (-0.04); $THETA(9) = -0.0417
-    e_hpe_dmax       <- -0.22            ; label("Fractional change in maximum FEV1% drop when hospitalised due to a pulmonary exacerbation; HOSPRA = 1 (unitless)")  # Table E3 (-0.22); $THETA(7)
-    e_hpe_t50max     <- -0.235           ; label("Fractional change in age of 50% maximum FEV1% drop when hospitalised due to a pulmonary exacerbation; HOSPRA = 1 (unitless)")  # Table E3 (-0.24); $THETA(8) = -0.235
+    cov_bmi_baseline   <- 0.0382           ; label("Fractional change in baseline FEV1% per BMI z-score unit deviation from 0 (unitless)")  # Table E3 (0.038); $THETA(6) = 0.0382
+    cov_at_baseline    <- -0.0417          ; label("Fractional change in baseline FEV1% for severe air trapping (AIR_TRAP_5Y = 1) at age 5 (unitless)")  # Table E3 (-0.04); $THETA(9) = -0.0417
+    cov_hpe_dmax       <- -0.22            ; label("Fractional change in maximum FEV1% drop when hospitalised due to a pulmonary exacerbation; HOSPRA = 1 (unitless)")  # Table E3 (-0.22); $THETA(7)
+    cov_hpe_t50max     <- -0.235           ; label("Fractional change in age of 50% maximum FEV1% drop when hospitalised due to a pulmonary exacerbation; HOSPRA = 1 (unitless)")  # Table E3 (-0.24); $THETA(8) = -0.235
 
     # Inter-individual variability -- Harun 2019 supplementary equations E2 and
     # E3 (PDF page 9). The paper uses an exponential stochastic model (Eq E2)
@@ -98,13 +98,13 @@ Harun_2019_cysticFibrosis <- function() {
     # block (PDF pages 19-20 of the supplementary material).
     fev1pp_baseline <- exp(lfev1pp_baseline) *
       (1 + etalfev1pp_baseline) *
-      (1 + e_at_baseline * AIR_TRAP_5Y) *
-      (1 + e_bmi_baseline * (BMIZ - 0))
+      (1 + cov_at_baseline * AIR_TRAP_5Y) *
+      (1 + cov_bmi_baseline * (BMIZ - 0))
     dmax <- exp(ldmax) *
       (1 + etaldmax) *
-      (1 + e_hpe_dmax * HOSPRA)
+      (1 + cov_hpe_dmax * HOSPRA)
     t50max <- exp(lt50max + etalt50max) *
-      (1 + e_hpe_t50max * HOSPRA)
+      (1 + cov_hpe_t50max * HOSPRA)
     hill <- exp(lhill) *
       (1 + etalhill)
 

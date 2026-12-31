@@ -62,12 +62,12 @@ FiedlerKelly_2020_fremanezumab_em <- function() {
     # ----------------------------------------------------------------------
     bl_em       <- 8.35;          label("Typical baseline migraine days/month at acute-med use <= 5 d/mo (day/month)")     # Fiedler-Kelly 2020 Table S3
     slope_AM    <- 0.438;         label("Slope on baseline acute-med days >5 d/mo; days migraine / day acute (unitless)") # Fiedler-Kelly 2020 Table S3
-    exp_PLC     <- fixed(0.360);  label("Exponent for placebo time-course; from source (1/month)")          # Fiedler-Kelly 2020 Table S3
+    exp_plc     <- fixed(0.360);  label("Exponent for placebo time-course; from source (1/month)")          # Fiedler-Kelly 2020 Table S3
     # Logit transform of typical maximum fractional Cav response (typical 0.252):
     # logit(0.252) = log(0.252 / (1 - 0.252)) = -1.0883. IIV is logit-normal
     # so that individual Emax stays in (0, 1) under any random effect.
-    logitEmax   <- log(0.252 / (1 - 0.252));  label("Logit of maximum fractional response in migraine days due to Cav; logit-transformed fraction (unitless)") # Fiedler-Kelly 2020 Table S3 (typical 0.252)
-    EC50_drug   <- 3.60;          label("Fremanezumab Cav at half-maximum response (ug/mL)")                    # Fiedler-Kelly 2020 Table S3 (NE for IIV)
+    logitemax   <- log(0.252 / (1 - 0.252));  label("Logit of maximum fractional response in migraine days due to Cav; logit-transformed fraction (unitless)") # Fiedler-Kelly 2020 Table S3 (typical 0.252)
+    ec50_drug   <- 3.60;          label("Fremanezumab Cav at half-maximum response (ug/mL)")                    # Fiedler-Kelly 2020 Table S3 (NE for IIV)
 
     # ----------------------------------------------------------------------
     # Inter-individual variability. Magnitude and form per Fiedler-Kelly
@@ -79,8 +79,8 @@ FiedlerKelly_2020_fremanezumab_em <- function() {
     # the composite individual baseline expression.
     # ----------------------------------------------------------------------
     etabl_em      ~ 2.5921    # SD 1.61, variance 1.61^2 = 2.5921; Fiedler-Kelly 2020 Table S3
-    etaexp_PLC    ~ 8.5264    # SD 2.92, variance 2.92^2 = 8.5264; Fiedler-Kelly 2020 Table S3
-    etalogitEmax  ~ 0.335     # logit-normal omega^2; Fiedler-Kelly 2020 Table S3 footnote a
+    etaexp_plc    ~ 8.5264    # SD 2.92, variance 2.92^2 = 8.5264; Fiedler-Kelly 2020 Table S3
+    etalogitemax  ~ 0.335     # logit-normal omega^2; Fiedler-Kelly 2020 Table S3 footnote a
 
     # ----------------------------------------------------------------------
     # Residual error - additive on monthly migraine days. Source reports
@@ -98,10 +98,10 @@ FiedlerKelly_2020_fremanezumab_em <- function() {
     BL_i <- bl_em + slope_AM * max(0, ACUTE_MED_DAYS - 5) + etabl_em
 
     # Individual placebo-time-course exponent.
-    exp_i <- exp_PLC + etaexp_PLC
+    exp_i <- exp_plc + etaexp_plc
 
     # Individual maximum fractional Cav response (logit-normal IIV).
-    Emax_i <- expit(logitEmax + etalogitEmax)
+    Emax_i <- expit(logitemax + etalogitemax)
 
     # Placebo time-course (Fiedler-Kelly 2020 Figure 2A form): predicted
     # reduction from baseline = exp(exponent * month). At month 0 the
@@ -112,7 +112,7 @@ FiedlerKelly_2020_fremanezumab_em <- function() {
 
     # Drug-effect reduction (Emax/EC50 of Cav, multiplied by individual baseline).
     # CAV = 0 in placebo periods => drug_red = 0.
-    drug_red <- BL_i * Emax_i * CAV / (EC50_drug + CAV)
+    drug_red <- BL_i * Emax_i * CAV / (ec50_drug + CAV)
 
     # Predicted monthly migraine days = baseline minus placebo time effect minus drug effect.
     migraine_days <- BL_i - placebo_red - drug_red

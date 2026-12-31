@@ -1,0 +1,20 @@
+names:
+- morphine
+role: Morphine suffix, used in two roles. (1) Parent-drug suffix for `urine_morphine`
+  excretion tracking in models where morphine is the parent. (2) Metabolite suffix
+  for models in which morphine is a **non-parent** analyte -- notably codeine popPK,
+  where CYP2D6 O-demethylation of codeine forms morphine; there the morphine states
+  and parameters take the suffix (`central_morphine`, `Cc_morphine`, `lcl_morphine`,
+  `expSd_morphine`) and codeine keeps the bare canonical names.
+source_aliases:
+- alias: mor
+  note: '`mor` -- Ashraf 2024 subscript notation (`f_mor`, `k_e,mor`, `CL_mor`, `V_c,mor`);
+    the full `morphine` token is used rather than registering a second `mor` canonical
+    for the same molecule.'
+  from: bullet
+example_models:
+- Pierre_2017_morphine.R
+- Ashraf_2024_codeine.R
+- Goulooze_2021_iatrogenicWithdrawal.R
+gloss: canonical morphine parent-drug / metabolite suffix
+section: Parent-drug suffixes (urine excretion)

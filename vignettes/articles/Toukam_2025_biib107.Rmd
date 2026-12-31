@@ -57,17 +57,17 @@ The same population information is available programmatically via `readModelDb("
 | Km = 0.00435 ug/mL (FIXED, in vitro Kd) | `lkm` (FIXED) | Toukam 2025 Table 3 and Results "Base PK Model Development" |
 | Tlag = 0.0793 day (FIXED) | `lalag` (FIXED) | Toukam 2025 Table 3 and Results "Base PK Model Development" |
 | F = 73.8% | `lfdepot` | Toukam 2025 Table 3 |
-| Allometric exponent on CL = 1.07 (estimated) | `e_wt_cl` | Toukam 2025 Table 3 |
-| Allometric exponents on V2, V3, Q (1, 1, 0.75; FIXED) | `e_wt_vc`, `e_wt_vp`, `e_wt_q` (FIXED) | Toukam 2025 Table 3 footnote |
+| Allometric exponent on CL = 1.07 (estimated) | `cov_wt_cl` | Toukam 2025 Table 3 |
+| Allometric exponents on V2, V3, Q (1, 1, 0.75; FIXED) | `cov_wt_vc`, `cov_wt_vp`, `cov_wt_q` (FIXED) | Toukam 2025 Table 3 footnote |
 | IIV CL 16% CV | `etalcl` (omega^2 = 0.02528) | Toukam 2025 Table 3 |
 | IIV V2 35% CV | `etalvc` (omega^2 = 0.11556) | Toukam 2025 Table 3 |
 | IIV Ka 41% CV | `etalka` (omega^2 = 0.15538) | Toukam 2025 Table 3 |
 | Additive PK residual error 8.67 (SC) | `addSd` | Toukam 2025 Table 3 |
-| E0 = 17.7% baseline alpha-4 saturation | `a4satE0` | Toukam 2025 Table 4 |
-| Emax = 77.5% above baseline | `a4satEmax` | Toukam 2025 Table 4 |
-| EC50 = 0.376 ug/mL | `la4satEC50` | Toukam 2025 Table 4 |
-| Hill gamma = 1 (FIXED) | `a4satGamma` (FIXED) | Toukam 2025 Results "Base PD Model Development" |
-| IIV EC50 10% CV | `etala4satEC50` (omega^2 = 0.00995) | Toukam 2025 Table 4 |
+| E0 = 17.7% baseline alpha-4 saturation | `a4sat_e0` | Toukam 2025 Table 4 |
+| Emax = 77.5% above baseline | `a4sat_emax` | Toukam 2025 Table 4 |
+| EC50 = 0.376 ug/mL | `la4sat_ec50` | Toukam 2025 Table 4 |
+| Hill gamma = 1 (FIXED) | `a4sat_gamma` (FIXED) | Toukam 2025 Results "Base PD Model Development" |
+| IIV EC50 10% CV | `etala4sat_ec50` (omega^2 = 0.00995) | Toukam 2025 Table 4 |
 | Additive PD residual error 15.8% (SC) | `addSd_a4sat` | Toukam 2025 Table 4 |
 
 # Errata

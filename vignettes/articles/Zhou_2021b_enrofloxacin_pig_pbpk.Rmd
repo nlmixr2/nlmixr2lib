@@ -73,7 +73,7 @@ reference body weight is the cohort mean of 55 kg (Table S7).
 | Body weight BW (`WT`) | 55 kg | Table S7; File S2 `BW`; Section 4.2 |
 | Gastric emptying Kst (`lkst`) | 2 1/h | Table S8; File S2 |
 | Intestinal absorption Ka (`lka`) | 0.55 1/h | Table S8; File S2; adjusted by hand (Section 4.5) |
-| Faecal elimination Kfeces (`lkfec`) | 0.01 1/h | Table S8; File S2 |
+| Faecal elimination Kfeces (`lkfeces`) | 0.01 1/h | Table S8; File S2 |
 | Enrofloxacin PCs PL / PK / PM / PF / PLu / Prest (`lkp_*`) | 3.2 / 5.5 / 2.5 / 0.6 / 4.3 / 8 | Table S8; File S2 |
 | Ciprofloxacin PCs PL1 / PK1 / PM1 / PF1 / Prest1 (`lkp_*_cipro`) | 4.3 / 5.5 / 1.5 / 0.53 / 8 | Table S8; File S2 |
 | Hepatic metabolic rate KmC (`kmet`) | 0.035 1/(h kg) | Table S8; File S2 (`Km = KmC*BW`) |

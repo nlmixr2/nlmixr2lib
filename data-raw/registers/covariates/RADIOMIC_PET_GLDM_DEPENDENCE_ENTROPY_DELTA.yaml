@@ -1,0 +1,29 @@
+names:
+- RADIOMIC_PET_GLDM_DEPENDENCE_ENTROPY_DELTA
+type: continuous
+scope: specific
+units: (unitless)
+description: 'PET radiomics feature from the Pyradiomics library, computed on the
+  [18F]FDG PET standardized-uptake-value (SUV) map (resampled to 1 x 1 x 1 mm3, fixed
+  intensity bin width 0.2) of each segmented malignant lesion and aggregated per patient
+  and scan by a mean weighted by each lesion''s share of total tumor burden; value
+  on the first follow-up scan minus the value on the baseline scan (time-fixed per
+  patient once the first follow-up is available). Units: difference of two Pyradiomics
+  GLDM DependenceEntropy values; substudy mean 0.11 in the founding example.'
+example_models: Courlet_2023_melanoma_ici_tgi_radiomics.R
+notes: 'Member of the `RADIOMIC_<MODALITY>_<PYRADIOMICS GROUP>_<FEATURE>_<BL|DELTA>`
+  pattern: `<MODALITY>` is the imaging modality and map (`PET` = FDG SUV map), `<PYRADIOMICS
+  GROUP>` is the Pyradiomics feature class as the library names it (`GLDM`, `GLRLM`,
+  `GLCM`, `NGTDM`, `SHAPE`, `FIRSTORDER`), `<FEATURE>` is the feature name spelled
+  out in upper snake case, and the suffix is `_BL` for the value on the baseline scan
+  or `_DELTA` for the value on the first follow-up scan minus the baseline value.
+  Spelled out rather than abbreviated (`DE`, `GLN`, `SDLGLE`) because the Pyradiomics
+  abbreviations are opaque outside radiomics. A radiomics value depends on the discretization
+  bin width, the resampling grid and the lesion aggregation rule, so a feature computed
+  with different settings is not interchangeable with this column even when the name
+  matches; record the settings in the per-model `covariateData` notes. Definitions:
+  https://pyradiomics.readthedocs.io/en/latest/features.html. The `_DELTA` sibling
+  of `RADIOMIC_PET_GLDM_DEPENDENCE_ENTROPY_BL`.'
+gloss: canonical for change in PET GLDM dependence entropy radiomics feature from
+  baseline to first follow-up
+section: Oncology

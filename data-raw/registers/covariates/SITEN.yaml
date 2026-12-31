@@ -1,0 +1,30 @@
+names:
+- SITEN
+type: categorical
+scope: general
+units: (count)
+description: Integer-valued grouping column identifying the enrolling site or centre
+  (within a study) a subject's records belong to, used as the **nesting level** for
+  a between-site random effect on top of the per-subject etas. Values `1`, `2`,...,
+  `N`. Like `SIDN`, `SITEN` does not enter any typical-value covariate equation and
+  has no reference category -- it only indexes which site-level random-effect draw
+  applies to a record. The random effect is named `eta<param>_site` (e.g. `etalcl_site
+  ~ var | SITEN`).
+reference_category: n/a -- `SITEN` is a nesting level, not a covariate with a reference
+  category.
+source_aliases:
+- alias: UNIT
+  note: '`UNIT` -- Saqr 2024 final NONMEM control stream (supplement 1), `$LEVEL UNIT=(2[1])`,
+    the inter-site variability of CL/F across the seven DeKAF transplant centres (Saqr
+    2024 Equation 3).'
+  from: bullet
+example_models: Saqr_2024_tacrolimus.R
+notes: 'Sibling of `SIDN` (study-level nesting). Use `SIDN` when the grouping level
+  is the clinical trial and `SITEN` when it is the enrolling site or centre, so that
+  a source nesting both levels can carry both columns. Because it is consumed by the
+  `ini()` nesting syntax rather than by a `model()` expression, `covariateData[[''SITEN'']]`
+  will not be referenced anywhere in `model()`. The `SIDN` simulation caveat applies:
+  an event table needs at least two distinct `SITEN` values, and `omega` must be passed
+  explicitly (`omega = mod$omega`).'
+gloss: canonical for the opaque site / centre nesting column
+section: Formulation / assay / study

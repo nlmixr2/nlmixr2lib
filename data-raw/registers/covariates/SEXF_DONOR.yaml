@@ -1,0 +1,13 @@
+names:
+- SEXF_DONOR
+type: binary
+scope: general
+units: (binary)
+description: 'Sex of the organ donor: 1 = female donor, 0 = male donor. Time-fixed
+  per recipient. Sibling of the recipient-sex canonical `SEXF`.'
+reference_category: 0 (male donor).
+example_models: Kosinski_2023_kidneyTransplant_egfr.R
+notes: Never substitute the recipient's `SEXF`; donor-recipient sex mismatch, if a
+  model needs it, is derived from the two columns.
+gloss: canonical for organ-donor sex
+section: Surgical history / disease state

@@ -1,0 +1,30 @@
+names:
+- CP_TANIMILAST_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous total plasma concentration of tanimilast (CHF6001; inhaled
+  phosphodiesterase-4 inhibitor) supplied directly as a time-varying covariate column
+  rather than computed from a coupled PK model. Used in PD-only concentration-QTc
+  models that take tanimilast exposure as an external input.
+source_aliases:
+- alias: CONC
+  note: '`CONC` (Jolling 2019 Code S1 / Code S2 `$INPUT` column; values in pg/mL,
+    so divide by 1000 before supplying this column; the published slopes in `10^-3
+    ms/pg/mL` then carry over to ms per ng/mL with unchanged digits).'
+  from: bullet
+example_models:
+- Jolling_2019_tanimilast_dQTcF.R
+- Jolling_2019_tanimilast_QTcF.R
+notes: 'Reference: enters as a linear-slope term (`slope * CP_TANIMILAST_NGML`, slope
+  in ms per ng/mL). Set to 0 on placebo records. Reference values observed: highest
+  observed 12.77 ng/mL; geometric-mean Cmax at day 14 of 2.4 mg twice daily about
+  5.7 ng/mL (Jolling 2019 Results). Specific scope; tanimilast-specific. The drug-specific
+  naming follows the established `CP_<drug>_<units>` precedent (`CP_GLASDEGIB_NGML`,
+  `CP_ORISMILAST_NGML`, `CP_RIF_UM`), as the `CP_MGL` entry prescribes for a new drug.
+  Observed (not model-predicted) concentrations from the PK sample drawn just after
+  each triplicate ECG were used in the founding analysis. No tanimilast popPK model
+  is in the nlmixr2lib registry, so users must supply their own concentration trajectory.'
+gloss: canonical for instantaneous tanimilast plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

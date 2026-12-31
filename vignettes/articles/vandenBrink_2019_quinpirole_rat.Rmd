@@ -152,7 +152,7 @@ from Table 1 and Supporting Information Equation S3 of van den Brink 2018.
 | `lqin` | log(2.5) L/h | 2018 Table 1, CL_PL,ECF |
 | `lqout` | log(0.52) L/h | 2018 Table 1, CL_ECF,PLASMA |
 | `lvc` | log(1.0) L | 2018 Table 1, V_CENTRAL |
-| `lvbr` | log(0.12) L | 2018 Table 1, V_ECF |
+| `lv_brain_ecf` | log(0.12) L | 2018 Table 1, V_ECF |
 | `etalcl` | 0.12 | 2018 Table 1, IIV CL_PL,o |
 | `expSd`, `expSd_Cbrain_striatum` | sqrt(0.08), sqrt(0.12) | 2018 Table 1, RUV C_QP,PL and C_QP,ECF |
 | `d/dt(central)`, `d/dt(brain_striatum)` | -- | 2018 Equation S3a-b; Data S1 / S2 `$DES` |

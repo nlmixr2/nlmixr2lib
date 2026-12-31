@@ -62,20 +62,20 @@ is available programmatically via
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `d/dt(central)`, `d/dt(peripheral1)` | two-compartment, IV infusion into central | Methods 4.1 display equations; Figure 4 |
-| `d/dt(csf) <- qcsf * central / vc - qcsf * csf / vcsf / kp_csf` | n/a | Methods 4.1 third display equation |
-| `cl = exp(lcl + etalcl) * (CRCL / 80)^e_crcl_cl` | n/a | Table 2 row 'CL(L/h) = thetaCL x (CLcr/80)^thetaCLcr on CL' |
+| `d/dt(csf) <- q_csf * central / vc - q_csf * csf / v_csf / kp_csf` | n/a | Methods 4.1 third display equation |
+| `cl = exp(lcl + etalcl) * (CRCL / 80)^cov_crcl_cl` | n/a | Table 2 row 'CL(L/h) = thetaCL x (CLcr/80)^thetaCLcr on CL' |
 | `lcl` | log(2.86) L/h, held constant | Table 2, thetaCL |
-| `e_crcl_cl` | 0.79, held constant | Table 2, theta CLcr on CL |
+| `cov_crcl_cl` | 0.79, held constant | Table 2, theta CLcr on CL |
 | `lvc` | log(5.2) L, held constant | Table 2, thetaVc |
 | `lq` | log(10.9) L/h, held constant | Table 2, thetaQ |
 | `lvp` | log(4.56) L, held constant | Table 2, thetaVp |
 | `lkp_csf` | log(0.0525), held constant | Table 2, thetaKPCSF; Methods 4.2 |
-| `lqcsf` | log(0.021) L/h, held constant | Table 2, thetaQCSF (footnote c) |
-| `lvcsf` | log(0.092) L, held constant | Table 2, thetaVCSF (footnote c) |
+| `lq_csf` | log(0.021) L/h, held constant | Table 2, thetaQCSF (footnote c) |
+| `lv_csf` | log(0.092) L, held constant | Table 2, thetaVCSF (footnote c) |
 | `etalcl`, `etalvc`, `etalq`, `etalvp` | 0.102, 0.325, 0.437, 0.01 (variances), held constant | Table 2, etaCL / etaVcentral / etaQ / etaVperipheral |
 | `etalkp_csf` | 1.39 (variance) | Table 2, etaKPCSF (RSE 203%) |
-| `etalqcsf` | 1.22 (variance) | Table 2, etaQCSF (RSE 0.75%) |
-| `etalvcsf` | 1.22 (variance) | Table 2, etaVCSF (RSE 0.38%) |
+| `etalq_csf` | 1.22 (variance) | Table 2, etaQCSF (RSE 0.75%) |
+| `etalv_csf` | 1.22 (variance) | Table 2, etaVCSF (RSE 0.38%) |
 | `propSd`, `propSd_Ccsf` | sqrt(0.0144) = 0.12, held constant | Table 2, epsilon proportional |
 | `CRCL` | CKD-EPI creatinine clearance | Methods 4.1; Table 1 (simulated at 90, 60, 30) |
 
@@ -101,7 +101,7 @@ N_SUBJ <- 200L
 set.seed(20251011)
 omega_diag <- c(
   etalcl = 0.102, etalvc = 0.325, etalq = 0.437, etalvp = 0.01,
-  etalkp_csf = 1.39, etalqcsf = 1.22, etalvcsf = 1.22
+  etalkp_csf = 1.39, etalq_csf = 1.22, etalv_csf = 1.22
 )
 etas <- as.data.frame(lapply(omega_diag, function(v) rnorm(N_SUBJ, 0, sqrt(v))))
 etas$sid <- seq_len(N_SUBJ)

@@ -1,0 +1,26 @@
+names:
+- CP_DM6705_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous total plasma concentration of DM-6705, the major (albumin-mediated)
+  metabolite of delamanid, supplied directly as a time-varying covariate column rather
+  than computed from a coupled PK model. Used in PD-only linear mixed-effects concentration-QTc
+  models.
+source_aliases:
+- alias: C
+  note: '`C` (DM-6705 concentration) -- Sasaki 2022 Methods equation and Table S5
+    (UPLC-MS/MS, LLOQ 1.00 ng/mL).'
+  from: bullet
+example_models:
+- Sasaki_2022_delamanid_QTc_dm6705.R
+- Tanneau_2022_bedaquiline_delamanid_QTcF.R
+notes: 'Reference: enters as a linear-slope term `DeltaQTc = e0 + slope * CP_DM6705_NGML
+  + ...` with the slope in ms per ng/mL. Set to 0 to recover the drug-free prediction.
+  Follows the `CP_<drug>_<units>` precedent. The metabolite token matches the registered
+  `dm6705` metabolite suffix. Can be fed from the `Cc_dm6705` output of `Sasaki_2022_delamanid.R`.
+  DM-6705 is the most potent hERG inhibitor among delamanid and its metabolites (IC50
+  0.04 ug/mL; Sasaki 2022 Discussion).'
+gloss: canonical for instantaneous DM-6705 plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

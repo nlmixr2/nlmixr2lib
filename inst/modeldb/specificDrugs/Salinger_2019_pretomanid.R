@@ -24,7 +24,7 @@ Salinger_2019_pretomanid <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (fed) is the model reference; F1 = 1 for 200 mg administered fed",
-      notes = "The source control stream (Table S3) carries the OPPOSITE polarity column FASTED, so every effect is applied here as e_..._..^(1 - FED). Fed/fasted was not well controlled in studies NC-002, NC-003, NC-005, NC-006 and Nix-TB; per Table S2 footnote a those subjects were assumed FED and separate study indicators absorb the residual food effect.",
+      notes = "The source control stream (Table S3) carries the OPPOSITE polarity column FASTED, so every effect is applied here as cov_..._..^(1 - FED). Fed/fasted was not well controlled in studies NC-002, NC-003, NC-005, NC-006 and Nix-TB; per Table S2 footnote a those subjects were assumed FED and separate study indicators absorb the residual food effect.",
       source_name = "FASTED (= 1 - FED)"
     ),
     DOSE_PRETOMANID_MG = list(
@@ -32,7 +32,7 @@ Salinger_2019_pretomanid <- function() {
       units = "mg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power-function effects on F1 (fasted only), KA, MTT (fasted only) and V2, all normalised to the 200 mg reference dose. Dose range 50-1500 mg. A separate indicator (e_dose_1000mg_fdepot) captures the 1000 mg FED records only.",
+      notes = "Power-function effects on F1 (fasted only), KA, MTT (fasted only) and V2, all normalised to the 200 mg reference dose. Dose range 50-1500 mg. A separate indicator (cov_dose_1000mg_fdepot) captures the 1000 mg FED records only.",
       source_name = "DOSE"
     ),
     SEXF = list(
@@ -312,81 +312,81 @@ Salinger_2019_pretomanid <- function() {
     label("Relative bioavailability for 200 mg administered fed (unitless)") # Table 1 'F1 (fixed)' = 1; the reference condition against which every other F1 effect is expressed
 
     # ---- Allometric exponents (held at the canonical values) -------------
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent on (WT/55) for CL (unitless)") # Table 1 'CL ~ WT (fixed)' = 0.75; reported without a confidence interval
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent on (WT/55) for V2 (unitless)") # Table 1 'V2 ~ WT (fixed)' = 1; reported without a confidence interval
 
     # ---- Covariate effects on relative bioavailability -------------------
-    e_fed_fdepot <- 0.513
+    cov_fed_fdepot <- 0.513
     label("Fold change in F1 when dosed fasted rather than fed (unitless)") # Table 1 'F1 ~ FASTED' = 0.513 (95% CI 0.485 to 0.541)
-    e_dose_fdepot <- -0.264
+    cov_dose_fdepot <- -0.264
     label("Power exponent on (DOSE/200) for F1 in fasted subjects (unitless)") # Table 1 'F1 ~ DOSE&FASTED' = -0.264 (95% CI -0.302 to -0.226)
-    e_dose_1000mg_fdepot <- -0.00302
+    cov_dose_1000mg_fdepot <- -0.00302
     label("Power exponent on (DOSE/200) for F1 in fed subjects dosed 1000 mg (unitless)") # Table 1 'F1 ~ FED&1,000 mg' = -0.00302 (95% CI -0.148 to 0.142)
-    e_moxifloxacin_pyrazinamide_fdepot <- 0.925
+    cov_moxifloxacin_pyrazinamide_fdepot <- 0.925
     label("Fold change in F1 on concomitant moxifloxacin plus pyrazinamide (unitless)") # Table 1 'F1 ~ MOX * PZA' = 0.925 (95% CI 0.848 to 1.00)
-    e_bedaquiline_moxifloxacin_pyrazinamide_fdepot <- 1.25
+    cov_bedaquiline_moxifloxacin_pyrazinamide_fdepot <- 1.25
     label("Additional fold change in F1 on concomitant bedaquiline plus moxifloxacin plus pyrazinamide (unitless)") # Table 1 'F1 ~ BDQ * MOX * PZA' = 1.25 (95% CI 1.04 to 1.46)
-    e_efv_fdepot <- 1.24
+    cov_efv_fdepot <- 1.24
     label("Fold change in F1 on concomitant efavirenz (unitless)") # Table 1 'F1 ~ EFV' = 1.24 (95% CI 1.03 to 1.45)
-    e_hiv_pos_fdepot <- 0.789
+    cov_hiv_pos_fdepot <- 0.789
     label("Fold change in F1 in HIV-positive subjects (unitless)") # Table 1 'F1 ~ HIV' = 0.789 (95% CI 0.721 to 0.856)
-    e_tbili_fdepot <- 0.0880
+    cov_tbili_fdepot <- 0.0880
     label("Power exponent on (TBILI/5) for F1 (unitless)") # Table 1 'F1 ~ TBIL (ref = 5)' = 0.0880 (95% CI 0.0495 to 0.126)
-    e_study_nixtb_fdepot <- 1.54
+    cov_study_nixtb_fdepot <- 1.54
     label("Fold change in F1 in the Nix-TB study (unitless)") # Table 1 'F1 ~ NIX' = 1.54 (95% CI 1.28 to 1.80)
 
     # ---- Covariate effects on absorption ---------------------------------
-    e_fed_ka <- 0.482
+    cov_fed_ka <- 0.482
     label("Fold change in KA when dosed fasted rather than fed (unitless)") # Table 1 'KA ~ FASTED' = 0.482 (95% CI 0.453 to 0.511)
-    e_dose_ka <- -0.128
+    cov_dose_ka <- -0.128
     label("Power exponent on (DOSE/200) for KA (unitless)") # Table 1 'KA ~ DOSE' = -0.128 (95% CI -0.158 to -0.0990)
-    e_study_nc005_ka <- 0.186
+    cov_study_nc005_ka <- 0.186
     label("Fold change in KA in study NC-005 (unitless)") # Table 1 'KA ~ NC5' = 0.186 (95% CI 0.150 to 0.221)
-    e_fed_mtt <- 0.311
+    cov_fed_mtt <- 0.311
     label("Fold change in MTT when dosed fasted rather than fed (unitless)") # Table 1 'MTT ~ FASTED' = 0.311 (95% CI 0.293 to 0.329)
-    e_dose_mtt <- -0.155
+    cov_dose_mtt <- -0.155
     label("Power exponent on (DOSE/200) for MTT in fasted subjects (unitless)") # Table 1 'MTT ~ DOSE&FASTED' = -0.155 (95% CI -0.187 to -0.123)
-    e_study_nc005_mtt <- 6.95e-07
+    cov_study_nc005_mtt <- 6.95e-07
     label("Fold change in MTT in study NC-005 (unitless)") # Table 1 'MTT ~ NC5' = 6.95E-07; a boundary estimate that collapses MTT to ~1e-06 h in NC-005 (see vignette Errata). Confirmed against Table S4: NC-005 median MTT + 1/KA = 3.8 h equals 1/KA = 3.9 h on its own
 
     # ---- Covariate effects on clearance ----------------------------------
-    e_dis_healthy_cl <- 1.16
+    cov_dis_healthy_cl <- 1.16
     label("Fold change in CL in healthy subjects (unitless)") # Table 1 'CL ~ HS' = 1.16 (95% CI 1.09 to 1.23)
-    e_moxifloxacin_cl <- 0.967
+    cov_moxifloxacin_cl <- 0.967
     label("Fold change in CL on concomitant moxifloxacin (unitless)") # Table 1 'CL ~ MOX' = 0.967 (95% CI 0.902 to 1.03)
-    e_moxifloxacin_pyrazinamide_cl <- 0.733
+    cov_moxifloxacin_pyrazinamide_cl <- 0.733
     label("Additional fold change in CL on concomitant moxifloxacin plus pyrazinamide (unitless)") # Table 1 'CL ~ MOX * PZA' = 0.733 (95% CI 0.663 to 0.804)
-    e_dis_tb_mdr_cl <- 1.15
+    cov_dis_tb_mdr_cl <- 1.15
     label("Fold change in CL in MDR, TI/NR MDR or XDR tuberculosis (unitless)") # Table 1 'CL ~ MDR, TI/NR MDR, or XDR' = 1.15 (95% CI 1.04 to 1.27)
-    e_bedaquiline_moxifloxacin_pyrazinamide_cl <- 1.32
+    cov_bedaquiline_moxifloxacin_pyrazinamide_cl <- 1.32
     label("Additional fold change in CL on concomitant bedaquiline plus moxifloxacin plus pyrazinamide (unitless)") # Table 1 'CL ~ BDQ * MOX * PZA' = 1.32 (95% CI 1.12 to 1.51)
-    e_efv_cl <- 2.17
+    cov_efv_cl <- 2.17
     label("Fold change in CL on concomitant efavirenz (unitless)") # Table 1 'CL ~ EFV' = 2.17 (95% CI 1.89 to 2.45)
-    e_lpv_cl <- 1.14
+    cov_lpv_cl <- 1.14
     label("Fold change in CL on concomitant lopinavir/ritonavir (unitless)") # Table 1 'CL ~ LPVR' = 1.14 (95% CI 1.10 to 1.18)
-    e_hiv_pos_cl <- 0.842
+    cov_hiv_pos_cl <- 0.842
     label("Fold change in CL in HIV-positive subjects (unitless)") # Table 1 'CL ~ HIV' = 0.842 (95% CI 0.779 to 0.905)
-    e_cyp3a4_ind_cl <- 1.35
+    cov_cyp3a4_ind_cl <- 1.35
     label("Fold change in CL on a concomitant CYP3A4-inducing antiretroviral (unitless)") # Table 1 'CL ~ INDUC' = 1.35 (95% CI 1.24 to 1.46)
-    e_sexf_cl <- 0.837
+    cov_sexf_cl <- 0.837
     label("Fold change in CL in females (unitless)") # Table 1 'CL ~ FEMALE' = 0.837 (95% CI 0.808 to 0.867)
-    e_alb_cl <- 0.200
+    cov_alb_cl <- 0.200
     label("Power exponent on (ALB/35) for CL (unitless)") # Table 1 'CL ~ ALB (ref = 35)' = 0.200 (95% CI 0.0789 to 0.322)
 
     # ---- Covariate effects on volume -------------------------------------
-    e_dose_vc <- 0.111
+    cov_dose_vc <- 0.111
     label("Power exponent on (DOSE/200) for V2 (unitless)") # Table 1 'V2 ~ DOSE' = 0.111 (95% CI 0.0845 to 0.137)
-    e_dis_tb_mdr_vc <- 1.44
+    cov_dis_tb_mdr_vc <- 1.44
     label("Fold change in V2 in MDR or TI/NR MDR tuberculosis (unitless)") # Table 1 'V2 ~ MDR or TI/NR MDR' = 1.44 (95% CI 1.24 to 1.64); excludes XDR, which carries its own effect
-    e_dis_tb_xdr_strict_vc <- 1.75
+    cov_dis_tb_xdr_strict_vc <- 1.75
     label("Fold change in V2 in XDR tuberculosis (unitless)") # Table 1 'V2 ~ XDR' = 1.75 (95% CI 1.39 to 2.11)
 
     # ---- Random-effect shape and magnitude modifiers ----------------------
-    e_study_nixtb_etalfdepot <- 0.919
+    cov_study_nixtb_etalfdepot <- 0.919
     label("Log-scale scaler on the magnitude of the F1 random effect in the Nix-TB study (unitless)") # Table 1 'F1 Var ~ NIX' = 0.919 (95% CI 0.558 to 1.28); Table S3 F1V = EXP(THETA(37)*NIX) multiplies ETA(6)
-    e_study_nc003_etalmtt <- -0.645
+    cov_study_nc003_etalmtt <- -0.645
     label("Log-scale scaler on the magnitude of the MTT random effect in study NC-003 (unitless)") # Table 1 'MTT Var ~ NC3' = -0.645 (95% CI -1.06 to -0.226); Table S3 MTTV3 = EXP(THETA(21)*NC3) multiplies ETA(5)
     boxcox_lvc_nonnix <- 9.55
     label("Box-Cox shape parameter for the V2 random effect outside Nix-TB (unitless)") # Table 1 'Box-Cox V2 non-NIX' = 9.55 (95% CI 2.25 to 16.9)
@@ -401,7 +401,7 @@ Salinger_2019_pretomanid <- function() {
     # Table 1 'OMEGA matrix terms'. Variances of normally distributed etas;
     # exp(eta) multiplies each parameter, except for CL and V2 where a
     # Box-Cox transform is applied to the normal eta first (Table S3).
-    etae_dose_fdepot ~ 0.0274 # Table 1 OMEGA 'F1 ~ dose/fasted' = 0.0274 (95% CI 0.018 to 0.0368); Table S3 ETA(1), which enters the fasted F1 dose slope
+    etacov_dose_fdepot ~ 0.0274 # Table 1 OMEGA 'F1 ~ dose/fasted' = 0.0274 (95% CI 0.018 to 0.0368); Table S3 ETA(1), which enters the fasted F1 dose slope
     etalcl ~ 0.0373 # Table 1 OMEGA 'CL' = 0.0373 (95% CI 0.029 to 0.0455); Table S3 ETA(2), Box-Cox transformed
     etalvc ~ 0.00892 # Table 1 OMEGA 'V2' = 0.00892 (95% CI 0.0018 to 0.016); Table S3 ETA(3), Box-Cox transformed
     # Correlated block on KA, MTT and F1; Table S3 $OMEGA BLOCK(3) over
@@ -483,54 +483,54 @@ Salinger_2019_pretomanid <- function() {
 
     # Study-specific scalers on the magnitude of the F1 and MTT random
     # effects (Table S3 F1V and MTTV3).
-    sdScaleFdepot <- exp(e_study_nixtb_etalfdepot * STUDY_NIXTB)
-    sdScaleMtt <- exp(e_study_nc003_etalmtt * STUDY_NC003)
+    sdScaleFdepot <- exp(cov_study_nixtb_etalfdepot * STUDY_NIXTB)
+    sdScaleMtt <- exp(cov_study_nc003_etalmtt * STUDY_NC003)
 
     # ---- 3. Individual parameters ----------------------------------------
     fdepot <- exp(lfdepot + sdScaleFdepot * etalfdepot + iovlfdepot) *
-      e_fed_fdepot^fasted *
-      doseRatio^(e_dose_1000mg_fdepot * doseix1000fed +
-        fasted * (e_dose_fdepot + etae_dose_fdepot)) *
-      e_moxifloxacin_pyrazinamide_fdepot^(CONMED_MOXIFLOXACIN * CONMED_PYRAZINAMIDE) *
-      e_bedaquiline_moxifloxacin_pyrazinamide_fdepot^(CONMED_BEDAQUILINE * CONMED_MOXIFLOXACIN * CONMED_PYRAZINAMIDE) *
-      e_efv_fdepot^CONMED_EFV *
-      e_hiv_pos_fdepot^HIV_POS *
-      (TBILI / 5)^e_tbili_fdepot *
-      e_study_nixtb_fdepot^STUDY_NIXTB
+      cov_fed_fdepot^fasted *
+      doseRatio^(cov_dose_1000mg_fdepot * doseix1000fed +
+        fasted * (cov_dose_fdepot + etacov_dose_fdepot)) *
+      cov_moxifloxacin_pyrazinamide_fdepot^(CONMED_MOXIFLOXACIN * CONMED_PYRAZINAMIDE) *
+      cov_bedaquiline_moxifloxacin_pyrazinamide_fdepot^(CONMED_BEDAQUILINE * CONMED_MOXIFLOXACIN * CONMED_PYRAZINAMIDE) *
+      cov_efv_fdepot^CONMED_EFV *
+      cov_hiv_pos_fdepot^HIV_POS *
+      (TBILI / 5)^cov_tbili_fdepot *
+      cov_study_nixtb_fdepot^STUDY_NIXTB
 
     ka <- exp(lka + etalka) *
-      e_fed_ka^fasted *
-      doseRatio^e_dose_ka *
-      e_study_nc005_ka^STUDY_NC005
+      cov_fed_ka^fasted *
+      doseRatio^cov_dose_ka *
+      cov_study_nc005_ka^STUDY_NC005
 
     mtt <- exp(lmtt + sdScaleMtt * etalmtt) *
-      e_fed_mtt^fasted *
-      doseRatio^(fasted * e_dose_mtt) *
-      e_study_nc005_mtt^STUDY_NC005
+      cov_fed_mtt^fasted *
+      doseRatio^(fasted * cov_dose_mtt) *
+      cov_study_nc005_mtt^STUDY_NC005
     ktr <- 3 / mtt
 
     clBase <- exp(lcl) * (1 - clStep1) +
       exp(lcl_late) * clStep1 * (1 - clStep2) +
       exp(lcl_late2) * clStep2
     cl <- clBase * exp(etaTrCl + iovlcl) *
-      (WT / 55)^e_wt_cl *
-      e_dis_healthy_cl^DIS_HEALTHY *
-      e_moxifloxacin_cl^CONMED_MOXIFLOXACIN *
-      e_moxifloxacin_pyrazinamide_cl^(CONMED_MOXIFLOXACIN * CONMED_PYRAZINAMIDE) *
-      e_dis_tb_mdr_cl^DIS_TB_MDR *
-      e_bedaquiline_moxifloxacin_pyrazinamide_cl^(CONMED_BEDAQUILINE * CONMED_MOXIFLOXACIN * CONMED_PYRAZINAMIDE) *
-      e_efv_cl^CONMED_EFV *
-      e_lpv_cl^CONMED_LPV *
-      e_hiv_pos_cl^HIV_POS *
-      e_cyp3a4_ind_cl^CONMED_CYP3A4_IND *
-      e_sexf_cl^SEXF *
-      (ALB / 35)^e_alb_cl
+      (WT / 55)^cov_wt_cl *
+      cov_dis_healthy_cl^DIS_HEALTHY *
+      cov_moxifloxacin_cl^CONMED_MOXIFLOXACIN *
+      cov_moxifloxacin_pyrazinamide_cl^(CONMED_MOXIFLOXACIN * CONMED_PYRAZINAMIDE) *
+      cov_dis_tb_mdr_cl^DIS_TB_MDR *
+      cov_bedaquiline_moxifloxacin_pyrazinamide_cl^(CONMED_BEDAQUILINE * CONMED_MOXIFLOXACIN * CONMED_PYRAZINAMIDE) *
+      cov_efv_cl^CONMED_EFV *
+      cov_lpv_cl^CONMED_LPV *
+      cov_hiv_pos_cl^HIV_POS *
+      cov_cyp3a4_ind_cl^CONMED_CYP3A4_IND *
+      cov_sexf_cl^SEXF *
+      (ALB / 35)^cov_alb_cl
 
     vc <- exp(lvc + etaTrVc) *
-      (WT / 55)^e_wt_vc *
-      doseRatio^e_dose_vc *
-      e_dis_tb_mdr_vc^mdrNotXdr *
-      e_dis_tb_xdr_strict_vc^DIS_TB_XDR_STRICT
+      (WT / 55)^cov_wt_vc *
+      doseRatio^cov_dose_vc *
+      cov_dis_tb_mdr_vc^mdrNotXdr *
+      cov_dis_tb_xdr_strict_vc^DIS_TB_XDR_STRICT
 
     # ---- 4. Micro-constants ----------------------------------------------
     kel <- cl / vc

@@ -90,16 +90,16 @@ Shulgin_2020_ici_trae34_covariate_mbma <- function() {
     logit_ref <- -1.53
     label("Logit of the grade 3/4 trAE rate at zero anti-CTLA-4 exposure without chemotherapy (unitless)") # Supplemental Table 3 row 7, beta0 = -1.53 (SE 0.05, p<0.001)
 
-    e_cnorm_ctla4_logit <- 0.004
+    cov_cnorm_ctla4_logit <- 0.004
     label("Log-odds per unit normalized anti-CTLA-4 exposure (CAV/IC50), first-line, no anti-PD-1 antibody (unitless)") # Supplemental Table 3 row 7, beta1 = 0.004 (SE 0.0003, p<0.001)
 
-    e_cnorm_ctla4_antipd1_logit <- 0.01
+    cov_cnorm_ctla4_antipd1_logit <- 0.01
     label("Additional log-odds per unit normalized anti-CTLA-4 exposure when an anti-PD-1 antibody is co-administered (unitless)") # Supplemental Table 3 row 7, beta3 = 0.01 (SE 0.0014, p<0.001)
 
-    e_chemo_antipd1_logit <- 1.1
+    cov_chemo_antipd1_logit <- 1.1
     label("Additional logit when standard chemotherapy is given with an anti-PD-1 antibody (unitless)") # Supplemental Table 3 row 7, beta5 (chemo * factor-PD-1) = 1.1 (SE 0.22, p<0.001)
 
-    e_cnorm_ctla4_line2_logit <- -0.003
+    cov_cnorm_ctla4_line2_logit <- -0.003
     label("Change in log-odds per unit normalized anti-CTLA-4 exposure for second-line-or-later therapy (unitless)") # Supplemental Table 3 row 7, beta6 (dose-CTLA-4 * Line2+) = -0.003 (SE 0.0004, p<0.001)
 
     # The source is a random-effects meta-regression of logit rates; the
@@ -121,10 +121,10 @@ Shulgin_2020_ici_trae34_covariate_mbma <- function() {
     # logit(P) = beta0 + beta1 * C + beta3 * C * FactorPD1
     #            + beta5 * chemo * FactorPD1 + beta6 * C * Line2+
     logit_trae_grade34 <- logit_ref +
-      e_cnorm_ctla4_logit * cnorm_ctla4 +
-      e_cnorm_ctla4_antipd1_logit * cnorm_ctla4 * TRT_ANTIPD1 +
-      e_chemo_antipd1_logit * CONMED_CHEMO * TRT_ANTIPD1 +
-      e_cnorm_ctla4_line2_logit * cnorm_ctla4 * line2plus
+      cov_cnorm_ctla4_logit * cnorm_ctla4 +
+      cov_cnorm_ctla4_antipd1_logit * cnorm_ctla4 * TRT_ANTIPD1 +
+      cov_chemo_antipd1_logit * CONMED_CHEMO * TRT_ANTIPD1 +
+      cov_cnorm_ctla4_line2_logit * cnorm_ctla4 * line2plus
 
     prob_trae_grade34 <- expit(logit_trae_grade34)
 

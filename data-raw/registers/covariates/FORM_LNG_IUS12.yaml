@@ -1,0 +1,28 @@
+names:
+- FORM_LNG_IUS12
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the modelled device is the levonorgestrel-releasing intrauterine
+  system 12 (LNG-IUS 12, Kyleena), 0 = one of the sibling intrauterine systems. Mutually
+  exclusive with `FORM_LNG_IUS20` and `FORM_LNG_IUS8`.
+reference_category: not a reference level; one of a mutually-exclusive selector set
+  (see `FORM_LNG_IUS20`).
+source_aliases:
+- alias: FORM_LNG_IUS20
+  note: 'not a data column in the source publication (see `FORM_LNG_IUS20`). Product-name
+    aliases: `Kyleena`, `LNG-IUS 19.5 mg`, `LNG-IUS 12`.'
+  from: header
+- alias: Kyleena
+  note: 'not a data column in the source publication (see `FORM_LNG_IUS20`). Product-name
+    aliases: `Kyleena`, `LNG-IUS 19.5 mg`, `LNG-IUS 12`.'
+  from: header
+example_models: Reinecke_2018_levonorgestrel_iusRelease.R
+notes: Follows the auto-approved `FORM_<drug>_<formulation>` canonical family. LNG-IUS
+  12 and LNG-IUS 8 share both the release law and the `fc2` estimate in Reinecke 2018,
+  differing only in reservoir loading and in their own `c12` / `c13` values, so a
+  model carrying only those two devices needs a single indicator rather than two.
+  See `FORM_LNG_IUS20` for the family rationale.
+gloss: canonical for the levonorgestrel-releasing intrauterine system 12 (Kyleena)
+  device indicator
+section: Formulation / assay / study

@@ -1,0 +1,33 @@
+names:
+- CP_SZA_UM
+type: continuous
+scope: specific
+units: umol/L
+description: 'Concentration of schizandrol A (SZA), a lignan of the Wuzhi capsule
+  (a standardised ethanolic extract of *Schisandra sphenanthera* fruit, co-prescribed
+  with tacrolimus in Chinese transplant care), supplied directly as a covariate column
+  rather than computed from a coupled PK model. Founding use is in-vitro: the inhibitor
+  concentration `I` driving the mechanism-based inactivation-rate term `kinact * CP_SZA_UM
+  / (KI + CP_SZA_UM)` of a CYP3A4 inhibition assay. SZA shows little reversible inhibition,
+  so no reversible term consumes it. The column is defined generally, so a plasma
+  or unbound site-of-interaction concentration can use the same name; the per-model
+  `covariateData` entry states which sense is required. Units: equivalent to uM.'
+source_aliases:
+- alias: I
+  note: '`I` (He 2022, the inhibitor concentration in the double-reciprocal-plot analyses).'
+  from: bullet
+example_models: He_2022_schizandrolA_cyp3a.R
+notes: 'Reference: enters an inactivation-rate term `kinact * CP_SZA_UM / (KI + CP_SZA_UM)`.
+  Set to 0 for the vehicle-control condition, at which the relative-activity state
+  stays at 1 for all time. Reference values: 0, 10, 16, 20, 25, 32 uM (pooled-CYP3A
+  and CYP3A4 inactivation assays) and 0, 10, 20, 30, 40, 50 uM (CYP3A5 inactivation
+  assay) (He 2022 Methods 4.4). Specific scope; schizandrol-A-specific. Same `CP_<drug>_<units>`
+  family and non-plasma-matrix reuse pattern as [[CP_STA_UM]] / [[CP_SIA_UM]], the
+  sibling lignan columns from the earlier He 2021 paper on the OTHER two Wuzhi lignans.
+  The token is the INN-less lignan common name (SZA = schizandrol A, distinct from
+  the schisandrin A of [[CP_SIA_UM]] and the schisantherin A of [[CP_STA_UM]]). Distinct
+  from the concomitant-medication indicator [[CONMED_WUZHI]], which is a 0/1 whole-capsule
+  flag rather than a numeric single-constituent incubation concentration.'
+gloss: canonical for the schizandrol A concentration in an in-vitro CYP inhibition
+  incubation
+section: Receptor-binding ligand selection and pharmacological-chain inputs

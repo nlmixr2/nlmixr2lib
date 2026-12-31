@@ -1,0 +1,35 @@
+names:
+- DIS_OTHER_INFECT
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject's index infection falls in the source paper's residual
+  "other infection" level, i.e. an infected patient who is not in any of the explicitly-modeled
+  sibling infection types (`DIS_CUTI`, `DIS_CIAI`, `DIS_PNEUMONIA`, `DIS_HABP`, `DIS_VABP`,
+  ...); 0 = one of the explicitly-modeled infection types or the uninfected reference.
+  Member of the mutually exclusive `DIS_<infection>` cohort-indicator set. Time-fixed
+  per subject. The composition of the residual level is paper-defined and must be
+  documented in per-model `covariateData[[DIS_OTHER_INFECT]]$notes`.
+reference_category: 0 (not in the residual infection level; in `Zhang_2021_ceftolozane.R`
+  / `Zhang_2021_tazobactam.R` the shared all-zero reference is the healthy-participant
+  stratum, including renal-impairment subjects without infection).
+source_aliases:
+- alias: OINF
+  note: '`OINF` -- equation term in `Zhang_2021_ceftolozane.R` / `Zhang_2021_tazobactam.R`
+    (Table 2 equations `2.14^OINF` and `2.49^OINF`; row label ''Fold-change in Vc
+    for other infections'').'
+  from: bullet
+example_models:
+- Zhang_2021_ceftolozane.R
+- Zhang_2021_tazobactam.R
+notes: 'Named with the `_OTHER_` infix used for other residual categories in the register
+  (`DIS_OTHER_HEME`, `RACE_OTHER`, `TUMTP_OTHER`). **Not an augmented-renal-clearance
+  flag and not a critical-illness flag**, even when the paper''s residual level happens
+  to be an ARC or ICU cohort: in Zhang 2021, ventilated pneumonia patients with CrCL
+  > 150 mL/min are coded `DIS_PNEUMONIA = 1`, `DIS_OTHER_INFECT = 0`, so substituting
+  `RENAL_ARC` or `DIS_CRITILL` would stack the other-infection factor on top of the
+  pneumonia factor for patients the model never assigned to it. Different-composition
+  residual levels do not share coefficients. Covariate-effect naming drops the `DIS_`
+  prefix per the family convention: `cov_other_infect_<param>`.'
+gloss: canonical for residual 'other infection' infection-type indicator
+section: Disease state (cross-population indicators)

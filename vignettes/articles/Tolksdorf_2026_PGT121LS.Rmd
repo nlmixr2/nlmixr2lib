@@ -1,0 +1,471 @@
+---
+title: "PGT121-LS anti-HIV antibody in rhesus macaques and projected to humans (Tolksdorf 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{PGT121-LS anti-HIV antibody in rhesus macaques and projected to humans (Tolksdorf 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Tolksdorf et al. (2026) characterise PGT121-LS, the anti-HIV-1 V3-glycan
+broadly neutralizing IgG1 antibody PGT121 carrying the M428L/N434S ("LS")
+FcRn-enhancing mutations, delivered either as a recombinant reference protein
+or as an RNA-encoded antibody formulated in lipid nanoparticles (RNA-LNP,
+"RibobNAb"). The pharmacokinetic modelling has three parts:
+
+1. a two-compartment population PK model with linear elimination fitted to the
+   rhesus macaque PGT121-LS reference-protein data (1 mg/kg IV, n = 3);
+2. an RNA-LNP model that keeps the structural parameters of part 1 fixed and
+   adds a first-order translation rate constant (ka) and a saturable
+   translational efficiency `F = Fmax * A / (FD50 + A)` (Methods, Equation 1),
+   fitted to the 0.5 and 1.6 mg/kg IV RNA-LNP arms;
+3. an allometric projection of part 1 to humans (Methods, Equations 2-5;
+   Supplemental Table S5).
+
+Two models are packaged:
+
+* `Tolksdorf_2026_PGT121LS_monkey`: part 1, the macaque reference-protein
+  model (Supplemental Table S5, "NHP parameters").
+* `Tolksdorf_2026_PGT121LS_human`: part 3, the projected human
+  reference-protein model (Supplemental Table S5, "Predicted human
+  parameters").
+
+Part 2 is **not** packaged: the paper states that its estimates are in Table
+S5, but ka, Fmax and FD50 are blank there, both in the journal supplement and
+in the bioRxiv preprint (doi:10.64898/2026.06.24.734219, checked 2026-12-23).
+The mouse one-compartment model (Figure 3B) is not packaged either, because
+only post hoc summaries (mean CL/F, t1/2, AUC) are reported and its Ka and V/F
+are not.
+
+Article: <https://doi.org/10.1016/j.omtn.2026.103102>
+
+```{r meta}
+mod_monkey <- readModelDb("Tolksdorf_2026_PGT121LS_monkey")
+mod_human <- readModelDb("Tolksdorf_2026_PGT121LS_human")
+cat(mod_monkey()$description, "\n\n", mod_human()$description, sep = "")
+```
+
+# Population
+
+The macaque study (Methods, Animals and husbandry) used 15 non-naive male
+rhesus macaques aged 4-6 years and weighing 3.7-5.9 kg at dosing, three per
+group. The reference-protein group that the structural model was fitted to
+received a single 1.0 mg/kg IV dose and was sampled for 180 days; no anti-drug
+antibodies were detected in any IV-dosed animal (Figure 4E). The group's mean
+body weight was about 5.2 kg (Figure 5A). The human model is a projection for
+a typical adult; no human data were fitted.
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| Structure: two compartments, linear elimination, IV bolus into central | - | Methods, Population PK model development; Figure 6A |
+| Monkey CL | 0.13 L/day per 70 kg (0.00186 L/day/kg) | Table S5, "NHP parameters" |
+| Monkey Vc | 2.32 L per 70 kg (0.0331 L/kg) | Table S5, "NHP parameters" |
+| Monkey Q | 0.74 L/day per 70 kg (0.0106 L/day/kg) | Table S5, "NHP parameters" |
+| Monkey Vp | 1.77 L per 70 kg (0.0253 L/kg) | Table S5, "NHP parameters" |
+| Monkey IIV on CL, Vc, Vp | declared, magnitude not reported; fixed to 0 | Results, Population PK modeling |
+| Monkey residual error | not reported; proportional, fixed to 0 | - |
+| Human CL | 0.04 L/day | Table S5, "Predicted human parameters" |
+| Human Vc | 2.03 L | Table S5, "Predicted human parameters" |
+| Human Q | 0.25 L/day | Table S5, "Predicted human parameters" |
+| Human Vp | 1.55 L | Table S5, "Predicted human parameters" |
+| Allometric exponents CL, Q, Vc, Vp | 0.55, 0.6, 0.95, 0.95 | Table S5, "Exponent NHP" (Haraya and Tachibana 2023) |
+| Observed macaque NCA, reference protein 1 mg/kg IV | Cmax 33.1 ug/mL, AUC0-inf 546.1 day*ug/mL, t1/2 25.9 day | Figure 4D |
+| Human projections | 1 and 2 mg/kg IV, single and every 3 months | Figure 6D, 6E; Results |
+
+# Units of the Table S5 macaque column
+
+Table S5 labels the macaque values in litres and litres per day, but read as
+absolute values for a 4-6 kg monkey they cannot reproduce the observed data.
+The observed reference-protein AUC gives the clearance directly:
+
+```{r units-check}
+auc_obs <- 546.1 # day*ug/mL = day*mg/L, Figure 4D
+cl_per_kg_nca <- 1 / auc_obs # L/day/kg for a 1 mg/kg dose
+c(
+  nca_cl_L_per_day_per_kg = cl_per_kg_nca,
+  nca_cl_times_70 = cl_per_kg_nca * 70,
+  table_s5_cl = 0.13,
+  c0_if_vc_absolute_5.2kg = 1 * 5.2 / 2.32, # ug/mL
+  c0_if_vc_per_70kg = 1 / (2.32 / 70), # ug/mL
+  observed_cmax = 33.1
+)
+stopifnot(abs(cl_per_kg_nca * 70 / 0.13 - 1) < 0.03)
+```
+
+The printed macaque values are therefore per-kilogram values multiplied by 70.
+The model divides them by 70 and multiplies by body weight `WT`. Because every
+clearance and volume then scales with `WT`, predicted concentrations after a
+mg/kg dose do not depend on `WT`.
+
+The human column of the same table confirms this reading. Scaling the
+per-kilogram macaque values to absolute values for an animal of weight `BW`,
+then to 70 kg with the paper's Equations 2-5, gives
+`P_human = P_kg * BW * (70 / BW)^b`. The CL and Vc rows together fix `BW`,
+and that `BW` then reproduces all four printed human values:
+
+```{r human-column}
+s5 <- data.frame(
+  param = c("CL", "Q", "Vc", "Vp"),
+  b = c(0.55, 0.6, 0.95, 0.95),
+  nhp_printed = c(0.13, 0.74, 2.32, 1.77),
+  human_printed = c(0.04, 0.25, 2.03, 1.55)
+)
+s5$per_kg <- s5$nhp_printed / 70
+# CL and Vc pair: human/printed ratio = (70/BW)^(b - 1)
+ratio_cl <- 0.04 / 0.13
+ratio_vc <- 2.03 / 2.32
+bw_implied <- 70 / exp(log(ratio_cl / ratio_vc) / (0.55 - 0.95))
+s5$human_recomputed <- s5$per_kg * bw_implied * (70 / bw_implied)^s5$b
+# The same equations applied to the printed values read as absolute litres.
+s5$human_if_absolute <- s5$nhp_printed * (70 / bw_implied)^s5$b
+s5 |>
+  dplyr::rename(
+    "Parameter" = param,
+    "Exponent" = b,
+    "Table S5 NHP" = nhp_printed,
+    "Per kg (NHP / 70)" = per_kg,
+    "Table S5 human" = human_printed,
+    "Recomputed human" = human_recomputed,
+    "Recomputed if NHP column were absolute" = human_if_absolute
+  ) |>
+  knitr::kable(
+    digits = 4,
+    caption = sprintf(
+      "Human column of Table S5 recomputed from the per-kg macaque values for a %.2f kg animal.",
+      bw_implied
+    )
+  )
+# The implied animal weight sits within the 3.7-5.9 kg study range. Every
+# recomputed value agrees with the printed one to within the rounding of the
+# one- to three-significant-figure inputs (worst: Q, 0.26 vs 0.25), while the
+# absolute reading misses by more than 10-fold.
+stopifnot(
+  bw_implied > 3.7, bw_implied < 5.9,
+  all(abs(s5$human_recomputed / s5$human_printed - 1) < 0.05),
+  all(s5$human_if_absolute / s5$human_printed > 10)
+)
+```
+
+# Macaque reference protein: typical-value simulation
+
+IIV and residual error are fixed to zero (their magnitudes are not reported),
+so the model gives one typical profile. It is simulated for the reference
+group's design: 1 mg/kg IV, with the study's sampling times (6 h, then days 1
+to 180) and a 5.2 kg animal.
+
+```{r monkey-sim}
+wt_monkey <- 5.2
+t_obs_monkey <- c(0, 0.25, 1, 2, 3, 5, 7, 14, 21, 30, 45, 60, 90, 120, 150, 180)
+ev_monkey <- dplyr::bind_rows(
+  data.frame(id = 1, time = 0, evid = 1, amt = 1 * wt_monkey, cmt = "central"),
+  data.frame(id = 1, time = t_obs_monkey, evid = 0, amt = 0, cmt = "central")
+) |>
+  dplyr::mutate(WT = wt_monkey, treatment = "Reference protein 1 mg/kg IV")
+
+sim_monkey <- rxode2::rxSolve(
+  mod_monkey, ev_monkey,
+  keep = "treatment", returnType = "data.frame"
+)
+
+dense_monkey <- rxode2::rxSolve(
+  mod_monkey,
+  dplyr::bind_rows(
+    ev_monkey |> dplyr::filter(evid == 1),
+    data.frame(
+      id = 1, time = seq(0, 180, by = 0.25), evid = 0, amt = 0,
+      cmt = "central", WT = wt_monkey, treatment = "Reference protein 1 mg/kg IV"
+    )
+  ),
+  returnType = "data.frame"
+)
+
+ggplot(dense_monkey, aes(time, Cc)) +
+  geom_line() +
+  geom_point(data = sim_monkey |> dplyr::filter(time > 0), colour = "grey40") +
+  scale_y_log10(limits = c(0.01, 1000)) +
+  labs(
+    x = "Time (days)", y = "PGT121-LS (ug/mL)",
+    title = "PGT121-LS reference protein, 1 mg/kg IV, rhesus macaque",
+    caption = "Typical prediction (line) at the study sampling times (points). Compare with Figure 4B (grey) and Figure 6B (left panel) of Tolksdorf 2026."
+  ) +
+  theme_minimal()
+```
+
+Predicted concentrations do not depend on body weight for a mg/kg dose:
+
+```{r monkey-wt-invariance}
+ev_wt <- ev_monkey |> dplyr::mutate(WT = 3.7, amt = ifelse(evid == 1, 1 * 3.7, 0))
+# Tight step tolerances so the comparison sees only the model, not LSODA's
+# default 1e-6 relative error.
+sim_wt <- rxode2::rxSolve(mod_monkey, ev_wt, returnType = "data.frame", rtol = 1e-10, atol = 1e-12)
+sim_ref <- rxode2::rxSolve(mod_monkey, ev_monkey, returnType = "data.frame", rtol = 1e-10, atol = 1e-12)
+stopifnot(max(abs(sim_wt$Cc / sim_ref$Cc - 1), na.rm = TRUE) < 1e-6)
+```
+
+## PKNCA against the observed macaque NCA
+
+```{r monkey-nca}
+# rxSolve() drops the id column for a single-subject solve.
+conc_monkey <- sim_monkey |>
+  dplyr::mutate(id = 1) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::mutate(Cc = pmax(Cc, 0))
+dose_monkey <- ev_monkey |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_monkey <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_monkey, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_monkey, amt ~ time | treatment + id),
+  intervals = data.frame(
+    start = 0, end = Inf,
+    cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+  )
+))
+
+ref_monkey <- data.frame(
+  treatment = "Reference protein 1 mg/kg IV",
+  cmax = 33.1, aucinf.obs = 546.1, half.life = 25.9
+)
+cmp_monkey <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_monkey,
+  reference = ref_monkey,
+  by = "treatment",
+  params = c("cmax", "aucinf.obs", "half.life"),
+  units = c(cmax = "ug/mL", aucinf.obs = "day*ug/mL", half.life = "day")
+)
+knitr::kable(
+  cmp_monkey,
+  caption = "Macaque PGT121-LS reference protein, 1 mg/kg IV: PKNCA on the typical model prediction (Simulated) against the observed mean NCA of three animals (Figure 4D, Reference)."
+)
+
+res_monkey <- as.data.frame(nca_monkey$result)
+get_par <- function(res, code) res$PPORRES[res$PPTESTCD == code]
+stopifnot(
+  # AUC is Dose / CL, so this pins clearance and the per-70-kg reading.
+  abs(get_par(res_monkey, "aucinf.obs") / 546.1 - 1) < 0.05,
+  abs(get_par(res_monkey, "cmax") / 33.1 - 1) < 0.25,
+  abs(get_par(res_monkey, "half.life") / 25.9 - 1) < 0.20
+)
+```
+
+AUC0-inf matches the observed mean within a few percent, which confirms
+clearance and the per-kg reading of Table S5. The model's Cmax is its
+time-zero concentration, Dose / Vc, about 9% below the observed mean of the
+three animals' first samples. The terminal half-life from the model (about
+23 days) is 13% shorter than the NCA estimate of 25.9 days. The NCA
+half-life is fitted to the last few observed points of three animals, while
+the population model fits all of them.
+
+# Human projection
+
+The human model is simulated as in Figure 6D (single 1 and 2 mg/kg IV doses)
+and Figure 6E (the same doses every 3 months), for a 70 kg adult.
+
+```{r human-sim}
+make_human_ev <- function(dose_mgkg, dose_times, label) {
+  dplyr::bind_rows(
+    data.frame(time = dose_times, evid = 1, amt = dose_mgkg * 70),
+    data.frame(time = seq(0, 270, by = 0.5), evid = 0, amt = 0)
+  ) |>
+    dplyr::mutate(cmt = "central", treatment = label) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+}
+ev_human <- dplyr::bind_rows(
+  make_human_ev(1, 0, "1 mg/kg single") |> dplyr::mutate(id = 1),
+  make_human_ev(2, 0, "2 mg/kg single") |> dplyr::mutate(id = 2),
+  make_human_ev(1, c(0, 90, 180), "1 mg/kg every 3 months") |> dplyr::mutate(id = 3),
+  make_human_ev(2, c(0, 90, 180), "2 mg/kg every 3 months") |> dplyr::mutate(id = 4)
+)
+sim_human <- rxode2::rxSolve(
+  mod_human, ev_human,
+  keep = "treatment", returnType = "data.frame"
+)
+
+ggplot(
+  sim_human |> dplyr::filter(time <= 180, grepl("single", treatment)),
+  aes(time, Cc, colour = treatment)
+) +
+  geom_line() +
+  geom_hline(yintercept = 10, linetype = "dashed") +
+  scale_y_log10(limits = c(1, 200)) +
+  labs(
+    x = "Time (days)", y = "PGT121-LS (ug/mL)", colour = NULL,
+    title = "Projected human PGT121-LS reference protein, single IV dose",
+    caption = "Replicates the reference-protein curves of Figure 6D of Tolksdorf 2026 (dashed line: 10 ug/mL)."
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+
+ggplot(
+  sim_human |> dplyr::filter(grepl("every", treatment)),
+  aes(time, Cc, colour = treatment)
+) +
+  geom_line() +
+  geom_hline(yintercept = 10, linetype = "dashed") +
+  scale_y_log10(limits = c(1, 200)) +
+  labs(
+    x = "Time (days)", y = "PGT121-LS (ug/mL)", colour = NULL,
+    title = "Projected human PGT121-LS reference protein, every 3 months",
+    caption = "Replicates the reference-protein curves of Figure 6E of Tolksdorf 2026 (dashed line: 10 ug/mL)."
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+The Results state that a single 2 mg/kg dose of the reference protein is
+expected to stay above 10 ug/mL for about 4 months. In Figure 6D the 1 mg/kg
+curve crosses 10 ug/mL at about day 55-60 and starts near 35 ug/mL, and the
+1 mg/kg curve in Figure 6E is below 10 ug/mL before the second dose:
+
+```{r human-checks}
+single <- sim_human |> dplyr::filter(grepl("single", treatment), time <= 180)
+t10 <- single |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    c0 = Cc[time == 0],
+    last_day_above_10 = max(time[Cc >= 10]),
+    c_day180 = Cc[time == 180],
+    .groups = "drop"
+  )
+knitr::kable(t10, digits = 1, caption = "Projected human reference-protein exposure after a single IV dose.")
+
+trough_q3m <- sim_human |>
+  dplyr::filter(grepl("every", treatment), time %in% c(89.5, 179.5)) |>
+  dplyr::select(treatment, time, Cc)
+knitr::kable(trough_q3m, digits = 1, caption = "Projected troughs just before the second and third doses (every 3 months).")
+
+one <- t10[t10$treatment == "1 mg/kg single", ]
+two <- t10[t10$treatment == "2 mg/kg single", ]
+stopifnot(
+  abs(one$c0 / 35 - 1) < 0.1, # Figure 6D: 1 mg/kg starts near 35 ug/mL
+  one$last_day_above_10 > 45, one$last_day_above_10 < 70, # Figure 6D: ~55-60 days
+  two$last_day_above_10 > 100, two$last_day_above_10 < 140, # Results: about 4 months
+  trough_q3m$Cc[trough_q3m$treatment == "1 mg/kg every 3 months" & trough_q3m$time == 89.5] < 10
+)
+```
+
+## PKNCA on the human projection
+
+```{r human-nca}
+conc_human <- single |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::filter(!is.na(Cc))
+dose_human <- ev_human |>
+  dplyr::filter(evid == 1, grepl("single", treatment)) |>
+  dplyr::select(id, time, amt, treatment)
+nca_human <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_human, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_human, amt ~ time | treatment + id),
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+))
+as.data.frame(nca_human$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "aucinf.obs", "half.life")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "Cmax (ug/mL)" = cmax,
+    "AUC0-inf (day*ug/mL)" = aucinf.obs,
+    "t1/2 (day)" = half.life
+  ) |>
+  knitr::kable(digits = 1, caption = "PKNCA on the projected human reference-protein profiles (single dose).")
+
+res_h <- as.data.frame(nca_human$result)
+auc_h <- res_h$PPORRES[res_h$PPTESTCD == "aucinf.obs"]
+# Linear model: AUC0-inf = Dose / CL exactly.
+stopifnot(all(abs(auc_h / (c(70, 140) / 0.04) - 1) < 0.02))
+```
+
+The paper reports no human NCA, so the projected human values are checked
+against Figure 6D and the Results text above, not against a table. The paper
+does not state the human body weight it used; 70 kg reproduces the start of
+the Figure 6D curves (about 35 and 70 ug/mL after 1 and 2 mg/kg).
+
+# The RNA-LNP translation model (not packaged)
+
+The RNA-LNP model adds first-order input with rate constant ka and a
+dose-dependent translational efficiency `F = Fmax * A / (FD50 + A)` to the
+fixed reference-protein structure. The paper reports only that the efficiency
+"ranged from 0.8 to 2.4 (for low and high doses, respectively)". With two dose
+levels, those two values determine Fmax and FD50 exactly, but the solution is
+very sensitive to how the two values were rounded:
+
+```{r fmax-backsolve}
+backsolve <- function(f_lo, f_hi, d_lo = 0.5, d_hi = 1.6) {
+  # f = Fmax * d / (FD50 + d) at both doses; r = f_hi / f_lo eliminates Fmax.
+  # FD50 grows without bound as r approaches d_hi / d_lo = 3.2 (a linear
+  # efficiency) and is negative above it, where no saturable curve fits.
+  r <- f_hi / f_lo
+  fd50 <- d_lo * d_hi * (1 - r) / (r * d_lo - d_hi)
+  fmax <- f_lo * (fd50 + d_lo) / d_lo
+  c(f_lo = f_lo, f_hi = f_hi, FD50_mg_per_kg = fd50, Fmax = fmax)
+}
+bs <- rbind(
+  backsolve(0.8, 2.4), backsolve(0.85, 2.35), backsolve(0.8, 2.45),
+  backsolve(0.78, 2.45), backsolve(0.75, 2.45)
+)
+knitr::kable(
+  bs,
+  digits = 2,
+  caption = "Fmax and FD50 implied by the reported translational efficiencies, and their sensitivity to rounding of 0.8 and 2.4 (a negative FD50 means no saturable solution)."
+)
+stopifnot(
+  abs(bs[1, "FD50_mg_per_kg"] - 16) < 1e-9,
+  bs[2, "FD50_mg_per_kg"] < 7,
+  bs[4, "FD50_mg_per_kg"] > 50,
+  bs[5, "FD50_mg_per_kg"] < 0
+)
+```
+
+The printed values imply FD50 = 16 mg/kg and Fmax = 26.4. Values that round
+to the same printed digits give FD50 anywhere from about 6 mg/kg upward
+without bound, or no saturable solution at all. The translation rate constant
+ka is not reported at all. Because the sub-model cannot be reconstructed from what was
+published, it is not packaged, and the RNA-LNP curves of Figures 6B, 6D and 6E
+are not reproduced here.
+
+# Assumptions and deviations
+
+* **Units of the macaque column of Table S5.** The printed values are labelled
+  L and L/day but are per-kilogram values multiplied by 70. The observed
+  reference-protein AUC (Figure 4D) gives 0.00183 L/day/kg, which is 0.128
+  L/day per 70 kg, the printed 0.13. The human column of the same table is
+  reproduced only under this reading. The model therefore carries the
+  per-kilogram values (printed value / 70) and multiplies them by `WT`. The
+  linear weight scaling is how the printed values relate to the data; the
+  paper does not estimate a within-species weight effect.
+* **IIV and residual error.** The paper identifies IIV on CL, Vc and Vp in
+  the macaque model but does not report the variances or the residual error
+  model. All are fixed to zero, and the residual error is written as
+  proportional only as a placeholder. Simulated variability is therefore
+  absent.
+* **Human body weight.** The paper does not state the human body weight used
+  for Equations 2-5 or for the mg/kg doses in Figures 6D and 6E. 70 kg is
+  assumed; it reproduces the starting concentrations of Figure 6D. The
+  macaque body weight implied by the human column is about 5.1 kg, close to
+  the reference group's mean weight of about 5.2 kg in Figure 5A.
+* **Human model is a projection.** It is the authors' allometric
+  first-in-human projection and has not been fitted to human data. The
+  Discussion notes that people with HIV can clear PGT121 faster than people
+  without HIV, so exposure in the intended population may be lower.
+* **Assay.** Macaque concentrations are serum titers by binding antibody
+  multiplex assay (BAMA); the model's `Cc` is the serum PGT121-LS
+  concentration in ug/mL.
+* **Not packaged.** The RNA-LNP translation model (ka, Fmax and FD50 are not
+  published) and the NSG Tg32 mouse one-compartment model (Ka and V/F are not
+  published; Figure 3B gives only post hoc NCA summaries).

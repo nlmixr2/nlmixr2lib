@@ -1,0 +1,21 @@
+names:
+- lkel_gut
+type: log-transformed-pk
+role: First-order rate constant (1 / time) eliminating unabsorbed drug from the last
+  stage of a gut-transit chain out of the body (faecal loss), in parallel with any
+  transfer out of that stage into a tissue. The bare form `kel_gut` is used inside
+  `model()`.
+source_aliases:
+- alias: Kgr
+  note: '`Kgr` -- Leung 2023 Table 1 and Figure 1 ("elimination rate of drug from
+    gut").'
+  from: bullet
+example_models:
+- Leung_2023_tenofovir.R
+- Leung_2023_emtricitabine.R
+notes: Ratified by the maintainers 2026-11-06 with the Leung 2023 extraction (PMC10725258);
+  pairs with `lka_rectum`. Distinct from `lkf`, the faecal excretion rate constant
+  of a model without a transit chain.
+gloss: canonical log-transformed loss rate constant out of the end of a gut-transit
+  chain
+section: Log-transformed structural PK parameters

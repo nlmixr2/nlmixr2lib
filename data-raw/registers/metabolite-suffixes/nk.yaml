@@ -1,0 +1,29 @@
+names:
+- nk
+role: Racemic (R,S)-norketamine, the N-demethylated metabolite of racemic ketamine.
+source_aliases:
+- alias: NK
+  note: '`NK`, `NORKET` (Abuhelwa 2022 NONMEM code: `CENT_NK`, `PER_NK`, `CLNK`, `V1NK`).'
+  from: header
+- alias: NORKET
+  note: '`NK`, `NORKET` (Abuhelwa 2022 NONMEM code: `CENT_NK`, `PER_NK`, `CLNK`, `V1NK`).'
+  from: header
+- alias: CENT_NK
+  note: '`NK`, `NORKET` (Abuhelwa 2022 NONMEM code: `CENT_NK`, `PER_NK`, `CLNK`, `V1NK`).'
+  from: header
+- alias: PER_NK
+  note: '`NK`, `NORKET` (Abuhelwa 2022 NONMEM code: `CENT_NK`, `PER_NK`, `CLNK`, `V1NK`).'
+  from: header
+- alias: CLNK
+  note: '`NK`, `NORKET` (Abuhelwa 2022 NONMEM code: `CENT_NK`, `PER_NK`, `CLNK`, `V1NK`).'
+  from: header
+- alias: V1NK
+  note: '`NK`, `NORKET` (Abuhelwa 2022 NONMEM code: `CENT_NK`, `PER_NK`, `CLNK`, `V1NK`).'
+  from: header
+example_models: Abuhelwa_2022_ketamine.R
+notes: Distinct from `snk`, which is the single S-enantiomer formed from S-ketamine
+  (esketamine) dosing; models of racemic ketamine that assay norketamine without chiral
+  separation use `nk`. A model that resolves both enantiomers of racemic ketamine
+  should use `snk` plus a sibling R-enantiomer suffix rather than `nk`.
+gloss: canonical racemic norketamine suffix
+section: Per-paper additions (2026-05-28 naming audit)

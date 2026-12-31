@@ -1,0 +1,12 @@
+names:
+- infected
+role: Productively-infected hepatocytes (Neumann state I); produced by infection of
+  target cells by free virus and lost first-order at rate delta.
+example_models:
+- Wang_2018_daclatasvir_asunaprevir.R
+- Rong_2010_telaprevir.R
+- Chen_2026_oncolyticVirotherapy_alleeGompertz.R
+- Chen_2026_oncolyticVirotherapy_alleeLogistic.R
+notes: The uninfected target-cell state reuses the existing canonical `target` compartment.
+gloss: canonical productively-infected cells
+section: Radiation tumor-growth-inhibition states

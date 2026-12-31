@@ -62,11 +62,11 @@ collects them in one place for review.
 | Allometric exponent on V | 1 (fixed) | Equation 2; Methods after Equation 10: "allometric exponents for volume of distribution (V) were fixed to 1" |
 | `lcl` = TV(CL) | 7.75 L/h | Table 3 (RSE 2.3%; bootstrap 95% CI 7.43-8.13) |
 | `lvc` = TV(V) | 36.2 L | Table 3 (RSE 1.7%; bootstrap 95% CI 35.0-37.4) |
-| `pma_tm50` = TM50 | 37.0 weeks | Table 3 (RSE 4.6%; bootstrap 95% CI 33.5-40.2) |
+| `tmat50` = TM50 | 37.0 weeks | Table 3 (RSE 4.6%; bootstrap 95% CI 33.5-40.2) |
 | `pma_hill` = Hill | -1.63 | Table 3 (RSE 13%; bootstrap 95% CI -2.11 to -1.24) |
-| `e_crcl_cl` = theta_eGFR | 1.01 | Table 3 (RSE 3.4%; bootstrap 95% CI 0.94-1.08) |
-| `e_cts_cl` = theta_1 | 0.761 | Table 3 (RSE 3.6%; bootstrap 95% CI 0.709-0.817) |
-| `e_alb_vc` = theta_ALB | 0.279 | Table 3 (RSE 26.7%; bootstrap 95% CI 0.135-0.423) |
+| `cov_crcl_cl` = theta_eGFR | 1.01 | Table 3 (RSE 3.4%; bootstrap 95% CI 0.94-1.08) |
+| `cov_cts_cl` = theta_1 | 0.761 | Table 3 (RSE 3.6%; bootstrap 95% CI 0.709-0.817) |
+| `cov_alb_vc` = theta_ALB | 0.279 | Table 3 (RSE 26.7%; bootstrap 95% CI 0.135-0.423) |
 | eGFR reference | 109 mL/min/1.73 m^2 | Table 3 final-model equation; equals the Table 1 model-group median for Equation 11 |
 | ALB reference | 36.2 g/L | Table 3 final-model equation (Table 1 median 36.3 g/L) |
 | IIV on CL | 27.5 %CV | Table 3 (RSE 6.0%) |

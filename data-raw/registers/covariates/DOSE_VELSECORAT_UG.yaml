@@ -1,0 +1,21 @@
+names:
+- DOSE_VELSECORAT_UG
+type: continuous
+scope: specific
+units: ug
+description: Nominal once-daily inhaled velsecorat (AZD7594) dry-powder dose of the
+  subject's randomised arm, in ug; 0 for placebo. Constant within a subject.
+source_aliases:
+- alias: x_i
+  note: '`x_i` -- Jakobsson 2026 Section 2.3 ("an active drug at some dose x_i");
+    trial arms 50, 90, 180, 360 and 720 ug (supplement Table S3).'
+  from: bullet
+example_models: Jakobsson_2026_velsecorat.R
+notes: 'Reference: 0 (placebo) is the reference. Enters `Jakobsson_2026_velsecorat.R`
+  as an indicator `DOSE_VELSECORAT_UG > 0` on logit(d) and as Emax terms `DOSE / (ED50
+  + DOSE)` on log(sigma^2) and logit(2 p10). Follows the `DOSE_<DRUG>_<UNITS>` auto-approve
+  family (siblings [[DOSE_REVEFENACIN_UG]], [[DOSE_EE_UG]]). The model consumes no
+  dose events: the dose effect is applied from randomisation onward as a covariate.'
+gloss: canonical for the nominal once-daily inhaled velsecorat dose of the randomised
+  arm in ug
+section: Drug exposure metrics

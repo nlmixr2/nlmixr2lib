@@ -1,0 +1,20 @@
+names:
+- binge_days
+role: Number of days with at least one binge-eating episode in the 7 days before a
+  visit, normalized to a weekly frequency (binge-eating disorder; range 0-7). An algebraic
+  PD output treated as a CONTINUOUS variable with additive normal residual error in
+  the founding model; simulated values are truncated to [0, 7] by the user, not inside
+  `model()`.
+source_aliases:
+- alias: BDF
+  note: '`BDF`, ''binge day frequency'' -- Kalaria 2020 notation.'
+  from: header
+example_models:
+- Kalaria_2020_topiramate_bdf.R
+- Kalaria_2020_topiramate_bef.R
+notes: 'Member of the `<symptom>_days` family with `migraine_days`, `ms_headache_days`
+  and `dysphagia_days`. Distinct from `binge_episodes`: a day with several episodes
+  counts once here. The US FDA used binge days as the efficacy measure for the lisdexamfetamine
+  approval in binge-eating disorder.'
+gloss: canonical normalized weekly binge-day frequency
+section: Paper-specific PD-endpoint output states

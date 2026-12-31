@@ -61,7 +61,7 @@ hepatic blood flow and `qvi` the villous blood flow:
 
 * hepatic extraction (well-stirred, Eq. 1): `eh = cl_int_h * fub / (qh + cl_int_h * fub)`;
 * gut-wall extraction (Qgut model, Eqs. 3-4): `qgut = qvi * cl_per / (qvi + cl_per)`,
-  `egut = cl_int_g * fu_gut / (qgut + cl_int_g * fu_gut)`;
+  `egut = clint_gut * fu_gut / (qgut + clint_gut * fu_gut)`;
 * the same two relations for 1-OH-midazolam, with `qvi` in place of `qgut`
   (Eq. 6);
 * oral midazolam leaves the fifth transit compartment into the gut wall;
@@ -85,22 +85,22 @@ molecular-weight conversion.
 |----------------------|------:|-----------------|
 | `lka_presurg` -- Ka = Ktr before surgery | log(0.126) 1/min | Table 3; S3 THETA(4) |
 | `lka_postsurg` -- Ka = Ktr after surgery | log(0.242) 1/min | Table 3; S3 THETA(22) |
-| `lcl_int_h_presurg` -- CLint,H before surgery | log(16.8) L/min | Table 3; S3 THETA(7) |
-| `lcl_int_h_postsurg` -- CLint,H after surgery | log(25.5) L/min | Table 3; S3 THETA(23) |
-| `lcl_int_g` -- CLint,G | log(0.0199) L/min | Table 3; S3 THETA(9) |
+| `lclint_hepatic_presurg` -- CLint,H before surgery | log(16.8) L/min | Table 3; S3 THETA(7) |
+| `lclint_hepatic_postsurg` -- CLint,H after surgery | log(25.5) L/min | Table 3; S3 THETA(23) |
+| `lclint_gut` -- CLint,G | log(0.0199) L/min | Table 3; S3 THETA(9) |
 | `lvc` -- Vc at 127 kg before surgery, Vc after surgery | log(66.9) L | Table 3; S3 THETA(1) |
-| `e_wt_vc` -- linear WT slope on Vc before surgery | 0.0435 1/kg, fixed | Table 3 X; S3 THETA(21), centred at 127 kg |
+| `cov_wt_vc` -- linear WT slope on Vc before surgery | 0.0435 1/kg, fixed | Table 3 X; S3 THETA(21), centred at 127 kg |
 | `lvp` -- Vp at 127 kg before surgery, Vp after surgery | log(31.0) L | Table 3; S3 THETA(3) |
-| `e_wt_vp` -- power WT exponent on Vp before surgery | 3.93, fixed | Table 3 Y; S3 THETA(20), centred at 127 kg |
+| `cov_wt_vp` -- power WT exponent on Vp before surgery | 3.93, fixed | Table 3 Y; S3 THETA(20), centred at 127 kg |
 | `lvp2` -- Vp2 = Z * Vp | log(10.8 * 31.0) L | Table 3 Z; S3 `V12=THETA(17)*V6` |
 | `lq` -- Q before surgery | log(1.41) L/min | Table 3 Q1; S3 THETA(2) |
-| `e_prior_bariatric_q` -- factor on Q after surgery | 3.22, fixed | Table 3 A; S3 THETA(24) 'fQ BA' |
+| `cov_prior_bariatric_q` -- factor on Q after surgery | 3.22, fixed | Table 3 A; S3 THETA(24) 'fQ BA' |
 | `lq2` -- second inter-compartmental clearance | log(0.5) L/min, fixed | **S3 initial estimate of THETA(18); final value unreported** |
 | `lvc_1ohm` | log(41.7) L | Table 3; S3 THETA(10) |
 | `lvp_1ohm` | log(16.4) L | Table 3; S3 THETA(15) |
 | `lq_1ohm` | log(0.652) L/min | Table 3; S3 THETA(16) |
-| `lcl_int_h_1ohm` | log(27.4) L/min | Table 3; S3 THETA(11) |
-| `lcl_int_g_1ohm` | log(11.9) L/min | Table 3; S3 THETA(13) |
+| `lclint_hepatic_1ohm` | log(27.4) L/min | Table 3; S3 THETA(11) |
+| `lclint_gut_1ohm` | log(11.9) L/min | Table 3; S3 THETA(13) |
 | IIV Ka, Vc, Vp, CLint,H, CLint,G | 44, 63, 113, 48, 493% CV | Table 3; S3 ETA(11), 1, 3, 6, 7 |
 | `propSd_presurg`, `propSd_postsurg` | 0.326, 0.237 | Table 3 residual variability; S3 `$ERROR` |
 | `fub` = 0.033, `fu_gut` = 1 | fixed | S3 THETA(8) and `FUG`; Table 1 |
@@ -139,7 +139,7 @@ qh_tab <- tidyr::expand_grid(scenario = 1:3, WT = c(144, 98)) |>
     qh_published = c(2.6, 2.0, 1.9, 1.3, 1.75, 1.75)
   )
 knitr::kable(qh_tab, digits = 3)
-clint_ratio <- exp(p[["lcl_int_h_postsurg"]] - p[["lcl_int_h_presurg"]])
+clint_ratio <- exp(p[["lclint_hepatic_postsurg"]] - p[["lclint_hepatic_presurg"]])
 clint_ratio
 stopifnot(
   abs(clint_ratio - 1.52) < 0.01,
@@ -232,11 +232,11 @@ closed_form <- function(WT, post) {
   qh <- 3.75 * WT^0.75 / 60
   qvi <- 0.6 * 0.8 * 0.4 * qh
   qgut <- qvi * 0.1766 / (qvi + 0.1766)
-  clh <- exp(if (post == 1) p[["lcl_int_h_postsurg"]] else p[["lcl_int_h_presurg"]])
+  clh <- exp(if (post == 1) p[["lclint_hepatic_postsurg"]] else p[["lclint_hepatic_presurg"]])
   eh <- clh * 0.033 / (qh + clh * 0.033)
-  eg <- exp(p[["lcl_int_g"]]) / (qgut + exp(p[["lcl_int_g"]]))
-  clm <- exp(p[["lcl_int_h_1ohm"]])
-  egm_cl <- exp(p[["lcl_int_g_1ohm"]])
+  eg <- exp(p[["lclint_gut"]]) / (qgut + exp(p[["lclint_gut"]]))
+  clm <- exp(p[["lclint_hepatic_1ohm"]])
+  egm_cl <- exp(p[["lclint_gut_1ohm"]])
   ehm <- clm * 0.106 / (qh + clm * 0.106)
   egm <- egm_cl / (qvi + egm_cl)
   c(
@@ -373,7 +373,7 @@ indiv <- sim |>
   dplyr::ungroup() |>
   dplyr::mutate(clplasma = qh * 0.033 * cl_int_h / (qh + 0.033 * cl_int_h / 0.66)) # Eq. 7
 indiv |>
-  dplyr::select(occasion, `CLint,H (L/min)` = cl_int_h, `CLint,G (L/min)` = cl_int_g,
+  dplyr::select(occasion, `CLint,H (L/min)` = cl_int_h, `CLint,G (L/min)` = clint_gut,
                 `Plasma CL (L/min)` = clplasma, FH = fhep, FG = fgut) |>
   tidyr::pivot_longer(-occasion) |>
   ggplot(aes(occasion, value, fill = occasion)) +

@@ -75,7 +75,7 @@ Kim_2016_udenafil <- function() {
     # and would mislabel the non-metabolic arm here; Kim 2016 does not
     # decompose CLp/F into renal vs biliary vs other-metabolic).
     lclp  <- log(3.62)  ; label("Apparent non-metabolic clearance of udenafil CLp/F (L/h)")                             # Kim 2016 Table 2: CLp/F = 3.62 L/h, RSE 19.4%
-    lclpm <- log(35.7)  ; label("Apparent formation clearance of udenafil to DA-8164 CLpm/F at PT = 1.13 (L/h)")        # Kim 2016 Table 2: CLpm/F = 35.7 L/h, RSE 25.3% (typical value at median PT = 1.13)
+    lcl_form <- log(35.7)  ; label("Apparent formation clearance of udenafil to DA-8164 CLpm/F at PT = 1.13 (L/h)")        # Kim 2016 Table 2: CLpm/F = 35.7 L/h, RSE 25.3% (typical value at median PT = 1.13)
 
     # Metabolite (DA-8164) elimination clearance and intercompartmental
     # clearance. Reported as CLm/(F * fm) and Qm/(F * fm) because the
@@ -107,13 +107,13 @@ Kim_2016_udenafil <- function() {
     # 0.97 (healthy). Verified: 35.7 * (1.33/1.13)^(-1.65) = 26.3 L/h
     # and 35.7 * (0.97/1.13)^(-1.65) = 46.3 L/h (within rounding of
     # the printed 27.3 / 45.9).
-    e_inr_base_clpm <- -1.65 ; label("Exponent of PT (as INR, normalised by 1.13) on CLpm/F (unitless)")                            # Kim 2016 Table 2: theta10 = 1.65 in Estimate (sign per prose: decrease in CLpm/F with PT), bootstrap -1.66 (-3.43, -0.729), RSE 33.6%
+    cov_inr_base_cl_form <- -1.65 ; label("Exponent of PT (as INR, normalised by 1.13) on CLpm/F (unitless)")                            # Kim 2016 Table 2: theta10 = 1.65 in Estimate (sign per prose: decrease in CLpm/F with PT), bootstrap -1.66 (-3.43, -0.729), RSE 33.6%
 
     # IIVs as %CV from Kim 2016 Table 2, converted to log-normal omega^2
     # via omega^2 = log(1 + CV^2). All IIVs are diagonal (no block
     # correlations reported); IIV is NOT estimated for CLp/F or
     # Qm/(F * fm) per Table 2.
-    etalclpm     ~ log(1 + 0.351^2)  # Kim 2016 Table 2: omega CLpm/F = 35.1% CV
+    etalcl_form     ~ log(1 + 0.351^2)  # Kim 2016 Table 2: omega CLpm/F = 35.1% CV
     etalcl_da8164 ~ log(1 + 0.544^2)  # Kim 2016 Table 2: omega CLm/(F*fm) = 54.4% CV
     etalka       ~ log(1 + 0.641^2)  # Kim 2016 Table 2: omega ka = 64.1% CV
     etalvc       ~ log(1 + 0.756^2)  # Kim 2016 Table 2: omega Vp/F = 75.6% CV
@@ -143,7 +143,7 @@ Kim_2016_udenafil <- function() {
     ka         <- exp(lka + etalka)
     tlag       <- exp(ltlag + etaltlag)
     clp        <- exp(lclp)
-    clpm       <- exp(lclpm + etalclpm) * (INR_BASE / 1.13)^e_inr_base_clpm
+    cl_form       <- exp(lcl_form + etalcl_form) * (INR_BASE / 1.13)^cov_inr_base_cl_form
     cl_da8164  <- exp(lcl_da8164 + etalcl_da8164)
     vc         <- exp(lvc + etalvc)
     vp         <- exp(lvp + etalvp)
@@ -155,7 +155,7 @@ Kim_2016_udenafil <- function() {
     # Both are explicit clearance terms applied to the parent central
     # concentration. Q_parent and Q_metabolite are paper-specific
     # (distinct from each other) but share Vp and Vp2.
-    kp_out <- (clp + clpm) / vc        # total parent elimination rate constant out of central
+    kp_out <- (clp + cl_form) / vc        # total parent elimination rate constant out of central
     kp_per <- q / vc                   # parent central -> peripheral1
     kp_ret <- q / vp                   # parent peripheral1 -> central
     km_out <- cl_da8164 / vc           # metabolite elimination rate constant out of metabolite central
@@ -172,7 +172,7 @@ Kim_2016_udenafil <- function() {
                                  kp_out * central -
                                  kp_per * central + kp_ret * peripheral1
     d/dt(peripheral1)        <-  kp_per * central - kp_ret * peripheral1
-    d/dt(central_da8164)     <-  rpm * clpm * (central / vc) -
+    d/dt(central_da8164)     <-  rpm * cl_form * (central / vc) -
                                  km_out * central_da8164 -
                                  km_per * central_da8164 + km_ret * peripheral1_da8164
     d/dt(peripheral1_da8164) <-  km_per * central_da8164 - km_ret * peripheral1_da8164

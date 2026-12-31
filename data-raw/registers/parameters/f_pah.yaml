@@ -1,0 +1,12 @@
+names:
+- f_pah
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  f_pah: fraction of wild-type PAH enzyme activity.
+example_models:
+- Kaufman_1999_phenylalanine.R
+- phenylalanine_charbonneau_2021.R
+gloss: canonical fraction of wild-type PAH enzyme activity, Kaufman 1999 and phenylalanine
+  charbonneau 2021 models
+section: Parameters shared within one model lineage

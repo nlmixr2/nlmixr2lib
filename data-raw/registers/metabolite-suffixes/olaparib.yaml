@@ -1,0 +1,16 @@
+names:
+- olaparib
+role: Olaparib drug-name suffix for the non-parent arm of AZD7648 + olaparib combination
+  models, covering its full PK cascade (`depot_olaparib`, `central_olaparib`, `peripheral1_olaparib`,
+  `effect_olaparib`) and the associated parameters (`lcl_olaparib`, `lvc_olaparib`,
+  `lslope_olaparib`, `lfdepot_olaparib`).
+example_models: DeJongh_2025_azd7648_olaparib_xenograft_mouse.R
+notes: 'Full INN name (lowercase), matching the precedent set by `sunitinib` / `irinotecan`
+  for oncology combination models: semantic clarity wins over abbreviation when the
+  suffix names a whole co-administered agent rather than a metabolite. Unlike those
+  two, olaparib here carries a real (non-K-PD) PK model, so the suffix appears on
+  `central` / `peripheral1` / `effect` as well as on the depot. The parent AZD7648
+  keeps the bare canonical names; a standalone olaparib model (`DeJongh_2025_olaparib_mouse.R`)
+  uses bare names because olaparib is the parent there.'
+gloss: canonical olaparib sibling-drug suffix
+section: K-PD virtual drug compartments

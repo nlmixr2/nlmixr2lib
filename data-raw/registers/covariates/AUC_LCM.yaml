@@ -1,0 +1,32 @@
+names:
+- AUC_LCM
+type: continuous
+scope: specific
+units: mg*h/L
+description: 'Daily area under the plasma concentration-time curve of lacosamide (LCM)
+  at steady state (mg*h/L), used as the drug-exposure covariate on the seizure hazard
+  in time-to-seizure models of LCM anti-epileptic therapy. Dose-step-varying (the
+  value tracks the patient''s currently assigned LCM target dose level: 100 -> 200
+  -> 400 -> 600 mg/day). Set to 0 for subjects not on lacosamide so the centred-deviation
+  covariate contribution is gated by a treatment-arm indicator (`CONMED_LCM`) inside
+  the model rather than by the covariate value itself. Units: document per-model via
+  `covariateData[[AUC_LCM]]$units` if a different exposure unit is reported.'
+source_aliases:
+- alias: AUC_LCM
+  note: '`AUC_LCM` -- printed name in Lindauer 2017 Table 3 (rows `AUC_LCM * k1` and
+    `AUC_LCM * k2`); the paper computes per-subject daily AUC from an empirical-Bayes
+    clearance estimate of a previously published lacosamide popPK model (Lindauer
+    2017 Section 2.3).'
+  from: bullet
+example_models: Lindauer_2017_lacosamide_seizure.R
+notes: 'Reference: enters via centred-deviation form `slope * (AUC_LCM - AUC_ref)`.
+  Reference value observed: 104 mg*h/L (Lindauer 2017 SP0993 typical daily AUC at
+  the first LCM target dose 200 mg/day; Lindauer 2017 Table 3 note c). Approximate
+  scaling at higher doses: ~208 mg*h/L at 400 mg/day, ~312 mg*h/L at 600 mg/day. Specific
+  scope; lacosamide-specific. Follows the `AUC_<DRUG>` sibling family (`AUC_CARBO`,
+  `AUC_GEM`, `AUC_BAST_FW`, `AUC_PAZO`, `AUC_GCV`, `AUC_RTV`). Downstream users should
+  compute the per-subject daily AUC from a lacosamide popPK model (e.g., a Cawello
+  2013 / 2015 popPK) or from the actual LCM dose regimen if a compartmental model
+  is being coupled to the TTE hazard.'
+gloss: canonical for daily AUC of lacosamide at steady state
+section: Drug exposure metrics

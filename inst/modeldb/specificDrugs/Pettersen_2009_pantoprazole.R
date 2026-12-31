@@ -162,10 +162,10 @@ Pettersen_2009_pantoprazole <- function() {
     # ===== Allometric exponents (Pettersen 2009 Methods, fixed) =====
     # "The power factor for body weight was fixed at 0.75 for clearances
     # and 1 for volumes, as is common practice in paediatric studies."
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/20) for CL (unitless)") # Pettersen 2009 Methods, Population PK analysis paragraph 4
-    e_wt_vc <- fixed(1.00); label("Allometric exponent on (WT/20) for Vc (unitless)") # Pettersen 2009 Methods, Population PK analysis paragraph 4
-    e_wt_q  <- fixed(0.75); label("Allometric exponent on (WT/20) for Q (unitless)")  # Pettersen 2009 Methods, Population PK analysis paragraph 4
-    e_wt_vp <- fixed(1.00); label("Allometric exponent on (WT/20) for V2 (unitless)") # Pettersen 2009 Methods, Population PK analysis paragraph 4
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/20) for CL (unitless)") # Pettersen 2009 Methods, Population PK analysis paragraph 4
+    cov_wt_vc <- fixed(1.00); label("Allometric exponent on (WT/20) for Vc (unitless)") # Pettersen 2009 Methods, Population PK analysis paragraph 4
+    cov_wt_q  <- fixed(0.75); label("Allometric exponent on (WT/20) for Q (unitless)")  # Pettersen 2009 Methods, Population PK analysis paragraph 4
+    cov_wt_vp <- fixed(1.00); label("Allometric exponent on (WT/20) for V2 (unitless)") # Pettersen 2009 Methods, Population PK analysis paragraph 4
 
     # ===== Covariate effects on CL (Pettersen 2009 Table 3, final-model equation) =====
     # CL = 5.28 * (WT/20)^0.75 * 0.377^SIRS * (AGE/5)^0.316 *
@@ -173,10 +173,10 @@ Pettersen_2009_pantoprazole <- function() {
     # The dichotomous covariates enter as a multiplicative factor raised to
     # the binary indicator (= the factor when indicator = 1, = 1 when 0).
     # AGE enters as a power on (AGE/5 years).
-    e_age_cl                <- 0.316; label("Power exponent on (AGE / 5 years) for CL (unitless)")                                # Pettersen 2009 Table 3: Age covariate effect = 0.316, RSE 12.4%
-    e_dis_sirs_cl           <- 0.377; label("Multiplicative factor on CL for SIRS positive (unitless)")                            # Pettersen 2009 Table 3: SIRS covariate effect = 0.377, RSE 28.5%; SIRS decreases CL by 62.3%
-    e_conmed_cyp2c19_inh_cl <- 0.342; label("Multiplicative factor on CL for concomitant CYP2C19 inhibitor (unitless)")            # Pettersen 2009 Table 3: CYP2C19 inhibitor covariate effect = 0.342, RSE 37.1%; INH decreases CL by 65.8%
-    e_hepimp_cl             <- 0.495; label("Multiplicative factor on CL for clinical hepatic dysfunction (unitless)")             # Pettersen 2009 Table 3: Hepatic dysfunction covariate effect = 0.495, RSE 20.9%; HEP decreases CL by 50.5%
+    cov_age_cl                <- 0.316; label("Power exponent on (AGE / 5 years) for CL (unitless)")                                # Pettersen 2009 Table 3: Age covariate effect = 0.316, RSE 12.4%
+    cov_dis_sirs_cl           <- 0.377; label("Multiplicative factor on CL for SIRS positive (unitless)")                            # Pettersen 2009 Table 3: SIRS covariate effect = 0.377, RSE 28.5%; SIRS decreases CL by 62.3%
+    cov_conmed_cyp2c19_inh_cl <- 0.342; label("Multiplicative factor on CL for concomitant CYP2C19 inhibitor (unitless)")            # Pettersen 2009 Table 3: CYP2C19 inhibitor covariate effect = 0.342, RSE 37.1%; INH decreases CL by 65.8%
+    cov_hepimp_cl             <- 0.495; label("Multiplicative factor on CL for clinical hepatic dysfunction (unitless)")             # Pettersen 2009 Table 3: Hepatic dysfunction covariate effect = 0.495, RSE 20.9%; HEP decreases CL by 50.5%
 
     # ===== Inter-individual variability (Pettersen 2009 Table 3 final model) =====
     # Exponential IIV, theta_i = theta * exp(eta_i) with eta variance
@@ -207,14 +207,14 @@ Pettersen_2009_pantoprazole <- function() {
     # ----- Individual PK parameters -----
     # CL: allometric on WT + power on AGE + multiplicative factors for
     # SIRS, CYP2C19 inhibitor, hepatic dysfunction.
-    cl <- exp(lcl + etalcl) * (WT / 20)^e_wt_cl *
-          (AGE / 5)^e_age_cl *
-          e_dis_sirs_cl^DIS_SIRS *
-          e_conmed_cyp2c19_inh_cl^CONMED_CYP2C19_INH *
-          e_hepimp_cl^HEPIMP
-    vc <- exp(lvc + etalvc) * (WT / 20)^e_wt_vc
-    q  <- exp(lq  + etalq)  * (WT / 20)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT / 20)^e_wt_vp
+    cl <- exp(lcl + etalcl) * (WT / 20)^cov_wt_cl *
+          (AGE / 5)^cov_age_cl *
+          cov_dis_sirs_cl^DIS_SIRS *
+          cov_conmed_cyp2c19_inh_cl^CONMED_CYP2C19_INH *
+          cov_hepimp_cl^HEPIMP
+    vc <- exp(lvc + etalvc) * (WT / 20)^cov_wt_vc
+    q  <- exp(lq  + etalq)  * (WT / 20)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT / 20)^cov_wt_vp
 
     # ----- Micro-constants -----
     kel <- cl / vc

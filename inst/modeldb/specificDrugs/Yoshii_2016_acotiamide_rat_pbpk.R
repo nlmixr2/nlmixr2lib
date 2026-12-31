@@ -150,8 +150,8 @@ Yoshii_2016_acotiamide_rat_pbpk <- function() {
     lv_stomach_vascular  <- fixed(log(0.441))    ; label("Stomach vascular-space volume Ve (mL)")                                        # Table I: Ve = 0.441 mL, 'Calculated from Vi [10] and tissue weight [12]' (0.401 mL/g * 1.1 g)
     lv_stomach_precursor <- log(0.133)           ; label("Stomach precursor-pool volume VT (mL)")                                        # Table I: VT = 0.133 mL, by fitting
     lq_stomach           <- fixed(log(1.1))      ; label("Gastric blood flow Qt (mL/min)")                                               # Table I: Qt = 1.1 mL/min, Hosseini-Yeganeh and McLachlan [12]
-    lclin_stomach        <- fixed(log(0.174))    ; label("Vascular-space to precursor-pool influx permeation clearance fb*PSinf (mL/min)")  # Table I: fb*PSinf = 0.174 mL/min, Yoshii et al., 2011 [10]
-    lclef_stomach        <- log(0.00600)         ; label("Precursor-pool to vascular-space efflux permeation clearance fu*PSeff (mL/min)")  # Table I: fu*PSeff = 0.00600 mL/min, by fitting
+    lcl_stomach_influx        <- fixed(log(0.174))    ; label("Vascular-space to precursor-pool influx permeation clearance fb*PSinf (mL/min)")  # Table I: fb*PSinf = 0.174 mL/min, Yoshii et al., 2011 [10]
+    lcl_stomach_efflux        <- log(0.00600)         ; label("Precursor-pool to vascular-space efflux permeation clearance fu*PSeff (mL/min)")  # Table I: fu*PSeff = 0.00600 mL/min, by fitting
     lkin_stomach_deep    <- log(0.0000320)       ; label("Precursor-pool to deep-pool association rate constant kass (1/min)")           # Table I: kass = 0.0000320 1/min, by fitting
     lkout_stomach_deep   <- log(0.00000485)      ; label("Deep-pool to precursor-pool dissociation rate constant kdis (1/min)")          # Table I: kdis = 0.00000485 1/min, by fitting
 
@@ -199,8 +199,8 @@ Yoshii_2016_acotiamide_rat_pbpk <- function() {
     v_stomach_vascular  <- exp(lv_stomach_vascular)
     v_stomach_precursor <- exp(lv_stomach_precursor)
     q_stomach           <- exp(lq_stomach)
-    clin_stomach        <- exp(lclin_stomach)
-    clef_stomach        <- exp(lclef_stomach)
+    cl_stomach_influx        <- exp(lcl_stomach_influx)
+    cl_stomach_efflux        <- exp(lcl_stomach_efflux)
     kin_stomach_deep    <- exp(lkin_stomach_deep)
     kout_stomach_deep   <- exp(lkout_stomach_deep)
 
@@ -262,11 +262,11 @@ Yoshii_2016_acotiamide_rat_pbpk <- function() {
     # Eq. 6 defines. kdis is used below.
     # ================================================================
     d/dt(stomach_vascular) <-
-      q_stomach * (Cc - Ce) - clin_stomach * Ce + clef_stomach * CT                # Eq. 3
+      q_stomach * (Cc - Ce) - cl_stomach_influx * Ce + cl_stomach_efflux * CT                # Eq. 3
 
     d/dt(stomach_precursor) <-
-      clin_stomach * Ce + kout_stomach_deep * stomach_deep -
-      clef_stomach * CT - kin_stomach_deep * stomach_precursor                     # Eq. 4
+      cl_stomach_influx * Ce + kout_stomach_deep * stomach_deep -
+      cl_stomach_efflux * CT - kin_stomach_deep * stomach_precursor                     # Eq. 4
 
     d/dt(stomach_deep) <-
       kin_stomach_deep * stomach_precursor - kout_stomach_deep * stomach_deep      # Eq. 5 (kdis; see note above)

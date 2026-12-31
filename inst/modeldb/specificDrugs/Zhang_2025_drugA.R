@@ -196,7 +196,7 @@ Zhang_2025_drugA <- function() {
     # labels this "1/day", but it enters as the dimensionless
     # multiplier PBOMX in KDEGX = KDEG * (1 + PBOMX * EXP(-KPBO*T)).
 
-    lkpl <- log(0.0372)
+    lkplacebo <- log(0.0372)
     label("Decay rate constant of the placebo effect (1/day)")
     # Table S1 KPBO = 0.0372 /day; Data S4 PD $THETA(6) 0.0372.
 
@@ -204,7 +204,7 @@ Zhang_2025_drugA <- function() {
     label("Effect-compartment (signaling) equilibration rate constant (1/day)")
     # Table S1 Keo = 0.0469 /day; Data S4 PD $THETA(7) 0.0469 (K50).
 
-    e_region_china_ic50 <- fixed(2.6)
+    cov_region_china_ic50 <- fixed(2.6)
     label("Ratio of IC50 in Region X patients to IC50 in typical patients (unitless)")
     # Data S4 PD $THETA(8) COV_CN, entered as COV_CN**(POP-1) and set to
     # the scenario value via "COV_CN_VALUE FIX"; the MCMP generating
@@ -291,10 +291,10 @@ Zhang_2025_drugA <- function() {
     rbase <- exp(lrbase + etalrbase)
     ksyn0 <- exp(lksyn)
     imax  <- exp(limax)
-    ic50  <- exp(lic50 + etalic50) * e_region_china_ic50^REGION_CHINA
+    ic50  <- exp(lic50 + etalic50) * cov_region_china_ic50^REGION_CHINA
     ke0   <- exp(lke0 + etalke0)
     pmax  <- exp(lpmax)
-    kpl   <- exp(lkpl)
+    kplacebo   <- exp(lkplacebo)
 
     # PASI degradation is pinned so that the drug- and placebo-free
     # system sits exactly at baseline: KDEG = KSYN0 / BL.
@@ -317,7 +317,7 @@ Zhang_2025_drugA <- function() {
     # PK parameters. With a genuinely undosed placebo arm, Ce is
     # identically zero and ksyn reduces to ksyn0 on its own.
     ksyn  <- ksyn0 * (1 - imax * Ce / (ic50 + Ce))
-    kdegx <- kdeg * (1 + pmax * exp(-kpl * t))
+    kdegx <- kdeg * (1 + pmax * exp(-kplacebo * t))
 
     # ------------------------------------------------------------
     # ODE system (Data S4 $DES). State order matches the control

@@ -1,0 +1,19 @@
+names:
+- mda
+role: Serum / plasma malondialdehyde (MDA, nmol/mL) biomarker PD output. MDA is the
+  standard end-product marker of lipid peroxidation, i.e. oxidative *damage*; in antioxidant
+  PK/PD models it typically falls after drug, and is fitted as an indirect response
+  in which drug stimulates the first-order loss.
+source_aliases:
+- alias: MDA
+  note: '`MDA`.'
+  from: header
+example_models: Shen_2026_shikimicAcid_broiler_mda.R
+notes: Not the amphetamine metabolite 3,4-methylenedioxyamphetamine, which also abbreviates
+  to MDA and is the `tenamfetamine` metabolite suffix. Directionally opposite to `taoc`
+  and `sod` - it measures accumulated oxidative damage rather than defensive capacity,
+  so a beneficial drug effect is a decrease and the indirect-response model stimulates
+  kout rather than kin. Registered as part of the oxidative-status biomarker triad
+  `taoc` / `sod` / `mda`.
+gloss: canonical malondialdehyde PD output
+section: Standard clinical PD-output biomarkers

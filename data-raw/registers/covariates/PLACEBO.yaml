@@ -1,0 +1,29 @@
+names:
+- PLACEBO
+type: binary
+scope: general
+units: (binary)
+description: 'Binary indicator of randomized placebo-arm membership: 1 = subject is
+  in the placebo arm, 0 = active-treatment arm. Time-fixed per subject. Used to select
+  placebo-arm-specific structural parameters (e.g., a separately estimated baseline)
+  in models that ALSO carry an exposure-driven active-drug effect, so the placebo
+  indicator is a covariate on a structural parameter rather than the drug-effect switch
+  itself.'
+reference_category: 0 (active-treatment arm)
+example_models:
+- Hansson_2013_sunitinib_dbp.R
+- Lalovic_2020_lemborexant_somnolence.R
+- Hammer_2020_acetaminophen.R
+- Schlachter_2026b_atogepant.R
+- Gupta_1999_oxybutynin_drymouth_study1.R
+- Sheng_2024_sugemalimab_tgi_wang.R
+- Sheng_2024_sugemalimab_tgi_stein.R
+- Sheng_2024_sugemalimab_tgi_claret.R
+notes: 'Distinct from `ON_TREATMENT` (the generic pooled active-vs-placebo on/off
+  switch used when the active arm REPLACES exposure in the structural model, reference
+  0 = placebo): `PLACEBO` has the opposite polarity (1 = placebo) and is used alongside,
+  not instead of, an exposure-driven drug effect, marking the placebo subpopulation
+  for an arm-specific structural parameter. If a model needs the pooled on/off drug
+  switch, use `ON_TREATMENT` (= `1 - PLACEBO`) instead.'
+gloss: canonical for placebo-arm membership indicator
+section: Formulation / assay / study

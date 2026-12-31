@@ -1,0 +1,13 @@
+names:
+- nadir_hb
+role: 'Per-subject scalar endpoint: the lowest blood hemoglobin concentration observed
+  after the start of treatment, in g/dL. One value per subject, no ODE state.'
+source_aliases:
+- alias: nadir_hb
+  note: '`nadir_hb` (Watson 2019 supplement Stan code).'
+  from: header
+example_models: Watson_2019_fexinidazole.R
+notes: Built on the registered `hb` (hemoglobin) rather than spelled out, because
+  `hb` is itself the registered canonical for the quantity. Distinct from `nadir_hb_pct_change`.
+gloss: canonical nadir hemoglobin concentration
+section: Standard clinical PD-output biomarkers

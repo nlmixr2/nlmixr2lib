@@ -1,0 +1,16 @@
+names:
+- STUDY_AMUNDSEN2009
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from the Amundsen et al. 2009 rimonabant interaction study
+  (Transplantation 87:1221-1224; doi:10.1097/TP.0b013e31819f1001), sub-study 2 of
+  the pooled Oslo kidney-transplant tacrolimus analysis of Storset 2014; 0 = any other
+  sub-study of that analysis. Subject- or occasion-level.
+reference_category: 0 (Storset 2014 sub-studies 1, 3 and 4).
+example_models: Storset_2014_tacrolimus_hematocrit.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family. The study's concentrations
+  were measured by LC-MS/MS and converted to CMIA equivalents (Storset 2014 Eq. 1).
+  Simulations of a new population set it to 0.
+gloss: canonical for the Amundsen 2009 tacrolimus sub-study indicator in Storset 2014
+section: Formulation / assay / study

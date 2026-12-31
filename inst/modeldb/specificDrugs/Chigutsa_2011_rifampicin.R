@@ -86,7 +86,7 @@ Chigutsa_2011_rifampicin <- function() {
     label("Mean transit time MTT (h)")
     # Chigutsa 2011 Table 2 row 'MTT (h) = 1.6 (1.3, 1.8)'.
 
-    lnn <- fixed(log(19))
+    lntr <- fixed(log(19))
     label("Erlang transit-chain shape NN (unitless)")
     # Chigutsa 2011 Table 2 row 'NN = 19 (fixed)'. The Savic transit
     # chain shape parameter is fixed at 19 transit compartments;
@@ -106,28 +106,28 @@ Chigutsa_2011_rifampicin <- function() {
     # Allometric exponents fixed at canonical Anderson and Holford
     # (2008) values per Chigutsa 2011 Methods reference 3.
     # ============================================================
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent on CL (unitless)")
     # Chigutsa 2011 Methods reference 3 (Anderson and Holford 2008);
     # standard allometric scaling for clearance.
 
-    e_wt_vc <- fixed(1.0)
+    cov_wt_vc <- fixed(1.0)
     label("Allometric exponent on V (unitless)")
     # Chigutsa 2011 Methods reference 3 (Anderson and Holford 2008);
     # standard allometric scaling for volume.
 
     # ============================================================
-    # Covariate effects (fractional, additive in the 1 + e_*
+    # Covariate effects (fractional, additive in the 1 + cov_*
     # multiplicative form). All values from Chigutsa 2011 Table 2.
     # ============================================================
-    e_sexf_vc <- -0.30
+    cov_sexf_vc <- -0.30
     label("Fractional effect of female sex on apparent central volume V/F (unitless)")
     # Chigutsa 2011 Table 2 'Effect of female sex on V/F (%) = -30
     # (-21, -35)' and Results page 4124 body text: 'Women had a V/F
     # that was 30% lower than that of men.' Sign and magnitude
     # internally consistent between table and text.
 
-    e_sexf_mtt <- 0.30
+    cov_sexf_mtt <- 0.30
     label("Fractional effect of female sex on mean transit time MTT (unitless)")
     # Chigutsa 2011 Results page 4124 body text (source of truth per
     # the maintainers' decision of 2026-06-17): 'women had
@@ -137,7 +137,7 @@ Chigutsa_2011_rifampicin <- function() {
     # immediately above (typesetting row-duplication artifact); the
     # body-text sign +30% is encoded. See vignette Errata.
 
-    e_dose_high_mtt <- -0.27
+    cov_dose_high_mtt <- -0.27
     label("Fractional effect of daily dose >= 600 mg on mean transit time MTT (unitless)")
     # Chigutsa 2011 Table 2 'Effect of dose on MTT (%) = -27 (22, 36)'
     # and Results page 4124 body text: 'both men and women given
@@ -148,7 +148,7 @@ Chigutsa_2011_rifampicin <- function() {
     # (rendering artifact -- not a sign error); the body-text 'shorter'
     # confirms negative direction.
 
-    e_snp_slco1b1_rs4149032_het_fdepot <- -0.18
+    cov_snp_slco1b1_rs4149032_het_fdepot <- -0.18
     label("Fractional effect of SLCO1B1 rs4149032 heterozygous (1 variant allele) on bioavailability F (unitless)")
     # Chigutsa 2011 Table 2 'Effect of SLCO1B1 rs41490932 on F in
     # heterozygotes (%) = -18 (-15, -25)'. (Note: the paper writes
@@ -160,7 +160,7 @@ Chigutsa_2011_rifampicin <- function() {
     # comparison wording but the Table 2 reference is unambiguously
     # the homozygous-common-allele wild-type subjects].)
 
-    e_snp_slco1b1_rs4149032_hom_fdepot <- -0.28
+    cov_snp_slco1b1_rs4149032_hom_fdepot <- -0.28
     label("Fractional effect of SLCO1B1 rs4149032 homozygous variant (2 variant alleles) on bioavailability F (unitless)")
     # Chigutsa 2011 Table 2 'Effect of SLCO1B1 rs41490932 on F in
     # variant homozygotes (%) = -28 (-19, -34)'. Body text page 4124:
@@ -207,8 +207,8 @@ Chigutsa_2011_rifampicin <- function() {
     # 1. Body-weight allometric factors (Anderson and Holford 2008,
     #    Chigutsa 2011 Methods reference 3); reference 70 kg.
     # ------------------------------------------------------------
-    bw_cl <- (WT / 70) ^ e_wt_cl
-    bw_v  <- (WT / 70) ^ e_wt_vc
+    bw_cl <- (WT / 70) ^ cov_wt_cl
+    bw_v  <- (WT / 70) ^ cov_wt_vc
 
     # ------------------------------------------------------------
     # 2. SLCO1B1 rs4149032 genotype indicators decomposed from the
@@ -217,8 +217,8 @@ Chigutsa_2011_rifampicin <- function() {
     het_4149032 <- (SNP_SLCO1B1_RS4149032_COUNT == 1)
     hom_4149032 <- (SNP_SLCO1B1_RS4149032_COUNT == 2)
     snp_fdepot_factor <- 1 +
-                         e_snp_slco1b1_rs4149032_het_fdepot * het_4149032 +
-                         e_snp_slco1b1_rs4149032_hom_fdepot * hom_4149032
+                         cov_snp_slco1b1_rs4149032_het_fdepot * het_4149032 +
+                         cov_snp_slco1b1_rs4149032_hom_fdepot * hom_4149032
 
     # ------------------------------------------------------------
     # 3. High-dose indicator (>= 600 mg/day) for the MTT covariate.
@@ -232,12 +232,12 @@ Chigutsa_2011_rifampicin <- function() {
     #    anchor; BSV on F enters in log space via etalfdepot.
     # ------------------------------------------------------------
     cl  <- exp(lcl  + etalcl)  * bw_cl
-    vc  <- exp(lvc)             * bw_v * (1 + e_sexf_vc * SEXF)
+    vc  <- exp(lvc)             * bw_v * (1 + cov_sexf_vc * SEXF)
     ka  <- exp(lka)
     mtt <- exp(lmtt + etalmtt) *
-           (1 + e_sexf_mtt * SEXF) *
-           (1 + e_dose_high_mtt * dose_high)
-    nn  <- exp(lnn)
+           (1 + cov_sexf_mtt * SEXF) *
+           (1 + cov_dose_high_mtt * dose_high)
+    ntr  <- exp(lntr)
     fdepot <- exp(lfdepot + etalfdepot) * snp_fdepot_factor
 
     # ------------------------------------------------------------
@@ -251,7 +251,7 @@ Chigutsa_2011_rifampicin <- function() {
     #    dose; ka drives depot -> central; first-order elimination
     #    from central.
     # ------------------------------------------------------------
-    d/dt(depot)   <- transit(nn, mtt, fdepot) - ka * depot
+    d/dt(depot)   <- transit(ntr, mtt, fdepot) - ka * depot
     d/dt(central) <-  ka * depot - kel * central
 
     # transit() is the only depot input; disable the normal F-based

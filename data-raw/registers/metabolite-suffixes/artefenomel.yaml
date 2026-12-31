@@ -1,0 +1,23 @@
+names:
+- artefenomel
+role: Artefenomel (OZ439) drug-name suffix for the synthetic ozonide arm of antimalarial
+  combination models, covering its PK cascade (`depot_artefenomel`, `central_artefenomel`,
+  `peripheral1_artefenomel`), the associated PK parameters (`lka_artefenomel`, `lcl_artefenomel`,
+  `lvc_artefenomel`, `lvp_artefenomel`, `lq_artefenomel`, `ltlag_artefenomel`), the
+  PD and interaction parameters of the artefenomel-driven arm (`lemax_artefenomel`,
+  `lec50_artefenomel`, `hill_artefenomel`, `ec50int_artefenomel`, `hillint_artefenomel`),
+  and the multi-output observation `Cc_artefenomel` with its residual SD (`propSd_artefenomel`).
+source_aliases:
+- alias: x1
+  note: '`x1`, `ART`, `OZ439` -- Abd-Rahman 2024 Additional file 2 Table S6 / S7 and
+    Additional files 8-9 (`Adx1`, `Acx1`, `Ap1x1`, `kax1`, `CLx1`, `Vcx1`, `Q1x1`,
+    `Vp1x1`, `Tlag1`, `EMAXx1`, `EC50x1`, `hillx1`).'
+  from: bullet
+example_models: AbdRahman_2024_artefenomel_piperaquine.R
+notes: Full INN name (lowercase), per the `rosuvastatin` / `ezetimibe` and `mefloquine`
+  / `artesunate` precedent for a symmetric two-drug PD model in which neither drug
+  can claim the bare canonical names. The standalone artefenomel model (`McCarthy_2016_artefenomel.R`)
+  correctly uses bare canonical names because artefenomel is its sole analyte; this
+  suffix must not be retrofitted onto it.
+gloss: canonical artefenomel sibling-drug suffix
+section: K-PD virtual drug compartments

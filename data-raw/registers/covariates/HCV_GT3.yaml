@@ -1,0 +1,24 @@
+names:
+- HCV_GT3
+type: binary
+scope: general
+units: (binary)
+description: 'Binary indicator: 1 = patient infected with HCV genotype 3; 0 = any
+  other genotype. Time-fixed per subject. Member of the one-hot `HCV_GT<n>` family
+  described under `HCV_GT2`.'
+reference_category: 0 (HCV genotype 1 in the registered examples; state the paper's
+  reference per model).
+source_aliases:
+- alias: GENO
+  note: paper narrative "HCV genotype 3" / "genotype 3" subgroup labels; a one-hot
+    expansion of a multi-level `GENO` column.
+  from: header
+example_models: Riggs_2012_albinterferon.R
+notes: See `HCV_GT2` for the family encoding rules. Genotypes 2 and 3 are frequently
+  pooled in chronic-HCV trial design (a shared 24-week treatment duration versus 48
+  weeks for genotype 1) even when the popPK model estimates them separately, as in
+  Riggs 2012 -- so a paper's *trial* stratum "genotype 2/3" is not the same thing
+  as either of these indicators, and a pooled genotype-2-or-3 covariate should be
+  registered separately as `HCV_GT23` if a model ever needs one.
+gloss: canonical for hepatitis C virus genotype-3 indicator
+section: Occasion / period (IOV)

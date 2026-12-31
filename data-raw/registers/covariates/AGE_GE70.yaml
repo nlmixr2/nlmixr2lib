@@ -1,0 +1,20 @@
+names:
+- AGE_GE70
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is aged 70 years or older at baseline, 0 = subject is younger
+  than 70 years. Time-fixed at study entry per subject. Used when the source paper
+  reports an age effect as a threshold indicator (>= 70 y vs < 70 y) rather than as
+  a continuous covariate on `AGE`.
+reference_category: 0 (< 70 years).
+example_models: Overgaard_2016_liraglutide.R
+notes: Sibling to the `ECOG_GE1` / `ECOG_GE2` binary threshold family; captures a
+  paper-defined age band as a decomposed binary indicator rather than a continuous
+  `AGE` term. When the source paper describes the age band as ">= 70 y" (as in Overgaard
+  2016), use `AGE_GE70`; for other thresholds (e.g., >= 65 y, >= 75 y) register a
+  sibling canonical (`AGE_GE65`, `AGE_GE75`). Use the `AGE_GT<n>` spelling instead
+  when the paper's threshold is strictly greater than the cut point (see `AGE_GT65`).
+  The underlying continuous `AGE` may still be recorded alongside for downstream re-derivation.
+gloss: canonical for age >= 70 years indicator
+section: Demographics

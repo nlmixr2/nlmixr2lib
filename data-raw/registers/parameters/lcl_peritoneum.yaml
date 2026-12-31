@@ -1,0 +1,18 @@
+names:
+- lcl_peritoneum
+type: log-transformed-pk
+role: First-order non-systemic elimination clearance directly out of the `peritoneum`
+  compartment (volume / time), such as vacuum-assisted wound closure (VAC) drainage
+  loss in open-abdomen patients. Parallel to `lcl_elf`; bare form `cl_peritoneum`
+  is used inside `model()`, with loss micro-constant `cl_peritoneum / v_peritoneum`
+  and IIV `etalcl_peritoneum`.
+source_aliases:
+- alias: Cl2pop
+  note: Cl2 (unreserved), `Cl2pop` -- Carrie 2024 Figure 2 (`Cl2 = V2 * k20`), Equation
+    2, and Table 3 ("peritoneal compartment clearance", 3.003 L/h for tazobactam).
+  from: header
+example_models: Carrie_2024_tazobactam.R
+notes: Clearance FROM `peritoneum` rather than an additive arm of central clearance
+  `cl`.
+gloss: canonical log-transformed peritoneal-cavity loss clearance
+section: Paper-named mechanistic parameters

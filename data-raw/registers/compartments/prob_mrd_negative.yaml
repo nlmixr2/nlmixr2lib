@@ -1,0 +1,19 @@
+names:
+- prob_mrd_negative
+role: Probability (0..1) that a leukemia patient achieves minimal residual disease
+  (MRD) negativity (`< 1e-4` leukemic blasts per mononuclear or nucleated cell by
+  central flow cytometry in bone marrow, among patients achieving CR/CRi) in a static
+  landmark logistic exposure-response or treatment-response model.
+source_aliases:
+- alias: P
+  note: '`P` (MRD Probability) -- Chen 2021 Results, Tables 3-4, Figures 1b/1d and
+    2.'
+  from: header
+example_models:
+- Chen_2021_inotuzumabOzogamicin_mrd_er.R
+- Chen_2021_inotuzumabOzogamicin_mrd_trt.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape (`conv$probOutputRegex`).
+  The source likelihood is Bernoulli, so each model carries a fixed placeholder additive
+  residual.
+gloss: canonical minimal-residual-disease-negativity probability output
+section: MBMA placebo / drug arm output compartments

@@ -37,7 +37,7 @@ Green_2005_enoxaparin <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "The paper labels this quantity GFR but it is computed by the Cockcroft-Gault formula with IBW substituted for total body weight as the size descriptor (Green 2005 Methods 'Population analysis' and Discussion paragraph 5). IBW is computed as IBW_male = 50 + 2.3 * (HT_in - 60) and IBW_female = 45.5 + 2.3 * (HT_in - 60) per Green 2005 reference [19,20]. Stored under the canonical CRCL column per inst/references/covariate-columns.md, with the per-model description recording the IBW-based assay form (CRCL accepts raw mL/min when the source paper does not apply BSA normalization). Reference value 80 mL/min per Green 2005 Table 2 (renal arm normalisation) and Discussion paragraph 5 (US National Kidney Foundation DOQI threshold for 'normal' renal function). Linear additive effect on CL: CL = 0.681 * (CRCL / 80) + 0.229 L/h.",
+      notes = "The paper labels this quantity GFR but it is computed by the Cockcroft-Gault formula with IBW substituted for total body weight as the size descriptor (Green 2005 Methods 'Population analysis' and Discussion paragraph 5). IBW is computed as IBW_male = 50 + 2.3 * (HT_in - 60) and IBW_female = 45.5 + 2.3 * (HT_in - 60) per Green 2005 reference [19,20]. Stored under the canonical CRCL column per data-raw/registers/covariates/, with the per-model description recording the IBW-based assay form (CRCL accepts raw mL/min when the source paper does not apply BSA normalization). Reference value 80 mL/min per Green 2005 Table 2 (renal arm normalisation) and Discussion paragraph 5 (US National Kidney Foundation DOQI threshold for 'normal' renal function). Linear additive effect on CL: CL = 0.681 * (CRCL / 80) + 0.229 L/h.",
       source_name = "GFR"
     )
   )
@@ -65,7 +65,7 @@ Green_2005_enoxaparin <- function() {
     # Reference subject: WT = 80 kg total body weight, CRCL = 80 mL/min
     # (Cockcroft-Gault using ideal body weight as the size descriptor).
     lcl_renal  <- log(0.681); label("Renal clearance at reference CRCL = 80 mL/min (L/h)")  # Green 2005 Table 2 Covariate Model: 'renal = 0.681 / 80 ml min-1 (GFR)' (SE 33.3 percent)
-    lcl_nonren <- log(0.229); label("Non-renal clearance (L/h)")                          # Green 2005 Table 2 Covariate Model: 'nonrenal = 0.229' (SE 49.8 percent)
+    lcl_nonrenal <- log(0.229); label("Non-renal clearance (L/h)")                          # Green 2005 Table 2 Covariate Model: 'nonrenal = 0.229' (SE 49.8 percent)
     lvc        <- log(5.22);  label("Central volume of distribution at reference WT = 80 kg (L)")  # Green 2005 Table 2 Covariate Model: '5.22 / 80 kg (WT)' (SE 18.8 percent)
     lka        <- log(0.255); label("First-order absorption rate constant (1/h)")                  # Green 2005 Table 2 Covariate Model: 'K_a = 0.255' (SE 16.2 percent)
     lvp        <- log(29.6);  label("Peripheral volume of distribution (L)")                       # Green 2005 Table 2 Covariate Model: 'V_p = 29.6' (SE 22.6 percent)
@@ -104,8 +104,8 @@ Green_2005_enoxaparin <- function() {
     # matching the NONMEM coding TVCL = THETA_renal * (CRCL/80) +
     # THETA_nonren; CL = TVCL * EXP(ETA_CL).
     cl_renal  <- exp(lcl_renal) * (CRCL / 80)
-    cl_nonren <- exp(lcl_nonren)
-    cl        <- (cl_renal + cl_nonren) * exp(etalcl)
+    cl_nonrenal <- exp(lcl_nonrenal)
+    cl        <- (cl_renal + cl_nonrenal) * exp(etalcl)
 
     # Central volume scales linearly with total body weight (NOT
     # allometric); the paper retained the linear form preferentially

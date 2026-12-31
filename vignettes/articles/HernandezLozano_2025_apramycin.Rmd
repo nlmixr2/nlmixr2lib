@@ -111,16 +111,16 @@ tables below collect them for review.
 
 | Parameter | Value | Source location |
 |---|---|---|
-| `lkgEn591`, `lkgAtcc` | 1.64, 2.27 /h | Table 1, in vitro `kg` |
+| `lkgrow_en591`, `lkgrow_atcc` | 1.64, 2.27 /h | Table 1, in vitro `kg` |
 | `redukg` | 0.63 % | Table 1, in vitro `Redukg` |
 | `lkd` | 0.179 /h FIXED | Table 1, in vitro `kd`; Methods cite Nielsen 2011 (reference 23) |
 | `lbmax` | 9.18 log10 CFU/mL | Table 1, in vitro `Bmax` |
 | `linoc` | 5.53 log10 CFU/mL | Table 1, in vitro `Inoc` |
 | `gam` | 1 FIXED | Table 1, in vitro `gamma` |
-| `slopeSEn591ph6/ph74`, `slopeSAtcc` | 1.31, 2.37, 2.99 /h | Table 1, in vitro `SlopeS` |
-| `slopeREn591ph6/ph74`, `slopeRAtcc` | 0.385, 0.254, 0.776 /h | Table 1, in vitro `SlopeR` |
-| `kadaEn591ph6/ph74`, `kadaAtcc` | 0.080/1000, 0.028/1000, 0.210/1000 /h | Table 1, in vitro row `kada x 1000` |
-| `micEn591ph74`, `micEn591ph6`, `micAtccph74`, `micAtccph6` | 8, 32, 4, 16 mg/L, all FIXED | Results, "In vitro time-kill curves and PD modelling" |
+| `slope_s_en591_ph6/ph74`, `slope_s_atcc` | 1.31, 2.37, 2.99 /h | Table 1, in vitro `SlopeS` |
+| `slope_r_en591_ph6/ph74`, `slope_r_atcc` | 0.385, 0.254, 0.776 /h | Table 1, in vitro `SlopeR` |
+| `kada_en591_ph6/ph74`, `kada_atcc` | 0.080/1000, 0.028/1000, 0.210/1000 /h | Table 1, in vitro row `kada x 1000` |
+| `mic_en591_ph74`, `mic_en591_ph6`, `mic_atcc_ph74`, `mic_atcc_ph6` | 8, 32, 4, 16 mg/L, all FIXED | Results, "In vitro time-kill curves and PD modelling" |
 | Selection of the parameter set on `BACT` x `PH_MEDIUM` | -- | Results: for ATCC 700336 "the same parameters" describe both pH levels, whereas for EN591 "differences in bacterial regrowth at 4 x MIC between pH 6 and pH 7.4 conditions resulted in different drug effect parameters" |
 | `addSd` | 0 FIXED | Methods state an additive residual error model; no value is reported (see Errata) |
 
@@ -130,19 +130,19 @@ tables below collect them for review.
 |---|---|---|
 | `lcl`, `lvc` | 8.49 L/h/70 kg, 6.55 L/70 kg, both FIXED | Sou 2021 Table 1, mouse column |
 | `lka30`, `powka` | 2.17 /h, -0.160, both FIXED | Sou 2021 Table 1 mouse column; Eq. 3 `ka = ka30 * (Dose/30)^pow` |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1, both FIXED | Sou 2021 Eqs. 1-2 |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1, both FIXED | Sou 2021 Eqs. 1-2 |
 | `lfdepot` | log(1) FIXED | Sou 2021: F set to 1 for the subcutaneous-only species |
 | `fu` | 0.916 FIXED | Methods, "PKPD modelling": unbound fraction in mouse plasma 91.6% |
-| `micEn591ph74/ph6`, `micAtccph74/ph6` | 8, 32, 4, 16 mg/L, all FIXED | Results, "In vitro time-kill curves and PD modelling" |
-| `lkg1kEn591`, `lkg1kAtcc` | 0.694, 0.205 /h | Table 1, in vivo `kg1k` |
-| `redukgkEn591`, `redukgkAtcc` | 25.4, 6.9 % | Table 1, in vivo `Reduckgk` |
-| `lkdkEn591`, `lkdkAtcc` | 0.526 /h; 0.179 /h FIXED | Table 1, in vivo `kd,k` |
-| `slopeSk`, `slopeRk`, `kadak` | 9.05, 0.066, 0.031 /h | Table 1, in vivo `SlopeSk`, `SlopeRk`, `kada,k` |
+| `mic_en591_ph74/ph6`, `mic_atcc_ph74/ph6` | 8, 32, 4, 16 mg/L, all FIXED | Results, "In vitro time-kill curves and PD modelling" |
+| `lkg1ken591`, `lkg1k_atcc` | 0.694, 0.205 /h | Table 1, in vivo `kg1k` |
+| `redukgk_en591`, `redukgk_atcc` | 25.4, 6.9 % | Table 1, in vivo `Reduckgk` |
+| `lkdk_en591`, `lkdk_atcc` | 0.526 /h; 0.179 /h FIXED | Table 1, in vivo `kd,k` |
+| `slope_sk`, `slope_rk`, `kadak` | 9.05, 0.066, 0.031 /h | Table 1, in vivo `SlopeSk`, `SlopeRk`, `kada,k` |
 | `lbmaxk`, `linock` | 6.49 FIXED, 5.70 log10 CFU/organ | Table 1, in vivo `Bmax,k`, `Inock` |
-| `lkg1bEn591`, `lkg1bAtcc` | 1.51, 0.228 /h | Table 1, in vivo `kg1b` |
-| `redukgbEn591`, `redukgbAtcc` | 25.2, 6.9 % | Table 1, in vivo `Reduckgb` |
-| `lkdbEn591`, `lkdbAtcc` | 1.16 /h; 0.179 /h FIXED | Table 1, in vivo `kd,b` |
-| `slopeSb`, `slopeRb`, `kadab` | 191, 0.276, 1.35 /h | Table 1, in vivo `SlopeSb`, `SlopeRb`, `kada,b` |
+| `lkg1ben591`, `lkg1batcc` | 1.51, 0.228 /h | Table 1, in vivo `kg1b` |
+| `redukgb_en591`, `redukgb_atcc` | 25.2, 6.9 % | Table 1, in vivo `Reduckgb` |
+| `lkdb_en591`, `lkdb_atcc` | 1.16 /h; 0.179 /h FIXED | Table 1, in vivo `kd,b` |
+| `slope_sb`, `slope_rb`, `kadab` | 191, 0.276, 1.35 /h | Table 1, in vivo `SlopeSb`, `SlopeRb`, `kada,b` |
 | `lbmaxb`, `linocb` | 7.07 FIXED, 4.42 log10 CFU/organ | Table 1, in vivo `Bmax,b`, `Inocb` |
 | `gam` | 1 FIXED | Table 1, in vivo `gamma` |
 | `propSd` | 0.49 FIXED | Sou 2021 Table 1, mouse `ERR` = 49% |
@@ -155,7 +155,7 @@ tables below collect them for review.
 | `lcl` | 5.54 L/h FIXED | Zhao 2022 Table 2, plasma+urine column, `CL` |
 | `lvc`, `lq`, `lvp`, `lq2`, `lvp2`, `lq3`, `lvp3` | 8.61 L, 0.127 L/h, 2.29 L, 13.6 L/h, 2.81 L, 1.01 L/h, 2.38 L, all FIXED | Zhao 2022 Table 2, plasma+urine column, `Vc`, `Q2`, `V2`, `Q3`, `V3`, `Q4`, `V4` |
 | `fe` | 0.900 FIXED | Zhao 2022 Table 2, plasma+urine column, `Fe` |
-| `crclRef`, `e_wt_cl`, `e_wt_vc` | 124 mL/min, 0.75, 1, all FIXED | Zhao 2022 Table 2 footnote a and Methods |
+| `crcl_ref`, `cov_wt_cl`, `cov_wt_vc` | 124 mL/min, 0.75, 1, all FIXED | Zhao 2022 Table 2 footnote a and Methods |
 | `fu` | 0.929 FIXED | Methods, "Prediction of human efficacy": unbound fraction 92.9% |
 | `etalcl + etalvc + etalvp2` block | 0.0205237 / 0.0240203 / 0.1039655 / -0.0323211 / -0.1673124 / 0.3181215 | Zhao 2022 Table 2: IIV CV 14.4%, 33.1%, 61.2% converted with `omega^2 = log(CV^2 + 1)`; correlations 0.52, -0.40, -0.92 (footnote d) |
 | `etalvp3` | 0.0191367 | Zhao 2022 Table 2: IIV in `V4` 13.9% CV |
@@ -431,21 +431,21 @@ kd_invitro <- exp(th_iv[["lkd"]])
 translation <- tibble::tribble(
   ~Strain,        ~Organ,   ~knet_invitro, ~knet_invivo, ~slope_invitro, ~slope_invivo,
   "EN591",       "Kidney",
-    knet(exp(th_iv[["lkgEn591"]]), kd_invitro),
-    knet(exp(th_mo[["lkg1kEn591"]]), exp(th_mo[["lkdkEn591"]])),
-    th_iv[["slopeSEn591ph74"]], th_mo[["slopeSk"]],
+    knet(exp(th_iv[["lkgrow_en591"]]), kd_invitro),
+    knet(exp(th_mo[["lkg1ken591"]]), exp(th_mo[["lkdk_en591"]])),
+    th_iv[["slope_s_en591_ph74"]], th_mo[["slope_sk"]],
   "EN591",       "Bladder",
-    knet(exp(th_iv[["lkgEn591"]]), kd_invitro),
-    knet(exp(th_mo[["lkg1bEn591"]]), exp(th_mo[["lkdbEn591"]])),
-    th_iv[["slopeSEn591ph6"]], th_mo[["slopeSb"]],
+    knet(exp(th_iv[["lkgrow_en591"]]), kd_invitro),
+    knet(exp(th_mo[["lkg1ben591"]]), exp(th_mo[["lkdb_en591"]])),
+    th_iv[["slope_s_en591_ph6"]], th_mo[["slope_sb"]],
   "ATCC 700336", "Kidney",
-    knet(exp(th_iv[["lkgAtcc"]]), kd_invitro),
-    knet(exp(th_mo[["lkg1kAtcc"]]), exp(th_mo[["lkdkAtcc"]])),
-    th_iv[["slopeSAtcc"]], th_mo[["slopeSk"]],
+    knet(exp(th_iv[["lkgrow_atcc"]]), kd_invitro),
+    knet(exp(th_mo[["lkg1k_atcc"]]), exp(th_mo[["lkdk_atcc"]])),
+    th_iv[["slope_s_atcc"]], th_mo[["slope_sk"]],
   "ATCC 700336", "Bladder",
-    knet(exp(th_iv[["lkgAtcc"]]), kd_invitro),
-    knet(exp(th_mo[["lkg1bAtcc"]]), exp(th_mo[["lkdbAtcc"]])),
-    th_iv[["slopeSAtcc"]], th_mo[["slopeSb"]]
+    knet(exp(th_iv[["lkgrow_atcc"]]), kd_invitro),
+    knet(exp(th_mo[["lkg1batcc"]]), exp(th_mo[["lkdb_atcc"]])),
+    th_iv[["slope_s_atcc"]], th_mo[["slope_sb"]]
 ) |>
   dplyr::mutate(
     `Net-growth reduction (%)` = 100 * (1 - knet_invivo / knet_invitro),

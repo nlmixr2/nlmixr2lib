@@ -1,0 +1,33 @@
+names:
+- FORM_GCSF_PEG
+type: binary
+scope: specific
+units: (binary)
+description: 1 = pegfilgrastim (recombinant human G-CSF conjugated to a 20 kDa monomethoxy-polyethylene-glycol
+  moiety, apparent MW approximately 39 kDa), 0 = filgrastim (non-pegylated recombinant
+  human G-CSF, MW 18.8 kDa). Categorical drug-type covariate on the SC absorption
+  / distribution / clearance / binding-affinity parameters (FSC, KSC, VD, CLD, KD).
+  Subject-level (each subject received one drug per study cohort in the pooled analyses).
+reference_category: 0 (filgrastim; the structurally-simpler non-pegylated parent molecule
+  and the SC bioavailability anchor FSC = 1).
+source_aliases:
+- alias: DRUG
+  note: '`DRUG` -- generic paper-text label for the two-level filgrastim / pegfilgrastim
+    covariate in `Melhem_2018_g_csf.R` (Melhem 2018 Methods ''Covariate analysis'';
+    the paper reports separate FIL and PEG parameter estimates in Table 2 rather than
+    encoding a base + shift form directly).'
+  from: bullet
+example_models:
+- Melhem_2018_g_csf.R
+- Hughes_2023_chemotherapy_gcsf_anc.R
+notes: Follows the `FORM_<DRUG>_<FEATURE>` naming pattern used by `FORM_LEB_NS0`,
+  `FORM_ITR_SUBA`, `FORM_DOX_DORYX_MPC`, `FORM_TAC_IR`, `FORM_LINAG_TAB1`, `FORM_SAR_DP2`,
+  `FORM_ISA_P2F2`, `FORM_VISMO_PHASEI`, `FORM_XYNTHA`, and `FORM_AXI_XLI` for drug-specific
+  product / molecular-form indicators. Distinct from `CONMED_IFNALPHA` (pegylated
+  interferon alpha coadministration flag) because `FORM_GCSF_PEG` is the primary G-CSF
+  drug being modelled, not a coadministered agent. Distinct from `CONMED_PLDH` (PEGylated
+  liposomal doxorubicin coadministration flag) for the same reason. Auto-approved
+  sibling of the `FORM_<DRUG>_<FEATURE>` family.
+gloss: canonical for pegylated vs non-pegylated recombinant human G-CSF formulation
+  indicator
+section: Formulation / assay / study

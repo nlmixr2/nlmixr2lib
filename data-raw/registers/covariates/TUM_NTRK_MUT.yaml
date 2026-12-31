@@ -1,0 +1,31 @@
+names:
+- TUM_NTRK_MUT
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator of a tumour-cell NTRK1, NTRK2 or NTRK3 gene fusion as
+  assessed in the source paper. 1 = NTRK-fusion-positive tumour; 0 = not NTRK-fusion-positive.
+  Time-fixed per subject -- a somatic tumour-genotype call made at diagnosis, not
+  a germline genotype. NTRK fusions are tumour-agnostic oncogenic drivers targeted
+  by TRK tyrosine kinase inhibitors (larotrectinib, entrectinib, repotrectinib).
+reference_category: Set by the source model. In the Du 2025 repotrectinib safety models
+  the source's three-level 'Genetic mutation [NTRK:ROS1:ALK]' factor has ROS1-positive
+  as the reference, so `TUM_NTRK_MUT` = 0 and `TUM_ALK_MUT` = 0 together select ROS1-positive.
+source_aliases:
+- alias: GENMTM
+  note: '`GENMTM` level `NTRK` -- Du 2025 Table S14 ''Genetic mutation [NTRK:ROS1]''
+    (decompose: `TUM_NTRK_MUT = as.integer(GENMTM == "NTRK")`).'
+  from: bullet
+example_models:
+- Du_2025_repotrectinib_dizziness_grade2.R
+- Du_2025_repotrectinib_anemia_grade2.R
+- Du_2025_repotrectinib_teae_grade3.R
+- Du_2025_repotrectinib_neae_grade2.R
+- Du_2025_repotrectinib_drdi.R
+notes: Member of the `TUM_<MARKER>` somatic-tumour-genotype family (`TUM_ALK_MUT`,
+  `TUM_EGFR_MUT`, `TUM_TP53_MUT`); the `_MUT` suffix follows the family convention
+  although the lesion is a gene fusion. Pools NTRK1, NTRK2 and NTRK3 fusions; when
+  a source paper separates NTRK3 from NTRK1-2, carry that split in `TUM_NTRK3_MUT`,
+  which is defined within the NTRK-positive population.
+gloss: canonical for tumour NTRK1-3 gene fusion indicator
+section: Oncology

@@ -883,7 +883,7 @@ stopifnot(p_trig_asian > p_trig_nonasian)
   (2026-09-02).
 * **Four new canonical output states.** `prob_hypercholesterolemia`,
   `prob_hypertriglyceridemia`, `prob_weight_gain` and `prob_icorr` are
-  registered in `inst/references/compartment-names.md` as members of the
+  registered in `data-raw/registers/compartments/` as members of the
   established `prob_<endpoint>` family. `prob_teae_grade3` was already
   canonical (founded by `Fukae_2024_valemetostat_teae_grade3`) and is reused
   unchanged, making Chen 2021 its second paper.

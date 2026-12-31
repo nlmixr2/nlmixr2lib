@@ -1,0 +1,26 @@
+names:
+- DOSE_RBV_MGD
+type: continuous
+scope: general
+units: mg/day
+description: Total daily dose of concomitant oral ribavirin, summed across the day's
+  administrations and NOT normalised by body weight. Ribavirin is the standard-of-care
+  backbone in chronic-hepatitis-C regimens, so this column records the co-medication's
+  dose intensity rather than the modelled drug's own dose. A `DOSE_<DRUG>_MGD` sibling
+  of `DOSE_VPA_MGD` and `DOSE_MPA_MGD`, registered rather than reusing those per their
+  own instruction.
+example_models: Riggs_2012_albinterferon.R
+notes: 'Reference: enters as a power term on a normalised daily dose. Reference value
+  observed: 1200 mg/day (Riggs 2012, the standard adult chronic-HCV daily dose and
+  the reference individual''s value). Distinct from `CSS_RBV`, which is an individual
+  post-hoc ribavirin steady-state plasma CONCENTRATION from an upstream PK fit rather
+  than an administered dose, and from `K_RBV`. Also distinct from the generic `DOSE`
+  column, which `rxode2::etTrans` consumes before `model` sees it -- never name a
+  dose covariate bare `DOSE`. Papers that report ribavirin as a weight-banded regimen
+  (e.g. 1000 mg/day below 75 kg, 1200 mg/day at or above 75 kg) should populate the
+  per-subject administered daily dose, not the band label, and record the banding
+  rule in `covariateData[[DOSE_RBV_MGD]]$notes`. When a source reports ribavirin only
+  as present/absent with no dose, use a `CONMED_RIBAVIRIN` binary instead of forcing
+  a nominal dose into this column.'
+gloss: canonical for total daily oral ribavirin dose
+section: Drug exposure metrics

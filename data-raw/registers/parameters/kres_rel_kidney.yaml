@@ -1,0 +1,22 @@
+names:
+- kres_rel_kidney
+- kres_rel_liver
+- kres_rel_lung
+- kres_rel_other
+- kres_rel_spleen
+- kres_rel_tumor
+type: paper-named-param
+role: Release rate constant of the phagocytic cells, by tissue.
+name_notes:
+  kres_rel_kidney: kidney phagocytic-cell release rate constant.
+  kres_rel_liver: liver phagocytic-cell release rate constant.
+  kres_rel_lung: lung phagocytic-cell release rate constant.
+  kres_rel_other: rest-of-body phagocytic-cell release rate constant.
+  kres_rel_spleen: spleen phagocytic-cell release rate constant.
+  kres_rel_tumor: tumour cellular release rate constant.
+example_models:
+- Cheng_2020_goldNanoparticles_mouse_pbpk.R
+- Kutumova_2024_albuminNanoparticles_mouse_pbpk.R
+- Zhang_2019_rgdGoldNanorod_mouse_pbpk.R
+gloss: canonical release rate constant of the phagocytic cells, by tissue
+section: Paper-named mechanistic parameters

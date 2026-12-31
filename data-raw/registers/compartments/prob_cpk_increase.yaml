@@ -1,0 +1,12 @@
+names:
+- prob_cpk_increase
+role: Probability (0..1) that a patient experiences a creatine phosphokinase (creatine
+  kinase) elevation reported as a treatment-emergent adverse event (grouped adverse-event
+  terms, any grade), in a static landmark exposure-safety logistic model.
+example_models: Yang_2025_axatilimab_cpk_increase.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Any-grade;
+  distinct from the grade-thresholded `prob_cpk_increase_grade3`. For anti-CSF-1R
+  antibodies the CPK rise reflects reduced Kupffer-cell clearance of the enzyme rather
+  than muscle injury.
+gloss: canonical any-grade creatine-phosphokinase-increase probability output
+section: Paper-specific PD-endpoint output states

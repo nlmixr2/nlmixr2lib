@@ -17,6 +17,7 @@ Wang_2010_romiplostim <- function() {
     "plt9",
     "plt10"
   )
+  paper_specific_parameters <- c("lxi")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -85,8 +86,8 @@ Wang_2010_romiplostim <- function() {
     lka    <- log(0.0254);  label("First-order SC absorption rate ka (1/h)")                               # Wang 2010 Table I: ka = 0.0254 1/h (RSE 20%)
     lvc    <- log(0.0683);  label("Apparent central volume Vc per body weight (L/kg)")                     # Wang 2010 Table I: Vc = 0.0683 L/kg (RSE 21%)
     lkel   <- log(0.0382);  label("First-order linear elimination rate kel (1/h)")                         # Wang 2010 Table I: kel = 0.0382 1/h (RSE 48%)
-    lkcp   <- log(0.0806);  label("Central-to-peripheral first-order rate kcp (1/h)")                      # Wang 2010 Table I: kcp = 0.0806 1/h (RSE 11%)
-    lkpc   <- log(0.0148);  label("Peripheral-to-central first-order rate kpc (1/h)")                      # Wang 2010 Table I: kpc = 0.0148 1/h (RSE 27%)
+    lk12   <- log(0.0806);  label("Central-to-peripheral first-order rate kcp (1/h)")                      # Wang 2010 Table I: kcp = 0.0806 1/h (RSE 11%)
+    lk21   <- log(0.0148);  label("Peripheral-to-central first-order rate kpc (1/h)")                      # Wang 2010 Table I: kpc = 0.0148 1/h (RSE 27%)
     lfdepot <- log(0.499);  label("Absolute SC bioavailability F (unitless)")                              # Wang 2010 Table I: F = 0.499 (RSE 47%)
 
     # ---------------------------------------------------------------------
@@ -111,7 +112,7 @@ Wang_2010_romiplostim <- function() {
     # NP = NPLT = 10 (Wang 2010 Methods, "Pharmacodynamic Model"); held
     # as numeric constants in model() rather than as estimable thetas.
     # ---------------------------------------------------------------------
-    ltp    <- log(142);     label("Mean megakaryocyte precursor-cell lifespan TP (h)")                     # Wang 2010 Table I: TP = 142 h (~5.9 days; RSE 5.1%)
+    lt_precursor_lifespan    <- log(142);     label("Mean megakaryocyte precursor-cell lifespan TP (h)")                     # Wang 2010 Table I: TP = 142 h (~5.9 days; RSE 5.1%)
     ltplt  <- log(253);     label("Mean platelet lifespan TPLT (h)")                                       # Wang 2010 Table I: TPLT = 253 h (~10.5 days; RSE 1.6%)
 
     # ---------------------------------------------------------------------
@@ -141,8 +142,8 @@ Wang_2010_romiplostim <- function() {
     ka    <- exp(lka)
     vc    <- exp(lvc) * WT          # L (per-kg parameter * body weight)
     kel   <- exp(lkel)
-    kcp   <- exp(lkcp)
-    kpc   <- exp(lkpc)
+    k12   <- exp(lk12)
+    k21   <- exp(lk21)
     fdepot <- exp(lfdepot)
 
     kint  <- exp(lkint)
@@ -151,7 +152,7 @@ Wang_2010_romiplostim <- function() {
 
     ec50  <- exp(lec50)
     emax  <- exp(lemax)
-    tp    <- exp(ltp)
+    t_precursor_lifespan    <- exp(lt_precursor_lifespan)
     tplt  <- exp(ltplt)
     rbase <- exp(lrbase)
 
@@ -160,7 +161,7 @@ Wang_2010_romiplostim <- function() {
     # (Wang 2010 Pharmacodynamic Model: "A cascade of NP = 10 age
     # compartments ... NPLT = 10 age compartments").
     # ---------------------------------------------------------------------
-    np_per_tp     <- 10 / tp     # transit rate constant in the precursor chain (1/h)
+    np_per_tp     <- 10 / t_precursor_lifespan     # transit rate constant in the precursor chain (1/h)
     nplt_per_tplt <- 10 / tplt   # transit rate constant in the platelet chain (1/h)
 
     # ---------------------------------------------------------------------
@@ -193,9 +194,9 @@ Wang_2010_romiplostim <- function() {
     # ---------------------------------------------------------------------
     d/dt(depot)       <- -ka * depot
     d/dt(central)     <-  ka * depot - kel * cfree * vc -
-                          kcp * cfree * vc + kpc * peripheral1 -
+                          k12 * cfree * vc + k21 * peripheral1 -
                           kint * complex * vc
-    d/dt(peripheral1) <-  kcp * cfree * vc - kpc * peripheral1
+    d/dt(peripheral1) <-  k12 * cfree * vc - k21 * peripheral1
 
     # SC bioavailability applied to the depot (IV doses enter `central`
     # directly with f = 1 by default).
@@ -248,16 +249,16 @@ Wang_2010_romiplostim <- function() {
     # Initial conditions (drug-free steady state; Wang 2010 Eqs 7, 15, 16).
     # central / peripheral1 / depot default to 0 (no drug at t = 0).
     # ---------------------------------------------------------------------
-    precursor1(0)  <- rbase * tp / (10 * tplt)
-    precursor2(0)  <- rbase * tp / (10 * tplt)
-    precursor3(0)  <- rbase * tp / (10 * tplt)
-    precursor4(0)  <- rbase * tp / (10 * tplt)
-    precursor5(0)  <- rbase * tp / (10 * tplt)
-    precursor6(0)  <- rbase * tp / (10 * tplt)
-    precursor7(0)  <- rbase * tp / (10 * tplt)
-    precursor8(0)  <- rbase * tp / (10 * tplt)
-    precursor9(0)  <- rbase * tp / (10 * tplt)
-    precursor10(0) <- rbase * tp / (10 * tplt)
+    precursor1(0)  <- rbase * t_precursor_lifespan / (10 * tplt)
+    precursor2(0)  <- rbase * t_precursor_lifespan / (10 * tplt)
+    precursor3(0)  <- rbase * t_precursor_lifespan / (10 * tplt)
+    precursor4(0)  <- rbase * t_precursor_lifespan / (10 * tplt)
+    precursor5(0)  <- rbase * t_precursor_lifespan / (10 * tplt)
+    precursor6(0)  <- rbase * t_precursor_lifespan / (10 * tplt)
+    precursor7(0)  <- rbase * t_precursor_lifespan / (10 * tplt)
+    precursor8(0)  <- rbase * t_precursor_lifespan / (10 * tplt)
+    precursor9(0)  <- rbase * t_precursor_lifespan / (10 * tplt)
+    precursor10(0) <- rbase * t_precursor_lifespan / (10 * tplt)
 
     plt1(0)  <- rbase / 10
     plt2(0)  <- rbase / 10

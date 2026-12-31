@@ -45,6 +45,10 @@ Kong_2020_vonoprazan_human_pbpk <- function() {
     "gw_colon",
     "inhibition"
   )
+  paper_specific_parameters <- c(
+    "ki",
+    "pbsf"
+  )
 
   compartmentData <- list(
     stomach = list(analyte = "vonoprazan", units = "mg", specimen = "administration site", verified = TRUE),
@@ -120,15 +124,15 @@ Kong_2020_vonoprazan_human_pbpk <- function() {
     v_other   <- fixed(5100);    label("Rest-of-body volume (mL)")  # Table 1 Rest of body
 
     # Stomach wall: vascular (V1) and extravascular (V2) spaces, Eqs 12-13.
-    v_vp_stomach <- fixed(25.6);  label("Stomach vascular volume V1 (mL)")      # Methods 'PBPK model development': human V1 25.6 mL
-    v_ev_stomach <- fixed(134.4); label("Stomach extravascular volume V2 (mL)") # Methods: human V2 134.4 mL (V1 + V2 = Table 1 Stomach 160 mL)
+    v_stomach_vascular <- fixed(25.6);  label("Stomach vascular volume V1 (mL)")      # Methods 'PBPK model development': human V1 25.6 mL
+    v_stomach_extravascular <- fixed(134.4); label("Stomach extravascular volume V2 (mL)") # Methods: human V2 134.4 mL (V1 + V2 = Table 1 Stomach 160 mL)
 
     # Gut-wall (enterocyte) segments, Eq 20.
-    v_gw_duodenum <- fixed(70);   label("Duodenum wall volume (mL)")  # Table 1 Duodenum
-    v_gw_jejunum  <- fixed(209);  label("Jejunum wall volume (mL)")   # Table 1 Jejunum
-    v_gw_ileum    <- fixed(139);  label("Ileum wall volume (mL)")     # Table 1 Ileum
-    v_gw_cecum    <- fixed(116);  label("Cecum wall volume (mL)")     # Table 1 Cecum
-    v_gw_colon    <- fixed(1116); label("Colon wall volume (mL)")     # Table 1 Colon
+    v_duodenum_wall <- fixed(70);   label("Duodenum wall volume (mL)")  # Table 1 Duodenum
+    v_jejunum_wall  <- fixed(209);  label("Jejunum wall volume (mL)")   # Table 1 Jejunum
+    v_ileum_wall    <- fixed(139);  label("Ileum wall volume (mL)")     # Table 1 Ileum
+    v_cecum_wall    <- fixed(116);  label("Cecum wall volume (mL)")     # Table 1 Cecum
+    v_colon_wall    <- fixed(1116); label("Colon wall volume (mL)")     # Table 1 Colon
 
     q_co      <- fixed(5600);    label("Cardiac output = lung blood flow (mL/min)") # Table 1 Lungs blood flow; supplement tvQtotal
     q_heart   <- fixed(240);     label("Heart blood flow (mL/min)")    # Table 1 Heart
@@ -141,11 +145,11 @@ Kong_2020_vonoprazan_human_pbpk <- function() {
     q_stomach <- fixed(38.33);   label("Stomach blood flow (mL/min)")  # Table 1 Stomach
     q_liver   <- fixed(1518.33); label("Total liver (portal + hepatic-artery) blood flow (mL/min)") # Table 1 Liver; supplement liver outflow (Qliver + Qstomach + Qg1..Qg5 + Qspleen)
     q_other   <- fixed(592);     label("Rest-of-body blood flow (mL/min)") # Table 1 Rest of body
-    q_gw_duodenum <- fixed(118); label("Duodenum wall blood flow (mL/min)") # Table 1 Duodenum
-    q_gw_jejunum  <- fixed(413); label("Jejunum wall blood flow (mL/min)")  # Table 1 Jejunum
-    q_gw_ileum    <- fixed(244); label("Ileum wall blood flow (mL/min)")    # Table 1 Ileum
-    q_gw_cecum    <- fixed(44);  label("Cecum wall blood flow (mL/min)")    # Table 1 Cecum
-    q_gw_colon    <- fixed(281); label("Colon wall blood flow (mL/min)")    # Table 1 Colon
+    q_duodenum_wall <- fixed(118); label("Duodenum wall blood flow (mL/min)") # Table 1 Duodenum
+    q_jejunum_wall  <- fixed(413); label("Jejunum wall blood flow (mL/min)")  # Table 1 Jejunum
+    q_ileum_wall    <- fixed(244); label("Ileum wall blood flow (mL/min)")    # Table 1 Ileum
+    q_cecum_wall    <- fixed(44);  label("Cecum wall blood flow (mL/min)")    # Table 1 Cecum
+    q_colon_wall    <- fixed(281); label("Colon wall blood flow (mL/min)")    # Table 1 Colon
 
     # ---- Tissue-to-plasma partition coefficients (Table 1 'Kt:p') ---------
     # Rat values scaled by fu/fu_rat (Methods). The liver value already
@@ -161,10 +165,10 @@ Kong_2020_vonoprazan_human_pbpk <- function() {
     kp_stomach <- fixed(60.31); label("Stomach:plasma partition coefficient (unitless)") # Table 1 Stomach
     kp_liver   <- fixed(2.89);  label("Liver:plasma partition coefficient, Eq 11 corrected (unitless)") # Table 1 Liver
     kp_other   <- fixed(0.01);  label("Rest-of-body:plasma partition coefficient (unitless)") # Table 1 Rest of body; footnote a 'assumed as 0.01'
-    kp_gw      <- fixed(2.43);  label("Gut-wall:plasma partition coefficient, all five segments (unitless)") # Table 1 Duodenum..Colon; supplement tvKpintestines
+    kp_gut_wall      <- fixed(2.43);  label("Gut-wall:plasma partition coefficient, all five segments (unitless)") # Table 1 Duodenum..Colon; supplement tvKpintestines
 
     # ---- Drug-specific disposition parameters ----------------------------
-    bp     <- fixed(0.91);   label("Blood-to-plasma concentration ratio Rb (unitless)")   # Methods 'Rb was assumed to be 0.91'
+    bpr     <- fixed(0.91);   label("Blood-to-plasma concentration ratio Rb (unitless)")   # Methods 'Rb was assumed to be 0.91'
     fu     <- fixed(0.15);   label("Fraction unbound in plasma (unitless)")               # Methods 'fu were ... 0.15 (human)'
     vmax   <- fixed(0.24);   label("Microsomal Vmax of M-I formation; per mg protein (nmol/min/mg)") # Results 'Vmax,M-I ... 0.24 nmol/min/mg protein' (human)
     km     <- fixed(13.60);  label("Microsomal Km of M-I formation (uM)")                 # Results 'Km,M-I ... 13.60 (human) uM'
@@ -201,8 +205,8 @@ Kong_2020_vonoprazan_human_pbpk <- function() {
     # ================= Derived quantities ================================
     # Hepatic-artery flow closes the Table 1 liver flow (supplement code
     # 'Qliver' = 300 mL/min for the human).
-    q_ha <- q_liver - q_stomach - q_spleen - q_gw_duodenum - q_gw_jejunum -
-      q_gw_ileum - q_gw_cecum - q_gw_colon
+    q_ha <- q_liver - q_stomach - q_spleen - q_duodenum_wall - q_jejunum_wall -
+      q_ileum_wall - q_cecum_wall - q_colon_wall
 
     # Segmental absorption rate constants, Eq 17 (ka,i = 2 Peff / r_i).
     ka_duodenum <- 2 * peff / r_duodenum
@@ -215,26 +219,26 @@ Kong_2020_vonoprazan_human_pbpk <- function() {
     # ================= Concentrations (mg/mL; blood for the pools) =======
     c_venous   <- venous / v_venous
     c_arterial <- arterial / v_arterial
-    c_vp_stomach <- vp_stomach / v_vp_stomach
-    c_ev_stomach <- ev_stomach / v_ev_stomach
+    c_vp_stomach <- vp_stomach / v_stomach_vascular
+    c_ev_stomach <- ev_stomach / v_stomach_extravascular
 
     # Emergent venous-blood concentrations of each perfusion-limited tissue
     # (C_t / (Kt:p / Rb), Eq 2).
-    cv_lung    <- lung    / v_lung    / (kp_lung    / bp)
-    cv_heart   <- heart   / v_heart   / (kp_heart   / bp)
-    cv_brain   <- brain   / v_brain   / (kp_brain   / bp)
-    cv_muscle  <- muscle  / v_muscle  / (kp_muscle  / bp)
-    cv_adipose <- adipose / v_adipose / (kp_adipose / bp)
-    cv_skin    <- skin    / v_skin    / (kp_skin    / bp)
-    cv_kidney  <- kidney  / v_kidney  / (kp_kidney  / bp)
-    cv_spleen  <- spleen  / v_spleen  / (kp_spleen  / bp)
-    cv_liver   <- liver   / v_liver   / (kp_liver   / bp)
-    cv_other   <- other   / v_other   / (kp_other   / bp)
-    cv_gw_duodenum <- gw_duodenum / v_gw_duodenum / (kp_gw / bp)
-    cv_gw_jejunum  <- gw_jejunum  / v_gw_jejunum  / (kp_gw / bp)
-    cv_gw_ileum    <- gw_ileum    / v_gw_ileum    / (kp_gw / bp)
-    cv_gw_cecum    <- gw_cecum    / v_gw_cecum    / (kp_gw / bp)
-    cv_gw_colon    <- gw_colon    / v_gw_colon    / (kp_gw / bp)
+    cv_lung    <- lung    / v_lung    / (kp_lung    / bpr)
+    cv_heart   <- heart   / v_heart   / (kp_heart   / bpr)
+    cv_brain   <- brain   / v_brain   / (kp_brain   / bpr)
+    cv_muscle  <- muscle  / v_muscle  / (kp_muscle  / bpr)
+    cv_adipose <- adipose / v_adipose / (kp_adipose / bpr)
+    cv_skin    <- skin    / v_skin    / (kp_skin    / bpr)
+    cv_kidney  <- kidney  / v_kidney  / (kp_kidney  / bpr)
+    cv_spleen  <- spleen  / v_spleen  / (kp_spleen  / bpr)
+    cv_liver   <- liver   / v_liver   / (kp_liver   / bpr)
+    cv_other   <- other   / v_other   / (kp_other   / bpr)
+    cv_gw_duodenum <- gw_duodenum / v_duodenum_wall / (kp_gut_wall / bpr)
+    cv_gw_jejunum  <- gw_jejunum  / v_jejunum_wall  / (kp_gut_wall / bpr)
+    cv_gw_ileum    <- gw_ileum    / v_ileum_wall    / (kp_gut_wall / bpr)
+    cv_gw_cecum    <- gw_cecum    / v_cecum_wall    / (kp_gut_wall / bpr)
+    cv_gw_colon    <- gw_colon    / v_colon_wall    / (kp_gut_wall / bpr)
 
     # ================= Hepatic metabolism (Eq 9) =========================
     # Unbound liver concentration as coded in the supplement
@@ -253,16 +257,16 @@ Kong_2020_vonoprazan_human_pbpk <- function() {
     d/dt(colon)    <- ktr_cecum * cecum - ktr_colon * colon
 
     # ================= Gut wall (Eq 20) ==================================
-    d/dt(gw_duodenum) <- q_gw_duodenum * c_arterial + ka_duodenum * duodenum - q_gw_duodenum * cv_gw_duodenum
-    d/dt(gw_jejunum)  <- q_gw_jejunum  * c_arterial + ka_jejunum  * jejunum  - q_gw_jejunum  * cv_gw_jejunum
-    d/dt(gw_ileum)    <- q_gw_ileum    * c_arterial + ka_ileum    * ileum    - q_gw_ileum    * cv_gw_ileum
-    d/dt(gw_cecum)    <- q_gw_cecum    * c_arterial - q_gw_cecum * cv_gw_cecum
-    d/dt(gw_colon)    <- q_gw_colon    * c_arterial - q_gw_colon * cv_gw_colon
+    d/dt(gw_duodenum) <- q_duodenum_wall * c_arterial + ka_duodenum * duodenum - q_duodenum_wall * cv_gw_duodenum
+    d/dt(gw_jejunum)  <- q_jejunum_wall  * c_arterial + ka_jejunum  * jejunum  - q_jejunum_wall  * cv_gw_jejunum
+    d/dt(gw_ileum)    <- q_ileum_wall    * c_arterial + ka_ileum    * ileum    - q_ileum_wall    * cv_gw_ileum
+    d/dt(gw_cecum)    <- q_cecum_wall    * c_arterial - q_cecum_wall * cv_gw_cecum
+    d/dt(gw_colon)    <- q_colon_wall    * c_arterial - q_colon_wall * cv_gw_colon
 
     # ================= Stomach wall, permeability-limited (Eqs 12-13) ====
     d/dt(vp_stomach) <- q_stomach * (c_arterial - c_vp_stomach) -
-      ps_stomach * (c_vp_stomach - c_ev_stomach / (kp_stomach / bp))
-    d/dt(ev_stomach) <- ps_stomach * (c_vp_stomach - c_ev_stomach / (kp_stomach / bp))
+      ps_stomach * (c_vp_stomach - c_ev_stomach / (kp_stomach / bpr))
+    d/dt(ev_stomach) <- ps_stomach * (c_vp_stomach - c_ev_stomach / (kp_stomach / bpr))
 
     # ================= Perfusion-limited tissues (Eq 2) ==================
     d/dt(heart)   <- q_heart   * (c_arterial - cv_heart)
@@ -282,8 +286,8 @@ Kong_2020_vonoprazan_human_pbpk <- function() {
     # these organs act as extra elimination; they reproduce the paper's
     # published oral predictions exactly (see the vignette Errata).
     d/dt(liver) <- q_ha * c_arterial +
-      q_stomach * c_vp_stomach / (kp_stomach / bp) +
-      q_gw_duodenum * cv_gw_duodenum + q_gw_jejunum * cv_gw_jejunum + q_gw_ileum * cv_gw_ileum +
+      q_stomach * c_vp_stomach / (kp_stomach / bpr) +
+      q_duodenum_wall * cv_gw_duodenum + q_jejunum_wall * cv_gw_jejunum + q_ileum_wall * cv_gw_ileum +
       q_spleen * cv_spleen -
       q_liver * cv_liver - met_liver
 
@@ -301,7 +305,7 @@ Kong_2020_vonoprazan_human_pbpk <- function() {
     d/dt(inhibition) <- kon * cu_stomach_um * (imax - inhibition) - kd * inhibition
 
     # ================= Outputs ===========================================
-    Cc <- 1e6 * c_venous / bp            # venous plasma, ng/mL (supplement Cvenous / Rb)
+    Cc <- 1e6 * c_venous / bpr            # venous plasma, ng/mL (supplement Cvenous / Rb)
     Cstomach <- 1e6 * c_ev_stomach       # extravascular stomach wall, ng/g (Fig 5d)
     gastric_ph <- ph_basal + inhibition  # intragastric pH (Fig 5e)
 

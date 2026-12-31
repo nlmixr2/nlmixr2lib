@@ -1,0 +1,18 @@
+names:
+- STUDY_SCHIAVON2018_MEAL
+type: binary
+scope: specific
+units: (binary)
+description: '1 = subject from Study 3 of the three pooled insulin lispro studies
+  in Faggionato 2021: the standardised-meal study with a single 0.2 U/kg subcutaneous
+  dose first reported in Schiavon 2018 (doi:10.1109/TBME.2017.2784101), radioimmunoassay
+  BQL 5.6 uU/mL; 0 = any other study of the three. Subject-level (time-fixed).'
+reference_category: 0 (Study 1, the 12 U euglycaemic-clamp study, when `STUDY_SCHIAVON2018_CLAMP`
+  is also 0).
+example_models: Faggionato_2021_insulinLispro.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family; sibling `STUDY_SCHIAVON2018_CLAMP`,
+  with Study 1 the reference. At most one of the two indicators may be 1. The residual-error
+  parameters it selects carry the paper-local stratum level `study3`.
+gloss: canonical for the Faggionato 2021 / Schiavon 2018 insulin lispro standardised-meal
+  study (Study 3) indicator
+section: Formulation / assay / study

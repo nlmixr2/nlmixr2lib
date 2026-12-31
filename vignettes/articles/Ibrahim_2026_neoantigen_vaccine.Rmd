@@ -1,0 +1,315 @@
+---
+title: "Neoantigen vaccine ADAC framework (Ibrahim 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Neoantigen vaccine ADAC framework (Ibrahim 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Ibrahim et al. (2026) built a multiscale, semi-mechanistic PK/PD framework for a
+therapeutic cancer vaccine delivered by Adaptable Drug Affinity Conjugate (ADAC)
+technology: a CD40-targeting bispecific antibody (BiAb, STRIKE2001) that binds a
+peptide-tagged (pTag) synthetic-long-peptide vaccine antigen through a
+high-affinity, reversible interaction, acting simultaneously as adjuvant and
+delivery vehicle. The framework comprises four coupled sub-models -- (1) BiAb and
+peptide lymphatic/systemic PK with reversible binding, (2) antigen-presenting-cell
+(APC) peptide uptake and MHC presentation, (3) CD8+ T-cell activation /
+proliferation / differentiation, and (4) tumor growth dynamics -- and was fit to
+two syngeneic mouse tumors with contrasting immune contexts: the immune-cold TC-1
+model and the immune-hot MC38 model.
+
+The framework is packaged as two self-contained model files that share the
+identical PK, APC-uptake and T-cell sub-models and differ in their tumor-growth
+layer:
+
+```{r model-meta}
+tc1 <- readModelDb("Ibrahim_2026_vaccineTumor_tc1_qsp")
+mc38 <- readModelDb("Ibrahim_2026_vaccineTumor_mc38_qsp")
+cat(rxode2::rxode(tc1)$description)
+```
+
+* Article: [NPJ Precis Oncol 2026](https://doi.org/10.1038/s41698-026-01579-8)
+* Model structure and every value are taken from the authors' deposited NONMEM
+  control streams `TC1model.txt` and `MC38model.txt` (Supplementary Software
+  File), which define the full ODE system and all estimated THETAs and match
+  Table 1 and Supplementary Tables S1-S4.
+
+# Population
+
+The tumor-growth sub-models were fit to six in-vivo studies in CD40-transgenic
+mice (Table 3): three TC-1 studies (studies 1-3, 8-13 animals per treatment arm)
+and three MC38 studies (studies 4-6, 8-12 animals per arm, both sexes). The TC-1
+model is an immune-cold squamous model (HPV-16 E6/E7); the MC38 model is an
+immune-hot colon adenocarcinoma driven by the ADPGK neoantigen. The upstream PK,
+APC-uptake and T-cell sub-models were informed by separate in-vivo PK studies
+(C57BL/6 and tghCD40 mice), an in-vitro dendritic-cell uptake assay, and four
+in-vivo T-cell-expansion studies. Model-based simulations used virtual mice each
+weighing 20 g.
+
+```{r population}
+tc1()$population$disease_state
+mc38()$population$disease_state
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to the deposited control
+stream and Table 1; the table below collects the tumor-growth estimates.
+
+| Parameter | TC-1 value | MC38 value | Source |
+|-----------|-----------|-----------|--------|
+| First-order growth kG0 | 0.605 /day | 0.0381 /day | Table 1; THETA(1) |
+| Zero-order growth KG1 (TC-1) / carrying capacity TSss (MC38) | 47.8 mm^3/day | 47.5e6 mm^3 | Table 1; THETA(2)/THETA(6) |
+| Max T-cell shrinkage kd | 0.0837 /day | 0.0119e-6 /day/cell | Table 1; THETA(3) |
+| T-cell effect delay ke0,Tcell | 0.300 /day | 0.630 /day | Table 1; THETA(4)/THETA(14) |
+| T-cells for half-max shrinkage TEM50 | 1093 cells | 17 cells (in-situ) | Table 1; THETA(5)/THETA(8) |
+| Tumor-size exponent coeff | 0.183 | -0.189 | Table 1; THETA(6)/THETA(15) |
+| Natural death kd,nat (male / female) | n/a | 0.271 / 0.332 /day | Table 1; THETA(13)/THETA(5) |
+| Transient BiAb shrinkage kd,trans,BiAb | n/a | 1.59e-3 /day/nM | Table 1; THETA(12) |
+| Persistent BiAb shrinkage kd,per,BiAb | n/a | 0.363 /day | Table 1; THETA(7) |
+| BiAb-peptide binding kon / koff | 0.576 / 0.259 | 0.576 / 0.259 | Table 2 |
+| SC bioavailability of BiAb | 0.658 | 0.658 | Suppl. Table S1 |
+| Residual error (log scale) | 0.356 (36%) | 0.364 (37%) | Table 1 RUV; SIGMA |
+
+# Helper: hock immunization event table
+
+Each immunization delivers free BiAb and free peptide into the popliteal and
+inguinal injection-site depots; bioavailability and the 57/43 popliteal/inguinal
+split are handled inside the model, so the same dose amount is given into both
+depots and the model's `f()` applies the fractions. Observations are placed on
+the `tumor` state (the model returns the `tumor_vol` observation there).
+
+```{r events-helper}
+# Doses in nmol (1 pmol = 1e-3 nmol). dose_ab / dose_pep are per-immunization
+# BiAb and peptide amounts; days are immunization days.
+make_events <- function(dose_ab, dose_pep, days, tmax_h, by = 12) {
+  dep <- c("ab_dermis_pop", "ab_dermis_ing", "pep_dermis_pop", "pep_dermis_ing")
+  amt <- c(dose_ab, dose_ab, dose_pep, dose_pep)
+  ev <- rxode2::et()
+  for (i in seq_along(days)) {
+    for (k in seq_along(dep)) {
+      ev <- rxode2::et(ev, amt = amt[k], cmt = dep[k], time = days[i] * 24)
+    }
+  }
+  ev <- rxode2::et(ev, seq(0, tmax_h, by = by))
+  ev
+}
+```
+
+# PK sub-model (replicates Figure 3)
+
+A single hock dose of STRIKE2001 (150 pmol) with pTag-peptide (450 pmol, 1:3)
+produces the expected disposition: total BiAb plasma concentration peaks within
+roughly half a day and declines with an ~29 h terminal half-life, while free
+peptide is absorbed and eliminated extremely rapidly (reported half-life ~23 s)
+so that most circulating peptide is conjugate-bound.
+
+```{r pk-fig3}
+tc1_mod <- rxode2::zeroRe(rxode2::rxode(tc1))
+vcb <- 0.929406 / 1000
+vcp <- 1.27843 / 1000
+ev_pk <- make_events(0.15, 0.45, days = 0, tmax_h = 96, by = 2)
+ev_pk$WT <- 20
+pk <- as.data.frame(rxode2::rxSolve(tc1_mod, ev_pk, atol = 1e-9, rtol = 1e-9))
+pk <- pk |>
+  mutate(
+    `Total BiAb` = (ab_plasma + rc_plasma + rc2_plasma) / vcb,
+    `Total peptide` = (pep_plasma + rc_plasma + 2 * rc2_plasma) / vcp
+  )
+
+pk |>
+  select(time, `Total BiAb`, `Total peptide`) |>
+  pivot_longer(-time, names_to = "Analyte", values_to = "conc") |>
+  filter(conc > 0) |>
+  ggplot(aes(time, conc, colour = Analyte)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Plasma concentration (nmol/L)",
+    title = "Figure 3 - BiAb and peptide plasma PK (single hock dose)",
+    caption = "Replicates Figure 3 of Ibrahim 2026 (total BiAb and total peptide)."
+  )
+
+# Structural check: BiAb terminal half-life near the reported 29 h.
+tail_pk <- pk |> filter(time >= 48, time <= 96, `Total BiAb` > 0)
+slope <- stats::coef(stats::lm(log(`Total BiAb`) ~ time, data = tail_pk))[["time"]]
+hl_bi <- log(2) / (-slope)
+cat(sprintf("Estimated BiAb terminal half-life: %.1f h (reported ~29 h)\n", hl_bi))
+stopifnot(hl_bi > 20, hl_bi < 40)
+```
+
+# T-cell expansion (replicates Figure 4)
+
+The three-dose TC-1 immunization schedule (days 5, 10, 15) drives expansion of
+CD8+ effector-memory T-cells in the draining lymph nodes, which peaks after the
+dosing period and then contracts.
+
+```{r tcell-fig4}
+ev_tc <- make_events(0.15, 0.45, days = c(5, 10, 15), tmax_h = 30 * 24, by = 12)
+ev_tc$WT <- 20
+tcell <- as.data.frame(rxode2::rxSolve(tc1_mod, ev_tc, atol = 1e-8, rtol = 1e-8))
+tcell <- tcell |> mutate(TEM = tem_pop + tem_ing)
+
+tcell |>
+  ggplot(aes(time / 24, TEM)) +
+  geom_line(linewidth = 0.8, colour = "#2166AC") +
+  geom_vline(xintercept = c(5, 10, 15), linetype = "dashed", alpha = 0.4) +
+  labs(
+    x = "Time (days)", y = "Effector-memory CD8+ T cells (both nodes)",
+    title = "Figure 4 - vaccine-induced effector T-cell expansion",
+    caption = "Replicates Figure 4 of Ibrahim 2026 (T-cell dynamics)."
+  )
+
+# Structural check: effector T-cells expand well above their (zero) baseline.
+stopifnot(max(tcell$TEM) > 100)
+```
+
+# TC-1 tumor growth (replicates Figure 5A)
+
+In the immune-cold TC-1 model the typical vaccinated animal shows a modest
+reduction in tumor volume relative to the untreated vehicle reference, consistent
+with the paper's low typical complete-response rate (9-13%); strong regression
+occurs only in the tail of the population (the maximum T-cell-induced shrinkage
+rate `kd,TC1` carries a 243% inter-animal variability).
+
+```{r tc1-fig5a}
+ev_t1 <- make_events(0.15, 0.45, days = c(5, 10, 15), tmax_h = 30 * 24, by = 12)
+ev_t1$WT <- 20
+t1 <- as.data.frame(rxode2::rxSolve(tc1_mod, ev_t1, atol = 1e-8, rtol = 1e-8))
+
+t1 |>
+  select(time, Treated = tumor, Vehicle = tumorVeh) |>
+  pivot_longer(-time, names_to = "Arm", values_to = "vol") |>
+  ggplot(aes(time / 24, vol, colour = Arm)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time (days)", y = "Tumor volume (mm^3)",
+    title = "Figure 5A - TC-1 tumor growth: vaccinated vs vehicle (typical animal)",
+    caption = "Replicates Figure 5A of Ibrahim 2026."
+  )
+
+last1 <- t1 |> filter(time == max(time))
+cat(sprintf(
+  "Day 30 typical tumor: treated %.0f vs vehicle %.0f mm^3\n",
+  last1$tumor, last1$tumorVeh
+))
+# The vaccine reduces the typical TC-1 tumor relative to vehicle.
+stopifnot(last1$tumor < last1$tumorVeh)
+```
+
+# MC38 tumor growth (replicates Figure 5B)
+
+In the immune-hot MC38 model the same schedule (STRIKE2001 150 pmol + pTag-ADPGK
+450 pmol on days 6, 10, 14, 22) produces pronounced regression against the
+Gompertz vehicle growth, and female animals - which carry a ~20% higher natural
+tumor-death rate - respond more strongly than males, matching the paper's higher
+complete-response rate in females.
+
+```{r mc38-fig5b}
+mc38_mod <- rxode2::zeroRe(rxode2::rxode(mc38))
+ev_m <- make_events(0.15, 0.45, days = c(6, 10, 14, 22), tmax_h = 40 * 24, by = 12)
+sims <- lapply(c(male = 0, female = 1), function(sx) {
+  ev <- ev_m
+  ev$WT <- 20
+  ev$SEXF <- sx
+  d <- as.data.frame(rxode2::rxSolve(mc38_mod, ev, atol = 1e-8, rtol = 1e-8))
+  d$Sex <- ifelse(sx == 1, "female", "male")
+  d
+})
+m <- dplyr::bind_rows(sims)
+
+m |>
+  select(time, Sex, Treated = tumor, Vehicle = tumorVeh) |>
+  pivot_longer(c(Treated, Vehicle), names_to = "Arm", values_to = "vol") |>
+  ggplot(aes(time / 24, vol, colour = Arm, linetype = Sex)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10() +
+  labs(
+    x = "Time (days)", y = "Tumor volume (mm^3)",
+    title = "Figure 5B - MC38 tumor growth: vaccinated vs vehicle, by sex",
+    caption = "Replicates Figure 5B of Ibrahim 2026."
+  )
+
+lastm <- m |>
+  filter(time == max(time)) |>
+  select(Sex, tumor, tumorVeh)
+print(lastm)
+# Strong regression against vehicle, and female < male under treatment.
+stopifnot(all(lastm$tumor < lastm$tumorVeh))
+stopifnot(
+  lastm$tumor[lastm$Sex == "female"] < lastm$tumor[lastm$Sex == "male"]
+)
+```
+
+# Assumptions and deviations
+
+- **Hock-administration configuration.** All six tumor and all four T-cell
+  studies used subcutaneous hock injection, which drains in parallel to the
+  popliteal and inguinal lymph nodes. The packaged models encode this route: the
+  configuration-dependent constants of the deposited streams (binding `kon`/`koff`,
+  reaction volume, clearances, bioavailability) are fixed to their tumor-study
+  (`STUD >= 1`, `EXPERIMENT >= 5`) and hock (`INJ = 1`) values, and the inert
+  flank-injection dermis compartments are omitted (they carry no mass under hock
+  dosing). Flank and intravenous routes and the first-generation BI10 antibody are
+  not represented.
+- **Lymph-node weights (operator-ratified assumption).** The naive-T-cell
+  baseline and the lymph-node binding reaction volume scale on measured,
+  per-animal popliteal (`WTPLN`) and inguinal (`WTILN`) lymph-node weights. The
+  deposited NONMEM dataset is not part of the supplement, and no representative or
+  typical lymph-node weight is printed anywhere in the paper or its supplements
+  (Supplementary Table S1 lists lymph-node volume only as an
+  "experimentally measured, animal-specific variable"). The paper's own constant
+  `IMMUNE_LIT = 8.5e9 cells/g` and the equation `naive T = IMMUNE_LIT * WTPLN *
+  1e-3 * EXP_FRC_ALL` are encoded verbatim; the lymph-node weights themselves are
+  set to a rounded mouse default of `WTPLN = WTILN = 2 mg` each, which the
+  maintainers ratified as a documented assumption because no measured value is
+  available on disk. The alternative - treating them as per-animal covariates -
+  was rejected because there is no distribution on disk to sample from and the
+  paper gives none; the 2 mg value gives ~1.7e7 lymph-node immune cells, a
+  plausible mouse draining-lymph-node cellularity. Because both lymph-node
+  baselines use the same value, popliteal and inguinal contributions differ only
+  through the 57/43 dose split (`FRAC_POP`). A user with measured lymph-node
+  weights can override `wtpln` / `wtiln`. An author query for the measured
+  distribution has been recorded by the maintainers.
+- **Dose-compartment reconstruction.** The deposited dataset is not public, so
+  the exact injection-site dose split could not be read directly. Because the
+  model applies reversible `kon`/`koff` binding at the injection site, the
+  packaged event tables dose free BiAb and free peptide into the popliteal and
+  inguinal injection-site depots and let the 1:1 and 1:2 BiAb:peptide complexes
+  form in situ; this is consistent with the 1:3 molar preparation described in the
+  text (one BiAb saturated with two peptides, one excess free peptide).
+- **CD8+ configuration.** CD8+ T cells are the primary mediators of tumor
+  shrinkage in both models (the paper reports no confirmed CD4 epitopes), so the
+  T-cell sub-model constants are fixed to their CD8+ values (`KAT`, `KAPD`); the
+  CD4+ branch of the deposited stream (used only in the dedicated T-cell-expansion
+  experiment 4) is not encoded.
+- **Residual error.** The deposited streams report an additive residual error on
+  log-transformed tumor volume; this is encoded as a lognormal (`lnorm`)
+  observation on tumor volume, using the main TC-1 residual (studies 1-2, 36%) and
+  the single MC38 residual (37%). The second TC-1 residual (study 3, 52%) is not
+  separately encoded.
+- **Truncated-peptide / vehicle special cases not encoded.** The deposited MC38
+  stream switches the binding off (`kon = koff = 0`) for the truncated-peptide and
+  BiAb-alone comparison arms, and raises the persistent-effect half-maximal T-cell
+  number to a fixed 1000 cells (`TEM50,tum,trun`) for the BiAb/truncated-peptide
+  mixture. The packaged model encodes the active conjugate scenario; those
+  comparison-arm switches (`GRP`-dependent) are not represented.
+- **Fixed structural constants.** The PK, APC-uptake and T-cell parameters were
+  fixed in the deposited tumor streams from the sequentially developed upstream
+  sub-models; they are encoded with `fixed()`. Only the tumor-growth parameters
+  were estimated and carry inter-animal variability (TC-1: a 3x3 block on growth
+  and shrinkage; MC38: diagonal variances), with near-zero fixed variances
+  (`0.000625`) on the parameters the authors held essentially fixed.
+- **No correction notice** for this article was found as of 2026-12-24.

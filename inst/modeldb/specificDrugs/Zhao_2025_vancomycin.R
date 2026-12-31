@@ -68,7 +68,7 @@ Zhao_2025_vancomycin <- function() {
       description = "Preterm birth indicator: 1 = born before 37 weeks gestation",
       units = "(binary)",
       type = "categorical",
-      notes = "Zhao 2025 Table 1 'Prematurity': 93/126 (73.8%), defined in footnote b as birth before 37 weeks gestation. Abbreviated PM in Table 2. Univariate dOFV -36.347 on CL and -20.705 on V; not carried into the multivariate model. Documentation only, so this name is deliberately NOT registered in inst/references/covariate-columns.md."
+      notes = "Zhao 2025 Table 1 'Prematurity': 93/126 (73.8%), defined in footnote b as birth before 37 weeks gestation. Abbreviated PM in Table 2. Univariate dOFV -36.347 on CL and -20.705 on V; not carried into the multivariate model. Documentation only, so this name is deliberately NOT registered in data-raw/registers/covariates/."
     ),
     SEXF = list(
       description = "Female sex indicator",
@@ -116,25 +116,25 @@ Zhao_2025_vancomycin <- function() {
       description = "Neonatal critical illness score at admission, three-level (>90 non-critical, 70-90 critical, <70 extremely critical)",
       units = "(score)",
       type = "categorical",
-      notes = "Zhao 2025 Table 1: >90 in 10/126 (7.9%), 70-90 in 88/126 (69.9%), <70 in 28/126 (22.2%); the only baseline characteristic differing significantly between the modeling and validation groups (P = 0.038). Univariate dOFV -2.626 on CL and -1.831 on V; not retained. Zhao 2025 lists as a limitation that NCIS was assessed at admission rather than at the time of study inclusion, 'which may have led to the omission of certain significant covariates'. Documentation only, so this name is deliberately NOT registered in inst/references/covariate-columns.md."
+      notes = "Zhao 2025 Table 1: >90 in 10/126 (7.9%), 70-90 in 88/126 (69.9%), <70 in 28/126 (22.2%); the only baseline characteristic differing significantly between the modeling and validation groups (P = 0.038). Univariate dOFV -2.626 on CL and -1.831 on V; not retained. Zhao 2025 lists as a limitation that NCIS was assessed at admission rather than at the time of study inclusion, 'which may have led to the omission of certain significant covariates'. Documentation only, so this name is deliberately NOT registered in data-raw/registers/covariates/."
     ),
     CONMED_VASOACTIVE = list(
       description = "Concomitant vasoactive drug indicator (dopamine, dobutamine, epinephrine, norepinephrine)",
       units = "(binary)",
       type = "categorical",
-      notes = "Zhao 2025 Table 1: 40/126 (31.7%). Abbreviated VAA in Table 2. Univariate dOFV -1.992 on CL and -0.348 on V; not retained. Zhao 2025 Discussion explicitly contrasts this null result with Tang et al., who reported that concomitant vasoactive drugs decrease vancomycin clearance, and notes that this cohort's 31.7% exposure rate was HIGHER than the 21.4% in that study, so the null is not an exposure-prevalence artifact. Documentation only, so this name is deliberately NOT registered in inst/references/covariate-columns.md."
+      notes = "Zhao 2025 Table 1: 40/126 (31.7%). Abbreviated VAA in Table 2. Univariate dOFV -1.992 on CL and -0.348 on V; not retained. Zhao 2025 Discussion explicitly contrasts this null result with Tang et al., who reported that concomitant vasoactive drugs decrease vancomycin clearance, and notes that this cohort's 31.7% exposure rate was HIGHER than the 21.4% in that study, so the null is not an exposure-prevalence artifact. Documentation only, so this name is deliberately NOT registered in data-raw/registers/covariates/."
     ),
     CONMED_ALBUMIN = list(
       description = "Concomitant human serum albumin administration indicator",
       units = "(binary)",
       type = "categorical",
-      notes = "Zhao 2025 Table 1: 25/126 (19.8%). Abbreviated HA in Table 2. Exactly zero univariate signal on CL (dOFV 0) and a modest one on V (-5.145); it nonetheless entered the multivariate model on V at forward-inclusion step 3 (dOFV -6.709) before being removed at backward-elimination step 4 (dOFV +5.651 < 7.88). Documentation only, so this name is deliberately NOT registered in inst/references/covariate-columns.md."
+      notes = "Zhao 2025 Table 1: 25/126 (19.8%). Abbreviated HA in Table 2. Exactly zero univariate signal on CL (dOFV 0) and a modest one on V (-5.145); it nonetheless entered the multivariate model on V at forward-inclusion step 3 (dOFV -6.709) before being removed at backward-elimination step 4 (dOFV +5.651 < 7.88). Documentation only, so this name is deliberately NOT registered in data-raw/registers/covariates/."
     ),
     CONMED_PIPTAZ = list(
       description = "Concomitant piperacillin-tazobactam indicator",
       units = "(binary)",
       type = "categorical",
-      notes = "Zhao 2025 Table 1: 12/126 (9.5%). Abbreviated PTZ in Table 2. Essentially no univariate signal (dOFV -0.001 on both CL and V); it nonetheless entered the multivariate model on CL at forward-inclusion step 5 (dOFV -5.639) before being removed at backward-elimination step 2 (dOFV +5.458 < 7.88). Documentation only, so this name is deliberately NOT registered in inst/references/covariate-columns.md."
+      notes = "Zhao 2025 Table 1: 12/126 (9.5%). Abbreviated PTZ in Table 2. Essentially no univariate signal (dOFV -0.001 on both CL and V); it nonetheless entered the multivariate model on CL at forward-inclusion step 5 (dOFV -5.639) before being removed at backward-elimination step 2 (dOFV +5.458 < 7.88). Documentation only, so this name is deliberately NOT registered in data-raw/registers/covariates/."
     )
   )
 
@@ -185,14 +185,14 @@ Zhao_2025_vancomycin <- function() {
     # non-diuretic subject sitting at all three reference values -- which is
     # exactly the "typical CL value of 0.14 L/hour" the Results paragraph
     # after equation 7 reports.
-    e_wt_cl <- 1.13; label("Body-weight power exponent on clearance (unitless)")                     # Zhao 2025 Table 3 "WTonCL": 1.13 (RSE 5.64%); bootstrap 1.15 (95% CI 1.01-1.36)
-    e_creat_cl <- -0.15; label("Serum-creatinine power exponent on clearance (unitless)")            # Zhao 2025 Table 3 "Scr on CL": -0.15 (RSE printed as -31.34%); bootstrap -0.15 (95% CI -0.25 to -0.017)
-    e_fluid_in_24h_cl <- 0.14; label("Daily-fluid-input power exponent on clearance (unitless)")     # Zhao 2025 Table 3 "DFI on CL": 0.14 (RSE 27.03%); bootstrap 0.13 (95% CI printed as "-0.087 to -0.21", a sign typo for 0.087 to 0.21 given the positive point estimate)
-    e_conmed_diuretic_cl <- -0.20; label("Log-scale shift in clearance with a concomitant diuretic (unitless)")  # Zhao 2025 Table 3 "DA on CL": -0.20 (RSE printed as -20.03%); bootstrap -0.20 (95% CI -0.39 to -0.051); text after equation 6: "When diuretics were used concomitantly, A = -0.20, and when diuretics were not used, A = 0"
+    cov_wt_cl <- 1.13; label("Body-weight power exponent on clearance (unitless)")                     # Zhao 2025 Table 3 "WTonCL": 1.13 (RSE 5.64%); bootstrap 1.15 (95% CI 1.01-1.36)
+    cov_creat_cl <- -0.15; label("Serum-creatinine power exponent on clearance (unitless)")            # Zhao 2025 Table 3 "Scr on CL": -0.15 (RSE printed as -31.34%); bootstrap -0.15 (95% CI -0.25 to -0.017)
+    cov_fluid_in_24h_cl <- 0.14; label("Daily-fluid-input power exponent on clearance (unitless)")     # Zhao 2025 Table 3 "DFI on CL": 0.14 (RSE 27.03%); bootstrap 0.13 (95% CI printed as "-0.087 to -0.21", a sign typo for 0.087 to 0.21 given the positive point estimate)
+    cov_conmed_diuretic_cl <- -0.20; label("Log-scale shift in clearance with a concomitant diuretic (unitless)")  # Zhao 2025 Table 3 "DA on CL": -0.20 (RSE printed as -20.03%); bootstrap -0.20 (95% CI -0.39 to -0.051); text after equation 6: "When diuretics were used concomitantly, A = -0.20, and when diuretics were not used, A = 0"
 
     # Covariate effect on central volume. Body weight is the only covariate
     # retained on V (backward-elimination step 5, "No effect chosen").
-    e_wt_vc <- 1.07; label("Body-weight power exponent on central volume (unitless)")  # Zhao 2025 Table 3 "WTonV": 1.07 (RSE 7.61%); bootstrap 1.07 (95% CI 0.92-1.22)
+    cov_wt_vc <- 1.07; label("Body-weight power exponent on central volume (unitless)")  # Zhao 2025 Table 3 "WTonV": 1.07 (RSE 7.61%); bootstrap 1.07 (95% CI 0.92-1.22)
 
     # Interindividual variability. Zhao 2025 Table 3 reports IIV on the "%CV"
     # scale (the Table 3 abbreviation footnote defines "%CV, coefficient of
@@ -229,14 +229,14 @@ Zhao_2025_vancomycin <- function() {
     # CONMED_DIURETIC a 0/1 indicator. The diuretic term is the paper's e^A
     # with A = -0.20 * CONMED_DIURETIC, an 18.1% reduction in clearance.
     cl <- exp(lcl + etalcl) *
-      (WT / 2.12)^e_wt_cl *
-      (CREAT / 30.52)^e_creat_cl *
-      (FLUID_IN_24H / 367.18)^e_fluid_in_24h_cl *
-      exp(e_conmed_diuretic_cl * CONMED_DIURETIC)
+      (WT / 2.12)^cov_wt_cl *
+      (CREAT / 30.52)^cov_creat_cl *
+      (FLUID_IN_24H / 367.18)^cov_fluid_in_24h_cl *
+      exp(cov_conmed_diuretic_cl * CONMED_DIURETIC)
 
     # Central volume, Zhao 2025 equation 7 with the Table 3 exponent restored.
     # No interindividual variability was retained on V.
-    vc <- exp(lvc) * (WT / 2.12)^e_wt_vc
+    vc <- exp(lvc) * (WT / 2.12)^cov_wt_vc
 
     kel <- cl / vc
 

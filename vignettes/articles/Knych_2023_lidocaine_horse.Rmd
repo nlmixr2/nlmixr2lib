@@ -1,0 +1,350 @@
+---
+title: "Lidocaine with epinephrine in Thoroughbred horses (Knych 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Lidocaine with epinephrine in Thoroughbred horses (Knych 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Knych_2023_lidocaine_horse"))$reference`
+* Article: <https://doi.org/10.1186/s12917-023-03787-x>
+* Open-access full text: <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10614310/>
+
+Knych 2023 describes serum and urine concentrations of lidocaine and its
+metabolites in horses after a palmar digital nerve block with 2% lidocaine HCl
+containing epinephrine 1:100,000, a formulation whose vasoconstrictor slows
+uptake from the injection site. Regulators use such data to set withdrawal
+times for local anaesthetics in performance horses. The serum lidocaine data
+were analysed by non-compartmental analysis (NCA) and by nonlinear
+mixed-effects modelling in Phoenix NLME. The final model (Results, Table 4) is
+a two-compartment model with first-order absorption, no lag time, clearance
+parameterisation and a multiplicative residual error. The metabolites could not
+be added to the model.
+
+```{r model}
+mod <- readModelDb("Knych_2023_lidocaine_horse")
+ui <- rxode2::rxode(mod)
+
+# Typical values read back from the packaged model, so the checks below follow
+# the ini() block.
+tv <- setNames(ui$iniDf$est, ui$iniDf$name)
+TV <- list(
+  ka = exp(tv[["lka"]]),
+  vc = exp(tv[["lvc"]]),
+  vp = exp(tv[["lvp"]]),
+  cl = exp(tv[["lcl"]]) * 60 / 1000, # mL/min -> L/h
+  q = exp(tv[["lq"]]) * 60 / 1000
+)
+str(TV)
+
+# The model is solved by ODE, not by rxode2's analytic kernel.
+stopifnot(is.null(ui$linCmt))
+
+dose_mg <- 20
+```
+
+# Population
+
+Twelve healthy, university-owned, treadmill-exercised Thoroughbred research
+horses (5 mares and 7 geldings; 4-7 years; 457-576 kg) were studied at the
+University of California, Davis (Methods, "Animals"). Each received a single
+subcutaneous injection of 1 mL of 2% lidocaine HCl (20 mg per horse) with
+epinephrine 1:100,000 over the palmar digital nerve. Serum was sampled before
+dosing and at 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 5, 6, 8, 12, 18, 24 and 30 h;
+lidocaine was assayed by LC-MS/MS with a limit of quantitation of 0.005 ng/mL.
+The dose is a fixed amount per horse and no covariates were tested, so the
+virtual horses below need no covariates.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Structure: 2 compartments, first-order absorption, no lag, clearance parameterisation | -- | Results paragraph after Table 3; Methods "Pharmacokinetic analysis" |
+| `lka` (tvKa) | 1.92 1/h | Table 4 |
+| `lvc` (tvV) | 410.4 L | Table 4 |
+| `lvp` (tvV2) | 1579.7 L | Table 4 |
+| `lcl` (tvCl) | 15,090.8 mL/min | Table 4 |
+| `lq` (tvCl2, intercompartmental) | 8452.6 mL/min | Table 4 and footnote |
+| `propSd` (stdev0, multiplicative) | 0.378 | Table 4; Results "A multiplicative residual error model was used" |
+| Dosing: 20 mg into `depot` | 1 mL of 2% lidocaine HCl | Methods "Instrumentation and drug administration" |
+| Unit conversion `cl`, `q`: x 60 / 1000 | mL/min to L/h | Table 4 units |
+| `Cc = 1000 * central / vc` | mg/L to ng/mL | Table 2 / Table 3 units |
+| Secondary parameters used as checks: Ke, Alpha, Beta, AUC and half-lives | see below | Table 4 |
+| Mean (SD) serum concentrations | Table 2 | Table 2, Figure 1 |
+| NCA: Cmax, Tmax, AUCinf, lambda z, half-life | Table 3 | Table 3 |
+
+# Secondary parameters of the model
+
+Table 4 also lists secondary parameters derived from the typical values. They
+follow from the five primary parameters by the standard two-compartment
+identities, so they confirm both the transcription and the reading of `tvCl2`
+as the intercompartmental clearance.
+
+```{r secondary}
+kel <- TV$cl / TV$vc
+k12 <- TV$q / TV$vc
+k21 <- TV$q / TV$vp
+s <- kel + k12 + k21
+alpha <- (s + sqrt(s^2 - 4 * kel * k21)) / 2
+beta <- (s - sqrt(s^2 - 4 * kel * k21)) / 2
+auc_ng <- dose_mg / TV$cl * 1000 # mg*h/L -> ng*h/mL
+
+secondary <- data.frame(
+  Parameter = c(
+    "Ke (1/h)", "Alpha (1/h)", "Beta (1/h)", "AUC (ng*h/mL)",
+    "Alpha HL (h)", "Beta HL (h)", "Ke HL (h)", "Ka HL (h)"
+  ),
+  Table4 = c(2.21, 3.56, 0.199, 22.1, 0.194, 3.49, 0.314, 0.361),
+  Model = c(
+    kel, alpha, beta, auc_ng,
+    log(2) / alpha, log(2) / beta, log(2) / kel, log(2) / TV$ka
+  )
+) |>
+  mutate(`% diff` = round(100 * (Model - Table4) / Table4, 2), Model = signif(Model, 4))
+knitr::kable(secondary, caption = "Secondary parameters recomputed from the packaged typical values against Knych 2023 Table 4.")
+
+# Table 4 prints three significant figures; every value agrees to rounding.
+stopifnot(all(abs(secondary$`% diff`) < 1))
+```
+
+# Solve against the closed form
+
+The ODE solution is checked against the closed-form tri-exponential solution of
+a two-compartment model with first-order absorption. Both sides use the same
+parameters, so the difference is numerical error only and the bound is tight.
+
+```{r closed-form}
+mod_typ <- rxode2::zeroRe(mod)
+t_dense <- seq(0, 30, by = 0.05)
+ev_dense <- rxode2::et(amt = dose_mg, cmt = "depot") |>
+  rxode2::et(t_dense)
+sim_dense <- rxode2::rxSolve(mod_typ, ev_dense, returnType = "data.frame")
+
+# The peripheral compartment must survive into the solve output.
+stopifnot("peripheral1" %in% names(sim_dense))
+
+ka <- TV$ka
+closed <- 1000 * ka * dose_mg / TV$vc * (
+  (k21 - alpha) / ((ka - alpha) * (beta - alpha)) * exp(-alpha * t_dense) +
+    (k21 - beta) / ((ka - beta) * (alpha - beta)) * exp(-beta * t_dense) +
+    (k21 - ka) / ((alpha - ka) * (beta - ka)) * exp(-ka * t_dense)
+)
+cmp <- data.frame(time = t_dense, ode = sim_dense$Cc, closed = closed) |>
+  filter(closed > 1e-3)
+stopifnot(max(abs(cmp$ode - cmp$closed) / cmp$closed) < 1e-4)
+
+peak <- sim_dense[which.max(sim_dense$Cc), c("time", "Cc")]
+peak
+```
+
+The typical horse peaks at `r signif(peak$Cc, 3)` ng/mL at about
+`r round(peak$time, 2)` h.
+
+# Typical profile against the observed means (Figure 1)
+
+```{r fig1}
+table2 <- data.frame(
+  time = c(0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 5, 6, 8, 12, 18, 24, 30),
+  mean = c(9.39, 6.89, 4.77, 4.01, 2.50, 2.01, 1.21, 0.87, 0.63, 0.42, 0.25, 0.06, 0.02, 0.01, 0.01),
+  sd = c(2.70, 1.19, 0.63, 0.68, 0.30, 0.37, 0.26, 0.28, 0.25, 0.17, 0.13, 0.04, 0.02, 0, 0)
+)
+
+typ_at_obs <- rxode2::rxSolve(
+  mod_typ,
+  rxode2::et(amt = dose_mg, cmt = "depot") |> rxode2::et(table2$time),
+  returnType = "data.frame"
+)
+table2$typical <- typ_at_obs$Cc
+knitr::kable(
+  table2 |>
+    mutate(ratio = round(typical / mean, 2), typical = signif(typical, 3)) |>
+    rename(
+      "Time (h)" = time, "Observed mean (ng/mL)" = mean, "Observed SD" = sd,
+      "Typical prediction (ng/mL)" = typical, "Prediction / mean" = ratio
+    ),
+  caption = "Typical-value prediction against the Knych 2023 Table 2 mean serum lidocaine concentrations."
+)
+
+ggplot() +
+  geom_line(data = sim_dense |> filter(time > 0), aes(time, Cc), colour = "steelblue") +
+  geom_pointrange(
+    data = table2,
+    aes(time, mean, ymin = pmax(mean - sd, 1e-3), ymax = mean + sd)
+  ) +
+  scale_y_log10() +
+  labs(
+    x = "Time after injection (h)", y = "Serum lidocaine (ng/mL)",
+    caption = "Replicates Figure 1 of Knych 2023: line = typical-value prediction; points = Table 2 mean +/- SD (n = 12)."
+  )
+```
+
+```{r fig1-summary}
+ratio <- table2$typical / table2$mean
+mid <- table2$time >= 2 & table2$time <= 5
+early <- table2$time >= 0.5 & table2$time <= 1.5
+late <- table2$time >= 6 & table2$time <= 24
+```
+
+Between 2 and 5 h the typical curve lies within
+`r round(100 * max(abs(ratio[mid] - 1)))`% of the observed means. It lies above
+them in the absorption phase (0.5-1.5 h, up to
+`r round(max(ratio[early]), 1)`-fold at
+`r table2$time[early][which.max(ratio[early])]` h) and again from 6 to 24 h
+(up to `r round(max(ratio[late]), 1)`-fold), mostly because the observed means
+drop about four-fold between 8 and 12 h. The model's terminal slope itself
+(beta = `r signif(beta, 3)` 1/h) is close to the geometric-mean NCA lambda z
+of Table 3 (0.183 1/h), and the means beyond 12 h are within a few multiples
+of the 0.005 ng/mL limit of quantitation. The published typical values
+place the absorption rate (1.92 1/h) below the elimination rate (2.21 1/h),
+which moves the predicted peak to about 0.4 h, whereas the observed mean peak
+is at the first sample (0.25 h). The paper names the sparse early sampling as a
+limitation for the absorption phase (Discussion). The model reproduces its own
+Table 4 exactly (see above), so the misfit belongs to the published estimates;
+the values were not adjusted.
+
+# Simulated cohort with residual error
+
+The paper publishes no between-horse variances (see Assumptions and
+deviations), so a simulated cohort varies only through the multiplicative
+residual error. The prediction interval below is therefore an
+observation-level interval around the typical curve, not a full visual
+predictive check.
+
+```{r vpc}
+rxode2::rxSetSeed(20231028)
+n_sub <- 200
+ev_vpc <- rxode2::et(amt = dose_mg, cmt = "depot") |>
+  rxode2::et(table2$time) |>
+  rxode2::et(id = seq_len(n_sub))
+sim_vpc <- rxode2::rxSolve(mod, ev_vpc, returnType = "data.frame")
+
+vpc_sum <- sim_vpc |>
+  filter(time > 0) |>
+  group_by(time) |>
+  summarise(
+    p05 = quantile(sim, 0.05), p50 = quantile(sim, 0.5), p95 = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_sum, aes(time)) +
+  geom_ribbon(aes(ymin = pmax(p05, 1e-3), ymax = p95), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = p50), colour = "steelblue") +
+  geom_pointrange(
+    data = table2,
+    aes(time, mean, ymin = pmax(mean - sd, 1e-3), ymax = mean + sd)
+  ) +
+  scale_y_log10() +
+  labs(
+    x = "Time after injection (h)", y = "Serum lidocaine (ng/mL)",
+    caption = "Simulated 5th-95th percentiles (residual error only, 200 horses) with Table 2 mean +/- SD."
+  )
+
+# The median of a residual-only cohort is the typical curve; the
+# multiplicative error is symmetric, so this holds to sampling error.
+vpc_chk <- vpc_sum |>
+  left_join(table2 |> select(time, typical), by = "time") |>
+  mutate(pct = 100 * (p50 - typical) / typical)
+stopifnot(abs(median(vpc_chk$pct)) < 10)
+```
+
+# Non-compartmental analysis
+
+PKNCA is run on the typical-value profile sampled at the study's sampling
+times, mirroring the paper's NCA in Phoenix WinNonlin, and compared with the
+Table 3 summaries. Table 3 reports geometric means for Cmax, AUCinf and
+lambda z, the median for Tmax and the harmonic mean for the half-life; a single
+typical profile is compared against each.
+
+```{r nca}
+treatment <- "20 mg SC + epinephrine"
+conc_nca <- typ_at_obs |>
+  transmute(id = 1L, treatment = treatment, time, Cc) |>
+  bind_rows(data.frame(id = 1L, treatment = treatment, time = 0, Cc = 0)) |>
+  distinct(id, treatment, time, .keep_all = TRUE) |>
+  arrange(time) |>
+  filter(!is.na(Cc))
+dose_nca <- data.frame(id = 1L, treatment = treatment, time = 0, amt = dose_mg)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_nca, Cc ~ time | treatment + id, concu = "ng/mL", timeu = "h"),
+  PKNCA::PKNCAdose(dose_nca, amt ~ time | treatment + id, doseu = "mg"),
+  intervals = data.frame(
+    start = 0, end = Inf,
+    cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, lambda.z = TRUE, half.life = TRUE
+  )
+))
+
+reference <- data.frame(
+  treatment = treatment,
+  cmax = 13.4, tmax = 0.26, aucinf.obs = 20.5, lambda.z = 0.183, half.life = 3.78
+)
+cmp_nca <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = reference,
+  by = "treatment",
+  params = c("cmax", "tmax", "aucinf.obs", "lambda.z", "half.life"),
+  units = c(cmax = "ng/mL", tmax = "h", aucinf.obs = "ng*h/mL", lambda.z = "1/h", half.life = "h")
+)
+knitr::kable(
+  cmp_nca,
+  caption = "PKNCA on the typical-value profile (Simulated) against Knych 2023 Table 3 (Reference)."
+)
+
+nca_long <- as.data.frame(nca_res$result)
+pct_vs_ref <- sapply(c("cmax", "aucinf.obs", "lambda.z", "half.life"), function(p) {
+  100 * (nca_long$PPORRES[nca_long$PPTESTCD == p] - reference[[p]]) / reference[[p]]
+})
+round(pct_vs_ref, 1)
+# A mis-transcribed clearance or volume moves these by tens of percent.
+stopifnot(all(abs(pct_vs_ref) < 15))
+```
+
+AUCinf, Cmax, lambda z and the half-life agree with Table 3 within
+`r ceiling(max(abs(pct_vs_ref)))`%. Tmax differs by more than 20%: the typical profile, sampled at the study
+times, peaks at the 0.5 h sample, whereas the observed median Tmax is 0.26 h
+(range 0.25-0.5 h). This is the absorption misfit described under Figure 1,
+not a transcription error.
+
+# Assumptions and deviations
+
+* **No between-horse variability.** Knych 2023 fitted a nonlinear
+  mixed-effects model but reports only typical values and the residual
+  standard deviation. The CV (%) column of Table 4 is the precision of each
+  estimate (SE / estimate, e.g. 0.43 / 1.92 = 22.4% for tvKa), not
+  between-subject variability, and the supplement contains goodness-of-fit
+  plots only. Which parameters carried random effects is not stated, so no
+  random effects are packaged, not even fixed at zero; the model is
+  typical-value only and stochastic simulations vary through residual error
+  alone.
+* **Apparent parameters.** No intravenous reference was given, so
+  bioavailability was not estimable; clearances and volumes are apparent
+  values (CL/F, V/F) and no bioavailability parameter is packaged.
+* **Units.** Table 4 reports tvCl and tvCl2 in mL/min while volumes are in
+  litres and time in hours. The `ini()` values are kept in mL/min and
+  converted to L/h in `model()`. With a 20 mg dose, Dose / CL then reproduces
+  the Table 4 AUC of 22.1 ng*h/mL, confirming the units.
+* **Residual error.** "Multiplicative" in Phoenix NLME is
+  C * (1 + eps), encoded as a proportional error with SD = stdev0 = 0.378.
+* **Absorption misfit.** The published typical values over-predict the mean
+  concentrations between 0.5 and 1.5 h and place the typical peak later than
+  observed (see Figure 1 and NCA sections). The values are packaged as
+  published.
+* **Metabolites not modelled.** 3-hydroxylidocaine, MEGX and GX serum data
+  (Table 2, Figure 2) and urine concentrations (Table 5) are not part of the
+  model; the paper reports that a parent-metabolite model could not be
+  fitted.
+* **Errata.** A Europe PMC search on 2026-12-09 found no erratum or
+  correction for this article.

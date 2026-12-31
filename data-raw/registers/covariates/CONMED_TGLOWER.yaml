@@ -1,0 +1,30 @@
+names:
+- CONMED_TGLOWER
+type: binary
+scope: general
+units: (binary)
+description: '1 = patient is on one or any combination of background triglyceride-lowering
+  therapies, 0 = on none. The composite is deliberately class-agnostic: the constituent
+  classes are fibrates, omega-3 fatty acids (including icosapent ethyl / Vascepa and
+  fish oil), and statins. Named for the therapeutic INTENT the source papers screen
+  -- triglyceride lowering -- rather than for any single molecule or class.'
+reference_category: 0 (no background triglyceride-lowering therapy).
+example_models: Ousey_2026_plozasiran.R
+notes: 'Composite drug-class conmed indicator, in the same family as `CONMED_ABX`
+  ("any-other-antibiotic composite"), `CONMED_DIURETIC` ("class composition is paper-specific"),
+  `CONMED_AZOLE` and `CONMED_IMMUNOMOD`. Use this name when a source reports only
+  a single pooled Yes/No triglyceride-lowering-therapy row and fits exactly one coefficient
+  for it; per-model class composition is documented in `covariateData[[CONMED_TGLOWER]]$notes`.
+  Do NOT decompose into per-class indicators unless the source actually reports and
+  fits them separately -- Ousey 2026 explicitly declines to attribute the effect ("there
+  was no definitive evidence to indicate which, if any, specific TG-lowering therapy
+  was primarily responsible"). Distinct from and compatible with the narrower registered
+  lipid conmeds: `CONMED_STATIN` (any statin), `CONMED_STATIN_MONO` (statin with no
+  other lipid-lowering comedication -- mutually exclusive in practice with a multi-class
+  `CONMED_TGLOWER = 1`), the `CONMED_STATIN_LI/MI/HI` intensity strata, `CONMED_EZE`,
+  and the `CONMED_<INN>` binaries. Also distinct in intent from an LDL-focused umbrella:
+  a future paper screening a broad lipid-lowering composite aimed at LDL-C rather
+  than triglycerides should register a separate canonical rather than reusing this
+  name.'
+gloss: canonical for composite background triglyceride-lowering therapy indicator
+section: Concomitant / prior medication

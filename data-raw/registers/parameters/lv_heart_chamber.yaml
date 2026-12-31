@@ -1,0 +1,17 @@
+names:
+- lv_heart_chamber
+- v_heart_chamber
+type: log-transformed-pk
+role: Volume of a well-stirred cardiac blood chamber through which the cardiac output
+  recirculates, delaying the mixing of returning blood with the serum pool (volume).
+  It measures the paper-specific `heart_chamber` state, which holds BLOOD, not myocardium;
+  the `heart` organ compartment and `vp_heart` / `lkp_heart` describe heart tissue
+  and do not apply. The `lv_<space>` token follows the state it measures, as `lv_ulf1`
+  / `lv_ulf2` already do for paper-specific states. The bare form `v_heart_chamber`
+  is used inside `model()`.
+example_models:
+- Zazo_2022_gentamicin_preterm.R
+- Zazo_2022_gentamicin_term.R
+notes: Registered 2026-10-16 with the Zazo 2022 gentamicin extraction (PMC9554458).
+gloss: canonical log-transformed heart-chamber blood volume
+section: Paper-named mechanistic parameters

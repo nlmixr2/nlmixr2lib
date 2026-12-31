@@ -20,6 +20,8 @@ Byrne_2022_imr687 <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("llambda")
+
   compartmentData <- list(
     depot = list(analyte = "IMR-687", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "IMR-687", units = "mg", specimen = "plasma", verified = FALSE),
@@ -33,7 +35,7 @@ Byrne_2022_imr687 <- function() {
       description = "Body weight",
       units = "kg",
       type = "continuous",
-      notes = "The poster Results-PK-ER text identifies 'body weight on clearance (CL/F) and volume (V/F)' as covariates retained in the final population PK model, but reports no parameter estimate, no functional form (allometric vs linear), and no reference weight. The model file therefore documents WT in covariatesDataExcluded and does NOT scale CL/F or V/F by body weight. A future re-extraction with the underlying NONMEM control stream should promote WT into covariateData and add e_wt_cl / e_wt_vc effects."
+      notes = "The poster Results-PK-ER text identifies 'body weight on clearance (CL/F) and volume (V/F)' as covariates retained in the final population PK model, but reports no parameter estimate, no functional form (allometric vs linear), and no reference weight. The model file therefore documents WT in covariatesDataExcluded and does NOT scale CL/F or V/F by body weight. A future re-extraction with the underlying NONMEM control stream should promote WT into covariateData and add cov_wt_cl / cov_wt_vc effects."
     ),
     FORM_CAPSULE = list(
       description = "Capsule formulation indicator: 1 = capsule, 0 = tablet (the per-paper comparator).",

@@ -1,0 +1,14 @@
+names:
+- prob_icans
+role: Probability (0..1) that a patient has immune effector cell-associated neurotoxicity
+  syndrome (ICANS) of any grade (ASTCT grading) during treatment with a T-cell-engaging
+  therapy, in a static landmark exposure-safety logistic model.
+example_models:
+- Sinnollareddy_2026_epcoritamab_bnhl_icans.R
+- Sinnollareddy_2026_epcoritamab_fl_icans.R
+notes: A probability output in `[0, 1]`; regex-validated, so this entry is documentation
+  rather than a gate. Rare (23 of 418 and 8 of 148 patients in the founding analyses),
+  so the digitised intercepts carry wide uncertainty.
+gloss: canonical immune-effector-cell-associated-neurotoxicity-syndrome probability
+  output
+section: MBMA placebo / drug arm output compartments

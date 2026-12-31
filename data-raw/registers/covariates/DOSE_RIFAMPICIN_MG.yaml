@@ -1,0 +1,28 @@
+names:
+- DOSE_RIFAMPICIN_MG
+type: continuous
+scope: general
+units: mg
+description: 'Daily rifampicin dose in mg, carried as a covariate in victim-drug models
+  where the magnitude of rifampicin-mediated enzyme induction is dose-graded rather
+  than all-or-none. 0 when rifampicin is not coadministered. Paired with the binary
+  `CONMED_RIFAMPICIN` indicator, which gates whether the column is read at all. Units:
+  per day.'
+example_models:
+- Ezuruike_2018_ethinylestradiol.R
+- Purohit_2026_linezolid.R
+notes: 'Reference: enters as a linear deviation from a stated reference dose. In `Ezuruike_2018_ethinylestradiol.R`
+  the reference is 600 mg once daily and the term is `cov_dose_rifampicin_cyp3a4 * (DOSE_RIFAMPICIN_MG
+  - 600) / 300` on the log-activity scale, so the two simulated levels (300 and 600
+  mg once daily) are reproduced exactly and intermediate doses interpolate. Member
+  of the `DOSE_<drug>_<units>` auto-approve family. Distinct from the rxode2/nlmixr2
+  event column `amt`, which carries the VICTIM drug''s dose; this column carries the
+  PERPETRATOR''s dose and never appears on a dose record of its own. Distinct also
+  from `CP_RIF_UM` (a time-varying rifampicin concentration feeding a mechanistic
+  induction Emax term): use `CP_RIF_UM` when the source models the perpetrator''s
+  own pharmacokinetics and `DOSE_RIFAMPICIN_MG` when only the dose level is available
+  and the induction magnitude is read off published exposure ratios. Because the number
+  is a daily dose, a model consuming a divided regimen (e.g. 300 mg twice daily) must
+  supply 600, not 300, and should say so in its `covariateData` note.'
+gloss: canonical for the administered daily rifampicin dose in milligrams
+section: Drug exposure metrics

@@ -1,0 +1,23 @@
+names:
+- FORM_TERBINAFINE_MINITAB
+type: binary
+scope: specific
+units: (binary)
+description: 1 = dose administered as terbinafine hydrochloride oral mini-tablets (granules;
+  Study C2101), 0 = conventional oral terbinafine tablets (Studies W352, T201, P101,
+  SF0056).
+reference_category: 0 (conventional oral terbinafine tablet)
+source_aliases:
+- alias: TAB
+  note: '`TAB` -- FDA NDA 022071 terbinafine popPK review Table 4 footnote e (`if TAB
+    = 1, D1 = 1.63 + (TAB*0.366) = 1.996; else D1 = 1.63`). Note that demographics
+    Table 2 codes tablet type as 1 = tablets, 2 = mini-tablets, whereas the final
+    model equation codes mini-tablet as 1.'
+  from: bullet
+example_models:
+- FDA_2007_terbinafine.R
+notes: Auto-approved member of the `FORM_<drug>_<formulation>` family. Increases zero-order
+  absorption duration `d1` additively by 0.366 h (from 1.63 h for conventional tablets
+  to 1.996 h for mini-tablets).
+gloss: canonical for the terbinafine oral mini-tablet formulation indicator
+section: Formulation / assay / study

@@ -138,11 +138,11 @@ Tannenbaum_2020_solifenacin_oab <- function() {
     lfdepot <- log(1.12); label("Bioavailability of single-dose-trial formulation B relative to formulation A (unitless)") # Table 3A 'F1' = 1.12, footnote d
 
     # Covariate effects (power-model exponents, Table 3A footnote b)
-    e_aag_cl <- -0.649; label("Power exponent of AGP on CL/F (unitless)") # Table 3A 'AGP on CL/F' = -0.649
-    e_ffm_cl <- 0.652; label("Power exponent of FFM on CL/F (unitless)") # Table 3A 'FFM on CL/F' = 0.652
-    e_aag_vc <- -1.06; label("Power exponent of AGP on V2/F (unitless)") # Table 3A 'AGP on V2/F' = -1.06
-    e_ffm_vc <- 1.18; label("Power exponent of FFM on V2/F (unitless)") # Table 3A 'FFM on V2/F' = 1.18
-    e_ffm_vp <- 1.07; label("Power exponent of FFM on V3/F (unitless)") # Table 3A 'FFM on V3/F' = 1.07
+    cov_aag_cl <- -0.649; label("Power exponent of AGP on CL/F (unitless)") # Table 3A 'AGP on CL/F' = -0.649
+    cov_ffm_cl <- 0.652; label("Power exponent of FFM on CL/F (unitless)") # Table 3A 'FFM on CL/F' = 0.652
+    cov_aag_vc <- -1.06; label("Power exponent of AGP on V2/F (unitless)") # Table 3A 'AGP on V2/F' = -1.06
+    cov_ffm_vc <- 1.18; label("Power exponent of FFM on V2/F (unitless)") # Table 3A 'FFM on V2/F' = 1.18
+    cov_ffm_vp <- 1.07; label("Power exponent of FFM on V3/F (unitless)") # Table 3A 'FFM on V3/F' = 1.07
 
     # IIV: Table 3A prints NONMEM OMEGA variances.
     etalcl ~ 0.209 # Table 3A IIV 'CL/F' = 0.209
@@ -151,20 +151,20 @@ Tannenbaum_2020_solifenacin_oab <- function() {
 
     # Residual error: Table 3A prints NONMEM SIGMA variances; nlmixr2 takes
     # SDs, so each is square-rooted.
-    propSdLion <- sqrt(0.0174); label("Proportional residual SD, LION trial (fraction)") # Table 3A 'Proportional' = 0.0174 (variance)
-    addSdLion <- sqrt(1.64); label("Additive residual SD, LION trial (ng/mL)") # Table 3A 'Additive' = 1.64 (variance)
-    propSdGiraffe <- sqrt(0.015); label("Proportional residual SD, GIRAFFE single-dose trial (fraction)") # Table 3A 'Proportional (single-dose trial)' = 0.015 (variance)
-    addSdGiraffe <- fixed(0); label("Additive residual SD, GIRAFFE single-dose trial (ng/mL)") # Table 3A 'Additive (single-dose trial)' = 0 FIX
+    propSd_lion <- sqrt(0.0174); label("Proportional residual SD, LION trial (fraction)") # Table 3A 'Proportional' = 0.0174 (variance)
+    addSd_lion <- sqrt(1.64); label("Additive residual SD, LION trial (ng/mL)") # Table 3A 'Additive' = 1.64 (variance)
+    propSd_giraffe <- sqrt(0.015); label("Proportional residual SD, GIRAFFE single-dose trial (fraction)") # Table 3A 'Proportional (single-dose trial)' = 0.015 (variance)
+    addSd_giraffe <- fixed(0); label("Additive residual SD, GIRAFFE single-dose trial (ng/mL)") # Table 3A 'Additive (single-dose trial)' = 0 FIX
   })
 
   model({
     # Individual parameters (Table 3A; power covariate models, footnote b)
-    cl <- exp(lcl + etalcl) * (FFM / 24)^e_ffm_cl * (AAG / 0.67)^e_aag_cl
-    vc <- exp(lvc + etalvc) * (FFM / 24)^e_ffm_vc * (AAG / 0.67)^e_aag_vc
+    cl <- exp(lcl + etalcl) * (FFM / 24)^cov_ffm_cl * (AAG / 0.67)^cov_aag_cl
+    vc <- exp(lvc + etalvc) * (FFM / 24)^cov_ffm_vc * (AAG / 0.67)^cov_aag_vc
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag)
     q <- exp(lq)
-    vp <- exp(lvp) * (FFM / 24)^e_ffm_vp
+    vp <- exp(lvp) * (FFM / 24)^cov_ffm_vp
 
     kel <- cl / vc
     k12 <- q / vc
@@ -182,8 +182,8 @@ Tannenbaum_2020_solifenacin_oab <- function() {
     Cc <- 1000 * central / vc
 
     # Trial-specific combined error
-    propSd <- propSdGiraffe * STUDY_GIRAFFE + propSdLion * (1 - STUDY_GIRAFFE)
-    addSd <- addSdGiraffe * STUDY_GIRAFFE + addSdLion * (1 - STUDY_GIRAFFE)
+    propSd <- propSd_giraffe * STUDY_GIRAFFE + propSd_lion * (1 - STUDY_GIRAFFE)
+    addSd <- addSd_giraffe * STUDY_GIRAFFE + addSd_lion * (1 - STUDY_GIRAFFE)
     Cc ~ add(addSd) + prop(propSd)
   })
 }

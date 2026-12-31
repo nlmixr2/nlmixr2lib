@@ -19,8 +19,7 @@ McLaughlin_2024_tld_1 <- function() {
     "documented but not encoded structurally here (nlmixr2lib has no",
     "canonical occasion-column convention; see Hempel 2003 / Hong 2006",
     "precedents). Residual error is log-transformed-both-sides additive",
-    "on the log scale -- equivalent to proportional in nlmixr2's linear",
-    "space and encoded here as separate propSd per analyte. Distinct",
+    "on the log scale, with a separate SD per analyte. Distinct",
     "from Hempel 2003 (paediatric liposomal daunorubicin, total drug",
     "only) and Varatharajan 2016 (free daunorubicin + daunorubicinol",
     "in adult AML, no liposomal reservoir)."
@@ -56,7 +55,6 @@ McLaughlin_2024_tld_1 <- function() {
       description = "Body surface area at baseline. Enters as a power covariate on the free-doxorubicin central (V2) and peripheral (V3) volumes only; the paper screened BSA on V1 (entrapped) but the effect was not retained (Mc Laughlin 2024 Results / Covariate model paragraph).",
       units = "m^2",
       type = "continuous",
-      reference_category = "n/a -- used with power scaling (BSA / 1.75)^exponent. Reference BSA is the cohort median 1.75 m^2 (Mc Laughlin 2024 Results / Clinical data paragraph).",
       notes = paste(
         "Cohort median BSA 1.75 m^2 (range 1.44-2.44 m^2); 30 adults with",
         "advanced solid tumours, 80% female. The power exponents on V2",
@@ -64,7 +62,8 @@ McLaughlin_2024_tld_1 <- function() {
         "small central volume of free doxorubicin (V2 ~ 0.5 L) makes the",
         "BSA scaling steep but the effect was retained because it",
         "significantly improved model fit (Mc Laughlin 2024 Results /",
-        "Covariate model paragraph)."
+        "Covariate model paragraph).",
+        "Reference: n/a -- used with power scaling (BSA / 1.75)^exponent. Reference BSA is the cohort median 1.75 m^2 (Mc Laughlin 2024 Results / Clinical data paragraph)."
       ),
       source_name = "BSA"
     )
@@ -264,8 +263,8 @@ McLaughlin_2024_tld_1 <- function() {
     # (paper text following Table 2). BSA effect on V1 (entrapped)
     # was tested but not retained.
     # ---------------------------------------------------------------
-    e_bsa_vc <- 4.47                   ; label("Power exponent of BSA on V2; free doxorubicin central volume; reference BSA 1.75 m^2 (unitless)")      # Table 2 row V2_BSA, RSE 19%
-    e_bsa_vp <- 11.5                   ; label("Power exponent of BSA on V3; free doxorubicin peripheral volume; reference BSA 1.75 m^2 (unitless)")   # Table 2 row V3_BSA, RSE 18%
+    cov_bsa_vc <- 4.47                   ; label("Power exponent of BSA on V2; free doxorubicin central volume; reference BSA 1.75 m^2 (unitless)")      # Table 2 row V2_BSA, RSE 19%
+    cov_bsa_vp <- 11.5                   ; label("Power exponent of BSA on V3; free doxorubicin peripheral volume; reference BSA 1.75 m^2 (unitless)")   # Table 2 row V3_BSA, RSE 18%
 
     # ---------------------------------------------------------------
     # Inter-individual variability. CV% from Mc Laughlin 2024 Table 2
@@ -302,14 +301,11 @@ McLaughlin_2024_tld_1 <- function() {
     # 'a log-transformed both sides approach with an additive
     # component in the log-domain with separate and uncorrelated
     # parameters for each model species ... best characterised the
-    # residual unexplained variability.' Log-additive in NONMEM
-    # corresponds to proportional in nlmixr2's linear space (the CV
-    # the paper reports back-transforms to the propSd magnitude
-    # below).
-    # ---------------------------------------------------------------
-    propSd_Cc_entrapped <- 0.196       ; label("Proportional residual SD on entrapped doxorubicin concentration (fraction)")                  # Table 2 row RUV Entrapped doxorubicin = 19.6% CV, RSE 5%
-    propSd              <- 0.642       ; label("Proportional residual SD on free doxorubicin concentration (fraction)")                       # Table 2 row RUV Free doxorubicin = 64.2% CV, RSE 5%
-    propSd_doxol        <- 0.650       ; label("Proportional residual SD on doxorubicinol concentration (fraction)")                          # Table 2 row RUV Doxorubicinol = 65.0% CV, RSE 7%
+    # residual unexplained variability.' The tabulated %CV / 100 is used as
+    # the log-scale SD.
+    expSd_Cc_entrapped <- 0.196       ; label("Residual SD on the log scale, entrapped doxorubicin (unitless)")                  # Table 2 row RUV Entrapped doxorubicin = 19.6% CV, RSE 5%
+    expSd              <- 0.642       ; label("Residual SD on the log scale, free doxorubicin (unitless)")                       # Table 2 row RUV Free doxorubicin = 64.2% CV, RSE 5%
+    expSd_doxol        <- 0.650       ; label("Residual SD on the log scale, doxorubicinol (unitless)")                          # Table 2 row RUV Doxorubicinol = 65.0% CV, RSE 7%
   })
 
   model({
@@ -329,8 +325,8 @@ McLaughlin_2024_tld_1 <- function() {
     # BSA power scaling on the free-doxorubicin volumes (Mc Laughlin
     # 2024 Table 2 footnote b: V2 * (BSA / 1.75)^V2_BSA and
     # V3 * (BSA / 1.75)^V3_BSA).
-    vc        <- exp(lvc) * (BSA / 1.75)^e_bsa_vc
-    vp        <- exp(lvp) * (BSA / 1.75)^e_bsa_vp
+    vc        <- exp(lvc) * (BSA / 1.75)^cov_bsa_vc
+    vp        <- exp(lvp) * (BSA / 1.75)^cov_bsa_vp
 
     # ---------------------------------------------------------------
     # ODE system (amounts; mg). Liposomal reservoir 'entrapped'
@@ -362,8 +358,8 @@ McLaughlin_2024_tld_1 <- function() {
     Cc_doxol     <- central_doxol / vc_doxol
 
     # Residual error -- log-additive on each species (see ini() note).
-    Cc_entrapped ~ prop(propSd_Cc_entrapped)
-    Cc           ~ prop(propSd)
-    Cc_doxol     ~ prop(propSd_doxol)
+    Cc_entrapped ~ lnorm(expSd_Cc_entrapped)
+    Cc           ~ lnorm(expSd)
+    Cc_doxol     ~ lnorm(expSd_doxol)
   })
 }

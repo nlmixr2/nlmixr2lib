@@ -1,0 +1,25 @@
+names:
+- fibrinogen
+role: Fibrinogen (coagulation factor I), the soluble plasma protein that thrombin
+  converts to fibrin. In a consumption-coagulopathy model it is a turnover pool with
+  zero-order hepatic production, first-order loss, and a thrombin-driven conversion
+  term that depletes it; its concentration is the clinical read-out of the coagulopathy.
+source_aliases:
+- alias: Fg
+  note: '`Fg`, `C(3)`, `C3L` -- Gulati 2014 Eq 3 and Table 2.'
+  from: bullet
+- alias: fibrinogen
+  note: '`fibrinogen` -- the 62-state original model (Supplementary original_model.m
+    state 14) and the Wajima 2009 network carried by `Augustin_2023_warfarin_qsp.R`.'
+  from: bullet
+example_models:
+- Gulati_2014_brownSnakeVenom.R
+- Augustin_2023_warfarin_qsp.R
+notes: Holds the molar concentration (nmol/L); a model whose data are in g/L converts
+  to the observation inside `model()` rather than changing the state's units, and
+  names the observation `Cfibrinogen`. Distinct from `fibrin` (the insoluble polymer
+  product) and from fibrin(ogen) degradation products. Distinct from a fibrinogen-concentrate
+  replacement product modelled as an exogenous drug in `central` (`Bellon_2020_fibrinogen.R`),
+  where the dosed protein is the drug rather than an endogenous cascade species.
+gloss: canonical fibrinogen (factor I) concentration state
+section: Coagulation-cascade species (thrombin generation)

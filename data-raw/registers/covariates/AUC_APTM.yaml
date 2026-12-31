@@ -1,0 +1,41 @@
+names:
+- AUC_APTM
+type: continuous
+scope: specific
+units: h*ug/mL
+description: 'APTM area under the plasma concentration-time curve after a single oral
+  dose, used as the numerator of the AUC/MIC PK/PD index that drives an in vivo antibacterial
+  exposure-response model. Yang 2026 sampled plasma from *Mycoplasma gallisepticum*-infected
+  chickens by LC-MS/MS, derived the exposure non-compartmentally in Phoenix WinNonlin,
+  and regressed it on dose so the index could be extrapolated to the eight doses of
+  the efficacy arm; because that source publishes no structural compartmental PK model,
+  the PD model consumes AUC_APTM directly as a covariate rather than integrating a
+  PK ODE. The model forms the PK/PD index AUC/MIC by dividing this covariate by the
+  challenge strain''s MIC. Units: equivalently `mg*h/L`. Note that Yang 2026 Table
+  2 tabulates `h*ng/mL`, so divide the tabulated value by 1000; this keeps the AUC/MIC
+  ratio consistent with a `mic` expressed in ug/mL. Document per-model via `covariateData[[AUC_APTM]]$units`
+  if a different exposure unit is reported.'
+source_aliases:
+- alias: AUCINF
+  note: '`AUCINF` -- the Table 2 row the values actually come from.'
+  from: bullet
+example_models: Yang_2026_APTM_aucmic.R
+notes: 'Reference: set to 0 for untreated control records so the sigmoid term `Imax
+  * (AUC_APTM/MIC)^gamma / (IC50^gamma + (AUC_APTM/MIC)^gamma)` vanishes and the predicted
+  72 h change in lung mycoplasma load reduces to the control value `E0`. Specific
+  scope -- APTM-specific. Member of the `AUC_<DRUG>` family; `AUC_AMPH` is the closest
+  structural analogue, being likewise the plasma/medium exposure of a novel pleuromutilin
+  derivative tested against *M. gallisepticum* strain S6 and handed to a sigmoid PK/PD-index
+  model in place of a PK ODE, and originating from the same laboratory (Ding H, South
+  China Agricultural University). Follows the `AUCMIC_TYLO` entry''s rule for choosing
+  between the two families: Yang 2026 does report the challenge strain''s MIC, so
+  the absolute-AUC form plus a model `mic` parameter is used rather than the ratio-carrying
+  `AUCMIC_<DRUG>` form, which lets a user re-target the model to an isolate of different
+  susceptibility. Unlike `AUC_AMPH`, `AUC_TILM` and `AUC_CEFQ`, this column is **not**
+  a per-24-h-interval exposure updated across a multi-day course: Yang 2026''s in
+  vivo readout is a single cross-sectional count at 72 h, so the covariate carries
+  one single-dose exposure per dose group and is time-invariant. The paired Cmax/MIC
+  index of the same paper is registered separately as `CMAX_APTM`.'
+gloss: canonical for plasma AUC of APTM, the pleuromutilin derivative 14-O-[(4-amino-6-hydroxy-pyrimidine-2-yl)
+  thioacetyl] mutilin
+section: Drug exposure metrics

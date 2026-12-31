@@ -1,0 +1,25 @@
+names:
+- irak4_pbmccfb
+- irak4_monocytecfb
+- irak4_lymphocytecfb
+role: 'Signed percent change from the subject''s own pre-dose value in intracellular
+  interleukin-1 receptor-associated kinase 4 (IRAK4) protein, measured by flow cytometry
+  in peripheral blood mononuclear cells (`irak4_pbmccfb`), monocytes (`irak4_monocytecfb`)
+  or lymphocytes (`irak4_lymphocytecfb`): `100 * (IRAK4(t) - IRAK4(0)) / IRAK4(0)`.
+  The target-engagement endpoint of IRAK4 degraders. **Sign convention: NEGATIVE for
+  drug effect** (`-80` = an 80% reduction). Algebraic outputs in the founding models
+  (no ODE state).'
+example_models:
+- Agarwal_2025_kt474_irak4_pbmc.R
+- Agarwal_2025_kt474_irak4_monocyte.R
+- Agarwal_2025_kt474_irak4_lymphocyte.R
+notes: Named under the `<state>cfb` change-from-baseline convention (see `bcvacfb`);
+  like `crcfb` and `ocsdosecfb` it is a PERCENT change, so a model of absolute IRAK4
+  (fluorescence intensity, or an amount from mass spectrometry) should register a
+  sibling rather than overload these names. The cell-population token is part of the
+  name because the three populations were fitted separately and differ in E0 and IC50.
+  IRAK4 in PBMCs measured by mass spectrometry (Ackerman 2023) is a different assay
+  with deeper measured reductions; a model of it should register a sibling with an
+  assay token rather than reuse `irak4_pbmccfb`.
+gloss: canonical percent change from baseline in blood-cell IRAK4 protein output
+section: Paper-specific PD-endpoint output states

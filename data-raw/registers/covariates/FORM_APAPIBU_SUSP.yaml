@@ -1,0 +1,23 @@
+names:
+- FORM_APAPIBU_SUSP
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject received the fixed-dose acetaminophen + ibuprofen combination
+  as the manufactured ready-to-use oral suspension (Maxigesic Oral Suspension, 160
+  mg acetaminophen + 48 mg ibuprofen per 5 mL); 0 = any other formulation of the same
+  combination (film-coated tablet or sachet). Per-dose-occasion indicator because
+  the source studies are crossovers in which each participant receives several formulations.
+reference_category: 0 (the film-coated tablet when the sibling `FORM_POWDER` is also
+  0).
+example_models:
+- Morse_2022_acetaminophen.R
+- Morse_2022_ibuprofen.R
+notes: Auto-approved member of the `FORM_<drug>_<formulation>` family, with the drug
+  token `APAPIBU` naming the acetaminophen + ibuprofen combination product because
+  both drugs' models carry the same indicator. Not `FORM_SUSPENSION`, which is defined
+  for an extemporaneously compounded suspension, nor `FORM_UNDILUTED_SUSP` / `FORM_UNDIL_SUSP`,
+  which encode a dilution contrast for a single product. Promote to a general manufactured-oral-suspension
+  canonical if a second drug needs the same contrast.
+gloss: canonical for the acetaminophen + ibuprofen ready-to-use oral suspension indicator
+section: Formulation / assay / study

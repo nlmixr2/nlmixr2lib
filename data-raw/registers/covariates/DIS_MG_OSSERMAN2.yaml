@@ -1,0 +1,26 @@
+names:
+- DIS_MG_OSSERMAN2
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject has myasthenia gravis of Osserman clinical class IIa (mild
+  generalized) or IIb (moderate generalized), 0 = otherwise. Time-fixed per subject.
+  Member of the mutually-exclusive `DIS_MG_OSSERMAN2` / `DIS_MG_OSSERMAN34` pair;
+  both = 0 selects the Osserman class I (ocular) reference.
+reference_category: 0 (Osserman class I when `DIS_MG_OSSERMAN2` and `DIS_MG_OSSERMAN34`
+  are both 0).
+source_aliases:
+- alias: OSSERMANB
+  note: '`OSSERMANB` (`OSM` = 2 or 3) -- used in `Chen_2023_tacrolimus.R` (Chen 2023
+    supplementary NONMEM `$PRED`; source column `OSM` codes 1 = I, 2 = IIa, 3 = IIb,
+    4 = III, 5 = IV).'
+  from: bullet
+example_models: Chen_2023_tacrolimus.R
+notes: The IIa + IIb pooling is the founding paper's, made because of small strata;
+  a future paper that keeps IIa and IIb apart should register `DIS_MG_OSSERMAN2A`
+  / `DIS_MG_OSSERMAN2B` rather than overload this name. Distinct from the MG-ADL score
+  covariate `SCORE_MGADL`, which is a symptom-severity instrument rather than a clinical
+  class. The covariate-effect parameter form is `cov_osserman2_<param>`; a separately
+  estimated stratum value takes the `_osserman2` stratum suffix (`lrbase_osserman2`).
+gloss: canonical for Osserman class IIa or IIb myasthenia-gravis indicator
+section: 'Ophthalmology: geographic atrophy lesion characteristics'

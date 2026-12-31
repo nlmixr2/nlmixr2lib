@@ -33,7 +33,13 @@ Calderin_2025_isoniazid <- function() {
     "Population pharmacokinetics of pyrazinamide and isoniazid in plasma and",
     "cerebrospinal fluid from South African adults with tuberculous",
     "meningitis. Antimicrob Agents Chemother 69(8):e00099-25.",
-    "doi:10.1128/aac.00099-25",
+    "doi:10.1128/aac.00099-25.",
+    "Also presented as Calderin JM, Wasserman S, Resendiz-Galvan JE,",
+    "Abdelgawad N, Davis A, Stek C, Wiesner L, Wilkinson RJ, Denti P.",
+    "Population pharmacokinetic analysis of isoniazid in plasma and",
+    "cerebrospinal fluid from adults with HIV-associated tuberculosis",
+    "meningitis. PAGE 32 (2024) Abstr 10946",
+    "[www.page-meeting.org/?abstract=10946].",
     sep = " "
   )
   vignette <- "Calderin_2025_pyrazinamide_isoniazid_tbm"
@@ -82,7 +88,6 @@ Calderin_2025_isoniazid <- function() {
       units = "kg",
       type = "continuous",
       source_name = "FFM",
-      reference_value = 45,
       notes = paste(
         "Cohort median FFM 45 kg (range 30-59), Table 1. The S10 control",
         "stream carries two allometric references: ALLMCL_FFM = (FFM/45)^0.75",
@@ -210,9 +215,9 @@ Calderin_2025_isoniazid <- function() {
 
     # Allometric exponents fixed a priori, not estimated: "the exponents for
     # clearance and volume were fixed to 0.75 and 1, respectively".
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent on fat-free mass for clearance-type parameters (unitless)")             # Methods, Pharmacokinetic modeling; S10 ALLMCL_FFM = (FFM/45)**0.75
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent on fat-free mass for volume-type parameters (unitless)")                # Methods, Pharmacokinetic modeling; S10 ALLMV_FFM = (FFM/45)
 
     # --- Well-stirred liver. Both values are fixed from the literature, not
@@ -221,7 +226,7 @@ Calderin_2025_isoniazid <- function() {
     # reports the value rescaled to the cohort median, 90*(45/56.1)^0.75 =
     # 76.3 L/h, so the control stream's 90 L/h at 56.1 kg is the parameter
     # and 76.3 L/h is its typical-individual consequence.
-    lqh <- fixed(log(90))
+    lq_liver <- fixed(log(90))
     label("Log of hepatic plasma flow at FFM 56.1 kg (L/h)")                               # Methods "typical value of hepatic blood flow (Qh) was fixed at 90 L/h, which corresponds to a 70 kg male"; S10 $THETA 11 (90) FIX with ALLMCL_FFM_HEP = (FFM/56.1)**0.75; Table 2 footnote e
     fu <- fixed(0.95)
     label("Unbound fraction of isoniazid in plasma (fraction)")                                      # Methods "the unbound fraction of isoniazid was fixed at 95%"; S10 $THETA 12 (0.95) FIX
@@ -241,7 +246,7 @@ Calderin_2025_isoniazid <- function() {
     # control stream, whose $THETA block holds initial estimates only.
     lke0 <- log(log(2) / 3.87)
     label("Log of the plasma-to-CSF equilibration rate constant (1/h)")                           # Table 2 Plasma-to-CSF equilibrium half-life 3.87 h (2.47-7.59) -> ke0 = log(2)/3.87 = 0.179 1/h
-    lppc <- log(1.04)
+    lkp_csf <- log(1.04)
     label("Log of the CSF-to-plasma pseudo-partition coefficient (unitless)")                     # Table 2 CSF-to-plasma pseudo-partition coefficient 1.04 (0.76-1.38)
 
     # --- Random effects. As for the companion pyrazinamide model, Table 2
@@ -317,17 +322,17 @@ Calderin_2025_isoniazid <- function() {
     # 3. Individual parameters, all allometrically scaled on fat-free mass
     # against the 45 kg cohort median. Hepatic plasma flow uses its own
     # 56.1 kg reference (S10 ALLMCL_FFM_HEP).
-    clint <- exp(lclint_typ + etalclint) * (FFM / 45)^e_ffm_cl
-    vc <- exp(lvc) * (FFM / 45)^e_ffm_vc
-    vp <- exp(lvp) * (FFM / 45)^e_ffm_vc
-    q <- exp(lq) * (FFM / 45)^e_ffm_cl
-    qh <- exp(lqh) * (FFM / 56.1)^e_ffm_cl
+    clint <- exp(lclint_typ + etalclint) * (FFM / 45)^cov_ffm_cl
+    vc <- exp(lvc) * (FFM / 45)^cov_ffm_vc
+    vp <- exp(lvp) * (FFM / 45)^cov_ffm_vc
+    q <- exp(lq) * (FFM / 45)^cov_ffm_cl
+    q_liver <- exp(lq_liver) * (FFM / 56.1)^cov_ffm_cl
     ka <- exp(lka + iov_ka)
     mtt <- exp(lmtt + iov_mtt)
     ntr <- exp(lntr)
     fdepot <- exp(lfdepot + iov_fdepot)
     ke0 <- exp(lke0)
-    ppc <- exp(lppc)
+    kp_csf <- exp(lkp_csf)
 
     # 4. Well-stirred liver. EH is the fraction extracted on a single pass;
     # FH is the fraction of the absorbed dose surviving first pass, and
@@ -335,9 +340,9 @@ Calderin_2025_isoniazid <- function() {
     #   S10: EH = (CLINT*FU)/((CLINT*FU)+QH)
     #        FH = 1 - EH
     #        K20 = QH*EH/V
-    eh <- (clint * fu) / (clint * fu + qh)
+    eh <- (clint * fu) / (clint * fu + q_liver)
     fh <- 1 - eh
-    k20 <- qh * eh / vc
+    k20 <- q_liver * eh / vc
     k23 <- q / vc
     k32 <- q / vp
 
@@ -376,7 +381,7 @@ Calderin_2025_isoniazid <- function() {
       k23 * central + k32 * peripheral1
     d/dt(peripheral1) <- k23 * central - k32 * peripheral1
     # The CSF state holds a concentration, not an amount (supplementary S2).
-    d/dt(csf) <- ke0 * (ppc * Cc - csf)
+    d/dt(csf) <- ke0 * (kp_csf * Cc - csf)
 
     # The dose amount is delivered entirely through the transit density, so
     # the ordinary bolus into the depot is suppressed (S10 $PK sets F1 = 0).

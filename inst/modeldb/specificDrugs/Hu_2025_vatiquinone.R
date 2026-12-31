@@ -111,7 +111,7 @@ Hu_2025_vatiquinone <- function() {
         "Used COMPLEMENTED in model(): the paper's own indicator is FST",
         "('FSTi is set to 1 in the fasted state', Hu 2025 Section 2.3), so",
         "the canonical column maps as FST = 1 - FED and the effect enters as",
-        "exp(e_fasted_fdepot * (1 - FED)). Only the 6 participants in the",
+        "exp(cov_fasted_fdepot * (1 - FED)). Only the 6 participants in the",
         "EPI743-12-001 food-effect crossover contributed fasted records",
         "(Supplementary Table S1: 6/343 fasted, 6 liquid, 331 medium fat), so",
         "the fasted arm is a deliberate crossover challenge rather than a",
@@ -345,9 +345,9 @@ Hu_2025_vatiquinone <- function() {
     # ------------------------------------------------------------------------
     lka       <- log(0.200) ;    label("First-order absorption rate constant Ka (1/h)")
     # Hu 2025 Table 2 theta 2: Ka = 0.200 1/h (ASE 0.016, 90% CI 0.173; 0.228)
-    ltlag1    <- log(2.787) ;    label("First-order absorption lag time TLAG1 (h)")
+    ltlag    <- log(2.787) ;    label("First-order absorption lag time TLAG1 (h)")
     # Hu 2025 Table 2 theta 4: TLAG1 = 2.787 h (ASE 0.044, 90% CI 2.715; 2.859)
-    ld0       <- log(6.034) ;    label("Zero-order absorption duration TK0 / D2 (h)")
+    ld1       <- log(6.034) ;    label("Zero-order absorption duration TK0 / D2 (h)")
     # Hu 2025 Table 2 theta 3: TK0 = 6.034 h (ASE 0.102, 90% CI 5.866; 6.203)
     logitffo  <- logit(0.744) ;  label("Logit fraction of the absorbed dose entering the first-order arm; FK0 (unitless)")
     # Hu 2025 Table 2 theta 1: FK0 = 0.744 (ASE 0.021, 90% CI 0.710; 0.779);
@@ -376,24 +376,24 @@ Hu_2025_vatiquinone <- function() {
     # which the Discussion quotes back as "a 50% reduction in relative
     # bioavailability (FK0) and a 40% decrease in clearance".
     # ------------------------------------------------------------------------
-    e_wt_cl                   <- 0.915 ;    label("Power exponent of (WT / 65 kg) on CL/F (unitless)")
+    cov_wt_cl                   <- 0.915 ;    label("Power exponent of (WT / 65 kg) on CL/F (unitless)")
     # Hu 2025 Table 2 theta 14: BWT on CL/F = 0.915 (ASE 0.123, 90% CI 0.712; 1.118)
-    e_bmi_cl                  <- -0.975 ;   label("Power exponent of (BMI / 21.6 kg/m^2) on CL/F (unitless)")
+    cov_bmi_cl                  <- -0.975 ;   label("Power exponent of (BMI / 21.6 kg/m^2) on CL/F (unitless)")
     # Hu 2025 Table 2 theta 17: BMI on CL/F = -0.975 (ASE 0.249, 90% CI -1.386; -0.564)
-    e_wt_vc                   <- fixed(1) ; label("Power exponent of (WT / 65 kg) on V/F (unitless)")
+    cov_wt_vc                   <- fixed(1) ; label("Power exponent of (WT / 65 kg) on V/F (unitless)")
     # Hu 2025 Section 2.3 V equation: the exponent is printed as the literal 1
     # and has no corresponding row in Table 2, so it is fixed, not estimated.
-    e_dis_frda_cl             <- -0.406 ;   label("Linear-deviation effect of Friedreich's ataxia on CL/F (unitless)")
+    cov_dis_frda_cl             <- -0.406 ;   label("Linear-deviation effect of Friedreich's ataxia on CL/F (unitless)")
     # Hu 2025 Table 2 theta 15: Disease FA on CL/F = -0.406 (ASE 0.082, 90% CI -0.541; -0.272)
-    e_dis_frda_fdepot         <- -0.501 ;   label("Linear-deviation effect of Friedreich's ataxia on relative bioavailability (unitless)")
+    cov_dis_frda_fdepot         <- -0.501 ;   label("Linear-deviation effect of Friedreich's ataxia on relative bioavailability (unitless)")
     # Hu 2025 Table 2 theta 16: Disease FA on FK0 = -0.501 (ASE 0.057, 90% CI -0.595; -0.408)
-    e_conmed_itraconazole_cl  <- -1.446 ;   label("Log-scale effect of concomitant itraconazole on CL/F (unitless)")
+    cov_conmed_itraconazole_cl  <- -1.446 ;   label("Log-scale effect of concomitant itraconazole on CL/F (unitless)")
     # Hu 2025 Table 2 theta 10: Itraconazole on CL/F = -1.446 (ASE 0.175, 90% CI -1.735; -1.158)
-    e_conmed_rifampicin_cl    <- 0.704 ;    label("Log-scale effect of concomitant rifampicin on CL/F (unitless)")
+    cov_conmed_rifampicin_cl    <- 0.704 ;    label("Log-scale effect of concomitant rifampicin on CL/F (unitless)")
     # Hu 2025 Table 2 theta 11: Rifampin on CL/F = 0.704 (ASE 0.099, 90% CI 0.541; 0.867)
-    e_fed_liquidsupp_fdepot   <- -2.671 ;   label("Log-scale effect of a liquid PediaSure meal on relative bioavailability (unitless)")
+    cov_fed_liquidsupp_fdepot   <- -2.671 ;   label("Log-scale effect of a liquid PediaSure meal on relative bioavailability (unitless)")
     # Hu 2025 Table 2 theta 12: Liquid PediaSure on FK0 = -2.671 (ASE 0.130, 90% CI -2.886; -2.457)
-    e_fasted_fdepot           <- -3.324 ;   label("Log-scale effect of the fasted state on relative bioavailability (unitless)")
+    cov_fasted_fdepot           <- -3.324 ;   label("Log-scale effect of the fasted state on relative bioavailability (unitless)")
     # Hu 2025 Table 2 theta 13: Fasted statuses on FK0 = -3.324 (ASE 0.167, 90% CI -3.599; -3.050).
     # Applied to (1 - FED) because the canonical column is oriented fed = 1
     # while the paper's FST indicator is oriented fasted = 1.
@@ -478,27 +478,27 @@ Hu_2025_vatiquinone <- function() {
     # fasted = 1; see covariateData[["FED"]]$notes.
     # ---------------------------------------------------------------------
     frel <- exp(lfdepot +
-                  e_fed_liquidsupp_fdepot * FED_LIQUIDSUPP +
-                  e_fasted_fdepot * (1 - FED)) *
-      (1 + e_dis_frda_fdepot * DIS_FRDA)
+                  cov_fed_liquidsupp_fdepot * FED_LIQUIDSUPP +
+                  cov_fasted_fdepot * (1 - FED)) *
+      (1 + cov_dis_frda_fdepot * DIS_FRDA)
 
     # ---------------------------------------------------------------------
     # Individual disposition parameters.
     # ---------------------------------------------------------------------
     cl <- exp(lcl + etalcl +
-                e_conmed_itraconazole_cl * CONMED_ITRACONAZOLE +
-                e_conmed_rifampicin_cl * CONMED_RIFAMPICIN) *
-      (1 + e_dis_frda_cl * DIS_FRDA) *
-      (WT / wt_ref) ^ e_wt_cl *
-      (BMI / bmi_ref) ^ e_bmi_cl
-    vc <- exp(lvc) * (WT / wt_ref) ^ e_wt_vc
+                cov_conmed_itraconazole_cl * CONMED_ITRACONAZOLE +
+                cov_conmed_rifampicin_cl * CONMED_RIFAMPICIN) *
+      (1 + cov_dis_frda_cl * DIS_FRDA) *
+      (WT / wt_ref) ^ cov_wt_cl *
+      (BMI / bmi_ref) ^ cov_bmi_cl
+    vc <- exp(lvc) * (WT / wt_ref) ^ cov_wt_vc
     q  <- exp(lq)
     vp <- exp(lvp)
 
     # Absorption parameters.
     ka    <- exp(lka)
-    tlag1 <- exp(ltlag1)
-    d0    <- exp(ld0)
+    tlag <- exp(ltlag)
+    d1    <- exp(ld1)
     ffo   <- expit(logitffo)
 
     # Micro-constants.
@@ -529,10 +529,10 @@ Hu_2025_vatiquinone <- function() {
     d/dt(peripheral1) <-               k12 * central - k21 * peripheral1
 
     f(depot)     <- frel * ffo
-    alag(depot)  <- tlag1
+    alag(depot)  <- tlag
 
     f(central)   <- frel * (1 - ffo)
-    dur(central) <- d0
+    dur(central) <- d1
 
     # ---------------------------------------------------------------------
     # Observation. Doses are in mg and vc is in L, so central/vc is mg/L;

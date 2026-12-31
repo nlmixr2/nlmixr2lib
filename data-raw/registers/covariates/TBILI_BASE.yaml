@@ -1,0 +1,26 @@
+names:
+- TBILI_BASE
+type: continuous
+scope: specific
+units: (model-specific)
+description: 'Per-subject baseline total serum bilirubin, time-fixed. Used when a
+  source paper enters the subject''s baseline TBILI as a constant column alongside
+  the time-varying `TBILI` column under Wahlby 2004''s extended covariate-model decomposition
+  (Br J Clin Pharmacol 2004;58(4):367-377). The within-subject delta is computed in
+  `model` as `(TBILI - TBILI_BASE)`. Units: mg/dL or umol/L -- match the units of
+  the paired `TBILI` column and document per-model via `covariateData[[TBILI_BASE]]$units`.'
+source_aliases:
+- alias: BBIL
+  note: '`BBIL` (baseline total bilirubin) -- Wahlby 2004 source-column convention;
+    used in `Wahlby_2004_pefloxacin.R` and `Wahlby_2004_paclitaxel_myelosuppression.R`.'
+  from: bullet
+example_models:
+- Wahlby_2004_pefloxacin.R
+- Wahlby_2004_paclitaxel_myelosuppression.R
+notes: 'Reference: typically used as `(TBILI_BASE - ref)` in a linear or linear-exp
+  effect. Specific scope because the BCOV/DCOV decomposition is paper-defined. Promote
+  to `general` if a second paper ratifies. Distinct from `DBIL` (direct/conjugated
+  bilirubin, a clinical-chemistry concept) -- TBILI_BASE is a methodologic baseline-snapshot
+  column, not a separate biomarker.'
+gloss: canonical for per-subject baseline total bilirubin (time-fixed)
+section: Renal-replacement-therapy (RRT) family -- section-header policy

@@ -1,0 +1,466 @@
+---
+title: "Hydrolyzed fumonisin B1 (Antonissen 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Hydrolyzed fumonisin B1 (Antonissen 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Antonissen_2020_hydrolyzedFumonisinB1_chicken"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Antonissen_2020_hydrolyzedFumonisinB1_chicken"))$description`
+* Article: [Toxins (Basel). 2020;12(6):413](https://doi.org/10.3390/toxins12060413)
+* Supplement: [Supplementary Materials (Figure S1)](https://www.mdpi.com/2072-6651/12/6/413/s1)
+
+# Population
+
+Sixteen 1-day-old Ross 308 broiler chickens (8 male, 8 female) were fed a
+mycotoxin-free commercial starter diet during week 1 and then randomized into
+two groups of 8 birds (4 male / 4 female each) from day 8 to day 24: a control
+grower diet free of detectable mycotoxins, or an experimentally contaminated
+grower diet containing 10.8 mg fumonisin B1 (FB1), 3.3 mg FB2, and 1.5 mg
+FB3/kg feed (Methods Sections 4.2 and 4.3). Mean (+/- SD) body weight at day 21
+did not differ between groups (974 +/- 109 g for control vs. 1036 +/- 110 g for
+the fumonisins-contaminated diet, p = 0.820; Results Section 2).
+
+Birds received a single 1.25 mg/kg body weight bolus of hydrolyzed fumonisin B1
+(HFB1) either intravenously (IV, wing vein) or orally (PO) in a two-way
+crossover design on days 21 and 24 separated by a 2-day washout, with overnight
+fasting (8 h before until 3 h after dosing). Blood was drawn from the leg vein
+before dosing (0 h) and at 5, 10, 20, 30, 40, 50 min and 1, 1.5, 2, 3, 4, 6,
+and 9 h post-administration and assayed for HFB1 by UPLC-MS/MS (LOQ 2.5 ng/mL).
+After oral dosing, most plasma concentrations were below the LOQ, so only the
+IV data (n = 16 birds) were modelled by nonlinear mixed-effects modelling
+(QRPEM in Phoenix NLME). Prior experimental diet did not significantly improve
+`-2LL` for any structural parameter and was not retained in the final model
+(Results Section 2, Methods Section 4.5, and Table 1).
+
+The same information is available programmatically via the model's `population`
+metadata (`rxode2::rxode(readModelDb("Antonissen_2020_hydrolyzedFumonisinB1_chicken"))$population`).
+
+# Source trace
+
+Per-parameter provenance is recorded as an in-file comment beside each `ini()`
+entry in `inst/modeldb/specificDrugs/Antonissen_2020_hydrolyzedFumonisinB1_chicken.R`.
+The table below collects them in one place for review.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lvc` (`Vc`) | `log(3.68)` L/kg (RSE 23.47%) | Table 1, row `Vc (L/kg)`, column `Tvtheta` |
+| `lvp` (`Vp`) | `log(5.04)` L/kg (RSE 41.47%) | Table 1, row `Vp (L/kg)`, column `Tvtheta` |
+| `lcl` (`Cl`) | `log(16.39)` L/kg/h (RSE 12.67%) | Table 1, row `Cl (L/kg*h)`, column `Tvtheta` |
+| `lq` (`Q`) | `log(8.34)` L/kg/h (RSE 41.37%) | Table 1, row `Q (L/kg*h)`, column `Tvtheta` |
+| `etalvc` | `0.095` (variance, ~31.6% CV) | Table 1, row `Vc (L/kg)`, column `omega` and footnote |
+| `etalvp` | `0.009` (variance, ~9.5% CV) | Table 1, row `Vp (L/kg)`, column `omega` and footnote |
+| `etalcl` | `0.126` (variance, ~36.7% CV) | Table 1, row `Cl (L/kg*h)`, column `omega` and footnote |
+| `etalq` | `0.391` (variance, ~69.2% CV) | Table 1, row `Q (L/kg*h)`, column `omega` and footnote |
+| `propSd` | `fixed(0)` (fraction) | Methods 4.5 Equation (3) specifies multiplicative error; magnitude unreported in Table 1 and supplement |
+| Exponential IIV (`exp(lX + etaX)`) | n/a | Methods 4.5 Equation (2) |
+| Two-compartment IV ODEs (`d/dt(central)`, `d/dt(peripheral1)`) | n/a | Methods 4.5 Equation (1) (see Assumptions and deviations for LHS typo) and Table 1 secondary parameters |
+| Observation `Cc <- 1000 * central / vc` | n/a | Dose in mg/kg (Methods 4.3), volume in L/kg (Table 1), concentration in ng/mL (Table 1 and Figure 2) |
+| Residual error `Cc ~ prop(propSd)` | n/a | Methods 4.5 Equation (3), `Cobs = Cpred * (1 + eps)` |
+
+# Virtual cohort
+
+Original individual chicken plasma concentrations are not published in
+machine-readable form. Because the final model contains no covariates and every
+volume and clearance is normalized to body weight (L/kg and L/kg/h), the
+virtual cohort consists of 200 broiler chickens receiving a single 1.25 mg/kg
+IV bolus into `central` at `time = 0`. The observation grid includes all study
+sampling times (5, 10, 20, 30, 40, 50, 60, 90, 120, 180, 240, 360, and 540 min)
+plus intermediate points through 9 h for accurate non-compartmental integration.
+
+```{r cohort}
+set.seed(20200413)
+
+study_times_min <- c(0, 5, 10, 20, 30, 40, 50, 60, 90, 120, 180, 240, 360, 540)
+study_times_h <- study_times_min / 60
+dense_times_h <- sort(unique(c(
+  study_times_h,
+  seq(0, 1, by = 0.02),
+  seq(1, 9, by = 0.1)
+)))
+
+make_cohort <- function(n, dose_mgkg = 1.25, times_h = dense_times_h,
+                        treatment = "IV 1.25 mg/kg", id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  doses <- tibble::tibble(
+    id = ids,
+    time = 0,
+    amt = dose_mgkg,
+    evid = 1L,
+    cmt = "central",
+    treatment = treatment
+  )
+  obs <- tidyr::crossing(id = ids, time = times_h) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      treatment = treatment
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events <- make_cohort(n = 200L)
+ev_typical <- make_cohort(n = 1L)
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Antonissen_2020_hydrolyzedFumonisinB1_chicken")
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = "treatment",
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame()
+
+mod_typical <- mod |> rxode2::zeroRe()
+sim_typical <- rxode2::rxSolve(
+  mod_typical,
+  events = ev_typical,
+  keep = "treatment",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+if (is.null(sim_typical$id)) sim_typical$id <- 1L
+
+stopifnot(
+  all(is.finite(sim$Cc)),
+  all(sim$Cc >= -1e-6 * max(sim$Cc, na.rm = TRUE)),
+  all(is.finite(sim_typical$Cc)),
+  all(sim_typical$Cc >= -1e-6 * max(sim_typical$Cc, na.rm = TRUE))
+)
+```
+
+We first verify that the packaged two-compartment ODE system reproduces all
+seven computed secondary parameters reported in Table 1 of Antonissen (2020)
+for the typical chicken.
+
+```{r secondary-check}
+vc <- 3.68
+vp <- 5.04
+cl <- 16.39
+q <- 8.34
+dose_ugkg <- 1250 # 1.25 mg/kg = 1250 ug/kg
+
+k10 <- cl / vc
+k12 <- q / vc
+k21 <- q / vp
+b_sum <- k10 + k12 + k21
+alpha <- (b_sum + sqrt(b_sum^2 - 4 * k10 * k21)) / 2
+beta <- (b_sum - sqrt(b_sum^2 - 4 * k10 * k21)) / 2
+
+sec_tbl <- tibble::tribble(
+  ~parameter, ~units, ~published, ~model_typical,
+  "Vss",       "L/kg",    8.72,   vc + vp,
+  "AUC0-inf",  "ng*h/mL", 76.26,  dose_ugkg / cl,
+  "C0",        "ng/mL",   339.59, sim_typical$Cc[sim_typical$time == 0][1],
+  "Ke",        "1/h",     4.45,   k10,
+  "MRT",       "h",       0.53,   (vc + vp) / cl,
+  "T1/2alpha", "h",       0.09,   log(2) / alpha,
+  "T1/2beta",  "h",       0.69,   log(2) / beta
+) |>
+  dplyr::mutate(
+    pct_diff = 100 * (model_typical - published) / published
+  )
+
+stopifnot(max(abs(sec_tbl$pct_diff)) < 5)
+
+sec_tbl |>
+  dplyr::mutate(
+    published = round(published, 2),
+    model_typical = round(model_typical, 3),
+    pct_diff = round(pct_diff, 2)
+  ) |>
+  dplyr::rename(
+    "Secondary parameter" = parameter,
+    "Units" = units,
+    "Table 1 (Antonissen 2020)" = published,
+    "Typical model" = model_typical,
+    "% diff" = pct_diff
+  ) |>
+  knitr::kable(
+    caption = "Typical-value secondary toxicokinetic parameters compared against Antonissen (2020) Table 1."
+  )
+```
+
+# Replicate published figures
+
+Figure 2 of Antonissen (2020) plots the mean + SD plasma HFB1 concentration on
+a log10 scale from 1 to 1000 ng/mL over 0 to 360 min after a single 1.25 mg/kg
+IV bolus in the control and fumonisins-contaminated diet groups. Because the
+final model pools both diet groups (no diet covariate retained), the figure
+below overlays the simulated 5th-95th percentile band, simulated median,
+typical-value curve, and simulated mean + SD at the protocol sampling times
+(5 to 360 min).
+
+```{r figure-2, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 2 of Antonissen (2020): semilog plasma HFB1 profile over 0-360 min.
+sim_fig2 <- sim |>
+  dplyr::filter(time > 0, time <= 6) |>
+  dplyr::mutate(time_min = time * 60)
+
+vpc_fig2 <- sim_fig2 |>
+  dplyr::group_by(time_min) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    mean_cc = mean(Cc, na.rm = TRUE),
+    sd_cc = sd(Cc, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+typ_fig2 <- sim_typical |>
+  dplyr::filter(time > 0, time <= 6) |>
+  dplyr::mutate(time_min = time * 60)
+
+sample_pts_min <- c(5, 10, 20, 30, 40, 50, 60, 90, 120, 180, 240, 360)
+mean_sd_pts <- vpc_fig2 |>
+  dplyr::filter(vapply(time_min, function(tm) any(abs(tm - sample_pts_min) < 1e-6), logical(1)))
+
+ggplot2::ggplot(vpc_fig2, ggplot2::aes(x = time_min)) +
+  ggplot2::geom_ribbon(
+    ggplot2::aes(ymin = pmax(Q05, 0.1), ymax = Q95),
+    fill = "steelblue",
+    alpha = 0.25
+  ) +
+  ggplot2::geom_line(ggplot2::aes(y = Q50, linetype = "Simulated median"), color = "steelblue4", linewidth = 0.8) +
+  ggplot2::geom_line(
+    data = typ_fig2,
+    ggplot2::aes(y = Cc, linetype = "Typical value"),
+    color = "black",
+    linewidth = 0.8
+  ) +
+  ggplot2::geom_errorbar(
+    data = mean_sd_pts,
+    ggplot2::aes(ymin = mean_cc, ymax = mean_cc + sd_cc),
+    width = 6,
+    color = "grey30",
+    linewidth = 0.4
+  ) +
+  ggplot2::geom_point(
+    data = mean_sd_pts,
+    ggplot2::aes(y = mean_cc),
+    color = "grey20",
+    size = 1.6
+  ) +
+  ggplot2::geom_hline(yintercept = 2.5, linetype = "dotted", color = "firebrick") +
+  ggplot2::annotate(
+    "text", x = 355, y = 3.2, label = "LOQ = 2.5 ng/mL",
+    hjust = 1, size = 3, color = "firebrick"
+  ) +
+  ggplot2::scale_x_continuous(breaks = seq(0, 360, by = 60), limits = c(0, 365)) +
+  ggplot2::scale_y_log10() +
+  ggplot2::coord_cartesian(ylim = c(1, 1000)) +
+  ggplot2::scale_linetype_manual(
+    name = NULL,
+    values = c("Simulated median" = "solid", "Typical value" = "dashed")
+  ) +
+  ggplot2::labs(
+    x = "Time post IV HFB1 administration (min)",
+    y = "Plasma HFB1 concentration (ng/mL)",
+    title = "Figure 2 - Simulated IV plasma HFB1 concentration-time profile (1.25 mg/kg)",
+    caption = paste(
+      "Replicates Figure 2 of Antonissen (2020). Shaded ribbon: 5th-95th percentiles",
+      "(n = 200 virtual broiler chickens); points with upward bars: simulated mean + SD",
+      "at the protocol sampling times."
+    )
+  ) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(legend.position = "top")
+```
+
+# PKNCA validation
+
+Non-compartmental analysis is performed with `PKNCA` on both the 200-bird
+virtual cohort and the typical-value profile using `route = "intravascular"`
+and the model's declared units (`ng/mL`, `h`, `mg/kg`). For an IV bolus
+observed at `time = 0`, `Cmax` equals `C0`.
+
+```{r pknca}
+# Keep all non-missing simulated concentrations (including time = 0) and floor
+# any sub-tolerance LSODA undershoot to zero before passing to PKNCA.
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+typ_nca <- sim_typical |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_typ <- ev_typical |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE,
+  mrt.iv.obs = TRUE
+)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg/kg",
+  route = "intravascular"
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+conc_typ_obj <- PKNCA::PKNCAconc(
+  typ_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_typ_obj <- PKNCA::PKNCAdose(
+  dose_typ,
+  amt ~ time | treatment + id,
+  doseu = "mg/kg",
+  route = "intravascular"
+)
+nca_typ_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_typ_obj, dose_typ_obj, intervals = intervals)
+)
+```
+
+## Comparison against published NCA
+
+Table 1 of Antonissen (2020) reports population typical secondary toxicokinetic
+parameters (`C0 = 339.59 ng/mL`, `AUC0-inf = 76.26 ng*h/mL`, `T1/2beta = 0.69 h`,
+and `MRT = 0.53 h`). The table below compares the simulated 200-bird cohort
+median PKNCA estimates against those published Table 1 reference values.
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment,       ~cmax,  ~aucinf.obs, ~half.life, ~mrt.iv.obs,
+  "IV 1.25 mg/kg",  339.59, 76.26,       0.69,       0.53
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(
+    cmax = "ng/mL",
+    aucinf.obs = "ng*h/mL",
+    half.life = "h",
+    mrt.iv.obs = "h"
+  ),
+  tolerance_pct = 20
+)
+
+cmp_typ <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_typ_res,
+  reference = published,
+  by = "treatment",
+  units = c(
+    cmax = "ng/mL",
+    aucinf.obs = "ng*h/mL",
+    half.life = "h",
+    mrt.iv.obs = "h"
+  ),
+  tolerance_pct = 20
+)
+
+# Deterministic typical-value PKNCA matches Table 1 within 1% across all four metrics.
+typ_diffs <- as.numeric(gsub("[^0-9.-]", "", cmp_typ[["% diff"]]))
+stopifnot(length(typ_diffs) == 4L, max(abs(typ_diffs)) < 2)
+
+# Stochastic 200-bird median PKNCA stays well within the 20% tolerance across thread counts.
+coh_diffs <- as.numeric(gsub("[^0-9.-]", "", cmp[["% diff"]]))
+stopifnot(length(coh_diffs) == 4L, max(abs(coh_diffs)) < 20)
+
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated (n = 200 virtual broiler chickens, median PKNCA) vs. published",
+    "Antonissen (2020) Table 1 toxicokinetic parameters (Cmax equals C0 at t = 0",
+    "for an IV bolus). * differs from reference by >20%."
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+All four PKNCA metrics (`Cmax`/`C0`, `AUC0-inf`, `t1/2`, and `MRT`) agree closely
+with Table 1 of Antonissen (2020) both for the deterministic typical-value
+profile (<1% difference on every metric) and for the stochastic 200-bird cohort
+median (all well within 20%).
+
+# Assumptions and deviations
+
+- **Unreported residual error magnitude (`propSd`):** Methods Section 4.5
+  Equation (3) specifies a multiplicative (proportional) residual error model
+  `Cobs = Cpred * (1 + eps)`, where `eps` has mean 0 and variance `sigma^2`,
+  but the numerical estimate of `sigma` (or `sigma^2`) is not reported in the
+  main text, Table 1, figures, or Supplementary Materials. Following library
+  convention, `propSd` is encoded as `fixed(0)` so the published proportional
+  error structure is preserved without inventing an unreported variance.
+- **Scale of the Table 1 `omega` column (variance vs. standard deviation):**
+  Methods Section 4.5 writes that `eta` has variance `omega^2` and
+  "Interindividual variability is reported as `omega`", whereas the Table 1
+  footnote explicitly defines the column as "`omega`: variance of the
+  interindividual variability (only for fixed parameters)". Consistent with the
+  Table 1 footnote, Phoenix NLME's `Omega` table convention (which outputs
+  diagonal variances), and the individual predicted (`IPRED`) distribution in
+  Supplementary Figure S1A (where `IPRED` reaches approximately 260-265 ng/mL
+  across 16 birds, matching `0.095`, `0.009`, `0.126`, and `0.391` as variances
+  rather than squared standard deviations), the tabulated values are encoded
+  directly as variances in `ini()`.
+- **Typographic error in printed Equation (1):** Printed Equation (1) writes
+  `(dA1/dt) * 1/Vc = -Cl * C - Q * (C - C2)` and `(dA2/dt) * 1/Vp = Q * (C - C2)`.
+  Because `Cl * C` has units of mass per body weight per hour (`mg/kg/h`), the
+  stray `1/Vc` and `1/Vp` factors on the left-hand side are dimensionally
+  inconsistent. Removing them yields the standard clearance-parameterized
+  two-compartment amount ODEs, which reproduce all seven secondary parameters
+  in Table 1 (`Vss`, `C0`, `AUC0-inf`, `Ke`, `MRT`, `T1/2alpha`, and `T1/2beta`)
+  to the published precision.
+- **Oral administration arm not modelled:** After a single 1.25 mg/kg BW oral
+  bolus of HFB1, plasma concentrations were above the 2.5 ng/mL LOQ in too few
+  samples for toxicokinetic modelling (Abstract, Results Section 2, Figure 3).
+  Accordingly, the packaged model represents IV bolus administration only.
+- **Excluded experimental diet covariate:** Prior two-week exposure to the
+  fumonisins-contaminated diet (10.8 mg FB1, 3.3 mg FB2, 1.5 mg FB3/kg feed)
+  was screened on `Vc`, `Vp`, `Cl`, and `Q` via stepwise forward-backward
+  `-2LL` selection and did not reach statistical significance for any
+  parameter. It is documented in `covariatesDataExcluded` rather than
+  `covariateData`.
+- **Erratum check:** No correction or erratum notice was attached to the PMC
+  JATS full-text record (`PMC7354465`, doi:10.3390/toxins12060413) as of
+  December 2026, and the sole supplementary file (`Figure S1`, DV vs. IPRED and
+  CWRES QQ plots) contains no additional parameter tables or revisions.

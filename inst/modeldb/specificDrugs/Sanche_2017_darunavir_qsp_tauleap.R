@@ -17,6 +17,7 @@ Sanche_2017_darunavir_qsp_tauleap <- function() {
   # Productively infected CD4+ T cells (wild type) have no canonical compartment analogue.
   # mrg1..mrg6 hold the MRG32k3a generator and kleap the leap counter.
   paper_specific_compartments <- c("inf_wt", "mrg1", "mrg2", "mrg3", "mrg4", "mrg5", "mrg6", "kleap")
+  paper_specific_parameters <- c("tend")
 
   units <- list(
     time = "day",

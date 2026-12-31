@@ -1,0 +1,39 @@
+names:
+- DOSE_EVEROLIMUS_MGD
+type: continuous
+scope: specific
+units: mg/day
+description: The patient's own total daily everolimus dose, in mg/day, summed across
+  the day's administrations (0.5 mg b.i.d. -> `DOSE_EVEROLIMUS_MGD` = 1.0). Per-record
+  covariate; constant within a dosing interval and updated whenever the prescriber
+  alters the dose, which in a therapeutic-drug-monitoring cohort happens often.
+source_aliases:
+- alias: TDD
+  note: '`TDD` -- used in `Itohara_2022_everolimus.R` and `Itohara_2022_everolimus_prior_tacrolimus.R`
+    (Itohara 2022 Table 2: ''TDD, total daily dose of everolimus (mg/day)''; Table
+    1 adult median 1.0, range 0.25-4.0).'
+  from: bullet
+- alias: DOSE
+  note: '`DOSE` -- used in `Moes_2014_everolimus.R` (control stream `$INPUT` ''Everolimus
+    Dose (mg)'', the per-administration dose; `DOSE_EVEROLIMUS_MGD = 2 * DOSE` for
+    twice-daily dosing).'
+  from: bullet
+example_models:
+- Itohara_2022_everolimus.R
+- Itohara_2022_everolimus_prior_tacrolimus.R
+- Moes_2014_everolimus.R
+notes: 'Reference: enters as a power term on a normalised daily dose, `(DOSE_EVEROLIMUS_MGD
+  / 1.0)^cov_dose_everolimus_cl`, on apparent oral clearance. Reference value observed:
+  1.0 mg/day (Itohara 2022, the adult cohort median). Exponents observed: 0.310 (Itohara
+  2022 Table 2 final model) and 0.338 (Itohara 2022 model with the prior tacrolimus
+  D/C ratio). Follows the `DOSE_<DRUG>_<UNITS>` auto-approve family (siblings [[DOSE_TAC_MGD]],
+  [[DOSE_MPA_MGD]], [[DOSE_DIGOXIN_MGD]]). As with [[DOSE_TAC_MGD]], a dose-on-clearance
+  effect fitted to TDM data is a titration artefact, not evidence of nonlinear PK:
+  doses are adjusted towards a trough target, so patients who clear the drug faster
+  end up on higher doses. Itohara 2022 calls it a ''TDM effect'' and says so explicitly
+  (Discussion). Distinct from the event column `amt`; the two must be kept consistent
+  when simulating (for a b.i.d. regimen `amt` is half of `DOSE_EVEROLIMUS_MGD`), and
+  a simulation that changes the dose without updating this column loses the covariate
+  effect.'
+gloss: canonical for total daily everolimus dose
+section: Drug exposure metrics

@@ -1,0 +1,27 @@
+names:
+- relapse_count
+role: Number of confirmed clinical relapses (here of multiple sclerosis) over a patient's
+  time on study, as a count-outcome PD output. The state holds the Poisson mean `lambda
+  = ARR * t` (an annualized relapse rate times years on study -- no ODE); the observation
+  model is `relapse_count ~ pois(lambda)`, with any negative-binomial overdispersion
+  exposed as `ovdp`. A cumulative count over the follow-up window, not a per-visit
+  prevalence.
+source_aliases:
+- alias: Y_i
+  note: '`Y_i` / `number of confirmed relapses` (Lee 2013 Model 2); `relnum1` (Lee
+    2013 supplement SAS code).'
+  from: header
+- alias: relnum1
+  note: '`Y_i` / `number of confirmed relapses` (Lee 2013 Model 2); `relnum1` (Lee
+    2013 supplement SAS code).'
+  from: header
+example_models: Lee_2013_fingolimod_arr.R
+notes: Member of the per-interval event-count PD-output family (`seizure_count`, `exac_count`,
+  `fracture_count`, `cel_count`, ...). Distinct from `cel_count` (contrast-enhancing
+  MRI lesions, a radiological count) -- a relapse is a clinical event. The annualized
+  relapse rate itself, `arr`, is the derived model variable a user summarises; the
+  count is what is observed. The maintainers ratified the name (2026-11-20) over the
+  disease-qualified `ms_relapse_count`; a model of another disease's relapses also
+  uses it and names the disease in its description.
+gloss: canonical confirmed-relapse count PD output
+section: Paper-specific PD-endpoint output states

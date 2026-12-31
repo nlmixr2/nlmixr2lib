@@ -89,7 +89,7 @@ Smart_2020_emactuzumab <- function() {
     # three significant figures.
     lcl <- log(0.011175); label("Linear clearance (L/h)") # Table S1 'CL' printed 0.01 L/h; CI 0.00895-0.0134, midpoint 0.011175 (RSE 10.2%); THETA(1)
     lvc <- log(4.14); label("Central volume of distribution, men (L)") # Table S1 'V1' = 4.14 L (CI 3.71-4.58); THETA(2), SEX = 0
-    e_sexf_vc <- log(3.05 / 4.14); label("Log ratio of the women's to the men's typical central volume (unitless)") # Table S1 'V1SEX' = 3.05 L (CI 2.82-3.28) is the separately estimated SEX = 1 central volume, THETA(7); entered here as log(3.05 / 4.14)
+    cov_sexf_vc <- log(3.05 / 4.14); label("Log ratio of the women's to the men's typical central volume (unitless)") # Table S1 'V1SEX' = 3.05 L (CI 2.82-3.28) is the separately estimated SEX = 1 central volume, THETA(7); entered here as log(3.05 / 4.14)
     lq <- log(0.0303); label("Intercompartmental clearance (L/h)") # Table S1 'Q' printed 0.03 L/h; CI 0.0233-0.0373, midpoint 0.0303 (RSE 11.8%); THETA(4)
     lvp <- log(4.39); label("Peripheral volume of distribution (L)") # Table S1 'V2' = 4.39 L (CI 3.24-5.54); THETA(5)
     # Table S1 lists VM in 'ug/mL' and KM in 'ug/mL/h', but the control
@@ -124,7 +124,7 @@ Smart_2020_emactuzumab <- function() {
   })
   model({
     cl <- exp(lcl + etalcl)
-    vc <- exp(lvc + e_sexf_vc * SEXF + etalvc)
+    vc <- exp(lvc + cov_sexf_vc * SEXF + etalvc)
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
     vmax <- exp(lvmax + etalvmax)

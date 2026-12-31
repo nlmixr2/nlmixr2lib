@@ -1,0 +1,7 @@
+names:
+- probittumor_exp_growth
+type: paper-named-param
+role: Probit-transformed exponential-phase tumour growth rate constant.
+example_models: Nasim_2022_expLinear_brca_mouse.R
+gloss: canonical probit-transformed exponential-phase tumour growth rate constant
+section: Paper-named mechanistic parameters

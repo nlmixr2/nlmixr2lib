@@ -76,7 +76,7 @@ summarises the provenance of each value used in the model.
 | `lrbase_target` (R_base, FIXED) | 9.14 nM | Table 3 expanded data set (mean baseline total PCSK9) |
 | `allo_cl` / `allo_q` | 0.75        | Section 3.6 (theory-based allometric scaling on CLL and Q) |
 | `allo_vc`            | 1.0         | Section 3.6 (theory-based allometric scaling on Vc) |
-| `e_conmed_statin_cl` | 1.27        | Table 4 final-model expanded-data column (95% CI 1.10-1.45) |
+| `cov_conmed_statin_cl` | 1.27        | Table 4 final-model expanded-data column (95% CI 1.10-1.45) |
 | `etalcl`             | 0.193 (CV 43.9%) | Table 4 expanded model IIV |
 | `etalkint`           | 0.0620 (CV 24.9%) | Table 4 expanded model IIV |
 | `etalkdeg`           | 0.219 (CV 46.8%) | Table 4 expanded model IIV |

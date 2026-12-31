@@ -1,0 +1,23 @@
+names:
+- SNP_ABCB1_RS3789243_AG
+type: binary
+scope: specific
+units: (binary)
+description: Binary genotype indicator for the *ABCB1* rs3789243 single-nucleotide
+  polymorphism (intronic; *ABCB1* encodes P-glycoprotein / MDR1). 1 = subject's reported
+  genotype is AG (heterozygous); 0 = otherwise. Paired with `SNP_ABCB1_RS3789243_GG`;
+  both indicators are 0 for the AA reference group. Time-fixed per subject (germline
+  genotype). Named by the reported genotype letters, following the `SNP_ABCB1_RS1045642_GA`
+  / `_GG` pattern.
+reference_category: 0 in combination with `SNP_ABCB1_RS3789243_GG` = 0, i.e. the AA
+  genotype group (n = 14 of 103 in Shen 2022), which the founding source explicitly
+  calls the wild type.
+example_models: Shen_2022_valproic_acid.R
+notes: Always used together with `SNP_ABCB1_RS3789243_GG`; a model that references
+  one without the other has mis-specified the reference category. The genotype-letter
+  suffix (rather than `_HET` / `_HOM`) keeps the encoding identical to the source's
+  coding and makes the reference group explicit. In Shen 2022 the genotype effects
+  are non-monotonic (AG slightly lower, GG higher apparent CL than AA); the authors
+  note the opposite directions without a mechanistic explanation.
+gloss: canonical for ABCB1 rs3789243 heterozygous AG genotype indicator
+section: Pharmacogenomic SNPs

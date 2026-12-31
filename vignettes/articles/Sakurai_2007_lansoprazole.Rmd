@@ -76,8 +76,8 @@ place for review.
 | `C_ij = C_pred,ij * (1 + eps_CV) + eps_ADD` | Equation 5 | Methods "Population Pharmacokinetic Analysis" |
 | `lvc` (V1/WT) | log(0.110) L/kg | Table 1 "2-Compartment" theta1 = 0.110 L/kg (95% CI 0.104-0.116) |
 | `lcl` (homoEM CL/WT, reference) | log(0.179) L/h/kg | Table 1 "2-Compartment" theta2 = 0.179 L/h/kg (95% CI 0.163-0.195) |
-| `e_cyp2c19_im_cl` (heteroEM/homoEM CL ratio) | 0.612 | Table 1 "2-Compartment" theta3 = 0.612 (95% CI 0.548-0.676) |
-| `e_cyp2c19_pm_cl` (PM/homoEM CL ratio) | 0.212 | Table 1 "2-Compartment" theta4 = 0.212 (95% CI 0.178-0.246) |
+| `cov_cyp2c19_im_cl` (heteroEM/homoEM CL ratio) | 0.612 | Table 1 "2-Compartment" theta3 = 0.612 (95% CI 0.548-0.676) |
+| `cov_cyp2c19_pm_cl` (PM/homoEM CL ratio) | 0.212 | Table 1 "2-Compartment" theta4 = 0.212 (95% CI 0.178-0.246) |
 | `lvp` (V2/WT) | log(0.201) L/kg | Table 1 "2-Compartment" theta5 = 0.201 L/kg (95% CI 0.179-0.223) |
 | `lq` (Q/WT) | log(0.0882) L/h/kg | Table 1 "2-Compartment" theta6 = 0.0882 L/h/kg (95% CI 0.0838-0.0926) |
 | `etalvc` (variance) | 0.149^2 = 0.022201 | Table 1 omega_V1 = 0.149 (95% CI 0.126-0.169); SD of log-normal eta per Equation 1 |

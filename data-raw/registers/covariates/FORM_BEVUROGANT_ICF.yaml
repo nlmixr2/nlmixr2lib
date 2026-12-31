@@ -1,0 +1,20 @@
+names:
+- FORM_BEVUROGANT_ICF
+type: binary
+scope: specific
+units: (binary)
+description: 1 = bevurogant given as the intended commercial formulation (iCF), 0
+  = the trial formulation. Per dose record.
+reference_category: 0 (trial formulation).
+source_aliases:
+- alias: FORM
+  note: '`FORM` -- Ooi 2023 Appendix S1 NONMEM `$INPUT` column: `FORM = 1` trial formulation,
+    `FORM = 2` iCF, `FORM > 2` coarse-milled or unmilled iCF batches (excluded from
+    the analysis); transform `FORM_BEVUROGANT_ICF = (FORM == 2)`.'
+  from: bullet
+example_models: Ooi_2023_bevurogant.R
+notes: Member of the `FORM_<drug>_<formulation>` family. Only the finely milled iCF
+  is covered; the coarse-milled and unmilled batches tested in study 1407-0032 were
+  excluded from the population PK analysis.
+gloss: canonical for the bevurogant (BI 730357) intended commercial formulation indicator
+section: Formulation / assay / study

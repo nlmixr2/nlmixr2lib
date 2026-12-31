@@ -1,0 +1,34 @@
+names:
+- GUT_CLOSTRIDIUM_XIVB_PCT
+type: continuous
+scope: general
+units: '%'
+description: 'Relative abundance of the genus-level taxon *Clostridium* cluster XIVb
+  (`Clostridium_XlVb` in the RDP taxonomy) in stool, as the percentage of classified
+  16S rRNA gene reads. Baseline (time-fixed) unless the source paper states otherwise.
+  Units: percent of classified reads, 0-100.'
+source_aliases:
+- alias: Clos
+  note: '`Clos` -- Kong 2025 Eq. 4 and Table 3 (`Clos on CL/F`; footnote ''genus Clostridium_XlVb
+    abundance''); used in `Kong_2025_rosuvastatin.R`.'
+  from: bullet
+- alias: Clostridium_XlVb
+  note: '`Clostridium_XlVb` -- Li 2026 Eq. 5 and Table S4 (`Clostridium_XlVb on CL/F`);
+    used in `Li_2026_rosuvastatin.R`.'
+  from: bullet
+example_models:
+- Kong_2025_rosuvastatin.R
+- Li_2026_rosuvastatin.R
+notes: 'Reference: Kong 2025 enters it as `(exp(GUT_CLOSTRIDIUM_XIVB_PCT) / 1.08)^theta`
+  on rosuvastatin CL/F, so the effect is 1 at `log(1.08)` = 0.077 %. Li 2026 enters
+  the untransformed abundance as `(GUT_CLOSTRIDIUM_XIVB_PCT / 0.0628)^theta`, reference
+  0.0628 %. Promoted to `general` with `Li_2026_rosuvastatin.R`, the second model
+  to use it. Li 2026''s power function of the untransformed abundance is infinite
+  at exactly 0 %, so supply a positive value there; Kong 2025''s `exp()` form is finite
+  at 0. Keep the cluster suffix: *Clostridium* clusters IV, XIVa, XIVb and XVIII are
+  phylogenetically distinct groups that the RDP classifier reports as separate genus-level
+  taxa (Kong 2025 also reports a `Clostridium_XVIII` association with dabigatran clearance
+  in its regression analysis), so a future `GUT_CLOSTRIDIUM_XVIII_PCT` is a separate
+  entry, not an alias.'
+gloss: canonical for gut *Clostridium* cluster XIVb relative abundance
+section: Gut microbiome relative abundance (`GUT_<GENUS>_PCT` family)

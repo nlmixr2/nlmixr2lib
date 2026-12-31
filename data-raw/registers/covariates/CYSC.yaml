@@ -1,0 +1,49 @@
+names:
+- CYSC
+type: continuous
+scope: general
+units: mg/L
+description: Serum cystatin C concentration. Low-molecular-weight (~13 kDa) protease-inhibitor
+  protein produced at a near-constant rate by all nucleated cells; freely filtered
+  at the glomerulus and almost entirely reabsorbed and catabolized in the proximal
+  tubule, so serum cystatin C reflects glomerular filtration rate (GFR) more directly
+  than serum creatinine. Used as a renal-function covariate on the clearance of renally-eliminated
+  drugs, especially in populations where creatinine-based estimates of GFR are unreliable
+  (low muscle mass, normal-creatinine concentrations masking impaired GFR, ICU patients).
+source_aliases:
+- alias: CysC
+  note: '`CysC` -- Viberg 2006 paper narrative and Table 4 footnote.'
+  from: bullet
+- alias: CYSC
+  note: '`CYSC` -- used in `Wang_2019a_tacrolimus.R` (Wang 2019 Methods ''Patients
+    and data collection'' and Table I; 0.85 +/- 0.25 mg/L, median 0.8, range 0.4-2.3
+    mg/L in Chinese children with refractory nephrotic syndrome). This is the first
+    registered use of cystatin C as a **disease-progression** marker rather than as
+    a renal-elimination covariate: tacrolimus is not appreciably renally cleared,
+    and Wang 2019 interprets the negative coefficient on apparent oral clearance as
+    nephrotic-syndrome severity rather than as reduced glomerular filtration. Serum
+    creatinine was screened in the same model and was NOT retained.'
+  from: bullet
+example_models:
+- Chung_2013_vancomycin.R
+- Viberg_2006_cefuroxime.R
+- Ding_2026_vancomycin.R
+- Huang_2025_colistinSulfate.R
+- Leroux_2021_vancomycin_cystatinc.R
+notes: 'Reference: used with either power scaling `(CYSC / ref)^exponent` (Chung 2013)
+  or centred-linear scaling on the reciprocal `1 + e * (1/CYSC - ref_inv)` (Viberg
+  2006). Reference values observed: 0.91 mg/L (Chung 2013 vancomycin Korean adults
+  with SCr <= 1.2 mg/dL; cohort median); 1.32 mg/L equivalent to 1/CYSC = 0.758 (mg/L)^-1
+  (Viberg 2006 cefuroxime adult patients with broad renal-function range; population-typical).
+  Cystatin C is freely filtered at the glomerulus and is not secreted by the renal
+  tubule (unlike creatinine), so it is less sensitive to muscle mass, body composition,
+  and tubular-secretion blockers. Reference ranges 0.57-0.97 mg/L for adult females
+  and 0.65-1.10 mg/L for adult males (Chung 2013 Methods; Roche Cobas 6000 particle-enhanced
+  immunoturbidimetric assay). Distinct from `CREAT` (serum creatinine) -- the two
+  are commonly reported alongside each other and can enter the same model as separate
+  covariates (as in Chung 2013, where CYSC explains 62% of CL variability vs SCr 13%).
+  The functional form (power on CYSC vs centred-linear on 1/CYSC) is paper-specific
+  and lives in the model file; the canonical column is the underlying biomarker concentration
+  in mg/L.'
+gloss: canonical for serum cystatin C
+section: Renal-replacement-therapy (RRT) family -- section-header policy

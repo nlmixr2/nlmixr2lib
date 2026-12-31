@@ -1,0 +1,511 @@
+---
+title: "Two-way pharmacodynamics of repurposed antiviral pairs in vitro (Xu 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Two-way pharmacodynamics of repurposed antiviral pairs in vitro (Xu 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Xu 2024 proposed a two-way pharmacodynamic (TWPD) model for the efficacy of a
+two-drug combination measured over a static concentration matrix. One drug is
+assumed to act *upstream* of the other in the viral life cycle. The combined
+fractional inhibition is
+
+$$E_{combo} = E_{up|down=0} + E_{down|up \ge 0} \qquad \text{(Equation 1)}$$
+
+$$E_{up|down=0} = \frac{E_{max,up} \, C_{up}^{n_{up}}}{IC_{50,up}^{n_{up}} + C_{up}^{n_{up}}} \qquad \text{(Equation 2)}$$
+
+$$E_{down|up \ge 0} = \left(1 - E_{up|down=0}\right) \frac{C_{down}^{n_{down}(C_{up})}}{IC_{50,down}(C_{up})^{n_{down}(C_{up})} + C_{down}^{n_{down}(C_{up})}} \qquad \text{(Equation 3)}$$
+
+so the upstream drug acts on its own, caps what the downstream drug can add at
+`1 - E_up`, and shifts the downstream drug's IC50 and Hill coefficient. The
+authors first fitted the downstream IC50 and Hill coefficient separately at
+each tested upstream concentration (Supplementary Tables S2-S9). They then
+described each parameter as a non-mechanistic function of the upstream
+concentration (exponential, polynomial or sigmoid; Figure 6 and Supplementary
+Figures S2-S5) so that efficacy can be projected between the tested
+concentrations. The packaged models are those continuous functions.
+
+Each drug pair was fitted in both directions, because which drug is upstream
+was not known: Model A and Model B. The two directions are competing
+hypotheses fitted to the same data, so each is its own model file:
+
+| Pair (virus, cells) | Model | Upstream | Downstream | Model file |
+|---|---|---|---|---|
+| Sertraline + bepridil (Ebola, Huh7) | A | bepridil | sertraline | `Xu_2024_bepridilUp_sertralineDown` |
+| | B | sertraline | bepridil | `Xu_2024_sertralineUp_bepridilDown` |
+| Sertraline + toremifene (Ebola, Huh7) | A | toremifene | sertraline | `Xu_2024_toremifeneUp_sertralineDown` |
+| | B | sertraline | toremifene | `Xu_2024_sertralineUp_toremifeneDown` |
+| Nitazoxanide + remdesivir (SARS-CoV-2, Vero E6) | A | remdesivir | nitazoxanide | `Xu_2024_remdesivirUp_nitazoxanideDown` |
+| | B | nitazoxanide | remdesivir | `Xu_2024_nitazoxanideUp_remdesivirDown` |
+| Nitazoxanide + umifenovir (SARS-CoV-2, Vero E6) | A | umifenovir | nitazoxanide | `Xu_2024_umifenovirUp_nitazoxanideDown` |
+| | B | nitazoxanide | umifenovir | `Xu_2024_nitazoxanideUp_umifenovirDown` |
+
+The paper calls umifenovir by its trade name, arbidol. All models are
+algebraic: the two applied concentrations (uM) enter as covariates
+`CONC_<DRUG>_UM`, and the output `viral_inhibition` is the combined inhibition
+of infection in percent (0-100), as plotted in the paper.
+
+- Citation: Xu S, Esmaeili S, Cardozo-Ojeda EF, Goyal A, White JM, Polyak SJ,
+  Schiffer JT. Two-way pharmacodynamic modeling of drug combinations and its
+  application to pairs of repurposed Ebola and SARS-CoV-2 agents. Antimicrob
+  Agents Chemother. 2024;68(4):e01015-23.
+- Article: <https://doi.org/10.1128/aac.01015-23>
+- Authors' code (Python notebooks, including the four data matrices):
+  <https://github.com/sEsmaeili/Combo_Therapy_Modeling>
+
+```{r models}
+models <- tibble::tribble(
+  ~model, ~pair, ~dir, ~up, ~down, ~up_cov, ~down_cov, ~sse_paper, ~r2_paper,
+  "Xu_2024_bepridilUp_sertralineDown", "SB", "A", "bepridil", "sertraline", "CONC_BEPRIDIL_UM", "CONC_SERTRALINE_UM", 140.82, 0.9977,
+  "Xu_2024_sertralineUp_bepridilDown", "SB", "B", "sertraline", "bepridil", "CONC_SERTRALINE_UM", "CONC_BEPRIDIL_UM", 254.27, 0.9959,
+  "Xu_2024_toremifeneUp_sertralineDown", "ST", "A", "toremifene", "sertraline", "CONC_TOREMIFENE_UM", "CONC_SERTRALINE_UM", 188.8, 0.995,
+  "Xu_2024_sertralineUp_toremifeneDown", "ST", "B", "sertraline", "toremifene", "CONC_SERTRALINE_UM", "CONC_TOREMIFENE_UM", 374.14, 0.990,
+  "Xu_2024_remdesivirUp_nitazoxanideDown", "NR", "A", "remdesivir", "nitazoxanide", "CONC_REMDESIVIR_UM", "CONC_NITAZOXANIDE_UM", 1974.14, 0.946,
+  "Xu_2024_nitazoxanideUp_remdesivirDown", "NR", "B", "nitazoxanide", "remdesivir", "CONC_NITAZOXANIDE_UM", "CONC_REMDESIVIR_UM", 1759.91, 0.952,
+  "Xu_2024_umifenovirUp_nitazoxanideDown", "NU", "A", "umifenovir", "nitazoxanide", "CONC_UMIFENOVIR_UM", "CONC_NITAZOXANIDE_UM", 1272.18, 0.962,
+  "Xu_2024_nitazoxanideUp_umifenovirDown", "NU", "B", "nitazoxanide", "umifenovir", "CONC_NITAZOXANIDE_UM", "CONC_UMIFENOVIR_UM", 1361.17, 0.9600
+)
+pair_label <- c(
+  SB = "Sertraline + bepridil (Ebola)", ST = "Sertraline + toremifene (Ebola)",
+  NR = "Nitazoxanide + remdesivir (SARS-CoV-2)", NU = "Nitazoxanide + umifenovir (SARS-CoV-2)"
+)
+```
+
+# Population
+
+The models describe cell-culture experiments, not people. The two Ebola pairs
+are Huh7 human hepatoma cells infected with Ebola virus (data of Dyall et al.
+2018); the two SARS-CoV-2 pairs are Vero E6 cells infected with SARS-CoV-2
+(data of Bobrowski et al. 2021). Each pair is a 6 x 6 matrix of static
+concentrations, 0 to 10 uM of each drug (0 to 5 uM for toremifene), with one
+inhibition value per cell (Xu 2024 Figures 2A-5A). The fits were least squares
+in Python; no variability or residual error was reported.
+
+# Data
+
+The matrices below are those plotted in Xu 2024 Figures 2A, 3A, 4A and 5A,
+with the values as entered in the authors' notebooks. Rows are the Model A
+upstream drug and columns the Model A downstream drug.
+
+```{r data}
+matrix_long <- function(pair, row_cov, row_conc, col_cov, col_conc, values) {
+  g <- expand.grid(col = col_conc, row = row_conc)
+  out <- data.frame(pair = pair, row = g$row, col = g$col, inhib = values)
+  out[[row_cov]] <- g$row
+  out[[col_cov]] <- g$col
+  out
+}
+grid6 <- c(0, 0.63, 1.25, 2.5, 5, 10)
+obs <- list(
+  SB = matrix_long("SB", "CONC_BEPRIDIL_UM", grid6, "CONC_SERTRALINE_UM", grid6, c(
+    0, 0, 4.6, 21.1, 67.8, 99.7, 0, 3.2, 7.3, 30.7, 80.6, 99.8,
+    0, 1.3, 14.1, 39.9, 90.5, 99.8, 6.1, 41.6, 65.5, 92.1, 99.4, 99.8,
+    81, 96, 98.7, 99.7, 99.9, 99.7, 99.7, 99.8, 99.8, 99.8, 99.8, 99.8
+  )),
+  ST = matrix_long("ST", "CONC_TOREMIFENE_UM", c(0, 0.31, 0.63, 1.25, 2.5, 5), "CONC_SERTRALINE_UM", grid6, c(
+    0, 6.2, 13.3, 39.7, 88.6, 99.7, 7.3, 24.4, 42.1, 70.9, 93.2, 99.6,
+    24.1, 49, 72.1, 92.5, 99.1, 99.7, 48.2, 74.2, 90.1, 97.6, 99.6, 99.7,
+    76.5, 91.7, 97.2, 99.3, 99.7, 99.7, 95.4, 98.8, 99.5, 99.7, 99.8, 99.7
+  )),
+  NR = matrix_long("NR", "CONC_REMDESIVIR_UM", grid6, "CONC_NITAZOXANIDE_UM", grid6, c(
+    0.1, 4.9, 5.4, 13.9, 34.8, 70.1, 0, 2.4, 5.9, 32.4, 45.2, 57.6,
+    2.6, 6.4, 13.1, 50.3, 51, 70.9, 3.5, 7.5, 15, 63.8, 50.3, 69.5,
+    10.3, 15, 48.2, 45.2, 69.4, 72.1, 60.2, 70.9, 100, 100, 100, 82.3
+  )),
+  NU = matrix_long("NU", "CONC_UMIFENOVIR_UM", grid6, "CONC_NITAZOXANIDE_UM", grid6, c(
+    0.1, 4.9, 5.4, 13.9, 34.8, 70.1, 1, -5, 6, 10.1, 31.4, 53.3,
+    6.3, 9, 17.7, 14.6, 46.6, 59.9, 1.1, 7.6, 12, 27.8, 28.8, 64.5,
+    6.9, 15.2, 20.2, 44.2, 56.1, 79.2, 36.3, 87.3, 100, 99.2, 81.5, 72.2
+  ))
+)
+stopifnot(all(vapply(obs, nrow, 1L) == 36L))
+```
+
+# Source trace
+
+| Element | Source |
+|---|---|
+| Combined efficacy `E_combo = E_up + E_down` (output in percent) | Equation 1; Figures 2-5 panels D and H |
+| Upstream monotherapy sigmoid Emax | Equation 2; Supplementary Figures S2-S5 panels A and D |
+| Downstream Emax `= 1 - E_up` | Equation 3; Supplementary Figures S2-S5 panels A and D |
+| Downstream sigmoid Emax with IC50 and Hill coefficient depending on `C_up` | Equation 3 |
+| Upstream `emax_<drug>` = 1, `ic50_<drug>`, `hill_<drug>` | Supplementary Figures S2-S5 panels A and D; row 0 uM of the opposite-direction Supplementary Table |
+| `ic50_<down>_*` and `hill_<down>_*` coefficients | Supplementary Figures S2-S5 panels B, C, E and F (the functions printed above each panel) |
+| Functions held at their 5 uM values above 5 uM | Supplementary Tables S2-S9 (no identifiable parameters at 10 uM); Supplementary Figures S2-S5 (functions drawn over 0-5 uM) |
+| `addSd` fixed at 0 | Xu 2024 reports SSE, R2 and AICc only |
+
+The coefficients of each packaged function, as printed:
+
+| Model file | IC50 of the downstream drug | Hill coefficient of the downstream drug |
+|---|---|---|
+| `bepridilUp_sertralineDown` | 0.31 + 3.71 (5-C)^5.55 / (3.43^5.55 + (5-C)^5.55) | 1.90 + 1.25 (5-C)^20.33 / (3.13^20.33 + (5-C)^20.33) |
+| `sertralineUp_bepridilDown` | 3.21 exp(-0.67 C) + 0.72 | -0.18 C^3 + 1.36 C^2 - 3.06 C + 6.04 |
+| `toremifeneUp_sertralineDown` | 2.27 exp(-2.59 C) + 0.51 | -0.52 C + 0.68 C^2 - 0.13 C^3 + 2.03 |
+| `sertralineUp_toremifeneDown` | 1.1 exp(-1.19 C) + 0.23 | -0.90 C + 0.84 C^2 - 0.14 C^3 + 1.8 |
+| `remdesivirUp_nitazoxanideDown` | 6.96 - 3.66 C^3.26 / (1.07^3.26 + C^3.26) | 0.89 exp(-2.99 C) + 1.02 |
+| `nitazoxanideUp_remdesivirDown` | 13.94 exp(-1.53 C) + 3.13 | 0.40 C^3 - 2.82 C^2 + 3.78 C + 2.74 |
+| `umifenovirUp_nitazoxanideDown` | -0.37 C^2 + 1.17 C + 7.38 | 0.68 exp(-1.39 C) + 1.27 |
+| `nitazoxanideUp_umifenovirDown` | 6.10 exp(-2.56 C) + 6.11 | -0.48 C^2 + 2.17 C + 3.92 |
+
+`C` is the upstream concentration in uM. Four of these differ from the figure
+text; see the Errata.
+
+# Solving the packaged models
+
+The models have no time course. Each grid point is given its own time on one
+subject, so each record carries its own pair of concentrations.
+
+```{r solve-helper}
+solve_grid <- function(model, grid) {
+  mod <- rxode2::rxode2(readModelDb(model))
+  ev <- grid
+  ev$id <- 1L
+  ev$time <- seq_len(nrow(ev)) - 1
+  ev$evid <- 0L
+  out <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  stopifnot(nrow(out) == nrow(grid), all(is.finite(out$viral_inhibition)))
+  cbind(grid, out[, c("viral_inhibition", "eff_up", "emax_down", "ic50_down", "hill_down")])
+}
+```
+
+# Checking the equations against the parameter tables
+
+Supplementary Tables S2-S9 list, for each tested upstream concentration, the
+downstream Emax, IC50, Hill coefficient and the SSE of that row's fit. Two
+things can be recomputed from the data matrices and the table values alone,
+with no fitting:
+
+* the downstream Emax, which by Equation 3 is `1 - E_up(C_up)`;
+* the row SSE: the downstream effect is the row's inhibition minus its value
+  with no downstream drug, in fractions, and the SSE is that minus the
+  Equation 3 curve, squared and summed.
+
+This confirms the structure of Equation 3 and the reading of every table
+before the packaged functions are compared with them.
+
+```{r tables}
+hill_e <- function(c, ic50, n, emax = 1) ifelse(c > 0, emax * c^n / (ic50^n + c^n), 0)
+# Per-row estimates (upstream 0.31/0.625-5 uM) from Supplementary Tables S2-S9,
+# with the upstream monotherapy IC50 and Hill coefficient used by each model.
+tabs <- list(
+  "S2 (A, sertraline | bepridil)" = list(pair = "SB", dir = "A", up = c(0.63, 1.25, 2.5, 5), ic50_up = 3.932, n_up = 6.038,
+    emax = c(1, 0.999, 0.939, 0.1899), ic50 = c(3.190, 2.718, 0.8577, 0.314), n = c(3.157, 3.124, 1.916, 1.902), sse = c(0.0019, 0.0064, 0.0033, 7.75e-6)),
+  "S3 (B, bepridil | sertraline)" = list(pair = "SB", dir = "B", up = c(0.63, 1.25, 2.5, 5), ic50_up = 3.85, n_up = 3.146,
+    emax = c(0.9966, 0.9718, 0.7955, 0.3053), ic50 = c(2.664, 2.189, 1.598, 0.737), n = c(5.27, 3.925, 4.373, 2.541), sse = c(0.0010, 0.000725, 0.00729, 0.00137)),
+  "S5 (A, sertraline | toremifene)" = list(pair = "ST", dir = "A", up = c(0.31, 0.63, 1.25, 2.5, 5), ic50_up = 1.26, n_up = 1.799,
+    emax = c(0.9257, 0.7768, 0.5036, 0.2257, 0.0773), ic50 = c(1.574, 0.946, 0.617, 0.483, 1.160), n = c(1.880, 1.926, 2.396, 2.681, 0.159), sse = c(0.00287, 0.000419, 0.000432, 0.000115, 2.18e-5)),
+  "S4 (B, toremifene | sertraline)" = list(pair = "ST", dir = "B", up = c(0.63, 1.25, 2.5, 5), ic50_up = 2.744, n_up = 2.945,
+    emax = c(0.987, 0.9102, 0.5681, 0.1459), ic50 = c(0.76, 0.467, 0.293, 0.422), n = c(1.58, 1.69, 3.5, 0.753), sse = c(0.00034, 0.0021, 0.0020, 0.0011)),
+  "S7 (A, nitazoxanide | remdesivir)" = list(pair = "NR", dir = "A", up = c(0.63, 1.25, 2.5, 5), ic50_up = 8.934, n_up = 3.626,
+    emax = c(NA, NA, NA, NA), ic50 = c(6.546, 4.581, 4.168, 3.174), n = c(1.141, 1.147, 1.032, 0.956), sse = c(0.01497, 0.0324, 0.0812, 0.0335)),
+  "S6 (B, remdesivir | nitazoxanide)" = list(pair = "NR", dir = "B", up = c(0.63, 1.25, 2.5, 5), ic50_up = 6.634, n_up = 1.917,
+    emax = c(0.9893, 0.9608, 0.8666, 0.6323), ic50 = c(8.44, 5.163, 2.436, 3.650), n = c(4.089, 4.073, 0.887, 1.748), sse = c(0.00122, 0.0104, 0.106, 0.0311)),
+  "S9 (A, nitazoxanide | umifenovir)" = list(pair = "NU", dir = "A", up = c(0.63, 1.25, 2.5, 5), ic50_up = 12.2, n_up = 2.843,
+    emax = c(0.9998, 0.9985, 0.9891, 0.9266), ic50 = c(9.106, 8.301, 7.46, 4.021), n = c(1.623, 1.34, 1.2, 1.298), sse = c(0.00689, 0.0138, 0.0166, 0.0050)),
+  "S8 (B, umifenovir | nitazoxanide)" = list(pair = "NU", dir = "B", up = c(0.63, 1.25, 2.5, 5), ic50_up = 6.634, n_up = 1.917,
+    emax = c(0.9893, 0.9608, 0.8664, 0.632), ic50 = c(7.43, 6.145, 5.58, 6.76), n = c(5.395, 8.23, 4.43, 2.99), sse = c(0.012, 0.0194, 0.0176, 0.0236))
+)
+as_matrix <- function(d) matrix(d$inhib, 6, byrow = TRUE)
+table_check <- bind_rows(lapply(names(tabs), function(k) {
+  t <- tabs[[k]]
+  d <- obs[[t$pair]]
+  m <- as_matrix(d)
+  rows <- sort(unique(d$row))
+  cols <- sort(unique(d$col))
+  if (t$dir == "B") {
+    m <- t(m)
+    tmp <- rows
+    rows <- cols
+    cols <- tmp
+  }
+  bind_rows(lapply(seq_along(t$up), function(i) {
+    r <- which(abs(rows - t$up[i]) < 0.01)
+    e_up <- hill_e(rows[r], t$ic50_up, t$n_up)
+    effect <- (m[r, ] - m[r, 1]) / 100
+    fit <- hill_e(cols, t$ic50[i], t$n[i], 1 - e_up)
+    tibble(table = k, upstream = t$up[i], emax_eq3 = 1 - e_up, emax_table = t$emax[i],
+           sse_eq3 = sum((fit - effect)^2), sse_table = t$sse[i])
+  }))
+}))
+# Deterministic: only the rounding of the printed table values separates the
+# two sides (worst case a 5% SSE difference on an SSE of 8e-6).
+stopifnot(
+  max(abs(table_check$emax_eq3 - table_check$emax_table), na.rm = TRUE) < 5e-4,
+  all(abs(table_check$sse_eq3 / table_check$sse_table - 1) < 0.06)
+)
+table_check |>
+  mutate(emax_eq3 = round(emax_eq3, 4), across(c(sse_eq3, sse_table), ~ signif(.x, 3))) |>
+  rename("Supplementary table" = table, "Upstream (uM)" = upstream,
+         "Emax, 1 - E_up" = emax_eq3, "Emax, table" = emax_table,
+         "SSE, recomputed" = sse_eq3, "SSE, table" = sse_table) |>
+  knitr::kable()
+```
+
+All 33 rows reproduce. The same recomputation also recovers the whole-matrix
+SSE of the per-concentration fit printed in Figure 2J for Model A of
+sertraline + bepridil (140.82). For that, the 10 uM bepridil row uses the
+values the authors' notebook substituted where the fit was not identifiable
+(IC50 1.902, Hill coefficient 0.314):
+
+```{r figure-2j}
+m_sb <- as_matrix(obs$SB)
+pars <- rbind(c(3.85, 3.146), cbind(tabs[[1]]$ic50, tabs[[1]]$n), c(1.902, 0.314))
+e_lookup <- t(vapply(1:6, function(r) {
+  e_up <- hill_e(grid6[r], 3.932, 6.038)
+  100 * (e_up + hill_e(grid6, pars[r, 1], pars[r, 2], 1 - e_up))
+}, numeric(6)))
+sse_lookup <- sum((m_sb - e_lookup)^2)
+sse_lookup
+stopifnot(abs(sse_lookup - 140.82) < 0.05)
+```
+
+# The packaged functions against the per-concentration estimates
+
+Replicates Figure 6 and Supplementary Figures S2-S5: the points are the
+per-concentration estimates of Supplementary Tables S2-S9 (with the
+monotherapy fit at 0 uM), the lines are the packaged models.
+
+```{r functions, fig.height = 8}
+fine_up <- seq(0, 5, by = 0.05)
+fun_curves <- bind_rows(lapply(seq_len(nrow(models)), function(i) {
+  g <- data.frame(fine_up, 1)
+  names(g) <- c(models$up_cov[i], models$down_cov[i])
+  s <- solve_grid(models$model[i], g)
+  tibble(model = models$model[i], upstream = fine_up, IC50 = s$ic50_down, Hill = s$hill_down)
+}))
+mono0 <- c(3.85, 3.146, 3.932, 6.038, 2.744, 2.945, 1.26, 1.799, 6.634, 1.917, 8.934, 3.626, 6.634, 1.917, 12.2, 2.843)
+fun_points <- bind_rows(lapply(seq_along(tabs), function(j) {
+  t <- tabs[[j]]
+  tibble(model = models$model[j], upstream = c(0, t$up),
+         IC50 = c(mono0[2 * j - 1], t$ic50), Hill = c(mono0[2 * j], t$n))
+}))
+fun_label <- function(x) sub("Up_", "Up\n", sub("Xu_2024_", "", x))
+pivot_fun <- function(d) pivot_longer(d, c(IC50, Hill), names_to = "parameter") |> mutate(model = fun_label(model))
+ggplot(pivot_fun(fun_curves), aes(upstream, value)) +
+  geom_line() +
+  geom_point(data = pivot_fun(fun_points), colour = "blue") +
+  facet_wrap(~ model + parameter, scales = "free_y", ncol = 4) +
+  labs(x = "Upstream concentration (uM)", y = "Downstream IC50 (uM) or Hill coefficient",
+       caption = "Replicates Xu 2024 Figure 6 and Supplementary Figures S2-S5.") +
+  theme(strip.text = element_text(size = 7))
+```
+
+Most of the functions were fitted with weights of one over each estimate's
+standard error (the authors' notebooks), so they pass close to the
+well-determined estimates and further from the poorly determined ones (for example the 5 uM sertraline IC50 with
+toremifene, and the 0 uM remdesivir IC50 with nitazoxanide, both with wide
+intervals in Supplementary Figures S3 and S4). Across all 41 points:
+
+```{r function-deviation}
+dev <- fun_points |>
+  inner_join(
+    bind_rows(lapply(seq_len(nrow(models)), function(i) {
+      t_up <- unique(fun_points$upstream[fun_points$model == models$model[i]])
+      g <- data.frame(t_up, 1)
+      names(g) <- c(models$up_cov[i], models$down_cov[i])
+      s <- solve_grid(models$model[i], g)
+      tibble(model = models$model[i], upstream = t_up, ic50_fun = s$ic50_down, hill_fun = s$hill_down)
+    })),
+    by = c("model", "upstream")
+  ) |>
+  mutate(ic50_pct = 100 * (ic50_fun - IC50) / IC50, hill_pct = 100 * (hill_fun - Hill) / Hill)
+summary_dev <- c(median_abs_ic50_pct = median(abs(dev$ic50_pct)), median_abs_hill_pct = median(abs(dev$hill_pct)))
+round(summary_dev, 1)
+# A wrong coefficient or a wrong power moves a whole curve by far more than this.
+stopifnot(nrow(dev) == 41L, all(summary_dev < 10))
+```
+
+# Combined efficacy over the tested matrix
+
+Replicates panels D and H of Xu 2024 Figures 2-5 with the packaged
+(continuous-function) models.
+
+```{r surfaces, fig.height = 9}
+pred <- bind_rows(lapply(seq_len(nrow(models)), function(i) {
+  d <- obs[[models$pair[i]]]
+  s <- solve_grid(models$model[i], d[, c(models$up_cov[i], models$down_cov[i])])
+  tibble(model = models$model[i], pair = models$pair[i], dir = models$dir[i],
+         upstream = s[[models$up_cov[i]]], downstream = s[[models$down_cov[i]]],
+         pred = s$viral_inhibition, inhib = d$inhib)
+}))
+ggplot(pred, aes(factor(downstream), factor(upstream), fill = pred)) +
+  geom_tile(colour = "white") +
+  geom_text(aes(label = sprintf("%.1f", pred)), size = 2.3, colour = "white") +
+  scale_fill_viridis_c(limits = c(0, 100), name = "Inhibition (%)") +
+  facet_wrap(~ fun_label(model), scales = "free", ncol = 2) +
+  labs(x = "Downstream drug (uM)", y = "Upstream drug (uM)",
+       caption = "Replicates Xu 2024 Figures 2D/H, 3D/H, 4D/H and 5D/H.")
+```
+
+The packaged models are compared with the data below, next to the
+per-concentration fits of Figures 2J-5J. The paper's fits re-estimate the
+downstream IC50 and Hill coefficient at every row, including the 10 uM
+upstream row, so they are an upper bound for the continuous functions. The
+continuous functions were fitted over 0-5 uM and are held at their 5 uM
+values beyond that, so the last column scores the rows they were fitted on.
+
+```{r fit-stats}
+fit_stats <- pred |>
+  group_by(model, pair, dir) |>
+  summarise(
+    sse = sum((inhib - pred)^2),
+    r2 = 1 - sum((inhib - pred)^2) / sum((inhib - mean(inhib))^2),
+    sse_upto5 = sum(((inhib - pred)^2)[upstream <= 5]),
+    .groups = "drop"
+  ) |>
+  left_join(select(models, model, sse_paper, r2_paper), by = "model") |>
+  arrange(match(model, models$model))
+fit_stats |>
+  transmute(
+    Pair = pair_label[pair], Model = dir,
+    "SSE, packaged" = round(sse, 1), "R2, packaged" = round(r2, 4),
+    "SSE, Figure J" = sse_paper, "R2, Figure J" = r2_paper,
+    "SSE, packaged, upstream <= 5 uM" = round(sse_upto5, 1)
+  ) |>
+  knitr::kable()
+ebola <- fit_stats$pair %in% c("SB", "ST")
+# The Ebola matrices are reproduced almost as well as by the per-row fits.
+stopifnot(
+  all(fit_stats$r2[ebola] > 0.99),
+  all(abs(fit_stats$r2[ebola] - fit_stats$r2_paper[ebola]) < 0.005),
+  all(fit_stats$r2 > 0.75)
+)
+sars_a <- fit_stats$pair %in% c("NR", "NU") & fit_stats$dir == "A"
+sars_b <- fit_stats$pair %in% c("NR", "NU") & fit_stats$dir == "B"
+# Model A of the SARS-CoV-2 pairs: the 10 uM upstream row carries most of the
+# SSE. Model B: most of it is within 0-5 uM.
+stopifnot(
+  all(fit_stats$sse_upto5[sars_a] < 0.5 * fit_stats$sse[sars_a]),
+  all(fit_stats$sse_upto5[sars_b] > 0.5 * fit_stats$sse[sars_b])
+)
+```
+
+For the two Ebola pairs the continuous models are within 0.005 of the R2 of
+the per-concentration fits. For the SARS-CoV-2 pairs the gap is larger, for
+two reasons.
+
+* In Model A (remdesivir or umifenovir upstream) most of the gap is the 10 uM
+  upstream row. There the matrices show strong synergy (71-100% inhibition at
+  10 uM remdesivir or umifenovir with 0.63-2.5 uM nitazoxanide), which the
+  per-row fits captured and the 0-5 uM functions cannot. The paper itself
+  reports the downstream parameters at 10 uM as not identifiable or not
+  converging.
+* In Model B (nitazoxanide upstream) most of the gap is within 0-5 uM, where
+  the printed functions miss some of the per-row estimates. For example, the
+  remdesivir IC50 function gives 17.1 uM without nitazoxanide against the
+  table's 8.9 uM, an estimate with a very wide interval in Supplementary
+  Figure S4E.
+
+# Projecting between the tested concentrations
+
+The purpose of the continuous functions is to predict combined efficacy at
+concentrations that were not tested. The curves below use the Model A
+direction the paper favoured for each Ebola pair (bepridil and toremifene
+upstream), at upstream concentrations between the tested levels.
+
+```{r between, fig.height = 4}
+fine_down <- c(0, exp(seq(log(0.05), log(10), length.out = 60)))
+between <- bind_rows(lapply(c(1, 3), function(i) {
+  ups <- c(0, 0.9, 1.9, 3.7)
+  g <- expand.grid(down = fine_down, up = ups)
+  names(g) <- c(models$down_cov[i], models$up_cov[i])
+  s <- solve_grid(models$model[i], g)
+  tibble(model = fun_label(models$model[i]), up = factor(g[[models$up_cov[i]]]),
+         down = g[[models$down_cov[i]]], pred = s$viral_inhibition)
+}))
+ggplot(between, aes(down, pred, colour = up)) +
+  geom_line() +
+  scale_x_log10() +
+  facet_wrap(~ model) +
+  labs(x = "Sertraline (uM)", y = "Combined inhibition (%)", colour = "Upstream (uM)",
+       caption = "Combined efficacy at untested upstream concentrations (cf. Xu 2024 Figure 1B).")
+```
+
+# Why there is no NCA
+
+The models contain no pharmacokinetics and no time course: they map a pair of
+static concentrations to an inhibition. A PKNCA analysis would have nothing to
+act on; the table recomputation and the matrix comparisons above take its
+place. `PKNCA` is loaded only for consistency with the other articles. To use a
+model with dosing, drive the two covariates with concentrations from a PK
+model, keeping in mind the paper's own caution that in-vitro IC50s often
+overestimate potency in humans and that protein binding is high for several of
+these drugs (Supplementary Table S10).
+
+# Assumptions and deviations
+
+* **Upstream concentrations above 5 uM.** The IC50 and Hill functions were
+  fitted to estimates at 0-5 uM only; at 10 uM the downstream parameters were
+  not identifiable (or, for nitazoxanide with umifenovir, did not converge).
+  The sigmoid in `(5 - C)` of the sertraline + bepridil Model A is undefined
+  above 5 uM, and the polynomials diverge. The packaged models hold both
+  functions at their 5 uM values above 5 uM, the same substitution the
+  authors' notebook makes for the 10 uM bepridil row. The upstream
+  monotherapy term and the downstream Emax still use the actual concentration.
+* **Negative Hill coefficient.** The published cubic for the remdesivir Hill
+  coefficient (`nitazoxanideUp_remdesivirDown`) is negative between about 2.8
+  and 4.7 uM nitazoxanide, so in that range the remdesivir effect decreases
+  with concentration. It is kept as published. Each model sets the downstream
+  effect to zero when the downstream concentration is zero, which keeps the
+  negative exponent finite there.
+* **Upstream Emax.** Every monotherapy fit reached its upper bound of 1
+  (Supplementary Tables, row 0 uM; the printed Emax functions use `1 x`), so
+  `emax_<drug>` is 1.
+* **Rounding.** The function coefficients are printed to two decimals. For the
+  cubics this matters at 5 uM: for example the bepridil Hill coefficient at
+  5 uM sertraline is 2.24 from the printed coefficients, against the Table S3
+  estimate of 2.541 that the drawn curve passes close to.
+* **No residual error.** The paper reports SSE, R2 and AICc only. `addSd` is
+  fixed at 0 and there are no random effects.
+* **Umifenovir.** The paper uses the trade name arbidol; the files use the INN.
+* **Not packaged.** The paper's comparators are not packaged: its earlier model
+  (`E_combo = 100 - 100 fu1 fu2^a`, reference 41) has no parameter values in
+  this paper, and the GPDI fits of Supplementary Table S1 report fit statistics
+  only.
+
+## Errata
+
+* **Supplementary Figure S2B.** The printed IC50 function has `(5 - C_B)^3.55`
+  in the denominator but `^5.55` in the numerator. With 3.55 the function gives
+  an IC50 of 23 uM at 0 uM bepridil instead of the drawn 3.6 uM; with 5.55 it
+  reproduces the drawn curve and the Table S2 estimates. The authors' fitting
+  function uses one exponent, so 5.55 is used.
+* **Supplementary Figure S2C.** The printed Hill function has `C_B^20.33` in
+  the denominator where the authors' fitting function, `a + b (c - x)^d /
+  (e^d + (c - x)^d)` with `c` fixed at 5, has `(5 - C_B)^20.33`. As printed it
+  gives a Hill coefficient of about 17,000 at 0 uM; corrected, 3.15 (Table S2:
+  3.146).
+* **Supplementary Figure S3, the two cubic Hill functions.** Both are printed
+  with the coefficients against the wrong powers: `-0.52 C^3 + 0.68 C^2 - 0.13
+  C + 2.03` and `-0.90 C^3 + 0.84 C^2 - 0.14 C + 1.8`. As printed they give
+  Hill coefficients of -46.6 and -90.4 at 5 uM. The authors' fitting function
+  is `a x + b x^2 + c x^3 + d`, printed in the order a, b, c. Read that way
+  (`-0.52 C + 0.68 C^2 - 0.13 C^3 + 2.03` and `-0.90 C + 0.84 C^2 - 0.14 C^3 +
+  1.8`), they follow the drawn curves and the Table S4 and S5 estimates. The
+  Figure S3C sertraline function is also printed in `C_S` although its axis is
+  toremifene.
+* **Supplementary Table S7** (nitazoxanide downstream of remdesivir) is shifted
+  by one column: the Emax column is missing, so the values under "Emax", "IC50",
+  "n", "SSE" and "R2" are the IC50, Hill coefficient, SSE, R2 and the IC50
+  again. Read that way, the values match Supplementary Figure S4B and C, and the
+  row SSE reproduces above.
+* **Labels.** Supplementary Figure S4 labels the upstream nitazoxanide "(S)";
+  Supplementary Figure S5D labels the umifenovir Emax "E_max,R"; Supplementary
+  Table S9 labels the nitazoxanide columns with "R". None affect the values.
+* **Concentrations.** The SARS-CoV-2 tables give the lowest nonzero
+  concentration as 0.625 uM; the authors' notebooks use 0.63 uM. The checks
+  above use 0.63 uM.

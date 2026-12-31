@@ -1,0 +1,26 @@
+names:
+- AUC_ERAVACYCLINE
+type: continuous
+scope: specific
+units: mg*h/L
+description: 'Eravacycline area under the concentration-time curve over one 24 h dosing
+  interval (AUC0-24), supplied as a static exposure column to an exposure-response
+  model that has no PK ODE of its own. In the founding model it is the AUC0-24 of
+  the hollow-fiber central compartment, which was run to mimic eravacycline exposures
+  in the human epithelial lining fluid; the model divides it by its own `mic` parameter
+  to form the AUC0-24/MIC index. Units: Document per-model via `covariateData[[AUC_ERAVACYCLINE]]$units`.'
+example_models: Singh_2026_eravacycline_hfs.R
+notes: 'Reference: set to 0 for non-treated control records, where the sigmoid Emax
+  term vanishes and the burden equals the drug-free control value. Founding-model
+  exposures: 0.47-33.93 mg*h/L (AUC0-24/MIC 3.13-226.20 against an MIC of 0.15 mg/L).
+  Member of the `AUC_<DRUG>` family, which `AUC_EMPA`''s Notes declare extensible;
+  INN spelled out, as for `AUC_ETHAMBUTOL`. The absolute-AUC form (rather than an
+  `AUCMIC_<DRUG>` ratio column) follows the `AUCMIC_TYLO` rule because the source
+  reports the challenge-strain MIC (0.15 mg/L) and that MIC reproduces the paper''s
+  own index: every Table 1 AUC0-24 divided by 0.15 gives the printed AUC0-24/MIC.
+  Not a plasma AUC: the human Monte Carlo prior of the same paper (`Singh_2026_eravacycline.R`)
+  compares the target with an epithelial-lining-fluid AUC0-24 (`Celf`), so a user
+  pairing the two should take the AUC of `Celf`, not of `Cc`.'
+gloss: canonical for eravacycline AUC over a 24 h dosing interval, as the numerator
+  of the AUC0-24/MIC index
+section: Drug exposure metrics

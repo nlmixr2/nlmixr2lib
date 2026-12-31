@@ -1,0 +1,20 @@
+names:
+- vmaxcrrt
+type: paper-named-param
+role: Maximum rate (amount / time) of the saturable drug-loss process in an extracorporeal
+  circuit -- adsorption to the membrane and tubing plus any filter clearance and degradation
+  not modelled separately -- in `vmaxcrrt * C / (C + kmcrrt)`.
+source_aliases:
+- alias: V_max
+  note: '`V_max` (McKnite 2026 Results 3.3 and MoBi reaction `MidazolamDegradation`)'
+  from: header
+- alias: MidazolamDegradation
+  note: '`V_max` (McKnite 2026 Results 3.3 and MoBi reaction `MidazolamDegradation`)'
+  from: header
+example_models: McKnite_2026_midazolam_crrt.R
+notes: Kept distinct from the registered `vmax` (metabolic Michaelis-Menten maximum
+  rate) because it is a *device* property, drug- and circuit-specific rather than
+  enzyme-specific, and because a circuit model may need both at once when the module
+  is grafted onto a body model that metabolises the drug. Pairs with [[kmcrrt]].
+gloss: canonical maximum circuit adsorption rate
+section: Extracorporeal circuit parameters (CRRT / ECMO / apheresis)

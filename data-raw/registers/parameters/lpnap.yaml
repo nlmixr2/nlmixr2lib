@@ -1,0 +1,14 @@
+names:
+- lpnap
+- pnap
+type: log-transformed-pk
+role: Postnatal age (days) at which the Gaussian tubular back-flow `q_uf` peaks; partner
+  of [[lqmax_uf]] and [[lk_backflow]].
+source_aliases:
+- alias: PNAp
+  note: '`PNAp` -- Krzyzanski 2021 Table 1 and Krzyzanski 2023 Table II.'
+  from: header
+example_models: Krzyzanski_2023_creatinine.R
+notes: Ratified 2026-12-10. Distinct from [[pna50]], the half-time of the GFR rise.
+gloss: canonical log-transformed postnatal age at the tubular back-flow peak
+section: Bare structural PK parameters

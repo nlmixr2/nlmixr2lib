@@ -1,0 +1,25 @@
+names:
+- APOE4_CARRIER
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject carries at least one APOE-epsilon4 allele (heterozygous or
+  homozygous); 0 = non-carrier. Time-fixed per subject (germline genotype). This is
+  the binary collapse of the three-level genotype, for papers that fit a single carrier-vs-non-carrier
+  contrast rather than distinguishing heterozygotes from homozygotes.
+reference_category: 0 = APOE-epsilon4 non-carrier.
+source_aliases:
+- alias: tAPOECarrier
+  note: '`tAPOECarrier` (Monolix transformed binary carrier covariate) -- used in
+    `Cao_2026_lecanemab.R`.'
+  from: bullet
+- alias: APOEGEN
+  note: '`APOEGEN` / `APOE4` (three-level genotype): derive `APOE4_CARRIER = as.integer(APOE4_HET
+    == 1 | APOE4_HOM == 1)`, equivalently `as.integer(APOE4_COUNT >= 1)`.'
+  from: bullet
+example_models: Cao_2026_lecanemab.R
+notes: 'Prefer `APOE4_COUNT` when the paper models an additive per-allele effect,
+  `APOE4_HET` + `APOE4_HOM` when it estimates separate non-additive genotype effects,
+  and `APOE4_CARRIER` when it fits only the binary contrast. Founding example: `Cao_2026_lecanemab.R`.'
+gloss: canonical for binary APOE-epsilon4 carrier indicator
+section: Concomitant / prior medication

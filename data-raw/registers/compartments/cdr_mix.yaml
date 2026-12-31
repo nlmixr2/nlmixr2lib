@@ -1,0 +1,7 @@
+names:
+- cdr_mix
+role: Clinical Dementia Rating mixture-of-progression-rates output.
+example_models:
+- Delor_2013_alzheimer.R
+gloss: canonical Clinical Dementia Rating mixture output
+section: Paper-specific PD-endpoint output states

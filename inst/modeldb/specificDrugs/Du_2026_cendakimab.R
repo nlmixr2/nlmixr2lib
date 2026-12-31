@@ -86,7 +86,7 @@ Du_2026_cendakimab <- function() {
       units = "h",
       type = "continuous",
       reference_category = NULL,
-      reference_value = 0,
+      default_value = 0,
       notes = paste(
         "NONMEM data column 'ALAG1i' (applied as ALAG1 on the depot). Same upstream",
         "source and simulation guidance as CL_INDIV. The authors' typical lag is",
@@ -129,7 +129,7 @@ Du_2026_cendakimab <- function() {
         "Data'). Set to 14 for simulation. Baseline records (t <= 0) are",
         "conditioned on DD >= 4 and need NDAYS >= 4."
       ),
-      reference_value = 14,
+      default_value = 14,
       source_name = "NDAYS"
     )
   )
@@ -172,20 +172,20 @@ Du_2026_cendakimab <- function() {
 
     # Placebo effect: estimated as a half-life in weeks; NONMEM
     # POPPBOKON = LOG(2)/(168*THETA(2)) per hour.
-    lkpbo <- log(log(2) / (168 * 27.66)); label("Placebo-onset rate constant kPBOKON; half-life 27.66 weeks (1/h)") # Table 2: half-life of PBO onset = 27.66 weeks (RSE 31.60%); THETA(2)
+    lkplacebo <- log(log(2) / (168 * 27.66)); label("Placebo-onset rate constant kPBOKON; half-life 27.66 weeks (1/h)") # Table 2: half-life of PBO onset = 27.66 weeks (RSE 31.60%); THETA(2)
     lpmax <- log(8.092); label("Maximum placebo effect Pmax at the typical baseline; logit scale (unitless)") # Table 2: Pmax = 8.092 (RSE 7.320%); THETA(3)
-    e_logitrbase_pmax <- 0.9115; label("Change in Pmax per logit unit of individual BASE above the typical BASE (unitless)") # Table 2: BASEPmax = 0.9115 (RSE 0.9780%); THETA(10)
+    cov_logitrbase_pmax <- 0.9115; label("Change in Pmax per logit unit of individual BASE above the typical BASE (unitless)") # Table 2: BASEPmax = 0.9115 (RSE 0.9780%); THETA(10)
 
     # Drug effect: turnover latent variable with kin = kout = DEKON.
     lkout <- log(log(2) / (168 * 1.408)); label("Drug-effect onset and offset rate constant kDEKON; half-life 1.408 weeks (1/h)") # Table 2: half-life of drug onset = 1.408 weeks (RSE 22.60%); THETA(4)
     lemax <- log(1.865); label("Maximum drug effect Emax in steroid responders or steroid-naive subjects; logit scale (unitless)") # Table 2: Emax = 1.865 (RSE 16.80%); THETA(5)
-    e_steroid_ir_emax <- 0.2377; label("Log-scale shift in Emax for steroid inadequate responders or intolerant subjects (unitless)") # Table 2: SIRINEmax = 0.2377 (RSE 88.50%); THETA(11)
+    cov_steroid_ir_emax <- 0.2377; label("Log-scale shift in Emax for steroid inadequate responders or intolerant subjects (unitless)") # Table 2: SIRINEmax = 0.2377 (RSE 88.50%); THETA(11)
     lec50 <- 4.337; label("Cendakimab serum concentration at half-maximal drug effect, EC50; 76.5 ug/mL (ug/mL)") # Table 2: log-transformed EC50 = 4.337 (RSE 9.000%); THETA(6)
 
     # CUB mixture weight on the logit scale; PIP = EXP(PIPT)/(1+EXP(PIPT)).
     logitpinform <- 2.568; label("Logit of the probability pi that a DD record is informative (binomial) rather than uniform (unitless)") # Table 2: uncertainty parameter pi = 2.568 (RSE 3.380%); THETA(9)
 
-    etalogitrbase + etalkpbo ~ c(
+    etalogitrbase + etalkplacebo ~ c(
       4.309,
       1.178, 4.041
     ) # Table 2: omega2 BASE 4.309, covariance BASE-kPBOKON 1.178, omega2 kPBOKON 4.041
@@ -219,10 +219,10 @@ Du_2026_cendakimab <- function() {
       (expit(logitskew_logitrbase + etalogitrbase) - expit(logitskew_logitrbase)) *
         logitwidth_logitrbase
 
-    kpbo <- exp(lkpbo + etalkpbo)
-    pmax <- exp(lpmax) + (rbase - logitrbase) * e_logitrbase_pmax
+    kpbo <- exp(lkplacebo + etalkplacebo)
+    pmax <- exp(lpmax) + (rbase - logitrbase) * cov_logitrbase_pmax
     kout <- exp(lkout)
-    emax <- exp(lemax + e_steroid_ir_emax * STEROID_IR)
+    emax <- exp(lemax + cov_steroid_ir_emax * STEROID_IR)
     ec50 <- exp(lec50)
     pinform <- expit(logitpinform)
 

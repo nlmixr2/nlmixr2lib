@@ -64,7 +64,7 @@ Chi_2018_propofol <- function() {
       ),
       source_name = "BW"
     ),
-    CTP_SCORE = list(
+    SCORE_CHILD_PUGH = list(
       description = "Composite Child-Turcotte-Pugh score (integer 5-15 points)",
       units = "(score)",
       type = "continuous",
@@ -154,11 +154,11 @@ Chi_2018_propofol <- function() {
     # 40 kg). Stored as log(0.737) on the canonical lcl scale; the WT
     # slope 0.0163 L/min/kg is applied on the linear scale in model().
     lcl       <- fixed(log(0.737))   ; label("CL intercept at WT = 0 (L/min)")             # Chi 2018 p.6930 theta_CL = 0.737 L/min (additive linear form)
-    e_wt_cl   <- fixed(0.0163)       ; label("Additive WT slope on CL (L/min/kg)")         # Chi 2018 p.6930 theta_BW = 0.0163 L/min/kg
+    cov_wt_cl   <- fixed(0.0163)       ; label("Additive WT slope on CL (L/min/kg)")         # Chi 2018 p.6930 theta_BW = 0.0163 L/min/kg
     lvc       <- fixed(log(9.94))    ; label("Central volume of distribution V1 (L)")      # Chi 2018 p.6930 theta_V1 = 9.94 L
     lq        <- fixed(log(1.2))     ; label("Intercompartmental clearance Q (L/min)")     # Chi 2018 p.6930 theta_Q  = 1.2  L/min
     lvp       <- fixed(log(52.9))    ; label("Peripheral volume V2 at CTP_SCORE = 5 (L)")  # Chi 2018 p.6930 theta_V2 = 52.9 L
-    e_ctp_score_vp <- fixed(-0.848)  ; label("Power exponent on (CTP_SCORE / 5) for V2 (unitless)")   # Chi 2018 p.6930 theta_CTP = -0.848
+    cov_score_child_pugh_vp <- fixed(-0.848)  ; label("Power exponent on (CTP_SCORE / 5) for V2 (unitless)")   # Chi 2018 p.6930 theta_CTP = -0.848
 
     # Inter-individual variability. Chi 2018 ran NONMEM final-model
     # estimation with Wings for NONMEM bootstrap validation in a 32-patient
@@ -187,7 +187,7 @@ Chi_2018_propofol <- function() {
     # `(exp(lcl) + e * (cov - ref)) * exp(etalcl)` additive-on-linear
     # encoding is Royer 2010 HuHMFG1 (AST on CL) and Weatherley 2018
     # fosdagrocorat (AGE on CL).
-    cl <- (exp(lcl) + e_wt_cl * WT) * exp(etalcl)
+    cl <- (exp(lcl) + cov_wt_cl * WT) * exp(etalcl)
 
     # Central volume - no covariate in Chi 2018 final model.
     vc <- exp(lvc + etalvc)
@@ -200,7 +200,7 @@ Chi_2018_propofol <- function() {
     # decreases monotonically as hepatic dysfunction worsens
     # (Chi 2018 Discussion attributes this to portal-systemic shunting
     # and impaired peripheral redistribution in cirrhosis).
-    vp <- exp(lvp + etalvp) * (CTP_SCORE / 5)^e_ctp_score_vp
+    vp <- exp(lvp + etalvp) * (SCORE_CHILD_PUGH / 5)^cov_score_child_pugh_vp
 
     # Micro-constants for the two-compartment central-disposition.
     kel <- cl / vc

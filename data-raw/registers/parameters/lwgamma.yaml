@@ -1,0 +1,21 @@
+names:
+- lwgamma
+type: paper-named-param
+role: Log-transformed exponent on time in a Weibull decline `exp(-wlambda * t^wgamma)`
+  (unitless). `wgamma < 1` gives a fast early fall that slows with time; `wgamma =
+  1` reduces the model to a mono-exponential decline. Inside `model()` the bare name
+  is `wgamma`.
+source_aliases:
+- alias: gamma
+  note: '`gamma` -- Tran 2026 Table 2.'
+  from: bullet
+example_models:
+- Tran_2026_pioglitazone_alt_mbma.R
+- Tran_2026_pioglitazone_ast_mbma.R
+notes: Kept distinct from `lgamma` (Friberg feedback and TGI growth exponents), `lhill`
+  (sigmoid Emax exponent) and `lgam1` (Weibull-absorption shape, which raises the
+  product `ra * t` rather than `t` alone). The `w` prefix ties it to `lwamp_<output>`
+  and `lwlambda_<stratum>`.
+gloss: canonical log-transformed Weibull time exponent of a decline-to-plateau time
+  course
+section: Paper-named mechanistic parameters

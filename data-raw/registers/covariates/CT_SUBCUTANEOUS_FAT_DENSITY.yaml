@@ -1,0 +1,21 @@
+names:
+- CT_SUBCUTANEOUS_FAT_DENSITY
+type: continuous
+scope: specific
+units: HU
+description: 'Median CT attenuation of fat-density pixels (-205 to -51 HU) in the
+  subcutaneous region (between skin and fascia) on a single abdominal CT slice. Values
+  are negative; less negative values indicate denser, more fibrotic or inflamed adipose
+  tissue. Time-fixed at the scan. Units: Hounsfield units.'
+source_aliases:
+- alias: subcutfathu_mean
+  note: '`subcutfathu_mean`, `subcutfathu` -- University of Michigan analytic-morphomics
+    column. Alikhani 2025 uses the L3 measurement (its Table 1 prints the unit as
+    mm2 in error; Supplementary Table 2 defines it in HU).'
+  from: bullet
+example_models: Alikhani_2025_gentamicin_tobramycin_bamor3.R
+notes: 'Reference: used untransformed and uncentred, divided by 90, in the exponential
+  term `exp(theta * CT_SUBCUTANEOUS_FAT_DENSITY / 90)` of the founding model. Record
+  the vertebral level per model in `covariateData[[CT_SUBCUTANEOUS_FAT_DENSITY]]$notes`.'
+gloss: canonical for CT subcutaneous fat attenuation
+section: Demographics

@@ -1,0 +1,24 @@
+names:
+- prob_febrile_neutropenia
+role: Probability (0..1) that a patient experiences febrile neutropenia (neutropenia
+  with fever, an investigator-reported adverse event) during treatment, in a static
+  landmark exposure-safety logistic model.
+source_aliases:
+- alias: FN
+  note: '`FN`.'
+  from: header
+example_models:
+- Suri_2019_brentuximab_fn_adc.R
+- Suri_2019_brentuximab_fn_mmae.R
+- Zhou_2022_alisertib_febrile_neutropenia.R
+- Samineni_2022_venetoclax_febrile_neutropenia.R
+- Samineni_2022_venetoclax_febrile_neutropenia_base.R
+- FDA_1996_docetaxel_fn.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Distinct
+  from `prob_neutropenia` (any investigator-reported neutropenia), `prob_neutropenia_grade4`
+  and `prob_anc_decrease` (count-threshold endpoints): febrile neutropenia requires
+  fever and is the clinically consequential complication that G-CSF primary prophylaxis
+  targets. A source can model it against more than one exposure metric; expose each
+  fit as its own file rather than combining the two drivers.'
+gloss: canonical febrile-neutropenia probability output
+section: Paper-specific PD-endpoint output states

@@ -115,8 +115,8 @@ vanSchaick_2016_prucalopride_pediatric <- function() {
     # across the ages from 6 months to 18 years by body size, using
     # standard allometric scaling equations 2 and 3" (Anderson and
     # Holford 2008), reference 70 kg. --------
-    e_wt_cl_q  <- fixed(0.75); label("Shared allometric exponent on CL and Q (unitless)")   # Equation 2: (WT/70)^(3/4) on CL and Q
-    e_wt_vc_vp <- fixed(1.00); label("Shared allometric exponent on Vc and Vp (unitless)")  # Equation 3: (WT/70)^1 on V2 and V3
+    cov_wt_cl_q  <- fixed(0.75); label("Shared allometric exponent on CL and Q (unitless)")   # Equation 2: (WT/70)^(3/4) on CL and Q
+    cov_wt_vc_vp <- fixed(1.00); label("Shared allometric exponent on Vc and Vp (unitless)")  # Equation 3: (WT/70)^1 on V2 and V3
 
     # -------- Renal-maturation Hill function on CL, fixed at the Rhodin
     # 2009 GFR-maturation parameters. van Schaick 2016 equation 4:
@@ -160,8 +160,8 @@ vanSchaick_2016_prucalopride_pediatric <- function() {
     # PRU-USA-12)". A variance reading would give sqrt(0.142) = 37.7%
     # and sqrt(0.35) = 59.2%, contradicting both the table's own
     # parentheticals and the prose. --------
-    expSdPRU <- 0.142; label("Log-scale residual SD, PRU-USA-12 (unitless)")  # Table 3: Residual error PRU-USA-12 = 0.142 (14%), RSE 9.8%
-    expSdSPD <- 0.35;  label("Log-scale residual SD, SPD555-303 (unitless)")  # Table 3: Residual error SPD555-303 = 0.35 (35%), RSE 16%
+    expSd_pru <- 0.142; label("Log-scale residual SD, PRU-USA-12 (unitless)")  # Table 3: Residual error PRU-USA-12 = 0.142 (14%), RSE 9.8%
+    expSd_spd <- 0.35;  label("Log-scale residual SD, SPD555-303 (unitless)")  # Table 3: Residual error SPD555-303 = 0.35 (35%), RSE 16%
   })
 
   model({
@@ -184,10 +184,10 @@ vanSchaick_2016_prucalopride_pediatric <- function() {
     # 2. Individual PK parameters. Allometric size scaling to the 70 kg
     # reference (equations 2 and 3) with the PMA maturation factor on CL
     # only (equation 5: CL_i = CL_TV * (WT_i/70)^(3/4) * MaturationGFR).
-    cl <- cl_tv             * (WT / 70)^e_wt_cl_q  * fmat
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q  <- exp(lq)           * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
+    cl <- cl_tv             * (WT / 70)^cov_wt_cl_q  * fmat
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q  <- exp(lq)           * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
 
     # Dual sequential first-order absorption. The early rate applies
     # before tkacut hours after the dose and the late rate after it;
@@ -224,7 +224,7 @@ vanSchaick_2016_prucalopride_pediatric <- function() {
 
     # Study-specific log-scale residual SD (Table 3), switched on the
     # same study indicator as clearance.
-    expSd <- expSdSPD * STUDY_SPD555303 + expSdPRU * (1 - STUDY_SPD555303)
+    expSd <- expSd_spd * STUDY_SPD555303 + expSd_pru * (1 - STUDY_SPD555303)
     Cc ~ lnorm(expSd)
   })
 }

@@ -133,7 +133,7 @@ entry. The tables below collect the equations and the values in one place.
 | `lcl_met` / `lvc_sn38` / `lvp_sn38` / `lcl_sn38` / `lq_sn38` (human) | 0.216 / 11.2 / 706 / 42.8 / 43.5 | Table 3, human column |
 | `lvc` / `lvp` / `lcl` / `lq` (irinotecan, mouse) | 0.0349 L / 0.0493 L / 0.0527 L/h / 0.0156 L/h | Table 3, mouse column |
 | `lcl_met` / `lvc_sn38` / `lvp_sn38` / `lcl_sn38` / `lq_sn38` (mouse) | 1.65e-4 / 0.00122 / 0.108 / 0.0402 / 0.0369 | Table 3, mouse column |
-| `v_tumor_is` / `v_tumor_cell` / `v_tumor` | 2 / 8 / 10 mL (human); 0.1 / 0.4 / 0.5 mL (mouse) | Table 3 |
+| `v_tumor_interstitial` / `v_tumor_cell` / `v_tumor` | 2 / 8 / 10 mL (human); 0.1 / 0.4 / 0.5 mL (mouse) | Table 3 |
 | `q_tumor` | 0.06 L/h (human); 3.38e-3 L/h (mouse) | Table 3 |
 | `lps_tumor` | 52 cm3/h (human, scaled); 0.448 cm3/h (mouse) | Table 3 |
 | `lkp_tumor` / `lkp_tumor_sn38` | 3.43 / 7.32 (both species) | Table 3 |
@@ -661,7 +661,7 @@ Data Availability Statement offers on request.
   `checkModelConventions()` raises one non-canonical-observation warning per
   organoid model as a result. Renaming it to `Cc` would be wrong (it is a
   unitless survival fraction, not a concentration).
-- `ps_tumor`, `q_tumor`, `v_tumor`, `v_tumor_is`, `v_tumor_cell`, `kp_tumor`
+- `ps_tumor`, `q_tumor`, `v_tumor`, `v_tumor_interstitial`, `v_tumor_cell`, `kp_tumor`
   and `kp_tumor_sn38` follow the existing `<concept>_<tissue>` parameter
   families already used across the PBPK models in this package
   (`q_liver`, `v_liver`, `kp_liver`, ...); the permeability-surface-area

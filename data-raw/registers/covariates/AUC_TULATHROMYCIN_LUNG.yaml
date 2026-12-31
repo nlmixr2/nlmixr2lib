@@ -1,0 +1,28 @@
+names:
+- AUC_TULATHROMYCIN_LUNG
+type: continuous
+scope: specific
+units: ug*h/g
+description: 'Tulathromycin area under the lung-tissue concentration-time curve over
+  the window stated by each model, used as the numerator of the AUC/MIC index that
+  drives an in vivo inhibitory sigmoid Emax PK/PD-index model in place of a PK ODE.
+  Guo 2021 dosed *Haemophilus parasuis*-infected neutropenic guinea pigs once intramuscularly
+  (1, 10 or 20 mg/kg), assayed homogenised lung by LC-MS/MS with destructive sampling
+  and derived AUC0-168h non-compartmentally in WinNonlin 5.2 (Table 2); its two lung
+  fits use AUC0-72h and AUC0-168h. Each model states its window in its `covariateData[[AUC_TULATHROMYCIN_LUNG]]`
+  description. Units: lung tissue (Guo 2021 Table 2 prints ug*h/g). Document per-model
+  via `covariateData[[AUC_TULATHROMYCIN_LUNG]]$units` if a different unit is used.'
+example_models:
+- Guo_2021_tulathromycin_lung_auc72mic.R
+- Guo_2021_tulathromycin_lung_auc168mic.R
+notes: 'Reference: set to 0 for the untreated control so the sigmoid term vanishes
+  and the prediction reduces to the zero-exposure value `e0`. Specific scope -- tulathromycin-specific,
+  lung-tissue matrix. Member of the `AUC_<DRUG>` family; follows `AUC_DANOFLOXACIN_LUNG`
+  in carrying the matrix as a `_LUNG` suffix beside the serum `AUC_TULATHROMYCIN`.
+  The absolute-AUC-plus-`mic` form is used rather than an `AUCMIC_<DRUG>` ratio because
+  Guo 2021''s reported strain MIC splits its own index: the paper divides the lung
+  AUC by the 13R **serum** MIC of 0.03 ug/mL (Table 5 lung AUC0-168h/MIC at 20 mg/kg
+  is 14498.35 h = 434.95 / 0.03), so `mic` is the serum MIC in the lung models too.'
+gloss: canonical for the lung-tissue exposure AUC of tulathromycin over a model-stated
+  window
+section: Drug exposure metrics

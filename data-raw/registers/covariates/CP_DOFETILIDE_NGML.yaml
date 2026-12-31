@@ -1,0 +1,32 @@
+names:
+- CP_DOFETILIDE_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous plasma concentration of dofetilide (a pure hERG potassium
+  channel blocker; class III antiarrhythmic) supplied directly as a time-varying covariate
+  column rather than computed from a coupled PK model. Used in PD-only linear concentration-effect
+  models that take dofetilide exposure as an external input to a concentration-DeltaDelta-ECG
+  equation (QTcF, J-Tpeakc, Tpeak-Tend).
+example_models:
+- Johannesen_2014_dofetilide_QTcF.R
+- Johannesen_2014_dofetilide_JTpeakc.R
+- Johannesen_2014_dofetilide_TpeakTend.R
+notes: 'Reference: enters as a linear-slope term in the concentration-DeltaDelta-ECG
+  expression `output = e0 + slope * CP_DOFETILIDE_NGML` (Johannesen 2014; the slopes
+  are reported in ms per ng/mL, so no in-model unit rescaling is needed). Set to 0
+  outside the drug-exposure window (the concentration-slope term then collapses to
+  0). Reference values observed: mean Cmax 2.7 ng/mL (SD 0.3) at Tmax 2.5 h (range
+  1-4.0 h), half-life 7.2 h, after a single 500 ug oral dose (Johannesen 2014 Results
+  ''Pharmacokinetic analysis''; Figure 2a). Specific scope; dofetilide-specific. The
+  drug-specific naming follows the established `CP_<drug>_<units>` precedent (`CP_RACSOTALOL_UGML`,
+  `CP_TUVUSERTIB_NGML`, `CP_GLASDEGIB_NGML`), which `CP_MGL`''s own Notes direct new
+  drugs to. Johannesen 2014 fit the concentration-effect models directly to observed,
+  time-matched plasma concentrations; the paper characterised PK by NCA only and fit
+  no population PK model, and no dofetilide popPK model exists in the nlmixr2lib registry,
+  so a downstream user must supply the concentration trajectory. Native ng/mL units
+  were adopted (operator sidecar `manacq_Johannesen_2014_clpt_2014_155` request-001/response-001,
+  q2 = A, 2026-12-24) so the printed ms per ng/mL slopes need no in-model rescaling.'
+gloss: canonical for instantaneous dofetilide plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

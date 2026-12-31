@@ -1,0 +1,9 @@
+names:
+- ohi
+role: Hydroxy-itraconazole (OH-ITZ), major active metabolite of itraconazole produced
+  by CYP3A4 hydroxylation.
+example_models:
+- Hennig_2006_itraconazole.R
+- Hennig_2007_itraconazole.R
+gloss: canonical hydroxy-itraconazole suffix
+section: Metabolite / sibling-drug / payload suffixes

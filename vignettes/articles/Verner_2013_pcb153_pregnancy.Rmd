@@ -1,0 +1,477 @@
+---
+title: "PCB-153 pregnancy toxicokinetics and birth weight (Verner 2013)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{PCB-153 pregnancy toxicokinetics and birth weight (Verner 2013)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+```
+
+```{r libraries, message = FALSE}
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Verner et al. (2013, *Environ Health Perspect* 121:1219-1224,
+[doi:10.1289/ehp.1206457](https://doi.org/10.1289/ehp.1206457), PMCID
+PMC3801461) asked whether the epidemiologic association between prenatal
+PCB-153 exposure and reduced birth weight (a 150-g decrease per 1-ug/L
+increase in cord serum, from the meta-analysis of Govarts et al. 2012)
+could be an artefact of pharmacokinetics. Gestational weight gain dilutes
+lipophilic pollutants (lowering blood PCB) while raising birth weight, so
+it is a candidate confounder. The authors built a toxicokinetic model,
+ran Monte Carlo simulations, and regressed simulated birth weight on
+simulated PCB-153.
+
+The toxicokinetic model (Figure 2A) is deliberately simple - the authors
+preferred it to the more complex whole-body PBPK model of Verner et al.
+2009 (shipped separately as
+`Verner_2009_persistentOrganicPollutants_infant`). Because PCB-153
+partitions almost exclusively into lipids, the body is reduced to a
+**maternal lipid pool** and, during pregnancy, a **fetal lipid pool**.
+The two exchange fast enough that their lipid concentrations stay equal
+(homogeneous distribution); this file encodes that fast exchange in its
+instantaneous-equilibrium limit as a single well-mixed lipid pool
+(`C_mother == C_fetus`), which removes the artificial stiffness of the
+acslX transfer device while reproducing the same concentrations.
+
+Model time is **hours since birth**, so age (years) = `time / 8760`
+drives the maternal body-weight, body-fat-fraction and plasma-lipid
+profiles (piecewise-linear interpolation tables transcribed from the
+authors' acslX code) and, after conception, the fetal-weight and
+fetal-lipid profiles. Exposure is a constant daily oral intake
+(ug/kg/day) into the maternal pool, scaled by the time-varying body
+weight; elimination is first-order with a 14.4-year half-life. There are
+no dose records. Plasma concentrations are the lipid concentration times
+the plasma lipid content (maternal plasma lipids rise from 4.4 to 7.9 g/L
+over pregnancy; cord plasma lipids 1.83 g/L):
+
+$$\text{Plasma PCB-153 (ug/L)} = \frac{\text{Lipid PCB-153 (ug/kg lipid)}}{1000} \times \text{Plasma lipids (g/L)}.$$
+
+The same structure reproduces p,p'-DDE by changing the half-life to 13 y.
+
+```{r load-model}
+mod <- readModelDb("Verner_2013_pcb153_pregnancy")
+
+YEAR_H <- 8760
+WK_PER_YR <- 52.1775
+
+# Solve the lifetime (birth -> delivery) for one parameter set. The grid is
+# coarse before conception (only lifetime accumulation matters there) and
+# dense through pregnancy. The ODE must start at time 0 so the body burden
+# accumulates over the whole life.
+solve_life <- function(params = NULL, n_preg = 160) {
+  ad <- if (!is.null(params) && "age_delivery" %in% names(params)) params[["age_delivery"]] else 25
+  ga <- if (!is.null(params) && "gestational_age" %in% names(params)) params[["gestational_age"]] else 0.75
+  conc_t <- (ad - ga) * YEAR_H
+  del_t <- ad * YEAR_H
+  times <- sort(unique(c(
+    seq(0, conc_t, by = YEAR_H),
+    seq(conc_t, del_t - 1, length.out = n_preg)
+  )))
+  s <- rxSolve(mod, et(times), params = params,
+    atol = 1e-10, rtol = 1e-10, returnType = "data.frame")
+  s$age_conception <- ad - ga
+  s$weeks_rel <- (s$AGEyr - s$age_conception) * WK_PER_YR  # 0 = conception
+  s
+}
+
+# Value of column `col` nearest a target gestational week (relative to conception).
+at_week <- function(s, wk, col) s[[col]][which.min(abs(s$weeks_rel - wk))]
+
+# Back-solve the daily intake so maternal plasma at conception hits `target`
+# (the system is linear in dose, so a single ratio suffices).
+dose_for_conception <- function(params, target) {
+  p0 <- c(params, dose = 0.01)
+  s0 <- solve_life(p0)
+  conc0 <- at_week(s0, 0, "Cc")
+  0.01 * target / conc0
+}
+```
+
+# Population
+
+No subjects were fitted. The model is a forward toxicokinetic simulation
+tool; variability is introduced by Monte Carlo sampling of the
+physiologic input distributions of Table 1, not by nlmixr2 random effects
+(the `population` metadata records `n_subjects = 0`). The illustrative
+individual of Figure 2 is a woman with a pre-pregnancy body weight of
+60 kg, a gestational weight gain of 12.5 kg (lipid gain 5 kg), a
+0.5-ug/L plasma PCB-153 level at conception, giving birth to a 3.4-kg
+girl at 25 years. The Monte Carlo cohort (Table 1) samples age at delivery
+(24.3 +/- 6.1 y), pre-pregnancy body weight (59.0 +/- 11.6 kg),
+gestational weight gain (10.3 +/- 4.7 kg), half-life (14.4 +/- 2.2 y),
+lipid/plasma/fetal multipliers, cord plasma lipids (1.83 +/- 0.24 g/L),
+child sex and the lognormal conception-level distribution (arithmetic
+mean 0.487 +/- 0.412 ug/L), tuned by the authors to yield a cord-plasma
+distribution of 0.180 +/- 0.157 ug/L matching Govarts et al. 2012.
+
+# Source trace
+
+Every value in the model file is a recoded literature constant (the
+authors' acslX model code / script in the Supplemental Material) or a
+Table 1 physiologic input; nothing was estimated.
+
+| Model element | Source location |
+| --- | --- |
+| Two-pool maternal / fetal lipid structure (homogeneous distribution) | Figure 2A; Methods "The pharmacokinetic model"; acslX code |
+| Maternal lipid mass-balance ODE, intake, elimination | acslX code (RA_MOTHER, RAO, ELIMINATION) |
+| Maternal-fetal transfer (equilibrium limit encoded) | acslX code (MOTHER_FETUS_TRANSFER / FETUS_MOTHER_TRANSFER) |
+| PCB-153 half-life 14.4 y | Table 1 / acslX HALF_LIFE_PCB153 (Ritter et al. 2011) |
+| Maternal body-weight table vs age | acslX table_bw_mother |
+| Maternal body-fat-fraction table vs age | acslX bodyfat_mother |
+| Maternal plasma lipids 4.4 -> 7.9 g/L | Methods Eq 2 / acslX plasma_lipids table |
+| Fetal-weight growth table and birthweight scaling | acslX table_fetal_weight |
+| Fetal fat fraction 0.15 (female) / 0.14 (male) | acslX FETAL_LIPIDS |
+| Cord plasma lipids 1.83 g/L | Table 1 / acslX CORD_PLASMA_LIPIDS (Denkins et al. 2000) |
+| Plasma = lipid conc / 1000 * plasma lipids (Eq 1) | Methods Eq 1 |
+| Lipid-gain regression, birth-weight regression, input distributions | Table 1; Methods Eqs 3-4; acslX script |
+
+# Part 1 - Structural verification
+
+These are exact identities: each recomputes a model quantity
+independently and compares it to the solved system, for the Figure 2
+example individual.
+
+```{r structural}
+s_ref <- solve_life(c(
+  age_delivery = 25, prepregnancy_bw = 60, gestational_age = 0.75,
+  lipid_gain = 5, birthweight = 3.4, SEXF = 1, cord_plasma_lipids = 1.83,
+  dose = 0.01
+))
+
+# (a) Maternal plasma lipids are the acslX table: 4.4 g/L at conception,
+# 7.9 g/L at term.
+mpl_conc <- at_week(s_ref, 0, "MaternalPlasmaLipids")
+mpl_term <- at_week(s_ref, 0.75 * WK_PER_YR, "MaternalPlasmaLipids")
+
+# (b) Basal body weight during pregnancy equals the pre-pregnancy weight
+# (the Diff_profile offset holds the growth curve at prepregnancy_bw).
+bw_preg <- at_week(s_ref, 20, "BW")
+
+# (c) Maternal lipids at conception = BW * body-fat fraction (the pregnancy
+# lipid-gain ramp is zero at conception). bodyfat(24.25 y) = 0.279.
+bodyfat_conc <- 0.26 + (0.29 - 0.26) * (24.25 - 16) / (29 - 16)
+ml_conc_R <- 60 * bodyfat_conc
+ml_conc <- at_week(s_ref, 0, "MaternalLipids")
+
+# (d) Homogeneous distribution: fetal and maternal lipid concentrations are
+# equal during pregnancy.
+homo_err <- max(abs(
+  s_ref$Cfetal_lipid[s_ref$weeks_rel > 5] - s_ref$Cmaternal_lipid[s_ref$weeks_rel > 5]
+))
+
+# (e) Cord plasma = fetal lipid conc / 1000 * cord plasma lipids (1.83).
+cord_term <- at_week(s_ref, 0.749 * WK_PER_YR, "Ccord_plasma")
+cord_R <- at_week(s_ref, 0.749 * WK_PER_YR, "Cfetal_lipid") / 1000 * 1.83
+
+# (f) Mass balance: cumulative intake = body burden + cumulative elimination.
+massbal_range <- diff(range(s_ref$MassBalance))
+
+knitr::kable(
+  data.frame(
+    Check = c(
+      "Maternal plasma lipids at conception (g/L)",
+      "Maternal plasma lipids at term (g/L)",
+      "Basal body weight during pregnancy (kg)",
+      "Maternal lipids at conception vs BW*bodyfat (abs error, kg)",
+      "Fetal vs maternal lipid conc, max abs diff (ug/kg)",
+      "Cord plasma vs lipid-conc conversion (abs error, ug/L)",
+      "Mass-balance range over life (abs, ug)"
+    ),
+    Value = signif(c(
+      mpl_conc, mpl_term, bw_preg, abs(ml_conc - ml_conc_R),
+      homo_err, abs(cord_term - cord_R), massbal_range
+    ), 5)
+  ),
+  caption = "Exact structural identities (Figure 2 example individual)."
+)
+
+stopifnot(
+  abs(mpl_conc - 4.4) < 1e-6,
+  # Read ~1 h before delivery (preg held on), so just under the 7.9 term value.
+  abs(mpl_term - 7.9) < 1e-2,
+  abs(bw_preg - 60) < 1e-6,
+  abs(ml_conc - ml_conc_R) < 1e-3,
+  homo_err < 1e-6,
+  abs(cord_term - cord_R) < 1e-9,
+  massbal_range < 1e-6
+)
+```
+
+# Part 2 - Figure 2 example individual
+
+Figure 2 (panels B-E) shows the simulated lipid masses and PCB-153
+concentrations for the example individual, with the daily intake
+back-calculated so maternal plasma PCB-153 is 0.5 ug/L at conception.
+
+```{r figure2}
+base_par <- c(
+  age_delivery = 25, prepregnancy_bw = 60, gestational_age = 0.75,
+  lipid_gain = 5, birthweight = 3.4, SEXF = 1, cord_plasma_lipids = 1.83
+)
+dose_ex <- dose_for_conception(base_par, 0.5)
+s_ex <- solve_life(c(base_par, dose = dose_ex))
+s_ex_preg <- dplyr::filter(s_ex, weeks_rel >= -10)
+
+p_lipids <- ggplot(s_ex_preg, aes(weeks_rel)) +
+  geom_line(aes(y = MaternalLipids, colour = "Maternal (kg)"), linewidth = 1) +
+  geom_line(aes(y = FetalLipids * 40, colour = "Fetal (kg, x40)"), linewidth = 1) +
+  geom_vline(xintercept = 0, linetype = "dotted") +
+  labs(x = "Gestational weeks (0 = conception)", y = "Lipid mass",
+       colour = NULL, title = "Replicates Figure 2B of Verner 2013",
+       subtitle = "Maternal lipids rise ~16.5 -> 22 kg; fetal lipids 0 -> ~0.5 kg") +
+  theme_bw()
+p_lipids
+
+p_conc <- ggplot(s_ex_preg, aes(weeks_rel)) +
+  geom_line(aes(y = Cc, colour = "Maternal plasma (ug/L)"), linewidth = 1) +
+  geom_line(aes(y = Cmaternal_lipid / 200, colour = "Maternal lipid / 200"), linewidth = 1) +
+  geom_vline(xintercept = 0, linetype = "dotted") +
+  labs(x = "Gestational weeks (0 = conception)", y = "Concentration",
+       colour = NULL, title = "Replicates Figure 2C,E of Verner 2013",
+       subtitle = "Maternal plasma rises (dilution + rising plasma lipids); lipid conc falls") +
+  theme_bw()
+p_conc
+
+fig2 <- data.frame(
+  Quantity = c(
+    "Maternal lipids at conception (kg)",
+    "Maternal lipids at delivery (kg)",
+    "Fetal lipids at delivery (kg)",
+    "PCB in maternal lipids at conception (ug/kg)",
+    "PCB in maternal lipids at delivery (ug/kg)",
+    "PCB in maternal plasma at conception (ug/L)",
+    "PCB in maternal plasma at delivery (ug/L)",
+    "PCB in cord plasma at delivery (ug/L)"
+  ),
+  Model = signif(c(
+    at_week(s_ex, 0, "MaternalLipids"),
+    at_week(s_ex, 0.749 * WK_PER_YR, "MaternalLipids"),
+    at_week(s_ex, 0.749 * WK_PER_YR, "FetalLipids"),
+    at_week(s_ex, 0, "Cmaternal_lipid"),
+    at_week(s_ex, 0.749 * WK_PER_YR, "Cmaternal_lipid"),
+    at_week(s_ex, 0, "Cc"),
+    at_week(s_ex, 0.749 * WK_PER_YR, "Cc"),
+    at_week(s_ex, 0.749 * WK_PER_YR, "Ccord_plasma")
+  ), 3),
+  Figure2 = c("~16.5", "~22", "~0.5", "~115", "~88", "0.5 (target)", "~0.7", "~0.16")
+)
+knitr::kable(fig2, caption = "Figure 2 panel values for the example individual.")
+
+stopifnot(
+  abs(at_week(s_ex, 0, "MaternalLipids") - 16.5) / 16.5 < 0.1,
+  abs(at_week(s_ex, 0.749 * WK_PER_YR, "MaternalLipids") - 22) / 22 < 0.1,
+  abs(at_week(s_ex, 0.749 * WK_PER_YR, "FetalLipids") - 0.5) / 0.5 < 0.15,
+  abs(at_week(s_ex, 0, "Cmaternal_lipid") - 115) / 115 < 0.1,
+  abs(at_week(s_ex, 0.749 * WK_PER_YR, "Cmaternal_lipid") - 88) / 88 < 0.1,
+  abs(at_week(s_ex, 0, "Cc") - 0.5) < 1e-3,
+  abs(at_week(s_ex, 0.749 * WK_PER_YR, "Cc") - 0.7) / 0.7 < 0.1,
+  abs(at_week(s_ex, 0.749 * WK_PER_YR, "Ccord_plasma") - 0.16) / 0.16 < 0.1
+)
+```
+
+# Part 3 - Monte Carlo cohort and the birth-weight association (Table 2)
+
+The paper's central result is that the crude association between simulated
+plasma PCB-153 and birth weight is strong and negative but is almost
+entirely explained by gestational weight gain. We reproduce it by sampling
+the Table 1 distributions, computing each individual's cord and maternal
+plasma PCB-153 (the system is linear in dose, so the plasma levels scale
+with the sampled conception level), and regressing simulated birth weight
+on simulated PCB-153 - unadjusted and adjusted for gestational weight
+gain. The exact Table 2 coefficients (crude -118 g, adjusted -6 g per
+1 ug/L cord PCB-153) were estimated from 250,000 iterations; a
+200-subject cohort reproduces the *direction* and the *attenuation* of the
+association, together with the cord-plasma distribution and the
+gestational-weight-gain / plasma correlation the authors used for model
+evaluation, but not the precise coefficient values.
+
+```{r monte-carlo}
+set.seed(2013)
+n_mc <- 200 # per-arm cap
+
+# Truncated-normal sampler by rejection (Table 1 limits are definitions, so
+# reject-and-redraw rather than clamp).
+rtnorm <- function(n, mean, sd, lo, hi) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- rnorm(n * 2, mean, sd)
+    out <- c(out, x[x >= lo & x <= hi])
+  }
+  out[seq_len(n)]
+}
+
+# Table 1 input distributions.
+age_del <- rtnorm(n_mc, 24.3, 6.1, 15, 41)
+pp_bw <- rtnorm(n_mc, 59.0, 11.6, 25, 163)
+gwg <- rtnorm(n_mc, 10.3, 4.7, 0, 44)
+mult_mat <- rtnorm(n_mc, 1.0, 0.16, 0.68, 1.32)
+mult_pl <- rtnorm(n_mc, 1.0, 0.13, 0.72, 1.34)
+hl <- rtnorm(n_mc, 14.4, 2.2, 10.0, 18.8)
+resid_lg <- rtnorm(n_mc, 0.0, 2.69, -5.4, 5.4)
+lipid_gain <- 0.675 * gwg - 3.89 + resid_lg # Eq 3
+sexf <- rbinom(n_mc, 1, 0.5) # 1 = female
+mult_fet <- rtnorm(n_mc, 1.0, 0.17, 0.66, 1.34)
+cord_pl <- rtnorm(n_mc, 1.83, 0.24, 1.35, 2.31)
+resid_bw <- rtnorm(n_mc, 0.0, 0.49, -2.82, 2.23)
+birthwt <- 0.02262 * gwg + 2.982 + resid_bw # Eq 4
+
+# Lognormal conception level (arithmetic mean 0.487, SD 0.412), truncated.
+asd <- 0.412; am <- 0.487
+sigma <- sqrt(log(1 + asd^2 / am^2))
+mu <- log(am) - 0.5 * sigma^2
+conc_level <- exp(rtnorm(n_mc, mu, sigma, log(0.001), log(10)))
+
+# One lifetime solve per individual at dose = 0.01, reading the three plasma
+# levels we need; plasma scales linearly with dose, so cord/maternal levels at
+# the sampled conception level are ratioed from the unit solve.
+mc <- lapply(seq_len(n_mc), function(i) {
+  p <- c(age_delivery = age_del[i], prepregnancy_bw = pp_bw[i],
+    gestational_age = 0.75, lipid_gain = lipid_gain[i],
+    birthweight = birthwt[i], SEXF = sexf[i], cord_plasma_lipids = cord_pl[i],
+    mult_maternal_lipids = mult_mat[i], mult_plasma_lipids = mult_pl[i],
+    mult_fetal_lipids = mult_fet[i], half_life_yr = hl[i], dose = 0.01)
+  s <- solve_life(p, n_preg = 30)
+  cmat_conc <- at_week(s, 0, "Cc")
+  scale <- conc_level[i] / cmat_conc
+  data.frame(
+    gwg = gwg[i], birthwt = birthwt[i] * 1000, # kg -> g
+    mat_plasma_del = at_week(s, 0.749 * WK_PER_YR, "Cc") * scale,
+    mat_plasma_7mo = at_week(s, 7 / 12 * WK_PER_YR, "Cc") * scale,
+    cord_plasma = at_week(s, 0.749 * WK_PER_YR, "Ccord_plasma") * scale
+  )
+})
+mc <- dplyr::bind_rows(mc)
+
+# Cord-plasma distribution (paper target 0.180 +/- 0.157 ug/L).
+cord_mean <- mean(mc$cord_plasma)
+cord_sd <- sd(mc$cord_plasma)
+
+# Pearson r between gestational weight gain and maternal plasma at 7 months
+# (paper: simulated -0.15, Collaborative Perinatal Project -0.13).
+r_gwg_mat <- cor(mc$gwg, mc$mat_plasma_7mo)
+
+# Birth weight regressed on cord plasma PCB-153: crude vs GWG-adjusted.
+b_crude <- coef(lm(birthwt ~ cord_plasma, data = mc))[["cord_plasma"]]
+b_adj <- coef(lm(birthwt ~ cord_plasma + gwg, data = mc))[["cord_plasma"]]
+
+knitr::kable(
+  data.frame(
+    Quantity = c(
+      "Cord plasma PCB-153 mean (ug/L)",
+      "Cord plasma PCB-153 SD (ug/L)",
+      "r(gestational weight gain, maternal plasma at 7 mo)",
+      "Birth-weight change per 1 ug/L cord PCB, crude (g)",
+      "Birth-weight change per 1 ug/L cord PCB, GWG-adjusted (g)"
+    ),
+    Model = signif(c(cord_mean, cord_sd, r_gwg_mat, b_crude, b_adj), 3),
+    Paper = c("~0.180", "~0.157", "-0.15", "-118 (250k iter.)", "-6 (250k iter.)")
+  ),
+  caption = "Monte Carlo cohort vs Verner 2013 (Table 2 and model evaluation)."
+)
+
+ggplot(mc, aes(cord_plasma, birthwt)) +
+  geom_point(alpha = 0.4, size = 1) +
+  geom_smooth(aes(colour = "Crude"), method = "lm", formula = y ~ x, se = FALSE) +
+  labs(x = "Simulated cord plasma PCB-153 (ug/L)", y = "Simulated birth weight (g)",
+       colour = NULL, title = "Simulated birth weight vs cord PCB-153 (Verner 2013)",
+       subtitle = "Crude slope negative; attenuates toward zero when adjusted for weight gain") +
+  theme_bw()
+
+stopifnot(
+  # Cord-plasma distribution near the authors' Govarts-matched target
+  # (centre check; a cohort of 200 is noisier than their 250,000).
+  abs(cord_mean - 0.180) / 0.180 < 0.35,
+  # Gestational weight gain dilutes maternal plasma (paper r = -0.15).
+  r_gwg_mat < -0.05,
+  # Gestational weight gain dilutes cord plasma too.
+  cor(mc$gwg, mc$cord_plasma) < 0,
+  # Crude cord-PCB / birth-weight association is negative ...
+  b_crude < 0,
+  # ... and adjusting for gestational weight gain attenuates its magnitude
+  # (the full ~95% attenuation of Table 2 needs the paper's 250k cohort).
+  abs(b_adj) < abs(b_crude)
+)
+```
+
+# Part 4 - p,p'-DDE (half-life 13 y)
+
+The same structure reproduces p,p'-DDE by changing the half-life to 13 y
+(Methods; Wolff et al. 2000). With the longer elimination replaced by a
+shorter one the model solves identically; here the example individual is
+re-run with the DDE half-life to confirm the compound switch.
+
+```{r dde}
+dde_par <- c(base_par, half_life_yr = 13)
+dose_dde <- dose_for_conception(dde_par, 0.5)
+s_dde <- solve_life(c(dde_par, dose = dose_dde))
+knitr::kable(
+  data.frame(
+    Quantity = c("Maternal plasma at conception (ug/L)",
+                 "Maternal plasma at delivery (ug/L)",
+                 "Cord plasma at delivery (ug/L)"),
+    `PCB-153` = signif(c(at_week(s_ex, 0, "Cc"),
+      at_week(s_ex, 0.749 * WK_PER_YR, "Cc"),
+      at_week(s_ex, 0.749 * WK_PER_YR, "Ccord_plasma")), 3),
+    `p,p'-DDE` = signif(c(at_week(s_dde, 0, "Cc"),
+      at_week(s_dde, 0.749 * WK_PER_YR, "Cc"),
+      at_week(s_dde, 0.749 * WK_PER_YR, "Ccord_plasma")), 3),
+    check.names = FALSE
+  ),
+  caption = "Example individual, PCB-153 vs p,p'-DDE (both calibrated to 0.5 ug/L at conception)."
+)
+stopifnot(
+  abs(at_week(s_dde, 0, "Cc") - 0.5) < 1e-3,
+  at_week(s_dde, 0.749 * WK_PER_YR, "Cc") > 0.5
+)
+```
+
+# Assumptions and deviations
+
+* **Instantaneous-equilibrium limit.** The acslX code equalises the two
+  lipid pools with a fast transfer (`MOTHER_FETUS_TRANSFER = C_MOTHER`,
+  `FETUS_MOTHER_TRANSFER = C_FETUS`, an implicit rate of 1). Taken
+  literally with the 0.001-kg fetal-lipid floor this gives a time constant
+  of ~0.001 h against a 25-year simulation - far too stiff for any general
+  ODE solver. It is encoded here in its exact mathematical limit as a
+  single well-mixed lipid pool (`C_mother == C_fetus`), which is the
+  paper's stated homogeneous-distribution assumption; Part 1 confirms the
+  two concentrations are equal and the maternal / fetal amounts are
+  recovered by partitioning the burden by lipid mass. Elimination acts on
+  the maternal share only, as in the acslX code.
+* **Daily intake is back-calculated, not reported.** The paper (and acslX
+  script) set each individual's daily oral dose by optimisation so the
+  simulated blood level matches a sampled target, exploiting the linearity
+  of the system in dose. The model's `dose` default (0.01 ug/kg/day) is the
+  acslX script's starting value; the vignette back-solves it to the
+  Figure 2 target (0.5 ug/L at conception) and, in the Monte Carlo, ratios
+  each individual's plasma levels to the sampled conception level.
+* **Growth / physiology tables transcribed from the acslX code.** The
+  maternal body-weight, body-fat-fraction, plasma-lipid and fetal-weight
+  profiles are the authors' own interpolation tables, implemented as
+  piecewise-linear functions of age / fetal age. The basal body weight is
+  shifted by a linear ramp (Diff_profile) so it reaches the pre-pregnancy
+  weight at conception.
+* **Monte Carlo reproduces the paper's input-variability analysis**, not
+  nlmixr2 random effects: the model is deterministic (no IIV, no residual
+  error). The cohort is 200 individuals (far smaller than the paper's
+  250,000), so the crude birth-weight slope and cord-plasma mean are
+  checked for the correct centre, sign and attenuation rather than the
+  exact published values.
+* **Birth-weight and lipid-gain regressions (Eqs 3-4)** are applied in the
+  vignette to generate the cohort; they are statistical inputs to the Monte
+  Carlo, not part of the toxicokinetic ODE.
+* **Validation targets** for Figure 2 are digitised from the published
+  panels; comparisons target centre agreement and the correct shape, not
+  digitised extremes.
+```

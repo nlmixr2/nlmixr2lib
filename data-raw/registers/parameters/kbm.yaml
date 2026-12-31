@@ -1,0 +1,22 @@
+names:
+- kbm
+type: paper-named-param
+role: First-order rate constant for biliary excretion of a drug or metabolite from
+  a plasma / central compartment into a downstream gut / bile compartment (1 / time).
+  Used in enterohepatic-recirculation and interconversion submodels where the source
+  paper carries biliary transport as a separate ODE flux (distinct from the drug's
+  total clearance terms).
+source_aliases:
+- alias: k_bm
+  note: '`k_bm` -- Hamren 2008 paper notation.'
+  from: bullet
+example_models:
+- Hamren_2008_tesaglitazar.R
+- An_2025_rosuvastatin_ezetimibe.R
+- Saqr_2025_mycophenolic_acid.R
+notes: Distinct from a generic intercompartmental clearance `lq` because biliary excretion
+  in interconversion models is one-way (drug leaves the plasma compartment for the
+  gut and does not return via the same route -- the return path is via a separate
+  hydrolysis / reabsorption process parameterised by `kicv`).
+gloss: canonical biliary-metabolite excretion rate
+section: Paper-named mechanistic parameters

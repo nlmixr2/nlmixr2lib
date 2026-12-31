@@ -55,6 +55,8 @@ Chotsiri_2019_lumefantrine <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("tm50_cl")
+
   compartmentData <- list(
     depot = list(analyte = "lumefantrine", units = "mg", specimen = "administration site", verified = FALSE),
     transit1 = list(analyte = "lumefantrine", units = "mg", specimen = "administration site", verified = FALSE),
@@ -134,8 +136,8 @@ Chotsiri_2019_lumefantrine <- function() {
         "in objective function, dOFV = -64.4) and is the only malnutrition",
         "covariate retained in the final model (Results, 'Covariate",
         "model'). Applied as a continuous exponential effect on relative",
-        "bioavailability: F_muac = exp(e_muac_f * (MUAC / 10 - muac_ref)),",
-        "with e_muac_f = -log(1 - 0.254) per cm so that each 1 cm",
+        "bioavailability: F_muac = exp(cov_muac_f * (MUAC / 10 - muac_ref)),",
+        "with cov_muac_f = -log(1 - 0.254) per cm so that each 1 cm",
         "reduction in MUAC multiplies F by (1 - 0.254), i.e. the '25.4%",
         "decreased absorption per 1 cm reduction' of the Abstract and",
         "Table 2. MUAC is stored here in millimetres (the unit Table 1",
@@ -340,8 +342,8 @@ Chotsiri_2019_lumefantrine <- function() {
     # volumes). Introduced a priori on biological grounds and retained in
     # the final model despite not improving the fit (Results, 'Covariate
     # model': dOFV = 66.1).
-    e_wt_cl <- fixed(0.75) ; label("Allometric exponent on CL/F and Q/F (unitless)")          # Chotsiri 2019 supplementary methods: clearance exponent n = 0.75 (fixed)
-    e_wt_vc <- fixed(1)    ; label("Allometric exponent on Vc/F and Vp/F (unitless)")         # Chotsiri 2019 supplementary methods: volume exponent n = 1.00 (fixed)
+    cov_wt_cl <- fixed(0.75) ; label("Allometric exponent on CL/F and Q/F (unitless)")          # Chotsiri 2019 supplementary methods: clearance exponent n = 0.75 (fixed)
+    cov_wt_vc <- fixed(1)    ; label("Allometric exponent on Vc/F and Vp/F (unitless)")         # Chotsiri 2019 supplementary methods: volume exponent n = 1.00 (fixed)
 
     # ---- Enzyme maturation on CL/F ----------------------------------
     # MF = AGE^alpha / (TM50^alpha + AGE^alpha) with AGE in months
@@ -357,8 +359,8 @@ Chotsiri_2019_lumefantrine <- function() {
     # absorption per 1 cm reduction' in MUAC. Encoded as a constant
     # proportional (exponential) effect so that the published '% per 1 cm'
     # holds at every MUAC rather than only near the reference:
-    #   F_muac = exp(e_muac_f * (MUAC_cm - muac_ref))
-    # with e_muac_f = -log(1 - 0.254) = 0.29303 per cm, i.e. F falls by a
+    #   F_muac = exp(cov_muac_f * (MUAC_cm - muac_ref))
+    # with cov_muac_f = -log(1 - 0.254) = 0.29303 per cm, i.e. F falls by a
     # factor of (1 - 0.254) for each 1 cm reduction. The source paper does
     # not print the covariate equation, so the functional form is inferred
     # (see vignette Errata). The exponential reading is preferred because
@@ -371,7 +373,7 @@ Chotsiri_2019_lumefantrine <- function() {
     # covariate in this model family. A linear form gives numerically
     # similar predictions over the observed range and is not excluded by
     # any published quantity.
-    e_muac_f <- -log(1 - 0.254) ; label("Exponential effect of MUAC on relative bioavailability; F falls 25.4% per 1 cm reduction (1/cm)") # Chotsiri 2019 Table 2: MUAC on F = 25.4% per 1 cm (RSE 5.24%; bootstrap median 25.4%, 95% CI 21.3-27.1%)
+    cov_muac_f <- -log(1 - 0.254) ; label("Exponential effect of MUAC on relative bioavailability; F falls 25.4% per 1 cm reduction (1/cm)") # Chotsiri 2019 Table 2: MUAC on F = 25.4% per 1 cm (RSE 5.24%; bootstrap median 25.4%, 95% CI 21.3-27.1%)
 
     # Centering value for the MUAC effect. NOT REPORTED ANYWHERE in
     # Chotsiri 2019 or its supplement, and load-bearing: because theta_F
@@ -463,15 +465,14 @@ Chotsiri_2019_lumefantrine <- function() {
     # (supplementary methods: 'Residual unexplained variability was
     # modelled as an additive error on the log-transformed observed
     # concentrations (equivalent to an exponential error on an arithmetic
-    # scale)'), which maps to proportional error in nlmixr2's linear
-    # concentration space. Table 2's footnote defines the tabulated
+    # scale)'). Table 2's footnote defines the tabulated
     # quantity as 'sigma, residual error VARIANCE of lumefantrine
     # concentrations', so the reported 0.339 is squared units and the
     # log-scale SD is sqrt(0.339) = 0.582237. See vignette Errata: the
     # sibling Kloprogge 2018 reports a numerically similar sigma = 0.323
     # that its own footnote calls an 'additive residual error on log
     # scale' (i.e. an SD), so the two papers' conventions differ.
-    propSd <- 0.582237 ; label("Proportional residual SD on the linear concentration scale; = additive SD on the log scale (fraction)") # Chotsiri 2019 Table 2: sigma = 0.339 (RSE 5.20; bootstrap median 0.339, 95% CI 0.265-0.426), reported as a VARIANCE -> SD = sqrt(0.339)
+    expSd <- 0.582237 ; label("Residual SD on the log scale (unitless)") # Chotsiri 2019 Table 2: sigma = 0.339 (RSE 5.20; bootstrap median 0.339, 95% CI 0.265-0.426), reported as a VARIANCE -> SD = sqrt(0.339)
 
     # Placeholder additive residual on the survivor-function output. The
     # source model is an interval-censored time-to-event likelihood, not
@@ -492,10 +493,10 @@ Chotsiri_2019_lumefantrine <- function() {
     # covariateData note on PNA): exp(lcl) is the fully mature value.
     mf  <- PNA^hill_cl / (tm50_cl^hill_cl + PNA^hill_cl)
     mtt <- exp(lmtt + etalmtt)
-    cl  <- exp(lcl)         * (WT / 9.62)^e_wt_cl * mf
-    vc  <- exp(lvc)         * (WT / 9.62)^e_wt_vc
-    q   <- exp(lq + etalq)  * (WT / 9.62)^e_wt_cl
-    vp  <- exp(lvp)         * (WT / 9.62)^e_wt_vc
+    cl  <- exp(lcl)         * (WT / 9.62)^cov_wt_cl * mf
+    vc  <- exp(lvc)         * (WT / 9.62)^cov_wt_vc
+    q   <- exp(lq + etalq)  * (WT / 9.62)^cov_wt_cl
+    vp  <- exp(lvp)         * (WT / 9.62)^cov_wt_vc
 
     # Transit-absorption rate constant. Two transit compartments plus the
     # dosing compartment give three first-order transfers between the
@@ -534,7 +535,7 @@ Chotsiri_2019_lumefantrine <- function() {
     #    dose_std and the vignette Errata for why the normalisation is
     #    required.
     eta_fdepot_bc <- (exp(boxcox_fdepot * etalfdepot) - 1) / boxcox_fdepot
-    fmuac         <- exp(e_muac_f * (MUAC / 10 - muac_ref))
+    fmuac         <- exp(cov_muac_f * (MUAC / 10 - muac_ref))
     dose_mgkg     <- DOSE / WT
     fdose         <- (dose50 + dose_std / WT) / (dose50 + dose_mgkg)
     f(depot)      <- exp(lfdepot + eta_fdepot_bc) * fmuac * fdose
@@ -574,11 +575,10 @@ Chotsiri_2019_lumefantrine <- function() {
     cumhaz(0)    <- 0
     sur          <- exp(-cumhaz)
 
-    # Proportional residual error on the linear concentration scale
-    # (NONMEM additive-on-log-scale maps to proportional here) plus the
+    # Additive residual error on log-transformed concentrations, plus the
     # placeholder residual that exposes the survivor function as a second
     # endpoint (see ini()).
-    Cc  ~ prop(propSd)
+    Cc  ~ lnorm(expSd)
     sur ~ add(addSd)
   })
 }

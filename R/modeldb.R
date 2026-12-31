@@ -118,8 +118,20 @@ utils::globalVariables(c("modeldb"))
 #' The function is only used during the build process, and it is not needed for
 #' general use.  See the documentation of "modeldb" for its output.
 #'
-#' Results are cached per model file in `data-raw/modeldb-cache.rds`, keyed on
-#' the file's md5 hash. The cache is written whenever the function exits,
+#' Results are cached per model file, keyed on the file's md5 hash, in a shared
+#' cache directory so every worktree on a machine reuses one warm cache rather
+#' than each paying the full cold build: `NLMIXR2LIB_MODELDB_CACHE_DIR` when it
+#' names a writable directory, otherwise `tools::R_user_dir("nlmixr2lib",
+#' "cache")`, falling back to `data-raw/modeldb-cache.rds` in the package tree.
+#' The convention checker and the canonical-name registers are recorded per
+#' entry, not in the signature that invalidates the whole cache, so a register
+#' edit keeps every cached row; a cached model whose recorded convention
+#' signature is stale keeps its earlier verdict and is not re-checked, so an
+#' extraction checks only the models it changed. Set
+#' `NLMIXR2LIB_MODELDB_RECHECK_ALL=1` (or
+#' `options(nlmixr2lib.modeldb.recheckAll = TRUE)`) to re-check every model
+#' against the registers on disk, as the consolidation merge does.
+#' The cache is written whenever the function exits,
 #' including when it stops on a convention error, a model that cannot be
 #' loaded, or an interrupt: every model that loaded cleanly is kept, and the
 #' models that failed are left out so the next build re-checks only them. A
@@ -164,7 +176,7 @@ buildModelDb <- function(workers = getOption("nlmixr2lib.buildModelDb.workers", 
   }
   message("Building the modeldb from ", packageDirectory)
   .conventionErrorsReset()
-  cachePath <- file.path(packageDirectory, "data-raw/modeldb-cache.rds")
+  cachePath <- .modeldbCachePath(packageDirectory)
   cache <- .modeldbCacheRead(cachePath)
   sig <- .modeldbGlobalSig(packageDirectory)
   if (is.null(cache) || !identical(cache$globalSig, sig)) {
@@ -182,17 +194,10 @@ buildModelDb <- function(workers = getOption("nlmixr2lib.buildModelDb.workers", 
     entries = cache$entries,
     workers = workers,
     acc = acc,
-    reloadRegisters = TRUE
+    reloadRegisters = TRUE,
+    conventionSig = .modeldbConventionSig(packageDirectory)
   )
   modeldb <- result$modeldb
-  # The canonical-name registers are checked against the tree being built, not
-  # the installed copy, so a duplicate cannot ride in on a stale install.
-  refIssues <- .referenceDuplicateIssues(
-    .collateGlob(file.path(packageDirectory, "inst/references/*.md"))
-  )
-  if (nrow(refIssues)) {
-    .conventionErrorsAdd("inst/references", refIssues)
-  }
   # Abort before writing artifacts: a database with convention errors in it
   # must never be saved. The cache written on exit holds only the models that
   # loaded without error, so the next build re-checks the ones that did not.
@@ -543,7 +548,21 @@ addFileToModelDb <- function(dir, file, modeldb) {
 # `reloadRegisters = TRUE` re-parses the canonical-name registers before the
 # first miss (once per call, and not at all when every file is cached), so a
 # build checks against the registers on disk rather than a session's memo.
-.addDirToModelDbCached <- function(dir, entries, workers = 1L, acc = NULL, chunkSize = NULL, reloadRegisters = FALSE) {
+#
+# `conventionSig` is recorded on each entry it writes. A cached model whose
+# recorded signature no longer matches keeps its row and its earlier verdict:
+# only the models that changed are re-checked, which is what a one-paper
+# extraction needs. .modeldbRecheckAll() turns that off, so the consolidation
+# merge re-checks every model against the merged registers.
+.addDirToModelDbCached <- function(
+  dir,
+  entries,
+  workers = 1L,
+  acc = NULL,
+  chunkSize = NULL,
+  reloadRegisters = FALSE,
+  conventionSig = NULL
+) {
   filesToLoad <-
     .collateListFiles(
       path = dir,
@@ -554,13 +573,15 @@ addFileToModelDb <- function(dir, file, modeldb) {
   if (is.null(acc)) {
     acc <- new.env(parent = emptyenv())
   }
+  acc$conventionSig <- conventionSig
   acc$entries <- entries[names(entries) %in% filesToLoad]
   hashes <- unname(tools::md5sum(file.path(dir, filesToLoad)))
   rows <- vector("list", length(filesToLoad))
   miss <- logical(length(filesToLoad))
   for (i in seq_along(filesToLoad)) {
     cached <- entries[[filesToLoad[i]]]
-    if (!is.null(cached) && identical(cached$hash, hashes[i])) {
+    conventionStale <- !is.null(cached) && !identical(cached$conventionSig, conventionSig)
+    if (!is.null(cached) && identical(cached$hash, hashes[i]) && !(conventionStale && .modeldbRecheckAll())) {
       message("modeldb cache hit: ", filesToLoad[i])
       row <- cached$row
       row$filename <- file.path(dir, filesToLoad[i])
@@ -649,7 +670,10 @@ addFileToModelDb <- function(dir, file, modeldb) {
     return(invisible(NULL))
   }
   if (is.null(res$failure) && is.null(res$errors) && !isTRUE(res$volatile)) {
-    acc$entries[[res$file]] <- list(hash = res$hash, row = res$row)
+    # acc carries the convention signature so the parallel and serial paths both
+    # stamp it without threading a parameter through every layer.
+    acc$entries[[res$file]] <-
+      list(hash = res$hash, row = res$row, conventionSig = acc$conventionSig)
   } else {
     acc$entries[[res$file]] <- NULL
   }
@@ -932,26 +956,77 @@ addFileToModelDb <- function(dir, file, modeldb) {
 
 # Build the global signature used to invalidate all entries at once. Changes to
 # the extraction code (R/modeldb.R) or to any upstream parser version force a
-# full rebuild. So do changes to the convention checker and to the
-# canonical-name registers: a cached model is not re-checked, so its cached
-# verdict holds only for the checker and registers it was checked against.
-# Silent upstream breakage without a version bump is not covered here; the
-# escape hatch is `unlink("data-raw/modeldb-cache.rds")`.
+# full rebuild. The convention checker and the registers are NOT here; they are
+# recorded per entry by .modeldbConventionSig(), because they change the
+# verdict and not the row. Silent upstream breakage without a version bump is
+# not covered here; the escape hatch is deleting the file .modeldbCachePath()
+# names.
 .modeldbGlobalSig <- function(packageDirectory) {
   list(
-    cacheVersion = 3L,
+    cacheVersion = 4L,
     rVersion = R.version.string,
     nlmixr2 = .modeldbSafeVersion("nlmixr2"),
     nlmixr2est = .modeldbSafeVersion("nlmixr2est"),
     rxode2 = .modeldbSafeVersion("rxode2"),
-    modeldbRhash = unname(tools::md5sum(file.path(packageDirectory, "R/modeldb.R"))),
+    modeldbRhash = unname(tools::md5sum(file.path(packageDirectory, "R/modeldb.R")))
+  )
+}
+
+# The convention checker and the canonical-name registers decide a model's
+# convention verdict but not the row extracted from it, so they are recorded per
+# entry rather than in the global signature. A register edit therefore keeps
+# every cached row instead of invalidating the whole cache -- which is what makes
+# one cache worth sharing between worktrees, since almost every extraction edits
+# a register.
+.modeldbConventionSig <- function(packageDirectory) {
+  list(
     checkerHash = .modeldbFileHashes(
       file.path(packageDirectory, c("R/checkModelConventions.R", "R/conventions.R"))
     ),
-    registerHash = .modeldbFileHashes(
-      .collateGlob(file.path(packageDirectory, "inst/references/*.md"))
-    )
+    # The COMPILED registers, because those are what the checker reads. They
+    # rebuild byte-identically from identical YAML, so this does not churn.
+    registerHash = .modeldbFileHashes(c(
+      .collateGlob(file.path(packageDirectory, "data/*Register.rda")),
+      file.path(packageDirectory, "inst/references/unregistered-parameter-names.txt")
+    ))
   )
+}
+
+# Whether a cached model whose convention signature is stale must be re-checked.
+# FALSE (the default) checks only the models that changed, which is what a
+# one-paper extraction needs. The consolidation merge sets this so that one
+# build re-checks every model against the merged registers.
+.modeldbRecheckAll <- function() {
+  opt <- getOption("nlmixr2lib.modeldb.recheckAll", NULL)
+  if (!is.null(opt)) {
+    return(isTRUE(opt))
+  }
+  env <- Sys.getenv("NLMIXR2LIB_MODELDB_RECHECK_ALL", "")
+  nzchar(env) && !identical(tolower(env), "false") && !identical(env, "0")
+}
+
+# Where the cache lives. A shared directory lets every task worktree on a
+# machine reuse one warm cache instead of each paying the full cold build; the
+# cache stays out of the repository either way, so the .gitignore entry for
+# data-raw/modeldb-cache.rds is unchanged and still covers the fallback.
+#   NLMIXR2LIB_MODELDB_CACHE_DIR  explicit directory, used when it can be created
+#   tools::R_user_dir()           the per-user cache directory otherwise
+#   <package>/data-raw            when neither can be created
+.modeldbCachePath <- function(packageDirectory) {
+  for (dir in c(
+    Sys.getenv("NLMIXR2LIB_MODELDB_CACHE_DIR", ""),
+    tryCatch(tools::R_user_dir("nlmixr2lib", "cache"), error = function(e) "")
+  )) {
+    if (!nzchar(dir)) {
+      next
+    }
+    ok <- dir.exists(dir) ||
+      isTRUE(tryCatch(dir.create(dir, showWarnings = FALSE, recursive = TRUE), error = function(e) FALSE))
+    if (ok && file.access(dir, mode = 2L) == 0L) {
+      return(file.path(dir, "modeldb-cache.rds"))
+    }
+  }
+  file.path(packageDirectory, "data-raw/modeldb-cache.rds")
 }
 
 .modeldbSafeVersion <- function(pkg) {
@@ -1016,18 +1091,25 @@ addFileToModelDb <- function(dir, file, modeldb) {
 # "DDMoRe:" so the parameterless entries are clearly attributable
 # wherever the label appears (vignette title, list-of-models name
 # column, navbar dropdown).
+# The author and year of a file named `Author_Year_drug.R` (the year may carry
+# a letter, `2025b`), or NULL for any other name: a generic template, or a
+# DDMoRe model filed as `NA_NA_drug.R`.
+.modelFileAuthorYear <- function(filename) {
+  parts <- strsplit(tools::file_path_sans_ext(basename(filename)), "_", fixed = TRUE)[[1]]
+  if (length(parts) >= 3 && grepl("^[0-9]{4}[a-z]?$", parts[2]) && parts[1] != "NA") {
+    return(c(author = parts[1], year = parts[2]))
+  }
+  NULL
+}
+
 .parseModelLabel <- function(filename) {
   base <- tools::file_path_sans_ext(basename(filename))
   parts <- strsplit(base, "_", fixed = TRUE)[[1]]
-  if (
-    length(parts) >= 3 &&
-      grepl("^[0-9]{4}[a-z]?$", parts[2]) &&
-      parts[1] != "NA" &&
-      parts[2] != "NA"
-  ) {
+  authorYear <- .modelFileAuthorYear(filename)
+  if (!is.null(authorYear)) {
     drug <- paste(parts[-(1:2)], collapse = " ")
     drug <- paste0(toupper(substr(drug, 1, 1)), substr(drug, 2, nchar(drug)))
-    return(sprintf("%s (%s %s)", drug, parts[1], parts[2]))
+    return(sprintf("%s (%s %s)", drug, authorYear[["author"]], authorYear[["year"]]))
   }
   if (length(parts) >= 3 && parts[1] == "NA" && parts[2] == "NA") {
     return(sprintf("DDMoRe: %s", paste(parts[-(1:2)], collapse = " ")))
@@ -1057,8 +1139,12 @@ addFileToModelDb <- function(dir, file, modeldb) {
 # regions are managed:
 #
 #   * `# AUTOGEN:specific_drugs:BEGIN` / `:END` -- the menu items under
-#     `navbar.components.specific_drugs.menu`. One entry per specificDrugs/
-#     model with a vignette.
+#     `navbar.components.specific_drugs.menu`: a link to the model search page
+#     and one to the list of models. pkgdown writes the navbar into every page
+#     of the site, so an entry per model would put the whole registry into
+#     each page; the search page reaches the same articles. Without
+#     `vignettes/articles/model-search.Rmd` there is no search page to link,
+#     and the menu lists one entry per specificDrugs/ model with a vignette.
 #   * `# AUTOGEN:ddmore:BEGIN` / `:END` -- the menu items under
 #     `navbar.components.ddmore.menu`. One entry per ddmore/ model with a
 #     vignette.
@@ -1143,7 +1229,7 @@ addFileToModelDb <- function(dir, file, modeldb) {
       "- title: internal",
       paste(
         "  desc: Drug-specific validation vignettes. They are reached from the",
-        "Specific drug models and DDMoRe models navbar dropdowns; this group",
+        "model search page and the DDMoRe models navbar dropdown; this group",
         "hides them from the main Articles index."
       ),
       "  contents:",
@@ -1152,8 +1238,19 @@ addFileToModelDb <- function(dir, file, modeldb) {
     )
   }
 
+  # With a model search page, the specific-drugs menu is that page and the
+  # list of models; see the header comment for why it no longer lists models.
+  specLines <- buildMenuLines(spec)
+  if (file.exists(file.path(vignDir, "articles", "model-search.Rmd"))) {
+    specLines <- c(
+      '- text: "Search models"',
+      "  href: articles/model-search.html",
+      if ("list-of-models" %in% topNames) c('- text: "List of all models"', "  href: articles/list-of-models.html")
+    )
+  }
+
   ymlLines <- readLines(ymlPath, encoding = "UTF-8", warn = FALSE)
-  result <- .replaceAutogen(ymlLines, "specific_drugs", buildMenuLines(spec))
+  result <- .replaceAutogen(ymlLines, "specific_drugs", specLines)
   result <- .replaceAutogen(result, "ddmore", buildMenuLines(ddmo))
   result <- .replaceAutogen(result, "articles", articlesLines)
 

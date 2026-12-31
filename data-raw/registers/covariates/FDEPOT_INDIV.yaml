@@ -1,0 +1,22 @@
+names:
+- FDEPOT_INDIV
+type: continuous
+scope: specific
+units: (fraction)
+description: Individual point estimate of the modelled drug's bioavailable fraction
+  of a depot dose, supplied per-subject as a fixed data column and applied as `f(depot)
+  <- FDEPOT_INDIV`. Companion to `KA_INDIV` in sequential PK->PD encodings.
+source_aliases:
+- alias: F1i
+  note: '`F1i` -- NONMEM data column in Du 2026 Data S1 (applied as `F1`).'
+  from: header
+- alias: F1
+  note: '`F1i` -- NONMEM data column in Du 2026 Data S1 (applied as `F1`).'
+  from: header
+example_models: Du_2026_cendakimab.R
+notes: 'Reference: used directly inside `model` in place of an estimated `fdepot <-
+  exp(lfdepot + etalfdepot)`. See `CL_INDIV` notes for the broader convention. The
+  root follows the canonical bioavailability parameter `fdepot`. When `CL_INDIV` and
+  the volumes are already apparent (divided by F), supply 1.'
+gloss: canonical for per-subject empirical-Bayes bioavailability of the depot dose
+section: Drug exposure metrics

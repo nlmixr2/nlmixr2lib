@@ -1,0 +1,53 @@
+names:
+- SCORE_NIHSS
+type: continuous
+scope: general
+units: (score)
+description: 'Total score on the National Institutes of Health Stroke Scale (NIHSS),
+  the standard bedside instrument for quantifying neurological deficit after acute
+  stroke. It sums 11 item scores covering level of consciousness, gaze, visual fields,
+  facial and limb motor function, limb ataxia, sensation, language, dysarthria and
+  extinction/inattention. The scale is **reverse-oriented relative to most function
+  scores: 0 is normal and 42 is maximal deficit, so a LOWER value is better.** Register
+  the RAW score here. Some NONMEM datasets carry a reversed companion column (`cNIH
+  = 42 - NIHSS`, `cBASE = 42 - BASE`) so that the working variable increases with
+  health; that reversed form is a data-preparation device and must NOT be stored under
+  this canonical -- convert back to the raw score first. Units: NIHSS points, 0-42.'
+source_aliases:
+- alias: BNH
+  note: '`BNH` -- baseline (admission) NIHSS, the NONMEM `$INPUT` name in the Karlsson
+    2010 NIHSS control stream; maps to the `BASE` column of that paper''s dataset
+    excerpt.'
+  from: bullet
+- alias: BNIH
+  note: '`BNIH` -- the same baseline NIHSS carried into the Karlsson 2010 Barthel
+    Index dataset as a cross-scale severity covariate.'
+  from: bullet
+- alias: NIH
+  note: '`NIH` / `NIHSS` -- the current-occasion raw score.'
+  from: bullet
+example_models:
+- Karlsson_2010_acute_stroke_nihss.R
+- Karlsson_2010_acute_stroke_bi.R
+- Park_2021_acute_ischemic_stroke_mrs.R
+notes: 'Reference: entered uncentred in the founding models. Baseline-versus-time-varying
+  status is recorded per model in `covariateData[[SCORE_NIHSS]]$notes`, following
+  the `SCORE_CDR_SOB` convention of not carrying a `_BL` suffix on the canonical name.
+  Member of the `SCORE_<INSTRUMENT>` family (`SCORE_ADAS_COG`, `SCORE_MMSE`, `SCORE_CDR_SOB`,
+  `SCORE_MADRS`, `SCORE_EASI`, `SCORE_UPDRS_II`, ...). The reverse orientation is
+  the trap: a negative coefficient on `SCORE_NIHSS` means *worse* baseline stroke,
+  not better, and the sign of any effect must be read against that. Karlsson 2010''s
+  Table II footnote a makes the point explicitly -- "A low NIHSS score is positive
+  while a low BI score is negative for the patient, which is the reason for the opposite
+  influence of the previous observation in the two models" -- so a model that pairs
+  NIHSS with an orientation-opposite scale such as the Barthel Index will show mirrored
+  covariate signs by construction. Distinct from `SCORE_BI_PREV` (Barthel Index, higher
+  is better) and from `SCORE_NIHSS_PREV` (the previous-occasion NIHSS Markov-state
+  predictor); a model that uses both a fixed baseline NIHSS and a time-varying previous
+  NIHSS needs both canonicals, as `Karlsson_2010_acute_stroke_nihss.R` does. A model
+  using the Scandinavian Stroke Scale or the modified Rankin Scale should register
+  a sibling canonical rather than overload this name -- the ranges, orientations and
+  item sets all differ. Ratified canonically alongside the Karlsson 2010 acute-stroke
+  disease-progression extraction.'
+gloss: canonical for National Institutes of Health Stroke Scale total score
+section: Disease severity scores

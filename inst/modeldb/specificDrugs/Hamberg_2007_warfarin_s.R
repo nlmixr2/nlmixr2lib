@@ -19,6 +19,11 @@ Hamberg_2007_warfarin_s <- function() {
     "coag_s6",
     "coag_l1"
   )
+  paper_specific_parameters <- c(
+    "llambda",
+    "lmtt1",
+    "lmtt2"
+  )
 
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
@@ -52,8 +57,7 @@ Hamberg_2007_warfarin_s <- function() {
       description = "Count of CYP2C9*1 (wild-type) alleles per subject (0, 1, or 2)",
       units = "(count)",
       type = "continuous",
-      reference_category = "*1/*1 (S1_COUNT == 2) is the model's reference category; CL_S for *1/*1 is 0.314 L/h.",
-      notes = "Sum of CYP2C9_S1_COUNT + CYP2C9_S2_COUNT + CYP2C9_S3_COUNT = 2 per subject. Six diplotypes (*1/*1, *1/*2, *1/*3, *2/*2, *2/*3, *3/*3) map to the counts. Hamberg 2007 Table 2 reports per-diplotype CL_S reduction (vs *1/*1) which the model selects via diplotype indicator built from the three count covariates. Units: 0/1/2.",
+      notes = "Sum of CYP2C9_S1_COUNT + CYP2C9_S2_COUNT + CYP2C9_S3_COUNT = 2 per subject. Six diplotypes (*1/*1, *1/*2, *1/*3, *2/*2, *2/*3, *3/*3) map to the counts. Hamberg 2007 Table 2 reports per-diplotype CL_S reduction (vs *1/*1) which the model selects via diplotype indicator built from the three count covariates. Units: 0/1/2. Reference: *1/*1 (S1_COUNT == 2) is the model's reference category; CL_S for *1/*1 is 0.314 L/h.",
       source_name = "CYP2C9 genotype"
     ),
     CYP2C9_S2_COUNT = list(
@@ -76,8 +80,7 @@ Hamberg_2007_warfarin_s <- function() {
       description = "Count of VKORC1 -1639G alleles per subject (0, 1, or 2). The complementary -1639A count is 2 - VKORC1_1639G_COUNT.",
       units = "(count)",
       type = "continuous",
-      reference_category = "GG (G_COUNT == 2) is the EC50 reference category in the per-diplotype Hamberg parameterisation; typical EC50 = 4.61 mg/L.",
-      notes = "Hamberg 2007 cohort distribution (Table 1, Study I, n=56 with VKORC1 data): GG 39%, AG 41%, AA 20%. Per-diplotype EC50 (Table 4): GG 4.61, AG 3.02, AA 2.20 mg/L. The model uses diplotype indicators rather than a continuous per-allele dosage because the original paper reported three categorical EC50 values rather than two per-allele coefficients. Units: 0/1/2.",
+      notes = "Hamberg 2007 cohort distribution (Table 1, Study I, n=56 with VKORC1 data): GG 39%, AG 41%, AA 20%. Per-diplotype EC50 (Table 4): GG 4.61, AG 3.02, AA 2.20 mg/L. The model uses diplotype indicators rather than a continuous per-allele dosage because the original paper reported three categorical EC50 values rather than two per-allele coefficients. Units: 0/1/2. Reference: GG (G_COUNT == 2) is the EC50 reference category in the per-diplotype Hamberg parameterisation; typical EC50 = 4.61 mg/L.",
       source_name = "VKORC1 -1639G>A genotype"
     ),
     INR_BASE = list(
@@ -128,16 +131,16 @@ Hamberg_2007_warfarin_s <- function() {
     # Age effect: CL_S decreases ~0.91% per year of age above 71; Table 2 reports magnitude only,
     # prose ("CLS was reduced with increasing age, decreasing by approximately 9% per decade")
     # establishes the negative sign.
-    e_age_cls    <- -0.00910          ; label("Age effect on CL_S; ref 71 y (1/year)")   # Table 2 magnitude 0.91 (% change/year), RSE 28.9% (sign from prose: CL decreases with age)
+    cov_age_cls    <- -0.00910          ; label("Age effect on CL_S; ref 71 y (1/year)")   # Table 2 magnitude 0.91 (% change/year), RSE 28.9% (sign from prose: CL decreases with age)
 
     # CYP2C9 diplotype log-multipliers on CL_S, parameterised as fractional CL retention
     # (1 - %reduction) on the log scale so the diplotype indicators add to lcls.
     # Reference diplotype *1/*1 carries no parameter (multiplier = 1).
-    e_cyp2c9_12_lcls <- log(1 - 0.315); label("CYP2C9 *1/*2 log multiplier on CL_S (unitless)")                          # Table 2 (estimated, 31.5% reduction, RSE 13.8%)
-    e_cyp2c9_13_lcls <- log(1 - 0.453); label("CYP2C9 *1/*3 log multiplier on CL_S (unitless)")                          # Table 2 (estimated, 45.3% reduction, RSE 8.06%)
-    e_cyp2c9_22_lcls <- log(1 - 0.722); label("CYP2C9 *2/*2 log multiplier on CL_S (unitless)")                          # Table 2 (estimated, 72.2% reduction, RSE 8.70%)
-    e_cyp2c9_23_lcls <- log(1 - 0.690); label("CYP2C9 *2/*3 log multiplier on CL_S (unitless)")                          # Table 2 (estimated, 69.0% reduction, RSE 4.42%)
-    e_cyp2c9_33_lcls <- log(1 - 0.852); label("CYP2C9 *3/*3 log multiplier on CL_S (unitless)")                          # Table 2 (estimated, 85.2% reduction, RSE 0.91%)
+    cov_cyp2c9_12_lcls <- log(1 - 0.315); label("CYP2C9 *1/*2 log multiplier on CL_S (unitless)")                          # Table 2 (estimated, 31.5% reduction, RSE 13.8%)
+    cov_cyp2c9_13_lcls <- log(1 - 0.453); label("CYP2C9 *1/*3 log multiplier on CL_S (unitless)")                          # Table 2 (estimated, 45.3% reduction, RSE 8.06%)
+    cov_cyp2c9_22_lcls <- log(1 - 0.722); label("CYP2C9 *2/*2 log multiplier on CL_S (unitless)")                          # Table 2 (estimated, 72.2% reduction, RSE 8.70%)
+    cov_cyp2c9_23_lcls <- log(1 - 0.690); label("CYP2C9 *2/*3 log multiplier on CL_S (unitless)")                          # Table 2 (estimated, 69.0% reduction, RSE 4.42%)
+    cov_cyp2c9_33_lcls <- log(1 - 0.852); label("CYP2C9 *3/*3 log multiplier on CL_S (unitless)")                          # Table 2 (estimated, 85.2% reduction, RSE 0.91%)
 
     # ============================================================
     # INR PD -- Hamberg 2007 Table 4 + Appendix
@@ -178,8 +181,8 @@ Hamberg_2007_warfarin_s <- function() {
     # residual magnitudes per observation. See vignette Errata for the deviation note.
     # PD: single log-additive residual on INR.
     # ============================================================
-    propSd     <- 0.301              ; label("S-warfarin proportional residual SD; Hamberg 2007 steady-state value 0.301; single-dose was 0.0908 (fraction)")    # Table 2 (estimated, RSE 9.93%)
-    propSd_INR <- 0.0325             ; label("INR proportional residual SD (fraction)")                              # Table 4 (estimated, RSE 11.2%)
+    expSd     <- 0.301              ; label("Residual SD on the log scale, S-warfarin, steady-state value; single-dose was 0.0908 (unitless)")    # Table 2 (estimated, RSE 9.93%)
+    expSd_INR <- 0.0325             ; label("Residual SD on the log scale, INR (unitless)")                              # Table 4 (estimated, RSE 11.2%)
   })
 
   model({
@@ -191,11 +194,11 @@ Hamberg_2007_warfarin_s <- function() {
     is_cyp2c9_23 <- (CYP2C9_S1_COUNT == 0) * (CYP2C9_S2_COUNT == 1) * (CYP2C9_S3_COUNT == 1)
     is_cyp2c9_33 <- (CYP2C9_S3_COUNT == 2)
 
-    cyp2c9_lfactor <- e_cyp2c9_12_lcls * is_cyp2c9_12 +
-                      e_cyp2c9_13_lcls * is_cyp2c9_13 +
-                      e_cyp2c9_22_lcls * is_cyp2c9_22 +
-                      e_cyp2c9_23_lcls * is_cyp2c9_23 +
-                      e_cyp2c9_33_lcls * is_cyp2c9_33
+    cyp2c9_lfactor <- cov_cyp2c9_12_lcls * is_cyp2c9_12 +
+                      cov_cyp2c9_13_lcls * is_cyp2c9_13 +
+                      cov_cyp2c9_22_lcls * is_cyp2c9_22 +
+                      cov_cyp2c9_23_lcls * is_cyp2c9_23 +
+                      cov_cyp2c9_33_lcls * is_cyp2c9_33
 
     # ---- VKORC1 diplotype EC50 selection ----
     is_vkorc1_gg <- (VKORC1_1639G_COUNT == 2)
@@ -207,7 +210,7 @@ Hamberg_2007_warfarin_s <- function() {
                      lec50_aa * is_vkorc1_aa
 
     # ---- Individual structural parameters ----
-    cls   <- exp(lcls + cyp2c9_lfactor + etalcls) * (1 + e_age_cls * (AGE - 71))
+    cls   <- exp(lcls + cyp2c9_lfactor + etalcls) * (1 + cov_age_cls * (AGE - 71))
     vc    <- exp(lvc  + etalvc)
     vp    <- exp(lvp  + etalvp)
     q     <- exp(lq)
@@ -278,7 +281,7 @@ Hamberg_2007_warfarin_s <- function() {
     INR <- INR_BASE + inrmax * anticoag_frac_pos^lambda
 
     # ---- Residual error ----
-    Cc  ~ prop(propSd)
-    INR ~ prop(propSd_INR)
+    Cc  ~ lnorm(expSd)
+    INR ~ lnorm(expSd_INR)
   })
 }

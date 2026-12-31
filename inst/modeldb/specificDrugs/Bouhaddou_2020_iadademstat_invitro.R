@@ -11,12 +11,13 @@ Bouhaddou_2020_iadademstat_invitro <- function() {
   vignette <- "Bouhaddou_2020_iadademstat"
 
   # Paper-mechanistic states with no canonical analogue in
-  # inst/references/compartment-names.md: the culture / intracellular drug
+  # data-raw/registers/compartments/: the culture / intracellular drug
   # concentration ROc (a state only so that exposure and wash-off can be
   # given as events), drug-bound (inactivated) LSD1, the GRP mRNA biomarker,
   # and the proliferating / quiescent cell pools of the epigenetic switch
   # (named as in Mazzocco_2015_temozolomide.R).
   paper_specific_compartments <- c("roc", "lsd1b", "grp", "prolif", "quiesc")
+  paper_specific_parameters <- c("ki")
 
   dosing <- "roc"
 

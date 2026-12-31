@@ -1,0 +1,26 @@
+names:
+- lv_saliva
+- v_saliva
+type: log-transformed-pk
+role: Apparent volume of the canonical `saliva` compartment, used to convert the salivary
+  drug amount to the observed salivary concentration, `Csaliva <- saliva / v_saliva`
+  (volume). Member of the `lv<compartment>` family that names a volume after the canonical
+  compartment it scales, alongside `lv_csf` and `lvelf`.
+example_models:
+- Huang_2026_tiapride.R
+- Kruizinga_2022_clonazepam.R
+notes: 'Use only when the saliva state has its own scale. When the saliva compartment
+  instead shares the central volume, write `Csaliva <- saliva / vc` and register no
+  volume at all -- that is what `Nguyen_2026_linezolid.R` does. **This quantity is
+  a known under-reporting trap.** Papers that fit a saliva compartment with the NONMEM
+  ADVAN6 subroutine routinely tabulate the transport and elimination parameters while
+  leaving the compartment''s scaling term (`S3`, or an apparent volume) out of the
+  parameter table entirely, because in the control stream it is a scale statement
+  rather than a `$THETA`. The saliva concentration output is then not reconstructable
+  from the published record at all: in the founding example, candidate recoveries
+  spanned 1 L to 3.2 L, a range over which every reported saliva number moves more
+  than threefold. Treat a missing saliva scale as a reporting gap to be recovered
+  explicitly and annotated, never as a value to be assumed silently, and state the
+  recovery and its uncertainty in the vignette Errata.'
+gloss: canonical apparent saliva compartment volume
+section: Paper-named mechanistic parameters

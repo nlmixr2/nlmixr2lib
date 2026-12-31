@@ -69,8 +69,8 @@ collects them in one place for review.
 | `lvp` (V2) | 2.422 L | Table 3, row `tvV2` (SE 0.425, 95% CI 1.586-3.258) |
 | `lcl` (CL) | 0.42 L/h | Table 3, row `tvCL` (SE 0.0124, 95% CI 0.395-0.444) |
 | `lq` (Q) | 1.161 L/h | Table 3, row `tvQ` (SE 0.177, 95% CI 0.814-1.509) |
-| `e_wtbirth_cl` | 0.888 | Table 3, row `dCldBBW` (SE 0.12, 95% CI 0.652-1.124) |
-| `e_pna_cl` | 0.449 | Table 3, row `dCldPNA` (SE 0.058, 95% CI 0.336-0.563) |
+| `cov_wtbirth_cl` | 0.888 | Table 3, row `dCldBBW` (SE 0.12, 95% CI 0.652-1.124) |
+| `cov_pna_cl` | 0.449 | Table 3, row `dCldPNA` (SE 0.058, 95% CI 0.336-0.563) |
 | `etalcl` | 0.317 (variance) | Table 3, row `omega-CL` (SE 0.015, 95% CI 0.288-0.346); legend defines it as a variance |
 | `addSd` | 2.187 ug/mL | Table 3, row `stdev0` (SE 0.194, 95% CI 1.807-2.568); legend defines it as a standard deviation |
 | Birth-weight reference 3.22 kg | n/a | Results, "PPK model" final equation and Table 1 median |

@@ -267,7 +267,7 @@ Dong_2016_hydroxyurea <- function() {
     # =========================================================================
     lka  <- log(8.19);   label("First-order absorption rate constant Ka (1/h)")                                   # Dong 2016 Table 2: Ka = 8.19 /h (RSE 21%)
     lmtt <- log(0.158);  label("Mean absorption transit time MTT (h)")                                            # Dong 2016 Table 2: MTT = 0.158 h (RSE 15%)
-    lnn  <- log(12.4);   label("Number of absorption transit compartments NN, estimated on a continuous scale (unitless)")        # Dong 2016 Table 2: N = 12.4 (RSE 15%)
+    lntr  <- log(12.4);   label("Number of absorption transit compartments NN, estimated on a continuous scale (unitless)")        # Dong 2016 Table 2: N = 12.4 (RSE 15%)
 
     lfdepot <- fixed(log(1));  label("Oral bioavailability F; anchored at 1; apparent CL/F and V/F parameterisation (fraction)")  # Dong 2016 reports apparent CL/F (=Vmax/Km in steady-state limit) and V/F; absolute F not estimable from oral-only data
 
@@ -278,14 +278,14 @@ Dong_2016_hydroxyurea <- function() {
     # apply the fixed exponent of 0.75 and 1 in our model').
     # =========================================================================
     allo_vmax <- fixed(0.75);  label("Allometric exponent on Vmax (unitless)")                                    # Dong 2016 Table 2: 'Vmax = theta1 * (WT/70)^0.75'; fixed at theoretical 0.75 per Anderson-Holford
-    e_wt_vc   <- fixed(1.00);  label("Allometric exponent on V/F (unitless)")                                     # Dong 2016 Table 2: 'V/F = theta3 * (WT/70)'; fixed at theoretical 1.0 per Anderson-Holford
+    cov_wt_vc   <- fixed(1.00);  label("Allometric exponent on V/F (unitless)")                                     # Dong 2016 Table 2: 'V/F = theta3 * (WT/70)'; fixed at theoretical 1.0 per Anderson-Holford
 
     # =========================================================================
     # Cystatin C effect on Vmax (Dong 2016 Table 2: power-model exponent
     # theta2 = -0.509, RSE 20%, on cystatin C normalised to the cohort
     # median 0.74 mg/L).
     # =========================================================================
-    e_cysc_vmax <- -0.509;  label("Power exponent of (CYSC / 0.74) on Vmax (unitless)")                           # Dong 2016 Table 2: theta2 = -0.509 (RSE 20%); 'Vmax = theta1 * (WT/70)^0.75 * (cysC/0.74)^theta2'
+    cov_cysc_vmax <- -0.509;  label("Power exponent of (CYSC / 0.74) on Vmax (unitless)")                           # Dong 2016 Table 2: theta2 = -0.509 (RSE 20%); 'Vmax = theta1 * (WT/70)^0.75 * (cysC/0.74)^theta2'
 
     # =========================================================================
     # Inter-individual variability (Dong 2016 Table 2 'IIV (%CV)' column;
@@ -314,14 +314,14 @@ Dong_2016_hydroxyurea <- function() {
     # Vmax: typical-value 490 mg/h scaled allometrically to body weight
     # (exponent 0.75 fixed, reference 70 kg) and modified by a power-model
     # cystatin C effect (exponent -0.509, reference 0.74 mg/L).
-    vmax <- exp(lvmax + etalvmax) * (WT / 70)^allo_vmax * (CYSC / 0.74)^e_cysc_vmax
+    vmax <- exp(lvmax + etalvmax) * (WT / 70)^allo_vmax * (CYSC / 0.74)^cov_cysc_vmax
 
     # Km: fixed at 25 mg/L (no IIV by paper design).
     km   <- exp(lkm)
 
     # Apparent central volume of distribution: allometric on body weight
     # (exponent 1.0 fixed, reference 70 kg).
-    vc   <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    vc   <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     # Absorption rate constant: log-normal IIV.
     ka   <- exp(lka + etalka)
@@ -331,7 +331,7 @@ Dong_2016_hydroxyurea <- function() {
 
     # Number of transit compartments: no IIV (fixed by paper to a single
     # typical-value estimate of 12.4).
-    nn   <- exp(lnn)
+    ntr   <- exp(lntr)
 
     # Bioavailability: anchored at 1.0 (apparent CL/F and V/F parameterisation).
     fdepot <- exp(lfdepot)
@@ -347,7 +347,7 @@ Dong_2016_hydroxyurea <- function() {
     # rate Ka. Elimination from central follows saturable Michaelis-Menten
     # kinetics: rate = Vmax * Cc / (Km + Cc); multiplied by Vc gives an
     # amount/time elimination rate from the central amount compartment.
-    d/dt(depot)   <- transit(nn, mtt, fdepot) - ka * depot
+    d/dt(depot)   <- transit(ntr, mtt, fdepot) - ka * depot
     d/dt(central) <- ka * depot - vmax * Cc / (km + Cc)
 
     f(depot) <- 0  # suppress dose-event bolus into depot; transit() reads podo(depot) and delivers the input

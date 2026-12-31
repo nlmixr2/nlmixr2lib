@@ -1,0 +1,14 @@
+names:
+- hba1cred
+role: Absolute reduction of HbA1c from baseline in percentage points, signed so that
+  a positive value is an improvement.
+source_aliases:
+- alias: A
+  note: '`A` -- Goryanin 2026 SBML species ''HbA1c change (%)'' and Layer 1 equations.'
+  from: bullet
+example_models: Goryanin_2026_semaglutide_aging_qsp.R
+notes: Distinct from `Hba1c` (the HbA1c level itself, %) and from the MBMA arm outputs
+  `hba1c_placebo` / `hba1c_drug`. Compare against a reported HbA1c change with the
+  sign reversed.
+gloss: canonical absolute HbA1c reduction PD state
+section: Semaglutide response and aging-layer QSP states (Goryanin 2026)

@@ -36,8 +36,7 @@ Li_2024_norepinephrine <- function() {
       description = "Measured plasma concentration of co-administered propofol",
       units = "ug/mL",
       type = "continuous",
-      reference_category = "0 (awake phase; no propofol administered)",
-      notes = "Time-varying covariate on CL (Results 3.2, Eq. 4). Set to 0 for the awake phase. In the general-anesthesia phase of the source study propofol was delivered by Eleveld-model target-controlled infusion to a 50% age-adjusted drug-effect concentration; the observed median measured concentration was 3.53 ug/mL. This covariate replaced the binary session factor F_SESS in the final model.",
+      notes = "Time-varying covariate on CL (Results 3.2, Eq. 4). Set to 0 for the awake phase. In the general-anesthesia phase of the source study propofol was delivered by Eleveld-model target-controlled infusion to a 50% age-adjusted drug-effect concentration; the observed median measured concentration was 3.53 ug/mL. This covariate replaced the binary session factor F_SESS in the final model. Reference: 0 (awake phase; no propofol administered).",
       source_name = "CPROP"
     )
   )
@@ -72,19 +71,19 @@ Li_2024_norepinephrine <- function() {
     # exponents were 0.75 for clearance parameters and production rate, 1.00
     # for volumes of distribution parameters, and 0.25 for the lag time
     # parameter.").
-    e_wt_cl   <- fixed(0.75); label("Allometric exponent on CL (unitless)")               # Methods 2.2
-    e_wt_q    <- fixed(0.75); label("Allometric exponent on Q (unitless)")                # Methods 2.2
-    e_wt_kin  <- fixed(0.75); label("Allometric exponent on the production rate (unitless)") # Methods 2.2
-    e_wt_vc   <- fixed(1)   ; label("Allometric exponent on Vc (unitless)")               # Methods 2.2
-    e_wt_vp   <- fixed(1)   ; label("Allometric exponent on Vp (unitless)")               # Methods 2.2
-    e_wt_tlag <- fixed(0.25); label("Allometric exponent on the lag time (unitless)")     # Methods 2.2
+    cov_wt_cl   <- fixed(0.75); label("Allometric exponent on CL (unitless)")               # Methods 2.2
+    cov_wt_q    <- fixed(0.75); label("Allometric exponent on Q (unitless)")                # Methods 2.2
+    cov_wt_kin  <- fixed(0.75); label("Allometric exponent on the production rate (unitless)") # Methods 2.2
+    cov_wt_vc   <- fixed(1)   ; label("Allometric exponent on Vc (unitless)")               # Methods 2.2
+    cov_wt_vp   <- fixed(1)   ; label("Allometric exponent on Vp (unitless)")               # Methods 2.2
+    cov_wt_tlag <- fixed(0.25); label("Allometric exponent on the lag time (unitless)")     # Methods 2.2
 
     # Covariate effects on CL. Both coefficients are reported on a per-100
     # scale: Eq. 2 divides theta_AGE~CL by 100 explicitly, and applying the
     # same /100 to Eq. 4 reproduces the paper's own arithmetic exactly (see
     # the model() block and the vignette Errata).
-    e_conmed_propofol_cc_cl <- -3.57 ; label("Effect of measured propofol concentration on CL; exponential (1/(100 ug/mL))") # Table 3, theta 7 "CPROP~CL" (95% CI -4.312 to -2.780)
-    e_age_cl                <- -0.344; label("Effect of age on CL; exponential (1/(100 year))")                             # Table 3, theta 8 "AGE~CL" (95% CI -0.598 to -0.091)
+    cov_conmed_propofol_cc_cl <- -3.57 ; label("Effect of measured propofol concentration on CL; exponential (1/(100 ug/mL))") # Table 3, theta 7 "CPROP~CL" (95% CI -4.312 to -2.780)
+    cov_age_cl                <- -0.344; label("Effect of age on CL; exponential (1/(100 year))")                             # Table 3, theta 8 "AGE~CL" (95% CI -0.598 to -0.091)
 
     # IIV. Table 3 reports %CV; the table footnote gives the back-transform
     # omega^2 = log((CV/100)^2 + 1). IIV on Q was tested and removed
@@ -99,7 +98,7 @@ Li_2024_norepinephrine <- function() {
     # coefficient itself rather than a log-normal multiplier of it. Table 3
     # nonetheless reports it through the same %CV footnote formula, which is
     # what is inverted here.
-    etae_conmed_propofol_cc_cl ~ 2.0901643; label("IIV on the propofol effect on clearance") # Table 3, IIV_CPROP~CL = 266.2% CV [shrinkage 32%]; log(2.662^2 + 1)
+    etacov_conmed_propofol_cc_cl ~ 2.0901643; label("IIV on the propofol effect on clearance") # Table 3, IIV_CPROP~CL = 266.2% CV [shrinkage 32%]; log(2.662^2 + 1)
 
     # Combined residual error (Results 3.1). The footnote states that
     # within-subject variability is reported as sqrt(estimate), i.e. these
@@ -121,16 +120,16 @@ Li_2024_norepinephrine <- function() {
     # is the only reading that reproduces the paper's own stated effect sizes
     # (11.8% lower CL at the median propofol concentration of 3.53 ug/mL, and
     # ~3% lower CL per additional 10 years of age).
-    fage  <- exp(e_age_cl / 100 * (AGE - ageRef))
-    fprop <- exp((e_conmed_propofol_cc_cl + etae_conmed_propofol_cc_cl) / 100 * CONMED_PROPOFOL_CC)
+    fage  <- exp(cov_age_cl / 100 * (AGE - ageRef))
+    fprop <- exp((cov_conmed_propofol_cc_cl + etacov_conmed_propofol_cc_cl) / 100 * CONMED_PROPOFOL_CC)
 
     # Individual parameters
-    cl   <- exp(lcl + etalcl)   * (WT / wtRef)^e_wt_cl * fage * fprop
-    vc   <- exp(lvc + etalvc)   * (WT / wtRef)^e_wt_vc
-    q    <- exp(lq)             * (WT / wtRef)^e_wt_q
-    vp   <- exp(lvp + etalvp)   * (WT / wtRef)^e_wt_vp
-    kin  <- exp(lkin + etalkin) * (WT / wtRef)^e_wt_kin
-    tlag <- exp(ltlag)          * (WT / wtRef)^e_wt_tlag
+    cl   <- exp(lcl + etalcl)   * (WT / wtRef)^cov_wt_cl * fage * fprop
+    vc   <- exp(lvc + etalvc)   * (WT / wtRef)^cov_wt_vc
+    q    <- exp(lq)             * (WT / wtRef)^cov_wt_q
+    vp   <- exp(lvp + etalvp)   * (WT / wtRef)^cov_wt_vp
+    kin  <- exp(lkin + etalkin) * (WT / wtRef)^cov_wt_kin
+    tlag <- exp(ltlag)          * (WT / wtRef)^cov_wt_tlag
 
     # Micro-constants
     kel <- cl / vc

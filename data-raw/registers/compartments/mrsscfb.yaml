@@ -1,0 +1,19 @@
+names:
+- mrsscfb
+role: 'Change from baseline in the modified Rodnan skin score (mRSS), the standard
+  measure of skin thickening in systemic sclerosis: 17 anatomical sites each scored
+  0-3, so the score runs 0-51 points and the change is bounded by the baseline. Used
+  as the modelled endpoint by models that fit the change score directly. Signed: a
+  NEGATIVE value is improvement (less skin thickening).'
+source_aliases:
+- alias: mrsscfb
+  note: '`CFB mRSS`, `change in mRSS`, `delta mRSS` -- translate to `mrsscfb`.'
+  from: header
+example_models: Vaskeikina_2026_systemicSclerosis_mbma.R
+notes: Named under the library-wide `<state>cfb` change-from-baseline convention (maintainers'
+  ruling of 2026-09-11, PMC11997835; see `bcvacfb`), matching its sibling output `fvcppcfb`.
+  The absolute score is the sibling state `mrss`. The founding model does not enforce
+  the 0-51 bound, and a simulated arm mean can fall below minus its baseline at long
+  times for the largest drug effects.
+gloss: canonical change-from-baseline modified Rodnan skin score
+section: Paper-specific PD-endpoint output states

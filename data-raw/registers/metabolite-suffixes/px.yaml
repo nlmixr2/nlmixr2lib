@@ -1,0 +1,17 @@
+names:
+- px
+role: Paraxanthine drug-name suffix (`liver_px`, `venous_px`, `kp_liver_px`, `km_px_1a2`).
+  Paraxanthine is the major CYP1A2 demethylation product of caffeine and is carried
+  as a full compound rather than a terminal sink because it competitively inhibits
+  theophylline metabolism at CYP1A2.
+source_aliases:
+- alias: PX
+  note: '`PX` -- the abbreviation used throughout Navid 2016 and its supplement.'
+  from: bullet
+example_models: Navid_2016_theophylline_pbpk.R
+notes: 'A metabolite in the strict sense, unlike its three siblings in this family:
+  it is never dosed and therefore carries no absorption chain. Record which parent
+  generates it, since the same token would be reused for a paraxanthine-probe CYP1A2
+  phenotyping model where caffeine is the only dosed species.'
+gloss: canonical paraxanthine drug-name suffix
+section: Methylxanthine / CYP1A2 drug-drug-interaction suffixes (Navid 2016)

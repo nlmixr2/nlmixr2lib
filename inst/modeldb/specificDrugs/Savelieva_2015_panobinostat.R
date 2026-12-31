@@ -185,17 +185,17 @@ Savelieva_2015_panobinostat <- function() {
     # median-normalized value; race enters as a multiplicative factor raised to
     # its 0-or-1 indicator, so the factor applies when the indicator is 1 and
     # drops out otherwise (Suppl Table S2a).
-    e_bsa_cl <- 1.002; label("Power exponent on BSA relative to 1.9 m^2 for clearance (unitless)")                          # Suppl Table S2b, Theta 10 'CL.BSA' = 1.002, PctSE 22.80, bootstrap Q10-Q90 0.724-1.319
-    e_bsa_vc <- 1.359; label("Power exponent on BSA relative to 1.9 m^2 for central volume (unitless)")                     # Suppl Table S2b, Theta 11 'V2.BSA' = 1.359, PctSE 14.50, bootstrap Q10-Q90 1.068-1.576
-    e_age_cl <- 0.176; label("Power exponent on age relative to 61 years for clearance (unitless)")                         # Suppl Table S2b, Theta 12 'CL.AGE' = 0.176, PctSE 56.05, bootstrap Q10-Q90 0.047-0.280
-    e_age_vc <- 0.396; label("Power exponent on age relative to 61 years for central volume (unitless)")                    # Suppl Table S2b, Theta 13 'V2.AGE' = 0.396, PctSE 23.56, bootstrap Q10-Q90 0.270-0.499
+    cov_bsa_cl <- 1.002; label("Power exponent on BSA relative to 1.9 m^2 for clearance (unitless)")                          # Suppl Table S2b, Theta 10 'CL.BSA' = 1.002, PctSE 22.80, bootstrap Q10-Q90 0.724-1.319
+    cov_bsa_vc <- 1.359; label("Power exponent on BSA relative to 1.9 m^2 for central volume (unitless)")                     # Suppl Table S2b, Theta 11 'V2.BSA' = 1.359, PctSE 14.50, bootstrap Q10-Q90 1.068-1.576
+    cov_age_cl <- 0.176; label("Power exponent on age relative to 61 years for clearance (unitless)")                         # Suppl Table S2b, Theta 12 'CL.AGE' = 0.176, PctSE 56.05, bootstrap Q10-Q90 0.047-0.280
+    cov_age_vc <- 0.396; label("Power exponent on age relative to 61 years for central volume (unitless)")                    # Suppl Table S2b, Theta 13 'V2.AGE' = 0.396, PctSE 23.56, bootstrap Q10-Q90 0.270-0.499
 
-    e_race_asian_cl <- 1.171; label("Multiplicative factor on clearance for Asian relative to Caucasian patients (unitless)")        # Suppl Table S2b, Theta 14 'CL.ASIAN' = 1.171, PctSE 9.16, bootstrap Q10-Q90 1.047-1.313
-    e_race_asian_vc <- 1.373; label("Multiplicative factor on central volume for Asian relative to Caucasian patients (unitless)")   # Suppl Table S2b, Theta 15 'V2.ASIAN' = 1.373, PctSE 12.74, bootstrap Q10-Q90 1.169-1.609
-    e_race_black_cl <- 1.010; label("Multiplicative factor on clearance for Black relative to Caucasian patients (unitless)")        # Suppl Table S2b, Theta 16 'CL.BLACK' = 1.010, PctSE 14.06, bootstrap Q10-Q90 0.854-1.195
-    e_race_black_vc <- 1.241; label("Multiplicative factor on central volume for Black relative to Caucasian patients (unitless)")   # Suppl Table S2b, Theta 17 'V2.BLACK' = 1.241, PctSE 15.60, bootstrap Q10-Q90 1.017-1.490
-    e_race_other_cl <- 0.719; label("Multiplicative factor on clearance for race category 'other' relative to Caucasian (unitless)")      # Suppl Table S2b, Theta 18 'CL.OTHER' = 0.719, PctSE 18.58, bootstrap Q10-Q90 0.559-0.908
-    e_race_other_vc <- 1.127; label("Multiplicative factor on central volume for race category 'other' relative to Caucasian (unitless)") # Suppl Table S2b, Theta 19 'V2.OTHER' = 1.127, PctSE 12.69, bootstrap Q10-Q90 0.954-1.324
+    cov_race_asian_cl <- 1.171; label("Multiplicative factor on clearance for Asian relative to Caucasian patients (unitless)")        # Suppl Table S2b, Theta 14 'CL.ASIAN' = 1.171, PctSE 9.16, bootstrap Q10-Q90 1.047-1.313
+    cov_race_asian_vc <- 1.373; label("Multiplicative factor on central volume for Asian relative to Caucasian patients (unitless)")   # Suppl Table S2b, Theta 15 'V2.ASIAN' = 1.373, PctSE 12.74, bootstrap Q10-Q90 1.169-1.609
+    cov_race_black_cl <- 1.010; label("Multiplicative factor on clearance for Black relative to Caucasian patients (unitless)")        # Suppl Table S2b, Theta 16 'CL.BLACK' = 1.010, PctSE 14.06, bootstrap Q10-Q90 0.854-1.195
+    cov_race_black_vc <- 1.241; label("Multiplicative factor on central volume for Black relative to Caucasian patients (unitless)")   # Suppl Table S2b, Theta 17 'V2.BLACK' = 1.241, PctSE 15.60, bootstrap Q10-Q90 1.017-1.490
+    cov_race_other_cl <- 0.719; label("Multiplicative factor on clearance for race category 'other' relative to Caucasian (unitless)")      # Suppl Table S2b, Theta 18 'CL.OTHER' = 0.719, PctSE 18.58, bootstrap Q10-Q90 0.559-0.908
+    cov_race_other_vc <- 1.127; label("Multiplicative factor on central volume for race category 'other' relative to Caucasian (unitless)") # Suppl Table S2b, Theta 19 'V2.OTHER' = 1.127, PctSE 12.69, bootstrap Q10-Q90 0.954-1.324
 
     # Interindividual variability. Savelieva 2015 Methods states that random
     # interindividual variability was estimated with an exponential
@@ -224,12 +224,12 @@ Savelieva_2015_panobinostat <- function() {
     #   V2  = V21*(AGE0/61)**THETA(13)*THETA(15)**(AS)*THETA(17)**(BL)*THETA(19)**(OT)
     # The race factors are raised to their 0-or-1 indicators, so each equals 1
     # for a Caucasian patient and the reference category needs no parameter.
-    bsa_cl  <- (BSA / 1.9)^e_bsa_cl
-    bsa_vc  <- (BSA / 1.9)^e_bsa_vc
-    age_cl  <- (AGE / 61)^e_age_cl
-    age_vc  <- (AGE / 61)^e_age_vc
-    race_cl <- e_race_asian_cl^RACE_ASIAN * e_race_black_cl^RACE_BLACK * e_race_other_cl^RACE_OTHER
-    race_vc <- e_race_asian_vc^RACE_ASIAN * e_race_black_vc^RACE_BLACK * e_race_other_vc^RACE_OTHER
+    bsa_cl  <- (BSA / 1.9)^cov_bsa_cl
+    bsa_vc  <- (BSA / 1.9)^cov_bsa_vc
+    age_cl  <- (AGE / 61)^cov_age_cl
+    age_vc  <- (AGE / 61)^cov_age_vc
+    race_cl <- cov_race_asian_cl^RACE_ASIAN * cov_race_black_cl^RACE_BLACK * cov_race_other_cl^RACE_OTHER
+    race_vc <- cov_race_asian_vc^RACE_ASIAN * cov_race_black_vc^RACE_BLACK * cov_race_other_vc^RACE_OTHER
 
     cl <- exp(lcl + etalcl) * bsa_cl * age_cl * race_cl
     vc <- exp(lvc + etalvc) * bsa_vc * age_vc * race_vc

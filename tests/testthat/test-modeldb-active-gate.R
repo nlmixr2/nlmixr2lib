@@ -66,7 +66,11 @@ activeGateCovariateValues <- c(
   T_HEMODIAL_INIT = 24,
   T_POST_HEMODIAL = 12,
   RRT_HEMODIAL_STATUS = 1,
-  RRT_CRRT_STATUS = 1
+  RRT_CRRT_STATUS = 1,
+  # Device gates sit inside the circuit gate (`RRT_CRRT_ACTIVE * cl_crrt`),
+  # so holding it off makes every gate nested in it read as inert. When it is
+  # itself the gate under test, solveAt() overwrites this value.
+  RRT_CRRT_ACTIVE = 1
 )
 
 # Indicator families default to their reference level; anything else defaults to
@@ -172,6 +176,16 @@ activeGateStateResponse <- function(pieces, gate) {
   }
   for (cv in ui$allCovs) {
     dat[[cv]] <- activeGateCovariateValue(cv)
+  }
+  # An `eta ~ variance | OCC` random effect needs a subject column and two
+  # levels of its grouping column, which `ui$allCovs` does not list; see
+  # .probeGroupingVars() in helper-solveProbe.R.
+  grp <- .probeGroupingVars(ui)
+  if (length(grp)) {
+    dat$id <- 1L
+    for (g in grp) {
+      dat[[g]] <- ifelse(dat$time < 12, 1L, 2L)
+    }
   }
   solveAt <- function(value) {
     dat[[gate]] <- value

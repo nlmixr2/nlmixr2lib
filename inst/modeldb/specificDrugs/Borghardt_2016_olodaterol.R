@@ -108,7 +108,7 @@ Borghardt_2016_olodaterol <- function() {
     lq2        <- log(65.7);  label("Inter-compartmental clearance Q3 (L/h)")                      # Borghardt 2016 Table 2 (Q3 = 65.7 L/h, 5.28% RSE)
     lq3        <- log(22.5);  label("Inter-compartmental clearance Q4 (L/h)")                      # Borghardt 2016 Table 2 (Q4 = 22.5 L/h, 8.06% RSE)
     lcl_renal  <- log(10.5);  label("Renal clearance CL_R (L/h)")                                  # Borghardt 2016 Table 2 (CL_R = 10.5 L/h, 4.55% RSE)
-    lcl_nonren <- log(63.7);  label("Nonrenal clearance CL_NR (L/h)")                              # Borghardt 2016 Table 2 (CL_NR = 63.7 L/h, 8.49% RSE)
+    lcl_nonrenal <- log(63.7);  label("Nonrenal clearance CL_NR (L/h)")                              # Borghardt 2016 Table 2 (CL_NR = 63.7 L/h, 8.49% RSE)
 
     # ============================================================
     # Pulmonary absorption model parameters (Borghardt 2016 Table 2;
@@ -154,8 +154,8 @@ Borghardt_2016_olodaterol <- function() {
     # constants (Borghardt 2016 Table 2 and Results, Covariate model
     # paragraph). Modelled multiplicatively on the linear (back-
     # transformed) rate constant:
-    #   ka_slow_smoker = ka_slow * (1 + e_smoke_ka_slow * SMOKE)
-    #   ka_fast_smoker = ka_fast * (1 + e_smoke_ka_fast * SMOKE)
+    #   ka_slow_smoker = ka_slow * (1 + cov_smoke_ka_slow * SMOKE)
+    #   ka_fast_smoker = ka_fast * (1 + cov_smoke_ka_fast * SMOKE)
     # The reported smoker-modified values in Table 3 (ka_slow_smoker
     # = 0.0197 1/h; ka_fast_smoker = 5.39 1/h) reproduce the paper's
     # numbers under this parameterisation:
@@ -163,8 +163,8 @@ Borghardt_2016_olodaterol <- function() {
     #   2.59   * (1 + ( 1.08 )) = 5.387
     # Ex-smokers and never-smokers are pooled (SMOKE = 0) per Results.
     # ============================================================
-    e_smoke_ka_slow <- -0.380;  label("Smoking effect on slow absorption rate constant; relative change (unitless)")  # Borghardt 2016 Table 2 (Impact of active smoking on ka_slow = -0.380, 10.2% RSE)
-    e_smoke_ka_fast <-  1.08;   label("Smoking effect on fast absorption rate constant; relative change (unitless)")  # Borghardt 2016 Table 2 (Impact of active smoking on ka_fast =  1.08,  18.0% RSE)
+    cov_smoke_ka_slow <- -0.380;  label("Smoking effect on slow absorption rate constant; relative change (unitless)")  # Borghardt 2016 Table 2 (Impact of active smoking on ka_slow = -0.380, 10.2% RSE)
+    cov_smoke_ka_fast <-  1.08;   label("Smoking effect on fast absorption rate constant; relative change (unitless)")  # Borghardt 2016 Table 2 (Impact of active smoking on ka_fast =  1.08,  18.0% RSE)
 
     # ============================================================
     # Between-subject variability (BSV; Borghardt 2016 Table 2,
@@ -191,7 +191,7 @@ Borghardt_2016_olodaterol <- function() {
     etalvc          ~ log(1 + 0.262^2)  # Borghardt 2016 Table 2 (BSV VC      26.2% CV)
     etalq           ~ log(1 + 0.257^2)  # Borghardt 2016 Table 2 (BSV Q2      25.7% CV)
     etalq2          ~ log(1 + 0.168^2)  # Borghardt 2016 Table 2 (BSV Q3      16.8% CV)
-    etalcl_nonren   ~ log(1 + 0.268^2)  # Borghardt 2016 Table 2 (BSV CL_NR   26.8% CV)
+    etalcl_nonrenal   ~ log(1 + 0.268^2)  # Borghardt 2016 Table 2 (BSV CL_NR   26.8% CV)
     etalogitff1     ~ 0.0129   # Borghardt 2016 Table 2 (BSV FF1     11.4% CV -> log(1 + 0.114^2)  = 0.0129; applied on the logit scale)
     etalogitff2     ~ log(1 + 0.0933^2)  # Borghardt 2016 Table 2 (BSV FF2      9.33% CV; applied on the logit scale)
     etalogitpbio    ~ 0.0987   # Borghardt 2016 Table 2 (BOV PBIO    32.2% CV -> log(1 + 0.322^2)  = 0.0987; encoded as IIV here; see Errata)
@@ -226,13 +226,13 @@ Borghardt_2016_olodaterol <- function() {
     q2        <- exp(lq2        + etalq2)
     q3        <- exp(lq3)
     cl_renal  <- exp(lcl_renal)
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal)
 
     # Smoker-modified absorption rate constants. SMOKE = 1 selects the
     # smoker rate; SMOKE = 0 leaves the rate at the typical value.
-    ka_slow <- exp(lka_slow) * (1 + e_smoke_ka_slow * SMOKE)
+    ka_slow <- exp(lka_slow) * (1 + cov_smoke_ka_slow * SMOKE)
     ka_int  <- exp(lka_int)
-    ka_fast <- exp(lka_fast) * (1 + e_smoke_ka_fast * SMOKE)
+    ka_fast <- exp(lka_fast) * (1 + cov_smoke_ka_fast * SMOKE)
 
     # Logit back-transform for pulmonary bioavailable fraction and the
     # two proportionality parameters. Per-subject etas are added on the
@@ -256,7 +256,7 @@ Borghardt_2016_olodaterol <- function() {
     #    nonrenal) from the central compartment.
     # ------------------------------------------------------------
     kel_renal  <- cl_renal  / vc
-    kel_nonren <- cl_nonren / vc
+    kel_nonren <- cl_nonrenal / vc
     kel        <- kel_renal + kel_nonren
     k12        <- q  / vc
     k21        <- q  / vp

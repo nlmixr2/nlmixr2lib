@@ -79,7 +79,7 @@ Rambiritch_2016_glibenclamide_cpss_glucoseprofile <- function() {
     etalemax ~ 0.2060252 # Rambiritch 2016 Table 3: BSV Emax 45.39% CV -> 0.4539^2
     etalec50 ~ 4.8801228 # Rambiritch 2016 Table 3: BSV EC50 220.91% CV -> 2.2091^2
 
-    propSd <- 0.13; label("Proportional residual error on blood glucose (fraction)") # Rambiritch 2016 Table 3: residual variance 0.02 (13% CV)
+    expSd <- 0.13; label("Residual SD on the log scale, blood glucose (unitless)") # Rambiritch 2016 Table 3: residual variance 0.02 (13% CV)
   })
 
   model({
@@ -108,7 +108,7 @@ Rambiritch_2016_glibenclamide_cpss_glucoseprofile <- function() {
     glucose <- e0 * (1 - cpss * emax / (cpss + ec50))
 
     # Glucose was log-transformed and fitted with an additive log-scale error;
-    # Equation 7 prints the equivalent proportional form Cij = C*ij (1 + eps_ij).
-    glucose ~ prop(propSd)
+    # Equation 7 also writes it as Cij = C*ij (1 + eps_ij).
+    glucose ~ lnorm(expSd)
   })
 }

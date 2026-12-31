@@ -422,7 +422,7 @@ replication.
   uses raw Cockcroft-Gault creatinine clearance in mL/min (not BSA-normalized).
   The covariate is stored under the canonical `CRCL` column with
   `source_name = "CLCR"` to mark the source-column alias, per
-  `inst/references/covariate-columns.md` and the precedent set by
+  `data-raw/registers/covariates/` and the precedent set by
   `Delattre_2010_amikacin.R`.
 * **Documented-but-unused covariates.** Valade 2015 tested age, body weight,
   serum creatinine, and associated antiretroviral drugs as covariates on

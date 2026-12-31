@@ -73,14 +73,14 @@ Maskawa_2025_vancomycin_mouse_firstorder <- function() {
     # six treated mice (L1-L3, H1-H3), each fitted individually.
     ltlag <- log(6.7); label("Total gastrointestinal transit time of the antibiotic t_tot (h)") # Table S1, t_tot mean 6.7 h (CV 46%)
     lkst <- log(0.32); label("First-order gastric emptying rate constant k_a (1/h)") # Table S1, k_a mean 0.32 1/h (CV 53%)
-    lkfec <- log(0.36); label("First-order elimination rate constant from the cecum to feces k_e (1/h)") # Table S1, k_e mean 0.36 1/h (CV 57%)
+    lkfeces <- log(0.36); label("First-order elimination rate constant from the cecum to feces k_e (1/h)") # Table S1, k_e mean 0.36 1/h (CV 57%)
     lv_cecum <- log(0.40); label("Mass of cecal contents A (g)") # Table S1, A mean 0.40 g (CV 91%)
 
     # Between-mouse variability: omega^2 = log(1 + CV^2) from the Table S1
     # CV% of the six individual estimates.
     etaltlag ~ 0.1919 # Table S1, t_tot CV 46%: log(1 + 0.46^2)
     etalkst ~ 0.2476 # Table S1, k_a CV 53%: log(1 + 0.53^2)
-    etalkfec ~ 0.2813 # Table S1, k_e CV 57%: log(1 + 0.57^2)
+    etalkfeces ~ 0.2813 # Table S1, k_e CV 57%: log(1 + 0.57^2)
     etalv_cecum ~ 0.6033 # Table S1, A CV 91%: log(1 + 0.91^2)
 
     # Unweighted least-squares fit (Methods Eq. 8, lambda = 0.9), so the
@@ -90,12 +90,12 @@ Maskawa_2025_vancomycin_mouse_firstorder <- function() {
   model({
     tlag <- exp(ltlag + etaltlag)
     kst <- exp(lkst + etalkst)
-    kfec <- exp(lkfec + etalkfec)
+    kfeces <- exp(lkfeces + etalkfeces)
     v_cecum <- exp(lv_cecum + etalv_cecum)
 
     # Supplement section 2: dM_a/dt = -k_a M_a; dM_b/dt = k_a M_a - k_e M_b
     d/dt(stomach) <- -kst * stomach
-    d/dt(cecum) <- kst * stomach - kfec * cecum
+    d/dt(cecum) <- kst * stomach - kfeces * cecum
     alag(stomach) <- tlag
 
     # Supplement section 2: C(t) = M_b(t - dt_CF) / A

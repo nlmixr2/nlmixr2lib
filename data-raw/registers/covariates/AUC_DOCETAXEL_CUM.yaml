@@ -1,0 +1,25 @@
+names:
+- AUC_DOCETAXEL_CUM
+type: continuous
+scope: specific
+units: ug*h/mL
+description: 'Time-varying cumulative docetaxel plasma AUC: the sum of the per-cycle
+  AUCs (each dose divided by the individual clearance, usually the empirical-Bayes
+  clearance of a population PK model) of the cycles given up to the record''s time.
+  Steps up at the start of each cycle. Not dose-normalised. Supplied as a data column.'
+example_models:
+- VeyratFollet_2000_docetaxel_ttp.R
+- VeyratFollet_2000_docetaxel_os.R
+notes: 'Reference: uncentred linear effect on a log hazard (`theta * AUC_DOCETAXEL_CUM`),
+  so 0 is the untreated reference. Member of the drug-suffixed `AUC_<DRUG>_<QUALIFIER>`
+  family (`AUC_BUSULFAN_COURSE`, `AUC_BUSULFAN_FIRST`), plasma exposure under the
+  bare-drug form. ug*h/mL equals mg*h/L. Veyrat-Follet 2000 does not say what the
+  column holds after treatment stops: the natural reading carries the last cumulative
+  value forward, but under it the OS model''s printed estimates give more than twice
+  the published median survival, while 0 after treatment discontinuation reproduces
+  the published survival (see the `VeyratFollet_2000_docetaxel` article). State which
+  convention a data set uses. Distinct from a per-cycle or first-cycle docetaxel AUC,
+  which would be a separate canonical.'
+gloss: canonical for cumulative docetaxel plasma AUC from the first cycle to the current
+  time
+section: Drug exposure metrics

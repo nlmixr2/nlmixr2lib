@@ -1,0 +1,17 @@
+names:
+- mmz
+role: Methimazole (thiamazole), the pharmacologically active metabolite of the prodrug
+  carbimazole. Drives `central_mmz` / `peripheral1_mmz` compartments, the `lkmet_mmz`
+  / `lkel_mmz` / `lk12_mmz` / `lk21_mmz` / `lvc_mmz` PK parameters and the `Cc_mmz`
+  concentration output.
+source_aliases:
+- alias: M
+  note: '`M` (superscript) / `MMZ` -- Steffens 2023 Equations (3)-(5) (`AM`, `kelM`,
+    `fVM`, `CM`).'
+  from: bullet
+example_models: Steffens_2023_carbimazole.R
+notes: A model that doses methimazole itself, with no carbimazole, keeps the bare
+  `central` / `Cc` names; the suffix is needed only when carbimazole and methimazole
+  are both carried.
+gloss: canonical methimazole metabolite suffix
+section: Per-paper additions (2026-05-28 naming audit)

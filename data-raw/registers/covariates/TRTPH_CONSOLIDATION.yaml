@@ -1,0 +1,29 @@
+names:
+- TRTPH_CONSOLIDATION
+type: binary
+scope: general
+units: (binary)
+description: 1 = the record falls within the consolidation phase of the treatment
+  protocol; 0 = any other phase or population. For the founding model (QuANTUM-First,
+  AC220-A-U302, newly diagnosed FLT3-ITD-positive AML) consolidation is standard high-dose
+  cytarabine plus quizartinib or placebo, allogeneic hematopoietic cell transplantation,
+  or both, in patients achieving remission. Member of the `TRTPH_<phase>` family described
+  above.
+reference_category: '0. Note that the all-`TRTPH_`-indicators-0 state is protocol-defined
+  and is NOT necessarily the protocol''s own induction phase: for Vaddady 2024 the
+  reference is relapsed/refractory AML patients on quizartinib monotherapy, "for whom
+  no distinct treatment phases were reported", so induction carries its own indicator
+  rather than being folded into the reference. Any model using this column must state
+  in `covariateData` notes what its all-zero state means.'
+source_aliases:
+- alias: Consolidation
+  note: '`PHASE == 2` -- Vaddady 2024 final NONMEM control stream (Supporting Information);
+    `Consolidation` -- Vaddady 2024 Table 3 treatment-phase row label.'
+  from: header
+example_models: Vaddady_2024_quizartinib.R
+notes: Bare (unqualified) phase name, per the family preamble's qualify-only-on-collision
+  default; ratified by the maintainers. A later protocol whose consolidation phase
+  differs materially in background therapy should qualify its own member (`TRTPH_<PROTOCOL>_CONSOLIDATION`)
+  rather than overloading this entry.
+gloss: canonical for consolidation treatment-phase indicator
+section: Disease / treatment history

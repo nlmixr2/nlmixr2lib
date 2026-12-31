@@ -1,0 +1,30 @@
+names:
+- TCHOL
+type: continuous
+scope: general
+units: (model-specific)
+description: 'Serum (or plasma) total cholesterol concentration (baseline or time-varying).
+  Sum of HDL, LDL, VLDL, and other lipoprotein-associated cholesterol fractions; distinct
+  from `HDLC` which captures only the HDL fraction. Units: mmol/L or mg/dL -- document
+  the unit used in each model via `covariateData[[TCHOL]]$units` (1 mmol/L ~= 38.67
+  mg/dL for cholesterol).'
+source_aliases:
+- alias: CHOL
+  note: '`CHOL` -- Archary 2018 NONMEM column abbreviation; the universal short form.'
+  from: bullet
+- alias: TC
+  note: '`TC` -- alternative abbreviation common in lipid-panel literature.'
+  from: bullet
+example_models: Archary_2018_lopinavir.R
+notes: 'Reference: used with linear-deviation forms `1 + theta * (TCHOL - ref)` or
+  power scaling `(TCHOL / ref)^exponent`. Reference value observed: 3 mmol/L (Archary
+  2018, severely malnourished pediatric LPV cohort, baseline mean 2.7-2.9 mmol/L).
+  In severe acute malnutrition, total cholesterol tracks lipid-pool repletion and
+  hepatic recovery and may serve as a surrogate covariate when the actual driver of
+  bioavailability or clearance variability is not directly measured. Lopinavir is
+  highly protein-bound (to albumin and AAG) and lipophilic, so circulating cholesterol
+  can correlate with binding capacity for lipophilic drugs. Distinct from `HDLC` (HDL
+  fraction only) and from `CRP` / `ALB` / `AAG` (separate canonicals for related malnutrition
+  / inflammation markers).'
+gloss: canonical for total serum cholesterol
+section: Cardiometabolic / target biomarkers

@@ -1,0 +1,16 @@
+names:
+- TUMTP_DLBCL_PCT
+type: continuous
+scope: specific
+units: '%'
+description: Study-arm-level percentage (0-100) of the enrolled cohort whose NHL histology
+  is diffuse large B-cell lymphoma (DLBCL). Continuous covariate scaled in percent
+  (not fraction). The aggregate counterpart of the individual-level binary `TUMTP_DLBCL`.
+example_models: Li_2017_nhl_pfs_mbma.R
+notes: 'Reference: 0% (no DLBCL patients); see `TUMTP_FL_PCT` for the shared MCL reference
+  level. MBMA study-arm-level covariate; sibling of `TUMTP_FL_PCT` and `TUMTP_OTHER_NHL_PCT`.
+  See `TUMTP_FL_PCT` for the percent-versus-fraction warning and the mixed-histology
+  rationale. Distinct from the per-subject binary `TUMTP_DLBCL` (an individual-level
+  indicator).'
+gloss: canonical for diffuse-large-B-cell-lymphoma cohort prevalence percentage
+section: Formulation / assay / study

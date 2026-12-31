@@ -63,7 +63,7 @@ The same information is available programmatically via
 | `etalvc` ... `etalcl_ascites` | log(CV^2 + 1) | Table 4, CV (%) column: 29.15, 37.33, 58.47, 67.20, 110.67, 137.94, 55.87, 48.75 |
 | `addSd`, `propSd` (plasma) | 0.1 mg/L, 0.1 | Table S1 #Err, first polynomial row; Results section 2.4 |
 | `addSd_Cascites`, `propSd_Cascites` | 0.1 mg/L, 0.1 | Table S1 #Err, second polynomial row |
-| `lambdaSd` | 2.26 mg/L | Table S1 #Err, `L=2.26`; Results section 2.4 |
+| `lambda_sd` | 2.26 mg/L | Table S1 #Err, `L=2.26`; Results section 2.4 |
 | `cl = CLi * (CRCL / 39.9)` | n/a | Table S1 #Sec, `Ke = CLi*(CLCRurinary/39.9)/V`; Results section 2.4 |
 | `k30 = CL30 / V3` | n/a | Table S1 #Sec, `K30 = CL30/V3` |
 | `d/dt(central)`, `d/dt(peripheral1)`, `d/dt(ascites)` | n/a | Table S1 #Dif, XP(1)-XP(3); Figure 1 |

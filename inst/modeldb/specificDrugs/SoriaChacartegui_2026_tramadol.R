@@ -56,7 +56,7 @@ SoriaChacartegui_2026_tramadol <- function() {
       notes = paste(
         "Enters Vc/F -- and ONLY Vc/F -- through the PsN stepwise-covariate-",
         "modelling linear function for a continuous covariate,",
-        "Vc = Vc_typical * (1 + e_wt_vc * (WT - 70)), centred on the cohort",
+        "Vc = Vc_typical * (1 + cov_wt_vc * (WT - 70)), centred on the cohort",
         "median weight of 70.0 kg (Table 1, 'Total' row). Soria-Chacartegui",
         "2026 Results 3.2 reports that the linear weight effect on CL entered",
         "the forward step of the SCM but was dropped in backward elimination,",
@@ -77,7 +77,7 @@ SoriaChacartegui_2026_tramadol <- function() {
       notes = paste(
         "Enters CL/F through the PsN stepwise-covariate-modelling linear",
         "function for a bivariate categorical covariate (Methods 2.4),",
-        "CL = CL_typical * (1 + e_cyp2d6_im_cl * CYP2D6_IM). Phenotypes were",
+        "CL = CL_typical * (1 + cov_cyp2d6_im_cl * CYP2D6_IM). Phenotypes were",
         "inferred from the CPIC and DPWG guidelines after CYP2D6 genotyping",
         "plus a copy-number-variation assay (Methods 2.3). The cohort held 8",
         "IMs, 14 NMs and 2 UMs, and NO poor metabolizers; the authors pooled",
@@ -162,8 +162,8 @@ SoriaChacartegui_2026_tramadol <- function() {
     # Covariate effects. Both are PsN SCM 'linear' functions, so each is a
     # FRACTIONAL shift applied multiplicatively to the typical value.
     # -----------------------------------------------------------------------
-    e_cyp2d6_im_cl <- -0.198; label("Fractional change in CL/F for a CYP2D6 intermediate metabolizer (unitless)") # Table 2: 'Being CYP2D6 IM as covariate for CL' = -0.198 (RSE 30.7%; bootstrap -0.205, 95% CI -0.329 to -0.044); Results 3.2 states the 19.8% CL reduction
-    e_wt_vc <- 0.0311; label("Fractional change in Vc/F per kg of body weight above 70 kg (1/kg)")                # Table 2: 'Weight as covariate for Vc' = 0.0311 (RSE 31.3%; bootstrap 0.0303, 95% CI 0.0081-0.0486)
+    cov_cyp2d6_im_cl <- -0.198; label("Fractional change in CL/F for a CYP2D6 intermediate metabolizer (unitless)") # Table 2: 'Being CYP2D6 IM as covariate for CL' = -0.198 (RSE 30.7%; bootstrap -0.205, 95% CI -0.329 to -0.044); Results 3.2 states the 19.8% CL reduction
+    cov_wt_vc <- 0.0311; label("Fractional change in Vc/F per kg of body weight above 70 kg (1/kg)")                # Table 2: 'Weight as covariate for Vc' = 0.0311 (RSE 31.3%; bootstrap 0.0303, 95% CI 0.0081-0.0486)
 
     # -----------------------------------------------------------------------
     # Interindividual variability. Table 2 reports each IIV as a percentage
@@ -221,8 +221,8 @@ SoriaChacartegui_2026_tramadol <- function() {
     #        steady-state volume, which requires Vc = 126 L exactly, and the
     #        simulations in Section 2.4 are run at weight = 70 kg.
     # -----------------------------------------------------------------------
-    cl <- exp(lcl + etalcl) * (1 + e_cyp2d6_im_cl * CYP2D6_IM)
-    vc <- exp(lvc + etalvc) * (1 + e_wt_vc * (WT - 70))
+    cl <- exp(lcl + etalcl) * (1 + cov_cyp2d6_im_cl * CYP2D6_IM)
+    vc <- exp(lvc + etalvc) * (1 + cov_wt_vc * (WT - 70))
     q <- exp(lq)
     vp <- exp(lvp)
 

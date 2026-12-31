@@ -1,0 +1,21 @@
+names:
+- CYP2D6_STAR41_HET
+type: binary
+scope: general
+units: (binary)
+description: 'Binary germline diplotype indicator. 1 = subject carries exactly one
+  CYP2D6*41 allele; 0 = otherwise (the paired indicator `CYP2D6_STAR41_HOM` flags
+  the homozygous group). Time-fixed per subject. CYP2D6*41: defined by rs28371725.
+  Copies of the allele = `CYP2D6_STAR41_HET + 2 * CYP2D6_STAR41_HOM`.'
+reference_category: 0 (no copy of CYP2D6*41, when paired with `CYP2D6_STAR41_HOM =
+  0`).
+example_models: Storset_2024_risperidone.R
+notes: 'Member of the `CYP2D6_STAR<allele>_HET` / `_HOM` family (precedent `CYP2D6_STAR10_HET`
+  / `_HOM`, `CYP3A5_STAR1_HET` / `_HOM`). A model that sums per-allele contributions
+  reconstructs copy counts as `HET + 2 * HOM` inside `model()` rather than taking
+  an integer count column. One pair per allele category: a subject with two different
+  non-reference alleles (e.g. *2-G/*41) has the `_HET` indicator of each set. Deficient
+  alleles (*3, *4, *5, *6) carry no column in a model where they contribute zero.
+  Gene duplications (xN) cannot be expressed by the pair.'
+gloss: canonical for CYP2D6*41 heterozygote indicator
+section: Concomitant / prior medication

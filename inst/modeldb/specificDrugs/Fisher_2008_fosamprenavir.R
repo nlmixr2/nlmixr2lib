@@ -116,7 +116,7 @@ Fisher_2008_fosamprenavir <- function() {
     #   FORM_TABLET = 0 + FED = 1 (suspension under fed conditions; F = 1
     #   reference), and CONMED_RTV = 0 (unboosted; CL/F = theta_6 = 84.4 L/h).
     # When CONMED_RTV = 1 (boosted, the more common cohort state), CL/F
-    # reduces to theta_1 = 34.1 L/h via the e_conmed_rtv_cl effect below.
+    # reduces to theta_1 = 34.1 L/h via the cov_conmed_rtv_cl effect below.
     lka <- log(1.13);  label("First-order absorption rate constant ka (1/h)")               # Table 3 theta_5 = 1.13 1/h (RSE 30%)
     lcl <- log(84.4);  label("Apparent oral clearance at CONMED_RTV = 0 (L/h)")        # Table 3 theta_6 = 84.4 L/h (RSE 11%; CL/F without RTV)
     lvc <- log(288);   label("Apparent central volume of distribution at WT = 70 kg (L)")  # Table 3 theta_2 = 288 L (RSE 23%)
@@ -129,20 +129,20 @@ Fisher_2008_fosamprenavir <- function() {
     # using a normalized reference weight of 70 kg and fixed allometric power
     # values of 0.75 (CL and Q) and 1 (V2/F and V3)."). ka is NOT allometrically
     # scaled in Fisher 2008.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F with WT; theory (unitless)")  # Methods, Model and Modeling Assumptions
-    e_wt_q  <- fixed(0.75); label("Allometric exponent on Q with WT; theory (unitless)")     # Methods, Model and Modeling Assumptions
-    e_wt_vc <- fixed(1);    label("Allometric exponent on V2/F with WT; theory (unitless)")  # Methods, Model and Modeling Assumptions
-    e_wt_vp <- fixed(1);    label("Allometric exponent on V3 with WT; theory (unitless)")    # Methods, Model and Modeling Assumptions
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F with WT; theory (unitless)")  # Methods, Model and Modeling Assumptions
+    cov_wt_q  <- fixed(0.75); label("Allometric exponent on Q with WT; theory (unitless)")     # Methods, Model and Modeling Assumptions
+    cov_wt_vc <- fixed(1);    label("Allometric exponent on V2/F with WT; theory (unitless)")  # Methods, Model and Modeling Assumptions
+    cov_wt_vp <- fixed(1);    label("Allometric exponent on V3 with WT; theory (unitless)")    # Methods, Model and Modeling Assumptions
 
     # Concomitant ritonavir effect on CL/F. Fisher 2008 reports two CL/F values
     # in Table 3 (theta_1 = 34.1 L/h with RTV; theta_6 = 84.4 L/h without RTV).
     # Encoded here as a fractional-deviation form analogous to Colombo 2006
-    # atazanavir: cl = exp(lcl + etalcl) * (1 + e_conmed_rtv_cl * CONMED_RTV).
+    # atazanavir: cl = exp(lcl + etalcl) * (1 + cov_conmed_rtv_cl * CONMED_RTV).
     # The fractional change is (34.1 - 84.4) / 84.4 = -0.5961, i.e. CL/F is
     # ~60% lower when RTV is co-administered (consistent with the Conclusions
     # paragraph "co-administration of RTV was estimated to decrease plasma APV
     # CL/F by approximately 60%").
-    e_conmed_rtv_cl <- -0.5961; label("Fractional change in CL/F when concomitant ritonavir is co-administered (unitless)")  # Derived from Table 3 theta_1 / theta_6: (34.1 - 84.4)/84.4 = -0.5961
+    cov_conmed_rtv_cl <- -0.5961; label("Fractional change in CL/F when concomitant ritonavir is co-administered (unitless)")  # Derived from Table 3 theta_1 / theta_6: (34.1 - 84.4)/84.4 = -0.5961
 
     # Age maturation parameters for the piecewise age effect on CL/F. The
     # source poster's Model section gives the equation explicitly:
@@ -156,21 +156,21 @@ Fisher_2008_fosamprenavir <- function() {
     ag50_cl <- 2.05;  label("Age at which the age effect on CL/F has decayed to half its birth value (year)")            # Table 3 theta_11 = 2.05 (RSE 26%)
 
     # Sex effect on CL/F (multiplicative; CL/F multiplier for females vs males).
-    e_sexf_cl <- 0.846; label("CL/F multiplier for females; vs male reference (unitless)")  # Table 3 theta_12 = 0.846 (RSE 7%)
+    cov_sexf_cl <- 0.846; label("CL/F multiplier for females; vs male reference (unitless)")  # Table 3 theta_12 = 0.846 (RSE 7%)
 
     # Race effects on CL/F (multiplicative; CL/F multiplier vs the White
     # reference). The non-Black non-White composite pools Asian + Hispanic +
     # American Indian + Other into a single indicator.
-    e_race_black_cl <- 0.940; label("CL/F multiplier for Black race; vs White reference (unitless)")                                # Table 3 theta_13 = 0.940 (RSE 8%)
-    e_race_nbnw_cl  <- 1.06;  label("CL/F multiplier for non-Black non-White composite race; vs White reference (unitless)")        # Table 3 theta_14 = 1.06 (RSE 13%)
+    cov_race_black_cl <- 0.940; label("CL/F multiplier for Black race; vs White reference (unitless)")                                # Table 3 theta_13 = 0.940 (RSE 8%)
+    cov_race_nbnw_cl  <- 1.06;  label("CL/F multiplier for non-Black non-White composite race; vs White reference (unitless)")        # Table 3 theta_14 = 1.06 (RSE 13%)
 
     # AAG power effects on CL/F and V2/F. Fisher 2008 Methods caption ("Other
     # continuous covariate effects were generally modeled using a normalized
     # power model"); centring value 0.77 g/L from Figure 3 caption (population
     # median used as the reference). Negative exponents reflect lower CL/F
     # and lower V2/F at higher AAG (which sequesters protein-bound APV).
-    e_aag_cl <- -0.626; label("AAG power exponent on CL/F, centred at 0.77 g/L (unitless)")     # Table 3 theta_15 = -0.626 (RSE 9%)
-    e_aag_vc <- -0.369; label("AAG power exponent on V2/F, centred at 0.77 g/L (unitless)")     # Table 3 theta_16 = -0.369 (RSE 92%)
+    cov_aag_cl <- -0.626; label("AAG power exponent on CL/F, centred at 0.77 g/L (unitless)")     # Table 3 theta_15 = -0.626 (RSE 9%)
+    cov_aag_vc <- -0.369; label("AAG power exponent on V2/F, centred at 0.77 g/L (unitless)")     # Table 3 theta_16 = -0.369 (RSE 92%)
 
     # Bioavailability terms. Reference state: suspension under fed conditions
     # (F = 1, anchor for the relative bioavailability terms). Tablet vs
@@ -179,7 +179,7 @@ Fisher_2008_fosamprenavir <- function() {
     # Model paragraph, the food effect only applies to the suspension form;
     # tablet bioavailability does not additionally depend on food in the final
     # structural model.
-    lftab     <- log(1.09); label("Relative bioavailability of tablet vs fed suspension; F_tab (unitless)")             # Table 3 theta_7 = 1.09 (RSE 8%)
+    lfrel_tablet     <- log(1.09); label("Relative bioavailability of tablet vs fed suspension; F_tab (unitless)")             # Table 3 theta_7 = 1.09 (RSE 8%)
     lffoodsus <- log(0.87); label("Relative bioavailability of fasted vs fed suspension; F_food,sus (unitless)")        # Table 3 theta_8 = 0.87 (RSE 8%)
 
     # Inter-individual variability. Block covariance matrix on (etalcl, etalvc)
@@ -224,30 +224,30 @@ Fisher_2008_fosamprenavir <- function() {
     # f_age = 1 there).
     f_age <- 1 + amax_cl * max(0, 1 - 0.5 * AGE / ag50_cl)
 
-    # Sex multiplicative factor on CL/F (1 for males, e_sexf_cl for females).
-    f_sexf <- 1 + (e_sexf_cl - 1) * SEXF
+    # Sex multiplicative factor on CL/F (1 for males, cov_sexf_cl for females).
+    f_sexf <- 1 + (cov_sexf_cl - 1) * SEXF
 
     # Race multiplicative factor on CL/F. White reference: both indicators 0,
-    # f_race = 1. Black: f_race = e_race_black_cl. Non-Black non-White
-    # composite: f_race = e_race_nbnw_cl. The two indicators are mutually
+    # f_race = 1. Black: f_race = cov_race_black_cl. Non-Black non-White
+    # composite: f_race = cov_race_nbnw_cl. The two indicators are mutually
     # exclusive (a subject is at most one of {Black, non-Black non-White}).
-    f_race <- 1 + (e_race_black_cl - 1) * RACE_BLACK + (e_race_nbnw_cl - 1) * RACE_NONBLACK_NONWHITE
+    f_race <- 1 + (cov_race_black_cl - 1) * RACE_BLACK + (cov_race_nbnw_cl - 1) * RACE_NONBLACK_NONWHITE
 
     # AAG power-law factors on CL/F and V2/F, centred at 0.77 g/L.
-    f_aag_cl <- (AAG / 0.77) ^ e_aag_cl
-    f_aag_vc <- (AAG / 0.77) ^ e_aag_vc
+    f_aag_cl <- (AAG / 0.77) ^ cov_aag_cl
+    f_aag_vc <- (AAG / 0.77) ^ cov_aag_vc
 
     # Concomitant ritonavir fractional-deviation factor on CL/F.
-    # f_rtv = 1 when CONMED_RTV = 0 (off RTV reference); f_rtv = 1 + e_conmed_rtv_cl
+    # f_rtv = 1 when CONMED_RTV = 0 (off RTV reference); f_rtv = 1 + cov_conmed_rtv_cl
     # = 0.404 when CONMED_RTV = 1 (on RTV).
-    f_rtv <- 1 + e_conmed_rtv_cl * CONMED_RTV
+    f_rtv <- 1 + cov_conmed_rtv_cl * CONMED_RTV
 
     # Individual PK parameters.
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * wt70 ^ e_wt_cl * f_rtv * f_age * f_sexf * f_race * f_aag_cl
-    vc <- exp(lvc + etalvc) * wt70 ^ e_wt_vc * f_aag_vc
-    q  <- exp(lq  + etalq)  * wt70 ^ e_wt_q
-    vp <- exp(lvp)          * wt70 ^ e_wt_vp
+    cl <- exp(lcl + etalcl) * wt70 ^ cov_wt_cl * f_rtv * f_age * f_sexf * f_race * f_aag_cl
+    vc <- exp(lvc + etalvc) * wt70 ^ cov_wt_vc * f_aag_vc
+    q  <- exp(lq  + etalq)  * wt70 ^ cov_wt_q
+    vp <- exp(lvp)          * wt70 ^ cov_wt_vp
 
     # Micro-constants
     kel <- cl / vc
@@ -265,7 +265,7 @@ Fisher_2008_fosamprenavir <- function() {
     # log(F) = log(F_tab) * FORM_TABLET + log(F_food,sus) * (1 - FORM_TABLET) * (1 - FED)
     # Reproduces the three structural F levels exactly: 1.0 (suspension, fed),
     # 1.09 (tablet, any food state), 0.87 (suspension, fasted).
-    f(depot) <- exp(lftab * FORM_TABLET + lffoodsus * (1 - FORM_TABLET) * (1 - FED))
+    f(depot) <- exp(lfrel_tablet * FORM_TABLET + lffoodsus * (1 - FORM_TABLET) * (1 - FED))
 
     # Observed amprenavir (APV) concentration. Dose in mg, vc in L -> central/vc
     # is mg/L = ug/mL, matching the source poster's reported concentration units.

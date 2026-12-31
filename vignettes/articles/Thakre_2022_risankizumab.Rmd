@@ -60,7 +60,7 @@ model.
 
 | Source column | Canonical column used here |
 | --- | --- |
-| `WTKG` | `WT` (per `covariate-columns.md`) |
+| `WTKG` | `WT` (per `data-raw/registers/covariates/`) |
 | `AGE` | `AGE` |
 | `ALB` (g/L) | `ALB` (g/L) |
 | `CRE` (umol/L) | `CREAT` (umol/L; canonical name) |

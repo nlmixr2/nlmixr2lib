@@ -1,0 +1,17 @@
+names:
+- TRTPH_1B
+type: binary
+scope: general
+units: (binary)
+description: 1 = the record falls within protocol 1B of the Dutch Childhood Oncology
+  Group ALL-11 acute-lymphoblastic-leukemia protocol; 0 = any other phase. Protocol
+  1B follows induction protocol 1A and comprises cyclophosphamide, cytarabine and
+  6-mercaptopurine plus a 1,500 IU/m^2 PEGasparaginase dose at day 40. Member of the
+  `TRTPH_<phase>` family described above.
+reference_category: 0, with all other `TRTPH_` indicators 0 = protocol 1A induction.
+example_models: Kloos_2021_pegasparaginase.R
+notes: 'A fixed-to-reference member is still worth registering: dropping the column
+  would silently erase the fact that the authors tested the phase and could not estimate
+  it. See the family preamble above for the protocol-documentation requirement.'
+gloss: canonical for DCOG ALL-11 protocol 1B treatment-phase indicator
+section: Disease / treatment history

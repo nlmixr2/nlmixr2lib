@@ -72,10 +72,10 @@ The table below collects them in one place for review.
 | `lvp` | log(45.9) | Table 3 'Vp (L)' final = 45.9 |
 | `lfdepot` (Form IV, fed reference) | log(0.465) | Table 3 'F, Form IV, Fed' = 0.465 |
 | `ltlag` (FIXED) | log(0.457) | Table 3 'tlag (h)' = 0.457 (Table 3 footnote: fixed at 0.457 in the final run) |
-| `e_wt_vc` (allometric Vc exponent) | 0.758 | Table 3 'Weight effect on Vc' = 0.758 |
-| `e_fast_ka` (fasting on ka) | 2.07 | Table 3 'ka Fasting' = 2.07 |
-| `e_fast_f` (fasting on F) | 0.338 | Table 3 'F Fasting' = 0.338 |
-| `e_xli_f` (Form XLI on F) | -0.150 | Table 3 'F Form XLI' = -0.150 |
+| `cov_wt_vc` (allometric Vc exponent) | 0.758 | Table 3 'Weight effect on Vc' = 0.758 |
+| `cov_fast_ka` (fasting on ka) | 2.07 | Table 3 'ka Fasting' = 2.07 |
+| `cov_fast_f` (fasting on F) | 0.338 | Table 3 'F Fasting' = 0.338 |
+| `cov_xli_f` (Form XLI on F) | -0.150 | Table 3 'F Form XLI' = -0.150 |
 | `omega^2 CL`, `cov(CL,Vc)`, `omega^2 Vc` | 0.272, 0.141, 0.0949 | Table 3 (block) |
 | `omega^2 Q`, `cov(Q,Vp)`, `omega^2 Vp` | 0.406, 0.619, 1.07 | Table 3 (block) |
 | `omega^2 ka` | 0.506 | Table 3 final |

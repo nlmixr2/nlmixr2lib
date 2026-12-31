@@ -1,0 +1,15 @@
+names:
+- prob_enthesitis_resolution
+role: Probability (0..1) that enthesitis present at baseline has resolved at the assessment
+  visit, among psoriatic arthritis patients with enthesitis at baseline.
+example_models:
+- Dumortier_2025_secukinumab_psa_w16_enthesitis.R
+- Dumortier_2025_secukinumab_psa_w52_enthesitis.R
+notes: A per-subject landmark probability in `[0, 1]`, evaluated once at a single
+  protocol visit from a scalar exposure metric; not a measured score. Follows the
+  `prob_<endpoint>` output shape. The founding models expose it with a small placeholder
+  additive residual so the nlmixr2 observation machinery accepts the model; the source
+  analysis maximises a Bernoulli likelihood. The denominator is the baseline-enthesitis
+  subgroup, not the whole trial population.
+gloss: canonical enthesitis-resolution probability output
+section: Paper-specific PD-endpoint output states

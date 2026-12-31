@@ -1,0 +1,32 @@
+names:
+- AUC_NALD
+type: continuous
+scope: specific
+units: ng*h/mL
+description: Naldemedine area under the plasma concentration-time curve over the once-daily
+  24 h dosing interval at steady state (AUCss), used as the exposure driver of the
+  landmark logistic exposure-response models for spontaneous-bowel-movement response
+  and for gastrointestinal adverse events in opioid-induced constipation. Time-fixed
+  per subject. Kubota 2018 obtained it by empirical Bayes estimation from the companion
+  population PK model; because naldemedine PK is linear, it is equal to `Dose / (CL/F)`
+  for the individual's apparent clearance.
+source_aliases:
+- alias: AUCss
+  note: '`AUCss` -- Kubota 2018 Tables V and VI and Supplemental Table S4.'
+  from: bullet
+example_models:
+- Kubota_2018_naldemedine_sbm_phase2b.R
+- Kubota_2018_naldemedine_sbm_phase3.R
+- Kubota_2018_naldemedine_gi_mild_phase2b.R
+- Kubota_2018_naldemedine_gi_moderate_phase2b.R
+- Kubota_2018_naldemedine_gi_mild_phase3.R
+- Kubota_2018_naldemedine_gi_moderate_phase3.R
+- Kubota_2018_naldemedine_gi_severe_phase3.R
+- Kubota_2018_naldemedine.R
+notes: 'Reference: enters the logit untransformed and uncentred, so the regression
+  intercept is the log-odds at AUCss = 0. Specific scope because the column meaning
+  is tied to naldemedine and to the once-daily steady-state 24 h AUC convention. Member
+  of the `AUC_<DRUG>` family (`AUC_LEN`, `AUC_ANV`, `AUC_MBV_SS`, `AUC_VAREN`, ...),
+  so it auto-approves on first use under the family-conforming-covariate rule.'
+gloss: canonical for naldemedine steady-state daily AUC
+section: Drug exposure metrics

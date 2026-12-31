@@ -85,15 +85,15 @@ PK model"), *Population mean (%SEE)* column, unless noted.
 | `ld1` (D1) | 0.457 h | Table 2, D1 (%SEE 2.76) |
 | `boxcox_d1` | 0.501 | Table 2, "Box-Cox transformation parameter for D1" (%SEE 1.40) |
 | `ltlag` (LAG) | 0.147 h | Table 2, LAG (%SEE 2.64) |
-| `lcl_nonren` (CLnr/F) | 3.36 L/h | Table 2, CLnr/F (%SEE 4.76) |
+| `lcl_nonrenal` (CLnr/F) | 3.36 L/h | Table 2, CLnr/F (%SEE 4.76) |
 | `lcl_renal` (CLr/F) | 6.34 L/h | Table 2, CLr/F (%SEE 2.49) |
 | `lvc` (V1/F) | 92.6 L | Table 2, V1/F (%SEE 1.89) |
 | `lq` (Q) | 2.67 L/h | Table 2, Q (%SEE 7.64) |
 | `lvp` (V2/F) | 25.6 L | Table 2, V2/F (%SEE 12.1) |
-| `e_wt_cl_q` | 0.75 (fixed) | Table 2, "Allometric Scaling CL" = 0.75 (FIX); footnotes b, d |
-| `e_wt_vc_vp` | 1 (fixed) | Table 2, "Allometric Scaling V" = 1 (FIX); footnotes c, e |
-| `e_dcrcl_cl_renal` | 0.00586 | Table 2, "Covariate for change in eGFR on CLr/F" (%SEE 29.0) |
-| `etalcl_nonren` variance | 0.539830 | Table 2 BSV 84.6% CV, via footnote a |
+| `cov_wt_cl_q` | 0.75 (fixed) | Table 2, "Allometric Scaling CL" = 0.75 (FIX); footnotes b, d |
+| `cov_wt_vc_vp` | 1 (fixed) | Table 2, "Allometric Scaling V" = 1 (FIX); footnotes c, e |
+| `cov_dcrcl_cl_renal` | 0.00586 | Table 2, "Covariate for change in eGFR on CLr/F" (%SEE 29.0) |
+| `etalcl_nonrenal` variance | 0.539830 | Table 2 BSV 84.6% CV, via footnote a |
 | `etalcl_renal` variance | 0.144987 | Table 2 BSV 39.5% CV, via footnote a |
 | `etalvc` variance | 0.108176 | Table 2 BSV 33.8% CV, via footnote a |
 | `etalvp` variance | 0.277044 | Table 2 BSV 56.5% CV, via footnote a |
@@ -103,7 +103,7 @@ PK model"), *Population mean (%SEE)* column, unless noted.
 | cov(CLr/F, V1/F) | -0.00706 | Table 2, "Covariance for CLr and V1/F"; footnote g |
 | cov(CLnr/F, V1/F) | 0 (fixed) | Not reported in Table 2; fixed to zero |
 | `propSd` | 0.361 | Table 2, "Proportional error"; footnote h: standard deviation |
-| Total clearance `cl <- cl_renal + cl_nonren` | n/a | Table 2 footnote b |
+| Total clearance `cl <- cl_renal + cl_nonrenal` | n/a | Table 2 footnote b |
 | Allometric scaling `(WT/74)^0.75` on CLr/F, CLnr/F, Q | n/a | Table 2 footnotes b, d |
 | Allometric scaling `(WT/74)^1.00` on V1/F, V2/F | n/a | Table 2 footnotes c, e |
 | Renal-arm eGFR scaling `(CRCL_BASE/93) + 0.00586*(CRCL - CRCL_BASE)` | n/a | Table 2 footnote f |

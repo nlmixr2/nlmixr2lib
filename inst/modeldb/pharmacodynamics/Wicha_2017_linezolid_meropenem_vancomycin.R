@@ -21,6 +21,12 @@ Wicha_2017_linezolid_meropenem_vancomycin <- function() {
   # biological matrix. Decoded from this model's systematic state-naming
   # scheme; units are not derivable from its units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "cfu0",
+    "lklag",
+    "lkrep"
+  )
+
   compartmentData <- list(
     lzd = list(analyte = "linezolid", units = NA_character_, specimen = "not applicable", verified = FALSE),
     mer = list(analyte = "meropenem", units = NA_character_, specimen = "not applicable", verified = FALSE),
@@ -75,7 +81,7 @@ Wicha_2017_linezolid_meropenem_vancomycin <- function() {
     # ---- Bacterial life-cycle ----
     cfu0 <- 6.06
     label("Initial bacterial concentration (log10 CFU/mL)")  # Wicha 2017 Table 1, Parameters of the bacterial life-cycle
-    cfumax <- 9.43
+    log10_cfumax <- 9.43
     label("Maximum bacterial carrying capacity (log10 CFU/mL)")  # Wicha 2017 Table 1
     lklag <- log(0.88)
     label("First-order delay rate constant for lag-phase exit (1/h)")  # Wicha 2017 Table 1
@@ -225,7 +231,7 @@ Wicha_2017_linezolid_meropenem_vancomycin <- function() {
 
     # ---- krep(t, CFU) -- lag-phase + carrying-capacity attenuation (Eq. 11) ----
     cfu_total <- gro + repl + pers
-    krep_eff  <- krep * (1 - exp(-klag * t)) * (1 - cfu_total / (10 ^ cfumax))
+    krep_eff  <- krep * (1 - exp(-klag * t)) * (1 - cfu_total / (10 ^ log10_cfumax))
 
     # ---- ODE system ----
     # Drug solution concentrations (in vitro static dose + chemical degradation)

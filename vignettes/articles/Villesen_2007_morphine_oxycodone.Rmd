@@ -1,0 +1,479 @@
+---
+title: "Intravenous morphine and oxycodone in elderly patients (Villesen 2007)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Intravenous morphine and oxycodone in elderly patients (Villesen 2007)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Villesen_2007_morphine"))$reference`
+* Morphine model: `r rxode2::rxode(readModelDb("Villesen_2007_morphine"))$description`
+* Oxycodone model: `r rxode2::rxode(readModelDb("Villesen_2007_oxycodone"))$description`
+* Article: <https://pmc.ncbi.nlm.nih.gov/articles/PMC2376067/> (open access;
+  the journal issued no DOI for this 2007 article)
+
+Villesen 2007 gave sixteen patients older than 70 years either morphine or
+oxycodone hydrochloride, 0.05 mg/kg as a 15-minute intravenous infusion, and
+fitted 1-, 2- and 3-compartment models to each patient's serum profile in
+WinNonlin 3.3. A two-compartment model was selected for both drugs. The paper
+reports each patient's estimates (Table 1) and their arithmetic mean +/- SD;
+there is no population (mixed-effects) model, so each packaged model is a
+deterministic typical-value model built from the Table 1 means. This article
+validates both the packaged models and the per-patient table they are built
+from.
+
+# Population
+
+Sixteen patients (8 per drug, 8 women and 8 men overall) aged 70-84 years and
+scheduled for elective hip replacement were studied the day before surgery
+(Methods; Table 1). Mean age, height and weight across both arms were
+76.1 +/- 4.5 years, 167.4 +/- 8.3 cm and 77.8 +/- 16.9 kg. Patients on regular
+opioids, on dialysis or with deviant liver or kidney laboratory values were
+excluded; creatinine clearance was normal in all but two patients, in whom it
+was mildly reduced. Mean doses were 10744 +/- 3017 nmol morphine and
+9393 +/- 1015 nmol oxycodone. Serum was sampled to 24 h. The metabolites
+(M3G, M6G, noroxycodone) were measured but not modelled.
+
+The same information is available programmatically via
+`readModelDb("Villesen_2007_morphine")()$population`.
+
+# Source trace
+
+| Equation / parameter | Morphine | Oxycodone | Source location |
+|----------------------|----------|-----------|-----------------|
+| Structure: 2-compartment, IV infusion into central | n/a | n/a | Results, 'A 2-compartment pharmacokinetic model best described ...' |
+| `lcl` (CL, L/h) | log(104.898) | log(72.332) | Table 1 'Mean' Cl 1748.30 / 1205.53 mL/min x 0.06 |
+| `lvc` (V1, L) | log(26.34) | log(75.02) | Table 1 'Mean' V1 |
+| `lvp` (V2, L) | log(216.83) | log(201.57) | Table 1 'Mean' V2 (= Mean Vss - Mean V1) |
+| `lq` (Q, L/h) | log(226.57) | log(423.74) | Derived: mean of per-patient Q from Table 1 Alpha, Beta, V1, Cl (below) |
+| Units: dose nmol, concentration nmol/L | n/a | n/a | Results (mean dose in nmol; concentrations in nmol/L) |
+
+# The per-patient table
+
+Table 1 is transcribed below. The first check is that the transcription
+reproduces every printed 'Mean' entry.
+
+```{r table1}
+table1 <- tibble::tribble(
+  ~drug, ~patient, ~sex, ~age, ~wt, ~auc, ~alpha, ~beta, ~thalf, ~v1, ~v2, ~vss, ~cl_mlmin,
+  "morphine", 1, "F", 73, 49, 105.60, 5.71, 0.51, 1.35, 90.21, 135.71, 225.92, 2375.62,
+  "morphine", 2, "F", 81, 57, 185.00, 38.72, 0.60, 1.15, 10.09, 84.04, 94.13, 1120.08,
+  "morphine", 4, "F", 84, 73, 199.20, 120.08, 0.44, 1.59, 3.79, 129.23, 133.02, 1133.17,
+  "morphine", 6, "M", 71, 96, 149.10, 114.33, 0.65, 1.06, 4.02, 158.64, 162.66, 2730.84,
+  "morphine", 8, "M", 78, 84, 98.18, 6.52, 0.06, 11.58, 33.08, 826.71, 859.79, 1358.95,
+  "morphine", 9, "F", 70, 64, 182.90, 22.61, 0.88, 0.79, 12.09, 56.52, 68.61, 1352.59,
+  "morphine", 13, "M", 77, 96, 183.20, 10.04, 0.40, 1.72, 25.20, 134.34, 159.54, 1646.48,
+  "morphine", 16, "M", 76, 118, 166.00, 9.66, 0.34, 2.06, 32.20, 209.46, 241.66, 2268.63,
+  "oxycodone", 3, "F", 73, 72, 205.10, 11.24, 0.22, 3.13, 41.97, 171.25, 213.22, 865.07,
+  "oxycodone", 5, "M", 74, 86, 299.00, 9.29, 0.23, 3.01, 25.23, 126.86, 152.08, 689.07,
+  "oxycodone", 7, "M", 80, 74, 683.40, 7.39, 0.14, 4.82, 26.46, 92.76, 119.22, 309.28,
+  "oxycodone", 10, "F", 74, 79, 172.00, 6.46, 0.41, 1.67, 81.54, 103.23, 184.77, 1414.30,
+  "oxycodone", 11, "F", 82, 74, 63.86, 5.82, 0.18, 3.89, 221.72, 194.21, 415.93, 1271.62,
+  "oxycodone", 12, "F", 72, 59, 137.40, 61.67, 0.65, 1.07, 9.90, 126.40, 136.30, 1749.93,
+  "oxycodone", 14, "M", 71, 83, 119.60, 8.99, 0.16, 4.28, 152.44, 511.92, 664.36, 1919.40,
+  "oxycodone", 15, "M", 81, 80, 157.40, 13.81, 0.23, 3.06, 40.88, 285.90, 326.78, 1425.57
+)
+
+printed_means <- tibble::tribble(
+  ~drug, ~age, ~wt, ~auc, ~alpha, ~beta, ~thalf, ~v1, ~v2, ~vss, ~cl_mlmin,
+  "morphine", 76.25, 79.63, 158.65, 40.96, 0.49, 2.66, 26.34, 216.83, 243.17, 1748.30,
+  "oxycodone", 75.88, 75.88, 229.72, 15.59, 0.28, 3.12, 75.02, 201.57, 276.58, 1205.53
+)
+
+recomputed_means <- table1 |>
+  group_by(drug) |>
+  summarise(across(c(age, wt, auc, alpha, beta, thalf, v1, v2, vss, cl_mlmin), mean))
+
+# Every printed mean is reproduced to within one unit of its last printed
+# decimal (0.01), which rules out a transcription error in any single cell.
+# The per-patient values are themselves rounded, so the printed means (taken
+# from unrounded values) can differ by more than half a unit: oxycodone Alpha
+# averages 15.584 from the rows against a printed 15.59.
+mean_diff <- as.matrix(recomputed_means[, -1]) - as.matrix(printed_means[, -1])
+stopifnot(all(abs(mean_diff) <= 0.0101))
+# Vss = V1 + V2 holds for every patient.
+stopifnot(all(abs(table1$v1 + table1$v2 - table1$vss) <= 0.011))
+```
+
+## Which volume is central
+
+The Methods text calls V2 the central and V1 the peripheral volume. The
+per-patient numbers say the opposite. With CL, V1 and the two hybrid rate
+constants, the standard two-compartment relations give each patient's
+micro-constants and a reconstructed peripheral volume:
+
+k10 = CL / V1, k21 = alpha * beta / k10, k12 = alpha + beta - k10 - k21,
+V2 = V1 * k12 / k21, Q = k12 * V1.
+
+```{r micro}
+per_patient <- table1 |>
+  mutate(
+    cl = cl_mlmin * 60 / 1000,
+    k10 = cl / v1,
+    k21 = alpha * beta / k10,
+    k12 = alpha + beta - k10 - k21,
+    v2_reconstructed = v1 * k12 / k21,
+    q = k12 * v1
+  )
+
+per_patient |>
+  select(drug, patient, v1, v2, v2_reconstructed, k12, k21, q) |>
+  mutate(across(where(is.numeric) & !patient, \(x) signif(x, 4))) |>
+  dplyr::rename(
+    "Drug" = drug, "Patient" = patient, "V1 (L)" = v1, "V2 printed (L)" = v2,
+    "V2 reconstructed (L)" = v2_reconstructed, "k12 (1/h)" = k12,
+    "k21 (1/h)" = k21, "Q (L/h)" = q
+  ) |>
+  knitr::kable(caption = "Per-patient micro-constants reconstructed from Table 1 with V1 as the central volume.")
+
+micro_means <- per_patient |>
+  group_by(drug) |>
+  summarise(k12 = mean(k12), k21 = mean(k21), q = mean(q))
+micro_means
+
+# Reading V1 as central reconstructs every printed V2 to within 4% (alpha and
+# beta are printed to two decimals, which limits the agreement) ...
+stopifnot(all(abs(per_patient$v2_reconstructed / per_patient$v2 - 1) < 0.04))
+# ... and the means of the reconstructed k12 and k21 reproduce the values the
+# Results quote: 29.0 and 1.9 1/h (morphine), 11.44 and 2.2 1/h (oxycodone).
+published_k <- c(29.0, 11.44, 1.9, 2.2)
+stopifnot(all(abs(c(micro_means$k12, micro_means$k21) / published_k - 1) < 0.02))
+```
+
+Read the other way (V2 central), patient 1's peripheral volume would come out
+as `r round(with(per_patient[1, ], { k10 <- cl / v2; k21 <- alpha * beta / k10; v2 * (alpha + beta - k10 - k21) / k21 }), 1)`
+L against a printed 90.21 L. The packaged models therefore use Table 1's V1
+as the central volume.
+
+## The typical-value parameters
+
+`cl`, `vc` and `vp` are the printed arithmetic means. Q is not printed; the
+packaged value is the arithmetic mean of the per-patient Q above, the same
+statistic as the other three. The alternatives built from the printed means
+(mean k12 x mean V1, or mean k21 x mean V2) are 3.4- and 1.8-fold larger for
+morphine. Scored against the Figure 2 means (below), either alternative
+moves the typical-value curve further from the morphine data and no closer to
+the oxycodone data.
+
+```{r ini-check}
+mod_m <- readModelDb("Villesen_2007_morphine")
+mod_o <- readModelDb("Villesen_2007_oxycodone")
+ini_m <- rxode2::rxode(mod_m)$iniDf
+ini_o <- rxode2::rxode(mod_o)$iniDf
+packaged <- tibble::tibble(
+  drug = c("morphine", "oxycodone"),
+  q_packaged = exp(c(ini_m$est[ini_m$name == "lq"], ini_o$est[ini_o$name == "lq"]))
+)
+stopifnot(all(abs(packaged$q_packaged / micro_means$q - 1) < 1e-4))
+```
+
+# Reconstructing the individual profiles
+
+Each patient is solved with the packaged model and their own Table 1
+parameters passed as event-data columns. The individual dose is the arm's
+printed mean dose per kilogram of the arm's mean weight (morphine
+10744 / 79.63 = 134.9 nmol/kg; oxycodone 9393 / 75.88 = 123.8 nmol/kg)
+times the patient's weight.
+
+```{r individual-sim}
+dose_per_kg <- c(morphine = 10744 / 79.625, oxycodone = 9393 / 75.875)
+obs_times <- sort(unique(round(c(seq(0, 1, by = 0.01), 0.333, 0.417, seq(1.05, 24, by = 0.05), 24), 3)))
+
+ind_params <- per_patient |>
+  mutate(
+    id = dplyr::row_number(),
+    amt = dose_per_kg[drug] * wt,
+    lcl = log(cl), lvc = log(v1), lvp = log(v2), lq = log(q)
+  )
+
+make_events <- function(p) {
+  dose <- p |>
+    transmute(id, drug, patient, time = 0, evid = 1L, amt, rate = amt / 0.25, cmt = "central", lcl, lvc, lvp, lq)
+  obs <- p |>
+    select(id, drug, patient, lcl, lvc, lvp, lq) |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(evid = 0L, amt = 0, rate = 0, cmt = "central")
+  bind_rows(dose, obs) |> arrange(id, time, desc(evid))
+}
+
+ev_ind <- make_events(ind_params)
+solve_drug <- function(mod, ev) {
+  as.data.frame(rxode2::rxSolve(mod, ev, keep = c("drug", "patient"), returnType = "data.frame"))
+}
+sim_ind <- bind_rows(
+  solve_drug(mod_m, filter(ev_ind, drug == "morphine")),
+  solve_drug(mod_o, filter(ev_ind, drug == "oxycodone"))
+)
+
+# The event-data columns did override the packaged typical values.
+cl_used <- sim_ind |> distinct(id, cl) |> left_join(select(ind_params, id, cl_table = cl), by = "id")
+stopifnot(nrow(cl_used) == 16, all(abs(cl_used$cl / cl_used$cl_table - 1) < 1e-8))
+```
+
+## Replicating Figure 2
+
+Figure 2 shows the mean observed concentrations (open circles) and the mean of
+the individual model predictions (solid line). The circles were digitised by
+the maintainers from the published figure (pixel positions calibrated to the
+axis ticks; times are the nominal sampling times). The morphine points after
+4.25 h are means of the few samples still above the 3.5 nmol/L limit of
+quantification (Results: morphine fell below it after about 4.3 h), so they
+sit above any model prediction and are shown but not scored.
+
+```{r figure2}
+fig2_digitised <- tibble::tribble(
+  ~drug, ~time, ~conc,
+  "morphine", 0.25, 149.1,
+  "morphine", 0.333, 67.2,
+  "morphine", 0.417, 49.3,
+  "morphine", 0.5, 33.8,
+  "morphine", 0.75, 29.1,
+  "morphine", 1.25, 21.1,
+  "morphine", 1.75, 13.6,
+  "morphine", 2.25, 10.7,
+  "morphine", 4.25, 6.1,
+  "morphine", 6.25, 5.5,
+  "morphine", 8.25, 4.9,
+  "oxycodone", 0.25, 102.3,
+  "oxycodone", 0.333, 53.8,
+  "oxycodone", 0.417, 44.6,
+  "oxycodone", 0.5, 41.8,
+  "oxycodone", 0.75, 30.2,
+  "oxycodone", 1.25, 31.2,
+  "oxycodone", 2.25, 18.2,
+  "oxycodone", 4.25, 11.8,
+  "oxycodone", 6.25, 8.5,
+  "oxycodone", 8.25, 8.1
+)
+
+mean_ind <- sim_ind |>
+  group_by(drug, time) |>
+  summarise(Cc = mean(Cc), .groups = "drop")
+
+# Typical-value (packaged-model) solve at each arm's mean dose.
+ev_tv <- bind_rows(
+  rxode2::et(amt = 10744, rate = 10744 / 0.25, cmt = "central") |>
+    rxode2::et(obs_times) |> as.data.frame() |> mutate(drug = "morphine"),
+  rxode2::et(amt = 9393, rate = 9393 / 0.25, cmt = "central") |>
+    rxode2::et(obs_times) |> as.data.frame() |> mutate(drug = "oxycodone")
+)
+sim_tv <- bind_rows(
+  solve_drug(mod_m, filter(ev_tv, drug == "morphine") |> mutate(patient = 0)),
+  solve_drug(mod_o, filter(ev_tv, drug == "oxycodone") |> mutate(patient = 0))
+)
+
+curves <- bind_rows(
+  mutate(mean_ind, curve = "Mean of 8 individual predictions"),
+  sim_tv |> select(drug, time, Cc) |> mutate(curve = "Packaged typical-value model")
+)
+
+ggplot() +
+  geom_line(data = filter(curves, time <= 10), aes(time, Cc, linetype = curve)) +
+  geom_point(data = fig2_digitised, aes(time, conc), shape = 1, size = 2) +
+  facet_wrap(~drug, ncol = 1, scales = "free_y") +
+  labs(
+    x = "Time (h)", y = "Serum concentration (nmol/L)", linetype = NULL,
+    caption = "Replicates Figure 2 of Villesen 2007. Circles: digitised mean observations."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r figure2-score}
+fig2_score <- fig2_digitised |>
+  mutate(scored = !(drug == "morphine" & time > 4.3)) |>
+  left_join(mean_ind |> mutate(time = round(time, 3)) |> rename(mean_ind = Cc), by = c("drug", "time")) |>
+  left_join(
+    sim_tv |> transmute(drug, time = round(time, 3), typical = Cc),
+    by = c("drug", "time")
+  ) |>
+  mutate(
+    pct_mean_ind = 100 * (mean_ind / conc - 1),
+    pct_typical = 100 * (typical / conc - 1)
+  )
+stopifnot(!anyNA(fig2_score$mean_ind), !anyNA(fig2_score$typical))
+
+fig2_score |>
+  mutate(across(c(mean_ind, typical, pct_mean_ind, pct_typical), \(x) round(x, 1))) |>
+  dplyr::rename(
+    "Drug" = drug, "Time (h)" = time, "Digitised mean (nmol/L)" = conc, "Scored" = scored,
+    "Mean of individual predictions" = mean_ind, "Typical value" = typical,
+    "% diff (individual)" = pct_mean_ind, "% diff (typical)" = pct_typical
+  ) |>
+  knitr::kable(caption = "Figure 2 means against the reconstructed predictions.")
+
+score_summary <- fig2_score |>
+  filter(scored) |>
+  group_by(drug) |>
+  summarise(
+    median_abs_pct_individual = median(abs(pct_mean_ind)),
+    median_abs_pct_typical = median(abs(pct_typical))
+  )
+knitr::kable(score_summary, digits = 1)
+
+# The Q alternatives built from the printed mean micro-constants, scored the
+# same way.
+q_alternatives <- micro_means |>
+  left_join(
+    per_patient |> group_by(drug) |> summarise(v1 = mean(v1), v2 = mean(v2)),
+    by = "drug"
+  ) |>
+  transmute(drug, packaged = q, k12_x_v1 = k12 * v1, k21_x_v2 = k21 * v2) |>
+  tidyr::pivot_longer(-drug, names_to = "q_choice", values_to = "q_value")
+alt_events <- ev_tv |>
+  inner_join(q_alternatives, by = "drug", relationship = "many-to-many") |>
+  mutate(lq = log(q_value), patient = 0)
+alt_sim <- bind_rows(
+  solve_drug(mod_m, filter(alt_events, drug == "morphine") |> mutate(id = match(q_choice, unique(q_choice)))),
+  solve_drug(mod_o, filter(alt_events, drug == "oxycodone") |> mutate(id = match(q_choice, unique(q_choice))))
+) |>
+  mutate(q_choice = unique(q_alternatives$q_choice)[id], time = round(time, 3))
+alt_score <- fig2_score |>
+  filter(scored) |>
+  select(drug, time, conc) |>
+  inner_join(select(alt_sim, drug, q_choice, time, Cc), by = c("drug", "time")) |>
+  group_by(drug, q_choice) |>
+  summarise(median_abs_pct = median(abs(100 * (Cc / conc - 1))), .groups = "drop")
+alt_score |>
+  tidyr::pivot_wider(names_from = q_choice, values_from = median_abs_pct) |>
+  knitr::kable(digits = 1, caption = "Median absolute % difference from the Figure 2 means, typical-value curve, by choice of Q.")
+alt_wide <- tidyr::pivot_wider(alt_score, names_from = q_choice, values_from = median_abs_pct)
+stopifnot(
+  with(filter(alt_wide, drug == "morphine"), packaged < k12_x_v1 && packaged < k21_x_v2),
+  with(filter(alt_wide, drug == "oxycodone"), packaged <= 1.05 * pmin(k12_x_v1, k21_x_v2))
+)
+
+# The per-patient table reproduces the published mean curve; a wrong central
+# volume, a unit slip in CL or a mis-transcribed patient moves it by far more.
+stopifnot(all(score_summary$median_abs_pct_individual < 15))
+```
+
+The mean of the individual predictions tracks the published mean curve. The
+packaged typical-value model, built from mean parameters, runs below the mean
+peak: with clearances and volumes that vary up to 20-fold between patients,
+the curve of the mean parameters is not the mean of the curves. Use the
+packaged models for a typical elderly patient, not to reproduce the cohort
+mean.
+
+# PKNCA validation
+
+NCA of the sixteen reconstructed profiles, grouped by drug.
+
+```{r pknca}
+sim_nca <- sim_ind |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, drug)
+sim_nca <- bind_rows(
+  sim_nca,
+  sim_nca |> distinct(id, drug) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, drug, time, .keep_all = TRUE) |>
+  arrange(id, drug, time)
+# Floor integrator undershoot of order atol before log-down AUC.
+stopifnot(all(sim_nca$Cc >= -1e-6 * max(sim_nca$Cc)))
+sim_nca <- mutate(sim_nca, Cc = pmax(Cc, 0))
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | drug + id)
+dose_df <- ev_ind |>
+  filter(evid == 1) |>
+  transmute(id, drug, time, amt, duration = 0.25)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | drug + id, duration = "duration", route = "intravascular")
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_wide <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  select(id, drug, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(select(ind_params, id, patient, thalf, cl, amt), by = "id")
+
+# Per-patient identities. AUCinf = dose / CL for a linear model ...
+stopifnot(all(abs(nca_wide$aucinf.obs * nca_wide$cl / nca_wide$amt - 1) < 0.01))
+# ... and the terminal half-life from the simulated profile reproduces each
+# patient's Table 1 t1/2 (beta is printed to two decimals, so patient 8's
+# 0.06 1/h carries up to 8% rounding).
+pct_thalf <- 100 * (nca_wide$half.life / nca_wide$thalf - 1)
+stopifnot(median(abs(pct_thalf)) < 2, max(abs(pct_thalf)) < 5)
+```
+
+## Comparison against published values
+
+The paper reports arithmetic means over the eight patients per drug, so the
+simulated column is the arithmetic mean over the eight reconstructed patients.
+
+```{r nca-compare}
+simulated_means <- nca_wide |>
+  group_by(drug) |>
+  summarise(across(c(cmax, aucinf.obs, half.life), mean))
+
+published <- tibble::tribble(
+  ~drug, ~cmax, ~aucinf.obs, ~half.life,
+  "morphine", 150, 158.65, 2.66,
+  "oxycodone", 98, 229.72, 3.12
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = simulated_means,
+  reference = published,
+  by = "drug",
+  units = c(cmax = "nmol/L", aucinf.obs = "nmol*h/L", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated vs. published means. * differs from reference by >20%.")
+
+stopifnot(
+  # Cmax (Results: 150 +/- 50 and 98 +/- 62 nmol/L at the end of infusion).
+  all(abs(simulated_means$cmax / published$cmax - 1) < 0.10),
+  # Mean t1/2 (Table 1 'Mean' row).
+  all(abs(simulated_means$half.life / published$half.life - 1) < 0.05)
+)
+```
+
+Cmax and half-life agree. The published AUC does not, and cannot: Table 1's
+AUC column was computed separately in GraphPad Prism from the observed data,
+and for several patients it is irreconcilable with that patient's own
+dose / CL (morphine patient 1: 105.6 nmol*h/L printed against
+`r round(nca_wide$aucinf.obs[nca_wide$patient == 1 & nca_wide$drug == "morphine"], 1)`
+from the WinNonlin CL; oxycodone patient 11: 63.9 against
+`r round(nca_wide$aucinf.obs[nca_wide$patient == 11 & nca_wide$drug == "oxycodone"], 1)`).
+The model follows the compartmental CL; the AUC row is reported, not tuned to.
+
+# Assumptions and deviations
+
+- **No population model.** The paper fits each patient separately (standard
+  two-stage). The packaged models are deterministic typical-value models
+  with no IIV and no residual error. The between-patient SDs of Table 1 are
+  not variances of a fitted random-effects model and are not encoded; with
+  eight skewed values per drug (morphine Vss CV 105%), a log-normal IIV
+  derived from them would be a fabrication.
+- **Central volume.** Table 1's V1 is used as the central volume, although
+  the Methods text labels V2 as central. The per-patient arithmetic above
+  settles it.
+- **Q is derived, not printed.** The packaged Q is the arithmetic mean of
+  the eight per-patient Q values reconstructed from Table 1 (alpha, beta, V1,
+  Cl). This matches how CL, V1 and V2 are summarised.
+- **Doses in nmol.** The paper reports doses and concentrations in molar
+  units, so the models are dosed in nmol of drug. To dose by mass, divide mg
+  of base by the molecular weight (morphine 285.34 g/mol, oxycodone
+  315.36 g/mol) and multiply by 1e6. The salt form behind the paper's mean
+  nmol doses is not stated, so the article uses the printed mean dose per
+  kilogram instead of converting the nominal 0.05 mg/kg.
+- **Figure 2 data** were digitised by the maintainers; the morphine points
+  past 4.25 h are shown but not scored, as explained above.
+- **Metabolites** (M3G, M6G, noroxycodone) were measured but not modelled in
+  the paper, so there is nothing to package for them.
+- No erratum or correction notice for this article was found (checked
+  2026-12-24).

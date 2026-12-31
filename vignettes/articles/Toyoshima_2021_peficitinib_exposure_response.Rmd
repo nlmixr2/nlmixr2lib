@@ -97,17 +97,17 @@ dataset held 9912 responses from 1057 patients. The DAS28-CRP dataset held
 | ACR20: `lauc50` (EX50) | log(693) ng*h/mL | Table 4, Equation 15 |
 | ACR20: `lhill` | log(2.05) | Table 4, Equation 3 |
 | ACR20: `lkeq` | log(0.120) 1/week | Table 4, Equation 3 |
-| ACR20: `e_das28crp_auc50` | -1.09 (centre 5.3) | Table 4, Equation 15 |
-| ACR20: `e_tbili_auc50` | -0.445 (centre 10 umol/L) | Table 4, Equation 15 |
+| ACR20: `cov_das28crp_auc50` | -1.09 (centre 5.3) | Table 4, Equation 15 |
+| ACR20: `cov_tbili_auc50` | -0.445 (centre 10 umol/L) | Table 4, Equation 15 |
 | ACR20: `etallambda01` | omega^2 1.91 | Table 4 (IIV 239.9%) |
 | ACR20: baseline state | non-responder | Methods, ACR20 model |
 | DAS28: `pmax` (PA) | -0.782 | Table 5, Equation 10 |
-| DAS28: `lkpbo` (Kpl) | log(0.369) 1/week | Table 5, Equation 10 |
+| DAS28: `lkplacebo` (Kpl) | log(0.369) 1/week | Table 5, Equation 10 |
 | DAS28: `lauc50` (EX50) | log(3630) ng*h/mL | Table 5, Equation 16 |
 | DAS28: `lkout` (DKEQ) | log(0.0816) 1/week | Table 5, Equation 8 |
 | DAS28: `emax` | 1, fixed | Methods, DAS28-CRP model |
-| DAS28: `e_crp_auc50` | -0.218 (centre 25 mg/L) | Table 5, Equation 16 |
-| DAS28: `e_conmed_mtx_auc50` | 0.653 | Table 5, Equation 16 |
+| DAS28: `cov_crp_auc50` | -0.218 (centre 25 mg/L) | Table 5, Equation 16 |
+| DAS28: `cov_conmed_mtx_auc50` | 0.653 | Table 5, Equation 16 |
 | DAS28: `etapmax` | omega^2 1.04, additive | Table 5, Methods |
 | DAS28: `etalauc50` | omega^2 1.10, log-normal | Table 5, Methods |
 | DAS28: `addSd` | 0.538 | Table 5 (read as an SD; see below) |
@@ -169,7 +169,7 @@ sim_cf <- rxode2::rxSolve(das_typ, ev_cf, returnType = "data.frame")
 p <- as.list(setNames(ui_das$iniDf$est, ui_das$iniDf$name))
 de_cf <- exp(p$lauc50) / (exp(p$lauc50) + ev_cf$AUC_PEFICITINIB)
 closed <- 5.3 * (de_cf + (1 - de_cf) * exp(-exp(p$lkout) * ev_cf$time)) +
-  p$pmax * (1 - exp(-exp(p$lkpbo) * ev_cf$time))
+  p$pmax * (1 - exp(-exp(p$lkplacebo) * ev_cf$time))
 max(abs(sim_cf$das28 - closed))
 stopifnot(max(abs(sim_cf$das28 - closed)) < 1e-4)
 ```

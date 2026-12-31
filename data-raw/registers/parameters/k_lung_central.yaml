@@ -1,0 +1,16 @@
+names:
+- k_lung_central
+type: bare-pk
+role: First-order rate constant (1 / time) returning drug from the canonical `lung`
+  tissue compartment to `central`, estimated or fixed on the linear scale; the untransformed
+  twin of `lk_lung_central`.
+source_aliases:
+- alias: kLP
+  note: '`kLP` -- AvilaPoncedeLeon 2026 Table S4 (lung tissue to plasma).'
+  from: bullet
+example_models:
+- AvilaPoncedeLeon_2026_molnupiravir.R
+- AvilaPoncedeLeon_2026_nirmatrelvir.R
+notes: Member of the `k_<from>_<to>` directional-transfer family.
+gloss: canonical lung-to-central transfer rate constant
+section: Bare structural PK parameters

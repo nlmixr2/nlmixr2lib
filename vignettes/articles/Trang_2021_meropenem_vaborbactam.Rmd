@@ -83,19 +83,19 @@ supplement Tables S1 and S2.
 
 | Equation / parameter | Meropenem | Vaborbactam | Source location |
 |---|---|---|---|
-| `lcl_nonren` (CL_NR, L/h) | 3.85 | 0.157 | Table 2 / Table 3 |
+| `lcl_nonrenal` (CL_NR, L/h) | 3.85 | 0.157 | Table 2 / Table 3 |
 | `lcl_renal_max` (CL_R,max, L/h) | 6.58 | 8.86 | Table 2 / Table 3 |
 | `lcrcl50` (eGFR50, mL/min/1.73 m^2) | 40.0 | 49.7 | Table 2 / Table 3 |
 | `lhill` (Hill coefficient) | 1.95 | 2.25 | Table 2 / Table 3 |
 | `lvc` (Vc, L) | 17.0 | 17.1 | Table 2 / Table 3 |
 | `lq` (CLd, L/h) | 1.36 | 2.75 | Table 2 / Table 3 |
 | `lvp` (Vp, L) | 2.32 | 1.77 | Table 2 / Table 3 |
-| `e_wt_cl`, `e_wt_q` / `e_wt_vc`, `e_wt_vp` | 0.75 / 1.00 (fixed) | -- | Table 2 |
-| `e_age_cl` | -0.526 | -- | Table 2 |
-| `e_rgrp_cl_nonren` | -0.650 | -- | Table 2; `(1 + theta * RGRP)` form, RGRP per FDA review Eq. 1 |
-| `e_ht_cl` | -- | 2.24 | Table 3 |
-| `e_bsa_vc` | -- | 1.50 | Table 3 |
-| `e_phase1_cl` / `e_phase1_vc` / `e_phase1_vp` | -- | 0.517 / -0.215 / 1.28 | Table 3; `(1 + theta * Phase)` form per FDA review |
+| `cov_wt_cl`, `cov_wt_q` / `cov_wt_vc`, `cov_wt_vp` | 0.75 / 1.00 (fixed) | -- | Table 2 |
+| `cov_age_cl` | -0.526 | -- | Table 2 |
+| `cov_rgrp_cl_nonrenal` | -0.650 | -- | Table 2; `(1 + theta * RGRP)` form, RGRP per FDA review Eq. 1 |
+| `cov_ht_cl` | -- | 2.24 | Table 3 |
+| `cov_bsa_vc` | -- | 1.50 | Table 3 |
+| `cov_phase1_cl` / `cov_phase1_vc` / `cov_phase1_vp` | -- | 0.517 / -0.215 / 1.28 | Table 3; `(1 + theta * Phase)` form per FDA review |
 | IIV CL / Vc / CLd / Vp (%CV) | 44.5 / 48.4 / 51.7 / 37.7 | 45.6 / 39.4 / 34.5 / 23.0 | Table 2 / Table 3; `omega^2 = log(CV^2 + 1)` |
 | Plasma prop / add residual (variance) | 0.0423 / 0.0204 | 0.0372 / 0.0287 | Table 2 / Table 3 |
 | Urine prop / add residual (variance) | 0.207 / 0.0511 | 0.115 / 5.46 | Table 2 / Table 3 |

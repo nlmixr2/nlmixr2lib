@@ -1,0 +1,22 @@
+names:
+- TNM_M1AB
+type: binary
+scope: specific
+units: (binary)
+description: Melanoma distant-metastasis category M1a or M1b at baseline (AJCC melanoma
+  staging), versus M0
+reference_category: 0 (M0 when TNM_M1C is also 0)
+example_models:
+- Sanghavi_2021_nivolumab_dmfs_cmind14.R
+- Sanghavi_2021_nivolumab_dmfs_cmind28.R
+- Sanghavi_2021_nivolumab_rfs_cmind14.R
+- Sanghavi_2021_nivolumab_rfs_cmind28.R
+notes: Table S3 row 'M-stage (M1A/M1B:M0)'; 62 of 448 patients (Table 1). Melanoma
+  M1a = distant skin, subcutaneous or nodal metastasis; M1b = lung metastasis. All
+  patients were treated after surgical resection, so M0 here means resected loco-regional
+  disease and M1 resected distant disease; the paper does not state the AJCC edition.
+  Mutually exclusive with TNM_M1C. When a paper splits M1a from M1b, register `TNM_M1A`
+  and `TNM_M1B` siblings rather than reusing this pooled column. Distinct from `MET_GE1`
+  (count of metastatic sites >= 1), which does not separate the M sub-categories;
+gloss: canonical for melanoma distant-metastasis category M1a or M1b at baseline
+section: Oncology

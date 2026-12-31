@@ -1,0 +1,33 @@
+names:
+- CP_PROPRANOLOL_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous plasma concentration of propranolol (a non-selective beta-adrenoceptor
+  antagonist) supplied directly as a time-varying covariate column rather than computed
+  from a coupled PK model. Used in cardiovascular-systems (CVS) hemodynamic models
+  that take antihypertensive exposure as an external input to an Emax inhibition of
+  the cardiac-output production rate.
+source_aliases:
+- alias: C
+  note: '`C` (Snelder 2013 Equation 6; values in ng/mL).'
+  from: bullet
+example_models: Snelder_2013_cardiovascular_rat.R
+notes: 'Reference: enters as the Hill term of an Emax inhibition expression `EFF =
+  emax * CP_PROPRANOLOL_NGML / (ic50 + CP_PROPRANOLOL_NGML)` subtracted inside the
+  CO production term (Snelder 2013 Equations 4 and 6). Set to 0 outside the exposure
+  window. Reference values observed: the fitted IC50 in conscious spontaneously hypertensive
+  rats is 9.82 ng/mL (Snelder 2013 Table 6) under continuous exposure at 1 mg/mL in
+  drinking water. Specific scope; propranolol-specific. Follows the established `CP_<drug>_<units>`
+  precedent. Snelder 2013 Table 3 used the three-compartment propranolol model of
+  van Steeg et al. 2010 (Wistar-Kyoto rats) with absorption represented as an infusion
+  of fixed 24 h duration (matching the drinking-water route) and the absorption rate
+  constant estimated; no PK parameter values are published in Snelder 2013 and no
+  propranolol PK model exists in the nlmixr2lib registry, so downstream users must
+  supply this column externally. Propranolol is one of only two compounds in the Snelder
+  2013 training set acting primarily on cardiac output, and the only one of the two
+  for which CO itself was not measured -- the paper attributes the residual kout_TPR
+  / FB2 correlation (-0.984) partly to that gap.'
+gloss: canonical for instantaneous propranolol plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

@@ -1,0 +1,9 @@
+names:
+- prob_conmed_antihistamine
+role: Probability (0..1) that a patient used a concomitant antihistamine for at least
+  a defined fraction of the treatment duration (at least 20% in the founding example),
+  as a landmark per-subject outcome of an exposure-response logistic regression.
+example_models: Wang_2020_lanadelumab_conmed_antihistamine.R
+notes: Follows the `prob_<endpoint>` shape.
+gloss: canonical probability of concomitant antihistamine use output
+section: Paper-specific PD-endpoint output states

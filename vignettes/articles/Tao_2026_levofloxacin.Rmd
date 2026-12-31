@@ -75,13 +75,13 @@ collects them in one place.
 | `lvc` (theta V1) | 25.04 L | Table 2, `theta_V1` (RSE 8.78%); bootstrap median 25.15, 95% CI 20.98-29.94 |
 | `lq` (theta Q) | 1.20 L/h | Table 2, `theta_Q` (RSE 29.54%); bootstrap median 1.19, 95% CI 0.64-2.72 |
 | `lvp` (theta V2) | 5.28 L | Table 2, `theta_V2` (RSE 18.84%); bootstrap median 5.32, 95% CI 3.51-8.38 |
-| `e_wt_cl` | 1.11 | Table 2, `theta_BW_CL` (RSE 12.88%); bootstrap median 1.09, 95% CI 0.76-1.29 |
-| `e_creat_cl` | -0.20 | Table 2, `theta_SCr_CL` (RSE 24.86%); bootstrap median -0.20, 95% CI -0.31 to -0.10 |
-| `e_wt_vc` | 1.83 | Table 2, `theta_BW_V1` (RSE 14.66%); bootstrap median 1.77, 95% CI 1.24-2.18 |
+| `cov_wt_cl` | 1.11 | Table 2, `theta_BW_CL` (RSE 12.88%); bootstrap median 1.09, 95% CI 0.76-1.29 |
+| `cov_creat_cl` | -0.20 | Table 2, `theta_SCr_CL` (RSE 24.86%); bootstrap median -0.20, 95% CI -0.31 to -0.10 |
+| `cov_wt_vc` | 1.83 | Table 2, `theta_BW_V1` (RSE 14.66%); bootstrap median 1.77, 95% CI 1.24-2.18 |
 | `etalcl` (variance) | 0.013 | Table 2, interindividual variability, row `CL (omega 2)` (RSE 21.08%); bootstrap median 0.012, 95% CI 0.0073-0.018 |
 | `propSd` | 0.350 | Table 2, residual variability, `Proportional error (%)` = 35.0 (RSE 5.90%); bootstrap median 35.0, 95% CI 31.0-39.0 |
-| `cl <- ... * (WT/24.05)^e_wt_cl * (CREAT/31.77)^e_creat_cl` | n/a | Table 2 footnote equation: `CL = theta_CL * (BW/24.05)^theta_BW_CL * (SCr/31.77)^theta_SCr_CL * exp(eta_CL)` |
-| `vc <- ... * (WT/24.05)^e_wt_vc` | n/a | Table 2 footnote equation: `V1 = theta_V1 * (BW/24.05)^theta_BW_V1` |
+| `cl <- ... * (WT/24.05)^cov_wt_cl * (CREAT/31.77)^cov_creat_cl` | n/a | Table 2 footnote equation: `CL = theta_CL * (BW/24.05)^theta_BW_CL * (SCr/31.77)^theta_SCr_CL * exp(eta_CL)` |
+| `vc <- ... * (WT/24.05)^cov_wt_vc` | n/a | Table 2 footnote equation: `V1 = theta_V1 * (BW/24.05)^theta_BW_V1` |
 | Two-compartment, first-order elimination | n/a | Results, "PopPK analysis of levofloxacin": "A two-compartment model with first-order elimination best described the data" |
 | Exponential IIV, proportional residual error | n/a | Methods, "Population pharmacokinetic modeling"; Results: "Residual variability was best captured by a proportional model" |
 | IIV on V1, V2 and Q fixed to zero | n/a | Results: "Interindividual variability for the central (V1) and peripheral (V2) volumes of distribution and intercompartmental clearance was fixed to zero due to high shrinkage" |

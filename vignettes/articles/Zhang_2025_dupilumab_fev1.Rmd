@@ -89,32 +89,32 @@ below collects them in one place for review.
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `FEV1 = rbase + plbeff + drugeff` | n/a | Zhang 2025 Figure 1; Supporting Information `$ERROR`, `IPRED = BASE + PLB + EDRUG` |
-| `plbeff = plbmax * (1 - exp(-kplb * t))` | n/a | Zhang 2025 Equation 2 |
+| `plbeff = pmax * (1 - exp(-kplb * t))` | n/a | Zhang 2025 Equation 2 |
 | `drugeff = emax * Cc / (ec50 + Cc)` | n/a | Zhang 2025 Equation 1 |
 | `emax` covariate model | n/a | Zhang 2025 Equation 12 |
 | `rbase` covariate model | n/a | Zhang 2025 Equation 13 |
 | PK ODE system (2-cmt, first-order SC absorption, linear + Michaelis-Menten elimination) | n/a | Zhang 2025 Supporting Information `$DES`; structure and values from Zhang 2021 (reference 33) |
 | `lrbase_male` | 1.93 L | Table 3, "Typical value of base for men (theta1, L)" |
 | `lrbase_female` | 1.54 L | Table 3, "Typical value of base for women (L)" |
-| `plbmax` | 0.172 L | Table 3, "Typical value of Pmax (theta2, L)" |
-| `lkplb` | 0.0322 1/day | Table 3, "Typical value of Kplb (theta3, day-1)" |
+| `pmax` | 0.172 L | Table 3, "Typical value of Pmax (theta2, L)" |
+| `lkplacebo` | 0.0322 1/day | Table 3, "Typical value of Kplb (theta3, day-1)" |
 | `lemax` | 0.104 L | Table 3, "Typical value of Emax (theta5, L)" |
 | `lec50` | 0.713 mg/L | Table 3, "Typical value of EC50 (theta4, mg/L)" |
-| `e_age_rbase` | -0.423 | Table 3, "Power coefficient of AGEY on Base" |
-| `e_wt_rbase` | 0.259 | Table 3, "Power coefficient of WT on Base" |
-| `e_nexac12m_rbase` | -0.0411 | Table 3, "Power coefficient of PREEXAC on Base" |
-| `e_feno_emax` | 0.682 | Table 3, "Power coefficient of FeNO on Emax" |
-| `e_eos_emax` | 0.334 | Table 3, "Power coefficient of EOS on Emax" |
+| `cov_age_rbase` | -0.423 | Table 3, "Power coefficient of AGEY on Base" |
+| `cov_wt_rbase` | 0.259 | Table 3, "Power coefficient of WT on Base" |
+| `cov_nexac12m_rbase` | -0.0411 | Table 3, "Power coefficient of PREEXAC on Base" |
+| `cov_feno_emax` | 0.682 | Table 3, "Power coefficient of FeNO on Emax" |
+| `cov_eos_emax` | 0.334 | Table 3, "Power coefficient of EOS on Emax" |
 | `etalrbase` | 0.0588 | Table 3, IIV block, Base row (variance) |
-| `etaplbmax` | 0.0924 | Table 3, IIV block, Pmax row (variance, additive eta) |
-| `etalkplb` | 1.64 | Table 3, IIV block, Kplb row (variance) |
+| `etapmax` | 0.0924 | Table 3, IIV block, Pmax row (variance, additive eta) |
+| `etalkplacebo` | 1.64 | Table 3, IIV block, Kplb row (variance) |
 | `etalec50` | 3.72 | Table 3, IIV block, EC50 row (variance) |
 | `etalemax` | 0.710 | Table 3, IIV block, Emax row (variance) |
 | `propSd_FEV1` | 0.0647 | Table 3, residual block, proportional variance 0.00419; SD = sqrt(0.00419) |
 | `addSd_FEV1` | 0.120 L | Table 3, residual block, additive variance 0.0144 L^2; SD = sqrt(0.0144) |
 | `propSd`, `addSd` (PK) | 0.200, 1.73 mg/L | Supporting Information `$SIGMA 0.04 FIXED` / `$SIGMA 2.98 FIXED` (PK residual held fixed) |
 | `lka`, `lkel`, `lvc`, `lk12`, `lk21`, `lvmax`, `lkm`, `lfdepot` | 0.263, 0.0418, 2.76, 0.0952, 0.163, 1.39, 2.08, 0.609 | Zhang 2021 Table 3 (reference 33), inherited fixed |
-| `e_wt_kel`, `e_wt_vc`, `e_wt_vmax`, `e_alb_vc`, `e_crcl_kel`, `e_ada_kel` | 0.222, 0.667, 0.224, -0.484, 0.217, 0.191 | Zhang 2021 Table 3 (reference 33), inherited fixed |
+| `cov_wt_kel`, `cov_wt_vc`, `cov_wt_vmax`, `cov_alb_vc`, `cov_crcl_kel`, `cov_ada_kel` | 0.222, 0.667, 0.224, -0.484, 0.217, 0.191 | Zhang 2021 Table 3 (reference 33), inherited fixed |
 | PK IIV (`etalkel`, `etalvc`, `etalvmax`, `etalka`, `etalfdepot`) | 0.0385, 0.00834, 0.0589, 0.243, 0.132 | Zhang 2021 Table 3 (reference 33), inherited fixed |
 
 ## The reported IIV column is a variance

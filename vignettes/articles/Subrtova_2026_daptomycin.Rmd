@@ -71,10 +71,10 @@ dialysis or CRRT. The same metadata is available programmatically via
 | `CL = CL_pop * (eGFR/90)^beta_CL_eGFR` | n/a | Table 2, Fixed effects block |
 | `lvc` (Vd_pop) | 11.47 L (R.S.E. 6.88%) | Table 2; Results: "daptomycin Vd and CL were 11.47 L and 0.69 L/h" |
 | `lcl` (CL_pop at eGFR 90 mL/min) | 0.69 L/h (R.S.E. 5.13%) | Table 2; Results, same sentence |
-| `le_crcl_cl` (beta_CL_eGFR) | 0.40 (R.S.E. 32.40%) | Table 2, Fixed effects block |
+| `lcov_crcl_cl` (beta_CL_eGFR) | 0.40 (R.S.E. 32.40%) | Table 2, Fixed effects block |
 | `etalvc` (BSV on Vd) | 18.0% (R.S.E. 29.8%) | Table 2, "Between subject variability (%)" |
 | `etalcl` (BSV on CL) | 20.0% (R.S.E. 22.3%) | Table 2, "Between subject variability (%)" |
-| `etale_crcl_cl` (BSV on beta_CL_eGFR) | 39.0% (R.S.E. 29.8%) | Table 2, "Between subject variability (%)" |
+| `etalcov_crcl_cl` (BSV on beta_CL_eGFR) | 39.0% (R.S.E. 29.8%) | Table 2, "Between subject variability (%)" |
 | `propSd` (proportional error) | 0.28 (R.S.E. 7.72%) | Table 2, "Error model parameter" |
 | One compartment, linear elimination, proportional RUV | n/a | Results, "Population pharmacokinetic analysis", first paragraph; Table S1 (1-cmt 1st-order OFV 1201.98 beats 2-cmt at max R.S.E. 7.76e17 and saturation at 1202.01; proportional error OFV 1201.98 beats constant 1269.52 and combined 1202.05) |
 | Total-CL parameterisation rather than split renal / non-renal CL | n/a | Table S1, "Time-varying covariate model": `CL = CL_pop * (eGFR2021/90)^beta` (OFV 1173.24, max R.S.E. 32.4%) selected over `CL = CLnr_pop + CLr_pop * (eGFR2021/90)^beta` (OFV 1178.16, max R.S.E. 1.37e8, shrinkage 100%) |
@@ -106,7 +106,7 @@ Published reference values used as validation targets below:
 th <- setNames(mod$iniDf$est, mod$iniDf$name)
 vd_pop  <- exp(th[["lvc"]])
 cl_pop  <- exp(th[["lcl"]])
-beta_cl <- exp(th[["le_crcl_cl"]])
+beta_cl <- exp(th[["lcov_crcl_cl"]])
 
 # Typical clearance as a function of eGFR (Subrtova 2026 Table 2, Fixed effects).
 cl_typical <- function(crcl) cl_pop * (crcl / 90)^beta_cl
@@ -182,7 +182,7 @@ param_count |>
 The final model returns `p = 7`. The fixed effects account for three
 (`Vd_pop`, `CL_pop`, `beta_CL_eGFR`) and the proportional error for one, leaving
 **three** random effects -- so the 39.0% on `beta_CL_eGFR` is a real omega and
-`etale_crcl_cl` belongs in the packaged model. Six would be the count if that row
+`etalcov_crcl_cl` belongs in the packaged model. Six would be the count if that row
 were a duplicate. The base model on the same arithmetic returns `p = 5`
 (`Vd_pop`, `CL_pop`, two omegas, one residual), consistent with the final model
 adding exactly one fixed effect and one random effect when eGFR entered.

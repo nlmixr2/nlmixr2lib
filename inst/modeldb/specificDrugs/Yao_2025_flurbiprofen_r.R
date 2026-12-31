@@ -53,7 +53,7 @@ Yao_2025_flurbiprofen_r <- function() {
         "Time-fixed per subject (germline genotype). Yao 2025 Table 1 reports rs1057868 as",
         "AA/GA/GG = 17/41/9 and Table 3 estimates a separate CL coefficient for GA and for GG,",
         "so AA is the reference category. Effect enters CL multiplicatively as",
-        "exp(e_snp_por_rs1057868_ga_cl) = exp(-0.29) = 0.748, i.e. GA subjects have about 25%",
+        "exp(cov_snp_por_rs1057868_ga_cl) = exp(-0.29) = 0.748, i.e. GA subjects have about 25%",
         "lower apparent CL than AA subjects. POR encodes cytochrome P450 oxidoreductase, which",
         "supplies electrons to microsomal CYP enzymes. This locus deviates from Hardy-Weinberg",
         "equilibrium in this cohort (Results), which the authors attribute to the small sample",
@@ -71,7 +71,7 @@ Yao_2025_flurbiprofen_r <- function() {
       notes = paste(
         "Time-fixed per subject (germline genotype). Paired with SNP_POR_RS1057868_GA; the two",
         "indicators are mutually exclusive and both are 0 for the AA reference group. Effect",
-        "enters CL multiplicatively as exp(e_snp_por_rs1057868_gg_cl) = exp(-2.01) = 0.134, i.e.",
+        "enters CL multiplicatively as exp(cov_snp_por_rs1057868_gg_cl) = exp(-2.01) = 0.134, i.e.",
         "GG subjects have about 87% lower apparent CL than AA subjects. Yao 2025 Discussion:",
         "'the GA and GG genotypes of the POR gene significantly inhibit the clearance of",
         "R-flurbiprofen compared to the AA genotype ... may be attributed to compromised electron",
@@ -210,7 +210,7 @@ Yao_2025_flurbiprofen_r <- function() {
     # ================================================================
     lvc   <- log(17.0); label("Apparent central (plasma) volume of distribution Vc (L)")      # Table 3: Vc = 17.0 L (bootstrap median 17.3, 95% CI 15.0-20.1). The abstract quotes 17.1 L for the same parameter; Table 3 is the designated final-model parameter table and is used here (see vignette Errata).
     lcl   <- log(11.8); label("Apparent plasma clearance CL (L/h)")                           # Table 3: CL = 11.8 L/h (bootstrap median 8.7, 95% CI 2.92-15.54); Discussion reports the same estimate to more digits as 11.76 L/h
-    lvcsf <- log(79.1); label("Apparent peripheral (CSF) volume of distribution Vp (L)")      # Table 3: Vp = 79.1 L (bootstrap median 55.3, 95% CI 33.5-58.3 -- the published CI does not contain the point estimate; see vignette Errata); abstract: "the Vd of R(-)-flurbiprofen (CSF 79.1 L VS plasma 17.1 L)"
+    lv_csf <- log(79.1); label("Apparent peripheral (CSF) volume of distribution Vp (L)")      # Table 3: Vp = 79.1 L (bootstrap median 55.3, 95% CI 33.5-58.3 -- the published CI does not contain the point estimate; see vignette Errata); abstract: "the Vd of R(-)-flurbiprofen (CSF 79.1 L VS plasma 17.1 L)"
     lq    <- log(0.45); label("Plasma-CSF intercompartmental clearance Q (L/h)")              # Table 3: Q = 0.45 L/h (bootstrap median 0.32, 95% CI 0.19 to 0.92); abstract restates this as the "CSF CL" of R(-)-flurbiprofen (0.45 L/h)
 
     # ================================================================
@@ -225,7 +225,7 @@ Yao_2025_flurbiprofen_r <- function() {
     # with a greater apparent volume of distribution for
     # R-flurbiprofen" -- a positive exponent. Consistent.
     # ================================================================
-    e_bsa_vc <- 1.37; label("Power exponent on (BSA / 2.6 m^2) for Vc (unitless)")            # Table 3: BSA on Vc = 1.37 (bootstrap median 0.59, 95% CI -0.07 to 1.96 -- the bootstrap CI spans zero; see vignette Errata)
+    cov_bsa_vc <- 1.37; label("Power exponent on (BSA / 2.6 m^2) for Vc (unitless)")            # Table 3: BSA on Vc = 1.37 (bootstrap median 0.59, 95% CI -0.07 to 1.96 -- the bootstrap CI spans zero; see vignette Errata)
 
     # ================================================================
     # Covariate effects on CL -- POR rs1057868 (POR*28) genotype.
@@ -236,15 +236,16 @@ Yao_2025_flurbiprofen_r <- function() {
     # assigned values of 1 or higher." Table 3 lists one coefficient
     # for GA and one for GG, so AA (n = 17) is the reference group and
     # the two indicators enter a single exponential:
-    #   CL = tvCL * exp(e_GA * I(GA) + e_GG * I(GG)) * exp(eta)
+    #   CL = tvCL * exp(cov_snp_por_rs1057868_ga_cl * I(GA) +
+    #        cov_snp_por_rs1057868_gg_cl * I(GG)) * exp(eta)
     # Sign check against the Discussion: "the GA and GG genotypes of
     # the POR gene significantly inhibit the clearance of
     # R-flurbiprofen compared to the AA genotype" -- exp(-0.29) = 0.748
     # (25% lower) and exp(-2.01) = 0.134 (87% lower). Both negative,
     # monotonic in G-allele count. Consistent.
     # ================================================================
-    e_snp_por_rs1057868_ga_cl <- -0.29; label("Exponential coefficient on CL for POR rs1057868 GA vs AA (unitless)") # Table 3: POR (rs1057868) on CL, GA = -0.29 (bootstrap median -0.15, 95% CI -0.42 to -0.05)
-    e_snp_por_rs1057868_gg_cl <- -2.01; label("Exponential coefficient on CL for POR rs1057868 GG vs AA (unitless)") # Table 3: POR (rs1057868) on CL, GG = -2.01 (bootstrap median -1.42, 95% CI -5.2 to -1.2)
+    cov_snp_por_rs1057868_ga_cl <- -0.29; label("Exponential coefficient on CL for POR rs1057868 GA vs AA (unitless)") # Table 3: POR (rs1057868) on CL, GA = -0.29 (bootstrap median -0.15, 95% CI -0.42 to -0.05)
+    cov_snp_por_rs1057868_gg_cl <- -2.01; label("Exponential coefficient on CL for POR rs1057868 GG vs AA (unitless)") # Table 3: POR (rs1057868) on CL, GG = -2.01 (bootstrap median -1.42, 95% CI -5.2 to -1.2)
 
     # ================================================================
     # Inter-individual variability -- Yao 2025 Table 3, "Interindividual
@@ -261,7 +262,7 @@ Yao_2025_flurbiprofen_r <- function() {
     # ================================================================
     etalvc   ~ 0.0009  # Table 3: omega_Vc = 0.03 -> variance 0.03^2 = 0.0009
     etalcl   ~ 0.0144  # Table 3: omega_CL = 0.12 -> variance 0.12^2 = 0.0144
-    etalvcsf ~ 0.0484  # Table 3: omega_Vp = 0.22 -> variance 0.22^2 = 0.0484
+    etalv_csf ~ 0.0484  # Table 3: omega_Vp = 0.22 -> variance 0.22^2 = 0.0484
     etalq    ~ 0.0196  # Table 3: omega_Q  = 0.14 -> variance 0.14^2 = 0.0196
 
     # ================================================================
@@ -296,15 +297,15 @@ Yao_2025_flurbiprofen_r <- function() {
     # indicators, both 0 for the AA reference group (Methods Equation
     # II; Table 3).
     cl   <- exp(lcl + etalcl) *
-            exp(e_snp_por_rs1057868_ga_cl * SNP_POR_RS1057868_GA +
-                e_snp_por_rs1057868_gg_cl * SNP_POR_RS1057868_GG)
-    vc   <- exp(lvc + etalvc) * (BSA / 2.6)^e_bsa_vc
-    vcsf <- exp(lvcsf + etalvcsf)
+            exp(cov_snp_por_rs1057868_ga_cl * SNP_POR_RS1057868_GA +
+                cov_snp_por_rs1057868_gg_cl * SNP_POR_RS1057868_GG)
+    vc   <- exp(lvc + etalvc) * (BSA / 2.6)^cov_bsa_vc
+    v_csf <- exp(lv_csf + etalv_csf)
     q    <- exp(lq    + etalq)
 
     # ---- Concentrations -------------------------------------------
     Cc   <- central / vc    # R(-)-flurbiprofen in plasma (mg/L)
-    Ccsf <- csf / vcsf      # R(-)-flurbiprofen in CSF (mg/L)
+    Ccsf <- csf / v_csf      # R(-)-flurbiprofen in CSF (mg/L)
 
     # ---- ODE system ------------------------------------------------
     # Standard two-compartment IV disposition with plasma as the

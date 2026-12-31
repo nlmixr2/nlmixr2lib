@@ -1,0 +1,21 @@
+names:
+- NONMENSTRUAL_PELVIC_PAIN_BL
+type: continuous
+scope: general
+units: (score)
+description: Subject's baseline nonmenstrual pelvic pain severity from the Daily Assessment
+  of Endometriosis Pain e-diary item, rated daily from 0 (no pain) to 3 (severe pain)
+  and averaged over the last 35 days of screening. Carried into a model as a time-fixed
+  per-subject covariate on PD parameters.
+source_aliases:
+- alias: BLNMPP
+  note: '`BLNMPP` -- Winzenborg 2020 control stream (Supplementary Material S2) and
+    Table 2 (''BLNMPP on logit Pla01N'').'
+  from: bullet
+example_models: Winzenborg_2020_elagolix.R
+notes: 'Reference: continuous, range 0-3. Winzenborg 2020 centres it at 1.54. Sibling
+  of `DYSMENORRHEA_PAIN_BL`; see that entry for the scale, the `_BL` family and the
+  distinction from `PAIN`.'
+gloss: canonical for per-subject baseline nonmenstrual pelvic pain score on the 0-3
+  Daily Assessment of Endometriosis Pain scale
+section: Disease severity scores

@@ -117,8 +117,8 @@ Edwards_2016_obeticholicAcid_pbpk <- function() {
     # ---- Blood, bile and gastrointestinal flows (L/h) --------------------
     # Supplemental Table 3 reports f3 and f4 as "Fixed"; they are inherited
     # physiological values from the base CDCA model (Molino 1986, reference 18).
-    lf_por_sin  <- fixed(log(39.6));  label("Hepatic portal flow, portal -> sinusoidal, f3 (L/h)")     # Suppl Table 3
-    lf_sys_sin  <- fixed(log(14.4));  label("Hepatic arterial flow, systemic -> sinusoidal, f4 (L/h)") # Suppl Table 3
+    lq_portal_sinusoidal  <- fixed(log(39.6));  label("Hepatic portal flow, portal -> sinusoidal, f3 (L/h)")     # Suppl Table 3
+    lq_systemic_sinusoidal  <- fixed(log(14.4));  label("Hepatic arterial flow, systemic -> sinusoidal, f4 (L/h)") # Suppl Table 3
     lf_bd_gb    <- log(0.856);        label("Flow from bile duct to gallbladder, f22 (L/h)")           # Suppl Table 3
     lf_bd_gut   <- log(7.29);         label("Flow from bile duct to gut, f24 (L/h)")                   # Suppl Table 3
     lk_gb_gut   <- fixed(log(1.2));   label("Rate of output from gallbladder to gut, f23 (1/h)")       # Suppl Table 3
@@ -156,12 +156,12 @@ Edwards_2016_obeticholicAcid_pbpk <- function() {
     # Log-scale multiplicative deviations, applied as exp(effect) per the
     # Supplemental Table 2 equations. Estimated on Study 2 while the 22
     # healthy-volunteer structural parameters were held fixed.
-    e_hepimp_mild_uptake <- -0.132;  label("Effect of mild hepatic impairment on hepatic uptake of OCA and conjugates; log scale (unitless)")     # Suppl Table 4
-    e_hepimp_mod_uptake  <- -1.86;   label("Effect of moderate hepatic impairment on hepatic uptake of OCA and conjugates; log scale (unitless)") # Suppl Table 4
-    e_hepimp_sev_uptake  <- -2.37;   label("Effect of severe hepatic impairment on hepatic uptake of OCA and conjugates; log scale (unitless)")   # Suppl Table 4
-    e_hepimp_mild_tauro  <- 0.00481; label("Effect of mild hepatic impairment on OCA tauro-conjugation; log scale (unitless)")     # Suppl Table 4
-    e_hepimp_mod_tauro   <- 1.05;    label("Effect of moderate hepatic impairment on OCA tauro-conjugation; log scale (unitless)") # Suppl Table 4
-    e_hepimp_sev_tauro   <- 1.56;    label("Effect of severe hepatic impairment on OCA tauro-conjugation; log scale (unitless)")   # Suppl Table 4
+    cov_hepimp_mild_uptake <- -0.132;  label("Effect of mild hepatic impairment on hepatic uptake of OCA and conjugates; log scale (unitless)")     # Suppl Table 4
+    cov_hepimp_mod_uptake  <- -1.86;   label("Effect of moderate hepatic impairment on hepatic uptake of OCA and conjugates; log scale (unitless)") # Suppl Table 4
+    cov_hepimp_sev_uptake  <- -2.37;   label("Effect of severe hepatic impairment on hepatic uptake of OCA and conjugates; log scale (unitless)")   # Suppl Table 4
+    cov_hepimp_mild_tauro  <- 0.00481; label("Effect of mild hepatic impairment on OCA tauro-conjugation; log scale (unitless)")     # Suppl Table 4
+    cov_hepimp_mod_tauro   <- 1.05;    label("Effect of moderate hepatic impairment on OCA tauro-conjugation; log scale (unitless)") # Suppl Table 4
+    cov_hepimp_sev_tauro   <- 1.56;    label("Effect of severe hepatic impairment on OCA tauro-conjugation; log scale (unitless)")   # Suppl Table 4
 
     # ---- Between-subject variability ------------------------------------
     # Supplemental Table 3 reports BSV on only two parameters, as %CV from
@@ -207,22 +207,22 @@ Edwards_2016_obeticholicAcid_pbpk <- function() {
     f3_mult <- 1 + HEPIMP_MILD * (0.910 - 1) + HEPIMP_MOD * (0.635 - 1) + HEPIMP_SEV * (0.554 - 1)
     vl_mult <- 1 + HEPIMP_MILD * (0.891 - 1) + HEPIMP_MOD * (0.710 - 1) + HEPIMP_SEV * (0.610 - 1)
 
-    uptake_eff <- HEPIMP_MILD * e_hepimp_mild_uptake +
-      HEPIMP_MOD * e_hepimp_mod_uptake +
-      HEPIMP_SEV * e_hepimp_sev_uptake
-    tauro_eff <- HEPIMP_MILD * e_hepimp_mild_tauro +
-      HEPIMP_MOD * e_hepimp_mod_tauro +
-      HEPIMP_SEV * e_hepimp_sev_tauro
+    uptake_eff <- HEPIMP_MILD * cov_hepimp_mild_uptake +
+      HEPIMP_MOD * cov_hepimp_mod_uptake +
+      HEPIMP_SEV * cov_hepimp_sev_uptake
+    tauro_eff <- HEPIMP_MILD * cov_hepimp_mild_tauro +
+      HEPIMP_MOD * cov_hepimp_mod_tauro +
+      HEPIMP_SEV * cov_hepimp_sev_tauro
 
     # ===================== Individual parameters =========================
-    f3   <- exp(lf_por_sin) * f3_mult   # portal -> sinusoidal
-    f4   <- exp(lf_sys_sin) * f4_mult   # systemic -> sinusoidal (hepatic artery)
+    f3   <- exp(lq_portal_sinusoidal) * f3_mult   # portal -> sinusoidal
+    f4   <- exp(lq_systemic_sinusoidal) * f4_mult   # systemic -> sinusoidal (hepatic artery)
     # Portal-systemic shunt f2: "the coefficient for portal to sinusoidal flow
     # was progressively decreased ... and was matched by a progressive increase
     # in flow from the portal to systemic circulation of equal magnitude. The
     # latter flow does not occur in healthy individuals." (Results, Hepatic
     # impairment). So f2 = f3_healthy - f3_impaired, and is 0 when healthy.
-    f2   <- exp(lf_por_sin) - f3
+    f2   <- exp(lq_portal_sinusoidal) - f3
     # f1 (systemic -> portal) and f5 (sinusoidal -> systemic) are shown in
     # Figure 1 but are not tabulated; they are fixed by blood-flow continuity
     # on the portal and sinusoidal spaces respectively:

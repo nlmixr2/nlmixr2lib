@@ -1,0 +1,17 @@
+names:
+- URINARY_HEXOSE_TETRASACCHARIDE_REL
+type: continuous
+scope: general
+units: (fraction)
+description: 'Relative (fractional) change from the per-subject baseline in urinary
+  hexose tetrasaccharide (uHex4), unitless: `(uHex4(t) - uHex4_baseline) / uHex4_baseline`,
+  so -0.50 = a 50% decrease. Time-varying; supplied per visit from observed uHex4
+  or from an upstream model of the biomarker. Units: negative when uHex4 falls below
+  baseline.'
+example_models:
+- Rachedi_2025_avalglucosidaseAlfa_gmfm88.R
+- Rachedi_2025_avalglucosidaseAlfa_qmft.R
+notes: 'Reference: 0 at baseline. A fraction, not a percentage, following `DBP_REL`.
+  Paired with the time-fixed `URINARY_HEXOSE_TETRASACCHARIDE_BASE`.'
+gloss: canonical for relative change from baseline in urinary hexose tetrasaccharide
+section: Laboratory / disease-activity

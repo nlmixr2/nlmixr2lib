@@ -1,0 +1,27 @@
+names:
+- lk_growth_walk_run_vel
+- lk_growth_supine_stand_vel
+- lk_growth_stair_climb_vel
+type: paper-named-param
+role: Log of the first-order rate constant `k_growth_<output>` (1 / year of age) at
+  which a timed-function-test velocity approaches its maximum `rmax_<output>` during
+  childhood development, `rmax * (1 - exp(-k_growth * age))`. Inside `model()` the
+  bare names are `k_growth_<output>`.
+source_aliases:
+- alias: g
+  note: '`g` -- Park 2026 Equation 1 and Table 2 (''empirical growth scaling parameter'');
+    `DPG` in the Park 2026 Supplement S2 Monolix code.'
+  from: bullet
+example_models:
+- Park_2026_DMD_TMW_FFSOL.R
+- Park_2026_DMD_TMW_FFVL.R
+- Park_2026_DMD_STS_FFSOL.R
+- Park_2026_DMD_STS_FFVL.R
+- Park_2026_DMD_CFS_FFSOL.R
+- Park_2026_DMD_CFS_FFVL.R
+notes: Spelled-out stem, following `lk_recovery_egfr`. Distinct from `lkgrow` (a life-cycle
+  multiplication rate of a proliferating state); here nothing proliferates and the
+  driver is age.
+gloss: canonical log-transformed Chapman-Richards growth rate constant of a timed-function-test
+  velocity
+section: Paper-named mechanistic parameters

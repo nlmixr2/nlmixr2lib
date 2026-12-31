@@ -90,13 +90,13 @@ collects the same information in one place for review.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl` (CL/F, L/h) at reference 1 kg on TA | 0.0201 | Suda 2008 final model, page 638; Table 3 row "Final model" |
-| `e_wt_cl` (allometric exponent of WT/1 kg on CL/F) | 1.08 (fixed) | Suda 2008 final model, page 638; Table 3 u_2 exponent |
-| `e_form_apnecut_cl` (multiplicative shift on CL/F for APC vs TA) | -0.282 (fixed) | Suda 2008 final model, page 638; Table 3 u_3 coefficient |
+| `cov_wt_cl` (allometric exponent of WT/1 kg on CL/F) | 1.08 (fixed) | Suda 2008 final model, page 638; Table 3 u_2 exponent |
+| `cov_form_apnecut_cl` (multiplicative shift on CL/F for APC vs TA) | -0.282 (fixed) | Suda 2008 final model, page 638; Table 3 u_3 coefficient |
 | `lvc` (Vc/F, L; not from this paper) | 0.647 (fixed) | not estimated by Suda 2008; derived as CL/F_TA(1 kg) / kel with kel = ln(2)/22.3 h from the paper-cited Apnecut 10 mg package insert (Methods Section 5, page 637); required only for ODE-based simulation |
 | `lka` (ka, 1/h; not from this paper) | 1.5 (fixed) | not estimated by Suda 2008; literature-typical theophylline oral absorption rate; required only for ODE-based simulation |
 | `etalcl` (omega^2, IIV CL/F) | 0.02225 | Suda 2008 final model: 15.0 percent CV inter-individual (page 638); log-normal IIV per Methods Section 5 Eq. 1, so omega^2 = log(1 + 0.15^2) = 0.02225 |
 | `propSd` (proportional residual SD on Cc) | 0.153 | Suda 2008 final model: 15.3 percent CV intra-individual (page 638); proportional residual per Methods Section 5 Eq. 2 |
-| `cl = exp(lcl + etalcl) * (WT/1)^1.08 * (1 + e_form_apnecut_cl * FORM_THEO_APNECUT)` | n/a | Suda 2008 final model equation, page 638 |
+| `cl = exp(lcl + etalcl) * (WT/1)^1.08 * (1 + cov_form_apnecut_cl * FORM_THEO_APNECUT)` | n/a | Suda 2008 final model equation, page 638 |
 | ODE `d/dt(central) = ka * depot - kel * central`, `Cc = central / vc` | n/a | 1-compartment first-order absorption structure assumed (Methods Section 5, page 637) |
 
 # Virtual cohort
@@ -189,8 +189,8 @@ per-kg values within rounding.
 
 ```{r table3-perkg}
 lcl                <- log(0.0201)
-e_wt_cl            <- 1.08
-e_form_apnecut_cl  <- -0.282
+cov_wt_cl            <- 1.08
+cov_form_apnecut_cl  <- -0.282
 mean_wt_kg         <- 1.465
 
 per_kg_summary <- tibble(
@@ -198,11 +198,11 @@ per_kg_summary <- tibble(
   FORM_THEO_APNECUT = c(0L, 1L),
   CL_F_at_1kg_Lh = c(
     exp(lcl),
-    exp(lcl) * (1 + e_form_apnecut_cl)
+    exp(lcl) * (1 + cov_form_apnecut_cl)
   ),
   CL_F_at_meanWT_Lh = c(
-    exp(lcl) * (mean_wt_kg / 1)^e_wt_cl,
-    exp(lcl) * (mean_wt_kg / 1)^e_wt_cl * (1 + e_form_apnecut_cl)
+    exp(lcl) * (mean_wt_kg / 1)^cov_wt_cl,
+    exp(lcl) * (mean_wt_kg / 1)^cov_wt_cl * (1 + cov_form_apnecut_cl)
   ),
   CL_F_per_kg_LhKg = CL_F_at_meanWT_Lh / mean_wt_kg
 )
@@ -294,8 +294,8 @@ head(nca_tbl[, c("scenario", "id", "PPTESTCD", "PPORRES")], 12)
 ```{r compare-algebraic}
 algebraic <- grid |>
   mutate(
-    cl_F_Lh    = exp(lcl) * (WT_kg / 1)^e_wt_cl *
-                 (1 + e_form_apnecut_cl * FORM_THEO_APNECUT),
+    cl_F_Lh    = exp(lcl) * (WT_kg / 1)^cov_wt_cl *
+                 (1 + cov_form_apnecut_cl * FORM_THEO_APNECUT),
     dose_rate_mgPerH = dose_mg_per_kg_per_day * WT_kg / 24,    # mg per h, continuous-input
     Css_alg_mgL = dose_rate_mgPerH / cl_F_Lh                   # mg/L
   )

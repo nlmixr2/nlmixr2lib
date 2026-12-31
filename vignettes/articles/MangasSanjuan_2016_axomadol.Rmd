@@ -416,7 +416,7 @@ magnitude is consistent with the visual range of Figure 5A
   (`central_odm_r`, `central_odm_s`) and the effect compartment
   (`effect_odm_r`) carry the paper's `_odm` (O-demethyl-axomadol)
   designator. The token is not yet a registered metabolite suffix
-  in `inst/references/compartment-names.md`; the model file declares
+  in `data-raw/registers/compartments/`; the model file declares
   these three states via the `paper_specific_compartments` metadata
   field so the compartment-name convention check accepts them.
 - **Coupled enantiomer chains in one model file**. Mangas-Sanjuan

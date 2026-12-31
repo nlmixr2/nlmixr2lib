@@ -90,18 +90,18 @@ Chung_2026_vancomycin <- function() {
     # Body-weight exponents. Both equations print an exponent of exactly 1 with
     # no uncertainty, i.e. linear (not 0.75-allometric) weight scaling that was
     # imposed rather than estimated, so both are wrapped in fixed().
-    e_wt_cl <- fixed(1); label("Exponent of (WT / 70 kg) on CL; linear (unitless)")  # Chung 2026 Equation (1): (WT/70)^1
-    e_wt_vc <- fixed(1); label("Exponent of (WT / 70 kg) on V; linear (unitless)")   # Chung 2026 Equation (2): (WT/70)^1
+    cov_wt_cl <- fixed(1); label("Exponent of (WT / 70 kg) on CL; linear (unitless)")  # Chung 2026 Equation (1): (WT/70)^1
+    cov_wt_vc <- fixed(1); label("Exponent of (WT / 70 kg) on V; linear (unitless)")   # Chung 2026 Equation (2): (WT/70)^1
 
     # Sigmoidal Emax (Hill) maturation of CL on postmenstrual age, in weeks.
     # TM50 = 47.7 weeks is the Rhodin 2009 renal-maturation half-time, but the
     # Hill coefficient of 0.739 is far shallower than Rhodin's 3.4.
-    pma50_cl <- 47.7;  label("Postmenstrual age at 50% of mature CL (week)")                   # Chung 2026 Equation (1): 47.7 in the PMA^0.739 / (PMA^0.739 + 47.7^0.739) term
+    tmat50_cl <- 47.7;  label("Postmenstrual age at 50% of mature CL (week)")                   # Chung 2026 Equation (1): 47.7 in the PMA^0.739 / (PMA^0.739 + 47.7^0.739) term
     hill_cl  <- 0.739; label("Hill coefficient of the PMA maturation function on CL (unitless)")      # Chung 2026 Equation (1): exponent 0.739 on both PMA and 47.7
 
     # Renal-function effect on CL. Negative, so a higher serum creatinine
     # (poorer glomerular filtration) lowers clearance.
-    e_creat_cl <- -0.653; label("Exponent of (SCr / 34 umol/L) on CL (unitless)")  # Chung 2026 Equation (1): (SCr/34)^-0.653
+    cov_creat_cl <- -0.653; label("Exponent of (SCr / 34 umol/L) on CL (unitless)")  # Chung 2026 Equation (1): (SCr/34)^-0.653
 
     # ===== Variability =====
     # Chung 2026 reproduces only the typical-value (a priori) equations, which
@@ -129,17 +129,17 @@ Chung_2026_vancomycin <- function() {
     # Sigmoidal Emax maturation of clearance on postmenstrual age
     # (Chung 2026 Equation 1, middle term):
     #   F_PMA = PMA^Hill / (PMA^Hill + TM50^Hill)
-    fmat_cl <- pma_wk^hill_cl / (pma50_cl^hill_cl + pma_wk^hill_cl)
+    fmat_cl <- pma_wk^hill_cl / (tmat50_cl^hill_cl + pma_wk^hill_cl)
 
     # Power effect of serum creatinine on clearance (Chung 2026 Equation 1,
     # right-hand term), with the published reference of 34 umol/L.
-    creat_factor <- (CREAT / 34)^e_creat_cl
+    creat_factor <- (CREAT / 34)^cov_creat_cl
 
     # ----- Individual PK parameters -----
     # The reference body weight of 70 kg is the normalization printed in both
     # Chung 2026 Equation (1) and Equation (2).
-    cl <- exp(lcl) * (WT / 70)^e_wt_cl * fmat_cl * creat_factor
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl) * (WT / 70)^cov_wt_cl * fmat_cl * creat_factor
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
 
     # ----- Micro-constants -----
     kel <- cl / vc

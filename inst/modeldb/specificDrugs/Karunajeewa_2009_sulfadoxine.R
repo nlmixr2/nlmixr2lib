@@ -40,6 +40,8 @@ Karunajeewa_2009_sulfadoxine <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lclm")
+
   compartmentData <- list(
     depot = list(analyte = "sulfadoxine", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "sulfadoxine", units = "mg", specimen = "plasma", verified = FALSE),
@@ -73,7 +75,7 @@ Karunajeewa_2009_sulfadoxine <- function() {
         "1 = second- or third-trimester pregnant; 0 = age-matched",
         "nonpregnant control. Pregnancy enters the structural model",
         "only via an additive term on SDOX non-metabolic clearance",
-        "(CL/F): CL_typical = exp(lcl) + e_preg_cl * PREG. None of",
+        "(CL/F): CL_typical = exp(lcl) + cov_preg_cl * PREG. None of",
         "age, gestational age, hemoglobin, parasitemia, or blood",
         "glucose was retained in the final SDOX/NASDOX model",
         "(Results paragraph 'Pharmacokinetics of SDOX and NASDOX')."
@@ -144,11 +146,11 @@ Karunajeewa_2009_sulfadoxine <- function() {
 
     # ============================================================
     # Pregnancy effect on SDOX non-metabolic CL/F (additive)
-    # Final model: CL/F_typical = exp(lcl) + e_preg_cl * PREG.
+    # Final model: CL/F_typical = exp(lcl) + cov_preg_cl * PREG.
     # The additive parameterisation matches the published Table 2
     # row "Pregnancy on CL/F SDOX (liters/h/70 kg)" verbatim.
     # ============================================================
-    e_preg_cl <- 0.0181
+    cov_preg_cl <- 0.0181
     label("Pregnancy additive effect on SDOX non-metabolic CL/F at WT = 70 kg (L/h)")            # Table 2: Pregnancy on CL/F SDOX = 0.0181 L/h/70kg
 
     # ============================================================
@@ -194,7 +196,7 @@ Karunajeewa_2009_sulfadoxine <- function() {
     # (NONMEM-style TVCL = THETA(1) + THETA(2) * PREG ; CL = TVCL *
     # EXP(ETA)).
     # ------------------------------------------------------------
-    cl_typ <- exp(lcl) + e_preg_cl * PREG
+    cl_typ <- exp(lcl) + cov_preg_cl * PREG
     cl <- cl_typ * exp(etalcl) * wt_ratio^0.75
     vc <- exp(lvc + etalvc) * wt_ratio
     q  <- exp(lq)           * wt_ratio^0.75

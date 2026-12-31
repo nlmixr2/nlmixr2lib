@@ -1,0 +1,30 @@
+names:
+- CP_CARBAMAZEPINE_UM
+type: continuous
+scope: specific
+units: umol/L
+description: 'Instantaneous concentration of carbamazepine supplied directly as a
+  time-varying covariate column rather than computed from a coupled PK model, used
+  as the perpetrator-drug input to a CYP3A4 induction Emax term. Founding use is an
+  in-vitro hepatocyte culture-medium concentration; the column is defined generally
+  so that a plasma or unbound site-of-interaction concentration can use the same name,
+  with the per-model `covariateData` entry stating which sense is required. Units:
+  equivalent to uM; carbamazepine MW = 236.3 g/mol so 1 umol/L = 0.2363 mg/L.'
+source_aliases:
+- alias: It
+  note: '`It` (Almond 2016 Eqs. 3 and 4, the perpetrator concentration at time t in
+    liver or gut).'
+  from: bullet
+example_models: Almond_2016_carbamazepine_invitro.R
+notes: 'Reference: enters a three-parameter Emax induction term `fold = 1 + emax *
+  CP_CARBAMAZEPINE_UM / (ec50 + CP_CARBAMAZEPINE_UM)`. Set to 0 for the vehicle-control
+  / no-perpetrator condition, at which the term collapses to `fold = 1`. Specific
+  scope; carbamazepine-specific. Follows the established `CP_<drug>_<units>` family
+  (`CP_RIF_UM`, `CP_GDC_UM`, `CP_TUVUSERTIB_NGML`). Carbamazepine autoinduces CYP3A4
+  and its 10,11-epoxide metabolite is assumed equipotent as an inducer (Almond 2016
+  Supplemental Table 2), so a plasma-driven use of this column over multiple days
+  should account for the perpetrator''s own rising clearance; the founding in-vitro
+  model holds the concentration static and is unaffected.'
+gloss: canonical for instantaneous carbamazepine concentration as a time-varying CYP-perpetrator
+  covariate
+section: Drug exposure metrics

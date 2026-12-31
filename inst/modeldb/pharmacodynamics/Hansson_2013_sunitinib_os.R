@@ -45,7 +45,7 @@ Hansson_2013_sunitinib_os <- function() {
   )
 
   covariateData <- list(
-    ANC = list(
+    NEUT = list(
       description = "Time-varying absolute neutrophil count (10^9/L), typically simulated from the upstream Hansson_2013_sunitinib_myelosuppression model. Enters the hazard via beta_anc * ANC. Lower ANC -> lower hazard (paper: 'A more pronounced decrease in ANC over time ... decreased the hazard risk of death').",
       units = "10^9/L",
       type = "continuous",
@@ -99,14 +99,14 @@ Hansson_2013_sunitinib_os <- function() {
     lalfa_haz <- log(1.15);         label("Weibull baseline-hazard shape alpha; Hansson 2013 Table 2 row 'alpha' (unitless)")              # Table 2 alpha = 1.15 (RSE 9.1%)
 
     # Log-linear hazard modulators.
-    e_anc_haz     <- 4.76;     label("Hazard log-linear coefficient on ANC; Hansson 2013 Table 2 row 'beta1 ANC (l/.10^9)' (L/10^9 cells)") # Table 2 beta1 ANC = 4.76 (RSE 31%)
-    e_dbprel_haz  <- -1.29;    label("Hazard log-linear coefficient on relative change in dBP; unitless per unit fractional dBP increase; Hansson 2013 Table 2 row 'beta2 dBPREL' (unitless)") # Table 2 beta2 dBPREL = -1.29 (RSE 27%)
-    e_tumor_haz   <- -0.00172; label("Hazard log-linear coefficient on baseline tumor size; Hansson 2013 Table 2 row 'beta3 Tumor base (/mm)' (1/mm)") # Table 2 beta3 Tumor base = -0.00172 (RSE 46%)
+    cov_neut_haz     <- 4.76;     label("Hazard log-linear coefficient on ANC; Hansson 2013 Table 2 row 'beta1 ANC (l/.10^9)' (L/10^9 cells)") # Table 2 beta1 ANC = 4.76 (RSE 31%)
+    cov_dbprel_haz  <- -1.29;    label("Hazard log-linear coefficient on relative change in dBP; unitless per unit fractional dBP increase; Hansson 2013 Table 2 row 'beta2 dBPREL' (unitless)") # Table 2 beta2 dBPREL = -1.29 (RSE 27%)
+    cov_tumor_haz   <- -0.00172; label("Hazard log-linear coefficient on baseline tumor size; Hansson 2013 Table 2 row 'beta3 Tumor base (/mm)' (1/mm)") # Table 2 beta3 Tumor base = -0.00172 (RSE 46%)
 
     # Censoring Weibull (used for forward dropout simulation). Fixed in
     # this model file (the paper does not report estimated uncertainty in
     # a way that would parameterise the dropout sub-model separately;
-    # values are point-only). Wrapped in fixed() per parameter-names.md
+    # values are point-only). Wrapped in fixed() per data-raw/registers/parameters/
     # 'Fixed parameters' guidance.
     llamcens_haz  <- fixed(log(0.0019 / 168)); label("Censoring Weibull scale lambda_cens; Hansson 2013 Table 2 row 'lambda_cens (/week) = 0.0019' (1/h)") # Table 2 lambda_cens = 0.0019/week (RSE 6.6%); converted /168 -> 1.131e-5 /h
     lalfacens_haz <- fixed(log(1.27));         label("Censoring Weibull shape alpha_cens; Hansson 2013 Table 2 row 'alpha_cens' (unitless)")               # Table 2 alpha_cens = 1.27 (RSE 44%)
@@ -139,7 +139,7 @@ Hansson_2013_sunitinib_os <- function() {
     # Mirrors the Zecchin_2016_survival convention.
     del <- 1e-6
     hazard <- lam_haz * alfa_haz * (lam_haz * (t + del))^(alfa_haz - 1) *
-      exp(e_anc_haz * ANC + e_dbprel_haz * DBP_REL + e_tumor_haz * TUMSZ)
+      exp(cov_neut_haz * NEUT + cov_dbprel_haz * DBP_REL + cov_tumor_haz * TUMSZ)
 
     # Cumulative hazard and survival probability (death).
     d/dt(cumhaz) <- hazard

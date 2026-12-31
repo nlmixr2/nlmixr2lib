@@ -1,0 +1,8 @@
+names:
+- lnowsm
+type: paper-named-param
+role: Log-transformed form of `nowsm` for `ini` with log-normal IIV. Inside `model`
+  the bare name is `nowsm = exp(lnowsm + etalnowsm)`.
+example_models: EudyByrne_2021_buprenorphine.R
+gloss: canonical log-transformed NAS-natural-history decay rate
+section: Paper-named mechanistic parameters

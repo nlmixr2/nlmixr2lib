@@ -1,0 +1,369 @@
+---
+title: "Doxorubicin equivalent dose and PK sensitizers (McKenna 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Doxorubicin equivalent dose and PK sensitizers (McKenna 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 8, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+McKenna et al. (2019) reuse the three-compartment cellular pharmacokinetic (PK)
+model of doxorubicin uptake and DNA binding that they built in McKenna et al.
+(2017) (Eqs 1-3), and apply it to quantify how two small-molecule *sensitizers*
+change doxorubicin pharmacology in triple-negative breast cancer cell lines.
+Drug in the well medium (`conc_dox`, the extracellular compartment) exchanges
+with a free intracellular pool (`intracellular_free`) at rate constants kEF and
+kFE scaled by the medium-to-cell volume ratio, and free drug binds to DNA
+(`intracellular_bound`) at kFB:
+
+* Eq 1: `d/dt(conc_dox) = kFE vI/vE CF - kEF CE`
+* Eq 2: `d/dt(intracellular_free) = kEF vE/vI CE - (kFE + kFB) CF`
+* Eq 3: `d/dt(intracellular_bound) = kFB CF`
+
+The paper's central construct is the *equivalent dose* Deq: the maximum
+DNA-bound concentration CB,max reached after the free pool washes out. It
+summarises a timed exposure into a single biophysical measure of effect.
+
+The library carries three cellular PK models from this paper, one per cell line
+or condition:
+
+```{r models}
+lines_tbl <- tibble::tibble(
+  condition = c(
+    "MDA-MB-468_MDR1 (+ tariquidar)",
+    "SUM-149PT (+ NU7441)",
+    "MDA-MB-468_H2B (parental)"
+  ),
+  model = c(
+    "McKenna_2019_doxorubicin_mdamb468mdr1",
+    "McKenna_2019_doxorubicin_sum149pt",
+    "McKenna_2019_doxorubicin_mdamb468h2b"
+  )
+)
+ui <- lapply(setNames(lines_tbl$model, lines_tbl$condition), function(n) rxode2::rxode(readModelDb(n)))
+lines_tbl |>
+  rename("Condition" = condition, "Model" = model) |>
+  knitr::kable()
+```
+
+* Citation: `r ui[[1]]$reference`
+* Article: <https://doi.org/10.3389/fphys.2019.00616> (open access)
+
+Two of the three models carry a sensitizer concentration as a covariate:
+
+* **MDA-MB-468_MDR1** over-expresses the MDR1 efflux pump. The inhibitor
+  tariquidar (`CONC_TARIQUIDAR_NM`) lowers the efflux rate kFE, raising
+  accumulation (Fig 2).
+* **SUM-149PT** is BRCA1-mutant. The DNA-PK inhibitor NU7441
+  (`CONC_NU7441_NM`) does not change uptake but raises the *functional* net
+  binding rate kFB (binding plus impaired DNA repair), estimated from treatment
+  response through the equivalent-dose metric (Fig 6).
+* **MDA-MB-468_H2B** is the parental line and the Fig 7 comparator for MDR1.
+
+Only the cellular PK layer is packaged. The paper's treatment-response
+(pharmacodynamic) layer is **not** reconstructable from this source -- see
+*Assumptions and deviations*.
+
+# How a treatment is simulated
+
+A treatment is a bolus of the applied medium concentration (nM) into `conc_dox`
+at t = 0; media replacement at the end of exposure is an `evid = 5` replacement
+of `conc_dox` by 0. The equivalent dose Deq is the maximum of
+`intracellular_bound`. Bound drug is never released, so Deq is reached once the
+free pool has washed out.
+
+```{r helpers}
+# One uptake simulation: medium concentration conc_nm (nM) for texp hours, with
+# optional static sensitizer covariate(s). Returns the time course.
+uptake <- function(mod, conc_nm, texp, cov = list(), horizon = 200) {
+  tt <- sort(unique(c(seq(0, 30, by = 0.1), seq(30, horizon, by = 1), texp - 1e-4, texp + 1e-4)))
+  ev <- rbind(
+    data.frame(time = c(0, texp), evid = c(1, 5), amt = c(conc_nm, 0), cmt = "conc_dox"),
+    data.frame(time = tt, evid = 0, amt = 0, cmt = "intracellular_bound")
+  )
+  ev$id <- 1L
+  for (nm in names(cov)) ev[[nm]] <- cov[[nm]]
+  out <- rxode2::rxSolve(mod, ev, returnType = "data.frame", addlKeepsCov = FALSE)
+  out[!duplicated(out$time), ]
+}
+```
+
+# Source trace
+
+Every `ini()` value carries a comment naming its source. The models are
+deterministic point estimates; the paper prints no uncertainty on most of them.
+Figure values were digitised by the maintainers from the published figures.
+
+## Equations
+
+| Equation | Source |
+|----------|--------|
+| `d/dt(conc_dox) = kFE vI/vE CF - kEF CE` | Eq 1 |
+| `d/dt(intracellular_free) = kEF vE/vI CE - (kFE + kFB) CF` | Eq 2 |
+| `d/dt(intracellular_bound) = kFB CF` | Eq 3 |
+| Deq = max(`intracellular_bound`) | Equivalent Dose section |
+| kFE as a function of `CONC_TARIQUIDAR_NM` | Fig 2C (knots digitised) |
+| kFB as a function of `CONC_NU7441_NM` | Fig 6H (knots digitised) |
+
+## Monotherapy rate constants
+
+```{r pk-trace}
+mono <- tibble::tribble(
+  ~condition,                     ~kEF,     ~kFE,  ~kFB,   ~source,
+  "MDA-MB-468_MDR1",              3.08e-6,  0.313, 0.0212, "Results (prose)",
+  "SUM-149PT",                    4.00e-6,  0.165, 0.236,  "Results (prose)",
+  "MDA-MB-468_H2B (Fig 7)",       1.85e-6,  0.052, 0.014,  "Fig 7B-D; kFE printed"
+)
+mono |>
+  rename(
+    "Condition" = condition, "kEF (1/h)" = kEF, "kFE (1/h)" = kFE,
+    "kFB (1/h)" = kFB, "Source" = source
+  ) |>
+  knitr::kable(caption = "Doxorubicin-monotherapy uptake rate constants.")
+```
+
+The extracellular volume vE is 250 uL (the medium per well). The intracellular
+volume vI is not printed in McKenna 2019; it is carried over per cell line from
+the companion McKenna 2017 fit (MDA-MB-468: 0.004791 uL; SUM-149PT:
+0.005062 uL) and cross-checked against the McKenna 2019 uptake peaks below.
+
+# Validation of the uptake model
+
+## Monotherapy uptake peaks (Figs 2A, 5A, 7A)
+
+The uptake experiments applied 1 uM (1000 nM) doxorubicin for 8 h. The total
+intracellular concentration `cint = intracellular_free + intracellular_bound`
+is the imaged quantity. Its peak is reached near the end of exposure.
+
+```{r uptake-peaks}
+peaks <- tibble::tribble(
+  ~condition,          ~model,                                   ~cov,                           ~fig_peak,
+  "MDA-MB-468_MDR1",   "McKenna_2019_doxorubicin_mdamb468mdr1",  list(CONC_TARIQUIDAR_NM = 0),   500,
+  "SUM-149PT",         "McKenna_2019_doxorubicin_sum149pt",      list(CONC_NU7441_NM = 0),       1400,
+  "MDA-MB-468_H2B",    "McKenna_2019_doxorubicin_mdamb468h2b",   list(),                         780
+)
+peaks_out <- peaks |>
+  rowwise() |>
+  mutate(
+    sim_peak = max(uptake(rxode2::rxode(readModelDb(model)), 1000, 8, cov)$cint),
+    pct = 100 * (sim_peak / fig_peak - 1)
+  ) |>
+  ungroup()
+peaks_out |>
+  transmute(
+    Condition = condition,
+    "Simulated cint peak (nM)" = round(sim_peak),
+    "Fig peak (nM, digitised)" = fig_peak,
+    "% difference" = round(pct, 1)
+  ) |>
+  knitr::kable(caption = "Monotherapy uptake peak against the digitised Fig 2A / 5A / 7A peaks.")
+stopifnot(
+  # The MDR1 monotherapy peak sits almost exactly on Fig 2A (~500 nM); the
+  # SUM-149PT and H2B peaks read ~15-20% below the figure, the known offset of
+  # carrying vI across from McKenna 2017 (documented below).
+  abs(peaks_out$pct[peaks_out$condition == "MDA-MB-468_MDR1"]) < 10,
+  all(peaks_out$pct > -30 & peaks_out$pct < 15)
+)
+```
+
+```{r fig2a, fig.cap = "Simulated total intracellular doxorubicin (cint) for MDA-MB-468_MDR1 across the tariquidar series after 1 uM for 8 h. Compare Fig 2A: accumulation rises with tariquidar. Media are replaced at 8 h."}
+tqr_series <- c(0, 2, 4, 8, 16, 31, 62, 125, 250)
+mdr_up <- bind_rows(lapply(tqr_series, function(tq) {
+  o <- uptake(ui[["MDA-MB-468_MDR1 (+ tariquidar)"]], 1000, 8, list(CONC_TARIQUIDAR_NM = tq), horizon = 30)
+  tibble::tibble(tqr = tq, time = o$time, cint = o$cint)
+}))
+ggplot(mdr_up, aes(time, cint, colour = factor(tqr))) +
+  geom_line() +
+  labs(x = "Time (h)", y = "Intracellular doxorubicin (nM)", colour = "TQR (nM)")
+```
+
+## Tariquidar lowers kFE (Fig 2C)
+
+The model's efflux rate kFE as a function of tariquidar reproduces the two
+values printed in the Results -- 0.216 1/h at 2 nM and 0.046 1/h at 250 nM -- and
+the monotonic decrease between them (Fig 2C).
+
+```{r fig2c, fig.height = 4, fig.cap = "Efflux rate kFE against tariquidar concentration (MDA-MB-468_MDR1). Points: knots; line: the model's piecewise-linear interpolation. Replicates Fig 2C of McKenna 2019."}
+# Read kFE back out of the model at a grid of TQR concentrations.
+kfe_of <- function(tq) {
+  ev <- data.frame(id = 1, time = 0, evid = 0, amt = 0, cmt = "conc_dox", CONC_TARIQUIDAR_NM = tq)
+  o <- rxode2::rxSolve(ui[["MDA-MB-468_MDR1 (+ tariquidar)"]], ev, returnType = "data.frame")
+  o$kfe[1]
+}
+tq_grid <- 2 * 2^seq(0, 7, by = 0.05)
+kfe_curve <- tibble::tibble(tqr = tq_grid, kfe = vapply(tq_grid, kfe_of, numeric(1)))
+knots_tqr <- tibble::tibble(tqr = 2 * 2^(0:7),
+  kfe = c(0.216, 0.175, 0.160, 0.115, 0.082, 0.078, 0.072, 0.046))
+ggplot(kfe_curve, aes(tqr, kfe)) +
+  geom_line() +
+  geom_point(data = knots_tqr, colour = "red") +
+  scale_x_log10() +
+  labs(x = "Tariquidar (nM)", y = "kFE (1/h)")
+stopifnot(
+  # Knot 0 sits exactly at 2 nM; the two-fold lattice places knot 7 at 256 nM,
+  # so the printed 250 nM reads the interpolant 0.0469 (within the lattice
+  # rounding of the printed 0.046).
+  abs(kfe_of(2) - 0.216) < 1e-6,
+  abs(kfe_of(256) - 0.046) < 1e-6,
+  abs(kfe_of(250) - 0.046) < 2e-3,
+  # Monotone decrease with tariquidar.
+  all(diff(kfe_curve$kfe) <= 1e-9)
+)
+```
+
+## NU7441 raises the functional kFB (Fig 6H)
+
+NU7441 does not change doxorubicin uptake (Fig 5), so kEF and kFE are held
+constant for SUM-149PT. Its effect is captured by the functional net binding
+rate kFB rising with NU7441 (Fig 6H), a quantity estimated from treatment
+response through the equivalent-dose matching.
+
+```{r fig6h, fig.height = 4, fig.cap = "Functional binding rate kFB against NU7441 concentration (SUM-149PT). Points: knots; line: the model's interpolation. Replicates Fig 6H of McKenna 2019. The monotherapy (0 NU7441) uptake kFB 0.236 1/h is a distinct, directly-measured quantity (dashed) that the paper states is not comparable to these functional values."}
+kfb_of <- function(nu) {
+  ev <- data.frame(id = 1, time = 0, evid = 0, amt = 0, cmt = "conc_dox", CONC_NU7441_NM = nu)
+  o <- rxode2::rxSolve(ui[["SUM-149PT (+ NU7441)"]], ev, returnType = "data.frame")
+  o$kfb[1]
+}
+nu_grid <- 16 * 2^seq(0, 7, by = 0.05)
+kfb_curve <- tibble::tibble(nu = nu_grid, kfb = vapply(nu_grid, kfb_of, numeric(1)))
+knots_nu <- tibble::tibble(nu = 16 * 2^(0:7),
+  kfb = c(0.050, 0.052, 0.054, 0.058, 0.075, 0.125, 0.230, 0.405))
+ggplot(kfb_curve, aes(nu, kfb)) +
+  geom_line() +
+  geom_point(data = knots_nu, colour = "red") +
+  geom_hline(yintercept = 0.236, linetype = 2) +
+  scale_x_log10() +
+  labs(x = "NU7441 (nM)", y = "Functional kFB (1/h)")
+stopifnot(
+  # Monotone increase with NU7441 (the Eq 7 constraint), reaching ~0.4 at 2 uM.
+  all(diff(kfb_curve$kfb) >= -1e-9),
+  # Knot 7 sits at 2048 nM; the printed 2000 nM reads the interpolant just
+  # below the knot value 0.405.
+  abs(kfb_of(2048) - 0.405) < 1e-6,
+  abs(kfb_of(2000) - 0.405) < 1e-2
+)
+```
+
+## Equivalent dose and NCA of the bound concentration
+
+The equivalent dose Deq is the Cmax of the bound concentration. PKNCA computes
+it, together with the medium AUC, for the monotherapy uptake of each cell line
+and for the extremes of each sensitizer series.
+
+```{r nca}
+conds <- tibble::tribble(
+  ~treatment,                 ~condition,                       ~cov,
+  "MDR1 monotherapy",         "MDA-MB-468_MDR1 (+ tariquidar)", list(CONC_TARIQUIDAR_NM = 0),
+  "MDR1 + 250 nM TQR",        "MDA-MB-468_MDR1 (+ tariquidar)", list(CONC_TARIQUIDAR_NM = 250),
+  "SUM-149PT monotherapy",    "SUM-149PT (+ NU7441)",           list(CONC_NU7441_NM = 0),
+  "SUM-149PT + 2 uM NU7441",  "SUM-149PT (+ NU7441)",           list(CONC_NU7441_NM = 2000),
+  "H2B monotherapy",          "MDA-MB-468_H2B (parental)",      list()
+)
+sim <- bind_rows(lapply(seq_len(nrow(conds)), function(i) {
+  o <- uptake(ui[[conds$condition[i]]], 1000, 8, conds$cov[[i]])
+  tibble::tibble(treatment = conds$treatment[i], time = o$time,
+    conc_dox = o$conc_dox, intracellular_bound = o$intracellular_bound)
+}))
+dose_df <- conds |> transmute(treatment, time = 0, amt = 1000)
+iv <- data.frame(start = 0, end = 200, cmax = TRUE, auclast = TRUE)
+nca_cb <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim, intracellular_bound ~ time | treatment),
+  PKNCA::PKNCAdose(dose_df, amt ~ time | treatment),
+  intervals = transform(iv, auclast = FALSE)
+))
+deq_tab <- as.data.frame(nca_cb) |>
+  filter(PPTESTCD == "cmax") |>
+  transmute(treatment, Deq_nM = round(PPORRES))
+deq_tab |>
+  rename("Treatment" = treatment, "Deq = CB,max (nM)" = Deq_nM) |>
+  knitr::kable(caption = "Equivalent dose (max bound concentration) after 1 uM doxorubicin for 8 h.")
+deq <- setNames(deq_tab$Deq_nM, deq_tab$treatment)
+stopifnot(
+  # Each sensitizer raises the equivalent dose.
+  deq[["MDR1 + 250 nM TQR"]] > deq[["MDR1 monotherapy"]],
+  deq[["SUM-149PT + 2 uM NU7441"]] > deq[["SUM-149PT monotherapy"]]
+)
+```
+
+## MDA-MB-468_H2B versus MDA-MB-468_MDR1 (Fig 7)
+
+With the MDR1 efflux pump absent, the parental H2B line has a lower efflux rate
+(0.052 vs 0.101 1/h in the Fig 7 experiment) and so accumulates more drug for
+the same exposure. The Fig 7 experiment is separate from the tariquidar study
+(Figs 2-4), where the monotherapy MDR1 efflux rate was 0.313 1/h; the Fig 7
+MDR1 value is reproduced here as the comparator.
+
+```{r fig7}
+h2b_peak <- max(uptake(ui[["MDA-MB-468_H2B (parental)"]], 1000, 8)$cint)
+# The Fig 7 MDR1 comparator (kEF 1.65e-6, kFE 0.101, kFB 0.014; Fig 7B-D) shares
+# the parental structure, so it is the H2B model with those rate constants.
+mdr7 <- ui[["MDA-MB-468_H2B (parental)"]] |>
+  rxode2::ini(lkef = log(1.65e-6), lkfe = log(0.101), lkfb = log(0.014))
+mdr7_peak <- max(uptake(mdr7, 1000, 8)$cint)
+tibble::tibble(
+  Line = c("MDA-MB-468_H2B (parental)", "MDA-MB-468_MDR1 (Fig 7)"),
+  "Simulated cint peak (nM)" = round(c(h2b_peak, mdr7_peak)),
+  "Fig 7A peak (nM, digitised)" = c(780, 580)
+) |>
+  knitr::kable(caption = "Fig 7A uptake peaks: the parental line accumulates more than the MDR1 over-expressor.")
+stopifnot(h2b_peak > mdr7_peak)
+```
+
+# Assumptions and deviations
+
+* **Only the cellular PK layer is packaged.** McKenna 2019 reuses the
+  weighted-logistic treatment-response model of McKenna 2017 (Eqs 4-6), but
+  unlike the 2017 paper it prints neither the dose-specific carrying capacities
+  theta(D) nor the AIC model-averaging weights w_B(D), and plots them nowhere.
+  The Fig 5 caption states that kd,b and r for the SUM-149PT combination
+  studies cannot be resolved with the data. The pharmacodynamic layer is
+  therefore not reconstructable from this source and is omitted. The eight
+  McKenna 2017 doxorubicin models (`McKenna_2017_doxorubicin_*`) carry the full
+  PK/PD construct for the four parental cell lines of that paper.
+* **Figure-digitised values.** The paper prints the monotherapy kEF, kFE, kFB
+  for MDA-MB-468_MDR1 and SUM-149PT, the two end kFE values of the tariquidar
+  series (2 and 250 nM), and the MDA-MB-468_H2B kFE. The intermediate
+  tariquidar knots (Fig 2C), the full NU7441 series (Fig 6H), and the
+  MDA-MB-468_H2B kEF and kFB (Fig 7B, 7D) were digitised from the figures and
+  are uncertain by roughly the marker size.
+* **Sensitizers act on a single rate.** The paper's mechanistic hypothesis
+  restricts tariquidar's effect to kFE (Fig 4G) and NU7441's to kFB (Fig 6G);
+  the model holds the other two rate constants at their monotherapy values.
+  Fig 2B/2D and Fig 5B-D show scatter consistent with those rates being
+  constant across the sensitizer series.
+* **Two kFB scales for SUM-149PT.** The uptake-study kFB (0.236 1/h,
+  NU7441-independent) and the equivalent-dose functional kFB of Fig 6H are
+  different quantities; the paper states explicitly that they cannot be
+  compared directly. The model uses the uptake kFB for the monotherapy
+  (NU7441 = 0) case and the Fig 6H functional kFB for co-treatment, which is a
+  step between the two footings at NU7441 = 0 exactly as in the paper's own
+  analysis (monotherapy equivalent dose computed from the uptake parameters,
+  co-treatment from the functional estimate).
+* **Intracellular volume vI carried over.** vI is not printed in McKenna 2019.
+  It is taken per cell line from the companion McKenna 2017 fit. kEF acts only
+  through the product kEF x vE / vI, so vI is load-bearing. The carry-over
+  reproduces the MDA-MB-468_MDR1 monotherapy uptake peak of Fig 2A almost
+  exactly (~500 nM); the SUM-149PT (Fig 5A) and MDA-MB-468_H2B (Fig 7A) peaks
+  read about 15-20% below the figures, the residual of carrying vI across from
+  the 2017 passages. The equivalent doses stay within the range of the Fig 4
+  and Fig 6 colour bars.
+* **Media replacement** at the end of exposure is an `evid = 5` replacement of
+  the medium concentration by zero, as in the experiment (doxorubicin removed
+  at 8 h in the uptake studies).
+* **No variability.** The paper fitted deterministic models by nonlinear least
+  squares; no between-well variance or residual-error model is reported, and
+  none is encoded.
+* **Errata.** No correction notice for this article was found on the
+  publisher's article page or in Europe PMC as of 2026-12-26.

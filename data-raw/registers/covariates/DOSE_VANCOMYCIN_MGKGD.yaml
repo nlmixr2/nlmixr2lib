@@ -1,0 +1,28 @@
+names:
+- DOSE_VANCOMYCIN_MGKGD
+type: continuous
+scope: specific
+units: mg/kg/day
+description: The total daily vancomycin dose of the animal's treatment group, normalised
+  to body weight, in mg/kg/day, summed over all administrations in the day; 0 for
+  untreated controls. Per-subject (per-group) covariate, constant over the 24 h treatment
+  period.
+source_aliases:
+- alias: Dose
+  note: '`Dose` / `Vancomycin 24 h total dose (mg/kg)` -- Kim 2020 Equation 1 and
+    Figure 2 x-axis. Same orientation and units, no value transformation.'
+  from: bullet
+example_models:
+- Kim_2020_vancomycin_atcc29213_low_mouse.R
+- Kim_2020_vancomycin_atcc29213_high_mouse.R
+- Kim_2020_vancomycin_mu3_low_mouse.R
+- Kim_2020_vancomycin_mu3_high_mouse.R
+notes: 'Reference: the daily dose is the exposure metric of a dose-response model
+  with no PK layer. It enters through the Hill sigmoid equation `E = Emax * Dose^N
+  / (ED50^N + Dose^N)` (Kim 2020 Methods and Table 3). Auto-approved member of the
+  `DOSE_<DRUG>_<UNITS>` family (siblings `DOSE_AMPICILLIN_MGKGD`, `DOSE_CEFTRIAXONE_MGKGD`,
+  `DOSE_ZORIFERTINIB_MGKGD`). Carried as a covariate because the dose-response models
+  consume no dose events; the 24 h effect is a function of the total daily dose at
+  the every-6-h subcutaneous schedule under which the curves were fitted.'
+gloss: canonical for the total daily vancomycin dose of a treatment group, in mg/kg/day
+section: Drug exposure metrics

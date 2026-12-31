@@ -38,6 +38,8 @@ Qin_2025_ropeginterferon <- function() {
     concentration = "ug/L total serum ropeg (Cc), which is numerically identical to the ng/mL that Qin 2025 reports. Doses in ug with vc in L give ug/L directly, so no conversion constant appears in model()"
   )
 
+  paper_specific_parameters <- c("lrtot0")
+
   compartmentData <- list(
     depot = list(analyte = "ropeginterferon alfa-2b", units = "ug", specimen = "administration site", verified = FALSE),
     central = list(analyte = "ropeginterferon alfa-2b", units = "ug", specimen = "serum", verified = FALSE),
@@ -249,7 +251,7 @@ Qin_2025_ropeginterferon <- function() {
     t_start   <- fixed(7)    ; label("Time after the first dose at which target mediation begins in patients (day)")                     # Qin 2025 Table 2: TSTART 7 (FIX), printed as h; carried in DAYS with the rest of the table. Immaterial either way against the 27-day half-life of the kdec decline
 
     # ----- Covariate effect -----
-    e_bmi_cl <- 0.813 ; label("Power exponent on (BMI / 23.1) for clearance (unitless)")  # Qin 2025 Table 2: "BMI effect on CL" 0.813 (RSE 9.39%). Applied through the paper's Equation (1) power form P_i = P_TV*(COV/COV_med)^theta with COV_med = 23.1 kg/m^2 (Table 1, Overall median)
+    cov_bmi_cl <- 0.813 ; label("Power exponent on (BMI / 23.1) for clearance (unitless)")  # Qin 2025 Table 2: "BMI effect on CL" 0.813 (RSE 9.39%). Applied through the paper's Equation (1) power form P_i = P_TV*(COV/COV_med)^theta with COV_med = 23.1 kg/m^2 (Table 1, Overall median)
 
     # ----- Inter-individual variability -----
     # Table 2 reports IIV as a coefficient of variation in per cent for
@@ -277,7 +279,7 @@ Qin_2025_ropeginterferon <- function() {
     tlag   <- exp(ltlag)
     # Qin 2025 Equation (1), continuous-covariate power model:
     #   P_i = P_TV * (COV / COV_med)^theta,  COV_med = 23.1 kg/m^2.
-    cl     <- exp(lcl + etalcl) * (BMI / 23.1)^e_bmi_cl
+    cl     <- exp(lcl + etalcl) * (BMI / 23.1)^cov_bmi_cl
     vc     <- exp(lvc + etalvc)
     rtot0  <- exp(lrtot0 + etalrtot0)
     rtot_ss <- exp(lrtot_ss)

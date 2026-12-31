@@ -1,0 +1,670 @@
+---
+title: "AZD4604 (Larsson 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{AZD4604 (Larsson 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", error = FALSE)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod <- readModelDb("Larsson_2024_azd4604")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$meta$reference`
+* Description: `r ui$meta$description`
+* Conference abstract: [PAGE 32 (2024) Abstr 11032](https://www.page-meeting.org/?abstract=11032) ([abstract page](https://www.page-meeting.org/Abstracts/pharmacokinetics-of-inhaled-azd4604-supports-lack-of-jak1-systemic-activity-at-therapeutic-dose/))
+
+AZD4604 is a selective, inhaled small-molecule Janus kinase 1 (JAK1) inhibitor
+in development for the treatment of asthma. Inhaled delivery is intended to
+achieve local pulmonary JAK1 inhibition while maintaining low systemic plasma
+exposure relative to marketed oral JAK inhibitors. Larsson et al. (2024)
+developed a two-compartment linear population pharmacokinetic (PK) model from
+phase 1 multiple-dose inhalation data using NONMEM 7.4.4 (PsN 4.9.0) and
+simulated steady-state plasma profiles in R 4.4.1.
+
+# Population
+
+The population PK dataset came from a 3-part phase 1 clinical study
+(NCT04769869) comprising 31 human subjects contributing approximately 1,150
+plasma PK observations:
+
+* **Healthy participants:** 18 subjects contributing approximately 700 plasma PK
+  observations after twice-daily (BID) inhaled AZD4604 at doses of 0.4 to 3 mg
+  for 7 days.
+* **Patients with asthma:** 13 patients contributing approximately 450 plasma PK
+  observations after BID inhaled AZD4604 at doses of 0.4 to 3 mg for 10 days.
+
+Baseline demographic distributions (age, body weight, sex, race/ethnicity, and
+study regions) were not reported in the PAGE conference abstract, and no
+covariates were included in the final model. The same structured summary is
+available programmatically via `rxode2::rxode(readModelDb("Larsson_2024_azd4604"))$meta$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded as in-file comments next to each
+`ini()` entry in `inst/modeldb/specificDrugs/Larsson_2024_azd4604.R`. The table
+below collects every parameter and model equation in one place.
+
+| Equation / parameter | Value | Source location (PAGE 32, 2024, Abstr 11032) |
+|----------------------|-------|----------------------------------------------|
+| `lcl` (`CL/F`) | `log(21.4)` L/h | Results: "CL/F ... estimated to 21.4 L/hr" |
+| `lvc` (`Vc/F`) | `log(106.1)` L | Results: "Vc/F ... 106.1 L" |
+| `lq` (`Q/F`) | `log(1230)` L/h | Results: "Q/F ... 1230 L/hr" |
+| `lvp` (`Vp/F`) | `log(1000)` L | Results: "Vp/F ... 1000 (-) L" |
+| `etalcl` (IIV on `CL/F`) | `0.24^2 = 0.0576` (24.4% CV) | Results: "IIV as omega ... 21.4 L/hr (0.24)" (log-normal) |
+| `etalvc` (IIV on `Vc/F`) | `0.54^2 = 0.2916` (58.2% CV) | Results: "IIV as omega ... 106.1 L (0.54)" (log-normal) |
+| `etalq` (IIV on `Q/F`) | `0.29^2 = 0.0841` (29.6% CV) | Results: "IIV as omega ... 1230 L/hr (0.29)" (log-normal) |
+| IIV on `Vp/F` | None (omitted) | Results: "assigned to the clearance parameters and the central volume"; `1000 (-)` |
+| `expSd` (residual error) | `0.15` (log-scale SD) | Results: "additive error on log scale ... Residual error (sigma) was 0.15" |
+| Covariates | None | Results: "No covariate was included in the model." |
+| Input structure | IV bolus into `central` | Results: "absorption occurred very quickly (Cmax occurred at the first post-dose observation of 5 min) and was modeled as an IV bolus input." |
+| `d/dt(central)` | `-kel * central - k12 * central + k21 * peripheral1` | Results: "A 2-compartment linear model captured the PK plasma profile of AZD4604" |
+| `d/dt(peripheral1)` | `k12 * central - k21 * peripheral1` | Results: 2-compartment linear disposition |
+| `Cc` | `central / vc` (mg/L) | Derived plasma concentration from `mg` dose and `L` apparent volume |
+| `Cc ~ lnorm(expSd)` | Log-additive residual error | Results: "additive error on log scale" |
+
+# Virtual cohort
+
+Original individual PK observations and baseline demographics are not publicly
+available. Because the final model contains no covariates, virtual cohorts are
+defined solely by the inhaled dose regimens evaluated in NCT04769869 (0.4, 1,
+and 3 mg), with 100 virtual participants per dose arm (disjoint subject IDs
+across arms via `id_offset`). All dose and observation records target the ODE
+state `cmt = "central"`.
+
+```{r cohort}
+# set.seed() seeds R's RNG; rxode2's per-thread RNG streams are independent of
+# R's RNG and vary across thread counts, so downstream cohort assertions use
+# thread-count-robust tolerances.
+set.seed(20241103)
+
+n_per_arm <- 100L
+dose_levels <- c(0.4, 1, 3)
+
+# Dense observation grid for single-dose NCA and distribution-phase resolution,
+# including t = 0 (post-bolus) and t = 5 min (5/60 h, first clinical sample).
+sd_times <- sort(unique(c(
+  0, 1 / 60, 2 / 60, 5 / 60, 10 / 60, 15 / 60, 0.5, 0.75, 1, 1.5, 2, 3, 4,
+  6, 8, 12, 16, 24, 36, 48, 72, 96, 120, 144, 168, 192, 216, 240
+)))
+
+make_sd_cohort <- function(n, dose_mg, id_offset = 0L) {
+  trt_label <- paste0(dose_mg, " mg")
+  ids <- id_offset + seq_len(n)
+  doses <- tibble::tibble(
+    id = ids,
+    time = 0,
+    amt = dose_mg,
+    evid = 1L,
+    cmt = "central",
+    treatment = trt_label
+  )
+  obs <- tidyr::crossing(id = ids, time = sd_times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      treatment = trt_label
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_sd <- dplyr::bind_rows(
+  make_sd_cohort(n_per_arm, 0.4, id_offset = 0L),
+  make_sd_cohort(n_per_arm, 1, id_offset = n_per_arm),
+  make_sd_cohort(n_per_arm, 3, id_offset = 2L * n_per_arm)
+)
+stopifnot(!anyDuplicated(unique(events_sd[, c("id", "time", "evid")])))
+
+# Multiple-dose BID schedules matching NCT04769869:
+# - 7-day BID (healthy participants): 14 doses at 0, 12, ..., 156 h; final
+#   dosing interval 156-168 h (no dose at 168 h, so t = 168 h is the true trough).
+# - 10-day BID (patients): 20 doses at 0, 12, ..., 228 h; final dosing
+#   interval 228-240 h (no dose at 240 h, so t = 240 h is the true trough).
+# Separating the terminal intervals avoids co-timed IV bolus doses overwriting
+# the end-of-interval trough observation.
+intra_interval_times <- c(0, 1 / 60, 2 / 60, 5 / 60, 10 / 60, 15 / 60, 0.5, 1, 2, 4, 6, 8, 12)
+
+make_md_cohort <- function(n, dose_mg, n_days, id_offset = 0L) {
+  trt_label <- paste0(dose_mg, " mg BID")
+  ids <- id_offset + seq_len(n)
+  last_dose_time <- (n_days * 2L - 1L) * 12
+  dose_times <- seq(0, last_dose_time, by = 12)
+  obs_times <- last_dose_time + intra_interval_times
+  doses <- tidyr::crossing(id = ids, time = dose_times) |>
+    dplyr::mutate(
+      amt = dose_mg,
+      evid = 1L,
+      cmt = "central",
+      treatment = trt_label
+    )
+  obs <- tidyr::crossing(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      treatment = trt_label
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_md7 <- dplyr::bind_rows(
+  make_md_cohort(n_per_arm, 0.4, n_days = 7L, id_offset = 0L),
+  make_md_cohort(n_per_arm, 1, n_days = 7L, id_offset = n_per_arm),
+  make_md_cohort(n_per_arm, 3, n_days = 7L, id_offset = 2L * n_per_arm)
+)
+stopifnot(!anyDuplicated(unique(events_md7[, c("id", "time", "evid")])))
+
+events_md10 <- dplyr::bind_rows(
+  make_md_cohort(n_per_arm, 0.4, n_days = 10L, id_offset = 0L),
+  make_md_cohort(n_per_arm, 1, n_days = 10L, id_offset = n_per_arm),
+  make_md_cohort(n_per_arm, 3, n_days = 10L, id_offset = 2L * n_per_arm)
+)
+stopifnot(!anyDuplicated(unique(events_md10[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+## Exact two-compartment analytical verification (typical subject)
+
+For a linear two-compartment IV bolus model, the typical-value plasma
+concentration admits a closed-form bi-exponential solution:
+$C(t) = A e^{-\alpha t} + B e^{-\beta t}$. With `CL/F = 21.4 L/h`,
+`Vc/F = 106.1 L`, `Q/F = 1230 L/h`, and `Vp/F = 1000 L`, the distribution
+half-life is only 3.2 minutes (`alpha = 13.01 /h`), whereas the terminal
+half-life is 36.3 hours (`beta = 0.01908 /h`, `Vss/F = 1106.1 L`). We verify
+the ODE solution at tight solver tolerances against this exact closed form.
+
+```{r verify-closed-form}
+cl_tv <- 21.4
+vc_tv <- 106.1
+q_tv <- 1230
+vp_tv <- 1000
+
+kel_tv <- cl_tv / vc_tv
+k12_tv <- q_tv / vc_tv
+k21_tv <- q_tv / vp_tv
+ksum_tv <- kel_tv + k12_tv + k21_tv
+disc_tv <- sqrt(ksum_tv^2 - 4 * kel_tv * k21_tv)
+alpha_tv <- (ksum_tv + disc_tv) / 2
+beta_tv <- (ksum_tv - disc_tv) / 2
+thalf_alpha_min <- log(2) / alpha_tv * 60
+thalf_beta_h <- log(2) / beta_tv
+
+# Typical-value single-dose (3 mg) ODE solve vs closed form
+ev_tv <- make_sd_cohort(1L, 3, id_offset = 0L)
+mod_tv <- ui |> rxode2::zeroRe()
+sim_tv <- rxode2::rxSolve(
+  mod_tv,
+  events = ev_tv,
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+if (is.null(sim_tv$id)) sim_tv$id <- 1L
+stopifnot(!anyNA(sim_tv$Cc), all(sim_tv$Cc >= -1e-6 * max(sim_tv$Cc)))
+
+A_coeff <- (3 / vc_tv) * (alpha_tv - k21_tv) / (alpha_tv - beta_tv)
+B_coeff <- (3 / vc_tv) * (k21_tv - beta_tv) / (alpha_tv - beta_tv)
+sim_tv <- sim_tv |>
+  dplyr::mutate(
+    Cc_exact = A_coeff * exp(-alpha_tv * time) + B_coeff * exp(-beta_tv * time),
+    rel_err = abs(Cc / Cc_exact - 1)
+  )
+
+# Measured max relative error on the numeric LSODA path is < 1e-8; gate at 1e-6.
+stopifnot(max(sim_tv$rel_err) < 1e-6)
+
+macro_tbl <- tibble::tibble(
+  Quantity = c(
+    "Rapid distribution rate constant (alpha)",
+    "Distribution half-life (t1/2,alpha)",
+    "Terminal elimination rate constant (beta)",
+    "Terminal half-life (t1/2,beta)",
+    "Steady-state volume of distribution (Vss/F)",
+    "Mean residence time (MRT = Vss/CL)",
+    "Typical Cc at t = 0+ (3 mg single dose)",
+    "Typical Cc at t = 5 min (3 mg single dose)",
+    "Max ODE vs closed-form relative error"
+  ),
+  Value = c(
+    sprintf("%.3f 1/h", alpha_tv),
+    sprintf("%.2f min", thalf_alpha_min),
+    sprintf("%.5f 1/h", beta_tv),
+    sprintf("%.2f h", thalf_beta_h),
+    sprintf("%.1f L", vc_tv + vp_tv),
+    sprintf("%.2f h", (vc_tv + vp_tv) / cl_tv),
+    sprintf("%.5f mg/L (%.2f ng/mL)", sim_tv$Cc[sim_tv$time == 0], sim_tv$Cc[sim_tv$time == 0] * 1000),
+    sprintf("%.5f mg/L (%.2f ng/mL)", sim_tv$Cc[abs(sim_tv$time - 5 / 60) < 1e-8], sim_tv$Cc[abs(sim_tv$time - 5 / 60) < 1e-8] * 1000),
+    sprintf("%.2e", max(sim_tv$rel_err))
+  )
+)
+
+knitr::kable(
+  macro_tbl,
+  caption = "Derived two-compartment macro-constants and analytical ODE verification (typical subject, 3 mg single dose)."
+)
+```
+
+## Stochastic virtual cohort simulations
+
+```{r simulate}
+sim_sd <- rxode2::rxSolve(
+  mod,
+  events = events_sd,
+  keep = c("treatment")
+) |>
+  as.data.frame()
+stopifnot(
+  !anyNA(sim_sd$Cc),
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc))
+)
+
+sim_md7 <- rxode2::rxSolve(
+  mod,
+  events = events_md7,
+  keep = c("treatment")
+) |>
+  as.data.frame()
+stopifnot(
+  !anyNA(sim_md7$Cc),
+  all(sim_md7$Cc >= -1e-6 * max(sim_md7$Cc))
+)
+
+sim_md10 <- rxode2::rxSolve(
+  mod,
+  events = events_md10,
+  keep = c("treatment")
+) |>
+  as.data.frame()
+stopifnot(
+  !anyNA(sim_md10$Cc),
+  all(sim_md10$Cc >= -1e-6 * max(sim_md10$Cc))
+)
+
+# Verify log-normal residual error SD (~0.15) on positive simulated observations
+res_log_sd <- sd(log(sim_sd$sim / sim_sd$Cc))
+# Across 8,400 observations, empirical log-residual SD is ~0.15 +/- 0.004;
+# gate at [0.13, 0.17] so any mis-parameterised residual model fails immediately.
+stopifnot(res_log_sd > 0.13, res_log_sd < 0.17)
+```
+
+Across all `r nrow(sim_sd)` single-dose observation rows, the empirical
+standard deviation of `log(sim / Cc)` is `r sprintf("%.4f", res_log_sd)`,
+confirming the `lnorm(expSd)` residual error (`sigma = 0.15`).
+
+# Pharmacokinetic profiles
+
+The PAGE 32 conference abstract contains no published figures. The plots below
+verify the model's multi-dose steady-state behavior across the phase 1 dose
+range (0.4, 1, and 3 mg BID for 10 days) and confirm the rapid distribution
+phase immediately following the IV-bolus representation of inhaled dosing.
+
+```{r figure-1-md-vpc, fig.width = 7, fig.height = 4.5}
+# Simulated 10-day BID steady-state profiles (median and 5th-95th percentiles)
+# over the final Day 10 dosing interval (228-240 h, plotted as time after dose).
+md_day10_summary <- sim_md10 |>
+  dplyr::filter(time >= 228, time <= 240) |>
+  dplyr::mutate(
+    tad = time - 228,
+    treatment = factor(treatment, levels = c("0.4 mg BID", "1 mg BID", "3 mg BID"))
+  ) |>
+  dplyr::group_by(treatment, tad) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05) * 1000,
+    Q50 = quantile(Cc, 0.50) * 1000,
+    Q95 = quantile(Cc, 0.95) * 1000,
+    .groups = "drop"
+  )
+
+ggplot(md_day10_summary, aes(x = tad, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25, fill = "steelblue") +
+  geom_line(color = "steelblue", linewidth = 0.9) +
+  geom_vline(xintercept = 5 / 60, linetype = "dashed", color = "grey40") +
+  facet_wrap(~treatment, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Time after final Day 10 dose (h)",
+    y = "Plasma AZD4604 concentration (ng/mL)",
+    title = "Simulated Day 10 steady-state BID profiles (median and 5th-95th percentiles)",
+    caption = "Dashed vertical line marks 5 min post-dose (first clinical sample in Larsson 2024). Note y-axis shown in ng/mL (= 1000 x mg/L)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-2-sd-biexp, fig.width = 7, fig.height = 4.2}
+# Single-dose bi-exponential verification: typical ODE profile vs exact closed
+# form, overlaid with stochastic 5th-95th percentiles at the 3 mg dose level.
+sd_3mg_vpc <- sim_sd |>
+  dplyr::filter(treatment == "3 mg") |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05) * 1000,
+    Q50 = quantile(Cc, 0.50) * 1000,
+    Q95 = quantile(Cc, 0.95) * 1000,
+    .groups = "drop"
+  )
+
+ggplot(sd_3mg_vpc, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.22, fill = "darkorange") +
+  geom_line(aes(color = "Simulated median (n = 100)"), linewidth = 0.8) +
+  geom_point(
+    data = sim_tv,
+    aes(x = time, y = Cc_exact * 1000, color = "Exact analytical typical profile"),
+    size = 1.6
+  ) +
+  scale_y_log10() +
+  scale_color_manual(
+    name = NULL,
+    values = c(
+      "Simulated median (n = 100)" = "darkorange3",
+      "Exact analytical typical profile" = "black"
+    )
+  ) +
+  labs(
+    x = "Time after single 3 mg inhaled dose (h)",
+    y = "Plasma AZD4604 concentration (ng/mL)",
+    title = "Single-dose 3 mg plasma profile: stochastic VPC vs exact bi-exponential solution",
+    caption = "Rapid initial drop reflects t1/2,alpha = 3.2 min; terminal slope reflects t1/2,beta = 36.3 h."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+## Single-dose NCA and comparison against analytical expectations
+
+Because the PAGE conference abstract does not report observed NCA summary
+tables, we compute single-dose NCA (`Cmax`, `Tmax`, `AUC0-inf`, and terminal
+half-life `t1/2`) via PKNCA across the 0.4, 1, and 3 mg doses and compare the
+simulated cohort medians against the exact two-compartment typical-value
+analytical expectations (`Cmax(0+) = Dose / Vc`, `AUC0-inf = Dose / CL`,
+`t1/2,beta = 36.33 h`).
+
+```{r pknca-sd}
+stopifnot(
+  !anyNA(sim_sd$Cc),
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc))
+)
+
+sim_sd_nca <- sim_sd |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+dose_sd_df <- events_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_sd_obj <- PKNCA::PKNCAconc(
+  sim_sd_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_sd_obj <- PKNCA::PKNCAdose(
+  dose_sd_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_sd <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_sd_data <- PKNCA::PKNCAdata(
+  conc_sd_obj,
+  dose_sd_obj,
+  intervals = intervals_sd
+)
+nca_sd_res <- PKNCA::pk.nca(nca_sd_data)
+
+analytical_ref <- tibble::tibble(
+  treatment = paste0(dose_levels, " mg"),
+  cmax = dose_levels / vc_tv,
+  aucinf.obs = dose_levels / cl_tv,
+  half.life = thalf_beta_h
+)
+
+cmp_sd <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sd_res,
+  reference = analytical_ref,
+  by = "treatment",
+  units = c(
+    cmax = "mg/L",
+    aucinf.obs = "mg*h/L",
+    half.life = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_sd,
+  caption = "Single-dose PKNCA cohort medians (n = 100/arm) vs exact analytical two-compartment expectations. * differs from analytical typical value by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Check cohort-level NCA agreement against exact analytical typical values.
+# With n = 100/arm and IIV CVs of 24% (CL) and 58% (Vc), sampling noise on the
+# median is ~3% for AUCinf/half-life and ~7% for Cmax; a 20% bound catches any
+# parameter or unit error while remaining robust across rxode2 thread counts.
+sd_med <- as.data.frame(nca_sd_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(med = median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  dplyr::left_join(analytical_ref, by = "treatment", suffix = c("_sim", "_ref"))
+
+stopifnot(
+  nrow(sd_med) == 3L,
+  all(abs(sd_med$aucinf.obs_sim / sd_med$aucinf.obs_ref - 1) < 0.20),
+  all(abs(sd_med$cmax_sim / sd_med$cmax_ref - 1) < 0.25),
+  all(abs(sd_med$half.life_sim / sd_med$half.life_ref - 1) < 0.20)
+)
+```
+
+## Multiple-dose BID steady-state NCA (Day 1, Day 7, and Day 10)
+
+Healthy participants in NCT04769869 received 7 days of BID dosing (final
+dosing interval: 156-168 h) and patients with asthma received 10 days of BID
+dosing (final dosing interval: 228-240 h). Because the typical terminal
+half-life is 36.3 h, Day 7 represents ~4.3 half-lives (~95% of steady state)
+and Day 10 represents ~6.3 half-lives (~99% of steady state). In addition to
+the immediate IV-bolus `Cmax` at `t = 0+`, the table reports simulated
+concentration at 5 minutes post-dose (`C(5 min)`), the first post-dose
+observation time noted in the abstract.
+
+```{r pknca-md}
+run_interval_nca <- function(sim_df, ev_df, start_t, end_t, day_label) {
+  stopifnot(
+    !anyNA(sim_df$Cc),
+    all(sim_df$Cc >= -1e-6 * max(sim_df$Cc))
+  )
+  conc_df <- sim_df |>
+    dplyr::mutate(
+      treatment = ifelse(grepl("BID$", treatment), treatment, paste0(treatment, " BID")),
+      Cc = pmax(Cc, 0)
+    ) |>
+    dplyr::select(id, time, Cc, treatment)
+  dose_df <- ev_df |>
+    dplyr::filter(evid == 1L) |>
+    dplyr::mutate(
+      treatment = ifelse(grepl("BID$", treatment), treatment, paste0(treatment, " BID"))
+    ) |>
+    dplyr::select(id, time, amt, treatment)
+
+  conc_obj <- PKNCA::PKNCAconc(
+    conc_df,
+    Cc ~ time | treatment + id,
+    concu = "mg/L",
+    timeu = "h"
+  )
+  dose_obj <- PKNCA::PKNCAdose(
+    dose_df,
+    amt ~ time | treatment + id,
+    doseu = "mg"
+  )
+  iv <- data.frame(
+    start = start_t,
+    end = end_t,
+    cmax = TRUE,
+    cmin = TRUE,
+    auclast = TRUE,
+    cav = TRUE
+  )
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = iv))
+
+  c5 <- conc_df |>
+    dplyr::filter(abs(time - (start_t + 5 / 60)) < 1e-6) |>
+    dplyr::group_by(treatment) |>
+    dplyr::summarise(c_5min = median(Cc), .groups = "drop")
+
+  as.data.frame(res$result) |>
+    dplyr::filter(PPTESTCD %in% c("cmax", "cmin", "auclast", "cav")) |>
+    dplyr::group_by(treatment, PPTESTCD) |>
+    dplyr::summarise(med = median(PPORRES), .groups = "drop") |>
+    tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+    dplyr::left_join(c5, by = "treatment") |>
+    dplyr::mutate(day_label = day_label)
+}
+
+md_day_summary <- dplyr::bind_rows(
+  run_interval_nca(sim_sd, events_sd, 0, 12, "Day 1 (0-12 h)"),
+  run_interval_nca(sim_md7, events_md7, 156, 168, "Day 7 (156-168 h)"),
+  run_interval_nca(sim_md10, events_md10, 228, 240, "Day 10 (228-240 h)")
+)
+
+md_display <- md_day_summary |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = c("0.4 mg BID", "1 mg BID", "3 mg BID")),
+    day_label = factor(
+      day_label,
+      levels = c("Day 1 (0-12 h)", "Day 7 (156-168 h)", "Day 10 (228-240 h)")
+    )
+  ) |>
+  dplyr::arrange(treatment, day_label) |>
+  dplyr::mutate(
+    cmax_ng = round(cmax * 1000, 2),
+    c_5min_ng = round(c_5min * 1000, 2),
+    cmin_ng = round(cmin * 1000, 2),
+    cav_ng = round(cav * 1000, 2),
+    auclast_ngh = round(auclast * 1000, 2)
+  ) |>
+  dplyr::select(treatment, day_label, cmax_ng, c_5min_ng, cmin_ng, cav_ng, auclast_ngh) |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Interval" = day_label,
+    "Cmax at t=0+ (ng/mL)" = cmax_ng,
+    "C(5 min) (ng/mL)" = c_5min_ng,
+    "Cmin (ng/mL)" = cmin_ng,
+    "Cavg (ng/mL)" = cav_ng,
+    "AUC0-12h (ng*h/mL)" = auclast_ngh
+  )
+
+knitr::kable(
+  md_display,
+  caption = "Simulated multiple-dose BID exposure medians (n = 100/arm) on Day 1 (0-12 h), Day 7 (156-168 h), and Day 10 (228-240 h). Concentrations scaled to ng/mL (= 1000 x mg/L) for readability."
+)
+
+# Verify Day 10 AUC0-12h approaches Dose / (CL/F) within 20%, and shows clear
+# multi-dose accumulation (>3-fold vs Day 1; analytical steady-state R_ac ~ 4.4x).
+day10_check <- md_day_summary |>
+  dplyr::filter(day_label == "Day 10 (228-240 h)") |>
+  dplyr::mutate(
+    dose_mg = as.numeric(sub(" mg BID", "", treatment)),
+    auc_ss_ref = dose_mg / cl_tv
+  )
+day1_check <- md_day_summary |>
+  dplyr::filter(day_label == "Day 1 (0-12 h)") |>
+  dplyr::select(treatment, auc_day1 = auclast)
+accum_check <- dplyr::left_join(day10_check, day1_check, by = "treatment") |>
+  dplyr::mutate(rac = auclast / auc_day1)
+
+stopifnot(
+  nrow(accum_check) == 3L,
+  all(abs(accum_check$auclast / accum_check$auc_ss_ref - 1) < 0.20),
+  all(accum_check$rac > 3.0 & accum_check$rac < 6.0)
+)
+```
+
+# Assumptions and deviations
+
+* **Conference abstract as sole source:** The entire published source is the
+  PAGE 32 (2024) conference abstract (Abstr 11032). No full manuscript,
+  supplement, NONMEM control stream, or poster PDF is available on disk, and
+  no observed NCA tables or concentration-time figures appear in the abstract.
+  Validation therefore compares the packaged model against exact analytical
+  two-compartment PK expectations (`Dose / Vc`, `Dose / CL`, and `t1/2,beta`)
+  and verifies the log-additive residual error distribution.
+* **IV bolus representation of inhaled dosing:** The abstract notes that
+  absorption after inhalation was very rapid (`Cmax` at the first 5-minute
+  post-dose sample) and was modeled as an IV bolus input into the central
+  compartment. Accordingly, the entire nominal inhaled dose enters `central`
+  instantaneously, bioavailability `F` is not separable, and all clearance and
+  volume parameters are apparent (`/F`). Because the distribution half-life is
+  short (`t1/2,alpha = 3.2 min`), the instantaneous post-bolus peak `Cc(0+)`
+  is roughly 2.5-fold higher than the concentration at 5 minutes post-dose;
+  users comparing simulated exposures with observed clinical `Cmax` should
+  evaluate `Cc` at the clinical sampling time (e.g., 5 min = `5/60` h) rather
+  than `t = 0+`.
+* **Interpretation of `omega` and `sigma`:** The abstract reports population
+  typical values with "(IIV as omega)" of `0.24` (`CL/F`), `0.54` (`Vc/F`), and
+  `0.29` (`Q/F`), and "Residual error (sigma) was 0.15" (additive on the log
+  scale). Following standard pharmacometric notation, lowercase `omega` and
+  `sigma` are interpreted as standard deviations on the natural-log scale, so
+  `ini()` encodes OMEGA variances `omega^2` (`0.24^2 = 0.0576`,
+  `0.54^2 = 0.2916`, and `0.29^2 = 0.0841`, corresponding to 24.4%, 58.2%, and
+  29.6% CV) and `Cc ~ lnorm(expSd)` with `expSd = 0.15`. The magnitude of
+  `sigma = 0.15` (~15% proportional error, typical for LC-MS/MS plasma PK
+  assays, versus ~39% if `0.15` were a variance) corroborates the SD
+  interpretation. If an author informally used `omega` to mean NONMEM `$OMEGA`
+  variance rather than SD, the implied IIV CVs would instead be 52.1%, 84.6%,
+  and 58.0%.
+* **IIV structure and omitted random effects:** The abstract explicitly assigns
+  IIV to the clearance parameters (`CL/F`, `Q/F`) and central volume (`Vc/F`)
+  and lists `(-)` for `Vp/F`; accordingly, `Vp/F` carries no random effect.
+  Off-diagonal OMEGA covariances were not reported in the abstract and are
+  assumed zero (diagonal OMEGA).
+* **Concentration units:** The abstract states doses in `mg`, clearances in
+  `L/hr`, and volumes in `L`, without printing plasma concentration units.
+  From `central` (`mg`) divided by `vc` (`L`), `Cc` has units `mg/L` (=
+  `ug/mL`), declared in `units$concentration = "mg/L"`.
+* **No covariates or baseline demographics:** The abstract states that no
+  covariates were included in the final model and omits baseline demographic
+  tables (age, weight, sex, race). Virtual cohorts are therefore covariate-free
+  replicates of the phase 1 dose schedules.
+* **Comparator oral JAK inhibitors and whole-blood IC50 margins:** The abstract
+  qualitatively compares simulated AZD4604 steady-state exposure at the
+  predicted therapeutic dose against marketed oral JAK inhibitors
+  (abrocitinib, upadacitinib, deucravacitinib) and in-vitro human whole-blood
+  IC50 values across four pathways (IFN-alpha, GM-CSF, EPO, IL-12), reporting
+  approximate margins of 9-, 290-, 590-, and 1200-fold without printing the
+  predicted therapeutic dose or numeric IC50 values. Those unprinted quantities
+  are not reproduced here.
+* **Citation ASCII transliteration:** Co-author surnames `Gurcan` and
+  `Hedstrom` are transliterated to plain ASCII in the model metadata and
+  vignette to keep package data strictly ASCII-only.

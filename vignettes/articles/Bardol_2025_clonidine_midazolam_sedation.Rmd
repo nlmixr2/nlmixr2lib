@@ -1,0 +1,424 @@
+---
+title: "Clonidine + midazolam sedation (Bardol 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Clonidine + midazolam sedation (Bardol 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Bardol et al. built population pharmacokinetic (PK) and joint
+pharmacokinetic-pharmacodynamic (PKPD) models for intravenous clonidine and
+midazolam used for sedation in mechanically ventilated, critically ill children
+(0-6 years) from the prematurely terminated CloSed trial, augmenting the sparse
+trial PK with published prior PK data. The paper contributes three models to
+nlmixr2lib:
+
+* **`Bardol_2025_clonidine`** - one-compartment clonidine popPK.
+* **`Bardol_2025_midazolam`** - one-compartment midazolam popPK with a metabolite
+  compartment for 1'-hydroxymidazolam (1-OH midazolam).
+* **`Bardol_2025_clonidine_midazolam_comfortb`** - the joint inhibitory-sigmoid
+  Emax PKPD model of the continuous COMFORT-Behavior (COMFORT-B) sedation score,
+  with a postanesthesia washout for children who underwent major surgery and a
+  K-PD propofol effect in the midazolam arm.
+
+```{r models}
+mod_clon <- rxode2::rxode(readModelDb("Bardol_2025_clonidine"))
+mod_mid <- rxode2::rxode(readModelDb("Bardol_2025_midazolam"))
+mod_pd <- rxode2::rxode(readModelDb("Bardol_2025_clonidine_midazolam_comfortb"))
+```
+
+* Citation: `r mod_pd$reference`
+* Article: <https://doi.org/10.1111/pan.70050>
+
+The joint PKPD structure and all fixed constants were confirmed against the
+authors' NONMEM control stream, distributed as Supplement S7 ("Nonmem output
+PKPD model").
+
+# Population
+
+The CloSed trial (EudraCT 2014-003582-24, NCT02509273) was a double-blind,
+multicenter, phase III randomized controlled trial comparing clonidine and
+midazolam for sedation of mechanically ventilated children in the pediatric
+intensive care unit, prematurely terminated with only 28 patients enrolled (15
+clonidine, 13 midazolam). All patients received a continuous morphine infusion
+as background analgesia (no significant morphine effect on the sedation score
+was found). Propofol was allowed as bridging sedation in the first 30 minutes
+after the investigational product. Baseline demographics are in Table 1 of the
+paper: body-weight median 4.0 kg (clonidine) and 3.3 kg (midazolam), spanning
+2.0-16.7 kg; postmenstrual age median 45.9 and 40.1 weeks, spanning 36.3-371.9
+weeks. 18 of 28 children underwent major surgery under anesthesia before the
+investigational product.
+
+The same information is available programmatically via each model's
+`population` metadata, e.g. `readModelDb("Bardol_2025_clonidine_midazolam_comfortb")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in the three files under `inst/modeldb/specificDrugs/`. The table below
+collects the load-bearing values.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Clonidine `CL` (`lcl`) | 28.0 L/h/70 kg | Table 2 `CLclon` |
+| Clonidine `V` (`lvc`) | 202.4 L/70 kg | Table 2 `Vclon` |
+| Clonidine PMA50 / Hill | 61.6 wk / 2.42 (fixed, Larsson) | Table 2 `PMA_50clon`, `Hillclon` |
+| Midazolam `CL` (`lcl`) | 33.4 L/h/70 kg | Table 2 `CLmmid` (formation = total) |
+| Midazolam `V` (`lvc`) | 85.8 L/70 kg | Table 2 `Vmid` |
+| 1-OH midazolam `CL` / `V` | 211.6 L/h / 90.8 L (per 70 kg) | Table 2 `CLommid`, `Vmmid` |
+| Midazolam PMA50 / Hill | 73.6 wk / 3 (fixed, Anderson) | Table 2 `PMA_50mid`, `Hillmid` |
+| Allometric exponents | 0.75 (CL), 1 (V), fixed | Methods "Pharmacometric Modeling" |
+| Clonidine `EC50` (`lec50`) | 2.73 ng/mL | Table 3 clonidine `EC50` |
+| Clonidine baseline `B0` (`le0`) | 15.6 | Table 3 clonidine `B0` |
+| Clonidine `PAEMAX` | 11.8 (fixed) | Table 3 clonidine `PAEMAX` |
+| Midazolam `EC50` | 186.0 ng/mL (fixed) | Table 3 midazolam `EC50` |
+| Midazolam `PAEMAX` | 9.3 (fixed) | Table 3 midazolam `PAEMAX` |
+| `TPS50` (`lt50max`, shared) | 0.11 h | Table 3 `TPS50` |
+| `BASE` / `Emax` / `HILL` | 6 / 6 / 1 (all fixed) | Table 3 `BASE`, `Emax`; S7 `$THETA` HILL |
+| Propofol K-PD `KDE`/`EMAXP`/`EC50P` | 9.57 /h / 6 / 1.76 (fixed) | Supplement S7 `$THETA(7)`, `$ERROR` |
+| Clonidine arm residual | 28.2% proportional | Table 3 clonidine `Err prop` |
+| Midazolam arm residual | 24.9% proportional | Table 3 midazolam `Err prop` |
+
+# Virtual cohort
+
+Original observed data are not publicly available. The cohort below approximates
+the published trial demographics (postmenstrual age and weight) for each arm.
+The authors' own simulations (Figure 3) used children older than 28 days with a
+baseline COMFORT-B score of 15 and no prior surgery, so the cohort is built the
+same way: `PRIOR_SURG = 0`, `T_POST_SURG = 0`, `COMFORTB_BL = 15`.
+
+The concentration of each drug at the typical value is weight-independent (dose
+scales with weight and the central volume scales with weight to the first power,
+so they cancel), so the cohort spread is driven by between-subject variability
+on clearance and volume and by postmenstrual-age maturation.
+
+```{r cohort}
+set.seed(2025)
+n_arm <- 150L # <= 200 per arm
+
+# Approximate the Table 1 postmenstrual-age / weight distributions. Draw a
+# right-skewed postnatal age (>= 28 days, the Figure 3 inclusion) and map it to
+# postmenstrual age (term 40 weeks + PNA) and to an age-appropriate weight.
+# Reject-and-redraw to stay within the observed ranges rather than clamping,
+# which would pile mass on the band edges.
+draw_arm <- function(n, wt_med, id_offset) {
+  out <- vector("list", n)
+  i <- 1L
+  while (i <= n) {
+    pna_days <- stats::rexp(1, rate = 1 / 180) + 28 # mean ~ 208 d, floor 28 d
+    pma_wk <- 40 + pna_days / 7
+    wt <- wt_med * (pma_wk / 42)^0.7 * exp(stats::rnorm(1, 0, 0.25))
+    if (pma_wk <= 372 && wt >= 2 && wt <= 17) {
+      out[[i]] <- data.frame(PAGE = pma_wk, WT = wt)
+      i <- i + 1L
+    }
+  }
+  d <- do.call(rbind, out)
+  d$id <- id_offset + seq_len(n)
+  d$PRIOR_SURG <- 0
+  d$T_POST_SURG <- 0
+  d$COMFORTB_BL <- 15
+  d
+}
+
+cov_clon <- draw_arm(n_arm, wt_med = 4.0, id_offset = 0L)
+cov_mid <- draw_arm(n_arm, wt_med = 3.3, id_offset = 1000L)
+```
+
+# Simulation
+
+Each child receives one drug, titrated per the trial's sedation algorithm; the
+Figure 3 regimens are a clonidine 4 ug/kg loading dose then 3 ug/kg/h and a
+midazolam 200 ug/kg loading dose then 200 ug/kg/h, over the first 12 h. A helper
+builds the loading-bolus + 12-h-infusion event table for one arm and attaches
+the per-subject covariates.
+
+```{r events}
+dur_h <- 12
+
+build_events <- function(cov, load_ugkg, inf_ugkgh, cmt_name, obs_dvid) {
+  doses <- cov |>
+    dplyr::reframe(
+      id = id, WT = WT, PAGE = PAGE,
+      PRIOR_SURG = PRIOR_SURG, T_POST_SURG = T_POST_SURG, COMFORTB_BL = COMFORTB_BL,
+      time = c(0, 0),
+      evid = 1L,
+      cmt = cmt_name,
+      # row 1: loading bolus (rate 0); row 2: 12-h infusion (amt = rate*duration)
+      rate = c(0, inf_ugkgh * WT),
+      amt = c(load_ugkg * WT, inf_ugkgh * WT * dur_h),
+      .by = id
+    )
+  obs <- cov |>
+    tidyr::expand_grid(time = seq(0, dur_h, by = 0.25)) |>
+    dplyr::mutate(evid = 0L, cmt = NA_character_, rate = 0, amt = NA_real_, dvid = obs_dvid)
+  dplyr::bind_rows(doses |> dplyr::mutate(dvid = 0L), obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_clon <- build_events(cov_clon, 4, 3, "central", 1L)
+ev_mid <- build_events(cov_mid, 200, 200, "central_midazolam", 2L)
+```
+
+```{r simulate}
+sim_clon <- rxode2::rxSolve(mod_pd, ev_clon,
+  keep = c("WT", "PAGE"), addlKeepsCov = FALSE, covsInterpolation = "locf"
+) |> as.data.frame()
+sim_mid <- rxode2::rxSolve(mod_pd, ev_mid,
+  keep = c("WT", "PAGE"), addlKeepsCov = FALSE, covsInterpolation = "locf"
+) |> as.data.frame()
+```
+
+A deterministic typical-value replication (random effects zeroed) at each arm's
+median weight and postmenstrual age is used for the quantitative checks.
+
+```{r simulate-typical}
+mod_pd_typ <- mod_pd |> rxode2::zeroRe()
+typ_clon <- rxode2::rxSolve(mod_pd_typ, build_events(
+  data.frame(id = 1L, WT = 4.0, PAGE = 45.9, PRIOR_SURG = 0, T_POST_SURG = 0, COMFORTB_BL = 15),
+  4, 3, "central", 1L
+)) |> as.data.frame()
+typ_mid <- rxode2::rxSolve(mod_pd_typ, build_events(
+  data.frame(id = 1L, WT = 3.3, PAGE = 40.1, PRIOR_SURG = 0, T_POST_SURG = 0, COMFORTB_BL = 15),
+  200, 200, "central_midazolam", 2L
+)) |> as.data.frame()
+
+ec50_clon <- 2.73
+ec50_mid <- 186.0
+
+# Paper: "the estimated median reaches the EC50 estimated by the PKPD model 3 h
+# following the first dose administration" for both drugs. Deterministic
+# typical-value concentration at t = 3 h is at or above the EC50.
+cc3_clon <- typ_clon$Cc[typ_clon$time == 3]
+cc3_mid <- typ_mid$Cc_midazolam[typ_mid$time == 3]
+stopifnot(
+  cc3_clon >= ec50_clon,
+  cc3_mid >= ec50_mid,
+  # The sedation score falls from its baseline as drug accumulates (deeper
+  # sedation), a deterministic, monotone consequence of the inhibitory Emax.
+  typ_clon$comfortb[typ_clon$time == dur_h] < typ_clon$comfortb[1],
+  typ_mid$comfortb_midazolam[typ_mid$time == dur_h] < typ_mid$comfortb_midazolam[1],
+  !anyNA(sim_clon$Cc), !anyNA(sim_mid$Cc_midazolam)
+)
+```
+
+# Replicate published figures
+
+## Figure 3 (top) - simulated concentrations with the EC50 target
+
+```{r figure-3-conc}
+# Replicates Figure 3 (top) of Bardol 2025: simulated concentration vs time for
+# clonidine and midazolam, with the PKPD-model EC50 as a horizontal reference.
+conc_band <- dplyr::bind_rows(
+  sim_clon |> dplyr::transmute(time, drug = "Clonidine", conc = Cc, ec50 = ec50_clon),
+  sim_mid |> dplyr::transmute(time, drug = "Midazolam", conc = Cc_midazolam, ec50 = ec50_mid)
+) |>
+  dplyr::group_by(drug, time, ec50) |>
+  dplyr::summarise(
+    lo = quantile(conc, 0.05, na.rm = TRUE),
+    md = quantile(conc, 0.50, na.rm = TRUE),
+    hi = quantile(conc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(conc_band, aes(time, md)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25) +
+  geom_line() +
+  geom_hline(aes(yintercept = ec50), colour = "red", linetype = "dashed") +
+  facet_wrap(~drug, scales = "free_y") +
+  labs(
+    x = "Time (h)", y = "Concentration (ng/mL)",
+    title = "Figure 3 (top) - simulated concentration, median [5th-95th]",
+    caption = "Red dashed line: PKPD-model EC50. Replicates Figure 3 of Bardol 2025."
+  )
+```
+
+## Figure 3 (bottom) - simulated COMFORT-B score
+
+```{r figure-3-score}
+# Replicates Figure 3 (bottom) of Bardol 2025: simulated COMFORT-B sedation
+# score vs time following the simulated concentrations.
+score_band <- dplyr::bind_rows(
+  sim_clon |> dplyr::transmute(time, drug = "Clonidine", score = comfortb),
+  sim_mid |> dplyr::transmute(time, drug = "Midazolam", score = comfortb_midazolam)
+) |>
+  dplyr::group_by(drug, time) |>
+  dplyr::summarise(
+    lo = quantile(score, 0.05, na.rm = TRUE),
+    md = quantile(score, 0.50, na.rm = TRUE),
+    hi = quantile(score, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(score_band, aes(time, md)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25) +
+  geom_line() +
+  geom_hline(yintercept = 11, colour = "red", linetype = "dashed") +
+  facet_wrap(~drug) +
+  labs(
+    x = "Time (h)", y = "COMFORT-B score",
+    title = "Figure 3 (bottom) - simulated COMFORT-B score, median [5th-95th]",
+    caption = paste(
+      "Red dashed line: COMFORT-B 11, the usual lower bound of adequate sedation.",
+      "Replicates Figure 3 of Bardol 2025."
+    )
+  )
+```
+
+# PKNCA validation
+
+The paper reports no non-compartmental analysis (NCA) table - it is a
+population PK/PKPD paper evaluated by visual predictive checks. PKNCA is
+therefore used here as a self-consistency / known-answer check on the PK
+structure: a single typical-value IV bolus is solved to washout and the
+NCA terminal half-life is compared against the analytic one-compartment
+value `log(2) * V / CL` (clonidine) and `log(2) * V / CL` for the midazolam
+parent, whose elimination rate constant is the formation clearance over the
+central volume because midazolam is assumed fully metabolized to 1-OH
+midazolam.
+
+```{r pknca-sim}
+# Single IV bolus (1000 ug), typical value, long washout for a clean terminal
+# slope. Weight 4 kg / PMA 45.9 wk (clonidine), 3.3 kg / 40.1 wk (midazolam).
+bolus_events <- function(wt, page, cmt_name, dvid) {
+  dplyr::bind_rows(
+    data.frame(time = 0, amt = 1000, evid = 1L, rate = 0, cmt = cmt_name, dvid = 0L),
+    data.frame(
+      time = seq(0, 72, by = 0.25), amt = NA_real_, evid = 0L, rate = 0,
+      cmt = NA_character_, dvid = dvid
+    )
+  ) |>
+    dplyr::mutate(
+      id = 1L, WT = wt, PAGE = page,
+      PRIOR_SURG = 0, T_POST_SURG = 0, COMFORTB_BL = 15
+    )
+}
+
+# rxSolve omits the `id` column for a single-subject event table, so set it here.
+nca_clon <- rxode2::rxSolve(mod_pd_typ, bolus_events(4.0, 45.9, "central", 1L)) |>
+  as.data.frame() |>
+  dplyr::transmute(id = 1L, time, Cc = Cc, treatment = "Clonidine")
+nca_mid <- rxode2::rxSolve(mod_pd_typ, bolus_events(3.3, 40.1, "central_midazolam", 2L)) |>
+  as.data.frame() |>
+  dplyr::transmute(id = 1L, time, Cc = Cc_midazolam, treatment = "Midazolam")
+
+sim_nca <- dplyr::bind_rows(nca_clon, nca_mid) |>
+  dplyr::filter(!is.na(Cc))
+# Guarantee a time = 0 row per treatment (IV bolus: Cc(0) is the peak, present
+# here; the bind is defensive and de-duplicated).
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(treatment, id, time)
+```
+
+```{r pknca}
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- data.frame(id = 1L, time = 0, amt = 1000,
+                      treatment = c("Clonidine", "Midazolam"))
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tab <- as.data.frame(nca_res$result)
+```
+
+## Comparison against the analytic one-compartment half-life
+
+```{r nca_compare}
+maturation <- function(page, tm50, hill) page^hill / (tm50^hill + page^hill)
+analytic_thalf <- function(cl70, v70, wt, page, tm50, hill) {
+  cl <- cl70 * (wt / 70)^0.75 * maturation(page, tm50, hill)
+  v <- v70 * (wt / 70)^1
+  log(2) * v / cl
+}
+th_clon <- analytic_thalf(28.0, 202.4, 4.0, 45.9, 61.6, 2.42)
+th_mid <- analytic_thalf(33.4, 85.8, 3.3, 40.1, 73.6, 3)
+
+nca_hl <- nca_tab |>
+  dplyr::filter(PPTESTCD == "half.life") |>
+  dplyr::transmute(treatment, nca_half_life = PPORRES)
+
+cmp <- nca_hl |>
+  dplyr::mutate(analytic_half_life = c(th_clon, th_mid)[match(treatment, c("Clonidine", "Midazolam"))],
+                pct_diff = 100 * (nca_half_life - analytic_half_life) / analytic_half_life)
+
+cmp |>
+  dplyr::rename(
+    "Drug" = treatment,
+    "NCA t1/2 (h)" = nca_half_life,
+    "Analytic log(2)*V/CL (h)" = analytic_half_life,
+    "% difference" = pct_diff
+  ) |>
+  knitr::kable(digits = 2, caption = "NCA terminal half-life vs the analytic one-compartment value.")
+
+# The NCA terminal slope must recover the analytic elimination half-life to
+# within numerical tolerance - a known-answer check on the PK structure.
+stopifnot(all(abs(cmp$pct_diff) < 2))
+```
+
+# Assumptions and deviations
+
+- **Units.** Doses are carried in micrograms and volumes in litres, so
+  `amount / V` is ug/L = ng/mL directly; the EC50 values (2.73 and 186 ng/mL)
+  and the concentrations are on the same scale. `checkModelConventions()` emits
+  an informational note that the dose unit (ug) and the concentration numerator
+  (ng) differ in magnitude; the litre-scale volume supplies the matching factor
+  of 1000, so no explicit rescaling is needed.
+- **IIV reporting convention.** Table 2 and Table 3 report between-subject
+  variability as a percentage. The joint model fixes the midazolam EC50 IIV at
+  `$OMEGA 6.06` (Supplement S7) and Table 3 prints it as 246.6%, i.e.
+  `sqrt(6.06) x 100`; this identifies the percentages as `omega x 100`, so each
+  is encoded as `omega^2 = (IIV% / 100)^2`. The clonidine EC50 IIV (525%) and
+  the PK IIVs are encoded the same way.
+- **Midazolam arm residual error.** Table 3 reports the midazolam proportional
+  residual as 24.9%, encoded here as `propSd_comfortb_midazolam = 0.249`. The
+  Supplement S7 control stream carries the fixed `$SIGMA 0.061`
+  (`sqrt(0.061) = 0.247`, i.e. 24.7%); the two agree to rounding and the
+  published Table 3 value is used.
+- **Metabolite in the PD model.** The joint COMFORT-B model omits the 1-OH
+  midazolam compartment: the authors state its effect on the score was not
+  explored because it is small relative to midazolam, and the score is driven by
+  the midazolam concentration only. The metabolite is retained in the
+  standalone `Bardol_2025_midazolam` PK model.
+- **Propofol.** Propofol was given as bridging sedation only in the first 30
+  minutes after the investigational product and affected the score in the
+  midazolam arm only; its K-PD effect is encoded (`EMAXP = 6`, `EC50P = 1.76`,
+  `KDE = 9.57 /h`, all fixed to published values, Supplement S7) but is not
+  dosed in the Figure 3 reproduction above, matching the authors' simulation.
+- **Postanesthesia baseline.** For a child who underwent major surgery
+  (`PRIOR_SURG = 1`) the baseline follows the washout
+  `BASE + PAEMAX * T_POST_SURG / (TPS50 + T_POST_SURG)` (clonidine `PAEMAX` 11.8,
+  midazolam `PAEMAX` 9.3, shared `TPS50` 0.11 h). The reproduction uses
+  non-surgical children (`PRIOR_SURG = 0`) with the baseline score of 15 the
+  authors used in their simulations; the clonidine baseline is the estimated
+  `B0` (15.6) and the midazolam baseline is the observed `COMFORTB_BL`, set to 15.
+- **Virtual cohort.** The authors generated demographics with the Sumpter
+  weight-for-postmenstrual-age function, which is not reproduced here; the
+  postmenstrual age and weight are drawn from distributions approximating the
+  Table 1 medians and ranges, rejecting and redrawing values outside the
+  observed ranges rather than clamping them. Because the typical-value
+  concentration is weight-independent (dose and central volume both scale with
+  weight), this approximation does not bias the median trajectories.
+- **Adequate-sedation reference.** The COMFORT-B figure marks a horizontal line
+  at 11, the usual lower bound of the adequate-sedation range; the paper's
+  Figure 3 draws "the minimal score for which the level of sedation is
+  considered adequate" without a numeric value in the caption.
+- **No correction notice** for this article was found as of 2026-12-24.

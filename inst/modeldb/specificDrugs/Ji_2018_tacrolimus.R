@@ -169,10 +169,10 @@ Ji_2018_tacrolimus <- function() {
     # 2.314 for REDE, 1.523 for REDN, 1.0 for RNDE / RNDN (reference; the
     # paper merged RNDE and RNDN because their estimated effects were similar
     # and the combination had a lower AIC).
-    e_pod_cl  <- 0.257 ; label("Power exponent of POD on CL/F (unitless)")  # Ji 2018 Table 2 final POD on CL/F = 0.257 (RSE 30%)
-    e_pod_vc  <- 0.322 ; label("Power exponent of POD on V/F (unitless)")   # Ji 2018 Table 2 final POD on V/F  = 0.322 (RSE 16%)
-    e_rede_cl <- 2.314 ; label("Multiplicative CL/F factor for REDE (recipient + donor both CYP3A5 expressers; vs RNDE/RNDN reference) (unitless)")  # Ji 2018 Table 2 final CYP3A5 REDE = 2.314 (RSE 12%, bootstrap 1.907-2.742)
-    e_redn_cl <- 1.523 ; label("Multiplicative CL/F factor for REDN (recipient CYP3A5 expresser + donor nonexpresser; vs RNDE/RNDN reference) (unitless)")  # Ji 2018 Table 2 final CYP3A5 REDN = 1.523 (RSE 32%, bootstrap 1.201-1.923)
+    cov_pod_cl  <- 0.257 ; label("Power exponent of POD on CL/F (unitless)")  # Ji 2018 Table 2 final POD on CL/F = 0.257 (RSE 30%)
+    cov_pod_vc  <- 0.322 ; label("Power exponent of POD on V/F (unitless)")   # Ji 2018 Table 2 final POD on V/F  = 0.322 (RSE 16%)
+    cov_rede_cl <- 2.314 ; label("Multiplicative CL/F factor for REDE (recipient + donor both CYP3A5 expressers; vs RNDE/RNDN reference) (unitless)")  # Ji 2018 Table 2 final CYP3A5 REDE = 2.314 (RSE 12%, bootstrap 1.907-2.742)
+    cov_redn_cl <- 1.523 ; label("Multiplicative CL/F factor for REDN (recipient CYP3A5 expresser + donor nonexpresser; vs RNDE/RNDN reference) (unitless)")  # Ji 2018 Table 2 final CYP3A5 REDN = 1.523 (RSE 32%, bootstrap 1.201-1.923)
 
     # ----- Inter-individual variability (Ji 2018 Table 2) -----
     # Exponential IIV. Ji 2018 reports omega^2 (variance on the log-scale eta)
@@ -201,7 +201,7 @@ Ji_2018_tacrolimus <- function() {
     # the donor) compose to give mutually exclusive indicators for REDE and
     # REDN; both are zero when the recipient is a nonexpresser (RNDE / RNDN
     # reference). The factor on CL/F is then
-    #   e_rede_cl^is_rede * e_redn_cl^is_redn,
+    #   cov_rede_cl^is_rede * cov_redn_cl^is_redn,
     # which evaluates to 2.314 / 1.523 / 1.0 in the three identified groups.
     is_rede <- CYP3A5_EXPR * CYP3A5_EXPR_DONOR
     is_redn <- CYP3A5_EXPR * (1 - CYP3A5_EXPR_DONOR)
@@ -210,9 +210,9 @@ Ji_2018_tacrolimus <- function() {
     # POD enters as a direct power covariate (Ji 2018 final-model equation in
     # Results: CL/F = 6.33 * POD^0.257 * ...; V/F = 465 * POD^0.322).
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * POD^e_pod_cl *
-          e_rede_cl^is_rede * e_redn_cl^is_redn
-    vc <- exp(lvc + etalvc) * POD^e_pod_vc
+    cl <- exp(lcl + etalcl) * POD^cov_pod_cl *
+          cov_rede_cl^is_rede * cov_redn_cl^is_redn
+    vc <- exp(lvc + etalvc) * POD^cov_pod_vc
 
     # ----- 3. Micro-rate constants -----
     kel <- cl / vc

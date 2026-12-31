@@ -1,0 +1,18 @@
+names:
+- lvmax_reab
+- vmax_reab
+type: log-transformed-pk
+role: Michaelis-Menten maximum rate for active (transporter-mediated) reabsorption
+  of drug out of a renal ultrafiltrate compartment and back into the kidney (mass
+  / time). Paired with `lkm_reab`; both are meaningless alone. Follows the documented
+  `vmax_<process>` / `km_<process>` disambiguation pattern (`vmax_pah`, `km_pah`,
+  `vmax_trans`, `km_trans`, and the registered `lvmax_rbc` / `lkm_rbc` pair), and
+  is required whenever the bare `lvmax` / `lkm` are already taken by a metabolic arm
+  in the same model.
+example_models: Felmlee_2010_ghb_rat.R
+notes: 'Ratified by the maintainers 2026-09-02 (PMC2895455). Note the encoding convention
+  in the founding example: the source paper defines a quantity it calls "Reabsorption"
+  that is `Vmax,R / (Km,R + Culf1)` -- a CLEARANCE -- and then multiplies it by `Culf1`
+  in the differential equations, so the mass flux is the usual Michaelis-Menten form.'
+gloss: canonical maximum rate of saturable renal tubular reabsorption
+section: Paper-named mechanistic parameters

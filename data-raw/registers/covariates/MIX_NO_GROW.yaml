@@ -1,0 +1,39 @@
+names:
+- MIX_NO_GROW
+type: binary
+scope: general
+units: (binary)
+description: Per-subject latent mixture-model class indicator for the no-growth phenotype
+  in a longitudinal tumor-burden mixture model. 1 = subject classified to the no-growth
+  subpopulation, in which the linear tumor-growth rate is structurally zero and tumor
+  burden decays from baseline to a non-zero steady-state plateau; 0 = subject classified
+  to some other tumor-dynamic phenotype. Not a measured clinical covariate -- the
+  assignment is the per-subject latent-class index from a NONMEM `$MIXTURE` block.
+  Time-fixed per subject. Paired with `MIX_FAST_GROW` in three-class mixtures, where
+  the all-zero pattern denotes the reference (intermediate) class.
+reference_category: 0 (not the no-growth class). In the founding Feng 2019 three-class
+  mixture the reference pattern `MIX_FAST_GROW = 0` and `MIX_NO_GROW = 0` denotes
+  the intermediate tumor-growth-and-shrinkage subpopulation.
+source_aliases:
+- alias: MIXTURE
+  note: '`MIXTURE` -- NONMEM `$MIXTURE` block class index; in the Feng 2019 estimation
+    run component 2 is the no-growth subpopulation, so `MIX_NO_GROW = as.integer(MIXTURE
+    == 2)`.'
+  from: header
+example_models: Feng_2019_ipilimumab.R
+notes: 'The structural signature of this class is that the linear growth term is fixed
+  to zero and a steady-state plateau parameter (`ltbss`, the asymptote the decaying
+  tumor burden approaches) is estimated in its place -- an immunotherapy-specific
+  response pattern that the pre-immunotherapy Wang-type tumor-dynamics models cannot
+  express (Feng 2019 Methods, "TGD model": "This model was modified to improve the
+  description of TB time profiles that asymptotically approach a steady-state value").
+  Population probability of `MIX_NO_GROW = 1` is recorded per-model in `covariateData[[MIX_NO_GROW]]$notes`;
+  in Feng 2019 it is `1 / (1 + TP1 + TP2) = 1 / 3.078 = 0.325` (Table 2 footnote e).
+  General scope for the same reason as `MIX_FAST_GROW`: a durable-response / no-progression
+  latent class is a recurring feature of immune-checkpoint-inhibitor tumor-dynamics
+  models. Distinct from `MIX_VAC_RELAPSE`, which indexes a cure-vs-relapse dichotomy
+  in a preclinical single-dose vaccine model and gates a signal-degradation rate rather
+  than a growth term.'
+gloss: 'canonical for latent mixture-model class indicator: no-growth (durable steady-state
+  tumor burden) subpopulation'
+section: Occasion / period (IOV)

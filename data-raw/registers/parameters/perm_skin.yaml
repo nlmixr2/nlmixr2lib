@@ -1,0 +1,9 @@
+names:
+- perm_skin
+type: paper-named-param
+role: Skin permeability coefficient.
+example_models:
+- Boone_2025_vinylchloride_pbpk.R
+- Lin_2025_benzene_pbtk.R
+gloss: canonical skin permeability coefficient
+section: Paper-named mechanistic parameters

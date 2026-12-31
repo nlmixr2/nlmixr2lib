@@ -1,0 +1,34 @@
+names:
+- lsurge_amp
+type: log-transformed-pk
+role: Log-scale peak fractional amplitude of a surge (Lorentzian-type pulse) modulator
+  `M(t) = surge_amp / ((|t - t_peak| / surge_width)^surge_shape + 1)`, applied multiplicatively
+  to a rate or parameter as `P(t) = P0 * (1 + M(t))` (unitless); equivalently the
+  multiplier `Surge(t) = 1 + M(t)` of Lv 2025. Use the log form only when the source
+  estimates a strictly positive (stimulatory) amplitude; a signed or inhibitory amplitude
+  is carried on the bare scale as `surge_amp`.
+source_aliases:
+- alias: AMP
+  note: '`AMP` -- Lv 2025 Eq 3 (surge peak amplitude).'
+  from: bullet
+- alias: theta_SA
+  note: '`theta_SA` -- Tarning 2014b Table 2 (relapse surge in the hazard).'
+  from: bullet
+- alias: MA
+  note: '`MA` -- Jauslin 2011 Table I (modulation amplitude; carried bare there because
+    it is negative).'
+  from: bullet
+example_models:
+- Lv_2025_melatonin.R
+- Tarning_2014b_piperaquine.R
+notes: 'Surge function of Nagaraja 2003 / Lonnebo 2007 as reused by Charles 2016,
+  Tarning 2014b, Jauslin 2011 and Lv 2025. The family is `lsurge_amp` / `surge_amp`,
+  `lsurge_width` / `surge_width` and `surge_shape`; the time of the surge peak reuses
+  the registered acrophase `ltacro` / `tacro` (or a fixed literal period, as in Tarning
+  2014b). Each model states which form its exponent acts on: Jauslin 2011 and Tarning
+  2014b raise the ratio `(t - t_peak) / width` to `surge_shape`, so the even exponent
+  4 gives a symmetric pulse; the same exponent does not give the same shape across
+  forms, because Lv 2025 raises the plain ratio to `surge_shape = 12`, whereas `Tarning_2014b_piperaquine.R`
+  raises the squared ratio to 4.'
+gloss: canonical log-transformed surge-function amplitude
+section: Log-transformed structural PK parameters

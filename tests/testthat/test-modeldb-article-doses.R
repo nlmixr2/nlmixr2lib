@@ -21,6 +21,18 @@ articleStateDoses <- rbind(
     reason = "a bolus that sets the damaged AT1 and AT2 cell counts to scenario U3's value at infection"
   ),
   data.frame(
+    model = "Schirm_2020_erythropoiesis_iron",
+    state = c(
+      "CRET",
+      "CERYrnd",
+      paste0("CERYage", 1:10),
+      "CFeRET",
+      "CFeERYrnd",
+      paste0("CFeERYage", 1:10)
+    ),
+    reason = "signed boluses that remove ~10% of each circulating red-cell state (and the iron it carries) to model a blood donation / phlebotomy (Kiss; Figure 4)"
+  ),
+  data.frame(
     model = "Decrane_2023_oxyfluorfen_rat",
     state = "t4_serum",
     reason = "a signed bolus that displaces serum T4 from its baseline"
@@ -56,6 +68,14 @@ articleStateDoses <- rbind(
     reason = "a bolus that doubles the cytokine at baseline"
   ),
   data.frame(
+    model = c("Vogiatzi_2023_testosteroneEnanthate_im", "Vogiatzi_2023_testosteroneEnanthate_sc"),
+    state = "central",
+    reason = paste(
+      "a bolus that starts central testosterone at the subject's predose value,",
+      "as in the adult fits (Supplemental Figures 7-8)"
+    )
+  ),
+  data.frame(
     model = "Wang_2023_zoledronicAcid_mbma",
     state = "BMD_LS",
     reason = "a signed bolus that displaces bone mineral density from its baseline"
@@ -74,6 +94,59 @@ articleStateDoses <- rbind(
     model = "Zhang_2025_epoetinAlfa_erythroferrone_cia_rat",
     state = "erythrocytes",
     reason = "a transfusion or phlebotomy analogue that displaces the red-cell pool"
+  ),
+  data.frame(
+    model = "Qiu_2019_PF06751979",
+    state = c("abeta40_csf", "abeta42_csf"),
+    reason = paste(
+      "a unit bolus (`amt = 1`) into each CSF amyloid-beta state with the drug",
+      "concentration covariate held at zero, which probes the turnover of the",
+      "biomarker rather than giving anything"
+    )
+  ),
+  data.frame(
+    model = "LamsfusCalle_2024_malaria_hrp2",
+    state = "peripheral1",
+    reason = paste(
+      "the second `et()` seeds `peripheral1` at `c0 * k12_p / k21_p`, the",
+      "pseudo-equilibrium amount for the central dose it follows, so the record",
+      "sets an initial condition rather than administering a dose"
+    )
+  ),
+  data.frame(
+    model = "Yarnvitayalert_2025_andrographolide_adaptive_qsp",
+    state = c("eclipse", "infected", "immune"),
+    reason = paste(
+      "the steady-state check seeds each state with its analytic equilibrium",
+      "(`scale * c(I1_star, I2_star, F_star)`) at t = 0, because the model's own",
+      "initial conditions set all three to zero; the boluses establish an initial",
+      "condition rather than administering anything"
+    )
+  ),
+  data.frame(
+    model = "Albrecht_2022_dabrafenib_qsp",
+    state = "cyp3a4_free",
+    reason = paste(
+      "the enzyme-feedback check displaces the endogenous free CYP3A4 pool at t = 0",
+      "and follows its return to baseline; no drug is given"
+    )
+  ),
+  data.frame(
+    model = "Poels_2021_dacomitinib_osimertinib",
+    state = c("central", "central_osimertinib"),
+    reason = paste(
+      "`constant_conc_growth()` sets each plasma amount to a chosen concentration with",
+      "elimination switched off, to read the growth rate at that concentration;",
+      "both drugs are oral"
+    )
+  ),
+  data.frame(
+    model = "Reeves_2021_hiv",
+    state = "target",
+    reason = paste(
+      "the virus-free recovery check displaces the target-cell pool to 0.5 and 2 times",
+      "its baseline"
+    )
   )
 )
 
@@ -108,6 +181,17 @@ articleMiscreditedDoses <- rbind(
     )
   ),
   data.frame(
+    model = "Galileya_2023_isoniazid",
+    state = "depot",
+    reason = paste(
+      "`cmt = dose_cmt[[drug]]` in the steady-state and single-dose tables looks up",
+      "`dose_cmt <- c(Rifampicin = \"depot\", Isoniazid = \"transit1\", Pyrazinamide = \"depot\")`;",
+      "the reader credits every literal of the vector to each model in `models`.",
+      "Isoniazid is dosed only into `transit1`; the `depot` doses go to the rifampicin",
+      "and pyrazinamide models"
+    )
+  ),
+  data.frame(
     model = "JimenezToro_2020_ampicillin_mouse",
     state = "central",
     reason = paste(
@@ -133,19 +217,220 @@ articleMiscreditedDoses <- rbind(
       "\"central\")` are paclitaxel IV doses solved with `pac <- ui$Mo_2014_paclitaxel_mouse`;",
       "the reader credits them through `ui`, which holds every Mo 2014 model"
     )
+  ),
+  data.frame(
+    model = c(
+      "Arikci_2025_lysergide_base_solution",
+      "Arikci_2025_lysergide_tartrate_solution",
+      "Arikci_2025_lysergide_base_rdt"
+    ),
+    state = "central",
+    reason = paste(
+      "`make_events()` doses `central` only in its `i == 4` branch, which is the",
+      "`Arikci_2025_lysergide_tartrate_iv` formulation; the three oral models take",
+      "the `else` branch and are dosed into `depot`"
+    )
+  ),
+  data.frame(
+    model = "Camargo_2025_linalool_oral",
+    state = "central",
+    reason = paste(
+      "`solve_typical(mod_iv, 50, \"central\", ...)` doses `Camargo_2025_linalool_iv`;",
+      "the oral model is dosed by `solve_typical(mod_po, 100, \"depot\", ...)`"
+    )
+  ),
+  data.frame(
+    model = c(
+      "Choi_2020_ck41016_rat_eyedrop_low",
+      "Choi_2020_ck41016_rat_eyedrop_high",
+      "Choi_2020_ck41016_rabbit_eyedrop"
+    ),
+    state = "central",
+    reason = paste(
+      "the dose compartment is `cmt0 <- if (row$route == \"IV\") \"central\" else",
+      "\"depot\"`, so the eyedrop rows are dosed into `depot` and `central` carries",
+      "only their observation grid"
+    )
+  ),
+  data.frame(
+    model = "Dean_2025_pfhxs_human",
+    state = "central",
+    reason = paste(
+      "`sim_iv_one()` doses `central` for the three cyno models and",
+      "`run_podhed_sim()` for the PFOS and PFOA human models; the PFHxS human model",
+      "appears only in the NCA chunk, which doses `depot`. The reader credits the IV",
+      "dose through `ui_list`, which holds every Dean 2025 model"
+    )
+  ),
+  data.frame(
+    model = "Diez_2024_menbutone_cattle_im",
+    state = "central",
+    reason = paste(
+      "`ev_iv` doses `central` and is solved with `mod_iv`",
+      "(`Diez_2024_menbutone_cattle_iv`); `ev_im` doses `depot` and carries",
+      "`central` only as its observation grid"
+    )
+  ),
+  data.frame(
+    model = c(
+      "Gutierrez_2012_doxycycline_dog_oral",
+      "Gutierrez_2012_doxycycline_dog_sc"
+    ),
+    state = "central",
+    reason = paste(
+      "`sim_route(mod_iv, \"central\", \"IV\")` doses",
+      "`Gutierrez_2012_doxycycline_dog_iv`; the oral and SC models are dosed by",
+      "`sim_route(mod_po, \"depot\", \"PO\")` and `sim_route(mod_sc, \"depot\", \"SC\")`"
+    )
+  ),
+  data.frame(
+    model = "Lee_2020_cefquinome_foal_im",
+    state = "central",
+    reason = paste(
+      "`iv_events` doses `central` and is solved with `iv_mod`",
+      "(`Lee_2020_cefquinome_foal_iv`); `im_events` doses `depot` and observes",
+      "`central`"
+    )
+  ),
+  data.frame(
+    model = "Rossouw_2026_pyrazinamide",
+    state = "depot",
+    reason = paste(
+      "`depot` is only the `dose_cmt` default of `typical_last_interval()` and",
+      "`solve_drug()`; every pyrazinamide call overrides it with",
+      "`dose_cmt = \"transit1\"`, which the model declares"
+    )
+  ),
+  data.frame(
+    model = c(
+      "Schertz_2018_fumonisinB1_pig_oral",
+      "Schertz_2018_fumonisinB1_pig_oral_total"
+    ),
+    state = "central",
+    reason = paste(
+      "`ev_iv <- make_ev(dose_iv, \"central\", grid_iv, 1L)` is solved with the four",
+      "`_iv` models; both oral models are solved with `ev_po`, which doses `depot`.",
+      "The reader credits the IV dose through `mods`, which holds every Schertz 2018",
+      "model"
+    )
+  ),
+  data.frame(
+    model = "Schneider_2019_bevacizumab_pemetrexed_cisplatin_mouse",
+    state = c("central_bevacizumab", "central_cisplatin", "central_pemetrexed"),
+    reason = paste(
+      "the mouse and human PK loops build their dose row with the same",
+      "`data.frame(..., cmt = d$cmt)` expression; the `central_<drug>` values come",
+      "from `human_pk_specs` and are solved with `ui_human`, while the mouse loop",
+      "doses the `depot_<drug>` states of `mouse_pk_specs`"
+    )
+  ),
+  data.frame(
+    model = "Stevens_2009_acetaminophen_rat_intranasal",
+    state = "central",
+    reason = paste(
+      "`make_events(n, \"central\", 0.5 / 60)` builds `ev_iv1` and `ev_iv100`, both",
+      "solved with `mod_iv`; the intranasal model is solved with `ev_in1` and",
+      "`ev_in100`, which dose `depot`"
+    )
+  ),
+  data.frame(
+    model = c(
+      "Zhao_2017_interferonAlfa_chicken_im",
+      "Zhao_2017_interferonAlfa_chicken_sc"
+    ),
+    state = "central",
+    reason = paste(
+      "`ev_iv` doses `central` and is solved with `mod_iv`; `ev_im` and `ev_sc`",
+      "dose `depot` and carry `central` only as their observation grid"
+    )
+  ),
+  data.frame(
+    model = "Burgert_2021_artefenomel",
+    state = "central",
+    reason = paste(
+      "the generic `sim_typ(mod, dose, cmt, rate, drug)` helper (and `nca_sim`,",
+      "`pk_arm`) dose `cmt = \"central\"` only on the `sim_typ(mmv, ...)` calls, the",
+      "zero-order MMV390048 model; the reader credits the literal to the first model",
+      "the article reads. Artefenomel is dosed only into `depot`"
+    )
+  ),
+  data.frame(
+    model = c(
+      "Aulin_2022_ciprofloxacin_pbpk",
+      "Aulin_2022_ciprofloxacin_qspr_pbpk",
+      "Aulin_2022_grepafloxacin_pbpk",
+      "Aulin_2022_grepafloxacin_qspr_pbpk"
+    ),
+    state = "blood",
+    reason = paste(
+      "`ev_levo` infuses into `blood` and is solved only with the levofloxacin models",
+      "(`run_three_variants(\"Levofloxacin\", ...)`); `ev_cipro` and `ev_grepa` dose `depot`"
+    )
+  ),
+  data.frame(
+    model = "Goyal_2022_eCD4Ig_aav",
+    state = "vaav",
+    reason = paste(
+      "`solve_typical()` doses state 1 only when given `doses`, which the calls for the",
+      "`pkada` and `shiv` models pass and the `aav` call does not; the vector dose is the",
+      "initial condition of `vaav`"
+    )
+  ),
+  data.frame(
+    model = "Lee_2022_IDP73152_human_pbpk",
+    state = "venous",
+    reason = paste(
+      "the `arms` table doses `venous` for the rat, mouse and dog models only; both human",
+      "arms dose `stomach`"
+    )
+  ),
+  data.frame(
+    model = "Noorlander_2022_tetrodotoxin_human_pbpk",
+    state = "a_blood",
+    reason = paste(
+      "`ev_rat` holds the only `a_blood` dose and is solved with the rat model; `ev_human`",
+      "doses `stomach`"
+    )
+  ),
+  data.frame(
+    model = "Usach_2022_nortriptyline_rat_transdermal",
+    state = "central",
+    reason = paste(
+      "`ev_iv` doses `central` and is solved with `mod_iv`; `ev_td` doses the transdermal",
+      "`depot` and observes `central`"
+    )
+  ),
+  data.frame(
+    model = "Zhou_2022_danofloxacin_piglet_im",
+    state = "central",
+    reason = paste(
+      "`ev_iv` doses `central` and is solved with `ui_iv`; `ev_im` doses `depot` and",
+      "observes `central`"
+    )
   )
 )
 
 # Records whose dose rows the reader cannot tell from their observation rows,
 # so an observed state of the article's model reads as dosed. Each record is
 # named so the entry can be checked by hand.
-articleUnpairedDoses <- data.frame(
-  model = "Morris_2011_telapristone",
-  state = c("central", "central_cdb4453"),
-  reason = paste(
-    "the steady-state events copy `one_subject$cmt` and `one_subject$evid` into a",
-    "multi-subject table; only the `depot` rows of `one_subject` have evid 1, and",
-    "`central` / `central_cdb4453` are its observation rows"
+articleUnpairedDoses <- rbind(
+  data.frame(
+    model = "Morris_2011_telapristone",
+    state = c("central", "central_cdb4453"),
+    reason = paste(
+      "the steady-state events copy `one_subject$cmt` and `one_subject$evid` into a",
+      "multi-subject table; only the `depot` rows of `one_subject` have evid 1, and",
+      "`central` / `central_cdb4453` are its observation rows"
+    )
+  ),
+  data.frame(
+    model = "Fors_2020_rifampicin_isoniazid_pyrazinamide_ethambutol_qsp",
+    state = c("central_rif", "central_inh", "central_pza", "central_emb"),
+    reason = paste(
+      "`build_sd_ev()` takes the dose and observation compartments as arguments",
+      "(`a$cmt_d`, `a$cmt_o`); each dose goes into its `depot_*` and each `central_*` is",
+      "the observation compartment"
+    )
   )
 )
 

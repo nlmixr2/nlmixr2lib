@@ -1,0 +1,51 @@
+names:
+- RRT_CVVHDF_STATUS
+type: binary
+scope: general
+units: (binary)
+description: '1 = the subject''s continuous renal-replacement modality is continuous
+  venovenous hemodiafiltration (CVVHDF), which combines a diffusive dialysate stream
+  with a convective ultrafiltrate / substitution stream; 0 = the subject is on the
+  reference continuous modality, continuous venovenous hemodialysis (CVVHD), which
+  is purely diffusive. This is a *modality* discriminator layered on top of `RRT_CRRT_STATUS`
+  / `RRT_CRRT_ACTIVE`, not a treatment-status flag in its own right: it says **which**
+  continuous modality, never **whether** a continuous modality is running. It is therefore
+  meaningful only while the circuit is active, and the pair (`RRT_CRRT_ACTIVE`, `RRT_CVVHDF_STATUS`)
+  is what distinguishes off-circuit from CVVHD -- the modality indicator alone cannot.
+  Use it when a paper estimates a **separate extracorporeal clearance per modality**
+  over a cohort that shares one body-PK model; a paper that pools modalities under
+  a single binary needs `RRT_CRRT_STATUS` instead, and a paper that derives the extracorporeal
+  clearance from circuit flows needs `RRT_CRRT_EFFLUENT_FLOW` (which CVVHDF and CVVHD
+  both use, the CVVHDF effluent simply being the larger by the ultrafiltration rate).'
+reference_category: 0 (CVVHD, the purely diffusive continuous modality).
+source_aliases:
+- alias: CVVHDF_STATUS
+  note: '`CVVHDF_STATUS` -- the pre-`RRT_<MODALITY>_<KIND>` form of this name, as
+    first proposed when the concept was ratified.'
+  from: bullet
+- alias: MODE
+  note: '`MODE`, `CRRT_MODE`, `RRT_MODE` -- multi-level modality columns appearing
+    in the critical-care CRRT popPK literature. Decompose a multi-level modality column
+    into one binary per non-reference modality rather than carrying an integer code.'
+  from: bullet
+example_models:
+- Broeker_2018_tigecycline.R
+- Adamiszak_2025_ceftaroline.R
+notes: 'Ratified as the first member of the anticipated modality family that the `RRT_CRRT_STATUS`
+  entry names ("a future paper that retains modality as a separate covariate (e.g.
+  CVVH vs SLED vs CVVHDF) would ... warrant its own modality-specific canonical (`RRT_CVVH_STATUS`,
+  `RRT_SLED_STATUS`, etc.)"); the maintainers ruled 2026-05-30 for a single model
+  file carrying one new binary modality canonical, CVVHD as reference. `RRT_SLED_STATUS`
+  has since been ratified on the same pattern (see its own entry); `RRT_CVVH_STATUS`
+  remains anticipated-but-unratified; add it on the same pattern when a paper retains
+  it. **Mutual exclusivity across a future multi-modality set is a convention, not
+  a data constraint** -- if a cohort spans three or more continuous modalities, carry
+  one binary per non-reference modality with all of them 0 denoting the reference,
+  exactly as `FILT_SA_MED` / `FILT_SA_LARGE` handle three filter sizes in `ButraguenoLaiseca_2022_piperacillin.R`,
+  and record the per-paper reference modality in each model''s `covariateData[[...]]$reference_category`.
+  Which modality is the reference is a per-paper fact: Broeker 2018 takes CVVHD because
+  it carries 8 of its 11 subjects, but a cohort dominated by CVVHDF would reasonably
+  invert that, and the canonical''s 1-level always means CVVHDF regardless.'
+gloss: canonical for the continuous-venovenous-hemodiafiltration modality indicator
+  within a continuous-RRT cohort
+section: Renal-replacement-therapy (RRT) family -- section-header policy

@@ -1,0 +1,20 @@
+names:
+- T_DIAG_ATOPIC_DERMATITIS
+type: continuous
+scope: general
+units: years
+description: Duration of atopic dermatitis at study entry -- time elapsed since the
+  diagnosis of atopic dermatitis -- in years. Continuous and time-fixed per subject.
+source_aliases:
+- alias: T_DIAG_AD
+  note: '`T_DIAG_AD` -- an earlier, unregistered spelling of this concept.'
+  from: bullet
+example_models: FDA_2022_upadacitinib_iga01.R
+notes: 'Reference: continuous. In the founding model it enters centred at the analysis-set
+  median of 20 years, `exp(theta * (T_DIAG_ATOPIC_DERMATITIS - 20))` on EC50. Member
+  of the auto-approved `T_<event>` family alongside `T_DIAG_DIAB`, `T_DIAG_CANCER`
+  and `T_DIAG_CD`. The disease is spelled out because `AD` already means Alzheimer''s
+  disease in `DIS_AD`, matching the spelled-out disease indicator `DIS_ATOPIC_DERMATITIS`.
+  Distinct from that indicator, which records the diagnosis itself.'
+gloss: canonical for time since atopic dermatitis diagnosis
+section: Disease / treatment history

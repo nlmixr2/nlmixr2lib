@@ -214,21 +214,21 @@ Mukherjee_2018_amlodipine <- function() {
     # Table 1, 'Optimized parameters': Q_SAC = 90 L/h. Reported in absolute
     # L/h, so unlike the volumes it is not weight-scaled.
 
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Exponent of body weight on vc and vp (unitless)")
     # Structural, not estimated: Table 1 reports both volumes in L/kg, which
     # is exactly linear scaling.
 
-    e_conmed_rtv_fdepot <- fixed(1.3783)
+    cov_conmed_rtv_fdepot <- fixed(1.3783)
     label("Ritonavir multiplier on oral bioavailability (unitless)")
-    # Back-solved together with e_conmed_rtv_cl so that a 5 mg single oral
+    # Back-solved together with cov_conmed_rtv_cl so that a 5 mg single oral
     # dose reproduces both ritonavir ratios predicted in Table 4, Menon
     # et al. row: Cmax ratio 1.42 and AUC-infinity ratio 2.28. Empirical,
     # not mechanistic - see covariateData[['CONMED_RTV']].
 
-    e_conmed_rtv_cl <- fixed(0.6045)
+    cov_conmed_rtv_cl <- fixed(0.6045)
     label("Ritonavir multiplier on systemic clearance (unitless)")
-    # Partner of e_conmed_rtv_fdepot; 1.3783 / 0.6045 = 2.28, the predicted
+    # Partner of cov_conmed_rtv_fdepot; 1.3783 / 0.6045 = 2.28, the predicted
     # AUC-infinity ratio of Table 4, Menon et al. row.
 
     # ---- Systolic blood pressure model -------------------------------
@@ -286,10 +286,10 @@ Mukherjee_2018_amlodipine <- function() {
     ka <- exp(lka)
     tlag <- exp(ltlag)
     q <- exp(lq)
-    vc <- exp(lvc) * (WT / wtref)^e_wt_vc_vp
-    vp <- exp(lvp) * (WT / wtref)^e_wt_vc_vp
-    cl <- exp(lcl) * e_conmed_rtv_cl^CONMED_RTV
-    fdepot <- exp(lfdepot) * e_conmed_rtv_fdepot^CONMED_RTV
+    vc <- exp(lvc) * (WT / wtref)^cov_wt_vc_vp
+    vp <- exp(lvp) * (WT / wtref)^cov_wt_vc_vp
+    cl <- exp(lcl) * cov_conmed_rtv_cl^CONMED_RTV
+    fdepot <- exp(lfdepot) * cov_conmed_rtv_fdepot^CONMED_RTV
 
     kel <- cl / vc
     k12 <- q / vc

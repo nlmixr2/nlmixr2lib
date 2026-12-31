@@ -212,7 +212,7 @@ arch <- readModelDb("PK_2cmt_tmdd_qss") |>
   rxode2::zeroRe() |>
   rxode2::ini(
     lcl = log(0.046 * VC), lvc = log(VC), lvp = log(VC * 0.902 / 0.725), lq = log(0.902 * VC),
-    lT0 = log(0.00657), lkdeg = log(17.3), lkint = log(0.170), lkss = log(kss)
+    lt0 = log(0.00657), lkdeg = log(17.3), lkint = log(0.170), lkss = log(kss)
   )
 s_arch <- do.call(rxode2::rxSolve, c(list(arch, ev6, returnType = "data.frame"), tight))
 
@@ -372,7 +372,7 @@ s7_red <- do.call(
 arch1 <- readModelDb("PK_1cmt_tmdd_full") |>
   rxode2::zeroRe() |>
   rxode2::ini(
-    lcl = log(0.024), lvc = log(1), lT0 = log(0.03), lkdeg = log(0.823),
+    lcl = log(0.024), lvc = log(1), lt0 = log(0.03), lkdeg = log(0.823),
     lkint = log(0.201), lkon = log(0.592), lkoff = log(0.9)
   )
 s_arch1 <- do.call(rxode2::rxSolve, c(list(arch1, ev7, returnType = "data.frame"), tight))

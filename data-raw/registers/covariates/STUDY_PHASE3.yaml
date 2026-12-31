@@ -1,0 +1,44 @@
+names:
+- STUDY_PHASE3
+type: binary
+scope: general
+units: (binary)
+description: 1 = record from a phase III study in the pooled analysis, 0 = record
+  from an earlier-phase (phase I / II) study. Per-record (study-fixed) binary indicator.
+  Use when a source paper pools early-phase and phase III data and stratifies a model
+  component by development phase as a whole rather than by individual trial -- the
+  usual reason being that the phase III trials share a sparse (trough-only) sampling
+  design while the early-phase studies contributed the rich profiles, so the two strata
+  need different residual-error models.
+reference_category: 0 (the pooled phase I / II studies).
+source_aliases:
+- alias: STUD
+  note: '`STUD` -- Willmann 2019 supplementary NONMEM `$INPUT` column, an integer
+    Bayer study number branched in `$ERROR` as `IF(STUD.EQ.11826)`, with `11826` the
+    phase I study and `11643` the phase III study. Derive `STUDY_PHASE3 = as.integer(STUD
+    == 11643)`.'
+  from: bullet
+example_models:
+- Rich_2026_momelotinib.R
+- Vaddady_2020_doravirine.R
+- Javidi_2026_psoriaticDisease_bridging_mbma.R
+- Javidi_2026_psa_acr50_acr70_wk16_mbma.R
+- Javidi_2026_psa_acr50_acr70_wk24_mbma.R
+- Roshammar_2021_dabigatran.R
+- Ide_2022_elotuzumab.R
+- Willmann_2019_moxifloxacin.R
+- Li_2021_tedizolid.R
+- Goeyvaerts_2026_canagliflozin.R
+- Beck_2022_elagolix.R
+- Chen_2019_cinacalcet.R
+notes: Sibling of the trial-named `STUDY_<id>` members, but the id names a development
+  *phase stratum* rather than one trial, which is what makes the column reusable across
+  papers (hence general rather than specific scope). Prefer the trial-named indicators
+  when the source estimates a genuinely per-trial effect; use this one only when the
+  source itself pools by phase. Distinct from `STUDY_PHASE2A` / `STUDY_PHASE2B`, which
+  despite their names are indicators for two *specific* vupanorsen trials rather than
+  phase strata. A model using this column should state in `covariateData[[STUDY_PHASE3]]$notes`
+  which value a user should set when simulating, since the choice changes only the
+  residual error and not the typical-value prediction.
+gloss: canonical for pooled phase III study-stratum indicator
+section: Formulation / assay / study

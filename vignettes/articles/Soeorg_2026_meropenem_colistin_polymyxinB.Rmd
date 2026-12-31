@@ -72,27 +72,27 @@ method.
 
 | Element | Value in the model | Source |
 |---|---|---|
-| Logistic growth with killing | `d/dt(cfu) <- (kg * (1 - cfu / 10^bmax) - kkill) * cfu` | Eq 1 |
+| Logistic growth with killing | `d/dt(cfu) <- (kgrow * (1 - cfu / 10^bmax) - kkill) * cfu` | Eq 1 |
 | Initial count | `cfu(0) <- 10^INOC_LOG10CFU` | Eq 2 |
 | Two-state attenuation, on only while drug is present | `aron_*`, `aroff_*` | Eq 3-6 |
-| Meropenem Emax inoculum effect | `emax_mero * (INOC/6)^e_inoc_emax_mero` | Eq 7 |
-| Colistin/polymyxin B Emax at 8 log10 inoculum | `emax_col * e_inoc8_emax_col^I(INOC = 8)` | Eq 8 |
+| Meropenem Emax inoculum effect | `emax_mero * (INOC/6)^cov_inoc_emax_mero` | Eq 7 |
+| Colistin/polymyxin B Emax at 8 log10 inoculum | `emax_col * cov_inoc8_emax_col^I(INOC = 8)` | Eq 8 |
 | Meropenem kill | Emax x thetaBL x (1 + Int_Emax) x (1 - R_on) x C / (EC50 x MIC x (1 - Int_EC50) + C) | Eq 9 |
 | Colistin/polymyxin B kill | Emax x (1 - R_on) x C / (EC50 x MIC + C) | Eq 10 |
 | GPDI terms | Delta x C_COLPMB / (EC50_INTER x MIC_COLPMB + C_COLPMB) | Eq 11 |
 | Bliss independence | `kkill = K_MERO + K_COLPMB - (K_MERO/Emax_MERO)(K_COLPMB/Emax_COLPMB) Eref`, `Eref = max(Emax)` | Eq 12-13 |
-| `lkg` | 0.33 (Kgrowth = exp(0.33) = 1.39 1/h) | Table 1 Kgrowth 0.33, read as the log-scale estimate (see below) |
-| `log10bmax` | 8.41 log10 CFU/mL | Table 1 Bmax |
-| `etalog10bmax` | 0.11^2 | Table 1, Bmax IIV SD 0.11 |
+| `lkgrow` | 0.33 (Kgrowth = exp(0.33) = 1.39 1/h) | Table 1 Kgrowth 0.33, read as the log-scale estimate (see below) |
+| `log10_cfumax` | 8.41 log10 CFU/mL | Table 1 Bmax |
+| `etalog10_cfumax` | 0.11^2 | Table 1, Bmax IIV SD 0.11 |
 | `emax_mero` | 3.47 1/h | Table 1 EmaxMERO |
 | `kon_mero` | 0.033 1/h | Table 1 Katten,MERO |
-| `e_inoc_emax_mero` | -0.63 | Table 1 gammaMERO |
-| `e_carbapenemase_emax_mero` | 0.83 | Table 1 thetaBL |
+| `cov_inoc_emax_mero` | -0.63 | Table 1 gammaMERO |
+| `cov_carbapenemase_emax_mero` | 0.83 | Table 1 thetaBL |
 | `lec50_mero` | log(1), fixed | Table 1 EC50MERO "Fixed to MIC" |
 | `etalec50_mero` | 1.13^2 | Table 1, EC50MERO IIV SD 1.13 |
 | `emax_col` | 3.62 1/h | Table 1 EmaxCOLPMB |
 | `kon_col` | 0.075 1/h | Table 1 Katten,COLPMB |
-| `e_inoc8_emax_col` | 0.005 | Table 1 gammaCOLPMB |
+| `cov_inoc8_emax_col` | 0.005 | Table 1 gammaCOLPMB |
 | `lec50_col` | log(0.33) | Table 1 EC50COLPMB (x MIC; linear in the MIC, Table S2 model P6) |
 | `etalec50_col` | 1.35^2 | Table 1, EC50COLPMB IIV SD 1.35 |
 | `int_emax_col_mero` | 0.29 | Table 1 Delta_Emax |
@@ -107,21 +107,21 @@ th <- mod$theta
 om <- diag(mod$omega)
 paper <- tribble(
   ~parameter,                  ~paper, ~file,
-  "lkg (Kgrowth, log scale)",   0.33,  th[["lkg"]],
-  "log10bmax",                  8.41,  th[["log10bmax"]],
+  "lkg (Kgrowth, log scale)",   0.33,  th[["lkgrow"]],
+  "log10_cfumax",                  8.41,  th[["log10_cfumax"]],
   "emax_mero",                  3.47,  th[["emax_mero"]],
   "kon_mero",                   0.033, th[["kon_mero"]],
-  "e_inoc_emax_mero",          -0.63,  th[["e_inoc_emax_mero"]],
-  "e_carbapenemase_emax_mero",  0.83,  th[["e_carbapenemase_emax_mero"]],
+  "cov_inoc_emax_mero",          -0.63,  th[["cov_inoc_emax_mero"]],
+  "cov_carbapenemase_emax_mero",  0.83,  th[["cov_carbapenemase_emax_mero"]],
   "EC50_MERO (x MIC)",          1,     exp(th[["lec50_mero"]]),
   "emax_col",                   3.62,  th[["emax_col"]],
   "kon_col",                    0.075, th[["kon_col"]],
-  "e_inoc8_emax_col",           0.005, th[["e_inoc8_emax_col"]],
+  "cov_inoc8_emax_col",           0.005, th[["cov_inoc8_emax_col"]],
   "EC50_COLPMB (x MIC)",        0.33,  exp(th[["lec50_col"]]),
   "int_emax_col_mero",          0.29,  th[["int_emax_col_mero"]],
   "int_ec50_col_mero",          1,     th[["int_ec50_col_mero"]],
   "addSd",                      1.21,  th[["addSd"]],
-  "IIV SD, Bmax",               0.11,  sqrt(om[["etalog10bmax"]]),
+  "IIV SD, Bmax",               0.11,  sqrt(om[["etalog10_cfumax"]]),
   "IIV SD, EC50_MERO",          1.13,  sqrt(om[["etalec50_mero"]]),
   "IIV SD, EC50_COLPMB",        1.35,  sqrt(om[["etalec50_col"]])
 )
@@ -175,10 +175,10 @@ parameters, so they must agree to solver precision.
 ```{r growth-closed-form}
 ev_g <- kill_events(seq(0, 24, by = 1), INOC_LOG10CFU = c(4, 6, 8))
 sim_g <- as.data.frame(solve_typ(ev_g, keep = covs))
-kg <- exp(th[["lkg"]])
-bmax <- 10^th[["log10bmax"]]
+kgrow <- exp(th[["lkgrow"]])
+bmax <- 10^th[["log10_cfumax"]]
 sim_g <- sim_g |>
-  mutate(closed = log10(bmax / (1 + (bmax / 10^INOC_LOG10CFU - 1) * exp(-kg * time))))
+  mutate(closed = log10(bmax / (1 + (bmax / 10^INOC_LOG10CFU - 1) * exp(-kgrow * time))))
 stopifnot(max(abs(sim_g$log_cfu - sim_g$closed)) < 1e-4)
 ggplot(sim_g, aes(time, log_cfu, colour = factor(INOC_LOG10CFU))) +
   geom_line() +
@@ -448,7 +448,7 @@ drug PK of its own; drug concentrations are inputs.
   implausible.
 * **Interisolate variability on Bmax.** The paper uses exponential IIV, and Table 1
   gives Bmax on the log10 scale (8.41), so the eta multiplies the log10 carrying
-  capacity: `log10bmax * exp(eta)`.
+  capacity: `log10_cfumax * exp(eta)`.
 * **Inoculum-8 indicator.** Eq 8 switches on at an inoculum of 8 log10 CFU/mL (the
   intended inocula were 4, 5, 6, 7 and 8). The model codes it as
   `INOC_LOG10CFU >= 7.5`.

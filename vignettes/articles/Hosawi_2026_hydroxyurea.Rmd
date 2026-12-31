@@ -58,9 +58,9 @@ cohorts below. The same information is in the model's `population` metadata.
 | `lq` | 4.4 L/h | Table 1, `Q (L/h)` |
 | `lvp` | 19.1 L | Table 1, `V2 (L)` |
 | `lq_milk` | 2.3 L/h | Table 1, `CL plasma-milk (L/h)` |
-| `lvmilk` | 0.79 L | Table 1, `VM (L)` |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed), reference 70 kg | Methods, "Covariate analysis"; Table 1 units and footnote |
-| `etalcl`, `etalvc`, `etalka`, `etaltlag`, `etalq_milk`, `etalvmilk` | 27.4, 42.3, 114, 43.7, 51.7, 23.2 CV% | Table 1, IIV rows; converted with Eq. 2, omega^2 = log(1 + CV^2) |
+| `lv_milk` | 0.79 L | Table 1, `VM (L)` |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 (fixed), reference 70 kg | Methods, "Covariate analysis"; Table 1 units and footnote |
+| `etalcl`, `etalvc`, `etalka`, `etaltlag`, `etalq_milk`, `etalv_milk` | 27.4, 42.3, 114, 43.7, 51.7, 23.2 CV% | Table 1, IIV rows; converted with Eq. 2, omega^2 = log(1 + CV^2) |
 | `propSd` (plasma) | 0.15 | Table 1, `Prop.Err.(CV%)` = 15.0 |
 | `addSd_Cmilk` (milk) | 1.12 ug/mL | Table 1, `Add.Err.` = 1.12 ug/mL |
 | Infant milk intake, Eq. 3 | 160.39 x 0.232/(0.232 - 0.00252) x (exp(-0.00252 age) - exp(-0.232 age)) mL/kg/day, age in days | Methods, Eq. 3 (vignette only) |

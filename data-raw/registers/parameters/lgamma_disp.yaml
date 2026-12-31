@@ -1,0 +1,19 @@
+names:
+- lgamma_disp
+type: log-transformed-pk
+role: Log of the slowest (terminal-phase) hybrid rate constant `gamma` / `lambda3`
+  of a three-compartment (tri-exponential) disposition (1 / time), the smallest of
+  the three exponents whose sum is `kel + k12 + k21 + k13 + k31`. Bare form inside
+  `model()` is `gamma_disp`. Used with `lalpha` and `lbeta` when a source reports
+  the model on its macro (tri-exponential) scale.
+source_aliases:
+- alias: Gamma
+  note: '`Gamma` / `tvGamma` -- Reed 2024 Table 2.'
+  from: bullet
+example_models: Reed_2024_fentanyl_horse.R
+notes: Ratified by the maintainers 2026-12-10. The `_disp` suffix keeps the disposition
+  exponent clear of `lgamma` (Friberg myelosuppression feedback and TGI growth exponents)
+  and of `lwgamma` (Weibull time exponent).
+gloss: canonical log-transformed terminal hybrid disposition rate constant of a three-compartment
+  disposition
+section: Log-transformed structural PK parameters

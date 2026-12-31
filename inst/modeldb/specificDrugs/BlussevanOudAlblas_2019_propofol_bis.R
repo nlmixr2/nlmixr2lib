@@ -224,15 +224,15 @@ BlussevanOudAlblas_2019_propofol_bis <- function() {
     # Residual error.
     #
     # PK: Eq. 2 is additive on the LOG scale (Y_ij = log(cpred_ij) +
-    # eps_ij), which the Methods call 'a proportional error model' and
-    # which is proportional in nlmixr2's linear space. Table 2 prints the
-    # term as a percentage, '19.0%', so the proportional SD is 0.19.
+    # eps_ij), which the Methods call 'a proportional error model'.
+    # Table 2 prints the term as a percentage, '19.0%', so the log-scale
+    # SD is 0.19.
     #
     # PD: Eq. 5 is additive on the BIS scale (Y_ij = PDpred_ij + eps_ij)
     # and Table 3 prints the variance, so the additive SD is sqrt(59.5).
     # -----------------------------------------------------------------
-    propSd <- 0.19
-    label("Proportional residual error on whole-blood propofol (fraction)") # Table 2: sigma^2 = 19.0% (CV 11.9%)
+    expSd <- 0.19
+    label("Residual SD on the log scale, whole-blood propofol (unitless)") # Table 2: sigma^2 = 19.0% (CV 11.9%)
     addSd_BIS <- 7.713624
     label("Additive residual error on BIS; BIS units (unitless)") # Table 3: sigma^2 BIS = 59.5 (CV 11.1%); SD = sqrt(59.5)
   })
@@ -290,7 +290,7 @@ BlussevanOudAlblas_2019_propofol_bis <- function() {
     effect1_pos <- max(effect1, 0)
     BIS <- e0 - imax * effect1_pos^hill / (ec50^hill + effect1_pos^hill)
 
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
     BIS ~ add(addSd_BIS)
   })
 }

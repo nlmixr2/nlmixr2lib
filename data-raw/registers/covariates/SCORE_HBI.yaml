@@ -1,0 +1,28 @@
+names:
+- SCORE_HBI
+type: continuous
+scope: general
+units: (score)
+description: 'Harvey-Bradshaw Index (HBI) clinical disease-activity score for Crohn''s
+  disease (Harvey and Bradshaw, Lancet 1980; 1:514), summing five clinical items:
+  general well-being (0-4), abdominal pain (0-3), number of liquid stools per day
+  (1 point per stool), abdominal mass (0-3), and complications (1 point per complication).
+  Higher values indicate more active disease (<5 remission, 5-7 mild, 8-16 moderate,
+  >16 severe). Usually recorded at baseline (time-fixed per subject) unless a model
+  specifies time-varying HBI; document the timing and any imputation of missing values
+  (for example, assigning the cohort median to ulcerative colitis patients in a pooled
+  IBD analysis) in `covariateData[[SCORE_HBI]]$notes`.'
+source_aliases:
+- alias: HBI
+  note: '`HBI` -- Buurman 2015 Table 1a, Table 3, and Equation 2.'
+  from: bullet
+example_models: Buurman_2015_infliximab.R
+notes: 'Reference: continuous regressor; centring and functional form are model-specific
+  (reference 6, the cohort baseline median, in Buurman 2015). Member of the `SCORE_<instrument>`
+  clinical disease-activity score family alongside the other IBD instruments (`SCORE_CDAI`,
+  `SCORE_SESCD`, `SCORE_PMAYO`, `SCORE_MAYO`, `SCORE_AMAYO`, `SCORE_MAYO_E`). A simpler
+  clinical alternative to `SCORE_CDAI` that does not require a 7-day patient diary
+  or haematocrit. Ratified by the maintainers alongside the Buurman 2015 infliximab
+  extraction.'
+gloss: canonical for Harvey-Bradshaw Index
+section: Inflammatory-bowel-disease disease-activity covariates

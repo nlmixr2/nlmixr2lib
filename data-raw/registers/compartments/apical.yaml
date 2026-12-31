@@ -1,0 +1,19 @@
+names:
+- apical
+role: Well-mixed culture medium above the cell monolayer in a transwell insert, carried
+  as a drug amount; the dosed chamber of an apical-to-basolateral permeation run.
+  Exchanges with the apical face of the monolayer (often through an equilibrium partition,
+  `C_cell(0) = kp_monolayer * Capical`) and may carry a cellular metabolic loss. Observable
+  `Capical = apical / v_apical`.
+source_aliases:
+- alias: c_a
+  note: '`c_a`, `N_a` -- Tarnoki-Zach 2023 Equations 19 and 22 (apical concentration
+    and amount); `h_a` (apical medium height) in the deposited `cell-sim-4` notebook.'
+  from: bullet
+example_models: TarnokiZach_2023_tb501_invitro.R
+notes: Pairs with [[basolateral]]. Use for a cell-culture transwell or any polarised-barrier
+  insert (Caco-2, MDCK, endothelial and epithelial barrier models); a model of the
+  apical surface of a tissue in vivo (airway lining fluid, gut lumen) uses its anatomical
+  compartment (`elf`, `gut_lumen`) instead.
+gloss: canonical apical (upper) chamber medium of a transwell assay
+section: In-vitro transwell media (`apical` / `basolateral`)

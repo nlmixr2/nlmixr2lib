@@ -1,0 +1,22 @@
+names:
+- prob_pathologic_response
+role: 'Probability (0..1) that a patient has a pathological response in the resection
+  specimen after neoadjuvant (pre-operative) therapy, in a static landmark exposure-response
+  logistic model evaluated at surgery. The response definition is the source''s: in
+  Zielhuis 2026 (urothelial cancer, NABUCCO) a responder has ypT0/Tis/Ta/T1N0 disease,
+  and a non-responder ypT2 or higher or node-positive disease.'
+source_aliases:
+- alias: PResponse
+  note: '`PResponse` -- Zielhuis 2026 Equation 3; `PROB` in its control stream.'
+  from: header
+- alias: PROB
+  note: '`PResponse` -- Zielhuis 2026 Equation 3; `PROB` in its control stream.'
+  from: header
+example_models: Zielhuis_2026_ipilimumab_nivolumab_response.R
+notes: 'A probability output in `[0, 1]`, following the `prob_<endpoint>` shape. Distinct
+  from the imaging-based tumour-response outputs `prob_orr_central` / `prob_orr_investigator`:
+  the outcome is read from the surgical specimen once, at resection, not from serial
+  scans. A pathological complete response (ypT0N0) only would be a narrower endpoint
+  and should take its own name.'
+gloss: canonical pathological-response-at-resection probability output
+section: Paper-specific PD-endpoint output states

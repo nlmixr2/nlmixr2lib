@@ -1,0 +1,21 @@
+names:
+- lt_mp
+- lt_plt
+- lt_ret
+- mcfu
+- mnor
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  lt_mp: log-transformed mean lifespan of megakaryocyte precursor cells.
+  lt_plt: log-transformed mean lifespan of platelets.
+  lt_ret: log-transformed mean residence time of reticulocytes.
+  mcfu: base-two logarithm of CFU-E cells generated per BFU-E cell in an erythropoiesis
+    model.
+  mnor: base-two logarithm of normoblasts generated per CFU-E cell in an erythropoiesis
+    model.
+example_models:
+- Cao_2025_ferricCarboxymaltose_rat.R
+- Fan_2023_rHuEPO_romiplostim_rat.R
+gloss: canonical parameters shared by the Cao 2025 and Fan 2023 models
+section: Parameters shared within one model lineage

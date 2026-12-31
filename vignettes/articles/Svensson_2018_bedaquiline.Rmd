@@ -48,7 +48,7 @@ Per-parameter origins are recorded as inline comments next to each `ini()` entry
 | Parameter / equation | Value | Source |
 |---|---|---|
 | `lmat` (mean absorption time) | log(2.63) | Table 2 "MAT (h) = 2.63" (RSE 5.0%) |
-| `nn_fix` (transit compartments) | fixed(4) | Table 2 "NN = 4.00" (RSE 10.9%); held as integer 4 in this ODE chain |
+| `ntr` (transit compartments) | fixed(4) | Table 2 "NN = 4.00" (RSE 10.9%); held as integer 4 in this ODE chain |
 | `lcl` (CL/F, BDQ) | log(5.67) | Table 2 "CL_BDQ/F = 5.67 L/h" (RSE 10.1%) |
 | `lvc` (Vc/F, BDQ) | log(130) | Table 2 "V_BDQ/F = 130 L" (RSE 6.1%) |
 | `lq` (Q1/F, BDQ) | log(6.33) | Table 2 "Q_BDQ,1/F = 6.33 L/h" (RSE 9.6%) |
@@ -60,7 +60,7 @@ Per-parameter origins are recorded as inline comments next to each `ini()` entry
 | `lq_m2` (Q_M2/(F*fm)) | log(126) | Table 2 "Q_M2/F/fm = 126 L/h" (RSE 12.9%) |
 | `lvp_m2` (Vp_M2/(F*fm)) | log(3450) | Table 2 "VP_M2/F/fm = 3450 L" (RSE 11.7%) |
 | `lfdepot` | fixed(log(1)) | derived; F = 1 anchor for the F-relative CL and V parameterisation |
-| `e_susp_mat` (formulation effect) | 0.23 | Table 2 "Effect of suspending on MAT (%) = 23" (RSE 43.0%; 95% CI 2.1-48%, P = 0.03) |
+| `cov_susp_mat` (formulation effect) | 0.23 | Table 2 "Effect of suspending on MAT (%) = 23" (RSE 43.0%; 95% CI 2.1-48%, P = 0.03) |
 | Block IIV CL_BDQ / CL_M2 (var 0.02882, 0.04117; cor 0.085) | | Table 2 IIV CL_BDQ = 17.1%, IIV CL_M2 = 20.5%, cor 8.5% |
 | Diagonal IIV V_BDQ (var 0.07704) | | Table 2 IIV V_BDQ = 28.3% CV |
 | Diagonal IIV Q1_BDQ (var 0.02949) | | Table 2 IIV Q_BDQ,1 = 17.3% CV |
@@ -270,7 +270,7 @@ Convert published values to the packaged units (mg/L = ng/mL / 1000, mg/L * h = 
 
 The simulated NCA above can be inspected directly; small differences (within ~20%) are expected from the random virtual cohort vs the actual 24 study participants. Sources of small disagreement: the published Cmax / Tmax are model-derived from the same model the packaged extraction encodes (so they are not an independent NCA target), the cohort is random not the actual 24 participants, between-subject variability propagates through the simulation, and the packaged model drops the time-varying 0-6 h residual-error weighting (`1.67x`) and the BDQ / M2 residual correlation (53.1%). Differences > 20% would prompt investigation of the model file -- they should not be tuned away.
 
-The +23% formulation effect on typical MAT (encoded as `e_susp_mat = 0.23` in `ini()`) implies a small delay in Tmax for the suspended arm (Table 3: 4.3 -> 4.9 h, +14%) and a slight decrease in typical Cmax (-5% per the paper's Discussion). Average exposure (AUC) is unchanged.
+The +23% formulation effect on typical MAT (encoded as `cov_susp_mat = 0.23` in `ini()`) implies a small delay in Tmax for the suspended arm (Table 3: 4.3 -> 4.9 h, +14%) and a slight decrease in typical Cmax (-5% per the paper's Discussion). Average exposure (AUC) is unchanged.
 
 # Assumptions and deviations
 

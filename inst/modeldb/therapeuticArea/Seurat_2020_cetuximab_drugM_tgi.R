@@ -37,6 +37,8 @@ Seurat_2020_cetuximab_drugM_tgi <- function() {
     concentration = "mm (the output tumor_size is the sum of the longest diameters of target lesions, not a drug concentration)"
   )
 
+  paper_specific_parameters <- c("lres")
+
   compartmentData <- list(
     tumor_size = list(
       analyte = "tumor size (sum of the longest diameters of target lesions)",
@@ -91,7 +93,7 @@ Seurat_2020_cetuximab_drugM_tgi <- function() {
     # Exposure models (Equations 1 and 2).
     lcl_cetuximab <- fixed(log(3.9))
     label("Cetuximab clearance CL_C at BSA 1.85 m^2 (L/week)") # Table 1 CLC = 3.9 L.week-1
-    e_bsa_cl_cetuximab <- fixed(0.75)
+    cov_bsa_cl_cetuximab <- fixed(0.75)
     label("Power exponent of BSA/1.85 on cetuximab clearance (unitless)") # Equation 1 (BSA/1.85)^0.75
     lcl_drugm <- fixed(log(5.0))
     label("Clearance of drug M CL_M (L/week)") # Table 1 CLM = 5.0 L.week-1
@@ -138,7 +140,7 @@ Seurat_2020_cetuximab_drugM_tgi <- function() {
   model({
     # Equations 1 and 2: 2-week AUCs (mg*week/L), constant per subject and
     # used as regressors in the TGI model.
-    cl_cetuximab <- exp(lcl_cetuximab + e_bsa_cl_cetuximab * log(BSA / 1.85) + etalcl_cetuximab)
+    cl_cetuximab <- exp(lcl_cetuximab + cov_bsa_cl_cetuximab * log(BSA / 1.85) + etalcl_cetuximab)
     cl_drugm <- exp(lcl_drugm + etalcl_drugm)
     auc_c <- DOSE_CETUXIMAB_MGM2 * BSA / cl_cetuximab
     auc_m <- DOSE_DRUGM_MG / cl_drugm

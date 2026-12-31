@@ -113,7 +113,7 @@ Moein_2025_etrolizumab_maintenance_endorem <- function() {
       reference_category = NULL,
       notes = paste0(
         "Linear effect on the logit, CENTERED at the reference score of ",
-        "12.0: e_sescd_endorem * (SCORE_SESCD - 12.0). Table S9 ",
+        "12.0: cov_sescd_endorem * (SCORE_SESCD - 12.0). Table S9 ",
         "footnote b defines the intercept patient as having 'SES-CD ",
         "score: 12.0', and the centering is what makes the printed ",
         "intercept a probability at the reference. A higher baseline ",
@@ -178,11 +178,11 @@ Moein_2025_etrolizumab_maintenance_endorem <- function() {
     # ----- Exposure slope (log-odds per ug/mL) -----
     # The steepest slope of the six models, acting on the lowest
     # baseline probability.
-    e_ctrough_endorem <- 0.257; label("Log-odds of endoscopic remission at end of maintenance per ug/mL of single-dose week-4 trough (unitless)")  # Table S9 'ER effect' = 0.257 (RSE 29.0%, P < 0.01); main-text Table 2 gives the same value with P = 0.000555
+    cov_ctrough_endorem <- 0.257; label("Log-odds of endoscopic remission at end of maintenance per ug/mL of single-dose week-4 trough (unitless)")  # Table S9 'ER effect' = 0.257 (RSE 29.0%, P < 0.01); main-text Table 2 gives the same value with P = 0.000555
 
     # ----- Covariate effects on the logit -----
-    e_colon_endorem <- 1.03;    label("Log-odds shift for colon-only vs ileocolonic disease location (unitless)")             # Table S9 'Disease location Colon only' = 1.03 (RSE 39.7%, P < 0.05)
-    e_sescd_endorem <- -0.0765; label("Log-odds shift per SES-CD point above the reference score of 12.0 (unitless)")         # Table S9 'SES-CD effect' = -0.0765 (RSE 43.3%, P < 0.05); units 'LO per score'
+    cov_colon_endorem <- 1.03;    label("Log-odds shift for colon-only vs ileocolonic disease location (unitless)")             # Table S9 'Disease location Colon only' = 1.03 (RSE 39.7%, P < 0.05)
+    cov_sescd_endorem <- -0.0765; label("Log-odds shift per SES-CD point above the reference score of 12.0 (unitless)")         # Table S9 'SES-CD effect' = -0.0765 (RSE 43.3%, P < 0.05); units 'LO per score'
 
     # Ileum-only was NOT retained for this endpoint (Table S9 leaves the
     # cell blank; Figure 4h states ileum-only is predicted identically to
@@ -190,7 +190,7 @@ Moein_2025_etrolizumab_maintenance_endorem <- function() {
     # so it reads unmistakably as a structural zero rather than an
     # estimate, to keep the data-column contract uniform across the
     # six-model family.
-    e_ileum_endorem <- fixed(0); label("Log-odds shift for ileum-only vs ileocolonic disease location, not retained by the source model and held at a structural zero (unitless)")  # Table S9: no ileum-only row for endoscopic remission; Figure 4h caption confirms ileum only is predicted identically to ileum and colon
+    cov_ileum_endorem <- fixed(0); label("Log-odds shift for ileum-only vs ileocolonic disease location, not retained by the source model and held at a structural zero (unitless)")  # Table S9: no ileum-only row for endoscopic remission; Figure 4h caption confirms ileum only is predicted identically to ileum and colon
 
     # ----- No between-subject variability, no residual error -----
     addSd_prob_endorem <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
@@ -203,10 +203,10 @@ Moein_2025_etrolizumab_maintenance_endorem <- function() {
     # vanishes for a reference patient and logite0 alone remains.
     logit_endorem <-
       logite0 +
-      e_ctrough_endorem * CTROUGH +
-      e_ileum_endorem * DISLOC_ILEUM +
-      e_colon_endorem * DISLOC_COLON +
-      e_sescd_endorem * (SCORE_SESCD - 12.0)
+      cov_ctrough_endorem * CTROUGH +
+      cov_ileum_endorem * DISLOC_ILEUM +
+      cov_colon_endorem * DISLOC_COLON +
+      cov_sescd_endorem * (SCORE_SESCD - 12.0)
 
     prob_endorem <- expit(logit_endorem)
 

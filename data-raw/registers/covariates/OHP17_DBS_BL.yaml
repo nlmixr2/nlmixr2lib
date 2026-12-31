@@ -1,0 +1,34 @@
+names:
+- OHP17_DBS_BL
+type: continuous
+scope: specific
+units: nmol/L
+description: Per-subject 17-alpha-hydroxyprogesterone (17-OHP) concentration measured
+  in a dried blood spot (DBS, whole blood on filter paper) before the hydrocortisone
+  dose. 17-OHP is the cortisol precursor that accumulates in congenital adrenal hyperplasia
+  (CAH, 21-hydroxylase deficiency) and the key biomarker for titrating glucocorticoid
+  replacement; hydrocortisone suppresses it through negative feedback on ACTH. In
+  indirect-response models of that feedback the observed baseline is the initial condition
+  of the 17-OHP state and, with the degradation rate constant, sets the zero-order
+  synthesis rate (`ksyn = baseline * kdeg`), so the model needs no estimated typical
+  baseline.
+source_aliases:
+- alias: ODV
+  note: '`ODV` / `BASEDV` / `OHPBASE` (the baseline record) -- Stachanow 2023 Supplementary
+    NONMEM code (`BASEDV = ODV`; `OHPBASE = BASEDV*EXP(ETA(3)*THETA(3))`); `17-OHPBASE`
+    in Table 1. Same orientation and units, no transformation.'
+  from: bullet
+example_models: Stachanow_2023_hydrocortisone.R
+notes: 'Reference: not a centred covariate effect; used directly as an initial condition
+  and in the synthesis-rate back-calculation. Values below the assay LLOQ are a modelling
+  choice to record per model (Stachanow 2023 entered LLOQ / 2 = 0.65 nmol/L). Member
+  of the `<ANALYTE>_BL` baseline-concentration family (`D25OH_BL`, `GLN_BL`, `HGB_BL`,
+  `PLAQUE_BL`, `FEV1_BL`). The matrix is part of the name because 17-OHP concentrations
+  differ several-fold between matrices: Stachanow 2023 observed a median plasma /
+  DBS ratio of 9.29 at baseline in the same children. A plasma or serum 17-OHP baseline
+  must therefore ratify its own name (for example `OHP17_BL` for plasma) rather than
+  reuse this one. Venous and capillary DBS 17-OHP agreed in the same paper''s Bland-Altman
+  / Passing-Bablok comparison, so either DBS source fits this canonical.'
+gloss: canonical for baseline (pre-dose) 17-alpha-hydroxyprogesterone concentration
+  in a dried blood spot
+section: Nutritional status

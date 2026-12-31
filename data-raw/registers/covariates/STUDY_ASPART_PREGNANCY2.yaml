@@ -1,0 +1,18 @@
+names:
+- STUDY_ASPART_PREGNANCY2
+type: binary
+scope: specific
+units: (binary)
+description: '1 = the profile comes from study 2 of Goudie 2015 (12 pregnant women
+  with type 1 diabetes studied twice in mid gestation, 12-33 weeks, with standardised
+  meals, snacks and exercise: three 20-min walks and two 50-min treadmill sessions);
+  0 = study 1 (10 women studied in early, 12-16 weeks, and late, 28-32 weeks, gestation
+  under sedentary conditions).'
+reference_category: 0 (study 1).
+example_models: Goudie_2015_insulinAspart.R
+notes: Member of the `STUDY_<id>` family. The two studies are Murphy et al. 2011 (closed
+  loop in early and late pregnancy) and Murphy et al. 2012 (closed loop with exercise)
+  as cited by Goudie 2015.
+gloss: canonical for the second (exercise) study of the Goudie 2015 insulin aspart
+  pregnancy analysis
+section: Formulation / assay / study

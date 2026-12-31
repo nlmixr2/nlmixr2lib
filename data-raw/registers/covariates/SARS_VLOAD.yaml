@@ -1,0 +1,20 @@
+names:
+- SARS_VLOAD
+type: continuous
+scope: specific
+units: log10 copies/mL
+description: Baseline (pre-treatment) SARS-CoV-2 viral load measured from nasopharyngeal
+  swab by RT-qPCR, reported as log10 RNA copies/mL.
+source_aliases:
+- alias: VIRAL
+  note: '`VIRAL` -- used in `Lin_2024_casirivimab.R`.'
+  from: bullet
+example_models: Lin_2024_casirivimab.R
+notes: 'Reference: used with power scaling `(SARS_VLOAD / ref)^exponent`. Reference
+  values observed: 6.4 log10 copies/mL (Lin 2024, median in pooled COVID-19 cohort).
+  SARS-CoV-2-specific. For non-infected subjects, the value is encoded as 0 in the
+  source dataset (below assay detection); the population-PK exponent is small enough
+  that this 0 is absorbed by the reference shift. Register a parallel canonical for
+  any future paper that uses a different infection (e.g., RSV, influenza).'
+gloss: canonical for SARS-CoV-2 baseline viral load
+section: Infectious disease

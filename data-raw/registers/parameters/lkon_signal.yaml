@@ -1,0 +1,20 @@
+names:
+- lkon_signal
+- kon_signal
+type: paper-named-param
+role: 'First-order rate constant (1 / time) at which a latent secondary-signal pool
+  (the `signal` state) is transformed into production of the response in a secondary-signal
+  / indirect-response model: the response gains `kon_signal * signal` per unit time
+  and the signal pool loses the same amount. Inside `model()` the bare name is `kon_signal`.'
+source_aliases:
+- alias: kon_s
+  note: '`kon_s` -- Busso 2017 Equations 2-3 and Table 2.'
+  from: bullet
+example_models: Busso_2017_exerciseTraining.R
+notes: 'Ratified by the maintainers 2026-11-25. Named after the pool it drains rather
+  than as a bare `kon`, which is deliberately not canonicalised (see "Why `kon` is
+  NOT canonicalised"): an on-rate of a binding model has other units and another meaning.
+  Pairs with `lkout_signal`, the loss of the same pool that does not produce response.'
+gloss: canonical log-transformed rate constant transforming a secondary signal into
+  response production
+section: Paper-named mechanistic parameters

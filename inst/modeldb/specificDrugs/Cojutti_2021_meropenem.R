@@ -117,10 +117,10 @@ Cojutti_2021_meropenem <- function() {
     # =====================================================================
 
     # --- Clearance: CL = theta1 + theta2 * CLCR (Section 3.3) ---------------
-    lcl_nonren <- log(1.040)
+    lcl_nonrenal <- log(1.040)
     label("Clearance intercept at CLCR = 0, theta1 (L/h)")
     # Table 4, theta1: mean 1.040 (CV 77.016%); bootstrap median 0.908
-    e_crcl_cl_renal <- 0.103
+    cov_crcl_cl_renal <- 0.103
     label("Slope of CL on CKD-EPI CLCR, theta2 (L/h/(mL/min/1.73 m^2))")
     # Table 4, theta2: mean 0.103 (CV 66.074%); bootstrap median 0.080
 
@@ -128,7 +128,7 @@ Cojutti_2021_meropenem <- function() {
     lvc <- log(7.343)
     label("Volume of distribution at BW = 1 kg, theta3 (L)")
     # Table 4, theta3: mean 7.343 (CV 46.824%); bootstrap median 9.288
-    e_wt_vc <- 0.612
+    cov_wt_vc <- 0.612
     label("Power exponent of absolute body weight on V, theta4 (unitless)")
     # Table 4, theta4: mean 0.612 (CV 59.146%); bootstrap median 0.554
     # At 79 kg these means give V = 106 L, whereas Section 3.3 reports a
@@ -137,10 +137,10 @@ Cojutti_2021_meropenem <- function() {
     # (see the vignette, 'The loading dose, and why the volume is large').
 
     # --- Inter-individual variability: Table 4 'CV (%)' of the final model ---
-    etalcl_nonren ~ 0.465711 # theta1 CV 77.016%: log(0.77016^2 + 1)
-    etae_crcl_cl_renal ~ 0.362263 # theta2 CV 66.074%: log(0.66074^2 + 1)
+    etalcl_nonrenal ~ 0.465711 # theta1 CV 77.016%: log(0.77016^2 + 1)
+    etacov_crcl_cl_renal ~ 0.362263 # theta2 CV 66.074%: log(0.66074^2 + 1)
     etalvc ~ 0.198235 # theta3 CV 46.824%: log(0.46824^2 + 1)
-    etae_wt_vc ~ 0.299975 # theta4 CV 59.146%: log(0.59146^2 + 1)
+    etacov_wt_vc ~ 0.299975 # theta4 CV 59.146%: log(0.59146^2 + 1)
 
     # --- Residual error (Section 2.4) -----------------------------------------
     # Assay-error polynomial 'coefficients of the four-term polynomial
@@ -158,13 +158,13 @@ Cojutti_2021_meropenem <- function() {
   model({
     # Clearance, additive in an intercept and a CLCR-proportional arm. Each
     # arm carries its own IIV because Table 4 reports a CV for each theta.
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren)
-    cl_renal <- e_crcl_cl_renal * exp(etae_crcl_cl_renal) * CRCL
-    cl <- cl_nonren + cl_renal
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal)
+    cl_renal <- cov_crcl_cl_renal * exp(etacov_crcl_cl_renal) * CRCL
+    cl <- cl_nonrenal + cl_renal
 
     # Volume, power of ABSOLUTE body weight (theta3 = V at BW = 1 kg). The
     # exponent is itself a random effect in the NPAG fit (Table 4 CV 59.146%).
-    vc <- exp(lvc + etalvc) * WT^(e_wt_vc * exp(etae_wt_vc))
+    vc <- exp(lvc + etalvc) * WT^(cov_wt_vc * exp(etacov_wt_vc))
 
     kel <- cl / vc
 

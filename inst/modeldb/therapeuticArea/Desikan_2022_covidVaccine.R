@@ -75,6 +75,7 @@ Desikan_2022_covidVaccine <- function() {
     "Aw",
     "Av"
   )
+  paper_specific_parameters <- c("d_ab")
 
   units <- list(
     time = "day",

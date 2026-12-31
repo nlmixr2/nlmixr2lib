@@ -160,12 +160,12 @@ Zhu_2024_pyrotinib <- function() {
     #   V/F (L)    = 3940
     #   KA (1/h)   = 0.357 FIXED
     lka <- fixed(log(0.357)); label("Absorption rate constant; taken from the earlier pyrotinib population PK model of Wen 2021 (1/h)")  # Zhu 2024 Table 7 / Section 4.3.2 final-model equation; sensitivity analysis in Table 6
-    lcl <- log(88.8); label("Apparent clearance scale factor theta1; CL/F = theta1 * exp(e_tpro_cl * TPRO / 67.2) (L/h)")  # Zhu 2024 Table 7 CL/F = 88.8 (RSE 15.1%)
+    lcl <- log(88.8); label("Apparent clearance scale factor theta1; CL/F = theta1 * exp(cov_tpro_cl * TPRO / 67.2) (L/h)")  # Zhu 2024 Table 7 CL/F = 88.8 (RSE 15.1%)
     lvc <- log(3940); label("Apparent central volume of distribution (L)")  # Zhu 2024 Table 7 V/F = 3,940 (RSE 25.8%)
 
     # Covariate effect -- exponential form (Zhu 2024 Equation 7,
     # theta_i = theta1 * theta2^(cov_i / cov_median), with theta2 = exp(0.376)).
-    e_tpro_cl <- 0.376; label("Serum total protein effect on CL/F, exponential scale (unitless)")  # Zhu 2024 Table 7 "TP-CL/F" = 0.376 (RSE 18.0%)
+    cov_tpro_cl <- 0.376; label("Serum total protein effect on CL/F, exponential scale (unitless)")  # Zhu 2024 Table 7 "TP-CL/F" = 0.376 (RSE 18.0%)
 
     # Inter-individual variability. Zhu 2024 reports BSV as "%CV" in Table 7
     # (51.5% on CL/F, 96.5% on V/F) and as the same numbers on the fraction scale
@@ -188,7 +188,7 @@ Zhu_2024_pyrotinib <- function() {
     # exp(0.376) = 1.457, giving CL/F = 129 L/h. That reconciles with the base
     # model (127 L/h, Table 4) and with the previously published pyrotinib
     # estimates (127 L/h, Wen 2021; 141 L/h, product label). See vignette Errata.
-    cl <- exp(lcl + etalcl) * exp(e_tpro_cl * TPRO / 67.2)
+    cl <- exp(lcl + etalcl) * exp(cov_tpro_cl * TPRO / 67.2)
     vc <- exp(lvc + etalvc)
 
     kel <- cl / vc

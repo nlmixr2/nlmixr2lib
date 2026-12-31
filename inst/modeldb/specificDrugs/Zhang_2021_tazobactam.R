@@ -221,17 +221,17 @@ Zhang_2021_tazobactam <- function() {
     # lists the 2.06 row, and the Conclusions give 'Vp for tazobactam ...
     # 106% higher'.)
     # =====================================================================
-    e_crcl_cl <- 0.623; label("Power exponent of CrCL/100 on tazobactam CL (unitless)") # Table 2: 0.623 (RSE 6.42%)
-    e_wt_vc <- 0.629; label("Power exponent of WT/70 on tazobactam Vc (unitless)") # Table 2: 0.629 (RSE 10.7%)
-    e_wt_vp <- 0.530; label("Power exponent of WT/70 on tazobactam Vp (unitless)") # Table 2: 0.530 (RSE 14.4%)
-    e_esrd_cl <- log(0.626); label("ESRD effect on tazobactam CL; log fold-change (unitless)") # Table 2: 0.626 (RSE 14.6%)
-    e_ciai_vc <- log(1.49); label("cIAI effect on tazobactam Vc; log fold-change (unitless)") # Table 2: 1.49 (RSE 3.70%)
-    e_pneumonia_vc <- log(2.17); label("Pneumonia effect on tazobactam Vc; log fold-change (unitless)") # Table 2: 2.17 (RSE 4.46%)
-    e_other_infect_vc <- log(2.49); label("Other-infection effect on tazobactam Vc; log fold-change (unitless)") # Table 2: 2.49 (RSE 16.5%)
-    e_esrd_vc <- log(0.749); label("ESRD effect on tazobactam Vc; log fold-change (unitless)") # Table 2: 0.749 (RSE 11.0%)
-    e_cuti_vp <- log(1.25); label("cUTI effect on tazobactam Vp; log fold-change (unitless)") # Table 2: 1.25 (RSE 4.27%)
-    e_ciai_vp <- log(1.34); label("cIAI effect on tazobactam Vp; log fold-change (unitless)") # Table 2: 1.34 (RSE 4.57%)
-    e_pneumonia_vp <- log(2.06); label("Pneumonia effect on tazobactam Vp; log fold-change (unitless)") # Table 2: 2.06 (RSE 8.89%)
+    cov_crcl_cl <- 0.623; label("Power exponent of CrCL/100 on tazobactam CL (unitless)") # Table 2: 0.623 (RSE 6.42%)
+    cov_wt_vc <- 0.629; label("Power exponent of WT/70 on tazobactam Vc (unitless)") # Table 2: 0.629 (RSE 10.7%)
+    cov_wt_vp <- 0.530; label("Power exponent of WT/70 on tazobactam Vp (unitless)") # Table 2: 0.530 (RSE 14.4%)
+    cov_esrd_cl <- log(0.626); label("ESRD effect on tazobactam CL; log fold-change (unitless)") # Table 2: 0.626 (RSE 14.6%)
+    cov_ciai_vc <- log(1.49); label("cIAI effect on tazobactam Vc; log fold-change (unitless)") # Table 2: 1.49 (RSE 3.70%)
+    cov_pneumonia_vc <- log(2.17); label("Pneumonia effect on tazobactam Vc; log fold-change (unitless)") # Table 2: 2.17 (RSE 4.46%)
+    cov_other_infect_vc <- log(2.49); label("Other-infection effect on tazobactam Vc; log fold-change (unitless)") # Table 2: 2.49 (RSE 16.5%)
+    cov_esrd_vc <- log(0.749); label("ESRD effect on tazobactam Vc; log fold-change (unitless)") # Table 2: 0.749 (RSE 11.0%)
+    cov_cuti_vp <- log(1.25); label("cUTI effect on tazobactam Vp; log fold-change (unitless)") # Table 2: 1.25 (RSE 4.27%)
+    cov_ciai_vp <- log(1.34); label("cIAI effect on tazobactam Vp; log fold-change (unitless)") # Table 2: 1.34 (RSE 4.57%)
+    cov_pneumonia_vp <- log(2.06); label("Pneumonia effect on tazobactam Vp; log fold-change (unitless)") # Table 2: 2.06 (RSE 8.89%)
 
     # =====================================================================
     # ELF LINK PARAMETERS -- Table 3, tazobactam. Reference: healthy.
@@ -239,7 +239,7 @@ Zhang_2021_tazobactam <- function() {
     # =====================================================================
     lk_central_elf <- log(0.262); label("Tazobactam plasma-to-ELF rate constant K1E, healthy (1/h)") # Table 3: K1E = 0.262 /h (RSE 30.6%)
     lke0 <- log(0.691); label("Tazobactam ELF elimination rate constant KE0, healthy (1/h)") # Table 3: KE0 = 0.691 /h (RSE 25.1%)
-    e_pneumonia_elf <- log(0.479); label("Pneumonia effect on tazobactam K1E and KE0, shared; log fold-change (unitless)") # Table 3: 0.479 (RSE 44.0%)
+    cov_pneumonia_elf <- log(0.479); label("Pneumonia effect on tazobactam K1E and KE0, shared; log fold-change (unitless)") # Table 3: 0.479 (RSE 44.0%)
 
     # =====================================================================
     # BETWEEN-SUBJECT VARIABILITY -- omega^2 = CV^2 (the %CV column is
@@ -265,25 +265,25 @@ Zhang_2021_tazobactam <- function() {
 
   model({
     # 1. Individual plasma parameters (Table 2 equations).
-    cl <- exp(lcl + etalcl + e_esrd_cl * RENALIMP_ESRD) * (CRCL / 100)^e_crcl_cl
+    cl <- exp(lcl + etalcl + cov_esrd_cl * RENALIMP_ESRD) * (CRCL / 100)^cov_crcl_cl
     vc <- exp(
-      lvc + etalvc + e_ciai_vc * DIS_CIAI + e_pneumonia_vc * DIS_PNEUMONIA +
-        e_other_infect_vc * DIS_OTHER_INFECT + e_esrd_vc * RENALIMP_ESRD
-    ) * (WT / 70)^e_wt_vc
+      lvc + etalvc + cov_ciai_vc * DIS_CIAI + cov_pneumonia_vc * DIS_PNEUMONIA +
+        cov_other_infect_vc * DIS_OTHER_INFECT + cov_esrd_vc * RENALIMP_ESRD
+    ) * (WT / 70)^cov_wt_vc
     q <- exp(lq)
     vp <- exp(
-      lvp + etalvp + e_cuti_vp * DIS_CUTI + e_ciai_vp * DIS_CIAI +
-        e_pneumonia_vp * DIS_PNEUMONIA
-    ) * (WT / 70)^e_wt_vp
+      lvp + etalvp + cov_cuti_vp * DIS_CUTI + cov_ciai_vp * DIS_CIAI +
+        cov_pneumonia_vp * DIS_PNEUMONIA
+    ) * (WT / 70)^cov_wt_vp
 
     # 2. ELF link parameters (Table 3 equations), separate K1E IIV for
     #    healthy participants and pneumonia patients; no IIV on KE0.
     k_central_elf <- exp(
-      lk_central_elf + e_pneumonia_elf * DIS_PNEUMONIA +
+      lk_central_elf + cov_pneumonia_elf * DIS_PNEUMONIA +
         etalk_central_elf * (1 - DIS_PNEUMONIA) +
         etalk_central_elf_pneumonia * DIS_PNEUMONIA
     )
-    ke0 <- exp(lke0 + e_pneumonia_elf * DIS_PNEUMONIA)
+    ke0 <- exp(lke0 + cov_pneumonia_elf * DIS_PNEUMONIA)
 
     # 3. Micro-constants.
     kel <- cl / vc

@@ -113,14 +113,14 @@ Karrer_2018_bisphenolAF_pbpk <- function() {
     fq_skin <- fixed(0.0437); label("Table S1 / C3, skin blood flow; fraction of cardiac output (fraction)")
     fq_slowly_perfused <- fixed(0.142); label("Table S1 / C3, slowly-perfused blood flow; fraction of cardiac output (fraction)")
 
-    fv_plasma <- fixed(0.040); label("Table S1 / C3, plasma volume; fraction of body weight (fraction)")
-    fv_fat <- fixed(0.317); label("Table S1 / C3, fat volume; fraction of body weight (fraction)")
-    fv_liver <- fixed(0.0233); label("Table S1 / C3, liver volume; fraction of body weight (fraction)")
-    fv_brain <- fixed(0.0217); label("Table S1 / C3, brain volume; fraction of body weight (fraction)")
-    fv_skin <- fixed(0.0383); label("Table S1 / C3, skin volume; fraction of body weight (fraction)")
-    fv_gonads <- fixed(0.000183); label("Table S1 / C3, gonad volume; fraction of body weight (fraction)")
-    fv_slowly_perfused <- fixed(0.430); label("Table S1 / C3, slowly-perfused volume; fraction of body weight (fraction)")
-    fv_rapidly_perfused <- fixed(0.0594); label("Table S1 / C3, richly-perfused volume; fraction of body weight (fraction)")
+    fvol_plasma <- fixed(0.040); label("Table S1 / C3, plasma volume; fraction of body weight (fraction)")
+    fvol_fat <- fixed(0.317); label("Table S1 / C3, fat volume; fraction of body weight (fraction)")
+    fvol_liver <- fixed(0.0233); label("Table S1 / C3, liver volume; fraction of body weight (fraction)")
+    fvol_brain <- fixed(0.0217); label("Table S1 / C3, brain volume; fraction of body weight (fraction)")
+    fvol_skin <- fixed(0.0383); label("Table S1 / C3, skin volume; fraction of body weight (fraction)")
+    fvol_gonads <- fixed(0.000183); label("Table S1 / C3, gonad volume; fraction of body weight (fraction)")
+    fvol_slowly_perfused <- fixed(0.430); label("Table S1 / C3, slowly-perfused volume; fraction of body weight (fraction)")
+    fvol_rapidly_perfused <- fixed(0.0594); label("Table S1 / C3, richly-perfused volume; fraction of body weight (fraction)")
 
     # =====================================================================
     # BPAF physicochemistry. Molecular weight 335.88 g/mol -- derived from the
@@ -198,14 +198,14 @@ Karrer_2018_bisphenolAF_pbpk <- function() {
     # -------------------------------------------------------------------
     # 2. Compartment volumes (L).
     # -------------------------------------------------------------------
-    v_plasma <- fv_plasma * WT
-    v_fat <- fv_fat * WT
-    v_liver <- fv_liver * WT
-    v_brain <- fv_brain * WT
-    v_skin <- fv_skin * WT
-    v_gonad <- fv_gonads * WT
-    v_slow <- fv_slowly_perfused * WT
-    v_rich <- fv_rapidly_perfused * WT
+    v_plasma <- fvol_plasma * WT
+    v_fat <- fvol_fat * WT
+    v_liver <- fvol_liver * WT
+    v_brain <- fvol_brain * WT
+    v_skin <- fvol_skin * WT
+    v_gonad <- fvol_gonads * WT
+    v_slow <- fvol_slowly_perfused * WT
+    v_rich <- fvol_rapidly_perfused * WT
     v_bodyg <- v_plasma
     v_bodys <- v_plasma
 

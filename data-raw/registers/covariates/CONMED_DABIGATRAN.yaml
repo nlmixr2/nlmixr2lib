@@ -1,0 +1,36 @@
+names:
+- CONMED_DABIGATRAN
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject was on chronic oral dabigatran etexilate (direct thrombin
+  inhibitor) at presentation, 0 = not. Time-fixed at the analysis baseline in periprocedural
+  settings, where the relevant fact is what the patient had been taking before the
+  procedure rather than an ongoing coadministration; time-varying when start / stop
+  events are captured. Because dabigatran is routinely withheld for one to two elimination
+  half-lives before an invasive procedure, a model using this column must document
+  the withholding interval in `covariateData[[CONMED_DABIGATRAN]]$notes` -- the indicator
+  then denotes recent-and-stopped rather than ongoing exposure, and the two have materially
+  different pharmacology.
+reference_category: 0 (no chronic dabigatran).
+source_aliases:
+- alias: PRADAX
+  note: '`PRADAX` -- used in `Edrich_2015_heparin.R` (the Edrich 2015 supplement `$PK`
+    group indicator, named for the Pradaxa trade name; `GROUPMOD = NEITHER*1 + COUMLO*THETA(3)
+    + COUMHI*THETA(4) + PRADAX*THETA(5)`).'
+  from: bullet
+- alias: DABI
+  note: '`DABI`, `DABIGATRAN`, `group D` -- other spellings in periprocedural-anticoagulation
+    data extracts and prose.'
+  from: bullet
+example_models: Edrich_2015_heparin.R
+notes: Well-formed member of the auto-approved `CONMED_<INN>` family. Distinct from
+  `CONMED_DABIGATRAN_DOSE`, which is a per-arm total daily dose in a VTE-prophylaxis
+  dose-response meta-analysis, not a subject-level indicator; a model that resolves
+  the actual dose should use that column instead of this one. Mutually exclusive with
+  `CONMED_WARFARIN` in sources that stratify patients by a single chronic anticoagulant;
+  where both are zero the subject is in the no-chronic-anticoagulant reference group,
+  so a model must not additionally register a `CONMED_NONE` indicator -- the reference
+  is recovered as `1 - CONMED_WARFARIN - CONMED_DABIGATRAN`.
+gloss: canonical for chronic dabigatran coadministration indicator
+section: Concomitant / prior medication

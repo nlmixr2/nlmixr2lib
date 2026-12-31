@@ -65,7 +65,7 @@ collects them in one place for review.
 | `lvc` (Vc) | 11.7 L | Table 2 (RSE 5.20%); Equation 2 |
 | `lq` (Q) | 11.9 L/h | Table 2 (RSE 24.5%); Equation 3 |
 | `lvp` (Vp) | 29.3 L | Table 2 (RSE 12.3%); Equation 4 |
-| `e_crcl_cl` (exponent on CLCR/71) | 0.263 | Table 2, row "theta5 (CLCR on CL)" (RSE 14.0%); Equation 1 exponent |
+| `cov_crcl_cl` (exponent on CLCR/71) | 0.263 | Table 2, row "theta5 (CLCR on CL)" (RSE 14.0%); Equation 1 exponent |
 | CLCR reference constant | 71 mL/min | Equation 1 denominator |
 | `etalcl` (IIV variance on CL) | 0.0832 | Table 2, row "omega^2 CL" (RSE 16.7%, shrinkage 10.6%) |
 | `addSd` (additive residual SD) | sqrt(0.575) = 0.758 mg/L | Table 2, row "Additive error" = sigma^2 0.575 (RSE 13.8%); Methods "Base model" defines the residual as variance sigma^2 |

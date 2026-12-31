@@ -1,0 +1,16 @@
+names:
+- FORM_LUSUTROMBOPAG_MIX25
+type: binary
+scope: specific
+units: (binary)
+description: 2.5 mg dose given as 2 x 0.25 mg tablets plus 1 x 2 mg tablet in the
+  fed state. Sibling of `FORM_LUSUTROMBOPAG_SOLFED`, whose reference applies.
+reference_category: 0. 0 (oral solution fasted when all seven `FORM_LUSUTROMBOPAG_*`
+  indicators are 0).
+example_models: Katsube_2019_lusutrombopag.R
+notes: Relative F1 0.831 (fixed, Table 2), the dose-weighted mean of the 0.25 mg and
+  2 mg tablet values. Used in study 1112M0625. Member of the auto-approved `FORM_<drug>_<formulation>`
+  family.
+gloss: canonical for 2.5 mg dose given as 2 x 0.25 mg tablets plus 1 x 2 mg tablet
+  in the fed state
+section: Formulation / assay / study

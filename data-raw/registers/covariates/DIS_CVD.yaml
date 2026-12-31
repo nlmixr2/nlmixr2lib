@@ -1,0 +1,22 @@
+names:
+- DIS_CVD
+type: binary
+scope: general
+units: (binary)
+description: 1 = patient carries a diagnosis of cardiovascular disease (a composite
+  cardiovascular-disorder comorbidity flag as defined by the source), 0 = none. Broader
+  than `DIS_IHD`, `DIS_CHF` or `DIS_ACS`; record which diagnoses the source pools,
+  and whether hypertension is included, in each model's `covariateData[[DIS_CVD]]$notes`.
+reference_category: 0 (no cardiovascular disease).
+source_aliases:
+- alias: CVD
+  note: '`CVD`, ''cardiovascular disorders'' -- Aziz 2025 Tables 4-6.'
+  from: bullet
+example_models: Aziz_2025_T2DM_egfr.R
+notes: Member of the baseline-comorbidity `DIS_` family (`DIS_HYPERT`, `DIS_DIAB`,
+  `DIS_HYPERLIP`, `DIS_IHD`). Use the narrower flags when the source names a specific
+  diagnosis; use `DIS_CVD` only for a composite cardiovascular-disease flag. Kept
+  as the clinical abbreviation (rather than a spelled-out `DIS_CARDIOVASCULAR`) by
+  the maintainers' ruling.
+gloss: canonical for cardiovascular disease comorbidity / medical-history indicator
+section: Comorbidities

@@ -1,0 +1,26 @@
+names:
+- vload50_cl
+type: bare-pk
+role: Plasma viral load (in the units of the driving `<VIRUS>_VLOAD` column, linear
+  scale) at which half of the maximal fractional increase in clearance has occurred,
+  in the hyperbolic Emax form `cl <- exp(lcl) * (1 + cov_vload_cl * HIV_VLOAD^hill /
+  (vload50_cl^hill + HIV_VLOAD^hill))`. Log form `lvload50_cl`. The maximal fractional
+  increase `cov_vload_cl` (log form `lcov_vload_cl`, IIV `etalcov_vload_cl`) uses the ordinary
+  covariate-effect grammar. The family is `vload50_<param>`, the viral-load member
+  of the `<cov>50_<param>` grammar founded by [[age50_kel]]; substitute the parameter's
+  own stem for other parameters.
+source_aliases:
+- alias: EC50
+  note: '`EC50` -- Smith 2026 Table 1 ("EC50" = 4.22 log10(copy/mL); Results "EC50
+    of ... 16,595 copies/mL"), with `CLmax` = 5.46 as the paired maximal increase
+    and `gamma` = 1 FIXED.'
+  from: bullet
+example_models: Smith_2026_VRC07523LS.R
+notes: Ratified by the maintainers 2026-11-20 with the Smith 2026 VRC07-523LS extraction.
+  Named for the covariate rather than as a PD `ec50`, because the quantity is a covariate
+  concentration modulating a PK parameter, not a drug concentration producing an effect;
+  `lec50_vload_cl` was considered and rejected. The column it scales is carried on
+  the LINEAR scale even when the paper reports the half-point in log10 units, so convert
+  the reported log10 value with `log(10^x)` in `ini()`.
+gloss: canonical viral load at half of a fractional viral-load effect on clearance
+section: Bare structural PK parameters

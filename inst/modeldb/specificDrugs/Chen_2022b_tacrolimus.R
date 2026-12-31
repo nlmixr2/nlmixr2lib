@@ -184,8 +184,8 @@ Chen_2022b_tacrolimus <- function() {
     lvc <- log(10900); label("Apparent volume of distribution V/F at 70 kg (L)") # Table 2 V/F = 109 x 10^2 L (SE 19.5%); Eq. 7
     lka <- fixed(log(4.48)); label("Absorption rate constant ka (1/h)") # Table 2 Ka = 4.48 (fixed); Methods 'Ka was fixed at 4.48/h (Yang et al., 2015; Wang et al., 2019)'
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Methods Eq. 3, R = 0.75 for CL/F
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)") # Methods Eq. 3, R = 1 for V/F
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Methods Eq. 3, R = 0.75 for CL/F
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)") # Methods Eq. 3, R = 1 for V/F
 
     # Table 2 omega values are read as SDs of eta. Replicating the Figure 4
     # target-attainment curves favours the SD reading over the variance
@@ -203,9 +203,9 @@ Chen_2022b_tacrolimus <- function() {
   model({
     ka <- exp(lka)
     # Eq. 6
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
     # Eq. 7
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     kel <- cl / vc
 
     d/dt(depot) <- -ka * depot

@@ -93,16 +93,16 @@ str(readModelDb("Troy_2020_arylsulfataseA")()$population)
 
 | Equation / parameter | Value | Source location |
 |---|---|---|
-| `lvcsf` (proportionality of V_CSF) | 0.183 | Table 1, theta1 (RSE 76.1%) |
+| `lv_csf` (proportionality of V_CSF) | 0.183 | Table 1, theta1 (RSE 76.1%) |
 | `lvcns` (proportionality of V_CNS) | 1.69 | Table 1, theta2 (RSE 121%) |
-| `lqcsf` (Q_CSF, csf <-> cns_tissue) | 0.00280 L/h | Table 1, theta3 (RSE 22.3%) |
+| `lq_csf_cns_tissue` (Q_CSF, csf <-> cns_tissue) | 0.00280 L/h | Table 1, theta3 (RSE 22.3%) |
 | `lktr` (K_trans, csf -> serum) | 0.581 /h | Table 1, theta4 (RSE 40.2%) |
 | `lcl` (systemic CL at 15 kg) | 3.01 L/h | Table 1, theta5 (RSE 19.3%) |
 | `lvc` (V_central at 15 kg) | 69.1 L | Table 1, theta6 (RSE 5.55%) |
-| `e_wt_cl` | 0.75 (fixed) | Methods display equation `TV_CL = theta_CL * (WT/15 kg)^0.75`; Data S1 `$PK` `CLscale` |
-| `e_wt_vc` | 1 (fixed) | Methods display equation `TV_Vcentral = theta_Vcentral * (WT/15 kg)`; Data S1 `$PK` `Vscale` |
-| `etalqcsf` / `etalktr` / `etalcl` | 0.0607 / 0.176 / 1.05e-08 | Table 1, omega(1,1) / (2,2) / (3,3) |
-| `etalvc` / `etalvcsf` / `etalvcns` | 0.162 / 0.409 / 0.425 | Table 1, omega(4,4) / (5,5) / (6,6) |
+| `cov_wt_cl` | 0.75 (fixed) | Methods display equation `TV_CL = theta_CL * (WT/15 kg)^0.75`; Data S1 `$PK` `CLscale` |
+| `cov_wt_vc` | 1 (fixed) | Methods display equation `TV_Vcentral = theta_Vcentral * (WT/15 kg)`; Data S1 `$PK` `Vscale` |
+| `etalq_csf_cns_tissue` / `etalktr` / `etalcl` | 0.0607 / 0.176 / 1.05e-08 | Table 1, omega(1,1) / (2,2) / (3,3) |
+| `etalvc` / `etalv_csf` / `etalvcns` | 0.162 / 0.409 / 0.425 | Table 1, omega(4,4) / (5,5) / (6,6) |
 | `expSd` (serum, log scale) | sqrt(0.456) = 0.675 | Table 1, sigma(2,2); SD printed in the CV column |
 | `expSd_Ccsf` (CSF, log scale) | sqrt(0.963) = 0.981 | Table 1, sigma(1,1); SD printed in the CV column |
 | Gray-matter volume regression | `(653 - 33.54 * ((age/100)^-0.5 - 1.462))/1000` L | Data S1 `$PK`, citing Matsuzawa 2001 (Cereb Cortex 11:335-342) |
@@ -215,7 +215,7 @@ tv <- solve_it(ev_par, typical = TRUE)
 # Closed-form half-lives, exactly as Data S1 $PK computes them.
 tv <- tv |>
   mutate(
-    k14 = qcsf / vcsf, k41 = qcsf / vcns, k13 = ktr,
+    k14 = q_csf_cns_tissue / v_csf, k41 = q_csf_cns_tissue / vcns, k13 = ktr,
     sum1 = k13 + k14 + k41,
     root1 = sqrt(sum1^2 - 4 * k41 * k13),
     thalf_a  = 0.693 / (0.5 * (sum1 + root1)),   # CNS distributive
@@ -226,12 +226,12 @@ tv <- tv |>
 
 published_t2 <- tibble::tribble(
   ~Parameter,                          ~var,        ~Published,
-  "Distribution volume CSF (L)",       "vcsf",      0.0272,
+  "Distribution volume CSF (L)",       "v_csf",      0.0272,
   "Distribution volume CNS (L)",       "vcns",      1.58,
   "Clearance systemic (L/h)",          "cl",        2.80,
   "Distribution volume systemic (L)",  "vc",        71.5,
   "Transit rate constant K_trans (/h)","ktr",       0.581,
-  "Intercompartmental clearance (L/h)","qcsf",      0.00277,
+  "Intercompartmental clearance (L/h)","q_csf_cns_tissue",      0.00277,
   "Distributive half-life CNS (h)",    "thalf_a",   1.02,
   "Terminal half-life CNS (h)",        "thalf_b",   477,
   "Half-life CSF -> serum (h)",        "thalf_tr",  1.19,
@@ -291,7 +291,7 @@ rxode2::rxSetSeed(1042)
 iiv <- solve_it(ev_par)
 
 spread <- published_t2 |>
-  filter(var %in% c("vcsf", "ktr", "vc")) |>   # the low-shrinkage parameters (11.6 / 18.7 / 22.3%)
+  filter(var %in% c("v_csf", "ktr", "vc")) |>   # the low-shrinkage parameters (11.6 / 18.7 / 22.3%)
   rowwise() |>
   mutate(`Sim P10` = quantile(iiv[[var]], 0.10),
          `Sim median` = median(iiv[[var]]),

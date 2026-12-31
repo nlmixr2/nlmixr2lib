@@ -49,6 +49,11 @@ Wang_2024_risperidone_consta <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "ld3",
+    "logitfburst"
+  )
+
   compartmentData <- list(
     depot = list(
       analyte = "risperidone active moiety (risperidone + 9-OH-risperidone)",
@@ -106,7 +111,7 @@ Wang_2024_risperidone_consta <- function() {
 
     # --- Main (third) release ----------------------------------------
     lka <- log(0.179); label("First-order absorption rate constant KA of the main release in trial CT-USA-104 (1/day)")  # Wang 2024 Table 2 Consta: KA = 0.179 /day (%RSE 3.45); table footnote: KA_CT-USA-104 for Consta
-    e_study102_ka <- log(0.271 / 0.179); label("Log-multiplicative effect of trial CT-USA-102 on the main-release absorption rate constant (unitless)")  # Derived from Wang 2024 Table 2 Consta: KA_CT-USA-102 / KA_CT-USA-104 = 0.271 / 0.179 = 1.514 (%RSE 9.87 on the 0.271 estimate)
+    cov_study102_ka <- log(0.271 / 0.179); label("Log-multiplicative effect of trial CT-USA-102 on the main-release absorption rate constant (unitless)")  # Derived from Wang 2024 Table 2 Consta: KA_CT-USA-102 / KA_CT-USA-104 = 0.271 / 0.179 = 1.514 (%RSE 9.87 on the 0.271 estimate)
     ltlag_main <- log(27.0); label("Lag time ALAG1 of the main release (day)")  # Wang 2024 Table 2 Consta: ALAG1 = 27.0 day (%RSE 0.871)
 
     # --- Immediate release -------------------------------------------
@@ -166,7 +171,7 @@ Wang_2024_risperidone_consta <- function() {
     # 1. Individual parameters
     # ==================================================================
     cl <- exp(lcl + etalcl)
-    ka <- exp(lka + etalka + e_study102_ka * STUDY_CT_USA_102)
+    ka <- exp(lka + etalka + cov_study102_ka * STUDY_CT_USA_102)
     ka_mid <- exp(lka_mid + etalka_mid)
     d2 <- exp(ld2 + etald2)
     d3 <- exp(ld3 + etald3)

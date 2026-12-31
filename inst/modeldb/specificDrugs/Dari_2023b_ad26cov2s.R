@@ -28,6 +28,11 @@ Dari_2023b_ad26cov2s <- function() {
     "antibody",
     "antibody_periph"
   )
+  paper_specific_parameters <- c(
+    "k_ag",
+    "ke_s",
+    "lkab_s"
+  )
 
   compartmentData <- list(
     antigen = list(
@@ -80,7 +85,7 @@ Dari_2023b_ad26cov2s <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effects on both antibody production rates, reference 55 years (the median age of the S-ELISA dataset): kAbS * (AGE/55)^e_age_kab_s and kAbL * (AGE/55)^e_age_kab_l (Table 1; Appendix S1 'Covariate analysis').",
+      notes = "Power effects on both antibody production rates, reference 55 years (the median age of the S-ELISA dataset): kAbS * (AGE/55)^cov_age_kab_s and kAbL * (AGE/55)^cov_age_kab_l (Table 1; Appendix S1 'Covariate analysis').",
       source_name = "Age"
     ),
     SEXF = list(
@@ -88,7 +93,7 @@ Dari_2023b_ad26cov2s <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "Multiplicative fractional effect on the long-lived-plasma-cell antibody production rate kAbL: kAbL * (1 + e_sexf_kab_l * SEXF) (Table 1 'kAbL_SEX'; Appendix S1 'Covariate analysis').",
+      notes = "Multiplicative fractional effect on the long-lived-plasma-cell antibody production rate kAbL: kAbL * (1 + cov_sexf_kab_l * SEXF) (Table 1 'kAbL_SEX'; Appendix S1 'Covariate analysis').",
       source_name = "Sex"
     )
   )
@@ -176,11 +181,11 @@ Dari_2023b_ad26cov2s <- function() {
     label("First-order decay rate of the IgM contribution kIgM (1/day)") # Table 1 'kIgM' = 0.0368 (95% CI 0.00858-0.065)
 
     # Covariate effects (Appendix S1: power model for continuous, theta * (1 + estimate * indicator) for categorical)
-    e_age_kab_s <- -0.221
+    cov_age_kab_s <- -0.221
     label("Power exponent of (AGE/55) on kAbS (unitless)") # Table 1 'KAbS_AGE' = -0.221 (95% CI -0.421 to -0.0211)
-    e_age_kab_l <- -0.867
+    cov_age_kab_l <- -0.867
     label("Power exponent of (AGE/55) on kAbL (unitless)") # Table 1 'KAbL_AGE' = -0.867 (95% CI -1.06 to -0.677)
-    e_sexf_kab_l <- 0.816
+    cov_sexf_kab_l <- 0.816
     label("Fractional change in kAbL for females (unitless)") # Table 1 'kAbL_SEX' = 0.816 (95% CI 0.536-1.10)
 
     # IIV; omega^2 = log(1 + CV^2) from the Table 1 CV% (footnote a)
@@ -203,8 +208,8 @@ Dari_2023b_ad26cov2s <- function() {
     kp_m <- exp(lkp_m)
     n_gc <- exp(ln_gc)
     ke_l <- exp(lke_l)
-    kab_s <- exp(lkab_s + etalkab_s) * (AGE / 55)^e_age_kab_s
-    kab_l <- exp(lkab_l + etalkab_l) * (AGE / 55)^e_age_kab_l * (1 + e_sexf_kab_l * SEXF)
+    kab_s <- exp(lkab_s + etalkab_s) * (AGE / 55)^cov_age_kab_s
+    kab_l <- exp(lkab_l + etalkab_l) * (AGE / 55)^cov_age_kab_l * (1 + cov_sexf_kab_l * SEXF)
     alpha_wtvna <- exp(lalpha_wtvna)
     beta_wtvna <- exp(lbeta_wtvna)
     igm_wtvna <- exp(ligm_wtvna)

@@ -454,13 +454,13 @@ Zhou_2025_tacrolimus <- function() {
     # power reading is confirmed by the paper's own sensitivity statement:
     # (0.20/0.30)^-0.71 = 1.3336, matching "When HCT decreased from 0.30 to
     # 0.20, tacrolimus clearance elevated by 33.36%" to four digits.
-    e_hct_cl <- -0.71; label("Power exponent of (HCT / 26.5%) on CL/F (unitless)")  # Zhou 2025 Table 2, theta_HCT = -0.71 (RSE -19.03%, bootstrap median -0.70, 95% CI -0.88 to -0.35)
+    cov_hct_cl <- -0.71; label("Power exponent of (HCT / 26.5%) on CL/F (unitless)")  # Zhou 2025 Table 2, theta_HCT = -0.71 (RSE -19.03%, bootstrap median -0.70, 95% CI -0.88 to -0.35)
 
     # Postoperative day, reference 49 days. The power reading is confirmed
     # by (90/30)^0.14 = 1.1663, matching the Discussion's "significant
     # elevation of 16.63% in tacrolimus clearance between the 30-day and
     # 90-day periods after transplantation" to four digits.
-    e_pod_cl <-  0.14; label("Power exponent of (POD / 49 days) on CL/F (unitless)")  # Zhou 2025 Table 2, theta_POD = 0.14 (RSE 34.90%, bootstrap median 0.13, 95% CI 0.02-0.22)
+    cov_pod_cl <-  0.14; label("Power exponent of (POD / 49 days) on CL/F (unitless)")  # Zhou 2025 Table 2, theta_POD = 0.14 (RSE 34.90%, bootstrap median 0.13, 95% CI 0.02-0.22)
 
     # ---- Categorical covariate effects on CL/F (Zhou 2025 Table 2) -------
     # Exponential form (Eq. 3: theta_i = theta * exp(theta_cov)) on each 0/1
@@ -479,14 +479,14 @@ Zhou_2025_tacrolimus <- function() {
 
     # CYP3A5*3 (rs776746) three-level genotype; *3/*3 poor metaboliser is
     # the reference with both indicators = 0 and Table 2 coefficient 0.
-    e_cyp3a5_het_cl <- 0.63; label("Exponential coefficient of CYP3A5*1/*3 on CL/F (unitless)")  # Zhou 2025 Table 2, theta_CYP3A5 *1/*3 = 0.63 (RSE 11.21%, bootstrap median 0.62, 95% CI 0.51-0.73)
-    e_cyp3a5_hom_cl <- 1.00; label("Exponential coefficient of CYP3A5*1/*1 on CL/F (unitless)")  # Zhou 2025 Table 2, theta_CYP3A5 *1/*1 = 1.00 (RSE 9.23%, bootstrap median 1.00, 95% CI 0.80-1.19)
+    cov_cyp3a5_het_cl <- 0.63; label("Exponential coefficient of CYP3A5*1/*3 on CL/F (unitless)")  # Zhou 2025 Table 2, theta_CYP3A5 *1/*3 = 0.63 (RSE 11.21%, bootstrap median 0.62, 95% CI 0.51-0.73)
+    cov_cyp3a5_hom_cl <- 1.00; label("Exponential coefficient of CYP3A5*1/*1 on CL/F (unitless)")  # Zhou 2025 Table 2, theta_CYP3A5 *1/*1 = 1.00 (RSE 9.23%, bootstrap median 1.00, 95% CI 0.80-1.19)
 
     # Azole antifungal drugs, one coefficient per agent; no-AFD is the
     # reference with all three indicators = 0.
-    e_vori_cl <- -0.48; label("Exponential coefficient of concomitant voriconazole on CL/F (unitless)")   # Zhou 2025 Table 2, theta_AFD Voriconazole = -0.48 (RSE -22.31%, bootstrap median -0.46, 95% CI -0.57 to -0.25)
-    e_posa_cl <- -0.31; label("Exponential coefficient of concomitant posaconazole on CL/F (unitless)")   # Zhou 2025 Table 2, theta_AFD Posaconazole = -0.31 (RSE -31.83%, bootstrap median -0.32, 95% CI -0.55 to -0.09)
-    e_itra_cl <- -0.87; label("Exponential coefficient of concomitant itraconazole on CL/F (unitless)")   # Zhou 2025 Table 2, theta_AFD Itraconazole = -0.87 (RSE -6.41%, bootstrap median -0.86, 95% CI -1.05 to -0.54)
+    cov_vori_cl <- -0.48; label("Exponential coefficient of concomitant voriconazole on CL/F (unitless)")   # Zhou 2025 Table 2, theta_AFD Voriconazole = -0.48 (RSE -22.31%, bootstrap median -0.46, 95% CI -0.57 to -0.25)
+    cov_posa_cl <- -0.31; label("Exponential coefficient of concomitant posaconazole on CL/F (unitless)")   # Zhou 2025 Table 2, theta_AFD Posaconazole = -0.31 (RSE -31.83%, bootstrap median -0.32, 95% CI -0.55 to -0.09)
+    cov_itra_cl <- -0.87; label("Exponential coefficient of concomitant itraconazole on CL/F (unitless)")   # Zhou 2025 Table 2, theta_AFD Itraconazole = -0.87 (RSE -6.41%, bootstrap median -0.86, 95% CI -1.05 to -0.54)
 
     # ---- Inter-individual variability (Zhou 2025 Table 2) ----------------
     # Eq. 1: P_i = theta_i * exp(eta_i), eta ~ N(0, omega^2). Table 2's
@@ -522,22 +522,22 @@ Zhou_2025_tacrolimus <- function() {
     # AFD). The HCT reference is written as 26.5 here because the canonical
     # HCT column is on the percent scale while the paper prints volume
     # fractions; the ratio is unchanged.
-    hct_factor <- (HCT / 26.5)^e_hct_cl
-    pod_factor <- (POD / 49)^e_pod_cl
+    hct_factor <- (HCT / 26.5)^cov_hct_cl
+    pod_factor <- (POD / 49)^cov_pod_cl
 
     # Three-level CYP3A5*3 genotype, exponential form on the paired
     # mutually exclusive indicators. The *3/*3 reference has both
     # indicators = 0, so the factor collapses to 1.
-    cyp3a5_factor <- exp(e_cyp3a5_het_cl * CYP3A5_STAR1_HET +
-                         e_cyp3a5_hom_cl * CYP3A5_STAR1_HOM)
+    cyp3a5_factor <- exp(cov_cyp3a5_het_cl * CYP3A5_STAR1_HET +
+                         cov_cyp3a5_hom_cl * CYP3A5_STAR1_HOM)
 
     # Azole antifungals, exponential form with one coefficient per agent.
     # The indicators are mutually exclusive in the source dataset, so at
     # most one term is nonzero; the no-AFD reference collapses the factor
     # to 1.
-    afd_factor <- exp(e_vori_cl * CONMED_VORICONAZOLE +
-                      e_posa_cl * CONMED_POSACONAZOLE +
-                      e_itra_cl * CONMED_ITRACONAZOLE)
+    afd_factor <- exp(cov_vori_cl * CONMED_VORICONAZOLE +
+                      cov_posa_cl * CONMED_POSACONAZOLE +
+                      cov_itra_cl * CONMED_ITRACONAZOLE)
 
     # ---- 2. Individual parameters ----------------------------------------
     ka <- exp(lka)

@@ -16,16 +16,14 @@ TeixeiradaSilva_2022_valproic_acid <- function() {
       description = "Total body weight",
       units = "kg",
       type = "continuous",
-      reference_category = "70 kg (Equations (1) and (2))",
-      notes = "Allometric scaling fixed a priori: exponent 0.75 on CL/F and 1 on V/F, both normalised to 70 kg (Methods 2.3; Supplementary Table S2 'TVCL = THETA(1) * (TBW/70)**0.75', 'TVV = THETA(2) * (TBW/70)**1'). Development cohort 6.70-125.00 kg, median 60.00 kg (Table 1).",
+      notes = "Allometric scaling fixed a priori: exponent 0.75 on CL/F and 1 on V/F, both normalised to 70 kg (Methods 2.3; Supplementary Table S2 'TVCL = THETA(1) * (TBW/70)**0.75', 'TVV = THETA(2) * (TBW/70)**1'). Development cohort 6.70-125.00 kg, median 60.00 kg (Table 1). Reference: 70 kg (Equations (1) and (2)).",
       source_name = "TBW"
     ),
     AGE = list(
       description = "Age",
       units = "years",
       type = "continuous",
-      reference_category = "15 years (Equation (1))",
-      notes = "Power effect on CL/F centred on 15 years, (AGE/15)^-0.0154 (Equation (1); Supplementary Table S2 'CLAGE = ((AGE/15)**THETA(3))'). The centring value is the cut-off the authors saw on a plot of CL/F against age (Results 3.1). The exponent is imprecise (64.3% RSE; bootstrap 95% CI -0.034 to 0.004 crosses zero), and its effect is small: about +4% at 1 year and -1% at 35 years. Development cohort 0.11-89.42 years (Table 1).",
+      notes = "Power effect on CL/F centred on 15 years, (AGE/15)^-0.0154 (Equation (1); Supplementary Table S2 'CLAGE = ((AGE/15)**THETA(3))'). The centring value is the cut-off the authors saw on a plot of CL/F against age (Results 3.1). The exponent is imprecise (64.3% RSE; bootstrap 95% CI -0.034 to 0.004 crosses zero), and its effect is small: about +4% at 1 year and -1% at 35 years. Development cohort 0.11-89.42 years (Table 1). Reference: 15 years (Equation (1)).",
       source_name = "AGE"
     ),
     CONMED_PHT = list(
@@ -115,8 +113,8 @@ TeixeiradaSilva_2022_valproic_acid <- function() {
     # sibling Zhang_2023_valproic_acid_base.R.
     # ----------------------------------------------------------------
     lka <- fixed(log(2.64)); label("Absorption rate constant, oral solution reference (1/h)") # Methods 2.3 and Table 2 footnote (Ka = 2.64 1/h for oral solution, fixed)
-    e_form_tablet_ka <- fixed(log(0.78 / 2.64)); label("Log-ratio shift on Ka for gastro-resistant tablet vs oral solution (unitless)") # Methods 2.3 and Table 2 footnote (Ka = 0.78 1/h for gastro-resistant tablets, fixed)
-    e_form_vpa_sr_ka <- fixed(log(0.38 / 2.64)); label("Log-ratio shift on Ka for modified-release coated tablet vs oral solution (unitless)") # Methods 2.3 and Table 2 footnote (Ka = 0.38 1/h for modified-release coated tablets, fixed)
+    cov_form_tablet_ka <- fixed(log(0.78 / 2.64)); label("Log-ratio shift on Ka for gastro-resistant tablet vs oral solution (unitless)") # Methods 2.3 and Table 2 footnote (Ka = 0.78 1/h for gastro-resistant tablets, fixed)
+    cov_form_vpa_sr_ka <- fixed(log(0.38 / 2.64)); label("Log-ratio shift on Ka for modified-release coated tablet vs oral solution (unitless)") # Methods 2.3 and Table 2 footnote (Ka = 0.38 1/h for modified-release coated tablets, fixed)
 
     # ----------------------------------------------------------------
     # Structural parameters (apparent, total serum valproic acid).
@@ -127,18 +125,18 @@ TeixeiradaSilva_2022_valproic_acid <- function() {
     # ----------------------------------------------------------------
     # Allometric exponents, fixed a priori (Methods 2.3).
     # ----------------------------------------------------------------
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/70) for CL/F (unitless)") # Methods 2.3 and Equation (1) (exponent 0.75, fixed)
-    e_wt_vc <- fixed(1); label("Allometric exponent on (WT/70) for V/F (unitless)") # Methods 2.3 and Equation (2) (exponent 1, fixed)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/70) for CL/F (unitless)") # Methods 2.3 and Equation (1) (exponent 0.75, fixed)
+    cov_wt_vc <- fixed(1); label("Allometric exponent on (WT/70) for V/F (unitless)") # Methods 2.3 and Equation (2) (exponent 1, fixed)
 
     # ----------------------------------------------------------------
     # Covariate effects on CL/F. Supplementary Table S2 codes each
     # comedication as (1 + THETA) when present and 1 when absent, and
     # age as (AGE/15)**THETA(3).
     # ----------------------------------------------------------------
-    e_age_cl <- -0.0154; label("Power exponent on (AGE/15) for CL/F (unitless)") # Table 2 row 'AGE' = -0.0154 (RSE 64.3%); Equation (1)
-    e_conmed_pht_cl <- 0.640; label("Fractional increase in CL/F with concomitant phenytoin (unitless)") # Table 2 row 'PHT' = 0.640 (RSE 24.2%); Equation (1) factor 1.640
-    e_conmed_pb_cl <- 0.386; label("Fractional increase in CL/F with concomitant phenobarbital (unitless)") # Table 2 row 'PB' = 0.386 (RSE 23.2%); Equation (1) factor 1.386
-    e_conmed_cbz_cl <- 0.521; label("Fractional increase in CL/F with concomitant carbamazepine (unitless)") # Equation (1) factor 1.521 and Discussion 'about 52%'; Table 2 row 'CBZ' prints the transposed 0.512 (RSE 13.4%)
+    cov_age_cl <- -0.0154; label("Power exponent on (AGE/15) for CL/F (unitless)") # Table 2 row 'AGE' = -0.0154 (RSE 64.3%); Equation (1)
+    cov_conmed_pht_cl <- 0.640; label("Fractional increase in CL/F with concomitant phenytoin (unitless)") # Table 2 row 'PHT' = 0.640 (RSE 24.2%); Equation (1) factor 1.640
+    cov_conmed_pb_cl <- 0.386; label("Fractional increase in CL/F with concomitant phenobarbital (unitless)") # Table 2 row 'PB' = 0.386 (RSE 23.2%); Equation (1) factor 1.386
+    cov_conmed_cbz_cl <- 0.521; label("Fractional increase in CL/F with concomitant carbamazepine (unitless)") # Equation (1) factor 1.521 and Discussion 'about 52%'; Table 2 row 'CBZ' prints the transposed 0.512 (RSE 13.4%)
 
     # ----------------------------------------------------------------
     # IIV. Exponential IIV on CL/F only; Supplementary Table S2 fixes
@@ -168,18 +166,18 @@ TeixeiradaSilva_2022_valproic_acid <- function() {
   model({
     # 1. Formulation-specific absorption rate constant. Oral solution is
     #    the reference (FORM_TABLET = 0 and FORM_VPA_SR = 0).
-    ka <- exp(lka + e_form_tablet_ka * FORM_TABLET + e_form_vpa_sr_ka * FORM_VPA_SR)
+    ka <- exp(lka + cov_form_tablet_ka * FORM_TABLET + cov_form_vpa_sr_ka * FORM_VPA_SR)
 
     # 2. Apparent clearance, Equation (1):
     #    CL/F = 0.646 * (TBW/70)^0.75 * (1 + PHT effect)^PHT
     #           * (1 + PB effect)^PB * (1 + CBZ effect)^CBZ * (AGE/15)^-0.0154
-    cl <- exp(lcl + e_wt_cl * log(WT / 70) + e_age_cl * log(AGE / 15) + etalcl) *
-      (1 + e_conmed_pht_cl * CONMED_PHT) *
-      (1 + e_conmed_pb_cl * CONMED_PB) *
-      (1 + e_conmed_cbz_cl * CONMED_CBZ)
+    cl <- exp(lcl + cov_wt_cl * log(WT / 70) + cov_age_cl * log(AGE / 15) + etalcl) *
+      (1 + cov_conmed_pht_cl * CONMED_PHT) *
+      (1 + cov_conmed_pb_cl * CONMED_PB) *
+      (1 + cov_conmed_cbz_cl * CONMED_CBZ)
 
     # 3. Apparent volume of distribution, Equation (2): V/F = 14 * (TBW/70)^1
-    vc <- exp(lvc + e_wt_vc * log(WT / 70))
+    vc <- exp(lvc + cov_wt_vc * log(WT / 70))
 
     # 4. Micro-constant
     kel <- cl / vc

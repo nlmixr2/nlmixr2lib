@@ -37,6 +37,12 @@ Liu_2023_bintrafuspAlfa_multistate <- function() {
     "s_dropout",
     "s_death"
   )
+  paper_specific_parameters <- c(
+    "lk26",
+    "lk46",
+    "lscale13",
+    "lshape13"
+  )
 
   units <- list(
     time = "week",
@@ -95,7 +101,7 @@ Liu_2023_bintrafuspAlfa_multistate <- function() {
         "K13 = WB13 * EXP(METAS * THETA(12)) with THETA(12) = beta = -1.431 (Table 2), so the source",
         "reference (METAS = 0) is the metastatic majority, and patients WITHOUT metastases have a",
         "k13 lowered by exp(-1.431) = 0.239. Here METAS = 1 - MET_GE1, giving",
-        "k13 = Weibull(t) * exp(e_metge1_k13 * (1 - MET_GE1)). Equivalently, metastases raise k13 by",
+        "k13 = Weibull(t) * exp(cov_metge1_k13 * (1 - MET_GE1)). Equivalently, metastases raise k13 by",
         "exp(1.431) = 4.18-fold relative to no metastases, as stated in the Results."
       ),
       source_name = "METAS (= 1 - MET_GE1)"
@@ -184,7 +190,7 @@ Liu_2023_bintrafuspAlfa_multistate <- function() {
     lkdrop <- log(0.003)
     label("Log dropout hazard k15 = k35 = k45 from stable, progression and unknown (1/week)") # Table 2 final model: k1,3,4-5 = 0.003 (0.002, 0.005)
 
-    e_metge1_k13 <- -1.431
+    cov_metge1_k13 <- -1.431
     label("Log-hazard coefficient on k13 for NO metastases at baseline, applied to (1 - MET_GE1) (unitless)") # Table 2 final model: beta METAS on k13 = -1.431 (-2.570, -0.497); exp(1.431) = 4.18-fold (Results)
 
     # Background mortality for stable disease -> death (k16), fixed to the
@@ -229,7 +235,7 @@ Liu_2023_bintrafuspAlfa_multistate <- function() {
     scale36 <- exp(lscale36)
     shape36 <- exp(lshape36)
     k13 <- scale13 * shape13 * (scale13 * (t + 1e-16))^(shape13 - 1) *
-      exp(e_metge1_k13 * (1 - MET_GE1))
+      exp(cov_metge1_k13 * (1 - MET_GE1))
     k36 <- scale36 * shape36 * (scale36 * (t + 1e-16))^(shape36 - 1)
 
     k12 <- exp(lk12)

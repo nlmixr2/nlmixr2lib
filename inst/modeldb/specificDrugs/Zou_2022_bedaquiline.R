@@ -21,7 +21,6 @@ Zou_2022_bedaquiline <- function() {
       description = "Serum gamma-glutamyl transferase activity",
       units = "U/L",
       type = "continuous",
-      reference_category = "n/a (power model centred on the dataset median 28.9 U/L)",
       notes = paste(
         "Laboratory value measured within 2 days of the PK sample (Methods, Study subjects).",
         "Cohort mean 36.4 U/L (SD 31.1), range 8-271.8 U/L (Table 1); the centring value",
@@ -29,7 +28,8 @@ Zou_2022_bedaquiline <- function() {
         "imputed with the median (Methods). Effect: CL/F scales by (GGT/28.9)^-0.476, a",
         "28% decrease per doubling of GGT. Combined with the additive rs319952 shift, typical",
         "CL/F becomes non-positive for GG subjects once GGT exceeds about 342 U/L, above",
-        "the observed maximum; do not simulate GG subjects beyond the observed GGT range."
+        "the observed maximum; do not simulate GG subjects beyond the observed GGT range.",
+        "Reference: n/a (power model centred on the dataset median 28.9 U/L)."
       ),
       source_name = "GGT"
     ),
@@ -123,8 +123,8 @@ Zou_2022_bedaquiline <- function() {
     # Results Equations 1 and 2:
     #   AA/AG: CL/F = 4.54 * (GGT/28.9)^-0.476
     #   GG:    CL/F = 4.54 * (GGT/28.9)^-0.476 - 1.4
-    e_ggt_cl <- -0.476; label("Power exponent of GGT/28.9 on CL/F (unitless)")                          # Table 3: theta GGT on CL/F = -0.476 (RSE 18.1%)
-    e_snp_agbl4_rs319952_gg_cl <- -1.4; label("Additive shift of CL/F for rs319952 GG vs AA/AG (L/h)") # Table 3: theta rs319952 on CL/F = -1.4 (RSE 27.1%); Results: 'CL/F decreased by 1.4 L/h'
+    cov_ggt_cl <- -0.476; label("Power exponent of GGT/28.9 on CL/F (unitless)")                          # Table 3: theta GGT on CL/F = -0.476 (RSE 18.1%)
+    cov_snp_agbl4_rs319952_gg_cl <- -1.4; label("Additive shift of CL/F for rs319952 GG vs AA/AG (L/h)") # Table 3: theta rs319952 on CL/F = -1.4 (RSE 27.1%); Results: 'CL/F decreased by 1.4 L/h'
 
     # IIV -- Table 3 'Interindividual variability (%)', exponential model
     # (Methods Eq. 3). The table does not say whether the percentages are CVs
@@ -141,7 +141,7 @@ Zou_2022_bedaquiline <- function() {
     # Results Eqs. 1-2: power GGT effect, then an additive genotype shift
     # (Table 4's AUCweekly = 600 mg / CL confirms the shift is applied after the
     # power term, not multiplicatively).
-    tvcl <- exp(lcl) * (GGT / 28.9)^e_ggt_cl + e_snp_agbl4_rs319952_gg_cl * SNP_AGBL4_RS319952_GG
+    tvcl <- exp(lcl) * (GGT / 28.9)^cov_ggt_cl + cov_snp_agbl4_rs319952_gg_cl * SNP_AGBL4_RS319952_GG
     cl <- tvcl * exp(etalcl)
     vc <- exp(lvc + etalvc)
     ka <- exp(lka)

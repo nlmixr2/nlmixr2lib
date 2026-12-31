@@ -50,7 +50,7 @@ Majid_2016_clobazam <- function() {
       reference_category = NULL,
       notes = paste0(
         "Majid 2016 Table S2 'Weight effect' -0.312, entered as ",
-        "e_wt_cl * (WT / 70) inside the relative bracket (uncentred). The ",
+        "cov_wt_cl * (WT / 70) inside the relative bracket (uncentred). The ",
         "uncentred linear form is the one that reproduces Table 2 (it needs ",
         "WT/WTref = 1.003 at the Table 2 typical value; a power or centred ",
         "form cannot reach 3.27 L/h from 4.76 L/h at any plausible weight). ",
@@ -72,7 +72,6 @@ Majid_2016_clobazam <- function() {
       description = "Perampanel plasma concentration (mean of the two samples taken at the visit); 0 for placebo and before perampanel start.",
       units = "ng/mL",
       type = "continuous",
-      reference_category = "0 ng/mL (no perampanel)",
       notes = paste0(
         "Majid 2016 Table S2 'Perampanel concentration effect' 0.0000678, ",
         "additive inside the relative bracket (the paper: 'proportional to ",
@@ -81,7 +80,8 @@ Majid_2016_clobazam <- function() {
         "(Supplement section A). The concentration unit is not printed; ",
         "ng/mL is assumed. Table 2's +0.09 / +0.11 L/h increments at 8 / 12 ",
         "mg (identical in both sexes, as this form requires) imply about ",
-        "280 / 340 ng/mL."
+        "280 / 340 ng/mL.",
+        " Reference: 0 ng/mL (no perampanel)."
       ),
       source_name = "perampanel concentration"
     ),
@@ -113,10 +113,10 @@ Majid_2016_clobazam <- function() {
   ini({
     # Majid 2016 Supplemental Table S2 (clobazam final model).
     lcl <- log(4.76); label("Basal clobazam CL/F (L/h)") # Table S2 'Clobazam basal clearance (L/h)' 4.76
-    e_sexf_cl <- -0.387; label("Additive relative change in CL/F for females (unitless)") # Table S2 'Sex effect' -0.387
-    e_wt_cl <- -0.312; label("Additive relative change in CL/F per unit WT/70 (unitless)") # Table S2 'Weight effect' -0.312
-    e_conmed_pht_cl <- 0.545; label("Additive relative change in CL/F with concomitant phenytoin (unitless)") # Table S2 'Phenytoin effect' 0.545
-    e_cp_perampanel_cl <- 0.0000678; label("Additive relative change in CL/F per ng/mL of perampanel (1/(ng/mL))") # Table S2 'Perampanel concentration effect' 0.0000678 (text: 95% CI 0.0000249-0.0001107)
+    cov_sexf_cl <- -0.387; label("Additive relative change in CL/F for females (unitless)") # Table S2 'Sex effect' -0.387
+    cov_wt_cl <- -0.312; label("Additive relative change in CL/F per unit WT/70 (unitless)") # Table S2 'Weight effect' -0.312
+    cov_conmed_pht_cl <- 0.545; label("Additive relative change in CL/F with concomitant phenytoin (unitless)") # Table S2 'Phenytoin effect' 0.545
+    cov_cp_perampanel_cl <- 0.0000678; label("Additive relative change in CL/F per ng/mL of perampanel (1/(ng/mL))") # Table S2 'Perampanel concentration effect' 0.0000678 (text: 95% CI 0.0000249-0.0001107)
 
     etalcl ~ 0.497 # Table S2 'IIV' 0.497 (70.5 %CV)
     etaiov_cl_1 ~ 0.0258 # Table S2 'IOV' 0.0258 (16.1 %CV)
@@ -137,8 +137,8 @@ Majid_2016_clobazam <- function() {
     iov_cl <- oc1 * etaiov_cl_1 + oc2 * etaiov_cl_2 + oc3 * etaiov_cl_3 +
       oc4 * etaiov_cl_4 + oc5 * etaiov_cl_5
 
-    tvcl <- exp(lcl) * (1 + e_sexf_cl * SEXF + e_wt_cl * (WT / 70) +
-      e_conmed_pht_cl * CONMED_PHT + e_cp_perampanel_cl * CP_PERAMPANEL_NGML)
+    tvcl <- exp(lcl) * (1 + cov_sexf_cl * SEXF + cov_wt_cl * (WT / 70) +
+      cov_conmed_pht_cl * CONMED_PHT + cov_cp_perampanel_cl * CP_PERAMPANEL_NGML)
     cl <- tvcl * exp(etalcl + iov_cl)
 
     # Css = R0 / CL in mg/L, x 1000 for ng/mL.

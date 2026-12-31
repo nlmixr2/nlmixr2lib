@@ -72,8 +72,8 @@ Zhao_2013_abacavir <- function() {
     lq   <- log(2.0);   label("Apparent intercompartmental clearance (L/h)")                      # Table 2
 
     # Allometric exponents (estimated by Zhao 2013, NOT fixed at the canonical 0.75 / 1).
-    e_wt_cl <- 0.802; label("Allometric exponent on CL/F (unitless)") # Table 2 (theta_1, RSE 11.6 %)
-    e_wt_vc <- 0.810; label("Allometric exponent on V1/F (unitless)") # Table 2 (theta_2, RSE 23.3 %)
+    cov_wt_cl <- 0.802; label("Allometric exponent on CL/F (unitless)") # Table 2 (theta_1, RSE 11.6 %)
+    cov_wt_vc <- 0.810; label("Allometric exponent on V1/F (unitless)") # Table 2 (theta_2, RSE 23.3 %)
 
     # IIV (omega^2 = log(CV^2 + 1); exponential IIV model per paper Methods).
     # CL/F: BSV (21.9 % CV) and IOV (20.4 % CV) were retained and coupled additively
@@ -92,8 +92,8 @@ Zhao_2013_abacavir <- function() {
   model({
     # Individual PK parameters with allometric weight scaling (reference 17.6 kg).
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 17.6)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 17.6)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 17.6)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 17.6)^cov_wt_vc
     vp <- exp(lvp + etalvp)
     q  <- exp(lq  + etalq)
 

@@ -1,0 +1,10 @@
+names:
+- tissue_fcrn
+role: Free (unoccupied) FcRn receptor pool in the peripheral-tissue endosome; consumed
+  by binding `tissue_endo_u` and regenerated when `tissue_endo_b` is recycled out.
+  Initial condition `fcrn_baseline * v_tissue_e`.
+example_models:
+- Muliaditan_2025_mab_mpbpk_human.R
+- Muliaditan_2025_mab_mpbpk_nhp.R
+gloss: canonical mPBPK peripheral-tissue free FcRn pool
+section: Muliaditan 2025 TfR-mediated brain mPBPK states
