@@ -87,7 +87,7 @@ two-stage summary), not population typical values.
 | `fha`, `fpv` | 0.25, 0.75 (fixed) | Methods, after Eq. 3 |
 | `kinf_liver_*` (k1), `keff_liver_*` (k2), `kbile_*` (k3) | four scan-condition means per model | Tables I-IV, Mean +/- SD rows |
 | `ktr_bile_*` (k5) | four scan-condition means (4C only) | Tables II, IV |
-| `beta_pv_*` (beta) | four scan-condition means (DIF only) | Tables I-IV |
+| `thalf_portal_vein_*` (beta) | four scan-condition means (DIF only) | Tables I-IV |
 | Residual error | none reported (weighted least squares, Eqs. 21-24); fixed to 0 | Methods |
 
 # Source tables
@@ -167,7 +167,7 @@ cell by cell with the means table above.
 ```{r ini-equals-printed}
 models <- c("3c_aif", "3c_dif", "4c_aif", "4c_dif")
 stem <- function(m) paste0("HernandezLozano_2019_erlotinib_", m)
-ini_name <- c(k1 = "kinf_liver", k2 = "keff_liver", k3 = "kbile", k5 = "ktr_bile", beta = "beta_pv")
+ini_name <- c(k1 = "kinf_liver", k2 = "keff_liver", k3 = "kbile", k5 = "ktr_bile", beta = "thalf_portal_vein")
 cond_suffix <- c("erl.bl" = "erlbl", "erl.post" = "erlpost", "rif.bl" = "rifbl", "rif.post" = "rifpost")
 
 ini_check <- do.call(rbind, lapply(models, function(m) {

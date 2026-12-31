@@ -66,8 +66,8 @@ Model structure (Figure 1 of the paper; Supplementary Equations S1-S29):
   CD8+ T cells (suppressed by PD-L1/PD-1 complexes) and by cisplatin (EC50
   multiplied by `H`, the chemoresistance effect). TAMs and CD8+ T cells are
   recruited in proportion to `L / (k + L)` and die first-order.
-* **Transport layer.** NPs extravasate by permeation (`p_np * sa_tumor`),
-  diffuse to cells (`d_np / len_ic^2`) in proportion to their volume fraction
+* **Transport layer.** NPs extravasate by permeation (`permeability_vascular_np * sa_tumor`),
+  diffuse to cells (`diffusivity_np / len_ic^2`) in proportion to their volume fraction
   and release anti-miR-155. Antibodies follow permeation and diffusion to the
   cell surfaces; cisplatin crosses the capillary wall by diffusion
   (`d_chemo / dx_cap`) and diffuses into cancer cells.
@@ -560,7 +560,7 @@ The paper reports no NCA, so there is no published table to compare against.
 The NCA below documents a property of the model that users should know: the
 plasma half-lives of the antibodies are hours, not the weeks known clinically,
 because Equations S17 and S23 remove antibody from plasma into the tumor at the
-rate `p_ab * sa_tumor` (about 41 per week) independent of tumor size.
+rate `permeability_vascular_antibody * sa_tumor` (about 41 per week) independent of tumor size.
 
 ```{r pknca}
 # Fine grid over the first 0.25 week after a single dose at week 124 (the

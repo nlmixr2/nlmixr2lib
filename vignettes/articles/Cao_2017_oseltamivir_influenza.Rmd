@@ -127,14 +127,14 @@ Every term in every differential equation is dimensionally consistent in days:
 |---|---|---|
 | `depot` (mg) | mg/day | `-ka * depot`: `(1/day) * mg = mg/day` |
 | `central` (mg) | mg/day | `ka * depot - kel * central`: `(1/day) * mg = mg/day`; `Cc = sf_cc_oc * central`: `(1/kL) * mg = mg/kL = ng/mL` |
-| `virus` (EID50/mL = [uV]) | [uV]/day | `(1-eps)*p_v*I`: `([uV]/cell/day)*cell`; `kel_virus*V`: `(1/day)*[uV]`; `kneut_ab_short*V*AS` & `kneut_ab_long*V*AL`: `(1/(pg/mL)/day)*[uV]*(pg/mL)`; `kuptake_virus*V*T`: `(1/cell/day)*[uV]*cell` |
-| `target` (cells) | cells/day | `g_t*(T+R)*(1-(T+R+I)/T0)`: `(1/day)*cells`; `kinfect*V*T`: `(1/[uV]/day)*[uV]*cells`; `k_refractory_target*R`: `(1/day)*cells`; `k_target_refractory*F*T`: `(1/day)*1*cells` |
+| `virus` (EID50/mL = [uV]) | [uV]/day | `(1-eps)*prod_virus*I`: `([uV]/cell/day)*cell`; `kel_virus*V`: `(1/day)*[uV]`; `kneut_ab_short*V*AS` & `kneut_ab_long*V*AL`: `(1/(pg/mL)/day)*[uV]*(pg/mL)`; `kuptake_virus*V*T`: `(1/cell/day)*[uV]*cell` |
+| `target` (cells) | cells/day | `kgrow_target*(T+R)*(1-(T+R+I)/T0)`: `(1/day)*cells`; `kinfect*V*T`: `(1/[uV]/day)*[uV]*cells`; `k_refractory_target*R`: `(1/day)*cells`; `k_target_refractory*F*T`: `(1/day)*1*cells` |
 | `infected` (cells) | cells/day | `kinfect*V*T`: `cells/day`; `delta_i*I`: `(1/day)*cells`; `kkill_nk*I*F`: `(1/day)*cells*1`; `kkill_cd8_effector*I*E`: `(1/cell/day)*cells*cells` |
 | `refractory` (cells) | cells/day | `k_target_refractory*F*T - k_refractory_target*R`: `(1/day)*cells` |
-| `ifn` (unitless) | 1/day | `p_f*I`: `(1/cell/day)*cells = 1/day`; `kdeg_ifn*F`: `(1/day)*1` |
-| `cd8_naive`, `cd8_effector` (cells) | cells/day | `kstim_cd8_naive*(V/(V+h_c))*Cn*exp(p_c)`: `(1/day)*1*cells*1`; `kdeath_cd8_effector*E`: `(1/day)*cells` |
-| `bcell_naive`, `plasma_b` (cells) | cells/day | `kstim_bcell_naive*(V/(V+h_b))*Bn*exp(p_b)`: `(1/day)*1*cells*1`; `delta_p*P`: `(1/day)*cells` |
-| `ab_short`, `ab_long` (pg/mL) | (pg/mL)/day | `p_s*P`, `p_l*P`: `((pg/mL)/cell/day)*cells`; `delta_s*AS`, `kdeg_ab_long*AL`: `(1/day)*(pg/mL)` |
+| `ifn` (unitless) | 1/day | `kprod_ifn*I`: `(1/cell/day)*cells = 1/day`; `kdeg_ifn*F`: `(1/day)*1` |
+| `cd8_naive`, `cd8_effector` (cells) | cells/day | `kstim_cd8_naive*(V/(V+ec50_virus_cd8))*Cn*exp(pow_expansion_cd8)`: `(1/day)*1*cells*1`; `kdeath_cd8_effector*E`: `(1/day)*cells` |
+| `bcell_naive`, `plasma_b` (cells) | cells/day | `kstim_bcell_naive*(V/(V+ec50_virus_bcell))*Bn*exp(pow_expansion_bcell)`: `(1/day)*1*cells*1`; `delta_p*P`: `(1/day)*cells` |
+| `ab_short`, `ab_long` (pg/mL) | (pg/mL)/day | `kprod_ab_short*P`, `kprod_ab_long*P`: `((pg/mL)/cell/day)*cells`; `delta_s*AS`, `kdeg_ab_long*AL`: `(1/day)*(pg/mL)` |
 
 # Simulation helpers
 
@@ -741,7 +741,7 @@ for (sc in unique(auc_89$scenario)) {
   activate. Using Table 1's `pB = 2.08` reproduces Figures 3B, 6, 7, 8B/D,
   9B/D, and S2 (untreated IR peak `log10(V) = 7.01`, clearance at `9.00 day`,
   peak plasma B cells `~39`, peak `AS ~230 pg/mL`, peak `AL ~960 pg/mL`).
-  `Cao_2017_oseltamivir_ir_qsp` therefore encodes `p_b = 2.08`.
+  `Cao_2017_oseltamivir_ir_qsp` therefore encodes `pow_expansion_bcell = 2.08`.
 * **Units of `pC` and `pB`.** Table 1 prints `7.2 d^-1` and `2.08 d^-1`, but
   both appear as arguments of the exponential multiplication factors `exp(pC)`
   and `exp(pB)` in Equations (10) and (12) and the supplementary MATLAB code,

@@ -233,12 +233,12 @@ params_ind <- ind |>
   transmute(
     id,
     lrbase = log(10^log10V0),
-    lkdeath_infected = log(kdeath_infected),
+    lkdeath_infected = log(delta),
     lkel_virus = log(c),
     ltlag_effect = log(tau),
-    logitefficacy_rna_production = qlogis(efficacy_rna_production),
-    logitefficacy_assembly_secretion = qlogis(efficacy_assembly_secretion),
-    lsf_kdeg_vrna = log(sf_kdeg_vrna),
+    logitefficacy_rna_production = qlogis(eps_alpha),
+    logitefficacy_assembly_secretion = qlogis(eps_s),
+    lsf_kdeg_vrna = log(kappa),
     lkin_alt = log(s),
     lkout_alt = log(cA),
     lrbase_alt = log(A0)

@@ -55,9 +55,9 @@ alone. Placebo is the absence of a drug dose.
 ```{r load}
 mod <- rxode2::rxode(readModelDb("SheikhGhadzi_2017_T2DM_IGI_OGTT"))
 mod_typ <- rxode2::zeroRe(mod)
-moas <- c("incr", "bins", "cl_glucose", "clgi", "egp", "gabs", "gsen")
+moas <- c("incr", "bins", "clg", "clgi", "egp", "gabs", "gsen")
 moa_label <- c(
-  incr = "INCR", bins = "BINS", cl_glucose = "CLG", clgi = "CLGI",
+  incr = "INCR", bins = "BINS", clg = "CLG", clgi = "CLGI",
   egp = "EGP", gabs = "GABS", gsen = "GSEN"
 )
 
@@ -397,7 +397,7 @@ vpc |>
   lowers the glucose AUC by under 1 percent, against the 10 percent
   titration stated in Methods and the visible GABS effect in Supplementary
   Figure S1. The packaged model reads the drug term as a first-order loss
-  rate of transit glucose, `kabs * glucose_depot - (kabs + dgabs) *
+  rate of transit glucose, `ka_glucose * glucose_depot - (ka_glucose + dgabs) *
   glucose_transit`, with EmaxD(GABS) in 1/min; this gives a typical AUCG
   ratio of about 0.92, in line with the other six mechanisms.
 * **Drug-effect equations.** Supplement 3 is an excerpt ('etc...') with

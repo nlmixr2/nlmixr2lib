@@ -69,7 +69,7 @@ entry.
 | Progesterone `prog` (= P4, with `pdose`) | Eq (15) |
 | Apparent progesterone `papp` (E2-amplified) | Eq (16) |
 | Inhibin A `inha` | Eq (17) |
-| `v0_lh, v1_lh, km_lh, ki_lh_p, k_lh, c_lh_papp, c_lh_e, a_lh` | Table 1 (Hypothalamus/Pituitary) |
+| `v0_lh, v1_lh, km_lh, ki_lh_p, krelease_lh, c_lh_papp, c_lh_e, kel_lh` | Table 1 (Hypothalamus/Pituitary) |
 | `v_fsh, tau, ki_fsh_inha, k_fsh, c_fsh_p, c_fsh_e, a_fsh, v_blood` | Table 1 (Hypothalamus/Pituitary) |
 | `b_rcf, ki_rcf_p, xi, c1, c2, c3, c4, d1, d2, k1, k2, k3, k4, alpha, gamma` | Table 1 (Ovaries) |
 | `e0, e1, e2, e3, prog_base, p1, p2, km_papp, mu, h0, h1, h2, h3` | Table 1 (Ovaries) |

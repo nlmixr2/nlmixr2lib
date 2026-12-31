@@ -130,12 +130,12 @@ amount and every term below is in mmol/h, except `gi_szc`, which is in g/h.
 
 | Term | Units |
 |---|---|
-| `r_gb * gi_k`, `r_bg * blood_k`, `r_eb * tissue_ecf_k`, `r_be * blood_k`, ... | 1/h x mmol = mmol/h |
+| `k_gi_blood * gi_k`, `k_blood_gi * blood_k`, `k_ecf_blood * tissue_ecf_k`, `r_be * blood_k`, ... | 1/h x mmol = mmol/h |
 | `r_f * m(t) * blood_k`, with `r_f = r_renal * eGFR / 60` | 1/h x (mL/min/1.73 m^2 / mL/min/1.73 m^2) x mmol = mmol/h |
-| `bind = (r_on * k_gi * szc_gi - r_off * kszc_gi) * v_gut` | (1/(mM h) x mM x mM - 1/h x mM) x L = mmol/h |
+| `bind = (kon_szc * k_gi * szc_gi - r_off * kszc_gi) * v_gut` | (1/(mM h) x mM x mM - 1/h x mM) x L = mmol/h |
 | `szc_gi = gi_szc / mw_szc * 1000 / v_gut` | g / (g/mol) x (mmol/mol) / L = mM |
 | `bind * mw_szc / 1000` in `d/dt(gi_szc)` | mmol/h x g/mol / (mmol/mol) = g/h |
-| `RRT_HEMODIAL_ACTIVE * r_d * (k_b - k_dialysate) * vb` | 1/h x mM x L = mmol/h |
+| `RRT_HEMODIAL_ACTIVE * k_blood_dialysate * (k_b - k_dialysate) * vb` | 1/h x mM x L = mmol/h |
 
 # Shared helpers
 

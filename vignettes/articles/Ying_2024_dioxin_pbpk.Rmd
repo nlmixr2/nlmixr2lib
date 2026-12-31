@@ -107,7 +107,7 @@ unit consistency below:
 | `cbody` | Whole-body dioxin burden per kg body weight | `ng TEQ / kg bw` (`== pg TEQ / g bw`) |
 | `cbody(0)` | `milk_conc * fvol_adipose_birth` | `(pg/g fat) * (g fat / g bw) = pg/g bw = ng/kg bw` |
 | `intake_bf` | `milk_intake * milk_fat * milk_conc * 30 / 1000 / bw` | `(mL/day ~ g/day) * (g fat/g milk) * (pg/g fat) * (day/month) / (1000 pg/ng) / kg = ng/(kg*month)` |
-| `intake_diet` | `dose_daily * 30 * f_ab / 1000` | `(pg/kg/day) * (day/month) * 1 / (1000 pg/ng) = ng/(kg*month)` |
+| `intake_diet` | `dose_daily * 30 * fa_diet / 1000` | `(pg/kg/day) * (day/month) * 1 / (1000 pg/ng) = ng/(kg*month)` |
 | `hfactor` | `f_min + (f_max - f_min) * cbody / (k_half + cbody)` | `fraction` (dimensionless; `cbody` and `k_half` both `ng/kg`) |
 | `Ca` (`Cc`) | `(cbody / fvol_adipose) * (1 - hfactor)` | `(ng/kg bw) / (kg fat/kg bw) = ng/kg fat = pg/g fat` |
 | `Ch` | `(cbody / fvol_liver) * hfactor` | `(ng/kg bw) / (kg liver/kg bw) = ng/kg wet weight` |

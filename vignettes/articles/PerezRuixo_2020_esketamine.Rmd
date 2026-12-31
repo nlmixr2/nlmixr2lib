@@ -90,7 +90,7 @@ place.
 | `Vpn/F` (L) | 115 | Table 3 |
 | `Q3/F` (L/h) | 26.1 | Table 3 |
 | `omega(FRn)` | 70.8 (additive on logit) | Table 3 Inter-individual variability |
-| `omega(ka_n)` (CV%) | 61.5 | Table 3 |
+| `omega(ka_nasal)` (CV%) | 61.5 | Table 3 |
 | `omega(ka_sw)` (CV%) | 132 | Table 3 |
 | `omega(ka_po)` (CV%) | 132 | Table 3 |
 | `omega(Vc)` (CV%) | 27.5 | Table 3 |

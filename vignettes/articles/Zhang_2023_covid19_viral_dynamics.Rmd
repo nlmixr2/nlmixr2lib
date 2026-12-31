@@ -119,8 +119,8 @@ typ_all <- rxode2::rxSolve(rxode2::zeroRe(readModelDb("Zhang_2023_covid19_tcle_i
 typ_age <- rxode2::rxSolve(rxode2::zeroRe(readModelDb("Zhang_2023_covid19_tcle_immune_age")),
   events = ev0, returnType = "data.frame"
 )
-r0_back <- with(typ_all[1, ], k_production_virus * kinfect * T0 / (kdeath_infected * (kel_virus + kinfect * T0)))
-c(beta_all = typ_all$kinfect[1], R0_all = r0_back, beta_age = typ_age$kinfect[1], R0_age_35y = typ_age$R0[1])
+r0_back <- with(typ_all[1, ], k_production_virus * beta * T0 / (kdeath_infected * (kel_virus + beta * T0)))
+c(beta_all = typ_all$beta[1], R0_all = r0_back, beta_age = typ_age$kinfect[1], R0_age_35y = typ_age$R0[1])
 stopifnot(abs(r0_back / 13.74 - 1) < 1e-8)
 ```
 
@@ -442,11 +442,11 @@ quantification before day 15.
   IIV values equal the initial values in the estimation code, so they may not
   be the final estimates. The day-0 spread of Figure 4a is consistent with the
   residual SD.
-* **beta in the all-patient model.** Table 3 reports `R0` rather than `kinfect`.
-  `kinfect` is solved from the paper's `R0` definition with `F(0) = 0`; IIV is
-  applied to `kinfect`, as in the authors' code, not to `R0`. The eta keeps the
-  name `etalkinfect` (matching the age model) even though this file has no
-  `lkinfect` fixed effect, which the naming-convention check reports as a
+* **beta in the all-patient model.** Table 3 reports `R0` rather than `beta`.
+  `beta` is solved from the paper's `R0` definition with `F(0) = 0`; IIV is
+  applied to `beta`, as in the authors' code, not to `R0`. The eta keeps the
+  name `etalbeta` (matching the age model) even though this file has no
+  `lbeta` fixed effect, which the naming-convention check reports as a
   warning.
 * **Age model values.** The parameters of the age-on-`kdeath_infected` model are not
   tabulated in the paper. They are the "from NM" values coded in the

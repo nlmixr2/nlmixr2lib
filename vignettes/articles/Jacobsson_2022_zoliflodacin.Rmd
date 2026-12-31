@@ -102,7 +102,7 @@ equations in one audit table.
 | `addSd_log_total` | `fixed(0)` | Not published in Jacobsson 2022 |
 | `addSd_logres` | `fixed(0)` | Not published in Jacobsson 2022 |
 | `d/dt(central)` | `-kel * central` (3-h zero-order infusion) | Methods (`Hollow Fiber Infection Model`, `Population PK/PD Mathematical Modeling`); Brown 2015 |
-| `d/dt(bact_susceptible)` | `kg_s * ns * (1 - (ns + nr)/popmax) - kkill_s * ms * ns` | Methods (`Population PK/PD Mathematical Modeling`); Brown 2015 |
+| `d/dt(bact_susceptible)` | `kgrow_susceptible * ns * (1 - (ns + nr)/popmax) - kkill_s * ms * ns` | Methods (`Population PK/PD Mathematical Modeling`); Brown 2015 |
 | `d/dt(bact_resistant)` | `kg_r * nr * (1 - (ns + nr)/popmax) - kkill_r * mr * nr` | Methods (`Population PK/PD Mathematical Modeling`); Brown 2015 |
 | `Cc`, `log_total`, `logres` | `central / vc`, `log10(ns + nr + 1e-30)`, `log10(nr + 1e-30)` | Methods & Supplementary Figure 2A-F |
 

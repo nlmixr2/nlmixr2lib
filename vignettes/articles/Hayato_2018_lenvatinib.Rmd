@@ -98,7 +98,7 @@ set.seed(20181)
 cohort <- data.frame(
   sid = seq_len(n_per_arm),
   cl = exp(pk_est[["lcl"]] + rnorm(n_per_arm, 0, sqrt(pk_est[["etalcl"]]))),
-  fcap = exp(pk_est[["lfcap"]] + rnorm(n_per_arm, 0, sqrt(pk_est[["etalfcap"]]))),
+  fcap = exp(pk_est[["lfdepot_capsule"]] + rnorm(n_per_arm, 0, sqrt(pk_est[["etalfdepot_capsule"]]))),
   # Subject sensitivity of the adverse-event model (Table 2, SD 1.06), drawn
   # here rather than by rxSolve so that the same patient keeps the same
   # sensitivity in every week and every regimen.
@@ -107,7 +107,7 @@ cohort <- data.frame(
 
 auc_len <- function(dose_mg, cl, fcap) 1000 * fcap * dose_mg / cl
 
-typical_auc_24 <- auc_len(24, exp(pk_est[["lcl"]]), exp(pk_est[["lfcap"]]))
+typical_auc_24 <- auc_len(24, exp(pk_est[["lcl"]]), exp(pk_est[["lfdepot_capsule"]]))
 typical_auc_24
 summary(auc_len(24, cohort$cl, cohort$fcap))
 ```

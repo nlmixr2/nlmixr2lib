@@ -401,10 +401,10 @@ without ad-hoc scaling factors (note `1 g/mol = 1 mg/mmol` and `1 L = 10 dL`,
 | `d/dt(a_alpha)` | `k_abca1 * a_lp`, `k_dissoc * f_remodel`, `k_holo * a_alpha` | `(1/day) * (mg/dL)` | `mg/dL/day` |
 | `d/dt(ce_alpha)` | `gamma * (mw_fc / mw_apoa1) * k_abca1 * a_lp` | `(1) * [(g/mol)/(g/mol)] * (1/day) * (mg/dL)` | `mg/dL/day` |
 | `d/dt(ce_alpha)` | `k_cetp_lh * ce_ldl`, `(k_cetp_hv + k_cetp_hl + k_srb1 + k_holo) * ce_alpha` | `(1/day) * (mg/dL)` | `mg/dL/day` |
-| `d/dt(ce_ldl)` | `k_vl * ce_vldl`, `k_cetp_hl * ce_alpha`, `(k_cetp_lh + k_out_ldl) * ce_ldl` | `(1/day) * (mg/dL)` | `mg/dL/day` |
-| `d/dt(ce_vldl)` | `r_in_vldl`, `k_cetp_hv * ce_alpha`, `(k_vl + k_out_vldl) * ce_vldl` | `mg/dL/day`, `(1/day)*(mg/dL)` | `mg/dL/day` |
+| `d/dt(ce_ldl)` | `k_ce_vldl_ce_ldl * ce_vldl`, `k_cetp_hl * ce_alpha`, `(k_cetp_lh + k_out_ldl) * ce_ldl` | `(1/day) * (mg/dL)` | `mg/dL/day` |
+| `d/dt(ce_vldl)` | `r_in_vldl`, `k_cetp_hv * ce_alpha`, `(k_ce_vldl_ce_ldl + k_out_vldl) * ce_vldl` | `mg/dL/day`, `(1/day)*(mg/dL)` | `mg/dL/day` |
 | `ce_per_particle` | `(ce_alpha / mw_fc) / n_alpha` | `[(mg/dL) / (mg/mmol)] / (mmol/dL)` | `unitless` (molecules/particle) |
-| `r_core_ang` | `[3/(4*pi) * ce_per_particle * (v_ce + r_tg_ce * v_tg)]^(1/3)` | `[(0.1 nm)^3]^(1/3)` | `0.1 nm` (Angstrom) |
+| `r_core_ang` | `[3/(4*pi) * ce_per_particle * (molecular_volume_cholesteryl_ester + r_tg_ce * molecular_volume_triglyceride)]^(1/3)` | `[(0.1 nm)^3]^(1/3)` | `0.1 nm` (Angstrom) |
 | `hdl_size` | `2 * (r_core_ang + t_surf) / 10` | `(0.1 nm) / (10 [0.1 nm / nm])` | `nm` |
 | `f_remodel` | `mw_apoa1 * (apoa1_per_particle - n_apoa1_shen) * n_alpha` | `(mg/mmol) * (1) * (mmol/dL)` | `mg/dL` |
 | `hdl_c` | `mw_fc * n_alpha * (ce_per_particle + n_fc_particle)` | `(mg/mmol) * (mmol/dL) * (1)` | `mg/dL` |
@@ -811,7 +811,7 @@ ggplot(vp_abca1, aes(x = k_abca1_val, y = value)) +
   < 0.01% of total ApoA-I) to `a_lp(0)` and recovers the same biphasic decay
   and mean residence time (~4.4 days versus 4.2 days reported in the paper).
 * **Homozygous ABCA1 and ApoA-I deficiency.**
-  Setting `k_abca1 = 0` or `r_in = 0` drives `n_alpha -> 0`, where the ratio
+  Setting `k_abca1 = 0` or `ksyn_apoa1 = 0` drives `n_alpha -> 0`, where the ratio
   `(ce_alpha / mw_fc) / n_alpha` becomes `0 / 0`. In Figure 5, homozygous
   deficiencies are evaluated at `scale = 1e-3`, which reproduces the zero-HDL-C
   and Tangier lipid-poor ApoA-I limits smoothly without division by zero.

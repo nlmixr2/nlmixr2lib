@@ -521,7 +521,7 @@ plasma concentration from using the Table 4 flow is
   does not report `sigma_intercept` / `sigma_slope`. The packaged
   model is a typical-value mechanistic simulator. For
   estimation use, IIV blocks could be added to `lcl_pinocytosis_per_v_endosome`, `lkdeg`, etc.
-  guided by the Table 6 CV% values (CV%=3.48 on `clup`, 15.7 on
+  guided by the Table 6 CV% values (CV%=3.48 on `cl_pinocytosis_per_v_endosome`, 15.7 on
   `kdeg`, 11.1 on `fcrn`, > 50 on `clnlf`).
 * **Compartment naming deviation from `data-raw/registers/compartments/`.** The
   PBPK structure has 93 compartments (15 anatomical tissues x

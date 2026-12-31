@@ -111,7 +111,7 @@ checked against the source before the file was written.
 | ADAMTS13 activity | `(radam + adam) * mw_adamts13 * 1e-6 * adam_act_iu_ug` | nM, Da, IU/ug | IU/mL |
 | Platelet count | `platelet * 6.02e5` | nM | 1e9/L |
 | Second-order binding | `kon * [A] * [B]` | 1/nM/h, nM, nM | nM/h |
-| Aggregate formation | `k_ag * [VE:PLT] * ve_plt_sum^2` | 1/nM^2/h, nM, nM^2 | nM/h |
+| Aggregate formation | `kform_platelet_aggregate * [VE:PLT] * ve_plt_sum^2` | 1/nM^2/h, nM, nM^2 | nM/h |
 | Aggregate lysis | `kcat_ve_ag * ([ADAM]+[rADAM]) * [aggregate] * f_a13` | 1/nM/h, nM, nM | nM/h |
 
 Two of these need comment. `plt_nM_to_1e9L = 6.02e5` is Avogadro's number
@@ -324,9 +324,9 @@ Both residuals are below 0.01% of the corresponding synthesis flux.
 The platelet balance closes with **one** platelet counted per aggregate, which
 is worth stating explicitly because the model's name for `pow_ve_plt_sum` invites the
 opposite reading. Methods S1 Eq 23 converts one `VE:PLT` species into one
-aggregate species (`d/dt[VE:PLT_coag] = k_ag[VE:PLT][VE:PLT_sum]^n_pl - ...`,
+aggregate species (`d/dt[VE:PLT_coag] = kform_platelet_aggregate[VE:PLT][VE:PLT_sum]^pow_ve_plt_sum - ...`,
 with `d/dt[VE:PLT]` decremented by the same term and by nothing else), so
-`[VE:PLT_sum]^n_pl` is a nonlinear *rate* dependency, exactly as Table S1
+`[VE:PLT_sum]^pow_ve_plt_sum` is a nonlinear *rate* dependency, exactly as Table S1
 describes it - "coagulation reaction dependency on sum of VE platelet bound
 compounds" - and not a stoichiometric coefficient. Data S2 L300 counts
 aggregates the same way in the authors' own mass-conservation accumulator.

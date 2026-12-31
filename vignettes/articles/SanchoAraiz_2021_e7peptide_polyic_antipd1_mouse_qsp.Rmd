@@ -114,7 +114,7 @@ the dimensionless K-PD unit-bolus scale):
 | `res_eff = resistance / e_apd1` | unitless | `unitless / unitless` = unitless | Yes |
 | `d/dt(trt_i) = -k_i * trt_i` | `au/day` | `(1/day) * au` = `au/day` | Yes |
 | `d/dt(tr_i) = k_i * tr_prev - k_i * tr_i` | `au/day` | `(1/day) * au` = `au/day` | Yes |
-| `d/dt(apc) = k_ag * trt_ag - k_ag * apc * e_pic` | `au/day` | `(1/day) * au * unitless` = `au/day` | Yes |
+| `d/dt(apc) = k_antigen_presentation * trt_ag - k_antigen_presentation * apc * e_pic` | `au/day` | `(1/day) * au * unitless` = `au/day` | Yes |
 | `d/dt(cd8_act) = k_cd8 * apc * e_pic - k_cd8 * cd8_act * e_pic * res_eff` | `au/day` | `(1/day) * au * unitless` = `au/day` | Yes |
 | `d/dt(tumor_size) = kgrow * TS - kkill_cd8 * (cd8_act / res_eff) * TS` | `mm^3/day` | `(1/day) * mm^3 - (1/(au*day)) * au * mm^3` = `mm^3/day` | Yes (note Table 3 prints `au x day^-1` for `theta_CD8`, a typographical inversion of `au^-1 x day^-1`) |
 

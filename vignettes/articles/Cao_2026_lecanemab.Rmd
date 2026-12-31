@@ -134,19 +134,16 @@ iniDf <- ui$iniDf
 struct <- iniDf[!is.na(iniDf$ntheta) &
                   !grepl("^(cov_|addSd_|propSd_)", iniDf$name), ]
 
-etaNames <- iniDf$name[is.na(iniDf$ntheta)]
-# etalpna -> lpNA, so the IIV can be matched back to its theta. Underscores are
-# cosmetic in these names and the two sides do not always agree on them
-# (etalt_i01 carries the IIV of lti01), so both are keyed without them.
-etaTheta  <- gsub("_", "", sub("^eta", "", etaNames))
-structKey <- gsub("_", "", struct$name)
-# Two structural names differing only by an underscore would collapse to one
-# key here and both match the same IIV, inflating nWithIIV.
-stopifnot(!anyDuplicated(structKey))
+# Diagonal etas only (the correlated block also has off-diagonal rows). Each eta
+# is paired with its theta from the model structure rather than from its name.
+etaNames <- iniDf$name[is.na(iniDf$ntheta) & iniDf$neta1 == iniDf$neta2]
+etaTheta <- ui$muRefDataFrame$theta[ui$muRefDataFrame$eta %in% etaNames]
+# Every eta must be paired with its own theta.
+stopifnot(length(etaTheta) == length(etaNames), !anyDuplicated(etaTheta))
 
-nWithIIV     <- sum(structKey %in% etaTheta)
-nFixedNoIIV  <- sum(struct$fix & !(structKey %in% etaTheta))
-nEstNoIIV    <- sum(!struct$fix & !(structKey %in% etaTheta))
+nWithIIV     <- sum(struct$name %in% etaTheta)
+nFixedNoIIV  <- sum(struct$fix & !(struct$name %in% etaTheta))
+nEstNoIIV    <- sum(!struct$fix & !(struct$name %in% etaTheta))
 
 accounting <- data.frame(
   Quantity = c("Total structural parameters",

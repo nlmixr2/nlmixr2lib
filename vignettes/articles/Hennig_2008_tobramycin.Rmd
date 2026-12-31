@@ -328,4 +328,4 @@ sampling convention before comparing.
 - **Infusion duration fixed at 30 min.** Hennig 2008 fixed D2 = 0.5 h
   per the hospital protocol; the packaged model imposes
   `dur(central) <- 0.5` h so users do not need to supply a `rate` or
-  `dur` column on each dose record.
+  `dur_iv` column on each dose record.

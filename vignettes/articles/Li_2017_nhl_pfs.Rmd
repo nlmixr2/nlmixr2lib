@@ -599,7 +599,7 @@ hr <- hr_sim |>
   mutate(
     # The cumulative-hazard ratio of two same-shape Weibulls is constant.
     hr_cumhaz = cumhaz_2 / cumhaz_1,
-    hr_closed = (lambda_2 / lambda_1)^(-alfa_haz_1)
+    hr_closed = (time_haz_2 / time_haz_1)^(-alfa_haz_1)
   )
 
 stopifnot(

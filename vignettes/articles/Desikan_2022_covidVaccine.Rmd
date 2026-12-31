@@ -125,11 +125,11 @@ days throughout.
 | ODE term | Right-hand-side units |
 |---|---|
 | `-k_bind * agW * (Aw + Ac)` | `(s^-1 day^-1) * s * s = s / day` -- matches `d/dt(agW)` if agW carries s. Actually all state variables carry s, and k_bind absorbs the extra s^-1 to make the bimolecular collision rate `(s * s)/day / s = s/day`. |
-| `-d_ag * agW`                | `(1/day) * s = s / day`. |
+| `-kdeg_antigen * agW`                | `(1/day) * s = s / day`. |
 | `+k_bind * agW * Aw`         | Same as first row. |
-| `-d_ab * Aw`                 | `(1/day) * s = s / day`. |
-| `+p_ab * Bw`                 | `(1/day) * s = s / day`. |
-| `-d_b * Bc`                  | `(1/day) * s = s / day`. |
+| `-kdeg_antibody * Aw`                 | `(1/day) * s = s / day`. |
+| `+kprod_antibody * Bw`                 | `(1/day) * s = s / day`. |
+| `-kdeath_bcell * Bc`                  | `(1/day) * s = s / day`. |
 | `kgrow_bcell * Bc * (Ag_sum)/(phi + Ag_sum)` | `(1/day) * s * dimensionless = s / day`. `ec50_proliferation_bcell` carries the same s units as the antigen sum inside the saturating dose-response. |
 
 The observables `Ab_WU`, `Ab_OM`, `Ab_uniqueWU`, `Ab_uniqueOM` and
@@ -197,11 +197,11 @@ build_schedule <- function(schedule, dose_times, dose_amts, obs_grid) {
 Before any vaccination, only the conserved-epitope-specific B cells and
 antibodies (Bc, Ac) are present, at their naive levels (m_conserved = 1). With
 no antigen the B-cell dose-response term is zero, so Bc decays first-order at
-`d_b = ln(2)/47` (47-day half-life). Ac is fed by `p_ab * Bc` and lost at rate
-`d_ab = 0.1 /day`; because `d_ab / p_ab = 1`, the paper's "antibody = B cell at
+`kdeath_bcell = ln(2)/47` (47-day half-life). Ac is fed by `kprod_antibody * Bc` and lost at rate
+`kdeg_antibody = 0.1 /day`; because `kdeg_antibody / kprod_antibody = 1`, the paper's "antibody = B cell at
 steady state" holds at any true steady state where Bc is constant, but during
 free decay Ac slightly leads Bc because Ac equilibrates ~7x faster than Bc
-decays (`d_ab / d_b = 0.1 / 0.01475 = 6.8`). Confirm the 47-day Bc half-life
+decays (`kdeg_antibody / kdeath_bcell = 0.1 / 0.01475 = 6.8`). Confirm the 47-day Bc half-life
 and the absence of any W- or V-specific pool by running the model with no
 vaccination events.
 
@@ -221,7 +221,7 @@ Assertions:
 * `Bc(0) = Ac(0) = 1` exactly (naive levels).
 * `Bc(47) approx 0.5` (47-day half-life).
 * `Bw`, `Aw`, `Bv`, `Av` are exactly zero throughout (no seeding dose).
-* `Ac(t)` stays within `[Bc(t), (d_ab / (d_ab - d_b)) * Bc(t)] approx [Bc, 1.173 * Bc]`
+* `Ac(t)` stays within `[Bc(t), (kdeg_antibody / (kdeg_antibody - kdeath_bcell)) * Bc(t)] approx [Bc, 1.173 * Bc]`
   (the analytic transient bound).
 
 ```{r baseline-asserts}

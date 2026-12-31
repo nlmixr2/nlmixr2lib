@@ -883,7 +883,7 @@ err_tbl |> knitr::kable(caption = "Verification of Emax_GCSF^PC0 = 2 * Emax_GCSF
    42-state clearance formulation of Main Equations (1)-(3) and Supplementary
    Information S1, which reproduces Table S3-2 and Figures 2a-5. Two
    load-bearing details not written out in the prose are adopted from
-   `DataS1.for`: (a) `k_sm = 1.13 * k_ms` (line 297, with no independent `k_sm`
+   `DataS1.for`: (a) `k_sm = 1.13 * k_marg_seg` (line 297, with no independent `k_sm`
    variance in `PRIOR`), and (b) endogenous `K_GCSF` anchored at basal steady
    state (lines 319-321).
 6. **Table S3-2 steady-state comparisons for `G1`, `S`, and `Bb_vein`.** At

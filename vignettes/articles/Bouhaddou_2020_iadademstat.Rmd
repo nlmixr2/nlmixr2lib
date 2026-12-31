@@ -155,7 +155,7 @@ matlab_ode <- rxode2::rxode2("
   BM = abs(1 - GRP);
   vPQ = kmaxPQ * BM^nPQ / (k50PQ^nPQ + BM^nPQ) * P;
   BMQP = 1 - BM;
-  vQP = kmaxQP * (BMQP^nQP / (k50QP^nQP + BMQP^nQP) + bs) * Q;
+  vQP = kmaxQP * (BMQP^nQP / (k50QP^nQP + BMQP^nQP) + f_basal_switch_quiesc_prolif) * Q;
   d/dt(P) = vP - vPQ + vQP;
   d/dt(Q) = vPQ - vQP;
   d/dt(X) = -ka * X;

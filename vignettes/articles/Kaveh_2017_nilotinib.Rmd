@@ -98,7 +98,7 @@ Every term in every differential equation has consistent units of `[state] / day
 |---|---|---|
 | `nilo_conc` ($c$) | `d/dt(nilo_conc) = 0` | `nM` (derivative `nM/day`) |
 | `rad_depot`, `rad_dose_cum` ($D$) | `rad_rate = krad * rad_depot` | `Gy` (`krad` in `1/day`, `rad_rate` in `Gy/day`) |
-| `r_s`, `r_r`, `d_s`, `d_r` | `r0 - (r_s1 + r_s2 * D) * c` | `1/day + (1/day/nM + 1/day/nM/Gy * Gy) * nM = 1/day` |
+| `r_s`, `r_r`, `d_s`, `d_r` | `r0 - (slope_kgrow_sensitive_nilotinib + slope_kgrow_sensitive_nilotinib_radiation * D) * c` | `1/day + (1/day/nM + 1/day/nM/Gy * Gy) * nM = 1/day` |
 | `logi` | `1 - (sens_cells + res_cells) / cap` | `unitless` |
 | `lq_haz` | `rad_rate * (alpha + 2 * beta * D)` | `(Gy/day) * (1/Gy + 1/Gy^2 * Gy) = 1/day` |
 | `d/dt(sens_cells)`, `d/dt(res_cells)` | `(r * logi - d - lq_haz) * x +/- nu * sens_cells` | `(1/day) * unitless = 1/day` |

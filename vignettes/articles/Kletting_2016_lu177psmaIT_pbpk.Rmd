@@ -110,7 +110,7 @@ and compartments), "S2" the S2 File (Fitting results and simulations).
 | `bgcorr_tumor1`, `bgcorr_tumor2` | 0 | Typical patient; per-patient fits in S2 (see Assumptions) |
 | `V_P = 2.8 (1 - H) BSA`, `F = 1.23 V_P` per min | n/a | S1 Table A and footnote b |
 | Organ volumes `c x BW/71`; vascular and interstitial fractions; alpha ratios | n/a | S1 Table A |
-| `GFR = TER/3 x 20/15`, filtration `GFR x phi`, excretion `x f_ex` | n/a | S1 Table A |
+| `GFR = TER/3 x 20/15`, filtration `GFR x phi`, excretion `x f_excreted_filtered` | n/a | S1 Table A |
 | Per-patient binding-site densities, release rates, `f_SAL`, `c1`, `c2` | n/a | S2 File, patient slides |
 | Injected labelled / unlabelled amounts | n/a | S1 Table A, `P*_inj` / `P_inj` rows |
 | Patient measurements | n/a | Table 1 |

@@ -135,7 +135,7 @@ species models.
   and `k_drug_b_blin`).
 * **Cell trafficking and turnover:** All cell states (`rest_t_*`, `act_t_*`,
   `postact_t_*`, `b_*`) are total cell counts (`cell`). Trafficking terms
-  multiply `k_exit [1/day] * v_pb [mL] * (count / vol [cell/mL]) = cell/day`.
+  multiply `k_exit [1/day] * v_peripheral_blood [mL] * (count / vol [cell/mL]) = cell/day`.
 * **Cytokine (IL-6):** `il6_*` states are concentrations (`pg/mL`) and
   `k_il6_deg = log(2) / (t_half_il6 / 60 / 24)` is in `1/day` (`49.91 /day` for
   a 20-min half-life). Following the authors' SimBiology formulation,

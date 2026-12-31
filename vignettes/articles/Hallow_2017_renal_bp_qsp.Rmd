@@ -108,7 +108,7 @@ authors' `t = 0..100000` simulation grid in Supplement 4.
 |---|---|---|---|
 | `blood_volume` | `L` | `water_intake` (`L/min`) `- urine_flow_rate` (`L/min`) `+ q_water` (`L^2/(mEq*min)`) `* dC_Na` (`mEq/L`) | Consistent (`L/min`) |
 | `ecf_volume` | `L` | `q_water` (`L^2/(mEq*min)`) `* (ecf_na - na)` (`mEq/L`) | Consistent (`L/min`) |
-| `sodium_blood` | `mEq` | `na_intake_rate` (`mEq/min`) `- na_excretion_via_urine` (`mEq/min`) `+ q_na` (`L/min`) `* dC_Na` (`mEq/L`) | Consistent (`mEq/min`) |
+| `sodium_blood` | `mEq` | `na_intake_rate` (`mEq/min`) `- na_excretion_via_urine` (`mEq/min`) `+ q_sodium_blood_ecf` (`L/min`) `* dC_Na` (`mEq/L`) | Consistent (`mEq/min`) |
 | `sodium_ecf` | `mEq` | `q_sodium_blood_ecf` (`L/min`) `* (na - ecf_na)` (`mEq/L`) | Consistent (`mEq/min`) |
 | `ang1`, `ang2`, `at1_ang2_bound`, `at2_ang2_bound` | `fmol/mL` | Production and first-order clearance rates in `1/h` (from `AngI_half_life`, `ACE`, `CAT1`, etc. in hours) | **Mixed time unit in source code**: rates are in `1/h` while `t` is in `min` (60x faster relaxation; identical steady state; preserved verbatim) |
 | `prc` | `pg/mL` | `renin_secretion_rate - prc * (log(2)/renin_half_life)` (`pg/(mL*h)`) | **Mixed time unit in source code** (`1/h` on `min` axis; identical steady state; preserved verbatim) |

@@ -119,7 +119,7 @@ collected here.
 | Extravascular input | `d/dt(depot)`, `ka` | Equations 7-8 |
 | Infusion input | infusion event into `central` | Equation 9 |
 | Barrier PS products | `ps_bbb_in`, `ps_bbb_out`, `ps_bcsfb_in`, `ps_bcsfb_out` | Equations 10-13 |
-| Unbound brain concentration | `Cu_brain <- sc3 * fu_brain * Cbrain` | Equation 14 |
+| Unbound brain concentration | `Cu_brain <- sf_fu_brain * fu_brain * Cbrain` | Equation 14 |
 | Unbound plasma concentration | `Cu <- fu * Cc` | Figure 1 |
 | `Vd`, `kel`, `ka` (fitted) | `lvc`, `lkel`, `lka` | Table 3 (Table 1 holds the initial estimates) |
 | `SC1`, `SC2`, `SC3` per cell line (fitted) | `sf_ps_in`, `sf_ps_out`, `sf_fu_brain` | Table 3 |
@@ -467,12 +467,15 @@ qspr <- data.frame(
   r2_printed = c(0.969, 0.955, 0.854, 0.894, 0.831, 0.959, 0.643, 0.855, 0.895),
   stringsAsFactors = FALSE
 )
+# Parameter name of each scaling factor <-> its column in `params`.
+sc_column <- c(sf_ps_in = "SC1", sf_ps_out = "SC2", sf_fu_brain = "SC3")
+sc_name <- setNames(names(sc_column), sc_column)
 qspr_predict <- function(row, x) exp(row$a3 * x^3 + row$a2 * x^2 + row$a1 * x + row$a0)
 
 qspr_check <- lapply(seq_len(nrow(qspr)), function(k) {
   q <- qspr[k, ]
   fitted_sc <- vapply(drugs, function(dr) {
-    params[[toupper(q$sc)]][params$model == sprintf("SanchezDengra_2021_%s_rat_pbpk_%s", dr, q$cell)]
+    params[[sc_column[[q$sc]]]][params$model == sprintf("SanchezDengra_2021_%s_rat_pbpk_%s", dr, q$cell)]
   }, numeric(1))
   y <- log(fitted_sc)
   yhat <- log(qspr_predict(q, logp[drugs]))
@@ -521,7 +524,7 @@ qspr_points <- params |>
     cell = sub("^.*_rat_pbpk_", "", model)
   ) |>
   pivot_longer(c(SC1, SC2, SC3), names_to = "sc", values_to = "value") |>
-  mutate(sc = tolower(sc), logp = logp[drug], lnsc = log(value))
+  mutate(sc = unname(sc_name[sc]), logp = logp[drug], lnsc = log(value))
 lab <- function(x) unname(c(cells, sf_ps_in = "ln SC1", sf_ps_out = "ln SC2", sf_fu_brain = "ln SC3")[x])
 ggplot(mapping = aes(logp, lnsc)) +
   geom_line(data = qspr_curves) +

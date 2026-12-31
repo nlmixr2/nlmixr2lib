@@ -130,7 +130,7 @@ knitr::kable(tibble::tribble(
   "nhill", "3 (fixed)", "example_model_optimisation.R: default_n = 3, opt_n = FALSE",
   "basal / initial conditions", "0.5 (fixed)", "Methods, 'Data preprocessing'; processMIDAS.R",
   "k_PLX_BRAF", "0.5 (fixed)", "example_model_optimisation.R: PLX_k_BRAF set to 0.5 and not optimised",
-  "tau_<node> (25 per cell line)", "per file", "allModelsParameters.txt (Supplementary Table S2), row = cell line",
+  "kturnover_<node> (25 per cell line)", "per file", "allModelsParameters.txt (Supplementary Table S2), row = cell line",
   "k_<source>_<target> (63 per cell line)", "per file", "allModelsParameters.txt (Supplementary Table S2), row = cell line",
   "Stimulus recoding 0 -> 0.5", "--", "example_model_optimisation.R: cnolist$valueStimuli[cnolist$valueStimuli == 0] = 0.5",
   "PLX4720 as stimulus (WT) or BRAF inhibitor (V600E)", "--", "processMIDAS.R; Results, 'Compiling a signaling network'"
@@ -334,7 +334,7 @@ lines with non-functional GSK3 (low `kturnover_GSK3`):
 gsk3 <- params |>
   dplyr::filter(name == "kturnover_GSK3") |>
   dplyr::arrange(est)
-knitr::kable(gsk3[, c("cell_line", "est")], digits = 4, caption = "tau_GSK3 by cell line (1/min), ascending.")
+knitr::kable(gsk3[, c("cell_line", "est")], digits = 4, caption = "kturnover_GSK3 by cell line (1/min), ascending.")
 stopifnot(identical(sort(gsk3$cell_line[1:2]), c("HT29", "SNUC2B")))
 ```
 
@@ -363,7 +363,7 @@ stopifnot(all(dev_inh == 0))
 
 ```{r gate-tau0}
 dev_frozen <- vapply(seq_along(cell_lines), function(i) {
-  frozen <- sub("^tau_", "", params$name[params$cell_line == cell_lines[i] & params$type == "tau" & params$est == 0])
+  frozen <- sub("^kturnover_", "", params$name[params$cell_line == cell_lines[i] & params$type == "tau" & params$est == 0])
   if (length(frozen) == 0) return(0)
   max(abs(as.matrix(sims[[i]][, frozen, drop = FALSE]) - 0.5))
 }, numeric(1))

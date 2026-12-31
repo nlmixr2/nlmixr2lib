@@ -119,7 +119,7 @@ declared in "Numerical Simulation" and the parameter units in Table 1:
 | `virus` (copies/mL) | `mu3 * virus` | `[1/day] * [copies/mL]` = `copies/mL/day` | Yes |
 | `cytokine` (cells/mL) | `k2 * infected / (1 + gamma_v * virus)` | `[1/day] * [cells/mL] / (1 + [mL/copies] * [copies/mL])` = `cells/mL/day` | Yes (`gamma_v * virus` is dimensionless) |
 | `cytokine` (cells/mL) | `mu4 * cytokine` | `[1/day] * [cells/mL]` = `cells/mL/day` | Yes |
-| `nkcell` (cells/mL) | `r_nk * cytokine`, `mu5 * nkcell` | `[1/day] * [cells/mL]` = `cells/mL/day` | Yes |
+| `nkcell` (cells/mL) | `kprod_nkcell * cytokine`, `mu5 * nkcell` | `[1/day] * [cells/mL]` = `cells/mL/day` | Yes |
 | `tcell` (cells/mL) | `lam1 * cytokine * tcell`, `mu6 * tcell` | `[mL/(cells*day)] * [cells/mL]^2` = `cells/mL/day` | Yes |
 | `bcell` (cells/mL) | `lam2 * tcell * bcell`, `mu7 * bcell` | `[mL/(cells*day)] * [cells/mL]^2` = `cells/mL/day` | Yes |
 | `antibody` (molecules/mL) | `ab_active * prod_ab * bcell` | `1 * [molecules/(cell*day)] * [cells/mL]` = `molecules/mL/day` | Yes (Table 1 writes `eta` as `day^-1`, folding molecules/cell into the rate) |

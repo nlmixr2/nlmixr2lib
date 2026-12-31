@@ -159,7 +159,7 @@ solve_arm <- function(subj, times, drug = NULL, dtrt = NULL) {
   th <- theta
   if (!is.null(drug)) {
     ev[[drug]] <- 1L
-    if (!is.null(dtrt)) th[[paste0("cov_", tolower(drug), "_logitpbo")]] <- dtrt
+    if (!is.null(dtrt)) th[[paste0("cov_", tolower(drug), "_logitemax_placebo")]] <- dtrt
   }
   params <- cbind(
     subj[, c("id", eta_subj, "eta_study_lrbase", "eta_study_lslope")],
@@ -210,7 +210,7 @@ pbo_long <- solve_arm(typ_subj(0), t_long)$Hba1c
 eq7 <- vapply(trt_cols, function(d) {
   solve_arm(typ_subj(0), t_long, d)$Hba1c - pbo_long
 }, numeric(1))
-pct_decrease <- 100 * expit(theta[["logitemax_placebo"]] + theta[paste0("cov_", tolower(trt_cols), "_logitpbo")])
+pct_decrease <- 100 * expit(theta[["logitemax_placebo"]] + theta[paste0("cov_", tolower(trt_cols), "_logitemax_placebo")])
 
 # Change from baseline at 26 weeks for a hypothetical dTRT = 0.85.
 cfb26 <- function(ins) {

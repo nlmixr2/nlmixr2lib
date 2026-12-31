@@ -98,8 +98,8 @@ deviations (omega) and encoded as variances (omega squared).
 | `logitfslow` (Fr) | 0.15 | 0.53 | -- | Table 2 'Fr' |
 | `lntr1` (n1) | 2.5 | 2.0 | 1.0 | Table 2 'n1' |
 | `lktr1` (ktr1, 1/h) | 0.68 | 0.29 | 0.34 | Table 2 'ktr1' |
-| `lntr2` (n2) | 50.7 | 4.2 | -- | Table 2 'n2' |
-| `lktr2` (ktr2, 1/h) | 14.4 | 0.88 | -- | Table 2 'ktr2' |
+| `lntr_fast` (n2) | 50.7 | 4.2 | -- | Table 2 'n2' |
+| `lktr_fast` (ktr2, 1/h) | 14.4 | 0.88 | -- | Table 2 'ktr2' |
 | `lkin` (kprod, units/h) | 6.9 | -- | 0.32 | Table 2 'kprod' |
 | `lkel` (ke, 1/h) | 0.062 | 0.097 | 0.096 | Table 2 'ke' |
 | `lk12`, `lk21` (1/h) | -- | 0.11, 0.044 | -- | Table 2 'k12', 'k21' |

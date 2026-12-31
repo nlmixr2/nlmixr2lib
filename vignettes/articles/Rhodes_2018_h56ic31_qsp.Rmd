@@ -139,7 +139,7 @@ against analytical properties of the system:
    `k_tem_cm / (k_tem_cm + kdeath_tem)` into `cm1` prior to revaccination.
 2. **Post-revaccination CM1 proliferation factor**: over the replication window
    `[t_revacc, t_revacc + tdelay_cm]` (when `tem1` is negligible), `cm1` grows
-   exponentially by `exp(r_cm * tdelay_cm)` and then drains into `tem2` at rate
+   exponentially by `exp(kgrow_cm * tdelay_cm)` and then drains into `tem2` at rate
    `k_cm1_tem2 = 10 /day`, confirming exact timing of both piecewise gates.
 
 ```{r mechanistic-checks}

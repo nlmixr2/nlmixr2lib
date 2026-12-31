@@ -215,13 +215,13 @@ kp <- as.list(stats::setNames(kidney$theta, names(kidney$theta)))
 lp <- as.list(stats::setNames(liver$theta, names(liver$theta)))
 
 # Kidney: slowest eigenvalue of the serial loss matrix.
-A_kid <- matrix(c(-(kp$kelim + kp$kseq), kp$kret,
-                  kp$kseq, -kp$kret), nrow = 2, byrow = TRUE)
+A_kid <- matrix(c(-(kp$kelim + kp$k_kidney_kidney_ptc), kp$k_kidney_ptc_kidney,
+                  kp$k_kidney_kidney_ptc, -kp$k_kidney_ptc_kidney), nrow = 2, byrow = TRUE)
 lam_kid <- max(Re(eigen(A_kid)$values)) # slowest (least negative) rate, 1/min
 t_half_kid <- log(2) / -lam_kid / 60 # hours
 
 # Liver: parallel model, slow compartment governs the terminal phase.
-t_half_liv <- log(2) / lp$kret / 60 # hours
+t_half_liv <- log(2) / lp$k_liver_lsec_blood / 60 # hours
 
 c(kidney_terminal_t_half_h = round(t_half_kid, 2),
   liver_terminal_t_half_h = round(t_half_liv, 2))
@@ -260,12 +260,12 @@ than the entrance rate constant (k3)").
 ```{r flux}
 # Ratio of sink entrance to exit rate constants (both organs): entrance >> exit,
 # so the deep compartment accumulates. Paper: k3 an order of magnitude > k4.
-c(kidney_k3_over_k4 = round(kp$kseq / kp$kret, 1),
-  liver_k3_over_k4 = round(lp$kseq / lp$kret, 1))
+c(kidney_k3_over_k4 = round(kp$k_kidney_kidney_ptc / kp$k_kidney_ptc_kidney, 1),
+  liver_k3_over_k4 = round(lp$k_blood_liver_lsec / lp$k_liver_lsec_blood, 1))
 
 stopifnot(
-  kp$kseq / kp$kret > 5, # kidney sink entrance >> exit
-  lp$kseq / lp$kret > 2  # liver sink entrance > exit
+  kp$k_kidney_kidney_ptc / kp$k_kidney_ptc_kidney > 5, # kidney sink entrance >> exit
+  lp$k_blood_liver_lsec / lp$k_liver_lsec_blood > 2  # liver sink entrance > exit
 )
 ```
 

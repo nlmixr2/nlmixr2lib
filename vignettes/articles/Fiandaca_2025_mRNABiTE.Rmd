@@ -256,7 +256,7 @@ stopifnot(
   abs(exp(scm$theta[["lkpinocytosis"]] - lcm$theta[["lkpinocytosis"]]) - 100) < 0.01,
   # the model statements that differ all define mRNA-module quantities
   length(only_one_file) > 0,
-  all(grepl("^(d/dt\\(mrna_liver|ks23 <-|ktr_mrna3 <-)", only_one_file)),
+  all(grepl("^(d/dt\\(mrna_liver|k_mrna_liver2_mrna_liver3 <-|ktr_mrna3 <-)", only_one_file)),
   # less pinocytic loss can only raise the curve
   all(rec_both$rel_diff[rec_both$time > 0] > 0),
   # the gaps stated below: about 8% over the first 24 h, about 15.5% at 72 h,

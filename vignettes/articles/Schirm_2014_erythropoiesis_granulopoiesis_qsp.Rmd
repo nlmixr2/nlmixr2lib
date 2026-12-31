@@ -84,9 +84,9 @@ Time is in hours (`h`) throughout. All cell-stage compartments (`S`, `BE`, `CE`,
 | `d/dt(GCSF_*_del1..4)` | `unitless` (= `h/h`) | `C_rel - D*del`: `1 - (1/h)*h = 1`; output `D*del4`: `(1/h)*h = unitless` | Consistent |
 | `d/dt(CX_bm_1..4)`, `CX_ly_1..4` | `unitless` (= `h/h`) | Unitless 24-h pulse (amt `24 h`, dur `24 h` -> rate `1`); `k_Delay*CX`: `(1/h)*h = 1` | Consistent |
 | `EPO_serum = EPO_cent / EPO_Vc` | `IU/L` | `(IU/kg) / (L/kg) = IU/L` | Consistent (`15 IU/L` at SS) |
-| `GCSF_fil_serum = GCSF_fil_cent / VD_F` | `ug/L` | `ug / L = ug/L` | Consistent (`0.02 ug/L` at SS) |
+| `GCSF_fil_serum = GCSF_fil_cent / v_central_filgrastim` | `ug/L` | `ug / L = ug/L` | Consistent (`0.02 ug/L` at SS) |
 | `ANC = 4000 * GRA / GRA_nor` | `cells/uL` | `(cells/uL) * 1` | Consistent (`4000 cells/uL` at SS) |
-| `WBC = 3000*exp(-k_LY*Psi_ly) + ANC` | `cells/uL` | `(cells/uL)*1 + cells/uL` | Consistent (`7000 cells/uL` at SS) |
+| `WBC = 3000*exp(-coef_toxicity_lymphocyte*Psi_ly) + ANC` | `cells/uL` | `(cells/uL)*1 + cells/uL` | Consistent (`7000 cells/uL` at SS) |
 | `HB = HB_nor*(RET+ERY_tot)/(RET_nor+ERY_nor)` | `g/dL` | `(g/dL) * 1` | Consistent (`13.5 g/dL` at SS) |
 
 ## Default parameter table (`ini()`)

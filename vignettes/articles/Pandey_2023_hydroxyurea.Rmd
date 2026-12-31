@@ -431,7 +431,7 @@ because both values sit far below the daily average concentration of about
 
 ```{r per-participant}
 s2 <- read.table(header = TRUE, text = "
-id psi_rbc gamma_rbc kdsemax kdse50 kte kdemax kde50 alpha_mcv
+id ec50_feedback_rbc gamma_rbc kdsemax kdse50 ktr_erythroid kdemax kde50 slope_mcv
 1 9.0E+11 0.12 0.068 41.72 0.2913 0.014 859.49 0.325
 2 7.2E+12 1.91 0.110 54.89 0.5474 0.027 948.49 0.390
 3 1.8E+11 1.29 0.025 2.13 0.2270 0.040 516.24 1.124
@@ -474,7 +474,7 @@ id psi_rbc gamma_rbc kdsemax kdse50 kte kdemax kde50 alpha_mcv
 40 1.0E+10 0.87 0.000 0.03 0.0006 0.014 331.64 0.363
 ")
 s4 <- read.table(header = TRUE, text = "
-id kmet kmmet kdi kaf kaf50 hill_hbf kdf
+id kmet kmmet kdi kprod_max_hbf_activated kaf50 hill_hbf kdf
 1 0.565 2.75 0.735 5.40 5.12 1.93 0.027
 2 3.589 19.67 0.161 2.17 100.00 1.03 0.039
 3 0.584 29.25 0.073 0.27 2.22 3.25 0.018
@@ -517,7 +517,7 @@ id kmet kmmet kdi kaf kaf50 hill_hbf kdf
 40 7.699 96.47 0.031 0.27 94.71 0.65 0.017
 ")
 stopifnot(nrow(s2) == 40, nrow(s4) == 40)
-# psi_rbc is tabulated in cells/L; the model carries 10^12 cells/L.
+# ec50_feedback_rbc is tabulated in cells/L; the model carries 10^12 cells/L.
 s2$ec50_feedback_rbc <- s2$ec50_feedback_rbc / 1e12
 typical <- th[c(names(s2)[-1], names(s4)[-1])]
 summ <- dplyr::bind_rows(
@@ -533,7 +533,7 @@ summ |>
     Parameter = parameter, "Q1 (2023)" = q1, "Median (2023)" = median,
     "Q3 (2023)" = q3, "Packaged typical value (2022 median)" = typical_value
   ) |>
-  knitr::kable(digits = 3, caption = "Corrected per-participant estimates of Pandey 2023 (Tables S2, S4) vs. the packaged typical values. psi_rbc in 10^12 cells/L.")
+  knitr::kable(digits = 3, caption = "Corrected per-participant estimates of Pandey 2023 (Tables S2, S4) vs. the packaged typical values. ec50_feedback_rbc in 10^12 cells/L.")
 ```
 
 To simulate one of these participants, override the parameters on the log
@@ -557,9 +557,9 @@ part_sim <- rxode2::rxSolve(mod,
 ) |>
   as.data.frame() |>
   dplyr::filter(time == round(time))
-# Each participant's own kte must be in force (params rows map to ids in order).
-kte_used <- part_sim |> dplyr::distinct(id, ktr_erythroid)
-stopifnot(all(abs(kte_used$ktr_erythroid / s2$ktr_erythroid[match(kte_used$id, s2$id)] - 1) < 1e-8))
+# Each participant's own ktr_erythroid must be in force (params rows map to ids in order).
+ktr_used <- part_sim |> dplyr::distinct(id, ktr_erythroid)
+stopifnot(all(abs(ktr_used$ktr_erythroid / s2$ktr_erythroid[match(ktr_used$id, s2$id)] - 1) < 1e-8))
 part_sim |>
   dplyr::select(time, regimen, `MCV (fL)` = MCV, `Mean cell HbF (pg)` = hbf_mc) |>
   tidyr::pivot_longer(-c(time, regimen)) |>

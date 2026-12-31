@@ -104,7 +104,7 @@ right-hand side has units `mg/h`:
 
 | Quantity | Formula | Units check |
 |---|---|---|
-| Slab thickness `dx_sc`, `dx_rs` | `h_sc / 5`, `h_rs / 20` | `cm` |
+| Slab thickness `dx_sc`, `dx_rs` | `thickness_stratum_corneum / 5`, `thickness_viable_skin / 20` | `cm` |
 | Slab volume `v_sc_slab`, `v_rs_slab` | `area_exp * dx` | `cm^2 * cm = cm^3` |
 | Concentration `C_donor`, `c_sc*`, `c_rs*`, `C_receptor` | `mass / volume` | `mg / cm^3` (= `mg/mL`) |
 | Half-slab resistance `r_sc_half`, `r_rs_half` | `dx / (2 * D)` | `cm / (cm^2/h) = h/cm` |
@@ -485,11 +485,11 @@ conv_tbl |>
 
 # Assumptions and deviations
 
-- **Stratum corneum thickness (`h_sc = 0.0035 cm`, `h_rs = 0.0965 cm`).**
+- **Stratum corneum thickness (`thickness_stratum_corneum = 0.0035 cm`, `thickness_viable_skin = 0.0965 cm`).**
   Jonsdottir et al. (2025) state the nominal total porcine skin thickness
   (1 mm = 0.10 cm, Section 2.1 and x-axis of Figures 3b and 4b) and that 70
   tape strips were removed, but do not print the numerical value of `thickness_stratum_corneum` in
-  the main text or tables. The maintainers reconstructed `h_sc = 0.0035 cm`
+  the main text or tables. The maintainers reconstructed `thickness_stratum_corneum = 0.0035 cm`
   (35 um) from the paper's own printed endpoint masses and boundary
   concentrations in Figures 3c and 4c (`M_SC = 0.014 mg`, mean SC concentration
   `6.29 mg/cm^3`, exposure area `0.64 cm^2`, yielding `0.00348 cm`), verified

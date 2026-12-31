@@ -64,7 +64,7 @@ The table below collects them for review.
 | `coef_bmd_haz` (BMD effect on hazard) | 1.5 (95% CI 1.49-1.52) | Plan 2012 Figure 5 right-panel caption. |
 | `bmd_ref` (hazard-centring BMD, fixed) | 0.8 g/cm^2 | Plan 2012 Figure 4 caption ('BMD = 0.8 g/cm^2, alpha = 1'). |
 | `addSd` (additive residual SD on BMD) | 0.131 g/cm^2 (95% CI 0.127-0.136) | Plan 2012 Results, BMD panel ('sigma = 0.131'). |
-| BMD piecewise-linear equation | `BMD(t) = b + s_tr*t_{-1,2} + s_po*t_{2,5} + s_fi*t_{5,inf}` | Plan 2012 Methods, 'Models', BMD line; structural form cited from reference [5] (Greendale 2012, J Bone Miner Res). |
+| BMD piecewise-linear equation | `BMD(t) = b + slope_bmd_menopause_transition*t_{-1,2} + slope_bmd_early_postmenopause*t_{2,5} + slope_bmd_late_postmenopause*t_{5,inf}` | Plan 2012 Methods, 'Models', BMD line; structural form cited from reference [5] (Greendale 2012, J Bone Miner Res). |
 | Hazard equation | `h(t) = exp(llam_haz_fracture * (1 + coef_bmd_haz * (BMD(t) - bmd_ref)))` | Plan 2012 Figure 5 right-panel caption. |
 | Survival equation | `S(t) = exp(-(integral h(u) du from t_{j-1} to t_j)^alpha)`, with `alpha = 1` in final model | Plan 2012 Methods, 'Models', Fracture-risk line; final-model alpha = 1 per Figure 4 caption. |
 
@@ -248,7 +248,7 @@ knitr::kable(publish,
 # Assumptions and deviations
 
 - **Slope unit interpretation.** The poster prints the BMD model as
-  `BMD(t) = b + s_tr*t_{-1,2} + s_po*t_{2,5} + s_fi*t_{5,inf}` and reports
+  `BMD(t) = b + slope_bmd_menopause_transition*t_{-1,2} + slope_bmd_early_postmenopause*t_{2,5} + slope_bmd_late_postmenopause*t_{5,inf}` and reports
   slope values -1.66, -0.85, -0.34. Treated as additive in linear g/cm^2
   these values give BMD(t = 60 yr) ~ -25 g/cm^2 (physically impossible).
   The poster cites Greendale 2012 (J Bone Miner Res, reference [5]) as the

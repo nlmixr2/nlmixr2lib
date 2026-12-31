@@ -220,7 +220,7 @@ with five epidemiological states (susceptible-primary, infected-primary,
 recovered, susceptible-non-primary, infected-non-primary). The age-specific
 force of infection is built from a symmetrized, mean-normalized Japanese
 social-contact matrix (Li 2021). Ensitrelvir lowers the force of infection by
-the factor `(1 - sir * trt)`, where `f_infected_treated` is the fraction of infected
+the factor `(1 - f_transmission_reduction_treated * f_infected_treated)`, where `f_infected_treated` is the fraction of infected
 individuals treated and `f_transmission_reduction_treated` the per-treated-case secondary-infection reduction
 (the transmission-mitigation rate, 0.10-0.15 in the paper). Immunity-loss rate
 `k_rec_snp` switches the immune-duration scenario (6 months by default; override to
@@ -251,7 +251,7 @@ Without treatment, the population reaches an endemic infected fraction of about
 ```{r fig5, fig.cap = "Infected fraction of the total Japanese population over 20 years, no treatment, for 6-month and 1-year immunity durations. Replicates Fig. 5 of Yamaguchi 2024."}
 ev20 <- rxode2::et(seq(0, 20, by = 1 / 52))
 s6 <- rxode2::rxSolve(mod_sirs, ev20, returnType = "data.frame")
-s12 <- rxode2::rxSolve(mod_sirs, ev20, params = c(omega = 365 / 360),
+s12 <- rxode2::rxSolve(mod_sirs, ev20, params = c(k_rec_snp = 365 / 360),
   returnType = "data.frame")
 plot_df <- rbind(
   transform(s6[, c("time", "inf_fraction")], immunity = "6 months"),
@@ -283,19 +283,19 @@ treatment, is almost constant over the 20-year horizon and scales with the
 treatment rate and the assumed transmission-mitigation rate (Table S5).
 
 ```{r tableS5}
-reduction <- function(omega, f_infected_treated, f_transmission_reduction_treated, yr) {
-  i0 <- rxode2::rxSolve(mod_sirs, ev20, params = c(omega = omega, f_infected_treated = 0, f_transmission_reduction_treated = 0),
+reduction <- function(k_rec_snp, f_infected_treated, f_transmission_reduction_treated, yr) {
+  i0 <- rxode2::rxSolve(mod_sirs, ev20, params = c(k_rec_snp = k_rec_snp, f_infected_treated = 0, f_transmission_reduction_treated = 0),
     returnType = "data.frame")
-  i1 <- rxode2::rxSolve(mod_sirs, ev20, params = c(omega = omega, f_infected_treated = f_infected_treated, f_transmission_reduction_treated = f_transmission_reduction_treated),
+  i1 <- rxode2::rxSolve(mod_sirs, ev20, params = c(k_rec_snp = k_rec_snp, f_infected_treated = f_infected_treated, f_transmission_reduction_treated = f_transmission_reduction_treated),
     returnType = "data.frame")
   f0 <- i0$inf_fraction[which.min(abs(i0$time - yr))]
   f1 <- i1$inf_fraction[which.min(abs(i1$time - yr))]
   100 * (f0 - f1) / f0
 }
 
-omega6 <- 365 / 180
+k_rec_snp6 <- 365 / 180
 tabS5 <- expand.grid(mitigation = c(0.10, 0.15), f_infected_treated = c(0.7, 0.4, 0.1)) |>
-  dplyr::mutate(reduction_pct = mapply(reduction, omega6, f_infected_treated, mitigation, 10))
+  dplyr::mutate(reduction_pct = mapply(reduction, k_rec_snp6, f_infected_treated, mitigation, 10))
 tabS5 |>
   dplyr::mutate(
     Mitigation = sprintf("%g%%", 100 * mitigation),
@@ -309,7 +309,7 @@ tabS5 |>
 # Table S5 (6-month immunity, year 10): 10% mitigation gives 2.086 / 1.156 /
 # 0.284 % at 70 / 40 / 10% treatment; 15% mitigation gives 3.248 / 1.770 / 0.427.
 # These are deterministic, so tight bounds apply.
-r10 <- function(f_infected_treated, f_transmission_reduction_treated) reduction(omega6, f_infected_treated, f_transmission_reduction_treated, 10)
+r10 <- function(f_infected_treated, f_transmission_reduction_treated) reduction(k_rec_snp6, f_infected_treated, f_transmission_reduction_treated, 10)
 stopifnot(
   abs(r10(0.7, 0.10) - 2.086) < 0.1,
   abs(r10(0.4, 0.10) - 1.156) < 0.1,

@@ -82,7 +82,7 @@ The same information is available programmatically via
 | `fprog` | 0.64 | Table 3 'Progressor fraction'; Discussion ('64%') |
 | `lmtt_f0_f1_cusi2016` ... `lmtt_f3_f4_cusi2016` | log(9.3), log(68), log(52), log(374) months | Table 3 'Placebo (alpha)' Forward column |
 | Placebo backward taus = natural history | 10, 51, 208, 526 months | Table 3 'Placebo (alpha)' Backward column; Methods (alpha acts on forward rates only) |
-| `ltau_*_pioglitazone` (8 values) | 139, 3.8, 1750, 7.6, 1570, 171, 374000, 2140 months | Table 3 'Pioglitazone (alpha beta)' columns |
+| `lmtt_*_pioglitazone` (8 values) | 139, 3.8, 1750, 7.6, 1570, 171, 374000, 2140 months | Table 3 'Pioglitazone (alpha beta)' columns |
 | Rates `p = 1/tau`; `alpha`, `beta` as rate multipliers | -- | Table 3 footnote ('tau_n Reaction Time (months) 1/p_n'); `fibrosis_model_construct.m` |
 | Time unit months | -- | Methods 'Model development' |
 
@@ -161,13 +161,13 @@ the progressor split is applied to the right state.
 ```{r closed-form}
 tau_of <- function(arm) {
   nm <- c("f0_f1", "f1_f0", "f1_f2", "f2_f1", "f2_f3", "f3_f2", "f3_f4", "f4_f3")
-  tau <- exp(theta[paste0("ltau_", nm)])
+  tau <- exp(theta[paste0("lmtt_", nm)])
   if (arm != "Natural history") {
     fwd <- c("f0_f1", "f1_f2", "f2_f3", "f3_f4")
-    tau[paste0("ltau_", fwd)] <- exp(theta[paste0("ltau_", fwd, "_cusi2016")])
+    tau[paste0("lmtt_", fwd)] <- exp(theta[paste0("lmtt_", fwd, "_cusi2016")])
   }
   if (arm == "Cusi 2016 pioglitazone") {
-    tau <- exp(theta[paste0("ltau_", nm, "_pioglitazone")])
+    tau <- exp(theta[paste0("lmtt_", nm, "_pioglitazone")])
   }
   unname(tau)
 }
@@ -380,7 +380,7 @@ sweep <- tidyr::crossing(rate = seq_along(rate_names), fold = folds, FIBROSIS_ST
   dplyr::mutate(STUDY_CUSI2016 = 0L, TRT_PIOGLITAZONE = 0L)
 sweep_params <- as.data.frame(matrix(theta, nrow(sweep), length(theta), byrow = TRUE, dimnames = list(NULL, names(theta))))
 for (i in seq_len(nrow(sweep))) {
-  nm <- paste0("ltau_", rate_names[sweep$rate[i]])
+  nm <- paste0("lmtt_", rate_names[sweep$rate[i]])
   # A fold change on a rate divides its mean reaction time.
   sweep_params[[nm]][i] <- theta[[nm]] - log(sweep$fold[i])
 }

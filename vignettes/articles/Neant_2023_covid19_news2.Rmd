@@ -214,7 +214,7 @@ ev_fig2 <- dplyr::bind_rows(lapply(seq_along(efficacy), function(k) {
   tidyr::expand_grid(pat = seq_len(n_pat), time = fig2_grid) |>
     dplyr::mutate(
       id = (k - 1L) * n_pat + pat,
-      efficacy = efficacy[k],
+      efficacy_scen = efficacy[k],
       trand = trand[pat],
       AGE_GE65 = age_ge65[pat],
       TRT_REMDESIVIR = as.integer(efficacy[k] > 0 & time >= trand[pat] - 1e-8),
@@ -234,7 +234,7 @@ params_fig2 <- dplyr::bind_rows(lapply(seq_along(efficacy), function(k) {
 
 sim_fig2 <- rxode2::rxSolve(
   rxode2::zeroRe(mod), events = ev_fig2, params = params_fig2,
-  keep = c("efficacy", "trand"), covsInterpolation = "locf",
+  keep = c("efficacy_scen", "trand"), covsInterpolation = "locf",
   returnType = "data.frame"
 )
 # Simulated columns used below are finite.
@@ -250,7 +250,7 @@ stopifnot(
 outcome <- sim_fig2 |>
   dplyr::group_by(id) |>
   dplyr::summarise(
-    efficacy = efficacy[1],
+    efficacy = efficacy_scen[1],
     at_rand = which.min(abs(time - trand[1])),
     vl_rand = log10_viral_load[at_rand],
     news2_rand = news2[at_rand],
@@ -403,8 +403,8 @@ params_no_ke0 <- params_fig2 |>
   dplyr::filter(id <= n_pat) |>
   dplyr::mutate(etalke0 = 0)
 sim_no_ke0 <- rxode2::rxSolve(
-  rxode2::zeroRe(mod), events = dplyr::filter(ev_fig2, efficacy == 0),
-  params = params_no_ke0, keep = c("efficacy", "trand"),
+  rxode2::zeroRe(mod), events = dplyr::filter(ev_fig2, efficacy_scen == 0),
+  params = params_no_ke0, keep = c("efficacy_scen", "trand"),
   covsInterpolation = "locf", returnType = "data.frame"
 )
 # Simulated columns used below are finite.

@@ -87,7 +87,7 @@ below collect every equation, parameter, and dimensional check in one place.
 | `lvirus0` | `VIR0` | `log(10)` FFU/mL | Fixed | Poster Table 1 (`VIR0 [FFU/mL]* = 10`) |
 | `ltarget0` | `T0` | `log(1e6)` cells/mL | Fixed | Poster Table 1 (`T0 [cells/mL]* = 10^6`) |
 | `lkel_virus` | `c` | `log(0.833)` 1/h | Fixed | Poster Table 1 (`c [h-1]* = 0.833`) |
-| `lkout_ast` | `cA` | `log(0.0417)` 1/h | Fixed | Poster Table 1 (`cA [h-1]* = 0.0417`) |
+| `lkout_ast` | `kel_ast` | `log(0.0417)` 1/h | Fixed | Poster Table 1 (`cA [h-1]* = 0.0417`) |
 | `lreproduction_basic` | `R0` | `log(4.96)` (unitless) | Fixed | Poster Table 1 (`R0* = 4.96`) |
 | `lkdeath_infected` | `deltaI` | `log(0.025)` 1/h | Fixed | Poster Table 1 (`deltaI [h-1]* = 0.025`) |
 | `lp` | `p` | `log(0.0758)` FFU/cell/h | Fixed | Poster Table 1 (`p [FFU/mL]* = 0.0758`; see Errata) |

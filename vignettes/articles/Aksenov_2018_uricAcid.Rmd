@@ -93,7 +93,7 @@ mod_typ <- rxode2::zeroRe(mod)
 
 # Steady-state check (no drug)
 
-With no drug intervention the model should hold the predose serum-UA value indefinitely. This verifies the initial condition `serum(0) <- kp0/(cl_intestine + gfr_lh * fe0) * v_ua` matches Eq. 5 and that the ODE drives no spurious drift.
+With no drug intervention the model should hold the predose serum-UA value indefinitely. This verifies the initial condition `serum(0) <- kp0/(cl_intestine + gfr_lh * fe0) * v_uric_acid` matches Eq. 5 and that the ODE drives no spurious drift.
 
 ```{r ss-check}
 make_drug_free_events <- function(gfr_mlmin, t_end = 500, dt = 4) {

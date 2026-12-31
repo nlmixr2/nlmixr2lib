@@ -152,7 +152,7 @@ values as initial conditions. Holding intake at baseline (`ei_restr = 0`,
 unchanged. This tests nearly every organ- and cell-level parameter and rate
 law at once.
 
-For the Fast-food model the hold uses `i_b = 27.5`, the Table S3 value the
+For the Fast-food model the hold uses `rbase_insulin = 27.5`, the Table S3 value the
 steady state was computed with; the packaged value is explained under
 "Assumptions and deviations".
 
@@ -584,7 +584,7 @@ printed steady states (Tables S8 and S9) or the published figures.
   steady state is -0.1879, because baseline glucose (84.3 mg/dL) is below
   `G_b` (86.2 mg/dL); the printed value lost its sign.
 * **`INS(0)` in the Topiramate study.** Table S9 prints 0. The steady state that
-  `plotTop.m` starts from is `k_i1 * (I(0) - I_b) / k_i2 = 7.61`, which is used.
+  `plotTop.m` starts from is `kin_insulin_action_remote * (I(0) - I_b) / kout_insulin_action_remote = 7.61`, which is used.
 * **Basal insulin in the Fast-food simulations.** The steady state was computed
   with `Ib = 27.5` (Table S3). `simulateFastfood.m` then resets `Ib` to
   `I_p(0) / V_I = 29.12` before every simulation, and the packaged `rbase_insulin` is

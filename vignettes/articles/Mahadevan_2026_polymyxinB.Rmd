@@ -65,13 +65,13 @@ The key estimated / scaled parameters:
 
 | Model | Parameter | Value | Source |
 |-------|-----------|-------|--------|
-| rabbit | `clp` (plasma clearance) | 0.184 L/h | Table 1 (SC 1-cmt fit) |
+| rabbit | `cl` (plasma clearance) | 0.184 L/h | Table 1 (SC 1-cmt fit) |
 | rabbit | `lkp_rest` (Kprem) | 0.4 | Table 1 |
 | rabbit | `papp_kid` (Pappkidney) | 6.02e-7 cm/s | Table 1 |
 | rabbit | `skp_lung` / `skpu_lung` (IT) | 10.1 / 0.92 | Table 1 (IT column) |
 | rabbit | `clELF` (IT) | 0.02 L/h | Table 1 (IT column) |
 | rabbit | residual (IT) | add sqrt(2.04), prop sqrt(0.33) | Table 1 (variances) |
-| human | `clp` scaling | 0.184 * (WT/3.2)^0.75 | Results; 1.97 L/h at 75.7 kg |
+| human | `cl` scaling | 0.184 * (WT/3.2)^0.75 | Results; 1.97 L/h at 75.7 kg |
 | human | `skpu_lung` / `clELF` | 0.25 / 0.001 L/h | Results, Table S3 |
 | MBM | kill slopes, MGT, Hill | per strain | Table S7 |
 

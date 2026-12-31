@@ -62,7 +62,7 @@ the full provenance for review.
 | `kout_hep` typical (koutH)   | 0.82 / d        | Table III, Model with covariates |
 | `krel_hep` typical (krelH)   | 0.28 nmol/(L*d) | Table III, Model with covariates |
 | `slope_iron_hepcidin` typical              | 0.03 (unitless) | Table III, Model with covariates |
-| `drel` typical               | 5.74 d          | Table III, Model with covariates |
+| `dur_rebound` typical               | 5.74 d          | Table III, Model with covariates |
 | `tbeg` (rebound start)       | day 2 (fixed)   | Methods p. 494 (grid search across days 1-5) |
 | `dloss` (menses length)      | per-subject     | Methods p. 494 (fixed to observed values) |
 | `cov_conmed_birthcontrol_kout_iron` | -0.20      | Table V (paper's beta_NOCONTRA = +0.20; canonical encoding inverts the indicator) |

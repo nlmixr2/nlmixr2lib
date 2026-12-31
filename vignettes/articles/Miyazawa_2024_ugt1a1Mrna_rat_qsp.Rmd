@@ -440,8 +440,8 @@ ggplot(fig56_df, aes(time, hepUgt_total, color = case)) +
 ## Figures 7C and 7E: Effect of LNP recycling on plasma mRNA second peak and UGT AUC
 
 Replicates Figure 7C (plasma mRNA second peak with `krecycle_base = 5 1/h` and
-`f_p = 0.05`, the package default) and Figure 7E (hepatocyte UGT1A1 AUC vs.
-`krecycle_base` from 0 to 5 1/h at `f_p = 0.05` versus `f_p = 0.0025`).
+`sf_recycled_lnp_uptake = 0.05`, the package default) and Figure 7E (hepatocyte UGT1A1 AUC vs.
+`krecycle_base` from 0 to 5 1/h at `sf_recycled_lnp_uptake = 0.05` versus `sf_recycled_lnp_uptake = 0.0025`).
 
 ```{r figure-7ce, fig.height = 4}
 # Figure 7C: plasma mRNA time-course (0-100 h) with default recycling (krecycle_base = 5, f_p = 0.05)
@@ -512,7 +512,7 @@ ggplot(fig7e_df, aes(krecycle_base, ugt_auc, color = fp_label, linetype = fp_lab
 Replicates Figure 8A of Miyazawa et al. (2024) with a virtual cohort of
 `N = 60` adult rats (varying the nine parameters `cl_lnp_vascular_isf`, `kup`, `kdeg_mrna_hep`,
 `kescape`, `krecycle_base`, `ktranslate`, `WT`, `bil_ic`, and `sf_recycled_lnp_uptake` with 30% CV
-log-normal variability, `krecycle_base = 5 1/h` and `f_p = 0.05` mean). Five
+log-normal variability, `krecycle_base = 5 1/h` and `sf_recycled_lnp_uptake = 0.05` mean). Five
 doses are given under Q1W (every 7 d), Q2W (every 14 d), or Q4W (every 28 d);
 efficacy is the percentage of virtual animals maintaining `totalBil < 100 nmol`
 for more than 80% of the five-dose treatment period.
@@ -600,7 +600,7 @@ Although Miyazawa et al. (2024) do not publish an NCA summary table of plasma
 LNP-mRNA concentrations, we run `PKNCA` on simulated venous plasma LNP-mRNA
 concentration (`Cc`, `nmol/L`) across single adult-rat IV bolus doses of 0.1,
 0.2, and 0.5 mg/kg under both recycling OFF (`krecycle_base = 0`) and recycling
-ON (`krecycle_base = 5`, `f_p = 0.05`) to verify exact dose proportionality and
+ON (`krecycle_base = 5`, `sf_recycled_lnp_uptake = 0.05`) to verify exact dose proportionality and
 quantify the plasma exposure increase induced by LNP recycling.
 
 ```{r pknca}
@@ -736,7 +736,7 @@ nca_tbl |>
   `DataSheet2.xlsx` sets `L_LN_base = 1.15e-3 L/h` (scaled by `SF^0.75`). The
   packaged model follows `DataSheet2.xlsx`.
 * **Default recycling toggle**: `DataSheet2.xlsx` exports `krecycle_base = 5`
-  `1/h` and `f_p = 0.05` (the recycling-enabled platform used for Figures 7C
+  `1/h` and `sf_recycled_lnp_uptake = 0.05` (the recycling-enabled platform used for Figures 7C
   and 8). To reproduce the no-recycling calibration and validation figures
   (Figures 3-6), override `krecycle_base = 0` via `ini(krecycle_base = 0)`.
 * **Body-weight covariate units**: The SimBiology export takes `BW` in grams;

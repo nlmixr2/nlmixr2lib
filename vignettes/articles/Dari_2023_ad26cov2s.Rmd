@@ -474,7 +474,7 @@ long-lived-plasma-cell antibody production.
 - **Final model vs final updated model.** Only the final updated model (day-239
   data, `kdeath_plasma_long` estimated for S-ELISA, IIV and residual error re-estimated) is
   packaged. The day-85 final model shares the same structural estimates with
-  `ke_l = 0`; its IIV and residual-error values are recorded in the model-file
+  `kdeath_plasma_long = 0`; its IIV and residual-error values are recorded in the model-file
   comments.
 - **Persistence simulation.** The paper simulated 250,000 participants with
   parameter uncertainty and drew age from the COV3001 distribution; this

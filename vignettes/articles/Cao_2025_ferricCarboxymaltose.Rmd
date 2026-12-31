@@ -126,8 +126,8 @@ back-calculated baseline. Because the amplification factors (`2^MCFU`,
 | `Cc = 100 * central / vc` | (mg/kg)/(L/kg) = mg/L, x100 -> ug/dL |
 | `c_iron` | ug/dL (change from the 197.0 ug/dL PK steady state) |
 | `kin_hspc` | x10^12 cells/L/h |
-| `kdiff_ery`, `kdiff_mk`, `1/t_ep`, `nchain/t_mp` | 1/h |
-| `cf * (nchain/t_mp) * mk10` | x10^12 cells/L/h |
+| `kdiff_ery`, `kdiff_mk`, `1/t_ep`, `nchain/mtt_megakaryocyte_precursor` | 1/h |
+| `cf * (nchain/mtt_megakaryocyte_precursor) * mk10` | x10^12 cells/L/h |
 | `kin_hb = rbase_hb / mtt_rbc` | (g/dL)/h |
 
 The single non-obvious conversion is `mgL_to_ugdL = 100`: amounts are mg/kg and

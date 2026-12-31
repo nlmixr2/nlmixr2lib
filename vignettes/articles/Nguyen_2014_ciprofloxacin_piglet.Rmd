@@ -744,7 +744,7 @@ stopifnot(
   `alpha_R >= alpha_S`, making the denominator non-positive and causing `R(0)`
   to turn negative and diverge under logistic growth. The packaged model
   guards `denom > 0.01 * k_t`, falling back to the paper's Equation 5
-  approximation `g_r / k_t` only in that ~1.7% extreme tail; the typical
+  approximation `kin_resistant / k_t` only in that ~1.7% extreme tail; the typical
   piglet (`denom / k_t = 0.87`) and >98% of stochastic subjects evaluate the
   exact Text S2 formula unchanged.
 - **Constant carrying capacity in forward predictions**: Per Methods

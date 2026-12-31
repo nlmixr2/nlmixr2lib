@@ -101,7 +101,7 @@ ODE right-hand side carries units of `mg/h`.
 |---|---|---|
 | `Cc_creatinine = central_creatinine / vc_creatinine` | `mg / L` | `mg/L` |
 | `clint_sec_eff = clint_rs * (r_oat2 + r_oct2) * (r_mate1 + r_mate2k)` | `(L/h) * unitless * unitless` | `L/h` |
-| `cl_sec = q_rp * fu_creatinine * clint_sec_eff / (q_rp + fu_creatinine * clint_sec_eff)` | `(L/h) * (L/h) / (L/h)` | `L/h` |
+| `cl_sec = q_renal_plasma * fu_creatinine * clint_sec_eff / (q_renal_plasma + fu_creatinine * clint_sec_eff)` | `(L/h) * (L/h) / (L/h)` | `L/h` |
 | `clr_creatinine = (1 - f_reab) * (fu_creatinine * gfr + cl_sec)` | `unitless * (L/h + L/h)` | `L/h` |
 | `d/dt(central_creatinine) = rsyn - clr_creatinine * Cc_creatinine` | `mg/h - (L/h) * (mg/L)` | `mg/h` |
 | `cu_<drug> = fu_<drug> * Cc_<drug> / mw_<drug> * 1000` | `unitless * (mg/L) / (g/mol) * 1000` | `uM` (`umol/L`) |

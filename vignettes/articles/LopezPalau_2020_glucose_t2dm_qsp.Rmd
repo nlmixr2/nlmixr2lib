@@ -143,10 +143,10 @@ consistency in minutes:
 | Insulin transport (`Q^I * I / V^I`) | `(L/min) * (mU/L) / L` | `mU/(L*min)` | `d(mU/L)/dt` |
 | Peripheral insulin clearance (`r_pic`) | `(mU/L) / ((1/(L/min)) - (min/L))` | `mU/min` | `r_pic / V_PI^I = mU/(L*min)` |
 | Glucagon dynamics (`r_mgamc * (r_pgr_n - gamma_n) / v_gam`) | `(mL/min) * (unitless) / mL` | `1/min` | `d(unitless)/dt` |
-| Gut incretins (`om_gut_gain * ogc_s - omega_g / t_om`) | `(pmol/mg)*(mg/min) - pmol/min` | `pmol/min` | `d(pmol)/dt` |
-| Plasma incretins (`(r_gwr - r_momc * omega) / v_om`) | `(pmol/min - (L/min)*(pmol/L)) / L` | `pmol/(L*min)` | `d(pmol/L)/dt` |
-| Stomach glucose (`ogc_s - g_s / t_ge`) | `mg/min - mg/min` | `mg/min` | `d(mg)/dt` |
-| Intestinal absorption rate (`g_s / (t_a * t_ge) - r_oga / t_a`) | `mg/min^2 - (mg/min)/min` | `mg/min^2` | `d(mg/min)/dt` |
+| Gut incretins (`om_gut_gain * ogc_s - omega_g / time_constant_incretin_release`) | `(pmol/mg)*(mg/min) - pmol/min` | `pmol/min` | `d(pmol)/dt` |
+| Plasma incretins (`(r_gwr - r_momc * omega) / v_incretin`) | `(pmol/min - (L/min)*(pmol/L)) / L` | `pmol/(L*min)` | `d(pmol/L)/dt` |
+| Stomach glucose (`ogc_s - g_s / time_constant_gastric_emptying`) | `mg/min - mg/min` | `mg/min` | `d(mg)/dt` |
+| Intestinal absorption rate (`g_s / (time_constant_glucose_absorption * time_constant_gastric_emptying) - r_oga / time_constant_glucose_absorption`) | `mg/min^2 - (mg/min)/min` | `mg/min^2` | `d(mg/min)/dt` |
 | Delayed modifiers (`m_hgp_i`, `m_hgu_i`, `f2_hgp`) | `(unitless) / min` | `1/min` | `d(unitless)/dt` |
 | Pancreatic release states (`p_pir`, `i_pir`, `q_pir`) | `(1/min) * (unitless)` | `1/min` | `d(unitless)/dt` |
 

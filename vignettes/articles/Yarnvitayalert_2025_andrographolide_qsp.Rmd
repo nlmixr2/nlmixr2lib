@@ -419,7 +419,7 @@ pts <- tibble::tribble(
 
 ev_pts <- tidyr::crossing(id = pts$id, time = seq(0, 20, by = 0.1)) |>
   left_join(pts, by = "id") |>
-  mutate(evid = 0L, cmt = "virus", lbeta = log(beta), lkel_virus = log(c_val))
+  mutate(evid = 0L, cmt = "virus", lkinfect = log(beta), lkel_virus = log(c_val))
 
 stopifnot(!anyDuplicated(ev_pts[, c("id", "time", "evid")]))
 

@@ -676,7 +676,7 @@ and are back-transformed in `model()`. Values are unchanged throughout.
 
 **Initial conditions written as products.** `K_init = 63` and
 `intracellular_K_init = 3750000` are encoded as `v_ecf * norm_plasma_k` and
-`v_ic * nom_intracellular_k_conc`. These evaluate to exactly the printed numbers
+`v_intracellular * nom_intracellular_k_conc`. These evaluate to exactly the printed numbers
 at the typical values, but keep the baseline at the physiological 4.2 mmol/L
 when `V_ecf` carries its 18% inter-individual variability -- which matches the
 source's own workflow, where the initial state is derived per patient from that

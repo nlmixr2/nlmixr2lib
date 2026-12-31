@@ -37,10 +37,10 @@ response into two pathways (Eq. 1-7, Figure 1):
 * a K-PD virtual antigen compartment (`antigen`), decaying at `kdeg_antigen`;
 * a memory-B-cell pathway (`bcell_memory`, M1): antigen-driven and
   antigen-independent (`kgrow_bcell_memory`) logistic growth to `n_mem`, differentiating into
-  short-lived plasma cells (`plasma_short`) at `kp_s * antigen`;
+  short-lived plasma cells (`plasma_short`) at `k_bcell_memory_plasma_short * antigen`;
 * a germinal-centre pathway (`germinal_center`, M2): antigen-driven logistic
   growth to `popmax_germinal_center`, differentiating into long-lived plasma cells
-  (`plasma_long`) at `kp_l * antigen`;
+  (`plasma_long`) at `k_germinal_center_plasma_long * antigen`;
 * antibody secretion (`kab_s`, `kab_l`) into serum (`antibody`), distribution to
   a peripheral compartment (`antibody_periph`) and elimination (`ke_ab`).
 

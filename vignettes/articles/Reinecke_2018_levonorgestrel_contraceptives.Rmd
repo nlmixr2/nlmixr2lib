@@ -345,7 +345,7 @@ recovering the three printed `T1` values tests the reparameterisation.
 
 ```{r t1_reparam}
 t1_check <- dplyr::bind_rows(lapply(names(ius_indicator), function(d) {
-  tibble::tibble(Device = d, `T1 derived (h)` = solve_release_only(d, tp_days[1])$time_constant_release_second[[1]])
+  tibble::tibble(Device = d, `T1 derived (h)` = solve_release_only(d, tp_days[1])$t1[[1]])
 })) |>
   dplyr::mutate(`T1 printed (h)` = c(4.37, 4580, 141),
                 `Difference (%)` = round(100 * (`T1 derived (h)` / `T1 printed (h)` - 1), 2),

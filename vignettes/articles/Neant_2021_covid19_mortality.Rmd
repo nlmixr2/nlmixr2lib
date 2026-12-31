@@ -82,7 +82,7 @@ effect SDs are on the log scale; the packaged variances are their squares.
 | `d/dt(virus_ni) = (1-mu)*p*infected - c*virus_ni` | - | Equation 2 |
 | `d/dt(immune) = infected - df*immune` | - | Equation 3 |
 | `hazard = lambda * exp(sum gamma_j z_j + nu*log10 V)` | - | Methods, joint survival model |
-| `k_eclipse_infected`, `kel_virus`, `df`, `f_virus_infectious` | 4, 10, 0.4 /day; 1e-4 | Methods; Fig. S7 reference model (k, c) |
+| `k_eclipse_infected`, `kel_virus`, `kdeath_effector`, `f_virus_infectious` | 4, 10, 0.4 /day; 1e-4 | Methods; Fig. S7 reference model (k, c) |
 | `target0`, `infected(0)` | 1.33e5 cells/mL; 1/30 cells/mL | Methods, assumptions / initial conditions |
 
 # Typical trajectories and structural validation
