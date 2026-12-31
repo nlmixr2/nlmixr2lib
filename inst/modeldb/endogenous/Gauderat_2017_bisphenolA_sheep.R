@@ -36,6 +36,10 @@ Gauderat_2017_bisphenolA_sheep <- function() {
     concentration = "uM"
   )
 
+  # IV dose sites used in the ovine experiments: maternal and fetal BPA and
+  # BPAG central compartments (maternal/fetal boluses and infusions).
+  dosing <- c("maternal_bpa", "maternal_bpag", "fetal_bpa", "fetal_bpag")
+
   covariateData <- list(
     WT = list(
       description = "Maternal (ewe) body weight",

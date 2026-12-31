@@ -36,6 +36,9 @@ Gauderat_2017_bisphenolA_human <- function() {
     concentration = "uM"
   )
 
+  # Oral dietary BPA enters the absorption compartment.
+  dosing <- c("depot")
+
   covariateData <- list(
     WT = list(
       description = "Maternal body weight",

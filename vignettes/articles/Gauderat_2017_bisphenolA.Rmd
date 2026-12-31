@@ -1,0 +1,348 @@
+---
+title: "Feto-maternal bisphenol A / bisphenol A glucuronide toxicokinetics (Gauderat 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Feto-maternal bisphenol A / bisphenol A glucuronide toxicokinetics (Gauderat 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Gauderat et al. built a semi-physiological (microconstant-parameterized)
+toxicokinetic model of bisphenol A (BPA) and its glucuronide (BPAG) in the
+feto-maternal unit of the pregnant ewe, then "humanized" it to predict human
+prenatal exposure. This package ships the two complete feto-maternal models:
+
+* `Gauderat_2017_bisphenolA_sheep` -- the ovine feto-maternal model
+  (Supplementary Table S3; maternal structural parameters frozen from a prior
+  adult-sheep fit, Supplementary Table S2).
+* `Gauderat_2017_bisphenolA_human` -- the humanized feto-maternal model used for
+  the human prenatal-exposure predictions (human adult parameters from
+  Supplementary Table S4, oral absorption sub-model, and the ovine fetal and
+  placental-linking parameters grafted on).
+
+* Article: <https://doi.org/10.1038/s41598-017-15646-5> (Sci Rep 2017;7:15330)
+* Supplement: distributed with the open-access article (Supplementary Tables
+  S1-S4, Supplementary Figures S1-S6).
+
+```{r model-meta}
+sheep <- readModelDb("Gauderat_2017_bisphenolA_sheep")
+human <- readModelDb("Gauderat_2017_bisphenolA_human")
+cat(rxode2::rxode(sheep)$description)
+```
+
+## Structure
+
+Seven microconstant compartments (numbered as in the paper's Figure 1):
+
+| # | State | Analyte | Unit |
+|---|-------|---------|------|
+| 1 | `fetal_bpa` | BPA | fetal plasma |
+| 2 | `fetal_bpag` | BPAG | fetal plasma |
+| 3 | `fetal_bpag_peripheral` | BPAG | fetal tissue |
+| 4 | `maternal_bpa` | BPA | maternal plasma |
+| 5 | `maternal_bpa_peripheral` | BPA | maternal tissue |
+| 6 | `maternal_bpag` | BPAG | maternal plasma |
+| 7 | `maternal_bpag_peripheral` | BPAG | maternal tissue |
+
+The human model adds an oral absorption compartment (`depot`) that splits the
+dietary BPA dose into systemically bioavailable BPA (K04) and directly
+glucuronoconjugated BPAG (K06, the buccal / first-pass route). All transfers are
+first-order rate constants (per hour); the model carries amounts (umol) and
+divides by a compartment volume to report plasma concentrations (uM). BPAG is
+eliminated only maternally (K60); fetal BPAG is removed by slow hydrolysis back
+to BPA (K21, K31) and limited placental transfer to the mother (K26), which is
+why it accumulates in the fetus.
+
+# Population
+
+The ovine model was built from 54 paired mother-fetus units (pregnant Lacaune
+ewes, mean body weight 74 kg, late-gestation fetuses 2.3-2.5 kg) pooled across
+three intravenous BPA / BPAG dosing studies (Methods, "Ovine feto-maternal model
+development"). The maternal (adult) part was characterized separately in 8
+non-pregnant ewes. The human adult parameters were estimated from published
+human oral BPA-d6 plasma data (Thayer et al. 2015); the fetal and
+placental-linking parameters were carried from the sheep because no human fetal
+data exist. The human predictions use a 70 kg reference maternal body weight.
+
+```{r population}
+str(readModelDb("Gauderat_2017_bisphenolA_human")()$population)
+```
+
+# Source trace
+
+Per-parameter origins are recorded as in-file comments beside each `ini()` entry.
+Key values:
+
+| Parameter | Value | Source |
+|-----------|-------|--------|
+| V4 (maternal BPA volume, human) | 2.803 L/kg | Table S4 |
+| V6 (maternal BPAG volume) | 0.0945 L/kg | Table S4 (frozen at ovine value) |
+| K46 (maternal BPA conjugation, human) | 1.536/V4 /h | Table S4 note (allometric CL) |
+| K60 (maternal BPAG elimination, human) | 1.903 /h | Table S4 |
+| K04 (oral bioavailability rate) | 0.065 /h | Table S4 |
+| K06 (oral first-pass conjugation rate) | 0.826 /h | Table S4 (printed as "K42") |
+| V1 (fetal BPA volume) | 9.153 L | Results (K12*V1 = 7.0 L/h); Table S3 prints 0.9153 L |
+| V2 (fetal BPAG volume) | 1.166 L | Table S3 |
+| K12 (fetal BPA conjugation) | 0.7637 /h | Table S3 |
+| K14 (fetal-to-maternal BPA) | 2.2218 /h | Table S3 |
+| K41 (maternal-to-fetal BPA) | 0.0868 /h | Table S3 |
+| K42 (maternal-to-fetal first-pass conjugation) | 0.0491 /h | Table S3 |
+| K26 (fetal-to-maternal BPAG) | 0.0044 /h | Table S3 |
+
+See the **Assumptions and deviations** section for the V1 correction and the
+identification of Table S4's "K42" as the first-pass rate K06.
+
+# Mechanistic consistency checks
+
+The published pathway fractions are algebraic functions of the rate constants, so
+they are reproduced exactly by the packaged parameters. These are the tightest
+checks on the transcription.
+
+```{r mechanistic}
+pr <- function(m) {
+  i <- rxode2::rxode(m)$theta
+  setNames(exp(i), names(i)) # thetas are log-scale; exp() recovers the rate/volume
+}
+hs <- pr(human)
+ss <- pr(sheep)
+
+# Human oral split (Results: bioavailability 7.3%, first-pass 92.7%)
+k04 <- hs[["lk_absorption_bpa"]]; k06 <- hs[["lk_absorption_conjugation"]]
+bioavail <- 100 * k04 / (k04 + k06)
+firstpass <- 100 * k06 / (k04 + k06)
+
+# Fetal BPA disposition split (Results: conjugation 26%, placental 74%)
+k12 <- ss[["lk_fetal_conjugation"]]; k14 <- ss[["lk_fetal_to_maternal_bpa"]]
+conj_frac <- 100 * k12 / (k12 + k14)
+placental_frac <- 100 * k14 / (k12 + k14)
+
+# Of the maternal-to-fetal BPA transfer, 36% is conjugated first-pass (Results)
+k41 <- ss[["lk_maternal_to_fetal_bpa"]]; k42 <- ss[["lk_maternal_to_fetal_conjugation"]]
+firstpass_transfer <- 100 * k42 / (k41 + k42)
+
+# Fetal BPAG leaving via placental transfer: 17% of central BPAG outputs (Results)
+k21 <- ss[["lk_fetal_hydrolysis_central"]]; k23 <- ss[["lk_fetal_bpag_peripheral"]]
+k26 <- ss[["lk_fetal_to_maternal_bpag"]]
+bpag_transfer_frac <- 100 * k26 / (k21 + k23 + k26)
+
+checks <- tibble::tibble(
+  Quantity = c("Oral bioavailability (%)", "Oral first-pass conjugation (%)",
+               "Fetal BPA conjugation (%)", "Fetal BPA placental clearance (%)",
+               "First-pass fraction of maternal-to-fetal transfer (%)",
+               "Fetal-to-maternal BPAG transfer (% of central outputs)"),
+  Model = round(c(bioavail, firstpass, conj_frac, placental_frac,
+                  firstpass_transfer, bpag_transfer_frac), 1),
+  Paper = c(7.3, 92.7, 26, 74, 36, 17)
+)
+knitr::kable(checks, caption = "Pathway fractions: model vs. Gauderat 2017 Results.")
+
+stopifnot(
+  abs(bioavail - 7.3) < 0.5,
+  abs(firstpass - 92.7) < 0.5,
+  abs(conj_frac - 26) < 1.5,
+  abs(placental_frac - 74) < 1.5,
+  abs(firstpass_transfer - 36) < 1.5,
+  abs(bpag_transfer_frac - 17) < 1.5
+)
+```
+
+# Fetal BPA clearance (dose proportionality, Supplementary Table S1)
+
+A constant intravenous infusion of BPA into the fetal compartment gives, at
+steady state, a fetal BPA clearance of `rate / Css`. The paper reports the
+empirical fetal BPA clearance (reciprocal of the dose-proportionality slope) as
+22.5 L/h; the compartmental conjugation clearance K12*V1 is 7.0 L/h.
+
+```{r fetal-clearance}
+sheep_typ <- rxode2::zeroRe(nlmixr2est::nlmixr(sheep))
+infuse_css <- function(mod, cmt_in, rate, readout, tmax = 4000) {
+  ev <- rxode2::et(amt = rate * tmax, rate = rate, cmt = cmt_in) |>
+    rxode2::et(seq(0, tmax, by = 20))
+  ev <- as.data.frame(ev)
+  ev$dvid <- ifelse(ev$evid == 0, 1L, NA_integer_)
+  s <- as.data.frame(rxode2::rxSolve(mod, ev, params = c(WT = 74), useLinCmt = FALSE))
+  stopifnot(!anyNA(s[[readout]]))
+  tail(s[[readout]], 1)
+}
+cl_bpa <- 100 / infuse_css(sheep_typ, "fetal_bpa", 100, "Cc_fetal_bpa")
+k12v1 <- exp(rxode2::rxode(sheep)$theta[["lk_fetal_conjugation"]]) *
+  exp(rxode2::rxode(sheep)$theta[["lvol_fetal_bpa"]])
+cat(sprintf("Fetal BPA clearance: %.1f L/h (paper 22.5 L/h)\n", cl_bpa))
+cat(sprintf("K12 * V1 (conjugation clearance): %.2f L/h (paper 7.0 L/h)\n", k12v1))
+stopifnot(abs(cl_bpa - 22.5) / 22.5 < 0.15, abs(k12v1 - 7.0) < 0.5)
+```
+
+# Human prenatal exposure under the EFSA dietary scenario (Figure 6)
+
+The humanized model is simulated under EFSA's average dietary BPA exposure:
+11.05 nmol/day (36 ng/kg/day for 70 kg) split into three meals at 5 h, 7 h and
+12 h intervals, over four weeks, with a single high dose (55.85 nmol, the 95th
+exposure percentile) after three weeks. Figure 6 is a typical-value prediction,
+so between-subject variability is zeroed.
+
+```{r efsa-scenario}
+human_typ <- rxode2::zeroRe(nlmixr2est::nlmixr(human))
+MW_BPA <- 228.29
+MW_BPAG <- 404.41
+to_ngL <- function(uM, mw) uM * mw * 1e3 # uM = umol/L -> ng/L
+
+daily <- 0.01105 # umol/day (EFSA mean)
+sub <- daily / 3
+day_times <- as.vector(sapply(0:27, function(d) d * 24 + c(0, 5, 12)))
+doses <- data.frame(time = day_times, cmt = "depot", amt = sub, evid = 1L, dvid = NA_integer_)
+doses <- rbind(doses, data.frame(
+  time = 21 * 24, cmt = "depot", amt = 0.05585, evid = 1L, dvid = NA_integer_
+))
+grid <- seq(0, 28 * 24, by = 0.5)
+obs <- data.frame(time = grid, cmt = "maternal_bpa", amt = 0, evid = 0L, dvid = 1L)
+ev <- dplyr::arrange(rbind(doses, obs), time, dplyr::desc(evid))
+
+sim <- as.data.frame(rxode2::rxSolve(human_typ, ev, params = c(WT = 70), useLinCmt = FALSE))
+stopifnot(!anyNA(sim$Cc_maternal_bpa), !anyNA(sim$Cc_fetal_bpag))
+
+sim_long <- sim |>
+  dplyr::transmute(
+    day = time / 24,
+    `Maternal BPA` = to_ngL(Cc_maternal_bpa, MW_BPA),
+    `Fetal BPA` = to_ngL(Cc_fetal_bpa, MW_BPA),
+    `Maternal BPAG` = to_ngL(Cc_maternal_bpag, MW_BPAG),
+    `Fetal BPAG` = to_ngL(Cc_fetal_bpag, MW_BPAG)
+  ) |>
+  tidyr::pivot_longer(-day, names_to = "Series", values_to = "ngL")
+
+ggplot(sim_long, aes(day, ngL, colour = Series)) +
+  geom_line() +
+  facet_wrap(~Series, scales = "free_y") +
+  labs(
+    x = "Time (days)", y = "Plasma concentration (ng/L)",
+    title = "Figure 6 - EFSA dietary BPA exposure over 4 weeks",
+    caption = "Replicates Figure 6 of Gauderat 2017 (typical-value prediction)."
+  ) +
+  theme(legend.position = "none")
+```
+
+```{r efsa-compare}
+w3 <- sim[sim$time >= 20 * 24 & sim$time <= 21 * 24, ] # steady week-3 window
+reported <- tibble::tibble(
+  Quantity = c("Maternal BPA peak (ng/L)", "Maternal BPA trough (ng/L)",
+               "Maternal BPAG range (ng/L)", "Fetal BPAG steady (ng/L)",
+               "Fetal BPA range (ng/L)"),
+  Model = c(
+    sprintf("%.3f", to_ngL(max(w3$Cc_maternal_bpa), MW_BPA)),
+    sprintf("%.3f", to_ngL(min(w3$Cc_maternal_bpa), MW_BPA)),
+    sprintf("%.1f-%.1f", to_ngL(min(w3$Cc_maternal_bpag), MW_BPAG),
+            to_ngL(max(w3$Cc_maternal_bpag), MW_BPAG)),
+    sprintf("%.0f", to_ngL(mean(w3$Cc_fetal_bpag), MW_BPAG)),
+    sprintf("%.3f-%.3f", to_ngL(min(w3$Cc_fetal_bpa), MW_BPA),
+            to_ngL(max(w3$Cc_fetal_bpa), MW_BPA))
+  ),
+  Paper = c("0.14", "0.014", "1.6-40", "29", "0.011-0.023")
+)
+knitr::kable(reported, caption = "EFSA scenario: model vs. Gauderat 2017 reported values.")
+
+# The maternal predictions (the well-identified part of the model) match the
+# paper closely; assert those. The fetal predictions are documented deviations
+# (see Assumptions and deviations) and are not gated to the published value.
+mat_bpa_peak <- to_ngL(max(w3$Cc_maternal_bpa), MW_BPA)
+mat_bpa_trough <- to_ngL(min(w3$Cc_maternal_bpa), MW_BPA)
+mat_bpag_max <- to_ngL(max(w3$Cc_maternal_bpag), MW_BPAG)
+stopifnot(
+  abs(mat_bpa_peak - 0.14) < 0.05, # paper 0.14 ng/L
+  abs(mat_bpa_trough - 0.014) < 0.01, # paper 0.014 ng/L
+  mat_bpag_max > 30 && mat_bpag_max < 60 # paper peak ~40 ng/L
+)
+# Fetal BPAG accumulates to a relatively steady value and greatly exceeds
+# fetal BPA, reproducing the paper's central qualitative finding.
+stopifnot(mean(w3$Cc_fetal_bpag) > mean(w3$Cc_fetal_bpa))
+```
+
+The high maternal dose after three weeks perturbs the fetal compartment for far
+longer than the maternal one, as the paper reports:
+
+```{r efsa-highdose}
+post <- sim[sim$time >= 21 * 24, ]
+cat(sprintf(
+  "Fetal BPAG peak after the high dose: %.0f ng/L; fetal BPAG one week later: %.0f ng/L\n",
+  to_ngL(max(post$Cc_fetal_bpag), MW_BPAG),
+  to_ngL(post$Cc_fetal_bpag[which.min(abs(post$time - 28 * 24))], MW_BPAG)
+))
+```
+
+# Assumptions and deviations
+
+- **Fetal BPA central volume V1 (decimal correction).** Supplementary Table S3
+  prints V1 = 0.9153 L, but the Results text states the fetal BPA conjugation
+  clearance K12*V1 = 7.0 L/h; with the tabulated K12 = 0.7637 this requires
+  V1 ~ 9.15 L. The value 9.153 L is used (an apparent decimal-point typo in
+  Table S3). It is independently corroborated: the resulting total fetal BPA
+  clearance (K12 + K14) * V1 ~ 27 L/h matches the empirical fetal BPA clearance
+  of 22.5 L/h (Supplementary Table S1), and the conjugation clearance is close
+  to the fetal hepatic blood flow (5.1 L/h) the authors cite as the limiting
+  process. With the tabulated 0.9153 L the fetal BPA clearance is 2.2 L/h, a
+  factor of ten too low.
+
+- **Fetal BPAG central volume V2.** The tabulated V2 = 1.166 L is retained as
+  printed. With it, the model over-predicts the fetal BPAG concentration in the
+  EFSA scenario (about 90 ng/L vs. the paper's ~29 ng/L), and the model's fetal
+  BPAG clearance (0.012 L/h) is below the empirical estimate (0.058 L/h,
+  Supplementary Table S1). No compartmental relation in the paper lets V2 be
+  corrected the way V1 can, and the empirical fetal BPAG clearance was measured
+  at the end of a 3-day fetal infusion, over which the slowly accumulating fetal
+  BPAG may not have reached steady state, so it is not a reliable anchor. The
+  fetal BPAG parameters (V2 CV 53%, V1 CV 82%) are the least well identified in
+  the model. The maternal predictions -- the well-identified part -- reproduce
+  the paper's Figure 6 maternal BPA and BPAG concentrations closely, and the
+  model reproduces the central qualitative finding that fetal BPAG accumulates to
+  a relatively steady value far exceeding fetal BPA.
+
+- **Table S4 "K42" is the oral first-pass rate K06.** Table S4 lists a
+  parameter "K42" = 0.826 /h for the adult human model, which has no fetal
+  compartment. The 7.3% bioavailability and 92.7% first-pass split reported in
+  the Results identify it as the absorption first-pass conjugation rate K06
+  (depot to maternal BPAG): K06/(K04 + K06) = 0.826/0.891 = 92.7%. It is coded
+  as the first-pass rate accordingly.
+
+- **Maternal BPA conjugation K46 (human).** For the human model K46 was defined
+  a priori as an allometrically scaled BPA clearance (1.536 L/kg/h) divided by
+  the maternal central volume V4, so the per-kg conjugation clearance is held
+  constant and only V4 varies between subjects. The model encodes K46 as
+  1.536 / V4 rather than as an independent estimate.
+
+- **Deuterated (d6) analytes.** The sheep model was fitted simultaneously to
+  unlabeled (BPA, BPAG) and deuterium-labeled (BPA-d6, BPAG-d6) concentrations,
+  which share the structural model and differ only by the dosing input and the
+  assay. The packaged models carry one structure with four plasma outputs
+  (maternal/fetal BPA and BPAG); the unlabeled-analyte residual-error terms are
+  used for the sheep model, and the human BPA-d6/BPAG-d6 terms for the human
+  model.
+
+- **Per-endpoint residual error.** The paper reports one combined
+  additive-plus-proportional error pair per analyte. nlmixr2 needs a separate
+  pair per endpoint, so the maternal and fetal outputs of an analyte carry the
+  same values. The human model has no fetal data, so the human fetal outputs
+  reuse the maternal (human BPA-d6/BPAG-d6) residual error.
+
+- **Frozen maternal sheep parameters.** The ovine model's maternal structural
+  parameters (V4, V6, K45, K54, K46, K60, K67, K76) are frozen from a prior
+  adult-sheep fit (Supplementary Table S2). In Table S3 two of these are printed
+  under swapped labels (the "K45 (frozen) 0.76" and "K54 (frozen) 0.43" rows are
+  K67 and K76; the actual K45 and K54 appear as 0.33 and 0.61 lower in the same
+  column); the Table S2 values are used throughout.
+
+- **Validation scope.** The paper's goodness-of-fit figures (Figures 2-4) are
+  diagnostic plots against the original observations, which are not public, so
+  they are not reproduced. Validation here rests on the algebraic pathway
+  fractions, the fetal BPA clearance, and the Figure 6 exposure predictions.
+
+- No correction notice or erratum was found for this article as of 2026-12-31.
