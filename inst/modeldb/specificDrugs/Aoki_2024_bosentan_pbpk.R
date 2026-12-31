@@ -130,8 +130,6 @@ Aoki_2024_bosentan_pbpk <- function() {
     )
   )
 
-  paper_specific_parameters <- c("gamma_dif")
-
   ini({
     # -----------------------------------------------------------------
     # Estimated parameters -- Aoki 2024 Supporting Information Table S2,
@@ -194,7 +192,7 @@ Aoki_2024_bosentan_pbpk <- function() {
     label("Unbound fraction in plasma (unitless)")                                       # s004.r parameter block: fb=0.033
     fu_liver <- fixed(0.0696)
     label("Unbound fraction in hepatocyte (unitless)")                                   # s004.r parameter block: fh=0.0696
-    gamma_dif <- fixed(0.243)
+    ps_dif_ratio_liver <- fixed(0.243)
     label("Passive-diffusion influx/efflux ratio, sinusoid vs hepatocyte (unitless)")    # s004.r ODEs: the literal 0.243 in `PSdif_inf/0.243`
 
     # -----------------------------------------------------------------
@@ -262,11 +260,11 @@ Aoki_2024_bosentan_pbpk <- function() {
     upt4 <- vmax * fu_plasma * is_liver4 / (km + fu_plasma * is_liver4) + ps_dif * fu_plasma * is_liver4
     upt5 <- vmax * fu_plasma * is_liver5 / (km + fu_plasma * is_liver5) + ps_dif * fu_plasma * is_liver5
     #    Passive efflux back to the sinusoid (umol/h, before fdisp).
-    eff1 <- ps_dif / gamma_dif * fu_liver * int_liver1
-    eff2 <- ps_dif / gamma_dif * fu_liver * int_liver2
-    eff3 <- ps_dif / gamma_dif * fu_liver * int_liver3
-    eff4 <- ps_dif / gamma_dif * fu_liver * int_liver4
-    eff5 <- ps_dif / gamma_dif * fu_liver * int_liver5
+    eff1 <- ps_dif / ps_dif_ratio_liver * fu_liver * int_liver1
+    eff2 <- ps_dif / ps_dif_ratio_liver * fu_liver * int_liver2
+    eff3 <- ps_dif / ps_dif_ratio_liver * fu_liver * int_liver3
+    eff4 <- ps_dif / ps_dif_ratio_liver * fu_liver * int_liver4
+    eff5 <- ps_dif / ps_dif_ratio_liver * fu_liver * int_liver5
 
     # 3. ODE system -- transcribed line for line from the `model_text`
     #    block of Aoki 2024 Supporting Information file

@@ -244,17 +244,17 @@ diam_cols <- paste0("tumour_diameter_", c("primary", mets), "_cm")
 The paper takes its pembrolizumab PK from Ahamadi et al. (PMID 27863186). In the
 QSP form, clearance acts on the central concentration and the plasma
 concentration is the central concentration over the available volume fraction
-`gamma_c_apd1`. The plasma clearance is therefore `k_cl_apd1 * gamma_c_apd1`,
-the plasma volume is `vol_v_c * gamma_c_apd1`, and the peripheral volume is
-`vol_v_p * gamma_p_apd1`. These reproduce Ahamadi's typical values, which the
+`f_volume_available_c_apd1`. The plasma clearance is therefore `k_cl_apd1 * f_volume_available_c_apd1`,
+the plasma volume is `vol_v_c * f_volume_available_c_apd1`, and the peripheral volume is
+`vol_v_p * f_volume_available_p_apd1`. These reproduce Ahamadi's typical values, which the
 package also ships as `Ahamadi_2017_pembrolizumab`:
 
 ```{r pk_constants}
 qsp_pk <- c(
-  CL = th[["k_cl_apd1"]] * th[["gamma_c_apd1"]],
-  Vc = th[["vol_v_c"]] * th[["gamma_c_apd1"]],
+  CL = th[["k_cl_apd1"]] * th[["f_volume_available_c_apd1"]],
+  Vc = th[["vol_v_c"]] * th[["f_volume_available_c_apd1"]],
   Q = th[["q_P_aPD1"]],
-  Vp = th[["vol_v_p"]] * th[["gamma_p_apd1"]]
+  Vp = th[["vol_v_p"]] * th[["f_volume_available_p_apd1"]]
 )
 aha <- rxode2::rxode2(readModelDb("Ahamadi_2017_pembrolizumab"))
 aha_pk <- exp(c(CL = aha$theta[["lcl"]], Vc = aha$theta[["lvc"]],

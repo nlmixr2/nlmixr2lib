@@ -80,7 +80,7 @@ S.1-S.3 and Table 5) are passed via `rxSolve(params = ...)`.
 | `t_delay_a` (`t_A*`) | `1.93` | `day` | Table 2 & Table S.3 median (50 ug/mL; range 1.80-1.99) |
 | `beta_a` (`beta_A`) | `8.78` | `1/day` | Table 2 & Table S.3 median (25 ug/mL; range 6.62-9.26); scaled by `1e-19` in `rhsinvitro.m` |
 | `slope_paclitaxel_popmax` (`delta_P`) | `23` | `1/pmol` | Table 2 median (`0.23 x 10^2`; Table S.2 range `0.04e2-1.36e2`) |
-| `gamma_p` (`gamma_P`) | `6.35` | `1/day` | Table 2 & Table S.2 median (range 5.37-9.63) |
+| `kdecay_toxicity_paclitaxel` (`gamma_P`) | `6.35` | `1/day` | Table 2 & Table S.2 median (range 5.37-9.63) |
 | `t_delay_p` (`t_P*`) | `1.48` | `day` | Table 2 & Table S.2 median (range 1.38-1.58) |
 | `alpha_p` (`alpha_P`) | `0.68` | `1/day` | Table 2 & Table S.2 median (range 0.58-0.75) |
 | `syn` (`S`, `S1`) | `1` | `unitless` | Table 2 nominal (monotherapy / no synergy); Table 5 calibrated 0.09-1.47 |
@@ -100,7 +100,7 @@ S.1-S.3 and Table 5) are passed via `rxSolve(params = ...)`.
 |---|---|---|
 | `cell_num_convert = area_well / (pi * r_cell^2)` | `cm^2 / (cm^2 / cell)` | `cells` (`65189.86 cells` at 100% confluence) |
 | `ab_adjust = 1 - I(t >= t_A* + t_start_a - 1) * eta_a * 100 * Ab / her2_exp` | `1 - (unitless) * (molecules / (receptors/cell))` (scaled in `rhsinvitro.m`) | `unitless` |
-| `pi_effect = delta_p * (exp(-gamma_p * (t - (t_P* + t_start_p - 1))) + syn) * Pi` | `(1/pmol) * (unitless) * pmol` | `fraction` (confluence reduction) |
+| `pi_effect = delta_p * (exp(-kdecay_toxicity_paclitaxel * (t - (t_P* + t_start_p - 1))) + syn) * Pi` | `(1/pmol) * (unitless) * pmol` | `fraction` (confluence reduction) |
 | `pi_adjust = (theta_cc - pi_effect) * cell_num_convert` | `(fraction) * cells` | `cells` (effective carrying capacity) |
 | `d/dt(tumor) = kgrow * eff_ab_adjust * (1 - tumor / pi_adjust) * tumor` | `(1/day) * (unitless) * (unitless) * cells` | `cells/day` |
 | `d/dt(bound_trastuzumab) = beta_a * 1e-19 * (Af - Ab) * (T * her2_exp - Ab) * a_on` | `(1 / (molecules * day)) * molecules * receptors` (1:1 stoichiometry) | `molecules/day` |
@@ -276,7 +276,7 @@ sim_fig5a <- rxode2::rxSolve(
   events = ev_dense,
   params = c(
     kgrow = 0.84, theta_cc = 0.91,
-    slope_paclitaxel_popmax = 93, gamma_p = 6.68, t_delay_p = 1.48, alpha_p = 0.67,
+    slope_paclitaxel_popmax = 93, kdecay_toxicity_paclitaxel = 6.68, t_delay_p = 1.48, alpha_p = 0.67,
     t0_cells = 1.6e4, af_unbound = 0, pf_unbound = pac_nM_to_pf(25), t_start_p = 1, syn = 1
   )
 ) |>
@@ -353,7 +353,7 @@ sim_d4 <- vapply(seq_len(nrow(pac_sets)), function(i) {
     events = ev_4d,
     params = c(
       kgrow = r$k, theta_cc = r$theta,
-      slope_paclitaxel_popmax = r$dP, gamma_p = r$gP, t_delay_p = r$tP, alpha_p = r$aP,
+      slope_paclitaxel_popmax = r$dP, kdecay_toxicity_paclitaxel = r$gP, t_delay_p = r$tP, alpha_p = r$aP,
       t0_cells = r$t0_conf * cell_num_convert,
       af_unbound = 0, pf_unbound = pac_nM_to_pf(r$dose_nM), t_start_p = 1, syn = 1
     )
@@ -415,7 +415,7 @@ sim_combo <- dplyr::bind_rows(lapply(seq_len(nrow(combo_specs)), function(i) {
     params = c(
       kgrow = 0.36, theta_cc = 0.91,
       eta_a = 2.51, t_delay_a = 1.99, beta_a = 8.78,
-      slope_paclitaxel_popmax = 93, gamma_p = 6.68, t_delay_p = 1.48, alpha_p = 0.67,
+      slope_paclitaxel_popmax = 93, kdecay_toxicity_paclitaxel = 6.68, t_delay_p = 1.48, alpha_p = 0.67,
       t0_cells = 1.8e4,
       af_unbound = tmab_ugmL_to_af(25),
       pf_unbound = pac_nM_to_pf(25),

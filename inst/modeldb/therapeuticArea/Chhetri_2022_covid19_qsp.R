@@ -49,8 +49,7 @@ Chhetri_2022_covid19_qsp <- function() {
     "b_virus3",
     "b_virus4",
     "b_virus5",
-    "b_virus6",
-    "gamma_umifenovir"
+    "b_virus6"
   )
 
   dosing <- "virus"
@@ -182,7 +181,7 @@ Chhetri_2022_covid19_qsp <- function() {
     eps_remdesivir <- fixed(0.38); label("Fractional inhibition of viral replication by remdesivir (fraction)") # Section 'Comparative Effectiveness Study': eps2 = 0.38 (44.5% below eps1)
     eps_ifnb1a <- fixed(0.334); label("Fractional inhibition of viral replication by interferon beta-1a (fraction)") # Section 'Comparative Effectiveness Study': eps3 = 0.334 (12% below eps2)
     eps_lopinavir_ritonavir <- fixed(0.313); label("Fractional inhibition of viral replication by lopinavir/ritonavir (fraction)") # Section 'Comparative Effectiveness Study': eps4 = 0.313 (6% below eps3)
-    gamma_umifenovir <- fixed(0.1); label("Fractional blockade of viral binding by umifenovir/Arbidol (fraction)") # Table 9 (all 8 Arbidol rows match gamma = 0.1 to 0.00% on R0 reduction; prose above Table 8 prints 0.3 as an apparent misprint)
+    eps_binding_umifenovir <- fixed(0.1); label("Fractional blockade of viral binding by umifenovir/Arbidol (fraction)") # Table 9 (all 8 Arbidol rows match gamma = 0.1 to 0.00% on R0 reduction; prose above Table 8 prints 0.3 as an apparent misprint)
   })
 
   model({
@@ -193,7 +192,7 @@ Chhetri_2022_covid19_qsp <- function() {
       (1 - eps_remdesivir * TRT_REMDESIVIR) *
       (1 - eps_ifnb1a * TRT_IFNB1A) *
       (1 - eps_lopinavir_ritonavir * TRT_LOPINAVIR_RITONAVIR)
-    beta_eff <- k_infect * (1 - gamma_umifenovir * TRT_UMIFENOVIR)
+    beta_eff <- k_infect * (1 - eps_binding_umifenovir * TRT_UMIFENOVIR)
 
     # Composite clearance rates of infected cells and free virus (Eqs. 7.2-7.3).
     d_total <- d_infected1 + d_infected2 + d_infected3 +

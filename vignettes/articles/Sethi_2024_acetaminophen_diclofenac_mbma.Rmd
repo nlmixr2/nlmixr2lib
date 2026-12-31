@@ -131,7 +131,7 @@ source_trace <- tibble::tribble(
   "-28.41",
   "Table 3 e.dic = -28.4 [-40.7, -16.2], RSE 19%; Supplementary Table S5 prints the same quantity as -28.41 (-39.15, -17.68)",
 
-  "gamma_ad (1/mg)",
+  "interaction_acetaminophen_diclofenac (1/mg)",
   "0.025",
   "Table 3 c = 0.025 [0.0148, 0.0353], RSE 18%; Supplementary Table S4 gives p = 0.028, AIC 115 -> 113",
 

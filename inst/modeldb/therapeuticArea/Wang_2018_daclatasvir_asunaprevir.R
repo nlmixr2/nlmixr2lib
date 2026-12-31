@@ -96,11 +96,9 @@ Wang_2018_daclatasvir_asunaprevir <- function() {
     "lkce_dcv",
     "lkce_asv",
     "scl_ic50_dcv",
-    "gamma_dcv",
     "lkr_dcv_gt1a",
     "lkr_dcv_gt1b",
     "scl_ic50_asv",
-    "gamma_asv",
     "lkr_asv"
   )
 
@@ -215,9 +213,9 @@ Wang_2018_daclatasvir_asunaprevir <- function() {
     etalic50_dcv   ~ log(1 + 2.194^2)  # Wang 2018 Table 4: IC50,DCV IIV CV = 219.4 percent -> omega^2 = log(1 + 2.194^2) = 1.7574
 
     # DCV sigmoid Emax shape factor (gamma); log-transformed because positive.
-    gamma_dcv     <- 2.25
+    hill_dcv     <- 2.25
     label("DCV sigmoid Emax shape factor gamma_DCV (unitless)")                # Wang 2018 Table 4: gamma_DCV = 2.25
-    etagamma_dcv  ~ log(1 + 0.293^2)  # Wang 2018 Table 4: gamma_DCV IIV CV = 29.3 percent -> omega^2 = log(1 + 0.293^2) = 0.0826
+    etahill_dcv  ~ log(1 + 0.293^2)  # Wang 2018 Table 4: gamma_DCV IIV CV = 29.3 percent -> omega^2 = log(1 + 0.293^2) = 0.0826
 
     # DCV resistance coefficients - one per genotype (the source paper holds
     # the IIV CV for the two genotypes equal at 68.2 percent, so a single eta
@@ -237,7 +235,7 @@ Wang_2018_daclatasvir_asunaprevir <- function() {
 
     # ASV sigmoid Emax shape factor and resistance coefficient have no IIV
     # reported in Wang 2018 Table 4.
-    gamma_asv     <- 2.01
+    hill_asv     <- 2.01
     label("ASV sigmoid Emax shape factor gamma_ASV (unitless)")                # Wang 2018 Table 4: gamma_ASV = 2.01 (no IIV reported)
     lkr_asv        <- log(0.007)
     label("Coefficient for ASV IC50 exponential time-increase; single value for both GT1A and GT1B (1/day)")  # Wang 2018 Table 4: Kr,ASV = 0.007 /day (single value)
@@ -353,7 +351,7 @@ Wang_2018_daclatasvir_asunaprevir <- function() {
                      exp(lkr_dcv_gt1b + etalkr_dcv) * HCV_GT1B
     kr_asv_indiv  <- exp(lkr_asv)
 
-    gamma_dcv_i     <- gamma_dcv * exp(etagamma_dcv)
+    hill_dcv_i     <- hill_dcv * exp(etahill_dcv)
 
     # Time-varying IC50 (Wang 2018 Equation 11): IC50(t) = IC50(0) *
     # exp(Kr * t). `t` is the rxode2 simulation time in days (matches
@@ -418,10 +416,10 @@ Wang_2018_daclatasvir_asunaprevir <- function() {
     # =========================================================================
     effect_pos     <- max(effect, 0)
     effect_asv_pos <- max(effect_asv, 0)
-    e_dcv <- (effect_pos^gamma_dcv_i) /
-             ((effect_pos^gamma_dcv_i) + (ic50_dcv^gamma_dcv_i))
-    e_asv <- (effect_asv_pos^gamma_asv) /
-             ((effect_asv_pos^gamma_asv) + (ic50_asv^gamma_asv))
+    e_dcv <- (effect_pos^hill_dcv_i) /
+             ((effect_pos^hill_dcv_i) + (ic50_dcv^hill_dcv_i))
+    e_asv <- (effect_asv_pos^hill_asv) /
+             ((effect_asv_pos^hill_asv) + (ic50_asv^hill_asv))
 
     # =========================================================================
     # 11. Combination efficacy (Wang 2018 Eq 13, Bliss-additive form):

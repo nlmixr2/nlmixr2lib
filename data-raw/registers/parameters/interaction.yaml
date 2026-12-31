@@ -1,0 +1,20 @@
+names:
+- interaction
+type: paper-named-param
+role: 'Coefficient of the product term of two drug effects in a combination dose-response
+  model, `E = E_a + E_b + interaction_<a>_<b> * E_a * E_b` or a rearrangement of it.
+  Unitless unless the effects carry units. Always suffixed with the pair it couples
+  (`interaction_statin_ezetimibe`, `interaction_biologic_methotrexate`), or with the
+  reference model when the pair is generic (`interaction_bliss`).'
+example_models:
+- Jadhav_2022_bempedoicAcid_atorvastatin.R
+- Lill_2022_oral2cmt_malariaBliss.R
+- Mandema_2005_gemcabene_mbma.R
+- Mandema_2011_biologicDMARDs_mbma.R
+- Sethi_2024_acetaminophen_diclofenac_mbma.R
+- Vargo_2014_statins_ezetimibe_mbma.R
+notes: Papers write it `gamma`. The value that means no interaction depends on how
+  the model writes the product term (0 for an added product, 1 for a Bliss product),
+  so the `label()` states it.
+gloss: canonical interaction coefficient of a two-drug combination model
+section: Paper-named mechanistic parameters

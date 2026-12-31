@@ -611,8 +611,11 @@ evidence (code line, table label or sentence) in the `ini()` comment.
 **Role distinction — `lgamma` is NOT a synonym for `lhill`, and a paper's
 `γ` is not automatically `lgamma`.** `lgamma` has one meaning: the shape
 exponent of a generalised logistic / generalised Gompertz growth term,
-`(tumor_size / tsmax)^gamma` (per-output form `lgamma_<output>`). Every
-other quantity a paper writes as `γ` takes the name of what it is:
+`(tumor_size / tsmax)^gamma`. The register holds it as an exact name, so
+`lgamma_<x>` and `gamma_<x>` are not covered by it: a per-output form such
+as `lgamma_parasites` needs its own line in the entry. Every other quantity
+a paper writes as `γ`, on the log or the natural scale, takes the name of
+what it is (drop the `l` for a natural-scale parameter):
 
 | The paper's `γ` is | Name |
 |---|---|
@@ -627,6 +630,10 @@ other quantity a paper writes as `γ` takes the name of what it is:
 | inhibition per unit of an inhibitor, `1 / (1 + γ * x)` | `lslope_inhibition_<x>` |
 | the gain of a linear feedback, `γ * (setpoint - x) / setpoint` | `lgain_feedback` |
 | the terminal hybrid rate constant of a tri-exponential disposition | `lgamma_disp` |
+| the fraction of a compartment volume available to a drug (`gamma_C`, `gamma_T` of the tumour-immunity platform models) | `f_volume_available_<place>_<drug>` |
+| a passive-diffusion influx-to-efflux clearance ratio (`PSdif,inf / PSdif,eff`) | `ps_dif_ratio_<cell or organ>` |
+| the interaction coefficient of a two-drug combination model | `interaction_<a>_<b>` |
+| a growth, degradation, decay or binding rate constant | `kgrow_<x>`, `kdeg_<x>`, `kdecay_<x>`, `kon_<x>` |
 
 The `lnn` / `nn_fix` form is reserved for Wang & co-authors'
 sigmoidicity exponent in specific BDE / morphine-like models and is a

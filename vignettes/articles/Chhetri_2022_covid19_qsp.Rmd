@@ -92,7 +92,7 @@ units, and exact source locations in Chhetri et al. (2022).
 | $\epsilon_2$ (Remdesivir) | `eps_remdesivir` | `0.38` | fraction | Section 7 prose above Table 8 |
 | $\epsilon_3$ (Interferon beta-1a) | `eps_ifnb1a` | `0.334` | fraction | Section 7 prose above Table 8; Table 3 |
 | $\epsilon_4$ (Lopinavir/ritonavir) | `eps_lopinavir_ritonavir` | `0.313` | fraction | Section 7 prose above Table 8 |
-| $\gamma$ (Arbidol binding blockade) | `gamma_umifenovir` | `0.1` | fraction | Table 9 (all 8 Arbidol rows; prose prints `0.3`, see Assumptions) |
+| $\gamma$ (Arbidol binding blockade) | `eps_binding_umifenovir` | `0.1` | fraction | Table 9 (all 8 Arbidol rows; prose prints `0.3`, see Assumptions) |
 | $\frac{dS}{dt} = \omega - \beta_{\text{eff}} S V - \mu S$ | `d/dt(target)` | ODE | cells/mL/day | Eq. 7.1 with $\beta \to \beta(1 - \gamma)$ |
 | $\frac{dI}{dt} = \beta_{\text{eff}} S V - (\sum d_k + \mu) I$ | `d/dt(infected)` | ODE | cells/mL/day | Eq. 7.2 |
 | $\frac{dV}{dt} = \alpha_{\text{eff}} I - (\sum b_k + \mu_1) V$ | `d/dt(virus)` | ODE | RNA copies/mL/day | Eq. 7.3 with $\alpha \to \alpha \prod (1 - \epsilon_j)$ |
@@ -613,7 +613,7 @@ sim_16 |>
   Row 16: `92.34%` vs. printed `92.34`) and to $\le 0.04$ percentage points on
   $\bar{V}$ reduction, whereas $\gamma = 0.3$ yields `79.00%` for Row 2 and
   `94.04%` for Row 16. Following the paper's published Table 9 evidence, the
-  maintainers encoded `gamma_umifenovir = 0.1` and documented the `0.3` prose
+  maintainers encoded `eps_binding_umifenovir = 0.1` and documented the `0.3` prose
   value as an apparent misprint pending author clarification.
 * **Sub-0.04 percentage-point offset in Table 9 $\bar{V}$ reductions.** Exact
   Table 8 arithmetic gives untreated $\bar{V} = 3.541675$ RNA copies/mL; using a

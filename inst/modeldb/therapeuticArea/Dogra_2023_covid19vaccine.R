@@ -29,33 +29,22 @@ Dogra_2023_covid19vaccine <- function() {
     "virus"
   )
   paper_specific_parameters <- c(
-    "kdeath_plasma_b",
-    "delta_t",
-    "km_activation_apc",
     "t_np",
     "ab_escape",
-    "delta_ic",
-    "delta_c",
     "k_ifn1",
     "k_apc",
     "k_ab",
-    "gamma_apc",
     "t_apc",
     "k_ifn2",
     "apc_bar",
-    "delta_apc",
-    "gamma_cd4",
     "cd4_bar",
     "k_il6",
     "t_cd4",
-    "gamma_cd8",
     "cd8_bar",
     "t_cd8",
-    "gamma_b",
     "t_b",
     "bcell_bar",
-    "t_bc",
-    "delta_cyt"
+    "t_bc"
   )
 
   units <- list(
@@ -163,7 +152,7 @@ Dogra_2023_covid19vaccine <- function() {
     k_ab       <- 0.11;     label("Antibody-mediated virus neutralization rate (mL/U/day)")                                                                                          # Dogra 2023 Table 1 k_Ab row (estimated)
 
     # ---- Innate immunity parameters (naive and activated APCs) -----------------
-    gamma_apc  <- 0.4873;   label("Growth (regeneration) rate of naive APCs (1/day)")                                                                                                # Dogra 2023 Table 1 gamma_APC row (ref 66)
+    kgrow_apc  <- 0.4873;   label("Growth (regeneration) rate of naive APCs (1/day)")                                                                                                # Dogra 2023 Table 1 gamma_APC row (ref 66)
     t_apc      <- 0.159;    label("APC activation rate per antigen; VCH -- IC calibration reports 36.3 (1/day)")                                                                     # Dogra 2023 Table 1 T_APC row VCH column (estimated); IC value 36.3 documented but VCH used here
     km_activation_apc        <- 0.50;     label("Michaelis constant for antigen-induced APC activation; VCH -- IC calibration reports 0.0625 (1/mL)")                                              # Dogra 2023 Table 1 K_v row VCH column (estimated); IC value 0.0625 documented but VCH used here
     k_ifn2     <- 0.0835;   label("Michaelis constant for type-II IFN amplification of T-cell activation (pg/mL)")                                                                   # Dogra 2023 Table 1 K_IFN2 row (estimated)
@@ -171,17 +160,17 @@ Dogra_2023_covid19vaccine <- function() {
     delta_apc  <- 0.2;      label("Death rate of activated APCs (1/day)")                                                                                                            # Dogra 2023 Table 1 delta_APC row (ref 57)
 
     # ---- Cellular immunity parameters (CD4 and CD8 T-cells) --------------------
-    gamma_cd4  <- 1.5122;   label("Growth rate of naive CD4+ T-cells (1/day)")                                                                                                       # Dogra 2023 Table 1 gamma_CD4 row (ref 67)
+    kgrow_cd4  <- 1.5122;   label("Growth rate of naive CD4+ T-cells (1/day)")                                                                                                       # Dogra 2023 Table 1 gamma_CD4 row (ref 67)
     cd4_bar    <- 10^5.8;   label("Carrying capacity of naive CD4+ T-cells; 10^5.8 ~ 6.31e5 (cell/mL)")                                                                               # Dogra 2023 Table 1 CD4_bar row (ref 57; 10^5.8)
     k_il6      <- 18.93;    label("Michaelis constant for IL-6-induced naive T-cell exhaustion (pg/mL)")                                                                             # Dogra 2023 Table 1 K_IL6 row (estimated)
     t_cd4      <- 0.0223;   label("Activation rate of naive CD4+ T-cells (mL/cell/day)")                                                                                             # Dogra 2023 Table 1 T_CD4 row (estimated)
     delta_t    <- 0.00039;  label("Death rate of effector CD4+ and CD8+ T-cells; VCH -- IC calibration reports 0.0075 (1/day)")                                                      # Dogra 2023 Table 1 delta_T row VCH column (estimated); IC value 0.0075 documented but VCH used here
-    gamma_cd8  <- 2.0794;   label("Growth rate of naive CD8+ T-cells (1/day)")                                                                                                       # Dogra 2023 Table 1 gamma_CD8 row (ref 67)
+    kgrow_cd8  <- 2.0794;   label("Growth rate of naive CD8+ T-cells (1/day)")                                                                                                       # Dogra 2023 Table 1 gamma_CD8 row (ref 67)
     cd8_bar    <- 1e5;      label("Carrying capacity of naive CD8+ T-cells (cell/mL)")                                                                                               # Dogra 2023 Table 1 CD8_bar row (ref 57; 10^5)
     t_cd8      <- 0.023;    label("Activation rate of naive CD8+ T-cells (mL/cell/day)")                                                                                             # Dogra 2023 Table 1 T_CD8 row (estimated)
 
     # ---- Humoral immunity parameters (B-cells, plasma cells, antibody) --------
-    gamma_b    <- 0.462;    label("Growth rate of naive B-cells (1/day)")                                                                                                            # Dogra 2023 Table 1 gamma_B row (ref 68)
+    kgrow_b    <- 0.462;    label("Growth rate of naive B-cells (1/day)")                                                                                                            # Dogra 2023 Table 1 gamma_B row (ref 68)
     t_b        <- 0.4965;   label("Activation rate of naive B-cells (mL/cell/day)")                                                                                                  # Dogra 2023 Table 1 T_B row (estimated)
     bcell_bar  <- 1e5;      label("Carrying capacity of naive B-cells (cell/mL)")                                                                                                    # Dogra 2023 Table 1 B_bar row (ref 57; 10^5)
     t_bc       <- 0.36;     label("Differentiation rate of activated B-cells into plasma cells (mL/cell/day)")                                                                       # Dogra 2023 Table 1 T_BC row (ref 57)
@@ -227,7 +216,7 @@ Dogra_2023_covid19vaccine <- function() {
 
     # ---- Naive and activated APCs (Eq S2, S3) ---------------------------------
     activation_apc <- t_apc * apc * ag / (km_activation_apc + ag)
-    d/dt(apc)        <- gamma_apc * apc * (1 - apc / apc_bar) - activation_apc
+    d/dt(apc)        <- kgrow_apc * apc * (1 - apc / apc_bar) - activation_apc
     d/dt(apc_active) <- activation_apc - delta_apc * apc_active
 
     # ---- Naive and effector CD4+ T-cells (Eq S4, S5) --------------------------
@@ -235,19 +224,19 @@ Dogra_2023_covid19vaccine <- function() {
     ifn2_amp       <- 1 + ifn2 / (k_ifn2 + ifn2)
     cd4_capacity   <- f_immune * cd4_bar * il6_exhaustion
     activation_cd4 <- t_cd4 * apc_active * cd4 * ifn2_amp
-    d/dt(cd4)          <- gamma_cd4 * cd4 * (1 - cd4 / cd4_capacity) - activation_cd4
+    d/dt(cd4)          <- kgrow_cd4 * cd4 * (1 - cd4 / cd4_capacity) - activation_cd4
     d/dt(cd4_effector) <- activation_cd4 - delta_t * cd4_effector
 
     # ---- Naive and effector CD8+ T-cells (Eq S6, S7) --------------------------
     cd8_capacity   <- f_immune * cd8_bar * il6_exhaustion
     activation_cd8 <- t_cd8 * apc_active * cd8 * ifn2_amp
-    d/dt(cd8)          <- gamma_cd8 * cd8 * (1 - cd8 / cd8_capacity) - activation_cd8
+    d/dt(cd8)          <- kgrow_cd8 * cd8 * (1 - cd8 / cd8_capacity) - activation_cd8
     d/dt(cd8_effector) <- activation_cd8 - delta_t * cd8_effector
 
     # ---- Naive and activated B-cells, plasma cells, antibody (Eq S8-S11) ------
     activation_b      <- t_b * apc_active * bcell
     differentiation_b <- t_bc * cd4_effector * bcell_active
-    d/dt(bcell)         <- gamma_b * bcell * (1 - bcell / (f_immune * bcell_bar)) - activation_b
+    d/dt(bcell)         <- kgrow_b * bcell * (1 - bcell / (f_immune * bcell_bar)) - activation_b
     d/dt(bcell_active)  <- activation_b - differentiation_b
     d/dt(plasma_cell)   <- differentiation_b - kdeath_plasma_b * plasma_cell
     d/dt(antibody)      <- p_ab * plasma_cell - cl_ab * antibody

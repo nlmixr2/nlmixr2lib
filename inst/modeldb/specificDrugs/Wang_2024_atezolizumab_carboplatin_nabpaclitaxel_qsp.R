@@ -60,14 +60,6 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     "k_kill_cancer_nabp",
     "k_tgf_deg",
     "kc_ent",
-    "km_elimination_nabp",
-    "koff_cd28_cd80",
-    "koff_cd28_cd86",
-    "koff_cd80_pdl1",
-    "koff_ctla4_cd80",
-    "koff_ctla4_ipi",
-    "koff_pd1_nivo",
-    "koff_pdl1_atezo",
     "n_treg_ctla4",
     "r_nabp",
     "vmcl",
@@ -236,28 +228,28 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     q_lymph_node_nivo <- fixed(0.0002808); label("Volumetric flow rate of nivo between central and TDLN compartment (dm^3/day)")  # Table S4 (q_LN_nivo = 3.25e-06 milliliter/second)
     q_LD_nivo <- fixed(2.16); label("Rate of lymphatic drainage of nivo from TDLN to central compartment (1/day)")  # Table S4 (q_LD_nivo = 0.0015 1/minute)
     k_cl_nivo <- fixed(0.37); label("Clearance rate of nivo from central compartment (dm^3/day)")  # Table S4 (k_cl_nivo = 0.37 liter/day)
-    gamma_c_nivo <- fixed(0.61); label("Volume fraction of interstitial space available to nivo in central compartment (unitless)")  # Table S4 (gamma_C_nivo = 0.61 dimensionless)
-    gamma_p_nivo <- fixed(0.0452); label("Volume fraction of interstitial space available to nivo in peripheral compartment (unitless)")  # Table S4 (gamma_P_nivo = 0.0452 dimensionless)
-    gamma_t_nivo <- fixed(0.522); label("Volume fraction of interstitial space available to nivo in tumor compartment (unitless)")  # Table S4 (gamma_T_nivo = 0.522 dimensionless)
-    gamma_ln_nivo <- fixed(0.2); label("Volume fraction of interstitial space available to nivo in TDLN compartment (unitless)")  # Table S4 (gamma_LN_nivo = 0.2 dimensionless)
+    f_volume_available_c_nivo <- fixed(0.61); label("Volume fraction of interstitial space available to nivo in central compartment (unitless)")  # Table S4 (gamma_C_nivo = 0.61 dimensionless)
+    f_volume_available_p_nivo <- fixed(0.0452); label("Volume fraction of interstitial space available to nivo in peripheral compartment (unitless)")  # Table S4 (gamma_P_nivo = 0.0452 dimensionless)
+    f_volume_available_t_nivo <- fixed(0.522); label("Volume fraction of interstitial space available to nivo in tumor compartment (unitless)")  # Table S4 (gamma_T_nivo = 0.522 dimensionless)
+    f_volume_available_ln_nivo <- fixed(0.2); label("Volume fraction of interstitial space available to nivo in TDLN compartment (unitless)")  # Table S4 (gamma_LN_nivo = 0.2 dimensionless)
     q_P_atezo <- fixed(0.75168); label("Volumetric flow rate of atezo between central and peripheral compartment (dm^3/day)")  # Table S4 (q_P_atezo = 8.7e-06 liter/second)
     q_T_atezo <- fixed(0.00736128); label("Volumetric flow rate of atezo between central and tumor compartment (dm^3/day)")  # Table S4 (q_T_atezo = 8.52e-05 milliliter/second)
     q_lymph_node_atezo <- fixed(0.0002808); label("Volumetric flow rate of atezo between central and TDLN compartment (dm^3/day)")  # Table S4 (q_LN_atezo = 3.25e-06 milliliter/second)
     q_LD_atezo <- fixed(2.16); label("Rate of lymphatic drainage of atezo from TDLN to central compartment (1/day)")  # Table S4 (q_LD_atezo = 0.0015 1/minute)
     k_cl_atezo <- fixed(0.324); label("Clearance rate of atezo from central compartment (dm^3/day)")  # Table S4 (k_cl_atezo = 0.324 liter/day)
-    gamma_c_atezo <- fixed(0.61); label("Volume fraction of interstitial space available to atezo in central compartment (unitless)")  # Table S4 (gamma_C_atezo = 0.61 dimensionless)
-    gamma_p_atezo <- fixed(0.068); label("Volume fraction of interstitial space available to atezo in peripheral compartment (unitless)")  # Table S4 (gamma_P_atezo = 0.068 dimensionless)
-    gamma_t_atezo <- fixed(0.522); label("Volume fraction of interstitial space available to atezo in tumor compartment (unitless)")  # Table S4 (gamma_T_atezo = 0.522 dimensionless)
-    gamma_ln_atezo <- fixed(0.2); label("Volume fraction of interstitial space available to atezo in TDLN compartment (unitless)")  # Table S4 (gamma_LN_atezo = 0.2 dimensionless)
+    f_volume_available_c_atezo <- fixed(0.61); label("Volume fraction of interstitial space available to atezo in central compartment (unitless)")  # Table S4 (gamma_C_atezo = 0.61 dimensionless)
+    f_volume_available_p_atezo <- fixed(0.068); label("Volume fraction of interstitial space available to atezo in peripheral compartment (unitless)")  # Table S4 (gamma_P_atezo = 0.068 dimensionless)
+    f_volume_available_t_atezo <- fixed(0.522); label("Volume fraction of interstitial space available to atezo in tumor compartment (unitless)")  # Table S4 (gamma_T_atezo = 0.522 dimensionless)
+    f_volume_available_ln_atezo <- fixed(0.2); label("Volume fraction of interstitial space available to atezo in TDLN compartment (unitless)")  # Table S4 (gamma_LN_atezo = 0.2 dimensionless)
     q_P_ipi <- fixed(0.9936); label("Volumetric flow rate of ipi between central and peripheral compartment (dm^3/day)")  # Table S4 (q_P_ipi = 1.15e-05 liter/second)
     q_T_ipi <- fixed(0.00736128); label("Volumetric flow rate of ipi between central and tumor compartment (dm^3/day)")  # Table S4 (q_T_ipi = 8.52e-05 milliliter/second)
     q_lymph_node_ipi <- fixed(0.0002808); label("Volumetric flow rate of ipi between central and TDLN compartment (dm^3/day)")  # Table S4 (q_LN_ipi = 3.25e-06 milliliter/second)
     q_LD_ipi <- fixed(2.16); label("Rate of lymphatic drainage of ipi from TDLN to central compartment (1/day)")  # Table S4 (q_LD_ipi = 0.0015 1/minute)
     k_cl_ipi <- fixed(0.524); label("Clearance rate of ipi from central compartment (dm^3/day)")  # Table S4 (k_cl_ipi = 0.524 liter/day)
-    gamma_c_ipi <- fixed(0.686); label("Volume fraction of interstitial space available to ipi in central compartment (unitless)")  # Table S4 (gamma_C_ipi = 0.686 dimensionless)
-    gamma_p_ipi <- fixed(0.0496); label("Volume fraction of interstitial space available to ipi in peripheral compartment (unitless)")  # Table S4 (gamma_P_ipi = 0.0496 dimensionless)
-    gamma_t_ipi <- fixed(0.522); label("Volume fraction of interstitial space available to ipi in tumor compartment (unitless)")  # Table S4 (gamma_T_ipi = 0.522 dimensionless)
-    gamma_ln_ipi <- fixed(0.2); label("Volume fraction of interstitial space available to ipi in TDLN compartment (unitless)")  # Table S4 (gamma_LN_ipi = 0.2 dimensionless)
+    f_volume_available_c_ipi <- fixed(0.686); label("Volume fraction of interstitial space available to ipi in central compartment (unitless)")  # Table S4 (gamma_C_ipi = 0.686 dimensionless)
+    f_volume_available_p_ipi <- fixed(0.0496); label("Volume fraction of interstitial space available to ipi in peripheral compartment (unitless)")  # Table S4 (gamma_P_ipi = 0.0496 dimensionless)
+    f_volume_available_t_ipi <- fixed(0.522); label("Volume fraction of interstitial space available to ipi in tumor compartment (unitless)")  # Table S4 (gamma_T_ipi = 0.522 dimensionless)
+    f_volume_available_ln_ipi <- fixed(0.2); label("Volume fraction of interstitial space available to ipi in TDLN compartment (unitless)")  # Table S4 (gamma_LN_ipi = 0.2 dimensionless)
     k_out_pdl1 <- fixed(8.30269533587e-11); label("Expression rate of PDL1 on tumor cells (Mimura 2018, PMID: 29034543) (nmol/day)")  # Table S4 (k_out_PDL1 = 50000 molecule/day)
     k_in_pdl1 <- fixed(1); label("Degradation rate of PDL1 on tumor cells (Hsu 2018, PMID: 30442814) (1/day)")  # Table S4 (k_in_PDL1 = 1 1/day)
     r_pdl1_ifng <- fixed(6); label("Number of folds increase of PDL1 expression by IFNg (Shin 2017, PMID: 27903500) (unitless)")  # Table S4 (r_PDL1_IFNg = 6 dimensionless)
@@ -331,10 +323,10 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     q_lymph_node_ent <- fixed(27648); label("Volumetric flow rate of ENT between central and TDLN compartment (dm^3/day)")  # Table S4 (q_LN_ENT = 320 milliliter/second)
     q_LD_ENT <- fixed(2.16); label("Rate of lymphatic drainage of ENT from TDLN to central compartment (1/day)")  # Table S4 (q_LD_ENT = 0.0015 1/minute)
     k_cl_ent <- fixed(3.648); label("Clearance rate of ENT from central compartment (1/day)")  # Table S4 (k_cl_ENT = 0.152 1/h)
-    gamma_c_ent <- fixed(0.55); label("Volume fraction of interstitial space available to ENT in central compartment (unitless)")  # Table S4 (gamma_C_ENT = 0.55 dimensionless)
-    gamma_p_ent <- fixed(0.062); label("Volume fraction of interstitial space available to ENT in peripheral compartment (unitless)")  # Table S4 (gamma_P_ENT = 0.062 dimensionless)
-    gamma_t_ent <- fixed(0.611); label("Volume fraction of interstitial space available to ENT in tumor compartment (unitless)")  # Table S4 (gamma_T_ENT = 0.611 dimensionless)
-    gamma_ln_ent <- fixed(0.2); label("Volume fraction of interstitial space available to ENT in TDLN compartment (unitless)")  # Table S4 (gamma_LN_ENT = 0.2 dimensionless)
+    f_volume_available_c_ent <- fixed(0.55); label("Volume fraction of interstitial space available to ENT in central compartment (unitless)")  # Table S4 (gamma_C_ENT = 0.55 dimensionless)
+    f_volume_available_p_ent <- fixed(0.062); label("Volume fraction of interstitial space available to ENT in peripheral compartment (unitless)")  # Table S4 (gamma_P_ENT = 0.062 dimensionless)
+    f_volume_available_t_ent <- fixed(0.611); label("Volume fraction of interstitial space available to ENT in tumor compartment (unitless)")  # Table S4 (gamma_T_ENT = 0.611 dimensionless)
+    f_volume_available_ln_ent <- fixed(0.2); label("Volume fraction of interstitial space available to ENT in TDLN compartment (unitless)")  # Table S4 (gamma_LN_ENT = 0.2 dimensionless)
     vmcl <- fixed(193680); label("Maximum elimination rate of nab-paclitaxel from the central compartment V1 (ug/day)")  # Table S4 (Vmcl = 8070 microgram/h)
     km_elimination_nabp <- fixed(40.2); label("Nab-paclitaxel concentration in the central compartment V1 at 50% Vmcl (ug/dm^3)")  # Table S4 (Kcl = 40.2 microgram/liter)
     q2 <- fixed(998.4); label("Intercompartmental clearance between the central compartment V1 and the second peripheral compartment V3 (dm^3/day)")  # Table S4 (Q2 = 41.6 liter/h)
@@ -723,23 +715,23 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     v88 <- (((k_p1_d1*k_p1_on)*x_A_e_M1p1)*m_A_e)   # R88 A_e.M1p1 -> V_e.p1 + A_e.M1: Antigen-MHC unbinding in endosome
     v89 <- (((k_p1_d1*k_p1_on)*x_A_s_M1p1)*m_A_s)   # R89 A_s.M1p1 -> A_s.M1: Antigen-MHC unbinding on APC surface
     v90 <- ((kout*x_A_e_M1p1)*m_A_e)   # R90 A_e.M1p1 -> A_s.M1p1: Antigen-MHC translocation
-    v91 <- (q_P_nivo*((x_V_C_nivo/gamma_c_nivo)-(x_V_P_nivo/gamma_p_nivo)))   # R91 V_C.nivo <-> V_P.nivo: nivo diffusive transport to peripheral compartment
-    v92 <- (q_T_nivo*((x_V_C_nivo/gamma_c_nivo)-(x_V_T_nivo/gamma_t_nivo)))   # R92 V_C.nivo <-> V_T.nivo: nivo diffusive transport to tumor compartment
-    v93 <- (q_lymph_node_nivo*((x_V_C_nivo/gamma_c_nivo)-(x_V_LN_nivo/gamma_ln_nivo)))   # R93 V_C.nivo <-> V_LN.nivo: nivo diffusive transport to lymph node compartment
-    v94 <- ((q_LD_nivo*x_V_T_nivo)/gamma_t_nivo)   # R94 V_T.nivo -> V_LN.nivo: nivo convective transport from tumor to lymph node
-    v95 <- ((q_LD_nivo*x_V_LN_nivo)/gamma_ln_nivo)   # R95 V_LN.nivo -> V_C.nivo: nivo convective transport from lymph node to central
+    v91 <- (q_P_nivo*((x_V_C_nivo/f_volume_available_c_nivo)-(x_V_P_nivo/f_volume_available_p_nivo)))   # R91 V_C.nivo <-> V_P.nivo: nivo diffusive transport to peripheral compartment
+    v92 <- (q_T_nivo*((x_V_C_nivo/f_volume_available_c_nivo)-(x_V_T_nivo/f_volume_available_t_nivo)))   # R92 V_C.nivo <-> V_T.nivo: nivo diffusive transport to tumor compartment
+    v93 <- (q_lymph_node_nivo*((x_V_C_nivo/f_volume_available_c_nivo)-(x_V_LN_nivo/f_volume_available_ln_nivo)))   # R93 V_C.nivo <-> V_LN.nivo: nivo diffusive transport to lymph node compartment
+    v94 <- ((q_LD_nivo*x_V_T_nivo)/f_volume_available_t_nivo)   # R94 V_T.nivo -> V_LN.nivo: nivo convective transport from tumor to lymph node
+    v95 <- ((q_LD_nivo*x_V_LN_nivo)/f_volume_available_ln_nivo)   # R95 V_LN.nivo -> V_C.nivo: nivo convective transport from lymph node to central
     v96 <- (k_cl_nivo*x_V_C_nivo)   # R96 V_C.nivo -> null: Drug clearance from central compartment
-    v97 <- (q_P_atezo*((x_V_C_atezo/gamma_c_atezo)-(x_V_P_atezo/gamma_p_atezo)))   # R97 V_C.atezo <-> V_P.atezo: atezo diffusive transport to peripheral compartment
-    v98 <- (q_T_atezo*((x_V_C_atezo/gamma_c_atezo)-(x_V_T_atezo/gamma_t_atezo)))   # R98 V_C.atezo <-> V_T.atezo: atezo diffusive transport to tumor compartment
-    v99 <- (q_lymph_node_atezo*((x_V_C_atezo/gamma_c_atezo)-(x_V_LN_atezo/gamma_ln_atezo)))   # R99 V_C.atezo <-> V_LN.atezo: atezo diffusive transport to lymph node compartment
-    v100 <- ((q_LD_atezo*x_V_T_atezo)/gamma_t_atezo)   # R100 V_T.atezo -> V_LN.atezo: atezo convective transport from tumor to lymph node
-    v101 <- ((q_LD_atezo*x_V_LN_atezo)/gamma_ln_atezo)   # R101 V_LN.atezo -> V_C.atezo: atezo convective transport from lymph node to central
+    v97 <- (q_P_atezo*((x_V_C_atezo/f_volume_available_c_atezo)-(x_V_P_atezo/f_volume_available_p_atezo)))   # R97 V_C.atezo <-> V_P.atezo: atezo diffusive transport to peripheral compartment
+    v98 <- (q_T_atezo*((x_V_C_atezo/f_volume_available_c_atezo)-(x_V_T_atezo/f_volume_available_t_atezo)))   # R98 V_C.atezo <-> V_T.atezo: atezo diffusive transport to tumor compartment
+    v99 <- (q_lymph_node_atezo*((x_V_C_atezo/f_volume_available_c_atezo)-(x_V_LN_atezo/f_volume_available_ln_atezo)))   # R99 V_C.atezo <-> V_LN.atezo: atezo diffusive transport to lymph node compartment
+    v100 <- ((q_LD_atezo*x_V_T_atezo)/f_volume_available_t_atezo)   # R100 V_T.atezo -> V_LN.atezo: atezo convective transport from tumor to lymph node
+    v101 <- ((q_LD_atezo*x_V_LN_atezo)/f_volume_available_ln_atezo)   # R101 V_LN.atezo -> V_C.atezo: atezo convective transport from lymph node to central
     v102 <- (k_cl_atezo*x_V_C_atezo)   # R102 V_C.atezo -> null: Drug clearance from central compartment
-    v103 <- (q_P_ipi*((x_V_C_ipi/gamma_c_ipi)-(x_V_P_ipi/gamma_p_ipi)))   # R103 V_C.ipi <-> V_P.ipi: ipi diffusive transport to peripheral compartment
-    v104 <- (q_T_ipi*((x_V_C_ipi/gamma_c_ipi)-(x_V_T_ipi/gamma_t_ipi)))   # R104 V_C.ipi <-> V_T.ipi: ipi diffusive transport to tumor compartment
-    v105 <- (q_lymph_node_ipi*((x_V_C_ipi/gamma_c_ipi)-(x_V_LN_ipi/gamma_ln_ipi)))   # R105 V_C.ipi <-> V_LN.ipi: ipi diffusive transport to lymph node compartment
-    v106 <- ((q_LD_ipi*x_V_T_ipi)/gamma_t_ipi)   # R106 V_T.ipi -> V_LN.ipi: ipi convective transport from tumor to lymph node
-    v107 <- ((q_LD_ipi*x_V_LN_ipi)/gamma_ln_ipi)   # R107 V_LN.ipi -> V_C.ipi: ipi convective transport from lymph node to central
+    v103 <- (q_P_ipi*((x_V_C_ipi/f_volume_available_c_ipi)-(x_V_P_ipi/f_volume_available_p_ipi)))   # R103 V_C.ipi <-> V_P.ipi: ipi diffusive transport to peripheral compartment
+    v104 <- (q_T_ipi*((x_V_C_ipi/f_volume_available_c_ipi)-(x_V_T_ipi/f_volume_available_t_ipi)))   # R104 V_C.ipi <-> V_T.ipi: ipi diffusive transport to tumor compartment
+    v105 <- (q_lymph_node_ipi*((x_V_C_ipi/f_volume_available_c_ipi)-(x_V_LN_ipi/f_volume_available_ln_ipi)))   # R105 V_C.ipi <-> V_LN.ipi: ipi diffusive transport to lymph node compartment
+    v106 <- ((q_LD_ipi*x_V_T_ipi)/f_volume_available_t_ipi)   # R106 V_T.ipi -> V_LN.ipi: ipi convective transport from tumor to lymph node
+    v107 <- ((q_LD_ipi*x_V_LN_ipi)/f_volume_available_ln_ipi)   # R107 V_LN.ipi -> V_C.ipi: ipi convective transport from lymph node to central
     v108 <- (k_cl_ipi*x_V_C_ipi)   # R108 V_C.ipi -> null: Drug clearance from central compartment
     v109 <- (((k_out_pdl1*x_V_T_IFNg)/(x_V_T_IFNg+a_IFNg_50_ind))*(1-(x_syn_T_C1_PDL1_total/((c1_pdl1_base*r_pdl1_ifng)/a_cancer_cell))))   # R109 null -> syn_T_C1.PDL1: Translocation of PDL1 between cell surface and cytoplasm
     v110 <- ((((k_out_pdl1*r_pdl2c1)*x_V_T_IFNg)/(x_V_T_IFNg+a_IFNg_50_ind))*(1-(x_syn_T_C1_PDL2_total/(((c1_pdl1_base*r_pdl1_ifng)/a_cancer_cell)*r_pdl2c1))))   # R110 null -> syn_T_C1.PDL2: Translocation of PDL2 between cell surface and cytoplasm
@@ -747,9 +739,9 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     v112 <- (k_in_pdl1*(((c1_pdl1_base/a_cancer_cell)*r_pdl2c1)-x_syn_T_C1_PDL2_total))   # R112 null -> syn_T_C1.PDL2: Translocation of PDL2 between cell surface and cytoplasm
     v113 <- (((kon_pd1_pdl1*x_syn_T_C1_PD1)*x_syn_T_C1_PDL1)-(koff_pd1_pdl1*x_syn_T_C1_PD1_PDL1))   # R113 syn_T_C1.PD1 + syn_T_C1.PDL1 <-> syn_T_C1.PD1_PDL1: binding and unbinding of PD1 PDL1 in synapse
     v114 <- (((kon_pd1_pdl2*x_syn_T_C1_PD1)*x_syn_T_C1_PDL2)-(koff_pd1_pdl2*x_syn_T_C1_PD1_PDL2))   # R114 syn_T_C1.PD1 + syn_T_C1.PDL2 <-> syn_T_C1.PD1_PDL2: binding and unbinding of PD1 PDL2 in synapse
-    v115 <- (((2*kon_pd1_nivo)*((x_syn_T_C1_PD1*x_V_T_nivo)/gamma_t_nivo))-(koff_pd1_nivo*x_syn_T_C1_PD1_nivo))   # R115 syn_T_C1.PD1 <-> syn_T_C1.PD1_nivo: binding and unbinding of PD1 to Nivo on T surface in synapse
+    v115 <- (((2*kon_pd1_nivo)*((x_syn_T_C1_PD1*x_V_T_nivo)/f_volume_available_t_nivo))-(koff_pd1_nivo*x_syn_T_C1_PD1_nivo))   # R115 syn_T_C1.PD1 <-> syn_T_C1.PD1_nivo: binding and unbinding of PD1 to Nivo on T surface in synapse
     v116 <- (((chi_pd1_nivo*kon_pd1_nivo)*(x_syn_T_C1_PD1*x_syn_T_C1_PD1_nivo))-((2*koff_pd1_nivo)*x_syn_T_C1_PD1_nivo_PD1))   # R116 syn_T_C1.PD1_nivo + syn_T_C1.PD1 <-> syn_T_C1.PD1_nivo_PD1: binding and unbinding of PD1 to PD1-Nivo on T surface in synapse
-    v117 <- (((2*kon_pdl1_atezo)*((x_syn_T_C1_PDL1*x_V_T_atezo)/gamma_t_atezo))-(koff_pdl1_atezo*x_syn_T_C1_PDL1_atezo))   # R117 syn_T_C1.PDL1 <-> syn_T_C1.PDL1_atezo: binding and unbinding of PDL1 to atezo on C1 surface in synapse
+    v117 <- (((2*kon_pdl1_atezo)*((x_syn_T_C1_PDL1*x_V_T_atezo)/f_volume_available_t_atezo))-(koff_pdl1_atezo*x_syn_T_C1_PDL1_atezo))   # R117 syn_T_C1.PDL1 <-> syn_T_C1.PDL1_atezo: binding and unbinding of PDL1 to atezo on C1 surface in synapse
     v118 <- (((chi_pdl1_atezo*kon_pdl1_atezo)*(x_syn_T_C1_PDL1*x_syn_T_C1_PDL1_atezo))-((2*koff_pdl1_atezo)*x_syn_T_C1_PDL1_atezo_PDL1))   # R118 syn_T_C1.PDL1_atezo + syn_T_C1.PDL1 <-> syn_T_C1.PDL1_atezo_PDL1: binding and unbinding of PDL1 to PDL1-atezo on C1 surface in synapse
     v119 <- ((((2*kon_cd28_cd80)*x_syn_T_C1_CD28)*x_syn_T_C1_CD80)-(koff_cd28_cd80*x_syn_T_C1_CD28_CD80))   # R119 syn_T_C1.CD28 + syn_T_C1.CD80 <-> syn_T_C1.CD28_CD80: binding and unbinding of CD28 and CD80 in synapse
     v120 <- (((kon_cd28_cd80*x_syn_T_C1_CD28)*x_syn_T_C1_CD28_CD80)-((2*koff_cd28_cd80)*x_syn_T_C1_CD28_CD80_CD28))   # R120 syn_T_C1.CD28_CD80 + syn_T_C1.CD28 <-> syn_T_C1.CD28_CD80_CD28: binding and unbinding of CD28-CD80 and CD28 in synapse
@@ -761,11 +753,11 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     v126 <- (((kon_ctla4_cd80*x_syn_T_C1_CTLA4)*x_syn_T_C1_CD80_CTLA4_CD80)-(koff_ctla4_cd80*x_syn_T_C1_CD80_CTLA4_CD80_CTLA4))   # R126 syn_T_C1.CTLA4 + syn_T_C1.CD80_CTLA4_CD80 <-> syn_T_C1.CD80_CTLA4_CD80_CTLA4: binding and unbinding of CTLA4 and CD80-CTLA4-CD80 in synapse
     v127 <- ((((2*kon_ctla4_cd86)*x_syn_T_C1_CTLA4)*x_syn_T_C1_CD86)-(koff_ctla4_cd86*x_syn_T_C1_CD86_CTLA4))   # R127 syn_T_C1.CTLA4 + syn_T_C1.CD86 <-> syn_T_C1.CD86_CTLA4: binding and unbinding of CTLA4 and CD86 in synapse
     v128 <- (((kon_ctla4_cd86*x_syn_T_C1_CD86_CTLA4)*x_syn_T_C1_CD86)-((2*koff_ctla4_cd86)*x_syn_T_C1_CD86_CTLA4_CD86))   # R128 syn_T_C1.CD86_CTLA4 + syn_T_C1.CD86 <-> syn_T_C1.CD86_CTLA4_CD86: binding and unbinding of CD86-CTLA4 and CD86 in synapse
-    v129 <- (((4*kon_ctla4_ipi)*((x_syn_T_C1_CTLA4*x_V_T_ipi)/gamma_t_ipi))-(koff_ctla4_ipi*x_syn_T_C1_CTLA4_ipi))   # R129 syn_T_C1.CTLA4 <-> syn_T_C1.CTLA4_ipi: binding and unbinding of CTLA4 to Ipi on T surface in synapse
+    v129 <- (((4*kon_ctla4_ipi)*((x_syn_T_C1_CTLA4*x_V_T_ipi)/f_volume_available_t_ipi))-(koff_ctla4_ipi*x_syn_T_C1_CTLA4_ipi))   # R129 syn_T_C1.CTLA4 <-> syn_T_C1.CTLA4_ipi: binding and unbinding of CTLA4 to Ipi on T surface in synapse
     v130 <- (((chi_ctla4_ipi*kon_ctla4_ipi)*(x_syn_T_C1_CTLA4*x_syn_T_C1_CTLA4_ipi))-((2*koff_ctla4_ipi)*x_syn_T_C1_CTLA4_ipi_CTLA4))   # R130 syn_T_C1.CTLA4_ipi + syn_T_C1.CTLA4 <-> syn_T_C1.CTLA4_ipi_CTLA4: binding and unbinding of CTLA4 to Ipi on T surface in synapse
     v131 <- ((((2*kon_cd80_pdl1)*x_syn_T_C1_CD80)*x_syn_T_C1_TPDL1)-(koff_cd80_pdl1*x_syn_T_C1_TPDL1_CD80))   # R131 syn_T_C1.CD80 + syn_T_C1.TPDL1 <-> syn_T_C1.TPDL1_CD80: binding and unbinding of CD80 and PDL1 in synapse
     v132 <- (((kon_cd80_pdl1*x_syn_T_C1_TPDL1_CD80)*x_syn_T_C1_TPDL1)-((2*koff_cd80_pdl1)*x_syn_T_C1_TPDL1_CD80_TPDL1))   # R132 syn_T_C1.TPDL1_CD80 + syn_T_C1.TPDL1 <-> syn_T_C1.TPDL1_CD80_TPDL1: binding and unbinding of PDL1-CD80 and PDL1 in synapse
-    v133 <- (((2*kon_pdl1_atezo)*((x_syn_T_C1_TPDL1*x_V_T_atezo)/gamma_t_atezo))-(koff_pdl1_atezo*x_syn_T_C1_TPDL1_atezo))   # R133 syn_T_C1.TPDL1 <-> syn_T_C1.TPDL1_atezo: binding and unbinding of PDL1 to atezo on C1 surface in synapse
+    v133 <- (((2*kon_pdl1_atezo)*((x_syn_T_C1_TPDL1*x_V_T_atezo)/f_volume_available_t_atezo))-(koff_pdl1_atezo*x_syn_T_C1_TPDL1_atezo))   # R133 syn_T_C1.TPDL1 <-> syn_T_C1.TPDL1_atezo: binding and unbinding of PDL1 to atezo on C1 surface in synapse
     v134 <- (((chi_pdl1_atezo*kon_pdl1_atezo)*(x_syn_T_C1_TPDL1*x_syn_T_C1_TPDL1_atezo))-((2*koff_pdl1_atezo)*x_syn_T_C1_TPDL1_atezo_TPDL1))   # R134 syn_T_C1.TPDL1_atezo + syn_T_C1.TPDL1 <-> syn_T_C1.TPDL1_atezo_TPDL1: binding and unbinding of PDL1 to PDL1-atezo on C1 surface in synapse
     v135 <- (((k_out_pdl1*x_V_T_IFNg)/(x_V_T_IFNg+a_IFNg_50_ind))*(1-(x_syn_T_APC_PDL1_total/((apc_pdl1_base*r_pdl1_ifng)/a_cancer_cell))))   # R135 null -> syn_T_APC.PDL1: Translocation of PDL1 between cell surface and cytoplasm
     v136 <- ((((k_out_pdl1*r_pdl2apc)*x_V_T_IFNg)/(x_V_T_IFNg+a_IFNg_50_ind))*(1-(x_syn_T_APC_PDL2_total/(((apc_pdl1_base*r_pdl1_ifng)/a_cancer_cell)*r_pdl2apc))))   # R136 null -> syn_T_APC.PDL2: Translocation of PDL2 between cell surface and cytoplasm
@@ -773,9 +765,9 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     v138 <- (k_in_pdl1*(((apc_pdl1_base/a_cancer_cell)*r_pdl2apc)-x_syn_T_APC_PDL2_total))   # R138 null -> syn_T_APC.PDL2: Translocation of PDL2 between cell surface and cytoplasm
     v139 <- (((kon_pd1_pdl1*x_syn_T_APC_PD1)*x_syn_T_APC_PDL1)-(koff_pd1_pdl1*x_syn_T_APC_PD1_PDL1))   # R139 syn_T_APC.PD1 + syn_T_APC.PDL1 <-> syn_T_APC.PD1_PDL1: binding and unbinding of PD1 PDL1 in synapse
     v140 <- (((kon_pd1_pdl2*x_syn_T_APC_PD1)*x_syn_T_APC_PDL2)-(koff_pd1_pdl2*x_syn_T_APC_PD1_PDL2))   # R140 syn_T_APC.PD1 + syn_T_APC.PDL2 <-> syn_T_APC.PD1_PDL2: binding and unbinding of PD1 PDL2 in synapse
-    v141 <- (((2*kon_pd1_nivo)*((x_syn_T_APC_PD1*x_V_LN_nivo)/gamma_ln_nivo))-(koff_pd1_nivo*x_syn_T_APC_PD1_nivo))   # R141 syn_T_APC.PD1 <-> syn_T_APC.PD1_nivo: binding and unbinding of PD1 to Nivo on T surface in synapse
+    v141 <- (((2*kon_pd1_nivo)*((x_syn_T_APC_PD1*x_V_LN_nivo)/f_volume_available_ln_nivo))-(koff_pd1_nivo*x_syn_T_APC_PD1_nivo))   # R141 syn_T_APC.PD1 <-> syn_T_APC.PD1_nivo: binding and unbinding of PD1 to Nivo on T surface in synapse
     v142 <- (((chi_pd1_nivo*kon_pd1_nivo)*(x_syn_T_APC_PD1*x_syn_T_APC_PD1_nivo))-((2*koff_pd1_nivo)*x_syn_T_APC_PD1_nivo_PD1))   # R142 syn_T_APC.PD1_nivo + syn_T_APC.PD1 <-> syn_T_APC.PD1_nivo_PD1: binding and unbinding of PD1 to PD1-Nivo on T surface in synapse
-    v143 <- (((2*kon_pdl1_atezo)*((x_syn_T_APC_PDL1*x_V_LN_atezo)/gamma_ln_atezo))-(koff_pdl1_atezo*x_syn_T_APC_PDL1_atezo))   # R143 syn_T_APC.PDL1 <-> syn_T_APC.PDL1_atezo: binding and unbinding of PDL1 to atezo on APC surface in synapse
+    v143 <- (((2*kon_pdl1_atezo)*((x_syn_T_APC_PDL1*x_V_LN_atezo)/f_volume_available_ln_atezo))-(koff_pdl1_atezo*x_syn_T_APC_PDL1_atezo))   # R143 syn_T_APC.PDL1 <-> syn_T_APC.PDL1_atezo: binding and unbinding of PDL1 to atezo on APC surface in synapse
     v144 <- (((chi_pdl1_atezo*kon_pdl1_atezo)*(x_syn_T_APC_PDL1*x_syn_T_APC_PDL1_atezo))-((2*koff_pdl1_atezo)*x_syn_T_APC_PDL1_atezo_PDL1))   # R144 syn_T_APC.PDL1_atezo + syn_T_APC.PDL1 <-> syn_T_APC.PDL1_atezo_PDL1: binding and unbinding of PDL1 to PDL1-atezo on APC surface in synapse
     v145 <- ((((2*kon_cd28_cd80)*x_syn_T_APC_CD28)*x_syn_T_APC_CD80)-(koff_cd28_cd80*x_syn_T_APC_CD28_CD80))   # R145 syn_T_APC.CD28 + syn_T_APC.CD80 <-> syn_T_APC.CD28_CD80: binding and unbinding of CD28 and CD80 in synapse
     v146 <- (((kon_cd28_cd80*x_syn_T_APC_CD28)*x_syn_T_APC_CD28_CD80)-((2*koff_cd28_cd80)*x_syn_T_APC_CD28_CD80_CD28))   # R146 syn_T_APC.CD28_CD80 + syn_T_APC.CD28 <-> syn_T_APC.CD28_CD80_CD28: binding and unbinding of CD28-CD80 and CD28 in synapse
@@ -787,15 +779,15 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     v152 <- (((kon_ctla4_cd80*x_syn_T_APC_CTLA4)*x_syn_T_APC_CD80_CTLA4_CD80)-(koff_ctla4_cd80*x_syn_T_APC_CD80_CTLA4_CD80_CTLA4))   # R152 syn_T_APC.CTLA4 + syn_T_APC.CD80_CTLA4_CD80 <-> syn_T_APC.CD80_CTLA4_CD80_CTLA4: binding and unbinding of CTLA4 and CD80-CTLA4-CD80 in synapse
     v153 <- ((((2*kon_ctla4_cd86)*x_syn_T_APC_CTLA4)*x_syn_T_APC_CD86)-(koff_ctla4_cd86*x_syn_T_APC_CD86_CTLA4))   # R153 syn_T_APC.CTLA4 + syn_T_APC.CD86 <-> syn_T_APC.CD86_CTLA4: binding and unbinding of CTLA4 and CD86 in synapse
     v154 <- (((kon_ctla4_cd86*x_syn_T_APC_CD86_CTLA4)*x_syn_T_APC_CD86)-((2*koff_ctla4_cd86)*x_syn_T_APC_CD86_CTLA4_CD86))   # R154 syn_T_APC.CD86_CTLA4 + syn_T_APC.CD86 <-> syn_T_APC.CD86_CTLA4_CD86: binding and unbinding of CD86-CTLA4 and CD86 in synapse
-    v155 <- (((4*kon_ctla4_ipi)*((x_syn_T_APC_CTLA4*x_V_LN_ipi)/gamma_ln_ipi))-(koff_ctla4_ipi*x_syn_T_APC_CTLA4_ipi))   # R155 syn_T_APC.CTLA4 <-> syn_T_APC.CTLA4_ipi: binding and unbinding of CTLA4 to Ipi on T surface in synapse
+    v155 <- (((4*kon_ctla4_ipi)*((x_syn_T_APC_CTLA4*x_V_LN_ipi)/f_volume_available_ln_ipi))-(koff_ctla4_ipi*x_syn_T_APC_CTLA4_ipi))   # R155 syn_T_APC.CTLA4 <-> syn_T_APC.CTLA4_ipi: binding and unbinding of CTLA4 to Ipi on T surface in synapse
     v156 <- (((chi_ctla4_ipi*kon_ctla4_ipi)*(x_syn_T_APC_CTLA4*x_syn_T_APC_CTLA4_ipi))-((2*koff_ctla4_ipi)*x_syn_T_APC_CTLA4_ipi_CTLA4))   # R156 syn_T_APC.CTLA4_ipi + syn_T_APC.CTLA4 <-> syn_T_APC.CTLA4_ipi_CTLA4: binding and unbinding of CTLA4 to Ipi on T surface in synapse
     v157 <- ((((2*kon_cd80_pdl1)*x_syn_T_APC_CD80)*x_syn_T_APC_TPDL1)-(koff_cd80_pdl1*x_syn_T_APC_TPDL1_CD80))   # R157 syn_T_APC.CD80 + syn_T_APC.TPDL1 <-> syn_T_APC.TPDL1_CD80: binding and unbinding of CD80 and PDL1 in synapse
     v158 <- (((kon_cd80_pdl1*x_syn_T_APC_TPDL1_CD80)*x_syn_T_APC_TPDL1)-((2*koff_cd80_pdl1)*x_syn_T_APC_TPDL1_CD80_TPDL1))   # R158 syn_T_APC.TPDL1_CD80 + syn_T_APC.TPDL1 <-> syn_T_APC.TPDL1_CD80_TPDL1: binding and unbinding of PDL1-CD80 and PDL1 in synapse
-    v159 <- (((2*kon_pdl1_atezo)*((x_syn_T_APC_TPDL1*x_V_LN_atezo)/gamma_ln_atezo))-(koff_pdl1_atezo*x_syn_T_APC_TPDL1_atezo))   # R159 syn_T_APC.TPDL1 <-> syn_T_APC.TPDL1_atezo: binding and unbinding of PDL1 to atezo on APC surface in synapse
+    v159 <- (((2*kon_pdl1_atezo)*((x_syn_T_APC_TPDL1*x_V_LN_atezo)/f_volume_available_ln_atezo))-(koff_pdl1_atezo*x_syn_T_APC_TPDL1_atezo))   # R159 syn_T_APC.TPDL1 <-> syn_T_APC.TPDL1_atezo: binding and unbinding of PDL1 to atezo on APC surface in synapse
     v160 <- (((chi_pdl1_atezo*kon_pdl1_atezo)*(x_syn_T_APC_TPDL1*x_syn_T_APC_TPDL1_atezo))-((2*koff_pdl1_atezo)*x_syn_T_APC_TPDL1_atezo_TPDL1))   # R160 syn_T_APC.TPDL1_atezo + syn_T_APC.TPDL1 <-> syn_T_APC.TPDL1_atezo_TPDL1: binding and unbinding of PDL1 to PDL1-atezo on APC surface in synapse
-    v161 <- ((kon_ctla4_ipi*((x_V_T_Treg_CTLA4*x_V_T_ipi)/gamma_c_ipi))-(koff_ctla4_ipi*x_V_T_Treg_CTLA4_ipi))   # R161 V_T.Treg_CTLA4 <-> V_T.Treg_CTLA4_ipi: binding and unbinding of CTLA4 to Ipi on Treg surface in Tumor
+    v161 <- ((kon_ctla4_ipi*((x_V_T_Treg_CTLA4*x_V_T_ipi)/f_volume_available_c_ipi))-(koff_ctla4_ipi*x_V_T_Treg_CTLA4_ipi))   # R161 V_T.Treg_CTLA4 <-> V_T.Treg_CTLA4_ipi: binding and unbinding of CTLA4 to Ipi on Treg surface in Tumor
     v162 <- ((((chi_ctla4_ipi*kon_ctla4_ipi)*(x_V_T_Treg_CTLA4*x_V_T_Treg_CTLA4_ipi))/a_t_cell)-(koff_ctla4_ipi*x_V_T_Treg_CTLA4_ipi_CTLA4))   # R162 V_T.Treg_CTLA4_ipi + V_T.Treg_CTLA4 <-> V_T.Treg_CTLA4_ipi_CTLA4: binding and unbinding of CTLA4 to CTLA4-Ipi on Treg surface in Tumor
-    v163 <- ((kon_ctla4_ipi*((x_V_P_Treg_CTLA4*x_V_P_ipi)/gamma_p_ipi))-(koff_ctla4_ipi*x_V_P_Treg_CTLA4_ipi))   # R163 V_P.Treg_CTLA4 <-> V_P.Treg_CTLA4_ipi: binding and unbinding of CTLA4 to Ipi on Treg surface in Peripheral compartment
+    v163 <- ((kon_ctla4_ipi*((x_V_P_Treg_CTLA4*x_V_P_ipi)/f_volume_available_p_ipi))-(koff_ctla4_ipi*x_V_P_Treg_CTLA4_ipi))   # R163 V_P.Treg_CTLA4 <-> V_P.Treg_CTLA4_ipi: binding and unbinding of CTLA4 to Ipi on Treg surface in Peripheral compartment
     v164 <- ((((chi_ctla4_ipi*kon_ctla4_ipi)*(x_V_P_Treg_CTLA4*x_V_P_Treg_CTLA4_ipi))/a_t_cell)-(koff_ctla4_ipi*x_V_P_Treg_CTLA4_ipi_CTLA4))   # R164 V_P.Treg_CTLA4_ipi + V_P.Treg_CTLA4 <-> V_P.Treg_CTLA4_ipi_CTLA4: binding and unbinding of CTLA4 to CTLA4-Ipi on Treg surface in Peripheral compartment
     v165 <- ((k_ctla4_adcc*x_V_T_T0)*H_Treg_T)   # R165 V_T.T0 -> null: CTLA4 ADCC in the tumor compartment
     v166 <- ((k_ctla4_adcc*x_V_P_T0)*H_Treg_P)   # R166 V_P.T0 -> null: CTLA4 ADCC in the peripheral compartment
@@ -812,11 +804,11 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     v177 <- (k_a1_ent*x_V_C_ENT_Buccal)   # R177 V_C.ENT_Buccal -> V_C.ENT: Buccal absorption of ENTinto central comparment
     v178 <- (k_a2_ent*x_V_C_ENT_GI)   # R178 V_C.ENT_GI -> V_C.ENT: Gastro-intestinal absorption of ENTinto central comparment
     v179 <- ((k_cln_ent*x_V_C_ENT)/(x_V_C_ENT+a_Kc_ENT))   # R179 V_C.ENT -> null: ENT Non-linear clearance from central compartment
-    v180 <- (q_P_ENT*((x_V_C_ENT/gamma_c_ent)-(x_V_P_ENT/gamma_p_ent)))   # R180 V_C.ENT <-> V_P.ENT: ENT diffusive transport to peripheral compartment
-    v181 <- (q_T_ENT*((x_V_C_ENT/gamma_c_ent)-(x_V_T_ENT/gamma_t_ent)))   # R181 V_C.ENT <-> V_T.ENT: ENT diffusive transport to tumor compartment
-    v182 <- (q_lymph_node_ent*((x_V_C_ENT/gamma_c_ent)-(x_V_LN_ENT/gamma_ln_ent)))   # R182 V_C.ENT <-> V_LN.ENT: ENT diffusive transport to lymph node compartment
-    v183 <- ((q_LD_ENT*x_V_T_ENT)/gamma_t_ent)   # R183 V_T.ENT -> V_LN.ENT: ENT convective transport from tumor to lymph node
-    v184 <- ((q_LD_ENT*x_V_LN_ENT)/gamma_ln_ent)   # R184 V_LN.ENT -> V_C.ENT: ENT convective transport from lymph node to central
+    v180 <- (q_P_ENT*((x_V_C_ENT/f_volume_available_c_ent)-(x_V_P_ENT/f_volume_available_p_ent)))   # R180 V_C.ENT <-> V_P.ENT: ENT diffusive transport to peripheral compartment
+    v181 <- (q_T_ENT*((x_V_C_ENT/f_volume_available_c_ent)-(x_V_T_ENT/f_volume_available_t_ent)))   # R181 V_C.ENT <-> V_T.ENT: ENT diffusive transport to tumor compartment
+    v182 <- (q_lymph_node_ent*((x_V_C_ENT/f_volume_available_c_ent)-(x_V_LN_ENT/f_volume_available_ln_ent)))   # R182 V_C.ENT <-> V_LN.ENT: ENT diffusive transport to lymph node compartment
+    v183 <- ((q_LD_ENT*x_V_T_ENT)/f_volume_available_t_ent)   # R183 V_T.ENT -> V_LN.ENT: ENT convective transport from tumor to lymph node
+    v184 <- ((q_LD_ENT*x_V_LN_ENT)/f_volume_available_ln_ent)   # R184 V_LN.ENT -> V_C.ENT: ENT convective transport from lymph node to central
     v185 <- (k_cl_ent*x_V_C_ENT)   # R185 V_C.ENT -> null: Drug clearance from central compartment
     v186 <- (((vmax_distribution_nabp/(x_V_1_NabP+a_Kt))*x_V_1_NabP)-((vmax_distribution_nabp/(x_V_2_NabP+a_Kt))*x_V_2_NabP))   # R186 V_1.NabP <-> V_2.NabP: Intercompartmental distribution of nab-paclitaxel between V1 and V2 compartment
     v187 <- ((q2*x_V_1_NabP)-(q2*x_V_3_NabP))   # R187 V_1.NabP <-> V_3.NabP: Intercompartmental clearance of nab-paclitaxel between V1 and V3 compartment

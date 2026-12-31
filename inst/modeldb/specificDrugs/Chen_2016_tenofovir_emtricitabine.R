@@ -104,7 +104,7 @@ Chen_2016_tenofovir_emtricitabine <- function() {
     notes = "Demographics from Chen 2016 Results 'Study demographics' (page 6 of the PLOS ONE PDF). Sampling on day 1 and day 30 at 1, 2, 4, 8, 24 hours post-dose; on days 3, 7, 20 pre-dose and 2, 8 hours post-dose; single samples on days 35, 45, 60. dNTP pool components (dATP, dGTP, dCTP, TTP) measured in PBMC at baseline, 1, 2, 4, 8, 24 hours post-dose on day 1, and 8 hours post-dose on subsequent visits. 34 of 40 subjects completed all visits. Below-limit-of-quantitation (BLQ) samples were treated as missing during NONMEM estimation."
   )
 
-  paper_specific_parameters <- c("r_tfvdp", "r_ftctp", "lr0_datp", "lr0_dgtp", "gamma_dgtp", "lr0_dctp", "lr0_ttp")
+  paper_specific_parameters <- c("r_tfvdp", "r_ftctp", "lr0_datp", "lr0_dgtp", "pow_time_dgtp", "lr0_dctp", "lr0_ttp")
 
   ini({
     # ============================================================
@@ -184,7 +184,7 @@ Chen_2016_tenofovir_emtricitabine <- function() {
 
     lr0_dgtp   <- log(245);  label("Baseline dGTP level R0; per 10^6 PBMC (fmol/10^6 cells)")                        # Chen 2016 Table 1A (R0_dGTP = 245)
     lec50_dgtp <- log(54.6); label("EC50 of TFV-DP for 50% inhibition of dGTP production; per 10^6 PBMC (fmol/10^6 cells)") # Chen 2016 Table 1A (EC50_TFVDP_dGTP = 54.6)
-    gamma_dgtp <- 0.928;     label("Power exponent of time (day^gamma) in the waning factor 1/(1 + t^gamma) applied to the dGTP inhibition term (unitless)") # Chen 2016 Table 1A (gamma_dGTP = 0.928)
+    pow_time_dgtp <- 0.928;     label("Power exponent of time (day^gamma) in the waning factor 1/(1 + t^gamma) applied to the dGTP inhibition term (unitless)") # Chen 2016 Table 1A (gamma_dGTP = 0.928)
 
     # ============================================================
     # Endogenous deoxypyrimidine indirect-response models driven by
@@ -405,7 +405,7 @@ Chen_2016_tenofovir_emtricitabine <- function() {
     emax_dntp <- 1.0   # Emax fixed to 1   per Chen 2016 Methods
 
     inhib_datp <- emax_dntp * tfvdp / (ec50_datp + tfvdp)
-    inhib_dgtp <- emax_dntp * tfvdp / (ec50_dgtp + tfvdp) / (1 + t ^ gamma_dgtp)
+    inhib_dgtp <- emax_dntp * tfvdp / (ec50_dgtp + tfvdp) / (1 + t ^ pow_time_dgtp)
     inhib_dctp <- emax_dntp * ftctp / (ec50_dctp + ftctp)
     inhib_ttp  <- emax_dntp * ftctp / (ec50_ttp  + ftctp)
 

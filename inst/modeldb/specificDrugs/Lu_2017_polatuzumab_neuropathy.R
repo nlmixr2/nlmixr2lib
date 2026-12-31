@@ -26,11 +26,7 @@ Lu_2017_polatuzumab_neuropathy <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c(
-    "clss_emax",
-    "gamma_ns",
-    "lt50_mo"
-  )
+  paper_specific_parameters <- c("clss_emax", "lt50_mo")
 
   compartmentData <- list(
     central = list(analyte = "polatuzumab vedotin", units = "ug", specimen = "plasma", verified = FALSE),
@@ -214,7 +210,7 @@ Lu_2017_polatuzumab_neuropathy <- function() {
     lkm_ac     <- log(0.604);   label("acMMAE Michaelis-Menten constant (ng/mL)")                  # Lu 2019 Table 1, theta8
     clss_emax  <- 0.223;        label("Maximum fractional effect of cycle on CL_NS (unitless)") # Lu 2019 Table 1, theta9
     lt50_mo    <- log(3.53);    label("Time of half-maximal cycle effect on CL_NS (month)")      # Lu 2019 Table 1, theta10 (converted to hours in model() via T50_hr = T50_mo * 24 * 30)
-    gamma_ns   <- 2.27;         label("Sigmoidicity of the CL_NS(t) Hill function (unitless)")  # Lu 2019 Table 1, theta11
+    cl_time_hill   <- 2.27;         label("Sigmoidicity of the CL_NS(t) Hill function (unitless)")  # Lu 2019 Table 1, theta11
 
     # ----- Covariate effects on acMMAE PK parameters (Lu 2019 Table 2, theta22-theta37) -----
     cov_wt_cl              <-  0.73;     label("Power exponent of WT on CL_SS (unitless)")                                                     # Lu 2019 Table 2, theta22
@@ -331,12 +327,12 @@ Lu_2017_polatuzumab_neuropathy <- function() {
     vmax         <- exp(lvmax + etalvmax)                      # ng/mL/h
     km_ac        <- exp(lkm_ac)                                # ng/mL
     t50_hr       <- exp(lt50_mo) * 24 * 30                     # T50 in hours (paper reports months)
-    t50_hr_gam   <- t50_hr^gamma_ns
+    t50_hr_gam   <- t50_hr^cl_time_hill
 
     # ===== 3. Time-dependent PK quantities (Lu 2019 $DES; acMMAE only) =====
     # Hill function for CL_NS(t): at t=0, CL_NS = cl_inf * (1 + clss_emax);
     # as t -> infinity, CL_NS -> cl_inf.
-    tgam  <- time^gamma_ns
+    tgam  <- time^cl_time_hill
     cl_ns <- cl_inf * (1 + clss_emax * t50_hr_gam / (t50_hr_gam + tgam))
 
     # Exponential decay of CL_TIME: CLT = CL_TIME_init * exp(-cl_exp_kdes * t).

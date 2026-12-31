@@ -150,8 +150,8 @@ Wu_2009_vegf_svegfr1_qsp <- function() {
     "kcl_v",
     "kcl_sr1",
     "kcl_v_sr1",
-    "gamma_norm",
-    "gamma_calf"
+    "recruitment_factor_norm",
+    "recruitment_factor_calf"
   )
 
   ini({
@@ -245,8 +245,8 @@ Wu_2009_vegf_svegfr1_qsp <- function() {
     kcl_v_sr1 <- fixed(5e-6); label("Plasma clearance rate constant of the sVEGFR1-VEGF complex (1/s)") # Table 4 sVEGFR1-VEGF kC = 5*10^-6 s^-1
     q_lymph_rest <- fixed(0.14); label("Lymph flow from the rest-of-body interstitium kL_N (cm^3/s)") # Table 6 'Supine; Day/Awake (Simulation Control) kL' Normal = 0.14 cm3/s
     q_lymph_calf <- fixed(0.0026); label("Lymph flow from the calf interstitium kL_D (cm^3/s)") # Table 6 'Supine; Day/Awake (Simulation Control) kL' Calf = 0.0026 cm3/s
-    gamma_norm <- fixed(1); label("Endothelial surface-area recruitment factor, rest of body (unitless)") # Table 5 Supine (control) Normal = 1
-    gamma_calf <- fixed(1); label("Endothelial surface-area recruitment factor, calf (unitless)") # Table 5 Supine (control) Healthy Calf = 1
+    recruitment_factor_norm <- fixed(1); label("Endothelial surface-area recruitment factor, rest of body (unitless)") # Table 5 Supine (control) Normal = 1
+    recruitment_factor_calf <- fixed(1); label("Endothelial surface-area recruitment factor, calf (unitless)") # Table 5 Supine (control) Healthy Calf = 1
   })
 
   model({
@@ -295,7 +295,7 @@ Wu_2009_vegf_svegfr1_qsp <- function() {
     # permeability: gamma_j * S_jB / U_j = gamma_j * ESAV_j, because
     # S_jB = ESAV_j * U_j.
     klym_norm <- q_lymph_rest / v_rest
-    kperm_norm <- gamma_norm * esav_norm
+    kperm_norm <- recruitment_factor_norm * esav_norm
 
     # Surface species (Eqs. 16-29). Insertion of free receptors
     # s_R = kint * [R_total] holds the total surface density constant.
@@ -379,7 +379,7 @@ Wu_2009_vegf_svegfr1_qsp <- function() {
     # permeability: gamma_j * S_jB / U_j = gamma_j * ESAV_j, because
     # S_jB = ESAV_j * U_j.
     klym_calf <- q_lymph_calf / vol_calf
-    kperm_calf <- gamma_calf * esav_calf
+    kperm_calf <- recruitment_factor_calf * esav_calf
 
     # Surface species (Eqs. 16-29). Insertion of free receptors
     # s_R = kint * [R_total] holds the total surface density constant.
@@ -435,8 +435,8 @@ Wu_2009_vegf_svegfr1_qsp <- function() {
     jb_v165_sr1 <- kon_v_sr1_blood * v165_blood * sr1_blood - koff_v_sr1 * v165_sr1_blood
     blym_norm <- q_lymph_rest / v_blood
     blym_calf <- q_lymph_calf / v_blood
-    bperm_norm <- gamma_norm * esav_norm * v_rest / v_blood
-    bperm_calf <- gamma_calf * esav_calf * vol_calf / v_blood
+    bperm_norm <- recruitment_factor_norm * esav_norm * v_rest / v_blood
+    bperm_calf <- recruitment_factor_calf * esav_calf * vol_calf / v_blood
 
     d/dt(v121_blood) <- -kcl_v * v121_blood +
       blym_norm * v121_norm / kav_norm + blym_calf * v121_calf / kav_calf +

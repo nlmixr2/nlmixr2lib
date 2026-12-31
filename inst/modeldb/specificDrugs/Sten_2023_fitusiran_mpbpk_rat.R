@@ -46,7 +46,7 @@ Sten_2023_fitusiran_mpbpk_rat <- function() {
     "kdisl",
     "fesc",
     "kdegc",
-    "gamma_prot",
+    "pow_prot",
     "mrna0",
     "protein0",
     "vk"
@@ -155,7 +155,7 @@ Sten_2023_fitusiran_mpbpk_rat <- function() {
     kdeg_protein <- fixed(0.05); label("Degradation rate constant of target protein kdegprotein (1/h)") # ESM code: kdegprotein = 0.05
     smax <- fixed(14.2); label("Maximal stimulation of target mRNA degradation Smax (unitless)") # ESM code: Smax = 14.2
     sc50 <- fixed(2.4); label("RISC-bound siRNA concentration at half-maximal stimulation SC50 (nM)") # ESM code: SC50 = 2.4; the code comment prints the unit as 'ng/M'; SC50 is compared with the RISC-bound concentration in nM, so nM is used
-    gamma_prot <- fixed(1.5); label("Power of relative mRNA on protein synthesis gamma (unitless)") # ESM code: gamma = 1.5
+    pow_prot <- fixed(1.5); label("Power of relative mRNA on protein synthesis gamma (unitless)") # ESM code: gamma = 1.5
     mrna0 <- fixed(100); label("Baseline target mRNA (%)") # ESM code: mRNA0 = 100 (correction 1)
     protein0 <- fixed(100); label("Baseline target protein (%)") # ESM code: protein0 = 100
 
@@ -239,7 +239,7 @@ Sten_2023_fitusiran_mpbpk_rat <- function() {
     # Target mRNA in liver (percent of baseline)
     d/dt(mrna_liver) <- ksyn_mrna - kdeg_mrna * (1 + smax * risc / (sc50 + risc)) * mrna_liver
     # Target protein in plasma (percent of baseline)
-    d/dt(protein) <- ksyn_protein * (mrna_liver / mrna0)^gamma_prot - kdeg_protein * protein
+    d/dt(protein) <- ksyn_protein * (mrna_liver / mrna0)^pow_prot - kdeg_protein * protein
 
     target(0) <- target_total
     mrna_liver(0) <- mrna0

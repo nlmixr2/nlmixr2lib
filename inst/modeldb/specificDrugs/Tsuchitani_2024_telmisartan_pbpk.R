@@ -155,7 +155,6 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
     "occupancy_adipose"
   )
   paper_specific_parameters <- c(
-    "gamma_ent",
     "lr_total",
     "ratio_glubile_pgp",
     "f_ugt_duodenum",
@@ -590,7 +589,7 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
     label("Renal clearance of telmisartan (L/h)")                                                          # Data S1 `CLr=0`
     sf_kp <- fixed(1)
     label("Scaling factor applied to every tissue-to-blood partition coefficient (unitless)")              # Data S1 `SF=1`
-    gamma_ent <- fixed(1)
+    ps_dif_ratio_enterocyte <- fixed(1)
     label("Enterocyte basolateral-to-apical passive diffusion clearance ratio (unitless)")                 # Data S1 `Gammaent=1`
     lumen_ratio <- fixed(1)
     label("Lumen-side surface-area scaling factor for enterocyte diffusion (unitless)")                    # Data S1 `LR=1`
@@ -799,17 +798,17 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
     #    table for the value-by-value comparison.
     # -----------------------------------------------------------------
     ps_dif_inf <- rdif / (1 + rdif) * clint_hepatic_overall / beta_hep      # Data S1 PSdifinf
-    gamma_hep <- ps_dif_inf / ps_dif_eff                           # Data S1 Gamma
+    ps_dif_ratio_liver <- ps_dif_inf / ps_dif_eff                           # Data S1 Gamma
     vmax_uptake <- km_oatp1b3 / (1 + rdif) * clint_hepatic_overall / beta_hep  # Data S1 VmaxUptake
     vmax_pgp <- km_pgp * f_bile * clint_hepatic_overall / (1 - beta_hep) *
-      rdif / (1 + rdif) / gamma_hep                              # Data S1 VmaxPgp
+      rdif / (1 + rdif) / ps_dif_ratio_liver                              # Data S1 VmaxPgp
     vmax_ugt <- km_ugt * (1 - f_bile) * clint_hepatic_overall / (1 - beta_hep) *
-      rdif / (1 + rdif) / gamma_hep                              # Data S1 VmaxUGT
+      rdif / (1 + rdif) / ps_dif_ratio_liver                              # Data S1 VmaxUGT
     vmax_pgp_ent <- vmax_pgp * vmax_ratio_pgp                      # Data S1 VmaxPgpent
     vmax_ugt_ent <- vmax_ugt * vmax_ratio_ugt                      # Data S1 VmaxUGTent
-    ps_dif_ent_eb <- ps_dif_ent_be / gamma_ent                     # Data S1 PSdifentEB
+    ps_dif_ent_eb <- ps_dif_ent_be / ps_dif_ratio_enterocyte                     # Data S1 PSdifentEB
     vmax_glu_bile <- km_glu_bile * ratio_glubile_pgp * f_bile *
-      clint_hepatic_overall / (1 - beta_hep) * rdif / (1 + rdif) / gamma_hep  # Data S1 Vmaxglubile
+      clint_hepatic_overall / (1 - beta_hep) * rdif / (1 + rdif) / ps_dif_ratio_liver  # Data S1 Vmaxglubile
 
     # Per-segment volumes. Data S1 writes the hepatic terms as
     # `1 / (0.2 * Vi)` and `1 / (0.2 * Vh)`, i.e. the tabulated total

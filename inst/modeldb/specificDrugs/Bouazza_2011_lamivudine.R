@@ -13,8 +13,6 @@ Bouazza_2011_lamivudine <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("gamma_cl")
-
   compartmentData <- list(
     depot = list(analyte = "lamivudine", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "lamivudine", units = "mg", specimen = "plasma", verified = FALSE),
@@ -80,7 +78,7 @@ Bouazza_2011_lamivudine <- function() {
     # Maturation parameters for CL: F(PMA) = PMA^gamma / (PMA50^gamma + PMA^gamma)
     # Bouazza 2011 Table 1. PMA50 is in weeks; the paper's published symbols are PMA50 and gamma.
     tmat50_cl <- 59;   label("PMA at which CL reaches 50% of mature value (week)")
-    gamma_cl <- 3.02; label("Hill exponent for PMA effect on CL (unitless)")
+    pma_hill <- 3.02; label("Hill exponent for PMA effect on CL (unitless)")
 
     # IIV (exponential model -> omega is the SD of eta on log scale; variance is omega^2).
     # Bouazza 2011 Table 1 reports omega_CL = 0.32 and omega_Vc = 0.77.
@@ -95,7 +93,7 @@ Bouazza_2011_lamivudine <- function() {
     pma_wk <- PAGE * 4.345
 
     # Sigmoidal maturation of CL (Bouazza 2011 final covariate model). Approaches 1 as PMA -> infinity.
-    maturation_cl <- pma_wk^gamma_cl / (tmat50_cl^gamma_cl + pma_wk^gamma_cl)
+    maturation_cl <- pma_wk^pma_hill / (tmat50_cl^pma_hill + pma_wk^pma_hill)
 
     # PK parameters with allometric weight scaling (reference 70 kg) and CL maturation.
     ka <- exp(lka)

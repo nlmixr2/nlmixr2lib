@@ -77,7 +77,7 @@ study.
 | MTP | `lkns` | log(5.125e-5) FIX | 1/h | Table 1 / S2 $THETA(14) (Clewe 2016, 0.123e-2/day /24) |
 | RIF effect | `lemax_fg_rif` | log(0.716) | fraction | Table 1 (FGImax), RSE 16.2%; Eq. 3 |
 | RIF effect | `lec50_fg_rif` | log(0.0397) | ug/mL | Table 1 (FGIC50), RSE 50.2% |
-| RIF effect | `gamma_fd_r` | 2.19 | unitless | Table 1 (sigmoidicity), RSE 7.2% |
+| RIF effect | `hill_fd_r` | 2.19 | unitless | Table 1 (sigmoidicity), RSE 7.2% |
 | RIF effect | `lemax_fd_rif` | log(352) | 1/h | Table 1 (FDEmax), RSE 12.8%; Eq. 4 |
 | RIF effect | `lec50_fd_rif` | log(212) | ug/mL | Table 1 (FDEC50), RSE 30.4% |
 | RIF effect | `lksd_rif` | log(4.91e-3) | mL/(h*ug) | Table 1 (SDk), RSE 12.9%; Eq. 5 |

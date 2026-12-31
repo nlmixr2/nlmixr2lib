@@ -85,7 +85,7 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     "a_metabolized_gut",
     "auc_blood"
   )
-  paper_specific_parameters <- c("gamma_ent", "f_oatp1b1", "r_km", "gamma_hep", "k_stomach")
+  paper_specific_parameters <- c("f_oatp1b1", "r_km", "k_stomach")
 
   # Time in hours. The deposited code works in molar units: the blood,
   # tissue, liver, lumen and enterocyte states hold concentrations in
@@ -208,9 +208,9 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     # =================================================================
     r_km <- fixed(0.235)
     label("Ratio of the OATP1B3 to the OATP1B1 Michaelis-Menten constant (unitless)") # code rKm=0.235; in vitro 39.9/170 nM (Results); Table 2 footnote prints 0.236
-    gamma_hep <- fixed(0.24)
+    ps_dif_ratio_liver <- fixed(0.24)
     label("Hepatic passive influx-to-efflux clearance ratio PSdif,inf/PSeff (unitless)") # Table S1A gamma 0.24 (in silico prediction)
-    gamma_ent <- fixed(0.24)
+    ps_dif_ratio_enterocyte <- fixed(0.24)
     label("Enterocyte basolateral-to-apical passive diffusion clearance ratio (unitless)") # Table S1A gamma,ent 0.24, assumed equal to liver
     apical_ratio <- fixed(1)
     label("Enterocyte-to-lumen relative to enterocyte-to-blood passive diffusion clearance, PSdif,ent,EL/PSdif,ent,EB (unitless)") # Table S1A AR 1
@@ -393,11 +393,11 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     #    Rdif = PSdif,inf / PSact,inf follows from Kp,uu, gamma and beta;
     #    CLint,all = (PSact,inf + PSdif,inf) * beta.
     # -----------------------------------------------------------------
-    r_dif <- gamma_hep * (1 - beta_hep) / (kpuu_liver - gamma_hep * (1 - beta_hep))
+    r_dif <- ps_dif_ratio_liver * (1 - beta_hep) / (kpuu_liver - ps_dif_ratio_liver * (1 - beta_hep))
     ps_act_inf <- clint_hepatic_overall / beta_hep / (1 + r_dif)
     ps_dif_inf <- r_dif / (1 + r_dif) * clint_hepatic_overall / beta_hep
-    ps_dif_eff <- ps_dif_inf / gamma_hep
-    cl_int_elim <- clint_hepatic_overall / (1 - beta_hep) * r_dif / (1 + r_dif) / gamma_hep
+    ps_dif_eff <- ps_dif_inf / ps_dif_ratio_liver
+    cl_int_elim <- clint_hepatic_overall / (1 - beta_hep) * r_dif / (1 + r_dif) / ps_dif_ratio_liver
 
     # OATP1B1 activity is reduced in c.521 CC subjects (the deposited
     # code's MT_GZR states multiply only this term by RA_mt).
@@ -409,7 +409,7 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     vmax_cyp3a <- km_cyp3a * (1 - f_bile) * cl_int_elim
     vmax_pgp_ent <- vmax_pgp * vmax_ratio_pgp
     vmax_cyp3a_ent <- vmax_cyp3a * vmax_ratio_cyp3a
-    ps_dif_ent_eb <- ps_dif_ent_be / gamma_ent
+    ps_dif_ent_eb <- ps_dif_ent_be / ps_dif_ratio_enterocyte
 
     # Blood concentrations leaving the perfusion-limited tissues.
     cb_muscle <- muscle / pc_muscle / sf_kp

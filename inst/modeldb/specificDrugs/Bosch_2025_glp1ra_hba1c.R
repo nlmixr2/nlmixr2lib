@@ -212,7 +212,7 @@ Bosch_2025_glp1ra_hba1c <- function() {
     # Bosch 2025 Table 2: TVLS = 91.7 days (FIXED, no RSE).
     # Supplement S2 NONMEM $THETA(3): (0, 91.7) FIX.
 
-    gamma_ls <- fixed(-0.381)
+    pow_glucose_lifespan <- fixed(-0.381)
     label("Shape of glucose-concentration-adjusted LS (unitless)")
     # Bosch 2025 Table 2: gammaLS = -0.381 (FIXED, no RSE).
     # Supplement S2 NONMEM $THETA(2): (-0.381) FIX.
@@ -286,7 +286,7 @@ Bosch_2025_glp1ra_hba1c <- function() {
     k_glycation       <- exp(lk_glycation)                           # dL/mg/day
     lsp      <- exp(llsp)                          # days
     lsrbc    <- exp(lmtt_rbc + etalmtt_rbc)                  # days, per-subject LS
-    agls     <- (cag / glu_ref)^gamma_ls           # dynamic LS multiplier
+    agls     <- (cag / glu_ref)^pow_glucose_lifespan           # dynamic LS multiplier
     mtt_rbc       <- lsrbc * agls                       # days, current LS
     ktr      <- nc / mtt_rbc                            # 1/day
     prec     <- exp(-k_glycation * cag * lsp)               # fraction surviving precursor
@@ -298,7 +298,7 @@ Bosch_2025_glp1ra_hba1c <- function() {
     # precursor survival fraction, and propagate down both transit
     # chains analytically.
     # ---------------------------------------------------------------------
-    agls0    <- (ag / glu_ref)^gamma_ls
+    agls0    <- (ag / glu_ref)^pow_glucose_lifespan
     ls0      <- lsrbc * agls0
     ktr0     <- nc / ls0
     prec0    <- exp(-k_glycation * ag * lsp)

@@ -54,7 +54,7 @@ Paule_2011_hydroxyurea <- function() {
     notes = "Two pooled datasets: a 30-month sparse-sampling observational PK/PD study (n=81, up to 9 samples/patient, baseline + every 15 days or month) and a 24-hour bioequivalence rich-sampling PK study (n=16, 10 samples/patient). Females 57/81 (sparse) and 11/16 (rich); combined 68/97 (70.1%). Baseline demographics from Paule 2011 Table 1. HbF/MCV summary statistics from Table 3."
   )
 
-  paper_specific_parameters <- c("lb_mcv", "gamma_mcv")
+  paper_specific_parameters <- c("lb_mcv")
 
   ini({
     # ---------------------------------------------------------------------
@@ -90,7 +90,7 @@ Paule_2011_hydroxyurea <- function() {
     lkin_mcv  <- log(3.71);  label("Typical zero-order production rate of MCV (fL/day)")  # Paule 2011 Table 5
     lkout_mcv <- log(0.042); label("Typical first-order elimination rate of MCV (1/day)")  # Paule 2011 Table 5
     lb_mcv    <- log(0.099); label("Power-function scale constant b for MCV inhibition; units of (L/mg)^gamma (not stated)")  # Paule 2011 Table 5 (b)
-    gamma_mcv <- 0.19;       label("Power-function exponent gamma for MCV inhibition (unitless)")  # Paule 2011 Table 5 (gamma)
+    pow_drug_effect_mcv <- 0.19;       label("Power-function exponent gamma for MCV inhibition (unitless)")  # Paule 2011 Table 5 (gamma)
 
     # ---------------------------------------------------------------------
     # Inter-individual variability (Paule 2011 Tables 2, 4, 5)
@@ -213,7 +213,7 @@ Paule_2011_hydroxyurea <- function() {
     kout_mcv <- exp(lkout_mcv + etalkout_mcv)
     b_mcv    <- exp(lb_mcv    + etalb_mcv)
 
-    inhib_mcv <- b_mcv * (Cc + 1e-9)^gamma_mcv - b_mcv * (1e-9)^gamma_mcv
+    inhib_mcv <- b_mcv * (Cc + 1e-9)^pow_drug_effect_mcv - b_mcv * (1e-9)^pow_drug_effect_mcv
 
     d/dt(effect2) <- kin_mcv - kout_mcv * (1 - inhib_mcv) * effect2
     effect2(0)    <- kin_mcv / kout_mcv

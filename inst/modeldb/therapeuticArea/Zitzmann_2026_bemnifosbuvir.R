@@ -81,7 +81,7 @@ Zitzmann_2026_bemnifosbuvir <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lkappa", "lk_assembly_secretion", "gamma_rc")
+  paper_specific_parameters <- c("lkappa", "lk_assembly_secretion")
 
   population <- list(
     species = "human",
@@ -129,7 +129,7 @@ Zitzmann_2026_bemnifosbuvir <- function() {
     label("Log-scale shift of kappa for 300 vs 150 mg/day (unitless)") # Table S6: kappa 300 mg/day = 1.488 [1.212, 2.115] (p = 3.9e-4)
     cov_dose_bemnifosbuvir_mgd600_kappa <- log(2.689) - log(1.050)
     label("Log-scale shift of kappa for 600 vs 150 mg/day (unitless)") # Table S6: kappa 600 mg/day = 2.689 [1.935, 4.031] (p = 3.3e-9)
-    gamma_rc <- fixed(0)
+    kdeg_rc_drug <- fixed(0)
     label("Drug-induced replication-template decay rate gamma (1/day)") # Table S4 model 42: gamma = 0 (supplement: 'no drug-induced decay of the replication template (gamma = 0)')
 
     # ALT sub-model (Table S6)
@@ -176,7 +176,7 @@ Zitzmann_2026_bemnifosbuvir <- function() {
     eps_s <- expit(logiteps_s + etalogiteps_s)
     kappa <- exp(lkappa + cov_dose_bemnifosbuvir_mgd300_kappa * dose300 +
       cov_dose_bemnifosbuvir_mgd600_kappa * dose600 + etalkappa)
-    gamma <- gamma_rc
+    kdeg_rc <- kdeg_rc_drug
 
     kin_alt <- exp(lkin_alt)
     kout_alt <- exp(lkout_alt)
@@ -189,8 +189,8 @@ Zitzmann_2026_bemnifosbuvir <- function() {
     a_r <- alpha_r * (1 - eps_alpha)
     b_rna <- k_assembly_secretion * (1 - eps_s) + kappa * kdeg_vrna
     pref <- (1 - eps_s) * kel_virus * k_assembly_secretion / n_ss
-    term3 <- a_r / ((b_rna - gamma) * delta * (kel_virus - delta - gamma))
-    term2 <- (n_ss / k_assembly_secretion - a_r / ((b_rna - gamma) * delta)) / (kel_virus - b_rna - delta)
+    term3 <- a_r / ((b_rna - kdeg_rc) * delta * (kel_virus - delta - kdeg_rc))
+    term2 <- (n_ss / k_assembly_secretion - a_r / ((b_rna - kdeg_rc) * delta)) / (kel_virus - b_rna - delta)
     c3_vl <- pref * term3
     c2_vl <- pref * term2
     c1_vl <- 1 - c2_vl - c3_vl
@@ -199,7 +199,7 @@ Zitzmann_2026_bemnifosbuvir <- function() {
     # coefficients sum to 1, so the solution is continuous at t = tau.
     t_eff <- (t - tlag_effect) * (t > tlag_effect)
     vl <- v0 * (c1_vl * exp(-kel_virus * t_eff) + c2_vl * exp(-(b_rna + delta) * t_eff) +
-      c3_vl * exp(-(gamma + delta) * t_eff))
+      c3_vl * exp(-(kdeg_rc + delta) * t_eff))
 
     # Eq. (3): ALT relaxes from A0 to the uninfected level s / c_A as
     # infected cells are lost. The equation carries no delay term.

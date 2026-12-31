@@ -54,7 +54,7 @@ Riggs_2014_empagliflozin <- function() {
     "lf_umax_c",
     "lustim50",
     "lf_ustim50_c",
-    "gamma_fpg",
+    "pow_fpg",
     "lc50star",
     "lf_c50star_c",
     "lf_c50star_e",
@@ -345,7 +345,7 @@ Riggs_2014_empagliflozin <- function() {
     # ================================================================
     emax_trunc <- 0.0701 ; label("Truncated maximal fractional FPG reduction Emax,truncated (unitless)")     # Table 2 theta_6 = 0.0701 (18.2 pct RSE)
     ratio_c50star_auc50_fpg   <- 0.795  ; label("Reparameterisation constant beta_FPG,stimulation (unitless)")              # Table 2 theta_8 = 0.795 (30.4 pct RSE)
-    gamma_fpg  <- 1.47   ; label("Exponent gamma_FPG,stimulation of (baseline FPG / 8) on the maximal stimulation (unitless)")  # Table 2 theta_9 = 1.47 (30.8 pct RSE)
+    pow_fpg  <- 1.47   ; label("Exponent gamma_FPG,stimulation of (baseline FPG / 8) on the maximal stimulation (unitless)")  # Table 2 theta_9 = 1.47 (30.8 pct RSE)
 
     lc50star     <- fixed(log(498)); label("C*50: reparameterised half-maximal exposure constant; studies A + B + D (nmol*h/L)") # Table 2 theta_7 = 498, RSE reported as FIXED
     lf_c50star_c <- log(0.169)     ; label("Multiplicative factor on C*50 for study C; log scale (unitless)")  # Table 2 theta_19 = 0.169 (22.8 pct RSE)
@@ -478,7 +478,7 @@ Riggs_2014_empagliflozin <- function() {
     emax_fpg <- (ratio_c50star_auc50_fpg + 1) / ratio_c50star_auc50_fpg * emax_trunc
     auc50    <- c50star / ratio_c50star_auc50_fpg
 
-    stim <- (fpg_base / ref_fpg)^gamma_fpg * emax_fpg * auc / (auc50 + auc)
+    stim <- (fpg_base / ref_fpg)^pow_fpg * emax_fpg * auc / (auc50 + auc)
 
     # ---- FPG turnover (Equation 3) ----
     # STIM sits on the kFPG,out arrow in the Figure 3 schematic and the

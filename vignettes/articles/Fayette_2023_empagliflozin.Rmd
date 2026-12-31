@@ -82,7 +82,7 @@ Every `ini()` value carries its source location as an in-file comment in
 | `lkout_hba1c` | log(0.000641 1/h) | Table S6 'HbA1c elimination' |
 | `lhba1c_ratio` | log(2.23) | Table S6 'Ratio KHIN/KHOT' |
 | `cov_fpg_hba1c_ratio` | 0.04 | Table S6 KHINFPGB1 |
-| `gamma_hba1c` | 1.21 | Table S6 POWER |
+| `pow_glucose_hba1c` | 1.21 | Table S6 POWER |
 | `pbo_hba1c` | 0.173 | Table S6 PLCBM |
 | `lkpbo_hba1c` | log(0.000422 1/h) | Table S6 PLCBT |
 | omega^2 BFPG, GMAX, cov(BFPG, GMAX) | 0.0308, 0.431, 0.0519 | Table S6 ETA1, ETA2, Corr1 |
@@ -310,7 +310,7 @@ ss_check <- lapply(c(10, 25), function(d) {
   data.frame(
     dose_mg = d,
     simulated = s$hba1c[2] - s$hba1c[1],
-    closed_form = ratio * ((1 / (1 + stim))^th[["gamma_hba1c"]] - 1)
+    closed_form = ratio * ((1 / (1 + stim))^th[["pow_glucose_hba1c"]] - 1)
   )
 })
 ss_check <- do.call(rbind, ss_check)

@@ -26,10 +26,6 @@ Jadhav_2022_bempedoicAcid_atorvastatin <- function() {
     sep = " "
   )
   vignette <- "Jadhav_2022_bempedoicAcid_statins"
-  paper_specific_parameters <- c(
-    "gamma_statin_ba"
-  )
-
   units <- list(
     time = "h",
     dosing = "mg",
@@ -139,7 +135,7 @@ Jadhav_2022_bempedoicAcid_atorvastatin <- function() {
     label("Hill coefficient for bempedoic acid dose-response (unitless)")  # Table 2, Atorvastatin: HillBA = 1 (FIX)
 
     # Interaction coefficient -- Jadhav 2022 Table 2 and Supplement 1 (sensitivity analysis)
-    gamma_statin_ba <- fixed(-1.35)
+    interaction_statin_bempedoic_acid <- fixed(-1.35)
     label("Statin-bempedoic acid interaction coefficient gamma in E_total (unitless)")  # Table 2, Atorvastatin: gamma_statin-BA = -1.35 (FIX)
 
     # Inter-individual variability -- Jadhav 2022 Table 2 and Supplement 1: omega^2 = (CV / 100)^2
@@ -169,7 +165,7 @@ Jadhav_2022_bempedoicAcid_atorvastatin <- function() {
     e_ba     <- imax * (DOSE^hill) / (ed50^hill + DOSE^hill)
     e_statin <- imax_statin * (CONMED_ATORVASTATIN_DOSE^hill_statin) /
       (ed50_statin^hill_statin + CONMED_ATORVASTATIN_DOSE^hill_statin)
-    e_total  <- e_ba + e_statin + gamma_statin_ba * e_ba * e_statin
+    e_total  <- e_ba + e_statin + interaction_statin_bempedoic_acid * e_ba * e_statin
 
     # 3. Type 1 indirect-response ODE for LDL-C (Supplement 1, Structural model)
     ldl(0)   <- rbase

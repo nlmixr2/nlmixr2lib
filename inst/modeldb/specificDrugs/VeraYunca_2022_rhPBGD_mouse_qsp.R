@@ -30,9 +30,9 @@ VeraYunca_2022_rhPBGD_mouse_qsp <- function() {
   # where `vCc_phe = 0.78 L/kg` directly yields plasma concentration in mg/L.
   paper_specific_parameters <- c(
     "vCc_phe",
-    "gamma_ala",
-    "gamma_pbg",
-    "gamma_tpor",
+    "pow_ala",
+    "pow_pbg",
+    "pow_tpor",
     "theta_phe_ala",
     "theta_phe_heme",
     "theta_pbgd_s",
@@ -310,15 +310,15 @@ VeraYunca_2022_rhPBGD_mouse_qsp <- function() {
     label("Urinary excretion rate constant for total porphyrins (1/h)")
     # Table 2, row 'Ku,tPOR': 0.23 h^-1 (95% CI 0.20-0.26).
 
-    gamma_ala <- 1.11
+    pow_ala <- 1.11
     label("Power exponent linking systemic ALA to urinary ALA excretion (unitless)")
     # Table 2, row 'gamma_ALA': 1.11 (95% CI 1.02-1.23).
 
-    gamma_pbg <- 2.08
+    pow_pbg <- 2.08
     label("Power exponent linking systemic PBG to urinary PBG excretion (unitless)")
     # Table 2, row 'gamma_PBG': 2.08 (95% CI 1.91-2.30).
 
-    gamma_tpor <- 1.45
+    pow_tpor <- 1.45
     label("Power exponent linking systemic POR1 to urinary tPOR excretion (unitless)")
     # Table 2, row 'gamma_tPOR': 1.45 (95% CI 1.25-1.70).
 
@@ -459,9 +459,9 @@ VeraYunca_2022_rhPBGD_mouse_qsp <- function() {
     b_pbg <- h_pbg
     b_por1 <- theta_pbgd_s * Cc * b_pbg + h_tpor * f_por1
 
-    d/dt(urine_ala) <- k_urine_ala * (b_ala^gamma_ala)
-    d/dt(urine_pbg) <- k_urine_pbg * (b_pbg^gamma_pbg)
-    d/dt(urine_tpor) <- k_urine_tpor * (b_por1^gamma_tpor)
+    d/dt(urine_ala) <- k_urine_ala * (b_ala^pow_ala)
+    d/dt(urine_pbg) <- k_urine_pbg * (b_pbg^pow_pbg)
+    d/dt(urine_tpor) <- k_urine_tpor * (b_por1^pow_tpor)
 
     # ---- 8. Observations and log-normal residual error ----------------------
     Cc ~ lnorm(expSd)

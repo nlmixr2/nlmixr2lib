@@ -1,0 +1,24 @@
+names:
+- f_volume_available
+type: paper-named-param
+role: 'Fraction of a compartment''s volume that a drug can occupy, in the tumour-immunity
+  platform models where each antibody distributes into the interstitial space of the
+  central, peripheral, tumour and lymph-node compartments: the concentration that
+  drives transport and binding is `amount / (volume * f_volume_available_<place>_<drug>)`.
+  Unitless. Always suffixed with the compartment and then the drug (`f_volume_available_c_nivo`,
+  `f_volume_available_ln_atezo`), using the compartment letters of the model''s other
+  parameters.'
+example_models:
+- Anbari_2023_atezolizumab_cibisatamab_qsp.R
+- Arulraj_2023_pembrolizumab_qsp.R
+- Ippolito_2024_pacmilimab_qsp.R
+- Ma_2020_atezolizumab_cibisatamab_qsp.R
+- RuizMartinez_2022_nivolumab_qsp.R
+- Wang_2020_entinostat_nivolumab_ipilimumab_qsp.R
+- Wang_2021_atezolizumab_nabpaclitaxel_qsp.R
+- Yamada_2025_oncolyticVirus_human_qsp.R
+notes: The platform papers write it `gamma_C`, `gamma_P`, `gamma_T`, `gamma_LN`. Not
+  `fvol_<organ>` (organ volume as a fraction of body weight) and not `fvasc_<organ>`
+  (vascular fraction of an organ).
+gloss: canonical fraction of a compartment volume available to a drug
+section: Paper-named mechanistic parameters

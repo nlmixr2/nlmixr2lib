@@ -93,7 +93,7 @@ kin       = kout * rbase
 e_ba      = imax * DOSE^hill / (ed50^hill + DOSE^hill)
 e_statin  = imax_statin * CONMED_<STATIN>_DOSE^hill_statin /
               (ed50_statin^hill_statin + CONMED_<STATIN>_DOSE^hill_statin)
-e_total   = e_ba + e_statin + gamma_statin_ba * e_ba * e_statin
+e_total   = e_ba + e_statin + interaction_statin_bempedoic_acid * e_ba * e_statin
 d/dt(ldl) = kin * (1 - e_total) - kout * ldl
 ldl(0)    = rbase
 ```
@@ -123,7 +123,7 @@ For the monotherapy model, `e_statin = 0` and `e_total = e_ba`.
 | `limax_statin` (fraction, fixed) | n/a | 0.787 | 0.787 | 0.787 | 0.787 | Table 2, `Emax-statin = -0.787 (FIX)` (Mandema 2005) |
 | `led50_statin` (mg, fixed) | n/a | 13.1 | 30.5 | 4.4 | 97.3 | Table 2 & Figure 2, `ED50-statin` (Mandema 2005) |
 | `hill_statin` (unitless, fixed) | n/a | 0.451 | 0.451 | 0.451 | 0.451 | Table 2, `Hillstatin = 0.451 (FIX)` (Mandema 2005) |
-| `gamma_statin_ba` (unitless, fixed) | n/a | -1.35 | -1.35 | -1.35 | -1.35 | Table 2 & Figure 2, `gamma_statin-BA = -1.35 (FIX)` |
+| `interaction_statin_bempedoic_acid` (unitless, fixed) | n/a | -1.35 | -1.35 | -1.35 | -1.35 | Table 2 & Figure 2, `gamma_statin-BA = -1.35 (FIX)` |
 | `etalrbase` variance (`(CV/100)^2`) | 0.0529 (23.0%) | 0.073441 (27.1%) | 0.065025 (25.5%) | 0.092416 (30.4%) | 0.058564 (24.2%) | Tables 1 & 2; Supplement 1 (`%CV = sqrt(omega^2)*100%`) |
 | `etalimax` variance (`(CV/100)^2`) | 0.131044 (36.2%) | n/a | n/a | n/a | n/a | Table 1, IIV `Emax-BA = 36.2%` |
 | `propSd` (fraction) | 0.084 | 0.161 | 0.135 | 0.151 | 0.100 | Tables 1 & 2, Residual error, Proportional (%) |
@@ -764,7 +764,7 @@ cmp_tab4 |>
   `E_BA`, `E_statin`, and `E_total` represent fractional inhibition. As
   confirmed by reproducing every cell of Table 3 and Table 4, `E_BA` and
   `E_statin` enter as positive fractional inhibitions (`imax = 0.34`,
-  `imax_statin = 0.787`) with `gamma_statin_ba = -1.35`, giving sub-additive
+  `imax_statin = 0.787`) with `interaction_statin_bempedoic_acid = -1.35`, giving sub-additive
   (less than multiplicative) combination inhibition. Encoding `limax = log(0.34)`
   also matches the log-normal IIV (`theta_i = theta_TV * exp(eta_i)`) applied
   to `Emax-BA` in Table 1.

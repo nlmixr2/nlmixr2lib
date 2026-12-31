@@ -102,7 +102,6 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     "A_CE_max",
     "A_CE_min",
     "A_CE_nor",
-
     "A_CG_F_b",
     "A_CG_F_max",
     "A_CG_F_min",
@@ -110,7 +109,6 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     "A_CG_P_b",
     "A_CG_P_max",
     "A_CG_P_min",
-
     "A_CG_P_nor",
     "A_G6_F_b",
     "A_G6_F_max",
@@ -118,7 +116,6 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     "A_G6_F_nor",
     "A_G6_P_b",
     "A_G6_P_max",
-
     "A_G6_P_min",
     "A_G6_P_nor",
     "A_PEB_b",
@@ -126,35 +123,30 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     "A_PEB_min",
     "A_PEB_nor",
     "A_PGB_F_b",
-
     "A_PGB_F_max",
     "A_PGB_F_min",
     "A_PGB_F_nor",
     "A_PGB_P_b",
     "A_PGB_P_max",
     "A_PGB_P_min",
-
     "A_PGB_P_nor",
     "C_GCSF_cent_ref",
     "D_GCSF_F",
     "D_GCSF_P",
     "Delta_SO2",
     "EPO_Vc",
-
     "EPO_serum_0",
     "HB_nor",
     "P50_O2",
     "P_A_O2_nor",
     "P_endo_b_GCSF",
     "P_endo_max_EPO",
-
     "P_endo_max_GCSF",
     "P_endo_min_GCSF",
     "P_endo_nor_GCSF",
     "R_0_EPO",
     "T_BE_b",
     "T_BE_max",
-
     "T_BE_min",
     "T_BE_nor",
     "T_CEF_b",
@@ -162,7 +154,6 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     "T_CEF_min",
     "T_CEF_nor",
     "T_CEP_b",
-
     "T_CEP_max",
     "T_CEP_min",
     "T_CEP_nor",
@@ -170,7 +161,6 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     "T_CE_max",
     "T_CE_min",
     "T_CE_nor",
-
     "T_CG_F_b",
     "T_CG_F_max",
     "T_CG_F_min",
@@ -178,7 +168,6 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     "T_CG_P_b",
     "T_CG_P_max",
     "T_CG_P_min",
-
     "T_CG_P_nor",
     "T_ERY_age",
     "T_ERY_rnd",
@@ -186,7 +175,6 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     "T_G4_F_max",
     "T_G4_F_min",
     "T_G4_F_nor",
-
     "T_G4_P_b",
     "T_G4_P_max",
     "T_G4_P_min",
@@ -194,7 +182,6 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     "T_G5_F_b",
     "T_G5_F_max",
     "T_G5_F_min",
-
     "T_G5_F_nor",
     "T_G5_P_b",
     "T_G5_P_max",
@@ -202,7 +189,6 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     "T_G5_P_nor",
     "T_G6_F_b",
     "T_G6_F_max",
-
     "T_G6_F_min",
     "T_G6_F_nor",
     "T_G6_P_b",
@@ -210,7 +196,6 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     "T_G6_P_min",
     "T_G6_P_nor",
     "T_GRA_nor",
-
     "T_GRA_pred",
     "T_MEB_b",
     "T_MEB_max",
@@ -218,14 +203,12 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     "T_MEB_nor",
     "T_PEB_b",
     "T_PEB_max",
-
     "T_PEB_min",
     "T_PEB_nor",
     "T_PGB_F_b",
     "T_PGB_F_max",
     "T_PGB_F_min",
     "T_PGB_F_nor",
-
     "T_PGB_P_b",
     "T_PGB_P_max",
     "T_PGB_P_min",
@@ -233,7 +216,6 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     "VD_F",
     "VD_P",
     "a_BE_int",
-
     "a_BE_max",
     "a_BE_min",
     "a_BE_nor",
@@ -242,16 +224,11 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     "a_CG_min",
     "a_CG_nor",
     "a_S_int",
-
     "a_S_max",
     "a_S_min",
     "a_S_nor",
-    "alpha_E",
-    "alpha_G",
     "b_EPO",
-    "gamma_O2",
     "k_12_EPO",
-
     "k_12_F",
     "k_12_P",
     "k_21_EPO",
@@ -261,7 +238,6 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     "k_CE",
     "k_CG",
     "k_Delay_F",
-
     "k_Delay_L",
     "k_Delay_bm",
     "k_Delay_ly",
@@ -271,7 +247,6 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     "k_MGB",
     "k_PEB",
     "k_PGB",
-
     "k_RET",
     "k_a_F",
     "k_a_L",
@@ -279,7 +254,6 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     "k_e_F",
     "k_el_EPO",
     "k_int_EPO",
-
     "k_m_F",
     "k_m_GRA_F",
     "k_m_GRA_P",
@@ -288,7 +262,6 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     "k_on_EPO",
     "k_sc_F",
     "k_sc_P",
-
     "k_unspecific_F",
     "omega_P_b",
     "omega_P_nor",
@@ -296,7 +269,6 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     "theta_E",
     "theta_G",
     "w_BE",
-
     "w_CE",
     "w_E",
     "w_G",
@@ -812,7 +784,7 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     P50_O2         <- fixed(26.5)     ; label("Oxygen tension at 50% hemoglobin saturation (mmHg)")            # Supp Table A.2, p. 11 ([6,7])
     P_A_O2_nor     <- fixed(97)       ; label("Normal arterial oxygen tension (mmHg)")                         # Supp Table A.2, p. 11 ([6,7])
     Delta_SO2      <- fixed(20)       ; label("Normal arteriovenous hemoglobin oxygen desaturation (%)")       # Supp Table A.2, p. 11 ([6,7])
-    gamma_O2       <- fixed(2.65)     ; label("Hill coefficient of hemoglobin oxygen dissociation curve (unitless)") # Supp Table A.2, p. 11 ([6,7])
+    hill_O2       <- fixed(2.65)     ; label("Hill coefficient of hemoglobin oxygen dissociation curve (unitless)") # Supp Table A.2, p. 11 ([6,7])
     EPO_Vc         <- fixed(0.032)    ; label("EPO central distribution volume per body weight (L/kg)")        # Supp Table A.5, p. 21 (set [9])
     EPO_serum_0    <- fixed(15)       ; label("Baseline endogenous serum EPO concentration (IU/L)")            # Supp Table A.5, p. 21 (set [9])
 
@@ -1208,11 +1180,11 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     # =========================================================================
     # 8. Endogenous EPO production & EPO PK/TMDD (Supplement pp. 11-14)
     # =========================================================================
-    S_O2_art   <- 100 / ((P50_O2 / P_A_O2_nor)^gamma_O2 + 1)
+    S_O2_art   <- 100 / ((P50_O2 / P_A_O2_nor)^hill_O2 + 1)
     S_O2_nor   <- S_O2_art - Delta_SO2
-    P_t_O2_nor <- P50_O2 * (S_O2_nor / (100 - S_O2_nor))^(1 / gamma_O2)
+    P_t_O2_nor <- P50_O2 * (S_O2_nor / (100 - S_O2_nor))^(1 / hill_O2)
     S_O2       <- min(max(S_O2_art - Delta_SO2 * (RET_nor + ERY_nor) / max(RET + ERY_total, 1e-12), 0.001), 99.999)
-    P_t_O2     <- P50_O2 * (S_O2 / (100 - S_O2))^(1 / gamma_O2)
+    P_t_O2     <- P50_O2 * (S_O2 / (100 - S_O2))^(1 / hill_O2)
     EPO_prod   <- P_endo_max_EPO * exp(-b_EPO * P_t_O2 / P_t_O2_nor)
 
     d/dt(EPO_sc)    <- -(k_a_F + k_FL + k_e_F) * EPO_sc

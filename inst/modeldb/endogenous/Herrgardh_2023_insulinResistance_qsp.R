@@ -90,7 +90,6 @@ Herrgardh_2023_insulinResistance_qsp <- function() {
     "g6p"
   )
   paper_specific_parameters <- c(
-    "alpha_sec",
     "at_init",
     "b_clgi",
     "b_diab",
@@ -101,7 +100,6 @@ Herrgardh_2023_insulinResistance_qsp <- function() {
     "b_ir",
     "bat",
     "be",
-    "beta_sec",
     "bradykinin",
     "btef",
     "d_empt",
@@ -115,11 +113,9 @@ Herrgardh_2023_insulinResistance_qsp <- function() {
     "f_init",
     "fcin",
     "g_b",
-    "gamma_po",
+    "k_portal_liver",
     "glut1",
     "gly_init",
-    "hill_intake_adaptation",
-    "hill_topiramate",
     "i_b",
     "ins_offset",
     "insulin_secretion_basal",
@@ -183,8 +179,6 @@ Herrgardh_2023_insulinResistance_qsp <- function() {
     "kglutdeg",
     "kir",
     "kirdeg",
-    "ec50_pkb473p_as160",
-    "ec50_mtorc1a_s6k",
     "l_init",
     "lmax",
     "m_1",
@@ -194,8 +188,6 @@ Herrgardh_2023_insulinResistance_qsp <- function() {
     "m_6",
     "maintenance_energy_fat",
     "maintenance_energy_lean",
-    "hill_pkb473p_as160",
-    "hill_mtorc1a_s6k",
     "nc",
     "scale_uptake_adipocyte",
     "k_metabolism_g6p",
@@ -495,7 +487,7 @@ Herrgardh_2023_insulinResistance_qsp <- function() {
     k_sec <- fixed(2.493487345888497); label("Pancreatic responsivity to the rate of glucose change (pmol*dL/kg/mg)") # Table S3 K 2.49
     alpha_sec <- fixed(0.048032522137671056); label("Delay between glucose signal and insulin secretion (1/min)") # Table S3 alpha 0.0480
     beta_sec <- fixed(0.10116062473595067); label("Pancreatic responsivity to glucose (pmol*dL/kg/min/mg)") # Table S3 beta 0.101
-    gamma_po <- fixed(0.4918363019611968); label("Transfer rate between portal vein and liver (1/min)") # Table S3 gamma 0.492
+    k_portal_liver <- fixed(0.4918363019611968); label("Transfer rate between portal vein and liver (1/min)") # Table S3 gamma 0.492
     k_renal_extraction <- fixed(0.00045775017048966843); label("Renal glucose extraction rate (1/min)") # Table S3 ke10 0.000458
     threshold_renal_extraction <- fixed(344.5076669051642); label("Renal glucose extraction threshold (mg/kg)") # Table S3 ke2 345
     dmeal <- fixed(78000); label("Meal size D in the gastric emptying function (mg)") # multimodel.txt D = 78000, never changed by the scripts; Table S3 states D equals the 1 g/kg meal (67600)
@@ -642,7 +634,7 @@ Herrgardh_2023_insulinResistance_qsp <- function() {
     cc_empt <- 5 / 2 / d_empt / dmeal
     egp <- (k_p1 - (k_p2 * gp + k_p3 * i_d + k_p4 * ipo)) * f_ir_egp
     renal <- k_renal_extraction * (gp - threshold_renal_extraction)
-    s_ins <- gamma_po * ipo
+    s_ins <- k_portal_liver * ipo
     he <- -m_5 * s_ins + m_6
     m_3 <- he * m_1 / (1 - he)
     qsto <- qsto1 + qsto2
@@ -669,7 +661,7 @@ Herrgardh_2023_insulinResistance_qsp <- function() {
     d/dt(qgut) <- (-ka_glucose * qgut + k_empt * qsto2) * tconv
     d/dt(i_1) <- -kdelay_insulin_action * (i_1 - insulin) * tconv
     d/dt(i_d) <- -kdelay_insulin_action * (i_d - i_1) * tconv
-    d/dt(ipo) <- (-gamma_po * ipo + s_po) * f_ir_ins * tconv
+    d/dt(ipo) <- (-k_portal_liver * ipo + s_po) * f_ir_ins * tconv
     d/dt(ysec) <- -alpha_sec * (ysec - beta_sec * (glucose_mgdl - g_b)) * tconv
     # Adipose insulin moves only while solid meal glucose is in the stomach
     # (multimodel.txt factor Q_sto1/(Q_sto1 + 0.01)).

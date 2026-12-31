@@ -141,8 +141,6 @@ Mandema_2005_gemcabene_mbma <- function() {
     notes = "Summary-level MBMA: each modelled observation is a study-arm mean percentage change in LDL-C from pretreatment baseline, not an individual patient value. The model is intended for simulating study-arm-mean percentage change in LDL-C and is NOT suitable for individual-subject simulation. There is no PK layer and no time course. Only the LDL-C endpoint is parameterised here: the paper's Introduction and Abstract also describe models for HDL-C, persistent alanine aminotransferase elevation, myalgia, headache and coronary-artery-disease risk reduction, but states that 'the LDL-C effect ... is the main focus of this article' and reports parameter estimates for the LDL-C dose-response only (Table 2). No parameter values are published for those other endpoints anywhere in the paper, so they cannot be extracted. Gemcabene development was stopped on the strength of this analysis."
   )
 
-  paper_specific_parameters <- c("gamma_ezt", "gamma_gem")
-
   ini({
     # ========================================================================
     # Mandema 2005 Equation 1 (Materials and Methods, Statistical Analysis):
@@ -221,7 +219,7 @@ Mandema_2005_gemcabene_mbma <- function() {
     lhill_ezt <- fixed(log(1))
     label("Ezetimibe Hill coefficient; held at 1 per the paper's Methods (unitless)")  # Mandema 2005 Table 2, n Ezetimibe = 1 (no CI); Results: "A Hill coefficient for ezetimibe could not be estimated and was fixed to 1."
 
-    gamma_ezt <- fixed(1)
+    interaction_statin_ezetimibe <- fixed(1)
     label("Statin x ezetimibe interaction coefficient; 1 = pharmacologically independent (unitless)")  # Mandema 2005 Table 2, g Ezetimibe = 1 (no CI); Results: "The interaction coefficient (g) was not statistically significantly different from 1 and was, therefore, fixed to this pharmacological value." When estimated it was 0.87 [0.70 to 1.04] (Discussion).
 
     # ------------------------------------------------------------------------
@@ -239,7 +237,7 @@ Mandema_2005_gemcabene_mbma <- function() {
     lhill_gem <- log(2.27)
     label("Gemcabene Hill coefficient (unitless)")  # Mandema 2005 Table 2, n gemcabene = 2.27 [1.19 to 4.34]
 
-    gamma_gem <- 1.69
+    interaction_statin_gemcabene <- 1.69
     label("Statin x gemcabene interaction coefficient; >1 = less than independent (unitless)")  # Mandema 2005 Table 2, g gemcabene = 1.69 [1.49 to 1.88]; Results also quote 1.69 +/- 0.10 (mean +/- SE) and p < 0.001 versus 1.
 
     # ========================================================================
@@ -324,8 +322,8 @@ Mandema_2005_gemcabene_mbma <- function() {
     # their effects with no ezetimibe-gemcabene interaction term, a combination
     # the paper never studied and did not parameterise.
     Cc <- e0_arm + e_statin + e_ezt + e_gem +
-      0.01 * gamma_ezt * e_statin * e_ezt +
-      0.01 * gamma_gem * e_statin * e_gem
+      0.01 * interaction_statin_ezetimibe * e_statin * e_ezt +
+      0.01 * interaction_statin_gemcabene * e_statin * e_gem
 
     # Cc is overloaded here as the single-output observation per nlmixr2lib
     # convention; it is NOT a drug concentration but the percentage change in

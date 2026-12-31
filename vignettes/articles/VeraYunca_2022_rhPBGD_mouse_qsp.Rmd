@@ -91,9 +91,9 @@ parameters, random effects, and governing ODEs against Vera-Yunca et al. (2022).
 | `lk_urine_ala` (`Ku,ALA`) | `log(12200)` | 1/h | Table 2 (95% CI `10845` to `13655`); Eq. 8 |
 | `lk_urine_pbg` (`Ku,PBG`) | `log(1190)` | 1/h | Table 2 (95% CI `815` to `1554`); Eq. 8 |
 | `lk_urine_tpor` (`Ku,tPOR`) | `log(0.23)` | 1/h | Table 2 (95% CI `0.20` to `0.26`); Eq. 8 |
-| `gamma_ala` | `1.11` | unitless | Table 2 (95% CI `1.02` to `1.23`); Eq. 8 |
-| `gamma_pbg` | `2.08` | unitless | Table 2 (95% CI `1.91` to `2.30`); Eq. 8 |
-| `gamma_tpor` | `1.45` | unitless | Table 2 (95% CI `1.25` to `1.70`); Eq. 8 |
+| `pow_ala` | `1.11` | unitless | Table 2 (95% CI `1.02` to `1.23`); Eq. 8 |
+| `pow_pbg` | `2.08` | unitless | Table 2 (95% CI `1.91` to `2.30`); Eq. 8 |
+| `pow_tpor` | `1.45` | unitless | Table 2 (95% CI `1.25` to `1.70`); Eq. 8 |
 | `theta_phe_ala` | `2.99e-2` | L/mg | Table 2 (95% CI `1.91e-2` to `4.03e-2`); Eq. 9 |
 | `theta_phe_heme` | `7.23e-2` | L/mg | Table 2 (95% CI `1.00e-2` to `4.19e-1`); Eq. 10 |
 | `theta_pbgd_s` | `1.38e-4` | uL\*h/pmol | Table 2 (95% CI `5.70e-5` to `2.38e-4`); Eq. 11 |

@@ -543,9 +543,9 @@ stopifnot(all(dev < 1e-4))
 * **Exported formulas kept as they are.** The atezolizumab concentration that
   binds PD-L1 in the Teff-APC (lymph node) synapse is the tumour concentration,
   divided by the lymph-node available fraction of cibisatamab
-  (`gamma_ln_cibis`, numerically equal to `gamma_ln_atezolizumab` = 0.2); in the
+  (`f_volume_available_ln_cibis`, numerically equal to `f_volume_available_ln_atezolizumab` = 0.2); in the
   Teff-cancer cell synapse it is divided by the central available fraction
-  `gamma_c_atezolizumab` rather than the tumour porosity of Supplementary Eq 3.
+  `f_volume_available_c_atezolizumab` rather than the tumour porosity of Supplementary Eq 3.
   TCE-driven killing through the Treg-cancer cell synapse multiplies the Teff
   count (`k_c_btreg` term of `v24`). These are the export's rate laws and are
   reproduced exactly.

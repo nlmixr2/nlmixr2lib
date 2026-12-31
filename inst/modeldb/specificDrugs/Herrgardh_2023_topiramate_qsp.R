@@ -95,7 +95,6 @@ Herrgardh_2023_topiramate_qsp <- function() {
     "g6p"
   )
   paper_specific_parameters <- c(
-    "alpha_sec",
     "at_init",
     "b_clgi",
     "b_diab",
@@ -106,7 +105,6 @@ Herrgardh_2023_topiramate_qsp <- function() {
     "b_ir",
     "bat",
     "be",
-    "beta_sec",
     "bradykinin",
     "btef",
     "d_empt",
@@ -118,10 +116,8 @@ Herrgardh_2023_topiramate_qsp <- function() {
     "f_glucose",
     "fcin",
     "g_b",
-    "gamma_po",
+    "k_portal_liver",
     "glut1",
-    "hill_intake_adaptation",
-    "hill_topiramate",
     "i_b",
     "ins_offset",
     "insulin_secretion_basal",
@@ -185,8 +181,6 @@ Herrgardh_2023_topiramate_qsp <- function() {
     "kglutdeg",
     "kir",
     "kirdeg",
-    "ec50_pkb473p_as160",
-    "ec50_mtorc1a_s6k",
     "lmax",
     "m_1",
     "m_2",
@@ -195,8 +189,6 @@ Herrgardh_2023_topiramate_qsp <- function() {
     "m_6",
     "maintenance_energy_fat",
     "maintenance_energy_lean",
-    "hill_pkb473p_as160",
-    "hill_mtorc1a_s6k",
     "nc",
     "scale_uptake_adipocyte",
     "k_metabolism_g6p",
@@ -518,7 +510,7 @@ Herrgardh_2023_topiramate_qsp <- function() {
     k_sec <- fixed(2.3); label("Pancreatic responsivity to the rate of glucose change (pmol*dL/kg/mg)") # Table S3 Topiramate column (Herrgardh 2021) K 2.3
     alpha_sec <- fixed(0.05); label("Delay between glucose signal and insulin secretion (1/min)") # Table S3 Topiramate column (Herrgardh 2021) alpha 0.05
     beta_sec <- fixed(0.11); label("Pancreatic responsivity to glucose (pmol*dL/kg/min/mg)") # Table S3 Topiramate column (Herrgardh 2021) beta 0.11
-    gamma_po <- fixed(0.5); label("Transfer rate between portal vein and liver (1/min)") # Table S3 Topiramate column (Herrgardh 2021) gamma 0.5
+    k_portal_liver <- fixed(0.5); label("Transfer rate between portal vein and liver (1/min)") # Table S3 Topiramate column (Herrgardh 2021) gamma 0.5
     k_renal_extraction <- fixed(0.0005); label("Renal glucose extraction rate (1/min)") # Table S3 Topiramate column (Herrgardh 2021) ke10 0.0005
     threshold_renal_extraction <- fixed(339); label("Renal glucose extraction threshold (mg/kg)") # Table S3 Topiramate column (Herrgardh 2021) ke2 339
     dmeal <- fixed(78000); label("Meal size D in the gastric emptying function (mg)") # multimodel_pred.txt D = 78000, never changed by the scripts; Table S3 states D equals the 1 g/kg meal (101000 / 94759)
@@ -675,7 +667,7 @@ Herrgardh_2023_topiramate_qsp <- function() {
     cc_empt <- 5 / 2 / d_empt / dmeal
     egp <- (k_p1 - (k_p2 * gp + k_p3 * i_d + k_p4 * ipo)) * f_ir_egp
     renal <- k_renal_extraction * (gp - threshold_renal_extraction)
-    s_ins <- gamma_po * ipo
+    s_ins <- k_portal_liver * ipo
     he <- -m_5 * s_ins + m_6
     m_3 <- he * m_1 / (1 - he)
     qsto <- qsto1 + qsto2
@@ -702,7 +694,7 @@ Herrgardh_2023_topiramate_qsp <- function() {
     d/dt(qgut) <- (-ka_glucose * qgut + k_empt * qsto2) * tconv
     d/dt(i_1) <- -kdelay_insulin_action * (i_1 - insulin) * tconv
     d/dt(i_d) <- -kdelay_insulin_action * (i_d - i_1) * tconv
-    d/dt(ipo) <- (-gamma_po * ipo + s_po) * f_ir_ins * tconv
+    d/dt(ipo) <- (-k_portal_liver * ipo + s_po) * f_ir_ins * tconv
     d/dt(ysec) <- -alpha_sec * (ysec - beta_sec * (glucose_mgdl - g_b)) * tconv
     # Adipose insulin moves only while solid meal glucose is in the stomach
     # (multimodel.txt factor Q_sto1/(Q_sto1 + 0.01)).

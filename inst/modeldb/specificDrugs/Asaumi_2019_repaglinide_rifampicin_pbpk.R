@@ -86,13 +86,7 @@ Asaumi_2019_repaglinide_rifampicin_pbpk <- function() {
     "oatp1b_liver4",
     "oatp1b_liver5"
   )
-  paper_specific_parameters <- c(
-    "fu_blood",
-    "fu_hepatocyte",
-    "fg_rif",
-    "f_oatp1b",
-    "ratio_passive_diffusion_influx_efflux"
-  )
+  paper_specific_parameters <- c("fg_rif", "f_oatp1b", "ratio_passive_diffusion_influx_efflux")
 
   # Rifampicin: doses in umol (MW 822.94 g/mol, 600 mg = 729 umol), states
   # in umol/L. Repaglinide: doses in ug, states in ug/L = ng/mL.
@@ -377,7 +371,7 @@ Asaumi_2019_repaglinide_rifampicin_pbpk <- function() {
     label("Rifampicin Rdif = PSdif,inf / PSact,inf (unitless)") # Table 1 Rifampicin Rdif 0.129
     beta_rif <- fixed(0.2)
     label("Rifampicin beta, rate-determining fraction of hepatic clearance (unitless)") # Table 1 Rifampicin beta 0.2
-    gamma_rif <- fixed(0.778)
+    ps_dif_ratio_liver_rifampicin <- fixed(0.778)
     label("Rifampicin gamma = PSdif,inf / PSdif,eff (unitless)") # Table 1 Rifampicin gamma 0.778
     km_oatp_rif <- fixed(0.177)
     label("Rifampicin unbound Michaelis-Menten constant for hepatic uptake Km,u (umol/L)") # Table 1 footnote: Km,u for hepatic uptake (0.177 uM)
@@ -490,8 +484,8 @@ Asaumi_2019_repaglinide_rifampicin_pbpk <- function() {
     cl_int_all_rif <- fbclint_all_rif * WT / fu_blood_rifampicin
     vmax_oatp_rif <- 1 / (1 + rdif_rif) * cl_int_all_rif / beta_rif * km_oatp_rif
     ps_dif_inf_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / beta_rif
-    ps_dif_eff_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / beta_rif / gamma_rif
-    cl_int_met_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / (1 - beta_rif) / gamma_rif
+    ps_dif_eff_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / beta_rif / ps_dif_ratio_liver_rifampicin
+    cl_int_met_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / (1 - beta_rif) / ps_dif_ratio_liver_rifampicin
     ps_ent_rif <- ps_dif_ent_rif * WT
     q_gut_rif <- fu_enterocyte_rifampicin * ps_ent_rif * qvilli / (qvilli + fu_blood_rifampicin * ps_ent_rif)
     cl_met_ent_rif <- (q_gut_rif * (1 / fg_rif - 1) - (1 - fa_rif) * fu_enterocyte_rifampicin * ps_ent_rif) / fu_enterocyte_rifampicin

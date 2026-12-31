@@ -57,9 +57,6 @@ Thomas_2024_glomerularFibrosis_qsp <- function() {
     "f_diabetic",
     "f_glu_ctrl",
     "f_timp_mmp",
-    "gamma_col",
-    "gamma_mmp",
-    "gamma_timp",
     "glu_base",
     "glu_diab",
     "k_age",
@@ -90,10 +87,8 @@ Thomas_2024_glomerularFibrosis_qsp <- function() {
     "n_tgf",
     "s_amc",
     "s_mcp",
-    "ksyn_tgfb",
     "t_glu_end",
-    "t_glu_start",
-    "t_intervention"
+    "t_glu_start"
   )
 
   units <- list(
@@ -231,14 +226,14 @@ Thomas_2024_glomerularFibrosis_qsp <- function() {
     # ------------------------------------------------------------------
     lambda_mmp <- 20645118.55; label("Macrophage-mediated MMP production rate constant (1/day)")  # Table 1 lambda_MMP = 2.06e7; ModelFitResultsFinal.mat L_MMP
     f_timp_mmp <- fixed(0.2); label("Ratio of TIMP to MMP macrophage production rate, from Hao 2014 (unitless)")  # Section 2.3.6; GlomerularFibrosis.m line 50 L_TIMP = (1/5)*L_MMP
-    gamma_mmp <- fixed(4.98e8); label("MMP-to-TIMP second-order binding rate constant, from published code (mL/(g*day))")  # ModelFitResultsFinal.mat G_MMP = 4.98e8 (Table 1 prints 1.46e8)
+    kon_mmp_timp <- fixed(4.98e8); label("MMP-to-TIMP second-order binding rate constant, from published code (mL/(g*day))")  # ModelFitResultsFinal.mat G_MMP = 4.98e8 (Table 1 prints 1.46e8)
     mu_mmp <- fixed(4.32); label("MMP first-order degradation rate constant, literature value from Hao 2014 (1/day)")  # Table 1 mu_MMP = 4.32
-    gamma_timp <- fixed(1.04e9); label("TIMP-to-MMP second-order binding rate constant, from published code (mL/(g*day))")  # ModelFitResultsFinal.mat G_TIMP = 1.04e9 (Table 1 prints 6.9e8)
+    kon_timp_mmp <- fixed(1.04e9); label("TIMP-to-MMP second-order binding rate constant, from published code (mL/(g*day))")  # ModelFitResultsFinal.mat G_TIMP = 1.04e9 (Table 1 prints 6.9e8)
     mu_timp <- fixed(21.6); label("TIMP first-order degradation rate constant, literature value from Hao 2014 (1/day)")  # Table 1 mu_TIMP = 21.60
     lambda_col <- fixed(3.00e-3); label("Collagen production rate constant by mesangial cells, literature value from Hao 2014 (1/day)")  # Table 1 lambda_COL = 3.00e-3
     lambda_cola <- 1834.815257; label("Collagen production rate constant by activated mesangial cells (1/day)")  # Table 1 lambda_COLA = 1.83e3; ModelFitResultsFinal.mat L_COLA
     mu_col <- fixed(0.37); label("Collagen natural degradation rate constant, literature value from Hao 2014 (1/day)")  # Table 1 mu_COL = 3.70e-1
-    gamma_col <- 18357.97524; label("MMP-mediated enzymatic collagen lysis rate constant (mL/(g*day))")  # Table 1 gamma_COL = 1.84e4; ModelFitResultsFinal.mat G_COL (GlomerularFibrosis.m uses G_COL*MMP*COL)
+    kdeg_col_mmp <- 18357.97524; label("MMP-mediated enzymatic collagen lysis rate constant (mL/(g*day))")  # Table 1 gamma_COL = 1.84e4; ModelFitResultsFinal.mat G_COL (GlomerularFibrosis.m uses G_COL*MMP*COL)
 
     # ------------------------------------------------------------------
     # Blood glucose forcing function and treatment scenario controls
@@ -268,12 +263,12 @@ Thomas_2024_glomerularFibrosis_qsp <- function() {
     amc_ss <- (s_amc + lambda_amc * mc_const * (tgfb_ss^n_tgf) / (k_tgf^n_tgf + tgfb_ss^n_tgf)) / mu_amc
 
     lambda_timp <- f_timp_mmp * lambda_mmp
-    qa_mmp <- mu_mmp * gamma_timp
-    qb_mmp <- mu_mmp * mu_timp + (gamma_mmp * lambda_timp - gamma_timp * lambda_mmp) * mac_ss
+    qa_mmp <- mu_mmp * kon_timp_mmp
+    qb_mmp <- mu_mmp * mu_timp + (kon_mmp_timp * lambda_timp - kon_timp_mmp * lambda_mmp) * mac_ss
     qc_mmp <- lambda_mmp * mac_ss * mu_timp
     mmp_ss <- (-qb_mmp + sqrt(qb_mmp^2 + 4 * qa_mmp * qc_mmp)) / (2 * qa_mmp)
-    timp_ss <- (lambda_timp * mac_ss) / (gamma_timp * mmp_ss + mu_timp)
-    collagen_ss <- (lambda_col * mc_const + lambda_cola * amc_ss) / (mu_col + gamma_col * mmp_ss)
+    timp_ss <- (lambda_timp * mac_ss) / (kon_timp_mmp * mmp_ss + mu_timp)
+    collagen_ss <- (lambda_col * mc_const + lambda_cola * amc_ss) / (mu_col + kdeg_col_mmp * mmp_ss)
 
     age(0) <- age_ss
     mcp(0) <- mcp_ss
@@ -332,9 +327,9 @@ Thomas_2024_glomerularFibrosis_qsp <- function() {
     d/dt(mac) <- lambda_mac * pi_mcp * mac0 - mu_mac * mac
     d/dt(tgfb) <- ksyn_tgfb + lambda_tgf * mac - mu_tgf * tgfb
     d/dt(amc) <- s_amc + lambda_amc * pi_tgfb * mc_const - mu_amc * amc
-    d/dt(mmp) <- lambda_mmp * mac - gamma_mmp * mmp * timp - mu_mmp * mmp
-    d/dt(timp) <- lambda_timp * mac - gamma_timp * mmp * timp - mu_timp * timp
-    d/dt(collagen) <- lambda_col * mc_const + lambda_cola * amc - gamma_col * mmp * collagen - mu_col * collagen
+    d/dt(mmp) <- lambda_mmp * mac - kon_mmp_timp * mmp * timp - mu_mmp * mmp
+    d/dt(timp) <- lambda_timp * mac - kon_timp_mmp * mmp * timp - mu_timp * timp
+    d/dt(collagen) <- lambda_col * mc_const + lambda_cola * amc - kdeg_col_mmp * mmp * collagen - mu_col * collagen
 
     # ------------------------------------------------------------------
     # 6. Fold-change observables relative to healthy steady state

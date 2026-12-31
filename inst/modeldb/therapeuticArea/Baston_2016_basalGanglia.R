@@ -3,10 +3,8 @@ Baston_2016_basalGanglia <- function() {
   reference <- "Baston C, Contin M, Calandra Buonaura G, Cortelli P, Ursino M. A Mathematical Model of Levodopa Medication Effect on Basal Ganglia in Parkinson's Disease: An Application to the Alternate Finger Tapping Task. Front Hum Neurosci. 2016;10:280. doi:10.3389/fnhum.2016.00280"
   vignette <- "Baston_2016_levodopa"
   paper_specific_parameters <- c(
-    "alpha_go",
-    "beta_nogo",
     "d_input",
-    "gamma_chi",
+    "gain_dopamine_chi",
     "i_chi",
     "i_gpe",
     "i_gpi",
@@ -185,7 +183,7 @@ Baston_2016_basalGanglia <- function() {
     theta_go <- fixed(0.3); label("Go-activity threshold of the dopamine contrast-enhancement term theta_G (unitless)") # Table 4, theta_G = 0.3
     alpha_go <- fixed(1); label("Dopamine gain on Go neurons alpha (unitless)") # Table 4, alpha = 1
     beta_nogo <- fixed(-1); label("Dopamine gain on NoGo neurons beta (unitless)") # Table 4, beta = -1
-    gamma_chi <- fixed(-1); label("Dopamine gain on the cholinergic interneuron gamma (unitless)") # Table 4, gamma = -1
+    gain_dopamine_chi <- fixed(-1); label("Dopamine gain on the cholinergic interneuron gamma (unitless)") # Table 4, gamma = -1
     i_gpe <- fixed(1); label("Tonic external input to GPe I_E (unitless)") # Table 4, I_E = 1
     i_gpi <- fixed(3); label("Tonic external input to GPi I_I (unitless)") # Table 4, I_I = 3
     i_chi <- fixed(1.25); label("Tonic external input to the cholinergic interneuron I_H (unitless)") # Table 4, I_H = 1.25
@@ -264,6 +262,6 @@ Baston_2016_basalGanglia <- function() {
     d/dt(u_thal2) <- (-u_thal2 + w_ti * y_gpi2 + w_tc * y_cortex2) / tau_m
 
     # Equation 27: cholinergic interneuron
-    d/dt(u_chi) <- (-u_chi + i_chi + gamma_chi * d_input) / tau_m
+    d/dt(u_chi) <- (-u_chi + i_chi + gain_dopamine_chi * d_input) / tau_m
   })
 }

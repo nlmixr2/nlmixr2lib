@@ -87,7 +87,7 @@ entry. Equations are from the article (Equations 1-6) and its Appendix
 | `tdelay` (T), `Ce_delay = delay(effect, tdelay)` | 0 or 15 min | Table 3; Equation 5 |
 | `le0` (D0), `lrmax_dopaminergic_input` (Dmax), `lec50` (Dc50), `hill` (N) | per patient | Table 3; Equation 6 (as-run form, see below) |
 | Neuron dynamics and sigmoid | -- | Appendix Equations 7-10 |
-| `tau_m`, `tau_lat`, `sig_slope`, `sig_u0`, `theta_go`, `alpha_go`, `beta_nogo`, `gamma_chi`, `i_gpe`, `i_gpi`, `i_chi` | 24 ms, 120 ms, 4, 1, 0.3, 1, -1, -1, 1, 3, 1.25 | Table 4 |
+| `tau_m`, `tau_lat`, `sig_slope`, `sig_u0`, `theta_go`, `alpha_go`, `beta_nogo`, `gain_dopamine_chi`, `i_gpe`, `i_gpi`, `i_chi` | 24 ms, 120 ms, 4, 1, 0.3, 1, -1, -1, 1, 3, 1.25 | Table 4 |
 | Network ODEs (cortex, Go, NoGo, GPe, GPi, STN, thalamus, ChI) | -- | Appendix Equations 11-28 |
 | Synaptic weights `w_*`, `k_energy` | see the model file | Table 5 |
 | `d_input`, `stim1`, `stim2` | 0.22, 1, 0 | Results and Figure 5 (input values of the example simulation) |

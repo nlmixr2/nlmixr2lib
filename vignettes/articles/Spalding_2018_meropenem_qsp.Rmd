@@ -91,7 +91,7 @@ trace_tbl <- tibble::tribble(
   "r_tilde", "r_nutrient", "8.9e-3", "8.9e-3", "1/(OD*min)", "Eq 10, Table 2, Table 3",
   "phi", "phi_rod", "7.8e-6", "7.8e-6", "1/min", "Eq 10, Table 2, Table 3",
   "alpha", "alpha_abx", "1.4e-8", "5.5e-6", "1/min", "Table 2, Table 3 (LHS-selected)",
-  "gamma", "gamma_trans", "5.4e-3", "5.4e-3", "1/min", "Table 2, Table 3",
+  "gamma", "kmax_transition", "5.4e-3", "5.4e-3", "1/min", "Table 2, Table 3",
   "delta", "delta_rev", "1.8e-3", "1.8e-3", "1/min", "Table 2, Table 3",
   "psi", "psi_sph", "1.2e-5", "1.2e-5", "1/min", "Table 2, Table 3",
   "rho", "rho_kill", "1.7e-3", "1.7e-3", "1/min", "Table 2, Table 3",
@@ -123,11 +123,11 @@ unit in Table 1 and Table 2).
 dim_tbl <- tibble::tribble(
   ~`Equation / observable`, ~`Term`, ~`Factor units`, ~`Resulting units`, ~`Matches LHS?`,
   "d/dt(bact_rod) [OD/min]", "r_growth * nutrient * bact_rod", "(1/min) * (1) * (OD)", "OD/min", "Yes",
-  "d/dt(bact_rod) [OD/min]", "(gamma_trans * A / (t50 + A)) * bact_rod", "(1/min) * (ug/mL)/(ug/mL) * (OD)", "OD/min", "Yes",
+  "d/dt(bact_rod) [OD/min]", "(kmax_transition * A / (t50 + A)) * bact_rod", "(1/min) * (ug/mL)/(ug/mL) * (OD)", "OD/min", "Yes",
   "d/dt(bact_rod) [OD/min]", "delta_rev * bact_spherical", "(1/min) * (OD)", "OD/min", "Yes",
   "d/dt(bact_rod) [OD/min]", "(rho_kill * A / (a50 + A)) * bact_rod", "(1/min) * (ug/mL)/(ug/mL) * (OD)", "OD/min", "Yes",
   "d/dt(bact_rod) [OD/min]", "phi_rod * bact_rod", "(1/min) * (OD)", "OD/min", "Yes",
-  "d/dt(bact_spherical) [OD/min]", "(gamma_trans * A / (t50 + A)) * bact_rod", "(1/min) * (1) * (OD)", "OD/min", "Yes",
+  "d/dt(bact_spherical) [OD/min]", "(kmax_transition * A / (t50 + A)) * bact_rod", "(1/min) * (1) * (OD)", "OD/min", "Yes",
   "d/dt(bact_spherical) [OD/min]", "delta_rev * bact_spherical", "(1/min) * (OD)", "OD/min", "Yes",
   "d/dt(bact_spherical) [OD/min]", "psi_sph * bact_spherical", "(1/min) * (OD)", "OD/min", "Yes",
   "d/dt(meropenem) [ug/(mL*min)]", "alpha_abx * meropenem", "(1/min) * (ug/mL)", "ug/(mL*min)", "Yes",
@@ -481,7 +481,7 @@ ggplot(fig9_df, aes(x = time, y = prop, color = set, linetype = set)) +
 
 Using `Theta2` at `A0 = 2 ug/mL` and `10 ug/mL`, Spalding et al. (2018)
 explored three therapeutic strategies: (a-b) inhibiting the rod-to-spherical
-transition (`gamma_trans`), (c-d) inhibiting reversion (`delta_rev`), and (e-f)
+transition (`kmax_transition`), (c-d) inhibiting reversion (`delta_rev`), and (e-f)
 accelerating spherical-cell lysis (`psi_sph`, representing co-administration of
 antimicrobial peptides that permeabilise exposed spherical cytoplasmic
 membranes). Increasing `psi_sph` to `0.01 /min` rapidly eradicates the
@@ -490,7 +490,7 @@ population even at `2 ug/mL` meropenem.
 ```{r figure-10, fig.height = 7.0}
 t_fig10 <- seq(0, 10000, by = 50)
 sweep_specs <- list(
-  list(param = "gamma_trans", panel_label = "Varying gamma (rod -> spherical)", vals = c(5.4e-3, 1e-3, 1e-4, 1e-5)),
+  list(param = "kmax_transition", panel_label = "Varying gamma (rod -> spherical)", vals = c(5.4e-3, 1e-3, 1e-4, 1e-5)),
   list(param = "delta_rev", panel_label = "Varying delta (spherical -> rod)", vals = c(1.8e-3, 1e-3, 1e-4, 1e-5)),
   list(param = "psi_sph", panel_label = "Varying psi (spherical lysis)", vals = c(1.2e-5, 1e-4, 1e-3, 1e-2))
 )

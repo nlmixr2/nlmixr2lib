@@ -82,7 +82,7 @@ noted.
 | `lustim50`, `lf_ustim50_c` | 0.590, 1.58 | Table 2 theta_11, theta_15 |
 | `etaluge_base` | CV 158.4 % | Results, "IIV for baseline UGE (CV%) was estimated to be 158.4%" |
 | `stim` (Equation 2) | n/a | Equation 2, p. 1411 |
-| `emax_trunc`, `ratio_c50star_auc50_fpg`, `gamma_fpg` | 0.0701, 0.795, 1.47 | Table 2 theta_6, theta_8, theta_9 |
+| `emax_trunc`, `ratio_c50star_auc50_fpg`, `pow_fpg` | 0.0701, 0.795, 1.47 | Table 2 theta_6, theta_8, theta_9 |
 | `lc50star` | 498, FIXED | Table 2 theta_7 (RSE column reads FIXED) |
 | `lf_c50star_c`, `lf_c50star_e` | 0.169, 1.93 | Table 2 theta_19, theta_21 |
 | `d/dt(glucose)` (Equation 3) | n/a | Equation 3, p. 1412 -- **sign corrected, see Errata** |

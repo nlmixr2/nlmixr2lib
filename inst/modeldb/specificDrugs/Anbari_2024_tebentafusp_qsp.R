@@ -167,19 +167,10 @@ Anbari_2024_tebentafusp_qsp <- function() {
   paper_specific_parameters <- c(
     "c1_gp100_total",
     "c_max",
-    "gamma_c_teben",
-    "gamma_ln_teben",
-    "gamma_p_teben",
-    "gamma_t_teben",
     "gp100_cd3_50",
     "il12_50",
     "k_c_btreg",
     "k_cl_teben",
-    "koff_cd28_cd80",
-    "koff_cd28_cd86",
-    "koff_cd80_pdl1",
-    "koff_ctla4_cd80",
-    "koff_gp100_teben",
     "n_gp100_cd3",
     "a_cancer_cell_tcesyn",
     "vol_v_c",
@@ -616,10 +607,10 @@ Anbari_2024_tebentafusp_qsp <- function() {
     q_lymph_node_teben <- fixed(0.0002808); label("Volumetric flow rate of teben between central and TDLN compartmentMeijer 2017... (L/day)")  # Supplementary Data 2 (q_LN_teben = 3.25e-06 milliliter/second)
     q_LD_teben <- fixed(2.16); label("Rate of lymphatic drainage of teben from TDLN to central compartmentZhu 1996,... (1/day)")  # Supplementary Data 2 (q_LD_teben = 0.0015 1/minute)
     k_cl_teben <- fixed(9.95); label("Clearance rate of teben from central compartmentfitted to carvajal 2022; PMID... (L/day)")  # Supplementary Data 2 (k_cl_teben = 9.95 liter/day)
-    gamma_c_teben <- fixed(0.89); label("Volume fraction of interstitial space available to teben in central compartme... (unitless)")  # Supplementary Data 2 (gamma_C_teben = 0.89 dimensionless)
-    gamma_p_teben <- fixed(0.02); label("Volume fraction of interstitial space available to teben in peripheral compar... (unitless)")  # Supplementary Data 2 (gamma_P_teben = 0.02 dimensionless)
-    gamma_t_teben <- fixed(0.522); label("Volume fraction of interstitial space available to teben in tumor compartment... (unitless)")  # Supplementary Data 2 (gamma_T_teben = 0.522 dimensionless)
-    gamma_ln_teben <- fixed(0.2); label("Volume fraction of interstitial space available to teben in TDLN compartmentW... (unitless)")  # Supplementary Data 2 (gamma_LN_teben = 0.2 dimensionless)
+    f_volume_available_c_teben <- fixed(0.89); label("Volume fraction of interstitial space available to teben in central compartme... (unitless)")  # Supplementary Data 2 (gamma_C_teben = 0.89 dimensionless)
+    f_volume_available_p_teben <- fixed(0.02); label("Volume fraction of interstitial space available to teben in peripheral compar... (unitless)")  # Supplementary Data 2 (gamma_P_teben = 0.02 dimensionless)
+    f_volume_available_t_teben <- fixed(0.522); label("Volume fraction of interstitial space available to teben in tumor compartment... (unitless)")  # Supplementary Data 2 (gamma_T_teben = 0.522 dimensionless)
+    f_volume_available_ln_teben <- fixed(0.2); label("Volume fraction of interstitial space available to teben in TDLN compartmentW... (unitless)")  # Supplementary Data 2 (gamma_LN_teben = 0.2 dimensionless)
     kon_pd1_pdl1 <- fixed(518400000); label("kon of PD1-PDL1 binding kon for PD1-PDL1 Cheng 2013, PMID: 23417675 (1/(nM*dm*day))")  # Supplementary Data 2 (kon_PD1_PDL1 = 0.06 1/(micromolarity*nanometer*second))
     k_out_pdl1 <- fixed(50000); label("Expression rate of PDL1 on tumor cells Mimura 2018, PMID: 29034543 (molecule/day)")  # Supplementary Data 2 (k_out_PDL1 = 50000 molecule/day)
     k_in_pdl1 <- fixed(1); label("Degradation rate of PDL1 on tumor cells Hsu 2018, PMID: 30442814 (1/day)")  # Supplementary Data 2 (k_in_PDL1 = 1 1/day)
@@ -918,8 +909,8 @@ Anbari_2024_tebentafusp_qsp <- function() {
     v77 <- k_p1_d1 * k_p1_on * x_A_e_M1p1 * vol_a_e   # Supplementary Data 5 R77: Antigen-MHC unbinding in endosome
     v78 <- k_p1_d1 * k_p1_on * x_A_s_M1p1 * vol_a_s   # Supplementary Data 5 R78: Antigen-MHC unbinding on APC surface
     v79 <- kout * x_A_e_M1p1 * vol_a_e   # Supplementary Data 5 R79: Antigen-MHC translocation
-    v80 <- q_P_teben * (x_V_C_teben/gamma_c_teben - x_V_P_teben/gamma_p_teben)   # Supplementary Data 5 R80: teben diffusive transport to peripheral compartment
-    v82 <- q_lymph_node_teben * (x_V_C_teben/gamma_c_teben - x_V_LN_teben/gamma_ln_teben)   # Supplementary Data 5 R82: teben diffusive transport to lymph node compartment
+    v80 <- q_P_teben * (x_V_C_teben/f_volume_available_c_teben - x_V_P_teben/f_volume_available_p_teben)   # Supplementary Data 5 R80: teben diffusive transport to peripheral compartment
+    v82 <- q_lymph_node_teben * (x_V_C_teben/f_volume_available_c_teben - x_V_LN_teben/f_volume_available_ln_teben)   # Supplementary Data 5 R82: teben diffusive transport to lymph node compartment
     v85 <- k_cl_teben * x_V_C_teben   # Supplementary Data 5 R85: Drug clearance from central compartment
     v88 <- (kon_pd1_pdl1 * (x_syn_T_C1_PD1) * (x_syn_T_C1_PDL1))/avogadro_per_nmol - koff_pd1_pdl1 * x_syn_T_C1_PD1_PDL1   # Supplementary Data 5 R88: binding and unbinding of PD1 PDL1 in synapse
     v89 <- (kon_pd1_pdl2 * (x_syn_T_C1_PD1) * (x_syn_T_C1_PDL2))/avogadro_per_nmol - koff_pd1_pdl2 * x_syn_T_C1_PD1_PDL2   # Supplementary Data 5 R89: binding and unbinding of PD1 PDL2 in synapse
@@ -1024,7 +1015,7 @@ Anbari_2024_tebentafusp_qsp <- function() {
     v40 <- k_t1_act * H_mAPC * H_P1 * x_V_LN_nT1 * n_t1_clones   # Supplementary Data 5 R40: Naive T cell activation
     v51 <- q_T1_T_in * vol_V_T * x_V_C_T1 * (C_total^2/(C_total^2 + kc_rec))   # Supplementary Data 5 R51: T cell transport into the tumor compartment
     v55 <- k_apc_death * (apc0_t * vol_V_T - x_V_T_APC)   # Supplementary Data 5 R55: APC recruitment/death in the tumour
-    v84 <- q_LD_teben * vol_V_T * x_V_LN_teben/gamma_ln_teben   # Supplementary Data 5 R84: teben convective transport from lymph node to central
+    v84 <- q_LD_teben * vol_V_T * x_V_LN_teben/f_volume_available_ln_teben   # Supplementary Data 5 R84: teben convective transport from lymph node to central
     v134 <- q_T0_T_in * vol_V_T * x_V_C_Th * (C_total^2/(C_total^2 + kc_rec))   # Supplementary Data 5 R134: T cell transport into the tumor compartment
     vc1 <- k_t0_act * H_APC * H_P0 * x_V_LN_nT0   # restored from Treg_module.m: Naive T cell activation nT0 consumed
     vc3 <- k_t1_act * H_mAPC * H_P1 * x_V_LN_nT1   # restored from Teff_module.m: Naive T cell activation nT1 consumed
@@ -1042,8 +1033,8 @@ Anbari_2024_tebentafusp_qsp <- function() {
     v64 <- k_p0_up * cell * x_V_T_P0 * vol_v_e   # Supplementary Data 5 R64: Antigen uptake by mature antigen presenting cells
     v72 <- k_xp1_deg * x_V_T_P1 * vol_V_T   # Supplementary Data 5 R72: Free antigen degradation
     v73 <- k_p1_up * cell * x_V_T_P1 * vol_v_e   # Supplementary Data 5 R73: Antigen uptake by mature antigen presenting cells
-    v81 <- q_T_teben * (x_V_C_teben/gamma_c_teben - x_V_T_teben/gamma_t_teben)   # Supplementary Data 5 R81: teben diffusive transport to tumor compartment
-    v83 <- q_LD_teben * vol_V_T * x_V_T_teben/gamma_t_teben   # Supplementary Data 5 R83: teben convective transport from tumor to lymph node
+    v81 <- q_T_teben * (x_V_C_teben/f_volume_available_c_teben - x_V_T_teben/f_volume_available_t_teben)   # Supplementary Data 5 R81: teben diffusive transport to tumor compartment
+    v83 <- q_LD_teben * vol_V_T * x_V_T_teben/f_volume_available_t_teben   # Supplementary Data 5 R83: teben convective transport from tumor to lymph node
     v86 <- k_out_pdl1 * x_V_T_IFNg/(x_V_T_IFNg + ifng_50_ind) * (1 - x_syn_T_C1_PDL1_total/(c1_pdl1_base * r_pdl1_ifng/a_cancer_cell))   # Supplementary Data 5 R86: Translocation of PDL1 between cell surface and cytoplasm
     v87 <- k_out_pdl1 * r_pdl2c1 * x_V_T_IFNg/(x_V_T_IFNg + ifng_50_ind) * (1 - x_syn_T_C1_PDL2_total/(c1_pdl1_base * r_pdl1_ifng/a_cancer_cell * r_pdl2c1))   # Supplementary Data 5 R87: Translocation of PDL2 between cell surface and cytoplasm
     v104 <- k_out_pdl1 * x_V_T_IFNg/(x_V_T_IFNg + ifng_50_ind) * (1 - x_syn_T_APC_PDL1_total/(apc_pdl1_base * r_pdl1_ifng/a_cancer_cell))   # Supplementary Data 5 R104: Translocation of PDL1 between cell surface and cytoplasm

@@ -114,7 +114,6 @@ AsinPrieto_2021_hepatitisB_qsp <- function() {
     "hbsag50_ifna",
     "slp_ifna_nk",
     "hbv50_ctl_prol",
-    "gamma_ctl",
     "treg50_ctl_exh",
     "ctl50_treg_prol",
     "dc50_ctl_prol",
@@ -362,7 +361,7 @@ AsinPrieto_2021_hepatitisB_qsp <- function() {
     hbsag50_ifna    <- 2.2e11    ; label("Liver HBsAg inhibiting 50% of DC-induced IFN-alpha synthesis (molecule/mL)") # Table S1 HBsAg_LV_50_IFNa
     slp_ifna_nk     <- 5.25      ; label("Fractional change in NK activation per unit IFN-alpha (mL/pg)")   # Table S1 SLP_IFNa_NK
     hbv50_ctl_prol  <- 10        ; label("HBV triggering 50% of maximal CTL proliferation (virion/mL)")     # Table S1 HBV_50_CTL_prol
-    gamma_ctl       <- 4         ; label("Shape parameter of HBV effect on CTL proliferation (unitless)")   # Table S1 gamma_CTL
+    hill_ctl       <- 4         ; label("Shape parameter of HBV effect on CTL proliferation (unitless)")   # Table S1 gamma_CTL
     treg50_ctl_exh  <- 1e6       ; label("Treg triggering 50% of maximal CTL exhaustion (cell/mL)")         # Table S1 Treg_50_CTL_exh
     ctl50_treg_prol <- 1e6       ; label("Activated CTL triggering 50% of maximal Treg proliferation (cell/mL)") # Table S1 CTL_50_Treg_prol
     dc50_ctl_prol   <- 1         ; label("Activated DC triggering 50% of maximal CTL proliferation in lymph node (cell/mL)") # Table S1 DC_50_CTL_prol
@@ -390,7 +389,7 @@ AsinPrieto_2021_hepatitisB_qsp <- function() {
 
     # Hill enablers (exponent 4 as printed in eq 6, 7, 14, 17, 37, 40, 41)
     act_DC_HBV <- HBV_LV^4 / (HBV_LV^4 + hbv50_dc^4)                              # eq 6, 7
-    prol_CTL_HBV <- HBV_LV^gamma_ctl / (HBV_LV^gamma_ctl + hbv50_ctl_prol^gamma_ctl) # eq 14
+    prol_CTL_HBV <- HBV_LV^hill_ctl / (HBV_LV^hill_ctl + hbv50_ctl_prol^hill_ctl) # eq 14
     exh_Treg <- Treg_LV^4 / (Treg_LV^4 + treg50_ctl_exh^4)                        # eq 14, 15
     prol_Treg_CTL <- CTLa_LV^4 / (CTLa_LV^4 + ctl50_treg_prol^4)                  # eq 17
     prol_CTL_DC <- DCa_LN^4 / (DCa_LN^4 + dc50_ctl_prol^4)                        # eq 37

@@ -44,17 +44,7 @@ Phan_2024_bamlanivimab_proliferation_qsp <- function() {
     "virus_sensitive",
     "virus_resistant"
   )
-  paper_specific_parameters <- c(
-    "delta_max_ratio",
-    "dur_bam",
-    "gamma_c_ratio",
-    "le10",
-    "le20",
-    "logitbeta_ratio",
-    "lsigma_adapt",
-    "ltarget0",
-    "lt_adapt"
-  )
+  paper_specific_parameters <- c("dur_bam", "ratio_kel_complex_virus", "le10", "le20", "lsigma_adapt", "lt_adapt")
 
   units <- list(
     time = "day",
@@ -181,7 +171,7 @@ Phan_2024_bamlanivimab_proliferation_qsp <- function() {
     label("BAM-spike association rate constant kon (1/(M*s))") # Methods 'Population fitting' and Supplement Table C: kon = 5.5 x 10^5 1/(M*s), fixed
     lkoff <- fixed(log(2.5e-5))
     label("BAM-spike dissociation rate constant koff (1/s)") # Methods 'Population fitting' and Supplement Table C: koff = 2.5 x 10^-5 1/s, fixed
-    gamma_c_ratio <- fixed(3)
+    ratio_kel_complex_virus <- fixed(3)
     label("Immune-complex clearance rate as a multiple of c, gamma1/c (unitless)") # Methods 'Population fitting' and Supplement Section D / Table C: gamma = 3c
     lkel <- fixed(log(0.0394))
     label("Bamlanivimab serum decay rate alpha (1/day)") # Supplement Section G: alpha = 0.0394 per day (FDA value used where individual BAM levels were unavailable); per-participant values in Supplement Table A
@@ -229,7 +219,7 @@ Phan_2024_bamlanivimab_proliferation_qsp <- function() {
     # (1 ug/mL = 6.85 x 10^-9 M) and 86400 s/day; koff from 1/s to 1/day.
     kon <- exp(lkon) * 6.85e-9 * 86400
     koff <- exp(lkoff) * 86400
-    gamma_complex <- gamma_c_ratio * kel_virus
+    kel_complex <- ratio_kel_complex_virus * kel_virus
 
     # Eq. 3: adaptive immunity raises the infected-cell loss rate from delta
     # towards deltaM from t* onwards.
@@ -263,7 +253,7 @@ Phan_2024_bamlanivimab_proliferation_qsp <- function() {
     d/dt(virus_sensitive) <- p_virus * (1 - f_mutation) * infected_sensitive -
       kon * virus_sensitive * central + koff * complex - kel_virus * virus_sensitive
     d/dt(complex) <- kon * virus_sensitive * central - koff * complex -
-      gamma_complex * complex
+      kel_complex * complex
     d/dt(virus_resistant) <- p_virus * infected_resistant +
       f_mutation * p_virus * infected_sensitive - kel_virus * virus_resistant
 

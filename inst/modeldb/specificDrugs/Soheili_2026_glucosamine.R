@@ -69,17 +69,7 @@ Soheili_2026_glucosamine <- function() {
   # quantities with no canonical compartment role; womacpain is the
   # registered WOMAC pain subscale output, here on the 0-100 normalized scale.
   paper_specific_compartments <- c("gag", "jsw")
-  paper_specific_parameters <- c(
-    "alpha_struct",
-    "beta_drug",
-    "ceff_ref",
-    "gag0",
-    "gamma_jsw",
-    "jsw0",
-    "lfhcl",
-    "lfsulfate",
-    "pain0"
-  )
+  paper_specific_parameters <- c("ceff_ref", "gag0", "pow_jsw", "jsw0", "lfhcl", "lfsulfate", "pain0")
 
   compartmentData <- list(
     gag = list(
@@ -145,7 +135,7 @@ Soheili_2026_glucosamine <- function() {
     label("Initial GAG content, normalized to the healthy reference; paper: GAG0 (fraction)") # Table 4 'GAG0' = 0.95, assumed (mild OA)
     jsw0 <- fixed(4.2)
     label("Baseline joint space width; paper: JSW0 (mm)") # Table 4 'JSW0' = 4.2 mm (Reginster 2001; Pavelka 2002)
-    gamma_jsw <- fixed(1.0)
+    pow_jsw <- fixed(1.0)
     label("Exponent of the JSW-GAG power relationship; paper: gamma (unitless)") # Table 4 'gamma' = 1.0, fixed (linear)
     kon_placebo <- fixed(0.02)
     label("Onset rate constant of the placebo response on pain; paper: kpl (1/day)") # Table 4 'kpl' = 0.02 day-1, fixed
@@ -223,7 +213,7 @@ Soheili_2026_glucosamine <- function() {
     gag_b <- min(max(gag, 0.50), 1.05)
 
     # Module C: joint space width (Methods equation; Appendix S1.3).
-    jsw <- jsw0 * (gag_b / gag0_i)^gamma_jsw
+    jsw <- jsw0 * (gag_b / gag0_i)^pow_jsw
     jswcfb <- jsw - jsw0
 
     # Module C: WOMAC pain, 0-100 normalized scale (Methods equation;

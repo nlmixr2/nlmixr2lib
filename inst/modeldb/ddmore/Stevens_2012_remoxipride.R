@@ -23,7 +23,7 @@ Stevens_2012_remoxipride <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lk_release", "lf_total", "lfk40", "f_systemic", "lstdm", "gamma_prl")
+  paper_specific_parameters <- c("lk_release", "lf_total", "lfk40", "f_systemic", "lstdm")
 
   compartmentData <- list(
     depot = list(analyte = "remoxipride", units = "mg", specimen = "administration site", verified = FALSE),
@@ -89,7 +89,7 @@ Stevens_2012_remoxipride <- function() {
     lstdm       <- log(0.125);  label("Positive-feedback synthesis-stimulation slope stdm (1/(ug/L))")             # TH16, .lst L1284
     cov_studydd_bsl <- -0.290;    label("Double-dosing-study effect on the typical baseline prolactin; additive on (1 + e * STUDY_DD); reference is single-dose (unitless)") # TH17, .lst L1284
     lk_release  <- log(0.740);  label("Lactotroph -> plasma prolactin release rate k_release = K67 (1/h)")         # TH18, .lst L1284
-    gamma_prl   <- fixed(1.00); label("Hill coefficient on the remoxipride brain-ECF stimulation of prolactin release; FIX 1 -> hyperbolic Emax (unitless)") # TH19 FIX, .lst L1284
+    hill_prl   <- fixed(1.00); label("Hill coefficient on the remoxipride brain-ECF stimulation of prolactin release; FIX 1 -> hyperbolic Emax (unitless)") # TH19 FIX, .lst L1284
 
     # IIV. The .mod fits ETA(1..3) but $OMEGA fixes ETA(2) and ETA(3) to 0
     # in the production run (only the BSL eta is non-zero). Variance from
@@ -180,8 +180,8 @@ Stevens_2012_remoxipride <- function() {
     # normalized amount-per-(L/kg) since V4 is L/kg, so CP carries an
     # extra factor of kg (mg.kg/L). EC50 is on the same scale.
     cp_brain <- brain_csf / vbrain
-    eff_num  <- emax_prl * cp_brain^gamma_prl
-    eff_den  <- ec50_prl^gamma_prl + cp_brain^gamma_prl
+    eff_num  <- emax_prl * cp_brain^hill_prl
+    eff_den  <- ec50_prl^hill_prl + cp_brain^hill_prl
     eff      <- 1 + eff_num / (eff_den + 1e-30)                                     # .mod L82
 
     # Positive feedback floor: the synthesis stimulation uses A(7) but

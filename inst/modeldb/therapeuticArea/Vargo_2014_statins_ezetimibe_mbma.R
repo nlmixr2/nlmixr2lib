@@ -150,7 +150,7 @@ Vargo_2014_statins_ezetimibe_mbma <- function() {
     notes = "MBMA at the study-arm level: each data point is the mean LDL-C response in a group of patients at a particular time point in a single trial arm, with the associated normally distributed variance weighted by arm sample size. The model is intended for simulating study-arm-mean percent change in LDL-C and is NOT suitable for individual-subject simulation. Between-trial variances on Emax and ED50 were estimated and found non-significant; the paper fixed them to zero. Steady-state effect was confirmed after at least 4 weeks of treatment so the model has no time component (time did not significantly modify Emax). See Vargo 2014 Methods and Table 2 for the cohort breakdown by treatment."
   )
 
-  paper_specific_parameters <- c("ratio_red_flv", "ratio_red_lov", "gamma_se")
+  paper_specific_parameters <- c("ratio_red_flv", "ratio_red_lov")
 
   ini({
     # ============================================================
@@ -249,7 +249,7 @@ Vargo_2014_statins_ezetimibe_mbma <- function() {
     # f_ezetimibe * (1 - gamma * f_statin) where f_* are magnitudes.
     # gamma > 0 implies sub-additive interaction at non-zero statin dose.
     # ============================================================
-    gamma_se <- 0.523
+    interaction_statin_ezetimibe <- 0.523
     label("Statin x ezetimibe interaction coefficient; Eq 3 (unitless)")  # Vargo 2014 Table 3 gamma
 
     # ============================================================
@@ -347,7 +347,7 @@ Vargo_2014_statins_ezetimibe_mbma <- function() {
                    ((CONMED_EZT_DOSE ^ hill_ezt) + (ed50_ezt ^ hill_ezt))
 
     # ----- Combination (Eq 3) on the magnitude scale -----
-    f_combination_mag <- f_statin + f_ezetimibe * (1 - gamma_se * f_statin)
+    f_combination_mag <- f_statin + f_ezetimibe * (1 - interaction_statin_ezetimibe * f_statin)
 
     # ----- Output: signed fractional change in LDL-C from baseline ----
     # Cc is overloaded here as the single-output observation per nlmixr2lib

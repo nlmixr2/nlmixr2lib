@@ -100,7 +100,7 @@ Chen_2017_TB_MTP_rifampicin_mouse <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lf0_untreated", "gamma_fd_r", "lksd_rif")
+  paper_specific_parameters <- c("lf0_untreated", "lksd_rif")
 
   ini({
     # ---- Rifampicin PK: all FIXED from the upstream mouse popPK (S2 $THETA 1-6) ----
@@ -177,7 +177,7 @@ Chen_2017_TB_MTP_rifampicin_mouse <- function() {
     label("FGIC50: rifampicin concentration at half of FGImax (ug/mL)")
     # Table 1: FGIC50 = 0.0397 ug/mL, RSE 50.2%.
 
-    gamma_fd_r <- 2.19
+    hill_fd_r <- 2.19
     label("Sigmoidicity of the fast-multiplying death sigmoid Emax (unitless)")
     # Table 1: gamma = 2.19, RSE 7.2%.
 
@@ -253,7 +253,7 @@ Chen_2017_TB_MTP_rifampicin_mouse <- function() {
     # max(Cc, 0): past washout, integration noise can take Cc slightly
     # negative, where the non-integer Hill power is NaN.
     Cc_pos <- max(Cc, 0)
-    efd <- fdemax * Cc_pos^gamma_fd_r / (fdec50^gamma_fd_r + Cc_pos^gamma_fd_r) # death of F (Eq. 4)
+    efd <- fdemax * Cc_pos^hill_fd_r / (fdec50^hill_fd_r + Cc_pos^hill_fd_r) # death of F (Eq. 4)
     esd <- sdk * Cc # death of S (Eq. 5)
 
     # ---- Three-state bacterial system (Eqs. 6-8) ----

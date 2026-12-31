@@ -117,7 +117,7 @@ Table S3. The table below collates them.
 | `lkm_ac`               | KM (acMMAE)                | 0.604 ng/mL     | Table 1, theta8  |
 | `clss_emax`            | CL_SS,EMAX                 | 0.223           | Table 1, theta9  |
 | `lt50_mo`              | T50 (months)               | 3.53 months     | Table 1, theta10 |
-| `gamma_ns`             | gamma                      | 2.27            | Table 1, theta11 |
+| `cl_time_hill`             | gamma                      | 2.27            | Table 1, theta11 |
 | `lvc_mmae`             | V_MMAE (apparent)          | 82.2 L          | Table 1, theta12 |
 | `lcl_mmae`             | CL_MMAE (apparent)         | 1.89 L/hour     | Table 1, theta13 |
 | `lq_mmae`              | Q_MMAE (apparent)          | 36.3 L/hour     | Table 1, theta14 |

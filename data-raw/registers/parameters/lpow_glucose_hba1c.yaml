@@ -1,10 +1,14 @@
 names:
 - lpow_glucose_hba1c
+- pow_glucose_hba1c
 type: model-family-param
 role: Parameters of one mechanism that these papers reuse.
 name_notes:
   lpow_glucose_hba1c: Log of the exponent on glucose (or the glucose ratio to baseline) in the rate of HbA1c formation, `kin_hba1c * glucose^pow_glucose_hba1c`.
+  pow_glucose_hba1c: The same exponent estimated on the natural scale.
 example_models:
+- Fayette_2023_empagliflozin.R
+- Johnston_2021_empagliflozin_MEASE1.R
 - Sokolov_2023_dapagliflozin.R
 - Stringer_2014_sipoglitazar.R
 - Tan_2025_adomeglivant_fhh.R

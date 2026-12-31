@@ -56,13 +56,6 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     "k_cl_apd1",
     "k_cl_apdl1",
     "k_vas_deg",
-    "koff_cd28_cd80",
-    "koff_cd28_cd86",
-    "koff_cd80_pdl1",
-    "koff_ctla4_actla4",
-    "koff_ctla4_cd80",
-    "koff_pd1_apd1",
-    "koff_pdl1_apdl1",
     "vol_v_c",
     "vol_v_p",
     "kc_nabp",
@@ -222,28 +215,28 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     q_lymph_node_apd1 <- fixed(0.0002808); label("Volumetric flow rate of aPD1 between central and TDLN compartment(Meijer 2017, PMID: ... (L/day)")  # Ippolito Table S2 (q_LN_aPD1 = 3.25e-06 milliliter/second)
     q_LD_aPD1 <- fixed(2.16); label("Rate of lymphatic drainage of aPD1 from TDLN to central compartment(Zhu 1996, PMID: 8... (1/day)")  # Ippolito Table S2 (q_LD_aPD1 = 0.0015 1/minute)
     k_cl_apd1 <- fixed(0.315); label("Clearance rate of aPD1 from central compartment(Ahamadi 2016, PMID: 27863186) (L/day)")  # Ippolito Table S2 (k_cl_aPD1 = 0.315 liter/day)
-    gamma_c_apd1 <- fixed(0.698); label("Volume fraction of interstitial space available to aPD1 in central compartment(Ahamad... (unitless)")  # Ippolito Table S2 (gamma_C_aPD1 = 0.698 dimensionless)
-    gamma_p_apd1 <- fixed(0.0789); label("Volume fraction of interstitial space available to aPD1 in peripheral compartment(Aha... (unitless)")  # Ippolito Table S2 (gamma_P_aPD1 = 0.0789 dimensionless)
-    gamma_t_apd1 <- fixed(0.522); label("Volume fraction of interstitial space available to aPD1 in tumor compartment(Coughlin... (unitless)")  # Ippolito Table S2 (gamma_T_aPD1 = 0.522 dimensionless)
-    gamma_ln_apd1 <- fixed(0.2); label("Volume fraction of interstitial space available to aPD1 in TDLN compartment(Wang 2019... (unitless)")  # Ippolito Table S2 (gamma_LN_aPD1 = 0.2 dimensionless)
+    f_volume_available_c_apd1 <- fixed(0.698); label("Volume fraction of interstitial space available to aPD1 in central compartment(Ahamad... (unitless)")  # Ippolito Table S2 (gamma_C_aPD1 = 0.698 dimensionless)
+    f_volume_available_p_apd1 <- fixed(0.0789); label("Volume fraction of interstitial space available to aPD1 in peripheral compartment(Aha... (unitless)")  # Ippolito Table S2 (gamma_P_aPD1 = 0.0789 dimensionless)
+    f_volume_available_t_apd1 <- fixed(0.522); label("Volume fraction of interstitial space available to aPD1 in tumor compartment(Coughlin... (unitless)")  # Ippolito Table S2 (gamma_T_aPD1 = 0.522 dimensionless)
+    f_volume_available_ln_apd1 <- fixed(0.2); label("Volume fraction of interstitial space available to aPD1 in TDLN compartment(Wang 2019... (unitless)")  # Ippolito Table S2 (gamma_LN_aPD1 = 0.2 dimensionless)
     q_P_aPDL1 <- fixed(0.75168); label("Volumetric flow rate of aPDL1 between central and peripheral compartment(Stroh 2017, ... (L/day)")  # Ippolito Table S2 (q_P_aPDL1 = 8.7e-06 liter/second)
     q_T_aPDL1 <- fixed(0.00736128); label("Volumetric flow rate of aPDL1 between central and tumor compartment(Wang 2019, PMID: ... (L/day)")  # Ippolito Table S2 (q_T_aPDL1 = 8.52e-05 milliliter/second)
     q_lymph_node_apdl1 <- fixed(0.0002808); label("Volumetric flow rate of aPDL1 between central and TDLN compartment(Meijer 2017, PMID:... (L/day)")  # Ippolito Table S2 (q_LN_aPDL1 = 3.25e-06 milliliter/second)
     q_LD_aPDL1 <- fixed(2.16); label("Rate of lymphatic drainage of aPDL1 from TDLN to central compartment(Zhu 1996, PMID: ... (1/day)")  # Ippolito Table S2 (q_LD_aPDL1 = 0.0015 1/minute)
     k_cl_apdl1 <- fixed(0.324); label("Clearance rate of aPDL1 from central compartment(Stroh 2017, PMID: 27981577) (L/day)")  # Ippolito Table S2 (k_cl_aPDL1 = 0.324 liter/day)
-    gamma_c_apdl1 <- fixed(0.61); label("Volume fraction of interstitial space available to aPDL1 in central compartment(Stroh... (unitless)")  # Ippolito Table S2 (gamma_C_aPDL1 = 0.61 dimensionless)
-    gamma_p_apdl1 <- fixed(0.068); label("Volume fraction of interstitial space available to aPDL1 in peripheral compartment(St... (unitless)")  # Ippolito Table S2 (gamma_P_aPDL1 = 0.068 dimensionless)
-    gamma_t_apdl1 <- fixed(0.522); label("Volume fraction of interstitial space available to aPDL1 in tumor compartment(Coughli... (unitless)")  # Ippolito Table S2 (gamma_T_aPDL1 = 0.522 dimensionless)
-    gamma_ln_apdl1 <- fixed(0.2); label("Volume fraction of interstitial space available to aPDL1 in TDLN compartment(Wang 201... (unitless)")  # Ippolito Table S2 (gamma_LN_aPDL1 = 0.2 dimensionless)
+    f_volume_available_c_apdl1 <- fixed(0.61); label("Volume fraction of interstitial space available to aPDL1 in central compartment(Stroh... (unitless)")  # Ippolito Table S2 (gamma_C_aPDL1 = 0.61 dimensionless)
+    f_volume_available_p_apdl1 <- fixed(0.068); label("Volume fraction of interstitial space available to aPDL1 in peripheral compartment(St... (unitless)")  # Ippolito Table S2 (gamma_P_aPDL1 = 0.068 dimensionless)
+    f_volume_available_t_apdl1 <- fixed(0.522); label("Volume fraction of interstitial space available to aPDL1 in tumor compartment(Coughli... (unitless)")  # Ippolito Table S2 (gamma_T_aPDL1 = 0.522 dimensionless)
+    f_volume_available_ln_apdl1 <- fixed(0.2); label("Volume fraction of interstitial space available to aPDL1 in TDLN compartment(Wang 201... (unitless)")  # Ippolito Table S2 (gamma_LN_aPDL1 = 0.2 dimensionless)
     q_P_aCTLA4 <- fixed(0.4605984); label("Volumetric flow rate of aCTLA4 between central and peripheral compartment(Wang 2014, ... (L/day)")  # Ippolito Table S2 (q_P_aCTLA4 = 5.331e-06 liter/second)
     q_T_aCTLA4 <- fixed(0.00736128); label("Volumetric flow rate of aCTLA4 between central and tumor compartment(Wang 2019, PMID:... (L/day)")  # Ippolito Table S2 (q_T_aCTLA4 = 8.52e-05 milliliter/second)
     q_lymph_node_actla4 <- fixed(0.0002808); label("Volumetric flow rate of aCTLA4 between central and TDLN compartment(Meijer 2017, PMID... (L/day)")  # Ippolito Table S2 (q_LN_aCTLA4 = 3.25e-06 milliliter/second)
     q_LD_aCTLA4 <- fixed(2.16); label("Rate of lymphatic drainage of aCTLA4 from TDLN to central compartment(Zhu 1996, PMID:... (1/day)")  # Ippolito Table S2 (q_LD_aCTLA4 = 0.0015 1/minute)
     k_cl_actla4 <- fixed(0.3276); label("Clearance rate of aCTLA4 from central compartment(Wang 2014, PMID: 24737343) (L/day)")  # Ippolito Table S2 (k_cl_aCTLA4 = 0.3276 liter/day)
-    gamma_c_actla4 <- fixed(0.794); label("Volume fraction of interstitial space available to aCTLA4 in central compartment(Wang... (unitless)")  # Ippolito Table S2 (gamma_C_aCTLA4 = 0.794 dimensionless)
-    gamma_p_actla4 <- fixed(0.062); label("Volume fraction of interstitial space available to aCTLA4 in peripheral compartment(W... (unitless)")  # Ippolito Table S2 (gamma_P_aCTLA4 = 0.062 dimensionless)
-    gamma_t_actla4 <- fixed(0.522); label("Volume fraction of interstitial space available to aCTLA4 in tumor compartment(Coughl... (unitless)")  # Ippolito Table S2 (gamma_T_aCTLA4 = 0.522 dimensionless)
-    gamma_ln_actla4 <- fixed(0.2); label("Volume fraction of interstitial space available to aCTLA4 in TDLN compartment(Wang 20... (unitless)")  # Ippolito Table S2 (gamma_LN_aCTLA4 = 0.2 dimensionless)
+    f_volume_available_c_actla4 <- fixed(0.794); label("Volume fraction of interstitial space available to aCTLA4 in central compartment(Wang... (unitless)")  # Ippolito Table S2 (gamma_C_aCTLA4 = 0.794 dimensionless)
+    f_volume_available_p_actla4 <- fixed(0.062); label("Volume fraction of interstitial space available to aCTLA4 in peripheral compartment(W... (unitless)")  # Ippolito Table S2 (gamma_P_aCTLA4 = 0.062 dimensionless)
+    f_volume_available_t_actla4 <- fixed(0.522); label("Volume fraction of interstitial space available to aCTLA4 in tumor compartment(Coughl... (unitless)")  # Ippolito Table S2 (gamma_T_aCTLA4 = 0.522 dimensionless)
+    f_volume_available_ln_actla4 <- fixed(0.2); label("Volume fraction of interstitial space available to aCTLA4 in TDLN compartment(Wang 20... (unitless)")  # Ippolito Table S2 (gamma_LN_aCTLA4 = 0.2 dimensionless)
     k_out_pdl1 <- fixed(50000); label("Expression rate of PDL1 on tumor cells (Mimura 2018, PMID: 29034543) (molecule/day)")  # Ippolito Table S2 (k_out_PDL1 = 50000 molecule/day)
     k_in_pdl1 <- fixed(1); label("Degradation rate of PDL1 on tumor cells (Hsu 2018, PMID: 30442814) (1/day)")  # Ippolito Table S2 (k_in_PDL1 = 1 1/day)
     r_pdl1_ifng <- fixed(6); label("Number of folds increase of PDL1 expression by IFNg (Shin 2017, PMID: 27903500) (unitless)")  # Ippolito Table S2 (r_PDL1_IFNg = 6 dimensionless)
@@ -475,28 +468,28 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     p_q_LN_aPD1 <- q_lymph_node_apd1
     p_q_LD_aPD1 <- q_LD_aPD1
     p_k_cl_aPD1 <- k_cl_apd1
-    p_gamma_C_aPD1 <- gamma_c_apd1
-    p_gamma_P_aPD1 <- gamma_p_apd1
-    p_gamma_T_aPD1 <- gamma_t_apd1
-    p_gamma_LN_aPD1 <- gamma_ln_apd1
+    p_gamma_C_aPD1 <- f_volume_available_c_apd1
+    p_gamma_P_aPD1 <- f_volume_available_p_apd1
+    p_gamma_T_aPD1 <- f_volume_available_t_apd1
+    p_gamma_LN_aPD1 <- f_volume_available_ln_apd1
     p_q_P_aPDL1 <- q_P_aPDL1
     p_q_T_aPDL1 <- q_T_aPDL1
     p_q_LN_aPDL1 <- q_lymph_node_apdl1
     p_q_LD_aPDL1 <- q_LD_aPDL1
     p_k_cl_aPDL1 <- k_cl_apdl1
-    p_gamma_C_aPDL1 <- gamma_c_apdl1
-    p_gamma_P_aPDL1 <- gamma_p_apdl1
-    p_gamma_T_aPDL1 <- gamma_t_apdl1
-    p_gamma_LN_aPDL1 <- gamma_ln_apdl1
+    p_gamma_C_aPDL1 <- f_volume_available_c_apdl1
+    p_gamma_P_aPDL1 <- f_volume_available_p_apdl1
+    p_gamma_T_aPDL1 <- f_volume_available_t_apdl1
+    p_gamma_LN_aPDL1 <- f_volume_available_ln_apdl1
     p_q_P_aCTLA4 <- q_P_aCTLA4
     p_q_T_aCTLA4 <- q_T_aCTLA4
     p_q_LN_aCTLA4 <- q_lymph_node_actla4
     p_q_LD_aCTLA4 <- q_LD_aCTLA4
     p_k_cl_aCTLA4 <- k_cl_actla4
-    p_gamma_C_aCTLA4 <- gamma_c_actla4
-    p_gamma_P_aCTLA4 <- gamma_p_actla4
-    p_gamma_T_aCTLA4 <- gamma_t_actla4
-    p_gamma_LN_aCTLA4 <- gamma_ln_actla4
+    p_gamma_C_aCTLA4 <- f_volume_available_c_actla4
+    p_gamma_P_aCTLA4 <- f_volume_available_p_actla4
+    p_gamma_T_aCTLA4 <- f_volume_available_t_actla4
+    p_gamma_LN_aCTLA4 <- f_volume_available_ln_actla4
     p_k_out_PDL1 <- k_out_pdl1
     p_k_in_PDL1 <- k_in_pdl1
     p_r_PDL1_IFNg <- r_pdl1_ifng

@@ -35,7 +35,6 @@ CalvoGallego_2022_alendronate_qsp <- function() {
     "t_pmo_onset",
     "d_obu",
     "d_obp",
-    "delta_oba",
     "d_ocu",
     "d_ocp",
     "a_oca",
@@ -47,12 +46,9 @@ CalvoGallego_2022_alendronate_qsp <- function() {
     "k_res_nom",
     "k_form_ratio",
     "eta_ocy",
-    "alpha_tgfb",
     "oca_ref_tgfb",
     "mcsf_conc",
-    "beta_pth",
     "deg_pth",
-    "beta_no",
     "deg_no",
     "no_max",
     "aa_no_eq",
@@ -60,25 +56,18 @@ CalvoGallego_2022_alendronate_qsp <- function() {
     "lambda_c_nopth",
     "n_rank_ocp",
     "k_rank_rankl",
-    "beta_opg",
     "deg_opg",
     "opg_max",
     "k_opg_rankl",
-    "beta_rankl_obp",
-    "beta_rankl_ocy",
     "n_rankl_obp_max",
     "deg_rankl",
-    "beta_scl",
     "deg_scl_0",
     "scl_max",
     "deg_scl_lrp5",
     "wnt_conc",
     "lrp5_per_cell",
-    "gamma_pmo",
     "t50_pmo",
     "omega_mech",
-    "gamma_rep",
-    "gamma_act",
     "nu_poisson",
     "xkappa_min",
     "rho_min",
@@ -87,9 +76,7 @@ CalvoGallego_2022_alendronate_qsp <- function() {
     "delta2_dam",
     "n_cycles",
     "dam50",
-    "gamma_dam",
     "rho_dam",
-    "alpha_dam",
     "c1_fatig",
     "sig_macro_ls",
     "sig_macro_hip",
@@ -393,7 +380,7 @@ CalvoGallego_2022_alendronate_qsp <- function() {
     label("Maximum PMO-induced RANKL production rate, P_RANKL^PMO,max (pM/day)") # fu_modelparameters.m(57) = 8; Supp Table S1
     tau_pmo <- fixed(20.0)
     label("Characteristic decay time of sclerostin degradation in PMO, tau_PMO (year)") # fu_modelparameters.m(58) = 20 years; Supp Table S1
-    gamma_pmo <- fixed(0.800802)
+    hill_pmo <- fixed(0.800802)
     label("Shape factor of sigmoidal PMO RANKL increase, gamma (unitless)") # fu_modelparameters.m(59) = 0.800802; Supp Table S1 = 0.8
     t50_pmo <- fixed(300.0)
     label("Time to 50% of maximum PMO RANKL production, delta_PMO (day)") # fu_modelparameters.m(60) = 300 days; Supp Table S1
@@ -405,9 +392,9 @@ CalvoGallego_2022_alendronate_qsp <- function() {
     label("Homeostatic level of mechanical regulation functions, omega (unitless)") # fu_modelparameters.m(61) = 0.95
     tau_eq <- fixed(0.006652)
     label("Homeostatic bone matrix strain energy density, tau_eq (MPa)") # fu_modelparameters.m(62) = 6.652e-3 MPa
-    gamma_rep <- fixed(8.01559)
+    hill_rep <- fixed(8.01559)
     label("Sigmoidicity of mechanical repression of sclerostin, gamma_rep (unitless)") # fu_modelparameters.m(63) = 8.01559; Supp Table S1 = 8
-    gamma_act <- fixed(7.0)
+    hill_act <- fixed(7.0)
     label("Sigmoidicity of mechanical activation of NO, gamma_act (unitless)") # fu_modelparameters.m(64) = 7; Supp Table S1 = 7
     nu_poisson <- fixed(0.3)
     label("Poisson ratio of isotropic bone tissue, nu (unitless)") # fu_micromech_V3.m nu = 0.3
@@ -429,7 +416,7 @@ CalvoGallego_2022_alendronate_qsp <- function() {
     label("Daily mechanical loading cycles, N_dot (1/day)") # fu_modelparameters.m(47) = 1e4 cycles/day
     dam50 <- fixed(0.15)
     label("Microdamage level for half-maximal RANKL upregulation, K_dam (unitless)") # fu_modelparameters.m(48) = 0.15
-    gamma_dam <- fixed(1.0)
+    hill_dam <- fixed(1.0)
     label("Shape factor for damage-induced RANKL upregulation (unitless)") # fu_modelparameters.m(49) = 1
     rho_dam <- fixed(0.04)
     label("Minimum damage upregulation factor at d = 0, rho_dam (unitless)") # fu_modelparameters.m(65) = 0.04
@@ -511,7 +498,7 @@ CalvoGallego_2022_alendronate_qsp <- function() {
     # 3. Postmenopausal osteoporosis (PMO) disease progression (Eq. 29; fu_bonecelldynamics_wSclAb.m)
     if (t > t_pmo_onset) {
       t_pmo <- max(t - t_pmo_onset, 0.0)
-      p_rankl_pmo <- p_rankl_pmo_max * (t_pmo^gamma_pmo) / (t50_pmo^gamma_pmo + t_pmo^gamma_pmo)
+      p_rankl_pmo <- p_rankl_pmo_max * (t_pmo^hill_pmo) / (t50_pmo^hill_pmo + t_pmo^hill_pmo)
       deg_scl <- deg_scl_0 * exp(-t_pmo / (tau_pmo * 365.0))
     } else {
       p_rankl_pmo <- 0.0
@@ -552,13 +539,13 @@ CalvoGallego_2022_alendronate_qsp <- function() {
     sed <- 0.5 * sig_zz * sig_zz / e_mod
     sed_bm <- max(1000.0 * sed / ((1.0 - fvas_frac)^2), 0.0)
 
-    delta_rep <- (omega_mech * (tau_eq^gamma_rep) / (1.0 - omega_mech))^(1.0 / gamma_rep)
-    delta_act <- ((1.0 - omega_mech) * (tau_eq^gamma_act) / omega_mech)^(1.0 / gamma_act)
+    delta_rep <- (omega_mech * (tau_eq^hill_rep) / (1.0 - omega_mech))^(1.0 / hill_rep)
+    delta_act <- ((1.0 - omega_mech) * (tau_eq^hill_act) / omega_mech)^(1.0 / hill_act)
 
-    pi_eps_act <- (sed_bm^gamma_act) / (delta_act^gamma_act + sed_bm^gamma_act)
-    pi_eps_rep <- 1.0 - (sed_bm^gamma_rep) / (delta_rep^gamma_rep + sed_bm^gamma_rep)
-    pi_eps_act_stst <- (tau_eq^gamma_act) / (delta_act^gamma_act + tau_eq^gamma_act)
-    pi_eps_rep_stst <- 1.0 - (tau_eq^gamma_rep) / (delta_rep^gamma_rep + tau_eq^gamma_rep)
+    pi_eps_act <- (sed_bm^hill_act) / (delta_act^hill_act + sed_bm^hill_act)
+    pi_eps_rep <- 1.0 - (sed_bm^hill_rep) / (delta_rep^hill_rep + sed_bm^hill_rep)
+    pi_eps_act_stst <- (tau_eq^hill_act) / (delta_act^hill_act + tau_eq^hill_act)
+    pi_eps_rep_stst <- 1.0 - (tau_eq^hill_rep) / (delta_rep^hill_rep + tau_eq^hill_rep)
 
     # 6. Competitive Wnt-Sclerostin-LRP5/6 binding (fu_WNT.m, fu_Scl.m)
     ocy_act_0 <- eta_ocy * 20.0
@@ -594,8 +581,8 @@ CalvoGallego_2022_alendronate_qsp <- function() {
     # 8. Competitive RANK-RANKL-OPG equilibrium (exact closed-form positive cubic root
     #    of the algebraic DAE constraint F1(RANKL) = 0 in fu_bonecelldynamics_wSclAb.m)
     rankl_max <- n_rankl_obp_max * obp_t0
-    pi_rankl_dam <- rho_dam + (alpha_dam - rho_dam) * (1.0 + dam50^gamma_dam) *
-      (dam_pos^gamma_dam) / (dam_pos^gamma_dam + dam50^gamma_dam)
+    pi_rankl_dam <- rho_dam + (alpha_dam - rho_dam) * (1.0 + dam50^hill_dam) *
+      (dam_pos^hill_dam) / (dam_pos^hill_dam + dam50^hill_dam)
     p_rankl_end <- beta_rankl_obp * pi_no_pth * ob_pre + beta_rankl_ocy * ocy_act * pi_rankl_dam
 
     lam_r <- deg_rankl + p_rankl_end / rankl_max

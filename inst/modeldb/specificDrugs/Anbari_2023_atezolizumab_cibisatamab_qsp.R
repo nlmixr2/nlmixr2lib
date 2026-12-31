@@ -51,8 +51,6 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     "k_deg_ccl2",
     "k_deg_no",
     "k_tgf_deg",
-    "koff_cea_cibis",
-    "koff_pdl1_atezo",
     "n_cea_cd3",
     "a_cancer_cell_tcesyn",
     "vol_v_c",
@@ -220,10 +218,10 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     q_T_atezo <- fixed(0.00736128); label("Volumetric flow rate of atezo between central and tumor compartment (Wang... (L/day)")  # Table S4 (q_T_atezo = 8.52e-05 milliliter/second)
     q_lymph_node_atezo <- fixed(0.0002808); label("Volumetric flow rate of atezo between central and TDLN compartment (Meijer... (L/day)")  # Table S4 (q_LN_atezo = 3.25e-06 milliliter/second)
     q_LD_atezo <- fixed(2.16); label("Rate of lymphatic drainage of atezo from TDLN to central compartment (Zhu... (1/day)")  # Table S4 (q_LD_atezo = 0.0015 1/minute)
-    gamma_c_atezo <- fixed(0.61); label("Volume fraction of interstitial space available to atezo in central... (unitless)")  # Table S4 (gamma_C_atezo = 0.61 dimensionless)
-    gamma_p_atezo <- fixed(0.068); label("Volume fraction of interstitial space available to atezo in peripheral... (unitless)")  # Table S4 (gamma_P_atezo = 0.068 dimensionless)
-    gamma_t_atezo <- fixed(0.522); label("Volume fraction of interstitial space available to atezo in tumor... (unitless)")  # Table S4 (gamma_T_atezo = 0.522 dimensionless)
-    gamma_ln_atezo <- fixed(0.2); label("Volume fraction of interstitial space available to atezo in TDLN... (unitless)")  # Table S4 (gamma_LN_atezo = 0.2 dimensionless)
+    f_volume_available_c_atezo <- fixed(0.61); label("Volume fraction of interstitial space available to atezo in central... (unitless)")  # Table S4 (gamma_C_atezo = 0.61 dimensionless)
+    f_volume_available_p_atezo <- fixed(0.068); label("Volume fraction of interstitial space available to atezo in peripheral... (unitless)")  # Table S4 (gamma_P_atezo = 0.068 dimensionless)
+    f_volume_available_t_atezo <- fixed(0.522); label("Volume fraction of interstitial space available to atezo in tumor... (unitless)")  # Table S4 (gamma_T_atezo = 0.522 dimensionless)
+    f_volume_available_ln_atezo <- fixed(0.2); label("Volume fraction of interstitial space available to atezo in TDLN... (unitless)")  # Table S4 (gamma_LN_atezo = 0.2 dimensionless)
     k_out_pdl1 <- fixed(50000); label("Expression rate of PDL1 on tumor cells (Mimura 2018, PMID: 29034543) (molecule/day)")  # Table S4 (k_out_PDL1 = 50000 molecule/day)
     k_in_pdl1 <- fixed(1); label("Degradation rate of PDL1 on tumor cells (Hsu 2018, PMID: 30442814) (1/day)")  # Table S4 (k_in_PDL1 = 1 1/day)
     r_pdl1_ifng <- fixed(6); label("Number of folds increase of PDL1 expression by IFNg (Shin 2017, PMID:... (unitless)")  # Table S4 (r_PDL1_IFNg = 6 dimensionless)
@@ -276,10 +274,10 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     q_T_cibis <- fixed(0.736128); label("Volumetric flow rate of cibis between central and tumor compartment (Wang... (1/day)")  # Table S4 (q_T_cibis = 8.52e-06 1/second)
     q_lymph_node_cibis <- fixed(2.38032e-05); label("Volumetric flow rate of cibis between central and TDLN compartment (Padera... (L/day)")  # Table S4 (q_LN_cibis = 2.755e-07 milliliter/second)
     q_LD_cibis <- fixed(2.16); label("Rate of lymphatic drainage of cibis from TDLN to central compartment (Zhu... (1/day)")  # Table S4 (q_LD_cibis = 0.0015 1/minute)
-    gamma_c_cibis <- fixed(0.46); label("Volume fraction of interstitial space available to cibis in central... (unitless)")  # Table S4 (gamma_C_cibis = 0.46 dimensionless)
-    gamma_p_cibis <- fixed(0.067); label("Volume fraction of interstitial space available to cibis in peripheral... (unitless)")  # Table S4 (gamma_P_cibis = 0.067 dimensionless)
-    gamma_t_cibis <- fixed(0.522); label("Volume fraction of interstitial space available to cibis in tumor... (unitless)")  # Table S4 (gamma_T_cibis = 0.522 dimensionless)
-    gamma_ln_cibis <- fixed(0.2); label("Volume fraction of interstitial space available to cibis in TDLN... (unitless)")  # Table S4 (gamma_LN_cibis = 0.2 dimensionless)
+    f_volume_available_c_cibis <- fixed(0.46); label("Volume fraction of interstitial space available to cibis in central... (unitless)")  # Table S4 (gamma_C_cibis = 0.46 dimensionless)
+    f_volume_available_p_cibis <- fixed(0.067); label("Volume fraction of interstitial space available to cibis in peripheral... (unitless)")  # Table S4 (gamma_P_cibis = 0.067 dimensionless)
+    f_volume_available_t_cibis <- fixed(0.522); label("Volume fraction of interstitial space available to cibis in tumor... (unitless)")  # Table S4 (gamma_T_cibis = 0.522 dimensionless)
+    f_volume_available_ln_cibis <- fixed(0.2); label("Volume fraction of interstitial space available to cibis in TDLN... (unitless)")  # Table S4 (gamma_LN_cibis = 0.2 dimensionless)
     sa_tcell <- fixed(1.513104119e-08); label("Surface area of the T cell calculated based on the average T cell diameter... (dm^2)")  # Table S4 (SA_Tcell = 151.3104119 micrometer^2)
     cea_cd3_50 <- fixed(5000000000); label("CEA/CD3 concentration for half-maximal T cell inactivation (Jonathan 2016) (molecules/dm^2)")  # Table S4 (CEA_CD3_50 = 0.5 molecule/micrometer^2)
     n_cea_cd3 <- fixed(1); label("Hill coefficient for CEA/CD3 half-maximal T cell inactivation (fitted to... (unitless)")  # Table S4 (n_CEA_CD3 = 1 dimensionless)
@@ -570,11 +568,11 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     v88 <- (((k_p1_on*x_V_e_p1)*x_A_e_M1)*m_A_e)   # R88 Antigen-MHC binding in endosome
     v89 <- (((k_p1_d1*k_p1_on)*x_A_e_M1p1)*m_A_e)   # R89 Antigen-MHC unbinding in endosome
     v90 <- (((k_p1_d1*k_p1_on)*x_A_s_M1p1)*m_A_s)   # R90 Antigen-MHC unbinding on APC surface
-    v92 <- (q_P_atezo*((x_V_C_atezo/gamma_c_atezo)-(x_V_P_atezo/gamma_p_atezo)))   # R92 atezo diffusive transport to peripheral compartment
-    v93 <- (q_T_atezo*((x_V_C_atezo/gamma_c_atezo)-(x_V_T_atezo/gamma_t_atezo)))   # R93 atezo diffusive transport to tumor compartment
-    v94 <- (q_lymph_node_atezo*((x_V_C_atezo/gamma_c_atezo)-(x_V_LN_atezo/gamma_ln_atezo)))   # R94 atezo diffusive transport to lymph node compartment
-    v95 <- ((q_LD_atezo*x_V_T_atezo)/gamma_t_atezo)   # R95 atezo convective transport from tumor to lymph node
-    v96 <- ((q_LD_atezo*x_V_LN_atezo)/gamma_ln_atezo)   # R96 atezo convective transport from lymph node to central
+    v92 <- (q_P_atezo*((x_V_C_atezo/f_volume_available_c_atezo)-(x_V_P_atezo/f_volume_available_p_atezo)))   # R92 atezo diffusive transport to peripheral compartment
+    v93 <- (q_T_atezo*((x_V_C_atezo/f_volume_available_c_atezo)-(x_V_T_atezo/f_volume_available_t_atezo)))   # R93 atezo diffusive transport to tumor compartment
+    v94 <- (q_lymph_node_atezo*((x_V_C_atezo/f_volume_available_c_atezo)-(x_V_LN_atezo/f_volume_available_ln_atezo)))   # R94 atezo diffusive transport to lymph node compartment
+    v95 <- ((q_LD_atezo*x_V_T_atezo)/f_volume_available_t_atezo)   # R95 atezo convective transport from tumor to lymph node
+    v96 <- ((q_LD_atezo*x_V_LN_atezo)/f_volume_available_ln_atezo)   # R96 atezo convective transport from lymph node to central
     v97 <- (k_cl_atezo*x_V_C_atezo)   # R97 Drug clearance from central compartment
     v98 <- (((k_out_pdl1*x_V_T_IFNg)/(x_V_T_IFNg+ifng_50_ind))*(1-(x_syn_T_C1_PDL1_total/((c1_pdl1_base*r_pdl1_ifng)/a_cancer_cell))))   # R98 Translocation of PDL1 between cell surface and cytoplasm
     v99 <- ((((k_out_pdl1*r_pdl2c1)*x_V_T_IFNg)/(x_V_T_IFNg+ifng_50_ind))*(1-(x_syn_T_C1_PDL2_total/(((c1_pdl1_base*r_pdl1_ifng)/a_cancer_cell)*r_pdl2c1))))   # R99 Translocation of PDL2 between cell surface and cytoplasm
@@ -582,9 +580,9 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     v101 <- (k_in_pdl1*(((c1_pdl1_base/a_cancer_cell)*r_pdl2c1)-x_syn_T_C1_PDL2_total))   # R101 Translocation of PDL2 between cell surface and cytoplasm
     v102 <- ((((kon_pd1_pdl1*x_syn_T_C1_PD1)*x_syn_T_C1_PDL1)/avogadro_per_nmol)-(koff_pd1_pdl1*x_syn_T_C1_PD1_PDL1))   # R102 binding and unbinding of PD1 PDL1 in synapse
     v103 <- ((((kon_pd1_pdl2*x_syn_T_C1_PD1)*x_syn_T_C1_PDL2)/avogadro_per_nmol)-(koff_pd1_pdl2*x_syn_T_C1_PD1_PDL2))   # R103 binding and unbinding of PD1 PDL2 in synapse
-    v104 <- (((2*kon_pdl1_atezo)*((x_syn_T_C1_PDL1*x_V_T_atezo)/gamma_t_atezo))-(koff_pdl1_atezo*x_syn_T_C1_PDL1_atezo))   # R104 binding and unbinding of PDL1 to atezo on C1 surface in sy
+    v104 <- (((2*kon_pdl1_atezo)*((x_syn_T_C1_PDL1*x_V_T_atezo)/f_volume_available_t_atezo))-(koff_pdl1_atezo*x_syn_T_C1_PDL1_atezo))   # R104 binding and unbinding of PDL1 to atezo on C1 surface in sy
     v105 <- ((((chi_pdl1_atezo*kon_pdl1_atezo)*(x_syn_T_C1_PDL1*x_syn_T_C1_PDL1_atezo))/avogadro_per_nmol)-((2*koff_pdl1_atezo)*x_syn_T_C1_PDL1_atezo_PDL1))   # R105 binding and unbinding of PDL1 to PDL1-atezo on C1 surface 
-    v106 <- (((2*kon_pdl1_atezo)*((x_syn_T_C1_TPDL1*x_V_T_atezo)/gamma_t_atezo))-(koff_pdl1_atezo*x_syn_T_C1_TPDL1_atezo))   # R106 binding and unbinding of PDL1 to atezo on C1 surface in sy
+    v106 <- (((2*kon_pdl1_atezo)*((x_syn_T_C1_TPDL1*x_V_T_atezo)/f_volume_available_t_atezo))-(koff_pdl1_atezo*x_syn_T_C1_TPDL1_atezo))   # R106 binding and unbinding of PDL1 to atezo on C1 surface in sy
     v107 <- ((((chi_pdl1_atezo*kon_pdl1_atezo)*(x_syn_T_C1_TPDL1*x_syn_T_C1_TPDL1_atezo))/avogadro_per_nmol)-((2*koff_pdl1_atezo)*x_syn_T_C1_TPDL1_atezo_TPDL1))   # R107 binding and unbinding of PDL1 to PDL1-atezo on C1 surface 
     v108 <- (((k_out_pdl1*x_V_T_IFNg)/(x_V_T_IFNg+ifng_50_ind))*(1-(x_syn_T_APC_PDL1_total/((apc_pdl1_base*r_pdl1_ifng)/a_cancer_cell))))   # R108 Translocation of PDL1 between cell surface and cytoplasm
     v109 <- ((((k_out_pdl1*r_pdl2apc)*x_V_T_IFNg)/(x_V_T_IFNg+ifng_50_ind))*(1-(x_syn_T_APC_PDL2_total/(((apc_pdl1_base*r_pdl1_ifng)/a_cancer_cell)*r_pdl2apc))))   # R109 Translocation of PDL2 between cell surface and cytoplasm
@@ -592,9 +590,9 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     v111 <- (k_in_pdl1*(((apc_pdl1_base/a_cancer_cell)*r_pdl2apc)-x_syn_T_APC_PDL2_total))   # R111 Translocation of PDL2 between cell surface and cytoplasm
     v112 <- ((((kon_pd1_pdl1*x_syn_T_APC_PD1)*x_syn_T_APC_PDL1)/avogadro_per_nmol)-(koff_pd1_pdl1*x_syn_T_APC_PD1_PDL1))   # R112 binding and unbinding of PD1 PDL1 in synapse
     v113 <- ((((kon_pd1_pdl2*x_syn_T_APC_PD1)*x_syn_T_APC_PDL2)/avogadro_per_nmol)-(koff_pd1_pdl2*x_syn_T_APC_PD1_PDL2))   # R113 binding and unbinding of PD1 PDL2 in synapse
-    v114 <- (((2*kon_pdl1_atezo)*((x_syn_T_APC_PDL1*x_V_LN_atezo)/gamma_ln_atezo))-(koff_pdl1_atezo*x_syn_T_APC_PDL1_atezo))   # R114 binding and unbinding of PDL1 to atezo on APC surface in s
+    v114 <- (((2*kon_pdl1_atezo)*((x_syn_T_APC_PDL1*x_V_LN_atezo)/f_volume_available_ln_atezo))-(koff_pdl1_atezo*x_syn_T_APC_PDL1_atezo))   # R114 binding and unbinding of PDL1 to atezo on APC surface in s
     v115 <- ((((chi_pdl1_atezo*kon_pdl1_atezo)*(x_syn_T_APC_PDL1*x_syn_T_APC_PDL1_atezo))/avogadro_per_nmol)-((2*koff_pdl1_atezo)*x_syn_T_APC_PDL1_atezo_PDL1))   # R115 binding and unbinding of PDL1 to PDL1-atezo on APC surface
-    v116 <- (((2*kon_pdl1_atezo)*((x_syn_T_APC_TPDL1*x_V_LN_atezo)/gamma_ln_atezo))-(koff_pdl1_atezo*x_syn_T_APC_TPDL1_atezo))   # R116 binding and unbinding of PDL1 to atezo on APC surface in s
+    v116 <- (((2*kon_pdl1_atezo)*((x_syn_T_APC_TPDL1*x_V_LN_atezo)/f_volume_available_ln_atezo))-(koff_pdl1_atezo*x_syn_T_APC_TPDL1_atezo))   # R116 binding and unbinding of PDL1 to atezo on APC surface in s
     v117 <- ((((chi_pdl1_atezo*kon_pdl1_atezo)*(x_syn_T_APC_TPDL1*x_syn_T_APC_TPDL1_atezo))/avogadro_per_nmol)-((2*koff_pdl1_atezo)*x_syn_T_APC_TPDL1_atezo_TPDL1))   # R117 binding and unbinding of PDL1 to PDL1-atezo on APC surface
     v118 <- ((k_rec_mdsc*((mdsc_max*vol_V_T)-x_V_T_MDSC))*(x_V_T_CCL2/(ec50_ccl2_rec+x_V_T_CCL2)))   # R118 MDSC recruitment into the tumor compartment
     v119 <- (k_brec_mdsc*((mdsc_max*vol_V_T)-x_V_T_MDSC))   # R119 Baseline MDSC Migration into the tumor compartment
@@ -623,11 +621,11 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     v142 <- (k_tgf_tsec*x_V_T_T0)   # R142 TGF secretion from activated T cells in tumor
     v143 <- (k_ifng_sec*x_V_T_Th)   # R143 IFNg secretion from T helper cells in tumor
     v144 <- (k_ifng_deg*x_V_T_IFNg)   # R144 IFNg degradtion in tumor
-    v145 <- (q_P_cibis*((x_V_C_cibis/gamma_c_cibis)-(x_V_P_cibis/gamma_p_cibis)))   # R145 cibis diffusive transport to peripheral compartment
-    v146 <- (q_T_cibis*((x_V_C_cibis/gamma_c_cibis)-(x_V_T_cibis/gamma_t_cibis)))   # R146 cibis diffusive transport to tumor compartment
-    v147 <- (q_lymph_node_cibis*((x_V_C_cibis/gamma_c_cibis)-(x_V_LN_cibis/gamma_ln_cibis)))   # R147 cibis diffusive transport to lymph node compartment
-    v148 <- ((q_LD_cibis*x_V_T_cibis)/gamma_t_cibis)   # R148 cibis convective transport from tumor to lymph node
-    v149 <- ((q_LD_cibis*x_V_LN_cibis)/gamma_ln_cibis)   # R149 cibis convective transport from lymph node to central
+    v145 <- (q_P_cibis*((x_V_C_cibis/f_volume_available_c_cibis)-(x_V_P_cibis/f_volume_available_p_cibis)))   # R145 cibis diffusive transport to peripheral compartment
+    v146 <- (q_T_cibis*((x_V_C_cibis/f_volume_available_c_cibis)-(x_V_T_cibis/f_volume_available_t_cibis)))   # R146 cibis diffusive transport to tumor compartment
+    v147 <- (q_lymph_node_cibis*((x_V_C_cibis/f_volume_available_c_cibis)-(x_V_LN_cibis/f_volume_available_ln_cibis)))   # R147 cibis diffusive transport to lymph node compartment
+    v148 <- ((q_LD_cibis*x_V_T_cibis)/f_volume_available_t_cibis)   # R148 cibis convective transport from tumor to lymph node
+    v149 <- ((q_LD_cibis*x_V_LN_cibis)/f_volume_available_ln_cibis)   # R149 cibis convective transport from lymph node to central
     v150 <- (k_cl_cibis*x_V_C_cibis)   # R150 Drug clearance from central compartment
     v151 <- ((kon_cea_cibis*(x_TCEsyn_T1_C1_CEA*x_V_T_cibis))-(koff_cea_cibis*x_TCEsyn_T1_C1_CEA_cibis_CEA))   # R151 binding and unbinding of CEA to cibis on surface in synaps
     v152 <- ((((kon_cd3_cibis2/1e4)*(x_TCEsyn_T1_C1_CD3*x_TCEsyn_T1_C1_CEA_cibis_CEA))/avogadro_per_nmol)-(koff_cd3_cibis*x_TCEsyn_T1_C1_CEA_cibis_CEA_CD3))   # R152 binding and unbinding of CD3 to CEA_cibis on in synapse

@@ -374,8 +374,6 @@ Ooi_2026_elafibranor <- function() {
     paste0("etaiov_d1_", 1:10)
   )
 
-  paper_specific_parameters <- c("gamma_dose_fdepot")
-
   ini({
     # ==================================================================
     # DISPOSITION -- Table S3, elafibranor column
@@ -461,7 +459,7 @@ Ooi_2026_elafibranor <- function() {
     label("Maximum proportional increase in relative bioavailability with dose (fraction)")  # Table S3 'Emax dose on Frel (proportional increase)' 0.800 [RSE 25.3%]
     ed50_dose_fdepot <- 11.0
     label("Dose giving half the maximal increase in relative bioavailability (mg)")          # Table S3 'ED50 dose on Frel (mg)' 11.0 [RSE 12.5%]
-    gamma_dose_fdepot <- 2.31
+    hill_dose_fdepot <- 2.31
     label("Hill coefficient of the dose effect on relative bioavailability (unitless)")      # Table S3 'Gamma dose on Frel' 2.31 [RSE 31.6%]
 
     # ==================================================================
@@ -645,8 +643,8 @@ Ooi_2026_elafibranor <- function() {
     #    sigmoidal dose effect before the eta is applied; TVD1 by the age
     #    effect; TVMAT by the food effect.
     # ------------------------------------------------------------------
-    doseFdepot <- 1 + emax_dose_fdepot * DOSE_ELA_MG^gamma_dose_fdepot /
-      (ed50_dose_fdepot^gamma_dose_fdepot + DOSE_ELA_MG^gamma_dose_fdepot)
+    doseFdepot <- 1 + emax_dose_fdepot * DOSE_ELA_MG^hill_dose_fdepot /
+      (ed50_dose_fdepot^hill_dose_fdepot + DOSE_ELA_MG^hill_dose_fdepot)
 
     fdepot <- exp(lfdepotSel + etalfdepotSel) * doseFdepot *
       exp(cov_age_fdepot * (AGE - 44))

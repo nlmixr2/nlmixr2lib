@@ -120,14 +120,14 @@ param_trace <- tibble::tribble(
   "mc_const",     "omitted",     "Section 2.2.1; parameter_vals.m MC = 0.67 g/mL",
   "lambda_mmp",   "2.06e7",      "Table 1 (Estimated); ModelFitResultsFinal.mat L_MMP",
   "f_timp_mmp",   "1/5",         "Section 2.3.6 (Hao 2014); GlomerularFibrosis.m L_TIMP = (1/5)*L_MMP",
-  "gamma_mmp",    "1.46e8*",     "ModelFitResultsFinal.mat G_MMP = 4.98e8 (reproduces Table 2)",
+  "kon_mmp_timp",    "1.46e8*",     "ModelFitResultsFinal.mat G_MMP = 4.98e8 (reproduces Table 2)",
   "mu_mmp",       "4.32",        "Table 1 (Hao 2014)",
-  "gamma_timp",   "6.9e8*",      "ModelFitResultsFinal.mat G_TIMP = 1.04e9 (reproduces Table 2)",
+  "kon_timp_mmp",   "6.9e8*",      "ModelFitResultsFinal.mat G_TIMP = 1.04e9 (reproduces Table 2)",
   "mu_timp",      "21.60",       "Table 1 (Hao 2014)",
   "lambda_col",   "3.00e-3",     "Table 1 (Hao 2014)",
   "lambda_cola",  "1.83e3",      "Table 1 (Estimated); ModelFitResultsFinal.mat L_COLA",
   "mu_col",       "3.70e-1",     "Table 1 (Hao 2014)",
-  "gamma_col",    "1.84e4",      "Table 1 (Estimated); ModelFitResultsFinal.mat G_COL",
+  "kdeg_col_mmp",    "1.84e4",      "Table 1 (Estimated); ModelFitResultsFinal.mat G_COL",
   "glu_base",     "1e-3*",       "GlucoseInputFunc.m 5.8 mmol/L * 180e-6 = 1.044e-3 g/mL",
   "glu_diab",     "5e-3*",       "GlucoseInputFunc.m 28.3 mmol/L * 180e-6 = 5.094e-3 g/mL",
   "t_glu_start",  "6 weeks",     "Table 1 t1 = 6 weeks (42 days)",
@@ -176,13 +176,13 @@ units of `g/(mL*day)`.
 | `mac` (Eq. 4) | `lambda_mac [1/day] * pi_mcp [1] * mac0 [g/mL]` | `mu_mac [1/day] * mac [g/mL]` | `g/(mL*day)` |
 | `tgfb` (Eq. 5) | `s_tgf [g/(mL*day)] + lambda_tgf [1/day] * mac [g/mL]` | `mu_tgf [1/day] * tgfb [g/mL]` | `g/(mL*day)` |
 | `amc` (Eq. 6) | `s_amc [g/(mL*day)] + lambda_amc [1/day] * pi_tgfb [1] * mc_const [g/mL]` | `mu_amc [1/day] * amc [g/mL]` | `g/(mL*day)` |
-| `mmp` (Eq. 7) | `lambda_mmp [1/day] * mac [g/mL]` | `gamma_mmp [mL/(g*day)] * mmp [g/mL] * timp [g/mL] + mu_mmp [1/day] * mmp [g/mL]` | `g/(mL*day)` |
-| `timp` (Eq. 8) | `lambda_timp [1/day] * mac [g/mL]` | `gamma_timp [mL/(g*day)] * mmp [g/mL] * timp [g/mL] + mu_timp [1/day] * timp [g/mL]` | `g/(mL*day)` |
-| `collagen` (Eq. 9; code) | `lambda_col [1/day] * mc_const [g/mL] + lambda_cola [1/day] * amc [g/mL]` | `gamma_col [mL/(g*day)] * mmp [g/mL] * collagen [g/mL] + mu_col [1/day] * collagen [g/mL]` | `g/(mL*day)` |
+| `mmp` (Eq. 7) | `lambda_mmp [1/day] * mac [g/mL]` | `kon_mmp_timp [mL/(g*day)] * mmp [g/mL] * timp [g/mL] + mu_mmp [1/day] * mmp [g/mL]` | `g/(mL*day)` |
+| `timp` (Eq. 8) | `lambda_timp [1/day] * mac [g/mL]` | `kon_timp_mmp [mL/(g*day)] * mmp [g/mL] * timp [g/mL] + mu_timp [1/day] * timp [g/mL]` | `g/(mL*day)` |
+| `collagen` (Eq. 9; code) | `lambda_col [1/day] * mc_const [g/mL] + lambda_cola [1/day] * amc [g/mL]` | `kdeg_col_mmp [mL/(g*day)] * mmp [g/mL] * collagen [g/mL] + mu_col [1/day] * collagen [g/mL]` | `g/(mL*day)` |
 
 Note that printed Equation 9 omitted the factor `COL` from the enzymatic lysis
-term (`- gamma_col * mmp`), which would have conflicted dimensionally with
-`gamma_col` in `mL/(g*day)` and would not reproduce Table 2; `GlomerularFibrosis.m`
+term (`- kdeg_col_mmp * mmp`), which would have conflicted dimensionally with
+`kdeg_col_mmp` in `mL/(g*day)` and would not reproduce Table 2; `GlomerularFibrosis.m`
 includes the `* COL` factor (`- G_COL * MMP * COL`), making every term in
 Equation 9 dimensionally consistent.
 
@@ -388,13 +388,13 @@ flux_tbl <- tibble::tribble(
     p[["mu_amc"]] * s0[["amc"]],
   "mmp",
     p[["lambda_mmp"]] * s0[["mac"]],
-    p[["gamma_mmp"]] * s0[["mmp"]] * s0[["timp"]] + p[["mu_mmp"]] * s0[["mmp"]],
+    p[["kon_mmp_timp"]] * s0[["mmp"]] * s0[["timp"]] + p[["mu_mmp"]] * s0[["mmp"]],
   "timp",
     lam_timp * s0[["mac"]],
-    p[["gamma_timp"]] * s0[["mmp"]] * s0[["timp"]] + p[["mu_timp"]] * s0[["timp"]],
+    p[["kon_timp_mmp"]] * s0[["mmp"]] * s0[["timp"]] + p[["mu_timp"]] * s0[["timp"]],
   "collagen",
     p[["lambda_col"]] * p[["mc_const"]] + p[["lambda_cola"]] * s0[["amc"]],
-    p[["gamma_col"]] * s0[["mmp"]] * s0[["collagen"]] + p[["mu_col"]] * s0[["collagen"]]
+    p[["kdeg_col_mmp"]] * s0[["mmp"]] * s0[["collagen"]] + p[["mu_col"]] * s0[["collagen"]]
 ) |>
   dplyr::mutate(
     net_flux = prod_flux - loss_flux,
@@ -632,8 +632,8 @@ sens_params <- c(
   "lambda_mac", "k_mcp", "n_mcp", "mac0", "mu_mac",
   "ksyn_tgfb", "lambda_tgf", "mu_tgf",
   "s_amc", "lambda_amc", "k_tgf", "n_tgf", "mu_amc", "mc_const",
-  "lambda_mmp", "gamma_mmp", "mu_mmp", "gamma_timp", "mu_timp",
-  "lambda_col", "lambda_cola", "mu_col", "gamma_col"
+  "lambda_mmp", "kon_mmp_timp", "mu_mmp", "kon_timp_mmp", "mu_timp",
+  "lambda_col", "lambda_cola", "mu_col", "kdeg_col_mmp"
 )
 
 peak_base <- max(sim_base$collagen)
@@ -698,12 +698,12 @@ ggplot(sens_df, aes(x = parameter, y = sensitivity, fill = direction)) +
      states that MC is constant at the value listed in Table 1, but Table 1
      omitted the `MC` row. `parameter_vals.m` and `ModelFitResultsFinal.mat`
      explicitly define `MC = 0.67 g/mL`.
-  2. **Collagen enzymatic lysis term (`- gamma_col * mmp * collagen`)**:
+  2. **Collagen enzymatic lysis term (`- kdeg_col_mmp * mmp * collagen`)**:
      Printed Equation 9 reads `dCOL/dt = lambda_COL*MC + lambda_COLA*AMC - mu_COL*COL - gamma_COL*MMP`
      (missing `* COL` and printing `gamma_COL` with units `day^-1`), whereas
      `GlomerularFibrosis.m` (line 83) implements
      `dCOLdt = L_COL*MC + L_COLA*AMC - G_COL*MMP*COL - mu_COL*COL`. The code's
-     second-order mass-action form is used (with `gamma_col` in `mL/(g*day)`),
+     second-order mass-action form is used (with `kdeg_col_mmp` in `mL/(g*day)`),
      which is dimensionally consistent and reproduces Table 2 (`COLss = 2.94 g/mL`)
      and Figure 8B (`3.01`-fold collagen increase at week 24).
   3. **TIMP production rate (`lambda_timp = 0.2 * lambda_mmp`)**: Section 2.3.6
@@ -712,11 +712,11 @@ ggplot(sens_df, aes(x = parameter, y = sensitivity, fill = direction)) +
      `L_TIMP = (1/5)*L_MMP`. Table 1 instead printed `6.00e-9 day^-1` (a
      transcription typo relative to `parameter_vals.m`'s unused initial value
      `6.00e-5`). The code's constraint `f_timp_mmp = 0.2` is implemented.
-  4. **MMP-TIMP binding constants (`gamma_mmp = 4.98e8`, `gamma_timp = 1.04e9 mL/(g*day)`)**:
+  4. **MMP-TIMP binding constants (`kon_mmp_timp = 4.98e8`, `kon_timp_mmp = 1.04e9 mL/(g*day)`)**:
      Table 1 prints `1.46e8` and `6.9e8 mL/(g*day)` (matching `parameter_vals.m`),
      whereas `ModelFitResultsFinal.mat` (`FitColData`) used `4.98e8` and
      `1.04e9 mL/(g*day)`. The `ModelFitResultsFinal.mat` values are used because
-     they are the values with which `lambda_mmp`, `lambda_cola`, and `gamma_col`
+     they are the values with which `lambda_mmp`, `lambda_cola`, and `kdeg_col_mmp`
      were fitted and are the only values that reproduce Table 2 (`MMPss = 1.46e-6`,
      `TIMPss = 9.05e-10`, `COLss = 2.94 g/mL`).
   5. **Blood glucose baseline and diabetic plateau (`glu_base = 1.044e-3`, `glu_diab = 5.094e-3 g/mL`)**:

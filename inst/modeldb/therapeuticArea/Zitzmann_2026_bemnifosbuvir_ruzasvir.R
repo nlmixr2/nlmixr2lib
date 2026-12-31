@@ -71,7 +71,7 @@ Zitzmann_2026_bemnifosbuvir_ruzasvir <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lkappa", "lk_assembly_secretion", "gamma_rc")
+  paper_specific_parameters <- c("lkappa", "lk_assembly_secretion")
 
   population <- list(
     species = "human",
@@ -115,7 +115,7 @@ Zitzmann_2026_bemnifosbuvir_ruzasvir <- function() {
     label("Logit-scale shift of eps_s for compensated cirrhosis F4 (unitless)") # Table 3: eps_s F4 = 0.9904 (RSE 0.37%), P = 2.4e-5
     lkappa <- log(1.705)
     label("Drug-induced enhancement factor kappa of intracellular HCV RNA degradation (unitless)") # Table S5 model B24: kappa = 1.705 [1.516, 1.963]; Table 3 rounds to 1.70 (RSE 6.70%)
-    gamma_rc <- fixed(0)
+    kdeg_rc_drug <- fixed(0)
     label("Drug-induced replication-complex decay rate gamma (1/day)") # Table 3: gamma = 0 (model B24 fixes gamma to 0)
 
     # ALT sub-model (Table 3)
@@ -158,7 +158,7 @@ Zitzmann_2026_bemnifosbuvir_ruzasvir <- function() {
     eps_alpha <- expit(logiteps_alpha + cov_dis_cirrhosis_eps_alpha * DIS_CIRRHOSIS + etalogiteps_alpha)
     eps_s <- expit(logiteps_s + cov_dis_cirrhosis_eps_s * DIS_CIRRHOSIS + etalogiteps_s)
     kappa <- exp(lkappa + etalkappa)
-    gamma <- gamma_rc
+    kdeg_rc <- kdeg_rc_drug
 
     kin_alt <- exp(lkin_alt + etalkin_alt)
     kout_alt <- exp(lkout_alt + etalkout_alt)
@@ -171,8 +171,8 @@ Zitzmann_2026_bemnifosbuvir_ruzasvir <- function() {
     a_r <- alpha_r * (1 - eps_alpha)
     b_rna <- k_assembly_secretion * (1 - eps_s) + kappa * kdeg_vrna
     pref <- (1 - eps_s) * kel_virus * k_assembly_secretion / n_ss
-    term3 <- a_r / ((b_rna - gamma) * delta * (kel_virus - delta - gamma))
-    term2 <- (n_ss / k_assembly_secretion - a_r / ((b_rna - gamma) * delta)) / (kel_virus - b_rna - delta)
+    term3 <- a_r / ((b_rna - kdeg_rc) * delta * (kel_virus - delta - kdeg_rc))
+    term2 <- (n_ss / k_assembly_secretion - a_r / ((b_rna - kdeg_rc) * delta)) / (kel_virus - b_rna - delta)
     c3_vl <- pref * term3
     c2_vl <- pref * term2
     c1_vl <- 1 - c2_vl - c3_vl
@@ -181,7 +181,7 @@ Zitzmann_2026_bemnifosbuvir_ruzasvir <- function() {
     # coefficients sum to 1, so the solution is continuous at t = tau.
     t_eff <- (t - tlag_effect) * (t > tlag_effect)
     vl <- v0 * (c1_vl * exp(-kel_virus * t_eff) + c2_vl * exp(-(b_rna + delta) * t_eff) +
-      c3_vl * exp(-(gamma + delta) * t_eff))
+      c3_vl * exp(-(kdeg_rc + delta) * t_eff))
 
     # S1_Text eq (4): ALT relaxes from A0 to the uninfected level s / c_A as
     # infected cells are lost. The equation carries no delay term.

@@ -105,7 +105,7 @@ Tan_2025_adomeglivant_igrh <- function() {
     llsp <- log(7.12); label("Red blood cell precursor lifespan LSP (day)") # Table S6 LSP = 7.12
     # Table S6 reports GAMMA = 0.427 as the exponent of (reference AG / AG);
     # it is carried here as the equivalent exponent of (AG / reference AG).
-    gamma_ls <- -0.427; label("Power exponent of (AG / 149 mg/dL) on the RBC lifespan (unitless)") # Table S6 GAMMA = 0.427, sign-flipped for (AG/149)
+    pow_glucose_lifespan <- -0.427; label("Power exponent of (AG / 149 mg/dL) on the RBC lifespan (unitless)") # Table S6 GAMMA = 0.427, sign-flipped for (AG/149)
 
     # ---- IIV ----
     # Table S2 footnote b: CV% = 100 * sqrt(exp(OMEGA) - 1), so OMEGA = log(1 + CV^2).
@@ -163,13 +163,13 @@ Tan_2025_adomeglivant_igrh <- function() {
     lsp <- exp(llsp + etallsp)
 
     cag <- glucose * mmoll_to_mgdl
-    kls <- nc / (mtt_rbc * (cag / ag_ref)^gamma_ls * 24)
+    kls <- nc / (mtt_rbc * (cag / ag_ref)^pow_glucose_lifespan * 24)
     glyc <- k_glycation * cag / 24
     prec <- exp(-k_glycation * cag * lsp)
 
     # Steady state at the baseline average glucose.
     cag0 <- rbase_glucose * mmoll_to_mgdl
-    kls0 <- nc / (mtt_rbc * (cag0 / ag_ref)^gamma_ls * 24)
+    kls0 <- nc / (mtt_rbc * (cag0 / ag_ref)^pow_glucose_lifespan * 24)
     glyc0 <- k_glycation * cag0 / 24
     prec0 <- exp(-k_glycation * cag0 * lsp)
     rho0 <- kls0 / (kls0 + glyc0)

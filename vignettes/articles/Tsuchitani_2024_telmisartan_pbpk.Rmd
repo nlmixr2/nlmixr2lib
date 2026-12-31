@@ -380,12 +380,12 @@ ratio_gb <- th[["ratio_glubile_pgp"]]
 vmax_ratio_ugt <- th[["vmax_ratio_ugt"]]
 
 ps_dif_inf <- rdif / (1 + rdif) * clint_hepatic_overall / beta_hep
-gamma_hep <- ps_dif_inf / ps_dif_eff
+ps_dif_ratio_liver <- ps_dif_inf / ps_dif_eff
 vmax_uptake <- km_oatp / (1 + rdif) * clint_hepatic_overall / beta_hep
-vmax_pgp <- km_pgp * f_bile * clint_hepatic_overall / (1 - beta_hep) * rdif / (1 + rdif) / gamma_hep
-vmax_ugt <- km_ugt * (1 - f_bile) * clint_hepatic_overall / (1 - beta_hep) * rdif / (1 + rdif) / gamma_hep
+vmax_pgp <- km_pgp * f_bile * clint_hepatic_overall / (1 - beta_hep) * rdif / (1 + rdif) / ps_dif_ratio_liver
+vmax_ugt <- km_ugt * (1 - f_bile) * clint_hepatic_overall / (1 - beta_hep) * rdif / (1 + rdif) / ps_dif_ratio_liver
 vmax_glu_bile <- km_glu_bile * ratio_gb * f_bile * clint_hepatic_overall / (1 - beta_hep) *
-  rdif / (1 + rdif) / gamma_hep
+  rdif / (1 + rdif) / ps_dif_ratio_liver
 
 s10 <- tibble::tibble(
   parameter = c("PSdifinf (L/h)", "PSdifinf/PSdifeff", "Vmax,OATP1B3 (umol/h)",
@@ -393,7 +393,7 @@ s10 <- tibble::tibble(
                 "Vmax,P-gp/Km,P-gp (L/h)", "Vmax,UGT1A3/Km,UGT1A3 (L/h)",
                 "Vmax,OATP1B3/Km,OATP1B3 (L/h)", "PSinf (L/h)",
                 "Vmax,glu,bile/Km,glu,bile (L/h)", "CLUGT1A3,ent (L/h)"),
-  recomputed = c(ps_dif_inf, gamma_hep, vmax_uptake, vmax_pgp, vmax_ugt, vmax_glu_bile,
+  recomputed = c(ps_dif_inf, ps_dif_ratio_liver, vmax_uptake, vmax_pgp, vmax_ugt, vmax_glu_bile,
                  vmax_pgp / km_pgp, vmax_ugt / km_ugt, vmax_uptake / km_oatp,
                  ps_dif_inf + vmax_uptake / km_oatp, vmax_glu_bile / km_glu_bile,
                  vmax_ugt * vmax_ratio_ugt / km_ugt),

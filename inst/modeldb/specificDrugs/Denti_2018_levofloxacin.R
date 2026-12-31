@@ -159,7 +159,7 @@ Denti_2018_levofloxacin <- function() {
     )
   )
 
-  paper_specific_parameters <- c("pmage50", "gamma_mat")
+  paper_specific_parameters <- c("pmage50")
 
   ini({
     # Structural parameters. Reference weight 12 kg and reference postmenstrual age
@@ -181,7 +181,7 @@ Denti_2018_levofloxacin <- function() {
 
     # Maturation parameters (Hill function on postmenstrual age, applied to CL).
     pmage50   <- 10.6; label("PMAGE_50: postmenstrual age at 50% maturation (month)") # Table 2 row "PMAGE_50"
-    gamma_mat <- 3.39; label("Maturation shape parameter (unitless)")                  # Table 2 row "gamma"
+    pma_hill <- 3.39; label("Maturation shape parameter (unitless)")                  # Table 2 row "gamma"
 
     # Covariate effects.
     cov_hiv_pos_cl     <- -0.159; label("HIV+ multiplicative effect on CL (fraction)")        # Table 2 row "HIV+ on CL (%)"
@@ -209,8 +209,8 @@ Denti_2018_levofloxacin <- function() {
     # postmenstrual age (33 months) so that lcl directly equals the displayed
     # typical CL of 4.70 L/h at 12 kg, 2 yr, HIV-.
     pmage_ref      <- 33
-    maturation_pma <- PAGE^gamma_mat        / (pmage50^gamma_mat + PAGE^gamma_mat)
-    maturation_ref <- pmage_ref^gamma_mat   / (pmage50^gamma_mat + pmage_ref^gamma_mat)
+    maturation_pma <- PAGE^pma_hill        / (pmage50^pma_hill + PAGE^pma_hill)
+    maturation_ref <- pmage_ref^pma_hill   / (pmage50^pma_hill + pmage_ref^pma_hill)
     mat_cl         <- maturation_pma / maturation_ref
 
     # HIV multiplicative effect on CL.

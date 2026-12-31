@@ -34,21 +34,15 @@ Jarrett_2019_paclitaxel_trastuzumab_qsp <- function() {
 
   paper_specific_parameters <- c(
     "af_unbound",
-    "alpha_p",
     "area_well",
-    "beta_a",
-    "slope_paclitaxel_popmax",
     "eta_a",
-    "gamma_p",
     "her2_exp",
-
     "pf_unbound",
     "syn",
     "t0_cells",
     "t_delay_a",
     "t_delay_p",
     "t_start_a",
-
     "t_start_p",
     "theta_cc"
   )
@@ -117,7 +111,7 @@ Jarrett_2019_paclitaxel_trastuzumab_qsp <- function() {
     slope_paclitaxel_popmax <- 23
     label("Carrying capacity reduction per internalized paclitaxel delta_P (1/pmol)") # Table 2 median (0.23 x 10^2; Table S.2 range 0.04e2-1.36e2)
 
-    gamma_p <- 6.35
+    kdecay_toxicity_paclitaxel <- 6.35
     label("Decay rate of initial acute paclitaxel toxicity gamma_P (1/day)") # Table 2 & Table S.2 median (range 5.37-9.63)
 
     t_delay_p <- 1.48
@@ -181,7 +175,7 @@ Jarrett_2019_paclitaxel_trastuzumab_qsp <- function() {
     # (rhsinvitro.m line 99). Gated by (time >= t_start_p) because Pi = 0 prior
     # to paclitaxel administration.
     pi_effect <- (time >= t_start_p) * slope_paclitaxel_popmax *
-      (exp(-gamma_p * (time - (t_delay_p + t_start_p - 1))) + syn) *
+      (exp(-kdecay_toxicity_paclitaxel * (time - (t_delay_p + t_start_p - 1))) + syn) *
       internalized_paclitaxel
     pi_adjust_raw <- (theta_cc - pi_effect) * cell_num_convert
     pi_adjust <- ifelse(pi_adjust_raw < 0, 1, pi_adjust_raw)

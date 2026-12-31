@@ -115,29 +115,17 @@ Asaumi_2022_talinolol_rifampicin_pbpk <- function() {
     "pgp_kidney"
   )
   paper_specific_parameters <- c(
-    "fu_blood",
-    "fu_enterocyte",
-    "fu_hepatocyte",
-    "gamma_ent",
     "fsa_duo",
     "fsa_jej",
     "fsa_ile",
-    "gamma_ent_rif",
     "ki_pgp_rif",
     "lkstomach",
     "lkstomach_tubic2006",
     "frenal",
-    "gamma_liver",
     "fpgp_liver",
     "fpgp_ent",
     "fpgp_kidney",
-    "sf_renal",
-    "gamma_inf_pc",
-    "gamma_inf_dc",
-    "gamma_inf_cc",
-    "gamma_eff_pc",
-    "gamma_eff_dc",
-    "gamma_eff_cc"
+    "sf_renal"
   )
 
   # Every state is an AMOUNT in ug (talinolol and rifampicin) or a unitless
@@ -507,7 +495,7 @@ Asaumi_2022_talinolol_rifampicin_pbpk <- function() {
     label("Rifampicin Rdif,inf,liver = PSdif,inf / PSact,inf (unitless)") # Table 1 Rifampicin R_dif,inf,liver 0.129
     beta_rif <- fixed(0.2)
     label("Rifampicin hepatic beta (unitless)") # Table 1 Rifampicin beta_liver 0.2
-    gamma_rif <- fixed(0.778)
+    ps_dif_ratio_liver_rifampicin <- fixed(0.778)
     label("Rifampicin gamma_inf,liver = PSdif,inf / PSdif,eff (unitless)") # Table 1 Rifampicin gamma_inf,liver 0.778
     fm_ugt <- fixed(0.759)
     label("Rifampicin fraction metabolised by UGT, liver and enterocytes (fraction)") # Table 1 Rifampicin f_m,liver and f_m,enterocytes 0.759 (UGT)
@@ -515,7 +503,7 @@ Asaumi_2022_talinolol_rifampicin_pbpk <- function() {
     label("Rifampicin unbound Km for OATP1B hepatic uptake (ng/mL)") # Table 1 Rifampicin K_m,u 146 (OATP1B)
     ps_dif_gut_rif <- fixed(0.08)
     label("Rifampicin passive gut-lumen-to-enterocyte clearance, whole intestine (L/h/kg)") # Table 1 Rifampicin PS_dif,gut lumen to enterocytes 0.08 (footnote g)
-    gamma_ent_rif <- fixed(0.778)
+    ps_dif_ratio_enterocyte_rifampicin <- fixed(0.778)
     label("Rifampicin enterocyte gamma_inf = gamma_eff (unitless)") # Table 1 Rifampicin gamma_inf,enterocytes 0.778 (footnote j: = gamma_eff,enterocytes)
     cl_met_ent_rif <- fixed(0.005)
     label("Rifampicin enterocyte metabolic intrinsic clearance, whole intestine (L/h/kg)") # Table 1 Rifampicin CL_int,met,enterocytes 0.005 (footnote g)
@@ -569,7 +557,7 @@ Asaumi_2022_talinolol_rifampicin_pbpk <- function() {
     label("Talinolol Rdif,inf,liver = PSdif,inf / PSact,inf (unitless)") # Table 1 Talinolol R_dif,inf,liver 1 (footnote e: assumption)
     beta_liver <- fixed(0.5)
     label("Talinolol hepatic beta (unitless)") # Table 1 Talinolol beta_liver 0.2/0.5/0.8; Table S2B fitted with 0.5
-    gamma_liver <- fixed(4.15)
+    ps_dif_ratio_liver <- fixed(4.15)
     label("Talinolol gamma_inf,liver = PSdif,inf / PSdif,eff (unitless)") # Table 1 Talinolol gamma_inf,liver 4.15
     f_bile <- fixed(0.914)
     label("Talinolol biliary fraction CLint,bile / (CLint,bile + CLint,met) (fraction)") # Table 1 Talinolol f_bile 0.914
@@ -585,7 +573,7 @@ Asaumi_2022_talinolol_rifampicin_pbpk <- function() {
     label("Talinolol Rdif,eff in the jejunum = PSdif,eff / PS_P-gp (unitless)") # Table 1 Talinolol R_dif,eff,jejunum 0.292
     rdif_eff_ile <- fixed(0.239)
     label("Talinolol Rdif,eff in the ileum = PSdif,eff / PS_P-gp (unitless)") # Table 1 Talinolol R_dif,eff,ileum 0.239
-    gamma_ent <- fixed(1)
+    ps_dif_ratio_enterocyte <- fixed(1)
     label("Talinolol enterocyte gamma_inf = gamma_eff (unitless)") # Table 1 Talinolol gamma_inf,enterocytes 1 (footnotes e, j)
     fpgp_ent <- fixed(1)
     label("Talinolol P-gp fraction of enterocyte apical efflux (fraction)") # Table 1 Talinolol f_P-gp,enterocytes 1 (footnote e)
@@ -605,17 +593,17 @@ Asaumi_2022_talinolol_rifampicin_pbpk <- function() {
     label("Talinolol passive collecting-duct cell-to-vessel = cell-to-tubule clearance (L/h/kg)") # Table 1 Talinolol PS_dif,collecting duct cells to vessels 0.0000343 (footnote n)
     sf_renal <- fixed(1)
     label("Talinolol scaling factor on renal passive permeability (unitless)") # Suppl. S1 talinolol 'Other equations' multiply by SF_renal permeability; Table 1 note prints a value only for quinidine
-    gamma_inf_pc <- fixed(8.95)
+    ps_dif_ratio_inf_pc <- fixed(8.95)
     label("Talinolol gamma_inf in proximal cells (unitless)") # Table 1 note: talinolol gamma_inf,proximal cells (8.95)
-    gamma_inf_dc <- fixed(7.01)
+    ps_dif_ratio_inf_dc <- fixed(7.01)
     label("Talinolol gamma_inf in distal cells (unitless)") # Table 1 note: talinolol gamma_inf,distal cells (7.01)
-    gamma_inf_cc <- fixed(8.95)
+    ps_dif_ratio_inf_cc <- fixed(8.95)
     label("Talinolol gamma_inf in collecting-duct cells (unitless)") # Table 1 note: talinolol gamma_inf,collecting duct cells (8.95)
-    gamma_eff_pc <- fixed(8.04)
+    ps_dif_ratio_eff_pc <- fixed(8.04)
     label("Talinolol gamma_eff in proximal cells (unitless)") # Table 1 note: talinolol gamma_eff,proximal cells (8.04)
-    gamma_eff_dc <- fixed(5.07)
+    ps_dif_ratio_eff_dc <- fixed(5.07)
     label("Talinolol gamma_eff in distal cells (unitless)") # Table 1 note: talinolol gamma_eff,distal cells (5.07)
-    gamma_eff_cc <- fixed(2.72)
+    ps_dif_ratio_eff_cc <- fixed(2.72)
     label("Talinolol gamma_eff in collecting-duct cells (unitless)") # Table 1 note: talinolol gamma_eff,collecting duct cells (2.72)
     km_pgp <- fixed(4071)
     label("Talinolol unbound Km for P-gp efflux, intestine / liver / kidney (ng/mL)") # Table 1 Talinolol K_m,u 4071 (P-gp); Results 11.2 umol/L
@@ -672,8 +660,8 @@ Asaumi_2022_talinolol_rifampicin_pbpk <- function() {
     cl_int_all_rif <- fbclint_all_rif * WT / fu_blood_rifampicin
     vmax_oatp_rif <- 1 / (1 + rdif_rif) * cl_int_all_rif / beta_rif * km_oatp_rif
     ps_dif_inf_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / beta_rif
-    ps_dif_eff_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / beta_rif / gamma_rif
-    cl_met_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / (1 - beta_rif) / gamma_rif
+    ps_dif_eff_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / beta_rif / ps_dif_ratio_liver_rifampicin
+    cl_met_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / (1 - beta_rif) / ps_dif_ratio_liver_rifampicin
     clr_rif <- exp(lcl_renal_rif) * WT
     pc_muscle_rif <- sfkp_rif * exp(lpc_muscle_rif)
     pc_skin_rif <- sfkp_rif * exp(lpc_skin_rif)
@@ -744,20 +732,20 @@ Asaumi_2022_talinolol_rifampicin_pbpk <- function() {
     # Segregated-flow intestine. Lumen-to-enterocyte and mucosal-blood-to-
     # enterocyte clearances are equal; the reverse directions divide by
     # gamma_inf (basolateral) or gamma_eff (apical).
-    d/dt(duodenum_muc_rif) <- qmd * (c_b_rif - c_md_rif) + fu_enterocyte_rifampicin * psd_rif / gamma_ent_rif * c_ed_rif - fu_blood_rifampicin * psd_rif * c_md_rif
-    d/dt(jejunum_muc_rif) <- qmj * (c_b_rif - c_mj_rif) + fu_enterocyte_rifampicin * psj_rif / gamma_ent_rif * c_ej_rif - fu_blood_rifampicin * psj_rif * c_mj_rif
-    d/dt(ileum_muc_rif) <- qmi * (c_b_rif - c_mi_rif) + fu_enterocyte_rifampicin * psi_rif / gamma_ent_rif * c_ei_rif - fu_blood_rifampicin * psi_rif * c_mi_rif
+    d/dt(duodenum_muc_rif) <- qmd * (c_b_rif - c_md_rif) + fu_enterocyte_rifampicin * psd_rif / ps_dif_ratio_enterocyte_rifampicin * c_ed_rif - fu_blood_rifampicin * psd_rif * c_md_rif
+    d/dt(jejunum_muc_rif) <- qmj * (c_b_rif - c_mj_rif) + fu_enterocyte_rifampicin * psj_rif / ps_dif_ratio_enterocyte_rifampicin * c_ej_rif - fu_blood_rifampicin * psj_rif * c_mj_rif
+    d/dt(ileum_muc_rif) <- qmi * (c_b_rif - c_mi_rif) + fu_enterocyte_rifampicin * psi_rif / ps_dif_ratio_enterocyte_rifampicin * c_ei_rif - fu_blood_rifampicin * psi_rif * c_mi_rif
     d/dt(duodenum_ent_rif) <- psd_rif * c_ld_rif + fu_blood_rifampicin * psd_rif * c_md_rif -
-      fu_enterocyte_rifampicin * (2 * psd_rif / gamma_ent_rif + cmd_rif * (1 + fm_ugt * (enzyme_ugt_duodenum - 1))) * c_ed_rif
+      fu_enterocyte_rifampicin * (2 * psd_rif / ps_dif_ratio_enterocyte_rifampicin + cmd_rif * (1 + fm_ugt * (enzyme_ugt_duodenum - 1))) * c_ed_rif
     d/dt(jejunum_ent_rif) <- psj_rif * c_lj_rif + fu_blood_rifampicin * psj_rif * c_mj_rif -
-      fu_enterocyte_rifampicin * (2 * psj_rif / gamma_ent_rif + cmj_rif * (1 + fm_ugt * (enzyme_ugt_jejunum - 1))) * c_ej_rif
+      fu_enterocyte_rifampicin * (2 * psj_rif / ps_dif_ratio_enterocyte_rifampicin + cmj_rif * (1 + fm_ugt * (enzyme_ugt_jejunum - 1))) * c_ej_rif
     d/dt(ileum_ent_rif) <- psi_rif * c_li_rif + fu_blood_rifampicin * psi_rif * c_mi_rif -
-      fu_enterocyte_rifampicin * (2 * psi_rif / gamma_ent_rif + cmi_rif * (1 + fm_ugt * (enzyme_ugt_ileum - 1))) * c_ei_rif
-    d/dt(duodenum_lumen_rif) <- -psd_rif * c_ld_rif - kt_duodenum * duodenum_lumen_rif + fu_enterocyte_rifampicin * psd_rif / gamma_ent_rif * c_ed_rif
+      fu_enterocyte_rifampicin * (2 * psi_rif / ps_dif_ratio_enterocyte_rifampicin + cmi_rif * (1 + fm_ugt * (enzyme_ugt_ileum - 1))) * c_ei_rif
+    d/dt(duodenum_lumen_rif) <- -psd_rif * c_ld_rif - kt_duodenum * duodenum_lumen_rif + fu_enterocyte_rifampicin * psd_rif / ps_dif_ratio_enterocyte_rifampicin * c_ed_rif
     d/dt(jejunum_lumen_rif) <- kt_duodenum * duodenum_lumen_rif - psj_rif * c_lj_rif - kt_jejunum * jejunum_lumen_rif +
-      fu_enterocyte_rifampicin * psj_rif / gamma_ent_rif * c_ej_rif
+      fu_enterocyte_rifampicin * psj_rif / ps_dif_ratio_enterocyte_rifampicin * c_ej_rif
     d/dt(ileum_lumen_rif) <- kt_jejunum * jejunum_lumen_rif - psi_rif * c_li_rif - kt_ileum * ileum_lumen_rif +
-      fu_enterocyte_rifampicin * psi_rif / gamma_ent_rif * c_ei_rif
+      fu_enterocyte_rifampicin * psi_rif / ps_dif_ratio_enterocyte_rifampicin * c_ei_rif
 
     # ------------------------------------------------------------------
     # 3. Induction turnover (Supplementary Material S1 Eq. 1), driven by the
@@ -841,8 +829,8 @@ Asaumi_2022_talinolol_rifampicin_pbpk <- function() {
     cl_int_all <- fbclint_study * WT / fu_blood
     ps_act_inf <- 1 / (1 + rdif_liver) * cl_int_all / beta_liver
     ps_dif_inf <- rdif_liver / (1 + rdif_liver) * cl_int_all / beta_liver
-    ps_dif_eff <- rdif_liver / (1 + rdif_liver) * cl_int_all / beta_liver / gamma_liver
-    cl_hep <- rdif_liver / (1 + rdif_liver) * cl_int_all / (1 - beta_liver) / gamma_liver
+    ps_dif_eff <- rdif_liver / (1 + rdif_liver) * cl_int_all / beta_liver / ps_dif_ratio_liver
+    cl_hep <- rdif_liver / (1 + rdif_liver) * cl_int_all / (1 - beta_liver) / ps_dif_ratio_liver
     cl_bile_pgp <- cl_hep * f_bile * fpgp_liver
     cl_bile_nonpgp <- cl_hep * f_bile * (1 - fpgp_liver)
     cl_met <- cl_hep * (1 - f_bile)
@@ -857,31 +845,31 @@ Asaumi_2022_talinolol_rifampicin_pbpk <- function() {
     psd <- ps_dif_gut * WT * fsa_duo
     psj <- ps_dif_gut * WT * fsa_jej
     psi <- ps_dif_gut * WT * fsa_ile
-    pgpd <- psd / gamma_ent / rdif_eff_duo * fpgp_ent
-    pgpj <- psj / gamma_ent / rdif_eff_jej * fpgp_ent
-    pgpi <- psi / gamma_ent / rdif_eff_ile * fpgp_ent
-    npgpd <- psd / gamma_ent / rdif_eff_duo * (1 - fpgp_ent)
-    npgpj <- psj / gamma_ent / rdif_eff_jej * (1 - fpgp_ent)
-    npgpi <- psi / gamma_ent / rdif_eff_ile * (1 - fpgp_ent)
+    pgpd <- psd / ps_dif_ratio_enterocyte / rdif_eff_duo * fpgp_ent
+    pgpj <- psj / ps_dif_ratio_enterocyte / rdif_eff_jej * fpgp_ent
+    pgpi <- psi / ps_dif_ratio_enterocyte / rdif_eff_ile * fpgp_ent
+    npgpd <- psd / ps_dif_ratio_enterocyte / rdif_eff_duo * (1 - fpgp_ent)
+    npgpj <- psj / ps_dif_ratio_enterocyte / rdif_eff_jej * (1 - fpgp_ent)
+    npgpi <- psi / ps_dif_ratio_enterocyte / rdif_eff_ile * (1 - fpgp_ent)
 
     # Kidney (Suppl. S1 'Other equations'): basolateral and apical passive
     # clearances of each tubular segment, the basolateral uptake transporter
     # and the apical P-gp of the proximal cells.
     ps_pcv <- ps_dif_pc_v * sf_renal * WT
-    ps_vpc <- ps_pcv * gamma_inf_pc
-    ps_act_vpc <- ps_pcv * gamma_inf_pc / rdif_inf_kidney
+    ps_vpc <- ps_pcv * ps_dif_ratio_inf_pc
+    ps_act_vpc <- ps_pcv * ps_dif_ratio_inf_pc / rdif_inf_kidney
     ps_pct <- ps_dif_pc_t * sf_renal * WT
-    ps_tpc <- ps_pct * gamma_eff_pc
+    ps_tpc <- ps_pct * ps_dif_ratio_eff_pc
     pgp_pc <- ps_pct / rdif_eff_kidney * fpgp_kidney
     npgp_pc <- ps_pct / rdif_eff_kidney * (1 - fpgp_kidney)
     ps_dcv <- ps_dif_dc * sf_renal * WT
-    ps_vdc <- ps_dcv * gamma_inf_dc
+    ps_vdc <- ps_dcv * ps_dif_ratio_inf_dc
     ps_dct <- ps_dif_dc * sf_renal * WT
-    ps_tdc <- ps_dct * gamma_eff_dc
+    ps_tdc <- ps_dct * ps_dif_ratio_eff_dc
     ps_ccv <- ps_dif_cc * sf_renal * WT
-    ps_vcc <- ps_ccv * gamma_inf_cc
+    ps_vcc <- ps_ccv * ps_dif_ratio_inf_cc
     ps_cct <- ps_dif_cc * sf_renal * WT
-    ps_tcc <- ps_cct * gamma_eff_cc
+    ps_tcc <- ps_cct * ps_dif_ratio_eff_cc
     fp <- fu_blood * bpr
 
     c_b <- central / vb
@@ -940,9 +928,9 @@ Asaumi_2022_talinolol_rifampicin_pbpk <- function() {
 
     # Enterocyte apical efflux to the lumen of each segment: passive plus
     # saturable, induced and inhibited P-gp plus non-P-gp transport.
-    effd <- fu_enterocyte * (psd / gamma_ent + pgpd * km_pgp * pgp_duodenum / (km_pgp * inh_d + fu_enterocyte * c_ed) + npgpd) * c_ed
-    effj <- fu_enterocyte * (psj / gamma_ent + pgpj * km_pgp * pgp_jejunum / (km_pgp * inh_j + fu_enterocyte * c_ej) + npgpj) * c_ej
-    effi <- fu_enterocyte * (psi / gamma_ent + pgpi * km_pgp * pgp_ileum / (km_pgp * inh_i + fu_enterocyte * c_ei) + npgpi) * c_ei
+    effd <- fu_enterocyte * (psd / ps_dif_ratio_enterocyte + pgpd * km_pgp * pgp_duodenum / (km_pgp * inh_d + fu_enterocyte * c_ed) + npgpd) * c_ed
+    effj <- fu_enterocyte * (psj / ps_dif_ratio_enterocyte + pgpj * km_pgp * pgp_jejunum / (km_pgp * inh_j + fu_enterocyte * c_ej) + npgpj) * c_ej
+    effi <- fu_enterocyte * (psi / ps_dif_ratio_enterocyte + pgpi * km_pgp * pgp_ileum / (km_pgp * inh_i + fu_enterocyte * c_ei) + npgpi) * c_ei
 
     # Proximal-cell apical efflux to the tubular lumen.
     eff_pc <- frenal * (pgp_pc * km_pgp * pgp_kidney / (km_pgp * inh_k + frenal * c_pt_c) + npgp_pc + ps_pct) * c_pt_c
@@ -970,12 +958,12 @@ Asaumi_2022_talinolol_rifampicin_pbpk <- function() {
     d/dt(skin) <- qs * (c_b - c_s / pc_skin)
     d/dt(adipose) <- qa * (c_b - c_a / pc_adipose)
     d/dt(serosa) <- qser * (c_b - c_ser / pc_serosa)
-    d/dt(duodenum_muc) <- qmd * (c_b - c_md) + fu_enterocyte * psd / gamma_ent * c_ed - fu_blood * psd * c_md
-    d/dt(jejunum_muc) <- qmj * (c_b - c_mj) + fu_enterocyte * psj / gamma_ent * c_ej - fu_blood * psj * c_mj
-    d/dt(ileum_muc) <- qmi * (c_b - c_mi) + fu_enterocyte * psi / gamma_ent * c_ei - fu_blood * psi * c_mi
-    d/dt(duodenum_ent) <- (psd / rdif_inf_gut + psd) * c_ld + fu_blood * psd * c_md - fu_enterocyte * psd / gamma_ent * c_ed - effd
-    d/dt(jejunum_ent) <- (psj / rdif_inf_gut + psj) * c_lj + fu_blood * psj * c_mj - fu_enterocyte * psj / gamma_ent * c_ej - effj
-    d/dt(ileum_ent) <- (psi / rdif_inf_gut + psi) * c_li + fu_blood * psi * c_mi - fu_enterocyte * psi / gamma_ent * c_ei - effi
+    d/dt(duodenum_muc) <- qmd * (c_b - c_md) + fu_enterocyte * psd / ps_dif_ratio_enterocyte * c_ed - fu_blood * psd * c_md
+    d/dt(jejunum_muc) <- qmj * (c_b - c_mj) + fu_enterocyte * psj / ps_dif_ratio_enterocyte * c_ej - fu_blood * psj * c_mj
+    d/dt(ileum_muc) <- qmi * (c_b - c_mi) + fu_enterocyte * psi / ps_dif_ratio_enterocyte * c_ei - fu_blood * psi * c_mi
+    d/dt(duodenum_ent) <- (psd / rdif_inf_gut + psd) * c_ld + fu_blood * psd * c_md - fu_enterocyte * psd / ps_dif_ratio_enterocyte * c_ed - effd
+    d/dt(jejunum_ent) <- (psj / rdif_inf_gut + psj) * c_lj + fu_blood * psj * c_mj - fu_enterocyte * psj / ps_dif_ratio_enterocyte * c_ej - effj
+    d/dt(ileum_ent) <- (psi / rdif_inf_gut + psi) * c_li + fu_blood * psi * c_mi - fu_enterocyte * psi / ps_dif_ratio_enterocyte * c_ei - effi
     d/dt(stomach) <- -kstomach * stomach
     d/dt(duodenum_lumen) <- ktr_bile * ehc3 + kstomach * stomach -
       (psd / rdif_inf_gut + psd) * c_ld - kt_duodenum * duodenum_lumen + effd

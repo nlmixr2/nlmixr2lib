@@ -12,7 +12,7 @@ Lu_2019_polatuzumab <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("clss_emax", "gamma_ns", "lt50_mo", "lalph_mo")
+  paper_specific_parameters <- c("clss_emax", "lt50_mo", "lalph_mo")
 
   compartmentData <- list(
     central = list(analyte = "polatuzumab vedotin (acMMAE)", units = "ug", specimen = "plasma", verified = FALSE),
@@ -134,7 +134,7 @@ Lu_2019_polatuzumab <- function() {
     lkm_ac     <- log(0.604);   label("acMMAE Michaelis-Menten constant (ng/mL)")                  # Lu 2019 Table 1, theta8
     clss_emax  <- 0.223;        label("Maximum fractional effect of cycle on CL_NS (unitless)") # Lu 2019 Table 1, theta9
     lt50_mo    <- log(3.53);    label("Time of half-maximal cycle effect on CL_NS (month)")      # Lu 2019 Table 1, theta10 (converted to hours inside model() via T50_hr = T50_mo * 24 * 30)
-    gamma_ns   <- 2.27;         label("Sigmoidicity of the CL_NS(t) Hill function (unitless)")  # Lu 2019 Table 1, theta11
+    cl_time_hill   <- 2.27;         label("Sigmoidicity of the CL_NS(t) Hill function (unitless)")  # Lu 2019 Table 1, theta11
 
     # ----- Unconjugated MMAE structural parameters (Lu 2019 Table 1, theta12-theta21) -----
     # CL_MMAE / V_MMAE / Q_MMAE / V2_MMAE are *apparent* parameters: the
@@ -269,7 +269,7 @@ Lu_2019_polatuzumab <- function() {
     vmax        <- exp(lvmax + etalvmax)                      # ng/mL/h
     km_ac       <- exp(lkm_ac)                                # ng/mL
     t50         <- exp(lt50_mo) * 24 * 30                     # T50 in hours (paper reports months)
-    t50gam      <- t50^gamma_ns
+    t50gam      <- t50^cl_time_hill
 
     # Unconjugated MMAE side (apparent parameters)
     vc_mmae   <- exp(lvc_mmae)                            # L
@@ -286,7 +286,7 @@ Lu_2019_polatuzumab <- function() {
     # ===== 3. Time-dependent quantities (Lu 2019 supplement $DES block) =====
     # Hill function for CL_NS(t) (Lu 2019 Eq. 1). At t = 0, CL_NS = CL_SS *
     # (1 + CLSSEMAX); as t -> infinity, CL_NS -> CL_SS.
-    tgam <- time^gamma_ns
+    tgam <- time^cl_time_hill
     cl_ns <- cl * (1 + clss_emax * t50gam / (t50gam + tgam))
 
     # Exponential decay of CL_TIME (Lu 2019 supplement Notations: CLT = CLT0 * exp(-cl_exp_kdes*t)).

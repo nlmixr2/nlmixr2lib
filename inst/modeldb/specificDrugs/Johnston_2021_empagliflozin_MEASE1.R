@@ -131,8 +131,7 @@ Johnston_2021_empagliflozin_MEASE1 <- function() {
     "sexf_emax_mdg",
     "insdt_emax_mdg",
     "lhba1c_t0",
-    "sexf_hba1c_t0",
-    "gamma_mdgeff"
+    "sexf_hba1c_t0"
   )
 
   ini({
@@ -163,7 +162,7 @@ Johnston_2021_empagliflozin_MEASE1 <- function() {
     lhba1c_t0       <- log(8.15); label("Typical baseline HbA1c at the reference patient; log-scale (%)")  # Table S3 theta_1 = 8.15 (95% CI 8.09, 8.21)
     sexf_hba1c_t0   <- 0.99;      label("Multiplicative effect of female sex on baseline HbA1c; ref = male (unitless)")  # Table S3 theta_2 = 0.99
     cov_wt_hba1c_t0   <- -0.0258;   label("Power exponent of (WT/82) on baseline HbA1c (unitless)")                          # Table S3 theta_3 = -0.0258
-    gamma_mdgeff    <- 0.487;     label("Typical MDGEFF -- power exponent on (MDG/MDG_t0) driving HbA1c (unitless)")      # Table S3 theta_4 = 0.487 (95% CI 0.445, 0.532)
+    pow_glucose_hba1c    <- 0.487;     label("Typical MDGEFF -- power exponent on (MDG/MDG_t0) driving HbA1c (unitless)")      # Table S3 theta_4 = 0.487 (95% CI 0.445, 0.532)
 
     # ---- Inter-individual variability (Table S3 M-EASE-1) ----
     # TDID block: 2x2 correlated (baseline TDID + Emax_TDID)
@@ -184,7 +183,7 @@ Johnston_2021_empagliflozin_MEASE1 <- function() {
     # HbA1c block: 2x2 correlated (baseline HbA1c + MDGEFF exponent).
     # Source parameterisation: gamma_i = gamma * exp(etagamma_mdgeff) so
     # etagamma_mdgeff multiplies the reported gamma value log-normally.
-    etalhba1c_t0 + etagamma_mdgeff ~ c(0.00437,
+    etalhba1c_t0 + etapow_glucose_hba1c ~ c(0.00437,
                                        0.0106,  0.461)
 
     # ---- Residual error (Table S3; per-endpoint proportional + additive) ----
@@ -247,10 +246,10 @@ Johnston_2021_empagliflozin_MEASE1 <- function() {
                   (WT / ref_wt)^cov_wt_hba1c_t0
 
     # gamma_i = gamma * exp(eta_gamma)  (Equation 3: (MDG/MDG_t0)^(theta_4*exp(eta_2)))
-    gamma_i <- gamma_mdgeff * exp(etagamma_mdgeff)
+    pow_glucose_hba1c_i <- pow_glucose_hba1c * exp(etapow_glucose_hba1c)
 
     # HbA1c(t) -- Equation 3
-    hba1c <- hba1c_t0_i * (mdg / mdg_t0_i)^gamma_i
+    hba1c <- hba1c_t0_i * (mdg / mdg_t0_i)^pow_glucose_hba1c_i
 
     # ---- Multi-output residual error ----
     tdid  ~ prop(propSd_tdid)  + add(addSd_tdid)

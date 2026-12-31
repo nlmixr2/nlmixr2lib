@@ -220,13 +220,6 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     "k_xp6_deg",
     "k_xp7_deg",
     "k_xp8_deg",
-    "koff_cd28_cd80",
-    "koff_cd28_cd86",
-    "koff_cd80_pdl1",
-    "koff_ctla4_actla4",
-    "koff_ctla4_cd80",
-    "koff_pd1_apd1",
-    "koff_pdl1_apdl1",
     "n0_ln1",
     "n0_ln2",
     "n_costim_ln1",
@@ -5275,28 +5268,28 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     q_lymph_node_apd1 <- fixed(0.0002808); label("Volumetric flow rate of aPD1 between central and TDLN compartment(Meijer 2017, PMID: 28510992) (L/day)")  # Data S1 Parameters (q_LN_aPD1 = 3.25e-06 milliliter/second)
     q_LD_aPD1 <- fixed(2.16); label("Rate of lymphatic drainage of aPD1 from TDLN to central compartment(Zhu 1996, PMID: 8706023) (1/day)")  # Data S1 Parameters (q_LD_aPD1 = 0.0015 1/minute)
     k_cl_apd1 <- fixed(0.315); label("Clearance rate of aPD1 from central compartment(Ahamadi 2016, PMID: 27863186) (L/day)")  # Data S1 Parameters (k_cl_aPD1 = 0.315 liter/day)
-    gamma_c_apd1 <- fixed(0.698); label("Volume fraction of interstitial space available to aPD1 in central compartment(Ahamadi 2016, PMID: 27863186) (unitless)")  # Data S1 Parameters (gamma_C_aPD1 = 0.698 dimensionless)
-    gamma_p_apd1 <- fixed(0.0789); label("Volume fraction of interstitial space available to aPD1 in peripheral compartment(Ahamadi 2016, PMID: 27863186) (unitless)")  # Data S1 Parameters (gamma_P_aPD1 = 0.0789 dimensionless)
-    gamma_t_apd1 <- fixed(0.522); label("Volume fraction of interstitial space available to aPD1 in tumor compartment(Coghlin 2010, PMID: 20125040; Finley 2015, PMID: 26783500) (unitless)")  # Data S1 Parameters (gamma_T_aPD1 = 0.522 dimensionless)
-    gamma_ln_apd1 <- fixed(0.2); label("Volume fraction of interstitial space available to aPD1 in TDLN compartment(Wang 2019, PMID: 31218069) (unitless)")  # Data S1 Parameters (gamma_LN_aPD1 = 0.2 dimensionless)
+    f_volume_available_c_apd1 <- fixed(0.698); label("Volume fraction of interstitial space available to aPD1 in central compartment(Ahamadi 2016, PMID: 27863186) (unitless)")  # Data S1 Parameters (gamma_C_aPD1 = 0.698 dimensionless)
+    f_volume_available_p_apd1 <- fixed(0.0789); label("Volume fraction of interstitial space available to aPD1 in peripheral compartment(Ahamadi 2016, PMID: 27863186) (unitless)")  # Data S1 Parameters (gamma_P_aPD1 = 0.0789 dimensionless)
+    f_volume_available_t_apd1 <- fixed(0.522); label("Volume fraction of interstitial space available to aPD1 in tumor compartment(Coghlin 2010, PMID: 20125040; Finley 2015, PMID: 26783500) (unitless)")  # Data S1 Parameters (gamma_T_aPD1 = 0.522 dimensionless)
+    f_volume_available_ln_apd1 <- fixed(0.2); label("Volume fraction of interstitial space available to aPD1 in TDLN compartment(Wang 2019, PMID: 31218069) (unitless)")  # Data S1 Parameters (gamma_LN_aPD1 = 0.2 dimensionless)
     q_P_aPDL1 <- fixed(0.75168); label("Volumetric flow rate of aPDL1 between central and peripheral compartment(Stroh 2017, PMID: 27981577) (L/day)")  # Data S1 Parameters (q_P_aPDL1 = 8.7e-06 liter/second)
     q_T_aPDL1 <- fixed(0.00736128); label("Volumetric flow rate of aPDL1 between central and tumor compartment(Wang 2019, PMID: 31218069) (L/day)")  # Data S1 Parameters (q_T_aPDL1 = 8.52e-05 milliliter/second)
     q_lymph_node_apdl1 <- fixed(0.0002808); label("Volumetric flow rate of aPDL1 between central and TDLN compartment(Meijer 2017, PMID: 28510992) (L/day)")  # Data S1 Parameters (q_LN_aPDL1 = 3.25e-06 milliliter/second)
     q_LD_aPDL1 <- fixed(2.16); label("Rate of lymphatic drainage of aPDL1 from TDLN to central compartment(Zhu 1996, PMID: 8706023) (1/day)")  # Data S1 Parameters (q_LD_aPDL1 = 0.0015 1/minute)
     k_cl_apdl1 <- fixed(0.324); label("Clearance rate of aPDL1 from central compartment(Stroh 2017, PMID: 27981577) (L/day)")  # Data S1 Parameters (k_cl_aPDL1 = 0.324 liter/day)
-    gamma_c_apdl1 <- fixed(0.61); label("Volume fraction of interstitial space available to aPDL1 in central compartment(Stroh 2017, PMID: 27981577) (unitless)")  # Data S1 Parameters (gamma_C_aPDL1 = 0.61 dimensionless)
-    gamma_p_apdl1 <- fixed(0.068); label("Volume fraction of interstitial space available to aPDL1 in peripheral compartment(Stroh 2017, PMID: 27981577) (unitless)")  # Data S1 Parameters (gamma_P_aPDL1 = 0.068 dimensionless)
-    gamma_t_apdl1 <- fixed(0.522); label("Volume fraction of interstitial space available to aPDL1 in tumor compartment(Coghlin 2010, PMID: 20125040; Finley 2015, PMID: 26783500) (unitless)")  # Data S1 Parameters (gamma_T_aPDL1 = 0.522 dimensionless)
-    gamma_ln_apdl1 <- fixed(0.2); label("Volume fraction of interstitial space available to aPDL1 in TDLN compartment(Wang 2019, PMID: 31218069) (unitless)")  # Data S1 Parameters (gamma_LN_aPDL1 = 0.2 dimensionless)
+    f_volume_available_c_apdl1 <- fixed(0.61); label("Volume fraction of interstitial space available to aPDL1 in central compartment(Stroh 2017, PMID: 27981577) (unitless)")  # Data S1 Parameters (gamma_C_aPDL1 = 0.61 dimensionless)
+    f_volume_available_p_apdl1 <- fixed(0.068); label("Volume fraction of interstitial space available to aPDL1 in peripheral compartment(Stroh 2017, PMID: 27981577) (unitless)")  # Data S1 Parameters (gamma_P_aPDL1 = 0.068 dimensionless)
+    f_volume_available_t_apdl1 <- fixed(0.522); label("Volume fraction of interstitial space available to aPDL1 in tumor compartment(Coghlin 2010, PMID: 20125040; Finley 2015, PMID: 26783500) (unitless)")  # Data S1 Parameters (gamma_T_aPDL1 = 0.522 dimensionless)
+    f_volume_available_ln_apdl1 <- fixed(0.2); label("Volume fraction of interstitial space available to aPDL1 in TDLN compartment(Wang 2019, PMID: 31218069) (unitless)")  # Data S1 Parameters (gamma_LN_aPDL1 = 0.2 dimensionless)
     q_P_aCTLA4 <- fixed(0.4605984); label("Volumetric flow rate of aCTLA4 between central and peripheral compartment(Wang 2014, PMID: 24737343) (L/day)")  # Data S1 Parameters (q_P_aCTLA4 = 5.331e-06 liter/second)
     q_T_aCTLA4 <- fixed(0.00736128); label("Volumetric flow rate of aCTLA4 between central and tumor compartment(Wang 2019, PMID: 31218069) (L/day)")  # Data S1 Parameters (q_T_aCTLA4 = 8.52e-05 milliliter/second)
     q_lymph_node_actla4 <- fixed(0.0002808); label("Volumetric flow rate of aCTLA4 between central and TDLN compartment(Meijer 2017, PMID: 28510992) (L/day)")  # Data S1 Parameters (q_LN_aCTLA4 = 3.25e-06 milliliter/second)
     q_LD_aCTLA4 <- fixed(2.16); label("Rate of lymphatic drainage of aCTLA4 from TDLN to central compartment(Zhu 1996, PMID: 8706023) (1/day)")  # Data S1 Parameters (q_LD_aCTLA4 = 0.0015 1/minute)
     k_cl_actla4 <- fixed(0.3276); label("Clearance rate of aCTLA4 from central compartment(Wang 2014, PMID: 24737343) (L/day)")  # Data S1 Parameters (k_cl_aCTLA4 = 0.3276 liter/day)
-    gamma_c_actla4 <- fixed(0.794); label("Volume fraction of interstitial space available to aCTLA4 in central compartment(Wang 2014, PMID: 24737343) (unitless)")  # Data S1 Parameters (gamma_C_aCTLA4 = 0.794 dimensionless)
-    gamma_p_actla4 <- fixed(0.062); label("Volume fraction of interstitial space available to aCTLA4 in peripheral compartment(Wang 2014, PMID: 24737343) (unitless)")  # Data S1 Parameters (gamma_P_aCTLA4 = 0.062 dimensionless)
-    gamma_t_actla4 <- fixed(0.522); label("Volume fraction of interstitial space available to aCTLA4 in tumor compartment(Coghlin 2010, PMID: 20125040; Finley 2015, PMID: 26783500) (unitless)")  # Data S1 Parameters (gamma_T_aCTLA4 = 0.522 dimensionless)
-    gamma_ln_actla4 <- fixed(0.2); label("Volume fraction of interstitial space available to aCTLA4 in TDLN compartment(Wang 2019, PMID: 31218069) (unitless)")  # Data S1 Parameters (gamma_LN_aCTLA4 = 0.2 dimensionless)
+    f_volume_available_c_actla4 <- fixed(0.794); label("Volume fraction of interstitial space available to aCTLA4 in central compartment(Wang 2014, PMID: 24737343) (unitless)")  # Data S1 Parameters (gamma_C_aCTLA4 = 0.794 dimensionless)
+    f_volume_available_p_actla4 <- fixed(0.062); label("Volume fraction of interstitial space available to aCTLA4 in peripheral compartment(Wang 2014, PMID: 24737343) (unitless)")  # Data S1 Parameters (gamma_P_aCTLA4 = 0.062 dimensionless)
+    f_volume_available_t_actla4 <- fixed(0.522); label("Volume fraction of interstitial space available to aCTLA4 in tumor compartment(Coghlin 2010, PMID: 20125040; Finley 2015, PMID: 26783500) (unitless)")  # Data S1 Parameters (gamma_T_aCTLA4 = 0.522 dimensionless)
+    f_volume_available_ln_actla4 <- fixed(0.2); label("Volume fraction of interstitial space available to aCTLA4 in TDLN compartment(Wang 2019, PMID: 31218069) (unitless)")  # Data S1 Parameters (gamma_LN_aCTLA4 = 0.2 dimensionless)
     k_out_pdl1 <- fixed(8.302695335869233e-11); label("Expression rate of PDL1 on tumor cells (Mimura 2018, PMID: 29034543) (nmol/day)")  # Data S1 Parameters (k_out_PDL1 = 50000.0 molecule/day)
     k_in_pdl1 <- fixed(1); label("Degradation rate of PDL1 on tumor cells (Hsu 2018, PMID: 30442814) (1/day)")  # Data S1 Parameters (k_in_PDL1 = 1.0 1/day)
     r_pdl1_ifng <- fixed(6); label("Number of folds increase of PDL1 expression by IFNg (Shin 2017, PMID: 27903500) (unitless)")  # Data S1 Parameters (r_PDL1_IFNg = 6.0 dimensionless)
@@ -7580,62 +7573,62 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     r960 <- k_p8_d1*k_p8_on*x_A_s_other_M1p8*vol_a_s_other   # Data S1 Reactions row 960: A_s_other.M1p8 -> A_s_other.M1
     r961 <- kout*x_A_e_other_M1p8*vol_a_e_other   # Data S1 Reactions row 961: A_e_other.M1p8 -> A_s_other.M1p8
     r962 <- k_cl_apd1*x_V_C_aPD1   # Data S1 Reactions row 962: V_C.aPD1 -> null
-    r963 <- q_P_aPD1*(x_V_C_aPD1/gamma_c_apd1-x_V_P_aPD1/gamma_p_apd1)   # Data S1 Reactions row 963: V_C.aPD1 <-> V_P.aPD1
-    r964 <- q_T_aPD1*(x_V_C_aPD1/gamma_c_apd1-x_V_T_aPD1/gamma_t_apd1)   # Data S1 Reactions row 964: V_C.aPD1 <-> V_T.aPD1
-    r965 <- q_LD_aPD1*vol_V_T*x_V_T_aPD1/gamma_t_apd1   # Data S1 Reactions row 965: V_T.aPD1 -> V_LN.aPD1
-    r966 <- q_T_aPD1*(x_V_C_aPD1/gamma_c_apd1-x_V_T_Ln1_aPD1/gamma_t_apd1)   # Data S1 Reactions row 966: V_C.aPD1 <-> V_T_Ln1.aPD1
-    r967 <- q_LD_aPD1*vol_V_T_Ln1*x_V_T_Ln1_aPD1/gamma_t_apd1   # Data S1 Reactions row 967: V_T_Ln1.aPD1 -> V_LN_Ln1.aPD1
-    r968 <- q_T_aPD1*(x_V_C_aPD1/gamma_c_apd1-x_V_T_Ln2_aPD1/gamma_t_apd1)   # Data S1 Reactions row 968: V_C.aPD1 <-> V_T_Ln2.aPD1
-    r969 <- q_LD_aPD1*vol_V_T_Ln2*x_V_T_Ln2_aPD1/gamma_t_apd1   # Data S1 Reactions row 969: V_T_Ln2.aPD1 -> V_LN_Ln1.aPD1
-    r970 <- q_T_aPD1*(x_V_C_aPD1/gamma_c_apd1-x_V_T_other_aPD1/gamma_t_apd1)   # Data S1 Reactions row 970: V_C.aPD1 <-> V_T_other.aPD1
-    r971 <- q_LD_aPD1*vol_V_T_other*x_V_T_other_aPD1/gamma_t_apd1   # Data S1 Reactions row 971: V_T_other.aPD1 -> V_LN_Ln2.aPD1
-    r972 <- q_lymph_node_apd1*(x_V_C_aPD1/gamma_c_apd1-x_V_LN_aPD1/gamma_ln_apd1)   # Data S1 Reactions row 972: V_C.aPD1 <-> V_LN.aPD1
-    r973 <- q_LD_aPD1*vol_V_T*x_V_LN_aPD1/gamma_ln_apd1   # Data S1 Reactions row 973: V_LN.aPD1 -> V_C.aPD1
-    r974 <- q_lymph_node_apd1*(x_V_C_aPD1/gamma_c_apd1-x_V_LN_Ln1_aPD1/gamma_ln_apd1)   # Data S1 Reactions row 974: V_C.aPD1 <-> V_LN_Ln1.aPD1
-    r975 <- q_LD_aPD1*vol_V_T_Ln1*x_V_LN_Ln1_aPD1/gamma_ln_apd1   # Data S1 Reactions row 975: V_LN_Ln1.aPD1 -> V_C.aPD1
-    r976 <- q_lymph_node_apd1*(x_V_C_aPD1/gamma_c_apd1-x_V_LN_Ln2_aPD1/gamma_ln_apd1)   # Data S1 Reactions row 976: V_C.aPD1 <-> V_LN_Ln2.aPD1
-    r977 <- q_LD_aPD1*vol_V_T_Ln2*x_V_LN_Ln2_aPD1/gamma_ln_apd1   # Data S1 Reactions row 977: V_LN_Ln2.aPD1 -> V_C.aPD1
+    r963 <- q_P_aPD1*(x_V_C_aPD1/f_volume_available_c_apd1-x_V_P_aPD1/f_volume_available_p_apd1)   # Data S1 Reactions row 963: V_C.aPD1 <-> V_P.aPD1
+    r964 <- q_T_aPD1*(x_V_C_aPD1/f_volume_available_c_apd1-x_V_T_aPD1/f_volume_available_t_apd1)   # Data S1 Reactions row 964: V_C.aPD1 <-> V_T.aPD1
+    r965 <- q_LD_aPD1*vol_V_T*x_V_T_aPD1/f_volume_available_t_apd1   # Data S1 Reactions row 965: V_T.aPD1 -> V_LN.aPD1
+    r966 <- q_T_aPD1*(x_V_C_aPD1/f_volume_available_c_apd1-x_V_T_Ln1_aPD1/f_volume_available_t_apd1)   # Data S1 Reactions row 966: V_C.aPD1 <-> V_T_Ln1.aPD1
+    r967 <- q_LD_aPD1*vol_V_T_Ln1*x_V_T_Ln1_aPD1/f_volume_available_t_apd1   # Data S1 Reactions row 967: V_T_Ln1.aPD1 -> V_LN_Ln1.aPD1
+    r968 <- q_T_aPD1*(x_V_C_aPD1/f_volume_available_c_apd1-x_V_T_Ln2_aPD1/f_volume_available_t_apd1)   # Data S1 Reactions row 968: V_C.aPD1 <-> V_T_Ln2.aPD1
+    r969 <- q_LD_aPD1*vol_V_T_Ln2*x_V_T_Ln2_aPD1/f_volume_available_t_apd1   # Data S1 Reactions row 969: V_T_Ln2.aPD1 -> V_LN_Ln1.aPD1
+    r970 <- q_T_aPD1*(x_V_C_aPD1/f_volume_available_c_apd1-x_V_T_other_aPD1/f_volume_available_t_apd1)   # Data S1 Reactions row 970: V_C.aPD1 <-> V_T_other.aPD1
+    r971 <- q_LD_aPD1*vol_V_T_other*x_V_T_other_aPD1/f_volume_available_t_apd1   # Data S1 Reactions row 971: V_T_other.aPD1 -> V_LN_Ln2.aPD1
+    r972 <- q_lymph_node_apd1*(x_V_C_aPD1/f_volume_available_c_apd1-x_V_LN_aPD1/f_volume_available_ln_apd1)   # Data S1 Reactions row 972: V_C.aPD1 <-> V_LN.aPD1
+    r973 <- q_LD_aPD1*vol_V_T*x_V_LN_aPD1/f_volume_available_ln_apd1   # Data S1 Reactions row 973: V_LN.aPD1 -> V_C.aPD1
+    r974 <- q_lymph_node_apd1*(x_V_C_aPD1/f_volume_available_c_apd1-x_V_LN_Ln1_aPD1/f_volume_available_ln_apd1)   # Data S1 Reactions row 974: V_C.aPD1 <-> V_LN_Ln1.aPD1
+    r975 <- q_LD_aPD1*vol_V_T_Ln1*x_V_LN_Ln1_aPD1/f_volume_available_ln_apd1   # Data S1 Reactions row 975: V_LN_Ln1.aPD1 -> V_C.aPD1
+    r976 <- q_lymph_node_apd1*(x_V_C_aPD1/f_volume_available_c_apd1-x_V_LN_Ln2_aPD1/f_volume_available_ln_apd1)   # Data S1 Reactions row 976: V_C.aPD1 <-> V_LN_Ln2.aPD1
+    r977 <- q_LD_aPD1*vol_V_T_Ln2*x_V_LN_Ln2_aPD1/f_volume_available_ln_apd1   # Data S1 Reactions row 977: V_LN_Ln2.aPD1 -> V_C.aPD1
     r978 <- k_cl_apdl1*x_V_C_aPDL1   # Data S1 Reactions row 978: V_C.aPDL1 -> null
-    r979 <- q_P_aPDL1*(x_V_C_aPDL1/gamma_c_apdl1-x_V_P_aPDL1/gamma_p_apdl1)   # Data S1 Reactions row 979: V_C.aPDL1 <-> V_P.aPDL1
-    r980 <- q_T_aPDL1*(x_V_C_aPDL1/gamma_c_apdl1-x_V_T_aPDL1/gamma_t_apdl1)   # Data S1 Reactions row 980: V_C.aPDL1 <-> V_T.aPDL1
-    r981 <- q_LD_aPDL1*vol_V_T*x_V_T_aPDL1/gamma_t_apdl1   # Data S1 Reactions row 981: V_T.aPDL1 -> V_LN.aPDL1
-    r982 <- q_T_aPDL1*(x_V_C_aPDL1/gamma_c_apdl1-x_V_T_Ln1_aPDL1/gamma_t_apdl1)   # Data S1 Reactions row 982: V_C.aPDL1 <-> V_T_Ln1.aPDL1
-    r983 <- q_LD_aPDL1*vol_V_T_Ln1*x_V_T_Ln1_aPDL1/gamma_t_apdl1   # Data S1 Reactions row 983: V_T_Ln1.aPDL1 -> V_LN_Ln1.aPDL1
-    r984 <- q_T_aPDL1*(x_V_C_aPDL1/gamma_c_apdl1-x_V_T_Ln2_aPDL1/gamma_t_apdl1)   # Data S1 Reactions row 984: V_C.aPDL1 <-> V_T_Ln2.aPDL1
-    r985 <- q_LD_aPDL1*vol_V_T_Ln2*x_V_T_Ln2_aPDL1/gamma_t_apdl1   # Data S1 Reactions row 985: V_T_Ln2.aPDL1 -> V_LN_Ln1.aPDL1
-    r986 <- q_T_aPDL1*(x_V_C_aPDL1/gamma_c_apdl1-x_V_T_other_aPDL1/gamma_t_apdl1)   # Data S1 Reactions row 986: V_C.aPDL1 <-> V_T_other.aPDL1
-    r987 <- q_LD_aPDL1*vol_V_T_other*x_V_T_other_aPDL1/gamma_t_apdl1   # Data S1 Reactions row 987: V_T_other.aPDL1 -> V_LN_Ln2.aPDL1
-    r988 <- q_lymph_node_apdl1*(x_V_C_aPDL1/gamma_c_apdl1-x_V_LN_aPDL1/gamma_ln_apdl1)   # Data S1 Reactions row 988: V_C.aPDL1 <-> V_LN.aPDL1
-    r989 <- q_LD_aPDL1*vol_V_T*x_V_LN_aPDL1/gamma_ln_apdl1   # Data S1 Reactions row 989: V_LN.aPDL1 -> V_C.aPDL1
-    r990 <- q_lymph_node_apdl1*(x_V_C_aPDL1/gamma_c_apdl1-x_V_LN_Ln1_aPDL1/gamma_ln_apdl1)   # Data S1 Reactions row 990: V_C.aPDL1 <-> V_LN_Ln1.aPDL1
-    r991 <- q_LD_aPDL1*vol_V_T_Ln1*x_V_LN_Ln1_aPDL1/gamma_ln_apdl1   # Data S1 Reactions row 991: V_LN_Ln1.aPDL1 -> V_C.aPDL1
-    r992 <- q_lymph_node_apdl1*(x_V_C_aPDL1/gamma_c_apdl1-x_V_LN_Ln2_aPDL1/gamma_ln_apdl1)   # Data S1 Reactions row 992: V_C.aPDL1 <-> V_LN_Ln2.aPDL1
-    r993 <- q_LD_aPDL1*vol_V_T_Ln2*x_V_LN_Ln2_aPDL1/gamma_ln_apdl1   # Data S1 Reactions row 993: V_LN_Ln2.aPDL1 -> V_C.aPDL1
+    r979 <- q_P_aPDL1*(x_V_C_aPDL1/f_volume_available_c_apdl1-x_V_P_aPDL1/f_volume_available_p_apdl1)   # Data S1 Reactions row 979: V_C.aPDL1 <-> V_P.aPDL1
+    r980 <- q_T_aPDL1*(x_V_C_aPDL1/f_volume_available_c_apdl1-x_V_T_aPDL1/f_volume_available_t_apdl1)   # Data S1 Reactions row 980: V_C.aPDL1 <-> V_T.aPDL1
+    r981 <- q_LD_aPDL1*vol_V_T*x_V_T_aPDL1/f_volume_available_t_apdl1   # Data S1 Reactions row 981: V_T.aPDL1 -> V_LN.aPDL1
+    r982 <- q_T_aPDL1*(x_V_C_aPDL1/f_volume_available_c_apdl1-x_V_T_Ln1_aPDL1/f_volume_available_t_apdl1)   # Data S1 Reactions row 982: V_C.aPDL1 <-> V_T_Ln1.aPDL1
+    r983 <- q_LD_aPDL1*vol_V_T_Ln1*x_V_T_Ln1_aPDL1/f_volume_available_t_apdl1   # Data S1 Reactions row 983: V_T_Ln1.aPDL1 -> V_LN_Ln1.aPDL1
+    r984 <- q_T_aPDL1*(x_V_C_aPDL1/f_volume_available_c_apdl1-x_V_T_Ln2_aPDL1/f_volume_available_t_apdl1)   # Data S1 Reactions row 984: V_C.aPDL1 <-> V_T_Ln2.aPDL1
+    r985 <- q_LD_aPDL1*vol_V_T_Ln2*x_V_T_Ln2_aPDL1/f_volume_available_t_apdl1   # Data S1 Reactions row 985: V_T_Ln2.aPDL1 -> V_LN_Ln1.aPDL1
+    r986 <- q_T_aPDL1*(x_V_C_aPDL1/f_volume_available_c_apdl1-x_V_T_other_aPDL1/f_volume_available_t_apdl1)   # Data S1 Reactions row 986: V_C.aPDL1 <-> V_T_other.aPDL1
+    r987 <- q_LD_aPDL1*vol_V_T_other*x_V_T_other_aPDL1/f_volume_available_t_apdl1   # Data S1 Reactions row 987: V_T_other.aPDL1 -> V_LN_Ln2.aPDL1
+    r988 <- q_lymph_node_apdl1*(x_V_C_aPDL1/f_volume_available_c_apdl1-x_V_LN_aPDL1/f_volume_available_ln_apdl1)   # Data S1 Reactions row 988: V_C.aPDL1 <-> V_LN.aPDL1
+    r989 <- q_LD_aPDL1*vol_V_T*x_V_LN_aPDL1/f_volume_available_ln_apdl1   # Data S1 Reactions row 989: V_LN.aPDL1 -> V_C.aPDL1
+    r990 <- q_lymph_node_apdl1*(x_V_C_aPDL1/f_volume_available_c_apdl1-x_V_LN_Ln1_aPDL1/f_volume_available_ln_apdl1)   # Data S1 Reactions row 990: V_C.aPDL1 <-> V_LN_Ln1.aPDL1
+    r991 <- q_LD_aPDL1*vol_V_T_Ln1*x_V_LN_Ln1_aPDL1/f_volume_available_ln_apdl1   # Data S1 Reactions row 991: V_LN_Ln1.aPDL1 -> V_C.aPDL1
+    r992 <- q_lymph_node_apdl1*(x_V_C_aPDL1/f_volume_available_c_apdl1-x_V_LN_Ln2_aPDL1/f_volume_available_ln_apdl1)   # Data S1 Reactions row 992: V_C.aPDL1 <-> V_LN_Ln2.aPDL1
+    r993 <- q_LD_aPDL1*vol_V_T_Ln2*x_V_LN_Ln2_aPDL1/f_volume_available_ln_apdl1   # Data S1 Reactions row 993: V_LN_Ln2.aPDL1 -> V_C.aPDL1
     r994 <- k_cl_actla4*x_V_C_aCTLA4   # Data S1 Reactions row 994: V_C.aCTLA4 -> null
-    r995 <- q_P_aCTLA4*(x_V_C_aCTLA4/gamma_c_actla4-x_V_P_aCTLA4/gamma_p_actla4)   # Data S1 Reactions row 995: V_C.aCTLA4 <-> V_P.aCTLA4
-    r996 <- q_T_aCTLA4*(x_V_C_aCTLA4/gamma_c_actla4-x_V_T_aCTLA4/gamma_t_actla4)   # Data S1 Reactions row 996: V_C.aCTLA4 <-> V_T.aCTLA4
-    r997 <- q_LD_aCTLA4*vol_V_T*x_V_T_aCTLA4/gamma_t_actla4   # Data S1 Reactions row 997: V_T.aCTLA4 -> V_LN.aCTLA4
-    r998 <- q_T_aCTLA4*(x_V_C_aCTLA4/gamma_c_actla4-x_V_T_Ln1_aCTLA4/gamma_t_actla4)   # Data S1 Reactions row 998: V_C.aCTLA4 <-> V_T_Ln1.aCTLA4
-    r999 <- q_LD_aCTLA4*vol_V_T_Ln1*x_V_T_Ln1_aCTLA4/gamma_t_actla4   # Data S1 Reactions row 999: V_T_Ln1.aCTLA4 -> V_LN_Ln1.aCTLA4
-    r1000 <- q_T_aCTLA4*(x_V_C_aCTLA4/gamma_c_actla4-x_V_T_Ln2_aCTLA4/gamma_t_actla4)   # Data S1 Reactions row 1000: V_C.aCTLA4 <-> V_T_Ln2.aCTLA4
-    r1001 <- q_LD_aCTLA4*vol_V_T_Ln2*x_V_T_Ln2_aCTLA4/gamma_t_actla4   # Data S1 Reactions row 1001: V_T_Ln2.aCTLA4 -> V_LN_Ln1.aCTLA4
-    r1002 <- q_T_aCTLA4*(x_V_C_aCTLA4/gamma_c_actla4-x_V_T_other_aCTLA4/gamma_t_actla4)   # Data S1 Reactions row 1002: V_C.aCTLA4 <-> V_T_other.aCTLA4
-    r1003 <- q_LD_aCTLA4*vol_V_T_other*x_V_T_other_aCTLA4/gamma_t_actla4   # Data S1 Reactions row 1003: V_T_other.aCTLA4 -> V_LN_Ln2.aCTLA4
-    r1004 <- q_lymph_node_actla4*(x_V_C_aCTLA4/gamma_c_actla4-x_V_LN_aCTLA4/gamma_ln_actla4)   # Data S1 Reactions row 1004: V_C.aCTLA4 <-> V_LN.aCTLA4
-    r1005 <- q_LD_aCTLA4*vol_V_T*x_V_LN_aCTLA4/gamma_ln_actla4   # Data S1 Reactions row 1005: V_LN.aCTLA4 -> V_C.aCTLA4
-    r1006 <- q_lymph_node_actla4*(x_V_C_aCTLA4/gamma_c_actla4-x_V_LN_Ln1_aCTLA4/gamma_ln_actla4)   # Data S1 Reactions row 1006: V_C.aCTLA4 <-> V_LN_Ln1.aCTLA4
-    r1007 <- q_LD_aCTLA4*vol_V_T_Ln1*x_V_LN_Ln1_aCTLA4/gamma_ln_actla4   # Data S1 Reactions row 1007: V_LN_Ln1.aCTLA4 -> V_C.aCTLA4
-    r1008 <- q_lymph_node_actla4*(x_V_C_aCTLA4/gamma_c_actla4-x_V_LN_Ln2_aCTLA4/gamma_ln_actla4)   # Data S1 Reactions row 1008: V_C.aCTLA4 <-> V_LN_Ln2.aCTLA4
-    r1009 <- q_LD_aCTLA4*vol_V_T_Ln2*x_V_LN_Ln2_aCTLA4/gamma_ln_actla4   # Data S1 Reactions row 1009: V_LN_Ln2.aCTLA4 -> V_C.aCTLA4
+    r995 <- q_P_aCTLA4*(x_V_C_aCTLA4/f_volume_available_c_actla4-x_V_P_aCTLA4/f_volume_available_p_actla4)   # Data S1 Reactions row 995: V_C.aCTLA4 <-> V_P.aCTLA4
+    r996 <- q_T_aCTLA4*(x_V_C_aCTLA4/f_volume_available_c_actla4-x_V_T_aCTLA4/f_volume_available_t_actla4)   # Data S1 Reactions row 996: V_C.aCTLA4 <-> V_T.aCTLA4
+    r997 <- q_LD_aCTLA4*vol_V_T*x_V_T_aCTLA4/f_volume_available_t_actla4   # Data S1 Reactions row 997: V_T.aCTLA4 -> V_LN.aCTLA4
+    r998 <- q_T_aCTLA4*(x_V_C_aCTLA4/f_volume_available_c_actla4-x_V_T_Ln1_aCTLA4/f_volume_available_t_actla4)   # Data S1 Reactions row 998: V_C.aCTLA4 <-> V_T_Ln1.aCTLA4
+    r999 <- q_LD_aCTLA4*vol_V_T_Ln1*x_V_T_Ln1_aCTLA4/f_volume_available_t_actla4   # Data S1 Reactions row 999: V_T_Ln1.aCTLA4 -> V_LN_Ln1.aCTLA4
+    r1000 <- q_T_aCTLA4*(x_V_C_aCTLA4/f_volume_available_c_actla4-x_V_T_Ln2_aCTLA4/f_volume_available_t_actla4)   # Data S1 Reactions row 1000: V_C.aCTLA4 <-> V_T_Ln2.aCTLA4
+    r1001 <- q_LD_aCTLA4*vol_V_T_Ln2*x_V_T_Ln2_aCTLA4/f_volume_available_t_actla4   # Data S1 Reactions row 1001: V_T_Ln2.aCTLA4 -> V_LN_Ln1.aCTLA4
+    r1002 <- q_T_aCTLA4*(x_V_C_aCTLA4/f_volume_available_c_actla4-x_V_T_other_aCTLA4/f_volume_available_t_actla4)   # Data S1 Reactions row 1002: V_C.aCTLA4 <-> V_T_other.aCTLA4
+    r1003 <- q_LD_aCTLA4*vol_V_T_other*x_V_T_other_aCTLA4/f_volume_available_t_actla4   # Data S1 Reactions row 1003: V_T_other.aCTLA4 -> V_LN_Ln2.aCTLA4
+    r1004 <- q_lymph_node_actla4*(x_V_C_aCTLA4/f_volume_available_c_actla4-x_V_LN_aCTLA4/f_volume_available_ln_actla4)   # Data S1 Reactions row 1004: V_C.aCTLA4 <-> V_LN.aCTLA4
+    r1005 <- q_LD_aCTLA4*vol_V_T*x_V_LN_aCTLA4/f_volume_available_ln_actla4   # Data S1 Reactions row 1005: V_LN.aCTLA4 -> V_C.aCTLA4
+    r1006 <- q_lymph_node_actla4*(x_V_C_aCTLA4/f_volume_available_c_actla4-x_V_LN_Ln1_aCTLA4/f_volume_available_ln_actla4)   # Data S1 Reactions row 1006: V_C.aCTLA4 <-> V_LN_Ln1.aCTLA4
+    r1007 <- q_LD_aCTLA4*vol_V_T_Ln1*x_V_LN_Ln1_aCTLA4/f_volume_available_ln_actla4   # Data S1 Reactions row 1007: V_LN_Ln1.aCTLA4 -> V_C.aCTLA4
+    r1008 <- q_lymph_node_actla4*(x_V_C_aCTLA4/f_volume_available_c_actla4-x_V_LN_Ln2_aCTLA4/f_volume_available_ln_actla4)   # Data S1 Reactions row 1008: V_C.aCTLA4 <-> V_LN_Ln2.aCTLA4
+    r1009 <- q_LD_aCTLA4*vol_V_T_Ln2*x_V_LN_Ln2_aCTLA4/f_volume_available_ln_actla4   # Data S1 Reactions row 1009: V_LN_Ln2.aCTLA4 -> V_C.aCTLA4
     r1010 <- k_out_pdl1*x_V_T_IFNg/(x_V_T_IFNg+a_IFNg_50_ind)*(1-x_syn_T_C1_PDL1_total/(c1_pdl1_base*r_pdl1_ifng/a_cancer_cell))   # Data S1 Reactions row 1010: null -> syn_T_C1.PDL1
     r1011 <- k_out_pdl1*r_pdl2c1*x_V_T_IFNg/(x_V_T_IFNg+a_IFNg_50_ind)*(1-x_syn_T_C1_PDL2_total/(c1_pdl1_base*r_pdl1_ifng/a_cancer_cell*r_pdl2c1))   # Data S1 Reactions row 1011: null -> syn_T_C1.PDL2
     r1012 <- (k_in_pdl1*(c1_pdl1_base/a_cancer_cell-x_syn_T_C1_PDL1_total))*vol_syn_t_c1   # Data S1 Reactions row 1012: null -> syn_T_C1.PDL1
     r1013 <- (k_in_pdl1*(c1_pdl1_base/a_cancer_cell*r_pdl2c1-x_syn_T_C1_PDL2_total))*vol_syn_t_c1   # Data S1 Reactions row 1013: null -> syn_T_C1.PDL2
     r1014 <- (kon_pd1_pdl1*x_syn_T_C1_PD1*x_syn_T_C1_PDL1-koff_pd1_pdl1*x_syn_T_C1_PD1_PDL1)*vol_syn_t_c1   # Data S1 Reactions row 1014: syn_T_C1.PD1 + syn_T_C1.PDL1 <-> syn_T_C1.PD1_PDL1
     r1015 <- (kon_pd1_pdl2*x_syn_T_C1_PD1*x_syn_T_C1_PDL2-koff_pd1_pdl2*x_syn_T_C1_PD1_PDL2)*vol_syn_t_c1   # Data S1 Reactions row 1015: syn_T_C1.PD1 + syn_T_C1.PDL2 <-> syn_T_C1.PD1_PDL2
-    r1016 <- (2*kon_pd1_apd1*(x_syn_T_C1_PD1*x_V_T_aPD1/gamma_t_apd1)-koff_pd1_apd1*x_syn_T_C1_PD1_aPD1)*vol_syn_t_c1   # Data S1 Reactions row 1016: syn_T_C1.PD1 <-> syn_T_C1.PD1_aPD1
+    r1016 <- (2*kon_pd1_apd1*(x_syn_T_C1_PD1*x_V_T_aPD1/f_volume_available_t_apd1)-koff_pd1_apd1*x_syn_T_C1_PD1_aPD1)*vol_syn_t_c1   # Data S1 Reactions row 1016: syn_T_C1.PD1 <-> syn_T_C1.PD1_aPD1
     r1017 <- (chi_pd1_apd1*kon_pd1_apd1*(x_syn_T_C1_PD1*x_syn_T_C1_PD1_aPD1)-2*koff_pd1_apd1*x_syn_T_C1_PD1_aPD1_PD1)*vol_syn_t_c1   # Data S1 Reactions row 1017: syn_T_C1.PD1_aPD1 + syn_T_C1.PD1 <-> syn_T_C1.PD1_aPD1_PD1
-    r1018 <- (2*kon_pdl1_apdl1*(x_syn_T_C1_PDL1*x_V_T_aPDL1/gamma_t_apdl1)-koff_pdl1_apdl1*x_syn_T_C1_PDL1_aPDL1)*vol_syn_t_c1   # Data S1 Reactions row 1018: syn_T_C1.PDL1 <-> syn_T_C1.PDL1_aPDL1
+    r1018 <- (2*kon_pdl1_apdl1*(x_syn_T_C1_PDL1*x_V_T_aPDL1/f_volume_available_t_apdl1)-koff_pdl1_apdl1*x_syn_T_C1_PDL1_aPDL1)*vol_syn_t_c1   # Data S1 Reactions row 1018: syn_T_C1.PDL1 <-> syn_T_C1.PDL1_aPDL1
     r1019 <- (chi_pdl1_apdl1*kon_pdl1_apdl1*(x_syn_T_C1_PDL1*x_syn_T_C1_PDL1_aPDL1)-2*koff_pdl1_apdl1*x_syn_T_C1_PDL1_aPDL1_PDL1)*vol_syn_t_c1   # Data S1 Reactions row 1019: syn_T_C1.PDL1_aPDL1 + syn_T_C1.PDL1 <-> syn_T_C1.PDL1_aPDL1_PDL1
     r1020 <- (2*kon_cd28_cd80*x_syn_T_C1_CD28*x_syn_T_C1_CD80-koff_cd28_cd80*x_syn_T_C1_CD28_CD80)*vol_syn_t_c1   # Data S1 Reactions row 1020: syn_T_C1.CD28 + syn_T_C1.CD80 <-> syn_T_C1.CD28_CD80
     r1021 <- (kon_cd28_cd80*x_syn_T_C1_CD28*x_syn_T_C1_CD28_CD80-2*koff_cd28_cd80*x_syn_T_C1_CD28_CD80_CD28)*vol_syn_t_c1   # Data S1 Reactions row 1021: syn_T_C1.CD28_CD80 + syn_T_C1.CD28 <-> syn_T_C1.CD28_CD80_CD28
@@ -7647,13 +7640,13 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     r1027 <- (4*kon_ctla4_cd80*x_syn_T_C1_CTLA4*x_syn_T_C1_CD80_CTLA4_CD80-koff_ctla4_cd80*x_syn_T_C1_CD80_CTLA4_CD80_CTLA4)*vol_syn_t_c1   # Data S1 Reactions row 1027: syn_T_C1.CTLA4 + syn_T_C1.CD80_CTLA4_CD80 <-> syn_T_C1.CD80_CTLA4_CD80_CTLA4
     r1028 <- (2*kon_ctla4_cd86*x_syn_T_C1_CTLA4*x_syn_T_C1_CD86-koff_ctla4_cd86*x_syn_T_C1_CD86_CTLA4)*vol_syn_t_c1   # Data S1 Reactions row 1028: syn_T_C1.CTLA4 + syn_T_C1.CD86 <-> syn_T_C1.CD86_CTLA4
     r1029 <- (kon_ctla4_cd86*x_syn_T_C1_CD86_CTLA4*x_syn_T_C1_CD86-2*koff_ctla4_cd86*x_syn_T_C1_CD86_CTLA4_CD86)*vol_syn_t_c1   # Data S1 Reactions row 1029: syn_T_C1.CD86_CTLA4 + syn_T_C1.CD86 <-> syn_T_C1.CD86_CTLA4_CD86
-    r1030 <- (4*kon_ctla4_actla4*(x_syn_T_C1_CTLA4*x_V_T_aCTLA4/gamma_t_actla4)-koff_ctla4_actla4*x_syn_T_C1_CTLA4_aCTLA4)*vol_syn_t_c1   # Data S1 Reactions row 1030: syn_T_C1.CTLA4 <-> syn_T_C1.CTLA4_aCTLA4
+    r1030 <- (4*kon_ctla4_actla4*(x_syn_T_C1_CTLA4*x_V_T_aCTLA4/f_volume_available_t_actla4)-koff_ctla4_actla4*x_syn_T_C1_CTLA4_aCTLA4)*vol_syn_t_c1   # Data S1 Reactions row 1030: syn_T_C1.CTLA4 <-> syn_T_C1.CTLA4_aCTLA4
     r1031 <- (2*chi_ctla4_actla4*kon_ctla4_actla4*(x_syn_T_C1_CTLA4*x_syn_T_C1_CTLA4_aCTLA4)-2*koff_ctla4_actla4*x_syn_T_C1_CTLA4_aCTLA4_CTLA4)*vol_syn_t_c1   # Data S1 Reactions row 1031: syn_T_C1.CTLA4_aCTLA4 + syn_T_C1.CTLA4 <-> syn_T_C1.CTLA4_aCTLA4_CTLA4
     r1032 <- (kon_cd80_cd80*x_syn_T_C1_CD80m*x_syn_T_C1_CD80m-koff_cd80_cd80*x_syn_T_C1_CD80)*vol_syn_t_c1   # Data S1 Reactions row 1032: syn_T_C1.CD80m + syn_T_C1.CD80m <-> syn_T_C1.CD80
     r1033 <- (kon_cd80_pdl1*x_syn_T_C1_CD80m*x_syn_T_C1_PDL1-koff_cd80_pdl1*x_syn_T_C1_PDL1_CD80)*vol_syn_t_c1   # Data S1 Reactions row 1033: syn_T_C1.CD80m + syn_T_C1.PDL1 <-> syn_T_C1.PDL1_CD80
     r1034 <- (kon_cd28_cd80*x_syn_T_C1_PDL1_CD80*x_syn_T_C1_CD28-koff_cd28_cd80*x_syn_T_C1_PDL1_CD80_CD28)*vol_syn_t_c1   # Data S1 Reactions row 1034: syn_T_C1.PDL1_CD80 + syn_T_C1.CD28 <-> syn_T_C1.PDL1_CD80_CD28
     r1035 <- (2*kon_ctla4_cd80*x_syn_T_C1_PDL1_CD80*x_syn_T_C1_CTLA4-koff_ctla4_cd80*x_syn_T_C1_PDL1_CD80_CTLA4)*vol_syn_t_c1   # Data S1 Reactions row 1035: syn_T_C1.PDL1_CD80 + syn_T_C1.CTLA4 <-> syn_T_C1.PDL1_CD80_CTLA4
-    r1036 <- (2*kon_pdl1_apdl1*(x_syn_T_C1_TPDL1*x_V_T_aPDL1/gamma_t_apdl1)-koff_pdl1_apdl1*x_syn_T_C1_TPDL1_aPDL1)*vol_syn_t_c1   # Data S1 Reactions row 1036: syn_T_C1.TPDL1 <-> syn_T_C1.TPDL1_aPDL1
+    r1036 <- (2*kon_pdl1_apdl1*(x_syn_T_C1_TPDL1*x_V_T_aPDL1/f_volume_available_t_apdl1)-koff_pdl1_apdl1*x_syn_T_C1_TPDL1_aPDL1)*vol_syn_t_c1   # Data S1 Reactions row 1036: syn_T_C1.TPDL1 <-> syn_T_C1.TPDL1_aPDL1
     r1037 <- (chi_pdl1_apdl1*kon_pdl1_apdl1*(x_syn_T_C1_TPDL1*x_syn_T_C1_TPDL1_aPDL1)-2*koff_pdl1_apdl1*x_syn_T_C1_TPDL1_aPDL1_TPDL1)*vol_syn_t_c1   # Data S1 Reactions row 1037: syn_T_C1.TPDL1_aPDL1 + syn_T_C1.TPDL1 <-> syn_T_C1.TPDL1_aPDL1_TPDL1
     r1038 <- k_out_pdl1*x_V_T_Ln1_IFNg/(x_V_T_Ln1_IFNg+a_IFNg_50_ind)*(1-x_syn_T_C1_Ln1_PDL1_total/(c1_pdl1_base*r_pdl1_ifng/a_cancer_cell))   # Data S1 Reactions row 1038: null -> syn_T_C1_Ln1.PDL1
     r1039 <- k_out_pdl1*r_pdl2c1*x_V_T_Ln1_IFNg/(x_V_T_Ln1_IFNg+a_IFNg_50_ind)*(1-x_syn_T_C1_Ln1_PDL2_total/(c1_pdl1_base*r_pdl1_ifng/a_cancer_cell*r_pdl2c1))   # Data S1 Reactions row 1039: null -> syn_T_C1_Ln1.PDL2
@@ -7661,9 +7654,9 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     r1041 <- (k_in_pdl1*(c1_pdl1_base/a_cancer_cell*r_pdl2c1-x_syn_T_C1_Ln1_PDL2_total))*vol_syn_t_c1_ln1   # Data S1 Reactions row 1041: null -> syn_T_C1_Ln1.PDL2
     r1042 <- (kon_pd1_pdl1*x_syn_T_C1_Ln1_PD1*x_syn_T_C1_Ln1_PDL1-koff_pd1_pdl1*x_syn_T_C1_Ln1_PD1_PDL1)*vol_syn_t_c1_ln1   # Data S1 Reactions row 1042: syn_T_C1_Ln1.PD1 + syn_T_C1_Ln1.PDL1 <-> syn_T_C1_Ln1.PD1_PDL1
     r1043 <- (kon_pd1_pdl2*x_syn_T_C1_Ln1_PD1*x_syn_T_C1_Ln1_PDL2-koff_pd1_pdl2*x_syn_T_C1_Ln1_PD1_PDL2)*vol_syn_t_c1_ln1   # Data S1 Reactions row 1043: syn_T_C1_Ln1.PD1 + syn_T_C1_Ln1.PDL2 <-> syn_T_C1_Ln1.PD1_PDL2
-    r1044 <- (2*kon_pd1_apd1*(x_syn_T_C1_Ln1_PD1*x_V_T_Ln1_aPD1/gamma_t_apd1)-koff_pd1_apd1*x_syn_T_C1_Ln1_PD1_aPD1)*vol_syn_t_c1_ln1   # Data S1 Reactions row 1044: syn_T_C1_Ln1.PD1 <-> syn_T_C1_Ln1.PD1_aPD1
+    r1044 <- (2*kon_pd1_apd1*(x_syn_T_C1_Ln1_PD1*x_V_T_Ln1_aPD1/f_volume_available_t_apd1)-koff_pd1_apd1*x_syn_T_C1_Ln1_PD1_aPD1)*vol_syn_t_c1_ln1   # Data S1 Reactions row 1044: syn_T_C1_Ln1.PD1 <-> syn_T_C1_Ln1.PD1_aPD1
     r1045 <- (chi_pd1_apd1*kon_pd1_apd1*(x_syn_T_C1_Ln1_PD1*x_syn_T_C1_Ln1_PD1_aPD1)-2*koff_pd1_apd1*x_syn_T_C1_Ln1_PD1_aPD1_PD1)*vol_syn_t_c1_ln1   # Data S1 Reactions row 1045: syn_T_C1_Ln1.PD1_aPD1 + syn_T_C1_Ln1.PD1 <-> syn_T_C1_Ln1.PD1_aPD1_PD1
-    r1046 <- (2*kon_pdl1_apdl1*(x_syn_T_C1_Ln1_PDL1*x_V_T_Ln1_aPDL1/gamma_t_apdl1)-koff_pdl1_apdl1*x_syn_T_C1_Ln1_PDL1_aPDL1)*vol_syn_t_c1_ln1   # Data S1 Reactions row 1046: syn_T_C1_Ln1.PDL1 <-> syn_T_C1_Ln1.PDL1_aPDL1
+    r1046 <- (2*kon_pdl1_apdl1*(x_syn_T_C1_Ln1_PDL1*x_V_T_Ln1_aPDL1/f_volume_available_t_apdl1)-koff_pdl1_apdl1*x_syn_T_C1_Ln1_PDL1_aPDL1)*vol_syn_t_c1_ln1   # Data S1 Reactions row 1046: syn_T_C1_Ln1.PDL1 <-> syn_T_C1_Ln1.PDL1_aPDL1
     r1047 <- (chi_pdl1_apdl1*kon_pdl1_apdl1*(x_syn_T_C1_Ln1_PDL1*x_syn_T_C1_Ln1_PDL1_aPDL1)-2*koff_pdl1_apdl1*x_syn_T_C1_Ln1_PDL1_aPDL1_PDL1)*vol_syn_t_c1_ln1   # Data S1 Reactions row 1047: syn_T_C1_Ln1.PDL1_aPDL1 + syn_T_C1_Ln1.PDL1 <-> syn_T_C1_Ln1.PDL1_aPDL1_PDL1
     r1048 <- (2*kon_cd28_cd80*x_syn_T_C1_Ln1_CD28*x_syn_T_C1_Ln1_CD80-koff_cd28_cd80*x_syn_T_C1_Ln1_CD28_CD80)*vol_syn_t_c1_ln1   # Data S1 Reactions row 1048: syn_T_C1_Ln1.CD28 + syn_T_C1_Ln1.CD80 <-> syn_T_C1_Ln1.CD28_CD80
     r1049 <- (kon_cd28_cd80*x_syn_T_C1_Ln1_CD28*x_syn_T_C1_Ln1_CD28_CD80-2*koff_cd28_cd80*x_syn_T_C1_Ln1_CD28_CD80_CD28)*vol_syn_t_c1_ln1   # Data S1 Reactions row 1049: syn_T_C1_Ln1.CD28_CD80 + syn_T_C1_Ln1.CD28 <-> syn_T_C1_Ln1.CD28_CD80_CD28
@@ -7675,13 +7668,13 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     r1055 <- (4*kon_ctla4_cd80*x_syn_T_C1_Ln1_CTLA4*x_syn_T_C1_Ln1_CD80_CTLA4_CD80-koff_ctla4_cd80*x_syn_T_C1_Ln1_CD80_CTLA4_CD80_CTLA4)*vol_syn_t_c1_ln1   # Data S1 Reactions row 1055: syn_T_C1_Ln1.CTLA4 + syn_T_C1_Ln1.CD80_CTLA4_CD80 <-> syn_T_C1_Ln1.CD80_CTLA4_CD80_CTLA4
     r1056 <- (2*kon_ctla4_cd86*x_syn_T_C1_Ln1_CTLA4*x_syn_T_C1_Ln1_CD86-koff_ctla4_cd86*x_syn_T_C1_Ln1_CD86_CTLA4)*vol_syn_t_c1_ln1   # Data S1 Reactions row 1056: syn_T_C1_Ln1.CTLA4 + syn_T_C1_Ln1.CD86 <-> syn_T_C1_Ln1.CD86_CTLA4
     r1057 <- (kon_ctla4_cd86*x_syn_T_C1_Ln1_CD86_CTLA4*x_syn_T_C1_Ln1_CD86-2*koff_ctla4_cd86*x_syn_T_C1_Ln1_CD86_CTLA4_CD86)*vol_syn_t_c1_ln1   # Data S1 Reactions row 1057: syn_T_C1_Ln1.CD86_CTLA4 + syn_T_C1_Ln1.CD86 <-> syn_T_C1_Ln1.CD86_CTLA4_CD86
-    r1058 <- (4*kon_ctla4_actla4*(x_syn_T_C1_Ln1_CTLA4*x_V_T_Ln1_aCTLA4/gamma_t_actla4)-koff_ctla4_actla4*x_syn_T_C1_Ln1_CTLA4_aCTLA4)*vol_syn_t_c1_ln1   # Data S1 Reactions row 1058: syn_T_C1_Ln1.CTLA4 <-> syn_T_C1_Ln1.CTLA4_aCTLA4
+    r1058 <- (4*kon_ctla4_actla4*(x_syn_T_C1_Ln1_CTLA4*x_V_T_Ln1_aCTLA4/f_volume_available_t_actla4)-koff_ctla4_actla4*x_syn_T_C1_Ln1_CTLA4_aCTLA4)*vol_syn_t_c1_ln1   # Data S1 Reactions row 1058: syn_T_C1_Ln1.CTLA4 <-> syn_T_C1_Ln1.CTLA4_aCTLA4
     r1059 <- (2*chi_ctla4_actla4*kon_ctla4_actla4*(x_syn_T_C1_Ln1_CTLA4*x_syn_T_C1_Ln1_CTLA4_aCTLA4)-2*koff_ctla4_actla4*x_syn_T_C1_Ln1_CTLA4_aCTLA4_CTLA4)*vol_syn_t_c1_ln1   # Data S1 Reactions row 1059: syn_T_C1_Ln1.CTLA4_aCTLA4 + syn_T_C1_Ln1.CTLA4 <-> syn_T_C1_Ln1.CTLA4_aCTLA4_CTLA4
     r1060 <- (kon_cd80_cd80*x_syn_T_C1_Ln1_CD80m*x_syn_T_C1_Ln1_CD80m-koff_cd80_cd80*x_syn_T_C1_Ln1_CD80)*vol_syn_t_c1_ln1   # Data S1 Reactions row 1060: syn_T_C1_Ln1.CD80m + syn_T_C1_Ln1.CD80m <-> syn_T_C1_Ln1.CD80
     r1061 <- (kon_cd80_pdl1*x_syn_T_C1_Ln1_CD80m*x_syn_T_C1_Ln1_PDL1-koff_cd80_pdl1*x_syn_T_C1_Ln1_PDL1_CD80)*vol_syn_t_c1_ln1   # Data S1 Reactions row 1061: syn_T_C1_Ln1.CD80m + syn_T_C1_Ln1.PDL1 <-> syn_T_C1_Ln1.PDL1_CD80
     r1062 <- (kon_cd28_cd80*x_syn_T_C1_Ln1_PDL1_CD80*x_syn_T_C1_Ln1_CD28-koff_cd28_cd80*x_syn_T_C1_Ln1_PDL1_CD80_CD28)*vol_syn_t_c1_ln1   # Data S1 Reactions row 1062: syn_T_C1_Ln1.PDL1_CD80 + syn_T_C1_Ln1.CD28 <-> syn_T_C1_Ln1.PDL1_CD80_CD28
     r1063 <- (2*kon_ctla4_cd80*x_syn_T_C1_Ln1_PDL1_CD80*x_syn_T_C1_Ln1_CTLA4-koff_ctla4_cd80*x_syn_T_C1_Ln1_PDL1_CD80_CTLA4)*vol_syn_t_c1_ln1   # Data S1 Reactions row 1063: syn_T_C1_Ln1.PDL1_CD80 + syn_T_C1_Ln1.CTLA4 <-> syn_T_C1_Ln1.PDL1_CD80_CTLA4
-    r1064 <- (2*kon_pdl1_apdl1*(x_syn_T_C1_Ln1_TPDL1*x_V_T_Ln1_aPDL1/gamma_t_apdl1)-koff_pdl1_apdl1*x_syn_T_C1_Ln1_TPDL1_aPDL1)*vol_syn_t_c1_ln1   # Data S1 Reactions row 1064: syn_T_C1_Ln1.TPDL1 <-> syn_T_C1_Ln1.TPDL1_aPDL1
+    r1064 <- (2*kon_pdl1_apdl1*(x_syn_T_C1_Ln1_TPDL1*x_V_T_Ln1_aPDL1/f_volume_available_t_apdl1)-koff_pdl1_apdl1*x_syn_T_C1_Ln1_TPDL1_aPDL1)*vol_syn_t_c1_ln1   # Data S1 Reactions row 1064: syn_T_C1_Ln1.TPDL1 <-> syn_T_C1_Ln1.TPDL1_aPDL1
     r1065 <- (chi_pdl1_apdl1*kon_pdl1_apdl1*(x_syn_T_C1_Ln1_TPDL1*x_syn_T_C1_Ln1_TPDL1_aPDL1)-2*koff_pdl1_apdl1*x_syn_T_C1_Ln1_TPDL1_aPDL1_TPDL1)*vol_syn_t_c1_ln1   # Data S1 Reactions row 1065: syn_T_C1_Ln1.TPDL1_aPDL1 + syn_T_C1_Ln1.TPDL1 <-> syn_T_C1_Ln1.TPDL1_aPDL1_TPDL1
     r1066 <- k_out_pdl1*x_V_T_Ln2_IFNg/(x_V_T_Ln2_IFNg+a_IFNg_50_ind)*(1-x_syn_T_C1_Ln2_PDL1_total/(c1_pdl1_base*r_pdl1_ifng/a_cancer_cell))   # Data S1 Reactions row 1066: null -> syn_T_C1_Ln2.PDL1
     r1067 <- k_out_pdl1*r_pdl2c1*x_V_T_Ln2_IFNg/(x_V_T_Ln2_IFNg+a_IFNg_50_ind)*(1-x_syn_T_C1_Ln2_PDL2_total/(c1_pdl1_base*r_pdl1_ifng/a_cancer_cell*r_pdl2c1))   # Data S1 Reactions row 1067: null -> syn_T_C1_Ln2.PDL2
@@ -7689,9 +7682,9 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     r1069 <- (k_in_pdl1*(c1_pdl1_base/a_cancer_cell*r_pdl2c1-x_syn_T_C1_Ln2_PDL2_total))*vol_syn_t_c1_ln2   # Data S1 Reactions row 1069: null -> syn_T_C1_Ln2.PDL2
     r1070 <- (kon_pd1_pdl1*x_syn_T_C1_Ln2_PD1*x_syn_T_C1_Ln2_PDL1-koff_pd1_pdl1*x_syn_T_C1_Ln2_PD1_PDL1)*vol_syn_t_c1_ln2   # Data S1 Reactions row 1070: syn_T_C1_Ln2.PD1 + syn_T_C1_Ln2.PDL1 <-> syn_T_C1_Ln2.PD1_PDL1
     r1071 <- (kon_pd1_pdl2*x_syn_T_C1_Ln2_PD1*x_syn_T_C1_Ln2_PDL2-koff_pd1_pdl2*x_syn_T_C1_Ln2_PD1_PDL2)*vol_syn_t_c1_ln2   # Data S1 Reactions row 1071: syn_T_C1_Ln2.PD1 + syn_T_C1_Ln2.PDL2 <-> syn_T_C1_Ln2.PD1_PDL2
-    r1072 <- (2*kon_pd1_apd1*(x_syn_T_C1_Ln2_PD1*x_V_T_Ln2_aPD1/gamma_t_apd1)-koff_pd1_apd1*x_syn_T_C1_Ln2_PD1_aPD1)*vol_syn_t_c1_ln2   # Data S1 Reactions row 1072: syn_T_C1_Ln2.PD1 <-> syn_T_C1_Ln2.PD1_aPD1
+    r1072 <- (2*kon_pd1_apd1*(x_syn_T_C1_Ln2_PD1*x_V_T_Ln2_aPD1/f_volume_available_t_apd1)-koff_pd1_apd1*x_syn_T_C1_Ln2_PD1_aPD1)*vol_syn_t_c1_ln2   # Data S1 Reactions row 1072: syn_T_C1_Ln2.PD1 <-> syn_T_C1_Ln2.PD1_aPD1
     r1073 <- (chi_pd1_apd1*kon_pd1_apd1*(x_syn_T_C1_Ln2_PD1*x_syn_T_C1_Ln2_PD1_aPD1)-2*koff_pd1_apd1*x_syn_T_C1_Ln2_PD1_aPD1_PD1)*vol_syn_t_c1_ln2   # Data S1 Reactions row 1073: syn_T_C1_Ln2.PD1_aPD1 + syn_T_C1_Ln2.PD1 <-> syn_T_C1_Ln2.PD1_aPD1_PD1
-    r1074 <- (2*kon_pdl1_apdl1*(x_syn_T_C1_Ln2_PDL1*x_V_T_Ln2_aPDL1/gamma_t_apdl1)-koff_pdl1_apdl1*x_syn_T_C1_Ln2_PDL1_aPDL1)*vol_syn_t_c1_ln2   # Data S1 Reactions row 1074: syn_T_C1_Ln2.PDL1 <-> syn_T_C1_Ln2.PDL1_aPDL1
+    r1074 <- (2*kon_pdl1_apdl1*(x_syn_T_C1_Ln2_PDL1*x_V_T_Ln2_aPDL1/f_volume_available_t_apdl1)-koff_pdl1_apdl1*x_syn_T_C1_Ln2_PDL1_aPDL1)*vol_syn_t_c1_ln2   # Data S1 Reactions row 1074: syn_T_C1_Ln2.PDL1 <-> syn_T_C1_Ln2.PDL1_aPDL1
     r1075 <- (chi_pdl1_apdl1*kon_pdl1_apdl1*(x_syn_T_C1_Ln2_PDL1*x_syn_T_C1_Ln2_PDL1_aPDL1)-2*koff_pdl1_apdl1*x_syn_T_C1_Ln2_PDL1_aPDL1_PDL1)*vol_syn_t_c1_ln2   # Data S1 Reactions row 1075: syn_T_C1_Ln2.PDL1_aPDL1 + syn_T_C1_Ln2.PDL1 <-> syn_T_C1_Ln2.PDL1_aPDL1_PDL1
     r1076 <- (2*kon_cd28_cd80*x_syn_T_C1_Ln2_CD28*x_syn_T_C1_Ln2_CD80-koff_cd28_cd80*x_syn_T_C1_Ln2_CD28_CD80)*vol_syn_t_c1_ln2   # Data S1 Reactions row 1076: syn_T_C1_Ln2.CD28 + syn_T_C1_Ln2.CD80 <-> syn_T_C1_Ln2.CD28_CD80
     r1077 <- (kon_cd28_cd80*x_syn_T_C1_Ln2_CD28*x_syn_T_C1_Ln2_CD28_CD80-2*koff_cd28_cd80*x_syn_T_C1_Ln2_CD28_CD80_CD28)*vol_syn_t_c1_ln2   # Data S1 Reactions row 1077: syn_T_C1_Ln2.CD28_CD80 + syn_T_C1_Ln2.CD28 <-> syn_T_C1_Ln2.CD28_CD80_CD28
@@ -7703,13 +7696,13 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     r1083 <- (4*kon_ctla4_cd80*x_syn_T_C1_Ln2_CTLA4*x_syn_T_C1_Ln2_CD80_CTLA4_CD80-koff_ctla4_cd80*x_syn_T_C1_Ln2_CD80_CTLA4_CD80_CTLA4)*vol_syn_t_c1_ln2   # Data S1 Reactions row 1083: syn_T_C1_Ln2.CTLA4 + syn_T_C1_Ln2.CD80_CTLA4_CD80 <-> syn_T_C1_Ln2.CD80_CTLA4_CD80_CTLA4
     r1084 <- (2*kon_ctla4_cd86*x_syn_T_C1_Ln2_CTLA4*x_syn_T_C1_Ln2_CD86-koff_ctla4_cd86*x_syn_T_C1_Ln2_CD86_CTLA4)*vol_syn_t_c1_ln2   # Data S1 Reactions row 1084: syn_T_C1_Ln2.CTLA4 + syn_T_C1_Ln2.CD86 <-> syn_T_C1_Ln2.CD86_CTLA4
     r1085 <- (kon_ctla4_cd86*x_syn_T_C1_Ln2_CD86_CTLA4*x_syn_T_C1_Ln2_CD86-2*koff_ctla4_cd86*x_syn_T_C1_Ln2_CD86_CTLA4_CD86)*vol_syn_t_c1_ln2   # Data S1 Reactions row 1085: syn_T_C1_Ln2.CD86_CTLA4 + syn_T_C1_Ln2.CD86 <-> syn_T_C1_Ln2.CD86_CTLA4_CD86
-    r1086 <- (4*kon_ctla4_actla4*(x_syn_T_C1_Ln2_CTLA4*x_V_T_Ln2_aCTLA4/gamma_t_actla4)-koff_ctla4_actla4*x_syn_T_C1_Ln2_CTLA4_aCTLA4)*vol_syn_t_c1_ln2   # Data S1 Reactions row 1086: syn_T_C1_Ln2.CTLA4 <-> syn_T_C1_Ln2.CTLA4_aCTLA4
+    r1086 <- (4*kon_ctla4_actla4*(x_syn_T_C1_Ln2_CTLA4*x_V_T_Ln2_aCTLA4/f_volume_available_t_actla4)-koff_ctla4_actla4*x_syn_T_C1_Ln2_CTLA4_aCTLA4)*vol_syn_t_c1_ln2   # Data S1 Reactions row 1086: syn_T_C1_Ln2.CTLA4 <-> syn_T_C1_Ln2.CTLA4_aCTLA4
     r1087 <- (2*chi_ctla4_actla4*kon_ctla4_actla4*(x_syn_T_C1_Ln2_CTLA4*x_syn_T_C1_Ln2_CTLA4_aCTLA4)-2*koff_ctla4_actla4*x_syn_T_C1_Ln2_CTLA4_aCTLA4_CTLA4)*vol_syn_t_c1_ln2   # Data S1 Reactions row 1087: syn_T_C1_Ln2.CTLA4_aCTLA4 + syn_T_C1_Ln2.CTLA4 <-> syn_T_C1_Ln2.CTLA4_aCTLA4_CTLA4
     r1088 <- (kon_cd80_cd80*x_syn_T_C1_Ln2_CD80m*x_syn_T_C1_Ln2_CD80m-koff_cd80_cd80*x_syn_T_C1_Ln2_CD80)*vol_syn_t_c1_ln2   # Data S1 Reactions row 1088: syn_T_C1_Ln2.CD80m + syn_T_C1_Ln2.CD80m <-> syn_T_C1_Ln2.CD80
     r1089 <- (kon_cd80_pdl1*x_syn_T_C1_Ln2_CD80m*x_syn_T_C1_Ln2_PDL1-koff_cd80_pdl1*x_syn_T_C1_Ln2_PDL1_CD80)*vol_syn_t_c1_ln2   # Data S1 Reactions row 1089: syn_T_C1_Ln2.CD80m + syn_T_C1_Ln2.PDL1 <-> syn_T_C1_Ln2.PDL1_CD80
     r1090 <- (kon_cd28_cd80*x_syn_T_C1_Ln2_PDL1_CD80*x_syn_T_C1_Ln2_CD28-koff_cd28_cd80*x_syn_T_C1_Ln2_PDL1_CD80_CD28)*vol_syn_t_c1_ln2   # Data S1 Reactions row 1090: syn_T_C1_Ln2.PDL1_CD80 + syn_T_C1_Ln2.CD28 <-> syn_T_C1_Ln2.PDL1_CD80_CD28
     r1091 <- (2*kon_ctla4_cd80*x_syn_T_C1_Ln2_PDL1_CD80*x_syn_T_C1_Ln2_CTLA4-koff_ctla4_cd80*x_syn_T_C1_Ln2_PDL1_CD80_CTLA4)*vol_syn_t_c1_ln2   # Data S1 Reactions row 1091: syn_T_C1_Ln2.PDL1_CD80 + syn_T_C1_Ln2.CTLA4 <-> syn_T_C1_Ln2.PDL1_CD80_CTLA4
-    r1092 <- (2*kon_pdl1_apdl1*(x_syn_T_C1_Ln2_TPDL1*x_V_T_Ln2_aPDL1/gamma_t_apdl1)-koff_pdl1_apdl1*x_syn_T_C1_Ln2_TPDL1_aPDL1)*vol_syn_t_c1_ln2   # Data S1 Reactions row 1092: syn_T_C1_Ln2.TPDL1 <-> syn_T_C1_Ln2.TPDL1_aPDL1
+    r1092 <- (2*kon_pdl1_apdl1*(x_syn_T_C1_Ln2_TPDL1*x_V_T_Ln2_aPDL1/f_volume_available_t_apdl1)-koff_pdl1_apdl1*x_syn_T_C1_Ln2_TPDL1_aPDL1)*vol_syn_t_c1_ln2   # Data S1 Reactions row 1092: syn_T_C1_Ln2.TPDL1 <-> syn_T_C1_Ln2.TPDL1_aPDL1
     r1093 <- (chi_pdl1_apdl1*kon_pdl1_apdl1*(x_syn_T_C1_Ln2_TPDL1*x_syn_T_C1_Ln2_TPDL1_aPDL1)-2*koff_pdl1_apdl1*x_syn_T_C1_Ln2_TPDL1_aPDL1_TPDL1)*vol_syn_t_c1_ln2   # Data S1 Reactions row 1093: syn_T_C1_Ln2.TPDL1_aPDL1 + syn_T_C1_Ln2.TPDL1 <-> syn_T_C1_Ln2.TPDL1_aPDL1_TPDL1
     r1094 <- k_out_pdl1*x_V_T_other_IFNg/(x_V_T_other_IFNg+a_IFNg_50_ind)*(1-x_syn_T_C1_other_PDL1_total/(c1_pdl1_base*r_pdl1_ifng/a_cancer_cell))   # Data S1 Reactions row 1094: null -> syn_T_C1_other.PDL1
     r1095 <- k_out_pdl1*r_pdl2c1*x_V_T_other_IFNg/(x_V_T_other_IFNg+a_IFNg_50_ind)*(1-x_syn_T_C1_other_PDL2_total/(c1_pdl1_base*r_pdl1_ifng/a_cancer_cell*r_pdl2c1))   # Data S1 Reactions row 1095: null -> syn_T_C1_other.PDL2
@@ -7717,9 +7710,9 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     r1097 <- (k_in_pdl1*(c1_pdl1_base/a_cancer_cell*r_pdl2c1-x_syn_T_C1_other_PDL2_total))*vol_syn_t_c1_other   # Data S1 Reactions row 1097: null -> syn_T_C1_other.PDL2
     r1098 <- (kon_pd1_pdl1*x_syn_T_C1_other_PD1*x_syn_T_C1_other_PDL1-koff_pd1_pdl1*x_syn_T_C1_other_PD1_PDL1)*vol_syn_t_c1_other   # Data S1 Reactions row 1098: syn_T_C1_other.PD1 + syn_T_C1_other.PDL1 <-> syn_T_C1_other.PD1_PDL1
     r1099 <- (kon_pd1_pdl2*x_syn_T_C1_other_PD1*x_syn_T_C1_other_PDL2-koff_pd1_pdl2*x_syn_T_C1_other_PD1_PDL2)*vol_syn_t_c1_other   # Data S1 Reactions row 1099: syn_T_C1_other.PD1 + syn_T_C1_other.PDL2 <-> syn_T_C1_other.PD1_PDL2
-    r1100 <- (2*kon_pd1_apd1*(x_syn_T_C1_other_PD1*x_V_T_other_aPD1/gamma_t_apd1)-koff_pd1_apd1*x_syn_T_C1_other_PD1_aPD1)*vol_syn_t_c1_other   # Data S1 Reactions row 1100: syn_T_C1_other.PD1 <-> syn_T_C1_other.PD1_aPD1
+    r1100 <- (2*kon_pd1_apd1*(x_syn_T_C1_other_PD1*x_V_T_other_aPD1/f_volume_available_t_apd1)-koff_pd1_apd1*x_syn_T_C1_other_PD1_aPD1)*vol_syn_t_c1_other   # Data S1 Reactions row 1100: syn_T_C1_other.PD1 <-> syn_T_C1_other.PD1_aPD1
     r1101 <- (chi_pd1_apd1*kon_pd1_apd1*(x_syn_T_C1_other_PD1*x_syn_T_C1_other_PD1_aPD1)-2*koff_pd1_apd1*x_syn_T_C1_other_PD1_aPD1_PD1)*vol_syn_t_c1_other   # Data S1 Reactions row 1101: syn_T_C1_other.PD1_aPD1 + syn_T_C1_other.PD1 <-> syn_T_C1_other.PD1_aPD1_PD1
-    r1102 <- (2*kon_pdl1_apdl1*(x_syn_T_C1_other_PDL1*x_V_T_other_aPDL1/gamma_t_apdl1)-koff_pdl1_apdl1*x_syn_T_C1_other_PDL1_aPDL1)*vol_syn_t_c1_other   # Data S1 Reactions row 1102: syn_T_C1_other.PDL1 <-> syn_T_C1_other.PDL1_aPDL1
+    r1102 <- (2*kon_pdl1_apdl1*(x_syn_T_C1_other_PDL1*x_V_T_other_aPDL1/f_volume_available_t_apdl1)-koff_pdl1_apdl1*x_syn_T_C1_other_PDL1_aPDL1)*vol_syn_t_c1_other   # Data S1 Reactions row 1102: syn_T_C1_other.PDL1 <-> syn_T_C1_other.PDL1_aPDL1
     r1103 <- (chi_pdl1_apdl1*kon_pdl1_apdl1*(x_syn_T_C1_other_PDL1*x_syn_T_C1_other_PDL1_aPDL1)-2*koff_pdl1_apdl1*x_syn_T_C1_other_PDL1_aPDL1_PDL1)*vol_syn_t_c1_other   # Data S1 Reactions row 1103: syn_T_C1_other.PDL1_aPDL1 + syn_T_C1_other.PDL1 <-> syn_T_C1_other.PDL1_aPDL1_PDL1
     r1104 <- (2*kon_cd28_cd80*x_syn_T_C1_other_CD28*x_syn_T_C1_other_CD80-koff_cd28_cd80*x_syn_T_C1_other_CD28_CD80)*vol_syn_t_c1_other   # Data S1 Reactions row 1104: syn_T_C1_other.CD28 + syn_T_C1_other.CD80 <-> syn_T_C1_other.CD28_CD80
     r1105 <- (kon_cd28_cd80*x_syn_T_C1_other_CD28*x_syn_T_C1_other_CD28_CD80-2*koff_cd28_cd80*x_syn_T_C1_other_CD28_CD80_CD28)*vol_syn_t_c1_other   # Data S1 Reactions row 1105: syn_T_C1_other.CD28_CD80 + syn_T_C1_other.CD28 <-> syn_T_C1_other.CD28_CD80_CD28
@@ -7731,13 +7724,13 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     r1111 <- (4*kon_ctla4_cd80*x_syn_T_C1_other_CTLA4*x_syn_T_C1_other_CD80_CTLA4_CD80-koff_ctla4_cd80*x_syn_T_C1_other_CD80_CTLA4_CD80_CTLA4)*vol_syn_t_c1_other   # Data S1 Reactions row 1111: syn_T_C1_other.CTLA4 + syn_T_C1_other.CD80_CTLA4_CD80 <-> syn_T_C1_other.CD80_CTLA4_CD80_CTLA4
     r1112 <- (2*kon_ctla4_cd86*x_syn_T_C1_other_CTLA4*x_syn_T_C1_other_CD86-koff_ctla4_cd86*x_syn_T_C1_other_CD86_CTLA4)*vol_syn_t_c1_other   # Data S1 Reactions row 1112: syn_T_C1_other.CTLA4 + syn_T_C1_other.CD86 <-> syn_T_C1_other.CD86_CTLA4
     r1113 <- (kon_ctla4_cd86*x_syn_T_C1_other_CD86_CTLA4*x_syn_T_C1_other_CD86-2*koff_ctla4_cd86*x_syn_T_C1_other_CD86_CTLA4_CD86)*vol_syn_t_c1_other   # Data S1 Reactions row 1113: syn_T_C1_other.CD86_CTLA4 + syn_T_C1_other.CD86 <-> syn_T_C1_other.CD86_CTLA4_CD86
-    r1114 <- (4*kon_ctla4_actla4*(x_syn_T_C1_other_CTLA4*x_V_T_other_aCTLA4/gamma_t_actla4)-koff_ctla4_actla4*x_syn_T_C1_other_CTLA4_aCTLA4)*vol_syn_t_c1_other   # Data S1 Reactions row 1114: syn_T_C1_other.CTLA4 <-> syn_T_C1_other.CTLA4_aCTLA4
+    r1114 <- (4*kon_ctla4_actla4*(x_syn_T_C1_other_CTLA4*x_V_T_other_aCTLA4/f_volume_available_t_actla4)-koff_ctla4_actla4*x_syn_T_C1_other_CTLA4_aCTLA4)*vol_syn_t_c1_other   # Data S1 Reactions row 1114: syn_T_C1_other.CTLA4 <-> syn_T_C1_other.CTLA4_aCTLA4
     r1115 <- (2*chi_ctla4_actla4*kon_ctla4_actla4*(x_syn_T_C1_other_CTLA4*x_syn_T_C1_other_CTLA4_aCTLA4)-2*koff_ctla4_actla4*x_syn_T_C1_other_CTLA4_aCTLA4_CTLA4)*vol_syn_t_c1_other   # Data S1 Reactions row 1115: syn_T_C1_other.CTLA4_aCTLA4 + syn_T_C1_other.CTLA4 <-> syn_T_C1_other.CTLA4_aCTLA4_CTLA4
     r1116 <- (kon_cd80_cd80*x_syn_T_C1_other_CD80m*x_syn_T_C1_other_CD80m-koff_cd80_cd80*x_syn_T_C1_other_CD80)*vol_syn_t_c1_other   # Data S1 Reactions row 1116: syn_T_C1_other.CD80m + syn_T_C1_other.CD80m <-> syn_T_C1_other.CD80
     r1117 <- (kon_cd80_pdl1*x_syn_T_C1_other_CD80m*x_syn_T_C1_other_PDL1-koff_cd80_pdl1*x_syn_T_C1_other_PDL1_CD80)*vol_syn_t_c1_other   # Data S1 Reactions row 1117: syn_T_C1_other.CD80m + syn_T_C1_other.PDL1 <-> syn_T_C1_other.PDL1_CD80
     r1118 <- (kon_cd28_cd80*x_syn_T_C1_other_PDL1_CD80*x_syn_T_C1_other_CD28-koff_cd28_cd80*x_syn_T_C1_other_PDL1_CD80_CD28)*vol_syn_t_c1_other   # Data S1 Reactions row 1118: syn_T_C1_other.PDL1_CD80 + syn_T_C1_other.CD28 <-> syn_T_C1_other.PDL1_CD80_CD28
     r1119 <- (2*kon_ctla4_cd80*x_syn_T_C1_other_PDL1_CD80*x_syn_T_C1_other_CTLA4-koff_ctla4_cd80*x_syn_T_C1_other_PDL1_CD80_CTLA4)*vol_syn_t_c1_other   # Data S1 Reactions row 1119: syn_T_C1_other.PDL1_CD80 + syn_T_C1_other.CTLA4 <-> syn_T_C1_other.PDL1_CD80_CTLA4
-    r1120 <- (2*kon_pdl1_apdl1*(x_syn_T_C1_other_TPDL1*x_V_T_other_aPDL1/gamma_t_apdl1)-koff_pdl1_apdl1*x_syn_T_C1_other_TPDL1_aPDL1)*vol_syn_t_c1_other   # Data S1 Reactions row 1120: syn_T_C1_other.TPDL1 <-> syn_T_C1_other.TPDL1_aPDL1
+    r1120 <- (2*kon_pdl1_apdl1*(x_syn_T_C1_other_TPDL1*x_V_T_other_aPDL1/f_volume_available_t_apdl1)-koff_pdl1_apdl1*x_syn_T_C1_other_TPDL1_aPDL1)*vol_syn_t_c1_other   # Data S1 Reactions row 1120: syn_T_C1_other.TPDL1 <-> syn_T_C1_other.TPDL1_aPDL1
     r1121 <- (chi_pdl1_apdl1*kon_pdl1_apdl1*(x_syn_T_C1_other_TPDL1*x_syn_T_C1_other_TPDL1_aPDL1)-2*koff_pdl1_apdl1*x_syn_T_C1_other_TPDL1_aPDL1_TPDL1)*vol_syn_t_c1_other   # Data S1 Reactions row 1121: syn_T_C1_other.TPDL1_aPDL1 + syn_T_C1_other.TPDL1 <-> syn_T_C1_other.TPDL1_aPDL1_TPDL1
     r1122 <- k_out_pdl1*x_V_T_IFNg/(x_V_T_IFNg+a_IFNg_50_ind)*(1-x_syn_T_APC_PDL1_total/(apc_pdl1_base*r_pdl1_ifng/a_cancer_cell))   # Data S1 Reactions row 1122: null -> syn_T_APC.PDL1
     r1123 <- k_out_pdl1*r_pdl2apc*x_V_T_IFNg/(x_V_T_IFNg+a_IFNg_50_ind)*(1-x_syn_T_APC_PDL2_total/(apc_pdl1_base*r_pdl1_ifng/a_cancer_cell*r_pdl2apc))   # Data S1 Reactions row 1123: null -> syn_T_APC.PDL2
@@ -7745,9 +7738,9 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     r1125 <- (k_in_pdl1*(apc_pdl1_base/a_cancer_cell*r_pdl2apc-x_syn_T_APC_PDL2_total))*vol_syn_t_apc   # Data S1 Reactions row 1125: null -> syn_T_APC.PDL2
     r1126 <- (kon_pd1_pdl1*x_syn_T_APC_PD1*x_syn_T_APC_PDL1-koff_pd1_pdl1*x_syn_T_APC_PD1_PDL1)*vol_syn_t_apc   # Data S1 Reactions row 1126: syn_T_APC.PD1 + syn_T_APC.PDL1 <-> syn_T_APC.PD1_PDL1
     r1127 <- (kon_pd1_pdl2*x_syn_T_APC_PD1*x_syn_T_APC_PDL2-koff_pd1_pdl2*x_syn_T_APC_PD1_PDL2)*vol_syn_t_apc   # Data S1 Reactions row 1127: syn_T_APC.PD1 + syn_T_APC.PDL2 <-> syn_T_APC.PD1_PDL2
-    r1128 <- (2*kon_pd1_apd1*(x_syn_T_APC_PD1*x_V_LN_aPD1/gamma_ln_apd1)-koff_pd1_apd1*x_syn_T_APC_PD1_aPD1)*vol_syn_t_apc   # Data S1 Reactions row 1128: syn_T_APC.PD1 <-> syn_T_APC.PD1_aPD1
+    r1128 <- (2*kon_pd1_apd1*(x_syn_T_APC_PD1*x_V_LN_aPD1/f_volume_available_ln_apd1)-koff_pd1_apd1*x_syn_T_APC_PD1_aPD1)*vol_syn_t_apc   # Data S1 Reactions row 1128: syn_T_APC.PD1 <-> syn_T_APC.PD1_aPD1
     r1129 <- (chi_pd1_apd1*kon_pd1_apd1*(x_syn_T_APC_PD1*x_syn_T_APC_PD1_aPD1)-2*koff_pd1_apd1*x_syn_T_APC_PD1_aPD1_PD1)*vol_syn_t_apc   # Data S1 Reactions row 1129: syn_T_APC.PD1_aPD1 + syn_T_APC.PD1 <-> syn_T_APC.PD1_aPD1_PD1
-    r1130 <- (2*kon_pdl1_apdl1*(x_syn_T_APC_PDL1*x_V_LN_aPDL1/gamma_ln_apdl1)-koff_pdl1_apdl1*x_syn_T_APC_PDL1_aPDL1)*vol_syn_t_apc   # Data S1 Reactions row 1130: syn_T_APC.PDL1 <-> syn_T_APC.PDL1_aPDL1
+    r1130 <- (2*kon_pdl1_apdl1*(x_syn_T_APC_PDL1*x_V_LN_aPDL1/f_volume_available_ln_apdl1)-koff_pdl1_apdl1*x_syn_T_APC_PDL1_aPDL1)*vol_syn_t_apc   # Data S1 Reactions row 1130: syn_T_APC.PDL1 <-> syn_T_APC.PDL1_aPDL1
     r1131 <- (chi_pdl1_apdl1*kon_pdl1_apdl1*(x_syn_T_APC_PDL1*x_syn_T_APC_PDL1_aPDL1)-2*koff_pdl1_apdl1*x_syn_T_APC_PDL1_aPDL1_PDL1)*vol_syn_t_apc   # Data S1 Reactions row 1131: syn_T_APC.PDL1_aPDL1 + syn_T_APC.PDL1 <-> syn_T_APC.PDL1_aPDL1_PDL1
     r1132 <- (2*kon_cd28_cd80*x_syn_T_APC_CD28*x_syn_T_APC_CD80-koff_cd28_cd80*x_syn_T_APC_CD28_CD80)*vol_syn_t_apc   # Data S1 Reactions row 1132: syn_T_APC.CD28 + syn_T_APC.CD80 <-> syn_T_APC.CD28_CD80
     r1133 <- (kon_cd28_cd80*x_syn_T_APC_CD28*x_syn_T_APC_CD28_CD80-2*koff_cd28_cd80*x_syn_T_APC_CD28_CD80_CD28)*vol_syn_t_apc   # Data S1 Reactions row 1133: syn_T_APC.CD28_CD80 + syn_T_APC.CD28 <-> syn_T_APC.CD28_CD80_CD28
@@ -7759,13 +7752,13 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     r1139 <- (4*kon_ctla4_cd80*x_syn_T_APC_CTLA4*x_syn_T_APC_CD80_CTLA4_CD80-koff_ctla4_cd80*x_syn_T_APC_CD80_CTLA4_CD80_CTLA4)*vol_syn_t_apc   # Data S1 Reactions row 1139: syn_T_APC.CTLA4 + syn_T_APC.CD80_CTLA4_CD80 <-> syn_T_APC.CD80_CTLA4_CD80_CTLA4
     r1140 <- (2*kon_ctla4_cd86*x_syn_T_APC_CTLA4*x_syn_T_APC_CD86-koff_ctla4_cd86*x_syn_T_APC_CD86_CTLA4)*vol_syn_t_apc   # Data S1 Reactions row 1140: syn_T_APC.CTLA4 + syn_T_APC.CD86 <-> syn_T_APC.CD86_CTLA4
     r1141 <- (kon_ctla4_cd86*x_syn_T_APC_CD86_CTLA4*x_syn_T_APC_CD86-2*koff_ctla4_cd86*x_syn_T_APC_CD86_CTLA4_CD86)*vol_syn_t_apc   # Data S1 Reactions row 1141: syn_T_APC.CD86_CTLA4 + syn_T_APC.CD86 <-> syn_T_APC.CD86_CTLA4_CD86
-    r1142 <- (4*kon_ctla4_actla4*(x_syn_T_APC_CTLA4*x_V_LN_aCTLA4/gamma_ln_actla4)-koff_ctla4_actla4*x_syn_T_APC_CTLA4_aCTLA4)*vol_syn_t_apc   # Data S1 Reactions row 1142: syn_T_APC.CTLA4 <-> syn_T_APC.CTLA4_aCTLA4
+    r1142 <- (4*kon_ctla4_actla4*(x_syn_T_APC_CTLA4*x_V_LN_aCTLA4/f_volume_available_ln_actla4)-koff_ctla4_actla4*x_syn_T_APC_CTLA4_aCTLA4)*vol_syn_t_apc   # Data S1 Reactions row 1142: syn_T_APC.CTLA4 <-> syn_T_APC.CTLA4_aCTLA4
     r1143 <- (2*chi_ctla4_actla4*kon_ctla4_actla4*(x_syn_T_APC_CTLA4*x_syn_T_APC_CTLA4_aCTLA4)-2*koff_ctla4_actla4*x_syn_T_APC_CTLA4_aCTLA4_CTLA4)*vol_syn_t_apc   # Data S1 Reactions row 1143: syn_T_APC.CTLA4_aCTLA4 + syn_T_APC.CTLA4 <-> syn_T_APC.CTLA4_aCTLA4_CTLA4
     r1144 <- (kon_cd80_cd80*x_syn_T_APC_CD80m*x_syn_T_APC_CD80m-koff_cd80_cd80*x_syn_T_APC_CD80)*vol_syn_t_apc   # Data S1 Reactions row 1144: syn_T_APC.CD80m + syn_T_APC.CD80m <-> syn_T_APC.CD80
     r1145 <- (kon_cd80_pdl1*x_syn_T_APC_CD80m*x_syn_T_APC_PDL1-koff_cd80_pdl1*x_syn_T_APC_PDL1_CD80)*vol_syn_t_apc   # Data S1 Reactions row 1145: syn_T_APC.CD80m + syn_T_APC.PDL1 <-> syn_T_APC.PDL1_CD80
     r1146 <- (kon_cd28_cd80*x_syn_T_APC_PDL1_CD80*x_syn_T_APC_CD28-koff_cd28_cd80*x_syn_T_APC_PDL1_CD80_CD28)*vol_syn_t_apc   # Data S1 Reactions row 1146: syn_T_APC.PDL1_CD80 + syn_T_APC.CD28 <-> syn_T_APC.PDL1_CD80_CD28
     r1147 <- (2*kon_ctla4_cd80*x_syn_T_APC_PDL1_CD80*x_syn_T_APC_CTLA4-koff_ctla4_cd80*x_syn_T_APC_PDL1_CD80_CTLA4)*vol_syn_t_apc   # Data S1 Reactions row 1147: syn_T_APC.PDL1_CD80 + syn_T_APC.CTLA4 <-> syn_T_APC.PDL1_CD80_CTLA4
-    r1148 <- (2*kon_pdl1_apdl1*(x_syn_T_APC_TPDL1*x_V_LN_aPDL1/gamma_ln_apdl1)-koff_pdl1_apdl1*x_syn_T_APC_TPDL1_aPDL1)*vol_syn_t_apc   # Data S1 Reactions row 1148: syn_T_APC.TPDL1 <-> syn_T_APC.TPDL1_aPDL1
+    r1148 <- (2*kon_pdl1_apdl1*(x_syn_T_APC_TPDL1*x_V_LN_aPDL1/f_volume_available_ln_apdl1)-koff_pdl1_apdl1*x_syn_T_APC_TPDL1_aPDL1)*vol_syn_t_apc   # Data S1 Reactions row 1148: syn_T_APC.TPDL1 <-> syn_T_APC.TPDL1_aPDL1
     r1149 <- (chi_pdl1_apdl1*kon_pdl1_apdl1*(x_syn_T_APC_TPDL1*x_syn_T_APC_TPDL1_aPDL1)-2*koff_pdl1_apdl1*x_syn_T_APC_TPDL1_aPDL1_TPDL1)*vol_syn_t_apc   # Data S1 Reactions row 1149: syn_T_APC.TPDL1_aPDL1 + syn_T_APC.TPDL1 <-> syn_T_APC.TPDL1_aPDL1_TPDL1
     r1150 <- k_out_pdl1*x_V_T_Ln1_IFNg/(x_V_T_Ln1_IFNg+a_IFNg_50_ind)*(1-x_syn_T_APC_Ln1_PDL1_total/(apc_pdl1_base*r_pdl1_ifng/a_cancer_cell))   # Data S1 Reactions row 1150: null -> syn_T_APC_Ln1.PDL1
     r1151 <- k_out_pdl1*r_pdl2apc*x_V_T_Ln1_IFNg/(x_V_T_Ln1_IFNg+a_IFNg_50_ind)*(1-x_syn_T_APC_Ln1_PDL2_total/(apc_pdl1_base*r_pdl1_ifng/a_cancer_cell*r_pdl2apc))   # Data S1 Reactions row 1151: null -> syn_T_APC_Ln1.PDL2
@@ -7773,9 +7766,9 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     r1153 <- (k_in_pdl1*(apc_pdl1_base/a_cancer_cell*r_pdl2apc-x_syn_T_APC_Ln1_PDL2_total))*vol_syn_t_apc_ln1   # Data S1 Reactions row 1153: null -> syn_T_APC_Ln1.PDL2
     r1154 <- (kon_pd1_pdl1*x_syn_T_APC_Ln1_PD1*x_syn_T_APC_Ln1_PDL1-koff_pd1_pdl1*x_syn_T_APC_Ln1_PD1_PDL1)*vol_syn_t_apc_ln1   # Data S1 Reactions row 1154: syn_T_APC_Ln1.PD1 + syn_T_APC_Ln1.PDL1 <-> syn_T_APC_Ln1.PD1_PDL1
     r1155 <- (kon_pd1_pdl2*x_syn_T_APC_Ln1_PD1*x_syn_T_APC_Ln1_PDL2-koff_pd1_pdl2*x_syn_T_APC_Ln1_PD1_PDL2)*vol_syn_t_apc_ln1   # Data S1 Reactions row 1155: syn_T_APC_Ln1.PD1 + syn_T_APC_Ln1.PDL2 <-> syn_T_APC_Ln1.PD1_PDL2
-    r1156 <- (2*kon_pd1_apd1*(x_syn_T_APC_Ln1_PD1*x_V_LN_Ln1_aPD1/gamma_ln_apd1)-koff_pd1_apd1*x_syn_T_APC_Ln1_PD1_aPD1)*vol_syn_t_apc_ln1   # Data S1 Reactions row 1156: syn_T_APC_Ln1.PD1 <-> syn_T_APC_Ln1.PD1_aPD1
+    r1156 <- (2*kon_pd1_apd1*(x_syn_T_APC_Ln1_PD1*x_V_LN_Ln1_aPD1/f_volume_available_ln_apd1)-koff_pd1_apd1*x_syn_T_APC_Ln1_PD1_aPD1)*vol_syn_t_apc_ln1   # Data S1 Reactions row 1156: syn_T_APC_Ln1.PD1 <-> syn_T_APC_Ln1.PD1_aPD1
     r1157 <- (chi_pd1_apd1*kon_pd1_apd1*(x_syn_T_APC_Ln1_PD1*x_syn_T_APC_Ln1_PD1_aPD1)-2*koff_pd1_apd1*x_syn_T_APC_Ln1_PD1_aPD1_PD1)*vol_syn_t_apc_ln1   # Data S1 Reactions row 1157: syn_T_APC_Ln1.PD1_aPD1 + syn_T_APC_Ln1.PD1 <-> syn_T_APC_Ln1.PD1_aPD1_PD1
-    r1158 <- (2*kon_pdl1_apdl1*(x_syn_T_APC_Ln1_PDL1*x_V_LN_Ln1_aPDL1/gamma_ln_apdl1)-koff_pdl1_apdl1*x_syn_T_APC_Ln1_PDL1_aPDL1)*vol_syn_t_apc_ln1   # Data S1 Reactions row 1158: syn_T_APC_Ln1.PDL1 <-> syn_T_APC_Ln1.PDL1_aPDL1
+    r1158 <- (2*kon_pdl1_apdl1*(x_syn_T_APC_Ln1_PDL1*x_V_LN_Ln1_aPDL1/f_volume_available_ln_apdl1)-koff_pdl1_apdl1*x_syn_T_APC_Ln1_PDL1_aPDL1)*vol_syn_t_apc_ln1   # Data S1 Reactions row 1158: syn_T_APC_Ln1.PDL1 <-> syn_T_APC_Ln1.PDL1_aPDL1
     r1159 <- (chi_pdl1_apdl1*kon_pdl1_apdl1*(x_syn_T_APC_Ln1_PDL1*x_syn_T_APC_Ln1_PDL1_aPDL1)-2*koff_pdl1_apdl1*x_syn_T_APC_Ln1_PDL1_aPDL1_PDL1)*vol_syn_t_apc_ln1   # Data S1 Reactions row 1159: syn_T_APC_Ln1.PDL1_aPDL1 + syn_T_APC_Ln1.PDL1 <-> syn_T_APC_Ln1.PDL1_aPDL1_PDL1
     r1160 <- (2*kon_cd28_cd80*x_syn_T_APC_Ln1_CD28*x_syn_T_APC_Ln1_CD80-koff_cd28_cd80*x_syn_T_APC_Ln1_CD28_CD80)*vol_syn_t_apc_ln1   # Data S1 Reactions row 1160: syn_T_APC_Ln1.CD28 + syn_T_APC_Ln1.CD80 <-> syn_T_APC_Ln1.CD28_CD80
     r1161 <- (kon_cd28_cd80*x_syn_T_APC_Ln1_CD28*x_syn_T_APC_Ln1_CD28_CD80-2*koff_cd28_cd80*x_syn_T_APC_Ln1_CD28_CD80_CD28)*vol_syn_t_apc_ln1   # Data S1 Reactions row 1161: syn_T_APC_Ln1.CD28_CD80 + syn_T_APC_Ln1.CD28 <-> syn_T_APC_Ln1.CD28_CD80_CD28
@@ -7787,13 +7780,13 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     r1167 <- (4*kon_ctla4_cd80*x_syn_T_APC_Ln1_CTLA4*x_syn_T_APC_Ln1_CD80_CTLA4_CD80-koff_ctla4_cd80*x_syn_T_APC_Ln1_CD80_CTLA4_CD80_CTLA4)*vol_syn_t_apc_ln1   # Data S1 Reactions row 1167: syn_T_APC_Ln1.CTLA4 + syn_T_APC_Ln1.CD80_CTLA4_CD80 <-> syn_T_APC_Ln1.CD80_CTLA4_CD80_CTLA4
     r1168 <- (2*kon_ctla4_cd86*x_syn_T_APC_Ln1_CTLA4*x_syn_T_APC_Ln1_CD86-koff_ctla4_cd86*x_syn_T_APC_Ln1_CD86_CTLA4)*vol_syn_t_apc_ln1   # Data S1 Reactions row 1168: syn_T_APC_Ln1.CTLA4 + syn_T_APC_Ln1.CD86 <-> syn_T_APC_Ln1.CD86_CTLA4
     r1169 <- (kon_ctla4_cd86*x_syn_T_APC_Ln1_CD86_CTLA4*x_syn_T_APC_Ln1_CD86-2*koff_ctla4_cd86*x_syn_T_APC_Ln1_CD86_CTLA4_CD86)*vol_syn_t_apc_ln1   # Data S1 Reactions row 1169: syn_T_APC_Ln1.CD86_CTLA4 + syn_T_APC_Ln1.CD86 <-> syn_T_APC_Ln1.CD86_CTLA4_CD86
-    r1170 <- (4*kon_ctla4_actla4*(x_syn_T_APC_Ln1_CTLA4*x_V_LN_Ln1_aCTLA4/gamma_ln_actla4)-koff_ctla4_actla4*x_syn_T_APC_Ln1_CTLA4_aCTLA4)*vol_syn_t_apc_ln1   # Data S1 Reactions row 1170: syn_T_APC_Ln1.CTLA4 <-> syn_T_APC_Ln1.CTLA4_aCTLA4
+    r1170 <- (4*kon_ctla4_actla4*(x_syn_T_APC_Ln1_CTLA4*x_V_LN_Ln1_aCTLA4/f_volume_available_ln_actla4)-koff_ctla4_actla4*x_syn_T_APC_Ln1_CTLA4_aCTLA4)*vol_syn_t_apc_ln1   # Data S1 Reactions row 1170: syn_T_APC_Ln1.CTLA4 <-> syn_T_APC_Ln1.CTLA4_aCTLA4
     r1171 <- (2*chi_ctla4_actla4*kon_ctla4_actla4*(x_syn_T_APC_Ln1_CTLA4*x_syn_T_APC_Ln1_CTLA4_aCTLA4)-2*koff_ctla4_actla4*x_syn_T_APC_Ln1_CTLA4_aCTLA4_CTLA4)*vol_syn_t_apc_ln1   # Data S1 Reactions row 1171: syn_T_APC_Ln1.CTLA4_aCTLA4 + syn_T_APC_Ln1.CTLA4 <-> syn_T_APC_Ln1.CTLA4_aCTLA4_CTLA4
     r1172 <- (kon_cd80_cd80*x_syn_T_APC_Ln1_CD80m*x_syn_T_APC_Ln1_CD80m-koff_cd80_cd80*x_syn_T_APC_Ln1_CD80)*vol_syn_t_apc_ln1   # Data S1 Reactions row 1172: syn_T_APC_Ln1.CD80m + syn_T_APC_Ln1.CD80m <-> syn_T_APC_Ln1.CD80
     r1173 <- (kon_cd80_pdl1*x_syn_T_APC_Ln1_CD80m*x_syn_T_APC_Ln1_PDL1-koff_cd80_pdl1*x_syn_T_APC_Ln1_PDL1_CD80)*vol_syn_t_apc_ln1   # Data S1 Reactions row 1173: syn_T_APC_Ln1.CD80m + syn_T_APC_Ln1.PDL1 <-> syn_T_APC_Ln1.PDL1_CD80
     r1174 <- (kon_cd28_cd80*x_syn_T_APC_Ln1_PDL1_CD80*x_syn_T_APC_Ln1_CD28-koff_cd28_cd80*x_syn_T_APC_Ln1_PDL1_CD80_CD28)*vol_syn_t_apc_ln1   # Data S1 Reactions row 1174: syn_T_APC_Ln1.PDL1_CD80 + syn_T_APC_Ln1.CD28 <-> syn_T_APC_Ln1.PDL1_CD80_CD28
     r1175 <- (2*kon_ctla4_cd80*x_syn_T_APC_Ln1_PDL1_CD80*x_syn_T_APC_Ln1_CTLA4-koff_ctla4_cd80*x_syn_T_APC_Ln1_PDL1_CD80_CTLA4)*vol_syn_t_apc_ln1   # Data S1 Reactions row 1175: syn_T_APC_Ln1.PDL1_CD80 + syn_T_APC_Ln1.CTLA4 <-> syn_T_APC_Ln1.PDL1_CD80_CTLA4
-    r1176 <- (2*kon_pdl1_apdl1*(x_syn_T_APC_Ln1_TPDL1*x_V_LN_Ln1_aPDL1/gamma_ln_apdl1)-koff_pdl1_apdl1*x_syn_T_APC_Ln1_TPDL1_aPDL1)*vol_syn_t_apc_ln1   # Data S1 Reactions row 1176: syn_T_APC_Ln1.TPDL1 <-> syn_T_APC_Ln1.TPDL1_aPDL1
+    r1176 <- (2*kon_pdl1_apdl1*(x_syn_T_APC_Ln1_TPDL1*x_V_LN_Ln1_aPDL1/f_volume_available_ln_apdl1)-koff_pdl1_apdl1*x_syn_T_APC_Ln1_TPDL1_aPDL1)*vol_syn_t_apc_ln1   # Data S1 Reactions row 1176: syn_T_APC_Ln1.TPDL1 <-> syn_T_APC_Ln1.TPDL1_aPDL1
     r1177 <- (chi_pdl1_apdl1*kon_pdl1_apdl1*(x_syn_T_APC_Ln1_TPDL1*x_syn_T_APC_Ln1_TPDL1_aPDL1)-2*koff_pdl1_apdl1*x_syn_T_APC_Ln1_TPDL1_aPDL1_TPDL1)*vol_syn_t_apc_ln1   # Data S1 Reactions row 1177: syn_T_APC_Ln1.TPDL1_aPDL1 + syn_T_APC_Ln1.TPDL1 <-> syn_T_APC_Ln1.TPDL1_aPDL1_TPDL1
     r1178 <- k_out_pdl1*x_V_T_Ln2_IFNg/(x_V_T_Ln2_IFNg+a_IFNg_50_ind)*(1-x_syn_T_APC_Ln2_PDL1_total/(apc_pdl1_base*r_pdl1_ifng/a_cancer_cell))   # Data S1 Reactions row 1178: null -> syn_T_APC_Ln2.PDL1
     r1179 <- k_out_pdl1*r_pdl2apc*x_V_T_Ln2_IFNg/(x_V_T_Ln2_IFNg+a_IFNg_50_ind)*(1-x_syn_T_APC_Ln2_PDL2_total/(apc_pdl1_base*r_pdl1_ifng/a_cancer_cell*r_pdl2apc))   # Data S1 Reactions row 1179: null -> syn_T_APC_Ln2.PDL2
@@ -7801,9 +7794,9 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     r1181 <- (k_in_pdl1*(apc_pdl1_base/a_cancer_cell*r_pdl2apc-x_syn_T_APC_Ln2_PDL2_total))*vol_syn_t_apc_ln2   # Data S1 Reactions row 1181: null -> syn_T_APC_Ln2.PDL2
     r1182 <- (kon_pd1_pdl1*x_syn_T_APC_Ln2_PD1*x_syn_T_APC_Ln2_PDL1-koff_pd1_pdl1*x_syn_T_APC_Ln2_PD1_PDL1)*vol_syn_t_apc_ln2   # Data S1 Reactions row 1182: syn_T_APC_Ln2.PD1 + syn_T_APC_Ln2.PDL1 <-> syn_T_APC_Ln2.PD1_PDL1
     r1183 <- (kon_pd1_pdl2*x_syn_T_APC_Ln2_PD1*x_syn_T_APC_Ln2_PDL2-koff_pd1_pdl2*x_syn_T_APC_Ln2_PD1_PDL2)*vol_syn_t_apc_ln2   # Data S1 Reactions row 1183: syn_T_APC_Ln2.PD1 + syn_T_APC_Ln2.PDL2 <-> syn_T_APC_Ln2.PD1_PDL2
-    r1184 <- (2*kon_pd1_apd1*(x_syn_T_APC_Ln2_PD1*x_V_LN_Ln2_aPD1/gamma_ln_apd1)-koff_pd1_apd1*x_syn_T_APC_Ln2_PD1_aPD1)*vol_syn_t_apc_ln2   # Data S1 Reactions row 1184: syn_T_APC_Ln2.PD1 <-> syn_T_APC_Ln2.PD1_aPD1
+    r1184 <- (2*kon_pd1_apd1*(x_syn_T_APC_Ln2_PD1*x_V_LN_Ln2_aPD1/f_volume_available_ln_apd1)-koff_pd1_apd1*x_syn_T_APC_Ln2_PD1_aPD1)*vol_syn_t_apc_ln2   # Data S1 Reactions row 1184: syn_T_APC_Ln2.PD1 <-> syn_T_APC_Ln2.PD1_aPD1
     r1185 <- (chi_pd1_apd1*kon_pd1_apd1*(x_syn_T_APC_Ln2_PD1*x_syn_T_APC_Ln2_PD1_aPD1)-2*koff_pd1_apd1*x_syn_T_APC_Ln2_PD1_aPD1_PD1)*vol_syn_t_apc_ln2   # Data S1 Reactions row 1185: syn_T_APC_Ln2.PD1_aPD1 + syn_T_APC_Ln2.PD1 <-> syn_T_APC_Ln2.PD1_aPD1_PD1
-    r1186 <- (2*kon_pdl1_apdl1*(x_syn_T_APC_Ln2_PDL1*x_V_LN_Ln2_aPDL1/gamma_ln_apdl1)-koff_pdl1_apdl1*x_syn_T_APC_Ln2_PDL1_aPDL1)*vol_syn_t_apc_ln2   # Data S1 Reactions row 1186: syn_T_APC_Ln2.PDL1 <-> syn_T_APC_Ln2.PDL1_aPDL1
+    r1186 <- (2*kon_pdl1_apdl1*(x_syn_T_APC_Ln2_PDL1*x_V_LN_Ln2_aPDL1/f_volume_available_ln_apdl1)-koff_pdl1_apdl1*x_syn_T_APC_Ln2_PDL1_aPDL1)*vol_syn_t_apc_ln2   # Data S1 Reactions row 1186: syn_T_APC_Ln2.PDL1 <-> syn_T_APC_Ln2.PDL1_aPDL1
     r1187 <- (chi_pdl1_apdl1*kon_pdl1_apdl1*(x_syn_T_APC_Ln2_PDL1*x_syn_T_APC_Ln2_PDL1_aPDL1)-2*koff_pdl1_apdl1*x_syn_T_APC_Ln2_PDL1_aPDL1_PDL1)*vol_syn_t_apc_ln2   # Data S1 Reactions row 1187: syn_T_APC_Ln2.PDL1_aPDL1 + syn_T_APC_Ln2.PDL1 <-> syn_T_APC_Ln2.PDL1_aPDL1_PDL1
     r1188 <- (2*kon_cd28_cd80*x_syn_T_APC_Ln2_CD28*x_syn_T_APC_Ln2_CD80-koff_cd28_cd80*x_syn_T_APC_Ln2_CD28_CD80)*vol_syn_t_apc_ln2   # Data S1 Reactions row 1188: syn_T_APC_Ln2.CD28 + syn_T_APC_Ln2.CD80 <-> syn_T_APC_Ln2.CD28_CD80
     r1189 <- (kon_cd28_cd80*x_syn_T_APC_Ln2_CD28*x_syn_T_APC_Ln2_CD28_CD80-2*koff_cd28_cd80*x_syn_T_APC_Ln2_CD28_CD80_CD28)*vol_syn_t_apc_ln2   # Data S1 Reactions row 1189: syn_T_APC_Ln2.CD28_CD80 + syn_T_APC_Ln2.CD28 <-> syn_T_APC_Ln2.CD28_CD80_CD28
@@ -7815,13 +7808,13 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     r1195 <- (4*kon_ctla4_cd80*x_syn_T_APC_Ln2_CTLA4*x_syn_T_APC_Ln2_CD80_CTLA4_CD80-koff_ctla4_cd80*x_syn_T_APC_Ln2_CD80_CTLA4_CD80_CTLA4)*vol_syn_t_apc_ln2   # Data S1 Reactions row 1195: syn_T_APC_Ln2.CTLA4 + syn_T_APC_Ln2.CD80_CTLA4_CD80 <-> syn_T_APC_Ln2.CD80_CTLA4_CD80_CTLA4
     r1196 <- (2*kon_ctla4_cd86*x_syn_T_APC_Ln2_CTLA4*x_syn_T_APC_Ln2_CD86-koff_ctla4_cd86*x_syn_T_APC_Ln2_CD86_CTLA4)*vol_syn_t_apc_ln2   # Data S1 Reactions row 1196: syn_T_APC_Ln2.CTLA4 + syn_T_APC_Ln2.CD86 <-> syn_T_APC_Ln2.CD86_CTLA4
     r1197 <- (kon_ctla4_cd86*x_syn_T_APC_Ln2_CD86_CTLA4*x_syn_T_APC_Ln2_CD86-2*koff_ctla4_cd86*x_syn_T_APC_Ln2_CD86_CTLA4_CD86)*vol_syn_t_apc_ln2   # Data S1 Reactions row 1197: syn_T_APC_Ln2.CD86_CTLA4 + syn_T_APC_Ln2.CD86 <-> syn_T_APC_Ln2.CD86_CTLA4_CD86
-    r1198 <- (4*kon_ctla4_actla4*(x_syn_T_APC_Ln2_CTLA4*x_V_LN_Ln2_aCTLA4/gamma_ln_actla4)-koff_ctla4_actla4*x_syn_T_APC_Ln2_CTLA4_aCTLA4)*vol_syn_t_apc_ln2   # Data S1 Reactions row 1198: syn_T_APC_Ln2.CTLA4 <-> syn_T_APC_Ln2.CTLA4_aCTLA4
+    r1198 <- (4*kon_ctla4_actla4*(x_syn_T_APC_Ln2_CTLA4*x_V_LN_Ln2_aCTLA4/f_volume_available_ln_actla4)-koff_ctla4_actla4*x_syn_T_APC_Ln2_CTLA4_aCTLA4)*vol_syn_t_apc_ln2   # Data S1 Reactions row 1198: syn_T_APC_Ln2.CTLA4 <-> syn_T_APC_Ln2.CTLA4_aCTLA4
     r1199 <- (2*chi_ctla4_actla4*kon_ctla4_actla4*(x_syn_T_APC_Ln2_CTLA4*x_syn_T_APC_Ln2_CTLA4_aCTLA4)-2*koff_ctla4_actla4*x_syn_T_APC_Ln2_CTLA4_aCTLA4_CTLA4)*vol_syn_t_apc_ln2   # Data S1 Reactions row 1199: syn_T_APC_Ln2.CTLA4_aCTLA4 + syn_T_APC_Ln2.CTLA4 <-> syn_T_APC_Ln2.CTLA4_aCTLA4_CTLA4
     r1200 <- (kon_cd80_cd80*x_syn_T_APC_Ln2_CD80m*x_syn_T_APC_Ln2_CD80m-koff_cd80_cd80*x_syn_T_APC_Ln2_CD80)*vol_syn_t_apc_ln2   # Data S1 Reactions row 1200: syn_T_APC_Ln2.CD80m + syn_T_APC_Ln2.CD80m <-> syn_T_APC_Ln2.CD80
     r1201 <- (kon_cd80_pdl1*x_syn_T_APC_Ln2_CD80m*x_syn_T_APC_Ln2_PDL1-koff_cd80_pdl1*x_syn_T_APC_Ln2_PDL1_CD80)*vol_syn_t_apc_ln2   # Data S1 Reactions row 1201: syn_T_APC_Ln2.CD80m + syn_T_APC_Ln2.PDL1 <-> syn_T_APC_Ln2.PDL1_CD80
     r1202 <- (kon_cd28_cd80*x_syn_T_APC_Ln2_PDL1_CD80*x_syn_T_APC_Ln2_CD28-koff_cd28_cd80*x_syn_T_APC_Ln2_PDL1_CD80_CD28)*vol_syn_t_apc_ln2   # Data S1 Reactions row 1202: syn_T_APC_Ln2.PDL1_CD80 + syn_T_APC_Ln2.CD28 <-> syn_T_APC_Ln2.PDL1_CD80_CD28
     r1203 <- (2*kon_ctla4_cd80*x_syn_T_APC_Ln2_PDL1_CD80*x_syn_T_APC_Ln2_CTLA4-koff_ctla4_cd80*x_syn_T_APC_Ln2_PDL1_CD80_CTLA4)*vol_syn_t_apc_ln2   # Data S1 Reactions row 1203: syn_T_APC_Ln2.PDL1_CD80 + syn_T_APC_Ln2.CTLA4 <-> syn_T_APC_Ln2.PDL1_CD80_CTLA4
-    r1204 <- (2*kon_pdl1_apdl1*(x_syn_T_APC_Ln2_TPDL1*x_V_LN_Ln2_aPDL1/gamma_ln_apdl1)-koff_pdl1_apdl1*x_syn_T_APC_Ln2_TPDL1_aPDL1)*vol_syn_t_apc_ln2   # Data S1 Reactions row 1204: syn_T_APC_Ln2.TPDL1 <-> syn_T_APC_Ln2.TPDL1_aPDL1
+    r1204 <- (2*kon_pdl1_apdl1*(x_syn_T_APC_Ln2_TPDL1*x_V_LN_Ln2_aPDL1/f_volume_available_ln_apdl1)-koff_pdl1_apdl1*x_syn_T_APC_Ln2_TPDL1_aPDL1)*vol_syn_t_apc_ln2   # Data S1 Reactions row 1204: syn_T_APC_Ln2.TPDL1 <-> syn_T_APC_Ln2.TPDL1_aPDL1
     r1205 <- (chi_pdl1_apdl1*kon_pdl1_apdl1*(x_syn_T_APC_Ln2_TPDL1*x_syn_T_APC_Ln2_TPDL1_aPDL1)-2*koff_pdl1_apdl1*x_syn_T_APC_Ln2_TPDL1_aPDL1_TPDL1)*vol_syn_t_apc_ln2   # Data S1 Reactions row 1205: syn_T_APC_Ln2.TPDL1_aPDL1 + syn_T_APC_Ln2.TPDL1 <-> syn_T_APC_Ln2.TPDL1_aPDL1_TPDL1
     r1206 <- k_t0_death*x_V_C_Th   # Data S1 Reactions row 1206: V_C.Th -> null
     r1207 <- k_t0_death*x_V_P_Th   # Data S1 Reactions row 1207: V_P.Th -> null
@@ -7981,9 +7974,9 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     r1361 <- (kon_cd47_sirpa*x_syn_M_C_CD47*x_syn_M_C_SIRPa-koff_cd47_sirpa*x_syn_M_C_CD47_SIRPa)*vol_syn_m_c   # Data S1 Reactions row 1361: syn_M_C.CD47 + syn_M_C.SIRPa <-> syn_M_C.CD47_SIRPa
     r1362 <- (kon_pd1_pdl1*x_syn_M_C_PD1*x_syn_M_C_PDL1-koff_pd1_pdl1*x_syn_M_C_PD1_PDL1)*vol_syn_m_c   # Data S1 Reactions row 1362: syn_M_C.PD1 + syn_M_C.PDL1 <-> syn_M_C.PD1_PDL1
     r1363 <- (kon_pd1_pdl2*x_syn_M_C_PD1*x_syn_M_C_PDL2-koff_pd1_pdl2*x_syn_M_C_PD1_PDL2)*vol_syn_m_c   # Data S1 Reactions row 1363: syn_M_C.PD1 + syn_M_C.PDL2 <-> syn_M_C.PD1_PDL2
-    r1364 <- (2*kon_pd1_apd1*(x_syn_M_C_PD1*x_V_T_aPD1/gamma_t_apd1)-koff_pd1_apd1*x_syn_M_C_PD1_aPD1)*vol_syn_m_c   # Data S1 Reactions row 1364: syn_M_C.PD1 <-> syn_M_C.PD1_aPD1
+    r1364 <- (2*kon_pd1_apd1*(x_syn_M_C_PD1*x_V_T_aPD1/f_volume_available_t_apd1)-koff_pd1_apd1*x_syn_M_C_PD1_aPD1)*vol_syn_m_c   # Data S1 Reactions row 1364: syn_M_C.PD1 <-> syn_M_C.PD1_aPD1
     r1365 <- (chi_pd1_apd1*kon_pd1_apd1*(x_syn_M_C_PD1*x_syn_M_C_PD1_aPD1)-2*koff_pd1_apd1*x_syn_M_C_PD1_aPD1_PD1)*vol_syn_m_c   # Data S1 Reactions row 1365: syn_M_C.PD1_aPD1 + syn_M_C.PD1 <-> syn_M_C.PD1_aPD1_PD1
-    r1366 <- (2*kon_pdl1_apdl1*(x_syn_M_C_PDL1*x_V_T_aPDL1/gamma_t_apdl1)-koff_pdl1_apdl1*x_syn_M_C_PDL1_aPDL1)*vol_syn_m_c   # Data S1 Reactions row 1366: syn_M_C.PDL1 <-> syn_M_C.PDL1_aPDL1
+    r1366 <- (2*kon_pdl1_apdl1*(x_syn_M_C_PDL1*x_V_T_aPDL1/f_volume_available_t_apdl1)-koff_pdl1_apdl1*x_syn_M_C_PDL1_aPDL1)*vol_syn_m_c   # Data S1 Reactions row 1366: syn_M_C.PDL1 <-> syn_M_C.PDL1_aPDL1
     r1367 <- (chi_pdl1_apdl1*kon_pdl1_apdl1*(x_syn_M_C_PDL1*x_syn_M_C_PDL1_aPDL1)-2*koff_pdl1_apdl1*x_syn_M_C_PDL1_aPDL1_PDL1)*vol_syn_m_c   # Data S1 Reactions row 1367: syn_M_C.PDL1_aPDL1 + syn_M_C.PDL1 <-> syn_M_C.PDL1_aPDL1_PDL1
     r1368 <- (kon_cd80_cd80*x_syn_M_C_CD80m*x_syn_M_C_CD80m-koff_cd80_cd80*x_syn_M_C_CD80)*vol_syn_m_c   # Data S1 Reactions row 1368: syn_M_C.CD80m + syn_M_C.CD80m <-> syn_M_C.CD80
     r1369 <- (kon_cd80_pdl1*x_syn_M_C_CD80m*x_syn_M_C_PDL1-koff_cd80_pdl1*x_syn_M_C_PDL1_CD80)*vol_syn_m_c   # Data S1 Reactions row 1369: syn_M_C.CD80m + syn_M_C.PDL1 <-> syn_M_C.PDL1_CD80
@@ -7994,9 +7987,9 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     r1374 <- (kon_cd47_sirpa*x_syn_M_C_Ln1_CD47*x_syn_M_C_Ln1_SIRPa-koff_cd47_sirpa*x_syn_M_C_Ln1_CD47_SIRPa)*vol_syn_m_c_ln1   # Data S1 Reactions row 1374: syn_M_C_Ln1.CD47 + syn_M_C_Ln1.SIRPa <-> syn_M_C_Ln1.CD47_SIRPa
     r1375 <- (kon_pd1_pdl1*x_syn_M_C_Ln1_PD1*x_syn_M_C_Ln1_PDL1-koff_pd1_pdl1*x_syn_M_C_Ln1_PD1_PDL1)*vol_syn_m_c_ln1   # Data S1 Reactions row 1375: syn_M_C_Ln1.PD1 + syn_M_C_Ln1.PDL1 <-> syn_M_C_Ln1.PD1_PDL1
     r1376 <- (kon_pd1_pdl2*x_syn_M_C_Ln1_PD1*x_syn_M_C_Ln1_PDL2-koff_pd1_pdl2*x_syn_M_C_Ln1_PD1_PDL2)*vol_syn_m_c_ln1   # Data S1 Reactions row 1376: syn_M_C_Ln1.PD1 + syn_M_C_Ln1.PDL2 <-> syn_M_C_Ln1.PD1_PDL2
-    r1377 <- (2*kon_pd1_apd1*(x_syn_M_C_Ln1_PD1*x_V_T_Ln1_aPD1/gamma_t_apd1)-koff_pd1_apd1*x_syn_M_C_Ln1_PD1_aPD1)*vol_syn_m_c_ln1   # Data S1 Reactions row 1377: syn_M_C_Ln1.PD1 <-> syn_M_C_Ln1.PD1_aPD1
+    r1377 <- (2*kon_pd1_apd1*(x_syn_M_C_Ln1_PD1*x_V_T_Ln1_aPD1/f_volume_available_t_apd1)-koff_pd1_apd1*x_syn_M_C_Ln1_PD1_aPD1)*vol_syn_m_c_ln1   # Data S1 Reactions row 1377: syn_M_C_Ln1.PD1 <-> syn_M_C_Ln1.PD1_aPD1
     r1378 <- (chi_pd1_apd1*kon_pd1_apd1*(x_syn_M_C_Ln1_PD1*x_syn_M_C_Ln1_PD1_aPD1)-2*koff_pd1_apd1*x_syn_M_C_Ln1_PD1_aPD1_PD1)*vol_syn_m_c_ln1   # Data S1 Reactions row 1378: syn_M_C_Ln1.PD1_aPD1 + syn_M_C_Ln1.PD1 <-> syn_M_C_Ln1.PD1_aPD1_PD1
-    r1379 <- (2*kon_pdl1_apdl1*(x_syn_M_C_Ln1_PDL1*x_V_T_Ln1_aPDL1/gamma_t_apdl1)-koff_pdl1_apdl1*x_syn_M_C_Ln1_PDL1_aPDL1)*vol_syn_m_c_ln1   # Data S1 Reactions row 1379: syn_M_C_Ln1.PDL1 <-> syn_M_C_Ln1.PDL1_aPDL1
+    r1379 <- (2*kon_pdl1_apdl1*(x_syn_M_C_Ln1_PDL1*x_V_T_Ln1_aPDL1/f_volume_available_t_apdl1)-koff_pdl1_apdl1*x_syn_M_C_Ln1_PDL1_aPDL1)*vol_syn_m_c_ln1   # Data S1 Reactions row 1379: syn_M_C_Ln1.PDL1 <-> syn_M_C_Ln1.PDL1_aPDL1
     r1380 <- (chi_pdl1_apdl1*kon_pdl1_apdl1*(x_syn_M_C_Ln1_PDL1*x_syn_M_C_Ln1_PDL1_aPDL1)-2*koff_pdl1_apdl1*x_syn_M_C_Ln1_PDL1_aPDL1_PDL1)*vol_syn_m_c_ln1   # Data S1 Reactions row 1380: syn_M_C_Ln1.PDL1_aPDL1 + syn_M_C_Ln1.PDL1 <-> syn_M_C_Ln1.PDL1_aPDL1_PDL1
     r1381 <- (kon_cd80_cd80*x_syn_M_C_Ln1_CD80m*x_syn_M_C_Ln1_CD80m-koff_cd80_cd80*x_syn_M_C_Ln1_CD80)*vol_syn_m_c_ln1   # Data S1 Reactions row 1381: syn_M_C_Ln1.CD80m + syn_M_C_Ln1.CD80m <-> syn_M_C_Ln1.CD80
     r1382 <- (kon_cd80_pdl1*x_syn_M_C_Ln1_CD80m*x_syn_M_C_Ln1_PDL1-koff_cd80_pdl1*x_syn_M_C_Ln1_PDL1_CD80)*vol_syn_m_c_ln1   # Data S1 Reactions row 1382: syn_M_C_Ln1.CD80m + syn_M_C_Ln1.PDL1 <-> syn_M_C_Ln1.PDL1_CD80
@@ -8007,9 +8000,9 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     r1387 <- (kon_cd47_sirpa*x_syn_M_C_Ln2_CD47*x_syn_M_C_Ln2_SIRPa-koff_cd47_sirpa*x_syn_M_C_Ln2_CD47_SIRPa)*vol_syn_m_c_ln2   # Data S1 Reactions row 1387: syn_M_C_Ln2.CD47 + syn_M_C_Ln2.SIRPa <-> syn_M_C_Ln2.CD47_SIRPa
     r1388 <- (kon_pd1_pdl1*x_syn_M_C_Ln2_PD1*x_syn_M_C_Ln2_PDL1-koff_pd1_pdl1*x_syn_M_C_Ln2_PD1_PDL1)*vol_syn_m_c_ln2   # Data S1 Reactions row 1388: syn_M_C_Ln2.PD1 + syn_M_C_Ln2.PDL1 <-> syn_M_C_Ln2.PD1_PDL1
     r1389 <- (kon_pd1_pdl2*x_syn_M_C_Ln2_PD1*x_syn_M_C_Ln2_PDL2-koff_pd1_pdl2*x_syn_M_C_Ln2_PD1_PDL2)*vol_syn_m_c_ln2   # Data S1 Reactions row 1389: syn_M_C_Ln2.PD1 + syn_M_C_Ln2.PDL2 <-> syn_M_C_Ln2.PD1_PDL2
-    r1390 <- (2*kon_pd1_apd1*(x_syn_M_C_Ln2_PD1*x_V_T_Ln2_aPD1/gamma_t_apd1)-koff_pd1_apd1*x_syn_M_C_Ln2_PD1_aPD1)*vol_syn_m_c_ln2   # Data S1 Reactions row 1390: syn_M_C_Ln2.PD1 <-> syn_M_C_Ln2.PD1_aPD1
+    r1390 <- (2*kon_pd1_apd1*(x_syn_M_C_Ln2_PD1*x_V_T_Ln2_aPD1/f_volume_available_t_apd1)-koff_pd1_apd1*x_syn_M_C_Ln2_PD1_aPD1)*vol_syn_m_c_ln2   # Data S1 Reactions row 1390: syn_M_C_Ln2.PD1 <-> syn_M_C_Ln2.PD1_aPD1
     r1391 <- (chi_pd1_apd1*kon_pd1_apd1*(x_syn_M_C_Ln2_PD1*x_syn_M_C_Ln2_PD1_aPD1)-2*koff_pd1_apd1*x_syn_M_C_Ln2_PD1_aPD1_PD1)*vol_syn_m_c_ln2   # Data S1 Reactions row 1391: syn_M_C_Ln2.PD1_aPD1 + syn_M_C_Ln2.PD1 <-> syn_M_C_Ln2.PD1_aPD1_PD1
-    r1392 <- (2*kon_pdl1_apdl1*(x_syn_M_C_Ln2_PDL1*x_V_T_Ln2_aPDL1/gamma_t_apdl1)-koff_pdl1_apdl1*x_syn_M_C_Ln2_PDL1_aPDL1)*vol_syn_m_c_ln2   # Data S1 Reactions row 1392: syn_M_C_Ln2.PDL1 <-> syn_M_C_Ln2.PDL1_aPDL1
+    r1392 <- (2*kon_pdl1_apdl1*(x_syn_M_C_Ln2_PDL1*x_V_T_Ln2_aPDL1/f_volume_available_t_apdl1)-koff_pdl1_apdl1*x_syn_M_C_Ln2_PDL1_aPDL1)*vol_syn_m_c_ln2   # Data S1 Reactions row 1392: syn_M_C_Ln2.PDL1 <-> syn_M_C_Ln2.PDL1_aPDL1
     r1393 <- (chi_pdl1_apdl1*kon_pdl1_apdl1*(x_syn_M_C_Ln2_PDL1*x_syn_M_C_Ln2_PDL1_aPDL1)-2*koff_pdl1_apdl1*x_syn_M_C_Ln2_PDL1_aPDL1_PDL1)*vol_syn_m_c_ln2   # Data S1 Reactions row 1393: syn_M_C_Ln2.PDL1_aPDL1 + syn_M_C_Ln2.PDL1 <-> syn_M_C_Ln2.PDL1_aPDL1_PDL1
     r1394 <- (kon_cd80_cd80*x_syn_M_C_Ln2_CD80m*x_syn_M_C_Ln2_CD80m-koff_cd80_cd80*x_syn_M_C_Ln2_CD80)*vol_syn_m_c_ln2   # Data S1 Reactions row 1394: syn_M_C_Ln2.CD80m + syn_M_C_Ln2.CD80m <-> syn_M_C_Ln2.CD80
     r1395 <- (kon_cd80_pdl1*x_syn_M_C_Ln2_CD80m*x_syn_M_C_Ln2_PDL1-koff_cd80_pdl1*x_syn_M_C_Ln2_PDL1_CD80)*vol_syn_m_c_ln2   # Data S1 Reactions row 1395: syn_M_C_Ln2.CD80m + syn_M_C_Ln2.PDL1 <-> syn_M_C_Ln2.PDL1_CD80
@@ -8020,9 +8013,9 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     r1400 <- (kon_cd47_sirpa*x_syn_M_C_other_CD47*x_syn_M_C_other_SIRPa-koff_cd47_sirpa*x_syn_M_C_other_CD47_SIRPa)*vol_syn_m_c_other   # Data S1 Reactions row 1400: syn_M_C_other.CD47 + syn_M_C_other.SIRPa <-> syn_M_C_other.CD47_SIRPa
     r1401 <- (kon_pd1_pdl1*x_syn_M_C_other_PD1*x_syn_M_C_other_PDL1-koff_pd1_pdl1*x_syn_M_C_other_PD1_PDL1)*vol_syn_m_c_other   # Data S1 Reactions row 1401: syn_M_C_other.PD1 + syn_M_C_other.PDL1 <-> syn_M_C_other.PD1_PDL1
     r1402 <- (kon_pd1_pdl2*x_syn_M_C_other_PD1*x_syn_M_C_other_PDL2-koff_pd1_pdl2*x_syn_M_C_other_PD1_PDL2)*vol_syn_m_c_other   # Data S1 Reactions row 1402: syn_M_C_other.PD1 + syn_M_C_other.PDL2 <-> syn_M_C_other.PD1_PDL2
-    r1403 <- (2*kon_pd1_apd1*(x_syn_M_C_other_PD1*x_V_T_other_aPD1/gamma_t_apd1)-koff_pd1_apd1*x_syn_M_C_other_PD1_aPD1)*vol_syn_m_c_other   # Data S1 Reactions row 1403: syn_M_C_other.PD1 <-> syn_M_C_other.PD1_aPD1
+    r1403 <- (2*kon_pd1_apd1*(x_syn_M_C_other_PD1*x_V_T_other_aPD1/f_volume_available_t_apd1)-koff_pd1_apd1*x_syn_M_C_other_PD1_aPD1)*vol_syn_m_c_other   # Data S1 Reactions row 1403: syn_M_C_other.PD1 <-> syn_M_C_other.PD1_aPD1
     r1404 <- (chi_pd1_apd1*kon_pd1_apd1*(x_syn_M_C_other_PD1*x_syn_M_C_other_PD1_aPD1)-2*koff_pd1_apd1*x_syn_M_C_other_PD1_aPD1_PD1)*vol_syn_m_c_other   # Data S1 Reactions row 1404: syn_M_C_other.PD1_aPD1 + syn_M_C_other.PD1 <-> syn_M_C_other.PD1_aPD1_PD1
-    r1405 <- (2*kon_pdl1_apdl1*(x_syn_M_C_other_PDL1*x_V_T_other_aPDL1/gamma_t_apdl1)-koff_pdl1_apdl1*x_syn_M_C_other_PDL1_aPDL1)*vol_syn_m_c_other   # Data S1 Reactions row 1405: syn_M_C_other.PDL1 <-> syn_M_C_other.PDL1_aPDL1
+    r1405 <- (2*kon_pdl1_apdl1*(x_syn_M_C_other_PDL1*x_V_T_other_aPDL1/f_volume_available_t_apdl1)-koff_pdl1_apdl1*x_syn_M_C_other_PDL1_aPDL1)*vol_syn_m_c_other   # Data S1 Reactions row 1405: syn_M_C_other.PDL1 <-> syn_M_C_other.PDL1_aPDL1
     r1406 <- (chi_pdl1_apdl1*kon_pdl1_apdl1*(x_syn_M_C_other_PDL1*x_syn_M_C_other_PDL1_aPDL1)-2*koff_pdl1_apdl1*x_syn_M_C_other_PDL1_aPDL1_PDL1)*vol_syn_m_c_other   # Data S1 Reactions row 1406: syn_M_C_other.PDL1_aPDL1 + syn_M_C_other.PDL1 <-> syn_M_C_other.PDL1_aPDL1_PDL1
     r1407 <- (kon_cd80_cd80*x_syn_M_C_other_CD80m*x_syn_M_C_other_CD80m-koff_cd80_cd80*x_syn_M_C_other_CD80)*vol_syn_m_c_other   # Data S1 Reactions row 1407: syn_M_C_other.CD80m + syn_M_C_other.CD80m <-> syn_M_C_other.CD80
     r1408 <- (kon_cd80_pdl1*x_syn_M_C_other_CD80m*x_syn_M_C_other_PDL1-koff_cd80_pdl1*x_syn_M_C_other_PDL1_CD80)*vol_syn_m_c_other   # Data S1 Reactions row 1408: syn_M_C_other.CD80m + syn_M_C_other.PDL1 <-> syn_M_C_other.PDL1_CD80
@@ -8909,7 +8902,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     met_target_reached <- (tumour_diameter_Ln1_cm >= 10*initial_met_diameter) + (tumour_diameter_Ln2_cm >= 10*initial_met_diameter) + (tumour_diameter_other_cm >= 10*initial_met_diameter) > 0
     # Pembrolizumab in the central compartment (nmol/L) and in plasma (Cc/gamma_C)
     Cc_pembro <- x_V_C_aPD1
-    Cp_pembro <- x_V_C_aPD1/gamma_c_apd1
+    Cp_pembro <- x_V_C_aPD1/f_volume_available_c_apd1
     CD8_density_primary <- Tcyt_total/tumour_volume_primary_mL   # cell/mL
     CD8_density_Ln1 <- Tcyt_Ln1_total/tumour_volume_Ln1_mL   # cell/mL
     CD8_density_Ln2 <- Tcyt_Ln2_total/tumour_volume_Ln2_mL   # cell/mL

@@ -199,7 +199,7 @@ deKock_2017_sulfadoxinePyrimethamine <- function() {
     )
   )
 
-  paper_specific_parameters <- c("hrbcpl", "hrbcpl_pyra", "t50_tpp", "gamma_tpp")
+  paper_specific_parameters <- c("hrbcpl", "hrbcpl_pyra", "t50_tpp")
 
   ini({
     # ============================================================
@@ -264,7 +264,7 @@ deKock_2017_sulfadoxinePyrimethamine <- function() {
     label("Sulfadoxine asymptotic postpartum fractional change in CL (unitless)") # Table 2 sulfa: Change in CL when non-pregnant = -75.7%
     t50_tpp   <- 6.35
     label("Sulfadoxine postpartum recovery T50 (week)")                          # Table 2 sulfa: T50 = 6.35 weeks
-    gamma_tpp <- 4.90
+    hill_tpp <- 4.90
     label("Sulfadoxine postpartum recovery sigmoid shape parameter (unitless)")   # Table 2 sulfa: gamma = 4.90
 
     # ============================================================
@@ -353,8 +353,8 @@ deKock_2017_sulfadoxinePyrimethamine <- function() {
     # During pregnancy TPP = 0 so the sigmoid evaluates to 0 and
     # the structural pregnancy-state CL is recovered.
     # ------------------------------------------------------------
-    tpp_pow   <- TPP^gamma_tpp
-    sigmoid_tpp <- tpp_pow / (tpp_pow + t50_tpp^gamma_tpp)
+    tpp_pow   <- TPP^hill_tpp
+    sigmoid_tpp <- tpp_pow / (tpp_pow + t50_tpp^hill_tpp)
 
     # ------------------------------------------------------------
     # Sulfadoxine individual PK parameters.

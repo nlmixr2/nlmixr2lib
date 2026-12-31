@@ -254,9 +254,7 @@ Mandema_2011_biologicDMARDs_mbma <- function() {
     "theta_acr70_naive",
     "scale_acr20",
     "scale_acr70",
-    "cov_mtx",
-    "gamma_mtx",
-    "beta_eastasia"
+    "cov_mtx"
   )
 
   ini({
@@ -503,7 +501,7 @@ Mandema_2011_biologicDMARDs_mbma <- function() {
     # Only anti-TNF plus methotrexate combinations were evaluated (adalimumab,
     # etanercept, golimumab, infliximab).
     # ------------------------------------------------------------------------
-    gamma_mtx <- fixed(-0.32)
+    interaction_biologic_methotrexate <- fixed(-0.32)
     label("Interaction coefficient for initial combination therapy of a biologic with methotrexate (unitless)")
     # Mandema 2011 p. 831: "The interaction coefficient gamma for anti-TNF and
     # MTX initial combination therapy was -0.32 (-0.37 to -0.27), significantly
@@ -620,9 +618,9 @@ Mandema_2011_biologicDMARDs_mbma <- function() {
     # scaling afterwards misses the published Table 4 ACR 20 and ACR 70
     # columns by up to 2.1 percentage points, while this form reproduces them
     # to within 0.4. See the validation vignette.
-    g_acr20 <- g_bio20 + g_mtx20 + gamma_mtx * g_bio20 * g_mtx20
-    g_acr50 <- g_bio   + g_mtx   + gamma_mtx * g_bio   * g_mtx
-    g_acr70 <- g_bio70 + g_mtx70 + gamma_mtx * g_bio70 * g_mtx70
+    g_acr20 <- g_bio20 + g_mtx20 + interaction_biologic_methotrexate * g_bio20 * g_mtx20
+    g_acr50 <- g_bio   + g_mtx   + interaction_biologic_methotrexate * g_bio   * g_mtx
+    g_acr70 <- g_bio70 + g_mtx70 + interaction_biologic_methotrexate * g_bio70 * g_mtx70
 
     # ---- Log odds ratios versus the arm's own trial control -----------------
     # These are the source's stated primary response variable and are the

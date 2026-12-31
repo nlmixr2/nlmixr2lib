@@ -120,7 +120,6 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
     "auc_blood"
   )
   paper_specific_parameters <- c(
-    "gamma_ent",
     "sa_urine_cd",
     "sa_urine_dt",
     "sa_urine_pt",
@@ -286,7 +285,7 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
     label("Log skin-to-blood partition coefficient before SF scaling (unitless)")                                 # Data S1 Kps=1.325 (Table S4 prints 1.32)
     lpc_gut <- fixed(log(0.980))
     label("Log serosa-to-blood partition coefficient before SF scaling (unitless)")                               # Data S1 Kpgut=0.980; Table S4 Kpgut = 0.98
-    gamma_ent <- fixed(1)
+    ps_dif_ratio_enterocyte <- fixed(1)
     label("Enterocyte diffusion influx-to-efflux clearance ratio (unitless)")                                     # Table S4 Gammaent = 1, assumed (apixaban is neutral)
     lr_ent <- fixed(1)
     label("Apical-to-basolateral ratio of enterocyte diffusion influx clearance (unitless)")                      # Table S4 LR = 1, assumed; Data S1 LR=1
@@ -481,7 +480,7 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
     vmax_cyp <- km_cyp * (1 - f_bile) / (1 - beta_hep) * clint_hepatic_overall   # Data S1 VmaxCYP
     vmax_pgp_ent <- vmax_pgp * vmax_ratio_pgp             # Data S1 VmaxPgpent = VmaxPgp * VmaxtoliverPgp
     vmax_cyp_ent <- vmax_cyp * vmax_ratio_cyp             # Data S1 VmaxCYPent = VmaxCYP * VmaxtoliverCYP
-    ps_dif_ent_eb <- ps_dif_ent_be / gamma_ent            # Data S1 PSdifentEB = PSdifentBE / Gammaent
+    ps_dif_ent_eb <- ps_dif_ent_be / ps_dif_ratio_enterocyte            # Data S1 PSdifentEB = PSdifentBE / Gammaent
 
     #    The liver is split into five equal tandem sub-compartments, so
     #    each holds a fraction fdisp = 1/5 of the hepatic volume and

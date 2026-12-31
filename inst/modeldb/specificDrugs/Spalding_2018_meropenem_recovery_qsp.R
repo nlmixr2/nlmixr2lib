@@ -26,9 +26,7 @@ Spalding_2018_meropenem_recovery_qsp <- function() {
   )
   vignette <- "Spalding_2018_meropenem_qsp"
   paper_specific_parameters <- c(
-    "alpha_abx",
-    "delta_rev",
-    "gamma_trans",
+    "kmax_transition",
     "bact_rod0",
     "phi_rod",
     "r_growth",
@@ -121,7 +119,7 @@ Spalding_2018_meropenem_recovery_qsp <- function() {
     rho_bind <- 8.2e-3; label("Maximum meropenem decay rate due to irreversible PBP binding per unit OD, Theta2 (ug/(mL*min))") # Table 3 (Theta2): rho_tilde = 8.2e-3 ug mL^-1 OD^-1 min^-1 (LHS-selected; unidentifiable from OD alone)
 
     # --- Morphological transition and reversion (Table 3) ---
-    gamma_trans <- 5.4e-3; label("Maximum transition rate constant from rod-shaped to spherical cells (1/min)") # Table 3: gamma = 5.4e-3 min^-1
+    kmax_transition <- 5.4e-3; label("Maximum transition rate constant from rod-shaped to spherical cells (1/min)") # Table 3: gamma = 5.4e-3 min^-1
     delta_rev <- 1.8e-3; label("Reversion rate constant from spherical to rod-shaped cells (1/min)") # Table 3: delta = 1.8e-3 min^-1
     ec50_transition <- 0.47; label("Meropenem concentration for half-maximal rod-to-spherical transition rate (ug/mL)") # Table 3 and Eqs 2-3: T50 = 0.47 ug mL^-1 (note: Table 2 prose swaps T50/A50 descriptions; Eqs 2-4 and Methods text govern)
 
@@ -144,7 +142,7 @@ Spalding_2018_meropenem_recovery_qsp <- function() {
 
     # Saturable meropenem-driven rates (Eqs 2-4)
     # T50 governs rod-to-spherical transition (Eqs 2-3); A50 governs killing and binding (Eqs 2, 4).
-    k_rod_to_sph <- gamma_trans * abx_pos / (ec50_transition + abx_pos)
+    k_rod_to_sph <- kmax_transition * abx_pos / (ec50_transition + abx_pos)
     k_abx_kill <- rho_kill * abx_pos / (a50 + abx_pos)
     k_abx_bind <- rho_bind * abx_pos / (a50 + abx_pos)
 

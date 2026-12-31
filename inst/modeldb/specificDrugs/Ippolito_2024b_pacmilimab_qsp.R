@@ -286,13 +286,6 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     "k_cl_actla4",
     "k_cl_apd1",
     "k_cl_apdl1",
-    "koff_cd28_cd80",
-    "koff_cd28_cd86",
-    "koff_cd80_pdl1",
-    "koff_ctla4_actla4",
-    "koff_ctla4_cd80",
-    "koff_pd1_apd1",
-    "koff_pdl1_apdl1",
     "vol_v_c",
     "vol_v_p",
     "vol_nonsyn_c1_t",
@@ -454,10 +447,10 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     q_lymph_node_apdl1 <- fixed(0.0002808); label("Capillary filtration rate of aPDL1 between central and TDLN compartment(Meije... (L/day)")  # ESM 2 Parameters (q_LN_aPDL1 = 3.25e-06 milliliter/second)
     q_LD_aPDL1 <- fixed(2.16); label("Rate of lymphatic drainage of aPDL1 from TDLN to central compartment(Zhu 1996... (1/day)")  # ESM 2 Parameters (q_LD_aPDL1 = 0.0015 1/minute)
     k_cl_apdl1 <- fixed(0.324); label("Clearance rate of aPDL1 from central compartment; Stroh 2017, PMID: 27981577 (L/day)")  # ESM 2 Parameters (k_cl_aPDL1 = 0.324 liter/day)
-    gamma_c_apdl1 <- fixed(0.61); label("Volume fraction of interstitial space available to aPDL1 in central compartme... (fraction)")  # ESM 2 Parameters (gamma_C_aPDL1 = 0.61 dimensionless)
-    gamma_p_apdl1 <- fixed(0.068); label("Volume fraction of interstitial space available to aPDL1 in peripheral compar... (fraction)")  # ESM 2 Parameters (gamma_P_aPDL1 = 0.068 dimensionless)
-    gamma_t_apdl1 <- fixed(0.522); label("Volume fraction of interstitial space available to aPDL1 in tumor compartment... (fraction)")  # ESM 2 Parameters (gamma_T_aPDL1 = 0.522 dimensionless)
-    gamma_ln_apdl1 <- fixed(0.2); label("Volume fraction of interstitial space available to aPDL1 in TDLN compartment(... (fraction)")  # ESM 2 Parameters (gamma_LN_aPDL1 = 0.2 dimensionless)
+    f_volume_available_c_apdl1 <- fixed(0.61); label("Volume fraction of interstitial space available to aPDL1 in central compartme... (fraction)")  # ESM 2 Parameters (gamma_C_aPDL1 = 0.61 dimensionless)
+    f_volume_available_p_apdl1 <- fixed(0.068); label("Volume fraction of interstitial space available to aPDL1 in peripheral compar... (fraction)")  # ESM 2 Parameters (gamma_P_aPDL1 = 0.068 dimensionless)
+    f_volume_available_t_apdl1 <- fixed(0.522); label("Volume fraction of interstitial space available to aPDL1 in tumor compartment... (fraction)")  # ESM 2 Parameters (gamma_T_aPDL1 = 0.522 dimensionless)
+    f_volume_available_ln_apdl1 <- fixed(0.2); label("Volume fraction of interstitial space available to aPDL1 in TDLN compartment(... (fraction)")  # ESM 2 Parameters (gamma_LN_aPDL1 = 0.2 dimensionless)
     k_cvg <- fixed(0.00864); label("tumor cleavage rate (1/day)")  # ESM 2 Parameters (k_cvg = 0.00864 1/day)
     k_fac <- fixed(100); label("Reduced cleavage outside tumor (unitless)")  # ESM 2 Parameters (kFac = 100 dimensionless)
     km <- fixed(1002.24); label("Mask opening rate of aPDL1; Stroh 2019, doi: 10.1002/psp4.1244B (1/day)")  # ESM 2 Parameters (km = 1002.24 1/day)
@@ -469,19 +462,19 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     q_lymph_node_apd1 <- fixed(0.0002808); label("Capillary filtration rate of aPD1 between central and TDLN compartment(Meijer... (L/day)")  # ESM 2 Parameters (q_LN_aPD1 = 3.25e-06 milliliter/second)
     q_LD_aPD1 <- fixed(2.16); label("Rate of lymphatic drainage of aPD1 from TDLN to central compartment(Zhu 1996,... (1/day)")  # ESM 2 Parameters (q_LD_aPD1 = 0.0015 1/minute)
     k_cl_apd1 <- fixed(0.315); label("Clearance rate of aPD1 from central compartment; Ahamadi 2016, PMID: 27863186 (L/day)")  # ESM 2 Parameters (k_cl_aPD1 = 0.315 liter/day)
-    gamma_c_apd1 <- fixed(0.698); label("Volume fraction of interstitial space available to aPD1 in central compartmen... (fraction)")  # ESM 2 Parameters (gamma_C_aPD1 = 0.698 dimensionless)
-    gamma_p_apd1 <- fixed(0.0789); label("Volume fraction of interstitial space available to aPD1 in peripheral compart... (fraction)")  # ESM 2 Parameters (gamma_P_aPD1 = 0.0789 dimensionless)
-    gamma_t_apd1 <- fixed(0.522); label("Volume fraction of interstitial space available to aPD1 in tumor compartment(... (fraction)")  # ESM 2 Parameters (gamma_T_aPD1 = 0.522 dimensionless)
-    gamma_ln_apd1 <- fixed(0.2); label("Volume fraction of interstitial space available to aPD1 in TDLN compartment(W... (fraction)")  # ESM 2 Parameters (gamma_LN_aPD1 = 0.2 dimensionless)
+    f_volume_available_c_apd1 <- fixed(0.698); label("Volume fraction of interstitial space available to aPD1 in central compartmen... (fraction)")  # ESM 2 Parameters (gamma_C_aPD1 = 0.698 dimensionless)
+    f_volume_available_p_apd1 <- fixed(0.0789); label("Volume fraction of interstitial space available to aPD1 in peripheral compart... (fraction)")  # ESM 2 Parameters (gamma_P_aPD1 = 0.0789 dimensionless)
+    f_volume_available_t_apd1 <- fixed(0.522); label("Volume fraction of interstitial space available to aPD1 in tumor compartment(... (fraction)")  # ESM 2 Parameters (gamma_T_aPD1 = 0.522 dimensionless)
+    f_volume_available_ln_apd1 <- fixed(0.2); label("Volume fraction of interstitial space available to aPD1 in TDLN compartment(W... (fraction)")  # ESM 2 Parameters (gamma_LN_aPD1 = 0.2 dimensionless)
     q_P_aCTLA4 <- fixed(0.4605984); label("Capillary filtration rate of aCTLA4 between central and peripheral compartmen... (L/day)")  # ESM 2 Parameters (q_P_aCTLA4 = 5.331e-06 liter/second)
     q_T_aCTLA4 <- fixed(0.00736128); label("Capillary filtration rate of aCTLA4 between central and tumor compartment(Wan... (L/day)")  # ESM 2 Parameters (q_T_aCTLA4 = 8.52e-05 milliliter/second)
     q_lymph_node_actla4 <- fixed(0.0002808); label("Capillary filtration rate of aCTLA4 between central and TDLN compartment(Meij... (L/day)")  # ESM 2 Parameters (q_LN_aCTLA4 = 3.25e-06 milliliter/second)
     q_LD_aCTLA4 <- fixed(2.16); label("Rate of lymphatic drainage of aCTLA4 from TDLN to central compartment(Zhu 199... (1/day)")  # ESM 2 Parameters (q_LD_aCTLA4 = 0.0015 1/minute)
     k_cl_actla4 <- fixed(0.3276); label("Clearance rate of aCTLA4 from central compartment; Wang 2014, PMID: 24737343 (L/day)")  # ESM 2 Parameters (k_cl_aCTLA4 = 0.3276 liter/day)
-    gamma_c_actla4 <- fixed(0.794); label("Volume fraction of interstitial space available to aCTLA4 in central compartm... (fraction)")  # ESM 2 Parameters (gamma_C_aCTLA4 = 0.794 dimensionless)
-    gamma_p_actla4 <- fixed(0.062); label("Volume fraction of interstitial space available to aCTLA4 in peripheral compa... (fraction)")  # ESM 2 Parameters (gamma_P_aCTLA4 = 0.062 dimensionless)
-    gamma_t_actla4 <- fixed(0.522); label("Volume fraction of interstitial space available to aCTLA4 in tumor compartmen... (fraction)")  # ESM 2 Parameters (gamma_T_aCTLA4 = 0.522 dimensionless)
-    gamma_ln_actla4 <- fixed(0.2); label("Volume fraction of interstitial space available to aCTLA4 in TDLN compartment... (fraction)")  # ESM 2 Parameters (gamma_LN_aCTLA4 = 0.2 dimensionless)
+    f_volume_available_c_actla4 <- fixed(0.794); label("Volume fraction of interstitial space available to aCTLA4 in central compartm... (fraction)")  # ESM 2 Parameters (gamma_C_aCTLA4 = 0.794 dimensionless)
+    f_volume_available_p_actla4 <- fixed(0.062); label("Volume fraction of interstitial space available to aCTLA4 in peripheral compa... (fraction)")  # ESM 2 Parameters (gamma_P_aCTLA4 = 0.062 dimensionless)
+    f_volume_available_t_actla4 <- fixed(0.522); label("Volume fraction of interstitial space available to aCTLA4 in tumor compartmen... (fraction)")  # ESM 2 Parameters (gamma_T_aCTLA4 = 0.522 dimensionless)
+    f_volume_available_ln_actla4 <- fixed(0.2); label("Volume fraction of interstitial space available to aCTLA4 in TDLN compartment... (fraction)")  # ESM 2 Parameters (gamma_LN_aCTLA4 = 0.2 dimensionless)
     kon_pd1_pdl1 <- fixed(518400000); label("kon of PD1-PDL1 binding kon for PD1-PDL1; Cheng 2013, PMID: 23417675 (1/(nM*dm*day))")  # ESM 2 Parameters (kon_PD1_PDL1 = 0.06 1/(micromolarity*nanometer*second))
     k_out_pdl1 <- fixed(50000); label("Expression rate of PDL1 on tumor cells; Mimura 2018, PMID: 29034543 (molecule/day)")  # ESM 2 Parameters (k_out_PDL1 = 50000 molecule/day)
     k_in_pdl1 <- fixed(1); label("Degradation rate of PDL1 on tumor cells; Hsu 2018, PMID: 30442814 (1/day)")  # ESM 2 Parameters (k_in_PDL1 = 1 1/day)
@@ -889,18 +882,18 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     v86 <- k_p1_d1 * k_p1_on * x_A_e_M1p1 * vol_a_e   # R86 Antigen-MHC unbinding in endosome
     v87 <- k_p1_d1 * k_p1_on * x_A_s_M1p1 * vol_a_s   # R87 Antigen-MHC unbinding on APC surface
     v88 <- kout * x_A_e_M1p1 * vol_a_e   # R88 Antigen-MHC translocation
-    v89 <- q_P_aPDL1 * (x_V_C_aPDL1cc/gamma_c_apdl1 - x_V_P_aPDL1cc/gamma_p_apdl1)   # R89 aPDL1_cc diffusive transport to peripheral compartment
-    v90 <- q_P_aPDL1 * (x_V_C_aPDL1co/gamma_c_apdl1 - x_V_P_aPDL1co/gamma_p_apdl1)   # R90 aPDL1_co diffusive transport to peripheral compartment
-    v91 <- q_P_aPDL1 * (x_V_C_aPDL1c/gamma_c_apdl1 - x_V_P_aPDL1c/gamma_p_apdl1)   # R91 aPDL1_c diffusive transport to peripheral compartment
-    v92 <- q_P_aPDL1 * (x_V_C_aPDL1o/gamma_c_apdl1 - x_V_P_aPDL1o/gamma_p_apdl1)   # R92 aPDL1_o diffusive transport to peripheral compartment
-    v93 <- q_P_aPDL1 * (x_V_C_aPDL1/gamma_c_apdl1 - x_V_P_aPDL1/gamma_p_apdl1)   # R93 aPDL1 diffusive transport to peripheral compartment
-    v94 <- q_P_aPDL1 * (x_V_C_aPDL1oo/gamma_c_apdl1 - x_V_P_aPDL1oo/gamma_p_apdl1)   # R94 aPDL1_oo diffusive transport to peripheral compartment
-    v101 <- q_lymph_node_apdl1 * (x_V_C_aPDL1cc/gamma_c_apdl1 - x_V_LN_aPDL1cc/gamma_ln_apdl1)   # R101 aPDL1_cc diffusive transport to lymph node compartment
-    v102 <- q_lymph_node_apdl1 * (x_V_C_aPDL1co/gamma_c_apdl1 - x_V_LN_aPDL1co/gamma_ln_apdl1)   # R102 aPDL1_co diffusive transport to lymph node compartment
-    v103 <- q_lymph_node_apdl1 * (x_V_C_aPDL1c/gamma_c_apdl1 - x_V_LN_aPDL1c/gamma_ln_apdl1)   # R103 aPDL1_c diffusive transport to lymph node compartment
-    v104 <- q_lymph_node_apdl1 * (x_V_C_aPDL1o/gamma_c_apdl1 - x_V_LN_aPDL1o/gamma_ln_apdl1)   # R104 aPDL1_o diffusive transport to lymph node compartment
-    v105 <- q_lymph_node_apdl1 * (x_V_C_aPDL1/gamma_c_apdl1 - x_V_LN_aPDL1/gamma_ln_apdl1)   # R105 aPDL1 diffusive transport to lymph node compartment
-    v106 <- q_lymph_node_apdl1 * (x_V_C_aPDL1oo/gamma_ln_apdl1 - x_V_LN_aPDL1oo/gamma_ln_apdl1)   # R106 aPDL1_oo diffusive transport to lymph node compartment
+    v89 <- q_P_aPDL1 * (x_V_C_aPDL1cc/f_volume_available_c_apdl1 - x_V_P_aPDL1cc/f_volume_available_p_apdl1)   # R89 aPDL1_cc diffusive transport to peripheral compartment
+    v90 <- q_P_aPDL1 * (x_V_C_aPDL1co/f_volume_available_c_apdl1 - x_V_P_aPDL1co/f_volume_available_p_apdl1)   # R90 aPDL1_co diffusive transport to peripheral compartment
+    v91 <- q_P_aPDL1 * (x_V_C_aPDL1c/f_volume_available_c_apdl1 - x_V_P_aPDL1c/f_volume_available_p_apdl1)   # R91 aPDL1_c diffusive transport to peripheral compartment
+    v92 <- q_P_aPDL1 * (x_V_C_aPDL1o/f_volume_available_c_apdl1 - x_V_P_aPDL1o/f_volume_available_p_apdl1)   # R92 aPDL1_o diffusive transport to peripheral compartment
+    v93 <- q_P_aPDL1 * (x_V_C_aPDL1/f_volume_available_c_apdl1 - x_V_P_aPDL1/f_volume_available_p_apdl1)   # R93 aPDL1 diffusive transport to peripheral compartment
+    v94 <- q_P_aPDL1 * (x_V_C_aPDL1oo/f_volume_available_c_apdl1 - x_V_P_aPDL1oo/f_volume_available_p_apdl1)   # R94 aPDL1_oo diffusive transport to peripheral compartment
+    v101 <- q_lymph_node_apdl1 * (x_V_C_aPDL1cc/f_volume_available_c_apdl1 - x_V_LN_aPDL1cc/f_volume_available_ln_apdl1)   # R101 aPDL1_cc diffusive transport to lymph node compartment
+    v102 <- q_lymph_node_apdl1 * (x_V_C_aPDL1co/f_volume_available_c_apdl1 - x_V_LN_aPDL1co/f_volume_available_ln_apdl1)   # R102 aPDL1_co diffusive transport to lymph node compartment
+    v103 <- q_lymph_node_apdl1 * (x_V_C_aPDL1c/f_volume_available_c_apdl1 - x_V_LN_aPDL1c/f_volume_available_ln_apdl1)   # R103 aPDL1_c diffusive transport to lymph node compartment
+    v104 <- q_lymph_node_apdl1 * (x_V_C_aPDL1o/f_volume_available_c_apdl1 - x_V_LN_aPDL1o/f_volume_available_ln_apdl1)   # R104 aPDL1_o diffusive transport to lymph node compartment
+    v105 <- q_lymph_node_apdl1 * (x_V_C_aPDL1/f_volume_available_c_apdl1 - x_V_LN_aPDL1/f_volume_available_ln_apdl1)   # R105 aPDL1 diffusive transport to lymph node compartment
+    v106 <- q_lymph_node_apdl1 * (x_V_C_aPDL1oo/f_volume_available_ln_apdl1 - x_V_LN_aPDL1oo/f_volume_available_ln_apdl1)   # R106 aPDL1_oo diffusive transport to lymph node compartment
     v119 <- k_cl_apdl1 * x_V_C_aPDL1cc   # R119 Drug clearance from central compartment
     v120 <- k_cl_apdl1 * x_V_C_aPDL1co   # R120 Drug clearance from central compartment
     v121 <- k_cl_apdl1 * x_V_C_aPDL1oo   # R121 Drug clearance from central compartment
@@ -940,18 +933,18 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     v164 <- vmax_apdl1 * x_V_C_aPDL1c/(x_V_C_aPDL1c + km_apdl1)   # R164 Nonlinear clearance of aPDL1 from central compartment
     v165 <- vmax_apdl1 * x_V_C_aPDL1o/(x_V_C_aPDL1o + km_apdl1)   # R165 Nonlinear clearance of aPDL1 from central compartment
     v166 <- vmax_apdl1 * x_V_C_aPDL1/(x_V_C_aPDL1 + km_apdl1)   # R166 Nonlinear clearance of aPDL1 from central compartment
-    v167 <- q_P_aPD1 * (x_V_C_aPD1cc/gamma_c_apd1 - x_V_P_aPD1cc/gamma_p_apd1)   # R167 aPD1_cc diffusive transport to peripheral compartment
-    v168 <- q_P_aPD1 * (x_V_C_aPD1co/gamma_c_apd1 - x_V_P_aPD1co/gamma_p_apd1)   # R168 aPD1_co diffusive transport to peripheral compartment
-    v169 <- q_P_aPD1 * (x_V_C_aPD1c/gamma_c_apd1 - x_V_P_aPD1c/gamma_p_apd1)   # R169 aPD1_c diffusive transport to peripheral compartment
-    v170 <- q_P_aPD1 * (x_V_C_aPD1o/gamma_c_apd1 - x_V_P_aPD1o/gamma_p_apd1)   # R170 aPD1_o diffusive transport to peripheral compartment
-    v171 <- q_P_aPD1 * (x_V_C_aPD1/gamma_c_apd1 - x_V_P_aPD1/gamma_p_apd1)   # R171 aPD1 diffusive transport to peripheral compartment
-    v172 <- q_P_aPD1 * (x_V_C_aPD1oo/gamma_c_apd1 - x_V_P_aPD1oo/gamma_p_apd1)   # R172 aPD1_oo diffusive transport to peripheral compartment
-    v179 <- q_lymph_node_apd1 * (x_V_C_aPD1cc/gamma_c_apd1 - x_V_LN_aPD1cc/gamma_ln_apd1)   # R179 aPD1_cc diffusive transport to lymph node compartment
-    v180 <- q_lymph_node_apd1 * (x_V_C_aPD1co/gamma_c_apd1 - x_V_LN_aPD1co/gamma_ln_apd1)   # R180 aPD1_co diffusive transport to lymph node compartment
-    v181 <- q_lymph_node_apd1 * (x_V_C_aPD1c/gamma_c_apd1 - x_V_LN_aPD1c/gamma_ln_apd1)   # R181 aPD1_c diffusive transport to lymph node compartment
-    v182 <- q_lymph_node_apd1 * (x_V_C_aPD1o/gamma_c_apd1 - x_V_LN_aPD1o/gamma_ln_apd1)   # R182 aPD1_o diffusive transport to lymph node compartment
-    v183 <- q_lymph_node_apd1 * (x_V_C_aPD1/gamma_c_apd1 - x_V_LN_aPD1/gamma_ln_apd1)   # R183 aPD1 diffusive transport to lymph node compartment
-    v184 <- q_lymph_node_apd1 * (x_V_C_aPD1oo/gamma_ln_apd1 - x_V_LN_aPD1oo/gamma_ln_apd1)   # R184 aPD1_oo diffusive transport to lymph node compartment
+    v167 <- q_P_aPD1 * (x_V_C_aPD1cc/f_volume_available_c_apd1 - x_V_P_aPD1cc/f_volume_available_p_apd1)   # R167 aPD1_cc diffusive transport to peripheral compartment
+    v168 <- q_P_aPD1 * (x_V_C_aPD1co/f_volume_available_c_apd1 - x_V_P_aPD1co/f_volume_available_p_apd1)   # R168 aPD1_co diffusive transport to peripheral compartment
+    v169 <- q_P_aPD1 * (x_V_C_aPD1c/f_volume_available_c_apd1 - x_V_P_aPD1c/f_volume_available_p_apd1)   # R169 aPD1_c diffusive transport to peripheral compartment
+    v170 <- q_P_aPD1 * (x_V_C_aPD1o/f_volume_available_c_apd1 - x_V_P_aPD1o/f_volume_available_p_apd1)   # R170 aPD1_o diffusive transport to peripheral compartment
+    v171 <- q_P_aPD1 * (x_V_C_aPD1/f_volume_available_c_apd1 - x_V_P_aPD1/f_volume_available_p_apd1)   # R171 aPD1 diffusive transport to peripheral compartment
+    v172 <- q_P_aPD1 * (x_V_C_aPD1oo/f_volume_available_c_apd1 - x_V_P_aPD1oo/f_volume_available_p_apd1)   # R172 aPD1_oo diffusive transport to peripheral compartment
+    v179 <- q_lymph_node_apd1 * (x_V_C_aPD1cc/f_volume_available_c_apd1 - x_V_LN_aPD1cc/f_volume_available_ln_apd1)   # R179 aPD1_cc diffusive transport to lymph node compartment
+    v180 <- q_lymph_node_apd1 * (x_V_C_aPD1co/f_volume_available_c_apd1 - x_V_LN_aPD1co/f_volume_available_ln_apd1)   # R180 aPD1_co diffusive transport to lymph node compartment
+    v181 <- q_lymph_node_apd1 * (x_V_C_aPD1c/f_volume_available_c_apd1 - x_V_LN_aPD1c/f_volume_available_ln_apd1)   # R181 aPD1_c diffusive transport to lymph node compartment
+    v182 <- q_lymph_node_apd1 * (x_V_C_aPD1o/f_volume_available_c_apd1 - x_V_LN_aPD1o/f_volume_available_ln_apd1)   # R182 aPD1_o diffusive transport to lymph node compartment
+    v183 <- q_lymph_node_apd1 * (x_V_C_aPD1/f_volume_available_c_apd1 - x_V_LN_aPD1/f_volume_available_ln_apd1)   # R183 aPD1 diffusive transport to lymph node compartment
+    v184 <- q_lymph_node_apd1 * (x_V_C_aPD1oo/f_volume_available_ln_apd1 - x_V_LN_aPD1oo/f_volume_available_ln_apd1)   # R184 aPD1_oo diffusive transport to lymph node compartment
     v197 <- k_cl_apd1 * x_V_C_aPD1cc   # R197 Drug clearance from central compartment
     v198 <- k_cl_apd1 * x_V_C_aPD1co   # R198 Drug clearance from central compartment
     v199 <- k_cl_apd1 * x_V_C_aPD1oo   # R199 Drug clearance from central compartment
@@ -985,18 +978,18 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     v236 <- km * (x_V_LN_aPD1c - x_V_LN_aPD1o/keq_unmasking) * v_lymph_node_compartment   # R236 c mask opening to o in LN
     v237 <- k_cvg/k_fac * x_V_LN_aPD1c * v_lymph_node_compartment   # R237 c mask cleavage to free in LN
     v238 <- k_cvg/k_fac * x_V_LN_aPD1o * v_lymph_node_compartment   # R238 o mask cleavage to free in LN
-    v239 <- q_P_aCTLA4 * (x_V_C_aCTLA4cc/gamma_c_actla4 - x_V_P_aCTLA4cc/gamma_p_actla4)   # R239 aCTLA4_cc diffusive transport to peripheral compartment
-    v240 <- q_P_aCTLA4 * (x_V_C_aCTLA4co/gamma_c_actla4 - x_V_P_aCTLA4co/gamma_p_actla4)   # R240 aCTLA4_co diffusive transport to peripheral compartment
-    v241 <- q_P_aCTLA4 * (x_V_C_aCTLA4c/gamma_c_actla4 - x_V_P_aCTLA4c/gamma_p_actla4)   # R241 aCTLA4_c diffusive transport to peripheral compartment
-    v242 <- q_P_aCTLA4 * (x_V_C_aCTLA4o/gamma_c_actla4 - x_V_P_aCTLA4o/gamma_p_actla4)   # R242 aCTLA4_o diffusive transport to peripheral compartment
-    v243 <- q_P_aCTLA4 * (x_V_C_aCTLA4/gamma_c_actla4 - x_V_P_aCTLA4/gamma_p_actla4)   # R243 aCTLA4 diffusive transport to peripheral compartment
-    v244 <- q_P_aCTLA4 * (x_V_C_aCTLA4oo/gamma_c_actla4 - x_V_P_aCTLA4oo/gamma_p_actla4)   # R244 aCTLA4_oo diffusive transport to peripheral compartment
-    v251 <- q_lymph_node_actla4 * (x_V_C_aCTLA4cc/gamma_c_actla4 - x_V_LN_aCTLA4cc/gamma_ln_actla4)   # R251 aCTLA4_cc diffusive transport to lymph node compartment
-    v252 <- q_lymph_node_actla4 * (x_V_C_aCTLA4co/gamma_c_actla4 - x_V_LN_aCTLA4co/gamma_ln_actla4)   # R252 aCTLA4_co diffusive transport to lymph node compartment
-    v253 <- q_lymph_node_actla4 * (x_V_C_aCTLA4c/gamma_c_actla4 - x_V_LN_aCTLA4c/gamma_ln_actla4)   # R253 aCTLA4_c diffusive transport to lymph node compartment
-    v254 <- q_lymph_node_actla4 * (x_V_C_aCTLA4o/gamma_c_actla4 - x_V_LN_aCTLA4o/gamma_ln_actla4)   # R254 aCTLA4_o diffusive transport to lymph node compartment
-    v255 <- q_lymph_node_actla4 * (x_V_C_aCTLA4/gamma_c_actla4 - x_V_LN_aCTLA4/gamma_ln_actla4)   # R255 aCTLA4 diffusive transport to lymph node compartment
-    v256 <- q_lymph_node_actla4 * (x_V_C_aCTLA4oo/gamma_ln_actla4 - x_V_LN_aCTLA4oo/gamma_ln_actla4)   # R256 aCTLA4_oo diffusive transport to lymph node compartment
+    v239 <- q_P_aCTLA4 * (x_V_C_aCTLA4cc/f_volume_available_c_actla4 - x_V_P_aCTLA4cc/f_volume_available_p_actla4)   # R239 aCTLA4_cc diffusive transport to peripheral compartment
+    v240 <- q_P_aCTLA4 * (x_V_C_aCTLA4co/f_volume_available_c_actla4 - x_V_P_aCTLA4co/f_volume_available_p_actla4)   # R240 aCTLA4_co diffusive transport to peripheral compartment
+    v241 <- q_P_aCTLA4 * (x_V_C_aCTLA4c/f_volume_available_c_actla4 - x_V_P_aCTLA4c/f_volume_available_p_actla4)   # R241 aCTLA4_c diffusive transport to peripheral compartment
+    v242 <- q_P_aCTLA4 * (x_V_C_aCTLA4o/f_volume_available_c_actla4 - x_V_P_aCTLA4o/f_volume_available_p_actla4)   # R242 aCTLA4_o diffusive transport to peripheral compartment
+    v243 <- q_P_aCTLA4 * (x_V_C_aCTLA4/f_volume_available_c_actla4 - x_V_P_aCTLA4/f_volume_available_p_actla4)   # R243 aCTLA4 diffusive transport to peripheral compartment
+    v244 <- q_P_aCTLA4 * (x_V_C_aCTLA4oo/f_volume_available_c_actla4 - x_V_P_aCTLA4oo/f_volume_available_p_actla4)   # R244 aCTLA4_oo diffusive transport to peripheral compartment
+    v251 <- q_lymph_node_actla4 * (x_V_C_aCTLA4cc/f_volume_available_c_actla4 - x_V_LN_aCTLA4cc/f_volume_available_ln_actla4)   # R251 aCTLA4_cc diffusive transport to lymph node compartment
+    v252 <- q_lymph_node_actla4 * (x_V_C_aCTLA4co/f_volume_available_c_actla4 - x_V_LN_aCTLA4co/f_volume_available_ln_actla4)   # R252 aCTLA4_co diffusive transport to lymph node compartment
+    v253 <- q_lymph_node_actla4 * (x_V_C_aCTLA4c/f_volume_available_c_actla4 - x_V_LN_aCTLA4c/f_volume_available_ln_actla4)   # R253 aCTLA4_c diffusive transport to lymph node compartment
+    v254 <- q_lymph_node_actla4 * (x_V_C_aCTLA4o/f_volume_available_c_actla4 - x_V_LN_aCTLA4o/f_volume_available_ln_actla4)   # R254 aCTLA4_o diffusive transport to lymph node compartment
+    v255 <- q_lymph_node_actla4 * (x_V_C_aCTLA4/f_volume_available_c_actla4 - x_V_LN_aCTLA4/f_volume_available_ln_actla4)   # R255 aCTLA4 diffusive transport to lymph node compartment
+    v256 <- q_lymph_node_actla4 * (x_V_C_aCTLA4oo/f_volume_available_ln_actla4 - x_V_LN_aCTLA4oo/f_volume_available_ln_actla4)   # R256 aCTLA4_oo diffusive transport to lymph node compartment
     v269 <- k_cl_actla4 * x_V_C_aCTLA4cc   # R269 Drug clearance from central compartment
     v270 <- k_cl_actla4 * x_V_C_aCTLA4co   # R270 Drug clearance from central compartment
     v271 <- k_cl_actla4 * x_V_C_aCTLA4oo   # R271 Drug clearance from central compartment
@@ -1076,27 +1069,27 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     v372 <- (kon_cd80_pdl1 * x_syn_T_C1_CD80m * x_syn_T_C1_PDL1 * vol_syn_t_c1)/avogadro_per_nmol - koff_cd80_pdl1 * x_syn_T_C1_PDL1_CD80 * vol_syn_t_c1   # R372 binding and unbinding of CD80 and PDL1 in synapse
     v373 <- (kon_cd28_cd80 * x_syn_T_C1_PDL1_CD80 * x_syn_T_C1_CD28 * vol_syn_t_c1)/avogadro_per_nmol - koff_cd28_cd80 * x_syn_T_C1_PDL1_CD80_CD28 * vol_syn_t_c1   # R373 binding and unbinding of PDL1-CD80 and CD28 in synapse
     v374 <- (2 * kon_ctla4_cd80 * x_syn_T_C1_PDL1_CD80 * x_syn_T_C1_CTLA4 * vol_syn_t_c1)/avogadro_per_nmol - koff_ctla4_cd80 * x_syn_T_C1_PDL1_CD80_CTLA4 * vol_syn_t_c1   # R374 binding and unbinding of PDL1-CD80 and CTLA4 in synapse
-    v375 <- kon_pdl1_apdl1 * (x_syn_T_APC_PDL1 * x_V_LN_aPDL1co/gamma_ln_apdl1) * vol_syn_t_apc - koff_pdl1_apdl1 * x_syn_T_APC_PDL1_aPDL1cRo * vol_syn_t_apc   # R375 binding and unbinding of PDL1 to aPDL1co on APC surface in synapse
-    v376 <- kon_pdl1_apdl1 * (x_syn_T_APC_TPDL1 * x_V_LN_aPDL1co/gamma_ln_apdl1) * vol_syn_t_apc - koff_pdl1_apdl1 * x_syn_T_APC_TPDL1_aPDL1cRo * vol_syn_t_apc   # R376 binding and unbinding of PDL1 to aPDL1co on APC surface in synapse
-    v377 <- 2 * kon_pdl1_apdl1 * (x_syn_T_APC_PDL1 * x_V_LN_aPDL1oo/gamma_ln_apdl1) * vol_syn_t_apc - koff_pdl1_apdl1 * x_syn_T_APC_PDL1_aPDL1oRo * vol_syn_t_apc   # R377 binding and unbinding of PDL1 to aPDL1 on APC surface in synapse
+    v375 <- kon_pdl1_apdl1 * (x_syn_T_APC_PDL1 * x_V_LN_aPDL1co/f_volume_available_ln_apdl1) * vol_syn_t_apc - koff_pdl1_apdl1 * x_syn_T_APC_PDL1_aPDL1cRo * vol_syn_t_apc   # R375 binding and unbinding of PDL1 to aPDL1co on APC surface in synapse
+    v376 <- kon_pdl1_apdl1 * (x_syn_T_APC_TPDL1 * x_V_LN_aPDL1co/f_volume_available_ln_apdl1) * vol_syn_t_apc - koff_pdl1_apdl1 * x_syn_T_APC_TPDL1_aPDL1cRo * vol_syn_t_apc   # R376 binding and unbinding of PDL1 to aPDL1co on APC surface in synapse
+    v377 <- 2 * kon_pdl1_apdl1 * (x_syn_T_APC_PDL1 * x_V_LN_aPDL1oo/f_volume_available_ln_apdl1) * vol_syn_t_apc - koff_pdl1_apdl1 * x_syn_T_APC_PDL1_aPDL1oRo * vol_syn_t_apc   # R377 binding and unbinding of PDL1 to aPDL1 on APC surface in synapse
     v378 <- km * x_syn_T_APC_PDL1_aPDL1cRo * vol_syn_t_apc - km/keq_unmasking * x_syn_T_APC_PDL1_aPDL1oRo * vol_syn_t_apc   # R378 breathing of probody on APC surface in synapse
-    v379 <- 2 * kon_pdl1_apdl1 * (x_syn_T_APC_TPDL1 * x_V_LN_aPDL1oo/gamma_ln_apdl1) * vol_syn_t_apc - koff_pdl1_apdl1 * x_syn_T_APC_TPDL1_aPDL1oRo * vol_syn_t_apc   # R379 binding and unbinding of PDL1 to aPDL1 on APC surface in synapse
+    v379 <- 2 * kon_pdl1_apdl1 * (x_syn_T_APC_TPDL1 * x_V_LN_aPDL1oo/f_volume_available_ln_apdl1) * vol_syn_t_apc - koff_pdl1_apdl1 * x_syn_T_APC_TPDL1_aPDL1oRo * vol_syn_t_apc   # R379 binding and unbinding of PDL1 to aPDL1 on APC surface in synapse
     v380 <- km * x_syn_T_APC_TPDL1_aPDL1cRo * vol_syn_t_apc - km/keq_unmasking * x_syn_T_APC_TPDL1_aPDL1oRo * vol_syn_t_apc   # R380 breathing of probody on APC surface in synapse
     v381 <- (chi_pdl1_apdl1 * kon_pdl1_apdl1 * x_syn_T_APC_PDL1 * x_syn_T_APC_PDL1_aPDL1oRo * vol_syn_t_apc)/avogadro_per_nmol - 2 * koff_pdl1_apdl1 * x_syn_T_APC_PDL1_aPDL1RoRo_PDL1 * vol_syn_t_apc   # R381 binding and unbinding of PDL1 to PDL1-aPDL1oRo on APC surface in synapse
     v382 <- (chi_pdl1_apdl1 * kon_pdl1_apdl1 * x_syn_T_APC_TPDL1 * x_syn_T_APC_TPDL1_aPDL1oRo * vol_syn_t_apc)/avogadro_per_nmol - 2 * koff_pdl1_apdl1 * x_syn_T_APC_TPDL1_aPDL1RoRo_TPDL1 * vol_syn_t_apc   # R382 binding and unbinding of PDL1 to PDL1-aPDL1oRo on APC surface in synapse
-    v383 <- kon_pdl1_apdl1 * (x_syn_T_APC_PDL1 * x_V_LN_aPDL1c/gamma_ln_apdl1) * vol_syn_t_apc - koff_pdl1_apdl1 * x_syn_T_APC_PDL1_aPDL1Rmc * vol_syn_t_apc   # R383 binding and unbinding of PDL1 to aPDL1 on APC surface in synapse
+    v383 <- kon_pdl1_apdl1 * (x_syn_T_APC_PDL1 * x_V_LN_aPDL1c/f_volume_available_ln_apdl1) * vol_syn_t_apc - koff_pdl1_apdl1 * x_syn_T_APC_PDL1_aPDL1Rmc * vol_syn_t_apc   # R383 binding and unbinding of PDL1 to aPDL1 on APC surface in synapse
     v384 <- k_cvg/k_fac * x_syn_T_APC_PDL1_aPDL1cRo * vol_syn_t_apc   # R384 cleaving of probody on APC surface in synapse
-    v385 <- kon_pdl1_apdl1 * (x_syn_T_APC_TPDL1 * x_V_LN_aPDL1c/gamma_ln_apdl1) * vol_syn_t_apc - koff_pdl1_apdl1 * x_syn_T_APC_TPDL1_aPDL1Rmc * vol_syn_t_apc   # R385 binding and unbinding of PDL1 to aPDL1 on APC surface in synapse
+    v385 <- kon_pdl1_apdl1 * (x_syn_T_APC_TPDL1 * x_V_LN_aPDL1c/f_volume_available_ln_apdl1) * vol_syn_t_apc - koff_pdl1_apdl1 * x_syn_T_APC_TPDL1_aPDL1Rmc * vol_syn_t_apc   # R385 binding and unbinding of PDL1 to aPDL1 on APC surface in synapse
     v386 <- k_cvg/k_fac * x_syn_T_APC_TPDL1_aPDL1cRo * vol_syn_t_apc   # R386 cleaving of probody on APC surface in synapse
-    v387 <- kon_pdl1_apdl1 * (x_syn_T_APC_PDL1 * x_V_LN_aPDL1o/gamma_ln_apdl1) * vol_syn_t_apc - koff_pdl1_apdl1 * x_syn_T_APC_PDL1_aPDL1Rmo * vol_syn_t_apc   # R387 binding and unbinding of PDL1 to aPDL1 on APC surface in synapse
+    v387 <- kon_pdl1_apdl1 * (x_syn_T_APC_PDL1 * x_V_LN_aPDL1o/f_volume_available_ln_apdl1) * vol_syn_t_apc - koff_pdl1_apdl1 * x_syn_T_APC_PDL1_aPDL1Rmo * vol_syn_t_apc   # R387 binding and unbinding of PDL1 to aPDL1 on APC surface in synapse
     v388 <- km * x_syn_T_APC_PDL1_aPDL1Rmc * vol_syn_t_apc - km/keq_unmasking * x_syn_T_APC_PDL1_aPDL1Rmo * vol_syn_t_apc   # R388 breathing of probody on APC surface in synapse
     v389 <- k_cvg/k_fac * x_syn_T_APC_PDL1_aPDL1oRo * vol_syn_t_apc   # R389 cleaving of probody on APC surface in synapse
-    v390 <- kon_pdl1_apdl1 * (x_syn_T_APC_TPDL1 * x_V_LN_aPDL1o/gamma_ln_apdl1) * vol_syn_t_apc - koff_pdl1_apdl1 * x_syn_T_APC_TPDL1_aPDL1Rmo * vol_syn_t_apc   # R390 binding and unbinding of PDL1 to aPDL1 on APC surface in synapse
+    v390 <- kon_pdl1_apdl1 * (x_syn_T_APC_TPDL1 * x_V_LN_aPDL1o/f_volume_available_ln_apdl1) * vol_syn_t_apc - koff_pdl1_apdl1 * x_syn_T_APC_TPDL1_aPDL1Rmo * vol_syn_t_apc   # R390 binding and unbinding of PDL1 to aPDL1 on APC surface in synapse
     v391 <- km * x_syn_T_APC_TPDL1_aPDL1Rmc * vol_syn_t_apc - km/keq_unmasking * x_syn_T_APC_TPDL1_aPDL1Rmo * vol_syn_t_apc   # R391 breathing of probody on APC surface in synapse
     v392 <- k_cvg/k_fac * x_syn_T_APC_TPDL1_aPDL1oRo * vol_syn_t_apc   # R392 cleaving of probody on APC surface in synapse
-    v393 <- kon_pdl1_apdl1 * (x_syn_T_APC_PDL1 * x_V_LN_aPDL1o/gamma_ln_apdl1) * vol_syn_t_apc - koff_pdl1_apdl1 * x_syn_T_APC_PDL1_aPDL1mRo * vol_syn_t_apc   # R393 binding and unbinding of PDL1 to aPDL1 on APC surface in synapse
+    v393 <- kon_pdl1_apdl1 * (x_syn_T_APC_PDL1 * x_V_LN_aPDL1o/f_volume_available_ln_apdl1) * vol_syn_t_apc - koff_pdl1_apdl1 * x_syn_T_APC_PDL1_aPDL1mRo * vol_syn_t_apc   # R393 binding and unbinding of PDL1 to aPDL1 on APC surface in synapse
     v394 <- k_cvg/k_fac * x_syn_T_APC_PDL1_aPDL1cRo * vol_syn_t_apc   # R394 cleaving of probody on APC surface in synapse
-    v395 <- kon_pdl1_apdl1 * (x_syn_T_APC_TPDL1 * x_V_LN_aPDL1o/gamma_ln_apdl1) * vol_syn_t_apc - koff_pdl1_apdl1 * x_syn_T_APC_TPDL1_aPDL1mRo * vol_syn_t_apc   # R395 binding and unbinding of PDL1 to aPDL1 on APC surface in synapse
+    v395 <- kon_pdl1_apdl1 * (x_syn_T_APC_TPDL1 * x_V_LN_aPDL1o/f_volume_available_ln_apdl1) * vol_syn_t_apc - koff_pdl1_apdl1 * x_syn_T_APC_TPDL1_aPDL1mRo * vol_syn_t_apc   # R395 binding and unbinding of PDL1 to aPDL1 on APC surface in synapse
     v396 <- k_cvg/k_fac * x_syn_T_APC_TPDL1_aPDL1cRo * vol_syn_t_apc   # R396 cleaving of probody on APC surface in synapse
     v397 <- 2 * k_cvg/k_fac * x_syn_T_APC_PDL1_aPDL1RoRo_PDL1 * vol_syn_t_apc   # R397 cleaving of probody on APC surface in synapse
     v398 <- (chi_pdl1_apdl1 * kon_pdl1_apdl1 * x_syn_T_APC_PDL1 * x_syn_T_APC_PDL1_aPDL1mRo * vol_syn_t_apc)/avogadro_per_nmol - koff_pdl1_apdl1 * x_syn_T_APC_PDL1_aPDL1RmRo_PDL1 * vol_syn_t_apc   # R398 binding and unbinding of PDL1 to PDL1-aPDL1mRo on APC surface in synapse
@@ -1104,11 +1097,11 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     v400 <- 2 * k_cvg/k_fac * x_syn_T_APC_TPDL1_aPDL1RoRo_TPDL1 * vol_syn_t_apc   # R400 cleaving of probody on APC surface in synapse
     v401 <- (chi_pdl1_apdl1 * kon_pdl1_apdl1 * x_syn_T_APC_TPDL1 * x_syn_T_APC_TPDL1_aPDL1mRo * vol_syn_t_apc)/avogadro_per_nmol - koff_pdl1_apdl1 * x_syn_T_APC_TPDL1_aPDL1RmRo_TPDL1 * vol_syn_t_apc   # R401 binding and unbinding of PDL1 to PDL1-aPDL1mRo on APC surface in synapse
     v402 <- (chi_pdl1_apdl1 * kon_pdl1_apdl1 * x_syn_T_APC_TPDL1 * x_syn_T_APC_TPDL1_aPDL1Rmo * vol_syn_t_apc)/avogadro_per_nmol - koff_pdl1_apdl1 * x_syn_T_APC_TPDL1_aPDL1RmRo_TPDL1 * vol_syn_t_apc   # R402 binding and unbinding of PDL1 to PDL1-aPDL1Rmo on APC surface in synapse
-    v403 <- 2 * kon_pdl1_apdl1 * (x_syn_T_APC_PDL1 * x_V_LN_aPDL1/gamma_ln_apdl1) * vol_syn_t_apc - koff_pdl1_apdl1 * x_syn_T_APC_PDL1_aPDL1Rmm * vol_syn_t_apc   # R403 binding and unbinding of PDL1 to aPDL1 on APC surface in synapse
+    v403 <- 2 * kon_pdl1_apdl1 * (x_syn_T_APC_PDL1 * x_V_LN_aPDL1/f_volume_available_ln_apdl1) * vol_syn_t_apc - koff_pdl1_apdl1 * x_syn_T_APC_PDL1_aPDL1Rmm * vol_syn_t_apc   # R403 binding and unbinding of PDL1 to aPDL1 on APC surface in synapse
     v404 <- k_cvg/k_fac * x_syn_T_APC_PDL1_aPDL1Rmo * vol_syn_t_apc   # R404 cleaving of probody on APC surface in synapse
     v405 <- k_cvg/k_fac * x_syn_T_APC_PDL1_aPDL1mRo * vol_syn_t_apc   # R405 cleaving of probody on APC surface in synapse
     v406 <- k_cvg/k_fac * x_syn_T_APC_PDL1_aPDL1Rmc * vol_syn_t_apc   # R406 cleaving of probody on APC surface in synapse
-    v407 <- 2 * kon_pdl1_apdl1 * 0 * (x_syn_T_APC_TPDL1 * x_V_LN_aPDL1/gamma_ln_apdl1) * vol_syn_t_apc - koff_pdl1_apdl1 * x_syn_T_APC_TPDL1_aPDL1Rmm * vol_syn_t_apc   # R407 binding and unbinding of PDL1 to aPDL1 on APC surface in synapse
+    v407 <- 2 * kon_pdl1_apdl1 * 0 * (x_syn_T_APC_TPDL1 * x_V_LN_aPDL1/f_volume_available_ln_apdl1) * vol_syn_t_apc - koff_pdl1_apdl1 * x_syn_T_APC_TPDL1_aPDL1Rmm * vol_syn_t_apc   # R407 binding and unbinding of PDL1 to aPDL1 on APC surface in synapse
     v408 <- k_cvg/k_fac * x_syn_T_APC_TPDL1_aPDL1Rmo * vol_syn_t_apc   # R408 cleaving of probody on APC surface in synapse
     v409 <- k_cvg/k_fac * x_syn_T_APC_TPDL1_aPDL1mRo * vol_syn_t_apc   # R409 cleaving of probody on APC surface in synapse
     v410 <- k_cvg/k_fac * x_syn_T_APC_TPDL1_aPDL1Rmc * vol_syn_t_apc   # R410 cleaving of probody on APC surface in synapse
@@ -1118,7 +1111,7 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     v414 <- k_cvg/k_fac * x_syn_T_APC_TPDL1_aPDL1RmRo_TPDL1 * vol_syn_t_apc   # R414 cleaving of probody on APC surface in synapse
     v419 <- (kon_pd1_pdl1 * x_syn_T_APC_PD1 * x_syn_T_APC_PDL1 * vol_syn_t_apc)/avogadro_per_nmol - koff_pd1_pdl1 * x_syn_T_APC_PD1_PDL1 * vol_syn_t_apc   # R419 binding and unbinding of PD1 PDL1 in synapse
     v420 <- (kon_pd1_pdl2 * x_syn_T_APC_PD1 * x_syn_T_APC_PDL2 * vol_syn_t_apc)/avogadro_per_nmol - koff_pd1_pdl2 * x_syn_T_APC_PD1_PDL2 * vol_syn_t_apc   # R420 binding and unbinding of PD1 PDL2 in synapse
-    v421 <- 2 * kon_pd1_apd1 * (x_syn_T_APC_PD1 * x_V_LN_aPD1/gamma_ln_apd1) * vol_syn_t_apc - koff_pd1_apd1 * x_syn_T_APC_PD1_aPD1 * vol_syn_t_apc   # R421 binding and unbinding of PD1 to aPD1 on T surface in synapse
+    v421 <- 2 * kon_pd1_apd1 * (x_syn_T_APC_PD1 * x_V_LN_aPD1/f_volume_available_ln_apd1) * vol_syn_t_apc - koff_pd1_apd1 * x_syn_T_APC_PD1_aPD1 * vol_syn_t_apc   # R421 binding and unbinding of PD1 to aPD1 on T surface in synapse
     v422 <- (chi_pd1_apd1 * kon_pd1_apd1 * x_syn_T_APC_PD1 * x_syn_T_APC_PD1_aPD1 * vol_syn_t_apc)/avogadro_per_nmol - 2 * koff_pd1_apd1 * x_syn_T_APC_PD1_aPD1_PD1 * vol_syn_t_apc   # R422 binding and unbinding of PD1 to PD1-aPD1 on T surface in synapse
     v423 <- (2 * kon_cd28_cd80 * x_syn_T_APC_CD28 * x_syn_T_APC_CD80 * vol_syn_t_apc)/avogadro_per_nmol - koff_cd28_cd80 * x_syn_T_APC_CD28_CD80 * vol_syn_t_apc   # R423 binding and unbinding of CD28 and CD80 in synapse
     v424 <- (kon_cd28_cd80 * x_syn_T_APC_CD28 * x_syn_T_APC_CD28_CD80 * vol_syn_t_apc)/avogadro_per_nmol - 2 * koff_cd28_cd80 * x_syn_T_APC_CD28_CD80_CD28 * vol_syn_t_apc   # R424 binding and unbinding of CD28-CD80 and CD28 in synapse
@@ -1130,7 +1123,7 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     v430 <- (4 * kon_ctla4_cd80 * x_syn_T_APC_CTLA4 * x_syn_T_APC_CD80_CTLA4_CD80 * vol_syn_t_apc)/avogadro_per_nmol - koff_ctla4_cd80 * x_syn_T_APC_CD80_CTLA4_CD80_CTLA4 * vol_syn_t_apc   # R430 binding and unbinding of CTLA4 and CD80-CTLA4-CD80 in synapse
     v431 <- (2 * kon_ctla4_cd86 * x_syn_T_APC_CTLA4 * x_syn_T_APC_CD86 * vol_syn_t_apc)/avogadro_per_nmol - koff_ctla4_cd86 * x_syn_T_APC_CD86_CTLA4 * vol_syn_t_apc   # R431 binding and unbinding of CTLA4 and CD86 in synapse
     v432 <- (kon_ctla4_cd86 * x_syn_T_APC_CD86_CTLA4 * x_syn_T_APC_CD86 * vol_syn_t_apc)/avogadro_per_nmol - 2 * koff_ctla4_cd86 * x_syn_T_APC_CD86_CTLA4_CD86 * vol_syn_t_apc   # R432 binding and unbinding of CD86-CTLA4 and CD86 in synapse
-    v433 <- 4 * kon_ctla4_actla4 * (x_syn_T_APC_CTLA4 * x_V_LN_aCTLA4/gamma_ln_actla4) * vol_syn_t_apc - koff_ctla4_actla4 * x_syn_T_APC_CTLA4_aCTLA4 * vol_syn_t_apc   # R433 binding and unbinding of CTLA4 to aCTLA4 on T surface in synapse
+    v433 <- 4 * kon_ctla4_actla4 * (x_syn_T_APC_CTLA4 * x_V_LN_aCTLA4/f_volume_available_ln_actla4) * vol_syn_t_apc - koff_ctla4_actla4 * x_syn_T_APC_CTLA4_aCTLA4 * vol_syn_t_apc   # R433 binding and unbinding of CTLA4 to aCTLA4 on T surface in synapse
     v434 <- (2 * chi_ctla4_actla4 * kon_ctla4_actla4 * x_syn_T_APC_CTLA4 * x_syn_T_APC_CTLA4_aCTLA4 * vol_syn_t_apc)/avogadro_per_nmol - 2 * koff_ctla4_actla4 * x_syn_T_APC_CTLA4_aCTLA4_CTLA4 * vol_syn_t_apc   # R434 binding and unbinding of CTLA4 to aCTLA4 on T surface in synapse
     v435 <- (kon_cd80_cd80 * x_syn_T_APC_CD80m * x_syn_T_APC_CD80m * vol_syn_t_apc)/avogadro_per_nmol - koff_cd80_cd80 * x_syn_T_APC_CD80 * vol_syn_t_apc   # R435 self-association and dissociation of CD80 monomers in synapse
     v436 <- (kon_cd80_pdl1 * x_syn_T_APC_CD80m * x_syn_T_APC_PDL1 * vol_syn_t_apc)/avogadro_per_nmol - koff_cd80_pdl1 * x_syn_T_APC_PDL1_CD80 * vol_syn_t_apc   # R436 binding and unbinding of CD80 and PDL1 in synapse
@@ -1224,24 +1217,24 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     v45 <- k_t1_pro/N_aT * 2^N_aT * x_V_LN_aT1   # R45 aT1 cell proliferation
     v55 <- q_T1_T_in * vol_V_T * x_V_C_T1 * (C_total^2/(C_total^2 + kc_rec))   # R55 T cell transport into the tumor compartment
     v60 <- k_apc_death * (apc0_t * vol_V_T - x_V_T_APC)   # R60 APC recruitment/death in the tumour
-    v113 <- q_LD_aPDL1 * vol_V_T * x_V_LN_aPDL1cc/gamma_ln_apdl1   # R113 aPDL1_cc convective transport from lymph node to central
-    v114 <- q_LD_aPDL1 * vol_V_T * x_V_LN_aPDL1co/gamma_ln_apdl1   # R114 aPDL1_co convective transport from lymph node to central
-    v115 <- q_LD_aPDL1 * vol_V_T * x_V_LN_aPDL1oo/gamma_ln_apdl1   # R115 aPDL1_oo convective transport from lymph node to central
-    v116 <- q_LD_aPDL1 * vol_V_T * x_V_LN_aPDL1c/gamma_ln_apdl1   # R116 aPDL1_c convective transport from lymph node to central
-    v117 <- q_LD_aPDL1 * vol_V_T * x_V_LN_aPDL1o/gamma_ln_apdl1   # R117 aPDL1_o convective transport from lymph node to central
-    v118 <- q_LD_aPDL1 * vol_V_T * x_V_LN_aPDL1/gamma_ln_apdl1   # R118 aPDL1 convective transport from lymph node to central
-    v191 <- q_LD_aPD1 * vol_V_T * x_V_LN_aPD1cc/gamma_ln_apd1   # R191 aPD1_cc convective transport from lymph node to central
-    v192 <- q_LD_aPD1 * vol_V_T * x_V_LN_aPD1co/gamma_ln_apd1   # R192 aPD1_co convective transport from lymph node to central
-    v193 <- q_LD_aPD1 * vol_V_T * x_V_LN_aPD1oo/gamma_ln_apd1   # R193 aPD1_oo convective transport from lymph node to central
-    v194 <- q_LD_aPD1 * vol_V_T * x_V_LN_aPD1c/gamma_ln_apd1   # R194 aPD1_c convective transport from lymph node to central
-    v195 <- q_LD_aPD1 * vol_V_T * x_V_LN_aPD1o/gamma_ln_apd1   # R195 aPD1_o convective transport from lymph node to central
-    v196 <- q_LD_aPD1 * vol_V_T * x_V_LN_aPD1/gamma_ln_apd1   # R196 aPD1 convective transport from lymph node to central
-    v263 <- q_LD_aCTLA4 * vol_V_T * x_V_LN_aCTLA4cc/gamma_ln_actla4   # R263 aCTLA4_cc convective transport from lymph node to central
-    v264 <- q_LD_aCTLA4 * vol_V_T * x_V_LN_aCTLA4co/gamma_ln_actla4   # R264 aCTLA4_co convective transport from lymph node to central
-    v265 <- q_LD_aCTLA4 * vol_V_T * x_V_LN_aCTLA4oo/gamma_ln_actla4   # R265 aCTLA4_oo convective transport from lymph node to central
-    v266 <- q_LD_aCTLA4 * vol_V_T * x_V_LN_aCTLA4c/gamma_ln_actla4   # R266 aCTLA4_c convective transport from lymph node to central
-    v267 <- q_LD_aCTLA4 * vol_V_T * x_V_LN_aCTLA4o/gamma_ln_actla4   # R267 aCTLA4_o convective transport from lymph node to central
-    v268 <- q_LD_aCTLA4 * vol_V_T * x_V_LN_aCTLA4/gamma_ln_actla4   # R268 aCTLA4 convective transport from lymph node to central
+    v113 <- q_LD_aPDL1 * vol_V_T * x_V_LN_aPDL1cc/f_volume_available_ln_apdl1   # R113 aPDL1_cc convective transport from lymph node to central
+    v114 <- q_LD_aPDL1 * vol_V_T * x_V_LN_aPDL1co/f_volume_available_ln_apdl1   # R114 aPDL1_co convective transport from lymph node to central
+    v115 <- q_LD_aPDL1 * vol_V_T * x_V_LN_aPDL1oo/f_volume_available_ln_apdl1   # R115 aPDL1_oo convective transport from lymph node to central
+    v116 <- q_LD_aPDL1 * vol_V_T * x_V_LN_aPDL1c/f_volume_available_ln_apdl1   # R116 aPDL1_c convective transport from lymph node to central
+    v117 <- q_LD_aPDL1 * vol_V_T * x_V_LN_aPDL1o/f_volume_available_ln_apdl1   # R117 aPDL1_o convective transport from lymph node to central
+    v118 <- q_LD_aPDL1 * vol_V_T * x_V_LN_aPDL1/f_volume_available_ln_apdl1   # R118 aPDL1 convective transport from lymph node to central
+    v191 <- q_LD_aPD1 * vol_V_T * x_V_LN_aPD1cc/f_volume_available_ln_apd1   # R191 aPD1_cc convective transport from lymph node to central
+    v192 <- q_LD_aPD1 * vol_V_T * x_V_LN_aPD1co/f_volume_available_ln_apd1   # R192 aPD1_co convective transport from lymph node to central
+    v193 <- q_LD_aPD1 * vol_V_T * x_V_LN_aPD1oo/f_volume_available_ln_apd1   # R193 aPD1_oo convective transport from lymph node to central
+    v194 <- q_LD_aPD1 * vol_V_T * x_V_LN_aPD1c/f_volume_available_ln_apd1   # R194 aPD1_c convective transport from lymph node to central
+    v195 <- q_LD_aPD1 * vol_V_T * x_V_LN_aPD1o/f_volume_available_ln_apd1   # R195 aPD1_o convective transport from lymph node to central
+    v196 <- q_LD_aPD1 * vol_V_T * x_V_LN_aPD1/f_volume_available_ln_apd1   # R196 aPD1 convective transport from lymph node to central
+    v263 <- q_LD_aCTLA4 * vol_V_T * x_V_LN_aCTLA4cc/f_volume_available_ln_actla4   # R263 aCTLA4_cc convective transport from lymph node to central
+    v264 <- q_LD_aCTLA4 * vol_V_T * x_V_LN_aCTLA4co/f_volume_available_ln_actla4   # R264 aCTLA4_co convective transport from lymph node to central
+    v265 <- q_LD_aCTLA4 * vol_V_T * x_V_LN_aCTLA4oo/f_volume_available_ln_actla4   # R265 aCTLA4_oo convective transport from lymph node to central
+    v266 <- q_LD_aCTLA4 * vol_V_T * x_V_LN_aCTLA4c/f_volume_available_ln_actla4   # R266 aCTLA4_c convective transport from lymph node to central
+    v267 <- q_LD_aCTLA4 * vol_V_T * x_V_LN_aCTLA4o/f_volume_available_ln_actla4   # R267 aCTLA4_o convective transport from lymph node to central
+    v268 <- q_LD_aCTLA4 * vol_V_T * x_V_LN_aCTLA4/f_volume_available_ln_actla4   # R268 aCTLA4 convective transport from lymph node to central
     v443 <- k_th_act * H_APCh * H_P1 * x_V_LN_nT0   # R443 Naive T cell activation
     v444 <- k_th_act * H_APCh * H_P1 * x_V_LN_nT0 * n_t1_clones   # R444 Naive T cell activation
     v445 <- k_t0_pro/N_aTh * x_V_LN_aTh   # R445 aTh cell proliferation
@@ -1261,18 +1254,18 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     v80 <- k_xp1_deg * x_V_T_P1 * vol_V_T   # R80 Free antigen degradation
     v81 <- k_p1_up * x_V_T_APC * x_V_T_P1 * vol_V_T   # R81 Antigen uptake by mature antigen presenting cells
     v82 <- k_p1_up * cell * x_V_T_P1 * vol_v_e   # R82 Antigen uptake by mature antigen presenting cells
-    v95 <- q_T_aPDL1 * (x_V_C_aPDL1cc/gamma_c_apdl1 - x_V_T_aPDL1cc/gamma_t_apdl1)   # R95 aPDL1_cc diffusive transport to tumor compartment
-    v96 <- q_T_aPDL1 * (x_V_C_aPDL1co/gamma_c_apdl1 - x_V_T_aPDL1co/gamma_t_apdl1)   # R96 aPDL1_co diffusive transport to tumor compartment
-    v97 <- q_T_aPDL1 * (x_V_C_aPDL1c/gamma_c_apdl1 - x_V_T_aPDL1c/gamma_t_apdl1)   # R97 aPDL1_c diffusive transport to tumor compartment
-    v98 <- q_T_aPDL1 * (x_V_C_aPDL1o/gamma_c_apdl1 - x_V_T_aPDL1o/gamma_t_apdl1)   # R98 aPDL1_o diffusive transport to tumor compartment
-    v99 <- q_T_aPDL1 * (x_V_C_aPDL1/gamma_c_apdl1 - x_V_T_aPDL1/gamma_t_apdl1)   # R99 aPDL1 diffusive transport to tumor compartment
-    v100 <- q_T_aPDL1 * (x_V_C_aPDL1oo/gamma_c_apdl1 - x_V_T_aPDL1oo/gamma_t_apdl1)   # R100 aPDL1_oo diffusive transport to tumor compartment
-    v107 <- q_LD_aPDL1 * vol_V_T * x_V_T_aPDL1cc/gamma_t_apdl1   # R107 aPDL1_cc convective transport from tumor to lymph node
-    v108 <- q_LD_aPDL1 * vol_V_T * x_V_T_aPDL1co/gamma_t_apdl1   # R108 aPDL1_co convective transport from tumor to lymph node
-    v109 <- q_LD_aPDL1 * vol_V_T * x_V_T_aPDL1oo/gamma_t_apdl1   # R109 aPDL1_oo convective transport from tumor to lymph node
-    v110 <- q_LD_aPDL1 * vol_V_T * x_V_T_aPDL1c/gamma_t_apdl1   # R110 aPDL1_c convective transport from tumor to lymph node
-    v111 <- q_LD_aPDL1 * vol_V_T * x_V_T_aPDL1o/gamma_t_apdl1   # R111 aPDL1_o convective transport from tumor to lymph node
-    v112 <- q_LD_aPDL1 * vol_V_T * x_V_T_aPDL1/gamma_t_apdl1   # R112 aPDL1 convective transport from tumor to lymph node
+    v95 <- q_T_aPDL1 * (x_V_C_aPDL1cc/f_volume_available_c_apdl1 - x_V_T_aPDL1cc/f_volume_available_t_apdl1)   # R95 aPDL1_cc diffusive transport to tumor compartment
+    v96 <- q_T_aPDL1 * (x_V_C_aPDL1co/f_volume_available_c_apdl1 - x_V_T_aPDL1co/f_volume_available_t_apdl1)   # R96 aPDL1_co diffusive transport to tumor compartment
+    v97 <- q_T_aPDL1 * (x_V_C_aPDL1c/f_volume_available_c_apdl1 - x_V_T_aPDL1c/f_volume_available_t_apdl1)   # R97 aPDL1_c diffusive transport to tumor compartment
+    v98 <- q_T_aPDL1 * (x_V_C_aPDL1o/f_volume_available_c_apdl1 - x_V_T_aPDL1o/f_volume_available_t_apdl1)   # R98 aPDL1_o diffusive transport to tumor compartment
+    v99 <- q_T_aPDL1 * (x_V_C_aPDL1/f_volume_available_c_apdl1 - x_V_T_aPDL1/f_volume_available_t_apdl1)   # R99 aPDL1 diffusive transport to tumor compartment
+    v100 <- q_T_aPDL1 * (x_V_C_aPDL1oo/f_volume_available_c_apdl1 - x_V_T_aPDL1oo/f_volume_available_t_apdl1)   # R100 aPDL1_oo diffusive transport to tumor compartment
+    v107 <- q_LD_aPDL1 * vol_V_T * x_V_T_aPDL1cc/f_volume_available_t_apdl1   # R107 aPDL1_cc convective transport from tumor to lymph node
+    v108 <- q_LD_aPDL1 * vol_V_T * x_V_T_aPDL1co/f_volume_available_t_apdl1   # R108 aPDL1_co convective transport from tumor to lymph node
+    v109 <- q_LD_aPDL1 * vol_V_T * x_V_T_aPDL1oo/f_volume_available_t_apdl1   # R109 aPDL1_oo convective transport from tumor to lymph node
+    v110 <- q_LD_aPDL1 * vol_V_T * x_V_T_aPDL1c/f_volume_available_t_apdl1   # R110 aPDL1_c convective transport from tumor to lymph node
+    v111 <- q_LD_aPDL1 * vol_V_T * x_V_T_aPDL1o/f_volume_available_t_apdl1   # R111 aPDL1_o convective transport from tumor to lymph node
+    v112 <- q_LD_aPDL1 * vol_V_T * x_V_T_aPDL1/f_volume_available_t_apdl1   # R112 aPDL1 convective transport from tumor to lymph node
     v125 <- km * (2 * x_V_T_aPDL1cc - x_V_T_aPDL1co/keq_unmasking) * vol_V_T   # R125 cc mask opening to co in T
     v126 <- 2 * k_cvg * x_V_T_aPDL1cc * vol_V_T   # R126 cc mask cleavage to c in T
     v127 <- km * (x_V_T_aPDL1co - 2 * x_V_T_aPDL1oo/keq_unmasking) * vol_V_T   # R127 co mask opening to oo in T
@@ -1282,18 +1275,18 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     v131 <- km * (x_V_T_aPDL1c - x_V_T_aPDL1o/keq_unmasking) * vol_V_T   # R131 c mask opening to o in T
     v132 <- k_cvg * x_V_T_aPDL1c * vol_V_T   # R132 c mask cleavage to free in T
     v133 <- k_cvg * x_V_T_aPDL1o * vol_V_T   # R133 o mask cleavage to free in T
-    v173 <- q_T_aPD1 * (x_V_C_aPD1cc/gamma_c_apd1 - x_V_T_aPD1cc/gamma_t_apd1)   # R173 aPD1_cc diffusive transport to tumor compartment
-    v174 <- q_T_aPD1 * (x_V_C_aPD1co/gamma_c_apd1 - x_V_T_aPD1co/gamma_t_apd1)   # R174 aPD1_co diffusive transport to tumor compartment
-    v175 <- q_T_aPD1 * (x_V_C_aPD1c/gamma_c_apd1 - x_V_T_aPD1c/gamma_t_apd1)   # R175 aPD1_c diffusive transport to tumor compartment
-    v176 <- q_T_aPD1 * (x_V_C_aPD1o/gamma_c_apd1 - x_V_T_aPD1o/gamma_t_apd1)   # R176 aPD1_o diffusive transport to tumor compartment
-    v177 <- q_T_aPD1 * (x_V_C_aPD1/gamma_c_apd1 - x_V_T_aPD1/gamma_t_apd1)   # R177 aPD1 diffusive transport to tumor compartment
-    v178 <- q_T_aPD1 * (x_V_C_aPD1oo/gamma_c_apd1 - x_V_T_aPD1oo/gamma_t_apd1)   # R178 aPD1_oo diffusive transport to tumor compartment
-    v185 <- q_LD_aPD1 * vol_V_T * x_V_T_aPD1cc/gamma_t_apd1   # R185 aPD1_cc convective transport from tumor to lymph node
-    v186 <- q_LD_aPD1 * vol_V_T * x_V_T_aPD1co/gamma_t_apd1   # R186 aPD1_co convective transport from tumor to lymph node
-    v187 <- q_LD_aPD1 * vol_V_T * x_V_T_aPD1oo/gamma_t_apd1   # R187 aPD1_oo convective transport from tumor to lymph node
-    v188 <- q_LD_aPD1 * vol_V_T * x_V_T_aPD1c/gamma_t_apd1   # R188 aPD1_c convective transport from tumor to lymph node
-    v189 <- q_LD_aPD1 * vol_V_T * x_V_T_aPD1o/gamma_t_apd1   # R189 aPD1_o convective transport from tumor to lymph node
-    v190 <- q_LD_aPD1 * vol_V_T * x_V_T_aPD1/gamma_t_apd1   # R190 aPD1 convective transport from tumor to lymph node
+    v173 <- q_T_aPD1 * (x_V_C_aPD1cc/f_volume_available_c_apd1 - x_V_T_aPD1cc/f_volume_available_t_apd1)   # R173 aPD1_cc diffusive transport to tumor compartment
+    v174 <- q_T_aPD1 * (x_V_C_aPD1co/f_volume_available_c_apd1 - x_V_T_aPD1co/f_volume_available_t_apd1)   # R174 aPD1_co diffusive transport to tumor compartment
+    v175 <- q_T_aPD1 * (x_V_C_aPD1c/f_volume_available_c_apd1 - x_V_T_aPD1c/f_volume_available_t_apd1)   # R175 aPD1_c diffusive transport to tumor compartment
+    v176 <- q_T_aPD1 * (x_V_C_aPD1o/f_volume_available_c_apd1 - x_V_T_aPD1o/f_volume_available_t_apd1)   # R176 aPD1_o diffusive transport to tumor compartment
+    v177 <- q_T_aPD1 * (x_V_C_aPD1/f_volume_available_c_apd1 - x_V_T_aPD1/f_volume_available_t_apd1)   # R177 aPD1 diffusive transport to tumor compartment
+    v178 <- q_T_aPD1 * (x_V_C_aPD1oo/f_volume_available_c_apd1 - x_V_T_aPD1oo/f_volume_available_t_apd1)   # R178 aPD1_oo diffusive transport to tumor compartment
+    v185 <- q_LD_aPD1 * vol_V_T * x_V_T_aPD1cc/f_volume_available_t_apd1   # R185 aPD1_cc convective transport from tumor to lymph node
+    v186 <- q_LD_aPD1 * vol_V_T * x_V_T_aPD1co/f_volume_available_t_apd1   # R186 aPD1_co convective transport from tumor to lymph node
+    v187 <- q_LD_aPD1 * vol_V_T * x_V_T_aPD1oo/f_volume_available_t_apd1   # R187 aPD1_oo convective transport from tumor to lymph node
+    v188 <- q_LD_aPD1 * vol_V_T * x_V_T_aPD1c/f_volume_available_t_apd1   # R188 aPD1_c convective transport from tumor to lymph node
+    v189 <- q_LD_aPD1 * vol_V_T * x_V_T_aPD1o/f_volume_available_t_apd1   # R189 aPD1_o convective transport from tumor to lymph node
+    v190 <- q_LD_aPD1 * vol_V_T * x_V_T_aPD1/f_volume_available_t_apd1   # R190 aPD1 convective transport from tumor to lymph node
     v203 <- km * (2 * x_V_T_aPD1cc - x_V_T_aPD1co/keq_unmasking) * vol_V_T   # R203 cc mask opening to co in T
     v204 <- 2 * k_cvg * x_V_T_aPD1cc * vol_V_T   # R204 cc mask cleavage to c in T
     v205 <- km * (x_V_T_aPD1co - 2 * x_V_T_aPD1oo/keq_unmasking) * vol_V_T   # R205 co mask opening to oo in T
@@ -1303,18 +1296,18 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     v209 <- km * (x_V_T_aPD1c - x_V_T_aPD1o/keq_unmasking) * vol_V_T   # R209 c mask opening to o in T
     v210 <- k_cvg * x_V_T_aPD1c * vol_V_T   # R210 c mask cleavage to free in T
     v211 <- k_cvg * x_V_T_aPD1o * vol_V_T   # R211 o mask cleavage to free in T
-    v245 <- q_T_aCTLA4 * (x_V_C_aCTLA4cc/gamma_c_actla4 - x_V_T_aCTLA4cc/gamma_t_actla4)   # R245 aCTLA4_cc diffusive transport to tumor compartment
-    v246 <- q_T_aCTLA4 * (x_V_C_aCTLA4co/gamma_c_actla4 - x_V_T_aCTLA4co/gamma_t_actla4)   # R246 aCTLA4_co diffusive transport to tumor compartment
-    v247 <- q_T_aCTLA4 * (x_V_C_aCTLA4c/gamma_c_actla4 - x_V_T_aCTLA4c/gamma_t_actla4)   # R247 aCTLA4_c diffusive transport to tumor compartment
-    v248 <- q_T_aCTLA4 * (x_V_C_aCTLA4o/gamma_c_actla4 - x_V_T_aCTLA4o/gamma_t_actla4)   # R248 aCTLA4_o diffusive transport to tumor compartment
-    v249 <- q_T_aCTLA4 * (x_V_C_aCTLA4/gamma_c_actla4 - x_V_T_aCTLA4/gamma_t_actla4)   # R249 aCTLA4 diffusive transport to tumor compartment
-    v250 <- q_T_aCTLA4 * (x_V_C_aCTLA4oo/gamma_c_actla4 - x_V_T_aCTLA4oo/gamma_t_actla4)   # R250 aCTLA4_oo diffusive transport to tumor compartment
-    v257 <- q_LD_aCTLA4 * vol_V_T * x_V_T_aCTLA4cc/gamma_t_actla4   # R257 aCTLA4_cc convective transport from tumor to lymph node
-    v258 <- q_LD_aCTLA4 * vol_V_T * x_V_T_aCTLA4co/gamma_t_actla4   # R258 aCTLA4_co convective transport from tumor to lymph node
-    v259 <- q_LD_aCTLA4 * vol_V_T * x_V_T_aCTLA4oo/gamma_t_actla4   # R259 aCTLA4_oo convective transport from tumor to lymph node
-    v260 <- q_LD_aCTLA4 * vol_V_T * x_V_T_aCTLA4c/gamma_t_actla4   # R260 aCTLA4_c convective transport from tumor to lymph node
-    v261 <- q_LD_aCTLA4 * vol_V_T * x_V_T_aCTLA4o/gamma_t_actla4   # R261 aCTLA4_o convective transport from tumor to lymph node
-    v262 <- q_LD_aCTLA4 * vol_V_T * x_V_T_aCTLA4/gamma_t_actla4   # R262 aCTLA4 convective transport from tumor to lymph node
+    v245 <- q_T_aCTLA4 * (x_V_C_aCTLA4cc/f_volume_available_c_actla4 - x_V_T_aCTLA4cc/f_volume_available_t_actla4)   # R245 aCTLA4_cc diffusive transport to tumor compartment
+    v246 <- q_T_aCTLA4 * (x_V_C_aCTLA4co/f_volume_available_c_actla4 - x_V_T_aCTLA4co/f_volume_available_t_actla4)   # R246 aCTLA4_co diffusive transport to tumor compartment
+    v247 <- q_T_aCTLA4 * (x_V_C_aCTLA4c/f_volume_available_c_actla4 - x_V_T_aCTLA4c/f_volume_available_t_actla4)   # R247 aCTLA4_c diffusive transport to tumor compartment
+    v248 <- q_T_aCTLA4 * (x_V_C_aCTLA4o/f_volume_available_c_actla4 - x_V_T_aCTLA4o/f_volume_available_t_actla4)   # R248 aCTLA4_o diffusive transport to tumor compartment
+    v249 <- q_T_aCTLA4 * (x_V_C_aCTLA4/f_volume_available_c_actla4 - x_V_T_aCTLA4/f_volume_available_t_actla4)   # R249 aCTLA4 diffusive transport to tumor compartment
+    v250 <- q_T_aCTLA4 * (x_V_C_aCTLA4oo/f_volume_available_c_actla4 - x_V_T_aCTLA4oo/f_volume_available_t_actla4)   # R250 aCTLA4_oo diffusive transport to tumor compartment
+    v257 <- q_LD_aCTLA4 * vol_V_T * x_V_T_aCTLA4cc/f_volume_available_t_actla4   # R257 aCTLA4_cc convective transport from tumor to lymph node
+    v258 <- q_LD_aCTLA4 * vol_V_T * x_V_T_aCTLA4co/f_volume_available_t_actla4   # R258 aCTLA4_co convective transport from tumor to lymph node
+    v259 <- q_LD_aCTLA4 * vol_V_T * x_V_T_aCTLA4oo/f_volume_available_t_actla4   # R259 aCTLA4_oo convective transport from tumor to lymph node
+    v260 <- q_LD_aCTLA4 * vol_V_T * x_V_T_aCTLA4c/f_volume_available_t_actla4   # R260 aCTLA4_c convective transport from tumor to lymph node
+    v261 <- q_LD_aCTLA4 * vol_V_T * x_V_T_aCTLA4o/f_volume_available_t_actla4   # R261 aCTLA4_o convective transport from tumor to lymph node
+    v262 <- q_LD_aCTLA4 * vol_V_T * x_V_T_aCTLA4/f_volume_available_t_actla4   # R262 aCTLA4 convective transport from tumor to lymph node
     v275 <- km * (2 * x_V_T_aCTLA4cc - x_V_T_aCTLA4co/keq_unmasking) * vol_V_T   # R275 cc mask opening to co in T
     v276 <- 2 * k_cvg * x_V_T_aCTLA4cc * vol_V_T   # R276 cc mask cleavage to c in T
     v277 <- km * (x_V_T_aCTLA4co - 2 * x_V_T_aCTLA4oo/keq_unmasking) * vol_V_T   # R277 co mask opening to oo in T
@@ -1324,22 +1317,22 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     v281 <- km * (x_V_T_aCTLA4c - x_V_T_aCTLA4o/keq_unmasking) * vol_V_T   # R281 c mask opening to o in T
     v282 <- k_cvg * x_V_T_aCTLA4c * vol_V_T   # R282 c mask cleavage to free in T
     v283 <- k_cvg * x_V_T_aCTLA4o * vol_V_T   # R283 o mask cleavage to free in T
-    v311 <- kon_pdl1_apdl1 * (x_syn_T_C1_PDL1 * x_V_T_aPDL1co/gamma_t_apdl1) * vol_syn_t_c1 - koff_pdl1_apdl1 * x_syn_T_C1_PDL1_aPDL1cRo * vol_syn_t_c1   # R311 binding and unbinding of PDL1 to aPDL1co on C1 surface in synapse
-    v312 <- kon_pdl1_apdl1 * (x_syn_T_C1_TPDL1 * x_V_T_aPDL1co/gamma_t_apdl1) * vol_syn_t_c1 - koff_pdl1_apdl1 * x_syn_T_C1_TPDL1_aPDL1cRo * vol_syn_t_c1   # R312 binding and unbinding of PDL1 to aPDL1co on C1 surface in synapse
-    v313 <- 2 * kon_pdl1_apdl1 * (x_syn_T_C1_PDL1 * x_V_T_aPDL1oo/gamma_t_apdl1) * vol_syn_t_c1 - koff_pdl1_apdl1 * x_syn_T_C1_PDL1_aPDL1oRo * vol_syn_t_c1   # R313 binding and unbinding of PDL1 to aPDL1 on C1 surface in synapse
-    v315 <- 2 * kon_pdl1_apdl1 * (x_syn_T_C1_TPDL1 * x_V_T_aPDL1oo/gamma_t_apdl1) * vol_syn_t_c1 - koff_pdl1_apdl1 * x_syn_T_C1_TPDL1_aPDL1oRo * vol_syn_t_c1   # R315 binding and unbinding of PDL1 to aPDL1 on C1 surface in synapse
-    v319 <- kon_pdl1_apdl1 * (x_syn_T_C1_PDL1 * x_V_T_aPDL1c/gamma_t_apdl1) * vol_syn_t_c1 - koff_pdl1_apdl1 * x_syn_T_C1_PDL1_aPDL1Rmc * vol_syn_t_c1   # R319 binding and unbinding of PDL1 to aPDL1 on C1 surface in synapse
-    v321 <- kon_pdl1_apdl1 * (x_syn_T_C1_TPDL1 * x_V_T_aPDL1c/gamma_t_apdl1) * vol_syn_t_c1 - koff_pdl1_apdl1 * x_syn_T_C1_TPDL1_aPDL1Rmc * vol_syn_t_c1   # R321 binding and unbinding of PDL1 to aPDL1 on C1 surface in synapse
-    v323 <- kon_pdl1_apdl1 * (x_syn_T_C1_PDL1 * x_V_T_aPDL1o/gamma_t_apdl1) * vol_syn_t_c1 - koff_pdl1_apdl1 * x_syn_T_C1_PDL1_aPDL1Rmo * vol_syn_t_c1   # R323 binding and unbinding of PDL1 to aPDL1 on C1 surface in synapse
-    v326 <- kon_pdl1_apdl1 * (x_syn_T_C1_TPDL1 * x_V_T_aPDL1o/gamma_t_apdl1) * vol_syn_t_c1 - koff_pdl1_apdl1 * x_syn_T_C1_TPDL1_aPDL1Rmo * vol_syn_t_c1   # R326 binding and unbinding of PDL1 to aPDL1 on C1 surface in synapse
-    v329 <- kon_pdl1_apdl1 * (x_syn_T_C1_PDL1 * x_V_T_aPDL1o/gamma_t_apdl1) * vol_syn_t_c1 - koff_pdl1_apdl1 * x_syn_T_C1_PDL1_aPDL1mRo * vol_syn_t_c1   # R329 binding and unbinding of PDL1 to aPDL1 on C1 surface in synapse
-    v331 <- kon_pdl1_apdl1 * (x_syn_T_C1_TPDL1 * x_V_T_aPDL1o/gamma_t_apdl1) * vol_syn_t_c1 - koff_pdl1_apdl1 * x_syn_T_C1_TPDL1_aPDL1mRo * vol_syn_t_c1   # R331 binding and unbinding of PDL1 to aPDL1 on C1 surface in synapse
-    v339 <- 2 * kon_pdl1_apdl1 * (x_syn_T_C1_PDL1 * x_V_T_aPDL1/gamma_t_apdl1) * vol_syn_t_c1 - koff_pdl1_apdl1 * x_syn_T_C1_PDL1_aPDL1Rmm * vol_syn_t_c1   # R339 binding and unbinding of PDL1 to aPDL1 on C1 surface in synapse
-    v343 <- 2 * kon_pdl1_apdl1 * 0 * (x_syn_T_C1_TPDL1 * x_V_T_aPDL1/gamma_t_apdl1) * vol_syn_t_c1 - koff_pdl1_apdl1 * x_syn_T_C1_TPDL1_aPDL1Rmm * vol_syn_t_c1   # R343 binding and unbinding of PDL1 to aPDL1 on C1 surface in synapse
+    v311 <- kon_pdl1_apdl1 * (x_syn_T_C1_PDL1 * x_V_T_aPDL1co/f_volume_available_t_apdl1) * vol_syn_t_c1 - koff_pdl1_apdl1 * x_syn_T_C1_PDL1_aPDL1cRo * vol_syn_t_c1   # R311 binding and unbinding of PDL1 to aPDL1co on C1 surface in synapse
+    v312 <- kon_pdl1_apdl1 * (x_syn_T_C1_TPDL1 * x_V_T_aPDL1co/f_volume_available_t_apdl1) * vol_syn_t_c1 - koff_pdl1_apdl1 * x_syn_T_C1_TPDL1_aPDL1cRo * vol_syn_t_c1   # R312 binding and unbinding of PDL1 to aPDL1co on C1 surface in synapse
+    v313 <- 2 * kon_pdl1_apdl1 * (x_syn_T_C1_PDL1 * x_V_T_aPDL1oo/f_volume_available_t_apdl1) * vol_syn_t_c1 - koff_pdl1_apdl1 * x_syn_T_C1_PDL1_aPDL1oRo * vol_syn_t_c1   # R313 binding and unbinding of PDL1 to aPDL1 on C1 surface in synapse
+    v315 <- 2 * kon_pdl1_apdl1 * (x_syn_T_C1_TPDL1 * x_V_T_aPDL1oo/f_volume_available_t_apdl1) * vol_syn_t_c1 - koff_pdl1_apdl1 * x_syn_T_C1_TPDL1_aPDL1oRo * vol_syn_t_c1   # R315 binding and unbinding of PDL1 to aPDL1 on C1 surface in synapse
+    v319 <- kon_pdl1_apdl1 * (x_syn_T_C1_PDL1 * x_V_T_aPDL1c/f_volume_available_t_apdl1) * vol_syn_t_c1 - koff_pdl1_apdl1 * x_syn_T_C1_PDL1_aPDL1Rmc * vol_syn_t_c1   # R319 binding and unbinding of PDL1 to aPDL1 on C1 surface in synapse
+    v321 <- kon_pdl1_apdl1 * (x_syn_T_C1_TPDL1 * x_V_T_aPDL1c/f_volume_available_t_apdl1) * vol_syn_t_c1 - koff_pdl1_apdl1 * x_syn_T_C1_TPDL1_aPDL1Rmc * vol_syn_t_c1   # R321 binding and unbinding of PDL1 to aPDL1 on C1 surface in synapse
+    v323 <- kon_pdl1_apdl1 * (x_syn_T_C1_PDL1 * x_V_T_aPDL1o/f_volume_available_t_apdl1) * vol_syn_t_c1 - koff_pdl1_apdl1 * x_syn_T_C1_PDL1_aPDL1Rmo * vol_syn_t_c1   # R323 binding and unbinding of PDL1 to aPDL1 on C1 surface in synapse
+    v326 <- kon_pdl1_apdl1 * (x_syn_T_C1_TPDL1 * x_V_T_aPDL1o/f_volume_available_t_apdl1) * vol_syn_t_c1 - koff_pdl1_apdl1 * x_syn_T_C1_TPDL1_aPDL1Rmo * vol_syn_t_c1   # R326 binding and unbinding of PDL1 to aPDL1 on C1 surface in synapse
+    v329 <- kon_pdl1_apdl1 * (x_syn_T_C1_PDL1 * x_V_T_aPDL1o/f_volume_available_t_apdl1) * vol_syn_t_c1 - koff_pdl1_apdl1 * x_syn_T_C1_PDL1_aPDL1mRo * vol_syn_t_c1   # R329 binding and unbinding of PDL1 to aPDL1 on C1 surface in synapse
+    v331 <- kon_pdl1_apdl1 * (x_syn_T_C1_TPDL1 * x_V_T_aPDL1o/f_volume_available_t_apdl1) * vol_syn_t_c1 - koff_pdl1_apdl1 * x_syn_T_C1_TPDL1_aPDL1mRo * vol_syn_t_c1   # R331 binding and unbinding of PDL1 to aPDL1 on C1 surface in synapse
+    v339 <- 2 * kon_pdl1_apdl1 * (x_syn_T_C1_PDL1 * x_V_T_aPDL1/f_volume_available_t_apdl1) * vol_syn_t_c1 - koff_pdl1_apdl1 * x_syn_T_C1_PDL1_aPDL1Rmm * vol_syn_t_c1   # R339 binding and unbinding of PDL1 to aPDL1 on C1 surface in synapse
+    v343 <- 2 * kon_pdl1_apdl1 * 0 * (x_syn_T_C1_TPDL1 * x_V_T_aPDL1/f_volume_available_t_apdl1) * vol_syn_t_c1 - koff_pdl1_apdl1 * x_syn_T_C1_TPDL1_aPDL1Rmm * vol_syn_t_c1   # R343 binding and unbinding of PDL1 to aPDL1 on C1 surface in synapse
     v351 <- k_out_pdl1 * x_V_T_IFNg/(x_V_T_IFNg + ifng_50_ind) * (1 - x_syn_T_C1_PDL1_total/(c1_pdl1_base * r_pdl1_ifng/a_cancer_cell))   # R351 Translocation of PDL1 between cell surface and cytoplasm
     v352 <- k_out_pdl1 * r_pdl2c1 * x_V_T_IFNg/(x_V_T_IFNg + ifng_50_ind) * (1 - x_syn_T_C1_PDL2_total/(c1_pdl1_base * r_pdl1_ifng/a_cancer_cell * r_pdl2c1))   # R352 Translocation of PDL2 between cell surface and cytoplasm
-    v357 <- 2 * kon_pd1_apd1 * (x_syn_T_C1_PD1 * x_V_T_aPD1/gamma_t_apd1) * vol_syn_t_c1 - koff_pd1_apd1 * x_syn_T_C1_PD1_aPD1 * vol_syn_t_c1   # R357 binding and unbinding of PD1 to aPD1 on T surface in synapse
-    v369 <- 4 * kon_ctla4_actla4 * (x_syn_T_C1_CTLA4 * x_V_T_aCTLA4/gamma_t_actla4) * vol_syn_t_c1 - koff_ctla4_actla4 * x_syn_T_C1_CTLA4_aCTLA4 * vol_syn_t_c1   # R369 binding and unbinding of CTLA4 to aCTLA4 on T surface in synapse
+    v357 <- 2 * kon_pd1_apd1 * (x_syn_T_C1_PD1 * x_V_T_aPD1/f_volume_available_t_apd1) * vol_syn_t_c1 - koff_pd1_apd1 * x_syn_T_C1_PD1_aPD1 * vol_syn_t_c1   # R357 binding and unbinding of PD1 to aPD1 on T surface in synapse
+    v369 <- 4 * kon_ctla4_actla4 * (x_syn_T_C1_CTLA4 * x_V_T_aCTLA4/f_volume_available_t_actla4) * vol_syn_t_c1 - koff_ctla4_actla4 * x_syn_T_C1_CTLA4_aCTLA4 * vol_syn_t_c1   # R369 binding and unbinding of CTLA4 to aCTLA4 on T surface in synapse
     v415 <- k_out_pdl1 * x_V_T_IFNg/(x_V_T_IFNg + ifng_50_ind) * (1 - x_syn_T_APC_PDL1_total/(apc_pdl1_base * r_pdl1_ifng/a_cancer_cell))   # R415 Translocation of PDL1 between cell surface and cytoplasm
     v416 <- k_out_pdl1 * r_pdl2apc * x_V_T_IFNg/(x_V_T_IFNg + ifng_50_ind) * (1 - x_syn_T_APC_PDL2_total/(apc_pdl1_base * r_pdl1_ifng/a_cancer_cell * r_pdl2apc))   # R416 Translocation of PDL2 between cell surface and cytoplasm
     v439 <- k_out_pdl1 * x_V_T_IFNg/(x_V_T_IFNg + ifng_50_ind) * (1 - x_nonsyn_C1_T_PDL1_total/(c1_pdl1_base * r_pdl1_ifng/a_cancer_cell))   # R439 Translocation of PDL1 between cell surface and cytoplasm
@@ -1357,8 +1350,8 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     v483 <- k_m1_pol * x_V_T_Mac_M2 * (x_V_T_IL12/(x_V_T_IL12 + il12_50) + x_V_T_IFNg/(x_V_T_IFNg + ifng_50))   # R483 M2 to M1 macrophage polarization in tumor
     v484 <- k_out_pdl1 * x_V_T_IFNg/(x_V_T_IFNg + ifng_50_ind) * (1 - x_syn_M_C_PDL1_total/(c1_pdl1_base * r_pdl1_ifng/a_cancer_cell))   # R484 Translocation of PDL1 between cell surface and cytoplasm
     v485 <- k_out_pdl1 * r_pdl2c1 * x_V_T_IFNg/(x_V_T_IFNg + ifng_50_ind) * (1 - x_syn_M_C_PDL2_total/(c1_pdl1_base * r_pdl1_ifng/a_cancer_cell * r_pdl2c1))   # R485 Translocation of PDL2 between cell surface and cytoplasm
-    v491 <- 2 * kon_pd1_apd1 * (x_syn_M_C_PD1 * x_V_T_aPD1/gamma_t_apd1) * vol_syn_m_c - koff_pd1_apd1 * x_syn_M_C_PD1_aPD1 * vol_syn_m_c   # R491 binding and unbinding of PD1 to aPD1 on macrophage surface in synapse
-    v493 <- 2 * kon_pdl1_apdl1 * (x_syn_M_C_PDL1 * x_V_T_aPDL1/gamma_t_apdl1) * vol_syn_m_c - koff_pdl1_apdl1 * x_syn_M_C_PDL1_aPDL1 * vol_syn_m_c   # R493 binding and unbinding of PDL1 to aPDL1 on C1 surface in synapse
+    v491 <- 2 * kon_pd1_apd1 * (x_syn_M_C_PD1 * x_V_T_aPD1/f_volume_available_t_apd1) * vol_syn_m_c - koff_pd1_apd1 * x_syn_M_C_PD1_aPD1 * vol_syn_m_c   # R491 binding and unbinding of PD1 to aPD1 on macrophage surface in synapse
+    v493 <- 2 * kon_pdl1_apdl1 * (x_syn_M_C_PDL1 * x_V_T_aPDL1/f_volume_available_t_apdl1) * vol_syn_m_c - koff_pdl1_apdl1 * x_syn_M_C_PDL1_aPDL1 * vol_syn_m_c   # R493 binding and unbinding of PDL1 to aPDL1 on C1 surface in synapse
     H_MDSC <- 1 - (1 - H_NO) * (1 - H_ArgI_Teff)   # ESM 2 Rules (H_MDSC)
     v51 <- k_treg * x_V_T_T1 * Tregs_/(x_V_T_T1 + Tregs_ + cell) * H_IL10   # R51 T cell death from Tregs
     v62 <- k_apc_mat * x_V_T_APC * H_IL12 * (1 - H_IL10)   # R62 APC maturation in the tumour

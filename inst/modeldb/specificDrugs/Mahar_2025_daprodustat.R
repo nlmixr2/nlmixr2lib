@@ -303,7 +303,7 @@ Mahar_2025_daprodustat <- function() {
     )
   )
 
-  paper_specific_parameters <- c("gamma_slope_ratio")
+  paper_specific_parameters <- c("pow_dose_slope_ratio")
 
   ini({
     # Apparent hemoglobin baseline at study start (control stream tvBL,
@@ -341,7 +341,7 @@ Mahar_2025_daprodustat <- function() {
 
     # Drug effect: EFF = 1 + SLOPE * DDR^GAMMA, GAMMA = ratio * SLOPE
     lslope <- log(0.0580); label("Drug-effect slope SLOPE (1/mg)") # Table 2 final: 0.0580 (RSE 1.9%)
-    gamma_slope_ratio <- 14.9; label("Ratio GAMMA / SLOPE of the dose power exponent to the slope (mg)") # Table 2 final: 'Correlation Slope * Gamma' 14.9 (RSE 2.8%)
+    pow_dose_slope_ratio <- 14.9; label("Ratio GAMMA / SLOPE of the dose power exponent to the slope (mg)") # Table 2 final: 'Correlation Slope * Gamma' 14.9 (RSE 2.8%)
     cov_race_black_slope <- -0.128; label("Relative effect of Black race on SLOPE (fraction)") # Table 2 final: -0.128 (RSE 11.1%)
     cov_wt_dose <- fixed(0.75); label("Allometric exponent of (WT / 73.3 kg) dividing the dose (unitless)") # Table 2: 0.750 (Fixed)
     cov_study_204837_slope <- 0.422; label("Multiplicative factor on the drug effect for t.i.w. dosing in study 204837 (unitless)") # Table 2 final: 0.422 (RSE 9.5%)
@@ -437,11 +437,11 @@ Mahar_2025_daprodustat <- function() {
 
     # Drug effect on precursor production
     slope <- exp(lslope + etalslope) * (1 + cov_race_black_slope * RACE_BLACK)
-    gamma <- gamma_slope_ratio * slope
+    pow_dose <- pow_dose_slope_ratio * slope
     tiw <- 1 + (cov_study_204837_slope - 1) * STUDY_204837
     dose_eff <- DOSE_DAPRODUSTAT_MG / (WT / 73.3)^cov_wt_dose *
       (1 + cov_conmed_clopidogrel_dose * CONMED_CLOPIDOGREL)
-    eff <- 1 + slope * dose_eff^gamma * tiw
+    eff <- 1 + slope * dose_eff^pow_dose * tiw
 
     # Disease progression (Mahar 2025 Eq. 1; t in days since the first
     # dose). Year-specific additive random effects switch at 367 and 732

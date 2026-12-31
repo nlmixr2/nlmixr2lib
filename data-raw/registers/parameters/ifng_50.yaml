@@ -1,0 +1,34 @@
+names:
+- ifng_50
+- ifng_50_ind
+- il10_50
+- il10_50_phago
+- il2_50
+- il2_50_treg
+- k_antigen0_deg
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  ifng_50: half-maximal IFNg level for M2-to-M1 macrophage polarization.
+  ifng_50_ind: half-maximal IFN-gamma concentration for PD-L1 induction.
+  il10_50: half-maximal IL-10 level for macrophage polarization, Treg maintenance,
+    and mAPC inhibition.
+  il10_50_phago: half-maximal IL-10 level for macrophage phagocytosis.
+  il2_50: half-maximal IL-2 concentration for T-cell activation.
+  il2_50_treg: half-maximal IL-2 concentration for regulatory T-cell activation.
+  k_antigen0_deg: rate of endosomal antigen degradation.
+example_models:
+- RuizMartinez_2022_nivolumab_qsp.R
+- Wang_2020_entinostat_nivolumab_ipilimumab_qsp.R
+- Yamada_2025_oncolyticVirus_human_qsp.R
+- Wang_2021_atezolizumab_nabpaclitaxel_qsp.R
+- Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp.R
+- Arulraj_2023_pembrolizumab_qsp.R
+- Ippolito_2024_pacmilimab_qsp.R
+- Ippolito_2024b_pacmilimab_qsp.R
+- Anbari_2023_atezolizumab_cibisatamab_qsp.R
+- Ma_2020_atezolizumab_cibisatamab_qsp.R
+- Anbari_2024_tebentafusp_qsp.R
+gloss: canonical parameters shared by the tumour-immunity quantitative systems pharmacology
+  models, part 4 of 13
+section: Parameters shared within one model lineage

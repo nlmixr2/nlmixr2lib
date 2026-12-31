@@ -1,12 +1,12 @@
 names:
 - lgamma
 - lgamma_parasites
-type: paper-named-param
+type: model-family-param
 role: Log-transformed shape (deceleration) exponent of a generalized logistic or generalized
   Gompertz (Richards) growth term, the power on `x / tsmax` in `kgrow / gamma * x
   * (1 - (x / tsmax)^gamma)`; `gamma = 1` is the logistic and `gamma -> 0` the Gompertz
-  limit. Inside `model()` the bare name is `gamma`. Per-output forms are suffixed
-  with the growing state (`lgamma_parasites`); paired with `ltsmax` / `ltsmax_<output>`.
+  limit. Inside `model()` the bare name is `gamma`. A per-output form is suffixed
+  with the growing state and listed here by name (`lgamma_parasites`); paired with `ltsmax` / `ltsmax_<output>`.
 source_aliases:
 - alias: phi
   note: '`phi` -- Andrews 2021 Figure 3 (''deceleration value, fixed to 0.1'').'
@@ -16,12 +16,12 @@ example_models:
 - Andrews_2021_artefenomel.R
 - Andrews_2021_artefenomel_fullstudy.R
 notes: 'Ratified by the maintainers 2026-12-07 with the Andrews 2021 artefenomel extraction.
-  One name, one meaning: a paper''s `gamma` that is anything else takes the name of
-  what it is. A Hill coefficient is `lhill`; the Friberg feedback exponent `lpow_feedback`;
+  The entry covers exactly the names it lists; `lgamma_<x>` and `gamma_<x>` are not
+  admitted by it. A paper''s `gamma` that is anything else takes the name of what it is. A Hill coefficient is `lhill`; the Friberg feedback exponent `lpow_feedback`;
   the exponent of a power-function drug effect `lpow_drug_effect`; a power-law growth
   exponent `lpow_tumor_growth`; a log-logistic hazard shape `lshape_haz`; a free-virus
   clearance `lkel_virus`; a kill rate constant `lkkill`; a linear feedback gain `lgain_feedback`;
   the terminal hybrid rate constant `lgamma_disp`.'
 gloss: canonical log-transformed shape exponent of a generalized logistic / Gompertz
   growth
-section: Paper-named mechanistic parameters
+section: Parameters shared within one model lineage

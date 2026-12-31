@@ -176,7 +176,7 @@ Ramakrishnan_2019_bortezomib_rpmi8226 <- function() {
     notes = "Data from Ramakrishnan and Mager 2018 (J Pharmacol Exp Ther 365:734-751). Protein data truncated at 24 h for model development; cell proliferation followed to 96 h and fitted without holding any protein at its 24 h value."
   )
 
-  paper_specific_parameters <- c("gamma_p21_pp53", "gamma_cas8", "gamma_pp53", "gamma_pbad", "gamma_cas9")
+  paper_specific_parameters <- c("pow_p21_pp53", "pow_cas8", "pow_pp53", "pow_pbad", "pow_cas9")
 
   ini({
     # Bortezomib loss from the medium -- main text Methods: 'mono-exponential
@@ -203,25 +203,25 @@ Ramakrishnan_2019_bortezomib_rpmi8226 <- function() {
     label("pmTOR degradation rate constant kdpmTOR (1/h)") # Table 1 RPMI8226 'k dpmTOR' = 0.0007853
     lkdeg_cas8 <- log(0.1656)
     label("Caspase 8 degradation rate constant kdCas8 (1/h)") # Table 1 RPMI8226 'k dCas8' = 0.1656
-    gamma_cas8 <- 5.640
+    pow_cas8 <- 5.640
     label("Power coefficient on pNFkB inhibition of caspase 8 synthesis (unitless)") # Table 1 RPMI8226 'gamma Cas8' = 5.640
     lkdeg_pp53 <- log(0.04395)
     label("pp53 degradation rate constant kdpp53 (1/h)") # Table 1 RPMI8226 'k dpp53' = 0.04395
-    gamma_pp53 <- 1.746
+    pow_pp53 <- 1.746
     label("Power coefficient on pJNK stimulation of pp53 synthesis (unitless)") # Table 1 RPMI8226 'gamma pp53' = 1.746
     lktr_pbad <- log(0.2257)
     label("pBAD transit rate constant ktpBAD (1/h)") # Table 1 RPMI8226 'k tpBAD' = 0.2257
-    gamma_pbad <- 0.3705
+    pow_pbad <- 0.3705
     label("Power coefficient on pJNK-stimulated loss of pBAD (unitless)") # Table 1 RPMI8226 'gamma pBAD' = 0.3705
     lkdeg_bcl2 <- log(0.008890)
     label("Bcl-2 degradation rate constant kdBcl2 (1/h)") # Table 1 RPMI8226 'k dBcl-2' = 0.008890
     lkdeg_cas9 <- log(0.008027)
     label("Caspase 9 degradation rate constant kdCas9 (1/h)") # Table 1 RPMI8226 'k dCas9' = 0.008027
-    gamma_cas9 <- fixed(5)
+    pow_cas9 <- fixed(5)
     label("Power coefficient on caspase 8 stimulation of caspase 9 synthesis (unitless)") # Table 1 RPMI8226 'gamma Cas9' = 5.000*
     lkdeg_p21 <- log(0.01834)
     label("p21 degradation rate constant kdp21 (1/h)") # Table 1 RPMI8226 'k dp21' = 0.01834
-    gamma_p21_pp53 <- fixed(5)
+    pow_p21_pp53 <- fixed(5)
     label("Power coefficient on pp53 stimulation of p21 synthesis (unitless)") # Table 1 RPMI8226 'gamma p21' = 5.000*
 
     # Myeloma cell growth and death -- Data S2 XP(17)-XP(18).
@@ -284,7 +284,7 @@ Ramakrishnan_2019_bortezomib_rpmi8226 <- function() {
     d/dt(pjnk) <- kdeg_pjnk * (1 + slope_pjnk * media) - kdeg_pjnk * pjnk
 
     # XP(3): caspase 8 stimulated by pJNK, inhibited by pNFkB^gamma.
-    d/dt(cas8) <- kdeg_cas8 / pnfkb^gamma_cas8 * pjnk - kdeg_cas8 * cas8
+    d/dt(cas8) <- kdeg_cas8 / pnfkb^pow_cas8 * pjnk - kdeg_cas8 * cas8
 
     # XP(4)-XP(5): pNFkB with one transit compartment. The code writes the
     # drug term as smpnfkb * X(1)**G; G is not among the Table 1 estimates
@@ -301,11 +301,11 @@ Ramakrishnan_2019_bortezomib_rpmi8226 <- function() {
     d/dt(pmtor) <- kdeg_pmtor * pakt - kdeg_pmtor * pmtor
 
     # XP(9): pp53 stimulated by pJNK^gamma, inhibited by pAKT.
-    d/dt(pp53) <- kdeg_pp53 / pakt * pjnk^gamma_pp53 - kdeg_pp53 * pp53
+    d/dt(pp53) <- kdeg_pp53 / pakt * pjnk^pow_pp53 - kdeg_pp53 * pp53
 
     # XP(10)-XP(13): pJNK^gamma accelerates loss of the first pBAD
     # compartment, followed by three transit compartments.
-    d/dt(pbad_transit1) <- ktr_pbad - ktr_pbad * pjnk^gamma_pbad * pbad_transit1
+    d/dt(pbad_transit1) <- ktr_pbad - ktr_pbad * pjnk^pow_pbad * pbad_transit1
     d/dt(pbad_transit2) <- ktr_pbad * (pbad_transit1 - pbad_transit2)
     d/dt(pbad_transit3) <- ktr_pbad * (pbad_transit2 - pbad_transit3)
     d/dt(pbad) <- ktr_pbad * (pbad_transit3 - pbad)
@@ -314,10 +314,10 @@ Ramakrishnan_2019_bortezomib_rpmi8226 <- function() {
     d/dt(bcl2) <- kdeg_bcl2 / pp53 * pbad * pnfkb - kdeg_bcl2 * bcl2
 
     # XP(15): caspase 9 stimulated by caspase 8^gamma, inhibited by Bcl-2 and pNFkB.
-    d/dt(cas9) <- kdeg_cas9 / (bcl2 * pnfkb) * cas8^gamma_cas9 - kdeg_cas9 * cas9
+    d/dt(cas9) <- kdeg_cas9 / (bcl2 * pnfkb) * cas8^pow_cas9 - kdeg_cas9 * cas9
 
     # XP(16): p21 stimulated by pp53^gamma, inhibited by pAKT.
-    d/dt(p21) <- kdeg_p21 / pakt * pp53^gamma_p21_pp53 - kdeg_p21 * p21
+    d/dt(p21) <- kdeg_p21 / pakt * pp53^pow_p21_pp53 - kdeg_p21 * p21
 
     # XP(17): untreated control cells grow first-order at kg.
     d/dt(mm_cells_control) <- kgrow * mm_cells_control

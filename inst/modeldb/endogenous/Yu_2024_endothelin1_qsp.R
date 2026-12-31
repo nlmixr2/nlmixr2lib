@@ -632,8 +632,6 @@ Yu_2024_endothelin1_qsp <- function() {
     "basal_creatinine_secretion",
     "baseline_nephrons",
     "bb_effect_on_rsna",
-    "beta_gs_gl",
-    "beta_tf_nl",
     "biget0",
     "biget_prod_rate",
     "blood_volume_nom",
@@ -724,7 +722,6 @@ Yu_2024_endothelin1_qsp <- function() {
     "f_md_scale_tubulo_glomerular_feedback",
     "fix_ren_venous_pressure",
     "fsgs_on",
-    "gamma_seiving",
     "glomerular_pressure_increment",
     "glucose_concentration",
     "glucose_diuresis_effect_cd",
@@ -748,8 +745,6 @@ Yu_2024_endothelin1_qsp <- function() {
     "ki_vp",
     "kia",
     "kib",
-    "km_elimination_aliskiren",
-    "km_distribution_aliskiren",
     "l_cd",
     "l_dct",
     "l_dl",
@@ -1267,7 +1262,7 @@ Yu_2024_endothelin1_qsp <- function() {
 
     # Proteinuria
     emax_seiving <- fixed(4); label("Emax seiving (unitless)") # calcNomParams.R line 783: 4
-    gamma_seiving <- fixed(3); label("Gamma seiving (not stated)") # calcNomParams.R line 784: 3
+    hill_seiving <- fixed(3); label("Gamma seiving (not stated)") # calcNomParams.R line 784: 3
     km_seiving <- fixed(25); label("Km seiving (not stated)") # calcNomParams.R line 785: 25
     nom_albumin_excretion_rate <- fixed(3.5e-09); label("nom albumin excretion rate (not stated)") # calcNomParams.R line 787: 3.5e-09
     sn_albumin_reabsorptive_capacity <- fixed(1.4e-06); label("SN albumin reabsorptive capacity (mg/min)") # calcNomParams.R line 788: 1.4e-06; 'mg/min/tubule'
@@ -1885,7 +1880,7 @@ Yu_2024_endothelin1_qsp <- function() {
     filtration_fraction <- GFR_ml_min/1000/renal_blood_flow_L_min
     # Protein filtering ####################
     GPdiff <- max(0, glomerular_pressure - (nom_gp_seiving_damage))
-    GP_effect_on_Seiving <- emax_seiving * GPdiff ^ gamma_seiving / (GPdiff ^ gamma_seiving + km_seiving ^ gamma_seiving)
+    GP_effect_on_Seiving <- emax_seiving * GPdiff ^ hill_seiving / (GPdiff ^ hill_seiving + km_seiving ^ hill_seiving)
 
     IgA_effect_on_Seiving <- iga_on/t_iga_seiving
     FSGS_effect_on_Seiving <- fsgs_on/t_fsgs_seiving

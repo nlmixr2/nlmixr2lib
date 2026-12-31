@@ -82,10 +82,10 @@ Endogenous / QSP models require an explicit unit audit for every state and every
 | State | Units | ODE rate constants (all 1/day baseline) |
 |-------|-------|-----------------------------------------|
 | `depot_antigen` | dimensionless | `t_np` (day) |
-| `apc`, `apc_active` | cell/mL | `gamma_apc`, `delta_apc` (1/d); `t_apc` (1/d, MM-scaled) |
-| `cd4`, `cd4_effector` | cell/mL | `gamma_cd4`, `delta_t` (1/d); `t_cd4` (mL/cell/d) |
-| `cd8`, `cd8_effector` | cell/mL | `gamma_cd8`, `delta_t` (1/d); `t_cd8` (mL/cell/d) |
-| `bcell`, `bcell_active` | cell/mL | `gamma_b` (1/d); `t_b`, `t_bc` (mL/cell/d) |
+| `apc`, `apc_active` | cell/mL | `kgrow_apc`, `delta_apc` (1/d); `t_apc` (1/d, MM-scaled) |
+| `cd4`, `cd4_effector` | cell/mL | `kgrow_cd4`, `delta_t` (1/d); `t_cd4` (mL/cell/d) |
+| `cd8`, `cd8_effector` | cell/mL | `kgrow_cd8`, `delta_t` (1/d); `t_cd8` (mL/cell/d) |
+| `bcell`, `bcell_active` | cell/mL | `kgrow_b` (1/d); `t_b`, `t_bc` (mL/cell/d) |
 | `plasma_cell` | cell/mL | `kdeath_plasma_b` (1/d); `t_bc` (mL/cell/d) |
 | `antibody` | U/mL | `p_ab` (U/cell/d); `cl_ab` (1/d) |
 | `ifn1`, `ifn2`, `il6` | pg/mL | `p_ifn1`, `p_ifn2`, `p_il6` (pg/cell/d); `delta_cyt` (1/d) |

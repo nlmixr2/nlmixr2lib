@@ -16,9 +16,6 @@ names:
 - div_t0
 - div_t1
 - f_ent_buccal
-- gamma_c_actla4
-- gamma_c_apd1
-- gamma_c_apdl1
 type: model-family-param
 role: Parameters of one mechanism that these papers reuse.
 name_notes:
@@ -46,9 +43,6 @@ name_notes:
   div_t0: T0 cell repertoire diversity.
   div_t1: T1 cell repertoire diversity.
   f_ent_buccal: fraction of a dose absorbed through the buccal route.
-  gamma_c_actla4: central-compartment interstitial volume fraction available to anti-CTLA-4.
-  gamma_c_apd1: central-compartment interstitial volume fraction available to anti-PD-1.
-  gamma_c_apdl1: central-compartment interstitial volume fraction available to anti-PD-L1.
 example_models:
 - Anbari_2024_tebentafusp_qsp.R
 - Arulraj_2023_pembrolizumab_qsp.R
