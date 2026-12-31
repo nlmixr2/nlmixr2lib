@@ -69,7 +69,8 @@ test_that(".labelUnitProblem() accepts compound, scaled and logarithmic units", 
     "mmHg",
     "dm^2/(count*day)",
     "IU/mL",
-    "pmol/min/mg"
+    "pmol/min/mg",
+    "(mg/day)/(fmol/punch)"
   )
   res <- vapply(ok, .labelUnitProblem, character(1), conv = conv)
   expect_equal(res[!is.na(res)], setNames(character(0), character(0)))

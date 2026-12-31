@@ -1086,6 +1086,10 @@
     "photons",
     "lesion",
     "lesions",
+    # A dried-blood-spot punch, the denominator of DBS concentrations
+    # ("fmol/punch" for intracellular tenofovir diphosphate).
+    "punch",
+    "punches",
     "count"
   )
 )
