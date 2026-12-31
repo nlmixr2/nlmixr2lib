@@ -53,9 +53,9 @@ Marier_2021_teduglutide_ppsv <- function() {
     # prescribed volume), so it is estimated on the linear scale.
     emax <- -5.76; label("Maximum change from baseline in prescribed PS volume at CMAX = 30 ng/mL (L/week)") # Table S10: Emax = -5.76 L/week (RSE 8.71%)
     let50 <- fixed(log(168)); label("Time to 50% of the maximum change from baseline, ET50 (day)") # Table S10: ET50 = 168, Fixed (estimated 165 days on the long-term studies)
-    e_cmax_emax <- 0.684; label("Power exponent of CMAX/30 on Emax (unitless)") # Table S10: exponent for the effect of Cmax on Emax = 0.684 (RSE 3.95%)
-    e_placebo_emax <- -0.276; label("Proportional shift of Emax in the placebo arm (unitless)") # Table S10: placebo effect on Emax = -0.276 (RSE 8.44%)
-    e_dosehigh_emax <- -0.225; label("Proportional shift of Emax at 0.10 mg/kg (unitless)") # Table S10: dose effect (0.10 mg/kg) on Emax = -0.225 (RSE 28.9%)
+    cov_cmax_emax <- 0.684; label("Power exponent of CMAX/30 on Emax (unitless)") # Table S10: exponent for the effect of Cmax on Emax = 0.684 (RSE 3.95%)
+    cov_placebo_emax <- -0.276; label("Proportional shift of Emax in the placebo arm (unitless)") # Table S10: placebo effect on Emax = -0.276 (RSE 8.44%)
+    cov_dosehigh_emax <- -0.225; label("Proportional shift of Emax at 0.10 mg/kg (unitless)") # Table S10: dose effect (0.10 mg/kg) on Emax = -0.225 (RSE 28.9%)
 
     # ---- Residual error (Marier 2021 Table S10) ----
     addSd <- 1.11; label("Additive residual error (L/week)") # Table S10: additive error = 1.11 L/week (RSE 0.198%)
@@ -67,9 +67,9 @@ Marier_2021_teduglutide_ppsv <- function() {
     # term. The stratified form follows the authors' raw-PPSV model of the same
     # analysis (Table S14), which states the Cmax term applies 'if dose < 0.1
     # mg/kg and not placebo'.
-    cmax_term <- (CMAX / 30)^e_cmax_emax
-    drug_effect <- PLACEBO * (1 + e_placebo_emax) +
-      (1 - PLACEBO) * (DOSE_HIGH * (1 + e_dosehigh_emax) + (1 - DOSE_HIGH) * cmax_term)
+    cmax_term <- (CMAX / 30)^cov_cmax_emax
+    drug_effect <- PLACEBO * (1 + cov_placebo_emax) +
+      (1 - PLACEBO) * (DOSE_HIGH * (1 + cov_dosehigh_emax) + (1 - DOSE_HIGH) * cmax_term)
 
     # ---- 2. Time course ----
     et50 <- exp(let50)

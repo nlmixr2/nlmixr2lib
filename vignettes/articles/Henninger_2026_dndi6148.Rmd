@@ -76,8 +76,8 @@ in `inst/modeldb/specificDrugs/Henninger_2026_dndi6148_mouse.R` and
 | `lvc` | 0.025 L (22 g mouse) | Table 1 |
 | `lvmax` | 65 ug/h | Table 1 |
 | `lkm` | 8000 ug/L | Table 1 |
-| `e_wt_vmax`, `e_wt_vc` | 0.75, 1 (fixed) | Equations 1-2; Table 1 footnote b |
-| `e_dose_fdepot` | -0.34 | Table 1 (`theta_dose`); footnote c gives the form |
+| `cov_wt_vmax`, `cov_wt_vc` | 0.75, 1 (fixed) | Equations 1-2; Table 1 footnote b |
+| `cov_dose_fdepot` | -0.34 | Table 1 (`theta_dose`); footnote c gives the form |
 | `lke0` | 20 /h (fixed) | Table 1 (`k_plasma-tissue`); Methods 2.2.2 explains the fixing |
 | `lkp_skin`, `lkp_liver`, `lkp_spleen` | 0.56, 1.9, 0.34 | Table 1 |
 | `fu` | 0.066 (fixed) | Methods 2.2.3 (in-house; assumed equal in skin) |

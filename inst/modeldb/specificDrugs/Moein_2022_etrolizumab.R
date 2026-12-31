@@ -114,18 +114,18 @@ Moein_2022_etrolizumab <- function() {
     lcl_exp_thalf       <- log(4.81);     label("Half-life of the time-dependent CL change (week)")             # Table 4: Onset = 4.81 weeks
 
     # Allometric exponents on body weight (reference 70 kg; Table 4 notes a, b).
-    e_wt_cl_q  <- 0.872;  label("Allometric exponent of WT on CL and Q (unitless)")                                          # Table 4: WT on CL/Q = 0.872
-    e_wt_vc_vp <- 0.788;  label("Allometric exponent of WT on Vc and Vp (unitless)")                                         # Table 4: WT on Vc/Vp = 0.788
+    cov_wt_cl_q  <- 0.872;  label("Allometric exponent of WT on CL and Q (unitless)")                                          # Table 4: WT on CL/Q = 0.872
+    cov_wt_vc_vp <- 0.788;  label("Allometric exponent of WT on Vc and Vp (unitless)")                                         # Table 4: WT on Vc/Vp = 0.788
 
     # Continuous covariate effects on CL (exponential form per Table 4 note d: CovEff = exp(theta * (Cov - Cov_ref))).
-    e_alb_cl   <- -0.0314;   label("Albumin log-linear effect on CL, exp(theta * (ALB - 41)) (1/(g/L))")                             # Table 4: Albumin on CL = -0.0314
-    e_crp_cl   <-  0.00458;  label("CRP log-linear effect on CL, exp(theta * (CRP - 4.23)) (1/(mg/L))")                               # Table 4: CRP on CL = 0.00458
-    e_adat_cl  <-  0.0365;   label("ADA titer log-linear effect on CL, exp(theta * ADA_TITER); per titre unit (unitless)")                            # Table 4: ADAT on CL = 0.0365
+    cov_alb_cl   <- -0.0314;   label("Albumin log-linear effect on CL, exp(theta * (ALB - 41)) (1/(g/L))")                             # Table 4: Albumin on CL = -0.0314
+    cov_crp_cl   <-  0.00458;  label("CRP log-linear effect on CL, exp(theta * (CRP - 4.23)) (1/(mg/L))")                               # Table 4: CRP on CL = 0.00458
+    cov_adat_cl  <-  0.0365;   label("ADA titer log-linear effect on CL, exp(theta * ADA_TITER); per titre unit (unitless)")                            # Table 4: ADAT on CL = 0.0365
 
     # Categorical covariate effects on CL (multiplicative form per Table 4 note g: 1 + theta * indicator).
-    e_priortnf_cl <- 0.0490; label("Prior anti-TNF fractional change in CL vs. no prior anti-TNF (fraction)")                # Table 4: Prior TNF on CL = 0.0490
-    e_extpan_cl   <- 0.0816; label("Extensive/pancolitis fractional change in CL vs. left-sided colitis (fraction)")         # Table 4: Extensive/pancolitis on CL = 0.0816
-    e_othext_cl   <- 0.181;  label("Other disease extension fractional change in CL vs. left-sided colitis (fraction)")      # Table 4: Other disease extension on CL = 0.181
+    cov_priortnf_cl <- 0.0490; label("Prior anti-TNF fractional change in CL vs. no prior anti-TNF (fraction)")                # Table 4: Prior TNF on CL = 0.0490
+    cov_extpan_cl   <- 0.0816; label("Extensive/pancolitis fractional change in CL vs. left-sided colitis (fraction)")         # Table 4: Extensive/pancolitis on CL = 0.0816
+    cov_othext_cl   <- 0.181;  label("Other disease extension fractional change in CL vs. left-sided colitis (fraction)")      # Table 4: Other disease extension on CL = 0.181
 
     # IIV (log-normal, variance on the estimation scale). omega^2 = log(1 + CV^2) from reported CVs.
     etalcl ~ log(1 + 0.243^2)  # Table 4: IIV CL CV = 0.243
@@ -157,19 +157,19 @@ Moein_2022_etrolizumab <- function() {
     td_cl_factor <- 1 - maxred * (1 - exp(-log(2) / (cl_exp_thalf * 7) * tdose))
 
     # Covariate effects on CL (Table 4 notes d and g).
-    alb_cl      <- exp(e_alb_cl  * (ALB - 41))
-    crp_cl      <- exp(e_crp_cl  * (CRP - 4.23))
-    adat_cl     <- exp(e_adat_cl * ADA_TITER)
-    priortnf_cl <- 1 + e_priortnf_cl * PRIOR_TNF
-    disext_cl   <- 1 + e_extpan_cl * DISEXT_EP + e_othext_cl * DISEXT_OTHER
+    alb_cl      <- exp(cov_alb_cl  * (ALB - 41))
+    crp_cl      <- exp(cov_crp_cl  * (CRP - 4.23))
+    adat_cl     <- exp(cov_adat_cl * ADA_TITER)
+    priortnf_cl <- 1 + cov_priortnf_cl * PRIOR_TNF
+    disext_cl   <- 1 + cov_extpan_cl * DISEXT_EP + cov_othext_cl * DISEXT_OTHER
 
     # Individual PK parameters with allometric weight scaling and covariate effects.
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q *
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q *
       td_cl_factor * alb_cl * crp_cl * adat_cl * priortnf_cl * disext_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
-    q  <- exp(lq)           * (WT / 70)^e_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
+    q  <- exp(lq)           * (WT / 70)^cov_wt_cl_q
 
     kel <- cl / vc
     k12 <- q  / vc

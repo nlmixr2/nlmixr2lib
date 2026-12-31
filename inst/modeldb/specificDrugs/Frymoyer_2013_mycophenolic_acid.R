@@ -110,7 +110,7 @@ Frymoyer_2013_mycophenolic_acid <- function() {
 
     # CRCL covariate on CL (power form). Reference 86 mL/min = cohort
     # median (Table 1).
-    e_crcl_cl <- 0.207; label("Power-form exponent of CRCL on CL (unitless)")                          # Table 3 d (CRCL effect on CL) = 0.207 (RSE 39.3 %); Results "Final population PK model" CL = 1610 * (CLcr/86)^0.207
+    cov_crcl_cl <- 0.207; label("Power-form exponent of CRCL on CL (unitless)")                          # Table 3 d (CRCL effect on CL) = 0.207 (RSE 39.3 %); Results "Final population PK model" CL = 1610 * (CLcr/86)^0.207
 
     # Mixture-model lag time for the delayed-absorption Group 2 subpopulation.
     # Group 1 lag is fixed at 0 (Table 3 "ALAG_P1, lag time for population
@@ -141,7 +141,7 @@ Frymoyer_2013_mycophenolic_acid <- function() {
   model({
     # Individual parameters (log-normal IIV).
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (CRCL / 86)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 86)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
     q  <- exp(lq  + etalq)
     vp <- exp(lvp + etalvp)

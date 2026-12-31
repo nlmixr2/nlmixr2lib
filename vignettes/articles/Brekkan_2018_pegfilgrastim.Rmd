@@ -66,7 +66,7 @@ Every `ini()` value carries an in-file comment naming its table and page in
 | `lec50_scale`, `lemax_scale` | 0.477, 0.0622 | Table I, page 5 |
 | IIV (SD, squared to variances) | Ka 0.231, Vc 0.531, CL 0.505, Km 0.521, R1 0.323, Frel 0.214, BASE 0.252, T1/2 0.274, EC50 0.817, Emax,mat 0.417, Emax,prol 0.892 | Table I, page 5 |
 | EC50 / Emax,mat / Emax,prol correlations | 0.27, 0.58, 0.24 | Appendix 2 Table III, page 12 (FREM) |
-| `propSd`, `propSd_ANC` | 0.272, 0.255 | Table I, page 5 |
+| `expSd`, `expSd_ANC` | 0.272, 0.255 | Table I, page 5 |
 | Michaelis-Menten elimination | `vmax * Cc / (km + Cc)` | Eq 1, page 2 |
 | Maturation, proliferation, margination effects | Emax functions of `Cc` | Eqs 2-4, page 4 |
 | Margination as apparent ANC-volume expansion | `ANC <- circ / (1 + marg_eff)` | Results page 3; Fig 2 caption page 5; Discussion page 8 |

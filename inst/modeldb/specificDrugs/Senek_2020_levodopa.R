@@ -32,7 +32,7 @@ Senek_2020_levodopa <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (LCIG, no entacapone)",
-      notes = "Time-varying in the source crossover (one LCIG day and one LECIG day per patient). Enters as a fractional shift CL/F_i = TVCL/F_LCIG * exp(etalcl) * (WT/70)^0.75 * (1 + e_conmed_entacapone_cl * exp(etae_conmed_entacapone_cl) * CONMED_ENTACAPONE) (Senek 2020 Table 2 footnote a). Set it to the treatment of the most recent gel dose; the paper does not separate the entacapone effect from the gel formulation.",
+      notes = "Time-varying in the source crossover (one LCIG day and one LECIG day per patient). Enters as a fractional shift CL/F_i = TVCL/F_LCIG * exp(etalcl) * (WT/70)^0.75 * (1 + cov_conmed_entacapone_cl * exp(etacov_conmed_entacapone_cl) * CONMED_ENTACAPONE) (Senek 2020 Table 2 footnote a). Set it to the treatment of the most recent gel dose; the paper does not separate the entacapone effect from the gel formulation.",
       source_name = "(treatment arm: LECIG vs LCIG)"
     )
   )
@@ -59,12 +59,12 @@ Senek_2020_levodopa <- function() {
     lfdepot <- fixed(log(1)); label("Relative bioavailability of LCIG/LECIG intestinal gel (unitless)") # Table 2 'Frel,LCIG/LECIG 1 FIX'
     lktr <- fixed(log(2.4)); label("Transfer rate constant of the oral-tablet absorption chain (1/h)") # Table 2 'ktr oral (h-1) 2.4 FIX'; Methods: from Othman 2014, one transit compartment
     lfdepot_oral <- fixed(log(1.03)); label("Bioavailability of oral levodopa-carbidopa tablets relative to the gel (unitless)") # Table 2 'Frel,oral 1.03 FIX'
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Methods 'Model development': allometric exponent 0.75 for CL/F
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)") # Methods 'Model development': allometric exponent 1 for V/F
-    e_conmed_entacapone_cl <- -0.365; label("Fractional shift in CL/F during LECIG (entacapone) infusion (unitless)") # Table 2 'CL/F LECIG,Shift -0.365 (5.24)'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Methods 'Model development': allometric exponent 0.75 for CL/F
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)") # Methods 'Model development': allometric exponent 1 for V/F
+    cov_conmed_entacapone_cl <- -0.365; label("Fractional shift in CL/F during LECIG (entacapone) infusion (unitless)") # Table 2 'CL/F LECIG,Shift -0.365 (5.24)'
 
     etalcl ~ log(1 + 0.279^2)  # Table 2 'IIV CL/F,LCIG 27.9 (19.8)' CV%
-    etae_conmed_entacapone_cl ~ 0.01291 # Table 2 'IIV CL/F,LECIG,Shift 11.4 (23.5)' CV%; log(0.114^2 + 1); exponential on the shift, footnote a
+    etacov_conmed_entacapone_cl ~ 0.01291 # Table 2 'IIV CL/F,LECIG,Shift 11.4 (23.5)' CV%; log(0.114^2 + 1); exponential on the shift, footnote a
     etalvc ~ 0.1118 # Table 2 'IIV VC 34.4 (17.0)' CV%; log(0.344^2 + 1)
 
     propSd <- 0.110; label("Proportional residual error (fraction)") # Table 2 'Proportional error (%) 11.0 (27.4)'
@@ -74,9 +74,9 @@ Senek_2020_levodopa <- function() {
   model({
     ka <- exp(lka)
     ktr <- exp(lktr)
-    shift_cl <- e_conmed_entacapone_cl * exp(etae_conmed_entacapone_cl)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (1 + shift_cl * CONMED_ENTACAPONE)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    shift_cl <- cov_conmed_entacapone_cl * exp(etacov_conmed_entacapone_cl)
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (1 + shift_cl * CONMED_ENTACAPONE)
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     kel <- cl / vc
 
     d/dt(depot) <- -ka * depot

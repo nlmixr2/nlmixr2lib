@@ -106,17 +106,17 @@ and are cross-checked against Sahota 2015 Table 2.**
 | `lvc`                  | THETA(3)    | 2.78       | Vc = 16.12 L           | 16.15 L (5%)           |
 | `lq`                   | THETA(4)    | 0.542      | Q = 1.72 L/h           | 1.72 L/h (38%)         |
 | `lvp`                  | THETA(5)    | 2.87       | Vp = 17.64 L           | 17.57 L (16%)          |
-| `e_crcl_cl`            | THETA(15)   | 0.0153     | -                      | 0.015 (5%)             |
+| `cov_crcl_cl`            | THETA(15)   | 0.0153     | -                      | 0.015 (5%)             |
 | `lka`  (FIXED)         | THETA(14)   | 0.4055     | ka = 1.50 1/h          | 1.5 FIX                |
 | `lfdepot` (FIXED)      | THETA(13)   | 0 (log)    | F = 1                  | (paper: SC F fixed = 1)|
 | `lkout`                | THETA(1)    | -3.07      | kout = 0.0464 1/h      | 0.046 1/h (13%)        |
 | `lsap0`                | THETA(6)    | 3.44       | sap0 = 31.19 mg/L      | 31.10 mg/L (4%)        |
 | `lvp_sap`              | THETA(16)   | 2.50       | Vp_sap_ref = 12.18 L   | 12.15 L (17%)          |
 | `lq_sap`               | THETA(17)   | 1.05       | Q_sap_ref = 2.86 L/h   | 2.84 L/h (19%)         |
-| `e_amliver_q4`         | THETA(18)   | 4.01       | -                      | 4.01 (26%)             |
-| `e_sexf_sap0`          | THETA(19)   | -0.30      | -                      | -0.30 (23%)            |
-| `e_amload2_vp_sap`     | THETA(20)   | 6.39       | -                      | 6.39 (39%)             |
-| `e_amload3_vp_sap`     | THETA(21)   | 26.4       | -                      | 26.39 (26%)            |
+| `cov_amliver_q4`         | THETA(18)   | 4.01       | -                      | 4.01 (26%)             |
+| `cov_sexf_sap0`          | THETA(19)   | -0.30      | -                      | -0.30 (23%)            |
+| `cov_amload2_vp_sap`     | THETA(20)   | 6.39       | -                      | 6.39 (39%)             |
+| `cov_amload3_vp_sap`     | THETA(21)   | 26.4       | -                      | 26.39 (26%)            |
 | `lkon`                 | THETA(7)    | 14.5       | kon = 1.98e6 L/(mol h) | 1.94e6 L/(M h) (12%)   |
 | `lkint`                | THETA(8)    | 5.78 (lin) | kint = 5.78 1/h        | 5.78 1/h (11%)         |
 | `propSd`               | THETA(9)    | 0.286      | -                      | PK 28.62% (28%)        |

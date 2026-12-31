@@ -91,13 +91,13 @@ exponents reproduce each printed bound to the two printed significant figures
 p <- as.list(mod$theta)
 fold <- tibble::tribble(
   ~covariate, ~value, ~published,
-  "Weight 15.1 kg", (15.1 / 65)^p$e_wt_cl, 0.36,
-  "Weight 127.6 kg", (127.6 / 65)^p$e_wt_cl, 1.6,
-  "Albumin 1.7 g/dL", (1.7 / 3.5)^p$e_alb_cl, 2.2,
-  "Albumin 5.4 g/dL", (5.4 / 3.5)^p$e_alb_cl, 0.62,
-  "ESR 1 mm/h", (1 / 9)^p$e_erythrocyte_sedimentation_rate_cl, 0.78,
-  "ESR 101 mm/h", (101 / 9)^p$e_erythrocyte_sedimentation_rate_cl, 1.3,
-  "ATI level 3", p$e_conc_ada_cl^3, 1.6
+  "Weight 15.1 kg", (15.1 / 65)^p$cov_wt_cl, 0.36,
+  "Weight 127.6 kg", (127.6 / 65)^p$cov_wt_cl, 1.6,
+  "Albumin 1.7 g/dL", (1.7 / 3.5)^p$cov_alb_cl, 2.2,
+  "Albumin 5.4 g/dL", (5.4 / 3.5)^p$cov_alb_cl, 0.62,
+  "ESR 1 mm/h", (1 / 9)^p$cov_erythrocyte_sedimentation_rate_cl, 0.78,
+  "ESR 101 mm/h", (101 / 9)^p$cov_erythrocyte_sedimentation_rate_cl, 1.3,
+  "ATI level 3", p$cov_conc_ada_cl^3, 1.6
 )
 fold |>
   dplyr::mutate(value = signif(value, 3)) |>

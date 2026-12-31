@@ -88,13 +88,13 @@ Badawi_2024_venetoclax_pfs <- function() {
     # coefficient is log(0.8836). NO BASELINE HAZARD IS ENCODED: the
     # semiparametric fit does not produce one. No variance components, no
     # IIV, no residual error and no observation endpoint.
-    e_auc_haz <- log(0.8836); label("Log hazard ratio of progression or death per 1 ug*day/mL of venetoclax AUCss (mL/(ug*day))") # Table S3 'AUCss' hazard ratio 0.8836 (0.553-1.41), p = 0.605
+    cov_auc_haz <- log(0.8836); label("Log hazard ratio of progression or death per 1 ug*day/mL of venetoclax AUCss (mL/(ug*day))") # Table S3 'AUCss' hazard ratio 0.8836 (0.553-1.41), p = 0.605
   })
 
   model({
     # Relative hazard against a patient with zero venetoclax exposure; the
     # subject hazard is h(t) = h0(t) * hr with h0(t) unspecified.
-    lhr <- e_auc_haz * AUC_VENETOCLAX_SS
+    lhr <- cov_auc_haz * AUC_VENETOCLAX_SS
     hr <- exp(lhr)
   })
 }

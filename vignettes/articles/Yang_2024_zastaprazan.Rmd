@@ -77,7 +77,7 @@ comments only.
 |----------------------|-------|-----------------|
 | `lktr` (Ktr) | 13.6 1/h | Table 2, final model (RSE 3.9%) |
 | `lcl` (CL/F, healthy volunteer) | 29.4 L/h | Table 2, final model (RSE 5.1%) |
-| `e_dis_gerd_cl` (disease-status effect on CL/F) | -0.414 | Table 2 "Effect of disease status" (RSE 8.6%) |
+| `cov_dis_gerd_cl` (disease-status effect on CL/F) | -0.414 | Table 2 "Effect of disease status" (RSE 8.6%) |
 | `lvc` (Vc/F) | 97.3 L | Table 2, final model (RSE 5.0%) |
 | `lq` (Q/F) | 29.1 L/h | Table 2, final model (RSE 6.7%) |
 | `lvp` (Vp/F) | 148.0 L | Table 2, final model (RSE 4.6%) |
@@ -258,7 +258,7 @@ typical AUCtau ratio is exactly `1 / (1 - 0.414)`.
 ```{r closed-form}
 theta   <- ui$theta
 cl_hv   <- exp(theta[["lcl"]])
-cl_gerd <- cl_hv * (1 + theta[["e_dis_gerd_cl"]])
+cl_gerd <- cl_hv * (1 + theta[["cov_dis_gerd_cl"]])
 vc      <- exp(theta[["lvc"]])
 q       <- exp(theta[["lq"]])
 vp      <- exp(theta[["lvp"]])
@@ -304,7 +304,7 @@ checks <- tibble::tribble(
   "Terminal half-life, GERD patient (h)",
   sprintf("%.1f", terminal_thalf(cl_gerd)), "not reported", "-",
   "AUCtau ratio, GERD / healthy",
-  sprintf("%.3f", 1 / (1 + theta[["e_dis_gerd_cl"]])), "up to 1.71",
+  sprintf("%.3f", 1 / (1 + theta[["cov_dis_gerd_cl"]])), "up to 1.71",
   "Results (\"up to 71% higher AUCtau\")",
   "Cmax,ss ratio, GERD / healthy (simulated medians, max over doses)",
   sprintf("%.3f", max(

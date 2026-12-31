@@ -60,12 +60,12 @@ Lee_2017_doripenem <- function() {
     # (CL/WT, V/WT) is mathematically equivalent to fixed linear allometric
     # exponents (1.0) on WT for both CL and V. Wrapped in fixed() because
     # this is a structural assumption, not an estimated parameter.
-    e_wt_cl <- fixed(1); label("WT exponent on CL; structural (unitless)") # Lee 2017 Methods/Results: structural per-kg parameterization CL/WT = constant
-    e_wt_vc <- fixed(1); label("WT exponent on V; structural (unitless)")  # Lee 2017 Methods/Results: structural per-kg parameterization V/WT = constant
+    cov_wt_cl <- fixed(1); label("WT exponent on CL; structural (unitless)") # Lee 2017 Methods/Results: structural per-kg parameterization CL/WT = constant
+    cov_wt_vc <- fixed(1); label("WT exponent on V; structural (unitless)")  # Lee 2017 Methods/Results: structural per-kg parameterization V/WT = constant
 
     # CLCR power-law covariate effect on CL (Lee 2017 Table 2 / Results
     # equation): CL/WT = 0.109 x (CLCR/57)^0.688.
-    e_crcl_cl <- 0.688; label("Power exponent on (CRCL/57) for CL (unitless)") # Lee 2017 Table 2: theta_2 = 0.688 (RSE 22.9%)
+    cov_crcl_cl <- 0.688; label("Power exponent on (CRCL/57) for CL (unitless)") # Lee 2017 Table 2: theta_2 = 0.688 (RSE 22.9%)
 
     # Inter-individual variability (Lee 2017 Table 2 omega CV%);
     # omega^2 = log(CV^2 + 1) for log-normal etas.
@@ -83,8 +83,8 @@ Lee_2017_doripenem <- function() {
     # (CRCL/57); V scales linearly with WT. The per-kg form CL = 0.109 * WT
     # and V = 0.280 * WT is equivalent to the (WT/70)^1 scaling used here
     # with the reference TVCL = 7.63 L/h and TVV = 19.6 L at WT=70 kg.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (CRCL / 57)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (CRCL / 57)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
 

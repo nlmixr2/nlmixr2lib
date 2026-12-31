@@ -69,12 +69,12 @@ below collects the complete provenance in one place.
 | Equation / parameter | Value | Units | Source location |
 |---|---|---|---|
 | `led50_max` (`ED50_bar`, unvaccinated) | `log(1501)` | ED50 (unitless) | Table S1: 1501 (RSE 46%); Results p. 2890 |
-| `e_sars_vaccine_ge1dose_ed50_max` | `log(6272 / 1501)` | unitless | Table S1: 6272 (RSE 23%) vs 1501; Results p. 2890 (`P < 10^-4`) |
+| `cov_sars_vaccine_ge1dose_ed50_max` | `log(6272 / 1501)` | unitless | Table S1: 6272 (RSE 23%) vs 1501; Results p. 2890 (`P < 10^-4`) |
 | `lk_gompertz` (`g`, Gompertz steepness) | `log(0.14)` | 1/day | Table S1: 0.14 (RSE 16%) |
 | `ltau` (`tau`, Gompertz inflection time) | `log(22.26)` | day | Table S1: 22.26 days (RSE 9%) |
 | `ld_evusheld` (`D`, Pre-Omicron ref) | `log(5956)` | ED50 (unitless) | Table S1: 5956 (RSE 12%); Results p. 2890 |
-| `e_sars_variant_omicron_ba1_d_evusheld` | `log(263 / 5956)` | unitless | Table S1: 263 (RSE 36%) vs 5956; Results p. 2890 |
-| `e_sars_variant_omicron_ba2_d_evusheld` | `log(4325 / 5956)` | unitless | Table S1: 4325 (RSE 17%) vs 5956; Results p. 2890 |
+| `cov_sars_variant_omicron_ba1_d_evusheld` | `log(263 / 5956)` | unitless | Table S1: 263 (RSE 36%) vs 5956; Results p. 2890 |
+| `cov_sars_variant_omicron_ba2_d_evusheld` | `log(4325 / 5956)` | unitless | Table S1: 4325 (RSE 17%) vs 5956; Results p. 2890 |
 | `lR0` (basic reproductive number `R0`) | `log(4.51)` | unitless | Table S1: 4.51 (RSE 21%); Results p. 2890 (95% CI 2.69-6.33) |
 | `lp` (viral production `p`) | `log(2.86e7)` | virions/cell/day | Table S1: `2.86 x 10^7` (RSE 47%); Results p. 2890 |
 | `ldelta` (infected-cell loss `delta`) | `log(2.37)` | 1/day | Table S1: 2.37 (RSE 53%); Results p. 2890 |

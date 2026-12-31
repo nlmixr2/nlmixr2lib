@@ -84,7 +84,7 @@ Chan_2023_amodiaquine_QTcB <- function() {
       reference_category = "1 (female), the source reference level",
       notes = paste(
         "The source codes male versus a female reference; encoded as",
-        "e_male_e0 * (1 - SEXF), so no value transformation of the",
+        "cov_male_e0 * (1 - SEXF), so no value transformation of the",
         "coefficient is needed."
       ),
       source_name = "sex"
@@ -208,10 +208,10 @@ Chan_2023_amodiaquine_QTcB <- function() {
     lvp2_deaq <- log(6530)
     label("Apparent desethylamodiaquine second peripheral volume Vp2/F at WT = 48 kg (L)") # Table I VP2(DEAQ) = 6530 L
 
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric WT exponent on all apparent clearances (unitless)") # Supporting Information 'Pharmacokinetic Modelling': power of 0.75
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric WT exponent on all apparent volumes (unitless)") # Supporting Information 'Pharmacokinetic Modelling': power of 1
 
     # IIV variances (omega^2) from Table I 'Inter-Individual Variability'.
@@ -232,8 +232,8 @@ Chan_2023_amodiaquine_QTcB <- function() {
     # ==================================================================
     # Concentration-effect model (Table 3, 'QTcB - Bazett correction (ms)',
     # multivariable analyses):
-    #   QTc = e0 + slope * Ctot / 750 + e_bodytemp_cfb_e0 * BODYTEMP_CFB +
-    #     e_male_e0 * (1 - SEXF) + e_age_e0 * (AGE - 24) / 10 + e_rr_cfb_e0
+    #   QTc = e0 + slope * Ctot / 750 + cov_bodytemp_cfb_e0 * BODYTEMP_CFB +
+    #     cov_male_e0 * (1 - SEXF) + cov_age_e0 * (AGE - 24) / 10 + cov_rr_cfb_e0
     #     * RR_CFB / 300
     # Estimates are the 'Adjusted estimate (95% CI)' column. The intercept
     # and the (1 | patient) random-intercept and residual variances are not
@@ -245,16 +245,16 @@ Chan_2023_amodiaquine_QTcB <- function() {
     slope <- 10.26
     label("Effect of the total amodiaquine + desethylamodiaquine concentration on QTcB (ms/(750 nmol/L))") # Table 3 adjusted estimate 10.26 (95% CI 5.71-14.81) per 750 nmol/L
 
-    e_bodytemp_cfb_e0 <- -3.90
+    cov_bodytemp_cfb_e0 <- -3.90
     label("Effect of the change in body temperature from baseline on QTcB (ms/degC)") # Table 3 adjusted estimate -3.90 (95% CI -6.43 to -1.37)
 
-    e_male_e0 <- -21.05
+    cov_male_e0 <- -21.05
     label("Effect of male sex versus female on QTcB (ms)") # Table 3 adjusted estimate -21.05 (95% CI -30.57 to -11.52)
 
-    e_age_e0 <- 3.87
+    cov_age_e0 <- 3.87
     label("Effect of age on QTcB (ms/(10 year))") # Table 3 adjusted estimate 3.87 (95% CI -0.57 to 8.32)
 
-    e_rr_cfb_e0 <- -11.45
+    cov_rr_cfb_e0 <- -11.45
     label("Effect of the change in RR interval from baseline on QTcB (ms/(300 ms))") # Table 3 adjusted estimate -11.45 (95% CI -15.84 to -7.06)
   })
 
@@ -269,17 +269,17 @@ Chan_2023_amodiaquine_QTcB <- function() {
 
     ka <- exp(lka)
     tlag <- exp(ltlag + etaltlag)
-    cl <- exp(lcl + etalcl) * (WT / 48)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 48)^e_wt_vc
-    q <- exp(lq + etalq) * (WT / 48)^e_wt_cl
-    vp <- exp(lvp + etalvp) * (WT / 48)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 48)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 48)^cov_wt_vc
+    q <- exp(lq + etalq) * (WT / 48)^cov_wt_cl
+    vp <- exp(lvp + etalvp) * (WT / 48)^cov_wt_vc
 
-    cl_deaq <- exp(lcl_deaq + etalcl_deaq) * (WT / 48)^e_wt_cl
-    vc_deaq <- exp(lvc_deaq + etalvc_deaq) * (WT / 48)^e_wt_vc
-    q_deaq <- exp(lq_deaq) * (WT / 48)^e_wt_cl
-    vp_deaq <- exp(lvp_deaq) * (WT / 48)^e_wt_vc
-    q2_deaq <- exp(lq2_deaq) * (WT / 48)^e_wt_cl
-    vp2_deaq <- exp(lvp2_deaq + etalvp2_deaq) * (WT / 48)^e_wt_vc
+    cl_deaq <- exp(lcl_deaq + etalcl_deaq) * (WT / 48)^cov_wt_cl
+    vc_deaq <- exp(lvc_deaq + etalvc_deaq) * (WT / 48)^cov_wt_vc
+    q_deaq <- exp(lq_deaq) * (WT / 48)^cov_wt_cl
+    vp_deaq <- exp(lvp_deaq) * (WT / 48)^cov_wt_vc
+    q2_deaq <- exp(lq2_deaq) * (WT / 48)^cov_wt_cl
+    vp2_deaq <- exp(lvp2_deaq + etalvp2_deaq) * (WT / 48)^cov_wt_vc
 
     kel <- cl / vc
     k12 <- q / vc
@@ -320,9 +320,9 @@ Chan_2023_amodiaquine_QTcB <- function() {
     # concentration (Table 2 footnote a).
     QTc <- e0 +
       slope * Ctot / 750 +
-      e_bodytemp_cfb_e0 * BODYTEMP_CFB +
-      e_male_e0 * (1 - SEXF) +
-      e_age_e0 * (AGE - 24) / 10 +
-      e_rr_cfb_e0 * RR_CFB / 300
+      cov_bodytemp_cfb_e0 * BODYTEMP_CFB +
+      cov_male_e0 * (1 - SEXF) +
+      cov_age_e0 * (AGE - 24) / 10 +
+      cov_rr_cfb_e0 * RR_CFB / 300
   })
 }

@@ -24,7 +24,7 @@ Conil_2010_tobramycin <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column COCK in the NONMEM control stream. Computed by the Cockcroft-Gault equation in raw mL/min (NOT BSA-normalized to mL/min/1.73 m^2). Stored under the canonical CRCL column per inst/references/covariate-columns.md (raw-Cockcroft precedent: Delattre_2010_amikacin.R). Reference value 94 mL/min (population median, Conil 2010 Methods - 'Simulation and dosage regimen propositions'). Used in an additive linear covariate term on CL: TVCL = exp(lcl) + e_crcl_cl * (CRCL - 94).",
+      notes = "Source column COCK in the NONMEM control stream. Computed by the Cockcroft-Gault equation in raw mL/min (NOT BSA-normalized to mL/min/1.73 m^2). Stored under the canonical CRCL column per inst/references/covariate-columns.md (raw-Cockcroft precedent: Delattre_2010_amikacin.R). Reference value 94 mL/min (population median, Conil 2010 Methods - 'Simulation and dosage regimen propositions'). Used in an additive linear covariate term on CL: TVCL = exp(lcl) + cov_crcl_cl * (CRCL - 94).",
       source_name = "COCK"
     ),
     HT = list(
@@ -32,7 +32,7 @@ Conil_2010_tobramycin <- function() {
       units = "cm",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column HEIG in the NONMEM control stream. Reference value 172 cm (population median, Conil 2010 Methods - 'Simulation and dosage regimen propositions'). Used in an additive linear covariate term on CL: TVCL = exp(lcl) + e_ht_cl * (HT - 172). Per the Conil 2010 Discussion, height correlated more strongly with CL than total body weight or ideal body weight; in ICU patients body weight is biased by oedema, and the authors retained height as a more stable size descriptor of clearance.",
+      notes = "Source column HEIG in the NONMEM control stream. Reference value 172 cm (population median, Conil 2010 Methods - 'Simulation and dosage regimen propositions'). Used in an additive linear covariate term on CL: TVCL = exp(lcl) + cov_ht_cl * (HT - 172). Per the Conil 2010 Discussion, height correlated more strongly with CL than total body weight or ideal body weight; in ICU patients body weight is biased by oedema, and the authors retained height as a more stable size descriptor of clearance.",
       source_name = "HEIG"
     )
   )
@@ -62,7 +62,7 @@ Conil_2010_tobramycin <- function() {
     # The typical CL is parameterised as a linear-additive model centred at the
     # population reference covariates (CRCL = 94 mL/min, HT = 172 cm). The
     # intercept exp(lcl) = THETA(1) = 3.83 L/h is the typical CL at reference;
-    # additive deviations from reference are added through e_crcl_cl and e_ht_cl
+    # additive deviations from reference are added through cov_crcl_cl and cov_ht_cl
     # below. Q and V2 carry no IIV in the final model (the paper fixed Omega 3
     # and Omega 4 to zero).
     lcl <- log(3.83);  label("Typical CL at the reference patient (CRCL=94 mL/min, HT=172 cm) (L/h)") # Conil 2010 Table 2: THETA(1) = 3.83 L/h (Final model n=49)
@@ -73,8 +73,8 @@ Conil_2010_tobramycin <- function() {
     # Covariate effects on CL: linear-additive deviations from the reference
     # covariate values, applied to the typical (intercept) CL exp(lcl).
     # Form (Conil 2010 Table 2 equation): TVCL = THETA1 + THETA2*(COCK-94) + THETA3*(HEIG-172).
-    e_crcl_cl <- 0.020; label("Slope of CL per (CRCL - 94 mL/min) (L/h/(mL/min))") # Conil 2010 Table 2: THETA(2) = 0.020 L/h per mL/min (Final model n=49)
-    e_ht_cl   <- 0.052; label("Slope of CL per (HT - 172 cm) (L/h/cm)")          # Conil 2010 Table 2: THETA(3) = 0.052 L/h per cm   (Final model n=49)
+    cov_crcl_cl <- 0.020; label("Slope of CL per (CRCL - 94 mL/min) (L/h/(mL/min))") # Conil 2010 Table 2: THETA(2) = 0.020 L/h per mL/min (Final model n=49)
+    cov_ht_cl   <- 0.052; label("Slope of CL per (HT - 172 cm) (L/h/cm)")          # Conil 2010 Table 2: THETA(3) = 0.052 L/h per cm   (Final model n=49)
 
     # Inter-individual variability (Conil 2010 Table 2, 'Final model' column).
     # Omega values are variances on the log-scale because the paper applies
@@ -92,7 +92,7 @@ Conil_2010_tobramycin <- function() {
     # Individual PK parameters. CL takes the additive linear-deviation form on
     # CRCL and HT; eta on CL is applied multiplicatively via exp(etalcl).
     # V1 has log-normal IIV; Q and V2 have no IIV.
-    cl <- (exp(lcl) + e_crcl_cl * (CRCL - 94) + e_ht_cl * (HT - 172)) * exp(etalcl)
+    cl <- (exp(lcl) + cov_crcl_cl * (CRCL - 94) + cov_ht_cl * (HT - 172)) * exp(etalcl)
     vc <- exp(lvc + etalvc)
     q  <- exp(lq)
     vp <- exp(lvp)

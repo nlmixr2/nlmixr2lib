@@ -154,13 +154,13 @@ Rini_2013_axitinib <- function() {
     # paper's own notation theta1 * (1 + theta2 * indicator) (Methods
     # 'Model development'); weight on Vc is a power function centred on the
     # population median.
-    e_age_cl   <- -0.213 ; label("Linear-proportional effect of age > 60 years on CL (unitless)")                          # Rini 2013 Table 2 'Age >60-yr effect on CL' = -0.213 and the Results 'PK model' equation CL = 14.6 * (1 - 0.213 * Age>60) * ...
-    e_jpn_cl   <- -0.249 ; label("Linear-proportional effect of Japanese ethnicity on CL (unitless)")                      # Rini 2013 Table 2 'Japanese ethnicity effect on CL' = -0.249 and the Results 'PK model' equation ... * (1 - 0.249 * RaceJapanese) * ...
-    e_smoke_cl <-  1.02  ; label("Linear-proportional effect of active smoking on CL (unitless)")                          # Rini 2013 Table 2 'Smoking status on CL' = 1.02 and the Results 'PK model' equation ... * (1 + 1.02 * Smokeractive)
-    e_wt_vc    <-  0.778 ; label("Power exponent of (WT / 74.1 kg) on Vc (unitless)")                           # Rini 2013 Table 2 'Weight effect on Vc' = 0.778 and the Results 'PK model' equation Vc = 47.3 * (weight / 74.1 kg)^0.778
-    e_fast_ka  <-  1.97  ; label("Linear-proportional fasting effect on ka (relative to the fed reference) (unitless)")    # Rini 2013 Table 2 'Fasting effect on ka' = 1.97; footnote e gives ka_fasted = 0.482 * (1 + 1.97) = 1.43 /h
-    e_fast_f   <-  0.330 ; label("Linear-proportional fasting effect on F, Form IV only (unitless)")                       # Rini 2013 Table 2 'Fasting on F, Form IV' = 0.330; footnote f gives F_fasted,IV = 0.457 * (1 + 0.33) = 0.608
-    e_xli_f    <- -0.121 ; label("Linear-proportional Form XLI effect on F (relative to the Form IV reference) (unitless)") # Rini 2013 Table 2 'Form XLI on F' = -0.121; footnote g gives F_XLI = 0.457 * (1 - 0.121) = 0.402
+    cov_age_cl   <- -0.213 ; label("Linear-proportional effect of age > 60 years on CL (unitless)")                          # Rini 2013 Table 2 'Age >60-yr effect on CL' = -0.213 and the Results 'PK model' equation CL = 14.6 * (1 - 0.213 * Age>60) * ...
+    cov_jpn_cl   <- -0.249 ; label("Linear-proportional effect of Japanese ethnicity on CL (unitless)")                      # Rini 2013 Table 2 'Japanese ethnicity effect on CL' = -0.249 and the Results 'PK model' equation ... * (1 - 0.249 * RaceJapanese) * ...
+    cov_smoke_cl <-  1.02  ; label("Linear-proportional effect of active smoking on CL (unitless)")                          # Rini 2013 Table 2 'Smoking status on CL' = 1.02 and the Results 'PK model' equation ... * (1 + 1.02 * Smokeractive)
+    cov_wt_vc    <-  0.778 ; label("Power exponent of (WT / 74.1 kg) on Vc (unitless)")                           # Rini 2013 Table 2 'Weight effect on Vc' = 0.778 and the Results 'PK model' equation Vc = 47.3 * (weight / 74.1 kg)^0.778
+    cov_fast_ka  <-  1.97  ; label("Linear-proportional fasting effect on ka (relative to the fed reference) (unitless)")    # Rini 2013 Table 2 'Fasting effect on ka' = 1.97; footnote e gives ka_fasted = 0.482 * (1 + 1.97) = 1.43 /h
+    cov_fast_f   <-  0.330 ; label("Linear-proportional fasting effect on F, Form IV only (unitless)")                       # Rini 2013 Table 2 'Fasting on F, Form IV' = 0.330; footnote f gives F_fasted,IV = 0.457 * (1 + 0.33) = 0.608
+    cov_xli_f    <- -0.121 ; label("Linear-proportional Form XLI effect on F (relative to the Form IV reference) (unitless)") # Rini 2013 Table 2 'Form XLI on F' = -0.121; footnote g gives F_XLI = 0.457 * (1 - 0.121) = 0.402
 
     # IIV -- exponential on each structural PK parameter (Rini 2013 Methods
     # 'Model development'). Table 2 footnote a reports the interindividual
@@ -203,12 +203,12 @@ Rini_2013_axitinib <- function() {
     # Results 'PK model':
     #   CL = 14.6 L/h * (1 - 0.213 * Age>60) * (1 - 0.249 * RaceJapanese) * (1 + 1.02 * Smokeractive)
     #   Vc = 47.3 L   * (weight / 74.1 kg)^0.778
-    ka <- exp(lka + etalka) * (1 + e_fast_ka * (1 - FED))
+    ka <- exp(lka + etalka) * (1 + cov_fast_ka * (1 - FED))
     cl <- exp(lcl + etalcl) *
-      (1 + e_age_cl * AGE_GT60) *
-      (1 + e_jpn_cl * RACE_JAPANESE) *
-      (1 + e_smoke_cl * SMOKE)
-    vc <- exp(lvc + etalvc) * (WT / ref_wt)^e_wt_vc
+      (1 + cov_age_cl * AGE_GT60) *
+      (1 + cov_jpn_cl * RACE_JAPANESE) *
+      (1 + cov_smoke_cl * SMOKE)
+    vc <- exp(lvc + etalvc) * (WT / ref_wt)^cov_wt_vc
     q  <- exp(lq  + etalq_lvp)
     vp <- exp(lvp + etalq_lvp)
 
@@ -219,8 +219,8 @@ Rini_2013_axitinib <- function() {
     # formulations in the fed state, F for Form XLI was 12.1% lower than
     # Form IV"). F = 1 is anchored by the 1 mg intravenous arm of study 8.
     fdepot <- exp(lfdepot) *
-      (1 + e_fast_f * (1 - FED) * (1 - FORM_AXI_XLI)) *
-      (1 + e_xli_f * FORM_AXI_XLI)
+      (1 + cov_fast_f * (1 - FED) * (1 - FORM_AXI_XLI)) *
+      (1 + cov_xli_f * FORM_AXI_XLI)
 
     tlag <- exp(ltlag)
 

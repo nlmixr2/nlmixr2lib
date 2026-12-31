@@ -176,32 +176,32 @@ Wojciechowski_2023_ritlecitinib_updated <- function() {
     lic50 <- log(15.1);  label("Peripheral concentration giving half the maximum non-stationary effect IC50,P (ng/mL)")  # Table 2 updated: 15.1 (95% CI 11.6-18.6); ESM $THETAP PTVIC50P 15.1
 
     # ----- Allometric exponents (fixed, Table 2 footnote) -----
-    e_wt_cl_q  <- fixed(0.75); label("Allometric WT exponent shared by CL/F and Q/F (unitless)")               # Table 2 footnote: exponent 0.75 on clearance parameters, reference 70 kg
-    e_wt_vc_vp <- fixed(1.00); label("Allometric WT exponent shared by Vc/F and Vp/F (unitless)")              # Table 2 footnote: exponent 1 on volume parameters, reference 70 kg
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric WT exponent shared by CL/F and Q/F (unitless)")               # Table 2 footnote: exponent 0.75 on clearance parameters, reference 70 kg
+    cov_wt_vc_vp <- fixed(1.00); label("Allometric WT exponent shared by Vc/F and Vp/F (unitless)")              # Table 2 footnote: exponent 1 on volume parameters, reference 70 kg
 
     # ----- Categorical covariate effects on CL/F (reference = healthy participants) -----
-    e_ra_cl              <- -0.496; label("Fractional effect of rheumatoid arthritis on CL/F (unitless)")      # Table 2 updated: -0.496 (95% CI -0.587 to -0.405); ESM $PK THETA(12) PTSTCL1
-    e_uc_cl              <- -0.560; label("Fractional effect of ulcerative colitis on CL/F (unitless)")        # Table 2 updated: -0.560 (95% CI -0.619 to -0.501); ESM $PK THETA(13) PTSTCL2
-    e_alopecia_areata_cl <- -0.322; label("Fractional effect of alopecia areata on CL/F (unitless)")           # Table 2 updated: -0.322 (95% CI -0.448 to -0.196); ESM $PK THETA(14) PTSTCL3; ESM $THETAP PTVPTSTCL3 -0.322
-    e_vitiligo_cl        <- -0.214; label("Fractional effect of vitiligo on CL/F (unitless)")                  # Table 2 updated: -0.214 (95% CI -0.293 to -0.135); ESM $PK THETA(15) PTSTCL5
+    cov_ra_cl              <- -0.496; label("Fractional effect of rheumatoid arthritis on CL/F (unitless)")      # Table 2 updated: -0.496 (95% CI -0.587 to -0.405); ESM $PK THETA(12) PTSTCL1
+    cov_uc_cl              <- -0.560; label("Fractional effect of ulcerative colitis on CL/F (unitless)")        # Table 2 updated: -0.560 (95% CI -0.619 to -0.501); ESM $PK THETA(13) PTSTCL2
+    cov_alopecia_areata_cl <- -0.322; label("Fractional effect of alopecia areata on CL/F (unitless)")           # Table 2 updated: -0.322 (95% CI -0.448 to -0.196); ESM $PK THETA(14) PTSTCL3; ESM $THETAP PTVPTSTCL3 -0.322
+    cov_vitiligo_cl        <- -0.214; label("Fractional effect of vitiligo on CL/F (unitless)")                  # Table 2 updated: -0.214 (95% CI -0.293 to -0.135); ESM $PK THETA(15) PTSTCL5
 
     # ----- Categorical covariate effects on F (reference = healthy participants, RA, AA, vitiligo) -----
-    e_uc_fdepot         <- -0.224; label("Fractional effect of ulcerative colitis on bioavailability F (unitless)")          # Table 2 updated: -0.224 (95% CI -0.305 to -0.143; the printed upper bound drops its minus sign); ESM $PK THETA(16) PTSTF2
-    e_hepimp_mod_fdepot <-  0.255; label("Fractional effect of moderate hepatic impairment on bioavailability F (unitless)") # Table 2 updated: 0.255 (95% CI 0.135-0.375); ESM $PK THETA(17) PTSTF6
+    cov_uc_fdepot         <- -0.224; label("Fractional effect of ulcerative colitis on bioavailability F (unitless)")          # Table 2 updated: -0.224 (95% CI -0.305 to -0.143; the printed upper bound drops its minus sign); ESM $PK THETA(16) PTSTF2
+    cov_hepimp_mod_fdepot <-  0.255; label("Fractional effect of moderate hepatic impairment on bioavailability F (unitless)") # Table 2 updated: 0.255 (95% CI 0.135-0.375); ESM $PK THETA(17) PTSTF6
 
     # ----- Categorical covariate effects on ka -----
-    e_fed_highfat_ka   <- -0.750; label("Fractional effect of a high-fat meal on ka (unitless)")               # Table 2 updated: -0.750 (95% CI -0.800 to -0.700); ESM $PK THETA(18) FOODKA1
-    e_dose800_ka       <- -0.833; label("Fractional effect of the 800 mg dose level on ka (unitless)")         # Table 2 updated: -0.833 (95% CI -0.876 to -0.790); ESM $PK THETA(19) DOSEKA800
-    e_form_capsule_ka  <- -0.598; label("Fractional effect of the capsule formulation on ka (unitless)")       # Table 2 updated: -0.598 (95% CI -0.701 to -0.495); ESM $PK THETA(21) FORMKA11
+    cov_fed_highfat_ka   <- -0.750; label("Fractional effect of a high-fat meal on ka (unitless)")               # Table 2 updated: -0.750 (95% CI -0.800 to -0.700); ESM $PK THETA(18) FOODKA1
+    cov_dose800_ka       <- -0.833; label("Fractional effect of the 800 mg dose level on ka (unitless)")         # Table 2 updated: -0.833 (95% CI -0.876 to -0.790); ESM $PK THETA(19) DOSEKA800
+    cov_form_capsule_ka  <- -0.598; label("Fractional effect of the capsule formulation on ka (unitless)")       # Table 2 updated: -0.598 (95% CI -0.701 to -0.495); ESM $PK THETA(21) FORMKA11
 
     # ----- Formulation effect on the rate of loss from the depot -----
-    e_form_rit_overencap_depotloss <- -0.134; label("Fractional effect of over-encapsulated capsules on the rate of loss from the depot (unitless)")  # Table 2 updated: -0.134 (95% CI -0.163 to -0.105); ESM $PK THETA(20) FORMF114 entering $DES as FD
+    cov_form_rit_overencap_depotloss <- -0.134; label("Fractional effect of over-encapsulated capsules on the rate of loss from the depot (unitless)")  # Table 2 updated: -0.134 (95% CI -0.163 to -0.105); ESM $PK THETA(20) FORMF114 entering $DES as FD
 
     # ----- Inflammatory-disease scaling of the variability magnitudes -----
     # These multiply the SD (eta and residual SD), not the variance.
-    e_inflam_iiv_cl <- 1.69;  label("Fractional effect of inflammatory disease on the SD of IIV on CL/F (unitless)")  # Table 2 updated: 1.69 (95% CI 1.18-2.20); ESM $PK THETA(10) VARCLPTST; ESM $THETAP PTVVARCLPTST 1.69
-    e_inflam_iiv_vc <- 2.39;  label("Fractional effect of inflammatory disease on the SD of IIV on Vc/F (unitless)")  # Table 2 updated row 2 of the duplicated omega^2 label: 2.39 (95% CI 1.40-3.38); ESM $PK THETA(11) VARV2PTST; ESM $THETAP PTVVARV2PTST 2.39
-    e_inflam_propsd <- 0.306; label("Fractional effect of inflammatory disease on the proportional residual SD (unitless)")  # Table 2 updated: 0.306 (95% CI 0.265-0.347); ESM $ERROR THETA(9) RUVPROPTST; ESM $THETAP PTVRUVPROPTST 0.306
+    cov_inflam_iiv_cl <- 1.69;  label("Fractional effect of inflammatory disease on the SD of IIV on CL/F (unitless)")  # Table 2 updated: 1.69 (95% CI 1.18-2.20); ESM $PK THETA(10) VARCLPTST; ESM $THETAP PTVVARCLPTST 1.69
+    cov_inflam_iiv_vc <- 2.39;  label("Fractional effect of inflammatory disease on the SD of IIV on Vc/F (unitless)")  # Table 2 updated row 2 of the duplicated omega^2 label: 2.39 (95% CI 1.40-3.38); ESM $PK THETA(11) VARV2PTST; ESM $THETAP PTVVARV2PTST 2.39
+    cov_inflam_propsd <- 0.306; label("Fractional effect of inflammatory disease on the proportional residual SD (unitless)")  # Table 2 updated: 0.306 (95% CI 0.265-0.347); ESM $ERROR THETA(9) RUVPROPTST; ESM $THETAP PTVRUVPROPTST 0.306
 
     # ----- Between-subject variability (diagonal) -----
     etalcl ~ 0.039204  # Table 2 updated: 19.8 percent-CV column (= 100*omega) per the Table 2 footnote, so omega^2 = 0.198^2; confirmed by ESM $OMEGAP PPPVCL 0.039204
@@ -219,21 +219,21 @@ Wojciechowski_2023_ritlecitinib_updated <- function() {
     # are the reference.
     inflam <- DIS_RA + DIS_UC + DIS_ALOPECIA_AREATA + DIS_VITILIGO
 
-    covptstcl <- 1 + e_ra_cl * DIS_RA + e_uc_cl * DIS_UC +
-      e_alopecia_areata_cl * DIS_ALOPECIA_AREATA + e_vitiligo_cl * DIS_VITILIGO
-    covptstf  <- 1 + e_uc_fdepot * DIS_UC + e_hepimp_mod_fdepot * HEPIMP_MOD
-    covformf  <- 1 + e_form_rit_overencap_depotloss * FORM_RIT_OVERENCAP
-    covvarcl  <- 1 + e_inflam_iiv_cl * inflam
-    covvarvc  <- 1 + e_inflam_iiv_vc * inflam
-    covfoodka <- 1 + e_fed_highfat_ka * FED_HIGHFAT
-    covdoseka <- 1 + e_dose800_ka * (DOSE == 800)
-    covformka <- 1 + e_form_capsule_ka * FORM_CAPSULE
+    covptstcl <- 1 + cov_ra_cl * DIS_RA + cov_uc_cl * DIS_UC +
+      cov_alopecia_areata_cl * DIS_ALOPECIA_AREATA + cov_vitiligo_cl * DIS_VITILIGO
+    covptstf  <- 1 + cov_uc_fdepot * DIS_UC + cov_hepimp_mod_fdepot * HEPIMP_MOD
+    covformf  <- 1 + cov_form_rit_overencap_depotloss * FORM_RIT_OVERENCAP
+    covvarcl  <- 1 + cov_inflam_iiv_cl * inflam
+    covvarvc  <- 1 + cov_inflam_iiv_vc * inflam
+    covfoodka <- 1 + cov_fed_highfat_ka * FED_HIGHFAT
+    covdoseka <- 1 + cov_dose800_ka * (DOSE == 800)
+    covformka <- 1 + cov_form_capsule_ka * FORM_CAPSULE
 
     # ----- Individual parameters -----
-    cl <- exp(lcl + etalcl * covvarcl) * (WT / ref_wt)^e_wt_cl_q * covptstcl
-    vc <- exp(lvc + etalvc * covvarvc) * (WT / ref_wt)^e_wt_vc_vp
-    q  <- exp(lq)  * (WT / ref_wt)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / ref_wt)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl * covvarcl) * (WT / ref_wt)^cov_wt_cl_q * covptstcl
+    vc <- exp(lvc + etalvc * covvarvc) * (WT / ref_wt)^cov_wt_vc_vp
+    q  <- exp(lq)  * (WT / ref_wt)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / ref_wt)^cov_wt_vc_vp
 
     kad <- exp(lka) * covfoodka * covdoseka * covformka
 
@@ -258,7 +258,7 @@ Wojciechowski_2023_ritlecitinib_updated <- function() {
 
     # ----- Observation and residual error -----
     Cc <- central / vc * 1000
-    propSdEff <- propSd * (1 + e_inflam_propsd * inflam)
+    propSdEff <- propSd * (1 + cov_inflam_propsd * inflam)
     Cc ~ prop(propSdEff)
   })
 }

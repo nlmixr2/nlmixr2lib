@@ -377,20 +377,20 @@ Gosselin_2015_motesanib <- function() {
     #    functions centred at the analysis-set medians; categorical covariates
     #    enter as multiplicative factors (Methods, 'Population PK Modeling of
     #    Motesanib').
-    e_alb_cl          <- 0.971  ; label("Power exponent on (ALB/39) for motesanib CL/F (unitless)")              # Gosselin 2015 Table 3 'ALB on CL/F = (ALB/39)^0.971' (RSE 21.8%; bootstrap median 0.979)
-    e_sexf_cl         <- 0.882  ; label("Multiplicative factor on motesanib CL/F for women vs men (unitless)")   # Gosselin 2015 Table 3 'Sex on CL/F = x 0.882 for women' (RSE 4.3%); 62.7 * 0.882 = 55.3 L/h, matching the Discussion's '62.7 vs 55.3 L/h'
-    e_alb_vc          <- 1.66   ; label("Power exponent on (ALB/39) for motesanib Vc/F (unitless)")              # Gosselin 2015 Table 3 'ALB on Vc/F = (ALB/39)^1.66' (RSE 25.9%; bootstrap median 1.62)
-    e_alp_vc          <- -0.217 ; label("Power exponent on (ALP/101) for motesanib Vc/F (unitless)")             # Gosselin 2015 Table 3 'ALP on Vc/F = (ALP/101)^-0.217' (RSE 35.9%; bootstrap median -0.218)
-    e_wt_vc           <- 0.612  ; label("Power exponent on (WT/68.3) for motesanib Vc/F (unitless)")             # Gosselin 2015 Table 3 'WT on Vc/F = (WT/68.3)^0.612' (RSE 24.8%; bootstrap median 0.612)
-    e_fed_highfat_ka  <- 0.0245 ; label("Multiplicative factor on motesanib Ka for a high-fat meal vs fasted (unitless)")       # Gosselin 2015 Table 3 'Diet on Ka = x 0.0245' (RSE 15.2%; bootstrap median 0.0241); 9.84 * 0.0245 = 0.241 1/h when fed
-    e_fed_highfat_tlag <- 1.079 ; label("Multiplicative factor on the motesanib lag time for a high-fat meal vs fasted (unitless)") # Gosselin 2015 Table 3 'Diet on lag time = x 1.079' (RSE 7.2%; bootstrap median 1.081); 0.229 * 1.079 = 0.247 h when fed
+    cov_alb_cl          <- 0.971  ; label("Power exponent on (ALB/39) for motesanib CL/F (unitless)")              # Gosselin 2015 Table 3 'ALB on CL/F = (ALB/39)^0.971' (RSE 21.8%; bootstrap median 0.979)
+    cov_sexf_cl         <- 0.882  ; label("Multiplicative factor on motesanib CL/F for women vs men (unitless)")   # Gosselin 2015 Table 3 'Sex on CL/F = x 0.882 for women' (RSE 4.3%); 62.7 * 0.882 = 55.3 L/h, matching the Discussion's '62.7 vs 55.3 L/h'
+    cov_alb_vc          <- 1.66   ; label("Power exponent on (ALB/39) for motesanib Vc/F (unitless)")              # Gosselin 2015 Table 3 'ALB on Vc/F = (ALB/39)^1.66' (RSE 25.9%; bootstrap median 1.62)
+    cov_alp_vc          <- -0.217 ; label("Power exponent on (ALP/101) for motesanib Vc/F (unitless)")             # Gosselin 2015 Table 3 'ALP on Vc/F = (ALP/101)^-0.217' (RSE 35.9%; bootstrap median -0.218)
+    cov_wt_vc           <- 0.612  ; label("Power exponent on (WT/68.3) for motesanib Vc/F (unitless)")             # Gosselin 2015 Table 3 'WT on Vc/F = (WT/68.3)^0.612' (RSE 24.8%; bootstrap median 0.612)
+    cov_fed_highfat_ka  <- 0.0245 ; label("Multiplicative factor on motesanib Ka for a high-fat meal vs fasted (unitless)")       # Gosselin 2015 Table 3 'Diet on Ka = x 0.0245' (RSE 15.2%; bootstrap median 0.0241); 9.84 * 0.0245 = 0.241 1/h when fed
+    cov_fed_highfat_tlag <- 1.079 ; label("Multiplicative factor on the motesanib lag time for a high-fat meal vs fasted (unitless)") # Gosselin 2015 Table 3 'Diet on lag time = x 1.079' (RSE 7.2%; bootstrap median 1.081); 0.229 * 1.079 = 0.247 h when fed
 
     # -- Covariate effects on M4. All four are multiplicative factors on the
     #    reference (non-Asian, male, twice-daily) typical values.
-    e_race_asian_cl_m4 <- 1.4   ; label("Multiplicative factor on M4 CLM4/FM4 for Asian vs non-Asian patients (unitless)")      # Gosselin 2015 Table 3 'Asian on CLM4/FM4 = x 1.4 for Asian' (RSE 8.4%; bootstrap median 1.40)
-    e_regi_qd_cl_m4    <- 1.52  ; label("Multiplicative factor on M4 CLM4/FM4 for once-daily vs twice-daily dosing (unitless)") # Gosselin 2015 Table 3 'Dosing interval on CLM4/FM4 = x 1.52 for once-daily dose' (RSE 8.0%; bootstrap median 1.51)
-    e_sexf_vc_m4       <- 0.57  ; label("Multiplicative factor on M4 VM4/FM4 for women vs men (unitless)")                      # Gosselin 2015 Table 3 'Sex on VM4/FM4 = x 0.57 for women' (RSE 12.2%; bootstrap median 0.57)
-    e_regi_qd_vc_m4    <- 0.45  ; label("Multiplicative factor on M4 VM4/FM4 for once-daily vs twice-daily dosing (unitless)")  # Gosselin 2015 Table 3 'Dosing interval on VM4/FM4 = x 0.45 for once-daily dose' (RSE 15.7%; bootstrap median 0.45)
+    cov_race_asian_cl_m4 <- 1.4   ; label("Multiplicative factor on M4 CLM4/FM4 for Asian vs non-Asian patients (unitless)")      # Gosselin 2015 Table 3 'Asian on CLM4/FM4 = x 1.4 for Asian' (RSE 8.4%; bootstrap median 1.40)
+    cov_regi_qd_cl_m4    <- 1.52  ; label("Multiplicative factor on M4 CLM4/FM4 for once-daily vs twice-daily dosing (unitless)") # Gosselin 2015 Table 3 'Dosing interval on CLM4/FM4 = x 1.52 for once-daily dose' (RSE 8.0%; bootstrap median 1.51)
+    cov_sexf_vc_m4       <- 0.57  ; label("Multiplicative factor on M4 VM4/FM4 for women vs men (unitless)")                      # Gosselin 2015 Table 3 'Sex on VM4/FM4 = x 0.57 for women' (RSE 12.2%; bootstrap median 0.57)
+    cov_regi_qd_vc_m4    <- 0.45  ; label("Multiplicative factor on M4 VM4/FM4 for once-daily vs twice-daily dosing (unitless)")  # Gosselin 2015 Table 3 'Dosing interval on VM4/FM4 = x 0.45 for once-daily dose' (RSE 15.7%; bootstrap median 0.45)
 
     # -----------------------------------------------------------------------
     # Inter-individual variability. Gosselin 2015 Methods: "The
@@ -509,23 +509,23 @@ Gosselin_2015_motesanib <- function() {
     # 3. Individual motesanib absorption parameters. The high-fat meal
     #    multiplies both, so FED_HIGHFAT = 0 recovers the fasted typical
     #    values exactly.
-    ka   <- exp(lka + etalka) * e_fed_highfat_ka^FED_HIGHFAT
-    tlag <- exp(ltlag)        * e_fed_highfat_tlag^FED_HIGHFAT
+    ka   <- exp(lka + etalka) * cov_fed_highfat_ka^FED_HIGHFAT
+    tlag <- exp(ltlag)        * cov_fed_highfat_tlag^FED_HIGHFAT
 
     # 4. Individual motesanib disposition parameters. Continuous covariates
     #    are power functions centred at the analysis-set medians; the sex
     #    effect is a multiplicative factor relative to men.
-    cl <- exp(lcl + etalcl + iov_cl) * (ALB / 39)^e_alb_cl * e_sexf_cl^SEXF
-    vc <- exp(lvc + etalvc) * (ALB / 39)^e_alb_vc * (ALP / 101)^e_alp_vc * (WT / 68.3)^e_wt_vc
+    cl <- exp(lcl + etalcl + iov_cl) * (ALB / 39)^cov_alb_cl * cov_sexf_cl^SEXF
+    vc <- exp(lvc + etalvc) * (ALB / 39)^cov_alb_vc * (ALP / 101)^cov_alp_vc * (WT / 68.3)^cov_wt_vc
     q  <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
 
     # 5. Individual M4 disposition parameters, relative to the reference
     #    non-Asian man on twice-daily dosing.
     cl_m4 <- exp(lcl_m4 + etalcl_m4 + iov_cl_m4) *
-      e_race_asian_cl_m4^RACE_ASIAN * e_regi_qd_cl_m4^REGI_QD
+      cov_race_asian_cl_m4^RACE_ASIAN * cov_regi_qd_cl_m4^REGI_QD
     vc_m4 <- exp(lvc_m4 + etalvc_m4 + iov_vc_m4) *
-      e_sexf_vc_m4^SEXF * e_regi_qd_vc_m4^REGI_QD
+      cov_sexf_vc_m4^SEXF * cov_regi_qd_vc_m4^REGI_QD
 
     # 6. ODE system. The M4 model was fitted SEQUENTIALLY, with the post-hoc
     #    motesanib profile as the input driving M4 formation (Methods, 'PK

@@ -157,10 +157,10 @@ Wu_2026_bosutinib <- function() {
     lfdepot <- fixed(log(0.331)) ; label("Absolute oral bioavailability (fraction)") # Table 4 Bioavailability = 33.1% (FIX, adult value); control stream THETA(9) 0.331 FIX
 
     # Fixed allometric exponents (Methods; Supplementary Table 4 control stream).
-    e_wt_cl <- fixed(0.75) ; label("Allometric exponent of body weight on CL (unitless)") # control stream TVCL = ...*(BWT/70)**0.75
-    e_wt_vc <- fixed(1) ; label("Allometric exponent of body weight on V2 (unitless)") # control stream TVV2 = ...*(BWT/70)**1
-    e_wt_q <- fixed(0.75) ; label("Allometric exponent of body weight on Q (unitless)") # control stream TVQ = ...*(BWT/70)**0.75
-    e_wt_vp <- fixed(1) ; label("Allometric exponent of body weight on V3 (unitless)") # control stream TVV3 = ...*(BWT/70)**1
+    cov_wt_cl <- fixed(0.75) ; label("Allometric exponent of body weight on CL (unitless)") # control stream TVCL = ...*(BWT/70)**0.75
+    cov_wt_vc <- fixed(1) ; label("Allometric exponent of body weight on V2 (unitless)") # control stream TVV2 = ...*(BWT/70)**1
+    cov_wt_q <- fixed(0.75) ; label("Allometric exponent of body weight on Q (unitless)") # control stream TVQ = ...*(BWT/70)**0.75
+    cov_wt_vp <- fixed(1) ; label("Allometric exponent of body weight on V3 (unitless)") # control stream TVV3 = ...*(BWT/70)**1
 
     # Between-subject variability. Table 4 reports IIV as %CV = 100*sqrt(omega^2)
     # (the fixed Q/V3 variances 0.4 are printed as 63.2% = 100*sqrt(0.4)), so
@@ -188,10 +188,10 @@ Wu_2026_bosutinib <- function() {
 
     # Individual parameters. The ETAs on ALAG1 and F1 are 0 FIX in the control
     # stream and are omitted here.
-    cl <- exp(lcl + etalcl + iov_cl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq + etalq) * (WT / 70)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vp
+    cl <- exp(lcl + etalcl + iov_cl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq + etalq) * (WT / 70)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vp
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag)
     fdepot <- exp(lfdepot)

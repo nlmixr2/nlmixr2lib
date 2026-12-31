@@ -109,7 +109,7 @@ Ribba_2024_parkinson_updrs3 <- function() {
     lrbase <- log(20.5); label("Log baseline MDS-UPDRS part III OFF score S0; points (unitless)") # Table 1 part III (off): S0 = 20.5 (95% CI 19.6-21.5)
     ltsmax_updrs_part3 <- log(43.3); label("Log logistic carrying capacity plateau theta for MDS-UPDRS part III OFF; points (unitless)") # Table 1 part III (off): theta = 43.3 (95% CI 40.7-46.2)
     ltprog <- log(122); label("Log logistic progression scale parameter Tprog for MDS-UPDRS part III OFF; points * year (year)") # Table 1 part III (off): Tprog = 122 (95% CI 99-151)
-    e_dose_levodopa_equivalent_updrs_part3 <- -0.6; label("Direct additive effect alpha of normalised LEDD on MDS-UPDRS part III OFF; points per normalised LEDD (unitless)") # Table 1 part III (off): alpha = -0.6 (95% CI -1.13 to -0.1)
+    cov_dose_levodopa_equivalent_updrs_part3 <- -0.6; label("Direct additive effect alpha of normalised LEDD on MDS-UPDRS part III OFF; points per normalised LEDD (unitless)") # Table 1 part III (off): alpha = -0.6 (95% CI -1.13 to -0.1)
     dose_levodopa_equivalent_ref <- fixed(200); label("Reference levodopa-equivalent daily dose used for normalisation (mg/day)") # Results p. 1229: approximate population median LEDD = 200 mg/day
 
     # Inter-individual variability -- Ribba 2024 Table 1 and Supplement p. 5 (uncorrelated).
@@ -118,7 +118,7 @@ Ribba_2024_parkinson_updrs3 <- function() {
     etalrbase ~ log(0.41^2 + 1) # Table 1 part III (off): S0 IIV CV = 41% -> omega^2 = log(0.41^2 + 1) = 0.1554
     etaltsmax_updrs_part3 ~ log(0.23^2 + 1) # Table 1 part III (off): theta IIV CV = 23% -> omega^2 = log(0.23^2 + 1) = 0.0515
     etaltprog ~ log(0.87^2 + 1) # Table 1 part III (off): Tprog IIV CV = 87% -> omega^2 = log(0.87^2 + 1) = 0.5636
-    etae_dose_levodopa_equivalent_updrs_part3 ~ 2.8^2 # Table 1 part III (off): alpha IIV normal SD = 2.8 -> variance = 7.84
+    etacov_dose_levodopa_equivalent_updrs_part3 ~ 2.8^2 # Table 1 part III (off): alpha IIV normal SD = 2.8 -> variance = 7.84
 
     # Residual error -- Ribba 2024 Supplement p. 5 and Results p. 1228 (proportional error)
     propSd_updrs_part3 <- 0.2; label("Proportional residual error SD for MDS-UPDRS part III OFF (fraction)") # Supplement p. 5: b = 0.2 (Results p. 1228: 20%)
@@ -129,8 +129,8 @@ Ribba_2024_parkinson_updrs3 <- function() {
     rbase <- exp(lrbase + etalrbase)
     tsmax_updrs_part3 <- exp(ltsmax_updrs_part3 + etaltsmax_updrs_part3)
     tprog <- exp(ltprog + etaltprog)
-    e_dose_levodopa_equivalent_updrs_part3_i <- e_dose_levodopa_equivalent_updrs_part3 +
-      etae_dose_levodopa_equivalent_updrs_part3
+    cov_dose_levodopa_equivalent_updrs_part3_i <- cov_dose_levodopa_equivalent_updrs_part3 +
+      etacov_dose_levodopa_equivalent_updrs_part3
 
     # Natural-history logistic disease-progression ODE (Methods Eq. 1, offset reading)
     d/dt(updrs_part3_natural) <- (log(2) / tprog) * updrs_part3_natural *
@@ -139,7 +139,7 @@ Ribba_2024_parkinson_updrs3 <- function() {
 
     # Observed MDS-UPDRS part III OFF score with direct symptomatic LEDD offset
     updrs_part3 <- updrs_part3_natural +
-      e_dose_levodopa_equivalent_updrs_part3_i *
+      cov_dose_levodopa_equivalent_updrs_part3_i *
       DOSE_LEVODOPA_EQUIVALENT_MGD / dose_levodopa_equivalent_ref
 
     updrs_part3 ~ prop(propSd_updrs_part3)

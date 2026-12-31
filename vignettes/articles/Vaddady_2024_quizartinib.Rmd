@@ -72,32 +72,32 @@ from **Vaddady 2024 Table 3**; the closed-form covariate relationships come from
 | `lka` absorption rate | 1.10 1/h | Table 3, Eq 10 |
 | `ld1` zero-order input duration | 0.710 h | Table 3 |
 | `lfdepot` Frel at R/R AML reference | 1 (fixed) | Eq 9 (reference level) |
-| `e_wt_cl`, `e_wt_vc` allometric exponents | 0.75, 1 (fixed) | Eq 6 |
-| `e_cyp3a4_inh_strong_cl` | -0.301 | Table 3, Eq 8 |
-| `e_race_black_cl` | -0.261 | Table 3, Eq 8 |
-| `e_sexf_vc` | -0.169 | Table 3, Eq 11 |
-| `e_age_vp` | 0.0152 1/year | Table 3, Eq 13 |
-| `e_nonaml_ka` | -0.188 | Table 3, Eq 10 |
-| `e_cyp3a4_inh_strong_fdepot` | 0.273 | Table 3, Eq 9 |
-| `e_cyp3a4_inh_mod_fdepot` | 0.116 | Table 3, Eq 9 |
-| `e_nonaml_fdepot` | 1.73 (a level, not a fractional change) | Table 3, Eq 9 |
-| `e_trtph_*_fdepot` induction / consolidation / continuation | -0.419 / -0.192 / 0.418 | Table 3, Eq 9 |
+| `cov_wt_cl`, `cov_wt_vc` allometric exponents | 0.75, 1 (fixed) | Eq 6 |
+| `cov_cyp3a4_inh_strong_cl` | -0.301 | Table 3, Eq 8 |
+| `cov_race_black_cl` | -0.261 | Table 3, Eq 8 |
+| `cov_sexf_vc` | -0.169 | Table 3, Eq 11 |
+| `cov_age_vp` | 0.0152 1/year | Table 3, Eq 13 |
+| `cov_nonaml_ka` | -0.188 | Table 3, Eq 10 |
+| `cov_cyp3a4_inh_strong_fdepot` | 0.273 | Table 3, Eq 9 |
+| `cov_cyp3a4_inh_mod_fdepot` | 0.116 | Table 3, Eq 9 |
+| `cov_nonaml_fdepot` | 1.73 (a level, not a fractional change) | Table 3, Eq 9 |
+| `cov_trtph_*_fdepot` induction / consolidation / continuation | -0.419 / -0.192 / 0.418 | Table 3, Eq 9 |
 | `boxcox_fdepot` | -1.28 | Table 3, Eq 2 |
 | `lcl_ac886` AC886 CL/F | 4.61 L/h | Table 3, Eq 17 |
 | `lvc_ac886` AC886 Vc/F | 8.93 L | Table 3, Eq 18 |
 | `lq_ac886` AC886 Q/F | 3.76 L/h | Table 3, Eq 19 |
 | `lvp_ac886` AC886 Vp/F | 68.5 L | Table 3, Eq 20 |
 | `fmet_base` conversion fraction | 0.5 (fixed) | Methods, Eq 16 |
-| `e_nonaml_cl_ac886` | 0.843 | Table 3, Eq 17 |
-| `e_race_black_cl_ac886` | 0.488 | Table 3, Eq 17 |
-| `e_cyp3a4_inh_strong_cl_ac886` | 0.298 | Table 3, Eq 17 |
-| `e_cyp3a4_inh_strong_vc_ac886` | 2.79 | Table 3, Eq 18 |
-| `e_trtph_*_fmet` induction / consolidation / continuation | 0.715 / 0.272 / -0.249 | Table 3, Eq 16 |
+| `cov_nonaml_cl_ac886` | 0.843 | Table 3, Eq 17 |
+| `cov_race_black_cl_ac886` | 0.488 | Table 3, Eq 17 |
+| `cov_cyp3a4_inh_strong_cl_ac886` | 0.298 | Table 3, Eq 17 |
+| `cov_cyp3a4_inh_strong_vc_ac886` | 2.79 | Table 3, Eq 18 |
+| `cov_trtph_*_fmet` induction / consolidation / continuation | 0.715 / 0.272 / -0.249 | Table 3, Eq 16 |
 | IIV variances (`etalcl`, `etalq`, `etalvc`, `etaltlag`, `etalka`, `etald1`) | 0.695, 0.691, 0.186, 0.647, 0.423, 0.821 (as SD) | Table 3 |
 | IIV Frel, AML / non-AML | 0.444 / 0.256 (as SD) | Table 3 |
 | IIV CL AC886, AML / non-AML | 0.740 / 0.516 (as SD) | Table 3 |
 | IIV Vc AC886 | 1.36 (as SD) | Table 3 |
-| `propSd`, `propSd_ac886` | 0.440, 0.452 | Table 3 (AML patients) |
+| `expSd`, `expSd_ac886` | 0.440, 0.452 | Table 3 (AML patients) |
 | Reference subject (75 kg, 47 years, male, R/R AML, no CYP3A, not Black) | n/a | Eq 6, Eq 13, Figure 4 caption |
 | Molecular weights 560.68 / 576.67 g/mol | n/a | Methods |
 | ODE structure | n/a | Figure 1a/1b; Supporting Information NONMEM streams |
@@ -595,7 +595,7 @@ one that can be checked directly against its reported omega, and it is.
   reports 1.73 where every other categorical row reports a fractional change;
   the control stream confirms it (`F1AML2 = THETA(12)` directly, not
   `1 + THETA(12)`). The model applies it as
-  `1 + (e_nonaml_fdepot - 1) * (1 - DIS_AML)` so the published 1.73 stays
+  `1 + (cov_nonaml_fdepot - 1) * (1 - DIS_AML)` so the published 1.73 stays
   verbatim in `ini()`.
 * **All three treatment phases carry their own indicator.** The `TRTPH_<phase>`
   family preamble normally folds a protocol's induction phase into the

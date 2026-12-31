@@ -92,18 +92,18 @@ Valke_2024_factorviii <- function() {
     lvp <- log(9.16) ; label("Peripheral volume V2 at the reference 70 kg (dL)")                    # Valke 2024 Table 2: V2 = 9.16 dL/70 kg (RSE 32.3%)
 
     # A priori allometric exponents, held fixed by the authors.
-    e_wt_cl <- fixed(0.75) ; label("Allometric exponent of (WT / 70) on CL and Q (unitless)")       # Valke 2024 Supplementary Methods Eq. 1: "theta_exp is an exponent fixed at 0.75 for CL and Q"
-    e_wt_vc <- fixed(1.00) ; label("Allometric exponent of (WT / 70) on V1 and V2 (unitless)")      # Valke 2024 Supplementary Methods Eq. 1: "... and 1 for V1 and V2"
+    cov_wt_cl <- fixed(0.75) ; label("Allometric exponent of (WT / 70) on CL and Q (unitless)")       # Valke 2024 Supplementary Methods Eq. 1: "theta_exp is an exponent fixed at 0.75 for CL and Q"
+    cov_wt_vc <- fixed(1.00) ; label("Allometric exponent of (WT / 70) on V1 and V2 (unitless)")      # Valke 2024 Supplementary Methods Eq. 1: "... and 1 for V1 and V2"
 
     # Categorical covariate effect, multiplicative in the theta^flag form of
     # Valke 2024 Supplementary Methods Eq. 6.
-    e_ada_pos_cl <- 1.53 ; label("Multiplicative factor on CL for NBA inhibitor-positive patients (unitless)")   # Valke 2024 Table 2: Positive NBA on CL (%) = 153
+    cov_ada_pos_cl <- 1.53 ; label("Multiplicative factor on CL for NBA inhibitor-positive patients (unitless)")   # Valke 2024 Table 2: Positive NBA on CL (%) = 153
 
     # Bioanalytical assay effects, applied to CSA-assayed rows
     # (ASSAY_OSA = 0). Same theta^flag form (Supplementary Methods Eq. 6).
-    e_assay_osa_cc     <- 0.939 ; label("Multiplicative factor on predicted FVIII activity for CSA- vs OSA-assayed samples (unitless)")   # Valke 2024 Table 2: Correction factor CSA = 0.939 (RSE 2.2%)
-    e_assay_osa_propsd <- 0.840 ; label("Multiplicative factor on the proportional residual SD for CSA- vs OSA-assayed samples (unitless)") # Valke 2024 Table 2: proportional error CSA 21.0% / OSA 25.0% = 0.840
-    e_assay_osa_addsd  <- 5.012 ; label("Multiplicative factor on the additive residual SD for CSA- vs OSA-assayed samples (unitless)")     # Valke 2024 Table 2: additive error CSA 4.28 / OSA 0.854 IU/dL = 5.012
+    cov_assay_osa_cc     <- 0.939 ; label("Multiplicative factor on predicted FVIII activity for CSA- vs OSA-assayed samples (unitless)")   # Valke 2024 Table 2: Correction factor CSA = 0.939 (RSE 2.2%)
+    cov_assay_osa_propsd <- 0.840 ; label("Multiplicative factor on the proportional residual SD for CSA- vs OSA-assayed samples (unitless)") # Valke 2024 Table 2: proportional error CSA 21.0% / OSA 25.0% = 0.840
+    cov_assay_osa_addsd  <- 5.012 ; label("Multiplicative factor on the additive residual SD for CSA- vs OSA-assayed samples (unitless)")     # Valke 2024 Table 2: additive error CSA 4.28 / OSA 0.854 IU/dL = 5.012
 
     # Correlated exponential IIV on CL and V1 (Supplementary Methods Eq. 2:
     # theta_i = theta_popPK * exp(eta_i)). The reported IIV percentages are
@@ -116,7 +116,7 @@ Valke_2024_factorviii <- function() {
 
     # Combined residual error. The values below are the OSA (reference)
     # magnitudes; the CSA magnitudes are reached through the
-    # e_assay_osa_* multipliers in model().
+    # cov_assay_osa_* multipliers in model().
     propSd <- 0.250 ; label("Proportional residual SD for OSA-assayed FVIII activity (fraction)")   # Valke 2024 Table 2: Proportional error OSA = 25.0% (RSE 6.6%)
     addSd  <- 0.854 ; label("Additive residual SD for OSA-assayed FVIII activity (IU/dL)")          # Valke 2024 Table 2: Additive error OSA = 0.854 IU/dL (RSE 26.5%)
   })
@@ -126,14 +126,14 @@ Valke_2024_factorviii <- function() {
     ws <- WT / 70
 
     # NBA inhibitor effect on CL, multiplicative (Supplementary Eq. 6).
-    inh_eff_cl <- e_ada_pos_cl ^ ADA_POS
+    inh_eff_cl <- cov_ada_pos_cl ^ ADA_POS
 
     # Individual PK parameters. IIV is carried on CL and V1 only; Q and V2
     # were estimated without IIV.
-    cl <- exp(lcl + etalcl) * ws ^ e_wt_cl * inh_eff_cl
-    vc <- exp(lvc + etalvc) * ws ^ e_wt_vc
-    q  <- exp(lq)           * ws ^ e_wt_cl
-    vp <- exp(lvp)          * ws ^ e_wt_vc
+    cl <- exp(lcl + etalcl) * ws ^ cov_wt_cl * inh_eff_cl
+    vc <- exp(lvc + etalvc) * ws ^ cov_wt_vc
+    q  <- exp(lq)           * ws ^ cov_wt_cl
+    vp <- exp(lvp)          * ws ^ cov_wt_vc
 
     # Micro-constants for the explicit two-compartment ODEs.
     kel <- cl / vc
@@ -153,12 +153,12 @@ Valke_2024_factorviii <- function() {
 
     # Chromogenic-assay (CSA) rows read 0.939x the one-stage value and carry
     # their own residual-error magnitudes. ASSAY_OSA = 1 leaves every
-    # multiplier at 1; ASSAY_OSA = 0 applies each e_assay_osa_* factor once.
+    # multiplier at 1; ASSAY_OSA = 0 applies each cov_assay_osa_* factor once.
     assay_csa <- 1 - ASSAY_OSA
-    Cc <- fviii * e_assay_osa_cc ^ assay_csa
+    Cc <- fviii * cov_assay_osa_cc ^ assay_csa
 
-    propSd_eff <- propSd * e_assay_osa_propsd ^ assay_csa
-    addSd_eff  <- addSd  * e_assay_osa_addsd  ^ assay_csa
+    propSd_eff <- propSd * cov_assay_osa_propsd ^ assay_csa
+    addSd_eff  <- addSd  * cov_assay_osa_addsd  ^ assay_csa
     Cc ~ add(addSd_eff) + prop(propSd_eff)
   })
 }

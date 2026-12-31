@@ -70,16 +70,16 @@ The same information is available programmatically via
 | `lka` (k12, 1/h) | `fixed(log(0.44))` | `fixed(log(2.31))` | Table 3 / Table 5 'k12'; Results 'Atazanavir model' / 'Ritonavir model' |
 | `lcl` (CL/F, L/h) | `fixed(log(10))` | `fixed(log(12.8))` | Table 3 / Table 5 'CL/F' |
 | `lvc` (Vc, L) | `fixed(log(63.4))` | `fixed(log(105))` | Table 3 / Table 5 'Vc' |
-| `e_wt_cl`, `e_wt_vc` | `fixed(0.75)`, `fixed(1)` | not applied | Results 'Atazanavir model' (allometric exponents) |
+| `cov_wt_cl`, `cov_wt_vc` | `fixed(0.75)`, `fixed(1)` | not applied | Results 'Atazanavir model' (allometric exponents) |
 | `lfhair` (Frac) | `log(0.16)` | `log(0.18)` | Table 3 / Table 5 'Frac' |
 | `lvhair` (Vh, L) | `fixed(log(1))` | `fixed(log(1))` | Table 3 / Table 5 'Vh' |
-| `e_occ_enrol_fhair` | -0.30 | -0.42 | Table 3 / Table 5 'Occasion (Enrolment)_Frac' |
-| `e_adherence_vas_fhair` | 0.02 | 0.02 | Table 3 / Table 5 'Adherence score_Frac' |
-| `e_bmi_for_age_thin_fhair` | 0.54 | -- | Table 3 'Body Mass Index-for-age (Thin)_Frac' |
-| `e_bmi_for_age_overweight_fhair` | -0.21 | -- | Table 3 'Body Mass Index-for-age (Over-weight)_Frac' |
-| `e_caregiver_parent_fhair` | 0.53 | -- | Table 3 'Guardian (Parent)_Frac' |
-| `e_caregiver_aunt_uncle_fhair` | 0.12 | -- | Table 3 'Guardian (Uncle/Aunt)_Frac' |
-| `e_caregiver_sibling_fhair` | -0.54 | -- | Table 3 'Guardian (Sibling)_Frac' |
+| `cov_occ_enrol_fhair` | -0.30 | -0.42 | Table 3 / Table 5 'Occasion (Enrolment)_Frac' |
+| `cov_adherence_vas_fhair` | 0.02 | 0.02 | Table 3 / Table 5 'Adherence score_Frac' |
+| `cov_bmi_for_age_thin_fhair` | 0.54 | -- | Table 3 'Body Mass Index-for-age (Thin)_Frac' |
+| `cov_bmi_for_age_overweight_fhair` | -0.21 | -- | Table 3 'Body Mass Index-for-age (Over-weight)_Frac' |
+| `cov_caregiver_parent_fhair` | 0.53 | -- | Table 3 'Guardian (Parent)_Frac' |
+| `cov_caregiver_aunt_uncle_fhair` | 0.12 | -- | Table 3 'Guardian (Uncle/Aunt)_Frac' |
+| `cov_caregiver_sibling_fhair` | -0.54 | -- | Table 3 'Guardian (Sibling)_Frac' |
 | `etalka` | `fixed(0.45)` | `fixed(0.45)` | Table 3 / Table 5 'Variability', k12 row |
 | `etalcl` | 1.04 | 0.28 | Table 3 / Table 5 'Variability', CL/F row |
 | `etalvc` | `fixed(0.50)` | `fixed(0.50)` | Table 3 / Table 5 'Variability', Vc row |

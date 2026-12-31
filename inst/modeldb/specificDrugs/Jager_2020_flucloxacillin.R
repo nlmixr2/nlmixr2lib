@@ -116,8 +116,8 @@ Jager_2020_flucloxacillin <- function() {
     # ----------------------------------------------------------------
     # Covariate exponents (main-text Equations 4-5; Table 2 'Covariates')
     # ----------------------------------------------------------------
-    e_alb_bmax_pb <- 1.51;  label("Exponent on (ALB / 20) for Bmax (unitless)")    # Table 2 covariate 'albumin' = 1.51 [28.6%]; bootstrap 1.52 (0.521-2.50); Equation 4
-    e_crcl_cl     <- 0.809; label("Exponent on (CRCL / 90) for unbound CL (unitless)") # Table 2 covariate 'eGFR' = 0.809 [24.2%]; bootstrap 0.809 (0.365-1.02); Equation 5
+    cov_alb_bmax_pb <- 1.51;  label("Exponent on (ALB / 20) for Bmax (unitless)")    # Table 2 covariate 'albumin' = 1.51 [28.6%]; bootstrap 1.52 (0.521-2.50); Equation 4
+    cov_crcl_cl     <- 0.809; label("Exponent on (CRCL / 90) for unbound CL (unitless)") # Table 2 covariate 'eGFR' = 0.809 [24.2%]; bootstrap 0.809 (0.365-1.02); Equation 5
 
     # ----------------------------------------------------------------
     # Between-patient variability (Table 2 'BPV', %CV; exponential per
@@ -145,14 +145,14 @@ Jager_2020_flucloxacillin <- function() {
     # 1. Individual unbound disposition parameters. CL carries the
     #    CKD-EPI eGFR power term (Equation 5); V1, V2 and Q are typical
     #    values only.
-    cl <- exp(lcl + etalcl) * (CRCL / 90)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 90)^cov_crcl_cl
     vc <- exp(lvc)
     vp <- exp(lvp)
     q  <- exp(lq)
 
     # 2. Binding capacity with the albumin power term (Equation 4) and
     #    the dissociation constant, both in mmol/L.
-    bmax_pb <- exp(lbmax_pb + etalbmax_pb) * (ALB / 20)^e_alb_bmax_pb
+    bmax_pb <- exp(lbmax_pb + etalbmax_pb) * (ALB / 20)^cov_alb_bmax_pb
     kd_pb   <- exp(lkd_pb)
 
     # 3. Micro-constants

@@ -71,12 +71,12 @@ follows the deposited control stream `run57.mod` (ESM pp. 2-6).
 | `lthalf_kdeg` | 423 week | Table 2; `run57.mod` `LOG(2)/(168*THETA(10))` |
 | `lthalf_ktrd`, `lthalf_ktrp` | 4.90, 62.6 week | Table 2 |
 | `boxcox_lktau` | -0.631 | Table 2; `run57.mod` `ETAKTT = (EXP(ETAKT)**BXCXK-1)/BXCXK` |
-| `e_wt_cl`, `e_wt_vc`, `e_wt_krate` | 0.75, 1, -0.25 (fixed) | Methods; Table 2 footnote; `run57.mod` |
-| `e_age_ksyn`, `e_age_kdeg`, `e_age_fixa` | -0.704, -1.57, 0.0395 | Table 2 (age / 35) |
-| `e_form_p1_ksyn`, `e_form_p2_ksyn` | 0.356, 0.658 | Table 2 |
-| `e_wt_ktau` | 1.08 | Table 2 (WT / 70) |
-| `e_study1002_rbase`, `e_study1034_rbase` | 0.788, 0.994 | Table 2 |
-| `e_study1010_fixa`, `e_study1036_fixa` | 0.252, 0.173 | Table 2 |
+| `cov_wt_cl`, `cov_wt_vc`, `cov_wt_krate` | 0.75, 1, -0.25 (fixed) | Methods; Table 2 footnote; `run57.mod` |
+| `cov_age_ksyn`, `cov_age_kdeg`, `cov_age_fixa` | -0.704, -1.57, 0.0395 | Table 2 (age / 35) |
+| `cov_form_p1_ksyn`, `cov_form_p2_ksyn` | 0.356, 0.658 | Table 2 |
+| `cov_wt_ktau` | 1.08 | Table 2 (WT / 70) |
+| `cov_study1002_rbase`, `cov_study1034_rbase` | 0.788, 0.994 | Table 2 |
+| `cov_study1010_fixa`, `cov_study1036_fixa` | 0.252, 0.173 | Table 2 |
 | `e_study*_expSd` (1002, 1010, 1034, 1036, C037) | 1.32, 0.545, 0.843, -0.245, 0.305 | Table 2 |
 | `expSd` | 0.276 | Table 2 (SD; `$SIGMA 1 FIX`) |
 | `etalrbase`, `etalktau` | 0.419, 0.657 | Table 2 (variances) |

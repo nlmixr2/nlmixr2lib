@@ -422,7 +422,7 @@ deterministic AUC0-tau = Dose/CL gate above pins the structural PK exactly.
   exponential-model variability as a %CV equal to the square root of the
   variance (the residual `variance was 0.35 (59% CV)`, and `sqrt(0.352) =
   0.593`). Each variance in `ini()` is therefore `(%CV / 100)^2`, and the PK
-  residual proportional SD is `sqrt(0.352) = 0.5933`.
+  residual SD on the log scale is `expSd = sqrt(0.352) = 0.5933`.
 * **IIV on the PT exponent (Table 3 vs Results p. 89).** Table 3 prints the
   6.61% CV interindividual variability on the row for `n` (the declining-exponent
   slope), but the Results text (p. 89) describes it as variability `in the
@@ -434,7 +434,7 @@ deterministic AUC0-tau = Dose/CL gate above pins the structural PK exactly.
   maintainers flagged Table 3's row placement for an author query (error tier).
 * **New canonical parameter `powdec`.** `lpowdec` / `powdec` (reciprocal
   concentration, the slope of a concentration-dependent declining exponent) was
-  registered with this extraction; its covariate effect `e_crcl_powdec` carries
+  registered with this extraction; its covariate effect `cov_crcl_powdec` carries
   the `+2.33 %/(mL/min)` Table 3 term.
 * **Creatinine clearance centring.** The PT covariate effects are centred at
   96.9 mL/min (the Table 1 median creatinine clearance; Table 6 rounds the ACS

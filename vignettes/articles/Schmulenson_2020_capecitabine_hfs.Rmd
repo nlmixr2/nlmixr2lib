@@ -112,7 +112,7 @@ collected, so dose could not be normalised by body-surface area.
 | `b2` | -1.80 | Table 3; Supplement THETA(2) |
 | `b3` | -2.08 | Table 3; Supplement THETA(3) |
 | `lmet` | log(1.09 cycle) | Table 3; Supplement THETA(4) |
-| `e_dose_alpha1` | 8.33e-4 per mg/day | Table 3 (Theta Dose); Supplement THETA(5) |
+| `cov_dose_alpha1` | 8.33e-4 per mg/day | Table 3 (Theta Dose); Supplement THETA(5) |
 | `etaalpha1` | 1.12^2 = 1.2544, additive | Table 3 (SD); Supplement OMEGA 1.25 |
 | `etalmet` | 0.542^2 = 0.2938, exponential | Table 3 (SD); Supplement OMEGA 0.294 |
 

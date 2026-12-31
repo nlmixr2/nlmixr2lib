@@ -108,7 +108,7 @@ The same information is available programmatically via
 |----------------------|-------|-----------------|
 | Two-compartment PK, first-order absorption | -- | Methods "Time-course study"; Figure 2 |
 | `lka`, `lvc`, `lcl`, `lq`, `lvp` (male) | 2.352 1/h, 9.628 L/kg, 15.16 L/h/kg, 5.305 L/h/kg, 7.742 L/kg | Read back from the Figure 6 male fitted line (not printed) |
-| `e_sexf_*` (female) | ka 1.344 1/h, V1/F 3.339 L/kg, CL/F 1.830 L/h/kg, Q/F 2.161 L/h/kg, V2/F 2.537 L/kg | Read back from the Figure 6 female fitted line (not printed) |
+| `cov_sexf_*` (female) | ka 1.344 1/h, V1/F 3.339 L/kg, CL/F 1.830 L/h/kg, Q/F 2.161 L/h/kg, V2/F 2.537 L/kg | Read back from the Figure 6 female fitted line (not printed) |
 | Effect compartment `dCe/dt = ke0 (Cp - Ce)` | -- | Equation 5; Figure 2 |
 | `lke0` | log(ln 2 / 1.4) | Discussion: CNS equilibration half-life 1.4 h |
 | `RO = Emax Ce / (EC50 + Ce)` | -- | Equations 3-4 ("sigmoid Emax model (Equation 4)", i.e. Hill coefficient 1) |

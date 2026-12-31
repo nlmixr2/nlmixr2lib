@@ -84,7 +84,7 @@ Yu_2021_polymyxinB <- function() {
 
     # Covariate effect on CL -- Yu 2021 Eq. 1 and Table 2:
     # CL (L/h) = TVCL * (CrCL / 80)^theta2.
-    e_crcl_cl <- 0.408 ; label("Power exponent on (CRCL / 80 mL/min) for CL (unitless)") # Table 2, row 'CrCL on CL (theta2)' = 0.408 (RSE 18.7%); Eq. 1
+    cov_crcl_cl <- 0.408 ; label("Power exponent on (CRCL / 80 mL/min) for CL (unitless)") # Table 2, row 'CrCL on CL (theta2)' = 0.408 (RSE 18.7%); Eq. 1
 
     # Inter-individual variability -- Yu 2021 Methods 2.3 (exponential BSV) and
     # Table 2. Table 2 footnote a prints BSV = sqrt(exp(omega^2) - 1) (with the
@@ -100,7 +100,7 @@ Yu_2021_polymyxinB <- function() {
 
   model({
     # Individual parameters -- Yu 2021 Eq. 1-2 and Table 2.
-    cl <- exp(lcl + etalcl) * (CRCL / 80)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 80)^cov_crcl_cl
     vc <- exp(lvc)
 
     # Micro-constant

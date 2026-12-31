@@ -216,11 +216,11 @@ Assmus_2025_benznidazole_qpcr <- function() {
 
     lfdepot <- fixed(log(1)); label("Relative oral bioavailability F (fraction)")  # Assmus 2025 Table 2: "Relative oral bioavailability, F: 1 fixed"
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/65) for CL/F (unitless)")  # Assmus 2025 Methods: allometric function on clearance (exponent 0.75), standardized to 65 kg
-    e_wt_vc <- fixed(1.0);  label("Allometric exponent on (WT/65) for V/F (unitless)")   # Assmus 2025 Methods: "... and volume (exponent 1) parameters"
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/65) for CL/F (unitless)")  # Assmus 2025 Methods: allometric function on clearance (exponent 0.75), standardized to 65 kg
+    cov_wt_vc <- fixed(1.0);  label("Allometric exponent on (WT/65) for V/F (unitless)")   # Assmus 2025 Methods: "... and volume (exponent 1) parameters"
 
-    e_conmed_fosravuconazole_cl <- 0.177;  label("Fractional increase in CL/F with concomitant fosravuconazole (unitless)")  # Assmus 2025 Table 2: "Co-administration of E1224 on CL/F (%) 17.7" (RSE 28.9%; bootstrap 95% CI 8.18-27.3)
-    e_sexf_fdepot               <- -0.129; label("Fractional change in F in men (SEXF = 0) relative to the female reference (unitless)")  # Assmus 2025 Table 2: "Sex effect on F (reference: female) (%) -12.9" (RSE 23.0%; bootstrap 95% CI -18.6 to -6.9)
+    cov_conmed_fosravuconazole_cl <- 0.177;  label("Fractional increase in CL/F with concomitant fosravuconazole (unitless)")  # Assmus 2025 Table 2: "Co-administration of E1224 on CL/F (%) 17.7" (RSE 28.9%; bootstrap 95% CI 8.18-27.3)
+    cov_sexf_fdepot               <- -0.129; label("Fractional change in F in men (SEXF = 0) relative to the female reference (unitless)")  # Assmus 2025 Table 2: "Sex effect on F (reference: female) (%) -12.9" (RSE 23.0%; bootstrap 95% CI -18.6 to -6.9)
 
     etalmtt    ~ log(1 + 0.616^2)  # Assmus 2025 Table 2: IIV MTT 61.6% CV (RSE 15.6%; bootstrap 95% CI 35.0-75.3)
     etalcl     ~ log(1 + 0.189^2)  # Assmus 2025 Table 2: IIV CL/F 18.9% CV (RSE 16.8%; bootstrap 95% CI 12.6-25.3)
@@ -233,11 +233,11 @@ Assmus_2025_benznidazole_qpcr <- function() {
     # beta binomial regression in the mITT population (n = 201, placebo
     # included) with x = AUCinf. Table 3 reports the two slopes as odds
     # ratios per unit predictor, so they enter as their natural logs.
-    e_auc_logit <- log(0.9995)
+    cov_auc_logit <- log(0.9995)
     label("Additive shift on the qPCR-positivity logit per cumulative AUCinf; logit units (1/(mg*h/L))")
     # Assmus 2025 Table 3, mITT including placebo, AUCinf column: OR 0.9995 [0.9994, 0.9997], p < 0.001.
 
-    e_ct_tcruzi_base_logit <- log(0.9021)
+    cov_ct_tcruzi_base_logit <- log(0.9021)
     label("Additive shift on the qPCR-positivity logit per baseline Ct cycle; logit units (unitless)")
     # Assmus 2025 Table 3, mITT including placebo, AUCinf column: OR for the Ct value 0.9021 [0.8024, 1.0142], p = 0.085.
 
@@ -267,11 +267,11 @@ Assmus_2025_benznidazole_qpcr <- function() {
   model({
     # ---- Pharmacokinetic layer -------------------------------------
     mtt <- exp(lmtt + etalmtt)
-    cl  <- exp(lcl + etalcl) * (WT / 65)^e_wt_cl *
-      (1 + e_conmed_fosravuconazole_cl * CONMED_FOSRAVUCONAZOLE)
-    vc  <- exp(lvc) * (WT / 65)^e_wt_vc
+    cl  <- exp(lcl + etalcl) * (WT / 65)^cov_wt_cl *
+      (1 + cov_conmed_fosravuconazole_cl * CONMED_FOSRAVUCONAZOLE)
+    vc  <- exp(lvc) * (WT / 65)^cov_wt_vc
 
-    fdepot <- exp(lfdepot + etalfdepot) * (1 + e_sexf_fdepot * (1 - SEXF))
+    fdepot <- exp(lfdepot + etalfdepot) * (1 + cov_sexf_fdepot * (1 - SEXF))
 
     # Assmus 2025 Fig 2: ktr = (1 + n) / MTT with n = 1 transit
     # compartment, so gut -> transit1 -> central are two sequential
@@ -308,8 +308,8 @@ Assmus_2025_benznidazole_qpcr <- function() {
     # result across N follow-up visits, is a pure post-processing step on
     # p and is applied in the validation vignette rather than here (N is
     # a per-patient visit count, not a model state).
-    pqpcr <- expit(b0_qpcr + e_auc_logit * auc_central +
-                     e_ct_tcruzi_base_logit * CT_TCRUZI_BASE)
+    pqpcr <- expit(b0_qpcr + cov_auc_logit * auc_central +
+                     cov_ct_tcruzi_base_logit * CT_TCRUZI_BASE)
 
     # Benznidazole concentration in dried blood spots (mg/L). This is the
     # only endpoint with a published residual-error model; pqpcr above is

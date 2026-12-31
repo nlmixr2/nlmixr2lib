@@ -35,7 +35,7 @@ Maranchick_2026_pyrazinamide <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (HIV-negative; children with TB alone)",
-      notes = "1 = TB/HIV coinfected (n = 44), 0 = TB only (n = 41). Time-fixed per subject. Applied as an exponential effect on apparent clearance: cl = cl_typ * exp(e_hiv_pos_cl * HIV_POS) with e_hiv_pos_cl = 0.17 (Maranchick 2026 Table 2, row 'Exponent, HIV+ on Cl/F'). exp(0.17) - 1 = 0.185, matching the Results statement that children with TB/HIV had clearance 18.5% faster than children with TB alone. HIV medications (abacavir, dolutegravir, efavirenz, lopinavir/ritonavir) were tested separately as covariates but did not improve model fit.",
+      notes = "1 = TB/HIV coinfected (n = 44), 0 = TB only (n = 41). Time-fixed per subject. Applied as an exponential effect on apparent clearance: cl = cl_typ * exp(cov_hiv_pos_cl * HIV_POS) with cov_hiv_pos_cl = 0.17 (Maranchick 2026 Table 2, row 'Exponent, HIV+ on Cl/F'). exp(0.17) - 1 = 0.185, matching the Results statement that children with TB/HIV had clearance 18.5% faster than children with TB alone. HIV medications (abacavir, dolutegravir, efavirenz, lopinavir/ritonavir) were tested separately as covariates but did not improve model fit.",
       source_name = "HIV+"
     )
   )
@@ -68,13 +68,13 @@ Maranchick_2026_pyrazinamide <- function() {
     # for each), not fixed at the canonical 0.75 / 1. Results 'Pyrazinamide':
     # 'Weight was allometrically scaled using estimated coefficients on Cl/F
     # (Cl/F*(Weight/15)^0.7) and V/F (V/F*(Weight/15)^0.79)'.
-    e_wt_cl <- 0.70; label("Allometric exponent on CL/F (unitless)")                           # Table 2 PZA 'Exponent, BWonCl/F' = 0.70 (RSE 9.74)
-    e_wt_vc <- 0.79; label("Allometric exponent on V/F (unitless)")                            # Table 2 PZA 'Exponent, BWonV/F' = 0.79 (RSE 6.64)
+    cov_wt_cl <- 0.70; label("Allometric exponent on CL/F (unitless)")                           # Table 2 PZA 'Exponent, BWonCl/F' = 0.70 (RSE 9.74)
+    cov_wt_vc <- 0.79; label("Allometric exponent on V/F (unitless)")                            # Table 2 PZA 'Exponent, BWonV/F' = 0.79 (RSE 6.64)
 
     # HIV coinfection effect on clearance, exponential on the log-parameter scale:
-    # cl = cl_typ * exp(e_hiv_pos_cl * HIV_POS). exp(0.17) - 1 = 0.185, reproducing
+    # cl = cl_typ * exp(cov_hiv_pos_cl * HIV_POS). exp(0.17) - 1 = 0.185, reproducing
     # the Results statement of 18.5% faster clearance in children with TB/HIV.
-    e_hiv_pos_cl <- 0.17; label("Exponential effect of HIV-positive status on CL/F (unitless)")  # Table 2 PZA 'Exponent, HIV+ on Cl/F' = 0.17 (RSE 31.29)
+    cov_hiv_pos_cl <- 0.17; label("Exponential effect of HIV-positive status on CL/F (unitless)")  # Table 2 PZA 'Exponent, HIV+ on Cl/F' = 0.17 (RSE 31.29)
 
     # Inter-individual variability. Table 2 reports the SD of the random effects
     # first and the corresponding coefficient of variation in parentheses (per the
@@ -97,8 +97,8 @@ Maranchick_2026_pyrazinamide <- function() {
     # HIV coinfection accelerates apparent clearance.
     tlag <- exp(ltlag + etaltlag)
     ka   <- exp(lka + etalka)
-    vc   <- exp(lvc + etalvc) * (WT / 15)^e_wt_vc
-    cl   <- exp(lcl + etalcl) * (WT / 15)^e_wt_cl * exp(e_hiv_pos_cl * HIV_POS)
+    vc   <- exp(lvc + etalvc) * (WT / 15)^cov_wt_vc
+    cl   <- exp(lcl + etalcl) * (WT / 15)^cov_wt_cl * exp(cov_hiv_pos_cl * HIV_POS)
 
     kel <- cl / vc
 

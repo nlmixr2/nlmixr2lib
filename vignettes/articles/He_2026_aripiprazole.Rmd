@@ -68,9 +68,9 @@ P(below 150 | not above 500), not an unconditional probability.
 | Model form (binary logistic, logit link) | -- | Methods, Statistical Analysis; Results, multivariate logistic regression |
 | Covariate coding | Gender F = 0 / M = 1; dose continuous (mg/day); valproate Y = 1 / N = 0 | Table 3 |
 | `logit_ref` | 3.825 | Results, logistic regression equation (constant) |
-| `e_sexm_logit` | 1.367 | Results equation; OR 3.922 (1.732-9.169), Abstract and Results |
-| `e_dose_ari_logit` | -0.645 | Results equation; OR 0.525 (0.444-0.608), Abstract and Results |
-| `e_conmed_vpa_logit` | 1.472 | Results equation; OR 4.360 (2.013-9.883), Abstract and Results |
+| `cov_sexm_logit` | 1.367 | Results equation; OR 3.922 (1.732-9.169), Abstract and Results |
+| `cov_dose_ari_logit` | -0.645 | Results equation; OR 0.525 (0.444-0.608), Abstract and Results |
+| `cov_conmed_vpa_logit` | 1.472 | Results equation; OR 4.360 (2.013-9.883), Abstract and Results |
 | `addSd_prob_subtherapeutic` | 0.001, fixed | not from source; placeholder (see Assumptions) |
 | Worked nomogram example | female, 10 mg/day, no valproate: 6.85% | Results, Establishment of the Nomogram Prediction Model |
 | ROC operating point | cutoff 19.4%, sensitivity 89.4%, specificity 81.6% | Results, ROC paragraph |
@@ -89,7 +89,7 @@ overlap. All three rows pass.
 ```{r or-consistency}
 coefs <- tibble::tibble(
   term = c("Male sex", "Daily dose (per mg/day)", "Concomitant valproate"),
-  parameter = c("e_sexm_logit", "e_dose_ari_logit", "e_conmed_vpa_logit"),
+  parameter = c("cov_sexm_logit", "cov_dose_ari_logit", "cov_conmed_vpa_logit"),
   printed_or = c(3.922, 0.525, 4.360)
 ) |>
   dplyr::mutate(

@@ -85,12 +85,12 @@ Li_2023_HFB30132A <- function() {
     lq2 <- log(0.0022); label("Intercompartmental clearance Q3, central <-> peripheral2, at RBC 4.73 x 10^12/L and HGB 147.5 g/L (L/h)") # Table 5 'Q3' = 0.0022; equation 'Q3 = 0.0022 x (RBC/4.73)^-4.2 x (HGB/147.5)^4.3 (L/h)'
     lvp2 <- log(33.1); label("Peripheral volume V3 (L)") # Table 5 'V3' = 33.10; equation 'V3 = 33 x exp(eta)'
 
-    e_tbili_vc <- 0.30; label("Power exponent of TBILI/7.85 on V1 (unitless)") # Table 5 'V1BILI1' = 0.30
-    e_tbili_q <- -1.18; label("Power exponent of TBILI/7.85 on Q2 (unitless)") # Table 5 'Q2BILI1' = -1.18
-    e_wt_vp <- 6.00; label("Power exponent of WT/64.58 on V2 (unitless)") # Table 5 'V2WEIGHTBL1' = 6.00 (SE 0.00029, RSE 0.0049%)
-    e_mono_vp <- -2.20; label("Power exponent of monocyte count/0.34 on V2 (unitless)") # Table 5 'V2MONO1' = -2.20
-    e_rbc_q2 <- -4.16; label("Power exponent of RBC/4.73 on Q3 (unitless)") # Table 5 'Q3RBC1' = -4.16
-    e_hgb_q2 <- 4.30; label("Power exponent of HGB/147.5 on Q3 (unitless)") # Table 5 'Q3HGB1' = 4.30
+    cov_tbili_vc <- 0.30; label("Power exponent of TBILI/7.85 on V1 (unitless)") # Table 5 'V1BILI1' = 0.30
+    cov_tbili_q <- -1.18; label("Power exponent of TBILI/7.85 on Q2 (unitless)") # Table 5 'Q2BILI1' = -1.18
+    cov_wt_vp <- 6.00; label("Power exponent of WT/64.58 on V2 (unitless)") # Table 5 'V2WEIGHTBL1' = 6.00 (SE 0.00029, RSE 0.0049%)
+    cov_mono_vp <- -2.20; label("Power exponent of monocyte count/0.34 on V2 (unitless)") # Table 5 'V2MONO1' = -2.20
+    cov_rbc_q2 <- -4.16; label("Power exponent of RBC/4.73 on Q3 (unitless)") # Table 5 'Q3RBC1' = -4.16
+    cov_hgb_q2 <- 4.30; label("Power exponent of HGB/147.5 on Q3 (unitless)") # Table 5 'Q3HGB1' = 4.30
 
     etalvc ~ 0.0102 # Table 5 'etaV1_IIV' = 0.0102 (CV 10.10%, shrinkage 14.50%)
     etalvp ~ 0.0529 # Table 5 'etaV2_IIV' = 0.0529 (CV 23.00%, shrinkage 51.80%)
@@ -99,12 +99,12 @@ Li_2023_HFB30132A <- function() {
     propSd <- 0.2032; label("Proportional residual error (fraction)") # Table 5 'sigmaProp' = 0.0413 read as a NONMEM SIGMA variance, SD = sqrt(0.0413) = 0.2032
   })
   model({
-    vc <- exp(lvc + etalvc) * (TBILI / 7.85)^e_tbili_vc
-    vp <- exp(lvp + etalvp) * (WT / 64.58)^e_wt_vp * (MONO_ABS / 340)^e_mono_vp
+    vc <- exp(lvc + etalvc) * (TBILI / 7.85)^cov_tbili_vc
+    vp <- exp(lvp + etalvp) * (WT / 64.58)^cov_wt_vp * (MONO_ABS / 340)^cov_mono_vp
     vp2 <- exp(lvp2 + etalvp2)
     cl <- exp(lcl)
-    q <- exp(lq) * (TBILI / 7.85)^e_tbili_q
-    q2 <- exp(lq2) * (RBC / 4.73)^e_rbc_q2 * (HGB / 147.5)^e_hgb_q2
+    q <- exp(lq) * (TBILI / 7.85)^cov_tbili_q
+    q2 <- exp(lq2) * (RBC / 4.73)^cov_rbc_q2 * (HGB / 147.5)^cov_hgb_q2
 
     kel <- cl / vc
     k12 <- q / vc

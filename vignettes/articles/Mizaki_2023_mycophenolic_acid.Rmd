@@ -61,8 +61,8 @@ The same information is available programmatically via
 | `lvp` (V2/F) | 336.03 L | Table 2 |
 | `lq` (Q/F) | 26.44 L/h | Table 2 |
 | `lmtt` (MTT) | 0.45 h | Table 2 |
-| `e_crcl_cl` | 0.78 | Table 2 'Effect CLcr on CL' |
-| `e_alb_cl` | -0.88 | Table 2 'Effect Alb on CL' |
+| `cov_crcl_cl` | 0.78 | Table 2 'Effect CLcr on CL' |
+| `cov_alb_cl` | -0.88 | Table 2 'Effect Alb on CL' |
 | Power covariate form with medians CLcr 6.2 L/h, Alb 3.6 g/dL | -- | Additional file 2 footnote |
 | IIV V1, CL, MTT | 86.96%, 32.23%, 58.50% CV | Table 2; omega^2 = log(1 + CV^2) |
 | `propSd` | 0.3409 | Table 2 'Proportional error (CV%)' 34.09 |
@@ -116,8 +116,8 @@ typ <- function(dose, obs_times, CRCL = 6.2 * 1000 / 60, ALB = 36, n_doses = n_d
 
 ```{r cl-covariates}
 cl_fun <- function(crcl_mlmin, alb_gdl) {
-  exp(th[["lcl"]]) * (crcl_mlmin * 0.06 / 6.2)^th[["e_crcl_cl"]] *
-    (alb_gdl / 3.6)^th[["e_alb_cl"]]
+  exp(th[["lcl"]]) * (crcl_mlmin * 0.06 / 6.2)^th[["cov_crcl_cl"]] *
+    (alb_gdl / 3.6)^th[["cov_alb_cl"]]
 }
 stopifnot(abs(cl_fun(6.2 / 0.06, 3.6) / 13.15 - 1) < 1e-12)
 

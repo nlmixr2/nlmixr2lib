@@ -90,13 +90,13 @@ Smythe_2012_rifampicin <- function() {
     lvc       <- log(86.7)              ; label("Apparent central volume of distribution V/F; NFM-standardized to a 70-kg patient (L)")             # Smythe 2012 Table 3: TV(V/F)STD = 86.7 L (RSE 2.3%)
 
     # --- Anderson-Holford NFM (normal fat mass) fractional fat contributions ---
-    # NFM_CL = FFM + e_fat_cl * (WT - FFM); allometric exponent 0.75 on CL/F.
-    # NFM_VC = FFM + e_fat_vc * (WT - FFM); allometric exponent 1.0  on V/F.
-    e_fat_cl  <- 0.311                  ; label("Fractional fat contribution to NFM for CL/F (unitless)") # Smythe 2012 Table 3: (Ffat)CL/F = 0.311 (RSE 40.2%)
-    e_fat_vc  <- 0.188                  ; label("Fractional fat contribution to NFM for V/F (unitless)") # Smythe 2012 Table 3: (Ffat)V/F  = 0.188 (RSE 49.1%)
+    # NFM_CL = FFM + cov_fat_cl * (WT - FFM); allometric exponent 0.75 on CL/F.
+    # NFM_VC = FFM + cov_fat_vc * (WT - FFM); allometric exponent 1.0  on V/F.
+    cov_fat_cl  <- 0.311                  ; label("Fractional fat contribution to NFM for CL/F (unitless)") # Smythe 2012 Table 3: (Ffat)CL/F = 0.311 (RSE 40.2%)
+    cov_fat_vc  <- 0.188                  ; label("Fractional fat contribution to NFM for V/F (unitless)") # Smythe 2012 Table 3: (Ffat)V/F  = 0.188 (RSE 49.1%)
 
-    # --- HIV covariate effect on V/F: multiplicative (1 + e_hiv_vc * HIV_POS) ---
-    e_hiv_pos_vc <- 0.296                ; label("Fractional increase in V/F for HIV-positive patients (unitless)")  # Smythe 2012 Table 3: V/F-HIV = 29.6% (RSE 17.2%)
+    # --- HIV covariate effect on V/F: multiplicative (1 + cov_hiv_vc * HIV_POS) ---
+    cov_hiv_pos_vc <- 0.296                ; label("Fractional increase in V/F for HIV-positive patients (unitless)")  # Smythe 2012 Table 3: V/F-HIV = 29.6% (RSE 17.2%)
 
     # --- Transit absorption (Savic / Wilkins parameterization) ---
     lmtt      <- log(0.713)             ; label("Mean transit time MTT (h)")                                          # Smythe 2012 Table 3: MTT = 0.713 h (RSE 1.6%)
@@ -165,11 +165,11 @@ Smythe_2012_rifampicin <- function() {
     #        NFM_CL = FFM + Ffat_CL * (WT - FFM)
     #        NFM_VC = FFM + Ffat_VC * (WT - FFM)
     #        CL/F = TV(CL/F)_STD * (NFM_CL / 70)^0.75
-    #        V/F  = TV(V/F)_STD  * (NFM_VC / 70)^1.0 * (1 + e_hiv_pos_vc * HIV_POS)
-    nfm_cl <- FFM + e_fat_cl * (WT - FFM)
-    nfm_vc <- FFM + e_fat_vc * (WT - FFM)
+    #        V/F  = TV(V/F)_STD  * (NFM_VC / 70)^1.0 * (1 + cov_hiv_pos_vc * HIV_POS)
+    nfm_cl <- FFM + cov_fat_cl * (WT - FFM)
+    nfm_vc <- FFM + cov_fat_vc * (WT - FFM)
     cl_base <- exp(lcl + etalcl) * (nfm_cl / 70) ^ 0.75
-    vc      <- exp(lvc + etalvc) * (nfm_vc / 70) ^ 1.0 * (1 + e_hiv_pos_vc * HIV_POS)
+    vc      <- exp(lvc + etalvc) * (nfm_vc / 70) ^ 1.0 * (1 + cov_hiv_pos_vc * HIV_POS)
 
     # --- 3. Autoinduction enzyme-pool individual parameters and transit chain.
     emax <- exp(lemax)

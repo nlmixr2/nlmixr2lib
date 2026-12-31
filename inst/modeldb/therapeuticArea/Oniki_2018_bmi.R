@@ -38,7 +38,7 @@ Oniki_2018_bmi <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Centring value 70.8 years (Oniki 2018 Eq. 1). The power-form covariate effect is (AGE / 70.8)^e_age_bmi; a typical 80-year-old is predicted to weigh ~0.85% less than a 70.8-year-old at the same sex and genotype.",
+      notes = "Centring value 70.8 years (Oniki 2018 Eq. 1). The power-form covariate effect is (AGE / 70.8)^cov_age_bmi; a typical 80-year-old is predicted to weigh ~0.85% less than a 70.8-year-old at the same sex and genotype.",
       source_name = "AGE"
     ),
     SEXF = list(
@@ -46,7 +46,7 @@ Oniki_2018_bmi <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "Used as a multiplicative scalar on the typical BMI (a = e_sexf_bmi when SEXF = 1, a = 1 when SEXF = 0); the female typical BMI is 96.8% of the male typical BMI at the same age and genotype (Oniki 2018 Eq. 1).",
+      notes = "Used as a multiplicative scalar on the typical BMI (a = cov_sexf_bmi when SEXF = 1, a = 1 when SEXF = 0); the female typical BMI is 96.8% of the male typical BMI at the same age and genotype (Oniki 2018 Eq. 1).",
       source_name = "GENDER"
     ),
     DSBAL_TT = list(
@@ -102,9 +102,9 @@ Oniki_2018_bmi <- function() {
 
     # ----- Structural parameters (Oniki 2018 Eq. 1; s010 .lst FINAL PARAMETER ESTIMATE) -----
     e0_bmi          <- 22.6      ; label("Typical BMI at age 70.8 for the male non-T/T reference (kg/m^2)")  # s010 .lst THETA(1) E0; SE 0.223
-    e_age_bmi       <- -0.0709   ; label("Power exponent for (AGE / 70.8) on typical BMI (unitless)")         # s010 .lst THETA(2) Age; SE 0.015
-    e_sexf_bmi      <- 0.968     ; label("Multiplicative factor on typical BMI for female; vs male reference (unitless)")  # s010 .lst THETA(3) Gender; SE 0.0133
-    e_dsbal_tt_bmi  <- 1.50      ; label("Additive shift on typical BMI for DsbA-L T/T; vs G/G or G/T pooled reference (kg/m^2)")  # s010 .lst THETA(4) DsbA-L; SE 0.693
+    cov_age_bmi       <- -0.0709   ; label("Power exponent for (AGE / 70.8) on typical BMI (unitless)")         # s010 .lst THETA(2) Age; SE 0.015
+    cov_sexf_bmi      <- 0.968     ; label("Multiplicative factor on typical BMI for female; vs male reference (unitless)")  # s010 .lst THETA(3) Gender; SE 0.0133
+    cov_dsbal_tt_bmi  <- 1.50      ; label("Additive shift on typical BMI for DsbA-L T/T; vs G/G or G/T pooled reference (kg/m^2)")  # s010 .lst THETA(4) DsbA-L; SE 0.693
 
     # ----- Between-subject variability -----
     # NONMEM: E1 = E0 * EXP(ETA(1)); $OMEGA 1.50E-02 ; ETA(1)
@@ -125,21 +125,21 @@ Oniki_2018_bmi <- function() {
   model({
     # ----- Sex multiplier (Oniki 2018 Eq. 1; s010 .lst $PRED IF (GENDER...)) -----
     # In NONMEM: A = 1 if GENDER == 0 (male), A = THETA(3) if GENDER == 1 (female).
-    # The (1 - SEXF) * 1 + SEXF * e_sexf_bmi pattern compiles cleanly in
-    # rxode2 (no IF/ELSE) and gives a = 1 when SEXF = 0 and a = e_sexf_bmi
+    # The (1 - SEXF) * 1 + SEXF * cov_sexf_bmi pattern compiles cleanly in
+    # rxode2 (no IF/ELSE) and gives a = 1 when SEXF = 0 and a = cov_sexf_bmi
     # when SEXF = 1.
-    sex_mult <- (1 - SEXF) * 1 + SEXF * e_sexf_bmi
+    sex_mult <- (1 - SEXF) * 1 + SEXF * cov_sexf_bmi
 
     # ----- DsbA-L additive shift (Oniki 2018 Eq. 1; s010 .lst $PRED IF (DsbAL...)) -----
     # NONMEM: B = 0 if DsbAL <= 1 (G/G or G/T), B = THETA(4) if DsbAL == 2 (T/T).
     # The DSBAL_TT binary indicator is constructed upstream as
-    # as.integer(DsbAL == 2), so multiplying by e_dsbal_tt_bmi reproduces
+    # as.integer(DsbAL == 2), so multiplying by cov_dsbal_tt_bmi reproduces
     # the IF/ELSE branch directly.
-    dsbal_shift <- DSBAL_TT * e_dsbal_tt_bmi
+    dsbal_shift <- DSBAL_TT * cov_dsbal_tt_bmi
 
     # ----- Typical BMI for this subject (Oniki 2018 Eq. 1) -----
-    # bmi_typical = e0_bmi * sex_mult * (AGE / 70.8)^e_age_bmi + dsbal_shift
-    bmi_typical <- e0_bmi * sex_mult * (AGE / 70.8)^e_age_bmi + dsbal_shift
+    # bmi_typical = e0_bmi * sex_mult * (AGE / 70.8)^cov_age_bmi + dsbal_shift
+    bmi_typical <- e0_bmi * sex_mult * (AGE / 70.8)^cov_age_bmi + dsbal_shift
 
     # ----- Individual BMI with log-normal between-subject variability -----
     # NONMEM: E1 = E0 * EXP(ETA(1)).

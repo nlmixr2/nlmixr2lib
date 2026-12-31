@@ -131,8 +131,8 @@ Upadhyay_2021_midazolam <- function() {
 
   ini({
     lhaz_base <- log(0.0373); label("Constant baseline hazard of undersedation on blinded placebo at PRISM II 16 (1/h)") # Table 2 'Baseline hazard (h-1)' = 0.0373 (RSE 17%)
-    e_on_treatment_haz <- -0.506; label("Proportional change in the hazard on blinded midazolam, hazard * (1 + theta) (unitless)") # Table 2 'Midazolam' = -0.506 (RSE 22.3%); Equation 2 form
-    e_prism_ii_haz <- -0.0492; label("Log-hazard slope per PRISM II point above 16 (unitless)") # Table 2 'PRISM II' = -0.0492 (RSE 31.9%); Equation 3 form, centred at the median 16
+    cov_on_treatment_haz <- -0.506; label("Proportional change in the hazard on blinded midazolam, hazard * (1 + theta) (unitless)") # Table 2 'Midazolam' = -0.506 (RSE 22.3%); Equation 2 form
+    cov_prism_ii_haz <- -0.0492; label("Log-hazard slope per PRISM II point above 16 (unitless)") # Table 2 'PRISM II' = -0.0492 (RSE 31.9%); Equation 3 form, centred at the median 16
     lhaz_drop <- log(0.00237); label("Constant dropout (extubation) hazard (1/h)") # Table 2 'Dropout hazard (h-1)' = 0.00237 (RSE 16.9%)
   })
   model({
@@ -142,8 +142,8 @@ Upadhyay_2021_midazolam <- function() {
     # median)) (Equation 3) for PRISM II, and Eff = 1 because no midazolam
     # exposure metric was retained.
     hazard <- exp(lhaz_base) *
-      (1 + e_on_treatment_haz * ON_TREATMENT) *
-      exp(e_prism_ii_haz * (PRISM_II - 16))
+      (1 + cov_on_treatment_haz * ON_TREATMENT) *
+      exp(cov_prism_ii_haz * (PRISM_II - 16))
     d/dt(cumhaz) <- hazard
     cumhaz(0) <- 0
     # Equation 5: probability of remaining adequately sedated.

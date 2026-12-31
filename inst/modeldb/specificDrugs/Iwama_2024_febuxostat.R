@@ -211,9 +211,9 @@ Iwama_2024_febuxostat <- function() {
     # medians, as the surrounding prose states ('modeled using power
     # functions that were centered around their respective medians').
     # ------------------------------------------------------------------
-    e_wt_cl   <- 0.584; label("Power exponent of body weight on CL/F, centered at 60.6 kg (unitless)")                 # Table 2 row 'CLWGT' = 0.584 (RSE 20.4%, bootstrap 0.589, 95% CI 0.351-0.817); Section 3.3 equation
-    e_crcl_cl <- 0.324; label("Power exponent of eGFR on CL/F, centered at 98.6 mL/min/1.73 m^2 (unitless)")           # Table 2 row 'CLEGFR' = 0.324 (RSE 17.3%, bootstrap 0.326, 95% CI 0.214-0.434); Section 3.3 equation
-    e_fed_fdepot <- 0.838; label("Fed-state multiplicative factor on relative bioavailability; power-form base (unitless)")      # Table 2 row 'F1 (FED)' = 0.838 (RSE 4.0%, bootstrap 0.838, 95% CI 0.773-0.903); Section 3.3 'F1 (FED) = 0.838'
+    cov_wt_cl   <- 0.584; label("Power exponent of body weight on CL/F, centered at 60.6 kg (unitless)")                 # Table 2 row 'CLWGT' = 0.584 (RSE 20.4%, bootstrap 0.589, 95% CI 0.351-0.817); Section 3.3 equation
+    cov_crcl_cl <- 0.324; label("Power exponent of eGFR on CL/F, centered at 98.6 mL/min/1.73 m^2 (unitless)")           # Table 2 row 'CLEGFR' = 0.324 (RSE 17.3%, bootstrap 0.326, 95% CI 0.214-0.434); Section 3.3 equation
+    cov_fed_fdepot <- 0.838; label("Fed-state multiplicative factor on relative bioavailability; power-form base (unitless)")      # Table 2 row 'F1 (FED)' = 0.838 (RSE 4.0%, bootstrap 0.838, 95% CI 0.773-0.903); Section 3.3 'F1 (FED) = 0.838'
 
     # ------------------------------------------------------------------
     # Between-subject variability. Table 2 reports omega^2 VARIANCES on the
@@ -258,14 +258,14 @@ Iwama_2024_febuxostat <- function() {
     # verbatim; V2/F, Q/F and V3/F carry no covariates (Section 3.3
     # identifies body weight and eGFR on CL/F and fasted/fed status on F as
     # the only retained covariates).
-    cl <- exp(lcl + etalcl) * (WT / 60.6)^e_wt_cl * (CRCL / 98.6)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (WT / 60.6)^cov_wt_cl * (CRCL / 98.6)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
     q  <- exp(lq  + etalq)
     vp <- exp(lvp + etalvp)
 
     ka     <- exp(lka + etalka)
     tlag   <- exp(ltlag)
-    fdepot <- exp(lfdepot) * e_fed_fdepot^FED
+    fdepot <- exp(lfdepot) * cov_fed_fdepot^FED
 
     kel <- cl / vc
     k12 <- q  / vc

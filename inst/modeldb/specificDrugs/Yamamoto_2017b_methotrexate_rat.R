@@ -88,8 +88,8 @@ Yamamoto_2017b_methotrexate_rat <- function() {
     lcl_csf <- log(0.105); label("One-way efflux clearance from lateral-ventricle CSF to plasma Q_LV_PL (mL/min)") # Table III QLV_PL 0.105 (RSE 10.6%)
 
     # Probenecid effects, Eq. 3: P = P_PAT * (1 + theta * CONMED_PROBENECID)
-    e_conmed_probenecid_cl_plasma_brain_ecf <- 4.09; label("Fractional increase in Q_PL_ECF with probenecid (fraction)") # Table III impact on QPL_ECF 4.09 (RSE 3.7%), footnote a probenecid
-    e_conmed_probenecid_cl_csf <- 0.410; label("Fractional increase in Q_LV_PL with probenecid (fraction)") # Table III impact on QLV_PL 0.410 (RSE 16.0%), footnote a probenecid
+    cov_conmed_probenecid_cl_plasma_brain_ecf <- 4.09; label("Fractional increase in Q_PL_ECF with probenecid (fraction)") # Table III impact on QPL_ECF 4.09 (RSE 3.7%), footnote a probenecid
+    cov_conmed_probenecid_cl_csf <- 0.410; label("Fractional increase in Q_LV_PL with probenecid (fraction)") # Table III impact on QLV_PL 0.410 (RSE 16.0%), footnote a probenecid
 
     # Rat physiological volumes, fixed (Table III footnote e)
     v_brain_ecf <- fixed(0.29); label("Brain ECF volume V_ECF (mL)") # Table III VECF 0.29 FIX
@@ -112,8 +112,8 @@ Yamamoto_2017b_methotrexate_rat <- function() {
     vp <- exp(lvp)
     q2 <- exp(lq2)
     vp2 <- exp(lvp2)
-    cl_plasma_brain_ecf <- exp(lcl_plasma_brain_ecf) * (1 + e_conmed_probenecid_cl_plasma_brain_ecf * CONMED_PROBENECID)
-    cl_csf <- exp(lcl_csf) * (1 + e_conmed_probenecid_cl_csf * CONMED_PROBENECID)
+    cl_plasma_brain_ecf <- exp(lcl_plasma_brain_ecf) * (1 + cov_conmed_probenecid_cl_plasma_brain_ecf * CONMED_PROBENECID)
+    cl_csf <- exp(lcl_csf) * (1 + cov_conmed_probenecid_cl_csf * CONMED_PROBENECID)
     q_diff <- exp(lq_diff)
 
     C_PL <- central / vc

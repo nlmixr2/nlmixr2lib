@@ -33,11 +33,11 @@ Shoji_2011_pregabalin <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Reference value 62 kg (the population-mean IBW called out explicitly in the Discussion: 'even when IBW became extremely low (i.e. half of the mean 62 kg) CL/F deceased by 22%'). Enters CL/F and V/F as a power scalar (IBW / 62)^e_ibw_<param>. The paper's Methods equation for IBW is from reference [12] (Devine-family variant); the per-paper formula should be applied when assembling a virtual cohort if only TBW + HT + SEXF are available.",
+      notes = "Reference value 62 kg (the population-mean IBW called out explicitly in the Discussion: 'even when IBW became extremely low (i.e. half of the mean 62 kg) CL/F deceased by 22%'). Enters CL/F and V/F as a power scalar (IBW / 62)^cov_ibw_<param>. The paper's Methods equation for IBW is from reference [12] (Devine-family variant); the per-paper formula should be applied when assembling a virtual cohort if only TBW + HT + SEXF are available.",
       source_name = "IBW"
     ),
     BMI = list(
-      description = "Body mass index (kg/m^2) from total body weight and height, time-fixed per subject. Enters V/F as a power scalar (BMI / 25)^e_bmi_vc.",
+      description = "Body mass index (kg/m^2) from total body weight and height, time-fixed per subject. Enters V/F as a power scalar (BMI / 25)^cov_bmi_vc.",
       units = "kg/m^2",
       type = "continuous",
       reference_category = NULL,
@@ -45,7 +45,7 @@ Shoji_2011_pregabalin <- function() {
       source_name = "BMI"
     ),
     AGE = list(
-      description = "Subject age at study entry (years). Time-fixed. Enters V/F as a power scalar (AGE / 59)^e_age_vc.",
+      description = "Subject age at study entry (years). Time-fixed. Enters V/F as a power scalar (AGE / 59)^cov_age_vc.",
       units = "year",
       type = "continuous",
       reference_category = NULL,
@@ -57,7 +57,7 @@ Shoji_2011_pregabalin <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "Time-fixed. Shoji 2011 codes SEX as 'male = 0, female = 1' in Figure 2 caption, matching the canonical SEXF orientation directly. Enters V/F as the categorical multiplicative factor e_sexf_vc^SEXF; the female-vs-male V/F ratio is 0.906 (Table 3, q_Gender on V/F final model). Cohort 37.2% female, 62.8% male (Table 2).",
+      notes = "Time-fixed. Shoji 2011 codes SEX as 'male = 0, female = 1' in Figure 2 caption, matching the canonical SEXF orientation directly. Enters V/F as the categorical multiplicative factor cov_sexf_vc^SEXF; the female-vs-male V/F ratio is 0.906 (Table 3, q_Gender on V/F final model). Cohort 37.2% female, 62.8% male (Table 2).",
       source_name = "SEX"
     ),
     FED = list(
@@ -65,7 +65,7 @@ Shoji_2011_pregabalin <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (fasted)",
-      notes = "Per-dose-event indicator, time-varying within subject across multiple dosing events. Self-reported food status (Methods, Inclusion of covariates paragraph). Enters ka and tlag as multiplicative shifts: ka_fed = ka * (1 + e_food_ka) -> ~93% reduction (NONMEM (1 + theta * FED) parameterisation); tlag_fed = tlag * (1 + e_food_tlag) -> ~81% increase. Consistent with the published high-fat-meal slowing of pregabalin absorption.",
+      notes = "Per-dose-event indicator, time-varying within subject across multiple dosing events. Self-reported food status (Methods, Inclusion of covariates paragraph). Enters ka and tlag as multiplicative shifts: ka_fed = ka * (1 + cov_food_ka) -> ~93% reduction (NONMEM (1 + theta * FED) parameterisation); tlag_fed = tlag * (1 + cov_food_tlag) -> ~81% increase. Consistent with the published high-fat-meal slowing of pregabalin absorption.",
       source_name = "FOOD"
     ),
     DIS_HEALTHY = list(
@@ -105,14 +105,14 @@ Shoji_2011_pregabalin <- function() {
     # (Results, Base model development: "0.0460 multiplied by 86 = 3.96 L/h").
     # We re-express the same proportional relationship in canonical form
     # by anchoring CL/F at the population-mean CRCL: CL/F = exp(lcl) *
-    # (min(CRCL, th_bp) / 86) * (IBW / 62)^e_ibw_cl. The slope on CLcr is
+    # (min(CRCL, th_bp) / 86) * (IBW / 62)^cov_ibw_cl. The slope on CLcr is
     # implicit in the linear ratio (CRCL / 86). The Table 3 slope is
     # recovered as exp(lcl) / 86 = 3.97 / 86 = 0.0462 (L/h per mL/min).
     # Above the break point th_bp the CL/F effect saturates; the null
     # hypothesis th_bp = 150 was rejected (Discussion paragraph 3).
     lcl      <- log(0.0462 * 86); label("Typical CL/F at reference CRCL=86 mL/min, IBW=62 kg (L/h)")  # Table 3, q_CL/F final model x Table 1 mean CRCL
     th_bp    <- 107;              label("CRCL break point above which CL/F saturates (mL/min)")       # Table 3, q_BP final model
-    e_ibw_cl <- 0.354;            label("IBW power exponent on CL/F (unitless)")                       # Table 3, q_IBW on CL/F final model
+    cov_ibw_cl <- 0.354;            label("IBW power exponent on CL/F (unitless)")                       # Table 3, q_IBW on CL/F final model
 
     # ---------------------------------------------------------------
     # Apparent volume of distribution at the reference covariates:
@@ -120,22 +120,22 @@ Shoji_2011_pregabalin <- function() {
     # All covariate effects enter V/F as power-of-ratio or categorical-power
     # scalars; the typical V/F at the reference covariates is exp(lvc) = 35.6 L.
     lvc       <- log(35.6); label("Apparent volume of distribution V/F at reference covariates (L)")  # Table 3, q_V/F final model
-    e_ibw_vc   <- 0.819;     label("IBW power exponent on V/F (unitless)")                              # Table 3, q_IBW on V/F final model
-    e_bmi_vc   <- 0.525;     label("BMI power exponent on V/F (unitless)")                              # Table 3, q_BMI on V/F final model
-    e_age_vc   <- -0.125;    label("AGE power exponent on V/F (unitless)")                              # Table 3, q_Age on V/F final model
-    e_sexf_vc  <- 0.906;     label("Female-vs-male V/F ratio applied as e_sexf_vc ^ SEXF (unitless)")    # Table 3, q_Gender on V/F final model
+    cov_ibw_vc   <- 0.819;     label("IBW power exponent on V/F (unitless)")                              # Table 3, q_IBW on V/F final model
+    cov_bmi_vc   <- 0.525;     label("BMI power exponent on V/F (unitless)")                              # Table 3, q_BMI on V/F final model
+    cov_age_vc   <- -0.125;    label("AGE power exponent on V/F (unitless)")                              # Table 3, q_Age on V/F final model
+    cov_sexf_vc  <- 0.906;     label("Female-vs-male V/F ratio applied as cov_sexf_vc ^ SEXF (unitless)")    # Table 3, q_Gender on V/F final model
 
     # ---------------------------------------------------------------
     # Absorption: first-order rate constant and absorption lag-time. Both
     # carry a food covariate effect applied multiplicatively as
-    # parameter_fed = parameter * (1 + e_food_<param> * FED) -- the
+    # parameter_fed = parameter * (1 + cov_food_<param> * FED) -- the
     # NONMEM (1 + theta * FED) parameterisation. At FED = 1 the food
     # multiplier becomes (1 - 0.930) = 0.070 on ka (~93% slower) and
     # (1 + 0.811) = 1.811 on tlag (~81% longer).
     lka         <- log(7.99);  label("Absorption rate constant ka at FED = 0 (1/h)")  # Table 3, q_ka final model
-    e_food_ka   <- -0.930;     label("Food effect on ka; multiplicative: ka_fed = ka * (1 + e_food_ka) (unitless)")  # Table 3, q_Food on ka final model
+    cov_food_ka   <- -0.930;     label("Food effect on ka; multiplicative: ka_fed = ka * (1 + cov_food_ka) (unitless)")  # Table 3, q_Food on ka final model
     ltlag       <- log(0.243); label("Absorption lag-time at FED = 0 (h)")  # Table 3, q_t_lag final model
-    e_food_tlag <- 0.811;      label("Food effect on tlag; multiplicative: tlag_fed = tlag * (1 + e_food_tlag) (unitless)")  # Table 3, q_Food on tlag final model
+    cov_food_tlag <- 0.811;      label("Food effect on tlag; multiplicative: tlag_fed = tlag * (1 + cov_food_tlag) (unitless)")  # Table 3, q_Food on tlag final model
 
     # ---------------------------------------------------------------
     # Inter-individual variability: diagonal log-normal IIV on CL/F, V/F,
@@ -169,21 +169,21 @@ Shoji_2011_pregabalin <- function() {
     # paper's slope form q_CL/F * CRCL (with q_CL/F = exp(lcl) / 86 = 0.0462);
     # we use the ratio form so etalcl pairs with the canonical lcl.
     crcl_eff <- min(CRCL, th_bp)
-    cl       <- exp(lcl + etalcl) * (crcl_eff / 86) * (IBW / 62)^e_ibw_cl
+    cl       <- exp(lcl + etalcl) * (crcl_eff / 86) * (IBW / 62)^cov_ibw_cl
 
     # V/F: power-of-ratio scaling on IBW, BMI, AGE; categorical female
-    # multiplier e_sexf_vc applied as e_sexf_vc^SEXF (1 for males, 0.906 for
+    # multiplier cov_sexf_vc applied as cov_sexf_vc^SEXF (1 for males, 0.906 for
     # females). Reference covariate values: IBW = 62 kg, BMI = 25 kg/m^2,
     # AGE = 59 years, SEXF = 0 (male).
     vc <- exp(lvc + etalvc) *
-            (IBW / 62)^e_ibw_vc *
-            (BMI / 25)^e_bmi_vc *
-            (AGE / 59)^e_age_vc *
-            e_sexf_vc^SEXF
+            (IBW / 62)^cov_ibw_vc *
+            (BMI / 25)^cov_bmi_vc *
+            (AGE / 59)^cov_age_vc *
+            cov_sexf_vc^SEXF
 
     # Absorption rate and lag-time with food-effect multipliers.
-    ka   <- exp(lka + etalka) * (1 + e_food_ka   * FED)
-    tlag <- exp(ltlag)        * (1 + e_food_tlag * FED)
+    ka   <- exp(lka + etalka) * (1 + cov_food_ka   * FED)
+    tlag <- exp(ltlag)        * (1 + cov_food_tlag * FED)
 
     # Elimination first-order rate.
     kel <- cl / vc

@@ -80,9 +80,9 @@ comments always name which scheme they are quoting.
 | `lka` (Ka) | 1.49 1/h | Kim 2023 Table 2, `Ka (1/h) = theta4` |
 | `lcl` (CL/F) | 4.49 L/h | Kim 2023 Table 2, `CL/F (L/h) = theta1` |
 | `lvc` (V/F) | 44.2 L | Kim 2023 Table 2, `Vd/F (L) = theta3` |
-| `e_lbm_cl` | 0.75 (fixed) | Kim 2023 Methods ("fixed exponents of 0.75 and 1"); Suppl. S1 `$THETA (0.75 FIX)` |
-| `e_lbm_vc` | 1.0 (fixed) | Kim 2023 Methods; Suppl. S1 `$THETA (1 FIX)` |
-| `e_age_ge70_diab_cl` | 0.32 | Kim 2023 Table 2, `CL/F; elder patient (>= 70 years old) with DM = theta1 x (1 + theta2), theta2` |
+| `cov_lbm_cl` | 0.75 (fixed) | Kim 2023 Methods ("fixed exponents of 0.75 and 1"); Suppl. S1 `$THETA (0.75 FIX)` |
+| `cov_lbm_vc` | 1.0 (fixed) | Kim 2023 Methods; Suppl. S1 `$THETA (1 FIX)` |
+| `cov_age_ge70_diab_cl` | 0.32 | Kim 2023 Table 2, `CL/F; elder patient (>= 70 years old) with DM = theta1 x (1 + theta2), theta2` |
 | Lean-body-weight reference | 48 kg | Suppl. S1 `$PK`: `TVCL = THETA (1) * (LBW/48)**(THETA(6))`; rounded median of the training set (48.1 kg, Kim 2023 Table 1) |
 | Geriatric-diabetes indicator | `AGE_GE70 * DIS_DIAB` | Suppl. S1 `$PK`: `OLDDM1 = 0` / `IF (OLDDM.EQ.1) OLDDM1 = 1` |
 | `etalcl` | 0.01 | Kim 2023 Table 2, `omega^2; CL/F (%)` = 1 |

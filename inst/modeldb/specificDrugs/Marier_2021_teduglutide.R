@@ -139,18 +139,18 @@ Marier_2021_teduglutide <- function() {
     lfdepot <- fixed(log(1)); label("Relative bioavailability for abdominal injection (unitless)") # Table S8: F1 = 1, Fixed
 
     # ---- Covariate effects (Marier 2021 Table S8) ----
-    e_wt_cl <- 0.488; label("Power exponent of WT/70 on CL/F (unitless)") # Table S8: (body weight/70)^0.488 (RSE 18.1%)
-    e_crcl_cl <- 0.341; label("Power exponent of capped CRCL/99.35 on CL/F (unitless)") # Table S8: (CRCLT/99.35)^0.341 (RSE 27.6%)
-    e_nonsbs_cl <- 0.668; label("Multiplier on CL/F for non-SBS subjects (unitless)") # Table S8: x 0.668 if non-SBS (RSE 41.0%)
-    e_sexf_cl <- 0.932; label("Multiplier on CL/F for female subjects (unitless)") # Table S8: x 0.932 if female (RSE 65.1%)
-    e_wt_vc <- 1.35; label("Power exponent of WT/70 on Vc/F (unitless)") # Table S8: (body weight/70)^1.35 (RSE 8.1%)
-    e_age_vc <- -0.312; label("Power exponent of AGE/34 on Vc/F (unitless)") # Table S8: (age/34.0)^-0.312 (RSE 15.3%)
-    e_wt_ka <- -0.798; label("Power exponent of WT/70 on Ka (unitless)") # Table S8: (body weight/70)^-0.798 (RSE 17.7%)
-    e_injsite_ka <- 0.766; label("Multiplier on Ka for injection outside the abdomen (unitless)") # Table S8: x 0.766 for SC administration other than abdomen (RSE 91.0%)
-    e_injsite_tlag <- 1.458; label("Multiplier on lag time for injection outside the abdomen (unitless)") # Table S8: x 1.458 for SC administration other than abdomen (RSE 105%)
-    e_form_tlag <- 0.476; label("Multiplier on lag time for vial strength >= 10 mg/vial (unitless)") # Table S8: x 0.476 for formulation strength >= 10 mg/vial (RSE 9.7%)
-    e_dosehigh_tlag <- 1.783; label("Multiplier on lag time for the supra-therapeutic dose (unitless)") # Table S8: x 1.783 for supra-therapeutic dose level (RSE 89.1%)
-    e_injsite_fdepot <- 0.936; label("Multiplier on relative bioavailability for injection outside the abdomen (unitless)") # Table S8: x 0.936 for SC administration other than abdomen (RSE 129%)
+    cov_wt_cl <- 0.488; label("Power exponent of WT/70 on CL/F (unitless)") # Table S8: (body weight/70)^0.488 (RSE 18.1%)
+    cov_crcl_cl <- 0.341; label("Power exponent of capped CRCL/99.35 on CL/F (unitless)") # Table S8: (CRCLT/99.35)^0.341 (RSE 27.6%)
+    cov_nonsbs_cl <- 0.668; label("Multiplier on CL/F for non-SBS subjects (unitless)") # Table S8: x 0.668 if non-SBS (RSE 41.0%)
+    cov_sexf_cl <- 0.932; label("Multiplier on CL/F for female subjects (unitless)") # Table S8: x 0.932 if female (RSE 65.1%)
+    cov_wt_vc <- 1.35; label("Power exponent of WT/70 on Vc/F (unitless)") # Table S8: (body weight/70)^1.35 (RSE 8.1%)
+    cov_age_vc <- -0.312; label("Power exponent of AGE/34 on Vc/F (unitless)") # Table S8: (age/34.0)^-0.312 (RSE 15.3%)
+    cov_wt_ka <- -0.798; label("Power exponent of WT/70 on Ka (unitless)") # Table S8: (body weight/70)^-0.798 (RSE 17.7%)
+    cov_injsite_ka <- 0.766; label("Multiplier on Ka for injection outside the abdomen (unitless)") # Table S8: x 0.766 for SC administration other than abdomen (RSE 91.0%)
+    cov_injsite_tlag <- 1.458; label("Multiplier on lag time for injection outside the abdomen (unitless)") # Table S8: x 1.458 for SC administration other than abdomen (RSE 105%)
+    cov_form_tlag <- 0.476; label("Multiplier on lag time for vial strength >= 10 mg/vial (unitless)") # Table S8: x 0.476 for formulation strength >= 10 mg/vial (RSE 9.7%)
+    cov_dosehigh_tlag <- 1.783; label("Multiplier on lag time for the supra-therapeutic dose (unitless)") # Table S8: x 1.783 for supra-therapeutic dose level (RSE 89.1%)
+    cov_injsite_fdepot <- 0.936; label("Multiplier on relative bioavailability for injection outside the abdomen (unitless)") # Table S8: x 0.936 for SC administration other than abdomen (RSE 129%)
 
     # ---- IIV (Marier 2021 Table S8 'BSV') ----
     # Exponential random effects (Methods, 'Population PK analysis of
@@ -179,13 +179,13 @@ Marier_2021_teduglutide <- function() {
     crcl_capped <- min(CRCL, 150)
 
     # ---- 2. Individual PK parameters ----
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (crcl_capped / 99.35)^e_crcl_cl *
-      e_nonsbs_cl^(1 - DIS_SBS) * e_sexf_cl^SEXF
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc * (AGE / 34)^e_age_vc
-    ka <- exp(lka + etalka) * (WT / 70)^e_wt_ka * e_injsite_ka^injsite_nonabd
-    tlag <- exp(ltlag) * e_injsite_tlag^injsite_nonabd *
-      e_form_tlag^FORM_TEDUGLUTIDE_GE10MGVIAL * e_dosehigh_tlag^DOSE_HIGH
-    fdepot <- exp(lfdepot) * e_injsite_fdepot^injsite_nonabd
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (crcl_capped / 99.35)^cov_crcl_cl *
+      cov_nonsbs_cl^(1 - DIS_SBS) * cov_sexf_cl^SEXF
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc * (AGE / 34)^cov_age_vc
+    ka <- exp(lka + etalka) * (WT / 70)^cov_wt_ka * cov_injsite_ka^injsite_nonabd
+    tlag <- exp(ltlag) * cov_injsite_tlag^injsite_nonabd *
+      cov_form_tlag^FORM_TEDUGLUTIDE_GE10MGVIAL * cov_dosehigh_tlag^DOSE_HIGH
+    fdepot <- exp(lfdepot) * cov_injsite_fdepot^injsite_nonabd
 
     # ---- 3. Micro-constants ----
     kel <- cl / vc

@@ -141,9 +141,9 @@ OlssonGisleskog_2021_nicotine_gum <- function() {
     label("Inter-compartmental flow Q3 to peripheral2 for a 70-kg subject (L/h)") # ESM $THETA 216.29 FIX (Table 3 Q3 216)
     lvp2 <- fixed(log(53.4189))
     label("Peripheral volume V3 for a 70-kg subject (L)") # ESM $THETA 53.4189 FIX (Table 3 V3 53.4)
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric exponent on CL, Q2 and Q3 (unitless)") # Sect. 2.3.1
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent on V1, V2 and V3 (unitless)") # Sect. 2.3.1
 
     # Release and absorption (Table 5, Chewing gum column).
@@ -153,7 +153,7 @@ OlssonGisleskog_2021_nicotine_gum <- function() {
     label("Oromucosal absorption rate constant, Nicorette classic gum at 2 mg (1/h)") # Table 5 'Ka (h-1)' 26.5 (footnote d); ESM $PK TVKA reference NDOSE/2
     lka_freshmint <- log(9.29)
     label("Oromucosal absorption rate constant, Freshmint/Freshfruit gum at 2 mg (1/h)") # Table 5 'Ka (h-1)' 9.29 (footnote d)
-    e_dose_nicotine_mg_ka <- 0.507
+    cov_dose_nicotine_mg_ka <- 0.507
     label("Power exponent of (nominal dose/2 mg) on the oromucosal ka (unitless)") # Table 5 'Dose on Ka' 0.507; ESM TVKA = ...*(NDOSE/2)**POWKA
     logitfsw <- logit(0.547)
     label("Fraction of the dose swallowed, Frsw; logit scale (unitless)") # Table 5 'Frsw (%)' 54.7
@@ -225,8 +225,8 @@ OlssonGisleskog_2021_nicotine_gum <- function() {
       oc5 * etaiov_fcentral_5
 
     # 2. Allometric scaling (ESM $PK).
-    wt_cl <- (WT / 70)^e_wt_cl_q
-    wt_v <- (WT / 70)^e_wt_vc_vp
+    wt_cl <- (WT / 70)^cov_wt_cl_q
+    wt_v <- (WT / 70)^cov_wt_vc_vp
 
     # 3. Individual parameters.
     cl <- exp(lcl + etalcl) * wt_cl
@@ -236,7 +236,7 @@ OlssonGisleskog_2021_nicotine_gum <- function() {
     q2 <- exp(lq2) * wt_cl
     vp2 <- exp(lvp2 + etalvp2) * wt_v
     lka_form <- (1 - FORM_NICOTINE_FRESHMINT) * lka_classic + FORM_NICOTINE_FRESHMINT * lka_freshmint
-    ka <- exp(lka_form) * (DOSE_NICOTINE_MG / 2)^e_dose_nicotine_mg_ka
+    ka <- exp(lka_form) * (DOSE_NICOTINE_MG / 2)^cov_dose_nicotine_mg_ka
     ktr <- exp(lktr)
     tlag <- exp(ltlag + etaltlag)
 

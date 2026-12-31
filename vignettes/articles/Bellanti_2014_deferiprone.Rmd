@@ -52,7 +52,7 @@ The table below collects the entries in one place.
 | `lcl` (CL/F) | 30.8 L/h | Table 1, Final model column, CL/F row |
 | `lvc` (V/F males, reference) | 78.4 L | Table 1, Final model column, V/F males row |
 | Gender effect on V/F (females) | 65.3 L | Table 1, Final model column, V/F females row |
-| `e_sexf_vc` (derived = 65.3/78.4 - 1) | -0.16709 | Derived from Table 1 V/F male and V/F female rows |
+| `cov_sexf_vc` (derived = 65.3/78.4 - 1) | -0.16709 | Derived from Table 1 V/F male and V/F female rows |
 | `lka` (Ka) | 8.2 1/h | Table 1, Final model column, Ka row |
 | `ltlag` (lag time) | 0.146 h | Table 1, Final model column, Lag time row |
 | IIV CL/F (variance, CV 23.87%) | 0.057 | Table 1, Final model column, IIV CL/F row |
@@ -319,7 +319,7 @@ Assumptions and deviations so a reader can audit it.
 - **Gender effect encoded multiplicatively with male reference.** The paper
   reports V/F separately for males (78.4 L) and females (65.3 L). The model
   uses SEXF (1 = female) with the derived effect coefficient
-  `e_sexf_vc = (65.3 / 78.4) - 1 = -0.16709`, so the male typical value
+  `cov_sexf_vc = (65.3 / 78.4) - 1 = -0.16709`, so the male typical value
   recovers 78.4 L and the female typical value recovers 65.3 L exactly. The
   paper rounds the percentage difference to "20%"; the actual
   table-derived percentage difference is 16.7%.

@@ -66,7 +66,7 @@ The same information is available programmatically via
 | `lvp` (unbound V2) | log(21) L | Table 2 (unit printed as L/h) |
 | `lbmax` | log(160) mg/L | Table 2; Results 3.2.2 text |
 | `lkd` | log(3.56) mg/L | Table 2; Results 3.2.2 text |
-| `e_crcl_cl` | 0.19 | Table 2 'CrCl on CL'; Equation 4 |
+| `cov_crcl_cl` | 0.19 | Table 2 'CrCl on CL'; Equation 4 |
 | `etalcl` | 0.32^2 = 0.1024 | Table 2 IIV 'CL (%)' = 32 |
 | `etalvp` | 0.47^2 = 0.2209 | Table 2 IIV 'V2 (%)' = 47 |
 | `expSd` | 0.22 | Table 2 'Additive on Log-scale (%)' = 22 |

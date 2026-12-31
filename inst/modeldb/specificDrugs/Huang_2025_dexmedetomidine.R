@@ -234,14 +234,14 @@ Huang_2025_dexmedetomidine <- function() {
     # volumes of distribution and clearances in the base model via theory-based
     # allometric scaling (i.e., with exponents of 0.75 and 1 for clearances and
     # volumes, respectively).' Not estimated -- no Table 4 row, no RSE.
-    e_wt_cl_q  <- fixed(0.75); label("Allometric exponent of body weight on CL and Q (unitless)")   # Results 'Pharamcokinetic modeling' + Discussion paragraph 4 (WBE theory, West 1997/1999)
-    e_wt_vc_vp <- fixed(1.0);  label("Allometric exponent of body weight on Vc and Vp (unitless)")  # Results 'Pharamcokinetic modeling' + Discussion paragraph 4 (Holford & Anderson 2017)
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric exponent of body weight on CL and Q (unitless)")   # Results 'Pharamcokinetic modeling' + Discussion paragraph 4 (WBE theory, West 1997/1999)
+    cov_wt_vc_vp <- fixed(1.0);  label("Allometric exponent of body weight on Vc and Vp (unitless)")  # Results 'Pharamcokinetic modeling' + Discussion paragraph 4 (Holford & Anderson 2017)
 
     # ---- Covariate effect ------------------------------------------------
     # Eq. 7 piecewise categorical, applied as KA * (1 + theta) for healthy
     # volunteers. See the DIS_HEALTHY covariateData note for the four-way
     # confirmation of the orientation and the additive-(1+theta) form.
-    e_dis_healthy_ka <- 1.05; label("Healthy-volunteer effect on KA; Eq. 7 additive factor; KA_HV = KA * (1 + 1.05) (unitless)")  # Table 4 'state on KA' = 1.05 (RSE 27.5%; bootstrap median 1.06, 95% CI 0.525-1.719)
+    cov_dis_healthy_ka <- 1.05; label("Healthy-volunteer effect on KA; Eq. 7 additive factor; KA_HV = KA * (1 + 1.05) (unitless)")  # Table 4 'state on KA' = 1.05 (RSE 27.5%; bootstrap median 1.06, 95% CI 0.525-1.719)
 
     # ---- Inter-individual variability ------------------------------------
     # Eq. 1 is Pi = PTV * exp(eta_i), so omega is the SD of eta on the log
@@ -269,8 +269,8 @@ Huang_2025_dexmedetomidine <- function() {
   model({
     # 1. Body-weight allometry. Eq. 6 power form normalised to COVmedian; the
     #    cohort median body weight is 60 kg (Table 3, Total column).
-    allom_cl <- (WT / 60)^e_wt_cl_q
-    allom_v  <- (WT / 60)^e_wt_vc_vp
+    allom_cl <- (WT / 60)^cov_wt_cl_q
+    allom_v  <- (WT / 60)^cov_wt_vc_vp
 
     # 2. Individual parameters. IIV on CL and KA only (Results: 'The
     #    inter-individual variability (IIV) terms were estimated on CL and
@@ -280,7 +280,7 @@ Huang_2025_dexmedetomidine <- function() {
     q  <- exp(lq)           * allom_cl
     vp <- exp(lvp)          * allom_v
 
-    ka     <- exp(lka + etalka) * (1 + e_dis_healthy_ka * DIS_HEALTHY)
+    ka     <- exp(lka + etalka) * (1 + cov_dis_healthy_ka * DIS_HEALTHY)
     tlag   <- exp(ltlag)
     fdepot <- exp(lfdepot)
 

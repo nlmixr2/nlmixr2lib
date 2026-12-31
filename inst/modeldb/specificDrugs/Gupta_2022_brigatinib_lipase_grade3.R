@@ -90,7 +90,7 @@ Gupta_2022_brigatinib_lipase_grade3 <- function() {
 
   ini({
     # ==================================================================
-    # Gupta 2022 Supporting Figure S6e: logit(p) = logit_ref + e_auc_logit *
+    # Gupta 2022 Supporting Figure S6e: logit(p) = logit_ref + cov_auc_logit *
     # AUC_BRIG_EVT.
     #
     # Recovered from Supporting Figure S6e, whose fitted curve (annotated
@@ -103,7 +103,7 @@ Gupta_2022_brigatinib_lipase_grade3 <- function() {
     logit_ref <- -2.151; label("Logit of the probability of grade >= 3 lipase increase at zero brigatinib exposure (unitless)") # figure-derived: Supporting Figure S6e fitted curve, intercept recovered with the slope held at the printed odds ratio; predicts 21.8 of 22 observed events
 
     # ----- Exposure slope on the logit -----
-    e_auc_logit <- log(1.03); label("Log-odds of grade >= 3 lipase increase per 1 ug*h/mL/day increase in AUC_BRIG_EVT (unitless)") # odds ratio 1.03 (95% CI 0.99-1.07), p = 0.146 (Gupta 2022 Results, Exposure-safety analysis); Supporting Figure S6e panel annotates P = 0.146
+    cov_auc_logit <- log(1.03); label("Log-odds of grade >= 3 lipase increase per 1 ug*h/mL/day increase in AUC_BRIG_EVT (unitless)") # odds ratio 1.03 (95% CI 0.99-1.07), p = 0.146 (Gupta 2022 Results, Exposure-safety analysis); Supporting Figure S6e panel annotates P = 0.146
 
     # ----- No between-subject variability, no residual error -----
     # The source is a binomial logistic regression (Bernoulli likelihood,
@@ -116,7 +116,7 @@ Gupta_2022_brigatinib_lipase_grade3 <- function() {
   model({
     # Exposure enters linearly and uncentred, so logit_ref is the logit at
     # zero exposure, an extrapolation below the observed range.
-    logit_lipase_increase_grade3 <- logit_ref + e_auc_logit * AUC_BRIG_EVT
+    logit_lipase_increase_grade3 <- logit_ref + cov_auc_logit * AUC_BRIG_EVT
 
     prob_lipase_increase_grade3 <- expit(logit_lipase_increase_grade3)
 

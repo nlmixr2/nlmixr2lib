@@ -265,11 +265,11 @@ Kawaguchi_2018_cefiderocol_egfrabs <- function() {
     #   V2 = 5.41 * (body weight/74.1)^0.673
     # Each exponent / factor also appears as its own Table 2 row, so every
     # value below is printed twice in the paper and the two agree.
-    e_crcl_cl <- 0.621; label("Power exponent on (CRCL / 83.0) for CL (unitless)") # Table 2, 'Effect of renal function marker on CL', eGFRabs column = 0.621 (RSE 3.5%); footnote b
-    e_wt_vc <- 0.789; label("Power exponent on (WT / 74.1) for V1 (unitless)") # Table 2, 'Effect of body wt on V 1', eGFRabs column = 0.789 (RSE 12.8%); footnote b
-    e_wt_vp <- 0.673; label("Power exponent on (WT / 74.1) for V2 (unitless)") # Table 2, 'Effect of body wt on V 2', eGFRabs column = 0.673 (RSE 10.8%); footnote b
-    e_infect_cl <- 1.15; label("Multiplicative effect of active infection on CL (unitless)") # Table 2, 'Effect of disease status on CL', eGFRabs column = 1.15 (RSE 3.2%); footnote b exponentiated by disease status
-    e_infect_vc <- 1.36; label("Multiplicative effect of active infection on V1 (unitless)") # Table 2, 'Effect of disease status on V 1', eGFRabs column = 1.36 (RSE 5.1%); footnote b exponentiated by disease status
+    cov_crcl_cl <- 0.621; label("Power exponent on (CRCL / 83.0) for CL (unitless)") # Table 2, 'Effect of renal function marker on CL', eGFRabs column = 0.621 (RSE 3.5%); footnote b
+    cov_wt_vc <- 0.789; label("Power exponent on (WT / 74.1) for V1 (unitless)") # Table 2, 'Effect of body wt on V 1', eGFRabs column = 0.789 (RSE 12.8%); footnote b
+    cov_wt_vp <- 0.673; label("Power exponent on (WT / 74.1) for V2 (unitless)") # Table 2, 'Effect of body wt on V 2', eGFRabs column = 0.673 (RSE 10.8%); footnote b
+    cov_infect_cl <- 1.15; label("Multiplicative effect of active infection on CL (unitless)") # Table 2, 'Effect of disease status on CL', eGFRabs column = 1.15 (RSE 3.2%); footnote b exponentiated by disease status
+    cov_infect_vc <- 1.36; label("Multiplicative effect of active infection on V1 (unitless)") # Table 2, 'Effect of disease status on V 1', eGFRabs column = 1.36 (RSE 5.1%); footnote b exponentiated by disease status
 
     # Interindividual variability. Table 2 reports IIV as a percent CV. For
     # THIS research group the percent CV is the omega standard deviation
@@ -300,10 +300,10 @@ Kawaguchi_2018_cefiderocol_egfrabs <- function() {
     # (whole-body mL/min) rate that already carries body scale, so CL takes
     # no separate body-weight term. Q2, Q3 and V3 carry neither covariates
     # nor IIV.
-    cl <- exp(lcl + etalcl) * (CRCL / 83.0)^e_crcl_cl * e_infect_cl^DIS_INFECT_ACTIVE
-    vc <- exp(lvc + etalvc) * (WT / 74.1)^e_wt_vc * e_infect_vc^DIS_INFECT_ACTIVE
+    cl <- exp(lcl + etalcl) * (CRCL / 83.0)^cov_crcl_cl * cov_infect_cl^DIS_INFECT_ACTIVE
+    vc <- exp(lvc + etalvc) * (WT / 74.1)^cov_wt_vc * cov_infect_vc^DIS_INFECT_ACTIVE
     q <- exp(lq)
-    vp <- exp(lvp + etalvp) * (WT / 74.1)^e_wt_vp
+    vp <- exp(lvp + etalvp) * (WT / 74.1)^cov_wt_vp
     q2 <- exp(lq2)
     vp2 <- exp(lvp2)
 

@@ -62,7 +62,7 @@ Verrest_2021_paromomycin <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Linear centred effect on CL/F, (1 + e_age_cl * (AGE - 20)), with",
+        "Linear centred effect on CL/F, (1 + cov_age_cl * (AGE - 20)), with",
         "20 years the median population age (Table 3 legend; control",
         "stream 'CLAGE = (1 + THETA(5)*(AGE - 20))'). Baseline age",
         "(Methods: 'Evaluated patient characteristics included baseline",
@@ -212,22 +212,22 @@ Verrest_2021_paromomycin <- function() {
     # ------------------------------------------------------------
     # Covariate effects
     # ------------------------------------------------------------
-    e_wt_base_cl <- fixed(0.75)
+    cov_wt_base_cl <- fixed(0.75)
     label("Allometric exponent of baseline weight on CL/F (unitless)") # Methods 'fixed allometric exponents of 0.75 for clearance'; Table 3 equation; control stream '(WTB/39)**0.75'
-    e_wt_base_vc <- fixed(1)
+    cov_wt_base_vc <- fixed(1)
     label("Allometric exponent of baseline weight on V/F (unitless)") # Methods 'fixed ... 1.00 for volume of distribution'; Table 3 equation; control stream '(WTB/39)**1.00'
-    e_age_cl <- -0.0125
+    cov_age_cl <- -0.0125
     label("Linear fractional change in CL/F per year of age above 20 years (1/year)") # Table 3 'COVCl,age (year-1)' -0.0125 (95% CI -0.0151 to -0.0100)
     # Table 3 prints the exponential time effect as exp(TIME * COVCl,time)
     # with COVCl,time = -0.000782 1/h; it is written here as the decay rate
     # cl_exp_kdes = -COVCl,time in exp(-cl_exp_kdes * t).
     lcl_exp_kdes <- log(0.000782)
     label("Exponential decline rate of CL/F with time since first dose, Eastern Africa only (1/h)") # Table 3 'COVCl,time (h-1)' -0.000782 (95% CI -0.00101 to -0.000561); Results 'a -32.6% decrease in clearance between the start and end of treatment (day 21)'
-    e_region_ethiopia_ka <- log(0.224)
+    cov_region_ethiopia_ka <- log(0.224)
     label("Log fold change in ka for Ethiopian patients (unitless)") # Table 3 'ka,Ethiopia (fold change ka,pop)' 0.224 (95% CI 0.151-0.305)
-    e_region_ethiopia_fdepot <- log(2.46)
+    cov_region_ethiopia_fdepot <- log(2.46)
     label("Log fold change in bioavailability for Ethiopian patients (unitless)") # Table 3 'F1Ethiopia (fold change F1pop)' 2.46 (95% CI 1.59-4.01)
-    e_region_kenya_sudan_fdepot <- log(1.17)
+    cov_region_kenya_sudan_fdepot <- log(1.17)
     label("Log fold change in bioavailability for Kenyan and Sudanese patients (unitless)") # Table 3 'F1Kenya,Sudan (fold change F1pop)' 1.17 (95% CI 1.06-1.30)
 
     # ------------------------------------------------------------
@@ -263,13 +263,13 @@ Verrest_2021_paromomycin <- function() {
     # time factor for India (CNTRY = 4); t is time since the first dose.
     cl_exp_kdes <- exp(lcl_exp_kdes)
     cl <- exp(lcl + etalcl) *
-      (WT_BASE / 39)^e_wt_base_cl *
-      (1 + e_age_cl * (AGE - 20)) *
+      (WT_BASE / 39)^cov_wt_base_cl *
+      (1 + cov_age_cl * (AGE - 20)) *
       exp(-cl_exp_kdes * t * eafrica)
     # V eta only for Eastern African patients (control stream: India V2
     # has no ETA(2)).
-    vc <- exp(lvc + etalvc * eafrica) * (WT_BASE / 39)^e_wt_base_vc
-    ka <- exp(lka + e_region_ethiopia_ka * REGION_ETHIOPIA)
+    vc <- exp(lvc + etalvc * eafrica) * (WT_BASE / 39)^cov_wt_base_vc
+    ka <- exp(lka + cov_region_ethiopia_ka * REGION_ETHIOPIA)
 
     kel <- cl / vc
 
@@ -278,8 +278,8 @@ Verrest_2021_paromomycin <- function() {
 
     # F1: India 1; Kenya/Sudan 1.17; Ethiopia 2.46 * exp(ETA(3)).
     f(depot) <- exp(lfdepot +
-      e_region_kenya_sudan_fdepot * ks +
-      (e_region_ethiopia_fdepot + etalfdepot) * REGION_ETHIOPIA)
+      cov_region_kenya_sudan_fdepot * ks +
+      (cov_region_ethiopia_fdepot + etalfdepot) * REGION_ETHIOPIA)
 
     # Amounts in mg paromomycin base, vc in L: central / vc is mg/L = ug/mL.
     Cc <- central / vc

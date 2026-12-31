@@ -84,7 +84,7 @@ LlanosPaez_2020_gentamicin <- function() {
 
   ini({
     # Structural population estimates -- nononcology baseline so the oncology
-    # multiplier (1 + e_cancer_ped_*) acts as a reduction. Values in Table 2.
+    # multiplier (1 + cov_cancer_ped_*) acts as a reduction. Values in Table 2.
     lcl <- log(4.58); label("Population CL at NFM_std_CL = 62.8 kg, adult-mature GFR, normal SCR (L/h)")  # Llanos-Paez 2020 Table 2
     lvc <- log(21.4); label("Population V1 (nononcology) at NFM_std_V1 = 57.5 kg (L)")                    # Llanos-Paez 2020 Table 2
     lq  <- log(0.84); label("Population Q (nononcology) at NFM_std_Q = 56.1 kg (L/h)")                    # Llanos-Paez 2020 Table 2
@@ -96,11 +96,11 @@ LlanosPaez_2020_gentamicin <- function() {
     # Ffat for Q and V2 fixed to 0 in the published model; expressed inline in model().
 
     # Pediatric oncology cohort effects on V1 and Q (multiplicative-from-1 form)
-    e_cancer_ped_vc <- -0.154; label("Pediatric oncology effect on V1: V1_oncology / V1_nononcology - 1 (fraction)")  # Llanos-Paez 2020 Table 2 ratio 18.1 / 21.4
-    e_cancer_ped_q  <- -0.321; label("Pediatric oncology effect on Q: Q_oncology / Q_nononcology - 1 (fraction)")     # Llanos-Paez 2020 Table 2 ratio 0.57 / 0.84
+    cov_cancer_ped_vc <- -0.154; label("Pediatric oncology effect on V1: V1_oncology / V1_nononcology - 1 (fraction)")  # Llanos-Paez 2020 Table 2 ratio 18.1 / 21.4
+    cov_cancer_ped_q  <- -0.321; label("Pediatric oncology effect on Q: Q_oncology / Q_nononcology - 1 (fraction)")     # Llanos-Paez 2020 Table 2 ratio 0.57 / 0.84
 
     # Renal function on CL (power ratio of Ceriotti reference SCR over individual SCR)
-    e_creat_cl <- 0.58; label("Exponent on (CREAT_REF / CREAT) ratio for CL (unitless)")  # Llanos-Paez 2020 Table 2 theta_serum_creatinine
+    cov_creat_cl <- 0.58; label("Exponent on (CREAT_REF / CREAT) ratio for CL (unitless)")  # Llanos-Paez 2020 Table 2 theta_serum_creatinine
 
     # Inter-individual variability (omega^2 = log(CV^2 + 1); diagonal omega used --
     # the paper extended to a full variance-covariance matrix but only diagonal
@@ -131,11 +131,11 @@ LlanosPaez_2020_gentamicin <- function() {
     gfr_mat <- (nfm_cl / nfm_std_cl)^0.75 * pma_wks^3.43 / (46.5^3.43 + pma_wks^3.43) * 119
 
     # Multiplicative pediatric-oncology cohort effects on V1 and Q (no effect on CL or V2)
-    cohort_vc <- 1 + e_cancer_ped_vc * DIS_CANCER_PED
-    cohort_q  <- 1 + e_cancer_ped_q  * DIS_CANCER_PED
+    cohort_vc <- 1 + cov_cancer_ped_vc * DIS_CANCER_PED
+    cohort_q  <- 1 + cov_cancer_ped_q  * DIS_CANCER_PED
 
     # Renal function: ratio of age/sex-matched physiological mean SCR to individual SCR
-    scr_factor <- (CREAT_REF / CREAT)^e_creat_cl
+    scr_factor <- (CREAT_REF / CREAT)^cov_creat_cl
 
     # Individual PK parameters
     cl <- exp(lcl + etalcl) * (gfr_mat / 100) * scr_factor

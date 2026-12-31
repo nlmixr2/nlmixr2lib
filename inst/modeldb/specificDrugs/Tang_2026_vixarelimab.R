@@ -120,9 +120,9 @@ Tang_2026_vixarelimab <- function() {
     lkint  <- log(0.000141);  label("Drug-target complex internalisation rate constant (1/h)")        # Table 3 row "Complex elimination rate constant Kint (h-1)"
 
     # ---- Body-weight covariate effects (power model centred on 81.7 kg) ----
-    e_wt_cl <- 0.943; label("Power exponent of WT/81.7 on CL (unitless)")  # Table 3 row "Weight on CL"
-    e_wt_vc <- 0.762; label("Power exponent of WT/81.7 on Vc (unitless)")  # Table 3 row "Weight on Vc"
-    e_wt_vp <- 0.646; label("Power exponent of WT/81.7 on Vp (unitless)")  # Table 3 row "Weight on Vp"
+    cov_wt_cl <- 0.943; label("Power exponent of WT/81.7 on CL (unitless)")  # Table 3 row "Weight on CL"
+    cov_wt_vc <- 0.762; label("Power exponent of WT/81.7 on Vc (unitless)")  # Table 3 row "Weight on Vc"
+    cov_wt_vp <- 0.646; label("Power exponent of WT/81.7 on Vp (unitless)")  # Table 3 row "Weight on Vp"
 
     # ---- Interindividual variability ----
     # Table 3 reports IIV as CV%, defined in its footnote b as
@@ -183,9 +183,9 @@ Tang_2026_vixarelimab <- function() {
     # ---- Individual parameters ----
     # Power body-weight model centred on 81.7 kg (Supporting Information $PK:
     # CLWT = (WT/81.7)**THETA(11); VCWT and VPWT identically with THETA(12)/THETA(13)).
-    cl <- exp(lcl + e_wt_cl * log(WT / 81.7) + etalcl)
-    vc <- exp(lvc + e_wt_vc * log(WT / 81.7) + etalvc)
-    vp <- exp(lvp + e_wt_vp * log(WT / 81.7) + etalvp)
+    cl <- exp(lcl + cov_wt_cl * log(WT / 81.7) + etalcl)
+    vc <- exp(lvc + cov_wt_vc * log(WT / 81.7) + etalvc)
+    vp <- exp(lvp + cov_wt_vp * log(WT / 81.7) + etalvp)
     q  <- exp(lq + etalq)
     ka <- exp(lka + etalka)
 

@@ -69,8 +69,8 @@ collects them in one place for review.
 | `lcl_nonrenal` (CL_NR at WT_STD 65 kg) | 4.55 L/h | Table 2 |
 | `lcl_renal` (CL_R at WT_STD 65 kg, RF = 1) | 2.17 L/h | Table 2 |
 | `lvc` (V at WT_STD 65 kg) | 44.3 L | Table 2 |
-| `e_wt_cl` (fixed allometric exponent on CL) | 0.75 | Methods "Covariate effect model" |
-| `e_wt_vc` (fixed allometric exponent on V) | 1.00 | Methods "Covariate effect model" |
+| `cov_wt_cl` (fixed allometric exponent on CL) | 0.75 | Methods "Covariate effect model" |
+| `cov_wt_vc` (fixed allometric exponent on V) | 1.00 | Methods "Covariate effect model" |
 | Weight-normalised Cockcroft-Gault GFR at WT_STD = 65 kg (Eq 12) | derived | Methods "Covariate effect model" |
 | RF = GFR / 120 mL/min | derived | Methods "Covariate effect model" |
 | Composite total CL = F_Size_CL * (CL_NR + CL_R * RF) | derived | Methods "Covariate effect model" |

@@ -135,7 +135,7 @@ Han_2024_ainuovirine_virologic_ctrough <- function() {
 
     # ----- Exposure effect on the logit -----
     # Printed as "0.38x10 -2" in Table 4, i.e. 0.38e-2 = 0.0038.
-    e_ctrough_logit <- 0.0038; label("Log-odds of HIV-RNA < 50 copies/mL at week 48 per 1 ng/mL increase in steady-state ainuovirine trough concentration (unitless)")  # Han 2024 Table 4, beta 1 (Slope) = 0.38x10^-2, SD 0.31x10^-2, P = 0.220 -- NOT significant
+    cov_ctrough_logit <- 0.0038; label("Log-odds of HIV-RNA < 50 copies/mL at week 48 per 1 ng/mL increase in steady-state ainuovirine trough concentration (unitless)")  # Han 2024 Table 4, beta 1 (Slope) = 0.38x10^-2, SD 0.31x10^-2, P = 0.220 -- NOT significant
 
     # ----- No between-subject variability, no residual error -----
     # The source is a binomial logistic regression; a Bernoulli
@@ -147,7 +147,7 @@ Han_2024_ainuovirine_virologic_ctrough <- function() {
   })
 
   model({
-    logit_hivrna_lt50 <- logit_ref + e_ctrough_logit * CTROUGH
+    logit_hivrna_lt50 <- logit_ref + cov_ctrough_logit * CTROUGH
 
     prob_hivrna_lt50 <- expit(logit_hivrna_lt50)
 

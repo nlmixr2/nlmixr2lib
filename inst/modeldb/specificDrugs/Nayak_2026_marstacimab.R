@@ -114,15 +114,15 @@ Nayak_2026_marstacimab <- function() {
     lkss <- log(72.2); label("Quasi-steady-state constant KSS (nM)") # Table 5: KSS = 72.2 (RSE 5.04%); nM, the concentration unit of the TMDD system
 
     # Body-weight exponents (Table 5); Q shares the CL exponent and Vp the Vc exponent (see vignette)
-    e_wt_cl_q <- 1.14; label("Weight exponent on CL and Q (unitless)") # Table 5: Weight exponent on CL = 1.14 (RSE 32%)
-    e_wt_vc_vp <- 1.86; label("Weight exponent on Vc and Vp (unitless)") # Table 5: Weight exponent on Vc = 1.86 (RSE 18.5%)
+    cov_wt_cl_q <- 1.14; label("Weight exponent on CL and Q (unitless)") # Table 5: Weight exponent on CL = 1.14 (RSE 32%)
+    cov_wt_vc_vp <- 1.86; label("Weight exponent on Vc and Vp (unitless)") # Table 5: Weight exponent on Vc = 1.86 (RSE 18.5%)
 
     # Categorical effects on CL, linear form CL * (1 + theta * indicator) (Supplementary eq 7.1)
-    e_dis_healthy_cl <- 0.199; label("Fractional change in CL for healthy volunteers vs hemophilia (unitless)") # Table 5: 'Additional effect on CL for healthy population' = 0.199
-    e_race_asian_cl <- 0.346; label("Fractional change in CL for Asian vs non-Asian participants (unitless)") # Table 5: 'Additional effect on CL for Asian participants' = 0.346
-    e_ada_pos_cl <- 0.229; label("Fractional change in CL for ADA-positive participants (unitless)") # Table 5: 'Additional effect on CL for ADA +ve participants' = 0.229
-    e_renalimp_mild_cl <- -0.168; label("Fractional change in CL for mild renal impairment (unitless)") # Table 5: 'Additional effect on CL for mild renal impairment' = -0.168
-    e_dis_hemophilia_b_cl <- 0.118; label("Fractional change in CL for hemophilia B vs hemophilia A (unitless)") # Table 5: 'Additional effect on CL for HB participants' = 0.118
+    cov_dis_healthy_cl <- 0.199; label("Fractional change in CL for healthy volunteers vs hemophilia (unitless)") # Table 5: 'Additional effect on CL for healthy population' = 0.199
+    cov_race_asian_cl <- 0.346; label("Fractional change in CL for Asian vs non-Asian participants (unitless)") # Table 5: 'Additional effect on CL for Asian participants' = 0.346
+    cov_ada_pos_cl <- 0.229; label("Fractional change in CL for ADA-positive participants (unitless)") # Table 5: 'Additional effect on CL for ADA +ve participants' = 0.229
+    cov_renalimp_mild_cl <- -0.168; label("Fractional change in CL for mild renal impairment (unitless)") # Table 5: 'Additional effect on CL for mild renal impairment' = -0.168
+    cov_dis_hemophilia_b_cl <- 0.118; label("Fractional change in CL for hemophilia B vs hemophilia A (unitless)") # Table 5: 'Additional effect on CL for HB participants' = 0.118
 
     # Peak thrombin sigmoid Emax model driven by free TFPI (Table 8; Supplementary eq 5)
     le0 <- log(37.8); label("Peak thrombin at high free TFPI, PBASE (nM)") # Table 8: PBASE = 37.8 nM (RSE 11.8%)
@@ -161,16 +161,16 @@ Nayak_2026_marstacimab <- function() {
 
     wt_ratio <- WT / 71.1
 
-    cov_cl <- (1 + e_dis_healthy_cl * DIS_HEALTHY) *
-      (1 + e_race_asian_cl * RACE_ASIAN) *
-      (1 + e_ada_pos_cl * ADA_POS) *
-      (1 + e_renalimp_mild_cl * RENALIMP_MILD) *
-      (1 + e_dis_hemophilia_b_cl * DIS_HEMOPHILIA_B)
+    cov_cl <- (1 + cov_dis_healthy_cl * DIS_HEALTHY) *
+      (1 + cov_race_asian_cl * RACE_ASIAN) *
+      (1 + cov_ada_pos_cl * ADA_POS) *
+      (1 + cov_renalimp_mild_cl * RENALIMP_MILD) *
+      (1 + cov_dis_hemophilia_b_cl * DIS_HEMOPHILIA_B)
 
-    cl <- exp(lcl + etalcl) * wt_ratio^e_wt_cl_q * cov_cl
-    vc <- exp(lvc + etalvc) * wt_ratio^e_wt_vc_vp
-    q <- exp(lq + etalq) * wt_ratio^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * wt_ratio^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * wt_ratio^cov_wt_cl_q * cov_cl
+    vc <- exp(lvc + etalvc) * wt_ratio^cov_wt_vc_vp
+    q <- exp(lq + etalq) * wt_ratio^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * wt_ratio^cov_wt_vc_vp
     vmax <- exp(lvmax + etalvmax)
     km <- exp(lkm + etalkm)
     fdepot <- exp(lfdepot + etalfdepot)

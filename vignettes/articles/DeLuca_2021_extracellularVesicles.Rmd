@@ -66,14 +66,14 @@ read from the Supplementary Note alone.
 | `lcl` (Cl, elimination) | 93.50 mL/h | Suppl. Note THETA4 = 93498.3 uL/h; Table II Cl1 = 93 ml/hr |
 | `lq` (Cl2, central-deep) | 111.16 mL/h | Suppl. Note THETA5 = 1.111e5 uL/h; Table II Cl2 = 111 ml/hr |
 | `lq2` (Cl3, central-shallow) | 21.22 mL/h | Suppl. Note THETA6 = 21223.5 uL/h; Table II Cl3 = 21 ml/hr |
-| `e_form_ev_rfl6_vp` | -0.0247 | Suppl. Note THETA7 (dV2dCellLinenum1) |
-| `e_form_ev_rmc_vp` | -1.4021 | Suppl. Note THETA8 (dV2dCellLinenum2) |
-| `e_form_ev_rfl6_vp2` | 1.7230 | Suppl. Note THETA9 (dV3dCellLinenum1) |
-| `e_form_ev_rmc_vp2` | 0.0777 | Suppl. Note THETA10 (dV3dCellLinenum2) |
-| `e_form_ev_rfl6_cl` | -1.5698 | Suppl. Note THETA11 (dCldCellLinenum1) |
-| `e_form_ev_rmc_cl` | -0.3429 | Suppl. Note THETA12 (dCldCellLinenum2) |
-| `e_form_ev_rfl6_q2` | 1.7678 | Suppl. Note THETA13 (dCl3dCellLinenum1) |
-| `e_form_ev_rmc_q2` | 1.0908 | Suppl. Note THETA14 (dCl3dCellLinenum2) |
+| `cov_form_ev_rfl6_vp` | -0.0247 | Suppl. Note THETA7 (dV2dCellLinenum1) |
+| `cov_form_ev_rmc_vp` | -1.4021 | Suppl. Note THETA8 (dV2dCellLinenum2) |
+| `cov_form_ev_rfl6_vp2` | 1.7230 | Suppl. Note THETA9 (dV3dCellLinenum1) |
+| `cov_form_ev_rmc_vp2` | 0.0777 | Suppl. Note THETA10 (dV3dCellLinenum2) |
+| `cov_form_ev_rfl6_cl` | -1.5698 | Suppl. Note THETA11 (dCldCellLinenum1) |
+| `cov_form_ev_rmc_cl` | -0.3429 | Suppl. Note THETA12 (dCldCellLinenum2) |
+| `cov_form_ev_rfl6_q2` | 1.7678 | Suppl. Note THETA13 (dCl3dCellLinenum1) |
+| `cov_form_ev_rmc_q2` | 1.0908 | Suppl. Note THETA14 (dCl3dCellLinenum2) |
 | `propSd` | 0.4483 | Suppl. Note EPS_STD_DEV; Table II Stdev0 = 0.45 |
 | IIV variances (diag) | see file | Suppl. Note final OMEGA block |
 | `d/dt(central)` etc. | n/a | cfMicro(A1, Cl/V, Cl2/V, Cl2/V2, Cl3/V, Cl3/V3), Suppl. Note |

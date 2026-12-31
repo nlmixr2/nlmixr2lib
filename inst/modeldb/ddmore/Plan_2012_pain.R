@@ -23,7 +23,7 @@ Plan_2012_pain <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no concomitant paracetamol)",
-      notes = "Source column PCM. Acts as additive shift on logit(lambda/10): PHL = logit(TVLAM) + e_conmed_para * CONMED_PARA. New canonical entry registered in inst/references/covariate-columns.md alongside this model.",
+      notes = "Source column PCM. Acts as additive shift on logit(lambda/10): PHL = logit(TVLAM) + cov_conmed_para * CONMED_PARA. New canonical entry registered in inst/references/covariate-columns.md alongside this model.",
       source_name = "PCM"
     )
   )
@@ -91,7 +91,7 @@ Plan_2012_pain <- function() {
     label("Log of Markov transition-element drift TE0 (1/day)")
     # .mod $THETA(11) = 0.00643534 (TE0); .lst final TH 11.
 
-    e_conmed_para <- 0.36374
+    cov_conmed_para <- 0.36374
     label("Additive shift on logit(lambda/10) when CONMED_PARA = 1 (unitless)")
     # .mod $THETA(12) = 0.36374 (COV); .lst final TH 12.
 
@@ -140,7 +140,7 @@ Plan_2012_pain <- function() {
 
     # Mean count lambda on 0-10 scale, with the paracetamol additive logit shift.
     tvlam <- bas * plc / 10
-    phl   <- log(tvlam / (1 - tvlam)) + e_conmed_para * CONMED_PARA
+    phl   <- log(tvlam / (1 - tvlam)) + cov_conmed_para * CONMED_PARA
     lam   <- 10 * expit(phl)
 
     # Time-varying Markov drift (TE * days; TEF in source).

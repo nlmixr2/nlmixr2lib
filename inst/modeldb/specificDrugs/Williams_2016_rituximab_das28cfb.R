@@ -222,33 +222,33 @@ Williams_2016_rituximab_das28cfb <- function() {
     # log-DAS28 scale; interpretation: exp(e) is the multiplicative fold-change
     # of the transformed PMAX per unit covariate deviation from reference).
     # --------------------------------------------------------------------------
-    e_tj28_pmax    <-  0.00347;   label("Log-scale additive effect of TEND_28JOINT - 16 on PMAX (1/count)")  # Williams 2016 Supp Table S1: TJ28 on PMAX 0.00347 (SE 0.00756)
-    e_sj28_pmax    <-  0.00619;   label("Log-scale additive effect of SWOL_28JOINT - 12 on PMAX (1/count)")   # Williams 2016 Supp Table S1: SJ28 on PMAX 0.00619 (SE 0.00872)
-    e_lbcrp_pmax   <- -0.00944;   label("Log-scale additive effect of (log(CRP+1) - 2.2) on PMAX; per log unit (unitless)") # Williams 2016 Supp Table S1: lBCRP on PMAX -0.00944 (SE 0.0458)
-    e_pga_pmax     <-  0.00424;   label("Log-scale additive effect of PGA_PT - 70 on PMAX; per mm VAS (1/mm)")         # Williams 2016 Supp Table S1: PGA on PMAX 0.00424 (SE 0.00165)
-    e_trt_pf_pmax  <- -0.0951;    label("Log-scale additive effect on PMAX for TRT = 1; PF-05280586 (unitless)")           # Williams 2016 Supp Table S1: PF-05280586 on PMAX -0.0951 (SE 0.0835)
-    e_trt_us_pmax  <-  0.0938;    label("Log-scale additive effect on PMAX for TRT = 2; rituximab-US (unitless)")          # Williams 2016 Supp Table S1: Ritux-US on PMAX 0.0938 (SE 0.0772)
+    cov_tj28_pmax    <-  0.00347;   label("Log-scale additive effect of TEND_28JOINT - 16 on PMAX (1/count)")  # Williams 2016 Supp Table S1: TJ28 on PMAX 0.00347 (SE 0.00756)
+    cov_sj28_pmax    <-  0.00619;   label("Log-scale additive effect of SWOL_28JOINT - 12 on PMAX (1/count)")   # Williams 2016 Supp Table S1: SJ28 on PMAX 0.00619 (SE 0.00872)
+    cov_lbcrp_pmax   <- -0.00944;   label("Log-scale additive effect of (log(CRP+1) - 2.2) on PMAX; per log unit (unitless)") # Williams 2016 Supp Table S1: lBCRP on PMAX -0.00944 (SE 0.0458)
+    cov_pga_pmax     <-  0.00424;   label("Log-scale additive effect of PGA_PT - 70 on PMAX; per mm VAS (1/mm)")         # Williams 2016 Supp Table S1: PGA on PMAX 0.00424 (SE 0.00165)
+    cov_trt_pf_pmax  <- -0.0951;    label("Log-scale additive effect on PMAX for TRT = 1; PF-05280586 (unitless)")           # Williams 2016 Supp Table S1: PF-05280586 on PMAX -0.0951 (SE 0.0835)
+    cov_trt_us_pmax  <-  0.0938;    label("Log-scale additive effect on PMAX for TRT = 2; rituximab-US (unitless)")          # Williams 2016 Supp Table S1: Ritux-US on PMAX 0.0938 (SE 0.0772)
 
     # --------------------------------------------------------------------------
     # Covariate effects on the onset half-life (Williams 2016 Supp Table S1;
     # positive value means longer half-life = slower onset).
     # --------------------------------------------------------------------------
-    e_tj28_thalfrec    <-  0.00365;  label("Log-scale additive effect of TEND_28JOINT - 16 on lthalfrec (not stated)")  # Williams 2016 Supp Table S1: TJ28 on kp 0.00365 (SE 0.0354)
-    e_sj28_thalfrec    <-  0.00900;  label("Log-scale additive effect of SWOL_28JOINT - 12 on lthalfrec (not stated)")   # Williams 2016 Supp Table S1: SJ28 on kp 0.00900 (SE 0.0283)
-    e_lbcrp_thalfrec   <-  0.266;    label("Log-scale additive effect of (log(CRP+1) - 2.2) on lthalfrec (unitless)") # Williams 2016 Supp Table S1: lBCRP on kp 0.266 (SE 0.180)
-    e_pga_thalfrec     <- -0.00452;  label("Log-scale additive effect of PGA_PT - 70 on lthalfrec (1/mm)")         # Williams 2016 Supp Table S1: PGA on kp -0.00452 (SE 0.00597)
-    e_trt_pf_thalfrec  <-  0.123;    label("Log-scale additive effect on lthalfrec for TRT = 1; PF-05280586 (unitless)") # Williams 2016 Supp Table S1: PF-05280586 on kp 0.123 (SE 0.300)
-    e_trt_us_thalfrec  <- -0.144;    label("Log-scale additive effect on lthalfrec for TRT = 2; rituximab-US (unitless)") # Williams 2016 Supp Table S1: Ritux-US on kp -0.144 (SE 0.300)
+    cov_tj28_thalfrec    <-  0.00365;  label("Log-scale additive effect of TEND_28JOINT - 16 on lthalfrec (not stated)")  # Williams 2016 Supp Table S1: TJ28 on kp 0.00365 (SE 0.0354)
+    cov_sj28_thalfrec    <-  0.00900;  label("Log-scale additive effect of SWOL_28JOINT - 12 on lthalfrec (not stated)")   # Williams 2016 Supp Table S1: SJ28 on kp 0.00900 (SE 0.0283)
+    cov_lbcrp_thalfrec   <-  0.266;    label("Log-scale additive effect of (log(CRP+1) - 2.2) on lthalfrec (unitless)") # Williams 2016 Supp Table S1: lBCRP on kp 0.266 (SE 0.180)
+    cov_pga_thalfrec     <- -0.00452;  label("Log-scale additive effect of PGA_PT - 70 on lthalfrec (1/mm)")         # Williams 2016 Supp Table S1: PGA on kp -0.00452 (SE 0.00597)
+    cov_trt_pf_thalfrec  <-  0.123;    label("Log-scale additive effect on lthalfrec for TRT = 1; PF-05280586 (unitless)") # Williams 2016 Supp Table S1: PF-05280586 on kp 0.123 (SE 0.300)
+    cov_trt_us_thalfrec  <- -0.144;    label("Log-scale additive effect on lthalfrec for TRT = 2; rituximab-US (unitless)") # Williams 2016 Supp Table S1: Ritux-US on kp -0.144 (SE 0.300)
 
     # --------------------------------------------------------------------------
     # Covariate effects on Emax (Williams 2016 Supp Table S1).
     # --------------------------------------------------------------------------
-    e_tj28_emax    <- -0.00560;   label("Log-scale additive effect of TEND_28JOINT - 16 on Emax (1/count)")   # Williams 2016 Supp Table S1: TJ28 on Emax -0.00560 (SE 0.0115)
-    e_sj28_emax    <-  0.00507;   label("Log-scale additive effect of SWOL_28JOINT - 12 on Emax (1/count)")    # Williams 2016 Supp Table S1: SJ28 on Emax 0.00507 (SE 0.0126)
-    e_lbcrp_emax   <-  0.0839;    label("Log-scale additive effect of (log(CRP+1) - 2.2) on Emax; per log unit (unitless)") # Williams 2016 Supp Table S1: lBCRP on Emax 0.0839 (SE 0.0698)
-    e_pga_emax     <- -0.00186;   label("Log-scale additive effect of PGA_PT - 70 on Emax; per mm VAS (1/mm)")         # Williams 2016 Supp Table S1: PGA on Emax -0.00186 (SE 0.00306)
-    e_trt_pf_emax  <-  0.133;     label("Log-scale additive effect on Emax for TRT = 1; PF-05280586 (unitless)")           # Williams 2016 Supp Table S1: PF-05280586 on Emax 0.133 (SE 0.131)
-    e_trt_us_emax  <- -0.0350;    label("Log-scale additive effect on Emax for TRT = 2; rituximab-US (unitless)")          # Williams 2016 Supp Table S1: Ritux-US on Emax -0.0350 (SE 0.145)
+    cov_tj28_emax    <- -0.00560;   label("Log-scale additive effect of TEND_28JOINT - 16 on Emax (1/count)")   # Williams 2016 Supp Table S1: TJ28 on Emax -0.00560 (SE 0.0115)
+    cov_sj28_emax    <-  0.00507;   label("Log-scale additive effect of SWOL_28JOINT - 12 on Emax (1/count)")    # Williams 2016 Supp Table S1: SJ28 on Emax 0.00507 (SE 0.0126)
+    cov_lbcrp_emax   <-  0.0839;    label("Log-scale additive effect of (log(CRP+1) - 2.2) on Emax; per log unit (unitless)") # Williams 2016 Supp Table S1: lBCRP on Emax 0.0839 (SE 0.0698)
+    cov_pga_emax     <- -0.00186;   label("Log-scale additive effect of PGA_PT - 70 on Emax; per mm VAS (1/mm)")         # Williams 2016 Supp Table S1: PGA on Emax -0.00186 (SE 0.00306)
+    cov_trt_pf_emax  <-  0.133;     label("Log-scale additive effect on Emax for TRT = 1; PF-05280586 (unitless)")           # Williams 2016 Supp Table S1: PF-05280586 on Emax 0.133 (SE 0.131)
+    cov_trt_us_emax  <- -0.0350;    label("Log-scale additive effect on Emax for TRT = 2; rituximab-US (unitless)")          # Williams 2016 Supp Table S1: Ritux-US on Emax -0.0350 (SE 0.145)
 
     # --------------------------------------------------------------------------
     # Inter-individual variability on PMAX and Emax (correlated block).
@@ -291,29 +291,29 @@ Williams_2016_rituximab_das28cfb <- function() {
     # centred on the paper's declared reference values (TJ28 = 16, SJ28 = 12,
     # lBCRP = 2.2, PGA = 70, TRT = 0 = rituximab-EU).
     pmax_i <- lpmax + etalpmax +
-              e_tj28_pmax    * (TEND_28JOINT - 16) +
-              e_sj28_pmax    * (SWOL_28JOINT - 12) +
-              e_lbcrp_pmax   * (lBCRP - 2.2) +
-              e_pga_pmax     * (PGA_PT - 70) +
-              e_trt_pf_pmax  * TRT_PF +
-              e_trt_us_pmax  * TRT_US
+              cov_tj28_pmax    * (TEND_28JOINT - 16) +
+              cov_sj28_pmax    * (SWOL_28JOINT - 12) +
+              cov_lbcrp_pmax   * (lBCRP - 2.2) +
+              cov_pga_pmax     * (PGA_PT - 70) +
+              cov_trt_pf_pmax  * TRT_PF +
+              cov_trt_us_pmax  * TRT_US
 
     lthalfrec_i <- lthalfrec +
-                    e_tj28_thalfrec    * (TEND_28JOINT - 16) +
-                    e_sj28_thalfrec    * (SWOL_28JOINT - 12) +
-                    e_lbcrp_thalfrec   * (lBCRP - 2.2) +
-                    e_pga_thalfrec     * (PGA_PT - 70) +
-                    e_trt_pf_thalfrec  * TRT_PF +
-                    e_trt_us_thalfrec  * TRT_US
+                    cov_tj28_thalfrec    * (TEND_28JOINT - 16) +
+                    cov_sj28_thalfrec    * (SWOL_28JOINT - 12) +
+                    cov_lbcrp_thalfrec   * (lBCRP - 2.2) +
+                    cov_pga_thalfrec     * (PGA_PT - 70) +
+                    cov_trt_pf_thalfrec  * TRT_PF +
+                    cov_trt_us_thalfrec  * TRT_US
     kp_i <- log(2) / exp(lthalfrec_i)
 
     emax_i <- lemax + etalemax +
-              e_tj28_emax    * (TEND_28JOINT - 16) +
-              e_sj28_emax    * (SWOL_28JOINT - 12) +
-              e_lbcrp_emax   * (lBCRP - 2.2) +
-              e_pga_emax     * (PGA_PT - 70) +
-              e_trt_pf_emax  * TRT_PF +
-              e_trt_us_emax  * TRT_US
+              cov_tj28_emax    * (TEND_28JOINT - 16) +
+              cov_sj28_emax    * (SWOL_28JOINT - 12) +
+              cov_lbcrp_emax   * (lBCRP - 2.2) +
+              cov_pga_emax     * (PGA_PT - 70) +
+              cov_trt_pf_emax  * TRT_PF +
+              cov_trt_us_emax  * TRT_US
 
     ec50_i <- exp(lec50)
 

@@ -6,8 +6,8 @@ Papathanasiou_2026_belantamab_vgpr <- function() {
     "mafodotin, bortezomib and dexamethasone; fitted to the pooled",
     "belantamab mafodotin + bortezomib + dexamethasone (BVd) arms of",
     "DREAMM-6 Arm B and DREAMM-7 (n = 349) (Papathanasiou 2026).",
-    "logit(prob_vgpr) = logite0 + e_dis_emd_logit * DIS_EMD +",
-    "e_cav_logit * CAV + e_prior_anticd38_logit * PRIOR_ANTICD38.",
+    "logit(prob_vgpr) = logite0 + cov_dis_emd_logit * DIS_EMD +",
+    "cov_cav_logit * CAV + cov_prior_anticd38_logit * PRIOR_ANTICD38.",
     "Reproduces the Table 2 benefit-risk predictions to within the",
     "rounding of the printed coefficients: 67.9% (printed 68.0%) at",
     "the 2.5 mg/kg typical Cavg 7.8318 ug/mL and 53.1% at the 1.9",
@@ -87,9 +87,9 @@ Papathanasiou_2026_belantamab_vgpr <- function() {
     # Supplementary Methods (2 ug/mL for Cavg, 3 g/L IgG, 25 x 10^9/L
     # platelets, 0.22 ng/mL cys-mcMMAF Cmax; 1 otherwise).
     logite0 <- -1.86; label("Logit of the probability with every covariate at zero (unitless)") # Supplementary Table 3 '>=VGPR' Intercept = -1.860 (RSE 27.5%)
-    e_dis_emd_logit <- -2.12; label("Log-odds shift for extramedullary disease (unitless)") # Supplementary Table 3 'Extramedullary disease' = -2.120 (RSE 23.5%); OR 0.12
-    e_cav_logit <- 0.333; label("Log-odds change per unit of Cycle 1 belantamab mafodotin Cavg (1/(ug/mL))") # Supplementary Table 3 'Cavg over 21 days post-dose' = 0.333 per ug/mL (RSE 18.7%); OR 1.95 per 2 ug/mL
-    e_prior_anticd38_logit <- -1.47; label("Log-odds shift for prior anti-CD38 therapy (unitless)") # Supplementary Table 3 'Prior anti-CD38 treatment' = -1.470 (RSE 22.6%); OR 0.23
+    cov_dis_emd_logit <- -2.12; label("Log-odds shift for extramedullary disease (unitless)") # Supplementary Table 3 'Extramedullary disease' = -2.120 (RSE 23.5%); OR 0.12
+    cov_cav_logit <- 0.333; label("Log-odds change per unit of Cycle 1 belantamab mafodotin Cavg (1/(ug/mL))") # Supplementary Table 3 'Cavg over 21 days post-dose' = 0.333 per ug/mL (RSE 18.7%); OR 1.95 per 2 ug/mL
+    cov_prior_anticd38_logit <- -1.47; label("Log-odds shift for prior anti-CD38 therapy (unitless)") # Supplementary Table 3 'Prior anti-CD38 treatment' = -1.470 (RSE 22.6%); OR 0.23
 
     # The source likelihood is Bernoulli with no residual error; this
     # placeholder only lets the nlmixr2 observation machinery accept the
@@ -98,9 +98,9 @@ Papathanasiou_2026_belantamab_vgpr <- function() {
   })
   model({
     logit_p <- logite0 +
-      e_dis_emd_logit * DIS_EMD +
-      e_cav_logit * CAV +
-      e_prior_anticd38_logit * PRIOR_ANTICD38
+      cov_dis_emd_logit * DIS_EMD +
+      cov_cav_logit * CAV +
+      cov_prior_anticd38_logit * PRIOR_ANTICD38
     prob_vgpr <- expit(logit_p)
     prob_vgpr ~ add(addSd_prob_vgpr)
   })

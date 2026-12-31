@@ -121,19 +121,19 @@ Muensterman_2022_upadacitinib_acr70 <- function() {
     label("Average concentration giving half the maximum logit effect (ng/mL)")
     # Table S4 ACR70 'EC50' = 8.50 (95% CI 3.95; 18.3)
 
-    e_crp_emax <- 0.10
+    cov_crp_emax <- 0.10
     label("Power exponent of baseline hsCRP on Emax (unitless)")
     # Table S4 ACR70 'hsCRP on Emax' = 0.10 (95% CI 0.05; 0.15)
 
-    e_sexf_logit <- 0.63
+    cov_sexf_logit <- 0.63
     label("Logit shift for males versus females (unitless)")
     # Table S4 ACR70 'Relative additive effect of Male on Intercept' = 0.63 (95% CI 0.34; 0.92); applied to (1 - SEXF)
 
-    e_age_logit <- -0.02
+    cov_age_logit <- -0.02
     label("Logit shift per year of age above the centring value (unitless)")
     # Table S4 ACR70 'Age on Intercept' = -0.02 (95% CI -0.03; -0.01)
 
-    e_biologic_ir_logit <- 0.53
+    cov_biologic_ir_logit <- 0.53
     label("Logit shift for the DMARD-IR versus the bDMARD-IR population (unitless)")
     # Table S4 ACR70 'Relative additive effect of DMARD-IR on Intercept' = 0.53 (95% CI 0.19; 0.86); applied to (1 - BIOLOGIC_IR)
 
@@ -150,12 +150,12 @@ Muensterman_2022_upadacitinib_acr70 <- function() {
     ref_crp <- 5.835 # mg/L
     ref_age <- 52 # years
 
-    emax <- exp(lemax) * (CRP / ref_crp)^e_crp_emax
+    emax <- exp(lemax) * (CRP / ref_crp)^cov_crp_emax
     ec50 <- exp(lec50)
     logit_acr70 <- logit_ref +
-      e_sexf_logit * (1 - SEXF) +
-      e_age_logit * (AGE - ref_age) +
-      e_biologic_ir_logit * (1 - BIOLOGIC_IR) +
+      cov_sexf_logit * (1 - SEXF) +
+      cov_age_logit * (AGE - ref_age) +
+      cov_biologic_ir_logit * (1 - BIOLOGIC_IR) +
       emax * CAV / (ec50 + CAV)
     prob_acr70 <- expit(logit_acr70)
     prob_acr70 ~ add(addSd_prob_acr70)

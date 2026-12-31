@@ -63,7 +63,7 @@ The same information is available programmatically via
 | `lhill` | log(1.5) | Table 2, 's' 1.5 (RSE 14%) |
 | Vc | 8.02 L non-ICU, 35.7 L ICU, `* exp(eta2)` | Equation 2 |
 | `lvc` | log(8.02) L | Table 2, 'V c non-ICU' 8.02 (RSE 12%) |
-| `e_dis_critill_vc` | log(35.7 / 8.02) | Table 2, 'V c ICU' 35.7 (RSE 13%) |
+| `cov_dis_critill_vc` | log(35.7 / 8.02) | Table 2, 'V c ICU' 35.7 (RSE 13%) |
 | `lq` | log(2.66) L/h | Table 2, 'Q' 2.66 (RSE 12%); Equation 3 |
 | `lvp` | log(36.8) L | Table 2, 'V p' 36.8 (RSE 15%); Equation 4 |
 | `etalclmax` | 0.0771 (variance) | Table 2, 'IIV CL' 0.0771 (RSE 16%) |

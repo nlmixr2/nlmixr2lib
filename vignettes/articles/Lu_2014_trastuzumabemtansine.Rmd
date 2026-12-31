@@ -314,21 +314,21 @@ Table 2 to the published precision.
 ```{r table2-sanity}
 lu <- list(
   lcl = log(0.676), lvc = log(3.127),
-  e_wt_cl = 0.49, e_wt_vc = 0.596,
-  e_ecd_cl = 0.035, e_alb_cl = -0.423, e_tumsz_cl = 0.052,
-  e_trast_cl = -0.002, e_ast_cl = 0.071
+  cov_wt_cl = 0.49, cov_wt_vc = 0.596,
+  cov_ecd_cl = 0.035, cov_alb_cl = -0.423, cov_tumsz_cl = 0.052,
+  cov_trast_cl = -0.002, cov_ast_cl = 0.071
 )
 
 cl_typ <- function(WT = 70, ECD = 25, ALB = 41, TUMSZ = 90, TBL = 0, AST = 27) {
   exp(lu$lcl) *
-    (WT / 70)^lu$e_wt_cl *
-    (ECD / 25)^lu$e_ecd_cl *
-    (ALB / 41)^lu$e_alb_cl *
-    (TUMSZ / 90)^lu$e_tumsz_cl *
-    (AST / 27)^lu$e_ast_cl *
-    exp(lu$e_trast_cl * TBL)
+    (WT / 70)^lu$cov_wt_cl *
+    (ECD / 25)^lu$cov_ecd_cl *
+    (ALB / 41)^lu$cov_alb_cl *
+    (TUMSZ / 90)^lu$cov_tumsz_cl *
+    (AST / 27)^lu$cov_ast_cl *
+    exp(lu$cov_trast_cl * TBL)
 }
-vc_typ <- function(WT = 70) exp(lu$lvc) * (WT / 70)^lu$e_wt_vc
+vc_typ <- function(WT = 70) exp(lu$lvc) * (WT / 70)^lu$cov_wt_vc
 
 sanity <- tibble::tribble(
   ~Scenario,          ~Simulated,       ~`Lu 2014 Table 2`,

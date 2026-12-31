@@ -72,8 +72,8 @@ Zhu_2014_tacrolimus <- function() {
 
     # Covariate effects on CL/F -- Zhu 2014 Eq. 3 final covariate model:
     # CL/F = theta_CL/F * DOSE^theta_DOSE * POD^theta_POD.
-    e_dose_cl <- 0.371 ; label("Power exponent of DOSE (mg/d) on CL/F (unitless)") # Zhu 2014 Table 4 theta_DOSE = 0.371
-    e_pod_cl  <- 0.127 ; label("Power exponent of POD (d) on CL/F (unitless)")     # Zhu 2014 Table 4 theta_POD = 0.127
+    cov_dose_cl <- 0.371 ; label("Power exponent of DOSE (mg/d) on CL/F (unitless)") # Zhu 2014 Table 4 theta_DOSE = 0.371
+    cov_pod_cl  <- 0.127 ; label("Power exponent of POD (d) on CL/F (unitless)")     # Zhu 2014 Table 4 theta_POD = 0.127
 
     # Inter-individual variability -- Zhu 2014 Table 4 reports IIV as %CV from
     # a log-normal model (Eq. 1: theta_ij = theta * exp(eta_ij)). Convert to
@@ -105,7 +105,7 @@ Zhu_2014_tacrolimus <- function() {
     # must be strictly positive (the power form is undefined at zero). The
     # source dataset begins at POD >= 2 and tacrolimus dosing is non-zero by
     # cohort construction.
-    cl <- exp(lcl + etalcl) * DOSE^e_dose_cl * POD^e_pod_cl
+    cl <- exp(lcl + etalcl) * DOSE^cov_dose_cl * POD^cov_pod_cl
     vc <- exp(lvc + etalvc)
     q  <- exp(lq  + etalq)
     vp <- exp(lvp + etalvp)

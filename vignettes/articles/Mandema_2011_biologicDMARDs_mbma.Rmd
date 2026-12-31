@@ -363,7 +363,7 @@ tibble::tribble(
   "led50_abatacept", "log(2.532)", "Derived: emax_cd28 anchored on the Table 2 abatacept row",
   "led50_rituximab", "log(111.0)", "Derived: emax_cd20 anchored on the Table 2 rituximab row",
   "led50_tocilizumab", "log(12.82)", "Derived: emax_antiil6 anchored on the Table 2 tocilizumab row",
-  "e_mtx", "1.5853", "Derived: Table 3 + '32, 24, and 12%' MTX statement (p. 833)",
+  "cov_mtx", "1.5853", "Derived: Table 3 + '32, 24, and 12%' MTX statement (p. 833)",
   "gamma_mtx", "-0.32", "PRINTED: 'The interaction coefficient gamma ... was -0.32 (-0.37 to -0.27)' (p. 831)",
   "beta_eastasia", "0.33", "PRINTED: 'significantly (33% (95% CI, 12 to 54%)) greater' (p. 831)",
   "Emax model", "g = Emax_class * Dose / (Dose + ED50_drug)", "Methods, 'Analysis methodology' (p. 834)",

@@ -98,24 +98,24 @@ str(mod_ui$population, max.level = 1)
 | `lamp_decline_egfr` (eGFRdelta) | 46.1 mL/min/1.73 m^2 | Table 2 (46.06 in Appendix S2) |
 | `lrmin_egfr` (eGFRstable) | 8.85 mL/min/1.73 m^2 | Table 2 |
 | Covariate form | `param * (1 + beta * cov)`; CIT centred at 10 h, donor age at 44, recipient age at 51 | Methods "Baseline covariates"; Table S2 |
-| `e_cold_ischemia_time_k_recovery_egfr` | -0.012 per h | Table 2 ka CIT |
-| `e_donor_living_k_recovery_egfr` | 2.77 | Table 2 ka 'Living donor' |
-| `e_race_black_k_recovery_egfr` | -0.32 | Table 2 ka 'Black race' |
-| `e_sexf_k_recovery_egfr` | 0.27 | Table 2 ka 'Female recipients' |
-| `e_tx_kidney_prior_k_recovery_egfr` | 0.24 | Table 2 ka 'Previous kidney transplant' |
-| `e_induction_atg_k_recovery_egfr` | 0.084 | Table 2 ka induction, anti-thymocyte globulin |
-| `e_induction_alemtuzumab_k_recovery_egfr` | 0.5 | Table 2 ka induction, alemtuzumab |
-| `e_induction_other_k_recovery_egfr` | 0.21 | Table 2 ka induction, other |
-| `e_induction_none_k_recovery_egfr` | -0.015 | Table 2 ka induction, none |
-| `e_cni_free_k_decline_egfr` | -0.91 | Table 2 ke 'CNI not used' |
-| `e_age_donor_k_decline_egfr` | 0.020 per year | Table 2 ke 'Donor age' |
-| `e_race_black_k_decline_egfr` | 3.97 | Table 2 ke 'Black recipients' |
-| `e_age_donor_amp_decline_egfr` | -0.011 per year | Table 2 eGFRdelta 'Donor age' |
-| `e_sexf_donor_amp_decline_egfr` | 0.091 | Table 2 eGFRdelta 'Female donors' |
-| `e_age_amp_decline_egfr` | -0.0024 per year | Table 2 eGFRdelta 'Recipient age' |
-| `e_race_black_amp_decline_egfr` | 0.11 | Table 2 eGFRdelta 'Black recipients' |
-| `e_age_donor_rmin_egfr` | 0.0091 per year | Table 2 eGFRstable 'Donor age' |
-| `e_age_rmin_egfr` | 0.0058 per year | Table 2 eGFRstable 'Recipient age' |
+| `cov_cold_ischemia_time_k_recovery_egfr` | -0.012 per h | Table 2 ka CIT |
+| `cov_donor_living_k_recovery_egfr` | 2.77 | Table 2 ka 'Living donor' |
+| `cov_race_black_k_recovery_egfr` | -0.32 | Table 2 ka 'Black race' |
+| `cov_sexf_k_recovery_egfr` | 0.27 | Table 2 ka 'Female recipients' |
+| `cov_tx_kidney_prior_k_recovery_egfr` | 0.24 | Table 2 ka 'Previous kidney transplant' |
+| `cov_induction_atg_k_recovery_egfr` | 0.084 | Table 2 ka induction, anti-thymocyte globulin |
+| `cov_induction_alemtuzumab_k_recovery_egfr` | 0.5 | Table 2 ka induction, alemtuzumab |
+| `cov_induction_other_k_recovery_egfr` | 0.21 | Table 2 ka induction, other |
+| `cov_induction_none_k_recovery_egfr` | -0.015 | Table 2 ka induction, none |
+| `cov_cni_free_k_decline_egfr` | -0.91 | Table 2 ke 'CNI not used' |
+| `cov_age_donor_k_decline_egfr` | 0.020 per year | Table 2 ke 'Donor age' |
+| `cov_race_black_k_decline_egfr` | 3.97 | Table 2 ke 'Black recipients' |
+| `cov_age_donor_amp_decline_egfr` | -0.011 per year | Table 2 eGFRdelta 'Donor age' |
+| `cov_sexf_donor_amp_decline_egfr` | 0.091 | Table 2 eGFRdelta 'Female donors' |
+| `cov_age_amp_decline_egfr` | -0.0024 per year | Table 2 eGFRdelta 'Recipient age' |
+| `cov_race_black_amp_decline_egfr` | 0.11 | Table 2 eGFRdelta 'Black recipients' |
+| `cov_age_donor_rmin_egfr` | 0.0091 per year | Table 2 eGFRstable 'Donor age' |
+| `cov_age_rmin_egfr` | 0.0058 per year | Table 2 eGFRstable 'Recipient age' |
 | IIV variances (log-normal) | 0.89, 15.6, 0.081, 0.78 | Table 2 'IIV' column |
 | `propSd` | 0.229 | Table 2 eps_prop |
 | `addSd` (divided by time) | 0.021 | Table 2 eps_add; Eq. 2 |
@@ -194,8 +194,8 @@ ggplot(fig5b, aes(time, egfr, colour = scenario)) +
 # donor-age effects on ke and eGFRstable are switched off to match the figure.
 mod_dage <- rxode2::ini(
   mod_typ,
-  e_age_donor_k_decline_egfr = 0,
-  e_age_donor_rmin_egfr = 0
+  cov_age_donor_k_decline_egfr = 0,
+  cov_age_donor_rmin_egfr = 0
 )
 scen_dage <- dplyr::bind_rows(
   dplyr::mutate(ref_cov, id = 1L, scenario = "31 (1st quartile)", AGE_DONOR = 31),

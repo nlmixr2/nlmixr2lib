@@ -116,14 +116,14 @@ rightmost column of Table 1").
 | `lvc` | `log(751)` L | Table 1 Children, Vc TV (RSE 2.8%) |
 | `lq` | `log(49.8)` L/h | Table 1 Children, Q TV (RSE 4.8%) |
 | `lvp` | `log(271)` L | Table 1 Children, Vp TV (RSE 2.2%) |
-| `e_dose_fdepot` | 0.290 | Table 1 Children, Frel dose-effect power (RSE 4.8%) |
-| `e_sexf_fdepot` | 0.351 | Table 1 Children, Frel female-effect 35.1% |
-| `e_sexf_ka` | -0.490 | Table 1 Children, ka female-effect -49.0% |
-| `e_age_ka` | -0.693 | Table 1 Children, ka age-effect power (RSE 10.6%) |
-| `e_day2_ka` | -0.208 | Table 1 Children, ka Day > 1-effect -20.8% |
-| `e_day2_cl` | -0.115 | Table 1 Children, CL Day > 1-effect -11.5% |
-| `e_wt_vc` | 0.668 | Table 1 Children, Vc weight-effect power (RSE 6.6%) |
-| `e_day2_vc` | -0.116 | Table 1 Children, Vc Day > 1-effect -11.6% |
+| `cov_dose_fdepot` | 0.290 | Table 1 Children, Frel dose-effect power (RSE 4.8%) |
+| `cov_sexf_fdepot` | 0.351 | Table 1 Children, Frel female-effect 35.1% |
+| `cov_sexf_ka` | -0.490 | Table 1 Children, ka female-effect -49.0% |
+| `cov_age_ka` | -0.693 | Table 1 Children, ka age-effect power (RSE 10.6%) |
+| `cov_day2_ka` | -0.208 | Table 1 Children, ka Day > 1-effect -20.8% |
+| `cov_day2_cl` | -0.115 | Table 1 Children, CL Day > 1-effect -11.5% |
+| `cov_wt_vc` | 0.668 | Table 1 Children, Vc weight-effect power (RSE 6.6%) |
+| `cov_day2_vc` | -0.116 | Table 1 Children, Vc Day > 1-effect -11.6% |
 | `etalcl` variance | 0.366^2 = 0.133956 | Table 1 Children, CL BSV footnote a (standard deviation) |
 | `etalvc` variance | 0.389^2 = 0.151321 | Table 1 Children, Vc BSV footnote a |
 | cov(`etalcl`, `etalvc`) | 0.913 x 0.366 x 0.389 = 0.129987 | Table 1 Children, Cor(central volume) footnote a |

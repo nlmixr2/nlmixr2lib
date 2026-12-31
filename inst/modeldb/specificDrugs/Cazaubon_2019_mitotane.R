@@ -33,7 +33,7 @@ Cazaubon_2019_mitotane <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Power effect on CL: (TRIG / 1.56)^e_trig_cl with e_trig_cl = -0.526",
+        "Power effect on CL: (TRIG / 1.56)^cov_trig_cl with cov_trig_cl = -0.526",
         "(Cazaubon 2019 Table 2 and footnote equation). The reference 1.56 g/L",
         "is the cohort median (Table 1, range 0.48-5.24 g/L). The paper used",
         "the median of each subject's values ('As variation of covariates were",
@@ -48,7 +48,7 @@ Cazaubon_2019_mitotane <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Power effect on CL: (HDLC / 0.65)^e_hdlc_cl with e_hdlc_cl = -0.344",
+        "Power effect on CL: (HDLC / 0.65)^cov_hdlc_cl with cov_hdlc_cl = -0.344",
         "(Cazaubon 2019 Table 2 and footnote equation). The reference 0.65 g/L",
         "is the cohort median (Table 1, range 0.26-2.1 g/L). Per-subject median",
         "per Methods 2.5. Note the g/L unit: 1 g/L = 100 mg/dL ~= 2.59 mmol/L."
@@ -154,9 +154,9 @@ Cazaubon_2019_mitotane <- function() {
 
     # Covariate effects on CL: Table 2 footnote
     # Cli = Clpop * (Tgi/1.56)^beta_Tg * (HDLi/0.65)^beta_HDL * exp(beta_lcat2)
-    e_trig_cl <- -0.526; label("Power exponent of TRIG/1.56 on CL (unitless)") # Table 2 'beta Tg -0.526 (25.5)'
-    e_hdlc_cl <- -0.344; label("Power exponent of HDLC/0.65 on CL (unitless)") # Table 2 'beta HDL -0.344 (45.9)'
-    e_mix_fast_elim_cl <- 1.12; label("Log-scale shift in CL for the lcat2 ultrafast subpopulation (unitless)") # Table 2 'beta lcat2 1.12 (20.1)'
+    cov_trig_cl <- -0.526; label("Power exponent of TRIG/1.56 on CL (unitless)") # Table 2 'beta Tg -0.526 (25.5)'
+    cov_hdlc_cl <- -0.344; label("Power exponent of HDLC/0.65 on CL (unitless)") # Table 2 'beta HDL -0.344 (45.9)'
+    cov_mix_fast_elim_cl <- 1.12; label("Log-scale shift in CL for the lcat2 ultrafast subpopulation (unitless)") # Table 2 'beta lcat2 1.12 (20.1)'
 
     # IIV: Monolix reports omega as the SD of the log-normal random effect;
     # Table 2 prints them as percentages (omega x 100). Variance = omega^2.
@@ -171,8 +171,8 @@ Cazaubon_2019_mitotane <- function() {
     # Individual parameters (Methods 2.5 equations 1 and 3; Table 2 footnote)
     ka <- exp(lka)
     vc <- exp(lvc + etalvc)
-    cl <- exp(lcl + e_mix_fast_elim_cl * MIX_FAST_ELIM + etalcl) *
-      (TRIG / 1.56)^e_trig_cl * (HDLC / 0.65)^e_hdlc_cl
+    cl <- exp(lcl + cov_mix_fast_elim_cl * MIX_FAST_ELIM + etalcl) *
+      (TRIG / 1.56)^cov_trig_cl * (HDLC / 0.65)^cov_hdlc_cl
 
     kel <- cl / vc
 

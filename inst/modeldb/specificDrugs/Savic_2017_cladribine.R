@@ -43,7 +43,7 @@ Savic_2017_cladribine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no concomitant IFN beta-1a)",
-      notes = "Time-varying per subject; Savic 2017 study 26486 alternated between cladribine monotherapy and cladribine + IFN beta-1a periods. Multiplicative effect on non-renal clearance: cl_nonrenal *= (1 + e_ifn_clnr * CONMED_IFNB1A), with e_ifn_clnr = 0.21 (21% increase in non-renal CL during IFN beta-1a coadministration).",
+      notes = "Time-varying per subject; Savic 2017 study 26486 alternated between cladribine monotherapy and cladribine + IFN beta-1a periods. Multiplicative effect on non-renal clearance: cl_nonrenal *= (1 + cov_ifn_clnr * CONMED_IFNB1A), with cov_ifn_clnr = 0.21 (21% increase in non-renal CL during IFN beta-1a coadministration).",
       source_name = "IFNB1A"
     )
   )
@@ -99,13 +99,13 @@ Savic_2017_cladribine <- function() {
   ini({
     # Absorption parameters (Savic 2017 Table 4)
     lka           <- log(1.08); label("Absorption rate constant, fasted (1/h)")               # Table 4: Ka = 1.08 1/h (RSE 21.14%)
-    e_fed_ka      <- log(1.03 / 1.08); label("FED effect on log-Ka (unitless)")              # Table 4: Ka (unknown/fed state) = 1.03 1/h vs fasted 1.08 1/h
+    cov_fed_ka      <- log(1.03 / 1.08); label("FED effect on log-Ka (unitless)")              # Table 4: Ka (unknown/fed state) = 1.03 1/h vs fasted 1.08 1/h
     etalka        ~ 0.102                                                                   # Table 4: BSV(Ka) = 0.102 variance
 
     # Bioavailability on logit scale (Savic 2017 Table 4 footnote d:
     # "Variance on a logit scale")
     logitf        <- log(0.456 / (1 - 0.456)); label("Logit of oral bioavailability, fasted (unitless)") # Table 4: F = 0.456 (RSE 7.03%)
-    e_fed_logitf  <- log(0.4 / (1 - 0.4)) - log(0.456 / (1 - 0.456)); label("FED effect on logit-F (unitless)") # Table 4: F (unknown/fed) = 0.4 vs fasted 0.456
+    cov_fed_logitf  <- log(0.4 / (1 - 0.4)) - log(0.456 / (1 - 0.456)); label("FED effect on logit-F (unitless)") # Table 4: F (unknown/fed) = 0.4 vs fasted 0.456
     etalogitf     ~ 0.223                                                                   # Table 4: BSV(F) = 0.223 variance on logit scale (footnote d)
 
     # Fed-state absorption-delay lag time (transit-compartment approximation;
@@ -121,7 +121,7 @@ Savic_2017_cladribine <- function() {
 
     # Non-renal clearance (Savic 2017 Table 4)
     lcl_nonrenal  <- log(23.4); label("Non-renal clearance, monotherapy (L/h)")              # Table 4: CLNR = 23.4 L/h (RSE 9.58%)
-    e_ifn_clnr    <- 0.21; label("Fractional increase in CLNR with concomitant IFN beta-1a (unitless)") # Table 4: IFN beta-1a fold-increase in CLNR = 1.21
+    cov_ifn_clnr    <- 0.21; label("Fractional increase in CLNR with concomitant IFN beta-1a (unitless)") # Table 4: IFN beta-1a fold-increase in CLNR = 1.21
     etalcl_nonrenal ~ 0.00574                                                                # Table 4: BSV(CLNR) = 0.00574 variance
 
     # Central volume (Savic 2017 Table 4)
@@ -145,14 +145,14 @@ Savic_2017_cladribine <- function() {
   })
   model({
     # Individual absorption parameters
-    ka          <- exp(lka + e_fed_ka * FED + etalka)
-    logitf_ind  <- logitf + e_fed_logitf * FED + etalogitf
+    ka          <- exp(lka + cov_fed_ka * FED + etalka)
+    logitf_ind  <- logitf + cov_fed_logitf * FED + etalogitf
     f_oral      <- expit(logitf_ind)
     tlag_depot  <- exp(lmtt_fed) * FED
 
     # Individual clearances
     cl_renal     <- exp(lcl_renal_typ) * (CRCL / 105.2)
-    cl_nonrenal  <- exp(lcl_nonrenal + etalcl_nonrenal) * (1 + e_ifn_clnr * CONMED_IFNB1A)
+    cl_nonrenal  <- exp(lcl_nonrenal + etalcl_nonrenal) * (1 + cov_ifn_clnr * CONMED_IFNB1A)
     cl           <- cl_renal + cl_nonrenal
 
     # Individual disposition parameters (shared distribution eta etalq)

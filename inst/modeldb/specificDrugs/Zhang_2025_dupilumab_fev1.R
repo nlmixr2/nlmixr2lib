@@ -264,12 +264,12 @@ Zhang_2025_dupilumab_fev1 <- function() {
     lkm     <- fixed(log(2.08));   label("Michaelis-Menten constant Km (mg/L)")                        # Zhang 2021 Table 3, Km row
     lfdepot <- fixed(log(0.609));  label("Subcutaneous bioavailability Fsc (fraction)")                # Zhang 2021 Table 3, Fsc row
 
-    e_wt_kel   <- fixed(0.222);  label("Power exponent of WT/78 on Ke (unitless)")                     # Zhang 2021 Table 3, weight effect on Ke
-    e_wt_vc    <- fixed(0.667);  label("Power exponent of WT/78 on V2 (unitless)")                     # Zhang 2021 Table 3, weight effect on V2
-    e_wt_vmax  <- fixed(0.224);  label("Power exponent of WT/78 on Vmax (unitless)")                   # Zhang 2021 Table 3, weight effect on Vmax
-    e_alb_vc   <- fixed(-0.484); label("Power exponent of ALB/44 on V2 (unitless)")                    # Zhang 2021 Table 3, albumin effect on V2
-    e_crcl_kel <- fixed(0.217);  label("Power exponent of CRCL/111 on Ke (unitless)")                  # Zhang 2021 Table 3, CLCRN effect on Ke
-    e_ada_kel  <- fixed(0.191);  label("Proportional multiplicative effect of ADA-positive on Ke (unitless)")  # Zhang 2021 Table 3, ADA effect on Ke; coded as Ke * (1 + 0.191 * ADA_POS)
+    cov_wt_kel   <- fixed(0.222);  label("Power exponent of WT/78 on Ke (unitless)")                     # Zhang 2021 Table 3, weight effect on Ke
+    cov_wt_vc    <- fixed(0.667);  label("Power exponent of WT/78 on V2 (unitless)")                     # Zhang 2021 Table 3, weight effect on V2
+    cov_wt_vmax  <- fixed(0.224);  label("Power exponent of WT/78 on Vmax (unitless)")                   # Zhang 2021 Table 3, weight effect on Vmax
+    cov_alb_vc   <- fixed(-0.484); label("Power exponent of ALB/44 on V2 (unitless)")                    # Zhang 2021 Table 3, albumin effect on V2
+    cov_crcl_kel <- fixed(0.217);  label("Power exponent of CRCL/111 on Ke (unitless)")                  # Zhang 2021 Table 3, CLCRN effect on Ke
+    cov_ada_kel  <- fixed(0.191);  label("Proportional multiplicative effect of ADA-positive on Ke (unitless)")  # Zhang 2021 Table 3, ADA effect on Ke; coded as Ke * (1 + 0.191 * ADA_POS)
 
     etalkel    ~ fixed(0.0385)    # Zhang 2021 Table 3: Ke IIV omega^2 (CV ~19.6%)
     etalvc     ~ fixed(0.00834)   # Zhang 2021 Table 3: V2 IIV omega^2 (CV ~9.13%)
@@ -300,13 +300,13 @@ Zhang_2025_dupilumab_fev1 <- function() {
     lec50 <- log(0.713);  label("Serum dupilumab concentration giving half-maximal effect EC50 (mg/L)")  # Zhang 2025 Table 3, "Typical value of EC50 (theta4, mg/L)" = 0.713
 
     # Covariate effects on baseline FEV1 (Zhang 2025 Equation 13).
-    e_age_rbase      <- -0.423;   label("Power exponent of AGE/50 on baseline FEV1 (unitless)")                       # Zhang 2025 Table 3, "Power coefficient of AGEY on Base"
-    e_wt_rbase       <-  0.259;   label("Power exponent of WT/77 on baseline FEV1 (unitless)")                        # Zhang 2025 Table 3, "Power coefficient of WT on Base"
-    e_nexac12m_rbase <- -0.0411;  label("Power exponent of NEXAC12M/1 on baseline FEV1 (unitless)")                   # Zhang 2025 Table 3, "Power coefficient of PREEXAC on Base" = -0.0411 (Equation 13 prints the rounded -0.041)
+    cov_age_rbase      <- -0.423;   label("Power exponent of AGE/50 on baseline FEV1 (unitless)")                       # Zhang 2025 Table 3, "Power coefficient of AGEY on Base"
+    cov_wt_rbase       <-  0.259;   label("Power exponent of WT/77 on baseline FEV1 (unitless)")                        # Zhang 2025 Table 3, "Power coefficient of WT on Base"
+    cov_nexac12m_rbase <- -0.0411;  label("Power exponent of NEXAC12M/1 on baseline FEV1 (unitless)")                   # Zhang 2025 Table 3, "Power coefficient of PREEXAC on Base" = -0.0411 (Equation 13 prints the rounded -0.041)
 
     # Covariate effects on the dupilumab Emax (Zhang 2025 Equation 12).
-    e_feno_emax <- 0.682;  label("Power exponent of FENO/25 on Emax (unitless)")                 # Zhang 2025 Table 3, "Power coefficient of FeNO on Emax"
-    e_eos_emax  <- 0.334;  label("Power exponent of EOS/260 on Emax (unitless)")                 # Zhang 2025 Table 3, "Power coefficient of EOS on Emax"
+    cov_feno_emax <- 0.682;  label("Power exponent of FENO/25 on Emax (unitless)")                 # Zhang 2025 Table 3, "Power coefficient of FeNO on Emax"
+    cov_eos_emax  <- 0.334;  label("Power exponent of EOS/260 on Emax (unitless)")                 # Zhang 2025 Table 3, "Power coefficient of EOS on Emax"
 
     # Inter-individual variability. Zhang 2025 Table 3 reports the variance in the
     # "Estimate" column with the authors' small-variance approximation
@@ -335,14 +335,14 @@ Zhang_2025_dupilumab_fev1 <- function() {
     # --- PK layer (Zhang 2021 covariate model, reference patient: 78 kg,
     # 44 g/L albumin, 111 mL/min/1.73 m^2 creatinine clearance, ADA-negative) ---
     kel <- exp(lkel + etalkel) *
-           (1 + e_ada_kel * ADA_POS) *
-           (WT / 78)^e_wt_kel *
-           (CRCL / 111)^e_crcl_kel
+           (1 + cov_ada_kel * ADA_POS) *
+           (WT / 78)^cov_wt_kel *
+           (CRCL / 111)^cov_crcl_kel
     vc  <- exp(lvc + etalvc) *
-           (WT / 78)^e_wt_vc *
-           (ALB / 44)^e_alb_vc
+           (WT / 78)^cov_wt_vc *
+           (ALB / 44)^cov_alb_vc
     vmax <- exp(lvmax + etalvmax) *
-            (WT / 78)^e_wt_vmax
+            (WT / 78)^cov_wt_vmax
     km <- exp(lkm)
     ka <- exp(lka + etalka)
     k12 <- exp(lk12)
@@ -372,9 +372,9 @@ Zhang_2025_dupilumab_fev1 <- function() {
     # pooled-dataset medians (50 years, 77 kg, 1 prior exacerbation).
     rbasesex <- exp(lrbase_male) * (1 - SEXF) + exp(lrbase_female) * SEXF
     rbase <- rbasesex *
-             (AGE / 50)^e_age_rbase *
-             (WT / 77)^e_wt_rbase *
-             (NEXAC12M / 1.0)^e_nexac12m_rbase *
+             (AGE / 50)^cov_age_rbase *
+             (WT / 77)^cov_wt_rbase *
+             (NEXAC12M / 1.0)^cov_nexac12m_rbase *
              exp(etalrbase)
 
     # Placebo effect (Zhang 2025 Equation 2). Pmax uses an additive eta.
@@ -387,8 +387,8 @@ Zhang_2025_dupilumab_fev1 <- function() {
     # source control stream's IF (NDOSE .EQ. 0) EDRUG = 0 branch, so the same
     # model serves the placebo and the dupilumab arms.
     emax <- exp(lemax + etalemax) *
-            (FENO / 25)^e_feno_emax *
-            (EOS / 260)^e_eos_emax
+            (FENO / 25)^cov_feno_emax *
+            (EOS / 260)^cov_eos_emax
     ec50 <- exp(lec50 + etalec50)
     drugeff <- emax * Cc / (ec50 + Cc)
 

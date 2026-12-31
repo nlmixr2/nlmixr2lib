@@ -76,8 +76,8 @@ Kuchimanchi_2020_cinpanemab <- function() {
     lk_central_csf <- log(7.38e-7); label("Rate constant central to CSF, paper's K13 (1/h)")                # Table 1: tvK13 7.38E-07 1/h (RSE 10.2%)
     lk_csf_central <- log(0.00732); label("Rate constant CSF to central, paper's K31 (1/h)")                # Table 1: tvK31 0.00732 1/h (RSE 8.4%)
 
-    e_wt_cl <- 0.851; label("Power exponent of (WT/70) on CL (unitless)")                                   # Table 1: body-weight exponent on CL 0.851 (RSE 29.9%)
-    e_wt_vc <- 0.588; label("Power exponent of (WT/70) on V1 (unitless)")                                   # Table 1: body-weight exponent on V1 0.588 (RSE 36.8%)
+    cov_wt_cl <- 0.851; label("Power exponent of (WT/70) on CL (unitless)")                                   # Table 1: body-weight exponent on CL 0.851 (RSE 29.9%)
+    cov_wt_vc <- 0.588; label("Power exponent of (WT/70) on V1 (unitless)")                                   # Table 1: body-weight exponent on V1 0.588 (RSE 36.8%)
 
     # IIV: Table 1 'IIV' rows report the OMEGA variance with the CV% (as
     # sqrt(omega^2)) in parentheses. Diagonal: no covariance is reported and
@@ -98,8 +98,8 @@ Kuchimanchi_2020_cinpanemab <- function() {
   model({
     # final.ctl $PK: TVCL = THETA(1)*(BW/70)**THETA(10);
     # TVV1 = THETA(2)*(BW/70)**THETA(11); all IIV exponential.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
     v_csf <- exp(lv_csf)

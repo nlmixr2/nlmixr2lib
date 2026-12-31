@@ -44,7 +44,7 @@ Passey_2023_tisotumabVedotin_dose_interruption_adc_cmax <- function() {
 
   ini({
     logit_ref <- -5.030; label("Logit of the probability of dose interruption at CMAX = 0 ug/mL (unitless)") # digitised from Figure S1Ab (fitted curve, slope fixed at the printed value; not printed)
-    e_cmax_logit <- 0.073; label("Log-odds of dose interruption per ug/mL increase in Cycle-1 ADC Cmax (1/(ug/mL))") # Passey 2023 Table 1, 'dose interruption' base model: coefficient 0.073 (SE 0.022, p = 0.001); full covariate model 0.071 (SE 0.028, p = 0.010) not packaged
+    cov_cmax_logit <- 0.073; label("Log-odds of dose interruption per ug/mL increase in Cycle-1 ADC Cmax (1/(ug/mL))") # Passey 2023 Table 1, 'dose interruption' base model: coefficient 0.073 (SE 0.022, p = 0.001); full covariate model 0.071 (SE 0.028, p = 0.010) not packaged
 
     # The source is a Bernoulli-likelihood logistic regression with no
     # random effect and no residual error; the placeholder below exists only
@@ -55,7 +55,7 @@ Passey_2023_tisotumabVedotin_dose_interruption_adc_cmax <- function() {
   model({
     # Linear predictor, linear and uncentred in the exposure metric
     # (Passey 2023 supplementary code: glm(y ~ x, family = binomial)).
-    logit_dose_interruption <- logit_ref + e_cmax_logit * CMAX
+    logit_dose_interruption <- logit_ref + cov_cmax_logit * CMAX
     prob_dose_interruption <- expit(logit_dose_interruption)
     prob_dose_interruption ~ add(addSd_prob_dose_interruption)
   })

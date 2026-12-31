@@ -274,7 +274,7 @@ within the 2-3 h range typical for dexmedetomidine in adults.
   2017 (~33.7-53.4 L/h CL; ~79.3-161.3 L Vss in adults).
 - **No covariate effects** were retained in the source's final model, so the
   packaged model has none either. Downstream users wanting a weight-on-CL
-  sensitivity analysis should fork the model and add `e_wt_cl` themselves.
+  sensitivity analysis should fork the model and add `cov_wt_cl` themselves.
 - **Units conversion is exact**, not approximate: dosing in `ug` and volume in
   `L` produces concentrations in `ug/L`, and `1 ug/L = 1 ng/mL`, so the model
   needs no scale factor between the dosing units and the concentration units.

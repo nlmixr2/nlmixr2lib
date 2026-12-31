@@ -254,11 +254,11 @@ Stoschus_2025_phenobarbital <- function() {
     # exponents in the covariate equations rather than as estimated values
     # with uncertainty, so both are encoded as fixed.
     # =========================================================================
-    e_ibw_vc <- fixed(1)
+    cov_ibw_vc <- fixed(1)
     label("Allometric exponent on V with ideal body weight (unitless)")
     # Results 3.2 Equation 1: V_i = V * (IBW_i / medIBW)^1
 
-    e_ibw_cl <- fixed(0.75)
+    cov_ibw_cl <- fixed(0.75)
     label("Allometric exponent on CL with ideal body weight (unitless)")
     # Results 3.2 Equation 2: CL_i = CL * (IBW_i / medIBW)^.75
 
@@ -333,8 +333,8 @@ Stoschus_2025_phenobarbital <- function() {
     # Allometric scaling on ideal body weight centered at the cohort median
     # 68.8 kg (Equations 1 and 2). IIV is lognormal on both V and CL; the
     # single IOV term is additive with the IIV on the log-CL scale.
-    vc <- exp(lvc + etalvc) * (IBW / 68.8)^e_ibw_vc
-    cl <- exp(lcl + etalcl + iov_cl) * (IBW / 68.8)^e_ibw_cl
+    vc <- exp(lvc + etalvc) * (IBW / 68.8)^cov_ibw_vc
+    cl <- exp(lcl + etalcl + iov_cl) * (IBW / 68.8)^cov_ibw_cl
     ka <- exp(lka)
     fdepot <- exp(lfdepot)
 

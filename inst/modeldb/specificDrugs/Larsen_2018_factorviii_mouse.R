@@ -89,11 +89,11 @@ Larsen_2018_factorviii_mouse <- function() {
     lvc <- log(0.716)            ; label("Central volume of distribution (mL)")            # Table 3 Mouse V  = 0.716 mL [RSE 2%]
     lcl <- log(0.0639)           ; label("Clearance (mL/h)")                               # Table 3 Mouse CL = 0.0639 mL/h [RSE 3%]
 
-    e_wt_vc <- fixed(1)          ; label("Allometric exponent on Vc (unitless)")           # Larsen 2018 Eq. 2
-    e_wt_cl <- fixed(0.75)       ; label("Allometric exponent on CL (unitless)")           # Larsen 2018 Eq. 2
+    cov_wt_vc <- fixed(1)          ; label("Allometric exponent on Vc (unitless)")           # Larsen 2018 Eq. 2
+    cov_wt_cl <- fixed(0.75)       ; label("Allometric exponent on CL (unitless)")           # Larsen 2018 Eq. 2
 
     # Sex covariate: CL_female = CL * 1.24 (Larsen 2018 Table 3 Mouse footnote).
-    e_sexf_cl <- 1.24            ; label("CL multiplier for female vs male mice (fraction)")  # Table 3 Mouse Cov CL,Female = 1.24 [RSE 4%]
+    cov_sexf_cl <- 1.24            ; label("CL multiplier for female vs male mice (fraction)")  # Table 3 Mouse Cov CL,Female = 1.24 [RSE 4%]
 
     # IIV: only CL was reported (Table 3 Mouse column).
     # 19% CV -> variance on log scale = log(0.19^2 + 1) = 0.035464
@@ -103,10 +103,10 @@ Larsen_2018_factorviii_mouse <- function() {
   })
 
   model({
-    sex_cl <- 1 + (e_sexf_cl - 1) * SEXF
+    sex_cl <- 1 + (cov_sexf_cl - 1) * SEXF
 
-    vc <- exp(lvc)          * (WT / 0.021)^e_wt_vc
-    cl <- exp(lcl + etalcl) * (WT / 0.021)^e_wt_cl * sex_cl
+    vc <- exp(lvc)          * (WT / 0.021)^cov_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 0.021)^cov_wt_cl * sex_cl
 
     kel <- cl / vc
 

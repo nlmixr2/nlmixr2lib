@@ -62,7 +62,7 @@ Every `ini()` value carries an in-file comment in
 | `lq` (Q/F at 70 kg) | log(2.97 L/min) | Table 2 'CL2/F (L/min/70 kg)'; THETA(4) |
 | `lvp` (V2/F at 70 kg) | log(278 L) | Table 2 'V2/F (L/70 kg)'; THETA(5) |
 | `ld1` (zero-order input duration) | log(7.33 min) | Table 2 'D1 (min)'; THETA(6) |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Results 'Population PK Analysis' equations and text; supplement code |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 (fixed) | Results 'Population PK Analysis' equations and text; supplement code |
 | `etalcl`, `etalvc`, `etald1` | 0.103, 0.268, 0.108 | Table 2 BSV column (variances; CV 32.9%, 55.4%, 33.8%) |
 | `propSd` | 0.237 | Table 2 'RUV% (proportional)' 5.62 = sigma^2 0.0562; 'RUV CV%' 23.7 |
 | `addSd` | 0.348 ng/mL | Table 2 'RUV (ng/mL)' 0.121 = sigma^2; 'RUV CV%' 34.8 |

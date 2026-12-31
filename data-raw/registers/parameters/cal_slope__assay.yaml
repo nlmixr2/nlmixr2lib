@@ -19,7 +19,7 @@ source_aliases:
 example_models:
 - Siebinga_2023_lu177psma617.R
 - Lu_2016_pinatuzumab_polatuzumab.R
-notes: 'Distinct from a covariate effect (`e_<cov>_<param>`): the calibration parameters
+notes: 'Distinct from a covariate effect (`cov_<cov>_<param>`): the calibration parameters
   describe the *measurement* process, not a biological source of variability, and
   belong with the residual-error block rather than with the structural PK. Typically
   fixed after estimation in a data-source-only sub-model, but estimated jointly with
@@ -28,9 +28,9 @@ notes: 'Distinct from a covariate effect (`e_<cov>_<param>`): the calibration pa
   in two or more strata appends the stratum suffix after the assay token (`cal_slope_acmmae_pina`).
   A slope that carries a log-normal IIV takes the log form `lcal_slope_<assay>` with
   IIV partner `etalcal_slope_<assay>`, and its covariate effects follow the usual
-  `e_<cov>_cal_slope_<assay>` pattern: `Rathi_2021_belantamab.R` (`lcal_slope_tab`
+  `cov_<cov>_cal_slope_<assay>` pattern: `Rathi_2021_belantamab.R` (`lcal_slope_tab`
   = log(1.14), the total-antibody correction factor CORR with 7.58 percent IIV and
-  DREAMM-1 and dose-below-1-mg/kg factors, `e_study_dreamm1_cal_slope_tab` and `e_dose_low_cal_slope_tab`;
+  DREAMM-1 and dose-below-1-mg/kg factors, `cov_study_dreamm1_cal_slope_tab` and `cov_dose_low_cal_slope_tab`;
   Rathi 2021 attributes the consistent under-prediction of total antibody to the different
   ADC and total-antibody assays). The same model also carries the fixed pair `cal_slope_vala`
   = 1.486 / `cal_int_vala` = -0.008 nM, which maps the cys-mcMMAF prediction onto

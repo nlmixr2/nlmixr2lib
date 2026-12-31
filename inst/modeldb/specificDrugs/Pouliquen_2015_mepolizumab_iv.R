@@ -52,8 +52,8 @@ Pouliquen_2015_mepolizumab_iv <- function() {
     lk12 <- log(0.280); label("Central-to-peripheral rate constant Kcp (1/day)") # Table 2 IV 'Kcp (/day)' 0.280 (95% CI 0.214-0.367)
     lk21 <- log(0.283); label("Peripheral-to-central rate constant Kpc (1/day)") # Table 2 IV 'Kpc (/day)' 0.283 (95% CI 0.233-0.344)
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Methods 'Pharmacokinetics': 'regression coefficient fixed to 0.75 for clearance'
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc (unitless)") # Methods 'Pharmacokinetics': 'unity for volume of the central compartment'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Methods 'Pharmacokinetics': 'regression coefficient fixed to 0.75 for clearance'
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc (unitless)") # Methods 'Pharmacokinetics': 'unity for volume of the central compartment'
 
     # BSV reported as %CV = 100 * sqrt(exp(omega^2) - 1) (Table 2 footnote), so omega^2 = log(1 + CV^2).
     etalcl ~ 0.05287 # Table 2 IV 'CL' BSV 23.3%
@@ -64,7 +64,7 @@ Pouliquen_2015_mepolizumab_iv <- function() {
 
     # ---- Blood eosinophil indirect-response PK/PD (Table 3; NONMEM ADVAN6, FOCE-I) ----
     lrbase <- log(0.710); label("Predicted baseline blood eosinophil count KRO at a measured baseline of 1 GI/L (10^9 cells/L)") # Table 3 'KRO (GI/L)' 0.710 (95% CI 0.642-0.784)
-    e_eos_rbase <- 0.701; label("Power exponent of measured baseline eosinophil count on KRO (unitless)") # Table 3 'BL covariate on KRO' 0.701 (95% CI 0.544-0.858)
+    cov_eos_rbase <- 0.701; label("Power exponent of measured baseline eosinophil count on KRO (unitless)") # Table 3 'BL covariate on KRO' 0.701 (95% CI 0.544-0.858)
     lkout <- log(0.414); label("First-order loss rate of blood eosinophils KOUT (1/day)") # Table 3 'KOUT (/day)' 0.414 (95% CI 0.297-0.578)
     lic50 <- log(1261 / 1000); label("Mepolizumab concentration at half-maximal inhibition IC50 (ug/mL)") # Table 3 'IC50 (ng/mL)' 1261 (95% CI 878-1813), converted to ug/mL
     logitimax <- log(0.928 / (1 - 0.928)); label("Logit of the maximal fractional inhibition of eosinophil production Imax (unitless)") # Table 3 'IMAX' 0.928 (95% CI 0.875-0.959; the CI is symmetric on the logit scale)
@@ -77,8 +77,8 @@ Pouliquen_2015_mepolizumab_iv <- function() {
 
   model({
     # ---- PK ----
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     k12 <- exp(lk12 + etalk12)
     k21 <- exp(lk21)
     kel <- cl / vc
@@ -90,7 +90,7 @@ Pouliquen_2015_mepolizumab_iv <- function() {
     Cc <- central / vc
 
     # ---- PD: Supplemental equation, dR/dt = kin * (1 - Imax * Cp^r / (IC50^r + Cp^r)) - kout * R ----
-    rbase <- exp(lrbase + etalrbase) * (EOS / 1000)^e_eos_rbase
+    rbase <- exp(lrbase + etalrbase) * (EOS / 1000)^cov_eos_rbase
     kout <- exp(lkout)
     kin <- rbase * kout
     ic50 <- exp(lic50)

@@ -71,13 +71,13 @@ str(readModelDb("Lin_2024_alectinib")()$population)
 |---|---|---|
 | TTC transform, EC50, gamma | 600 ng/mL, 1.5 | Methods (Longitudinal outcome), Table S1 'Joint model 1' |
 | `e0` (intercept) | 20.8122 | Figure S7, Longitudinal Outcome `(Intercept)` |
-| `e_dose_ttc` (dose) | 7.2847 per capsule | Figure S7, `dose` |
+| `cov_dose_ttc` (dose) | 7.2847 per capsule | Figure S7, `dose` |
 | `slope_time` (time) | -0.1946 /month | Figure S7, `time` |
 | `addSd` (sigma) | 8.9946 | Figure S7, `sigma` |
 | `etae0`, `etaslope_time` | SD 11.4834, 0.2490; corr -0.0501 | Figure S7, Random-effects covariance matrix |
-| `e_prior_alki_haz` (alkyes) | 0.7997 (HR 2.225) | Figure S7, Survival Outcome; Table 2 |
-| `e_ttc_haz` (value(effect)) | 0.0894 (HR 1.094) | Figure S7; Table 2 |
-| `e_ttcavg_haz` (area(effect)) | -0.1150 (HR 0.891) | Figure S7; Table 2 |
+| `cov_prior_alki_haz` (alkyes) | 0.7997 (HR 2.225) | Figure S7, Survival Outcome; Table 2 |
+| `cov_ttc_haz` (value(effect)) | 0.0894 (HR 1.094) | Figure S7; Table 2 |
+| `cov_ttcavg_haz` (area(effect)) | -0.1150 (HR 0.891) | Figure S7; Table 2 |
 | Longitudinal model `effect ~ dose + time`, `random = ~ time \| pid` | n/a | Figure S3 (lme call), Figure S7 |
 | `jm(..., functional_forms = ~ value(effect) + area(effect))` | n/a | Figure S7 call |
 | `area()` = (1/t) * integral of trajectory over [0, t] | n/a | Methods (Joint model); JMbayes2 source |
@@ -158,7 +158,7 @@ coef_of <- function(name) {
 }
 hr_tab <- data.frame(
   Term = c("Prior ALKi use: yes", "Current value (TTC)", "Average exposure (TTC)"),
-  parameter = c("e_prior_alki_haz", "e_ttc_haz", "e_ttcavg_haz"),
+  parameter = c("cov_prior_alki_haz", "cov_ttc_haz", "cov_ttcavg_haz"),
   published = c(2.225, 1.094, 0.891)
 ) |>
   mutate(
@@ -195,7 +195,7 @@ of about 3.7 capsules.
 
 ```{r dose-coding}
 e0 <- coef_of("e0")
-b_dose <- coef_of("e_dose_ttc")
+b_dose <- coef_of("cov_dose_ttc")
 slope <- coef_of("slope_time")
 ttc_600_t0 <- e0 + b_dose * 600 / 150
 # Figure S3 (lme fit): SE(Intercept) = 4.134752, SE(dose) = 1.067397,
@@ -247,8 +247,8 @@ chk <- sim_fig2 |>
   mutate(
     d1 = ifelse(id == 1, 600, 450),
     ttc_avg_closed = closed_avg(time, d1, 600),
-    lhr_closed = coef_of("e_ttc_haz") * ttc +
-      coef_of("e_ttcavg_haz") * ttc_avg_closed
+    lhr_closed = coef_of("cov_ttc_haz") * ttc +
+      coef_of("cov_ttcavg_haz") * ttc_avg_closed
   )
 max_err <- max(abs(chk$ttc_avg - chk$ttc_avg_closed))
 max_err_lhr <- max(abs(chk$lhr - chk$lhr_closed))
@@ -287,7 +287,7 @@ c(
 )
 stopifnot(
   abs(at24$ttc[at24$id == 2] - at24$ttc[at24$id == 1]) < 1e-8,
-  abs(hr_ratio - exp(coef_of("e_ttcavg_haz") * d_avg)) < 1e-6
+  abs(hr_ratio - exp(coef_of("cov_ttcavg_haz") * d_avg)) < 1e-6
 )
 ```
 

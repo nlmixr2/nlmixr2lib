@@ -244,7 +244,7 @@ Guiastrennec_2016_gastric_emptying <- function() {
     sig       <- 0.285              ; label("Sigmoidicity of the gastric-emptying onset Hill function SIG (unitless)") # Table 3 GE column: SIG = 0.285
     lt50ogtt  <- log(15.7)          ; label("Half-onset time of GE for glucose-only (OGTT) drinks T50OGTT (min)") # Table 3 GE column: T_50OGTT = 15.7
     lt50fat   <- log(23.1)          ; label("Half-onset time of GE for fat-containing drinks T50Fat (min)") # Table 3 GE column: T_50Fat = 23.1
-    e_sexf_slpcal <- 0.407          ; label("Relative increase in caloric-feedback magnitude SLPCAL for females; +40.7% (unitless)")  # Table 3 GE column: SEX-SLP_CAL = 1 40.7%
+    cov_sexf_slpcal <- 0.407          ; label("Relative increase in caloric-feedback magnitude SLPCAL for females; +40.7% (unitless)")  # Table 3 GE column: SEX-SLP_CAL = 1 40.7%
 
     # ---------------------------------------------------------------------
     # Cholecystokinin (CCK) sub-model. Paper Table 3 "Cholecystokinin
@@ -273,7 +273,7 @@ Guiastrennec_2016_gastric_emptying <- function() {
     potfatc     <- fixed(100)       ; label("Fat potency on CCK release POTfatC; reference (%)")      # Table 3 CCK column: POT_fatC = 100 fixed
     potprotc    <- fixed(0)         ; label("Protein potency on CCK release POTprotC; not supported (%)")  # Table 3 CCK column: POT_protC = 0 fixed
     potcarbc    <- 10.1             ; label("Carbohydrate potency on CCK release POTcarbC (%)")             # Table 3 CCK column: POT_carbC = 1.01E+01
-    e_t2dm_potcarbc <- -0.811       ; label("DIS_DIAB effect on POTcarbC; multiplicative -81.1% (unitless)")              # Table 3 CCK column: T2D-POT_carbC = 2 8.11E-01
+    cov_t2dm_potcarbc <- -0.811       ; label("DIS_DIAB effect on POTcarbC; multiplicative -81.1% (unitless)")              # Table 3 CCK column: T2D-POT_carbC = 2 8.11E-01
 
     # ---------------------------------------------------------------------
     # Gallbladder emptying (GBE) sub-model. Paper Table 3 "Gallbladder
@@ -292,8 +292,8 @@ Guiastrennec_2016_gastric_emptying <- function() {
     potfatb      <- fixed(100)      ; label("Fat potency on GBE POTfatB; reference (%)")              # Table 3 GBE column: POT_fatB = 100 fixed
     potprotb     <- 67.9            ; label("Protein potency on GBE POTprotB (%)")                          # Table 3 GBE column: POT_protB = 6.79E+01
     potcarbb     <- 2.25            ; label("Carbohydrate potency on GBE POTcarbB (%)")                     # Table 3 GBE column: POT_carbB = 2.25
-    e_wt_rbase_bile <- 0.0119        ; label("WT-deviation effect on BASEBILE; +1.19%/kg above reference 88 kg (1/kg)")  # Table 3 GBE column: WT-BASE_BILE = 1 1.19%/kg
-    e_age_s50_bile <- 0.0215        ; label("AGE-deviation effect on S50-BILE; +2.15%/yr above reference 58 y (1/year)")  # Table 3 GBE column: AGE-S_50-BILE = 1 2.15%/yr
+    cov_wt_rbase_bile <- 0.0119        ; label("WT-deviation effect on BASEBILE; +1.19%/kg above reference 88 kg (1/kg)")  # Table 3 GBE column: WT-BASE_BILE = 1 1.19%/kg
+    cov_age_s50_bile <- 0.0215        ; label("AGE-deviation effect on S50-BILE; +2.15%/yr above reference 58 y (1/year)")  # Table 3 GBE column: AGE-S_50-BILE = 1 2.15%/yr
 
     # ---------------------------------------------------------------------
     # Inter-individual variability. Variances on the log-transformed
@@ -346,7 +346,7 @@ Guiastrennec_2016_gastric_emptying <- function() {
     kg0      <- exp(lkg0 + etalkg0)
     kul      <- exp(lkul + etalkul)
     slpcal_mag <- exp(lslpcal_mag + etalslpcal_mag)
-    slpcal_i <- -slpcal_mag * (1 + e_sexf_slpcal * SEXF)             # SLPCAL is sign-fixed negative; covariate effect is on its magnitude
+    slpcal_i <- -slpcal_mag * (1 + cov_sexf_slpcal * SEXF)             # SLPCAL is sign-fixed negative; covariate effect is on its magnitude
     t50ogtt  <- exp(lt50ogtt)
     t50fat   <- exp(lt50fat)
 
@@ -360,7 +360,7 @@ Guiastrennec_2016_gastric_emptying <- function() {
     s50_cckf   <- exp(ls50_cckf)
     kdj        <- exp(lkdj)
     kji        <- exp(lkji)
-    potcarbc_i <- potcarbc * (1 + e_t2dm_potcarbc * DIS_DIAB)
+    potcarbc_i <- potcarbc * (1 + cov_t2dm_potcarbc * DIS_DIAB)
 
     # Derived CCK rates (paper Table 3 footnote b: "derived from other
     # estimated parameters" -- RprodF = BASE_CCKF * KoutF, KRF = RprodF
@@ -372,10 +372,10 @@ Guiastrennec_2016_gastric_emptying <- function() {
 
     # GBE sub-model individual parameters with covariate effects.
     rbase_bile  <- exp(lrbase_bile + etalrbase_bile) *
-                  (1 + e_wt_rbase_bile * (WT - 88))
+                  (1 + cov_wt_rbase_bile * (WT - 88))
     krb        <- exp(lkrb + etalkrb)
     s50_bile   <- exp(ls50_bile + etals50_bile) *
-                  (1 + e_age_s50_bile * (AGE - 58))
+                  (1 + cov_age_s50_bile * (AGE - 58))
     rprodb     <- rbase_bile * krb                                    # baseline-anchored production
 
     # Acetaminophen disposition micro-constants.

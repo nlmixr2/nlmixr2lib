@@ -96,12 +96,12 @@ Bartels_2021_indacaterol <- function() {
     # Covariate effects: Table 5 IND column. Continuous covariates are power
     # functions of WT / 75 kg (Sect. 2.4 Eq. 1); categorical ones are
     # exp(theta * indicator) (Sect. 2.4 Eq. 2).
-    e_wt_cl <- 0.28; label("Power exponent of (WT/75) on CL/F (unitless)") # Table 5 IND 'Body weight on CL/F' 0.28 (RSE 46%)
-    e_wt_vc <- 0.43; label("Power exponent of (WT/75) on Vc/F (unitless)") # Table 5 IND 'Body weight on Vc/F' 0.43 (RSE 29%)
-    e_wt_q <- fixed(0.75); label("Power exponent of (WT/75) on Q/F (unitless)") # Table 5 IND 'Body weight on Q/F' 0.75 (fixed)
-    e_wt_vp <- fixed(1); label("Power exponent of (WT/75) on Vp/F (unitless)") # Table 5 IND 'Body weight on Vp/F' 1 (fixed)
-    e_race_japanese_vc <- -0.29; label("Log-scale effect of Japanese ethnicity on Vc/F (unitless)") # Table 5 IND 'Japanese ethnicity on Vc/F' -0.29 (RSE 32%)
-    e_study_iridium_vc <- 0.25; label("Log-scale effect of the IRIDIUM study on Vc/F (unitless)") # Table 5 IND 'Study effect on Vc/F in IRIDIUM' 0.25 (RSE 21%)
+    cov_wt_cl <- 0.28; label("Power exponent of (WT/75) on CL/F (unitless)") # Table 5 IND 'Body weight on CL/F' 0.28 (RSE 46%)
+    cov_wt_vc <- 0.43; label("Power exponent of (WT/75) on Vc/F (unitless)") # Table 5 IND 'Body weight on Vc/F' 0.43 (RSE 29%)
+    cov_wt_q <- fixed(0.75); label("Power exponent of (WT/75) on Q/F (unitless)") # Table 5 IND 'Body weight on Q/F' 0.75 (fixed)
+    cov_wt_vp <- fixed(1); label("Power exponent of (WT/75) on Vp/F (unitless)") # Table 5 IND 'Body weight on Vp/F' 1 (fixed)
+    cov_race_japanese_vc <- -0.29; label("Log-scale effect of Japanese ethnicity on Vc/F (unitless)") # Table 5 IND 'Japanese ethnicity on Vc/F' -0.29 (RSE 32%)
+    cov_study_iridium_vc <- 0.25; label("Log-scale effect of the IRIDIUM study on Vc/F (unitless)") # Table 5 IND 'Study effect on Vc/F in IRIDIUM' 0.25 (RSE 21%)
 
     # Between-subject variability: Table 5 reports SDs of the random effects.
     # Variances are SD^2; the CL/F-Vc/F covariance is r * SD_CL * SD_Vc
@@ -123,10 +123,10 @@ Bartels_2021_indacaterol <- function() {
   model({
     # Individual parameters (Sect. 2.4 Eqs. 1-2; multiplicative exponential BSV,
     # Sect. 2.3).
-    cl <- exp(lcl + etalcl) * (WT / 75)^e_wt_cl
-    vc <- exp(lvc + etalvc + e_race_japanese_vc * RACE_JAPANESE + e_study_iridium_vc * STUDY_IRIDIUM) * (WT / 75)^e_wt_vc
-    q <- exp(lq + etalq) * (WT / 75)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT / 75)^e_wt_vp
+    cl <- exp(lcl + etalcl) * (WT / 75)^cov_wt_cl
+    vc <- exp(lvc + etalvc + cov_race_japanese_vc * RACE_JAPANESE + cov_study_iridium_vc * STUDY_IRIDIUM) * (WT / 75)^cov_wt_vc
+    q <- exp(lq + etalq) * (WT / 75)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT / 75)^cov_wt_vp
     ka <- exp(lka)
     d1 <- exp(ld1)
     ffo <- expit(logitffo + etalogitffo)

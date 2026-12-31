@@ -46,16 +46,16 @@ Every parameter and equation traces back to the Kloprogge 2013 publication; the 
 | `lvp  = log(110)` (Vp/F, L)    | 110  | Table 2 (RSE 9.07%; 95% CI 91.7-131) |
 | `lmtt = log(4.09)` (MTT, h)    | 4.09 | Table 2 (RSE 5.22%; 95% CI 3.70-4.55) |
 | `lfdepot = fixed(log(1))` (F)  | 1 (fixed) | Table 2 'F One fixed' |
-| `e_preg_q       = -0.365`      | -0.365 | Table 2 'Pregnancy on Q' (RSE 14.3%; 95% CI -0.455 to -0.259) |
-| `e_bodytemp_mtt = +0.165`      | +0.165 per degC | Table 2 'Temperature on MTT' (RSE 44.1%; 95% CI 0.0328-0.329) |
+| `cov_preg_q       = -0.365`      | -0.365 | Table 2 'Pregnancy on Q' (RSE 14.3%; 95% CI -0.455 to -0.259) |
+| `cov_bodytemp_mtt = +0.165`      | +0.165 per degC | Table 2 'Temperature on MTT' (RSE 44.1%; 95% CI 0.0328-0.329) |
 | `etalcl     ~ 0.030165` (var, log-scale) | CV 17.5% | Table 2 IIV CL (RSE 20.6%); variance = log(0.175^2 + 1) |
 | `etalvp     ~ 0.045188`        | CV 21.5% | Table 2 IIV Vp (RSE 65.2%) |
 | `etalmtt    ~ 0.125712`        | CV 36.6% | Table 2 IIV MTT (RSE 32.0%) |
 | `etalfdepot ~ 0.182908`        | CV 44.8% | Table 2 IIV F (RSE 31.2%) |
-| `propSd = sqrt(0.0595)` ~= 0.244 | sigma_venous = 0.0595 (variance, log-scale) | Table 2 'sigma venous' (RSE 15.3%; 95% CI 0.0382-0.0914) |
+| `expSd = sqrt(0.0595)` ~= 0.244 | sigma_venous = 0.0595 (variance, log-scale) | Table 2 'sigma venous' (RSE 15.3%; 95% CI 0.0382-0.0914) |
 | 5 transit compartments fixed; `ktr = 6 / MTT` | -- | Methods 'transit absorption (five transit compartments)'; Savic 2007 convention |
 | Two-compartment disposition (`central`, `peripheral1`) | -- | Methods 'two-compartment distribution', Figure 1 |
-| Additive error on log-transformed concentration -> proportional in nlmixr2 linear space | -- | Methods 'natural logarithms ... were modeled simultaneously'; convention rule from `inst/references/parameter-names.md` |
+| Additive error on log-transformed concentration -> lognormal residual (`lnorm()`) | -- | Methods 'natural logarithms ... were modeled simultaneously'; convention rule from `inst/references/parameter-names.md` |
 | Linear-deviation covariate forms centered on the median | -- | Methods Equation 1 (linear), 'All covariates were centered on the median value of the population' |
 
 # Virtual cohort
@@ -299,7 +299,7 @@ knitr::kable(day7_typical,
 
 # Assumptions and deviations
 
-* **Single residual-error component.** Kloprogge 2013 estimated separate venous (`sigma_venous = 0.0595`) and capillary (`sigma_capillary = 0.0207`) residual variances on the log scale to accommodate two sample matrices. The package model carries only the venous component as the canonical `propSd` (Methods: 'natural logarithms of venous and capillary lumefantrine plasma concentrations were modeled simultaneously', with a matrix-conversion factor of 0.881 also reported). Users simulating capillary-only data should add an explicit residual-error term equivalent to `sqrt(0.0207) ~= 0.144`; the Kloprogge 2013 backward-elimination step showed the matrix-conversion factor was not statistically significant.
+* **Single residual-error component.** Kloprogge 2013 estimated separate venous (`sigma_venous = 0.0595`) and capillary (`sigma_capillary = 0.0207`) residual variances on the log scale to accommodate two sample matrices. The package model carries only the venous component as `expSd` (Methods: 'natural logarithms of venous and capillary lumefantrine plasma concentrations were modeled simultaneously', with a matrix-conversion factor of 0.881 also reported). Users simulating capillary-only data should add an explicit residual-error term equivalent to `sqrt(0.0207) ~= 0.144`; the Kloprogge 2013 backward-elimination step showed the matrix-conversion factor was not statistically significant.
 * **Matrix-conversion factor omitted.** Table 2 reports a venous-vs-capillary matrix conversion factor of 0.881 (95% CI 0.733-1.05), which the paper itself concluded was not statistically significant on backward elimination (Delta OFV = 2.369). The package model treats simulated `Cc` as venous-equivalent and does not encode the matrix conversion. A user comparing simulated concentrations against capillary measurements would need to apply the 0.881 factor externally.
 * **Box-Cox shape parameter on F omitted.** Kloprogge 2013 reported a Box-Cox shape parameter on the relative-bioavailability eta of -0.376 (Table 2, RSE 21.7%; 95% CI -0.516 to -0.227), implemented as a Petersson-Karlsson Box-Cox transformation of `etalfdepot`. The package model uses the standard log-normal IIV form on F (`f(depot) <- exp(lfdepot + etalfdepot)`) without the Box-Cox shape modifier; this affects the *shape* of the simulated between-subject distribution of F but not the typical-value trajectory. The Box-Cox transformation would flatten the upper tail of the F distribution somewhat; for typical-value and most VPC-style applications the difference is small.
 * **Inter-occasion variability on F not included.** Table 2 reports between-dose-occasion variability on F of CV 104% (RSE 12.2%; 95% CI 87.7-125). The package model carries only the between-subject IIV (CV 44.8%) on F. Users simulating per-occasion variability should add a per-dose occasion eta on F with variance `log(1.04^2 + 1) = 0.733` and an OCC indicator column distinguishing the six dose events. This omission mirrors the Birgersson 2019 artesunate package model's treatment of IOV in the same Tarning-lab paper series.

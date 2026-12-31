@@ -58,7 +58,7 @@ Fourteen with oesophageal cancer received 5-FU plus cisplatin. The analysis used
 | `lvc` (VC,5FU) | 5.56 L | Table 3, bootstrap (NONMEM 5.85) |
 | `lvp` (VP,5FU) | 28.5 L | Table 3, bootstrap (NONMEM 24.0) |
 | `lq` (Q) | 14.8 L/h | Table 3, bootstrap (NONMEM 17.3) |
-| `e_bsa_cl` (shared by CL5FU and CL5FUH2) | 0.77 per m^2 | Table 3, footnote a; Abstract "77%/m2"; Results (single shared parameter) |
+| `cov_bsa_cl` (shared by CL5FU and CL5FUH2) | 0.77 per m^2 | Table 3, footnote a; Abstract "77%/m2"; Results (single shared parameter) |
 | `fm` | 0.85 (fixed) | Methods, Pharmacokinetic analysis; Table 3 |
 | `lcl_5fuh2` | 121 L/h | Table 3, bootstrap (NONMEM 124) |
 | `lvc_5fuh2` | 96.7 L | Table 3, bootstrap (NONMEM 100) |
@@ -99,7 +99,7 @@ ui <- rxode2::rxode(mod)
 nonmem_ui <- ui |>
   rxode2::ini(
     lcl = log(256), lvc = log(5.85), lvp = log(24.0), lq = log(17.3),
-    e_bsa_cl = 0.71, lcl_5fuh2 = log(124), lvc_5fuh2 = log(100),
+    cov_bsa_cl = 0.71, lcl_5fuh2 = log(124), lvc_5fuh2 = log(100),
     lcirc0 = log(7.16), lmtt = log(261),
     lslope_mono = log(1.31), lslope_comb = log(2.10)
   )
@@ -451,7 +451,7 @@ patients, so their quotient is only an approximate reference.
   (mg) directly into the 5FUH2 compartment. The molar-mass ratio of 5FUH2 to
   5-FU is 1.015, so a molar reading would change 5FUH2 concentrations by 1.5%.
 * **Shared BSA effect.** The paper estimated a single BSA coefficient for both
-  clearances. It is encoded as one parameter, `e_bsa_cl`, used in both
+  clearances. It is encoded as one parameter, `cov_bsa_cl`, used in both
   equations. The BSA formula is not reported.
 * **Cisplatin indicator.** The paper estimated one slope per group. Here
   `CONMED_CISPLATIN` selects between them. In the study the cisplatin group is

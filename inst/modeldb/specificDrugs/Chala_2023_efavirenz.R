@@ -166,8 +166,8 @@ Chala_2023_efavirenz <- function() {
     # allometric exponents fixed to theoretical values of 0.75 and 1 for CL
     # and V, respectively'). They appear as literal constants in the
     # supplement Appendix S1 control stream, not as $THETA entries.
-    e_wt_cl <- fixed(0.75) ; label("Allometric exponent on CL/F (unitless)")  # Chala 2023 Results paragraph 3 step 3 'CLi = CLpop * (WT/22)^0.75'; Appendix S1 `(WT/22)**0.75`
-    e_wt_vc <- fixed(1)    ; label("Allometric exponent on V/F (unitless)")   # Chala 2023 Results paragraph 3 step 3 'Vi = Vpop * (WT/22)'; Appendix S1 `TVV = THETA(2)*(WT/22)`
+    cov_wt_cl <- fixed(0.75) ; label("Allometric exponent on CL/F (unitless)")  # Chala 2023 Results paragraph 3 step 3 'CLi = CLpop * (WT/22)^0.75'; Appendix S1 `(WT/22)**0.75`
+    cov_wt_vc <- fixed(1)    ; label("Allometric exponent on V/F (unitless)")   # Chala 2023 Results paragraph 3 step 3 'Vi = Vpop * (WT/22)'; Appendix S1 `TVV = THETA(2)*(WT/22)`
 
     # ---- Covariate effects on CL/F ----
     # Chala 2023 Equation 1 writes CL/F as a product of factors, each raised to
@@ -179,21 +179,21 @@ Chala_2023_efavirenz <- function() {
     # Point estimates below are taken from supplement Table S3 run32 -- the
     # final run, carrying all twelve thetas -- which prints the same values as
     # main-text Table 2 to more significant figures.
-    e_cyp2b6_6het_cl <- 0.7245 ; label("Fold of typical CL/F for CYP2B6*1/*6 heterozygotes (unitless)")  # Chala 2023 Table 2 'Fraction of typical CL for subjects with CYP2B6*1/*6' 0.72 (RSE 11%; bootstrap median 0.73, 95% CI 0.59-0.89); Table S3 run32 CP2B6S1S6 = 0.7245. Abstract: clearance reduced by 28% in *1/*6.
-    e_cyp2b6_6hom_cl <- 0.2823 ; label("Fold of typical CL/F for CYP2B6*6/*6 homozygotes (unitless)")     # Chala 2023 Table 2 'Fraction of typical CL for subjects with CYP2B6*6/*6' 0.28 (RSE 17%; bootstrap median 0.28, 95% CI 0.2-0.46); Table S3 run32 CP2B6S6S6 = 0.2823. Abstract: clearance reduced by 72% in *6/*6.
-    e_snp_abcb1_rs3842_a_cl <- 1.452 ; label("Fold of typical CL/F for ABCB1 rs3842 G/A or A/A carriers (unitless)")  # Chala 2023 Table 2 'Fold of typical CL for subjects with ABCB1.rs3842 G/A or A/A genotype' 1.45 (RSE 12%; bootstrap median 1.47, 95% CI 1.15-1.87); Table S3 run32 ABCB1RS3842 = 1.452
+    cov_cyp2b6_6het_cl <- 0.7245 ; label("Fold of typical CL/F for CYP2B6*1/*6 heterozygotes (unitless)")  # Chala 2023 Table 2 'Fraction of typical CL for subjects with CYP2B6*1/*6' 0.72 (RSE 11%; bootstrap median 0.73, 95% CI 0.59-0.89); Table S3 run32 CP2B6S1S6 = 0.7245. Abstract: clearance reduced by 28% in *1/*6.
+    cov_cyp2b6_6hom_cl <- 0.2823 ; label("Fold of typical CL/F for CYP2B6*6/*6 homozygotes (unitless)")     # Chala 2023 Table 2 'Fraction of typical CL for subjects with CYP2B6*6/*6' 0.28 (RSE 17%; bootstrap median 0.28, 95% CI 0.2-0.46); Table S3 run32 CP2B6S6S6 = 0.2823. Abstract: clearance reduced by 72% in *6/*6.
+    cov_snp_abcb1_rs3842_a_cl <- 1.452 ; label("Fold of typical CL/F for ABCB1 rs3842 G/A or A/A carriers (unitless)")  # Chala 2023 Table 2 'Fold of typical CL for subjects with ABCB1.rs3842 G/A or A/A genotype' 1.45 (RSE 12%; bootstrap median 1.47, 95% CI 1.15-1.87); Table S3 run32 ABCB1RS3842 = 1.452
 
     # Genotype-gated autoinduction. Efavirenz induces its own metabolism, and
     # the induction appears at a different treatment week in each CYP2B6*6
     # genotype (Results paragraph 5): significant from week 12 in *1/*1, from
     # week 8 in *1/*6, and absent in *6/*6.
-    e_autoind_cyp2b6_6wt_cl  <- 0.1235 ; label("Proportional increase in CL/F from week 12 onward in CYP2B6*1/*1 (fraction)")  # Chala 2023 Table 2 'Proportional increase in CL from >= 12-weeks for subjects with CYP2B6*1/*1' 0.12 (RSE 71%; bootstrap median 0.12, 95% CI 0.001-0.27); Table S3 run32 CP2B6S1S1WEEK12 = 0.1235. Appendix S1: `CLWKCP2B61 = ((1+THETA(9))**WK12 * (1+THETA(9))**WK24)**CP2B6S1S1`.
-    e_autoind_cyp2b6_6het_cl <- 0.2298 ; label("Proportional increase in CL/F from week 8 onward in CYP2B6*1/*6 (fraction)")   # Chala 2023 Table 2 'Proportional increase in CL from >= 8weeks for subjects with CYP2B6*1/*6' 0.23 (RSE 39%; bootstrap median 0.23, 95% CI 0.07-0.40); Table S3 run32 CP2B6S1S6WEEK8 = 0.2298. Appendix S1: `CLWKCP2B62 = ((1+THETA(10))**WK8 * (1+THETA(10))**WK12 * (1+THETA(10))**WK24)**CP2B6S1S6`.
+    cov_autoind_cyp2b6_6wt_cl  <- 0.1235 ; label("Proportional increase in CL/F from week 12 onward in CYP2B6*1/*1 (fraction)")  # Chala 2023 Table 2 'Proportional increase in CL from >= 12-weeks for subjects with CYP2B6*1/*1' 0.12 (RSE 71%; bootstrap median 0.12, 95% CI 0.001-0.27); Table S3 run32 CP2B6S1S1WEEK12 = 0.1235. Appendix S1: `CLWKCP2B61 = ((1+THETA(9))**WK12 * (1+THETA(9))**WK24)**CP2B6S1S1`.
+    cov_autoind_cyp2b6_6het_cl <- 0.2298 ; label("Proportional increase in CL/F from week 8 onward in CYP2B6*1/*6 (fraction)")   # Chala 2023 Table 2 'Proportional increase in CL from >= 8weeks for subjects with CYP2B6*1/*6' 0.23 (RSE 39%; bootstrap median 0.23, 95% CI 0.07-0.40); Table S3 run32 CP2B6S1S6WEEK8 = 0.2298. Appendix S1: `CLWKCP2B62 = ((1+THETA(10))**WK8 * (1+THETA(10))**WK12 * (1+THETA(10))**WK24)**CP2B6S1S6`.
 
     # Latent two-class mixture on CL/F. The estimated class probability itself
     # (0.07511) is not a model() term; it is recorded in
     # covariateData$MIX_SLOW_ELIM_EFV$notes so a simulation can draw the class.
-    e_mix_slow_elim_efv_cl <- 0.2829 ; label("Fold of typical CL/F for the latent slow-eliminator subpopulation (unitless)")  # Chala 2023 Table 2 'Fraction of typical of CL for the subpopulation compared to the studied population' 0.28 (RSE 36%; bootstrap median 0.29, 95% CI 0.13-0.535); Table S3 run32 MIXPOP = 0.2829. Appendix S1: `CLMIX = THETA(12)**MIXPOP1`.
+    cov_mix_slow_elim_efv_cl <- 0.2829 ; label("Fold of typical CL/F for the latent slow-eliminator subpopulation (unitless)")  # Chala 2023 Table 2 'Fraction of typical of CL for the subpopulation compared to the studied population' 0.28 (RSE 36%; bootstrap median 0.29, 95% CI 0.13-0.535); Table S3 run32 MIXPOP = 0.2829. Appendix S1: `CLMIX = THETA(12)**MIXPOP1`.
 
     # ---- IIV ----
     # CL/F is the ONLY random effect in the final model. Results paragraph 7:
@@ -246,18 +246,18 @@ Chala_2023_efavirenz <- function() {
     # 4. Typical CL/F, written as the product of factors of Chala 2023
     #    Equation 1, each raised to its 0/1 indicator power so it collapses
     #    to 1 when the indicator is 0.
-    tvcl <- exp(lcl) * (WT / 22)^e_wt_cl *
-      e_cyp2b6_6het_cl^het_6 *
-      e_cyp2b6_6hom_cl^hom_6 *
-      e_snp_abcb1_rs3842_a_cl^SNP_ABCB1_RS3842_A_CARRIER *
-      (1 + e_autoind_cyp2b6_6wt_cl)^ind_autoind_wt *
-      (1 + e_autoind_cyp2b6_6het_cl)^ind_autoind_het *
-      e_mix_slow_elim_efv_cl^MIX_SLOW_ELIM_EFV
+    tvcl <- exp(lcl) * (WT / 22)^cov_wt_cl *
+      cov_cyp2b6_6het_cl^het_6 *
+      cov_cyp2b6_6hom_cl^hom_6 *
+      cov_snp_abcb1_rs3842_a_cl^SNP_ABCB1_RS3842_A_CARRIER *
+      (1 + cov_autoind_cyp2b6_6wt_cl)^ind_autoind_wt *
+      (1 + cov_autoind_cyp2b6_6het_cl)^ind_autoind_het *
+      cov_mix_slow_elim_efv_cl^MIX_SLOW_ELIM_EFV
 
     # 5. Individual PK parameters. CL/F is the only parameter with IIV.
     ka <- exp(lka)
     cl <- tvcl * exp(etalcl)
-    vc <- exp(lvc) * (WT / 22)^e_wt_vc
+    vc <- exp(lvc) * (WT / 22)^cov_wt_vc
 
     # 6. Micro-constants
     kel <- cl / vc

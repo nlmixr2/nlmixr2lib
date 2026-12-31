@@ -250,9 +250,9 @@ Choi_2025_efpeglenatide <- function() {
     # the categorical disease-status effect is the ratio of the two typical
     # CL/F values Choi 2025 reports (Eq. 12 switches between them, which is
     # numerically identical to a multiplier for a binary covariate).
-    e_wt_ka   <- -0.927; label("Power exponent of (WT / 92 kg) on ka (unitless)")     # Table 3 'Covariate effect of body weight on ka' = -0.927 (RSE 14.24%); form (ka)*(WT/92)^theta
-    e_wt_cl   <- 0.964;  label("Power exponent of (WT / 92 kg) on CL/F (unitless)")   # Table 3 'Covariate effect of body weight on CL/F' = 0.964 (RSE 6.75%); confirmed on CL/F by Results 3.1 and the Discussion -- the row's definition cell mistakenly prints V_C/F, see the implementation notes
-    e_diab_cl <- 1.375;  label("Multiplier on CL/F for type 2 diabetes; 1.375^DIS_DIAB (unitless)")  # Table 3: CL/F = 0.044 L/h in T2DM vs 0.032 L/h in obesity -> 0.044/0.032 = 1.375, the '38% higher clearance in T2DM' stated in the Discussion
+    cov_wt_ka   <- -0.927; label("Power exponent of (WT / 92 kg) on ka (unitless)")     # Table 3 'Covariate effect of body weight on ka' = -0.927 (RSE 14.24%); form (ka)*(WT/92)^theta
+    cov_wt_cl   <- 0.964;  label("Power exponent of (WT / 92 kg) on CL/F (unitless)")   # Table 3 'Covariate effect of body weight on CL/F' = 0.964 (RSE 6.75%); confirmed on CL/F by Results 3.1 and the Discussion -- the row's definition cell mistakenly prints V_C/F, see the implementation notes
+    cov_diab_cl <- 1.375;  label("Multiplier on CL/F for type 2 diabetes; 1.375^DIS_DIAB (unitless)")  # Table 3: CL/F = 0.044 L/h in T2DM vs 0.032 L/h in obesity -> 0.044/0.032 = 1.375, the '38% higher clearance in T2DM' stated in the Discussion
 
     # ---- Inter-individual variability. Choi 2025 Table 3 reports IIV as
     # %CV (table footnote) computed with Eq. 9,
@@ -282,8 +282,8 @@ Choi_2025_efpeglenatide <- function() {
     # ---- Individual parameters. Covariate forms per Choi 2025 Eq. 11
     # (continuous, power, median-normalized) and Eq. 12 (categorical).
     # Reference weight 92 kg per Table 3 and the Discussion.
-    ka  <- exp(lka + etalka) * (WT / 92)^e_wt_ka
-    cl  <- exp(lcl + etalcl) * (WT / 92)^e_wt_cl * e_diab_cl^DIS_DIAB
+    ka  <- exp(lka + etalka) * (WT / 92)^cov_wt_ka
+    cl  <- exp(lcl + etalcl) * (WT / 92)^cov_wt_cl * cov_diab_cl^DIS_DIAB
     vc  <- exp(lvc + etalvc)
     vp  <- exp(lvp + etalvp)
     q   <- exp(lq)

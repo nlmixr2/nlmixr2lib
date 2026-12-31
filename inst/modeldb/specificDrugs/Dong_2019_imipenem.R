@@ -155,10 +155,10 @@ Dong_2019_imipenem <- function() {
     # but the secondary source gives no evidence either way, and encoding a
     # wrong fixed() flag would misreport provenance. This is recorded in
     # the vignette Errata.
-    e_wt_cl   <- 0.75;  label("Allometric WT exponent on CL and Q (unitless)")            # Zhang 2025 Table 3 (Dong 2019): (BW/18)^0.75 in the CL and Q formulas
-    e_wt_vc   <- 1;     label("Linear WT exponent on Vc and Vp (unitless)")               # Zhang 2025 Table 3 (Dong 2019): (BW/18) with no printed exponent in the V1 and V2 formulas
-    e_age_cl  <- 0.265; label("Power exponent on (AGE/4.69) for CL (unitless)")           # Zhang 2025 Table 3 (Dong 2019): (age/4.69)^0.265
-    e_crcl_cl <- 0.509; label("Power exponent on (CRCL/214) for CL (unitless)")           # Zhang 2025 Table 3 (Dong 2019): (CLcr/214)^0.509
+    cov_wt_cl   <- 0.75;  label("Allometric WT exponent on CL and Q (unitless)")            # Zhang 2025 Table 3 (Dong 2019): (BW/18)^0.75 in the CL and Q formulas
+    cov_wt_vc   <- 1;     label("Linear WT exponent on Vc and Vp (unitless)")               # Zhang 2025 Table 3 (Dong 2019): (BW/18) with no printed exponent in the V1 and V2 formulas
+    cov_age_cl  <- 0.265; label("Power exponent on (AGE/4.69) for CL (unitless)")           # Zhang 2025 Table 3 (Dong 2019): (age/4.69)^0.265
+    cov_crcl_cl <- 0.509; label("Power exponent on (CRCL/214) for CL (unitless)")           # Zhang 2025 Table 3 (Dong 2019): (CLcr/214)^0.509
 
     # ===== Inter-individual variability =====
     # SCALE CONVENTION. Zhang 2025 Table 2 prints IIV as a bare percentage
@@ -186,10 +186,10 @@ Dong_2019_imipenem <- function() {
     # ----- Individual PK parameters -----
     # Zhang 2025 Table 3 places the exponential eta on CL and V1; Q and V2
     # carry their covariate terms but no random effect.
-    cl <- exp(lcl + etalcl) * (WT / 18)^e_wt_cl * (AGE / 4.69)^e_age_cl * (CRCL / 214)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (WT / 18)^e_wt_vc
-    vp <- exp(lvp)          * (WT / 18)^e_wt_vc
-    q  <- exp(lq)           * (WT / 18)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (WT / 18)^cov_wt_cl * (AGE / 4.69)^cov_age_cl * (CRCL / 214)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 18)^cov_wt_vc
+    vp <- exp(lvp)          * (WT / 18)^cov_wt_vc
+    q  <- exp(lq)           * (WT / 18)^cov_wt_cl
 
     # ----- Micro-constants -----
     kel <- cl / vc

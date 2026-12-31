@@ -51,7 +51,7 @@ Goggin_2004_emfilermin <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (IVF-ET patient)",
-      notes = "Time-fixed per subject. Goggin 2004 Methods Step 2 encodes the type-of-population covariate with TYPE = 1 for IVF-ET patients and reports the typical CL/F = 57 L/h standardised for healthy postmenopausal women (Table 4, row 'CL/F'). The canonical DIS_HEALTHY convention uses 0 = patient as reference, so the structural typical lcl is shifted to the IVF-ET (patient) state: lcl = log(57 * 0.649) = log(37.0); the e_dis_healthy_cl coefficient (= -log(0.649)) restores the paper's PM-typical 57 L/h at DIS_HEALTHY = 1. Mathematically identical to the paper's TVP_CL = Ppop * 0.649^TYPE with TYPE = 1 - DIS_HEALTHY.",
+      notes = "Time-fixed per subject. Goggin 2004 Methods Step 2 encodes the type-of-population covariate with TYPE = 1 for IVF-ET patients and reports the typical CL/F = 57 L/h standardised for healthy postmenopausal women (Table 4, row 'CL/F'). The canonical DIS_HEALTHY convention uses 0 = patient as reference, so the structural typical lcl is shifted to the IVF-ET (patient) state: lcl = log(57 * 0.649) = log(37.0); the cov_dis_healthy_cl coefficient (= -log(0.649)) restores the paper's PM-typical 57 L/h at DIS_HEALTHY = 1. Mathematically identical to the paper's TVP_CL = Ppop * 0.649^TYPE with TYPE = 1 - DIS_HEALTHY.",
       source_name = "TYPE"
     ),
     OCC = list(
@@ -100,13 +100,13 @@ Goggin_2004_emfilermin <- function() {
     # Paper form: TVP_CL = Ppop * 0.649^TYPE with TYPE = 1 for IVF-ET.
     # With DIS_HEALTHY = 1 - TYPE, the equivalent log-additive form is
     # log(TVP_CL) = lcl + log(57/37) * DIS_HEALTHY = lcl + 0.4325 * DIS_HEALTHY.
-    e_dis_healthy_cl <- -log(0.649)  ; label("Effect of DIS_HEALTHY = 1 (healthy PM) on log-CL/F; = -log(0.649) = log(57/37) = +0.4325 (unitless)")  # Goggin 2004 Table 4: Type on CL/F = 0.649 (multiplier for IVF-ET = 1 - DIS_HEALTHY)
+    cov_dis_healthy_cl <- -log(0.649)  ; label("Effect of DIS_HEALTHY = 1 (healthy PM) on log-CL/F; = -log(0.649) = log(57/37) = +0.4325 (unitless)")  # Goggin 2004 Table 4: Type on CL/F = 0.649 (multiplier for IVF-ET = 1 - DIS_HEALTHY)
 
     # Body-weight linear additive effect on V/F on the natural scale.
     # Paper form: TVP_V = Ppop + theta_WT * (WT - 62), with reference WT
     # = 62 kg (cohort median, Methods Step 2). Effect is NOT
     # log-multiplicative; do not exponentiate.
-    e_wt_vc <- 6.7  ; label("Linear additive effect of WT on V/F; L per kg WT above 62 kg reference (L/kg)")  # Goggin 2004 Table 4: Weight on V/F = 6.7 (L per kg, linear absolute slope)
+    cov_wt_vc <- 6.7  ; label("Linear additive effect of WT on V/F; L per kg WT above 62 kg reference (L/kg)")  # Goggin 2004 Table 4: Weight on V/F = 6.7 (L per kg, linear absolute slope)
 
     # -------------------------------------------------------------------
     # Inter-individual variability - Goggin 2004 Table 4. Paper Methods
@@ -150,15 +150,15 @@ Goggin_2004_emfilermin <- function() {
     # Individual PK parameters.
     # CL/F: multiplicative log-normal IIV plus DIS_HEALTHY shift. lcl is
     # parameterised at the IVF-ET (DIS_HEALTHY = 0) reference; the
-    # +e_dis_healthy_cl term restores the PM typical 57 L/h at
+    # +cov_dis_healthy_cl term restores the PM typical 57 L/h at
     # DIS_HEALTHY = 1.
-    cl <- exp(lcl + etalcl + e_dis_healthy_cl * DIS_HEALTHY)
+    cl <- exp(lcl + etalcl + cov_dis_healthy_cl * DIS_HEALTHY)
 
     # V/F: linear-additive WT effect on the natural scale, then
     # multiplicative log-normal IIV + IOV. Paper Methods Step 2:
     #   TVP_V(WT) = Ppop + theta_WT * (WT - 62)
     #   V_i      = TVP_V(WT) * exp(eta_i + iov_i)
-    tvp_vc <- exp(lvc) + e_wt_vc * (WT - 62)
+    tvp_vc <- exp(lvc) + cov_wt_vc * (WT - 62)
     vc <- tvp_vc * exp(etalvc + iov_vc)
 
     # D1: zero-order absorption duration, no IIV.

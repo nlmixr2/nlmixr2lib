@@ -101,15 +101,15 @@ Khosravan_2021_sunitinib_nausea <- function() {
     lvc <- fixed(log(3160)); label("Sunitinib apparent central volume Vc/F, typical value (L)") # Table 2 sunitinib 'Vc/F' = 3160 (2952-3367); Eq. 3
     lvp <- fixed(log(348)); label("Sunitinib apparent peripheral volume Vp/F (L)") # Table 2 sunitinib 'Vp/F' = 348 (274-422)
     lq <- fixed(log(1.05)); label("Sunitinib apparent intercompartmental clearance Q/F (L/h)") # Table 2 sunitinib 'Q/F' = 1.05 (0.678-1.42)
-    e_age_cl <- fixed(-0.00578); label("Linear coefficient of (AGE - 55) on sunitinib CL/F (1/year)") # Eq. 2: 1 - 0.00578 x (AGE - 55) - ...
-    e_age2_cl <- fixed(-0.000269); label("Quadratic coefficient of (AGE - 55)^2 on sunitinib CL/F (1/year^2)") # Eq. 2: ... - 0.000269 x (AGE - 55)^2
-    e_ecog0_cl <- fixed(-0.0973); label("Fractional change in sunitinib CL/F for baseline ECOG PS 0 (unitless)") # Eq. 2: (1 - 0.0973 x BEC0)
-    e_race_asian_cl <- fixed(-0.185); label("Fractional change in sunitinib CL/F for Asian race (unitless)") # Eq. 2: (1 - 0.185 x RAC_Asian)
-    e_sexf_cl <- fixed(-0.169); label("Fractional change in sunitinib CL/F for females (unitless)") # Eq. 2: (1 - 0.169 x SEX_F)
-    e_tum_solid_cl <- fixed(-0.274); label("Fractional change in sunitinib CL/F for non-GIST solid tumours (unitless)") # Eq. 2: (1 - 0.274 x TUM_Solid)
-    e_age_vc <- fixed(0.295); label("Power exponent of AGE/55 on sunitinib Vc/F (unitless)") # Eq. 3: (AGE/55)^0.295
-    e_bsa_vc <- fixed(1.05); label("Power exponent of BSA/1.81 on sunitinib Vc/F (unitless)") # Eq. 3: (BBSA/1.81)^1.05
-    e_tum_solid_vc <- fixed(-0.299); label("Fractional change in sunitinib Vc/F for non-GIST solid tumours (unitless)") # Eq. 3: (1 - 0.299 x TUM_Solid)
+    cov_age_cl <- fixed(-0.00578); label("Linear coefficient of (AGE - 55) on sunitinib CL/F (1/year)") # Eq. 2: 1 - 0.00578 x (AGE - 55) - ...
+    cov_age2_cl <- fixed(-0.000269); label("Quadratic coefficient of (AGE - 55)^2 on sunitinib CL/F (1/year^2)") # Eq. 2: ... - 0.000269 x (AGE - 55)^2
+    cov_ecog0_cl <- fixed(-0.0973); label("Fractional change in sunitinib CL/F for baseline ECOG PS 0 (unitless)") # Eq. 2: (1 - 0.0973 x BEC0)
+    cov_race_asian_cl <- fixed(-0.185); label("Fractional change in sunitinib CL/F for Asian race (unitless)") # Eq. 2: (1 - 0.185 x RAC_Asian)
+    cov_sexf_cl <- fixed(-0.169); label("Fractional change in sunitinib CL/F for females (unitless)") # Eq. 2: (1 - 0.169 x SEX_F)
+    cov_tum_solid_cl <- fixed(-0.274); label("Fractional change in sunitinib CL/F for non-GIST solid tumours (unitless)") # Eq. 2: (1 - 0.274 x TUM_Solid)
+    cov_age_vc <- fixed(0.295); label("Power exponent of AGE/55 on sunitinib Vc/F (unitless)") # Eq. 3: (AGE/55)^0.295
+    cov_bsa_vc <- fixed(1.05); label("Power exponent of BSA/1.81 on sunitinib Vc/F (unitless)") # Eq. 3: (BBSA/1.81)^1.05
+    cov_tum_solid_vc <- fixed(-0.299); label("Fractional change in sunitinib Vc/F for non-GIST solid tumours (unitless)") # Eq. 3: (1 - 0.299 x TUM_Solid)
 
     # IIV: Table 2 reports intersubject variability as CV%; omega^2 = log(1 + CV^2)
     etalcl ~ fixed(0.12766) # Table 2 sunitinib intersubject variability 'CL/F' = 36.9%
@@ -122,8 +122,8 @@ Khosravan_2021_sunitinib_nausea <- function() {
     nausea_base1 <- -2.0; label("Logit of P(worst nausea grade >= 1) at zero exposure (unitless)") # Online Resource 8 nausea final model 'BASE1 (theta1)' = -2.0 (-2.4, -1.6)
     nausea_base2 <- -1.74; label("Logit increment from grade >= 1 to grade >= 2 (unitless)") # Online Resource 8 nausea final model 'BASE2 (theta2)' = -1.74 (-2.05, -1.43)
     nausea_base3 <- -1.98; label("Logit increment from grade >= 2 to grade >= 3 (unitless)") # Online Resource 8 nausea final model 'BASE3 (theta3)' = -1.98 (-2.68, -1.28)
-    e_cavg_nausea <- 0.023; label("Log-odds per ng/mL of average sunitinib exposure kPD, typical value (mL/ng)") # Online Resource 8 nausea final model 'kPD (theta4)' = 0.023 (0.01, 0.03)
-    e_ecog0_cavg_nausea <- 0.913; label("Fractional change in the nausea exposure slope for ECOG PS 0 (unitless)") # Online Resource 8 nausea final model 'thetaECOG(kPD) (theta5)' = 0.913 (0.38, 1.45)
+    cov_cavg_nausea <- 0.023; label("Log-odds per ng/mL of average sunitinib exposure kPD, typical value (mL/ng)") # Online Resource 8 nausea final model 'kPD (theta4)' = 0.023 (0.01, 0.03)
+    cov_ecog0_cavg_nausea <- 0.913; label("Fractional change in the nausea exposure slope for ECOG PS 0 (unitless)") # Online Resource 8 nausea final model 'thetaECOG(kPD) (theta5)' = 0.913 (0.38, 1.45)
     addSd_prob_nausea <- fixed(0.001); label("Placeholder additive residual SD on prob_nausea; the source likelihood is ordered categorical (fraction)") # not from source; see the vignette Assumptions
     addSd_prob_nausea_grade2 <- fixed(0.001); label("Placeholder additive residual SD on prob_nausea_grade2; the source likelihood is ordered categorical (fraction)") # not from source; see the vignette Assumptions
     addSd_prob_nausea_grade3 <- fixed(0.001); label("Placeholder additive residual SD on prob_nausea_grade3; the source likelihood is ordered categorical (fraction)") # not from source; see the vignette Assumptions
@@ -135,13 +135,13 @@ Khosravan_2021_sunitinib_nausea <- function() {
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag)
     cl <- exp(lcl + etalcl) *
-      (1 + e_age_cl * (AGE - 55) + e_age2_cl * (AGE - 55)^2) *
-      (1 + e_ecog0_cl * (1 - ECOG_GE1)) *
-      (1 + e_race_asian_cl * RACE_ASIAN) *
-      (1 + e_sexf_cl * SEXF) *
-      (1 + e_tum_solid_cl * (1 - TUMTP_GIST))
-    vc <- exp(lvc + etalvc) * (AGE / 55)^e_age_vc * (BSA / 1.81)^e_bsa_vc *
-      (1 + e_tum_solid_vc * (1 - TUMTP_GIST))
+      (1 + cov_age_cl * (AGE - 55) + cov_age2_cl * (AGE - 55)^2) *
+      (1 + cov_ecog0_cl * (1 - ECOG_GE1)) *
+      (1 + cov_race_asian_cl * RACE_ASIAN) *
+      (1 + cov_sexf_cl * SEXF) *
+      (1 + cov_tum_solid_cl * (1 - TUMTP_GIST))
+    vc <- exp(lvc + etalvc) * (AGE / 55)^cov_age_vc * (BSA / 1.81)^cov_bsa_vc *
+      (1 + cov_tum_solid_vc * (1 - TUMTP_GIST))
     vp <- exp(lvp)
     q <- exp(lq)
     kel <- cl / vc
@@ -168,7 +168,7 @@ Khosravan_2021_sunitinib_nausea <- function() {
     }
 
     # ---- Exposure-response (Online Resource 8) ----
-    kpd_nausea <- e_cavg_nausea * (1 + e_ecog0_cavg_nausea * (1 - ECOG_GE1))
+    kpd_nausea <- cov_cavg_nausea * (1 + cov_ecog0_cavg_nausea * (1 - ECOG_GE1))
     logit_nausea <- nausea_base1 + kpd_nausea * cavg_ewg
     logit_nausea_grade2 <- nausea_base1 + nausea_base2 + kpd_nausea * cavg_ewg
     logit_nausea_grade3 <- nausea_base1 + nausea_base2 + nausea_base3 + kpd_nausea * cavg_ewg

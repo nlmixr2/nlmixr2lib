@@ -88,13 +88,13 @@ function.
 | Three-compartment mammillary structure, ISF on the shallow compartment | -- | Supplementary Table S1 step 1; Figure 1; Results 3.2 |
 | Parameterisation on unbound concentration | -- | Supplementary Table S2 title |
 | `lcl` | log(16.4) L/h at CLCRCG_ABW 110 mL/min | Supplementary Table S2, CL; footnote 3 |
-| `e_crcl_cl` | 0.583 L/h per 10 mL/min (additive) | Supplementary Table S2, 'Impact CLCRCG_ABW on CL'; Results 3.2 |
+| `cov_crcl_cl` | 0.583 L/h per 10 mL/min (additive) | Supplementary Table S2, 'Impact CLCRCG_ABW on CL'; Results 3.2 |
 | `lvc` | log(11.8) L at LBW 55.6 kg | Supplementary Table S2, V1 |
 | `lq` | log(6.47) L/h at LBW 55.6 kg | Supplementary Table S2, Q1 |
 | `lvp` | log(3.58) L at LBW 55.6 kg, FM 39.3 kg | Supplementary Table S2, V2 |
 | `lq2` | log(5.80) L/h at LBW 55.6 kg | Supplementary Table S2, Q2 |
 | `lvp2` | log(4.91) L at LBW 55.6 kg | Supplementary Table S2, V3 |
-| `e_ffm_vc_vp2`, `e_ffm_q_q2` | 1 and 0.75 (fixed) | Supplementary Table S2 footnote 4 |
+| `cov_ffm_vc_vp2`, `cov_ffm_q_q2` | 1 and 0.75 (fixed) | Supplementary Table S2 footnote 4 |
 | `f_ffm_vp` | 0.684 | Supplementary Table S2, R; Supplementary 'Model Development' |
 | LBW/FM equation for V2 | -- | Supplementary 'Model Development' equation |
 | `fu` | 0.899 | Supplementary Table S2, Fu |
@@ -423,7 +423,7 @@ estimated model (see Assumptions and deviations).
 # The variant moves the clearance eta onto the renal-function term only;
 # rxode2 notes that the eta is then no longer mu-referenced.
 mod_renal_eta <- suppressWarnings(
-  rxode2::model(ui, cl <- exp(lcl) + e_crcl_cl * (CRCL - 110) / 10 * exp(etalcl))
+  rxode2::model(ui, cl <- exp(lcl) + cov_crcl_cl * (CRCL - 110) / 10 * exp(etalcl))
 )
 pta_variant <- run_pta(mod_renal_eta, 2021)
 cmp_variant <- pta_of(pta_variant$ft)

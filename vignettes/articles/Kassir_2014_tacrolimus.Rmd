@@ -78,11 +78,11 @@ table below collects them in one place for review.
 | `lvc` (V1/F)         | log(31.3) (L)    | Kassir 2014 Table 4 final model (RSE 42.8%) |
 | `lq` (Q2/F)          | log(30.7) (L/h)  | Kassir 2014 Table 4 final model (RSE 29.3%) |
 | `lvp` (V2/F)         | fixed(log(290)) (L) | Kassir 2014 Table 4 footnote: V2/F was fixed to stabilise the model |
-| `e_wt_cl`            | fixed(0.75)      | Kassir 2014 Methods equation block (Anderson-Holford theory) |
-| `e_wt_q`             | fixed(0.75)      | Kassir 2014 Methods equation block |
-| `e_wt_vc`            | fixed(1)         | Kassir 2014 Methods equation block |
-| `e_wt_vp`            | fixed(1)         | Kassir 2014 Methods equation block |
-| `e_wt_ka`            | fixed(-0.25)     | Kassir 2014 Methods equation block (ka = theta * (WT/WTmedian)^(-0.25)) |
+| `cov_wt_cl`            | fixed(0.75)      | Kassir 2014 Methods equation block (Anderson-Holford theory) |
+| `cov_wt_q`             | fixed(0.75)      | Kassir 2014 Methods equation block |
+| `cov_wt_vc`            | fixed(1)         | Kassir 2014 Methods equation block |
+| `cov_wt_vp`            | fixed(1)         | Kassir 2014 Methods equation block |
+| `cov_wt_ka`            | fixed(-0.25)     | Kassir 2014 Methods equation block (ka = theta * (WT/WTmedian)^(-0.25)) |
 | IIV CL/F (55.6% CV)  | omega^2 = log(1 + 0.556^2) = 0.269367 | Kassir 2014 Table 4 (RSE 9.6%) |
 | IIV V1/F (126.1% CV) | omega^2 = log(1 + 1.261^2) = 0.951705 | Kassir 2014 Table 4 (RSE 18%) |
 | IIV Q2/F (84.0% CV)  | omega^2 = log(1 + 0.840^2) = 0.533917 | Kassir 2014 Table 4 (RSE 21.3%) |

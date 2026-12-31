@@ -141,8 +141,8 @@ Tan_2025_rilpivirine <- function() {
     # entry and the vignette Errata for the trough arithmetic that supports
     # the reading. A user who prefers the unscaled reading can set both
     # exponents to 0.
-    e_wt_cl <- fixed(0.75) ; label("Power exponent of body weight on CL/F, reference 70 kg (unitless)")  # NOT in Tan 2025; theory-based allometric exponent, fixed. Reference 70 kg is from the Table 2 row header 'CL/F (liters/h/70 kg)'
-    e_wt_vc <- fixed(1)    ; label("Power exponent of body weight on V/F, reference 70 kg (unitless)")   # NOT in Tan 2025; theory-based allometric exponent, fixed. Reference 70 kg is from the Table 2 row header 'V/F (liters/70 kg)'
+    cov_wt_cl <- fixed(0.75) ; label("Power exponent of body weight on CL/F, reference 70 kg (unitless)")  # NOT in Tan 2025; theory-based allometric exponent, fixed. Reference 70 kg is from the Table 2 row header 'CL/F (liters/h/70 kg)'
+    cov_wt_vc <- fixed(1)    ; label("Power exponent of body weight on V/F, reference 70 kg (unitless)")   # NOT in Tan 2025; theory-based allometric exponent, fixed. Reference 70 kg is from the Table 2 row header 'V/F (liters/70 kg)'
 
     # --- Between-subject variability -------------------------------------
     etalka ~ 0.1024  # Table 2 'IIV in k a  32 [15]'; (32/100)^2 = 0.1024. Bootstrap median 30 [13-41]. Shrinkage 15%
@@ -183,8 +183,8 @@ Tan_2025_rilpivirine <- function() {
     #    beyond the a-priori allometric weight normalisation.
     # =====================================================================
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl + iov_cl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl + iov_cl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
 

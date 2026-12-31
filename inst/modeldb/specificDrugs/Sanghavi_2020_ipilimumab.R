@@ -102,7 +102,7 @@ Sanghavi_2020_ipilimumab <- function() {
     lvp    <- log(3.18);         label("Peripheral volume VP at reference (L)")                     # Sanghavi 2020 Table 2: VP_REF = 3.18 L
 
     # Time-varying CL parameters: CL(t) = CL0 * exp(cl_time_max_i * t^HILL / (T50^HILL + t^HILL)),
-    # where cl_time_max_i = cl_time_max + e_combo_cl_time_max * COMBO_NIVO + etacl_time_max.
+    # where cl_time_max_i = cl_time_max + cov_combo_cl_time_max * COMBO_NIVO + etacl_time_max.
     # The fixed-effect parameter is named cl_time_max (the monotherapy reference
     # value) so that the IIV pairs with it as 'etacl_time_max' per the
     # eta<param> naming convention. cl_time_max is signed and dimensionless and
@@ -115,28 +115,28 @@ Sanghavi_2020_ipilimumab <- function() {
 
     # Allometric exponents on baseline body weight (reference 80 kg).
     # CL_BBWT applies to both CL and Q; V_BBWT applies to both VC and VP.
-    e_wt_cl_q  <- 0.694;          label("Shared power exponent of WT on CL and Q (unitless)")       # Sanghavi 2020 Table 2: CL_BBWT
-    e_wt_vc_vp <- 0.600;          label("Shared power exponent of WT on Vc and Vp (unitless)")      # Sanghavi 2020 Table 2: V_BBWT
+    cov_wt_cl_q  <- 0.694;          label("Shared power exponent of WT on CL and Q (unitless)")       # Sanghavi 2020 Table 2: CL_BBWT
+    cov_wt_vc_vp <- 0.600;          label("Shared power exponent of WT on Vc and Vp (unitless)")      # Sanghavi 2020 Table 2: V_BBWT
 
-    # Power exponent on the ratio of logs: (log(LDH)/log(217))^e_logldh_cl.
+    # Power exponent on the ratio of logs: (log(LDH)/log(217))^cov_logldh_cl.
     # This is a literal reading of the Sanghavi 2020 final-model equation
     # (Results "Final model"), where BLDH is log-transformed and the result
     # is then raised to a power. It is NOT the conventional (LDH/ref)^theta
     # form (verified by checking that this form yields the ~10-15% effect
     # at the 5th/95th BLDH percentiles described in Results, whereas the
     # conventional form would yield >100%).
-    e_logldh_cl <- 0.703;         label("Power exponent on log(LDH)/log(217) for CL (unitless)")     # Sanghavi 2020 Table 2: CL_log-BLDH
+    cov_logldh_cl <- 0.703;         label("Power exponent on log(LDH)/log(217) for CL (unitless)")     # Sanghavi 2020 Table 2: CL_log-BLDH
 
     # Categorical covariate effects on CL applied as exp(coef * indicator).
-    e_sclc_cl   <- -0.124;        label("Exponential coefficient of SCLC tumor type on CL (unitless)")         # Sanghavi 2020 Table 2: CL_SCLC
-    e_line_cl   <- -0.0949;       label("Exponential coefficient of 1L vs 2L+ line of therapy on CL (unitless)") # Sanghavi 2020 Table 2: CL_LINE
-    e_n1q3w_cl  <-  0.0950;       label("Exponential coefficient of nivolumab 1 mg/kg Q3W on CL (unitless)")   # Sanghavi 2020 Table 2: CL_N1Q3W
-    e_n3q2w_cl  <-  0.191;        label("Exponential coefficient of nivolumab 3 mg/kg Q2W on CL (unitless)")   # Sanghavi 2020 Table 2: CL_N3Q2W
+    cov_sclc_cl   <- -0.124;        label("Exponential coefficient of SCLC tumor type on CL (unitless)")         # Sanghavi 2020 Table 2: CL_SCLC
+    cov_line_cl   <- -0.0949;       label("Exponential coefficient of 1L vs 2L+ line of therapy on CL (unitless)") # Sanghavi 2020 Table 2: CL_LINE
+    cov_n1q3w_cl  <-  0.0950;       label("Exponential coefficient of nivolumab 1 mg/kg Q3W on CL (unitless)")   # Sanghavi 2020 Table 2: CL_N1Q3W
+    cov_n3q2w_cl  <-  0.191;        label("Exponential coefficient of nivolumab 3 mg/kg Q2W on CL (unitless)")   # Sanghavi 2020 Table 2: CL_N3Q2W
 
     # Additive effect of any-regimen nivolumab combination therapy on
     # cl_time_max (linear, not exponential). Applied on the same linear scale
     # as Emax_ref and the etacl_time_max random effect.
-    e_combo_cl_time_max <- -0.202;       label("Additive effect of nivolumab combination therapy on cl_time_max, which is signed and dimensionless (unitless)") # Sanghavi 2020 Table 2: Emax_COMBO
+    cov_combo_cl_time_max <- -0.202;       label("Additive effect of nivolumab combination therapy on cl_time_max, which is signed and dimensionless (unitless)") # Sanghavi 2020 Table 2: Emax_COMBO
 
     # IIV: log-normal on CL and VC (correlated 2x2 block); additive
     # normal on cl_time_max (independent). Variance / covariance entered in
@@ -169,22 +169,22 @@ Sanghavi_2020_ipilimumab <- function() {
     # Note the BLDH term raises a ratio of logs to a power (literal source
     # form), not the conventional (BLDH/ref)^theta.
     cl0 <- exp(lcl + etalcl) *
-      (WT / 80)^e_wt_cl_q *
-      (log(LDH) / log(217))^e_logldh_cl *
-      exp(e_sclc_cl  * TUMTP_SCLC) *
-      exp(e_line_cl  * LINE_1L) *
-      exp(e_n1q3w_cl * NIVO_1Q3W) *
-      exp(e_n3q2w_cl * NIVO_3Q2W)
+      (WT / 80)^cov_wt_cl_q *
+      (log(LDH) / log(217))^cov_logldh_cl *
+      exp(cov_sclc_cl  * TUMTP_SCLC) *
+      exp(cov_line_cl  * LINE_1L) *
+      exp(cov_n1q3w_cl * NIVO_1Q3W) *
+      exp(cov_n3q2w_cl * NIVO_3Q2W)
 
     # Volumes and Q with allometric scaling (BBWT exponents shared:
     # CL and Q use CL_BBWT; VC and VP use V_BBWT).
-    vc <- exp(lvc + etalvc) * (WT / 80)^e_wt_vc_vp
-    q  <- exp(lq)           * (WT / 80)^e_wt_cl_q
-    vp <- exp(lvp)          * (WT / 80)^e_wt_vc_vp
+    vc <- exp(lvc + etalvc) * (WT / 80)^cov_wt_vc_vp
+    q  <- exp(lq)           * (WT / 80)^cov_wt_cl_q
+    vp <- exp(lvp)          * (WT / 80)^cov_wt_vc_vp
 
     # Individual cl_time_max: monotherapy reference (cl_time_max) + additive combo
     # offset for any-regimen nivolumab + additive normal eta.
-    cl_time_max_i <- cl_time_max + e_combo_cl_time_max * COMBO_NIVO + etacl_time_max
+    cl_time_max_i <- cl_time_max + cov_combo_cl_time_max * COMBO_NIVO + etacl_time_max
 
     # Hill exponent and T50 in linear space.
     cl_t50  <- exp(lcl_t50)

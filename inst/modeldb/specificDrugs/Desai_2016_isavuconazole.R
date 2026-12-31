@@ -36,7 +36,7 @@ Desai_2016_isavuconazole <- function() {
       units = "kg/m^2",
       type = "continuous",
       reference_category = NULL,
-      notes = "Reference BMI 27.00 kg/m^2 (Desai 2016 best-covariate model equation on p. 3028; corresponds to the median of the pooled cohort). Linear-deviation effect on Vp: Vp = Vp_pop * (1 + e_bmi_vp * (BMI - 27)).",
+      notes = "Reference BMI 27.00 kg/m^2 (Desai 2016 best-covariate model equation on p. 3028; corresponds to the median of the pooled cohort). Linear-deviation effect on Vp: Vp = Vp_pop * (1 + cov_bmi_vp * (BMI - 27)).",
       source_name = "BMI"
     )
   )
@@ -86,18 +86,18 @@ Desai_2016_isavuconazole <- function() {
     # Desai 2016 reports three group-specific typical values (theta_{1,8,9} for
     # CL and theta_{3,10,11} for Q); the log-additive shift encoding below is
     # mathematically equivalent to the paper's three-typical-value form:
-    #   exp(lcl + e_hepimp_mild_cl) = 2.54 * exp(log(1.55/2.54)) = 1.55 L/h (mild)
-    #   exp(lcl + e_hepimp_mod_cl)  = 2.54 * exp(log(1.326/2.54)) = 1.326 L/h (moderate)
+    #   exp(lcl + cov_hepimp_mild_cl) = 2.54 * exp(log(1.55/2.54)) = 1.55 L/h (mild)
+    #   exp(lcl + cov_hepimp_mod_cl)  = 2.54 * exp(log(1.326/2.54)) = 1.326 L/h (moderate)
     # Same for Q. The healthy reference (HEPIMP_MILD=HEPIMP_MOD=0) recovers
     # lcl / lq directly.
-    e_hepimp_mild_cl <- log(1.55  / 2.54);    label("Log-additive shift on CL for mild Child-Pugh A vs healthy reference (unitless)")  # Desai 2016 Table 4: theta_1 (CL, mild) = 1550 mL/h relative to theta_8 (CL, healthy) = 2540 mL/h
-    e_hepimp_mod_cl  <- log(1.326 / 2.54);    label("Log-additive shift on CL for moderate Child-Pugh B vs healthy reference (unitless)")  # Desai 2016 Table 4: theta_9 (CL, moderate) = 1326 mL/h relative to theta_8 (CL, healthy) = 2540 mL/h
-    e_hepimp_mild_q  <- log(38.8  / 33.678);  label("Log-additive shift on Q for mild Child-Pugh A vs healthy reference (unitless)")    # Desai 2016 Table 4: theta_3 (Q, mild) = 38800 mL/h relative to theta_10 (Q, healthy) = 33678 mL/h
-    e_hepimp_mod_q   <- log(63.554/ 33.678);  label("Log-additive shift on Q for moderate Child-Pugh B vs healthy reference (unitless)") # Desai 2016 Table 4: theta_11 (Q, moderate) = 63554 mL/h relative to theta_10 (Q, healthy) = 33678 mL/h
+    cov_hepimp_mild_cl <- log(1.55  / 2.54);    label("Log-additive shift on CL for mild Child-Pugh A vs healthy reference (unitless)")  # Desai 2016 Table 4: theta_1 (CL, mild) = 1550 mL/h relative to theta_8 (CL, healthy) = 2540 mL/h
+    cov_hepimp_mod_cl  <- log(1.326 / 2.54);    label("Log-additive shift on CL for moderate Child-Pugh B vs healthy reference (unitless)")  # Desai 2016 Table 4: theta_9 (CL, moderate) = 1326 mL/h relative to theta_8 (CL, healthy) = 2540 mL/h
+    cov_hepimp_mild_q  <- log(38.8  / 33.678);  label("Log-additive shift on Q for mild Child-Pugh A vs healthy reference (unitless)")    # Desai 2016 Table 4: theta_3 (Q, mild) = 38800 mL/h relative to theta_10 (Q, healthy) = 33678 mL/h
+    cov_hepimp_mod_q   <- log(63.554/ 33.678);  label("Log-additive shift on Q for moderate Child-Pugh B vs healthy reference (unitless)") # Desai 2016 Table 4: theta_11 (Q, moderate) = 63554 mL/h relative to theta_10 (Q, healthy) = 33678 mL/h
 
     # Linear-deviation BMI effect on V3 (Vp). Desai 2016 best-covariate model on
     # p. 3028: V3 = theta_4 * [1 + theta_12 * (BMI - 27.00)].
-    e_bmi_vp <- 0.058; label("Linear-deviation effect of BMI on Vp, Vp = Vp_pop * (1 + e_bmi_vp * (BMI - 27)) (1/(kg/m^2))")  # Desai 2016 Table 4: theta_12 (BMI on V3) = 0.058 per kg/m^2
+    cov_bmi_vp <- 0.058; label("Linear-deviation effect of BMI on Vp, Vp = Vp_pop * (1 + cov_bmi_vp * (BMI - 27)) (1/(kg/m^2))")  # Desai 2016 Table 4: theta_12 (BMI on V3) = 0.058 per kg/m^2
 
     # Inter-individual variability. Desai 2016 Table 4 reports the IIVs as
     # percent CV (linear-space); the log-normal omega^2 is computed as
@@ -113,12 +113,11 @@ Desai_2016_isavuconazole <- function() {
 
     # Residual error. Desai 2016 Methods 'Structural pharmacokinetic model'
     # states that ln-ln transformations of both the model and the data were
-    # used and the residual variance was modeled as additive on the log scale,
-    # which corresponds to proportional residual error in linear space for
-    # nlmixr2. The Table 4 value reported as 'sigma^2 = 17.88' is the proportional
-    # SD on the natural scale (17.88% CV), confirmed by the SE/RSE pair
-    # 0.0029 / 9% which gives RSE on sigma^2 itself (0.0029 / 0.1788^2 ~= 9%).
-    propSd <- 0.1788; label("Isavuconazole proportional residual error (fraction)")  # Desai 2016 Table 4: Residual error sigma^2 = 17.88
+    # used and the residual variance was modeled as additive. The Table 4
+    # value 'sigma^2 = 17.88' is 100 times the SD on the log scale, as the
+    # SE/RSE pair 0.0029 / 9% gives RSE on the variance itself
+    # (0.0029 / 0.1788^2 ~= 9%).
+    expSd <- 0.1788; label("Isavuconazole residual SD on the log scale (unitless)")  # Desai 2016 Table 4: Residual error sigma^2 = 17.88
   })
 
   model({
@@ -126,10 +125,10 @@ Desai_2016_isavuconazole <- function() {
     # log-additive shift to the reference (healthy) typical CL and Q. The IIV
     # is applied to the group-specific log typical value, mirroring the paper's
     # CL = theta_g * exp(eta_jCL) form.
-    cl <- exp(lcl + e_hepimp_mild_cl * HEPIMP_MILD + e_hepimp_mod_cl * HEPIMP_MOD + etalcl)
+    cl <- exp(lcl + cov_hepimp_mild_cl * HEPIMP_MILD + cov_hepimp_mod_cl * HEPIMP_MOD + etalcl)
     vc <- exp(lvc + etalvc)
-    q  <- exp(lq  + e_hepimp_mild_q  * HEPIMP_MILD + e_hepimp_mod_q  * HEPIMP_MOD + etalq)
-    vp <- exp(lvp + etalvp) * (1 + e_bmi_vp * (BMI - 27))
+    q  <- exp(lq  + cov_hepimp_mild_q  * HEPIMP_MILD + cov_hepimp_mod_q  * HEPIMP_MOD + etalq)
+    vp <- exp(lvp + etalvp) * (1 + cov_bmi_vp * (BMI - 27))
 
     # Weibull absorption (Piotrovskij saturating-ka form, the chosen
     # interpretation. Time after most recent dose to the depot compartment
@@ -163,6 +162,6 @@ Desai_2016_isavuconazole <- function() {
     # ng/mL in the trough-concentration summary table, requiring a 1e3 scale
     # factor for any direct comparison). Dose mg / volume L gives mg/L.
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

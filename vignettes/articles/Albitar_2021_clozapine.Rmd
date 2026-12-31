@@ -61,9 +61,9 @@ entry.
 | Log-linear covariate model, centred continuous covariates | -- | Equations (6)-(7); control stream `$DES` |
 | `llam_haz` (lambda) | log(0.002172) 1/week | Control stream `$THETA(1)`; Table 5 theta1 = 0.0022 |
 | `lgam_haz` (gamma) | log(0.8526) | Control stream `$THETA(2)`; Table 5 theta2 = 0.853 |
-| `e_age_haz` | -0.043833 /year, centred at 40.8 years | Control stream `$THETA(3)` and `$DES`; Table 5 theta3 = -0.0438 (aHR 0.96) |
-| `e_conmed_atypical_antipsychotic_haz` | 1.3865 | Control stream `$THETA(4)`; Table 5 theta4 = 1.39 (aHR 4.01) |
-| `e_dose_clozapine_cum6mo_haz` | 0.018343 /g, centred at 34.15 g | Control stream `$THETA(5)` and `$DES`; Table 5 theta5 = 0.0183 (aHR 1.02) |
+| `cov_age_haz` | -0.043833 /year, centred at 40.8 years | Control stream `$THETA(3)` and `$DES`; Table 5 theta3 = -0.0438 (aHR 0.96) |
+| `cov_conmed_atypical_antipsychotic_haz` | 1.3865 | Control stream `$THETA(4)`; Table 5 theta4 = 1.39 (aHR 4.01) |
+| `cov_dose_clozapine_cum6mo_haz` | 0.018343 /g, centred at 34.15 g | Control stream `$THETA(5)` and `$DES`; Table 5 theta5 = 0.0183 (aHR 1.02) |
 | `etallam_haz` | variance 1.0236 | Control stream `$OMEGA`; Table 5 IIV 101% |
 | `addSd` | 0.001 | Not from the source (placeholder; see Assumptions) |
 

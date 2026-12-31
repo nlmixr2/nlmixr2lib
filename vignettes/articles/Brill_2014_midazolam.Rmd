@@ -62,15 +62,15 @@ control stream (ESM 4).
 |----------------------|------:|-----------------|
 | `lcl` -- clearance | log(0.359) | Table 2 final, CL = 0.359 L/min |
 | `lfdepot` -- F at OBES = 0 | log(0.284) | Table 2 final, F healthy volunteers |
-| `e_obes_fdepot` -- OBES shift on log(F) | log(0.603/0.284) | Table 2 final, F morbidly obese = 0.603; .docx ESM 4 THETA(10) = 2.124 |
+| `cov_obes_fdepot` -- OBES shift on log(F) | log(0.603/0.284) | Table 2 final, F morbidly obese = 0.603; .docx ESM 4 THETA(10) = 2.124 |
 | `lvc` -- Vc at WT = 127 kg | log(44.1) | Table 2 final, V_central,127kg |
-| `e_wt_vc` -- linear WT slope on Vc | 0.0105 | Table 2 final, Z = 0.0105; .docx ESM 4 `TVV2= THETA(3)*(1+THETA(8)*(TBW-127))` |
+| `cov_wt_vc` -- linear WT slope on Vc | 0.0105 | Table 2 final, Z = 0.0105; .docx ESM 4 `TVV2= THETA(3)*(1+THETA(8)*(TBW-127))` |
 | `lvp` -- Vp at WT = 127 kg | log(139) | Table 2 final, V_peripheral,127kg; V4 = V3 per .docx ESM 4 |
-| `e_wt_vp` -- power WT exponent on Vp | 3.06 | Table 2 final, W = 3.06; .docx ESM 4 `TVV3= THETA(5)*(TBW/127)**THETA(9)` |
+| `cov_wt_vp` -- power WT exponent on Vp | 3.06 | Table 2 final, W = 3.06; .docx ESM 4 `TVV3= THETA(5)*(TBW/127)**THETA(9)` |
 | `lq` -- Q to peripheral1 | log(1.33) | Table 2 final, Q = 1.33 L/min |
 | `lq2` -- Q2 to peripheral2 | log(0.15) | Table 2 final, Q2 = 0.15 L/min |
 | `lka` -- Ka at OBES = 0 | log(0.13) | Table 2 final, Ka HV = 0.130 1/min |
-| `e_obes_ka` -- OBES shift on log(Ka) | log(0.057/0.13) | Table 2 final, Ka MO = 0.057; .docx ESM 4 THETA(11) = 0.4385 |
+| `cov_obes_ka` -- OBES shift on log(Ka) | log(0.057/0.13) | Table 2 final, Ka MO = 0.057; .docx ESM 4 THETA(11) = 0.4385 |
 | IIV on CL (% CV) | 18.1 | Table 2 final |
 | IIV on F (% CV) | 26.4 | Table 2 final |
 | IIV on Q | fixed at 0 | .docx ESM 4 $OMEGA `0 FIX ;Q` |

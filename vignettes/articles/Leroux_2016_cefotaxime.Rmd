@@ -83,10 +83,10 @@ Values are from Leroux 2016 Table 4 final-model column.
 | `lvc` (V1 at reference WT)                    | log(0.71)     | Table 4 row "V1 ... theta_2 = 0.71" (L)                          |
 | `lvp` (V2 at reference WT)                    | log(0.35)     | Table 4 row "V2 ... theta_3 = 0.35" (L)                          |
 | `lq`  (Q  at reference WT)                    | log(0.27)     | Table 4 row "Q  ... theta_4 = 0.27" (L/h)                        |
-| `e_ga_cl`  (GA exponent on CL)                | 2.27          | Table 4 row "FGA ... theta_5 = 2.27"                             |
-| `e_pna_cl` (PNA exponent on CL)               | 0.28          | Table 4 row "FPNA ... theta_6 = 0.28"                            |
-| `e_wt_cl`, `e_wt_q`   (allometric CL, Q)      | fixed(0.75)   | Results 'Model building': "fixed for CL ... 0.75"                |
-| `e_wt_vc`, `e_wt_vp`  (allometric V1, V2)     | fixed(1.00)   | Results 'Model building': "fixed for ... V ... 1"                |
+| `cov_ga_cl`  (GA exponent on CL)                | 2.27          | Table 4 row "FGA ... theta_5 = 2.27"                             |
+| `cov_pna_cl` (PNA exponent on CL)               | 0.28          | Table 4 row "FPNA ... theta_6 = 0.28"                            |
+| `cov_wt_cl`, `cov_wt_q`   (allometric CL, Q)      | fixed(0.75)   | Results 'Model building': "fixed for CL ... 0.75"                |
+| `cov_wt_vc`, `cov_wt_vp`  (allometric V1, V2)     | fixed(1.00)   | Results 'Model building': "fixed for ... V ... 1"                |
 | Reference current weight                      | 1.665 kg      | Table 4 expressions "(CW/1,665)" (grams; 1665 g = 1.665 kg)      |
 | Reference GA                                  | 30 weeks      | Table 4 expression "(GA/30)^theta_5"                             |
 | Reference PNA                                 | 12 days       | Table 4 expression "(PNA/12)^theta_6"                            |

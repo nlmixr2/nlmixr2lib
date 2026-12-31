@@ -127,11 +127,11 @@ Tsirizani_2024_darunavir_aagbinding <- function() {
     # Saturable AAG binding in the central compartment.
     lkd <- log(1.31); label("Darunavir-AAG Michaelis-Menten dissociation constant Kd (mg/L)")         # Supplementary Table 1 'AAG Michaelis Menten dissociation constant - Kd (mg/L) 1.31 (-)'
     lbmax <- log(20.7); label("AAG maximum binding capacity for darunavir Bmax at AAG 0.7 g/L (mg/L)") # Supplementary Table 1 'AAG maximum binding capacity - Bmax (mg/L) 20.7 (-)'
-    e_aag_bmax <- 0.405; label("Power exponent of AAG/0.7 on Bmax (unitless)")                        # Supplementary Table 1 'Exponent of AAG concentration effect on Bmax +0.405 (+0.219 - +0.731)'; footnote # 'Bmax_i = 20.7 * (AAG_i/0.7)^0.405'
+    cov_aag_bmax <- 0.405; label("Power exponent of AAG/0.7 on Bmax (unitless)")                        # Supplementary Table 1 'Exponent of AAG concentration effect on Bmax +0.405 (+0.219 - +0.731)'; footnote # 'Bmax_i = 20.7 * (AAG_i/0.7)^0.405'
 
     # Allometric exponents, fixed (Methods: 'a fixed exponent of 0.75 and 1').
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent of weight on CLint/F and Q/F (unitless)")   # Methods 'Population pharmacokinetic analysis'
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent of weight on Vc/F and Vp/F (unitless)")       # Methods 'Population pharmacokinetic analysis'
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent of weight on CLint/F and Q/F (unitless)")   # Methods 'Population pharmacokinetic analysis'
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent of weight on Vc/F and Vp/F (unitless)")       # Methods 'Population pharmacokinetic analysis'
 
     # Variability percentages read as omega SD x 100 (see
     # Tsirizani_2024_darunavir), so omega^2 = (pct / 100)^2.
@@ -155,10 +155,10 @@ Tsirizani_2024_darunavir_aagbinding <- function() {
     iov_mtt <- oc1 * etaiov_mtt_1 + oc2 * etaiov_mtt_2
     iov_ka <- oc1 * etaiov_ka_1 + oc2 * etaiov_ka_2
 
-    clint <- exp(lclint + etalclint) * (WT / 26)^e_wt_cl_q
-    vc <- exp(lvc) * (WT / 26)^e_wt_vc_vp
-    q <- exp(lq) * (WT / 26)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / 26)^e_wt_vc_vp
+    clint <- exp(lclint + etalclint) * (WT / 26)^cov_wt_cl_q
+    vc <- exp(lvc) * (WT / 26)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / 26)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / 26)^cov_wt_vc_vp
 
     fdepot <- exp(lfdepot + iov_fdepot)
     mtt <- exp(lmtt + iov_mtt)
@@ -167,7 +167,7 @@ Tsirizani_2024_darunavir_aagbinding <- function() {
     ktr <- (ntr + 1) / mtt
 
     kd <- exp(lkd)
-    bmax <- exp(lbmax) * (AAG / 0.7)^e_aag_bmax
+    bmax <- exp(lbmax) * (AAG / 0.7)^cov_aag_bmax
 
     # Instantaneous binding: total = free + bmax * free / (kd + free). The
     # positive root of the resulting quadratic gives the free concentration

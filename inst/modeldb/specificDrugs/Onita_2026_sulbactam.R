@@ -168,19 +168,19 @@ Onita_2026_sulbactam <- function() {
     label("Intercompartmental clearance (L/h)") # Supp Table 2: Q (L/h) = thetaQ 3.03 Fixed
     lvp <- fixed(log(4.88))
     label("Peripheral volume of distribution (L)") # Supp Table 2: Vperipheral (L) = thetaVperipheral 4.88 Fixed
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent on body weight for CL (unitless)") # Supp Table 2 equation 'CL = thetaCL x (BWT/22.45)^0.75 x (AGE/8)^0.75'
-    e_age_cl <- fixed(0.75)
+    cov_age_cl <- fixed(0.75)
     label("Power exponent on age for CL (unitless)") # Supp Table 2 equation '(AGE/8)^0.75'
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Exponent on body weight for central volume (unitless)") # Supp Table 2 equation 'Vcentral = thetaVcentral x (BWT/22.45)', no exponent printed
 
     # ---- CSF layer (Supplementary Table 2) ----
     lkp_csf <- fixed(log(0.058))
     label("CSF-to-serum partition coefficient at CSF protein 48 mg/dL and CSF glucose 50.5 mg/dL (unitless)") # Supp Table 2: thetaKPCSF 0.058 Fixed (footnote b: median CSF/serum ratio from refs 17-25); Results: 'set to 0.058'
-    e_csf_tpro_kp_csf <- 0.953
+    cov_csf_tpro_kp_csf <- 0.953
     label("Power exponent on (CSF protein / 48 mg/dL) for KPCSF (unitless)") # Supp Table 2: thetaPRO 0.953 (RSE 38.7%), bootstrap 95% CI 0.432-1.78
-    e_csf_glu_kp_csf <- 0.659
+    cov_csf_glu_kp_csf <- 0.659
     label("Power exponent on (50.5 mg/dL / CSF glucose) for KPCSF (unitless)") # Supp Table 2: thetaGLU 0.659 (RSE 0.06% as printed), bootstrap 95% CI 0.0421-1.51
     lq_csf <- fixed(log(0.021))
     label("CSF flow (L/h)") # Supp Table 2: QCSF (L/h) = thetaQCSF 0.021 Fixed (footnote c, ref 13); Methods 'QCSF = 0.021 (L/h)'
@@ -220,13 +220,13 @@ Onita_2026_sulbactam <- function() {
     # exponential IIV). KPCSF = thetaKPCSF x (PRO/48)^thetaPRO x
     # (50.5/GLU)^thetaGLU, the glucose term inverted per the Methods covariate
     # model 'KPCSF x (median(x)/xi)^theta'.
-    cl <- exp(lcl + etalcl) * (WT / 22.45)^e_wt_cl * (AGE / 8)^e_age_cl
-    vc <- exp(lvc + etalvc) * (WT / 22.45)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 22.45)^cov_wt_cl * (AGE / 8)^cov_age_cl
+    vc <- exp(lvc + etalvc) * (WT / 22.45)^cov_wt_vc
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
     kp_csf <- exp(lkp_csf + etalkp_csf) *
-      (csf_tpro_mgdl / 48)^e_csf_tpro_kp_csf *
-      (50.5 / csf_glu_mgdl)^e_csf_glu_kp_csf
+      (csf_tpro_mgdl / 48)^cov_csf_tpro_kp_csf *
+      (50.5 / csf_glu_mgdl)^cov_csf_glu_kp_csf
     q_csf <- exp(lq_csf + etalq_csf)
     v_csf <- exp(lv_csf + etalv_csf)
 

@@ -96,7 +96,7 @@ dplyr::bind_rows(
 | moxifloxacin | `lvc` | log(167.4 L) | Table S1 'vc 167'; deposited fit `tvc` |
 | moxifloxacin | `lq` (fixed) | log(2.295 L/h) | Table S1 'q 2.3 FIXED'; deposited fit `tq` |
 | moxifloxacin | `lvp` (fixed) | log(86.94 L) | deposited fit `tvp` (Table S1 prints 87.4) |
-| moxifloxacin | `e_bsa_cl`, `e_bsa_q` / `e_bsa_vc`, `e_bsa_vp` | 0.75 / 1 | Table S1 footnote; literal constants in the deposited code |
+| moxifloxacin | `cov_bsa_cl`, `cov_bsa_q` / `cov_bsa_vc`, `cov_bsa_vp` | 0.75 / 1 | Table S1 footnote; literal constants in the deposited code |
 | moxifloxacin | Body-size reference 1.692716 m^2 (BSA) | -- | deposited dataset (see Assumptions and deviations) |
 | moxifloxacin | `etalcl`, `etalvc` block | 0.0520, 0.0230, 0.0122 | deposited fit omega; Table S1 BSV 23.1% / 11.1% |
 | moxifloxacin | `expSd` | 0.645 | Table S1 'logn.err 0.645'; deposited `logn.sd` |
@@ -111,8 +111,8 @@ dplyr::bind_rows(
 | MGIT TTP | `ttp = slope * time + intercept`, TTP in days, time in hours | -- | Modelling methods (linear model selected); deposited code `y = a * t + b`; Figure S2 axes |
 | MGIT TTP | `lslope` | log(0.0397 day/h) | Table S2 'MGIT-TTP vs time slope 0.0397' |
 | MGIT TTP | `lrbase` | log(14.35 day) | Table S2 'MGIT-TTP intercept 14.4' |
-| MGIT TTP | `e_smear1_rbase`, `e_smear2_rbase`, `e_smear3_rbase` | log(0.619), log(0.431), log(0.356) | Table S2 intercept effects of smear 1+, 2+, 3+ |
-| MGIT TTP | `e_cavity_slope`, `e_bpal_slope`, `e_bpalm_slope`, `e_smear23_slope` | log(0.728), log(0.852), log(1.204), log(0.804) | Table S2 slope effects |
+| MGIT TTP | `cov_smear1_rbase`, `cov_smear2_rbase`, `cov_smear3_rbase` | log(0.619), log(0.431), log(0.356) | Table S2 intercept effects of smear 1+, 2+, 3+ |
+| MGIT TTP | `cov_cavity_slope`, `cov_bpal_slope`, `cov_bpalm_slope`, `cov_smear23_slope` | log(0.728), log(0.852), log(1.204), log(0.804) | Table S2 slope effects |
 | MGIT TTP | `etalslope`, `etalrbase` block | 0.0900, 0.0382, 0.0365 | deposited fit omega; Table S2 BSV 30.7% / 19.3% |
 | MGIT TTP | `expSd` | 0.393 | Table S2 'Residual unexplained variability 0.393' |
 

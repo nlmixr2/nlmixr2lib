@@ -128,9 +128,9 @@ Adehin_2019_quinine_post48h <- function() {
 
     # Covariate effects carried forward from Dataset 1 (no RSE in Table 3
     # right column).
-    e_wt_vc                <- fixed(2.198) ; label("Allometric exponent of body weight on V (unitless)")          # Adehin 2019 Table 3 (Dataset 2): beta_V, body weight = 2.198 (RSE '-')
-    e_wt_cl                <- fixed(0.722) ; label("Allometric exponent of body weight on CL (unitless)")         # Adehin 2019 Table 3 (Dataset 2): beta_CL, body weight = 0.722 (no RSE)
-    e_dis_malaria_acute_vc <- fixed(0.993) ; label("Log-scale effect of malaria cohort indicator on V (unitless)") # Adehin 2019 Table 3 (Dataset 2): beta_V, infection status = 0.993 (RSE '-')
+    cov_wt_vc                <- fixed(2.198) ; label("Allometric exponent of body weight on V (unitless)")          # Adehin 2019 Table 3 (Dataset 2): beta_V, body weight = 2.198 (RSE '-')
+    cov_wt_cl                <- fixed(0.722) ; label("Allometric exponent of body weight on CL (unitless)")         # Adehin 2019 Table 3 (Dataset 2): beta_CL, body weight = 0.722 (no RSE)
+    cov_dis_malaria_acute_vc <- fixed(0.993) ; label("Log-scale effect of malaria cohort indicator on V (unitless)") # Adehin 2019 Table 3 (Dataset 2): beta_V, infection status = 0.993 (RSE '-')
 
     # Inter-individual variability (diagonal; no IIV on ka in Dataset 2,
     # Table 3 dash). Monolix reports omega as log-scale SD; nlmixr2 takes
@@ -149,8 +149,8 @@ Adehin_2019_quinine_post48h <- function() {
   model({
     # 1. Individual PK parameters (Adehin 2019 Table 3 Dataset 2)
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 59)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 59)^e_wt_vc * exp(e_dis_malaria_acute_vc * DIS_MALARIA_ACUTE)
+    cl <- exp(lcl + etalcl) * (WT / 59)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 59)^cov_wt_vc * exp(cov_dis_malaria_acute_vc * DIS_MALARIA_ACUTE)
 
     # 2. Elimination rate constant
     kel <- cl / vc

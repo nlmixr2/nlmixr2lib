@@ -419,25 +419,25 @@ Ezuruike_2018_ethinylestradiol <- function() {
     # ketoconazole 0.222 < fluconazole 0.666 < 1 < efavirenz 2.58 ~
     # carbamazepine 2.61 < rifampicin 300 mg 4.35 < rifampicin 600 mg
     # 4.85 -- which is a free consistency check on the whole set.
-    e_conmed_ketoconazole_cyp3a4 <- fixed(log(0.2223))
+    cov_conmed_ketoconazole_cyp3a4 <- fixed(log(0.2223))
     label("log relative CYP3A4 activity with ketoconazole 200 mg twice daily (unitless)")
 
-    e_conmed_voriconazole_cyp3a4 <- fixed(log(0.1314))
+    cov_conmed_voriconazole_cyp3a4 <- fixed(log(0.1314))
     label("log relative CYP3A4 activity with voriconazole (unitless)")
 
-    e_conmed_fluconazole_cyp3a4 <- fixed(log(0.6655))
+    cov_conmed_fluconazole_cyp3a4 <- fixed(log(0.6655))
     label("log relative CYP3A4 activity with fluconazole 300 mg single dose (unitless)")
 
-    e_conmed_cbz_cyp3a4 <- fixed(log(2.6055))
+    cov_conmed_cbz_cyp3a4 <- fixed(log(2.6055))
     label("log relative CYP3A4 activity with carbamazepine (unitless)")
 
-    e_conmed_efv_cyp3a4 <- fixed(log(2.5796))
+    cov_conmed_efv_cyp3a4 <- fixed(log(2.5796))
     label("log relative CYP3A4 activity with efavirenz 600 mg once daily (unitless)")
 
-    e_conmed_rifampicin_cyp3a4 <- fixed(log(4.8546))
+    cov_conmed_rifampicin_cyp3a4 <- fixed(log(4.8546))
     label("log relative CYP3A4 activity with rifampicin 600 mg once daily (unitless)")
 
-    e_dose_rifampicin_cyp3a4 <- fixed(log(4.8546 / 4.3542))
+    cov_dose_rifampicin_cyp3a4 <- fixed(log(4.8546 / 4.3542))
     label("Change in log relative CYP3A4 activity per 300 mg of daily rifampicin (unitless)")
     # The two simulated rifampicin levels give back-solved activities of
     # 4.3542 (300 mg once daily, Table 1 AUC ratio 0.40) and 4.8546
@@ -469,19 +469,19 @@ Ezuruike_2018_ethinylestradiol <- function() {
     # 0.015 umol/L; it is the only arm that also moves the non-CYP3A4
     # CYPs, and the only arm whose AUC is not used to calibrate anything.
     # ------------------------------------------------------------------
-    lact_rif <- e_conmed_rifampicin_cyp3a4 +
-      e_dose_rifampicin_cyp3a4 * (DOSE_RIFAMPICIN_MG - 600) / 300
+    lact_rif <- cov_conmed_rifampicin_cyp3a4 +
+      cov_dose_rifampicin_cyp3a4 * (DOSE_RIFAMPICIN_MG - 600) / 300
 
     a3a4 <- exp(
-      e_conmed_ketoconazole_cyp3a4 * CONMED_KETOCONAZOLE +
-        e_conmed_ketoconazole_cyp3a4 * CONMED_PANCYP_INH +
-        e_conmed_voriconazole_cyp3a4 * CONMED_VORICONAZOLE +
-        e_conmed_fluconazole_cyp3a4 * CONMED_FLUCONAZOLE +
-        e_conmed_cbz_cyp3a4 * CONMED_CBZ +
-        e_conmed_efv_cyp3a4 * CONMED_EFV +
+      cov_conmed_ketoconazole_cyp3a4 * CONMED_KETOCONAZOLE +
+        cov_conmed_ketoconazole_cyp3a4 * CONMED_PANCYP_INH +
+        cov_conmed_voriconazole_cyp3a4 * CONMED_VORICONAZOLE +
+        cov_conmed_fluconazole_cyp3a4 * CONMED_FLUCONAZOLE +
+        cov_conmed_cbz_cyp3a4 * CONMED_CBZ +
+        cov_conmed_efv_cyp3a4 * CONMED_EFV +
         lact_rif * CONMED_RIFAMPICIN
     )
-    aoth <- exp(e_conmed_ketoconazole_cyp3a4 * CONMED_PANCYP_INH)
+    aoth <- exp(cov_conmed_ketoconazole_cyp3a4 * CONMED_PANCYP_INH)
 
     # ------------------------------------------------------------------
     # 3. Hepatic arm. Multiplying an intrinsic clearance by a factor A

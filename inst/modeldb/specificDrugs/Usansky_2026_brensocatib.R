@@ -209,7 +209,7 @@ Usansky_2026_brensocatib <- function() {
     label("Absorption and transit rate constant, fasted (1/h)") # Table 2 'Ka-fasted' 7.61
     lka_fed <- log(5.8)
     label("Absorption and transit rate constant, fed (1/h)") # Table 2 'Ka-fed' 5.8
-    e_form_solution_ka <- 0.809
+    cov_form_solution_ka <- 0.809
     label("Proportional change in ka for the oral solution (fraction)") # Table 2 'Ka-oral solution formulation' 0.809
 
     # ---- Dose-dependent relative bioavailability (sigmoid Emax in dose) ----
@@ -223,31 +223,31 @@ Usansky_2026_brensocatib <- function() {
     label("Hill coefficient of the dose effect on relative bioavailability (unitless)") # Table 2 'H' 1.54
 
     # ---- Allometric exponents, fixed ----
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric exponent on WT/70 for CL/F and Q/F (unitless)") # Methods; Table 2 footnote a
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent on WT/70 for Vc/F and Vp/F (unitless)") # Methods; Table 2 footnote a
 
     # ---- Covariate effects ----
-    e_age_vc <- 0.314
+    cov_age_vc <- 0.314
     label("Power exponent on AGE/49 for Vc/F (unitless)") # Table 2 'Vc/F-age' 0.314
-    e_sexf_cl <- -0.0957
+    cov_sexf_cl <- -0.0957
     label("Proportional change in CL/F for females (fraction)") # Table 2 'CL/F-female' -0.0957
-    e_race_black_cl <- 0.492
+    cov_race_black_cl <- 0.492
     label("Proportional change in CL/F for Black participants (fraction)") # Table 2 'CL/F-Black' 0.492
-    e_race_asian_cl <- 0.229
+    cov_race_asian_cl <- 0.229
     label("Proportional change in CL/F for Asian participants (fraction)") # Table 2 'CL/F-Asian' 0.229
-    e_hepimp_cl <- fixed(0.187)
+    cov_hepimp_cl <- fixed(0.187)
     label("Proportional change in CL/F with hepatic impairment (fraction)") # Table 2 'CL/F-hepatic impairment' 0.187; control stream THETA(17) 0.187 FIX
-    e_conmed_rifampicin_cl <- fixed(0.383)
+    cov_conmed_rifampicin_cl <- fixed(0.383)
     label("Proportional change in CL/F with rifampicin (fraction)") # Table 2 'CL/F-rifampin' 0.383; control stream THETA(12) 0.383 FIX
-    e_conmed_clarithromycin_cl <- fixed(-0.0779)
+    cov_conmed_clarithromycin_cl <- fixed(-0.0779)
     label("Proportional change in CL/F with clarithromycin (fraction)") # Table 2 'CL/F-clarithromycin' -0.0779; control stream THETA(13) -0.0779 FIX
-    e_conmed_verapamil_cl <- fixed(0.212)
+    cov_conmed_verapamil_cl <- fixed(0.212)
     label("Proportional change in CL/F with verapamil (fraction)") # Table 2 'CL/F-verapamil' 0.212; control stream THETA(15) 0.212 FIX
-    e_conmed_clarithromycin_fdepot <- fixed(0.388)
+    cov_conmed_clarithromycin_fdepot <- fixed(0.388)
     label("Proportional change in relative bioavailability with clarithromycin (fraction)") # Table 2 'relF-clarithromycin' 0.388; control stream THETA(14) 0.388 FIX
-    e_conmed_verapamil_fdepot <- fixed(0.657)
+    cov_conmed_verapamil_fdepot <- fixed(0.657)
     label("Proportional change in relative bioavailability with verapamil (fraction)") # Table 2 'relF-verapamil' 0.657; control stream THETA(16) 0.657 FIX
 
     # ---- Between-subject variability (log-normal). The paper does not report
@@ -290,17 +290,17 @@ Usansky_2026_brensocatib <- function() {
     iov_fdepot <- oc1 * etaiov_fdepot_1 + oc2 * etaiov_fdepot_2
 
     # 2. Covariate factors (control stream $PK)
-    cov_cl <- (WT / 70)^e_wt_cl_q *
-      (1 + e_conmed_rifampicin_cl * CONMED_RIFAMPICIN) *
-      (1 + e_conmed_clarithromycin_cl * CONMED_CLARITHROMYCIN) *
-      (1 + e_conmed_verapamil_cl * CONMED_VERAPAMIL) *
-      (1 + e_hepimp_cl * HEPIMP) *
-      (1 + e_race_black_cl * RACE_BLACK) *
-      (1 + e_race_asian_cl * RACE_ASIAN) *
-      (1 + e_sexf_cl * SEXF)
-    cov_vc <- (AGE / 49)^e_age_vc * (WT / 70)^e_wt_vc_vp
-    cov_q <- (WT / 70)^e_wt_cl_q
-    cov_vp <- (WT / 70)^e_wt_vc_vp
+    cov_cl <- (WT / 70)^cov_wt_cl_q *
+      (1 + cov_conmed_rifampicin_cl * CONMED_RIFAMPICIN) *
+      (1 + cov_conmed_clarithromycin_cl * CONMED_CLARITHROMYCIN) *
+      (1 + cov_conmed_verapamil_cl * CONMED_VERAPAMIL) *
+      (1 + cov_hepimp_cl * HEPIMP) *
+      (1 + cov_race_black_cl * RACE_BLACK) *
+      (1 + cov_race_asian_cl * RACE_ASIAN) *
+      (1 + cov_sexf_cl * SEXF)
+    cov_vc <- (AGE / 49)^cov_age_vc * (WT / 70)^cov_wt_vc_vp
+    cov_q <- (WT / 70)^cov_wt_cl_q
+    cov_vp <- (WT / 70)^cov_wt_vc_vp
 
     # 3. Individual parameters
     cl <- exp(lcl + etalcl) * cov_cl
@@ -308,13 +308,13 @@ Usansky_2026_brensocatib <- function() {
     q <- exp(lq) * cov_q
     vp <- exp(lvp + etalvp) * cov_vp
     ka <- (exp(lka_fasted) * (1 - FED) + exp(lka_fed) * FED) *
-      (1 + e_form_solution_ka * FORM_SOLUTION) * exp(etalka + iov_ka)
+      (1 + cov_form_solution_ka * FORM_SOLUTION) * exp(etalka + iov_ka)
 
     frel_dose <- e0_dose_fdepot +
       emax_dose_fdepot * DOSE^hill_dose_fdepot /
         (ed50_dose_fdepot^hill_dose_fdepot + DOSE^hill_dose_fdepot)
-    frel_conmed <- (1 + e_conmed_clarithromycin_fdepot * CONMED_CLARITHROMYCIN) *
-      (1 + e_conmed_verapamil_fdepot * CONMED_VERAPAMIL)
+    frel_conmed <- (1 + cov_conmed_clarithromycin_fdepot * CONMED_CLARITHROMYCIN) *
+      (1 + cov_conmed_verapamil_fdepot * CONMED_VERAPAMIL)
     fdepot <- frel_dose * frel_conmed * exp(etalfdepot + iov_fdepot)
 
     # 4. Micro-constants

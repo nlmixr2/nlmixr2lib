@@ -99,13 +99,13 @@ the same reference as an in-file comment.
 | Parameter | Value | Source |
 |---|---|---|
 | `logite0_study1`, `logite0_study2` | -4.28, -6.83 | Table 2, alpha Study 1 / Study 2 |
-| `e_regimen_maint_100mg_logite0` | 0.764 | Table 2, theta alpha 100 mg Study 1 |
-| `e_employed_logite0` | 0.796 | Table 2, theta alpha employment |
+| `cov_regimen_maint_100mg_logite0` | 0.764 | Table 2, theta alpha 100 mg Study 1 |
+| `cov_employed_logite0` | 0.796 | Table 2, theta alpha employment |
 | `lemax_study1`, `lemax_study2` | log(6.68), log(10.0) | Table 2, Emax Study 1 / Study 2 |
-| `e_race_black_emax` | 0.843 | Table 2, theta Emax race |
+| `cov_race_black_emax` | 0.843 | Table 2, theta Emax race |
 | `lec50` | log(0.999 ng/mL) | Table 2, EC50 |
-| `e_opioid_route_injection_ec50` | 1.74 | Table 2, theta EC50 injection |
-| `e_fentanyl_daily_amphetamine_use_ec50` | 8.25 | Table 2, theta EC50 fentanyl/amph |
+| `cov_opioid_route_injection_ec50` | 1.74 | Table 2, theta EC50 injection |
+| `cov_fentanyl_daily_amphetamine_use_ec50` | 8.25 | Table 2, theta EC50 fentanyl/amph |
 | `lke0` | log(0.000856 1/h) | Table 2, ke0 Study 2 |
 | `etalogite0` | 2.27^2 | Table 2, IIV alpha (SD) |
 | `etalec50`, `etalke0` | log(1 + 1.71^2), log(1 + 1.43^2) | Table 2, IIV EC50 171%, ke0 143% |
@@ -117,14 +117,14 @@ the same reference as an in-file comment.
 | Parameter | Value | Source |
 |---|---|---|
 | `logite0_study1`, `logite0_study2` | -5.39, -8.61 | Table 3, alpha1 Study 1 / Study 2 |
-| `e_regimen_maint_100mg_logite0` | 0.971 | Table 3, theta alpha 100 mg Study 1 |
+| `cov_regimen_maint_100mg_logite0` | 0.971 | Table 3, theta alpha 100 mg Study 1 |
 | `logitstep1_study1`, `logitstep1_study2` | 2.42, 3.30 | Table 3, delta1 |
 | `logitstep2_study1`, `logitstep2_study2` | 1.92, 1.87 | Table 3, delta2 |
 | `lemax_study1`, `lemax_study2` | log(2.65), log(3.55) | Table 3, Emax |
 | `lec50` | log(0.365 ng/mL) | Table 3, EC50 |
-| `e_race_black_emax` | 1.43 | Table 3, theta Emax race |
-| `e_fentanyl_ge2_daily_emax` | 0.736 | Table 3, theta Emax fentanyl, no injection |
-| `e_fentanyl_ge2_daily_injection_emax` | 0.198 | Table 3, theta Emax fentanyl + injection |
+| `cov_race_black_emax` | 1.43 | Table 3, theta Emax race |
+| `cov_fentanyl_ge2_daily_emax` | 0.736 | Table 3, theta Emax fentanyl, no injection |
+| `cov_fentanyl_ge2_daily_injection_emax` | 0.198 | Table 3, theta Emax fentanyl + injection |
 | `emax_placebo` | 3.73 | Table 3, theta Placebo |
 | `lke0` | log(0.00217 1/h) | Table 3, ke0 |
 | `etalogite0` | 1.71^2 | Table 3, IIV alpha (SD) |
@@ -138,9 +138,9 @@ the same reference as an in-file comment.
 |---|---|---|
 | `lhaz0_drug`, `lhaz0_placebo` | log(0.00332), log(0.00860) 1/day | Table 4, beta0 BUP-XR / placebo |
 | `lkhaz_drug`, `lkhaz_placebo` | log(0.00271), log(0.00906) 1/day | Table 4, ke BUP-XR / placebo |
-| `e_opioid_craving_cat2_haz` ... `cat4` | 0.897, 1.04, 2.28 | Table 4, beta1 craving 1-5 / 6-20 / >20 |
-| `e_age_haz_drug`, `e_age_haz_placebo` | -0.581, -1.70 | Table 4, beta2 age |
-| `e_race_black_haz` | 0.663 | Table 4, beta3 race |
+| `cov_opioid_craving_cat2_haz` ... `cat4` | 0.897, 1.04, 2.28 | Table 4, beta1 craving 1-5 / 6-20 / >20 |
+| `cov_age_haz_drug`, `cov_age_haz_placebo` | -0.581, -1.70 | Table 4, beta2 age |
+| `cov_race_black_haz` | 0.663 | Table 4, beta3 race |
 | hazard | `beta0 beta1^craving (AGE/40)^beta2 beta3^RACE exp(-ke t)` | Supplementary Material |
 
 # Virtual cohort

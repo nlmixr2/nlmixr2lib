@@ -67,8 +67,8 @@ str(mod_dab$population[c("n_subjects", "age_range", "sex_female_pct", "dose_rang
 | `ltlag` | 0.499 h | Table 2 |
 | `lcl`, `lvc`, `lq`, `lvp` | 19.3 L/h, 39.1 L, 3.40 L/h, 18.7 L | Table 2 (CL/F, V2/F, Q/F, V4/F) |
 | `lcl_ohdab`, `lvc_ohdab`, `lq_ohdab`, `lvp_ohdab` | 23.2 L/h, 5.11 L, 7.21 L/h, 27.1 L | Table 2 (CLm/F, V3/F, Qm/F, V5/F) |
-| `e_age_cl`, `e_age_cl_ohdab` | -0.536, -0.589 | Table 2 (unsigned); sign from Results 2.2.1 and Figure 3 |
-| `e_sexf_cl` | 0.832 | Table 2 |
+| `cov_age_cl`, `cov_age_cl_ohdab` | -0.536, -0.589 | Table 2 (unsigned); sign from Results 2.2.1 and Figure 3 |
+| `cov_sexf_cl` | 0.832 | Table 2 |
 | Covariate equations, MAGE = 61.2 y, Sex 1 = woman | -- | Table 2 footnote |
 | `etalcl`, `etalvc`, `etalcl_ohdab`, `etalvc_ohdab` | 16.0, 50.8, 24.0, 47.5 %CV | Table 2 |
 | `etaiov_cl_*` | 17.4 %CV | Table 2 'IOV' |

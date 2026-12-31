@@ -121,11 +121,11 @@ antibody) or Table 3 (unconjugated DXd). The table below collates them.
 | `lkm` -> Km            | 0.5759 mg/L (= 575.9 ng/mL) | Table 2          |
 | `lq`  -> Q             | 0.443 L/d     | Table 2                        |
 | `lvp` -> Vp            | 5.369 L       | Table 2                        |
-| `e_wt_cl`              | 0.911         | Table 2 (Weight-CLlin)         |
-| `e_wt_vc`              | 0.654         | Table 2 (Weight-Vc)            |
-| `e_alb_cl`             | -0.795        | Table 2 (Albumin level-CLlin)  |
-| `e_female_cl`          | -0.135 (mult. 0.865)        | Table 2 (Female-CLlin)        |
-| `e_bc_cl`              | -0.189 (mult. 0.811)        | Table 2 (Breast cancer-CLlin) |
+| `cov_wt_cl`              | 0.911         | Table 2 (Weight-CLlin)         |
+| `cov_wt_vc`              | 0.654         | Table 2 (Weight-Vc)            |
+| `cov_alb_cl`             | -0.795        | Table 2 (Albumin level-CLlin)  |
+| `cov_female_cl`          | -0.135 (mult. 0.865)        | Table 2 (Female-CLlin)        |
+| `cov_bc_cl`              | -0.189 (mult. 0.811)        | Table 2 (Breast cancer-CLlin) |
 | Var(CLlin IIV)         | 0.215         | Table 2                        |
 | Cov(Vc, CLlin)         | 0.030         | Table 2                        |
 | Var(Vc IIV)            | 0.023         | Table 2                        |
@@ -140,9 +140,9 @@ antibody) or Table 3 (unconjugated DXd). The table below collates them.
 | `lcl_dxd` -> CLDXd     | 137.112 L/d (= 5.713 L/h) | Table 3 (converted h -> d) |
 | `ltheta` -> Factor1    | 0.648         | Table 3 (theta, factor 1 cycles >= 2) |
 | `lbeta` -> beta        | 4.32 1/d (= 0.180 1/h) | Table 3 (converted h -> d)    |
-| `e_wt_krel`            | -0.467        | Table 3 (Weight-Krel)          |
-| `e_hepmild_cl_dxd`     | -0.294 (mult. 0.706) | Table 3 (Hepatic mild-CLDXd) |
-| `e_hepmod_cl_dxd`      | -0.468 (mult. 0.532) | Table 3 (Hepatic moderate/data missing-CLDXd) |
+| `cov_wt_krel`            | -0.467        | Table 3 (Weight-Krel)          |
+| `cov_hepmild_cl_dxd`     | -0.294 (mult. 0.706) | Table 3 (Hepatic mild-CLDXd) |
+| `cov_hepmod_cl_dxd`      | -0.468 (mult. 0.532) | Table 3 (Hepatic moderate/data missing-CLDXd) |
 | Var(Krel IIV)          | 0.194         | Table 3                        |
 | Cov(Krel, CLDXd)       | 0.142         | Table 3                        |
 | Var(CLDXd IIV)         | 0.360         | Table 3                        |
@@ -550,7 +550,7 @@ influence. See the Errata section below for the full V_DXd discussion.
   39 g/L (Table S4); the simulation reference patient is also 39 g/L.
 - **Sex reference = male.** Lu 2022 Table S2 row Sex states the reference
   category is male; the female effect is `0.865`. Encoded canonically as
-  `(1 + e_female_cl * SEXF)` with `SEXF = 1 = female`.
+  `(1 + cov_female_cl * SEXF)` with `SEXF = 1 = female`.
 - **Tumor-type reference = NSCLC; CRC pooled into the reference.** Lu 2022
   Methods state NSCLC is the reference and CRC was tested but found
   insignificant (Results: 'the colorectal cancer effect was insignificant

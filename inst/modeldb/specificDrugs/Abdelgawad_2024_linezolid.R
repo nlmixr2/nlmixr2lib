@@ -222,9 +222,9 @@ Abdelgawad_2024_linezolid <- function() {
     # discrepancy.
     csf_total_protein_breakpoint <- 1.18
     label("CSF total protein breakpoint at which PPC reaches PPCmax (g/L)")                      # Table 2 CSF protein max 1.18 (.730-1.90) [RSE 24.4%]; THETA 14
-    e_ffm_vmax <- fixed(0.75)
+    cov_ffm_vmax <- fixed(0.75)
     label("Allometric exponent of fat-free mass on Vmax (unitless)")                             # Results PK Modeling allometric scaling; control stream $PK ALLMCL_FFM = (FFM/45)**0.75
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of fat-free mass on central volume (unitless)")                   # Results PK Modeling allometric scaling; control stream $PK ALLMV_FFM = (FFM/45)
 
     # --- Random effects. Table 2 reports each variability as a percentage
@@ -302,9 +302,9 @@ Abdelgawad_2024_linezolid <- function() {
     # 2. Individual parameters. CLmax and V are allometrically scaled on
     # fat-free mass against the 45 kg cohort median; because Vmax = CLmax *
     # km and km is not scaled, Vmax inherits the CLmax exponent.
-    vmax <- exp(lvmax + etalvmax + bvv_vmax) * (FFM / 45)^e_ffm_vmax
+    vmax <- exp(lvmax + etalvmax + bvv_vmax) * (FFM / 45)^cov_ffm_vmax
     km <- exp(lkm)
-    vc <- exp(lvc) * (FFM / 45)^e_ffm_vc
+    vc <- exp(lvc) * (FFM / 45)^cov_ffm_vc
     ka <- exp(lka + iov_ka)
     mtt <- exp(lmtt + iov_mtt)
     ntr <- exp(lntr)

@@ -35,7 +35,7 @@ TerHeine_2014_tamoxifen <- function() {
       units = "ng/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-invariant per-subject covariate. Centered on the population median 1560 ng/L (.mdl GROUP_VARIABLES). Applied as `(CYP2D6 / 1560)^e_cyp2d6_cl_endox` on the endoxifen-formation clearance. Source: a separate dextromethorphan-probe popPK study run on the same patients (DDMORE RDF: 'CYP2D6 and CYP3A4/5 phenotypes (dextromethorphan model-based individual CL values)').",
+      notes = "Time-invariant per-subject covariate. Centered on the population median 1560 ng/L (.mdl GROUP_VARIABLES). Applied as `(CYP2D6 / 1560)^cov_cyp2d6_cl_endox` on the endoxifen-formation clearance. Source: a separate dextromethorphan-probe popPK study run on the same patients (DDMORE RDF: 'CYP2D6 and CYP3A4/5 phenotypes (dextromethorphan model-based individual CL values)').",
       source_name = "CYP2D6"
     ),
     CYP3A4 = list(
@@ -43,7 +43,7 @@ TerHeine_2014_tamoxifen <- function() {
       units = "ng/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-invariant per-subject covariate. Centered on the population median 44.7 ng/L (.mdl GROUP_VARIABLES). Applied as `(CYP3A4 / 44.7)^e_cyp3a4_cl_endox` on the endoxifen-formation clearance. The probe (dextromethorphan N-demethylation) cannot separate CYP3A4 from CYP3A5, so the column carries the combined CYP3A4 + CYP3A5 activity. The DDMORE source-data column name is `CYP3A4`; the source publication describes the same column as `CYP3A4/5`.",
+      notes = "Time-invariant per-subject covariate. Centered on the population median 44.7 ng/L (.mdl GROUP_VARIABLES). Applied as `(CYP3A4 / 44.7)^cov_cyp3a4_cl_endox` on the endoxifen-formation clearance. The probe (dextromethorphan N-demethylation) cannot separate CYP3A4 from CYP3A5, so the column carries the combined CYP3A4 + CYP3A5 activity. The DDMORE source-data column name is `CYP3A4`; the source publication describes the same column as `CYP3A4/5`.",
       source_name = "CYP3A4"
     )
   )
@@ -85,10 +85,10 @@ TerHeine_2014_tamoxifen <- function() {
     label("Apparent formation clearance of endoxifen from tamoxifen, CL23/F (L/h)")
     # PDF Table 2: CL23/F = 0.324 L/h, RSE 17.0%
 
-    e_cyp2d6_cl_endox <- 0.262
+    cov_cyp2d6_cl_endox <- 0.262
     label("CYP2D6 power-law effect on endoxifen formation clearance (unitless)")
     # PDF Table 2: theta_CYP2D6 = 0.262, RSE 14.0%
-    e_cyp3a4_cl_endox <- 0.157
+    cov_cyp3a4_cl_endox <- 0.157
     label("CYP3A4/5 power-law effect on endoxifen formation clearance (unitless)")
     # PDF Table 2: theta_CYP3A4/5 = 0.157, RSE 72.0%
 
@@ -128,8 +128,8 @@ TerHeine_2014_tamoxifen <- function() {
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     cl_endx_form <- exp(lcl_endox + etalcl_endox +
-                          e_cyp2d6_cl_endox * log_pheno_cyp2d6 +
-                          e_cyp3a4_cl_endox * log_pheno_cyp3a4)
+                          cov_cyp2d6_cl_endox * log_pheno_cyp2d6 +
+                          cov_cyp3a4_cl_endox * log_pheno_cyp3a4)
 
     # Fixed literature constants for endoxifen disposition. Source: Ahmad et
     # al. (2010) Clin Pharmacol Ther 88(6):814-817, doi:10.1038/clpt.2010.196

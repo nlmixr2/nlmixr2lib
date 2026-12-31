@@ -51,7 +51,7 @@ Walker_2023_efzofitimod_ocs <- function() {
 
   ini({
     ocsdosecfb_int <- -43.01; label("Intercept: percent change from baseline in post-taper mean daily OCS dose at zero exposure (%)") # Supplementary Equation A.1 '- 43.01'
-    e_cav_ocsdosecfb <- -0.001731; label("Slope of percent change in post-taper mean daily OCS dose per unit time-averaged AUC (%/(ng/mL))") # Supplementary Equation A.1 '-0.001731 x AUC'
+    cov_cav_ocsdosecfb <- -0.001731; label("Slope of percent change in post-taper mean daily OCS dose per unit time-averaged AUC (%/(ng/mL))") # Supplementary Equation A.1 '-0.001731 x AUC'
 
     # The source does not report the residual standard error of the
     # regression. The tiny fixed additive SD exists only so rxode2 has an
@@ -62,7 +62,7 @@ Walker_2023_efzofitimod_ocs <- function() {
   model({
     # Supplementary Equation A.1 (labelled 'drug-adjusted AUC percent change
     # from baseline'). Reproduces the fitted line of Figure 4.
-    ocsdosecfb <- ocsdosecfb_int + e_cav_ocsdosecfb * CAV
+    ocsdosecfb <- ocsdosecfb_int + cov_cav_ocsdosecfb * CAV
     ocsdosecfb ~ add(addSd_ocsdosecfb)
   })
 }

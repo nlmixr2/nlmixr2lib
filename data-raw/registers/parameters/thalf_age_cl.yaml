@@ -2,8 +2,8 @@ names:
 - thalf_age_cl
 type: paper-named-param
 role: 'Age, in years, over which the remaining fractional deficit of a parameter halves
-  in the exponential maturation form `cl <- exp(lcl) * (1 - e_age_cl * exp(-log(2)
-  * AGE / thalf_age_cl))`, where `e_age_cl` is the fractional reduction at birth (AGE
+  in the exponential maturation form `cl <- exp(lcl) * (1 - cov_age_cl * exp(-log(2)
+  * AGE / thalf_age_cl))`, where `cov_age_cl` is the fractional reduction at birth (AGE
   = 0). The family is `thalf_age_<param>`: substitute the parameter''s own stem for
   other parameters.'
 example_models: Jamois_2025_tocilizumab_ra.R

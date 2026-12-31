@@ -122,10 +122,10 @@ Yang_2026_linezolid <- function() {
     lvc <- log(43.78); label("Apparent volume of distribution V/F, male (L)") # Table 5 V/F male = 43.78 (Table 4 RSE 2.03%)
     lcl <- log(5.001); label("Apparent oral clearance CL/F, ABCB1 C1236T T/T (L/h)") # Table 5 CL/F = 5.001 (Table 4: 5.00, RSE 3.78%)
 
-    e_fed_highfat_tlag <- 1.199; label("Exponential effect of a high-fat meal on Tlag (unitless)") # Table 5 Food on Tlag = 1.199 (Table 4: 1.20, RSE 28.4%); 0.07544 * exp(1.199) = 0.250 h = Table 4 'Tlag, fed' 0.25
-    e_sexf_vc <- -0.3107; label("Exponential effect of female sex on V/F (unitless)") # Table 5 Sex (female) on V/F = -0.3107 (Table 4: -0.31, RSE 9.41%); 43.78 * exp(-0.3107) = 32.09 L = Table 4 'V/F, female'
-    e_abcb1_c1236t_het_cl <- 0.1435; label("Exponential effect of ABCB1 C1236T C/T on CL/F (unitless)") # Table 5 C1236T (C/T) on CL/F = 0.1435 (Table 4: 0.14, RSE 38.5%); 5.001 * exp(0.1435) = 5.77 L/h = Table 4 'CL/F, C/T'
-    e_abcb1_c1236t_cc_cl <- 0.3860; label("Exponential effect of ABCB1 C1236T C/C on CL/F (unitless)") # Table 5 C1236T (C/C) on CL/F = 0.3860 (Table 4: 0.39, RSE 29.3%); 5.001 * exp(0.386) = 7.36 L/h = Table 4 'CL/F, C/C'
+    cov_fed_highfat_tlag <- 1.199; label("Exponential effect of a high-fat meal on Tlag (unitless)") # Table 5 Food on Tlag = 1.199 (Table 4: 1.20, RSE 28.4%); 0.07544 * exp(1.199) = 0.250 h = Table 4 'Tlag, fed' 0.25
+    cov_sexf_vc <- -0.3107; label("Exponential effect of female sex on V/F (unitless)") # Table 5 Sex (female) on V/F = -0.3107 (Table 4: -0.31, RSE 9.41%); 43.78 * exp(-0.3107) = 32.09 L = Table 4 'V/F, female'
+    cov_abcb1_c1236t_het_cl <- 0.1435; label("Exponential effect of ABCB1 C1236T C/T on CL/F (unitless)") # Table 5 C1236T (C/T) on CL/F = 0.1435 (Table 4: 0.14, RSE 38.5%); 5.001 * exp(0.1435) = 5.77 L/h = Table 4 'CL/F, C/T'
+    cov_abcb1_c1236t_cc_cl <- 0.3860; label("Exponential effect of ABCB1 C1236T C/C on CL/F (unitless)") # Table 5 C1236T (C/C) on CL/F = 0.3860 (Table 4: 0.39, RSE 29.3%); 5.001 * exp(0.386) = 7.36 L/h = Table 4 'CL/F, C/C'
 
     # IIV: Table 5 reports omega as the SD of the random effect; variance =
     # omega^2. Table 4 prints the log-normal ones as CV% = sqrt(exp(omega^2) - 1)
@@ -151,9 +151,9 @@ Yang_2026_linezolid <- function() {
     ka <- exp(lka + etalka)
     logitfrel_ind <- logitfrel + etalogitfrel
     frel <- expit(logitfrel_ind)
-    tlag <- exp(ltlag + e_fed_highfat_tlag * FED_HIGHFAT + etaltlag)
-    vc <- exp(lvc + e_sexf_vc * SEXF + etalvc)
-    cl <- exp(lcl + e_abcb1_c1236t_het_cl * ABCB1_C1236T_HET + e_abcb1_c1236t_cc_cl * abcb1_c1236t_cc + etalcl)
+    tlag <- exp(ltlag + cov_fed_highfat_tlag * FED_HIGHFAT + etaltlag)
+    vc <- exp(lvc + cov_sexf_vc * SEXF + etalvc)
+    cl <- exp(lcl + cov_abcb1_c1236t_het_cl * ABCB1_C1236T_HET + cov_abcb1_c1236t_cc_cl * abcb1_c1236t_cc + etalcl)
 
     kel <- cl / vc
 

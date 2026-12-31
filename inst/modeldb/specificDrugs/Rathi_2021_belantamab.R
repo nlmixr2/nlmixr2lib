@@ -71,7 +71,7 @@ Rathi_2021_belantamab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "The control stream carries SEX = 1 for males and applies the male factor as THETA(14)**SEX on V1, so the typical V1 of 4.47 L is the female value and males take 4.47 * 1.14. Encoded as e_sexm_vc^(1 - SEXF), i.e. SEXF = 1 - SEX.",
+      notes = "The control stream carries SEX = 1 for males and applies the male factor as THETA(14)**SEX on V1, so the typical V1 of 4.47 L is the female value and males take 4.47 * 1.14. Encoded as cov_sexm_vc^(1 - SEXF), i.e. SEXF = 1 - SEX.",
       source_name = "SEX"
     ),
     STUDY_DREAMM1 = list(
@@ -136,17 +136,17 @@ Rathi_2021_belantamab <- function() {
     lcl_t50 <- log(53.9); label("Time to 50 percent of the maximal ADC CL change, TI50 (day)") # Table 1 TI50 53.90; control stream THETA(6)
     cl_time_hill <- 4.30; label("Hill coefficient of the time-varying ADC CL, GAMMA (unitless)") # Table 1 GAMMA 4.30; control stream THETA(7)
 
-    e_wt_cl <- 0.507; label("Power exponent of body weight on ADC CL (unitless)") # Table 1 theta_CL_BWT 0.51; control stream THETA(17) 0.507
-    e_wt_vc <- 0.500; label("Power exponent of body weight on ADC V1 (unitless)") # Table 1 theta_V1_BWT 0.50; control stream THETA(10) 0.500
-    e_alb_cl <- -0.972; label("Power exponent of albumin on ADC CL (unitless)") # Table 1 theta_CL_BALB -0.97; control stream THETA(12) -0.972
-    e_alb_vc <- -0.471; label("Power exponent of albumin on ADC V1 (unitless)") # Table 1 theta_V1_BALB -0.47; control stream THETA(13) -0.471
-    e_sexm_vc <- 1.14; label("Multiplicative factor on ADC V1 for males (unitless)") # Table 1 theta_V1_SEX 1.14; control stream THETA(14)
-    e_sbcma_cl <- 0.126; label("Power exponent of sBCMA on ADC CL (unitless)") # Table 1 theta_CL_BSBCMA 0.13; control stream THETA(15) 0.126
-    e_igg_cl <- 0.127; label("Power exponent of IgG on ADC CL (unitless)") # Table 1 theta_CL_BIGG 0.13; control stream THETA(16) 0.127
-    e_dose_low_vp <- 0.129; label("Multiplicative factor on ADC V2 for a dose below 1 mg/kg (unitless)") # Table 1 theta_V2_ADOSE<1 0.13; control stream THETA(20) 0.129
-    e_dose_low_cl <- 0.623; label("Multiplicative factor on ADC CL for a dose below 1 mg/kg (unitless)") # Table 1 theta_CL_ADOSE<1 0.62; control stream THETA(21) 0.623
-    e_study_dreamm1_vc <- 0.66; label("Multiplicative factor on ADC V1 for DREAMM-1 (unitless)") # Table 1 theta_V1_DREAMM1 0.66; control stream THETA(22)
-    e_study_dreamm1_cl <- 0.608; label("Multiplicative factor on ADC CL for DREAMM-1 (unitless)") # Table 1 theta_CL_DREAMM1 0.61; control stream THETA(23) 0.608
+    cov_wt_cl <- 0.507; label("Power exponent of body weight on ADC CL (unitless)") # Table 1 theta_CL_BWT 0.51; control stream THETA(17) 0.507
+    cov_wt_vc <- 0.500; label("Power exponent of body weight on ADC V1 (unitless)") # Table 1 theta_V1_BWT 0.50; control stream THETA(10) 0.500
+    cov_alb_cl <- -0.972; label("Power exponent of albumin on ADC CL (unitless)") # Table 1 theta_CL_BALB -0.97; control stream THETA(12) -0.972
+    cov_alb_vc <- -0.471; label("Power exponent of albumin on ADC V1 (unitless)") # Table 1 theta_V1_BALB -0.47; control stream THETA(13) -0.471
+    cov_sexm_vc <- 1.14; label("Multiplicative factor on ADC V1 for males (unitless)") # Table 1 theta_V1_SEX 1.14; control stream THETA(14)
+    cov_sbcma_cl <- 0.126; label("Power exponent of sBCMA on ADC CL (unitless)") # Table 1 theta_CL_BSBCMA 0.13; control stream THETA(15) 0.126
+    cov_igg_cl <- 0.127; label("Power exponent of IgG on ADC CL (unitless)") # Table 1 theta_CL_BIGG 0.13; control stream THETA(16) 0.127
+    cov_dose_low_vp <- 0.129; label("Multiplicative factor on ADC V2 for a dose below 1 mg/kg (unitless)") # Table 1 theta_V2_ADOSE<1 0.13; control stream THETA(20) 0.129
+    cov_dose_low_cl <- 0.623; label("Multiplicative factor on ADC CL for a dose below 1 mg/kg (unitless)") # Table 1 theta_CL_ADOSE<1 0.62; control stream THETA(21) 0.623
+    cov_study_dreamm1_vc <- 0.66; label("Multiplicative factor on ADC V1 for DREAMM-1 (unitless)") # Table 1 theta_V1_DREAMM1 0.66; control stream THETA(22)
+    cov_study_dreamm1_cl <- 0.608; label("Multiplicative factor on ADC CL for DREAMM-1 (unitless)") # Table 1 theta_CL_DREAMM1 0.61; control stream THETA(23) 0.608
 
     # ------------------------------------------------------------
     # Total-antibody sub-model (Rathi 2021 Table S3). The naked antibody
@@ -154,10 +154,10 @@ Rathi_2021_belantamab <- function() {
     # total mAb').
     # ------------------------------------------------------------
     lkdec <- log(0.0590); label("ADC deconjugation rate constant to naked antibody, Kdec (1/day)") # Table S3 TVKDEC 0.0590
-    e_dose_low_kdec <- fixed(0.0001); label("Multiplicative factor on Kdec for a dose below 1 mg/kg (unitless)") # Table S3 theta_Kdec_ADOSE<1 '0.0001 FIX'
+    cov_dose_low_kdec <- fixed(0.0001); label("Multiplicative factor on Kdec for a dose below 1 mg/kg (unitless)") # Table S3 theta_Kdec_ADOSE<1 '0.0001 FIX'
     lcal_slope_tab <- log(1.14); label("Total-antibody assay correction factor, CORR (unitless)") # Table S3 TVCORR 1.14
-    e_study_dreamm1_cal_slope_tab <- 0.848; label("Multiplicative factor on CORR for DREAMM-1 (unitless)") # Table S3 theta_CORR_DREAMM1 0.848
-    e_dose_low_cal_slope_tab <- 0.846; label("Multiplicative factor on CORR for a dose below 1 mg/kg (unitless)") # Table S3 theta_CORR_ADOSE<1 0.846
+    cov_study_dreamm1_cal_slope_tab <- 0.848; label("Multiplicative factor on CORR for DREAMM-1 (unitless)") # Table S3 theta_CORR_DREAMM1 0.848
+    cov_dose_low_cal_slope_tab <- 0.846; label("Multiplicative factor on CORR for a dose below 1 mg/kg (unitless)") # Table S3 theta_CORR_ADOSE<1 0.846
 
     # ------------------------------------------------------------
     # cys-mcMMAF sub-model (Rathi 2021 Table S4). K34 / K43 are the
@@ -175,9 +175,9 @@ Rathi_2021_belantamab <- function() {
     # 217 pg/mL (Results, 'Typical patient and impact of covariates on
     # exposure measures'); the model output is linear in DAR0.
     mdar <- fixed(3.93); label("Drug product drug-to-antibody ratio at the time of dosing, DAR0 (unitless)") # back-solved from Results cys-mcMMAF Cavg 217 pg/mL; not printed in the source
-    e_sbcma_vc_mcmmaf <- 0.131; label("Power exponent of sBCMA on the cys-mcMMAF central volume (unitless)") # Table S4 theta_V3_BSBCMA 0.131
-    e_igg_vc_mcmmaf <- 0.154; label("Power exponent of IgG on the cys-mcMMAF central volume (unitless)") # Table S4 theta_V3_BIGG 0.154
-    e_study_dreamm1_vc_mcmmaf <- 0.507; label("Fractional shift in the cys-mcMMAF central volume for DREAMM-1 (unitless)") # Table S4 'Effect of DREAMM1/BMA117159 on V3' 0.507, applied as (1 + theta)
+    cov_sbcma_vc_mcmmaf <- 0.131; label("Power exponent of sBCMA on the cys-mcMMAF central volume (unitless)") # Table S4 theta_V3_BSBCMA 0.131
+    cov_igg_vc_mcmmaf <- 0.154; label("Power exponent of IgG on the cys-mcMMAF central volume (unitless)") # Table S4 theta_V3_BIGG 0.154
+    cov_study_dreamm1_vc_mcmmaf <- 0.507; label("Fractional shift in the cys-mcMMAF central volume for DREAMM-1 (unitless)") # Table S4 'Effect of DREAMM1/BMA117159 on V3' 0.507, applied as (1 + theta)
     # DREAMM-1 cys-mcMMAF was measured with the VALA assay; Methods equation 1
     # maps the PKC-scale prediction onto it, Conc_VALA = 1.486 * Conc_PKC -
     # 8.360 pg/mL. The control stream applies it in nM: SLP = 1.486 and
@@ -246,12 +246,12 @@ Rathi_2021_belantamab <- function() {
     # the categorical effects are theta^indicator.
     # ------------------------------------------------------------
     cl_base <- exp(lcl + etalcl) *
-      (ALB / 40)^e_alb_cl *
-      (SBCMA / 100)^e_sbcma_cl *
-      (IGG / 10)^e_igg_cl *
-      (WT / 75)^e_wt_cl *
-      e_dose_low_cl^DOSE_LOW *
-      e_study_dreamm1_cl^STUDY_DREAMM1
+      (ALB / 40)^cov_alb_cl *
+      (SBCMA / 100)^cov_sbcma_cl *
+      (IGG / 10)^cov_igg_cl *
+      (WT / 75)^cov_wt_cl *
+      cov_dose_low_cl^DOSE_LOW *
+      cov_study_dreamm1_cl^STUDY_DREAMM1
     cl_time_max_i <- cl_time_max + etacl_time_max
     cl_t50 <- exp(lcl_t50 + etalcl_t50)
     # Sigmoidal time-varying CL, CLT = exp(IMAX * TIME^GAMMA / (TI50^GAMMA +
@@ -260,12 +260,12 @@ Rathi_2021_belantamab <- function() {
     cl <- cl_base * exp(cl_time_max_i * t^cl_time_hill / (cl_t50^cl_time_hill + t^cl_time_hill))
 
     vc <- exp(lvc + etalvc) *
-      (WT / 75)^e_wt_vc *
-      (ALB / 40)^e_alb_vc *
-      e_sexm_vc^(1 - SEXF) *
-      e_study_dreamm1_vc^STUDY_DREAMM1
+      (WT / 75)^cov_wt_vc *
+      (ALB / 40)^cov_alb_vc *
+      cov_sexm_vc^(1 - SEXF) *
+      cov_study_dreamm1_vc^STUDY_DREAMM1
     q <- exp(lq + etalq)
-    vp <- exp(lvp + etalvp) * e_dose_low_vp^DOSE_LOW
+    vp <- exp(lvp + etalvp) * cov_dose_low_vp^DOSE_LOW
 
     kel <- cl / vc
     k12 <- q / vc
@@ -274,10 +274,10 @@ Rathi_2021_belantamab <- function() {
     # ------------------------------------------------------------
     # Naked antibody and total-antibody correction (Table S3).
     # ------------------------------------------------------------
-    kdec <- exp(lkdec + etalkdec) * e_dose_low_kdec^DOSE_LOW
+    kdec <- exp(lkdec + etalkdec) * cov_dose_low_kdec^DOSE_LOW
     cal_slope_tab <- exp(lcal_slope_tab + etalcal_slope_tab) *
-      e_study_dreamm1_cal_slope_tab^STUDY_DREAMM1 *
-      e_dose_low_cal_slope_tab^DOSE_LOW
+      cov_study_dreamm1_cal_slope_tab^STUDY_DREAMM1 *
+      cov_dose_low_cal_slope_tab^DOSE_LOW
     # The total-mAb control stream sets K10 = CL/V1 - KDEC on the ADC and
     # K30 = K10 on the naked antibody: the ADC loses CL/V1 in total (kdec of
     # it to naked antibody), and the naked antibody is eliminated at
@@ -295,9 +295,9 @@ Rathi_2021_belantamab <- function() {
     iov_vc_mcmmaf <- oc1 * etaiov_vc_mcmmaf_1 + oc2 * etaiov_vc_mcmmaf_2 + oc3 * etaiov_vc_mcmmaf_3 + oc4 * etaiov_vc_mcmmaf_4
     cl_mcmmaf <- exp(lcl_mcmmaf + etalcl_mcmmaf + iov_cl_mcmmaf)
     vc_mcmmaf <- exp(lvc_mcmmaf + etalvc_mcmmaf + iov_vc_mcmmaf) *
-      (SBCMA / 100)^e_sbcma_vc_mcmmaf *
-      (IGG / 10)^e_igg_vc_mcmmaf *
-      (1 + e_study_dreamm1_vc_mcmmaf * STUDY_DREAMM1)
+      (SBCMA / 100)^cov_sbcma_vc_mcmmaf *
+      (IGG / 10)^cov_igg_vc_mcmmaf *
+      (1 + cov_study_dreamm1_vc_mcmmaf * STUDY_DREAMM1)
     k12_mcmmaf <- exp(lk12_mcmmaf)
     k21_mcmmaf <- exp(lk21_mcmmaf + etalk21_mcmmaf)
     kel_mcmmaf <- cl_mcmmaf / vc_mcmmaf

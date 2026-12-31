@@ -58,7 +58,7 @@ Willmann_2021_ionisFxirx <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Willmann 2021 Table S1: healthy-volunteer mean 72.7 (SD 10.5) kg in ASO-CS1; ESRD mean 87.8 (SD 22.7) kg in ASO-CS4. The paper's exploratory covariate analysis retained body weight only on V2 (central volume) as a power relationship of the form V2 = V2_ref * (WT/WT_ref)^e_wt_vc with e_wt_vc = 0.967 (Table S2). The paper does not state the reference weight; a 70 kg reference is used here per the standard NONMEM allometric-scaling convention (see vignette Errata for the audit trail).",
+      notes = "Willmann 2021 Table S1: healthy-volunteer mean 72.7 (SD 10.5) kg in ASO-CS1; ESRD mean 87.8 (SD 22.7) kg in ASO-CS4. The paper's exploratory covariate analysis retained body weight only on V2 (central volume) as a power relationship of the form V2 = V2_ref * (WT/WT_ref)^cov_wt_vc with cov_wt_vc = 0.967 (Table S2). The paper does not state the reference weight; a 70 kg reference is used here per the standard NONMEM allometric-scaling convention (see vignette Errata for the audit trail).",
       source_name = "WT"
     ),
     RRT_HEMODIAL_STATUS = list(
@@ -66,7 +66,7 @@ Willmann_2021_ionisFxirx <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (healthy volunteer)",
-      notes = "Willmann 2021 Methods (study ASO-CS4): patients with ESRD on hemodialysis received IONIS-FXIRX every 28 days over 12 weeks. A dedicated PK cohort demonstrated that hemodialysis itself did not alter the PK or PD (single 300 mg dose given immediately post-dialysis versus immediately pre-dialysis produced equivalent concentration profiles), so ESRD enters the model as a subject-level treatment-status indicator rather than a per-session activity indicator. Retained in the final PK model on CL (proportional reduction of 53%) and on the peripheral volume V3 (proportional reduction of 38%) and in the final PK/PD model on the effect-site driving concentration through the keoPAT factor (0.329, ~ one-third the HV value; see Table S4 and Discussion). Enters the structural PK model as multiplicative factors (1 - e_esrd_cl) on CL and (1 - e_esrd_vp) on V3, and enters the effect-compartment equation as the multiplicative factor exp(le_esrd_effect * RRT_HEMODIAL_STATUS) on the plasma concentration driving the effect site (equivalently keoPAT^RRT_HEMODIAL_STATUS).",
+      notes = "Willmann 2021 Methods (study ASO-CS4): patients with ESRD on hemodialysis received IONIS-FXIRX every 28 days over 12 weeks. A dedicated PK cohort demonstrated that hemodialysis itself did not alter the PK or PD (single 300 mg dose given immediately post-dialysis versus immediately pre-dialysis produced equivalent concentration profiles), so ESRD enters the model as a subject-level treatment-status indicator rather than a per-session activity indicator. Retained in the final PK model on CL (proportional reduction of 53%) and on the peripheral volume V3 (proportional reduction of 38%) and in the final PK/PD model on the effect-site driving concentration through the keoPAT factor (0.329, ~ one-third the HV value; see Table S4 and Discussion). Enters the structural PK model as multiplicative factors (1 - cov_esrd_cl) on CL and (1 - cov_esrd_vp) on V3, and enters the effect-compartment equation as the multiplicative factor exp(lcov_esrd_effect * RRT_HEMODIAL_STATUS) on the plasma concentration driving the effect site (equivalently keoPAT^RRT_HEMODIAL_STATUS).",
       source_name = "ESRD"
     )
   )
@@ -104,13 +104,13 @@ Willmann_2021_ionisFxirx <- function() {
     # COVARIATE EFFECTS ON PK -- Willmann 2021 Table S2
     # ---------------------------------------------------------------------
     # ESRD enters CL and V3 as proportional reductions (NONMEM-style):
-    #   CL = CL_HV * (1 - e_esrd_cl * RRT_HEMODIAL_STATUS)
-    #   V3 = V3_HV * (1 - e_esrd_vp * RRT_HEMODIAL_STATUS)
-    # e_esrd_cl and e_esrd_vp are the fractional reductions themselves
+    #   CL = CL_HV * (1 - cov_esrd_cl * RRT_HEMODIAL_STATUS)
+    #   V3 = V3_HV * (1 - cov_esrd_vp * RRT_HEMODIAL_STATUS)
+    # cov_esrd_cl and cov_esrd_vp are the fractional reductions themselves
     # (0.530 -> CL reduced by 53% for ESRD; 0.379 -> V3 reduced by 38%).
-    e_esrd_cl <- fixed(0.530) ; label("Fractional reduction in CL for ESRD subjects; CL_ESRD = CL_HV * (1 - e_esrd_cl) (unitless)")   # Willmann 2021 Table S2: ESRD on CL = 0.530 (95% CI 0.454-0.607)
-    e_esrd_vp <- fixed(0.379) ; label("Fractional reduction in V3 for ESRD subjects; V3_ESRD = V3_HV * (1 - e_esrd_vp) (unitless)")   # Willmann 2021 Table S2: ESRD on V3 = 0.379 (95% CI 0.239-0.518)
-    e_wt_vc   <- fixed(0.967) ; label("Power exponent on body weight for V2; V2 = V2_ref * (WT/70)^e_wt_vc (unitless)")               # Willmann 2021 Table S2: BWT on V2 = 0.967 (95% CI 0.619-1.32); reference weight 70 kg per NONMEM allometric convention (paper does not state reference; see vignette Errata)
+    cov_esrd_cl <- fixed(0.530) ; label("Fractional reduction in CL for ESRD subjects; CL_ESRD = CL_HV * (1 - cov_esrd_cl) (unitless)")   # Willmann 2021 Table S2: ESRD on CL = 0.530 (95% CI 0.454-0.607)
+    cov_esrd_vp <- fixed(0.379) ; label("Fractional reduction in V3 for ESRD subjects; V3_ESRD = V3_HV * (1 - cov_esrd_vp) (unitless)")   # Willmann 2021 Table S2: ESRD on V3 = 0.379 (95% CI 0.239-0.518)
+    cov_wt_vc   <- fixed(0.967) ; label("Power exponent on body weight for V2; V2 = V2_ref * (WT/70)^cov_wt_vc (unitless)")               # Willmann 2021 Table S2: BWT on V2 = 0.967 (95% CI 0.619-1.32); reference weight 70 kg per NONMEM allometric convention (paper does not state reference; see vignette Errata)
 
     # ---------------------------------------------------------------------
     # PD STRUCTURAL PARAMETERS -- Willmann 2021 Supplementary Table S4
@@ -123,7 +123,7 @@ Willmann_2021_ionisFxirx <- function() {
     lkout    <- log(0.00435)   ; label("First-order elimination rate constant kout for FXI activity (1/h)")                 # Willmann 2021 Table S4: kout = 0.00435 1/h (95% CI 0.00383-0.00488)
     lhill    <- log(1.50)      ; label("Sigmoid Imax Hill / gamma exponent on the effect-site concentration (unitless)")    # Willmann 2021 Table S4: gamma = 1.50 (95% CI 1.41-1.60)
     lke0     <- log(0.00115)   ; label("First-order equilibration rate constant ke0 between plasma and the effect site (1/h)") # Willmann 2021 Table S4: keo = 0.00115 1/h (95% CI 0.00102-0.00129)
-    le_esrd_effect <- fixed(log(0.329)) ; label("Log of the ESRD multiplicative factor keoPAT on the effect-site driving concentration (unitless)") # Willmann 2021 Table S4: factor keoPAT = 0.329 (95% CI 0.242-0.415); enters as (keoPAT)^RRT_HEMODIAL_STATUS
+    lcov_esrd_effect <- fixed(log(0.329)) ; label("Log of the ESRD multiplicative factor keoPAT on the effect-site driving concentration (unitless)") # Willmann 2021 Table S4: factor keoPAT = 0.329 (95% CI 0.242-0.415); enters as (keoPAT)^RRT_HEMODIAL_STATUS
 
     # ---------------------------------------------------------------------
     # INTER-INDIVIDUAL VARIABILITY -- Willmann 2021 Tables S2 (PK) and S4 (PD).
@@ -165,10 +165,10 @@ Willmann_2021_ionisFxirx <- function() {
     # ESRD subject-level factor on CL, V3, and the effect-site driving
     # concentration. RRT_HEMODIAL_STATUS = 1 for the ASO-CS4 patients with
     # end-stage renal disease on hemodialysis; = 0 for healthy volunteers.
-    cl <- exp(lcl + etalcl) * (1 - e_esrd_cl * RRT_HEMODIAL_STATUS)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (1 - cov_esrd_cl * RRT_HEMODIAL_STATUS)
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     q  <- exp(lq  + etalq)
-    vp <- exp(lvp + etalvp) * (1 - e_esrd_vp * RRT_HEMODIAL_STATUS)
+    vp <- exp(lvp + etalvp) * (1 - cov_esrd_vp * RRT_HEMODIAL_STATUS)
     ka <- exp(lka + etalka)
     d1 <- exp(ld1)
     # Depot (first-order absorbed) fraction: F1 = plogis(logitfdepot + eta),
@@ -186,9 +186,9 @@ Willmann_2021_ionisFxirx <- function() {
 
     # Effect-site driving-concentration scaling for ESRD: at steady state
     # d/dt(effect) = 0 gives Ce = keoPAT * Cc. Encoded here as
-    # keo_esrd_factor = keoPAT ^ RRT_HEMODIAL_STATUS = exp(le_esrd_effect
+    # keo_esrd_factor = keoPAT ^ RRT_HEMODIAL_STATUS = exp(lcov_esrd_effect
     # * RRT_HEMODIAL_STATUS), which equals 1 for HVs and 0.329 for ESRD.
-    keo_esrd_factor <- exp(le_esrd_effect * RRT_HEMODIAL_STATUS)
+    keo_esrd_factor <- exp(lcov_esrd_effect * RRT_HEMODIAL_STATUS)
 
     # Zero-order production of FXI (holds fxi = rbase at baseline when the
     # sigmoid inhibition term is zero).

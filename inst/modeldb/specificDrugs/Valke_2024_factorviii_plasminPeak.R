@@ -87,14 +87,14 @@ Valke_2024_factorviii_plasminPeak <- function() {
     lq  <- log(1.09) ; label("Inter-compartmental clearance Q at the reference 70 kg (dL/h)")       # Valke 2024 Table 2: Q = 1.09 dL/h/70 kg (RSE 35.5%)
     lvp <- log(9.16) ; label("Peripheral volume V2 at the reference 70 kg (dL)")                    # Valke 2024 Table 2: V2 = 9.16 dL/70 kg (RSE 32.3%)
 
-    e_wt_cl <- fixed(0.75) ; label("Allometric exponent of (WT / 70) on CL and Q (unitless)")       # Valke 2024 Supplementary Methods Eq. 1: exponent fixed at 0.75 for CL and Q
-    e_wt_vc <- fixed(1.00) ; label("Allometric exponent of (WT / 70) on V1 and V2 (unitless)")      # Valke 2024 Supplementary Methods Eq. 1: exponent fixed at 1 for V1 and V2
+    cov_wt_cl <- fixed(0.75) ; label("Allometric exponent of (WT / 70) on CL and Q (unitless)")       # Valke 2024 Supplementary Methods Eq. 1: exponent fixed at 0.75 for CL and Q
+    cov_wt_vc <- fixed(1.00) ; label("Allometric exponent of (WT / 70) on V1 and V2 (unitless)")      # Valke 2024 Supplementary Methods Eq. 1: exponent fixed at 1 for V1 and V2
 
-    e_ada_pos_cl <- 1.53 ; label("Multiplicative factor on CL for NBA inhibitor-positive patients (unitless)")   # Valke 2024 Table 2: Positive NBA on CL (%) = 153
+    cov_ada_pos_cl <- 1.53 ; label("Multiplicative factor on CL for NBA inhibitor-positive patients (unitless)")   # Valke 2024 Table 2: Positive NBA on CL (%) = 153
 
-    e_assay_osa_cc     <- 0.939 ; label("Multiplicative factor on predicted FVIII activity for CSA- vs OSA-assayed samples (unitless)")     # Valke 2024 Table 2: Correction factor CSA = 0.939 (RSE 2.2%)
-    e_assay_osa_propsd <- 0.840 ; label("Multiplicative factor on the proportional residual SD for CSA- vs OSA-assayed samples (unitless)") # Valke 2024 Table 2: proportional error CSA 21.0% / OSA 25.0% = 0.840
-    e_assay_osa_addsd  <- 5.012 ; label("Multiplicative factor on the additive residual SD for CSA- vs OSA-assayed samples (unitless)")     # Valke 2024 Table 2: additive error CSA 4.28 / OSA 0.854 IU/dL = 5.012
+    cov_assay_osa_cc     <- 0.939 ; label("Multiplicative factor on predicted FVIII activity for CSA- vs OSA-assayed samples (unitless)")     # Valke 2024 Table 2: Correction factor CSA = 0.939 (RSE 2.2%)
+    cov_assay_osa_propsd <- 0.840 ; label("Multiplicative factor on the proportional residual SD for CSA- vs OSA-assayed samples (unitless)") # Valke 2024 Table 2: proportional error CSA 21.0% / OSA 25.0% = 0.840
+    cov_assay_osa_addsd  <- 5.012 ; label("Multiplicative factor on the additive residual SD for CSA- vs OSA-assayed samples (unitless)")     # Valke 2024 Table 2: additive error CSA 4.28 / OSA 0.854 IU/dL = 5.012
 
     # ---- PD layer: Valke 2024 Table 3, "External dataset" column ----
     # Normalized plasmin peak height, inhibitory proportional-baseline model
@@ -128,12 +128,12 @@ Valke_2024_factorviii_plasminPeak <- function() {
   model({
     # ---- PK ----
     ws         <- WT / 70
-    inh_eff_cl <- e_ada_pos_cl ^ ADA_POS
+    inh_eff_cl <- cov_ada_pos_cl ^ ADA_POS
 
-    cl <- exp(lcl + etalcl) * ws ^ e_wt_cl * inh_eff_cl
-    vc <- exp(lvc + etalvc) * ws ^ e_wt_vc
-    q  <- exp(lq)           * ws ^ e_wt_cl
-    vp <- exp(lvp)          * ws ^ e_wt_vc
+    cl <- exp(lcl + etalcl) * ws ^ cov_wt_cl * inh_eff_cl
+    vc <- exp(lvc + etalvc) * ws ^ cov_wt_vc
+    q  <- exp(lq)           * ws ^ cov_wt_cl
+    vp <- exp(lvp)          * ws ^ cov_wt_vc
 
     kel <- cl / vc
     k12 <- q  / vc
@@ -148,10 +148,10 @@ Valke_2024_factorviii_plasminPeak <- function() {
     fviii <- central / vc
 
     assay_csa <- 1 - ASSAY_OSA
-    Cc <- fviii * e_assay_osa_cc ^ assay_csa
+    Cc <- fviii * cov_assay_osa_cc ^ assay_csa
 
-    propSd_eff <- propSd * e_assay_osa_propsd ^ assay_csa
-    addSd_eff  <- addSd  * e_assay_osa_addsd  ^ assay_csa
+    propSd_eff <- propSd * cov_assay_osa_propsd ^ assay_csa
+    addSd_eff  <- addSd  * cov_assay_osa_addsd  ^ assay_csa
     Cc ~ add(addSd_eff) + prop(propSd_eff)
 
     # ---- PD: normalized plasmin peak height (% of normal pooled plasma) ----

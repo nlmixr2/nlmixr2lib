@@ -206,8 +206,8 @@ Cendros_2025_enflicoxib <- function() {
     lcl_pyrazol  <- log(0.111)         ; label("Log apparent pyrazol metabolite elimination clearance CLM/F at the 9.9 kg allometric reference (L/h)") # Cendros 2025 Table 1 (pyrazol metabolite), Elimination: CLM/F = theta7 * (WGT/9.9)^0.75, theta7 = 0.111 L/hr
 
     # --- Allometric exponents (fixed a priori, not estimated) ---
-    e_wt_cl      <- fixed(0.75)        ; label("Allometric exponent of (WT / 9.9 kg) on every apparent clearance (unitless)") # Cendros 2025 Table 1: every clearance row is written "(WGT/9.9)^0.75"; Discussion confirms the exponents were fixed a priori ("already incorporates allometric exponents in clearances and volumes of distribution (0.75 and 1.00, respectively)")
-    e_wt_vc      <- fixed(1.0)         ; label("Allometric exponent of (WT / 9.9 kg) on every apparent volume (unitless)")    # Cendros 2025 Table 1: every volume row is written "(WGT/9.9)^1.0"; Discussion confirms the exponents were fixed a priori
+    cov_wt_cl      <- fixed(0.75)        ; label("Allometric exponent of (WT / 9.9 kg) on every apparent clearance (unitless)") # Cendros 2025 Table 1: every clearance row is written "(WGT/9.9)^0.75"; Discussion confirms the exponents were fixed a priori ("already incorporates allometric exponents in clearances and volumes of distribution (0.75 and 1.00, respectively)")
+    cov_wt_vc      <- fixed(1.0)         ; label("Allometric exponent of (WT / 9.9 kg) on every apparent volume (unitless)")    # Cendros 2025 Table 1: every volume row is written "(WGT/9.9)^1.0"; Discussion confirms the exponents were fixed a priori
 
     # ------------------------------------------------------------------
     # Inter-individual variability. Cendros 2025 reports IIV as a percent
@@ -229,15 +229,12 @@ Cendros_2025_enflicoxib <- function() {
 
     # ------------------------------------------------------------------
     # Residual error. Cendros 2025 Methods gives the residual model as
-    # ln(C_ij) = ln(C_pred,ij) + eps_ij (additive on the natural-log scale),
-    # which is proportional error on the linear concentration scale in
-    # nlmixr2, and reports its magnitude as a percent CV in the Table 1
-    # "Residual variability" rows. The CV is carried directly as the
-    # proportional SD (for these magnitudes the log-scale SD differs by
-    # <3%: sqrt(log(1 + 0.34^2)) = 0.331 and sqrt(log(1 + 0.20^2)) = 0.198).
+    # ln(C_ij) = ln(C_pred,ij) + eps_ij (additive on the natural-log scale)
+    # and reports its magnitude as a percent CV in the Table 1 "Residual
+    # variability" rows. The CV is used directly as the log-scale SD.
     # ------------------------------------------------------------------
-    propSd         <- 0.34    ; label("Proportional residual error on enflicoxib plasma concentration (fraction)")           # Cendros 2025 Table 1 (enflicoxib): Residual variability = 34%
-    propSd_pyrazol <- 0.20    ; label("Proportional residual error on pyrazol metabolite plasma concentration (fraction)")   # Cendros 2025 Table 1 (pyrazol metabolite): Residual variability = 20%
+    expSd         <- 0.34    ; label("Residual SD on the log scale, enflicoxib (unitless)")           # Cendros 2025 Table 1 (enflicoxib): Residual variability = 34%
+    expSd_pyrazol <- 0.20    ; label("Residual SD on the log scale, pyrazol metabolite (unitless)")   # Cendros 2025 Table 1 (pyrazol metabolite): Residual variability = 20%
   })
 
   model({
@@ -246,8 +243,8 @@ Cendros_2025_enflicoxib <- function() {
     # Beagle population in which the parameters were estimated
     # (Cendros 2025: P_POP = theta1 * (WGT / median(WGT))^theta2, and every
     # Table 1 row spells the term out as (WGT/9.9)).
-    allo_cl_factor <- (WT / 9.9)^e_wt_cl
-    allom_v  <- (WT / 9.9)^e_wt_vc
+    allo_cl_factor <- (WT / 9.9)^cov_wt_cl
+    allom_v  <- (WT / 9.9)^cov_wt_vc
 
     # --- Individual enflicoxib (parent) parameters ---
     fdepot     <- exp(lfdepot + etalfdepot)
@@ -303,7 +300,7 @@ Cendros_2025_enflicoxib <- function() {
     Cc         <- central         / vc         * 1000
     Cc_pyrazol <- central_pyrazol / vc_pyrazol * 1000
 
-    Cc         ~ prop(propSd)
-    Cc_pyrazol ~ prop(propSd_pyrazol)
+    Cc         ~ lnorm(expSd)
+    Cc_pyrazol ~ lnorm(expSd_pyrazol)
   })
 }

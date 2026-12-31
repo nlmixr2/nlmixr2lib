@@ -98,8 +98,8 @@ collects them for review.
 | `lrbase` (baseline total serum tryptase)                                                    | 0.223 nM                   | log(0.223) nM                   | Table 1 |
 | `lkdeg` (tryptase degradation rate)                                                        | 20.7 1/day                 | log(20.7) 1/day                 | Table 1 |
 | `lclint` (internalisation clearance of mAb-tryptase complex)                                | 0.398 L/day                | log(0.398) L/day                | Table 1 |
-| `e_wt_cl` (allometric exponent of WT/70 on CL)                                              | 0.820 (RSE 23%)            | 0.820                           | Table 1 |
-| `e_wt_vc` (allometric exponent of WT/70 on Vc)                                              | 0.808 (RSE 18%)            | 0.808                           | Table 1 |
+| `cov_wt_cl` (allometric exponent of WT/70 on CL)                                              | 0.820 (RSE 23%)            | 0.820                           | Table 1 |
+| `cov_wt_vc` (allometric exponent of WT/70 on Vc)                                              | 0.808 (RSE 18%)            | 0.808                           | Table 1 |
 | `etalka`                                                                                    | omega^2 = 0.214            | 0.214                           | Table 1 |
 | `etalcl + etalvc` BLOCK(2)                                                                  | var_CL = 0.0809, cov = 0.0342, var_Vc = 0.0387 | c(0.0809, 0.0342, 0.0387) | Table 1 + Text S1 |
 | `etalrbase`                                                                                  | omega^2 = 0.197            | 0.197                           | Table 1 |

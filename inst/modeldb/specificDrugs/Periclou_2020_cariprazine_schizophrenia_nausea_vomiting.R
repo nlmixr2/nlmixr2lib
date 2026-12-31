@@ -64,9 +64,9 @@ Periclou_2020_cariprazine_schizophrenia_nausea_vomiting <- function() {
   )
 
   ini({
-    # Table S3 'Nausea and/or Vomiting'; Eq. 1.12. Logit(p) = logit_ref + e_cav_time_scaled_logit * CAV_TIME_SCALED
+    # Table S3 'Nausea and/or Vomiting'; Eq. 1.12. Logit(p) = logit_ref + cov_cav_time_scaled_logit * CAV_TIME_SCALED
     logit_ref <- -2.725; label("Logit of the probability of nausea and/or vomiting on placebo (CAV_TIME_SCALED = 0) (unitless)") # Table S3 'Nausea and/or Vomiting', 'Logit intercept' = -2.725; expit = 0.0615
-    e_cav_time_scaled_logit <- 0.1644; label("Change in the logit of the probability of nausea and/or vomiting per nM/day of TCave (1/(nM/day))") # Table S3 'Nausea and/or Vomiting', 'Slope for TCave term' = 0.1644; 'Power for TCave term' = 1 (not estimated)
+    cov_cav_time_scaled_logit <- 0.1644; label("Change in the logit of the probability of nausea and/or vomiting per nM/day of TCave (1/(nM/day))") # Table S3 'Nausea and/or Vomiting', 'Slope for TCave term' = 0.1644; 'Power for TCave term' = 1 (not estimated)
 
     # The source is a logistic regression with one record per patient
     # (Bernoulli likelihood, no random effect, no residual). This tiny
@@ -76,7 +76,7 @@ Periclou_2020_cariprazine_schizophrenia_nausea_vomiting <- function() {
   })
 
   model({
-    logit_nausea_vomiting <- logit_ref + e_cav_time_scaled_logit * CAV_TIME_SCALED
+    logit_nausea_vomiting <- logit_ref + cov_cav_time_scaled_logit * CAV_TIME_SCALED
     prob_nausea_vomiting <- expit(logit_nausea_vomiting)
 
     prob_nausea_vomiting ~ add(addSd_prob_nausea_vomiting)

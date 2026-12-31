@@ -81,15 +81,15 @@ collects them.
 | EFV | `lclint` | log(9.0) L/h | Table 2 'CLint' 9.0 (5.9% SE) |
 | EFV | `lvc` | log(282) L | Table 2 'V/F' 282 (7.2% SE) |
 | EFV | `lka` | log(1.39) 1/h | Table 2 'Ka' 1.39 (10% SE) |
-| EFV | `e_race_white_clint` | 0.28 | Results p. 132, Abstract |
-| EFV | `e_adherence_mems_fdepot` | 0.043 / 0.14 per unit of MEMS fraction | Results p. 132 |
+| EFV | `cov_race_white_clint` | 0.28 | Results p. 132, Abstract |
+| EFV | `cov_adherence_mems_fdepot` | 0.043 / 0.14 per unit of MEMS fraction | Results p. 132 |
 | EFV | `etalclint`, `etalvc`, `etalka` | CV 42%, 7.9%, 93% | Table 2 |
 | IDV | `lclint`, `lvc`, `lka`, `ltlag` | log(123), log(101), log(1.5), log(0.54) | Table 2 |
 | IDV | `etalclint`, `etalvc`, `etalka` | CV 40%, 88%, 144% | Table 2 |
 | NFV | `lclint`, `lvc`, `lka` | log(41), log(120), log(0.4) | Table 2 |
 | NFV | `etalclint`, `etalvc`, `etalka` | CV 9%, 2%, 50% | Table 2 |
-| Cox | `e_prior_nnrti_haz` | log(8) | Results p. 133 |
-| Cox | `e_cli_haz` | log(2.65) per 100% of mean CL/F, NNRTI-naive only | Results p. 133 |
+| Cox | `cov_prior_nnrti_haz` | log(8) | Results p. 133 |
+| Cox | `cov_cli_haz` | log(2.65) per 100% of mean CL/F, NNRTI-naive only | Results p. 133 |
 | Cox | CL/F reference 10.8 L/h | 10.8 | Table 2 'CL/F' (EFV) |
 
 # Efavirenz: cohort-average CL/F

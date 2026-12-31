@@ -146,17 +146,17 @@ Nyangwa_2026_bedaquiline <- function() {
     label("Fraction of MAT spent in the transit delay (fraction)") # deposited fit 'TVFR <- 0.47'; Table S1 FR 0.47 FIXED
 
     # BMI exponents, fixed (covbmiPow1-6 <- fix() in the deposited fit).
-    e_bmi_cl <- fixed(0.75)
+    cov_bmi_cl <- fixed(0.75)
     label("Exponent of BMI on CL/F (unitless)") # deposited fit covbmiPow1; Table S1 footnote 'power fixed to 0.75'
-    e_bmi_vc <- fixed(1)
+    cov_bmi_vc <- fixed(1)
     label("Exponent of BMI on Vc/F (unitless)") # deposited fit covbmiPow2; Table S1 footnote 'and 1'
-    e_bmi_vp <- fixed(1)
+    cov_bmi_vp <- fixed(1)
     label("Exponent of BMI on Vp/F (unitless)") # deposited fit covbmiPow3
-    e_bmi_q <- fixed(0.75)
+    cov_bmi_q <- fixed(0.75)
     label("Exponent of BMI on Q/F (unitless)") # deposited fit covbmiPow4
-    e_bmi_vp2 <- fixed(1)
+    cov_bmi_vp2 <- fixed(1)
     label("Exponent of BMI on Vp2/F (unitless)") # deposited fit covbmiPow5
-    e_bmi_q2 <- fixed(0.75)
+    cov_bmi_q2 <- fixed(0.75)
     label("Exponent of BMI on Q2/F (unitless)") # deposited fit covbmiPow6
 
     # Between-subject variability: full block, log-scale variances and
@@ -180,12 +180,12 @@ Nyangwa_2026_bedaquiline <- function() {
   model({
     bmi_ratio <- BMI / 19.72
 
-    cl <- exp(lcl + etalcl) * bmi_ratio^e_bmi_cl
-    vc <- exp(lvc + etalvc) * bmi_ratio^e_bmi_vc
-    vp <- exp(lvp + etalvp) * bmi_ratio^e_bmi_vp
-    q <- exp(lq + etalq) * bmi_ratio^e_bmi_q
-    vp2 <- exp(lvp2) * bmi_ratio^e_bmi_vp2
-    q2 <- exp(lq2) * bmi_ratio^e_bmi_q2
+    cl <- exp(lcl + etalcl) * bmi_ratio^cov_bmi_cl
+    vc <- exp(lvc + etalvc) * bmi_ratio^cov_bmi_vc
+    vp <- exp(lvp + etalvp) * bmi_ratio^cov_bmi_vp
+    q <- exp(lq + etalq) * bmi_ratio^cov_bmi_q
+    vp2 <- exp(lvp2) * bmi_ratio^cov_bmi_vp2
+    q2 <- exp(lq2) * bmi_ratio^cov_bmi_q2
 
     # Transit absorption as coded by the authors: the absorption half-life
     # is (1 - FR) * MAT / 3.3, and the two-compartment delay chain

@@ -188,8 +188,8 @@ Thoueille_2026_salmeterol <- function() {
     # TVK14 = THETA(7) * THETA(11)**ATHLETES, i.e. the theta is the
     # athlete-to-reference ratio itself.
     # ---------------------------------------------------------------------
-    e_athlete_cl     <- 1.63; label("Ratio of salmeterol plasma clearance in athletes to the reference group (unitless)")            # $THETA 10 = 1.63; Table 2 theta_Athletes on CL_S 1.63 (RSE 21%); Results 3.1.1: 63% higher CL_S/F
-    e_athlete_kurine <- 2.91; label("Ratio of the salmeterol urinary excretion rate constant in athletes to the reference group (unitless)") # $THETA 11 = 2.91; Table 2 theta_Athletes on k14 2.91 (RSE 15%); Results 3.1.2: 191% higher k14
+    cov_athlete_cl     <- 1.63; label("Ratio of salmeterol plasma clearance in athletes to the reference group (unitless)")            # $THETA 10 = 1.63; Table 2 theta_Athletes on CL_S 1.63 (RSE 21%); Results 3.1.1: 63% higher CL_S/F
+    cov_athlete_kurine <- 2.91; label("Ratio of the salmeterol urinary excretion rate constant in athletes to the reference group (unitless)") # $THETA 11 = 2.91; Table 2 theta_Athletes on k14 2.91 (RSE 15%); Results 3.1.2: 191% higher k14
 
     # ---------------------------------------------------------------------
     # Inter-individual variability. Data S1 $OMEGA reports variances on the
@@ -251,10 +251,10 @@ Thoueille_2026_salmeterol <- function() {
     vc        <- exp(lvc  + etalvc)
     q         <- exp(lq   + etalq)
     vp        <- exp(lvp  + etalvp)
-    cl        <- exp(lcl  + etalcl) * e_athlete_cl^ATHLETE
+    cl        <- exp(lcl  + etalcl) * cov_athlete_cl^ATHLETE
     cl_ohsal  <- exp(lcl_ohsal)                                 # $OMEGA 5 is 0 FIX: no IIV
     kmet      <- exp(lkmet + etalkmet)
-    kurine    <- exp(lkurine + etalkurine) * e_athlete_kurine^ATHLETE
+    kurine    <- exp(lkurine + etalkurine) * cov_athlete_kurine^ATHLETE
     kurine_ohsal <- exp(lkurine_ohsal)                          # $OMEGA 8 is 0 FIX: no IIV
 
     # V3/F was constrained equal to V1/F for identifiability

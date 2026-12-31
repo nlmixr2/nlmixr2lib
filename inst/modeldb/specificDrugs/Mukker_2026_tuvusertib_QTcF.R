@@ -66,7 +66,7 @@ Mukker_2026_tuvusertib_QTcF <- function() {
       source_name = "tuvusertib plasma concentration (C in Equation 1)"
     ),
     QTC_BL = list(
-      description = "Subject's baseline (time-zero) Fridericia-corrected QT interval, treated as a per-subject time-fixed covariate. Enters the linear-mixed-effects intercept as the centered term e_qtc_bl_e0 * (QTC_BL - 422). Set QTC_BL = 422 ms for the typical subject -- the centered term then collapses to 0.",
+      description = "Subject's baseline (time-zero) Fridericia-corrected QT interval, treated as a per-subject time-fixed covariate. Enters the linear-mixed-effects intercept as the centered term cov_qtc_bl_e0 * (QTC_BL - 422). Set QTC_BL = 422 ms for the typical subject -- the centered term then collapses to 0.",
       units = "ms",
       type = "continuous",
       reference_category = NULL,
@@ -217,28 +217,28 @@ Mukker_2026_tuvusertib_QTcF <- function() {
     # (Methods 2.2.3).
     # ------------------------------------------------------------------
 
-    e_tad0h_e0 <- -1.59
+    cov_tad0h_e0 <- -1.59
     label("Effect of the 0 h nominal post-dose timepoint on e0, applied additively (ms)")
     # Mukker 2026 Table 2 'Nominal time after dose (0h), ms' = -1.59
     # (95% CI -3.34, 0.167).
 
-    e_tad1h_e0 <- 1.11
+    cov_tad1h_e0 <- 1.11
     label("Effect of the 1 h nominal post-dose timepoint on e0, applied additively (ms)")
     # Mukker 2026 Table 2 'Nominal time after dose (1h), ms' = 1.11
     # (95% CI -0.162, 2.38).
 
-    e_tad2h_e0 <- 2.87
+    cov_tad2h_e0 <- 2.87
     label("Effect of the 2 h nominal post-dose timepoint on e0, applied additively (ms)")
     # Mukker 2026 Table 2 'Nominal time after dose (2h), ms' = 2.87
     # (95% CI 1.51, 4.23). The only nominal-time effect whose CI
     # excludes zero.
 
-    e_tad3h_e0 <- -0.402
+    cov_tad3h_e0 <- -0.402
     label("Effect of the 3 h nominal post-dose timepoint on e0, applied additively (ms)")
     # Mukker 2026 Table 2 'Nominal time after dose (3h), ms' = -0.402
     # (95% CI -1.69, 0.884).
 
-    e_qtc_bl_e0 <- -0.0980
+    cov_qtc_bl_e0 <- -0.0980
     label("Effect of centered baseline QTcF on e0; additive (ms/ms)")
     # Mukker 2026 Table 2 'Baseline QTcF, ms' = -0.0980 (95% CI -0.176,
     # -0.0196). Negative: patients whose baseline QTcF is above the
@@ -306,10 +306,10 @@ Mukker_2026_tuvusertib_QTcF <- function() {
     i_tad3h <- (T_LASTDOSE >= 2.5)
 
     tad_effect <-
-      e_tad0h_e0 * i_tad0h +
-      e_tad1h_e0 * i_tad1h +
-      e_tad2h_e0 * i_tad2h +
-      e_tad3h_e0 * i_tad3h
+      cov_tad0h_e0 * i_tad0h +
+      cov_tad1h_e0 * i_tad1h +
+      cov_tad2h_e0 * i_tad2h +
+      cov_tad3h_e0 * i_tad3h
 
     # ==================================================================
     # 3. Centered baseline-QTcF term. The centering constant is the
@@ -334,7 +334,7 @@ Mukker_2026_tuvusertib_QTcF <- function() {
     #    below. The validation vignette does exactly that.
     # ==================================================================
     QTcF <- e0_i + slope_i * CP_TUVUSERTIB_NGML + tad_effect +
-      e_qtc_bl_e0 * qtc_bl_centered
+      cov_qtc_bl_e0 * qtc_bl_centered
 
     QTcF ~ add(addSd)
   })

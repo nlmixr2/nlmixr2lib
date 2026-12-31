@@ -108,7 +108,7 @@ Jadhav_2023_bempedoicAcid <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (sparse PK sampling)",
-      notes = "Record-level indicator that switches the proportional residual-error magnitude: 31.9% for serial PK sampling and 54.3% for sparse PK sampling (Jadhav 2023 Table 2). Methods: 'separate log-additive residual error terms were estimated for serial and sparse sampling conditions'. Set SAMPLE_INTENSIVE = 1 on observations drawn from a rich post-dose profile (the phase 1 and several phase 2 studies in Online Resource 1) and 0 on pre-dose trough observations (the phase 3 studies).",
+      notes = "Record-level indicator that switches the log-scale residual SD: 31.9% for serial PK sampling and 54.3% for sparse PK sampling (Jadhav 2023 Table 2). Methods: 'separate log-additive residual error terms were estimated for serial and sparse sampling conditions'. Set SAMPLE_INTENSIVE = 1 on observations drawn from a rich post-dose profile (the phase 1 and several phase 2 studies in Online Resource 1) and 0 on pre-dose trough observations (the phase 3 studies).",
       source_name = "SAMPLE_INTENSIVE"
     )
   )
@@ -156,25 +156,25 @@ Jadhav_2023_bempedoicAcid <- function() {
     lfdepot <- fixed(log(1)); label("Relative oral bioavailability F1 in the no-atorvastatin reference (fraction)")  # Fig. 1 caption: F1 typical value fixed at 1
 
     # ---- Covariate effects on CL/F (Table 2, "Covariates of CL/F") ----
-    e_wt_cl              <- 0.61;    label("Power exponent of (WT / 83.7 kg) on CL/F (unitless)")                                   # Table 2: Body weight = 0.61 (%RSE 9.8; 95% CI 0.493, 0.727)
-    e_crcl_cl            <- 0.574;   label("Power exponent of (CRCL / 89.3 mL/min) on CL/F (unitless)")                             # Table 2: eGFR = 0.574 (%RSE 6.3; 95% CI 0.503, 0.645)
-    e_sexf_cl            <- -0.127;  label("Proportional shift of female sex on CL/F: CL/F * (1 + theta * SEXF) (unitless)")      # Table 2: Female sex = -0.127 (%RSE 16.9; 95% CI -0.169, -0.0846)
-    e_race_black_cl      <- -0.143;  label("Proportional shift of Black race on CL/F (unitless)")                                 # Table 2: Black race = -0.143 (%RSE 18.0; 95% CI -0.194, -0.0924)
-    e_dis_hyperlip_cl    <- -0.0945; label("Proportional shift of hyperlipidemia on CL/F (unitless)")                             # Table 2: Hyperlipidemia = -0.0945 (%RSE 28.4; 95% CI -0.147, -0.0416)
-    e_dis_diab_cl        <- -0.177;  label("Proportional shift of type 2 diabetes mellitus on CL/F (unitless)")                   # Table 2: T2DM = -0.177 (%RSE 16.7; 95% CI -0.235, -0.119)
-    e_conmed_eze_cl      <- -0.0934; label("Proportional shift of concomitant ezetimibe on CL/F (unitless)")                      # Table 2: Ezetimibe = -0.0934 (%RSE 28.4; 95% CI -0.146, -0.0413)
+    cov_wt_cl              <- 0.61;    label("Power exponent of (WT / 83.7 kg) on CL/F (unitless)")                                   # Table 2: Body weight = 0.61 (%RSE 9.8; 95% CI 0.493, 0.727)
+    cov_crcl_cl            <- 0.574;   label("Power exponent of (CRCL / 89.3 mL/min) on CL/F (unitless)")                             # Table 2: eGFR = 0.574 (%RSE 6.3; 95% CI 0.503, 0.645)
+    cov_sexf_cl            <- -0.127;  label("Proportional shift of female sex on CL/F: CL/F * (1 + theta * SEXF) (unitless)")      # Table 2: Female sex = -0.127 (%RSE 16.9; 95% CI -0.169, -0.0846)
+    cov_race_black_cl      <- -0.143;  label("Proportional shift of Black race on CL/F (unitless)")                                 # Table 2: Black race = -0.143 (%RSE 18.0; 95% CI -0.194, -0.0924)
+    cov_dis_hyperlip_cl    <- -0.0945; label("Proportional shift of hyperlipidemia on CL/F (unitless)")                             # Table 2: Hyperlipidemia = -0.0945 (%RSE 28.4; 95% CI -0.147, -0.0416)
+    cov_dis_diab_cl        <- -0.177;  label("Proportional shift of type 2 diabetes mellitus on CL/F (unitless)")                   # Table 2: T2DM = -0.177 (%RSE 16.7; 95% CI -0.235, -0.119)
+    cov_conmed_eze_cl      <- -0.0934; label("Proportional shift of concomitant ezetimibe on CL/F (unitless)")                      # Table 2: Ezetimibe = -0.0934 (%RSE 28.4; 95% CI -0.146, -0.0413)
 
     # ---- Covariate effects on Vc/F (Table 2, "Covariates of Vc/F") ----
-    e_wt_vc              <- 0.94;    label("Power exponent of (WT / 83.7 kg) on Vc/F (unitless)")                                   # Table 2: Body weight = 0.94 (%RSE 20.8; 95% CI 0.557, 1.32)
-    e_age_vc             <- 0.743;   label("Power exponent of (AGE / 62 years) on Vc/F (unitless)")                               # Table 2: Age = 0.743 (%RSE 15.9; 95% CI 0.511, 0.976)
-    e_sexf_vc            <- -0.0895; label("Proportional shift of female sex on Vc/F (unitless)")                                 # Table 2: Female sex = -0.0895 (%RSE 33.4; 95% CI -0.148, -0.0308)
-    e_conmed_simvastatin_vc <- -0.154; label("Proportional shift of concomitant simvastatin on Vc/F (unitless)")                  # Table 2: Simvastatin = -0.154 (%RSE 29.2; 95% CI -0.242, -0.0654)
+    cov_wt_vc              <- 0.94;    label("Power exponent of (WT / 83.7 kg) on Vc/F (unitless)")                                   # Table 2: Body weight = 0.94 (%RSE 20.8; 95% CI 0.557, 1.32)
+    cov_age_vc             <- 0.743;   label("Power exponent of (AGE / 62 years) on Vc/F (unitless)")                               # Table 2: Age = 0.743 (%RSE 15.9; 95% CI 0.511, 0.976)
+    cov_sexf_vc            <- -0.0895; label("Proportional shift of female sex on Vc/F (unitless)")                                 # Table 2: Female sex = -0.0895 (%RSE 33.4; 95% CI -0.148, -0.0308)
+    cov_conmed_simvastatin_vc <- -0.154; label("Proportional shift of concomitant simvastatin on Vc/F (unitless)")                  # Table 2: Simvastatin = -0.154 (%RSE 29.2; 95% CI -0.242, -0.0654)
 
     # ---- Covariate effect on Ka (Table 2, structural food covariate) ----
-    e_fed_ka             <- -0.777;  label("Proportional shift of fed-state dosing on Ka: Ka * (1 + theta * FED) (unitless)")     # Table 2: Food on Ka = -0.777 (%RSE 1.4; 95% CI -0.799, -0.754)
+    cov_fed_ka             <- -0.777;  label("Proportional shift of fed-state dosing on Ka: Ka * (1 + theta * FED) (unitless)")     # Table 2: Food on Ka = -0.777 (%RSE 1.4; 95% CI -0.799, -0.754)
 
     # ---- Covariate effect on F1 (Table 2, "Covariates of F1") ----
-    e_conmed_atorvastatin_fdepot <- 0.142; label("Proportional shift of concomitant atorvastatin on relative oral bioavailability F1 (unitless)")  # Table 2: Atorvastatin = 0.142 (%RSE 19.1; 95% CI 0.0886, 0.195)
+    cov_conmed_atorvastatin_fdepot <- 0.142; label("Proportional shift of concomitant atorvastatin on relative oral bioavailability F1 (unitless)")  # Table 2: Atorvastatin = 0.142 (%RSE 19.1; 95% CI 0.0886, 0.195)
 
     # ---- Inter-individual variability (Table 2, "IIV, %CV") ----
     # Methods: "Interindividual variability was assumed to follow a log-normal
@@ -186,39 +186,38 @@ Jadhav_2023_bempedoicAcid <- function() {
 
     # ---- Residual error (Table 2, "Residual error, %") ----
     # Methods: "separate log-additive residual error terms were estimated for
-    # serial and sparse sampling conditions". A NONMEM log-additive residual is
-    # proportional in nlmixr2's linear space, so both magnitudes enter as prop().
+    # serial and sparse sampling conditions".
     # Table 2 footnote a: residual error values are reported as positive numbers
     # via sqrt(estimate^2).
-    propSd_Cc_intensive <- 0.319; label("Proportional residual error, serial (intensive) PK sampling (fraction)")   # Table 2: Serial PK sampling = 31.9% (%RSE 1.1; 95% CI 31.2, 32.6)
-    propSd_Cc_sparse <- 0.543; label("Proportional residual error, sparse PK sampling (fraction)")               # Table 2: Sparse PK sampling = 54.3% (%RSE 1.3; 95% CI 52.9, 55.7)
+    expSd_Cc_intensive <- 0.319; label("Residual SD on the log scale, serial (intensive) PK sampling (unitless)")   # Table 2: Serial PK sampling = 31.9% (%RSE 1.1; 95% CI 31.2, 32.6)
+    expSd_Cc_sparse <- 0.543; label("Residual SD on the log scale, sparse PK sampling (unitless)")               # Table 2: Sparse PK sampling = 54.3% (%RSE 1.3; 95% CI 52.9, 55.7)
   })
 
   model({
     # ---- Individual PK parameters (reference: 83.7 kg, 62 y, eGFR 89.3 mL/min,
     #      male, non-Black, no hyperlipidemia / T2DM, no concomitant LMT, fasted) ----
     cl <- exp(lcl + etalcl) *
-      (WT / 83.7)^e_wt_cl *
-      (CRCL / 89.3)^e_crcl_cl *
-      (1 + e_sexf_cl * SEXF) *
-      (1 + e_race_black_cl * RACE_BLACK) *
-      (1 + e_dis_hyperlip_cl * DIS_HYPERLIP) *
-      (1 + e_dis_diab_cl * DIS_DIAB) *
-      (1 + e_conmed_eze_cl * CONMED_EZE)
+      (WT / 83.7)^cov_wt_cl *
+      (CRCL / 89.3)^cov_crcl_cl *
+      (1 + cov_sexf_cl * SEXF) *
+      (1 + cov_race_black_cl * RACE_BLACK) *
+      (1 + cov_dis_hyperlip_cl * DIS_HYPERLIP) *
+      (1 + cov_dis_diab_cl * DIS_DIAB) *
+      (1 + cov_conmed_eze_cl * CONMED_EZE)
 
     vc <- exp(lvc + etalvc) *
-      (WT / 83.7)^e_wt_vc *
-      (AGE / 62)^e_age_vc *
-      (1 + e_sexf_vc * SEXF) *
-      (1 + e_conmed_simvastatin_vc * CONMED_SIMVASTATIN)
+      (WT / 83.7)^cov_wt_vc *
+      (AGE / 62)^cov_age_vc *
+      (1 + cov_sexf_vc * SEXF) *
+      (1 + cov_conmed_simvastatin_vc * CONMED_SIMVASTATIN)
 
-    ka <- exp(lka + etalka) * (1 + e_fed_ka * FED)
+    ka <- exp(lka + etalka) * (1 + cov_fed_ka * FED)
 
     k12 <- exp(lk12)
     k21 <- exp(lk21)
     kel <- cl / vc
 
-    fdepot <- exp(lfdepot) * (1 + e_conmed_atorvastatin_fdepot * CONMED_ATORVASTATIN)
+    fdepot <- exp(lfdepot) * (1 + cov_conmed_atorvastatin_fdepot * CONMED_ATORVASTATIN)
 
     # ---- ODE system (Jadhav 2023 Fig. 1) ----
     # Absorption (F1) --Ka--> Transit --Ka--> Central (Vc/F) <--K23/K32--> Peripheral,
@@ -239,7 +238,7 @@ Jadhav_2023_bempedoicAcid <- function() {
     # Residual-error magnitude switched per observation by SAMPLE_INTENSIVE:
     #   SAMPLE_INTENSIVE = 1 -> serial (intensive) sampling, 31.9%
     #   SAMPLE_INTENSIVE = 0 -> sparse sampling,             54.3%
-    propSd <- propSd_Cc_intensive * SAMPLE_INTENSIVE + propSd_Cc_sparse * (1 - SAMPLE_INTENSIVE)
-    Cc ~ prop(propSd)
+    expSd <- expSd_Cc_intensive * SAMPLE_INTENSIVE + expSd_Cc_sparse * (1 - SAMPLE_INTENSIVE)
+    Cc ~ lnorm(expSd)
   })
 }

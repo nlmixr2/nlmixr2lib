@@ -158,7 +158,7 @@ Nguyen_2021_ceftazidime <- function() {
 
     # ===== Covariate effect -- Nguyen 2021 Results 3.3:
     #   CL_i = 8.74 * (CLCR_i/69.02)^0.485 * exp(eta_CL)
-    e_crcl_cl <- 0.485; label("Power exponent on (CRCL/69.02) for CL (unitless)") # Nguyen 2021 Table 2: beta CLCRCG on CL = 0.485 (RSE 17.2%)
+    cov_crcl_cl <- 0.485; label("Power exponent on (CRCL/69.02) for CL (unitless)") # Nguyen 2021 Table 2: beta CLCRCG on CL = 0.485 (RSE 17.2%)
 
     # ===== Inter-individual variability =====
     # Nguyen 2021 Methods 2.3 defines omega_P as 'the standard deviation of
@@ -173,7 +173,7 @@ Nguyen_2021_ceftazidime <- function() {
 
   model({
     # ----- Individual PK parameters -----
-    cl <- exp(lcl + etalcl) * (CRCL / 69.02)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 69.02)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
 
     # ----- Micro-constants -----

@@ -106,11 +106,11 @@ Valitalo 2017. The structural model is described in the Methods
 | `lvp_s_enant = log(3.86)` (L) | 3.86 | Table 2 final, V2_S (RSE 8.62%) |
 | `lq2_s_enant = log(1.3)` (L/h) | 1.3 | Table 2 final, Q2_S (RSE 20.5%) |
 | `lvp2_s_enant = log(3.3)` (L) | 3.3 | Table 2 final, V3_S (RSE 9.71%) |
-| `e_wt_cl = 0.536` (allometric) | 0.536 | Table 2 final, WT_CL (RSE 36.5%) |
-| `e_wt_vc_vp = 0.807` (allometric, applied to V1, V2, V3) | 0.807 | Table 2 final, WT_V (RSE 20.1%) |
-| `e_preg_cl = 0.554` (proportional) | 0.554 | Table 2 final, WAD_CL (RSE 20.4%) |
-| `e_sexf_cl = 0.363` (proportional, applied via 1 - SEXF) | 0.363 | Table 2 final, MS_CL (RSE 30.5%) |
-| `e_preg_vc_vp = 0.273` (proportional, applied to V1, V2, V3) | 0.273 | Table 2 final, WAD_V (RSE 35.6%) |
+| `cov_wt_cl = 0.536` (allometric) | 0.536 | Table 2 final, WT_CL (RSE 36.5%) |
+| `cov_wt_vc_vp = 0.807` (allometric, applied to V1, V2, V3) | 0.807 | Table 2 final, WT_V (RSE 20.1%) |
+| `cov_preg_cl = 0.554` (proportional) | 0.554 | Table 2 final, WAD_CL (RSE 20.4%) |
+| `cov_sexf_cl = 0.363` (proportional, applied via 1 - SEXF) | 0.363 | Table 2 final, MS_CL (RSE 30.5%) |
+| `cov_preg_vc_vp = 0.273` (proportional, applied to V1, V2, V3) | 0.273 | Table 2 final, WAD_V (RSE 35.6%) |
 | Reference body weight 71 kg | 71 | Table 2 footnotes a-d: "weight/71" |
 | Allometric and categorical covariate equations | -- | Equations 5 and 6, page 1969 (power form for continuous, linear-in-indicator for categorical) |
 | `etalcl_r_enant ~ 0.289^2 = 0.0835` | omega 0.289 | Table 2 final, omega(CL_R) |
@@ -599,15 +599,15 @@ covariate effects on CL are shared between enantiomers.
 * **MS covariate renamed to canonical SEXF, with reference-category
   flip.** Source NONMEM column is `MS` (male subject, 1 = male).
   Canonical is `SEXF` (1 = female), with reference category 0 (male).
-  We apply the male-sex effect via `(1 + e_sexf_cl * (1 - SEXF))` to
+  We apply the male-sex effect via `(1 + cov_sexf_cl * (1 - SEXF))` to
   preserve the paper's published structural values for a 71-kg
   nonpregnant female (MS = 0, WAD = 0). The numerical coefficient
-  `e_sexf_cl = 0.363` is the same MS_CL from Table 2.
+  `cov_sexf_cl = 0.363` is the same MS_CL from Table 2.
 
 * **Allometric exponent on volumes is shared across V1, V2, V3 and
   across enantiomers.** Per Table 2 footnotes b and d, the same
   exponent `WT_V = 0.807` is applied to V1, V2, V3 of each enantiomer.
-  The model-file parameter is named `e_wt_vc_vp` (canonical shared
+  The model-file parameter is named `cov_wt_vc_vp` (canonical shared
   exponent on Vc and Vp); the same value is reused for vp2 in
   `model()`. The convention checker accepts the shared-exponent name
   and the in-`model()` reuse for vp2 is documented in the file

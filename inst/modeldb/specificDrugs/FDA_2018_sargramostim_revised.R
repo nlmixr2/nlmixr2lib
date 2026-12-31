@@ -26,7 +26,7 @@ FDA_2018_sargramostim_revised <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Baseline body weight; power-function covariate on CL/F and V/F centered at 76.8 kg: (WT / 76.8)^e_wt_cl and (WT / 76.8)^e_wt_vc (Table 39, p. 117). For pediatric bridging simulations (Section 6.2.3, p. 94; Figure 14), the applicant replaced the estimated adult exponents with fixed allometric exponents of 0.75 on CL/F and 1.0 on V/F.",
+      notes = "Baseline body weight; power-function covariate on CL/F and V/F centered at 76.8 kg: (WT / 76.8)^cov_wt_cl and (WT / 76.8)^cov_wt_vc (Table 39, p. 117). For pediatric bridging simulations (Section 6.2.3, p. 94; Figure 14), the applicant replaced the estimated adult exponents with fixed allometric exponents of 0.75 on CL/F and 1.0 on V/F.",
       source_name = "WT"
     )
   )
@@ -52,8 +52,8 @@ FDA_2018_sargramostim_revised <- function() {
     ltlag <- log(0.088); label("SC absorption lag time ALAG1 (h)") # Table 39 col 3 (p. 117, PDF p. 170): ALAG1 = 0.088 h
 
     # Body weight covariate exponents (Table 39, col 3, p. 117; PDF p. 170)
-    e_wt_cl <- 0.597; label("Body weight power exponent on CL/F (unitless)") # Table 39 col 3 (p. 117, PDF p. 170): (WT/76.8)^COV, CL/F = 0.597
-    e_wt_vc <- 1.77; label("Body weight power exponent on V/F (unitless)") # Table 39 col 3 (p. 117, PDF p. 170): (WT/76.8)^COV, V/F = 1.77
+    cov_wt_cl <- 0.597; label("Body weight power exponent on CL/F (unitless)") # Table 39 col 3 (p. 117, PDF p. 170): (WT/76.8)^COV, CL/F = 0.597
+    cov_wt_vc <- 1.77; label("Body weight power exponent on V/F (unitless)") # Table 39 col 3 (p. 117, PDF p. 170): (WT/76.8)^COV, V/F = 1.77
 
     # Inter-individual variability, omega^2 = log(CV^2 + 1) (Table 39, col 3, p. 117; PDF p. 170)
     etalcl ~ 0.0689 # Table 39 col 3: IIV (CL/F) = 26.7% CV; log(0.267^2 + 1) = 0.0689
@@ -68,8 +68,8 @@ FDA_2018_sargramostim_revised <- function() {
 
   model({
     # Individual PK parameters (Table 39, col 3)
-    cl <- exp(lcl + etalcl) * (WT / 76.8)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 76.8)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 76.8)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 76.8)^cov_wt_vc
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag + etaltlag)
 

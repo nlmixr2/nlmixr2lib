@@ -144,8 +144,8 @@ Wan_2022_colecalciferol <- function() {
     lrbase <- log(17.2); label("Basal 25(OH)D concentration C0 at time zero (ng/mL)") # Supplement $THETA(3) BC 17.2; Table 2 C0 17.2 ng/mL (RSE 6%)
 
     # Allometric exponents, added a priori and not estimated.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT/24 on CL/F (unitless)") # Section 3.1 and Table 2 footnote; supplement '((WT/24)**0.75)'
-    e_wt_vc <- fixed(1); label("Allometric exponent of WT/24 on V/F (unitless)") # Section 3.1 and Table 2 footnote; supplement 'THETA(1)*(WT/24)'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of WT/24 on CL/F (unitless)") # Section 3.1 and Table 2 footnote; supplement '((WT/24)**0.75)'
+    cov_wt_vc <- fixed(1); label("Allometric exponent of WT/24 on V/F (unitless)") # Section 3.1 and Table 2 footnote; supplement 'THETA(1)*(WT/24)'
 
     # IIV: supplement $OMEGA BLOCK(2) 0.878, -0.273, 0.117 (ETA(1) on CL,
     # ETA(2) on BC). Table 2 prints sqrt(omega) as %CV: sqrt(0.878) = 93.7%,
@@ -160,8 +160,8 @@ Wan_2022_colecalciferol <- function() {
   model({
     # Individual parameters (supplement $PK)
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 24)^e_wt_cl
-    vc <- exp(lvc) * (WT / 24)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 24)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 24)^cov_wt_vc
     rbase <- exp(lrbase + etalrbase)
 
     kel <- cl / vc

@@ -141,17 +141,17 @@ PonceBobadilla_2023_upadacitinib_induction_endoimp <- function() {
     # p-values are as printed.
     logite0 <- -2.17
     label("Logit of the probability of endoscopic improvement at Week 8 for a reference placebo patient (unitless)") # OSM Table 7 Intercept = -2.17 (95% CI -2.67, -1.67)
-    e_cav_endoimp <- 0.593
+    cov_cav_endoimp <- 0.593
     label("Log-odds shift per unit of log(1 + CAV), CAV in ng/mL (unitless)") # OSM Table 7 log(1+CAVG) = 0.593 (95% CI 0.483, 0.704), p < 0.05
-    e_biologic_ir_endoimp <- -0.922
+    cov_biologic_ir_endoimp <- -0.922
     label("Log-odds shift for biologic-intolerant or inadequate responders (unitless)") # OSM Table 7 Bio-IR (yes versus no) = printed +0.922 with 95% CI -1.2, -0.64; the CI and the OSM Table 9 refit (-0.962) fix the sign as negative, p < 0.05
-    e_conmed_steroid_endoimp <- 0.201
+    cov_conmed_steroid_endoimp <- 0.201
     label("Log-odds shift for baseline corticosteroid use (unitless)") # OSM Table 7 corticosteroid use (yes versus no) = 0.201 (95% CI -0.0829, 0.484), p not significant
-    e_score_amayo_endoimp <- -0.241
+    cov_score_amayo_endoimp <- -0.241
     label("Log-odds shift for a baseline Adapted Mayo score above 7 (unitless)") # OSM Table 7 Baseline Adapted Mayo Score (>7 versus <=7) = -0.241 (95% CI -0.522, 0.04), p not significant
-    e_study_upa_uc_s2_endoimp <- -0.188
+    cov_study_upa_uc_s2_endoimp <- -0.188
     label("Log-odds shift for Study 2 versus Study 1 (unitless)") # OSM Table 7 Study 2 = -0.188 (95% CI -0.58, 0.204), p not significant
-    e_study_upa_uc_s4_endoimp <- 0.152
+    cov_study_upa_uc_s4_endoimp <- 0.152
     label("Log-odds shift for Study 4 versus Study 1 (unitless)") # OSM Table 7 Study 4 = 0.152 (95% CI -0.229, 0.533), p not significant
 
     # The source maximises a Bernoulli likelihood on a 0/1 outcome; this
@@ -165,12 +165,12 @@ PonceBobadilla_2023_upadacitinib_induction_endoimp <- function() {
     amayo_gt7 <- 0
     if (SCORE_AMAYO > 7) amayo_gt7 <- 1
     logit_endoimp <- logite0 +
-      e_cav_endoimp * log(1 + CAV) +
-      e_biologic_ir_endoimp * BIOLOGIC_IR +
-      e_conmed_steroid_endoimp * CONMED_STEROID +
-      e_score_amayo_endoimp * amayo_gt7 +
-      e_study_upa_uc_s2_endoimp * STUDY_UPA_UC_S2 +
-      e_study_upa_uc_s4_endoimp * STUDY_UPA_UC_S4
+      cov_cav_endoimp * log(1 + CAV) +
+      cov_biologic_ir_endoimp * BIOLOGIC_IR +
+      cov_conmed_steroid_endoimp * CONMED_STEROID +
+      cov_score_amayo_endoimp * amayo_gt7 +
+      cov_study_upa_uc_s2_endoimp * STUDY_UPA_UC_S2 +
+      cov_study_upa_uc_s4_endoimp * STUDY_UPA_UC_S4
     prob_endoimp <- expit(logit_endoimp)
     prob_endoimp ~ add(addSd_prob_endoimp)
   })

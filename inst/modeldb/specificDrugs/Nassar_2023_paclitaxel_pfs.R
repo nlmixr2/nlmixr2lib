@@ -89,8 +89,8 @@ Nassar_2023_paclitaxel_pfs <- function() {
   ini({
     lt_median <- 9.11; label("Mean mu of the log of PFS time; the log of the baseline median PFS, time in hours (h)") # Table 3: mu = 9.11 (RSE 2.50%); footnote a: time unit hour
     sd_log_time <- 0.906; label("SD sigma of the log-normal PFS time distribution (unitless)") # Table 3: sigma = 0.906 (RSE 8.80%)
-    e_crpday42_haz <- 0.109; label("Linear effect of CRP at day 42 on the hazard (1/(mg/L))") # Table 3: CRPcycle3 = 0.109 (RSE 55.4%), footnote c linear
-    e_crpchange_haz <- -0.26; label("Power exponent of the CRP change from day 21 to day 42 on the hazard (unitless)") # Table 3: CRPcycle3-2 = -0.26 (RSE 37.2%), footnote d power
+    cov_crpday42_haz <- 0.109; label("Linear effect of CRP at day 42 on the hazard (1/(mg/L))") # Table 3: CRPcycle3 = 0.109 (RSE 55.4%), footnote c linear
+    cov_crpchange_haz <- -0.26; label("Power exponent of the CRP change from day 21 to day 42 on the hazard (unitless)") # Table 3: CRPcycle3-2 = -0.26 (RSE 37.2%), footnote d power
   })
 
   model({
@@ -98,8 +98,8 @@ Nassar_2023_paclitaxel_pfs <- function() {
     tland <- 1008
 
     # Equation 2 covariate multiplier.
-    haz_mult <- (1 + e_crpday42_haz * CRP_DAY42) *
-      abs(CRP_CHANGE_DAY21_DAY42)^e_crpchange_haz
+    haz_mult <- (1 + cov_crpday42_haz * CRP_DAY42) *
+      abs(CRP_CHANGE_DAY21_DAY42)^cov_crpchange_haz
 
     # Equation 1: log-normal hazard h0 = f(t) / S0(t). The baseline cumulative
     # hazard is H0(t) = -log(1 - pnorm(z)); integrating from the landmark gives

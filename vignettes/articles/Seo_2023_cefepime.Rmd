@@ -66,7 +66,7 @@ in-file comment naming its source location. The table below collects them.
 |----------------------|-------|-----------------|
 | `CL = theta_1 * (CG / 77.21)^theta_2` | n/a | Table 2, "Structural model" header row |
 | `lcl` (theta_1) | 6.60 L/h | Table 2 (RSE 7.91%; bootstrap 6.63, 95% CI 5.55-7.64) |
-| `e_crcl_cl` (theta_2) | 0.656 | Table 2 (RSE 10.7%; bootstrap 0.650, 95% CI 0.438-0.796) |
+| `cov_crcl_cl` (theta_2) | 0.656 | Table 2 (RSE 10.7%; bootstrap 0.650, 95% CI 0.438-0.796) |
 | `crcl_ref` | 77.21 mL/min | Table 2 equation denominator; Table 1 cohort median 77.2 mL/min |
 | `lvc` (V1) | 13.3 L | Table 2 (RSE 9.79%; bootstrap 13.4, 95% CI 10.8-16.5) |
 | `lq` (Q) | 16.5 L/h | Table 2 (RSE 18.7%; bootstrap 16.2, 95% CI 9.59-23.7) |

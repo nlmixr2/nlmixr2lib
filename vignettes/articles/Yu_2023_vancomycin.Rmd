@@ -72,7 +72,7 @@ The per-parameter origin is also recorded as an in-file comment next to each
 | `CL (L/h) = 1.05 * 1.90^(LOG(UV + 10) / 2.3)` | n/a | Yu 2023 Table 2 footnote ("The final model was as follows") |
 | `lcl` = `log(1.05)` | 1.05 L/h | Yu 2023 Table 2, row "CL (L/h)", Estimate 1.05 (RSE 17.2%); bootstrap median 1.07, 95% CI 0.721-1.53 |
 | `lvc` = `log(69.0)` | 69.0 L | Yu 2023 Table 2, row "V (L)", Estimate 69.0 (RSE 6.61%); bootstrap median 68.6, 95% CI 59.9-77.7 |
-| `e_urine_vol_24h_cl` | 1.90 | Yu 2023 Table 2, row "theta UV-CL", Estimate 1.90 (RSE 16.5%); bootstrap median 1.91, 95% CI 1.31-2.71 |
+| `cov_urine_vol_24h_cl` | 1.90 | Yu 2023 Table 2, row "theta UV-CL", Estimate 1.90 (RSE 16.5%); bootstrap median 1.91, 95% CI 1.31-2.71 |
 | `etalcl ~ 0.121` | omega^2 = 0.121 | Yu 2023 Table 2, row "omega (%) for CL", 12.1 (RSE 47.9%); the Table 2 abbreviation footnote defines omega as the "interindividual variance for CL" |
 | `propSd` = `sqrt(0.0978)` | sigma = 0.3127 | Yu 2023 Table 2, row "sigma (%)", 9.78 (RSE 29.1%), same variance-as-percent scale |
 | No IIV on V | n/a | Yu 2023 Table 2 footnote: "Intre-individual variability for V was not estimated" |

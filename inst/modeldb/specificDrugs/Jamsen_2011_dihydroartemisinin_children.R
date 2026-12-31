@@ -80,8 +80,8 @@ Jamsen_2011_dihydroartemisinin_children <- function() {
     lvc <- log(32.1); label("Apparent volume of distribution V/F of DHA for a 51 kg patient (L)") # Table 1, Bateman, lag included: V/F = 32.1 L
     ltlag <- fixed(log(0.21)); label("Absorption lag time tlag (h)") # Table 1, Bateman, lag included: tlag = 0.21 h (fixed)
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F (unitless)") # Additional file 1, CL/F equation: (weight_i/weight_pop)^0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent on V/F (unitless)") # Additional file 1, V/F equation: V/Fpop x (weight_i/weight_pop)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F (unitless)") # Additional file 1, CL/F equation: (weight_i/weight_pop)^0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent on V/F (unitless)") # Additional file 1, V/F equation: V/Fpop x (weight_i/weight_pop)
 
     # Additional file 1: CL/F_i = (CL/Fpop / 3.1) * (WT/51)^0.75 * exp(-kmat * age)
     #   + CL/Fpop * (WT/51)^0.75 * (1 - exp(-kmat * age)), age in months.
@@ -110,8 +110,8 @@ Jamsen_2011_dihydroartemisinin_children <- function() {
     fmat_cl <- 1 + cl_pna_famp * exp(-cl_pna_kdes * age_months)
 
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 51)^e_wt_cl * fmat_cl
-    vc <- exp(lvc + etalvc) * (WT / 51)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 51)^cov_wt_cl * fmat_cl
+    vc <- exp(lvc + etalvc) * (WT / 51)^cov_wt_vc
     tlag <- exp(ltlag + etaltlag)
 
     kel <- cl / vc

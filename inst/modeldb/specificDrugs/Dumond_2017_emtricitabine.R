@@ -148,9 +148,9 @@ Dumond_2017_emtricitabine <- function() {
     frac <- 0.986; label("Fraction of CL leaving the body; 1 - FRAC enters the PBMC FTC-tp compartment (fraction)") # Table 2 'FRAC' = 0.986 (RSE 0%; bootstrap 0.977-0.992)
     lkeff_pbmc <- log(2.70e-2); label("PBMC FTC-tp elimination CLpbmc / Vpbmc at log2 p16INK4a = 2.04; L/h with Vpbmc = 1 L (1/h)") # Table 2 'CLpbmc (L/hr)' = 2.70*10^-2 (RSE 2%)
 
-    e_crcl_cl <- 0.551; label("Power exponent of CRCL/107.24 on CL (unitless)") # Table 2 'CrCL on CLp' = 0.551 (RSE 22%), footnote b
-    e_age_vc <- 2.47; label("Power exponent of AGE/49 on Vc (unitless)") # Table 2 'Age on Vc' = 2.47 (RSE 38%), footnote c
-    e_p16ink4a_tcell_keff_pbmc <- 0.495; label("Exponential coefficient of (log2 p16INK4a - 2.04) on CLpbmc (unitless)") # Table 2 'p16INK4a on CLpmbc' = 0.495 (RSE 21%), footnote a
+    cov_crcl_cl <- 0.551; label("Power exponent of CRCL/107.24 on CL (unitless)") # Table 2 'CrCL on CLp' = 0.551 (RSE 22%), footnote b
+    cov_age_vc <- 2.47; label("Power exponent of AGE/49 on Vc (unitless)") # Table 2 'Age on Vc' = 2.47 (RSE 38%), footnote c
+    cov_p16ink4a_tcell_keff_pbmc <- 0.495; label("Exponential coefficient of (log2 p16INK4a - 2.04) on CLpbmc (unitless)") # Table 2 'p16INK4a on CLpmbc' = 0.495 (RSE 21%), footnote a
 
     # IIV: Table 2 reports %CV; omega^2 = (CV/100)^2, the reading the TFV block
     # of the same table proves and the deposited initial $OMEGA supports
@@ -169,12 +169,12 @@ Dumond_2017_emtricitabine <- function() {
   })
   model({
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (CRCL / 107.24)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (AGE / 49)^e_age_vc
+    cl <- exp(lcl + etalcl) * (CRCL / 107.24)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (AGE / 49)^cov_age_vc
     q <- exp(lq)
     vp <- exp(lvp)
     keff_pbmc <- exp(lkeff_pbmc + etalkeff_pbmc) *
-      exp(e_p16ink4a_tcell_keff_pbmc * (log2(P16INK4A_TCELL) - 2.04))
+      exp(cov_p16ink4a_tcell_keff_pbmc * (log2(P16INK4A_TCELL) - 2.04))
 
     # Figure 1 and the control stream: CLp = FRAC * CL leaves the body and
     # CLpbi = (1 - FRAC) * CL carries FTC from plasma into the PBMC

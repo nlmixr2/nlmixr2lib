@@ -71,7 +71,7 @@ below collects them in one place for review.
 | `lka` (Ka, fixed)    | 0.8 1/h | Table 2, `Ka_pop`, R.S.E. NA. Fixed, not estimated: Section 4.4 step 1 states Ka was "fixed to a value of 0.8 h-1, which was calculated from t1/2 and time to reach maximum plasma concentration (tmax) values reported in SmPC" |
 | `lvc` (Vd/F)         | 386.35 L | Table 2, `Vd/F_pop`, R.S.E. 48.1% |
 | `lcl` (CL/F at AGE = 0) | 8.8 L/h | Table 2, `CL/F_pop`, R.S.E. 32.0% |
-| `e_age_cl`           | -0.009 1/year | Table 2, `beta_CL/F_age`, R.S.E. 63.0% |
+| `cov_age_cl`           | -0.009 1/year | Table 2, `beta_CL/F_age`, R.S.E. 63.0% |
 | `etalka`             | var = 3.43^2 | Table 2, `omega_Ka` = 3.43 (SD of the log-scale random effect), R.S.E. 27.5% |
 | `etalvc`             | var = 0.45^2 | Table 2, `omega_Vd/F` = 0.45, R.S.E. 47.7% |
 | `etalcl`             | var = 0.36^2 | Table 2, `omega_CL/F` = 0.36, R.S.E. 20.3% |

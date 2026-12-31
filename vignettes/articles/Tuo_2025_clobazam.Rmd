@@ -82,11 +82,11 @@ Every `ini()` value carries an in-file comment naming its source location in
 | `lcl` (CL_CLB/F) | 5.66 L/h at 70 kg | Table 2, RSE 10.53%, bootstrap 4.09-7.26; Equation (10) |
 | `lvc_ndmclb` (V_N-CLB/Fm) | 1.84 L at 70 kg | Table 2, RSE 29.66%, bootstrap 0.72-2.76; Equation (11) |
 | `lcl_ndmclb` (CL_N-CLB/Fm) | 1.01 L/h at 70 kg, NM | Table 2, RSE 11.83%, bootstrap 0.71-1.30; Equation (12) |
-| `e_wt_vc`, `e_wt_vc_ndmclb` | 1.0, **fixed** | Equations (9) and (11), printed inline; no Table 2 row |
-| `e_wt_cl`, `e_wt_cl_ndmclb` | 0.75, **fixed** | Equations (10) and (12), printed inline; no Table 2 row |
+| `cov_wt_vc`, `cov_wt_vc_ndmclb` | 1.0, **fixed** | Equations (9) and (11), printed inline; no Table 2 row |
+| `cov_wt_cl`, `cov_wt_cl_ndmclb` | 0.75, **fixed** | Equations (10) and (12), printed inline; no Table 2 row |
 | Reference weight | 70 kg | Equations (9)-(12) denominators |
-| `e_cyp2c19_im_cl_ndmclb` | -0.25 | Table 2 `theta_CYP2C19,IM`, RSE 39.03%, bootstrap -0.53 to -0.02 |
-| `e_cyp2c19_pm_cl_ndmclb` | -1.30 | Table 2 `theta_CYP2C19,PM`, RSE 15.01%, bootstrap -1.67 to -0.89 |
+| `cov_cyp2c19_im_cl_ndmclb` | -0.25 | Table 2 `theta_CYP2C19,IM`, RSE 39.03%, bootstrap -0.53 to -0.02 |
+| `cov_cyp2c19_pm_cl_ndmclb` | -1.30 | Table 2 `theta_CYP2C19,PM`, RSE 15.01%, bootstrap -1.67 to -0.89 |
 | NM reference level | 0.00, **fixed** | Table 2 `theta_CYP2C19,NM` |
 | `etalcl` | variance 0.1594 | Table 2 `omega^2 CL_CLB/F (%) = 15.94`, footnote "interindividual variance"; eta-shrinkage 9.73% |
 | `etalcl_ndmclb` | variance 0.4535 | Table 2 `omega^2 CL_N-CLB/Fm (%) = 45.35`; eta-shrinkage 17.42% |

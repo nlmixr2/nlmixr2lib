@@ -309,16 +309,16 @@ Rich_2026_momelotinib <- function() {
     # literally in the file.
     # ==================================================================
 
-    e_hepimp_mild_cl <- log(0.914)
+    cov_hepimp_mild_cl <- log(0.914)
     label("Log factor on momelotinib CL/F for mild NCI-ODWG hepatic impairment (unitless)")      # Table 1 'Mild hepatic dysfunction (NCI) on CL/F' = 0.914 (RSE 6.93%)
 
-    e_hepimp_mod_cl <- log(0.779)
+    cov_hepimp_mod_cl <- log(0.779)
     label("Log factor on momelotinib CL/F for moderate NCI-ODWG hepatic impairment (unitless)")  # Table 1 'Moderate hepatic dysfunction (NCI) on CL/F' = 0.779 (RSE 13.3%)
 
-    e_hepimp_sev_cl <- log(0.477)
+    cov_hepimp_sev_cl <- log(0.477)
     label("Log factor on momelotinib CL/F for severe NCI-ODWG hepatic impairment (unitless)")    # Table 1 'Severe hepatic dysfunction (NCI) on CL/F' = 0.477 (RSE 21.8%)
 
-    e_cyp3a4_ind_mod_cl <- log(1.39)
+    cov_cyp3a4_ind_mod_cl <- log(1.39)
     label("Log factor on momelotinib CL/F for a concomitant moderate CYP3A4 inducer (unitless)") # Table 1 'Moderate CYP3A4 inducer on CL/F' = 1.39 (RSE 12.6%)
 
     # NOTE the Table 1 footnote mis-prints this effect as 'x1.64 if concomitant
@@ -327,10 +327,10 @@ Rich_2026_momelotinib <- function() {
     # narrative confirms it: a factor of 2.01 on CL/F gives 1/2.01 = 0.498,
     # i.e. the '50% lower Cavg,ss' with strong inducers that Rich 2026 reports
     # (the mis-printed 1.64 would give 39%). See vignette Errata.
-    e_cyp3a4_ind_strong_cl <- log(2.01)
+    cov_cyp3a4_ind_strong_cl <- log(2.01)
     label("Log factor on momelotinib CL/F for a concomitant strong CYP3A4 inducer (unitless)")   # Table 1 'Strong CYP3A4 inducer on CL/F' = 2.01 (RSE 3.90%, 95% CI 1.86 to 2.17)
 
-    e_oatp1b_inh_fdepot <- log(1.64)
+    cov_oatp1b_inh_fdepot <- log(1.64)
     label("Log factor on momelotinib relative bioavailability for a concomitant OATP1B1/1B3 inhibitor (unitless)")  # Table 1 'OATP1B1/1B3 inhibitor on relative bioavailability' = 1.64 (RSE 4.07%)
 
     # ==================================================================
@@ -402,19 +402,19 @@ Rich_2026_momelotinib <- function() {
     # M21 COVARIATE EFFECTS
     # ==================================================================
 
-    e_clmmb_cl_m21 <- 0.481
+    cov_clmmb_cl_m21 <- 0.481
     label("Power exponent of (momelotinib CL/F / 64.7) on M21 CLm/F (unitless)")   # Table 1 'CL/F of momelotinib on CLm/F' = 0.481 (RSE 7.66%, 95% CI 0.409 to 0.554)
 
-    e_crcl_base_cl_m21 <- 0.418
+    cov_crcl_base_cl_m21 <- 0.418
     label("Power exponent of (CRCL_BASE / 72) on M21 CLm/F (unitless)")            # Table 1 'CrCL at baseline on CLm/F' = 0.418 (RSE 14.1%, 95% CI 0.302 to 0.533)
 
-    e_hepimp_mild_fm <- -0.359
+    cov_hepimp_mild_fm <- -0.359
     label("Logit-additive shift on the fraction metabolised for mild NCI-ODWG hepatic impairment (unitless)")      # Table 1 'Mild hepatic dysfunction (NCI) on fraction metabolized (logit scale)' = -0.359 (RSE 38.0%)
 
-    e_hepimp_mod_fm <- -0.679
+    cov_hepimp_mod_fm <- -0.679
     label("Logit-additive shift on the fraction metabolised for moderate NCI-ODWG hepatic impairment (unitless)")  # Table 1 'Moderate hepatic dysfunction (NCI) on fraction metabolized (logit scale)' = -0.679 (RSE 49.2%)
 
-    e_hepimp_sev_fm <- -1.84
+    cov_hepimp_sev_fm <- -1.84
     label("Logit-additive shift on the fraction metabolised for severe NCI-ODWG hepatic impairment (unitless)")    # Table 1 'Severe hepatic dysfunction (NCI) on fraction metabolized (logit scale)' = -1.84 (RSE 10.2%)
 
     # ==================================================================
@@ -470,11 +470,11 @@ Rich_2026_momelotinib <- function() {
     #            x 0.477^severe x 1.39^modInducer x 2.01^strongInducer
     # written here in the Supplemental Methods exp(sum of log factors) form.
     cl <- exp(lcl + etalcl) *
-      exp(e_hepimp_mild_cl       * HEPIMP_MILD +
-          e_hepimp_mod_cl        * HEPIMP_MOD +
-          e_hepimp_sev_cl        * HEPIMP_SEV +
-          e_cyp3a4_ind_mod_cl    * CONMED_CYP3A4_IND_MOD +
-          e_cyp3a4_ind_strong_cl * CONMED_CYP3A4_IND_STRONG)
+      exp(cov_hepimp_mild_cl       * HEPIMP_MILD +
+          cov_hepimp_mod_cl        * HEPIMP_MOD +
+          cov_hepimp_sev_cl        * HEPIMP_SEV +
+          cov_cyp3a4_ind_mod_cl    * CONMED_CYP3A4_IND_MOD +
+          cov_cyp3a4_ind_strong_cl * CONMED_CYP3A4_IND_STRONG)
 
     # A SINGLE random effect acts on the TOTAL apparent volume, so the same
     # etalvc enters both volumes (Table 1 footnote Vc_i / Vp_i).
@@ -487,7 +487,7 @@ Rich_2026_momelotinib <- function() {
 
     # Relative bioavailability: 1 at reference, 1.64 under a concomitant
     # OATP1B1/1B3 inhibitor (Table 1 footnote F_rel,i,j).
-    fdepot <- exp(lfdepot) * exp(e_oatp1b_inh_fdepot * CONMED_OATP1B_INH)
+    fdepot <- exp(lfdepot) * exp(cov_oatp1b_inh_fdepot * CONMED_OATP1B_INH)
 
     # ------------------------------------------------------------------
     # 2. M21 individual parameters
@@ -500,8 +500,8 @@ Rich_2026_momelotinib <- function() {
     # Figure S7 into the sequentially fitted M21 model, in place of an
     # estimated off-diagonal omega.
     cl_m21 <- exp(lcl_m21 + etalcl_m21) *
-      (cl / ref_cl)^e_clmmb_cl_m21 *
-      (CRCL_BASE / ref_crcl)^e_crcl_base_cl_m21
+      (cl / ref_cl)^cov_clmmb_cl_m21 *
+      (CRCL_BASE / ref_crcl)^cov_crcl_base_cl_m21
 
     vc_m21 <- exp(lvc_m21 + etalvc_m21)
     vp_m21 <- exp(lvp_m21)
@@ -513,9 +513,9 @@ Rich_2026_momelotinib <- function() {
     #   expit(logit(0.64) - 0.679) = 0.474
     #   expit(logit(0.64) - 1.84)  = 0.220
     fm <- expit(logitfm +
-                  e_hepimp_mild_fm * HEPIMP_MILD +
-                  e_hepimp_mod_fm  * HEPIMP_MOD +
-                  e_hepimp_sev_fm  * HEPIMP_SEV)
+                  cov_hepimp_mild_fm * HEPIMP_MILD +
+                  cov_hepimp_mod_fm  * HEPIMP_MOD +
+                  cov_hepimp_sev_fm  * HEPIMP_SEV)
 
     # ------------------------------------------------------------------
     # 3. Micro-constants

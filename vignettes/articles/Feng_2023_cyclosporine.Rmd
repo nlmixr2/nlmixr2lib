@@ -77,14 +77,14 @@ comment naming its source location. They are collected here for review.
 |----------------------|-------|-----------------|
 | `lcl` (CL at WT = 16.5 kg) | 14.47 L/h | Table 3, "Final model" Estimate (RSE 4.61 %; bootstrap median 14.48, 95% CI 13.00-15.73) |
 | `lvc` (V at WT = 16.5 kg, HCT = 28.8 %) | 2033.53 L | Table 3, "Final model" Estimate (RSE 8.78 %; bootstrap median 2024.48, 95% CI 1657.30-2416.52) |
-| `e_wt_cl` | 0.99 | Table 3 `theta_BW,CL` (RSE 9.54 %; 95% CI 0.82-1.21); Eq. 7 |
-| `e_wt_vc` | 1.00 | Table 3 `theta_BW,V` (RSE 21.04 %; 95% CI 0.61-1.43); Eq. 8 |
-| `e_hct_vc` | -0.39 | Table 3 `theta_HCT,V` (RSE -18.94 %; 95% CI -0.62 to -0.27); Eq. 8 |
+| `cov_wt_cl` | 0.99 | Table 3 `theta_BW,CL` (RSE 9.54 %; 95% CI 0.82-1.21); Eq. 7 |
+| `cov_wt_vc` | 1.00 | Table 3 `theta_BW,V` (RSE 21.04 %; 95% CI 0.61-1.43); Eq. 8 |
+| `cov_hct_vc` | -0.39 | Table 3 `theta_HCT,V` (RSE -18.94 %; 95% CI -0.62 to -0.27); Eq. 8 |
 | `etalcl` variance | 0.10 | Table 3 "Between-subject variation", row `omega^2 CL` (RSE 16.59 %) |
 | `etalvc` variance | 0.22 | Table 3 "Between-subject variation", row `omega^2 V` (RSE 23.52 %) |
 | `propSd` | 0.24 | Table 3 "Within-subject variation", row `sigma proportional` (RSE 4.20 %; 95% CI 0.22-0.26) |
-| `cl <- ... * (WT / 16.5)^e_wt_cl` | n/a | Eq. 7: `CL (L/h) = 14.47 * (BW/16.5)^0.99` |
-| `vc <- ... * (WT / 16.5)^e_wt_vc * (HCT / 28.8)^e_hct_vc` | n/a | Eq. 8: `Vd (L) = 2033.53 * (BW/16.5)^1.00 * (HCT/28.8)^-0.39` |
+| `cl <- ... * (WT / 16.5)^cov_wt_cl` | n/a | Eq. 7: `CL (L/h) = 14.47 * (BW/16.5)^0.99` |
+| `vc <- ... * (WT / 16.5)^cov_wt_vc * (HCT / 28.8)^cov_hct_vc` | n/a | Eq. 8: `Vd (L) = 2033.53 * (BW/16.5)^1.00 * (HCT/28.8)^-0.39` |
 | Exponential IIV `P_i = P_pop * exp(eta_i)` | n/a | Eq. 1, "Structure model" |
 | Proportional residual `Cobs = C * (1 + eps)` | n/a | Eq. 2, "Structure model" |
 | One-compartment structure, IV dosing into `central` | n/a | Results, "Pop-PK modelling"; Methods, "Dosage regimen" (all administration was intravenous) |

@@ -182,11 +182,11 @@ Methaneethorn_2019_lithium <- function() {
     # Table 4 (p. 5) and Section 3.2 (p. 3): V/F = 54.0 L [fixed] (Murphy 2011)
 
     # ---- Covariate effects on CL/F (power, median-centered) --------
-    e_wt_cl <- 0.425
+    cov_wt_cl <- 0.425
     label("Power exponent of (WT / 65 kg) on CL/F (unitless)")
     # Table 4 (p. 5): Weight on CL/F = 0.425 [95% CI 0.155, 0.695], RSE 32.5%; Equation p. 5
 
-    e_age_cl <- -0.242
+    cov_age_cl <- -0.242
     label("Power exponent of (AGE / 38 years) on CL/F (unitless)")
     # Table 4 (p. 5): Age on CL/F = -0.242 [95% CI -0.374, -0.110], RSE 27.9%; Equation p. 5
 
@@ -212,7 +212,7 @@ Methaneethorn_2019_lithium <- function() {
   model({
     # ---- Individual parameters (Equation p. 5; Table 4) ------------
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 65)^e_wt_cl * (AGE / 38)^e_age_cl
+    cl <- exp(lcl + etalcl) * (WT / 65)^cov_wt_cl * (AGE / 38)^cov_age_cl
     vc <- exp(lvc)
 
     # ---- Micro-constant --------------------------------------------

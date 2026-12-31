@@ -85,10 +85,10 @@ below summarizes the provenance of both parameter sets.
 | `lka` (`Ka`, 1/h, fixed) | `fixed(log(0.647))` | `fixed(log(0.647))` | Tables 2 & 5 (`0.647 FIX`), Results eq. 6; fixed from de Wit et al. 2016 (Ref. 29) |
 | `lcl` (`CL/F`, L/h) | `log(15.0)` (RSE 3.3%) | `log(14.7)` (RSE 4.1%) | Table 5 (`CL/F = 15.0 L/h`), Table 2 & eq. 1 (`14.7 L/h`) |
 | `lvc` (`Vd/F`, L) | `log(862.0)` (RSE 9.2%) | `log(857.0)` (RSE 10.3%) | Table 5 (`Vd/F = 862.0 L`), Table 2 & eq. 5 (`857.0 L`) |
-| `e_alb_cl` (exp. ALB on `CL/F`, 1/(g/dL)) | `0.122` (RSE 22.9%) | `0.115` (RSE 5.6%) | Table 5 (`CL ALB`), Table 2 & eq. 2 (`exp(0.115 * (ALB - 4.09))`) |
-| `e_bsa_cl` (linear BSA on `CL/F`, 1/m^2) | `0.474` (RSE 91.4%) | `0.492` (RSE 101%) | Table 5 (`CL BSA`), Table 2 & eq. 3 (`1 + 0.492 * (BSA - 1.71)`) |
-| `e_cp_tacrolimus_cl` (linear TAC on `CL/F`, 1/(ng/mL)) | `-0.026` (RSE 17.9%) | `-0.0236` (RSE 23.8%) | Table 5 (`CL TAC`), Table 2 & eq. 4 (`1 - 0.0236 * (TAC - 4.11)`) |
-| `e_alb_vc` (linear ALB on `Vd/F`, 1/(g/dL)) | `0.101` (RSE 19.3%) | `0.112` (RSE 14.4%) | Table 5 (`Vd ALB`), Table 2 & eq. 5 (`1 + 0.112 * (ALB - 4.09)`) |
+| `cov_alb_cl` (exp. ALB on `CL/F`, 1/(g/dL)) | `0.122` (RSE 22.9%) | `0.115` (RSE 5.6%) | Table 5 (`CL ALB`), Table 2 & eq. 2 (`exp(0.115 * (ALB - 4.09))`) |
+| `cov_bsa_cl` (linear BSA on `CL/F`, 1/m^2) | `0.474` (RSE 91.4%) | `0.492` (RSE 101%) | Table 5 (`CL BSA`), Table 2 & eq. 3 (`1 + 0.492 * (BSA - 1.71)`) |
+| `cov_cp_tacrolimus_cl` (linear TAC on `CL/F`, 1/(ng/mL)) | `-0.026` (RSE 17.9%) | `-0.0236` (RSE 23.8%) | Table 5 (`CL TAC`), Table 2 & eq. 4 (`1 - 0.0236 * (TAC - 4.11)`) |
+| `cov_alb_vc` (linear ALB on `Vd/F`, 1/(g/dL)) | `0.101` (RSE 19.3%) | `0.112` (RSE 14.4%) | Table 5 (`Vd ALB`), Table 2 & eq. 5 (`1 + 0.112 * (ALB - 4.09)`) |
 | `etalcl` (`omega^2` on `CL/F`) | `0.127` (36.8% CV, RSE 13.1%) | `0.146` (39.6% CV, RSE 14.6%) | Table 5 & Table 2 (`% CV = sqrt(exp(OMEGA) - 1) * 100`) |
 | `etalvc` (`omega^2` on `Vd/F`) | `0.743` (105% CV, RSE 16.8%) | `0.777` (108.4% CV, RSE 15.6%) | Table 5 & Table 2 |
 | `propSd` (proportional residual SD, fraction) | `0.4919` (`sqrt(0.242)`) | `0.4930` (`sqrt(0.243)`) | Table 5 (`sigma^2 = 0.242`, RSE 5%), Table 2 (`sigma^2 = 0.243`, RSE 5.6%) |
@@ -852,15 +852,15 @@ ss_tbl |>
 * **Serum albumin unit conversion:** Canonical `ALB` in `nlmixr2lib` is in
   `g/L`, whereas Lee et al. (2025) parameterized albumin in `g/dL`. Both model
   files convert `alb_gdL <- ALB * 0.1` inside `model()` so the published
-  coefficients (`e_alb_cl`, `e_alb_vc`) and centering constant (`4.09` g/dL)
+  coefficients (`cov_alb_cl`, `cov_alb_vc`) and centering constant (`4.09` g/dL)
   apply verbatim.
 * **Canonical covariate `CP_TACROLIMUS_NGML`:** Added to
   `inst/references/covariate-columns.md` (specific scope, units `ng/mL`) to
   represent concomitant tacrolimus whole-blood trough (`C0`) concentration as a
-  perpetrator covariate on everolimus `CL/F` (`e_cp_tacrolimus_cl`). The paper
+  perpetrator covariate on everolimus `CL/F` (`cov_cp_tacrolimus_cl`). The paper
   does not state how tacrolimus-free records (6 of 100 retrospective patients)
   or missing tacrolimus troughs were coded. Because the linear covariate factor
-  `1 + e_cp_tacrolimus_cl * (CP_TACROLIMUS_NGML - 4.11)` becomes non-positive if
+  `1 + cov_cp_tacrolimus_cl * (CP_TACROLIMUS_NGML - 4.11)` becomes non-positive if
   `CP_TACROLIMUS_NGML >= 42.57` ng/mL (`Lee_2025_everolimus`) or `>= 46.48` ng/mL
   (`Lee_2025_everolimus_retrospective`), users should keep tacrolimus troughs
   within physiologically plausible transplant concentrations (typically 1-20

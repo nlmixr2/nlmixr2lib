@@ -96,9 +96,9 @@ Xiang_2025_tacrolimus <- function() {
     # (1 - CYP3A5_EXPR) because the canonical covariate carries the opposite
     # (expresser-equals-1) orientation; see covariateData$CYP3A5_EXPR.
     # -------------------------------------------------------------------------
-    e_pod_cl          <- 0.109;  label("Power exponent of (POD / 34 days) on CL/F (unitless)")                                   # Xiang 2025 Table 2: POD on CL/F = 0.109 (RSE 4.7%; bootstrap 95% CI 0.052-0.164)
-    e_conmed_wuzhi_cl <- -0.211; label("Exponential effect of concomitant Wuzhi capsule on CL/F (unitless)")                     # Xiang 2025 Table 2: WZ on CL/F = -0.211 (RSE 8.5%; bootstrap 95% CI -0.433 to -0.047)
-    e_cyp3a5_expr_cl  <- -0.381; label("Exponential effect of CYP3A5 non-expresser status on CL/F, applied to (1 - CYP3A5_EXPR) (unitless)")  # Xiang 2025 Table 2: CYP3A5*3/*3 on CL/F = -0.381 (RSE 21.1%; bootstrap 95% CI -0.554 to -0.188)
+    cov_pod_cl          <- 0.109;  label("Power exponent of (POD / 34 days) on CL/F (unitless)")                                   # Xiang 2025 Table 2: POD on CL/F = 0.109 (RSE 4.7%; bootstrap 95% CI 0.052-0.164)
+    cov_conmed_wuzhi_cl <- -0.211; label("Exponential effect of concomitant Wuzhi capsule on CL/F (unitless)")                     # Xiang 2025 Table 2: WZ on CL/F = -0.211 (RSE 8.5%; bootstrap 95% CI -0.433 to -0.047)
+    cov_cyp3a5_expr_cl  <- -0.381; label("Exponential effect of CYP3A5 non-expresser status on CL/F, applied to (1 - CYP3A5_EXPR) (unitless)")  # Xiang 2025 Table 2: CYP3A5*3/*3 on CL/F = -0.381 (RSE 21.1%; bootstrap 95% CI -0.554 to -0.188)
 
     # -------------------------------------------------------------------------
     # Inter-individual variability. Xiang 2025 Eq. 1 declares an exponential
@@ -128,9 +128,9 @@ Xiang_2025_tacrolimus <- function() {
     ka <- exp(lka)
     vc <- exp(lvc + etalvc)
     cl <- exp(lcl + etalcl) *
-      (POD / 34)^e_pod_cl *
-      exp(e_conmed_wuzhi_cl * CONMED_WUZHI) *
-      exp(e_cyp3a5_expr_cl * (1 - CYP3A5_EXPR))
+      (POD / 34)^cov_pod_cl *
+      exp(cov_conmed_wuzhi_cl * CONMED_WUZHI) *
+      exp(cov_cyp3a5_expr_cl * (1 - CYP3A5_EXPR))
 
     kel <- cl / vc
 

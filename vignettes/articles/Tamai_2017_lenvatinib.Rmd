@@ -105,12 +105,12 @@ cross-checked against the bootstrap median in the rightmost column.
 | `lka` (Ka) | 1.04 1/h | Table 2, final `Ka` (RSE 6.80%; bootstrap 1.04, 0.933-1.13) |
 | `ld1` (D1) | 1.06 h | Table 2, final `D1` (RSE 5.77%; bootstrap 1.06, 0.987-1.14) |
 | `lfdepot` (F1) | 0.867 | Table 2, final `F1`, capsule vs tablet (RSE 1.00%; bootstrap 0.867, 0.815-0.908) |
-| `e_wt_cl` | 0.708 | Table 2, final `theta_WGT1`, on CL/F, Q1/F, Q2/F (RSE 6.58%; bootstrap 0.711, 0.538-0.886) |
-| `e_wt_vc_vp` | 1.08 | Table 2, final `theta_WGT2`, on V1/F, V2/F, V3/F (RSE 5.42%; bootstrap 1.08, 0.876-1.28) |
-| `e_cyp3a4_ind_cl` | log(1.30) | Table 2, final `theta_INDU`; Results: "+30% on CL/F" |
-| `e_cyp3a4_inh_cl` | log(0.922) | Table 2, final `theta_INHIB`; Results: "-7.8% on CL/F" |
-| `e_dis_healthy_cl` | log(1.19) | Table 2, final `theta_TM`; Results: healthy subjects 19% higher CL/F |
-| `e_alp_cl` | log(0.852) | Table 2, final `theta_ALP`; Results: "-14.8% with ALP above ULN" |
+| `cov_wt_cl` | 0.708 | Table 2, final `theta_WGT1`, on CL/F, Q1/F, Q2/F (RSE 6.58%; bootstrap 0.711, 0.538-0.886) |
+| `cov_wt_vc_vp` | 1.08 | Table 2, final `theta_WGT2`, on V1/F, V2/F, V3/F (RSE 5.42%; bootstrap 1.08, 0.876-1.28) |
+| `cov_cyp3a4_ind_cl` | log(1.30) | Table 2, final `theta_INDU`; Results: "+30% on CL/F" |
+| `cov_cyp3a4_inh_cl` | log(0.922) | Table 2, final `theta_INHIB`; Results: "-7.8% on CL/F" |
+| `cov_dis_healthy_cl` | log(1.19) | Table 2, final `theta_TM`; Results: healthy subjects 19% higher CL/F |
+| `cov_alp_cl` | log(0.852) | Table 2, final `theta_ALP`; Results: "-14.8% with ALP above ULN" |
 | `etalcl`, `etalvc` block | 0.106276 / 0.096661 / 0.245025 | Table 2, final IIV 32.6% and 49.5% CV with footnote a; correlation R = 0.599 stated below the table |
 | `etalvp` | 0.389376 | Table 2, final IIV V2/F 62.4% CV |
 | `etalvp2` | 0.176400 | Table 2, final IIV V3/F 42.0% CV |
@@ -127,7 +127,7 @@ cross-checked against the bootstrap median in the rightmost column.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `logit_ref` | -4.71 | Results, "Exposure-Response Relationship Analysis ..." final paragraph (RSE 29.3%; 95% CI -7.41 to -2.01) |
-| `e_auc_len_logit` | 1.82 per 1000 `ng*h/mL` | same paragraph (RSE 28.8%; 95% CI 0.793 to 2.85) |
+| `cov_auc_len_logit` | 1.82 per 1000 `ng*h/mL` | same paragraph (RSE 28.8%; 95% CI 0.793 to 2.85) |
 | `logit = intercept + slope * AUC` | n/a | same paragraph, model form stated in words |
 | `addSd_prob_teae_dosemod` | fixed(0.001) | **NOT from Tamai 2017** -- placeholder so rxode2 has an error model (see Assumptions and deviations) |
 

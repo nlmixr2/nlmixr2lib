@@ -24,7 +24,7 @@ Eugene_2016b_metoprolol <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male). Eugene 2016 Table 2 reports men and women as two fully separate parameter columns rather than a reference plus an effect; the male column is taken as the structural reference here and each female value is reproduced exactly by a log-additive offset.",
-      notes = "Eugene 2016 Table 2 (Clinical Trial Simulation) reports Tlag, Ka, V and CL separately for men and for women, with no common reference value and no published covariate coefficient. To express this under the canonical SEXF (1 = female, 0 = male), the male column is the reference and each e_sexf_* term is computed as log(female value / male value), which reproduces the published female column to full printed precision. The single omega block is shared across sexes: Table 2 prints identical CV(%) values in the men and women columns (Tlag 0.20%, Ka 42%, V 43%, CL 55%) and a single un-stratified variance column, so the inter-individual variability is not sex-specific.",
+      notes = "Eugene 2016 Table 2 (Clinical Trial Simulation) reports Tlag, Ka, V and CL separately for men and for women, with no common reference value and no published covariate coefficient. To express this under the canonical SEXF (1 = female, 0 = male), the male column is the reference and each cov_sexf_* term is computed as log(female value / male value), which reproduces the published female column to full printed precision. The single omega block is shared across sexes: Table 2 prints identical CV(%) values in the men and women columns (Tlag 0.20%, Ka 42%, V 43%, CL 55%) and a single un-stratified variance column, so the inter-individual variability is not sex-specific.",
       source_name = "gender"
     )
   )
@@ -49,7 +49,7 @@ Eugene_2016b_metoprolol <- function() {
     # Structural parameters, Eugene 2016 Table 2 ('Gender-stratified population
     # pharmacokinetic model estimates from the Clinical Trial Simulation (CTS)'),
     # Men column. The Men column is used as the structural reference; the Women
-    # column is reproduced through the e_sexf_* offsets below.
+    # column is reproduced through the cov_sexf_* offsets below.
     ltlag <- log(0.677); label("Absorption lag time in men (h)") # Eugene 2016 Table 2, Men: Tlag = 0.677 h (SE 0.0021, RSE 0%)
     lka <- log(0.233); label("First-order absorption rate constant in men (1/h)") # Eugene 2016 Table 2, Men: Ka = 0.233 1/h (SE 0.0058, RSE 2%)
     lvc <- log(49); label("Apparent central volume of distribution Vc/F in men (L)") # Eugene 2016 Table 2, Men: V = 49 L (SE 1.5, RSE 3%)
@@ -59,10 +59,10 @@ Eugene_2016b_metoprolol <- function() {
     # rather than a covariate coefficient, so each offset below is the log ratio
     # of the published Women value to the published Men value and reproduces the
     # Women column exactly.
-    e_sexf_ltlag <- log(0.38 / 0.677); label("Log-additive female-sex effect on absorption lag time (unitless)") # Eugene 2016 Table 2, Women: Tlag = 0.38 h (SE 0.00013, RSE 0%); exp(ltlag + e_sexf_ltlag) = 0.38
-    e_sexf_lka <- log(0.149 / 0.233); label("Log-additive female-sex effect on Ka (unitless)") # Eugene 2016 Table 2, Women: Ka = 0.149 1/h (SE 0.0037, RSE 2%); exp(lka + e_sexf_lka) = 0.149
-    e_sexf_lvc <- log(33.3 / 49); label("Log-additive female-sex effect on Vc/F (unitless)") # Eugene 2016 Table 2, Women: V = 33.3 L (SE 0.88, RSE 3%); exp(lvc + e_sexf_lvc) = 33.3
-    e_sexf_lcl <- log(92.9 / 231); label("Log-additive female-sex effect on CL/F (unitless)") # Eugene 2016 Table 2, Women: CL = 92.9 L/h (SE 4, RSE 4%); exp(lcl + e_sexf_lcl) = 92.9
+    cov_sexf_ltlag <- log(0.38 / 0.677); label("Log-additive female-sex effect on absorption lag time (unitless)") # Eugene 2016 Table 2, Women: Tlag = 0.38 h (SE 0.00013, RSE 0%); exp(ltlag + cov_sexf_ltlag) = 0.38
+    cov_sexf_lka <- log(0.149 / 0.233); label("Log-additive female-sex effect on Ka (unitless)") # Eugene 2016 Table 2, Women: Ka = 0.149 1/h (SE 0.0037, RSE 2%); exp(lka + cov_sexf_lka) = 0.149
+    cov_sexf_lvc <- log(33.3 / 49); label("Log-additive female-sex effect on Vc/F (unitless)") # Eugene 2016 Table 2, Women: V = 33.3 L (SE 0.88, RSE 3%); exp(lvc + cov_sexf_lvc) = 33.3
+    cov_sexf_lcl <- log(92.9 / 231); label("Log-additive female-sex effect on CL/F (unitless)") # Eugene 2016 Table 2, Women: CL = 92.9 L/h (SE 4, RSE 4%); exp(lcl + cov_sexf_lcl) = 92.9
 
     # Inter-individual variability, Eugene 2016 Table 2 lower block. The printed
     # values are variances on the log scale: MONOLIX's CV(%) column equals the
@@ -85,10 +85,10 @@ Eugene_2016b_metoprolol <- function() {
   model({
     # Individual parameters. Every structural parameter is sex-stratified, so the
     # SEXF term appears on all four.
-    tlag <- exp(ltlag + e_sexf_ltlag * SEXF + etaltlag)
-    ka <- exp(lka + e_sexf_lka * SEXF + etalka)
-    vc <- exp(lvc + e_sexf_lvc * SEXF + etalvc)
-    cl <- exp(lcl + e_sexf_lcl * SEXF + etalcl)
+    tlag <- exp(ltlag + cov_sexf_ltlag * SEXF + etaltlag)
+    ka <- exp(lka + cov_sexf_lka * SEXF + etalka)
+    vc <- exp(lvc + cov_sexf_lvc * SEXF + etalvc)
+    cl <- exp(lcl + cov_sexf_lcl * SEXF + etalcl)
 
     kel <- cl / vc
 

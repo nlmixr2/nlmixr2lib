@@ -126,7 +126,7 @@ Cojutti_2026_cefiderocol <- function() {
 
     # Table 2 'Covariate effect', applied as exp(beta * eGFR) per the equation
     # printed below Table 2.
-    e_crcl_cl <- 0.013; label("Exponential coefficient of CRCL on CL, uncentred (1/(mL/min/1.73 m^2))") # Table 2 beta_CLFDC = 0.013 (RSE 12.4%)
+    cov_crcl_cl <- 0.013; label("Exponential coefficient of CRCL on CL, uncentred (1/(mL/min/1.73 m^2))") # Table 2 beta_CLFDC = 0.013 (RSE 12.4%)
 
     # Table 2 'SD (CV%) of the random effects': a Monolix omega, the SD of the
     # normal random effect on log(CL); nlmixr2 takes the variance. The CV
@@ -140,7 +140,7 @@ Cojutti_2026_cefiderocol <- function() {
 
   model({
     # Equation below Table 2: CLi = CLFDC x exp(beta_CLFDC x eGFRi + etaCL,i)
-    cl <- exp(lcl + etalcl + e_crcl_cl * CRCL)
+    cl <- exp(lcl + etalcl + cov_crcl_cl * CRCL)
     vc <- exp(lvc)
 
     kel <- cl / vc

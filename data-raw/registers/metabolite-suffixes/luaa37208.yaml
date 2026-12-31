@@ -9,7 +9,7 @@ role: Lu AA37208, the major CYP2D6-dependent oxidative metabolite of tedatioxeti
   (which holds the intermediate Lu AA37209 and converts INTO Lu AA37208), the `lcl_luaa37208`
   / `lvc_luaa37208` / `lvp_luaa37208` / `lq_luaa37208` parameters, the presystemic-formation
   rate constant `k_precursor_luaa37208_form` and the precursor-to-metabolite conversion
-  rate constant `k_luaa37208_form`, the `e_age_cl_luaa37208` covariate effect, the
+  rate constant `k_luaa37208_form`, the `cov_age_cl_luaa37208` covariate effect, the
   `etalcl_luaa37208` / `etalvc_luaa37208` random effects, and the `Cc_luaa37208` observation;
   parent-side parameters keep the canonical unsuffixed names.
 source_aliases:

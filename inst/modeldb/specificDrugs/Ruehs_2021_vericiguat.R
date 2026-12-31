@@ -105,7 +105,7 @@ Ruehs_2021_vericiguat <- function() {
       reference_category = "0 (male)",
       notes = paste(
         "Table 2 footnote: V/F multiplied by SEX = 1 for males and 0.850 for",
-        "females, encoded as e_sexf_vc^SEXF."
+        "females, encoded as cov_sexf_vc^SEXF."
       ),
       source_name = "SEX"
     ),
@@ -197,18 +197,18 @@ Ruehs_2021_vericiguat <- function() {
     lcl <- log(1.24); label("Apparent clearance CL/F (L/h)") # Table 2: CL/F = 1.24 L/h (RSE 3.19%)
     lvc <- log(34.3); label("Apparent volume of distribution V/F (L)") # Table 2: V/F = 34.3 L (RSE 2.12%); the footnote equation's '3.43' is a typo
 
-    e_age_cl <- -0.418; label("Power exponent of age on CL/F (unitless)") # Table 2: theta CL,age = -0.418 (RSE 20.5%)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Table 2: theta CL,bodyweight = 0.75, footnote b 'Fixed value'; Eq. 2
-    e_crcl_cl <- 0.164; label("Power exponent of standardized creatinine clearance on CL/F (unitless)") # Table 2: theta CL,standardized creatinine clearance = 0.164 (RSE 26.1%)
-    e_tbili_cl <- -0.072; label("Power exponent of total bilirubin on CL/F (unitless)") # Table 2: theta CL,bilirubin = -0.072 (RSE 26.1%); footnote equation prints -0.075
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)") # Table 2: theta V,bodyweight = 1.00, footnote b 'Fixed value'; Eq. 3
-    e_sexf_vc <- 0.850; label("Multiplicative factor on V/F for females (unitless)") # Table 2: theta V,sex = 0.850 (RSE 4.09%); footnote SEX = 1 male, 0.850 female
-    e_wt_ka <- 1.28; label("Power exponent of body weight on ka (unitless)") # Table 2: theta ka,bodyweight = 1.28 (RSE 25.2%)
-    e_alb_ka <- 2.37; label("Power exponent of serum albumin on ka (unitless)") # Table 2: theta ka,albumin = 2.37 (RSE 26.1%)
+    cov_age_cl <- -0.418; label("Power exponent of age on CL/F (unitless)") # Table 2: theta CL,age = -0.418 (RSE 20.5%)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Table 2: theta CL,bodyweight = 0.75, footnote b 'Fixed value'; Eq. 2
+    cov_crcl_cl <- 0.164; label("Power exponent of standardized creatinine clearance on CL/F (unitless)") # Table 2: theta CL,standardized creatinine clearance = 0.164 (RSE 26.1%)
+    cov_tbili_cl <- -0.072; label("Power exponent of total bilirubin on CL/F (unitless)") # Table 2: theta CL,bilirubin = -0.072 (RSE 26.1%); footnote equation prints -0.075
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)") # Table 2: theta V,bodyweight = 1.00, footnote b 'Fixed value'; Eq. 3
+    cov_sexf_vc <- 0.850; label("Multiplicative factor on V/F for females (unitless)") # Table 2: theta V,sex = 0.850 (RSE 4.09%); footnote SEX = 1 male, 0.850 female
+    cov_wt_ka <- 1.28; label("Power exponent of body weight on ka (unitless)") # Table 2: theta ka,bodyweight = 1.28 (RSE 25.2%)
+    cov_alb_ka <- 2.37; label("Power exponent of serum albumin on ka (unitless)") # Table 2: theta ka,albumin = 2.37 (RSE 26.1%)
 
-    e_dose_1p25mg_fdepot <- 1.08; label("Relative bioavailability at doses <= 1.25 mg vs 2.5 mg (unitless)") # Table 2: theta F,dose<=1.25 mg = 1.08 (RSE 2.62%)
-    e_dose_5mg_fdepot <- 0.867; label("Relative bioavailability at 5 mg vs 2.5 mg (unitless)") # Table 2: theta F,dose=5 mg = 0.867 (RSE 1.94%)
-    e_dose_10mg_fdepot <- 0.793; label("Relative bioavailability at 10 mg vs 2.5 mg (unitless)") # Table 2: theta F,dose=10 mg = 0.793 (RSE 2.60%)
+    cov_dose_1p25mg_fdepot <- 1.08; label("Relative bioavailability at doses <= 1.25 mg vs 2.5 mg (unitless)") # Table 2: theta F,dose<=1.25 mg = 1.08 (RSE 2.62%)
+    cov_dose_5mg_fdepot <- 0.867; label("Relative bioavailability at 5 mg vs 2.5 mg (unitless)") # Table 2: theta F,dose=5 mg = 0.867 (RSE 1.94%)
+    cov_dose_10mg_fdepot <- 0.793; label("Relative bioavailability at 10 mg vs 2.5 mg (unitless)") # Table 2: theta F,dose=10 mg = 0.793 (RSE 2.60%)
 
     # IIV: omega^2 values as printed for the final run (ESM Table 3 run 10:
     # ka 0.867, CL/F 0.061, V/F 0.043), which reproduce the Table 2 CVs via
@@ -229,10 +229,10 @@ Ruehs_2021_vericiguat <- function() {
     tbili_mgdl <- TBILI / 17.1
     alb_gdl <- ALB / 10
 
-    ka <- exp(lka + etalka) * (alb_gdl / 4.0)^e_alb_ka * (WT / 70)^e_wt_ka
-    cl <- exp(lcl + etalcl) * (AGE / 68)^e_age_cl * (tbili_mgdl / 0.6)^e_tbili_cl *
-      (CRCL / 100)^e_crcl_cl * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * e_sexf_vc^SEXF * (WT / 70)^e_wt_vc
+    ka <- exp(lka + etalka) * (alb_gdl / 4.0)^cov_alb_ka * (WT / 70)^cov_wt_ka
+    cl <- exp(lcl + etalcl) * (AGE / 68)^cov_age_cl * (tbili_mgdl / 0.6)^cov_tbili_cl *
+      (CRCL / 100)^cov_crcl_cl * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * cov_sexf_vc^SEXF * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
 
@@ -242,10 +242,10 @@ Ruehs_2021_vericiguat <- function() {
     # Dose-level relative bioavailability (Table 2 footnote), reference
     # 2.5 mg (F = 1). Doses above 10 mg were not studied and take the
     # 10 mg value.
-    fdose <- e_dose_10mg_fdepot
-    if (DOSE <= 5) fdose <- e_dose_5mg_fdepot
+    fdose <- cov_dose_10mg_fdepot
+    if (DOSE <= 5) fdose <- cov_dose_5mg_fdepot
     if (DOSE <= 2.5) fdose <- 1
-    if (DOSE <= 1.25) fdose <- e_dose_1p25mg_fdepot
+    if (DOSE <= 1.25) fdose <- cov_dose_1p25mg_fdepot
     f(depot) <- fdose
 
     # Dose in mg, volume in L -> mg/L; x 1000 -> ug/L (the unit of the

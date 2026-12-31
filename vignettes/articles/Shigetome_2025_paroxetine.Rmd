@@ -95,8 +95,8 @@ equations but no parameter table.
 | `Cc = 1000 * central / vc` (mg, L -> ng/mL) | -- | NONMEM `$PK  S1 = V / 1000` (Text S2) |
 | `lcl` (CL/F) | 23.6 L/h | Table S2 (RSE 4.75%, bootstrap 95% CI 21.4-25.9) |
 | `lvc` (Vd/F, fixed) | 1010 L | Table S2 (fixed; 58.6 kg x 17.2 L/kg from the cited literature) |
-| `e_age_cl` | -0.536 | Table S2 (RSE 25.4%, bootstrap 95% CI -0.790 to -0.270) |
-| `e_wt_cl` | 0.563 | Table S2 (RSE 48.9%, bootstrap 95% CI -0.01 to 1.19) |
+| `cov_age_cl` | -0.536 | Table S2 (RSE 25.4%, bootstrap 95% CI -0.790 to -0.270) |
+| `cov_wt_cl` | 0.563 | Table S2 (RSE 48.9%, bootstrap 95% CI -0.01 to 1.19) |
 | `etalcl` (variance) | 0.307 | Table S2 (RSE 15.7%, shrinkage 7.83%, bootstrap 95% CI 0.197-0.392) |
 | `propSd` = sqrt(0.155) | 0.394 | Table S2 proportional error 0.155 (RSE 10.8%, shrinkage 19.3%) |
 
@@ -109,9 +109,9 @@ equations but no parameter table.
 | `ET50 = 0.984 + (MADRS_W1 / 28.64)^2.38` | -- | Results 3.3, printed final popPK/PD equation |
 | Proportional IIV `* (1 + ETA)` on both | -- | Results 3.3; NONMEM `$PRED` (Text S3) |
 | `emax` | 90.9 % | Table S4 (RSE 9.3%, bootstrap median 91.5, 95% CI 74.7-111) |
-| `e_auc_parox_emax` | -8.56 | Table S4 (RSE 3.36%, bootstrap 95% CI -12.7 to -2.20) |
+| `cov_auc_parox_emax` | -8.56 | Table S4 (RSE 3.36%, bootstrap 95% CI -12.7 to -2.20) |
 | `et50` | 0.984 week | Table S4 (RSE 45.5%, bootstrap median 0.931, 95% CI 0.101-1.98) |
-| `e_score_madrs_et50` | 2.38 | Table S4 (RSE 43.3%, bootstrap 95% CI 0.666-6.66) |
+| `cov_score_madrs_et50` | 2.38 | Table S4 (RSE 43.3%, bootstrap 95% CI 0.666-6.66) |
 | `etaemax` (variance) | 0.150 | Table S4 (RSE 34.1%, shrinkage 16.0%, bootstrap 95% CI 0.042-0.258) |
 | `etaet50` (variance) | 0.486 | Table S4 (RSE 55.1%, shrinkage 32.0%, bootstrap 95% CI 0.0315-1.46) |
 | `addSd` = sqrt(190) | 13.78 % | Table S4 additive error 190 (RSE 23.5%, shrinkage 16.3%, bootstrap 95% CI 112-316) |

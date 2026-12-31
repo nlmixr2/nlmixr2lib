@@ -130,7 +130,7 @@ Hansson_2013_sunitinib_myelosuppression <- function() {
 
     # Multiplicative shift for Japanese subjects (Study 1045): ANC0_japanese / ANC0_other = 3.69 / 4.94 = 0.747.
     # Encoded as an exponential effect on log(ANC0): log(3.69/4.94) = -0.292.
-    e_japanese_anc0 <- log(3.69 / 4.94); label("Multiplicative shift on log(ANC0) for Japanese subjects (Study 1045) yielding ANC0_japanese = 3.69 10^9/L; Hansson 2013 Table 2 row 'ANC0: Study 45' (unitless)") # Table 2 ANC0 Study 45 = 3.69 (RSE 6.9%)
+    cov_japanese_anc0 <- log(3.69 / 4.94); label("Multiplicative shift on log(ANC0) for Japanese subjects (Study 1045) yielding ANC0_japanese = 3.69 10^9/L; Hansson 2013 Table 2 row 'ANC0: Study 45' (unitless)") # Table 2 ANC0 Study 45 = 3.69 (RSE 6.9%)
 
     # Mean transit time through non-sensitive compartments (proliferation + 3 transits).
     lmtt       <- log(248);   label("Mean transit time MTT through the proliferation -> transit chain; Hansson 2013 Table 2 (h)") # Table 2 MTT = 248 h (RSE 3.6%)
@@ -208,7 +208,7 @@ Hansson_2013_sunitinib_myelosuppression <- function() {
 
     # ---- 4. Individual ANC structural parameters ----
     # Baseline ANC switches by RACE_JAPANESE (multiplicative log shift).
-    anc0     <- exp(lanc0 + e_japanese_anc0 * RACE_JAPANESE + etalanc0)
+    anc0     <- exp(lanc0 + cov_japanese_anc0 * RACE_JAPANESE + etalanc0)
     mtt      <- exp(lmtt  + etalmtt)
     anc_emax <- exp(lanc_emax + etalanc_emax)
     anc_ec50 <- exp(lanc_ec50 + etalanc_ec50)

@@ -85,9 +85,9 @@ collects them.
 | `kin_circ_famp1`, `tacro1` | 0.062, 17.3 h, fixed | Supplemental Table S1, AMP1 and ph1 |
 | `kin_circ_famp2`, `tacro2` | 0.039, 10.7 h, fixed | Supplemental Table S1, AMP2 and ph2 |
 | `lrbase_qt` | log(409) ms, fixed | Supplemental Table S1, QTint |
-| `e_rr_qt` | 0.425, fixed | Supplemental Table S1, alpha |
+| `cov_rr_qt` | 0.425, fixed | Supplemental Table S1, alpha |
 | `lktr` | log(0.12) 1/h, fixed | Supplemental Table S1 (NE) |
-| `e_transduction_qt` | -1.27 ms per mg/dL, fixed | Supplemental Table S1, S_TR (NE) |
+| `cov_transduction_qt` | -1.27 ms per mg/dL, fixed | Supplemental Table S1, S_TR (NE) |
 | `etalkel` | 0.179^2 | Table 1, IIV 17.9% |
 | `etalvc + etalkm` | 0.246^2, 0.23, 1.04^2 | Table 1, IIV 24.6% and 104%, cov 0.23 |
 | `etalemax_glucose` | 0.937^2 | Table 1, IIV 93.7% |

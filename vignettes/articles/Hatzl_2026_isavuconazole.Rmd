@@ -117,11 +117,11 @@ knitr::kable(
   data.frame(
     Model = c(rep("SAEM fit", 7), rep("Prior", 6), rep("Observed cohort", 7)),
     Item = c(
-      "lcl / lvc / lq / lvp", "e_wt_cl_q / e_wt_vc_vp", "etalcl",
+      "lcl / lvc / lq / lvp", "cov_wt_cl_q / cov_wt_vc_vp", "etalcl",
       "etalvc", "etalq / etalvp", "propSd", "Two-compartment ODE, 1-h infusion",
-      "lcl / lvc / lq / lvp", "e_wt_cl_q / e_wt_vc_vp", "etalcl",
+      "lcl / lvc / lq / lvp", "cov_wt_cl_q / cov_wt_vc_vp", "etalcl",
       "etalvc", "etalvp", "propSd",
-      "lcl", "lvc", "lq / lvp", "e_wt_q / e_wt_vp", "etalcl / etalvc",
+      "lcl", "lvc", "lq / lvp", "cov_wt_q / cov_wt_vp", "etalcl / etalvc",
       "etalvp", "propSd"
     ),
     Value = c(
@@ -344,7 +344,7 @@ regimens <- tibble::tribble(
   mutate(daily = dose * 24 / tau)
 
 pta_auc_prior <- sapply(regimens$daily, function(d) {
-  cl_typ <- exp(th_prior[["lcl"]]) * (patients$WT / 70)^th_prior[["e_wt_cl_q"]]
+  cl_typ <- exp(th_prior[["lcl"]]) * (patients$WT / 70)^th_prior[["cov_wt_cl_q"]]
   100 * mean(pnorm((log(d / 60) - log(cl_typ)) / sqrt(om_prior["etalcl", "etalcl"])))
 })
 

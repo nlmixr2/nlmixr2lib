@@ -98,9 +98,9 @@ Every `ini()` value carries an in-file comment naming its row in Table 4.3.2
 | Dual zero-/first-order absorption: zero-order input of duration D1 into depot (cmt 1) and D3 into depot2 (cmt 3), each emptying into central (cmt 2) by first-order Ka1 / Ka3; F1 + F3 = 1 | -- | -- | Section 4.3 'Absorption and Distribution', PDF p. 39 |
 | `lcl` (CL/F at 70 kg) | 25.2 L/h | 23.7 L/h | Tables 4.3.2 / 4.3.3, theta1 |
 | `lvc` (V/F at 70 kg) | 419 L | 483 L | theta2 |
-| `e_wt_cl`, `e_wt_vc` (fixed) | 0.75, 1 | 0.75, 1 | `(WT/70)^0.75` and `(WT/70)^1` under theta1 and theta2 |
-| `e_sexf_cl` (female multiplier on CL/F) | 0.999 | 1.01 | theta10 |
-| `e_sexf_vc` (female multiplier on V/F) | 0.936 | 0.939 | theta11 |
+| `cov_wt_cl`, `cov_wt_vc` (fixed) | 0.75, 1 | 0.75, 1 | `(WT/70)^0.75` and `(WT/70)^1` under theta1 and theta2 |
+| `cov_sexf_cl` (female multiplier on CL/F) | 0.999 | 1.01 | theta10 |
+| `cov_sexf_vc` (female multiplier on V/F) | 0.936 | 0.939 | theta11 |
 | `lka` (Ka1) | 0.765 1/h | 0.506 1/h | theta3 |
 | `lka_depot2` (Ka3) | 1.40 1/h | 1.63 1/h | theta4 |
 | `lka_depot2_spd465_110` (Ka3 in study 110) | 4.73 1/h | 11.4 1/h | theta8 |

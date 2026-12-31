@@ -78,8 +78,8 @@ below collects them in one place.
 | `lka` | `log(0.9462)` | Table 2, "Ka theta" = 0.9462 (RSE 18.08%) |
 | `lcl` | `log(39.14)` | Table 2, "CL theta" = 39.14 L/h (RSE 10.34%) |
 | `lvc` | `log(438)` | Table 2, "V theta" = 438 L (RSE 11.9%) |
-| `e_wt_vc` | `fixed(1)` | Methods, "Population pharmacokinetic modeling": "Volume of distribution was modeled, which was normalized to 70-kg person ... in all models tested." No exponent is printed. |
-| `e_hepimp_mod_vc` | `2.859` | Table 2, "Moderate HD on V theta" = 2.859 (RSE 30.17%) |
+| `cov_wt_vc` | `fixed(1)` | Methods, "Population pharmacokinetic modeling": "Volume of distribution was modeled, which was normalized to 70-kg person ... in all models tested." No exponent is printed. |
+| `cov_hepimp_mod_vc` | `2.859` | Table 2, "Moderate HD on V theta" = 2.859 (RSE 30.17%) |
 | Covariate function `vc * (1 + theta_mod * HEPIMP_MOD)` | n/a | Methods: `TVP = P x (1 + theta_mild x FLAG) x (1 + theta_mod x FLAG1)` |
 | `etalka` | `0.599695` | Table 2, "BSV on Ka (% CV)" = 77.44; 0.7744^2 |
 | `etalcl` | `0.423541` | Table 2, "BSV on CL (% CV)" = 65.08; 0.6508^2 |
@@ -560,7 +560,7 @@ source paper's own non-compartmental analysis.
   (`CL/F`, `V/F`) and are consistent only with the dose amount the authors
   themselves entered.
 * **Weight exponent on volume.** The paper states that volume was "normalized
-  to 70-kg person" in all models but never prints an exponent. `e_wt_vc` is
+  to 70-kg person" in all models but never prints an exponent. `cov_wt_vc` is
   held at 1, the linear scaling that a plain normalization denotes, rather than
   estimated. No weight scaling is applied to clearance, which the paper's
   covariate search did not retain.

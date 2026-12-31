@@ -114,7 +114,7 @@ FDA_2008_pemetrexed <- function() {
     lq2 <- log(39.4 / 1000); label("Intercompartmental clearance between V1 and V3, Q3 (L/min)") # Table 2: TVQ3 = 39.4 mL/min (%SEE 15.3)
     lvp2 <- log(5.03); label("Peripheral volume of distribution V3 (L)") # Table 2: TVV3 = 5.03 L (%SEE 8.03)
 
-    e_crcl_cl <- 0.512; label("Power exponent of (CRCL / 90 mL/min) on CL (unitless)") # Table 2: 'Effect of CRCL on CL (theta1)' = 0.512 (%SEE 13.9); power form assumed
+    cov_crcl_cl <- 0.512; label("Power exponent of (CRCL / 90 mL/min) on CL (unitless)") # Table 2: 'Effect of CRCL on CL (theta1)' = 0.512 (%SEE 13.9); power form assumed
 
     # Interpatient variability printed as a percent; taken as
     # 100 * sqrt(omega^2), so omega^2 = (CV/100)^2.
@@ -125,7 +125,7 @@ FDA_2008_pemetrexed <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl) * (CRCL / 90)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 90)^cov_crcl_cl
     vc <- exp(lvc)
     q <- exp(lq)
     vp <- exp(lvp)

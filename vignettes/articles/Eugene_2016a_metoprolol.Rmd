@@ -54,7 +54,7 @@ below collects them for review.
 | `lka` (absorption)   | `log(0.235)` 1/h | Eugene 2016 Table 1, row "Ka (hr^-1): Absorption Rate Constant", estimate = 0.235 (RSE 8%). |
 | `lvc` (apparent Vc/F) | `log(38)` L | Eugene 2016 Table 1, row "V (L): Volume of Distribution", estimate = 38 (RSE 95%). |
 | `lcl` (female-ref CL/F) | `log(59.1)` L/h | Eugene 2016 Table 1, row "CL Females (L/hr): Apparent Female Clearance", estimate = 59.1 (RSE 12%); the female value is the structural reference of the MONOLIX model. |
-| `e_sexf_cl` (male effect on CL) | `0.572` | Eugene 2016 Table 1, row "betaCL Male (%): increase in clearance rate in males", estimate = 0.572 (RSE 24%, p = 2.70e-5). CL_Male = CL_Female * exp(0.572) = 105 L/h (paper's reported male CL, Table 1 row "CL Males"). |
+| `cov_sexf_cl` (male effect on CL) | `0.572` | Eugene 2016 Table 1, row "betaCL Male (%): increase in clearance rate in males", estimate = 0.572 (RSE 24%, p = 2.70e-5). CL_Male = CL_Female * exp(0.572) = 105 L/h (paper's reported male CL, Table 1 row "CL Males"). |
 | `etallag` IIV | `0.030` | Eugene 2016 Table 1, row "omega_Tlag, variance for Tlag", omega^2 = 0.030 (RSE 113%; reported CV ~17%). |
 | `etalka` IIV  | `0.052` | Eugene 2016 Table 1, row "omega_Ka, variance for Ka", omega^2 = 0.052 (RSE 254%; reported CV ~23%). |
 | `etalvc` IIV  | `2.43`  | Eugene 2016 Table 1, row "omega_V, variance for V", omega^2 = 2.43 (RSE 27%; reported CV ~155%). |
@@ -303,7 +303,7 @@ the model reproduces the paper's published exposure summary.
   effect, giving CL_Male = CL_Female * exp(0.572) = 105 L/h). The model
   file stores sex under the canonical `SEXF` column (1 = female, 0 = male)
   per `inst/references/covariate-columns.md`, and applies the male effect
-  as `exp(e_sexf_cl * (1 - SEXF))` so the female structural reference is
+  as `exp(cov_sexf_cl * (1 - SEXF))` so the female structural reference is
   preserved verbatim and the male:female CL ratio reproduces the paper's
   Table 1 values.
 - **omega^2 values entered verbatim from Table 1.** The reported CV%

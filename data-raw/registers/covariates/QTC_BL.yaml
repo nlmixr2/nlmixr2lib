@@ -6,7 +6,7 @@ units: ms
 description: 'Subject''s pre-dose baseline QT interval corrected for heart rate, treated
   as a per-subject time-fixed covariate. Used in concentration-DeltaQTc PD models
   to capture each subject''s intrinsic QTc level entering the linear-mixed-effects
-  intercept as a centered term `e_qtc_bl_e0 * (QTC_BL - QTC_BL_ref)`. The QT correction
+  intercept as a centered term `cov_qtc_bl_e0 * (QTC_BL - QTC_BL_ref)`. The QT correction
   method (Bazett, Fridericia, individual, study-population-specific) is model-specific
   and documented per-model in `covariateData[[QTC_BL]]$notes`; the canonical name
   does NOT carry the correction method, on the same precedent as `HGB_BL` (units /
@@ -37,7 +37,7 @@ example_models:
 - Masters_2021_glasdegib_QTcF.R
 - Krishnatry_2022_molibresib_QTcF.R
 - Taylor_2021_navtemadlin_QTcF.R
-notes: 'Reference: enters as a centered linear deviation `e_qtc_bl_e0 * (QTC_BL -
+notes: 'Reference: enters as a centered linear deviation `cov_qtc_bl_e0 * (QTC_BL -
   QTC_BL_ref)`. Reference values observed: 390 ms (Darpo 2014; rounded standard reflecting
   the male-dominated 28 men / 11 women cohort with day-0 QTcI ranges 384-394 ms (men)
   / 398-412 ms (women) and similar QTcF ranges; the specific cohort median was not

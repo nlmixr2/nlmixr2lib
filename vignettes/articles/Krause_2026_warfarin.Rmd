@@ -70,8 +70,8 @@ rounded.
 | `lvc` | log(6.567) L | Table 2 Vc 6.57 L |
 | `lq` | log(3.839) L/h | Table 2 Q 3.84 L/h |
 | `lvp` | log(2.123) L | Table 2 Vp 2.12 L |
-| `e_wt_cl`, `e_wt_q` | 0.75, held constant | Table 2 beta CL / beta Q, body weight 0.75 |
-| `e_wt_vc`, `e_wt_vp` | 1, held constant | Table 2 beta Vc / beta Vp, body weight 1.00 |
+| `cov_wt_cl`, `cov_wt_q` | 0.75, held constant | Table 2 beta CL / beta Q, body weight 0.75 |
+| `cov_wt_vc`, `cov_wt_vp` | 1, held constant | Table 2 beta Vc / beta Vp, body weight 1.00 |
 | `etaltlag` | 0.3108 (omega 0.557) | Table 2 tlag random-effect SD 0.56, 60.4 %CV |
 | `etalka` | 0.5458 (omega 0.739) | Table 2 ka random-effect SD 0.74, 85.2 %CV |
 | `etalcl` | 0.06821 (omega 0.261) | Table 2 CL random-effect SD 0.26, 26.6 %CV |

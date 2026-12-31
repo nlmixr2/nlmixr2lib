@@ -198,11 +198,11 @@ Zhang_2024_tucatinib <- function() {
     #   CLTUM = 1 + THETA(10) when TUM == 1  (HER2+ mCRC)
     #   CLTUM = 1             when TUM <  0  (healthy participant, reference)
     #   F1TUM = 1 + THETA(11) when TUM == 1  (HER2+ mCRC only)
-    # i.e. TV_with_cov = TV_ref * (1 + e_<cov>_<param> * IND), so the printed
+    # i.e. TV_with_cov = TV_ref * (1 + cov_<cov>_<param> * IND), so the printed
     # coefficient IS the fractional change at IND = 1. Reference = healthy.
-    e_tumtp_breast_cl  <- -0.519 ; label("HER2+ mBC (vs healthy participant) fractional change on CL (unitless)")     # Zhang 2024 Table 1 fractional change in CL/F, HER2+ mBC = -0.519 (6.3% RSE); bootstrap -0.523 (-0.578, -0.456)
-    e_tumtp_crc_cl     <- -0.705 ; label("HER2+ mCRC (vs healthy participant) fractional change on CL (unitless)")    # Zhang 2024 Table 1 fractional change in CL/F, HER2+ mCRC = -0.705 (3.6% RSE); bootstrap -0.730 (-0.819, -0.618)
-    e_tumtp_crc_fdepot <- -0.637 ; label("HER2+ mCRC (vs healthy participant) fractional change on Frel (unitless)")  # Zhang 2024 Table 1 fractional change in Frel, HER2+ mCRC = -0.637 (3.8% RSE); bootstrap -0.673 (-0.789, -0.512)
+    cov_tumtp_breast_cl  <- -0.519 ; label("HER2+ mBC (vs healthy participant) fractional change on CL (unitless)")     # Zhang 2024 Table 1 fractional change in CL/F, HER2+ mBC = -0.519 (6.3% RSE); bootstrap -0.523 (-0.578, -0.456)
+    cov_tumtp_crc_cl     <- -0.705 ; label("HER2+ mCRC (vs healthy participant) fractional change on CL (unitless)")    # Zhang 2024 Table 1 fractional change in CL/F, HER2+ mCRC = -0.705 (3.6% RSE); bootstrap -0.730 (-0.819, -0.618)
+    cov_tumtp_crc_fdepot <- -0.637 ; label("HER2+ mCRC (vs healthy participant) fractional change on Frel (unitless)")  # Zhang 2024 Table 1 fractional change in Frel, HER2+ mCRC = -0.637 (3.8% RSE); bootstrap -0.673 (-0.789, -0.512)
 
     # ---- Inter-individual variability ----
     # Table 1 reports BSV on the CV% scale, with the footnote
@@ -245,10 +245,10 @@ Zhang_2024_tucatinib <- function() {
     # ---- Tumor-type multipliers (multiplicative fractional change; the
     # healthy-participant reference has both indicators 0 and multiplier 1) ----
     cl_tumtp <- 1 +
-                e_tumtp_breast_cl * TUMTP_BREAST +
-                e_tumtp_crc_cl    * TUMTP_CRC
+                cov_tumtp_breast_cl * TUMTP_BREAST +
+                cov_tumtp_crc_cl    * TUMTP_CRC
     f_tumtp  <- 1 +
-                e_tumtp_crc_fdepot * TUMTP_CRC
+                cov_tumtp_crc_fdepot * TUMTP_CRC
 
     # ---- Individual PK parameters ----
     # The control stream places ETAs on CL, V2, Q and V3 only; KA and ALAG1

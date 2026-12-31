@@ -104,12 +104,12 @@ Tan_2025_piperacillin_total <- function() {
     lq <- log(3.25);  label("Intercompartmental clearance at 70 kg (L/h)")           # Table 2 'Q (L/h/70 kg)' = 3.25 (RSE 74%)
     lvp <- log(4.79); label("Peripheral volume of distribution at 70 kg (L)")        # Table 2 'V2 (L/70 kg)' = 4.79 (RSE 43%)
 
-    e_crcl_cl <- 0.484; label("Power exponent of CrCL/120 on CL (unitless)") # Table 2 'theta for CrCL on CL' = 0.484 (RSE 30%)
+    cov_crcl_cl <- 0.484; label("Power exponent of CrCL/120 on CL (unitless)") # Table 2 'theta for CrCL on CL' = 0.484 (RSE 30%)
 
     # Allometric exponents fixed per Methods ('a power coefficient of 0.75 for
     # CL and Q, and 1 for V1 and V2').
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT/70 on CL and Q (unitless)")
-    e_wt_vc <- fixed(1);    label("Allometric exponent of WT/70 on V1 and V2 (unitless)")
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of WT/70 on CL and Q (unitless)")
+    cov_wt_vc <- fixed(1);    label("Allometric exponent of WT/70 on V1 and V2 (unitless)")
 
     # IIV on CL and V1 only; Q and V2 IIV set to 0 (Results). Table 2 reports
     # CV%; omega^2 = log(1 + CV^2).
@@ -131,10 +131,10 @@ Tan_2025_piperacillin_total <- function() {
     iov_cl <- oc1 * etaiov_cl_1 + oc3 * etaiov_cl_3
 
     # Final CL equation (Results): CL = 7.1 * (WT/70)^0.75 * (CrCL/120)^0.484
-    cl <- exp(lcl + etalcl + iov_cl) * (WT / 70)^e_wt_cl * (CRCL / 120)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_cl
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl + iov_cl) * (WT / 70)^cov_wt_cl * (CRCL / 120)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_cl
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
     k12 <- q / vc
